@@ -24,7 +24,7 @@ class MirroredPod(unittest.TestCase):
     def test_target_becomes_the_outward_facing_mirror_of_the_source(self):
         import mmd
         from tools.models import mesh_megagargomon as G
-        self.assertEqual(G.MIRROR,{22:12,18:21})
+        self.assertEqual(G.MIRROR,{22:12,21:18})
         def prim(verts,uv):
             mode=60 if len(verts)==4 else 52
             return mmd.Prim.encode(dict(mode=mode,flag=0,olen=mmd.OLEN[mode],uv=uv,cba=31424,tsb=5,

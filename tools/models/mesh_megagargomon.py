@@ -17,9 +17,9 @@ HEAD_SWING = {9: .65, 13: .65, 19: .6, 22: .75, 24: .7}
 # Mirrored pieces, target object: source object. The left shoulder pod
 # (object 22, bone 23) came out of the import as a distorted copy of the right
 # one (object 12, bone 13); it is drawn as the right pod's exact mirror image.
-# Likewise the left head wing (object 18, bone 19) is the exact mirror of the
-# right one (object 21, bone 22); both hang from the crest (bone 17) at x=0.
-MIRROR = {22: 12, 18: 21}
+# Likewise the right head wing (object 21, bone 22) is the exact mirror of the
+# left one (object 18, bone 19); both hang from the crest (bone 17) at x=0.
+MIRROR = {22: 12, 21: 18}
 
 
 def mirror_piece(model, dst, src):
