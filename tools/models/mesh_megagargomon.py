@@ -24,6 +24,8 @@ MIRROR = {22: 12, 21: 18}
 # piece about the centre of its own bounding box so none drifts toward the middle.
 HEAD_OBJECTS = (16, 17)
 HEAD_SCALE = 0.8
+# The crest shrinks about the middle of its lowest face (max y), so it still sits on the face.
+HEAD_BOTTOM_PIVOT = (16,)
 
 
 def mirror_piece(model, dst, src):
@@ -76,6 +78,8 @@ def apply(model, bones):
     for oi in HEAD_OBJECTS:
         vs = list(model.tmd.obj_verts(oi))
         centre = [(min(v[a] for v in vs)+max(v[a] for v in vs))/2 for a in range(3)]
+        if oi in HEAD_BOTTOM_PIVOT:
+            centre[1] = max(v[1] for v in vs)
         transform_piece(model, oi, scale=(HEAD_SCALE,)*3, offset=[c*(1-HEAD_SCALE) for c in centre])
     report['head_scale'] = HEAD_SCALE
     # Keep the source shoulder pods at full size; move them clear instead.

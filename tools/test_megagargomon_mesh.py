@@ -25,6 +25,7 @@ class HeadScale(unittest.TestCase):
         from tools.models import mesh_megagargomon as G
         self.assertEqual(G.HEAD_OBJECTS,(16,17))
         self.assertEqual(G.HEAD_SCALE,0.8)
+        self.assertEqual(G.HEAD_BOTTOM_PIVOT,(16,))
         self.assertFalse(set(G.MIRROR)&set(G.HEAD_OBJECTS))
 
 
