@@ -56,6 +56,13 @@ class SpeciesSize(unittest.TestCase):
             for part in row.get('paint', []):
                 self.assertTrue(part['bones'] and part['rows'] and len(part['ramp']) == 3, sid)
 
+    def test_native_partner_sizes_name_generated_models(self):
+        from tools.derive.steps import models
+        files = {f for f, _ in models.MODELS}
+        for f, (sid, k) in models.SIZES.items():
+            self.assertIn(f, files)
+            self.assertTrue(0.5 < k < 1.0, f)
+
 
 if __name__ == '__main__':
     unittest.main()

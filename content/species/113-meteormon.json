@@ -22,8 +22,8 @@
     "name": "INSE",
     "bones": 22,
     "file": "build/models/INSE-partner.MMD",
-    "radius": 160,
-    "height": 400,
+    "radius": 146,
+    "height": 366,
     "slot_aliases": [[56, 52], [57, 51], [58, 53], [59, 46], [60, 54], [61, 54]]
   },
   "voice": 58,
