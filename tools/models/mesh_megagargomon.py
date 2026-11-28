@@ -13,6 +13,12 @@ POD_OFFSET = (0, -10, -10)
 # bounding box (taken after the mirror), then moved by POD_OFFSET.
 POD_OBJECTS = (12, 22)
 POD_SCALE = 1.2
+# Fists (objects 15 and 25) 10% smaller; forearm gatling barrels (objects 14 and 24)
+# 20% flatter in z; both about the object's local origin.
+HAND_OBJECTS = (15, 25)
+HAND_SCALE = 0.9
+BARREL_OBJECTS = (14, 24)
+BARREL_SCALE = (1, 1, 0.8)
 # Field clips whose wider elbow swing still met the pod: (keep, limit) degrees.
 ELBOW_SLOTS = {10: (60, 75), 12: (50, 65)}
 # Field clips whose head roll or yaw swept the fins into the pod: the head's
@@ -93,6 +99,12 @@ def apply(model, bones):
         transform_piece(model, oi, scale=(POD_SCALE,)*3,
                         offset=[POD_OFFSET[a]+centre[a]*(1-POD_SCALE) for a in range(3)])
     report['pod_scale'] = POD_SCALE
+    for oi in HAND_OBJECTS:
+        transform_piece(model, oi, scale=(HAND_SCALE,)*3)
+    for oi in BARREL_OBJECTS:
+        transform_piece(model, oi, scale=BARREL_SCALE)
+    report['hand_scale'] = HAND_SCALE
+    report['barrel_scale'] = list(BARREL_SCALE)
     report['shoulder_fit'] = 1
     report['shoulder_offset'] = list(POD_OFFSET)
     ref = animsheet.slot_frames(model, len(bones), 0, max_ticks=1)[0][0]

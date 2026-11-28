@@ -28,6 +28,13 @@ class PodScale(unittest.TestCase):
         self.assertEqual(G.POD_OFFSET,(0,-10,-10))
 
 
+class HandsAndBarrels(unittest.TestCase):
+    def test_constants(self):
+        from tools.models import mesh_megagargomon as G
+        self.assertEqual((G.HAND_OBJECTS,G.HAND_SCALE),((15,25),0.9))
+        self.assertEqual((G.BARREL_OBJECTS,G.BARREL_SCALE),((14,24),(1,1,0.8)))
+
+
 class HeadScale(unittest.TestCase):
     def test_head_pieces_shrink_about_their_own_centre_after_the_mirror(self):
         from tools.models import mesh_megagargomon as G
