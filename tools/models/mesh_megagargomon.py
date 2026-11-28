@@ -34,6 +34,10 @@ MIRROR = {22: 12, 21: 18}
 # piece about the centre of its own bounding box so none drifts toward the middle.
 HEAD_OBJECTS = (16, 17)
 HEAD_SCALE = 0.8
+# The head wings move toward the head centre by this much in X: the left one (object 18)
+# by +, the right one (object 21) by -, so they stay mirror images.
+WING_INWARD = 14
+WING_OBJECTS = {18: 1, 21: -1}
 # The crest shrinks about the middle of its lowest face (max y), so it still sits on the face.
 HEAD_BOTTOM_PIVOT = (16,)
 
@@ -92,6 +96,9 @@ def apply(model, bones):
             centre[1] = max(v[1] for v in vs)
         transform_piece(model, oi, scale=(HEAD_SCALE,)*3, offset=[c*(1-HEAD_SCALE) for c in centre])
     report['head_scale'] = HEAD_SCALE
+    for oi, side in WING_OBJECTS.items():
+        transform_piece(model, oi, offset=(side*WING_INWARD, 0, 0))
+    report['wing_inward'] = WING_INWARD
     # Keep the source shoulder pods at full size; move them clear instead.
     for oi in POD_OBJECTS:
         vs = list(model.tmd.obj_verts(oi))

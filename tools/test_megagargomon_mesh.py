@@ -35,6 +35,13 @@ class HandsAndBarrels(unittest.TestCase):
         self.assertEqual((G.BARREL_OBJECTS,G.BARREL_SCALE),((14,24),(1,1,0.8)))
 
 
+class WingInward(unittest.TestCase):
+    def test_wings_move_symmetrically_toward_the_centre(self):
+        from tools.models import mesh_megagargomon as G
+        self.assertEqual(G.WING_INWARD,14)
+        self.assertEqual(G.WING_OBJECTS,{18:1,21:-1})
+
+
 class HeadScale(unittest.TestCase):
     def test_head_pieces_shrink_about_their_own_centre_after_the_mirror(self):
         from tools.models import mesh_megagargomon as G
