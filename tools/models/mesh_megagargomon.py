@@ -20,6 +20,10 @@ HEAD_SWING = {9: .65, 13: .65, 19: .6, 22: .75, 24: .7}
 # Likewise the right head wing (object 21, bone 22) is the exact mirror of the
 # left one (object 18, bone 19); both hang from the crest (bone 17) at x=0.
 MIRROR = {22: 12, 21: 18}
+# The head (crest/helmet 16, face 17, wings 18 and 21) is drawn 20% smaller, each
+# piece about the centre of its own bounding box so none drifts toward the middle.
+HEAD_OBJECTS = (16, 17, 18, 21)
+HEAD_SCALE = 0.8
 
 
 def mirror_piece(model, dst, src):
@@ -69,6 +73,12 @@ def apply(model, bones):
     for dst, src in MIRROR.items():
         mirror_piece(model, dst, src)
     report['mirrored_objects'] = {str(k): v for k, v in MIRROR.items()}
+    # After the mirror, so both wings are scaled alike and stay exact mirrors.
+    for oi in HEAD_OBJECTS:
+        vs = list(model.tmd.obj_verts(oi))
+        centre = [(min(v[a] for v in vs)+max(v[a] for v in vs))/2 for a in range(3)]
+        transform_piece(model, oi, scale=(HEAD_SCALE,)*3, offset=[c*(1-HEAD_SCALE) for c in centre])
+    report['head_scale'] = HEAD_SCALE
     # Keep the source shoulder pods at full size; move them clear instead.
     for oi in (12, 22):
         transform_piece(model, oi, scale=(1, 1, 1), offset=POD_OFFSET)
