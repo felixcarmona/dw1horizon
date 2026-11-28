@@ -188,7 +188,9 @@ def regional_glyphs(executable, key, fontgen):
     pushes every label past the box the build sized for it. The USA font uses
     79 explicit-width records. Button code semantics differ: 817E is cross
     outside the USA. No USA glyph, checksum or bitmap is needed for another
-    region.
+    region. Regional ink sits further right than the USA's (the European i
+    and l in columns 3-5): it moves left into its USA cell (fit_cell), and a
+    glyph wider than the cell allows takes the authored one.
     """
     import json
     from pathlib import Path
@@ -224,35 +226,95 @@ def regional_glyphs(executable, key, fontgen):
     lookup = {}
     for i, code in enumerate(regional[:sentinel]):
         lookup.setdefault(code, i)
+    aliases = {0x81a2: 0x817e, 0x817e: 0x81a2}
     if key.startswith('jp'):
         # The Japanese font puts symbols and kana on the full-width lowercase codes (0x8281-0x829a) and a small
         # circle on the full stop (0x8142), not letters: those come from the authored font, as every other
         # glyph the player's font lacks.
         for code in (*range(0x8281, 0x829b), 0x8142):
             lookup.pop(code, None)
-    out, missing = bytearray(), []
+    else:
+        # The European fonts draw corner brackets on 0x8175/0x8176 and a small circle on 0x8142, where the USA
+        # font (and so our text) has the apostrophe, the double quote and the full stop. They have their own
+        # apostrophe (0x8166) and full stop (0x8144); the double quote comes from the authored font.
+        aliases.update({0x8175: 0x8166, 0x8142: 0x8144})
+        lookup.pop(0x8176, None)
+    # Authored letters standing in for regional ones sit on the regional baseline (row 10 in Europe, row 8 in
+    # the authored font), measured on the player's own 'o' against the authored 'o'.
+    drop = 0
+    if 0x828f in lookup and 'o' in authored:
+        regional_o = ink_box(glyph_rows(executable, start + lookup[0x828f] * 22))
+        if regional_o:
+            drop = max(0, regional_o[3] - ink_box([fontgen.row_word(row) for row in authored['o'][1]])[3])
+    # The digits move together, so numbers keep their alignment: as far as the widest-placed digit needs.
+    digit_shift = 0
     for i, code in enumerate(codes):
-        source_code = {0x81a2: 0x817e, 0x817e: 0x81a2}.get(code, code)
+        if 0x824f <= code <= 0x8258 and code in lookup:
+            box = ink_box(glyph_rows(executable, start + lookup[code] * 22))
+            if box:
+                digit_shift = max(digit_shift, box[2] - (cells[i] - 2))
+    out, missing, moved = bytearray(), [], []
+    for i, code in enumerate(codes):
+        source_code = aliases.get(code, code)
         if source_code in lookup:
-            pos = start + lookup[source_code] * 22
-            out.extend(executable[pos:pos + 22])
+            rows = glyph_rows(executable, start + lookup[source_code] * 22)
+            placed = fit_cell(rows, cells[i], digit_shift if 0x824f <= code <= 0x8258 else 0)
+            if placed is not None:
+                if placed != rows:
+                    moved.append(i)
+                out.extend(struct.pack('<12H', *placed, cells[i]))
+                continue
+        # The player's font lacks the character, or its ink is wider than the cell the build measured the text
+        # with (the next glyph would draw over it): the authored glyph, which fits every original cell.
+        char = fontgen.code_char(code)
+        if char == ' ':
+            rows = ['.' * 12] * 11
+        elif char in authored:
+            rows = authored[char][1]
         else:
-            char = fontgen.code_char(code)
-            if char == ' ':
-                rows = ['.' * 12] * 11
-            elif char in authored:
-                rows = authored[char][1]
-            else:
-                raise ValueError(f'no authored fallback for {code:04X}')
-            out.extend(struct.pack('<11H', *(fontgen.row_word(row) for row in rows)))
-            missing.append(i)
-        out.extend(struct.pack('<H', cells[i]))
+            raise ValueError(f'no authored fallback for {code:04X}')
+        words = [fontgen.row_word(row) for row in rows]
+        box = ink_box(words)
+        if char.isalpha() and drop and box:
+            down = min(drop, 10 - box[3])
+            words = [0xffff] * down + words[:11 - down]
+        out.extend(struct.pack('<12H', *words, cells[i]))
+        missing.append(i)
     # The digits read from the disc must be ten distinct inked glyphs: a misplaced glyph table gives accents or blanks.
     digits = [bytes(out[i * 24:i * 24 + 22]) for i, code in enumerate(codes)
               if 0x824f <= code <= 0x8258 and i not in missing]
     if any(d == b'\xff' * 22 for d in digits) or len(set(digits)) != len(digits):
         raise ValueError('regional font digits are blank or repeated: the glyph table is not where it was expected')
-    return bytes(out), codes, dict(code_offset=offset, glyph_offset=start, missing=missing)
+    return bytes(out), codes, dict(code_offset=offset, glyph_offset=start, missing=missing, moved=moved)
+
+
+def glyph_rows(executable, pos):
+    return list(struct.unpack_from('<11H', executable, pos))
+
+
+def ink_box(words):
+    """(left, top, right, bottom) of a glyph's ink (a clear bit is ink, twelve columns), None when blank."""
+    columns = [x for x in range(12) if any(not word & (0x8000 >> x) for word in words)]
+    rows = [y for y, word in enumerate(words) if ~word & 0xfff0]
+    return (columns[0], rows[0], columns[-1], rows[-1]) if columns else None
+
+
+def fit_cell(words, cell, at_least=0):
+    """A regional glyph in a USA cell. Its ink must end at least one column before the cell does, as every USA
+    glyph's does, or the next glyph drawn over it hides it. Ink that fits stays where it is; ink further right
+    moves left as far as needed (and at_least columns, never past the first). None when the ink is wider than
+    the cell allows."""
+    box = ink_box(words)
+    if box is None:
+        return words
+    left, _, right, _ = box
+    width = right - left + 1
+    if width > cell - 1:
+        return None
+    shift = min(left, max(at_least, left - (cell - 1 - width)))
+    if not shift:
+        return words
+    return [(word << shift) & 0xffff | (1 << (shift + 4)) - 1 for word in words]
 
 
 def regional_tables(executable, key, fontgen):
