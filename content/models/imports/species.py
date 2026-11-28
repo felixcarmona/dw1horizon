@@ -261,6 +261,13 @@ def _resize(out, t, s, model, size):
     model, proof = species_size.apply(model, s['model']['skeleton'], t, size)
     generated = Path(os.path.abspath(out) + '-models')
     generated.mkdir(parents=True, exist_ok=True)
+    if size.get('paint'):
+        # repainted parts: their faces take new palette rows of the species' own texture
+        texture = Path(s['texture']['file']).read_bytes()
+        model, texture, proof['paint'] = species_size.paint(model, texture, s['model']['skeleton'], size['paint'])
+        texture_path = generated / f'{t}-size.TIM'
+        texture_path.write_bytes(texture)
+        s['texture'] = dict(s['texture'], file=str(texture_path))
     model_path = generated / f'{t}-size.MMD'
     model_path.write_bytes(model)
     (generated / f'{t}-size-report.json').write_text(json.dumps(proof, indent=2) + '\n')

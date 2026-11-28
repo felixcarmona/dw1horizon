@@ -1,7 +1,9 @@
 """Partner sizes: per-bone proportions and one uniform size, baked after the field overlay.
 
 content/models/imports/sizes.json names, per imported species, an optional
-`bones` map (bone -> factor), a `width` map (bone -> factor on that bone's own mesh, x only or [kx, ky, kz]), a `squash` list (part of a bone's mesh shortened along one axis) and a uniform `factor`. A bone factor scales the
+`bones` map (bone -> factor), a `width` map (bone -> factor on that bone's own mesh, x only or [kx, ky, kz]), a `squash` list (part of a bone's mesh shortened or lengthened along one axis), a `joints` list (the offsets of child bones moved
+along with a squash, in every animation, so they stay attached), a `paint` list (parts of the mesh drawn with
+recoloured copies of their palette rows) and a uniform `factor`. A bone factor scales the
 bone's whole subtree, like a pose scale would: its vertices and the offsets of
 its descendants in every animation (battle and field), so a child that should
 keep its size takes the inverse factor. Lowered or raised feet are put back on
@@ -120,8 +122,9 @@ def widen(data, skeleton, width):
 
 
 def squash(data, skeleton, cuts):
-    """Shorten part of a bone's own mesh along one axis (`axis` 0-2) by `k` around `pivot`: the vertices listed in `verts`
-    (numbers inside the bone's mesh), or those on the far side of `below`; animations and the other bones stay as they are."""
+    """Shorten (k < 1) or lengthen (k > 1) part of a bone's own mesh along one axis (`axis` 0-2) around `pivot`: the vertices
+    listed in `verts` (numbers inside the bone's mesh), those on the far side of `below`, or all of them; animations and
+    the other bones stay as they are."""
     model = mmd.MMD.parse(data, len(skeleton))
     tmd = model.tmd
     for cut in cuts:
@@ -138,6 +141,79 @@ def squash(data, skeleton, cuts):
     return model.build()
 
 
+def joints(data, skeleton, moves):
+    """Move the offsets of the listed child bones (`bones`) from their parent along one axis (`axis` 0-2) by `k` around
+    `pivot` (default 0) in every animation: the rest pose takes the pivot, the keys (changes of offset) only `k`."""
+    nb = len(skeleton)
+    model = mmd.MMD.parse(data, nb)
+    for move in moves:
+        axis, k, pivot = move['axis'], float(move['k']), float(move.get('pivot', 0))
+        bones = {int(b) for b in move['bones']}
+        channel = ('tx', 'ty', 'tz')[axis]
+        for a in model.anims.anims:
+            j = _translation(a)[axis]
+            for c in bones:
+                v = a.pose[c - 1]
+                v[j] = _clamp(pivot + (v[j] - pivot) * k, 'pose offset')
+            for ins in a.instrs:
+                if ins['op'] != 'key':
+                    continue
+                for block in ins['bones']:
+                    if block['bone'] in bones and channel in block['vals']:
+                        block['vals'][channel] = _clamp(block['vals'][channel] * k, 'key offset')
+    return model.build()
+
+
+# paint: the blue-violet tones of a palette row (blue over red by more than 12 and over green by more than 25, every
+# channel under 175) take the ramp's dark, middle or light colour by brightness (mean under 62, under 95, above)
+PAINT_STEPS = (62, 95)
+
+
+def _painted(row, ramp):
+    out = []
+    for c in row:
+        r, g, b, _ = mmd.c15_to_rgba(c)
+        if c & 0x7fff and b > r + 12 and b > g + 25 and max(r, g, b) < 175:
+            mean = (r + g + b) / 3
+            step = sum(mean >= s for s in PAINT_STEPS)
+            c = mmd.rgba_to_c15(*ramp[step]) | (c & 0x8000)
+        out.append(c)
+    return out
+
+
+def paint(data, texture, skeleton, parts):
+    """(model, texture, proof): each part's bones (`bones`) drawn with recoloured copies (`ramp`, dark to light) of the
+    palette rows they use (`rows`), put in the texture's empty rows; every other face and colour stays as it is."""
+    model = mmd.MMD.parse(data, len(skeleton))
+    tim = mmd.Tim4(texture)
+    free = [r for r in range(tim.ch) if not any(tim.pal[r])]
+    used = set()
+    for ob in model.tmd.objects:
+        for p in ob.prims:
+            d = p.decode()
+            if d['cba']:
+                used.add((d['cba'] >> 6) - 488)
+    free = [r for r in free if r not in used]
+    rows = []
+    for part in parts:
+        new = {}
+        for r in part['rows']:
+            if not free:
+                raise ValueError('paint: no empty palette row left')
+            new[r] = free.pop(0)
+            tim.pal[new[r]] = _painted(tim.pal[r], [tuple(c) for c in part['ramp']])
+            rows.append([r, new[r]])
+        for b in part['bones']:
+            ob = model.tmd.objects[skeleton[int(b)][0]]
+            for n, p in enumerate(ob.prims):
+                d = p.decode()
+                row = (d['cba'] >> 6) - 488 if d['cba'] else None
+                if row in new:
+                    d['cba'] = (d['cba'] & 63) | ((488 + new[row]) << 6)
+                    ob.prims[n] = mmd.Prim.encode(d)
+    return model.build(), tim.to_bytes(), dict(rows=rows)
+
+
 def apply(data, skeleton, sid, row):
     """(model, proof): the bone proportions and uniform factor of manifest row `row` baked into model `data`."""
     nb = len(skeleton)
@@ -145,6 +221,8 @@ def apply(data, skeleton, sid, row):
     before = sizes_tools.extent(sizes_tools.posed_points(mmd.MMD.parse(data, nb), skeleton))
     if row.get('squash'):
         data = squash(data, skeleton, row['squash'])
+    if row.get('joints'):
+        data = joints(data, skeleton, row['joints'])
     bones = {int(b): float(k) for b, k in row.get('bones', {}).items()}
     cum, lift = [1.0] * nb, 0
     if bones:
