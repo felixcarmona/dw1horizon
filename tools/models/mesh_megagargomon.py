@@ -9,6 +9,10 @@ from tools.models.mesh_cleanup import transform_piece, rotate_clip_bone
 # Full-size shoulder pods, seated slightly higher and further back about the
 # shoulder mount (units: object space), so the forearm swing passes in front.
 POD_OFFSET = (0, -10, -10)
+# The pods are drawn 20% bigger in every dimension, each about the centre of its own
+# bounding box (taken after the mirror), then moved by POD_OFFSET.
+POD_OBJECTS = (12, 22)
+POD_SCALE = 1.2
 # Field clips whose wider elbow swing still met the pod: (keep, limit) degrees.
 ELBOW_SLOTS = {10: (60, 75), 12: (50, 65)}
 # Field clips whose head roll or yaw swept the fins into the pod: the head's
@@ -83,8 +87,12 @@ def apply(model, bones):
         transform_piece(model, oi, scale=(HEAD_SCALE,)*3, offset=[c*(1-HEAD_SCALE) for c in centre])
     report['head_scale'] = HEAD_SCALE
     # Keep the source shoulder pods at full size; move them clear instead.
-    for oi in (12, 22):
-        transform_piece(model, oi, scale=(1, 1, 1), offset=POD_OFFSET)
+    for oi in POD_OBJECTS:
+        vs = list(model.tmd.obj_verts(oi))
+        centre = [(min(v[a] for v in vs)+max(v[a] for v in vs))/2 for a in range(3)]
+        transform_piece(model, oi, scale=(POD_SCALE,)*3,
+                        offset=[POD_OFFSET[a]+centre[a]*(1-POD_SCALE) for a in range(3)])
+    report['pod_scale'] = POD_SCALE
     report['shoulder_fit'] = 1
     report['shoulder_offset'] = list(POD_OFFSET)
     ref = animsheet.slot_frames(model, len(bones), 0, max_ticks=1)[0][0]

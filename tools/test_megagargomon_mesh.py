@@ -20,6 +20,14 @@ class DeformationProof(unittest.TestCase):
         with self.assertRaises(ValueError):R.verify_deformation_floor(record)
 
 
+class PodScale(unittest.TestCase):
+    def test_both_pods_grow_alike_about_their_own_centre(self):
+        from tools.models import mesh_megagargomon as G
+        self.assertEqual(G.POD_OBJECTS,(12,22))
+        self.assertEqual(G.POD_SCALE,1.2)
+        self.assertEqual(G.POD_OFFSET,(0,-10,-10))
+
+
 class HeadScale(unittest.TestCase):
     def test_head_pieces_shrink_about_their_own_centre_after_the_mirror(self):
         from tools.models import mesh_megagargomon as G
