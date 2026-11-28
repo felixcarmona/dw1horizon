@@ -65,7 +65,7 @@ S: .##./#.dd/#d../.#../..#./..#d/##.d/.dd.
 # the three new rows' names (DARK, LIGHT, WATER; SOMBRA, LUZ, AGUA / ÁGUA)
 ELEM.update(F('''
 D: ##../#d#./#d#d/#d#d/#d#d/#d#d/##.d/.dd.
-K: #.#./#d#d/#d#d/##.d/#d#./#d#d/#d#d/.d.d
+K: #.#./##.d/##d./#dd./##../##d./#d#./.d.d
 W: #...#./#d..#d/#d..#d/#d..#d/#d#.#d/##d##d/#d.d#d/.d...d
 Z: ###./..#d/..#d/.#.d/#.d./#d../###./.ddd
 Á: ..#./.#../#.#./#d#d/###d/#d#d/#d#d/.d.d
