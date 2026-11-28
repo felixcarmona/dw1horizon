@@ -101,6 +101,41 @@ class RegionalFontTests(unittest.TestCase):
         cell = struct.unpack_from('<H', glyphs, index*24+22)[0]
         self.assertLessEqual(fontcopy.ink_box(list(struct.unpack('<11H', expected)))[2], cell - 2)
 
+    def test_european_capitals_end_where_the_usa_capitals_do(self):
+        # The European H is seven columns at the cell's left edge, the USA's nine: the gap after it was two columns
+        # wider than the USA's. Its ink moves right to end on the USA's last column; the I (a bar, against the
+        # USA's eight columns of serifs) is centred on the USA's ink; a small letter is left where it is.
+        h_rows = glyph(*['#.....#'] * 11)
+        i_rows = glyph(*['#'] * 11)
+        o_rows = glyph('', '', '', '', '..###', '.#...#', '#.....#', '#.....#', '#.....#', '.#...#', '..###')
+        raw = self.european_font({0x8890: (0x8267, h_rows), 0x8891: (0x8268, i_rows), 0x8892: (0x828f, o_rows)})
+        glyphs, codes, evidence = fontcopy.regional_glyphs(raw, 'eu', fontgen)
+        usa = json.loads(Path(fontgen.ORIGINAL_METRICS).read_text())
+        def ink(code):
+            index = codes.index(code)
+            return fontcopy.ink_box(list(struct.unpack_from('<11H', glyphs, index*24)))[::2], usa['ink'][index]
+        (left, right), usa_h = ink(0x8267)
+        self.assertEqual((left, right), (usa_h[1] - 6, usa_h[1]))
+        (left, right), usa_i = ink(0x8268)
+        self.assertEqual(left, usa_i[0] + (usa_i[1] - usa_i[0]) // 2)
+        self.assertEqual(ink(0x828f)[0], (0, 6))
+
+    def test_european_full_stop_takes_the_usa_columns(self):
+        # The USA full stop is centred in its five-column cell (columns 2-3); the European one is at the left edge.
+        raw = self.european_font({0x8890: (0x8144, glyph(*[''] * 9, '##', '##'))})
+        glyphs, codes, _ = fontcopy.regional_glyphs(raw, 'eu', fontgen)
+        index = codes.index(0x8142)
+        usa = json.loads(Path(fontgen.ORIGINAL_METRICS).read_text())['ink'][index]
+        box = fontcopy.ink_box(list(struct.unpack_from('<11H', glyphs, index*24)))
+        self.assertEqual((box[0], box[2]), tuple(usa))
+
+    def test_shift_columns_moves_ink_both_ways_and_keeps_the_padding_bits(self):
+        rows = list(struct.unpack('<11H', glyph(*['.##'] * 11)))
+        for shift in (-1, 0, 2, 5):
+            moved = fontcopy.shift_columns(rows, shift)
+            self.assertEqual(fontcopy.ink_box(moved)[::2], (1 + shift, 2 + shift))
+            self.assertTrue(all(word & 0xf == 0xf for word in moved))
+
     def test_european_ink_wider_than_the_cell_takes_the_authored_letter_on_the_regional_baseline(self):
         f_rows = glyph('', '...####', '..#', '..#', '..#', '#######', '..#', '..#', '..#', '..#', '..#')
         o_rows = glyph('', '', '', '', '..###', '.#...#', '#.....#', '#.....#', '#.....#', '.#...#', '..###')
@@ -119,7 +154,8 @@ class RegionalFontTests(unittest.TestCase):
         raw = self.european_font({0x8890: (0x8166, apostrophe), 0x8891: (0x8144, stop)})
         glyphs, codes, evidence = fontcopy.regional_glyphs(raw, 'eu', fontgen)
         self.assertEqual(glyphs[codes.index(0x8175)*24:codes.index(0x8175)*24+22], apostrophe)
-        self.assertEqual(glyphs[codes.index(0x8142)*24:codes.index(0x8142)*24+22], stop)
+        rows = list(struct.unpack_from('<11H', glyphs, codes.index(0x8142)*24))   # (placed on the USA's columns)
+        self.assertEqual(fontcopy.shift_columns(rows, -fontcopy.ink_box(rows)[0]), list(struct.unpack('<11H', stop)))
         self.assertIn(codes.index(0x8176), evidence['missing'])  # the European 0x8176 is a corner bracket
 
     def test_digits_move_together(self):
@@ -137,7 +173,11 @@ class RegionalFontTests(unittest.TestCase):
         start = 6 + 187 * 2 + 2
         self.assertEqual(evidence['glyph_offset'], start)
         got = glyphs[codes.index(0x8260)*24:codes.index(0x8260)*24+22]
-        self.assertEqual(got, raw[start+10*22:start+11*22])
+        # (a capital is placed on the USA's columns: compare the glyph by its ink, from the first column)
+        def flat(data):
+            rows = list(struct.unpack('<11H', data))
+            return fontcopy.shift_columns(rows, -fontcopy.ink_box(rows)[0])
+        self.assertEqual(flat(got), flat(raw[start+10*22:start+11*22]))
 
     def test_every_glyph_keeps_the_usa_advance(self):
         # The build measures and fits every text with these advances; a 12-pixel cell overflows the boxes.

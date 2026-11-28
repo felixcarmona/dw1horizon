@@ -195,7 +195,7 @@ def regional_glyphs(executable, key, fontgen):
     import json
     from pathlib import Path
     metrics = json.loads(Path(fontgen.ORIGINAL_METRICS).read_text())
-    codes, cells = metrics['codes'], metrics['cells']
+    codes, cells, usa_ink = metrics['codes'], metrics['cells'], metrics['ink']
     authored = fontgen.load_font_txt(fontgen.FONT_B)
     if key == 'us':
         code_data = struct.pack('<79H', *codes)
@@ -258,7 +258,8 @@ def regional_glyphs(executable, key, fontgen):
         source_code = aliases.get(code, code)
         if source_code in lookup:
             rows = glyph_rows(executable, start + lookup[source_code] * 22)
-            placed = fit_cell(rows, cells[i], digit_shift if 0x824f <= code <= 0x8258 else 0)
+            placed = fit_cell(rows, cells[i], digit_shift if 0x824f <= code <= 0x8258 else 0,
+                            None if key.startswith('jp') else usa_ink[i])
             if placed is not None:
                 if placed != rows:
                     moved.append(i)
@@ -299,11 +300,29 @@ def ink_box(words):
     return (columns[0], rows[0], columns[-1], rows[-1]) if columns else None
 
 
-def fit_cell(words, cell, at_least=0):
+def shift_columns(words, shift):
+    """The ink moved right by shift columns (left when negative); the columns it leaves are blank."""
+    if not shift:
+        return words
+    if shift < 0:
+        return [(word << -shift) & 0xffff | (1 << (4 - shift)) - 1 for word in words]
+    keep = 0xfff0 >> shift & 0xfff0
+    return [(word >> shift & keep) | (0xffff ^ keep) for word in words]
+
+
+def fit_cell(words, cell, at_least=0, usa_ink=None):
     """A regional glyph in a USA cell. Its ink must end at least one column before the cell does, as every USA
     glyph's does, or the next glyph drawn over it hides it. Ink that fits stays where it is; ink further right
     moves left as far as needed (and at_least columns, never past the first). None when the ink is wider than
-    the cell allows."""
+    the cell allows.
+
+    usa_ink is the first and last column of the USA glyph's ink (original-metrics.json). The European capitals
+    are two columns narrower than the USA's nine and sit at the cell's left edge, so the gap after one was two
+    columns wider than the USA's ("H owdy"). A glyph narrower than the USA's by up to three columns (the
+    capitals, the wider symbols) moves right by the difference, so its right edge is the USA's and the gap
+    after it the same; a much narrower one (the I, a bare bar against the USA's serifs) is centred on the USA's
+    ink; a glyph as wide as the USA's (the full stop, the comma, the colon) takes its columns. The small letters,
+    whose ink is wider than the USA's, and the digits (at_least) are not moved."""
     box = ink_box(words)
     if box is None:
         return words
@@ -312,9 +331,16 @@ def fit_cell(words, cell, at_least=0):
     if width > cell - 1:
         return None
     shift = min(left, max(at_least, left - (cell - 1 - width)))
-    if not shift:
-        return words
-    return [(word << shift) & 0xffff | (1 << (shift + 4)) - 1 for word in words]
+    placed = shift_columns(words, -shift)
+    if usa_ink and not at_least:
+        usa_width = usa_ink[1] - usa_ink[0] + 1
+        if width <= usa_width:
+            gap = usa_width - width
+            target = usa_ink[0] + (gap if gap <= 3 else gap // 2)
+            move = min(target, cell - 1 - width) - (left - shift)
+            if move > 0:
+                placed = shift_columns(placed, move)
+    return placed
 
 
 def regional_tables(executable, key, fontgen):
