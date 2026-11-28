@@ -30,6 +30,15 @@ MODELS = [   # (file, script): the order of build-full.sh
     ('ANLP.MMD', f'{X}/partners/analogman.py'),       # Analogman 116 (partner-only file)
 ]
 
+# Native partners sized like the imports (content/models/imports/sizes.json): file -> (type, uniform factor), baked into
+# every clip after the script, with the field cycles retimed to keep their follow pace. The record's height and radius
+# (content/species) carry the same factor. Meteormon's mesh is drawn 1.5 times larger by the engine (1.2 times the
+# tamer's idle height at 0.915), Myotismon 1.3 times at 0.945.
+SIZES = {
+    'INSE-partner.MMD': (113, 0.915),
+    'VAND-partner.MMD': (66, 0.945),
+}
+
 
 def outputs(ctx):
     # These are authored intermediates. The plan step owns the disc claims after
@@ -42,7 +51,19 @@ def make_model(script, out, reuse):
     if reuse and os.path.isfile(out) and os.path.getsize(out):
         return f'reuse {os.path.basename(out)}'
     r = runner.run_script(script, [out])
-    return f'$ {script} {out}  ({r.seconds:.2f} s)\n' + r.out
+    note = ''
+    size = SIZES.get(os.path.basename(out))
+    if size:
+        from tools.models import resize
+        import mmd
+        with open(out, 'rb') as f:
+            data = f.read()
+        skeleton = mmd.exe().skeleton[size[0]]
+        data = resize.resize_with_pace(data, skeleton, size[0], size[1])
+        with open(out, 'wb') as f:
+            f.write(data)
+        note = f'size x{size[1]}: {len(data)} bytes\n'
+    return f'$ {script} {out}  ({r.seconds:.2f} s)\n' + r.out + note
 
 
 def units(ctx):
