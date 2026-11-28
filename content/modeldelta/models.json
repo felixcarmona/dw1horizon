@@ -74,9 +74,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/182-Kimeramon.MMD.mdelta",
-        "delta_sha256": "0d5e3c7b10c5b1e7563b6a73c448175971a9e40a8bff6b98f95b6676396b8772",
-        "sha256": "d512afe8d48c0cf2773abc4ca6b440ccba10c0415fbb1cf42b13274689848060",
-        "size": 101448
+        "delta_sha256": "b99ef41d61f12dbc862f7cebbb32524860a7e3fd9f5270c9d6d90f098ca69cfa",
+        "sha256": "438a2b7cd4b033883250bad22f14d76396baa1de19fda5e641dd7ee510cfe20f",
+        "size": 101436
       },
       "tim": {
         "sources": [
