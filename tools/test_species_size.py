@@ -22,6 +22,16 @@ class SpeciesSize(unittest.TestCase):
         self.assertEqual(out['effect_origin_fallback'], [1, 0, -20, 0])
         self.assertEqual(s['model']['height'], 500)
 
+    def test_paint_recolours_only_blue_violet_tones(self):
+        import mmd
+        violet, white = mmd.rgba_to_c15(70, 50, 130), mmd.rgba_to_c15(230, 230, 230)
+        ramp = [(10, 10, 10), (100, 100, 100), (200, 200, 200)]
+        out = species_size._painted([0, violet, white, violet | 0x8000], ramp)
+        self.assertEqual(out[0], 0)
+        self.assertEqual(out[1], mmd.rgba_to_c15(100, 100, 100))
+        self.assertEqual(out[2], white)
+        self.assertEqual(out[3], mmd.rgba_to_c15(100, 100, 100) | 0x8000)
+
     def test_a_release_can_take_its_own_factor(self):
         row = {'target': 1.4, 'factor': 1.1, 'variants': {'dw3-us': {'factor': 1.3}}}
         self.assertEqual(species_size.variant_row(row, 'dw3-us')['factor'], 1.3)
@@ -39,8 +49,12 @@ class SpeciesSize(unittest.TestCase):
             for bone, k in row.get('width', {}).items():
                 self.assertTrue(int(bone) > 0 and all(0.5 < c < 2.5 for c in (k if isinstance(k, list) else [k])), sid)
             for cut in row.get('squash', []):
-                self.assertTrue(int(cut['bone']) > 0 and cut['axis'] in (0, 1, 2) and 0.5 < cut['k'] < 1.0, sid)
-                self.assertTrue(('verts' in cut) != ('below' in cut), sid)
+                self.assertTrue(int(cut['bone']) > 0 and cut['axis'] in (0, 1, 2) and 0.5 < cut['k'] < 1.5 and cut['k'] != 1, sid)
+                self.assertFalse('verts' in cut and 'below' in cut, sid)
+            for move in row.get('joints', []):
+                self.assertTrue(all(int(b) > 0 for b in move['bones']) and move['axis'] in (0, 1, 2) and 0.5 < move['k'] < 1.5, sid)
+            for part in row.get('paint', []):
+                self.assertTrue(part['bones'] and part['rows'] and len(part['ramp']) == 3, sid)
 
 
 if __name__ == '__main__':
