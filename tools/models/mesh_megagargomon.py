@@ -9,11 +9,68 @@ from tools.models.mesh_cleanup import transform_piece, rotate_clip_bone
 # Full-size shoulder pods, seated slightly higher and further back about the
 # shoulder mount (units: object space), so the forearm swing passes in front.
 POD_OFFSET = (0, -10, -10)
+# The pods are drawn 8% bigger in every dimension, each about the centre of its own
+# bounding box (taken after the mirror), then moved by POD_OFFSET.
+POD_OBJECTS = (12, 22)
+POD_SCALE = 1.08
+# Fists (objects 15 and 25) 10% smaller; forearm gatling barrels (objects 14 and 24)
+# 20% flatter in z; both about the object's local origin.
+HAND_OBJECTS = (15, 25)
+HAND_SCALE = 0.9
+BARREL_OBJECTS = (14, 24)
+BARREL_SCALE = (1, 1, 0.8)
 # Field clips whose wider elbow swing still met the pod: (keep, limit) degrees.
 ELBOW_SLOTS = {10: (60, 75), 12: (50, 65)}
 # Field clips whose head roll or yaw swept the fins into the pod: the head's
 # rotation is eased toward the idle pose by this factor (1 = unchanged).
 HEAD_SWING = {9: .65, 13: .65, 19: .6, 22: .75, 24: .7}
+# Mirrored pieces, target object: source object. The left shoulder pod
+# (object 22, bone 23) came out of the import as a distorted copy of the right
+# one (object 12, bone 13); it is drawn as the right pod's exact mirror image.
+# Likewise the right head wing (object 21, bone 22) is the exact mirror of the
+# left one (object 18, bone 19); both hang from the crest (bone 17) at x=0.
+MIRROR = {22: 12, 21: 18}
+# The head (crest/helmet 16, face 17; the wings stay full size) is drawn 20% smaller, each
+# piece about the centre of its own bounding box so none drifts toward the middle.
+HEAD_OBJECTS = (16, 17)
+HEAD_SCALE = 0.8
+# The head wings move toward the head centre by this much in X: the left one (object 18)
+# by +, the right one (object 21) by -, so they stay mirror images.
+WING_INWARD = 11
+WING_OBJECTS = {18: 1, 21: -1}
+# The crest shrinks about the middle of its lowest face (max y), so it still sits on the face.
+HEAD_BOTTOM_PIVOT = (16,)
+
+
+def mirror_piece(model, dst, src):
+    """Object dst becomes object src reflected in X: vertices and normals with X
+    negated, every face with its corners reordered so it still faces outward
+    and keeps its GPU diagonal, the same texture page, palette and UVs."""
+    import mmd
+    t = model.tmd
+    pools = [(list(t.obj_verts(i)), list(t.obj_norms(i))[:ob.nnorm])
+             for i, ob in enumerate(t.objects)]
+    verts, norms = pools[src]
+    pools[dst] = ([(-x, y, z, w) for x, y, z, w in verts],
+                  [(-x, y, z, w) for x, y, z, w in norms])
+    prims = []
+    for prim in t.objects[src].prims:
+        d = prim.decode()
+        n = len(d['verts'])
+        # a quad is drawn as (0,1,2) and (1,3,2): swapping corners 1 and 2
+        # reverses both triangles and keeps the 1-2 diagonal
+        order = (0, 2, 1) if n == 3 else (0, 2, 1, 3)
+        for key in ('verts', 'norms', 'uv', 'colors'):
+            if len(d[key]) == n:
+                d[key] = [d[key][k] for k in order]
+        prims.append(mmd.Prim.encode(d))
+    t.objects[dst].prims = prims
+    t.verts, t.norms = [], []
+    for ob, (vv, nn) in zip(t.objects, pools):
+        ob.vert_start, ob.nvert = len(t.verts), len(vv)
+        ob.norm_start, ob.nnorm = len(t.norms), len(nn)
+        t.verts.extend(vv)
+        t.norms.extend(nn)
 
 
 def apply(model, bones):
@@ -29,9 +86,32 @@ def apply(model, bones):
         mesh_pose.edit(model, bones, lambda s, t, poses: {
             (b, 0): mesh_pose.elbow_pitch(poses[t][b][3], keep, limit) for b in (15, 25)}, slots=[slot])
     report['elbow_slot_arcs'] = {str(k): list(v) for k, v in ELBOW_SLOTS.items()}
+    for dst, src in MIRROR.items():
+        mirror_piece(model, dst, src)
+    report['mirrored_objects'] = {str(k): v for k, v in MIRROR.items()}
+    for oi in HEAD_OBJECTS:
+        vs = list(model.tmd.obj_verts(oi))
+        centre = [(min(v[a] for v in vs)+max(v[a] for v in vs))/2 for a in range(3)]
+        if oi in HEAD_BOTTOM_PIVOT:
+            centre[1] = max(v[1] for v in vs)
+        transform_piece(model, oi, scale=(HEAD_SCALE,)*3, offset=[c*(1-HEAD_SCALE) for c in centre])
+    report['head_scale'] = HEAD_SCALE
+    for oi, side in WING_OBJECTS.items():
+        transform_piece(model, oi, offset=(side*WING_INWARD, 0, 0))
+    report['wing_inward'] = WING_INWARD
     # Keep the source shoulder pods at full size; move them clear instead.
-    for oi in (12, 22):
-        transform_piece(model, oi, scale=(1, 1, 1), offset=POD_OFFSET)
+    for oi in POD_OBJECTS:
+        vs = list(model.tmd.obj_verts(oi))
+        centre = [(min(v[a] for v in vs)+max(v[a] for v in vs))/2 for a in range(3)]
+        transform_piece(model, oi, scale=(POD_SCALE,)*3,
+                        offset=[POD_OFFSET[a]+centre[a]*(1-POD_SCALE) for a in range(3)])
+    report['pod_scale'] = POD_SCALE
+    for oi in HAND_OBJECTS:
+        transform_piece(model, oi, scale=(HAND_SCALE,)*3)
+    for oi in BARREL_OBJECTS:
+        transform_piece(model, oi, scale=BARREL_SCALE)
+    report['hand_scale'] = HAND_SCALE
+    report['barrel_scale'] = list(BARREL_SCALE)
     report['shoulder_fit'] = 1
     report['shoulder_offset'] = list(POD_OFFSET)
     ref = animsheet.slot_frames(model, len(bones), 0, max_ticks=1)[0][0]
