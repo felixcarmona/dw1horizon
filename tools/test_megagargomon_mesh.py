@@ -38,7 +38,7 @@ class HandsAndBarrels(unittest.TestCase):
 class WingInward(unittest.TestCase):
     def test_wings_move_symmetrically_toward_the_centre(self):
         from tools.models import mesh_megagargomon as G
-        self.assertEqual(G.WING_INWARD,14)
+        self.assertEqual(G.WING_INWARD,11)
         self.assertEqual(G.WING_OBJECTS,{18:1,21:-1})
 
 

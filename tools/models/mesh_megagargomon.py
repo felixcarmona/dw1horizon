@@ -36,7 +36,7 @@ HEAD_OBJECTS = (16, 17)
 HEAD_SCALE = 0.8
 # The head wings move toward the head centre by this much in X: the left one (object 18)
 # by +, the right one (object 21) by -, so they stay mirror images.
-WING_INWARD = 14
+WING_INWARD = 11
 WING_OBJECTS = {18: 1, 21: -1}
 # The crest shrinks about the middle of its lowest face (max y), so it still sits on the face.
 HEAD_BOTTOM_PIVOT = (16,)
