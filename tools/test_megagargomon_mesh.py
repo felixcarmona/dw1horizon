@@ -20,6 +20,40 @@ class DeformationProof(unittest.TestCase):
         with self.assertRaises(ValueError):R.verify_deformation_floor(record)
 
 
+class MirroredPod(unittest.TestCase):
+    def test_target_becomes_the_outward_facing_mirror_of_the_source(self):
+        import mmd
+        from tools.models import mesh_megagargomon as G
+        self.assertEqual(G.MIRROR,{22:12})
+        def prim(verts,uv):
+            mode=60 if len(verts)==4 else 52
+            return mmd.Prim.encode(dict(mode=mode,flag=0,olen=mmd.OLEN[mode],uv=uv,cba=31424,tsb=5,
+                                        uvpad=[0]*(len(verts)-2),colors=[],norms=list(verts),
+                                        verts=list(verts),pad=[]))
+        t=mmd.TMD(); t.verts,t.norms,t.objects=[],[],[]
+        pools=[([(1,2,3,0),(9,2,3,0),(1,8,3,0),(9,8,5,0)],
+                [(4096,0,0,0),(0,4096,0,0),(0,0,4096,0),(2365,2365,2365,0)]),
+               ([(-7,0,0,0)]*3,[(0,4096,0,0)]*3),([(5,5,5,0)],[(0,0,4096,0)])]
+        for vv,nn in pools:
+            ob=mmd.TMDObject(); ob.vert_start,ob.nvert=len(t.verts),len(vv)
+            ob.norm_start,ob.nnorm=len(t.norms),len(nn); ob.scale=0
+            t.verts.extend(vv); t.norms.extend(nn); t.objects.append(ob)
+        t.objects[0].prims=[prim([0,1,2,3],[(0,0),(8,0),(0,8),(8,8)]),prim([0,1,3],[(0,0),(8,0),(8,8)])]
+        t.objects[1].prims=[prim([0,1,2],[(1,1),(2,2),(3,3)])]
+        model=type('Model',(),{'tmd':t})()
+        G.mirror_piece(model,1,0)
+        self.assertEqual(t.obj_verts(1),[(-x,y,z,w) for x,y,z,w in pools[0][0]])
+        self.assertEqual(list(t.obj_norms(1))[:4],[(-x,y,z,w) for x,y,z,w in pools[0][1]])
+        self.assertEqual(t.obj_verts(0),pools[0][0])
+        self.assertEqual(t.obj_verts(2),pools[2][0])
+        quad,tri=[p.decode() for p in t.objects[1].prims]
+        # corners 1 and 2 swap: both GPU triangles reverse and keep the 1-2 diagonal
+        self.assertEqual(quad['verts'],[0,2,1,3])
+        self.assertEqual(quad['uv'],[(0,0),(0,8),(8,0),(8,8)])
+        self.assertEqual(tri['verts'],[0,3,1])
+        self.assertEqual((quad['cba'],quad['tsb'],quad['mode']),(31424,5,60))
+
+
 @unittest.skipUnless((ROOT/'build/after/index.json').exists(),'private final-model fixtures unavailable')
 class FinalMesh(unittest.TestCase):
     @classmethod

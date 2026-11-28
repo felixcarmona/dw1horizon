@@ -14,6 +14,41 @@ ELBOW_SLOTS = {10: (60, 75), 12: (50, 65)}
 # Field clips whose head roll or yaw swept the fins into the pod: the head's
 # rotation is eased toward the idle pose by this factor (1 = unchanged).
 HEAD_SWING = {9: .65, 13: .65, 19: .6, 22: .75, 24: .7}
+# Mirrored pieces, target object: source object. The left shoulder pod
+# (object 22, bone 23) came out of the import as a distorted copy of the right
+# one (object 12, bone 13); it is drawn as the right pod's exact mirror image.
+MIRROR = {22: 12}
+
+
+def mirror_piece(model, dst, src):
+    """Object dst becomes object src reflected in X: vertices and normals with X
+    negated, every face with its corners reordered so it still faces outward
+    and keeps its GPU diagonal, the same texture page, palette and UVs."""
+    import mmd
+    t = model.tmd
+    pools = [(list(t.obj_verts(i)), list(t.obj_norms(i))[:ob.nnorm])
+             for i, ob in enumerate(t.objects)]
+    verts, norms = pools[src]
+    pools[dst] = ([(-x, y, z, w) for x, y, z, w in verts],
+                  [(-x, y, z, w) for x, y, z, w in norms])
+    prims = []
+    for prim in t.objects[src].prims:
+        d = prim.decode()
+        n = len(d['verts'])
+        # a quad is drawn as (0,1,2) and (1,3,2): swapping corners 1 and 2
+        # reverses both triangles and keeps the 1-2 diagonal
+        order = (0, 2, 1) if n == 3 else (0, 2, 1, 3)
+        for key in ('verts', 'norms', 'uv', 'colors'):
+            if len(d[key]) == n:
+                d[key] = [d[key][k] for k in order]
+        prims.append(mmd.Prim.encode(d))
+    t.objects[dst].prims = prims
+    t.verts, t.norms = [], []
+    for ob, (vv, nn) in zip(t.objects, pools):
+        ob.vert_start, ob.nvert = len(t.verts), len(vv)
+        ob.norm_start, ob.nnorm = len(t.norms), len(nn)
+        t.verts.extend(vv)
+        t.norms.extend(nn)
 
 
 def apply(model, bones):
@@ -29,6 +64,9 @@ def apply(model, bones):
         mesh_pose.edit(model, bones, lambda s, t, poses: {
             (b, 0): mesh_pose.elbow_pitch(poses[t][b][3], keep, limit) for b in (15, 25)}, slots=[slot])
     report['elbow_slot_arcs'] = {str(k): list(v) for k, v in ELBOW_SLOTS.items()}
+    for dst, src in MIRROR.items():
+        mirror_piece(model, dst, src)
+    report['mirrored_objects'] = {str(k): v for k, v in MIRROR.items()}
     # Keep the source shoulder pods at full size; move them clear instead.
     for oi in (12, 22):
         transform_piece(model, oi, scale=(1, 1, 1), offset=POD_OFFSET)
