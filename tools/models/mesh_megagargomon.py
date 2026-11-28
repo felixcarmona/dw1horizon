@@ -9,10 +9,10 @@ from tools.models.mesh_cleanup import transform_piece, rotate_clip_bone
 # Full-size shoulder pods, seated slightly higher and further back about the
 # shoulder mount (units: object space), so the forearm swing passes in front.
 POD_OFFSET = (0, -10, -10)
-# The pods are drawn 20% bigger in every dimension, each about the centre of its own
+# The pods are drawn 8% bigger in every dimension, each about the centre of its own
 # bounding box (taken after the mirror), then moved by POD_OFFSET.
 POD_OBJECTS = (12, 22)
-POD_SCALE = 1.2
+POD_SCALE = 1.08
 # Fists (objects 15 and 25) 10% smaller; forearm gatling barrels (objects 14 and 24)
 # 20% flatter in z; both about the object's local origin.
 HAND_OBJECTS = (15, 25)

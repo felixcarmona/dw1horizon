@@ -24,7 +24,7 @@ class PodScale(unittest.TestCase):
     def test_both_pods_grow_alike_about_their_own_centre(self):
         from tools.models import mesh_megagargomon as G
         self.assertEqual(G.POD_OBJECTS,(12,22))
-        self.assertEqual(G.POD_SCALE,1.2)
+        self.assertEqual(G.POD_SCALE,1.08)
         self.assertEqual(G.POD_OFFSET,(0,-10,-10))
 
 
