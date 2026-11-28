@@ -2,6 +2,298 @@
   "_doc": "Releases, newest first. Each version has a date and text in every page language: new, changed and fixed bullet lists, plus an optional upgrade line in all languages. Empty groups are hidden.",
   "versions": [
     {
+      "version": "0.0.11",
+      "date": "2026-11-28",
+      "en": {
+        "new": [
+          "Horizon Play, a built-in player: play the patched game without installing an emulator. It runs at a steady 60 fps, opens in a resizable window and works with touch, a controller or the keyboard, with a drawn PlayStation controller for choosing key layouts.",
+          "Ready-to-play installers: the desktop patcher and the website can now make an Android app, a Windows installer, a Mac app or a Linux installer with Horizon Play and your own disc inside, besides the disc image. Horizon Patcher is also offered for Linux and can run from a terminal."
+        ],
+        "changed": [
+          "Motion is smooth at 60 fps: the clock and care bars, thrown items, doors and lids, snow, butterflies, damage numbers and particles move every frame. OPTIONS opens at once from the title, and the farm’s meat bubble bobs smoothly.",
+          "Six imported Digimon use their Digimon World 2 model: Wizardmon, Angewomon, AeroVeedramon, Magnadramon, MarineAngemon and Veemon.",
+          "Many Digimon have new sizes and proportions after community feedback, among them Snimon, Blossomon, Aquilamon, Pharaohmon, Mummymon, Bulbmon, Lynxmon, Triceramon, Taomon, Tortomon, Monmon, Assaultmon, MarineDevimon, Meteormon, Myotismon and MetalGarurumon, whose paws are now white. MegaGargomon’s left shoulder cannon mirrors the right one.",
+          "Assaultmon gets its gas mask and back armour back, and GrapLeomon, Gallantmon, Musyamon, Sakuyamon and Garudamon regain parts that were missing.",
+          "Guilmon and Armadillomon take lighter footsteps, and PrinceMamemon walks and runs at the pace of the other partners.",
+          "The Cheats evolution and teleport lists are in alphabetical order.",
+          "Before a post-game resident challenge, the challenger says that no items can be used.",
+          "Title screen: the Press Start line is clean in every language (it was garbled in French, German, Italian, Catalan, Japanese and Chinese), the start shows a black screen until the game’s first picture, and European and Japanese Rev 1 discs no longer show a stray E or wrong colours.",
+          "In French, German, Italian, Catalan, Japanese and Chinese, small menu labels are drawn at their letters’ real size instead of squeezed, and the labels on the Status and Technique pages line up with the English layout."
+        ],
+        "fixed": [
+          "After cancelling an evolution, the next evolution no longer freezes, and training no longer announces an evolution that is being held.",
+          "A fight on a lake screen, such as the resident challenges at Dragon Eye Lake, no longer freezes when it starts.",
+          "The first meeting with ShogunGekomon in Volume Villa no longer freezes at the tamer’s “Huh?”.",
+          "The Jungle Troopers cup no longer freezes on the bracket, a registration for one of the new cups survives saving and loading, and a species that borrows techniques from a stronger Digimon is no longer counted as over level for the cup grades.",
+          "Kimeramon’s technique clips end instead of looping, which froze its battles; Brachiomon and every other species keep one size in all their battle clips; and DemiDevimon no longer sinks into the floor of the defense gym.",
+          "In the restaurant, a tamer at the order counter is drawn in front of it, and nobody stands inside the counter.",
+          "The battle command ring shows proper icons for Darkness, Light, Water, Weapon and Earth techniques instead of coloured noise.",
+          "The evolution requirements popup shows a maximum of 0 as 0, not 0+.",
+          "With the emulated CPU overclocked (the player’s default of 250%), menus no longer repeat twice as fast, and the title waits for START.",
+          "European discs show i, l, f, j and the apostrophe again in the ORIGINAL and CLASSIC fonts, and the ORIGINAL dialogue font no longer leaves wide gaps after capitals.",
+          "The website no longer says a disc is being built in another tab when none is open, and the macOS patcher no longer stops after about five minutes on a missing file.",
+          "A new row that opens with a technique that does no damage no longer leaves a partner without an attack: the evolution gift is the weakest damaging technique, and a Techset with no learned damaging technique teaches one when you leave it."
+        ],
+        "upgrade": "Saves from v0.0.10 work, and the required discs have not changed. Back up your memory card, boot the new disc from a fresh start and load the memory-card save; emulator save states do not carry across versions."
+      },
+      "es": {
+        "new": [
+          "Horizon Play, un reproductor integrado: juega el juego parcheado sin instalar un emulador. Va a 60 fps estables, se abre en una ventana redimensionable y funciona con pantalla táctil, mando o teclado, con un mando de PlayStation dibujado para elegir la disposición de teclas.",
+          "Instaladores listos para jugar: el parcheador de escritorio y la web ya pueden crear una app de Android, un instalador de Windows, una app de Mac o un instalador de Linux con Horizon Play y tu propio disco dentro, además de la imagen de disco. Horizon Patcher también se ofrece para Linux y puede ejecutarse desde una terminal."
+        ],
+        "changed": [
+          "El movimiento es fluido a 60 fps: el reloj y las barras de cuidados, los objetos lanzados, las puertas y tapas, la nieve, las mariposas, los números de daño y las partículas se mueven en cada fotograma. OPCIONES se abre al instante desde el título y la burbuja de carne de la granja oscila con suavidad.",
+          "Seis Digimon importados usan su modelo de Digimon World 2: Wizardmon, Angewomon, AeroVeedramon, Magnadramon, MarineAngemon y Veemon.",
+          "Muchos Digimon tienen nuevos tamaños y proporciones tras los comentarios de la comunidad, entre ellos Snimon, Blossomon, Aquilamon, Pharaohmon, Mummymon, Bulbmon, Lynxmon, Triceramon, Taomon, Tortomon, Monmon, Assaultmon, MarineDevimon, Meteormon, Myotismon y MetalGarurumon, cuyas patas ahora son blancas. El cañón del hombro izquierdo de MegaGargomon es el reflejo del derecho.",
+          "Assaultmon recupera su máscara de gas y la armadura de la espalda, y GrapLeomon, Gallantmon, Musyamon, Sakuyamon y Garudamon recuperan partes que faltaban.",
+          "Guilmon y Armadillomon dan pasos más ligeros, y PrinceMamemon camina y corre al ritmo de los demás compañeros.",
+          "Las listas de evolución y de teletransporte de Trucos están en orden alfabético.",
+          "Antes de un desafío de residente tras el final, el retador avisa de que no se pueden usar objetos.",
+          "Pantalla de título: la línea Press Start se ve limpia en todos los idiomas (estaba distorsionada en francés, alemán, italiano, catalán, japonés y chino), el inicio muestra una pantalla negra hasta la primera imagen del juego y los discos europeos y japoneses Rev 1 ya no muestran una E suelta ni colores incorrectos.",
+          "En francés, alemán, italiano, catalán, japonés y chino, las etiquetas pequeñas de los menús se dibujan con el tamaño real de sus letras en lugar de comprimirse, y las etiquetas de las páginas de Estado y Técnicas se alinean con la distribución en inglés."
+        ],
+        "fixed": [
+          "Tras cancelar una evolución, la siguiente ya no se congela, y el entrenamiento ya no anuncia una evolución que está retenida.",
+          "Un combate en una pantalla de lago, como los desafíos de residentes en el Lago Ojo de Dragón, ya no se congela al empezar.",
+          "El primer encuentro con ShogunGekomon en Volume Villa ya no se congela en el «¿Eh?» del domador.",
+          "La copa Jungle Troopers ya no se congela en el cuadro, la inscripción en una de las copas nuevas sobrevive al guardar y cargar, y una especie que toma técnicas de un Digimon más fuerte ya no cuenta como de nivel superior en los grados de las copas.",
+          "Los clips de técnica de Kimeramon terminan en lugar de repetirse, lo que congelaba sus combates; Brachiomon y todas las demás especies mantienen un solo tamaño en todos sus clips de combate; y DemiDevimon ya no se hunde en el suelo del gimnasio de defensa.",
+          "En el restaurante, un domador en el mostrador de pedidos se dibuja delante de él y nadie se queda dentro del mostrador.",
+          "El anillo de comandos de combate muestra iconos correctos para las técnicas de Oscuridad, Luz, Agua, Arma y Tierra en lugar de ruido de colores.",
+          "La ventana de requisitos de evolución muestra un máximo de 0 como 0, no como 0+.",
+          "Con la CPU emulada acelerada (el 250 % predeterminado del reproductor), los menús ya no se repiten el doble de rápido y el título espera a START.",
+          "Los discos europeos vuelven a mostrar i, l, f, j y el apóstrofo en las fuentes ORIGINAL y CLÁSICA, y la fuente de diálogo ORIGINAL ya no deja huecos grandes tras las mayúsculas.",
+          "La web ya no dice que se está creando un disco en otra pestaña cuando no hay ninguna abierta, y el parcheador de macOS ya no se detiene a los cinco minutos por un archivo que falta.",
+          "Una fila nueva que empieza con una técnica sin daño ya no deja al compañero sin ataque: el regalo de la evolución es la técnica con daño más débil, y un conjunto de técnicas sin ninguna técnica con daño aprendida le enseña una al salir."
+        ],
+        "upgrade": "Las partidas guardadas de v0.0.10 funcionan y los discos necesarios no cambian. Haz una copia de la tarjeta de memoria, arranca el disco nuevo desde cero y carga la partida de la tarjeta; los estados del emulador no son compatibles entre versiones."
+      },
+      "pt-br": {
+        "new": [
+          "Horizon Play, um player integrado: jogue o jogo modificado sem instalar um emulador. Roda a 60 fps estáveis, abre em uma janela redimensionável e funciona com toque, controle ou teclado, com um controle de PlayStation desenhado para escolher o layout das teclas.",
+          "Instaladores prontos para jogar: o patcher de desktop e o site agora podem criar um app Android, um instalador Windows, um app Mac ou um instalador Linux com o Horizon Play e o seu próprio disco dentro, além da imagem de disco. O Horizon Patcher também é oferecido para Linux e pode ser executado em um terminal."
+        ],
+        "changed": [
+          "O movimento é suave a 60 fps: o relógio e as barras de cuidados, itens arremessados, portas e tampas, neve, borboletas, números de dano e partículas se movem a cada quadro. OPÇÕES abre na hora a partir do título e o balão de carne da fazenda balança suavemente.",
+          "Seis Digimon importados usam seu modelo de Digimon World 2: Wizardmon, Angewomon, AeroVeedramon, Magnadramon, MarineAngemon e Veemon.",
+          "Muitos Digimon têm novos tamanhos e proporções após o feedback da comunidade, entre eles Snimon, Blossomon, Aquilamon, Pharaohmon, Mummymon, Bulbmon, Lynxmon, Triceramon, Taomon, Tortomon, Monmon, Assaultmon, MarineDevimon, Meteormon, Myotismon e MetalGarurumon, cujas patas agora são brancas. O canhão do ombro esquerdo de MegaGargomon é o espelho do direito.",
+          "Assaultmon recupera sua máscara de gás e a armadura das costas, e GrapLeomon, Gallantmon, Musyamon, Sakuyamon e Garudamon recuperam partes que estavam faltando.",
+          "Guilmon e Armadillomon dão passos mais leves, e PrinceMamemon anda e corre no ritmo dos outros parceiros.",
+          "As listas de evolução e de teletransporte dos Cheats estão em ordem alfabética.",
+          "Antes de um desafio de residente depois do final, o desafiante avisa que nenhum item pode ser usado.",
+          "Tela de título: a linha Press Start fica limpa em todos os idiomas (estava distorcida em francês, alemão, italiano, catalão, japonês e chinês), o início mostra uma tela preta até a primeira imagem do jogo, e os discos europeus e japoneses Rev 1 não mostram mais um E solto nem cores erradas.",
+          "Em francês, alemão, italiano, catalão, japonês e chinês, os rótulos pequenos dos menus são desenhados no tamanho real das letras em vez de espremidos, e os rótulos das páginas de Status e Técnicas se alinham com o layout em inglês."
+        ],
+        "fixed": [
+          "Depois de cancelar uma evolução, a próxima não trava mais, e o treino não anuncia mais uma evolução que está retida.",
+          "Uma luta em uma tela de lago, como os desafios de residentes no Lago Olho de Dragão, não trava mais ao começar.",
+          "O primeiro encontro com ShogunGekomon em Volume Villa não trava mais no “Hã?” do domador.",
+          "A copa Jungle Troopers não trava mais na chave, a inscrição em uma das copas novas sobrevive ao salvar e carregar, e uma espécie que pega técnicas de um Digimon mais forte não conta mais como acima do nível nos graus das copas.",
+          "Os clipes de técnica de Kimeramon terminam em vez de repetir, o que travava suas batalhas; Brachiomon e todas as outras espécies mantêm um só tamanho em todos os clipes de batalha; e DemiDevimon não afunda mais no chão da academia de defesa.",
+          "No restaurante, um domador no balcão de pedidos é desenhado na frente dele, e ninguém fica dentro do balcão.",
+          "O anel de comandos de batalha mostra ícones corretos para as técnicas de Escuridão, Luz, Água, Arma e Terra em vez de ruído colorido.",
+          "A janela de requisitos de evolução mostra um máximo de 0 como 0, não 0+.",
+          "Com a CPU emulada em overclock (os 250% padrão do player), os menus não se repetem mais com o dobro da velocidade e o título espera por START.",
+          "Os discos europeus voltam a mostrar i, l, f, j e o apóstrofo nas fontes ORIGINAL e CLÁSSICA, e a fonte de diálogo ORIGINAL não deixa mais grandes espaços depois de maiúsculas.",
+          "O site não diz mais que um disco está sendo criado em outra aba quando nenhuma está aberta, e o patcher do macOS não para mais depois de cerca de cinco minutos por um arquivo ausente.",
+          "Uma linha nova que começa com uma técnica sem dano não deixa mais o parceiro sem ataque: o presente da evolução é a técnica com dano mais fraca, e um conjunto de técnicas sem nenhuma técnica de dano aprendida ensina uma ao sair."
+        ],
+        "upgrade": "Os saves da v0.0.10 funcionam e os discos necessários não mudaram. Faça um backup do cartão de memória, inicie o disco novo do zero e carregue o save do cartão; os save states do emulador não valem entre versões."
+      },
+      "fr": {
+        "new": [
+          "Horizon Play, un lecteur intégré : jouez au jeu patché sans installer d’émulateur. Il tourne à 60 i/s stables, s’ouvre dans une fenêtre redimensionnable et fonctionne au tactile, à la manette ou au clavier, avec une manette PlayStation dessinée pour choisir la disposition des touches.",
+          "Installateurs prêts à jouer : le patcheur de bureau et le site peuvent désormais créer une appli Android, un installateur Windows, une appli Mac ou un installateur Linux contenant Horizon Play et votre propre disque, en plus de l’image de disque. Horizon Patcher est aussi proposé pour Linux et peut s’utiliser depuis un terminal."
+        ],
+        "changed": [
+          "Le mouvement est fluide à 60 i/s : l’horloge et les barres de soins, les objets lancés, les portes et couvercles, la neige, les papillons, les chiffres de dégâts et les particules bougent à chaque image. OPTIONS s’ouvre aussitôt depuis le titre et la bulle de viande de la ferme oscille en douceur.",
+          "Six Digimon importés utilisent leur modèle de Digimon World 2 : Wizardmon, Angewomon, AeroVeedramon, Magnadramon, MarineAngemon et Veemon.",
+          "De nombreux Digimon ont de nouvelles tailles et proportions suite aux retours de la communauté, dont Snimon, Blossomon, Aquilamon, Pharaohmon, Mummymon, Bulbmon, Lynxmon, Triceramon, Taomon, Tortomon, Monmon, Assaultmon, MarineDevimon, Meteormon, Myotismon et MetalGarurumon, dont les pattes sont désormais blanches. Le canon de l’épaule gauche de MegaGargomon est le reflet de celui de droite.",
+          "Assaultmon retrouve son masque à gaz et son armure dorsale, et GrapLeomon, Gallantmon, Musyamon, Sakuyamon et Garudamon retrouvent des parties manquantes.",
+          "Guilmon et Armadillomon font des pas plus légers, et PrinceMamemon marche et court au rythme des autres partenaires.",
+          "Les listes d’évolution et de téléportation des Cheats sont classées par ordre alphabétique.",
+          "Avant un défi de résident après la fin du jeu, le challenger annonce qu’aucun objet ne peut être utilisé.",
+          "Écran titre : la ligne Press Start est nette dans toutes les langues (elle était brouillée en français, allemand, italien, catalan, japonais et chinois), le démarrage affiche un écran noir jusqu’à la première image du jeu, et les disques européens et japonais Rev 1 n’affichent plus de E parasite ni de mauvaises couleurs.",
+          "En français, allemand, italien, catalan, japonais et chinois, les petits libellés des menus sont dessinés à la taille réelle de leurs lettres au lieu d’être écrasés, et les libellés des pages Statut et Techniques s’alignent sur la disposition anglaise."
+        ],
+        "fixed": [
+          "Après l’annulation d’une évolution, la suivante ne se fige plus, et l’entraînement n’annonce plus une évolution retenue.",
+          "Un combat sur un écran de lac, comme les défis de résidents au lac de l’Œil du Dragon, ne se fige plus au début.",
+          "La première rencontre avec ShogunGekomon à Volume Villa ne se fige plus sur le « Hein ? » du dompteur.",
+          "La coupe Jungle Troopers ne se fige plus sur le tableau, l’inscription à l’une des nouvelles coupes survit à la sauvegarde et au chargement, et une espèce qui emprunte des techniques à un Digimon plus fort n’est plus comptée comme de niveau supérieur dans les grades des coupes.",
+          "Les clips de technique de Kimeramon se terminent au lieu de boucler, ce qui figeait ses combats ; Brachiomon et toutes les autres espèces gardent une seule taille dans tous leurs clips de combat ; et DemiDevimon ne s’enfonce plus dans le sol du gymnase de défense.",
+          "Au restaurant, un dompteur au comptoir de commande est dessiné devant lui, et personne ne se tient à l’intérieur du comptoir.",
+          "L’anneau de commandes de combat affiche de vraies icônes pour les techniques de Ténèbres, Lumière, Eau, Arme et Terre au lieu de bruit coloré.",
+          "La fenêtre des conditions d’évolution affiche un maximum de 0 comme 0, et non 0+.",
+          "Avec le processeur émulé surcadencé (les 250 % par défaut du lecteur), les menus ne se répètent plus deux fois trop vite et le titre attend START.",
+          "Les disques européens affichent de nouveau i, l, f, j et l’apostrophe dans les polices ORIGINALE et CLASSIQUE, et la police de dialogue ORIGINALE ne laisse plus de grands espaces après les majuscules.",
+          "Le site n’indique plus qu’un disque se construit dans un autre onglet quand aucun n’est ouvert, et le patcheur macOS ne s’arrête plus au bout de cinq minutes sur un fichier manquant.",
+          "Une nouvelle rangée qui commence par une technique sans dégâts ne laisse plus un partenaire sans attaque : le cadeau d’évolution est la technique offensive la plus faible, et un ensemble de techniques sans aucune technique offensive apprise en enseigne une en le quittant."
+        ],
+        "upgrade": "Les sauvegardes de la v0.0.10 fonctionnent et les disques requis n’ont pas changé. Faites une copie de la carte mémoire, démarrez le nouveau disque à neuf et chargez la sauvegarde de la carte ; les états de sauvegarde de l’émulateur ne passent pas d’une version à l’autre."
+      },
+      "de": {
+        "new": [
+          "Horizon Play, ein eingebauter Player: Spiele das gepatchte Spiel ohne Emulator. Er läuft mit stabilen 60 fps, öffnet sich in einem skalierbaren Fenster und funktioniert mit Touch, Controller oder Tastatur; ein gezeichneter PlayStation-Controller hilft bei der Wahl der Tastenbelegung.",
+          "Spielfertige Installer: Der Desktop-Patcher und die Website können jetzt zusätzlich zum Disc-Image eine Android-App, einen Windows-Installer, eine Mac-App oder einen Linux-Installer mit Horizon Play und deiner eigenen Disc darin erstellen. Horizon Patcher gibt es auch für Linux, und er lässt sich im Terminal ausführen."
+        ],
+        "changed": [
+          "Die Bewegung ist bei 60 fps flüssig: Uhr und Pflegebalken, geworfene Gegenstände, Türen und Deckel, Schnee, Schmetterlinge, Schadenszahlen und Partikel bewegen sich in jedem Bild. OPTIONEN öffnet sich vom Titel aus sofort, und die Fleischblase der Farm wippt sanft.",
+          "Sechs importierte Digimon nutzen ihr Modell aus Digimon World 2: Wizardmon, Angewomon, AeroVeedramon, Magnadramon, MarineAngemon und Veemon.",
+          "Viele Digimon haben nach Rückmeldungen der Community neue Größen und Proportionen, darunter Snimon, Blossomon, Aquilamon, Pharaohmon, Mummymon, Bulbmon, Lynxmon, Triceramon, Taomon, Tortomon, Monmon, Assaultmon, MarineDevimon, Meteormon, Myotismon und MetalGarurumon, dessen Pfoten jetzt weiß sind. MegaGargomons linke Schulterkanone ist das Spiegelbild der rechten.",
+          "Assaultmon bekommt seine Gasmaske und die Rückenpanzerung zurück, und GrapLeomon, Gallantmon, Musyamon, Sakuyamon und Garudamon erhalten fehlende Teile zurück.",
+          "Guilmon und Armadillomon haben leichtere Schritte, und PrinceMamemon geht und rennt im Tempo der anderen Partner.",
+          "Die Evolutions- und Teleportlisten der Cheats sind alphabetisch sortiert.",
+          "Vor einer Bewohner-Herausforderung nach dem Ende sagt der Herausforderer, dass keine Gegenstände benutzt werden dürfen.",
+          "Titelbild: Die Zeile Press Start ist in allen Sprachen sauber (sie war auf Französisch, Deutsch, Italienisch, Katalanisch, Japanisch und Chinesisch verzerrt), der Start zeigt bis zum ersten Bild des Spiels einen schwarzen Bildschirm, und europäische und japanische Rev-1-Discs zeigen kein verirrtes E und keine falschen Farben mehr.",
+          "In Französisch, Deutsch, Italienisch, Katalanisch, Japanisch und Chinesisch werden kleine Menübeschriftungen in der echten Größe ihrer Buchstaben gezeichnet statt gestaucht, und die Beschriftungen der Status- und Techniken-Seiten richten sich am englischen Layout aus."
+        ],
+        "fixed": [
+          "Nach dem Abbrechen einer Evolution friert die nächste nicht mehr ein, und das Training kündigt keine Evolution mehr an, die gerade angehalten ist.",
+          "Ein Kampf auf einem Seebildschirm, etwa die Bewohner-Herausforderungen am Drachenaugensee, friert beim Start nicht mehr ein.",
+          "Die erste Begegnung mit ShogunGekomon in Volume Villa friert nicht mehr beim „Hä?“ des Tamers ein.",
+          "Der Jungle-Troopers-Cup friert nicht mehr im Turnierbaum ein, die Anmeldung für einen der neuen Cups übersteht Speichern und Laden, und eine Art, die Techniken von einem stärkeren Digimon übernimmt, gilt in den Cup-Klassen nicht mehr als überstufig.",
+          "Kimeramons Techniken-Clips enden, statt zu loopen, was seine Kämpfe einfror; Brachiomon und alle anderen Arten behalten in allen Kampf-Clips eine Größe; und DemiDevimon versinkt nicht mehr im Boden der Verteidigungshalle.",
+          "Im Restaurant wird ein Tamer an der Bestelltheke vor ihr gezeichnet, und niemand steht mehr in der Theke.",
+          "Der Kampf-Befehlsring zeigt für Techniken der Elemente Dunkelheit, Licht, Wasser, Waffe und Erde richtige Symbole statt farbigem Rauschen.",
+          "Das Fenster mit den Evolutionsvoraussetzungen zeigt ein Maximum von 0 als 0, nicht als 0+.",
+          "Bei übertakteter emulierter CPU (die Standardeinstellung von 250 % im Player) wiederholen sich Menüs nicht mehr doppelt so schnell, und der Titel wartet auf START.",
+          "Europäische Discs zeigen i, l, f, j und den Apostroph in den Schriften ORIGINAL und KLASSISCH wieder an, und die ORIGINAL-Dialogschrift lässt nach Großbuchstaben keine großen Lücken mehr.",
+          "Die Website meldet nicht mehr, dass in einem anderen Tab eine Disc gebaut wird, wenn keiner offen ist, und der macOS-Patcher bricht nach etwa fünf Minuten nicht mehr wegen einer fehlenden Datei ab.",
+          "Eine neue Reihe, die mit einer Technik ohne Schaden beginnt, lässt einen Partner nicht mehr ohne Angriff zurück: Das Evolutionsgeschenk ist die schwächste Technik mit Schaden, und ein Techniken-Set ohne gelernte Schadenstechnik bringt beim Verlassen eine bei."
+        ],
+        "upgrade": "Spielstände aus v0.0.10 funktionieren, und die benötigten Discs haben sich nicht geändert. Sichere deine Memory Card, starte die neue Disc von Grund auf und lade den Spielstand von der Karte; Emulator-Savestates gelten nicht versionsübergreifend."
+      },
+      "it": {
+        "new": [
+          "Horizon Play, un lettore integrato: gioca al gioco modificato senza installare un emulatore. Gira a 60 fps stabili, si apre in una finestra ridimensionabile e funziona con il tocco, un controller o la tastiera, con un controller PlayStation disegnato per scegliere la disposizione dei tasti.",
+          "Installer pronti da giocare: il patcher desktop e il sito ora possono creare un’app Android, un installer Windows, un’app Mac o un installer Linux con Horizon Play e il tuo disco all’interno, oltre all’immagine del disco. Horizon Patcher è disponibile anche per Linux e può essere eseguito da terminale."
+        ],
+        "changed": [
+          "Il movimento è fluido a 60 fps: l’orologio e le barre delle cure, gli oggetti lanciati, porte e coperchi, neve, farfalle, numeri dei danni e particelle si muovono a ogni fotogramma. OPZIONI si apre subito dal titolo e il fumetto della carne della fattoria ondeggia dolcemente.",
+          "Sei Digimon importati usano il loro modello di Digimon World 2: Wizardmon, Angewomon, AeroVeedramon, Magnadramon, MarineAngemon e Veemon.",
+          "Molti Digimon hanno nuove dimensioni e proporzioni dopo i riscontri della community, tra cui Snimon, Blossomon, Aquilamon, Pharaohmon, Mummymon, Bulbmon, Lynxmon, Triceramon, Taomon, Tortomon, Monmon, Assaultmon, MarineDevimon, Meteormon, Myotismon e MetalGarurumon, le cui zampe ora sono bianche. Il cannone sulla spalla sinistra di MegaGargomon è lo specchio di quello destro.",
+          "Assaultmon ritrova la maschera antigas e l’armatura sulla schiena, e GrapLeomon, Gallantmon, Musyamon, Sakuyamon e Garudamon recuperano parti mancanti.",
+          "Guilmon e Armadillomon fanno passi più leggeri, e PrinceMamemon cammina e corre al ritmo degli altri compagni.",
+          "Gli elenchi di evoluzione e teletrasporto dei Trucchi sono in ordine alfabetico.",
+          "Prima di una sfida dei residenti dopo il finale, lo sfidante avverte che non si possono usare oggetti.",
+          "Schermata del titolo: la riga Press Start è pulita in tutte le lingue (era distorta in francese, tedesco, italiano, catalano, giapponese e cinese), l’avvio mostra una schermata nera fino alla prima immagine del gioco, e i dischi europei e giapponesi Rev 1 non mostrano più una E vagante né colori sbagliati.",
+          "In francese, tedesco, italiano, catalano, giapponese e cinese, le piccole etichette dei menu sono disegnate alla dimensione reale delle loro lettere invece di essere compresse, e le etichette delle pagine Stato e Tecniche si allineano alla disposizione inglese."
+        ],
+        "fixed": [
+          "Dopo aver annullato un’evoluzione, la successiva non si blocca più, e l’allenamento non annuncia più un’evoluzione trattenuta.",
+          "Uno scontro su una schermata di lago, come le sfide dei residenti al Lago dell’Occhio del Drago, non si blocca più all’inizio.",
+          "Il primo incontro con ShogunGekomon a Volume Villa non si blocca più sul «Eh?» del domatore.",
+          "La coppa Jungle Troopers non si blocca più sul tabellone, l’iscrizione a una delle nuove coppe sopravvive al salvataggio e al caricamento, e una specie che prende tecniche da un Digimon più forte non conta più come di livello superiore nei gradi delle coppe.",
+          "Le clip delle tecniche di Kimeramon terminano invece di ripetersi, cosa che bloccava i suoi combattimenti; Brachiomon e tutte le altre specie mantengono una sola dimensione in tutte le clip di battaglia; e DemiDevimon non affonda più nel pavimento della palestra di difesa.",
+          "Al ristorante, un domatore al bancone degli ordini viene disegnato davanti ad esso, e nessuno sta dentro il bancone.",
+          "L’anello dei comandi di battaglia mostra icone corrette per le tecniche di Oscurità, Luce, Acqua, Arma e Terra invece di rumore colorato.",
+          "La finestra dei requisiti di evoluzione mostra un massimo di 0 come 0, non 0+.",
+          "Con la CPU emulata in overclock (il 250% predefinito del lettore), i menu non si ripetono più al doppio della velocità e il titolo aspetta START.",
+          "I dischi europei mostrano di nuovo i, l, f, j e l’apostrofo nei caratteri ORIGINALE e CLASSICO, e il carattere di dialogo ORIGINALE non lascia più grandi spazi dopo le maiuscole.",
+          "Il sito non dice più che un disco è in costruzione in un’altra scheda quando non ce n’è nessuna aperta, e il patcher per macOS non si ferma più dopo circa cinque minuti per un file mancante.",
+          "Una nuova riga che inizia con una tecnica senza danni non lascia più il compagno senza attacco: il dono dell’evoluzione è la tecnica con danni più debole, e un set di tecniche senza nessuna tecnica offensiva appresa ne insegna una quando lo lasci."
+        ],
+        "upgrade": "I salvataggi della v0.0.10 funzionano e i dischi richiesti non sono cambiati. Fai una copia della memory card, avvia il nuovo disco da zero e carica il salvataggio della card; gli stati salvati dell’emulatore non valgono tra una versione e l’altra."
+      },
+      "ja": {
+        "new": [
+          "内蔵プレイヤー「Horizon Play」：エミュレーターをインストールせずに、パッチ済みのゲームを遊べます。60fpsで安定して動き、サイズ変更できるウィンドウで開き、タッチ、コントローラー、キーボードに対応します。キー配置は描かれたPlayStationコントローラーで選べます。",
+          "すぐ遊べるインストーラー：デスクトップ版パッチャーとウェブサイトで、ディスクイメージに加えて、Horizon Playとあなた自身のディスクを入れたAndroidアプリ、Windowsインストーラー、Macアプリ、Linuxインストーラーを作れるようになりました。Horizon PatcherはLinux版も用意され、ターミナルからも実行できます。"
+        ],
+        "changed": [
+          "動きが60fpsでなめらかになりました。時計とお世話バー、投げたアイテム、ドアとふた、雪、ちょう、ダメージ数字、パーティクルが毎フレーム動きます。タイトルからOPTIONSがすぐ開き、農場の肉のふきだしもなめらかに揺れます。",
+          "インポートされた6体のデジモンが、デジモンワールド2のモデルを使うようになりました：Wizardmon、Angewomon、AeroVeedramon、Magnadramon、MarineAngemon、Veemon。",
+          "コミュニティの意見を受けて、多くのデジモンの大きさと体型を変更しました。Snimon、Blossomon、Aquilamon、Pharaohmon、Mummymon、Bulbmon、Lynxmon、Triceramon、Taomon、Tortomon、Monmon、Assaultmon、MarineDevimon、Meteormon、Myotismon、MetalGarurumonなどが対象で、MetalGarurumonの足先は白くなりました。MegaGargomonの左肩の砲は右の鏡像になりました。",
+          "Assaultmonにガスマスクと背中の装甲が戻り、GrapLeomon、Gallantmon、Musyamon、Sakuyamon、Garudamonも欠けていたパーツを取り戻しました。",
+          "ギルモンとArmadillomonの足音が軽くなり、PrinceMamemonは他のパートナーと同じ速さで歩き、走ります。",
+          "チートの進化リストとテレポートリストが五十音順に並びます。",
+          "クリア後の住人チャレンジの前に、挑戦者がアイテムを使えないことを告げます。",
+          "タイトル画面：すべての言語でPress Startの行がきれいに表示されます（フランス語、ドイツ語、イタリア語、カタルーニャ語、日本語、中国語では崩れていました）。起動時はゲーム最初の画面まで黒い画面になり、ヨーロッパ版と日本版Rev 1のディスクでは余分なEや誤った色が出なくなりました。",
+          "フランス語、ドイツ語、イタリア語、カタルーニャ語、日本語、中国語で、メニューの小さなラベルが縮められず文字本来の大きさで描かれ、ステータスとわざのページのラベルは英語版の配置にそろいます。"
+        ],
+        "fixed": [
+          "進化をキャンセルしたあと、次の進化が固まらなくなり、育成も保留中の進化を知らせなくなりました。",
+          "Dragon Eye湖の住人チャレンジなど、湖の画面での戦闘が開始時に固まらなくなりました。",
+          "Volume VillaでのShogunGekomonとの最初の会話が、テイマーの「えっ？」で固まらなくなりました。",
+          "Jungle Troopersカップがトーナメント表で固まらなくなり、新しいカップへの登録がセーブとロードのあとも残り、より強いデジモンからわざを借りる種族がカップの等級で規定レベル超えとして数えられなくなりました。",
+          "Kimeramonのわざクリップがループせずに終わるようになり（戦闘が固まっていました）、Brachiomonをはじめ全種族が戦闘クリップ全体で同じ大きさを保ち、DemiDevimonがディフェンスジムの床に沈まなくなりました。",
+          "レストランで、注文カウンターにいるテイマーがカウンターの手前に描かれ、カウンターの中に立つことがなくなりました。",
+          "戦闘コマンドのリングに、闇、光、水、武器、大地のわざのアイコンが正しく表示されます（以前は色付きのノイズでした）。",
+          "進化条件のポップアップで、最大値0が「0+」ではなく「0」と表示されます。",
+          "エミュレートCPUをオーバークロックしている場合（プレイヤーの既定は250%）、メニューが2倍の速さで繰り返されなくなり、タイトルはSTARTを待ちます。",
+          "ヨーロッパ版ディスクで、ORIGINALとCLASSICのフォントでi、l、f、jとアポストロフィが再び表示され、ORIGINALのセリフフォントで大文字の後に広い隙間が出なくなりました。",
+          "別のタブが開いていないのに「別のタブでディスクを作成中」と表示されなくなり、macOS版パッチャーが欠けたファイルのために約5分で止まることもなくなりました。",
+          "ダメージを与えないわざで始まる新しい列でも、パートナーが攻撃できなくなることはなくなりました。進化の贈り物はダメージを与える最も弱いわざになり、ダメージわざを覚えていないわざセットは、閉じるときに1つ覚えさせます。"
+        ],
+        "upgrade": "v0.0.10のセーブデータはそのまま使え、必要なディスクも変わっていません。メモリーカードをバックアップし、新しいディスクを最初から起動して、メモリーカードのセーブを読み込んでください。エミュレーターのステートセーブはバージョンをまたいで使えません。"
+      },
+      "ca": {
+        "new": [
+          "Horizon Play, un reproductor integrat: juga al joc modificat sense instal·lar cap emulador. Funciona a 60 fps estables, s’obre en una finestra redimensionable i va amb pantalla tàctil, comandament o teclat, amb un comandament de PlayStation dibuixat per triar la disposició de les tecles.",
+          "Instal·ladors a punt per jugar: el modificador d’escriptori i el web ja poden crear una app d’Android, un instal·lador de Windows, una app de Mac o un instal·lador de Linux amb Horizon Play i el teu propi disc a dins, a més de la imatge de disc. Horizon Patcher també s’ofereix per a Linux i es pot executar des d’un terminal."
+        ],
+        "changed": [
+          "El moviment és fluid a 60 fps: el rellotge i les barres de cures, els objectes llançats, les portes i tapes, la neu, les papallones, els números de dany i les partícules es mouen a cada fotograma. OPCIONS s’obre a l’instant des del títol i la bafarada de carn de la granja oscil·la suaument.",
+          "Sis Digimon importats fan servir el seu model de Digimon World 2: Wizardmon, Angewomon, AeroVeedramon, Magnadramon, MarineAngemon i Veemon.",
+          "Molts Digimon tenen mides i proporcions noves després dels comentaris de la comunitat, entre ells Snimon, Blossomon, Aquilamon, Pharaohmon, Mummymon, Bulbmon, Lynxmon, Triceramon, Taomon, Tortomon, Monmon, Assaultmon, MarineDevimon, Meteormon, Myotismon i MetalGarurumon, que ara té les potes blanques. El canó de l’espatlla esquerra de MegaGargomon és el mirall del dret.",
+          "Assaultmon recupera la màscara de gas i l’armadura de l’esquena, i GrapLeomon, Gallantmon, Musyamon, Sakuyamon i Garudamon recuperen parts que faltaven.",
+          "Guilmon i Armadillomon fan passos més lleugers, i PrinceMamemon camina i corre al ritme dels altres companys.",
+          "Les llistes d’evolució i de teletransport dels Trucs estan en ordre alfabètic.",
+          "Abans d’un desafiament de resident després del final, el desafiador avisa que no es poden fer servir objectes.",
+          "Pantalla de títol: la línia Press Start es veu neta en tots els idiomes (estava distorsionada en francès, alemany, italià, català, japonès i xinès), l’inici mostra una pantalla negra fins a la primera imatge del joc, i els discos europeus i japonesos Rev 1 ja no mostren una E solta ni colors incorrectes.",
+          "En francès, alemany, italià, català, japonès i xinès, les etiquetes petites dels menús es dibuixen amb la mida real de les lletres en lloc de comprimir-se, i les etiquetes de les pàgines d’Estat i Tècniques s’alineen amb la disposició en anglès."
+        ],
+        "fixed": [
+          "Després de cancel·lar una evolució, la següent ja no es congela, i l’entrenament ja no anuncia una evolució retinguda.",
+          "Un combat en una pantalla de llac, com els desafiaments de residents al Llac de l’Ull del Drac, ja no es congela en començar.",
+          "La primera trobada amb ShogunGekomon a Volume Villa ja no es congela al «Eh?» del domador.",
+          "La copa Jungle Troopers ja no es congela al quadre, la inscripció en una de les copes noves sobreviu en desar i carregar, i una espècie que pren tècniques d’un Digimon més fort ja no compta com de nivell superior en els graus de les copes.",
+          "Els clips de tècnica de Kimeramon acaben en lloc de repetir-se, cosa que congelava els seus combats; Brachiomon i totes les altres espècies mantenen una sola mida en tots els clips de combat; i DemiDevimon ja no s’enfonsa al terra del gimnàs de defensa.",
+          "Al restaurant, un domador al taulell de comandes es dibuixa davant seu, i ningú es queda dins del taulell.",
+          "L’anell d’ordres de combat mostra icones correctes per a les tècniques d’Obscuritat, Llum, Aigua, Arma i Terra en lloc de soroll de colors.",
+          "La finestra de requisits d’evolució mostra un màxim de 0 com a 0, no com a 0+.",
+          "Amb la CPU emulada accelerada (el 250 % per defecte del reproductor), els menús ja no es repeteixen el doble de ràpid i el títol espera START.",
+          "Els discos europeus tornen a mostrar i, l, f, j i l’apòstrof a les fonts ORIGINAL i CLÀSSICA, i la font de diàleg ORIGINAL ja no deixa buits grans després de les majúscules.",
+          "El web ja no diu que s’està creant un disc en una altra pestanya quan no n’hi ha cap d’oberta, i el modificador de macOS ja no s’atura als cinc minuts per un fitxer que falta.",
+          "Una fila nova que comença amb una tècnica sense dany ja no deixa el company sense atac: el regal de l’evolució és la tècnica amb dany més feble, i un conjunt de tècniques sense cap tècnica amb dany apresa n’ensenya una en sortir-ne."
+        ],
+        "upgrade": "Les partides desades de la v0.0.10 funcionen i els discos necessaris no canvien. Fes una còpia de la targeta de memòria, arrenca el disc nou des de zero i carrega la partida de la targeta; els estats de l’emulador no són compatibles entre versions."
+      },
+      "zh-hans": {
+        "new": [
+          "内置播放器 Horizon Play：无需安装模拟器即可游玩已打补丁的游戏。它以稳定的60帧运行，在可调整大小的窗口中打开，支持触屏、手柄或键盘，并用画出来的PlayStation手柄来选择按键布局。",
+          "即开即玩的安装包：桌面补丁工具和网站现在除了光盘镜像，还能生成内含Horizon Play和你自己光盘的Android应用、Windows安装程序、Mac应用或Linux安装程序。Horizon Patcher也提供Linux版，并且可以在终端中运行。"
+        ],
+        "changed": [
+          "动作在60帧下更流畅：时钟和照料条、投掷的物品、门和盖子、雪、蝴蝶、伤害数字和粒子每一帧都在移动。标题画面可立即打开选项，农场的肉泡泡也摆动得更平滑。",
+          "六只导入的数码兽改用它们在数码宝贝世界2中的模型：Wizardmon、Angewomon、AeroVeedramon、Magnadramon、MarineAngemon和Veemon。",
+          "根据社区反馈，许多数码兽有了新的体型和比例，其中包括Snimon、Blossomon、Aquilamon、Pharaohmon、Mummymon、Bulbmon、Lynxmon、Triceramon、Taomon、Tortomon、Monmon、Assaultmon、MarineDevimon、Meteormon、Myotismon和MetalGarurumon，后者的爪子现在是白色的。MegaGargomon的左肩炮现在与右肩炮互为镜像。",
+          "Assaultmon找回了防毒面具和背部装甲，GrapLeomon、Gallantmon、Musyamon、Sakuyamon和Garudamon也恢复了缺失的部件。",
+          "Guilmon和Armadillomon的脚步声更轻，PrinceMamemon的行走和奔跑速度与其他伙伴一致。",
+          "作弊菜单的进化列表和传送列表按字母顺序排列。",
+          "通关后的居民挑战开始前，挑战者会说明不能使用道具。",
+          "标题画面：所有语言的Press Start一行都很清晰（法语、德语、意大利语、加泰罗尼亚语、日语和中文以前是花的），启动时在游戏第一幅画面出现前显示黑屏，欧洲版和日本Rev 1光盘不再出现多余的E或错误的颜色。",
+          "在法语、德语、意大利语、加泰罗尼亚语、日语和中文中，菜单里的小标签按字母的真实大小绘制，不再被压缩，状态页和技能页的标签与英文版布局对齐。"
+        ],
+        "fixed": [
+          "取消进化后，下一次进化不再卡住，训练也不再提示被搁置的进化。",
+          "在湖泊画面中的战斗（例如龙眼湖的居民挑战）开始时不再卡住。",
+          "在Volume Villa第一次遇到ShogunGekomon时，不再卡在驯兽师的“咦？”。",
+          "丛林突击队杯不再卡在对阵表上，新杯赛的报名在存档和读档后会保留，向更强数码兽借用技能的种类也不再在杯赛等级中被算作超级别。",
+          "Kimeramon的技能动画现在会结束而不是循环（循环会让它的战斗卡住）；Brachiomon和其他所有种类在全部战斗动画中保持同一大小；DemiDevimon也不再陷进防御道场的地面。",
+          "在餐厅，站在点餐柜台处的驯兽师会画在柜台前面，也没有人再站进柜台里面。",
+          "战斗指令环现在为暗、光、水、武器和大地技能显示正确的图标，而不是彩色噪点。",
+          "进化条件弹窗把最大值0显示为0，而不是0+。",
+          "模拟CPU超频时（播放器默认250%），菜单不再以两倍速度重复，标题画面会等待按下START。",
+          "欧洲版光盘在ORIGINAL和CLASSIC字体中重新显示i、l、f、j和撇号，ORIGINAL对话字体在大写字母后也不再留下很大的空隙。",
+          "网站不再在没有打开其他标签页时提示另一个标签页正在制作光盘，macOS补丁工具也不再因缺少文件而在约五分钟后停止。",
+          "以不造成伤害的技能开头的新技能行，不再让伙伴失去攻击手段：进化赠送的是伤害最弱的技能，没有学会任何伤害技能的技能组在离开时会教会一个。"
+        ],
+        "upgrade": "v0.0.10的存档可以继续使用，所需光盘没有变化。请先备份记忆卡，重新启动新光盘，再读取记忆卡存档；模拟器的即时存档不能跨版本使用。"
+      }
+    },
+    {
       "version": "0.0.10",
       "date": "2026-11-26",
       "en": {
