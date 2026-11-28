@@ -23,8 +23,16 @@ def fixture(count=992):
     codes += [0x8890 + i for i in range(count - 1 - len(codes))] + [0]
     table = struct.pack(f'<{count}H', *codes)
     table += bytes(-len(table) % 4)
-    rows = [struct.pack('<11H', *([0xffff ^ (i << 4)] * 11)) for i in range(count)]
+    # Distinct one-column glyphs at column 0: each fits every USA cell where it is.
+    rows = [struct.pack('<11H', *(0xffff ^ (0x8000 if (i >> r) & 1 or r == 10 else 0) for r in range(11)))
+            for i in range(count)]
     return b'prefix' + table + b''.join(rows)
+
+
+def glyph(*rows):
+    """Eleven packed rows from '#'/'.' strings (missing rows blank)."""
+    rows = list(rows) + ['.'] * (11 - len(rows))
+    return struct.pack('<11H', *(fontgen.row_word(r) for r in rows))
 
 
 def decode(tables, index):
@@ -66,8 +74,61 @@ class RegionalFontTests(unittest.TestCase):
         struct.pack_into('<3H', raw, 6 + 12 * 2, 0x8281, 0x8285, 0x8142)   # symbols on the lowercase codes and the full stop
         for key, expected_missing in (('jp1', True), ('eu', False)):
             glyphs, codes, evidence = fontcopy.regional_glyphs(bytes(raw), key, fontgen)
-            for code in (0x8281, 0x8285, 0x8142):
+            for code in (0x8281, 0x8285) + ((0x8142,) if key == 'jp1' else ()):
                 self.assertEqual(codes.index(code) in evidence['missing'], expected_missing)
+
+    def european_font(self, replace):
+        """The European shape with some codes' glyphs replaced: {code: (new code or None, rows)}."""
+        raw = bytearray(fixture(187))
+        table = list(struct.unpack_from('<187H', raw, 6))
+        start = 6 + 187 * 2 + 2
+        for code, (new_code, rows) in replace.items():
+            i = table.index(code)
+            if new_code is not None:
+                struct.pack_into('<H', raw, 6 + i * 2, new_code)
+            raw[start + i * 22:start + (i + 1) * 22] = rows
+        return bytes(raw)
+
+    def test_european_ink_past_the_usa_cell_moves_left(self):
+        # The European i sits in columns 3-5: in the USA's four-pixel cell the next glyph drew over it.
+        i_rows = glyph('', '...#', '', '...#', '...#', '...#', '...#', '...#', '...#', '...#', '....##')
+        raw = self.european_font({0x8890: (0x8289, i_rows)})
+        glyphs, codes, evidence = fontcopy.regional_glyphs(raw, 'eu', fontgen)
+        index = codes.index(0x8289)
+        self.assertIn(index, evidence['moved'])
+        expected = glyph('', '#', '', '#', '#', '#', '#', '#', '#', '#', '.##')
+        self.assertEqual(glyphs[index*24:index*24+22], expected)
+        cell = struct.unpack_from('<H', glyphs, index*24+22)[0]
+        self.assertLessEqual(fontcopy.ink_box(list(struct.unpack('<11H', expected)))[2], cell - 2)
+
+    def test_european_ink_wider_than_the_cell_takes_the_authored_letter_on_the_regional_baseline(self):
+        f_rows = glyph('', '...####', '..#', '..#', '..#', '#######', '..#', '..#', '..#', '..#', '..#')
+        o_rows = glyph('', '', '', '', '..###', '.#...#', '#.....#', '#.....#', '#.....#', '.#...#', '..###')
+        raw = self.european_font({0x8890: (0x8286, f_rows), 0x8891: (0x828f, o_rows)})
+        glyphs, codes, evidence = fontcopy.regional_glyphs(raw, 'eu', fontgen)
+        index = codes.index(0x8286)
+        self.assertIn(index, evidence['missing'])
+        rows = list(struct.unpack_from('<11H', glyphs, index*24))
+        authored = [fontgen.row_word(r) for r in fontgen.load_font_txt(fontgen.FONT_B)['f'][1]]
+        drop = 10 - fontcopy.ink_box([fontgen.row_word(r) for r in fontgen.load_font_txt(fontgen.FONT_B)['o'][1]])[3]
+        self.assertEqual(rows, [0xffff] * drop + authored[:11 - drop])
+        self.assertEqual(fontcopy.ink_box(rows)[3], 10)
+
+    def test_european_quote_marks_and_full_stop_use_the_right_glyphs(self):
+        apostrophe, stop = glyph('##', '##', '.#'), glyph(*[''] * 9, '##', '##')
+        raw = self.european_font({0x8890: (0x8166, apostrophe), 0x8891: (0x8144, stop)})
+        glyphs, codes, evidence = fontcopy.regional_glyphs(raw, 'eu', fontgen)
+        self.assertEqual(glyphs[codes.index(0x8175)*24:codes.index(0x8175)*24+22], apostrophe)
+        self.assertEqual(glyphs[codes.index(0x8142)*24:codes.index(0x8142)*24+22], stop)
+        self.assertIn(codes.index(0x8176), evidence['missing'])  # the European 0x8176 is a corner bracket
+
+    def test_digits_move_together(self):
+        zero = glyph('...######', *['...#....#'] * 7, '...######')
+        one = glyph('....##', *['.....#'] * 8)
+        raw = self.european_font({0x8890: (0x824f, zero), 0x8891: (0x8250, one)})
+        glyphs, codes, _ = fontcopy.regional_glyphs(raw, 'eu', fontgen)
+        left = [fontcopy.ink_box(list(struct.unpack_from('<11H', glyphs, codes.index(c)*24)))[0] for c in (0x824f, 0x8250)]
+        self.assertEqual(left, [1, 2])  # both two columns left: the 1 stays centred on the 0
 
     def test_european_table_length_comes_from_its_sentinel(self):
         # 187 codes and two bytes of padding: the glyphs start right after them, not 992 codes in.
