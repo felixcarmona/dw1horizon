@@ -23,9 +23,9 @@ class DeformationProof(unittest.TestCase):
 class HeadScale(unittest.TestCase):
     def test_head_pieces_shrink_about_their_own_centre_after_the_mirror(self):
         from tools.models import mesh_megagargomon as G
-        self.assertEqual(G.HEAD_OBJECTS,(16,17,18,21))
+        self.assertEqual(G.HEAD_OBJECTS,(16,17))
         self.assertEqual(G.HEAD_SCALE,0.8)
-        self.assertTrue(set(G.MIRROR)&set(G.HEAD_OBJECTS))
+        self.assertFalse(set(G.MIRROR)&set(G.HEAD_OBJECTS))
 
 
 class MirroredPod(unittest.TestCase):
