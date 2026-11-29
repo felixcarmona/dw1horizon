@@ -1,0 +1,130 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 29 Nov 2026 08:33:56 +0000
+Subject: [PATCH] Random-target effects no longer spin forever when no Digimon
+ is left to pick: Nightmare Syndromer, which skips its caster, keeps its
+ target once every other Digimon is at 0 HP
+
+---
+ src/btl/battle_effect.c | 12 ++++++++++++
+ src/std/std_effect.c    | 12 ++++++++++++
+ src/vs/vs_effect.c      | 12 ++++++++++++
+ 3 files changed, 36 insertions(+)
+
+diff --git a/src/btl/battle_effect.c b/src/btl/battle_effect.c
+index b1d55bf..c8411ef 100644
+--- a/src/btl/battle_effect.c
++++ b/src/btl/battle_effect.c
+@@ -3818,10 +3818,12 @@ void BTL_selectRandomTargetEntity(void)
+ 	Entity *entity;
+ 	int32_t excludeSelf;
+ 	int32_t n;
++	int32_t wraps; /* MOD (hang) */
+ 
+ 	excludeSelf = *--EFE_DATA_STACK;
+ 	for (n = modRenderRand() % 8; n >= 0; n--) { /* MOD (fps): see BTL_renderEFEEngine */
+ 		EFE_TARGET_ENTITY_INDEX++;
++		wraps = 0; /* MOD (hang): a pick that exists is found within one wrap */
+ 		while (1) {
+ 			while (EFE_TARGET_ENTITY_INDEX < 10) {
+ 				entity = ENTITY_TABLE[EFE_TARGET_ENTITY_INDEX];
+@@ -3834,10 +3836,20 @@ void BTL_selectRandomTargetEntity(void)
+ 			}
+ 			if (++EFE_TARGET_ENTITY_INDEX >= 10) {
+ 				EFE_TARGET_ENTITY_INDEX = 1;
++				/* MOD (hang): two wraps with no living Digimon that may be picked (a caster that excludes itself
++				   and every other one at 0 HP) spun here forever: keep the current target, else the caster */
++				if (++wraps > 1) {
++					entity = EFE_SCRIPT_CONTEXT->targetEntity;
++					if (entity == NULL) {
++						entity = EFE_SCRIPT_CONTEXT->sourceEntity;
++					}
++					goto done;
++				}
+ 			}
+ 		}
+ next:;
+ 	}
++done:
+ 	EFE_SCRIPT_CONTEXT->targetEntity = entity;
+ }
+ 
+diff --git a/src/std/std_effect.c b/src/std/std_effect.c
+index 4239017..42adf5b 100644
+--- a/src/std/std_effect.c
++++ b/src/std/std_effect.c
+@@ -2834,10 +2834,12 @@ void STD_selectRandomTargetEntity(void)
+ 	Entity *entity;
+ 	int32_t excludeSelf;
+ 	int32_t n;
++	int32_t wraps; /* MOD (hang) */
+ 
+ 	excludeSelf = *--EFE_DATA_STACK;
+ 	for (n = modRenderRand() % 8; n >= 0; n--) { /* MOD (fps): see STD_renderEFEEngine */
+ 		EFE_TARGET_ENTITY_INDEX++;
++		wraps = 0; /* MOD (hang): a pick that exists is found within one wrap */
+ 		while (1) {
+ 			while (EFE_TARGET_ENTITY_INDEX < 10) {
+ 				entity = ENTITY_TABLE[EFE_TARGET_ENTITY_INDEX];
+@@ -2850,10 +2852,20 @@ void STD_selectRandomTargetEntity(void)
+ 			}
+ 			if (++EFE_TARGET_ENTITY_INDEX >= 10) {
+ 				EFE_TARGET_ENTITY_INDEX = 1;
++				/* MOD (hang): two wraps with no living Digimon that may be picked (a caster that excludes itself
++				   and every other one at 0 HP) spun here forever: keep the current target, else the caster */
++				if (++wraps > 1) {
++					entity = EFE_SCRIPT_CONTEXT->targetEntity;
++					if (entity == NULL) {
++						entity = EFE_SCRIPT_CONTEXT->sourceEntity;
++					}
++					goto done;
++				}
+ 			}
+ 		}
+ next:;
+ 	}
++done:
+ 	EFE_SCRIPT_CONTEXT->targetEntity = entity;
+ }
+ 
+diff --git a/src/vs/vs_effect.c b/src/vs/vs_effect.c
+index 5e194fb..310ba03 100644
+--- a/src/vs/vs_effect.c
++++ b/src/vs/vs_effect.c
+@@ -2432,10 +2432,12 @@ void VS_selectRandomTargetEntity(void)
+ 	Entity *entity;
+ 	int32_t excludeSelf;
+ 	int32_t n;
++	int32_t wraps; /* MOD (hang) */
+ 
+ 	excludeSelf = *--EFE_DATA_STACK;
+ 	for (n = modRenderRand() % 8; n >= 0; n--) { /* MOD (fps): see VS_renderEFEEngine */
+ 		EFE_TARGET_ENTITY_INDEX++;
++		wraps = 0; /* MOD (hang): a pick that exists is found within one wrap */
+ 		while (1) {
+ 			while (EFE_TARGET_ENTITY_INDEX < 10) {
+ 				entity = ENTITY_TABLE[EFE_TARGET_ENTITY_INDEX];
+@@ -2448,10 +2450,20 @@ void VS_selectRandomTargetEntity(void)
+ 			}
+ 			if (++EFE_TARGET_ENTITY_INDEX >= 10) {
+ 				EFE_TARGET_ENTITY_INDEX = 1;
++				/* MOD (hang): two wraps with no living Digimon that may be picked (a caster that excludes itself
++				   and every other one at 0 HP) spun here forever: keep the current target, else the caster */
++				if (++wraps > 1) {
++					entity = EFE_SCRIPT_CONTEXT->targetEntity;
++					if (entity == NULL) {
++						entity = EFE_SCRIPT_CONTEXT->sourceEntity;
++					}
++					goto done;
++				}
+ 			}
+ 		}
+ next:;
+ 	}
++done:
+ 	EFE_SCRIPT_CONTEXT->targetEntity = entity;
+ }
+ 
+-- 
+2.55.0
+
