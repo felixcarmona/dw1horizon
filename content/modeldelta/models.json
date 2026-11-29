@@ -14,9 +14,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/180-Veemon.MMD.mdelta",
-        "delta_sha256": "e6b2eac983c22399a9063a9433f57866260fc313381e8633e9f5755576a40ae0",
-        "sha256": "d42969d1e0d19e3b8bd3a0ead6d2f9bb3002c3df810c511581cb68e78342c44c",
-        "size": 102670
+        "delta_sha256": "1ce4a561bb2f3b9b29a32b49492bde3f03f0d34028a1f2d06cb0073e71206a4a",
+        "sha256": "6cb3bc6cee28132a73d260347e6fc3b995e13f3461205d0632d696377f070526",
+        "size": 102652
       },
       "tim": {
         "sources": [
