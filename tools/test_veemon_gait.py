@@ -18,7 +18,7 @@ import mmd
 import motionstorage
 from tools.models.field_animations import veemon_gait as gait, quadruped
 
-EXPECTED = '74535caf4252f260dd989fd8c6b4409b7f3c8a6658b6aaf80cf35314ec01a862'
+EXPECTED = 'afc39cf9e69d3e91c2ab4ad33329740d0699c8f00b177283c3f3a678e150750f'
 NB = 20
 TICKS = {2: 20, 3: 24, 4: 16}
 IDLE = 96

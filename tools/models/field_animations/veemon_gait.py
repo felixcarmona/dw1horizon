@@ -56,7 +56,7 @@ from tools.models.field_animations import veemon_face as face  # noqa: E402
 from tools.models.field_animations.quadruped import mul, tr, rot, set_rot  # noqa: E402
 
 SPECIES = 180
-SOURCE = 'd42969d1e0d19e3b8bd3a0ead6d2f9bb3002c3df810c511581cb68e78342c44c'     # the imported base model
+SOURCE = '6cb3bc6cee28132a73d260347e6fc3b995e13f3461205d0632d696377f070526'     # the imported base model
 TAU = 2 * math.pi
 DEG = 4096 / 360
 PELVIS, CHEST, HEAD, JAW = 1, 2, 3, 4
