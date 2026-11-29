@@ -10,7 +10,7 @@
 from dw import *
 from dw.base.arena_lobby_208 import lobby_208 as lobby208, greymon as greymon208
 from dw.base.arena_lobby_223 import lobby_223 as lobby223, greymon as greymon223
-from ..state import root2
+from ..state import root2, challenger, CH_MYOTISMON
 
 # Keep its body box clear of entry 2 at (482, 165), the desk and the route to the door.
 kotemon208 = lobby208.npc(Species.Kotemon, at=(850, -650), behaves_like=greymon208, bits=100, when=recruited(Species.Kotemon) and clock.hour < 20)
@@ -18,12 +18,12 @@ kotemon208 = lobby208.npc(Species.Kotemon, at=(850, -650), behaves_like=greymon2
 # crosses the floor before the model is drawn stands inside it, and an overlapping tamer cannot move again. At (0, 400) it sat on
 # the way from the south door to the desk and to the arena stairs; here the box (x 600..1300, z -1350..-650) leaves every
 # entry, the desk, the stairs and the doors clear, and the floor west of it stays open to talk.
-myotismon208 = lobby208.npc(Species.Myotismon, at=(950, -1000), behaves_like=greymon208, when=root2 and clock.hour >= 20)
+myotismon208 = lobby208.npc(Species.Myotismon, at=(950, -1000), behaves_like=greymon208, when=root2 and clock.hour >= 20 and challenger != CH_MYOTISMON)
 # After the ending, Myotismon on 223, whose floor is not 208's: tables stand where Kotemon stands on 208 ((850, -650) is a
 # table tile there) and Airdramon stands at (1100, -1400). It takes the east corner between the tables and the wall: its box
 # (x 800..1500, z -800..-100) leaves every entry, the desk, the stairs' step tiles, the doors and the open floor down the
 # middle clear.
-myotismon223 = lobby223.npc(Species.Myotismon, at=(1150, -450), behaves_like=greymon223, when=root2 and clock.hour >= 20)
+myotismon223 = lobby223.npc(Species.Myotismon, at=(1150, -450), behaves_like=greymon223, when=root2 and clock.hour >= 20 and challenger != CH_MYOTISMON)
 
 
 @kotemon208.on_talk
