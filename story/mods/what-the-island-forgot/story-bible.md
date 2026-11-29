@@ -332,10 +332,8 @@ These belong to the same plan and are not in the game. None is promised.
   canyon without its plateau, Freezeland as lake and rock, the mansion in ruins.
 - **A post-game that follows from the ending.** With no root left there would be nothing for the curse to grow back
   from, and "I'm staying" would continue from the island instead of from a new call.
-- **Nanimon.** A layer hinted at on the Bone Field and the Drowned Shore: among the humans of a hundred years ago was a
-  child who would not fight and stayed on the Digimon's side. The island kept that child, and a hundred years of island
-  made something neither human nor Digimon. It would explain why Jijimon knew to call a child who loves Digimon, and why
-  Nanimon carries keys.
+- **Nanimon.** The hints left on the Bone Field and the Drowned Shore belong to a layer about Nanimon that is not
+  told here.
 - **Smaller readings**: Seadramon telling of the lake as the island's eye; Vademon's crop circles drawing the island's
   old coastline; the stone with the city's old name that Greymon comes to claim; the real Monzaemon who climbed the
   mountain long ago, and what came back.
