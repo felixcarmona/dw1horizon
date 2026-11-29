@@ -19,7 +19,8 @@
           "Before a post-game resident challenge, the challenger says that no items can be used.",
           "Title screen: the Press Start line is clean in every language (it was garbled in French, German, Italian, Catalan, Japanese and Chinese), the start shows a black screen until the game’s first picture, and European and Japanese Rev 1 discs no longer show a stray E or wrong colours.",
           "In French, German, Italian, Catalan, Japanese and Chinese, small menu labels are drawn at their letters’ real size instead of squeezed, and the labels on the Status and Technique pages line up with the English layout.",
-          "VenomMyotismon: new casts for Abyss Requiem, Black Gate and Magma Bomb, and reworked run, damage, victory and eating animations."
+          "VenomMyotismon: new casts for Abyss Requiem, Black Gate and Magma Bomb, and reworked run, damage, victory and eating animations.",
+          "Tortomon: a new throwing animation for Rock Throw, Sand Blast timed to its effect, and footsteps while it walks."
         ],
         "fixed": [
           "After cancelling an evolution, the next evolution no longer freezes, and training no longer announces an evolution that is being held.",
@@ -58,7 +59,8 @@
           "Antes de un desafío de residente tras el final, el retador avisa de que no se pueden usar objetos.",
           "Pantalla de título: la línea Press Start se ve limpia en todos los idiomas (estaba distorsionada en francés, alemán, italiano, catalán, japonés y chino), el inicio muestra una pantalla negra hasta la primera imagen del juego y los discos europeos y japoneses Rev 1 ya no muestran una E suelta ni colores incorrectos.",
           "En francés, alemán, italiano, catalán, japonés y chino, las etiquetas pequeñas de los menús se dibujan con el tamaño real de sus letras en lugar de comprimirse, y las etiquetas de las páginas de Estado y Técnicas se alinean con la distribución en inglés.",
-          "VenomMyotismon: nuevas animaciones de lanzamiento para Abyss Requiem, Black Gate y Magma Bomb, y animaciones de carrera, daño, victoria y comida rehechas."
+          "VenomMyotismon: nuevas animaciones de lanzamiento para Abyss Requiem, Black Gate y Magma Bomb, y animaciones de carrera, daño, victoria y comida rehechas.",
+          "Tortomon: nueva animación de lanzamiento para Rock Throw, Sand Blast sincronizado con su efecto y pasos al caminar."
         ],
         "fixed": [
           "Tras cancelar una evolución, la siguiente ya no se congela, y el entrenamiento ya no anuncia una evolución que está retenida.",
@@ -97,7 +99,8 @@
           "Antes de um desafio de residente depois do final, o desafiante avisa que nenhum item pode ser usado.",
           "Tela de título: a linha Press Start fica limpa em todos os idiomas (estava distorcida em francês, alemão, italiano, catalão, japonês e chinês), o início mostra uma tela preta até a primeira imagem do jogo, e os discos europeus e japoneses Rev 1 não mostram mais um E solto nem cores erradas.",
           "Em francês, alemão, italiano, catalão, japonês e chinês, os rótulos pequenos dos menus são desenhados no tamanho real das letras em vez de espremidos, e os rótulos das páginas de Status e Técnicas se alinham com o layout em inglês.",
-          "VenomMyotismon: novas animações de lançamento para Abyss Requiem, Black Gate e Magma Bomb, e animações de corrida, dano, vitória e alimentação refeitas."
+          "VenomMyotismon: novas animações de lançamento para Abyss Requiem, Black Gate e Magma Bomb, e animações de corrida, dano, vitória e alimentação refeitas.",
+          "Tortomon: nova animação de arremesso para Rock Throw, Sand Blast sincronizado com seu efeito e passos ao andar."
         ],
         "fixed": [
           "Depois de cancelar uma evolução, a próxima não trava mais, e o treino não anuncia mais uma evolução que está retida.",
@@ -136,7 +139,8 @@
           "Avant un défi de résident après la fin du jeu, le challenger annonce qu’aucun objet ne peut être utilisé.",
           "Écran titre : la ligne Press Start est nette dans toutes les langues (elle était brouillée en français, allemand, italien, catalan, japonais et chinois), le démarrage affiche un écran noir jusqu’à la première image du jeu, et les disques européens et japonais Rev 1 n’affichent plus de E parasite ni de mauvaises couleurs.",
           "En français, allemand, italien, catalan, japonais et chinois, les petits libellés des menus sont dessinés à la taille réelle de leurs lettres au lieu d’être écrasés, et les libellés des pages Statut et Techniques s’alignent sur la disposition anglaise.",
-          "VenomMyotismon : nouvelles animations de lancement pour Abyss Requiem, Black Gate et Magma Bomb, et animations de course, de dégâts, de victoire et de repas refaites."
+          "VenomMyotismon : nouvelles animations de lancement pour Abyss Requiem, Black Gate et Magma Bomb, et animations de course, de dégâts, de victoire et de repas refaites.",
+          "Tortomon : nouvelle animation de lancer pour Rock Throw, Sand Blast synchronisé avec son effet et bruits de pas à la marche."
         ],
         "fixed": [
           "Après l’annulation d’une évolution, la suivante ne se fige plus, et l’entraînement n’annonce plus une évolution retenue.",
@@ -175,7 +179,8 @@
           "Vor einer Bewohner-Herausforderung nach dem Ende sagt der Herausforderer, dass keine Gegenstände benutzt werden dürfen.",
           "Titelbild: Die Zeile Press Start ist in allen Sprachen sauber (sie war auf Französisch, Deutsch, Italienisch, Katalanisch, Japanisch und Chinesisch verzerrt), der Start zeigt bis zum ersten Bild des Spiels einen schwarzen Bildschirm, und europäische und japanische Rev-1-Discs zeigen kein verirrtes E und keine falschen Farben mehr.",
           "In Französisch, Deutsch, Italienisch, Katalanisch, Japanisch und Chinesisch werden kleine Menübeschriftungen in der echten Größe ihrer Buchstaben gezeichnet statt gestaucht, und die Beschriftungen der Status- und Techniken-Seiten richten sich am englischen Layout aus.",
-          "VenomMyotismon: neue Wirkanimationen für Abyss Requiem, Black Gate und Magma Bomb sowie überarbeitete Lauf-, Treffer-, Sieges- und Fressanimationen."
+          "VenomMyotismon: neue Wirkanimationen für Abyss Requiem, Black Gate und Magma Bomb sowie überarbeitete Lauf-, Treffer-, Sieges- und Fressanimationen.",
+          "Tortomon: neue Wurfanimation für Rock Throw, Sand Blast passend zu seinem Effekt und Schritte beim Gehen."
         ],
         "fixed": [
           "Nach dem Abbrechen einer Evolution friert die nächste nicht mehr ein, und das Training kündigt keine Evolution mehr an, die gerade angehalten ist.",
@@ -214,7 +219,8 @@
           "Prima di una sfida dei residenti dopo il finale, lo sfidante avverte che non si possono usare oggetti.",
           "Schermata del titolo: la riga Press Start è pulita in tutte le lingue (era distorta in francese, tedesco, italiano, catalano, giapponese e cinese), l’avvio mostra una schermata nera fino alla prima immagine del gioco, e i dischi europei e giapponesi Rev 1 non mostrano più una E vagante né colori sbagliati.",
           "In francese, tedesco, italiano, catalano, giapponese e cinese, le piccole etichette dei menu sono disegnate alla dimensione reale delle loro lettere invece di essere compresse, e le etichette delle pagine Stato e Tecniche si allineano alla disposizione inglese.",
-          "VenomMyotismon: nuove animazioni di lancio per Abyss Requiem, Black Gate e Magma Bomb, e animazioni di corsa, danno, vittoria e pasto rifatte."
+          "VenomMyotismon: nuove animazioni di lancio per Abyss Requiem, Black Gate e Magma Bomb, e animazioni di corsa, danno, vittoria e pasto rifatte.",
+          "Tortomon: nuova animazione di lancio per Rock Throw, Sand Blast sincronizzato con il suo effetto e passi durante la camminata."
         ],
         "fixed": [
           "Dopo aver annullato un’evoluzione, la successiva non si blocca più, e l’allenamento non annuncia più un’evoluzione trattenuta.",
@@ -253,7 +259,8 @@
           "クリア後の住人チャレンジの前に、挑戦者がアイテムを使えないことを告げます。",
           "タイトル画面：すべての言語でPress Startの行がきれいに表示されます（フランス語、ドイツ語、イタリア語、カタルーニャ語、日本語、中国語では崩れていました）。起動時はゲーム最初の画面まで黒い画面になり、ヨーロッパ版と日本版Rev 1のディスクでは余分なEや誤った色が出なくなりました。",
           "フランス語、ドイツ語、イタリア語、カタルーニャ語、日本語、中国語で、メニューの小さなラベルが縮められず文字本来の大きさで描かれ、ステータスとわざのページのラベルは英語版の配置にそろいます。",
-          "VenomMyotismon：Abyss Requiem、Black Gate、Magma Bombのわざに新しい発動モーションを追加し、走り・被ダメージ・勝利・食事のモーションを作り直しました。"
+          "VenomMyotismon：Abyss Requiem、Black Gate、Magma Bombのわざに新しい発動モーションを追加し、走り・被ダメージ・勝利・食事のモーションを作り直しました。",
+          "Tortomon：Rock Throwに投げるモーションを追加し、Sand Blastをエフェクトに合わせ、歩くときの足音を付けました。"
         ],
         "fixed": [
           "進化をキャンセルしたあと、次の進化が固まらなくなり、育成も保留中の進化を知らせなくなりました。",
@@ -292,7 +299,8 @@
           "Abans d’un desafiament de resident després del final, el desafiador avisa que no es poden fer servir objectes.",
           "Pantalla de títol: la línia Press Start es veu neta en tots els idiomes (estava distorsionada en francès, alemany, italià, català, japonès i xinès), l’inici mostra una pantalla negra fins a la primera imatge del joc, i els discos europeus i japonesos Rev 1 ja no mostren una E solta ni colors incorrectes.",
           "En francès, alemany, italià, català, japonès i xinès, les etiquetes petites dels menús es dibuixen amb la mida real de les lletres en lloc de comprimir-se, i les etiquetes de les pàgines d’Estat i Tècniques s’alineen amb la disposició en anglès.",
-          "VenomMyotismon: noves animacions de llançament per a Abyss Requiem, Black Gate i Magma Bomb, i animacions de cursa, dany, victòria i menjar refetes."
+          "VenomMyotismon: noves animacions de llançament per a Abyss Requiem, Black Gate i Magma Bomb, i animacions de cursa, dany, victòria i menjar refetes.",
+          "Tortomon: nova animació de llançament per a Rock Throw, Sand Blast sincronitzat amb el seu efecte i passos en caminar."
         ],
         "fixed": [
           "Després de cancel·lar una evolució, la següent ja no es congela, i l’entrenament ja no anuncia una evolució retinguda.",
@@ -331,7 +339,8 @@
           "通关后的居民挑战开始前，挑战者会说明不能使用道具。",
           "标题画面：所有语言的Press Start一行都很清晰（法语、德语、意大利语、加泰罗尼亚语、日语和中文以前是花的），启动时在游戏第一幅画面出现前显示黑屏，欧洲版和日本Rev 1光盘不再出现多余的E或错误的颜色。",
           "在法语、德语、意大利语、加泰罗尼亚语、日语和中文中，菜单里的小标签按字母的真实大小绘制，不再被压缩，状态页和技能页的标签与英文版布局对齐。",
-          "VenomMyotismon：Abyss Requiem、Black Gate 和 Magma Bomb 有了新的施放动作，跑步、受伤、胜利和进食动画也已重做。"
+          "VenomMyotismon：Abyss Requiem、Black Gate 和 Magma Bomb 有了新的施放动作，跑步、受伤、胜利和进食动画也已重做。",
+          "Tortomon：Rock Throw 有了新的投掷动作，Sand Blast 与特效同步，行走时有脚步声。"
         ],
         "fixed": [
           "取消进化后，下一次进化不再卡住，训练也不再提示被搁置的进化。",
