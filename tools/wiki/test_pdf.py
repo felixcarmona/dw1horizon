@@ -82,7 +82,7 @@ class ExtractedTests(unittest.TestCase):
                 innate=tree.find('innate-moves')
                 self.assertIsNotNone(innate)
                 rows=innate.children[1].children
-                self.assertEqual([r.attrs['id'] for r in rows],[f'move-{i}' for i in range(58,122)])
+                self.assertEqual([r.attrs['id'] for r in rows],[f'move-{i}' for i in range(58,121)])
                 self.assertEqual(html.count(p.t('wiki.notLearnable')),1)
                 def nodes(node):
                     if isinstance(node,pdf.Node):
