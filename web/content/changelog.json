@@ -34,7 +34,8 @@
           "European discs show i, l, f, j and the apostrophe again in the ORIGINAL and CLASSIC fonts, and the ORIGINAL dialogue font no longer leaves wide gaps after capitals.",
           "The website no longer says a disc is being built in another tab when none is open, and the macOS patcher no longer stops after about five minutes on a missing file.",
           "Evolving into Whamon, Vermilimon, Angewomon or MagnaAngemon no longer leaves the partner with only a technique that does no damage, stuck in the Tech menu; a save already stuck there learns a damaging technique on leaving the menu.",
-          "A confused Digimon, wild or partner, no longer freezes the fight with one of the new aimed techniques, such as Blade Throw."
+          "A confused Digimon, wild or partner, no longer freezes the fight with one of the new aimed techniques, such as Blade Throw.",
+          "Nightmare Syndromer no longer freezes the battle when its target falls just before the bats choose one."
         ],
         "upgrade": "Saves from v0.0.10 work, and the required discs have not changed. Back up your memory card, boot the new disc from a fresh start and load the memory-card save; emulator save states do not carry across versions."
       },
@@ -68,7 +69,8 @@
           "Los discos europeos vuelven a mostrar i, l, f, j y el apóstrofo en las fuentes ORIGINAL y CLÁSICA, y la fuente de diálogo ORIGINAL ya no deja huecos grandes tras las mayúsculas.",
           "La web ya no dice que se está creando un disco en otra pestaña cuando no hay ninguna abierta, y el parcheador de macOS ya no se detiene a los cinco minutos por un archivo que falta.",
           "Evolucionar a Whamon, Vermilimon, Angewomon o MagnaAngemon ya no deja al compañero con solo una técnica que no hace daño, atascado en el menú de técnicas; una partida ya atascada aprende una técnica con daño al salir del menú.",
-          "Un Digimon confundido, salvaje o compañero, ya no congela el combate con una de las técnicas nuevas que apuntan a un rival, como Blade Throw."
+          "Un Digimon confundido, salvaje o compañero, ya no congela el combate con una de las técnicas nuevas que apuntan a un rival, como Blade Throw.",
+          "Nightmare Syndromer ya no congela el combate cuando su objetivo cae justo antes de que los murciélagos elijan uno."
         ],
         "upgrade": "Las partidas guardadas de v0.0.10 funcionan y los discos necesarios no cambian. Haz una copia de la tarjeta de memoria, arranca el disco nuevo desde cero y carga la partida de la tarjeta; los estados del emulador no son compatibles entre versiones."
       },
@@ -102,7 +104,8 @@
           "Os discos europeus voltam a mostrar i, l, f, j e o apóstrofo nas fontes ORIGINAL e CLÁSSICA, e a fonte de diálogo ORIGINAL não deixa mais grandes espaços depois de maiúsculas.",
           "O site não diz mais que um disco está sendo criado em outra aba quando nenhuma está aberta, e o patcher do macOS não para mais depois de cerca de cinco minutos por um arquivo ausente.",
           "Digievoluir para Whamon, Vermilimon, Angewomon ou MagnaAngemon não deixa mais o parceiro só com uma técnica que não causa dano, preso no menu de técnicas; um save já preso aprende uma técnica de dano ao sair do menu.",
-          "Um Digimon confuso, selvagem ou parceiro, não congela mais a luta com uma das novas técnicas que miram um alvo, como Blade Throw."
+          "Um Digimon confuso, selvagem ou parceiro, não congela mais a luta com uma das novas técnicas que miram um alvo, como Blade Throw.",
+          "Nightmare Syndromer não congela mais a luta quando o alvo cai pouco antes de os morcegos escolherem um."
         ],
         "upgrade": "Os saves da v0.0.10 funcionam e os discos necessários não mudaram. Faça um backup do cartão de memória, inicie o disco novo do zero e carregue o save do cartão; os save states do emulador não valem entre versões."
       },
@@ -136,7 +139,8 @@
           "Les disques européens affichent de nouveau i, l, f, j et l’apostrophe dans les polices ORIGINALE et CLASSIQUE, et la police de dialogue ORIGINALE ne laisse plus de grands espaces après les majuscules.",
           "Le site n’indique plus qu’un disque se construit dans un autre onglet quand aucun n’est ouvert, et le patcheur macOS ne s’arrête plus au bout de cinq minutes sur un fichier manquant.",
           "Évoluer en Whamon, Vermilimon, Angewomon ou MagnaAngemon ne laisse plus le partenaire avec une seule technique sans dégâts, bloqué dans le menu des techniques ; une sauvegarde déjà bloquée apprend une technique offensive en quittant le menu.",
-          "Un Digimon confus, sauvage ou partenaire, ne fige plus le combat avec l’une des nouvelles techniques qui visent une cible, comme Blade Throw."
+          "Un Digimon confus, sauvage ou partenaire, ne fige plus le combat avec l’une des nouvelles techniques qui visent une cible, comme Blade Throw.",
+          "Nightmare Syndromer ne fige plus le combat quand sa cible tombe juste avant que les chauves-souris en choisissent une."
         ],
         "upgrade": "Les sauvegardes de la v0.0.10 fonctionnent et les disques requis n’ont pas changé. Faites une copie de la carte mémoire, démarrez le nouveau disque à neuf et chargez la sauvegarde de la carte ; les états de sauvegarde de l’émulateur ne passent pas d’une version à l’autre."
       },
@@ -170,7 +174,8 @@
           "Europäische Discs zeigen i, l, f, j und den Apostroph in den Schriften ORIGINAL und KLASSISCH wieder an, und die ORIGINAL-Dialogschrift lässt nach Großbuchstaben keine großen Lücken mehr.",
           "Die Website meldet nicht mehr, dass in einem anderen Tab eine Disc gebaut wird, wenn keiner offen ist, und der macOS-Patcher bricht nach etwa fünf Minuten nicht mehr wegen einer fehlenden Datei ab.",
           "Die Digitation zu Whamon, Vermilimon, Angewomon oder MagnaAngemon lässt den Partner nicht mehr nur mit einer Technik ohne Schaden im Technik-Menü festsitzen; ein Spielstand, der dort schon feststeckt, lernt beim Verlassen des Menüs eine Schadenstechnik.",
-          "Ein verwirrtes Digimon, ob wild oder Partner, friert den Kampf nicht mehr mit einer der neuen gezielten Techniken wie Blade Throw ein."
+          "Ein verwirrtes Digimon, ob wild oder Partner, friert den Kampf nicht mehr mit einer der neuen gezielten Techniken wie Blade Throw ein.",
+          "Nightmare Syndromer friert den Kampf nicht mehr ein, wenn sein Ziel fällt, kurz bevor die Fledermäuse eines wählen."
         ],
         "upgrade": "Spielstände aus v0.0.10 funktionieren, und die benötigten Discs haben sich nicht geändert. Sichere deine Memory Card, starte die neue Disc von Grund auf und lade den Spielstand von der Karte; Emulator-Savestates gelten nicht versionsübergreifend."
       },
@@ -204,7 +209,8 @@
           "I dischi europei mostrano di nuovo i, l, f, j e l’apostrofo nei caratteri ORIGINALE e CLASSICO, e il carattere di dialogo ORIGINALE non lascia più grandi spazi dopo le maiuscole.",
           "Il sito non dice più che un disco è in costruzione in un’altra scheda quando non ce n’è nessuna aperta, e il patcher per macOS non si ferma più dopo circa cinque minuti per un file mancante.",
           "Digievolvere in Whamon, Vermilimon, Angewomon o MagnaAngemon non lascia più il partner con una sola tecnica che non fa danni, bloccato nel menu delle tecniche; un salvataggio già bloccato impara una tecnica offensiva uscendo dal menu.",
-          "Un Digimon confuso, selvatico o partner, non blocca più la lotta con una delle nuove tecniche che mirano a un bersaglio, come Blade Throw."
+          "Un Digimon confuso, selvatico o partner, non blocca più la lotta con una delle nuove tecniche che mirano a un bersaglio, come Blade Throw.",
+          "Nightmare Syndromer non blocca più la lotta quando il bersaglio cade poco prima che i pipistrelli ne scelgano uno."
         ],
         "upgrade": "I salvataggi della v0.0.10 funzionano e i dischi richiesti non sono cambiati. Fai una copia della memory card, avvia il nuovo disco da zero e carica il salvataggio della card; gli stati salvati dell’emulatore non valgono tra una versione e l’altra."
       },
@@ -238,7 +244,8 @@
           "ヨーロッパ版ディスクで、ORIGINALとCLASSICのフォントでi、l、f、jとアポストロフィが再び表示され、ORIGINALのセリフフォントで大文字の後に広い隙間が出なくなりました。",
           "別のタブが開いていないのに「別のタブでディスクを作成中」と表示されなくなり、macOS版パッチャーが欠けたファイルのために約5分で止まることもなくなりました。",
           "Whamon、Vermilimon、Angewomon、MagnaAngemon に進化しても、パートナーがダメージを与えない技だけを持ってわざメニューから出られなくなることはなくなりました。すでにそうなったセーブデータは、メニューを出るときにダメージを与える技を覚えます。",
-          "混乱したデジモン（野生でもパートナーでも）がBlade Throwなどの相手をねらう新しいわざを使っても、戦闘が固まらなくなりました。"
+          "混乱したデジモン（野生でもパートナーでも）がBlade Throwなどの相手をねらう新しいわざを使っても、戦闘が固まらなくなりました。",
+          "Nightmare Syndromerのコウモリが相手を選ぶ直前に相手が倒れても、戦闘が固まらなくなりました。"
         ],
         "upgrade": "v0.0.10のセーブデータはそのまま使え、必要なディスクも変わっていません。メモリーカードをバックアップし、新しいディスクを最初から起動して、メモリーカードのセーブを読み込んでください。エミュレーターのステートセーブはバージョンをまたいで使えません。"
       },
@@ -272,7 +279,8 @@
           "Els discos europeus tornen a mostrar i, l, f, j i l’apòstrof a les fonts ORIGINAL i CLÀSSICA, i la font de diàleg ORIGINAL ja no deixa buits grans després de les majúscules.",
           "El web ja no diu que s’està creant un disc en una altra pestanya quan no n’hi ha cap d’oberta, i el modificador de macOS ja no s’atura als cinc minuts per un fitxer que falta.",
           "Digievolucionar a Whamon, Vermilimon, Angewomon o MagnaAngemon ja no deixa el company només amb una tècnica que no fa mal, encallat al menú de tècniques; una partida ja encallada aprèn una tècnica amb dany en sortir del menú.",
-          "Un Digimon confós, salvatge o company, ja no congela el combat amb una de les tècniques noves que apunten a un rival, com Blade Throw."
+          "Un Digimon confós, salvatge o company, ja no congela el combat amb una de les tècniques noves que apunten a un rival, com Blade Throw.",
+          "Nightmare Syndromer ja no congela el combat quan el seu objectiu cau just abans que els ratpenats en triïn un."
         ],
         "upgrade": "Les partides desades de la v0.0.10 funcionen i els discos necessaris no canvien. Fes una còpia de la targeta de memòria, arrenca el disc nou des de zero i carrega la partida de la targeta; els estats de l’emulador no són compatibles entre versions."
       },
@@ -306,7 +314,8 @@
           "欧洲版光盘在ORIGINAL和CLASSIC字体中重新显示i、l、f、j和撇号，ORIGINAL对话字体在大写字母后也不再留下很大的空隙。",
           "网站不再在没有打开其他标签页时提示另一个标签页正在制作光盘，macOS补丁工具也不再因缺少文件而在约五分钟后停止。",
           "进化成 Whamon、Vermilimon、Angewomon 或 MagnaAngemon 后，伙伴不会再只剩一个没有伤害的招式而卡在招式菜单里；已经卡住的存档在离开菜单时会学会一个有伤害的招式。",
-          "陷入混乱的数码兽（野生或伙伴）使用Blade Throw等需要瞄准目标的新技能时，战斗不再卡住。"
+          "陷入混乱的数码兽（野生或伙伴）使用Blade Throw等需要瞄准目标的新技能时，战斗不再卡住。",
+          "Nightmare Syndromer的蝙蝠选择目标前目标恰好倒下时，战斗不再卡住。"
         ],
         "upgrade": "v0.0.10的存档可以继续使用，所需光盘没有变化。请先备份记忆卡，重新启动新光盘，再读取记忆卡存档；模拟器的即时存档不能跨版本使用。"
       }
