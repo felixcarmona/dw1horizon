@@ -21,6 +21,26 @@ def fits(rows, w, h, shadow=1):
 
 
 class LabelScale(unittest.TestCase):
+    def test_the_systemw_fonts_load_on_many_threads_at_once(self):
+        # The patcher builds discs on threads; words.py imports `fonts` through sys.modules.
+        import threading
+        errors = []
+
+        def load():
+            try:
+                for _ in range(15):
+                    labels.systemw_fonts.cache_clear()
+                    labels.systemw_fonts()
+            except Exception as e:
+                errors.append(repr(e))
+        threads = [threading.Thread(target=load) for _ in range(6)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        labels.systemw_fonts.cache_clear()
+        self.assertEqual(errors, [])
+
     def test_mask_refuses_a_word_too_big_instead_of_resampling_it(self):
         glyph = ['#...', '####', '#...', '#...', '#...'] + ['....'] * 6
         with patch.object(labels, 'glyphs', return_value={'X': glyph}):

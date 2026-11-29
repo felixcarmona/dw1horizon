@@ -7,6 +7,7 @@ from collections import Counter
 from functools import lru_cache
 import json
 import os
+import threading
 
 from tools.localize.catalog import LANGUAGES, UI, word
 
@@ -106,9 +107,20 @@ def _load(name, path):
     return module
 
 
+# words.py does `from fonts import *`, so systemw_fonts() puts fonts in sys.modules for the time of that import. The
+# patcher builds discs on threads: without the lock a second first call could remove it while the first one was
+# still importing (v0.0.11 cut: "No module named 'fonts'" while packaging).
+_SYSTEMW_LOCK = threading.Lock()
+
+
 @lru_cache(None)
 def systemw_fonts():
     """-> (fonts, words): SYSTEM_W's label fonts and their renderers (tools/localize/textures/systemw)"""
+    with _SYSTEMW_LOCK:
+        return _systemw_fonts()
+
+
+def _systemw_fonts():
     import sys
     base = os.path.join(ROOT, 'tools/localize/textures/systemw')
     fonts = _load('labels_systemw_fonts', os.path.join(base, 'fonts.py'))
