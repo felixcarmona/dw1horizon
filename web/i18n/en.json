@@ -32,11 +32,15 @@
  "privacy.chip1": "100% local",
  "privacy.chip2": "Nothing uploaded",
  "privacy.chip3": "Auditable",
- "desktop.title": "Prefer an app?",
- "desktop.lead": "Horizon Patcher is this same patcher as a program for Windows and macOS. It runs on your computer and uploads nothing; it downloads the release from GitHub only when you ask it to.",
+ "desktop.badge": "Recommended",
+ "desktop.title": "Horizon Patcher, the app for your computer",
+ "desktop.lead": "The best way to make your game: a program for Windows and macOS that does the whole job on your computer.",
+ "desktop.pointFast": "**Much faster** than building in the browser",
+ "desktop.pointMake": "Makes the PlayStation disc, the **Android app (.apk)** and the **Windows, Mac and Linux** installers, with the game inside",
+ "desktop.pointPrivate": "Uploads nothing: it only downloads the release from GitHub when you ask it to",
  "desktop.download": "Download for {os}",
  "desktop.phone": "It is for computers: open this page on your Windows PC or Mac to download it.",
- "desktop.lead3": "Horizon Patcher is this same patcher as a program for Windows, macOS and Linux. It runs on your computer and uploads nothing; it downloads the release from GitHub only when you ask it to.",
+ "desktop.lead3": "The best way to make your game: a program for Windows, macOS and Linux that does the whole job on your computer.",
  "desktop.phone3": "It is for computers: open this page on your Windows PC, Mac or Linux computer to download it.",
  "desktop.linux": "On Linux, use the builder above in your browser, or {link} from the command line.",
  "desktop.firstWindows": "Opening it on Windows",
@@ -716,5 +720,7 @@
  "make.done.mac": "Unzip it on a Mac and open the app. It is not signed by Apple, so the first time right-click it and choose Open (or run xattr -cr on it). The game is inside.",
  "make.done.linux": "On any Linux computer, run sh \"{file}\" in a terminal. It installs for the current user (no sudo) and adds the game to the applications menu. The game is inside.",
  "make.failed": "The installer could not be made: {detail}",
- "make.foot": "It holds your own copy of the game: keep it to yourself. This browser keeps only the last one made."
+ "make.foot": "It holds your own copy of the game: keep it to yourself. This browser keeps only the last one made.",
+ "web.title": "Or build it here, in your browser",
+ "web.lead": "Nothing to install, but much slower. It makes the same disc and the same installers."
 }

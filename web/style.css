@@ -261,10 +261,24 @@ section { padding-top: 120px; }
 
 /* ------------------------------------------------------------ the desktop app (js/desktop.js) */
 
-/* "Prefer an app?": a quiet card under the browser patcher; the visitor's system's button dark, the other outlined. */
-.desktop { max-width: 40em; margin: 40px auto 0; padding: 26px 26px 18px; text-align: center; background: #fff;
-           border: 1px solid var(--line); border-radius: 22px; }
-.desktop h3 { font-size: 21px; letter-spacing: -.02em; }
+/* The recommended way, above the browser's builder: a card with the sun's border and a "Recommended" badge; the
+   visitor's system's button dark, the others outlined. On a phone it is one quiet line after the builder. */
+.desktop { position: relative; max-width: 44em; margin: 0 auto 44px; padding: 34px 26px 18px; text-align: center; background: #fff;
+           border: 2px solid var(--sun); border-radius: 22px; box-shadow: 0 14px 36px -22px rgba(240, 122, 58, .55); }
+.desktop[data-os="phone"] { margin: 40px auto 0; padding-top: 22px; border: 1px solid var(--line); box-shadow: none; }
+.desktop-badge { position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); padding: 5px 14px; border-radius: 999px;
+                 font-size: 12px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap;
+                 color: #fff; background: var(--sun); }
+.desktop[data-os="phone"] .desktop-badge { display: none; }
+.desktop h3 { font-size: 24px; letter-spacing: -.02em; }
+.desktop-points { list-style: none; margin: 16px auto 0; padding: 0; max-width: 31em; text-align: left; font-size: 15px; color: var(--ink-2); }
+.desktop-points li { position: relative; padding: 4px 0 4px 28px; }
+.desktop-points li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 12px; height: 6px;
+                             border-left: 2.5px solid var(--green); border-bottom: 2.5px solid var(--green); transform: rotate(-45deg); }
+.desktop-points b { color: var(--ink); }
+.web-head { margin: 0 auto 26px; max-width: 32em; text-align: center; }
+.web-head h3 { font-size: 21px; letter-spacing: -.02em; }
+.web-head p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
 .desktop-lead { margin: 6px auto 0; max-width: 32em; color: var(--ink-2); font-size: 14.5px; }
 .desktop-note { margin: 12px auto 0; max-width: 32em; color: var(--muted); font-size: 14px; }
 .desktop-note a, .desktop-os a { color: var(--ink); font-weight: 600; text-decoration: underline; }

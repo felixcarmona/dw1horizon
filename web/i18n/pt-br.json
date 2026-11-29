@@ -32,11 +32,15 @@
  "privacy.chip1": "100% local",
  "privacy.chip2": "Nada é enviado",
  "privacy.chip3": "Auditável",
- "desktop.title": "Prefere um aplicativo?",
- "desktop.lead": "O Horizon Patcher é este mesmo patcher como programa para Windows e macOS. Ele roda no seu computador e não envia nada; só baixa a versão do GitHub quando você pede.",
+ "desktop.badge": "Recomendado",
+ "desktop.title": "Horizon Patcher, o aplicativo para o seu computador",
+ "desktop.lead": "A melhor forma de criar o seu jogo: um programa para Windows e macOS que faz todo o trabalho no seu computador.",
+ "desktop.pointFast": "**Muito mais rápido** do que criar no navegador",
+ "desktop.pointMake": "Cria o disco de PlayStation, o **app Android (.apk)** e os instaladores de **Windows, Mac e Linux**, com o jogo dentro",
+ "desktop.pointPrivate": "Não envia nada: só baixa a versão do GitHub quando você pede",
  "desktop.download": "Baixar para {os}",
  "desktop.phone": "É para computadores: abra esta página no seu PC com Windows ou no seu Mac para baixá-lo.",
- "desktop.lead3": "O Horizon Patcher é este mesmo patcher como programa para Windows, macOS e Linux. Ele roda no seu computador e não envia nada; só baixa a versão do GitHub quando você pede.",
+ "desktop.lead3": "A melhor forma de criar o seu jogo: um programa para Windows, macOS e Linux que faz todo o trabalho no seu computador.",
  "desktop.phone3": "É para computadores: abra esta página no seu PC com Windows, no seu Mac ou no seu computador com Linux para baixá-lo.",
  "desktop.linux": "No Linux, use o criador acima no navegador, ou o {link} pela linha de comando.",
  "desktop.firstWindows": "Abrir no Windows",
@@ -716,5 +720,7 @@
  "make.done.mac": "Descompacte em um Mac e abra o app. Ele não é assinado pela Apple, então na primeira vez clique nele com o botão direito e escolha Abrir (ou execute xattr -cr nele). O jogo vem dentro.",
  "make.done.linux": "Em qualquer Linux, execute sh \"{file}\" num terminal. Ele instala para o usuário atual (sem sudo) e coloca o jogo no menu de aplicativos. O jogo vem dentro.",
  "make.failed": "Não foi possível criar o instalador: {detail}",
- "make.foot": "Ele contém a sua própria cópia do jogo: não compartilhe. Este navegador guarda só o último criado."
+ "make.foot": "Ele contém a sua própria cópia do jogo: não compartilhe. Este navegador guarda só o último criado.",
+ "web.title": "Ou crie aqui, no seu navegador",
+ "web.lead": "Nada para instalar, mas é muito mais lento. Cria o mesmo disco e os mesmos instaladores."
 }

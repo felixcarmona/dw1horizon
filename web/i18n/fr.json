@@ -32,11 +32,15 @@
  "privacy.chip1": "100 % local",
  "privacy.chip2": "Rien n'est envoyé",
  "privacy.chip3": "Vérifiable",
- "desktop.title": "Vous préférez une application ?",
- "desktop.lead": "Horizon Patcher, c'est ce même patcheur sous forme de programme pour Windows et macOS. Il fonctionne sur votre ordinateur et n'envoie rien ; il ne télécharge la version depuis GitHub que lorsque vous le lui demandez.",
+ "desktop.badge": "Recommandé",
+ "desktop.title": "Horizon Patcher, l'application pour ton ordinateur",
+ "desktop.lead": "Le meilleur moyen de créer ton jeu : un programme pour Windows et macOS qui fait tout le travail sur ton ordinateur.",
+ "desktop.pointFast": "**Beaucoup plus rapide** que la création dans le navigateur",
+ "desktop.pointMake": "Crée le disque PlayStation, l'**application Android (.apk)** et les installateurs **Windows, Mac et Linux**, avec le jeu dedans",
+ "desktop.pointPrivate": "N'envoie rien : il télécharge la version depuis GitHub seulement quand tu le demandes",
  "desktop.download": "Télécharger pour {os}",
  "desktop.phone": "C'est pour les ordinateurs : ouvrez cette page sur votre PC Windows ou votre Mac pour le télécharger.",
- "desktop.lead3": "Horizon Patcher, c'est ce même patcheur sous forme de programme pour Windows, macOS et Linux. Il fonctionne sur votre ordinateur et n'envoie rien ; il ne télécharge la version depuis GitHub que lorsque vous le lui demandez.",
+ "desktop.lead3": "Le meilleur moyen de créer ton jeu : un programme pour Windows, macOS et Linux qui fait tout le travail sur ton ordinateur.",
  "desktop.phone3": "C'est pour les ordinateurs : ouvrez cette page sur votre PC Windows, votre Mac ou votre ordinateur Linux pour le télécharger.",
  "desktop.linux": "Sous Linux, utilisez le créateur ci-dessus dans votre navigateur, ou {link} en ligne de commande.",
  "desktop.firstWindows": "L'ouvrir sous Windows",
@@ -716,5 +720,7 @@
  "make.done.mac": "Décompressez-le sur un Mac et ouvrez l'appli. Elle n'est pas signée par Apple : la première fois, faites un clic droit dessus et choisissez Ouvrir (ou lancez xattr -cr dessus). Le jeu est dedans.",
  "make.done.linux": "Sur n'importe quel Linux, lancez sh \"{file}\" dans un terminal. Il s'installe pour l'utilisateur actuel (sans sudo) et ajoute le jeu au menu des applications. Le jeu est dedans.",
  "make.failed": "L'installateur n'a pas pu être créé : {detail}",
- "make.foot": "Il contient votre propre copie du jeu : gardez-la pour vous. Ce navigateur ne garde que le dernier créé."
+ "make.foot": "Il contient votre propre copie du jeu : gardez-la pour vous. Ce navigateur ne garde que le dernier créé.",
+ "web.title": "Ou crée-le ici, dans ton navigateur",
+ "web.lead": "Rien à installer, mais beaucoup plus lent. Il crée le même disque et les mêmes installateurs."
 }

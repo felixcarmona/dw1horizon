@@ -1,9 +1,10 @@
-// "Prefer an app?": the desktop patcher, Horizon Patcher, for Windows, macOS and Linux, at the end of the patcher section.
+// The desktop patcher, Horizon Patcher, for Windows, macOS and Linux: the recommended way, at the top of the patcher
+// section (faster than the browser's builder, the same installers); the builder under it gets the "or here" heading.
 // Shown only when engine/current.json has `desktop` (tools/release_pages.py writes it at deployment from the release's
 // horizon-desktop.json, after checking the files are there: the links never point at a missing file; Linux is optional, older releases
 // have only the other two) and the page
 // knows its repository. The visitor's system first and highlighted; a Linux visitor of a release without the Linux
-// app gets the browser builder and dwpatch.py; phones only a line saying the apps are for computers.
+// app gets the browser builder and dwpatch.py; phones only a line saying the apps are for computers, after the builder.
 import { i18n, tag } from './i18n.js';
 import { isMobile } from './engine/engine.js';
 
@@ -65,6 +66,11 @@ export function renderDesktop() {
   const linuxApp = !!desktop.linux;
   document.querySelector('.desktop-lead').textContent = i18n.t(linuxApp ? 'desktop.lead3' : 'desktop.lead');
   document.querySelector('#desktop-phone').textContent = i18n.t(linuxApp ? 'desktop.phone3' : 'desktop.phone');
+  document.querySelector('#desktop-points').replaceChildren(...['desktop.pointFast', 'desktop.pointMake', 'desktop.pointPrivate']
+    .map((key) => el('li', { innerHTML: strong(i18n.t(key)) })));
+  // A phone cannot run the apps: its line goes after the builder, and the builder keeps the section's top.
+  if (os === 'phone') box.parentNode.append(box);
+  document.querySelector('#web-head').hidden = os === 'phone';
   const guide = `${repo}/blob/main/docs/release/README-players.md`;
   const mb = (bytes) => new Intl.NumberFormat(tag(i18n.lang), { maximumFractionDigits: 0 }).format(bytes / 1048576);
 

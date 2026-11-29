@@ -1,4 +1,4 @@
-// web/test (not deployed): "Prefer an app?", the desktop patcher's downloads (js/desktop.js), headless Chromium, no
+// web/test (not deployed): the recommended desktop patcher's card and downloads (js/desktop.js), headless Chromium, no
 // discs. node web/test/desktop.mjs URL [SHOTS_DIR]
 // engine/current.json is replaced by fixtures (release 0.0.5); a page without the source-repository meta (a local
 // preview) gets one for the test.
@@ -99,8 +99,12 @@ const shot = async (p, name, { open = false, context = false } = {}) => {
   await new Promise((r) => setTimeout(r, 300));
   const box = await p.evaluate((context) => {
     const r = document.querySelector('#desktop').getBoundingClientRect();
-    const top = context ? document.querySelector('.patch-row').getBoundingClientRect().top : r.top;
-    return { x: r.left + scrollX, y: top + scrollY, width: r.width, height: r.bottom - top };
+    // (context: the card where it sits: under the section's title with the builder's start below it; on a phone,
+    //  after the builder)
+    const y = (q) => document.querySelector(q).getBoundingClientRect();
+    const top = !context ? r.top : Math.min(r.top, y('.patch-row').top) === r.top ? y('#patch h2').top : y('.patch-row').top;
+    const bottom = context ? Math.max(r.bottom, r.top < y('#slots').top ? y('#slots').bottom : 0) : r.bottom;
+    return { x: r.left + scrollX, y: top + scrollY, width: r.width, height: bottom - top };
   }, context);
   const pad = 20;
   const vw = await p.evaluate(() => document.documentElement.clientWidth);

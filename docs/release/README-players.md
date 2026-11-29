@@ -13,7 +13,7 @@ There are three ways to make the disc, all with the same four discs and the same
 
 ## The desktop app
 
-1. From [dw1horizon.com](https://dw1horizon.com) ("Prefer an app?", under the browser builder) or the release page
+1. From [dw1horizon.com](https://dw1horizon.com) (the "Recommended" card, above the browser builder) or the release page
    on GitHub, download `Horizon-Patcher-Windows.zip`, `Horizon-Patcher-macOS.zip` (one app
    for Apple silicon and Intel Macs) or, from the release page, `Horizon-Patcher-Linux-x86_64.tar.gz`, and unpack it. On Windows keep the whole `Horizon Patcher` folder together and
    open `Horizon Patcher.exe` in it.
