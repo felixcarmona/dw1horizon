@@ -21,6 +21,13 @@ from motiondiscidentity import changed_programs
 from tools.models.field_animations.articulation import replace_channels
 
 
+# Run arm angles (degrees): shoulder (pitch, swing, yaw, roll), elbow (pitch, swing, yaw, roll), hand (pitch, swing,
+# roll swing, roll). The shoulders yaw out and the forearms roll out, so each gauntlet swings beside its own hip
+# (its claws never nearer the middle than in the field idle) instead of the forward one closing on the other in front
+# of the chest.
+RUN_ARMS = dict(shoulder=(28, 24, -8, 45), elbow=(-60, 13, 0, -5), hand=(-15, 9, 5, 0))
+
+
 def polish(data, skeleton):
     old = mmd.MMD.parse(data, len(skeleton))
     old.type = 212
@@ -36,12 +43,13 @@ def polish(data, skeleton):
         for shoulder, elbow, hand, side in [(3, 4, 5, 1), (6, 7, 8, -1)]:
             phase = theta + (0 if side == 1 else math.pi)
             # Continuous eased reversals, with the heavy hand trailing the elbow.
+            a = RUN_ARMS
             angles = {
-                shoulder: [25 + 22 * math.cos(phase), side * 8, -side * 35],
-                elbow: [-65 + 13 * math.cos(phase - .6), 0, -side * 5],
-                hand: [-15 + 9 * math.cos(phase - 1.0),
+                shoulder: [a['shoulder'][0] + a['shoulder'][1] * math.cos(phase), side * a['shoulder'][2], -side * a['shoulder'][3]],
+                elbow: [a['elbow'][0] + a['elbow'][1] * math.cos(phase - .6), side * a['elbow'][2], -side * a['elbow'][3]],
+                hand: [a['hand'][0] + a['hand'][1] * math.cos(phase - 1.0),
                        side * 4 * math.sin(phase - .8),
-                       side * 5 * math.cos(phase - 1.2)],
+                       side * a['hand'][2] * math.cos(phase - 1.2) - side * a['hand'][3]],
             }
             for bone, degrees in angles.items():
                 pose[bone][3:6] = [round(v * 4096 / 360) for v in degrees]
