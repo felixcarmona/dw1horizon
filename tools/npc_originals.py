@@ -31,6 +31,23 @@ def reviewed_radius(species, original, actual):
             actual == species['model']['radius'] and 0 < actual <= original)
 
 
+def reviewed_size(species, original, para, oldsize, newsize):
+    """A reviewed, authored uniform resize of a shared partner/NPC model (`_npc_size_review`): the record's height and
+    radius are the authored ones, both shrink by one factor, and the posed size follows it within 2%."""
+    review = species.get('_npc_size_review')
+    if not (isinstance(review, str) and review.strip()):
+        return False
+    model = species['model']
+    if (para['height'], para['radius']) != (model['height'], model['radius']):
+        return False
+    if not 0 < para['height'] <= original['height']:
+        return False
+    factor = para['height'] / original['height']
+    if abs(para['radius'] - original['radius'] * factor) > 1:
+        return False
+    return all(abs(b - a * factor) <= max(abs(a * factor) * .02, .001) for a, b in zip(oldsize, newsize))
+
+
 class Disc:
     def __init__(self, path):
         self.img = isolist.Img(str(path))
@@ -122,14 +139,17 @@ def check(out):
         oldsize = tuple(x * original_scale for x in oldsize)
         newsize = tuple(x * actual_scale for x in newsize)
         reasons = []
-        if any(abs(b-a) > max(abs(a)*.01, .001) for a, b in zip(oldsize, newsize)):
+        resized = reviewed_size(authored[actual_type], original['para'], para, oldsize, newsize)
+        if resized:
+            print(f'reviewed size {t}: {authored[actual_type]["_npc_size_review"]}')
+        elif any(abs(b-a) > max(abs(a)*.01, .001) for a, b in zip(oldsize, newsize)):
             reasons.append(f'posed size {oldsize} -> {newsize}')
         missing = [i for i, a in enumerate(oldmodel.anims.table) if a is not None and
                    (i >= len(newmodel.anims.table) or newmodel.anims.table[i] is None)]
         if missing:
             reasons.append(f'missing animation slots {missing}')
         for key in ('radius', 'height'):
-            if para[key] != original['para'][key]:
+            if not resized and para[key] != original['para'][key]:
                 if key == 'radius' and reviewed_radius(authored[actual_type], original['para'][key], para[key]):
                     continue
                 reasons.append(f'{key} {original["para"][key]} -> {para[key]}')

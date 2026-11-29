@@ -80,6 +80,22 @@ class NpcOriginalsTest(unittest.TestCase):
         self.assertFalse(reviewed_radius(species, 400, 250))
 
     @unittest.skipUnless(shutil.which('cc'), 'needs a host C compiler')
+    def test_disc_audit_accepts_only_the_reviewed_authored_resize(self):
+        from tools.npc_originals import reviewed_size
+        species = copy.deepcopy(S.load_content()[113])
+        original = {'height': 400, 'radius': 160}
+        para = {'height': 366, 'radius': 146}
+        old, new = (392.7, 436.3, 231.0), (357.6, 397.0, 211.0)
+        self.assertTrue(reviewed_size(species, original, para, old, new))
+        self.assertFalse(reviewed_size(species, original, para, old, (357.6, 430.0, 211.0)))
+        self.assertFalse(reviewed_size(species, original, {'height': 366, 'radius': 120}, old, new))
+        self.assertFalse(reviewed_size(species, original, {'height': 420, 'radius': 168}, old, old))
+        species['model']['height'] = 360
+        self.assertFalse(reviewed_size(species, original, para, old, new))
+        species = copy.deepcopy(S.load_content()[113])
+        species['_npc_size_review'] = ' '
+        self.assertFalse(reviewed_size(species, original, para, old, new))
+
     def test_engine_mapping_in_both_directions(self):
         patch = next(Path(S.ROOT).glob('mods/patches/Restore-disc-models-and-rows-for-field-NPC-partners.patch')).read_text()
         added = '\n'.join(line[1:] for line in patch.splitlines() if line.startswith('+') and not line.startswith('+++'))
