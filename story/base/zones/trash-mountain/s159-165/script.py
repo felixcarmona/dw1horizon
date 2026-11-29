@@ -195,10 +195,12 @@ def talk():    # section 7
         say(t7.u0)
         sound(8, 17)
         narrator.say(text.qol.sukamon_joined)
-        # Keep the announcement visible before walking to the southern exit.
-        walk(650, -1800)
-        walk(189, -3550)
+        # Keep the announcement visible before leaving by the southern exit; the tamer and partner turn to watch him go.
+        walk_away(650, -1800, looks=2)
+        glances.set(0)
+        walk_away(189, -3550, looks=3)
         leave()
+        glances.set(0)
         recruit(Species.Sukamon)
         engine.prosperity.add(1)
         return

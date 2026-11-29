@@ -44,5 +44,5 @@ def talk():
         say("Spores. Nobody stays on their feet for long around me.")
         if fight(mushroomon, escape=False) == "won":
             say("You're not sick. Interesting. I could learn medicine from you.")
-            run(750, -850)
+            walk_away(750, -850, looks=3)
             send_to_city(line="Mushroomon joined the city!", species=Species.Mushroomon, camera=False)

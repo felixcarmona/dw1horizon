@@ -50,7 +50,7 @@ def talk():
         say("Everything lost ends up in a file. I keep the files.")
         if fight(datamon, escape=False) == "won":
             say("You are worth a file of your own.")
-            run(-50, -2650)
+            walk_away(-50, -2650, looks=3)
             send_to_city(line="Datamon joined the city!", species=Species.Datamon, camera=False)
 
 

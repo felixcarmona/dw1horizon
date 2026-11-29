@@ -44,5 +44,5 @@ def talk():
         say("It goes there.")
         if fight(triceramon, escape=False) == "won":
             say("You have good shoulders. There is more rock in the city?")
-            run(-950, -1450)
+            walk_away(-950, -1450, looks=3)
             send_to_city(line="Triceramon joined the city!", species=Species.Triceramon, camera=False)

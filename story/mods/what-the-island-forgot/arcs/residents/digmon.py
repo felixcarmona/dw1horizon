@@ -44,5 +44,5 @@ def talk():
         say("Prove your partner is worth a building.")
         if fight(digmon, escape=False) == "won":
             say("I could build a whole district for someone like that.")
-            run(-1950, 1850)
+            walk_away(-1950, 1850, looks=3)
             send_to_city(line="Digmon joined the city!", species=Species.Digmon, camera=False)
