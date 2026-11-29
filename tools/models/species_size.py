@@ -2,8 +2,10 @@
 
 content/models/imports/sizes.json names, per imported species, an optional
 `bones` map (bone -> factor), a `width` map (bone -> factor on that bone's own mesh, x only or [kx, ky, kz]), a `squash` list (part of a bone's mesh shortened or lengthened along one axis), a `move` list (single vertices of a bone's mesh moved), a `joints` list (the offsets of child bones moved
-along with a squash, in every animation, so they stay attached), a `paint` list (parts of the mesh drawn with
-recoloured copies of their palette rows), the `ground` bones (those whose lowest point stays on the ground; all by
+along with a squash, in every animation, so they stay attached), a `reshape` list (part of a bone's own mesh scaled,
+turned and moved), a `paint` list (parts of the mesh drawn with recoloured copies of their palette rows), a `pose` list
+(bone rotations set at the start of a clip or added all through it, its motion kept), a `floor` list (clips lifted so
+their lowest point stands on the floor), the `ground` bones (those whose lowest point stays on the ground; all by
 default) and a uniform `factor`. A bone factor scales the
 bone's whole subtree, like a pose scale would: its vertices and the offsets of
 its descendants in every animation (battle and field), so a child that should
@@ -185,6 +187,139 @@ def joints(data, skeleton, moves):
     return model.build()
 
 
+
+def _row_verts(ob, rows):
+    """The numbers (inside the bone's mesh) of the vertices of the faces drawn with palette rows `rows`."""
+    out = set()
+    for p in ob.prims:
+        d = p.decode()
+        if d['cba'] and (d['cba'] >> 6) - 488 in rows:
+            out |= set(d['verts'])
+    return out
+
+
+def _moved(v, part):
+    """Vertex v (x, y, z) scaled around `pivot`, turned in the x-z plane around `turn_pivot` and moved by `offset`."""
+    import math
+    k = part.get('scale', 1.0)
+    kx, ky, kz = k if isinstance(k, (list, tuple)) else (k, k, k)
+    px, py, pz = part.get('pivot', (0, 0, 0))
+    x, y, z = px + (v[0] - px) * kx, py + (v[1] - py) * ky, pz + (v[2] - pz) * kz
+    if part.get('turn'):
+        a = math.radians(float(part['turn']))
+        c, s = math.cos(a), math.sin(a)
+        tx, tz = part.get('turn_pivot', (0, 0))
+        dx, dz = x - tx, z - tz
+        x, z = tx + dx * c - dz * s, tz + dx * s + dz * c
+    ox, oy, oz = part.get('offset', (0, 0, 0))
+    return x + ox, y + oy, z + oz
+
+
+def reshape(data, skeleton, parts):
+    """(model, moved vertex counts): part of a bone's own mesh moved, one part after another: the vertices of the faces
+    drawn with palette rows `rows`, all but those (`outside`), or all of them, scaled (`scale`, one factor or
+    [kx, ky, kz]) around `pivot`, turned `turn` degrees in the x-z plane around `turn_pivot` ([x, z]) and moved by
+    `offset`; animations and the other bones stay as they are."""
+    model = mmd.MMD.parse(data, len(skeleton))
+    tmd = model.tmd
+    counts = []
+    for part in parts:
+        ob = tmd.objects[skeleton[int(part['bone'])][0]]
+        chosen = set(range(ob.nvert))
+        if 'rows' in part:
+            chosen = _row_verts(ob, set(part['rows']))
+        elif 'outside' in part:
+            chosen -= _row_verts(ob, set(part['outside']))
+        for n in sorted(chosen):
+            i = ob.vert_start + n
+            x, y, z, p = tmd.verts[i]
+            tmd.verts[i] = tuple(_clamp(c, 'vertex') for c in _moved((x, y, z), part)) + (p,)
+        counts.append(len(chosen))
+    return model.build(), counts
+
+
+def _start_pose(anim, nb, slot):
+    player = mmd.AnimPlayer(anim, nb, slot)
+    player.tick(stop_at_infinite_loop=True)
+    return player.pose
+
+
+def pose(data, skeleton, poses):
+    """Set the rotations of bones (`bones`: bone -> [rx, ry, rz], 4096 a turn) at the first tick of the clips of `slots`,
+    or with `add` turn them by those amounts all through the clip: the clip's own motion of those bones (its keys) is
+    kept on top."""
+    nb = len(skeleton)
+    model = mmd.MMD.parse(data, nb)
+    for entry in poses:
+        done = set()
+        for slot in entry['slots']:
+            ai = model.anims.table[slot] if slot < len(model.anims.table) else None
+            if ai is None or ai in done:
+                continue
+            done.add(ai)
+            a = model.anims.anims[ai]
+            start = _start_pose(a, nb, slot)
+            r0 = 3 if a.has_scale else 0
+            for b, rot in entry['bones'].items():
+                b = int(b)
+                for j in range(3):
+                    turn = int(rot[j]) if entry.get('add') else (int(rot[j]) - start[b][3 + j] + 2048) % 4096 - 2048
+                    a.pose[b - 1][r0 + j] = _clamp(a.pose[b - 1][r0 + j] + turn, 'pose rotation')
+    return model.build()
+
+
+def _clip_feet(model, skeleton, slot, max_ticks=2000):
+    """The lowest point of the mesh (its largest y, Y down) at every tick of slot's clip until it ends or loops."""
+    nb = len(skeleton)
+    player = mmd.AnimPlayer(model.anims.anims[model.anims.table[slot]], nb, slot)
+    verts = [(b, list(model.tmd.obj_verts(o))) for b, (o, _) in enumerate(skeleton) if o >= 0]
+    out = []
+    for _ in range(max_ticks):
+        if not player.tick(stop_at_infinite_loop=True):
+            break
+        pose = [list(v) for v in player.pose]
+        pose[0] = [4096, 4096, 4096, 0, 0, 0, 0, 0, 0]
+        W = [None] * nb
+
+        def world(b):
+            if W[b] is None:
+                v = pose[b]
+                R = mmd.rot_matrix(*v[3:6])
+                L = [[R[i][j] * v[j] / 4096 for j in range(3)] + [v[6 + i]] for i in range(3)] + [[0, 0, 0, 1]]
+                parent = skeleton[b][1]
+                W[b] = mmd.mat_mul(world(parent), L) if parent >= 0 else L
+            return W[b]
+        out.append(max(max(world(b)[1][0] * x + world(b)[1][1] * y + world(b)[1][2] * z + world(b)[1][3]
+                           for x, y, z, _ in vs) for b, vs in verts) + player.root[1])
+    return out
+
+
+def ground(data, skeleton, entries):
+    """(model, lifts): the clips of `slots` raised or lowered (their bones under the root) to put a point of the clip on
+    the floor (Y 0): its first tick (`at` "start"), its deepest tick (default) or its highest one ("highest"); with `like`,
+    every clip takes the lift that slot's clip needs."""
+    nb = len(skeleton)
+    model = mmd.MMD.parse(data, nb)
+    carriers = [c for c in range(1, nb) if skeleton[c][1] == 0]
+    pick = {'start': lambda f: f[0], 'deepest': max, 'highest': min}
+    lifts, done = {}, set()
+    for entry in entries:
+        how = pick[entry.get('at', 'deepest')]
+        shared = round(-how(_clip_feet(model, skeleton, entry['like']))) if 'like' in entry else None
+        for slot in entry['slots']:
+            ai = model.anims.table[slot] if slot < len(model.anims.table) else None
+            if ai is None or ai in done:
+                continue
+            done.add(ai)
+            lift = shared if shared is not None else round(-how(_clip_feet(model, skeleton, slot)))
+            a = model.anims.anims[ai]
+            ti = _translation(a)
+            for c in carriers:
+                a.pose[c - 1][ti[1]] = _clamp(a.pose[c - 1][ti[1]] + lift, 'grounded pose')
+            lifts[str(slot)] = lift
+    return model.build(), lifts
+
+
 # paint: the blue-violet tones of a palette row (blue over red by more than 12 and over green by more than 25, every
 # channel under 175) take the ramp's dark, middle or light colour by brightness (mean under 62, under 95, above)
 PAINT_STEPS = (62, 95)
@@ -202,12 +337,61 @@ def _painted(row, ramp):
     return out
 
 
+def _brightness(c):
+    r, g, b, _ = mmd.c15_to_rgba(c)
+    return (r + g + b) / 3
+
+
+def _matched(row, ramp, part):
+    """Palette row `row` with its colours `entries` ([first, last], default 1-15) taken from `ramp` (15-bit colours):
+    by brightness (`match` "nearest": the ramp colour nearest to the colour's brightness plus `lift`; "steps": the
+    brightness from `lo` over `span` cut into as many steps as the ramp has, moved `bias` steps; "rank": the entries
+    in order of brightness spread over the ramp, moved `bias` steps; "scale": every channel multiplied by the ratio
+    that takes entry `ref` to the ramp's first colour, `strength` of the way, so neighbouring colours keep their
+    contrast); the other colours and the
+    semi-transparency bit stay."""
+    import math
+    first, last = part.get('entries', (1, len(row) - 1))
+    order = sorted(ramp, key=_brightness)
+    n = len(order)
+    chosen = [i for i in range(first, last + 1) if row[i] & 0x7fff]
+    ranks = {i: k for k, i in enumerate(sorted(chosen, key=lambda i: _brightness(row[i])))}
+    if part['match'] == 'scale':
+        to, base = mmd.c15_to_rgba(ramp[0])[:3], mmd.c15_to_rgba(row[int(part['ref'])])[:3]
+        k = float(part.get('strength', 1))
+    out = list(row)
+    for i in chosen:
+        light = _brightness(row[i])
+        if part['match'] == 'nearest':
+            c = min(ramp, key=lambda c: abs(_brightness(c) - (light + float(part.get('lift', 0)))))
+        elif part['match'] == 'scale':
+            c = mmd.rgba_to_c15(*[min(255, round(v * (1 + k * (t / max(1, f) - 1))))
+                                  for v, t, f in zip(mmd.c15_to_rgba(row[i])[:3], to, base)])
+        else:
+            if part['match'] == 'steps':
+                t = min(1.0, max(0.0, (light - float(part['lo'])) / float(part['span'])))
+                j = math.ceil(t * n) - 1
+            elif part['match'] == 'rank':
+                j = round(ranks[i] * (n - 1) / max(1, len(chosen) - 1))
+            else:
+                raise ValueError(f'paint: unknown match {part["match"]}')
+            c = order[max(0, min(n - 1, j + int(part.get('bias', 0))))]
+        out[i] = (c & 0x7fff) | (row[i] & 0x8000)
+    return out
+
+
+def _source_ramp(source):
+    """The colours `entries` of palette row `row` of species `species`' texture on the player's disc."""
+    tim = mmd.load_tim(mmd.ALLTIM, int(source['species']))
+    return [tim.pal[int(source['row'])][i] for i in source['entries']]
+
+
 def paint(data, texture, skeleton, parts):
     """(model, texture, proof): each part's bones (`bones`; only their faces `prims` if listed) drawn with recoloured
     copies of the palette rows they use (`rows`), put in the texture's empty rows: the blue-violet tones take the `ramp`
-    (dark to light), the colours in `set` (colour number -> rgb) replace theirs. `texels` renumbers the colours of the
-    texture's pixels inside `box` ([x0, y0, x1, y1], end excluded) by `map` (old number -> new). Every other face and
-    colour stays as it is."""
+    (dark to light), or the colours are matched to `from` (palette colours of a disc species, see _matched); the colours
+    in `set` (colour number -> rgb) replace theirs. `texels` renumbers the colours of the texture's pixels inside `box`
+    ([x0, y0, x1, y1], end excluded) by `map` (old number -> new). Every other face and colour stays as it is."""
     model = mmd.MMD.parse(data, len(skeleton))
     tim = mmd.Tim4(texture)
     free = [r for r in range(tim.ch) if not any(tim.pal[r])]
@@ -225,7 +409,10 @@ def paint(data, texture, skeleton, parts):
             if not free:
                 raise ValueError('paint: no empty palette row left')
             new[r] = free.pop(0)
-            row = _painted(tim.pal[r], [tuple(c) for c in part['ramp']]) if 'ramp' in part else list(tim.pal[r])
+            if 'from' in part:
+                row = _matched(tim.pal[r], _source_ramp(part['from']), part)
+            else:
+                row = _painted(tim.pal[r], [tuple(c) for c in part['ramp']]) if 'ramp' in part else list(tim.pal[r])
             for c, rgb in part.get('set', {}).items():
                 row[int(c)] = mmd.rgba_to_c15(*rgb)
             tim.pal[new[r]] = row
@@ -266,6 +453,9 @@ def apply(data, skeleton, sid, row):
     width = {int(b): ([float(c) for c in k] if isinstance(k, list) else float(k)) for b, k in row.get('width', {}).items()}
     if width:
         data = widen(data, skeleton, width)
+    reshaped = []
+    if row.get('reshape'):
+        data, reshaped = reshape(data, skeleton, row['reshape'])
     factor = float(row['factor'])
     paced = True
     if factor != 1.0:
@@ -277,9 +467,15 @@ def apply(data, skeleton, sid, row):
                 raise
             paced = False
             data = resize_tools.resize(data, nb, factor)
+    if row.get('pose'):
+        data = pose(data, skeleton, row['pose'])
+    lifts = {}
+    if row.get('floor'):
+        data, lifts = ground(data, skeleton, row['floor'])
     after = sizes_tools.extent(sizes_tools.posed_points(mmd.MMD.parse(data, nb), skeleton))
     proof = dict(applied=True, factor=factor, bones={str(b): k for b, k in sorted(bones.items())}, width={str(b): k for b, k in sorted(width.items())},
-                 paced=paced, ground_lift=lift, height_before=round(before[0]), height_after=round(after[0]),
+                 paced=paced, ground_lift=lift, **({'reshaped': reshaped} if reshaped else {}),
+                 **({'clip_lifts': lifts} if lifts else {}), height_before=round(before[0]), height_after=round(after[0]),
                  point_scale=[round(c * factor, 6) for c in cum])
     return data, proof
 
