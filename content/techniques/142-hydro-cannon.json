@@ -10,7 +10,7 @@
   "status": 0,
   "statusChance": 0,
   "iframes": 5,
-  "unk3": 0,
+  "unk3": 1,
   "unk4": 0,
   "unk5": 0,
   "learnChances": [17, 10, 5]
