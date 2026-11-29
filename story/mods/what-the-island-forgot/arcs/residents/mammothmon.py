@@ -42,5 +42,5 @@ def talk():
         say("I have stood here since before the ice.")
         if fight(mammothmon, escape=False) == "won":
             say("Warm hands. I had forgotten.")
-            run(-1350, 350)
+            walk_away(-1350, 350, looks=3)
             send_to_city(line="Mammothmon joined the city!", species=Species.Mammothmon, camera=False)

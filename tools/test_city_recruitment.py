@@ -112,8 +112,20 @@ def talk():
                 self.assertEqual(scene.count('qol.sukamon_joined'), 1)
                 self.assertNotIn(recruitment.KEY, scene)
                 self.assertLess(scene.index('sound(8, 17)'), scene.index('qol.sukamon_joined'))
-                self.assertLess(scene.index('qol.sukamon_joined'), scene.index('walk(sukamon2'))
+                self.assertLess(scene.index('qol.sukamon_joined'), scene.index('walk_away(sukamon2'))
+                self.assertNotIn('walk(sukamon2', scene)     # the tamer and partner watch him go, as the game's recruits
+                self.assertEqual(scene.count('walk_away(sukamon2'), 2)
                 self.assertLess(scene.index('remove(sukamon2)'), scene.index('recruit(species(39))'))
+                self.assertEqual(scene.count('glances = 0;'), 2)
+
+    def test_extended_recruits_are_watched_leaving(self):
+        """A recruit's departure walk before send_to_city is walk_away: the tamer and partner turn to watch it go."""
+        for path in sorted((ROOT / 'story/mods/what-the-island-forgot').rglob('*.py')):
+            lines = path.read_text().split('\n')
+            for number, line in enumerate(lines[1:], 2):
+                if line.strip().startswith('send_to_city('):
+                    with self.subTest(path=path.name, line=number):
+                        self.assertNotRegex(lines[number - 2].strip(), r'^(run|walk)\(')
 
     def test_lab_completion_does_not_reannounce_existing_flags(self):
         path = ROOT / 'story/base/zones/underground-lab/s064-67/script.py'

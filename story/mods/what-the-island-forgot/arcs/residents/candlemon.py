@@ -43,5 +43,5 @@ def talk():
         say("Give me a good fight. It's the only thing that still lights me.")
         if fight(candlemon, escape=False) == "won":
             say("That lit me up! Have you got a forge?")
-            run(2650, -1850)
+            walk_away(2650, -1850, looks=3)
             send_to_city(line="Candlemon joined the city!", species=Species.Candlemon, camera=False)

@@ -47,5 +47,5 @@ def talk():
         say("Trick or treat! No? Then a game.")
         if fight(pumpkinmon, escape=False) == "won":
             say("You don't scare easily. Good. I need customers like that.")
-            run(-1050, 1450)
+            walk_away(-1050, 1450, looks=3)
             send_to_city(line="Pumpkinmon joined the city!", species=Species.Pumpkinmon, camera=False)

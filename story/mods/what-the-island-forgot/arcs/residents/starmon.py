@@ -43,5 +43,5 @@ def talk():
         say("Never mind. Want to see some stars?")
         if fight(starmon, escape=False) == "won":
             say("A hit like that! The city must be full of stars.")
-            run(850, -250)
+            walk_away(850, -250, looks=3)
             send_to_city(line="Starmon joined the city!", species=Species.Starmon, camera=False)

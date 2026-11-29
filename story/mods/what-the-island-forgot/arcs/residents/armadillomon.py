@@ -45,5 +45,5 @@ def talk():
         if fight(armadillomon, escape=False) == "won":
             say("Nothing down there but more dirt anyway.")
             say("Somebody in the city must be hiding better things.")
-            run(-128, -1500)
+            walk_away(-128, -1500, looks=3)
             send_to_city(line="Armadillomon joined the city!", species=Species.Armadillomon)
