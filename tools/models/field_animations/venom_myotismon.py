@@ -421,10 +421,12 @@ def build(data, sk):
     from tools.models.repair_venom_run import polish, polish_walk_arms
     result = polish(result, sk)
     result = polish_walk_arms(result, sk)
+    from tools.models.field_animations.venom_acting import apply as acting
+    result, acting_report = acting(result, sk)
     storage = motionstorage.audit(result, 28)
     assert storage['fits'], storage
     return result, dict(species=212, source_sha256=SOURCE,
-                        output_sha256=hashlib.sha256(result).hexdigest(), changed_slots=[0, 2, 3, 4],
+                        output_sha256=hashlib.sha256(result).hexdigest(), changed_slots=[0, 2, 3, 4, 8, 0x28, 0x29, 0x2A, 0x35], acting=acting_report,
                         mesh_skeleton_private33_care_battle_exact=True,
                         support_stage_checks=checks, run_arm_polish='shoulders lead elbows by two ticks and wrists by three; non-arm channels exact four cycles',
                         walk_arm_polish='walk and tired walk: arms hang and swing against the legs, elbows trail shoulders, hands trail elbows; only the arms\' X rotations change', walk_solver=walk_checks, rest_run_solver=other_checks, storage=storage)

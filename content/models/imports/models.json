@@ -29,7 +29,7 @@
  "209": {"model": "209-Lillymon.MMD", "aliases_applied": true, "texture": "209-Lillymon.TIM", "field_overlay": "lillymon-native-flight"},
  "210": {"model": "210-GranKuwagamon.MMD", "aliases_applied": true, "field_overlay": "grankuwagamon-field"},
  "211": {"model": "211-MetalSeadramon.MMD", "aliases_applied": true, "field_overlay": "metalseadramon-swim"},
- "212": {"model": "212-VenomMyotismon.MMD", "aliases_applied": true, "field_overlay": "venommyotismon-field"},
+ "212": {"model": "212-VenomMyotismon.MMD", "aliases_applied": true, "field_overlay": "venommyotismon-field", "technique_aliases": {"Abyss Requiem": "Inifinity Burn", "Magma Bomb": "Black Gate"}},
  "213": {"model": "213-AeroVeedramon.MMD", "aliases_applied": true, "field_overlay": "aeroveedramon-field"},
  "214": {"model": "214-Shakkoumon.MMD", "aliases_applied": true, "field_overlay": "shakkoumon-glide"},
  "215": {"model": "215-Magnadramon.MMD", "aliases_applied": true, "field_overlay": "magnadramon-glide", "field_hover": {"0": [32, 48], "1": [32, 48], "2": [82, 138], "3": [82, 138], "4": [82, 130], "18": [32, 48]}},
