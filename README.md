@@ -8,7 +8,7 @@ and it is delivered as a patch that you apply to your own disc. Original disc im
 
 ## What it changes
 
-- **What the Island Forgot**: a new story woven into the original one, with new places beyond the familiar screens.
+- **What the Island Forgot**: a new story woven into the original one, with new places beyond the familiar screens. Its [story bible](story/mods/what-the-island-forgot/story-bible.md) tells all of it (full spoilers).
   The Digimon you recruit move into File City. EXTENDED STORY in OPTIONS switches back to the 1999 story.
 - **Less waiting**: double-speed battles on R2, five training sessions in one go at the gym, field battles that start
   the moment they are triggered. None of it changes what your partner gains.

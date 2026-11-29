@@ -2,6 +2,8 @@
 
 For new or changed screens, follow the [new-map checklist and complete recipe](../../../docs/mods/new-maps.md).
 
+The whole story, with every secret, choice and ending, is told in [the story bible](story-bible.md) (full spoilers).
+
 Horizon's story mod: the island's lost memory, three roots under the north-east lands, new places (screens 300 and up)
 and new recruits for File City. Everything in this folder is ours; nothing of the game is in it. The maps are made from
 the player's own extracted disc when the disc is built, with our art laid over the game's backgrounds or in place of
