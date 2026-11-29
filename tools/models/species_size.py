@@ -1,9 +1,10 @@
 """Partner sizes: per-bone proportions and one uniform size, baked after the field overlay.
 
 content/models/imports/sizes.json names, per imported species, an optional
-`bones` map (bone -> factor), a `width` map (bone -> factor on that bone's own mesh, x only or [kx, ky, kz]), a `squash` list (part of a bone's mesh shortened or lengthened along one axis), a `joints` list (the offsets of child bones moved
+`bones` map (bone -> factor), a `width` map (bone -> factor on that bone's own mesh, x only or [kx, ky, kz]), a `squash` list (part of a bone's mesh shortened or lengthened along one axis), a `move` list (single vertices of a bone's mesh moved), a `joints` list (the offsets of child bones moved
 along with a squash, in every animation, so they stay attached), a `paint` list (parts of the mesh drawn with
-recoloured copies of their palette rows) and a uniform `factor`. A bone factor scales the
+recoloured copies of their palette rows), the `ground` bones (those whose lowest point stays on the ground; all by
+default) and a uniform `factor`. A bone factor scales the
 bone's whole subtree, like a pose scale would: its vertices and the offsets of
 its descendants in every animation (battle and field), so a child that should
 keep its size takes the inverse factor. Lowered or raised feet are put back on
@@ -61,16 +62,20 @@ def cumulative(skeleton, bones):
     return out
 
 
-def _ground(model, skeleton):
+def _ground(model, skeleton, on=None):
+    """The lowest point of the idle (of the bones `on` only, when given)."""
+    if on is not None:
+        skeleton = [(o if b in on else -1, parent) for b, (o, parent) in enumerate(skeleton)]
     pts = sizes_tools.posed_points(model, skeleton)
     return max(p[1] for p in pts)
 
 
-def bake_bones(data, skeleton, bones):
-    """Scale each listed bone's subtree (bone -> factor) in mesh and every animation; keep the idle on the ground."""
+def bake_bones(data, skeleton, bones, on=None):
+    """Scale each listed bone's subtree (bone -> factor) in mesh and every animation; keep the idle on the ground (the
+    lowest point of the bones `on`, when given: the feet, so a held staff may reach below them)."""
     nb = len(skeleton)
     model = mmd.MMD.parse(data, nb)
-    ground = _ground(model, skeleton)
+    ground = _ground(model, skeleton, on)
     cum = cumulative(skeleton, bones)
     tmd = model.tmd
     for b, (o, _) in enumerate(skeleton):
@@ -97,7 +102,7 @@ def bake_bones(data, skeleton, bones):
                     for ch in ('tx', 'ty', 'tz'):
                         if ch in block['vals']:
                             block['vals'][ch] = _clamp(block['vals'][ch] * parent_scale[c], 'key offset')
-    lift = round(ground - _ground(model, skeleton))
+    lift = round(ground - _ground(model, skeleton, on))
     if lift:
         carriers = [c for c in range(1, nb) if skeleton[c][1] == 0]
         for a in model.anims.anims:
@@ -138,6 +143,22 @@ def squash(data, skeleton, cuts):
                 continue
             v[axis] = _clamp(round(pivot + (v[axis] - pivot) * k), 'vertex')
             tmd.verts[i] = tuple(v)
+    return model.build()
+
+
+def move(data, skeleton, moves):
+    """Move single vertices of a bone's own mesh (`by`: vertex number inside the bone's mesh -> [dx, dy, dz]); the bone must
+    still have the `nverts` vertices the moves were made for. Animations and the other bones stay as they are."""
+    model = mmd.MMD.parse(data, len(skeleton))
+    tmd = model.tmd
+    for m in moves:
+        ob = tmd.objects[skeleton[m['bone']][0]]
+        if ob.nvert != m['nverts']:
+            raise ValueError(f"move: bone {m['bone']} has {ob.nvert} vertices, not {m['nverts']}")
+        for n, d in m['by'].items():
+            i = ob.vert_start + int(n)
+            x, y, z, p = tmd.verts[i]
+            tmd.verts[i] = (_clamp(x + d[0], 'vertex'), _clamp(y + d[1], 'vertex'), _clamp(z + d[2], 'vertex'), p)
     return model.build()
 
 
@@ -182,8 +203,11 @@ def _painted(row, ramp):
 
 
 def paint(data, texture, skeleton, parts):
-    """(model, texture, proof): each part's bones (`bones`) drawn with recoloured copies (`ramp`, dark to light) of the
-    palette rows they use (`rows`), put in the texture's empty rows; every other face and colour stays as it is."""
+    """(model, texture, proof): each part's bones (`bones`; only their faces `prims` if listed) drawn with recoloured
+    copies of the palette rows they use (`rows`), put in the texture's empty rows: the blue-violet tones take the `ramp`
+    (dark to light), the colours in `set` (colour number -> rgb) replace theirs. `texels` renumbers the colours of the
+    texture's pixels inside `box` ([x0, y0, x1, y1], end excluded) by `map` (old number -> new). Every other face and
+    colour stays as it is."""
     model = mmd.MMD.parse(data, len(skeleton))
     tim = mmd.Tim4(texture)
     free = [r for r in range(tim.ch) if not any(tim.pal[r])]
@@ -201,11 +225,21 @@ def paint(data, texture, skeleton, parts):
             if not free:
                 raise ValueError('paint: no empty palette row left')
             new[r] = free.pop(0)
-            tim.pal[new[r]] = _painted(tim.pal[r], [tuple(c) for c in part['ramp']])
+            row = _painted(tim.pal[r], [tuple(c) for c in part['ramp']]) if 'ramp' in part else list(tim.pal[r])
+            for c, rgb in part.get('set', {}).items():
+                row[int(c)] = mmd.rgba_to_c15(*rgb)
+            tim.pal[new[r]] = row
             rows.append([r, new[r]])
+        if 'texels' in part:
+            (x0, y0, x1, y1), renumber = part['texels']['box'], {int(a): b for a, b in part['texels']['map'].items()}
+            for y in range(y0, y1):
+                for x in range(x0, x1):
+                    tim.idx[y * tim.w + x] = renumber.get(tim.idx[y * tim.w + x], tim.idx[y * tim.w + x])
         for b in part['bones']:
             ob = model.tmd.objects[skeleton[int(b)][0]]
             for n, p in enumerate(ob.prims):
+                if 'prims' in part and n not in part['prims']:
+                    continue
                 d = p.decode()
                 row = (d['cba'] >> 6) - 488 if d['cba'] else None
                 if row in new:
@@ -221,12 +255,14 @@ def apply(data, skeleton, sid, row):
     before = sizes_tools.extent(sizes_tools.posed_points(mmd.MMD.parse(data, nb), skeleton))
     if row.get('squash'):
         data = squash(data, skeleton, row['squash'])
+    if row.get('move'):
+        data = move(data, skeleton, row['move'])
     if row.get('joints'):
         data = joints(data, skeleton, row['joints'])
     bones = {int(b): float(k) for b, k in row.get('bones', {}).items()}
     cum, lift = [1.0] * nb, 0
     if bones:
-        data, cum, lift = bake_bones(data, skeleton, bones)
+        data, cum, lift = bake_bones(data, skeleton, bones, {int(b) for b in row['ground']} if 'ground' in row else None)
     width = {int(b): ([float(c) for c in k] if isinstance(k, list) else float(k)) for b, k in row.get('width', {}).items()}
     if width:
         data = widen(data, skeleton, width)

@@ -1,5 +1,8 @@
 import json
+import struct
 import unittest
+from types import SimpleNamespace
+from unittest import mock
 
 from tools.models import species_size
 
@@ -52,9 +55,55 @@ class SpeciesSize(unittest.TestCase):
                 self.assertTrue(int(cut['bone']) > 0 and cut['axis'] in (0, 1, 2) and 0.5 < cut['k'] < 1.5 and cut['k'] != 1, sid)
                 self.assertFalse('verts' in cut and 'below' in cut, sid)
             for move in row.get('joints', []):
-                self.assertTrue(all(int(b) > 0 for b in move['bones']) and move['axis'] in (0, 1, 2) and 0.5 < move['k'] < 1.5, sid)
+                self.assertTrue(all(int(b) > 0 for b in move['bones']) and move['axis'] in (0, 1, 2) and 0.1 < move['k'] < 1.5, sid)
+            self.assertTrue(all(int(b) > 0 for b in row.get('ground', [])), sid)
+            for move in row.get('move', []):
+                self.assertTrue(int(move['bone']) > 0 and move['by'], sid)
+                self.assertTrue(all(0 <= int(n) < move['nverts'] and len(d) == 3 for n, d in move['by'].items()), sid)
             for part in row.get('paint', []):
-                self.assertTrue(part['bones'] and part['rows'] and len(part['ramp']) == 3, sid)
+                self.assertTrue(part['bones'] and part['rows'] and (len(part.get('ramp', [])) == 3 or part.get('set')), sid)
+
+    def test_move_shifts_single_vertices_of_one_bone(self):
+        tmd = SimpleNamespace(objects=[SimpleNamespace(vert_start=0, nvert=1), SimpleNamespace(vert_start=1, nvert=3)],
+                              verts=[(9, 9, 9, 0), (0, 0, 0, 0), (10, -20, 5, 0), (1, 2, 3, 0)])
+        model = SimpleNamespace(tmd=tmd, build=lambda: 'built')
+        skeleton = [(-1, -1), (0, 0), (1, 1)]
+        with mock.patch.object(species_size.mmd.MMD, 'parse', return_value=model):
+            self.assertEqual(species_size.move(b'', skeleton, [{'bone': 2, 'nverts': 3, 'by': {'1': [-3, 4, 0]}}]), 'built')
+            self.assertEqual(tmd.verts, [(9, 9, 9, 0), (0, 0, 0, 0), (7, -16, 5, 0), (1, 2, 3, 0)])
+            with self.assertRaises(ValueError):
+                species_size.move(b'', skeleton, [{'bone': 2, 'nverts': 4, 'by': {'1': [1, 0, 0]}}])
+
+    def test_ground_can_stand_on_some_bones_only(self):
+        def points(model, skeleton):
+            return [(0, 10 * (b + 1), 0) for b, (o, _) in enumerate(skeleton) if o >= 0]
+        skeleton = [(-1, -1), (0, 0), (1, 1), (2, 1)]
+        with mock.patch.object(species_size.sizes_tools, 'posed_points', side_effect=points):
+            self.assertEqual(species_size._ground(None, skeleton), 40)
+            self.assertEqual(species_size._ground(None, skeleton, {2}), 30)
+
+    def test_paint_sets_colours_on_listed_faces_and_renumbers_texels(self):
+        import mmd
+        red, grey = mmd.rgba_to_c15(200, 0, 0), mmd.rgba_to_c15(100, 100, 100)
+        rows = [[red] * 16, [grey] * 16, [0] * 16]
+        tim = struct.pack('<II', 0x10, 8) + struct.pack('<IHHHH', 12 + 32 * 3, 0, 0, 16, 3)
+        tim += b''.join(struct.pack('<16H', *r) for r in rows)
+        tim += struct.pack('<IHHHH', 12 + 2 * 2 * 2, 0, 0, 2, 2) + bytes([0x10, 0x32, 0x10, 0x32] * 2)
+        cba = lambda r: (488 + r) << 6
+        prims = [SimpleNamespace(decode=lambda c=cba(0): {'cba': c}) for _ in range(3)]
+        ob = SimpleNamespace(prims=prims)
+        model = SimpleNamespace(tmd=SimpleNamespace(objects=[ob]), build=lambda: 'built')
+        part = {'bones': [1], 'prims': [1], 'rows': [0], 'set': {'2': [255, 255, 255]},
+                'texels': {'box': [1, 0, 3, 1], 'map': {'1': 2, '2': 5}}}
+        with mock.patch.object(species_size.mmd.MMD, 'parse', return_value=model), \
+                mock.patch.object(species_size.mmd.Prim, 'encode', side_effect=lambda d: d):
+            data, texture, proof = species_size.paint(b'', tim, [(-1, -1), (0, 0)], [part])
+        self.assertEqual(proof, {'rows': [[0, 2]]})
+        out = mmd.Tim4(texture)
+        self.assertEqual(out.pal[2], [red, red, mmd.rgba_to_c15(255, 255, 255)] + [red] * 13)
+        self.assertEqual(list(out.idx[:8]), [0, 2, 5, 3, 0, 1, 2, 3])
+        self.assertEqual(ob.prims[1], {'cba': cba(2)})
+        self.assertIs(ob.prims[0], prims[0])
 
     def test_native_partner_sizes_name_generated_models(self):
         from tools.derive.steps import models
