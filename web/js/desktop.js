@@ -25,6 +25,9 @@ const icon = (id) => {
   return svg;
 };
 let data = null;   // {cur, repo}
+// The browser's builder is in use (a disc given, dropped or remembered): open, and it stays open.
+let builderUsed = false;
+export function useBuilder() { builderUsed = true; document.querySelector('#web-builder').open = true; }
 // The apps are offered on this page (for a computer: phones get only a line about them).
 export const hasDesktop = () => !!data && visitorOS() !== 'phone';
 
@@ -70,7 +73,12 @@ export function renderDesktop() {
     .map((key) => el('li', { innerHTML: strong(i18n.t(key)) })));
   // A phone cannot run the apps: its line goes after the builder, and the builder keeps the section's top.
   if (os === 'phone') box.parentNode.append(box);
-  document.querySelector('#web-head').hidden = os === 'phone';
+  // The browser's builder folds under its heading the first time the card shows (not once it is in use).
+  if (os !== 'phone' && !data.folded) {
+    data.folded = true;
+    document.querySelector('#web-head').hidden = false;
+    document.querySelector('#web-builder').open = builderUsed;
+  }
   const guide = `${repo}/blob/main/docs/release/README-players.md`;
   const mb = (bytes) => new Intl.NumberFormat(tag(i18n.lang), { maximumFractionDigits: 0 }).format(bytes / 1048576);
 

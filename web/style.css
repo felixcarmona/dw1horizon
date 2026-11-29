@@ -276,8 +276,14 @@ section { padding-top: 120px; }
 .desktop-points li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 12px; height: 6px;
                              border-left: 2.5px solid var(--green); border-bottom: 2.5px solid var(--green); transform: rotate(-45deg); }
 .desktop-points b { color: var(--ink); }
+.web-builder > summary { list-style: none; cursor: pointer; }
+.web-builder > summary::-webkit-details-marker { display: none; }
 .web-head { margin: 0 auto 26px; max-width: 32em; text-align: center; }
-.web-head h3 { font-size: 21px; letter-spacing: -.02em; }
+.web-head h3 { display: inline-block; font-size: 21px; letter-spacing: -.02em; }
+.web-head h3::after { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 0 3px 12px; border-right: 2.5px solid currentColor;
+                      border-bottom: 2.5px solid currentColor; transform: rotate(45deg); transition: transform .15s; }
+.web-builder[open] .web-head h3::after { transform: rotate(-135deg); margin-bottom: -2px; }
+.web-head:hover h3 { color: var(--sun); }
 .web-head p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
 .desktop-lead { margin: 6px auto 0; max-width: 32em; color: var(--ink-2); font-size: 14.5px; }
 .desktop-note { margin: 12px auto 0; max-width: 32em; color: var(--muted); font-size: 14px; }

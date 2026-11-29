@@ -40,6 +40,7 @@ try {
               renderBuild();
             };` }) : r.continue());
         await page.goto(url);
+        await page.evaluate(() => { document.querySelector('#web-builder').open = true; });   // (folded when the desktop app is offered)
         await page.waitForFunction(() => window.downloadFixture && document.querySelector('#add-button').textContent.trim());
         const metadata = await page.evaluate(async () => {
           const { discDownloads } = await import('./js/engine/engine.js');

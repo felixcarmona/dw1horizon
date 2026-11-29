@@ -55,11 +55,14 @@
             <div id="desktop-why-body"></div>
           </details>
         </aside>
-        <!-- The browser's builder as the second choice: shown with the desktop app above it (js/desktop.js). -->
-        <div id="web-head" class="web-head" hidden>
-          <h3 data-i18n="web.title"></h3>
-          <p data-i18n="web.lead"></p>
-        </div>
+        <!-- The browser's builder as the second choice: with the desktop app above it, it is folded under its heading
+             (js/desktop.js closes it; js/app.js opens it again when a disc arrives or is remembered). Without the
+             card, and on a phone, it stays open with no heading. -->
+        <details id="web-builder" class="web-builder" open>
+          <summary id="web-head" class="web-head" hidden>
+            <h3 data-i18n="web.title"></h3>
+            <p data-i18n="web.lead"></p>
+          </summary>
         <!-- Photo: Evan-Amos, public domain (Wikimedia Commons). -->
         <img class="psx" src="media/psx.webp" alt="" width="1280" height="579" loading="lazy">
         <!-- The four discs, one slot each (made from data/discs.json by js/app.js): the cover in grey until its disc
@@ -174,6 +177,7 @@
             <details class="build-log"><summary data-i18n="build.details"></summary><pre id="build-log" translate="no"></pre></details>
           </div>
         </div>
+        </details>
       </section>
 
       <section id="features" class="features">

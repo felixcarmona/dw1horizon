@@ -20,6 +20,7 @@ try {
       };
     });
     await page.goto(process.argv[2], { waitUntil: 'networkidle0' });
+    await page.evaluate(() => { document.querySelector('#web-builder').open = true; });   // (folded when the desktop app is offered)
     const chooser = page.waitForFileChooser();
     await page.click('#add-button');
     await (await chooser).cancel();
@@ -45,6 +46,7 @@ try {
     document.addEventListener('click', e => { if (e.target.id === 'add-input') inputClicks++; });
   });
   await page.goto(process.argv[2], { waitUntil: 'networkidle0' });
+  await page.evaluate(() => { document.querySelector('#web-builder').open = true; });   // (folded when the desktop app is offered)
   await page.click('#add-button');
   assert.equal(await page.evaluate(() => inputClicks), 0, 'cancelled picker does not open another picker');
   console.log('ok cancelled picker stays cancelled');

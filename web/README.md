@@ -84,7 +84,8 @@ The project's site: a static page with no backend. The patcher runs in the visit
 ## The desktop app downloads
 
 The "Recommended" card (`js/desktop.js`, `#desktop` at the top of the patcher section, above the browser builder, which
-then gets the heading "Or build it here, in your browser"; on a phone the card is one plain box after the builder)
+is then folded under the heading "Or build it here, in your browser" (`#web-builder`, a `<details>`: a click opens it,
+and so does a disc given, dropped or remembered); on a phone the card is one plain box after the builder, which stays open)
 offers Horizon Patcher, the desktop patcher (docs/patcher.md "The desktop app"), for Windows, macOS and Linux. It links to the served release's own assets,
 `https://github.com/<repo>/releases/download/<release_tag>/Horizon-Patcher-<Windows|macOS>.zip` (Linux:
 `Horizon-Patcher-Linux-x86_64.tar.gz`, offered only when the release has it; otherwise a Linux visitor is pointed to
