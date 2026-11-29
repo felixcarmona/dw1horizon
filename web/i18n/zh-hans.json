@@ -32,11 +32,15 @@
   "privacy.chip1": "全部本地处理",
   "privacy.chip2": "不上传数据",
   "privacy.chip3": "代码可审查",
-  "desktop.title": "更喜欢桌面应用？",
-  "desktop.lead": "Horizon Patcher将同一套补丁工具做成了Windows和macOS应用。它在你的电脑上运行，不上传数据；只有在你发起操作时，才会从GitHub下载发布包。",
+  "desktop.badge": "推荐",
+  "desktop.title": "Horizon Patcher：电脑版应用",
+  "desktop.lead": "制作游戏的最佳方式：适用于 Windows 和 macOS 的程序，全部工作都在你的电脑上完成。",
+  "desktop.pointFast": "比在浏览器里制作**快得多**",
+  "desktop.pointMake": "可制作 PlayStation 光盘、**Android 应用 (.apk)** 以及 **Windows、Mac 和 Linux** 安装程序，游戏已在其中",
+  "desktop.pointPrivate": "不上传任何内容：只有在你要求时才从 GitHub 下载版本",
   "desktop.download": "下载{os}版",
   "desktop.phone": "此应用适用于电脑。请在Windows电脑或Mac上打开本页下载。",
-  "desktop.lead3": "Horizon Patcher将同一套补丁工具做成了Windows、macOS和Linux应用。它在你的电脑上运行，不上传数据；只有在你发起操作时，才会从GitHub下载发布包。",
+  "desktop.lead3": "制作游戏的最佳方式：适用于 Windows、macOS 和 Linux 的程序，全部工作都在你的电脑上完成。",
   "desktop.phone3": "此应用适用于电脑。请在Windows电脑、Mac或Linux电脑上打开本页下载。",
   "desktop.linux": "在Linux上，可使用上方的浏览器制作工具，或按{link}通过命令行制作。",
   "desktop.firstWindows": "在Windows上打开",
@@ -716,5 +720,7 @@
  "make.done.mac": "在 Mac 上解压并打开应用。由于没有 Apple 签名，第一次请右键点击它并选择“打开”（或对它运行 xattr -cr）。游戏已包含在内。",
  "make.done.linux": "在任何 Linux 电脑的终端中运行 sh \"{file}\"。它会为当前用户安装（无需 sudo），并把游戏加入应用程序菜单。游戏已包含在内。",
  "make.failed": "无法制作安装程序：{detail}",
- "make.foot": "其中是你自己的游戏副本：请勿分享。本浏览器只保留最后制作的那一个。"
+ "make.foot": "其中是你自己的游戏副本：请勿分享。本浏览器只保留最后制作的那一个。",
+ "web.title": "或者就在这个浏览器里制作",
+ "web.lead": "无需安装，但要慢得多。制作出的光盘和安装程序完全相同。"
 }

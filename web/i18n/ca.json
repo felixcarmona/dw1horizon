@@ -32,11 +32,15 @@
  "privacy.chip1": "100 % local",
  "privacy.chip2": "No es puja res",
  "privacy.chip3": "Auditable",
- "desktop.title": "Prefereixes una aplicació?",
- "desktop.lead": "Horizon Patcher és aquest mateix pedaç com a programa per a Windows i macOS. Funciona al teu ordinador i no puja res; només baixa la versió de GitHub quan tu li ho demanes.",
+ "desktop.badge": "Recomanat",
+ "desktop.title": "Horizon Patcher, l'aplicació per al teu ordinador",
+ "desktop.lead": "La millor manera de crear el teu joc: un programa per a Windows i macOS que fa tota la feina al teu ordinador.",
+ "desktop.pointFast": "**Moltíssim més ràpid** que crear-lo al navegador",
+ "desktop.pointMake": "Crea el disc de PlayStation, l'**app d'Android (.apk)** i els instal·ladors de **Windows, Mac i Linux**, amb el joc a dins",
+ "desktop.pointPrivate": "No puja res: només baixa la versió de GitHub quan tu l'hi demanes",
  "desktop.download": "Baixa per a {os}",
  "desktop.phone": "És per a ordinadors: obre aquesta pàgina al teu PC amb Windows o al teu Mac per baixar-la.",
- "desktop.lead3": "Horizon Patcher és aquest mateix pedaç com a programa per a Windows, macOS i Linux. Funciona al teu ordinador i no puja res; només baixa la versió de GitHub quan tu li ho demanes.",
+ "desktop.lead3": "La millor manera de crear el teu joc: un programa per a Windows, macOS i Linux que fa tota la feina al teu ordinador.",
  "desktop.phone3": "És per a ordinadors: obre aquesta pàgina al teu PC amb Windows, al teu Mac o al teu ordinador amb Linux per baixar-la.",
  "desktop.linux": "A Linux, fes servir el creador d'aquí dalt al navegador, o {link} des de la línia d'ordres.",
  "desktop.firstWindows": "Obrir-la a Windows",
@@ -716,5 +720,7 @@
  "make.done.mac": "Descomprimeix-lo en un Mac i obre l'app. No està signada per Apple, així que la primera vegada fes-hi clic dret i tria Obre (o executa-hi xattr -cr). El joc va a dins.",
  "make.done.linux": "En qualsevol Linux, executa sh \"{file}\" en un terminal. S'instal·la per a l'usuari actual (sense sudo) i afegeix el joc al menú d'aplicacions. El joc va a dins.",
  "make.failed": "No s'ha pogut crear l'instal·lador: {detail}",
- "make.foot": "Porta la teva pròpia còpia del joc: no la comparteixis. Aquest navegador només guarda l'últim que hagis creat."
+ "make.foot": "Porta la teva pròpia còpia del joc: no la comparteixis. Aquest navegador només guarda l'últim que hagis creat.",
+ "web.title": "O crea'l aquí, al teu navegador",
+ "web.lead": "No cal instal·lar res, però és molt més lent. Crea el mateix disc i els mateixos instal·ladors."
 }

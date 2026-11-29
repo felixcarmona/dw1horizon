@@ -1,4 +1,4 @@
-// web/test (not deployed): "Prefer an app?", the desktop patcher's downloads (js/desktop.js), headless Chromium, no
+// web/test (not deployed): the recommended desktop patcher's card and downloads (js/desktop.js), headless Chromium, no
 // discs. node web/test/desktop.mjs URL [SHOTS_DIR]
 // engine/current.json is replaced by fixtures (release 0.0.5); a page without the source-repository meta (a local
 // preview) gets one for the test.
@@ -90,6 +90,7 @@ const state = (p) => p.evaluate(() => {
     why: box.querySelector('#desktop-why-body').textContent,
     linux: shown(box.querySelector('#desktop-linux')) ? box.querySelector('#desktop-linux').innerHTML : null,
     phone: shown(box.querySelector('#desktop-phone')),
+    builder: { open: document.querySelector('#web-builder').open, head: shown(document.querySelector('#web-head')) },
   };
 });
 const strip = (s) => s.replace(/\*\*/g, '');
@@ -99,8 +100,12 @@ const shot = async (p, name, { open = false, context = false } = {}) => {
   await new Promise((r) => setTimeout(r, 300));
   const box = await p.evaluate((context) => {
     const r = document.querySelector('#desktop').getBoundingClientRect();
-    const top = context ? document.querySelector('.patch-row').getBoundingClientRect().top : r.top;
-    return { x: r.left + scrollX, y: top + scrollY, width: r.width, height: r.bottom - top };
+    // (context: the card where it sits: under the section's title with the builder's start below it; on a phone,
+    //  after the builder)
+    const y = (q) => document.querySelector(q).getBoundingClientRect();
+    const top = !context ? r.top : Math.min(r.top, y('.patch-row').top) === r.top ? y('#patch h2').top : y('.patch-row').top;
+    const bottom = context ? Math.max(r.bottom, r.top < y('#web-builder').top ? y('#web-head').bottom + 20 : 0) : r.bottom;
+    return { x: r.left + scrollX, y: top + scrollY, width: r.width, height: bottom - top };
   }, context);
   const pad = 20;
   const vw = await p.evaluate(() => document.documentElement.clientWidth);
@@ -114,7 +119,8 @@ const shot = async (p, name, { open = false, context = false } = {}) => {
 for (const [what, opts] of [['no engine', { current: null }], ['a release without desktop apps', { current: release(null) }],
   ['no repository known', { repo: 'none' }]]) {
   const p = await visit(opts);
-  ok((await state(p)).hidden, `hidden: ${what}`);
+  const h = await state(p);
+  ok(h.hidden && h.builder.open && !h.builder.head, `hidden: ${what}; the browser's builder open, with no heading`);
   await p.close();
 }
 
@@ -136,6 +142,10 @@ for (const [what, opts] of [['no engine', { current: null }], ['a release withou
      'Gatekeeper steps while the macOS app is not notarized');
   ok(s.why.includes('a1'.repeat(32)) && s.why.includes('b2'.repeat(32)) && s.why.includes(en['desktop.unsigned']), 'why it is safe: both SHA-256, not signed yet');
   ok(s.linux === null && !s.phone, 'no Linux or phone line');
+  ok(!s.builder.open && s.builder.head, "the browser's builder folded under its heading");
+  await p.click('#web-head');
+  ok((await state(p)).builder.open && await p.evaluate(() => document.querySelector('#add-button').getBoundingClientRect().height > 0), 'a click on the heading opens it');
+  await p.click('#web-head');
   await shot(p, '1-desktop-windows-en.png', { context: true });
   await shot(p, '2-desktop-windows-en-help.png', { open: true });
   // 6. the language: an open help stays open
@@ -218,6 +228,7 @@ for (const lang of ['en', 'es']) {
 for (const lang of ['en', 'es']) {
   const p = await visit({ os: 'phone', lang });
   const s = await state(p);
+  ok(!s.builder.open && s.builder.head, "a phone: the browser's builder folded too");
   ok(!s.hidden && s.os === 'phone' && s.phone && s.buttons.every((x) => !x.shown) && s.help.every((x) => !x.shown),
      `phone (${lang}): one line, no buttons`);
   await shot(p, lang === 'en' ? '9-phone-en.png' : '10-movil-es.png');

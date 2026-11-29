@@ -32,11 +32,15 @@
  "privacy.chip1": "100% locale",
  "privacy.chip2": "Nulla viene caricato",
  "privacy.chip3": "Verificabile",
- "desktop.title": "Preferisci un'app?",
- "desktop.lead": "Horizon Patcher è questo stesso patcher come programma per Windows e macOS. Funziona sul tuo computer e non carica nulla; scarica la versione da GitHub solo quando glielo chiedi.",
+ "desktop.badge": "Consigliato",
+ "desktop.title": "Horizon Patcher, l'app per il tuo computer",
+ "desktop.lead": "Il modo migliore per creare il tuo gioco: un programma per Windows e macOS che fa tutto il lavoro sul tuo computer.",
+ "desktop.pointFast": "**Molto più veloce** che crearlo nel browser",
+ "desktop.pointMake": "Crea il disco PlayStation, l'**app Android (.apk)** e gli installer per **Windows, Mac e Linux**, con il gioco dentro",
+ "desktop.pointPrivate": "Non carica nulla: scarica la versione da GitHub solo quando glielo chiedi",
  "desktop.download": "Scarica per {os}",
  "desktop.phone": "È per computer: apri questa pagina sul tuo PC Windows o sul tuo Mac per scaricarla.",
- "desktop.lead3": "Horizon Patcher è questo stesso patcher come programma per Windows, macOS e Linux. Funziona sul tuo computer e non carica nulla; scarica la versione da GitHub solo quando glielo chiedi.",
+ "desktop.lead3": "Il modo migliore per creare il tuo gioco: un programma per Windows, macOS e Linux che fa tutto il lavoro sul tuo computer.",
  "desktop.phone3": "È per computer: apri questa pagina sul tuo PC Windows, sul tuo Mac o sul tuo computer Linux per scaricarla.",
  "desktop.linux": "Su Linux usa il creatore qui sopra nel browser, oppure {link} dalla riga di comando.",
  "desktop.firstWindows": "Aprirla su Windows",
@@ -716,5 +720,7 @@
  "make.done.mac": "Decomprimilo su un Mac e apri l'app. Non è firmata da Apple: la prima volta fai clic destro sull'app e scegli Apri (oppure esegui xattr -cr su di essa). Il gioco è dentro.",
  "make.done.linux": "Su qualsiasi Linux, esegui sh \"{file}\" in un terminale. Si installa per l'utente corrente (senza sudo) e aggiunge il gioco al menu delle applicazioni. Il gioco è dentro.",
  "make.failed": "Non è stato possibile creare l'installatore: {detail}",
- "make.foot": "Contiene la tua copia personale del gioco: tienila per te. Questo browser conserva solo l'ultimo creato."
+ "make.foot": "Contiene la tua copia personale del gioco: tienila per te. Questo browser conserva solo l'ultimo creato.",
+ "web.title": "Oppure crealo qui, nel tuo browser",
+ "web.lead": "Niente da installare, ma è molto più lento. Crea lo stesso disco e gli stessi installer."
 }

@@ -38,6 +38,31 @@
       <section id="patch" class="patcher" data-batches="0">
         <h2 data-i18n="patcher.title"></h2>
         <p class="sub" data-i18n="patcher.lead"></p>
+        <!-- The desktop patcher, Horizon Patcher (js/desktop.js): the recommended way, before the browser's builder; only when
+             the served release ships it (engine/current.json desktop). The visitor's system first; the first start's
+             warnings per system. A phone gets it without the buttons. -->
+        <aside id="desktop" class="desktop" aria-labelledby="desktop-title" hidden>
+          <span class="desktop-badge" data-i18n="desktop.badge"></span>
+          <h3 id="desktop-title" data-i18n="desktop.title"></h3>
+          <p class="desktop-lead"></p>
+          <ul id="desktop-points" class="desktop-points"></ul>
+          <p id="desktop-phone" class="desktop-note" hidden></p>
+          <div id="desktop-buttons" class="desktop-buttons"></div>
+          <p id="desktop-linux" class="desktop-note" hidden></p>
+          <div id="desktop-help" class="desktop-help"></div>
+          <details class="desktop-os desktop-why">
+            <summary data-i18n="desktop.safeTitle"></summary>
+            <div id="desktop-why-body"></div>
+          </details>
+        </aside>
+        <!-- The browser's builder as the second choice: with the desktop app above it, it is folded under its heading
+             (js/desktop.js closes it; js/app.js opens it again when a disc arrives or is remembered). Without the
+             card it stays open with no heading. -->
+        <details id="web-builder" class="web-builder" open>
+          <summary id="web-head" class="web-head" hidden>
+            <h3 data-i18n="web.title"></h3>
+            <p data-i18n="web.lead"></p>
+          </summary>
         <!-- Photo: Evan-Amos, public domain (Wikimedia Commons). -->
         <img class="psx" src="media/psx.webp" alt="" width="1280" height="579" loading="lazy">
         <!-- The four discs, one slot each (made from data/discs.json by js/app.js): the cover in grey until its disc
@@ -152,20 +177,7 @@
             <details class="build-log"><summary data-i18n="build.details"></summary><pre id="build-log" translate="no"></pre></details>
           </div>
         </div>
-        <!-- The desktop patcher, Horizon Patcher (js/desktop.js): only when the served release ships it
-             (engine/current.json desktop). The visitor's system first; the first start's warnings per system. -->
-        <aside id="desktop" class="desktop" aria-labelledby="desktop-title" hidden>
-          <h3 id="desktop-title" data-i18n="desktop.title"></h3>
-          <p class="desktop-lead"></p>
-          <p id="desktop-phone" class="desktop-note" hidden></p>
-          <div id="desktop-buttons" class="desktop-buttons"></div>
-          <p id="desktop-linux" class="desktop-note" hidden></p>
-          <div id="desktop-help" class="desktop-help"></div>
-          <details class="desktop-os desktop-why">
-            <summary data-i18n="desktop.safeTitle"></summary>
-            <div id="desktop-why-body"></div>
-          </details>
-        </aside>
+        </details>
       </section>
 
       <section id="features" class="features">

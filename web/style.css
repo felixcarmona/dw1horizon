@@ -261,17 +261,35 @@ section { padding-top: 120px; }
 
 /* ------------------------------------------------------------ the desktop app (js/desktop.js) */
 
-/* "Prefer an app?": a quiet card under the browser patcher; the visitor's system's button dark, the other outlined. */
-.desktop { max-width: 40em; margin: 40px auto 0; padding: 26px 26px 18px; text-align: center; background: #fff;
-           border: 1px solid var(--line); border-radius: 22px; }
-.desktop h3 { font-size: 21px; letter-spacing: -.02em; }
+/* The recommended way, above the browser's builder: a card with the sun's border and a "Recommended" badge; the
+   visitor's system's button dark, the others outlined. On a phone, without the buttons. */
+.desktop { position: relative; max-width: 52em; margin: 0 auto 44px; padding: 34px 26px 18px; text-align: center; background: #fff;
+           border: 2px solid var(--sun); border-radius: 22px; box-shadow: 0 14px 36px -22px rgba(240, 122, 58, .55); }
+.desktop-badge { position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); padding: 5px 14px; border-radius: 999px;
+                 font-size: 12px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap;
+                 color: #fff; background: var(--sun); }
+.desktop h3 { font-size: 24px; letter-spacing: -.02em; }
+.desktop-points { list-style: none; margin: 16px auto 0; padding: 0; max-width: 31em; text-align: left; font-size: 15px; color: var(--ink-2); }
+.desktop-points li { position: relative; padding: 4px 0 4px 28px; }
+.desktop-points li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 12px; height: 6px;
+                             border-left: 2.5px solid var(--green); border-bottom: 2.5px solid var(--green); transform: rotate(-45deg); }
+.desktop-points b { color: var(--ink); }
+.web-builder > summary { list-style: none; cursor: pointer; }
+.web-builder > summary::-webkit-details-marker { display: none; }
+.web-head { margin: 0 auto 26px; max-width: 32em; text-align: center; }
+.web-head h3 { display: inline-block; font-size: 21px; letter-spacing: -.02em; }
+.web-head h3::after { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 0 3px 12px; border-right: 2.5px solid currentColor;
+                      border-bottom: 2.5px solid currentColor; transform: rotate(45deg); transition: transform .15s; }
+.web-builder[open] .web-head h3::after { transform: rotate(-135deg); margin-bottom: -2px; }
+.web-head:hover h3 { color: var(--sun); }
+.web-head p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
 .desktop-lead { margin: 6px auto 0; max-width: 32em; color: var(--ink-2); font-size: 14.5px; }
 .desktop-note { margin: 12px auto 0; max-width: 32em; color: var(--muted); font-size: 14px; }
 .desktop-note a, .desktop-os a { color: var(--ink); font-weight: 600; text-decoration: underline; }
-.desktop-buttons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }
-.desktop-buttons .button { min-width: 230px; }
+.desktop-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-inline: -8px; justify-content: center; margin-top: 18px; }
+.desktop-buttons .button { min-width: 0; }
 /* The system's mark left of the two lines (the label and "v0.0.5 · 16 MB"). */
-.desktop-buttons .button.has-icon { flex-direction: row; gap: 14px; padding-inline: 28px 34px; }
+.desktop-buttons .button.has-icon { flex-direction: row; gap: 10px; padding-inline: 14px 18px; }
 .desktop-icon { flex: none; width: 24px; height: 24px; }
 .desktop-icon-macos { width: 23px; height: 26px; margin-top: -3px; }
 .desktop-label { display: flex; flex-direction: column; align-items: center; gap: 1px; }

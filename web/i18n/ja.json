@@ -32,11 +32,15 @@
  "privacy.chip1": "100%ローカル",
  "privacy.chip2": "アップロードなし",
  "privacy.chip3": "検証可能",
- "desktop.title": "アプリのほうがいいですか？",
- "desktop.lead": "Horizon Patcher は、このパッチャーと同じものを Windows と macOS 用のプログラムにしたものです。お使いのパソコンで動き、何もアップロードしません。GitHub からリリースをダウンロードするのは、あなたが指示したときだけです。",
+ "desktop.badge": "おすすめ",
+ "desktop.title": "Horizon Patcher（パソコン用アプリ）",
+ "desktop.lead": "ゲームを作るいちばん良い方法です。Windows と macOS 用のプログラムで、すべての作業をあなたのパソコンで行います。",
+ "desktop.pointFast": "ブラウザで作るより**ずっと速い**",
+ "desktop.pointMake": "PlayStation のディスク、**Android アプリ (.apk)**、**Windows・Mac・Linux** のインストーラーを、ゲーム入りで作成",
+ "desktop.pointPrivate": "何もアップロードしません。あなたが指示したときだけ GitHub からリリースをダウンロードします",
  "desktop.download": "{os} 版をダウンロード",
  "desktop.phone": "パソコン用です。ダウンロードするには、Windows のパソコンか Mac でこのページを開いてください。",
- "desktop.lead3": "Horizon Patcher は、このパッチャーと同じものを Windows、macOS、Linux 用のプログラムにしたものです。お使いのパソコンで動き、何もアップロードしません。GitHub からリリースをダウンロードするのは、あなたが指示したときだけです。",
+ "desktop.lead3": "ゲームを作るいちばん良い方法です。Windows、macOS、Linux 用のプログラムで、すべての作業をあなたのパソコンで行います。",
  "desktop.phone3": "パソコン用です。ダウンロードするには、Windows のパソコン、Mac、または Linux のパソコンでこのページを開いてください。",
  "desktop.linux": "Linux では、上のブラウザー版を使うか、コマンドラインで {link} を使ってください。",
  "desktop.firstWindows": "Windows で開くには",
@@ -716,5 +720,7 @@
  "make.done.mac": "Mac で展開してアプリを開いてください。Apple の署名がないため、初回はアプリを右クリックして「開く」を選ぶか、xattr -cr を実行してください。ゲームが入っています。",
  "make.done.linux": "どの Linux でも、ターミナルで sh \"{file}\" を実行してください。現在のユーザー用にインストールされ（sudo は不要）、アプリケーションメニューにゲームが追加されます。ゲームが入っています。",
  "make.failed": "インストーラーを作成できませんでした: {detail}",
- "make.foot": "あなた自身のゲームのコピーが入っています。他の人には渡さないでください。このブラウザーには最後に作ったものだけが残ります。"
+ "make.foot": "あなた自身のゲームのコピーが入っています。他の人には渡さないでください。このブラウザーには最後に作ったものだけが残ります。",
+ "web.title": "または、このブラウザで作る",
+ "web.lead": "インストール不要ですが、ずっと遅くなります。同じディスクと同じインストーラーが作れます。"
 }

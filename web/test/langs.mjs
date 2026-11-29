@@ -36,6 +36,7 @@ await p.evaluateOnNewDocument(() => {
 // a visit with these browser languages; nothing remembered unless keep
 const visit = async (langs, keep = false) => {
   await p.goto(url, { waitUntil: 'networkidle0' });
+  await p.evaluate(() => { document.querySelector('#web-builder').open = true; });   // (folded when the desktop app is offered)
   await p.evaluate((l, keep) => { if (!keep) localStorage.removeItem('horizon.lang'); localStorage.setItem('test.navlangs', JSON.stringify(l)); }, langs, keep);
   await p.reload({ waitUntil: 'networkidle0' });
   await p.waitForFunction(() => document.querySelector('h1').textContent !== '');

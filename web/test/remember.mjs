@@ -133,6 +133,7 @@ const shot = async (lang, name) => {
 const NAME = path.basename(DCB);
 
 await p.goto(url, { waitUntil: 'networkidle0' });
+await p.evaluate(() => { document.querySelector('#web-builder').open = true; });   // (folded when the desktop app is offered)
 
 // ------------------------------------------------ 1. handles
 await visit({ 'test.handles': {} });
@@ -249,6 +250,7 @@ ok((await slot('dcb')).state === 'empty' && !(await records()).length && !(await
    '"Forget them": the slot empty, no record, no copy, the option off');
 const other = await b.newPage();
 await other.goto(url, { waitUntil: 'networkidle0' });
+await other.evaluate(() => { document.querySelector('#web-builder').open = true; });   // (folded when the desktop app is offered)
 await other.evaluate(() => new Promise((held) => { window.lock = navigator.locks.request('horizon-build', () => { held(); return new Promise((r) => { window.unlock = r; }); }); }));
 await p.bringToFront();                    // (a tab in the background polls once a minute)
 await add(DCB);

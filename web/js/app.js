@@ -2,7 +2,7 @@ import { conversionSession } from './convert-storage.js';
 import { setupChangelog, renderChangelog } from './changelog.js';
 import { renderFeatureList } from './features.js';
 import { setupMaps, labels as mapLabels } from './maps.js';
-import { setupDesktop, renderDesktop, hasDesktop, visitorOS, ICON as OS_ICON } from './desktop.js';
+import { setupDesktop, renderDesktop, useBuilder, hasDesktop, visitorOS, ICON as OS_ICON } from './desktop.js';
 import { inspect, checkFiles, partOf } from './disc.js';
 import { i18n, LANGS, NAMES, tag, guess } from './i18n.js';
 import { FLAGS } from './flags.js';
@@ -416,6 +416,7 @@ async function expand(files, batch, depth = 0, from = { handle: null, converted:
 // Files given to the page (chosen or dropped): each to the game it is. items: File, or {file, handle} when the
 // browser gave a handle to it (remembered for next time without a copy).
 async function handleFiles(items) {
+  useBuilder();
   const batch = newBatch();
   hold(batch);
   try {
@@ -1332,6 +1333,7 @@ function renderLanguages() {
 function renderAll() {
   i18n.apply(document);
   renderLanguages();
+  if ([...games.values()].some((g) => g.cur || g.pending || g.remembered)) useBuilder();
   renderSlots();
   renderPatch();
   renderFeatures();

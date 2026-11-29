@@ -93,6 +93,7 @@ const chooser = async (act) => {
 for (const lang of shots ? ['en', 'es'] : ['en']) {
   await p.setViewport({ width: 1280, height: 900 });
   await p.goto(url, { waitUntil: 'networkidle0' });
+  await p.evaluate(() => { document.querySelector('#web-builder').open = true; });   // (folded when the desktop app is offered)
   await p.select('#lang', lang);
   // 1. empty
   ok(await p.$eval('#patch-button', (x) => x.disabled), `${lang}: empty: the button is disabled`);
