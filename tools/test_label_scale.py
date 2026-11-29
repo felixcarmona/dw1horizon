@@ -21,10 +21,16 @@ def fits(rows, w, h, shadow=1):
 
 
 class LabelScale(unittest.TestCase):
-    def test_the_systemw_fonts_load_on_many_threads_at_once(self):
-        # The patcher builds discs on threads; words.py imports `fonts` through sys.modules.
+    def test_the_systemw_fonts_load_while_other_threads_clear_sys_modules(self):
+        # The patcher builds discs on threads, and a derive run on another thread removes the repository modules that
+        # appeared during it: the load must not depend on anything it puts into sys.modules.
+        import sys
         import threading
-        errors = []
+        stop, errors = threading.Event(), []
+
+        def clear():
+            while not stop.is_set():
+                sys.modules.pop('fonts', None)
 
         def load():
             try:
@@ -33,13 +39,19 @@ class LabelScale(unittest.TestCase):
                     labels.systemw_fonts()
             except Exception as e:
                 errors.append(repr(e))
-        threads = [threading.Thread(target=load) for _ in range(6)]
+        clearer = threading.Thread(target=clear)
+        clearer.start()
+        threads = [threading.Thread(target=load) for _ in range(4)]
         for t in threads:
             t.start()
         for t in threads:
             t.join()
+        stop.set()
+        clearer.join()
         labels.systemw_fonts.cache_clear()
         self.assertEqual(errors, [])
+        self.assertTrue(hasattr(labels.systemw_fonts()[1], 'dilate8'))
+        self.assertNotIn('fonts', sys.modules)
 
     def test_mask_refuses_a_word_too_big_instead_of_resampling_it(self):
         glyph = ['#...', '####', '#...', '#...', '#...'] + ['....'] * 6
