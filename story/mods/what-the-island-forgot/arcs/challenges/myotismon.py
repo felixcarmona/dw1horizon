@@ -12,6 +12,16 @@ site = screen(Screen.grey_lords_mansion_55)
 myotismon_challenger = site.npc(Species.Myotismon, at=(300, 1950), hp=5600, mp=4800, offense=660, defense=530, speed=510, brain=570, bits=300, range=0, still=True, when=challenger == CH_MYOTISMON and not myotismon_missing, alone=challenger == CH_MYOTISMON and not myotismon_missing)
 
 
+from dw.names import *
+from dw.base.grey_lords_mansion_55 import myotismon as home_myotismon
+
+# The mansion's own Myotismon (slot 0, placed while SkullGreymon is kept or he is freed and not retired) steps away on the day
+# the challenger waits, so two Myotismon never stand there. Same condition as the base placement.
+@site.on_enter(when=challenger == CH_MYOTISMON and (recruited(Species.SkullGreymon) or (myotismon_freed and not myotismon_missing)))
+def challenge_away_home_myotismon():
+    home_myotismon.leave()
+
+
 
 @myotismon_challenger.on_talk
 def challenge_myotismon():

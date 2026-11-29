@@ -10,6 +10,16 @@ site = screen(Screen.ancient_speedy_region_86)
 nanimon = site.npc(Species.Nanimon, at=(-350, 1400), hp=3750, mp=3500, offense=470, defense=240, speed=290, brain=200, bits=300, range=0, still=True, when=challenger == CH_NANIMON, alone=challenger == CH_NANIMON)
 
 
+from dw.names import *
+from dw.base.ancient_speedy_region_86 import nanimon as home_nanimon
+
+# The key-chain Nanimon (slot 1, placed after Meteormon's check with Tyrannomon kept, until the chain is found) steps away on the
+# day the challenger waits, so two Nanimon never stand here. Same condition as the base placement.
+@site.on_enter(when=challenger == CH_NANIMON and meteormon_checked and not key_chain_found.speedy_region and recruited(Species.Tyrannomon))
+def challenge_away_home_nanimon():
+    home_nanimon.leave()
+
+
 
 @nanimon.on_talk
 def challenge_nanimon():

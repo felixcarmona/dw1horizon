@@ -126,7 +126,7 @@ class ResidentChallenges(unittest.TestCase):
         src = (MOD / 'arcs/rumours/yuramon-riddles.py').read_text()
         self.assertIn('@lib.section(1,', src)
         talk = src[src.index('def the_day_rumours'):]
-        told = re.findall(r'(new_challenger|challenger) == CH_(\w+):\n\s+yuramon\.say\(t\("(\w+)\.rumour\.who"\), t\("\3\.rumour\.where"\)\)', talk)
+        told = re.findall(r'(new_challenger|challenger) == CH_(\w+)(?: and not myotismon_missing)?:[^\n]*\n\s+yuramon\.say\(t\("(\w+)\.rumour\.who"\), t\("\3\.rumour\.where"\)\)', talk)
         want = {('new_challenger' if r['pool'] == 'new' else 'challenger', r['name'].upper(), r['name'].lower())
                 for r in self.rows if r.get('hint')}
         self.assertEqual(sorted(set(told)), sorted(want))
