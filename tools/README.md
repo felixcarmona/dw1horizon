@@ -12,7 +12,7 @@ see [THIRD-PARTY.md](../THIRD-PARTY.md).
 | Player packages | `patcher/dwpatch.py`, `release.py`, `release_pages.py`; [patcher](../docs/patcher.md), [Pages releases](../docs/release/releasing.md) |
 | Story language | `dws.py`, `dws/py/`, `dws/bytecode/`, `dws/text/`, `dws/checks/`, `dws/testing/`, `dws/variants.py`; [DWS](../docs/mods/dws.md) |
 | Content and maps | `species.py`, `balance.py`, `dwmap.py`, `screens.py`, `sound.py`, `maps/`; [map tools](maps/README.md) |
-| Models and animation | `models/` ([supported commands](models/README.md)), `mmd.py`, `import_batch.py`, `dcb2mmd.py`, `dw2mmd.py`, `dw3mmd.py`, `models/edit.py`, `recordoriginals.py` (disc replay), `recordimports.py`, `recordedit.py` |
+| Models and animation | `models/` ([supported commands](models/README.md)), `mmd.py`, `import_batch.py`, `dcb2mmd.py`, `dw2mmd.py`, `dw3mmd.py`, `models/edit.py`, `models/preview.py` (size and bone pictures, [runbook](../docs/mods/model-sizes.md)), `recordoriginals.py` (disc replay), `recordimports.py`, `recordedit.py` |
 | Fonts and localization | `fontgen.py`, `font/compact.py`, `localize/`, `localize/executable/`, `image.py`, `mediancut.py` |
 | Developer tools | `dev/` contains emulator transport, symbols, game state, captures, playtests, saves, frame-rate and memory checks; [developer tools](dev/README.md) |
 | Offline checks | `selftest.sh`, `test_*.py`, `checkrefs.py`; [developing](../docs/developing.md) |

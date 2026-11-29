@@ -6,6 +6,10 @@ reviewed field overlays remain in derive; immutable recipes remain under
 
 Run developer tools from the repository root:
 
+`preview.py` draws species at their in-game size next to the Tamer (`grid`), a model's bones with their numbers
+(`bones`) and four angles (`angles`) from a finished build. See
+[changing a Digimon's size](../../docs/mods/model-sizes.md).
+
 `audit_reduction.py` compares the complete private source meshes/textures with
 pinned final provider outputs and writes a ranked table and six-view contact
 images. See [the audit guide](../../docs/mods/mesh-reduction-audit.md) for source

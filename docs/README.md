@@ -35,6 +35,7 @@
 | [mods/new-maps.md](mods/new-maps.md) | new screen authoring, foreground cut-outs, collision and 2 MB acceptance |
 | [mods/maps.md](mods/maps.md) | low-level map formats and inspection (`tools/dwmap.py`) |
 | [mods/models.md](mods/models.md) | Digimon models and textures (`tools/mmd.py`) |
+| [mods/model-sizes.md](mods/model-sizes.md) | Changing a Digimon's size or proportions, with previews (`tools/models/preview.py`) |
 | [mods/scripts.md](mods/scripts.md) | low-level compiler output, containers and `scnasm` checks |
 | [mods/sound.md](mods/sound.md) | music, effects and voices (`tools/sound.py`) |
 | [mods/font.md](mods/font.md) | the fonts and the extra glyphs |
