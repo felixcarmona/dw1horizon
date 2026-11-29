@@ -35,6 +35,29 @@ class SpeciesSize(unittest.TestCase):
         self.assertEqual(out[2], white)
         self.assertEqual(out[3], mmd.rgba_to_c15(100, 100, 100) | 0x8000)
 
+    def test_reshape_scales_turns_and_moves_in_order(self):
+        x, y, z = species_size._moved((10, 4, 0), {'scale': [2, 0.5, 1], 'pivot': [5, 0, 0]})
+        self.assertEqual((x, y, z), (15, 2, 0))
+        x, y, z = species_size._moved((10, 0, 0), {'turn': 90, 'turn_pivot': [0, 0], 'offset': [0, 0, -1]})
+        self.assertAlmostEqual(x, 0)
+        self.assertAlmostEqual(z, 9)
+
+    def test_matched_colours_follow_brightness(self):
+        import mmd
+        grey = [mmd.rgba_to_c15(v, v, v) for v in (40, 120, 200)]
+        ramp = [mmd.rgba_to_c15(*c) for c in ((60, 30, 20), (150, 100, 80), (250, 200, 170))]
+        row = [0] + grey + [grey[0] | 0x8000]
+        near = species_size._matched(row, ramp, {'match': 'nearest', 'entries': [1, 3]})
+        self.assertEqual(near[:4], [0, ramp[0], ramp[1], ramp[2]])
+        self.assertEqual(near[4], row[4])
+        lifted = species_size._matched(row, ramp, {'match': 'nearest', 'lift': 80, 'entries': [1, 4]})
+        self.assertEqual(lifted[1], ramp[1])
+        self.assertEqual(lifted[4], ramp[1] | 0x8000)
+        steps = species_size._matched(row, ramp, {'match': 'steps', 'lo': 0, 'span': 240, 'entries': [1, 3]})
+        self.assertEqual(steps[1:4], [ramp[0], ramp[1], ramp[2]])
+        ranked = species_size._matched(row, list(reversed(ramp)), {'match': 'rank', 'entries': [1, 3], 'bias': 1})
+        self.assertEqual(ranked[1:4], [ramp[1], ramp[2], ramp[2]])
+
     def test_a_release_can_take_its_own_factor(self):
         row = {'target': 1.4, 'factor': 1.1, 'variants': {'dw3-us': {'factor': 1.3}}}
         self.assertEqual(species_size.variant_row(row, 'dw3-us')['factor'], 1.3)
@@ -61,7 +84,18 @@ class SpeciesSize(unittest.TestCase):
                 self.assertTrue(int(move['bone']) > 0 and move['by'], sid)
                 self.assertTrue(all(0 <= int(n) < move['nverts'] and len(d) == 3 for n, d in move['by'].items()), sid)
             for part in row.get('paint', []):
-                self.assertTrue(part['bones'] and part['rows'] and (len(part.get('ramp', [])) == 3 or part.get('set')), sid)
+                self.assertTrue(part['bones'] and part['rows'], sid)
+                if 'from' in part:
+                    self.assertIn(part['match'], ('nearest', 'steps', 'rank', 'scale'), sid)
+                    self.assertTrue(part['from']['entries'], sid)
+                else:
+                    self.assertTrue(len(part.get('ramp', [])) == 3 or part.get('set'), sid)
+            for part in row.get('reshape', []):
+                self.assertTrue(int(part['bone']) > 0 and not ('rows' in part and 'outside' in part), sid)
+            for entry in row.get('pose', []) + row.get('floor', []):
+                self.assertTrue(entry['slots'], sid)
+            for entry in row.get('floor', []):
+                self.assertIn(entry.get('at', 'deepest'), ('start', 'deepest', 'highest'), sid)
 
     def test_move_shifts_single_vertices_of_one_bone(self):
         tmd = SimpleNamespace(objects=[SimpleNamespace(vert_start=0, nvert=1), SimpleNamespace(vert_start=1, nvert=3)],
