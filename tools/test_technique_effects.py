@@ -3,6 +3,7 @@ machine's size, keeps what it leaves in memory inside what the disc's own effect
 its end, sounds, and hits what its technique hits (one enemy, or all of them for the area ones). The ones that hit by
 position miss a target that walks away. The finishers written the same way (finishers.py, finishers_<kind>.py) pass the same checks,
 against the range of their own design (content/finishers/imports.json)."""
+import glob
 import importlib
 import json
 import os
@@ -75,6 +76,16 @@ class TechniqueEffects(unittest.TestCase):
             spec = json.load(f)
         self.assertEqual(prebuilt.load('.', spec), prebuilt.draw(spec),
                          'run python3 -m tools.technique_effects.prebuilt')
+
+    def test_aimed_techniques_need_a_target(self):
+        """Every authored effect reads its target at its first tick; a confused fighter with no target
+        (BTL_selectConfusedMove) may only pick techniques with bit 0 of unk3 (T), or the effect script reads a NULL
+        target and the fight hangs. A support technique (range 4) targets its caster."""
+        for e in entries().values():
+            with open(glob.glob(os.path.join('content', 'techniques', f"{e['technique']}-*.json"))[0]) as f:
+                t = json.load(f)
+            if t['range'] != 4:
+                self.assertTrue(t['unk3'] & 1, f"{t['name']} ({t['id']}) is aimed but not flagged T")
 
     def test_every_new_technique_has_its_effect(self):
         e = entries()
