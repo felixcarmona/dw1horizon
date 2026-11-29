@@ -2,6 +2,82 @@
   "_doc": "Releases, newest first. Each version has a date and text in every page language: new, changed and fixed bullet lists, plus an optional upgrade line in all languages. Empty groups are hidden.",
   "versions": [
     {
+      "version": "0.0.12",
+      "date": "2026-11-29",
+      "en": {
+        "new": [],
+        "changed": [
+          "Rosemon has bigger hands and shorter arms.",
+          "Raidenmon is bigger and has a shorter tail."
+        ],
+        "fixed": []
+      },
+      "es": {
+        "new": [],
+        "changed": [
+          "Rosemon tiene las manos más grandes y los brazos más cortos.",
+          "Raidenmon es más grande y tiene la cola más corta."
+        ],
+        "fixed": []
+      },
+      "pt-br": {
+        "new": [],
+        "changed": [
+          "Rosemon tem as mãos maiores e os braços mais curtos.",
+          "Raidenmon é maior e tem a cauda mais curta."
+        ],
+        "fixed": []
+      },
+      "fr": {
+        "new": [],
+        "changed": [
+          "Rosemon a des mains plus grandes et des bras plus courts.",
+          "Raidenmon est plus grand et a une queue plus courte."
+        ],
+        "fixed": []
+      },
+      "de": {
+        "new": [],
+        "changed": [
+          "Rosemon hat größere Hände und kürzere Arme.",
+          "Raidenmon ist größer und hat einen kürzeren Schwanz."
+        ],
+        "fixed": []
+      },
+      "it": {
+        "new": [],
+        "changed": [
+          "Rosemon ha le mani più grandi e le braccia più corte.",
+          "Raidenmon è più grande e ha la coda più corta."
+        ],
+        "fixed": []
+      },
+      "ja": {
+        "new": [],
+        "changed": [
+          "ローズモンの手が大きくなり、腕が短くなりました。",
+          "ライデンモンが大きくなり、尾が短くなりました。"
+        ],
+        "fixed": []
+      },
+      "ca": {
+        "new": [],
+        "changed": [
+          "Rosemon té les mans més grans i els braços més curts.",
+          "Raidenmon és més gran i té la cua més curta."
+        ],
+        "fixed": []
+      },
+      "zh-hans": {
+        "new": [],
+        "changed": [
+          "玫瑰兽的手变大了，手臂变短了。",
+          "雷电兽变大了，尾巴变短了。"
+        ],
+        "fixed": []
+      }
+    },
+    {
       "version": "0.0.11",
       "date": "2026-11-29",
       "en": {
