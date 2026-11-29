@@ -81,7 +81,7 @@ def the_day_rumours():
         yuramon.say(t("digitamamon.rumour.who"), t("digitamamon.rumour.where"))
     elif challenger == CH_PENGUINMON:
         yuramon.say(t("penguinmon.rumour.who"), t("penguinmon.rumour.where"))
-    elif challenger == CH_MYOTISMON:
+    elif challenger == CH_MYOTISMON and not myotismon_missing:      # retired by the newspaper: nobody waits (falls to "unheard")
         yuramon.say(t("myotismon.rumour.who"), t("myotismon.rumour.where"))
     elif challenger == CH_WARUMONZAEMON:
         yuramon.say(t("warumonzaemon.rumour.who"), t("warumonzaemon.rumour.where"))
