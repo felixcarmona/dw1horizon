@@ -73,8 +73,8 @@
     },
     "zones/trash-mountain/s159-165/script.py": {
       "original_sha256": "972b57917b68fe950b64f6291edb7ee22e585f0d94f3958a7416be1e29b2e204",
-      "authored_sha256": "9524a70d8805d630742d69b040e41052b98e9b222e290fa184dcb84801b0799c",
-      "reason": "Five-session training and narrator choice ownership; finish recruitment dialogue before the walking departure; Announce completed city recruitment with localized narration and the regional jingle"
+      "authored_sha256": "ae25aafb53f8bcf0c5844d94532194fd0b32274bdfd2e3d89bc0a4fcb2cc681a",
+      "reason": "Five-session training and narrator choice ownership; finish recruitment dialogue before the walking departure; Announce completed city recruitment with localized narration and the regional jingle; the tamer and partner watch Sukamon leave for the city"
     },
     "zones/ancient-glacial-region/s077-80/script.py": {
       "original_sha256": "0a7cc96761002c62b15d5c31b6d735f9e909b4c3bfed7da7e1b82c1f886ea322",
