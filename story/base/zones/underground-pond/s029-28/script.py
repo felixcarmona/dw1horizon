@@ -42,10 +42,12 @@ def enter():    # section 254
         objects[18].show()
         pstat(19).set(1)
     if underground_pond_dig_work >= 10:
+        # Horizon: the finished pond spawns no Drimogemon (maphead), so its talk rows stay off for every trip
+        # state; with the trip at 3 or 4 the north row ran L8 and waited forever on the absent entity 5.
+        pstat(19).set(2)
         if drill_tunnel_progress < 3:
             objects[19].show()
             objects[18].show()
-            pstat(19).set(2)
     if drill_tunnel_progress == 3:
         call(Routine.dirt_cart_model, arg=0)
     if drill_tunnel_progress == 4:
