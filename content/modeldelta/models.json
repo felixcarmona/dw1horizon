@@ -2424,9 +2424,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/261-Tortomon.MMD.mdelta",
-        "delta_sha256": "70c4c5df914af4b38961c2df2cfd9b807703c9296853da86263098dabf23b8c5",
-        "sha256": "e1ede0bdc1539427381111f77431395efad19a7e6f5633d20fd82fc04e6c7dcd",
-        "size": 90650
+        "delta_sha256": "aa5158fbef2c309cf6823e29cada324cb2754e80dc86a94418d808b1f14f5074",
+        "sha256": "0d8fad04fbf7e2ce8ced35ce1e982e698ddade4473dd726bbb9da0d3f5f74833",
+        "size": 93358
       },
       "tim": {
         "sources": [

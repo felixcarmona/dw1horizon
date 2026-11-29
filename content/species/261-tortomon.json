@@ -23,7 +23,7 @@
                  [19, 19]]
   },
   "texture": {"file": "build/batch7/Tortomon.TIM", "entry": 0},
-  "voice": 4,
+  "voice": 41,
   "battle_music": "normal-battle",
   "boosted_technique": "Fissure",
   "condition_bubble": [26, -205, -204, 1],
@@ -38,7 +38,7 @@
     "natural": {"height": 308.0, "half_width": 191.1, "half_depth": 321.1}
   },
   "partner": {
-    "voice": 1,
+    "voice": 7,
     "hunger_hours": [0, 5, 9, 14, 19],
     "energy_max": 40,
     "energy_fed": 22,
