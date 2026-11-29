@@ -1,0 +1,100 @@
+From 939590b902141e9c2d3792bc2abcea2fa0c9a32b Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 28 Nov 2026 23:15:18 +0000
+Subject: [PATCH] A new row opening with a technique that does no damage no
+ longer leaves the partner without an attack: the evolution gift is the
+ weakest damaging technique, and a Techset with none learned teaches one on
+ leaving
+
+---
+ src/evl/evl.c           |  2 +-
+ src/main/game_menu.c    | 32 ++++++++++++++++++++++++++++++++
+ src/main/partner_impl.c |  2 +-
+ 3 files changed, 34 insertions(+), 2 deletions(-)
+
+diff --git a/src/evl/evl.c b/src/evl/evl.c
+index 365038ee..d2b9fa53 100644
+--- a/src/evl/evl.c
++++ b/src/evl/evl.c
+@@ -1567,7 +1567,7 @@ void EVL_applyEvolution(Entity *entity, Stats *stats, PartnerPara *para, int16_t
+ 	candidates[count] = 0xff;
+ 	best = candidates[0];
+ 	for (count = 0; candidates[count] != 0xff; count++) {
+-		if (MOVE_DATA[best].power > MOVE_DATA[candidates[count]].power && MOVE_DATA[candidates[count]].power != 0) {
++		if ((uint16_t)(MOVE_DATA[best].power - 1) > (uint16_t)(MOVE_DATA[candidates[count]].power - 1)) { /* MOD (damaging gift): a power of 0 counts as the strongest, so Rain Dance never wins */
+ 			best = candidates[count];
+ 		}
+ 	}
+diff --git a/src/main/game_menu.c b/src/main/game_menu.c
+index 13d4f0b3..0c07b806 100644
+--- a/src/main/game_menu.c
++++ b/src/main/game_menu.c
+@@ -272,6 +272,8 @@ void renderCardImage(void);
+ void renderCardCount(void);
+ void renderCardSprite(uint8_t, int16_t, int16_t, int32_t);
+ int32_t hasMove(int32_t moveId);
++void learnMove(int32_t move);
++static void modEnsureDamagingMove(void); /* MOD (damaging gift) */
+ int32_t drawPlayerInfoStrings(void);
+ int32_t isTriggerSet(uint16_t trigger);
+ void renderInsetBox(int16_t a, int16_t b, int16_t c, int16_t d, int32_t otz);
+@@ -2571,6 +2573,9 @@ void tickDigimonMenu(void)
+ 					break;
+ 				}
+ 			}
++			if (i == 3) {
++				modEnsureDamagingMove(); /* MOD (damaging gift): a save made trapped here learns one */
++			}
+ 			if (((PARTNER_ENTITY.digimonEntity.stats.base.moves[0] !=
+ 			      0xff) ||
+ 			     (PARTNER_ENTITY.digimonEntity.stats.base.moves[1] !=
+@@ -3714,6 +3719,33 @@ static void renderMoveIcon(int32_t x, int32_t y, int32_t special, int32_t tile,
+ 	}
+ }
+ 
++/* MOD (damaging gift): the Techset only closes with a technique that does damage equipped. A partner whose list
++ * gives it none it has learned (Whamon after Rain Dance, saves of earlier releases) would be shut in, so the first
++ * attempt to leave teaches the weakest damaging technique of its list; it then equips it by hand as usual. */
++static void modEnsureDamagingMove(void)
++{
++	DigimonPara *para = &DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type);
++	int32_t i;
++	int32_t move;
++	int32_t best = -1;
++
++	for (i = 0; i < 16; i++) {
++		move = para->moves[i];
++		if (!IS_GRID_MOVE(move) || MOVE_DATA[move].power == 0) {
++			continue;
++		}
++		if (hasMove(move)) {
++			return;
++		}
++		if (best < 0 || MOVE_DATA[best].power > MOVE_DATA[move].power) {
++			best = move;
++		}
++	}
++	if (best >= 0) {
++		learnMove(best);
++	}
++}
++
+ int8_t getEquippedSlot(void)
+ {
+ 	uint8_t moveId;
+diff --git a/src/main/partner_impl.c b/src/main/partner_impl.c
+index 7e0d6fcf..f4bc0395 100644
+--- a/src/main/partner_impl.c
++++ b/src/main/partner_impl.c
+@@ -664,7 +664,7 @@ void modInitializeStarterTechniques(int32_t type)
+ 	for (i = 0; base >= 0 && i < 16; i++) {
+ 		move = para->moves[i];
+ 		if ((uint32_t)(move - base) <= (uint32_t)window &&
+-		    (best == 0xff || (MOVE_DATA[best].power > MOVE_DATA[move].power && MOVE_DATA[move].power != 0))) {
++		    (best == 0xff || (uint16_t)(MOVE_DATA[best].power - 1) > (uint16_t)(MOVE_DATA[move].power - 1))) { /* MOD (damaging gift) */
+ 			best = move;
+ 			slot = i;
+ 		}
+-- 
+2.55.0
+
