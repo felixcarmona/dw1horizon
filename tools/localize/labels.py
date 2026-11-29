@@ -7,7 +7,6 @@ from collections import Counter
 from functools import lru_cache
 import json
 import os
-import threading
 
 from tools.localize.catalog import LANGUAGES, UI, word
 
@@ -107,32 +106,24 @@ def _load(name, path):
     return module
 
 
-# words.py does `from fonts import *`, so systemw_fonts() puts fonts in sys.modules for the time of that import. The
-# patcher builds discs on threads: without the lock a second first call could remove it while the first one was
-# still importing (v0.0.11 cut: "No module named 'fonts'" while packaging).
-_SYSTEMW_LOCK = threading.Lock()
-
-
+# words.py does `from fonts import *`. It gets fonts through its own __import__, never through sys.modules: the
+# patcher builds discs on threads, and another thread's derive run (tools/derive/runner.py, isolate=True) removes the
+# repository modules that appeared during it, a fonts module borrowed there included (v0.0.11 cut: "No module named
+# 'fonts'" while packaging).
 @lru_cache(None)
 def systemw_fonts():
     """-> (fonts, words): SYSTEM_W's label fonts and their renderers (tools/localize/textures/systemw)"""
-    with _SYSTEMW_LOCK:
-        return _systemw_fonts()
-
-
-def _systemw_fonts():
-    import sys
+    import builtins
+    import importlib.util
     base = os.path.join(ROOT, 'tools/localize/textures/systemw')
     fonts = _load('labels_systemw_fonts', os.path.join(base, 'fonts.py'))
-    saved = sys.modules.get('fonts')
-    sys.modules['fonts'] = fonts
-    try:
-        words = _load('labels_systemw_words', os.path.join(base, 'words.py'))
-    finally:
-        if saved is None:
-            del sys.modules['fonts']
-        else:
-            sys.modules['fonts'] = saved
+
+    def imports(name, *args, **kwargs):
+        return fonts if name == 'fonts' else builtins.__import__(name, *args, **kwargs)
+    spec = importlib.util.spec_from_file_location('labels_systemw_words', os.path.join(base, 'words.py'))
+    words = importlib.util.module_from_spec(spec)
+    words.__builtins__ = dict(vars(builtins), __import__=imports)
+    spec.loader.exec_module(words)
     return fonts, words
 
 
