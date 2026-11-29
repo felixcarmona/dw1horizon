@@ -33,3 +33,9 @@ def he_was_breathing():
 def he_never_left():
     myotismon_missing.clear()
     recruit(Species.Myotismon)
+
+# 0.0.10 could leave Myotismon recruited at the lab with the newspaper's "retired" flag still up, which kept him out of
+# the post-game challenge for good.
+@city_168.on_enter(when=myotismon_joined_city and myotismon_missing)
+def he_is_back_from_retirement():
+    myotismon_missing.clear()
