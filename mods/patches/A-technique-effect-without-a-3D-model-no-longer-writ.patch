@@ -1,0 +1,153 @@
+From bd7b3befea876cbfc8473cc263b19456b0c49bf7 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 29 Nov 2026 10:21:26 +0000
+Subject: [PATCH] A technique effect without a 3D model no longer writes its
+ particles into the next effect: the free sub-effect search stays inside its
+ own table
+
+The search for a free sub-effect started at the spawning one and stopped only at
+the effect's TMD (model->modelPtr). An effect without a TMD has a NULL model
+pointer, so the search never stopped and wrote sub-effects past the end of its
+table, over the script and sub-effects of the effect loaded after it. Tylomon's
+Torpedo Attack did it on every cast and froze the battle when it reached the
+enemy's sub-effect table. The search now ends at the table's end and then looks
+from its start up to the spawning sub-effect; the battle, field and VS copies.
+---
+ src/btl/battle_effect.c | 31 ++++++++++++++++++++++++-------
+ src/std/std_effect.c    | 33 +++++++++++++++++++++++++--------
+ src/vs/vs_effect.c      | 31 ++++++++++++++++++++++++-------
+ 3 files changed, 73 insertions(+), 22 deletions(-)
+
+diff --git a/src/btl/battle_effect.c b/src/btl/battle_effect.c
+index b1d55bf..85bc84a 100644
+--- a/src/btl/battle_effect.c
++++ b/src/btl/battle_effect.c
+@@ -5758,14 +5758,31 @@ void BTL_spawnEFESubEffect(void)
+ 
+ 	src = EFE_SCRIPT_CONTEXT->sourceEntity;
+ 	tgt = EFE_SCRIPT_CONTEXT->targetEntity;
+-	for (;;) {
+-		if (EFE_SCRIPT_CONTEXT->inst == NULL) {
+-			break;
++	/* MOD (sub-effect table bound): the free context is looked for inside the effect's own table. The
++	 * original stopped at its TMD (model->modelPtr), which is NULL for an effect without one, so a spawn
++	 * from a late context walked past the table into the next slot's script and sub-effects (issue 784,
++	 * Tylomon's Torpedo Attack overwriting Meramon's effect). It still looks forward first, as the
++	 * original did, and then from the start of the table up to the spawning context. */
++	{
++		EfeSubEffect *first = EFE_DATA_ITERATOR->subEffects;
++		EfeSubEffect *end = first + EFE_DATA_ITERATOR->numSubEffects;
++		EfeSubEffect *from = EFE_SCRIPT_CONTEXT;
++
++		if (from < first || from >= end) {
++			EFE_SCRIPT_CONTEXT = from = first; /* a context outside the table: search all of it */
+ 		}
+-		EFE_SCRIPT_CONTEXT++;
+-		if ((int32_t)EFE_SCRIPT_CONTEXT >= (int32_t)EFE_DATA_ITERATOR->model->modelPtr) {
+-			BTL_returnFromEFESubroutine();
+-			return;
++		while (EFE_SCRIPT_CONTEXT < end && EFE_SCRIPT_CONTEXT->inst != NULL) {
++			EFE_SCRIPT_CONTEXT++;
++		}
++		if (EFE_SCRIPT_CONTEXT >= end) {
++			for (EFE_SCRIPT_CONTEXT = first; EFE_SCRIPT_CONTEXT < from && EFE_SCRIPT_CONTEXT->inst != NULL;
++			     EFE_SCRIPT_CONTEXT++) {
++			}
++			if (EFE_SCRIPT_CONTEXT >= from) {
++				EFE_SCRIPT_CONTEXT = from;
++				BTL_returnFromEFESubroutine();
++				return;
++			}
+ 		}
+ 	}
+ 
+diff --git a/src/std/std_effect.c b/src/std/std_effect.c
+index 4239017..29f055e 100644
+--- a/src/std/std_effect.c
++++ b/src/std/std_effect.c
+@@ -4802,14 +4802,31 @@ void STD_spawnEFESubEffect(void)
+ 
+ 	src = EFE_SCRIPT_CONTEXT->sourceEntity;
+ 	tgt = EFE_SCRIPT_CONTEXT->targetEntity;
+-	for (;;) {
+-		if (EFE_SCRIPT_CONTEXT->inst == NULL) {
+-			break;
+-		}
+-		EFE_SCRIPT_CONTEXT++;
+-		if ((int32_t)EFE_SCRIPT_CONTEXT >= (int32_t)EFE_DATA_ITERATOR->model->modelPtr) {
+-			STD_returnFromEFESubroutine();
+-			return;
++	/* MOD (sub-effect table bound): the free context is looked for inside the effect's own table. The
++	 * original stopped at its TMD (model->modelPtr), which is NULL for an effect without one, so a spawn
++	 * from a late context walked past the table into the next slot's script and sub-effects (issue 784,
++	 * Tylomon's Torpedo Attack overwriting Meramon's effect). It still looks forward first, as the
++	 * original did, and then from the start of the table up to the spawning context. */
++	{
++		EfeSubEffect *first = EFE_DATA_ITERATOR->subEffects;
++		EfeSubEffect *end = first + EFE_DATA_ITERATOR->numSubEffects;
++		EfeSubEffect *from = EFE_SCRIPT_CONTEXT;
++
++		if (from < first || from >= end) {
++			EFE_SCRIPT_CONTEXT = from = first; /* a context outside the table: search all of it */
++		}
++		while (EFE_SCRIPT_CONTEXT < end && EFE_SCRIPT_CONTEXT->inst != NULL) {
++			EFE_SCRIPT_CONTEXT++;
++		}
++		if (EFE_SCRIPT_CONTEXT >= end) {
++			for (EFE_SCRIPT_CONTEXT = first; EFE_SCRIPT_CONTEXT < from && EFE_SCRIPT_CONTEXT->inst != NULL;
++			     EFE_SCRIPT_CONTEXT++) {
++			}
++			if (EFE_SCRIPT_CONTEXT >= from) {
++				EFE_SCRIPT_CONTEXT = from;
++				STD_returnFromEFESubroutine();
++				return;
++			}
+ 		}
+ 	}
+ 
+diff --git a/src/vs/vs_effect.c b/src/vs/vs_effect.c
+index 5e194fb..8c6d1ff 100644
+--- a/src/vs/vs_effect.c
++++ b/src/vs/vs_effect.c
+@@ -4402,14 +4402,31 @@ void VS_spawnEFESubEffect(void)
+ 
+ 	src = EFE_SCRIPT_CONTEXT->sourceEntity;
+ 	tgt = EFE_SCRIPT_CONTEXT->targetEntity;
+-	for (;;) {
+-		if (EFE_SCRIPT_CONTEXT->inst == NULL) {
+-			break;
++	/* MOD (sub-effect table bound): the free context is looked for inside the effect's own table. The
++	 * original stopped at its TMD (model->modelPtr), which is NULL for an effect without one, so a spawn
++	 * from a late context walked past the table into the next slot's script and sub-effects (issue 784,
++	 * Tylomon's Torpedo Attack overwriting Meramon's effect). It still looks forward first, as the
++	 * original did, and then from the start of the table up to the spawning context. */
++	{
++		EfeSubEffect *first = EFE_DATA_ITERATOR->subEffects;
++		EfeSubEffect *end = first + EFE_DATA_ITERATOR->numSubEffects;
++		EfeSubEffect *from = EFE_SCRIPT_CONTEXT;
++
++		if (from < first || from >= end) {
++			EFE_SCRIPT_CONTEXT = from = first; /* a context outside the table: search all of it */
+ 		}
+-		EFE_SCRIPT_CONTEXT++;
+-		if ((int32_t)EFE_SCRIPT_CONTEXT >= (int32_t)EFE_DATA_ITERATOR->model->modelPtr) {
+-			VS_returnFromEFESubroutine();
+-			return;
++		while (EFE_SCRIPT_CONTEXT < end && EFE_SCRIPT_CONTEXT->inst != NULL) {
++			EFE_SCRIPT_CONTEXT++;
++		}
++		if (EFE_SCRIPT_CONTEXT >= end) {
++			for (EFE_SCRIPT_CONTEXT = first; EFE_SCRIPT_CONTEXT < from && EFE_SCRIPT_CONTEXT->inst != NULL;
++			     EFE_SCRIPT_CONTEXT++) {
++			}
++			if (EFE_SCRIPT_CONTEXT >= from) {
++				EFE_SCRIPT_CONTEXT = from;
++				VS_returnFromEFESubroutine();
++				return;
++			}
+ 		}
+ 	}
+ 
+-- 
+2.55.0
+
