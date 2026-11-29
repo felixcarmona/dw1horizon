@@ -23,6 +23,7 @@
         "fixed": [
           "After cancelling an evolution, the next evolution no longer freezes, and training no longer announces an evolution that is being held.",
           "A fight on a lake screen, such as the resident challenges at Dragon Eye Lake, no longer freezes when it starts.",
+          "Once the newspaper says Myotismon has retired, he no longer waits in his mansion as a post-game challenger while the tamer says he is not there.",
           "The first meeting with ShogunGekomon in Volume Villa no longer freezes at the tamer’s “Huh?”.",
           "The Jungle Troopers cup no longer freezes on the bracket, a registration for one of the new cups survives saving and loading, and a species that borrows techniques from a stronger Digimon is no longer counted as over level for the cup grades.",
           "Kimeramon’s technique clips end instead of looping, which froze its battles; Brachiomon and every other species keep one size in all their battle clips; and DemiDevimon no longer sinks into the floor of the defense gym.",
@@ -55,6 +56,7 @@
         "fixed": [
           "Tras cancelar una evolución, la siguiente ya no se congela, y el entrenamiento ya no anuncia una evolución que está retenida.",
           "Un combate en una pantalla de lago, como los desafíos de residentes en el Lago Ojo de Dragón, ya no se congela al empezar.",
+          "Cuando el periódico dice que Myotismon se ha retirado, ya no espera en su mansión como rival del final del juego mientras el domador dice que no está.",
           "El primer encuentro con ShogunGekomon en Volume Villa ya no se congela en el «¿Eh?» del domador.",
           "La copa Jungle Troopers ya no se congela en el cuadro, la inscripción en una de las copas nuevas sobrevive al guardar y cargar, y una especie que toma técnicas de un Digimon más fuerte ya no cuenta como de nivel superior en los grados de las copas.",
           "Los clips de técnica de Kimeramon terminan en lugar de repetirse, lo que congelaba sus combates; Brachiomon y todas las demás especies mantienen un solo tamaño en todos sus clips de combate; y DemiDevimon ya no se hunde en el suelo del gimnasio de defensa.",
@@ -87,6 +89,7 @@
         "fixed": [
           "Depois de cancelar uma evolução, a próxima não trava mais, e o treino não anuncia mais uma evolução que está retida.",
           "Uma luta em uma tela de lago, como os desafios de residentes no Lago Olho de Dragão, não trava mais ao começar.",
+          "Depois que o jornal diz que Myotismon se aposentou, ele não espera mais na mansão como desafiante do pós-jogo enquanto o domador diz que ele não está lá.",
           "O primeiro encontro com ShogunGekomon em Volume Villa não trava mais no “Hã?” do domador.",
           "A copa Jungle Troopers não trava mais na chave, a inscrição em uma das copas novas sobrevive ao salvar e carregar, e uma espécie que pega técnicas de um Digimon mais forte não conta mais como acima do nível nos graus das copas.",
           "Os clipes de técnica de Kimeramon terminam em vez de repetir, o que travava suas batalhas; Brachiomon e todas as outras espécies mantêm um só tamanho em todos os clipes de batalha; e DemiDevimon não afunda mais no chão da academia de defesa.",
@@ -119,6 +122,7 @@
         "fixed": [
           "Après l’annulation d’une évolution, la suivante ne se fige plus, et l’entraînement n’annonce plus une évolution retenue.",
           "Un combat sur un écran de lac, comme les défis de résidents au lac de l’Œil du Dragon, ne se fige plus au début.",
+          "Une fois que le journal annonce que Myotismon a pris sa retraite, il n’attend plus dans son manoir comme adversaire d’après-jeu pendant que le dresseur dit qu’il n’est pas là.",
           "La première rencontre avec ShogunGekomon à Volume Villa ne se fige plus sur le « Hein ? » du dompteur.",
           "La coupe Jungle Troopers ne se fige plus sur le tableau, l’inscription à l’une des nouvelles coupes survit à la sauvegarde et au chargement, et une espèce qui emprunte des techniques à un Digimon plus fort n’est plus comptée comme de niveau supérieur dans les grades des coupes.",
           "Les clips de technique de Kimeramon se terminent au lieu de boucler, ce qui figeait ses combats ; Brachiomon et toutes les autres espèces gardent une seule taille dans tous leurs clips de combat ; et DemiDevimon ne s’enfonce plus dans le sol du gymnase de défense.",
@@ -151,6 +155,7 @@
         "fixed": [
           "Nach dem Abbrechen einer Evolution friert die nächste nicht mehr ein, und das Training kündigt keine Evolution mehr an, die gerade angehalten ist.",
           "Ein Kampf auf einem Seebildschirm, etwa die Bewohner-Herausforderungen am Drachenaugensee, friert beim Start nicht mehr ein.",
+          "Sobald die Zeitung meldet, dass Myotismon sich zurückgezogen hat, wartet er nicht mehr als Herausforderer nach dem Spielende in seiner Villa, während der Trainer sagt, er sei nicht da.",
           "Die erste Begegnung mit ShogunGekomon in Volume Villa friert nicht mehr beim „Hä?“ des Tamers ein.",
           "Der Jungle-Troopers-Cup friert nicht mehr im Turnierbaum ein, die Anmeldung für einen der neuen Cups übersteht Speichern und Laden, und eine Art, die Techniken von einem stärkeren Digimon übernimmt, gilt in den Cup-Klassen nicht mehr als überstufig.",
           "Kimeramons Techniken-Clips enden, statt zu loopen, was seine Kämpfe einfror; Brachiomon und alle anderen Arten behalten in allen Kampf-Clips eine Größe; und DemiDevimon versinkt nicht mehr im Boden der Verteidigungshalle.",
@@ -183,6 +188,7 @@
         "fixed": [
           "Dopo aver annullato un’evoluzione, la successiva non si blocca più, e l’allenamento non annuncia più un’evoluzione trattenuta.",
           "Uno scontro su una schermata di lago, come le sfide dei residenti al Lago dell’Occhio del Drago, non si blocca più all’inizio.",
+          "Quando il giornale dice che Myotismon si è ritirato, non aspetta più nella sua villa come sfidante del post-partita mentre il domatore dice che non c’è.",
           "Il primo incontro con ShogunGekomon a Volume Villa non si blocca più sul «Eh?» del domatore.",
           "La coppa Jungle Troopers non si blocca più sul tabellone, l’iscrizione a una delle nuove coppe sopravvive al salvataggio e al caricamento, e una specie che prende tecniche da un Digimon più forte non conta più come di livello superiore nei gradi delle coppe.",
           "Le clip delle tecniche di Kimeramon terminano invece di ripetersi, cosa che bloccava i suoi combattimenti; Brachiomon e tutte le altre specie mantengono una sola dimensione in tutte le clip di battaglia; e DemiDevimon non affonda più nel pavimento della palestra di difesa.",
@@ -215,6 +221,7 @@
         "fixed": [
           "進化をキャンセルしたあと、次の進化が固まらなくなり、育成も保留中の進化を知らせなくなりました。",
           "Dragon Eye湖の住人チャレンジなど、湖の画面での戦闘が開始時に固まらなくなりました。",
+          "新聞でMyotismonの引退が伝えられたあと、テイマーが「ここにはいない」と言っているのに、クリア後の挑戦者として屋敷で待っていることがなくなりました。",
           "Volume VillaでのShogunGekomonとの最初の会話が、テイマーの「えっ？」で固まらなくなりました。",
           "Jungle Troopersカップがトーナメント表で固まらなくなり、新しいカップへの登録がセーブとロードのあとも残り、より強いデジモンからわざを借りる種族がカップの等級で規定レベル超えとして数えられなくなりました。",
           "Kimeramonのわざクリップがループせずに終わるようになり（戦闘が固まっていました）、Brachiomonをはじめ全種族が戦闘クリップ全体で同じ大きさを保ち、DemiDevimonがディフェンスジムの床に沈まなくなりました。",
@@ -247,6 +254,7 @@
         "fixed": [
           "Després de cancel·lar una evolució, la següent ja no es congela, i l’entrenament ja no anuncia una evolució retinguda.",
           "Un combat en una pantalla de llac, com els desafiaments de residents al Llac de l’Ull del Drac, ja no es congela en començar.",
+          "Quan el diari diu que Myotismon s’ha retirat, ja no espera a la seva mansió com a rival del final del joc mentre el domador diu que no hi és.",
           "La primera trobada amb ShogunGekomon a Volume Villa ja no es congela al «Eh?» del domador.",
           "La copa Jungle Troopers ja no es congela al quadre, la inscripció en una de les copes noves sobreviu en desar i carregar, i una espècie que pren tècniques d’un Digimon més fort ja no compta com de nivell superior en els graus de les copes.",
           "Els clips de tècnica de Kimeramon acaben en lloc de repetir-se, cosa que congelava els seus combats; Brachiomon i totes les altres espècies mantenen una sola mida en tots els clips de combat; i DemiDevimon ja no s’enfonsa al terra del gimnàs de defensa.",
@@ -279,6 +287,7 @@
         "fixed": [
           "取消进化后，下一次进化不再卡住，训练也不再提示被搁置的进化。",
           "在湖泊画面中的战斗（例如龙眼湖的居民挑战）开始时不再卡住。",
+          "报纸报道Myotismon已经隐退后，驯兽师说他“不在这里”时，他不会再作为通关后的挑战者站在宅邸里。",
           "在Volume Villa第一次遇到ShogunGekomon时，不再卡在驯兽师的“咦？”。",
           "丛林突击队杯不再卡在对阵表上，新杯赛的报名在存档和读档后会保留，向更强数码兽借用技能的种类也不再在杯赛等级中被算作超级别。",
           "Kimeramon的技能动画现在会结束而不是循环（循环会让它的战斗卡住）；Brachiomon和其他所有种类在全部战斗动画中保持同一大小；DemiDevimon也不再陷进防御道场的地面。",
