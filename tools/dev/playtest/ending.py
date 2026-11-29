@@ -85,10 +85,14 @@ def play(cue, card, out, result):
                 triggered = True
         if now[1] == 1:
             fought = True
-            if not assisted:
-                P.mset('NPC_ENTITIES[0].digimonEntity.stats.current.currentHP=1',
+            # The first write can land before the battle has finished setting up the foe, which then keeps its full HP
+            # and the fight is lost (v0.0.11 cut): write again for as long as the foe's HP does not read 1.
+            foe = 'NPC_ENTITIES[0].digimonEntity.stats.current.currentHP'
+            if not assisted or P.mem(foe).get(foe, 1) > 1:
+                P.mset(f'{foe}=1',
                        'PARTNER_ENTITY.digimonEntity.stats.base.hp=30000',
                        'PARTNER_ENTITY.digimonEntity.stats.current.currentHP=30000')
+                result['battle_assistance_writes'] = result.get('battle_assistance_writes', 0) + 1
                 assisted = True
                 result['battle_assistance'] = 'Foe HP set to 1; partner HP to 30000 after the actual battle starts.'
         if now[3] in (0x45, 0x3e):
