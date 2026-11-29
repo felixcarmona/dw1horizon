@@ -208,3 +208,4 @@ against, leave this list.
 | Free and Unknown attributes in the type triangle | ⚖️ | Player suggestion (2026-11-27). |
 | Icons in the evolution chart | ✨ | Player suggestion (2026-11-27). |
 | A "no items" warning before every fight where the bag is closed (resident challenges) | 🛠️ | Player question (2026-11-27): nothing tells the player the bag opens empty. |
+| A HARDCORE difficulty above HARD, and a NIGHTMARE one for New Game Plus, because HARD still feels easy to experienced players | ⚖️ 🎭 | Player suggestion (2026-11-29). Needs the difficulty ladder's numbers and a balance audit; related to the tougher bosses, Mega-gating and failing-escape ideas above. |
