@@ -40,7 +40,7 @@
         <p class="sub" data-i18n="patcher.lead"></p>
         <!-- The desktop patcher, Horizon Patcher (js/desktop.js): the recommended way, before the browser's builder; only when
              the served release ships it (engine/current.json desktop). The visitor's system first; the first start's
-             warnings per system. A phone gets it after the builder, as one line (js/desktop.js moves it). -->
+             warnings per system. A phone gets it without the buttons. -->
         <aside id="desktop" class="desktop" aria-labelledby="desktop-title" hidden>
           <span class="desktop-badge" data-i18n="desktop.badge"></span>
           <h3 id="desktop-title" data-i18n="desktop.title"></h3>
@@ -57,7 +57,7 @@
         </aside>
         <!-- The browser's builder as the second choice: with the desktop app above it, it is folded under its heading
              (js/desktop.js closes it; js/app.js opens it again when a disc arrives or is remembered). Without the
-             card, and on a phone, it stays open with no heading. -->
+             card it stays open with no heading. -->
         <details id="web-builder" class="web-builder" open>
           <summary id="web-head" class="web-head" hidden>
             <h3 data-i18n="web.title"></h3>

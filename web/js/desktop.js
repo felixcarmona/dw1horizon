@@ -4,7 +4,7 @@
 // horizon-desktop.json, after checking the files are there: the links never point at a missing file; Linux is optional, older releases
 // have only the other two) and the page
 // knows its repository. The visitor's system first and highlighted; a Linux visitor of a release without the Linux
-// app gets the browser builder and dwpatch.py; phones only a line saying the apps are for computers, after the builder.
+// app gets the browser builder and dwpatch.py; phones get the card without the buttons, with a line saying the apps are for computers.
 import { i18n, tag } from './i18n.js';
 import { isMobile } from './engine/engine.js';
 
@@ -71,10 +71,8 @@ export function renderDesktop() {
   document.querySelector('#desktop-phone').textContent = i18n.t(linuxApp ? 'desktop.phone3' : 'desktop.phone');
   document.querySelector('#desktop-points').replaceChildren(...['desktop.pointFast', 'desktop.pointMake', 'desktop.pointPrivate']
     .map((key) => el('li', { innerHTML: strong(i18n.t(key)) })));
-  // A phone cannot run the apps: its line goes after the builder, and the builder keeps the section's top.
-  if (os === 'phone') box.parentNode.append(box);
   // The browser's builder folds under its heading the first time the card shows (not once it is in use).
-  if (os !== 'phone' && !data.folded) {
+  if (!data.folded) {
     data.folded = true;
     document.querySelector('#web-head').hidden = false;
     document.querySelector('#web-builder').open = builderUsed;

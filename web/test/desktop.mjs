@@ -228,7 +228,7 @@ for (const lang of ['en', 'es']) {
 for (const lang of ['en', 'es']) {
   const p = await visit({ os: 'phone', lang });
   const s = await state(p);
-  ok(s.builder.open && !s.builder.head, "a phone: the browser's builder open, with no heading");
+  ok(!s.builder.open && s.builder.head, "a phone: the browser's builder folded too");
   ok(!s.hidden && s.os === 'phone' && s.phone && s.buttons.every((x) => !x.shown) && s.help.every((x) => !x.shown),
      `phone (${lang}): one line, no buttons`);
   await shot(p, lang === 'en' ? '9-phone-en.png' : '10-movil-es.png');
