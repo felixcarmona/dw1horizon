@@ -69,7 +69,7 @@
  "325": {"name": "Musyamon", "target": 1.3, "factor": 0.788},
  "326": {"name": "WarGrowlmon", "target": 1.4, "factor": 0.848, "bones": {"2": 1.2, "7": 1.2, "9": 1.2, "20": 0.8, "24": 0.8}, "after_cleanup": true},
  "328": {"name": "Snimon", "target": 1.3, "factor": 0.8, "bones": {"9": 0.9, "22": 1.2}},
- "333": {"name": "Raijinmon", "target": 1.4, "factor": 0.824},
+ "333": {"name": "Raijinmon", "target": 1.5, "factor": 0.8295, "bones": {"2": 1.2, "5": 1.1667, "8": 1.1667}},
  "334": {"name": "Mummymon", "target": 1.25, "factor": 0.7414, "bones": {"3": 1.35, "6": 1.3, "8": 1.2, "9": 1.3}, "width": {"2": 1.2}},
  "335": {"name": "MegaGargomon", "target": 1.4, "factor": 0.806},
  "336": {"name": "Raidenmon", "target": 1.6, "factor": 1.12, "bones": {"4": 0.8}},
