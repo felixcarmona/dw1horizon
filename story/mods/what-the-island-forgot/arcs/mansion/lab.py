@@ -46,9 +46,11 @@ def the_collection():
         root2.set()
         open_the_doors()
         myotismon_joined_city.set()
+        myotismon_missing.clear()
         recruit(Species.Myotismon, prosperity=3)
     else:
         myotismon_joined_city.set()
+        myotismon_missing.clear()
         recruit(Species.Myotismon)
         recruit(Species.SkullGreymon)
         engine.prosperity.add(3)
