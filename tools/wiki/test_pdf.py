@@ -1,6 +1,7 @@
 """Unit coverage plus extraction checks on a generated site (WIKI_PDF_SITE)."""
 import json
 import os
+import re
 import subprocess
 from pathlib import Path
 import unittest
@@ -63,7 +64,9 @@ class ExtractedTests(unittest.TestCase):
                         # A long literal prefix avoids both ordinary shared words and release bindings.
                         prefix=normalized(article['paragraphs'][index].split('{')[0])[:100]
                         if len(prefix)>30:
-                            self.assertNotIn(prefix,before); self.assertIn(prefix,after)
+                            # A page break can put the page number inside the paragraph: compare without digits.
+                            plain=lambda text: re.sub(r'\d+','',text)
+                            self.assertNotIn(plain(prefix),plain(before)); self.assertIn(plain(prefix),plain(after))
                 for recruit in self.data['recruits']:
                     if recruit['name']=='Bakemon': continue
                     method=normalized(strings[model.recruits.text_key(recruit, 'method')])[:100]
