@@ -3,7 +3,7 @@
   "versions": [
     {
       "version": "0.0.11",
-      "date": "2026-11-28",
+      "date": "2026-11-29",
       "en": {
         "new": [
           "Horizon Play, a built-in player: play the patched game without installing an emulator. It runs at a steady 60 fps, opens in a resizable window and works with touch, a controller or the keyboard, with a drawn PlayStation controller for choosing key layouts.",
@@ -32,7 +32,7 @@
           "With the emulated CPU overclocked (the player’s default of 250%), menus no longer repeat twice as fast, and the title waits for START.",
           "European discs show i, l, f, j and the apostrophe again in the ORIGINAL and CLASSIC fonts, and the ORIGINAL dialogue font no longer leaves wide gaps after capitals.",
           "The website no longer says a disc is being built in another tab when none is open, and the macOS patcher no longer stops after about five minutes on a missing file.",
-          "A new row that opens with a technique that does no damage no longer leaves a partner without an attack: the evolution gift is the weakest damaging technique, and a Techset with no learned damaging technique teaches one when you leave it."
+          "Evolving into Whamon, Vermilimon, Angewomon or MagnaAngemon no longer leaves the partner with only a technique that does no damage, stuck in the Tech menu; a save already stuck there learns a damaging technique on leaving the menu."
         ],
         "upgrade": "Saves from v0.0.10 work, and the required discs have not changed. Back up your memory card, boot the new disc from a fresh start and load the memory-card save; emulator save states do not carry across versions."
       },
@@ -64,7 +64,7 @@
           "Con la CPU emulada acelerada (el 250 % predeterminado del reproductor), los menús ya no se repiten el doble de rápido y el título espera a START.",
           "Los discos europeos vuelven a mostrar i, l, f, j y el apóstrofo en las fuentes ORIGINAL y CLÁSICA, y la fuente de diálogo ORIGINAL ya no deja huecos grandes tras las mayúsculas.",
           "La web ya no dice que se está creando un disco en otra pestaña cuando no hay ninguna abierta, y el parcheador de macOS ya no se detiene a los cinco minutos por un archivo que falta.",
-          "Una fila nueva que empieza con una técnica sin daño ya no deja al compañero sin ataque: el regalo de la evolución es la técnica con daño más débil, y un conjunto de técnicas sin ninguna técnica con daño aprendida le enseña una al salir."
+          "Evolucionar a Whamon, Vermilimon, Angewomon o MagnaAngemon ya no deja al compañero con solo una técnica que no hace daño, atascado en el menú de técnicas; una partida ya atascada aprende una técnica con daño al salir del menú."
         ],
         "upgrade": "Las partidas guardadas de v0.0.10 funcionan y los discos necesarios no cambian. Haz una copia de la tarjeta de memoria, arranca el disco nuevo desde cero y carga la partida de la tarjeta; los estados del emulador no son compatibles entre versiones."
       },
@@ -96,7 +96,7 @@
           "Com a CPU emulada em overclock (os 250% padrão do player), os menus não se repetem mais com o dobro da velocidade e o título espera por START.",
           "Os discos europeus voltam a mostrar i, l, f, j e o apóstrofo nas fontes ORIGINAL e CLÁSSICA, e a fonte de diálogo ORIGINAL não deixa mais grandes espaços depois de maiúsculas.",
           "O site não diz mais que um disco está sendo criado em outra aba quando nenhuma está aberta, e o patcher do macOS não para mais depois de cerca de cinco minutos por um arquivo ausente.",
-          "Uma linha nova que começa com uma técnica sem dano não deixa mais o parceiro sem ataque: o presente da evolução é a técnica com dano mais fraca, e um conjunto de técnicas sem nenhuma técnica de dano aprendida ensina uma ao sair."
+          "Digievoluir para Whamon, Vermilimon, Angewomon ou MagnaAngemon não deixa mais o parceiro só com uma técnica que não causa dano, preso no menu de técnicas; um save já preso aprende uma técnica de dano ao sair do menu."
         ],
         "upgrade": "Os saves da v0.0.10 funcionam e os discos necessários não mudaram. Faça um backup do cartão de memória, inicie o disco novo do zero e carregue o save do cartão; os save states do emulador não valem entre versões."
       },
@@ -128,7 +128,7 @@
           "Avec le processeur émulé surcadencé (les 250 % par défaut du lecteur), les menus ne se répètent plus deux fois trop vite et le titre attend START.",
           "Les disques européens affichent de nouveau i, l, f, j et l’apostrophe dans les polices ORIGINALE et CLASSIQUE, et la police de dialogue ORIGINALE ne laisse plus de grands espaces après les majuscules.",
           "Le site n’indique plus qu’un disque se construit dans un autre onglet quand aucun n’est ouvert, et le patcheur macOS ne s’arrête plus au bout de cinq minutes sur un fichier manquant.",
-          "Une nouvelle rangée qui commence par une technique sans dégâts ne laisse plus un partenaire sans attaque : le cadeau d’évolution est la technique offensive la plus faible, et un ensemble de techniques sans aucune technique offensive apprise en enseigne une en le quittant."
+          "Évoluer en Whamon, Vermilimon, Angewomon ou MagnaAngemon ne laisse plus le partenaire avec une seule technique sans dégâts, bloqué dans le menu des techniques ; une sauvegarde déjà bloquée apprend une technique offensive en quittant le menu."
         ],
         "upgrade": "Les sauvegardes de la v0.0.10 fonctionnent et les disques requis n’ont pas changé. Faites une copie de la carte mémoire, démarrez le nouveau disque à neuf et chargez la sauvegarde de la carte ; les états de sauvegarde de l’émulateur ne passent pas d’une version à l’autre."
       },
@@ -160,7 +160,7 @@
           "Bei übertakteter emulierter CPU (die Standardeinstellung von 250 % im Player) wiederholen sich Menüs nicht mehr doppelt so schnell, und der Titel wartet auf START.",
           "Europäische Discs zeigen i, l, f, j und den Apostroph in den Schriften ORIGINAL und KLASSISCH wieder an, und die ORIGINAL-Dialogschrift lässt nach Großbuchstaben keine großen Lücken mehr.",
           "Die Website meldet nicht mehr, dass in einem anderen Tab eine Disc gebaut wird, wenn keiner offen ist, und der macOS-Patcher bricht nach etwa fünf Minuten nicht mehr wegen einer fehlenden Datei ab.",
-          "Eine neue Reihe, die mit einer Technik ohne Schaden beginnt, lässt einen Partner nicht mehr ohne Angriff zurück: Das Evolutionsgeschenk ist die schwächste Technik mit Schaden, und ein Techniken-Set ohne gelernte Schadenstechnik bringt beim Verlassen eine bei."
+          "Die Digitation zu Whamon, Vermilimon, Angewomon oder MagnaAngemon lässt den Partner nicht mehr nur mit einer Technik ohne Schaden im Technik-Menü festsitzen; ein Spielstand, der dort schon feststeckt, lernt beim Verlassen des Menüs eine Schadenstechnik."
         ],
         "upgrade": "Spielstände aus v0.0.10 funktionieren, und die benötigten Discs haben sich nicht geändert. Sichere deine Memory Card, starte die neue Disc von Grund auf und lade den Spielstand von der Karte; Emulator-Savestates gelten nicht versionsübergreifend."
       },
@@ -192,7 +192,7 @@
           "Con la CPU emulata in overclock (il 250% predefinito del lettore), i menu non si ripetono più al doppio della velocità e il titolo aspetta START.",
           "I dischi europei mostrano di nuovo i, l, f, j e l’apostrofo nei caratteri ORIGINALE e CLASSICO, e il carattere di dialogo ORIGINALE non lascia più grandi spazi dopo le maiuscole.",
           "Il sito non dice più che un disco è in costruzione in un’altra scheda quando non ce n’è nessuna aperta, e il patcher per macOS non si ferma più dopo circa cinque minuti per un file mancante.",
-          "Una nuova riga che inizia con una tecnica senza danni non lascia più il compagno senza attacco: il dono dell’evoluzione è la tecnica con danni più debole, e un set di tecniche senza nessuna tecnica offensiva appresa ne insegna una quando lo lasci."
+          "Digievolvere in Whamon, Vermilimon, Angewomon o MagnaAngemon non lascia più il partner con una sola tecnica che non fa danni, bloccato nel menu delle tecniche; un salvataggio già bloccato impara una tecnica offensiva uscendo dal menu."
         ],
         "upgrade": "I salvataggi della v0.0.10 funzionano e i dischi richiesti non sono cambiati. Fai una copia della memory card, avvia il nuovo disco da zero e carica il salvataggio della card; gli stati salvati dell’emulatore non valgono tra una versione e l’altra."
       },
@@ -224,7 +224,7 @@
           "エミュレートCPUをオーバークロックしている場合（プレイヤーの既定は250%）、メニューが2倍の速さで繰り返されなくなり、タイトルはSTARTを待ちます。",
           "ヨーロッパ版ディスクで、ORIGINALとCLASSICのフォントでi、l、f、jとアポストロフィが再び表示され、ORIGINALのセリフフォントで大文字の後に広い隙間が出なくなりました。",
           "別のタブが開いていないのに「別のタブでディスクを作成中」と表示されなくなり、macOS版パッチャーが欠けたファイルのために約5分で止まることもなくなりました。",
-          "ダメージを与えないわざで始まる新しい列でも、パートナーが攻撃できなくなることはなくなりました。進化の贈り物はダメージを与える最も弱いわざになり、ダメージわざを覚えていないわざセットは、閉じるときに1つ覚えさせます。"
+          "Whamon、Vermilimon、Angewomon、MagnaAngemon に進化しても、パートナーがダメージを与えない技だけを持ってわざメニューから出られなくなることはなくなりました。すでにそうなったセーブデータは、メニューを出るときにダメージを与える技を覚えます。"
         ],
         "upgrade": "v0.0.10のセーブデータはそのまま使え、必要なディスクも変わっていません。メモリーカードをバックアップし、新しいディスクを最初から起動して、メモリーカードのセーブを読み込んでください。エミュレーターのステートセーブはバージョンをまたいで使えません。"
       },
@@ -256,7 +256,7 @@
           "Amb la CPU emulada accelerada (el 250 % per defecte del reproductor), els menús ja no es repeteixen el doble de ràpid i el títol espera START.",
           "Els discos europeus tornen a mostrar i, l, f, j i l’apòstrof a les fonts ORIGINAL i CLÀSSICA, i la font de diàleg ORIGINAL ja no deixa buits grans després de les majúscules.",
           "El web ja no diu que s’està creant un disc en una altra pestanya quan no n’hi ha cap d’oberta, i el modificador de macOS ja no s’atura als cinc minuts per un fitxer que falta.",
-          "Una fila nova que comença amb una tècnica sense dany ja no deixa el company sense atac: el regal de l’evolució és la tècnica amb dany més feble, i un conjunt de tècniques sense cap tècnica amb dany apresa n’ensenya una en sortir-ne."
+          "Digievolucionar a Whamon, Vermilimon, Angewomon o MagnaAngemon ja no deixa el company només amb una tècnica que no fa mal, encallat al menú de tècniques; una partida ja encallada aprèn una tècnica amb dany en sortir del menú."
         ],
         "upgrade": "Les partides desades de la v0.0.10 funcionen i els discos necessaris no canvien. Fes una còpia de la targeta de memòria, arrenca el disc nou des de zero i carrega la partida de la targeta; els estats de l’emulador no són compatibles entre versions."
       },
@@ -288,7 +288,7 @@
           "模拟CPU超频时（播放器默认250%），菜单不再以两倍速度重复，标题画面会等待按下START。",
           "欧洲版光盘在ORIGINAL和CLASSIC字体中重新显示i、l、f、j和撇号，ORIGINAL对话字体在大写字母后也不再留下很大的空隙。",
           "网站不再在没有打开其他标签页时提示另一个标签页正在制作光盘，macOS补丁工具也不再因缺少文件而在约五分钟后停止。",
-          "以不造成伤害的技能开头的新技能行，不再让伙伴失去攻击手段：进化赠送的是伤害最弱的技能，没有学会任何伤害技能的技能组在离开时会教会一个。"
+          "进化成 Whamon、Vermilimon、Angewomon 或 MagnaAngemon 后，伙伴不会再只剩一个没有伤害的招式而卡在招式菜单里；已经卡住的存档在离开菜单时会学会一个有伤害的招式。"
         ],
         "upgrade": "v0.0.10的存档可以继续使用，所需光盘没有变化。请先备份记忆卡，重新启动新光盘，再读取记忆卡存档；模拟器的即时存档不能跨版本使用。"
       }
