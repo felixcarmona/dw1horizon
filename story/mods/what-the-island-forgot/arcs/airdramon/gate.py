@@ -3,7 +3,8 @@
 # would come far too early. This counts only the original game's fifty residents (the points the original rule gives
 # them) from their recruit flags, so it needs no saved state and reads every old save the same. Below 50 of those
 # the library answers as if the city had not grown enough; at 50 or more the game's own scene runs. The entrance also waits
-# for Myotismon, Angemon, Monzaemon and Andromon (a Council proposal): the island's main story comes before the end.
+# for Myotismon, Angemon, Monzaemon and Andromon (a Council proposal), and for Birdramon and Whamon, who cover the
+# canyon and the coast: the island's main story comes before the end. Each of the six always joins on its own route.
 from dw import *
 from dw.names import *
 
@@ -112,5 +113,5 @@ def original_residents_only():
         pstat(89).add(1)
     if recruited(Species.Ninjamon):
         pstat(89).add(2)
-    if pstat(89) < 50 or not recruited(Species.Myotismon) or not recruited(Species.Angemon) or not recruited(Species.Monzaemon) or not recruited(Species.Andromon):
+    if pstat(89) < 50 or not recruited(Species.Myotismon) or not recruited(Species.Angemon) or not recruited(Species.Monzaemon) or not recruited(Species.Andromon) or not recruited(Species.Birdramon) or not recruited(Species.Whamon):
         jump_to_script(221, 5)
