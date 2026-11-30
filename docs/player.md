@@ -142,13 +142,16 @@ downloaded to a `.part` file that a restart continues, checked, and applied with
 sized first with `posix_fallocate`, so a full disk fails cleanly, and written pages are released as they go), so both
 discs are file-backed and the system can evict them: the program's resident memory stays near 130 MB while patching a
 894 MB disc (it was 1.75 GB with the decoder's own window; where the map cannot be made the old streaming path is the
-fallback). The result is kept only if its SHA-1 is the one recorded. Then the program's archive named by the manifest `player` line is
-downloaded and unpacked with the system `tar`. The free space is checked first (the new disc, the patches, the archive
-and some margin). Only the zstd decoder is added to the program (pinned in `CMakeLists.txt`, licence in `licenses/`).
+fallback). The result is kept only if its SHA-1 is the one recorded. Each verified step commits: the current disc is
+renamed aside, the new one renamed in, then the old one deleted, and the next patch starts from it. The peak is two
+discs plus a patch, and a failure or cancel at step k leaves the disc of step k-1 in place and playable; the error says
+which version it reached, and a retry plans again from the disc. Then the program's archive named by the manifest `player` line is
+downloaded and unpacked with the system `tar`. The free space is checked first (one disc, the biggest patch, the archive
+three times and some margin). Only the zstd decoder is added to the program (pinned in `CMakeLists.txt`, licence in `licenses/`).
 The progress screen shows the step, a bar and the megabytes; CANCEL or the back arrow stops it and removes the partial
-files. At the end the game is saved and unloaded (a disc cannot be replaced while the emulator holds it), the disc and
-the program files are replaced, and the program starts again. The old disc and any locked file are first renamed to
-`.hzold` (Windows renames the running exe) and removed at the next start. On macOS the bundle is signed again
+files. The game is saved and unloaded when UPDATE starts (a disc cannot be replaced while the emulator holds it). After the
+last disc the program files are replaced and the program starts again (LATER after a failure starts it too, on the
+disc reached). Locked files are renamed to `.hzold` (Windows renames the running exe) and removed at the next start. On macOS the bundle is signed again
 (`codesign --force --deep -s -`) and opened with `open`. Saves are never touched. Work files live in
 `.horizon-update` beside the disc and the stage folder `.horizon-update-stage` beside the program; the manifest is not
 signed, only its hashes are checked, so it is as trusted as the release it comes from. Android uses the same
@@ -180,9 +183,10 @@ cancelled the new disc stays and the next UPDATE skips straight to the install. 
 
 Tests: `python3 tools/player/test_update.py PATH/TO/horizon-play` builds synthetic discs, makes the patches with the
 `zstd` command, and runs `horizon-play --update-selftest MANIFEST DIR OLD OUT` (chains, shortcut, already latest,
-unknown disc, corrupted patch, wrong checksums, damaged manifest) and `--update-swap-selftest` (the swap and the
+unknown disc, corrupted patch, wrong checksums, damaged manifest) `--update-selftest-commit` (the committing chain in place: a failure at step 2 leaves step 1's disc, a retry finishes,
+the peak is under three discs) and `--update-swap-selftest` (the program swap and the
 `.hzold` cleanup, saves untouched), comparing byte for byte. `--update-test DIR` runs the whole flow in the real menu
-from a folder holding `horizon-update.txt` and the assets, stopping when everything is staged (nothing is installed);
+from a folder holding `horizon-update.txt` and the assets, updating the disc in place and stopping when the program is staged (the program is not installed);
 `--update-test-slow MS` pauses at each progress report so a screen can be photographed. The Windows and macOS swap and
 restart are written but have only been run on Linux for the shared parts.
 
