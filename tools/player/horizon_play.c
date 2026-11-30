@@ -172,6 +172,37 @@ static void set_option(const char *k, const char *v) {
   if (opt_count < MAX_OPTIONS) { opt_key[opt_count] = k; opt_val[opt_count++] = v; }
 }
 
+static const char *get_option(const char *k) {
+  for (int i = 0; i < opt_count; i++) if (!strcmp(opt_key[i], k)) return opt_val[i];
+  return NULL;
+}
+
+/* the wide picture (docs/player.md): the game asks the core how wide it may draw, at its start, and draws that many
+ * square pixels across 240 lines. 0: off, the original 4:3 picture */
+static int wide_width;
+static char wide_text[8];
+
+/* the width for a shape (menu.h WIDE_), on a screen w x h: round(240 x ratio), even, 320..544; 328 or less is 4:3 */
+static int wide_width_for(int choice, int w, int h) {
+  double ratio;
+  switch (choice) {
+  case WIDE_OFF: return 0;
+  case WIDE_16_9: ratio = 16.0 / 9; break;
+  case WIDE_16_10: ratio = 16.0 / 10; break;
+  case WIDE_18_9: ratio = 18.0 / 9; break;
+  case WIDE_20_9: ratio = 20.0 / 9; break;
+  default: {   /* the screen's own shape, in landscape */
+    int lo = w < h ? w : h, hi = w < h ? h : w;
+    if (lo <= 0) return 0;
+    ratio = (double)hi / lo;
+  }
+  }
+  int width = (int)(240 * ratio / 2 + 0.5) * 2;
+  if (width < 320) width = 320;
+  if (width > 544) width = 544;
+  return width <= 328 ? 0 : width;
+}
+
 /* horizon-play.log in the save folder: the last run's log, for reports (the core's notes and this program's) */
 static FILE *log_file;
 
@@ -304,11 +335,16 @@ static bool environment(unsigned cmd, void *data) {
   case RETRO_ENVIRONMENT_SET_GEOMETRY: {
     const struct retro_game_geometry *g = data;
     av.geometry.base_width = g->base_width; av.geometry.base_height = g->base_height;
+    if (g->aspect_ratio != av.geometry.aspect_ratio) SDL_Log("picture: shape %.3f", g->aspect_ratio);
     av.geometry.aspect_ratio = g->aspect_ratio;
     return true;
   }
   case RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO:
-    av = *(const struct retro_system_av_info *)data;
+  {
+    const struct retro_system_av_info *n = data;
+    if (n->geometry.aspect_ratio != av.geometry.aspect_ratio) SDL_Log("picture: shape %.3f", n->geometry.aspect_ratio);
+    av = *n;
+  }
     if (hw_requested && glctx) make_fbo(av.geometry.max_width, av.geometry.max_height);
     return true;
   case RETRO_ENVIRONMENT_SET_MESSAGE: {
@@ -468,9 +504,11 @@ static int scripted_bits(int frame) {
   return bits;
 }
 
-/* settings.txt in the saves folder: the menu's settings ("scale N", "touch_size P", "touch_opacity P"), kept apart
- * from options.txt (troubleshooting). Each save writes them all. */
+/* settings.txt in the saves folder: the menu's settings ("scale N", "wide auto|off|16:9|16:10|18:9|20:9",
+ * "touch_size P", "touch_opacity P"), kept apart from options.txt (troubleshooting). Each save writes them all. */
 static int settings_scale;   /* 0: none chosen, the screen decides */
+static int settings_wide = WIDE_AUTO;
+static const char *const wide_names[WIDE_CHOICES] = {"auto", "off", "16:9", "16:10", "18:9", "20:9"};
 
 static void settings_load(void) {
   char path[1200]; snprintf(path, sizeof path, "%s/settings.txt", save_dir);
@@ -479,6 +517,9 @@ static void settings_load(void) {
   if (!f) return;
   while (fgets(line, sizeof line, f)) {
     if (sscanf(line, "scale %d", &v) == 1 && v >= 1 && v <= 8) settings_scale = v;
+    char word[16];
+    if (sscanf(line, "wide %15s", word) == 1)
+      for (int i = 0; i < WIDE_CHOICES; i++) if (!strcmp(word, wide_names[i])) settings_wide = i;
     if (sscanf(line, "touch_size %d", &v) == 1 && v >= 50 && v <= 150) overlay_touch_size = v;
     if (sscanf(line, "touch_opacity %d", &v) == 1 && v >= 10 && v <= 100) overlay_touch_alpha = v;
   }
@@ -490,6 +531,7 @@ static void settings_save(void) {
   FILE *f = fopen(path, "w");
   if (!f) return;
   if (settings_scale) fprintf(f, "scale %d\n", settings_scale);
+  fprintf(f, "wide %s\n", wide_names[settings_wide]);
   fprintf(f, "touch_size %d\ntouch_opacity %d\n", overlay_touch_size, overlay_touch_alpha);
   fclose(f);
 }
@@ -635,7 +677,8 @@ typedef struct { char magic[8], version[40]; int64_t disc_size, state_size; } Re
 static void resume_header(ResumeHeader *h, size_t state_size) {
   memset(h, 0, sizeof *h);
   memcpy(h->magic, "HPRESUME", 8);
-  snprintf(h->version, sizeof h->version, "%s", HORIZON_VERSION);
+  if (wide_width) snprintf(h->version, sizeof h->version, "%s W%d", HORIZON_VERSION, wide_width);   /* another core's state */
+  else snprintf(h->version, sizeof h->version, "%s", HORIZON_VERSION);
   h->disc_size = embedded_size; h->state_size = (int64_t)state_size;
 }
 
@@ -1064,7 +1107,25 @@ int main(int argc, char **argv) {
 #endif
 #endif
   SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
-  int win_h = disp_h * 3 / 4, win_w = win_h * 4 / 3;
+  settings_load();
+  { /* the wide picture: the menu's shape (AUTO: this screen's, or the window asked for), unless options.txt or --set
+     * gives the core's options themselves */
+    int sw = dm.w, sh = dm.h;
+#ifndef __ANDROID__
+    if (force_w > 0 && force_h > 0) { sw = force_w; sh = force_h; }
+#endif
+    wide_width = wide_width_for(settings_wide, sw, sh);
+    const char *on = get_option("swanstation_GPU_HorizonWide"), *width = get_option("swanstation_GPU_HorizonWideWidth");
+    if (!on) set_option("swanstation_GPU_HorizonWide", wide_width ? "true" : "false");
+    else if (strcmp(on, "true")) wide_width = 0;
+    else if (width) wide_width = atoi(width);
+    else if (!wide_width) wide_width = 426;
+    snprintf(wide_text, sizeof wide_text, "%d", wide_width);
+    if (!width && wide_width) set_option("swanstation_GPU_HorizonWideWidth", wide_text);
+    menu_set_wide(settings_wide);
+    SDL_Log("picture: %s, %s", wide_names[settings_wide], wide_width ? wide_text : "4:3");
+  }
+  int win_h = disp_h * 3 / 4, win_w = wide_width ? win_h * wide_width / 240 : win_h * 4 / 3;
   Uint32 flags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI;
 #ifdef __ANDROID__
   flags = SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN | SDL_WINDOW_ALLOW_HIGHDPI;   /* the whole screen, landscape */
@@ -1090,9 +1151,17 @@ int main(int argc, char **argv) {
 #else
   const int max_scale = 8;
 #endif
-  settings_load();
+  int scale_cap = 8;   /* the wide picture's video memory is 1024 x 1024 times the scale: what the GPU can hold */
+  if (wide_width) {
+    typedef void (APIENTRY *p_GetIntegerv)(GLenum, GLint *);
+    p_GetIntegerv gi = (p_GetIntegerv)SDL_GL_GetProcAddress("glGetIntegerv");
+    GLint max_tex = 0; if (gi) gi(GL_MAX_TEXTURE_SIZE, &max_tex);
+    if (max_tex >= 1024) scale_cap = max_tex / 1024;
+    SDL_Log("picture: largest texture %d, scale up to %d", (int)max_tex, scale_cap);
+  }
   if (!scale) scale = settings_scale;   /* the menu's choice */
   if (!scale) { scale = (disp_h + 239) / 240; if (scale < 2) scale = 2; if (scale > max_scale) scale = max_scale; }
+  if (scale > scale_cap) scale = scale_cap;
   snprintf(scale_text, sizeof scale_text, "%d", scale);
   static const char *fixed[][2] = {
     {"swanstation_BIOS_PathNTSCU", "openbios.bin"}, {"swanstation_BIOS_PathNTSCJ", "openbios.bin"},
@@ -1101,8 +1170,8 @@ int main(int argc, char **argv) {
     {"swanstation_GPU_Renderer", "OpenGL"}, {"swanstation_GPU_TrueColor", "false"},
     {"swanstation_MemoryCards_Card1Type", "Libretro"}, {"swanstation_MemoryCards_Card2Type", "None"},
     {"swanstation_Display_AspectRatio", "4:3"},
-    /* the CD at 8x reads and 10x seeks: loads take half the time (the core keeps music and movie sound at 1x) */
-    {"swanstation_CDROM_ReadSpeedup", "4"}, {"swanstation_CDROM_SeekSpeedup", "10"},
+    /* the CD at its fastest, 20x reads and instant seeks: the shortest loads (the core keeps music and movie sound at 1x) */
+    {"swanstation_CDROM_ReadSpeedup", "10"}, {"swanstation_CDROM_SeekSpeedup", "0"},
   };
   for (int i = (int)(sizeof fixed / sizeof *fixed) - 1; i >= 0; i--) {
     bool overridden = false;
@@ -1115,7 +1184,8 @@ int main(int argc, char **argv) {
 #else
     static const int scales[] = {1, 2, 3, 4, 6, 8};
 #endif
-    menu_set_scales(scales, (int)(sizeof scales / sizeof *scales), scale);
+    int n = 0; while (n < (int)(sizeof scales / sizeof *scales) && scales[n] <= scale_cap) n++;
+    menu_set_scales(scales, n, scale);
   }
   bool scale_set = false;
   for (int j = 0; j < opt_count; j++) if (!strcmp(opt_key[j], "swanstation_GPU_ResolutionScale")) scale_set = true;
@@ -1224,6 +1294,7 @@ int main(int argc, char **argv) {
           settings_scale = menu_scale; settings_save();
         }
         else if (a == MENU_TOUCHPAD) settings_save();
+        else if (a == MENU_WIDE) { settings_wide = menu_wide; settings_save(); }   /* from the next start */
         else if (a == MENU_EXPORT || a == MENU_IMPORT) card_action(a);
         else if (a == MENU_UPDATE) {   /* the website, where the patcher makes the new version from the player's disc */
           if (SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN) SDL_MinimizeWindow(window);

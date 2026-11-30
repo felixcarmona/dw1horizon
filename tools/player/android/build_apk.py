@@ -101,7 +101,7 @@ def main():
 
     # native: the core, the host (libmain.so) and SDL (libSDL2.so)
     bios = a.openbios or player_build.build_openbios(work, a.jobs)
-    sw = player_build.checkout(*player_build.SWANSTATION, os.path.join(work, 'swanstation'))
+    sw = player_build.checkout_swanstation(work)
     ndk_cmake(ndk, sw, os.path.join(work, 'core'), a.jobs)
     core = player_build.find(os.path.join(work, 'core'), {'swanstation_libretro_android.so'})
     host = os.path.join(work, 'host')

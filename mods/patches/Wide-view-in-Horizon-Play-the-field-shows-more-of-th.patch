@@ -1,0 +1,1881 @@
+From f11b0e371399296af60cc318952dfeca2de09522 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 29 Nov 2026 23:37:46 +0000
+Subject: [PATCH] Wide view in Horizon Play: the field shows more of the
+ screen's background at the device's aspect ratio
+
+Horizon Play's emulator core can offer a wider picture: 1024x1024 of video memory, a display width of
+its own and texture pages below line 512. The game asks for it once at boot with a GPU info request
+that a console and every other emulator answer with no (modWideDetect), and then nothing changes:
+MOD_SCREEN_W stays 320 and every path below is the one it was.
+
+With the wide picture (MOD_WIDE_W, 320..544 pixels by 240):
+- the two frame buffers sit at (0,512) and (0,752), MOD_SCREEN_W wide;
+- every tile of a screen's background is kept in video memory (modWideTileSlot), so the camera window
+  is the whole map and nothing is streamed while walking;
+- the camera limits, the on-screen tests and the conversions from projected to screen coordinates use
+  MOD_SCREEN_W and MOD_SCREEN_HALF instead of 320 and 160 (field, battle, tournament, VS, fishing and
+  the two door overlays);
+- a map narrower than the picture stays centred, with black at its sides;
+- the clock goes to the left edge and the care bars and the shop plate to the right one; fades, mist,
+  snow, the pause and the popup dimming cover the whole picture; the battle HUD (commands, HP and MP,
+  finisher gauge, in field battles, the tournament and VS) is anchored to the edges; menus stay in the middle.
+---
+ include/dw/enemy_bars.h |  15 +--
+ include/dw/mod_wide.h   |  26 ++++++
+ src/btl/battle_effect.c |  15 +--
+ src/btl/battle_hud.c    |  31 ++++---
+ src/btl/battle_main.c   |   3 +-
+ src/btl/command_menu.c  |   5 +-
+ src/btl/command_shout.c |   9 +-
+ src/dooa/dooa.c         |   5 +-
+ src/eab/eab.c           |   5 +-
+ src/evl/evl.c           |   3 +-
+ src/fish/fish.c         |   5 +-
+ src/main/btl.c          |   9 +-
+ src/main/bubble.c       |   7 +-
+ src/main/clock.c        |   5 +-
+ src/main/efe.c          |  11 ++-
+ src/main/fade.c         |   3 +-
+ src/main/game_menu.c    |   9 +-
+ src/main/main.c         |  37 ++++----
+ src/main/map.c          | 199 +++++++++++++++++++++++++++++++---------
+ src/main/mod_qol.c      |   7 +-
+ src/main/overworld.c    |  11 ++-
+ src/main/tamer.c        |   3 +-
+ src/main/tfs_stream.c   |  14 ++-
+ src/main/utils.c        |   3 +-
+ src/main/utils2.c       |   3 +-
+ src/murd/murd.c         |   9 +-
+ src/std/std_effect.c    |  19 ++--
+ src/std/std_hud.c       |  17 ++--
+ src/std/std_main.c      |  15 +--
+ src/std/std_setup.c     |  44 ++++++++-
+ src/trn/trn_slots.c     |   5 +-
+ src/trn2/trn2_slots.c   |   5 +-
+ src/vs/vs_combat.c      |   3 +-
+ src/vs/vs_effect.c      |  15 +--
+ src/vs/vs_hud.c         |  21 +++--
+ src/vs/vs_main.c        |   3 +-
+ 36 files changed, 415 insertions(+), 184 deletions(-)
+ create mode 100644 include/dw/mod_wide.h
+
+diff --git a/include/dw/enemy_bars.h b/include/dw/enemy_bars.h
+index 4cd1dde..659fd6b 100644
+--- a/include/dw/enemy_bars.h
++++ b/include/dw/enemy_bars.h
+@@ -3,6 +3,7 @@
+ 
+ /* Compiled only into BTL: no resident code. Arena and VS show the opponent's
+  * HP in their own top-right panel, so only wild battles draw the head bar. */
++#include <dw/mod_wide.h>
+ #include <dw/btl.h>
+ #include <dw/params.h>
+ #include <dw/mod_options.h>
+@@ -42,12 +43,12 @@ static void renderEnemyHeadHP(DigimonEntity *d, FighterData *fighter)
+ 	if (worldPosToScreenPos(&world, &feet) <= 0) return;
+ 	/* Projection includes the scrolling map offset; HUD packets use centred coordinates,
+ 	 * exactly as renderFleeBubble/getEntityScreenPos convert their projection. */
+-	feet.vx -= 160 - DRAWING_OFFSET_X;
++	feet.vx -= MOD_SCREEN_HALF - DRAWING_OFFSET_X;
+ 	feet.vy -= 120 - DRAWING_OFFSET_Y;
+-	if (feet.vx < -160 || feet.vx >= 160 || feet.vy < -120 || feet.vy >= 120) return;
++	if (feet.vx < -MOD_SCREEN_HALF || feet.vx >= MOD_SCREEN_HALF || feet.vy < -120 || feet.vy >= 120) return;
+ 	world.vy = -DIGI_PARA(d->entity.type).height;
+ 	if (worldPosToScreenPos(&world, &head) <= 0) return;
+-	head.vx -= 160 - DRAWING_OFFSET_X;
++	head.vx -= MOD_SCREEN_HALF - DRAWING_OFFSET_X;
+ 	head.vy -= 120 - DRAWING_OFFSET_Y;
+ 
+ 	/* The original bar's look, shortened: a green outline, the HUD strip inside
+@@ -56,13 +57,13 @@ static void renderEnemyHeadHP(DigimonEntity *d, FighterData *fighter)
+ 	 * loses digits. The group spans x..x+ENEMY_BAR_W+13 and y-10..y+6. */
+ 	x = head.vx - ENEMY_BAR_W / 2;
+ 	y = head.vy - 10; /* three clear pixels between frame and head */
+-	if (x < -159) x = -159;
+-	if (x > 145 - ENEMY_BAR_W) x = 145 - ENEMY_BAR_W;
++	if (x < -159 - MOD_EDGE) x = -159 - MOD_EDGE;
++	if (x > 145 + MOD_EDGE - ENEMY_BAR_W) x = 145 + MOD_EDGE - ENEMY_BAR_W;
+ 	if (y < -108) y = -108;
+ 	if (y > 112) y = 112;
+ 	/* Clear of the portrait/Auto label at left and the partner HP/MP at right. */
+-	if (y < -41 && x < -96) y = -41;
+-	if (y < -65 && x + ENEMY_BAR_W + 14 > 43) y = -65;
++	if (y < -41 && x < -96 - MOD_EDGE) y = -41;
++	if (y < -65 && x + ENEMY_BAR_W + 14 > 43 + MOD_EDGE) y = -65;
+ 
+ 	enemyHPRect(x, y, ENEMY_BAR_W, 1, 10, 180, 10, 7);
+ 	enemyHPRect(x, y + 6, ENEMY_BAR_W, 1, 10, 180, 10, 7);
+diff --git a/include/dw/mod_wide.h b/include/dw/mod_wide.h
+new file mode 100644
+index 0000000..72f3fee
+--- /dev/null
++++ b/include/dw/mod_wide.h
+@@ -0,0 +1,26 @@
++#ifndef DW_MOD_WIDE_H
++#define DW_MOD_WIDE_H
++/*
++ * MOD (wide view): Horizon Play's emulator core can offer a wider picture (docs/player.md): 1024x1024 of
++ * VRAM, a display width of its own and texture pages below line 512. The game asks for it once at boot
++ * (modWideDetect); on a console and on every other emulator the answer is no and nothing changes.
++ * With it the frame buffers sit at (0,512) and (0,752), MOD_SCREEN_W wide, and every tile of a screen's
++ * background stays in VRAM (the window is the whole map: MOD_WIN_COLS x MOD_WIN_ROWS).
++ */
++#include <sys/types.h>
++#include <dw/types.h>
++
++extern int16_t MOD_WIDE_W;	/* 0: the console's 320; else the picture's width */
++extern int16_t MOD_SCREEN_W;	/* 320 or MOD_WIDE_W */
++extern int16_t MOD_SCREEN_HALF;
++extern int8_t MOD_WIN_COLS;	/* the background's tile window in VRAM: 4x3, or the whole map */
++extern int8_t MOD_WIN_ROWS;
++
++#define MOD_EDGE (MOD_SCREEN_HALF - 160)	/* how far each side edge is from the console's: 0 without the wide picture */
++
++void modWideDetect(void);
++void modWideDisplay(void);	/* tells the core the width (after every GPU reset) */
++void modWideWindow(void);	/* MOD_WIN_COLS/ROWS and MAP_TILE_X/Y for the loaded map and its camera */
++void modWideTileSlot(int32_t index, int16_t *x, int16_t *y);
++u_short modWideTPage(int32_t x, int32_t y);
++#endif
+diff --git a/src/btl/battle_effect.c b/src/btl/battle_effect.c
+index 50c5740..4bf92ac 100644
+--- a/src/btl/battle_effect.c
++++ b/src/btl/battle_effect.c
+@@ -30,6 +30,7 @@
+ #include <text/btl/battle_effect.h>
+ 
+ #include "common.h"
++#include <dw/mod_wide.h>
+ 
+ typedef struct {
+ 	int32_t opcode;
+@@ -3221,7 +3222,7 @@ void BTL_renderScreenFade(void)
+ 	SetSemiTrans(p, 1);
+ 	p->tpage = getTPage(1, 2, 832, 256);
+ 	p->clut = getClut(0, 487);
+-	setXY4(p, -ofx, -ofy, 0x140 - ofx, -ofy, -ofx, 0xf0 - ofy, 0x140 - ofx, 0xf0 - ofy);
++	setXY4(p, -ofx, -ofy, MOD_SCREEN_W - ofx, -ofy, -ofx, 0xf0 - ofy, MOD_SCREEN_W - ofx, 0xf0 - ofy);
+ 	setUVWH(p, 0, 0x80, 3, 3);
+ 	setRGB0(p, c, c, c);
+ 	/* MOD (packet budget) */
+@@ -3429,7 +3430,7 @@ void BTL_renderScreenOverlay(void)
+ 		return;
+ 	}
+ 	p = (POLY_F4 *)GsGetWorkBase();
+-	setXYWH(p, -0xa0, -0x78, 320, 240);
++	setXYWH(p, -MOD_SCREEN_HALF, -0x78, MOD_SCREEN_W, 240);
+ 	setRGB0(p, col->red, col->green, col->blue);
+ 	setPolyF4(p);
+ 	setSemiTrans(p, mode >> 2);
+@@ -3724,7 +3725,7 @@ void BTL_drawTMDScreenSpace(void)
+ 	EFE_SCRATCH->m0.t[0] = ((EfeTransform *)((int32_t)EFE_CURRENT_DATA_SEGMENT + 4))->position.vx;
+ 	EFE_SCRATCH->m0.t[1] = ((EfeTransform *)((int32_t)EFE_CURRENT_DATA_SEGMENT + 4))->position.vy;
+ 	EFE_SCRATCH->m0.t[2] = ((EfeTransform *)((int32_t)EFE_CURRENT_DATA_SEGMENT + 4))->position.vz;
+-	EFE_SCRATCH->m0.t[0] += -DRAWING_OFFSET_X + 0xa0;
++	EFE_SCRATCH->m0.t[0] += -DRAWING_OFFSET_X + MOD_SCREEN_HALF;
+ 	EFE_SCRATCH->m0.t[1] += -DRAWING_OFFSET_Y + 0x78;
+ 	TransposeMatrix(&GsWSMATRIX, &EFE_SCRATCH->m2);
+ 	MulMatrix0(&EFE_SCRATCH->m2, &EFE_SCRATCH->m0, &EFE_SCRATCH->m1);
+@@ -4921,7 +4922,7 @@ void BTL_renderParallaxSprites(void)
+ 		if (y < 0) {
+ 			y += 280;
+ 		}
+-		x -= 0xc8;
++		x = (x - 0xc8) * MOD_SCREEN_W / 320; /* MOD (wide view): spread over the picture */
+ 		y -= 0xa0;
+ 		sz = (p->size * p->depth) >> 8;
+ 		setXYWH(prim, x, y, sz, sz);
+@@ -4972,16 +4973,16 @@ void BTL_renderScrollingBackground(void)
+ 	}
+ 
+ 	/* MOD (packet budget): 9 x 11 tiles */
+-	if (!modPacketFits(99 * sizeof(POLY_FT4))) {
++	if (!modPacketFits(9 * (11 + (MOD_EDGE + 15) / 16) * sizeof(POLY_FT4))) { /* MOD (wide view): more columns */
+ 		return;
+ 	}
+ 	model = EFE_DATA_ITERATOR->model;
+ 	prim = (POLY_FT4 *)GsGetWorkBase();
+ 	y0 = (sy & 0x1f) - 0x98;
+ 	for (row = 0; row < 9; row++) {
+-		x0 = (sx & 0x1f) - 0xc0;
++		x0 = (sx & 0x1f) - 0xc0 - MOD_EDGE;
+ 		uy = ((ty + row) % 9) * 11;
+-		for (col = 0; col < 11; col++) {
++		for (col = 0; col < 11 + (MOD_EDGE + 15) / 16; col++) {
+ 			ux = (tx + col) % 11;
+ 			SetPolyFT4(prim);
+ 			SetSemiTrans(prim, 1);
+diff --git a/src/btl/battle_hud.c b/src/btl/battle_hud.c
+index 5ac540f..f8bc440 100644
+--- a/src/btl/battle_hud.c
++++ b/src/btl/battle_hud.c
+@@ -1,3 +1,4 @@
++#include <dw/mod_wide.h>
+ #include <string.h>
+ 
+ #include <inline_n.h>
+@@ -287,7 +288,7 @@ void BTL_drawHoveredCommandName(void)
+ 		drawString(BTL_COMMAND_NAMES[cmd - 1], 0, 0xd8);
+ 	}
+ 
+-	renderString(0, -0x8c, -0x42, 0x90, 0xc, 0, 0xd8, 7, 1);
++	renderString(0, -0x8c - MOD_EDGE, -0x42, 0x90, 0xc, 0, 0xd8, 7, 1);
+ }
+ 
+ void BTL_initializeFinisherChargeup(void)
+@@ -311,14 +312,14 @@ void BTL_initializeFinisherChargeup(void)
+ 	gte_ldv0(&v);
+ 	gte_rtps();
+ 	gte_stsxy((int32_t *)BTL_FINISHER_CHARGEUP_POS);
+-	BTL_FINISHER_CHARGEUP_POS[0] = (int16_t)BTL_FINISHER_CHARGEUP_POS[0] - (0xb7 - DRAWING_OFFSET_X);
++	BTL_FINISHER_CHARGEUP_POS[0] = (int16_t)BTL_FINISHER_CHARGEUP_POS[0] - (MOD_SCREEN_HALF + 0x17 - DRAWING_OFFSET_X);
+ 	BTL_FINISHER_CHARGEUP_POS[1] = (int16_t)BTL_FINISHER_CHARGEUP_POS[1] - (0x8c - DRAWING_OFFSET_Y);
+-	if (BTL_FINISHER_CHARGEUP_POS[0] >= 0x65) {
+-		BTL_FINISHER_CHARGEUP_POS[0] = 0x64;
++	if (BTL_FINISHER_CHARGEUP_POS[0] >= 0x65 + MOD_EDGE) {
++		BTL_FINISHER_CHARGEUP_POS[0] = 0x64 + MOD_EDGE;
+ 	}
+ 
+-	if (BTL_FINISHER_CHARGEUP_POS[0] < -0x64) {
+-		BTL_FINISHER_CHARGEUP_POS[0] = -0x64;
++	if (BTL_FINISHER_CHARGEUP_POS[0] < -0x64 - MOD_EDGE) {
++		BTL_FINISHER_CHARGEUP_POS[0] = -0x64 - MOD_EDGE;
+ 	}
+ 
+ 	if (BTL_FINISHER_CHARGEUP_POS[1] >= 0x65) {
+@@ -433,11 +434,11 @@ void BTL_addDeathCountdown(Entity *entity)
+ 	BTL_DEATH_COUNTDOWN.data.timer = 0;
+ 	BTL_DEATH_COUNTDOWN.data.step = 0;
+ 	getEntityScreenPos(entity, 1, &pos);
+-	if (pos.vx >= 0x8d) {
+-		pos.vx = 0x8c;
++	if (pos.vx >= 0x8d + MOD_EDGE) {
++		pos.vx = 0x8c + MOD_EDGE;
+ 	}
+-	if (pos.vx < -0x8c) {
+-		pos.vx = -0x8c;
++	if (pos.vx < -0x8c - MOD_EDGE) {
++		pos.vx = -0x8c - MOD_EDGE;
+ 	}
+ 	if (pos.vy >= 0x65) {
+ 		pos.vy = 0x64;
+@@ -1381,7 +1382,7 @@ void BTL_renderFinisherReadyIcon(void)
+ 	}
+ 
+ 	setUVWH(prim, 0x80, 0x88, BTL_FINISHER_LABEL[1], 9);
+-	setXYWH(prim, BTL_FINISHER_LABEL[0], -0x4b, BTL_FINISHER_LABEL[1], 9);
++	setXYWH(prim, BTL_FINISHER_LABEL[0] + MOD_EDGE, -0x4b, BTL_FINISHER_LABEL[1], 9);
+ 	AddPrim(ACTIVE_ORDERING_TABLE->org + 0xa, prim++);
+ 	GsSetWorkBase((PACKET *)prim);
+ 
+@@ -1393,7 +1394,7 @@ void BTL_renderFinisherReadyIcon(void)
+ 	}
+ 
+ 	setWH(&box, BTL_FINISHER_LABEL[3], 0xb);
+-	box.x = BTL_FINISHER_LABEL[2];
++	box.x = BTL_FINISHER_LABEL[2] + MOD_EDGE;
+ 	box.y = -0x4c;
+ 	GsSortBoxFill(&box, ACTIVE_ORDERING_TABLE, 0xa);
+ }
+@@ -1413,7 +1414,7 @@ void BTL_renderFinisherGaugeSegment(int16_t i, int16_t idx)
+ 	}
+ 
+ 	setUVWH(prim, BTL_FINISHER_SEGMENT_U[i], 0x9d, BTL_FINISHER_SEGMENT_W[i], 15);
+-	setXYWH(prim, BTL_FINISHER_SEGMENT_X[i] + 0x37, -0x4f, BTL_FINISHER_SEGMENT_W[i], 15);
++	setXYWH(prim, BTL_FINISHER_SEGMENT_X[i] + 0x37 + MOD_EDGE, -0x4f, BTL_FINISHER_SEGMENT_W[i], 15);
+ 	AddPrim(ACTIVE_ORDERING_TABLE->org + 0xa, prim++);
+ 	GsSetWorkBase((PACKET *)prim);
+ }
+@@ -1502,12 +1503,12 @@ void BTL_renderPartnerStatusBars(int16_t idx)
+ 	for (bar = 0; bar < 2; bar++) {
+ 		p = &BTL_STATUS_BAR_SPRITES[(bar * 3) + 2];
+ 		if (bar == 0) {
+-			x0 = BTL_STATUS_BAR_X[BTL_HP_BAR_STEP];
++			x0 = BTL_STATUS_BAR_X[BTL_HP_BAR_STEP] + MOD_EDGE;
+ 			y0 = -0x64;
+ 			cur = PARTNER_ENTITY.digimonEntity.stats.current.currentHP;
+ 			fill = *hpPtr * 50 / maxHp;
+ 		} else {
+-			x0 = BTL_STATUS_BAR_X[BTL_MP_BAR_STEP];
++			x0 = BTL_STATUS_BAR_X[BTL_MP_BAR_STEP] + MOD_EDGE;
+ 			y0 = -0x58;
+ 			cur = PARTNER_ENTITY.digimonEntity.stats.current.currentMP;
+ 			fill = *mpPtr * 50 / maxMp;
+diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
+index bf3e087..e4d0cc4 100644
+--- a/src/btl/battle_main.c
++++ b/src/btl/battle_main.c
+@@ -1,3 +1,4 @@
++#include <dw/mod_wide.h>
+ #include <dw/mod_hard.h>
+ 
+ static int32_t BTL_HARD_ZERO_DAMAGE __attribute__((section(".bss.hard_zero")));
+@@ -1901,7 +1902,7 @@ static int32_t modChallengeBattle(void)
+ 
+ int32_t BTL_battleMain(void)
+ {
+-	COMBAT_AREA_X = 0xa0 - DRAWING_OFFSET_X;
++	COMBAT_AREA_X = MOD_SCREEN_HALF - DRAWING_OFFSET_X;
+ 	COMBAT_AREA_Y = 0x78 - DRAWING_OFFSET_Y;
+ 	int32_t timeLimit; /* MOD (timed battle) */
+ 	int32_t timedOut;
+diff --git a/src/btl/command_menu.c b/src/btl/command_menu.c
+index 87890c4..381ce86 100644
+--- a/src/btl/command_menu.c
++++ b/src/btl/command_menu.c
+@@ -1,3 +1,4 @@
++#include <dw/mod_wide.h>
+ #include <libgpu.h>
+ #include <libgs.h>
+ 
+@@ -125,7 +126,7 @@ int16_t arg0;
+ 	int16_t base;
+ 	int16_t count;
+ 
+-	base = ((COMBAT_DATA_PTR->player.numCommands[0] - 1) * 0xe) - 0x8c;
++	base = ((COMBAT_DATA_PTR->player.numCommands[0] - 1) * 0xe) - 0x8c - MOD_EDGE;
+ 	if (GAME_STATE == 1) {
+ 		BTL_drawHoveredCommandName();
+ 	}
+@@ -207,7 +208,7 @@ int16_t arg0;
+ 		} else {
+ 			width = 0xe;
+ 		}
+-		setXY4(prim, rowY - 0x8f, BTL_COMMAND_MENU_X, (rowY - 0x8f) + width, BTL_COMMAND_MENU_X, rowY - 0x8f, BTL_COMMAND_MENU_Y, (rowY - 0x8f) + width, BTL_COMMAND_MENU_Y);
++		setXY4(prim, rowY - 0x8f - MOD_EDGE, BTL_COMMAND_MENU_X, (rowY - 0x8f - MOD_EDGE) + width, BTL_COMMAND_MENU_X, rowY - 0x8f - MOD_EDGE, BTL_COMMAND_MENU_Y, (rowY - 0x8f - MOD_EDGE) + width, BTL_COMMAND_MENU_Y);
+ 		AddPrim(ACTIVE_ORDERING_TABLE->org + 7, prim++);
+ 	}
+ 
+diff --git a/src/btl/command_shout.c b/src/btl/command_shout.c
+index b195d7f..efba291 100644
+--- a/src/btl/command_shout.c
++++ b/src/btl/command_shout.c
+@@ -1,3 +1,4 @@
++#include <dw/mod_wide.h>
+ #include <string.h>
+ 
+ #include <libgpu.h>
+@@ -76,12 +77,12 @@ void BTL_drawCommandShout(uint32_t command)
+ #else
+ 	BTL_COMMAND_SHOUT.width = length * 12;
+ #endif
+-	if ((screenPos.vx - (BTL_COMMAND_SHOUT.width / 2)) < -140) {
+-		screenPos.vx = (BTL_COMMAND_SHOUT.width / 2) - 140;
++	if ((screenPos.vx - (BTL_COMMAND_SHOUT.width / 2)) < -140 - MOD_EDGE) {
++		screenPos.vx = (BTL_COMMAND_SHOUT.width / 2) - 140 - MOD_EDGE;
+ 	}
+ 
+-	if ((screenPos.vx + (BTL_COMMAND_SHOUT.width / 2)) >= 141) {
+-		screenPos.vx = 140 - (BTL_COMMAND_SHOUT.width / 2);
++	if ((screenPos.vx + (BTL_COMMAND_SHOUT.width / 2)) >= 141 + MOD_EDGE) {
++		screenPos.vx = 140 + MOD_EDGE - (BTL_COMMAND_SHOUT.width / 2);
+ 	}
+ 
+ 	if (screenPos.vy < -100) {
+diff --git a/src/dooa/dooa.c b/src/dooa/dooa.c
+index 6f30512..00aeb0d 100644
+--- a/src/dooa/dooa.c
++++ b/src/dooa/dooa.c
+@@ -29,6 +29,7 @@
+ #include <dw/utils.h>
+ #include <dw/vecmath.h>
+ #include <dw/world_object.h>
++#include <dw/mod_wide.h>
+ 
+ #define DOOA_MMD_BUFFER		EVO_MMD_ADDR
+ #define DOOA_SHARD_BUFFER	DOOA_SHARD_ADDR
+@@ -899,8 +900,8 @@ int32_t DOOA_renderIrisWindow(Entity *entity, int32_t startFrame, long endFrame,
+ 	top = screen.vy - right;
+ 	bottom = screen.vy + right;
+ 	right = right + ((DVECTOR *)&screen)->vx;
+-	sl = left - (0xa0 - DRAWING_OFFSET_X);
+-	sr = right - (0xa0 - DRAWING_OFFSET_X);
++	sl = left - (MOD_SCREEN_HALF - DRAWING_OFFSET_X);
++	sr = right - (MOD_SCREEN_HALF - DRAWING_OFFSET_X);
+ 	st = top - (0x78 - DRAWING_OFFSET_Y);
+ 	sb = bottom - (0x78 - DRAWING_OFFSET_Y);
+ 	thickness = lerp(4, 1, 0x1860, 0, radius);
+diff --git a/src/eab/eab.c b/src/eab/eab.c
+index 3f9638c..306e0bb 100644
+--- a/src/eab/eab.c
++++ b/src/eab/eab.c
+@@ -1,3 +1,4 @@
++#include <dw/mod_wide.h>
+ #include <libgpu.h>
+ #include <libgs.h>
+ #include <libgte.h>
+@@ -482,7 +483,7 @@ void EAB_renderFlash(VECTOR *color)
+ 	SetSemiTrans(prim, 1);
+ 	prim->tpage = getTPage(1, 2, 832, 256);
+ 	prim->clut = getClut(0, 487);
+-	setXYWH(prim, -0xa0, -0x78, 320, 240);
++	setXYWH(prim, -MOD_SCREEN_HALF, -0x78, MOD_SCREEN_W, 240);
+ 	setUVWH(prim, 0, 0x80, 3, 3);
+ 	setRGB0(prim, color->vx, color->vy, color->vz);
+ 	AddPrim(ACTIVE_ORDERING_TABLE->org + depth, prim);
+@@ -551,7 +552,7 @@ void EAB_renderBackdrop(VECTOR *color)
+ 	SetSemiTrans(prim, 1);
+ 	prim->tpage = getTPage(1, 2, 832, 256);
+ 	prim->clut = getClut(0, 487);
+-	setXY4(prim, -DRAWING_OFFSET_X, -DRAWING_OFFSET_Y, 0x140 - DRAWING_OFFSET_X, -DRAWING_OFFSET_Y, -DRAWING_OFFSET_X, 0xf0 - DRAWING_OFFSET_Y, 0x140 - DRAWING_OFFSET_X, 0xf0 - DRAWING_OFFSET_Y);
++	setXY4(prim, -DRAWING_OFFSET_X, -DRAWING_OFFSET_Y, MOD_SCREEN_W - DRAWING_OFFSET_X, -DRAWING_OFFSET_Y, -DRAWING_OFFSET_X, 0xf0 - DRAWING_OFFSET_Y, MOD_SCREEN_W - DRAWING_OFFSET_X, 0xf0 - DRAWING_OFFSET_Y);
+ 	setUVWH(prim, 0, 0x80, 3, 3);
+ 	setRGB0(prim, color->vx, color->vy, color->vz);
+ 	AddPrim(ACTIVE_ORDERING_TABLE->org + depth, prim);
+diff --git a/src/evl/evl.c b/src/evl/evl.c
+index d2b9fa5..ea3c1dd 100644
+--- a/src/evl/evl.c
++++ b/src/evl/evl.c
+@@ -1,3 +1,4 @@
++#include <dw/mod_wide.h>
+ #include <stdlib.h>
+ 
+ #include <libgpu.h>
+@@ -829,7 +830,7 @@ void EVL_updateEvoCamera(Entity *entity, int32_t unused, int32_t frame)
+ 			GS_VIEWPOINT.vry = lerp(EVL_D_800688E8.vry, viewRef.vy, start, mid, frame);
+ 			GS_VIEWPOINT.vrz = lerp(EVL_D_800688E8.vrz, viewRef.vz, start, mid, frame);
+ 			GS_VIEWPOINT.rz = 0;
+-			DRAWING_OFFSET_X = lerp(MAIN_D_801351E4, 0xa0, start, mid, frame);
++			DRAWING_OFFSET_X = lerp(MAIN_D_801351E4, MOD_SCREEN_HALF, start, mid, frame);
+ 			DRAWING_OFFSET_Y = lerp(MAIN_D_801351E8, 0x78, start, mid, frame);
+ 		} else if (frame <= end) {
+ 			GS_VIEWPOINT.vpx = lerp(EVL_D_800688E8.vpx, viewPos.vx, mid, end, frame);
+diff --git a/src/fish/fish.c b/src/fish/fish.c
+index ee5df98..b4e7d5a 100644
+--- a/src/fish/fish.c
++++ b/src/fish/fish.c
+@@ -28,6 +28,7 @@
+ #include <dw/ui.h>
+ #include <dw/version.h>
+ #include <text/fish/fish.h>
++#include <dw/mod_wide.h>
+ 
+ #define FISH_SCRATCH		((FishScratch *)getScratchAddr(0))
+ 
+@@ -1519,7 +1520,7 @@ int32_t FISH_showTextBox(char *line0, char *line1, char *line2, char *line3, VEC
+ 
+ 	getEntityScreenPos(ENTITY_TABLE[0], 1, &pos);
+ 
+-	setRECT(&view->box.startPos, -DRAWING_OFFSET_X + 0xa0, -DRAWING_OFFSET_Y + 0x78, 1, 1);
++	setRECT(&view->box.startPos, -DRAWING_OFFSET_X + MOD_SCREEN_HALF, -DRAWING_OFFSET_Y + 0x78, 1, 1);
+ 	setRECT(&view->box.finalPos, -0x82, 0x2a, 0x106, 0x3b);
+ 
+ 	view->box.boxId = 2;
+@@ -4668,7 +4669,7 @@ void FISH_enableCameraControl(void)
+ {
+ 	FISH_applySavedCameraScroll();
+ 	MAIN_D_801351DC[2] = 1;
+-	MAIN_D_801351DC[0] = -DRAWING_OFFSET_X + 0xa0;
++	MAIN_D_801351DC[0] = -DRAWING_OFFSET_X + MOD_SCREEN_HALF;
+ 	MAIN_D_801351DC[1] = -DRAWING_OFFSET_Y + 0x78;
+ }
+ 
+diff --git a/src/main/btl.c b/src/main/btl.c
+index 61c61c5..b381bfe 100644
+--- a/src/main/btl.c
++++ b/src/main/btl.c
+@@ -29,6 +29,7 @@
+ #include <dw/world_object.h>
+ #include <dw/mod_battle.h>
+ #include <dw/screen.h>
++#include <dw/mod_wide.h>
+ 
+ #define BTL_FINISHER_TIM	((char *)BATTLE_FINISHER_TIM_ADDR)
+ #define BTL_FINISHER_MODEL	((char *)BATTLE_FINISHER_MODEL_ADDR)
+@@ -921,9 +922,9 @@ void modStrengthMarks(void)
+ 		world.vy = -DIGI_PARA(d->entity.type).height;
+ 		world.vz = d->entity.posData->location.vz;
+ 		if (worldPosToScreenPos(&world, &head) <= 0) continue;
+-		x = head.vx - (160 - DRAWING_OFFSET_X) - 5;
++		x = head.vx - (MOD_SCREEN_HALF - DRAWING_OFFSET_X) - 5;
+ 		y = head.vy - (120 - DRAWING_OFFSET_Y) - 14;
+-		if (x < -160 || x > 148 || y < -120 || y > 108) continue; /* the head is off the screen */
++		if (x < -MOD_SCREEN_HALF || x > MOD_SCREEN_HALF - 12 || y < -120 || y > 108) continue; /* the head is off the screen */
+ 		strengthSkull(x, y);
+ 	}
+ }
+@@ -964,7 +965,7 @@ void renderFleeBubble(int32_t instanceId)
+ 		sc = sc * FLEE_BUBBLE_SCALE[(FLEE_BUBBLE_DATA[instanceId - 2].frame - 5) % 10] / 100;
+ 	}
+ 
+-	sx = (int16_t)screen.vx - (0xa0 - DRAWING_OFFSET_X);
++	sx = (int16_t)screen.vx - (MOD_SCREEN_HALF - DRAWING_OFFSET_X);
+ 	sy = screen.vy - (0x78 - DRAWING_OFFSET_Y);
+ 	if (sx < -0x8c) {
+ 		sx = -0x8c;
+@@ -999,7 +1000,7 @@ void renderFleeBubble(int32_t instanceId)
+ 	gte_ldv0(&pos);
+ 	gte_rtps();
+ 	gte_stsxy(&screen);
+-	screen.vx = (int16_t)screen.vx - (0xa0 - DRAWING_OFFSET_X);
++	screen.vx = (int16_t)screen.vx - (MOD_SCREEN_HALF - DRAWING_OFFSET_X);
+ 	screen.vy = screen.vy - (0x78 - DRAWING_OFFSET_Y);
+ 	dx = screen.vx - sprite.x;
+ 	dy = screen.vy - sprite.y;
+diff --git a/src/main/bubble.c b/src/main/bubble.c
+index 04f75d4..5ee3911 100644
+--- a/src/main/bubble.c
++++ b/src/main/bubble.c
+@@ -1,3 +1,4 @@
++#include <dw/mod_wide.h>
+ #include <libgs.h>
+ 
+ #include <dw/mod_options.h>
+@@ -834,7 +835,7 @@ static void renderConditionRing(int32_t x, int32_t y, int32_t depth,
+ 		int32_t screenLeft = x + ((left * k) >> 16) + DRAWING_OFFSET_X;
+ 		int32_t screenRight = x + ((right * k) >> 16) + DRAWING_OFFSET_X;
+ 		int32_t inset = 3;
+-		int32_t clockRight = modClockX() + 160 + 50;
++		int32_t clockRight = modClockX() + MOD_SCREEN_HALF + 50;
+ 		/* The sliding clock occupies the upper-left corner, including its
+ 		 * digital plate. Its HUD origin is fixed at 160, independent of the
+ 		 * world camera offset. Keep the group beside those visible pixels. */
+@@ -845,8 +846,8 @@ static void renderConditionRing(int32_t x, int32_t y, int32_t depth,
+ 		}
+ 		if (screenLeft < inset) {
+ 			x += inset - screenLeft;
+-		} else if (screenRight > 317) {
+-			x -= screenRight - 317;
++		} else if (screenRight > MOD_SCREEN_W - 3) {
++			x -= screenRight - (MOD_SCREEN_W - 3);
+ 		}
+ 	}
+ 	/* the bottom row first, then the bigger: drawn first is on top (same
+diff --git a/src/main/clock.c b/src/main/clock.c
+index 9f0ddf5..19ef4b8 100644
+--- a/src/main/clock.c
++++ b/src/main/clock.c
+@@ -1,3 +1,4 @@
++#include <dw/mod_wide.h>
+ #include <libgpu.h>
+ #include <dw/mod_options.h>
+ #include <libgs.h>
+@@ -343,7 +344,7 @@ static void renderDigitalClock(int32_t x, int32_t y)
+ /* MOD (smooth motion): the clock's x this render pass shows (the ring keeps clear of it too) */
+ int32_t modClockX(void)
+ {
+-	return modTickLerp(modSlidePrev[0], CLOCK_OFFSET_X);
++	return modTickLerp(modSlidePrev[0], CLOCK_OFFSET_X) - (MOD_SCREEN_HALF - 160); /* MOD (wide view): at the left edge */
+ }
+ 
+ void renderGameClock(int32_t instanceId)
+@@ -384,7 +385,7 @@ void renderGameClock(int32_t instanceId)
+ 
+ 	renderDigitalClock(x + 6, -46);
+ 
+-	renderStatusBars(modTickLerp(modSlidePrev[1], STATUS_UI_OFFSET_X) + 20);
++	renderStatusBars(modTickLerp(modSlidePrev[1], STATUS_UI_OFFSET_X) + 20 + (MOD_SCREEN_HALF - 160));
+ 	modStrengthMarks();
+ }
+ 
+diff --git a/src/main/efe.c b/src/main/efe.c
+index 9e4c4fc..f786c12 100644
+--- a/src/main/efe.c
++++ b/src/main/efe.c
+@@ -1,3 +1,4 @@
++#include <dw/mod_wide.h>
+ #include <stdlib.h>
+ #include <string.h>
+ 
+@@ -878,7 +879,7 @@ void EFECreateFlash(void)
+ 				offsetY = DRAWING_OFFSET_Y;
+ 			}
+ #endif
+-			data->offsetX = 160 - offsetX;
++			data->offsetX = MOD_SCREEN_HALF - offsetX;
+ 			data->offsetY = 120 - offsetY;
+ 		}
+ 		break;
+@@ -1154,7 +1155,7 @@ void renderParticleFlash(ParticleFlashData *params)
+ 		}
+ 		for (i = 0; i <= cols; i++) {
+ 			px = params->screenPos.vx - sx + cellW * i;
+-			if ((px + cellW < -DRAWING_OFFSET_X) || (-DRAWING_OFFSET_X + 0x140 < px)) {
++			if ((px + cellW < -DRAWING_OFFSET_X) || (-DRAWING_OFFSET_X + MOD_SCREEN_W < px)) {
+ 				continue;
+ 			}
+ 			SetPolyFT4(prim);
+@@ -1194,7 +1195,7 @@ void renderParticleFlash(ParticleFlashData *params)
+ 		}
+ 		for (i = 0; i <= cols; i++) {
+ 			px = params->screenPos.vx + sx - cellW * i;
+-			if ((px < -DRAWING_OFFSET_X) || (-DRAWING_OFFSET_X + 0x140 < px - cellW)) {
++			if ((px < -DRAWING_OFFSET_X) || (-DRAWING_OFFSET_X + MOD_SCREEN_W < px - cellW)) {
+ 				continue;
+ 			}
+ 			SetPolyFT4(prim);
+@@ -1234,7 +1235,7 @@ void renderParticleFlash(ParticleFlashData *params)
+ 		}
+ 		for (i = 0; i <= cols; i++) {
+ 			px = params->screenPos.vx - sx + cellW * i;
+-			if ((px + cellW < -DRAWING_OFFSET_X) || (-DRAWING_OFFSET_X + 0x140 < px)) {
++			if ((px + cellW < -DRAWING_OFFSET_X) || (-DRAWING_OFFSET_X + MOD_SCREEN_W < px)) {
+ 				continue;
+ 			}
+ 			SetPolyFT4(prim);
+@@ -1274,7 +1275,7 @@ void renderParticleFlash(ParticleFlashData *params)
+ 		}
+ 		for (i = 0; i <= cols; i++) {
+ 			px = params->screenPos.vx + sx - cellW * i;
+-			if ((px < -DRAWING_OFFSET_X) || (-DRAWING_OFFSET_X + 0x140 < px - cellW)) {
++			if ((px < -DRAWING_OFFSET_X) || (-DRAWING_OFFSET_X + MOD_SCREEN_W < px - cellW)) {
+ 				continue;
+ 			}
+ 			SetPolyFT4(prim);
+diff --git a/src/main/fade.c b/src/main/fade.c
+index eedb81f..fea6883 100644
+--- a/src/main/fade.c
++++ b/src/main/fade.c
+@@ -5,6 +5,7 @@
+ #include <dw/version.h>
+ 
+ #include "common.h"
++#include <dw/mod_wide.h>
+ 
+ int16_t FADE_DATA;
+ int16_t FADE_IN_TARGET;
+@@ -167,7 +168,7 @@ void renderFade(uint8_t progress)
+ 	SetSemiTrans(prim, 1);
+ 	prim->tpage = GetTPage(0, FADE_MODE, 896, 448);
+ 	prim->clut = GetClut(256, 502);
+-	setPosDataPolyFT4(prim, -160, -120, 320, 240);
++	setPosDataPolyFT4(prim, -MOD_SCREEN_HALF, -120, MOD_SCREEN_W, 240); /* MOD (wide view) */
+ 	setUVDataPolyFT4(prim, 250, 509, 2, 2);
+ 	
+ 	setRGB0(prim, progress, progress, progress);
+diff --git a/src/main/game_menu.c b/src/main/game_menu.c
+index 0c07b80..5507120 100644
+--- a/src/main/game_menu.c
++++ b/src/main/game_menu.c
+@@ -1,3 +1,4 @@
++#include <dw/mod_wide.h>
+ #include <stdio.h>
+ #include <string.h>
+ 
+@@ -2244,8 +2245,8 @@ static void renderMenuVitals(void)
+ 		mpv = 0;
+ 	if (mpv > maxMp)
+ 		mpv = maxMp;
+-	renderVitalsBattleBar(0x24, -0x64, 0, hp, maxHp);
+-	renderVitalsBattleBar(0x24, -0x58, 1, mpv, maxMp);
++	renderVitalsBattleBar(0x24 + MOD_EDGE, -0x64, 0, hp, maxHp);
++	renderVitalsBattleBar(0x24 + MOD_EDGE, -0x58, 1, mpv, maxMp);
+ }
+ 
+ void renderGameMenu(void)
+@@ -6203,8 +6204,8 @@ static __attribute__((noinline)) void chartCardRender(int32_t target)
+ 	renderBorderBox(18, 26, 283, 189, 0xffebaa, 0xffebaa, 44, 62, 74, 2);
+ 	/* All chart/menu/tabs use OT >=4. OT3 is after the field and before OT2.
+ 	 * PSX average-black plus a small subtraction approximates 40% brightness. */
+-	renderBox(-160, -120, 320, 240, 12, 12, 12, 3, 3);
+-	renderBox(-160, -120, 320, 240, 0, 0, 0, 1, 3);
++	renderBox(-MOD_SCREEN_HALF, -120, MOD_SCREEN_W, 240, 12, 12, 12, 3, 3);
++	renderBox(-MOD_SCREEN_HALF, -120, MOD_SCREEN_W, 240, 0, 0, 0, 1, 3);
+ }
+ 
+ /* the detail closed: the overview's rows of the text area are drawn again */
+diff --git a/src/main/main.c b/src/main/main.c
+index 098199d..0bd8276 100644
+--- a/src/main/main.c
++++ b/src/main/main.c
+@@ -38,6 +38,7 @@ int VSyncCallbacks(int slot, void (*callback)(void));
+ #include <dw/params.h>
+ #include <dw/partner.h>
+ #include <dw/memmap.h>
++#include <dw/mod_wide.h>
+ #include <dw/species.h>
+ #include <dw/tamer.h>
+ #include <dw/tournament.h> /* MOD (classic and Horizon medals) */
+@@ -3460,6 +3461,7 @@ int32_t main(void)
+ 	ResetCallback();
+ 	ResetGraph(0);
+ 	SetGraphDebug(0);
++	modWideDetect(); /* MOD (wide view) */
+ 	initializeFramebuffer();
+ 	PadInit(0);
+ 	VSyncCallbacks(6, mixEvolutionInput);
+@@ -3687,11 +3689,25 @@ void initializeFramebuffer(void)
+ #endif
+ 
+ 	SetDispMask(0);
++	if (MOD_WIDE_W) { /* MOD (wide view): the frame buffers below line 512, as wide as the picture */
++		extern uint8_t GEnv[];
++
++		GsInitGraph(MOD_WIDE_W, 240, 4, 0, 0);
++		*(int16_t *)(GEnv + 6) = 1024; /* libgpu clips drawing areas to the VRAM it found */
++		GsDefDispBuff(0, 512, 0, 752);
++		setRECT(&rect, 0, 512, MOD_WIDE_W, 480);
++		ClearImage(&rect, 0, 0, 0);
++		modWideDisplay();
++		ofs0.vx = ofs1.vx = MOD_SCREEN_HALF;
++		ofs0.vy += 512;
++		ofs1.vy += 512;
++	} else {
+ 	GsInitGraph(320, 240, 4, 0, 0);
+ 	GsDefDispBuff(0, 0, 0, 240);
+ 
+ 	setRECT(&rect, 0, 0, 320, 480);
+ 	ClearImage(&rect, 0, 0, 0);
++	}
+ 
+ 	GS_ORDERING_TABLE[0].length = 12;
+ 	GS_ORDERING_TABLE[0].org = GS_OT_TAGS_0;
+@@ -3700,7 +3716,7 @@ void initializeFramebuffer(void)
+ 
+ 	GsInit3D();
+ 
+-	DRAWING_OFFSET_X = 160;
++	DRAWING_OFFSET_X = MOD_SCREEN_HALF;
+ 	DRAWING_OFFSET_Y = 120;
+ 
+ 	SetDrawOffset(&DR_OFFSETS[0], (u_short *)&ofs1);
+@@ -4007,21 +4023,7 @@ void initializeLoadedMap(void)
+ 	setImmortalHour();
+ 	initializeLoadedDrawingOffsets();
+ 
+-	MAP_TILE_X = MAP_TILE_DATA.cameraX / 128;
+-	if (MAP_TILE_DATA.width < 5) {
+-		MAP_TILE_X = 0;
+-	} else if ((MAP_TILE_X + 4) > MAP_TILE_DATA.width) {
+-		MAP_TILE_X -= (int8_t)((MAP_TILE_X + 4) - MAP_TILE_DATA.width);
+-	}
+-	PREV_TILE_X = MAP_TILE_X;
+-
+-	MAP_TILE_Y = MAP_TILE_DATA.cameraY / 128;
+-	if (MAP_TILE_DATA.height < 4) {
+-		MAP_TILE_Y = 0;
+-	} else if ((MAP_TILE_Y + 3) > MAP_TILE_DATA.height) {
+-		MAP_TILE_Y -= (int8_t)((MAP_TILE_Y + 3) - MAP_TILE_DATA.height);
+-	}
+-	PREV_TILE_Y = MAP_TILE_Y;
++	modWideWindow();
+ 
+ 	uploadMapTileImages(MAP_TILE_DATA.tiles, MAP_TILE_X + (MAP_TILE_Y * (int16_t)MAP_TILE_DATA.width));
+ 	updateMinuteHand(HOUR, MINUTE);
+@@ -5060,6 +5062,9 @@ static int32_t modTilesCovered(int32_t ex, int32_t ey, int32_t exCur, int32_t ey
+ 	int32_t hi;
+ 	int32_t cols;
+ 
++	if (MOD_WIDE_W) {
++		return 1; /* MOD (wide view): every tile is in VRAM */
++	}
+ 	cols = MAP_TILE_DATA.width > 3 ? 4 : MAP_TILE_DATA.width;
+ 	lo = MAP_TILE_X * 128;
+ 	hi = lo + cols * 128;
+diff --git a/src/main/map.c b/src/main/map.c
+index dcb5f4b..038b07a 100644
+--- a/src/main/map.c
++++ b/src/main/map.c
+@@ -161,6 +161,7 @@ int32_t addObjectLate(int32_t objectId, int32_t instanceId,
+ 		      void (*tick)(int32_t), void (*lateTick)(int32_t),
+ 		      void (*render)(int32_t));
+ void renderMapName(int32_t instanceId);
++#include <dw/mod_wide.h>
+ void renderSprite(GsSPRITE *sprite, int16_t x, int16_t y, int32_t distance, int32_t width, int32_t height);
+ void setCameraFollowPlayer(void);
+ void setPosDataMapTile(MapTileData *tile, int16_t camX, int16_t camY, POLY_FT4 *prim);
+@@ -3809,10 +3810,10 @@ int32_t isTileOffScreen(int8_t tileX, int8_t tileZ)
+ 	gte_rtps();
+ 	gte_stsxy((long *)&screen);
+ 
+-	screen.vx -= 160 - DRAWING_OFFSET_X;
++	screen.vx -= MOD_SCREEN_HALF - DRAWING_OFFSET_X;
+ 	screen.vy -= 120 - DRAWING_OFFSET_Y;
+ 
+-	if ((screen.vx < -200) || (screen.vx > 200) || (screen.vy < -160) ||
++	if ((screen.vx < -(MOD_SCREEN_HALF + 40)) || (screen.vx > MOD_SCREEN_HALF + 40) || (screen.vy < -160) ||
+ 	    (screen.vy > 160)) {
+ 		return 1;
+ 	}
+@@ -4078,10 +4079,13 @@ int32_t entityIsOffScreen(Entity *entity, int32_t width, int32_t height)
+ 
+ int32_t isOffScreen(DVECTOR *pos, int16_t width, int16_t height)
+ {
+-	if ((pos->vx - (160 - DRAWING_OFFSET_X)) < (-width / 2)) {
++	if (width == 320) {
++		width = MOD_SCREEN_W; /* MOD (wide view): "the screen" is as wide as the picture */
++	}
++	if ((pos->vx - (MOD_SCREEN_HALF - DRAWING_OFFSET_X)) < (-width / 2)) {
+ 		return 1;
+ 	}
+-	if ((pos->vx - (160 - DRAWING_OFFSET_X)) > (width / 2)) {
++	if ((pos->vx - (MOD_SCREEN_HALF - DRAWING_OFFSET_X)) > (width / 2)) {
+ 		return 1;
+ 	}
+ 	if ((pos->vy - (120 - DRAWING_OFFSET_Y)) < (-height / 2)) {
+@@ -4165,13 +4169,13 @@ void renderMap(int32_t arg0)
+ 
+ 	startTile = MAP_TILE_X + ((long)MAP_TILE_Y * MAP_TILE_DATA.width);
+ 	columns = stride = MAP_TILE_DATA.width;
+-	if (stride > 3) {
+-		columns = 4;
++	if (stride > MOD_WIN_COLS) {
++		columns = MOD_WIN_COLS;
+ 	}
+ 
+ 	ot = ACTIVE_ORDERING_TABLE->org;
+ 
+-	for (row = 0; row < 3; row++) {
++	for (row = 0; row < MOD_WIN_ROWS; row++) {
+ 		for (col = 0; col < columns; col++) {
+ 			prim = (POLY_FT4 *)GsGetWorkBase();
+ 			SetPolyFT4(prim);
+@@ -4458,6 +4462,10 @@ void setupMap(void)
+ 			fillTileData(tile, (uint8_t *)NULL,
+ 				     x % 4 * 64 + 768, y % 3 * 128,
+ 				     x * 128, y * 128);
++			if (MOD_WIDE_W) { /* MOD (wide view): a place of its own for every tile */
++				modWideTileSlot(tile - MAP_TILE_DATA.tiles, &tile->texU, &tile->texV);
++				tile->tpage = modWideTPage(tile->texU, tile->texV);
++			}
+ 			if (tile->tileId != -1) {
+ 				MOD_TFS_TILE_SEQ[tile - MAP_TILE_DATA.tiles] = seq++;
+ 			}
+@@ -4467,34 +4475,21 @@ void setupMap(void)
+ 
+ 	modSmoothMapReset();
+ 	MOD_INTERP_MAP_GEN++; /* MOD (fps): no interpolation across a map load */
+-	MAP_TILE_DATA.cameraX = ((MAP_TILE_DATA.width * 128) / 2) - 160;
++	MAP_TILE_DATA.cameraX = ((MAP_TILE_DATA.width * 128) / 2) - MOD_SCREEN_HALF;
+ 	MAP_TILE_DATA.cameraY = ((MAP_TILE_DATA.height * 128) / 2) - 120;
+-	DRAW_OFFSET_LIMIT_X_MAX = MAP_TILE_DATA.cameraX + 160;
+-	DRAW_OFFSET_LIMIT_X_MIN = -(MAP_TILE_DATA.width * 128 - 320 - DRAW_OFFSET_LIMIT_X_MAX);
++	DRAW_OFFSET_LIMIT_X_MAX = MAP_TILE_DATA.cameraX + MOD_SCREEN_HALF;
++	DRAW_OFFSET_LIMIT_X_MIN = -(MAP_TILE_DATA.width * 128 - MOD_SCREEN_W - DRAW_OFFSET_LIMIT_X_MAX);
++	if (MAP_TILE_DATA.width * 128 < MOD_SCREEN_W) { /* MOD (wide view): a map narrower than the picture stays centred */
++		DRAW_OFFSET_LIMIT_X_MAX = DRAW_OFFSET_LIMIT_X_MIN = MOD_SCREEN_HALF;
++	}
+ 	DRAW_OFFSET_LIMIT_Y_MAX = MAP_TILE_DATA.cameraY + 120;
+ 	DRAW_OFFSET_LIMIT_Y_MIN = -(MAP_TILE_DATA.height * 128 - 240 - DRAW_OFFSET_LIMIT_Y_MAX);
+-	PLAYER_OFFSET_X = DRAWING_OFFSET_X = 160;
++	PLAYER_OFFSET_X = DRAWING_OFFSET_X = MOD_SCREEN_HALF;
+ 	PLAYER_OFFSET_Y = DRAWING_OFFSET_Y = 120;
+ 
+ 	initializeDrawingOffsets(MAP_TILE_DATA.tiles);
+ 
+-	MAP_TILE_X = MAP_TILE_DATA.cameraX / 128;
+-	if (MAP_TILE_DATA.width < 5) {
+-		MAP_TILE_X = 0;
+-	} else if ((MAP_TILE_X + 4) > MAP_TILE_DATA.width) {
+-		MAP_TILE_X -= (MAP_TILE_X + 4) - MAP_TILE_DATA.width;
+-	}
+-
+-	PREV_TILE_X = MAP_TILE_X;
+-
+-	MAP_TILE_Y = MAP_TILE_DATA.cameraY / 128;
+-	if (MAP_TILE_DATA.height < 4) {
+-		MAP_TILE_Y = 0;
+-	} else if ((MAP_TILE_Y + 3) > MAP_TILE_DATA.height) {
+-		MAP_TILE_Y -= (MAP_TILE_Y + 3) - MAP_TILE_DATA.height;
+-	}
+-
+-	PREV_TILE_Y = MAP_TILE_Y;
++	modWideWindow();
+ 
+ 	uploadMapTileImages(MAP_TILE_DATA.tiles,
+ 			    MAP_TILE_X + ((long)MAP_TILE_Y * MAP_TILE_DATA.width));
+@@ -4739,11 +4734,14 @@ void initializeDrawingOffsets(MapTileData *tiles)
+ 	PLAYER_OFFSET_X += viewScreen.vx - tamerScreen.vx;
+ 	PLAYER_OFFSET_Y += viewScreen.vy - tamerScreen.vy;
+ 
+-	if (MAP_TILE_DATA.cameraX < 0) {
++	if (MAP_TILE_DATA.width * 128 < MOD_SCREEN_W) {
++		MAP_TILE_DATA.cameraX = (MAP_TILE_DATA.width * 128 - MOD_SCREEN_W) / 2;
++		DRAWING_OFFSET_X = DRAW_OFFSET_LIMIT_X_MAX;
++	} else if (MAP_TILE_DATA.cameraX < 0) {
+ 		MAP_TILE_DATA.cameraX = 0;
+ 		DRAWING_OFFSET_X = DRAW_OFFSET_LIMIT_X_MAX;
+-	} else if (MAP_TILE_DATA.cameraX > ((MAP_TILE_DATA.width * 128) - 320)) {
+-		MAP_TILE_DATA.cameraX = (MAP_TILE_DATA.width * 128) - 320;
++	} else if (MAP_TILE_DATA.cameraX > ((MAP_TILE_DATA.width * 128) - MOD_SCREEN_W)) {
++		MAP_TILE_DATA.cameraX = (MAP_TILE_DATA.width * 128) - MOD_SCREEN_W;
+ 		DRAWING_OFFSET_X = DRAW_OFFSET_LIMIT_X_MIN;
+ 	}
+ 
+@@ -4768,6 +4766,28 @@ void uploadMapTileImages(MapTileData *tiles, int16_t index)
+ 	if (stride > 3) {
+ 		count = 4;
+ 	}
++	if (MOD_WIDE_W) { /* MOD (wide view): every tile of the map, each row in runs of four */
++		int32_t c0;
++
++		for (row = 0; row < MAP_TILE_DATA.height; row++) {
++			for (c0 = 0; c0 < stride; c0 += 4) {
++				count = stride - c0 > 4 ? 4 : stride - c0;
++				tfsStageRow(stride * row + c0, count);
++				for (i = 0; i < count; i++) {
++					setRECT(&rect, tiles[stride * row + c0 + i].texU,
++						tiles[stride * row + c0 + i].texV, 64, 128);
++					if (tiles[stride * row + c0 + i].tileId == -1) {
++						tfsClearTile(&rect);
++					} else {
++						tfsLoadTile(&rect, stride * row + c0 + i);
++					}
++					DrawSync(0);
++				}
++				tfsUnstage();
++			}
++		}
++		return;
++	}
+ 
+ 	/*
+ 	 * MOD (memreclaim): row by row, each row read from the CD in one go
+@@ -4808,7 +4828,7 @@ void unloadMap(void)
+ 	MOD_INTERP_MAP_GEN++; /* MOD (fps) */
+ 	MAP_TILE_DATA.width = MAP_TILE_DATA.height = 0;
+ 	MAP_TILE_DATA.cameraX = MAP_TILE_DATA.cameraY = 0;
+-	DRAWING_OFFSET_X = 160;
++	DRAWING_OFFSET_X = MOD_SCREEN_HALF;
+ 	DRAWING_OFFSET_Y = 120;
+ 
+ 	unloadMapParts();
+@@ -4841,9 +4861,9 @@ static void modCamBattleStep(void)
+ 	MAP_TILE_DATA.cameraX += modCamStep(want.vx - MOD_CAM_SHIFT.vx);
+ 	MAP_TILE_DATA.cameraY += modCamStep(want.vy - MOD_CAM_SHIFT.vy);
+ 	lo = MAP_TILE_X * 128;
+-	hi = (MAP_TILE_X + 4) * 128 - 320;
+-	if (hi > MAP_TILE_DATA.width * 128 - 320) {
+-		hi = MAP_TILE_DATA.width * 128 - 320;
++	hi = (MAP_TILE_X + MOD_WIN_COLS) * 128 - MOD_SCREEN_W;
++	if (hi > MAP_TILE_DATA.width * 128 - MOD_SCREEN_W) {
++		hi = MAP_TILE_DATA.width * 128 - MOD_SCREEN_W;
+ 	}
+ 	if (lo < 0) {
+ 		lo = 0;
+@@ -4860,7 +4880,7 @@ static void modCamBattleStep(void)
+ 		MAP_TILE_DATA.cameraX = hi;
+ 	}
+ 	lo = MAP_TILE_Y * 128;
+-	hi = (MAP_TILE_Y + 3) * 128 - 240;
++	hi = (MAP_TILE_Y + MOD_WIN_ROWS) * 128 - 240;
+ 	if (hi > MAP_TILE_DATA.height * 128 - 240) {
+ 		hi = MAP_TILE_DATA.height * 128 - 240;
+ 	}
+@@ -4983,9 +5003,9 @@ void tickCameraFollowPlayer(void)
+ 				x = MAP_TILE_DATA.cameraX;
+ 				y = MAP_TILE_DATA.cameraY;
+ 				if (x < wx * 128) x = wx * 128;
+-				if (x > (wx + 4) * 128 - 320) x = (wx + 4) * 128 - 320;
++				if (x > (wx + MOD_WIN_COLS) * 128 - MOD_SCREEN_W) x = (wx + MOD_WIN_COLS) * 128 - MOD_SCREEN_W;
+ 				if (y < wy * 128) y = wy * 128;
+-				if (y > (wy + 3) * 128 - 240) y = (wy + 3) * 128 - 240;
++				if (y > (wy + MOD_WIN_ROWS) * 128 - 240) y = (wy + MOD_WIN_ROWS) * 128 - 240;
+ 				modCamDebtX += MAP_TILE_DATA.cameraX - x;
+ 				modCamDebtY += MAP_TILE_DATA.cameraY - y;
+ 				DRAWING_OFFSET_X += MAP_TILE_DATA.cameraX - x;
+@@ -5176,6 +5196,9 @@ void handleTileUpdate(int32_t input, int32_t force)
+ {
+ 	int32_t band, phase;
+ 
++	if (MOD_WIDE_W) { /* MOD (wide view): every tile is in video memory since the map loaded */
++		return;
++	}
+ 	/* Resolve both axes before uploading a diagonal band. The dry run
+ 	 * selects its destination without reading a temporary old-column corner. */
+ 	if (force == 0) handleTileUpdate(input, 2);
+@@ -5263,12 +5286,16 @@ void cameraIsAtEdge(int32_t *outX, int32_t *outY)
+ {
+ 	*outX = *outY = 1;
+ 
+-	if (MAP_TILE_DATA.cameraX < 0) {
++	if (MAP_TILE_DATA.width * 128 < MOD_SCREEN_W) {
++		MAP_TILE_DATA.cameraX = (MAP_TILE_DATA.width * 128 - MOD_SCREEN_W) / 2;
++		DRAWING_OFFSET_X = DRAW_OFFSET_LIMIT_X_MAX;
++		*outX = 0;
++	} else if (MAP_TILE_DATA.cameraX < 0) {
+ 		MAP_TILE_DATA.cameraX = 0;
+ 		DRAWING_OFFSET_X = DRAW_OFFSET_LIMIT_X_MAX;
+ 		*outX = 0;
+-	} else if (MAP_TILE_DATA.cameraX > (MAP_TILE_DATA.width * 128 - 320)) {
+-		MAP_TILE_DATA.cameraX = MAP_TILE_DATA.width * 128 - 320;
++	} else if (MAP_TILE_DATA.cameraX > (MAP_TILE_DATA.width * 128 - MOD_SCREEN_W)) {
++		MAP_TILE_DATA.cameraX = MAP_TILE_DATA.width * 128 - MOD_SCREEN_W;
+ 		DRAWING_OFFSET_X = DRAW_OFFSET_LIMIT_X_MIN;
+ 		*outX = 0;
+ 	}
+@@ -5327,7 +5354,7 @@ static __attribute__((noinline)) void modCameraTargetOffsets(VECTOR *worldTarget
+ 	gte_ldv0(&view);
+ 	gte_rtps();
+ 	gte_stsxy((long *)&screenView);
+-	out->vx = (screenView.vx - screenTarget.vx) + 160;
++	out->vx = (screenView.vx - screenTarget.vx) + MOD_SCREEN_HALF;
+ 	out->vy = (screenView.vy - screenTarget.vy) + 120;
+ 	PLAYER_OFFSET_X += out->vx - PLAYER_OFFSET_X;
+ 	PLAYER_OFFSET_Y += out->vy - PLAYER_OFFSET_Y;
+@@ -6725,3 +6752,91 @@ void renderFXParticle(SVECTOR *pos, int32_t size, RGB8 *color)
+ 	setUVWH(prim, 0, 160, 15, 15);
+ 	addFXPrim(prim, screenPos.vx, screenPos.vy, size, size, depth);
+ }
++
++/*
++ * MOD (wide view): see dw/mod_wide.h.
++ */
++int16_t MOD_WIDE_W = 0;
++int16_t MOD_SCREEN_W = 320;
++int16_t MOD_SCREEN_HALF = 160;
++int8_t MOD_WIN_COLS = 4;
++int8_t MOD_WIN_ROWS = 3;
++
++#define MOD_GP0 (*(volatile uint32_t *)0x1F801810)
++#define MOD_GP1 (*(volatile uint32_t *)0x1F801814)
++
++/* GP1(10h) index 0Fh answers 'HZ' and the widest picture only in Horizon Play's core with the wide
++ * view on; a console leaves the last answer (the GPU type asked first) in the read register. */
++void modWideDetect(void)
++{
++	uint32_t answer;
++	int32_t w;
++
++	MOD_GP1 = 0x10000007;
++	answer = MOD_GP0;
++	MOD_GP1 = 0x1000000F;
++	answer = MOD_GP0;
++	if ((answer >> 16) != 0x485A) {
++		return;
++	}
++	w = answer & 0xFFFE;
++	if (w > 544) {
++		w = 544;
++	}
++	if (w < 336) {
++		return;
++	}
++	MOD_WIDE_W = MOD_SCREEN_W = w;
++	MOD_SCREEN_HALF = w / 2;
++}
++
++void modWideDisplay(void)
++{
++	if (MOD_WIDE_W) {
++		MOD_GP1 = 0x20000000 | MOD_WIDE_W;
++	}
++}
++
++void modWideWindow(void)
++{
++	if (MOD_WIDE_W) {
++		MOD_WIN_COLS = MAP_TILE_DATA.width;
++		MOD_WIN_ROWS = MAP_TILE_DATA.height;
++		MAP_TILE_X = MAP_TILE_Y = 0;
++	} else {
++		MAP_TILE_X = MAP_TILE_DATA.cameraX / 128;
++		if (MAP_TILE_DATA.width < 5) {
++			MAP_TILE_X = 0;
++		} else if ((MAP_TILE_X + 4) > MAP_TILE_DATA.width) {
++			MAP_TILE_X -= (MAP_TILE_X + 4) - MAP_TILE_DATA.width;
++		}
++		MAP_TILE_Y = MAP_TILE_DATA.cameraY / 128;
++		if (MAP_TILE_DATA.height < 4) {
++			MAP_TILE_Y = 0;
++		} else if ((MAP_TILE_Y + 3) > MAP_TILE_DATA.height) {
++			MAP_TILE_Y -= (MAP_TILE_Y + 3) - MAP_TILE_DATA.height;
++		}
++	}
++	PREV_TILE_X = MAP_TILE_X;
++	PREV_TILE_Y = MAP_TILE_Y;
++}
++
++/* Where tile `index` lives: the console's window (12), the console's frame buffers (15), then beside the
++ * wide frame buffers, below line 512 (28). */
++void modWideTileSlot(int32_t index, int16_t *x, int16_t *y)
++{
++	if (index < 12) {
++		*x = 768 + 64 * (index % 4);
++		*y = 128 * (index / 4);
++	} else { /* right of the frame buffers; the old frame buffer area stays free (movies, screen captures) */
++		index -= 12;
++		*x = 576 + 64 * (index % 7);
++		*y = 512 + 128 * (index / 7);
++	}
++}
++
++/* an 8 bpp texture page; bit 11 is line 512 in the wide core */
++u_short modWideTPage(int32_t x, int32_t y)
++{
++	return 0x80 | ((x & 0x3FF) >> 6) | ((y & 0x100) >> 4) | ((y & 0x200) << 2);
++}
+diff --git a/src/main/mod_qol.c b/src/main/mod_qol.c
+index 789d84b..120c991 100644
+--- a/src/main/mod_qol.c
++++ b/src/main/mod_qol.c
+@@ -9,6 +9,7 @@
+  * stops: the partner is hungry, needs the toilet, is sleepy, tired, hurt or sick, is due to digivolve or at the end of
+  * its life (the gym's own box, a technique or new orders, is the block's own check).
+  */
++#include <dw/mod_wide.h>
+ #include <stdio.h>
+ #include <string.h>
+ #include <sys/types.h>
+@@ -159,7 +160,7 @@ static void modShopPlateRender(int32_t instanceId)
+ 	sprintf(text, "%d B  %d/20", profit, customer);
+ 	w = modPlateWidth("9999 B  20/20");
+ 	/* UI primitives use a screen-centred origin. */
+-	x = 320 - w - 8 - 160;
++	x = MOD_SCREEN_HALF - w - 8; /* MOD (wide view): the right edge */
+ 	modPlateRect(x, 10 - 120, w, 9, 0x62, 0xB4, 0xF6, 6);
+ 	modPlateRect(x + 1, 11 - 120, w - 2, 7, 0x18, 0x18, 0x18, 5);
+ 	modPlateText(x + w - modPlateWidth(text) + 3, 12 - 120, text, 0, 0xF0, 0xF0, 0xF0);
+@@ -189,7 +190,7 @@ char MOD_EVO_CANCEL_TEXT[] = QOL_STR_EVO_CANCEL;
+    track, a black edge round the outside, and the cancel button inside as an outline (a green triangle, with
+    JAPANESE CONTROLS a blue cross), brighter while held. Each row goes out as runs of one colour; the line beside it
+    is the text area's row the EVL overlay drew, dim, white while held */
+-#define EVO_CANCEL_X (-141)
++#define EVO_CANCEL_X (-141 - MOD_EDGE)
+ #define EVO_CANCEL_Y 104
+ static int32_t modEvoCancelPixel(int32_t x, int32_t y, int32_t hold, int32_t ticks)
+ {
+@@ -312,7 +313,7 @@ void modSpeedInput(void)
+    (owner's choice B of six, 2026-10-24) */
+ static void modSpeedPlate(int32_t instanceId)
+ {
+-	int32_t x = 0x7E;
++	int32_t x = 0x7E + MOD_EDGE;
+ 	int32_t y = 0x60; /* the item menu's bottom box ends just above 0x66 */
+ 
+ 	(void)instanceId;
+diff --git a/src/main/overworld.c b/src/main/overworld.c
+index b97fba9..5b34dd3 100644
+--- a/src/main/overworld.c
++++ b/src/main/overworld.c
+@@ -1,3 +1,4 @@
++#include <dw/mod_wide.h>
+ #include <dw/species.h>
+ #include <inline_n.h>
+ 
+@@ -495,7 +496,7 @@ void tickMapOverlays(LocalMapObjectInstance *instances, int16_t screenX,
+ 		    instances->flag != 1) {
+ 			obj = &LOCAL_MAP_OBJECTS[instances->animSprites[startFrame]];
+ 			if (((screenX - 40 < instances->x + obj->width) &&
+-			     (instances->x < screenX + 360) &&
++			     (instances->x < screenX + MOD_SCREEN_W + 40) &&
+ 			     (screenY - 60 < instances->y + obj->height) &&
+ 			     (instances->y < screenY + 300)) ||
+ 			    (instances->flag & 0x80) ||
+@@ -703,6 +704,12 @@ void renderMist(void)
+ 			prim->y3 = MIST_Y_OFFSETS[(i - 4) / 2] + MOD_MIST_SHIFT[1] + 0xf0;
+ 			setRGB0(prim, 0x50, 0x50, 0x50);
+ 		}
++		if (MOD_WIDE_W) { /* MOD (wide view): the two sheets stretched over the wider picture */
++			prim->x0 = prim->x0 * MOD_SCREEN_W / 320;
++			prim->x1 = prim->x1 * MOD_SCREEN_W / 320;
++			prim->x2 = prim->x2 * MOD_SCREEN_W / 320;
++			prim->x3 = prim->x3 * MOD_SCREEN_W / 320;
++		}
+ 		setUVDataPolyFT4(prim, 0, 0, 0xff, 0xc8);
+ 		AddPrim(&ACTIVE_ORDERING_TABLE->org[20], prim);
+ 		prim++;
+@@ -757,7 +764,7 @@ int8_t tickSnowflake(LocalMapObjectInstance *inst)
+ void buildSnowflakePrim(POLY_FT4 *prim, LocalMapObjectInstance *inst,
+                         LocalMapObject *obj)
+ {
+-	setPosDataPolyFT4(prim, inst->x - 0xa0,
++	setPosDataPolyFT4(prim, inst->x * MOD_SCREEN_W / 320 - MOD_SCREEN_HALF, /* MOD (wide view): spread over the picture */
+ 	                  inst->y - 0x78, obj->width, obj->height);
+ 	setRGB0(prim, 0x80, 0x80, 0x80);
+ 	setUVDataPolyFT4(prim, obj->texX % 256, obj->texY % 256,
+diff --git a/src/main/tamer.c b/src/main/tamer.c
+index 60d5aeb..60f4c3f 100644
+--- a/src/main/tamer.c
++++ b/src/main/tamer.c
+@@ -41,6 +41,7 @@
+ #include <dw/version.h>
+ #include <dw/screen.h>
+ #include <text/main/tamer.h>
++#include <dw/mod_wide.h>
+ 
+ RECT ITEM_PICKUP_TEXT_AREA = {0, 12, 256, 200};
+ 
+@@ -1396,7 +1397,7 @@ void worldPosToScreenPos2(int16_t *x, int16_t *y, int16_t *z)
+ 	gte_ldv0(&v);
+ 	gte_rtps();
+ 	gte_stsxy((long *)&sxy);
+-	*x = (int16_t)sxy.vx - (0xA0 - DRAWING_OFFSET_X);
++	*x = (int16_t)sxy.vx - (MOD_SCREEN_HALF - DRAWING_OFFSET_X);
+ 	*y = sxy.vy - (0x78 - DRAWING_OFFSET_Y);
+ }
+ 
+diff --git a/src/main/tfs_stream.c b/src/main/tfs_stream.c
+index 74c0cf1..f2cef13 100644
+--- a/src/main/tfs_stream.c
++++ b/src/main/tfs_stream.c
+@@ -56,6 +56,7 @@
+ #include <dw/mod_options.h>
+ #include <dw/tfs_stream.h>
+ #include <dw/types.h>
++#include <dw/mod_wide.h>
+ 
+ #define TFS_TILE_STRIDE	0x4004	/* u32 source position + 128 * 128 bytes */
+ #define TFS_TILE_BYTES	0x4000
+@@ -309,6 +310,9 @@ static int32_t inVram(int32_t tile)
+ {
+ 	int32_t i;
+ 
++	if (MOD_WIDE_W) {
++		return 1; /* MOD (wide view): the whole map is */
++	}
+ 	for (i = 0; i < 12; i++) {
+ 		if (TFS_CELL[i] == tile) {
+ 			return 1;
+@@ -322,7 +326,7 @@ static int32_t inWindow(int32_t tile)
+ 	int32_t x = tile % MAP_TILE_DATA.width;
+ 	int32_t y = tile / MAP_TILE_DATA.width;
+ 
+-	return (x >= MAP_TILE_X) && (x < MAP_TILE_X + 4) && (y >= MAP_TILE_Y) && (y < MAP_TILE_Y + 3);
++	return (x >= MAP_TILE_X) && (x < MAP_TILE_X + MOD_WIN_COLS) && (y >= MAP_TILE_Y) && (y < MAP_TILE_Y + MOD_WIN_ROWS);
+ }
+ 
+ /*
+@@ -389,7 +393,7 @@ int32_t tfsCameraReady(int32_t x, int32_t y)
+ 	int32_t ready = 1;
+ 
+ 	TFS_CAMERA_COUNT = 0;
+-	if (!TFS_ACTIVE || GAME_STATE != 0) {
++	if (!TFS_ACTIVE || GAME_STATE != 0 || MOD_WIDE_W) {
+ 		return 1;
+ 	}
+ 	tfsStreamBusy();
+@@ -636,6 +640,10 @@ static int32_t wantTiles(int8_t *tiles, int16_t *dist)
+ 	int32_t n = 0;
+ 	int32_t i, j, k, x, y, d, tile;
+ 
++	if (MOD_WIDE_W) {
++		return 0; /* MOD (wide view): nothing left to fetch */
++	}
++
+ 	if (wx + 4 < W) {
+ 		sx[ns] = wx + 4;
+ 		sd[ns++] = 128 * wx + 138 - cx + ((TFS_MOVE_X > 0) ? 0 : TFS_AWAY_PENALTY);
+@@ -798,7 +806,7 @@ static void captureOutgoing(RECT *rect, int32_t incoming)
+ 	int16_t dist[TFS_MAX_WANTED];
+ 	uint16_t l0, l1, l2;
+ 
+-	if ((c < 0) || (c >= 12)) {
++	if (MOD_WIDE_W || (c < 0) || (c >= 12)) {
+ 		return;
+ 	}
+ 	old = TFS_CELL[c];
+diff --git a/src/main/utils.c b/src/main/utils.c
+index a903f88..808dc49 100644
+--- a/src/main/utils.c
++++ b/src/main/utils.c
+@@ -14,6 +14,7 @@
+ #include <dw/ui.h>
+ #include <dw/utils.h>
+ #include <dw/version.h>
++#include <dw/mod_wide.h>
+ 
+ int32_t modPacketFits(int32_t bytes); /* MOD (packet budget): dw/world_object.h */
+ 
+@@ -204,7 +205,7 @@ DVECTOR *out;
+ 	gte_ldv0(&v);
+ 	gte_rtps();
+ 	gte_stsxy((long *)out);
+-	out->vx -= 0xA0 - DRAWING_OFFSET_X;
++	out->vx -= MOD_SCREEN_HALF - DRAWING_OFFSET_X;
+ 	out->vy -= 0x78 - DRAWING_OFFSET_Y;
+ }
+ 
+diff --git a/src/main/utils2.c b/src/main/utils2.c
+index 045b255..e61850b 100644
+--- a/src/main/utils2.c
++++ b/src/main/utils2.c
+@@ -1,3 +1,4 @@
++#include <dw/mod_wide.h>
+ #include <dw/ids.h>
+ #include <libetc.h>
+ 
+@@ -629,7 +630,7 @@ void renderPauseBox(instanceId)
+ 
+ 	box.attribute = 0x40000000;
+ 	box.r = box.g = box.b = 0;
+-	setRECT(&box, -0xA0, -0x78, 0x140, 0xF0);
++	setRECT(&box, -MOD_SCREEN_HALF, -0x78, MOD_SCREEN_W, 0xF0);
+ 	GsSortBoxFill(&box, ACTIVE_ORDERING_TABLE, 7 - instanceId);
+ 	pos = &UI_BOX_DATA[5].finalPos;
+ #if !VERSION_IS(US)
+diff --git a/src/murd/murd.c b/src/murd/murd.c
+index acabec5..605fd70 100644
+--- a/src/murd/murd.c
++++ b/src/murd/murd.c
+@@ -23,6 +23,7 @@
+ #include <dw/ui.h>
+ #include <dw/utils.h>
+ #include <dw/vecmath.h>
++#include <dw/mod_wide.h>
+ 
+ #define MURD_ORDERING_TABLE_0	((GsOT_TAG *)OVL_OT_0_ADDR)
+ 
+@@ -426,7 +427,7 @@ void MURD_createLivesBox(Entity *entity)
+ 	copyVector(&pos, &entity->posData->location);
+ 	worldPosToScreenPos(&pos, (DVECTOR *)&start);
+ 
+-	start.x -= 0xa8 - DRAWING_OFFSET_X;
++	start.x -= MOD_SCREEN_HALF + 8 - DRAWING_OFFSET_X;
+ 	start.y -= 0x7e - DRAWING_OFFSET_Y;
+ 	createAnimatedUIBox(id, 0, 2, &MURD_LIVES_BOX_FINAL_POS, &start, (TickFunction)MURD_tickLivesBox, (RenderFunction)MURD_renderLivesBox);
+ }
+@@ -447,7 +448,7 @@ void MURD_animateLivesBoxOut(void)
+ 	copyVector(&pos, &partner->digimonEntity.entity.posData->location);
+ 	worldPosToScreenPos(&pos, (DVECTOR *)&target);
+ 
+-	target.x -= 0xa8 - DRAWING_OFFSET_X;
++	target.x -= MOD_SCREEN_HALF + 8 - DRAWING_OFFSET_X;
+ 	target.y -= 0x7e - DRAWING_OFFSET_Y;
+ 	removeAnimatedUIBox(id, &target);
+ }
+@@ -608,8 +609,8 @@ int32_t MURD_renderIris(Entity *entity, int32_t start, int32_t end, int32_t t)
+ 	top = screen.vy - right;
+ 	bottom = screen.vy + right;
+ 	right = right + ((DVECTOR *)&screen)->vx;
+-	sl = left - (0xa0 - DRAWING_OFFSET_X);
+-	sr = right - (0xa0 - DRAWING_OFFSET_X);
++	sl = left - (MOD_SCREEN_HALF - DRAWING_OFFSET_X);
++	sr = right - (MOD_SCREEN_HALF - DRAWING_OFFSET_X);
+ 	st = top - (0x78 - DRAWING_OFFSET_Y);
+ 	sb = bottom - (0x78 - DRAWING_OFFSET_Y);
+ 	thickness = lerp(4, 1, 0x1860, 0, radius);
+diff --git a/src/std/std_effect.c b/src/std/std_effect.c
+index 8ce7303..87917c2 100644
+--- a/src/std/std_effect.c
++++ b/src/std/std_effect.c
+@@ -35,6 +35,7 @@
+ #include <dw/world_object.h>
+ 
+ #include "common.h"
++#include <dw/mod_wide.h>
+ 
+ extern int32_t DRAWING_OFFSET_X;
+ extern int32_t DRAWING_OFFSET_Y;
+@@ -1264,8 +1265,8 @@ void STD_renderLoseScene(void)
+ 	for (i = 0; i < 0x20; i++) {
+ 		box.attribute = 0x40000000;
+ 		box.r = box.g = box.b = 0;
+-		setWH(&box, 0xa, STD_LOSE_WIPE_HEIGHTS[i]);
+-		box.x = (box.w * i) - 0xa0;
++		setWH(&box, (MOD_SCREEN_W + 31) / 32, STD_LOSE_WIPE_HEIGHTS[i]); /* MOD (wide view): the bands span the picture */
++		box.x = (box.w * i) - MOD_SCREEN_HALF;
+ 		box.y = -0x78;
+ 		GsSortBoxFill(&box, ACTIVE_ORDERING_TABLE, 5);
+ 	}
+@@ -2241,7 +2242,7 @@ void STD_renderScreenFade(void)
+ 	SetSemiTrans(p, 1);
+ 	p->tpage = getTPage(1, 2, 832, 256);
+ 	p->clut = getClut(0, 487);
+-	setXY4(p, -ofx, -ofy, 0x140 - ofx, -ofy, -ofx, 0xf0 - ofy, 0x140 - ofx, 0xf0 - ofy);
++	setXY4(p, -ofx, -ofy, MOD_SCREEN_W - ofx, -ofy, -ofx, 0xf0 - ofy, MOD_SCREEN_W - ofx, 0xf0 - ofy);
+ 	setUVWH(p, 0, 0x80, 3, 3);
+ 	setRGB0(p, c, c, c);
+ 	/* MOD (packet budget) */
+@@ -2455,7 +2456,7 @@ void STD_renderScreenOverlay(void)
+ 		return;
+ 	}
+ 	p = (POLY_F4 *)GsGetWorkBase();
+-	setXYWH(p, -0xa0, -0x78, 320, 240);
++	setXYWH(p, -MOD_SCREEN_HALF, -0x78, MOD_SCREEN_W, 240);
+ 	setRGB0(p, col->red, col->green, col->blue);
+ 	setPolyF4(p);
+ 	setSemiTrans(p, mode >> 2);
+@@ -2740,7 +2741,7 @@ void STD_drawTMDScreenSpace(void)
+ 	EFE_SCRATCH->m0.t[0] = ((EfeTransform *)((int32_t)EFE_CURRENT_DATA_SEGMENT + 4))->position.vx;
+ 	EFE_SCRATCH->m0.t[1] = ((EfeTransform *)((int32_t)EFE_CURRENT_DATA_SEGMENT + 4))->position.vy;
+ 	EFE_SCRATCH->m0.t[2] = ((EfeTransform *)((int32_t)EFE_CURRENT_DATA_SEGMENT + 4))->position.vz;
+-	EFE_SCRATCH->m0.t[0] += -DRAWING_OFFSET_X + 0xa0;
++	EFE_SCRATCH->m0.t[0] += -DRAWING_OFFSET_X + MOD_SCREEN_HALF;
+ 	EFE_SCRATCH->m0.t[1] += -DRAWING_OFFSET_Y + 0x78;
+ 	TransposeMatrix(&GsWSMATRIX, &EFE_SCRATCH->m2);
+ 	MulMatrix0(&EFE_SCRATCH->m2, &EFE_SCRATCH->m0, &EFE_SCRATCH->m1);
+@@ -3961,7 +3962,7 @@ void STD_renderParallaxSprites(void)
+ 		if (y < 0) {
+ 			y += 280;
+ 		}
+-		x -= 0xc8;
++		x = (x - 0xc8) * MOD_SCREEN_W / 320; /* MOD (wide view): spread over the picture */
+ 		y -= 0xa0;
+ 		sz = (p->size * p->depth) >> 8;
+ 		setXYWH(prim, x, y, sz, sz);
+@@ -4012,16 +4013,16 @@ void STD_renderScrollingBackground(void)
+ 	}
+ 
+ 	/* MOD (packet budget): 9 x 11 tiles */
+-	if (!modPacketFits(99 * sizeof(POLY_FT4))) {
++	if (!modPacketFits(9 * (11 + (MOD_EDGE + 15) / 16) * sizeof(POLY_FT4))) { /* MOD (wide view): more columns */
+ 		return;
+ 	}
+ 	model = EFE_DATA_ITERATOR->model;
+ 	prim = (POLY_FT4 *)GsGetWorkBase();
+ 	y0 = (sy & 0x1f) - 0x98;
+ 	for (row = 0; row < 9; row++) {
+-		x0 = (sx & 0x1f) - 0xc0;
++		x0 = (sx & 0x1f) - 0xc0 - MOD_EDGE;
+ 		uy = ((ty + row) % 9) * 11;
+-		for (col = 0; col < 11; col++) {
++		for (col = 0; col < 11 + (MOD_EDGE + 15) / 16; col++) {
+ 			ux = (tx + col) % 11;
+ 			SetPolyFT4(prim);
+ 			SetSemiTrans(prim, 1);
+diff --git a/src/std/std_hud.c b/src/std/std_hud.c
+index 32705b5..e0f418c 100644
+--- a/src/std/std_hud.c
++++ b/src/std/std_hud.c
+@@ -1,3 +1,4 @@
++#include <dw/mod_wide.h>
+ #include <stdlib.h>
+ 
+ #include <inline_n.h>
+@@ -1511,7 +1512,7 @@ void STD_initializeFinisherChargeup(int16_t tech)
+ 	}
+ 
+ 	COMBAT_DATA_PTR->player.bufferedCommand[0] = COMBAT_DATA_PTR->player.currentCommand[0] = 3;
+-	STD_FINISHER_CHARGEUP_POS[0] = -0x8c;
++	STD_FINISHER_CHARGEUP_POS[0] = -0x8c - MOD_EDGE;
+ 	STD_FINISHER_CHARGEUP_POS[1] = -0x4a;
+ 	addObject(0x19a, 0, (TickFunction)STD_tickFinisherChargeup, (RenderFunction)STD_renderFinisherChargeup);
+ }
+@@ -2077,7 +2078,7 @@ void STD_renderFinisherReadyIcon(int16_t id)
+ 	}
+ 
+ 	setUVWH(prim, 0x80, 0x88, STD_FINISHER_LABEL[2], 9);
+-	setXYWH(prim, (id == 0 ? STD_FINISHER_LABEL[0] : STD_FINISHER_LABEL[1]), -0x4b, STD_FINISHER_LABEL[2], 9);
++	setXYWH(prim, (id == 0 ? STD_FINISHER_LABEL[0] - MOD_EDGE : STD_FINISHER_LABEL[1] + MOD_EDGE), -0x4b, STD_FINISHER_LABEL[2], 9);
+ 	AddPrim(ACTIVE_ORDERING_TABLE->org + 8, prim++);
+ 	GsSetWorkBase((PACKET *)prim);
+ 
+@@ -2089,7 +2090,7 @@ void STD_renderFinisherReadyIcon(int16_t id)
+ 	}
+ 
+ 	setWH(&box, STD_FINISHER_LABEL[4], 0xb);
+-	box.x = STD_FINISHER_LABEL[3];
++	box.x = STD_FINISHER_LABEL[3] - MOD_EDGE;
+ 	box.y = -0x4c;
+ 	GsSortBoxFill(&box, ACTIVE_ORDERING_TABLE, 8);
+ }
+@@ -2110,7 +2111,7 @@ void STD_renderHPBarDigits(int16_t i, int16_t id)
+ 	}
+ 
+ 	setUVWH(prim, STD_FINISHER_SEGMENT_U[i], 0x9d, STD_FINISHER_SEGMENT_W[i], 15);
+-	setXYWH(prim, (id == 0 ? STD_FINISHER_SEGMENT_X[i] - 0x8d : STD_FINISHER_SEGMENT_X[i] + 0x37), -0x4f, STD_FINISHER_SEGMENT_W[i], 15);
++	setXYWH(prim, (id == 0 ? STD_FINISHER_SEGMENT_X[i] - 0x8d - MOD_EDGE : STD_FINISHER_SEGMENT_X[i] + 0x37 + MOD_EDGE), -0x4f, STD_FINISHER_SEGMENT_W[i], 15);
+ 	AddPrim(ACTIVE_ORDERING_TABLE->org + 8, prim++);
+ 	GsSetWorkBase((PACKET *)prim);
+ }
+@@ -2170,18 +2171,18 @@ void STD_renderFighterStatusBars(id)
+ 		p = &STD_STATUS_BAR_SPRITES[bar * 3 + 2];
+ 		if (bar == 0) {
+ 			if (id == 0) {
+-				x0 = -0x8c;
++				x0 = -0x8c - MOD_EDGE;
+ 			} else {
+-				x0 = 0x24;
++				x0 = 0x24 + MOD_EDGE;
+ 			}
+ 			y0 = -0x64;
+ 			cur = *hpPtr;
+ 			fill = *hpPtr * 50 / maxHp;
+ 		} else {
+ 			if (id == 0) {
+-				x0 = -0x8c;
++				x0 = -0x8c - MOD_EDGE;
+ 			} else {
+-				x0 = 0x24;
++				x0 = 0x24 + MOD_EDGE;
+ 			}
+ 			y0 = -0x58;
+ 			cur = *mpPtr;
+diff --git a/src/std/std_main.c b/src/std/std_main.c
+index 473fa91..e0ceb84 100644
+--- a/src/std/std_main.c
++++ b/src/std/std_main.c
+@@ -51,6 +51,7 @@ static int32_t STD_FLOOR_PCT __attribute__((section(".bss.hard_zero")));
+ #include <text/std/std_main.h>
+ 
+ #include "common.h"
++#include <dw/mod_wide.h>
+ 
+ /* MOD (fps): see STD_battleTickFrame */
+ static void STD_modTickPrimBegin(void *workBase, int32_t layer);
+@@ -1592,7 +1593,7 @@ void STD_renderCommandMenu(uint8_t id)
+ 	int16_t x;
+ 	int16_t count;
+ 
+-	base = (id * 0xa6) - 0x8c + ((COMBAT_DATA_PTR->player.numCommands[id] - 1) * 0xe);
++	base = (id * (0xa6 + 2 * MOD_EDGE) - MOD_EDGE) - 0x8c + ((COMBAT_DATA_PTR->player.numCommands[id] - 1) * 0xe);
+ 	if (GAME_STATE == 4) {
+ 		STD_renderMoveName(id);
+ 	}
+@@ -1674,7 +1675,7 @@ void STD_renderCommandMenu(uint8_t id)
+ 		} else {
+ 			width = 0xe;
+ 		}
+-		setXY4(prim, (rowY - 0x8f) + id * 0xa6, STD_COMMAND_MENU_TOP[id], ((rowY - 0x8f) + width) + id * 0xa6, STD_COMMAND_MENU_TOP[id], (rowY - 0x8f) + id * 0xa6, STD_COMMAND_MENU_BOTTOM[id], ((rowY - 0x8f) + width) + id * 0xa6, STD_COMMAND_MENU_BOTTOM[id]);
++		setXY4(prim, (rowY - 0x8f) + (id * (0xa6 + 2 * MOD_EDGE) - MOD_EDGE), STD_COMMAND_MENU_TOP[id], ((rowY - 0x8f) + width) + (id * (0xa6 + 2 * MOD_EDGE) - MOD_EDGE), STD_COMMAND_MENU_TOP[id], (rowY - 0x8f) + (id * (0xa6 + 2 * MOD_EDGE) - MOD_EDGE), STD_COMMAND_MENU_BOTTOM[id], ((rowY - 0x8f) + width) + (id * (0xa6 + 2 * MOD_EDGE) - MOD_EDGE), STD_COMMAND_MENU_BOTTOM[id]);
+ 		AddPrim(ACTIVE_ORDERING_TABLE->org + 7, prim++);
+ 	}
+ 
+@@ -3090,10 +3091,10 @@ void STD_drawBracket(void)
+ 	GsSetWorkBase((PACKET *)prim);
+ 
+ 	box.attribute = 0x40000000;
+-	box.x = -0xa0;
++	box.x = -MOD_SCREEN_HALF; /* MOD (wide view) */
+ 	box.y = -0x78;
+ 	box.r = box.g = box.b = 0x20;
+-	setWH(&box, 0x140, 0xf0);
++	setWH(&box, MOD_SCREEN_W, 0xf0);
+ 	GsSortBoxFill(&box, ACTIVE_ORDERING_TABLE, 5);
+ }
+ 
+@@ -3592,7 +3593,7 @@ void STD_renderBracketIntro(void)
+ 	prim->clut = GetClut(0x100, 0x1f6);
+ 	setRGB0(prim, MAIN_D_80135165, MAIN_D_80135165, MAIN_D_80135165);
+ 	setUVDataPolyFT4(prim, 0xfa, 0xfd, 2, 2);
+-	setPosDataPolyFT4(prim, -0xa0, -0x78, 0x140, 0xf0);
++	setPosDataPolyFT4(prim, -MOD_SCREEN_HALF, -0x78, MOD_SCREEN_W, 0xf0); /* MOD (wide view) */
+ 	AddPrim(&ACTIVE_ORDERING_TABLE->org[3], prim++);
+ 	SetPolyFT4(prim);
+ 	if (STD_BRACKET_FADE != 0x80) {
+@@ -5576,7 +5577,7 @@ void STD_renderPlayerMarker(int16_t id)
+ 	gte_rtps();
+ 	gte_stsxy(&sxy);
+ 	gte_stszotz(&otz);
+-	sxy.vx -= (int16_t)(160 - DRAWING_OFFSET_X);
++	sxy.vx -= (int16_t)(MOD_SCREEN_HALF - DRAWING_OFFSET_X);
+ 	sxy.vy -= (int16_t)(120 - DRAWING_OFFSET_Y);
+ 	offset = VIEWPORT_DISTANCE * (DIGI_PARA(entity->type).radius / 2) / (otz * 4);
+ 	sxy.vx += (int16_t)offset;
+@@ -7554,7 +7555,7 @@ void STD_renderMoveName(uint8_t i)
+ 		drawString(STD_COMMAND_NAMES[cmd - 1], 0, (i * 12) + 0xd8);
+ 	}
+ 
+-	renderString(0, (i * 160) - 0x8c, STD_COMMAND_MENU_TOP[i] - 0xe, 0x90, 0xc, 0, (i * 12) + 0xd8, 7, 1);
++	renderString(0, (i * (160 + 2 * MOD_EDGE)) - 0x8c - MOD_EDGE, STD_COMMAND_MENU_TOP[i] - 0xe, 0x90, 0xc, 0, (i * 12) + 0xd8, 7, 1);
+ }
+ 
+ void STD_setCommandIconUV(DigimonEntity *digimon, POLY_FT4 *prim, uint8_t index)
+diff --git a/src/std/std_setup.c b/src/std/std_setup.c
+index cba649a..8f9bb7f 100644
+--- a/src/std/std_setup.c
++++ b/src/std/std_setup.c
+@@ -6,6 +6,7 @@
+ #include <libgs.h>
+ #include <libgte.h>
+ 
++#include <dw/mod_wide.h>
+ #include <dw/aabb.h>
+ #include <dw/clock.h>
+ #include <dw/combat.h>
+@@ -921,6 +922,45 @@ void STD_addArenaRenderer(int16_t which)
+ 	}
+ }
+ 
++/*
++ * MOD (wide view): the library cuts the divided floor to the width it was started with, counted from the console's
++ * picture, and the pieces in the right band went missing (black). The floor is sorted with a width that takes in
++ * both bands; without the wide picture nothing changes.
++ */
++
++static void STD_sortArenaFloor(void)
++{
++	int width = HWD0;
++
++	if (MOD_EDGE != 0) {
++		HWD0 = MOD_SCREEN_W + 4 * MOD_EDGE;
++	}
++	GsSortObject4(&STD_ARENA_OBJECTS[0], &STD_D_8007B6AC[ACTIVE_FRAMEBUFFER], 0xc, getScratchAddr(0));
++	HWD0 = width;
++}
++
++void GsSortBoxFill(GsBOXF *bp, GsOT *ot, unsigned short pri);
++
++static void STD_wideFloorFill(void)
++{
++	GsBOXF box;
++	int32_t i;
++
++	if (MOD_EDGE == 0) {
++		return;
++	}
++	for (i = 0; i < 2; i++) {
++		box.attribute = 0;
++		box.r = 0x64;
++		box.g = 0x64;
++		box.b = 0x5a;
++		box.x = (i == 0) ? -MOD_SCREEN_HALF : 160;
++		box.y = -40;
++		setWH(&box, MOD_EDGE, 160);
++		GsSortBoxFill(&box, ACTIVE_ORDERING_TABLE, 0xfff);
++	}
++}
++
+ void STD_renderArena0(void)
+ {
+ 	MATRIX m;
+@@ -951,7 +991,7 @@ void STD_renderArena0(void)
+ 		GsSetLsMatrix(&m);
+ 		switch (i) {
+ 		case 0:
+-			GsSortObject4(&STD_ARENA_OBJECTS[i], &STD_D_8007B6AC[ACTIVE_FRAMEBUFFER], 0xc, getScratchAddr(0));
++			STD_sortArenaFloor(); /* MOD (wide view) */
+ 			break;
+ 		case 2:
+ 			GsSortObject4(&STD_ARENA_OBJECTS[i], &STD_D_8007B684[ACTIVE_FRAMEBUFFER], 0xc, getScratchAddr(0));
+@@ -991,7 +1031,7 @@ void STD_renderArena1(void)
+ 		GsSetLsMatrix(&m);
+ 		switch (i) {
+ 		case 0:
+-			GsSortObject4(&STD_ARENA_OBJECTS[i], &STD_D_8007B6AC[ACTIVE_FRAMEBUFFER], 0xc, getScratchAddr(0));
++			STD_sortArenaFloor(); /* MOD (wide view) */
+ 			break;
+ 		case 1:
+ 		case 2:
+diff --git a/src/trn/trn_slots.c b/src/trn/trn_slots.c
+index d7decde..4d30704 100644
+--- a/src/trn/trn_slots.c
++++ b/src/trn/trn_slots.c
+@@ -1,3 +1,4 @@
++#include <dw/mod_wide.h>
+ #include <stdlib.h>
+ 
+ #include <libgpu.h>
+@@ -197,7 +198,7 @@ void TRN_tickSlotMachine(arg)
+ 		break;
+ 	case 6:
+ 		if (TRN_getTrainingSpotScreenPos(CURRENT_SCREEN, p->stat, (SVECTOR *)&rect) == 0) {
+-			rect.x -= (int16_t)(0xa8 - DRAWING_OFFSET_X);
++			rect.x -= (int16_t)(MOD_SCREEN_HALF + 8 - DRAWING_OFFSET_X);
+ 			rect.y -= (int16_t)(0x7e - DRAWING_OFFSET_Y);
+ 		}
+ 		removeAnimatedUIBox(arg, &rect);
+@@ -402,7 +403,7 @@ void TRN_createSlotMachineBox(int32_t arg)
+ 	}
+ 
+ 	if (TRN_getTrainingSpotScreenPos(CURRENT_SCREEN, st->stat, (SVECTOR *)&startPos) == 0) {
+-		startPos.x -= (int16_t)(0xa8 - DRAWING_OFFSET_X);
++		startPos.x -= (int16_t)(MOD_SCREEN_HALF + 8 - DRAWING_OFFSET_X);
+ 		startPos.y -= (int16_t)(0x7e - DRAWING_OFFSET_Y);
+ 	}
+ 
+diff --git a/src/trn2/trn2_slots.c b/src/trn2/trn2_slots.c
+index 895c5a1..b208de8 100644
+--- a/src/trn2/trn2_slots.c
++++ b/src/trn2/trn2_slots.c
+@@ -1,3 +1,4 @@
++#include <dw/mod_wide.h>
+ #include <stdlib.h>
+ 
+ #include <libgpu.h>
+@@ -197,7 +198,7 @@ void TRN2_tickSlotMachine(arg)
+ 		break;
+ 	case 6:
+ 		if (TRN2_getTrainingSpotScreenPos(CURRENT_SCREEN, p->stat, (SVECTOR *)&rect) == 0) {
+-			rect.x -= (int16_t)(0xa8 - DRAWING_OFFSET_X);
++			rect.x -= (int16_t)(MOD_SCREEN_HALF + 8 - DRAWING_OFFSET_X);
+ 			rect.y -= (int16_t)(0x7e - DRAWING_OFFSET_Y);
+ 		}
+ 		removeAnimatedUIBox(arg, &rect);
+@@ -402,7 +403,7 @@ void TRN2_createSlotMachineBox(int32_t arg)
+ 	}
+ 
+ 	if (TRN2_getTrainingSpotScreenPos(CURRENT_SCREEN, st->stat, (SVECTOR *)&startPos) == 0) {
+-		startPos.x -= (int16_t)(0xa8 - DRAWING_OFFSET_X);
++		startPos.x -= (int16_t)(MOD_SCREEN_HALF + 8 - DRAWING_OFFSET_X);
+ 		startPos.y -= (int16_t)(0x7e - DRAWING_OFFSET_Y);
+ 	}
+ 
+diff --git a/src/vs/vs_combat.c b/src/vs/vs_combat.c
+index 5f635d2..7cdf0f6 100644
+--- a/src/vs/vs_combat.c
++++ b/src/vs/vs_combat.c
+@@ -30,6 +30,7 @@
+ #include <dw/vs.h>
+ #include <dw/world_object.h>
+ #include <dw/tech_rules.h>
++#include <dw/mod_wide.h>
+ extern TechRules VS_TECH_RULES;
+ int32_t VS_isMoveOrdered(DigimonEntity *digimon, FighterData *fighter, int16_t slot);
+ 
+@@ -2563,7 +2564,7 @@ void VS__renderPlayerMarker(id)
+ 	gte_rtps();
+ 	gte_stsxy(sxy);
+ 	gte_stszotz(&otz);
+-	sxy[0] -= (int16_t)(160 - DRAWING_OFFSET_X);
++	sxy[0] -= (int16_t)(MOD_SCREEN_HALF - DRAWING_OFFSET_X);
+ 	sxy[1] -= (int16_t)(120 - DRAWING_OFFSET_Y);
+ 	offset = VIEWPORT_DISTANCE * (DIGI_PARA(entity->type).radius / 2) / (otz * 4);
+ 	sxy[0] += (int16_t)offset;
+diff --git a/src/vs/vs_effect.c b/src/vs/vs_effect.c
+index e33e237..fdc7bb9 100644
+--- a/src/vs/vs_effect.c
++++ b/src/vs/vs_effect.c
+@@ -31,6 +31,7 @@
+ #include <dw/world_object.h>
+ 
+ #include "common.h"
++#include <dw/mod_wide.h>
+ 
+ extern int32_t DRAWING_OFFSET_X;
+ extern int32_t DRAWING_OFFSET_Y;
+@@ -1839,7 +1840,7 @@ void VS_renderScreenFade(void)
+ 	SetSemiTrans(p, 1);
+ 	p->tpage = getTPage(1, 2, 832, 256);
+ 	p->clut = getClut(0, 487);
+-	setXY4(p, -ofx, -ofy, 0x140 - ofx, -ofy, -ofx, 0xf0 - ofy, 0x140 - ofx, 0xf0 - ofy);
++	setXY4(p, -ofx, -ofy, MOD_SCREEN_W - ofx, -ofy, -ofx, 0xf0 - ofy, MOD_SCREEN_W - ofx, 0xf0 - ofy);
+ 	setUVWH(p, 0, 0x80, 3, 3);
+ 	setRGB0(p, c, c, c);
+ 	/* MOD (packet budget) */
+@@ -2053,7 +2054,7 @@ void VS_renderScreenOverlay(void)
+ 		return;
+ 	}
+ 	p = (POLY_F4 *)GsGetWorkBase();
+-	setXYWH(p, -0xa0, -0x78, 320, 240);
++	setXYWH(p, -MOD_SCREEN_HALF, -0x78, MOD_SCREEN_W, 240);
+ 	setRGB0(p, col->red, col->green, col->blue);
+ 	setPolyF4(p);
+ 	setSemiTrans(p, mode >> 2);
+@@ -2338,7 +2339,7 @@ void VS_drawTMDScreenSpace(void)
+ 	EFE_SCRATCH->m0.t[0] = ((EfeTransform *)((int32_t)EFE_CURRENT_DATA_SEGMENT + 4))->position.vx;
+ 	EFE_SCRATCH->m0.t[1] = ((EfeTransform *)((int32_t)EFE_CURRENT_DATA_SEGMENT + 4))->position.vy;
+ 	EFE_SCRATCH->m0.t[2] = ((EfeTransform *)((int32_t)EFE_CURRENT_DATA_SEGMENT + 4))->position.vz;
+-	EFE_SCRATCH->m0.t[0] += -DRAWING_OFFSET_X + 0xa0;
++	EFE_SCRATCH->m0.t[0] += -DRAWING_OFFSET_X + MOD_SCREEN_HALF;
+ 	EFE_SCRATCH->m0.t[1] += -DRAWING_OFFSET_Y + 0x78;
+ 	TransposeMatrix(&GsWSMATRIX, &EFE_SCRATCH->m2);
+ 	MulMatrix0(&EFE_SCRATCH->m2, &EFE_SCRATCH->m0, &EFE_SCRATCH->m1);
+@@ -3559,7 +3560,7 @@ void VS_renderParallaxSprites(void)
+ 		if (y < 0) {
+ 			y += 280;
+ 		}
+-		x -= 0xc8;
++		x = (x - 0xc8) * MOD_SCREEN_W / 320; /* MOD (wide view): spread over the picture */
+ 		y -= 0xa0;
+ 		sz = (p->size * p->depth) >> 8;
+ 		setXYWH(prim, x, y, sz, sz);
+@@ -3610,16 +3611,16 @@ void VS_renderScrollingBackground(void)
+ 	}
+ 
+ 	/* MOD (packet budget): 9 x 11 tiles */
+-	if (!modPacketFits(99 * sizeof(POLY_FT4))) {
++	if (!modPacketFits(9 * (11 + (MOD_EDGE + 15) / 16) * sizeof(POLY_FT4))) { /* MOD (wide view): more columns */
+ 		return;
+ 	}
+ 	model = EFE_DATA_ITERATOR->model;
+ 	prim = (POLY_FT4 *)GsGetWorkBase();
+ 	y0 = (sy & 0x1f) - 0x98;
+ 	for (row = 0; row < 9; row++) {
+-		x0 = (sx & 0x1f) - 0xc0;
++		x0 = (sx & 0x1f) - 0xc0 - MOD_EDGE;
+ 		uy = ((ty + row) % 9) * 11;
+-		for (col = 0; col < 11; col++) {
++		for (col = 0; col < 11 + (MOD_EDGE + 15) / 16; col++) {
+ 			ux = (tx + col) % 11;
+ 			SetPolyFT4(prim);
+ 			SetSemiTrans(prim, 1);
+diff --git a/src/vs/vs_hud.c b/src/vs/vs_hud.c
+index c1a3ca1..c193f57 100644
+--- a/src/vs/vs_hud.c
++++ b/src/vs/vs_hud.c
+@@ -1,3 +1,4 @@
++#include <dw/mod_wide.h>
+ #include <inline_n.h>
+ #include <libetc.h>
+ #include <libgpu.h>
+@@ -1555,7 +1556,7 @@ void VS_renderCommandMenu(uint8_t id)
+ 	int16_t x;
+ 	int16_t count;
+ 
+-	base = (id * 0xa6) - 0x8c + ((COMBAT_DATA_PTR->player.numCommands[id] - 1) * 0xe);
++	base = (id * (0xa6 + 2 * MOD_EDGE) - MOD_EDGE) - 0x8c + ((COMBAT_DATA_PTR->player.numCommands[id] - 1) * 0xe);
+ 	if (GAME_STATE == 4) {
+ 		VS_renderMoveName(id);
+ 	}
+@@ -1637,7 +1638,7 @@ void VS_renderCommandMenu(uint8_t id)
+ 		} else {
+ 			width = 0xe;
+ 		}
+-		setXY4(prim, (rowY - 0x8f) + id * 0xa6, VS_COMMAND_MENU_TOP[id], ((rowY - 0x8f) + width) + id * 0xa6, VS_COMMAND_MENU_TOP[id], (rowY - 0x8f) + id * 0xa6, VS_COMMAND_MENU_BOTTOM[id], ((rowY - 0x8f) + width) + id * 0xa6, VS_COMMAND_MENU_BOTTOM[id]);
++		setXY4(prim, (rowY - 0x8f) + (id * (0xa6 + 2 * MOD_EDGE) - MOD_EDGE), VS_COMMAND_MENU_TOP[id], ((rowY - 0x8f) + width) + (id * (0xa6 + 2 * MOD_EDGE) - MOD_EDGE), VS_COMMAND_MENU_TOP[id], (rowY - 0x8f) + (id * (0xa6 + 2 * MOD_EDGE) - MOD_EDGE), VS_COMMAND_MENU_BOTTOM[id], ((rowY - 0x8f) + width) + (id * (0xa6 + 2 * MOD_EDGE) - MOD_EDGE), VS_COMMAND_MENU_BOTTOM[id]);
+ 		AddPrim(ACTIVE_ORDERING_TABLE->org + 7, prim++);
+ 	}
+ 
+@@ -1663,7 +1664,7 @@ void VS_addTargetCursor(id, tech)
+ 		COMBAT_DATA_PTR->player.hoveredCommand[id] = COMBAT_DATA_PTR->player.numCommands[id] - 1;
+ 	}
+ 	COMBAT_DATA_PTR->player.bufferedCommand[id] = COMBAT_DATA_PTR->player.currentCommand[id] = 3;
+-	VS_FINISHER_BAR_X[id] = id * 0xea - 0x8c;
++	VS_FINISHER_BAR_X[id] = id * (0xea + 2 * MOD_EDGE) - 0x8c - MOD_EDGE;
+ 	VS_FINISHER_BAR_Y[id] = -0x4a;
+ 	addObject(0x19a, id, VS_tickTargetCursor, VS_renderTargetCursor);
+ }
+@@ -2239,7 +2240,7 @@ void VS_renderHPBarFill(int16_t id)
+ 	}
+ 
+ 	setUVWH(prim, 0x80, 0x88, VS_FINISHER_LABEL[2], 9);
+-	setXYWH(prim, (id == 0 ? VS_FINISHER_LABEL[0] : VS_FINISHER_LABEL[1]), -0x4b, VS_FINISHER_LABEL[2], 9);
++	setXYWH(prim, (id == 0 ? VS_FINISHER_LABEL[0] - MOD_EDGE : VS_FINISHER_LABEL[1] + MOD_EDGE), -0x4b, VS_FINISHER_LABEL[2], 9);
+ 	AddPrim(ACTIVE_ORDERING_TABLE->org + 8, prim++);
+ 	GsSetWorkBase((PACKET *)prim);
+ 
+@@ -2251,7 +2252,7 @@ void VS_renderHPBarFill(int16_t id)
+ 	}
+ 
+ 	setWH(&box, VS_FINISHER_LABEL[5], 0xb);
+-	box.x = (id == 0 ? VS_FINISHER_LABEL[3] : VS_FINISHER_LABEL[4]);
++	box.x = (id == 0 ? VS_FINISHER_LABEL[3] - MOD_EDGE : VS_FINISHER_LABEL[4] + MOD_EDGE);
+ 	box.y = -0x4c;
+ 	GsSortBoxFill(&box, ACTIVE_ORDERING_TABLE, 8);
+ }
+@@ -2272,7 +2273,7 @@ void VS_renderHPBarDigits(int16_t i, int16_t id)
+ 	}
+ 
+ 	setUVWH(prim, VS_FINISHER_SEGMENT_U[i], 0x9d, VS_FINISHER_SEGMENT_W[i], 15);
+-	setXYWH(prim, (id == 0 ? VS_FINISHER_SEGMENT_X[i] - 0x8d : VS_FINISHER_SEGMENT_X[i] + 0x37), -0x4f, VS_FINISHER_SEGMENT_W[i], 15);
++	setXYWH(prim, (id == 0 ? VS_FINISHER_SEGMENT_X[i] - 0x8d - MOD_EDGE : VS_FINISHER_SEGMENT_X[i] + 0x37 + MOD_EDGE), -0x4f, VS_FINISHER_SEGMENT_W[i], 15);
+ 	AddPrim(ACTIVE_ORDERING_TABLE->org + 8, prim++);
+ 	GsSetWorkBase((PACKET *)prim);
+ }
+@@ -2333,18 +2334,18 @@ void VS_renderFighterStatusBars(id)
+ 		p = &VS_STATUS_BAR_SPRITES[bar * 3 + 2];
+ 		if (bar == 0) {
+ 			if (id == 0) {
+-				x0 = -0x8c;
++				x0 = -0x8c - MOD_EDGE;
+ 			} else {
+-				x0 = 0x24;
++				x0 = 0x24 + MOD_EDGE;
+ 			}
+ 			y0 = -0x64;
+ 			cur = *hpPtr;
+ 			fill = *hpPtr * 50 / maxHp;
+ 		} else {
+ 			if (id == 0) {
+-				x0 = -0x8c;
++				x0 = -0x8c - MOD_EDGE;
+ 			} else {
+-				x0 = 0x24;
++				x0 = 0x24 + MOD_EDGE;
+ 			}
+ 			y0 = -0x58;
+ 			cur = *mpPtr;
+diff --git a/src/vs/vs_main.c b/src/vs/vs_main.c
+index a877249..0c3926f 100644
+--- a/src/vs/vs_main.c
++++ b/src/vs/vs_main.c
+@@ -1,3 +1,4 @@
++#include <dw/mod_wide.h>
+ #include <dw/species.h>
+ #include <libetc.h>
+ #include <libgpu.h>
+@@ -1944,7 +1945,7 @@ void VS_renderMoveName(uint8_t i)
+ 		drawString(VS_COMMAND_NAMES[cmd - 1], 0, (i * 12) + 0xd8);
+ 	}
+ 
+-	renderString(0, (i * 160) - 0x8c, VS_COMMAND_MENU_TOP[i] - 0xe, 0x90, 0xc, 0, (i * 12) + 0xd8, 7, 1);
++	renderString(0, (i * (160 + 2 * MOD_EDGE)) - 0x8c - MOD_EDGE, VS_COMMAND_MENU_TOP[i] - 0xe, 0x90, 0xc, 0, (i * 12) + 0xd8, 7, 1);
+ }
+ 
+ void VS_setCommandIconUV(DigimonEntity *digimon, POLY_FT4 *prim, int32_t index)
+-- 
+2.55.0
+

@@ -1,6 +1,8 @@
 
 # Patch context and verbatim upstream font licenses retain their source whitespace.
 *.patch -whitespace
+# The player's core patch is applied with git apply: its bytes as written, LF, on every system.
+tools/player/*.patch -text
 tools/font/japanese-license/** -whitespace
 # The patch series and its table keep both sides' appended lines on a merge (mods/patches/README.md "Merging branches").
 mods/patches/series merge=union
