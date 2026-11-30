@@ -535,6 +535,9 @@ def pipeline(a, r):
                 if len(images) != 1 or sha1(images[0]) != expected:
                     raise RuntimeError(f'{key}: standalone image differs from package manifest')
                 r.sums['standalone-' + key] = expected
+                if a.update_from:   # kept for the update step below
+                    (out / 'update-discs').mkdir(exist_ok=True)
+                    images[0].rename(out / 'update-discs' / (key.replace('+', '-') + '.bin'))
                 shutil.rmtree(dest)
             shutil.rmtree(player_env)
     if a.record_save:
@@ -561,6 +564,10 @@ def pipeline(a, r):
                       *sorted(engine.rglob('*'))]:
                 if p.is_file() and not python_cache(p):
                     r.sums[str(p)] = sha1(p)
+    assets = []
+    if a.update_from:
+        with r.step('Player update deltas against the previous release discs, and their check'):
+            assets = update_assets(r, a, out, info['version'])
     with r.step('Verify checkout still names the built commit'):
         if not r.dry and identity(a.tag) != info:
             raise RuntimeError('checkout or version changed during build')
@@ -570,11 +577,46 @@ def pipeline(a, r):
     if a.publish:
         with r.step('Push owner tag and create GitHub release'):
             r.cmd(['git', 'push', a.remote, f'refs/tags/{a.tag}:refs/tags/{a.tag}'])
-            r.cmd(['gh', 'release', 'create', a.tag, archive, '--verify-tag',
+            r.cmd(['gh', 'release', 'create', a.tag, archive, *assets, '--verify-tag',
                    '--title', 'Digimon World Horizon ' + info['version'],
                    '--notes-file', a.notes_file])
         with r.step('Publish the engine source to the decompilation fork'):
             publish_engine_tree(r, a)
+
+
+def update_assets(r, a, out, version):
+    """Deltas from the previous release's discs (a.update_from/<key>.bin) to this cut's, then the check.
+    Returns the files to upload. The cache is refreshed only when the release is published."""
+    tool = ROOT / 'tools/update/make_update.py'
+    new = out / 'update-discs'
+    dest = out / 'update'
+    manifest = dest / 'horizon-update.txt'
+    prev = a.update_from / 'horizon-update.txt'
+    keys = ['us', 'jp1', 'eu-dw3-us'] if r.dry else sorted(p.stem for p in new.glob('*.bin'))
+    for key in keys:
+        old = a.update_from / (key + '.bin')
+        if not old.is_file() and not r.dry:
+            print(f'{key}: no previous disc cached, no update edge')
+            continue
+        cmd = [sys.executable, tool, 'add', '--from-disc', old, '--to-disc', new / (key + '.bin'),
+               '--to-version', version, '--out', dest]
+        if manifest.is_file():
+            cmd += ['--prev-manifest', manifest]
+        elif prev.is_file():
+            cmd += ['--prev-manifest', prev]
+        r.cmd(cmd)
+    if not r.dry and not manifest.is_file():
+        print('no update edge was made')
+        return []
+    r.cmd([sys.executable, tool, 'check', manifest, dest, a.update_from, new])
+    if r.dry:
+        return [manifest, dest / 'update-*.zst']
+    if a.publish:
+        a.update_from.mkdir(parents=True, exist_ok=True)
+        for key in keys:
+            shutil.copy2(new / (key + '.bin'), a.update_from / (key + '.bin'))
+        shutil.copy2(manifest, prev)
+    return [manifest, *sorted(dest.glob('update-*.zst'))]
 
 
 def engine_remote(a):
@@ -615,6 +657,8 @@ def main(argv=None):
     p.add_argument('--browser-timeout', type=int, default=3600, help='browser reconstruction deadline in seconds')
     p.add_argument('--deploy', action='store_true', help='deploy to the configured server (off by default)')
     p.add_argument('--publish', action='store_true', help='push tag and gh release create (off by default)')
+    p.add_argument('--update-from', type=Path, metavar='DIR',
+                   help='optional: the previous release discs cached in DIR (<key>.bin); make player update deltas and attach them')
     p.add_argument('--remote', default='origin')
     p.add_argument('--engine-remote', help='fork that receives the engine branch (default: dw_decomp of --remote\'s owner)')
     p.add_argument('--notes-file', type=Path)
@@ -647,6 +691,8 @@ def main(argv=None):
         p.error('--reuse-* inputs belong to --prepare-reuse')
     if a.reuse_from:
         a.reuse_from = a.reuse_from.expanduser().resolve()
+    if a.update_from:
+        a.update_from = a.update_from.expanduser().resolve()
     if a.notes_file:
         a.notes_file = a.notes_file.expanduser().resolve()
     if a.publish and (not a.tag or not a.notes_file or not a.notes_file.is_file()):

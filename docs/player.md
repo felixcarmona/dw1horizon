@@ -231,3 +231,29 @@ builds it. On Windows and Linux the Mac button writes `<disc>-Mac.zip` from the 
 
 See [THIRD-PARTY.md](../THIRD-PARTY.md). The core is GPL-3.0 and ships as its own library with its source linked in
 `NOTICE.txt`. The host is MIT.
+
+## Updates
+
+Players move from one release to the next without the source discs, using a delta per output disc
+(`docs/handoff/player-updates-design.md`). The release side lives in `tools/update/make_update.py`.
+
+- **What a release makes.** For each base disc the cut built, `update-<from>-<to>.zst` (a `zstd --patch-from` delta from
+  the previous release's disc of the same base to this one, about 5 MB for a 938 MB disc), and `horizon-update.txt`, the
+  manifest listing every edge ever published (`edge` lines), the latest version and the per-platform program archives
+  (`player` lines). Both go up as release assets.
+- **Where the previous discs are cached.** `python3 tools/release.py vX.Y.Z --update-from DIR` reads the previous
+  release's discs from `DIR/<base>.bin` (and the previous `DIR/horizon-update.txt`), makes the deltas, checks every one
+  (it must apply to the cached disc and give the recorded SHA-1) and attaches the files. With `--publish` it then
+  stores this cut's discs in `DIR` for the next cut. A base with no cached disc gets no edge. Without the flag nothing
+  changes.
+- **By hand.**
+
+  ```
+  python3 tools/update/make_update.py add --from-disc OLD.bin --to-disc NEW.bin --to-version 0.0.13 --out OUT
+  python3 tools/update/make_update.py add --prev-manifest OUT/horizon-update.txt ...   # later bases and versions
+  python3 tools/update/make_update.py add-player OUT/horizon-update.txt --platform windows Horizon-Play-Windows.zip
+  python3 tools/update/make_update.py check OUT/horizon-update.txt OUT DISCDIR...      # every edge applies
+  python3 tools/update/make_update.py plan OUT/horizon-update.txt FROM_SHA1            # shortest path to the latest
+  ```
+
+  Tests: `python3 -m unittest tools.update.test_make_update`.
