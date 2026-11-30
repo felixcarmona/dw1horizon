@@ -6,11 +6,14 @@ Needs ANDROID_HOME (platform android-35, build-tools 35.0.0) and an NDK (ANDROID
 ANDROID_HOME/ndk), a JDK 17, CMake and Ninja; OpenBIOS needs mipsel-linux-gnu-gcc unless --openbios is given. No Gradle:
 the APK is put together with the SDK's own tools (aapt2, javac, d8, zipalign, apksigner).
 
-Signing: HORIZON_KEYSTORE (a .jks/.p12 file), HORIZON_KEYSTORE_PASS and HORIZON_KEY_ALIAS sign a release that installs
-over the previous one. Without them a throwaway key is made, and that APK cannot update one signed with another key.
+Signing: by default with the project's shared key (tools/patcher/android-key.json, the key the patcher's apk.py signs
+every APK with), so this template, and every APK the patcher makes from it, installs over any other and keeps the saves:
+the in-place update installs the next release's template over the running app. HORIZON_KEYSTORE (a .jks/.p12 file),
+HORIZON_KEYSTORE_PASS and HORIZON_KEY_ALIAS sign with another key instead (an APK that cannot update the shared one).
 """
 import argparse
 import glob
+import math
 import importlib.util
 import os
 import re
@@ -32,6 +35,7 @@ def _load(name, path):
 
 
 player_build = _load('player_build', os.path.join(PLAYER, 'build.py'))      # the pinned sources
+patcher_apk = _load('patcher_apk', os.path.join(REPO, 'tools', 'patcher', 'apk.py'))                  # the shared key
 make_icons = _load('make_icons', os.path.join(REPO, 'tools', 'patcher', 'app', 'make_icons.py'))
 
 ABI, MIN_SDK, TARGET_SDK, BUILD_TOOLS = 'arm64-v8a', 24, 35, '35.0.0'
@@ -75,6 +79,40 @@ def ndk_cmake(ndk, src, build, jobs, *extra):
     run(['cmake', '--build', build, '--parallel', str(jobs)])
 
 
+def _factor(n, e, d):
+    """p, q of an RSA modulus from its exponents (the key file keeps only n, e and d)."""
+    k = e * d - 1
+    t, s = k, 0
+    while t % 2 == 0:
+        t, s = t // 2, s + 1
+    for g in range(2, 100):
+        x = pow(g, t, n)
+        for _ in range(s):
+            y = pow(x, 2, n)
+            if y == 1 and x not in (1, n - 1):
+                p = math.gcd(x - 1, n)
+                return p, n // p
+            x = y
+    raise SystemExit('android-key.json: cannot factor the modulus')
+
+
+def shared_key_files(work):
+    """tools/patcher/android-key.json as the PKCS#8 key and DER certificate apksigner takes (--key, --cert)."""
+    key = patcher_apk.load_key(patcher_apk.SHARED_KEY)
+    n, e, d = key['n'], key['e'], key['d']
+    p, q = _factor(n, e, d)
+    if p < q:
+        p, q = q, p
+    i, der = patcher_apk._int, patcher_apk._der
+    rsa = patcher_apk._seq(i(0), i(n), i(e), i(d), i(p), i(q), i(d % (p - 1)), i(d % (q - 1)), i(pow(q, -1, p)))
+    pk8 = patcher_apk._seq(i(0), patcher_apk._RSA_ALG, der(0x04, rsa))
+    paths = os.path.join(work, 'shared-key.pk8'), os.path.join(work, 'shared-cert.der')
+    for path, data in zip(paths, (pk8, key['cert'])):
+        with open(path, 'wb') as f:
+            f.write(data)
+    return paths
+
+
 def version_code(ver):
     """X.Y.Z[-dev.N]: later builds get larger codes, so each one installs over the one before."""
     m = re.match(r'(\d+)\.(\d+)\.(\d+)(?:-dev\.(\d+))?', ver)
@@ -90,6 +128,8 @@ def main():
     ap.add_argument('--version', help='the version name (default: tools/version.py)')
     ap.add_argument('--repository', help='OWNER/NAME whose GitHub releases the app checks for a newer version '
                     '(default: GITHUB_REPOSITORY, else the checkout\'s origin; none: no check)')
+    ap.add_argument('--update-base', help='TEST BUILDS ONLY: the folder URL the app updates from instead of the GitHub '
+                    'releases (horizon-update.txt and every asset). Never given for a release.')
     ap.add_argument('--jobs', type=int, default=os.cpu_count() or 4)
     a = ap.parse_args()
     ndk, tools, jar = sdk_paths()
@@ -108,6 +148,8 @@ def main():
     ndk_cmake(ndk, PLAYER, host, a.jobs, f'-DHORIZON_VERSION={ver}')
     libs = {'libmain.so': player_build.find(host, {'libmain.so'}),
             'libSDL2.so': player_build.find(host, {'libSDL2.so'}),
+            # the in-place update's native part (update_android.c), loaded by UpdateActivity in the app's main process
+            'libhorizonupd.so': player_build.find(host, {'libhorizonupd.so'}),
             # the package manager only installs lib*.so; the host dlopens this name
             'libswanstation_libretro_android.so': core}
     strip = glob.glob(os.path.join(ndk, 'toolchains', 'llvm', 'prebuilt', '*', 'bin', 'llvm-strip'))[0]
@@ -128,10 +170,14 @@ def main():
     if repo:   # HorizonActivity.checkVersion: a newer release is shown in the menu
         with open(os.path.join(assets, 'releases.txt'), 'w') as f:
             f.write(repo + '\n')
+    if a.update_base:
+        with open(os.path.join(assets, 'update-base.txt'), 'w') as f:
+            f.write(a.update_base + '\n')
     licences = {'SwanStation-GPL-3.0.txt': os.path.join(sw, 'LICENSE'),
                 'OpenBIOS-MIT.txt': os.path.join(work, 'nugget', 'LICENSE') if not a.openbios else
                 os.path.join(os.path.dirname(os.path.abspath(a.openbios)), 'OpenBIOS-MIT.txt'),
                 'SDL2-zlib.txt': player_build.find(os.path.join(host, '_deps'), {'LICENSE.txt'}),
+                'zstd-BSD.txt': os.path.join(host, '_deps', 'zstd-src', 'LICENSE'),   # the updater's decoder
                 'Horizon-MIT.txt': os.path.join(REPO, 'LICENSE')}
     for name, path in licences.items():
         if os.path.exists(path):
@@ -139,11 +185,17 @@ def main():
         else:
             print(f'warning: no {name} ({path})')
 
+    manifest = os.path.join(HERE, 'AndroidManifest.xml')
+    if a.update_base and a.update_base.startswith('http://'):   # a test server on the LAN or over adb reverse: plain HTTP
+        text = open(manifest).read().replace('<application', '<application android:usesCleartextTraffic="true"', 1)
+        manifest = os.path.join(stage, 'AndroidManifest.xml')
+        with open(manifest, 'w') as f:
+            f.write(text)
     aapt2 = os.path.join(tools, 'aapt2')
     flat = os.path.join(stage, 'res.zip')
     run([aapt2, 'compile', '--dir', res, '-o', flat])
     gen, base = os.path.join(stage, 'gen'), os.path.join(stage, 'base.apk')
-    run([aapt2, 'link', '-I', jar, '--manifest', os.path.join(HERE, 'AndroidManifest.xml'), '-A', assets,
+    run([aapt2, 'link', '-I', jar, '--manifest', manifest, '-A', assets,
          '--min-sdk-version', str(MIN_SDK), '--target-sdk-version', str(TARGET_SDK),
          '--version-code', str(version_code(ver)), '--version-name', ver, '--java', gen, '-o', base, flat])
 
@@ -175,15 +227,13 @@ def main():
     run([os.path.join(tools, 'zipalign'), '-f', '-P', '16', '4', unsigned, aligned])
 
     ks, pw, alias = (os.environ.get(k) for k in ('HORIZON_KEYSTORE', 'HORIZON_KEYSTORE_PASS', 'HORIZON_KEY_ALIAS'))
-    if not ks:
-        print('warning: no HORIZON_KEYSTORE: signed with a throwaway key (it cannot update an APK signed otherwise)')
-        ks, pw, alias = os.path.join(work, 'throwaway.p12'), 'horizon', 'horizon'
-        if not os.path.exists(ks):
-            run(['keytool', '-genkeypair', '-keystore', ks, '-storetype', 'PKCS12', '-storepass', pw, '-alias', alias,
-                 '-keyalg', 'RSA', '-keysize', '2048', '-validity', '10000', '-dname', 'CN=Horizon Play'])
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    run([os.path.join(tools, 'apksigner'), 'sign', '--ks', ks, '--ks-pass', 'env:HORIZON_APK_PASS',
-         '--ks-key-alias', alias, '--out', out, aligned], env=dict(os.environ, HORIZON_APK_PASS=pw))
+    if ks:
+        sign = ['--ks', ks, '--ks-pass', 'env:HORIZON_APK_PASS', '--ks-key-alias', alias]
+    else:   # the project's shared key, the one every patcher-made APK has: installs over any of them
+        key, cert = shared_key_files(work)
+        sign = ['--key', key, '--cert', cert]
+    run([os.path.join(tools, 'apksigner'), 'sign', *sign, '--out', out, aligned], env=dict(os.environ, HORIZON_APK_PASS=pw or ''))
     run([os.path.join(tools, 'apksigner'), 'verify', out])
     print(f'Horizon Play {ver} for Android: {out} ({os.path.getsize(out) // 1024} KB)')
 

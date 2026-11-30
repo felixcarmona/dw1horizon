@@ -22,15 +22,37 @@ FetchContent_Declare(SDL2
   URL_HASH SHA256=5f5993c530f084535c65a6879e9b26ad441169b3e25d789d83287040a9ca5165)
 FetchContent_MakeAvailable(SDL2)
 
+# zstd's decoder alone (BSD licence): the updater applies patches made with `zstd --patch-from` (update.c). Its own
+# CMake project is not used; lib/common and lib/decompress are compiled here. ZSTD_DISABLE_ASM keeps it plain C.
+FetchContent_Declare(zstd
+  URL https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz
+  URL_HASH SHA256=eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3)
+FetchContent_MakeAvailable(zstd)
+set(ZSTD_LIB ${zstd_SOURCE_DIR}/lib)
+add_library(horizon_zstd STATIC
+  ${ZSTD_LIB}/common/entropy_common.c ${ZSTD_LIB}/common/error_private.c ${ZSTD_LIB}/common/fse_decompress.c
+  ${ZSTD_LIB}/common/xxhash.c ${ZSTD_LIB}/common/zstd_common.c ${ZSTD_LIB}/common/debug.c
+  ${ZSTD_LIB}/decompress/huf_decompress.c ${ZSTD_LIB}/decompress/zstd_ddict.c
+  ${ZSTD_LIB}/decompress/zstd_decompress.c ${ZSTD_LIB}/decompress/zstd_decompress_block.c)
+target_include_directories(horizon_zstd PUBLIC ${ZSTD_LIB})
+target_compile_definitions(horizon_zstd PRIVATE ZSTD_DISABLE_ASM=1)
+set_target_properties(horizon_zstd PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 if(ANDROID)
   add_library(horizon-play SHARED horizon_play.c overlay.c controls.c menu.c)
   set_target_properties(horizon-play PROPERTIES OUTPUT_NAME main)
   target_link_libraries(horizon-play PRIVATE SDL2::SDL2main SDL2::SDL2 GLESv3 log)
   # 16 KB pages (Android 15+ devices)
   target_link_options(horizon-play PRIVATE "-Wl,-z,max-page-size=16384")
+  # the in-place update's native part (update_android.c): the app's main process loads it for Updater.java, the game
+  # (libmain.so) runs in another process and does not link it
+  add_library(horizonupd SHARED update.c update_android.c)
+  target_link_libraries(horizonupd PRIVATE horizon_zstd)
+  target_link_options(horizonupd PRIVATE "-Wl,-z,max-page-size=16384")
 else()
-  add_executable(horizon-play WIN32 MACOSX_BUNDLE horizon_play.c overlay.c controls.c menu.c)
-  target_link_libraries(horizon-play PRIVATE SDL2::SDL2main SDL2::SDL2-static)
+  add_executable(horizon-play WIN32 MACOSX_BUNDLE horizon_play.c overlay.c controls.c menu.c update.c update_desktop.c)
+  target_link_libraries(horizon-play PRIVATE SDL2::SDL2main SDL2::SDL2-static horizon_zstd)
+  target_compile_definitions(horizon-play PRIVATE HORIZON_UPDATER)   # the in-program update (Android does its own)
 endif()
 if(HORIZON_GLES)
   target_compile_definitions(horizon-play PRIVATE HORIZON_GLES)

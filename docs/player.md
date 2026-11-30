@@ -145,14 +145,75 @@ Under the cards the main screen shows the program's version (`tools/version.py`,
 `assets/releases.txt`, written by `build_apk.py`; Windows, macOS and Linux: `HORIZON_REPOSITORY`, given to CMake by
 `build.py`; both take `--repository`, else `GITHUB_REPOSITORY`, else the checkout's origin, and `none` for no check).
 When that release's X.Y.Z is higher than the program's own, a screen says "NEW VERSION V… AT DW1HORIZON.COM" once,
-as soon as the game is past its start and no other screen is open, with two cards: DOWNLOAD opens the website (the
-patcher there makes the new version from the player's disc; a full-screen window is minimised first) and LATER goes
-back to the game. The line also stays in the menu above the version. Offline or refused, nothing shows, and a
+as soon as the game is past its start and no other screen is open. The check repeats every 6 hours while the program
+stays open (one at a time, a failure is silent; `--check-every SECONDS` shortens it for tests): a release found later
+shows the screen again at the next such moment. Each found version is said once; LATER silences it until a newer
+one is found or 24 hours of running have passed, so a session left open for days is reminded daily. Every system has three cards: UPDATE, WEBSITE
+(the patcher there makes the new version from the player's disc; a full-screen window is minimised first) and LATER;
+installs from before the updater (0.0.11 and earlier) only have DOWNLOAD and LATER. The line also stays in
+the menu above the version. Offline or refused, nothing shows, and a
 development build (a version with `-dev`) never shows it: its number follows the nearest tag on its branch, not the
-latest release. This is the
-program's only use of the network: Android in Java (`INTERNET` permission), Windows with WinHTTP, macOS and Linux
-with the system's `curl` (without it, no notice). `--new-version TAG` shows the screen in tests (no check is made
-with `--frames` or `--press`).
+latest release. Besides the check, the network is used by the update below: Android in Java (`INTERNET` permission),
+Windows with WinHTTP, macOS and Linux with the system's `curl` (without it, no notice). `--new-version TAG` shows the
+screen in tests (no check is made with `--frames` or `--press`).
+
+**Updating in place (Windows, macOS, Linux):** UPDATE (`tools/player/update.c`, `update_desktop.c`, `update.h`; the
+design is `docs/handoff/player-updates-design.md`) makes the new version from the disc the player already has, without
+the patcher. It reads `horizon-update.txt` from the release, hashes the disc's `.bin` (SHA-1), and finds the shortest
+chain of patches to the latest release (breadth first; a disc that is none of the published ones gets no chain and the
+screen says so). Each patch is a zstd `--patch-from` file (window log 31) with a SHA-256 in the manifest; it is
+downloaded to a `.part` file that a restart continues, checked, and applied with the old disc as the decoder's reference
+(memory-mapped read-only), decoding straight into a memory-mapped `<disc>.new` (`ZSTD_d_stableOutBuffer`: the file is
+sized first with `posix_fallocate`, so a full disk fails cleanly, and written pages are released as they go), so both
+discs are file-backed and the system can evict them: the program's resident memory stays near 130 MB while patching a
+894 MB disc (it was 1.75 GB with the decoder's own window; where the map cannot be made the old streaming path is the
+fallback). The result is kept only if its SHA-1 is the one recorded. Each verified step commits: the current disc is
+renamed aside, the new one renamed in, then the old one deleted, and the next patch starts from it. The peak is two
+discs plus a patch, and a failure or cancel at step k leaves the disc of step k-1 in place and playable; the error says
+which version it reached, and a retry plans again from the disc. Then the program's archive named by the manifest `player` line is
+downloaded and unpacked with the system `tar`. The free space is checked first (one disc, the biggest patch, the archive
+three times and some margin). Only the zstd decoder is added to the program (pinned in `CMakeLists.txt`, licence in `licenses/`).
+The progress screen shows the step, a bar and the megabytes; CANCEL or the back arrow stops it and removes the partial
+files. The game is saved and unloaded when UPDATE starts (a disc cannot be replaced while the emulator holds it). After the
+last disc the program files are replaced and the program starts again (LATER after a failure starts it too, on the
+disc reached). Locked files are renamed to `.hzold` (Windows renames the running exe) and removed at the next start. On macOS the bundle is signed again
+(`codesign --force --deep -s -`) and opened with `open`. Saves are never touched. Work files live in
+`.horizon-update` beside the disc and the stage folder `.horizon-update-stage` beside the program; the manifest is not
+signed, only its hashes are checked, so it is as trusted as the release it comes from. Android uses the same
+`update.c`, see below.
+
+**Updating in place (Android):** the notice has three cards there too, UPDATE, WEBSITE and LATER. UPDATE saves the card
+and opens `UpdateActivity` (Java, plain SDK; the game's process ends, so the disc is not in use). It reads
+`releases/latest/download/horizon-update.txt` of the repository in `assets/releases.txt`, hashes the disc the player
+has, asks the native library `libhorizonupd.so` (`update_android.c`, JNI class `Updater`: SHA-1/SHA-256, the manifest's
+path planner, the patch apply) for the chain of patches, and checks the free space first (the new disc beside the old
+one, the patches and the app, with a message that says how many MB are needed and free). Each patch is downloaded with
+`HttpsURLConnection` into a `.part` file that a later try continues (`Range`), checked against its SHA-256, and applied
+into `files/disc/horizon.bin.new`; a chain keeps the intermediate discs only until the next patch has used them. The old
+disc is either `files/disc/horizon.bin` or, in an APK the patcher made, `assets/horizon.bin` read in place inside the APK
+at its offset; it is not touched. When the last disc has been checked it is renamed to `files/disc/horizon.bin`, the
+cue is written, and the file `files/disc/updated` records that the app should play that disc. Then the template APK of
+the release (`player android` line of the manifest, `Horizon-Play.apk`) is downloaded, checked (SHA-256, and it must be
+this app's package), and handed to the system installer: `ACTION_VIEW` on `content://com.dw1horizon.play.updates/`
+(`UpdateProvider`, a read-only provider for that one file, standing in for androidx's `FileProvider`: no support
+libraries). The app declares `REQUEST_INSTALL_PACKAGES`; if "install unknown apps" is off for it, the screen opens that
+setting (`ACTION_MANAGE_UNKNOWN_APP_SOURCES`) and goes on when the player comes back. The new template is signed with the
+shared key (`build_apk.py` now signs with `tools/patcher/android-key.json` by default, converted to what `apksigner`
+takes; `HORIZON_KEYSTORE` still overrides), so it installs over the old app and the saves stay; the old APK's 900 MB are
+freed by the install, and the new app, which has no disc inside, finds `files/disc/horizon.bin`, its cue and `updated`,
+and starts the game at once (`LauncherActivity`). Choosing another disc by hand removes `updated`. If the installer is
+cancelled the new disc stays and the next UPDATE skips straight to the install. Later updates patch
+`files/disc/horizon.bin` the same way (new file, rename). Android shows the screen's strings in English and Spanish
+(`res/values*/strings.xml`).
+
+Tests: `python3 tools/player/test_update.py PATH/TO/horizon-play` builds synthetic discs, makes the patches with the
+`zstd` command, and runs `horizon-play --update-selftest MANIFEST DIR OLD OUT` (chains, shortcut, already latest,
+unknown disc, corrupted patch, wrong checksums, damaged manifest) `--update-selftest-commit` (the committing chain in place: a failure at step 2 leaves step 1's disc, a retry finishes,
+the peak is under three discs) and `--update-swap-selftest` (the program swap and the
+`.hzold` cleanup, saves untouched), comparing byte for byte. `--update-test DIR` runs the whole flow in the real menu
+from a folder holding `horizon-update.txt` and the assets, updating the disc in place and stopping when the program is staged (the program is not installed);
+`--update-test-slow MS` pauses at each progress report so a screen can be photographed. The Windows and macOS swap and
+restart are written but have only been run on Linux for the shared parts.
 
 **Where the player left off:** Android may end an app it has sent to the background, and the game would lose what
 was played since its last save. So when the app goes to the background the whole machine is written to `resume.state`
@@ -253,3 +314,34 @@ builds it. On Windows and Linux the Mac button writes `<disc>-Mac.zip` from the 
 
 See [THIRD-PARTY.md](../THIRD-PARTY.md). The core is GPL-3.0 and ships as its own library with its source linked in
 `NOTICE.txt`. The host is MIT.
+
+## Updates
+
+Players move from one release to the next without the source discs, using a delta per output disc
+(`docs/handoff/player-updates-design.md`). The release side lives in `tools/update/make_update.py`.
+
+- **What a release makes.** For each base disc the cut built, `update-<from>-<to>.zst` (a `zstd --patch-from` delta from
+  the previous release's disc of the same base to this one, about 5 MB for a 938 MB disc), and `horizon-update.txt`, the
+  manifest listing every edge ever published (`edge` lines), the latest version and the per-platform program archives
+  (`player` lines). Both go up as release assets.
+- **Where the previous discs are cached.** `python3 tools/release.py vX.Y.Z --update-from DIR` reads the previous
+  release's discs from `DIR/<base>.bin` (and the previous `DIR/horizon-update.txt`), makes the deltas, checks every one
+  (it must apply to the cached disc and give the recorded SHA-1) and attaches the files. The cut keeps the output disc
+  of every base and source variant (`dwpatch make-release --keep-outputs`), so `DIR` holds one `<key>.bin` per key
+  (`us`, `de`, `eu`, `jp1`, `eu+dw3-us`, ...). With `--publish` it then stores this cut's discs in `DIR` for the next
+  cut. A key with no cached disc, or a disc that did not change, gets no edge; every disc of the release still gets a
+  `current` line, so it is recognised as up to date. `--player-assets DIR` records the program archives
+  (`Horizon-Play-Linux-x86_64.tar.gz`, `-Windows.zip`, `-macOS.zip`, `Horizon-Play.apk`) as `player` lines; the
+  workflows build them after the tag, so download them from the release first (or add them later with
+  `make_update.py players`) and upload the manifest last.
+- **By hand.**
+
+  ```
+  python3 tools/update/make_update.py add --from-disc OLD.bin --to-disc NEW.bin --to-version 0.0.13 --out OUT
+  python3 tools/update/make_update.py add --prev-manifest OUT/horizon-update.txt ...   # later bases and versions
+  python3 tools/update/make_update.py add-player OUT/horizon-update.txt --platform windows Horizon-Play-Windows.zip
+  python3 tools/update/make_update.py check OUT/horizon-update.txt OUT DISCDIR...      # every edge applies
+  python3 tools/update/make_update.py plan OUT/horizon-update.txt FROM_SHA1            # shortest path to the latest
+  ```
+
+  Tests: `python3 -m unittest tools.update.test_make_update`.

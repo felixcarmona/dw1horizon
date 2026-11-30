@@ -13,6 +13,8 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- HorizonActivity.checkVersion: is there a newer release? -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- UpdateActivity: installs the new release's app over this one -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- before Android 10: the memory card's copy in Documents (HorizonActivity.backupCard) -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
 
@@ -34,6 +36,17 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- the in-place update (docs/player.md): HorizonActivity's UPDATE card opens it -->
+        <activity android:name=".UpdateActivity"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+            android:exported="false" />
+
+        <!-- hands the downloaded Horizon-Play.apk to the system's installer -->
+        <provider android:name=".UpdateProvider"
+            android:authorities="com.dw1horizon.play.updates"
+            android:exported="false"
+            android:grantUriPermissions="true" />
 
         <activity android:name=".HorizonActivity"
             android:process=":game"

@@ -41,6 +41,9 @@ public class LauncherActivity extends Activity {
 
     static File cue(Context c) { return new File(new File(dataDir(c), "disc"), "horizon.cue"); }
 
+    /** Written by the in-place update (UpdateActivity) once files/disc/horizon.bin is the new, checked disc: the app runs it. */
+    static File updatedMarker(Context c) { return new File(new File(dataDir(c), "disc"), "updated"); }
+
     /** The cue of a disc the patcher put inside this APK (assets/horizon.bin, stored): its track is read in place. */
     static File embeddedCue(Context c) { return new File(new File(dataDir(c), "disc"), "embedded.cue"); }
 
@@ -108,6 +111,16 @@ public class LauncherActivity extends Activity {
                 return;
             } catch (java.io.IOException e) {
                 status.setText(e.toString());
+            }
+        }
+        if (embedded(this) == null) {
+            // the template an update installed has no disc inside: what it left is stale, and the disc the update
+            // built is played at once
+            new File(UpdateProvider.dir(this), UpdateProvider.APK).delete();
+            if (haveDisc() && updatedMarker(this).exists()) {
+                startGame();
+                finish();
+                return;
             }
         }
         refresh(null);
@@ -187,6 +200,7 @@ public class LauncherActivity extends Activity {
                         c.write("FILE \"horizon.bin\" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00\n".getBytes("UTF-8"));
                     }
                     out.delete();
+                    updatedMarker(this).delete();   // a disc the player chose is not an update's
                     if (!part.renameTo(out)) error = "rename";
                 }
             } catch (Exception e) {

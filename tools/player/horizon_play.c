@@ -33,6 +33,9 @@
 #include "overlay.h"
 #include "controls.h"
 #include "menu.h"
+#ifdef HORIZON_UPDATER
+#include "update.h"
+#endif
 #include <time.h>
 #ifdef __ANDROID__
 #include <jni.h>
@@ -768,6 +771,17 @@ static bool android_new_version(char *out, size_t n) {
   return got;
 }
 
+/* HorizonActivity.startUpdate: the update screen (UpdateActivity) takes over and this process ends */
+static void android_start_update(void) {
+  JNIEnv *env = (JNIEnv *)SDL_AndroidGetJNIEnv();
+  jobject act = (jobject)SDL_AndroidGetActivity();
+  jclass cls = (*env)->GetObjectClass(env, act);
+  jmethodID m = (*env)->GetMethodID(env, cls, "startUpdate", "()V");
+  if (m) (*env)->CallVoidMethod(env, act, m);
+  if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+  (*env)->DeleteLocalRef(env, cls); (*env)->DeleteLocalRef(env, act);
+}
+
 static int android_pick_result(void) {
   JNIEnv *env = (JNIEnv *)SDL_AndroidGetJNIEnv();
   jobject act = (jobject)SDL_AndroidGetActivity();
@@ -896,6 +910,15 @@ static int unpack_setup(const char *setup, const char *dir) {
  * when it is newer than this program, the menu says so once
  * (menu_show_update). Android asks in Java (HorizonActivity.checkVersion). Offline, or with no repository built in,
  * nothing shows. */
+static bool updated_unloaded;       /* the update unloaded the game already */
+static char update_test_dir[1024];   /* --update-test DIR: the manifest and patches come from a folder; nothing is installed */
+#if defined(_WIN32)
+#define UPDATE_PLATFORM "windows"
+#elif defined(__APPLE__)
+#define UPDATE_PLATFORM "macos"
+#else
+#define UPDATE_PLATFORM "linux"
+#endif
 static char test_new_version[40];   /* --new-version TAG (tests): as if the check had found it */
 #if !defined(__ANDROID__) && defined(HORIZON_REPOSITORY)
 #ifdef _WIN32
@@ -903,6 +926,7 @@ static char test_new_version[40];   /* --new-version TAG (tests): as if the chec
 #endif
 static char latest_tag[40];
 static SDL_atomic_t latest_done;
+static SDL_atomic_t latest_busy;   /* a check is running: the next one waits */
 
 static void version_key(const char *v, int k[3]) {
   k[0] = k[1] = k[2] = -1;
@@ -912,6 +936,7 @@ static void version_key(const char *v, int k[3]) {
 
 static int latest_thread(void *unused) {
   (void)unused;
+  SDL_AtomicSet(&latest_busy, 1);
   char loc[8192] = "";   /* the start of the answer: "tag_name" comes early, before the assets */
   size_t got = 0;
 #ifdef _WIN32
@@ -962,14 +987,28 @@ static int latest_thread(void *unused) {
     SDL_Log("latest release: %s (this is %s)", tag, HORIZON_VERSION);
   }
   SDL_AtomicSet(&latest_done, 1);
+  SDL_AtomicSet(&latest_busy, 0);
   return 0;
 }
 #endif
 
+static int check_every = 21600;   /* seconds between the release checks while the program runs (--check-every, tests) */
+
+/* re-reads the test folder's manifest: its `latest` is the release a later check finds (--update-test) */
+static void test_manifest_check(void) {
+#ifdef HORIZON_UPDATER
+  char mp[1200]; snprintf(mp, sizeof mp, "%s/horizon-update.txt", update_test_dir);
+  FILE *mf = fopen(mp, "rb");
+  if (mf) { char l[200]; while (fgets(l, sizeof l, mf)) { char v[38]; if (sscanf(l, "latest %37s", v) == 1) snprintf(test_new_version, sizeof test_new_version, "v%s", v); } fclose(mf); }
+#endif
+}
+
 static void new_version_check(void) {
 #if !defined(__ANDROID__) && defined(HORIZON_REPOSITORY)
+  if (SDL_AtomicGet(&latest_busy)) return;
+  SDL_AtomicSet(&latest_busy, 1);
   SDL_Thread *t = SDL_CreateThread(latest_thread, "latest", NULL);
-  if (t) SDL_DetachThread(t);
+  if (t) SDL_DetachThread(t); else SDL_AtomicSet(&latest_busy, 0);
 #endif
 }
 
@@ -987,8 +1026,53 @@ static bool new_version_found(char *out, size_t n) {
 #endif
 }
 
+/* The newer-release popup. The check repeats every check_every seconds (6 hours) for a program that is never closed;
+ * a found version is said once, and again after 24 hours of running if it is still the newest (LATER does not nag
+ * at every check). `safe` is the moment the game allows a screen: started, nothing else open. */
+typedef struct { char told_tag[40]; Uint32 told_at, check_at; bool told_any; } Newver;
+static Newver newver;
+
+static bool newver_poll(Newver *nv, Uint32 now, bool started, bool safe, char *tag, size_t n) {
+  if (!nv->check_at) nv->check_at = now;
+  if (started && now - nv->check_at >= (Uint32)check_every * 1000u) {
+    nv->check_at = now;
+    if (update_test_dir[0]) test_manifest_check();
+#ifdef HORIZON_UPDATER
+    UpdStatus ust; upd_job_status(&ust);
+    if (ust.state != UJ_RUNNING)
+#endif
+      new_version_check();
+  }
+  if (!started || !safe || !new_version_found(tag, n)) return false;
+  if (nv->told_any && !strcmp(tag, nv->told_tag) && now - nv->told_at < 24u * 3600u * 1000u) return false;
+  nv->told_any = true; nv->told_at = now; snprintf(nv->told_tag, sizeof nv->told_tag, "%s", tag);
+  return true;
+}
+
+/* --newver-selftest DIR SECONDS CHECK_EVERY: runs the popup logic as the main loop does for SECONDS, printing each popup;
+ * a test rewrites DIR/horizon-update.txt meanwhile, to show a later check pops the screen again */
+static int newver_selftest(const char *dir, int seconds, int every) {
+  snprintf(update_test_dir, sizeof update_test_dir, "%s", dir); check_every = every; test_manifest_check();
+  Newver nv = {{0}}; Uint32 t0 = SDL_GetTicks(); char tag[40];
+  while (SDL_GetTicks() - t0 < (Uint32)seconds * 1000u) {
+    if (newver_poll(&nv, SDL_GetTicks(), true, true, tag, sizeof tag)) { printf("popup %s\n", tag); fflush(stdout); }
+    SDL_Delay(50);
+  }
+  return 0;
+}
+
 int main(int argc, char **argv) {
   if (argc == 4 && !strcmp(argv[1], "--unpack")) return unpack_setup(argv[2], argv[3]);
+#ifdef HORIZON_UPDATER
+  /* the updater's tests, no network and no window (tools/player/test_update.sh) */
+  if (argc == 6 && !strcmp(argv[1], "--update-selftest")) return upd_selftest(argv[2], argv[3], argv[4], argv[5]);
+  if (argc == 5 && !strcmp(argv[1], "--update-selftest-commit")) return upd_selftest_commit(argv[2], argv[3], argv[4]);
+#ifdef HORIZON_UPDATER
+  if (argc == 5 && !strcmp(argv[1], "--newver-selftest")) return newver_selftest(argv[2], atoi(argv[3]), atoi(argv[4]));
+#endif
+  if (argc == 3 && !strcmp(argv[1], "--update-cleanup-selftest")) { upd_cleanup_old(argv[2]); return 0; }
+  if (argc == 6 && !strcmp(argv[1], "--update-swap-selftest")) return upd_swap_selftest(argv[2], argv[3], argv[4], argv[5]);
+#endif
   const char *disc = NULL, *core_path = NULL, *sys = NULL, *saves = NULL;
   bool windowed = true, no_disc = false; int scale = 0, force_w = 0, force_h = 0;
   for (int i = 1; i < argc; i++) {
@@ -1002,6 +1086,14 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--ask-card")) ask_card = true;           /* (tests) the new install's card question */
     else if (!strcmp(argv[i], "--new-version") && i + 1 < argc)   /* (tests) */
       snprintf(test_new_version, sizeof test_new_version, "%s", argv[++i]);
+#ifdef HORIZON_UPDATER
+    else if (!strcmp(argv[i], "--update-test") && i + 1 < argc) {   /* (tests) update from a folder, stop when staged */
+      snprintf(update_test_dir, sizeof update_test_dir, "%s", argv[++i]);
+      test_manifest_check();
+    }
+    else if (!strcmp(argv[i], "--update-test-slow") && i + 1 < argc) upd_test_delay_ms = atoi(argv[++i]);   /* (tests) */
+#endif
+    else if (!strcmp(argv[i], "--check-every") && i + 1 < argc) check_every = atoi(argv[++i]) > 0 ? atoi(argv[i]) : 21600;   /* (tests) */
     else if (!strcmp(argv[i], "--suspend-at") && i + 1 < argc) suspend_at = atoi(argv[++i]);   /* (tests) */
     else if (!strcmp(argv[i], "--no-fast-start")) fast_start = false;     /* the start at the console's own pace */
     else if (!strcmp(argv[i], "--scale") && i + 1 < argc) scale = atoi(argv[++i]);
@@ -1192,6 +1284,12 @@ int main(int argc, char **argv) {
 #else
     static const int scales[] = {1, 2, 3, 4, 6, 8};
 #endif
+#ifdef HORIZON_UPDATER
+    menu_set_updater(true);
+    upd_cleanup_old(here);
+#elif defined(__ANDROID__)
+    menu_set_updater(true);   /* the UPDATE card starts UpdateActivity (Java) */
+#endif
     int n = 0; while (n < (int)(sizeof scales / sizeof *scales) && scales[n] <= scale_cap) n++;
     menu_set_scales(scales, n, scale);
   }
@@ -1277,6 +1375,12 @@ int main(int argc, char **argv) {
       controls_setup_wanted = false; controls_setup_start();
     }
     controls_menu_asked = overlay_menu_tapped = false;
+#ifdef HORIZON_UPDATER
+    if (updated_unloaded && !menu_open && !quit) {   /* LATER after an update: the program starts again on the disc it has now */
+      if (upd_restart(disc ? disc : "") != 0) fail("Digimon World: Horizon", "Start the program again to play.");
+      quit = true; break;
+    }
+#endif
     if (menu_open || remap_step >= 0) {   /* the game waits under the menu and the button setup */
       if (menu_open) {
         /* Enter and the arrows work in the menu whatever the keyboard layout (ePSXe's START is V, DuckStation's
@@ -1306,7 +1410,38 @@ int main(int argc, char **argv) {
         else if (a == MENU_TOUCHPAD) settings_save();
         else if (a == MENU_WIDE) { settings_wide = menu_wide; settings_save(); }   /* from the next start */
         else if (a == MENU_EXPORT || a == MENU_IMPORT) card_action(a);
-        else if (a == MENU_UPDATE) {   /* the website, where the patcher makes the new version from the player's disc */
+#ifdef __ANDROID__
+        else if (a == MENU_UPDATE_START) {   /* the game is put away, the update screen starts, this process ends */
+          card_save(); resume_drop();
+          android_start_update();
+          quit = true;
+        }
+#endif
+#ifdef HORIZON_UPDATER
+        else if (a == MENU_UPDATE_START) {
+          UpdSource src; memset(&src, 0, sizeof src);
+          if (update_test_dir[0]) snprintf(src.folder, sizeof src.folder, "%s", update_test_dir);
+          else {
+#ifdef HORIZON_REPOSITORY
+            snprintf(src.repository, sizeof src.repository, "%s", HORIZON_REPOSITORY);
+#endif
+            new_version_found(src.tag, sizeof src.tag);
+          }
+          /* each patched disc replaces the current one as it is verified, and a disc cannot be replaced while the
+           * emulator holds it: the game is saved and put away first. Afterwards (done, failed or LATER) the program
+           * starts again on whichever disc the update reached. */
+          if (!updated_unloaded) { card_save(); resume_drop(); core.unload_game(); updated_unloaded = true; }
+          if (upd_job_start(&src, disc ? disc : "", here, UPDATE_PLATFORM, update_test_dir[0] != 0) != 0) SDL_Log("update: could not start");
+        }
+        else if (a == MENU_UPDATE_CANCEL) upd_job_cancel();
+        else if (a == MENU_UPDATE_INSTALL) {   /* the game is put away, the files swapped, the new program started */
+          char msg[200] = "";
+          int rc = upd_install(msg, sizeof msg);
+          if (rc == 0 && upd_restart(disc ? disc : "") == 0) { quit = true; }
+          else { fail("Digimon World: Horizon", msg[0] ? msg : "The update could not be installed. Your game and saves are as they were; start the program again."); quit = true; }
+        }
+#endif
+        else if (a == MENU_WEBSITE) {   /* the website, where the patcher makes the new version from the player's disc */
           if (SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN) SDL_MinimizeWindow(window);
           SDL_OpenURL("https://dw1horizon.com/");
         }
@@ -1332,10 +1467,10 @@ int main(int argc, char **argv) {
     core.run();
     frame++;
     if (!booting) game_started = true;
-    {   /* a newer release: asked every two seconds until the check answers (it may never: offline), then said once */
-      static bool told; char tag[40];
-      if (!told && !booting && !menu_open && remap_step < 0 && frame % 120 == 0 && new_version_found(tag, sizeof tag)) {
-        told = true; overlay_set_new_version(tag); SDL_Log("a newer release: %s", tag); menu_show_update();
+    {   /* a newer release: see newver_poll */
+      char tag[40];
+      if (newver_poll(&newver, SDL_GetTicks(), !booting, !menu_open && remap_step < 0 && frame % 120 == 0, tag, sizeof tag)) {
+        overlay_set_new_version(tag); SDL_Log("a newer release: %s", tag); menu_show_update();
       }
     }
     if (frame == suspend_at) { resume_save(); paused = true; break; }   /* (tests: as if Android ended the app in the background) */
@@ -1386,9 +1521,11 @@ int main(int argc, char **argv) {
     }
   }
 
-  card_save();
-  if (!paused) resume_drop();   /* QUIT; an end while in the background (Android closing the app) keeps it */
-  core.unload_game();
+  if (!updated_unloaded) {
+    card_save();
+    if (!paused) resume_drop();   /* QUIT; an end while in the background (Android closing the app) keeps it */
+    core.unload_game();
+  }
   core.deinit();
   if (audio_dev) SDL_CloseAudioDevice(audio_dev);
   SDL_GL_DeleteContext(glctx);
