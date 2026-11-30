@@ -145,6 +145,31 @@ def main():
         rc, out = selftest(exe, t('junk.txt'), t('assets'), t('a.bin'), t('out.bin'))
         check('a damaged manifest is refused', rc != 0, out)
 
+        # committing chain (what the app does): each verified disc replaces the current one at once
+        os.makedirs(t('inst2'))
+        disc2 = t('inst2', 'd.bin')
+        shutil.copy(t('a.bin'), disc2)
+        os.makedirs(t('bad2'))
+        for f in os.listdir(t('assets')):
+            shutil.copy(t('assets', f), t('bad2', f))
+        data = bytearray(open(t('assets', 'update-12.zst'), 'rb').read())
+        data[len(data) // 2] ^= 0x55
+        open(t('bad2', 'update-12.zst'), 'wb').write(data)
+        r = subprocess.run([exe, '--update-selftest-commit', t('chain.txt'), t('bad2'), disc2], capture_output=True, text=True)
+        check('step 2 failing is an error', r.returncode != 0, r.stdout + r.stderr)
+        check('step 1 stays in place, the disc is playable', open(disc2, 'rb').read() == discs[1] and 'reached 0.0.2' in r.stdout,
+              r.stdout)
+        check('a failed step leaves no other files', sorted(os.listdir(t('inst2'))) == ['d.bin'], str(os.listdir(t('inst2'))))
+        r = subprocess.run([exe, '--update-selftest-commit', t('chain.txt'), t('assets'), disc2], capture_output=True, text=True)
+        check('the retry re-plans from the disc and finishes', r.returncode == 0 and '1 step(s)' in r.stdout
+              and open(disc2, 'rb').read() == discs[2], r.stdout + r.stderr)
+        shutil.copy(t('a.bin'), disc2)
+        r = subprocess.run([exe, '--update-selftest-commit', t('chain.txt'), t('assets'), disc2], capture_output=True, text=True)
+        peak = [int(x.split()[1].rstrip(',')) for x in r.stdout.split('committed')[1].split(',') if x.strip().startswith('peak')]
+        discsize = len(discs[0])
+        check('the chain commits both steps', r.returncode == 0 and 'committed 2' in r.stdout and open(disc2, 'rb').read() == discs[2], r.stdout)
+        check('the peak is two discs, not three', peak and peak[0] <= 2 * discsize + 4096 and peak[0] > discsize, r.stdout)
+
         # the swap: a fake install with the program, the disc and (beside it) saves
         inst, stage = t('install'), t('stage', 'Horizon Play')
         os.makedirs(os.path.join(inst, 'system'))

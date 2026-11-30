@@ -72,17 +72,23 @@ New files `tools/player/update.c` and `update.h`, used by the menu and, on Andro
 1. **Check** (exists today: the latest-release request): when a newer release is found, the existing notice gets a third
    card, UPDATE (the website card stays for players with no path).
 2. **Plan**: download `horizon-update.txt` (the asset of the latest release), find the path from this disc's SHA-1.
-3. **Space check**: needs room for one new disc beside the old one (a disc is 938 MB) plus the downloads.
-4. **Apply**, for each edge in order (the output file is memory-mapped and the decoder writes straight into it, the old
-   disc mapped as the reference: both file-backed, so peak resident memory is about 130 MB, not a disc): download the asset to a `.part` file, verify its SHA-256, then stream
-   `zstd` decompression with the old disc **mapped read-only as the reference prefix** and the output written to a new
-   file; verify the output's SHA-1 before it is used as the next step's reference. Intermediate discs are deleted as
-   soon as they are used. Needs the 64-bit decoder with `windowLogMax` 31; the mapped reference costs address space,
-   not memory.
+3. **Space check**: one disc beyond the current one (a disc is 938 MB), the biggest patch, the player archive three
+   times and 64 MB. Not two discs for a chain: each step commits (below).
+4. **Apply**, for each edge in order: download the asset to a `.part` file, verify its SHA-256, then stream `zstd`
+   decompression with the current disc **mapped read-only as the reference prefix** and the output written to a new
+   file beside it; verify the output's SHA-1. **Each verified step commits**: the current disc is renamed aside, the
+   new one renamed into its place, and only then the old one deleted (a crash leaves one of the two as the disc, never
+   none). The next step starts from the disc just committed, so the peak is two discs plus the current patch, never
+   three. A failure or a cancel at step k leaves the player on the disc of step k-1, playable; the error screen says
+   which version it reached, and a retry plans again from the disc's SHA-1 and goes on from there. Needs the 64-bit
+   decoder with `windowLogMax` 31; the mapped reference costs address space, not memory. (Desktop: the game is saved and
+   unloaded when UPDATE starts, because a disc cannot be replaced while the emulator holds it; afterwards, done, failed
+   or LATER, the program starts again on the disc it has.)
 5. **Program**: download the platform's `player` archive, verify SHA-256, unpack to a staging folder.
-6. **Swap** (platform specific, below), keeping the old disc until the new program has started once.
-7. **Restart** into the new program. On any error before the swap nothing was changed; the screen says what failed and
-   the old version keeps working.
+6. **Swap** (platform specific, below) of the program files only, after the last disc step; the disc is already in
+   place, so for a moment the new disc may run under the old program (the player reads every one of our discs).
+7. **Restart** into the new program. On an error the screen says what failed and which version the disc reached;
+   that disc keeps working.
 
 Network: nothing new in the stack. Windows WinHTTP, macOS and Linux `curl` (already required by the notice), Android
 `HttpsURLConnection` in Java (already has `INTERNET`). Downloads resume from the `.part` file with `Range`.

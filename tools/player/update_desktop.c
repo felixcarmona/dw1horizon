@@ -272,7 +272,22 @@ typedef struct {
   const char *final_new;     /* where the last disc is written */
   UpdProgress cb; void *user;
   void (*step)(void *user, int step, int edge);   /* a new stage begins */
+  int commit;                /* each verified disc replaces `disc` at once (the job); else only the last is written to final_new */
+  int *committed;            /* (commit) how many discs were put in place so far */
+  char *reached;             /* (commit) the version of the disc now in place, 24 bytes */
 } Chain;
+
+/* the verified `next` becomes the disc: the old one is set aside, the new one renamed in, and only then the old one
+ * deleted (so a crash leaves one of the two as the disc, never none) */
+static int commit_disc(const char *disc, const char *next) {
+  char old[2200];
+  snprintf(old, sizeof old, "%s" OLD_EXT, disc);
+  upd_remove(old);
+  if (upd_rename(disc, old)) return UPD_IO;
+  if (upd_rename(next, disc)) { upd_rename(old, disc); return UPD_IO; }
+  upd_remove(old);
+  return UPD_OK;
+}
 
 static int chain_run(const Chain *c) {
   char cur[2100], next[2100], patch[2100];
@@ -283,11 +298,19 @@ static int chain_run(const Chain *c) {
     if (c->step) c->step(c->user, US_DOWNLOAD, i);
     int rc = upd_fetch(c->src, e->tag, e->asset, patch, e->sha256, e->size, c->cb, c->user);
     if (rc) return rc;
-    if (i == c->count - 1) snprintf(next, sizeof next, "%s", c->final_new);
+    if (c->commit || i == c->count - 1) snprintf(next, sizeof next, "%s", c->final_new);
     else snprintf(next, sizeof next, "%s/step%d.bin", c->work, i + 1);
     if (c->step) c->step(c->user, US_APPLY, i);
     rc = upd_apply(cur, 0, -1, patch, next, e->to, c->cb, c->user);
     upd_remove(patch);   /* used (or useless) */
+    if (c->commit) {
+      if (rc) return rc;
+      rc = commit_disc(c->disc, next);
+      if (rc) { upd_remove(next); return rc; }
+      if (c->committed) (*c->committed)++;
+      if (c->reached) snprintf(c->reached, 24, "%s", e->version);
+      continue;   /* the next patch starts from the disc now in place */
+    }
     if (i > 0) upd_remove(cur);   /* an in-between disc, its work done */
     if (rc) return rc;
     snprintf(cur, sizeof cur, "%s", next);
@@ -393,19 +416,28 @@ static int job_main(void *unused) {
   if (count == 0) { job_fail(UPD_NO_PATH, "this disc already is the latest"); upd_manifest_free(&m); return 0; }
   const UpdPlayer *pl = upd_manifest_player(&m, jc.platform);
   {
-    long long bin = upd_file_size(jc.bin), need = (count > 1 ? 2 : 1) * bin + (64LL << 20), free_ = upd_free_space(jc.bin);
-    for (int i = 0; i < count; i++) need += m.edges[path[i]].size;
+    /* one disc beyond the current one (each step replaces it), the biggest patch, the program archive three times */
+    long long bin = upd_file_size(jc.bin), need = bin + (64LL << 20), free_ = upd_free_space(jc.bin), big = 0;
+    for (int i = 0; i < count; i++) if (m.edges[path[i]].size > big) big = m.edges[path[i]].size;
+    need += big;
     if (pl) need += 3 * pl->size;
     if (free_ >= 0 && free_ < need) {
       char t[120]; snprintf(t, sizeof t, "not enough free space: %lld MB needed, %lld MB free", need >> 20, free_ >> 20);
       job_fail(UPD_NO_SPACE, t); upd_manifest_free(&m); return 0;
     }
   }
-  Chain c = {&jc.src, &m, path, count, jc.bin, work, jc.newdisc, job_progress, NULL, job_step};
+  int committed = 0; char reached[24] = "";
+  Chain c = {&jc.src, &m, path, count, jc.bin, work, jc.newdisc, job_progress, NULL, job_step, 1, &committed, reached};
   job_set(US_DOWNLOAD, 0, 0, 0);
   SDL_LockMutex(job_mutex); job.edges = count; SDL_UnlockMutex(job_mutex);
   rc = chain_run(&c);
-  if (rc) { upd_remove(jc.newdisc); job_fail(rc, NULL); upd_manifest_free(&m); return 0; }
+  if (rc) {
+    upd_remove(jc.newdisc);
+    char t[160];   /* the discs already put in place stay: the player is playable on the last one */
+    if (committed) snprintf(t, sizeof t, "stopped at version %s. %s", reached, upd_error_text(rc));
+    else snprintf(t, sizeof t, "%s", upd_error_text(rc));
+    job_fail(rc, rc == UPD_CANCELLED && !committed ? NULL : t); upd_manifest_free(&m); return 0;
+  }
   jc.have_program = 0;
   if (pl) {
     char arch[1300];
@@ -414,7 +446,11 @@ static int job_main(void *unused) {
     rc = upd_fetch(&jc.src, m.edges[path[count - 1]].tag, pl->asset, arch, pl->sha256, pl->size, job_progress, NULL);
     if (!rc) rc = unpack_player(arch, jc.stage, jc.stage_root, sizeof jc.stage_root);
     upd_remove(arch);
-    if (rc) { upd_remove(jc.newdisc); remove_tree(jc.stage); job_fail(rc, NULL); upd_manifest_free(&m); return 0; }
+    if (rc) {
+      remove_tree(jc.stage);
+      char t[160]; snprintf(t, sizeof t, "the disc is at version %s. %s", reached, upd_error_text(rc));
+      job_fail(rc, rc == UPD_CANCELLED ? NULL : t); upd_manifest_free(&m); return 0;
+    }
     jc.have_program = 1;
   }
   upd_manifest_free(&m);
@@ -489,9 +525,11 @@ static int do_install(const char *stage_root, const char *stage_dir, const char 
                       const char *disc, int resign, char *msg, size_t n) {
   char old[1300];
   snprintf(old, sizeof old, "%s" OLD_EXT, disc);
-  upd_remove(old);
-  if (upd_rename(disc, old)) { snprintf(msg, n, "cannot replace the disc (is it open elsewhere?)"); return UPD_IO; }
-  if (upd_rename(new_disc, disc)) { upd_rename(old, disc); snprintf(msg, n, "cannot put the new disc in place"); return UPD_IO; }
+  if (new_disc) {   /* (the updater's job puts each disc in place itself; this is the swap self-test) */
+    upd_remove(old);
+    if (upd_rename(disc, old)) { snprintf(msg, n, "cannot replace the disc (is it open elsewhere?)"); return UPD_IO; }
+    if (upd_rename(new_disc, disc)) { upd_rename(old, disc); snprintf(msg, n, "cannot put the new disc in place"); return UPD_IO; }
+  }
   int fails = 0;
   if (stage_root) {
     SwapCtx c = {stage_root, program_dir, 0};
@@ -525,7 +563,7 @@ int upd_install(char *msg, size_t n) {
   while (l > 1 && (dir[l - 1] == '/' || dir[l - 1] == '\\')) dir[--l] = 0;
   int mac = !strcmp(jc.platform, "macos");
   if (mac) { dir_of(dir); dir_of(dir); }
-  return do_install(jc.have_program ? jc.stage_root : NULL, jc.stage, dir, jc.newdisc, jc.bin, mac, msg, n);
+  return do_install(jc.have_program ? jc.stage_root : NULL, jc.stage, dir, NULL, jc.bin, mac, msg, n);
 }
 
 int upd_restart(const char *cue) {
@@ -609,6 +647,53 @@ int upd_selftest(const char *manifest, const char *dir, const char *old_disc, co
   if (upd_rename(fin, out_disc)) { fprintf(stderr, "update-selftest: cannot write %s\n", out_disc); return 2; }
   printf("update-selftest: ok, %s is the disc of %s\n", out_disc, m.latest);
   upd_manifest_free(&m);
+  return 0;
+}
+
+/* the committing chain on a disc in place (what the job does), with the peak of the bytes in the disc's folder */
+typedef struct { const char *dir; long long peak, sum; } PeakCtx;
+static void peak_entry(const char *name, void *u) {
+  PeakCtx *p = u; char f[2300]; path_join(f, sizeof f, p->dir, name);
+  long long s = upd_file_size(f);
+  if (s > 0) p->sum += s;
+}
+static int peak_progress(void *u, long long done, long long total) {
+  PeakCtx *p = u; (void)done; (void)total;
+  p->sum = 0; each_entry(p->dir, peak_entry, p);
+  if (p->sum > p->peak) p->peak = p->sum;
+  return 0;
+}
+int upd_selftest_commit(const char *manifest, const char *dir, const char *disc) {
+  UpdManifest m; int path[16], rc;
+  char hex[41], folder[1300], work[1300], fin[1300];
+  FILE *f = fopen(manifest, "rb");
+  long long sz = upd_file_size(manifest);
+  char *text = sz > 0 ? malloc((size_t)sz) : NULL;
+  size_t got = f && text ? fread(text, 1, (size_t)sz, f) : 0;
+  if (f) fclose(f);
+  rc = got == (size_t)sz && sz > 0 ? upd_manifest_parse(&m, text, got) : UPD_BAD_MANIFEST;
+  free(text);
+  if (rc) { fprintf(stderr, "update-selftest: bad manifest\n"); return 2; }
+  rc = upd_sha1_file(disc, 0, -1, hex, NULL, NULL);
+  if (rc) { fprintf(stderr, "update-selftest: cannot read %s\n", disc); return 2; }
+  int count = upd_plan(&m, hex, path, 16);
+  if (count < 0) { printf("no path\n"); return 3; }
+  printf("%d step(s)\n", count);
+  if (count == 0) return 0;
+  snprintf(folder, sizeof folder, "%s", disc); dir_of(folder);
+  snprintf(work, sizeof work, "%s.work", disc);
+  snprintf(fin, sizeof fin, "%s.new", disc);
+  make_dir(work);
+  UpdSource src; memset(&src, 0, sizeof src);
+  snprintf(src.folder, sizeof src.folder, "%s", dir);
+  PeakCtx pk = {folder, 0, 0};
+  int committed = 0; char reached[24] = "";
+  Chain c = {&src, &m, path, count, disc, work, fin, peak_progress, &pk, NULL, 1, &committed, reached};
+  rc = chain_run(&c);
+  remove_tree(work); upd_remove(fin);
+  printf("committed %d, reached %s, peak %lld, disc %lld\n", committed, reached, pk.peak, upd_file_size(disc));
+  upd_manifest_free(&m);
+  if (rc) { fprintf(stderr, "update-selftest: %s\n", upd_error_text(rc)); return 2; }
   return 0;
 }
 

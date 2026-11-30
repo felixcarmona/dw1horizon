@@ -117,6 +117,9 @@ void upd_cleanup_old(const char *here);
 
 /* the self-test: applies the plan found in MANIFEST against the assets in DIR, from OLD_DISC to OUT_DISC (0 = ok) */
 int upd_selftest(const char *manifest, const char *dir, const char *old_disc, const char *out_disc);
+/* the same as the job does: each verified disc replaces DISC in place; prints the steps, the version reached and the
+ * peak bytes in the disc's folder */
+int upd_selftest_commit(const char *manifest, const char *dir, const char *disc);
 /* the swap test: replaces the disc and program files of a fake install from a staging folder (0 = ok) */
 int upd_swap_selftest(const char *stage, const char *install, const char *new_disc, const char *disc);
 

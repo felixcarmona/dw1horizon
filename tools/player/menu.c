@@ -391,7 +391,7 @@ int menu_frame(uint16_t bits) {
   if (screen == S_UPDATING) {   /* the job runs in its own thread: this follows it */
     UpdStatus st; upd_job_status(&st);
     if (st.state == UJ_READY && !install_sent) {
-      if (st.stage_only) { menu_update_failed("UPDATE READY - TEST - NOT INSTALLED", false); return MENU_NONE; }
+      if (st.stage_only) { menu_update_failed("UPDATE READY - TEST - PROGRAM NOT INSTALLED", false); return MENU_NONE; }
       install_sent = true; return MENU_UPDATE_INSTALL;
     }
     if (st.state == UJ_FAILED) { menu_update_failed(st.text, st.code != UPD_NO_PATH); return MENU_NONE; }

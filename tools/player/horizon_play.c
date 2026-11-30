@@ -969,6 +969,7 @@ int main(int argc, char **argv) {
 #ifdef HORIZON_UPDATER
   /* the updater's tests, no network and no window (tools/player/test_update.sh) */
   if (argc == 6 && !strcmp(argv[1], "--update-selftest")) return upd_selftest(argv[2], argv[3], argv[4], argv[5]);
+  if (argc == 5 && !strcmp(argv[1], "--update-selftest-commit")) return upd_selftest_commit(argv[2], argv[3], argv[4]);
   if (argc == 3 && !strcmp(argv[1], "--update-cleanup-selftest")) { upd_cleanup_old(argv[2]); return 0; }
   if (argc == 6 && !strcmp(argv[1], "--update-swap-selftest")) return upd_swap_selftest(argv[2], argv[3], argv[4], argv[5]);
 #endif
@@ -1241,6 +1242,12 @@ int main(int argc, char **argv) {
       controls_setup_wanted = false; controls_setup_start();
     }
     controls_menu_asked = overlay_menu_tapped = false;
+#ifdef HORIZON_UPDATER
+    if (updated_unloaded && !menu_open && !quit) {   /* LATER after an update: the program starts again on the disc it has now */
+      if (upd_restart(disc ? disc : "") != 0) fail("Digimon World: Horizon", "Start the program again to play.");
+      quit = true; break;
+    }
+#endif
     if (menu_open || remap_step >= 0) {   /* the game waits under the menu and the button setup */
       if (menu_open) {
         /* Enter and the arrows work in the menu whatever the keyboard layout (ePSXe's START is V, DuckStation's
@@ -1286,13 +1293,15 @@ int main(int argc, char **argv) {
 #endif
             new_version_found(src.tag, sizeof src.tag);
           }
+          /* each patched disc replaces the current one as it is verified, and a disc cannot be replaced while the
+           * emulator holds it: the game is saved and put away first. Afterwards (done, failed or LATER) the program
+           * starts again on whichever disc the update reached. */
+          if (!updated_unloaded) { card_save(); resume_drop(); core.unload_game(); updated_unloaded = true; }
           if (upd_job_start(&src, disc ? disc : "", here, UPDATE_PLATFORM, update_test_dir[0] != 0) != 0) SDL_Log("update: could not start");
         }
         else if (a == MENU_UPDATE_CANCEL) upd_job_cancel();
         else if (a == MENU_UPDATE_INSTALL) {   /* the game is put away, the files swapped, the new program started */
           char msg[200] = "";
-          card_save(); resume_drop();
-          core.unload_game(); updated_unloaded = true;
           int rc = upd_install(msg, sizeof msg);
           if (rc == 0 && upd_restart(disc ? disc : "") == 0) { quit = true; }
           else { fail("Digimon World: Horizon", msg[0] ? msg : "The update could not be installed. Your game and saves are as they were; start the program again."); quit = true; }
