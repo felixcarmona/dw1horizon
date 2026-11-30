@@ -69,7 +69,9 @@ player <platform> <asset_name> <size> <sha256>
 
 New files `tools/player/update.c` and `update.h`, used by the menu and, on Android, by the Java side through JNI.
 
-1. **Check** (exists today: the latest-release request): when a newer release is found, the existing notice gets a third
+1. **Check** (exists today: the latest-release request, at every start and every 6 hours while the program runs; a
+   release found later shows the screen once more, and LATER holds it until a newer one or 24 hours of running):
+   when a newer release is found, the existing notice gets a third
    card, UPDATE (the website card stays for players with no path).
 2. **Plan**: download `horizon-update.txt` (the asset of the latest release), find the path from this disc's SHA-1.
 3. **Space check**: one disc beyond the current one (a disc is 938 MB), the biggest patch, the player archive three

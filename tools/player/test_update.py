@@ -11,7 +11,7 @@ manifest. Then the swap (`--update-swap-selftest`): a fake install folder gets t
 disc and a locked-looking file go aside as `.hzold`, and the saves beside it are untouched.
 """
 import hashlib
-import os
+import os, time
 import random
 import shutil
 import subprocess
@@ -200,6 +200,17 @@ def main():
         r = subprocess.run([exe, '--update-cleanup-selftest', inst], capture_output=True, text=True)
         check('the next start removes what was set aside', r.returncode == 0 and not os.path.exists(disc + '.hzold')
               and not os.path.exists(os.path.join(inst, 'system', 'x.dll.hzold')) and os.path.exists(disc), r.stdout + r.stderr)
+
+    # a program that is never closed: a later check finds a newer release and the popup comes again
+    with tempfile.TemporaryDirectory() as d:
+        mf = os.path.join(d, 'horizon-update.txt')
+        write_manifest(mf, '0.0.5', [])
+        p = subprocess.Popen([exe, '--newver-selftest', d, '6', '1'], stdout=subprocess.PIPE, text=True)
+        time.sleep(2.5)
+        write_manifest(mf, '0.0.6', [])
+        out = p.communicate()[0].split('\n')
+        check('the popup shows once for a found release, again for a newer one found by a later check',
+              [l for l in out if l] == ['popup v0.0.5', 'popup v0.0.6'], str(out))
 
     print('\n%s' % ('all passed' if not failures else 'FAILED: ' + ', '.join(failures)))
     sys.exit(1 if failures else 0)

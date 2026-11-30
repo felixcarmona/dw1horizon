@@ -123,7 +123,10 @@ Under the cards the main screen shows the program's version (`tools/version.py`,
 `assets/releases.txt`, written by `build_apk.py`; Windows, macOS and Linux: `HORIZON_REPOSITORY`, given to CMake by
 `build.py`; both take `--repository`, else `GITHUB_REPOSITORY`, else the checkout's origin, and `none` for no check).
 When that release's X.Y.Z is higher than the program's own, a screen says "NEW VERSION V… AT DW1HORIZON.COM" once,
-as soon as the game is past its start and no other screen is open. Every system has three cards: UPDATE, WEBSITE
+as soon as the game is past its start and no other screen is open. The check repeats every 6 hours while the program
+stays open (one at a time, a failure is silent; `--check-every SECONDS` shortens it for tests): a release found later
+shows the screen again at the next such moment. Each found version is said once; LATER silences it until a newer
+one is found or 24 hours of running have passed, so a session left open for days is reminded daily. Every system has three cards: UPDATE, WEBSITE
 (the patcher there makes the new version from the player's disc; a full-screen window is minimised first) and LATER;
 installs from before the updater (0.0.11 and earlier) only have DOWNLOAD and LATER. The line also stays in
 the menu above the version. Offline or refused, nothing shows, and a

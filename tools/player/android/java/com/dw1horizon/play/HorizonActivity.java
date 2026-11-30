@@ -9,6 +9,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.DocumentsContract;
 import android.provider.MediaStore;
 import java.io.File;
@@ -58,6 +60,18 @@ public class HorizonActivity extends SDLActivity {
         return new int[] {Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(3))};
     }
 
+    // the check runs at every start and again every 6 hours while the app stays open (the game says so on its next
+    // safe moment); one at a time, and a failure is silent
+    private static final long CHECK_EVERY_MS = 6L * 3600 * 1000;
+    private final Handler checkTimer = new Handler(Looper.getMainLooper());
+    private final java.util.concurrent.atomic.AtomicBoolean checking = new java.util.concurrent.atomic.AtomicBoolean();
+    private final Runnable checkAgain = new Runnable() {
+        public void run() {
+            checkVersion();
+            checkTimer.postDelayed(this, CHECK_EVERY_MS);
+        }
+    };
+
     private void checkVersion() {
         final String mine;
         try {
@@ -65,6 +79,7 @@ public class HorizonActivity extends SDLActivity {
         } catch (Exception e) {
             return;
         }
+        if (!checking.compareAndSet(false, true)) return;
         new Thread(new Runnable() {
             public void run() {
                 try {
@@ -94,6 +109,8 @@ public class HorizonActivity extends SDLActivity {
                     }
                 } catch (Exception e) {
                     // offline, or GitHub refused: no notice
+                } finally {
+                    checking.set(false);
                 }
             }
         }).start();
@@ -113,7 +130,7 @@ public class HorizonActivity extends SDLActivity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        checkVersion();
+        checkTimer.post(checkAgain);
         // before Android 10 a file outside the app needs the storage permission: asked once
         if (Build.VERSION.SDK_INT < 29
             && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
@@ -257,6 +274,7 @@ public class HorizonActivity extends SDLActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        checkTimer.removeCallbacks(checkAgain);
         // this activity has its own process: end it, so the next game starts the native side afresh
         android.os.Process.killProcess(android.os.Process.myPid());
     }
