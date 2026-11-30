@@ -6738,16 +6738,46 @@
         ]
       },
       "10": {
-        "shape_scale": 1.1
+        "shape_scale": 1.1,
+        "offset": [
+          0,
+          -10,
+          -52
+        ]
       },
       "11": {
-        "shape_scale": 1.1
+        "shape_scale": 1.1,
+        "offset": [
+          0,
+          -3,
+          -74
+        ]
       },
       "12": {
-        "shape_scale": 1.1
+        "shape_scale": 1.1,
+        "offset": [
+          -39,
+          -25,
+          -89
+        ],
+        "stretch": [
+          1.6,
+          0.8,
+          1.6
+        ]
       },
       "13": {
-        "shape_scale": 1.1
+        "shape_scale": 1.1,
+        "offset": [
+          39,
+          -25,
+          -89
+        ],
+        "stretch": [
+          1.6,
+          0.8,
+          1.6
+        ]
       },
       "2": {
         "shape_scale": 1.18
