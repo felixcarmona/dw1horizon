@@ -269,7 +269,7 @@ public class UpdateActivity extends Activity {
         long need = (edges.isEmpty() ? (disc.embedded ? 1 : 0) : Math.min(edges.size(), 2)) * discSize + (64L << 20);
         for (Edge e : edges) need += e.size;
         if (playerLine != null) need += Long.parseLong(playerLine[2]);
-        cleanFolder(discDir, ".new"); cleanFolder(updDir, ".part");
+        cleanFolder(discDir, ".new");   // (a patch's .part file stays: a new try continues it)
         long free = Updater.freeSpace(discDir.getPath());
         if (free >= 0 && free < need)
             throw new Stop(getString(R.string.upd_no_space, (need + (1 << 20) - 1) >> 20, free >> 20));

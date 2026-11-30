@@ -172,6 +172,7 @@ def main():
                 'OpenBIOS-MIT.txt': os.path.join(work, 'nugget', 'LICENSE') if not a.openbios else
                 os.path.join(os.path.dirname(os.path.abspath(a.openbios)), 'OpenBIOS-MIT.txt'),
                 'SDL2-zlib.txt': player_build.find(os.path.join(host, '_deps'), {'LICENSE.txt'}),
+                'zstd-BSD.txt': os.path.join(host, '_deps', 'zstd-src', 'LICENSE'),   # the updater's decoder
                 'Horizon-MIT.txt': os.path.join(REPO, 'LICENSE')}
     for name, path in licences.items():
         if os.path.exists(path):

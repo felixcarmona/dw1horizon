@@ -116,8 +116,7 @@ public class LauncherActivity extends Activity {
         if (embedded(this) == null) {
             // the template an update installed has no disc inside: what it left is stale, and the disc the update
             // built is played at once
-            File[] old = UpdateProvider.dir(this).listFiles();
-            if (old != null) for (File f : old) f.delete();
+            new File(UpdateProvider.dir(this), UpdateProvider.APK).delete();
             if (haveDisc() && updatedMarker(this).exists()) {
                 startGame();
                 finish();
