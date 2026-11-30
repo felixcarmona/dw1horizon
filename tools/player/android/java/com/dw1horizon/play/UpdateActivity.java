@@ -225,8 +225,9 @@ public class UpdateActivity extends Activity {
         File discDir = LauncherActivity.bin(this).getParentFile(), updDir = UpdateProvider.dir(this);
         discDir.mkdirs(); updDir.mkdirs();
         step(R.string.upd_checking);
-        String repo = repository();
-        String base = "https://github.com/" + repo + "/releases/latest/download/";
+        String testBase = testBase();   // test builds only (assets/update-base.txt): every file comes from that address
+        String repo = testBase != null ? "" : repository();
+        String base = testBase != null ? testBase : "https://github.com/" + repo + "/releases/latest/download/";
         String manifest = fetchText(base + "horizon-update.txt");
         check();
 
@@ -282,7 +283,7 @@ public class UpdateActivity extends Activity {
                 Edge e = edges.get(i);
                 File patch = new File(updDir, e.asset);
                 step(R.string.upd_download_patch, i + 1, edges.size());
-                download("https://github.com/" + repo + "/releases/download/" + e.tag + "/" + e.asset, patch, e.size, e.sha256);
+                download(testBase != null ? testBase + e.asset : "https://github.com/" + repo + "/releases/download/" + e.tag + "/" + e.asset, patch, e.size, e.sha256);
                 check();
                 step(R.string.upd_apply_patch, i + 1, edges.size());
                 last = new File(discDir, i == edges.size() - 1 ? "horizon.bin.new" : "step" + i + ".new");
@@ -371,6 +372,16 @@ public class UpdateActivity extends Activity {
         if (a == null || b == null) return false;
         for (int i = 0; i < 3; i++) if (a[i] != b[i]) return a[i] < b[i];
         return false;
+    }
+
+    /** assets/update-base.txt, written only by build_apk.py --update-base (tests): the folder to update from, with a final slash. */
+    private String testBase() {
+        try (Scanner s = new Scanner(getAssets().open("update-base.txt"), "UTF-8")) {
+            String b = s.hasNextLine() ? s.nextLine().trim() : "";
+            return b.isEmpty() ? null : (b.endsWith("/") ? b : b + "/");
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private String repository() throws Stop {

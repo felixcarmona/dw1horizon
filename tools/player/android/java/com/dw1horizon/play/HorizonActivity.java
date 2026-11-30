@@ -83,6 +83,29 @@ public class HorizonActivity extends SDLActivity {
         new Thread(new Runnable() {
             public void run() {
                 try {
+                    String testBase = null;   // test builds only (assets/update-base.txt): the newest release is the manifest's `latest`
+                    try (Scanner s = new Scanner(getAssets().open("update-base.txt"), "UTF-8")) {
+                        testBase = s.hasNextLine() ? s.nextLine().trim() : null;
+                    } catch (Exception e) {
+                        // a release build has none
+                    }
+                    if (testBase != null && !testBase.isEmpty()) {
+                        HttpURLConnection c = (HttpURLConnection) new URL(testBase + (testBase.endsWith("/") ? "" : "/")
+                            + "horizon-update.txt").openConnection();
+                        c.setConnectTimeout(10000); c.setReadTimeout(10000);
+                        if (c.getResponseCode() != 200) return;
+                        String text;
+                        try (Scanner s = new Scanner(c.getInputStream(), "UTF-8")) {
+                            text = s.useDelimiter("\\A").hasNext() ? s.next() : "";
+                        }
+                        Matcher lm = Pattern.compile("(?m)^latest\\s+(\\S+)").matcher(text);
+                        if (lm.find()) {
+                            int[] a = versionKey(lm.group(1)), b = versionKey(mine);
+                            if (a != null && b != null && (a[0] != b[0] ? a[0] > b[0] : a[1] != b[1] ? a[1] > b[1] : a[2] > b[2]))
+                                newVersion = "v" + lm.group(1);
+                        }
+                        return;
+                    }
                     String repo;
                     try (Scanner s = new Scanner(getAssets().open("releases.txt"), "UTF-8")) {
                         repo = s.hasNextLine() ? s.nextLine().trim() : "";

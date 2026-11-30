@@ -128,6 +128,8 @@ def main():
     ap.add_argument('--version', help='the version name (default: tools/version.py)')
     ap.add_argument('--repository', help='OWNER/NAME whose GitHub releases the app checks for a newer version '
                     '(default: GITHUB_REPOSITORY, else the checkout\'s origin; none: no check)')
+    ap.add_argument('--update-base', help='TEST BUILDS ONLY: the folder URL the app updates from instead of the GitHub '
+                    'releases (horizon-update.txt and every asset). Never given for a release.')
     ap.add_argument('--jobs', type=int, default=os.cpu_count() or 4)
     a = ap.parse_args()
     ndk, tools, jar = sdk_paths()
@@ -168,6 +170,9 @@ def main():
     if repo:   # HorizonActivity.checkVersion: a newer release is shown in the menu
         with open(os.path.join(assets, 'releases.txt'), 'w') as f:
             f.write(repo + '\n')
+    if a.update_base:
+        with open(os.path.join(assets, 'update-base.txt'), 'w') as f:
+            f.write(a.update_base + '\n')
     licences = {'SwanStation-GPL-3.0.txt': os.path.join(sw, 'LICENSE'),
                 'OpenBIOS-MIT.txt': os.path.join(work, 'nugget', 'LICENSE') if not a.openbios else
                 os.path.join(os.path.dirname(os.path.abspath(a.openbios)), 'OpenBIOS-MIT.txt'),
@@ -180,11 +185,17 @@ def main():
         else:
             print(f'warning: no {name} ({path})')
 
+    manifest = os.path.join(HERE, 'AndroidManifest.xml')
+    if a.update_base and a.update_base.startswith('http://'):   # a test server on the LAN or over adb reverse: plain HTTP
+        text = open(manifest).read().replace('<application', '<application android:usesCleartextTraffic="true"', 1)
+        manifest = os.path.join(stage, 'AndroidManifest.xml')
+        with open(manifest, 'w') as f:
+            f.write(text)
     aapt2 = os.path.join(tools, 'aapt2')
     flat = os.path.join(stage, 'res.zip')
     run([aapt2, 'compile', '--dir', res, '-o', flat])
     gen, base = os.path.join(stage, 'gen'), os.path.join(stage, 'base.apk')
-    run([aapt2, 'link', '-I', jar, '--manifest', os.path.join(HERE, 'AndroidManifest.xml'), '-A', assets,
+    run([aapt2, 'link', '-I', jar, '--manifest', manifest, '-A', assets,
          '--min-sdk-version', str(MIN_SDK), '--target-sdk-version', str(TARGET_SDK),
          '--version-code', str(version_code(ver)), '--version-name', ver, '--java', gen, '-o', base, flat])
 
