@@ -320,6 +320,26 @@ def ground(data, skeleton, entries):
     return model.build(), lifts
 
 
+def close_loops(data, skeleton, slots):
+    """(model, closed): the repeating clips of `slots` (and every slot sharing their stream) closed over their last ticks
+    (tools/motionloopfix.py), so a bone offset does not creep a little on every pass: the rounding of the resize, or a
+    coalesced carriage, left the head and chest offsets a few units off per loop, and a long walk lifted them a body high.
+    Streams that already close are left alone; `closed` lists the slots repaired."""
+    import motionloopfix
+    nb = len(skeleton)
+    model = mmd.MMD.parse(data, nb)
+    streams = {model.anims.table[s] for s in slots if s < len(model.anims.table) and model.anims.table[s] is not None}
+    closed = []
+    for index in sorted(streams):
+        slot = next(s for s, i in enumerate(model.anims.table) if i == index)
+        animation, report = motionloopfix.repair_animation(model, skeleton, slot)
+        if animation is None:
+            continue
+        model.anims.anims[index] = animation
+        closed.append(slot)
+    return model.build(), closed
+
+
 # paint: the blue-violet tones of a palette row (blue over red by more than 12 and over green by more than 25, every
 # channel under 175) take the ramp's dark, middle or light colour by brightness (mean under 62, under 95, above)
 PAINT_STEPS = (62, 95)
@@ -472,10 +492,13 @@ def apply(data, skeleton, sid, row):
     lifts = {}
     if row.get('floor'):
         data, lifts = ground(data, skeleton, row['floor'])
+    closed = []
+    if row.get('close_loops'):
+        data, closed = close_loops(data, skeleton, row['close_loops'])
     after = sizes_tools.extent(sizes_tools.posed_points(mmd.MMD.parse(data, nb), skeleton))
     proof = dict(applied=True, factor=factor, bones={str(b): k for b, k in sorted(bones.items())}, width={str(b): k for b, k in sorted(width.items())},
                  paced=paced, ground_lift=lift, **({'reshaped': reshaped} if reshaped else {}),
-                 **({'clip_lifts': lifts} if lifts else {}), height_before=round(before[0]), height_after=round(after[0]),
+                 **({'clip_lifts': lifts} if lifts else {}), **({'closed_loops': closed} if closed else {}), height_before=round(before[0]), height_after=round(after[0]),
                  point_scale=[round(c * factor, 6) for c in cum])
     return data, proof
 

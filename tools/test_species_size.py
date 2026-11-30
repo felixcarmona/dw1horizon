@@ -146,6 +146,22 @@ class SpeciesSize(unittest.TestCase):
             self.assertIn(f, files)
             self.assertTrue(0.5 < k < 1.0, f)
 
+    def test_saberleomon_field_clips_close_their_loops(self):
+        """A resized clip must not creep: SaberLeomon's chest and head offsets drifted 1-3 units a pass (issue 701)."""
+        import glob
+        import os
+        import sys
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
+        import mmd
+        import motionloops
+        files = sorted(glob.glob('build/*/imported-species-models/258-movement-sounds.MMD'), key=os.path.getmtime)
+        if not files:
+            self.skipTest('needs a finished build')
+        skeleton = mmd.exe().skeleton[258]
+        model = mmd.MMD.load(files[-1], 258)
+        for slot in range(5):
+            self.assertEqual(motionloops.audit_animation(model, skeleton, slot)['status'], 'stable', slot)
+
 
 if __name__ == '__main__':
     unittest.main()
