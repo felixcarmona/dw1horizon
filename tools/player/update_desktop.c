@@ -309,8 +309,10 @@ static void job_set(int step, int edge, long long done, long long total) {
   job.step = step; job.edge = edge; job.done = done; job.total = total;
   SDL_UnlockMutex(job_mutex);
 }
+int upd_test_delay_ms;
 static int job_progress(void *u, long long done, long long total) {
   (void)u;
+  if (upd_test_delay_ms > 0) SDL_Delay((Uint32)upd_test_delay_ms);
   SDL_LockMutex(job_mutex);
   job.done = done; job.total = total;
   SDL_UnlockMutex(job_mutex);
@@ -435,6 +437,7 @@ int upd_job_start(const UpdSource *src, const char *cue, const char *here, const
   memset(&job, 0, sizeof job);
   cancel_flag = 0;
   job.state = UJ_RUNNING;
+  job.stage_only = stage_only;
   if (upd_cue_bin(cue, jc.bin, sizeof jc.bin) || upd_file_size(jc.bin) <= 0) { job_fail(UPD_IO, "cannot find this disc's file"); return -1; }
   snprintf(jc.newdisc, sizeof jc.newdisc, "%s.new", jc.bin);
   { char h[1200]; snprintf(h, sizeof h, "%s", here); size_t n = strlen(h);

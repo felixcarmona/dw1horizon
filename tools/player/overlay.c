@@ -123,6 +123,7 @@ static struct { int id; const char *s; } words[] = {
   {T_SOLID, "SOLID"}, {T_FULL, "FULL"}, {T_NEW_VERSION, "NEW VERSION"}, {T_AT_SITE, "AT DW1HORIZON.COM"},
   {T_DOT, "."}, {T_V, "V"}, {T_DOWNLOAD, "DOWNLOAD"}, {T_LATER, "LATER"}, {T_KEYBOARD, "KEYBOARD"},
   {T_RETROARCH, "RETROARCH"}, {T_DUCKSTATION, "DUCKSTATION"}, {T_EPSXE, "EPSXE"}, {T_CUSTOM, "CUSTOM"},
+  {T_UPDATE, "UPDATE"}, {T_WEBSITE, "WEBSITE"}, {T_CANCEL, "CANCEL"},
 };
 static float word_w[I_COUNT];   /* the letters' width in atlas pixels */
 static Cell glyph_cells[128];   /* each character of the font alone */

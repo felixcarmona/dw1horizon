@@ -27,11 +27,14 @@
 #include <stdio.h>
 #include <string.h>
 #include "libretro.h"
+#ifdef HORIZON_UPDATER
+#include "update.h"
+#endif
 
 bool menu_open;
 
 enum { S_RESTORE, S_MAIN, S_PADCHECK, S_CARD, S_WAIT, S_DROP, S_RESULT, S_SETTINGS, S_SCALE, S_TSIZE, S_TALPHA, S_UPDATE,
-       S_CONTROLS, S_LAYOUT, S_KEYS, S_PADKEYS };
+       S_CONTROLS, S_LAYOUT, S_KEYS, S_PADKEYS, S_UPDATING };
 static int screen, focus, result_ok, touched = -3;
 static Uint32 result_at;
 static bool first;            /* the new install's card question: no way back, the game waits for an answer */
@@ -69,7 +72,15 @@ static const Card layout_cards[] = {{T_RETROARCH, -1, A_PRESET + KEYS_RETROARCH,
                                     {T_EPSXE, -1, A_PRESET + KEYS_EPSXE, -1}, {T_CUSTOM, -1, A_CUSTOM, -1}};
 static const Card check_cards[] = {{I_CHECK, -1, A_CHECK, T_KEEP}, {I_PENCIL, -1, MENU_SETUP, T_SET}};
 static const Card restore_cards[] = {{I_IMPORT, -1, MENU_IMPORT, T_IMPORT}, {I_PLAY, -1, A_NEW, T_NEW}};
-static const Card update_cards[] = {{I_IMPORT, -1, MENU_UPDATE, T_DOWNLOAD}, {I_PLAY, -1, A_CONTINUE, T_LATER}};
+static const Card website_cards[] = {{I_IMPORT, -1, MENU_WEBSITE, T_DOWNLOAD}, {I_PLAY, -1, A_CONTINUE, T_LATER}};
+/* with the updater: UPDATE, the website, later (UPDATE is left out when no update can start from this disc) */
+static const Card update_cards[] = {{I_IMPORT, -1, MENU_UPDATE_START, T_UPDATE}, {I_SCREEN, -1, MENU_WEBSITE, T_WEBSITE},
+                                    {I_PLAY, -1, A_CONTINUE, T_LATER}};
+static const Card cancel_cards[] = {{I_FAIL, -1, MENU_UPDATE_CANCEL, T_CANCEL}};
+static bool updater;               /* this program can update itself */
+static bool update_retry = true;   /* the UPDATE card is offered */
+static char update_banner[160];    /* what went wrong (or was done), shown instead of the new version's line */
+static bool want_cancel, install_sent;
 static const Card card_cards[] = {{I_EXPORT, -1, MENU_EXPORT, T_EXPORT}, {I_IMPORT, -1, MENU_IMPORT, T_IMPORT}};
 
 static const Card *cards(int *n) {
@@ -80,7 +91,11 @@ static const Card *cards(int *n) {
   case S_PADCHECK: *n = 2; return check_cards;
   case S_CARD: *n = 2; return card_cards;
   case S_RESTORE: *n = 2; return restore_cards;
-  case S_UPDATE: *n = 2; return update_cards;
+  case S_UPDATE:
+    if (!updater) { *n = 2; return website_cards; }
+    if (update_retry) { *n = 3; return update_cards; }
+    *n = 2; return update_cards + 1;
+  case S_UPDATING: *n = 1; return cancel_cards;
   case S_SETTINGS: *n = SDL_GetNumTouchDevices() > 0 || touch_shown ? 3 : 1; return settings_cards;
   case S_TSIZE: *n = 4; return tsize_cards;
   case S_TALPHA: *n = 4; return talpha_cards;
@@ -95,6 +110,7 @@ static int header(void) {
   case S_CARD: case S_RESTORE: return I_CARD;
   case S_SETTINGS: return I_GEAR;
   case S_SCALE: return I_SCREEN;
+  case S_UPDATING: return I_IMPORT;
   case S_TSIZE: case S_TALPHA: return I_TOUCH;
   }
   return -1;
@@ -105,6 +121,7 @@ static bool has_banner(void) { return screen == S_UPDATE; }
 
 static void go(int s) {
   screen = s; focus = 0; touched = -3;
+  if (s == S_UPDATING) install_sent = false;
   if (s == S_RESTORE || s == S_CARD) card_screen = s;
   if (s == S_PADKEYS) focus = -1;
   if (s == S_LAYOUT) { int p = controls_key_preset(); focus = p >= 0 ? p : 3; }
@@ -137,12 +154,19 @@ static void after_restore(void) {
 void menu_show(void) { first = false; card_screen = S_CARD; open_at(S_MAIN); }
 int menu_setup_button = -1;
 void menu_show_pad(void) { first = false; card_screen = S_CARD; open_at(S_PADKEYS); }
-void menu_show_update(void) { first = false; card_screen = S_CARD; open_at(S_UPDATE); }
+void menu_show_update(void) { first = false; card_screen = S_CARD; update_banner[0] = 0; update_retry = true; open_at(S_UPDATE); }
+void menu_set_updater(bool on) { updater = on; }
+void menu_update_failed(const char *msg, bool retry) {
+  snprintf(update_banner, sizeof update_banner, "%s", msg ? msg : "");
+  update_retry = retry;
+  if (!menu_open) open_at(S_UPDATE); else go(S_UPDATE);
+}
 static void close_menu(void) { menu_open = false; first = false; }
 
 void menu_back(void) {
   switch (screen) {
   case S_MAIN: case S_UPDATE: close_menu(); break;
+  case S_UPDATING: want_cancel = true; break;
   case S_CARD: case S_SETTINGS: go(S_MAIN); break;
   case S_SCALE: case S_TSIZE: case S_TALPHA: go(S_SETTINGS); break;
   case S_CONTROLS: go(S_MAIN); break;
@@ -180,6 +204,7 @@ static void card_rect(int i, int n, int ww, int wh, float *cx, float *cy, float 
     return;
   }
   float cs = fminf(0.36f * s, (ww - gap * (n + 1)) / n);
+  if (screen == S_UPDATING) { *w = *h = 0.2f * s; *cx = ww / 2.0f; *cy = wh * 0.76f; return; }
   *w = *h = cs;
   *cx = ww / 2.0f + (i - (n - 1) / 2.0f) * (cs + gap);
   *cy = header() >= 0 || has_banner() ? wh * 0.6f : wh * 0.5f;
@@ -198,7 +223,7 @@ static void back_rect(int ww, int wh, float *cx, float *cy, float *size) {
   *size = 0.13f * s; *cx = 0.1f * s; *cy = 0.1f * s;
 }
 
-static bool has_back(void) { return screen != S_RESULT && screen != S_WAIT && screen != S_RESTORE; }
+static bool has_back(void) { return screen != S_RESULT && screen != S_WAIT && screen != S_RESTORE; }   /* (S_UPDATING: cancel) */
 
 /* which card is at (x, y): its index, -2 for the back arrow, -1 for none */
 static int hit(float x, float y, int ww, int wh) {
@@ -263,7 +288,9 @@ static int act(int i) {
   case MENU_TOUCH: close_menu(); return MENU_TOUCH;
   case MENU_SETUP: menu_setup_button = -1; close_menu(); return MENU_SETUP;
   case MENU_QUIT: close_menu(); return MENU_QUIT;
-  case MENU_UPDATE: close_menu(); return MENU_UPDATE;
+  case MENU_WEBSITE: close_menu(); return MENU_WEBSITE;
+  case MENU_UPDATE_START: update_banner[0] = 0; go(S_UPDATING); return MENU_UPDATE_START;
+  case MENU_UPDATE_CANCEL: want_cancel = false; return MENU_UPDATE_CANCEL;
   case MENU_EXPORT:
 #ifdef __ANDROID__
     go(S_WAIT);
@@ -355,7 +382,19 @@ int menu_frame(uint16_t bits) {
     return MENU_NONE;
   }
   if (screen == S_WAIT) return MENU_NONE;
-  if (fire_back) { fire_back = false; menu_back(); return MENU_NONE; }
+#ifdef HORIZON_UPDATER
+  if (screen == S_UPDATING) {   /* the job runs in its own thread: this follows it */
+    UpdStatus st; upd_job_status(&st);
+    if (st.state == UJ_READY && !install_sent) {
+      if (st.stage_only) { menu_update_failed("UPDATE READY - TEST - NOT INSTALLED", false); return MENU_NONE; }
+      install_sent = true; return MENU_UPDATE_INSTALL;
+    }
+    if (st.state == UJ_FAILED) { menu_update_failed(st.text, st.code != UPD_NO_PATH); return MENU_NONE; }
+    if (st.state == UJ_CANCELLED) { menu_update_failed("", true); return MENU_NONE; }
+    if (st.state == UJ_READY) return MENU_NONE;   /* installing */
+  }
+#endif
+  if (fire_back) { fire_back = false; menu_back(); if (want_cancel) { want_cancel = false; return MENU_UPDATE_CANCEL; } return MENU_NONE; }
   if (screen == S_KEYS) return keys_frame(edge);
   if (screen == S_PADKEYS) return padkeys_frame(edge);
   if (fire) { fire = false; return act(fire_card); }
@@ -366,7 +405,7 @@ int menu_frame(uint16_t bits) {
     if ((E(RIGHT) || E(DOWN)) && focus < n - 1) focus++;
     if (E(B) || E(A) || E(START)) return act(focus);
   }
-  if (E(X)) menu_back();
+  if (E(X)) { menu_back(); if (want_cancel) { want_cancel = false; return MENU_UPDATE_CANCEL; } }
 #undef E
   return MENU_NONE;
 }
@@ -407,6 +446,40 @@ static void draw_pad_screen(int ww, int wh) {
   if (capturing && key_capture >= 0) time_bar(ww / 2.0f, hy + 0.07f * s, 0.6f * s, controls_capture_left(), s);
 }
 
+#ifdef HORIZON_UPDATER
+/* the progress screen: the step, the bar and the megabytes */
+static void upper(char *dst, size_t n, const char *src) {
+  size_t i = 0;
+  for (; src[i] && i + 1 < n; i++) dst[i] = (char)SDL_toupper((unsigned char)src[i]);
+  dst[i] = 0;
+}
+static void draw_updating(int ww, int wh) {
+  float s = S(ww, wh);
+  UpdStatus st; upd_job_status(&st);
+  char line[120];
+  snprintf(line, sizeof line, "STEP %d OF %d", st.step + 1, US_COUNT);
+  overlay_string(line, ww / 2.0f, wh * 0.41f, 0.03f * s, ww * 0.9f, 0.8f, 1);
+  static const char *const label[US_COUNT] = {"LOOKING FOR THE UPDATE", "CHECKING YOUR DISC", "DOWNLOADING PATCH %d OF %d",
+                                              "BUILDING THE NEW DISC - PATCH %d OF %d", "DOWNLOADING THE NEW PROGRAM"};
+  if (st.state == UJ_READY) snprintf(line, sizeof line, "INSTALLING - THE GAME STARTS AGAIN");
+  else snprintf(line, sizeof line, label[st.step], st.edge + 1, st.edges);
+  overlay_string(line, ww / 2.0f, wh * 0.48f, 0.04f * s, ww * 0.9f, 1.1f, 1);
+  float bw = 0.7f * s, by = wh * 0.57f, bh = 0.02f * s;
+  overlay_quad(I_WHITE, ww / 2.0f, by, bw, bh, 1, 0.15f);
+  if (st.total > 0) {
+    float k = st.done >= st.total ? 1.0f : (float)st.done / (float)st.total;
+    overlay_quad(I_WHITE, ww / 2.0f - bw / 2 + bw * k / 2, by, bw * k, bh, 1, 0.8f);
+    if (st.total > (1 << 20)) {
+      snprintf(line, sizeof line, "%lld / %lld MB", st.done >> 20, st.total >> 20);
+      overlay_string(line, ww / 2.0f, by + 0.05f * s, 0.028f * s, ww * 0.9f, 0.8f, 1);
+    }
+  } else {   /* the length is not known: a block goes to and fro */
+    float t = (float)(SDL_GetTicks() % 1600) / 800.0f; if (t > 1) t = 2 - t;
+    overlay_quad(I_WHITE, ww / 2.0f - bw / 2 + bw * 0.15f + bw * 0.7f * t, by, bw * 0.3f, bh, 1, 0.8f);
+  }
+}
+#endif
+
 static void frame_box(float cx, float cy, float w, float h, float t, float alpha) {
   overlay_quad(I_WHITE, cx, cy - h / 2, w, t, 1, alpha);
   overlay_quad(I_WHITE, cx, cy + h / 2, w, t, 1, alpha);
@@ -430,6 +503,14 @@ void menu_draw(int ww, int wh) {
     overlay_text(T_DROP, ww / 2.0f, wh * 0.5f + 0.27f * s, 0.04f * s, ww * 0.9f, 1, 0.95f);
   }
   if (screen == S_LAYOUT || screen == S_KEYS || screen == S_PADKEYS) draw_pad_screen(ww, wh);
+#ifdef HORIZON_UPDATER
+  if (screen == S_UPDATING) draw_updating(ww, wh);
+  if (screen == S_UPDATE && update_banner[0]) {   /* what went wrong, in place of the new version's line */
+    char up[160]; upper(up, sizeof up, update_banner);
+    overlay_string(strncmp(update_banner, "UPDATE READY", 12) ? "UPDATE NOT DONE" : "UPDATE TEST DONE", ww / 2.0f, wh * 0.2f, 0.045f * s, ww * 0.9f, 1.2f, 1);
+    overlay_string(up, ww / 2.0f, wh * 0.29f, 0.03f * s, ww * 0.94f, 1, 1);
+  } else
+#endif
   if (has_banner()) overlay_draw_new_version(ww / 2.0f, wh * 0.24f, fminf(0.04f * s, ww * 0.9f / 33), 1);
   if (header() >= 0) overlay_quad(header(), ww / 2.0f, wh * 0.24f, 0.22f * s, 0.22f * s, 1, 0.85f);
   int n; const Card *c = cards(&n);

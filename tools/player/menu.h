@@ -5,7 +5,8 @@
 #include <stdint.h>
 
 /* what the menu asks the program to do */
-enum { MENU_NONE, MENU_QUIT, MENU_EXPORT, MENU_IMPORT, MENU_SETUP, MENU_TOUCH, MENU_PAD, MENU_SCALE, MENU_TOUCHPAD, MENU_UPDATE };
+enum { MENU_NONE, MENU_QUIT, MENU_EXPORT, MENU_IMPORT, MENU_SETUP, MENU_TOUCH, MENU_PAD, MENU_SCALE, MENU_TOUCHPAD, MENU_WEBSITE,
+       MENU_UPDATE_START, MENU_UPDATE_CANCEL, MENU_UPDATE_INSTALL };
 
 extern bool menu_open;
 extern int menu_scale;                /* MENU_SCALE: the resolution scale chosen */
@@ -15,7 +16,10 @@ void menu_show_first(bool ask_card);  /* the first start: (a memory card from be
 void menu_show(void);                 /* the menu: continue, controls, memory card, quit */
 void menu_show_pad(void);             /* the controller screen: choose a button to set again, nothing lit */
 extern int menu_setup_button;         /* MENU_SETUP: that button alone, or -1 for every button in turn */
-void menu_show_update(void);          /* a newer release (overlay_set_new_version): download (MENU_UPDATE) or later */
+void menu_show_update(void);          /* a newer release (overlay_set_new_version): update (MENU_UPDATE_START), the website
+                                         (MENU_WEBSITE) or later */
+void menu_set_updater(bool on);       /* the program can update itself: the UPDATE card and its screens (update.h) */
+void menu_update_failed(const char *msg, bool retry);   /* back to the notice with what went wrong */
 void menu_back(void);                 /* Back / Escape */
 void menu_event(const SDL_Event *e, int ww, int wh);
 int menu_frame(uint16_t bits);        /* once a frame while open, with the buttons held: a MENU_ action */

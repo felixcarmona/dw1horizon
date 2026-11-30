@@ -98,10 +98,12 @@ typedef struct {
   int edge, edges;            /* which patch of how many (US_DOWNLOAD, US_APPLY) */
   long long done, total;      /* of the step (total 0: unknown) */
   int code;                   /* UPD_ when failed */
+  int stage_only;             /* a test run: nothing is installed at the end */
   char text[160];             /* what failed, in words */
 } UpdStatus;
 /* `cue` is the disc the player runs; `here` the program's folder; platform: "windows", "macos" or "linux". `test_swap`
  * 0 = a real update; 1 = stop when everything is staged (--update-test). Returns 0 when started. */
+extern int upd_test_delay_ms;   /* (tests) milliseconds of pause at every progress report, to see a screen in the middle */
 int upd_job_start(const UpdSource *src, const char *cue, const char *here, const char *platform, int stage_only);
 void upd_job_status(UpdStatus *out);
 void upd_job_cancel(void);

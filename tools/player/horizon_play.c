@@ -853,6 +853,15 @@ static int unpack_setup(const char *setup, const char *dir) {
  * when it is newer than this program, the menu says so once
  * (menu_show_update). Android asks in Java (HorizonActivity.checkVersion). Offline, or with no repository built in,
  * nothing shows. */
+static bool updated_unloaded;       /* the update unloaded the game already */
+static char update_test_dir[1024];   /* --update-test DIR: the manifest and patches come from a folder; nothing is installed */
+#if defined(_WIN32)
+#define UPDATE_PLATFORM "windows"
+#elif defined(__APPLE__)
+#define UPDATE_PLATFORM "macos"
+#else
+#define UPDATE_PLATFORM "linux"
+#endif
 static char test_new_version[40];   /* --new-version TAG (tests): as if the check had found it */
 #if !defined(__ANDROID__) && defined(HORIZON_REPOSITORY)
 #ifdef _WIN32
@@ -965,6 +974,15 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--ask-card")) ask_card = true;           /* (tests) the new install's card question */
     else if (!strcmp(argv[i], "--new-version") && i + 1 < argc)   /* (tests) */
       snprintf(test_new_version, sizeof test_new_version, "%s", argv[++i]);
+#ifdef HORIZON_UPDATER
+    else if (!strcmp(argv[i], "--update-test") && i + 1 < argc) {   /* (tests) update from a folder, stop when staged */
+      snprintf(update_test_dir, sizeof update_test_dir, "%s", argv[++i]);
+      char mp[1200]; snprintf(mp, sizeof mp, "%s/horizon-update.txt", update_test_dir);
+      FILE *mf = fopen(mp, "rb");
+      if (mf) { char l[200]; while (fgets(l, sizeof l, mf)) { char v[40]; if (sscanf(l, "latest %39s", v) == 1) snprintf(test_new_version, sizeof test_new_version, "v%s", v); } fclose(mf); }
+    }
+    else if (!strcmp(argv[i], "--update-test-slow") && i + 1 < argc) upd_test_delay_ms = atoi(argv[++i]);   /* (tests) */
+#endif
     else if (!strcmp(argv[i], "--suspend-at") && i + 1 < argc) suspend_at = atoi(argv[++i]);   /* (tests) */
     else if (!strcmp(argv[i], "--no-fast-start")) fast_start = false;     /* the start at the console's own pace */
     else if (!strcmp(argv[i], "--scale") && i + 1 < argc) scale = atoi(argv[++i]);
@@ -1124,6 +1142,10 @@ int main(int argc, char **argv) {
 #else
     static const int scales[] = {1, 2, 3, 4, 6, 8};
 #endif
+#ifdef HORIZON_UPDATER
+    menu_set_updater(true);
+    upd_cleanup_old(here);
+#endif
     menu_set_scales(scales, (int)(sizeof scales / sizeof *scales), scale);
   }
   bool scale_set = false;
@@ -1234,7 +1256,29 @@ int main(int argc, char **argv) {
         }
         else if (a == MENU_TOUCHPAD) settings_save();
         else if (a == MENU_EXPORT || a == MENU_IMPORT) card_action(a);
-        else if (a == MENU_UPDATE) {   /* the website, where the patcher makes the new version from the player's disc */
+#ifdef HORIZON_UPDATER
+        else if (a == MENU_UPDATE_START) {
+          UpdSource src; memset(&src, 0, sizeof src);
+          if (update_test_dir[0]) snprintf(src.folder, sizeof src.folder, "%s", update_test_dir);
+          else {
+#ifdef HORIZON_REPOSITORY
+            snprintf(src.repository, sizeof src.repository, "%s", HORIZON_REPOSITORY);
+#endif
+            new_version_found(src.tag, sizeof src.tag);
+          }
+          if (upd_job_start(&src, disc ? disc : "", here, UPDATE_PLATFORM, update_test_dir[0] != 0) != 0) SDL_Log("update: could not start");
+        }
+        else if (a == MENU_UPDATE_CANCEL) upd_job_cancel();
+        else if (a == MENU_UPDATE_INSTALL) {   /* the game is put away, the files swapped, the new program started */
+          char msg[200] = "";
+          card_save(); resume_drop();
+          core.unload_game(); updated_unloaded = true;
+          int rc = upd_install(msg, sizeof msg);
+          if (rc == 0 && upd_restart(disc ? disc : "") == 0) { quit = true; }
+          else { fail("Digimon World: Horizon", msg[0] ? msg : "The update could not be installed. Your game and saves are as they were; start the program again."); quit = true; }
+        }
+#endif
+        else if (a == MENU_WEBSITE) {   /* the website, where the patcher makes the new version from the player's disc */
           if (SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN) SDL_MinimizeWindow(window);
           SDL_OpenURL("https://dw1horizon.com/");
         }
@@ -1314,9 +1358,11 @@ int main(int argc, char **argv) {
     }
   }
 
-  card_save();
-  if (!paused) resume_drop();   /* QUIT; an end while in the background (Android closing the app) keeps it */
-  core.unload_game();
+  if (!updated_unloaded) {
+    card_save();
+    if (!paused) resume_drop();   /* QUIT; an end while in the background (Android closing the app) keeps it */
+    core.unload_game();
+  }
   core.deinit();
   if (audio_dev) SDL_CloseAudioDevice(audio_dev);
   SDL_GL_DeleteContext(glctx);
