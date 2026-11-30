@@ -1,4 +1,4 @@
-From f11b0e371399296af60cc318952dfeca2de09522 Mon Sep 17 00:00:00 2001
+From 4542f39de567f321cb641bb6dd0178e71dea9655 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Sun, 29 Nov 2026 23:37:46 +0000
 Subject: [PATCH] Wide view in Horizon Play: the field shows more of the
@@ -57,7 +57,8 @@ With the wide picture (MOD_WIDE_W, 320..544 pixels by 240):
  src/vs/vs_effect.c      |  15 +--
  src/vs/vs_hud.c         |  21 +++--
  src/vs/vs_main.c        |   3 +-
- 36 files changed, 415 insertions(+), 184 deletions(-)
+ src/vs/vs_scene.c       |  20 +++-
+ 37 files changed, 432 insertions(+), 187 deletions(-)
  create mode 100644 include/dw/mod_wide.h
 
 diff --git a/include/dw/enemy_bars.h b/include/dw/enemy_bars.h
@@ -1876,6 +1877,65 @@ index a877249..0c3926f 100644
  }
  
  void VS_setCommandIconUV(DigimonEntity *digimon, POLY_FT4 *prim, int32_t index)
+diff --git a/src/vs/vs_scene.c b/src/vs/vs_scene.c
+index 0caf8c8..75dbb96 100644
+--- a/src/vs/vs_scene.c
++++ b/src/vs/vs_scene.c
+@@ -19,6 +19,7 @@
+ #include <dw/vs.h>
+ #include <dw/chinese_vs.h>
+ #include <dw/mod_options.h>
++#include <dw/mod_wide.h>
+ #include <dw/world_object.h>
+ #include <text/vs/vs_scene.h>
+ 
+@@ -72,6 +73,19 @@ void VS_loadArenaTIMToVRAM(char *path, int32_t count);
+ void VS_loadArenaAssets(void);
+ void VS_unloadArenaAssets(void);
+ void VS_addArenaRenderers(void);
++/* The divided floor is clipped to the library's screen width: on a wide picture it is told a wider one, or the
++ * floor loses its pieces at the sides. */
++static void VS_sortArenaFloor(void)
++{
++	int width = HWD0;
++
++	if (MOD_EDGE != 0) {
++		HWD0 = MOD_SCREEN_W + 4 * MOD_EDGE;
++	}
++	GsSortObject4(&VS_ARENA_OBJECTS[0], &VS_D_800716FC[ACTIVE_FRAMEBUFFER], 0xc, getScratchAddr(0));
++	HWD0 = width;
++}
++
+ void VS_renderArenaViewLeft(void);
+ void VS_renderArenaViewRight(void);
+ void VS_renderArenaViewFull(void);
+@@ -1717,7 +1731,7 @@ void VS_renderArenaViewLeft(void)
+ 		GsSetLsMatrix(&m);
+ 		switch (i) {
+ 		case 0:
+-			GsSortObject4(&VS_ARENA_OBJECTS[i], &VS_D_800716FC[ACTIVE_FRAMEBUFFER], 0xc, getScratchAddr(0));
++			VS_sortArenaFloor();
+ 			break;
+ 		case 2:
+ 			GsSortObject4(&VS_ARENA_OBJECTS[i], &VS_D_800716D4[ACTIVE_FRAMEBUFFER], 0xc, getScratchAddr(0));
+@@ -1748,7 +1762,7 @@ void VS_renderArenaViewRight(void)
+ 		GsSetLsMatrix(&m);
+ 		switch (i) {
+ 		case 0:
+-			GsSortObject4(&VS_ARENA_OBJECTS[i], &VS_D_800716FC[ACTIVE_FRAMEBUFFER], 0xc, getScratchAddr(0));
++			VS_sortArenaFloor();
+ 			break;
+ 		case 1:
+ 		case 2:
+@@ -1775,7 +1789,7 @@ void VS_renderArenaViewFull(void)
+ 		GsSetLsMatrix(&m);
+ 		switch (i) {
+ 		case 0:
+-			GsSortObject4(&VS_ARENA_OBJECTS[i], &VS_D_800716FC[ACTIVE_FRAMEBUFFER], 0xc, getScratchAddr(0));
++			VS_sortArenaFloor();
+ 			break;
+ 		case 1:
+ 			GsSortObject4(&VS_ARENA_OBJECTS[i], &VS_D_800716D4[ACTIVE_FRAMEBUFFER], 0xc, getScratchAddr(0));
 -- 
 2.55.0
 
