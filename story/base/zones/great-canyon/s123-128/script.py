@@ -75,8 +75,9 @@ def step0():    # section 51
         return
     if canyon_bandits_beaten:
         return
-    if trigger(98):
+    if trigger(98):    # Horizon: the ambush is under way (the walk crosses the other zone)
         return
+    trigger(98).set()
     tamer.turn(1944)
     camera.to(2000, 173, speed=30)
     camera.arrived()
@@ -143,8 +144,8 @@ def step0():    # section 51
 
 @canyon.on_step(1)
 def step1():    # section 52
-    trigger(98).set()
-    return
+    # Horizon: the ambush also springs from the north side (it was suppressed there)
+    return step0()
 
 # the section table, in the order of the original header
 sections(254, 5, 6, 7, 81, 82, 51, 52)
