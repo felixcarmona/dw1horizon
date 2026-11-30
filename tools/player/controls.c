@@ -274,18 +274,32 @@ static uint16_t joy_bits(SDL_Joystick *j) {
   return bits;
 }
 
+/* With two players the second controller connected (known controllers first, then other joysticks) is the second
+ * player's alone; everything else, and everything when there is one player, is the first player's. */
+static bool two_players;
+static uint16_t device_bits(int n) {
+  if (n < 4) return pads[n] ? pad_bits(pads[n]) : 0;
+  return joys[n - 4] ? joy_bits(joys[n - 4]) : 0;
+}
+static int second_device(void) {
+  if (!two_players) return -1;
+  for (int n = 0, seen = 0; n < 8; n++)
+    if ((n < 4 ? (void *)pads[n] : (void *)joys[n - 4]) && seen++ == 1) return n;
+  return -1;
+}
+
 uint16_t controls_bits(void) {
   const Uint8 *k = SDL_GetKeyboardState(NULL);
   uint16_t bits = 0;
   for (int i = 0; i < N; i++)
     for (int j = 0; j < 2; j++)
       if (key_map[i][j] && k[key_map[i][j]]) bits |= 1u << control_ids[i];
-  for (int i = 0; i < 4; i++) {
-    if (pads[i]) bits |= pad_bits(pads[i]);
-    if (joys[i]) bits |= joy_bits(joys[i]);
-  }
+  for (int n = 0; n < 8; n++) if (n != second_device()) bits |= device_bits(n);
   return bits;
 }
+
+uint16_t controls_bits2(void) { int n = second_device(); return n < 0 ? 0 : device_bits(n); }
+void controls_two_players(void) { two_players = true; }
 
 /* ---- the setup ---- */
 int remap_step = -1;           /* the button being asked for, or -1 */
