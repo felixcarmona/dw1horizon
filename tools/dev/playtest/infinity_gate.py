@@ -24,7 +24,10 @@ CLEARED = (88,)
 POINTS = {}
 for ids, p in (((3, 4, 11, 17, 18, 31, 32, 39, 45, 46, 53, 57), 1), ((12, 13, 14, 24, 26, 27, 28, 40, 41, 42, 54, 55, 56), 3)):
     for i in ids: POINTS[i] = p
-for i in range(3, 59): POINTS.setdefault(i, 2)
+import json
+ROSTER = {r['id'] for r in json.loads((ROOT / 'content/tables/city-residents.json').read_text()) if r['id'] < 59}
+for i in ROSTER: POINTS.setdefault(i, 2)      # only the 50 original residents count: ids such as 15 or 29 are not residents
+for i in [i for i in POINTS if i not in ROSTER]: del POINTS[i]
 
 
 def bit(e, n):
