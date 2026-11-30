@@ -1,4 +1,4 @@
-From 4542f39de567f321cb641bb6dd0178e71dea9655 Mon Sep 17 00:00:00 2001
+From 5e5cc89a9eef609b6309ca0fb4ba715a1ee3168d Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Sun, 29 Nov 2026 23:37:46 +0000
 Subject: [PATCH] Wide view in Horizon Play: the field shows more of the
@@ -50,7 +50,7 @@ With the wide picture (MOD_WIDE_W, 320..544 pixels by 240):
  src/std/std_effect.c    |  19 ++--
  src/std/std_hud.c       |  17 ++--
  src/std/std_main.c      |  15 +--
- src/std/std_setup.c     |  44 ++++++++-
+ src/std/std_setup.c     |  22 ++++-
  src/trn/trn_slots.c     |   5 +-
  src/trn2/trn2_slots.c   |   5 +-
  src/vs/vs_combat.c      |   3 +-
@@ -58,7 +58,7 @@ With the wide picture (MOD_WIDE_W, 320..544 pixels by 240):
  src/vs/vs_hud.c         |  21 +++--
  src/vs/vs_main.c        |   3 +-
  src/vs/vs_scene.c       |  20 +++-
- 37 files changed, 432 insertions(+), 187 deletions(-)
+ 37 files changed, 410 insertions(+), 187 deletions(-)
  create mode 100644 include/dw/mod_wide.h
 
 diff --git a/include/dw/enemy_bars.h b/include/dw/enemy_bars.h
@@ -1555,7 +1555,7 @@ index 473fa91..e0ceb84 100644
  
  void STD_setCommandIconUV(DigimonEntity *digimon, POLY_FT4 *prim, uint8_t index)
 diff --git a/src/std/std_setup.c b/src/std/std_setup.c
-index cba649a..8f9bb7f 100644
+index cba649a..7c4ba3a 100644
 --- a/src/std/std_setup.c
 +++ b/src/std/std_setup.c
 @@ -6,6 +6,7 @@
@@ -1566,7 +1566,7 @@ index cba649a..8f9bb7f 100644
  #include <dw/aabb.h>
  #include <dw/clock.h>
  #include <dw/combat.h>
-@@ -921,6 +922,45 @@ void STD_addArenaRenderer(int16_t which)
+@@ -921,6 +922,23 @@ void STD_addArenaRenderer(int16_t which)
  	}
  }
  
@@ -1587,32 +1587,10 @@ index cba649a..8f9bb7f 100644
 +	HWD0 = width;
 +}
 +
-+void GsSortBoxFill(GsBOXF *bp, GsOT *ot, unsigned short pri);
-+
-+static void STD_wideFloorFill(void)
-+{
-+	GsBOXF box;
-+	int32_t i;
-+
-+	if (MOD_EDGE == 0) {
-+		return;
-+	}
-+	for (i = 0; i < 2; i++) {
-+		box.attribute = 0;
-+		box.r = 0x64;
-+		box.g = 0x64;
-+		box.b = 0x5a;
-+		box.x = (i == 0) ? -MOD_SCREEN_HALF : 160;
-+		box.y = -40;
-+		setWH(&box, MOD_EDGE, 160);
-+		GsSortBoxFill(&box, ACTIVE_ORDERING_TABLE, 0xfff);
-+	}
-+}
-+
  void STD_renderArena0(void)
  {
  	MATRIX m;
-@@ -951,7 +991,7 @@ void STD_renderArena0(void)
+@@ -951,7 +969,7 @@ void STD_renderArena0(void)
  		GsSetLsMatrix(&m);
  		switch (i) {
  		case 0:
@@ -1621,7 +1599,7 @@ index cba649a..8f9bb7f 100644
  			break;
  		case 2:
  			GsSortObject4(&STD_ARENA_OBJECTS[i], &STD_D_8007B684[ACTIVE_FRAMEBUFFER], 0xc, getScratchAddr(0));
-@@ -991,7 +1031,7 @@ void STD_renderArena1(void)
+@@ -991,7 +1009,7 @@ void STD_renderArena1(void)
  		GsSetLsMatrix(&m);
  		switch (i) {
  		case 0:
