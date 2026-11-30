@@ -465,6 +465,8 @@ def pipeline(a, r):
                 '--worker-memory-mib', str(a.worker_memory_mib), '--metrics', out / 'package-timing.json']
         if a.derive_cache:
             cmd += ['--derive-cache', a.derive_cache]
+        if a.update_from:   # every base's output disc (and each source-variant one), for the update step below
+            cmd += ['--keep-outputs', out / 'update-discs']
         testenv = offline_environment(recipe)
         testenv['DW_SELFTEST_DERIVE'] = str(build)
         runs = {'selftest': (['tools/selftest.sh'], out / 'selftest.log', testenv),
@@ -535,9 +537,6 @@ def pipeline(a, r):
                 if len(images) != 1 or sha1(images[0]) != expected:
                     raise RuntimeError(f'{key}: standalone image differs from package manifest')
                 r.sums['standalone-' + key] = expected
-                if a.update_from:   # kept for the update step below
-                    (out / 'update-discs').mkdir(exist_ok=True)
-                    images[0].rename(out / 'update-discs' / (key.replace('+', '-') + '.bin'))
                 shutil.rmtree(dest)
             shutil.rmtree(player_env)
     if a.record_save:
@@ -586,35 +585,38 @@ def pipeline(a, r):
 
 def update_assets(r, a, out, version):
     """Deltas from the previous release's discs (a.update_from/<key>.bin) to this cut's, then the check.
-    Returns the files to upload. The cache is refreshed only when the release is published."""
+    <key> is the make-release output key: us, de, eu, ..., jp1 and <base>+<source variant>. Returns the files to upload.
+    The cache is refreshed only when the release is published."""
     tool = ROOT / 'tools/update/make_update.py'
     new = out / 'update-discs'
     dest = out / 'update'
     manifest = dest / 'horizon-update.txt'
     prev = a.update_from / 'horizon-update.txt'
-    keys = ['us', 'jp1', 'eu-dw3-us'] if r.dry else sorted(p.stem for p in new.glob('*.bin'))
+    keys = ['us', 'eu+dw3-us'] if r.dry else sorted(p.stem[len('everything-'):] for p in new.glob('everything-*.bin'))
+    if not keys:
+        raise RuntimeError('make-release kept no output disc')
     for key in keys:
         old = a.update_from / (key + '.bin')
-        if not old.is_file() and not r.dry:
-            print(f'{key}: no previous disc cached, no update edge')
-            continue
-        cmd = [sys.executable, tool, 'add', '--from-disc', old, '--to-disc', new / (key + '.bin'),
+        cmd = [sys.executable, tool, 'add', '--to-disc', new / ('everything-' + key + '.bin'),
                '--to-version', version, '--out', dest]
+        if old.is_file() or r.dry:
+            cmd += ['--from-disc', old]
+        else:
+            print(f'{key}: no previous disc cached, no update edge')
         if manifest.is_file():
             cmd += ['--prev-manifest', manifest]
         elif prev.is_file():
             cmd += ['--prev-manifest', prev]
         r.cmd(cmd)
-    if not r.dry and not manifest.is_file():
-        print('no update edge was made')
-        return []
+    if a.player_assets:
+        r.cmd([sys.executable, tool, 'players', manifest, a.player_assets])
     r.cmd([sys.executable, tool, 'check', manifest, dest, a.update_from, new])
     if r.dry:
         return [manifest, dest / 'update-*.zst']
     if a.publish:
         a.update_from.mkdir(parents=True, exist_ok=True)
         for key in keys:
-            shutil.copy2(new / (key + '.bin'), a.update_from / (key + '.bin'))
+            shutil.copy2(new / ('everything-' + key + '.bin'), a.update_from / (key + '.bin'))
         shutil.copy2(manifest, prev)
     return [manifest, *sorted(dest.glob('update-*.zst'))]
 
@@ -659,6 +661,9 @@ def main(argv=None):
     p.add_argument('--publish', action='store_true', help='push tag and gh release create (off by default)')
     p.add_argument('--update-from', type=Path, metavar='DIR',
                    help='optional: the previous release discs cached in DIR (<key>.bin); make player update deltas and attach them')
+    p.add_argument('--player-assets', type=Path, metavar='DIR',
+                   help='with --update-from: DIR holds the program archives the release carries (the four names in '
+                        'tools/update/make_update.py PLAYER_FILES); their `player` lines go in the manifest')
     p.add_argument('--remote', default='origin')
     p.add_argument('--engine-remote', help='fork that receives the engine branch (default: dw_decomp of --remote\'s owner)')
     p.add_argument('--notes-file', type=Path)
@@ -693,6 +698,10 @@ def main(argv=None):
         a.reuse_from = a.reuse_from.expanduser().resolve()
     if a.update_from:
         a.update_from = a.update_from.expanduser().resolve()
+    if a.player_assets:
+        if not a.update_from:
+            p.error('--player-assets goes with --update-from')
+        a.player_assets = a.player_assets.expanduser().resolve()
     if a.notes_file:
         a.notes_file = a.notes_file.expanduser().resolve()
     if a.publish and (not a.tag or not a.notes_file or not a.notes_file.is_file()):

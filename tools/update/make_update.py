@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Release-side tooling for player updates (docs/handoff/player-updates-design.md).
 
-  make_update.py add --from-disc OLD.bin --to-disc NEW.bin --to-version X.Y.Z --out DIR [--prev-manifest M]
+  make_update.py add [--from-disc OLD.bin] --to-disc NEW.bin --to-version X.Y.Z --out DIR [--prev-manifest M]
   make_update.py add-player MANIFEST --platform windows FILE
+  make_update.py players MANIFEST DIR      # the four program archives of the release, by their release names
   make_update.py check MANIFEST DIR DISCDIR...
   make_update.py plan MANIFEST FROM_SHA1
 
@@ -21,6 +22,8 @@ from pathlib import Path
 MANIFEST_NAME = 'horizon-update.txt'
 MAGIC = 'horizon-update 1'
 PLATFORMS = ('windows', 'macos', 'linux', 'android')
+PLAYER_FILES = {'linux': 'Horizon-Play-Linux-x86_64.tar.gz', 'windows': 'Horizon-Play-Windows.zip',
+                'macos': 'Horizon-Play-macOS.zip', 'android': 'Horizon-Play.apk'}
 
 
 def digest(path, algo):
@@ -40,6 +43,7 @@ class Manifest:
         self.latest = None
         self.edges = []     # dicts: frm to version asset size sha256 tag
         self.players = {}   # platform -> (asset, size, sha256)
+        self.current = []   # (sha1, version): every disc a release produced, edge into it or not
 
     @classmethod
     def parse(cls, text):
@@ -52,6 +56,8 @@ class Manifest:
                 m.latest = w[1]
             elif w[0] == 'edge' and len(w) == 8:
                 m.edges.append(dict(frm=w[1], to=w[2], version=w[3], asset=w[4], size=int(w[5]), sha256=w[6], tag=w[7]))
+            elif w[0] == 'current' and len(w) == 3:
+                m.current.append((w[1], w[2]))
             elif w[0] == 'player' and len(w) == 5:
                 m.players[w[1]] = (w[2], int(w[3]), w[4])
             else:
@@ -68,6 +74,8 @@ class Manifest:
             out.append('latest ' + self.latest)
         for e in self.edges:
             out.append('edge {frm} {to} {version} {asset} {size} {sha256} {tag}'.format(**e))
+        for sha, version in self.current:
+            out.append(f'current {sha} {version}')
         for p, (asset, size, sha) in sorted(self.players.items()):
             out.append(f'player {p} {asset} {size} {sha}')
         return '\n'.join(out) + '\n'
@@ -75,10 +83,15 @@ class Manifest:
     def save(self, path):
         Path(path).write_text(self.text())
 
+    def add_current(self, sha1, version):
+        if (sha1, version) not in self.current:
+            self.current.append((sha1, version))
+        if self.latest is None or vkey(version) > vkey(self.latest):
+            self.latest = version
+
     def add_edge(self, edge):
         self.edges = [e for e in self.edges if (e['frm'], e['to']) != (edge['frm'], edge['to'])] + [edge]
-        if self.latest is None or vkey(edge['version']) > vkey(self.latest):
-            self.latest = edge['version']
+        self.add_current(edge['to'], edge['version'])
 
 
 def plan(manifest, from_sha1):
@@ -86,7 +99,7 @@ def plan(manifest, from_sha1):
     [] when the disc already is the latest; None when there is no path."""
     if isinstance(manifest, str):
         manifest = Manifest.parse(manifest)
-    final = {e['to'] for e in manifest.edges if e['version'] == manifest.latest}
+    final = {sha for sha, version in manifest.current if version == manifest.latest}
     if from_sha1 in final:
         return []
     seen = {from_sha1}
@@ -121,7 +134,12 @@ def add(a):
     manifest = Manifest.load(a.prev_manifest) if a.prev_manifest else Manifest()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    frm, to = digest(a.from_disc, 'sha1'), digest(a.to_disc, 'sha1')
+    frm, to = (digest(a.from_disc, 'sha1') if a.from_disc else None), digest(a.to_disc, 'sha1')
+    manifest.add_current(to, a.to_version)
+    if frm in (None, to):   # no previous disc, or the disc did not change: no edge, only the `current` line
+        manifest.save(out / MANIFEST_NAME)
+        print(f'{to}: no edge (' + ('no previous disc' if frm is None else 'unchanged') + ')')
+        return
     asset = f'update-{frm[:12]}-{to[:12]}.zst'
     make_patch(a.from_disc, a.to_disc, out / asset)
     manifest.add_edge(dict(frm=frm, to=to, version=a.to_version, asset=asset, size=(out / asset).stat().st_size,
@@ -134,6 +152,16 @@ def add_player(a):
     manifest = Manifest.load(a.manifest)
     path = Path(a.file)
     manifest.players[a.platform] = (path.name, path.stat().st_size, digest(path, 'sha256'))
+    manifest.save(a.manifest)
+
+
+def add_players(a):
+    manifest = Manifest.load(a.manifest)
+    for platform, name in PLAYER_FILES.items():
+        path = Path(a.dir) / name
+        if not path.is_file():
+            raise SystemExit(f'missing {path}')
+        manifest.players[platform] = (name, path.stat().st_size, digest(path, 'sha256'))
     manifest.save(a.manifest)
 
 
@@ -176,7 +204,7 @@ def main(argv=None):
     s = sub.add_parser('add')
     s.add_argument('--prev-manifest')
     s.add_argument('--from-version', help='informational: the version of --from-disc')
-    s.add_argument('--from-disc', required=True)
+    s.add_argument('--from-disc')
     s.add_argument('--to-version', required=True)
     s.add_argument('--to-disc', required=True)
     s.add_argument('--out', required=True)
@@ -184,6 +212,9 @@ def main(argv=None):
     s.add_argument('manifest')
     s.add_argument('--platform', required=True, choices=PLATFORMS)
     s.add_argument('file')
+    s = sub.add_parser('players')
+    s.add_argument('manifest')
+    s.add_argument('dir')
     s = sub.add_parser('check')
     s.add_argument('manifest')
     s.add_argument('folder')
@@ -196,6 +227,8 @@ def main(argv=None):
         add(a)
     elif a.cmd == 'add-player':
         add_player(a)
+    elif a.cmd == 'players':
+        add_players(a)
     elif a.cmd == 'check':
         problems = check(a.manifest, a.folder, a.discs)
         for line in problems:

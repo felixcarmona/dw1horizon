@@ -80,6 +80,33 @@ class MakeUpdate(unittest.TestCase):
         self.assertIsNone(mu.plan(m, 'f' * 40))
         self.assertIsNone(mu.plan(m, self.sha(2)))
 
+    def test_current_and_unchanged(self):
+        self.add(0, 1, '0.0.2')
+        # a disc that did not change in 0.0.3: no edge, but it is recognised as current
+        m = self.add(1, 1, '0.0.3')
+        self.assertEqual(len(m.edges), 1)
+        self.assertEqual(m.latest, '0.0.3')
+        self.assertEqual(mu.plan(m, self.sha(1)), [])
+        # a disc of the latest release with no previous disc at all
+        self.assertEqual(mu.main(['add', '--to-disc', str(self.paths[2]), '--to-version', '0.0.3', '--out', str(self.out),
+                                  '--prev-manifest', str(self.out / mu.MANIFEST_NAME)]), 0)
+        m = mu.Manifest.load(self.out / mu.MANIFEST_NAME)
+        self.assertEqual(mu.plan(m, self.sha(2)), [])
+        self.assertIn(f'current {self.sha(2)} 0.0.3', m.text().splitlines())
+        # the first disc still reaches the unchanged one through the 0.0.2 edge
+        self.assertEqual([e['to'] for e in mu.plan(m, self.sha(0))], [self.sha(1)])
+        self.assertIsNone(mu.plan(m, 'f' * 40))
+
+    def test_players_by_release_names(self):
+        self.add(0, 1, '0.0.2')
+        folder = self.tmp / 'assets'
+        folder.mkdir()
+        for name in mu.PLAYER_FILES.values():
+            (folder / name).write_bytes(name.encode())
+        manifest = self.out / mu.MANIFEST_NAME
+        self.assertEqual(mu.main(['players', str(manifest), str(folder)]), 0)
+        self.assertEqual(set(mu.Manifest.load(manifest).players), set(mu.PLATFORMS))
+
     def test_add_dedupes(self):
         self.add(0, 1, '0.0.2')
         m = self.add(0, 1, '0.0.2')
