@@ -1,6 +1,7 @@
 # Lava Cave 125: Candlemon, its flame nearly out. A friendly fight, weaker than the zone's. Its home is the Forge
 # (district/forge-workshop.py).
 from dw import *
+from dw.base.lava_cave_125 import demimeramon
 from ...state import new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALLENGE_BEATEN, CH_CANDLEMON
 
 cave = screen(Screen.lava_cave_125)
@@ -24,6 +25,7 @@ def challenge():
         if ask(yes=t("challenge.yes"), no=t("challenge.no")):
             new_challenge_tried.set()
             pstat(CHALLENGE_ARMED).set(2)
+            demimeramon.leave()       # the screen's own DemiMeramon wanders over: left on the field it can stand in the partner's way as the fight starts, and the battle never begins
             if fight(candlemon, escape=False) == "won":       # a lost one wakes the tamer at Jijimon's: it waits here all day
                 say(t("candlemon.challenge.won"))
                 give(Item.Fireball)
@@ -41,6 +43,7 @@ def talk():
     else:
         say("Too hot to die, too small to burn.")
         say("Give me a good fight. It's the only thing that still lights me.")
+        demimeramon.leave()           # see the challenge: nothing else on the field while the fight starts
         if fight(candlemon, escape=False) == "won":
             say("That lit me up! Have you got a forge?")
             walk_away(2650, -1850, looks=3)
