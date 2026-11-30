@@ -4,7 +4,7 @@
   python3 tools/dev/playtest/infinity_gate.py build/gate.cue --exe build/gate/exe-en/SLUS_010.32 --card CARD.mcd
 
 Jijimon's talk runs File City's library step 0 with Greymon recruited. With prosperity 60 but only a few original
-residents (or 49 points of them) the entrance flag stays clear; with 50 points it is set; a save that already holds it
+residents (or 49 points of them) the entrance flag stays clear; with 50 points and the four story recruits it is set; a save that already holds it
 keeps it. The game must stay in control after every talk.
 """
 from pathlib import Path
@@ -87,15 +87,20 @@ def main():
         few = {3, 4, GREYMON_ID}
         good &= case(e, 'a: few originals, prosperity from new residents', few | set(range(59, 112)), 60, False)
         order = sorted(POINTS)
-        below, total = set(), 0
-        for i in order:                       # the largest set of originals under 50 points
-            if i != GREYMON_ID and total + POINTS[i] <= 49 - 2: below.add(i); total += POINTS[i]
-        below.add(GREYMON_ID)
-        good &= case(e, 'a2: just under 50', below, 100, False)
-        good &= case(e, 'b: every original', set(order), 100, True)
-        # exactly 50: the under-50 set plus one more point-bearing resident
-        extra = next(i for i in order if i not in below and POINTS[i] == 1 or False) if any(i not in below and POINTS[i] == 1 for i in order) else None
-        if extra: good &= case(e, 'b2: 50 or more', below | {extra}, 100, sum(POINTS[i] for i in below | {extra}) >= 50)
+        FOUR = {66, 20, 14, 40}               # Myotismon, Angemon, Monzaemon, Andromon: the story recruits the entrance also waits for
+
+        def with_points(target):              # Greymon and the four story recruits, then 1- and 2-point residents up to exactly `target`
+            got = {GREYMON_ID} | FOUR
+            total = sum(POINTS.get(i, 0) for i in got)
+            for i in sorted((i for i in order if i not in got), key=lambda i: POINTS[i]):
+                if total + POINTS[i] <= target: got.add(i); total += POINTS[i]
+            assert total == target, total
+            return got
+        good &= case(e, 'a2: 49 original points with the four recruits', with_points(49), 100, False)
+        good &= case(e, 'b: 50 original points with the four recruits', with_points(50), 100, True)
+        good &= case(e, 'b2: every original and Myotismon', set(order) | {66}, 100, True)
+        for missing in sorted(FOUR):
+            good &= case(e, f'd: every original, species {missing} missing', (set(order) | {66}) - {missing}, 100, False)
         good &= case(e, 'c: old save keeps the flag', few, 60, True, entrance=True)
     finally:
         e.run('shot', str(out / 'last.png'), check=False)
