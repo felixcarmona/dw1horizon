@@ -73,7 +73,8 @@ New files `tools/player/update.c` and `update.h`, used by the menu and, on Andro
    card, UPDATE (the website card stays for players with no path).
 2. **Plan**: download `horizon-update.txt` (the asset of the latest release), find the path from this disc's SHA-1.
 3. **Space check**: needs room for one new disc beside the old one (a disc is 938 MB) plus the downloads.
-4. **Apply**, for each edge in order: download the asset to a `.part` file, verify its SHA-256, then stream
+4. **Apply**, for each edge in order (the output file is memory-mapped and the decoder writes straight into it, the old
+   disc mapped as the reference: both file-backed, so peak resident memory is about 130 MB, not a disc): download the asset to a `.part` file, verify its SHA-256, then stream
    `zstd` decompression with the old disc **mapped read-only as the reference prefix** and the output written to a new
    file; verify the output's SHA-1 before it is used as the next step's reference. Intermediate discs are deleted as
    soon as they are used. Needs the 64-bit decoder with `windowLogMax` 31; the mapped reference costs address space,
@@ -86,8 +87,9 @@ New files `tools/player/update.c` and `update.h`, used by the menu and, on Andro
 Network: nothing new in the stack. Windows WinHTTP, macOS and Linux `curl` (already required by the notice), Android
 `HttpsURLConnection` in Java (already has `INTERNET`). Downloads resume from the `.part` file with `Range`.
 
-The one-time progress screen is drawn by the overlay (bar, current step, cancel). Strings in the existing eight
-languages go in the menu's string table.
+The one-time progress screen is drawn by the overlay (bar, current step, cancel). Its strings are English capitals
+only, in the menu's own table (the menu's font has no other letters); the Android screen is Java and has English and
+Spanish strings in `res/values*`.
 
 ### 4. Platforms
 
@@ -100,13 +102,18 @@ languages go in the menu's string table.
 
 #### Android
 
+Implemented in `UpdateActivity`/`Updater`/`UpdateProvider` (Java) and `update_android.c` (JNI, `libhorizonupd.so`); the
+notice's UPDATE card calls `HorizonActivity.startUpdate`. The marker `files/disc/updated` says the app plays
+`files/disc/horizon.bin` (the old APK keeps playing its embedded disc until the new template replaces it).
+
 The disc is inside the signed APK and cannot change. The first update therefore **moves the disc out**:
 
 1. The patch is applied with the APK's `assets/horizon.bin` (at its recorded offset) as the reference; the new disc is
    written to `files/disc/horizon.bin`, the file the template APK already reads when no disc is inside it.
 2. The template APK (`Horizon-Play.apk`, a release asset, 2 MB) of the new release is downloaded, verified, and handed to
-   the system installer (`ACTION_VIEW`/`PackageInstaller` through a `FileProvider`; the app declares
-   `REQUEST_INSTALL_PACKAGES`; Android asks the player once to allow installs from this app, then to confirm).
+   the system installer (`ACTION_VIEW` on a content URI served by `UpdateProvider`, a small read-only provider that
+   stands in for androidx's `FileProvider` (no support libraries); the app declares `REQUEST_INSTALL_PACKAGES`;
+   Android asks the player once to allow installs from this app, then to confirm).
 3. It installs over the old APK because it is signed with the project's shared key (`tools/patcher/android-key.json`),
    so the saves stay, the 938 MB the old APK held are freed, and the new app starts on the disc in `files/disc`.
 

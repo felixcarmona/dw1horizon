@@ -289,7 +289,12 @@ static int act(int i) {
   case MENU_SETUP: menu_setup_button = -1; close_menu(); return MENU_SETUP;
   case MENU_QUIT: close_menu(); return MENU_QUIT;
   case MENU_WEBSITE: close_menu(); return MENU_WEBSITE;
-  case MENU_UPDATE_START: update_banner[0] = 0; go(S_UPDATING); return MENU_UPDATE_START;
+  case MENU_UPDATE_START:
+    update_banner[0] = 0;
+#ifndef __ANDROID__
+    go(S_UPDATING);   /* (Android: the Java side has its own screen: UpdateActivity) */
+#endif
+    return MENU_UPDATE_START;
   case MENU_UPDATE_CANCEL: want_cancel = false; return MENU_UPDATE_CANCEL;
   case MENU_EXPORT:
 #ifdef __ANDROID__

@@ -52,7 +52,7 @@ public class HorizonActivity extends SDLActivity {
     // menu shows it (horizon_play.c reads this field). The repository is assets/releases.txt, written by build_apk.py.
     static volatile String newVersion = "";
 
-    private static int[] versionKey(String v) {
+    static int[] versionKey(String v) {
         Matcher m = Pattern.compile("^v?(\\d+)\\.(\\d+)\\.(\\d+)").matcher(v == null ? "" : v);
         if (!m.find()) return null;
         return new int[] {Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(3))};
@@ -97,6 +97,17 @@ public class HorizonActivity extends SDLActivity {
                 }
             }
         }).start();
+    }
+
+    /** The NEW VERSION notice's UPDATE card (horizon_play.c calls it, after the memory card is saved): the update
+     *  screen takes over and this process ends, so the disc is not in use while it is replaced. */
+    public void startUpdate() {
+        runOnUiThread(new Runnable() {
+            public void run() {
+                startActivity(new Intent(HorizonActivity.this, UpdateActivity.class));
+                finish();
+            }
+        });
     }
 
     @Override

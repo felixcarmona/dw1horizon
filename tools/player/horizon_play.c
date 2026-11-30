@@ -725,6 +725,17 @@ static bool android_new_version(char *out, size_t n) {
   return got;
 }
 
+/* HorizonActivity.startUpdate: the update screen (UpdateActivity) takes over and this process ends */
+static void android_start_update(void) {
+  JNIEnv *env = (JNIEnv *)SDL_AndroidGetJNIEnv();
+  jobject act = (jobject)SDL_AndroidGetActivity();
+  jclass cls = (*env)->GetObjectClass(env, act);
+  jmethodID m = (*env)->GetMethodID(env, cls, "startUpdate", "()V");
+  if (m) (*env)->CallVoidMethod(env, act, m);
+  if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+  (*env)->DeleteLocalRef(env, cls); (*env)->DeleteLocalRef(env, act);
+}
+
 static int android_pick_result(void) {
   JNIEnv *env = (JNIEnv *)SDL_AndroidGetJNIEnv();
   jobject act = (jobject)SDL_AndroidGetActivity();
@@ -1145,6 +1156,8 @@ int main(int argc, char **argv) {
 #ifdef HORIZON_UPDATER
     menu_set_updater(true);
     upd_cleanup_old(here);
+#elif defined(__ANDROID__)
+    menu_set_updater(true);   /* the UPDATE card starts UpdateActivity (Java) */
 #endif
     menu_set_scales(scales, (int)(sizeof scales / sizeof *scales), scale);
   }
@@ -1256,6 +1269,13 @@ int main(int argc, char **argv) {
         }
         else if (a == MENU_TOUCHPAD) settings_save();
         else if (a == MENU_EXPORT || a == MENU_IMPORT) card_action(a);
+#ifdef __ANDROID__
+        else if (a == MENU_UPDATE_START) {   /* the game is put away, the update screen starts, this process ends */
+          card_save(); resume_drop();
+          android_start_update();
+          quit = true;
+        }
+#endif
 #ifdef HORIZON_UPDATER
         else if (a == MENU_UPDATE_START) {
           UpdSource src; memset(&src, 0, sizeof src);

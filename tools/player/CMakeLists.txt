@@ -44,6 +44,11 @@ if(ANDROID)
   target_link_libraries(horizon-play PRIVATE SDL2::SDL2main SDL2::SDL2 GLESv3 log)
   # 16 KB pages (Android 15+ devices)
   target_link_options(horizon-play PRIVATE "-Wl,-z,max-page-size=16384")
+  # the in-place update's native part (update_android.c): the app's main process loads it for Updater.java, the game
+  # (libmain.so) runs in another process and does not link it
+  add_library(horizonupd SHARED update.c update_android.c)
+  target_link_libraries(horizonupd PRIVATE horizon_zstd)
+  target_link_options(horizonupd PRIVATE "-Wl,-z,max-page-size=16384")
 else()
   add_executable(horizon-play WIN32 MACOSX_BUNDLE horizon_play.c overlay.c controls.c menu.c update.c update_desktop.c)
   target_link_libraries(horizon-play PRIVATE SDL2::SDL2main SDL2::SDL2-static horizon_zstd)
