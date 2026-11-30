@@ -33,6 +33,9 @@
 #include "overlay.h"
 #include "controls.h"
 #include "menu.h"
+#ifdef HORIZON_UPDATER
+#include "update.h"
+#endif
 #include <time.h>
 #ifdef __ANDROID__
 #include <jni.h>
@@ -943,6 +946,12 @@ static bool new_version_found(char *out, size_t n) {
 
 int main(int argc, char **argv) {
   if (argc == 4 && !strcmp(argv[1], "--unpack")) return unpack_setup(argv[2], argv[3]);
+#ifdef HORIZON_UPDATER
+  /* the updater's tests, no network and no window (tools/player/test_update.sh) */
+  if (argc == 6 && !strcmp(argv[1], "--update-selftest")) return upd_selftest(argv[2], argv[3], argv[4], argv[5]);
+  if (argc == 3 && !strcmp(argv[1], "--update-cleanup-selftest")) { upd_cleanup_old(argv[2]); return 0; }
+  if (argc == 6 && !strcmp(argv[1], "--update-swap-selftest")) return upd_swap_selftest(argv[2], argv[3], argv[4], argv[5]);
+#endif
   const char *disc = NULL, *core_path = NULL, *sys = NULL, *saves = NULL;
   bool windowed = true, no_disc = false; int scale = 0, force_w = 0, force_h = 0;
   for (int i = 1; i < argc; i++) {
