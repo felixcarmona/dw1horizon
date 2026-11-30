@@ -20,6 +20,8 @@ void controls_load(const char *save_dir);
 void controls_set_mode(int mode);
 void controls_open_all(void);                  /* the controllers already connected at start */
 uint16_t controls_bits(void);                  /* keyboard + every controller, as libretro joypad bits */
+void controls_two_players(void);               /* from now the second controller is the second player's */
+uint16_t controls_bits2(void);                 /* the second player's controller (0 with one player) */
 void controls_event(const SDL_Event *e);
 uint16_t controls_frame(uint16_t bits);        /* once a frame: the bits the game gets */
 void controls_setup_start(void);

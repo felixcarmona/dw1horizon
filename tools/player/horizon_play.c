@@ -152,6 +152,8 @@ static GLuint sw_fbo, sw_tex, sw_w, sw_h;              /* software frames are up
 static unsigned frame_w, frame_h;                      /* the last frame's size */
 static bool frame_is_hw, have_frame;
 static uint16_t pad_bits;                              /* libretro joypad bits of port 0 */
+static uint16_t pad2_bits;                             /* and of port 1, the second player's */
+static bool two_players;                               /* the saves folder has a second memory card */
 static bool quit, paused;
 static const char *screenshot_path;                    /* --screenshot: write the last frame and leave */
 static int run_frames = -1;                            /* --frames N: leave after N frames (tests) */
@@ -484,10 +486,11 @@ static size_t audio_batch(const int16_t *d, size_t frames) { audio_push(d, frame
 static void input_poll(void) {}
 static int16_t input_state(unsigned port, unsigned device, unsigned index, unsigned id) {
   (void)index;
-  if (port != 0) return 0;
+  if (port > (two_players ? 1u : 0u)) return 0;
   if (device == RETRO_DEVICE_JOYPAD) {
-    if (id == RETRO_DEVICE_ID_JOYPAD_MASK) return (int16_t)pad_bits;
-    return (pad_bits >> id) & 1;
+    uint16_t bits = port ? pad2_bits : pad_bits;
+    if (id == RETRO_DEVICE_ID_JOYPAD_MASK) return (int16_t)bits;
+    return (bits >> id) & 1;
   }
   return 0;
 }
@@ -1173,6 +1176,11 @@ int main(int argc, char **argv) {
     /* the CD at its fastest, 20x reads and instant seeks: the shortest loads (the core keeps music and movie sound at 1x) */
     {"swanstation_CDROM_ReadSpeedup", "10"}, {"swanstation_CDROM_SeekSpeedup", "0"},
   };
+  /* a second memory card in the saves folder is the second player's (the two-player card battle asks for it in slot
+   * 2): the core reads it by that name, and the second controller connected becomes the second player's */
+  { char c2[1300]; snprintf(c2, sizeof c2, "%s/duckstation_shared_card_2.mcd", save_dir);
+    FILE *f = open_utf8(c2, "rb"); if (f) { fclose(f); two_players = true; } }
+  if (two_players) { set_option("swanstation_MemoryCards_Card2Type", "Shared"); controls_two_players(); SDL_Log("two players: a second memory card"); }
   for (int i = (int)(sizeof fixed / sizeof *fixed) - 1; i >= 0; i--) {
     bool overridden = false;
     for (int j = 0; j < opt_count; j++) if (!strcmp(opt_key[j], fixed[i][0])) overridden = true;
@@ -1204,6 +1212,7 @@ int main(int argc, char **argv) {
   if (!core.load_game(disc ? &game : NULL)) { fail("Horizon", "The disc could not be started. Is it the patched Horizon disc (.cue)?"); return 1; }
   core.get_system_av_info(&av);
   core.set_controller_port_device(0, RETRO_DEVICE_JOYPAD);
+  if (two_players) core.set_controller_port_device(1, RETRO_DEVICE_JOYPAD);
   snprintf(card_path, sizeof card_path, "%s/duckstation_shared_card_1.mcd", save_dir);
   card_load();
   controls_load(save_dir);
@@ -1255,6 +1264,7 @@ int main(int argc, char **argv) {
     handle_events();
     if (paused) { SDL_Delay(50); continue; }
     uint16_t bits = controls_bits() | (uint16_t)scripted_bits(frame);
+    uint16_t bits2 = controls_bits2() | (uint16_t)(scripted_bits(frame) >> 16);   /* (tests: buttons 16-31) */
     bits = controls_frame(bits);
     if (controls_setup_ended) {   /* a setup from the menu ends on the controller screen, nothing lit */
       controls_setup_ended = false;
@@ -1302,7 +1312,7 @@ int main(int argc, char **argv) {
         }
         card_poll();
       }
-      pad_bits = 0;
+      pad_bits = pad2_bits = 0;
       if (run_frames >= 0) frame++;   /* (tests: the scripted presses go on) */
       present(run_frames >= 0 && frame >= run_frames);
       if (run_frames >= 0 && frame >= run_frames) break;
@@ -1318,7 +1328,7 @@ int main(int argc, char **argv) {
       if (booting) SDL_GL_SetSwapInterval(0);
     }
     { int ww, wh; SDL_GL_GetDrawableSize(window, &ww, &wh); bits |= overlay_touch_bits(ww, wh); }
-    pad_bits = bits;
+    pad_bits = bits; pad2_bits = bits2;
     core.run();
     frame++;
     if (!booting) game_started = true;
