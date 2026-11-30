@@ -10,7 +10,8 @@
  *                                 button set that one alone
  *   memory card     export (a file picker on Android, the save folder opened on a computer) or import (a file
  *                   picker, or a file dropped on the window); the card in use is backed up first
- *   gear            settings: resolution (the core's internal resolution scale, settings.txt)
+ *   gear            settings: resolution (the core's internal resolution scale, settings.txt) and aspect ratio
+ *                   (AUTO, 4:3, 16:9, 16:10, 18:9, 20:9: the game's picture width, used from the next start)
  *   power           quit
  *
  * When a newer release is out, a screen says so once at start (NEW VERSION V0.0.11 AT DW1HORIZON.COM) with two
@@ -30,7 +31,7 @@
 
 bool menu_open;
 
-enum { S_RESTORE, S_MAIN, S_PADCHECK, S_CARD, S_WAIT, S_DROP, S_RESULT, S_SETTINGS, S_SCALE, S_TSIZE, S_TALPHA, S_UPDATE,
+enum { S_RESTORE, S_MAIN, S_PADCHECK, S_CARD, S_WAIT, S_DROP, S_RESULT, S_SETTINGS, S_SCALE, S_WIDE, S_TSIZE, S_TALPHA, S_UPDATE,
        S_CONTROLS, S_LAYOUT, S_KEYS, S_PADKEYS };
 static int screen, focus, result_ok, touched = -3;
 static Uint32 result_at;
@@ -43,15 +44,21 @@ static bool capturing, capture_chain;
 static int asked;   /* the button whose key was asked for last */   /* S_KEYS: a key is being asked for (and then the next button's) */
 
 typedef struct { int icon, icon2, action, word; } Card;
-enum { A_CONTINUE = 100, A_CONTROLS, A_CARD, A_CHECK, A_NEW, A_SETTINGS, A_RESOLUTION, A_TSIZE, A_TALPHA,
+enum { A_CONTINUE = 100, A_CONTROLS, A_CARD, A_CHECK, A_NEW, A_SETTINGS, A_RESOLUTION, A_TSIZE, A_TALPHA, A_ASPECT,
        A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_PRESET /* + KEYS_ */,
-       A_SCALE = 200 /* + N */, A_SIZE = 300 /* + percent */, A_ALPHA = 500 /* + percent */ };
+       A_SCALE = 200 /* + N */, A_WIDE = 250 /* + WIDE_ */, A_SIZE = 300 /* + percent */, A_ALPHA = 500 /* + percent */ };
 static const Card main_cards[] = {{I_PLAY, -1, A_CONTINUE, T_RESUME}, {I_GAMEPAD, I_KEYBOARD, A_CONTROLS, T_CONTROLS},
                                   {I_CARD, -1, A_CARD, T_CARD}, {I_GEAR, -1, A_SETTINGS, T_SETTINGS},
                                   {I_POWER, -1, MENU_QUIT, T_QUIT}};
 /* the touch pad's cards only where there is a touch screen */
-static const Card settings_cards[] = {{I_SCREEN, -1, A_RESOLUTION, T_RESOLUTION}, {I_CROSS, -1, A_TSIZE, T_BUTTON_SIZE},
-                                      {I_CROSS, -1, A_TALPHA, T_OPACITY}};
+static const Card settings_cards[] = {{I_SCREEN, -1, A_RESOLUTION, T_RESOLUTION}, {T_R16_9, -1, A_ASPECT, T_ASPECT},
+                                      {I_CROSS, -1, A_TSIZE, T_BUTTON_SIZE}, {I_CROSS, -1, A_TALPHA, T_OPACITY}};
+/* the aspect ratio's choices: the ratio as the card, the word under it what it is */
+static const Card wide_cards[] = {{T_AUTO, -1, A_WIDE + WIDE_AUTO, T_THIS_SCREEN}, {T_R4_3, -1, A_WIDE + WIDE_OFF, T_ORIGINAL},
+                                  {T_R16_9, -1, A_WIDE + WIDE_16_9, T_WIDE}, {T_R16_10, -1, A_WIDE + WIDE_16_10, T_WIDE},
+                                  {T_R18_9, -1, A_WIDE + WIDE_18_9, T_WIDE}, {T_R20_9, -1, A_WIDE + WIDE_20_9, T_WIDE}};
+int menu_wide;
+static int wide_running;   /* the shape this run started with */
 /* the touch pad's choices: each card shows a button at that size or opacity */
 static const Card tsize_cards[] = {{I_CROSS, -1, A_SIZE + 75, T_SMALL}, {I_CROSS, -1, A_SIZE + 100, T_MEDIUM},
                                    {I_CROSS, -1, A_SIZE + 115, T_LARGE}, {I_CROSS, -1, A_SIZE + 130, T_HUGE}};
@@ -81,7 +88,8 @@ static const Card *cards(int *n) {
   case S_CARD: *n = 2; return card_cards;
   case S_RESTORE: *n = 2; return restore_cards;
   case S_UPDATE: *n = 2; return update_cards;
-  case S_SETTINGS: *n = SDL_GetNumTouchDevices() > 0 || touch_shown ? 3 : 1; return settings_cards;
+  case S_SETTINGS: *n = SDL_GetNumTouchDevices() > 0 || touch_shown ? 4 : 2; return settings_cards;
+  case S_WIDE: *n = WIDE_CHOICES; return wide_cards;
   case S_TSIZE: *n = 4; return tsize_cards;
   case S_TALPHA: *n = 4; return talpha_cards;
   case S_SCALE: *n = scale_count; return scale_cards;
@@ -94,7 +102,7 @@ static int header(void) {
   case S_PADCHECK: return I_GAMEPAD;
   case S_CARD: case S_RESTORE: return I_CARD;
   case S_SETTINGS: return I_GEAR;
-  case S_SCALE: return I_SCREEN;
+  case S_SCALE: case S_WIDE: return I_SCREEN;
   case S_TSIZE: case S_TALPHA: return I_TOUCH;
   }
   return -1;
@@ -109,6 +117,7 @@ static void go(int s) {
   if (s == S_PADKEYS) focus = -1;
   if (s == S_LAYOUT) { int p = controls_key_preset(); focus = p >= 0 ? p : 3; }
   if (s == S_SCALE) for (int i = 0; i < scale_count; i++) if (scale_cards[i].action == A_SCALE + scale_now) focus = i;
+  if (s == S_WIDE) focus = menu_wide;
   for (int i = 0; i < 4; i++) {
     if (s == S_TSIZE && tsize_cards[i].action == A_SIZE + overlay_touch_size) focus = i;
     if (s == S_TALPHA && talpha_cards[i].action == A_ALPHA + overlay_touch_alpha) focus = i;
@@ -124,6 +133,8 @@ void menu_set_scales(const int *scales, int n, int now) {
       if (names[j].scale == scales[i])
         scale_cards[scale_count++] = (Card){names[j].card, -1, A_SCALE + scales[i], names[j].word};
 }
+
+void menu_set_wide(int chosen) { menu_wide = wide_running = chosen; }
 
 static void open_at(int s) { menu_open = true; prev = 0xFFFF; fire = fire_back = false; go(s); }
 void menu_show_first(bool ask_card) {
@@ -145,6 +156,7 @@ void menu_back(void) {
   case S_MAIN: case S_UPDATE: close_menu(); break;
   case S_CARD: case S_SETTINGS: go(S_MAIN); break;
   case S_SCALE: case S_TSIZE: case S_TALPHA: go(S_SETTINGS); break;
+  case S_WIDE: go(S_SETTINGS); focus = 1; break;
   case S_CONTROLS: go(S_MAIN); break;
   case S_PADCHECK: case S_LAYOUT: {   /* back to the card that was chosen */
     int card = screen == S_LAYOUT ? 1 : 0;
@@ -258,6 +270,7 @@ static int act(int i) {
   case A_NEW: after_restore(); return MENU_NONE;
   case A_SETTINGS: go(S_SETTINGS); return MENU_NONE;
   case A_RESOLUTION: go(S_SCALE); return MENU_NONE;
+  case A_ASPECT: go(S_WIDE); return MENU_NONE;
   case A_TSIZE: go(S_TSIZE); return MENU_NONE;
   case A_TALPHA: go(S_TALPHA); return MENU_NONE;
   case MENU_TOUCH: close_menu(); return MENU_TOUCH;
@@ -285,6 +298,10 @@ static int act(int i) {
   }
   if (c[i].action >= A_SIZE) {
     overlay_touch_size = c[i].action - A_SIZE; touch_shown = true; close_menu(); return MENU_TOUCHPAD;
+  }
+  if (c[i].action >= A_WIDE) {   /* a shape: kept for the next start; the screen stays (its tick moves, a line says
+                                    * when it is used) and the back arrow leaves */
+    menu_wide = c[i].action - A_WIDE; return MENU_WIDE;
   }
   if (c[i].action >= A_SCALE) {   /* a resolution: back to the game, to see it */
     menu_scale = scale_now = c[i].action - A_SCALE; close_menu(); return MENU_SCALE;
@@ -469,12 +486,14 @@ void menu_draw(int ww, int wh) {
       overlay_quad(c[i].icon, cx, cy - z * 0.17f, z * 0.58f, z * 0.58f, bright, 1);
       overlay_quad(c[i].icon2, cx, cy + z * 0.24f, z * 0.46f, z * 0.46f, bright, 1);
     }
-    if (c[i].action == A_SCALE + scale_now || c[i].action == A_SIZE + overlay_touch_size
+    if (c[i].action == A_SCALE + scale_now || c[i].action == A_WIDE + menu_wide || c[i].action == A_SIZE + overlay_touch_size
         || c[i].action == A_ALPHA + overlay_touch_alpha)   /* the choice in use */
       overlay_quad(I_CHECK, cx + z * 0.36f, cy - z * 0.36f, z * 0.3f, z * 0.3f, 1, 1);
     /* the word under the card */
     overlay_text(c[i].word, cx, cy + size * 0.53f + 0.03f * s + gh / 2, gh, size, on ? 1.1f : 0.8f, 1);
   }
+  if (screen == S_WIDE && menu_wide != wide_running)   /* the game reads its width at its start */
+    overlay_text(T_NEXT_START, ww / 2.0f, wh - 0.08f * s, 0.04f * s, ww * 0.9f, 1.1f, 1);
   if (screen == S_MAIN) {   /* the version, small, at the bottom, and a newer release above it */
     overlay_text(T_VERSION, ww / 2.0f, wh - 0.04f * s, 0.022f * s, ww * 0.9f, 0.7f, 0.8f);
     overlay_draw_new_version(ww / 2.0f, wh - 0.1f * s, 0.026f * s, 1);

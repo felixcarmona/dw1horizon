@@ -1,0 +1,500 @@
+diff --git a/src/core/gpu.cpp b/src/core/gpu.cpp
+index bd443b7..a715e08 100644
+--- a/src/core/gpu.cpp
++++ b/src/core/gpu.cpp
+@@ -105,6 +105,7 @@ void GPU::SoftReset()
+   m_drawing_area.Set(0, 0, 0, 0);
+   m_drawing_area_changed = true;
+   m_drawing_offset = {};
++  m_horizon_display_width = 0;
+   std::memset(&m_crtc_state.regs, 0, sizeof(m_crtc_state.regs));
+   m_crtc_state.regs.horizontal_display_range = 0xC60260;
+   m_crtc_state.regs.vertical_display_range = 0x3FC10;
+@@ -213,6 +214,15 @@ bool GPU::DoState(StateWrapper& sw, HostDisplayTexture** host_texture, bool upda
+   sw.Do(&m_max_run_ahead);
+   sw.Do(&m_fifo_size);
+ 
++  // Horizon wide: a state made with the extension on holds this block and a 1024-line VRAM, so it only loads with the
++  // extension on (the marker makes either mismatch fail cleanly). With it off the format is unchanged.
++  if (g_gpu_horizon_wide)
++  {
++    if (!sw.DoMarker("GPU-HorizonWide"))
++      return false;
++    sw.Do(&m_horizon_display_width);
++  }
++
+   if (sw.IsReading())
+   {
+     /* Rederive what the registers determine; a crafted state must not reach outside VRAM. */
+@@ -226,6 +236,9 @@ bool GPU::DoState(StateWrapper& sw, HostDisplayTexture** host_texture, bool upda
+     m_draw_mode.texture_window_value = ~window;
+     SetTexturePalette(palette);
+     SetTextureWindow(window);
++    m_crtc_state.regs.display_address_start &= g_gpu_horizon_wide ? CRTCState::Regs::DISPLAY_ADDRESS_START_MASK_WIDE :
++                                                                    CRTCState::Regs::DISPLAY_ADDRESS_START_MASK;
++    m_horizon_display_width = std::min<uint16_t>(m_horizon_display_width, static_cast<uint16_t>(GPU_MAX_DISPLAY_WIDTH));
+     m_drawing_area.left &= VRAM_WIDTH_MASK;
+     m_drawing_area.top &= VRAM_HEIGHT_MASK;
+     m_drawing_area.right &= VRAM_WIDTH_MASK;
+@@ -234,7 +247,8 @@ bool GPU::DoState(StateWrapper& sw, HostDisplayTexture** host_texture, bool upda
+     bool valid = m_crtc_state.current_tick_in_scanline >= 0 && m_crtc_state.fractional_ticks >= 0 &&
+                  m_crtc_state.fractional_dot_ticks >= 0 &&
+                  m_drawing_offset.x == TruncateGPUVertexPosition(m_drawing_offset.x) &&
+-                 m_drawing_offset.y == TruncateGPUVertexPosition(m_drawing_offset.y) &&
++                 (g_gpu_horizon_wide ? (m_drawing_offset.y >= -512 && m_drawing_offset.y < 1536) :
++                                       (m_drawing_offset.y == TruncateGPUVertexPosition(m_drawing_offset.y))) &&
+                  m_blitter_state <= BlitterState::DrawingPolyLine;
+ 
+     /* Only a VRAM write or a poly-line in progress holds words in the blit buffer. */
+@@ -276,7 +290,7 @@ bool GPU::DoState(StateWrapper& sw, HostDisplayTexture** host_texture, bool upda
+     if (sw.IsReading())
+     {
+       // Still need a temporary here.
+-      HeapArray<uint16_t, VRAM_WIDTH * VRAM_HEIGHT> temp;
++      HeapArray<uint16_t, VRAM_WIDTH * VRAM_MAX_HEIGHT> temp;
+       sw.DoBytes(temp.data(), VRAM_WIDTH * VRAM_HEIGHT * sizeof(uint16_t));
+       UpdateVRAM(0, 0, VRAM_WIDTH, VRAM_HEIGHT, temp.data(), false, false);
+     }
+@@ -512,6 +526,10 @@ float GPU::ComputeVerticalFrequency() const
+ 
+ float GPU::GetDisplayAspectRatio() const
+ {
++  // Horizon wide: a pixel has the shape it has in the 4:3 picture, where 320 of them span four thirds of the height.
++  if (m_horizon_display_width != 0)
++    return static_cast<float>(m_horizon_display_width) / 240.0f;
++
+   if (g_settings.display_force_4_3_for_24bit && m_GPUSTAT.display_area_color_depth_24)
+   {
+     return 4.0f / 3.0f;
+@@ -778,6 +796,18 @@ void GPU::UpdateCRTCDisplayParameters()
+ 
+   cs.display_origin_top = std::min<uint16_t>(cs.display_origin_top, cs.display_height);
+   cs.display_vram_height = std::min<uint16_t>(cs.display_vram_height, cs.display_height - cs.display_origin_top);
++
++  // Horizon wide: W VRAM pixels from the display start, independent of the horizontal mode and range. The lines
++  // shown are the ones the 4:3 picture shows (the same vertical crop), read without wrapping at 512.
++  if (m_horizon_display_width != 0)
++  {
++    cs.display_width = m_horizon_display_width;
++    cs.display_origin_left = 0;
++    cs.display_vram_left = cs.regs.X;
++    cs.display_vram_width = cs.display_width;
++    if (vertical_display_start < cs.vertical_visible_start)
++      cs.display_vram_top = cs.regs.Y + ((cs.vertical_visible_start - vertical_display_start) << y_shift);
++  }
+ }
+ 
+ TickCount GPU::GetPendingCRTCTicks() const
+@@ -1118,7 +1148,8 @@ void GPU::WriteGP1(uint32_t value)
+ 
+     case 0x05: // Set display start address
+     {
+-      const uint32_t new_value = param & CRTCState::Regs::DISPLAY_ADDRESS_START_MASK;
++      const uint32_t new_value = param & (g_gpu_horizon_wide ? CRTCState::Regs::DISPLAY_ADDRESS_START_MASK_WIDE :
++                                                               CRTCState::Regs::DISPLAY_ADDRESS_START_MASK);
+ 
+       if (m_crtc_state.regs.display_address_start != new_value)
+       {
+@@ -1221,6 +1252,13 @@ void GPU::WriteGP1(uint32_t value)
+     case 0x1E:
+     case 0x1F:
+     {
++	    if (g_gpu_horizon_wide && (value & 0x0F) == 0x0F)
++	    {
++		    // Horizon wide detection: 'HZ' and the widest display width the host wants.
++		    m_GPUREAD_latch = GPU_HORIZON_WIDE_MAGIC | (g_settings.gpu_horizon_wide_width & 0xFFFFu);
++		    break;
++	    }
++
+ 	    const uint8_t subcommand = static_cast<uint8_t>(value & 0x07);
+ 	    switch (subcommand)
+ 	    {
+@@ -1264,6 +1302,21 @@ void GPU::WriteGP1(uint32_t value)
+     }
+     break;
+ 
++    case 0x20: // Horizon wide: display width in VRAM pixels (0 = normal display)
++    {
++      if (!g_gpu_horizon_wide)
++        break;
++
++      const uint16_t width = static_cast<uint16_t>(std::min<uint32_t>(param & 0xFFFFu, GPU_MAX_DISPLAY_WIDTH));
++      if (m_horizon_display_width != width)
++      {
++        SynchronizeCRTC();
++        m_horizon_display_width = width;
++        UpdateCRTCDisplayParameters();
++      }
++    }
++    break;
++
+     default:
+       break;
+   }
+@@ -1438,14 +1491,15 @@ void GPU::FlushRender() {}
+ void GPU::SetDrawMode(uint16_t value)
+ {
+   GPUDrawModeReg new_mode_reg{static_cast<uint16_t>(value & GPUDrawModeReg::MASK)};
+-  if (!m_set_texture_disable_mask)
++  // Horizon wide: bit 11 is the texture page's Y bit 9 (+512), not texture disable.
++  if (!m_set_texture_disable_mask && !g_gpu_horizon_wide)
+     new_mode_reg.texture_disable = false;
+ 
+   if (new_mode_reg.bits == m_draw_mode.mode_reg.bits)
+     return;
+ 
+-  if ((new_mode_reg.bits & GPUDrawModeReg::TEXTURE_PAGE_MASK) !=
+-      (m_draw_mode.mode_reg.bits & GPUDrawModeReg::TEXTURE_PAGE_MASK))
++  if ((new_mode_reg.bits & GPUDrawModeReg::GetTexturePageMask()) !=
++      (m_draw_mode.mode_reg.bits & GPUDrawModeReg::GetTexturePageMask()))
+   {
+     m_draw_mode.texture_page_x = new_mode_reg.GetTexturePageBaseX();
+     m_draw_mode.texture_page_y = new_mode_reg.GetTexturePageBaseY();
+diff --git a/src/core/gpu.h b/src/core/gpu.h
+index 0a0959f..6e534de 100644
+--- a/src/core/gpu.h
++++ b/src/core/gpu.h
+@@ -395,6 +395,9 @@ protected:
+ 
+   bool m_console_is_pal = false;
+   bool m_set_texture_disable_mask = false;
++
++  // Horizon wide: GP1(20h) display width in VRAM pixels (0 = the normal display).
++  uint16_t m_horizon_display_width = 0;
+   bool m_drawing_area_changed = false;
+   bool m_force_progressive_scan = false;
+   bool m_force_ntsc_timings = false;
+@@ -404,6 +407,7 @@ protected:
+     struct Regs
+     {
+       static constexpr uint32_t DISPLAY_ADDRESS_START_MASK = 0b111'11111111'11111110;
++      static constexpr uint32_t DISPLAY_ADDRESS_START_MASK_WIDE = 0b1111'11111111'11111110;
+       static constexpr uint32_t HORIZONTAL_DISPLAY_RANGE_MASK = 0b11111111'11111111'11111111;
+       static constexpr uint32_t VERTICAL_DISPLAY_RANGE_MASK = 0b1111'11111111'11111111;
+ 
+@@ -411,7 +415,7 @@ protected:
+       {
+         uint32_t display_address_start;
+         BitField<uint32_t, uint16_t, 0, 10> X;
+-        BitField<uint32_t, uint16_t, 10, 9> Y;
++        BitField<uint32_t, uint16_t, 10, 10> Y; // bit 19 only with Horizon wide (masked off otherwise)
+       };
+       union
+       {
+diff --git a/src/core/gpu_commands.cpp b/src/core/gpu_commands.cpp
+index 3e2732a..50e2571 100644
+--- a/src/core/gpu_commands.cpp
++++ b/src/core/gpu_commands.cpp
+@@ -299,7 +299,10 @@ bool GPU::HandleSetDrawingOffsetCommand()
+   const uint32_t param = FifoPop() & 0x00FFFFFFu;
+   // Sign-extend 11-bit drawing offset to int32_t.
+   const int32_t x = static_cast<int32_t>((param & 0x7FFu) << 21) >> 21;
+-  const int32_t y = static_cast<int32_t>(((param >> 11) & 0x7FFu) << 21) >> 21;
++  int32_t y = static_cast<int32_t>(((param >> 11) & 0x7FFu) << 21) >> 21;
++  // Horizon wide: a frame buffer in the lower half puts the offset past line 1023, so the field is read as -512..1535.
++  if (g_gpu_horizon_wide && y < -512)
++    y += 2048;
+   if (m_drawing_offset.x != x || m_drawing_offset.y != y)
+   {
+     FlushRender();
+@@ -468,7 +471,7 @@ bool GPU::HandleCopyRectangleCPUToVRAMCommand()
+   const uint32_t dst_x = FifoPeek() & VRAM_WIDTH_MASK;
+   const uint32_t dst_y = (FifoPop() >> 16) & VRAM_HEIGHT_MASK;
+   const uint32_t copy_width = ReplaceZero(FifoPeek() & VRAM_WIDTH_MASK, 0x400);
+-  const uint32_t copy_height = ReplaceZero((FifoPop() >> 16) & VRAM_HEIGHT_MASK, 0x200);
++  const uint32_t copy_height = ReplaceZero((FifoPop() >> 16) & VRAM_HEIGHT_MASK, VRAM_HEIGHT);
+   const uint32_t num_pixels = copy_width * copy_height;
+   const uint32_t num_words = ((num_pixels + 1) / 2);
+ 
+@@ -555,7 +558,7 @@ bool GPU::HandleCopyRectangleVRAMToVRAMCommand()
+   const uint32_t dst_x = FifoPeek() & VRAM_WIDTH_MASK;
+   const uint32_t dst_y = (FifoPop() >> 16) & VRAM_HEIGHT_MASK;
+   const uint32_t width = ReplaceZero(FifoPeek() & VRAM_WIDTH_MASK, 0x400);
+-  const uint32_t height = ReplaceZero((FifoPop() >> 16) & VRAM_HEIGHT_MASK, 0x200);
++  const uint32_t height = ReplaceZero((FifoPop() >> 16) & VRAM_HEIGHT_MASK, VRAM_HEIGHT);
+   // Some VRAM copies aren't going to do anything. Most games seem to send a 2x2 VRAM copy at the end of a frame.
+   const bool skip_copy =
+     width == 0 || height == 0 || (src_x == dst_x && src_y == dst_y && !m_GPUSTAT.set_mask_while_drawing);
+diff --git a/src/core/gpu_hw.cpp b/src/core/gpu_hw.cpp
+index 99582d7..6a03ea7 100644
+--- a/src/core/gpu_hw.cpp
++++ b/src/core/gpu_hw.cpp
+@@ -854,7 +854,7 @@ void GPU_HW::LoadVertices()
+         {
+           const uint32_t width_and_height = FifoPop();
+           rectangle_width = static_cast<int32_t>(width_and_height & VRAM_WIDTH_MASK);
+-          rectangle_height = static_cast<int32_t>((width_and_height >> 16) & VRAM_HEIGHT_MASK);
++          rectangle_height = static_cast<int32_t>((width_and_height >> 16) & (VRAM_STANDARD_HEIGHT - 1));
+ 
+           if (rectangle_width >= MAX_PRIMITIVE_WIDTH || rectangle_height >= MAX_PRIMITIVE_HEIGHT)
+             return;
+diff --git a/src/core/gpu_hw.h b/src/core/gpu_hw.h
+index 3741e75..f12d69c 100644
+--- a/src/core/gpu_hw.h
++++ b/src/core/gpu_hw.h
+@@ -506,7 +506,7 @@ protected:
+   SmoothingUBOData GetSmoothingUBO(uint32_t level, uint32_t left, uint32_t top, uint32_t width, uint32_t height, uint32_t tex_width,
+                                    uint32_t tex_height) const;
+ 
+-  HeapArray<uint16_t, VRAM_WIDTH * VRAM_HEIGHT> m_vram_shadow;
++  HeapArray<uint16_t, VRAM_WIDTH * VRAM_MAX_HEIGHT> m_vram_shadow;
+   std::unique_ptr<GPU_SW_Backend> m_sw_renderer;
+ 
+   BatchVertex* m_batch_start_vertex_ptr = nullptr;
+diff --git a/src/core/gpu_hw_shadergen.cpp b/src/core/gpu_hw_shadergen.cpp
+index 1e1bf31..c38461a 100644
+--- a/src/core/gpu_hw_shadergen.cpp
++++ b/src/core/gpu_hw_shadergen.cpp
+@@ -204,7 +204,7 @@ std::string GPU_HW_ShaderGen::GenerateBatchVertexShader(bool textured)
+ 
+   // 0..+1023 -> -1..1
+   float pos_x = ((a_pos.x + vertex_offset) / 512.0) - 1.0;
+-  float pos_y = ((a_pos.y + vertex_offset) / -256.0) + 1.0;
++  float pos_y = ((a_pos.y + vertex_offset) / )" << (g_gpu_horizon_wide ? "-512.0" : "-256.0") << R"() + 1.0;
+ 
+ #if API_OPENGL || API_OPENGL_ES
+   pos_y += POS_EPSILON;
+@@ -239,7 +239,8 @@ std::string GPU_HW_ShaderGen::GenerateBatchVertexShader(bool textured)
+ 
+     // base_x,base_y,palette_x,palette_y
+     v_texpage.x = (a_texpage & 15u) * 64u * RESOLUTION_SCALE;
+-    v_texpage.y = ((a_texpage >> 4) & 1u) * 256u * RESOLUTION_SCALE;
++    v_texpage.y = )" << (g_gpu_horizon_wide ? "(((a_texpage >> 4) & 1u) * 256u + ((a_texpage >> 11) & 1u) * 512u)" :
++                                                 "((a_texpage >> 4) & 1u) * 256u") << R"( * RESOLUTION_SCALE;
+     v_texpage.z = ((a_texpage >> 16) & 63u) * 16u * RESOLUTION_SCALE;
+     v_texpage.w = ((a_texpage >> 22) & 511u) * RESOLUTION_SCALE;
+ 
+@@ -1308,7 +1309,7 @@ float4 LoadVRAM(int2 coords)
+ float3 SampleVRAM24(uint2 icoords)
+ {
+   // load adjacent 16-bit texels
+-  uint2 clamp_size = uint2(1024, 512);
++  uint2 clamp_size = uint2(1024, )" << VRAM_HEIGHT << R"();
+ 
+   // relative to start of scanout
+   uint2 vram_coords = u_vram_offset + uint2((icoords.x * 3u) / 2u, icoords.y);
+diff --git a/src/core/gpu_sw.cpp b/src/core/gpu_sw.cpp
+index b3e2428..0d4224d 100644
+--- a/src/core/gpu_sw.cpp
++++ b/src/core/gpu_sw.cpp
+@@ -762,7 +762,7 @@ void GPU_SW::DispatchRenderCommand()
+         {
+           const uint32_t width_and_height = FifoPop();
+           cmd->width = static_cast<uint16_t>(width_and_height & VRAM_WIDTH_MASK);
+-          cmd->height = static_cast<uint16_t>((width_and_height >> 16) & VRAM_HEIGHT_MASK);
++          cmd->height = static_cast<uint16_t>((width_and_height >> 16) & (VRAM_STANDARD_HEIGHT - 1));
+ 
+           if (cmd->width >= MAX_PRIMITIVE_WIDTH || cmd->height >= MAX_PRIMITIVE_HEIGHT)
+             return;
+diff --git a/src/core/gpu_sw_backend.cpp b/src/core/gpu_sw_backend.cpp
+index 8d35ce3..64bbe65 100644
+--- a/src/core/gpu_sw_backend.cpp
++++ b/src/core/gpu_sw_backend.cpp
+@@ -94,7 +94,7 @@ void ALWAYS_INLINE_RELEASE GPU_SW_Backend::ShadePixel(const GPUBackendDrawComman
+       {
+         const uint16_t palette_value =
+           GetPixel((cmd->draw_mode.GetTexturePageBaseX() + static_cast<uint32_t>(texcoord_x / 4)) % VRAM_WIDTH,
+-                   (cmd->draw_mode.GetTexturePageBaseY() + static_cast<uint32_t>(texcoord_y)) % VRAM_HEIGHT);
++                   (cmd->draw_mode.GetTexturePageBaseY() + static_cast<uint32_t>(texcoord_y)) & VRAM_HEIGHT_MASK);
+         const uint16_t palette_index = (palette_value >> ((texcoord_x % 4) * 4)) & 0x0Fu;
+ 
+         texture_color.bits =
+@@ -106,7 +106,7 @@ void ALWAYS_INLINE_RELEASE GPU_SW_Backend::ShadePixel(const GPUBackendDrawComman
+       {
+         const uint16_t palette_value =
+           GetPixel((cmd->draw_mode.GetTexturePageBaseX() + static_cast<uint32_t>(texcoord_x / 2)) % VRAM_WIDTH,
+-                   (cmd->draw_mode.GetTexturePageBaseY() + static_cast<uint32_t>(texcoord_y)) % VRAM_HEIGHT);
++                   (cmd->draw_mode.GetTexturePageBaseY() + static_cast<uint32_t>(texcoord_y)) & VRAM_HEIGHT_MASK);
+         const uint16_t palette_index = (palette_value >> ((texcoord_x % 2) * 8)) & 0xFFu;
+         texture_color.bits =
+           GetPixel((cmd->palette.GetXBase() + static_cast<uint32_t>(palette_index)) % VRAM_WIDTH, cmd->palette.GetYBase());
+@@ -116,7 +116,7 @@ void ALWAYS_INLINE_RELEASE GPU_SW_Backend::ShadePixel(const GPUBackendDrawComman
+       default:
+       {
+         texture_color.bits = GetPixel((cmd->draw_mode.GetTexturePageBaseX() + static_cast<uint32_t>(texcoord_x)) % VRAM_WIDTH,
+-                                      (cmd->draw_mode.GetTexturePageBaseY() + static_cast<uint32_t>(texcoord_y)) % VRAM_HEIGHT);
++                                      (cmd->draw_mode.GetTexturePageBaseY() + static_cast<uint32_t>(texcoord_y)) & VRAM_HEIGHT_MASK);
+       }
+       break;
+     }
+diff --git a/src/core/gpu_sw_backend.h b/src/core/gpu_sw_backend.h
+index 5c3d8da..c63beb0 100644
+--- a/src/core/gpu_sw_backend.h
++++ b/src/core/gpu_sw_backend.h
+@@ -137,5 +137,5 @@ protected:
+                                                     const GPUBackendDrawLineCommand::Vertex* p1);
+   DrawLineFunction GetDrawLineFunction(bool shading_enable, bool transparency_enable, bool dithering_enable);
+ 
+-  std::array<uint16_t, VRAM_WIDTH * VRAM_HEIGHT> m_vram;
++  std::array<uint16_t, VRAM_WIDTH * VRAM_MAX_HEIGHT> m_vram;
+ };
+diff --git a/src/core/gpu_types.h b/src/core/gpu_types.h
+index b7f6643..ee1bf7a 100644
+--- a/src/core/gpu_types.h
++++ b/src/core/gpu_types.h
+@@ -4,8 +4,8 @@
+ #include "types.h"
+ #include <array>
+ 
+-inline constexpr uint32_t VRAM_WIDTH = 1024, VRAM_HEIGHT = 512, VRAM_SIZE = VRAM_WIDTH * VRAM_HEIGHT * sizeof(uint16_t),
+-                     VRAM_WIDTH_MASK = VRAM_WIDTH - 1, VRAM_HEIGHT_MASK = VRAM_HEIGHT - 1, TEXTURE_PAGE_WIDTH = 256,
++inline constexpr uint32_t VRAM_WIDTH = 1024, VRAM_STANDARD_HEIGHT = 512, VRAM_MAX_HEIGHT = 1024,
++                     VRAM_WIDTH_MASK = VRAM_WIDTH - 1, TEXTURE_PAGE_WIDTH = 256,
+                      TEXTURE_PAGE_HEIGHT = 256,
+ 
+                      // In interlaced modes, we can exceed the 512 height of VRAM, up to 576 in PAL games.
+@@ -15,6 +15,22 @@ inline constexpr uint32_t VRAM_WIDTH = 1024, VRAM_HEIGHT = 512, VRAM_SIZE = VRAM
+ 
+ inline constexpr int32_t MAX_PRIMITIVE_WIDTH = 1024, MAX_PRIMITIVE_HEIGHT = 512;
+ 
++// Horizon wide (opt-in, core option GPU_HorizonWide): VRAM is 1024x1024 instead of 1024x512. The height is fixed
++// for a whole session (System::Initialize, before the GPU is created) and is the standard 512 otherwise, so with the
++// option off everything behaves as before. VRAM_HEIGHT / VRAM_HEIGHT_MASK are runtime values for this reason; storage
++// is always sized for VRAM_MAX_HEIGHT.
++inline uint32_t VRAM_HEIGHT = VRAM_STANDARD_HEIGHT;
++inline uint32_t VRAM_HEIGHT_MASK = VRAM_STANDARD_HEIGHT - 1;
++inline bool g_gpu_horizon_wide = false;
++inline void SetGPUHorizonWide(bool enabled)
++{
++  g_gpu_horizon_wide = enabled;
++  VRAM_HEIGHT = enabled ? VRAM_MAX_HEIGHT : VRAM_STANDARD_HEIGHT;
++  VRAM_HEIGHT_MASK = VRAM_HEIGHT - 1;
++}
++// GP1(10h) index 0Fh answer while the extension is on: 'HZ' and the widest display width the host wants.
++inline constexpr uint32_t GPU_HORIZON_WIDE_MAGIC = UINT32_C(0x485A0000);
++
+ enum class GPUPrimitive : uint8_t
+ {
+   Reserved = 0,
+@@ -166,7 +182,16 @@ union GPUDrawModeReg
+   BitField<uint16_t, bool, 13, 1> texture_y_flip;
+ 
+   ALWAYS_INLINE uint16_t GetTexturePageBaseX() const { return static_cast<uint16_t>(texture_page_x_base.GetValue()) * 64; }
+-  ALWAYS_INLINE uint16_t GetTexturePageBaseY() const { return static_cast<uint16_t>(texture_page_y_base.GetValue()) * 256; }
++  // Horizon wide: bit 11 (texture disable on the console) adds 512 to the page's Y base.
++  ALWAYS_INLINE uint16_t GetTexturePageBaseY() const
++  {
++    return static_cast<uint16_t>(static_cast<uint16_t>(texture_page_y_base.GetValue()) * 256 +
++                                 ((g_gpu_horizon_wide && texture_disable.GetValue()) ? 512 : 0));
++  }
++  ALWAYS_INLINE static uint16_t GetTexturePageMask()
++  {
++    return g_gpu_horizon_wide ? static_cast<uint16_t>(TEXTURE_PAGE_MASK | (1u << 11)) : TEXTURE_PAGE_MASK;
++  }
+ 
+   /// Returns true if the texture mode requires a palette.
+   ALWAYS_INLINE bool IsUsingPalette() const { return (bits & (2 << 7)) == 0; }
+diff --git a/src/core/settings.cpp b/src/core/settings.cpp
+index f676325..7d95018 100644
+--- a/src/core/settings.cpp
++++ b/src/core/settings.cpp
+@@ -106,6 +106,9 @@ void Settings::Load(LibretroSettingsInterface& si)
+       si.GetStringValue("GPU", "ShaderPrecompile", GetShaderPrecompileModeName(GPUShaderPrecompileMode::Lazy)).c_str())
+       .value_or(GPUShaderPrecompileMode::Lazy);
+   gpu_disable_interlacing = si.GetBoolValue("GPU", "DisableInterlacing", true);
++  gpu_horizon_wide = si.GetBoolValue("GPU", "HorizonWide", false);
++  gpu_horizon_wide_width =
++    static_cast<uint32_t>(std::clamp(si.GetIntValue("GPU", "HorizonWideWidth", 426), 0, 1024));
+   gpu_force_ntsc_timings = si.GetBoolValue("GPU", "ForceNTSCTimings", false);
+   gpu_widescreen_hack = si.GetBoolValue("GPU", "WidescreenHack", false);
+   gpu_24bit_chroma_smoothing = si.GetBoolValue("GPU", "ChromaSmoothing24Bit", false);
+diff --git a/src/core/settings.h b/src/core/settings.h
+index 2781a89..79cfe3d 100644
+--- a/src/core/settings.h
++++ b/src/core/settings.h
+@@ -44,6 +44,8 @@ struct Settings
+   GPUDownsampleMode gpu_downsample_mode = GPUDownsampleMode::Disabled;
+   GPUShaderPrecompileMode gpu_shader_precompile_mode = GPUShaderPrecompileMode::Lazy;
+   bool gpu_disable_interlacing = true;
++  bool gpu_horizon_wide = false;          // 1024x1024 VRAM, GP1(20h) wide display (Horizon Play)
++  uint32_t gpu_horizon_wide_width = 426;  // widest display width the host wants (GP1(10h) index 0Fh)
+   bool gpu_force_ntsc_timings = false;
+   bool gpu_widescreen_hack = false;
+   bool gpu_pgxp_enable = false;
+diff --git a/src/core/system.cpp b/src/core/system.cpp
+index 5adc67f..95092d4 100644
+--- a/src/core/system.cpp
++++ b/src/core/system.cpp
+@@ -734,6 +734,13 @@ bool Initialize(bool force_software_renderer)
+     return false;
+   }
+ 
++  {
++    // Horizon wide: fixed for the session (VRAM size), and only for the renderers that implement it.
++    const GPURenderer renderer = force_software_renderer ? GPURenderer::Software : g_settings.gpu_renderer;
++    SetGPUHorizonWide(g_settings.gpu_horizon_wide &&
++                      (renderer == GPURenderer::HardwareOpenGL || renderer == GPURenderer::Software));
++  }
++
+   if (!CreateGPU(force_software_renderer ? GPURenderer::Software : g_settings.gpu_renderer))
+   {
+     Bus::Shutdown();
+diff --git a/src/libretro/libretro_core_options.h b/src/libretro/libretro_core_options.h
+index b96b983..bcde332 100644
+--- a/src/libretro/libretro_core_options.h
++++ b/src/libretro/libretro_core_options.h
+@@ -387,6 +387,39 @@ struct retro_core_option_v2_definition option_defs_us[] = {
+      {NULL, NULL},
+    },
+    "false"},
++  {"swanstation_GPU_HorizonWide",
++   "Horizon Wide",
++   NULL,
++   "Extension for games built for it: 1024x1024 VRAM and a wider square-pixel display set by the game (GP1(20h)). "
++   "Takes effect when content is loaded. Off: standard behaviour.",
++   NULL,
++   "enhancement",
++   {
++     {"false", "Disabled"},
++     {"true", "Enabled"},
++     {NULL, NULL},
++   },
++   "false"},
++  {"swanstation_GPU_HorizonWideWidth",
++   "Horizon Wide Width",
++   NULL,
++   "Widest display width (VRAM pixels) reported to a game that uses Horizon Wide.",
++   NULL,
++   "enhancement",
++   {
++     {"320", NULL},
++     {"360", NULL},
++     {"384", NULL},
++     {"400", NULL},
++     {"426", NULL},
++     {"448", NULL},
++     {"480", NULL},
++     {"512", NULL},
++     {"534", NULL},
++     {"544", NULL},
++     {NULL, NULL},
++   },
++   "426"},
+   {"swanstation_GPU_ScaledDithering",
+    "Scaled Dithering",
+    NULL,
+diff --git a/src/libretro/libretro_host_interface.cpp b/src/libretro/libretro_host_interface.cpp
+index 6f97a84..f4547a5 100644
+--- a/src/libretro/libretro_host_interface.cpp
++++ b/src/libretro/libretro_host_interface.cpp
+@@ -697,7 +697,7 @@ void HostInterface::GetSystemAVInfo(struct retro_system_av_info* info, bool use_
+   info->geometry.base_height = (m_display ? m_display->GetDisplayHeight() : GPU_MAX_DISPLAY_HEIGHT) * base_scale;
+   info->geometry.aspect_ratio = (m_display ? m_display->GetDisplayAspectRatio() : (g_gpu ? g_gpu->GetDisplayAspectRatio() : g_settings.GetDisplayAspectRatioValue()));
+   info->geometry.max_width = VRAM_WIDTH * max_scale;
+-  info->geometry.max_height = VRAM_HEIGHT * max_scale;
++  info->geometry.max_height = VRAM_STANDARD_HEIGHT * max_scale;
+ 
+   info->timing.fps = (System::IsValid()) ? System::GetVerticalFrequency() : 60.0;
+   info->timing.sample_rate = static_cast<double>(LibretroAudioStream::SAMPLE_RATE);
+@@ -990,7 +990,10 @@ unsigned HostInterface::retro_get_region()
+ 
+ size_t HostInterface::retro_serialize_size()
+ {
+-  return System::MAX_SAVE_STATE_SIZE;
++  // Horizon wide: the states carry the second half of the 1024-line VRAM too.
++  const size_t extra_vram =
++    g_gpu_horizon_wide ? static_cast<size_t>(VRAM_WIDTH) * (VRAM_MAX_HEIGHT - VRAM_STANDARD_HEIGHT) * sizeof(uint16_t) : 0;
++  return System::MAX_SAVE_STATE_SIZE + extra_vram;
+ }
+ 
+ bool HostInterface::retro_serialize(void* data, size_t size)

@@ -30,6 +30,7 @@ def checkout(url, commit, where, submodules=False):
     if not os.path.isdir(os.path.join(where, '.git')):
         os.makedirs(where, exist_ok=True)
         run(['git', 'init', '-q'], cwd=where)
+        run(['git', 'config', 'core.autocrlf', 'false'], cwd=where)   # files as committed (patches go on them)
         run(['git', 'remote', 'add', 'origin', url], cwd=where)
     head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=where, capture_output=True, text=True).stdout.strip()
     if head != commit:
@@ -37,6 +38,30 @@ def checkout(url, commit, where, submodules=False):
         run(['git', 'checkout', '-q', '--force', commit], cwd=where)
     if submodules:
         run(['git', 'submodule', 'update', '-q', '--init', '--recursive', '--depth', '1'], cwd=where)
+    return where
+
+
+WIDE_PATCH = os.path.join(HERE, 'swanstation-horizon-wide.patch')   # the wide picture (docs/player.md)
+
+
+def checkout_swanstation(work):
+    """The core's tree at its pinned commit with the wide picture's patch on it: put back to the commit first, so the
+    patch goes on once whatever an earlier build left."""
+    where = checkout(*SWANSTATION, os.path.join(work, 'swanstation'))
+    with open(WIDE_PATCH, 'rb') as f:
+        patch = f.read()
+    now = subprocess.run(['git', 'diff'], cwd=where, capture_output=True).stdout
+    untracked = subprocess.run(['git', 'ls-files', '--others', '--exclude-standard'], cwd=where,
+                               capture_output=True).stdout
+    if now == patch and not untracked:   # already so: the files keep their times and the core build stays
+        return where
+    # files as committed, LF (a Windows git's autocrlf would leave the patch's lines unmatched): written out again,
+    # since a tree checked out with CRLF looks clean to a reset
+    run(['git', 'config', 'core.autocrlf', 'false'], cwd=where)
+    run(['git', 'reset', '-q', '--hard', SWANSTATION[1]], cwd=where)
+    run(['git', 'clean', '-fdq'], cwd=where)
+    run(['git', 'checkout-index', '-f', '-a', '-q'], cwd=where)
+    run(['git', 'apply', WIDE_PATCH], cwd=where)
     return where
 
 
@@ -123,7 +148,7 @@ def main():
     # the core (one build per architecture for a universal2 bundle: its recompiler is chosen at configure time)
     core_lib = None
     if not a.skip_core:
-        sw = checkout(*SWANSTATION, os.path.join(work, 'swanstation'))
+        sw = checkout_swanstation(work)
         if a.universal2:
             parts = []
             for arch in ('arm64', 'x86_64'):

@@ -10,9 +10,9 @@ libretro core and boots the patched disc with the free OpenBIOS. Its settings ar
 | CPU | 250 % | smoother play; the title screen's settings panel detects both and hides itself |
 | Renderer | OpenGL (GLES 3 on Android), internal resolution = display height / 240 (2x-8x, Android 2x-3x; the menu's settings or `--scale N`) | sharp 3D at full screen |
 | BIOS | OpenBIOS (`system/openbios.bin`), no fast-boot patch | no Sony BIOS is needed or shipped |
-| CD | reads 8x, seeks 10x (`CDROM_ReadSpeedup` 4, `CDROM_SeekSpeedup` 10) | loads take about half the time; the core keeps music and movie sound at 1x |
+| CD | reads 20x, seeks instant (`CDROM_ReadSpeedup` 10, `CDROM_SeekSpeedup` 0), the core's fastest | the shortest loads; the core keeps music and movie sound at 1x |
 | Memory card | slot 1, `duckstation_shared_card_1.mcd` in the user's data folder, written by the program each second it changed and when the app goes to the background | survives updates of the app |
-| Screen | a resizable 4:3 window; moving the mouse shows the cursor and the menu button (where the touch pad has it, top middle) for 2 s, then both fade out (a left click shows the touch pad and presses what is under the cursor; a Mac trackpad's touches are not taps); F11 / Alt+Enter toggles full screen (`--fullscreen` starts in it); Android: full screen | |
+| Screen | a resizable window in the picture's shape (4:3, or the wide picture's width x 240); moving the mouse shows the cursor and the menu button (where the touch pad has it, top middle) for 2 s, then both fade out (a left click shows the touch pad and presses what is under the cursor; a Mac trackpad's touches are not taps); F11 / Alt+Enter toggles full screen (`--fullscreen` starts in it); Android: full screen | |
 | Pace | the screen's refresh (vsync); near the console's 59.82 Hz the sound is stretched by under half a percent to follow it, steering its queue to 60 ms. A frame the machine was too slow for (heavy loads) is caught up: the next one runs without being shown | no stutter in the music, no missed refreshes |
 
 The program carries no game data. It plays the disc that the patcher builds from the player's own disc.
@@ -42,7 +42,7 @@ The program carries no game data. It plays the disc that the patcher builds from
   IMPORT (the file picker, opened at that folder) or NEW GAME, then the touch or controller question. The template APK alone (`desktop.yml`'s `horizon-play-apk`
   artifact) asks once for a patched `.bin` and copies it into the app's folder.
 
-OpenBIOS needs about 940 frames to reach the game's first picture (1800 without the fast CD). Horizon Play runs those
+OpenBIOS needs about 840 frames to reach the game's first picture (1800 without the fast CD). Horizon Play runs those
 frames as fast as the machine can, with no sound and a black screen (the BIOS's own start, its cube, is not shown), and returns to normal speed at
 the first lit picture after frame 400 (frame 3000 at the latest): about 3 seconds on a PC, 8-9 on a mid-range Android
 handheld. `--no-fast-start` boots at normal speed.
@@ -57,9 +57,22 @@ python3 tools/player/android/build_apk.py --out Horizon-Play.apk  # Android temp
 python3 tools/patcher/apk.py Horizon-Play.apk DISC.bin OUT.apk   # the template with a disc inside
 ```
 
-It checks out SwanStation and OpenBIOS (PCSX-Redux's `nugget`) at the commits pinned in `build.py`. It builds the
+It checks out SwanStation and OpenBIOS (PCSX-Redux's `nugget`) at the commits pinned in `build.py`, and puts
+`tools/player/swanstation-horizon-wide.patch` on the core (`checkout_swanstation`: the tree goes back to the pinned
+commit first unless it already holds exactly that patch, so a second build keeps the core's objects; `build_apk.py`
+uses the same). It builds the
 core, OpenBIOS (with `OPENBIOS_SHELL=shell`: the default shell gave a black screen) and the program, with SDL2
 fetched by CMake at a pinned hash and linked statically.
+
+The patch adds the **wide picture** to the core, off unless `swanstation_GPU_HorizonWide` is `true` (read when the
+disc is loaded; only the OpenGL and software renderers take it). With it on: video memory is 1024 x 1024 (drawing
+area, offset, primitives, fills, copies, uploads and the display start take 10-bit Y; GP1(05h) bit 19 is Y's tenth
+bit); bit 11 of a texture page (GP0(E1h) and the polygons' tpage) adds 512 to the page's Y (no texture disable; CLUTs
+stay below 512); GP1(10h) index 0Fh answers `0x485A0000 | width` (`swanstation_GPU_HorizonWideWidth`, 426 by
+default); GP1(20h) with a width W (1-720) shows W pixels a line from the display start whatever
+GP1(08h) and the horizontal range say, the same lines and the same pixel shape as the 4:3 picture, and reports the shape W/240; W = 0, GP1(00h) or a reset give the normal picture
+back. Its save states carry a `GPU-HorizonWide` marker, the width and the whole 2 MB of video memory, and load only
+with it on; with it off the core and its states are as before.
 
 Test flags: `--windowed` (the default; kept for old launchers), `--frames N` (stop after N frames), `--press "frame:button:len,..."` (libretro joypad ids),
 `--screenshot FILE.ppm`, `--no-disc` (boot the BIOS alone), `--set KEY=VALUE` (override a core option),
@@ -114,6 +127,14 @@ or the pad's arrows with Cross, Circle or START choose, Triangle (or Escape) goe
   at start. Where there is a touch screen, two more cards set the touch pad: **Button size** (SMALL 75 %, MEDIUM 100 %,
   LARGE 115 %, HUGE 130 %; each control keeps its corner) and **Opacity** (FAINT 25 %, LIGHT 50 %, SOLID 75 %, FULL
   100 %). They go to `settings.txt` too (`touch_size P`, `touch_opacity P`).
+  **Aspect ratio**: AUTO (the default: the screen's own shape, in landscape; with `--window WxH` the window's), 4:3
+  (the original picture), 16:9, 16:10, 18:9 or 20:9. The game asks the core at its start how wide it may draw, so a
+  new choice is used from the next start, and the screen says so (FROM THE NEXT START). It goes to `settings.txt`
+  (`wide auto|off|16:9|16:10|18:9|20:9`). The width is round(240 x ratio), even, kept within 320-544; 328 or less is
+  4:3, so AUTO on a 4:3 screen is the original picture. `swanstation_GPU_HorizonWide` and
+  `swanstation_GPU_HorizonWideWidth` in `options.txt` or `--set` win over it. With the wide picture on, the scale is
+  kept within the GPU's largest texture / 1024 and the resume snapshot records the width (a snapshot made with
+  another width is left out).
 - ⏻ quit.
 
 Under the cards the main screen shows the program's version (`tools/version.py`, given to CMake as
