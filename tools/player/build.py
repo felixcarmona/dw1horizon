@@ -179,6 +179,7 @@ def main():
         shutil.copy2(nug, os.path.join(lic, 'OpenBIOS-MIT.txt'))
     sdl = find(os.path.join(host_build, '_deps'), {'LICENSE.txt'})
     shutil.copy2(sdl, os.path.join(lic, 'SDL2-zlib.txt'))
+    shutil.copy2(os.path.join(host_build, '_deps', 'zstd-src', 'LICENSE'), os.path.join(lic, 'zstd-BSD.txt'))
     shutil.copy2(os.path.join(REPO, 'LICENSE'), os.path.join(lic, 'Horizon-MIT.txt'))
     print(f'Horizon Play ({platform.system()} {platform.machine()}): {out}')
 
