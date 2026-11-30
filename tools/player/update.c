@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#define ZSTD_STATIC_LINKING_ONLY   /* ZSTD_d_stableOutBuffer */
 #include <zstd.h>
 
 #ifdef _WIN32
@@ -15,6 +16,7 @@
 #include <sys/statvfs.h>
 #include <unistd.h>
 #include <fcntl.h>
+#include <errno.h>
 #endif
 
 const char *upd_error_text(int code) {
@@ -398,29 +400,174 @@ static int map_open(UpdMap *m, const char *path, long long off, long long size) 
   return UPD_OK;
 }
 
+/* The output file mapped for writing. The decoder (ZSTD_d_stableOutBuffer) writes straight into it, so its window is
+ * the output itself: no anonymous RAM the size of a disc, and with the old disc mapped as the reference both are
+ * file-backed, which the system can evict at any time. The file is sized first (fallocate), so a full disk fails here,
+ * cleanly, and not as a crash while writing into the map. */
+typedef struct {
+  uint8_t *p; size_t len;
+#ifdef _WIN32
+  HANDLE file, map;
+#else
+  int fd;
+#endif
+} UpdOut;
+
+enum { OUT_FALLBACK = -1 };   /* (internal) the map cannot be made: the caller streams with a write() path instead */
+
+static void out_close(UpdOut *o) {
+#ifdef _WIN32
+  if (o->p) UnmapViewOfFile(o->p);
+  if (o->map) CloseHandle(o->map);
+  if (o->file && o->file != INVALID_HANDLE_VALUE) CloseHandle(o->file);
+#else
+  if (o->p) munmap(o->p, o->len);
+  if (o->fd > 0) close(o->fd);
+#endif
+  memset(o, 0, sizeof *o);
+}
+
+static int out_create(UpdOut *o, const char *path, long long size) {
+  memset(o, 0, sizeof *o);
+  if (size <= 0 || (unsigned long long)size > (size_t)-1 / 2) return OUT_FALLBACK;
+#ifdef _WIN32
+  wchar_t w[2048]; LARGE_INTEGER li;
+  if (!wide(path, w, 2048)) return OUT_FALLBACK;
+  o->file = CreateFileW(w, GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+  if (o->file == INVALID_HANDLE_VALUE) { o->file = NULL; return UPD_IO; }
+  li.QuadPart = size;
+  if (!SetFilePointerEx(o->file, li, NULL, FILE_BEGIN) || !SetEndOfFile(o->file)) {
+    DWORD e = GetLastError(); out_close(o);
+    return e == ERROR_DISK_FULL || e == ERROR_HANDLE_DISK_FULL ? UPD_NO_SPACE : OUT_FALLBACK;
+  }
+  o->map = CreateFileMappingW(o->file, NULL, PAGE_READWRITE, 0, 0, NULL);
+  if (!o->map) { out_close(o); return OUT_FALLBACK; }
+  o->p = MapViewOfFile(o->map, FILE_MAP_WRITE, 0, 0, (size_t)size);
+  if (!o->p) { out_close(o); return OUT_FALLBACK; }
+#else
+  o->fd = open(path, O_RDWR | O_CREAT | O_TRUNC, 0644);
+  if (o->fd < 0) { o->fd = 0; return UPD_IO; }
+#if defined(__APPLE__)
+  fstore_t fs = {F_ALLOCATEALL, F_PEOFPOSMODE, 0, (off_t)size, 0};
+  if (fcntl(o->fd, F_PREALLOCATE, &fs) == -1 || ftruncate(o->fd, (off_t)size) != 0) { out_close(o); return OUT_FALLBACK; }
+#else
+  int e = posix_fallocate(o->fd, 0, (off_t)size);
+  if (e == ENOSPC || e == EDQUOT) { out_close(o); return UPD_NO_SPACE; }
+  if (e != 0 || ftruncate(o->fd, (off_t)size) != 0) { out_close(o); return OUT_FALLBACK; }   /* no fallocate here */
+#endif
+  void *m = mmap(NULL, (size_t)size, PROT_READ | PROT_WRITE, MAP_SHARED, o->fd, 0);
+  if (m == MAP_FAILED) { out_close(o); return OUT_FALLBACK; }
+  o->p = m;
+#endif
+  o->len = (size_t)size;
+  return UPD_OK;
+}
+
+/* Written pages go to disk and leave this process's resident set (the data stays in the system's cache, and the next
+ * read of a page faults it back): the mapped old disc and the output never count as the program's memory. */
+static void out_trim(UpdOut *o, const UpdMap *old, size_t upto) {
+#ifndef _WIN32
+  if (upto) { msync(o->p, upto, MS_ASYNC); madvise(o->p, upto, MADV_DONTNEED); }
+  if (old->base) madvise(old->base, old->maplen, MADV_DONTNEED);
+#else
+  (void)o; (void)old; (void)upto;
+#endif
+}
+
+/* streamed into the map: the patch's frame header said how long the result is. Returns OUT_FALLBACK to let the
+ * caller use the write() path (the file was not touched then). */
+static int apply_mapped(const UpdMap *old, FILE *in, const uint8_t *first, size_t first_n, long long content,
+                        const char *new_path, const char *want_sha1, UpdProgress cb, void *user) {
+  UpdOut out; int rc = out_create(&out, new_path, content);
+  if (rc != UPD_OK) return rc;
+  ZSTD_DCtx *d = ZSTD_createDCtx();
+  size_t insz = 1 << 18;
+  uint8_t *ib = malloc(insz);
+  if (!d || !ib) { rc = UPD_IO; goto end; }
+  if (ZSTD_isError(ZSTD_DCtx_setParameter(d, ZSTD_d_windowLogMax, 31)) ||
+      ZSTD_isError(ZSTD_DCtx_setParameter(d, ZSTD_d_stableOutBuffer, 1)) ||
+      ZSTD_isError(ZSTD_DCtx_refPrefix(d, old->p, old->len))) { rc = UPD_BAD_PATCH; goto end; }
+  UpdSha1 sha; upd_sha1_init(&sha);
+  size_t hashed = 0, trimmed = 0; int frame_done = 0;
+  const size_t TRIM = (size_t)4 << 20; size_t slice_n = 4096;
+  memcpy(ib, first, first_n);
+  size_t got = first_n;
+  ZSTD_outBuffer zout = {out.p, out.len, 0};
+  while (got) {
+    ZSTD_inBuffer zin = {ib, got, 0};
+    while (zin.pos < zin.size) {
+      if (frame_done) { rc = UPD_BAD_PATCH; goto end; }
+      /* a patch expands 200 times or far more: slices of input sized to the ratio keep each call's output (and so the
+       * pages held between two trims) to a few MB */
+      ZSTD_inBuffer slice = {ib, zin.pos + slice_n < zin.size ? zin.pos + slice_n : zin.size, zin.pos};
+      size_t before = zout.pos;
+      size_t r = ZSTD_decompressStream(d, &zout, &slice);
+      {   /* the next slice is sized to give about 1 MB of output at the ratio just seen */
+        size_t used = slice.pos - zin.pos, made = zout.pos - before;
+        slice_n = !made ? 65536 : (size_t)((double)used * (1 << 20) / (double)made);
+        if (slice_n < 16) slice_n = 16;
+        if (slice_n > 65536) slice_n = 65536;
+      }
+      if (slice.pos == zin.pos && zout.pos == out.len && r != 0) { rc = UPD_BAD_PATCH; goto end; }   /* no progress */
+      zin.pos = slice.pos;
+      if (ZSTD_isError(r)) { rc = UPD_BAD_PATCH; goto end; }
+      if (zout.pos > hashed) { upd_sha1_update(&sha, out.p + hashed, zout.pos - hashed); hashed = zout.pos; }
+      if (zout.pos - trimmed >= TRIM) { out_trim(&out, old, zout.pos); trimmed = zout.pos; }
+      if (r == 0) frame_done = 1;
+      if (cb && cb(user, (long long)zout.pos, content)) { rc = UPD_CANCELLED; goto end; }
+    }
+    got = fread(ib, 1, insz, in);
+  }
+  if (!frame_done || zout.pos != out.len) { rc = UPD_BAD_PATCH; goto end; }
+  char hex[41]; upd_sha1_hex(&sha, hex);
+  if (strcmp(hex, want_sha1)) { rc = UPD_BAD_HASH; goto end; }
+#ifdef _WIN32
+  if (!FlushViewOfFile(out.p, 0)) rc = UPD_NO_SPACE;
+#else
+  if (msync(out.p, out.len, MS_SYNC) != 0) rc = UPD_NO_SPACE;
+#endif
+end:
+  if (d) ZSTD_freeDCtx(d);
+  free(ib);
+  out_close(&out);
+  if (rc != UPD_OK) upd_remove(new_path);
+  return rc;
+}
+
 int upd_apply(const char *old_path, long long old_off, long long old_size, const char *patch_path,
               const char *new_path, const char *want_sha1, UpdProgress cb, void *user) {
   UpdMap old; int rc = map_open(&old, old_path, old_off, old_size);
   if (rc) return rc;
-  FILE *in = u_fopen(patch_path, "rb"), *out = u_fopen(new_path, "wb");
-  ZSTD_DCtx *d = ZSTD_createDCtx();
+  FILE *in = u_fopen(patch_path, "rb"), *out = NULL;
+  ZSTD_DCtx *d = NULL;
   size_t insz = 1 << 18, outsz = ZSTD_DStreamOutSize();
-  uint8_t *ib = malloc(insz), *ob = malloc(outsz);
-  if (!in || !out || !d || !ib || !ob) { rc = UPD_IO; goto end; }
+  uint8_t *ib = malloc(insz), *ob = NULL;
+  long long patch_size = upd_file_size(patch_path), read_total = 0, made = 0, content = -1;
+  int frame_done = 0;
+  if (!in || !ib) { rc = UPD_IO; goto end; }
+  size_t got = fread(ib, 1, insz, in);
+  if (got == 0) { rc = UPD_BAD_PATCH; goto end; }
+  {
+    unsigned long long cs = ZSTD_getFrameContentSize(ib, got);
+    if (cs != ZSTD_CONTENTSIZE_UNKNOWN && cs != ZSTD_CONTENTSIZE_ERROR) content = (long long)cs;
+  }
+  if (content > 0) {   /* the usual way: decode into the mapped output file */
+    rc = apply_mapped(&old, in, ib, got, content, new_path, want_sha1, cb, user);
+    if (rc != OUT_FALLBACK) goto end;
+    rc = UPD_OK;
+  }
+  /* the fallback: the decoder keeps its own window (a disc of RAM) and the output is written with fwrite */
+  ob = malloc(outsz); out = u_fopen(new_path, "wb"); d = ZSTD_createDCtx();
+  if (!out || !d || !ob) { rc = UPD_IO; goto end; }
   /* the patch was made with a window as big as the disc (zstd --long=31): allow it */
   if (ZSTD_isError(ZSTD_DCtx_setParameter(d, ZSTD_d_windowLogMax, 31)) || ZSTD_isError(ZSTD_DCtx_refPrefix(d, old.p, old.len))) {
     rc = UPD_BAD_PATCH; goto end;
   }
   UpdSha1 sha; upd_sha1_init(&sha);
-  long long patch_size = upd_file_size(patch_path), read_total = 0, made = 0, content = -1;
-  int frame_done = 0;
+  rewind(in);
   for (;;) {
-    size_t got = fread(ib, 1, insz, in);
+    got = fread(ib, 1, insz, in);
     if (got == 0) break;
-    if (read_total == 0) {
-      unsigned long long cs = ZSTD_getFrameContentSize(ib, got);
-      if (cs != ZSTD_CONTENTSIZE_UNKNOWN && cs != ZSTD_CONTENTSIZE_ERROR) content = (long long)cs;
-    }
     read_total += (long long)got;
     ZSTD_inBuffer zin = {ib, got, 0};
     while (zin.pos < zin.size) {
