@@ -5,7 +5,7 @@
   "tims4": 2,
   "sound_bank": 13,
   "day_night": true,
-  "reads_digimon": false,
+  "reads_digimon": true,
   "doors": 0,
   "toilet": 0,
   "caption": 2

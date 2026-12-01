@@ -23,7 +23,7 @@ more model, so Hawkmon, Pumpkinmon and Triceramon moved too.
 | `mushroomon.py` | Mushroomon | Mt. Panorama Spore Area 234 | Fight. |
 | `phantomon.py` | Phantomon | Grey Lord's Mansion 56 | Fight, from 20:00. |
 | `pumpkinmon.py` | Pumpkinmon | Toy Mansion 147 | Fight, from 20:00. |
-| `starmon.py` | Starmon | Mt. Panorama Spore Area 233 | Fight. |
+| `starmon.py` | Starmon | Dragon Eye Lake 8, the upper shore | Fight. |
 | `tapirmon.py` | Tapirmon | Dragon Eye Lake 6 | Wakes on the second talk. |
 | `triceramon.py` | Triceramon | Ancient Speedy Region 87 | Hard fight. |
 | `wizardmon.py` | Wizardmon | Grey Lord's Mansion 59 | Joins at prosperity 20. |
