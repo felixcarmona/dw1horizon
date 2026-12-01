@@ -7,3 +7,13 @@ Flags: `-O0 -fwrapv -fno-strict-aliasing -fsigned-char -DVERSION_US -DLANGUAGE_C
 `build/us/psx/generated`, this directory first, `include/gcc`, `include`, `external/psyq_headers/mw_lib41/include`.
 `model.c` and `smooth_runtime.inc` need their `__asm__ volatile(` replaced by a no-op macro (render interpolation only).
 Results are in `docs/handoff/online-battles-plan.md` ("Phase 0 results").
+
+## Running a tick (step 3)
+
+`snapshot_symbols.py ELF RAM OUT.json` lists functions/objects of the build; `link_run.sh` links everything (no gc,
+`--export-all --export-table`, data at 0x80800000); `run_tick.mjs RAM LINE N` loads an emulator RAM dump (taken with
+`battlecheck.py ... DUMPAT=K:FILE`), copies globals by symbol (wasm addresses from the `-Map`), rewrites pointers,
+runs `hw_post` + `hw_tick` N times and compares with `ref.log`. Paths in the scripts point at the scratch folder
+`/tmp/wasm-triage` (sources copied there with `fix_sigs.py`, objects in `out5/`, reference in `ref/`). Needs
+`compile_one.sh` for `model.c` after `__asm__ volatile(` is replaced by `WASM_ASM(` in `smooth_runtime.inc`.
+`decl3.h` is force-included for `mod_species.c` (`free3`/`malloc3` implicit declarations disagree).

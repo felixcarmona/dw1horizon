@@ -267,3 +267,84 @@ The 23 signature mismatches, sorted (from the link log):
 - The only hard link error left was `memcpy` called with different signatures from implicit declarations; a small libc stand-in (`libc_stub.c`: memcpy/memmove/memset/memcmp/strlen) removes it.
 - With the 68 objects of main/ + btl/ (JP/EU/trial variants, `chinese`, `_psstart` out) the link now reports only **41 undefined symbols** (`link_undefined.txt`): disc/CD (7), GPU/OT drawing (about 15, to stub), SPU/pad/VSync (5), strings (4), data from the files that do not compile yet (`digimonPara`, `POSITION`, `SPECIES_RECRUITED_BITS`, `MOD_FONT`, `GsWSMATRIX*`, `GsLIGHTWSMATRIX`) and two libgs functions with real logic: **`GsGetLws`, `GsSetRefView2`** (to port next, with the same oracle test).
 - Still open before 0.1 is proven: close those 41, run `BTL_battleTickFrame` in node from a captured emulator state, compare per tick with `battlecheck.py`.
+
+### Phase 0.1, fifth pass: the tick runs in node and matches the emulator (2026-12-01)
+
+**Result: `BTL_battleTickFrame` plus the rest of the battle loop body, compiled to wasm32 and run in node from a RAM
+dump of the emulator, reproduces 37 of 37 reference ticks** (every tick until the battle ends). Per tick, compared with
+`battlecheck.py`: rand seed, partner HP/MP, `BATTLE_FRAME_COUNT`, finisher progress, and the hash of all of `COMBAT_DATA`
+(1 668 bytes, no pointers inside, so it is comparable). Two ticks after the dump the hash first diverged, which led to
+the two loader bugs below; with them fixed it matches to the end, through the enemy fainting.
+
+**Limits of this proof, so nobody over-reads it.** The reference is one fight (Native Forest, a Digimon of the partner's
+level against ModokiBetamon whose HP is already 0), no input. The rand seed never changes in those ticks, nobody gets hit,
+no technique or effect bytecode runs. So this proves the loading method, the memory model, the function-pointer
+handling, the libgte port on the paths used, and the tick order; it does **not** prove damage, RNG consumption, effects
+or finishers. A trace with a real exchange (and one with input) is the first thing to record in Phase 3 and, cheaply,
+before it (see estimate below).
+
+How it is run (all in `tools/online/wasm_triage/`):
+1. Reference: PCSX-Redux headless (`tools/dev/emulator.py`, `EMU_ARGS="-interpreter -debugger"`, `DW_SYMS` = the exe, not
+   the `.map`) with `battlecheck.py run STATE 2 0 N "NONE:2000" LOG DUMPAT=K:FILE`. It dumps the 2 MB RAM at the entry of
+   `modPresent` of tick K (logic of tick K done); the run is deterministic (two runs gave identical logs). The exe and disc
+   must be the same build as the harness' `src/` (a gate build; a different build gives different addresses).
+2. `run_tick.mjs RAM LINE N`: instantiate `b2.wasm`, load the RAM, copy data, rewrite pointers, then `hw_post()` (rest of
+   tick K after `modPresent`) and `hw_tick()` (tick K+1 up to, not including, `modPresent`), compare with reference line K+1.
+3. `harness_wasm.c` is the loop body of `BTL_battleMain` (tick part only) and the BIOS `rand`; `stubs_wasm.c` the
+   CD/GPU/SPU/pad stand-ins; `link_run.sh` the link; `compile_one.sh` compiles one source with the same flags.
+
+**Memory model: the plan's "data at 0x80000000 keeps snapshot addresses valid" is only true for dynamic memory.**
+wasm-ld lays out globals itself, so none of them sits at its PlayStation address. The loader therefore:
+- links with `--global-base=0x80800000` and 33 MB of memory, loads the RAM image at 0x80000000 (heap blocks, the BIOS rand
+  seed at 0x80008464 and every pointer to heap stay valid);
+- copies each global by symbol: PSX address from the ELF symbol table (`snapshot_symbols.py`), wasm address from the
+  `-Map` output (`.data.NAME` / `.bss.NAME`; the map columns are hexadecimal, a decimal-only regex silently dropped a
+  third of the symbols, the first bug). 1 990 of 3 870 objects are mapped; the rest are SDK/other-overlay data the tick
+  does not touch (none of them mattered in 37 ticks, but an unmapped one that does matter reads zeros: check this list
+  when a trace diverges);
+- rewrites, in the whole RAM image outside function code, every word that points into a mapped global (new address) or is
+  the exact start of a function (a **table index**: function pointers are indices in wasm). 168 function pointers and
+  1 175 data pointers were rewritten. The words are found by value, so a number that happens to look like a RAM address
+  would be rewritten too: acceptable for a test, not for the real snapshot format (see Phase 2/3: the server module
+  should keep these in its own layout from the start and never load a PlayStation image).
+- puts every exported function into the table (`--export-all --export-table --growable-table`, `table.grow` from JS).
+
+**Second bug: indirect calls.** The decomp declares `void f(void)` for object tick/render callbacks that the engine calls
+with the instance id. On MIPS that is harmless; wasm traps with "function signature mismatch". Nine such callbacks sit in
+the snapshot. The loader wraps every `()->void` function put in the table in a generated `(i32)->void` adapter. For the
+product this must become a source fix (declare them with the argument), not a loader trick.
+
+**Linking, honestly.** The earlier "0 undefined symbols" was true only under `--gc-sections` from one entry point, and so
+hollow: callbacks in RAM tables are not reachable statically. The full link (nothing garbage-collected) has 206 imports
+left, graphics (`Gs*`, `Set*`, `drawString`, ...: no-op in the loader), file/menu/fishing/new-game code that is not in the
+tick, and a few with real logic. Closed in this pass: `GsGetLws`, `GsSetRefView2`, `GsGetLw` (+helpers) in C, tested
+against the MIPS code with 20 000 random cases each; `vecmath.c` (GTE `ldlzc/stlzc`); `mod_species.c`; `model.c` (its
+smooth-transition asm turned into a no-op; presentation only); the 23 incompatible signatures (`fix_sigs.py`, run on a
+copy of `src/`). Five argument-count mismatches remain, none in the tick (`handlePraiseScold`, `checkFishingMap`,
+`triggerSeadramonCutscene`, `setActiveAnim`, `setupMap`); `malloc3`/`free3` are a bump allocator in the loader.
+Imports the tick reached in 37 ticks: `MoveImage` only (no-op). Logic-bearing imports are made to throw by name, so a
+run that reaches one says which.
+
+**Known limits of the C libgte.** `SquareRoot0` reads its table with the input as an index: a negative or >= 2^31 input
+reads outside the table (the MIPS code does the same read, but of ROM-neighbour memory, so the value differs): must be
+clamped or proven unreachable when a trace uses it. Everything else in libgte_c.c matched the oracle bit for bit.
+
+**What this changes in the plan.**
+- Consequence 1 holds for the paths run so far. The risk moved from "can it run" to "does it stay equal on a real
+  fight" (RNG, damage, effects, finishers) and to the snapshot format.
+- The module must own its memory layout. A server that loads PlayStation images and patches pointers is a test rig;
+  the shipped module should be built so that state is a flat, pointer-free (or index-based) block, with `rand` and the
+  heap inside it. That is part of Phase 2 (online overlay), because the game must produce the same block.
+
+**Worst-case estimate per phase** (one developer working with Claude, working days, counted from the measured pace of
+this spike: steps of the size "load + compare" took about a day each, the surprises about a day each):
+
+| Phase | Worst case | Why this number |
+|---|---|---|
+| 0 (remaining: 0.2 drift, 0.4 library, 0.5 cost, two more traces with a real exchange and input) | 5 days | Traces need an emulator run per scenario; 0.5 is now easy since the module runs |
+| 1 Server and transport | 15 days | Four platforms for the connection (0.4 unmeasured), reconnects, the staging instance |
+| 2 Deterministic battle in the game | 30 days | Largest: camera/language/fps independence of the logic (consequence 3), flat state block, fixing the callback signatures at source, N fighters instead of 4; any divergence found by the traces costs about a day each |
+| 3 Referee | 15 days | Module and data package in the release pipeline, conformance traces in CI, correction |
+| 4 1 vs 1 end to end | 20 days | Late orders, disconnection, rules, result screen, tests with latency and loss on PC and Android |
+| 5 Release | 7 days | Deployment, version gate, kill switch, monitoring |
+| Total | 92 days | Not a sum of optimistic cases: Phase 2 and 4 carry most of the risk |

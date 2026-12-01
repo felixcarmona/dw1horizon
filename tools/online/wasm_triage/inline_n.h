@@ -10,6 +10,10 @@ void wgte_stsxy3(void *a, void *b, void *c);
 void wgte_stszotz(void *out);
 void wgte_SetRotMatrix(const void *m);
 void wgte_SetTransMatrix(const void *m);
+void wgte_mtc2(int r, int32_t v);
+int32_t wgte_mfc2(int r);
+#undef gte_ldlzc
+#undef gte_stlzc
 #undef gte_ldv0
 #undef gte_ldv3
 #undef gte_rtps
@@ -28,3 +32,5 @@ void wgte_SetTransMatrix(const void *m);
 #define gte_stszotz(r0) wgte_stszotz(r0)
 #define gte_SetRotMatrix(r0) wgte_SetRotMatrix(r0)
 #define gte_SetTransMatrix(r0) wgte_SetTransMatrix(r0)
+#define gte_ldlzc(r0) wgte_mtc2(30, (r0))
+#define gte_stlzc(r0) (*(int32_t *)(r0) = wgte_mfc2(31))

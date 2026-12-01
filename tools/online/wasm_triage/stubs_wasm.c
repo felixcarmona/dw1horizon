@@ -30,7 +30,6 @@ void SetPolyFT4(void *p) { uint8_t *q = p; q[3] = 9; q[7] = 0x2c; }
 void SetSemiTrans(void *p, int32_t abe) { uint8_t *q = p; if (abe) q[7] |= 2; else q[7] &= ~2; }
 int32_t SpuGetKeyStatus(int32_t v) { (void)v; return 0; }
 int32_t SsUtKeyOnV(int32_t a, int32_t b, int32_t c, int32_t d, int32_t e, int32_t f, int32_t g, int32_t h) { (void)a;(void)b;(void)c;(void)d;(void)e;(void)f;(void)g;(void)h; return 0; }
-uint8_t SPECIES_RECRUITED_BITS[256];
 uint32_t PadRead(int32_t id) { (void)id; return 0; }
 int32_t VSync(int32_t m) { (void)m; return 0; }
 void KAR_flushTiles(void) {}
@@ -38,7 +37,6 @@ void KAR_replayTickPrims(void) {}
 int32_t modCpuProbe(void) { return 0; }
 void modReplayMainMenu(void) {}
 int32_t zhLookupFile(int32_t a, int32_t b) { (void)a; (void)b; return 0; }
-int32_t digimonPara(int32_t id) { (void)id; return 0; }
 
 char *strcpy(char *d, const char *s) { char *r = d; while ((*d++ = *s++)) ; return r; }
 char *strcat(char *d, const char *s) { char *r = d; while (*d) d++; while ((*d++ = *s++)) ; return r; }
