@@ -34,9 +34,7 @@
 #include "controls.h"
 #include "menu.h"
 #include "quicksave.h"
-#ifdef HORIZON_UPDATER
-#include "update.h"
-#endif
+#include "update.h"   /* the quick saves use its file helpers on every platform */
 #include <time.h>
 #ifdef __ANDROID__
 #include <jni.h>
