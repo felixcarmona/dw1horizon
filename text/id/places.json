@@ -1,0 +1,221 @@
+{
+ "_policy": "Draft glossary for the Indonesian translation: Indonesian word order (head noun first: Hutan Amida, Kota File), proper names kept. Settle each name here before it is used in dialogue, captions or signs.",
+ "places": {
+  "AMIDA_FOREST": {
+   "name": "Hutan Amida"
+  },
+  "ANCIENT_DINO_REGION": {
+   "name": "Wilayah Dino Purba"
+  },
+  "ANCIENT_GLACIAL_REGION": {
+   "name": "Wilayah Glasial Purba"
+  },
+  "ANCIENT_SPEEDY_REGION": {
+   "name": "Wilayah Speedy Purba"
+  },
+  "ARENA_LOBBY": {
+   "name": "Lobi Arena"
+  },
+  "BACK_DIMENSION": {
+   "name": "Dimensi Belakang"
+  },
+  "BEETLE_LAND": {
+   "name": "Negeri Kumbang"
+  },
+  "BIRDRA_TRANSPORT": {
+   "name": "Angkutan Birdra"
+  },
+  "CENTAR_CLINIC": {
+   "name": "Klinik Centar"
+  },
+  "COELA_POINT": {
+   "name": "Tanjung Coela"
+  },
+  "COSTUME_HOUSE": {
+   "name": "Rumah Kostum"
+  },
+  "DIGIMON_BRIDGE": {
+   "name": "Jembatan Digimon"
+  },
+  "DIGIMON_CURLING": {
+   "name": "Curling Digimon"
+  },
+  "DRAGON_EYE_LAKE": {
+   "name": "Danau Mata Naga"
+  },
+  "DRILL_TUNNEL": {
+   "name": "Terowongan Bor"
+  },
+  "DRILL_TUNNEL_2ND_FLOOR": {
+   "name": "Terowongan Bor Lt. 2"
+  },
+  "DRILL_TUNNEL_3RD_FLOOR": {
+   "name": "Terowongan Bor Lt. 3"
+  },
+  "DRILL_TUNNEL_ENTRANCE": {
+   "name": "Pintu Terowongan Bor"
+  },
+  "ENTRANCE_TO_FILE_CITY": {
+   "name": "Pintu Masuk Kota File"
+  },
+  "FACTORIAL_TOWN": {
+   "name": "Kota Factorial"
+  },
+  "FILE_CITY": {
+   "name": "Kota File"
+  },
+  "FOOT_OF_MT_PANORAMA": {
+   "name": "Kaki Gunung Panorama"
+  },
+  "FORTRESS_ENTRANCE": {
+   "name": "Pintu Benteng"
+  },
+  "FREEZELAND": {
+   "name": "Negeri Beku"
+  },
+  "GEAR_SAVANNA": {
+   "name": "Sabana Gear"
+  },
+  "GEKO_SWAMP": {
+   "name": "Rawa Geko"
+  },
+  "GREAT_CANYON": {
+   "name": "Ngarai Besar"
+  },
+  "GREAT_CANYON_BOT_AREA": {
+   "name": "Ngarai Besar Bawah"
+  },
+  "GREAT_CANYON_BRIDGE": {
+   "name": "Jembatan Ngarai Besar"
+  },
+  "GREAT_CANYON_ENTRANCE": {
+   "name": "Pintu Ngarai Besar"
+  },
+  "GREAT_CANYON_TOP_AREA": {
+   "name": "Ngarai Besar Atas"
+  },
+  "GREEN_GYM": {
+   "name": "Gym Hijau"
+  },
+  "GREY_LORDS_MANSION": {
+   "name": "Rumah Besar Grey Lord"
+  },
+  "ICE_SANCTUARY": {
+   "name": "Suaka Es"
+  },
+  "ITEM_KEEPER": {
+   "name": "Penitipan Item"
+  },
+  "ITEM_SHOP": {
+   "name": "Toko Item"
+  },
+  "JIJIMONS_HOUSE": {
+   "name": "Rumah Jijimon"
+  },
+  "KUNEMONS_BED": {
+   "name": "Ranjang Kunemon"
+  },
+  "LAVA_CAVE": {
+   "name": "Gua Lava"
+  },
+  "LEOMON_ANCESTORS_CAVE": {
+   "name": "Gua Leluhur Leomon"
+  },
+  "MANGROVE_REGION": {
+   "name": "Wilayah Bakau"
+  },
+  "MANSION_2ND_FLOOR": {
+   "name": "Rumah Besar Lt. 2"
+  },
+  "MANSION_ATTIC": {
+   "name": "Loteng Rumah Besar"
+  },
+  "MANSION_BASEMENT": {
+   "name": "Basemen Rumah Besar"
+  },
+  "MISTY_TREES": {
+   "name": "Pohon Berkabut"
+  },
+  "MONOCHROME_SHOP": {
+   "name": "Toko Monochrome"
+  },
+  "MT_INFINITY": {
+   "name": "Gunung Infinity"
+  },
+  "MT_PANORAMA_PLAINS": {
+   "name": "Dataran Gunung Panorama"
+  },
+  "MT_PANORAMA_SPORE_AREA": {
+   "name": "Area Spora Gunung Panorama"
+  },
+  "NATIVE_FOREST": {
+   "name": "Hutan Asli"
+  },
+  "OGRE_FORTRESS": {
+   "name": "Benteng Ogre"
+  },
+  "OVERDELL": {
+   "name": "Overdell"
+  },
+  "OVERDELL_CEMETERY": {
+   "name": "Makam Overdell"
+  },
+  "PATH_THRU_MT_PANORAMA": {
+   "name": "Jalan Tembus Gunung Panorama"
+  },
+  "RESIDENTIAL_AREA": {
+   "name": "Area Permukiman"
+  },
+  "RESTAURANT": {
+   "name": "Restoran"
+  },
+  "ROBOT_HOUSE": {
+   "name": "Rumah Robot"
+  },
+  "SECRET_BEACH_CAVE": {
+   "name": "Gua Pantai Rahasia"
+  },
+  "SECRET_ITEM_SHOP": {
+   "name": "Toko Item Rahasia"
+  },
+  "SEWER": {
+   "name": "Gorong-Gorong"
+  },
+  "TOY_MANSION": {
+   "name": "Istana Mainan"
+  },
+  "TOY_TOWN": {
+   "name": "Kota Mainan"
+  },
+  "TRASH_MOUNTAIN": {
+   "name": "Gunung Sampah"
+  },
+  "TREASURE_HUNT": {
+   "name": "Berburu Harta"
+  },
+  "TROPICAL_JUNGLE": {
+   "name": "Rimba Tropis"
+  },
+  "UNDERGROUND_LAB": {
+   "name": "Lab Bawah Tanah"
+  },
+  "UNDERGROUND_POND": {
+   "name": "Kolam Bawah Tanah"
+  },
+  "VOLUME_VILLA": {
+   "name": "Desa Volume"
+  },
+  "MT_PANORAMA": {
+   "name": "Gunung Panorama"
+  },
+  "ICEBERG_BEACH": {
+   "name": "Pantai Gunung Es"
+  },
+  "FILE_ISLAND": {
+   "name": "Pulau File"
+  },
+  "CURLING_CAVE": {
+   "name": "Gua Curling"
+  }
+ }
+}
