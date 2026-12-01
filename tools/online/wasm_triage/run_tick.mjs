@@ -93,4 +93,5 @@ try{ g('hw_gte_init')();
 }catch(e){console.log(String(e.stack).split('\n').slice(0,8).join('\n'));try{const P=w32(sym('EFE_SCRIPT_PTR')),V=w32(sym('EFE_SCRIPT_CURRENT_VALUE'));console.log('EFE ptr',P.toString(16),'cur',V.toString(16),'words',[-4,0,4,8,12].map(d=>w32(P+d).toString(16)).join(' '))}catch(x){console.log('dbgerr',x.message)}
 try{const J=sym('BTL_jtbl_80073604');console.log('jtbl',[...Array(18)].map((_,i)=>w32(J+4*i)).join(','),'tbl',tbl.length)}catch(x){}
 console.log('TRAP',e.message,'last stubs:',[...new Set(trace)].join(','))}
+{const m=new Uint8Array(mem.buffer);let pg=0;for(let o=0;o<m.length;o+=4096){let nz=false;for(let i=o;i<o+4096;i++)if(m[i]){nz=true;break}if(nz)pg++}console.log('non-zero 4K pages',pg,'=',(pg*4/1024).toFixed(1),'MB of',(m.length/1048576|0),'MB')}
 console.log('noop stubs hit:',[...noop].join(','));console.log('matched ticks',ok,'stubs hit:',[...missing].join(','));

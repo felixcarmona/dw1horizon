@@ -392,7 +392,7 @@ Findings that change the plan:
   comparison, so about 1 ms per tick or less at -O0; at 20 ticks/s that is around 2% of one core per match, with a linear memory
   that is reserved at 2 GB per instance (the build keeps the PSX addresses, so the module's memory has to reach them) but
   committed lazily: measured in node, 20 instances that each touch 4 MB add about 5 MB of resident memory each (48 MB to
-  150 MB), i.e. about 5 MB per match. The reservation is virtual address space only; the same lazy behaviour in wazero is
+  150 MB), i.e. about 5 MB per match for that synthetic test; counting the pages a real match leaves non-zero (dump loaded, 60 ticks of the fight) gives 2.3 MB (594 pages), so 2 to 3 MB per match. The reservation is virtual address space only; the same lazy behaviour in wazero is
   not yet checked. Moving the addresses down to 0 would remove the 2 GB reservation but is not needed for the cost. An optimised build
   would be faster still. Not measured: many instances at once, and wazero (the Go runtime I would use, pure Go, no cgo)
   instead of node.
