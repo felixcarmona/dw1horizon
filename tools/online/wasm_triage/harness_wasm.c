@@ -51,6 +51,8 @@ uint32_t hw_pad;
 /* the rest of the loop iteration after modPresent */
 /* the GTE control registers are not in a RAM dump: the render code sets them (H and the offset), read from the emulator */
 extern int32_t VIEWPORT_DISTANCE, DRAWING_OFFSET_X, DRAWING_OFFSET_Y;
+extern void BTL_renderPartnerStatusBars(int16_t idx);
+extern void BTL_renderEnemyHPBars(void);
 void hw_gte_init(void)
 {
 	SetGeomScreen(VIEWPORT_DISTANCE);
@@ -59,6 +61,10 @@ void hw_gte_init(void)
 
 void hw_post(void)
 {
+	/* the render pass is where HP and MP are applied (hpDamageBuffer, mpDamageBuffer drain in the HUD bars): run those two
+	 * renderers for their effect on the fight; the picture they build goes to the discarded packet area */
+	BTL_renderPartnerStatusBars(0);
+	BTL_renderEnemyHPBars();
 	POLLED_INPUT_PREVIOUS = POLLED_INPUT;
 	BTL_tickQuickStartText();
 	handlePause();

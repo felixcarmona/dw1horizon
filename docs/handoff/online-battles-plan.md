@@ -399,3 +399,36 @@ Findings that change the plan:
 
 Left for Phase 1, in order: effect data for the moves, the stream question above, then a trace with pad input
 (`hw_pad`), which was not done.
+
+### Phase 0.1, eighth pass: 90 ticks of a real fight match, the first hit lands 9 ticks early (2026-12-01)
+
+Same third reference (battle with the enemy at 300 HP, 170 ticks). Four loader and harness fixes, each a finding:
+
+- **Jump tables sit inside the text range.** The loader skipped every word in the exe's text range when rewriting function
+  pointers, and the effect bytecode's opcode table (`BTL_jtbl_80073604`) lives there, so it kept raw PSX addresses and the
+  first effect script trapped. Now only words outside known objects are skipped.
+- **Two kinds of function pointer.** The game declares object callbacks as `void f(void)` but the engine calls them with
+  the instance id; the opcode tables are called with no argument. A function in both roles needs two table entries (raw and
+  with the adapter). A real build should fix the declarations instead.
+- **The CD is a handful of primitives.** The game's own file queue is compiled in; `CdControl(CdlSetloc)`, `CdRead` and
+  `CdReadSync` now copy the sectors from the disc image (`hw_cd_read` in the loader). Effect files were already in the
+  dump in this fight (no read happened), so this is in place but not yet exercised. A server would preload them anyway.
+- **HP and MP are applied by the HUD renderers.** `BTL_renderPartnerStatusBars` and `BTL_renderEnemyHPBars` drain
+  `hpDamageBuffer`/`mpDamageBuffer`. The harness now calls those two after each tick (the prims they build go to the
+  discarded packet area), and the partner's MP and the `COMBAT_DATA` hash match through the first attack. Running the whole
+  `modPresent` (every renderer) does not work yet: it needs more GTE/GPU stand-ins than are worth building (a divide by zero
+  in the dropped-item renderer). The logic needs a list of "renderers that change the fight", not the picture.
+
+Result: from the dump at tick 2, **90 ticks match** (seed, partner HP/MP, frame count, finisher gauge and the hash on
+every tick), covering the start of an attack, its particles and effect bytecode (the effect script's own `rand` calls too),
+MP spending and the finisher gauge. At tick 91 the enemy's hit lands in wasm and the seed changes; in the reference the seed
+changes 9 ticks later, to the same value. So the logic and the random stream are identical and only the **time of the hit**
+differs. That is the dependency the plan already listed: the hit test reads bone matrices that the renderer computes
+(model animation under `modPresent`), and the wasm run keeps the stale ones from the dump. Phase 1 has to run the part of
+the model renderer that writes those matrices (animation + coordinate chain, no drawing) as part of the tick; this is the
+last unknown of spike 0.1 and it has a clear test: the first hit must land on tick 100 of this trace (the same tick as the
+reference), and the rest of the fight follows.
+
+The `rand` finding of the sixth pass is closed in the same way: the particle and effect code that the ref runs inside the
+tick (`BTL_tickParticleEmitters`, `modRenderRand` from the effect scripts) runs here too, from `tickObjects`, and
+matches; what is not run is the renderers' own particles, which only matter if they call `rand`.

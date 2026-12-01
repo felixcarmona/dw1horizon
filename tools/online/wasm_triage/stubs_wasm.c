@@ -10,11 +10,8 @@ static uint8_t *g_work = g_packets;
 static int32_t g_active;
 
 void AddPrim(void *ot, void *p) { (void)ot; (void)p; }
-int32_t CdControl(int32_t a, int32_t b, int32_t c) { (void)a; (void)b; (void)c; return 0; }
 int32_t CdIntToPos(int32_t i, int32_t p) { (void)i; return p; }
 int32_t CdPosToInt(int32_t p) { (void)p; return 0; }
-int32_t CdRead(int32_t a, int32_t b, int32_t c) { (void)a; (void)b; (void)c; return 0; }
-int32_t CdReadSync(int32_t a, int32_t b) { (void)a; (void)b; return 0; }
 int32_t CdSearchFile(int32_t a, int32_t b) { (void)a; (void)b; return 0; }
 int32_t DrawSync(int32_t m) { (void)m; return 0; }
 int32_t GetClut(int32_t x, int32_t y) { return (y << 6) | ((x >> 4) & 0x3f); }
@@ -43,3 +40,36 @@ char *strrchr(const char *s, int c) { const char *r = 0; do { if (*s == (char)c)
 
 uint8_t POSITION[16];
 int8_t MOD_FONT;
+
+/* the disc: file reads (effect data, ...) go through the game's own queue; the CD primitives copy the sectors from the
+   host's disc image, at once (the real drive takes some frames; a server preloads before the match anyway) */
+__attribute__((import_module("env"), import_name("hw_cd_read"))) void hw_cd_read(uint32_t dest, uint32_t lba, uint32_t sectors);
+static uint8_t cd_pos[4];
+static uint32_t cd_dest, cd_n;
+static uint32_t bcd(uint8_t v) { return (v >> 4) * 10 + (v & 15); }
+int32_t CdControl(int32_t cmd, int32_t param, int32_t res)
+{
+	(void)res;
+	if (cmd == 2 && param) { /* CdlSetloc */
+		const uint8_t *p = (const uint8_t *)(size_t)param;
+		cd_pos[0] = p[0]; cd_pos[1] = p[1]; cd_pos[2] = p[2];
+	}
+	return 1;
+}
+int32_t CdRead(int32_t n, int32_t buf, int32_t mode)
+{
+	(void)mode;
+	cd_n = (uint32_t)n;
+	cd_dest = (uint32_t)buf;
+	return 1;
+}
+int32_t CdReadSync(int32_t a, int32_t b)
+{
+	(void)a; (void)b;
+	if (cd_n) {
+		uint32_t lba = (bcd(cd_pos[0]) * 60 + bcd(cd_pos[1])) * 75 + bcd(cd_pos[2]) - 150;
+		hw_cd_read(cd_dest, lba, cd_n);
+		cd_n = 0;
+	}
+	return 0;
+}
