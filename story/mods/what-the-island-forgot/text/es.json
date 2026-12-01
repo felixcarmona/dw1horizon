@@ -931,5 +931,14 @@
  "kotemon.rumour.who": "Ji, ji... el pequeño espadachín enmascarado se saltó hoy el entrenamiento en la arena.",
  "kotemon.rumour.where": "Dicen que se columpia entre cajas, barriles y una vieja tele, en un patio de muros de hierro grises.",
  "rumour.unheard": "Mmm... Hoy no me he enterado de nada. Ji, ji, ¡da un paseo por la ciudad!",
- "rumour.quiet": "Ji, ji... hoy todo está tranquilo. Todos están donde deben estar."
+ "rumour.quiet": "Ji, ji... hoy todo está tranquilo. Todos están donde deben estar.",
+ "wild.pass.0": "¡Otra alma para el cementerio!",
+ "wild.pass.1": "¡Nadie pasa de mis rocas!",
+ "wild.pass.2": "¡La luna quiere pelea, y yo también!",
+ "wild.hills.0": "¡Intruso detectado! ¡Atacando!",
+ "wild.hills.1": "¡Alto! ¡Esta colina está prohibida!",
+ "wild.hills.2": "Intruso. ¡Prepárate para el desguace!",
+ "wild.seam.0": "¡La Veta es fría, y mi espada también!",
+ "wild.seam.1": "¡Un hechizo para el intruso!",
+ "wild.seam.2": "¡Congelaos, pequeños!"
 }

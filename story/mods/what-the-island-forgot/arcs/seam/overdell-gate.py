@@ -26,15 +26,15 @@ def the_jungle_road_first():
 # Screens with scene handlers have empty default talk sections; wild encounters need their own handlers.
 @descent6_skullsatamon.on_talk
 def fight_skullsatamon():
-    say("Grrr!")
+    say(t("wild.pass.0"))
     fight()
 
 @descent6_gargoylemon.on_talk
 def fight_gargoylemon():
-    say("Grrr!")
+    say(t("wild.pass.1"))
     fight()
 
 @descent6_weregarurumon.on_talk
 def fight_weregarurumon():
-    say("Grrr!")
+    say(t("wild.pass.2"))
     fight()
