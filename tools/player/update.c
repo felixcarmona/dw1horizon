@@ -61,6 +61,27 @@ long long upd_file_size(const char *path) {
 #endif
 }
 
+long long upd_file_mtime(const char *path) {
+#ifdef _WIN32
+  wchar_t w[2048]; WIN32_FILE_ATTRIBUTE_DATA d;
+  if (!wide(path, w, 2048) || !GetFileAttributesExW(w, GetFileExInfoStandard, &d)) return -1;
+  return (long long)((((unsigned long long)d.ftLastWriteTime.dwHighDateTime << 32) | d.ftLastWriteTime.dwLowDateTime) / 10000000ULL);
+#else
+  struct stat st;
+  return stat(path, &st) == 0 ? (long long)st.st_mtime : -1;
+#endif
+}
+
+int upd_make_dir(const char *path) {   /* one folder; fine when it already exists */
+#ifdef _WIN32
+  wchar_t w[2048];
+  if (!wide(path, w, 2048)) return -1;
+  return CreateDirectoryW(w, NULL) || GetLastError() == ERROR_ALREADY_EXISTS ? 0 : -1;
+#else
+  return mkdir(path, 0755) == 0 || errno == EEXIST ? 0 : -1;
+#endif
+}
+
 int upd_rename(const char *from, const char *to) {
 #ifdef _WIN32
   wchar_t a[2048], b[2048];

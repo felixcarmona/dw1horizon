@@ -77,13 +77,16 @@ int upd_cue_bin(const char *cue_path, char *bin, size_t n);
 long long upd_free_space(const char *path);
 /* file size, or -1 */
 long long upd_file_size(const char *path);
+long long upd_file_mtime(const char *path);   /* last write, seconds (any epoch: compared, not shown), or -1 */
+int upd_make_dir(const char *path);   /* one folder; 0 also when it exists */
 int upd_rename(const char *from, const char *to);   /* replaces an existing target */
 int upd_remove(const char *path);
 
 /* ======== desktop only (update_desktop.c): Windows, macOS, Linux ======== */
 
 /* where files come from: an HTTPS release (repository "OWNER/NAME") or, for tests, a folder (a path with no "://") */
-typedef struct { char repository[96]; char tag[48]; char folder[1024]; } UpdSource;
+typedef struct { char repository[96]; char tag[48]; char folder[1024]; char base[160]; } UpdSource;
+/* (base: tests only, a server like "http://127.0.0.1:8000" in place of https://github.com; curl systems only) */
 /* one file of the source into dest: downloaded with a `.part` file that a restart continues, or copied from the
  * folder; its SHA-256 (when sha256 is not NULL) and length are checked before the name is final */
 int upd_fetch(const UpdSource *src, const char *tag, const char *asset, const char *dest, const char *sha256,
@@ -107,6 +110,23 @@ extern int upd_test_delay_ms;   /* (tests) milliseconds of pause at every progre
 int upd_job_start(const UpdSource *src, const char *cue, const char *here, const char *platform, int stage_only);
 void upd_job_status(UpdStatus *out);
 void upd_job_cancel(void);
+/* The background pre-download (AUTO UPDATE): while the game runs, a low-priority thread downloads the manifest, the
+ * chain'"'"'s patches and this platform'"'"'s program archive into the job'"'"'s work folder, each file checked by its SHA-256 as
+ * it completes. When all are there the state is UB_READY and an UPDATE started later (upd_job_start with the same tag)
+ * only applies: it makes no request. A different tag (a newer release) is a new start: the files of the old plan are
+ * removed. Files already there and verified are reused after a restart. */
+enum { UB_IDLE, UB_RUNNING, UB_READY, UB_FAILED };
+typedef struct {
+  int state;                  /* UB_ */
+  long long done, total;      /* bytes of all the files of the plan */
+  int code;                   /* UPD_ when failed (UPD_NO_SPACE, UPD_NO_PATH: nothing was downloaded) */
+  int requests;               /* files asked from the server so far (tests) */
+  char tag[48];               /* the release the plan was made for */
+} UpdBgStatus;
+int upd_bg_start(const UpdSource *src, const char *cue, const char *platform);
+void upd_bg_status(UpdBgStatus *out);
+void upd_bg_stop(void);       /* cancels and waits (the partial files stay for a later start) */
+
 /* after UJ_READY: replaces the disc and the program with the staged ones. The game must be unloaded (a disc cannot be
  * replaced while the emulator holds it open). Returns 0, or an UPD_ code with a message. Nothing is started here. */
 int upd_install(char *msg, size_t n);

@@ -6,9 +6,11 @@
 
 /* what the menu asks the program to do */
 enum { MENU_NONE, MENU_QUIT, MENU_EXPORT, MENU_IMPORT, MENU_SETUP, MENU_TOUCH, MENU_PAD, MENU_SCALE, MENU_TOUCHPAD, MENU_WEBSITE,
-       MENU_UPDATE_START, MENU_UPDATE_CANCEL, MENU_UPDATE_INSTALL, MENU_WIDE };
+       MENU_UPDATE_START, MENU_UPDATE_CANCEL, MENU_UPDATE_INSTALL, MENU_WIDE,
+       MENU_QS_OPEN, MENU_QS_SAVE, MENU_QS_LOAD, MENU_QS_DELETE, MENU_SPEED, MENU_AUTOUPDATE };
 
 extern bool menu_open;
+extern int menu_speed;                /* MENU_SPEED: 1, 2 or 4 core frames per shown frame */
 extern int menu_scale;                /* MENU_SCALE: the resolution scale chosen */
 /* MENU_TOUCHPAD: overlay_touch_size or overlay_touch_alpha changed (overlay.h) */
 void menu_set_scales(const int *scales, int n, int now);   /* the resolution's choices, and the one in use */
@@ -23,6 +25,10 @@ void menu_show_pad(void);             /* the controller screen: choose a button 
 extern int menu_setup_button;         /* MENU_SETUP: that button alone, or -1 for every button in turn */
 void menu_show_update(void);          /* a newer release (overlay_set_new_version): update (MENU_UPDATE_START), the website
                                          (MENU_WEBSITE) or later */
+extern int menu_auto_update;          /* MENU_AUTOUPDATE: AUTO UPDATE (the update downloads while the game runs) chosen: 1 yes, 0 no */
+/* what the background download has done, for the notice and the menu: ready (every file there and checked), or the
+ * percent done (-1: nothing is downloading) */
+void menu_set_update_state(bool ready, int percent);
 void menu_set_updater(bool on);       /* the program can update itself: the UPDATE card and its screens (update.h) */
 void menu_update_failed(const char *msg, bool retry);   /* back to the notice with what went wrong */
 void menu_back(void);                 /* Back / Escape */
@@ -31,3 +37,12 @@ int menu_frame(uint16_t bits);        /* once a frame while open, with the butto
 void menu_result(int r);              /* an export or import ended: 1 done, 0 failed, -1 cancelled */
 bool menu_waiting_drop(void);         /* (desktop) waiting for a memory card file dropped on the window */
 void menu_draw(int ww, int wh);
+
+/* quick saves (quicksave.h): the QUICK SAVES card is offered while this is on; the slot screen asks the program to
+ * refresh its slots (MENU_QS_OPEN), save (MENU_QS_SAVE), load (MENU_QS_LOAD) or delete (MENU_QS_DELETE) menu_qs_slot,
+ * and gets the slots again (menu_qs_set) and the outcome (menu_qs_result) back */
+enum { QR_SAVED, QR_LOADED, QR_DELETED, QR_SAVE_FAILED, QR_LOAD_FAILED, QR_OLD, QR_BUSY, QR_NOT_NOW };
+extern int menu_qs_slot;
+void menu_set_quicksaves(bool on);
+void menu_qs_set(int slot, int status /* QS_ (quicksave.h) */, long long time, const char *version, bool same_build, bool has_blob);
+void menu_qs_result(int qr);

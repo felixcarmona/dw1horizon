@@ -33,9 +33,8 @@
 #include "overlay.h"
 #include "controls.h"
 #include "menu.h"
-#ifdef HORIZON_UPDATER
-#include "update.h"
-#endif
+#include "quicksave.h"
+#include "update.h"   /* the quick saves use its file helpers on every platform */
 #include <time.h>
 #ifdef __ANDROID__
 #include <jni.h>
@@ -158,6 +157,8 @@ static uint16_t pad_bits;                              /* libretro joypad bits o
 static uint16_t pad2_bits;                             /* and of port 1, the second player's */
 static bool two_players;                               /* the saves folder has a second memory card */
 static bool quit, paused;
+static int test_speed;                                 /* --speed: GAME SPEED for a test, not kept */
+static char qs_shot[1300];                             /* --qs-script: a screenshot of the next picture shown */
 static const char *screenshot_path;                    /* --screenshot: write the last frame and leave */
 static int run_frames = -1;                            /* --frames N: leave after N frames (tests) */
 static bool fast_start = true;
@@ -440,6 +441,7 @@ static void present(bool last) {
   }
   overlay_draw(ww, wh);
   if (last && screenshot_path) save_screenshot(screenshot_path);
+  if (qs_shot[0]) { save_screenshot(qs_shot); qs_shot[0] = 0; }
   SDL_GL_SwapWindow(window);
 }
 
@@ -464,8 +466,10 @@ static void save_screenshot(const char *path) {
  * the pace, see the main loop). */
 static double audio_ratio = 1, audio_pos = -1;   /* audio_pos: the read position, -1 = the previous batch's last */
 static int16_t audio_last[2];
+static bool audio_muted;   /* GAME SPEED x2 and x4 */
+static long long core_frames;   /* the console's frames run (a presented frame is 1, 2 or 4 of them) */
 static void audio_push(const int16_t *d, size_t frames) {
-  if (!audio_dev || booting || !frames) return;
+  if (!audio_dev || booting || !frames || audio_muted) return;
   if (audio_ratio == 1) { SDL_QueueAudio(audio_dev, d, (Uint32)(frames * 4)); return; }
   static int16_t out[2048 * 2];
   size_t n = 0;
@@ -514,6 +518,8 @@ static int scripted_bits(int frame) {
  * "touch_size P", "touch_opacity P"), kept apart from options.txt (troubleshooting). Each save writes them all. */
 static int settings_scale;   /* 0: none chosen, the screen decides */
 static int settings_wide = WIDE_AUTO;
+/* menu_speed (menu.c): "speed 1|2|4" */
+static int settings_autoupdate = 1;   /* AUTO UPDATE: a newer release downloads while the game runs (default yes) */
 static const char *const wide_names[WIDE_CHOICES] = {"auto", "off", "16:9", "16:10", "18:9", "20:9"};
 
 static void settings_load(void) {
@@ -526,6 +532,8 @@ static void settings_load(void) {
     char word[16];
     if (sscanf(line, "wide %15s", word) == 1)
       for (int i = 0; i < WIDE_CHOICES; i++) if (!strcmp(word, wide_names[i])) settings_wide = i;
+    if (sscanf(line, "speed %d", &v) == 1 && (v == 1 || v == 2 || v == 4)) menu_speed = v;
+    if (sscanf(line, "auto_update %d", &v) == 1 && (v == 0 || v == 1)) settings_autoupdate = v;
     if (sscanf(line, "touch_size %d", &v) == 1 && v >= 50 && v <= 150) overlay_touch_size = v;
     if (sscanf(line, "touch_opacity %d", &v) == 1 && v >= 10 && v <= 100) overlay_touch_alpha = v;
   }
@@ -538,7 +546,9 @@ static void settings_save(void) {
   if (!f) return;
   if (settings_scale) fprintf(f, "scale %d\n", settings_scale);
   fprintf(f, "wide %s\n", wide_names[settings_wide]);
+  fprintf(f, "speed %d\n", menu_speed);
   fprintf(f, "touch_size %d\ntouch_opacity %d\n", overlay_touch_size, overlay_touch_alpha);
+  fprintf(f, "auto_update %d\n", settings_autoupdate);
   fclose(f);
 }
 
@@ -769,6 +779,19 @@ static bool android_new_version(char *out, size_t n) {
   if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
   (*env)->DeleteLocalRef(env, cls); (*env)->DeleteLocalRef(env, act);
   return got;
+}
+
+/* HorizonActivity.updateReady / updatePercent: what BackgroundUpdate (Java) has downloaded of the newer release */
+static void android_bg_state(bool *ready, int *percent) {
+  JNIEnv *env = (JNIEnv *)SDL_AndroidGetJNIEnv();
+  jobject act = (jobject)SDL_AndroidGetActivity();
+  jclass cls = (*env)->GetObjectClass(env, act);
+  jfieldID r = (*env)->GetStaticFieldID(env, cls, "updateReady", "Z");
+  jfieldID p = (*env)->GetStaticFieldID(env, cls, "updatePercent", "I");
+  *ready = r ? (*env)->GetStaticBooleanField(env, cls, r) : false;
+  *percent = p ? (int)(*env)->GetStaticIntField(env, cls, p) : -1;
+  if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+  (*env)->DeleteLocalRef(env, cls); (*env)->DeleteLocalRef(env, act);
 }
 
 /* HorizonActivity.startUpdate: the update screen (UpdateActivity) takes over and this process ends */
@@ -1049,6 +1072,355 @@ static bool newver_poll(Newver *nv, Uint32 now, bool started, bool safe, char *t
   return true;
 }
 
+/* ---- quick saves (docs/player.md, quicksave.h) ----
+ * The menu's QUICK SAVES: the whole machine as the core serialises it, kept in slot files beside the memory card.
+ * A slot loads as it is only on the disc and core build it was made with (their identity is worked out in a thread
+ * after the start: the disc's SHA-1 is cached in the saves folder by size and time, so a start costs nothing once it
+ * has been read). The memory card is never part of a load: the card in the machine stays as it is. */
+static char qs_disc[48], qs_core_hash[24];
+static SDL_atomic_t qs_ready;
+static const char *qs_disc_override;       /* --qs-disc-id (tests) */
+static char qs_script_buf[1024];           /* --qs-script "frame:save:N,frame:load:N,frame:delete:N,frame:dump:FILE,frame:shot:FILE" */
+static const char *qs_script;
+static struct { char cue[1300], core[1300], saves[1300]; } qs_ident_in;
+
+static int qs_ident_thread(void *unused) {
+  (void)unused;
+  char hex[41];
+  if (upd_sha1_file(qs_ident_in.core, 0, -1, hex, NULL, NULL) == 0) { memcpy(qs_core_hash, hex, 16); qs_core_hash[16] = 0; }
+  else snprintf(qs_core_hash, sizeof qs_core_hash, "V%.20s", HORIZON_VERSION);   /* (Android: the core is inside the app) */
+  if (qs_disc_override) { snprintf(qs_disc, sizeof qs_disc, "%s", qs_disc_override); SDL_AtomicSet(&qs_ready, 1); return 0; }
+  const char *file = NULL; long long off = 0, size = -1; char bin[1300];
+#ifndef _WIN32
+  if (embedded_file) { file = embedded_file; off = embedded_at; size = embedded_size; }
+#endif
+  if (!file && qs_ident_in.cue[0] && upd_cue_bin(qs_ident_in.cue, bin, sizeof bin) == 0) file = bin;
+  if (file) {
+    char cache[1400], key[160], line[240]; hex[0] = 0;
+    snprintf(cache, sizeof cache, "%s/quicksaves", qs_ident_in.saves); upd_make_dir(cache);
+    snprintf(cache, sizeof cache, "%s/quicksaves/disc-id.txt", qs_ident_in.saves);
+    snprintf(key, sizeof key, "%lld %lld %lld %lld", upd_file_size(file), upd_file_mtime(file), off, size);
+    FILE *f = fopen(cache, "r");
+    if (f) {
+      if (fgets(line, sizeof line, f) && !strncmp(line, key, strlen(key)) && line[strlen(key)] == ' ' && strlen(line + strlen(key) + 1) >= 40)
+        { memcpy(hex, line + strlen(key) + 1, 40); hex[40] = 0; }
+      fclose(f);
+    }
+    if (!hex[0] && upd_sha1_file(file, off, size, hex, NULL, NULL) == 0) {
+      f = fopen(cache, "w");
+      if (f) { fprintf(f, "%s %s\n", key, hex); fclose(f); }
+    }
+    if (hex[0]) snprintf(qs_disc, sizeof qs_disc, "%s", hex);
+  }
+  SDL_AtomicSet(&qs_ready, 1);
+  return 0;
+}
+
+static void qs_start_ident(const char *cue_path, const char *core_file) {
+  snprintf(qs_ident_in.cue, sizeof qs_ident_in.cue, "%.*s", (int)sizeof qs_ident_in.cue - 1, cue_path ? cue_path : "");
+  snprintf(qs_ident_in.core, sizeof qs_ident_in.core, "%s", core_file);
+  snprintf(qs_ident_in.saves, sizeof qs_ident_in.saves, "%s", save_dir);
+  SDL_Thread *t = SDL_CreateThread(qs_ident_thread, "quick-save-id", NULL);
+  if (t) SDL_DetachThread(t);
+}
+
+/* the core build and the picture it was set up for: a snapshot only fits the same */
+static void qs_core_id(char *out, size_t n) {
+  snprintf(out, n, "%s-W%d-S%u", qs_core_hash, wide_width, core.serialize_size ? (unsigned)core.serialize_size() : 0u);
+}
+
+static bool qs_allowed(void) {
+  return core.serialize && core.serialize_size && core.unserialize && game_started && !booting && !restart_asked
+         && !updated_unloaded;
+}
+
+/* the picture the core last drew, shrunk to a thumbnail in its shape (RGB); false when there is none */
+static bool qs_capture(uint8_t *rgb, int *tw, int *th) {
+  if (!have_frame || !frame_w || !frame_h) return false;
+  unsigned fw = frame_w, fh = frame_h;
+  uint8_t *px = malloc((size_t)fw * fh * 4);
+  if (!px) return false;
+  gl.BindFramebuffer(GL_READ_FRAMEBUFFER, frame_is_hw ? fbo : sw_fbo);
+  gl.PixelStorei(GL_PACK_ALIGNMENT, 4);
+  gl.ReadPixels(0, 0, (GLsizei)fw, (GLsizei)fh, GL_RGBA, GL_UNSIGNED_BYTE, px);
+  gl.BindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+  bool flip = frame_is_hw && hw.bottom_left_origin;   /* (GL's rows start at the bottom) */
+  float aspect = av.geometry.aspect_ratio > 0 ? av.geometry.aspect_ratio : (float)fw / fh;
+  int w = QS_THUMB_MAX_W, h = (int)(w / aspect + 0.5f);
+  if (h > QS_THUMB_MAX_H) { h = QS_THUMB_MAX_H; w = (int)(h * aspect + 0.5f); }
+  if (w < 1) w = 1;
+  if (h < 1) h = 1;
+  for (int y = 0; y < h; y++) {
+    unsigned y0 = (unsigned)((unsigned long long)y * fh / h), y1 = (unsigned)((unsigned long long)(y + 1) * fh / h);
+    if (y1 <= y0) y1 = y0 + 1;
+    for (int x = 0; x < w; x++) {
+      unsigned x0 = (unsigned)((unsigned long long)x * fw / w), x1 = (unsigned)((unsigned long long)(x + 1) * fw / w);
+      if (x1 <= x0) x1 = x0 + 1;
+      unsigned long long sum[3] = {0, 0, 0}; unsigned cnt = 0;
+      for (unsigned sy = y0; sy < y1; sy++) {
+        unsigned row = flip ? fh - 1 - sy : sy;
+        const uint8_t *p = px + ((size_t)row * fw + x0) * 4;
+        for (unsigned sx = x0; sx < x1; sx++, p += 4) { sum[0] += p[0]; sum[1] += p[1]; sum[2] += p[2]; cnt++; }
+      }
+      uint8_t *o = rgb + ((size_t)y * w + x) * 3;
+      o[0] = (uint8_t)(sum[0] / cnt); o[1] = (uint8_t)(sum[1] / cnt); o[2] = (uint8_t)(sum[2] / cnt);
+    }
+  }
+  free(px);
+  *tw = w; *th = h;
+  return true;
+}
+
+/* the slots as the menu and the thumbnails show them */
+static void qs_refresh_menu(void) {
+  static uint8_t rgb[QS_THUMB_MAX_W * QS_THUMB_MAX_H * 3];
+  char cid[64]; qs_core_id(cid, sizeof cid);
+  for (int i = 0; i < QS_SLOTS; i++) {
+    QsInfo in; qs_info(i, &in);
+    menu_qs_set(i, in.status, in.time, in.version, qs_same_build(&in, qs_disc, cid), in.compat_size > 0);
+    if (in.status == QS_OK && qs_read_thumb(i, rgb, sizeof rgb) == QS_OK) overlay_set_thumb(i, rgb, (int)in.thumb_w, (int)in.thumb_h);
+    else overlay_set_thumb(i, NULL, 0, 0);
+  }
+}
+
+/* ---- the game's own copy of a save (the compatible blob) ----
+ * The game keeps a mailbox in its RAM ("HZQS", a request word, a result word and the address of its save image). The host
+ * writes request 1 (build the save image now) or 2 (load the image in RAM), and the game answers from its field loop
+ * when it is standing still (not in a battle, a dialogue or a menu): result 1 done, 2 not now, 3 failed. */
+#define QS_BLOB_BYTES 0x2000u
+#define QS_MB_MAGIC 0x53515A48u
+static uint8_t qs_last_blob[QS_BLOB_BYTES];   /* the last one taken while the game stood still */
+static bool qs_last_blob_ok;
+static uint32_t qs_mb_off = (uint32_t)-1;     /* the mailbox's place in RAM, once found */
+static uint32_t qs_roll_wait, qs_roll_since;  /* the rolling request: frames to wait, frames pending (0: none pending) */
+static bool qs_roll_pending;
+
+static uint8_t *qs_ram_ptr(size_t *n) {
+  *n = core.get_memory_size(RETRO_MEMORY_SYSTEM_RAM);
+  return core.get_memory_data(RETRO_MEMORY_SYSTEM_RAM);
+}
+
+/* the mailbox's words, or NULL when this game has none (an older disc) */
+static uint32_t *qs_mailbox(void) {
+  size_t n; uint8_t *ram = qs_ram_ptr(&n);
+  if (!ram || n < 0x200000) return NULL;
+  if (qs_mb_off != (uint32_t)-1) { uint32_t *w = (uint32_t *)(ram + qs_mb_off); if (w[0] == QS_MB_MAGIC) return w; qs_mb_off = (uint32_t)-1; }
+  for (uint32_t o = 0x10000; o + 16 <= 0x200000; o += 4) {
+    uint32_t *w = (uint32_t *)(ram + o);
+    if (w[0] == QS_MB_MAGIC && w[1] <= 2 && w[2] <= 3 && w[3] >= 0x80010000u && w[3] + QS_BLOB_BYTES <= 0x80200000u) { qs_mb_off = o; return w; }
+  }
+  return NULL;
+}
+static uint8_t *qs_mb_image(uint32_t *mb) { size_t n; uint8_t *ram = qs_ram_ptr(&n); return ram ? ram + (mb[3] & 0x1FFFFF) : NULL; }
+
+/* (tests) a value written into RAM before every frame: --qs-script hold:ADDR=VALUE (a game state forced), poke: once */
+static int qs_hold_n; static unsigned qs_hold_a, qs_hold_v;
+static void qs_apply_hold(void) {
+  size_t rn; uint8_t *r = qs_hold_n ? qs_ram_ptr(&rn) : NULL;
+  if (r && (qs_hold_a & 0x1FFFFF) + qs_hold_n <= rn) memcpy(r + (qs_hold_a & 0x1FFFFF), &qs_hold_v, (size_t)qs_hold_n);
+}
+
+/* one console frame, with no buttons and no sound (the request's frames pass unseen) */
+static void qs_quiet_frame(void) {
+  uint16_t a = pad_bits, b = pad2_bits; bool m = audio_muted;
+  pad_bits = pad2_bits = 0; audio_muted = true;
+  qs_apply_hold();
+  core.run(); core_frames++;
+  pad_bits = a; pad2_bits = b; audio_muted = m;
+}
+
+/* a request and its answer: true when the game answered within max frames (res: 1 done, 2 not now, 3 failed) */
+static bool qs_service(uint32_t *mb, uint32_t req, int max, uint32_t *res) {
+  mb[2] = 0; mb[1] = req;
+  for (int i = 0; i < max; i++) {
+    qs_quiet_frame();
+    if (mb[1] == 0) { *res = mb[2]; SDL_Log("quick save: the game answered request %u with %u after %d frames", req, *res, i + 1); return true; }
+  }
+  mb[1] = 0;
+  return false;
+}
+
+/* the rolling copy: while the game is played with no menu open, ask now and then (not blocking: the game answers when
+ * it can); a "not now" asks again soon, a long silence (a battle) is cancelled and tried later */
+static void qs_roll_tick(void) {
+  if (!SDL_AtomicGet(&qs_ready) || booting || !game_started) return;
+  uint32_t *mb = qs_mailbox();
+  if (!mb) return;
+  if (menu_open) { if (qs_roll_pending) { mb[1] = 0; qs_roll_pending = false; } return; }
+  if (qs_roll_pending) {
+    if (mb[1] == 0) {
+      qs_roll_pending = false;
+      if (mb[2] == 1) { uint8_t *im = qs_mb_image(mb); if (im) { memcpy(qs_last_blob, im, QS_BLOB_BYTES); qs_last_blob_ok = true; SDL_Log("quick save: rolling copy taken"); } qs_roll_wait = 7200; }
+      else qs_roll_wait = 120;
+    } else if (++qs_roll_since > 300) { mb[1] = 0; qs_roll_pending = false; qs_roll_wait = 600; }
+    return;
+  }
+  if (qs_roll_wait > 0) { qs_roll_wait--; return; }
+  mb[2] = 0; mb[1] = 1; qs_roll_pending = true; qs_roll_since = 0;
+}
+
+static void core_step(void) { qs_apply_hold(); core.run(); core_frames++; qs_roll_tick(); }
+
+/* the snapshot back in the machine, the memory card left as it is now */
+static bool qs_restore(const void *buf, size_t n) {
+  uint8_t *data = core.get_memory_data(RETRO_MEMORY_SAVE_RAM);
+  size_t cn = core.get_memory_size(RETRO_MEMORY_SAVE_RAM);
+  uint8_t *card = data && cn ? malloc(cn) : NULL;
+  if (card) memcpy(card, data, cn);
+  bool ok = core.unserialize(buf, n);
+  data = core.get_memory_data(RETRO_MEMORY_SAVE_RAM);
+  if (card && data) memcpy(data, card, cn);
+  free(card);
+  if (audio_dev) SDL_ClearQueuedAudio(audio_dev);
+  return ok;
+}
+
+static int qs_do_save(int slot) {
+  if (!qs_allowed()) return QR_SAVE_FAILED;
+  if (!SDL_AtomicGet(&qs_ready) || !qs_disc[0]) return SDL_AtomicGet(&qs_ready) ? QR_SAVE_FAILED : QR_BUSY;
+  static uint8_t rgb[QS_THUMB_MAX_W * QS_THUMB_MAX_H * 3];
+  int tw = 0, th = 0;
+  if (!qs_capture(rgb, &tw, &th)) return QR_SAVE_FAILED;
+  size_t n = core.serialize_size();
+  void *buf = n ? malloc(n) : NULL;
+  if (!buf || !core.serialize(buf, n)) { free(buf); SDL_Log("quick save: no snapshot"); return QR_SAVE_FAILED; }
+  /* the game's own copy: a fresh one if it is standing still, else the last one taken then. The snapshot comes first: asking
+   * runs a few frames, and the slot keeps the moment it was saved at */
+  const uint8_t *blob = NULL; const char *src = "none";
+  uint32_t *mb = qs_mailbox(), res = 0;
+  static uint8_t fresh[QS_BLOB_BYTES];
+  if (mb && qs_service(mb, 1, 150, &res) && res == 1) {
+    uint8_t *im = qs_mb_image(mb);
+    if (im) { memcpy(fresh, im, QS_BLOB_BYTES); blob = fresh; src = "fresh"; }
+    if (!qs_restore(buf, n)) { free(buf); return QR_SAVE_FAILED; }
+  } else if (mb) {
+    if (!qs_restore(buf, n)) { free(buf); return QR_SAVE_FAILED; }
+  }
+  if (!blob && qs_last_blob_ok) { blob = qs_last_blob; src = "last stable"; }
+  char cid[64]; qs_core_id(cid, sizeof cid);
+  int rc = qs_write(slot, (long long)time(NULL), qs_disc, cid, HORIZON_VERSION, rgb, (uint32_t)tw, (uint32_t)th, buf, n, blob, blob ? QS_BLOB_BYTES : 0);
+  free(buf);
+  qs_roll_pending = false;
+  SDL_Log("quick save: slot %d, %u KB, game copy: %s, %s", slot + 1, (unsigned)(n / 1024), src, rc == QS_OK ? "written" : "NOT written");
+  return rc == QS_OK ? QR_SAVED : QR_SAVE_FAILED;
+}
+
+static int qs_do_load(int slot) {
+  QsInfo in;
+  if (!qs_allowed()) return QR_LOAD_FAILED;
+  if (qs_info(slot, &in) != QS_OK) return QR_LOAD_FAILED;
+  if (!SDL_AtomicGet(&qs_ready)) return QR_BUSY;
+  char cid[64]; qs_core_id(cid, sizeof cid);
+  if (!qs_same_build(&in, qs_disc, cid)) {
+    /* another version: the snapshot cannot be used, the game's own copy is loaded as best this version can */
+    void *blob = NULL; size_t bn = 0;
+    uint32_t *mb = qs_mailbox(), res = 0;
+    SDL_Log("quick save: slot %d is from another version%s", slot + 1, in.compat_size ? "" : ", with no game copy");
+    if (!in.compat_size || !mb || qs_read_compat(slot, &blob, &bn) != QS_OK) return QR_OLD;
+    uint8_t *im = qs_mb_image(mb);
+    if (!im || bn != QS_BLOB_BYTES) { free(blob); return QR_LOAD_FAILED; }
+    memcpy(im, blob, bn); free(blob);
+    bool got = qs_service(mb, 2, 150, &res);
+    if (audio_dev) SDL_ClearQueuedAudio(audio_dev);
+    SDL_Log("quick save: slot %d through the game copy: %s", slot + 1, !got ? "not now" : res == 1 ? "loading" : res == 2 ? "not now" : "FAILED");
+    return !got || res == 2 ? QR_NOT_NOW : res == 1 ? QR_LOADED : QR_LOAD_FAILED;
+  }
+  void *buf = NULL; size_t n = 0;
+  if (qs_read_state(slot, &buf, &n) != QS_OK) return QR_LOAD_FAILED;
+  bool ok = qs_restore(buf, n);
+  free(buf);
+  qs_roll_pending = false;
+  SDL_Log("quick save: slot %d %s", slot + 1, ok ? "loaded" : "FAILED to load");
+  return ok ? QR_LOADED : QR_LOAD_FAILED;
+}
+
+static void qs_ram_dump(const char *path) {
+  uint8_t *ram = core.get_memory_data(RETRO_MEMORY_SYSTEM_RAM);
+  size_t n = core.get_memory_size(RETRO_MEMORY_SYSTEM_RAM);
+  FILE *f = ram && n ? fopen(path, "wb") : NULL;   /* (tests) */
+  if (f) { fwrite(ram, 1, n, f); fclose(f); SDL_Log("ram dump: %zu bytes to %s", n, path); }
+  else SDL_Log("ram dump: failed");
+}
+
+/* --qs-script: the actions of the menu, and a RAM dump and a screenshot, at chosen frames (tests) */
+static void qs_script_tick(int frame) {
+  static int last = -1;
+  if (!qs_script || frame == last) return;
+  last = frame;
+  const char *p = qs_script;
+  while (*p) {
+    int f, n = 0; char op[16], arg[1100];
+    if (sscanf(p, "%d:%15[a-z]:%1099[^,]%n", &f, op, arg, &n) != 3) break;
+    p += n; if (*p == ',') p++;
+    if (f != frame) continue;
+    int slot = atoi(arg) - 1;
+    if (!strcmp(op, "save")) SDL_Log("script: save %d -> %d", slot + 1, qs_do_save(slot));
+    else if (!strcmp(op, "load")) SDL_Log("script: load %d -> %d", slot + 1, qs_do_load(slot));
+    else if (!strcmp(op, "delete")) SDL_Log("script: delete %d -> %d", slot + 1, qs_delete(slot));
+    else if (!strcmp(op, "dump")) qs_ram_dump(arg);
+    else if (!strcmp(op, "poke") || !strcmp(op, "hold")) {   /* ADDR=VALUE: 2 digits a byte, 4 a half word, 8 a word; hold: again before every frame */
+      unsigned a, v; char vs[16];
+      if (sscanf(arg, "%x=%15s", &a, vs) == 2 && sscanf(vs, "%x", &v) == 1) {
+        qs_hold_n = (int)strlen(vs) <= 2 ? 1 : (int)strlen(vs) <= 4 ? 2 : 4; qs_hold_a = a; qs_hold_v = v;
+        qs_apply_hold();
+        if (op[0] == 'p') qs_hold_n = 0;
+      } else qs_hold_n = 0;
+    }
+    else if (!strcmp(op, "mailbox")) { uint32_t *mb = qs_mailbox(); SDL_Log("script: mailbox %s at %08x save image %08x, rolling copy %s, words %u %u, pending %d wait %u since %u", mb ? "found" : "NOT found", mb ? 0x80000000u + qs_mb_off : 0, mb ? mb[3] : 0, qs_last_blob_ok ? "yes" : "no", mb ? mb[1] : 0, mb ? mb[2] : 0, qs_roll_pending, qs_roll_wait, qs_roll_since); }
+    else if (!strcmp(op, "shot")) snprintf(qs_shot, sizeof qs_shot, "%s", arg);
+  }
+}
+
+#ifdef HORIZON_UPDATER
+static char update_test_url[160];   /* --update-test-url URL (tests): the files come from a server like http://127.0.0.1:8000 */
+static char update_disc[1100];      /* the disc the program runs (its .cue) */
+
+/* where the update's files come from, and the release found (src.tag, empty when none is newer) */
+static void update_source(UpdSource *src) {
+  memset(src, 0, sizeof *src);
+  if (update_test_url[0]) { snprintf(src->base, sizeof src->base, "%s", update_test_url); snprintf(src->repository, sizeof src->repository, "test/test"); }
+  else if (update_test_dir[0]) snprintf(src->folder, sizeof src->folder, "%s", update_test_dir);
+#ifdef HORIZON_REPOSITORY
+  else snprintf(src->repository, sizeof src->repository, "%s", HORIZON_REPOSITORY);
+#endif
+  if (!new_version_found(src->tag, sizeof src->tag)) src->tag[0] = 0;
+}
+
+/* AUTO UPDATE: with a newer release found, the update downloads in the background (update_desktop.c); a newer one
+ * than the plan's starts again. Called from the game loop now and then; a failed download is tried again later. */
+static void bg_poll(bool started) {
+  static Uint32 retry_at; static int last_state = -1;
+  if (!started || updated_unloaded || !update_disc[0]) return;
+  UpdStatus ust; upd_job_status(&ust);
+  if (ust.state != UJ_IDLE) return;   /* an update is under way: it does its own downloading */
+  UpdBgStatus st; upd_bg_status(&st);
+  if (st.state != last_state) { last_state = st.state; SDL_Log("update: background state %d, %lld of %lld bytes, %d requests", st.state, st.done, st.total, st.requests); }
+  if (!settings_autoupdate) { if (st.state == UB_RUNNING) upd_bg_stop(); return; }
+  UpdSource src; update_source(&src);
+  if (!src.tag[0]) return;
+  bool same = !strcmp(src.tag, st.tag);
+  if (same && (st.state == UB_RUNNING || st.state == UB_READY)) return;
+  Uint32 now = SDL_GetTicks();
+  if (same && st.state == UB_FAILED && now - retry_at < (Uint32)(check_every < 1800 ? check_every : 1800) * 1000u) return;
+  retry_at = now;
+  if (upd_bg_start(&src, update_disc, UPDATE_PLATFORM) == 0) SDL_Log("update: background download of %s starts", src.tag);
+}
+#endif
+
+/* the background download's state for the menu (READY, the percent): started it here (desktop) or by BackgroundUpdate (Java) */
+static void bg_ui(bool started) {
+#ifdef HORIZON_UPDATER
+  bg_poll(started); UpdBgStatus bs; upd_bg_status(&bs);
+  menu_set_update_state(bs.state == UB_READY, bs.state == UB_RUNNING && bs.total > 0 ? (int)(bs.done * 100 / bs.total) : -1);
+#elif defined(__ANDROID__)
+  (void)started; bool ready; int percent;
+  android_bg_state(&ready, &percent);
+  menu_set_update_state(ready, percent);
+#else
+  (void)started;
+#endif
+}
+
 /* --newver-selftest DIR SECONDS CHECK_EVERY: runs the popup logic as the main loop does for SECONDS, printing each popup;
  * a test rewrites DIR/horizon-update.txt meanwhile, to show a later check pops the screen again */
 static int newver_selftest(const char *dir, int seconds, int every) {
@@ -1062,6 +1434,7 @@ static int newver_selftest(const char *dir, int seconds, int every) {
 }
 
 int main(int argc, char **argv) {
+  if (argc == 3 && !strcmp(argv[1], "--quicksave-selftest")) return qs_selftest(argv[2]);
   if (argc == 4 && !strcmp(argv[1], "--unpack")) return unpack_setup(argv[2], argv[3]);
 #ifdef HORIZON_UPDATER
   /* the updater's tests, no network and no window (tools/player/test_update.sh) */
@@ -1091,6 +1464,7 @@ int main(int argc, char **argv) {
       snprintf(update_test_dir, sizeof update_test_dir, "%s", argv[++i]);
       test_manifest_check();
     }
+    else if (!strcmp(argv[i], "--update-test-url") && i + 1 < argc) snprintf(update_test_url, sizeof update_test_url, "%s", argv[++i]);   /* (tests) with --update-test: the files come from this server */
     else if (!strcmp(argv[i], "--update-test-slow") && i + 1 < argc) upd_test_delay_ms = atoi(argv[++i]);   /* (tests) */
 #endif
     else if (!strcmp(argv[i], "--check-every") && i + 1 < argc) check_every = atoi(argv[++i]) > 0 ? atoi(argv[i]) : 21600;   /* (tests) */
@@ -1103,6 +1477,9 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--screenshot") && i + 1 < argc) screenshot_path = argv[++i];
     else if (!strcmp(argv[i], "--frames") && i + 1 < argc) run_frames = atoi(argv[++i]);
     else if (!strcmp(argv[i], "--press") && i + 1 < argc) press_script = argv[++i];
+    else if (!strcmp(argv[i], "--speed") && i + 1 < argc) test_speed = atoi(argv[++i]);          /* (tests) */
+    else if (!strcmp(argv[i], "--qs-script") && i + 1 < argc) qs_script = argv[++i];        /* (tests) */
+    else if (!strcmp(argv[i], "--qs-disc-id") && i + 1 < argc) qs_disc_override = argv[++i];   /* (tests) */
     else if (!strcmp(argv[i], "--set") && i + 1 < argc) {   /* --set KEY=VALUE: override a core option */
       char *kv = argv[++i], *eq = strchr(kv, '='); if (eq) { *eq = 0; set_option(kv, eq + 1); }
     }
@@ -1203,6 +1580,7 @@ int main(int argc, char **argv) {
 #endif
   SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
   settings_load();
+  if (test_speed == 1 || test_speed == 2 || test_speed == 4) menu_speed = test_speed;
   { /* the wide picture: the menu's shape (AUTO: this screen's, or the window asked for), unless options.txt or --set
      * gives the core's options themselves */
     int sw = dm.w, sh = dm.h;
@@ -1218,6 +1596,7 @@ int main(int argc, char **argv) {
     snprintf(wide_text, sizeof wide_text, "%d", wide_width);
     if (!width && wide_width) set_option("swanstation_GPU_HorizonWideWidth", wide_text);
     menu_set_wide(settings_wide);
+    menu_auto_update = settings_autoupdate;
     SDL_Log("picture: %s, %s", wide_names[settings_wide], wide_width ? wide_text : "4:3");
   }
   int win_h = disp_h * 3 / 4, win_w = wide_width ? win_h * wide_width / 240 : win_h * 4 / 3;
@@ -1297,7 +1676,9 @@ int main(int argc, char **argv) {
   for (int j = 0; j < opt_count; j++) if (!strcmp(opt_key[j], "swanstation_GPU_ResolutionScale")) scale_set = true;
   if (!scale_set) set_option("swanstation_GPU_ResolutionScale", scale_text);
 
+  qs_set_dir(save_dir);
   if (!load_core(core_path)) { fail("Horizon", "The emulator library is missing next to the program."); return 1; }
+  qs_start_ident(disc, core_path);
   core.set_environment(environment);
   core.init();
   core.set_video_refresh(video_refresh);
@@ -1306,6 +1687,9 @@ int main(int argc, char **argv) {
   core.set_input_poll(input_poll);
   core.set_input_state(input_state);
 
+#ifdef HORIZON_UPDATER
+  if (disc) snprintf(update_disc, sizeof update_disc, "%s", disc);
+#endif
   struct retro_game_info game = {disc, NULL, 0, NULL};
   if (!core.load_game(disc ? &game : NULL)) { fail("Horizon", "The disc could not be started. Is it the patched Horizon disc (.cue)?"); return 1; }
   core.get_system_av_info(&av);
@@ -1357,6 +1741,7 @@ int main(int argc, char **argv) {
   Uint32 boot_ms = SDL_GetTicks();
   if (booting) SDL_GL_SetSwapInterval(0);
   int boot_frame = 0;
+  Uint32 loop_start_ms = SDL_GetTicks();
   while (!quit) {
     Uint32 loop_ms = SDL_GetTicks();
     handle_events();
@@ -1368,7 +1753,7 @@ int main(int argc, char **argv) {
       controls_setup_ended = false;
       if (setup_from_menu && remap_step < 0) { setup_from_menu = false; menu_show_pad(); }
     }
-    if ((controls_menu_asked || overlay_menu_tapped) && !menu_open && remap_step < 0) menu_show();
+    if ((controls_menu_asked || overlay_menu_tapped) && !menu_open && remap_step < 0) { menu_set_quicksaves(qs_allowed()); menu_show(); }
     /* a joystick SDL does not know, not set up before: its buttons are asked for at once (after the first start's
      * question), since its SELECT and START may not be where the menu expects them */
     if (controls_setup_wanted && !menu_open && remap_step < 0 && run_frames < 0 && !press_script) {
@@ -1392,6 +1777,7 @@ int main(int argc, char **argv) {
         if (k[SDL_SCANCODE_DOWN]) menu_bits |= 1u << RETRO_DEVICE_ID_JOYPAD_DOWN;
         if (k[SDL_SCANCODE_LEFT]) menu_bits |= 1u << RETRO_DEVICE_ID_JOYPAD_LEFT;
         if (k[SDL_SCANCODE_RIGHT]) menu_bits |= 1u << RETRO_DEVICE_ID_JOYPAD_RIGHT;
+        if (frame % 30 == 0) bg_ui(!booting);
         int a = menu_frame(menu_bits);
         if (a != MENU_NONE) SDL_Log("menu: action %d", a);
         if (a == MENU_QUIT) quit = true;
@@ -1407,9 +1793,19 @@ int main(int argc, char **argv) {
           options_changed = true;
           settings_scale = menu_scale; settings_save();
         }
-        else if (a == MENU_TOUCHPAD) settings_save();
+        else if (a == MENU_TOUCHPAD || a == MENU_SPEED) settings_save();
         else if (a == MENU_WIDE) { settings_wide = menu_wide; settings_save(); }   /* from the next start */
+        else if (a == MENU_AUTOUPDATE) {
+          settings_autoupdate = menu_auto_update; settings_save();
+#ifdef HORIZON_UPDATER
+          if (!settings_autoupdate) upd_bg_stop();
+#endif
+        }
         else if (a == MENU_EXPORT || a == MENU_IMPORT) card_action(a);
+        else if (a == MENU_QS_OPEN) qs_refresh_menu();
+        else if (a == MENU_QS_SAVE) { int r = qs_do_save(menu_qs_slot); qs_refresh_menu(); menu_qs_result(r); }
+        else if (a == MENU_QS_LOAD) { int r = qs_do_load(menu_qs_slot); qs_refresh_menu(); menu_qs_result(r); }
+        else if (a == MENU_QS_DELETE) { qs_delete(menu_qs_slot); qs_refresh_menu(); menu_qs_result(QR_DELETED); }
 #ifdef __ANDROID__
         else if (a == MENU_UPDATE_START) {   /* the game is put away, the update screen starts, this process ends */
           card_save(); resume_drop();
@@ -1419,14 +1815,7 @@ int main(int argc, char **argv) {
 #endif
 #ifdef HORIZON_UPDATER
         else if (a == MENU_UPDATE_START) {
-          UpdSource src; memset(&src, 0, sizeof src);
-          if (update_test_dir[0]) snprintf(src.folder, sizeof src.folder, "%s", update_test_dir);
-          else {
-#ifdef HORIZON_REPOSITORY
-            snprintf(src.repository, sizeof src.repository, "%s", HORIZON_REPOSITORY);
-#endif
-            new_version_found(src.tag, sizeof src.tag);
-          }
+          UpdSource src; update_source(&src);
           /* each patched disc replaces the current one as it is verified, and a disc cannot be replaced while the
            * emulator holds it: the game is saved and put away first. Afterwards (done, failed or LATER) the program
            * starts again on whichever disc the update reached. */
@@ -1448,7 +1837,7 @@ int main(int argc, char **argv) {
         card_poll();
       }
       pad_bits = pad2_bits = 0;
-      if (run_frames >= 0) frame++;   /* (tests: the scripted presses go on) */
+      if (run_frames >= 0) { frame++; qs_script_tick(frame); }   /* (tests: the scripted presses go on) */
       present(run_frames >= 0 && frame >= run_frames);
       if (run_frames >= 0 && frame >= run_frames) break;
       if (booting) SDL_Delay(15);   /* (no vsync while booting) */
@@ -1464,9 +1853,19 @@ int main(int argc, char **argv) {
     }
     { int ww, wh; SDL_GL_GetDrawableSize(window, &ww, &wh); bits |= overlay_touch_bits(ww, wh); }
     pad_bits = bits; pad2_bits = bits2;
-    core.run();
+    /* GAME SPEED: x2 and x4 run that many of the console's frames for each one shown (the input stays what it was at the
+     * start of the batch). The sound is muted then: playing every other frame's sound, or all of it faster, glitches; the
+     * pitch and the pace of the music stay right at x1 */
+    { int extra = !booting && game_started && menu_speed > 1 ? menu_speed - 1 : 0;
+      static int was_fast; if (!!extra != was_fast) { was_fast = !!extra; if (audio_dev) SDL_ClearQueuedAudio(audio_dev); }
+      audio_muted = extra > 0;
+      for (int i = 0; i < extra; i++) core_step();
+    }
+    core_step();
     frame++;
+    qs_script_tick(frame);
     if (!booting) game_started = true;
+    if (frame % 120 == 7) bg_ui(!booting);
     {   /* a newer release: see newver_poll */
       char tag[40];
       if (newver_poll(&newver, SDL_GetTicks(), !booting, !menu_open && remap_step < 0 && frame % 120 == 0, tag, sizeof tag)) {
@@ -1480,6 +1879,14 @@ int main(int argc, char **argv) {
       if (!fps_since) fps_since = now;
       fps_frames++;
       if (now - fps_since >= 1000) { overlay_fps = (int)(fps_frames * 1000.0 / (now - fps_since) + 0.5); fps_since = now; fps_frames = 0; }
+    }
+    if (run_frames >= 0) {   /* (tests) the pace in windows of 120 frames: the time and the slowest frame, to see a download's cost */
+      static Uint32 last, since, worst;
+      Uint32 now = SDL_GetTicks();
+      if (last && now - last > worst) worst = now - last;
+      last = now;
+      if (!since) since = now;
+      if (frame % 120 == 0) { SDL_Log("pace: frame %d, 120 frames in %u ms, slowest %u ms", frame, now - since, worst); since = now; worst = 0; }
     }
     if (frame % 1800 == 0) {   /* the log notes the speed: a slow device shows here */
       static Uint32 since; Uint32 now = SDL_GetTicks(); int dw, dh; SDL_GL_GetDrawableSize(window, &dw, &dh);
@@ -1502,7 +1909,7 @@ int main(int argc, char **argv) {
      * by a frame; then the next frame runs without being shown, so the game and its music keep their pace and the
      * screen holds its picture one refresh longer. The queue counts at its highest over the last three frames: the
      * sound device takes it in bites of about 23 ms, so a single reading swings that much. */
-    if (audio_dev && run_frames < 0) {
+    if (audio_dev && run_frames < 0 && menu_speed == 1) {
       static Uint32 q_seen[3]; static int q_at; static bool skipped;
       q_seen[q_at++ % 3] = SDL_GetQueuedAudioSize(audio_dev);
       Uint32 top = SDL_max(q_seen[0], SDL_max(q_seen[1], q_seen[2]));
@@ -1521,6 +1928,7 @@ int main(int argc, char **argv) {
     }
   }
 
+  SDL_Log("core frames: %lld for %d shown, %u ms", core_frames, frame, SDL_GetTicks() - loop_start_ms);
   if (!updated_unloaded) {
     card_save();
     if (!paused) resume_drop();   /* QUIT; an end while in the background (Android closing the app) keeps it */
