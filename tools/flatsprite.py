@@ -14,7 +14,10 @@ A species whose texture has nothing there (no art, an empty row 15) is invisible
   placement  where the originals have the frames when no face samples those texels and no texture animation copies
              from or over them; else the first free 32x32 block of the texture; else free 15x15 cells (a frame shows
              15x15 texels; with fewer than four, poses share indices decoded through separate unused CLUT rows).
-             Each cell keeps a one-texel margin from the model.
+             Each cell keeps a one-texel margin from the model. The flame strip of a species with an animated texture
+             (`strip`: content/tables/species-rules.json animatedTexture, `animateEntityTexture`) is the model's too:
+             every few frames the game copies one of the strip's three lower 32-texel bands over its top band, so a
+             frame drawn in a lower band would show on the faces that sample the top one.
   no room    when the model fills its whole page (a few imports) or leaves room for fewer than four frames,
              `make_room` copies the UV islands over a 15x15 window, texel for texel, into free texels and moves their
              faces' UVs with them: the model looks the same and the window is the frames'. A texture where even that
@@ -361,12 +364,18 @@ def texels(uv):
     return out
 
 
-def model_use(models, nbones):
+def strip_texels(strip):
+    """The texels of an animated texture's flame strip, `strip` 16-bit words wide (MOD_ANIM_TEXTURE's width): the game
+    copies a 32-texel band from y 32, 64 or 96 over y 0 (anim.c animateEntityTexture), so the whole height is used."""
+    return {(x, y) for y in range(H) for x in range(min(strip * 4, W))}
+
+
+def model_use(models, nbones, strip=0):
     """((Use with a one-texel margin, Use without), set of the CLUT rows the textured faces use) of a model (MMD bytes)
-    or of every model in a list that draws with the same texture."""
+    or of every model in a list that draws with the same texture; `strip`: the width of its animated flame strip."""
     import mmd
     from models.audit_textures import row_of
-    marks, rows = set(), set()
+    marks, rows = strip_texels(strip), set()
     for model in ([models] if isinstance(models, (bytes, bytearray)) else models):
         tmd = mmd.TMD.parse(model, struct.unpack_from('<I', model, 0)[0])
         for ob in tmd.objects:
@@ -464,13 +473,14 @@ def prims_at(model):
     return out
 
 
-def make_room(model, nbones, idx, keep=(), _reuse_sources=True):
+def make_room(model, nbones, idx, keep=(), _reuse_sources=True, strip=0):
     """(model, texel indices) with one 15x15 window of the texture freed for the frames, when the model's faces fill the
     whole page: the UV islands (faces that share texels) over the cheapest window and its one-texel border are copied,
     texel for texel and with a texel of margin, into free texels elsewhere and their faces' UVs moved with them;
     nothing is scaled or redrawn.
     Windows that a texture animation copies from or over, or whose islands it touches, windows already free and windows
-    near the cells in `keep` (frames already placed) are not used. NoRoom when no window can be freed."""
+    near the cells in `keep` (frames already placed) are not used, nor the animated flame strip (`strip`, its width in
+    words). NoRoom when no window can be freed."""
     import mmd
     faces = []                                    # (prim offset, uv, texels)
     for off, p in prims_at(model):
@@ -483,7 +493,7 @@ def make_room(model, nbones, idx, keep=(), _reuse_sources=True):
                 ts |= {(x, y) for x in range(min(u for u, _ in uv), max(u for u, _ in uv) + 1)
                        for y in range(min(v for _, v in uv), max(v for _, v in uv) + 1)}
             faces.append((off, uv, {(x, y) for x, y in ts if 0 <= x < W and 0 <= y < H}))
-    anim = set()
+    anim = strip_texels(strip)
     anims = mmd.MMD.parse(model, nbones).anims
     for a in (anims.anims if anims else []):
         for ins in (a.instrs if a else []):
@@ -599,15 +609,16 @@ def make_room(model, nbones, idx, keep=(), _reuse_sources=True):
     raise NoRoom('the model fills its texture and no 15x15 window can be freed')
 
 
-def stamp(tex, model, nbones, icon, *, keep_native=True):
+def stamp(tex, model, nbones, icon, *, keep_native=True, strip=0):
     """(texture bytes, model bytes, four (u, v), CLUT row, how). A texture that already has its frames
     (`native_sprite_ok`, when `keep_native` permits trusting the source) gets only its trailer; any other gets
     `icon` (0x220 bytes, already recoloured: `mono`) at
     `place`, in CLUT row 15, or, when the model's faces use row 15, in the row `shared_row` picks (its own colours). When
     the model leaves no room, `make_room` moves a few of its UV islands first (`model` changes only then; a list of
-    models, all drawn with this texture, is never changed). NoRoom when even that fails."""
+    models, all drawn with this texture, is never changed). `strip`: the width (in words) of the species' animated flame
+    strip, which the frames stay off. NoRoom when even that fails."""
     rows, cx, cy, idx, px, py, _ = parse_tim(tex)
-    uses, face_rows = model_use(model, nbones)
+    uses, face_rows = model_use(model, nbones, strip)
     free_rows = len(set(range(16)) - face_rows)
     if keep_native and native_sprite_ok(rows, idx, uses, face_rows):
         cells, row, how = NATIVE, ROW, 'its own'
@@ -619,16 +630,16 @@ def stamp(tex, model, nbones, icon, *, keep_native=True):
         except NoRoom:
             if not isinstance(model, (bytes, bytearray)):
                 raise
-            model, idx = make_room(model, nbones, idx, _reuse_sources=free_rows > 1)
-            cells, how = place(model_use(model, nbones)[0]), ', UV islands moved'
+            model, idx = make_room(model, nbones, idx, _reuse_sources=free_rows > 1, strip=strip)
+            cells, how = place(model_use(model, nbones, strip)[0]), ', UV islands moved'
         while (len(set(cells)) < 2 or max(cells.count(c) for c in cells) > free_rows) and isinstance(model, (bytes, bytearray)):
             # Prefer two cells (lossless paired encoding); make more when the
             # model leaves too few palette rows for shared poses.
             try:
-                m2, i2 = make_room(model, nbones, idx, set(cells), _reuse_sources=free_rows > 1)
+                m2, i2 = make_room(model, nbones, idx, set(cells), _reuse_sources=free_rows > 1, strip=strip)
             except NoRoom:
                 break
-            c2 = place(model_use(m2, nbones)[0], cells)
+            c2 = place(model_use(m2, nbones, strip)[0], cells)
             if len(set(c2)) <= len(set(cells)):
                 break
             model, idx, cells, how = m2, i2, c2, ', UV islands moved'
@@ -637,7 +648,7 @@ def stamp(tex, model, nbones, icon, *, keep_native=True):
                 if not isinstance(model, (bytes, bytearray)):
                     raise NoRoom('shared textures leave too few unused palettes for the poses')
                 model, idx = merge_palette(model, nbones, rows, idx)
-                uses, face_rows = model_use(model, nbones)
+                uses, face_rows = model_use(model, nbones, strip)
                 how += ', model palette merged'
             pose_rows = palette_frames(icon, cells, rows, idx, face_rows)
             row = pose_rows[0]
@@ -701,10 +712,10 @@ def matches_art(tex, icon):
     return True
 
 
-def check(tex, model=None, nbones=None):
+def check(tex, model=None, nbones=None, strip=0):
     """Problems of a texture's flat sprite (empty list: fine): empty CLUT row or frame, more than two opaque colours;
     with the model (MMD bytes, or a list drawn with this texture): frames on texels the model uses, or row 15 holding
-    the sprite while faces use it."""
+    the sprite while faces use it; `strip`: the width of its animated flame strip (texels the model uses too)."""
     out = []
     try:
         rows = parse_tim(tex)[0]
@@ -724,7 +735,7 @@ def check(tex, model=None, nbones=None):
         if not any(c for r in fr[:CELL] for c in r[:CELL]):
             out.append(f'frame {f} at {cells[f]} has no opaque texel')
     if model is not None:
-        uses, face_rows = model_use(model, nbones)
+        uses, face_rows = model_use(model, nbones, strip)
         for f, (u, v) in enumerate(cells):      # a moved frame keeps a texel of margin, the originals' corner none
             if not uses[cells == NATIVE].free(u, v, CELL, CELL):
                 out.append(f'frame {f} at {(u, v)} lies on texels the model uses')
