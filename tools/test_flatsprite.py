@@ -346,6 +346,16 @@ class Agumon(unittest.TestCase):
         self.same_texels(model, tex, merged, F.build_tim(rows, cx, cy, pixels, px, py))
         self.assertEqual(len(model), len(merged))
 
+    def test_frames_stay_off_the_animated_strip(self):
+        """The game copies the lower bands of an animated texture's flame strip over its top band (Saberdramon's wings
+        flashed the frames drawn there): a frame inside the strip is a problem, and stamp moves it out."""
+        self.assertEqual(F.check(self.tex, self.model, self.nb, 56), [])        # 224 texels: the frames at x 224 clear it
+        self.assertTrue(F.check(self.tex, self.model, self.nb, 57))
+        out, model, cells, row, how = F.stamp(self.tex, self.model, self.nb, F.mono(icon()), strip=57)
+        self.assertNotEqual(how, 'its own')
+        self.assertTrue(all(u >= 57 * 4 for u, _ in cells), cells)
+        self.assertEqual(F.check(out, model, self.nb, 57), [])
+
     def test_small_texture_completed(self):
         import species
         tex = self.mmd.alltim_entry(Path(species.ALLTIM).read_bytes(), 121)     # Cherrymon: 2 CLUT rows, 96 rows

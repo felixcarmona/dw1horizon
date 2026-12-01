@@ -1012,6 +1012,14 @@ def needs_authored_flat(s):
         source in flatsprite.FLAT_ICON_ALIASES)
 
 
+def animated_strip(t):
+    """The width (16-bit words) of the flame strip the game animates in species t's texture (content/tables/
+    species-rules.json animatedTexture, MOD_ANIM_TEXTURE), 0 for a species without one."""
+    with open(os.path.join(ROOT, 'content/tables/species-rules.json')) as f:
+        rows = json.load(f)['animatedTexture']
+    return next((r['width'] for r in rows if r['species'] == t), 0)
+
+
 def flat_texture(s, model, nbones, tex):
     """(texture, model, how) with the species' flat sprite, the picture it turns into while flattened
     (tools/flatsprite.py): trusted native frames, else its authored icon in two colours where the model leaves room
@@ -1020,7 +1028,7 @@ def flat_texture(s, model, nbones, tex):
     icon, _ = flatsprite.art(s)
     try:
         tex, model, _, _, how = flatsprite.stamp(tex, model, nbones, flatsprite.mono(icon),
-                                                 keep_native=not needs_authored_flat(s))
+                                                 keep_native=not needs_authored_flat(s), strip=animated_strip(s['id']))
     except flatsprite.NoRoom as e:
         raise SystemExit(f'{s["_path"]}: no room for the flat sprite: {e}')
     return tex, model, how
@@ -2125,7 +2133,7 @@ def build_alltim(out, content=None):
                                           if 'partner_file' in s['model'] else [])
         icon, _ = flatsprite.art(s)
         tex, _, _, _, how = flatsprite.stamp(tex, models, nb, flatsprite.mono(icon),
-                                            keep_native=not needs_authored_flat(s))
+                                            keep_native=not needs_authored_flat(s), strip=animated_strip(t))
         data[t * TEX_SIZE:(t + 1) * TEX_SIZE] = tex
         done[t] = how
     with open(out, 'wb') as f:
@@ -2165,7 +2173,7 @@ def flat_audit(digi, alltim, content=None):
         elif deep:
             models = [species_model(s)[0]] + ([open(resolve_path(s['model']['partner_file']), 'rb').read()]
                                               if 'partner_file' in s['model'] else [])
-        problems = flatsprite.check(tex, models, len(r['bones']))
+        problems = flatsprite.check(tex, models, len(r['bones']), animated_strip(t))
         if needs_authored_flat(s):
             icon, _ = flatsprite.art(s)
             if not flatsprite.matches_art(tex, flatsprite.mono(icon)):
