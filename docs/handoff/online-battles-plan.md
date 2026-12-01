@@ -529,3 +529,20 @@ between two WebSocket clients with the real module as referee and gets 46 ticks 
 Known gaps: the module has one pad (fighter 0's), `Winner()` is a draw until the module reports who is ahead, the hash
 covers module memory while clients will hash their own combat state (the two must be defined together with the game
 overlay), and state correction after a desync is not built (needs the flat state block of Phase 2).
+
+### Phase 1 player side: the queues (2026-12-01)
+
+`tools/player/online_queue.{h,c}` define the mailbox the game keeps in RAM (magic "HZON") with two byte rings of
+frames (game to host, host to game), one writer and one reader each, freestanding so the same file builds into the game.
+The host side finds the mailbox, never trusts the game's indices, and `oq_pump` moves frames between the rings and a
+transport (two callbacks) without losing a frame the transport refused. `test_online_queue.c` (ASan/UBSan, run line in
+its first comment) covers wrap-around, fullness, a damaged ring, find and the pump.
+
+Not done, and why:
+- The real transport (libcurl WebSocket + mbedTLS in the player's CMake): the machine has no libcurl headers and the four
+  platform builds cannot be tried here. The callback shape is what it must fill.
+- The game side (dispatcher in the main exe, the online overlay, determinism independent of camera, language and frame
+  rate, the flat state block, one pad per fighter in the module): Phase 2 is the largest risk and needs emulator traces
+  per change; the main executable's byte and heap budget is nearly spent, so the dispatcher needs a measured place first.
+- Phase 5 (deploy, version gate on, kill switch): the server has the version gate and `-allow-dev` for staging; TLS is
+  `-cert/-key` or a proxy in front.
