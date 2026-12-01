@@ -1745,6 +1745,7 @@ class DigimonRoutine(IntEnum):
     earned_evolution = 12
     rewind_check = 13
     rewind = 14
+    forced_evolution_wide = 15
 
 class anim:
     """Animation slots the engine gives a meaning to (story/core/scene.dws); other slots are numbers: `play(29)`."""

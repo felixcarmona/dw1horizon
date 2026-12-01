@@ -58,8 +58,9 @@ def talk():
 # sideways (never up a stage), for the Mamemon's own fee and odds: 1 in 10 the special form, 5 in 10 the usual one, the rest
 # fails. Every remodel goes one way only: a remodel is an evolution (stat gains, tamer level, care mistakes
 # cleared), so a pair that could go back and forth (MegaSeadramon <-> WaruSeadramon until 2026-12) bought stats with bits
-# without limit. test_guardromon_remodel.py checks that no chain of remodels comes back to where it started. Species past 255 cannot be a partner (pstats holds one byte) and the original engine tests only its own 180 species as the
-# partner, so only those are remodelled; the results may be any id up to 255. The conversation is the
+# without limit. test_guardromon_remodel.py checks that no chain of remodels comes back to where it started. `partner.species` tests any id; routine
+# forced_evolution takes its result from a byte, so these results are ids up to 255 (a result past 255 goes in w61 with
+# routine forced_evolution_wide, which answers in engine.arg whether it started). The conversation is the
 # base game's, with the species test moved into the result.
 t5 = text.s156.sec5
 
