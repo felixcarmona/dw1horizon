@@ -94,6 +94,13 @@ jobs:
           python3 tools/patcher/apk.py apk/Horizon-Play.apk "$RUNNER_TEMP/dummy.bin" "$RUNNER_TEMP/dummy.apk"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify -v "$RUNNER_TEMP/dummy.apk" | grep -q 'v2 scheme (APK Signature Scheme v2): true'
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 4 "$RUNNER_TEMP/dummy.apk"
+      - name: The template is signed with the shared key and aligned for 16 KB pages
+        run: |
+          want=$(python3 -c "import hashlib, json; print(hashlib.sha256(bytes.fromhex(json.load(open('tools/patcher/android-key.json'))['cert'])).hexdigest())")
+          got=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs apk/Horizon-Play.apk | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
+          echo "shared key $want, template signer $got"
+          [ "$want" = "$got" ]
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 4 apk/Horizon-Play.apk
       - uses: actions/upload-artifact@v4
         with:
           name: horizon-play-apk

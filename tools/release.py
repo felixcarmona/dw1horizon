@@ -583,12 +583,13 @@ def pipeline(a, r):
             publish_engine_tree(r, a)
 
 
-def update_assets(r, a, out, version):
+def update_assets(r, a, out, version, new=None):
     """Deltas from the previous release's discs (a.update_from/<key>.bin) to this cut's, then the check.
     <key> is the make-release output key: us, de, eu, ..., jp1 and <base>+<source variant>. Returns the files to upload.
-    The cache is refreshed only when the release is published."""
+    The cache is refreshed only when the release is published.
+    new: the folder make-release kept the output discs in (default out/update-discs)."""
     tool = ROOT / 'tools/update/make_update.py'
-    new = out / 'update-discs'
+    new = new or out / 'update-discs'
     dest = out / 'update'
     manifest = dest / 'horizon-update.txt'
     prev = a.update_from / 'horizon-update.txt'
