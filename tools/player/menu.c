@@ -175,7 +175,7 @@ static const Card *cards(int *n) {
     sc[k++] = volume_card;
     sc[k++] = autopause_card;
     sc[k++] = shot_card;
-    //DIAG sc[k++] = diag_card;
+    sc[k++] = diag_card;
     *n = k; return sc;
   }
   case S_AUTOUPD: *n = 2; return autoupd_cards;

@@ -244,7 +244,71 @@ def test_screenshot():
         check('and the PNG is valid', pw == int(m.group(2)))
 
 
-SECTIONS = [('volume', test_volume), ('autopause', test_autopause), ('screenshot', test_screenshot)]
+# ---- DIAGNOSTICS ----------------------------------------------------------------------------------------------------
+def test_diagnostics():
+    print('DIAGNOSTICS')
+    import socket
+    import zipfile
+    r = subprocess.run([exe, '--diag-selftest'], capture_output=True, text=True, timeout=30)
+    check('the scrubbing and the log ring pass their self-test', r.returncode == 0 and 'all ok' in r.stdout, r.stdout[-300:])
+    # planted names: a fake home and user, so that a leak cannot hide behind a value the test does not know
+    user = 'zorrouser9'
+    home = os.path.join(W, 'fakehome', user)
+    d = os.path.join(home, '.local', 'share', 'Horizon')
+    os.makedirs(d)
+    script, last = menu_script(7, start=500)
+    env = dict(os.environ, HOME=home, USER=user, LOGNAME=user, SDL_AUDIODRIVER='dummy', SDL_VIDEODRIVER='x11')
+    p = subprocess.run(host_cmd(d, ['--frames', str(last + 80), '--press', script]), env=env, capture_output=True, text=True, timeout=180)
+    out = p.stdout + p.stderr
+    m = re.search(r'diagnostics: (\S+) \((\d+) KB\)', out)
+    check('the DIAGNOSTICS card makes a file', bool(m), out[-400:])
+    if not m:
+        return
+    path = m.group(1)
+    check('in the Diagnostics folder of the data folder, with a time stamp', os.path.dirname(path) == os.path.join(d, 'Diagnostics')
+          and re.fullmatch(r'horizon-diagnostics-\d{8}-\d{6}\.zip', os.path.basename(path)), path)
+    z = zipfile.ZipFile(path)
+    check('a valid zip (python zipfile: every checksum)', z.testzip() is None)
+    names = {i.filename: i for i in z.infolist()}
+    print('  entries: ' + ', '.join('%s %d->%d' % (n, i.file_size, i.compress_size) for n, i in names.items()))
+    for want in ('report.txt', 'log.txt', 'main-ram.bin', 'screenshot.png', 'memory-card-1.mcd'):
+        check('it holds ' + want, want in names)
+    check('and the video memory (or the whole snapshot, which holds it)', 'video-ram.bin' in names or 'state.bin' in names)
+    if 'video-ram.bin' in names:
+        check('video memory is 1 MB', names['video-ram.bin'].file_size == 1 << 20, names['video-ram.bin'].file_size)
+    check('main memory is whole and compressed', names['main-ram.bin'].file_size >= 2 << 20
+          and names['main-ram.bin'].compress_size < names['main-ram.bin'].file_size // 2, (names['main-ram.bin'].file_size, names['main-ram.bin'].compress_size))
+    rep = z.read('report.txt').decode()
+    for sec in ('[versions]', '[machine]', '[disc]', '[game state]', '[settings.txt]', '[last log lines]'):
+        check('report.txt has ' + sec, sec in rep)
+    check('the disc is named by checksum and size, not by path', re.search(r'sha-1: [0-9a-f]{40}\nsize: \d+ bytes', rep) is not None, rep[rep.find('[disc]'):][:200])
+    check('free disk space and the graphics are there', re.search(r'free disk space in the data folder: \d+ MB', rep) and 'graphics: ' in rep)
+    check('the last log lines are there', 'started: the first picture' in rep or 'sound:' in rep)
+    from PIL import Image
+    import io
+    im = Image.open(io.BytesIO(z.read('screenshot.png'))); im.load()
+    check('the picture is a valid PNG (%dx%d)' % im.size, im.size[0] > 100)
+    # privacy: nothing personal anywhere in the zip, binary parts included
+    host = socket.gethostname()
+    real_home = os.path.expanduser('~') if os.environ.get('HOME') else ''
+    bad = [user, home, W]
+    if len(host) >= 3:
+        bad.append(host)
+    if len(real_home) > 6 and real_home != '/':
+        bad.append(real_home)
+    leaks = [(n, b) for n in names for b in bad if b.encode() in z.read(n)]
+    check('no home folder, user name, computer name or data folder path in any entry', not leaks, leaks)
+    ips = [n for n in names if n.endswith(('.txt',)) and re.search(rb'\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b', z.read(n))]
+    check('no IP address in the texts', not ips, ips)
+    check('paths are shown relative to the data folder (labels instead)', '<data>' in z.read('log.txt').decode() or '<data>' in rep)
+    shot_keep(path, 'diagnostics-made.zip') if False else None
+    if shots:
+        os.makedirs(shots, exist_ok=True)
+        with open(os.path.join(shots, 'diagnostics-report.txt'), 'w') as f:
+            f.write(rep)
+
+
+SECTIONS = [('volume', test_volume), ('autopause', test_autopause), ('screenshot', test_screenshot), ('diagnostics', test_diagnostics)]
 
 if __name__ == '__main__':
     for name, fn in SECTIONS:

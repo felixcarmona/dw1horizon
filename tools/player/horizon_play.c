@@ -35,6 +35,7 @@
 #include "menu.h"
 #include "quicksave.h"
 #include "zipw.h"
+#include "diag.h"
 #include "update.h"   /* the quick saves use its file helpers on every platform */
 #include <time.h>
 #ifdef __ANDROID__
@@ -42,6 +43,10 @@
 #endif
 #ifdef _WIN32
 #include <windows.h>
+#else
+#include <sys/statvfs.h>
+#include <sys/utsname.h>
+#include <unistd.h>
 #endif
 
 /* fopen with a UTF-8 path (Windows too) */
@@ -161,6 +166,8 @@ static bool quit, paused;
 /* AUTO PAUSE: the window lost the focus (menu_auto_pause); kept apart from `paused` (the app sent away: the game is kept
  * for a resume) so that a lost focus never makes a resume snapshot or ends the run */
 static bool focus_paused;
+static char gl_info[400];        /* the graphics driver, for the diagnostics */
+static char diag_disc[1300], diag_here[1100];   /* the disc's file and the program's folder (the diagnostics hide both) */
 static const char *shot_ppm;     /* --shot-ppm FILE: the SCREENSHOT card also writes the picture it saved, raw (tests) */
 static const char *pause_shot;   /* --pause-shot FILE (tests) */
 static Uint32 fps_since; static int fps_frames;   /* the frame rate shown: since when, and how many frames */
@@ -222,7 +229,11 @@ static FILE *log_file;
 
 static void core_log(enum retro_log_level level, const char *fmt, ...) {
   va_list a;
-  if (log_file && level >= RETRO_LOG_INFO) { va_start(a, fmt); vfprintf(log_file, fmt, a); va_end(a); fflush(log_file); }
+  if (level >= RETRO_LOG_INFO) {
+    char line[512]; va_start(a, fmt); vsnprintf(line, sizeof line, fmt, a); va_end(a);
+    diag_log_add(line);
+    if (log_file) { fputs(line, log_file); fflush(log_file); }
+  }
   if (level < RETRO_LOG_WARN && !getenv("HORIZON_PLAY_DEBUG")) return;
   va_start(a, fmt); vfprintf(stderr, fmt, a); va_end(a);
 }
@@ -231,6 +242,7 @@ static SDL_LogOutputFunction sdl_default_log;
 static void *sdl_default_log_data;
 static void host_log(void *data, int category, SDL_LogPriority priority, const char *msg) {
   (void)data;
+  diag_log_add(msg);
   if (log_file) { fprintf(log_file, "%s\n", msg); fflush(log_file); }
   if (sdl_default_log) sdl_default_log(sdl_default_log_data, category, priority, msg);
 }
@@ -1343,6 +1355,179 @@ static uint8_t *qs_ram_ptr(size_t *n) {
   return core.get_memory_data(RETRO_MEMORY_SYSTEM_RAM);
 }
 
+/* ---- DIAGNOSTICS: one zip with what a bug report needs, and nothing personal ----
+ * report.txt (versions, the machine, the settings, the disc's checksum, where the game stands, the last log lines), the
+ * whole log, the console's main memory and video memory, the picture, and the memory card files. Every text goes through
+ * diag_scrub: the data and program folders, the disc's folder, the home folder, the user and computer names and network
+ * addresses are replaced by labels, so paths read relative to the data folder. */
+static void diag_scrub_setup(void) {
+  diag_scrub_reset();
+  diag_scrub_add(save_dir, "<data>");
+  diag_scrub_add(diag_here, "<program>");
+  diag_scrub_add(system_dir, "<system>");
+  diag_scrub_add(diag_disc, "<disc>");
+  char d[1300]; snprintf(d, sizeof d, "%s", diag_disc);
+  for (char *p = d + strlen(d); p > d; p--) if (*p == '/' || *p == '\\') { *p = 0; break; }
+  if (d[0] && strcmp(d, diag_disc)) diag_scrub_add(d, "<disc folder>");
+  const char *vars[] = {"HOME", "USERPROFILE", "USER", "USERNAME", "LOGNAME"};
+  for (int i = 0; i < 5; i++) {
+    const char *v = getenv(vars[i]);
+    if (!v || strlen(v) < 3) continue;
+    diag_scrub_add(v, i < 2 ? "<home>" : "<user>");
+    const char *slash = strrchr(v, '/'); if (!slash) slash = strrchr(v, '\\');
+    if (slash && i < 2 && strlen(slash + 1) >= 3) diag_scrub_add(slash + 1, "<user>");   /* (the account's folder name) */
+  }
+  char host[256] = "";
+#ifdef _WIN32
+  DWORD hn = sizeof host; GetComputerNameA(host, &hn);
+#else
+  gethostname(host, sizeof host - 1);
+#endif
+  diag_scrub_add(host, "<host>");
+  const char *hs = getenv("HOSTNAME"); if (hs) diag_scrub_add(hs, "<host>");
+  const char *cn = getenv("COMPUTERNAME"); if (cn) diag_scrub_add(cn, "<host>");
+}
+
+static size_t read_whole(const char *path, uint8_t **out, size_t max) {
+  FILE *f = open_utf8(path, "rb");
+  if (!f) return 0;
+  fseek(f, 0, SEEK_END); long n = ftell(f); fseek(f, 0, SEEK_SET);
+  size_t skip = 0;
+  if (n < 0) { fclose(f); return 0; }
+  if ((size_t)n > max) { skip = (size_t)n - max; fseek(f, (long)skip, SEEK_SET); n = (long)max; }   /* the end of a long file */
+  *out = malloc((size_t)n + 1);
+  size_t got = *out ? fread(*out, 1, (size_t)n, f) : 0;
+  fclose(f);
+  return got;
+}
+
+static void report_cpu(char *out, size_t n) {
+  out[0] = 0;
+  FILE *f = fopen("/proc/cpuinfo", "r");
+  char line[256];
+  while (f && fgets(line, sizeof line, f)) {
+    if (!strncmp(line, "model name", 10) || !strncmp(line, "Hardware", 8)) {
+      char *c = strchr(line, ':');
+      if (c) { c++; while (*c == ' ') c++; c[strcspn(c, "\r\n")] = 0; snprintf(out, n, "%s", c); break; }
+    }
+  }
+  if (f) fclose(f);
+}
+
+static long long free_disk_mb(void) {
+#ifdef _WIN32
+  ULARGE_INTEGER avail, total, free_;
+  if (GetDiskFreeSpaceExA(save_dir, &avail, &total, &free_)) return (long long)(avail.QuadPart >> 20);
+  return -1;
+#else
+  struct statvfs sv;
+  if (statvfs(save_dir, &sv) == 0) return (long long)((unsigned long long)sv.f_bavail * sv.f_frsize >> 20);
+  return -1;
+#endif
+}
+
+static void do_diagnostics(void) {
+  char *rep = malloc(400 * 1024);
+  if (!rep) { menu_file_result(false, "COULD NOT SAVE", "NOT ENOUGH MEMORY", "", ""); return; }
+  size_t o = 0;
+#define R(...) do { if (o < 380 * 1024) o += (size_t)snprintf(rep + o, 400 * 1024 - o, __VA_ARGS__); } while (0)
+  char st[32]; stamp_now(st, sizeof st);
+  R("Horizon Play diagnostics\n");
+  R("made: %s (local time of this computer)\ndata folder: %s (every path in this report is shown relative to it)\n\n", st, save_dir);
+  R("[versions]\nplayer: %s\n", HORIZON_VERSION);
+#ifdef HORIZON_UPDATER
+  { UpdBgStatus bs; upd_bg_status(&bs); R("latest release known: %s\n",
+#if !defined(__ANDROID__) && defined(HORIZON_REPOSITORY)
+    latest_tag[0] ? latest_tag : "none newer");
+#else
+    "not checked");
+#endif
+    R("update download: state %d, %lld of %lld bytes, release %s\n", (int)bs.state, (long long)bs.done, (long long)bs.total, bs.tag[0] ? bs.tag : "-"); }
+#elif defined(__ANDROID__)
+  { bool ready; int percent; android_bg_state(&ready, &percent); R("update download: ready %d, percent %d\n", ready, percent); }
+#endif
+  R("runtime build: %s\n", qs_core_hash[0] ? qs_core_hash : "not known yet");
+  R("\n[machine]\nplatform: %s\n", SDL_GetPlatform());
+#ifndef _WIN32
+  { struct utsname u; if (uname(&u) == 0) R("system: %s %s %s\n", u.sysname, u.release, u.machine); }   /* (no node name) */
+#endif
+#ifdef __ANDROID__
+  R("android api level: %d\n", SDL_GetAndroidSDKVersion());
+#endif
+  { char cpu[160]; report_cpu(cpu, sizeof cpu); R("cpu: %s (%d threads)\n", cpu[0] ? cpu : "not known", SDL_GetCPUCount()); }
+  R("memory: %d MB\n", SDL_GetSystemRAM());
+  R("graphics: %s\n", gl_info[0] ? gl_info : "not known");
+  R("free disk space in the data folder: %lld MB\n", free_disk_mb());
+  int ww, wh; SDL_GL_GetDrawableSize(window, &ww, &wh);
+  R("window: %dx%d, picture %ux%u, game frames %lld\n", ww, wh, frame_w, frame_h, core_frames);
+  R("\n[disc]\n");
+  { int64_t sz = embedded_size;
+    if (!sz && diag_disc[0]) { char bin[1300]; if (upd_cue_bin(diag_disc, bin, sizeof bin) == 0) sz = upd_file_size(bin); }
+    R("sha-1: %s\nsize: %lld bytes\n", SDL_AtomicGet(&qs_ready) && qs_disc[0] ? qs_disc : "not computed yet", (long long)sz); }
+  R("\n[game state] (read at the American disc's addresses; another disc may show other numbers)\n");
+  { size_t rn; uint8_t *ram = game_started ? qs_ram_ptr(&rn) : NULL;
+    if (ram && rn > 0x1557AC) {
+      R("screen: %u\npartner species: %u\nplay time: %u:%02u\n", ram[0x134DA8], (unsigned)(ram[0x1557A8] | ram[0x1557A9] << 8),
+        (unsigned)(ram[0x134EFE] | ram[0x134EFF] << 8), (unsigned)(ram[0x134EFC] | ram[0x134EFD] << 8));
+    } else R("the game has not started\n"); }
+  R("\n[settings.txt]\n");
+  { char sp[1300]; snprintf(sp, sizeof sp, "%s/settings.txt", save_dir); uint8_t *b = NULL; size_t n = read_whole(sp, &b, 4096);
+    if (n) { b[n] = 0; R("%s", (char *)b); } else R("(none: the defaults)\n"); free(b); }
+  R("\n[in use]\nresolution scale %d, game speed %d, volume %d, auto pause %d, auto update %d\n", menu_scale, menu_speed, menu_volume, menu_auto_pause, menu_auto_update);
+  R("\n[last log lines]\n");
+  { char *tail = malloc(160 * 1024); if (tail) { diag_log_tail(tail, 160 * 1024, 400); R("%s", tail); free(tail); } }
+#undef R
+  diag_scrub_setup();
+  size_t rep_n; char *rep_s = diag_scrub(rep, o, &rep_n);
+  free(rep);
+  char dir[1300], name[96], path[1500];
+  snprintf(dir, sizeof dir, "%s/Diagnostics", save_dir);
+  snprintf(name, sizeof name, "horizon-diagnostics-%s.zip", st);
+  snprintf(path, sizeof path, "%s/%s", dir, name);
+  bool ok = rep_s && upd_make_dir(dir) == 0;
+  ZipW *z = ok ? zw_open(path) : NULL;
+  ok = z != NULL;
+  long long when = (long long)time(NULL);
+  if (ok) {
+    zw_add(z, "report.txt", rep_s, rep_n, 1, when);
+    char lp[1300]; snprintf(lp, sizeof lp, "%s/horizon-play.log", save_dir);
+    uint8_t *lb = NULL; size_t ln = read_whole(lp, &lb, 2u << 20);
+    if (ln) { size_t sn; char *ls = diag_scrub((char *)lb, ln, &sn); if (ls) { zw_add(z, "log.txt", ls, sn, 1, when); free(ls); } }
+    free(lb);
+    size_t rn = 0; uint8_t *ram = qs_ram_ptr(&rn);
+    if (ram && rn) zw_add(z, "main-ram.bin", ram, rn, 1, when);   /* (the console's own memory: no host strings) */
+    size_t vn = core.get_memory_size ? core.get_memory_size(RETRO_MEMORY_VIDEO_RAM) : 0;
+    uint8_t *vram = vn ? core.get_memory_data(RETRO_MEMORY_VIDEO_RAM) : NULL;
+    if (vram && vn) zw_add(z, "video-ram.bin", vram, vn, 1, when);
+    else if (core.serialize && core.serialize_size) {   /* no direct view of the video memory: the whole snapshot holds it */
+      size_t sn = core.serialize_size(); void *sb = sn ? malloc(sn) : NULL;
+      if (sb && core.serialize(sb, sn)) { diag_scrub_binary(sb, sn); zw_add(z, "state.bin", sb, sn, 1, when); }
+      free(sb);
+    }
+    uint8_t *prgb = NULL, *png = NULL; int pw = 0, ph = 0;
+    if (grab_picture(&prgb, &pw, &ph)) { size_t pn = zw_png_rgb(prgb, pw, ph, &png); if (pn) zw_add(z, "screenshot.png", png, pn, 0, when); free(png); free(prgb); }
+    card_write(true);
+    for (int c = 1; c <= 2; c++) {
+      char cp[1300], en[96]; snprintf(cp, sizeof cp, "%s/duckstation_shared_card_%d.mcd", save_dir, c);
+      uint8_t *cb = NULL; size_t cn = read_whole(cp, &cb, 1u << 20);
+      if (cn) { snprintf(en, sizeof en, "memory-card-%d.mcd", c); zw_add(z, en, cb, cn, 1, when); }
+      free(cb);
+    }
+    ok = zw_close(z) == 0;
+  }
+  free(rep_s);
+  if (!ok) { remove(path); SDL_Log("diagnostics: cannot write %s", path); menu_file_result(false, "COULD NOT SAVE", "THE DIAGNOSTICS FILE WAS NOT WRITTEN", "", ""); return; }
+  SDL_Log("diagnostics: %s (%lld KB)", path, (long long)upd_file_size(path) / 1024);
+  char l2[200], l3[200] = "";
+  snprintf(l2, sizeof l2, "Diagnostics/%s", name);
+  if (export_outside(path, false, name, "application/zip")) snprintf(l3, sizeof l3, "ALSO IN DOCUMENTS/Digimon World Horizon");
+#ifdef __ANDROID__
+  else snprintf(l3, sizeof l3, "NOT COPIED TO DOCUMENTS");
+#endif
+  menu_file_result(true, "DIAGNOSTICS SAVED", "IN THE DATA FOLDER - SEND THIS FILE WITH YOUR REPORT", l2, l3);
+}
+
+
 /* the mailbox's words, or NULL when this game has none (an older disc) */
 static uint32_t *qs_mailbox(void) {
   size_t n; uint8_t *ram = qs_ram_ptr(&n);
@@ -1595,6 +1780,7 @@ static int audio_selftest(void) {
 
 int main(int argc, char **argv) {
   if (argc == 2 && !strcmp(argv[1], "--audio-selftest")) return audio_selftest();
+  if (argc == 2 && !strcmp(argv[1], "--diag-selftest")) return diag_selftest();
   if (argc == 3 && !strcmp(argv[1], "--quicksave-selftest")) return qs_selftest(argv[2]);
   if (argc == 4 && !strcmp(argv[1], "--unpack")) return unpack_setup(argv[2], argv[3]);
 #ifdef HORIZON_UPDATER
@@ -1701,6 +1887,7 @@ int main(int argc, char **argv) {
     if (f) fclose(f);
   }
   SDL_LogGetOutputFunction(&sdl_default_log, &sdl_default_log_data);
+  diag_init();
   SDL_LogSetOutputFunction(host_log, NULL);
 
   /* the disc: the one given (and remembered), else the one played last time */
@@ -1779,7 +1966,10 @@ int main(int argc, char **argv) {
   if (!overlay_init()) SDL_Log("no touch pad: its drawing could not be set up");
   SDL_GL_SetSwapInterval(1);
   { typedef const GLubyte *(APIENTRY *p_GetString)(GLenum); p_GetString gs = (p_GetString)SDL_GL_GetProcAddress("glGetString");
-    if (gs) SDL_Log("OpenGL: %s / %s", (const char *)gs(GL_VERSION), (const char *)gs(GL_RENDERER)); }
+    if (gs) {
+      snprintf(gl_info, sizeof gl_info, "%s / %s / %s", (const char *)gs(GL_VENDOR), (const char *)gs(GL_RENDERER), (const char *)gs(GL_VERSION));
+      SDL_Log("OpenGL: %s / %s", (const char *)gs(GL_VERSION), (const char *)gs(GL_RENDERER));
+    } }
 
   /* fixed settings: the reason this program exists */
 #ifdef __ANDROID__
@@ -1843,6 +2033,8 @@ int main(int argc, char **argv) {
   qs_set_dir(save_dir);
   if (!load_core(core_path)) { fail("Horizon", "The emulator library is missing next to the program."); return 1; }
   qs_start_ident(disc, core_path);
+  snprintf(diag_disc, sizeof diag_disc, "%s", disc ? disc : "");
+  snprintf(diag_here, sizeof diag_here, "%s", here);
   core.set_environment(environment);
   core.init();
   core.set_video_refresh(video_refresh);
@@ -1985,6 +2177,7 @@ int main(int argc, char **argv) {
           settings_scale = menu_scale; settings_save();
         }
         else if (a == MENU_SCREENSHOT) do_screenshot();
+        else if (a == MENU_DIAG) do_diagnostics();
         else if (a == MENU_TOUCHPAD || a == MENU_SPEED || a == MENU_VOLUME || a == MENU_AUTOPAUSE) settings_save();
         else if (a == MENU_WIDE) { settings_wide = menu_wide; settings_save(); }   /* from the next start */
         else if (a == MENU_AUTOUPDATE) {
