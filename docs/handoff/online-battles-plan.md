@@ -470,3 +470,8 @@ What this does not show, and Phase 1 must cover:
 - Time limit (`PSTAT_BATTLE_TIME_LIMIT`) and the timed-out exit are not run; the rest of `BTL_battleMain` (intro,
   `BTL_initializeCombat`, clean-up) is not run: the server starts from a state, not from the intro.
 - Cost: still 2.3 MB of touched memory per match and about 1 ms a tick at -O0; many instances and wazero are untested.
+
+Second fight (the earlier `battle2` state, a different opening of the same matchup: the partner against the 700 HP
+enemy, which ends at the first hit of the finisher): 46 ticks match from the dump at tick 2 and the end is reported on
+the tick where the reference stops. So two fights agree; both use the same two Digimon, so a different species, another
+set of moves and a state taken in another place remain Phase 1 tests (each needs a new emulator state).
