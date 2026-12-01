@@ -403,11 +403,11 @@ def main():
     time.sleep(0.5)
     key('Escape')   # the menu
     time.sleep(0.5)
-    key('Down', 'Down', 'Down'); key('Return')   # SETTINGS (4th card)
+    key('Down', 'Down', 'Down', 'Down'); key('Return')   # SETTINGS (5th card: after RESUME, CONTROLS, MEMORY CARD, QUICK SAVES)
     time.sleep(0.5)
     shot('4-settings-with-auto-update.png')
-    # the cards: resolution, aspect ratio, (touch cards only with a touch screen), AUTO UPDATE last
-    key('Right', 'Right'); key('Return')
+    # the cards: resolution, aspect ratio, game speed, (touch cards only with a touch screen), AUTO UPDATE last
+    key('Right', 'Right', 'Right'); key('Return')
     time.sleep(0.5)
     shot('5-auto-update-screen.png')
     key('Right'); key('Return')   # NO
