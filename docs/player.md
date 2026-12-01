@@ -335,7 +335,7 @@ it was made, the date and time, and the version.
   it for a fresh save image, which the game builds with its card-save code, but only when the player is free (no battle,
   no dialogue, no menu); otherwise the slot keeps the last image the player took in such a moment (asked every minute or so
   while playing, with no menu open). The snapshot is taken first, so the slot keeps its exact moment.
-- A slot from another version asks OLDER VERSION: LOAD AS BEST IT CAN. YES puts the game's own copy through the game's
+- A slot from another version asks LOAD SLOT N ANYWAY? (the slot's line still says OLDER VERSION). YES puts the game's own copy through the game's
   card-load code, which brings the map, the tamer's place, the partner, the money and the stats back as that version
   stores them (what this version no longer has is dropped). If the game is not free then (a battle, a dialogue), the
   screen says NOT NOW and nothing changes. A slot with no image still says THIS QUICK SAVE IS FROM AN OLDER VERSION.

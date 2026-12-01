@@ -1199,10 +1199,18 @@ static uint32_t *qs_mailbox(void) {
 }
 static uint8_t *qs_mb_image(uint32_t *mb) { size_t n; uint8_t *ram = qs_ram_ptr(&n); return ram ? ram + (mb[3] & 0x1FFFFF) : NULL; }
 
+/* (tests) a value written into RAM before every frame: --qs-script hold:ADDR=VALUE (a game state forced), poke: once */
+static int qs_hold_n; static unsigned qs_hold_a, qs_hold_v;
+static void qs_apply_hold(void) {
+  size_t rn; uint8_t *r = qs_hold_n ? qs_ram_ptr(&rn) : NULL;
+  if (r && (qs_hold_a & 0x1FFFFF) + qs_hold_n <= rn) memcpy(r + (qs_hold_a & 0x1FFFFF), &qs_hold_v, (size_t)qs_hold_n);
+}
+
 /* one console frame, with no buttons and no sound (the request's frames pass unseen) */
 static void qs_quiet_frame(void) {
   uint16_t a = pad_bits, b = pad2_bits; bool m = audio_muted;
   pad_bits = pad2_bits = 0; audio_muted = true;
+  qs_apply_hold();
   core.run(); core_frames++;
   pad_bits = a; pad2_bits = b; audio_muted = m;
 }
@@ -1212,7 +1220,7 @@ static bool qs_service(uint32_t *mb, uint32_t req, int max, uint32_t *res) {
   mb[2] = 0; mb[1] = req;
   for (int i = 0; i < max; i++) {
     qs_quiet_frame();
-    if (mb[1] == 0) { *res = mb[2]; return true; }
+    if (mb[1] == 0) { *res = mb[2]; SDL_Log("quick save: the game answered request %u with %u after %d frames", req, *res, i + 1); return true; }
   }
   mb[1] = 0;
   return false;
@@ -1228,7 +1236,7 @@ static void qs_roll_tick(void) {
   if (qs_roll_pending) {
     if (mb[1] == 0) {
       qs_roll_pending = false;
-      if (mb[2] == 1) { uint8_t *im = qs_mb_image(mb); if (im) { memcpy(qs_last_blob, im, QS_BLOB_BYTES); qs_last_blob_ok = true; SDL_Log("quick save: rolling copy taken"); } qs_roll_wait = 3600; }
+      if (mb[2] == 1) { uint8_t *im = qs_mb_image(mb); if (im) { memcpy(qs_last_blob, im, QS_BLOB_BYTES); qs_last_blob_ok = true; SDL_Log("quick save: rolling copy taken"); } qs_roll_wait = 7200; }
       else qs_roll_wait = 120;
     } else if (++qs_roll_since > 300) { mb[1] = 0; qs_roll_pending = false; qs_roll_wait = 600; }
     return;
@@ -1237,7 +1245,7 @@ static void qs_roll_tick(void) {
   mb[2] = 0; mb[1] = 1; qs_roll_pending = true; qs_roll_since = 0;
 }
 
-static void core_step(void) { core.run(); core_frames++; qs_roll_tick(); }
+static void core_step(void) { qs_apply_hold(); core.run(); core_frames++; qs_roll_tick(); }
 
 /* the snapshot back in the machine, the memory card left as it is now */
 static bool qs_restore(const void *buf, size_t n) {
@@ -1336,8 +1344,15 @@ static void qs_script_tick(int frame) {
     else if (!strcmp(op, "load")) SDL_Log("script: load %d -> %d", slot + 1, qs_do_load(slot));
     else if (!strcmp(op, "delete")) SDL_Log("script: delete %d -> %d", slot + 1, qs_delete(slot));
     else if (!strcmp(op, "dump")) qs_ram_dump(arg);
-    else if (!strcmp(op, "poke")) { unsigned a, v; if (sscanf(arg, "%x=%x", &a, &v) == 2) { size_t rn; uint8_t *r = qs_ram_ptr(&rn); if (r && (a & 0x1FFFFF) + 4 <= rn) memcpy(r + (a & 0x1FFFFF), &v, 4); } }
-    else if (!strcmp(op, "mailbox")) { uint32_t *mb = qs_mailbox(); SDL_Log("script: mailbox %s at %08x save image %08x, rolling copy %s", mb ? "found" : "NOT found", mb ? 0x80000000u + qs_mb_off : 0, mb ? mb[3] : 0, qs_last_blob_ok ? "yes" : "no"); }
+    else if (!strcmp(op, "poke") || !strcmp(op, "hold")) {   /* ADDR=VALUE: 2 digits a byte, 4 a half word, 8 a word; hold: again before every frame */
+      unsigned a, v; char vs[16];
+      if (sscanf(arg, "%x=%15s", &a, vs) == 2 && sscanf(vs, "%x", &v) == 1) {
+        qs_hold_n = (int)strlen(vs) <= 2 ? 1 : (int)strlen(vs) <= 4 ? 2 : 4; qs_hold_a = a; qs_hold_v = v;
+        qs_apply_hold();
+        if (op[0] == 'p') qs_hold_n = 0;
+      } else qs_hold_n = 0;
+    }
+    else if (!strcmp(op, "mailbox")) { uint32_t *mb = qs_mailbox(); SDL_Log("script: mailbox %s at %08x save image %08x, rolling copy %s, words %u %u, pending %d wait %u since %u", mb ? "found" : "NOT found", mb ? 0x80000000u + qs_mb_off : 0, mb ? mb[3] : 0, qs_last_blob_ok ? "yes" : "no", mb ? mb[1] : 0, mb ? mb[2] : 0, qs_roll_pending, qs_roll_wait, qs_roll_since); }
     else if (!strcmp(op, "shot")) snprintf(qs_shot, sizeof qs_shot, "%s", arg);
   }
 }

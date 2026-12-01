@@ -686,7 +686,7 @@ static void draw_qs_slot(int ww, int wh) {
   float s = S(ww, wh);
   int i = menu_qs_slot;
   char l1[40], l2[48], title[48];
-  if (screen == S_QSASK && qs_ask == 2) snprintf(title, sizeof title, "LOAD SLOT %d AS BEST IT CAN?", i + 1);
+  if (screen == S_QSASK && qs_ask == 2) snprintf(title, sizeof title, "LOAD SLOT %d ANYWAY?", i + 1);
   else if (screen == S_QSASK) snprintf(title, sizeof title, "%s SLOT %d?", qs_ask ? "DELETE" : "OVERWRITE", i + 1);
   else snprintf(title, sizeof title, "SLOT %d", i + 1);
   overlay_string(title, ww / 2.0f, wh * 0.1f, 0.05f * s, ww * 0.9f, 1.1f, 1);
