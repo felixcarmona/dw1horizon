@@ -8,8 +8,9 @@
   "droppable": 1,
   "unk": 0,
   "effect": {
-    "energy": 30,
-    "happiness": 50,
-    "weight": 3
+    "energy": 12,
+    "weight": 2,
+    "happiness": 15,
+    "discipline": 15
   }
 }

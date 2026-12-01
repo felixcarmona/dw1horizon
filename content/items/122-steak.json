@@ -8,7 +8,8 @@
   "droppable": 1,
   "unk": 0,
   "effect": {
-    "energy": 32,
+    "energy": 72,
+    "weight": 5,
     "healHP": 1000,
     "sickChance": 20
   }

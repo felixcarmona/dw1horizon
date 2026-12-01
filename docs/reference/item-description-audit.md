@@ -40,8 +40,8 @@ Corrections and clarifications:
 - 55, 60, 61: distinguish restoration from permanent maximum gains and give the
   amounts; already precise translations retain their wording.
 - 67–70, 122: expose sickness or its risk, and the lifetime gain for Digiseabass
-  and Chain Melon. Moldy Meat's 100/100 sickness chance is certain. Other chances
-  are 20%, 30%, 5% and 20% respectively.
+  and Chain Melon. Moldy Meat has a 30% chance. Other chances
+  are 20%, 5% and 20% respectively (Chain Melon has none). Updated 2026-12-01 with the food rebalance (45, 48, 52-61, 67-70).
 - 83: remove the false Thundermon evolution claim. The current data supplies
   target zero, not Thundermon; this audit does not change that effect.
 
