@@ -45,9 +45,9 @@ def section(path):
 
 
 def pack():
-    from tools.languages import CODES
+    from tools.languages import ENGINE      # a section per MOD_LANG, drafts included (English art until theirs exists)
     out = b''
-    for lang in CODES:
+    for lang in ENGINE:
         path = os.path.join(ART, lang + '.png')
         out += section(path if os.path.isfile(path) else os.path.join(ART, 'en.png'))
     return out

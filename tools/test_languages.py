@@ -150,8 +150,8 @@ class Languages(unittest.TestCase):
                     self.assertEqual(bytes(ram), target)
 
     def test_every_language_transition(self):
-        from tools.languages import CODES
-        n = len(CODES)
+        from tools.languages import ENGINE
+        n = len(ENGINE)
         images = [bytes((i if j % n == i else j % 3) for j in range(64)) for i in range(n)]
         patches = all_language_runs(images, 0x80010000, gap=0)
         for source in images:
@@ -301,15 +301,16 @@ class Languages(unittest.TestCase):
 
     def test_tenth_language_is_appended_in_every_ordered_list(self):
         from tools import cup_banners
-        from tools.languages import CODES, COLUMNS, DRAFTS, PATCHES, PREFIXES
+        from tools.languages import CODES, COLUMNS, DRAFTS, ENGINE, PATCHES, PREFIXES
         # saves keep the language index (main_menu.c d[7]) and the cup banner slots follow include/dw/lang.h
-        self.assertEqual(CODES.index('id'), 9)
+        self.assertEqual(ENGINE.index('id'), 9)
+        self.assertEqual(ENGINE[:len(CODES)], CODES)
+        self.assertEqual(set(DRAFTS) & set(CODES), set())
         self.assertEqual(PATCHES['id'], 'LANGID.BIN')
-        self.assertEqual(cup_banners.LANGUAGES, list(CODES))
-        self.assertEqual(len(set(PATCHES.values())), len(CODES))
-        self.assertEqual(sorted(COLUMNS.values()), list(range(1, len(CODES) + 1)))
-        self.assertEqual(len(set(PREFIXES.values())), len(CODES) - 1)       # en and es share LE
-        self.assertEqual(set(DRAFTS) - set(CODES), set())
+        self.assertEqual(cup_banners.LANGUAGES, list(ENGINE))
+        self.assertEqual(len(set(PATCHES.values())), len(ENGINE))
+        self.assertEqual(sorted(COLUMNS.values()), list(range(1, len(ENGINE) + 1)))
+        self.assertEqual(len(set(PREFIXES.values())), len(ENGINE) - 1)       # en and es share LE
         self.assertEqual(selected({'LANGS': 'id,en'}), ('en', 'id'))
         patch = (ROOT / 'mods/patches/Indonesian-as-the-tenth-language.patch').read_text()
         self.assertIn('+#define MOD_LANG_ID\t9\n+#define MOD_LANGS\t10\n', patch)
