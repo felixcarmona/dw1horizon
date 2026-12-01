@@ -1,0 +1,76 @@
+{
+ "s122.sec5.u0": "Ahh, kamu menyelamatkanku!",
+ "s122.sec5.u1": "Jadi kamu yang tadi terjebak.",
+ "s122.sec5.u2": "Tapi ini kebetulan yang bagus.",
+ "s122.sec5.u3": "Apanya?",
+ "s122.sec5.u4": "Aku sedang menuju kotamu, untuk memanfaatkan bakatku!",
+ "s122.sec5.u5": "Eh... bakat apa?",
+ "s122.sec5.u6": "Aduh, kamu tak kenal aku? Di antara Digimon aku terkenal tahu segalanya!",
+ "s122.sec5.u7": "Hm. Belum pernah dengar.",
+ "s122.sec5.u8": "Nah, aku pergi ke kota dulu.",
+ "s122.sec5.u9": "......Apa orang ini bakal berguna?",
+ "s122.sec5.u10": "Selamat tinggal!",
+ "s122.sec5.u11": "Shellmon bergabung dengan kota!",
+ "s122.sec6.u0": "Apa aku menghalangi?",
+ "s123.sec5.u0": "Hrrraaaah!",
+ "s123.sec6.u0": "Haaaaaah!",
+ "s123.sec7.u0": "Kyeeeeh!",
+ "s123.sec51.u0": [
+  [
+   "Dari semua yang kita dengar,",
+   "sepertinya ini jalan tempat para",
+   "bandit itu muncul..."
+  ],
+  [
+   "Baik. Ayo,",
+   "{color 10}{partner}{color 1}."
+  ]
+ ],
+ "s123.sec51.u1": "Yahoooooo!",
+ "s123.sec51.u2": "Gwahahaha!",
+ "s123.sec51.u3": "Whoopeee!",
+ "s123.sec51.u4": "Nuhahaha, menyerah dan serahkan barangmu! Atau kalian terluka!",
+ "s123.sec51.u5": "Kalianlah yang harus menyerah!",
+ "s123.sec51.u6": "Hah?! Kalian bocah ini...",
+ "s123.sec51.u7": "Jangan-jangan...",
+ "s123.sec51.u8": "B-bos, bagaimana ini?!",
+ "s123.sec51.u9": "Jangan berisik! Kita lebih banyak dan lebih kuat. Hajar mereka!",
+ "s123.sec51.u10": "Grrr... K-kalian akan menyesal!",
+ "s123.sec51.u11": "Lihat mereka lari! Tapi mereka tak akan muncul di sekitar sini untuk sementara.",
+ "s123.sec81.m0.o0": "Mode Ogre: ON",
+ "s123.sec81.m0.o1": "Mode Ogre: OFF",
+ "s123.sec81.u0": [
+  "Timur: Lift",
+  "Barat: Bahaya! Awas tebing"
+ ],
+ "s123.sec82.u0": "Awas batu jatuh!!",
+ "s124.sec51.u0": "Hmmm.",
+ "s124.sec51.u1": "Sepertinya sarang burung atau semacamnya. Menurutmu?",
+ "s124.sec51.u2": "Hm? Ada suara...?",
+ "s124.sec51.u3": "Lumayan, Nak.",
+ "s124.sec51.u4": "Jadi ini sarangmu.",
+ "s124.sec51.u5": "Heh... seperti yang kamu lihat.",
+ "s124.sec51.u6": "Maaf masuk tanpa izin.",
+ "s124.sec51.u7": "Heh... tak usah dipikirkan.",
+ "s124.sec51.u8": "?",
+ "s124.sec51.u9": "Aku sudah mendengar tentangmu.",
+ "s124.sec51.u10": "...Orang membicarakanku?",
+ "s124.sec51.u11": "Kamu mungkin satu-satunya manusia di pulau ini sekarang.",
+ "s124.sec51.u12": "Sekarang...? Apa dulu ada orang lain di sini?",
+ "s124.sec51.u13": "Heh... Kamu tak mengajakku ke kota?",
+ "s124.sec51.u14": "Hah? Oh, eh, iya. Mau ikut ke kota?",
+ "s124.sec51.u15": "OK. Kalau begitu mari kita mulai pekerjaan pertamaku. Berpeganglah padaku.",
+ "s124.sec51.u16": "Birdramon bergabung dengan kota!",
+ "s124.sec81.m0.o0": "Tekan tombol Turun 1",
+ "s124.sec81.m0.o1": "Tekan tombol Turun 2",
+ "s124.sec81.m0.o2": "Jangan naik",
+ "s124.sec81.u0": "Lift",
+ "s124.sec81.u1": [
+  [
+   "Hah?"
+  ],
+  [
+   "Tidak bisa, tak terjadi apa-apa."
+  ]
+ ]
+}

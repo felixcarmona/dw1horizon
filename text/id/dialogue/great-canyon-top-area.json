@@ -1,0 +1,73 @@
+{
+ "s037.sec5.u0": "Kudorong kamu sampai jatuh!",
+ "s037.sec6.u0": "J-jangan dorong!",
+ "s037.sec7.u0": "Tempat tinggi benar-benar menenangkanku!",
+ "s037.sec8.u0": "Nanti jatuh! Bahaya!",
+ "s037.sec9.u0": "Jangan di sini, hentikan!",
+ "s037.sec10.u0": "Berkelahi itu tak ada gunanya...",
+ "s037.sec81.m0.o0": "Tekan tombol Turun",
+ "s037.sec81.m0.o1": "Jangan naik",
+ "s037.sec81.u0": "Lift",
+ "s037.sec81.u1": "...Tak terjadi apa-apa. Percuma.",
+ "s038.sec5.u0": "B-bisakah tidak usah?",
+ "s038.sec6.u0": "Shuhaa, shuhaa!",
+ "s038.sec7.u0": "Shh, shh!",
+ "s038.sec8.u0": "Akan kukerahkan seluruh tenagaku!",
+ "s038.sec9.u0": "Kamu bicara apa sih?",
+ "s038.sec81.u0": "Barat Laut: Freezeland",
+ "s038.sec82.m0.o0": "Tekan tombol Naik",
+ "s038.sec82.m0.o1": "Tekan tombol Turun",
+ "s038.sec82.m0.o2": "Jangan naik",
+ "s038.sec82.u0": "Lift",
+ "s038.sec82.u1": [
+  [
+   "Hah?"
+  ],
+  [
+   "Tidak bisa, tak terjadi apa-apa."
+  ]
+ ],
+ "s043.sec5.u0": "Hrrraaaah!",
+ "s043.sec6.u0": "Haaaaaah!",
+ "s043.sec7.u0": "Kyeeeeh!",
+ "s043.sec51.u0": [
+  [
+   "Dari semua yang kita",
+   "dengar, ini sepertinya jalan",
+   "tempat para bandit muncul..."
+  ],
+  [
+   "Baiklah. Ayo,",
+   "{color 10}{partner}{color 1}."
+  ]
+ ],
+ "s043.sec51.u1": "Yahoooooo!",
+ "s043.sec51.u2": "Gwahahaha!",
+ "s043.sec51.u3": "Whoopeee!",
+ "s043.sec51.u4": "Nuhahaha, menyerahlah dan tinggalkan barangmu! Atau kamu terluka!",
+ "s043.sec51.u5": "Kalianlah yang harus menyerah!",
+ "s043.sec51.u6": "Hah?! Kalian bocah-bocah ini...",
+ "s043.sec51.u7": "Jangan bilang...",
+ "s043.sec51.u8": "B-bos, bagaimana ini?!",
+ "s043.sec51.u9": "Jangan berisik! Kita lebih banyak dan lebih kuat. Hajar mereka!",
+ "s043.sec51.u10": "Grrr... K-kalian akan menyesal!",
+ "s043.sec51.u11": "Lihat mereka lari! Tapi mereka tak akan muncul di sekitar sini untuk sementara.",
+ "s043.sec53.u0": "Hm?",
+ "s043.sec53.u1": "Tadi tanahnya bergerak? ...Pasti cuma perasaanku.",
+ "s043.sec53.u2": "Apa! Tidak mungkin...",
+ "s043.sec53.u3": [
+  "{color 6}{player}{color 1}",
+  "W-whoaaaaaa!"
+ ],
+ "s043.sec81.m0.o0": "Mode Ogre: NYALA",
+ "s043.sec81.m0.o1": "Mode Ogre: MATI",
+ "s043.sec81.u0": [
+  "Timur: Lift",
+  "Barat: Bahaya! Awas jurang"
+ ],
+ "s043.sec82.u0": "Awas batu berjatuhan!!",
+ "s044.sec5.u0": "Kuhajar kamu sampai tumbang!",
+ "s044.sec6.u0": "Tolong jangan keras-keras padaku.",
+ "s044.sec7.u0": "Sekali kubidik mangsaku, tak akan lolos.",
+ "s044.sec8.u0": "Heh... sudah berakhir."
+}

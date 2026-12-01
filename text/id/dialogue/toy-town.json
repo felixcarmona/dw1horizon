@@ -1,0 +1,38 @@
+{
+ "s138.sec5.m0.o0": "Berikan",
+ "s138.sec5.m0.o1": "Jangan berikan",
+ "s138.sec5.u0": "Aku kolektor kartu Digimon. Kalau kamu memberiku satu set tiga kartu, Hagurumon, ToyAgumon, dan WaruMonzaemon, akan kuberi sesuatu yang bagus.",
+ "s138.sec5.u1": "Maaf, aku tidak punya.",
+ "s138.sec5.u2": "Kalau begitu, ini. Sebuah {color 6}Love Bandage{color 1}.",
+ "s138.sec5.u3": "Bawaanmu terlalu banyak, ya.",
+ "s138.sec6.u0": "Sudah coba curling? Kalau kamu bisa dapat 10 sempurna di situ, kamu benar-benar hebat.",
+ "s138.sec7.u0": [
+  [
+   "Entah ini ada hubungannya atau tidak,",
+   "tapi akan kuajarkan beberapa trik",
+   "memancing."
+  ],
+  [
+   "Pertama, pancingnya. Pancing bagus",
+   "melempar lebih jauh, dan gauge-nya",
+   "memberi sedikit lebih banyak ruang."
+  ],
+  [
+   "Lalu, umpannya. Tiap ikan suka yang",
+   "berbeda, jadi ingat apa menangkap apa."
+  ],
+  [
+   "Dan saat melempar, lepaskan di {color 6}×{color 1} untuk",
+   "lemparan penuh tenaga! Pasti kamu tidak",
+   "tahu itu."
+  ],
+  [
+   "Terakhir, penjaga danau: katanya dia",
+   "hanya muncul di waktu tertentu."
+  ],
+  [
+   "Pagi dan sore kelihatannya mencurigakan",
+   "bagiku."
+  ]
+ ]
+}

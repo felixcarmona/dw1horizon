@@ -1,0 +1,176 @@
+{
+ "s158.sec5.u0": "Kamu sama sekali tak berbakat!",
+ "s158.sec6.u0": "Byepyeee!",
+ "s158.sec7.u0": "Bassuppi, bossuppi!",
+ "s158.sec8.u0": "Bopyeeee!",
+ "s158.sec9.u0": "Cuma segitu kemampuanmu?",
+ "s158.sec10.u0": "Cuci muka dulu sana, lalu coba lagi!",
+ "s159.sec6.m0.o0": "Tukar",
+ "s159.sec6.m0.o1": "Jangan tukar",
+ "s159.sec6.u0": [
+  [
+   "Hmm, begini, aku mengoleksi kartu Digimon, nih."
+  ],
+  [
+   "Aku mau kartu KingSukamon. Mau tukar",
+   "dengan kartu Etemon?"
+  ]
+ ],
+ "s159.sec6.u1": "Maaf, aku tak punya.",
+ "s159.sec6.u2": [
+  [
+   "Wah, bau sekali... Ini",
+   "tempat pembuangan sampah ya?"
+  ],
+  [
+   "Jadi dunia Digimon",
+   "punya juga."
+  ]
+ ],
+ "s159.sec6.u3": "Hmm? Wah, selamat datang. Kami selalu senang menerima teman baru, nih!",
+ "s159.sec6.u4": "Apa ini desa suku Sukamon?",
+ "s159.sec6.u5": [
+  [
+   "Betul. Ini surga Sukamon, Kerajaan",
+   "Debu."
+  ],
+  [
+   "Baginda KingSukamon juga tinggal di sini."
+  ]
+ ],
+ "s159.sec6.u6": "KingSukamon...",
+ "s159.sec6.u7": "Baginda hebat sekali. Kalau menentangnya, kamu diubah jadi spesies lain!",
+ "s159.sec6.u8": "Hah!? Maksudmu bukan Sukamon lagi? Berarti... dia bisa mengubahmu kembali!?",
+ "s159.sec6.u9": "Iya... mmm, ceritanya seram. Mengerikan.",
+ "s159.sec6.u10": "Bagus untuk diketahui!",
+ "s159.sec6.u11": "Hah, Sukamon?!",
+ "s159.sec6.u12": "Hmm? Kamu tahu siapa aku?",
+ "s159.sec6.u13": "Y-yah, kurang lebih. Hmm, apa Sukamon juga harus kita ajak ke kota...?",
+ "s159.sec6.u14": "Hmm? Wah, pemandangan langka nih!",
+ "s159.sec6.u15": "Iih, kotorannya bergerak dan bicara!",
+ "s159.sec6.u16": "Hmm? Maksudmu aku? Aku Sukamon, Digimon Mutan.",
+ "s159.sec6.u17": "Jadi kamu bukan kotoran?",
+ "s159.sec6.u18": "Dalam arti tertentu, benar. Kami terbuat dari serpihan data digital.",
+ "s159.sec6.u19": "Hmm... Haruskah dia kita ajak ke kota juga? Ya, tak baik membeda-bedakan.",
+ "s159.sec6.u20": "Kalian berencana tinggal di sini?",
+ "s159.sec6.u21": "Hah? Itu tak pernah terpikir olehku.",
+ "s159.sec6.u22": [
+  [
+   "Hmm, ini surga khusus untuk suku",
+   "Sukamon saja."
+  ],
+  [
+   "Maaf, spesies lain tak boleh tinggal di sini, nih."
+  ]
+ ],
+ "s159.sec6.u23": "Jadi kamu tak bisa tinggal di tempat lain?",
+ "s159.sec6.u24": "Ya iyalah!",
+ "s159.sec6.u25": "Oh, kuduga juga begitu... Huh, lega.",
+ "s159.sec6.u26": "Hmm? Kamu tak boleh tinggal di sini, tapi silakan lihat-lihat, tamu terhormat, nih.",
+ "s159.sec6.u27": "Oh, eh, iya. Cuma lihat-lihat.",
+ "s159.sec6.u28": [
+  [
+   "Oh iya: jangan buat Baginda marah."
+  ],
+  [
+   "Kalau sihir pengubahnya membuatmu jadi sesuatu",
+   "yang menyedihkan, jangan salahkan aku, ya!"
+  ]
+ ],
+ "s159.sec6.u29": "Eh eh, kartu Etemon-mu terlalu banyak! Sebaiknya jangan.",
+ "s159.sec6.u30": "Oh, terima kasih!",
+ "s159.sec7.u0": [
+  [
+   "Hmm, eh, kalian. Apa kalian",
+   "datang dari kota itu atau",
+   "apalah?"
+  ],
+  [
+   "Hmm, rahasia ya, aku",
+   "agak penasaran."
+  ],
+  [
+   "Aku mampir suatu hari nanti."
+  ]
+ ],
+ "s159.sec7.u1": [
+  [
+   "Hmm, eh, kalian. Tahu tidak",
+   "bakat khusus suku Sukamon?"
+  ],
+  [
+   "Kami menyerap kotoran di pinggir",
+   "jalan ke dalam tubuh dan mengubahnya",
+   "jadi energi!"
+  ]
+ ],
+ "s159.sec8.u0": [
+  [
+   "Hmm? Ini Kerajaan Debu. Bagimu pasti cuma",
+   "tumpukan sampah."
+  ],
+  [
+   "Tapi mungkin ada barang berguna tergeletak."
+  ],
+  [
+   "Oh iya, tadi kulihat semacam",
+   "tongkat panjang di sana, nih."
+  ]
+ ],
+ "s159.sec51.u0": "Hei, sebuah {color 6}Old Rod{color 1}!",
+ "s159.sec81.m0.o0": "Kami mau tinggal di sini",
+ "s159.sec81.m0.o1": "Ubah dia kembali!",
+ "s159.sec81.u0": "Hmph! Kamu lagi! Pergi sana!",
+ "s159.sec81.u1": "Um...",
+ "s159.sec81.u2": "Bah, gigih sekali! Nah! Puas?",
+ "s159.sec81.u3": "Hmph! Kamu lagi! Pergi sana!",
+ "s159.sec81.u4": "Hmmm! Selamat datang, sesama Sukamon. Kalau mau tinggal di sini, kuberi izin.",
+ "s159.sec81.u5": "Hmmm! Bagus, bagus. Hm? Bukan kamu, makhluk analog.",
+ "s159.sec81.u6": "Kami harus tetap bersama!",
+ "s159.sec81.u7": "Hmph, kalau begitu pergi saja, bersama-sama!",
+ "s159.sec81.u8": "A-apa? Kamu bicara apa?",
+ "s159.sec81.u9": "Dia bukan Sukamon dari awal. Baginda, tolong ubah dia kembali!",
+ "s159.sec81.u10": "Bukankah itu menyenangkan? Dia jadi Sukamon.",
+ "s159.sec81.u11": "Tidak, sekarang itu jadi masalah. Tolonglah!",
+ "s159.sec81.u12": [
+  [
+   "Kalau kau pikir orang bisa jadi Sukamon",
+   "begitu saja, kau salah besar!"
+  ],
+  [
+   "Hanya yang berusaha yang boleh jadi Sukamon!"
+  ]
+ ],
+ "s159.sec81.u13": "Dia jadi Sukamon begitu saja. Itu masalahnya...",
+ "s159.sec81.u14": "Hmph, kau tak tertolong! Cukup! Ini cocok untuk orang sepertimu!",
+ "s159.sec81.u15": "Wah, terima kasih, Baginda!",
+ "s159.sec81.u16": "Sekarang pergilah!",
+ "s159.sec81.u17": "Hmph, ada urusan apa kau denganku?",
+ "s159.sec81.u18": "Um...",
+ "s159.sec81.u19": "Hmph, aku tak dengar permintaan apa pun. Aku raja Sukamon, hanya raja Sukamon!",
+ "s159.sec81.u20": "Jadi aku tak bisa mengajaknya ke kota...",
+ "s159.sec82.m0.o0": "Mulai latihan",
+ "s159.sec82.m0.o1": "Tentang latihan ini",
+ "s159.sec82.m0.o2": "Berhenti",
+ "s159.sec82.m1.o0": "Latihan biasa",
+ "s159.sec82.m1.o1": "Latihan Bonus",
+ "s159.sec82.m1.o2": "Tidak jadi",
+ "s159.sec82.m2.o0": "Jelaskan lagi",
+ "s159.sec82.m2.o1": "Mulai latihan",
+ "s159.sec82.m2.o2": "Berhenti",
+ "s159.sec82.u0": [
+  [
+   "",
+   "{color 5}Latihan: Bersembunyi di Sampah{color 1}"
+  ]
+ ],
+ "s159.sec82.u1": "Pendam dirimu di sampah kotor untuk melatih tekad. MP Maks naik banyak.",
+ "s159.sec82.u2": [
+  [
+   "{color 7}Game Slot{color 1}",
+   "",
+   "Hentikan tiga gulungan dengan {color 6}×{color 1}",
+   "dan sejajarkan gambarnya."
+  ]
+ ]
+}

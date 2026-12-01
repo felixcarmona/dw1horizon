@@ -1,0 +1,760 @@
+{
+ "s101.sec5.u0": "Lapor, lapor.",
+ "s101.sec6.u0": "Musuh terlihat!",
+ "s101.sec7.u0": "Hup, hup. Hup, hup.",
+ "s101.sec8.u0": "Hari ini hari yang sial.",
+ "s101.sec9.u0": "Ku-ku-ku-ku...",
+ "s101.sec10.u0": "Ini tidak adil, kan?",
+ "s101.sec11.u0": "Tahan mereka!",
+ "s101.sec12.u0": "Sibuk sekali, sibuk sekali.",
+ "s101.sec81.m0.o0": "Mainkan serulingnya",
+ "s101.sec81.m0.o1": "Jangan dimainkan",
+ "s101.sec81.u0": "Mainkan {color 6}Blue Flute{color 1}?",
+ "s102.sec10.u0": [
+  [
+   "- Grade D -",
+   "Turnamen untuk Digimon",
+   "Rookie.",
+   "",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: terbuka untuk semua"
+  ]
+ ],
+ "s102.sec10.u1": [
+  [
+   "- Grade C -",
+   "Turnamen untuk Digimon",
+   "Champion.",
+   "",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: terbuka untuk semua"
+  ]
+ ],
+ "s102.sec10.u2": [
+  [
+   "- Grade B -",
+   "Untuk Digimon Champion",
+   "yang yakin akan kekuatannya.",
+   "",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: terbuka untuk semua"
+  ]
+ ],
+ "s102.sec10.u3": [
+  [
+   "- Grade A -",
+   "Turnamen untuk Digimon",
+   "Ultimate.",
+   "",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: terbuka untuk semua"
+  ]
+ ],
+ "s102.sec10.u4": [
+  [
+   "- Grade S -",
+   "Tempat berkumpulnya Digimon",
+   "terkuat dari semuanya.",
+   "",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: pemenang Grade A"
+  ]
+ ],
+ "s102.sec10.u5": [
+  [
+   "- Grade R -",
+   "Pertarungan bebas yang",
+   "dimenangkan dengan siasat.",
+   "",
+   "",
+   "4 arah, 2 ronde, 8 peserta",
+   "Syarat: terbuka untuk semua"
+  ]
+ ],
+ "s102.sec10.u6": [
+  [
+   "- Version 1 Cup -",
+   "Menobatkan yang terbaik",
+   "di antara Digimon Version 1.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: Digimon Version 1"
+  ]
+ ],
+ "s102.sec10.u7": [
+  [
+   "- Version 2 Cup -",
+   "Menobatkan yang terbaik",
+   "di antara Digimon Version 2.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: Digimon Version 2"
+  ]
+ ],
+ "s102.sec10.u8": [
+  [
+   "- Version 3 Cup -",
+   "Menobatkan yang terbaik",
+   "di antara Digimon Version 3.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: Digimon Version 3"
+  ]
+ ],
+ "s102.sec10.u9": [
+  [
+   "- Version 4 Cup -",
+   "Menobatkan yang terbaik",
+   "di antara Digimon Version 4.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: Digimon Version 4"
+  ]
+ ],
+ "s102.sec10.u10": [
+  [
+   "- Version O Cup -",
+   "Menobatkan Digimon terbaik",
+   "di luar Version 1 sampai 4.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: di luar Version 1 sampai 4"
+  ]
+ ],
+ "s102.sec10.u11": [
+  [
+   "- Fire Cup -",
+   "Menobatkan raja Digimon",
+   "yang membara.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: Digimon Fire"
+  ]
+ ],
+ "s102.sec10.u12": [
+  [
+   "- Grapple Cup -",
+   "Menobatkan raja seni",
+   "bertarung Digimon.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: Digimon Fighter"
+  ]
+ ],
+ "s102.sec10.u13": [
+  [
+   "- Thunder Wind Cup -",
+   "Menobatkan raja Digimon",
+   "langit dan badai.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: Digimon Air"
+  ]
+ ],
+ "s102.sec10.u14": [
+  [
+   "- Cool Cup -",
+   "Menobatkan raja Digimon",
+   "paling keren.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: Digimon Ice"
+  ]
+ ],
+ "s102.sec10.u15": [
+  [
+   "- Nature Cup -",
+   "Menobatkan raja Digimon",
+   "pecinta alam.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: Digimon Nature"
+  ]
+ ],
+ "s102.sec10.u16": [
+  [
+   "- Metallic Cup -",
+   "Menobatkan raja Digimon",
+   "mesin super.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: Digimon Mech"
+  ]
+ ],
+ "s102.sec10.u17": [
+  [
+   "- Filth Cup -",
+   "Menobatkan raja Digimon",
+   "yang joorok banget.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: Digimon Filth"
+  ]
+ ],
+ "s102.sec10.u18": [
+  [
+   "- Dino Cup -",
+   "Digimon berdarah purba",
+   "menguji kekuatannya.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: ???"
+  ]
+ ],
+ "s102.sec10.u19": [
+  [
+   "- Wing Cup -",
+   "Digimon yang bangga akan",
+   "sayapnya menguji kekuatan.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: ???"
+  ]
+ ],
+ "s102.sec10.u20": [
+  [
+   "- Animal Cup -",
+   "Digimon berdarah binatang",
+   "menguji kekuatannya.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: ???"
+  ]
+ ],
+ "s102.sec10.u21": [
+  [
+   "- Human Cup -",
+   "Digimon berwujud manusia",
+   "menguji kekuatannya.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: ???"
+  ]
+ ],
+ "s102.sec10.u22": [
+  [
+   "- Rookie Cup -",
+   "Hanya Digimon Rookie yang",
+   "boleh masuk ring ini.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta"
+  ]
+ ],
+ "s102.sec10.u23": [
+  [
+   "- Champion Cup -",
+   "Hanya Digimon Champion yang",
+   "boleh masuk ring ini.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta"
+  ]
+ ],
+ "s102.sec10.u24": [
+  [
+   "- Ultimate Cup -",
+   "Hanya Digimon Ultimate yang",
+   "boleh masuk ring ini.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta"
+  ]
+ ],
+ "s102.sec10.u25": [
+  [
+   "- Mega Cup -",
+   "Hanya Digimon Mega yang",
+   "boleh masuk ring ini.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta"
+  ]
+ ],
+ "s102.sec10.u26": [
+  [
+   "- Vaccine Cup -",
+   "Kejuaraan untuk Digimon",
+   "atribut Vaccine.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta"
+  ]
+ ],
+ "s102.sec10.u27": [
+  [
+   "- Data Cup -",
+   "Kejuaraan untuk Digimon",
+   "atribut Data.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta"
+  ]
+ ],
+ "s102.sec10.u28": [
+  [
+   "- Virus Cup -",
+   "Kejuaraan untuk Digimon",
+   "atribut Virus.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta"
+  ]
+ ],
+ "s102.sec10.u29": [
+  [
+   "- Nature Spirits Cup -",
+   "Untuk Digimon dari Field",
+   "Nature Spirits.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta"
+  ]
+ ],
+ "s102.sec10.u30": [
+  [
+   "- Deep Savers Cup -",
+   "Untuk Digimon dari Field",
+   "Deep Savers.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta"
+  ]
+ ],
+ "s102.sec10.u31": [
+  [
+   "- Nightmare Soldiers Cup -",
+   "Untuk Digimon dari Field",
+   "Nightmare Soldiers.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta"
+  ]
+ ],
+ "s102.sec10.u32": [
+  [
+   "- Wind Guardians Cup -",
+   "Untuk Digimon dari Field",
+   "Wind Guardians.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta"
+  ]
+ ],
+ "s102.sec10.u33": [
+  [
+   "- Metal Empire Cup -",
+   "Untuk Digimon dari Field",
+   "Metal Empire.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta"
+  ]
+ ],
+ "s102.sec10.u34": [
+  [
+   "- Virus Busters Cup -",
+   "Untuk Digimon dari Field",
+   "Virus Busters.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta"
+  ]
+ ],
+ "s102.sec10.u35": [
+  [
+   "- Dragon's Roar Cup -",
+   "Untuk Digimon dari Field",
+   "Dragon's Roar.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta"
+  ]
+ ],
+ "s102.sec10.u36": [
+  [
+   "- Jungle Troopers Cup -",
+   "Untuk Digimon dari Field",
+   "Jungle Troopers.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta"
+  ]
+ ],
+ "s102.sec10.u37": [
+  [
+   "- Dark Cup -",
+   "Menobatkan Digimon terbaik",
+   "dengan spesialisasi Dark.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: Digimon Dark"
+  ]
+ ],
+ "s102.sec10.u38": [
+  [
+   "- Holy Cup -",
+   "Menobatkan Digimon terbaik",
+   "dengan spesialisasi Holy.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: Digimon Holy"
+  ]
+ ],
+ "s102.sec10.u39": [
+  [
+   "- Aqua Cup -",
+   "Menobatkan Digimon terbaik",
+   "dengan spesialisasi Aqua.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: Digimon Aqua"
+  ]
+ ],
+ "s102.sec10.u40": [
+  [
+   "- Blade Cup -",
+   "Menobatkan Digimon terbaik",
+   "dengan spesialisasi Weapon.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: Digimon Weapon"
+  ]
+ ],
+ "s102.sec10.u41": [
+  [
+   "- Gaia Cup -",
+   "Menobatkan Digimon terbaik",
+   "dengan spesialisasi Earth.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Single, 3 ronde, 8 peserta",
+   "Syarat: Digimon Earth"
+  ]
+ ],
+ "s102.sec51.u0": "Hari ini tidak ada turnamen.",
+ "s102.sec51.u1": "Yang tidak daftar, jangan masuk.",
+ "s102.sec51.u2": "Masih bersiap-siap. Datang tanggal 22, dari jam 10:00 pagi sampai jam 23:00 malam.",
+ "s102.sec51.u3": "Sayang sekali. Turnamen sudah selesai. Datang lagi tahun depan.",
+ "s102.sec81.m0.o0": "Tolong jelaskan",
+ "s102.sec81.m0.o1": "Tidak perlu dijelaskan",
+ "s102.sec81.m1.o0": "Ikut",
+ "s102.sec81.m1.o1": "Tidak ikut",
+ "s102.sec81.m2.o0": "Jangan batalkan",
+ "s102.sec81.m2.o1": "Batalkan",
+ "s102.sec81.u0": "Sayang sekali. Pendaftaran sudah tutup. Tunggu setahun lagi.",
+ "s102.sec81.u1": "Sekarang bukan waktunya turnamen. Aku bosan.",
+ "s102.sec81.u2": "Turnamen baru saja selesai. Tunggu setahun lagi.",
+ "s102.sec81.u3": "Kamu bukan serangga. Tidak boleh ikut turnamen.",
+ "s102.sec81.u4": "Kamu mau ikut turnamen?",
+ "s102.sec81.u5": [
+  [
+   "Tanggal 22, ada turnamen bertarung khusus",
+   "Digimon serangga. Sekarang kamu boleh ikut."
+  ],
+  [
+   "Bukan Digimon serangga, tidak boleh ikut."
+  ],
+  [
+   "Kalau menang, dapat hadiah besar yang bagus.",
+   "Coba saja, tidak rugi."
+  ]
+ ],
+ "s102.sec81.u6": "Sekarang bukan waktunya turnamen. Aku bosan.",
+ "s102.sec81.u7": "Turnamen baru saja selesai. Tunggu setahun lagi.",
+ "s102.sec81.u8": "Kamu terdaftar di \"{cup 3}\". Mau dibatalkan?",
+ "s102.sec81.u9": "Sudah dibatalkan.",
+ "s102.sec81.u10": "Apa, kamu yakin?",
+ "s102.sec81.u11": "Sudah terdaftar.",
+ "s102.sec82.u0": "Sayang sekali. Tahun depan lagi.",
+ "s102.sec82.u1": [
+  [
+   "",
+   "Dapat {color 6}Giant Meat{color 1}, hadiah",
+   "karena sudah ikut!"
+  ]
+ ],
+ "s102.sec82.u2": "Item penuh. Buang beberapa dulu.",
+ "s102.sec82.u3": [
+  [
+   "",
+   "Hadiah juara: 5000 Bits!",
+   "",
+   "Dapat {color 6}Beetle Pearl{color 1}!"
+  ]
+ ],
+ "s102.sec82.u4": "Item penuh!",
+ "s102.sec82.u5": [
+  [
+   "",
+   "Hadiah juara dua: 2000 Bits!",
+   "",
+   "Dapat {color 6}Horn Helmet{color 1}!"
+  ]
+ ],
+ "s102.sec82.u6": "Item penuh!",
+ "s102.sec82.u7": [
+  [
+   "",
+   "Hadiah juara dua: 2000 Bits!",
+   "",
+   "Dapat {color 6}Scissor Jaw{color 1}!"
+  ]
+ ],
+ "s102.sec82.u8": "Item penuh!",
+ "s103.sec5.m0.o0": "Tempat latihan, mungkin",
+ "s103.sec5.m0.o1": "Arena, mungkin",
+ "s103.sec5.u0": "Aku bosan latihan di sini. Enaknya ke mana?",
+ "s103.sec5.u1": "Ke mana, katamu...",
+ "s103.sec5.u2": "Kamu latihan di mana?",
+ "s103.sec5.u3": "Tempat latihan, mungkin.",
+ "s103.sec5.u4": "Latihan membosankan. Aku mau kuat lewat pertarungan sungguhan.",
+ "s103.sec5.u5": "Latihan membosankan. Aku mau kuat lewat pertarungan sungguhan.",
+ "s103.sec5.u6": "Aku ke sana. Aku latihan.",
+ "s103.sec5.u7": "Kabuterimon bergabung dengan kota!",
+ "s103.sec6.u0": [
+  [
+   "Setiap tahun, di hari yang tanggalnya ada dua",
+   "angka 2, ada turnamen bertarung serangga",
+   "di sini. Pemenang dapat"
+  ],
+  [
+   "hadiah hebat."
+  ],
+  [
+   "Tapi cuma Digimon serangga yang boleh ikut."
+  ]
+ ],
+ "s103.sec6.u1": [
+  [
+   "Kabuterimon, Kuwagamon, Kunemon, dan satu lagi",
+   "jenis serangga. Tapi bukan Numemon."
+  ],
+  [
+   "Setiap tahun, di hari yang tanggalnya ada dua",
+   "angka 2, ada turnamen bertarung serangga",
+   "di sini... Hm?"
+  ],
+  [
+   "Kamu pernah menang turnamen."
+  ]
+ ],
+ "s103.sec6.u2": [
+  [
+   "Kabuterimon, Kuwagamon, Kunemon, dan satu lagi",
+   "jenis serangga: HerculesKabuterimon."
+  ],
+  [
+   "Hercules kuat sekali. Pemenang turnamen dapat",
+   "item yang bisa membuat Hercules."
+  ],
+  [
+   "Kamu boleh ikut turnamen serangga berkali-kali."
+  ]
+ ],
+ "s103.sec7.m0.o0": "Tentu saja!",
+ "s103.sec7.m0.o1": "Tidak, terima kasih",
+ "s103.sec7.u0": "Kamu kuat. Tidak ada yang bisa kuajarkan.",
+ "s103.sec7.u1": [
+  [
+   "Kami mempelajari teknik. Teknik kuat susah",
+   "dipelajari."
+  ],
+  [
+   "Kalau kamu berbakat, mungkin kamu bisa belajar",
+   "teknik. Mau teknik yang kuat?"
+  ]
+ ],
+ "s103.sec7.u2": "Kalau begitu kita coba.",
+ "s103.sec7.u3": "Defense-mu kurang. Latihan lagi.",
+ "s103.sec7.u4": "Speed-mu kurang. Latihan lagi.",
+ "s103.sec7.u5": "HP-mu kurang. Latihan lagi.",
+ "s103.sec7.u6": "Kamu mempelajari teknik.",
+ "s103.sec7.u7": "Mempelajari Bug!",
+ "s103.sec81.u0": [
+  [
+   "",
+   "{color 5}Latihan: Dorong Batu Besar{color 1}"
+  ]
+ ],
+ "s103.sec81.u1": "Mendorong batu besar melatih kekuatan tersembunyi. Max HP naik banyak.",
+ "s103.sec81.u2": [
+  [
+   "{color 7}Slot Game{color 1}",
+   "",
+   "Hentikan tiga gulungan dengan {color 6}×{color 1}",
+   "dan sejajarkan gambarnya."
+  ]
+ ],
+ "s103.sec83.u0": [
+  [
+   "",
+   "{color 5}Latihan: Pukulan Beruntun{color 1}"
+  ]
+ ],
+ "s103.sec83.u1": "Latih teknik pukulan pada boneka latihan. Offense naik banyak.",
+ "s103.sec83.u2": [
+  [
+   "{color 7}Slot Game{color 1}",
+   "",
+   "Hentikan tiga gulungan dengan {color 6}×{color 1}",
+   "dan sejajarkan gambarnya."
+  ]
+ ],
+ "s104.sec5.m0.o0": "Hmm. Jadi lebih kuat saja",
+ "s104.sec5.m0.o1": "Sebenarnya, aku tahu triknya...",
+ "s104.sec5.m0.o2": "Semangat ya",
+ "s104.sec5.u0": "Aku mau mengalahkan Kabuterimon itu. Bagaimana caranya menang?",
+ "s104.sec5.u1": "Ya, aku juga pikir begitu. Aku latihan.",
+ "s104.sec5.u2": "Apa? Kasih tahu aku.",
+ "s104.sec5.u3": "Datang saja ke kota.",
+ "s104.sec5.u4": [
+  [
+   "..."
+  ],
+  [
+   "Kamu baik. Aku ke kota."
+  ]
+ ],
+ "s104.sec5.u5": "Kuwagamon bergabung dengan kota!",
+ "s104.sec5.u6": "Kamu tidak baik. Aku kecewa.",
+ "s104.sec6.u0": [
+  [
+   "Hm, kamu pernah ikut turnamen bertarung",
+   "serangga."
+  ],
+  [
+   "Kalau begitu aku kasih tahu hal bagus."
+  ],
+  [
+   "Kamu tahu \"Kunemon's Bed\"? Ada di Hutan Asli."
+  ],
+  [
+   "Digimon anak tidur di sana. Bangun, jadi Kunemon.",
+   "Kadang tidak. Tergantung keberuntungan."
+  ]
+ ],
+ "s104.sec6.u1": [
+  [
+   "Kamu, turnamen bertarung serangga... Hm?",
+   "Sekarang kamu tidak bisa ikut."
+  ],
+  [
+   "Kalau begitu aku kasih tahu hal bagus."
+  ],
+  [
+   "Kamu tahu \"Kunemon's Bed\"? Ada di Hutan Asli."
+  ],
+  [
+   "Digimon anak tidur di sana. Bangun, jadi Kunemon.",
+   "Kadang tidak. Tergantung keberuntungan."
+  ]
+ ],
+ "s104.sec6.u2": "Kamu ikut turnamen bertarung serangga?",
+ "s104.sec6.u3": "Apa itu?",
+ "s104.sec6.u4": "Daftar sebelum jam 10 tanggal 22, kalau tidak, tidak boleh ikut.",
+ "s104.sec6.u5": "???",
+ "s104.sec6.u6": "Rinciannya di hari-H.",
+ "s104.sec6.u7": "Tidak tahu apa maksudnya.",
+ "s104.sec7.m0.o0": "Istirahat sebentar",
+ "s104.sec7.m0.o1": "Tidak usah istirahat",
+ "s104.sec7.u0": [
+  [
+   "Kami latihan keras, tapi istirahat penting."
+  ],
+  [
+   "Kamu mau istirahat satu jam?"
+  ]
+ ],
+ "s104.sec84.u0": [
+  [
+   "",
+   "{color 5}Latihan: Mesin Palu{color 1}"
+  ]
+ ],
+ "s104.sec84.u1": "Terima pukulan mesin palu supaya tahan banting. Defense naik banyak.",
+ "s104.sec84.u2": [
+  [
+   "{color 7}Slot Game{color 1}",
+   "",
+   "Hentikan tiga gulungan dengan {color 6}×{color 1}",
+   "dan sejajarkan gambarnya."
+  ]
+ ],
+ "s104.sec85.u0": [
+  [
+   "",
+   "{color 5}Latihan: Ban Lari{color 1}"
+  ]
+ ],
+ "s104.sec85.u1": "Berlari melawan ban berjalan. Speed naik banyak.",
+ "s104.sec85.u2": [
+  [
+   "{color 7}Slot Game{color 1}",
+   "",
+   "Hentikan tiga gulungan dengan {color 6}×{color 1}",
+   "dan sejajarkan gambarnya."
+  ]
+ ],
+ "s103.sec81.m0.o0": "Mulai latihan",
+ "s103.sec81.m0.o1": "Soal latihan ini",
+ "s103.sec81.m0.o2": "Berhenti",
+ "s103.sec81.m1.o0": "Latihan biasa",
+ "s103.sec81.m1.o1": "Latihan Bonus Try",
+ "s103.sec81.m1.o2": "Tidak jadi",
+ "s103.sec81.m2.o0": "Jelaskan lagi",
+ "s103.sec81.m2.o1": "Mulai latihan",
+ "s103.sec81.m2.o2": "Berhenti",
+ "s103.sec83.m0.o0": "Mulai latihan",
+ "s103.sec83.m0.o1": "Soal latihan ini",
+ "s103.sec83.m0.o2": "Berhenti",
+ "s103.sec83.m1.o0": "Latihan biasa",
+ "s103.sec83.m1.o1": "Latihan Bonus Try",
+ "s103.sec83.m1.o2": "Tidak jadi",
+ "s103.sec83.m2.o0": "Jelaskan lagi",
+ "s103.sec83.m2.o1": "Mulai latihan",
+ "s103.sec83.m2.o2": "Berhenti",
+ "s104.sec84.m0.o0": "Mulai latihan",
+ "s104.sec84.m0.o1": "Soal latihan ini",
+ "s104.sec84.m0.o2": "Berhenti",
+ "s104.sec84.m1.o0": "Latihan biasa",
+ "s104.sec84.m1.o1": "Latihan Bonus Try",
+ "s104.sec84.m1.o2": "Tidak jadi",
+ "s104.sec84.m2.o0": "Jelaskan lagi",
+ "s104.sec84.m2.o1": "Mulai latihan",
+ "s104.sec84.m2.o2": "Berhenti",
+ "s104.sec85.m0.o0": "Mulai latihan",
+ "s104.sec85.m0.o1": "Soal latihan ini",
+ "s104.sec85.m0.o2": "Berhenti",
+ "s104.sec85.m1.o0": "Latihan biasa",
+ "s104.sec85.m1.o1": "Latihan Bonus Try",
+ "s104.sec85.m1.o2": "Tidak jadi",
+ "s104.sec85.m2.o0": "Jelaskan lagi",
+ "s104.sec85.m2.o1": "Mulai latihan",
+ "s104.sec85.m2.o2": "Berhenti"
+}

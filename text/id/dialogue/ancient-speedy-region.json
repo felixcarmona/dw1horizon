@@ -1,0 +1,63 @@
+{
+ "s080.sec5.u0": "Permisi, nyawamu kuambil sekarang ya.",
+ "s080.sec6.u0": "Jauh-jauh datang cuma buat mati, ya?",
+ "s080.sec7.u0": "Wah, nyalimu besar juga!",
+ "s080.sec8.u0": "Heh. Segitu inginnya mati?",
+ "s080.sec9.u0": "Kamu harus lenyap...",
+ "s080.sec10.u0": "Permisi, bisa minggir sebentar?",
+ "s080.sec51.u0": "Wah, benar-benar terasa seperti zaman yang berbeda di sini.",
+ "s080.sec51.u1": "...Oops, tunggu! Tidak ada waktu berdiam diri. Meteorit, meteorit...",
+ "s081.sec5.u0": "Kamu salah satu dari MEREKA, kan... Heh heh...",
+ "s081.sec5.u1": "Heh heh... Di sisi terowongan tulang... kamu berbelok...",
+ "s082.sec5.m0.o0": "Sentuh dan periksa!",
+ "s082.sec5.m0.o1": "Hancurkan!",
+ "s082.sec5.u0": "Ini dia...! Memang mirip meteorit. Pertama...",
+ "s082.sec5.u1": "Hmm...",
+ "s082.sec5.u2": "Rasanya... meteorit yang lebih biasa dari dugaanku...",
+ "s082.sec5.u3": [
+  [
+   "{color 7}???mon {color 1}",
+   "Maaf ya, kalau cuma biasa",
+   "saja..."
+  ]
+ ],
+ "s082.sec5.u4": "!",
+ "s082.sec5.u5": "Kamu ternyata Digimon?! Siapa kamu?",
+ "s082.sec5.u6": [
+  [
+   "{color 7}???mon {color 1}",
+   "...Orang-orang memanggilku",
+   "Meteormon."
+  ]
+ ],
+ "s082.sec5.u7": "Apa kamu tahu sesuatu soal kekacauan di pulau ini?",
+ "s082.sec5.u8": "...Aku tidak tahu apa-apa!",
+ "s082.sec5.u9": "Sama sekali? Sungguh...? Kamu tidak menyembunyikan sesuatu?",
+ "s082.sec5.u10": "Hmph, kasar sekali! Baiklah, ayo bertarung! Kita lihat siapa yang benar!",
+ "s082.sec5.u11": "B-baiklah! Oke...",
+ "s082.sec5.u12": "Hmph... Aku menyerah. Kamu kuat sekali.",
+ "s082.sec5.u13": "Apa saja soal kekacauan di pulau ini... Kamu tahu sesuatu? Tolong.",
+ "s082.sec5.u14": "Tidak tahu. Soalnya aku baru saja lahir.",
+ "s082.sec5.u15": "Apa?!",
+ "s082.sec5.u16": "Kami para Meteormon lahir di langit, langsung jatuh ke tanah, lalu tidur diam-diam untuk waktu yang lama.",
+ "s082.sec5.u17": "Padahal aku seharusnya diam jauh lebih lama lagi...",
+ "s082.sec5.u18": "Aku mengerti. Waktu berjalan cepat di sini.",
+ "s082.sec5.u19": "Sepertinya begitu. Nah, aku mau keliling pulau dulu. Semoga berhasil.",
+ "s082.sec5.u20": "...Huh. Jadi tidak ada petunjuk sama sekali... Ayo, cepat pergi dari sini.",
+ "s082.sec5.u21": "Dilihat saja tidak ada gunanya. Ayo kita hancurkan!",
+ "s082.sec5.u22": [
+  [
+   "{color 7}???mon {color 1}",
+   "Hei, apa-apaan kamu?!",
+   "Kasar sekali!"
+  ]
+ ],
+ "s082.sec6.u0": "Hah? Kamu apa?!",
+ "s082.sec6.u1": "Nanimon, itu aku!",
+ "s082.sec6.u2": "Mendapat {color 4}Dimensional Key Chain{color 1}! Sekarang kamu bisa membawa hingga 20 item!",
+ "s082.sec6.u3": "Mendapat {color 4}Dimensional Key Chain{color 1}! Sekarang kamu bisa membawa hingga 30 item!",
+ "s083.sec5.u0": "Ya. Ampun. Deh!!",
+ "s083.sec6.u0": "Hei, nak! Hibur aku dong.",
+ "s083.sec7.u0": "Selamat tinggal...",
+ "s083.sec8.u0": "Hidup yang singkat."
+}

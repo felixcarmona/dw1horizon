@@ -1,0 +1,66 @@
+{
+ "s180.sec5.u0": "Bleh, bleh, bleh. Ohh, aku merasa buruk sekali...",
+ "s180.sec5.u1": "Hei, kamu baik-baik saja?",
+ "s180.sec5.u2": "Bleh, bleh. Aku cuma merasa buruk, itu saja.",
+ "s180.sec5.u3": "Memangnya kamu tinggal di tempat seperti ini?",
+ "s180.sec5.u4": "Ohh, aku mual. Lemas sekali...",
+ "s180.sec5.u5": [
+  [
+   "Hmm. Dia benar-benar tak sehat. Kurasa dia",
+   "tak selalu begini."
+  ],
+  [
+   "Dia bahkan tampak... agak pucat... mungkin."
+  ]
+ ],
+ "s180.sec5.u6": "Bleh, bleh. Makin lama makin parah.",
+ "s180.sec5.u7": "Hmm. Aku harus mencari tahu penyebabnya...",
+ "s180.sec5.u8": "Dari mana ya air limbah ini berasal? Ayo kita cari tahu!",
+ "s180.sec6.u0": [
+  [
+   "Baik, gorong-gorong sudah normal lagi."
+  ],
+  [
+   "Penyebabnya sudah kuatasi. Dia pasti sudah",
+   "merasa lebih baik..."
+  ]
+ ],
+ "s180.sec6.u1": "Hah?! Ada yang aneh!",
+ "s180.sec6.u2": "A-a-a-a-a-waaa!",
+ "s180.sec6.u3": "Haaam... Bleh, bleh. Oho? Ada apa, teman-teman?",
+ "s180.sec6.u4": "Wah! Bicaranya jadi agak konyol! Apa dia sudah sadar?",
+ "s180.sec6.u5": "Hah? Konyol? Kasar, tahu. Aku ini Numemon. Atau aku Numemon?",
+ "s180.sec6.u6": [
+  [
+   "...Ugh, dia bukan sekadar konyol,",
+   "tapi..."
+  ],
+  [
+   "Ehem. Numemon, tahukah kamu",
+   "siapa yang menyelamatkanmu?"
+  ]
+ ],
+ "s180.sec6.u7": "Hyuh? Kamu mau diselamatkan? Boleh, terserah.",
+ "s180.sec6.u8": "Astaga, dia terbalik semua! Ya sudahlah, akhirnya beres juga.",
+ "s180.sec6.u9": [
+  [
+   "Jadi aku pembantumu, ya? Bukan,",
+   "pembantu-mon!"
+  ],
+  [
+   "Bleh-bleh-bleh-bleh.",
+   "Bleh-bleh. Bleh!"
+  ]
+ ],
+ "s180.sec6.u10": "...... Yah, pokoknya, ikutlah ke kota kami. Eh, kamu tahu di mana?",
+ "s180.sec6.u11": "Tentu tahu! Kira-kira.",
+ "s180.sec6.u12": "Numemon bergabung dengan kota!",
+ "s180.sec7.u0": "Hah? Kamu apa?!",
+ "s180.sec7.u1": "Nanimon, itu!",
+ "s180.sec7.u2": "Mendapat {color 4}Dimensional Key Chain{color 1}! Sekarang kamu bisa membawa sampai 20 item!",
+ "s180.sec7.u3": "Mendapat {color 4}Dimensional Key Chain{color 1}! Sekarang kamu bisa membawa sampai 30 item!",
+ "s180.sec52.u0": "Ugh, apa ini?",
+ "s180.sec52.u1": "! Kenapa, {color 10}{partner}{color 1}?!",
+ "s180.sec52.u2": "Apa itu... bau kabut ini...?",
+ "s180.sec52.u3": "Hmm... ada yang janggal. Mungkin ada sesuatu yang buruk bercampur di dalamnya..."
+}

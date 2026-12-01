@@ -1,0 +1,61 @@
+{
+ "s174.sec81.u0": "Selamat datang. Lihatlah, {color 6}{player}{color 1}. Aku kini pemilik sekaligus koki restoran ini. Kalian berdua, nikmatilah masakan apiku dengan santai... Heh heh heh...",
+ "s174.sec81.u1": "Ha ha ha! {color 6}{player}{color 1}, {color 10}{partner}{color 1}, ayo makan masakanku! Tak kusangka bakat tersembunyiku berguna. Ini makanan sungguhan, bukan item! Selamat menikmati!",
+ "s174.sec81.u2": "Yo, {color 6}{player}{color 1}, {color 10}{partner}{color 1}! Aku memutuskan jadi koki. Jangan tertipu penampilanku, aku jago masak. Bosan kan makan bekal perjalanan? Duduk makan di restoran sesekali itu nikmat banget!",
+ "s174.sec81.u3": "Hiii! {color 6}{player}{color 1}, {color 10}{partner}{color 1}. Restoranku akhirnya buka! Es krim spesialku enak sekali, jadi kalian harus coba!",
+ "s174.sec81.u4": "Heh... {color 6}{player}{color 1}, aku akan bekerja sebagai koki restoran ini. Kalian berdua, nikmatilah masakanku yang panas membara dengan santai.",
+ "s174.sec81.u5": "Ha ha! {color 6}{player}{color 1}, {color 10}{partner}{color 1}. Sekarang aku koki! Tak kusangka bakat tersembunyiku berguna. Masakan spesialku beda dari yang lain, jadi mampirlah!",
+ "s174.sec81.u6": "Yo, {color 6}{player}{color 1}, {color 10}{partner}{color 1}! Aku memutuskan hidup untuk memasak! Masakan spesialku penuh nutrisi! Cek saja kalau aku sedang bekerja!",
+ "s174.sec81.u7": [
+  [
+   "Hiii! {color 6}{player}{color 1},",
+   "{color 10}{partner}{color 1}! Aku memutuskan",
+   "membantu di restoran ini."
+  ],
+  [
+   "Katanya aku boleh",
+   "membuat makanan penutup!"
+  ],
+  [
+   "Makanan penutup spesialku enaaak",
+   "banget, jadi kalian harus coba."
+  ]
+ ],
+ "s175.sec6.u0": "Bzzt-bzzt! Yo, {color 6}{player}{color 1}! Nah, mesin apa ini? Bzzt! Tidak berbahaya! Ini jukebox yang membakar semangatku! Heh-heh-hee! Kamu juga harus melepas penat sesekali! Meledaklah, kawan! Aku menunggu permintaan yang panas! Bzzt!",
+ "s175.sec81.u0": "Selamat datang. Lihatlah, {color 6}{player}{color 1}. Aku kini pemilik sekaligus koki restoran ini. Kalian berdua, nikmatilah masakan apiku dengan santai... Heh heh heh...",
+ "s175.sec81.u1": "Ha ha ha! {color 6}{player}{color 1}, {color 10}{partner}{color 1}, ayo makan masakanku! Tak kusangka bakat tersembunyiku berguna. Ini makanan sungguhan, bukan item! Selamat menikmati!",
+ "s175.sec81.u2": "Yo, {color 6}{player}{color 1}, {color 10}{partner}{color 1}! Aku memutuskan jadi koki. Jangan tertipu penampilanku, aku jago masak. Bosan kan makan bekal perjalanan? Duduk makan di restoran sesekali itu nikmat banget!",
+ "s175.sec81.u3": "Hiii! {color 6}{player}{color 1}, {color 10}{partner}{color 1}. Restoranku akhirnya buka! Es krim spesialku enak sekali, jadi kalian harus coba!",
+ "s175.sec81.u4": "Heh... {color 6}{player}{color 1}, aku akan bekerja sebagai koki restoran ini. Kalian berdua, nikmatilah masakanku yang sepanas matahari siang dengan santai.",
+ "s175.sec81.u5": "Ha ha! {color 6}{player}{color 1}, {color 10}{partner}{color 1}. Sekarang aku koki! Tak kusangka bakat tersembunyiku berguna. Kalau mau masakan spesialku, datanglah sebelum tengah hari!",
+ "s175.sec81.u6": [
+  [
+   "Yo, {color 6}{player}{color 1} dan",
+   "{color 10}{partner}{color 1}! Aku memutuskan",
+   "hidup untuk memasak!"
+  ],
+  [
+   "Masakan spesialku hanya disajikan",
+   "larut malam atau pagi-pagi sekali,",
+   "tapi"
+  ],
+  [
+   "penuh nutrisi!"
+  ]
+ ],
+ "s175.sec81.u7": [
+  [
+   "Hiii! {color 6}{player}{color 1},",
+   "{color 10}{partner}{color 1}! Aku memutuskan",
+   "membantu di restoran ini."
+  ],
+  [
+   "Katanya aku boleh",
+   "membuat makanan penutup!"
+  ],
+  [
+   "Makanan penutup spesialku enaaak",
+   "banget, jadi kalian harus coba."
+  ]
+ ]
+}

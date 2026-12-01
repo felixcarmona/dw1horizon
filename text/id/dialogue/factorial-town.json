@@ -1,0 +1,316 @@
+{
+ "s146.sec5.u0": "Sebutkan identitasmu.",
+ "s146.sec6.u0": "Katakan tujuanmu di sini.",
+ "s146.sec7.u0": "Sekarang kami akan istirahat sebentar.",
+ "s146.sec8.u0": "Hah-hei?",
+ "s146.sec81.m0.o0": "Kembali",
+ "s146.sec81.m0.o1": "Jangan kembali",
+ "s146.sec81.u0": "Mau kembali ke kota?",
+ "s147.sec5.u0": "Kamu. Mau ke mana?",
+ "s147.sec6.u0": "Berhenti!",
+ "s147.sec7.u0": "Gupyiii!",
+ "s147.sec8.u0": "Doihyefi.",
+ "s147.sec9.m0.o0": "Siap!",
+ "s147.sec9.m0.o1": "Maaf. Nanti saja",
+ "s147.sec9.u0": [
+  [
+   "Hm, kamu di sana!"
+  ],
+  [
+   "Aku MetalMamemon, tak terkalahkan dalam 99 pertarungan!",
+   "Mengalahkanmu akan jadi kemenangan ke-100!"
+  ],
+  [
+   "Pasti {color 6}{player}{color 1} yang hebat tak akan",
+   "lari, bukan?"
+  ]
+ ],
+ "s147.sec9.u1": [
+  [
+   "Hmm... Kamu lebih hebat dari dugaanku!"
+  ],
+  [
+   "Aku sudah memutuskan. Kuakui kamu sebagai rivalku!"
+  ],
+  [
+   "Suatu hari nanti aku akan mengalahkanmu, lihat saja!"
+  ]
+ ],
+ "s147.sec9.u2": "MetalMamemon bergabung dengan kota!",
+ "s147.sec9.u3": "Fwa ha ha, sudah kuduga. Kita bertemu lagi kalau aku sedang ingin.",
+ "s148.sec5.u0": "Penyusup terdeteksi!",
+ "s148.sec6.u0": "Kami lelah, tahu.",
+ "s148.sec7.u0": "Ho ho ho, lakukan saja sesukamu!",
+ "s148.sec8.u0": "Hagahogo.",
+ "s148.sec9.u0": "Dilarang masuk melewati titik ini!",
+ "s148.sec10.u0": "Kamu. Siapa kamu?",
+ "s149.sec5.u0": "Bopi bopi puuuuh.",
+ "s149.sec6.u0": "Geba geba!",
+ "s149.sec7.u0": "Buhyo?",
+ "s149.sec8.u0": "Kami sangat senang!",
+ "s149.sec9.u0": "Ini juga tugas kami, tahu.",
+ "s149.sec10.u0": "Berisik sekali. Ada apa ini?",
+ "s149.sec11.m0.o0": "Hei, pergantian jaga",
+ "s149.sec11.m0.o1": "Biarkan aku lewat atau kuhajar!",
+ "s149.sec11.m0.o2": "Oh, tidak apa-apa",
+ "s149.sec11.m1.o0": "Lupakan saja",
+ "s149.sec11.m1.o1": "Hah, kapan pergantian jaga?",
+ "s149.sec11.m2.o0": "Sebenarnya aku punya izin",
+ "s149.sec11.m2.o1": "Aku beri izin sendiri!",
+ "s149.sec11.u0": "Kamu tidak boleh lewat sini.",
+ "s149.sec11.u1": "......",
+ "s149.sec11.u2": [
+  [
+   "Wah, dia menatap kita terus! Apa dia",
+   "curiga?"
+  ],
+  [
+   "Kita kembali nanti saja... Sebaiknya kita tunggu",
+   "di tempat yang tak terlihat mereka."
+  ],
+  [
+   "Jam 0:00 dan 12:00, kan?"
+  ]
+ ],
+ "s149.sec11.u3": "Pabrik ini pasti membuang limbah atau semacamnya ke selokan. Kita harus memeriksanya.",
+ "s149.sec11.u4": "Um... bisa minggir sebentar?",
+ "s149.sec11.u5": "Kamu tidak boleh lewat tanpa izin dari penanggung jawab.",
+ "s149.sec11.u6": "Tapi aku sedang buru-buru.",
+ "s149.sec11.u7": "Ditolak. Mohon dapatkan izin.",
+ "s149.sec11.u8": "Ugh... apa boleh buat.",
+ "s149.sec11.u9": "Sekarang bagaimana ya...",
+ "s149.sec11.u10": "Belum waktunya pergantian jaga.",
+ "s149.sec11.u11": "Ditolak. Jadwal harus ditaati dengan ketat.",
+ "s149.sec11.u12": "Pergantian jaga pukul 0:00 dan 12:00.",
+ "s149.sec11.u13": "Oh, begitu? Mengerti!",
+ "s149.sec11.u14": "Ancaman tidak mempan. Mohon dapatkan izin.",
+ "s149.sec11.u15": "Otorisasi gagal. Mohon dapatkan izin dengan benar.",
+ "s149.sec11.u16": "Ugh, ketat sekali!",
+ "s149.sec11.u17": "Hah, bukannya sudah waktunya pergantian jaga?",
+ "s149.sec11.u18": "......",
+ "s149.sec11.u19": [
+  [
+   "Wah, dia menatap kita terus! Sepertinya mereka",
+   "tak akan ganti jaga selama kita di sini."
+  ],
+  [
+   "Kita kembali nanti saja... Sebaiknya kita tunggu",
+   "di tempat yang tak terlihat mereka."
+  ]
+ ],
+ "s149.sec12.u0": "Kamu tidak boleh lewat sini.",
+ "s149.sec254.u0": "Hei, penjaganya sudah pergi!",
+ "s151.sec5.u0": "Semuanya normal di sini. Semangat ya.",
+ "s151.sec5.u1": "Aku juga harus membantu. Kalau ada waktu, aku akan bolak-balik antara sini dan kota.",
+ "s151.sec5.u2": "Andromon bergabung dengan kota!",
+ "s151.sec5.u3": "Perbaikan data selesai. Mari kita baca datanya sekarang.",
+ "s151.sec5.u4": "Silakan.",
+ "s151.sec5.u5": [
+  [
+   "100 tahun lalu: Manusia analog muncul di",
+   "pulau Digimon."
+  ],
+  [
+   "Mereka bertempur sengit dengan Digimon asli."
+  ],
+  [
+   "Setelah 10 tahun bertempur, manusia analog",
+   "kalah dan lenyap tanpa jejak."
+  ],
+  [
+   "Dalam 10 tahun setelahnya, pulau ini membesar",
+   "hampir dua kali lipat. Penyebab tak diketahui."
+  ]
+ ],
+ "s151.sec5.u6": "Manusia... melawan Digimon...",
+ "s151.sec5.u7": "Hanya itu data yang berhasil kuperbaiki. Maafkan aku.",
+ "s151.sec5.u8": "Tidak, ini informasi berharga. Banyak hal jadi jelas.",
+ "s151.sec5.u9": "Begitukah.",
+ "s151.sec5.u10": "Yang membuat pulau ini kacau mungkin manusia yang hilang itu.",
+ "s151.sec5.u11": "Apa manusia bisa hidup 100 tahun?",
+ "s151.sec5.u12": [
+  [
+   "Yah, di dunia ini waktu sepertinya mengalir sangat",
+   "lambat bagi manusia saja."
+  ],
+  [
+   "Makanya aku baik-baik saja tanpa makan atau tidur."
+  ],
+  [
+   "Tetap saja, 100 tahun itu lama. Dia pasti orang",
+   "yang tangguh."
+  ]
+ ],
+ "s151.sec5.u13": "Mungkinkah dia bersembunyi di suatu tempat?",
+ "s151.sec5.u14": [
+  [
+   "Aku akan menemukannya... dan",
+   "mengurusnya."
+  ],
+  [
+   "Sekarang aku mengerti. Aku dipanggil",
+   "ke sini untuk mengalahkannya,",
+   "karena aku juga manusia."
+  ]
+ ],
+ "s151.sec5.u15": "...Kami sungguh minta maaf atas kejadian ini. Pabrik akan ditutup untuk sementara.",
+ "s151.sec5.u16": "Pulau ini sedang aneh, tak ada yang bisa menebak apa yang terjadi. Ini bukan salahmu.",
+ "s151.sec5.u17": [
+  [
+   "Kurasa ada seseorang, di suatu tempat,",
+   "yang mengendalikan Giromon."
+  ],
+  [
+   "Komputernya rusak...",
+   "lalu keluar limbah yang membuat",
+   "Digimon gila."
+  ],
+  [
+   "Kurasa itu bukan",
+   "kebetulan."
+  ]
+ ],
+ "s151.sec5.u18": [
+  [
+   "Komputer di sini sangat penting. Bisa jadi",
+   "ada yang menjadikannya sasaran."
+  ],
+  [
+   "Walau terlambat mengatakannya..."
+  ]
+ ],
+ "s151.sec5.u19": "Apa katamu?",
+ "s151.sec5.u20": [
+  [
+   "Sepertinya data tentang masa lalu pulau ini",
+   "tersimpan di sini."
+  ],
+  [
+   "Tapi amukan Giromon merusaknya."
+  ]
+ ],
+ "s151.sec5.u21": "Kamu belum melihat datanya?",
+ "s151.sec5.u22": [
+  [
+   "Sayangnya belum. Namun sebagian data",
+   "tampaknya bisa diperbaiki."
+  ],
+  [
+   "Aku akan mencoba menyatukannya."
+  ]
+ ],
+ "s151.sec5.u23": "Begitu, tolong lakukan. Berapa lama?",
+ "s151.sec5.u24": "Masih agak lama... Aku akan membuka penguncian pintu utama kota ini, jadi silakan datang lagi.",
+ "s151.sec5.u25": "Terima kasih. Kalau begitu aku akan kembali.",
+ "s151.sec5.u26": "Apakah perbaikan datanya sudah selesai?",
+ "s151.sec5.u27": "Perlu waktu sedikit lagi. Silakan datang lagi.",
+ "s151.sec5.u28": "Kalau begitu aku akan kembali.",
+ "s151.sec5.u29": "Yuhuu!",
+ "s151.sec5.u30": "...Ternyata kamu. Aku harus minta maaf padamu.",
+ "s151.sec5.u31": "Aduh, nanti saja itu! Cepat hentikan mesin-mesin pabrik!",
+ "s151.sec5.u32": "Ya. Dimengerti.",
+ "s151.sec5.u33": "Fungsi pabrik telah dihentikan.",
+ "s151.sec5.u34": "Oke, aku akan memeriksa selokan. Sampai nanti.",
+ "s151.sec5.u35": "Aku harus minta maaf padamu...",
+ "s151.sec5.u36": "Wah, tak ada waktu untuk itu sekarang!",
+ "s151.sec5.u37": "Komputer kami sempurna.",
+ "s151.sec5.u38": "Apa pabriknya benar-benar baik-baik saja? Gawat nih...",
+ "s151.sec5.u39": "Baiklah, kalau begitu kita harus mengatasi para penjaga. Tak ada petunjuk lain!",
+ "s151.sec5.u40": "Oh... kamu... Bagaimana kamu bisa masuk ke kota ini?",
+ "s151.sec5.u41": "Kalau tak ada urusan di sini, silakan pergi sekarang juga.",
+ "s151.sec5.u42": [
+  [
+   "Eh... itu nanti saja. Aku ingin",
+   "memeriksa pabrik."
+  ],
+  [
+   "Ini soal hidup dan mati. Beri aku",
+   "izin!"
+  ]
+ ],
+ "s151.sec5.u43": "Hmm...? Aku tak mengerti maksudmu. Izin ditolak.",
+ "s151.sec5.u44": "Ada Digimon yang sekarat karena limbah dari pabrik.",
+ "s151.sec5.u45": [
+  [
+   "...? Dari pabrik? Kamu pasti salah."
+  ],
+  [
+   "Sistem penguraian limbah berjalan",
+   "normal."
+  ]
+ ],
+ "s151.sec5.u46": "Kamu tak bisa tahu normal atau tidak tanpa melihat!",
+ "s151.sec5.u47": [
+  [
+   "Komputer kami sempurna."
+  ],
+  [
+   "Kalau ada yang salah, \"Net Keeper\"",
+   "akan turun tangan dan mematikannya."
+  ]
+ ],
+ "s151.sec5.u48": "Apa itu? Dan tidak bisa rusak?",
+ "s151.sec5.u49": [
+  [
+   "\"Net Keeper\" adalah nama lain Giromon, Digimon",
+   "yang sempurna."
+  ],
+  [
+   "Penilaian dan kemampuannya benar-benar sempurna."
+  ]
+ ],
+ "s151.sec5.u50": "Digimon?! Itu malah lebih berbahaya sekarang! Tolong, beri aku izin!",
+ "s151.sec5.u51": "...... Silakan pergi.",
+ "s151.sec5.u52": "Ugh...",
+ "s152.sec5.u0": "Nyam, nyam.",
+ "s152.sec6.u0": "Fwohaheee.",
+ "s152.sec7.u0": "Apakah kamu butuh sesuatu dariku?",
+ "s152.sec8.u0": "Jangan bergerak!",
+ "s152.sec9.u0": "Berhenti! Kubilang berhenti!",
+ "s152.sec10.u0": "Nanti aku layani kamu.",
+ "s153.sec5.u0": "Bzzt! Aku sudah menunggumu!",
+ "s153.sec5.u1": "Hm, kamu sudah sadar?",
+ "s153.sec5.u2": "Gyahaha. Tadi aku agak aneh ya.",
+ "s153.sec5.u3": "Hei, ini tidak selucu itu...",
+ "s153.sec5.u4": "Pabriknya sudah mati, jadi aku tak ada kerjaan. Aku bantu kamu saja, heh-heh-hee!",
+ "s153.sec5.u5": "Setelah waras pun, dia tak jauh beda...",
+ "s153.sec5.u6": "Aku pergi dulu, bzzzzt!",
+ "s153.sec5.u7": "Giromon bergabung dengan kota!",
+ "s154.sec51.u0": "Ada orang! Siapa di sana?!",
+ "s154.sec51.u1": "Heh-heh-hee! Kuhancurkan komputer jahat! Heeheeheehee!",
+ "s154.sec51.u2": "Jadi ini dia... Hei! Apa yang kamu lakukan?!",
+ "s154.sec51.u3": "Heh-hee! Hancurkan! Hancurkan semua! Hancurkan yang jahat!",
+ "s154.sec51.u4": "Ugh... dia benar-benar hilang akal. Dia Ultimate, tapi... kita harus menghentikannya!",
+ "s154.sec51.u5": "Heeheehee! Hancur! Kuhancurkan kalian semua!",
+ "s154.sec51.u6": "Bzzzt, bzzz... tenagaku... terkuras... habis...",
+ "s154.sec51.u7": [
+  [
+   "Oh... sepertinya tenaganya terkuras habis."
+  ],
+  [
+   "Oh iya! Aku harus memberi tahu Andromon supaya dia",
+   "menghentikan limbahnya!"
+  ]
+ ],
+ "s155.sec5.u0": "Tung-gu-sebentar!",
+ "s155.sec6.u0": "Kami tak akan membiarkanmu lewat!",
+ "s155.sec7.u0": "Kamu. Sedang apa di sana?",
+ "s155.sec8.u0": "Gapyooo!",
+ "s155.sec9.u0": "Geba gebaaa!!",
+ "s155.sec10.u0": "Zupposhi?",
+ "s156.sec5.m0.o0": "Silakan",
+ "s156.sec5.m0.o1": "Jangan, tolong!",
+ "s156.sec5.u0": "Memulai modifikasi. Biayanya 2000 Bits.",
+ "s156.sec5.u1": "Model tidak cocok. Tidak bisa dimodifikasi.",
+ "s156.sec5.u2": "Dana tidak cukup.",
+ "s156.sec5.u3": "Mohon tunggu sebentar.",
+ "s156.sec5.u4": "Operasi gagal. Namun...",
+ "s156.sec5.u5": "Wah, berubah jadi Giromon!",
+ "s156.sec5.u6": "Operasi berhasil!",
+ "s156.sec5.u7": "Wah, berubah jadi MetalMamemon!",
+ "s156.sec5.u8": "Operasi gagal...",
+ "s156.sec5.u9": "I-itu mengerikan!",
+ "s156.sec5.u10": "Mohon maaf...",
+ "s156.sec6.u0": "Target tertangkap. Musnahkan!",
+ "s156.sec7.u0": "Tujuan utama: hancurkan mesin musuh."
+}

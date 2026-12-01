@@ -1,0 +1,71 @@
+{
+ "s029.sec51.m0.o0": "Aku mau!",
+ "s029.sec51.m0.o1": "Maaf, mungkin lain kali",
+ "s029.sec51.m1.o0": "Aku mau!",
+ "s029.sec51.m1.o1": "Maaf, mungkin lain kali",
+ "s029.sec51.u0": [
+  [
+   "Yo, sepertinya sebagian besar tanahnya sudah",
+   "diangkut keluar."
+  ],
+  [
+   "Berkat kamu, kerjaan lancar. Tunggu",
+   "sebentar lagi."
+  ]
+ ],
+ "s029.sec51.u1": "Oh, kerja bagus. Ini bayaranmu.",
+ "s029.sec51.u2": [
+  [
+   "Dapat 1000 Bits dari pekerjaan ini!"
+  ],
+  [
+   "HP naik 100!",
+   "Serangan naik 10!",
+   "Pertahanan naik 10!"
+  ]
+ ],
+ "s029.sec51.u3": "Buang tanahnya di luar terowongan.",
+ "s029.sec51.u4": "Ayo, ambil dari tumpukan tanah di sana.",
+ "s029.sec51.u5": [
+  [
+   "Hm, mau angkut tanah?"
+  ],
+  [
+   "Kamu kelihatan capek sekali. Istirahat dulu,",
+   "lalu kembali."
+  ]
+ ],
+ "s029.sec51.u6": "Hm, mau angkut tanah?",
+ "s029.sec51.u7": "Siapa kamu? Di sini berbahaya untuk pemula, jadi mundur.",
+ "s029.sec51.u8": "Siapa kamu? Terowongan ini belum dibuka. Jangan menghalangi.",
+ "s029.sec51.u9": "Oh, maaf. Kira-kira kapan dibuka?",
+ "s029.sec51.u10": "Entahlah. Masih lama.",
+ "s029.sec51.u11": "Hmm, itu masalah... Apa tak ada yang bisa kami bantu?",
+ "s029.sec51.u12": [
+  [
+   "Hei, kamu mau merebut kesenanganku?"
+  ],
+  [
+   "Tunggu... mengangkut tanah, kalian pun",
+   "pasti bisa."
+  ]
+ ],
+ "s029.sec51.u13": "Oh, apa itu?",
+ "s029.sec51.u14": "Itu tanah yang kugali. Bawa keluar terowongan dan buang.",
+ "s029.sec51.u15": "Kerjaannya berat, jadi kubayar. 1000 Bits untuk setiap bolak-balik.",
+ "s029.sec51.u16": "Penggalian jadi lebih cepat, aku dibayar... dan ini juga latihan... Lumayan juga...!",
+ "s029.sec51.u17": [
+  [
+   "Cara mengangkut tanah",
+   "Hadapi tanah dan tekan {color 6}×{color 1}",
+   "untuk mengambil kotak tanah."
+  ],
+  [
+   "Berjalan keluar terowongan dan",
+   "tanah terbuang sendiri. Setiap kali",
+   "bolak-balik, bicaralah dengan Drimogemon."
+  ]
+ ],
+ "s029.sec51.u18": "Apa, kamu takut?",
+ "s029.sec81.u0": "Mengambil kotak tanah."
+}

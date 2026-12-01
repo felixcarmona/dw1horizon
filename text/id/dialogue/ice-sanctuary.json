@@ -1,0 +1,102 @@
+{
+ "s093.sec5.u0": "Hah? Kalau dipikir-pikir, patungnya...",
+ "s093.sec5.u1": "Ah!",
+ "s093.sec5.u2": "Fiuh... Nah.",
+ "s093.sec5.u3": "Kamu hidup kembali. Bagus!",
+ "s093.sec5.u4": "Aku Angemon, malaikat yang menjagamu. Aku terjaga di sini untuk menunaikan tugasku padamu.",
+ "s093.sec5.u5": "Wah, aku sama sekali tak paham ucapannya.",
+ "s093.sec5.u6": "Aku tahu hukum surgawi. Mengikuti tuntunan bumi, kupersembahkan jiwaku.",
+ "s093.sec5.u7": "Ini tak ada ujungnya... Jadi, um, kamu ikut ke kota... atau bagaimana?",
+ "s093.sec5.u8": "Misimu adalah tugasku. Aku berangkat.",
+ "s093.sec5.u9": "Eh, maaf, bisa bicara dengan kata-kata yang kumengerti?",
+ "s093.sec5.u10": "...Aku akan pergi ke kota, jadi kamu juga semangat ya... Begini lebih baik?",
+ "s093.sec5.u11": "Nah, itu aku paham. Oke, senang kamu bergabung.",
+ "s093.sec5.u12": "Angemon bergabung dengan kota!",
+ "s093.sec51.u0": "Wah, kelihatan seperti hidup...",
+ "s093.sec51.u1": "Sebenarnya hal begini sering terjadi. Kamu melakukan sesuatu lalu benda itu bergerak, kan? Heh heh, tunggu saja!",
+ "s093.sec52.u0": "Ada apa? {color 10}{partner}{color 1}, kamu menemukan sesuatu?",
+ "s093.sec52.u1": "Wah, hebat, {color 10}{partner}{color 1}!",
+ "s094.sec5.u0": "Hei, kamu menggigil!",
+ "s094.sec6.u0": "Dingin? Begitukah?",
+ "s094.sec7.u0": "Bukankah semua ini sia-sia?",
+ "s095.sec81.u0": [
+  [
+   "",
+   "{color 5}Latihan: Es Bergerak{color 1}"
+  ]
+ ],
+ "s095.sec81.u1": "Mendorong balok es besar melatih stamina. HP Maks naik banyak, Pertahanan juga.",
+ "s095.sec81.u2": [
+  [
+   "{color 7}Game Slot{color 1}",
+   "",
+   "Hentikan tiga gulungan dengan {color 6}×{color 1}",
+   "dan sejajarkan gambarnya."
+  ]
+ ],
+ "s095.sec84.u0": [
+  [
+   "",
+   "{color 5}Latihan: Es Runcing Jatuh{color 1}"
+  ]
+ ],
+ "s095.sec84.u1": "Berlatih dengan menangkap es runcing raksasa yang jatuh. Pertahanan naik banyak, Kecepatan juga.",
+ "s095.sec84.u2": [
+  [
+   "{color 7}Game Slot{color 1}",
+   "",
+   "Hentikan tiga gulungan dengan {color 6}×{color 1}",
+   "dan sejajarkan gambarnya."
+  ]
+ ],
+ "s096.sec5.u0": "Kuhajar kamu sampai tumbang!",
+ "s096.sec6.u0": "Anggap saja sial dan menyerahlah!",
+ "s096.sec7.u0": "Ada pesan terakhir sebelum kamu dihapus?",
+ "s097.sec5.u0": "Siapa kamu?",
+ "s097.sec6.u0": "Semuanya sia-sia.",
+ "s097.sec7.u0": "Hmm, apa aku masuk angin?",
+ "s097.sec8.u0": "Hei, kamu dingin sekali!",
+ "s098.sec5.u0": "Mungkin sebaiknya kamu pulang?",
+ "s098.sec6.u0": "Pulang sana!",
+ "s098.sec7.u0": "Lebih baik kamu berbalik!",
+ "s098.sec52.u0": "T... terang sekali...!",
+ "s098.sec52.u1": [
+  [
+   "{color 7}???mon {color 1}",
+   "Kamu yang mencari jiwaku, kini",
+   "saatnya terjaga telah tiba. Atasmu,",
+   "restu sayapku!"
+  ]
+ ],
+ "s098.sec52.u2": "Apa...? Ini di mana...? Suara... siapa...? Ngh.........!",
+ "s098.sec52.u3": "Tadi itu apa...? Cahayanya hilang... Tak ada apa-apa lagi di bawah sini... berarti... ada di atas!",
+ "s099.sec5.u0": "Di sinilah kita benar-benar berpisah.",
+ "s099.sec6.u0": "Aku tak pernah salah!",
+ "s095.sec81.m0.o0": "Mulai latihan",
+ "s095.sec81.m0.o1": "Tentang latihan ini",
+ "s095.sec81.m0.o2": "Berhenti",
+ "s095.sec81.m1.o0": "Latihan biasa",
+ "s095.sec81.m1.o1": "Latihan Bonus",
+ "s095.sec81.m1.o2": "Tidak jadi",
+ "s095.sec81.m2.o0": "Jelaskan lagi",
+ "s095.sec81.m2.o1": "Mulai latihan",
+ "s095.sec81.m2.o2": "Berhenti",
+ "s095.sec84.m0.o0": "Mulai latihan",
+ "s095.sec84.m0.o1": "Tentang latihan ini",
+ "s095.sec84.m0.o2": "Berhenti",
+ "s095.sec84.m1.o0": "Latihan biasa",
+ "s095.sec84.m1.o1": "Latihan Bonus",
+ "s095.sec84.m1.o2": "Tidak jadi",
+ "s095.sec84.m2.o0": "Jelaskan lagi",
+ "s095.sec84.m2.o1": "Mulai latihan",
+ "s095.sec84.m2.o2": "Berhenti",
+ "s100.sec60.u0": "Hyaaah!",
+ "s100.sec60.u1": ".........",
+ "s100.sec60.u2": "M-masa sih!",
+ "s100.sec60.u3": "Hilang... Apa itu cuma ilusi...?",
+ "s100.sec60.u4": "Sepertinya kita menang... entah bagaimana.",
+ "s100.sec60.u5": "Hah?!",
+ "s100.sec60.u6": "Mm, mmm... Hah?!",
+ "s100.sec60.u7": "Tadi aku tiba-tiba pingsan... Oh! M-maaf ya!",
+ "s100.sec60.u8": "Hmmm?? Tadi itu apa? Kutukan Analogman?! Ya sudahlah, sekarang pasti sudah aman."
+}

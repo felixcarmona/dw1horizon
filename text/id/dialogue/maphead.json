@@ -1,0 +1,432 @@
+{
+ "m1230.u0": [
+  [
+   "Selamat datang! Ada yang bisa kubantu?"
+  ],
+  [
+   "Kami masih bersiap."
+  ],
+  [
+   "Beli",
+   "Jual",
+   "Nanti saja"
+  ],
+  [
+   "Beli",
+   "Nanti saja"
+  ],
+  [
+   "Datang lagi ya!"
+  ],
+  [
+   "Kamu cuma iseng mengganggu?!"
+  ],
+  [
+   "Bits {money}"
+  ],
+  [
+   "Merit {merit}"
+  ],
+  [
+   "Ada yang kamu suka?"
+  ],
+  [
+   "Mau jual yang mana?"
+  ],
+  [
+   "Terima kasih banyak."
+  ],
+  [
+   "Ada lagi?"
+  ],
+  [
+   "Stok kami habis."
+  ],
+  [
+   "Kukurangi {shopvar} Bits."
+  ]
+ ],
+ "m1230.u1": "Yey, kamu datang! Mau apa?",
+ "m1230.u2": [
+  "Aku tak punya apa pun",
+  "untuk dijual."
+ ],
+ "m1230.u3": [
+  "Beli",
+  "Jual",
+  "Nanti saja"
+ ],
+ "m1230.u4": [
+  "Beli",
+  "Nanti saja"
+ ],
+ "m1230.u5": "Yeyy! Cepat datang lagi!",
+ "m1230.u6": "Yah, sudah? Huh.",
+ "m1230.u7": [
+  "Bits {money}"
+ ],
+ "m1230.u8": [
+  "Merit {merit}"
+ ],
+ "m1230.u9": "Beli banyak ya?",
+ "m1230.u10": "Ada yang tak kamu pakai?",
+ "m1230.u11": "Yeyy, makasih!",
+ "m1230.u12": "Ada lagi?",
+ "m1230.u13": "Daganganku sudah habis.",
+ "m1230.u14": "{color 10}{partner}{color 1} masih mungil ya? Kukurangi {shopvar} Bits!",
+ "m1230.u15": "Selamat datang.",
+ "m1230.u16": "Datang lagi ya.",
+ "m1230.u17": "Cuma melihat-lihat itu tak sopan, lho.",
+ "m1230.u18": "Mau beli apa?",
+ "m1230.u19": "Mau menjual sesuatu?",
+ "m1230.u20": "Terima kasih.",
+ "m1230.u21": "Ada lagi?",
+ "m1230.u22": "{color 10}{partner}{color 1} harus cepat besar. Baik, kukurangi {shopvar} Bits.",
+ "m1230.u23": [
+  "Halo, piip!",
+  "Mau apa, piip?"
+ ],
+ "m1230.u24": "Makasih selalu, piip!",
+ "m1230.u25": "Hah? Cuma lihat, piip?!",
+ "m1230.u26": "Pilih satu, piip.",
+ "m1230.u27": "Apa pun kubeli, piip.",
+ "m1230.u28": "Terima kasih, piip.",
+ "m1230.u29": "Lanjut, piip?",
+ "m1230.u30": "{color 10}{partner}{color 1} masih kecil, piip. Kukurangi {shopvar} Bits, piip.",
+ "m1230.u31": "Ah, selamat datang! Mau apa?",
+ "m1230.u32": "Terima kasih. Datang lagi ya.",
+ "m1230.u33": "...Lain kali, semoga.",
+ "m1230.u34": "Nah, yang mana?",
+ "m1230.u35": "Mau jual apa?",
+ "m1230.u36": "Terima kasih banyak.",
+ "m1230.u37": "Ada lagi?",
+ "m1230.u38": "Aduh, {color 10}{partner}{color 1} kecil sekali. Harus kukurangi {shopvar} Bits.",
+ "m1230.u39": "Hmph, kamu datang. Daganganku tak ada di tempat lain. Beli sepuasnya... Hehe...",
+ "m1230.u40": [
+  "Hehe...",
+  "Kumpulkan uang dulu."
+ ],
+ "m1230.u41": "A...! Cuma lihat-lihat, ya?!",
+ "m1230.u42": "Beli saja sesukamu.",
+ "m1230.u43": "Aku tak terima rongsokan. Hehe...",
+ "m1230.u44": [
+  "Hehe...",
+  "Hati-hati di luar sana."
+ ],
+ "m1230.u45": "Kau... Mau apa lagi?",
+ "m1230.u46": "Hehe... {color 10}{partner}{color 1}. Demi kamu, kukurangi {shopvar} Bits.",
+ "m1230.u47": "Ooh, kamu, pembeli!",
+ "m1230.u48": "Lain kali beli lebih!",
+ "m1230.u49": "Kamu, pelit!",
+ "m1230.u50": "Beli semua!",
+ "m1230.u51": "Jual apa saja!",
+ "m1230.u52": "Oke, bagus!",
+ "m1230.u53": "Lagi? Ada lagi?",
+ "m1230.u54": "{color 10}{partner}{color 1}, kamu, udang! Kukurangi {shopvar} Bits!",
+ "m1230.u55": "Daganganku keren bangeet! Bleh, bleh.",
+ "m1230.u56": [
+  "Datang lagi, terserah.",
+  "Bleh, bleh."
+ ],
+ "m1230.u57": "Aaah, pulang sana, bleh?",
+ "m1230.u58": "Mana yang bagus, hmmm?",
+ "m1230.u59": "Ayo, jual, jual.",
+ "m1230.u60": "Serius? Bleh?",
+ "m1230.u61": [
+  "Ada lagi? Ada?",
+  "Hah? Bleh?"
+ ],
+ "m1230.u62": [
+  "Ooh? Anak kecil?",
+  "Kurang {shopvar} Bits."
+ ],
+ "m1230.u63": "Aku punya barang berguna buat sehari-hari. Gimana, tertarik?",
+ "m1230.u64": "Mampir lagi ya.",
+ "m1230.u65": "Kamu bercanda, ya?",
+ "m1230.u66": "Cari apa, Nak?",
+ "m1230.u67": "Mau jual yang mana?",
+ "m1230.u68": "Terima kasih banyak.",
+ "m1230.u69": "Ada lagi?",
+ "m1230.u70": "Wah, {color 10}{partner}{color 1} masih kecil. Kukurangi {shopvar} Bits buatmu.",
+ "m1230.u71": "Ini kesempatanmu, ya ya. Beli sepuasnya!",
+ "m1230.u72": "Cepat datang lagi, ya ya.",
+ "m1230.u73": "Kamu mau ganggu dagangan, ya?",
+ "m1230.u74": "Yang mana, ya?",
+ "m1230.u75": "Mau jual apa, ya?",
+ "m1230.u76": "Terima kasih, ya ya!",
+ "m1230.u77": "Ada lagi, ya?",
+ "m1230.u78": "Oho, {color 10}{partner}{color 1} anak-anak, ya. Diskon {shopvar} Bits, khusus!",
+ "m1230.u79": "Selamat!",
+ "m1230.u80": "Datang lagi, oke?",
+ "m1230.u81": [
+  "Ih, jahat.",
+  "Tak jadi beli?"
+ ],
+ "m1230.u82": "Mau apa?",
+ "m1230.u83": "Mau jual yang mana?",
+ "m1230.u84": "Terima kasih!",
+ "m1230.u85": "Ada lagi?",
+ "m1230.u86": "Hm, {color 10}{partner}{color 1} lebih kecil dariku. Kukurangi {shopvar} Bits.",
+ "m1230.u87": [
+  "{color 7}Coelamon {color 1}",
+  "Ini toko item."
+ ],
+ "m1230.u88": [
+  "{color 7}Coelamon {color 1}",
+  "Datang lagi, ya."
+ ],
+ "m1230.u89": [
+  "{color 7}Coelamon {color 1}",
+  "Cuma lihat-lihat?"
+ ],
+ "m1230.u90": [
+  "{color 7}Coelamon {color 1}",
+  "Nah, mau apa?"
+ ],
+ "m1230.u91": [
+  "{color 7}Coelamon {color 1}",
+  "Mau jual yang mana?"
+ ],
+ "m1230.u92": [
+  "{color 7}Coelamon {color 1}",
+  "Ho ho, baik sekali."
+ ],
+ "m1230.u93": [
+  "{color 7}Coelamon {color 1}",
+  "Ada lagi?"
+ ],
+ "m1230.u94": [
+  "{color 7}Coelamon {color 1}",
+  "Ho ho, {color 10}{partner}{color 1} masih",
+  "muda. Kukurangi",
+  "{shopvar} Bits saja."
+ ],
+ "m1235.u0": [
+  "Ini dagangan hari ini,",
+  "ya ya."
+ ],
+ "m1235.u1": "Sudah habis hari ini, ya.",
+ "m1235.u2": [
+  [
+   "Wah! Kartu legendaris:",
+   "{digimon 249}!"
+  ]
+ ],
+ "m1235.u3": [
+  [
+   "Oh, kartu",
+   "{digimon 249}!"
+  ]
+ ],
+ "m1235.u4": [
+  [
+   "Kartu",
+   "{digimon 249}.",
+   "Aku belum punya."
+  ]
+ ],
+ "m1235.u5": [
+  [
+   "Kartu",
+   "{digimon 249}."
+  ]
+ ],
+ "m1235.u6": [
+  [
+   "Ugh, kartu",
+   "{digimon 249} lagi?"
+  ]
+ ],
+ "m1235.u7": "Aku tak punya kartu.",
+ "m1235.u8": "Kartu apa yang dijual?",
+ "m1236.u0": "Oho, kamu juga mengincar Merit? Nah, mau apa?",
+ "m1236.u1": [
+  "Tunjuk kartu Digimon",
+  "Pakai poin Merit",
+  "Nanti saja"
+ ],
+ "m1236.u2": [
+  "Serahkan",
+  "Batal"
+ ],
+ "m1236.u3": [
+  "Oke!",
+  "Batal"
+ ],
+ "m1236.u4": "Inikah yang kamu mau?",
+ "m1236.u5": "Apa yang kamu bawa?",
+ "m1236.u6": "Apa yang kamu inginkan?",
+ "m1236.u7": "Hm, ini... sangat langka! Harus kudapatkan! Kutawar {shopvar} poin. Setuju?",
+ "m1236.u8": "Hm, ini cukup langka! Temuan bagus. Kutawar {shopvar} poin. Setuju?",
+ "m1236.u9": "Hm, ini lumayan bagus. Coba lihat... {shopvar} poin. Mau diberikan?",
+ "m1236.u10": "Hm, ini biasa saja. Nilainya {shopvar} poin. Mau diberikan?",
+ "m1236.u11": "Hm, ini... jelek sekali. Mungkin kuambil {shopvar} poin... Setuju?",
+ "m1237.u0": [
+  "Hei! Mau pakai",
+  "Penitipan Item?"
+ ],
+ "m1237.u1": [
+  "Pakai",
+  "Tidak"
+ ],
+ "m1237.u2": "Yakin? Pakai saja sesukamu, ya?",
+ "m1237.u3": [
+  "D-pad gerakkan kursor,",
+  "{color 6}×{color 1} geser satu,",
+  "{color 10}○{color 1} geser sepuluh, {color 4}□{color 1} semua."
+ ],
+ "m1237.u4": [
+  "Di gudang"
+ ],
+ "m1237.u5": [
+  "Dibawa"
+ ],
+ "m1238.u0": "Yang mana, nih? Bzzt-zzt!",
+ "m1238.u1": "Andalkan aku buat permintaan lagi, bzzt!",
+ "m1238.u2": "{bgm 249}, ya?",
+ "m1238.u3": "Ayo! Minta lagu yang bikin aku semangat!",
+ "m1238.u4": "......Ke mana?",
+ "m1238.u5": "Jalan kaki saja, kalau begitu... Mungkin itu cara terbaik.",
+ "m1238.u6": [
+  "Yakin? Sekali pergi,",
+  "tak kembali."
+ ],
+ "m1238.u7": [
+  "Aku tahu",
+  "Batal"
+ ],
+ "m1238.u8": "Tawaran harian: sekali sehari. Dolph Fin: sekali per trip.",
+ "m1238.u9": "Mau kasih apa padaku?",
+ "m1238.u10": "Tawaran Dolph Fin itu sekali per perjalanan.",
+ "m1238.u11": "Kamu benar mau memberiku {item 249}?",
+ "m1238.u12": "Tukar itu sudah kulakukan hari ini. Kembali besok!",
+ "m1238.u13": "Terima kasih!",
+ "m1238.u14": "Itemmu terlalu banyak.",
+ "m1238.u15": [
+  "Dicari Ditawarkan"
+ ],
+ "m1238.u16": [
+  "{color 7}Jijimon {color 1}",
+  "Aku Jijimon. Maaf mendadak,",
+  "tapi maukah kamu bercerita",
+  "sedikit tentang dirimu?"
+ ],
+ "m1238.u17": [
+  "{color 7}Jijimon {color 1}",
+  "Pertama... apa kamu punya",
+  "Digital Monster?"
+ ],
+ "m1238.u18": [
+  "{color 6}{player}{color 1}",
+  "Punya",
+  "Tidak"
+ ],
+ "m1238.u19": [
+  "{color 7}Jijimon {color 1}",
+  "Oooh."
+ ],
+ "m1238.u20": [
+  "{color 7}Jijimon {color 1}",
+  "Pertanyaan berikut. Lebih suka",
+  "siang atau malam?"
+ ],
+ "m1238.u21": [
+  "{color 6}{player}{color 1}",
+  "Siang",
+  "Malam"
+ ],
+ "m1238.u22": [
+  "{color 7}Jijimon {color 1}",
+  "Hmmm."
+ ],
+ "m1238.u23": [
+  "{color 7}Jijimon {color 1}",
+  "Pertanyaan berikut. Apa kamu",
+  "punya banyak teman?"
+ ],
+ "m1238.u24": [
+  "{color 6}{player}{color 1}",
+  "Punya",
+  "Tidak juga"
+ ],
+ "m1238.u25": [
+  "{color 7}Jijimon {color 1}",
+  "Begitu, begitu."
+ ],
+ "m1238.u26": [
+  "{color 7}Jijimon {color 1}",
+  "Oh iya! Hampir lupa",
+  "menanyakan namamu!"
+ ],
+ "m1238.u27": [
+  "{color 7}Jijimon {color 1}",
+  "{color 6}{player}{color 1}, ya?"
+ ],
+ "m1238.u28": [
+  "{color 6}{player}{color 1}",
+  "Ya",
+  "Bukan"
+ ],
+ "m1238.u29": [
+  "{color 7}Jijimon {color 1}",
+  "Sekarang, sebutkan nama",
+  "Digimon yang akan kamu rawat."
+ ],
+ "m1238.u30": [
+  "{color 7}Jijimon {color 1}",
+  "{color 10}{partner}{color 1}, ya?"
+ ],
+ "m1238.u31": [
+  "{color 7}Jijimon {color 1}",
+  "Mm, nama yang bagus."
+ ],
+ "m1238.u32": [
+  "{color 7}Jijimon {color 1}",
+  "Mm. Itu saja pertanyaanku.",
+  "Kita pasti bertemu lagi!"
+ ],
+ "m1240.u0": [
+  "Sudah yakin?",
+  "Ya Tidak"
+ ],
+ "m1240.u1": [
+  "Kalender Turnamen"
+ ],
+ "m1240.u2": "Mau ikut -{cup 3}-?",
+ "m1240.u3": [
+  "Jadi {color 10}{partner}{color 1} ikut",
+  "-{cup 3}-...",
+  "Kamu yakin?"
+ ],
+ "m1240.u4": [
+  "Ikut",
+  "Lain kali"
+ ],
+ "m1240.u5": "Penalti!",
+ "m1240.u6": "Belum bisa masuk. Datang di hari turnamen, pukul 10.00 sampai 23.00.",
+ "m1240.u7": [
+  "{move 243}",
+  "tidak diwariskan."
+ ],
+ "m1241.u0": [
+  "Oh iya, aku ikut",
+  "-{cup 3}- hari ini,",
+  "kan?"
+ ],
+ "m1242.u0": [
+  "Aduh! Lupa kalau ikut",
+  "-{cup 3}- hari ini!"
+ ],
+ "m1243.u0": "Tingkat",
+ "m1243.u1": "Versi",
+ "m1243.u2": "Tipe",
+ "m1243.u3": "Spesial",
+ "m1243.u4": "Total",
+ "m1243.u5": "Kartu",
+ "m1244.u0": "Hei, ada {color 6}{item 200}{color 1}!",
+ "m1244.u1": [
+  "Tapi item tak",
+  "muat lagi..."
+ ],
+ "m1251.u0": "Hehe. Pegangan erat!"
+}
