@@ -498,7 +498,7 @@
       "reason": "Canon main line, then family and shared specialty.",
       "chain": true
     },
-    "ChaosLord": {
+    "Chaosdramon": {
       "parents": ["Datamon", "Assaultmon"],
       "reason": "Canon main line, then family and shared specialty.",
       "chain": true
@@ -746,7 +746,7 @@
     "Plesiomon",
     "Baihumon",
     "Boltmon",
-    "ChaosLord",
+    "Chaosdramon",
     "Gryphonmon",
     "Marsmon",
     "SlashAngemon",
