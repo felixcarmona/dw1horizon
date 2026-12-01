@@ -37,8 +37,8 @@ void menu_draw(int ww, int wh);
 /* quick saves (quicksave.h): the QUICK SAVES card is offered while this is on; the slot screen asks the program to
  * refresh its slots (MENU_QS_OPEN), save (MENU_QS_SAVE), load (MENU_QS_LOAD) or delete (MENU_QS_DELETE) menu_qs_slot,
  * and gets the slots again (menu_qs_set) and the outcome (menu_qs_result) back */
-enum { QR_SAVED, QR_LOADED, QR_DELETED, QR_SAVE_FAILED, QR_LOAD_FAILED, QR_OLD, QR_BUSY };
+enum { QR_SAVED, QR_LOADED, QR_DELETED, QR_SAVE_FAILED, QR_LOAD_FAILED, QR_OLD, QR_BUSY, QR_NOT_NOW };
 extern int menu_qs_slot;
 void menu_set_quicksaves(bool on);
-void menu_qs_set(int slot, int status /* QS_ (quicksave.h) */, long long time, const char *version, bool same_build);
+void menu_qs_set(int slot, int status /* QS_ (quicksave.h) */, long long time, const char *version, bool same_build, bool has_blob);
 void menu_qs_result(int qr);

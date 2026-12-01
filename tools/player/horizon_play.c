@@ -1103,7 +1103,7 @@ static int qs_ident_thread(void *unused) {
 }
 
 static void qs_start_ident(const char *cue_path, const char *core_file) {
-  snprintf(qs_ident_in.cue, sizeof qs_ident_in.cue, "%s", cue_path ? cue_path : "");
+  snprintf(qs_ident_in.cue, sizeof qs_ident_in.cue, "%.*s", (int)sizeof qs_ident_in.cue - 1, cue_path ? cue_path : "");
   snprintf(qs_ident_in.core, sizeof qs_ident_in.core, "%s", core_file);
   snprintf(qs_ident_in.saves, sizeof qs_ident_in.saves, "%s", save_dir);
   SDL_Thread *t = SDL_CreateThread(qs_ident_thread, "quick-save-id", NULL);
@@ -1163,10 +1163,94 @@ static void qs_refresh_menu(void) {
   char cid[64]; qs_core_id(cid, sizeof cid);
   for (int i = 0; i < QS_SLOTS; i++) {
     QsInfo in; qs_info(i, &in);
-    menu_qs_set(i, in.status, in.time, in.version, qs_same_build(&in, qs_disc, cid));
+    menu_qs_set(i, in.status, in.time, in.version, qs_same_build(&in, qs_disc, cid), in.compat_size > 0);
     if (in.status == QS_OK && qs_read_thumb(i, rgb, sizeof rgb) == QS_OK) overlay_set_thumb(i, rgb, (int)in.thumb_w, (int)in.thumb_h);
     else overlay_set_thumb(i, NULL, 0, 0);
   }
+}
+
+/* ---- the game's own copy of a save (the compatible blob) ----
+ * The game keeps a mailbox in its RAM ("HZQS", a request word, a result word and the address of its save image). The host
+ * writes request 1 (build the save image now) or 2 (load the image in RAM), and the game answers from its field loop
+ * when it is standing still (not in a battle, a dialogue or a menu): result 1 done, 2 not now, 3 failed. */
+#define QS_BLOB_BYTES 0x2000u
+#define QS_MB_MAGIC 0x53515A48u
+static uint8_t qs_last_blob[QS_BLOB_BYTES];   /* the last one taken while the game stood still */
+static bool qs_last_blob_ok;
+static uint32_t qs_mb_off = (uint32_t)-1;     /* the mailbox's place in RAM, once found */
+static uint32_t qs_roll_wait, qs_roll_since;  /* the rolling request: frames to wait, frames pending (0: none pending) */
+static bool qs_roll_pending;
+
+static uint8_t *qs_ram_ptr(size_t *n) {
+  *n = core.get_memory_size(RETRO_MEMORY_SYSTEM_RAM);
+  return core.get_memory_data(RETRO_MEMORY_SYSTEM_RAM);
+}
+
+/* the mailbox's words, or NULL when this game has none (an older disc) */
+static uint32_t *qs_mailbox(void) {
+  size_t n; uint8_t *ram = qs_ram_ptr(&n);
+  if (!ram || n < 0x200000) return NULL;
+  if (qs_mb_off != (uint32_t)-1) { uint32_t *w = (uint32_t *)(ram + qs_mb_off); if (w[0] == QS_MB_MAGIC) return w; qs_mb_off = (uint32_t)-1; }
+  for (uint32_t o = 0x10000; o + 16 <= 0x200000; o += 4) {
+    uint32_t *w = (uint32_t *)(ram + o);
+    if (w[0] == QS_MB_MAGIC && w[1] <= 2 && w[2] <= 3 && w[3] >= 0x80010000u && w[3] + QS_BLOB_BYTES <= 0x80200000u) { qs_mb_off = o; return w; }
+  }
+  return NULL;
+}
+static uint8_t *qs_mb_image(uint32_t *mb) { size_t n; uint8_t *ram = qs_ram_ptr(&n); return ram ? ram + (mb[3] & 0x1FFFFF) : NULL; }
+
+/* one console frame, with no buttons and no sound (the request's frames pass unseen) */
+static void qs_quiet_frame(void) {
+  uint16_t a = pad_bits, b = pad2_bits; bool m = audio_muted;
+  pad_bits = pad2_bits = 0; audio_muted = true;
+  core.run(); core_frames++;
+  pad_bits = a; pad2_bits = b; audio_muted = m;
+}
+
+/* a request and its answer: true when the game answered within max frames (res: 1 done, 2 not now, 3 failed) */
+static bool qs_service(uint32_t *mb, uint32_t req, int max, uint32_t *res) {
+  mb[2] = 0; mb[1] = req;
+  for (int i = 0; i < max; i++) {
+    qs_quiet_frame();
+    if (mb[1] == 0) { *res = mb[2]; return true; }
+  }
+  mb[1] = 0;
+  return false;
+}
+
+/* the rolling copy: while the game is played with no menu open, ask now and then (not blocking: the game answers when
+ * it can); a "not now" asks again soon, a long silence (a battle) is cancelled and tried later */
+static void qs_roll_tick(void) {
+  if (!SDL_AtomicGet(&qs_ready) || booting || !game_started) return;
+  uint32_t *mb = qs_mailbox();
+  if (!mb) return;
+  if (menu_open) { if (qs_roll_pending) { mb[1] = 0; qs_roll_pending = false; } return; }
+  if (qs_roll_pending) {
+    if (mb[1] == 0) {
+      qs_roll_pending = false;
+      if (mb[2] == 1) { uint8_t *im = qs_mb_image(mb); if (im) { memcpy(qs_last_blob, im, QS_BLOB_BYTES); qs_last_blob_ok = true; SDL_Log("quick save: rolling copy taken"); } qs_roll_wait = 3600; }
+      else qs_roll_wait = 120;
+    } else if (++qs_roll_since > 300) { mb[1] = 0; qs_roll_pending = false; qs_roll_wait = 600; }
+    return;
+  }
+  if (qs_roll_wait > 0) { qs_roll_wait--; return; }
+  mb[2] = 0; mb[1] = 1; qs_roll_pending = true; qs_roll_since = 0;
+}
+
+static void core_step(void) { core.run(); core_frames++; qs_roll_tick(); }
+
+/* the snapshot back in the machine, the memory card left as it is now */
+static bool qs_restore(const void *buf, size_t n) {
+  uint8_t *data = core.get_memory_data(RETRO_MEMORY_SAVE_RAM);
+  size_t cn = core.get_memory_size(RETRO_MEMORY_SAVE_RAM);
+  uint8_t *card = data && cn ? malloc(cn) : NULL;
+  if (card) memcpy(card, data, cn);
+  bool ok = core.unserialize(buf, n);
+  data = core.get_memory_data(RETRO_MEMORY_SAVE_RAM);
+  if (card && data) memcpy(data, card, cn);
+  free(card);
+  if (audio_dev) SDL_ClearQueuedAudio(audio_dev);
+  return ok;
 }
 
 static int qs_do_save(int slot) {
@@ -1178,10 +1262,24 @@ static int qs_do_save(int slot) {
   size_t n = core.serialize_size();
   void *buf = n ? malloc(n) : NULL;
   if (!buf || !core.serialize(buf, n)) { free(buf); SDL_Log("quick save: no snapshot"); return QR_SAVE_FAILED; }
+  /* the game's own copy: a fresh one if it is standing still, else the last one taken then. The snapshot comes first: asking
+   * runs a few frames, and the slot keeps the moment it was saved at */
+  const uint8_t *blob = NULL; const char *src = "none";
+  uint32_t *mb = qs_mailbox(), res = 0;
+  static uint8_t fresh[QS_BLOB_BYTES];
+  if (mb && qs_service(mb, 1, 150, &res) && res == 1) {
+    uint8_t *im = qs_mb_image(mb);
+    if (im) { memcpy(fresh, im, QS_BLOB_BYTES); blob = fresh; src = "fresh"; }
+    if (!qs_restore(buf, n)) { free(buf); return QR_SAVE_FAILED; }
+  } else if (mb) {
+    if (!qs_restore(buf, n)) { free(buf); return QR_SAVE_FAILED; }
+  }
+  if (!blob && qs_last_blob_ok) { blob = qs_last_blob; src = "last stable"; }
   char cid[64]; qs_core_id(cid, sizeof cid);
-  int rc = qs_write(slot, (long long)time(NULL), qs_disc, cid, HORIZON_VERSION, rgb, (uint32_t)tw, (uint32_t)th, buf, n, NULL, 0);
+  int rc = qs_write(slot, (long long)time(NULL), qs_disc, cid, HORIZON_VERSION, rgb, (uint32_t)tw, (uint32_t)th, buf, n, blob, blob ? QS_BLOB_BYTES : 0);
   free(buf);
-  SDL_Log("quick save: slot %d, %u KB, %s", slot + 1, (unsigned)(n / 1024), rc == QS_OK ? "written" : "NOT written");
+  qs_roll_pending = false;
+  SDL_Log("quick save: slot %d, %u KB, game copy: %s, %s", slot + 1, (unsigned)(n / 1024), src, rc == QS_OK ? "written" : "NOT written");
   return rc == QS_OK ? QR_SAVED : QR_SAVE_FAILED;
 }
 
@@ -1191,20 +1289,25 @@ static int qs_do_load(int slot) {
   if (qs_info(slot, &in) != QS_OK) return QR_LOAD_FAILED;
   if (!SDL_AtomicGet(&qs_ready)) return QR_BUSY;
   char cid[64]; qs_core_id(cid, sizeof cid);
-  if (!qs_same_build(&in, qs_disc, cid)) { SDL_Log("quick save: slot %d is from another version", slot + 1); return QR_OLD; }
+  if (!qs_same_build(&in, qs_disc, cid)) {
+    /* another version: the snapshot cannot be used, the game's own copy is loaded as best this version can */
+    void *blob = NULL; size_t bn = 0;
+    uint32_t *mb = qs_mailbox(), res = 0;
+    SDL_Log("quick save: slot %d is from another version%s", slot + 1, in.compat_size ? "" : ", with no game copy");
+    if (!in.compat_size || !mb || qs_read_compat(slot, &blob, &bn) != QS_OK) return QR_OLD;
+    uint8_t *im = qs_mb_image(mb);
+    if (!im || bn != QS_BLOB_BYTES) { free(blob); return QR_LOAD_FAILED; }
+    memcpy(im, blob, bn); free(blob);
+    bool got = qs_service(mb, 2, 150, &res);
+    if (audio_dev) SDL_ClearQueuedAudio(audio_dev);
+    SDL_Log("quick save: slot %d through the game copy: %s", slot + 1, !got ? "not now" : res == 1 ? "loading" : res == 2 ? "not now" : "FAILED");
+    return !got || res == 2 ? QR_NOT_NOW : res == 1 ? QR_LOADED : QR_LOAD_FAILED;
+  }
   void *buf = NULL; size_t n = 0;
   if (qs_read_state(slot, &buf, &n) != QS_OK) return QR_LOAD_FAILED;
-  /* the memory card in the machine is kept as it is now, not as it was in the snapshot */
-  uint8_t *data = core.get_memory_data(RETRO_MEMORY_SAVE_RAM);
-  size_t cn = core.get_memory_size(RETRO_MEMORY_SAVE_RAM);
-  uint8_t *card = data && cn ? malloc(cn) : NULL;
-  if (card) memcpy(card, data, cn);
-  bool ok = core.unserialize(buf, n);
+  bool ok = qs_restore(buf, n);
   free(buf);
-  data = core.get_memory_data(RETRO_MEMORY_SAVE_RAM);
-  if (card && data) memcpy(data, card, cn);
-  free(card);
-  if (audio_dev) SDL_ClearQueuedAudio(audio_dev);
+  qs_roll_pending = false;
   SDL_Log("quick save: slot %d %s", slot + 1, ok ? "loaded" : "FAILED to load");
   return ok ? QR_LOADED : QR_LOAD_FAILED;
 }
@@ -1233,6 +1336,8 @@ static void qs_script_tick(int frame) {
     else if (!strcmp(op, "load")) SDL_Log("script: load %d -> %d", slot + 1, qs_do_load(slot));
     else if (!strcmp(op, "delete")) SDL_Log("script: delete %d -> %d", slot + 1, qs_delete(slot));
     else if (!strcmp(op, "dump")) qs_ram_dump(arg);
+    else if (!strcmp(op, "poke")) { unsigned a, v; if (sscanf(arg, "%x=%x", &a, &v) == 2) { size_t rn; uint8_t *r = qs_ram_ptr(&rn); if (r && (a & 0x1FFFFF) + 4 <= rn) memcpy(r + (a & 0x1FFFFF), &v, 4); } }
+    else if (!strcmp(op, "mailbox")) { uint32_t *mb = qs_mailbox(); SDL_Log("script: mailbox %s at %08x save image %08x, rolling copy %s", mb ? "found" : "NOT found", mb ? 0x80000000u + qs_mb_off : 0, mb ? mb[3] : 0, qs_last_blob_ok ? "yes" : "no"); }
     else if (!strcmp(op, "shot")) snprintf(qs_shot, sizeof qs_shot, "%s", arg);
   }
 }
@@ -1670,10 +1775,9 @@ int main(int argc, char **argv) {
     { int extra = !booting && game_started && menu_speed > 1 ? menu_speed - 1 : 0;
       static int was_fast; if (!!extra != was_fast) { was_fast = !!extra; if (audio_dev) SDL_ClearQueuedAudio(audio_dev); }
       audio_muted = extra > 0;
-      for (int i = 0; i < extra; i++) { core.run(); core_frames++; }
+      for (int i = 0; i < extra; i++) core_step();
     }
-    core.run();
-    core_frames++;
+    core_step();
     frame++;
     qs_script_tick(frame);
     if (!booting) game_started = true;

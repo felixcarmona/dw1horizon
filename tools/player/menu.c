@@ -102,13 +102,13 @@ static bool qs_on;                 /* the QUICK SAVES card is offered */
 static int qs_ask;                 /* S_QSASK: 0 overwrite, 1 delete */
 static int qs_msg;                 /* S_QSMSG: a QR_ */
 static Uint32 qs_msg_at;
-static struct { int status; long long time; char version[32]; bool same; } qs_view[QS_SLOTS];
+static struct { int status; long long time; char version[32]; bool same, blob; } qs_view[QS_SLOTS];
 static const Card qs_act_cards[] = {{I_IMPORT, -1, A_QS_LOAD, T_LOAD}, {I_SAVE, -1, A_QS_SAVE, T_SAVE}, {I_FAIL, -1, A_QS_DELETE, T_DELETE}};
 static const Card qs_ask_cards[] = {{I_CHECK, -1, A_YES, T_YES}, {I_BACK, -1, A_NO, T_NO}};
 void menu_set_quicksaves(bool on) { qs_on = on; }
-void menu_qs_set(int slot, int status, long long time_, const char *version, bool same) {
+void menu_qs_set(int slot, int status, long long time_, const char *version, bool same, bool blob) {
   if (slot < 0 || slot >= QS_SLOTS) return;
-  qs_view[slot].status = status; qs_view[slot].time = time_; qs_view[slot].same = same;
+  qs_view[slot].status = status; qs_view[slot].time = time_; qs_view[slot].same = same; qs_view[slot].blob = blob;
   snprintf(qs_view[slot].version, sizeof qs_view[slot].version, "%s", version ? version : "");
 }
 static bool qs_used(int i) { return i >= 0 && i < QS_SLOTS && qs_view[i].status == QS_OK; }
@@ -376,11 +376,13 @@ static int act(int i) {
     go(S_KEYS); controls_capture_key(0, true); capturing = capture_chain = true; asked = 0; return MENU_NONE;
   case A_CARD: go(S_CARD); return MENU_NONE;
   case A_QS: go(S_QS); return MENU_QS_OPEN;
-  case A_QS_LOAD: return MENU_QS_LOAD;
+  case A_QS_LOAD:   /* an older version's slot with a compatible copy asks first */
+    if (qs_used(menu_qs_slot) && !qs_view[menu_qs_slot].same && qs_view[menu_qs_slot].blob) { qs_ask = 2; go(S_QSASK); return MENU_NONE; }
+    return MENU_QS_LOAD;
   case A_QS_SAVE: qs_ask = 0; go(S_QSASK); return MENU_NONE;
   case A_QS_DELETE: qs_ask = 1; go(S_QSASK); return MENU_NONE;
   case A_NO: go(S_QSACT); return MENU_NONE;
-  case A_YES: return qs_ask ? MENU_QS_DELETE : MENU_QS_SAVE;
+  case A_YES: return qs_ask == 2 ? MENU_QS_LOAD : qs_ask ? MENU_QS_DELETE : MENU_QS_SAVE;
   case A_CHECK: close_menu(); return MENU_NONE;
   case A_NEW: after_restore(); return MENU_NONE;
   case A_SETTINGS: go(S_SETTINGS); return MENU_NONE;
@@ -499,7 +501,7 @@ int menu_frame(uint16_t bits) {
   }
   if (screen == S_WAIT) return MENU_NONE;
   if (screen == S_QSMSG) {   /* a good outcome shows a moment; a bad one waits for a press or a tap */
-    bool bad = qs_msg == QR_SAVE_FAILED || qs_msg == QR_LOAD_FAILED || qs_msg == QR_OLD || qs_msg == QR_BUSY;
+    bool bad = qs_msg == QR_NOT_NOW || qs_msg == QR_SAVE_FAILED || qs_msg == QR_LOAD_FAILED || qs_msg == QR_OLD || qs_msg == QR_BUSY;
     Uint32 t = SDL_GetTicks() - qs_msg_at;
     if (fire_back) { fire_back = false; qs_msg_at = 0; }
     if (fire) { fire = false; if (bad && t > 300) qs_msg_at = 0; }
@@ -683,8 +685,9 @@ static void draw_qs(int ww, int wh) {
 static void draw_qs_slot(int ww, int wh) {
   float s = S(ww, wh);
   int i = menu_qs_slot;
-  char l1[40], l2[48], title[40];
-  if (screen == S_QSASK) snprintf(title, sizeof title, "%s SLOT %d?", qs_ask ? "DELETE" : "OVERWRITE", i + 1);
+  char l1[40], l2[48], title[48];
+  if (screen == S_QSASK && qs_ask == 2) snprintf(title, sizeof title, "LOAD SLOT %d AS BEST IT CAN?", i + 1);
+  else if (screen == S_QSASK) snprintf(title, sizeof title, "%s SLOT %d?", qs_ask ? "DELETE" : "OVERWRITE", i + 1);
   else snprintf(title, sizeof title, "SLOT %d", i + 1);
   overlay_string(title, ww / 2.0f, wh * 0.1f, 0.05f * s, ww * 0.9f, 1.1f, 1);
   overlay_thumb(i, ww / 2.0f, wh * 0.31f, 0.4f * s, 0.3f * s, 1, qs_view[i].same ? 1 : 0.55f);
@@ -698,7 +701,8 @@ static void draw_qs_msg(int ww, int wh) {
   static const struct { const char *a, *b; } text[] = {
     {"SAVED", ""}, {"", ""}, {"DELETED", ""}, {"COULD NOT SAVE", "THE QUICK SAVE WAS NOT WRITTEN"},
     {"COULD NOT LOAD THIS QUICK SAVE", ""}, {"THIS QUICK SAVE IS FROM AN OLDER VERSION", "IT CANNOT BE LOADED"},
-    {"PLEASE WAIT A MOMENT", "THE GAME IS BEING CHECKED"}};
+    {"PLEASE WAIT A MOMENT", "THE GAME IS BEING CHECKED"},
+    {"NOT NOW", "TRY AGAIN WHEN YOU ARE WALKING AROUND"}};
   bool ok = qs_msg == QR_SAVED || qs_msg == QR_DELETED;
   overlay_quad(ok ? I_CHECK : I_FAIL, ww / 2.0f, wh * 0.38f, 0.3f * s, 0.3f * s, 1, 1);
   overlay_string(text[qs_msg].a, ww / 2.0f, wh * 0.38f + 0.24f * s, 0.045f * s, ww * 0.94f, 1.1f, 1);
@@ -733,6 +737,7 @@ void menu_draw(int ww, int wh) {
   } else
 #endif
   if (has_banner()) overlay_draw_new_version(ww / 2.0f, wh * 0.24f, fminf(0.04f * s, ww * 0.9f / 33), 1);
+  if (screen == S_SPEED) overlay_text(T_GAME_SPEED, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
   if (header() >= 0) overlay_quad(header(), ww / 2.0f, wh * 0.24f, 0.22f * s, 0.22f * s, 1, 0.85f);
   int n; const Card *c = cards(&n);
   /* the words under the cards: one size for all, the largest that keeps each within its card's width */

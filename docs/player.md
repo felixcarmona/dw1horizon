@@ -324,15 +324,23 @@ it was made, the date and time, and the version.
 - A slot is the file `quicksaves/slotN.hqs` in the player's data folder (beside `settings.txt`), so it survives
   updates. Android keeps it in the app's files folder. Writing goes to a `.new` file first and then replaces the slot.
 - File: `HZQSAVE\0`, a 256-byte little-endian header (format, time, disc SHA-1, build id, version, sizes, CRC-32), the
-  thumbnail (RGB, at most 256x192), the game's snapshot (zstd) and a compatible-save blob (empty in this phase).
+  thumbnail (RGB, at most 256x192), the game's snapshot (zstd) and the game's own save image (a compatible-save blob, 8 KB, the bytes a memory card save writes; empty for a slot taken
+  on a game with no mailbox).
   Sizes are checked before anything is allocated.
 - The menu: pick a slot; an empty one saves at once, a used one offers LOAD, SAVE (asks before overwriting) and DELETE
   (asks). The cards are not reachable during an update or an error screen, nor before the game has started.
-- A slot loads only on the disc (SHA-1, worked out after the start and cached in `quicksaves/disc-id.txt` by size and
-  time) and the program build it was made with. Otherwise the screen says THIS QUICK SAVE IS FROM AN OLDER VERSION and
-  nothing is loaded.
+- A slot loads as a snapshot only on the disc (SHA-1, worked out after the start and cached in `quicksaves/disc-id.txt`
+  by size and time) and the program build it was made with, and it comes back exactly.
+- The game's own copy: the game keeps a mailbox in its memory (`MOD_QS`, patch "Quick saves in Horizon Play"). A save asks
+  it for a fresh save image, which the game builds with its card-save code, but only when the player is free (no battle,
+  no dialogue, no menu); otherwise the slot keeps the last image the player took in such a moment (asked every minute or so
+  while playing, with no menu open). The snapshot is taken first, so the slot keeps its exact moment.
+- A slot from another version asks OLDER VERSION: LOAD AS BEST IT CAN. YES puts the game's own copy through the game's
+  card-load code, which brings the map, the tamer's place, the partner, the money and the stats back as that version
+  stores them (what this version no longer has is dropped). If the game is not free then (a battle, a dialogue), the
+  screen says NOT NOW and nothing changes. A slot with no image still says THIS QUICK SAVE IS FROM AN OLDER VERSION.
 - Tests: `test_quicksave.py EXE` (format round trip, mismatch, delete, overwrite, damaged files); `--qs-script
-  "frame:save|load|delete:N,frame:dump:FILE,frame:shot:FILE"` and `--qs-disc-id SHA1` drive a real run headless
+  "frame:save|load|delete:N,frame:dump:FILE,frame:shot:FILE,frame:poke:ADDR=VALUE,frame:mailbox:x"` and `--qs-disc-id SHA1` drive a real run headless
   (`--frames N --press ...` to reach the menu); a RAM dump after a load is byte-equal to the dump at save time.
 
 ## Game speed
