@@ -1,10 +1,13 @@
 // Placement-only screens keep the donor's enter event and daily pickup IDs.
-// NPC encounters use ordinary battles; the donor's dialogue and exit trigger do not belong here.
+// Each wild Digimon says a short line of its own before the battle (the donor's dialogue and exit trigger do not belong here).
 
 script new for screen 318 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
-    section(7) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    npc w2 = 7;
+    section(5) replace { say(w0, text("wild.hills.0")); battle(); }
+    section(6) replace { say(w1, text("wild.hills.1")); battle(); }
+    section(7) replace { say(w2, text("wild.hills.2")); battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
     section(10) replace { battle(); }
@@ -14,9 +17,12 @@ script new for screen 318 {
 }
 
 script new for screen 319 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
-    section(7) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    npc w2 = 7;
+    section(5) replace { say(w0, text("wild.hills.0")); battle(); }
+    section(6) replace { say(w1, text("wild.hills.1")); battle(); }
+    section(7) replace { say(w2, text("wild.hills.2")); battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
     section(10) replace { battle(); }
@@ -26,9 +32,12 @@ script new for screen 319 {
 }
 
 script new for screen 320 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
-    section(7) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    npc w2 = 7;
+    section(5) replace { say(w0, text("wild.hills.0")); battle(); }
+    section(6) replace { say(w1, text("wild.hills.1")); battle(); }
+    section(7) replace { say(w2, text("wild.hills.2")); battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
     section(10) replace { battle(); }
@@ -38,9 +47,12 @@ script new for screen 320 {
 }
 
 script new for screen 321 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
-    section(7) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    npc w2 = 7;
+    section(5) replace { say(w0, text("wild.hills.0")); battle(); }
+    section(6) replace { say(w1, text("wild.hills.1")); battle(); }
+    section(7) replace { say(w2, text("wild.hills.2")); battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
     section(10) replace { battle(); }
@@ -50,9 +62,12 @@ script new for screen 321 {
 }
 
 script new for screen 322 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
-    section(7) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    npc w2 = 7;
+    section(5) replace { say(w0, text("wild.hills.0")); battle(); }
+    section(6) replace { say(w1, text("wild.hills.1")); battle(); }
+    section(7) replace { say(w2, text("wild.hills.2")); battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
     section(10) replace { battle(); }
@@ -62,9 +77,12 @@ script new for screen 322 {
 }
 
 script new for screen 323 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
-    section(7) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    npc w2 = 7;
+    section(5) replace { say(w0, text("wild.seam.0")); battle(); }
+    section(6) replace { say(w1, text("wild.seam.1")); battle(); }
+    section(7) replace { say(w2, text("wild.seam.2")); battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
     section(10) replace { battle(); }
@@ -74,9 +92,12 @@ script new for screen 323 {
 }
 
 script new for screen 324 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
-    section(7) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    npc w2 = 7;
+    section(5) replace { say(w0, text("wild.seam.0")); battle(); }
+    section(6) replace { say(w1, text("wild.seam.1")); battle(); }
+    section(7) replace { say(w2, text("wild.seam.2")); battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
     section(10) replace { battle(); }
@@ -86,9 +107,12 @@ script new for screen 324 {
 }
 
 script new for screen 327 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
-    section(7) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    npc w2 = 7;
+    section(5) replace { say(w0, text("wild.seam.0")); battle(); }
+    section(6) replace { say(w1, text("wild.seam.1")); battle(); }
+    section(7) replace { say(w2, text("wild.seam.2")); battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
     section(10) replace { battle(); }
@@ -98,9 +122,12 @@ script new for screen 327 {
 }
 
 script new for screen 329 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
-    section(7) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    npc w2 = 7;
+    section(5) replace { say(w0, text("wild.seam.0")); battle(); }
+    section(6) replace { say(w1, text("wild.seam.1")); battle(); }
+    section(7) replace { say(w2, text("wild.seam.2")); battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
     section(10) replace { battle(); }
@@ -110,9 +137,12 @@ script new for screen 329 {
 }
 
 script new for screen 330 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
-    section(7) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    npc w2 = 7;
+    section(5) replace { say(w0, text("wild.pass.0")); battle(); }
+    section(6) replace { say(w1, text("wild.pass.1")); battle(); }
+    section(7) replace { say(w2, text("wild.pass.2")); battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
     section(10) replace { battle(); }
@@ -122,9 +152,12 @@ script new for screen 330 {
 }
 
 script new for screen 331 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
-    section(7) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    npc w2 = 7;
+    section(5) replace { say(w0, text("wild.pass.0")); battle(); }
+    section(6) replace { say(w1, text("wild.pass.1")); battle(); }
+    section(7) replace { say(w2, text("wild.pass.2")); battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
     section(10) replace { battle(); }
@@ -134,9 +167,12 @@ script new for screen 331 {
 }
 
 script new for screen 332 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
-    section(7) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    npc w2 = 7;
+    section(5) replace { say(w0, text("wild.pass.0")); battle(); }
+    section(6) replace { say(w1, text("wild.pass.1")); battle(); }
+    section(7) replace { say(w2, text("wild.pass.2")); battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
     section(10) replace { battle(); }
@@ -146,9 +182,12 @@ script new for screen 332 {
 }
 
 script new for screen 333 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
-    section(7) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    npc w2 = 7;
+    section(5) replace { say(w0, text("wild.pass.0")); battle(); }
+    section(6) replace { say(w1, text("wild.pass.1")); battle(); }
+    section(7) replace { say(w2, text("wild.pass.2")); battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
     section(10) replace { battle(); }
@@ -158,9 +197,12 @@ script new for screen 333 {
 }
 
 script new for screen 334 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
-    section(7) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    npc w2 = 7;
+    section(5) replace { say(w0, text("wild.pass.0")); battle(); }
+    section(6) replace { say(w1, text("wild.pass.1")); battle(); }
+    section(7) replace { say(w2, text("wild.pass.2")); battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
     section(10) replace { battle(); }

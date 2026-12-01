@@ -931,5 +931,14 @@
  "kotemon.rumour.who": "Hé hé... le petit bretteur masqué a séché l'entraînement à l'arène aujourd'hui.",
  "kotemon.rumour.where": "Il paraît qu'il frappe à tour de bras parmi des caisses, des tonneaux et une vieille télé, dans une cour aux murs de fer gris.",
  "rumour.unheard": "Hmm... Je n'ai rien entendu aujourd'hui. Hé hé, fais un tour en ville !",
- "rumour.quiet": "Hé hé... tout est calme aujourd'hui. Chacun est à sa place."
+ "rumour.quiet": "Hé hé... tout est calme aujourd'hui. Chacun est à sa place.",
+ "wild.pass.0": "Encore une âme pour le cimetière !",
+ "wild.pass.1": "Personne ne passe mes rochers !",
+ "wild.pass.2": "La lune veut un combat. Moi aussi !",
+ "wild.hills.0": "Intrus détecté. Attaque !",
+ "wild.hills.1": "Halte ! Cette colline est interdite !",
+ "wild.hills.2": "Intrus. Prépare-toi à être mis à la casse !",
+ "wild.seam.0": "La Jointure est froide, et ma lame aussi !",
+ "wild.seam.1": "Un sort pour l'intrus !",
+ "wild.seam.2": "Gelez, petits !"
 }

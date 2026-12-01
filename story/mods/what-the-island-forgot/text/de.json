@@ -931,5 +931,14 @@
  "kotemon.rumour.who": "Hihi... der kleine maskierte Schwertkämpfer hat heute das Training in der Arena geschwänzt.",
  "kotemon.rumour.where": "Es heißt, er schwinge sich zwischen Kisten, Fässern und einem alten Fernseher, in einem Hof mit grauen Eisenwänden.",
  "rumour.unheard": "Hmm... Heute habe ich nichts gehört. Hihi, dreh doch eine Runde durch die Stadt!",
- "rumour.quiet": "Hihi... heute ist alles ruhig. Alle sind genau da, wo sie hingehören."
+ "rumour.quiet": "Hihi... heute ist alles ruhig. Alle sind genau da, wo sie hingehören.",
+ "wild.pass.0": "Noch eine Seele für den Friedhof!",
+ "wild.pass.1": "Niemand kommt an meinen Felsen vorbei!",
+ "wild.pass.2": "Der Mond will einen Kampf. Ich auch!",
+ "wild.hills.0": "Eindringling erkannt. Angriff!",
+ "wild.hills.1": "Halt! Dieser Hügel ist Sperrgebiet!",
+ "wild.hills.2": "Eindringling. Mach dich bereit zum Verschrotten!",
+ "wild.seam.0": "Die Naht ist kalt, und meine Klinge auch!",
+ "wild.seam.1": "Ein Zauber für den Eindringling!",
+ "wild.seam.2": "Erstarrt, ihr Kleinen!"
 }

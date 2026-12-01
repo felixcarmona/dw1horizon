@@ -24,15 +24,15 @@ def the_old_road_first():
 # Screens with scene handlers have empty default talk sections; wild encounters need their own handlers.
 @hills1_assaultmon.on_talk
 def fight_assaultmon():
-    say("Grrr!")
+    say(t("wild.hills.0"))
     fight()
 
 @hills1_tankmon.on_talk
 def fight_tankmon():
-    say("Grrr!")
+    say(t("wild.hills.1"))
     fight()
 
 @hills1_guardromon.on_talk
 def fight_guardromon():
-    say("Grrr!")
+    say(t("wild.hills.2"))
     fight()
