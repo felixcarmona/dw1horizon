@@ -38,4 +38,15 @@
     <string name="upd_retry">Try again</string>
     <string name="upd_install">Install</string>
     <string name="upd_back">Back to the game</string>
+    <string name="upd_err_0">done</string>
+    <string name="upd_err_1">cancelled</string>
+    <string name="upd_err_2">a file could not be read or written</string>
+    <string name="upd_err_3">a downloaded file does not match its checksum</string>
+    <string name="upd_err_4">the update patch could not be applied</string>
+    <string name="upd_err_5">not enough free space on the disk</string>
+    <string name="upd_err_6">no update is available for this disc</string>
+    <string name="upd_err_7">the update list is damaged</string>
+    <string name="upd_err_8">the download failed</string>
+    <string name="upd_err_9">this system cannot update by itself</string>
+    <string name="upd_err_10">the disc is too big for this system</string>
 </resources>
