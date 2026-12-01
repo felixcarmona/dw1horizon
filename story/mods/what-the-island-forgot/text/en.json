@@ -520,7 +520,15 @@
   "what-the-island-forgot.8a479f98": "secret-item-shop.py:17 talk: phantomon (Phantomon) says",
   "what-the-island-forgot.e2708765": "shellmon.py:48 hawkmon_ledge: shellmon says",
   "what-the-island-forgot.68d26f4c": "shellmon.py:49 hawkmon_ledge: shellmon says",
-  "what-the-island-forgot.b596dd26": "shellmon.py:50 hawkmon_ledge: shellmon says"
+  "what-the-island-forgot.b596dd26": "shellmon.py:50 hawkmon_ledge: shellmon says",
+  "what-the-island-forgot.55d040bb": "the-courtyard.py:30 talk: clockmon (Clockmon) says, page 1 of 2",
+  "what-the-island-forgot.bda987d0": "the-courtyard.py:31 talk: clockmon (Clockmon) says, page 2 of 2",
+  "what-the-island-forgot.1f9bfaa3": "the-courtyard.py:32 talk: option yes of the tamer's menu",
+  "what-the-island-forgot.146e90a9": "the-courtyard.py:35 talk: clockmon (Clockmon) says",
+  "what-the-island-forgot.5d9e5826": "the-courtyard.py:40 talk: clockmon (Clockmon) says, page 1 of 2",
+  "what-the-island-forgot.bf56eb62": "the-courtyard.py:40 talk: clockmon (Clockmon) says, page 2 of 2",
+  "what-the-island-forgot.13e63147": "the-courtyard.py:42 talk: clockmon (Clockmon) says",
+  "what-the-island-forgot.5994165a": "the-courtyard.py:44 talk: clockmon (Clockmon) says"
  },
  "city.join": "{species} joined the city!",
  "what-the-island-forgot.bbe10652": "{color 7}Jijimon {color 1}",
@@ -1472,5 +1480,13 @@
  "what-the-island-forgot.8a479f98": "Your partner has less than two days left. I will see you both soon.",
  "what-the-island-forgot.e2708765": "Extra, extra! Shell News! \"A lone lookout on the canyon ledge!\"",
  "what-the-island-forgot.68d26f4c": "Ever since Birdramon moved to the city, a small bird sits on the ledge at the canyon's entrance, watching everything.",
- "what-the-island-forgot.b596dd26": "Nobody has asked it what it sees yet. Go on, ask!"
+ "what-the-island-forgot.b596dd26": "Nobody has asked it what it sees yet. Go on, ask!",
+ "what-the-island-forgot.55d040bb": "For 1000 Bits I can wind your partner on to its next hour of change.",
+ "what-the-island-forgot.bda987d0": "Only your partner grows older. The island's clock stays where it is.",
+ "what-the-island-forgot.1f9bfaa3": "Wind it on",
+ "what-the-island-forgot.146e90a9": "Tock... That takes 1000 Bits.",
+ "what-the-island-forgot.5d9e5826": "Tick, tick, tick... Done. Its hour has come.",
+ "what-the-island-forgot.bf56eb62": "What it becomes now depends on how you raised it.",
+ "what-the-island-forgot.13e63147": "No. Those hours would use up the life it has left.",
+ "what-the-island-forgot.5994165a": "No hour of change lies ahead of your partner now."
 }
