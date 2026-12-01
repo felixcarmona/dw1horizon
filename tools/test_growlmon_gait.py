@@ -21,12 +21,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import animsheet
 import mmd
 from tools.models.field_animations import growlmon_face as face
+from tools.models.field_animations import growlmon_battle_eyes as battle_eyes
 from tools.models.field_animations import growlmon_gait as gait
 from tools.test_tortomon_gait import inside, DIRS
 
 BONES = 25
 EXPECTED_TIM = '8a29b9530f7792e517ed57b80bfcdcc721916d4fcfa08cb5cd517237493f6fcb'   # the texture after it
 EXPECTED = '7716a2a169a13e93a328a95e6f9ac357bfb7725d83c099ed7fbad05e606f1d2e'        # the model after this change (the delta's target)
+EYES_EXPECTED = 'a2028c647bc7b0193fba3f506634d8a0d9883777707b2fc3f2dddeadbc0ebdc2'    # with the open eye in every battle clip
 TICKS = {2: 32, 3: 44, 4: 28}               # each clip is two different cycles of 16, 22 and 14 ticks
 IDLE_TICKS = 96
 SPEED = {2: 16, 3: 11, 4: 36}
@@ -72,7 +74,9 @@ class GrowlmonGait(unittest.TestCase):
         cls.report = None
         if digest == gait.SOURCE:
             data, cls.report = gait.build(data, cls.rig)
-        elif digest != EXPECTED:
+        elif digest == battle_eyes.SOURCE:
+            data, _ = battle_eyes.build(data, cls.rig)
+        elif digest not in (EXPECTED, EYES_EXPECTED):
             raise unittest.SkipTest('the model is neither the one before nor the one after this change')
         cls.data = data
         tim = path.with_suffix('.TIM')
@@ -376,6 +380,18 @@ class GrowlmonGait(unittest.TestCase):
         # tired blinks are heavier: slower than the walk's and the run's
         tired = max(d for _, d in self._blinks(3))
         self.assertGreater(tired, max(d for slot in (0, 2, 4) for _, d in self._blinks(slot)) - 1)
+
+    def test_every_clip_opens_the_eye_at_its_first_tick(self):
+        # the battle clips have no blinks, so a field clip cut in a blink (an encounter) would leave the eye shut for the fight
+        if hashlib.sha256(self.data).hexdigest() == EXPECTED:
+            self.skipTest('the model before the battle eyes change')
+        opens = face.eye_move(face.OPEN)
+        for slot, index in enumerate(self.new.anims.table):
+            if index is None:
+                continue
+            first = [e for e in self.eyes(slot) if e[0] == 0]
+            self.assertEqual(first, [(0, face.OPEN)], slot)
+        self.assertEqual(opens['dst'], (44, 6))
 
     def _blinks(self, slot):
         eyes, out, start = self.eyes(slot), [], None
