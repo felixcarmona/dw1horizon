@@ -4179,9 +4179,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/320-Growlmon.MMD.mdelta",
-        "delta_sha256": "cc451f2b34a506fa99f7a13eed0e2b5a9eb9a9bfcd1572685bb175ff4fa1e5c0",
-        "sha256": "8d85a72db1570f3a83fa94a8c438ecbdf7fec12689e76234bcaeeb85908432d5",
-        "size": 118470
+        "delta_sha256": "1b8dda6f468956075ffc7b1a616dcba4e0447535a5a7a8f8878c38e87a859540",
+        "sha256": "a2028c647bc7b0193fba3f506634d8a0d9883777707b2fc3f2dddeadbc0ebdc2",
+        "size": 118734
       },
       "tim": {
         "sources": [

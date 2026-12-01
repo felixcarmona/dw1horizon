@@ -1382,7 +1382,10 @@ are stamped into spare texels (rows 96 and below, 28x24 each at x 0, 28 and 56) 
 with texture-move events through the profile's `events` hook, as Divermon does: the texture only, no mesh or skeleton change. The
 idle blinks four times at irregular intervals (one quick double blink), the walk twice, the run once and the tired walk twice with
 a slower, heavier blink; each plan ends with the open eye so the loop closes cleanly. Slot 36, a separate 21-tick copy of
-the old run, plays the new run too (and the copy goes). The test reads the model made by
+the old run, plays the new run too (and the copy goes). The source battle clips have no texture moves and the engine keeps the
+texture it was left with, so a field clip cut in a blink (an encounter) left the eye shut for the whole fight:
+`growlmon_battle_eyes.py` adds the open-eye move at the first tick of every clip without one (motion byte-identical, +152 B
+resident); after `edit.py put 320`, renew `donor_sha256` of recipe 326 and run `variants.py make dw3-us`. The test reads the model made by
 `tools/models/edit.py get 320` (`GROWLMON_MODEL`).
 
 Maildramon 324 wears the native rig and programs of Unimon (a native binding, donor 33) reshaped by the chibi stage. The bound
