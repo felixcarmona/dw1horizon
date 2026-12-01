@@ -1185,7 +1185,7 @@
     "screens": [
       342
     ],
-    "method": "Give it one Meat (consumed).",
+    "method": "Give it one Moldy Meat (consumed).",
     "when": "After Myotismon is freed.",
     "service": "Restaurant",
     "npc_source": [

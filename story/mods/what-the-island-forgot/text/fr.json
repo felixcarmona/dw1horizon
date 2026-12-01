@@ -268,10 +268,8 @@
  "what-the-island-forgot.bb1cd5dc": "Hawkmon a rejoint la ville !",
  "what-the-island-forgot.2788aab7": "Je reste ici. Je vois tout, souviens-toi.",
  "what-the-island-forgot.d07db6da": "Je ne bouge pas. J'ai trop faim pour bouger. C'est de la viande que je sens ?",
- "what-the-island-forgot.7d24f455": "Donner {item Item.Meat}",
  "what-the-island-forgot.dd83b374": "Enfin quelqu'un qui comprend la nourriture.",
  "what-the-island-forgot.519d39bb": "Kiwimon a rejoint la ville !",
- "what-the-island-forgot.2a575e35": "Non ? Alors reviens avec {item Item.Meat}. Je serai là. Je te l'ai dit, je ne bouge pas.",
  "what-the-island-forgot.50dae101": "Halte. Nul ne passe.",
  "what-the-island-forgot.ba2a273b": "Passer où ? Il n'y a rien derrière toi.",
  "what-the-island-forgot.f0d4e971": "Mon poste a disparu, pas mon serment. Nomme un mur et je le garderai.",
@@ -481,7 +479,6 @@
  "what-the-island-forgot.a08dc2ca": "La ville retrouve maintenant beaucoup de souvenirs oubliés.",
  "what-the-island-forgot.d16c9f8c": "Les vieux en parlent sur la place.",
  "what-the-island-forgot.561c7077": "Tant de souvenirs reviennent... Ho ho. Je n'avais pas eu les idées aussi claires depuis quatre-vingts ans.",
- "what-the-island-forgot.b210b778": "Je suis venu pour {item Item.Meat} et resté pour la cuisine. Je cuisine et je goûte tout d'abord, bien sûr.",
  "what-the-island-forgot.921a9a21": "Les oeufs de Digitamamon sont les meilleurs de l'île. Je le sais. Je les ai tous mangés.",
  "what-the-island-forgot.c0ecb400": "Leurs maîtres n'en ont plus besoin. Psst... tout n'est pas sur la liste.",
  "what-the-island-forgot.aaa0baf4": "J'ai porté la glace sur mon dos. Tout a été pris ou cueilli cette semaine et gardé au froid.",
@@ -946,5 +943,8 @@
  "wild.gururumon": "Grrr... personne ne marche dans ces tunnels, sauf moi !",
  "what-the-island-forgot.a26fc7fe": "Édition spéciale ! Shell News ! « Disparu : Kiwimon ! »",
  "what-the-island-forgot.18889c76": "Vu pour la dernière fois en route vers les Galeries, à la recherche d'un repas.",
- "what-the-island-forgot.bfb197e1": "Affamé et perdu, si tu veux mon avis."
+ "what-the-island-forgot.bfb197e1": "Affamé et perdu, si tu veux mon avis.",
+ "what-the-island-forgot.99d89b29": "Donner {item Item.MoldyMeat}",
+ "what-the-island-forgot.5e19d354": "Non ? Alors reviens avec {item Item.MoldyMeat}. Je serai là. Je te l'ai dit, je ne bouge pas.",
+ "what-the-island-forgot.5cf29abe": "Je suis venu pour {item Item.MoldyMeat} et resté pour la cuisine. Je cuisine et je goûte tout d'abord, bien sûr."
 }

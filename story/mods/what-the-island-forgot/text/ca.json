@@ -268,10 +268,8 @@
  "what-the-island-forgot.bb1cd5dc": "Hawkmon s'ha unit a la ciutat!",
  "what-the-island-forgot.2788aab7": "Seguiré aquí. Ho veig tot, recorda-ho.",
  "what-the-island-forgot.d07db6da": "No em moc. Tinc massa gana per moure'm. És carn, això que noto?",
- "what-the-island-forgot.7d24f455": "Donar-li {item Item.Meat}",
  "what-the-island-forgot.dd83b374": "Per fi, algú que entén de menjar.",
  "what-the-island-forgot.519d39bb": "Kiwimon s'ha unit a la ciutat!",
- "what-the-island-forgot.2a575e35": "No? Doncs torna amb {item Item.Meat}. Seré aquí. Ja t'ho he dit, no em moc.",
  "what-the-island-forgot.50dae101": "Alto. Aquí no hi passa ningú.",
  "what-the-island-forgot.ba2a273b": "Passar on? Darrere teu no hi ha res.",
  "what-the-island-forgot.f0d4e971": "El meu lloc ja no hi és, però el meu jurament sí. Digues un mur i el guardaré.",
@@ -481,7 +479,6 @@
  "what-the-island-forgot.a08dc2ca": "Ara la ciutat recorda moltes coses que havia oblidat.",
  "what-the-island-forgot.d16c9f8c": "Els vells parlen d'això en la plaça.",
  "what-the-island-forgot.561c7077": "Quantes coses tornen... Jo, jo. No tenia el cap tan clar des de fa vuitanta anys.",
- "what-the-island-forgot.b210b778": "Vaig venir per {item Item.Meat} i em vaig quedar per la cuina. Ara cuino. I ho tasto tot abans, és clar.",
  "what-the-island-forgot.921a9a21": "Els ous de Digitamamon són els millors de l'illa. Ho sé prou bé. Me'ls he menjat tots.",
  "what-the-island-forgot.c0ecb400": "Els seus amos ja no els necessiten. Psst... no tot el que hi ha aquí és a la llista.",
  "what-the-island-forgot.aaa0baf4": "Vaig portar el gel a l'esquena. Tot es va agafar o collir aquesta setmana i es conserva fred.",
@@ -946,5 +943,8 @@
  "wild.gururumon": "Grrr... ningú no passeja per aquests túnels llevat de mi!",
  "what-the-island-forgot.a26fc7fe": "Extra, extra! Notícies Shell! «Desaparegut: Kiwimon!»",
  "what-the-island-forgot.18889c76": "Vist per última vegada entrant a les Galeries, buscant alguna cosa per menjar.",
- "what-the-island-forgot.bfb197e1": "Afamat i perdut, si m'ho preguntes."
+ "what-the-island-forgot.bfb197e1": "Afamat i perdut, si m'ho preguntes.",
+ "what-the-island-forgot.99d89b29": "Donar-li {item Item.MoldyMeat}",
+ "what-the-island-forgot.5e19d354": "No? Doncs torna amb {item Item.MoldyMeat}. Seré aquí. Ja t'ho he dit, no em moc.",
+ "what-the-island-forgot.5cf29abe": "Vaig venir per {item Item.MoldyMeat} i em vaig quedar per la cuina. Ara cuino. I ho tasto tot abans, és clar."
 }

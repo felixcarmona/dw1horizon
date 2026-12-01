@@ -268,10 +268,8 @@
  "what-the-island-forgot.bb1cd5dc": "ホークモンが街にやってきた！",
  "what-the-island-forgot.2788aab7": "ここにいるよ。何でも見えるんだからね。",
  "what-the-island-forgot.d07db6da": "動かないぞ。腹がへって動けない。肉のにおいがするか？",
- "what-the-island-forgot.7d24f455": "{item Item.Meat}をあげる",
  "what-the-island-forgot.dd83b374": "やっと食べ物のわかるやつが来た。",
  "what-the-island-forgot.519d39bb": "キウイモンが街にやってきた！",
- "what-the-island-forgot.2a575e35": "ない？じゃあ{item Item.Meat}を持ってこい。ここにいる。動かないと言っただろ。",
  "what-the-island-forgot.50dae101": "止まれ。ここは通さぬ。",
  "what-the-island-forgot.ba2a273b": "通るって、どこへ？うしろには何もないよ。",
  "what-the-island-forgot.f0d4e971": "持ち場は消えたが、ちかいは消えぬ。守るべき壁を示せ。",
@@ -481,7 +479,6 @@
  "what-the-island-forgot.a08dc2ca": "今や町は、忘れていたことをたくさん思い出しておる。",
  "what-the-island-forgot.d16c9f8c": "年寄りたちが、広場でその話をしておるよ。",
  "what-the-island-forgot.561c7077": "どんどん思い出す...ほっほ。頭がこんなにすっきりするのは80年ぶりじゃ。",
- "what-the-island-forgot.b210b778": "{item Item.Meat}につられて来て、台所に住みついた。今は料理番さ。味見はもちろんオレが先だ。",
  "what-the-island-forgot.921a9a21": "デジタマモンのタマゴは島でいちばんだ。ぜんぶ食べたから知っている。",
  "what-the-island-forgot.c0ecb400": "持ち主にはもう要らない品だ。シーッ...リストにない物もあるぞ。",
  "what-the-island-forgot.aaa0baf4": "氷はこの背中で運んだ。ここの品はみな今週のもので、冷やしてある。",
@@ -946,5 +943,8 @@
  "wild.gururumon": "ぐるる…このトンネルを歩いていいのは俺だけだ！",
  "what-the-island-forgot.a26fc7fe": "号外、号外！シェルニュース！「キウイモン、行方不明！」",
  "what-the-island-forgot.18889c76": "最後に見られたのは、食べ物をさがして坑道へ入っていくところ。",
- "what-the-island-forgot.bfb197e1": "腹ぺこで迷子、ってところだね。"
+ "what-the-island-forgot.bfb197e1": "腹ぺこで迷子、ってところだね。",
+ "what-the-island-forgot.99d89b29": "{item Item.MoldyMeat}をあげる",
+ "what-the-island-forgot.5e19d354": "ない？じゃあ{item Item.MoldyMeat}を持ってこい。ここにいる。動かないと言っただろ。",
+ "what-the-island-forgot.5cf29abe": "{item Item.MoldyMeat}につられて来て、台所に住みついた。今は料理番さ。味見はもちろんオレが先だ。"
 }

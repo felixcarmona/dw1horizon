@@ -16,7 +16,7 @@ more model, so Hawkmon, Pumpkinmon and Triceramon moved too.
 | `digmon.py` | Digmon | Drill Tunnel 24 | Fight; opens the Works gate. |
 | `floramon.py` | Floramon | Native Forest 4 | Gives up a Sweet Nut. |
 | `hawkmon.py` | Hawkmon | Great Canyon Entrance 36 | A yes to the lookout question. |
-| `kiwimon.py` | Kiwimon | Flooded Gallery 342 | Gives up a Meat; there only once Myotismon is freed. |
+| `kiwimon.py` | Kiwimon | Flooded Gallery 342 | Gives up a Moldy Meat; there only once Myotismon is freed. Sells Moldy Meat and Steak at the Restaurant. |
 | `knightmon.py` | Knightmon | Mt. Infinity 222 | The hardest fight. |
 | `kotemon.py` | Kotemon | Ogre Fortress 45 | Fight, no escape; only once the fortress has fallen. |
 | `mammothmon.py` | Mammothmon | Freezeland 94 | End-game fight. |
