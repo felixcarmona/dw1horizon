@@ -23,7 +23,7 @@ import release
 
 
 def options(context):
-    return argparse.Namespace(**{k:(Path(v) if k in ('out','ending_card','derive_cache','record_save') and v else v)
+    return argparse.Namespace(**{k:(Path(v) if k in ('out','ending_card','derive_cache','record_save','update_from','player_assets') and v else v)
                                 for k,v in context['options'].items()})
 
 
@@ -208,6 +208,9 @@ def run_step(name,context):
     elif name=='archive':
         archive=out/('horizon-'+context['frozen_identity']['version']+'.tar.gz');release.pack_release(package,archive)
         steps.atomic(out/'inventory.json',steps.encoded({str(p.relative_to(out)):release.sha1(p) for p in [archive,*sorted(package.rglob('*')),*sorted(engine.rglob('*'))] if p.is_file() and not release.python_cache(p)}))
+    elif name=='update':
+        shutil.rmtree(out/'update',ignore_errors=True)
+        release.update_assets(r,a,out,context['frozen_identity']['version'],out/'reconstructed')
     elif name=='record-save':
         corpus=out/'save-corpus';shutil.rmtree(corpus,ignore_errors=True)
         shutil.copytree(ROOT/'tools/dev/saves/corpus',corpus)
@@ -223,7 +226,7 @@ def run_step(name,context):
         steps.atomic(out/'pushed.json',steps.encoded({'commit':context['identity']['commit'],'tag':a.tag}))
     elif name=='publish':
         archive=out/('horizon-'+context['frozen_identity']['version']+'.tar.gz')
-        r.cmd(['gh','release','create',a.tag,archive,'--verify-tag','--title','Digimon World Horizon '+context['frozen_identity']['version'],'--notes-file',a.notes_file])
+        r.cmd(['gh','release','create',a.tag,archive,*update_files(out,a),'--verify-tag','--title','Digimon World Horizon '+context['frozen_identity']['version'],'--notes-file',a.notes_file])
         steps.atomic(out/'published.json',steps.encoded({'commit':context['identity']['commit'],'tag':a.tag}))
     elif name=='engine-tree':
         release.publish_engine_tree(r,a)
@@ -246,6 +249,12 @@ def run_step(name,context):
     else:raise ValueError('unknown release step: '+name)
 
 
+def update_files(out,a):
+    """The update step's release assets (manifest and deltas), when --update-from is given."""
+    if not a.update_from:return []
+    return [out/'update/horizon-update.txt',*sorted((out/'update').glob('update-*.zst'))]
+
+
 def declared_outputs(name,context):
     out=Path(context['out']);build=Path(context['build']);w=Path(context['w'])
     if name=='identity':return [out/'identity.json']
@@ -263,6 +272,7 @@ def declared_outputs(name,context):
     if name=='selftest':return [out/'selftest',out/'selftest-steps.jsonl',out/'logs/selftest.log']
     if name=='fixtures':return [out/'fixtures.json',*[ROOT/path for path in json.loads((out/'fixtures.json').read_text())['files']]]
     if name=='package':return [out/'package',out/'reconstructed']
+    if name=='update':return [out/'update']
     if name in ('published-save','journey','ending'):return [out/name]
     if name.startswith('standalone/'):return [out/('standalone-'+name.split('/',1)[1])]
     if name=='engine':return [out/'engine']
@@ -466,6 +476,7 @@ def locked_driver(a):
                                                         *([ROOT/'build/pyodide-314.0.7'] if (ROOT/'build/pyodide-314.0.7').exists() else [])])
         if a.record_save:add('record-save',safe,[a.record_save,ROOT/'tools/dev/saves',Path(str(build)+'.bin')])
         if not a.skip_browser:add('browser',['engine','package'],lambda:[engine,package,*web_inputs],values=a.browser_timeout)
+        if a.update_from:add('update',['package'],lambda:[ROOT/'tools/update',out/'reconstructed'],values=a.player_assets and str(a.player_assets))
         add('archive',['package','engine'],lambda:[package,engine])
         prior=[step.name for step in plan]
         add('checkout',['identity'],values=context['identity'],reuse=False,after=prior)

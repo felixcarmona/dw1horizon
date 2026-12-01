@@ -253,6 +253,37 @@ class ReleaseTests(unittest.TestCase):
             self.assertIn('--notes-file ' + str(notes), stdout.getvalue())
             self.assertIn('tools/engine_tree.sh push v0.0.1 git@github.com:owner/dw_decomp.git', stdout.getvalue())
 
+    def test_update_step_plumbing_in_both_drivers(self):
+        # the --keep-going/--resume driver runs the same update step on its own kept discs (out/reconstructed)
+        import argparse
+        import release_recovery
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / 'out'
+            prev = Path(td) / 'prev'
+            assets = Path(td) / 'assets'
+            (out / 'reconstructed').mkdir(parents=True)
+            (out / 'reconstructed/everything-us.bin').write_bytes(b'x')
+            prev.mkdir()
+            (prev / 'us.bin').write_bytes(b'y')
+            a = argparse.Namespace(update_from=prev, player_assets=assets, publish=False)
+            run = release.Run(False, out)
+            commands = []
+            with patch.object(release.Run, 'cmd', new=lambda self, argv, *rest: commands.append([str(w) for w in argv])):
+                files = release.update_assets(run, a, out, '1.2.3', out / 'reconstructed')
+            self.assertEqual([c[2] for c in commands], ['add', 'players', 'check'])
+            add = commands[0]
+            self.assertEqual(add[add.index('--to-disc') + 1], str(out / 'reconstructed/everything-us.bin'))
+            self.assertEqual(add[add.index('--from-disc') + 1], str(prev / 'us.bin'))
+            self.assertEqual(commands[1][-1], str(assets))
+            self.assertEqual(commands[2][-1], str(out / 'reconstructed'))
+            self.assertEqual(files[0], out / 'update/horizon-update.txt')
+            context = dict(out=str(out), options=dict(out=str(out), update_from=str(prev), player_assets=str(assets)))
+            opts = release_recovery.options(context)
+            self.assertEqual((opts.update_from, opts.player_assets), (prev, assets))
+            self.assertEqual(release_recovery.update_files(out, opts)[0], out / 'update/horizon-update.txt')
+            opts.update_from = None
+            self.assertEqual(release_recovery.update_files(out, opts), [])
+
     def test_publish_requires_owner_tag_and_notes(self):
         with contextlib.redirect_stderr(io.StringIO()):
             with self.assertRaises(SystemExit) as err:
