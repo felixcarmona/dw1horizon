@@ -1,5 +1,6 @@
 # File City's lower town, Shellmon the newsman (script 163, §3.8): each root broken makes the news once, the next time
-# the tamer talks to Shellmon; then its own talk.
+# the tamer talks to Shellmon; then its own talk. Kiwimon's "Missing" notice runs once Myotismon is freed, until it is
+# recruited, so a tamer who has already walked the Galleries knows to go back (arcs/residents/kiwimon.py).
 from dw import *
 from dw.names import *
 from dw.base.file_city_180 import shellmon
@@ -9,6 +10,7 @@ news_r1 = flag()
 news_r2 = flag()
 news_r3 = flag()
 news_m3 = flag()
+news_kiwimon = flag()
 
 @shellmon.on_talk(when=shellmon_newspaper_started and root1 and not news_r1)
 def canyon_sinking():
@@ -30,3 +32,9 @@ def freezeland_thaw():
 def what_the_factory_remembers():
     say("Shell News Special! \"What the Factory remembers!\"", "Andromon's archive tells the whole war. Read all about it!")
     news_m3.set()
+
+@shellmon.on_talk(when=shellmon_newspaper_started and myotismon_freed and not recruited(Species.Kiwimon) and not news_kiwimon)
+def kiwimon_missing():
+    say("Extra, extra! Shell News! \"Missing: Kiwimon!\"", "Last seen heading into the Galleries, looking for a meal.",
+        "Hungry and lost, if you ask me.")
+    news_kiwimon.set()
