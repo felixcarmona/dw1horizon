@@ -260,3 +260,10 @@ The 23 signature mismatches, sorted (from the link log):
   `triggerSeadramonCutscene`, `setActiveAnim`, `setupMap`, `BTL_tickBattleEndText`, `BTL_initializeFinisherChargeup`.
   The last two are HUD code (drawing); `setupMap` and `setActiveAnim` are called by the script interpreter; none sits in
   the combat tick, so for the referee they can be stubs.
+
+### Phase 0.1, fourth pass: link (2026-12-01)
+
+- `libgte_c.c` (independent C port, 20 000 random cases per function against the real MIPS code, 0 unsupported GTE commands) compiles to wasm32 (55 symbols, 37 KB) and covers 33 of the 384 undefined symbols.
+- The only hard link error left was `memcpy` called with different signatures from implicit declarations; a small libc stand-in (`libc_stub.c`: memcpy/memmove/memset/memcmp/strlen) removes it.
+- With the 68 objects of main/ + btl/ (JP/EU/trial variants, `chinese`, `_psstart` out) the link now reports only **41 undefined symbols** (`link_undefined.txt`): disc/CD (7), GPU/OT drawing (about 15, to stub), SPU/pad/VSync (5), strings (4), data from the files that do not compile yet (`digimonPara`, `POSITION`, `SPECIES_RECRUITED_BITS`, `MOD_FONT`, `GsWSMATRIX*`, `GsLIGHTWSMATRIX`) and two libgs functions with real logic: **`GsGetLws`, `GsSetRefView2`** (to port next, with the same oracle test).
+- Still open before 0.1 is proven: close those 41, run `BTL_battleTickFrame` in node from a captured emulator state, compare per tick with `battlecheck.py`.
