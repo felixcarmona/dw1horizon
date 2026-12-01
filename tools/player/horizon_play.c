@@ -1453,12 +1453,13 @@ static void do_diagnostics(void) {
   R("made: %s (local time of this computer)\ndata folder: %s (every path in this report is shown relative to it)\n\n", st, save_dir);
   R("[versions]\nplayer: %s\n", HORIZON_VERSION);
 #ifdef HORIZON_UPDATER
-  { UpdBgStatus bs; upd_bg_status(&bs); R("latest release known: %s\n",
+  { UpdBgStatus bs; upd_bg_status(&bs);
 #if !defined(__ANDROID__) && defined(HORIZON_REPOSITORY)
-    latest_tag[0] ? latest_tag : "none newer");
+    const char *known = latest_tag[0] ? latest_tag : "none newer";
 #else
-    "not checked");
+    const char *known = "not checked";
 #endif
+    R("latest release known: %s\n", known);
     R("update download: state %d, %lld of %lld bytes, release %s\n", (int)bs.state, (long long)bs.done, (long long)bs.total, bs.tag[0] ? bs.tag : "-"); }
 #elif defined(__ANDROID__)
   { bool ready; int percent; android_bg_state(&ready, &percent); R("update download: ready %d, percent %d\n", ready, percent); }
