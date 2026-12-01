@@ -15,3 +15,10 @@ def into_the_sewer():
 def sealed_drain():
     tamer.say("The drain's sealed. We'll have to reach the town another way first.")
     tamer.walk(-467, 1274, camera=True)
+
+
+# Screens with scene handlers have empty default talk sections; wild encounters need their own handlers.
+@drain_gururumon.on_talk
+def fight_gururumon():
+    say(t("wild.gururumon"))
+    fight()
