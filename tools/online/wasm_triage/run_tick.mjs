@@ -1,5 +1,5 @@
 import fs from 'fs';
-const W='/tmp/wasm-triage/';
+const W="/tmp/wasm-triage/";
 const syms=JSON.parse(fs.readFileSync(W+'ref/syms.json'));
 const mapTxt=fs.readFileSync(W+'b.map','utf8').split('\n');
 const ramBuf=fs.readFileSync(process.argv[2]);
@@ -83,7 +83,7 @@ try{
   g('hw_post')();g('hw_tick')();
   const a=scal(),b=refScal(startLine+k);
   const eq=a===b; if(eq)ok++;
-  if(k<=2){const rr=fs.readFileSync(W+'ref/tick'+(20+k)+'.ram');const base=objs.find(o=>o.name==='COMBAT_DATA').addr-R;const d=[];for(let i=0;i<0x684;i++)if(rr[base+i]!==u8[CB+i])d.push(i.toString(16)+':'+rr[base+i]+'>'+u8[CB+i]);console.log('  combat diffs',d.length,d.slice(0,24).join(' '))}
+  if(k<=2&&fs.existsSync(W+'ref/tick'+(20+k)+'.ram')){const rr=fs.readFileSync(W+'ref/tick'+(20+k)+'.ram');const base=objs.find(o=>o.name==='COMBAT_DATA').addr-R;const d=[];for(let i=0;i<0x684;i++)if(rr[base+i]!==u8[CB+i])d.push(i.toString(16)+':'+rr[base+i]+'>'+u8[CB+i]);console.log('  combat diffs',d.length,d.slice(0,24).join(' '))}
   console.log(k,eq?'OK ':'DIFF',a,'| ref',b);
  }
 }catch(e){console.log(String(e.stack).split('\n').slice(0,8).join('\n'));console.log('TRAP',e.message,'last stubs:',[...new Set(trace)].join(','))}

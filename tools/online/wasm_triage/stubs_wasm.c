@@ -34,8 +34,6 @@ uint32_t PadRead(int32_t id) { (void)id; return 0; }
 int32_t VSync(int32_t m) { (void)m; return 0; }
 void KAR_flushTiles(void) {}
 void KAR_replayTickPrims(void) {}
-int32_t modCpuProbe(void) { return 0; }
-void modReplayMainMenu(void) {}
 int32_t zhLookupFile(int32_t a, int32_t b) { (void)a; (void)b; return 0; }
 
 char *strcpy(char *d, const char *s) { char *r = d; while ((*d++ = *s++)) ; return r; }

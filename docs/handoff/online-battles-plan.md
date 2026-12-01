@@ -348,3 +348,18 @@ this spike: steps of the size "load + compare" took about a day each, the surpri
 | 4 1 vs 1 end to end | 20 days | Late orders, disconnection, rules, result screen, tests with latency and loss on PC and Android |
 | 5 Release | 7 days | Deployment, version gate, kill switch, monitoring |
 | Total | 92 days | Not a sum of optimistic cases: Phase 2 and 4 carry most of the risk |
+
+### Phase 0.1, sixth pass: scratch rebuilt from a script, second trace with RNG (2026-12-01)
+
+- The scratch folder was lost (a disassembly dump filled the disk; it is regenerable, and not to be dumped again).
+  `tools/online/wasm_triage/bootstrap.sh DECOMP_DEV_TREE SCRATCH` now rebuilds everything (copy of the headers/sources,
+  `fix_sigs.py`, every object with the same flags including `-fsigned-char`, link) in about 10 seconds. The reference exe
+  and disc must be the same commit as the tree (here the Nov 30 gate build).
+- Second reference: a wild fight started from a field state (`game_state.py trigger 1 1` + `warp 0 0`, walk to the
+  Digimon, CIRCLE through the intro), dumped at tick 2 of the battle loop. **46 of 46 ticks match, from the start of the
+  fight to the end of the loop**, now with the rand seed changing three times (the module's own `rand` against the
+  emulator's BIOS one), the finisher gauge jumping, and the `COMBAT_DATA` hash equal on every tick. This answers half of
+  the limit of the first trace (RNG consumption). Still not covered: a fight with an actual exchange of damage (in both
+  references the enemy's HP column reads 0 from the first tick) and any pad input during the fight.
+- Next, in order: (1) a reference with real damage and input (pick a stronger wild, feed CIRCLE from the pad schedule;
+  `hw_pad` is already there), (2) 0.2, 0.4, 0.5.
