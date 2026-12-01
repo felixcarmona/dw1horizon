@@ -183,3 +183,29 @@ not link, so the list of unresolved symbols and the data layout questions are th
 Still to do in 0.1: a bit-exact GTE and `libgte` in C, link with undefined symbols allowed (needs `wasm-ld`, not in the
 image), the address and function-pointer layer, then the tick-for-tick comparison against `battlecheck.py`.
 0.2 to 0.5 not started.
+
+### 0.1 second pass: the whole `main/` and `btl/` of a real mod build (2026-12-01)
+
+Same method on `build/decomp-dev` of a current worktree (real patched tree with the generated headers), clang 18
+`wasm32` plus `lld` in a throwaway image. Files and the stand-in header: `tools/online/wasm_triage/`.
+
+| Measured | Result |
+|---|---|
+| The 17 battle-path files | **17 of 17 compile** (with the GTE macros redirected to `wgte_*` functions, and the render interpolation file `smooth_runtime.inc`, which only draws, with its assembly removed) |
+| All of `src/main` and `src/btl` | **71 of 81 compile**. The 10 that do not: boot code (`_psstart`), four Japanese file tables, `font`, `main_menu`, `mod_lab`, `mod_species` (a pointer conversion), and `vecmath` (more GTE assembly) |
+| Symbols defined by those 71 files | 3,926 |
+| Symbols still undefined | 384, almost all in four groups: **libgs/libgpu drawing** (about 90: `Gs*`, `Set*`, `AddPrim`, `LoadImage`...), **sound** (`Ss*`, `Spu*`), **disc and memory card** (`Cd*`, `MemCard*`), and **entry points of other overlays** (`FISH_*`, `KAR_*`, `TRN_*`, menus, shops). They are stubs, not logic |
+| Undefined with logic inside | **`libgte`**: `ApplyMatrixLV/SV`, `RotMatrix*`, `TransMatrix`, `TransposeMatrix`, `ScaleMatrix`, `MulMatrix0`, `CompMatrix`, `RotTransPers*`, `rsin`, `rcos`, `ratan2`, plus the 7 GTE operations. About 25 functions. `libgs` camera calls (`GsSetLsMatrix`, `GsGetLs`, `GsGetLw`, `GsSetProjection`, `GsSetRefView2`) are also needed by the screen-based battle area |
+
+Conclusion so far: **spike 0.1 does not hit a wall.** Nothing has to be decompiled and nothing needs an interpreter. The
+stand-in surface is a bit-exact `libgte` (about 25 functions, the GTE), a few `libgs` camera functions, and stubs.
+
+Still open in 0.1, in order:
+
+1. Write the C `libgte` and GTE, and link the 71 objects (needs deciding what the stubs return and where each
+   global lives; **the memory model and the function pointers kept in RAM have not been examined yet**).
+2. Run the battle in the wasm module from a captured state and compare with `battlecheck.py` tick for tick. Until this
+   passes, 0.1 is not proven, only not refuted.
+3. Replace `libgte` with the real routines' behaviour where the PlayStation's rounding and saturation differ.
+
+0.2 to 0.5 not started.
