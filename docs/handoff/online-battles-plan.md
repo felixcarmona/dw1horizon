@@ -248,3 +248,15 @@ verify when phase 1 starts: a build on the four CI platforms and reconnection ov
 
 Not started. 0.5 (server cost) needs the module running, which waits on the C `libgte` (in progress) and the 23
 signature fixes.
+
+The 23 signature mismatches, sorted (from the link log):
+
+- **16 differ only in the return value** (a header says `void`, the definition returns an `int`): `renderString`,
+  `loadMapSounds`, `loadMapSounds2`, `loadVLALL`, `isSoundLoaded`, `addObject`, `removeObject`, `removeBuffModelObject`,
+  `initializeBuffModelObject`, `BTL_addBuffDiskEffect`, `BTL_addBuffRingsEffect`, `BTL_addAuraProjectile`,
+  `handleSpecialEvolutions`, `modPlateRect`, `getEntityScreenPos`, `memcpy`. Harmless once the prototype is made to
+  agree; the battle code calls `addObject` and `removeObject` and ignores the result.
+- **7 differ in the number of arguments** and need reading: `handlePraiseScold`, `checkFishingMap`,
+  `triggerSeadramonCutscene`, `setActiveAnim`, `setupMap`, `BTL_tickBattleEndText`, `BTL_initializeFinisherChargeup`.
+  The last two are HUD code (drawing); `setupMap` and `setActiveAnim` are called by the script interpreter; none sits in
+  the combat tick, so for the referee they can be stubs.
