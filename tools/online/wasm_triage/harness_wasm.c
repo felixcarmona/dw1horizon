@@ -53,6 +53,7 @@ uint32_t hw_pad;
 extern int32_t VIEWPORT_DISTANCE, DRAWING_OFFSET_X, DRAWING_OFFSET_Y;
 extern void BTL_renderPartnerStatusBars(int16_t idx);
 extern void BTL_renderEnemyHPBars(void);
+extern void BTL_renderEFEEngine(void);
 void hw_gte_init(void)
 {
 	SetGeomScreen(VIEWPORT_DISTANCE);
@@ -65,6 +66,23 @@ void hw_post(void)
 	 * renderers for their effect on the fight; the picture they build goes to the discarded packet area */
 	BTL_renderPartnerStatusBars(0);
 	BTL_renderEnemyHPBars();
+	{ /* the model renderer rebuilds every bone's world matrix (GsGetLws); the effect hit boxes and the hit tests read them */
+		int32_t k;
+		for (k = 0; k <= ENEMY_COUNT; k++) {
+			Entity *en = ENTITY_TABLE[COMBAT_DATA_PTR->player.entityIds[k]];
+			PositionData *pd = en->posData;
+			int32_t b, nb = DIGI_PARA(en->type).boneCount;
+			MATRIX lw, ls;
+			for (b = 0; b < nb; b++) pd[b].posMatrix.flg = 0; /* as modFlagBones */
+			for (b = 0; b < nb; b++, pd++) {
+				if (pd->obj.tmd != NULL) {
+					GsGetLws(pd->obj.coord2, &lw, &ls);
+				}
+			}
+		}
+	}
+	GsSetLsMatrix(&GsWSMATRIX); /* the camera the renderers project with */
+	BTL_renderEFEEngine(); /* the effect scripts' second half: positions, hit boxes, their particles */
 	POLLED_INPUT_PREVIOUS = POLLED_INPUT;
 	BTL_tickQuickStartText();
 	handlePause();
@@ -101,3 +119,15 @@ int rand(void)
 	*seed = *seed * 0x41C64E6Du + 0x3039u;
 	return (int)((*seed >> 16) & 0x7fff);
 }
+
+/* particle sprites are drawing only (they project through the GTE and draw a quad); the effect engine's render keeps
+   the scripts and the hit boxes, which are the fight */
+void __wrap_renderFXParticle(void *pos, int32_t size, void *color) { (void)pos; (void)size; (void)color; }
+
+/* debug: log calls of a function through the linker's --wrap (set LOG2=1 in run_tick.mjs) */
+__attribute__((import_module("env"), import_name("hw_log2"))) void hw_log2(int32_t a, int32_t b, int32_t c);
+extern void __real_BTL_stopEFESubEffect(int32_t a, int32_t b);
+void __wrap_BTL_stopEFESubEffect(int32_t a, int32_t b) { __real_BTL_stopEFESubEffect(a, b); hw_log2(a, b, EFE_SCRIPT_CONTEXT ? (int32_t)EFE_SCRIPT_CONTEXT->instance : -7); }
+
+extern void __real_BTL_removeMoveEffect(DigimonEntity *d, FighterData *f);
+void __wrap_BTL_removeMoveEffect(DigimonEntity *d, FighterData *f) { hw_log2((int32_t)d, d->stats.current.efeSubEffect, f->activeEffectSlot); __real_BTL_removeMoveEffect(d, f); }

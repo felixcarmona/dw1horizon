@@ -27,7 +27,8 @@ void SetPolyFT4(void *p) { uint8_t *q = p; q[3] = 9; q[7] = 0x2c; }
 void SetSemiTrans(void *p, int32_t abe) { uint8_t *q = p; if (abe) q[7] |= 2; else q[7] &= ~2; }
 int32_t SpuGetKeyStatus(int32_t v) { (void)v; return 0; }
 int32_t SsUtKeyOnV(int32_t a, int32_t b, int32_t c, int32_t d, int32_t e, int32_t f, int32_t g, int32_t h) { (void)a;(void)b;(void)c;(void)d;(void)e;(void)f;(void)g;(void)h; return 0; }
-uint32_t PadRead(int32_t id) { (void)id; return 0; }
+extern uint32_t hw_pad;
+uint32_t PadRead(int32_t id) { (void)id; return hw_pad; }
 int32_t VSync(int32_t m) { (void)m; return 0; }
 void KAR_flushTiles(void) {}
 void KAR_replayTickPrims(void) {}

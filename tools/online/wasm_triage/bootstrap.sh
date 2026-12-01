@@ -10,6 +10,8 @@ mkdir -p "$S/ref/decomp-dev/build/us/psx" && cp -r "$D/build/us/psx/generated" "
 cp -r "$D/src" "$S/ref/decomp-dev/"
 cp -r "$D/src/." "$S/src/"
 python3 "$T/fix_sigs.py" "$S/src"
+# decomp quirk: these functions end in a call and return its value only through the MIPS v0 register
+sed -i -e 's/^void BTL_runEFESlotScript(int32_t/int32_t BTL_runEFESlotScript(int32_t/' -e 's/^\tBTL_runEFEScript((int32_t)EFE_DATA_PTR\[idx\].startScript);/\treturn BTL_runEFEScript((int32_t)EFE_DATA_PTR[idx].startScript);/' -e 's/^\tBTL_runEFESlotScript(i);/\treturn BTL_runEFESlotScript(i);/' "$S/src/btl/battle_effect.c"
 sed -i 's/__asm__ volatile *(/WASM_ASM(/' "$S/src/main/smooth_runtime.inc"
 cp "$T/inline_n.h" "$T/decl3.h" "$S/inc/"
 cp "$T"/gen/*.h "$S/gen/"; cp "$D"/build/us/psx/generated/*.h "$S/gen/" 2>/dev/null || true
@@ -26,7 +28,7 @@ done
 for f in libgte_c libc_stub; do clang --target=wasm32 -c $F -I/w/shim /t/$f.c -o /w/out5/$f.o; done
 for f in stubs_wasm harness_wasm; do clang --target=wasm32 -c $F /t/$f.c -o /w/out5/$f.o; done
 cd /w/out5
-/usr/lib/llvm-18/bin/wasm-ld --no-entry --no-gc-sections --export-all --export-table --growable-table --allow-undefined --global-base=2155872256 --initial-memory=2181038080 -z stack-size=262144 -Map=/w/b.map -o /w/b2.wasm *.o 2>&1 | grep -A2 "error"
+/usr/lib/llvm-18/bin/wasm-ld --no-entry --wrap=renderFXParticle --wrap=BTL_stopEFESubEffect --wrap=BTL_removeMoveEffect --no-gc-sections --export-all --export-table --growable-table --allow-undefined --global-base=2155872256 --initial-memory=2181038080 -z stack-size=262144 -Map=/w/b.map -o /w/b2.wasm *.o 2>&1 | grep -A2 "error"
 EOF
 docker run --rm -v "$S":/w -v "$T":/t dw-wasm:triage sh /w/inner.sh
 ls -la "$S/b2.wasm"

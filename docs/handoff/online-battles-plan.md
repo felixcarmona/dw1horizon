@@ -435,3 +435,38 @@ reference), and the rest of the fight follows.
 The `rand` finding of the sixth pass is closed in the same way: the particle and effect code that the ref runs inside the
 tick (`BTL_tickParticleEmitters`, `modRenderRand` from the effect scripts) runs here too, from `tickObjects`, and
 matches; what is not run is the renderers' own particles, which only matter if they call `rand`.
+
+### Phase 0.1, ninth pass: a whole fight matches to its last tick (2026-12-01)
+
+Two causes were behind the early hit, neither in the fight rules themselves:
+
+- **Bone matrices.** The model renderer rebuilds every bone's world matrix (`GsGetLws`) after resetting each bone's cache
+  flag (`modFlagBones`); the harness did the walk but kept the flags, so `GsGetLws` found a valid cache and recomputed
+  nothing. Now `hw_post` clears the flags first, then walks the bones of the fighters. The hit lands on the reference tick.
+- **A return value that only exists in a MIPS register.** `BTL_startEFE` ends with a call to `BTL_runEFESlotScript` and
+  returns that call's result (the MIPS `v0`); the C source has no `return`, so wasm returned garbage and the fighter kept
+  sub-effect index 48 instead of 0. When the hit tried to stop the attack effect it stopped nothing, the emitter kept
+  running (3 extra `rand` calls a tick) and later it trapped out of bounds. The bootstrap now patches the two functions
+  (`return` added). A scan with `-Wreturn-type` over `btl/`, `btl.c`, `model.c`, `object.c` and `efe.c` found no other case
+  that matters (the other hits are the opcode handlers, whose result nobody reads, and `setEFEFlashOffset`). Phase 1 has
+  to fix these in the source, and run the same scan on every file the server builds.
+
+Also added: the pad (`hw_pad`, a schedule like `ticks_input.py`, read by the stand-in `PadRead`), the end of the fight
+(`BTL_isBattleFinished` checked before each tick, as `BTL_battleMain` does), and a debugging aid (`--wrap` plus `LOG2=1` to
+log calls of any function).
+
+**Result: from the dump at tick 2, all 160 ticks of the fight match the emulator on every column (seed, partner HP/MP,
+frame count, finisher gauge, `COMBAT_DATA` hash), and the wasm run reports the end of the fight on the tick where the
+reference log stops advancing. The same from the dump at tick 60 (102 ticks) and at tick 20 with a pad schedule
+(142 ticks).** Spike 0.1 is answered: the combat logic of the normal battle runs outside the game, from the game's own
+sources, and reproduces the emulator tick for tick, rand stream included.
+
+What this does not show, and Phase 1 must cover:
+
+- One fight, one Digimon, one set of moves. Other effects may call `rand` from renderers that are not in `hw_post`; the
+  guard is the same comparison on more fights (a list of fights is a Phase 1 test, not new research).
+- The pad had no effect on logic in this fight (the AI plays both sides). Pause (`handlePause`) is the only pad read in the
+  tick; online the orders come as messages, so this is not needed for the server.
+- Time limit (`PSTAT_BATTLE_TIME_LIMIT`) and the timed-out exit are not run; the rest of `BTL_battleMain` (intro,
+  `BTL_initializeCombat`, clean-up) is not run: the server starts from a state, not from the intro.
+- Cost: still 2.3 MB of touched memory per match and about 1 ms a tick at -O0; many instances and wazero are untested.

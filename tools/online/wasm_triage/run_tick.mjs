@@ -20,6 +20,7 @@ function cstr(p){const u=mem0();let s='';while(u[p])s+=String.fromCharCode(u[p++
 let curTick=0;
 const impl={
  hw_cd_read:(dest,lba,n)=>{if(process.env.CDLOG)console.log('cd',(dest>>>0).toString(16),lba,n);const fd=fs.openSync(W+'ref/gate.bin','r');const b=Buffer.alloc(2048);for(let i=0;i<n;i++){fs.readSync(fd,b,0,2048,(lba+i)*2352+24);u8.set(b,dest+i*2048)}fs.closeSync(fd)},
+ hw_log2:(a,b,c)=>{if(process.env.LOG2)console.log('   log2 tick',curTick,a,b,c)},
  hw_trace_rand:()=>{if(process.env.TRACE){const st=new Error().stack.split('\n').slice(2,7).map(x=>(x.match(/b2\.wasm\.(\w+)/)||[,'?'])[1]).join('<');console.log('   rand@tick',curTick,st)}},
  malloc3:(n)=>{const p=heap;heap+=(n+15)&~15;return p},
  free3:()=>0,
@@ -81,10 +82,13 @@ function refScal(l){const c=ref[l-1].split(' ');return [c[2],c[3].split(',')[0],
 console.log('start wasm',scal(),'| ref L'+startLine,refScal(startLine));
 let ok=0;
 const g=n=>ex[n];
-ex.hw_pad&&0;
+const PADB={NONE:0,SELECT:1,START:8,UP:0x1000,RIGHT:0x2000,DOWN:0x4000,LEFT:0x8000,TRIANGLE:0x10,CIRCLE:0x20,CROSS:0x40,SQUARE:0x80,L2:0x100,R2:0x200,L1:0x400,R1:0x800};
+// PAD="NONE:100 CROSS:3 ..." by tick as ticks_input.py (the pad of tick k is set before tick k runs); PADOFF shifts the schedule
+const padSegs=process.env.PAD?process.env.PAD.split(' ').map(t=>{const [b,n]=t.split(':');return [b.split('+').reduce((m,x)=>m|PADB[x],0),+n]}):null;
+function padAt(t){if(!padSegs)return 0;let k=t-(+process.env.PADOFF||0);for(const [m,n] of padSegs){if(k<n)return k<0?0:m;k-=n}return 0}
 try{ g('hw_gte_init')();
  for(let k=1;k<=nticks;k++){
-  curTick=k;g('hw_post')();g('hw_tick')();
+  curTick=k;g('hw_post')();if(g('hw_finished')()){console.log(k,'FINISHED: BTL_isBattleFinished set, BTL_battleMain leaves its loop (the ref log stops advancing here)');break}dv.setUint32(ex.hw_pad.value>>>0,padAt(startLine+k),true);g('hw_tick')();
   const a=scal(),b=refScal(startLine+k);
   const eq=a===b; if(eq)ok++;
   if(k<=2&&fs.existsSync(W+'ref/tick'+(20+k)+'.ram')){const rr=fs.readFileSync(W+'ref/tick'+(20+k)+'.ram');const base=objs.find(o=>o.name==='COMBAT_DATA').addr-R;const d=[];for(let i=0;i<0x684;i++)if(rr[base+i]!==u8[CB+i])d.push(i.toString(16)+':'+rr[base+i]+'>'+u8[CB+i]);console.log('  combat diffs',d.length,d.slice(0,24).join(' '))}
@@ -93,5 +97,8 @@ try{ g('hw_gte_init')();
 }catch(e){console.log(String(e.stack).split('\n').slice(0,8).join('\n'));try{const P=w32(sym('EFE_SCRIPT_PTR')),V=w32(sym('EFE_SCRIPT_CURRENT_VALUE'));console.log('EFE ptr',P.toString(16),'cur',V.toString(16),'words',[-4,0,4,8,12].map(d=>w32(P+d).toString(16)).join(' '))}catch(x){console.log('dbgerr',x.message)}
 try{const J=sym('BTL_jtbl_80073604');console.log('jtbl',[...Array(18)].map((_,i)=>w32(J+4*i)).join(','),'tbl',tbl.length)}catch(x){}
 console.log('TRAP',e.message,'last stubs:',[...new Set(trace)].join(','))}
+if(process.env.EMIT){const b=dv.getUint32(0x8012ce10,true);const w=[];for(let i=0;i<10;i++)w.push(dv.getUint32(b+4*i,true).toString(16));const o=dv.getUint32(b,true);const ow=[];for(let i=0;i<8;i++)ow.push(dv.getInt32(o+4*i,true).toString(16));console.log('EMIT',b.toString(16),w.join(' '),'OWNER',ow.join(' '))}
+if(process.env.HEAPDIFF){const [lo,hi]=process.env.HEAPDIFF.split(',').map(x=>parseInt(x,16));const rr=fs.readFileSync(process.env.STATEDIFF);const L=[];for(let a=lo;a<hi;a+=4){const r=rr.readUInt32LE(a-R);if(r>=0x80000000&&r<0x82000000)continue;if(r!==dv.getUint32(a,true))L.push(a)}console.log('HEAPDIFF words',L.length,L.slice(0,60).map(x=>x.toString(16)).join(' '))}
+if(process.env.STATEDIFF){const rr=fs.readFileSync(process.env.STATEDIFF);const out=[];for(const [o,w] of mapped){let d=0,first=-1;for(let i=0;i+4<=o.size;i+=4){const a=rr.readUInt32LE(o.addr-R+i);if(a>=0x80000000&&a<0x82000000)continue;if(a!==dv.getUint32(w+i,true)){d++;if(first<0)first=i}}if(d)out.push([d,o.name,o.size,first])}out.sort((a,b)=>b[0]-a[0]);console.log('STATEDIFF objects differing',out.length);if(process.env.OBJ){const o=[...mapped.keys()].find(x=>x.name===process.env.OBJ),w=mapped.get(o);const r=[];let st=-1;for(let i=0;i<=o.size;i+=4){const a0=i<o.size?rr.readUInt32LE(o.addr-R+i):0;const df=i<o.size&&!(a0>=0x80000000&&a0<0x82000000)&&a0!==dv.getUint32(w+i,true);if(df&&st<0)st=i;if(!df&&st>=0){r.push(st+'-'+(i-1));st=-1}}if(process.env.OFF){const f=+process.env.OFF;const R2=[],W2=[];for(let i=0;i<32;i+=4){R2.push(rr.readUInt32LE(o.addr-R+f+i).toString(16));W2.push(dv.getUint32(w+f+i,true).toString(16))}console.log('REF ',R2.join(' '));console.log('WASM',W2.join(' '))}console.log('OBJ',o.name,r.slice(0,80).join(' '))}for(const x of out.slice(0,+process.env.TOP||25))console.log('  ',x.join(' '))}
 {const m=new Uint8Array(mem.buffer);let pg=0;for(let o=0;o<m.length;o+=4096){let nz=false;for(let i=o;i<o+4096;i++)if(m[i]){nz=true;break}if(nz)pg++}console.log('non-zero 4K pages',pg,'=',(pg*4/1024).toFixed(1),'MB of',(m.length/1048576|0),'MB')}
 console.log('noop stubs hit:',[...noop].join(','));console.log('matched ticks',ok,'stubs hit:',[...missing].join(','));
