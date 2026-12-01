@@ -35,6 +35,7 @@ def enter():    # section 254
 def step0():    # section 51
     if leomon_rescue_seen or trigger(338):
         return
+    trigger(338).set()    # Horizon: the rescue is under way (the walk crosses the other zone)
     tamer.turn(2048)
     partner.turn(2048)
     wait(250)
@@ -117,7 +118,8 @@ def step0():    # section 51
 
 @savanna.on_step(1)
 def step1():    # section 52
-    trigger(338).set()
+    # Horizon: the rescue also starts from the other side (it was suppressed there)
+    return step0()
 
 @shamamon3.on_talk
 def talk():    # section 8
