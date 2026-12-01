@@ -1,0 +1,156 @@
+# Online battles: plan
+
+Status: plan, written 2026-12-01. Nothing is implemented. Phase 0 decides two open choices before any game change.
+
+## Goal
+
+Battles between players over the internet in Horizon Play, on a base that later carries 2 vs 2, raids of many players
+against a boss, rule sets (items allowed or not) and features with no live opponent (rankings, a shared boss, fights
+against another player's team run by the AI). The first mode is 1 vs 1.
+
+## Decisions taken
+
+- **Messages, not shared pads.** The game talks to the player program, the player program talks to a server. Each
+  player stays in their own game, language and save.
+- **The server decides.** No player's machine is the master. The server keeps the tick clock, orders every command and
+  owns the result.
+- **Server in Go**, light: no emulator runs on it.
+- **Battle logic in C, one source** for the game and the server. The server runs it as WebAssembly (one instance per
+  match).
+- **The normal field battle** (map, normal battle camera, the player's current partner), not the VS arena.
+- **Horizon Play only**, with 8 MB assumed. The game on an original 2 MB console is unchanged: with no player program
+  answering, online entries say there is no connection.
+- **The latest release is required** to go online.
+- **20 logic ticks per second, drawn at 60 fps** as today. The tick rate is a field of the mode, never a constant of
+  the protocol or the server.
+
+## What the code says (read 2026-12-01)
+
+Read in the patched tree (`battle_main.c`, `battle_effect.c`, `main/btl.c`, `battle_tick.c`, `anim.c`, `map.c`).
+
+In favour:
+
+- No floating point anywhere in the battle; fixed step (`VSync(3)`).
+- The 60 fps work already made extra render passes leave the logic alone, and `tools/dev/fps/battlecheck.py` replays a
+  battle from a state with per-tick input and compares fighters, HP, random seed and the effect engine at every tick.
+
+Against: **the battle logic is not a separable module as written.**
+
+| Entanglement | What it means |
+|---|---|
+| Every hit is queued by effect bytecode | The hit moment and place come from the effect script of each technique, run by the effect interpreter, not from a table |
+| Hit positions read bone matrices | Those matrices are computed by the model renderer; a headless run needs the same skeleton maths |
+| The battle area is a screen rectangle | Movement limits, fleeing and "is on screen" project through the camera; two players with different cameras get different logic |
+| One random stream for logic and decoration | Particles, HUD shake and sounds gated on visibility consume the same numbers as damage and AI |
+| HP and MP are applied by HUD drawing | The drain runs in render callbacks |
+| Durations are clip lengths, movement is root motion | A headless run needs each species' clips, skeleton and parameters |
+| Loading gates | The battle waits on effect and sound files; a cold animation can pause a clip |
+| Fixed sizes | 4 fighters per battle, 10 entities; fighter 0 is hard-wired as the partner (about 250-300 globals) |
+
+Size: about 5,000-6,000 lines of real logic across battle, effects, animation and collision, plus per-species and
+per-technique data (skeletons, clips, effect scripts).
+
+Also found:
+
+- Horizon Play has no network library today (updates use the system `curl` on desktop and Java on Android).
+- A player's disc hash depends on the base disc they own, so the version check cannot use it.
+
+## Consequences for the design
+
+1. **The server module is the game's battle code compiled for WebAssembly with stand-ins for the console libraries**,
+   not a hand-separated clean module. Drawing, sound and disc calls become empty; the fixed-point transform routines
+   get plain C versions. WebAssembly is 32-bit little-endian like the console, so structures and data files keep their
+   layout. This keeps "one C source" without rewriting 5,000 lines apart from the story battle.
+2. **Online battles are built from the same sources with an online flag**, as a separate overlay loaded only when
+   online. The story battle keeps its behaviour and its memory budget; balance tables stay shared.
+3. **What the online build changes** (needed whatever runs on the server, because two players already differ):
+   - a session random generator for logic; decoration keeps the old one;
+   - a match camera for logic (battle area, visibility), fixed by the room; each player draws with their own;
+   - HP and MP applied in the tick, the HUD only shows them;
+   - everything a match needs is loaded before tick 0; no cold loads during the match;
+   - each fighter has a team and a controller (local orders, remote orders, AI); no "fighter 0 is the partner";
+   - sizes (fighters, entities) are constants of the mode. 1 vs 1 and 2 vs 2 fit today's 4; raids raise them later.
+4. **Version check**: game version plus a hash of the battle module and its data package, not the disc hash.
+5. **Server data package**: the release build exports, for the server, the species parameters, skeletons, clips,
+   effect scripts and collision grids of the online maps. It is built from the same discs as a release and stays on
+   the server; it is never published.
+
+## Pieces
+
+```
+game (overlay ONLINE)  <->  queues in RAM  <->  Horizon Play  <->  WebSocket/TLS  <->  server (Go)
+                                                                                         |- rooms, identity, version gate
+                                                                                         |- tick clock, order relay
+                                                                                         |- referee: battle module (WebAssembly)
+                                                                                         '- storage (results, rankings later)
+```
+
+- **Queues**: two small ring buffers at fixed symbols in the main executable (out and in), read and written by Horizon
+  Play once per frame through the core's system RAM. Main-executable cost is the queues and a dispatcher only.
+- **Messages**: commands with a reply (create room, join, upload team, fetch results), events by topic (`room/<id>`,
+  `user/<id>`, `global/...`) and battle orders stamped with their tick. Binary, versioned, small.
+- **Room start**: rules (mode, teams, items, time limit, map, ticks per second), seed and each fighter's data. The same
+  message configures every client and the referee.
+- **Orders**: a client sends an order; the server stamps it a few ticks ahead and sends it to everyone, itself
+  included. A tick does not run on a client until the server has closed it.
+- **Referee**: the server steps the module with the same orders. Clients send a state hash every few ticks; on a
+  mismatch the server's state is sent and adopted. The result is the server's.
+- **Team data**: comes from the player's save; the server checks limits (stats, techniques valid for the species).
+
+## Phases
+
+### Phase 0. Spikes (no change to the game ships)
+
+| # | Question | How | Decides |
+|---|---|---|---|
+| 0.1 | Does the battle code run headless in WebAssembly and match the emulator tick for tick? | Build the battle with stand-ins, feed a state and the input of a `battlecheck.py` trace, compare the hashes | Whether consequence 1 holds. If it does not, the referee falls back to validating with a headless emulator, or to a hand-separated module at much higher cost |
+| 0.2 | How far do two clients drift today with different cameras? | Same state and input, two camera settings, `battlecheck.py diff` | Confirms and sizes the list in consequence 3 |
+| 0.3 | Can Horizon Play read and write game RAM every frame on the four platforms? | `RETRO_MEMORY_SYSTEM_RAM` on the core in use | The queue transport |
+| 0.4 | Which network library for a persistent TLS connection on Windows, macOS, Linux and Android? | Build one candidate in the player's CI | Player networking |
+| 0.5 | What does a match cost on the server? | Step the 0.1 module at 20 ticks per second, measure CPU and memory | Capacity, and whether live refereeing or end-of-match replay |
+
+Output: this file updated with the results and a worst-case estimate per phase taken from them.
+
+### Phase 1. Server and transport (no battle yet)
+
+Go server with identity (anonymous key per install), version gate, rooms with a code, topics, a staging instance for
+development builds. Player program: connection, queues, reconnect. Game: dispatcher and an entry that opens a room and
+shows who joined. Test: two players (PC and Android) see each other in a room.
+
+### Phase 2. Deterministic online battle in the game
+
+The online overlay with the list in consequence 3, played locally first: two controllers on one machine, orders passing
+through the same queue format. Test: `battlecheck.py` traces identical for two instances with different cameras,
+languages and frame rates.
+
+### Phase 3. Referee
+
+The module and data package built by the release pipeline, loaded by the server; conformance traces recorded in the
+emulator and replayed on the server in CI; hash comparison and state correction.
+
+### Phase 4. 1 vs 1 end to end
+
+Order relay with tick stamps, wait and resume on late orders, disconnection and surrender, time limit, result screen,
+rules (items on or off). In-game entry (where and how is a design choice to make then). Tests on a real network between
+PC and Android, with added latency and loss.
+
+### Phase 5. Release
+
+Server deployed with the cut, version gate on, monitoring, a way to close online for a broken release without a new
+build.
+
+### Later, on the same base
+
+2 vs 2 (matchmaking and HUD), raids (larger sizes, boss as an AI fighter in its own team, drawing limits measured
+first: video memory, sound memory, polygons), rankings, shared boss, AI-run teams of other players.
+
+## Risks
+
+- **0.1 fails or costs too much**: the stand-in build may hit console-specific code (fixed addresses, inline
+  coprocessor code, BIOS calls). Known fallback above; decided at the end of phase 0, before anything else is built.
+- **The online overlay drifts from the story battle**: same sources and shared balance tables limit it; conformance
+  traces catch it.
+- **Editing saves**: only limits can be checked while progress lives on the player's machine.
+- **Every base and language must behave the same in a match**: text and names must not reach logic; covered by the
+  phase 2 test.
+- **Many distinct Digimon on screen** (raids): unmeasured; not needed before raids.
