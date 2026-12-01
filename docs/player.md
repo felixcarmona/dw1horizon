@@ -380,6 +380,51 @@ faster, makes cracks and a wrong pitch, so it is off until X1 comes back. `--spe
 end of a run the log says `core frames: A for B shown`. Test: A is 1, 2 or 4 times B, and the memory after 750 shown
 frames at X2 (375 at X4) is byte-equal to the memory after the same number of game frames at X1.
 
+## Volume, auto pause, auto resolution
+
+SETTINGS has these cards after AUTO UPDATE (names are constants in `overlay.c`); each is kept in `settings.txt`.
+
+- VOLUME: 0 (MUTE), 25, 50, 75 or 100 percent, key `volume`. The level scales the samples before they are queued, so
+  the dynamic rate control and the pacing by the sound are untouched. 0 is the mute (there is no separate switch).
+  `--audio-selftest` and the test measure the level: at 50 the RMS of the written sound is half, at 0 it is exactly zero
+  and the file has the same length.
+- AUTO PAUSE: YES (default) or NO, key `auto_pause`. When the window loses the focus (or is minimised, or Android sends
+  the app away) the game and its sound stop and the picture is dimmed with a PAUSED line; they go on from the same game
+  frame when the focus is back. It is its own flag, apart from the one that decides whether `resume.state` is kept. On
+  Android NO cannot keep the game running in the background: SDL blocks the app's loop there, so the setting changes
+  nothing. `--focus-test LOST_MS:GAINED_MS` pushes synthetic focus events for the test.
+- AUTO RESOLUTION: YES (default) or NO, key `auto_res`. The scale chosen in RESOLUTION is the ceiling. Once a second the
+  loop counts the game's frames; three seconds in a row below 88 percent of the console's rate lower the scale by one
+  step of the RESOLUTION list (never below the first) and a RESOLUTION LOWERED line shows for three seconds. After a clean
+  stretch (97 percent or more, 30 seconds) the scale goes up one step; a step up that is undone within 30 seconds doubles
+  the next wait (up to 10 minutes), and one that holds for a minute resets it, so it cannot oscillate. It is inactive at GAME
+  SPEED X2 and X4, while paused, while the menu is open, while the game starts (8 seconds) and for 5 seconds after any
+  change, and a window that had a pause or the menu in it is dropped. The automatic scale is never written to
+  `settings.txt` and never changes the chosen one; choosing a scale in the menu, or AUTO RESOLUTION NO, goes back to the
+  chosen scale at once. A scale change is live (an option the library reads again at the next frame, no new start of the
+  renderer): measured here on a software renderer, 2 to 6 gives one frame of about 80 ms against 20 ms normally and the
+  picture is then 1920 x 1344; a real GPU was not measured. Test flags: `--pace-test` (a `--frames` run keeps the
+  console's pace), `--synth-slow MS[:UNTIL_FRAME]` (a delay per frame of MS times the scale), `--ar-wait MS` (the first
+  clean stretch) and `--scale-at FRAME:SCALE` (the menu's change at a frame). `test_settings_pack.py` shows a slow
+  machine stepping 4, 3, 2 and settling, the recovery up to the chosen scale, the borderline machine's tries getting
+  further apart, and NO and X2 doing nothing.
+
+## Screenshot and diagnostics
+
+- SCREENSHOT writes a PNG of the game's picture (the whole rendered picture, at the scale in use, without the menu) to the
+  `Screenshots` folder in the data folder (`horizon-STAMP.png`); on Android it is exported to Pictures/Digimon World Horizon. PNG, deflate with
+  fixed Huffman codes and a zip writer are in `zipw.c` (no zlib is linked): a 2987 x 2240 picture is about 1 percent of
+  its raw size and is pixel-identical to the picture. A short result screen names the file.
+- DIAGNOSTICS writes one zip (`Diagnostics/horizon-diagnostics-STAMP.zip`, `diag.c`, `zipw.c`) that a player can send: `report.txt` (versions, machine, graphics, free
+  space, the disc's checksum and size, a few game values read at the American disc's addresses, `settings.txt`, the last
+  log lines), `log.txt`, `screenshot.png`, `memory-card-1.mcd`, `main-ram.bin` (the whole 8 MB) and `state.bin`
+  (a serialized snapshot of the machine, video memory included, which the library does not expose in any other way).
+  Everything is scrubbed first: the home folder, user name, computer name, the data folder and the disc path become
+  labels such as `<data>`, `<disc>` and `<home>`, IP addresses are blanked, in the texts and in the binaries (the
+  scrubber works on bytes and keeps lengths). `--diag-selftest` checks the scrubber; the test plants a user name, a home
+  folder and a computer name and finds none of them in any entry.
+- Video recording was left out: nothing the program links encodes video, and writing an encoder is a different project.
+
 ## Updates
 
 Players move from one release to the next without the source discs, using a delta per output disc

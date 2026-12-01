@@ -7,9 +7,13 @@
 /* what the menu asks the program to do */
 enum { MENU_NONE, MENU_QUIT, MENU_EXPORT, MENU_IMPORT, MENU_SETUP, MENU_TOUCH, MENU_PAD, MENU_SCALE, MENU_TOUCHPAD, MENU_WEBSITE,
        MENU_UPDATE_START, MENU_UPDATE_CANCEL, MENU_UPDATE_INSTALL, MENU_WIDE,
-       MENU_QS_OPEN, MENU_QS_SAVE, MENU_QS_LOAD, MENU_QS_DELETE, MENU_SPEED, MENU_AUTOUPDATE };
+       MENU_QS_OPEN, MENU_QS_SAVE, MENU_QS_LOAD, MENU_QS_DELETE, MENU_SPEED, MENU_AUTOUPDATE,
+       MENU_VOLUME, MENU_AUTOPAUSE, MENU_AUTORES, MENU_SCREENSHOT, MENU_DIAG };
 
 extern bool menu_open;
+extern int menu_volume;               /* MENU_VOLUME: the sound's level in percent (0 is muted) */
+extern int menu_auto_pause;           /* MENU_AUTOPAUSE: pause when the window loses focus (or the app goes away): 1 yes, 0 no */
+extern int menu_auto_res;             /* MENU_AUTORES: lower the internal resolution when the game runs slow: 1 yes, 0 no */
 extern int menu_speed;                /* MENU_SPEED: 1, 2 or 4 core frames per shown frame */
 extern int menu_scale;                /* MENU_SCALE: the resolution scale chosen */
 /* MENU_TOUCHPAD: overlay_touch_size or overlay_touch_alpha changed (overlay.h) */
@@ -34,6 +38,8 @@ void menu_update_failed(const char *msg, bool retry);   /* back to the notice wi
 void menu_back(void);                 /* Back / Escape */
 void menu_event(const SDL_Event *e, int ww, int wh);
 int menu_frame(uint16_t bits);        /* once a frame while open, with the buttons held: a MENU_ action */
+void menu_file_result(bool ok, const char *title, const char *l1, const char *l2, const char *l3);   /* a screenshot or a diagnostics
+                                         file was made (or not): this screen says where, until a press */
 void menu_result(int r);              /* an export or import ended: 1 done, 0 failed, -1 cancelled */
 bool menu_waiting_drop(void);         /* (desktop) waiting for a memory card file dropped on the window */
 void menu_draw(int ww, int wh);

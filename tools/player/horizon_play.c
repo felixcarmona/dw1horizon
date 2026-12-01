@@ -34,6 +34,8 @@
 #include "controls.h"
 #include "menu.h"
 #include "quicksave.h"
+#include "zipw.h"
+#include "diag.h"
 #include "update.h"   /* the quick saves use its file helpers on every platform */
 #include <time.h>
 #ifdef __ANDROID__
@@ -41,6 +43,10 @@
 #endif
 #ifdef _WIN32
 #include <windows.h>
+#else
+#include <sys/statvfs.h>
+#include <sys/utsname.h>
+#include <unistd.h>
 #endif
 
 /* fopen with a UTF-8 path (Windows too) */
@@ -157,6 +163,16 @@ static uint16_t pad_bits;                              /* libretro joypad bits o
 static uint16_t pad2_bits;                             /* and of port 1, the second player's */
 static bool two_players;                               /* the saves folder has a second memory card */
 static bool quit, paused;
+/* AUTO PAUSE: the window lost the focus (menu_auto_pause); kept apart from `paused` (the app sent away: the game is kept
+ * for a resume) so that a lost focus never makes a resume snapshot or ends the run */
+static bool focus_paused;
+static char gl_info[400];        /* the graphics driver, for the diagnostics */
+static char diag_disc[1300], diag_here[1100];   /* the disc's file and the program's folder (the diagnostics hide both) */
+static const char *shot_ppm;     /* --shot-ppm FILE: the SCREENSHOT card also writes the picture it saved, raw (tests) */
+static const char *pause_shot;   /* --pause-shot FILE (tests) */
+static Uint32 fps_since; static int fps_frames;   /* the frame rate shown: since when, and how many frames */
+static int test_scale_at = -1, test_scale_to;   /* --scale-at FRAME:SCALE: the menu's scale change at that frame (tests) */
+static int test_focus_lost_ms = -1, test_focus_gained_ms = -1;   /* --focus-test LOST_MS:GAINED_MS: synthetic focus events (tests) */
 static int test_speed;                                 /* --speed: GAME SPEED for a test, not kept */
 static char qs_shot[1300];                             /* --qs-script: a screenshot of the next picture shown */
 static const char *screenshot_path;                    /* --screenshot: write the last frame and leave */
@@ -171,11 +187,25 @@ static const char *press_script;                       /* --press "frame:button:
 static const char *opt_key[MAX_OPTIONS], *opt_val[MAX_OPTIONS];
 static int opt_count;
 static char scale_text[8];
+/* AUTO RESOLUTION: the scale in use may sit below the one the player chose (ar_cap) while the machine is too slow */
+static int ar_scales[8], ar_n, ar_cap, ar_now;   /* the steps; indexes of the chosen and of the scale in use */
+static Uint32 ar_settle_until, ar_raised_at, ar_up_wait_ms = 30000, ar_up_wait_base = 30000, ar_clean_ms;
+static int ar_frames_since;
+static Uint32 ar_last;   /* the window's start; 0: begin again (after the menu or a pause) */
+static int ar_test_slow_until = 1 << 30;
+static int ar_bad, ar_test_ms_per_scale, ar_test_pace;   /* (tests) a delay per frame that grows with the scale; pacing without sound */
 static bool options_changed;   /* the core reads its options again (the menu's resolution) */
 
 static void set_option(const char *k, const char *v) {
   for (int i = 0; i < opt_count; i++) if (!strcmp(opt_key[i], k)) { opt_val[i] = v; return; }
   if (opt_count < MAX_OPTIONS) { opt_key[opt_count] = k; opt_val[opt_count++] = v; }
+}
+
+static void ar_apply(int idx) {
+  ar_now = idx;
+  snprintf(scale_text, sizeof scale_text, "%d", ar_scales[idx]);
+  set_option("swanstation_GPU_ResolutionScale", scale_text);
+  options_changed = true;
 }
 
 static const char *get_option(const char *k) {
@@ -214,7 +244,11 @@ static FILE *log_file;
 
 static void core_log(enum retro_log_level level, const char *fmt, ...) {
   va_list a;
-  if (log_file && level >= RETRO_LOG_INFO) { va_start(a, fmt); vfprintf(log_file, fmt, a); va_end(a); fflush(log_file); }
+  if (level >= RETRO_LOG_INFO) {
+    char line[512]; va_start(a, fmt); vsnprintf(line, sizeof line, fmt, a); va_end(a);
+    diag_log_add(line);
+    if (log_file) { fputs(line, log_file); fflush(log_file); }
+  }
   if (level < RETRO_LOG_WARN && !getenv("HORIZON_PLAY_DEBUG")) return;
   va_start(a, fmt); vfprintf(stderr, fmt, a); va_end(a);
 }
@@ -223,6 +257,7 @@ static SDL_LogOutputFunction sdl_default_log;
 static void *sdl_default_log_data;
 static void host_log(void *data, int category, SDL_LogPriority priority, const char *msg) {
   (void)data;
+  diag_log_add(msg);
   if (log_file) { fprintf(log_file, "%s\n", msg); fflush(log_file); }
   if (sdl_default_log) sdl_default_log(sdl_default_log_data, category, priority, msg);
 }
@@ -459,6 +494,106 @@ static void save_screenshot(const char *path) {
   free(px);
 }
 
+/* ---- the picture as the player sees it, without the menu or any overlay: from the core's own frame (the same one the
+ * quick-save thumbnails use), upright, with the shape the screen gives it (the console's pixels are not square).
+ * RGB, top row first, malloc'ed (the caller frees it). ---- */
+static bool grab_picture(uint8_t **rgb_out, int *w_out, int *h_out) {
+  if (!have_frame || !frame_w || !frame_h) return false;
+  unsigned fw = frame_w, fh = frame_h;
+  uint8_t *px = malloc((size_t)fw * fh * 4);
+  if (!px) return false;
+  gl.BindFramebuffer(GL_READ_FRAMEBUFFER, frame_is_hw ? fbo : sw_fbo);
+  gl.PixelStorei(GL_PACK_ALIGNMENT, 4);
+  gl.ReadPixels(0, 0, (GLsizei)fw, (GLsizei)fh, GL_RGBA, GL_UNSIGNED_BYTE, px);
+  gl.BindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+  bool flip = frame_is_hw && hw.bottom_left_origin;
+  float aspect = av.geometry.aspect_ratio > 0 ? av.geometry.aspect_ratio : (float)fw / fh;
+  unsigned ow = (unsigned)(fh * aspect + 0.5f);
+  if (ow < fw * 99 / 100 || ow > fw * 101 / 100) { /* a different shape: stretched as the window stretches it */ } else ow = fw;
+  uint8_t *rgb = malloc((size_t)ow * fh * 3);
+  if (!rgb) { free(px); return false; }
+  for (unsigned y = 0; y < fh; y++) {
+    const uint8_t *row = px + (size_t)(flip ? fh - 1 - y : y) * fw * 4;
+    uint8_t *o = rgb + (size_t)y * ow * 3;
+    for (unsigned x = 0; x < ow; x++) {
+      if (ow == fw) { o[3 * x] = row[4 * x]; o[3 * x + 1] = row[4 * x + 1]; o[3 * x + 2] = row[4 * x + 2]; continue; }
+      float fx = ((float)x + 0.5f) * fw / ow - 0.5f; if (fx < 0) fx = 0;
+      unsigned x0 = (unsigned)fx, x1 = x0 + 1 < fw ? x0 + 1 : x0; float t = fx - x0;
+      for (int c = 0; c < 3; c++) o[3 * x + c] = (uint8_t)(row[4 * x0 + c] * (1 - t) + row[4 * x1 + c] * t + 0.5f);
+    }
+  }
+  free(px);
+  *rgb_out = rgb; *w_out = (int)ow; *h_out = (int)fh;
+  return true;
+}
+
+/* a file in the data folder's own sub-folder; the folder is made when it is not there */
+static bool write_file(const char *path, const void *data, size_t n) {
+  FILE *f = open_utf8(path, "wb");
+  if (!f) return false;
+  bool ok = fwrite(data, 1, n, f) == n;
+  return fclose(f) == 0 && ok;
+}
+
+/* where a file made for the player is also put outside the app's own folder (Android: Pictures or Documents through the
+ * media store; the desktop keeps it in the data folder). true: the extra copy exists. */
+static bool export_outside(const char *path, bool picture, const char *name, const char *mime) {
+#ifdef __ANDROID__
+  JNIEnv *env = (JNIEnv *)SDL_AndroidGetJNIEnv();
+  jobject act = (jobject)SDL_AndroidGetActivity();
+  jclass cls = (*env)->GetObjectClass(env, act);
+  jmethodID m = (*env)->GetMethodID(env, cls, "exportFile", "(Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;)Z");
+  bool ok = false;
+  if (m) {
+    jstring jp = (*env)->NewStringUTF(env, path), jn = (*env)->NewStringUTF(env, name), jm = (*env)->NewStringUTF(env, mime);
+    ok = (*env)->CallBooleanMethod(env, act, m, jp, (jboolean)picture, jn, jm) == JNI_TRUE;
+    (*env)->DeleteLocalRef(env, jp); (*env)->DeleteLocalRef(env, jn); (*env)->DeleteLocalRef(env, jm);
+  }
+  if ((*env)->ExceptionCheck(env)) { (*env)->ExceptionClear(env); ok = false; }
+  (*env)->DeleteLocalRef(env, cls); (*env)->DeleteLocalRef(env, act);
+  return ok;
+#else
+  (void)path; (void)picture; (void)name; (void)mime;
+  return false;
+#endif
+}
+
+/* "20261201-101500": the local time, for file names */
+static void stamp_now(char *out, size_t n) {
+  time_t now = time(NULL); struct tm tmv;
+#ifdef _WIN32
+  localtime_s(&tmv, &now);
+#else
+  localtime_r(&now, &tmv);
+#endif
+  strftime(out, n, "%Y%m%d-%H%M%S", &tmv);
+}
+
+/* MENU_SCREENSHOT: the picture as a PNG in the data folder's Screenshots folder (Android: and in Pictures) */
+static void do_screenshot(void) {
+  uint8_t *rgb = NULL, *png = NULL; int w = 0, h = 0;
+  char dir[1300], name[64], path[1500], l1[200], l2[200] = "", l3[200] = "";
+  if (!grab_picture(&rgb, &w, &h)) { menu_file_result(false, "NO PICTURE YET", "THE GAME HAS NOT DRAWN ANYTHING", "", ""); return; }
+  size_t n = zw_png_rgb(rgb, w, h, &png);
+  if (shot_ppm) { FILE *f = open_utf8(shot_ppm, "wb"); if (f) { fprintf(f, "P6 %d %d 255\n", w, h); fwrite(rgb, 3, (size_t)w * h, f); fclose(f); } }
+  free(rgb);
+  char st[32]; stamp_now(st, sizeof st);
+  snprintf(dir, sizeof dir, "%s/Screenshots", save_dir);
+  snprintf(name, sizeof name, "horizon-%s.png", st);
+  snprintf(path, sizeof path, "%s/%s", dir, name);
+  bool ok = n && upd_make_dir(dir) == 0 && write_file(path, png, n);
+  free(png);
+  if (!ok) { SDL_Log("screenshot: cannot write %s", path); menu_file_result(false, "COULD NOT SAVE", "THE SCREENSHOT WAS NOT WRITTEN", "", ""); return; }
+  SDL_Log("screenshot: %s (%dx%d, %u KB)", path, w, h, (unsigned)(n / 1024));
+  snprintf(l1, sizeof l1, "IN THE DATA FOLDER");
+  snprintf(l2, sizeof l2, "Screenshots/%s", name);
+  if (export_outside(path, true, name, "image/png")) snprintf(l3, sizeof l3, "ALSO IN PICTURES/Digimon World Horizon");
+#ifdef __ANDROID__
+  else snprintf(l3, sizeof l3, "NOT COPIED TO PICTURES");
+#endif
+  menu_file_result(true, "SCREENSHOT SAVED", l1, l2, l3);
+}
+
 /* The sound follows the screen. With a screen refresh near the console's (60 Hz against 59.82), the loop keeps the
  * screen's pace (vsync) and the sound is stretched by a fraction of a percent, more or less as the queue sits below or
  * above its target (dynamic rate control). Waiting on the sound instead made the loop miss a refresh several times a
@@ -468,7 +603,7 @@ static double audio_ratio = 1, audio_pos = -1;   /* audio_pos: the read position
 static int16_t audio_last[2];
 static bool audio_muted;   /* GAME SPEED x2 and x4 */
 static long long core_frames;   /* the console's frames run (a presented frame is 1, 2 or 4 of them) */
-static void audio_push(const int16_t *d, size_t frames) {
+static void audio_push_raw(const int16_t *d, size_t frames) {
   if (!audio_dev || booting || !frames || audio_muted) return;
   if (audio_ratio == 1) { SDL_QueueAudio(audio_dev, d, (Uint32)(frames * 4)); return; }
   static int16_t out[2048 * 2];
@@ -485,6 +620,23 @@ static void audio_push(const int16_t *d, size_t frames) {
   if (n) SDL_QueueAudio(audio_dev, out, (Uint32)(n * 4));
   audio_pos -= (double)frames;
   audio_last[0] = d[frames * 2 - 2]; audio_last[1] = d[frames * 2 - 1];
+}
+/* VOLUME: every sample is scaled, never dropped (at X1 the loop is paced by the sound queue, so a muted game must still
+ * queue its sound, as silence). Linear in amplitude: 50 percent is half the amplitude. 100 passes the core's buffer on. */
+static void audio_scale(int16_t *out, const int16_t *in, size_t samples, int percent) {
+  if (percent >= 100) { memcpy(out, in, samples * sizeof *in); return; }
+  if (percent < 0) percent = 0;
+  for (size_t i = 0; i < samples; i++) out[i] = (int16_t)((in[i] * percent) / 100);
+}
+static void audio_push(const int16_t *d, size_t frames) {
+  if (menu_volume >= 100) { audio_push_raw(d, frames); return; }
+  static int16_t scaled[1024 * 2];
+  while (frames) {
+    size_t n = frames > 1024 ? 1024 : frames;
+    audio_scale(scaled, d, n * 2, menu_volume);
+    audio_push_raw(scaled, n);
+    d += n * 2; frames -= n;
+  }
 }
 static void audio_sample(int16_t l, int16_t r) { int16_t s[2] = {l, r}; audio_push(s, 1); }
 static size_t audio_batch(const int16_t *d, size_t frames) { audio_push(d, frames); return frames; }
@@ -533,6 +685,9 @@ static void settings_load(void) {
     if (sscanf(line, "wide %15s", word) == 1)
       for (int i = 0; i < WIDE_CHOICES; i++) if (!strcmp(word, wide_names[i])) settings_wide = i;
     if (sscanf(line, "speed %d", &v) == 1 && (v == 1 || v == 2 || v == 4)) menu_speed = v;
+    if (sscanf(line, "auto_pause %d", &v) == 1 && (v == 0 || v == 1)) menu_auto_pause = v;
+    if (sscanf(line, "auto_res %d", &v) == 1 && (v == 0 || v == 1)) menu_auto_res = v;
+    if (sscanf(line, "volume %d", &v) == 1 && v >= 0 && v <= 100) menu_volume = (v + 12) / 25 * 25;
     if (sscanf(line, "auto_update %d", &v) == 1 && (v == 0 || v == 1)) settings_autoupdate = v;
     if (sscanf(line, "touch_size %d", &v) == 1 && v >= 50 && v <= 150) overlay_touch_size = v;
     if (sscanf(line, "touch_opacity %d", &v) == 1 && v >= 10 && v <= 100) overlay_touch_alpha = v;
@@ -547,6 +702,9 @@ static void settings_save(void) {
   if (settings_scale) fprintf(f, "scale %d\n", settings_scale);
   fprintf(f, "wide %s\n", wide_names[settings_wide]);
   fprintf(f, "speed %d\n", menu_speed);
+  fprintf(f, "volume %d\n", menu_volume);
+  fprintf(f, "auto_pause %d\n", menu_auto_pause);
+  fprintf(f, "auto_res %d\n", menu_auto_res);
   fprintf(f, "touch_size %d\ntouch_opacity %d\n", overlay_touch_size, overlay_touch_alpha);
   fprintf(f, "auto_update %d\n", settings_autoupdate);
   fclose(f);
@@ -555,6 +713,18 @@ static void settings_save(void) {
 static void toggle_fullscreen(void) {
   bool full = SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN;
   SDL_SetWindowFullscreen(window, full ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP);
+}
+
+/* --focus-test LOST_MS:GAINED_MS: the window loses and regains the focus as an event, that many milliseconds after the
+ * loop starts (tests: the frame counter stops while the game is paused, so time is what counts) */
+static void test_focus_events(Uint32 ms) {
+  static bool lost, gained;
+  SDL_Event e; memset(&e, 0, sizeof e);
+  e.type = SDL_WINDOWEVENT; e.window.windowID = SDL_GetWindowID(window);
+  if (!lost && (int)ms >= test_focus_lost_ms) { lost = true; e.window.event = SDL_WINDOWEVENT_FOCUS_LOST; SDL_PushEvent(&e); }
+  else if (lost && !gained && test_focus_gained_ms >= 0 && (int)ms >= test_focus_gained_ms) {
+    gained = true; e.window.event = SDL_WINDOWEVENT_FOCUS_GAINED; SDL_PushEvent(&e);
+  }
 }
 
 static void card_save(void);
@@ -587,6 +757,8 @@ static void handle_events(void) {
     case SDL_WINDOWEVENT:
       if (e.window.event == SDL_WINDOWEVENT_MINIMIZED) paused = true;
       else if (e.window.event == SDL_WINDOWEVENT_RESTORED || e.window.event == SDL_WINDOWEVENT_SHOWN) paused = false;
+      else if (e.window.event == SDL_WINDOWEVENT_FOCUS_LOST && menu_auto_pause) focus_paused = true;   /* AUTO PAUSE */
+      else if (e.window.event == SDL_WINDOWEVENT_FOCUS_GAINED) focus_paused = false;
       break;
     case SDL_APP_WILLENTERBACKGROUND: paused = true; card_save(); resume_save(); break;
     case SDL_APP_TERMINATING: card_save(); break;
@@ -1200,6 +1372,180 @@ static uint8_t *qs_ram_ptr(size_t *n) {
   return core.get_memory_data(RETRO_MEMORY_SYSTEM_RAM);
 }
 
+/* ---- DIAGNOSTICS: one zip with what a bug report needs, and nothing personal ----
+ * report.txt (versions, the machine, the settings, the disc's checksum, where the game stands, the last log lines), the
+ * whole log, the console's main memory and video memory, the picture, and the memory card files. Every text goes through
+ * diag_scrub: the data and program folders, the disc's folder, the home folder, the user and computer names and network
+ * addresses are replaced by labels, so paths read relative to the data folder. */
+static void diag_scrub_setup(void) {
+  diag_scrub_reset();
+  diag_scrub_add(save_dir, "<data>");
+  diag_scrub_add(diag_here, "<program>");
+  diag_scrub_add(system_dir, "<system>");
+  diag_scrub_add(diag_disc, "<disc>");
+  char d[1300]; snprintf(d, sizeof d, "%s", diag_disc);
+  for (char *p = d + strlen(d); p > d; p--) if (*p == '/' || *p == '\\') { *p = 0; break; }
+  if (d[0] && strcmp(d, diag_disc)) diag_scrub_add(d, "<disc folder>");
+  const char *vars[] = {"HOME", "USERPROFILE", "USER", "USERNAME", "LOGNAME"};
+  for (int i = 0; i < 5; i++) {
+    const char *v = getenv(vars[i]);
+    if (!v || strlen(v) < 3) continue;
+    diag_scrub_add(v, i < 2 ? "<home>" : "<user>");
+    const char *slash = strrchr(v, '/'); if (!slash) slash = strrchr(v, '\\');
+    if (slash && i < 2 && strlen(slash + 1) >= 3) diag_scrub_add(slash + 1, "<user>");   /* (the account's folder name) */
+  }
+  char host[256] = "";
+#ifdef _WIN32
+  DWORD hn = sizeof host; GetComputerNameA(host, &hn);
+#else
+  gethostname(host, sizeof host - 1);
+#endif
+  diag_scrub_add(host, "<host>");
+  const char *hs = getenv("HOSTNAME"); if (hs) diag_scrub_add(hs, "<host>");
+  const char *cn = getenv("COMPUTERNAME"); if (cn) diag_scrub_add(cn, "<host>");
+}
+
+static size_t read_whole(const char *path, uint8_t **out, size_t max) {
+  FILE *f = open_utf8(path, "rb");
+  if (!f) return 0;
+  fseek(f, 0, SEEK_END); long n = ftell(f); fseek(f, 0, SEEK_SET);
+  size_t skip = 0;
+  if (n < 0) { fclose(f); return 0; }
+  if ((size_t)n > max) { skip = (size_t)n - max; fseek(f, (long)skip, SEEK_SET); n = (long)max; }   /* the end of a long file */
+  *out = malloc((size_t)n + 1);
+  size_t got = *out ? fread(*out, 1, (size_t)n, f) : 0;
+  fclose(f);
+  return got;
+}
+
+static void report_cpu(char *out, size_t n) {
+  out[0] = 0;
+  FILE *f = fopen("/proc/cpuinfo", "r");
+  char line[256];
+  while (f && fgets(line, sizeof line, f)) {
+    if (!strncmp(line, "model name", 10) || !strncmp(line, "Hardware", 8)) {
+      char *c = strchr(line, ':');
+      if (c) { c++; while (*c == ' ') c++; c[strcspn(c, "\r\n")] = 0; snprintf(out, n, "%s", c); break; }
+    }
+  }
+  if (f) fclose(f);
+}
+
+static long long free_disk_mb(void) {
+#ifdef _WIN32
+  ULARGE_INTEGER avail, total, free_;
+  if (GetDiskFreeSpaceExA(save_dir, &avail, &total, &free_)) return (long long)(avail.QuadPart >> 20);
+  return -1;
+#else
+  struct statvfs sv;
+  if (statvfs(save_dir, &sv) == 0) return (long long)((unsigned long long)sv.f_bavail * sv.f_frsize >> 20);
+  return -1;
+#endif
+}
+
+static void do_diagnostics(void) {
+  char *rep = malloc(400 * 1024);
+  if (!rep) { menu_file_result(false, "COULD NOT SAVE", "NOT ENOUGH MEMORY", "", ""); return; }
+  size_t o = 0;
+#define R(...) do { if (o < 380 * 1024) o += (size_t)snprintf(rep + o, 400 * 1024 - o, __VA_ARGS__); } while (0)
+  char st[32]; stamp_now(st, sizeof st);
+  R("Horizon Play diagnostics\n");
+  R("made: %s (local time of this computer)\ndata folder: %s (every path in this report is shown relative to it)\n\n", st, save_dir);
+  R("[versions]\nplayer: %s\n", HORIZON_VERSION);
+#ifdef HORIZON_UPDATER
+  { UpdBgStatus bs; upd_bg_status(&bs);
+#if !defined(__ANDROID__) && defined(HORIZON_REPOSITORY)
+    const char *known = latest_tag[0] ? latest_tag : "none newer";
+#else
+    const char *known = "not checked";
+#endif
+    R("latest release known: %s\n", known);
+    R("update download: state %d, %lld of %lld bytes, release %s\n", (int)bs.state, (long long)bs.done, (long long)bs.total, bs.tag[0] ? bs.tag : "-"); }
+#elif defined(__ANDROID__)
+  { bool ready; int percent; android_bg_state(&ready, &percent); R("update download: ready %d, percent %d\n", ready, percent); }
+#endif
+  R("runtime build: %s\n", qs_core_hash[0] ? qs_core_hash : "not known yet");
+  R("\n[machine]\nplatform: %s\n", SDL_GetPlatform());
+#ifndef _WIN32
+  { struct utsname u; if (uname(&u) == 0) R("system: %s %s %s\n", u.sysname, u.release, u.machine); }   /* (no node name) */
+#endif
+#ifdef __ANDROID__
+  R("android api level: %d\n", SDL_GetAndroidSDKVersion());
+#endif
+  { char cpu[160]; report_cpu(cpu, sizeof cpu); R("cpu: %s (%d threads)\n", cpu[0] ? cpu : "not known", SDL_GetCPUCount()); }
+  R("memory: %d MB\n", SDL_GetSystemRAM());
+  R("graphics: %s\n", gl_info[0] ? gl_info : "not known");
+  R("free disk space in the data folder: %lld MB\n", free_disk_mb());
+  int ww, wh; SDL_GL_GetDrawableSize(window, &ww, &wh);
+  R("window: %dx%d, picture %ux%u, game frames %lld\n", ww, wh, frame_w, frame_h, core_frames);
+  R("\n[disc]\n");
+  { int64_t sz = embedded_size;
+    if (!sz && diag_disc[0]) { char bin[1300]; if (upd_cue_bin(diag_disc, bin, sizeof bin) == 0) sz = upd_file_size(bin); }
+    R("sha-1: %s\nsize: %lld bytes\n", SDL_AtomicGet(&qs_ready) && qs_disc[0] ? qs_disc : "not computed yet", (long long)sz); }
+  R("\n[game state] (read at the American disc's addresses; another disc may show other numbers)\n");
+  { size_t rn; uint8_t *ram = game_started ? qs_ram_ptr(&rn) : NULL;
+    if (ram && rn > 0x1557AC) {
+      R("screen: %u\npartner species: %u\nplay time: %u:%02u\n", ram[0x134DA8], (unsigned)(ram[0x1557A8] | ram[0x1557A9] << 8),
+        (unsigned)(ram[0x134EFE] | ram[0x134EFF] << 8), (unsigned)(ram[0x134EFC] | ram[0x134EFD] << 8));
+    } else R("the game has not started\n"); }
+  R("\n[settings.txt]\n");
+  { char sp[1300]; snprintf(sp, sizeof sp, "%s/settings.txt", save_dir); uint8_t *b = NULL; size_t n = read_whole(sp, &b, 4096);
+    if (n) { b[n] = 0; R("%s", (char *)b); } else R("(none: the defaults)\n"); free(b); }
+  R("\n[in use]\nresolution scale %d, game speed %d, volume %d, auto pause %d, auto resolution %d (scale in use %d), auto update %d\n", menu_scale, menu_speed, menu_volume, menu_auto_pause, menu_auto_res, ar_scales[ar_now], menu_auto_update);
+  R("\n[last log lines]\n");
+  { char *tail = malloc(160 * 1024); if (tail) { diag_log_tail(tail, 160 * 1024, 400); R("%s", tail); free(tail); } }
+#undef R
+  diag_scrub_setup();
+  size_t rep_n; char *rep_s = diag_scrub(rep, o, &rep_n);
+  free(rep);
+  char dir[1300], name[96], path[1500];
+  snprintf(dir, sizeof dir, "%s/Diagnostics", save_dir);
+  snprintf(name, sizeof name, "horizon-diagnostics-%s.zip", st);
+  snprintf(path, sizeof path, "%s/%s", dir, name);
+  bool ok = rep_s && upd_make_dir(dir) == 0;
+  ZipW *z = ok ? zw_open(path) : NULL;
+  ok = z != NULL;
+  long long when = (long long)time(NULL);
+  if (ok) {
+    zw_add(z, "report.txt", rep_s, rep_n, 1, when);
+    char lp[1300]; snprintf(lp, sizeof lp, "%s/horizon-play.log", save_dir);
+    uint8_t *lb = NULL; size_t ln = read_whole(lp, &lb, 2u << 20);
+    if (ln) { size_t sn; char *ls = diag_scrub((char *)lb, ln, &sn); if (ls) { zw_add(z, "log.txt", ls, sn, 1, when); free(ls); } }
+    free(lb);
+    size_t rn = 0; uint8_t *ram = qs_ram_ptr(&rn);
+    if (ram && rn) zw_add(z, "main-ram.bin", ram, rn, 1, when);   /* (the console's own memory: no host strings) */
+    size_t vn = core.get_memory_size ? core.get_memory_size(RETRO_MEMORY_VIDEO_RAM) : 0;
+    uint8_t *vram = vn ? core.get_memory_data(RETRO_MEMORY_VIDEO_RAM) : NULL;
+    if (vram && vn) zw_add(z, "video-ram.bin", vram, vn, 1, when);
+    else if (core.serialize && core.serialize_size) {   /* no direct view of the video memory: the whole snapshot holds it */
+      size_t sn = core.serialize_size(); void *sb = sn ? malloc(sn) : NULL;
+      if (sb && core.serialize(sb, sn)) { diag_scrub_binary(sb, sn); zw_add(z, "state.bin", sb, sn, 1, when); }
+      free(sb);
+    }
+    uint8_t *prgb = NULL, *png = NULL; int pw = 0, ph = 0;
+    if (grab_picture(&prgb, &pw, &ph)) { size_t pn = zw_png_rgb(prgb, pw, ph, &png); if (pn) zw_add(z, "screenshot.png", png, pn, 0, when); free(png); free(prgb); }
+    card_write(true);
+    for (int c = 1; c <= 2; c++) {
+      char cp[1300], en[96]; snprintf(cp, sizeof cp, "%s/duckstation_shared_card_%d.mcd", save_dir, c);
+      uint8_t *cb = NULL; size_t cn = read_whole(cp, &cb, 1u << 20);
+      if (cn) { snprintf(en, sizeof en, "memory-card-%d.mcd", c); zw_add(z, en, cb, cn, 1, when); }
+      free(cb);
+    }
+    ok = zw_close(z) == 0;
+  }
+  free(rep_s);
+  if (!ok) { remove(path); SDL_Log("diagnostics: cannot write %s", path); menu_file_result(false, "COULD NOT SAVE", "THE DIAGNOSTICS FILE WAS NOT WRITTEN", "", ""); return; }
+  SDL_Log("diagnostics: %s (%lld KB)", path, (long long)upd_file_size(path) / 1024);
+  char l2[200], l3[200] = "";
+  snprintf(l2, sizeof l2, "Diagnostics/%s", name);
+  if (export_outside(path, false, name, "application/zip")) snprintf(l3, sizeof l3, "ALSO IN DOCUMENTS/Digimon World Horizon");
+#ifdef __ANDROID__
+  else snprintf(l3, sizeof l3, "NOT COPIED TO DOCUMENTS");
+#endif
+  menu_file_result(true, "DIAGNOSTICS SAVED", "IN THE DATA FOLDER - SEND THIS FILE WITH YOUR REPORT", l2, l3);
+}
+
+
 /* the mailbox's words, or NULL when this game has none (an older disc) */
 static uint32_t *qs_mailbox(void) {
   size_t n; uint8_t *ram = qs_ram_ptr(&n);
@@ -1433,7 +1779,26 @@ static int newver_selftest(const char *dir, int seconds, int every) {
   return 0;
 }
 
+/* --audio-selftest: the volume's scaling, exactly (tools/player/test_settings_pack.py) */
+static int audio_selftest(void) {
+  int16_t in[8] = {0, 1000, -1000, 32767, -32768, 12345, -12345, 1}, out[8];
+  int fail = 0;
+  static const int levels[] = {0, 25, 50, 75, 100};
+  for (size_t k = 0; k < sizeof levels / sizeof *levels; k++) {
+    audio_scale(out, in, 8, levels[k]);
+    for (int i = 0; i < 8; i++) {
+      int want = levels[k] >= 100 ? in[i] : (in[i] * levels[k]) / 100;
+      if (out[i] != want) { printf("FAIL level %d sample %d: %d, wanted %d\n", levels[k], i, out[i], want); fail++; }
+    }
+    printf("level %d: %d %d %d %d\n", levels[k], out[1], out[2], out[3], out[4]);
+  }
+  printf(fail ? "audio-selftest: FAILED\n" : "audio-selftest: all ok\n");
+  return fail != 0;
+}
+
 int main(int argc, char **argv) {
+  if (argc == 2 && !strcmp(argv[1], "--audio-selftest")) return audio_selftest();
+  if (argc == 2 && !strcmp(argv[1], "--diag-selftest")) return diag_selftest();
   if (argc == 3 && !strcmp(argv[1], "--quicksave-selftest")) return qs_selftest(argv[2]);
   if (argc == 4 && !strcmp(argv[1], "--unpack")) return unpack_setup(argv[2], argv[3]);
 #ifdef HORIZON_UPDATER
@@ -1477,6 +1842,13 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--screenshot") && i + 1 < argc) screenshot_path = argv[++i];
     else if (!strcmp(argv[i], "--frames") && i + 1 < argc) run_frames = atoi(argv[++i]);
     else if (!strcmp(argv[i], "--press") && i + 1 < argc) press_script = argv[++i];
+    else if (!strcmp(argv[i], "--synth-slow") && i + 1 < argc) { int u = -1; if (sscanf(argv[++i], "%d:%d", &ar_test_ms_per_scale, &u) >= 1 && u > 0) ar_test_slow_until = u; }   /* (tests) MS[:UNTIL_FRAME] */
+    else if (!strcmp(argv[i], "--ar-wait") && i + 1 < argc) ar_up_wait_ms = ar_up_wait_base = (Uint32)atoi(argv[++i]);   /* (tests) the clean stretch before a step up */
+    else if (!strcmp(argv[i], "--pace-test")) ar_test_pace = 1;   /* (tests) a --frames run keeps the console's pace */
+    else if (!strcmp(argv[i], "--scale-at") && i + 1 < argc) { if (sscanf(argv[++i], "%d:%d", &test_scale_at, &test_scale_to) != 2) test_scale_at = -1; }   /* (tests) */
+    else if (!strcmp(argv[i], "--focus-test") && i + 1 < argc) { if (sscanf(argv[++i], "%d:%d", &test_focus_lost_ms, &test_focus_gained_ms) < 1) test_focus_lost_ms = -1; }   /* (tests) */
+    else if (!strcmp(argv[i], "--shot-ppm") && i + 1 < argc) shot_ppm = argv[++i];   /* (tests) */
+    else if (!strcmp(argv[i], "--pause-shot") && i + 1 < argc) pause_shot = argv[++i];   /* (tests) */
     else if (!strcmp(argv[i], "--speed") && i + 1 < argc) test_speed = atoi(argv[++i]);          /* (tests) */
     else if (!strcmp(argv[i], "--qs-script") && i + 1 < argc) qs_script = argv[++i];        /* (tests) */
     else if (!strcmp(argv[i], "--qs-disc-id") && i + 1 < argc) qs_disc_override = argv[++i];   /* (tests) */
@@ -1537,6 +1909,7 @@ int main(int argc, char **argv) {
     if (f) fclose(f);
   }
   SDL_LogGetOutputFunction(&sdl_default_log, &sdl_default_log_data);
+  diag_init();
   SDL_LogSetOutputFunction(host_log, NULL);
 
   /* the disc: the one given (and remembered), else the one played last time */
@@ -1615,7 +1988,10 @@ int main(int argc, char **argv) {
   if (!overlay_init()) SDL_Log("no touch pad: its drawing could not be set up");
   SDL_GL_SetSwapInterval(1);
   { typedef const GLubyte *(APIENTRY *p_GetString)(GLenum); p_GetString gs = (p_GetString)SDL_GL_GetProcAddress("glGetString");
-    if (gs) SDL_Log("OpenGL: %s / %s", (const char *)gs(GL_VERSION), (const char *)gs(GL_RENDERER)); }
+    if (gs) {
+      snprintf(gl_info, sizeof gl_info, "%s / %s / %s", (const char *)gs(GL_VENDOR), (const char *)gs(GL_RENDERER), (const char *)gs(GL_VERSION));
+      SDL_Log("OpenGL: %s / %s", (const char *)gs(GL_VERSION), (const char *)gs(GL_RENDERER));
+    } }
 
   /* fixed settings: the reason this program exists */
 #ifdef __ANDROID__
@@ -1671,6 +2047,8 @@ int main(int argc, char **argv) {
 #endif
     int n = 0; while (n < (int)(sizeof scales / sizeof *scales) && scales[n] <= scale_cap) n++;
     menu_set_scales(scales, n, scale);
+    ar_n = n; for (int j = 0; j < n; j++) { ar_scales[j] = scales[j]; if (scales[j] <= scale) ar_cap = j; }
+    ar_now = ar_cap;
   }
   bool scale_set = false;
   for (int j = 0; j < opt_count; j++) if (!strcmp(opt_key[j], "swanstation_GPU_ResolutionScale")) scale_set = true;
@@ -1679,6 +2057,8 @@ int main(int argc, char **argv) {
   qs_set_dir(save_dir);
   if (!load_core(core_path)) { fail("Horizon", "The emulator library is missing next to the program."); return 1; }
   qs_start_ident(disc, core_path);
+  snprintf(diag_disc, sizeof diag_disc, "%s", disc ? disc : "");
+  snprintf(diag_here, sizeof diag_here, "%s", here);
   core.set_environment(environment);
   core.init();
   core.set_video_refresh(video_refresh);
@@ -1744,7 +2124,34 @@ int main(int argc, char **argv) {
   Uint32 loop_start_ms = SDL_GetTicks();
   while (!quit) {
     Uint32 loop_ms = SDL_GetTicks();
+    if (test_focus_lost_ms >= 0) test_focus_events(SDL_GetTicks() - loop_start_ms);
     handle_events();
+    if (focus_paused && !paused) {
+      /* AUTO PAUSE: no game frames, no sound, a PAUSED line; the update's thread goes on by itself */
+      static Uint32 last_draw, last_ui;
+      Uint32 now = SDL_GetTicks();
+      if (!overlay_paused) {
+        overlay_paused = true; last_draw = 0;
+        if (audio_dev) { SDL_ClearQueuedAudio(audio_dev); SDL_PauseAudioDevice(audio_dev, 1); }
+        SDL_Log("auto pause: paused at game frame %lld, %u bytes of sound queued, sound %s", core_frames,
+                audio_dev ? SDL_GetQueuedAudioSize(audio_dev) : 0, audio_dev && SDL_GetAudioDeviceStatus(audio_dev) == SDL_AUDIO_PAUSED ? "stopped" : "playing");
+      }
+      if (now - last_draw >= 100) {
+        last_draw = now;
+        if (pause_shot) snprintf(qs_shot, sizeof qs_shot, "%s", pause_shot);   /* (tests) the PAUSED picture, once */
+        present(false);
+        pause_shot = NULL;
+      }
+      if (now - last_ui >= 2000) { last_ui = now; bg_ui(!booting); }
+      SDL_Delay(20);
+      continue;
+    }
+    if (overlay_paused) {   /* the focus is back */
+      overlay_paused = false;
+      if (audio_dev) { SDL_ClearQueuedAudio(audio_dev); SDL_PauseAudioDevice(audio_dev, 0); }
+      fps_since = 0; fps_frames = 0; overlay_fps = -1; ar_last = 0;
+      SDL_Log("auto pause: resumed at game frame %lld", core_frames);
+    }
     if (paused) { SDL_Delay(50); continue; }
     uint16_t bits = controls_bits() | (uint16_t)scripted_bits(frame);
     uint16_t bits2 = controls_bits2() | (uint16_t)(scripted_bits(frame) >> 16);   /* (tests: buttons 16-31) */
@@ -1788,12 +2195,17 @@ int main(int argc, char **argv) {
           if (menu_setup_button >= 0) controls_setup_one(menu_setup_button); else controls_setup_start();
         }
         else if (a == MENU_SCALE) {   /* the core changes its resolution at once */
-          snprintf(scale_text, sizeof scale_text, "%d", menu_scale);
-          set_option("swanstation_GPU_ResolutionScale", scale_text);
-          options_changed = true;
+          for (int j = 0; j < ar_n; j++) if (ar_scales[j] <= menu_scale) ar_cap = j;
+          ar_apply(ar_cap);
+          ar_settle_until = SDL_GetTicks() + 6000; ar_bad = 0; ar_clean_ms = 0;
           settings_scale = menu_scale; settings_save();
         }
-        else if (a == MENU_TOUCHPAD || a == MENU_SPEED) settings_save();
+        else if (a == MENU_SCREENSHOT) do_screenshot();
+        else if (a == MENU_DIAG) do_diagnostics();
+        else if (a == MENU_TOUCHPAD || a == MENU_SPEED || a == MENU_VOLUME || a == MENU_AUTOPAUSE || a == MENU_AUTORES) {
+          if (a == MENU_AUTORES && !menu_auto_res && ar_now != ar_cap) ar_apply(ar_cap);   /* NO: back to the chosen scale */
+          settings_save();
+        }
         else if (a == MENU_WIDE) { settings_wide = menu_wide; settings_save(); }   /* from the next start */
         else if (a == MENU_AUTOUPDATE) {
           settings_autoupdate = menu_auto_update; settings_save();
@@ -1861,6 +2273,7 @@ int main(int argc, char **argv) {
       audio_muted = extra > 0;
       for (int i = 0; i < extra; i++) core_step();
     }
+    if (ar_test_ms_per_scale > 0 && frame < ar_test_slow_until) SDL_Delay((Uint32)(ar_test_ms_per_scale * ar_scales[ar_now]));   /* (tests) a slow machine */
     core_step();
     frame++;
     qs_script_tick(frame);
@@ -1875,10 +2288,45 @@ int main(int argc, char **argv) {
     if (frame == suspend_at) { resume_save(); paused = true; break; }   /* (tests: as if Android ended the app in the background) */
     if (frame % 60 == 0) card_save();
     {   /* the frame rate in the corner: the game's frames in the last second */
-      static Uint32 fps_since; static int fps_frames; Uint32 now = SDL_GetTicks();
+      Uint32 now = SDL_GetTicks();
       if (!fps_since) fps_since = now;
       fps_frames++;
       if (now - fps_since >= 1000) { overlay_fps = (int)(fps_frames * 1000.0 / (now - fps_since) + 0.5); fps_since = now; fps_frames = 0; }
+    }
+    {   /* AUTO RESOLUTION: judged once a second, from the frames the game made in it */
+      Uint32 now = SDL_GetTicks();
+      if (!ar_last) { ar_last = now; ar_frames_since = 0; }
+      if (!ar_settle_until) ar_settle_until = now + 8000;   /* the start: loading is not judged */
+      if (test_scale_at >= 0 && frame == test_scale_at) {
+        for (int j = 0; j < ar_n; j++) if (ar_scales[j] <= test_scale_to) ar_cap = j;
+        ar_apply(ar_cap); SDL_Log("test: scale %d at frame %d", ar_scales[ar_cap], frame);
+      }
+      if (now - ar_last > 1600) { ar_last = now; ar_frames_since = 0; ar_bad = 0; ar_clean_ms = 0; }   /* a window with the menu or a pause in it is not judged */
+      else if (now - ar_last >= 1000) {
+        double fps = ar_frames_since * 1000.0 / (now - ar_last);
+        double want = av.timing.fps > 0 ? av.timing.fps : 59.82;
+        bool active = menu_auto_res && !booting && game_started && menu_speed == 1 && !menu_open && !paused && !overlay_paused
+                      && now >= ar_settle_until && ar_n > 1;
+        if (!active) { ar_bad = 0; ar_clean_ms = 0; }
+        else if (fps < want * 0.88) { ar_bad++; ar_clean_ms = 0; }
+        else {
+          ar_bad = 0; if (fps >= want * 0.97) ar_clean_ms += now - ar_last;
+          if (ar_raised_at && now - ar_raised_at > 60000) { ar_raised_at = 0; ar_up_wait_ms = ar_up_wait_base; }   /* it held */
+        }
+        if (active && ar_bad >= 3 && ar_now > 0) {   /* three slow seconds: one step down */
+          if (ar_raised_at && now - ar_raised_at < 30000 && ar_up_wait_ms < 600000) ar_up_wait_ms *= 2;   /* the step up did not hold: wait longer */
+          ar_apply(ar_now - 1);
+          ar_settle_until = now + 5000; ar_bad = 0; ar_clean_ms = 0; ar_raised_at = 0;
+          overlay_note_until = now + 3000;
+          SDL_Log("auto resolution: lowered to %d at frame %d (%.1f fps)", ar_scales[ar_now], frame, fps);
+        } else if (active && ar_now < ar_cap && ar_clean_ms >= ar_up_wait_ms) {   /* a long clean stretch: one step up */
+          ar_apply(ar_now + 1);
+          ar_settle_until = now + 5000; ar_clean_ms = 0; ar_raised_at = now;
+          SDL_Log("auto resolution: raised to %d at frame %d", ar_scales[ar_now], frame);
+        }
+        ar_last = now; ar_frames_since = 0;
+      }
+      ar_frames_since++;
     }
     if (run_frames >= 0) {   /* (tests) the pace in windows of 120 frames: the time and the slowest frame, to see a download's cost */
       static Uint32 last, since, worst;
@@ -1918,6 +2366,12 @@ int main(int argc, char **argv) {
     }
     present(run_frames >= 0 && frame >= run_frames);
     if (run_frames >= 0 && frame >= run_frames) break;
+    if (ar_test_pace && run_frames >= 0) {   /* (tests) the console's pace without the sound */
+      static Uint32 t0; static int f0;
+      if (!t0) { t0 = SDL_GetTicks(); f0 = frame; }
+      Sint64 due = (Sint64)((frame - f0) * 1000.0 / 59.82) - (Sint64)(SDL_GetTicks() - t0);
+      if (due > 0) SDL_Delay((Uint32)due);
+    }
     if (audio_dev && run_frames < 0) {
       if (audio_base) {   /* stretched: the queue steered towards 60 ms, at most 0.5 % either way */
         double target = (double)bytes_per_sec * 6 / 100, err = (target - (double)SDL_GetQueuedAudioSize(audio_dev)) / target;

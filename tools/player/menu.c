@@ -37,7 +37,7 @@
 bool menu_open;
 
 enum { S_RESTORE, S_MAIN, S_PADCHECK, S_CARD, S_WAIT, S_DROP, S_RESULT, S_SETTINGS, S_SCALE, S_WIDE, S_TSIZE, S_TALPHA, S_UPDATE,
-       S_CONTROLS, S_LAYOUT, S_KEYS, S_PADKEYS, S_UPDATING, S_QS, S_QSACT, S_QSASK, S_QSMSG, S_SPEED, S_AUTOUPD };
+       S_CONTROLS, S_LAYOUT, S_KEYS, S_PADKEYS, S_UPDATING, S_QS, S_QSACT, S_QSASK, S_QSMSG, S_SPEED, S_AUTOUPD, S_VOLUME, S_AUTOPAUSE, S_AUTORES, S_FILEMSG };
 static int screen, focus, result_ok, touched = -3;
 static Uint32 result_at;
 static bool first;            /* the new install's card question: no way back, the game waits for an answer */
@@ -50,8 +50,9 @@ static int asked;   /* the button whose key was asked for last */   /* S_KEYS: a
 
 typedef struct { int icon, icon2, action, word; } Card;
 enum { A_CONTINUE = 100, A_CONTROLS, A_CARD, A_CHECK, A_NEW, A_SETTINGS, A_RESOLUTION, A_TSIZE, A_TALPHA, A_ASPECT,
-       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_SPEED, A_AUTOUPD, A_AUTO_YES, A_AUTO_NO, A_PRESET /* + KEYS_ */,
-       A_SCALE = 200 /* + N */, A_WIDE = 250 /* + WIDE_ */, A_SIZE = 300 /* + percent */, A_ALPHA = 500 /* + percent */, A_SPEEDX = 700 /* + 1, 2 or 4 */ };
+       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_SPEED, A_AUTOUPD, A_AUTO_YES, A_AUTO_NO, A_VOLUME, A_AUTOPAUSE, A_AUTORES, A_SHOT, A_DIAG, A_PRESET /* + KEYS_ */,
+       A_SCALE = 200 /* + N */, A_WIDE = 250 /* + WIDE_ */, A_SIZE = 300 /* + percent */, A_ALPHA = 500 /* + percent */, A_SPEEDX = 700 /* + 1, 2 or 4 */, A_VOLX = 900 /* + percent */, A_YN = 1100 /* + 2 * YN_ setting + 0 yes, 1 no */ };
+enum { YN_PAUSE, YN_RES };
 static const Card main_cards[] = {{I_PLAY, -1, A_CONTINUE, T_RESUME}, {I_GAMEPAD, I_KEYBOARD, A_CONTROLS, T_CONTROLS},
                                   {I_CARD, -1, A_CARD, T_CARD}, {I_GEAR, -1, A_SETTINGS, T_SETTINGS},
                                   {I_POWER, -1, MENU_QUIT, T_QUIT}};
@@ -61,6 +62,27 @@ static const Card settings_cards[] = {{I_SCREEN, -1, A_RESOLUTION, T_RESOLUTION}
 /* the game's speed: how many of the console's frames run for each one shown (the sound plays the last) */
 static const Card speed_cards[] = {{T_X1, -1, A_SPEEDX + 1, T_NORMAL}, {T_X2, -1, A_SPEEDX + 2, T_FAST}, {T_X4, -1, A_SPEEDX + 4, T_FASTER}};
 int menu_speed = 1;
+/* the sound's level: the card shows the percent as a word, the word under it says PERCENT (MUTE for 0) */
+static const Card volume_card = {I_VOLUME, -1, A_VOLUME, T_VOLUME};
+static const Card volume_cards[] = {{T_D0, -1, A_VOLX + 0, T_MUTE}, {T_V25, -1, A_VOLX + 25, T_PERCENT}, {T_V50, -1, A_VOLX + 50, T_PERCENT},
+                                    {T_V75, -1, A_VOLX + 75, T_PERCENT}, {T_V100, -1, A_VOLX + 100, T_PERCENT}};
+int menu_volume = 100;
+/* AUTO PAUSE: the settings card and its two choices */
+static const Card autopause_card = {I_PAUSE, -1, A_AUTOPAUSE, T_AUTO_PAUSE};
+static const Card autopause_cards[] = {{I_CHECK, -1, A_YN + 2 * YN_PAUSE, T_YES}, {I_FAIL, -1, A_YN + 2 * YN_PAUSE + 1, T_NO}};
+int menu_auto_pause = 1;
+static const Card autores_card = {I_SCREEN, -1, A_AUTORES, T_AUTO_RESOLUTION};
+static const Card autores_cards[] = {{I_CHECK, -1, A_YN + 2 * YN_RES, T_YES}, {I_FAIL, -1, A_YN + 2 * YN_RES + 1, T_NO}};
+int menu_auto_res = 1;
+/* SCREENSHOT and DIAGNOSTICS: one tap does it; the result screen (S_FILEMSG) says where the file went */
+static const Card shot_card = {I_CAMERA, -1, A_SHOT, T_SCREENSHOT};
+static const Card diag_card = {I_DIAG, -1, A_DIAG, T_DIAGNOSTICS};
+static bool file_ok;
+static char file_title[48], file_line[3][96];
+static Uint32 file_at;
+static int file_from = A_SHOT;   /* the card it came from */
+/* the yes/no settings' value, by YN_ */
+static int *yn_value(int which) { return which == YN_PAUSE ? &menu_auto_pause : which == YN_RES ? &menu_auto_res : NULL; }
 /* the aspect ratio's choices: the ratio as the card, the word under it what it is */
 static const Card wide_cards[] = {{T_AUTO, -1, A_WIDE + WIDE_AUTO, T_THIS_SCREEN}, {T_R4_3, -1, A_WIDE + WIDE_OFF, T_ORIGINAL},
                                   {T_R16_9, -1, A_WIDE + WIDE_16_9, T_WIDE}, {T_R16_10, -1, A_WIDE + WIDE_16_10, T_WIDE},
@@ -122,7 +144,7 @@ static bool qs_used(int i) { return i >= 0 && i < QS_SLOTS && qs_view[i].status 
 static const Card *cards(int *n) {
   switch (screen) {
   case S_MAIN: {
-    static Card list[8];
+    static Card list[12];
     int k = 0;
     for (size_t i = 0; i < sizeof main_cards / sizeof *main_cards; i++) {
       list[k++] = main_cards[i];
@@ -148,16 +170,24 @@ static const Card *cards(int *n) {
     *n = 2; return update_cards + 1;
   case S_UPDATING: *n = 1; return cancel_cards;
   case S_SETTINGS: {
-    static Card sc[6];
+    static Card sc[16];
     int k = 0;
     sc[k++] = settings_cards[0]; sc[k++] = settings_cards[1]; sc[k++] = settings_cards[2];
     if (SDL_GetNumTouchDevices() > 0 || touch_shown) { sc[k++] = settings_cards[3]; sc[k++] = settings_cards[4]; }
     if (updater) sc[k++] = autoupd_card;
+    sc[k++] = volume_card;
+    sc[k++] = autopause_card;
+    sc[k++] = autores_card;
+    sc[k++] = shot_card;
+    sc[k++] = diag_card;
     *n = k; return sc;
   }
   case S_AUTOUPD: *n = 2; return autoupd_cards;
   case S_WIDE: *n = WIDE_CHOICES; return wide_cards;
   case S_SPEED: *n = 3; return speed_cards;
+  case S_VOLUME: *n = 5; return volume_cards;
+  case S_AUTOPAUSE: *n = 2; return autopause_cards;
+  case S_AUTORES: *n = 2; return autores_cards;
   case S_TSIZE: *n = 4; return tsize_cards;
   case S_TALPHA: *n = 4; return talpha_cards;
   case S_SCALE: *n = scale_count; return scale_cards;
@@ -172,6 +202,9 @@ static int header(void) {
   case S_SETTINGS: return I_GEAR;
   case S_SCALE: case S_WIDE: return I_SCREEN;
   case S_SPEED: return I_PLAY;
+  case S_VOLUME: return I_VOLUME;
+  case S_AUTOPAUSE: return I_PAUSE;
+  case S_AUTORES: return I_SCREEN;
   case S_UPDATING: case S_AUTOUPD: return I_IMPORT;
   case S_TSIZE: case S_TALPHA: return I_TOUCH;
   }
@@ -191,12 +224,22 @@ static void go(int s) {
   if (s == S_LAYOUT) { int p = controls_key_preset(); focus = p >= 0 ? p : 3; }
   if (s == S_SCALE) for (int i = 0; i < scale_count; i++) if (scale_cards[i].action == A_SCALE + scale_now) focus = i;
   if (s == S_WIDE) focus = menu_wide;
+  if (s == S_AUTOPAUSE) focus = menu_auto_pause ? 0 : 1;
+  if (s == S_AUTORES) focus = menu_auto_res ? 0 : 1;
+  if (s == S_VOLUME) focus = menu_volume / 25 > 4 ? 4 : menu_volume / 25;
   if (s == S_SPEED) focus = menu_speed == 4 ? 2 : menu_speed == 2 ? 1 : 0;
   if (s == S_AUTOUPD) focus = menu_auto_update ? 0 : 1;
   for (int i = 0; i < 4; i++) {
     if (s == S_TSIZE && tsize_cards[i].action == A_SIZE + overlay_touch_size) focus = i;
     if (s == S_TALPHA && talpha_cards[i].action == A_ALPHA + overlay_touch_alpha) focus = i;
   }
+}
+
+/* a screen, with the focus on the card that opened the screen we come back from */
+static void go_focus(int s, int action) {
+  go(s);
+  int n; const Card *c = cards(&n);
+  for (int i = 0; c && i < n; i++) if (c[i].action == action) focus = i;
 }
 
 void menu_set_scales(const int *scales, int n, int now) {
@@ -236,12 +279,17 @@ void menu_back(void) {
   switch (screen) {
   case S_MAIN: case S_UPDATE: close_menu(); break;
   case S_UPDATING: want_cancel = true; break;
-  case S_CARD: case S_SETTINGS: go(S_MAIN); break;
-  case S_SCALE: case S_TSIZE: case S_TALPHA: go(S_SETTINGS); break;
-  case S_WIDE: go(S_SETTINGS); focus = 1; break;
-  case S_SPEED: go(S_SETTINGS); focus = 2; break;
-  case S_AUTOUPD: { int n; go(S_SETTINGS); cards(&n); focus = n - 1; break; }
-  case S_CONTROLS: go(S_MAIN); break;
+  case S_CARD: go_focus(S_MAIN, screen == S_CARD ? A_CARD : A_SETTINGS); break;
+  case S_SCALE: go_focus(S_SETTINGS, A_RESOLUTION); break;
+  case S_TSIZE: go_focus(S_SETTINGS, A_TSIZE); break;
+  case S_TALPHA: go_focus(S_SETTINGS, A_TALPHA); break;
+  case S_WIDE: go_focus(S_SETTINGS, A_ASPECT); break;
+  case S_SPEED: go_focus(S_SETTINGS, A_SPEED); break;
+  case S_AUTOUPD: go_focus(S_SETTINGS, A_AUTOUPD); break;
+  case S_VOLUME: go_focus(S_SETTINGS, A_VOLUME); break;
+  case S_AUTOPAUSE: go_focus(S_SETTINGS, A_AUTOPAUSE); break;
+  case S_AUTORES: go_focus(S_SETTINGS, A_AUTORES); break;
+  case S_CONTROLS: go_focus(S_MAIN, A_CONTROLS); break;
   case S_PADCHECK: case S_LAYOUT: {   /* back to the card that was chosen */
     int card = screen == S_LAYOUT ? 1 : 0;
     go(S_CONTROLS); focus = card;
@@ -253,16 +301,28 @@ void menu_back(void) {
     break;
   case S_PADKEYS: go(S_PADCHECK); focus = 1; break;
   case S_DROP: go(card_screen); break;
-  case S_QS: go(S_MAIN); focus = 3; break;
+  case S_QS: go_focus(S_MAIN, A_QS); break;
   case S_QSACT: go(S_QS); break;
   case S_QSASK: go(S_QSACT); break;
   case S_QSMSG: qs_msg_at = 0; break;   /* menu_frame goes on from here */
+  case S_FILEMSG: go_focus(S_SETTINGS, file_from); break;
   }
 }
 
 void menu_result(int r) {
   if (r < 0) { go(card_screen); return; }
   result_ok = r > 0; result_at = SDL_GetTicks(); go(S_RESULT);
+}
+
+void menu_file_result(bool ok, const char *title, const char *l1, const char *l2, const char *l3) {
+  const char *src[4] = {title, l1, l2, l3};
+  for (int i = 0; i < 4; i++) {   /* the font has capitals only */
+    char *d = i ? file_line[i - 1] : file_title; size_t n = i ? sizeof file_line[0] : sizeof file_title, k = 0;
+    for (const char *c = src[i]; c && *c && k + 1 < n; c++) d[k++] = (char)SDL_toupper((unsigned char)*c);
+    d[k] = 0;
+  }
+  file_ok = ok; file_at = SDL_GetTicks();
+  go(S_FILEMSG);
 }
 
 void menu_qs_result(int qr) {
@@ -276,8 +336,34 @@ bool menu_waiting_drop(void) { return menu_open && screen == S_DROP; }
 /* ---- layout ---- */
 static float S(int ww, int wh) { return ww < wh ? (float)ww : (float)wh; }
 
+/* many cards (the main menu with QUICK SAVES, the settings): rows of as many as keep the cards big, the words under
+ * them in the pitch of a row. The columns are kept for the arrows (grid_cols). */
+static int grid_cols = 1;
+static void grid(int n, int ww, int wh, int *cols, float *size, float *top, float *pitch) {
+  float s = S(ww, wh), gap = 0.05f * s, label = 0.1f * s;
+  float t = screen == S_MAIN ? 0.12f * s : 0.2f * s;
+  float bottom = wh - (screen == S_MAIN ? 0.2f * s : 0.05f * s);
+  if (screen == S_MAIN) t = wh * 0.12f;
+  int best = 1; float best_size = 0;
+  for (int c = 1; c <= n; c++) {
+    int rows = (n + c - 1) / c;
+    float k = fminf(fminf(0.25f * s, (ww - gap * (c + 1)) / c), (bottom - t) / rows - label - gap * 0.5f);
+    if (k > best_size + 1e-3f) { best_size = k; best = c; }
+  }
+  int rows = (n + best - 1) / best;
+  *cols = best; *size = best_size; *pitch = best_size + label + gap * 0.5f;
+  *top = t + ((bottom - t) - rows * *pitch) / 2;
+}
+
+/* whether n cards go in a grid instead of one row */
+static bool use_grid(int n, int ww, int wh) {
+  float s = S(ww, wh), gap = 0.05f * s;
+  return n >= 6 && fminf(0.36f * s, (ww - gap * (n + 1)) / n) < 0.2f * s && screen == S_SETTINGS;
+}
+
 static void card_rect(int i, int n, int ww, int wh, float *cx, float *cy, float *w, float *h) {
   float s = S(ww, wh), gap = 0.05f * s;
+  grid_cols = 1;
   if (screen == S_LAYOUT) {   /* low, wide cards under the controller */
     gap = 0.035f * s;
     *w = fminf(0.28f * s, (ww - gap * (n + 1)) / n); *h = 0.11f * s;
@@ -286,11 +372,13 @@ static void card_rect(int i, int n, int ww, int wh, float *cx, float *cy, float 
     return;
   }
   float cs = fminf(0.36f * s, (ww - gap * (n + 1)) / n);
-  if (screen == S_MAIN && n >= 6 && cs < 0.2f * s) {   /* too many for one row: two rows of three */
-    cs = fminf(0.25f * s, (ww - gap * 4) / 3);
-    *w = *h = cs;
-    *cx = ww / 2.0f + (i % 3 - 1) * (cs + gap);
-    *cy = wh * (i < 3 ? 0.29f : 0.63f);
+  if (use_grid(n, ww, wh)) {   /* too many for one row: a grid */
+    int cols; float gs, top, pitch;
+    grid(n, ww, wh, &cols, &gs, &top, &pitch);
+    grid_cols = cols;
+    *w = *h = gs;
+    *cx = ww / 2.0f + (i % cols - (cols - 1) / 2.0f) * (gs + gap);
+    *cy = top + (i / cols) * pitch + gs / 2;
     return;
   }
   if (screen == S_QSACT || screen == S_QSASK) {   /* under the slot's picture */
@@ -413,6 +501,11 @@ static int act(int i) {
   case A_TSIZE: go(S_TSIZE); return MENU_NONE;
   case A_TALPHA: go(S_TALPHA); return MENU_NONE;
   case A_AUTOUPD: go(S_AUTOUPD); return MENU_NONE;
+  case A_VOLUME: go(S_VOLUME); return MENU_NONE;
+  case A_AUTOPAUSE: go(S_AUTOPAUSE); return MENU_NONE;
+  case A_AUTORES: go(S_AUTORES); return MENU_NONE;
+  case A_SHOT: file_from = A_SHOT; return MENU_SCREENSHOT;
+  case A_DIAG: file_from = A_DIAG; return MENU_DIAG;
   case A_AUTO_YES: menu_auto_update = 1; return MENU_AUTOUPDATE;   /* the screen stays, its tick moves */
   case A_AUTO_NO: menu_auto_update = 0; return MENU_AUTOUPDATE;
   case MENU_TOUCH: close_menu(); return MENU_TOUCH;
@@ -441,6 +534,14 @@ static int act(int i) {
   if (c[i].action >= A_PRESET && c[i].action < A_PRESET + KEY_PRESETS) {   /* a keyboard layout: in use at once, */
     controls_set_keys(key_presets[c[i].action - A_PRESET]);               /* the screen stays (its tick moves); */
     return MENU_NONE;                                                      /* the back arrow leaves */
+  }
+  if (c[i].action >= A_YN) {   /* a yes/no setting: the screen stays, its tick moves */
+    int which = (c[i].action - A_YN) / 2, *v = yn_value(which);
+    if (v) *v = (c[i].action - A_YN) % 2 == 0;
+    return which == YN_PAUSE ? MENU_AUTOPAUSE : which == YN_RES ? MENU_AUTORES : MENU_NONE;
+  }
+  if (c[i].action >= A_VOLX) {   /* a level: back to the game, to hear it */
+    menu_volume = c[i].action - A_VOLX; close_menu(); return MENU_VOLUME;
   }
   if (c[i].action >= A_SPEEDX) {   /* a speed: back to the game, to see it */
     menu_speed = c[i].action - A_SPEEDX; close_menu(); return MENU_SPEED;
@@ -524,6 +625,13 @@ int menu_frame(uint16_t bits) {
     return MENU_NONE;
   }
   if (screen == S_WAIT) return MENU_NONE;
+  if (screen == S_FILEMSG) {   /* waits for a press or a tap (the player reads where the file is) */
+    Uint32 t = SDL_GetTicks() - file_at;
+    if (fire_back) { fire_back = false; if (t > 300) go_focus(S_SETTINGS, file_from); }
+    if (fire) { fire = false; if (t > 300) go_focus(S_SETTINGS, file_from); }
+    if (edge && t > 300) go_focus(S_SETTINGS, file_from);
+    return MENU_NONE;
+  }
   if (screen == S_QSMSG) {   /* a good outcome shows a moment; a bad one waits for a press or a tap */
     bool bad = qs_msg == QR_NOT_NOW || qs_msg == QR_SAVE_FAILED || qs_msg == QR_LOAD_FAILED || qs_msg == QR_OLD || qs_msg == QR_BUSY;
     Uint32 t = SDL_GetTicks() - qs_msg_at;
@@ -572,8 +680,15 @@ int menu_frame(uint16_t bits) {
   int n; cards(&n);
 #define E(b) (edge & (1u << RETRO_DEVICE_ID_JOYPAD_##b))
   if (n) {
-    if ((E(LEFT) || E(UP)) && focus > 0) focus--;
-    if ((E(RIGHT) || E(DOWN)) && focus < n - 1) focus++;
+    if (grid_cols > 1 && n > grid_cols) {   /* a grid: up and down go by rows */
+      if (E(LEFT) && focus > 0) focus--;
+      if (E(RIGHT) && focus < n - 1) focus++;
+      if (E(UP) && focus >= grid_cols) focus -= grid_cols;
+      if (E(DOWN) && focus + grid_cols < n) focus += grid_cols;
+    } else {
+      if ((E(LEFT) || E(UP)) && focus > 0) focus--;
+      if ((E(RIGHT) || E(DOWN)) && focus < n - 1) focus++;
+    }
     if (E(B) || E(A) || E(START)) return act(focus);
   }
   if (E(X)) { menu_back(); if (want_cancel) { want_cancel = false; return MENU_UPDATE_CANCEL; } }
@@ -745,6 +860,13 @@ void menu_draw(int ww, int wh) {
   if (screen == S_WAIT) return;
   if (screen == S_QS) { draw_qs(ww, wh); return; }
   if (screen == S_QSMSG) { draw_qs_msg(ww, wh); return; }
+  if (screen == S_FILEMSG) {
+    overlay_quad(file_ok ? I_CHECK : I_FAIL, ww / 2.0f, wh * 0.3f, 0.28f * s, 0.28f * s, 1, 1);
+    overlay_string(file_title, ww / 2.0f, wh * 0.3f + 0.22f * s, 0.045f * s, ww * 0.94f, 1.1f, 1);
+    for (int i = 0; i < 3; i++)
+      overlay_string(file_line[i], ww / 2.0f, wh * 0.3f + (0.31f + 0.06f * i) * s, 0.03f * s, ww * 0.94f, 0.9f, 1);
+    return;
+  }
   if (screen == S_QSACT || screen == S_QSASK) draw_qs_slot(ww, wh);
   if (screen == S_DROP) {   /* drop the memory card file on the window */
     overlay_quad(I_CARD, ww / 2.0f - 0.16f * s, wh * 0.5f, 0.3f * s, 0.3f * s, 1, 0.9f);
@@ -762,15 +884,24 @@ void menu_draw(int ww, int wh) {
 #endif
   if (has_banner()) overlay_draw_new_version(ww / 2.0f, wh * 0.24f, fminf(0.04f * s, ww * 0.9f / 33), 1);
   if (screen == S_SPEED) overlay_text(T_GAME_SPEED, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
-  if (header() >= 0) overlay_quad(header(), ww / 2.0f, wh * 0.24f, 0.22f * s, 0.22f * s, 1, 0.85f);
+  if (screen == S_VOLUME) overlay_text(T_VOLUME, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
+  if (screen == S_AUTOPAUSE) {
+    overlay_text(T_AUTO_PAUSE, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
+    overlay_string("PAUSES THE GAME WHEN THE WINDOW LOSES FOCUS", ww / 2.0f, wh - 0.1f * s, 0.03f * s, ww * 0.94f, 0.9f, 1);
+  }
+  if (screen == S_AUTORES) {
+    overlay_text(T_AUTO_RESOLUTION, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
+    overlay_string("LOWERS THE PICTURE SIZE WHEN THE GAME RUNS SLOW", ww / 2.0f, wh - 0.1f * s, 0.03f * s, ww * 0.94f, 0.9f, 1);
+  }
   int n; const Card *c = cards(&n);
+  if (header() >= 0 && !use_grid(n, ww, wh)) overlay_quad(header(), ww / 2.0f, wh * 0.24f, 0.22f * s, 0.22f * s, 1, 0.85f);
   /* the words under the cards: one size for all, the largest that keeps each within its card's width */
-  float gh = 0.036f * s;
+  float gh = 0.036f * s, label_w = use_grid(n, ww, wh) ? 1.2f : 0.95f;
   for (int i = 0; i < n; i++) {
     float cx, cy, size, h, w;
     card_rect(i, n, ww, wh, &cx, &cy, &size, &h);
     w = overlay_text_width(c[i].word, gh);
-    if (w > size * 0.95f) gh *= size * 0.95f / w;
+    if (w > size * label_w) gh *= size * label_w / w;
   }
   for (int i = 0; i < n; i++) {
     float cx, cy, size, h;
@@ -789,8 +920,8 @@ void menu_draw(int ww, int wh) {
       continue;
     }
     if (c[i].icon >= T_RESUME) overlay_text(c[i].icon, cx, cy, z * 0.3f, z * 0.8f, bright, 1);   /* a word as the picture */
-    else if (c[i].action >= A_ALPHA) overlay_quad(c[i].icon, cx, cy, z * 0.5f, z * 0.5f, 1, (c[i].action - A_ALPHA) / 100.0f);
-    else if (c[i].action >= A_SIZE) {
+    else if (c[i].action >= A_ALPHA && c[i].action < A_SPEEDX) overlay_quad(c[i].icon, cx, cy, z * 0.5f, z * 0.5f, 1, (c[i].action - A_ALPHA) / 100.0f);
+    else if (c[i].action >= A_SIZE && c[i].action < A_ALPHA) {
       float k = z * 0.5f * (c[i].action - A_SIZE) / 100.0f;
       overlay_quad(c[i].icon, cx, cy, k, k, bright, overlay_touch_alpha / 100.0f);
     }
@@ -801,11 +932,12 @@ void menu_draw(int ww, int wh) {
       overlay_quad(c[i].icon2, cx, cy + z * 0.24f, z * 0.46f, z * 0.46f, bright, 1);
     }
     if (c[i].action == A_SCALE + scale_now || c[i].action == A_WIDE + menu_wide || c[i].action == A_SIZE + overlay_touch_size
-        || c[i].action == A_ALPHA + overlay_touch_alpha || c[i].action == A_SPEEDX + menu_speed
+        || c[i].action == A_ALPHA + overlay_touch_alpha || c[i].action == A_SPEEDX + menu_speed || c[i].action == A_VOLX + menu_volume
+        || (c[i].action >= A_YN && yn_value((c[i].action - A_YN) / 2) && *yn_value((c[i].action - A_YN) / 2) == ((c[i].action - A_YN) % 2 == 0))
         || (c[i].action == A_AUTO_YES && menu_auto_update) || (c[i].action == A_AUTO_NO && !menu_auto_update))   /* the choice in use */
       overlay_quad(I_CHECK, cx + z * 0.36f, cy - z * 0.36f, z * 0.3f, z * 0.3f, 1, 1);
     /* the word under the card */
-    overlay_text(c[i].word, cx, cy + size * 0.53f + 0.03f * s + gh / 2, gh, size, on ? 1.1f : 0.8f, 1);
+    overlay_text(c[i].word, cx, cy + size * 0.53f + 0.03f * s + gh / 2, gh, size * label_w, on ? 1.1f : 0.8f, 1);
   }
   if (screen == S_WIDE && menu_wide != wide_running)   /* the game reads its width at its start */
     overlay_text(T_NEXT_START, ww / 2.0f, wh - 0.08f * s, 0.04f * s, ww * 0.9f, 1.1f, 1);
