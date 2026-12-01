@@ -24,7 +24,10 @@ SECTOR = 2048
 SECTORS = 17                    # STD_NEW_CUP_SECTORS
 W, H = 256, 128                 # the original banners' size and place in video memory
 IMAGE_XY, CLUT_XY = (384, 0), (0, 486)
-LANGUAGES = ['en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans']      # include/dw/lang.h
+LANGUAGES = ['en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id']  # include/dw/lang.h, every one
+# A language without its own banners yet takes another's art for its slot: the slots must stay MOD_LANGS long, or every
+# later language and the arenas (STD_ARENA_FIRST_SECTOR) are read from the wrong sectors.
+STAND_IN = {'id': 'en'}
 CUPS = ['ROOKIE_CUP', 'CHAMPION_CUP', 'ULTIMATE_CUP', 'MEGA_CUP', 'VACCINE_CUP', 'DATA_CUP', 'VIRUS_CUP',
         'NATURE_SPIRITS_CUP', 'DEEP_SAVERS_CUP', 'NIGHTMARE_SOLDIERS_CUP', 'WIND_GUARDIANS_CUP', 'METAL_EMPIRE_CUP',
         'VIRUS_BUSTERS_CUP', 'DRAGONS_ROAR_CUP', 'JUNGLE_TROOPERS_CUP', 'DARK_CUP', 'HOLY_CUP', 'AQUA_CUP',
@@ -47,9 +50,16 @@ def tim(path):
     return data.ljust(SECTORS * SECTOR, b'\0')
 
 
+def art(language, cup):
+    path = os.path.join(ART, language, cup + '.png')
+    if not os.path.exists(path) and language in STAND_IN:
+        path = os.path.join(ART, STAND_IN[language], cup + '.png')
+    return path
+
+
 def build(out):
     import cup_arenas
-    data = b''.join(tim(os.path.join(ART, language, cup + '.png')) for language in LANGUAGES for cup in CUPS)
+    data = b''.join(tim(art(language, cup)) for language in LANGUAGES for cup in CUPS)
     data += cup_arenas.slots()          # the cups' arenas follow the banners (STD_ARENA_FIRST_SECTOR)
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, 'wb') as f:

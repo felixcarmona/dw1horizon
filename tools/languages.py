@@ -3,10 +3,14 @@
 The text-source identifier is also the mod bank's language (text/pt-br.json), while
 PT_BR is the C preprocessor identifier and LANGPT.BIN is an 8.3 disc filename.
 """
-CODES = ('en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans')
-PATCHES = dict(zip(CODES, ('LANGEN.BIN', 'LANGES.BIN', 'LANGPT.BIN', 'LANGFR.BIN', 'LANGDE.BIN', 'LANGIT.BIN', 'LANGJA.BIN', 'LANGCA.BIN', 'LANGZH.BIN')))
-COLUMNS = {'es': 1, 'en': 2, 'pt-br': 3, 'fr': 4, 'de': 5, 'it': 6, 'ja': 7, 'ca': 8, 'zh-hans': 9}
-PREFIXES = {'en': 'LE', 'es': 'LE', 'pt-br': 'LP', 'fr': 'LF', 'de': 'LD', 'it': 'LI', 'ja': 'LJ', 'ca': 'LC', 'zh-hans': 'LZ'}
+CODES = ('en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id')
+PATCHES = dict(zip(CODES, ('LANGEN.BIN', 'LANGES.BIN', 'LANGPT.BIN', 'LANGFR.BIN', 'LANGDE.BIN', 'LANGIT.BIN', 'LANGJA.BIN', 'LANGCA.BIN', 'LANGZH.BIN', 'LANGID.BIN')))
+# LANG_FILES columns (tools/gen_lang_files.py). zh-hans's 9 is never written: its copies are in LANGZH.BIN.
+COLUMNS = {'es': 1, 'en': 2, 'pt-br': 3, 'fr': 4, 'de': 5, 'it': 6, 'ja': 7, 'ca': 8, 'zh-hans': 9, 'id': 10}
+PREFIXES = {'en': 'LE', 'es': 'LE', 'pt-br': 'LP', 'fr': 'LF', 'de': 'LD', 'it': 'LI', 'ja': 'LJ', 'ca': 'LC', 'zh-hans': 'LZ', 'id': 'LN'}
+# Languages whose translation is still being written: the plumbing is in place, but a build that selects one
+# falls back to English for missing text and art, and the full-coverage checks skip it.
+DRAFTS = ('id',)
 
 
 def selected(env):

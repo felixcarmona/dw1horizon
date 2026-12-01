@@ -149,8 +149,10 @@ class Languages(unittest.TestCase):
                         off += size + (-size % 4)
                     self.assertEqual(bytes(ram), target)
 
-    def test_all_nine_language_transitions(self):
-        images = [bytes((i if j % 9 == i else j % 3) for j in range(64)) for i in range(9)]
+    def test_every_language_transition(self):
+        from tools.languages import CODES
+        n = len(CODES)
+        images = [bytes((i if j % n == i else j % 3) for j in range(64)) for i in range(n)]
         patches = all_language_runs(images, 0x80010000, gap=0)
         for source in images:
             for target, spans in zip(images, patches):
@@ -296,6 +298,41 @@ class Languages(unittest.TestCase):
             write_patch([(slot, row('LC001.TFS')[:6]), (slot + 8, row('_C001.TFS'))], path)
             with self.assertRaises(ValueError):
                 isowriter.rewrite_lang_slot(bytearray(path.read_bytes()), (slot, 2), where)
+
+    def test_tenth_language_is_appended_in_every_ordered_list(self):
+        from tools import cup_banners
+        from tools.languages import CODES, COLUMNS, DRAFTS, PATCHES, PREFIXES
+        # saves keep the language index (main_menu.c d[7]) and the cup banner slots follow include/dw/lang.h
+        self.assertEqual(CODES.index('id'), 9)
+        self.assertEqual(PATCHES['id'], 'LANGID.BIN')
+        self.assertEqual(cup_banners.LANGUAGES, list(CODES))
+        self.assertEqual(len(set(PATCHES.values())), len(CODES))
+        self.assertEqual(sorted(COLUMNS.values()), list(range(1, len(CODES) + 1)))
+        self.assertEqual(len(set(PREFIXES.values())), len(CODES) - 1)       # en and es share LE
+        self.assertEqual(set(DRAFTS) - set(CODES), set())
+        self.assertEqual(selected({'LANGS': 'id,en'}), ('en', 'id'))
+        patch = (ROOT / 'mods/patches/Indonesian-as-the-tenth-language.patch').read_text()
+        self.assertIn('+#define MOD_LANG_ID\t9\n+#define MOD_LANGS\t10\n', patch)
+        self.assertIn('"ENESPTFRDEITJACAZHID"', patch)
+
+    def test_draft_languages_hold_only_known_keys_with_their_references(self):
+        from tools.languages import DRAFTS
+        refs = lambda value: set(re.findall(r'\{(?!color\b)[^{}]+\}', flat(value)))
+        english = json.loads((ROOT / 'text/ours/names.json').read_text())
+        for lang in DRAFTS:
+            names = json.loads((ROOT / f'text/{lang}/names.json').read_text())
+            self.assertEqual(set(names) - set(english), set(), lang)
+            for key, value in names.items():
+                self.assertEqual(refs(english[key]), refs(value), (lang, key))
+            pairs = [(ROOT / 'text/ours/dialogue' / p.name, p) for p in (ROOT / f'text/{lang}/dialogue').glob('*.json')]
+            pairs += [(ROOT / 'text/en.json', ROOT / f'text/{lang}.json')]
+            pairs += [(p.parent / 'en.json', p) for p in (ROOT / 'story/mods').glob(f'*/text/{lang}.json')]
+            for source, target in pairs:
+                original, translated = json.loads(source.read_text()), json.loads(target.read_text())
+                keys = {key for key in translated if not key.startswith('_')}
+                self.assertEqual(keys - set(original), set(), str(target))
+                for key in keys:
+                    self.assertEqual(refs(original[key]), refs(translated[key]), (lang, target.name, key))
 
     def test_new_languages_cover_spanish_and_preserve_runtime_references(self):
         sources = list((ROOT / 'text/es/dialogue').glob('*.json'))

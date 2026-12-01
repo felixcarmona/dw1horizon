@@ -1,0 +1,16 @@
+{
+ "main.MOD_OPT_STR_LANG": "BAHASA",
+ "main.MOD_OPT_STR_ENGLISH": "ENGLISH",
+ "main.MOD_OPT_STR_SPANISH": "ESPAÑOL",
+ "main.MOD_OPT_STR_PORTUGUESE": "PORTUGUÊS",
+ "main.MOD_OPT_STR_FRENCH": "FRANÇAIS",
+ "main.MOD_OPT_STR_GERMAN": "DEUTSCH",
+ "main.MOD_OPT_STR_ITALIAN": "ITALIANO",
+ "main.MOD_OPT_STR_JAPANESE": "日本語",
+ "main.MOD_OPT_STR_CATALAN": "CATALÀ",
+ "main.MOD_OPT_STR_INDONESIAN": "INDONESIA",
+ "main.MOD_OPT_STR_CHINESE_RAM_0": "Bahasa Mandarin perlu",
+ "main.MOD_OPT_STR_CHINESE_RAM_1": "RAM 8 MB. Aktifkan 8 MB",
+ "main.MOD_OPT_STR_CHINESE_RAM_2": "di pengaturan",
+ "main.MOD_OPT_STR_CHINESE_RAM_3": "emulatormu."
+}

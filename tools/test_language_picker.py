@@ -13,9 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 class PickerAssets(unittest.TestCase):
     def test_flag_runs_reproduce_every_pixel_including_china(self):
         palettes, offsets, runs = flags.tables()
-        self.assertEqual(len(offsets), 9)
-        self.assertEqual(len(flags.payload('palette')), 9 * 16)
-        for language in range(9):
+        self.assertEqual(len(offsets), 10)
+        self.assertEqual(len(flags.payload('palette')), 10 * 16)
+        for language in range(10):
             cursor = offsets[language]
             for y in range(16):
                 row = []
@@ -25,9 +25,24 @@ class PickerAssets(unittest.TestCase):
                     self.assertGreater(run & 31, 0)
                     row += [palettes[language][run >> 5]] * (run & 31)
                 self.assertEqual(row, [flags.pixel(language, x, y) for x in range(24)])
-            self.assertEqual(cursor, offsets[language + 1] if language < 8 else len(runs))
+            self.assertEqual(cursor, offsets[language + 1] if language < 9 else len(runs))
         self.assertEqual(set(flags.pixel(8, x, y) for x in range(24) for y in range(16)),
                          {0xda2430, 0xffd23a})
+        # Indonesia: red over white, eight rows each
+        self.assertEqual([flags.pixel(9, x, y) for y in (0, 7, 8, 15) for x in (0, 23)],
+                         [0xda2430] * 4 + [0xffffff] * 4)
+
+    def test_ten_entries_fill_five_picker_rows_without_overlap(self):
+        # main_menu.c: names at text row 16 + (i / 2) * 20, headings at 120 + (lang / 2) * 12, START at row 188;
+        # on screen, names at 68 + (i / 2) * 26 and flags at 66 + (i / 2) * 26, 16 high, START at 204
+        last = 9
+        self.assertLess(16 + (last // 2) * 20 + 12, 120)
+        self.assertLessEqual(120 + (last // 2) * 12 + 12, 188)
+        self.assertLessEqual(66 + (last // 2) * 26 + 16, 204)
+        self.assertLessEqual(68 + (last // 2) * 26 + 12, 204)
+        names = json.loads((ROOT / 'text/id/names.json').read_text())
+        for face in ('original', 'a', 'b'):
+            self.assertLessEqual(text_width(names['main.MOD_OPT_STR_INDONESIAN'], face), 112)
 
     def test_resident_name_matches_the_licensed_subset_and_stays_small(self):
         font = json.loads((ROOT / 'tools/font/chinese.json').read_text())['glyphs']
@@ -39,8 +54,8 @@ class PickerAssets(unittest.TestCase):
         font = json.loads((ROOT / 'tools/font/chinese.json').read_text())['glyphs']
         self.assertEqual(flags.title_glyphs(), [r for c in '言語语言' for r in font[c][1:]])
         self.assertEqual(len(flags.payload('title_glyphs')), 96)
-        self.assertEqual(len(flags.payload('titles')), 81)
-        for i, language in enumerate(('ours', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans')):
+        self.assertEqual(len(flags.payload('titles')), 90)
+        for i, language in enumerate(('ours', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id')):
             title = ('言語' if i == 6 else '语言' if i == 8 else flags.language_titles()[i])
             names = json.loads((ROOT / f'text/{language}/names.json').read_text())
             self.assertEqual(title, names['main.MOD_OPT_STR_LANG'])
@@ -49,7 +64,7 @@ class PickerAssets(unittest.TestCase):
                     self.assertLessEqual(text_width(title, face), 112)
 
     def test_popup_has_four_bounded_rows_in_every_current_language(self):
-        for language in ('ours', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans'):
+        for language in ('ours', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id'):
             names = json.loads((ROOT / f'text/{language}/names.json').read_text())
             rows = [names[f'main.MOD_OPT_STR_CHINESE_RAM_{i}'] for i in range(4)]
             self.assertEqual(len(rows), 4, language)
