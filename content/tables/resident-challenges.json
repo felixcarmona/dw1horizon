@@ -179,7 +179,7 @@
       "species": 48,
       "name": "Leomon",
       "pool": "original",
-      "story": "arcs/residents/kiwimon.py",
+      "story": "arcs/challenges/leomon.py",
       "home": "city/birdra-transport.py",
       "site": {
         "screen": 78,
