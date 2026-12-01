@@ -37,7 +37,7 @@
 bool menu_open;
 
 enum { S_RESTORE, S_MAIN, S_PADCHECK, S_CARD, S_WAIT, S_DROP, S_RESULT, S_SETTINGS, S_SCALE, S_WIDE, S_TSIZE, S_TALPHA, S_UPDATE,
-       S_CONTROLS, S_LAYOUT, S_KEYS, S_PADKEYS, S_UPDATING, S_QS, S_QSACT, S_QSASK, S_QSMSG };
+       S_CONTROLS, S_LAYOUT, S_KEYS, S_PADKEYS, S_UPDATING, S_QS, S_QSACT, S_QSASK, S_QSMSG, S_SPEED };
 static int screen, focus, result_ok, touched = -3;
 static Uint32 result_at;
 static bool first;            /* the new install's card question: no way back, the game waits for an answer */
@@ -50,14 +50,17 @@ static int asked;   /* the button whose key was asked for last */   /* S_KEYS: a
 
 typedef struct { int icon, icon2, action, word; } Card;
 enum { A_CONTINUE = 100, A_CONTROLS, A_CARD, A_CHECK, A_NEW, A_SETTINGS, A_RESOLUTION, A_TSIZE, A_TALPHA, A_ASPECT,
-       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_PRESET /* + KEYS_ */,
-       A_SCALE = 200 /* + N */, A_WIDE = 250 /* + WIDE_ */, A_SIZE = 300 /* + percent */, A_ALPHA = 500 /* + percent */ };
+       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_SPEED, A_PRESET /* + KEYS_ */,
+       A_SCALE = 200 /* + N */, A_WIDE = 250 /* + WIDE_ */, A_SIZE = 300 /* + percent */, A_ALPHA = 500 /* + percent */, A_SPEEDX = 700 /* + 1, 2 or 4 */ };
 static const Card main_cards[] = {{I_PLAY, -1, A_CONTINUE, T_RESUME}, {I_GAMEPAD, I_KEYBOARD, A_CONTROLS, T_CONTROLS},
                                   {I_CARD, -1, A_CARD, T_CARD}, {I_GEAR, -1, A_SETTINGS, T_SETTINGS},
                                   {I_POWER, -1, MENU_QUIT, T_QUIT}};
 /* the touch pad's cards only where there is a touch screen */
 static const Card settings_cards[] = {{I_SCREEN, -1, A_RESOLUTION, T_RESOLUTION}, {T_R16_9, -1, A_ASPECT, T_ASPECT},
-                                      {I_CROSS, -1, A_TSIZE, T_BUTTON_SIZE}, {I_CROSS, -1, A_TALPHA, T_OPACITY}};
+                                      {I_PLAY, -1, A_SPEED, T_GAME_SPEED}, {I_CROSS, -1, A_TSIZE, T_BUTTON_SIZE}, {I_CROSS, -1, A_TALPHA, T_OPACITY}};
+/* the game's speed: how many of the console's frames run for each one shown (the sound plays the last) */
+static const Card speed_cards[] = {{T_X1, -1, A_SPEEDX + 1, T_NORMAL}, {T_X2, -1, A_SPEEDX + 2, T_FAST}, {T_X4, -1, A_SPEEDX + 4, T_FASTER}};
+int menu_speed = 1;
 /* the aspect ratio's choices: the ratio as the card, the word under it what it is */
 static const Card wide_cards[] = {{T_AUTO, -1, A_WIDE + WIDE_AUTO, T_THIS_SCREEN}, {T_R4_3, -1, A_WIDE + WIDE_OFF, T_ORIGINAL},
                                   {T_R16_9, -1, A_WIDE + WIDE_16_9, T_WIDE}, {T_R16_10, -1, A_WIDE + WIDE_16_10, T_WIDE},
@@ -133,8 +136,9 @@ static const Card *cards(int *n) {
     if (update_retry) { *n = 3; return update_cards; }
     *n = 2; return update_cards + 1;
   case S_UPDATING: *n = 1; return cancel_cards;
-  case S_SETTINGS: *n = SDL_GetNumTouchDevices() > 0 || touch_shown ? 4 : 2; return settings_cards;
+  case S_SETTINGS: *n = SDL_GetNumTouchDevices() > 0 || touch_shown ? 5 : 3; return settings_cards;
   case S_WIDE: *n = WIDE_CHOICES; return wide_cards;
+  case S_SPEED: *n = 3; return speed_cards;
   case S_TSIZE: *n = 4; return tsize_cards;
   case S_TALPHA: *n = 4; return talpha_cards;
   case S_SCALE: *n = scale_count; return scale_cards;
@@ -148,6 +152,7 @@ static int header(void) {
   case S_CARD: case S_RESTORE: return I_CARD;
   case S_SETTINGS: return I_GEAR;
   case S_SCALE: case S_WIDE: return I_SCREEN;
+  case S_SPEED: return I_PLAY;
   case S_UPDATING: return I_IMPORT;
   case S_TSIZE: case S_TALPHA: return I_TOUCH;
   }
@@ -167,6 +172,7 @@ static void go(int s) {
   if (s == S_LAYOUT) { int p = controls_key_preset(); focus = p >= 0 ? p : 3; }
   if (s == S_SCALE) for (int i = 0; i < scale_count; i++) if (scale_cards[i].action == A_SCALE + scale_now) focus = i;
   if (s == S_WIDE) focus = menu_wide;
+  if (s == S_SPEED) focus = menu_speed == 4 ? 2 : menu_speed == 2 ? 1 : 0;
   for (int i = 0; i < 4; i++) {
     if (s == S_TSIZE && tsize_cards[i].action == A_SIZE + overlay_touch_size) focus = i;
     if (s == S_TALPHA && talpha_cards[i].action == A_ALPHA + overlay_touch_alpha) focus = i;
@@ -213,6 +219,7 @@ void menu_back(void) {
   case S_CARD: case S_SETTINGS: go(S_MAIN); break;
   case S_SCALE: case S_TSIZE: case S_TALPHA: go(S_SETTINGS); break;
   case S_WIDE: go(S_SETTINGS); focus = 1; break;
+  case S_SPEED: go(S_SETTINGS); focus = 2; break;
   case S_CONTROLS: go(S_MAIN); break;
   case S_PADCHECK: case S_LAYOUT: {   /* back to the card that was chosen */
     int card = screen == S_LAYOUT ? 1 : 0;
@@ -379,6 +386,7 @@ static int act(int i) {
   case A_SETTINGS: go(S_SETTINGS); return MENU_NONE;
   case A_RESOLUTION: go(S_SCALE); return MENU_NONE;
   case A_ASPECT: go(S_WIDE); return MENU_NONE;
+  case A_SPEED: go(S_SPEED); return MENU_NONE;
   case A_TSIZE: go(S_TSIZE); return MENU_NONE;
   case A_TALPHA: go(S_TALPHA); return MENU_NONE;
   case MENU_TOUCH: close_menu(); return MENU_TOUCH;
@@ -407,6 +415,9 @@ static int act(int i) {
   if (c[i].action >= A_PRESET && c[i].action < A_PRESET + KEY_PRESETS) {   /* a keyboard layout: in use at once, */
     controls_set_keys(key_presets[c[i].action - A_PRESET]);               /* the screen stays (its tick moves); */
     return MENU_NONE;                                                      /* the back arrow leaves */
+  }
+  if (c[i].action >= A_SPEEDX) {   /* a speed: back to the game, to see it */
+    menu_speed = c[i].action - A_SPEEDX; close_menu(); return MENU_SPEED;
   }
   if (c[i].action >= A_ALPHA) {   /* the touch pad's look: back to the game, to see it */
     overlay_touch_alpha = c[i].action - A_ALPHA; touch_shown = true; close_menu(); return MENU_TOUCHPAD;
@@ -761,7 +772,7 @@ void menu_draw(int ww, int wh) {
       overlay_quad(c[i].icon2, cx, cy + z * 0.24f, z * 0.46f, z * 0.46f, bright, 1);
     }
     if (c[i].action == A_SCALE + scale_now || c[i].action == A_WIDE + menu_wide || c[i].action == A_SIZE + overlay_touch_size
-        || c[i].action == A_ALPHA + overlay_touch_alpha)   /* the choice in use */
+        || c[i].action == A_ALPHA + overlay_touch_alpha || c[i].action == A_SPEEDX + menu_speed)   /* the choice in use */
       overlay_quad(I_CHECK, cx + z * 0.36f, cy - z * 0.36f, z * 0.3f, z * 0.3f, 1, 1);
     /* the word under the card */
     overlay_text(c[i].word, cx, cy + size * 0.53f + 0.03f * s + gh / 2, gh, size, on ? 1.1f : 0.8f, 1);

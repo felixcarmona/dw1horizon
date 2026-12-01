@@ -335,6 +335,16 @@ it was made, the date and time, and the version.
   "frame:save|load|delete:N,frame:dump:FILE,frame:shot:FILE"` and `--qs-disc-id SHA1` drive a real run headless
   (`--frames N --press ...` to reach the menu); a RAM dump after a load is byte-equal to the dump at save time.
 
+## Game speed
+
+SETTINGS has a GAME SPEED card (the name is the one constant `LABEL_GAME_SPEED` in `overlay.c`) with X1 (NORMAL, the
+default), X2 (FAST) and X4 (FASTER), kept in `settings.txt` as `speed 1|2|4`. It is separate from the CPU speed
+setting. At X2 and X4 the main loop runs that many of the game's frames for each one shown, with the input read once per
+shown frame, on desktop and Android alike. The sound is muted then: playing every other frame's sound, or all of it
+faster, makes cracks and a wrong pitch, so it is off until X1 comes back. `--speed N` sets it for one run (tests); at the
+end of a run the log says `core frames: A for B shown`. Test: A is 1, 2 or 4 times B, and the memory after 750 shown
+frames at X2 (375 at X4) is byte-equal to the memory after the same number of game frames at X1.
+
 ## Updates
 
 Players move from one release to the next without the source discs, using a delta per output disc

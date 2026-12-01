@@ -115,6 +115,8 @@ static Cell thumb_cells[OVERLAY_THUMBS];
 #define HORIZON_VERSION "DEV"   /* build.py and build_apk.py give the release version (tools/version.py) */
 #endif
 static char version_word[40];   /* "V0.0.10", in capitals: the font has no small letters */
+/* the speed card's name, in one place (the owner may rename it) */
+#define LABEL_GAME_SPEED "GAME SPEED"
 static struct { int id; const char *s; } words[] = {
   {T_RESUME, "RESUME"}, {T_CONTROLS, "CONTROLS"}, {T_CARD, "MEMORY CARD"}, {T_QUIT, "QUIT"},
   {T_TOUCH, "TOUCH"}, {T_CONTROLLER, "CONTROLLER"}, {T_KEEP, "KEEP BUTTONS"}, {T_SET, "SET BUTTONS"},
@@ -135,6 +137,7 @@ static struct { int id; const char *s; } words[] = {
   {T_R18_9, "18:9"}, {T_R20_9, "20:9"}, {T_THIS_SCREEN, "THIS SCREEN"}, {T_WIDE, "WIDE"},
   {T_NEXT_START, "FROM THE NEXT START"},
   {T_QUICK_SAVES, "QUICK SAVES"}, {T_LOAD, "LOAD"}, {T_SAVE, "SAVE"}, {T_DELETE, "DELETE"}, {T_YES, "YES"}, {T_NO, "NO"},
+  {T_GAME_SPEED, LABEL_GAME_SPEED}, {T_X1, "X1"}, {T_X2, "X2"}, {T_X4, "X4"}, {T_NORMAL, "NORMAL"}, {T_FAST, "FAST"}, {T_FASTER, "FASTER"},
 };
 static float word_w[I_COUNT];   /* the letters' width in atlas pixels */
 static Cell glyph_cells[128];   /* each character of the font alone */

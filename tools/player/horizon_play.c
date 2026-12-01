@@ -159,6 +159,7 @@ static uint16_t pad_bits;                              /* libretro joypad bits o
 static uint16_t pad2_bits;                             /* and of port 1, the second player's */
 static bool two_players;                               /* the saves folder has a second memory card */
 static bool quit, paused;
+static int test_speed;                                 /* --speed: GAME SPEED for a test, not kept */
 static char qs_shot[1300];                             /* --qs-script: a screenshot of the next picture shown */
 static const char *screenshot_path;                    /* --screenshot: write the last frame and leave */
 static int run_frames = -1;                            /* --frames N: leave after N frames (tests) */
@@ -467,8 +468,10 @@ static void save_screenshot(const char *path) {
  * the pace, see the main loop). */
 static double audio_ratio = 1, audio_pos = -1;   /* audio_pos: the read position, -1 = the previous batch's last */
 static int16_t audio_last[2];
+static bool audio_muted;   /* GAME SPEED x2 and x4 */
+static long long core_frames;   /* the console's frames run (a presented frame is 1, 2 or 4 of them) */
 static void audio_push(const int16_t *d, size_t frames) {
-  if (!audio_dev || booting || !frames) return;
+  if (!audio_dev || booting || !frames || audio_muted) return;
   if (audio_ratio == 1) { SDL_QueueAudio(audio_dev, d, (Uint32)(frames * 4)); return; }
   static int16_t out[2048 * 2];
   size_t n = 0;
@@ -517,6 +520,7 @@ static int scripted_bits(int frame) {
  * "touch_size P", "touch_opacity P"), kept apart from options.txt (troubleshooting). Each save writes them all. */
 static int settings_scale;   /* 0: none chosen, the screen decides */
 static int settings_wide = WIDE_AUTO;
+/* menu_speed (menu.c): "speed 1|2|4" */
 static const char *const wide_names[WIDE_CHOICES] = {"auto", "off", "16:9", "16:10", "18:9", "20:9"};
 
 static void settings_load(void) {
@@ -529,6 +533,7 @@ static void settings_load(void) {
     char word[16];
     if (sscanf(line, "wide %15s", word) == 1)
       for (int i = 0; i < WIDE_CHOICES; i++) if (!strcmp(word, wide_names[i])) settings_wide = i;
+    if (sscanf(line, "speed %d", &v) == 1 && (v == 1 || v == 2 || v == 4)) menu_speed = v;
     if (sscanf(line, "touch_size %d", &v) == 1 && v >= 50 && v <= 150) overlay_touch_size = v;
     if (sscanf(line, "touch_opacity %d", &v) == 1 && v >= 10 && v <= 100) overlay_touch_alpha = v;
   }
@@ -541,6 +546,7 @@ static void settings_save(void) {
   if (!f) return;
   if (settings_scale) fprintf(f, "scale %d\n", settings_scale);
   fprintf(f, "wide %s\n", wide_names[settings_wide]);
+  fprintf(f, "speed %d\n", menu_speed);
   fprintf(f, "touch_size %d\ntouch_opacity %d\n", overlay_touch_size, overlay_touch_alpha);
   fclose(f);
 }
@@ -1286,6 +1292,7 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--screenshot") && i + 1 < argc) screenshot_path = argv[++i];
     else if (!strcmp(argv[i], "--frames") && i + 1 < argc) run_frames = atoi(argv[++i]);
     else if (!strcmp(argv[i], "--press") && i + 1 < argc) press_script = argv[++i];
+    else if (!strcmp(argv[i], "--speed") && i + 1 < argc) test_speed = atoi(argv[++i]);          /* (tests) */
     else if (!strcmp(argv[i], "--qs-script") && i + 1 < argc) qs_script = argv[++i];        /* (tests) */
     else if (!strcmp(argv[i], "--qs-disc-id") && i + 1 < argc) qs_disc_override = argv[++i];   /* (tests) */
     else if (!strcmp(argv[i], "--set") && i + 1 < argc) {   /* --set KEY=VALUE: override a core option */
@@ -1388,6 +1395,7 @@ int main(int argc, char **argv) {
 #endif
   SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
   settings_load();
+  if (test_speed == 1 || test_speed == 2 || test_speed == 4) menu_speed = test_speed;
   { /* the wide picture: the menu's shape (AUTO: this screen's, or the window asked for), unless options.txt or --set
      * gives the core's options themselves */
     int sw = dm.w, sh = dm.h;
@@ -1544,6 +1552,7 @@ int main(int argc, char **argv) {
   Uint32 boot_ms = SDL_GetTicks();
   if (booting) SDL_GL_SetSwapInterval(0);
   int boot_frame = 0;
+  Uint32 loop_start_ms = SDL_GetTicks();
   while (!quit) {
     Uint32 loop_ms = SDL_GetTicks();
     handle_events();
@@ -1594,7 +1603,7 @@ int main(int argc, char **argv) {
           options_changed = true;
           settings_scale = menu_scale; settings_save();
         }
-        else if (a == MENU_TOUCHPAD) settings_save();
+        else if (a == MENU_TOUCHPAD || a == MENU_SPEED) settings_save();
         else if (a == MENU_WIDE) { settings_wide = menu_wide; settings_save(); }   /* from the next start */
         else if (a == MENU_EXPORT || a == MENU_IMPORT) card_action(a);
         else if (a == MENU_QS_OPEN) qs_refresh_menu();
@@ -1655,7 +1664,16 @@ int main(int argc, char **argv) {
     }
     { int ww, wh; SDL_GL_GetDrawableSize(window, &ww, &wh); bits |= overlay_touch_bits(ww, wh); }
     pad_bits = bits; pad2_bits = bits2;
+    /* GAME SPEED: x2 and x4 run that many of the console's frames for each one shown (the input stays what it was at the
+     * start of the batch). The sound is muted then: playing every other frame's sound, or all of it faster, glitches; the
+     * pitch and the pace of the music stay right at x1 */
+    { int extra = !booting && game_started && menu_speed > 1 ? menu_speed - 1 : 0;
+      static int was_fast; if (!!extra != was_fast) { was_fast = !!extra; if (audio_dev) SDL_ClearQueuedAudio(audio_dev); }
+      audio_muted = extra > 0;
+      for (int i = 0; i < extra; i++) { core.run(); core_frames++; }
+    }
     core.run();
+    core_frames++;
     frame++;
     qs_script_tick(frame);
     if (!booting) game_started = true;
@@ -1694,7 +1712,7 @@ int main(int argc, char **argv) {
      * by a frame; then the next frame runs without being shown, so the game and its music keep their pace and the
      * screen holds its picture one refresh longer. The queue counts at its highest over the last three frames: the
      * sound device takes it in bites of about 23 ms, so a single reading swings that much. */
-    if (audio_dev && run_frames < 0) {
+    if (audio_dev && run_frames < 0 && menu_speed == 1) {
       static Uint32 q_seen[3]; static int q_at; static bool skipped;
       q_seen[q_at++ % 3] = SDL_GetQueuedAudioSize(audio_dev);
       Uint32 top = SDL_max(q_seen[0], SDL_max(q_seen[1], q_seen[2]));
@@ -1713,6 +1731,7 @@ int main(int argc, char **argv) {
     }
   }
 
+  SDL_Log("core frames: %lld for %d shown, %u ms", core_frames, frame, SDL_GetTicks() - loop_start_ms);
   if (!updated_unloaded) {
     card_save();
     if (!paused) resume_drop();   /* QUIT; an end while in the background (Android closing the app) keeps it */
