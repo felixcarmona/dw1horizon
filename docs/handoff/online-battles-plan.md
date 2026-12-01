@@ -497,3 +497,15 @@ created in one process, each touching about 2.3 MB:
   The 2 GB of linear memory is virtual only: wazero commits lazily, so 1000 instances reserve 2 TB of address space
   and only the touched pages count.
 - Not measured: tick speed in wazero (needs the harness imports ported to Go; node gave about 1 ms per tick at -O0).
+
+### Phase 0.5, tick speed in wazero (2026-12-01)
+
+The module runs a fight in Go: the table entries (and the 554 signature adapters) are appended to the wasm binary by
+`patch.mjs` because wazero cannot grow a table from the host, and the rewritten RAM goes in as page records. The second
+opening (46 ticks) ends at tick 47 in Go, the same tick as in node and in the emulator.
+
+- One game: about 175 us per tick (node: about 1 ms), so a game at 20 ticks per second uses about 0.35 % of a core.
+- 16 games in parallel on 16 cores: about 530 us per tick each (first-touch page faults and instantiation included).
+- 1000 games started in parallel: 4.8 s wall, 5.1 GB.
+- Not done: a new fight with another species or attacks. It needs a new emulator state reached by playing, and the
+  other states on the machine come from other builds and cannot be compared with this exe.

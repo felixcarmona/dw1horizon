@@ -41,11 +41,11 @@ const FT=funcTypes(fs.readFileSync(W+'b2.wasm'));
 // ---- table: every exported function gets an index
 const tbl=ex.__indirect_function_table;const fidx={},fidxRaw={};
 const ADAPT=new WebAssembly.Module(Uint8Array.from([0,0x61,0x73,0x6d,1,0,0,0,1,8,2,0x60,0,0,0x60,1,0x7f,0,2,7,1,1,0x65,1,0x66,0,0,3,2,1,1,7,5,1,1,0x67,0,1,10,6,1,4,0,0x10,0,0x0b]));
-const adapted=new Set();
+const adapted=new Set();const slots=[];const L0=tbl.length;
 for(const [n,f] of Object.entries(ex)){if(typeof f==='function'){const i=tbl.length;tbl.grow(1);
  let g=f; if(FT[n]==='>'&&!process.env.NOADAPT){g=new WebAssembly.Instance(ADAPT,{e:{f}}).exports.g;adapted.add(n)}
- tbl.set(i,g);fidx[n]=i;
- if(g!==f){const j=tbl.length;tbl.grow(1);tbl.set(j,f);fidxRaw[n]=j}}}
+ tbl.set(i,g);fidx[n]=i;slots.push([i,n,g!==f?'a':'f']);
+ if(g!==f){const j=tbl.length;tbl.grow(1);tbl.set(j,f);fidxRaw[n]=j;slots.push([j,n,'f'])}}}
 // ---- rewrite pointers in RAM image
 const ram=Buffer.from(ramBuf);const R=0x80000000;
 const objs=syms.objs.filter(o=>o[2]>0).map(o=>({name:o[0],addr:o[1],size:o[2]})).sort((a,b)=>a.addr-b.addr);
@@ -65,10 +65,12 @@ for(let off=0x10000;off<ram.length;off+=4){
 if(process.env.SIGS){const c={};for(const [n,t] of used)(c[t]||=[]).push(n);for(const t in c)console.log(t,c[t].length,c[t].slice(0,40).join(' '))}
 console.log('rewrote fn',nf,'(no wasm fn',nfmiss,') globals',ng);
 // ---- load RAM at 0x80000000 (low 8 KB too), then copy globals by symbol
+const P0=new Set();for(let o=0;o<u8.length;o+=4096){for(let i=o;i<o+4096;i++)if(u8[i]){P0.add(o);break}}
 u8.set(ram,R);
 let copied=0,unmapped=0;
 for(const [o,w] of mapped){ if(w===o.addr)continue; u8.set(ram.subarray(o.addr-R,o.addr-R+o.size),w);copied++}
 unmapped=objs.length-mapped.size;
+if(process.env.PATCH){const {patch}=await import('./patch.mjs');patch(fs.readFileSync(W+'b2.wasm'),slots,L0,tbl.length,ex,u8,P0,process.env.PATCH)}
 console.log('globals copied',copied,'unmapped',unmapped);
 // ---- compare
 const sym=n=>mapped.get(objs.find(o=>o.name===n));
