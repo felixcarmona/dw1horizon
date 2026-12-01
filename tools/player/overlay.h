@@ -17,7 +17,7 @@ void overlay_draw_new_version(float cx, float cy, float glyph_h, float alpha);  
 enum { I_TRI, I_CIRCLE, I_CROSS, I_SQUARE, I_UP, I_DOWN, I_LEFT, I_RIGHT, I_DPAD,
        I_L1, I_L2, I_R1, I_R2, I_SELECT, I_START, I_PANEL, I_DOT, I_WHITE, I_MENU,
        I_PLAY, I_GAMEPAD, I_CARD, I_POWER, I_TOUCH, I_KEYBOARD, I_CHECK, I_FAIL, I_PENCIL, I_EXPORT, I_IMPORT,
-       I_BACK, I_DROP, I_GEAR, I_SCREEN,
+       I_BACK, I_DROP, I_GEAR, I_SCREEN, I_SAVE,
        /* the menu's words, in English, under its pictures */
        T_RESUME, T_CONTROLS, T_CARD, T_QUIT, T_TOUCH, T_CONTROLLER, T_KEEP, T_SET, T_EXPORT, T_IMPORT, T_DONE,
        T_FAILED, T_DROP, T_NEW, T_SETTINGS, T_RESOLUTION, T_ORIGINAL,
@@ -26,7 +26,8 @@ enum { I_TRI, I_CIRCLE, I_CROSS, I_SQUARE, I_UP, I_DOWN, I_LEFT, I_RIGHT, I_DPAD
        T_FAINT, T_LIGHT, T_SOLID, T_FULL, T_NEW_VERSION, T_AT_SITE, T_DOT, T_V, T_DOWNLOAD, T_LATER,
        T_KEYBOARD, T_RETROARCH, T_DUCKSTATION, T_EPSXE, T_CUSTOM,
        T_ASPECT, T_AUTO, T_R4_3, T_R16_9, T_R16_10, T_R18_9, T_R20_9, T_THIS_SCREEN, T_WIDE, T_NEXT_START,
-       T_UPDATE, T_WEBSITE, T_CANCEL, I_GLOW, I_COUNT };   /* T_D0 + n: the digit n, for the frame rate */
+       T_UPDATE, T_WEBSITE, T_CANCEL, T_QUICK_SAVES, T_LOAD, T_SAVE, T_DELETE, T_YES, T_NO,
+       I_GLOW, I_COUNT };   /* T_D0 + n: the digit n, for the frame rate */
 
 bool overlay_init(void);
 void overlay_event(const SDL_Event *e, int ww, int wh);
@@ -46,3 +47,10 @@ void overlay_string(const char *s, float cx, float cy, float glyph_h, float max_
 #define PAD_RATIO 0.533f
 void overlay_pad(float cx, float cy, float w, int lit, const char *const labels[][2], float alpha);
 int overlay_pad_hit(float cx, float cy, float w, float x, float y);   /* the button (or its label) at (x, y), or -1 */
+
+/* the quick save slots' thumbnails (quicksave.h), kept in their own part of the atlas: slot i (0..OVERLAY_THUMBS-1) is
+ * set from w * h RGB bytes (w, h at most 256 x 192), or cleared with w = 0; drawn fitted into the box, centred */
+#define OVERLAY_THUMBS 8
+void overlay_set_thumb(int i, const uint8_t *rgb, int w, int h);
+bool overlay_has_thumb(int i);
+void overlay_thumb(int i, float cx, float cy, float box_w, float box_h, float bright, float alpha);

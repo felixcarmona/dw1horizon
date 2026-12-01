@@ -27,7 +27,9 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 #include "libretro.h"
+#include "quicksave.h"
 #ifdef HORIZON_UPDATER
 #include "update.h"
 #endif
@@ -35,7 +37,7 @@
 bool menu_open;
 
 enum { S_RESTORE, S_MAIN, S_PADCHECK, S_CARD, S_WAIT, S_DROP, S_RESULT, S_SETTINGS, S_SCALE, S_WIDE, S_TSIZE, S_TALPHA, S_UPDATE,
-       S_CONTROLS, S_LAYOUT, S_KEYS, S_PADKEYS, S_UPDATING };
+       S_CONTROLS, S_LAYOUT, S_KEYS, S_PADKEYS, S_UPDATING, S_QS, S_QSACT, S_QSASK, S_QSMSG };
 static int screen, focus, result_ok, touched = -3;
 static Uint32 result_at;
 static bool first;            /* the new install's card question: no way back, the game waits for an answer */
@@ -48,7 +50,7 @@ static int asked;   /* the button whose key was asked for last */   /* S_KEYS: a
 
 typedef struct { int icon, icon2, action, word; } Card;
 enum { A_CONTINUE = 100, A_CONTROLS, A_CARD, A_CHECK, A_NEW, A_SETTINGS, A_RESOLUTION, A_TSIZE, A_TALPHA, A_ASPECT,
-       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_PRESET /* + KEYS_ */,
+       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_PRESET /* + KEYS_ */,
        A_SCALE = 200 /* + N */, A_WIDE = 250 /* + WIDE_ */, A_SIZE = 300 /* + percent */, A_ALPHA = 500 /* + percent */ };
 static const Card main_cards[] = {{I_PLAY, -1, A_CONTINUE, T_RESUME}, {I_GAMEPAD, I_KEYBOARD, A_CONTROLS, T_CONTROLS},
                                   {I_CARD, -1, A_CARD, T_CARD}, {I_GEAR, -1, A_SETTINGS, T_SETTINGS},
@@ -90,9 +92,37 @@ static char update_banner[160];    /* what went wrong (or was done), shown inste
 static bool want_cancel, install_sent;
 static const Card card_cards[] = {{I_EXPORT, -1, MENU_EXPORT, T_EXPORT}, {I_IMPORT, -1, MENU_IMPORT, T_IMPORT}};
 
+/* ---- quick saves ---- */
+int menu_qs_slot;
+static int menu_qs_cols;   /* the grid's columns as last drawn */
+static bool qs_on;                 /* the QUICK SAVES card is offered */
+static int qs_ask;                 /* S_QSASK: 0 overwrite, 1 delete */
+static int qs_msg;                 /* S_QSMSG: a QR_ */
+static Uint32 qs_msg_at;
+static struct { int status; long long time; char version[32]; bool same; } qs_view[QS_SLOTS];
+static const Card qs_act_cards[] = {{I_IMPORT, -1, A_QS_LOAD, T_LOAD}, {I_SAVE, -1, A_QS_SAVE, T_SAVE}, {I_FAIL, -1, A_QS_DELETE, T_DELETE}};
+static const Card qs_ask_cards[] = {{I_CHECK, -1, A_YES, T_YES}, {I_BACK, -1, A_NO, T_NO}};
+void menu_set_quicksaves(bool on) { qs_on = on; }
+void menu_qs_set(int slot, int status, long long time_, const char *version, bool same) {
+  if (slot < 0 || slot >= QS_SLOTS) return;
+  qs_view[slot].status = status; qs_view[slot].time = time_; qs_view[slot].same = same;
+  snprintf(qs_view[slot].version, sizeof qs_view[slot].version, "%s", version ? version : "");
+}
+static bool qs_used(int i) { return i >= 0 && i < QS_SLOTS && qs_view[i].status == QS_OK; }
+
 static const Card *cards(int *n) {
   switch (screen) {
-  case S_MAIN: *n = (int)(sizeof main_cards / sizeof *main_cards); return main_cards;
+  case S_MAIN: {
+    static Card list[8];
+    int k = 0;
+    for (size_t i = 0; i < sizeof main_cards / sizeof *main_cards; i++) {
+      list[k++] = main_cards[i];
+      if (qs_on && main_cards[i].action == A_CARD) list[k++] = (Card){I_SAVE, -1, A_QS, T_QUICK_SAVES};
+    }
+    *n = k; return list;
+  }
+  case S_QSACT: *n = 3; return qs_act_cards;
+  case S_QSASK: *n = 2; return qs_ask_cards;
   case S_CONTROLS: *n = 2; return mode_cards;
   case S_LAYOUT: *n = 4; return layout_cards;
   case S_PADCHECK: *n = 2; return check_cards;
@@ -132,6 +162,8 @@ static void go(int s) {
   if (s == S_UPDATING) install_sent = false;
   if (s == S_RESTORE || s == S_CARD) card_screen = s;
   if (s == S_PADKEYS) focus = -1;
+  if (s == S_QS) focus = menu_qs_slot;
+  if (s == S_QSASK) focus = 1;   /* NO */
   if (s == S_LAYOUT) { int p = controls_key_preset(); focus = p >= 0 ? p : 3; }
   if (s == S_SCALE) for (int i = 0; i < scale_count; i++) if (scale_cards[i].action == A_SCALE + scale_now) focus = i;
   if (s == S_WIDE) focus = menu_wide;
@@ -193,12 +225,22 @@ void menu_back(void) {
     break;
   case S_PADKEYS: go(S_PADCHECK); focus = 1; break;
   case S_DROP: go(card_screen); break;
+  case S_QS: go(S_MAIN); focus = 3; break;
+  case S_QSACT: go(S_QS); break;
+  case S_QSASK: go(S_QSACT); break;
+  case S_QSMSG: qs_msg_at = 0; break;   /* menu_frame goes on from here */
   }
 }
 
 void menu_result(int r) {
   if (r < 0) { go(card_screen); return; }
   result_ok = r > 0; result_at = SDL_GetTicks(); go(S_RESULT);
+}
+
+void menu_qs_result(int qr) {
+  if (qr == QR_LOADED) { close_menu(); return; }
+  qs_msg = qr; qs_msg_at = SDL_GetTicks();
+  go(S_QSMSG);
 }
 
 bool menu_waiting_drop(void) { return menu_open && screen == S_DROP; }
@@ -216,10 +258,37 @@ static void card_rect(int i, int n, int ww, int wh, float *cx, float *cy, float 
     return;
   }
   float cs = fminf(0.36f * s, (ww - gap * (n + 1)) / n);
+  if (screen == S_MAIN && n >= 6 && cs < 0.2f * s) {   /* too many for one row: two rows of three */
+    cs = fminf(0.25f * s, (ww - gap * 4) / 3);
+    *w = *h = cs;
+    *cx = ww / 2.0f + (i % 3 - 1) * (cs + gap);
+    *cy = wh * (i < 3 ? 0.29f : 0.63f);
+    return;
+  }
+  if (screen == S_QSACT || screen == S_QSASK) {   /* under the slot's picture */
+    cs = fminf(0.24f * s, (ww - gap * (n + 1)) / n);
+    *w = *h = cs; *cx = ww / 2.0f + (i - (n - 1) / 2.0f) * (cs + gap); *cy = wh * 0.7f;
+    return;
+  }
   if (screen == S_UPDATING) { *w = *h = 0.2f * s; *cx = ww / 2.0f; *cy = wh * 0.76f; return; }
   *w = *h = cs;
   *cx = ww / 2.0f + (i - (n - 1) / 2.0f) * (cs + gap);
   *cy = header() >= 0 || has_banner() ? wh * 0.6f : wh * 0.5f;
+}
+
+/* the slot grid: 4 across and 2 down (2 and 4 on a tall window); each cell a picture with two lines under it */
+static void qs_cell(int i, int ww, int wh, float *cx, float *cy, float *w, float *th, float *lh) {
+  float s = S(ww, wh), gap = 0.02f * s, top = wh * 0.2f, bottom = wh * 0.97f;
+  int cols = ww >= wh ? 4 : 2, rows = QS_SLOTS / cols;
+  float cw = (ww * 0.95f - gap * (cols - 1)) / cols;
+  float label = 0.085f * s;
+  float room = (bottom - top - gap * (rows - 1)) / rows;
+  if (cw * 0.75f + label > room) cw = (room - label) / 0.75f;
+  float total_w = cols * cw + gap * (cols - 1), total_h = rows * (cw * 0.75f + label) + gap * (rows - 1);
+  float x0 = (ww - total_w) / 2, y0 = top + (bottom - top - total_h) / 2;
+  *w = cw; *th = cw * 0.75f; *lh = label;
+  *cx = x0 + (i % cols) * (cw + gap) + cw / 2;
+  *cy = y0 + (i / cols) * (cw * 0.75f + label + gap) + cw * 0.75f / 2;
 }
 
 /* the controller picture of the keyboard and Cross screens: as wide as fits above the cards */
@@ -247,6 +316,14 @@ static int hit(float x, float y, int ww, int wh) {
   if (screen == S_KEYS || screen == S_PADKEYS) {   /* a button on the controller */
     float pw; pad_rect(ww, wh, &cx, &cy, &pw);
     return overlay_pad_hit(cx, cy, pw, x, y);
+  }
+  if (screen == S_QS) {
+    for (int i = 0; i < QS_SLOTS; i++) {
+      float w, th, lh;
+      qs_cell(i, ww, wh, &cx, &cy, &w, &th, &lh);
+      if (fabsf(x - cx) < w / 2 && y > cy - th / 2 && y < cy + th / 2 + lh) return i;
+    }
+    return -1;
   }
   int n; cards(&n);
   for (int i = 0; i < n; i++) {
@@ -291,6 +368,12 @@ static int act(int i) {
   case A_CUSTOM:   /* every button in turn */
     go(S_KEYS); controls_capture_key(0, true); capturing = capture_chain = true; asked = 0; return MENU_NONE;
   case A_CARD: go(S_CARD); return MENU_NONE;
+  case A_QS: go(S_QS); return MENU_QS_OPEN;
+  case A_QS_LOAD: return MENU_QS_LOAD;
+  case A_QS_SAVE: qs_ask = 0; go(S_QSASK); return MENU_NONE;
+  case A_QS_DELETE: qs_ask = 1; go(S_QSASK); return MENU_NONE;
+  case A_NO: go(S_QSACT); return MENU_NONE;
+  case A_YES: return qs_ask ? MENU_QS_DELETE : MENU_QS_SAVE;
   case A_CHECK: close_menu(); return MENU_NONE;
   case A_NEW: after_restore(); return MENU_NONE;
   case A_SETTINGS: go(S_SETTINGS); return MENU_NONE;
@@ -404,6 +487,15 @@ int menu_frame(uint16_t bits) {
     return MENU_NONE;
   }
   if (screen == S_WAIT) return MENU_NONE;
+  if (screen == S_QSMSG) {   /* a good outcome shows a moment; a bad one waits for a press or a tap */
+    bool bad = qs_msg == QR_SAVE_FAILED || qs_msg == QR_LOAD_FAILED || qs_msg == QR_OLD || qs_msg == QR_BUSY;
+    Uint32 t = SDL_GetTicks() - qs_msg_at;
+    if (fire_back) { fire_back = false; qs_msg_at = 0; }
+    if (fire) { fire = false; if (bad && t > 300) qs_msg_at = 0; }
+    if (edge && bad && t > 300) qs_msg_at = 0;
+    if (qs_msg_at == 0 || (!bad && t > 1000)) { qs_msg_at = 1; go(S_QS); }
+    return MENU_NONE;
+  }
 #ifdef HORIZON_UPDATER
   if (screen == S_UPDATING) {   /* the job runs in its own thread: this follows it */
     UpdStatus st; upd_job_status(&st);
@@ -419,6 +511,26 @@ int menu_frame(uint16_t bits) {
   if (fire_back) { fire_back = false; menu_back(); if (want_cancel) { want_cancel = false; return MENU_UPDATE_CANCEL; } return MENU_NONE; }
   if (screen == S_KEYS) return keys_frame(edge);
   if (screen == S_PADKEYS) return padkeys_frame(edge);
+  if (screen == S_QS) {
+#define E(b) (edge & (1u << RETRO_DEVICE_ID_JOYPAD_##b))
+    int cols = 4;   /* (the grid's width is the window's: see qs_cell; the arrows follow the wide layout) */
+    if (menu_qs_cols) cols = menu_qs_cols;
+    int pick = -1;
+    if (fire) { fire = false; pick = fire_card; focus = pick; }
+    if (E(LEFT) && focus > 0) focus--;
+    if (E(RIGHT) && focus < QS_SLOTS - 1) focus++;
+    if (E(UP) && focus >= cols) focus -= cols;
+    if (E(DOWN) && focus + cols < QS_SLOTS) focus += cols;
+    if (E(B) || E(A) || E(START)) pick = focus;
+    if (E(X)) menu_back();
+    if (pick >= 0) {
+      menu_qs_slot = pick;
+      if (qs_used(pick)) go(S_QSACT);
+      else return MENU_QS_SAVE;
+    }
+#undef E
+    return MENU_NONE;
+  }
   if (fire) { fire = false; return act(fire_card); }
   int n; cards(&n);
 #define E(b) (edge & (1u << RETRO_DEVICE_ID_JOYPAD_##b))
@@ -509,6 +621,79 @@ static void frame_box(float cx, float cy, float w, float h, float t, float alpha
   overlay_quad(I_WHITE, cx + w / 2, cy, t, h + t, 1, alpha);
 }
 
+/* ---- quick saves ---- */
+static void qs_when(long long t, char *out, size_t n) {
+  time_t tt = (time_t)t; struct tm *lt = localtime(&tt);
+  if (!lt) { snprintf(out, n, "-"); return; }
+  snprintf(out, n, "%04d-%02d-%02d %02d:%02d", lt->tm_year + 1900, lt->tm_mon + 1, lt->tm_mday, lt->tm_hour, lt->tm_min);
+}
+
+/* the two lines for a slot: when it was made, and the version (OLD when this program cannot load it as it is) */
+static void qs_lines(int i, char *l1, char *l2, size_t n) {
+  l1[0] = l2[0] = 0;
+  if (qs_view[i].status == QS_BAD) { snprintf(l1, n, "DAMAGED"); return; }
+  if (qs_view[i].status != QS_OK) { snprintf(l1, n, "EMPTY"); return; }
+  qs_when(qs_view[i].time, l1, n);
+  const char *v = qs_view[i].version;
+  snprintf(l2, n, "%s%s%s", v[0] >= '0' && v[0] <= '9' ? "V" : "", v, qs_view[i].same ? "" : " - OLDER VERSION");
+  for (char *c = l2; *c; c++) *c = (char)SDL_toupper((unsigned char)*c);
+}
+
+static void draw_qs(int ww, int wh) {
+  float s = S(ww, wh);
+  overlay_text(T_QUICK_SAVES, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.5f, 1.1f, 1);
+  menu_qs_cols = ww >= wh ? 4 : 2;
+  for (int i = 0; i < QS_SLOTS; i++) {
+    float cx, cy, w, th, lh;
+    qs_cell(i, ww, wh, &cx, &cy, &w, &th, &lh);
+    bool on = i == focus;
+    float k = on ? 1.04f : 1;
+    overlay_quad(I_PANEL, cx, cy + lh / 2, w * k, (th + lh) * k, 1, on ? 0.8f : 0.5f);
+    frame_box(cx, cy + lh / 2, w * k, (th + lh) * k, (on ? 0.008f : 0.004f) * s, on ? 0.95f : 0.35f);
+    if (overlay_has_thumb(i)) overlay_thumb(i, cx, cy, w * 0.96f, th * 0.96f, 1, qs_view[i].same ? 1 : 0.55f);
+    char l1[40], l2[48];
+    qs_lines(i, l1, l2, sizeof l1);
+    if (!qs_used(i)) overlay_string(l1, cx, cy, 0.04f * s, w * 0.8f, on ? 1.1f : 0.7f, 1);
+    float gh = fminf(0.028f * s, w * 0.9f / 17 * 7 / 6);
+    char tag[4]; snprintf(tag, sizeof tag, "%d", i + 1);
+    overlay_quad(I_WHITE, cx - w / 2 + 0.03f * s, cy - th / 2 + 0.03f * s, 0.045f * s, 0.045f * s, 0, 0.6f);
+    overlay_string(tag, cx - w / 2 + 0.03f * s, cy - th / 2 + 0.03f * s, 0.03f * s, 0.04f * s, 1.1f, 1);
+    if (qs_used(i)) {
+      overlay_string(l1, cx, cy + th / 2 + lh * 0.32f, gh, w * 0.94f, on ? 1.1f : 0.85f, 1);
+      overlay_string(l2, cx, cy + th / 2 + lh * 0.72f, gh * 0.9f, w * 0.94f, qs_view[i].same ? (on ? 1.0f : 0.7f) : 1.2f, 1);
+    }
+  }
+  float bx, by, bs;
+  back_rect(ww, wh, &bx, &by, &bs);
+  overlay_quad(I_BACK, bx, by, bs, bs, 1, 0.8f);
+}
+
+/* a slot's picture and lines, above the cards of the slot's screens */
+static void draw_qs_slot(int ww, int wh) {
+  float s = S(ww, wh);
+  int i = menu_qs_slot;
+  char l1[40], l2[48], title[40];
+  if (screen == S_QSASK) snprintf(title, sizeof title, "%s SLOT %d?", qs_ask ? "DELETE" : "OVERWRITE", i + 1);
+  else snprintf(title, sizeof title, "SLOT %d", i + 1);
+  overlay_string(title, ww / 2.0f, wh * 0.1f, 0.05f * s, ww * 0.9f, 1.1f, 1);
+  overlay_thumb(i, ww / 2.0f, wh * 0.31f, 0.4f * s, 0.3f * s, 1, qs_view[i].same ? 1 : 0.55f);
+  qs_lines(i, l1, l2, sizeof l1);
+  overlay_string(l1, ww / 2.0f, wh * 0.5f, 0.032f * s, ww * 0.9f, 1, 1);
+  overlay_string(l2, ww / 2.0f, wh * 0.5f + 0.045f * s, 0.028f * s, ww * 0.9f, qs_view[i].same ? 0.8f : 1.2f, 1);
+}
+
+static void draw_qs_msg(int ww, int wh) {
+  float s = S(ww, wh);
+  static const struct { const char *a, *b; } text[] = {
+    {"SAVED", ""}, {"", ""}, {"DELETED", ""}, {"COULD NOT SAVE", "THE QUICK SAVE WAS NOT WRITTEN"},
+    {"COULD NOT LOAD THIS QUICK SAVE", ""}, {"THIS QUICK SAVE IS FROM AN OLDER VERSION", "IT CANNOT BE LOADED"},
+    {"PLEASE WAIT A MOMENT", "THE GAME IS BEING CHECKED"}};
+  bool ok = qs_msg == QR_SAVED || qs_msg == QR_DELETED;
+  overlay_quad(ok ? I_CHECK : I_FAIL, ww / 2.0f, wh * 0.38f, 0.3f * s, 0.3f * s, 1, 1);
+  overlay_string(text[qs_msg].a, ww / 2.0f, wh * 0.38f + 0.24f * s, 0.045f * s, ww * 0.94f, 1.1f, 1);
+  overlay_string(text[qs_msg].b, ww / 2.0f, wh * 0.38f + 0.33f * s, 0.032f * s, ww * 0.94f, 0.9f, 1);
+}
+
 void menu_draw(int ww, int wh) {
   float s = S(ww, wh);
   bool solid = screen == S_LAYOUT || screen == S_KEYS || screen == S_PADKEYS;
@@ -519,6 +704,9 @@ void menu_draw(int ww, int wh) {
     return;
   }
   if (screen == S_WAIT) return;
+  if (screen == S_QS) { draw_qs(ww, wh); return; }
+  if (screen == S_QSMSG) { draw_qs_msg(ww, wh); return; }
+  if (screen == S_QSACT || screen == S_QSASK) draw_qs_slot(ww, wh);
   if (screen == S_DROP) {   /* drop the memory card file on the window */
     overlay_quad(I_CARD, ww / 2.0f - 0.16f * s, wh * 0.5f, 0.3f * s, 0.3f * s, 1, 0.9f);
     overlay_quad(I_DROP, ww / 2.0f + 0.16f * s, wh * 0.5f, 0.36f * s, 0.36f * s, 1, 1);

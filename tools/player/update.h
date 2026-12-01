@@ -77,6 +77,8 @@ int upd_cue_bin(const char *cue_path, char *bin, size_t n);
 long long upd_free_space(const char *path);
 /* file size, or -1 */
 long long upd_file_size(const char *path);
+long long upd_file_mtime(const char *path);   /* last write, seconds (any epoch: compared, not shown), or -1 */
+int upd_make_dir(const char *path);   /* one folder; 0 also when it exists */
 int upd_rename(const char *from, const char *to);   /* replaces an existing target */
 int upd_remove(const char *path);
 

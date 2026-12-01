@@ -315,6 +315,26 @@ builds it. On Windows and Linux the Mac button writes `<disc>-Mac.zip` from the 
 See [THIRD-PARTY.md](../THIRD-PARTY.md). The core is GPL-3.0 and ships as its own library with its source linked in
 `NOTICE.txt`. The host is MIT.
 
+## Quick saves
+
+The menu's QUICK SAVES keeps the whole game as it is at one moment, in eight slots, and puts it back later. It is not the
+memory card: the card is never part of a load, so a load cannot undo a real save. A slot shows the picture at the moment
+it was made, the date and time, and the version.
+
+- A slot is the file `quicksaves/slotN.hqs` in the player's data folder (beside `settings.txt`), so it survives
+  updates. Android keeps it in the app's files folder. Writing goes to a `.new` file first and then replaces the slot.
+- File: `HZQSAVE\0`, a 256-byte little-endian header (format, time, disc SHA-1, build id, version, sizes, CRC-32), the
+  thumbnail (RGB, at most 256x192), the game's snapshot (zstd) and a compatible-save blob (empty in this phase).
+  Sizes are checked before anything is allocated.
+- The menu: pick a slot; an empty one saves at once, a used one offers LOAD, SAVE (asks before overwriting) and DELETE
+  (asks). The cards are not reachable during an update or an error screen, nor before the game has started.
+- A slot loads only on the disc (SHA-1, worked out after the start and cached in `quicksaves/disc-id.txt` by size and
+  time) and the program build it was made with. Otherwise the screen says THIS QUICK SAVE IS FROM AN OLDER VERSION and
+  nothing is loaded.
+- Tests: `test_quicksave.py EXE` (format round trip, mismatch, delete, overwrite, damaged files); `--qs-script
+  "frame:save|load|delete:N,frame:dump:FILE,frame:shot:FILE"` and `--qs-disc-id SHA1` drive a real run headless
+  (`--frames N --press ...` to reach the menu); a RAM dump after a load is byte-equal to the dump at save time.
+
 ## Updates
 
 Players move from one release to the next without the source discs, using a delta per output disc
