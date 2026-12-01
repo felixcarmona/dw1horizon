@@ -171,6 +171,7 @@ static char diag_disc[1300], diag_here[1100];   /* the disc's file and the progr
 static const char *shot_ppm;     /* --shot-ppm FILE: the SCREENSHOT card also writes the picture it saved, raw (tests) */
 static const char *pause_shot;   /* --pause-shot FILE (tests) */
 static Uint32 fps_since; static int fps_frames;   /* the frame rate shown: since when, and how many frames */
+static int test_scale_at = -1, test_scale_to;   /* --scale-at FRAME:SCALE: the menu's scale change at that frame (tests) */
 static int test_focus_lost_ms = -1, test_focus_gained_ms = -1;   /* --focus-test LOST_MS:GAINED_MS: synthetic focus events (tests) */
 static int test_speed;                                 /* --speed: GAME SPEED for a test, not kept */
 static char qs_shot[1300];                             /* --qs-script: a screenshot of the next picture shown */
@@ -186,11 +187,25 @@ static const char *press_script;                       /* --press "frame:button:
 static const char *opt_key[MAX_OPTIONS], *opt_val[MAX_OPTIONS];
 static int opt_count;
 static char scale_text[8];
+/* AUTO RESOLUTION: the scale in use may sit below the one the player chose (ar_cap) while the machine is too slow */
+static int ar_scales[8], ar_n, ar_cap, ar_now;   /* the steps; indexes of the chosen and of the scale in use */
+static Uint32 ar_settle_until, ar_raised_at, ar_up_wait_ms = 30000, ar_up_wait_base = 30000, ar_clean_ms;
+static int ar_frames_since;
+static Uint32 ar_last;   /* the window's start; 0: begin again (after the menu or a pause) */
+static int ar_test_slow_until = 1 << 30;
+static int ar_bad, ar_test_ms_per_scale, ar_test_pace;   /* (tests) a delay per frame that grows with the scale; pacing without sound */
 static bool options_changed;   /* the core reads its options again (the menu's resolution) */
 
 static void set_option(const char *k, const char *v) {
   for (int i = 0; i < opt_count; i++) if (!strcmp(opt_key[i], k)) { opt_val[i] = v; return; }
   if (opt_count < MAX_OPTIONS) { opt_key[opt_count] = k; opt_val[opt_count++] = v; }
+}
+
+static void ar_apply(int idx) {
+  ar_now = idx;
+  snprintf(scale_text, sizeof scale_text, "%d", ar_scales[idx]);
+  set_option("swanstation_GPU_ResolutionScale", scale_text);
+  options_changed = true;
 }
 
 static const char *get_option(const char *k) {
@@ -671,6 +686,7 @@ static void settings_load(void) {
       for (int i = 0; i < WIDE_CHOICES; i++) if (!strcmp(word, wide_names[i])) settings_wide = i;
     if (sscanf(line, "speed %d", &v) == 1 && (v == 1 || v == 2 || v == 4)) menu_speed = v;
     if (sscanf(line, "auto_pause %d", &v) == 1 && (v == 0 || v == 1)) menu_auto_pause = v;
+    if (sscanf(line, "auto_res %d", &v) == 1 && (v == 0 || v == 1)) menu_auto_res = v;
     if (sscanf(line, "volume %d", &v) == 1 && v >= 0 && v <= 100) menu_volume = (v + 12) / 25 * 25;
     if (sscanf(line, "auto_update %d", &v) == 1 && (v == 0 || v == 1)) settings_autoupdate = v;
     if (sscanf(line, "touch_size %d", &v) == 1 && v >= 50 && v <= 150) overlay_touch_size = v;
@@ -688,6 +704,7 @@ static void settings_save(void) {
   fprintf(f, "speed %d\n", menu_speed);
   fprintf(f, "volume %d\n", menu_volume);
   fprintf(f, "auto_pause %d\n", menu_auto_pause);
+  fprintf(f, "auto_res %d\n", menu_auto_res);
   fprintf(f, "touch_size %d\ntouch_opacity %d\n", overlay_touch_size, overlay_touch_alpha);
   fprintf(f, "auto_update %d\n", settings_autoupdate);
   fclose(f);
@@ -1473,7 +1490,7 @@ static void do_diagnostics(void) {
   R("\n[settings.txt]\n");
   { char sp[1300]; snprintf(sp, sizeof sp, "%s/settings.txt", save_dir); uint8_t *b = NULL; size_t n = read_whole(sp, &b, 4096);
     if (n) { b[n] = 0; R("%s", (char *)b); } else R("(none: the defaults)\n"); free(b); }
-  R("\n[in use]\nresolution scale %d, game speed %d, volume %d, auto pause %d, auto update %d\n", menu_scale, menu_speed, menu_volume, menu_auto_pause, menu_auto_update);
+  R("\n[in use]\nresolution scale %d, game speed %d, volume %d, auto pause %d, auto resolution %d (scale in use %d), auto update %d\n", menu_scale, menu_speed, menu_volume, menu_auto_pause, menu_auto_res, ar_scales[ar_now], menu_auto_update);
   R("\n[last log lines]\n");
   { char *tail = malloc(160 * 1024); if (tail) { diag_log_tail(tail, 160 * 1024, 400); R("%s", tail); free(tail); } }
 #undef R
@@ -1824,6 +1841,10 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--screenshot") && i + 1 < argc) screenshot_path = argv[++i];
     else if (!strcmp(argv[i], "--frames") && i + 1 < argc) run_frames = atoi(argv[++i]);
     else if (!strcmp(argv[i], "--press") && i + 1 < argc) press_script = argv[++i];
+    else if (!strcmp(argv[i], "--synth-slow") && i + 1 < argc) { int u = -1; if (sscanf(argv[++i], "%d:%d", &ar_test_ms_per_scale, &u) >= 1 && u > 0) ar_test_slow_until = u; }   /* (tests) MS[:UNTIL_FRAME] */
+    else if (!strcmp(argv[i], "--ar-wait") && i + 1 < argc) ar_up_wait_ms = ar_up_wait_base = (Uint32)atoi(argv[++i]);   /* (tests) the clean stretch before a step up */
+    else if (!strcmp(argv[i], "--pace-test")) ar_test_pace = 1;   /* (tests) a --frames run keeps the console's pace */
+    else if (!strcmp(argv[i], "--scale-at") && i + 1 < argc) { if (sscanf(argv[++i], "%d:%d", &test_scale_at, &test_scale_to) != 2) test_scale_at = -1; }   /* (tests) */
     else if (!strcmp(argv[i], "--focus-test") && i + 1 < argc) { if (sscanf(argv[++i], "%d:%d", &test_focus_lost_ms, &test_focus_gained_ms) < 1) test_focus_lost_ms = -1; }   /* (tests) */
     else if (!strcmp(argv[i], "--shot-ppm") && i + 1 < argc) shot_ppm = argv[++i];   /* (tests) */
     else if (!strcmp(argv[i], "--pause-shot") && i + 1 < argc) pause_shot = argv[++i];   /* (tests) */
@@ -2025,6 +2046,8 @@ int main(int argc, char **argv) {
 #endif
     int n = 0; while (n < (int)(sizeof scales / sizeof *scales) && scales[n] <= scale_cap) n++;
     menu_set_scales(scales, n, scale);
+    ar_n = n; for (int j = 0; j < n; j++) { ar_scales[j] = scales[j]; if (scales[j] <= scale) ar_cap = j; }
+    ar_now = ar_cap;
   }
   bool scale_set = false;
   for (int j = 0; j < opt_count; j++) if (!strcmp(opt_key[j], "swanstation_GPU_ResolutionScale")) scale_set = true;
@@ -2125,7 +2148,7 @@ int main(int argc, char **argv) {
     if (overlay_paused) {   /* the focus is back */
       overlay_paused = false;
       if (audio_dev) { SDL_ClearQueuedAudio(audio_dev); SDL_PauseAudioDevice(audio_dev, 0); }
-      fps_since = 0; fps_frames = 0; overlay_fps = -1;
+      fps_since = 0; fps_frames = 0; overlay_fps = -1; ar_last = 0;
       SDL_Log("auto pause: resumed at game frame %lld", core_frames);
     }
     if (paused) { SDL_Delay(50); continue; }
@@ -2171,14 +2194,17 @@ int main(int argc, char **argv) {
           if (menu_setup_button >= 0) controls_setup_one(menu_setup_button); else controls_setup_start();
         }
         else if (a == MENU_SCALE) {   /* the core changes its resolution at once */
-          snprintf(scale_text, sizeof scale_text, "%d", menu_scale);
-          set_option("swanstation_GPU_ResolutionScale", scale_text);
-          options_changed = true;
+          for (int j = 0; j < ar_n; j++) if (ar_scales[j] <= menu_scale) ar_cap = j;
+          ar_apply(ar_cap);
+          ar_settle_until = SDL_GetTicks() + 6000; ar_bad = 0; ar_clean_ms = 0;
           settings_scale = menu_scale; settings_save();
         }
         else if (a == MENU_SCREENSHOT) do_screenshot();
         else if (a == MENU_DIAG) do_diagnostics();
-        else if (a == MENU_TOUCHPAD || a == MENU_SPEED || a == MENU_VOLUME || a == MENU_AUTOPAUSE) settings_save();
+        else if (a == MENU_TOUCHPAD || a == MENU_SPEED || a == MENU_VOLUME || a == MENU_AUTOPAUSE || a == MENU_AUTORES) {
+          if (a == MENU_AUTORES && !menu_auto_res && ar_now != ar_cap) ar_apply(ar_cap);   /* NO: back to the chosen scale */
+          settings_save();
+        }
         else if (a == MENU_WIDE) { settings_wide = menu_wide; settings_save(); }   /* from the next start */
         else if (a == MENU_AUTOUPDATE) {
           settings_autoupdate = menu_auto_update; settings_save();
@@ -2246,6 +2272,7 @@ int main(int argc, char **argv) {
       audio_muted = extra > 0;
       for (int i = 0; i < extra; i++) core_step();
     }
+    if (ar_test_ms_per_scale > 0 && frame < ar_test_slow_until) SDL_Delay((Uint32)(ar_test_ms_per_scale * ar_scales[ar_now]));   /* (tests) a slow machine */
     core_step();
     frame++;
     qs_script_tick(frame);
@@ -2264,6 +2291,41 @@ int main(int argc, char **argv) {
       if (!fps_since) fps_since = now;
       fps_frames++;
       if (now - fps_since >= 1000) { overlay_fps = (int)(fps_frames * 1000.0 / (now - fps_since) + 0.5); fps_since = now; fps_frames = 0; }
+    }
+    {   /* AUTO RESOLUTION: judged once a second, from the frames the game made in it */
+      Uint32 now = SDL_GetTicks();
+      if (!ar_last) { ar_last = now; ar_frames_since = 0; }
+      if (!ar_settle_until) ar_settle_until = now + 8000;   /* the start: loading is not judged */
+      if (test_scale_at >= 0 && frame == test_scale_at) {
+        for (int j = 0; j < ar_n; j++) if (ar_scales[j] <= test_scale_to) ar_cap = j;
+        ar_apply(ar_cap); SDL_Log("test: scale %d at frame %d", ar_scales[ar_cap], frame);
+      }
+      if (now - ar_last > 1600) { ar_last = now; ar_frames_since = 0; ar_bad = 0; ar_clean_ms = 0; }   /* a window with the menu or a pause in it is not judged */
+      else if (now - ar_last >= 1000) {
+        double fps = ar_frames_since * 1000.0 / (now - ar_last);
+        double want = av.timing.fps > 0 ? av.timing.fps : 59.82;
+        bool active = menu_auto_res && !booting && game_started && menu_speed == 1 && !menu_open && !paused && !overlay_paused
+                      && now >= ar_settle_until && ar_n > 1;
+        if (!active) { ar_bad = 0; ar_clean_ms = 0; }
+        else if (fps < want * 0.88) { ar_bad++; ar_clean_ms = 0; }
+        else {
+          ar_bad = 0; if (fps >= want * 0.97) ar_clean_ms += now - ar_last;
+          if (ar_raised_at && now - ar_raised_at > 60000) { ar_raised_at = 0; ar_up_wait_ms = ar_up_wait_base; }   /* it held */
+        }
+        if (active && ar_bad >= 3 && ar_now > 0) {   /* three slow seconds: one step down */
+          if (ar_raised_at && now - ar_raised_at < 30000 && ar_up_wait_ms < 600000) ar_up_wait_ms *= 2;   /* the step up did not hold: wait longer */
+          ar_apply(ar_now - 1);
+          ar_settle_until = now + 5000; ar_bad = 0; ar_clean_ms = 0; ar_raised_at = 0;
+          overlay_note_until = now + 3000;
+          SDL_Log("auto resolution: lowered to %d at frame %d (%.1f fps)", ar_scales[ar_now], frame, fps);
+        } else if (active && ar_now < ar_cap && ar_clean_ms >= ar_up_wait_ms) {   /* a long clean stretch: one step up */
+          ar_apply(ar_now + 1);
+          ar_settle_until = now + 5000; ar_clean_ms = 0; ar_raised_at = now;
+          SDL_Log("auto resolution: raised to %d at frame %d", ar_scales[ar_now], frame);
+        }
+        ar_last = now; ar_frames_since = 0;
+      }
+      ar_frames_since++;
     }
     if (run_frames >= 0) {   /* (tests) the pace in windows of 120 frames: the time and the slowest frame, to see a download's cost */
       static Uint32 last, since, worst;
@@ -2303,6 +2365,12 @@ int main(int argc, char **argv) {
     }
     present(run_frames >= 0 && frame >= run_frames);
     if (run_frames >= 0 && frame >= run_frames) break;
+    if (ar_test_pace && run_frames >= 0) {   /* (tests) the console's pace without the sound */
+      static Uint32 t0; static int f0;
+      if (!t0) { t0 = SDL_GetTicks(); f0 = frame; }
+      Sint64 due = (Sint64)((frame - f0) * 1000.0 / 59.82) - (Sint64)(SDL_GetTicks() - t0);
+      if (due > 0) SDL_Delay((Uint32)due);
+    }
     if (audio_dev && run_frames < 0) {
       if (audio_base) {   /* stretched: the queue steered towards 60 ms, at most 0.5 % either way */
         double target = (double)bytes_per_sec * 6 / 100, err = (target - (double)SDL_GetQueuedAudioSize(audio_dev)) / target;

@@ -139,7 +139,7 @@ def test_volume():
     raws = {}
     procs = {}
     for v in (100, 50, 0):   # three runs at once, each paced by its own sound, the sound written to a file
-        d = saves('vol%d' % v, 'volume %d\n' % v)
+        d = saves('vol%d' % v, 'volume %d\nauto_pause 0\n' % v)   # (no window manager here: the focus moves between the runs)
         raws[v] = os.path.join(W, 'vol%d.raw' % v)
         env = dict(os.environ, SDL_AUDIODRIVER='disk', SDL_DISKAUDIOFILE=raws[v], SDL_VIDEODRIVER='x11')
         procs[v] = subprocess.Popen(host_cmd(d), env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -163,7 +163,7 @@ def test_volume():
     print('  seconds with sound: %d, RMS at 100: %s' % (len(loud), [int(r100[i]) for i in loud[:8]]))
     check('the game made sound to measure', len(loud) >= 10, len(loud))
     check('at 50 percent every second of sound has half the RMS (%.3f..%.3f)' % (min(ratios or [0]), max(ratios or [0])),
-          bool(ratios) and all(0.47 < x < 0.53 for x in ratios))
+          bool(ratios) and all(0.42 < x < 0.58 for x in ratios))   # (the runs are not sample-aligned: the exact scaling is the self-test)
     check('at 0 percent the file is all zeros', not data[0].any(), float(np.abs(data[0]).max()))
     lens = {v: len(a) // 2 for v, a in data.items()}
     print('  samples written: %s' % lens)
@@ -211,7 +211,7 @@ def test_screenshot():
     print('SCREENSHOT')
     import zlib
     d = saves('shot1')
-    script, last = menu_script(6, start=100)
+    script, last = menu_script(7, start=100)
     ppm = os.path.join(W, 'picture.ppm')
     rc, out = run_host(d, ['--frames', str(last + 60), '--press', script, '--shot-ppm', ppm,
                            '--screenshot', os.path.join(W, 'menu-after.ppm')])
@@ -256,7 +256,7 @@ def test_diagnostics():
     home = os.path.join(W, 'fakehome', user)
     d = os.path.join(home, '.local', 'share', 'Horizon')
     os.makedirs(d)
-    script, last = menu_script(7, start=500)
+    script, last = menu_script(8, start=500)
     env = dict(os.environ, HOME=home, USER=user, LOGNAME=user, SDL_AUDIODRIVER='dummy', SDL_VIDEODRIVER='x11')
     p = subprocess.run(host_cmd(d, ['--frames', str(last + 80), '--press', script]), env=env, capture_output=True, text=True, timeout=180)
     out = p.stdout + p.stderr
@@ -308,7 +308,56 @@ def test_diagnostics():
             f.write(rep)
 
 
-SECTIONS = [('volume', test_volume), ('autopause', test_autopause), ('screenshot', test_screenshot), ('diagnostics', test_diagnostics)]
+# ---- AUTO RESOLUTION --------------------------------------------------------------------------------------------------
+def auto_res_events(out):
+    return [(m.group(1), int(m.group(2))) for m in re.finditer(r'auto resolution: (lowered|raised) to (\d+)', out)]
+
+
+def test_autores():
+    print('AUTO RESOLUTION')
+    # a synthetic slowdown that grows with the scale (6 ms a step); the console's pace kept; scale 4 chosen
+    d = saves('ar1', 'scale 4\nauto_pause 0\n')
+    rc, out = run_host(d, ['--frames', '1500', '--pace-test', '--synth-slow', '6'], timeout=150)
+    ev = auto_res_events(out)
+    print('  slow machine:', ev)
+    check('a slow machine steps down, one step at a time, and settles', ev and [e[0] for e in ev] == ['lowered'] * len(ev)
+          and ev[0][1] == 3 and all(a[1] - b[1] == -1 for a, b in zip(ev[1:], ev)) and ev[-1][1] <= 2, ev)
+    last = [m for m in re.finditer(r'pace: frame (\d+), 120 frames in (\d+) ms', out)][-1]
+    check('the last second of the run keeps the console pace (%s ms for 120 frames)' % last.group(2), int(last.group(2)) < 2300)
+    with open(os.path.join(d, 'settings.txt')) as f:
+        st = f.read()
+    check('the chosen scale stays in settings.txt (the automatic step is never saved)', 'scale 4' in st, st)
+    # the slowdown ends: the scale comes back up, one step at a time, never above the chosen one
+    d = saves('ar2', 'scale 4\nauto_pause 0\n')
+    rc, out = run_host(d, ['--frames', '3000', '--pace-test', '--synth-slow', '6:900', '--ar-wait', '5000'], timeout=200)
+    ev = auto_res_events(out)
+    print('  recovery:', ev)
+    check('it comes back up one step at a time to the chosen scale and stops there',
+          ev and ev[-1] == ('raised', 4) and all(abs(a[1] - b[1]) == 1 for a, b in zip(ev[1:], ev)) and max(e[1] for e in ev) <= 4, ev)
+    # a machine that holds scale 2 but not 3: the step up is tried again later, each time after a longer clean stretch
+    d = saves('ar3', 'scale 4\nauto_pause 0\n')
+    rc, out = run_host(d, ['--frames', '3600', '--pace-test', '--synth-slow', '5', '--ar-wait', '4000'], timeout=240)
+    ev = auto_res_events(out)
+    print('  borderline:', ev)
+    ups = [int(m.group(1)) for m in re.finditer(r'raised to \d+ at frame (\d+)', out)]
+    check('it does not oscillate: few tries, further and further apart', 1 <= len(ups) <= 3 and (len(ups) < 3 or ups[2] - ups[1] > ups[1] - ups[0]), (ups, ev))
+    # off: nothing changes at the same slowdown
+    d = saves('ar4', 'scale 4\nauto_pause 0\nauto_res 0\n')
+    rc, out = run_host(d, ['--frames', '900', '--pace-test', '--synth-slow', '6'], timeout=150)
+    check('AUTO RESOLUTION NO: the scale never changes', not auto_res_events(out), auto_res_events(out))
+    # GAME SPEED x2: inactive
+    d = saves('ar5', 'scale 4\nauto_pause 0\nspeed 2\n')
+    rc, out = run_host(d, ['--frames', '900', '--pace-test', '--synth-slow', '6'], timeout=150)
+    check('GAME SPEED x2: inactive', not auto_res_events(out), auto_res_events(out))
+    # a live scale change (the menu's path): the picture changes size, the renderer is not started again
+    d = saves('ar6', 'scale 2\nauto_pause 0\nauto_res 0\n')
+    rc, out = run_host(d, ['--frames', '1850', '--pace-test', '--scale-at', '1000:6'], env_extra={'HORIZON_PLAY_DEBUG': '1'}, timeout=200)
+    check('a scale change in play: picture 1920x1344 afterwards, renderer not restarted',
+          'picture 1920x1344' in out and out.count('Hardware context reset') == 1, out[-300:])
+    print('  slowest frame per 120 over the run (ms):', [int(m.group(1)) for m in re.finditer(r'slowest (\d+) ms', out)])
+
+
+SECTIONS = [('volume', test_volume), ('autopause', test_autopause), ('autores', test_autores), ('screenshot', test_screenshot), ('diagnostics', test_diagnostics)]
 
 if __name__ == '__main__':
     for name, fn in SECTIONS:

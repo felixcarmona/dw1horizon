@@ -908,6 +908,7 @@ int overlay_pad_hit(float cx, float cy, float w, float x, float y) {
 
 int overlay_fps = -1;
 bool overlay_paused;
+Uint32 overlay_note_until;
 
 /* the frame rate, small, in the top left corner: "60 FPS" */
 static void draw_fps(int ww, int wh) {
@@ -989,5 +990,7 @@ void overlay_draw(int ww, int wh) {
     quad(I_WHITE, ww / 2.0f, wh / 2.0f, (float)ww, (float)wh, 0, 0.45f, ww, wh);
     overlay_string("PAUSED", ww / 2.0f, wh / 2.0f, 0.09f * s, ww * 0.9f, 1.2f, 1);
   }
+  if (overlay_note_until && SDL_GetTicks() < overlay_note_until && !menu_open)   /* AUTO RESOLUTION: a short line */
+    overlay_string("RESOLUTION LOWERED", ww / 2.0f, wh * 0.08f, 0.035f * (float)(ww < wh ? ww : wh), ww * 0.9f, 1.1f, 1);
   flush(ww, wh);
 }
