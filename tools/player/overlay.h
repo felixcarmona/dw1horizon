@@ -26,7 +26,7 @@ enum { I_TRI, I_CIRCLE, I_CROSS, I_SQUARE, I_UP, I_DOWN, I_LEFT, I_RIGHT, I_DPAD
        T_FAINT, T_LIGHT, T_SOLID, T_FULL, T_NEW_VERSION, T_AT_SITE, T_DOT, T_V, T_DOWNLOAD, T_LATER,
        T_KEYBOARD, T_RETROARCH, T_DUCKSTATION, T_EPSXE, T_CUSTOM,
        T_ASPECT, T_AUTO, T_R4_3, T_R16_9, T_R16_10, T_R18_9, T_R20_9, T_THIS_SCREEN, T_WIDE, T_NEXT_START,
-       T_UPDATE, T_WEBSITE, T_CANCEL, I_GLOW, I_COUNT };   /* T_D0 + n: the digit n, for the frame rate */
+       T_UPDATE, T_WEBSITE, T_CANCEL, T_AUTO_UPDATE, T_YES, T_NO, T_UPDATE_READY, I_GLOW, I_COUNT };   /* T_D0 + n: the digit n, for the frame rate */
 
 bool overlay_init(void);
 void overlay_event(const SDL_Event *e, int ww, int wh);
