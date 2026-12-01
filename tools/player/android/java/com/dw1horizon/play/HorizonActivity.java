@@ -290,6 +290,47 @@ public class HorizonActivity extends SDLActivity {
         }).start();
     }
 
+    // ---- a screenshot or a diagnostics file for the player: copied into Pictures or Documents (horizon_play.c calls
+    // exportFile; true when it is there). Android 10 and later need no permission; before that the storage one. ----
+    public boolean exportFile(String path, boolean picture, String name, String mime) {
+        try {
+            String base = picture ? Environment.DIRECTORY_PICTURES : Environment.DIRECTORY_DOCUMENTS;
+            if (Build.VERSION.SDK_INT < 29) {
+                if (checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) return false;
+                File dir = new File(Environment.getExternalStoragePublicDirectory(base), BACKUP_DIR);
+                dir.mkdirs();
+                File target = new File(dir, name);
+                try (InputStream in = new FileInputStream(path); OutputStream out = new FileOutputStream(target)) {
+                    copyAll(in, out);
+                }
+                android.media.MediaScannerConnection.scanFile(this, new String[] {target.getPath()}, new String[] {mime}, null);
+                return true;
+            }
+            ContentValues v = new ContentValues();
+            v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+            v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+            v.put(MediaStore.MediaColumns.RELATIVE_PATH, base + "/" + BACKUP_DIR);
+            Uri uri = getContentResolver().insert(
+                picture ? MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+                        : MediaStore.Files.getContentUri("external"), v);
+            if (uri == null) return false;
+            try (InputStream in = new FileInputStream(path); OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
+                copyAll(in, out);
+            }
+            return true;
+        } catch (Exception e) {
+            android.util.Log.w("HorizonPlay", "export " + name + ": " + e);
+            return false;
+        }
+    }
+
+    private static void copyAll(InputStream in, OutputStream out) throws java.io.IOException {
+        if (in == null || out == null) throw new java.io.IOException("no stream");
+        byte[] b = new byte[65536];
+        int n;
+        while ((n = in.read(b)) > 0) out.write(b, 0, n);
+    }
+
     private static void copy(InputStream in, OutputStream out) throws java.io.IOException {
         if (in == null || out == null) throw new java.io.IOException("no stream");
         byte[] b = new byte[65536];

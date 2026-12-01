@@ -227,6 +227,7 @@ def main():
             f.write('FILE "Disc.bin" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00\n')
         with open(os.path.join(d, 'saves', 'settings.txt'), 'w') as f:
             f.write(f'auto_update {auto}\n')
+            f.write('auto_pause 0\n')   # a bare X server has no window manager: the focus moves about, and a paused game takes no keys
         return d
 
     def start(d, extra=(), frames=None):

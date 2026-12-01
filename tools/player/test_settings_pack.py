@@ -98,6 +98,29 @@ def ppm_to_png(ppm, png):
     Image.frombytes('RGB', (w, h), px).save(png)
 
 
+def menu_script(card, start=300, step=12, then=()):
+    """--press script: opens the menu (SELECT+START), goes to SETTINGS (the 5th card with QUICK SAVES), then to the card-th
+    settings card (0 is the first) and presses A on it. then: more (button id) presses after that."""
+    ev = [(start, 2, 6), (start, 3, 6)]
+    f = start + 80
+    for _ in range(4):
+        ev.append((f, 5, 4)); f += step
+    ev.append((f + 10, 8, 4)); f += 40     # A: SETTINGS
+    for _ in range(card):
+        ev.append((f, 7, 4)); f += step
+    ev.append((f + 10, 8, 4)); f += 40     # A on the card
+    for b in then:
+        ev.append((f, b, 4)); f += 40
+    return ','.join('%d:%d:%d' % e for e in ev), f + 20
+
+
+def png_pixels(path):
+    from PIL import Image
+    im = Image.open(path)
+    im.load()
+    return im.size, im.mode, im.tobytes()
+
+
 def shot_keep(src, name):
     if shots:
         os.makedirs(shots, exist_ok=True)
@@ -183,7 +206,45 @@ def test_autopause():
     check('a lost focus leaves no resume snapshot', not os.path.exists(os.path.join(saves('pause2'), 'resume.state')))
 
 
-SECTIONS = [('volume', test_volume), ('autopause', test_autopause)]
+# ---- SCREENSHOT -----------------------------------------------------------------------------------------------------
+def test_screenshot():
+    print('SCREENSHOT')
+    import zlib
+    d = saves('shot1')
+    script, last = menu_script(6, start=100)
+    ppm = os.path.join(W, 'picture.ppm')
+    rc, out = run_host(d, ['--frames', str(last + 60), '--press', script, '--shot-ppm', ppm,
+                           '--screenshot', os.path.join(W, 'menu-after.ppm')])
+    m = re.search(r'screenshot: (\S+) \((\d+)x(\d+), (\d+) KB\)', out)
+    check('the SCREENSHOT card makes a screenshot', bool(m), out[-400:])
+    if not m:
+        return
+    path, w, h = m.group(1), int(m.group(2)), int(m.group(3))
+    check('it is in the Screenshots folder of the data folder', os.path.dirname(path) == os.path.join(d, 'Screenshots')
+          and re.fullmatch(r'horizon-\d{8}-\d{6}\.png', os.path.basename(path)), path)
+    (pw, ph), mode, px = png_pixels(path)
+    pw0, ph0, ref = read_ppm(ppm)
+    check('a valid PNG (read by Pillow), %dx%d RGB' % (pw, ph), (pw, ph) == (w, h) and mode == 'RGB' and (pw, ph) == (pw0, ph0))
+    check('its pixels are exactly the game picture (no menu, no overlay)', px == ref)
+    size = os.path.getsize(path)
+    print('  PNG %d bytes for %d raw (%.1f%%)' % (size, pw * ph * 3, 100.0 * size / (pw * ph * 3)))
+    lit = sum(1 for i in range(0, len(px), 3) if px[i] or px[i + 1] or px[i + 2])
+    check('the picture is not empty', lit > pw * ph // 20, lit)
+    check('it is compressed', size < pw * ph * 3 // 2, size)
+    shot_keep(path, 'screenshot-made.png')
+    shot_keep(os.path.join(W, 'menu-after.ppm'), 'screenshot-result-screen.png')
+    # a bigger picture (8x) must not take long or blow up
+    d = saves('shot8', 'scale 8\n')
+    t0 = time.time()
+    rc, out = run_host(d, ['--frames', str(last + 60), '--press', script], window='1280x960')
+    m = re.search(r'screenshot: (\S+) \((\d+)x(\d+), (\d+) KB\)', out)
+    check('at 8x resolution too (%s)' % (m and '%sx%s, %s KB' % m.group(2, 3, 4)), bool(m) and int(m.group(2)) > 2000)
+    if m:
+        (pw, ph), mode, _ = png_pixels(m.group(1))
+        check('and the PNG is valid', pw == int(m.group(2)))
+
+
+SECTIONS = [('volume', test_volume), ('autopause', test_autopause), ('screenshot', test_screenshot)]
 
 if __name__ == '__main__':
     for name, fn in SECTIONS:

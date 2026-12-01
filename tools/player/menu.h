@@ -37,6 +37,8 @@ void menu_update_failed(const char *msg, bool retry);   /* back to the notice wi
 void menu_back(void);                 /* Back / Escape */
 void menu_event(const SDL_Event *e, int ww, int wh);
 int menu_frame(uint16_t bits);        /* once a frame while open, with the buttons held: a MENU_ action */
+void menu_file_result(bool ok, const char *title, const char *l1, const char *l2, const char *l3);   /* a screenshot or a diagnostics
+                                         file was made (or not): this screen says where, until a press */
 void menu_result(int r);              /* an export or import ended: 1 done, 0 failed, -1 cancelled */
 bool menu_waiting_drop(void);         /* (desktop) waiting for a memory card file dropped on the window */
 void menu_draw(int ww, int wh);

@@ -37,7 +37,7 @@
 bool menu_open;
 
 enum { S_RESTORE, S_MAIN, S_PADCHECK, S_CARD, S_WAIT, S_DROP, S_RESULT, S_SETTINGS, S_SCALE, S_WIDE, S_TSIZE, S_TALPHA, S_UPDATE,
-       S_CONTROLS, S_LAYOUT, S_KEYS, S_PADKEYS, S_UPDATING, S_QS, S_QSACT, S_QSASK, S_QSMSG, S_SPEED, S_AUTOUPD, S_VOLUME, S_AUTOPAUSE };
+       S_CONTROLS, S_LAYOUT, S_KEYS, S_PADKEYS, S_UPDATING, S_QS, S_QSACT, S_QSASK, S_QSMSG, S_SPEED, S_AUTOUPD, S_VOLUME, S_AUTOPAUSE, S_FILEMSG };
 static int screen, focus, result_ok, touched = -3;
 static Uint32 result_at;
 static bool first;            /* the new install's card question: no way back, the game waits for an answer */
@@ -50,7 +50,7 @@ static int asked;   /* the button whose key was asked for last */   /* S_KEYS: a
 
 typedef struct { int icon, icon2, action, word; } Card;
 enum { A_CONTINUE = 100, A_CONTROLS, A_CARD, A_CHECK, A_NEW, A_SETTINGS, A_RESOLUTION, A_TSIZE, A_TALPHA, A_ASPECT,
-       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_SPEED, A_AUTOUPD, A_AUTO_YES, A_AUTO_NO, A_VOLUME, A_AUTOPAUSE, A_PRESET /* + KEYS_ */,
+       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_SPEED, A_AUTOUPD, A_AUTO_YES, A_AUTO_NO, A_VOLUME, A_AUTOPAUSE, A_SHOT, A_DIAG, A_PRESET /* + KEYS_ */,
        A_SCALE = 200 /* + N */, A_WIDE = 250 /* + WIDE_ */, A_SIZE = 300 /* + percent */, A_ALPHA = 500 /* + percent */, A_SPEEDX = 700 /* + 1, 2 or 4 */, A_VOLX = 900 /* + percent */, A_YN = 1100 /* + 2 * YN_ setting + 0 yes, 1 no */ };
 enum { YN_PAUSE };
 static const Card main_cards[] = {{I_PLAY, -1, A_CONTINUE, T_RESUME}, {I_GAMEPAD, I_KEYBOARD, A_CONTROLS, T_CONTROLS},
@@ -71,6 +71,13 @@ int menu_volume = 100;
 static const Card autopause_card = {I_PAUSE, -1, A_AUTOPAUSE, T_AUTO_PAUSE};
 static const Card autopause_cards[] = {{I_CHECK, -1, A_YN + 2 * YN_PAUSE, T_YES}, {I_FAIL, -1, A_YN + 2 * YN_PAUSE + 1, T_NO}};
 int menu_auto_pause = 1;
+/* SCREENSHOT and DIAGNOSTICS: one tap does it; the result screen (S_FILEMSG) says where the file went */
+static const Card shot_card = {I_CAMERA, -1, A_SHOT, T_SCREENSHOT};
+static const Card diag_card = {I_DIAG, -1, A_DIAG, T_DIAGNOSTICS};
+static bool file_ok;
+static char file_title[48], file_line[3][96];
+static Uint32 file_at;
+static int file_from = A_SHOT;   /* the card it came from */
 /* the yes/no settings' value, by YN_ */
 static int *yn_value(int which) { return which == YN_PAUSE ? &menu_auto_pause : NULL; }
 /* the aspect ratio's choices: the ratio as the card, the word under it what it is */
@@ -167,6 +174,8 @@ static const Card *cards(int *n) {
     if (updater) sc[k++] = autoupd_card;
     sc[k++] = volume_card;
     sc[k++] = autopause_card;
+    sc[k++] = shot_card;
+    //DIAG sc[k++] = diag_card;
     *n = k; return sc;
   }
   case S_AUTOUPD: *n = 2; return autoupd_cards;
@@ -288,12 +297,24 @@ void menu_back(void) {
   case S_QSACT: go(S_QS); break;
   case S_QSASK: go(S_QSACT); break;
   case S_QSMSG: qs_msg_at = 0; break;   /* menu_frame goes on from here */
+  case S_FILEMSG: go_focus(S_SETTINGS, file_from); break;
   }
 }
 
 void menu_result(int r) {
   if (r < 0) { go(card_screen); return; }
   result_ok = r > 0; result_at = SDL_GetTicks(); go(S_RESULT);
+}
+
+void menu_file_result(bool ok, const char *title, const char *l1, const char *l2, const char *l3) {
+  const char *src[4] = {title, l1, l2, l3};
+  for (int i = 0; i < 4; i++) {   /* the font has capitals only */
+    char *d = i ? file_line[i - 1] : file_title; size_t n = i ? sizeof file_line[0] : sizeof file_title, k = 0;
+    for (const char *c = src[i]; c && *c && k + 1 < n; c++) d[k++] = (char)SDL_toupper((unsigned char)*c);
+    d[k] = 0;
+  }
+  file_ok = ok; file_at = SDL_GetTicks();
+  go(S_FILEMSG);
 }
 
 void menu_qs_result(int qr) {
@@ -329,7 +350,7 @@ static void grid(int n, int ww, int wh, int *cols, float *size, float *top, floa
 /* whether n cards go in a grid instead of one row */
 static bool use_grid(int n, int ww, int wh) {
   float s = S(ww, wh), gap = 0.05f * s;
-  return n >= 6 && fminf(0.36f * s, (ww - gap * (n + 1)) / n) < 0.2f * s && screen != S_QSACT && screen != S_QSASK;
+  return n >= 6 && fminf(0.36f * s, (ww - gap * (n + 1)) / n) < 0.2f * s && screen == S_SETTINGS;
 }
 
 static void card_rect(int i, int n, int ww, int wh, float *cx, float *cy, float *w, float *h) {
@@ -474,6 +495,8 @@ static int act(int i) {
   case A_AUTOUPD: go(S_AUTOUPD); return MENU_NONE;
   case A_VOLUME: go(S_VOLUME); return MENU_NONE;
   case A_AUTOPAUSE: go(S_AUTOPAUSE); return MENU_NONE;
+  case A_SHOT: file_from = A_SHOT; return MENU_SCREENSHOT;
+  case A_DIAG: file_from = A_DIAG; return MENU_DIAG;
   case A_AUTO_YES: menu_auto_update = 1; return MENU_AUTOUPDATE;   /* the screen stays, its tick moves */
   case A_AUTO_NO: menu_auto_update = 0; return MENU_AUTOUPDATE;
   case MENU_TOUCH: close_menu(); return MENU_TOUCH;
@@ -593,6 +616,13 @@ int menu_frame(uint16_t bits) {
     return MENU_NONE;
   }
   if (screen == S_WAIT) return MENU_NONE;
+  if (screen == S_FILEMSG) {   /* waits for a press or a tap (the player reads where the file is) */
+    Uint32 t = SDL_GetTicks() - file_at;
+    if (fire_back) { fire_back = false; if (t > 300) go_focus(S_SETTINGS, file_from); }
+    if (fire) { fire = false; if (t > 300) go_focus(S_SETTINGS, file_from); }
+    if (edge && t > 300) go_focus(S_SETTINGS, file_from);
+    return MENU_NONE;
+  }
   if (screen == S_QSMSG) {   /* a good outcome shows a moment; a bad one waits for a press or a tap */
     bool bad = qs_msg == QR_NOT_NOW || qs_msg == QR_SAVE_FAILED || qs_msg == QR_LOAD_FAILED || qs_msg == QR_OLD || qs_msg == QR_BUSY;
     Uint32 t = SDL_GetTicks() - qs_msg_at;
@@ -821,6 +851,13 @@ void menu_draw(int ww, int wh) {
   if (screen == S_WAIT) return;
   if (screen == S_QS) { draw_qs(ww, wh); return; }
   if (screen == S_QSMSG) { draw_qs_msg(ww, wh); return; }
+  if (screen == S_FILEMSG) {
+    overlay_quad(file_ok ? I_CHECK : I_FAIL, ww / 2.0f, wh * 0.3f, 0.28f * s, 0.28f * s, 1, 1);
+    overlay_string(file_title, ww / 2.0f, wh * 0.3f + 0.22f * s, 0.045f * s, ww * 0.94f, 1.1f, 1);
+    for (int i = 0; i < 3; i++)
+      overlay_string(file_line[i], ww / 2.0f, wh * 0.3f + (0.31f + 0.06f * i) * s, 0.03f * s, ww * 0.94f, 0.9f, 1);
+    return;
+  }
   if (screen == S_QSACT || screen == S_QSASK) draw_qs_slot(ww, wh);
   if (screen == S_DROP) {   /* drop the memory card file on the window */
     overlay_quad(I_CARD, ww / 2.0f - 0.16f * s, wh * 0.5f, 0.3f * s, 0.3f * s, 1, 0.9f);

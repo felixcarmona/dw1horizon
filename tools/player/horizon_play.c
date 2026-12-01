@@ -34,6 +34,7 @@
 #include "controls.h"
 #include "menu.h"
 #include "quicksave.h"
+#include "zipw.h"
 #include "update.h"   /* the quick saves use its file helpers on every platform */
 #include <time.h>
 #ifdef __ANDROID__
@@ -160,6 +161,7 @@ static bool quit, paused;
 /* AUTO PAUSE: the window lost the focus (menu_auto_pause); kept apart from `paused` (the app sent away: the game is kept
  * for a resume) so that a lost focus never makes a resume snapshot or ends the run */
 static bool focus_paused;
+static const char *shot_ppm;     /* --shot-ppm FILE: the SCREENSHOT card also writes the picture it saved, raw (tests) */
 static const char *pause_shot;   /* --pause-shot FILE (tests) */
 static Uint32 fps_since; static int fps_frames;   /* the frame rate shown: since when, and how many frames */
 static int test_focus_lost_ms = -1, test_focus_gained_ms = -1;   /* --focus-test LOST_MS:GAINED_MS: synthetic focus events (tests) */
@@ -463,6 +465,106 @@ static void save_screenshot(const char *path) {
     fclose(f);
   }
   free(px);
+}
+
+/* ---- the picture as the player sees it, without the menu or any overlay: from the core's own frame (the same one the
+ * quick-save thumbnails use), upright, with the shape the screen gives it (the console's pixels are not square).
+ * RGB, top row first, malloc'ed (the caller frees it). ---- */
+static bool grab_picture(uint8_t **rgb_out, int *w_out, int *h_out) {
+  if (!have_frame || !frame_w || !frame_h) return false;
+  unsigned fw = frame_w, fh = frame_h;
+  uint8_t *px = malloc((size_t)fw * fh * 4);
+  if (!px) return false;
+  gl.BindFramebuffer(GL_READ_FRAMEBUFFER, frame_is_hw ? fbo : sw_fbo);
+  gl.PixelStorei(GL_PACK_ALIGNMENT, 4);
+  gl.ReadPixels(0, 0, (GLsizei)fw, (GLsizei)fh, GL_RGBA, GL_UNSIGNED_BYTE, px);
+  gl.BindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+  bool flip = frame_is_hw && hw.bottom_left_origin;
+  float aspect = av.geometry.aspect_ratio > 0 ? av.geometry.aspect_ratio : (float)fw / fh;
+  unsigned ow = (unsigned)(fh * aspect + 0.5f);
+  if (ow < fw * 99 / 100 || ow > fw * 101 / 100) { /* a different shape: stretched as the window stretches it */ } else ow = fw;
+  uint8_t *rgb = malloc((size_t)ow * fh * 3);
+  if (!rgb) { free(px); return false; }
+  for (unsigned y = 0; y < fh; y++) {
+    const uint8_t *row = px + (size_t)(flip ? fh - 1 - y : y) * fw * 4;
+    uint8_t *o = rgb + (size_t)y * ow * 3;
+    for (unsigned x = 0; x < ow; x++) {
+      if (ow == fw) { o[3 * x] = row[4 * x]; o[3 * x + 1] = row[4 * x + 1]; o[3 * x + 2] = row[4 * x + 2]; continue; }
+      float fx = ((float)x + 0.5f) * fw / ow - 0.5f; if (fx < 0) fx = 0;
+      unsigned x0 = (unsigned)fx, x1 = x0 + 1 < fw ? x0 + 1 : x0; float t = fx - x0;
+      for (int c = 0; c < 3; c++) o[3 * x + c] = (uint8_t)(row[4 * x0 + c] * (1 - t) + row[4 * x1 + c] * t + 0.5f);
+    }
+  }
+  free(px);
+  *rgb_out = rgb; *w_out = (int)ow; *h_out = (int)fh;
+  return true;
+}
+
+/* a file in the data folder's own sub-folder; the folder is made when it is not there */
+static bool write_file(const char *path, const void *data, size_t n) {
+  FILE *f = open_utf8(path, "wb");
+  if (!f) return false;
+  bool ok = fwrite(data, 1, n, f) == n;
+  return fclose(f) == 0 && ok;
+}
+
+/* where a file made for the player is also put outside the app's own folder (Android: Pictures or Documents through the
+ * media store; the desktop keeps it in the data folder). true: the extra copy exists. */
+static bool export_outside(const char *path, bool picture, const char *name, const char *mime) {
+#ifdef __ANDROID__
+  JNIEnv *env = (JNIEnv *)SDL_AndroidGetJNIEnv();
+  jobject act = (jobject)SDL_AndroidGetActivity();
+  jclass cls = (*env)->GetObjectClass(env, act);
+  jmethodID m = (*env)->GetMethodID(env, cls, "exportFile", "(Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;)Z");
+  bool ok = false;
+  if (m) {
+    jstring jp = (*env)->NewStringUTF(env, path), jn = (*env)->NewStringUTF(env, name), jm = (*env)->NewStringUTF(env, mime);
+    ok = (*env)->CallBooleanMethod(env, act, m, jp, (jboolean)picture, jn, jm) == JNI_TRUE;
+    (*env)->DeleteLocalRef(env, jp); (*env)->DeleteLocalRef(env, jn); (*env)->DeleteLocalRef(env, jm);
+  }
+  if ((*env)->ExceptionCheck(env)) { (*env)->ExceptionClear(env); ok = false; }
+  (*env)->DeleteLocalRef(env, cls); (*env)->DeleteLocalRef(env, act);
+  return ok;
+#else
+  (void)path; (void)picture; (void)name; (void)mime;
+  return false;
+#endif
+}
+
+/* "20261201-101500": the local time, for file names */
+static void stamp_now(char *out, size_t n) {
+  time_t now = time(NULL); struct tm tmv;
+#ifdef _WIN32
+  localtime_s(&tmv, &now);
+#else
+  localtime_r(&now, &tmv);
+#endif
+  strftime(out, n, "%Y%m%d-%H%M%S", &tmv);
+}
+
+/* MENU_SCREENSHOT: the picture as a PNG in the data folder's Screenshots folder (Android: and in Pictures) */
+static void do_screenshot(void) {
+  uint8_t *rgb = NULL, *png = NULL; int w = 0, h = 0;
+  char dir[1300], name[64], path[1500], l1[200], l2[200] = "", l3[200] = "";
+  if (!grab_picture(&rgb, &w, &h)) { menu_file_result(false, "NO PICTURE YET", "THE GAME HAS NOT DRAWN ANYTHING", "", ""); return; }
+  size_t n = zw_png_rgb(rgb, w, h, &png);
+  if (shot_ppm) { FILE *f = open_utf8(shot_ppm, "wb"); if (f) { fprintf(f, "P6 %d %d 255\n", w, h); fwrite(rgb, 3, (size_t)w * h, f); fclose(f); } }
+  free(rgb);
+  char st[32]; stamp_now(st, sizeof st);
+  snprintf(dir, sizeof dir, "%s/Screenshots", save_dir);
+  snprintf(name, sizeof name, "horizon-%s.png", st);
+  snprintf(path, sizeof path, "%s/%s", dir, name);
+  bool ok = n && upd_make_dir(dir) == 0 && write_file(path, png, n);
+  free(png);
+  if (!ok) { SDL_Log("screenshot: cannot write %s", path); menu_file_result(false, "COULD NOT SAVE", "THE SCREENSHOT WAS NOT WRITTEN", "", ""); return; }
+  SDL_Log("screenshot: %s (%dx%d, %u KB)", path, w, h, (unsigned)(n / 1024));
+  snprintf(l1, sizeof l1, "IN THE DATA FOLDER");
+  snprintf(l2, sizeof l2, "Screenshots/%s", name);
+  if (export_outside(path, true, name, "image/png")) snprintf(l3, sizeof l3, "ALSO IN PICTURES/Digimon World Horizon");
+#ifdef __ANDROID__
+  else snprintf(l3, sizeof l3, "NOT COPIED TO PICTURES");
+#endif
+  menu_file_result(true, "SCREENSHOT SAVED", l1, l2, l3);
 }
 
 /* The sound follows the screen. With a screen refresh near the console's (60 Hz against 59.82), the loop keeps the
@@ -1537,6 +1639,7 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--frames") && i + 1 < argc) run_frames = atoi(argv[++i]);
     else if (!strcmp(argv[i], "--press") && i + 1 < argc) press_script = argv[++i];
     else if (!strcmp(argv[i], "--focus-test") && i + 1 < argc) { if (sscanf(argv[++i], "%d:%d", &test_focus_lost_ms, &test_focus_gained_ms) < 1) test_focus_lost_ms = -1; }   /* (tests) */
+    else if (!strcmp(argv[i], "--shot-ppm") && i + 1 < argc) shot_ppm = argv[++i];   /* (tests) */
     else if (!strcmp(argv[i], "--pause-shot") && i + 1 < argc) pause_shot = argv[++i];   /* (tests) */
     else if (!strcmp(argv[i], "--speed") && i + 1 < argc) test_speed = atoi(argv[++i]);          /* (tests) */
     else if (!strcmp(argv[i], "--qs-script") && i + 1 < argc) qs_script = argv[++i];        /* (tests) */
@@ -1881,6 +1984,7 @@ int main(int argc, char **argv) {
           options_changed = true;
           settings_scale = menu_scale; settings_save();
         }
+        else if (a == MENU_SCREENSHOT) do_screenshot();
         else if (a == MENU_TOUCHPAD || a == MENU_SPEED || a == MENU_VOLUME || a == MENU_AUTOPAUSE) settings_save();
         else if (a == MENU_WIDE) { settings_wide = menu_wide; settings_save(); }   /* from the next start */
         else if (a == MENU_AUTOUPDATE) {
