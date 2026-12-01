@@ -154,3 +154,32 @@ first: video memory, sound memory, polygons), rankings, shared boss, AI-run team
 - **Every base and language must behave the same in a match**: text and names must not reach logic; covered by the
   phase 2 test.
 - **Many distinct Digimon on screen** (raids): unmeasured; not needed before raids.
+
+## Phase 0 results
+
+### 0.1 triage: can the battle code be built for WebAssembly? (2026-12-01, first pass)
+
+Method: the patched decomp tree of the main checkout (`build/decomp-int`, read-only snapshot; it may lag the patch
+series), the build image `dw-build` (clang 18 with the `wasm32` target; no `wasm-ld`, so objects only), flags
+`--target=wasm32 -c -O0 -fwrapv -fno-strict-aliasing -fsigned-char`, stub files for the headers the mod build generates
+(`lang_build.h`, `font_sel.h`, `partner_mmd_max.h`, `fps.h`). 17 files of the battle path
+(`btl/battle_*`, `main/btl.c`, `battle_tick`, `anim`, `map`, `map_collision`, `model`, `efe`, `math`, `utils*`, `aabb`,
+`graphics`, `particle`, `rng`).
+
+| Measured | Result |
+|---|---|
+| Functions left as assembly (`INCLUDE_ASM`) in the whole source tree | **none**: every game function is C |
+| Files that compile as they are | 8 of 17 (`battle_setup`, `battle_tick`, `map_collision`, `efe`, `math`, `aabb`, `particle`, `rng`) |
+| Failures that are not about the console | generated headers (`text/*`, `version_text.h`, the `FPS` value form), one undeclared function: build setup, no code change |
+| Failures that are about the console | inline MIPS assembly: the GTE macros of `inline_n.h` (`gte_ldv0/ldv3`, `gte_rtps/rtpt`, `gte_stsxy/stsxy3`, `gte_stszotz`) and `SetRotMatrix`/`SetTransMatrix`, in `battle_main` (3 uses), `btl` (3), `utils` (3), `graphics` (2) and above all `map.c` (23, the screen projection of the battle area) |
+| Fixed addresses written in the C | 3 (the heap limit before the battle overlay at `0x80052ae0`, in the effect code); the other matches are bit masks |
+| SDK libraries called from the battle path | `libgte` (about 22 functions: matrix apply/rotate/compose/transpose, `RotTransPers*`, `rsin`, `rcos`), a few `libgs` (`GsSetLsMatrix`, `GsGetLs`, `GsSetProjection`), and drawing, disc and sound calls to stub (`AddPrim`, `GsSortSprite`, `LoadImage`, `DrawSync`, `Cd*`, `Pad*`). In this tree the SDK exists only as assembly, so these need C versions |
+
+Reading: no assembly has to be decompiled, and the console-specific surface is bounded: **a bit-exact C version of the
+GTE (7 operations) plus about 22 `libgte` functions**, then empty stubs. The three structural questions of the plan
+(memory model, function pointers in RAM, stand-in surface) are still open: this pass compiled files one by one and did
+not link, so the list of unresolved symbols and the data layout questions are the next measurement.
+
+Still to do in 0.1: a bit-exact GTE and `libgte` in C, link with undefined symbols allowed (needs `wasm-ld`, not in the
+image), the address and function-pointer layer, then the tick-for-tick comparison against `battlecheck.py`.
+0.2 to 0.5 not started.
