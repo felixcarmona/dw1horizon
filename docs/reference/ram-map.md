@@ -22,7 +22,7 @@ lies below 0x80134C4C; above that is bss, which has no bytes in the file.
 | Partner | species at `0x801557A8`, stats at `0x801557E0` (Off, Def, Spd, Brn, techniques, HP/MP); care values in `PARTNER_PARA` `0x80138460` |
 | Triggers | 800 bits from `0x801BDFCD` (trigger n = bit n%8 of byte n/8) |
 | Pstats | 256 bytes from `0x801BE031`; only 0-34 are saved; pstat 1 = prosperity |
-| Player in control | `IS_SCRIPT_PAUSED` `0x80134FF4` = 1, `TAMER_STATE` `0x80134C91` = 0, `GAME_STATE` `0x80134F0A` = 0, `IS_IN_MENU` `0x80134EF0` = 0 |
+| Player in control | `IS_SCRIPT_PAUSED` `0x80134FF4` = 1, `TAMER_STATE` `0x80134C91` = 0, `GAME_STATE` `0x80134F0A` = 0, `IS_IN_MENU` `0x80134EF0` = 0 (also the test for the quick-save mailbox `MOD_QS`, which answers only then) |
 | Save | memory card block `BASLUS-01032DMR<n>`, two 0xF00-byte payloads with a checksum ([save-format.md](save-format.md)) |
 
 ## Core: states, counters, clock, menu ([core.md](core.md))

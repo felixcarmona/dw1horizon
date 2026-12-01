@@ -59,6 +59,7 @@ typedef void(APIENTRY *o_ActiveTexture)(GLenum);
 typedef void(APIENTRY *o_GenTextures)(GLsizei, GLuint *);
 typedef void(APIENTRY *o_BindTexture)(GLenum, GLuint);
 typedef void(APIENTRY *o_TexImage2D)(GLenum, GLint, GLint, GLsizei, GLsizei, GLint, GLenum, GLenum, const void *);
+typedef void(APIENTRY *o_TexSubImage2D)(GLenum, GLint, GLint, GLint, GLsizei, GLsizei, GLenum, GLenum, const void *);
 typedef void(APIENTRY *o_TexParameteri)(GLenum, GLenum, GLint);
 typedef void(APIENTRY *o_PixelStorei)(GLenum, GLint);
 typedef void(APIENTRY *o_ColorMask)(GLboolean, GLboolean, GLboolean, GLboolean);
@@ -73,7 +74,7 @@ static struct {
   o_EnableVertexAttribArray EnableVertexAttribArray; o_DrawArrays DrawArrays; o_Enable Enable; o_Disable Disable;
   o_IsEnabled IsEnabled; o_BlendFuncSeparate BlendFuncSeparate; o_BlendEquationSeparate BlendEquationSeparate;
   o_GetIntegerv GetIntegerv; o_ActiveTexture ActiveTexture; o_GenTextures GenTextures; o_BindTexture BindTexture;
-  o_TexImage2D TexImage2D; o_TexParameteri TexParameteri; o_PixelStorei PixelStorei; o_ColorMask ColorMask;
+  o_TexSubImage2D TexSubImage2D; o_TexImage2D TexImage2D; o_TexParameteri TexParameteri; o_PixelStorei PixelStorei; o_ColorMask ColorMask;
 } g;
 
 static GLuint program, vao, vbo, atlas;
@@ -81,7 +82,10 @@ static bool ready;
 
 /* ---- the atlas: 1024 x 2560, premultiplied RGBA ---- */
 #define AW 1024
-#define AH 2560
+#define AH 3072
+#define THUMB_W 256
+#define THUMB_H 192
+#define THUMB_Y0 (AH - 2 * THUMB_H)   /* 8 thumbnails: 4 across, 2 down, at the bottom */
 static uint8_t *pix;
 
 typedef struct { int x, y, w, h; } Cell;
@@ -98,16 +102,21 @@ static Cell cells[I_COUNT] = {
   [I_CHECK] = {0, 576, 160, 160}, [I_FAIL] = {160, 576, 160, 160}, [I_PENCIL] = {320, 576, 160, 160},
   [I_EXPORT] = {480, 576, 160, 160}, [I_IMPORT] = {640, 576, 160, 160}, [I_BACK] = {800, 576, 160, 160},
   [I_DROP] = {0, 736, 160, 160}, [I_GEAR] = {160, 736, 160, 160}, [I_SCREEN] = {320, 736, 160, 160},
+  [I_SAVE] = {608, 736, 160, 160},
   [I_GLOW] = {480, 736, 128, 128},   /* a soft white glow, fading to nothing at its edge */
   /* the words (T_): as wide as their letters x 56, packed in rows from y = 1024, set in draw_words */
 };
 
 #define I_PAD_BODY (I_COUNT + 128)
+#define I_THUMB0 (I_COUNT + 256)   /* + the slot: its thumbnail */
+static Cell thumb_cells[OVERLAY_THUMBS];
 #define WORD_SCALE 6   /* one font dot is 6 x 6 atlas pixels: letters 42 high */
 #ifndef HORIZON_VERSION
 #define HORIZON_VERSION "DEV"   /* build.py and build_apk.py give the release version (tools/version.py) */
 #endif
 static char version_word[40];   /* "V0.0.10", in capitals: the font has no small letters */
+/* the speed card's name, in one place (the owner may rename it) */
+#define LABEL_GAME_SPEED "GAME SPEED"
 static struct { int id; const char *s; } words[] = {
   {T_RESUME, "RESUME"}, {T_CONTROLS, "CONTROLS"}, {T_CARD, "MEMORY CARD"}, {T_QUIT, "QUIT"},
   {T_TOUCH, "TOUCH"}, {T_CONTROLLER, "CONTROLLER"}, {T_KEEP, "KEEP BUTTONS"}, {T_SET, "SET BUTTONS"},
@@ -127,6 +136,8 @@ static struct { int id; const char *s; } words[] = {
   {T_ASPECT, "ASPECT RATIO"}, {T_AUTO, "AUTO"}, {T_R4_3, "4:3"}, {T_R16_9, "16:9"}, {T_R16_10, "16:10"},
   {T_R18_9, "18:9"}, {T_R20_9, "20:9"}, {T_THIS_SCREEN, "THIS SCREEN"}, {T_WIDE, "WIDE"},
   {T_NEXT_START, "FROM THE NEXT START"},
+  {T_QUICK_SAVES, "QUICK SAVES"}, {T_LOAD, "LOAD"}, {T_SAVE, "SAVE"}, {T_DELETE, "DELETE"}, {T_YES, "YES"}, {T_NO, "NO"},
+  {T_GAME_SPEED, LABEL_GAME_SPEED}, {T_X1, "X1"}, {T_X2, "X2"}, {T_X4, "X4"}, {T_NORMAL, "NORMAL"}, {T_FAST, "FAST"}, {T_FASTER, "FASTER"},
 };
 static float word_w[I_COUNT];   /* the letters' width in atlas pixels */
 static Cell glyph_cells[128];   /* each character of the font alone */
@@ -261,6 +272,10 @@ static void draw_menu_pictures(void) {
     float bar[] = {20, 76, 140, 76, 5}; paint(c, sd_seg, bar, L, L, L, 0.6f);
     float v[] = {80, 14, 80, 110, 60, 90, 80, 110, 80, 110, 100, 90}; strokes(c, v, 3, 10, L, L, L); }
   { Cell c = cells[I_GEAR]; float o[] = {80, 80}; paint(c, sd_gear, o, L, L, L, 1); }
+  { Cell c = cells[I_SAVE];   /* a floppy disk */
+    float body[] = {80, 80, 54, 54, 9, 9}; paint(c, sd_rbox_line, body, L, L, L, 1);
+    float shutter[] = {88, 50, 26, 16, 2}; paint(c, sd_rbox, shutter, L, L, L, 1);
+    float label[] = {80, 112, 34, 20, 3, 7}; paint(c, sd_rbox_line, label, L, L, L, 1); }
   { Cell c = cells[I_SCREEN]; float o[] = {80, 70, 64, 44, 8, 9}; paint(c, sd_rbox_line, o, L, L, L, 1);
     float v[] = {80, 114, 80, 132, 52, 134, 108, 134}; strokes(c, v, 2, 9, L, L, L); }
 }
@@ -360,7 +375,7 @@ static void draw_words(void) {
     int n = (int)strlen(words[i].s), id = words[i].id, tw = n * 6 * WORD_SCALE;
     int w = (tw + 16 + 31) / 32 * 32;   /* the word and a margin, packed in rows */
     if (x + w > AW) { x = 0; y += 56; }   /* a word that does not fit starts the next row */
-    if (y + 56 > AH) { SDL_Log("overlay: no room for the word %s", words[i].s); break; }
+    if (y + 56 > THUMB_Y0) { SDL_Log("overlay: no room for the word %s", words[i].s); break; }
     Cell c = {x, y, w, 56};
     x += w;
     cells[id] = c;
@@ -378,8 +393,9 @@ static void draw_words(void) {
   }
   /* then the controller's body */
   pad_body = (Cell){0, y + 56, 640, 370};
-  if (pad_body.y + pad_body.h > AH) SDL_Log("overlay: no room for the controller");
+  if (pad_body.y + pad_body.h > THUMB_Y0) SDL_Log("overlay: no room for the controller");
   else draw_pad_body(pad_body);
+  SDL_Log("overlay: atlas rows used up to %d of %d (thumbnails from %d)", pad_body.y + pad_body.h, AH, THUMB_Y0);
 }
 
 static void text(Cell c, const char *s) {
@@ -457,7 +473,7 @@ bool overlay_init(void) {
   L(GenVertexArrays) L(BindVertexArray) L(GenBuffers) L(BindBuffer) L(BufferData) L(VertexAttribPointer)
   L(EnableVertexAttribArray) L(DrawArrays) L(Enable) L(Disable) L(IsEnabled) L(BlendFuncSeparate)
   L(BlendEquationSeparate) L(GetIntegerv) L(ActiveTexture) L(GenTextures) L(BindTexture) L(TexImage2D)
-  L(TexParameteri) L(PixelStorei) L(ColorMask)
+  L(TexParameteri) L(PixelStorei) L(ColorMask) L(TexSubImage2D)
 #undef L
 #ifdef HORIZON_GLES
   const char *head = "#version 300 es\nprecision mediump float;\n";
@@ -654,7 +670,9 @@ static int nverts, cur_w = 1, cur_h = 1;
 static void quad(int icon, float cx, float cy, float w, float h, float bright, float alpha, int ww, int wh) {
   if (nverts + 6 > MAX_QUADS * 6) return;
   /* past the pictures and words: a character alone (I_COUNT + its code), or the controller's body */
-  Cell c = icon == I_PAD_BODY ? pad_body : icon >= I_COUNT ? glyph_cells[(icon - I_COUNT) & 127] : cells[icon];
+  Cell c = icon >= I_THUMB0 ? thumb_cells[(icon - I_THUMB0) % OVERLAY_THUMBS] : icon == I_PAD_BODY ? pad_body
+           : icon >= I_COUNT ? glyph_cells[(icon - I_COUNT) & 127] : cells[icon];
+  if (c.w <= 0) return;
   float x0 = (cx - w / 2) / ww * 2 - 1, x1 = (cx + w / 2) / ww * 2 - 1;
   float y0 = 1 - (cy - h / 2) / wh * 2, y1 = 1 - (cy + h / 2) / wh * 2;
   float u0 = (c.x + 0.5f) / AW, u1 = (c.x + c.w - 0.5f) / AW, v0 = (c.y + 0.5f) / AH, v1 = (c.y + c.h - 0.5f) / AH;
@@ -722,6 +740,32 @@ static void draw_setup(int ww, int wh) {
   float bw = gap * (CONTROL_COUNT - 1);
   quad(I_WHITE, cx, wh * 0.87f, bw, 0.008f * s, 1, 0.15f, ww, wh);
   quad(I_WHITE, cx - bw / 2 + bw * remap_time_left / 2, wh * 0.87f, bw * remap_time_left, 0.008f * s, 1, 0.7f, ww, wh);
+}
+
+void overlay_set_thumb(int i, const uint8_t *rgb, int w, int h) {
+  if (!ready || i < 0 || i >= OVERLAY_THUMBS) return;
+  if (!rgb || w <= 0 || h <= 0 || w > THUMB_W || h > THUMB_H) { thumb_cells[i] = (Cell){0, 0, 0, 0}; return; }
+  Cell c = {(i % 4) * THUMB_W, THUMB_Y0 + (i / 4) * THUMB_H, w, h};
+  uint8_t *rgba = malloc((size_t)w * h * 4);
+  if (!rgba) return;
+  for (int k = 0; k < w * h; k++) { rgba[k * 4] = rgb[k * 3]; rgba[k * 4 + 1] = rgb[k * 3 + 1]; rgba[k * 4 + 2] = rgb[k * 3 + 2]; rgba[k * 4 + 3] = 255; }
+  GLint old_tex, old_unit;
+  g.GetIntegerv(GL_ACTIVE_TEXTURE, &old_unit); g.ActiveTexture(GL_TEXTURE0); g.GetIntegerv(GL_TEXTURE_BINDING_2D, &old_tex);
+  g.BindTexture(GL_TEXTURE_2D, atlas);
+  g.PixelStorei(GL_UNPACK_ALIGNMENT, 4);
+  g.TexSubImage2D(GL_TEXTURE_2D, 0, c.x, c.y, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+  g.BindTexture(GL_TEXTURE_2D, old_tex); g.ActiveTexture(old_unit);
+  free(rgba);
+  thumb_cells[i] = c;
+}
+
+bool overlay_has_thumb(int i) { return i >= 0 && i < OVERLAY_THUMBS && thumb_cells[i].w > 0; }
+
+void overlay_thumb(int i, float cx, float cy, float box_w, float box_h, float bright, float alpha) {
+  if (!overlay_has_thumb(i)) return;
+  Cell c = thumb_cells[i];
+  float k = fminf(box_w / c.w, box_h / c.h);
+  quad(I_THUMB0 + i, cx, cy, c.w * k, c.h * k, bright, alpha, cur_w, cur_h);
 }
 
 void overlay_quad(int icon, float cx, float cy, float w, float h, float bright, float alpha) {
