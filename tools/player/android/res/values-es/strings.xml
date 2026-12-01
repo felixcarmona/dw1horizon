@@ -36,4 +36,15 @@
     <string name="upd_retry">Reintentar</string>
     <string name="upd_install">Instalar</string>
     <string name="upd_back">Volver al juego</string>
+    <string name="upd_err_0">hecho</string>
+    <string name="upd_err_1">cancelado</string>
+    <string name="upd_err_2">no se pudo leer o escribir un archivo</string>
+    <string name="upd_err_3">un archivo descargado no coincide con su suma de comprobación</string>
+    <string name="upd_err_4">no se pudo aplicar el parche de la actualización</string>
+    <string name="upd_err_5">no hay espacio libre suficiente en el disco</string>
+    <string name="upd_err_6">no hay actualización para este disco</string>
+    <string name="upd_err_7">la lista de actualizaciones está dañada</string>
+    <string name="upd_err_8">la descarga falló</string>
+    <string name="upd_err_9">este sistema no puede actualizarse solo</string>
+    <string name="upd_err_10">el disco es demasiado grande para este sistema</string>
 </resources>

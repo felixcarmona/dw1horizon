@@ -102,7 +102,7 @@ to fit it to its own layout; once set, `joy device=` in `controls.txt` keeps its
 SDL GUID and it is not asked about again. A phone's tilt sensor is not taken for a joystick.
 
 **The menu:** SELECT and START pressed together, at any moment (neither reaches the game), the round button at the
-top of the touch pad, or on a computer Escape or a right click (F11 or Alt+Enter switch full screen). The game waits under it. It shows big pictures, each with a word in English under it (a 5x7 font drawn into the overlay's texture); a tap, the mouse
+top of the touch pad, or on a computer Escape or a right click (F11 or Alt+Enter switch full screen). The game waits under it. It shows big pictures, each with a word under it, in the language in use (see Languages below); a tap, the mouse
 or the pad's arrows with Cross, Circle or START choose, Triangle (or Escape) goes back:
 
 - ▶ back to the game.
@@ -336,6 +336,42 @@ that the player finds the disc with no argument, and uninstalls. The desktop pat
 button (`desktop.make`) that downloads the release's `Horizon-Play-Linux-x86_64.tar.gz` (attached by `player.yml`) and
 builds it. On Windows and Linux the Mac button writes `<disc>-Mac.zip` from the release's `Horizon-Play-macOS.zip`
 (`ditto --keepParent`); it cannot be signed there, so on the Mac the first open is right-click then Open.
+
+## Languages
+
+The menu and the overlays (settings, quick saves, the update notice and its errors, the controller screen, the
+pause and resolution notes) come in the nine languages of the game: English, Spanish, Brazilian Portuguese, French,
+German, Italian, Japanese, Catalan and Simplified Chinese. The language in use is, in this order:
+
+1. the choice in SETTINGS, LANGUAGE (AUTO, or one language written in its own name), kept as `language CODE` in
+   `settings.txt` (`auto`, `en`, `es`, `pt-br`, `fr`, `de`, `it`, `ja`, `ca`, `zh-hans`);
+2. the language the game is set to, read from the newest save on the memory card (the 8th byte of the options it keeps, docs/reference/save-format.md). A
+   language changed in the game's OPTIONS but not saved yet is not seen until the game saves;
+3. the system's language (the first of the user's preferred languages that is one of the nine);
+4. English.
+
+The texts are one table, `tools/player/lang_strings.def`, one row per text with the nine languages side by side;
+English is the reference, the short menu wording reuses the game's own terms, and a row written `S(` has one text for all of them. Rows starting `MB_` are the system's message boxes (the system draws those in its own font).
+Android's own screens (the launcher and the update screen) use `android/res/values*/strings.xml`, in the same nine
+languages, and follow the same choice in SETTINGS (otherwise Android's language).
+
+**Drawing:** the overlay has no pre-drawn words. Text is UTF-8 and every capital letter is made from the 5x7 dot font
+(the Latin-1 letters the languages need, the accents drawn over or under it) when the overlay starts, one cell per
+character, so a new language only needs its characters in the font. Japanese and Chinese characters are 12x12
+shapes from Fusion Pixel (SIL OFL 1.1, see THIRD-PARTY.md): the subsets the game already carries plus 12 characters
+only the menu needs, cut by `tools/player/gen_lang_glyphs.py` into `lang_glyphs.c` (only the characters the table
+uses). The overlay's texture is 1024 x 4096 (16 MB; a graphics chip that cannot make a 4096 texture cannot run it).
+A word wider than its card first narrows to 75 %, then breaks into two or three lines (after a space, or between
+Japanese and Chinese characters with the usual rules for punctuation), and a single long word narrows until it
+fits. Card pictures that are words (the language names, the volume levels) are never broken, only narrowed.
+
+**What is not translated:** the game itself (it has its own language option), file names and paths in the
+messages, the version number, and the text of an operating system error (`SDL_GetError`, a Java exception) when one
+is shown inside a message. Traditional Chinese systems get Simplified Chinese.
+
+**Tests:** `python3 tools/player/test_lang.py [horizon-play]` checks that every text exists in all nine languages, that
+the `%d`/`%s` fields agree, that every character is in the font and `lang_glyphs.c` is current, and (with the
+program) the choice order, the locale names and the memory card parsing (`horizon-play --lang-selftest`).
 
 ## Licences
 

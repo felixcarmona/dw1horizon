@@ -39,6 +39,9 @@ import java.util.Scanner;
  * of the old disc is touched until the new one has been checked, so a failure or a cancel leaves the game as it was.
  */
 public class UpdateActivity extends Activity {
+    @Override
+    protected void attachBaseContext(android.content.Context base) { super.attachBaseContext(LangChoice.wrap(base)); }
+
     private static final int UNKNOWN_SOURCES = 7;
     private static final String APK_MIME = "application/vnd.android.package-archive";
 
@@ -239,11 +242,11 @@ public class UpdateActivity extends Activity {
         String sha = Updater.sha1(disc.path, disc.off, disc.size);
         nativeWork = false;
         check();
-        if (Updater.failed(sha)) throw new Stop(getString(R.string.upd_failed, Updater.errorText(Updater.code(sha))));
+        if (Updater.failed(sha)) throw new Stop(getString(R.string.upd_failed, errText(Updater.code(sha))));
         String plan = Updater.plan(manifest, sha);
         if (Updater.failed(plan)) {
             int code = Updater.code(plan);
-            throw new Stop(code == Updater.NO_PATH ? getString(R.string.upd_no_path) : getString(R.string.upd_failed, Updater.errorText(code)));
+            throw new Stop(code == Updater.NO_PATH ? getString(R.string.upd_no_path) : getString(R.string.upd_failed, errText(code)));
         }
         String latest = "";
         java.util.ArrayList<Edge> edges = new java.util.ArrayList<Edge>();
@@ -296,7 +299,7 @@ public class UpdateActivity extends Activity {
                     last.delete();
                     if (previous != null) previous.delete();
                     check();
-                    throw new Stop(getString(R.string.upd_failed, Updater.errorText(rc)));
+                    throw new Stop(getString(R.string.upd_failed, errText(rc)));
                 }
                 if (previous != null) previous.delete();
                 previous = last;
@@ -310,7 +313,7 @@ public class UpdateActivity extends Activity {
             nativeWork = true;
             String h = Updater.sha1(last.getPath(), 0, -1);
             nativeWork = false;
-            if (!sha.equals(h)) { last.delete(); check(); throw new Stop(getString(R.string.upd_failed, Updater.errorText(Updater.BAD_HASH))); }
+            if (!sha.equals(h)) { last.delete(); check(); throw new Stop(getString(R.string.upd_failed, errText(Updater.BAD_HASH))); }
         }
         if (last != null) {   // the new disc replaces the old one in one step; the marker says the app should run it
             marker.delete();
@@ -363,6 +366,11 @@ public class UpdateActivity extends Activity {
         return d;
     }
 
+    /** The words for an UPD_ code in the language of the screen (upd_err_N); the program's own English if there are none. */
+    private String errText(int code) {
+        int id = getResources().getIdentifier("upd_err_" + code, "string", getPackageName());
+        return id != 0 ? getString(id) : Updater.errorText(code);
+    }
     private String installedVersion() { return installedVersion(this); }
     static String installedVersion(android.content.Context c) {
         try {
