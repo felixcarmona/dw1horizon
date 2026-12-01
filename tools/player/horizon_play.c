@@ -774,6 +774,19 @@ static bool android_new_version(char *out, size_t n) {
   return got;
 }
 
+/* HorizonActivity.updateReady / updatePercent: what BackgroundUpdate (Java) has downloaded of the newer release */
+static void android_bg_state(bool *ready, int *percent) {
+  JNIEnv *env = (JNIEnv *)SDL_AndroidGetJNIEnv();
+  jobject act = (jobject)SDL_AndroidGetActivity();
+  jclass cls = (*env)->GetObjectClass(env, act);
+  jfieldID r = (*env)->GetStaticFieldID(env, cls, "updateReady", "Z");
+  jfieldID p = (*env)->GetStaticFieldID(env, cls, "updatePercent", "I");
+  *ready = r ? (*env)->GetStaticBooleanField(env, cls, r) : false;
+  *percent = p ? (int)(*env)->GetStaticIntField(env, cls, p) : -1;
+  if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+  (*env)->DeleteLocalRef(env, cls); (*env)->DeleteLocalRef(env, act);
+}
+
 /* HorizonActivity.startUpdate: the update screen (UpdateActivity) takes over and this process ends */
 static void android_start_update(void) {
   JNIEnv *env = (JNIEnv *)SDL_AndroidGetJNIEnv();
@@ -1087,6 +1100,20 @@ static void bg_poll(bool started) {
   if (upd_bg_start(&src, update_disc, UPDATE_PLATFORM) == 0) SDL_Log("update: background download of %s starts", src.tag);
 }
 #endif
+
+/* the background download's state for the menu (READY, the percent): started it here (desktop) or by BackgroundUpdate (Java) */
+static void bg_ui(bool started) {
+#ifdef HORIZON_UPDATER
+  bg_poll(started); UpdBgStatus bs; upd_bg_status(&bs);
+  menu_set_update_state(bs.state == UB_READY, bs.state == UB_RUNNING && bs.total > 0 ? (int)(bs.done * 100 / bs.total) : -1);
+#elif defined(__ANDROID__)
+  (void)started; bool ready; int percent;
+  android_bg_state(&ready, &percent);
+  menu_set_update_state(ready, percent);
+#else
+  (void)started;
+#endif
+}
 
 /* --newver-selftest DIR SECONDS CHECK_EVERY: runs the popup logic as the main loop does for SECONDS, printing each popup;
  * a test rewrites DIR/horizon-update.txt meanwhile, to show a later check pops the screen again */
@@ -1436,10 +1463,7 @@ int main(int argc, char **argv) {
         if (k[SDL_SCANCODE_DOWN]) menu_bits |= 1u << RETRO_DEVICE_ID_JOYPAD_DOWN;
         if (k[SDL_SCANCODE_LEFT]) menu_bits |= 1u << RETRO_DEVICE_ID_JOYPAD_LEFT;
         if (k[SDL_SCANCODE_RIGHT]) menu_bits |= 1u << RETRO_DEVICE_ID_JOYPAD_RIGHT;
-#ifdef HORIZON_UPDATER
-        if (frame % 30 == 0) { UpdBgStatus bs; upd_bg_status(&bs);
-          menu_set_update_state(bs.state == UB_READY, bs.state == UB_RUNNING && bs.total > 0 ? (int)(bs.done * 100 / bs.total) : -1); }
-#endif
+        if (frame % 30 == 0) bg_ui(!booting);
         int a = menu_frame(menu_bits);
         if (a != MENU_NONE) SDL_Log("menu: action %d", a);
         if (a == MENU_QUIT) quit = true;
@@ -1514,10 +1538,7 @@ int main(int argc, char **argv) {
     core.run();
     frame++;
     if (!booting) game_started = true;
-#ifdef HORIZON_UPDATER
-    if (frame % 120 == 7) { bg_poll(!booting && !menu_open); UpdBgStatus bs; upd_bg_status(&bs);
-      menu_set_update_state(bs.state == UB_READY, bs.state == UB_RUNNING && bs.total > 0 ? (int)(bs.done * 100 / bs.total) : -1); }
-#endif
+    if (frame % 120 == 7) bg_ui(!booting);
     {   /* a newer release: see newver_poll */
       char tag[40];
       if (newver_poll(&newver, SDL_GetTicks(), !booting, !menu_open && remap_step < 0 && frame % 120 == 0, tag, sizeof tag)) {
