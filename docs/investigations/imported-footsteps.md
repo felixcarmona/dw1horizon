@@ -9,7 +9,7 @@ already exist in the pinned base imports, before the field overlays.
 Animation repair preserved the sound identity along with the contact events.
 
 The repair selects bank 1, effect 12 for Starmon, SuperStarmon, WarGreymon
-373 and BlackWarGreymon 404 through the existing `movement_sound` recipe.
+373, BlackWarGreymon 404 and Thundermon 252 through the existing `movement_sound` recipe.
 Field slots 2/3/4 and battle movement slots 27/35/36 change sound selection
 only. Event counts, contact ticks and animation programs stay intact.
 WarGreymon's run previously switched to effect 13; BlackWarGreymon's
@@ -203,7 +203,7 @@ can represent several strides and are not by themselves excessive.
 | 8 (P2) | 201 Lighdramon | 1:12, 1:13 | 48t/6, 16t/4, 14t/4 | Review contact cadence; preserve poses; short cue alone may not suffice |
 | 9 (P2) | 221 Salamon | 1:12 | 6t/4, 10t/4, 6t/3 | Review contact cadence; preserve poses; short cue alone may not suffice |
 | 10 (P2) | 234 Gatomon | 1:12 | 48t/16, 48t/12, 48t/48 | Review contact cadence; preserve poses; short cue alone may not suffice |
-| 11 (P2) | 252 Thundermon | 1:11, 1:16 | 16t/8, 20t/8, 20t/10 | Review contact cadence; preserve poses; short cue alone may not suffice |
+| 11 (P2) | 252 Thundermon | 1:11, 1:16 | 16t/8, 20t/8, 20t/10 (before its own gait) | Use SL 12; implemented. Its own gait already lands one event per boot at the contact ticks (walk 1,7,13,19 of 24; condition walk 1,11,21,31 of 40; run 1,6,11,16 of 20; battle 1,11 of 20), two per stride like native Mamemon, so only the cue changed |
 | 12 (P2) | 264 Raremon | 1:12 | 16t/2, 16t/2, 12t/2 | Review contact cadence; preserve poses; short cue alone may not suffice |
 | 13 (P2) | 276 Baihumon | 1:12 | 16t/4, 16t/4, 14t/4 | Review contact cadence; preserve poses; short cue alone may not suffice |
 | 14 (P2) | 284 Crabmon | 1:12 | 24t/12, 24t/8, 24t/16 | Review contact cadence; preserve poses; short cue alone may not suffice |
