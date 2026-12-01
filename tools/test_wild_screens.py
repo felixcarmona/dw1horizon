@@ -18,7 +18,7 @@ class WildScreens(unittest.TestCase):
         actual = {int(blocks[i]): blocks[i + 1] for i in range(1, len(blocks), 2)}
         self.assertEqual(set(actual), screens)
         for screen, body in actual.items():
-            self.assertEqual(re.findall(r'section\((\d+)\) replace \{ battle\(\); \}', body),
+            self.assertEqual(re.findall(r'section\((\d+)\) replace \{ (?:say\(w\d, text\("[\w.]+"\)\); )?battle\(\); \}', body),
                              list(map(str, range(5, 13))), screen)
             self.assertIn('section(51) replace {}', body)
             # Copy the donor enter event: preserve spawn odds and stable pickup IDs.
