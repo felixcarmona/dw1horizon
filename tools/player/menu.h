@@ -7,9 +7,11 @@
 /* what the menu asks the program to do */
 enum { MENU_NONE, MENU_QUIT, MENU_EXPORT, MENU_IMPORT, MENU_SETUP, MENU_TOUCH, MENU_PAD, MENU_SCALE, MENU_TOUCHPAD, MENU_WEBSITE,
        MENU_UPDATE_START, MENU_UPDATE_CANCEL, MENU_UPDATE_INSTALL, MENU_WIDE,
-       MENU_QS_OPEN, MENU_QS_SAVE, MENU_QS_LOAD, MENU_QS_DELETE, MENU_SPEED, MENU_AUTOUPDATE };
+       MENU_QS_OPEN, MENU_QS_SAVE, MENU_QS_LOAD, MENU_QS_DELETE, MENU_SPEED, MENU_AUTOUPDATE,
+       MENU_VOLUME, MENU_AUTOPAUSE, MENU_AUTORES, MENU_SCREENSHOT, MENU_DIAG };
 
 extern bool menu_open;
+extern int menu_volume;               /* MENU_VOLUME: the sound's level in percent (0 is muted) */
 extern int menu_speed;                /* MENU_SPEED: 1, 2 or 4 core frames per shown frame */
 extern int menu_scale;                /* MENU_SCALE: the resolution scale chosen */
 /* MENU_TOUCHPAD: overlay_touch_size or overlay_touch_alpha changed (overlay.h) */

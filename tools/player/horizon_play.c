@@ -468,7 +468,7 @@ static double audio_ratio = 1, audio_pos = -1;   /* audio_pos: the read position
 static int16_t audio_last[2];
 static bool audio_muted;   /* GAME SPEED x2 and x4 */
 static long long core_frames;   /* the console's frames run (a presented frame is 1, 2 or 4 of them) */
-static void audio_push(const int16_t *d, size_t frames) {
+static void audio_push_raw(const int16_t *d, size_t frames) {
   if (!audio_dev || booting || !frames || audio_muted) return;
   if (audio_ratio == 1) { SDL_QueueAudio(audio_dev, d, (Uint32)(frames * 4)); return; }
   static int16_t out[2048 * 2];
@@ -485,6 +485,23 @@ static void audio_push(const int16_t *d, size_t frames) {
   if (n) SDL_QueueAudio(audio_dev, out, (Uint32)(n * 4));
   audio_pos -= (double)frames;
   audio_last[0] = d[frames * 2 - 2]; audio_last[1] = d[frames * 2 - 1];
+}
+/* VOLUME: every sample is scaled, never dropped (at X1 the loop is paced by the sound queue, so a muted game must still
+ * queue its sound, as silence). Linear in amplitude: 50 percent is half the amplitude. 100 passes the core's buffer on. */
+static void audio_scale(int16_t *out, const int16_t *in, size_t samples, int percent) {
+  if (percent >= 100) { memcpy(out, in, samples * sizeof *in); return; }
+  if (percent < 0) percent = 0;
+  for (size_t i = 0; i < samples; i++) out[i] = (int16_t)((in[i] * percent) / 100);
+}
+static void audio_push(const int16_t *d, size_t frames) {
+  if (menu_volume >= 100) { audio_push_raw(d, frames); return; }
+  static int16_t scaled[1024 * 2];
+  while (frames) {
+    size_t n = frames > 1024 ? 1024 : frames;
+    audio_scale(scaled, d, n * 2, menu_volume);
+    audio_push_raw(scaled, n);
+    d += n * 2; frames -= n;
+  }
 }
 static void audio_sample(int16_t l, int16_t r) { int16_t s[2] = {l, r}; audio_push(s, 1); }
 static size_t audio_batch(const int16_t *d, size_t frames) { audio_push(d, frames); return frames; }
@@ -533,6 +550,7 @@ static void settings_load(void) {
     if (sscanf(line, "wide %15s", word) == 1)
       for (int i = 0; i < WIDE_CHOICES; i++) if (!strcmp(word, wide_names[i])) settings_wide = i;
     if (sscanf(line, "speed %d", &v) == 1 && (v == 1 || v == 2 || v == 4)) menu_speed = v;
+    if (sscanf(line, "volume %d", &v) == 1 && v >= 0 && v <= 100) menu_volume = (v + 12) / 25 * 25;
     if (sscanf(line, "auto_update %d", &v) == 1 && (v == 0 || v == 1)) settings_autoupdate = v;
     if (sscanf(line, "touch_size %d", &v) == 1 && v >= 50 && v <= 150) overlay_touch_size = v;
     if (sscanf(line, "touch_opacity %d", &v) == 1 && v >= 10 && v <= 100) overlay_touch_alpha = v;
@@ -547,6 +565,7 @@ static void settings_save(void) {
   if (settings_scale) fprintf(f, "scale %d\n", settings_scale);
   fprintf(f, "wide %s\n", wide_names[settings_wide]);
   fprintf(f, "speed %d\n", menu_speed);
+  fprintf(f, "volume %d\n", menu_volume);
   fprintf(f, "touch_size %d\ntouch_opacity %d\n", overlay_touch_size, overlay_touch_alpha);
   fprintf(f, "auto_update %d\n", settings_autoupdate);
   fclose(f);
@@ -1433,7 +1452,25 @@ static int newver_selftest(const char *dir, int seconds, int every) {
   return 0;
 }
 
+/* --audio-selftest: the volume's scaling, exactly (tools/player/test_settings_pack.py) */
+static int audio_selftest(void) {
+  int16_t in[8] = {0, 1000, -1000, 32767, -32768, 12345, -12345, 1}, out[8];
+  int fail = 0;
+  static const int levels[] = {0, 25, 50, 75, 100};
+  for (size_t k = 0; k < sizeof levels / sizeof *levels; k++) {
+    audio_scale(out, in, 8, levels[k]);
+    for (int i = 0; i < 8; i++) {
+      int want = levels[k] >= 100 ? in[i] : (in[i] * levels[k]) / 100;
+      if (out[i] != want) { printf("FAIL level %d sample %d: %d, wanted %d\n", levels[k], i, out[i], want); fail++; }
+    }
+    printf("level %d: %d %d %d %d\n", levels[k], out[1], out[2], out[3], out[4]);
+  }
+  printf(fail ? "audio-selftest: FAILED\n" : "audio-selftest: all ok\n");
+  return fail != 0;
+}
+
 int main(int argc, char **argv) {
+  if (argc == 2 && !strcmp(argv[1], "--audio-selftest")) return audio_selftest();
   if (argc == 3 && !strcmp(argv[1], "--quicksave-selftest")) return qs_selftest(argv[2]);
   if (argc == 4 && !strcmp(argv[1], "--unpack")) return unpack_setup(argv[2], argv[3]);
 #ifdef HORIZON_UPDATER
@@ -1793,7 +1830,7 @@ int main(int argc, char **argv) {
           options_changed = true;
           settings_scale = menu_scale; settings_save();
         }
-        else if (a == MENU_TOUCHPAD || a == MENU_SPEED) settings_save();
+        else if (a == MENU_TOUCHPAD || a == MENU_SPEED || a == MENU_VOLUME) settings_save();
         else if (a == MENU_WIDE) { settings_wide = menu_wide; settings_save(); }   /* from the next start */
         else if (a == MENU_AUTOUPDATE) {
           settings_autoupdate = menu_auto_update; settings_save();

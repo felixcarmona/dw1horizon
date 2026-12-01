@@ -103,6 +103,7 @@ static Cell cells[I_COUNT] = {
   [I_EXPORT] = {480, 576, 160, 160}, [I_IMPORT] = {640, 576, 160, 160}, [I_BACK] = {800, 576, 160, 160},
   [I_DROP] = {0, 736, 160, 160}, [I_GEAR] = {160, 736, 160, 160}, [I_SCREEN] = {320, 736, 160, 160},
   [I_SAVE] = {608, 736, 160, 160},
+  [I_VOLUME] = {0, 896, 128, 128}, [I_CAMERA] = {128, 896, 128, 128}, [I_PAUSE] = {256, 896, 128, 128}, [I_DIAG] = {384, 896, 128, 128},
   [I_GLOW] = {480, 736, 128, 128},   /* a soft white glow, fading to nothing at its edge */
   /* the words (T_): as wide as their letters x 56, packed in rows from y = 1024, set in draw_words */
 };
@@ -138,6 +139,8 @@ static struct { int id; const char *s; } words[] = {
   {T_R18_9, "18:9"}, {T_R20_9, "20:9"}, {T_THIS_SCREEN, "THIS SCREEN"}, {T_WIDE, "WIDE"},
   {T_NEXT_START, "FROM THE NEXT START"},
   {T_QUICK_SAVES, "QUICK SAVES"}, {T_LOAD, "LOAD"}, {T_SAVE, "SAVE"}, {T_DELETE, "DELETE"}, {T_YES, "YES"}, {T_NO, "NO"},
+  {T_VOLUME, "VOLUME"}, {T_MUTE, "MUTE"}, {T_PERCENT, "PERCENT"}, {T_V25, "25"}, {T_V50, "50"}, {T_V75, "75"}, {T_V100, "100"},
+  {T_AUTO_PAUSE, "AUTO PAUSE"}, {T_AUTO_RESOLUTION, "AUTO RESOLUTION"}, {T_SCREENSHOT, "SCREENSHOT"}, {T_DIAGNOSTICS, "DIAGNOSTICS"},
   {T_GAME_SPEED, LABEL_GAME_SPEED}, {T_X1, "X1"}, {T_X2, "X2"}, {T_X4, "X4"}, {T_NORMAL, "NORMAL"}, {T_FAST, "FAST"}, {T_FASTER, "FASTER"},
 };
 static float word_w[I_COUNT];   /* the letters' width in atlas pixels */
@@ -277,6 +280,18 @@ static void draw_menu_pictures(void) {
     float body[] = {80, 80, 54, 54, 9, 9}; paint(c, sd_rbox_line, body, L, L, L, 1);
     float shutter[] = {88, 50, 26, 16, 2}; paint(c, sd_rbox, shutter, L, L, L, 1);
     float label[] = {80, 112, 34, 20, 3, 7}; paint(c, sd_rbox_line, label, L, L, L, 1); }
+  { Cell c = cells[I_VOLUME];   /* a loudspeaker with two waves */
+    float body[] = {26, 64, 12, 18, 3}; paint(c, sd_rbox, body, L, L, L, 1);
+    float cone[] = {4, 34, 46, 70, 22, 70, 106, 34, 82}; paint(c, sd_poly_fill, cone, L, L, L, 1);
+    float w1[] = {66, 64, 22, 7, 3.1415927f, 2.19f}, w2[] = {66, 64, 40, 7, 3.1415927f, 2.34f}; paint(c, sd_arc, w1, L, L, L, 1); paint(c, sd_arc, w2, L, L, L, 1); }
+  { Cell c = cells[I_CAMERA];
+    float body[] = {64, 70, 50, 34, 9, 8}; paint(c, sd_rbox_line, body, L, L, L, 1);
+    float top[] = {64, 32, 16, 7, 3}; paint(c, sd_rbox, top, L, L, L, 1);
+    float lens[] = {64, 70, 18, 8}; paint(c, sd_ring, lens, L, L, L, 1); }
+  { Cell c = cells[I_PAUSE]; float a[] = {42, 64, 15, 40, 5}, b[] = {86, 64, 15, 40, 5}; paint(c, sd_rbox, a, L, L, L, 1); paint(c, sd_rbox, b, L, L, L, 1); }
+  { Cell c = cells[I_DIAG];   /* a sheet with lines of text */
+    float page[] = {64, 64, 38, 52, 6, 8}; paint(c, sd_rbox_line, page, L, L, L, 1);
+    float v[] = {44, 40, 84, 40, 44, 58, 84, 58, 44, 76, 84, 76, 44, 94, 66, 94}; strokes(c, v, 4, 7, L, L, L); }
   { Cell c = cells[I_SCREEN]; float o[] = {80, 70, 64, 44, 8, 9}; paint(c, sd_rbox_line, o, L, L, L, 1);
     float v[] = {80, 114, 80, 132, 52, 134, 108, 134}; strokes(c, v, 2, 9, L, L, L); }
 }
