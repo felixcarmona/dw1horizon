@@ -481,7 +481,6 @@
   "what-the-island-forgot.561c7077": "jijimons-house-205.py:32 what_the_city_remembers: jijimon (Jijimon) says",
   "what-the-island-forgot.921a9a21": "restaurant-215.py:10 talk: kiwimon (Kiwimon) says",
   "what-the-island-forgot.c0ecb400": "secret-item-shop.py:10 talk: phantomon (Phantomon) says",
-  "what-the-island-forgot.aaa0baf4": "cold-store.py:10 talk: mammothmon (Mammothmon) says",
   "what-the-island-forgot.a5b98940": "container-house.py:12 talk: starmon (Starmon) says, page 1 of 2",
   "what-the-island-forgot.159540c9": "container-house.py:12 talk: starmon (Starmon) says, page 2 of 2",
   "what-the-island-forgot.10b9857a": "container-house.py:17 talk: bearmon (Bearmon) says",
@@ -989,7 +988,6 @@
  "what-the-island-forgot.561c7077": "想起的事，越来越多……呵呵。八十年来，老夫从没这么清醒过。",
  "what-the-island-forgot.921a9a21": "数码蛋兽的蛋，全岛最好。我当然知道，全都吃过了。",
  "what-the-island-forgot.c0ecb400": "原主已经不再需要这些。嘘……这里，可不只有清单上那些货。",
- "what-the-island-forgot.aaa0baf4": "冰是我背来的。这里的东西，都是这周捕到、摘到，冷藏着的。",
  "what-the-island-forgot.a5b98940": "圆窗是我们自己画的。透过它，几乎能看见我掉下来的地方。",
  "what-the-island-forgot.159540c9": "只要里面有人等你，一个箱子，也就成了家。",
  "what-the-island-forgot.10b9857a": "我记得自己的名字，记得那些山。每天早上，我都大声念一遍，免得再忘。",
@@ -1451,5 +1449,6 @@
  "what-the-island-forgot.bfb197e1": "依我看，又饿又迷路。",
  "what-the-island-forgot.99d89b29": "给它{item Item.MoldyMeat}",
  "what-the-island-forgot.5e19d354": "不给？那就带{item Item.MoldyMeat}再来。我就在这里。说过了，我不走。",
- "what-the-island-forgot.5cf29abe": "我为了一份{item Item.MoldyMeat}而来，却为了厨房留下。现在我做菜。当然，每样都得先尝一口。"
+ "what-the-island-forgot.5cf29abe": "我为了一份{item Item.MoldyMeat}而来，却为了厨房留下。现在我做菜。当然，每样都得先尝一口。",
+ "what-the-island-forgot.96f89316": "冰是我背来的。这里的鱼，都是这周捕到的，冷藏着。"
 }

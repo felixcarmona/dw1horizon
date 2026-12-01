@@ -482,7 +482,6 @@
   "what-the-island-forgot.561c7077": "jijimons-house-205.py:32 what_the_city_remembers: jijimon (Jijimon) says",
   "what-the-island-forgot.921a9a21": "restaurant-215.py:10 talk: kiwimon (Kiwimon) says",
   "what-the-island-forgot.c0ecb400": "secret-item-shop.py:10 talk: phantomon (Phantomon) says",
-  "what-the-island-forgot.aaa0baf4": "cold-store.py:10 talk: mammothmon (Mammothmon) says",
   "what-the-island-forgot.a5b98940": "container-house.py:12 talk: starmon (Starmon) says, page 1 of 2",
   "what-the-island-forgot.159540c9": "container-house.py:12 talk: starmon (Starmon) says, page 2 of 2",
   "what-the-island-forgot.10b9857a": "container-house.py:17 talk: bearmon (Bearmon) says",
@@ -513,7 +512,8 @@
   "what-the-island-forgot.bfb197e1": "shellmon.py:39 kiwimon_missing: shellmon (Shellmon155) says, page 3 of 3",
   "what-the-island-forgot.99d89b29": "kiwimon.py:13 talk: option yes of the tamer's menu",
   "what-the-island-forgot.5e19d354": "kiwimon.py:18 talk: kiwimon (Kiwimon) says",
-  "what-the-island-forgot.5cf29abe": "restaurant-214.py:10 talk: kiwimon (Kiwimon) says"
+  "what-the-island-forgot.5cf29abe": "restaurant-214.py:10 talk: kiwimon (Kiwimon) says",
+  "what-the-island-forgot.96f89316": "district/cold-store.py talk: Mammothmon"
  },
  "city.join": "{species} joined the city!",
  "what-the-island-forgot.bbe10652": "{color 7}Jijimon {color 1}",
@@ -996,7 +996,6 @@
  "what-the-island-forgot.561c7077": "So much is coming back... Ho ho. I haven't felt this clear-headed in eighty years.",
  "what-the-island-forgot.921a9a21": "Digitamamon's eggs are the best on the island. I would know. I have eaten all of them.",
  "what-the-island-forgot.c0ecb400": "Their owners no longer need these. Psst... not everything here is on the list.",
- "what-the-island-forgot.aaa0baf4": "I carried the ice in on my back. Everything here was caught or picked this week and kept cold.",
  "what-the-island-forgot.a5b98940": "We painted the round window ourselves. From it I can almost see where I fell from.",
  "what-the-island-forgot.159540c9": "A box is a house once somebody waits for you in it.",
  "what-the-island-forgot.10b9857a": "I remember my name, I remember the hills. Every morning I say both out loud, just in case.",
@@ -1458,5 +1457,6 @@
  "what-the-island-forgot.bfb197e1": "Hungry and lost, if you ask me.",
  "what-the-island-forgot.99d89b29": "Give it a {item Item.MoldyMeat}",
  "what-the-island-forgot.5e19d354": "No? Then come back with a {item Item.MoldyMeat}. I'll be here. I told you, I'm not moving.",
- "what-the-island-forgot.5cf29abe": "I came for one {item Item.MoldyMeat} and stayed for the kitchen. Now I cook. I taste everything first, of course."
+ "what-the-island-forgot.5cf29abe": "I came for one {item Item.MoldyMeat} and stayed for the kitchen. Now I cook. I taste everything first, of course.",
+ "what-the-island-forgot.96f89316": "I carried the ice in on my back. Every fish here was caught this week and kept cold."
 }

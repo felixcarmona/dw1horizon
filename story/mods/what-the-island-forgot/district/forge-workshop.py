@@ -1,5 +1,6 @@
-# 362, the Forge: Candlemon, relit in the Lava Cave, keeps the fire and sells the disks and chips it forges. Triceramon pushes
-# the Forge's rock (its model and Digmon's do not fit the Stone Yard together).
+# 362, the Forge: Candlemon, relit in the Lava Cave, keeps the fire and sells the disks it forges. Triceramon pushes
+# the Forge's rock (its model and Digmon's do not fit the Stone Yard together). The stock is shared: Candlemon's regular disks
+# alone, the super disks added once Triceramon is here, and either of them opens the shop.
 from dw import *
 from ..state import new_challenger, CH_CANDLEMON, CH_TRICERAMON
 
@@ -20,9 +21,16 @@ def challenger_out():
 @candlemon.on_talk
 def talk():
     say("In the Lava Cave I nearly went out. Here I burn all day and make things that make you stronger.")
-    shop(Item.OffDisk, Item.DefDisk, Item.HispeedDsk, Item.OffChip, Item.DefChip)
+    if recruited(Species.Triceramon):
+        shop(Item.OffDisk, Item.DefDisk, Item.HispeedDsk, Item.SOffDisk, Item.SDefDisk, Item.SSpeedDisk)
+        return
+    shop(Item.OffDisk, Item.DefDisk, Item.HispeedDsk)
 
 
 @triceramon.on_talk
 def talk():
     say("It goes there.", "...Good rock. Good city.")
+    if recruited(Species.Candlemon):
+        shop(Item.OffDisk, Item.DefDisk, Item.HispeedDsk, Item.SOffDisk, Item.SDefDisk, Item.SSpeedDisk)
+        return
+    shop(Item.SOffDisk, Item.SDefDisk, Item.SSpeedDisk)

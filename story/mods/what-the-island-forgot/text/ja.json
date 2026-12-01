@@ -481,7 +481,6 @@
  "what-the-island-forgot.561c7077": "どんどん思い出す...ほっほ。頭がこんなにすっきりするのは80年ぶりじゃ。",
  "what-the-island-forgot.921a9a21": "デジタマモンのタマゴは島でいちばんだ。ぜんぶ食べたから知っている。",
  "what-the-island-forgot.c0ecb400": "持ち主にはもう要らない品だ。シーッ...リストにない物もあるぞ。",
- "what-the-island-forgot.aaa0baf4": "氷はこの背中で運んだ。ここの品はみな今週のもので、冷やしてある。",
  "what-the-island-forgot.a5b98940": "丸い窓はオレたちでぬった。落ちてきた空がそこから見えそうだ。",
  "what-the-island-forgot.159540c9": "待っていてくれる誰かがいれば、箱だって家になるよ。",
  "what-the-island-forgot.10b9857a": "名前もおかも覚えている。忘れないように、毎朝声に出して言うんだ。",
@@ -946,5 +945,6 @@
  "what-the-island-forgot.bfb197e1": "腹ぺこで迷子、ってところだね。",
  "what-the-island-forgot.99d89b29": "{item Item.MoldyMeat}をあげる",
  "what-the-island-forgot.5e19d354": "ない？じゃあ{item Item.MoldyMeat}を持ってこい。ここにいる。動かないと言っただろ。",
- "what-the-island-forgot.5cf29abe": "{item Item.MoldyMeat}につられて来て、台所に住みついた。今は料理番さ。味見はもちろんオレが先だ。"
+ "what-the-island-forgot.5cf29abe": "{item Item.MoldyMeat}につられて来て、台所に住みついた。今は料理番さ。味見はもちろんオレが先だ。",
+ "what-the-island-forgot.96f89316": "氷はこの背中で運んだ。ここのさかなは、みな今週とれたもので、冷やしてある。"
 }
