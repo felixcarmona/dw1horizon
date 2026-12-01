@@ -1,6 +1,6 @@
 # Lower File City (script 163, its 24 screens share one cast): the game's residents here who go out as challengers after the ending.
 from dw import *
-from dw.base.file_city_180 import city_180, betamon, elecmon, kunemon, ogremon, shellmon, bakemon, megadramon
+from dw.base.file_city_180 import city_180, city_181, betamon, elecmon, kunemon, ogremon, shellmon, bakemon, megadramon
 from ..state import challenger, CH_ELECMON, CH_KUNEMON, CH_OGREMON, CH_SHELLMON, CH_BAKEMON, CH_MEGADRAMON
 
 
@@ -24,8 +24,9 @@ def challenger_out_residents():
 
 # The Betamon and Coelamon shop with both here: Recovery, MP Floppy, Meat, Various and Autopilot (the base also sold Med
 # Recovery). One of them alone keeps the base's three items. Same lines as the base's (the counter and Betamon's talk),
-# only for the case where the shop opens, the intro lines having been said.
-@city_180.on_use(1, when=recruited(Species.Betamon) and recruited(Species.Coelamon) and betamon_shop_met.coelamon_joined
+# only for the case where the shop opens, the intro lines having been said. Script 163 serves screens 180-203; the counter
+# (use trigger 1) exists from 181 on, so the handler hangs on city_181 (the same section 81 for every screen).
+@city_181.on_use(1, when=recruited(Species.Betamon) and recruited(Species.Coelamon) and betamon_shop_met.coelamon_joined
                           and not recruited(Species.Patamon) and not recruited(Species.Biyomon)
                           and not recruited(Species.Unimon) and not recruited(Species.Monochromon))
 def small_shop_counter():
