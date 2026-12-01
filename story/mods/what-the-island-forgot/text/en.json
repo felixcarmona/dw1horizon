@@ -513,7 +513,14 @@
   "what-the-island-forgot.99d89b29": "kiwimon.py:13 talk: option yes of the tamer's menu",
   "what-the-island-forgot.5e19d354": "kiwimon.py:18 talk: kiwimon (Kiwimon) says",
   "what-the-island-forgot.5cf29abe": "restaurant-214.py:10 talk: kiwimon (Kiwimon) says",
-  "what-the-island-forgot.96f89316": "district/cold-store.py talk: Mammothmon"
+  "what-the-island-forgot.96f89316": "district/cold-store.py talk: Mammothmon",
+  "what-the-island-forgot.5c97263f": "secret-item-shop.py:11 talk: phantomon (Phantomon) says",
+  "what-the-island-forgot.3e94d55d": "secret-item-shop.py:13 talk: phantomon (Phantomon) says",
+  "what-the-island-forgot.05851edb": "secret-item-shop.py:15 talk: phantomon (Phantomon) says",
+  "what-the-island-forgot.8a479f98": "secret-item-shop.py:17 talk: phantomon (Phantomon) says",
+  "what-the-island-forgot.e2708765": "shellmon.py:48 hawkmon_ledge: shellmon says",
+  "what-the-island-forgot.68d26f4c": "shellmon.py:49 hawkmon_ledge: shellmon says",
+  "what-the-island-forgot.b596dd26": "shellmon.py:50 hawkmon_ledge: shellmon says"
  },
  "city.join": "{species} joined the city!",
  "what-the-island-forgot.bbe10652": "{color 7}Jijimon {color 1}",
@@ -1458,5 +1465,12 @@
  "what-the-island-forgot.99d89b29": "Give it a {item Item.MoldyMeat}",
  "what-the-island-forgot.5e19d354": "No? Then come back with a {item Item.MoldyMeat}. I'll be here. I told you, I'm not moving.",
  "what-the-island-forgot.5cf29abe": "I came for one {item Item.MoldyMeat} and stayed for the kitchen. Now I cook. I taste everything first, of course.",
- "what-the-island-forgot.96f89316": "I carried the ice in on my back. Every fish here was caught this week and kept cold."
+ "what-the-island-forgot.96f89316": "I carried the ice in on my back. Every fish here was caught this week and kept cold.",
+ "what-the-island-forgot.5c97263f": "Your partner has more than ten days left. A long road.",
+ "what-the-island-forgot.3e94d55d": "Your partner has between five and ten days left.",
+ "what-the-island-forgot.05851edb": "Your partner has only a few days left. Make them count.",
+ "what-the-island-forgot.8a479f98": "Your partner has less than two days left. I will see you both soon.",
+ "what-the-island-forgot.e2708765": "Extra, extra! Shell News! \"A lone lookout on the canyon ledge!\"",
+ "what-the-island-forgot.68d26f4c": "Ever since Birdramon moved to the city, a small bird sits on the ledge at the canyon's entrance, watching everything.",
+ "what-the-island-forgot.b596dd26": "Nobody has asked it what it sees yet. Go on, ask!"
 }
