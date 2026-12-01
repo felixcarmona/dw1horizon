@@ -12,20 +12,25 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class PickerAssets(unittest.TestCase):
     def test_flag_runs_reproduce_every_pixel_including_china(self):
-        palettes, offsets, runs = flags.tables()
-        self.assertEqual(len(offsets), 10)
-        self.assertEqual(len(flags.payload('palette')), 10 * 16)
+        # Decode the shipped bytes the way modRenderLanguagePicker does: the run start in
+        # the low ten bits of MOD_FLAG_OFFSET, the colour window start above them.
+        pool = flags.payload('palette')
+        pool = struct.unpack(f'<{len(pool) // 4}I', pool)
+        offsets = struct.unpack('<10H', flags.payload('offset'))
+        runs = flags.payload('runs')
+        self.assertLess(len(pool), 10 * 4)
+        starts = [o & 1023 for o in offsets]
         for language in range(10):
-            cursor = offsets[language]
+            cursor, window = starts[language], offsets[language] >> 10
             for y in range(16):
                 row = []
                 while len(row) < 24:
                     run = runs[cursor]
                     cursor += 1
                     self.assertGreater(run & 31, 0)
-                    row += [palettes[language][run >> 5]] * (run & 31)
+                    row += [pool[window + (run >> 5)]] * (run & 31)
                 self.assertEqual(row, [flags.pixel(language, x, y) for x in range(24)])
-            self.assertEqual(cursor, offsets[language + 1] if language < 9 else len(runs))
+            self.assertEqual(cursor, starts[language + 1] if language < 9 else len(runs))
         self.assertEqual(set(flags.pixel(8, x, y) for x in range(24) for y in range(16)),
                          {0xda2430, 0xffd23a})
         # Indonesia: red over white, eight rows each
