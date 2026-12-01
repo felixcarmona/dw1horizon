@@ -854,6 +854,8 @@ is changed by this pass.
 | SkullSatamon | Megaton Punch, Buster Dive, Prominence Beam, idle | 30 / 30 / 30 / 10 |
 | Gargoylemon | Megaton Punch, Tremar, Insect Plague, idle | 30 / 30 / 30 / 10 |
 
+Counter is the one exception to the table: it is the only wild source for learning the technique, so GIAS00:3 and GIAS01:3 (NiseDrimogemon, slot 48) and GIAS03:1 and GIAS08:0 (ShimaUnimon, slot 47) carry it in place of Rock Throw, Stone Skin and Megalo Spark. It is reactive and never enters the lottery.
+
 Weights are lottery weights, not a rotation or a guaranteed maximum streak.
 They are base weights: the existing AI adds a group-move bonus while another
 enemy lives, suppresses unaffordable/unusable moves and favors available buffs
