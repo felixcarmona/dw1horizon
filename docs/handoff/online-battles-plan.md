@@ -481,3 +481,19 @@ Three more variants of the first fight, changed in the state (the same poke on t
 200, partner MP set to 0. Result: 158, 158 and 298 ticks match on every column, and the two fights that end do so on the
 tick where the reference stops (the lower HP ends the fight 2 ticks earlier than the unchanged one, so the poke changes the
 fight and the wasm follows it). This is the nearest thing to "other fights" available without playing to a new state.
+
+### Phase 0.5, wazero cost (2026-12-01)
+
+The combat module (`b2.wasm`, 2.2 MB, 197 imports stubbed) loaded in wazero 1.12 (compiler backend), instances
+created in one process, each touching about 2.3 MB:
+
+| instances | create + touch | resident memory |
+|---|---|---|
+| 10 | 79 ms | 79 MB (30 MB base) |
+| 200 | 1.0 s | 1.0 GB |
+| 1000 | 5.3 s | 5.0 GB |
+
+- One-off compile 0.6 s (share the compiled module). Each instance takes about 5 ms and about 5 MB resident, linear.
+  The 2 GB of linear memory is virtual only: wazero commits lazily, so 1000 instances reserve 2 TB of address space
+  and only the touched pages count.
+- Not measured: tick speed in wazero (needs the harness imports ported to Go; node gave about 1 ms per tick at -O0).
