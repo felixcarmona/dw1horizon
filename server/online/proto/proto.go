@@ -1,0 +1,104 @@
+// Package proto is the wire format between the player and the online server.
+//
+// A frame is one binary WebSocket message: version byte, type byte, request id
+// (u16, 0 for events), then the fields of the type. Strings and byte slices are
+// a u16 length and the bytes. The format is versioned: a frame with another
+// version byte is refused.
+package proto
+
+import (
+	"encoding/binary"
+	"errors"
+)
+
+const Version = 1
+
+// Message types. Client to server: 1-63. Server to client: 64-127.
+const (
+	THello      = 1 // client version string, install key (16 bytes)
+	TCreateRoom = 2 // -
+	TJoinRoom   = 3 // room code
+	TLeaveRoom  = 4 // -
+
+	TWelcome     = 64 // user id string
+	TReject      = 65 // reason code (u8), text
+	TRoomCreated = 66 // room code
+	TRoomState   = 67 // room code, member count (u8), then each member id; sent on every change (event, req 0, or the reply to a join)
+	TError       = 68 // error code (u8), text; the reply to a failed command
+	TLeftRoom    = 69 // reply to a leave
+)
+
+// Reject and error codes.
+const (
+	RejectVersion = 1 // client too old; the text is the minimum version
+	ErrNoHello    = 10
+	ErrNoRoom     = 11
+	ErrRoomFull   = 12
+	ErrInRoom     = 13
+	ErrNotInRoom  = 14
+	ErrBadFrame   = 15
+)
+
+type Frame struct {
+	Type uint8
+	Req  uint16
+	Body []byte
+}
+
+var ErrFrame = errors.New("bad frame")
+
+func (f Frame) Encode() []byte {
+	b := make([]byte, 0, 4+len(f.Body))
+	b = append(b, Version, f.Type)
+	b = binary.BigEndian.AppendUint16(b, f.Req)
+	return append(b, f.Body...)
+}
+
+func Decode(b []byte) (Frame, error) {
+	if len(b) < 4 || b[0] != Version {
+		return Frame{}, ErrFrame
+	}
+	return Frame{Type: b[1], Req: binary.BigEndian.Uint16(b[2:4]), Body: b[4:]}, nil
+}
+
+// Writer builds a body.
+type Writer struct{ B []byte }
+
+func (w *Writer) U8(v uint8) *Writer { w.B = append(w.B, v); return w }
+func (w *Writer) Bytes(v []byte) *Writer {
+	w.B = binary.BigEndian.AppendUint16(w.B, uint16(len(v)))
+	w.B = append(w.B, v...)
+	return w
+}
+func (w *Writer) Str(v string) *Writer { return w.Bytes([]byte(v)) }
+
+// Reader reads a body; the first error sticks and every later read returns zero values.
+type Reader struct {
+	B   []byte
+	Err error
+}
+
+func (r *Reader) U8() uint8 {
+	if r.Err != nil || len(r.B) < 1 {
+		r.Err = ErrFrame
+		return 0
+	}
+	v := r.B[0]
+	r.B = r.B[1:]
+	return v
+}
+func (r *Reader) Bytes() []byte {
+	if r.Err != nil || len(r.B) < 2 {
+		r.Err = ErrFrame
+		return nil
+	}
+	n := int(binary.BigEndian.Uint16(r.B))
+	if len(r.B) < 2+n {
+		r.Err = ErrFrame
+		return nil
+	}
+	v := r.B[2 : 2+n]
+	r.B = r.B[2+n:]
+	return v
+}
+func (r *Reader) Str() string { return string(r.Bytes()) }

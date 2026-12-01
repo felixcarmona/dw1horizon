@@ -509,3 +509,12 @@ opening (46 ticks) ends at tick 47 in Go, the same tick as in node and in the em
 - 1000 games started in parallel: 4.8 s wall, 5.1 GB.
 - Not done: a new fight with another species or attacks. It needs a new emulator state reached by playing, and the
   other states on the machine come from other builds and cannot be compared with this exe.
+
+### Phase 1, first pieces (2026-12-01)
+
+`server/online/` (own Go module, `go test -race ./...` passes): wire format, hub (identity from an install key, version
+gate with a `dev` switch for staging, rooms with a 5-letter code, room-state events, leave on disconnect), WebSocket
+handler and `online-server` command, and a `referee` package that runs a fight in wazero (the 46-tick fight ends where
+the emulator says, twice from one module). Test: two WebSocket clients meet in a room, one disconnects and the other
+sees it. Still open in Phase 1: the player side (queues in Horizon Play, reconnect), the game-side dispatcher and entry,
+TLS/deploy, and the source fixes for the table and `void f(void)` adapters.
