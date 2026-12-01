@@ -62,6 +62,8 @@ type Game struct {
 	mod                api.Module
 	post, finished, tk api.Function
 	pad                uint32
+	pages              []uint32
+	posted             bool
 	Tick               int
 	Done               bool
 }
@@ -76,7 +78,9 @@ func (m *Module) New(ctx context.Context, img []byte) (*Game, error) {
 		return nil, err
 	}
 	mem := mod.Memory()
+	var pages []uint32
 	for o := 0; o+4100 <= len(img); o += 4100 {
+		pages = append(pages, binary.LittleEndian.Uint32(img[o:]))
 		if !mem.Write(binary.LittleEndian.Uint32(img[o:]), img[o+4:o+4100]) {
 			return nil, fmt.Errorf("image page %d outside memory", o/4100)
 		}
@@ -89,25 +93,37 @@ func (m *Module) New(ctx context.Context, img []byte) (*Game, error) {
 		return nil, err
 	}
 	return &Game{mod: mod, post: mod.ExportedFunction("hw_post"), finished: mod.ExportedFunction("hw_finished"),
-		tk: mod.ExportedFunction("hw_tick"), pad: uint32(g.Get())}, nil
+		tk: mod.ExportedFunction("hw_tick"), pad: uint32(g.Get()), pages: pages}, nil
 }
 
-// Step runs one logic tick with the given pad word. It returns true while the fight goes on.
-func (g *Game) Step(ctx context.Context, pad uint32) (bool, error) {
+// Finished runs the second half of the last tick (the harness's hw_post) once and says whether the
+// fight is over; the next Step does not repeat it.
+func (g *Game) Finished(ctx context.Context) (bool, error) {
 	if g.Done {
-		return false, nil
+		return true, nil
 	}
-	if _, err := g.post.Call(ctx); err != nil {
+	if !g.posted {
+		if _, err := g.post.Call(ctx); err != nil {
+			return false, err
+		}
+		g.posted = true
+		f, err := g.finished.Call(ctx)
+		if err != nil {
+			return false, err
+		}
+		g.Done = f[0] != 0
+	}
+	return g.Done, nil
+}
+
+// Step runs one logic tick with the given pad word. It returns false, without running a tick,
+// when the fight is over.
+func (g *Game) Step(ctx context.Context, pad uint32) (bool, error) {
+	done, err := g.Finished(ctx)
+	if err != nil || done {
 		return false, err
 	}
-	f, err := g.finished.Call(ctx)
-	if err != nil {
-		return false, err
-	}
-	if f[0] != 0 {
-		g.Done = true
-		return false, nil
-	}
+	g.posted = false
 	g.mod.Memory().WriteUint32Le(g.pad, pad)
 	if _, err := g.tk.Call(ctx); err != nil {
 		return false, err
@@ -117,3 +133,54 @@ func (g *Game) Step(ctx context.Context, pad uint32) (bool, error) {
 }
 
 func (g *Game) Close(ctx context.Context) error { return g.mod.Close(ctx) }
+
+// Fight adapts a Game to the match package's Referee. The module has one pad (the partner's), so
+// fighter 0's pad drives it until the module takes one per fighter.
+type Fight struct {
+	G    *Game
+	Ctx  context.Context
+	img  []byte
+	last uint32
+}
+
+func (m *Module) NewFight(ctx context.Context, img []byte) (*Fight, error) {
+	g, err := m.New(ctx, img)
+	if err != nil {
+		return nil, err
+	}
+	return &Fight{G: g, Ctx: ctx, img: img}, nil
+}
+
+func (f *Fight) Step(pads []uint32) (bool, error) {
+	var p uint32
+	if len(pads) > 0 {
+		p = pads[0]
+	}
+	ok, err := f.G.Step(f.Ctx, p)
+	if err != nil {
+		return true, err
+	}
+	f.last = f.G.hash()
+	if !ok {
+		return true, nil
+	}
+	return f.G.Finished(f.Ctx)
+}
+
+func (f *Fight) Hash() uint32 { return f.last }
+
+// Winner is not known yet: the module does not report who is ahead. Draw.
+func (f *Fight) Winner() int { return -1 }
+
+// hash covers the pages the start image wrote (the game's globals and heap), FNV-1a.
+func (g *Game) hash() uint32 {
+	h := uint32(2166136261)
+	mem := g.mod.Memory()
+	for _, o := range g.pages {
+		b, _ := mem.Read(o, 4096)
+		for _, c := range b {
+			h = (h ^ uint32(c)) * 16777619
+		}
+	}
+	return h
+}

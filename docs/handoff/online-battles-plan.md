@@ -518,3 +518,14 @@ handler and `online-server` command, and a `referee` package that runs a fight i
 the emulator says, twice from one module). Test: two WebSocket clients meet in a room, one disconnects and the other
 sees it. Still open in Phase 1: the player side (queues in Horizon Play, reconnect), the game-side dispatcher and entry,
 TLS/deploy, and the source fixes for the table and `void f(void)` adapters.
+
+### Phase 3/4 server side (2026-12-01)
+
+`server/online/match` and the hub's match start: the server closes ticks on its clock and broadcasts each tick's pad
+words (clients never wait on each other; a late order counts from the next tick), keeps a hash history and answers a
+client's mismatching hash with `TDesync`, handles surrender, leaving the room (= surrender), time limit, disconnect with
+a grace period (pad reads 0, then forfeit) and reconnect with the same install key. A test plays the 46-tick fight
+between two WebSocket clients with the real module as referee and gets 46 ticks and a KO.
+Known gaps: the module has one pad (fighter 0's), `Winner()` is a draw until the module reports who is ahead, the hash
+covers module memory while clients will hash their own combat state (the two must be defined together with the game
+overlay), and state correction after a desync is not built (needs the flat state block of Phase 2).

@@ -1,6 +1,7 @@
 package hub
 
 import (
+	"sync"
 	"testing"
 
 	"dw1horizon/online/proto"
@@ -8,12 +9,19 @@ import (
 
 type client struct {
 	s   *Session
+	mu  sync.Mutex
 	got []proto.Frame
+}
+
+func (c *client) snapshot() []proto.Frame {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return append([]proto.Frame(nil), c.got...)
 }
 
 func (h *Hub) client() *client {
 	c := &client{}
-	c.s = h.NewSession(func(b []byte) { f, _ := proto.Decode(b); c.got = append(c.got, f) })
+	c.s = h.NewSession(func(b []byte) { f, _ := proto.Decode(b); c.mu.Lock(); c.got = append(c.got, f); c.mu.Unlock() })
 	return c
 }
 

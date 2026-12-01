@@ -19,6 +19,10 @@ const (
 	TCreateRoom = 2 // -
 	TJoinRoom   = 3 // room code
 	TLeaveRoom  = 4 // -
+	TStartMatch = 5 // - (the room's first member, when the room is full)
+	TOrder      = 6 // pad word (u32): this fighter's controller from now on (a state, not an event)
+	THash       = 7 // tick (u32), hash of the client's combat state at that tick (u32)
+	TSurrender  = 8 // -
 
 	TWelcome     = 64 // user id string
 	TReject      = 65 // reason code (u8), text
@@ -26,6 +30,11 @@ const (
 	TRoomState   = 67 // room code, member count (u8), then each member id; sent on every change (event, req 0, or the reply to a join)
 	TError       = 68 // error code (u8), text; the reply to a failed command
 	TLeftRoom    = 69 // reply to a leave
+
+	TMatchStart = 70 // your fighter index (u8), fighters (u8), ticks per second (u8)
+	TTick       = 71 // tick (u32), fighters (u8), one pad word (u32) each: the server closed this tick; every client runs it
+	TDesync     = 72 // tick (u32), the server's hash (u32): the client's hash for that tick differed
+	TResult     = 73 // winner (u8, 255 = draw), reason (u8, Reason*)
 )
 
 // Reject and error codes.
@@ -37,6 +46,18 @@ const (
 	ErrInRoom     = 13
 	ErrNotInRoom  = 14
 	ErrBadFrame   = 15
+	ErrNotFull    = 16
+	ErrNotOwner   = 17
+	ErrNoMatch    = 18
+	ErrInMatch    = 19
+)
+
+// Result reasons.
+const (
+	ReasonKO         = 0
+	ReasonSurrender  = 1
+	ReasonDisconnect = 2
+	ReasonTimeLimit  = 3
 )
 
 type Frame struct {
@@ -65,6 +86,10 @@ func Decode(b []byte) (Frame, error) {
 type Writer struct{ B []byte }
 
 func (w *Writer) U8(v uint8) *Writer { w.B = append(w.B, v); return w }
+func (w *Writer) U32(v uint32) *Writer {
+	w.B = binary.BigEndian.AppendUint32(w.B, v)
+	return w
+}
 func (w *Writer) Bytes(v []byte) *Writer {
 	w.B = binary.BigEndian.AppendUint16(w.B, uint16(len(v)))
 	w.B = append(w.B, v...)
@@ -85,6 +110,15 @@ func (r *Reader) U8() uint8 {
 	}
 	v := r.B[0]
 	r.B = r.B[1:]
+	return v
+}
+func (r *Reader) U32() uint32 {
+	if r.Err != nil || len(r.B) < 4 {
+		r.Err = ErrFrame
+		return 0
+	}
+	v := binary.BigEndian.Uint32(r.B)
+	r.B = r.B[4:]
 	return v
 }
 func (r *Reader) Bytes() []byte {

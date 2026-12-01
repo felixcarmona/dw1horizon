@@ -11,3 +11,10 @@ Go module, not part of the game build. See `docs/handoff/online-battles-plan.md`
   `tools/online/wasm_triage/` makes (`DW_WASM_DIR`, default `/tmp/wasm-triage`) and skips without them.
 
 `go test -race ./...` from this folder.
+
+- `match/`: one fight on the server. The caller's clock closes ticks; each fighter's latest pad word is applied;
+  every client gets `TTick` (tick number and all pads); a late order is used from the next tick, nobody waits.
+  Client hashes are compared with the server's history (`TDesync`); surrender, time limit, disconnect with a grace
+  period and reconnect with the same install key are handled; `TResult` carries winner and reason.
+  The hub starts it (`TStartMatch` from the room's first member when the room is full) and runs the clock.
+- Test `ws/match_test.go` plays the 46-tick fight between two WebSocket clients with the real module as referee.

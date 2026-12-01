@@ -1,0 +1,152 @@
+package match
+
+import (
+	"testing"
+
+	"dw1horizon/online/proto"
+)
+
+type fakeRef struct {
+	sum   uint32
+	endAt int
+	steps int
+	win   int
+}
+
+func (r *fakeRef) Step(p []uint32) (bool, error) {
+	r.steps++
+	for _, v := range p {
+		r.sum = r.sum*31 + v
+	}
+	return r.endAt > 0 && r.steps >= r.endAt, nil
+}
+func (r *fakeRef) Hash() uint32 { return r.sum }
+func (r *fakeRef) Winner() int  { return r.win }
+
+type rec struct{ got []proto.Frame }
+
+func (r *rec) send(b []byte)     { f, _ := proto.Decode(b); r.got = append(r.got, f) }
+func (r *rec) last() proto.Frame { return r.got[len(r.got)-1] }
+
+func setup(cfg Config, ref Referee) (*Match, *rec, *rec) {
+	a, b := &rec{}, &rec{}
+	m := New(cfg, ref, []func([]byte){a.send, b.send})
+	m.Start()
+	return m, a, b
+}
+
+func result(f proto.Frame) (int, int) {
+	r := &proto.Reader{B: f.Body}
+	return int(r.U8()), int(r.U8())
+}
+
+func TestStartAndTicks(t *testing.T) {
+	m, a, b := setup(Config{}, &fakeRef{})
+	r := &proto.Reader{B: b.got[0].Body}
+	if b.got[0].Type != proto.TMatchStart || r.U8() != 1 || r.U8() != 2 || r.U8() != 20 {
+		t.Fatal("start")
+	}
+	m.Order(0, 0x40)
+	m.Order(1, 0x80)
+	m.Tick()
+	r = &proto.Reader{B: a.last().Body}
+	if a.last().Type != proto.TTick || r.U32() != 1 || r.U8() != 2 || r.U32() != 0x40 || r.U32() != 0x80 {
+		t.Fatal("tick frame")
+	}
+	if len(a.got) != len(b.got) {
+		t.Fatal("both clients get every tick")
+	}
+	m.Order(0, 0) // a late/changed order applies from the next tick, never to a closed one
+	m.Tick()
+	if (&proto.Reader{B: a.got[1].Body}).U32() != 1 || m.TickNumber() != 2 {
+		t.Fatal("order of closed tick")
+	}
+}
+
+func TestKO(t *testing.T) {
+	m, a, _ := setup(Config{}, &fakeRef{endAt: 3, win: 1})
+	for i := 0; i < 3; i++ {
+		if m.Tick() != (i == 2) {
+			t.Fatal("ends on the third tick", i)
+		}
+	}
+	if w, why := result(a.last()); a.last().Type != proto.TResult || w != 1 || why != proto.ReasonKO {
+		t.Fatal(w, why)
+	}
+	if !m.Tick() {
+		t.Fatal("stays over")
+	}
+}
+
+func TestTimeLimitDrawAndSurrender(t *testing.T) {
+	m, a, _ := setup(Config{TimeLimitTicks: 5}, &fakeRef{win: -1})
+	for !m.Tick() {
+	}
+	if w, why := result(a.last()); w != 255 || why != proto.ReasonTimeLimit || m.TickNumber() != 5 {
+		t.Fatal(w, why)
+	}
+	m, a, _ = setup(Config{}, &fakeRef{})
+	m.Tick()
+	m.Surrender(1)
+	m.Tick()
+	if w, why := result(a.last()); w != 0 || why != proto.ReasonSurrender {
+		t.Fatal(w, why)
+	}
+}
+
+func TestDisconnectGraceAndReconnect(t *testing.T) {
+	m, a, b := setup(Config{DisconnectTicks: 3}, &fakeRef{})
+	m.Order(1, 0x40)
+	m.Tick()
+	m.Disconnected(1)
+	n := len(b.got)
+	m.Tick()
+	if len(b.got) != n {
+		t.Fatal("a gone client gets nothing")
+	}
+	if (&proto.Reader{B: a.last().Body}).U32() != 2 {
+		t.Fatal("a still plays")
+	}
+	r := &proto.Reader{B: a.last().Body}
+	r.U32()
+	r.U8()
+	r.U32()
+	if r.U32() != 0 {
+		t.Fatal("a gone fighter's pad reads 0")
+	}
+	b2 := &rec{}
+	m.Reconnected(1, b2.send)
+	if b2.got[0].Type != proto.TMatchStart {
+		t.Fatal("reconnect restarts the stream")
+	}
+	m.Tick()
+	if len(b2.got) != 2 {
+		t.Fatal("back in the stream")
+	}
+	m.Disconnected(1)
+	for i := 0; i < 5; i++ {
+		m.Tick()
+	}
+	if w, why := result(a.last()); w != 0 || why != proto.ReasonDisconnect {
+		t.Fatal(w, why)
+	}
+}
+
+func TestHashDesync(t *testing.T) {
+	ref := &fakeRef{}
+	m, a, b := setup(Config{}, ref)
+	m.Order(0, 7)
+	m.Tick()
+	good := ref.Hash()
+	m.Hash(0, 1, good)
+	if a.last().Type != proto.TTick {
+		t.Fatal("a matching hash says nothing")
+	}
+	m.Hash(1, 1, good+1)
+	f := b.last()
+	r := &proto.Reader{B: f.Body}
+	if f.Type != proto.TDesync || r.U32() != 1 || r.U32() != good {
+		t.Fatal("desync", f)
+	}
+	m.Hash(0, 99, 5) // a tick not known: ignored
+}

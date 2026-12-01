@@ -10,7 +10,9 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
+	"dw1horizon/online/match"
 	"dw1horizon/online/proto"
 )
 
@@ -18,24 +20,31 @@ type Config struct {
 	MinVersion string // "major.minor.patch"; empty accepts every version
 	AllowDev   bool   // accept the version "dev" (a staging instance)
 	RoomSize   int    // 0 means 2
+	// NewMatch makes the rules and the referee of a fight for n fighters. Nil: matches cannot start.
+	NewMatch func(n int) (match.Config, match.Referee, error)
+	// Clock returns the channel that closes ticks for a rate in ticks per second (nil: a real ticker).
+	Clock func(tps int) (<-chan time.Time, func())
 }
 
 type Hub struct {
 	cfg   Config
 	mu    sync.Mutex
 	rooms map[string]*room
+	users map[string]*Session // by id, for the reconnect of a fighter in a running match
 }
 
 type room struct {
 	code    string
 	members []*Session
+	m       *match.Match // set while a match runs
+	slots   []string     // user id of each fighter of the running match
 }
 
 func New(cfg Config) *Hub {
 	if cfg.RoomSize == 0 {
 		cfg.RoomSize = 2
 	}
-	return &Hub{cfg: cfg, rooms: map[string]*room{}}
+	return &Hub{cfg: cfg, rooms: map[string]*room{}, users: map[string]*Session{}}
 }
 
 // Session is one connection. Send must not block for long; the network layer
@@ -45,6 +54,9 @@ type Session struct {
 	Send func([]byte)
 	id   string
 	room *room
+	idx  int // fighter index in the room's running match
+	// dropped: the connection is gone but the fighter may come back; left: it left on purpose
+	dropped, left bool
 }
 
 func (h *Hub) NewSession(send func([]byte)) *Session { return &Session{h: h, Send: send} }
@@ -84,7 +96,27 @@ func (s *Session) Handle(raw []byte) bool {
 			return false
 		}
 		s.join(f.Req, code)
+	case proto.TStartMatch:
+		s.startMatch(f.Req)
+	case proto.TOrder:
+		pad := r.U32()
+		if m, i := s.live(); m != nil && r.Err == nil {
+			m.Order(i, pad)
+		}
+	case proto.THash:
+		tick, hh := r.U32(), r.U32()
+		if m, i := s.live(); m != nil && r.Err == nil {
+			m.Hash(i, int(tick), hh)
+		}
+	case proto.TSurrender:
+		if m, i := s.live(); m != nil {
+			m.Surrender(i)
+		}
 	case proto.TLeaveRoom:
+		if m, i := s.live(); m != nil {
+			m.Surrender(i)
+		}
+		s.left = true
 		s.Leave()
 		s.reply(proto.TLeftRoom, f.Req, &proto.Writer{})
 	default:
@@ -106,6 +138,7 @@ func (s *Session) hello(req uint16, r *proto.Reader) bool {
 	sum := sha256.Sum256(key) // the id is public, the key is not
 	s.id = hex.EncodeToString(sum[:6])
 	s.reply(proto.TWelcome, req, (&proto.Writer{}).Str(s.id))
+	s.h.reattach(s)
 	return true
 }
 
@@ -227,6 +260,13 @@ func (s *Session) Leave() {
 		h.mu.Unlock()
 		return
 	}
+	if rm.m != nil && !s.left {
+		// the connection dropped in a running match: the fighter has a grace period to come back
+		s.dropped = true
+		h.mu.Unlock()
+		rm.m.Disconnected(s.idx)
+		return
+	}
 	s.room = nil
 	for i, m := range rm.members {
 		if m == s {
@@ -245,3 +285,122 @@ func (s *Session) Leave() {
 }
 
 func (h *Hub) Rooms() int { h.mu.Lock(); defer h.mu.Unlock(); return len(h.rooms) }
+
+// live returns the running match of the session's room and its fighter index.
+func (s *Session) live() (*match.Match, int) {
+	s.h.mu.Lock()
+	defer s.h.mu.Unlock()
+	if s.room == nil || s.room.m == nil {
+		return nil, 0
+	}
+	return s.room.m, s.idx
+}
+
+func (s *Session) startMatch(req uint16) {
+	h := s.h
+	h.mu.Lock()
+	rm := s.room
+	switch {
+	case rm == nil:
+		h.mu.Unlock()
+		s.fail(req, proto.ErrNotInRoom, "not in a room")
+		return
+	case rm.members[0] != s:
+		h.mu.Unlock()
+		s.fail(req, proto.ErrNotOwner, "only the room's creator starts")
+		return
+	case len(rm.members) < h.cfg.RoomSize:
+		h.mu.Unlock()
+		s.fail(req, proto.ErrNotFull, "room not full")
+		return
+	case rm.m != nil:
+		h.mu.Unlock()
+		s.fail(req, proto.ErrInMatch, "already started")
+		return
+	case h.cfg.NewMatch == nil:
+		h.mu.Unlock()
+		s.fail(req, proto.ErrNoMatch, "matches are off")
+		return
+	}
+	cfg, ref, err := h.cfg.NewMatch(len(rm.members))
+	if err != nil {
+		h.mu.Unlock()
+		s.fail(req, proto.ErrNoMatch, err.Error())
+		return
+	}
+	sends := make([]func([]byte), len(rm.members))
+	rm.slots = nil
+	for i, m := range rm.members {
+		m.idx = i
+		sends[i] = m.Send
+		rm.slots = append(rm.slots, m.id)
+		h.users[m.id] = m
+	}
+	m := match.New(cfg, ref, sends)
+	rm.m = m
+	h.mu.Unlock()
+	m.Start()
+	go h.run(rm, m, cfg.TicksPerSecond)
+}
+
+// run closes the match's ticks on the clock until it is over, then frees the room's fighters.
+func (h *Hub) run(rm *room, m *match.Match, tps int) {
+	if tps == 0 {
+		tps = 20
+	}
+	var c <-chan time.Time
+	var stop func()
+	if h.cfg.Clock != nil {
+		c, stop = h.cfg.Clock(tps)
+	} else {
+		t := time.NewTicker(time.Second / time.Duration(tps))
+		c, stop = t.C, t.Stop
+	}
+	defer stop()
+	for range c {
+		if m.Tick() {
+			break
+		}
+	}
+	h.mu.Lock()
+	rm.m = nil
+	for _, id := range rm.slots {
+		delete(h.users, id)
+	}
+	rm.slots = nil
+	// fighters whose connection never came back leave the room now
+	kept := rm.members[:0]
+	for _, m := range rm.members {
+		if m.dropped {
+			m.room = nil
+		} else {
+			kept = append(kept, m)
+		}
+	}
+	rm.members = kept
+	if len(kept) == 0 {
+		delete(h.rooms, rm.code)
+	}
+	h.mu.Unlock()
+}
+
+// reattach gives a fighter whose connection dropped in a running match its new connection.
+func (h *Hub) reattach(s *Session) {
+	h.mu.Lock()
+	old := h.users[s.id]
+	if old == nil || old == s || old.room == nil || old.room.m == nil {
+		h.mu.Unlock()
+		return
+	}
+	rm, idx := old.room, old.idx
+	if old.room != nil && old.Send != nil && !old.dropped {
+		h.mu.Unlock()
+		return // the old connection is still there: no takeover
+	}
+	s.room, s.idx = rm, idx
+	rm.members[idx] = s
+	h.users[s.id] = s
+	m := rm.m
+	h.mu.Unlock()
+	m.Reconnected(idx, s.Send)
+}
