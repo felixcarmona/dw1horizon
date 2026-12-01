@@ -68,6 +68,24 @@ jobs:
           print(f'{lit}% of the screen is drawn')
           sys.exit(0 if lit >= 5 else 1)
           PY
+      - name: Languages (every text in nine languages, every character in the font, the menu drawn in each)
+        run: |
+          python3 tools/player/test_lang.py "Horizon Play/horizon-play"
+          cd "Horizon Play"
+          for lang in en es pt-br fr de it ja ca zh-hans; do
+            mkdir -p "$RUNNER_TEMP/lang-$lang"; echo "language $lang" > "$RUNNER_TEMP/lang-$lang/settings.txt"
+            LIBGL_ALWAYS_SOFTWARE=1 SDL_AUDIODRIVER=dummy xvfb-run -a -s '-screen 0 1280x960x24' \
+              ./horizon-play --no-disc --windowed --saves "$RUNNER_TEMP/lang-$lang" --frames 260 \
+              --press 100:2:6,100:3:6 --screenshot "$RUNNER_TEMP/lang-$lang.ppm"
+            python3 - "$RUNNER_TEMP/lang-$lang.ppm" "$lang" <<'PY'
+          import sys
+          data = open(sys.argv[1], 'rb').read()
+          pixels = data[data.index(b'255\n') + 4:]
+          lit = sum(1 for b in pixels[::3] if b > 160) * 1000 // (len(pixels) // 3)
+          print(sys.argv[2], lit, 'per mille of the menu is light')
+          sys.exit(0 if lit >= 5 else 1)
+          PY
+          done
       - name: Archive
         run: tar -czf Horizon-Play-Linux-x86_64.tar.gz "Horizon Play"
       - name: A Linux installer made from a dummy disc installs, holds the disc byte for byte and uninstalls
