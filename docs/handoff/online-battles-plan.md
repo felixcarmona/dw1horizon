@@ -475,3 +475,9 @@ Second fight (the earlier `battle2` state, a different opening of the same match
 enemy, which ends at the first hit of the finisher): 46 ticks match from the dump at tick 2 and the end is reported on
 the tick where the reference stops. So two fights agree; both use the same two Digimon, so a different species, another
 set of moves and a state taken in another place remain Phase 1 tests (each needs a new emulator state).
+
+Three more variants of the first fight, changed in the state (the same poke on the same tick in the emulator through
+`battlecheck.py`'s `POKE=` and in the harness through `POKE="N:SYM+OFF:VALUE"`): partner HP set to 600, partner HP set to
+200, partner MP set to 0. Result: 158, 158 and 298 ticks match on every column, and the two fights that end do so on the
+tick where the reference stops (the lower HP ends the fight 2 ticks earlier than the unchanged one, so the poke changes the
+fight and the wasm follows it). This is the nearest thing to "other fights" available without playing to a new state.

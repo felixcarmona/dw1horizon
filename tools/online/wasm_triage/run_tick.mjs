@@ -93,6 +93,7 @@ try{ g('hw_gte_init')();
   const eq=a===b; if(eq)ok++;
   if(k<=2&&fs.existsSync(W+'ref/tick'+(20+k)+'.ram')){const rr=fs.readFileSync(W+'ref/tick'+(20+k)+'.ram');const base=objs.find(o=>o.name==='COMBAT_DATA').addr-R;const d=[];for(let i=0;i<0x684;i++)if(rr[base+i]!==u8[CB+i])d.push(i.toString(16)+':'+rr[base+i]+'>'+u8[CB+i]);console.log('  combat diffs',d.length,d.slice(0,24).join(' '))}
   console.log(k,eq?'OK ':'DIFF',a,'| ref',b);
+  if(process.env.POKE){for(const p of process.env.POKE.split(' ')){const [n,so,v]=p.split(':');if(+n===startLine+k){const [sy,of]=so.split('+');dv.setInt16(sym(sy)+(+of||0),+v,true)}}}
  }
 }catch(e){console.log(String(e.stack).split('\n').slice(0,8).join('\n'));try{const P=w32(sym('EFE_SCRIPT_PTR')),V=w32(sym('EFE_SCRIPT_CURRENT_VALUE'));console.log('EFE ptr',P.toString(16),'cur',V.toString(16),'words',[-4,0,4,8,12].map(d=>w32(P+d).toString(16)).join(' '))}catch(x){console.log('dbgerr',x.message)}
 try{const J=sym('BTL_jtbl_80073604');console.log('jtbl',[...Array(18)].map((_,i)=>w32(J+4*i)).join(','),'tbl',tbl.length)}catch(x){}
