@@ -349,13 +349,16 @@ static int job_progress(void *u, long long done, long long total) {
   return cancel_flag;
 }
 static void job_step(void *u, int step, int edge) { (void)u; job_set(step, edge, 0, 0); }
-static void job_fail(int code, const char *text) {
+static void job_fail_k(int code, const char *text, int kind, long long n1, long long n2, int prefix, const char *reached) {
   SDL_LockMutex(job_mutex);
   job.state = code == UPD_CANCELLED ? UJ_CANCELLED : UJ_FAILED;
   job.code = code;
+  job.kind = kind; job.n1 = n1; job.n2 = n2; job.prefix = prefix;
+  snprintf(job.reached, sizeof job.reached, "%s", reached ? reached : "");
   snprintf(job.text, sizeof job.text, "%s", text ? text : upd_error_text(code));
   SDL_UnlockMutex(job_mutex);
 }
+static void job_fail(int code, const char *text) { job_fail_k(code, text, UK_NONE, 0, 0, UP_NONE, NULL); }
 
 static int cancel_tick(void *u) { (void)u; return cancel_flag; }
 
@@ -445,7 +448,7 @@ static int job_main(void *unused) {
   char work[1200], mf[1300], hex[41];
   memset(&m, 0, sizeof m);
   { char t[1200]; snprintf(t, sizeof t, "%s", jc.bin); dir_of(t); path_join(work, sizeof work, t, WORK_DIR); }
-  if (make_dir(work)) { job_fail(UPD_IO, "cannot make a work folder beside the disc"); return 0; }
+  if (make_dir(work)) { job_fail_k(UPD_IO, "cannot make a work folder beside the disc", UK_WORKDIR, 0, 0, UP_NONE, NULL); return 0; }
   job_set(US_PLAN, 0, 0, 0);
   path_join(mf, sizeof mf, work, "horizon-update.txt");
   int staged = jc.staged && load_manifest(mf, &m) == UPD_OK;   /* the background download holds the whole plan: no request */
@@ -453,7 +456,7 @@ static int job_main(void *unused) {
     upd_manifest_free(&m); memset(&m, 0, sizeof m);
     upd_remove(mf);   /* always the current list */
     rc = upd_fetch(&jc.src, jc.src.tag, "horizon-update.txt", mf, NULL, -1, job_progress, NULL);
-    if (rc) { job_fail(rc, rc == UPD_NET ? "cannot reach the update server" : NULL); return 0; }
+    if (rc) { job_fail_k(rc, rc == UPD_NET ? "cannot reach the update server" : NULL, rc == UPD_NET ? UK_NET_SERVER : UK_NONE, 0, 0, UP_NONE, NULL); return 0; }
     rc = load_manifest(mf, &m);
     if (rc) { job_fail(rc, NULL); return 0; }
   }
@@ -461,8 +464,8 @@ static int job_main(void *unused) {
   rc = hash_disc(jc.bin, hex, job_progress, NULL);
   if (rc) { job_fail(rc, NULL); upd_manifest_free(&m); return 0; }
   count = upd_plan(&m, hex, path, 16);
-  if (count < 0) { job_fail(UPD_NO_PATH, "this disc is not one an update can start from"); upd_manifest_free(&m); return 0; }
-  if (count == 0) { job_fail(UPD_NO_PATH, "this disc already is the latest"); upd_manifest_free(&m); return 0; }
+  if (count < 0) { job_fail_k(UPD_NO_PATH, "this disc is not one an update can start from", UK_NOT_START, 0, 0, UP_NONE, NULL); upd_manifest_free(&m); return 0; }
+  if (count == 0) { job_fail_k(UPD_NO_PATH, "this disc already is the latest", UK_LATEST, 0, 0, UP_NONE, NULL); upd_manifest_free(&m); return 0; }
   const UpdPlayer *pl = upd_manifest_player(&m, jc.platform);
   purge_stale(work, &m, path, count, pl);
   {
@@ -477,7 +480,7 @@ static int job_main(void *unused) {
     if (pl) { char pp[2300]; path_join(pp, sizeof pp, work, pl->asset); need += (upd_file_size(pp) < 0 ? 3 : 2) * pl->size; }
     if (free_ >= 0 && free_ < need) {
       char t[120]; snprintf(t, sizeof t, "not enough free space: %lld MB needed, %lld MB free", need >> 20, free_ >> 20);
-      job_fail(UPD_NO_SPACE, t); upd_manifest_free(&m); return 0;
+      job_fail_k(UPD_NO_SPACE, t, UK_NO_SPACE_MB, need >> 20, free_ >> 20, UP_NONE, NULL); upd_manifest_free(&m); return 0;
     }
   }
   int committed = 0; char reached[24] = "";
@@ -490,7 +493,7 @@ static int job_main(void *unused) {
     char t[160];   /* the discs already put in place stay: the player is playable on the last one */
     if (committed) snprintf(t, sizeof t, "stopped at version %s. %s", reached, upd_error_text(rc));
     else snprintf(t, sizeof t, "%s", upd_error_text(rc));
-    job_fail(rc, rc == UPD_CANCELLED && !committed ? NULL : t); upd_manifest_free(&m); return 0;
+    job_fail_k(rc, rc == UPD_CANCELLED && !committed ? NULL : t, UK_NONE, 0, 0, committed ? UP_STOPPED : UP_NONE, reached); upd_manifest_free(&m); return 0;
   }
   jc.have_program = 0;
   if (pl) {
@@ -503,7 +506,7 @@ static int job_main(void *unused) {
     if (rc) {
       remove_tree(jc.stage);
       char t[160]; snprintf(t, sizeof t, "the disc is at version %s. %s", reached, upd_error_text(rc));
-      job_fail(rc, rc == UPD_CANCELLED ? NULL : t); upd_manifest_free(&m); return 0;
+      job_fail_k(rc, rc == UPD_CANCELLED ? NULL : t, UK_NONE, 0, 0, UP_DISC_AT, reached); upd_manifest_free(&m); return 0;
     }
     jc.have_program = 1;
   }
@@ -530,7 +533,7 @@ int upd_job_start(const UpdSource *src, const char *cue, const char *here, const
   cancel_flag = 0;
   job.state = UJ_RUNNING;
   job.stage_only = stage_only;
-  if (upd_cue_bin(cue, jc.bin, sizeof jc.bin) || upd_file_size(jc.bin) <= 0) { job_fail(UPD_IO, "cannot find this disc's file"); return -1; }
+  if (upd_cue_bin(cue, jc.bin, sizeof jc.bin) || upd_file_size(jc.bin) <= 0) { job_fail_k(UPD_IO, "cannot find this disc's file", UK_DISCFILE, 0, 0, UP_NONE, NULL); return -1; }
   snprintf(jc.newdisc, sizeof jc.newdisc, "%s.new", jc.bin);
   { char h[1200]; snprintf(h, sizeof h, "%s", here); size_t n = strlen(h);
     while (n > 1 && (h[n - 1] == '/' || h[n - 1] == '\\')) h[--n] = 0;
