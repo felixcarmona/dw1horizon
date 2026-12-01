@@ -209,3 +209,42 @@ Still open in 0.1, in order:
 3. Replace `libgte` with the real routines' behaviour where the PlayStation's rounding and saturation differ.
 
 0.2 to 0.5 not started.
+
+### 0.1 third pass: linking (2026-12-01)
+
+Linked the 71 objects (without the Japanese, European and trial variants of the same files) with `wasm-ld`,
+`--allow-undefined`, `--global-base=2147483648` (so data starts at `0x80000000`, the PlayStation's RAM base) and a 2 GB +
+8 MB linear memory. The link accepts the layout; the Japanese variants define the same globals, so one language
+variant per module (the battle code does not depend on it).
+
+- **22 function signature mismatches** across files, plus `memcpy` (a compiler built-in declared differently). Examples:
+  `renderString` (returns a value in one file, nothing in another), `addObject`, `handlePraiseScold` (no argument in one
+  file, one in another), `isSoundLoaded`, `BTL_addAuraProjectile`, `getEntityScreenPos`. On the console these calls work
+  because MIPS ignores the difference; **in WebAssembly a call through a mismatched type traps**. Each one has to be
+  settled by reading both sides (some may be real bugs in the game); it is mechanical but it is a list of 23 to close
+  before the module can run.
+- **Memory model**: placing the module's data at `0x80000000` keeps every address in a RAM snapshot valid, so a captured
+  state can be loaded into the module as is and pointers inside structures need no translation. Function pointers
+  kept in RAM (object tick and render callbacks, the effect opcode tables) are indices into the module's function
+  table, not PlayStation addresses; they are code, never compared with disc data, and a state hash must skip them.
+  Only 3 addresses are written in the C (the heap limit before the battle overlay).
+
+### 0.3 can Horizon Play read and write game RAM every frame? **Yes, already done.**
+
+`horizon_play.c` already gets the console's RAM from the core (`RETRO_MEMORY_SYSTEM_RAM`) and talks to the game through
+a mailbox in RAM: the game writes a magic word, the player finds it, reads and writes requests every frame, the game
+answers (the quick saves, #842). It is the same C code on Windows, macOS, Linux and Android. The message queues are
+this pattern with two ring buffers instead of one request word. Nothing to prove here.
+
+### 0.4 network library (paper choice, untested)
+
+The player has no TLS code: desktop updates run the system `curl`, Android uses Java. A persistent connection needs a
+library in the C host. Recommendation: **libcurl with its WebSocket support, linked statically against mbedTLS**, built in
+the player's CMake like SDL and zstd, so the four platforms share one stack. Fallback if its WebSocket support turns
+out to be too young: HTTPS requests with long polling on the same library (the protocol messages are the same). To
+verify when phase 1 starts: a build on the four CI platforms and reconnection over a mobile network.
+
+### 0.2 and 0.5
+
+Not started. 0.5 (server cost) needs the module running, which waits on the C `libgte` (in progress) and the 23
+signature fixes.
