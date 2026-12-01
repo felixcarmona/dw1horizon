@@ -521,6 +521,7 @@ static int scripted_bits(int frame) {
 static int settings_scale;   /* 0: none chosen, the screen decides */
 static int settings_wide = WIDE_AUTO;
 /* menu_speed (menu.c): "speed 1|2|4" */
+static int settings_autoupdate = 1;   /* AUTO UPDATE: a newer release downloads while the game runs (default yes) */
 static const char *const wide_names[WIDE_CHOICES] = {"auto", "off", "16:9", "16:10", "18:9", "20:9"};
 
 static void settings_load(void) {
@@ -534,6 +535,7 @@ static void settings_load(void) {
     if (sscanf(line, "wide %15s", word) == 1)
       for (int i = 0; i < WIDE_CHOICES; i++) if (!strcmp(word, wide_names[i])) settings_wide = i;
     if (sscanf(line, "speed %d", &v) == 1 && (v == 1 || v == 2 || v == 4)) menu_speed = v;
+    if (sscanf(line, "auto_update %d", &v) == 1 && (v == 0 || v == 1)) settings_autoupdate = v;
     if (sscanf(line, "touch_size %d", &v) == 1 && v >= 50 && v <= 150) overlay_touch_size = v;
     if (sscanf(line, "touch_opacity %d", &v) == 1 && v >= 10 && v <= 100) overlay_touch_alpha = v;
   }
@@ -548,6 +550,7 @@ static void settings_save(void) {
   fprintf(f, "wide %s\n", wide_names[settings_wide]);
   fprintf(f, "speed %d\n", menu_speed);
   fprintf(f, "touch_size %d\ntouch_opacity %d\n", overlay_touch_size, overlay_touch_alpha);
+  fprintf(f, "auto_update %d\n", settings_autoupdate);
   fclose(f);
 }
 
@@ -778,6 +781,19 @@ static bool android_new_version(char *out, size_t n) {
   if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
   (*env)->DeleteLocalRef(env, cls); (*env)->DeleteLocalRef(env, act);
   return got;
+}
+
+/* HorizonActivity.updateReady / updatePercent: what BackgroundUpdate (Java) has downloaded of the newer release */
+static void android_bg_state(bool *ready, int *percent) {
+  JNIEnv *env = (JNIEnv *)SDL_AndroidGetJNIEnv();
+  jobject act = (jobject)SDL_AndroidGetActivity();
+  jclass cls = (*env)->GetObjectClass(env, act);
+  jfieldID r = (*env)->GetStaticFieldID(env, cls, "updateReady", "Z");
+  jfieldID p = (*env)->GetStaticFieldID(env, cls, "updatePercent", "I");
+  *ready = r ? (*env)->GetStaticBooleanField(env, cls, r) : false;
+  *percent = p ? (int)(*env)->GetStaticIntField(env, cls, p) : -1;
+  if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+  (*env)->DeleteLocalRef(env, cls); (*env)->DeleteLocalRef(env, act);
 }
 
 /* HorizonActivity.startUpdate: the update screen (UpdateActivity) takes over and this process ends */
@@ -1357,6 +1373,56 @@ static void qs_script_tick(int frame) {
   }
 }
 
+#ifdef HORIZON_UPDATER
+static char update_test_url[160];   /* --update-test-url URL (tests): the files come from a server like http://127.0.0.1:8000 */
+static char update_disc[1100];      /* the disc the program runs (its .cue) */
+
+/* where the update's files come from, and the release found (src.tag, empty when none is newer) */
+static void update_source(UpdSource *src) {
+  memset(src, 0, sizeof *src);
+  if (update_test_url[0]) { snprintf(src->base, sizeof src->base, "%s", update_test_url); snprintf(src->repository, sizeof src->repository, "test/test"); }
+  else if (update_test_dir[0]) snprintf(src->folder, sizeof src->folder, "%s", update_test_dir);
+#ifdef HORIZON_REPOSITORY
+  else snprintf(src->repository, sizeof src->repository, "%s", HORIZON_REPOSITORY);
+#endif
+  if (!new_version_found(src->tag, sizeof src->tag)) src->tag[0] = 0;
+}
+
+/* AUTO UPDATE: with a newer release found, the update downloads in the background (update_desktop.c); a newer one
+ * than the plan's starts again. Called from the game loop now and then; a failed download is tried again later. */
+static void bg_poll(bool started) {
+  static Uint32 retry_at; static int last_state = -1;
+  if (!started || updated_unloaded || !update_disc[0]) return;
+  UpdStatus ust; upd_job_status(&ust);
+  if (ust.state != UJ_IDLE) return;   /* an update is under way: it does its own downloading */
+  UpdBgStatus st; upd_bg_status(&st);
+  if (st.state != last_state) { last_state = st.state; SDL_Log("update: background state %d, %lld of %lld bytes, %d requests", st.state, st.done, st.total, st.requests); }
+  if (!settings_autoupdate) { if (st.state == UB_RUNNING) upd_bg_stop(); return; }
+  UpdSource src; update_source(&src);
+  if (!src.tag[0]) return;
+  bool same = !strcmp(src.tag, st.tag);
+  if (same && (st.state == UB_RUNNING || st.state == UB_READY)) return;
+  Uint32 now = SDL_GetTicks();
+  if (same && st.state == UB_FAILED && now - retry_at < (Uint32)(check_every < 1800 ? check_every : 1800) * 1000u) return;
+  retry_at = now;
+  if (upd_bg_start(&src, update_disc, UPDATE_PLATFORM) == 0) SDL_Log("update: background download of %s starts", src.tag);
+}
+#endif
+
+/* the background download's state for the menu (READY, the percent): started it here (desktop) or by BackgroundUpdate (Java) */
+static void bg_ui(bool started) {
+#ifdef HORIZON_UPDATER
+  bg_poll(started); UpdBgStatus bs; upd_bg_status(&bs);
+  menu_set_update_state(bs.state == UB_READY, bs.state == UB_RUNNING && bs.total > 0 ? (int)(bs.done * 100 / bs.total) : -1);
+#elif defined(__ANDROID__)
+  (void)started; bool ready; int percent;
+  android_bg_state(&ready, &percent);
+  menu_set_update_state(ready, percent);
+#else
+  (void)started;
+#endif
+}
+
 /* --newver-selftest DIR SECONDS CHECK_EVERY: runs the popup logic as the main loop does for SECONDS, printing each popup;
  * a test rewrites DIR/horizon-update.txt meanwhile, to show a later check pops the screen again */
 static int newver_selftest(const char *dir, int seconds, int every) {
@@ -1400,6 +1466,7 @@ int main(int argc, char **argv) {
       snprintf(update_test_dir, sizeof update_test_dir, "%s", argv[++i]);
       test_manifest_check();
     }
+    else if (!strcmp(argv[i], "--update-test-url") && i + 1 < argc) snprintf(update_test_url, sizeof update_test_url, "%s", argv[++i]);   /* (tests) with --update-test: the files come from this server */
     else if (!strcmp(argv[i], "--update-test-slow") && i + 1 < argc) upd_test_delay_ms = atoi(argv[++i]);   /* (tests) */
 #endif
     else if (!strcmp(argv[i], "--check-every") && i + 1 < argc) check_every = atoi(argv[++i]) > 0 ? atoi(argv[i]) : 21600;   /* (tests) */
@@ -1531,6 +1598,7 @@ int main(int argc, char **argv) {
     snprintf(wide_text, sizeof wide_text, "%d", wide_width);
     if (!width && wide_width) set_option("swanstation_GPU_HorizonWideWidth", wide_text);
     menu_set_wide(settings_wide);
+    menu_auto_update = settings_autoupdate;
     SDL_Log("picture: %s, %s", wide_names[settings_wide], wide_width ? wide_text : "4:3");
   }
   int win_h = disp_h * 3 / 4, win_w = wide_width ? win_h * wide_width / 240 : win_h * 4 / 3;
@@ -1621,6 +1689,9 @@ int main(int argc, char **argv) {
   core.set_input_poll(input_poll);
   core.set_input_state(input_state);
 
+#ifdef HORIZON_UPDATER
+  if (disc) snprintf(update_disc, sizeof update_disc, "%s", disc);
+#endif
   struct retro_game_info game = {disc, NULL, 0, NULL};
   if (!core.load_game(disc ? &game : NULL)) { fail("Horizon", "The disc could not be started. Is it the patched Horizon disc (.cue)?"); return 1; }
   core.get_system_av_info(&av);
@@ -1708,6 +1779,7 @@ int main(int argc, char **argv) {
         if (k[SDL_SCANCODE_DOWN]) menu_bits |= 1u << RETRO_DEVICE_ID_JOYPAD_DOWN;
         if (k[SDL_SCANCODE_LEFT]) menu_bits |= 1u << RETRO_DEVICE_ID_JOYPAD_LEFT;
         if (k[SDL_SCANCODE_RIGHT]) menu_bits |= 1u << RETRO_DEVICE_ID_JOYPAD_RIGHT;
+        if (frame % 30 == 0) bg_ui(!booting);
         int a = menu_frame(menu_bits);
         if (a != MENU_NONE) SDL_Log("menu: action %d", a);
         if (a == MENU_QUIT) quit = true;
@@ -1725,6 +1797,12 @@ int main(int argc, char **argv) {
         }
         else if (a == MENU_TOUCHPAD || a == MENU_SPEED) settings_save();
         else if (a == MENU_WIDE) { settings_wide = menu_wide; settings_save(); }   /* from the next start */
+        else if (a == MENU_AUTOUPDATE) {
+          settings_autoupdate = menu_auto_update; settings_save();
+#ifdef HORIZON_UPDATER
+          if (!settings_autoupdate) upd_bg_stop();
+#endif
+        }
         else if (a == MENU_EXPORT || a == MENU_IMPORT) card_action(a);
         else if (a == MENU_QS_OPEN) qs_refresh_menu();
         else if (a == MENU_QS_SAVE) { int r = qs_do_save(menu_qs_slot); qs_refresh_menu(); menu_qs_result(r); }
@@ -1739,14 +1817,7 @@ int main(int argc, char **argv) {
 #endif
 #ifdef HORIZON_UPDATER
         else if (a == MENU_UPDATE_START) {
-          UpdSource src; memset(&src, 0, sizeof src);
-          if (update_test_dir[0]) snprintf(src.folder, sizeof src.folder, "%s", update_test_dir);
-          else {
-#ifdef HORIZON_REPOSITORY
-            snprintf(src.repository, sizeof src.repository, "%s", HORIZON_REPOSITORY);
-#endif
-            new_version_found(src.tag, sizeof src.tag);
-          }
+          UpdSource src; update_source(&src);
           /* each patched disc replaces the current one as it is verified, and a disc cannot be replaced while the
            * emulator holds it: the game is saved and put away first. Afterwards (done, failed or LATER) the program
            * starts again on whichever disc the update reached. */
@@ -1796,6 +1867,7 @@ int main(int argc, char **argv) {
     frame++;
     qs_script_tick(frame);
     if (!booting) game_started = true;
+    if (frame % 120 == 7) bg_ui(!booting);
     {   /* a newer release: see newver_poll */
       char tag[40];
       if (newver_poll(&newver, SDL_GetTicks(), !booting, !menu_open && remap_step < 0 && frame % 120 == 0, tag, sizeof tag)) {
@@ -1809,6 +1881,14 @@ int main(int argc, char **argv) {
       if (!fps_since) fps_since = now;
       fps_frames++;
       if (now - fps_since >= 1000) { overlay_fps = (int)(fps_frames * 1000.0 / (now - fps_since) + 0.5); fps_since = now; fps_frames = 0; }
+    }
+    if (run_frames >= 0) {   /* (tests) the pace in windows of 120 frames: the time and the slowest frame, to see a download's cost */
+      static Uint32 last, since, worst;
+      Uint32 now = SDL_GetTicks();
+      if (last && now - last > worst) worst = now - last;
+      last = now;
+      if (!since) since = now;
+      if (frame % 120 == 0) { SDL_Log("pace: frame %d, 120 frames in %u ms, slowest %u ms", frame, now - since, worst); since = now; worst = 0; }
     }
     if (frame % 1800 == 0) {   /* the log notes the speed: a slow device shows here */
       static Uint32 since; Uint32 now = SDL_GetTicks(); int dw, dh; SDL_GL_GetDrawableSize(window, &dw, &dh);

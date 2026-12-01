@@ -128,6 +128,8 @@ or the pad's arrows with Cross, Circle or START choose, Triangle (or Escape) goe
   at start. Where there is a touch screen, two more cards set the touch pad: **Button size** (SMALL 75 %, MEDIUM 100 %,
   LARGE 115 %, HUGE 130 %; each control keeps its corner) and **Opacity** (FAINT 25 %, LIGHT 50 %, SOLID 75 %, FULL
   100 %). They go to `settings.txt` too (`touch_size P`, `touch_opacity P`).
+  **Auto update** (where the update is offered, last card): YES (the default) or NO, kept as `auto_update 0|1` in
+  `settings.txt`; see "Auto update" below.
   **Aspect ratio**: AUTO (the default: the screen's own shape, in landscape; with `--window WxH` the window's), 4:3
   (the original picture), 16:9, 16:10, 18:9 or 20:9. The game asks the core at its start how wide it may draw, so a
   new choice is used from the next start, and the screen says so (FROM THE NEXT START). It goes to `settings.txt`
@@ -206,13 +208,38 @@ cancelled the new disc stays and the next UPDATE skips straight to the install. 
 `files/disc/horizon.bin` the same way (new file, rename). Android shows the screen's strings in English and Spanish
 (`res/values*/strings.xml`).
 
+**Auto update:** with AUTO UPDATE on (the default) a newer release found by the check is downloaded while the game
+plays, so that UPDATE only applies it. On a computer (`update_desktop.c`, `upd_bg_start`) one worker thread at low
+priority (its `curl` child at the same niceness; the thread yields between blocks, and the game's frames come first)
+fetches `horizon-update.txt`, hashes the disc, plans the chain and checks the space (the same check as UPDATE) before
+fetching anything; if there is not enough, nothing is downloaded and the notice is the ordinary one. Then it downloads
+each patch and this system's program archive into `.horizon-update`, the same `.part` and resume layout UPDATE uses,
+checking each file's SHA-256 as it completes (a wrong file is fetched once more from the start). Files of an earlier plan
+are removed; a newer release found meanwhile discards the old plan's files and plans again; files already verified on
+disk (name, size, SHA-256) are reused after a restart. The connection does not matter: there is no Wi-Fi-only rule.
+When everything is there the notice's first card reads UPDATE READY; while it downloads the notice and the menu show
+DOWNLOADING UPDATE n PERCENT. Accepting a ready update makes no request: the manifest kept in `.horizon-update` is used,
+the patches are applied with a commit per step and the program is swapped as usual; a file that is missing or no longer
+verifies is silently fetched again. The setting is SETTINGS, AUTO UPDATE (YES or NO). With NO nothing is downloaded until
+UPDATE is accepted, as before, and a download in progress stops at once. On Android `BackgroundUpdate` (Java, a daemon
+thread in the game's process) does the same into `files/update` (the folder `UpdateActivity` uses, whose `download()`
+already skips a verified file): it reads `auto_update` from the same `settings.txt` every second, keeps `ready.txt` and
+the manifest when all is there, and `HorizonActivity.updateReady` / `updatePercent` are what the menu shows;
+`UpdateActivity` uses the kept manifest and so makes no request.
+
 Tests: `python3 tools/player/test_update.py PATH/TO/horizon-play` builds synthetic discs, makes the patches with the
 `zstd` command, and runs `horizon-play --update-selftest MANIFEST DIR OLD OUT` (chains, shortcut, already latest,
 unknown disc, corrupted patch, wrong checksums, damaged manifest) `--update-selftest-commit` (the committing chain in place: a failure at step 2 leaves step 1's disc, a retry finishes,
 the peak is under three discs) and `--update-swap-selftest` (the program swap and the
 `.hzold` cleanup, saves untouched), comparing byte for byte. `--update-test DIR` runs the whole flow in the real menu
 from a folder holding `horizon-update.txt` and the assets, updating the disc in place and stopping when the program is staged (the program is not installed);
-`--update-test-slow MS` pauses at each progress report so a screen can be photographed. The Windows and macOS swap and
+`--update-test-slow MS` pauses at each progress report so a screen can be photographed. `--update-test-url URL`
+makes the files come from a server (`http://127.0.0.1:PORT`, the manifest's `latest` still being the found release); with
+`--frames` the game logs `pace: frame N, 120 frames in X ms, slowest Y ms`. `tools/player/test_background_update.py
+BUNDLE DISC.bin` (under `xvfb-run`; needs `zstd`, `xdotool`, `scrot` and a program built with its X11 video driver) runs
+the auto update scenarios against a loopback server that logs every request: auto update off, the frame pace with and
+without the download, UPDATE READY applying with no request, corrupt and half files, a newer release in mid-download,
+and the setting kept through the menu and a restart. The Windows and macOS swap and
 restart are written but have only been run on Linux for the shared parts.
 
 **Where the player left off:** Android may end an app it has sent to the background, and the game would lose what

@@ -53,6 +53,10 @@ public class HorizonActivity extends SDLActivity {
     // ---- a newer release (docs/player.md): the latest release's tag on GitHub, when it is newer than this app; the
     // menu shows it (horizon_play.c reads this field). The repository is assets/releases.txt, written by build_apk.py.
     static volatile String newVersion = "";
+    // AUTO UPDATE (BackgroundUpdate): the newer release is downloaded and ready to apply, and how far a download is
+    // (percent, -1 when none runs); horizon_play.c reads both for the menu
+    static volatile boolean updateReady;
+    static volatile int updatePercent = -1;
 
     static int[] versionKey(String v) {
         Matcher m = Pattern.compile("^v?(\\d+)\\.(\\d+)\\.(\\d+)").matcher(v == null ? "" : v);
@@ -142,6 +146,7 @@ public class HorizonActivity extends SDLActivity {
     /** The NEW VERSION notice's UPDATE card (horizon_play.c calls it, after the memory card is saved): the update
      *  screen takes over and this process ends, so the disc is not in use while it is replaced. */
     public void startUpdate() {
+        BackgroundUpdate.suspend();   // the update screen goes on from what is downloaded
         runOnUiThread(new Runnable() {
             public void run() {
                 startActivity(new Intent(HorizonActivity.this, UpdateActivity.class));
@@ -154,6 +159,7 @@ public class HorizonActivity extends SDLActivity {
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         checkTimer.post(checkAgain);
+        BackgroundUpdate.start(this);
         // before Android 10 a file outside the app needs the storage permission: asked once
         if (Build.VERSION.SDK_INT < 29
             && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {

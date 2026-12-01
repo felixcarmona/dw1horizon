@@ -56,7 +56,7 @@ public class UpdateActivity extends Activity {
         Stop(String text) { super(text); }
     }
 
-    private static final class Disc {
+    static final class Disc {
         String path;
         long off, size;
         boolean embedded;
@@ -228,7 +228,8 @@ public class UpdateActivity extends Activity {
         String testBase = testBase();   // test builds only (assets/update-base.txt): every file comes from that address
         String repo = testBase != null ? "" : repository();
         String base = testBase != null ? testBase : "https://github.com/" + repo + "/releases/latest/download/";
-        String manifest = fetchText(base + "horizon-update.txt");
+        String manifest = BackgroundUpdate.readyManifest(this);   // a finished background download: its manifest, no request
+        if (manifest == null) manifest = fetchText(base + "horizon-update.txt");
         check();
 
         Disc disc = currentDisc();
@@ -324,6 +325,7 @@ public class UpdateActivity extends Activity {
             try { writeText(marker, latest + "\n"); } catch (IOException e) { /* the disc is in place: the app runs it either way */ }
         }
 
+        BackgroundUpdate.consumed(this);   // the disc is in place: what the background download had ready is used
         if (!newApp) {
             rest(getString(R.string.upd_disc_done), 0, null, R.string.upd_back, leaveAction);
             return;
@@ -343,31 +345,34 @@ public class UpdateActivity extends Activity {
         if (cancelled) throw new Stop(getString(R.string.upd_cancelled));
     }
 
-    private File marker() { return new File(LauncherActivity.bin(this).getParentFile(), "updated"); }
+    private File marker() { return marker(this); }
+    static File marker(android.content.Context c) { return new File(LauncherActivity.bin(c).getParentFile(), "updated"); }
 
     /** the disc the player has now: the one in files/disc (an earlier update's, when the APK still carries its own), or the APK's */
-    private Disc currentDisc() {
+    private Disc currentDisc() { return currentDisc(this); }
+    static Disc currentDisc(android.content.Context c) {
         Disc d = new Disc();
-        File bin = LauncherActivity.bin(this);
-        long[] e = LauncherActivity.embedded(this);
-        if (bin.length() > 0 && (e == null || marker().exists())) {
+        File bin = LauncherActivity.bin(c);
+        long[] e = LauncherActivity.embedded(c);
+        if (bin.length() > 0 && (e == null || marker(c).exists())) {
             d.path = bin.getPath(); d.off = 0; d.size = -1;
             return d;
         }
         if (e == null) return null;
-        d.path = getApplicationInfo().sourceDir; d.off = e[0]; d.size = e[1]; d.embedded = true;
+        d.path = c.getApplicationInfo().sourceDir; d.off = e[0]; d.size = e[1]; d.embedded = true;
         return d;
     }
 
-    private String installedVersion() {
+    private String installedVersion() { return installedVersion(this); }
+    static String installedVersion(android.content.Context c) {
         try {
-            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName;
         } catch (Exception e) {
             return "";
         }
     }
 
-    private static boolean older(String mine, String latest) {
+    static boolean older(String mine, String latest) {
         int[] a = HorizonActivity.versionKey(mine), b = HorizonActivity.versionKey(latest);
         if (a == null || b == null) return false;
         for (int i = 0; i < 3; i++) if (a[i] != b[i]) return a[i] < b[i];
@@ -375,8 +380,9 @@ public class UpdateActivity extends Activity {
     }
 
     /** assets/update-base.txt, written only by build_apk.py --update-base (tests): the folder to update from, with a final slash. */
-    private String testBase() {
-        try (Scanner s = new Scanner(getAssets().open("update-base.txt"), "UTF-8")) {
+    private String testBase() { return testBase(this); }
+    static String testBase(android.content.Context c) {
+        try (Scanner s = new Scanner(c.getAssets().open("update-base.txt"), "UTF-8")) {
             String b = s.hasNextLine() ? s.nextLine().trim() : "";
             return b.isEmpty() ? null : (b.endsWith("/") ? b : b + "/");
         } catch (Exception e) {
@@ -385,13 +391,19 @@ public class UpdateActivity extends Activity {
     }
 
     private String repository() throws Stop {
-        try (Scanner s = new Scanner(getAssets().open("releases.txt"), "UTF-8")) {
+        String r = repository(this);
+        if (r != null) return r;
+        throw new Stop(getString(R.string.upd_failed, "releases.txt"));
+    }
+    /** assets/releases.txt: where the releases are, null when this build does not know */
+    static String repository(android.content.Context c) {
+        try (Scanner s = new Scanner(c.getAssets().open("releases.txt"), "UTF-8")) {
             String r = s.hasNextLine() ? s.nextLine().trim() : "";
             if (r.matches("[A-Za-z0-9._-]+/[A-Za-z0-9._-]+")) return r;
         } catch (IOException e) {
             // no releases.txt: this build does not know where its releases are
         }
-        throw new Stop(getString(R.string.upd_failed, "releases.txt"));
+        return null;
     }
 
     private static void cleanFolder(File dir, String suffix) {

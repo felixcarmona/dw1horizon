@@ -37,7 +37,7 @@
 bool menu_open;
 
 enum { S_RESTORE, S_MAIN, S_PADCHECK, S_CARD, S_WAIT, S_DROP, S_RESULT, S_SETTINGS, S_SCALE, S_WIDE, S_TSIZE, S_TALPHA, S_UPDATE,
-       S_CONTROLS, S_LAYOUT, S_KEYS, S_PADKEYS, S_UPDATING, S_QS, S_QSACT, S_QSASK, S_QSMSG, S_SPEED };
+       S_CONTROLS, S_LAYOUT, S_KEYS, S_PADKEYS, S_UPDATING, S_QS, S_QSACT, S_QSASK, S_QSMSG, S_SPEED, S_AUTOUPD };
 static int screen, focus, result_ok, touched = -3;
 static Uint32 result_at;
 static bool first;            /* the new install's card question: no way back, the game waits for an answer */
@@ -50,7 +50,7 @@ static int asked;   /* the button whose key was asked for last */   /* S_KEYS: a
 
 typedef struct { int icon, icon2, action, word; } Card;
 enum { A_CONTINUE = 100, A_CONTROLS, A_CARD, A_CHECK, A_NEW, A_SETTINGS, A_RESOLUTION, A_TSIZE, A_TALPHA, A_ASPECT,
-       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_SPEED, A_PRESET /* + KEYS_ */,
+       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_SPEED, A_AUTOUPD, A_AUTO_YES, A_AUTO_NO, A_PRESET /* + KEYS_ */,
        A_SCALE = 200 /* + N */, A_WIDE = 250 /* + WIDE_ */, A_SIZE = 300 /* + percent */, A_ALPHA = 500 /* + percent */, A_SPEEDX = 700 /* + 1, 2 or 4 */ };
 static const Card main_cards[] = {{I_PLAY, -1, A_CONTINUE, T_RESUME}, {I_GAMEPAD, I_KEYBOARD, A_CONTROLS, T_CONTROLS},
                                   {I_CARD, -1, A_CARD, T_CARD}, {I_GEAR, -1, A_SETTINGS, T_SETTINGS},
@@ -88,6 +88,12 @@ static const Card website_cards[] = {{I_IMPORT, -1, MENU_WEBSITE, T_DOWNLOAD}, {
 /* with the updater: UPDATE, the website, later (UPDATE is left out when no update can start from this disc) */
 static const Card update_cards[] = {{I_IMPORT, -1, MENU_UPDATE_START, T_UPDATE}, {I_SCREEN, -1, MENU_WEBSITE, T_WEBSITE},
                                     {I_PLAY, -1, A_CONTINUE, T_LATER}};
+/* AUTO UPDATE: the settings card, and its two choices */
+static const Card autoupd_card = {I_IMPORT, -1, A_AUTOUPD, T_AUTO_UPDATE};
+static const Card autoupd_cards[] = {{I_CHECK, -1, A_AUTO_YES, T_YES}, {I_FAIL, -1, A_AUTO_NO, T_NO}};
+int menu_auto_update = 1;
+static bool bg_ready; static int bg_percent = -1;   /* the background download (menu_set_update_state) */
+void menu_set_update_state(bool ready, int percent) { bg_ready = ready; bg_percent = percent; }
 static const Card cancel_cards[] = {{I_FAIL, -1, MENU_UPDATE_CANCEL, T_CANCEL}};
 static bool updater;               /* this program can update itself */
 static bool update_retry = true;   /* the UPDATE card is offered */
@@ -133,10 +139,23 @@ static const Card *cards(int *n) {
   case S_RESTORE: *n = 2; return restore_cards;
   case S_UPDATE:
     if (!updater) { *n = 2; return website_cards; }
-    if (update_retry) { *n = 3; return update_cards; }
+    if (update_retry) {
+      static Card uc[3];   /* the first card says so when the update is already downloaded */
+      memcpy(uc, update_cards, sizeof uc);
+      if (bg_ready) uc[0].word = T_UPDATE_READY;
+      *n = 3; return uc;
+    }
     *n = 2; return update_cards + 1;
   case S_UPDATING: *n = 1; return cancel_cards;
-  case S_SETTINGS: *n = SDL_GetNumTouchDevices() > 0 || touch_shown ? 5 : 3; return settings_cards;
+  case S_SETTINGS: {
+    static Card sc[6];
+    int k = 0;
+    sc[k++] = settings_cards[0]; sc[k++] = settings_cards[1]; sc[k++] = settings_cards[2];
+    if (SDL_GetNumTouchDevices() > 0 || touch_shown) { sc[k++] = settings_cards[3]; sc[k++] = settings_cards[4]; }
+    if (updater) sc[k++] = autoupd_card;
+    *n = k; return sc;
+  }
+  case S_AUTOUPD: *n = 2; return autoupd_cards;
   case S_WIDE: *n = WIDE_CHOICES; return wide_cards;
   case S_SPEED: *n = 3; return speed_cards;
   case S_TSIZE: *n = 4; return tsize_cards;
@@ -153,7 +172,7 @@ static int header(void) {
   case S_SETTINGS: return I_GEAR;
   case S_SCALE: case S_WIDE: return I_SCREEN;
   case S_SPEED: return I_PLAY;
-  case S_UPDATING: return I_IMPORT;
+  case S_UPDATING: case S_AUTOUPD: return I_IMPORT;
   case S_TSIZE: case S_TALPHA: return I_TOUCH;
   }
   return -1;
@@ -173,6 +192,7 @@ static void go(int s) {
   if (s == S_SCALE) for (int i = 0; i < scale_count; i++) if (scale_cards[i].action == A_SCALE + scale_now) focus = i;
   if (s == S_WIDE) focus = menu_wide;
   if (s == S_SPEED) focus = menu_speed == 4 ? 2 : menu_speed == 2 ? 1 : 0;
+  if (s == S_AUTOUPD) focus = menu_auto_update ? 0 : 1;
   for (int i = 0; i < 4; i++) {
     if (s == S_TSIZE && tsize_cards[i].action == A_SIZE + overlay_touch_size) focus = i;
     if (s == S_TALPHA && talpha_cards[i].action == A_ALPHA + overlay_touch_alpha) focus = i;
@@ -220,6 +240,7 @@ void menu_back(void) {
   case S_SCALE: case S_TSIZE: case S_TALPHA: go(S_SETTINGS); break;
   case S_WIDE: go(S_SETTINGS); focus = 1; break;
   case S_SPEED: go(S_SETTINGS); focus = 2; break;
+  case S_AUTOUPD: { int n; go(S_SETTINGS); cards(&n); focus = n - 1; break; }
   case S_CONTROLS: go(S_MAIN); break;
   case S_PADCHECK: case S_LAYOUT: {   /* back to the card that was chosen */
     int card = screen == S_LAYOUT ? 1 : 0;
@@ -391,6 +412,9 @@ static int act(int i) {
   case A_SPEED: go(S_SPEED); return MENU_NONE;
   case A_TSIZE: go(S_TSIZE); return MENU_NONE;
   case A_TALPHA: go(S_TALPHA); return MENU_NONE;
+  case A_AUTOUPD: go(S_AUTOUPD); return MENU_NONE;
+  case A_AUTO_YES: menu_auto_update = 1; return MENU_AUTOUPDATE;   /* the screen stays, its tick moves */
+  case A_AUTO_NO: menu_auto_update = 0; return MENU_AUTOUPDATE;
   case MENU_TOUCH: close_menu(); return MENU_TOUCH;
   case MENU_SETUP: menu_setup_button = -1; close_menu(); return MENU_SETUP;
   case MENU_QUIT: close_menu(); return MENU_QUIT;
@@ -777,7 +801,8 @@ void menu_draw(int ww, int wh) {
       overlay_quad(c[i].icon2, cx, cy + z * 0.24f, z * 0.46f, z * 0.46f, bright, 1);
     }
     if (c[i].action == A_SCALE + scale_now || c[i].action == A_WIDE + menu_wide || c[i].action == A_SIZE + overlay_touch_size
-        || c[i].action == A_ALPHA + overlay_touch_alpha || c[i].action == A_SPEEDX + menu_speed)   /* the choice in use */
+        || c[i].action == A_ALPHA + overlay_touch_alpha || c[i].action == A_SPEEDX + menu_speed
+        || (c[i].action == A_AUTO_YES && menu_auto_update) || (c[i].action == A_AUTO_NO && !menu_auto_update))   /* the choice in use */
       overlay_quad(I_CHECK, cx + z * 0.36f, cy - z * 0.36f, z * 0.3f, z * 0.3f, 1, 1);
     /* the word under the card */
     overlay_text(c[i].word, cx, cy + size * 0.53f + 0.03f * s + gh / 2, gh, size, on ? 1.1f : 0.8f, 1);
@@ -787,6 +812,10 @@ void menu_draw(int ww, int wh) {
   if (screen == S_MAIN) {   /* the version, small, at the bottom, and a newer release above it */
     overlay_text(T_VERSION, ww / 2.0f, wh - 0.04f * s, 0.022f * s, ww * 0.9f, 0.7f, 0.8f);
     overlay_draw_new_version(ww / 2.0f, wh - 0.1f * s, 0.026f * s, 1);
+  }
+  if ((screen == S_UPDATE || screen == S_MAIN) && !bg_ready && bg_percent >= 0) {   /* a small line, nothing intrusive */
+    char line[48]; snprintf(line, sizeof line, "DOWNLOADING UPDATE %d PERCENT", bg_percent);
+    overlay_string(line, ww / 2.0f, screen == S_MAIN ? wh - 0.15f * s : wh - 0.08f * s, 0.026f * s, ww * 0.9f, 0.8f, 0.9f);
   }
   if (has_back()) {
     float cx, cy, size;
