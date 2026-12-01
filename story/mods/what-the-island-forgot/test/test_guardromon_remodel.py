@@ -6,9 +6,9 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[4]
 MOD = ROOT / 'story/mods/what-the-island-forgot/arcs/factory/remodelling.py'
-SP = dict(Mamemon=13, Numemon=11, Geremon=87, MegaSeadramon=61, WaruSeadramon=112, MetalGreymonVirus=136, Agumon=3)
+SP = dict(Mamemon=13, Numemon=11, Geremon=87, MegaSeadramon=61, WaruSeadramon=112, Megadramon=54, Gigadramon=64, MetalGreymonVirus=12, Agumon=3)
 # partner -> (special result on roll 0, normal result on rolls 1-5)
-PAIRS = {'Mamemon': (41, 27), 'Numemon': (231, 87), 'Geremon': (231, 231), 'MegaSeadramon': (112, 112),
+PAIRS = {'Mamemon': (41, 27), 'Numemon': (231, 87), 'Geremon': (231, 231), 'Megadramon': (64, 64),
          'MetalGreymonVirus': (224, 224)}
 
 
@@ -46,7 +46,7 @@ class GuardromonRemodel(unittest.TestCase):
         self.assertEqual((charges, evolutions, spoken[-1]), ([], [], 'u2'))
 
     def test_other_partners_are_turned_away(self):
-        for name in ('Agumon', 'WaruSeadramon'):
+        for name in ('Agumon', 'WaruSeadramon', 'MegaSeadramon'):
             spoken, charges, evolutions = run(name, 0)
             self.assertEqual((charges, evolutions, spoken[-1]), ([], [], 'u1'), name)
 
