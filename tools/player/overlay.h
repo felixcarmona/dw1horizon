@@ -8,6 +8,7 @@
 extern bool touch_shown;            /* the touch pad is on screen */
 extern bool overlay_menu_tapped;    /* the touch pad's menu button was tapped */
 extern int overlay_touch_size, overlay_touch_alpha;   /* the touch pad: size and opacity in percent */
+extern bool overlay_paused;         /* AUTO PAUSE: the game is paused (a PAUSED line is drawn) */
 extern int overlay_fps;
 /* a newer release ("V0.0.11"), once known: shown for a while over the game, and in the menu */
 void overlay_set_new_version(const char *tag);

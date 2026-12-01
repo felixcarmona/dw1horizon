@@ -157,6 +157,12 @@ static uint16_t pad_bits;                              /* libretro joypad bits o
 static uint16_t pad2_bits;                             /* and of port 1, the second player's */
 static bool two_players;                               /* the saves folder has a second memory card */
 static bool quit, paused;
+/* AUTO PAUSE: the window lost the focus (menu_auto_pause); kept apart from `paused` (the app sent away: the game is kept
+ * for a resume) so that a lost focus never makes a resume snapshot or ends the run */
+static bool focus_paused;
+static const char *pause_shot;   /* --pause-shot FILE (tests) */
+static Uint32 fps_since; static int fps_frames;   /* the frame rate shown: since when, and how many frames */
+static int test_focus_lost_ms = -1, test_focus_gained_ms = -1;   /* --focus-test LOST_MS:GAINED_MS: synthetic focus events (tests) */
 static int test_speed;                                 /* --speed: GAME SPEED for a test, not kept */
 static char qs_shot[1300];                             /* --qs-script: a screenshot of the next picture shown */
 static const char *screenshot_path;                    /* --screenshot: write the last frame and leave */
@@ -550,6 +556,7 @@ static void settings_load(void) {
     if (sscanf(line, "wide %15s", word) == 1)
       for (int i = 0; i < WIDE_CHOICES; i++) if (!strcmp(word, wide_names[i])) settings_wide = i;
     if (sscanf(line, "speed %d", &v) == 1 && (v == 1 || v == 2 || v == 4)) menu_speed = v;
+    if (sscanf(line, "auto_pause %d", &v) == 1 && (v == 0 || v == 1)) menu_auto_pause = v;
     if (sscanf(line, "volume %d", &v) == 1 && v >= 0 && v <= 100) menu_volume = (v + 12) / 25 * 25;
     if (sscanf(line, "auto_update %d", &v) == 1 && (v == 0 || v == 1)) settings_autoupdate = v;
     if (sscanf(line, "touch_size %d", &v) == 1 && v >= 50 && v <= 150) overlay_touch_size = v;
@@ -566,6 +573,7 @@ static void settings_save(void) {
   fprintf(f, "wide %s\n", wide_names[settings_wide]);
   fprintf(f, "speed %d\n", menu_speed);
   fprintf(f, "volume %d\n", menu_volume);
+  fprintf(f, "auto_pause %d\n", menu_auto_pause);
   fprintf(f, "touch_size %d\ntouch_opacity %d\n", overlay_touch_size, overlay_touch_alpha);
   fprintf(f, "auto_update %d\n", settings_autoupdate);
   fclose(f);
@@ -574,6 +582,18 @@ static void settings_save(void) {
 static void toggle_fullscreen(void) {
   bool full = SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN;
   SDL_SetWindowFullscreen(window, full ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP);
+}
+
+/* --focus-test LOST_MS:GAINED_MS: the window loses and regains the focus as an event, that many milliseconds after the
+ * loop starts (tests: the frame counter stops while the game is paused, so time is what counts) */
+static void test_focus_events(Uint32 ms) {
+  static bool lost, gained;
+  SDL_Event e; memset(&e, 0, sizeof e);
+  e.type = SDL_WINDOWEVENT; e.window.windowID = SDL_GetWindowID(window);
+  if (!lost && (int)ms >= test_focus_lost_ms) { lost = true; e.window.event = SDL_WINDOWEVENT_FOCUS_LOST; SDL_PushEvent(&e); }
+  else if (lost && !gained && test_focus_gained_ms >= 0 && (int)ms >= test_focus_gained_ms) {
+    gained = true; e.window.event = SDL_WINDOWEVENT_FOCUS_GAINED; SDL_PushEvent(&e);
+  }
 }
 
 static void card_save(void);
@@ -606,6 +626,8 @@ static void handle_events(void) {
     case SDL_WINDOWEVENT:
       if (e.window.event == SDL_WINDOWEVENT_MINIMIZED) paused = true;
       else if (e.window.event == SDL_WINDOWEVENT_RESTORED || e.window.event == SDL_WINDOWEVENT_SHOWN) paused = false;
+      else if (e.window.event == SDL_WINDOWEVENT_FOCUS_LOST && menu_auto_pause) focus_paused = true;   /* AUTO PAUSE */
+      else if (e.window.event == SDL_WINDOWEVENT_FOCUS_GAINED) focus_paused = false;
       break;
     case SDL_APP_WILLENTERBACKGROUND: paused = true; card_save(); resume_save(); break;
     case SDL_APP_TERMINATING: card_save(); break;
@@ -1514,6 +1536,8 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--screenshot") && i + 1 < argc) screenshot_path = argv[++i];
     else if (!strcmp(argv[i], "--frames") && i + 1 < argc) run_frames = atoi(argv[++i]);
     else if (!strcmp(argv[i], "--press") && i + 1 < argc) press_script = argv[++i];
+    else if (!strcmp(argv[i], "--focus-test") && i + 1 < argc) { if (sscanf(argv[++i], "%d:%d", &test_focus_lost_ms, &test_focus_gained_ms) < 1) test_focus_lost_ms = -1; }   /* (tests) */
+    else if (!strcmp(argv[i], "--pause-shot") && i + 1 < argc) pause_shot = argv[++i];   /* (tests) */
     else if (!strcmp(argv[i], "--speed") && i + 1 < argc) test_speed = atoi(argv[++i]);          /* (tests) */
     else if (!strcmp(argv[i], "--qs-script") && i + 1 < argc) qs_script = argv[++i];        /* (tests) */
     else if (!strcmp(argv[i], "--qs-disc-id") && i + 1 < argc) qs_disc_override = argv[++i];   /* (tests) */
@@ -1781,7 +1805,34 @@ int main(int argc, char **argv) {
   Uint32 loop_start_ms = SDL_GetTicks();
   while (!quit) {
     Uint32 loop_ms = SDL_GetTicks();
+    if (test_focus_lost_ms >= 0) test_focus_events(SDL_GetTicks() - loop_start_ms);
     handle_events();
+    if (focus_paused && !paused) {
+      /* AUTO PAUSE: no game frames, no sound, a PAUSED line; the update's thread goes on by itself */
+      static Uint32 last_draw, last_ui;
+      Uint32 now = SDL_GetTicks();
+      if (!overlay_paused) {
+        overlay_paused = true; last_draw = 0;
+        if (audio_dev) { SDL_ClearQueuedAudio(audio_dev); SDL_PauseAudioDevice(audio_dev, 1); }
+        SDL_Log("auto pause: paused at game frame %lld, %u bytes of sound queued, sound %s", core_frames,
+                audio_dev ? SDL_GetQueuedAudioSize(audio_dev) : 0, audio_dev && SDL_GetAudioDeviceStatus(audio_dev) == SDL_AUDIO_PAUSED ? "stopped" : "playing");
+      }
+      if (now - last_draw >= 100) {
+        last_draw = now;
+        if (pause_shot) snprintf(qs_shot, sizeof qs_shot, "%s", pause_shot);   /* (tests) the PAUSED picture, once */
+        present(false);
+        pause_shot = NULL;
+      }
+      if (now - last_ui >= 2000) { last_ui = now; bg_ui(!booting); }
+      SDL_Delay(20);
+      continue;
+    }
+    if (overlay_paused) {   /* the focus is back */
+      overlay_paused = false;
+      if (audio_dev) { SDL_ClearQueuedAudio(audio_dev); SDL_PauseAudioDevice(audio_dev, 0); }
+      fps_since = 0; fps_frames = 0; overlay_fps = -1;
+      SDL_Log("auto pause: resumed at game frame %lld", core_frames);
+    }
     if (paused) { SDL_Delay(50); continue; }
     uint16_t bits = controls_bits() | (uint16_t)scripted_bits(frame);
     uint16_t bits2 = controls_bits2() | (uint16_t)(scripted_bits(frame) >> 16);   /* (tests: buttons 16-31) */
@@ -1830,7 +1881,7 @@ int main(int argc, char **argv) {
           options_changed = true;
           settings_scale = menu_scale; settings_save();
         }
-        else if (a == MENU_TOUCHPAD || a == MENU_SPEED || a == MENU_VOLUME) settings_save();
+        else if (a == MENU_TOUCHPAD || a == MENU_SPEED || a == MENU_VOLUME || a == MENU_AUTOPAUSE) settings_save();
         else if (a == MENU_WIDE) { settings_wide = menu_wide; settings_save(); }   /* from the next start */
         else if (a == MENU_AUTOUPDATE) {
           settings_autoupdate = menu_auto_update; settings_save();
@@ -1912,7 +1963,7 @@ int main(int argc, char **argv) {
     if (frame == suspend_at) { resume_save(); paused = true; break; }   /* (tests: as if Android ended the app in the background) */
     if (frame % 60 == 0) card_save();
     {   /* the frame rate in the corner: the game's frames in the last second */
-      static Uint32 fps_since; static int fps_frames; Uint32 now = SDL_GetTicks();
+      Uint32 now = SDL_GetTicks();
       if (!fps_since) fps_since = now;
       fps_frames++;
       if (now - fps_since >= 1000) { overlay_fps = (int)(fps_frames * 1000.0 / (now - fps_since) + 0.5); fps_since = now; fps_frames = 0; }

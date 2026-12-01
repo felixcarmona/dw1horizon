@@ -12,6 +12,7 @@ enum { MENU_NONE, MENU_QUIT, MENU_EXPORT, MENU_IMPORT, MENU_SETUP, MENU_TOUCH, M
 
 extern bool menu_open;
 extern int menu_volume;               /* MENU_VOLUME: the sound's level in percent (0 is muted) */
+extern int menu_auto_pause;           /* MENU_AUTOPAUSE: pause when the window loses focus (or the app goes away): 1 yes, 0 no */
 extern int menu_speed;                /* MENU_SPEED: 1, 2 or 4 core frames per shown frame */
 extern int menu_scale;                /* MENU_SCALE: the resolution scale chosen */
 /* MENU_TOUCHPAD: overlay_touch_size or overlay_touch_alpha changed (overlay.h) */

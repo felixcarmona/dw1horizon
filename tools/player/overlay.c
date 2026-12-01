@@ -907,6 +907,7 @@ int overlay_pad_hit(float cx, float cy, float w, float x, float y) {
 }
 
 int overlay_fps = -1;
+bool overlay_paused;
 
 /* the frame rate, small, in the top left corner: "60 FPS" */
 static void draw_fps(int ww, int wh) {
@@ -982,6 +983,11 @@ void overlay_draw(int ww, int wh) {
   }
   if (remap_step < 0 && !menu_open) {
     draw_fps(ww, wh);
+  }
+  if (overlay_paused && !menu_open) {   /* AUTO PAUSE: the picture dimmed, and the word */
+    float s = (float)(ww < wh ? ww : wh);
+    quad(I_WHITE, ww / 2.0f, wh / 2.0f, (float)ww, (float)wh, 0, 0.45f, ww, wh);
+    overlay_string("PAUSED", ww / 2.0f, wh / 2.0f, 0.09f * s, ww * 0.9f, 1.2f, 1);
   }
   flush(ww, wh);
 }

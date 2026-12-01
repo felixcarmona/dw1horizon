@@ -37,7 +37,7 @@
 bool menu_open;
 
 enum { S_RESTORE, S_MAIN, S_PADCHECK, S_CARD, S_WAIT, S_DROP, S_RESULT, S_SETTINGS, S_SCALE, S_WIDE, S_TSIZE, S_TALPHA, S_UPDATE,
-       S_CONTROLS, S_LAYOUT, S_KEYS, S_PADKEYS, S_UPDATING, S_QS, S_QSACT, S_QSASK, S_QSMSG, S_SPEED, S_AUTOUPD, S_VOLUME };
+       S_CONTROLS, S_LAYOUT, S_KEYS, S_PADKEYS, S_UPDATING, S_QS, S_QSACT, S_QSASK, S_QSMSG, S_SPEED, S_AUTOUPD, S_VOLUME, S_AUTOPAUSE };
 static int screen, focus, result_ok, touched = -3;
 static Uint32 result_at;
 static bool first;            /* the new install's card question: no way back, the game waits for an answer */
@@ -50,8 +50,9 @@ static int asked;   /* the button whose key was asked for last */   /* S_KEYS: a
 
 typedef struct { int icon, icon2, action, word; } Card;
 enum { A_CONTINUE = 100, A_CONTROLS, A_CARD, A_CHECK, A_NEW, A_SETTINGS, A_RESOLUTION, A_TSIZE, A_TALPHA, A_ASPECT,
-       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_SPEED, A_AUTOUPD, A_AUTO_YES, A_AUTO_NO, A_VOLUME, A_PRESET /* + KEYS_ */,
-       A_SCALE = 200 /* + N */, A_WIDE = 250 /* + WIDE_ */, A_SIZE = 300 /* + percent */, A_ALPHA = 500 /* + percent */, A_SPEEDX = 700 /* + 1, 2 or 4 */, A_VOLX = 900 /* + percent */ };
+       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_SPEED, A_AUTOUPD, A_AUTO_YES, A_AUTO_NO, A_VOLUME, A_AUTOPAUSE, A_PRESET /* + KEYS_ */,
+       A_SCALE = 200 /* + N */, A_WIDE = 250 /* + WIDE_ */, A_SIZE = 300 /* + percent */, A_ALPHA = 500 /* + percent */, A_SPEEDX = 700 /* + 1, 2 or 4 */, A_VOLX = 900 /* + percent */, A_YN = 1100 /* + 2 * YN_ setting + 0 yes, 1 no */ };
+enum { YN_PAUSE };
 static const Card main_cards[] = {{I_PLAY, -1, A_CONTINUE, T_RESUME}, {I_GAMEPAD, I_KEYBOARD, A_CONTROLS, T_CONTROLS},
                                   {I_CARD, -1, A_CARD, T_CARD}, {I_GEAR, -1, A_SETTINGS, T_SETTINGS},
                                   {I_POWER, -1, MENU_QUIT, T_QUIT}};
@@ -66,6 +67,12 @@ static const Card volume_card = {I_VOLUME, -1, A_VOLUME, T_VOLUME};
 static const Card volume_cards[] = {{T_D0, -1, A_VOLX + 0, T_MUTE}, {T_V25, -1, A_VOLX + 25, T_PERCENT}, {T_V50, -1, A_VOLX + 50, T_PERCENT},
                                     {T_V75, -1, A_VOLX + 75, T_PERCENT}, {T_V100, -1, A_VOLX + 100, T_PERCENT}};
 int menu_volume = 100;
+/* AUTO PAUSE: the settings card and its two choices */
+static const Card autopause_card = {I_PAUSE, -1, A_AUTOPAUSE, T_AUTO_PAUSE};
+static const Card autopause_cards[] = {{I_CHECK, -1, A_YN + 2 * YN_PAUSE, T_YES}, {I_FAIL, -1, A_YN + 2 * YN_PAUSE + 1, T_NO}};
+int menu_auto_pause = 1;
+/* the yes/no settings' value, by YN_ */
+static int *yn_value(int which) { return which == YN_PAUSE ? &menu_auto_pause : NULL; }
 /* the aspect ratio's choices: the ratio as the card, the word under it what it is */
 static const Card wide_cards[] = {{T_AUTO, -1, A_WIDE + WIDE_AUTO, T_THIS_SCREEN}, {T_R4_3, -1, A_WIDE + WIDE_OFF, T_ORIGINAL},
                                   {T_R16_9, -1, A_WIDE + WIDE_16_9, T_WIDE}, {T_R16_10, -1, A_WIDE + WIDE_16_10, T_WIDE},
@@ -159,12 +166,14 @@ static const Card *cards(int *n) {
     if (SDL_GetNumTouchDevices() > 0 || touch_shown) { sc[k++] = settings_cards[3]; sc[k++] = settings_cards[4]; }
     if (updater) sc[k++] = autoupd_card;
     sc[k++] = volume_card;
+    sc[k++] = autopause_card;
     *n = k; return sc;
   }
   case S_AUTOUPD: *n = 2; return autoupd_cards;
   case S_WIDE: *n = WIDE_CHOICES; return wide_cards;
   case S_SPEED: *n = 3; return speed_cards;
   case S_VOLUME: *n = 5; return volume_cards;
+  case S_AUTOPAUSE: *n = 2; return autopause_cards;
   case S_TSIZE: *n = 4; return tsize_cards;
   case S_TALPHA: *n = 4; return talpha_cards;
   case S_SCALE: *n = scale_count; return scale_cards;
@@ -180,6 +189,7 @@ static int header(void) {
   case S_SCALE: case S_WIDE: return I_SCREEN;
   case S_SPEED: return I_PLAY;
   case S_VOLUME: return I_VOLUME;
+  case S_AUTOPAUSE: return I_PAUSE;
   case S_UPDATING: case S_AUTOUPD: return I_IMPORT;
   case S_TSIZE: case S_TALPHA: return I_TOUCH;
   }
@@ -199,6 +209,7 @@ static void go(int s) {
   if (s == S_LAYOUT) { int p = controls_key_preset(); focus = p >= 0 ? p : 3; }
   if (s == S_SCALE) for (int i = 0; i < scale_count; i++) if (scale_cards[i].action == A_SCALE + scale_now) focus = i;
   if (s == S_WIDE) focus = menu_wide;
+  if (s == S_AUTOPAUSE) focus = menu_auto_pause ? 0 : 1;
   if (s == S_VOLUME) focus = menu_volume / 25 > 4 ? 4 : menu_volume / 25;
   if (s == S_SPEED) focus = menu_speed == 4 ? 2 : menu_speed == 2 ? 1 : 0;
   if (s == S_AUTOUPD) focus = menu_auto_update ? 0 : 1;
@@ -260,6 +271,7 @@ void menu_back(void) {
   case S_SPEED: go_focus(S_SETTINGS, A_SPEED); break;
   case S_AUTOUPD: go_focus(S_SETTINGS, A_AUTOUPD); break;
   case S_VOLUME: go_focus(S_SETTINGS, A_VOLUME); break;
+  case S_AUTOPAUSE: go_focus(S_SETTINGS, A_AUTOPAUSE); break;
   case S_CONTROLS: go_focus(S_MAIN, A_CONTROLS); break;
   case S_PADCHECK: case S_LAYOUT: {   /* back to the card that was chosen */
     int card = screen == S_LAYOUT ? 1 : 0;
@@ -461,6 +473,7 @@ static int act(int i) {
   case A_TALPHA: go(S_TALPHA); return MENU_NONE;
   case A_AUTOUPD: go(S_AUTOUPD); return MENU_NONE;
   case A_VOLUME: go(S_VOLUME); return MENU_NONE;
+  case A_AUTOPAUSE: go(S_AUTOPAUSE); return MENU_NONE;
   case A_AUTO_YES: menu_auto_update = 1; return MENU_AUTOUPDATE;   /* the screen stays, its tick moves */
   case A_AUTO_NO: menu_auto_update = 0; return MENU_AUTOUPDATE;
   case MENU_TOUCH: close_menu(); return MENU_TOUCH;
@@ -489,6 +502,11 @@ static int act(int i) {
   if (c[i].action >= A_PRESET && c[i].action < A_PRESET + KEY_PRESETS) {   /* a keyboard layout: in use at once, */
     controls_set_keys(key_presets[c[i].action - A_PRESET]);               /* the screen stays (its tick moves); */
     return MENU_NONE;                                                      /* the back arrow leaves */
+  }
+  if (c[i].action >= A_YN) {   /* a yes/no setting: the screen stays, its tick moves */
+    int which = (c[i].action - A_YN) / 2, *v = yn_value(which);
+    if (v) *v = (c[i].action - A_YN) % 2 == 0;
+    return which == YN_PAUSE ? MENU_AUTOPAUSE : MENU_NONE;
   }
   if (c[i].action >= A_VOLX) {   /* a level: back to the game, to hear it */
     menu_volume = c[i].action - A_VOLX; close_menu(); return MENU_VOLUME;
@@ -821,6 +839,10 @@ void menu_draw(int ww, int wh) {
   if (has_banner()) overlay_draw_new_version(ww / 2.0f, wh * 0.24f, fminf(0.04f * s, ww * 0.9f / 33), 1);
   if (screen == S_SPEED) overlay_text(T_GAME_SPEED, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
   if (screen == S_VOLUME) overlay_text(T_VOLUME, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
+  if (screen == S_AUTOPAUSE) {
+    overlay_text(T_AUTO_PAUSE, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
+    overlay_string("PAUSES THE GAME WHEN THE WINDOW LOSES FOCUS", ww / 2.0f, wh - 0.1f * s, 0.03f * s, ww * 0.94f, 0.9f, 1);
+  }
   int n; const Card *c = cards(&n);
   if (header() >= 0 && !use_grid(n, ww, wh)) overlay_quad(header(), ww / 2.0f, wh * 0.24f, 0.22f * s, 0.22f * s, 1, 0.85f);
   /* the words under the cards: one size for all, the largest that keeps each within its card's width */
@@ -848,8 +870,8 @@ void menu_draw(int ww, int wh) {
       continue;
     }
     if (c[i].icon >= T_RESUME) overlay_text(c[i].icon, cx, cy, z * 0.3f, z * 0.8f, bright, 1);   /* a word as the picture */
-    else if (c[i].action >= A_ALPHA) overlay_quad(c[i].icon, cx, cy, z * 0.5f, z * 0.5f, 1, (c[i].action - A_ALPHA) / 100.0f);
-    else if (c[i].action >= A_SIZE) {
+    else if (c[i].action >= A_ALPHA && c[i].action < A_SPEEDX) overlay_quad(c[i].icon, cx, cy, z * 0.5f, z * 0.5f, 1, (c[i].action - A_ALPHA) / 100.0f);
+    else if (c[i].action >= A_SIZE && c[i].action < A_ALPHA) {
       float k = z * 0.5f * (c[i].action - A_SIZE) / 100.0f;
       overlay_quad(c[i].icon, cx, cy, k, k, bright, overlay_touch_alpha / 100.0f);
     }
@@ -861,6 +883,7 @@ void menu_draw(int ww, int wh) {
     }
     if (c[i].action == A_SCALE + scale_now || c[i].action == A_WIDE + menu_wide || c[i].action == A_SIZE + overlay_touch_size
         || c[i].action == A_ALPHA + overlay_touch_alpha || c[i].action == A_SPEEDX + menu_speed || c[i].action == A_VOLX + menu_volume
+        || (c[i].action >= A_YN && yn_value((c[i].action - A_YN) / 2) && *yn_value((c[i].action - A_YN) / 2) == ((c[i].action - A_YN) % 2 == 0))
         || (c[i].action == A_AUTO_YES && menu_auto_update) || (c[i].action == A_AUTO_NO && !menu_auto_update))   /* the choice in use */
       overlay_quad(I_CHECK, cx + z * 0.36f, cy - z * 0.36f, z * 0.3f, z * 0.3f, 1, 1);
     /* the word under the card */
