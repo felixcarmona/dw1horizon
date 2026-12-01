@@ -17,7 +17,9 @@ const imp={};
 let trace=[];const noop=new Set();
 const mem0=()=>new Uint8Array(mem.buffer);
 function cstr(p){const u=mem0();let s='';while(u[p])s+=String.fromCharCode(u[p++]);return s}
+let curTick=0;
 const impl={
+ hw_trace_rand:()=>{if(process.env.TRACE){const st=new Error().stack.split('\n').slice(2,7).map(x=>(x.match(/b2\.wasm\.(\w+)/)||[,'?'])[1]).join('<');console.log('   rand@tick',curTick,st)}},
  malloc3:(n)=>{const p=heap;heap+=(n+15)&~15;return p},
  free3:()=>0,
  bzero:(p,n)=>{mem0().fill(0,p,p+n)},
@@ -78,9 +80,9 @@ console.log('start wasm',scal(),'| ref L'+startLine,refScal(startLine));
 let ok=0;
 const g=n=>ex[n];
 ex.hw_pad&&0;
-try{
+try{ g('hw_gte_init')();
  for(let k=1;k<=nticks;k++){
-  g('hw_post')();g('hw_tick')();
+  curTick=k;g('hw_post')();g('hw_tick')();
   const a=scal(),b=refScal(startLine+k);
   const eq=a===b; if(eq)ok++;
   if(k<=2&&fs.existsSync(W+'ref/tick'+(20+k)+'.ram')){const rr=fs.readFileSync(W+'ref/tick'+(20+k)+'.ram');const base=objs.find(o=>o.name==='COMBAT_DATA').addr-R;const d=[];for(let i=0;i<0x684;i++)if(rr[base+i]!==u8[CB+i])d.push(i.toString(16)+':'+rr[base+i]+'>'+u8[CB+i]);console.log('  combat diffs',d.length,d.slice(0,24).join(' '))}

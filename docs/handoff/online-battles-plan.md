@@ -363,3 +363,39 @@ this spike: steps of the size "load + compare" took about a day each, the surpri
   references the enemy's HP column reads 0 from the first tick) and any pad input during the fight.
 - Next, in order: (1) a reference with real damage and input (pick a stronger wild, feed CIRCLE from the pad schedule;
   `hw_pad` is already there), (2) 0.2, 0.4, 0.5.
+
+### Phase 0.1, seventh pass: third trace with a fight, and what it showed (2026-12-01)
+
+Third reference: the same battle with the enemy's HP poked to 300 (so the fight is real), 170 ticks, from a RAM dump at
+tick 2. Result: 63 ticks match the emulator exactly (rand seed, partner HP/MP, frame count, finisher gauge and the
+`COMBAT_DATA` hash on every tick), then the wasm run stops at the first enemy attack.
+
+Findings that change the plan:
+
+- **The camera is part of the combat logic (spike 0.2, answered).** `BTL_tickEnemyAI` projects the enemy with the GTE and
+  `isOffScreen` decides whether it rolls `randomLimit(2)` for its charge mode. The first run diverged at tick 17: the GTE
+  control registers (H, offset) are not in a RAM dump, the projection was wrong and one `rand` call went missing, which
+  moves the whole stream afterwards. With `H = VIEWPORT_DISTANCE` and the offset `160 - DRAWING_OFFSET_X`,
+  `120 - DRAWING_OFFSET_Y` (the centre `isOffScreen` measures from) tick 17 and the 46 after it match. So the server has to
+  carry the camera (`GsWSMATRIX`, the view distance and the drawing offset) as combat state, set identically on both
+  sides; "two camera settings, same input" would give two different fights, because camera position decides on-screen.
+  The harness now sets H and the offset itself (`hw_gte_init`).
+- **Effect scripts come from the disc.** The stop at tick 64 is `BTL_runEFEScript` indexing its 18-entry opcode table with
+  a byte outside it: the effect bytecode of the attack is loaded from the disc at the start of the move (those loads are
+  no-ops here) and is not in a RAM dump taken before the move. The module has to be given those files: either the server
+  reads the moves' effect data (a list of files by move, from the build) or the load functions are replaced by a table
+  of blobs. Not done yet; it is a Phase 1 task with a small, measurable size (the files of the attacks in use).
+- **Effects and particles share the rand stream** (seen earlier with the emulator's call-site log): the particle emitters
+  and `modRenderRand` consume rand in the ref. A match only stays in step if the server runs the same effect code, or the
+  client separates the streams (a code change in the game, not only the build). This must be decided before Phase 1.
+- **Cost per match (spike 0.5, first measure).** 63 ticks of the module take under 0.1 s of node time including the
+  comparison, so about 1 ms per tick or less at -O0; at 20 ticks/s that is around 2% of one core per match, with a fixed
+  33 MB linear memory per instance (the loader's size; the real need is smaller and not yet measured). An optimised build
+  would be faster still. Not measured: many instances at once, and wazero (the Go runtime I would use, pure Go, no cgo)
+  instead of node.
+- **Network library (spike 0.4), on paper only.** Plain WebSocket over TLS (`github.com/coder/websocket`, pure Go) for the
+  player to server link, one connection per player, binary frames with the protocol's own message ids. Needs no
+  connection-level reliability work of our own and passes proxies; nothing was built or run for this.
+
+Left for Phase 1, in order: effect data for the moves, the stream question above, then a trace with pad input
+(`hw_pad`), which was not done.

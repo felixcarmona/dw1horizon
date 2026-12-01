@@ -49,6 +49,14 @@ extern int32_t BTL_isBattleFinished(void);
 uint32_t hw_pad;
 
 /* the rest of the loop iteration after modPresent */
+/* the GTE control registers are not in a RAM dump: the render code sets them (H and the offset), read from the emulator */
+extern int32_t VIEWPORT_DISTANCE, DRAWING_OFFSET_X, DRAWING_OFFSET_Y;
+void hw_gte_init(void)
+{
+	SetGeomScreen(VIEWPORT_DISTANCE);
+	SetGeomOffset(160 - DRAWING_OFFSET_X, 120 - DRAWING_OFFSET_Y); /* the centre isOffScreen measures from */
+}
+
 void hw_post(void)
 {
 	POLLED_INPUT_PREVIOUS = POLLED_INPUT;
@@ -79,8 +87,10 @@ void hw_tick(void)
 int32_t hw_finished(void) { return BTL_isBattleFinished(); }
 
 /* the BIOS rand (A0:2F): the seed is the word at 0x8464 of the snapshot */
+__attribute__((import_module("env"), import_name("hw_trace_rand"))) void hw_trace_rand(void);
 int rand(void)
 {
+	hw_trace_rand();
 	volatile uint32_t *seed = (volatile uint32_t *)0x80008464;
 	*seed = *seed * 0x41C64E6Du + 0x3039u;
 	return (int)((*seed >> 16) & 0x7fff);
