@@ -1210,3 +1210,209 @@ void GsMulCoord0(LG_MATRIX *m1, LG_MATRIX *m2, LG_MATRIX *m3)
     m3->t[1] = (int32_t)((uint32_t)m3->t[1] + (uint32_t)m1->t[1]);
     m3->t[2] = (int32_t)((uint32_t)m3->t[2] + (uint32_t)m1->t[2]);
 }
+
+/* ------------------------------------------------------------------------------------------ */
+/* libgs: view matrix (GsSetRefView2) and coordinate chains (GsGetLw, GsGetLws)                */
+/* ------------------------------------------------------------------------------------------ */
+
+/* Pointers inside the structures are 32-bit PlayStation addresses; in wasm32 they are the pointers. The oracle
+   test redefines LG_PTR/LG_ADDR (and the library data) to run on a flat RAM image. */
+#ifndef LG_PTR
+#define LG_PTR(v) ((void *)(uintptr_t)(uint32_t)(v))
+#define LG_ADDR(p) ((uint32_t)(uintptr_t)(p))
+/* Library data the game code refers to by name (addresses in the US executable: 0x80136F84, 0x80136FA4,
+   0x80136F24, 0x80136E08). PSDCNT is the frame counter GsSwapDispBuff increments (never 0). */
+LG_MATRIX GsWSMATRIX, GsWSMATRIX_ORG, GsLIGHTWSMATRIX;
+uint32_t PSDCNT;
+#define LG_WS (&GsWSMATRIX)
+#define LG_WS_ORG (&GsWSMATRIX_ORG)
+#endif
+
+/* GsGetLw/GsGetLws coordinate node: flg 0x00, coord 0x04, workm 0x24, param 0x44, super 0x48, sub 0x4C */
+static void lg_copy32(void *dst, const void *src)
+{
+    uint32_t w[8];
+    memcpy(w, src, 32);
+    memcpy(dst, w, 32);
+}
+
+void MulMatrix(LG_MATRIX *m1, LG_MATRIX *m2) { mul_rot(m1, m2, m1); }
+void MulMatrix2(LG_MATRIX *m1, LG_MATRIX *m2) { mul_rot(m1, m2, m2); }
+
+/* the GTE's leading-zero counter, as mtc2 LZCS / mfc2 LZCR */
+static int lg_lzcr(int32_t v)
+{
+    uint32_t u = (uint32_t)(v < 0 ? ~v : v);
+    int n = 0;
+    while (n < 32 && !(u & (0x80000000u >> n)))
+        n++;
+    return n;
+}
+
+int32_t SquareRoot0(int32_t a)
+{
+    int lz = lg_lzcr(a), t1, t2, t3, t4;
+    if (lz == 32)
+        return 0;
+    t2 = lz & ~1;
+    t1 = (0x1F - t2) >> 1;
+    t3 = t2 - 0x18;
+    t4 = t3 >= 0 ? (int32_t)((uint32_t)a << t3) : (a >> (0x18 - t2));
+    t4 = (int32_t)((uint32_t)t4 - 0x40u);
+    return (int32_t)(((uint32_t)(int32_t)SQRT[t4] << t1) >> 12);
+}
+
+static void lg_mulcoord2(LG_MATRIX *m1, LG_MATRIX *m2)
+{
+    int32_t tmp[4];
+    ApplyMatrixLV(m1, (LG_VECTOR *)((uint8_t *)m2 + 0x14), (LG_VECTOR *)tmp);
+    MulMatrix2(m1, m2);
+    st_w(m2, 0x14, (int32_t)((uint32_t)tmp[0] + (uint32_t)m1->t[0]));
+    st_w(m2, 0x18, (int32_t)((uint32_t)tmp[1] + (uint32_t)m1->t[1]));
+    st_w(m2, 0x1C, (int32_t)((uint32_t)tmp[2] + (uint32_t)m1->t[2]));
+}
+void GsMulCoord2(LG_MATRIX *m1, LG_MATRIX *m2) { lg_mulcoord2(m1, m2); }
+
+void GsMulCoord3(LG_MATRIX *m1, LG_MATRIX *m2)
+{
+    int32_t tmp[4];
+    ApplyMatrixLV(m1, (LG_VECTOR *)((uint8_t *)m2 + 0x14), (LG_VECTOR *)tmp);
+    MulMatrix(m1, m2);
+    m1->t[0] = (int32_t)((uint32_t)tmp[0] + (uint32_t)m1->t[0]);
+    m1->t[1] = (int32_t)((uint32_t)tmp[1] + (uint32_t)m1->t[1]);
+    m1->t[2] = (int32_t)((uint32_t)tmp[2] + (uint32_t)m1->t[2]);
+}
+
+/* Walk up from node to the nearest ancestor whose cache is valid (flg == PSDCNT) or to the root; the cache
+   is "dirty" while flg == 0, "refreshed this frame" while flg == PSDCNT. Then multiply down again. */
+static void lg_get_lw(uint8_t *node, LG_MATRIX *out)
+{
+    uint8_t *stk[128];
+    int s1 = 0, a1 = 100;
+    for (;;) {
+        uint32_t flg = (uint32_t)ld_w(node, 0), super = (uint32_t)ld_w(node, 0x48);
+        stk[s1] = node;
+        if (super != 0) {
+            if (flg == PSDCNT) {
+                lg_copy32(out, node + 0x24);
+                break;
+            }
+            if (flg == 0)
+                a1 = s1;
+            node = (uint8_t *)LG_PTR(super);
+            s1++;
+            continue;
+        }
+        if (flg == PSDCNT || flg == 0) {
+            lg_copy32(node + 0x24, node + 0x04);
+            lg_copy32(out, node + 0x24);
+            st_w(node, 0, (int32_t)PSDCNT);
+        } else if (a1 == 100) {
+            lg_copy32(out, stk[0] + 0x24);
+            s1 = 0;
+        } else {
+            s1 = a1 + 1;
+            lg_copy32(out, stk[s1] + 0x24);
+        }
+        break;
+    }
+    while (s1 > 0) {
+        uint8_t *child = stk[s1 - 1];
+        GsMulCoord3(out, (LG_MATRIX *)(child + 4));
+        s1--;
+        lg_copy32(child + 0x24, out);
+        st_w(child, 0, (int32_t)PSDCNT);
+    }
+}
+
+void GsGetLw(LG_COORD2 *coord, LG_MATRIX *out) { lg_get_lw((uint8_t *)coord, out); }
+
+void GsGetLws(LG_COORD2 *coord, LG_MATRIX *lw, LG_MATRIX *ls)
+{
+    lg_get_lw((uint8_t *)coord, lw);
+    lg_copy32(ls, lw);
+    lg_mulcoord2(LG_WS, ls);
+}
+
+/* rotation about z by an angle given in the view's units (a1 / 360 of the 4096 circle table), as gte_rotate_z_matrix */
+static void lg_rotate_z_matrix(LG_MATRIX *m, int32_t ang)
+{
+    int32_t hi = (int32_t)(((int64_t)ang * (int64_t)(int32_t)0xB60B60B7u) >> 32);
+    int32_t a = (int32_t)(((uint32_t)hi + (uint32_t)ang)) >> 8;
+    int32_t c, s;
+    LG_MATRIX r;
+    a -= ang >> 31;
+    c = rcos(a);
+    s = rsin(a);
+    if (ang == 0)
+        return;
+    memset(&r, 0, sizeof(r));
+    st_h(&r, 0x00, c); st_h(&r, 0x02, -s); st_h(&r, 0x04, 0);
+    st_h(&r, 0x06, s); st_h(&r, 0x08, c);  st_h(&r, 0x0A, 0);
+    st_h(&r, 0x0C, 0); st_h(&r, 0x0E, 0);  st_h(&r, 0x10, 0x1000);
+    MulMatrix(m, &r);
+}
+
+/* identity matrix with one rotation set from (sin = a1, cos = a2), axis 'x', 'y' or 'z' (and capitals) */
+static void lg_make_matrix(LG_MATRIX *m, int32_t a1, int32_t a2, int axis)
+{
+    int i;
+    for (i = 0; i < 8; i++)
+        st_w(m, i * 4, gs_idmatrix[i]);
+    switch ((int8_t)(axis - 0x58)) {
+    case 0x00: case 0x20: st_h(m, 8, a2); st_h(m, 0x10, a2); st_h(m, 0xA, -a1); st_h(m, 0xE, a1); break;
+    case 0x01: case 0x21: st_h(m, 0, a2); st_h(m, 0x10, a2); st_h(m, 4, a1); st_h(m, 0xC, -a1); break;
+    case 0x02: case 0x22: st_h(m, 0, a2); st_h(m, 8, a2); st_h(m, 2, -a1); st_h(m, 6, a1); break;
+    default: break;
+    }
+}
+
+static int32_t lg_idiv(int32_t a, int32_t b) { return (int32_t)((uint32_t)a << 12) / b; }
+static uint32_t lg_sq(int32_t a) { return (uint32_t)a * (uint32_t)a; }
+
+long GsSetRefView2(LG_COORD2 *view_)
+{
+    uint8_t *view = (uint8_t *)view_;
+    int32_t p[6];
+    LG_MATRIX tmp, tmp2, *ws = LG_WS;
+    int32_t v[4], s0, s1, s2, mx, len, i;
+    lg_copy32(ws, gs_idmatrix);
+    lg_rotate_z_matrix(ws, -ld_w(view, 0x18));
+    /* scale_view_param: bring the six values below 16 bits */
+    mx = 0;
+    for (i = 0; i < 6; i++) {
+        int32_t a = ld_w(view, i * 4);
+        if (a < 0)
+            a = (int32_t)(0u - (uint32_t)a);
+        if (mx < a)
+            mx = a;
+    }
+    for (len = 0; mx > 0; len++)
+        mx >>= 1;
+    for (i = 0; i < 6; i++)
+        p[i] = len >= 0x10 ? ld_w(view, i * 4) >> (len - 0xF) : ld_w(view, i * 4);
+    s2 = SquareRoot0((int32_t)(lg_sq(p[3] - p[0]) + lg_sq(p[4] - p[1]) + lg_sq(p[5] - p[2])));
+    if (s2 == 0)
+        return 1;
+    s0 = -lg_idiv(p[1] - p[4], s2);
+    s1 = SquareRoot0((int32_t)(lg_sq(p[3] - p[0]) + lg_sq(p[5] - p[2])));
+    lg_make_matrix(&tmp, (int16_t)s0, (int16_t)lg_idiv(s1, s2), 0x78);
+    MulMatrix(ws, &tmp);
+    if (s1 != 0) {
+        int32_t a1 = lg_idiv(p[3] - p[0], s1), a2 = lg_idiv(p[5] - p[2], s1);
+        lg_make_matrix(&tmp, (int16_t)-a1, (int16_t)a2, 0x79);
+        MulMatrix(ws, &tmp);
+    }
+    v[0] = -ld_w(view, 0); v[1] = -ld_w(view, 4); v[2] = -ld_w(view, 8);
+    ApplyMatrixLV(ws, (LG_VECTOR *)v, (LG_VECTOR *)((uint8_t *)ws + 0x14));
+    if (ld_w(view, 0x1C) != 0) {
+        GsGetLw((LG_COORD2 *)LG_PTR(ld_w(view, 0x1C)), &tmp);
+        TransposeMatrix(&tmp, &tmp2);
+        ApplyMatrixLV(&tmp2, (LG_VECTOR *)((uint8_t *)&tmp + 0x14), (LG_VECTOR *)v);
+        st_w(&tmp2, 0x14, -v[0]); st_w(&tmp2, 0x18, -v[1]); st_w(&tmp2, 0x1C, -v[2]);
+        lg_mulcoord2(ws, &tmp2);
+        lg_copy32(ws, &tmp2);
+    }
+    lg_copy32(LG_WS_ORG, ws);
+    return 0;
+}

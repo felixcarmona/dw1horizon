@@ -12,6 +12,14 @@
 #include <stdint.h>
 #include <string.h>
 
+/* flat RAM image for the C side of the libgs tests (view/coordinate code reads 32-bit PSX addresses) */
+#define LG_TEST_RAM 1
+static uint8_t cram[0x200000];
+#define LG_PTR(v) ((void *)(cram + ((uint32_t)(v) & 0x1FFFFFu)))
+#define LG_ADDR(p) ((uint32_t)(0x80000000u + (uint32_t)((uint8_t *)(p) - cram)))
+#define LG_WS ((LG_MATRIX *)(cram + 0x136F84))
+#define LG_WS_ORG ((LG_MATRIX *)(cram + 0x136FA4))
+#define PSDCNT (*(uint32_t *)(cram + 0x136E08))
 #include "libgte_c.c"
 #include "gen/libgte_asm_image.h"
 
@@ -58,6 +66,9 @@ static void load_image(void)
         /* GsIDMATRIX (US build address read from the instructions of GsInitCoordinate2): identity */
         uint32_t a = 0x80136F64u;
         int k;
+        for (k = 0; k < 8; k++)
+            wr32(a + 4 * k, (uint32_t)gs_idmatrix[k]);
+        a = 0x80136FC4u; /* GsIDMATRIX2: a copy of it made by the library start-up */
         for (k = 0; k < 8; k++)
             wr32(a + 4 * k, (uint32_t)gs_idmatrix[k]);
     }
@@ -449,7 +460,124 @@ static uint32_t a_rcos(void) { return asm_call("rcos", g_arg0, 0, 0, 0, 0, 0); }
 static uint32_t c_ratan2(uint8_t *c) { (void)c; return (uint32_t)(int32_t)ratan2((long)(int32_t)g_arg0, (long)(int32_t)g_arg1); }
 static uint32_t a_ratan2(void) { return asm_call("ratan2", g_arg0, g_arg1, 0, 0, 0, 0); }
 
+/* MulMatrix (m1 = m1 * m2), MulMatrix2 (m2 = m1 * m2): matrices at 0 and 0x40 */
+static uint32_t c_MulMatrix(uint8_t *c) { MulMatrix((LG_MATRIX *)c, (LG_MATRIX *)(c + 0x40)); return 0; }
+static uint32_t a_MulMatrix(void) { asm_call("MulMatrix", SIMP(0), SIMP(0x40), 0, 0, 0, 0); return 0; }
+static uint32_t c_MulMatrix2(uint8_t *c) { MulMatrix2((LG_MATRIX *)c, (LG_MATRIX *)(c + 0x40)); return 0; }
+static uint32_t a_MulMatrix2(void) { asm_call("MulMatrix2", SIMP(0), SIMP(0x40), 0, 0, 0, 0); return 0; }
+static uint32_t c_GsMulCoord2(uint8_t *c) { GsMulCoord2((LG_MATRIX *)c, (LG_MATRIX *)(c + 0x40)); return 0; }
+static uint32_t a_GsMulCoord2(void) { asm_call("GsMulCoord2", SIMP(0), SIMP(0x40), 0, 0, 0, 0); return 0; }
+static uint32_t c_GsMulCoord3(uint8_t *c) { GsMulCoord3((LG_MATRIX *)c, (LG_MATRIX *)(c + 0x40)); return 0; }
+static uint32_t a_GsMulCoord3(void) { asm_call("GsMulCoord3", SIMP(0), SIMP(0x40), 0, 0, 0, 0); return 0; }
+static uint32_t c_SquareRoot0(uint8_t *c) { (void)c; return (uint32_t)SquareRoot0((int32_t)g_arg0); }
+static uint32_t a_SquareRoot0(void) { return asm_call("SquareRoot0", g_arg0, 0, 0, 0, 0, 0); }
+static void fill_sqrt(uint8_t *b)
+{
+    fill_buf(b);
+    switch (rnd() % 5) {
+    case 0: g_arg0 = rnd() % 5000; break;
+    case 1: g_arg0 = (rnd() >> 1) >> (rnd() % 31); break;
+    case 2: g_arg0 = (rnd() >> 1) >> (rnd() % 31); break; /* negative inputs index outside the table: not valid uses */
+    case 3: g_arg0 = (rnd() % 2) ? 0u : 0xFFFFFFFFu; break;
+    default: g_arg0 = rnd() >> 1; break;
+    }
+}
+
+/* libgs tests on a flat RAM image: the library data window (matrices, PSDCNT) is mirrored into both RAMs and
+   a hash of the results (return value, GsWSMATRIX, GsWSMATRIX_ORG, PSDCNT) is returned. */
+#define GLOB_LO 0x136E00u
+#define GLOB_SZ 0x200u
+static uint8_t g_glob[GLOB_SZ];
+static uint32_t glob_hash(const uint8_t *ramwin)
+{
+    uint32_t h = 2166136261u;
+    unsigned i;
+    for (i = 0x136F84u - GLOB_LO; i < 0x136FC4u - GLOB_LO; i++) { h ^= ramwin[i]; h *= 16777619u; }
+    for (i = 0x136E08u - GLOB_LO; i < 0x136E0Cu - GLOB_LO; i++) { h ^= ramwin[i]; h *= 16777619u; }
+    return h;
+}
+static void fill_glob_chain(uint8_t *b)
+{
+    int depth = 1 + (int)(rnd() % 4), k;
+    static const uint32_t flg_pick[] = {0, 1, 2, 3, 0x1234, 0xFFFFFFFFu};
+    uint32_t psd = 1 + rnd() % 3;
+    fill_buf(b);
+    memset(g_glob, 0, sizeof(g_glob));
+    ((uint32_t *)g_glob)[(0x136E08u - GLOB_LO) / 4] = psd;
+    for (k = 0; k < 8; k++) {
+        ((int32_t *)(g_glob + 0x136F64u - GLOB_LO))[k] = gs_idmatrix[k]; /* GsIDMATRIX, GsIDMATRIX2 */
+        ((int32_t *)(g_glob + 0x136FC4u - GLOB_LO))[k] = gs_idmatrix[k];
+    }
+    for (k = 0; k < 0x40; k++) g_glob[0x136F84u - GLOB_LO + (unsigned)k] = (uint8_t)rnd(); /* WS, WS_ORG start random */
+    for (k = 0; k < depth; k++) {
+        uint8_t *n = b + 0x100 + k * 0x50;
+        uint32_t f = rnd() % 3 == 0 ? flg_pick[rnd() % 6] : (rnd() % 2 ? 0 : psd);
+        memcpy(n, &f, 4);
+        put_matrix(n, 4, (int)(rnd() % 3 == 0 ? 2 : 0));
+        put_matrix(n, 0x24, (int)(rnd() % 3 == 0 ? 2 : 0));
+        { uint32_t sup = k + 1 < depth ? SIM_BUF + 0x100 + (uint32_t)(k + 1) * 0x50 : 0; memcpy(n + 0x48, &sup, 4); }
+    }
+    put_matrix(b, 0x40 + 0x2C0, 0); /* spare */
+}
+static void glob_to(uint8_t *win) { memcpy(win, g_glob, GLOB_SZ); }
+static uint32_t a_glob_pre(void) { glob_to(at(0x80000000u + GLOB_LO, GLOB_SZ)); return 0; }
+static void c_glob_pre(uint8_t *c) { glob_to(cram + GLOB_LO); memcpy(cram + (SIM_BUF & 0x1FFFFF), c, BUFSZ); }
+static uint32_t c_glob_post(uint8_t *c, uint32_t ret) { memcpy(c, cram + (SIM_BUF & 0x1FFFFF), BUFSZ); return ret ^ glob_hash(cram + GLOB_LO); }
+static uint32_t a_glob_post(uint32_t ret) { return ret ^ glob_hash(at(0x80000000u + GLOB_LO, GLOB_SZ)); }
+
+/* GsGetLw: coord at +0x100, out matrix at +0x3A0 */
+static uint32_t c_GsGetLw(uint8_t *c) { c_glob_pre(c); GsGetLw((LG_COORD2 *)LG_PTR(SIM_BUF + 0x100), (LG_MATRIX *)LG_PTR(SIM_BUF + 0x3A0)); return c_glob_post(c, 0); }
+static uint32_t a_GsGetLw(void) { a_glob_pre(); asm_call("GsGetLw", SIMP(0x100), SIMP(0x3A0), 0, 0, 0, 0); return a_glob_post(0); }
+static uint32_t c_GsGetLws(uint8_t *c) { c_glob_pre(c); GsGetLws((LG_COORD2 *)LG_PTR(SIM_BUF + 0x100), (LG_MATRIX *)LG_PTR(SIM_BUF + 0x3A0), (LG_MATRIX *)LG_PTR(SIM_BUF + 0x3C0)); return c_glob_post(c, 0); }
+static uint32_t a_GsGetLws(void) { a_glob_pre(); asm_call("GsGetLws", SIMP(0x100), SIMP(0x3A0), SIMP(0x3C0), 0, 0, 0); return a_glob_post(0); }
+
+/* GsSetRefView2: the view (vp x y z, vr x y z, rz, super) at +0, chain at +0x100 */
+static void fill_view(uint8_t *b)
+{
+    int32_t *v = (int32_t *)b;
+    int i, mode = (int)(rnd() % 5), k;
+    fill_glob_chain(b);
+    for (i = 0; i < 6; i++) {
+        switch (mode) {
+        case 0: v[i] = rrange(-3000, 3000); break;
+        case 1: v[i] = rrange(-0x100000, 0x100000); break;
+        case 2: v[i] = (int32_t)rnd() >> (rnd() % 20); break;
+        case 3: v[i] = (i % 3 == 2) ? rrange(-5000, 5000) : rrange(-200, 200); break;
+        default: v[i] = (int32_t)(rnd() % 2 ? 0 : rrange(-100, 100)); break;
+        }
+    }
+    if (rnd() % 12 == 0) for (k = 0; k < 3; k++) v[3 + k] = v[k]; /* look-at point = eye: the early return */
+    if (rnd() % 12 == 0) { v[3] = v[0]; v[5] = v[2]; }             /* straight up/down: s1 == 0 */
+    /* SquareRoot0 of a sum >= 2^31 indexes outside its table (garbage on the console too): keep views the game could use */
+    for (;;) {
+        int32_t mx = 0, p[6];
+        int len = 0;
+        int64_t s3, s2;
+        for (i = 0; i < 6; i++) { int32_t a = v[i] < 0 ? -v[i] : v[i]; if (a > mx) mx = a; }
+        for (; mx > 0; mx >>= 1) len++;
+        for (i = 0; i < 6; i++) p[i] = len >= 0x10 ? v[i] >> (len - 0xF) : v[i];
+        s2 = (int64_t)(p[3] - p[0]) * (p[3] - p[0]) + (int64_t)(p[5] - p[2]) * (p[5] - p[2]);
+        s3 = s2 + (int64_t)(p[4] - p[1]) * (p[4] - p[1]);
+        if (s3 < 0x7FFFFFFF) break;
+        for (i = 0; i < 6; i++) v[i] >>= 1;
+    }
+    v[6] = rnd() % 4 == 0 ? 0 : (int32_t)(rnd() % 2 ? rrange(-5760, 5760) : (int32_t)rnd());
+    v[7] = rnd() % 2 ? 0 : (int32_t)(SIM_BUF + 0x100);
+}
+static void fill_view_nosuper(uint8_t *b) { fill_view(b); ((int32_t *)b)[7] = 0; }
+static uint32_t c_GsSetRefView2(uint8_t *c) { uint32_t r; c_glob_pre(c); r = (uint32_t)GsSetRefView2((LG_COORD2 *)LG_PTR(SIM_BUF)); return c_glob_post(c, r); }
+static uint32_t a_GsSetRefView2(void) { uint32_t r; a_glob_pre(); r = asm_call("GsSetRefView2", SIMP(0), 0, 0, 0, 0, 0); return a_glob_post(r); }
+
 static const Case cases[] = {
+    {"MulMatrix (m1 = m1*m2)", 0, 1, 1, c_MulMatrix, a_MulMatrix, fill_mm},
+    {"MulMatrix2 (m2 = m1*m2)", 0, 1, 1, c_MulMatrix2, a_MulMatrix2, fill_mm},
+    {"GsMulCoord2", 0, 0, 1, c_GsMulCoord2, a_GsMulCoord2, fill_mm},
+    {"GsMulCoord3", 0, 0, 1, c_GsMulCoord3, a_GsMulCoord3, fill_mm},
+    {"SquareRoot0", 1, 0, 0, c_SquareRoot0, a_SquareRoot0, fill_sqrt},
+    {"GsGetLw", 1, 0, 1, c_GsGetLw, a_GsGetLw, fill_glob_chain},
+    {"GsGetLws", 1, 0, 1, c_GsGetLws, a_GsGetLws, fill_glob_chain},
+    {"GsSetRefView2 (no super)", 1, 0, 1, c_GsSetRefView2, a_GsSetRefView2, fill_view_nosuper},
+    {"GsSetRefView2", 1, 0, 1, c_GsSetRefView2, a_GsSetRefView2, fill_view},
     {"RotMatrix", 1, 0, 0, c_RotMatrix, a_RotMatrix, fill_rot},
     {"RotMatrixYXZ", 1, 0, 0, c_RotMatrixYXZ, a_RotMatrixYXZ, fill_rot},
     {"RotMatrixZYX", 1, 0, 0, c_RotMatrixZYX, a_RotMatrixZYX, fill_rot},
