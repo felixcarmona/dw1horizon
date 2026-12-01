@@ -1,0 +1,32 @@
+From 488b0caa1b5422049df3a63f9c694170079de5a3 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Tue, 1 Dec 2026 10:04:00 +0000
+Subject: [PATCH] The tamer no longer turns invisible after an evolution
+
+The end of the evolution scene restored the tamer's palettes (bank 0) and the NPCs' (bank 1) through one shared buffer. LoadImage only queues the buffer's address while the GPU is still drawing the last frame, so bank 1's values overwrote it before bank 0's upload read it: the tamer took bank 1's first rows, zeros on a screen without NPCs, and stayed invisible (his shadow still moving) until a reset reloaded his texture. After a cancel, bank 0's values could likewise overwrite the partner's restored palette. Each bank is now restored in place from its own snapshot (the restore writes back the same values), so no upload reads a buffer written after it; the overlay does not grow.
+---
+ src/evl/evl.c | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/src/evl/evl.c b/src/evl/evl.c
+index ea3c1ddc..3b32c1ef 100644
+--- a/src/evl/evl.c
++++ b/src/evl/evl.c
+@@ -649,8 +649,12 @@ shards:
+ 		VIEWPORT_DISTANCE = MAIN_D_801351EC;
+ 		fadeoutCLUT1(0, EVL_D_80063F3C, 0);
+ 		fadeoutCLUT2(0, EVL_D_80064D50, 0);
+-		EVL_fadeClutBank0((int16_t *)EVL_D_80065398, partner, EVL_D_800679E4, 0, 1, 0);
+-		EVL_fadeClutBank1((int16_t *)EVL_D_8006569C, partner, EVL_D_800679E4, 0, 1, 0);
++		/* MOD: restored in place from each snapshot (frame 0 writes back the same values), not through EVL_D_800679E4:
++		 * LoadImage only queues its address while the GPU still draws the last frame, so bank 1's values overwrote the
++		 * shared buffer before bank 0's upload read it (the tamer took bank 1's first rows, zeros where no NPC is loaded:
++		 * invisible until a reset), and after a cancel bank 0's overwrote the partner's brightened palette */
++		EVL_fadeClutBank0((int16_t *)EVL_D_80065398, partner, (int16_t *)EVL_D_80065398, 0, 1, 0);
++		EVL_fadeClutBank1((int16_t *)EVL_D_8006569C, partner, (int16_t *)EVL_D_8006569C, 0, 1, 0);
+ 		EVL_setOtherEntitiesVisible(1);
+ 		setMapLayerEnabled(1);
+ 		forceUpdateBGM();
+-- 
+2.55.0
+
