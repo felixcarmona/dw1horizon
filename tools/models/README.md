@@ -830,6 +830,16 @@ the tail (5-8) follows the body with a travelling wave and droops when tired. Id
 once). Stance slip is under 8 % on the studio metric and the resident animation buffer ends at about 73,000 of 100,352
 bytes. `tools/test_armageddemon_gait.py` covers it.
 
+Its care clips (happy 5, unhappy 7, toilet 10, scolded 12, refuse 13) were the import's: the body rocked over stiff legs,
+up to four soles left the floor at once and legs and tail went 170 to 260 units through it. `field_animations/
+armageddemon_care.py` (offline, on top of the gait's model) writes them again on the same leg solver: every sole stands on
+its place while the body, neck, jaw and tail act, at most two legs step at a tick, no vertex goes under the floor, and each
+clip keeps its length and cues and starts and ends on the idle's first pose. The condition idles (sick 14, hungry 15,
+toilet 16, sleepy 17, unhappy 19) tipped or reared the body with four feet in the air; they are written the same way, as
+72-tick loops over the field idle's breathing with a held posture per condition, and care-idles.json no longer lifts them
+(it still retimes 1 and 18). `tools/test_armageddemon_care.py` covers it;
+`care_qa.py` now flags walkers on six feet or more that lift over a third of their feet or sink 0.1 heights.
+
 Arukenimon's (311) idle, walk, condition walk and run (70/22/20/18 ticks) swung the six legs as rigid posts (foot slip 75 to
 120 %), the condition walk rolled the body 40 degrees and folded three legs 100 to 280 units off the floor (109 vertices of
 an arm inside the body), the sleeves flailed 110 degrees in every clip and the run travelled at 66 units a tick.
