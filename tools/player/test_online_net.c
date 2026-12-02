@@ -12,6 +12,11 @@
  * connection is dropped in the middle of the match: B comes back with the same key and gets the ticks it missed. After
  * the match the server is killed and started again: both reconnect by themselves with backoff, under the same ids.
  * With "wss" the server gets a self-signed certificate (made with openssl) and the players trust it through ca_file. */
+#ifdef _WIN32
+/* it forks and signals the server: POSIX only. The online sources themselves build on Windows (CI compiles them) */
+#include <stdio.h>
+int main(void) { puts("online_net: POSIX test, skipped on Windows"); return 0; }
+#else
 #include "online_net.h"
 #include "online_ws.h"
 #include <assert.h>
@@ -209,3 +214,4 @@ int main(int argc, char **argv) {
   printf("online_net (%s): ok\n", tls ? "wss" : "ws");
   return 0;
 }
+#endif /* _WIN32 */

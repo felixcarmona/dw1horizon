@@ -9,6 +9,7 @@ on:
   pull_request:
     paths:
       - 'tools/player/**'
+      - 'server/online/**'
       - '.github/workflows/player.yml'
   push:
     tags: ['v*']
@@ -105,3 +106,47 @@ jobs:
             sleep 20
           done
           gh release upload "$RELEASE_TAG" Horizon-Play-Linux-x86_64.tar.gz --clobber
+
+  online:
+    # The online link (docs/player.md, "Online") and its server: the server's tests under the race detector, the
+    # player's online sources with every warning, and both C tests (queue, then two players against the real
+    # server) under ASan/UBSan. Windows builds the same sources with MSVC (the test itself forks: POSIX only).
+    if: github.event_name != 'push'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-14, windows-2022]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        if: runner.os != 'Windows'
+        with:
+          go-version-file: server/online/go.mod
+          cache-dependency-path: server/online/go.sum
+      - name: Server tests (race detector)
+        if: runner.os != 'Windows'
+        working-directory: server/online
+        run: |
+          go vet ./...
+          go test -race ./...
+          go build -o "$RUNNER_TEMP/online-server" ./cmd/online-server
+      - name: Online sources and tests (warnings are errors, ASan/UBSan)
+        if: runner.os != 'Windows'
+        run: |
+          P=tools/player
+          W="-O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer"
+          cc $W -o "$RUNNER_TEMP/oq" $P/test_online_queue.c $P/online_queue.c
+          "$RUNNER_TEMP/oq"
+          cc $W -pthread -o "$RUNNER_TEMP/onet" $P/test_online_net.c $P/online_net.c $P/online_ws.c $P/online_queue.c
+          "$RUNNER_TEMP/onet" "$RUNNER_TEMP/online-server" 18431
+      - name: Online sources with MSVC
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+          cl /nologo /W3 /D_CRT_SECURE_NO_WARNINGS /c tools\player\online_queue.c tools\player\online_ws.c tools\player\online_net.c || exit /b 1
+          cl /nologo /W3 /D_CRT_SECURE_NO_WARNINGS tools\player\test_online_queue.c tools\player\online_queue.c /Fe:oq.exe || exit /b 1
+          oq.exe
