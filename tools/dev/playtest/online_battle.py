@@ -393,11 +393,12 @@ def client(a, out, name, match):
             if not st['online'] and time.monotonic() - walked > 45:
                 # no encounter yet: the wild Digimon wandered off, or the partner fell asleep (2.6: screens 11 B and
                 # 14 ran into the night): the clock is held again, the partner woken (B keeps its sick bit) and the
-                # tamer put back in front of slot 0
+                # tamer put back in front of slot 0, nearer each time (B's 260 can leave it behind a wall: screens 11 and 24)
                 hold_clock(e, condition=c['condition'])
                 e.run('pause')
                 try:
-                    row.setdefault('rewalks', []).append(e.gs('approach', '0', str(c['approach'])).strip())
+                    near = max(100, c['approach'] - 60 * (len(row.get('rewalks', [])) + 1))
+                    row.setdefault('rewalks', []).append(e.gs('approach', '0', str(near)).strip())
                 finally:
                     e.run('resume')
                 walked = time.monotonic()

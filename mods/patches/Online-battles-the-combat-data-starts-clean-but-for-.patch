@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Wed, 2 Dec 2026 16:50:17 +0000
+Subject: [PATCH] Online battles: the combat data starts clean but for the
+ fighters' effect slots (a fight before left its fighters there, and a game
+ with no fight before differed at tick 0)
+
+---
+ src/btl/battle_main.c | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
+index 66e3aa6..3eb18b6 100644
+--- a/src/btl/battle_main.c
++++ b/src/btl/battle_main.c
+@@ -2653,6 +2653,17 @@ int32_t BTL_battleMain(void)
+ 	writePStat(PSTAT_BATTLE_TIMED_OUT, 0);
+ 	lateHP = modChallengeBattle(); /* MOD (resident challenges) */
+ 	BTL_onlineStart(); /* MOD (online battles): before the set-up, which reads the stats and options it replaces */
++	if (BTL_OL.active) { /* a fight before this one left its fighters in the combat data, a game with none fewer: both start
++		 * clean, but for the fighters and both fighters' effect slots (words 1-4 of each FighterData, 90 words): the field
++		 * set them, and its loader (modBattleLoadStep) can have filled them before this or fill them after it */
++		enemies[0] = COMBAT_DATA_PTR->player.entityIds[0];
++		enemies[1] = COMBAT_DATA_PTR->player.entityIds[1];
++		for (fighterIndex = 0; fighterIndex < (int32_t)(sizeof(CombatData) / 4); fighterIndex++) {
++			if (fighterIndex >= 2 * (int32_t)(sizeof(FighterData) / 4) || (uint32_t)(fighterIndex % (sizeof(FighterData) / 4) - 1) >= 4) ((uint32_t *)COMBAT_DATA_PTR)[fighterIndex] = 0;
++		}
++		COMBAT_DATA_PTR->player.entityIds[0] = enemies[0];
++		COMBAT_DATA_PTR->player.entityIds[1] = enemies[1];
++	}
+ 	BTL_initializeCombat();
+ 	BTL_handleBattleIntro();
+ 	BTL_onlineBegin();
+-- 
+2.55.0
+
