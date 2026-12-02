@@ -712,6 +712,8 @@ TRIANGLE in the tamer's pad online; the server does not yet. The load test sends
   (the game skips the stale ticks and the fight starts at whatever tick the server is at). A "ready"
   message from each client (and the server's clock starting when both are ready) is needed before two real games can
   play.
+- **A repeated `TMatchStart`** (sent on every reconnect, same seed) must be ignored by the game while its fight runs;
+  `BTL_onlineStart` arms on it, and that case is not tested on the game side (the test player ignores it).
 - **Pads from clients are not masked** on the server (START traps the referee, above).
 - **Referee result**: `Winner()` is a draw until the module reports who is ahead; the module has one pad.
 - **Hash definitions differ**: the game hashes its combat state, the referee all of its memory; they must be one

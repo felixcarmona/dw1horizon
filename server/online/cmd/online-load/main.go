@@ -68,7 +68,8 @@ func main() {
 	if err := cmd.Start(); err != nil {
 		log.Fatal(err)
 	}
-	defer cmd.Process.Kill()
+	stopServer := func() { cmd.Process.Kill(); cmd.Wait() } // (os.Exit and log.Fatal skip defers)
+	defer stopServer()
 	pid := cmd.Process.Pid
 	for i := 0; ; i++ {
 		if c, err := net.Dial("tcp", addr); err == nil {
@@ -76,6 +77,7 @@ func main() {
 			break
 		}
 		if i > 100 {
+			stopServer()
 			log.Fatal("the server did not start")
 		}
 		time.Sleep(50 * time.Millisecond)
@@ -147,6 +149,7 @@ func main() {
 	}
 	st.mu.Unlock()
 	if st.errors.Load() > 0 || (*refDir == "" && st.desyncs.Load() > 0) || started.Load() < int64(*matches) {
+		stopServer()
 		os.Exit(1)
 	}
 }
