@@ -630,3 +630,94 @@ holds an online fight at x1, as the item menu does; the server sets the pace any
   WebSocket transport (still not built, see Phase 1).
 - Not tried: the tick rate. The game ran 20 ticks a second at x1 (3 refreshes a tick); the server's `tps` is read but
   not used by the game.
+
+### 2.4 two clients, a symmetric start (2026-12-02)
+
+Patch `Online-battles-a-symmetric-start-the-session-s-rand-.patch` (battle overlay only).
+
+**TMatchStart v2** (type 70, 101 bytes, big-endian like every frame): `[1, 70, reqid u16]`, me u8 (+4: which fighter
+this client's pad drives), fighters u8 (+5, = 2), tps u8 (+6), seed u32 (+7), tick limit u32 (+11, 0 = none), screen
+u16 (+15: the map the fight is on), arena half sizes x, z u16 (+17, +19), then two 40-byte fighter records from +21:
+species u16, x/y/z s32, off/def/speed/brain/hp/mp/currentHP/currentMP s16 (+14..+28), moves[4] u8 (+30), movesPrio[4]
+u8 (+34), discipline u8 (+38), team u8 (+39). The game takes the match only when the screen and both species are the
+loaded ones (older or other frames are dropped). Fighter i obeys pad word i of every TTick on every client: the server
+order, never "mine and theirs".
+
+**TEnd** (type 9, game to server): tick u32, winner u8 (0/1, 255 a draw), reason u8: 0 KO, 1 surrender (a TResult
+from the server), 2 disconnect (10 s without the host link), 3 the tick limit. At the limit the higher share of HP
+left (current HP minus the pending damage, per mille of max HP) wins; equal shares are a draw.
+
+**The canonical combat state.** After each tick the game writes an image of 1800 bytes at 0x80710000 + (tick & 63) *
+0x800 (extra RAM, the last 64 ticks, for the server or a debugger to read) and sends THash(tick, FNV-1a 32 of the
+image). All little-endian, the game's own layout:
+- `CombatData`, 1668 bytes, with the four `PlayerDataSub.pos` (HP bars' screen places) zeroed;
+- per fighter (0 then 1), 60 bytes: `Stats` 32 (vabId at +28 zeroed), location 16 (x, y, z, pad), rotation 6 + 2 zero
+  bytes, animFrame 2, frameCount 2 (fighter 0's location at 1700, fighter 1's at 1760);
+- `BATTLE_FRAME_COUNT` 4 (1788), the session's logic rng 4 (1792), tick 4 (1796).
+
+`server/online/referee/hash.go` (`StateHash`) is the same function; its test hashed an image dumped from the game and got
+the game's own THash (0x98f4b969, tick 0). The referee (wasm build) must write the same bytes from its own state; `CombatData`, `FighterData`,
+`PlayerData`, `PlayerDataSub` and `Stats` hold no pointers (checked in include/dw), so nothing in the image depends on
+where the structs sit in memory. Not yet run: the referee writing an image.
+
+**What was made the same on every client** (each a measured or read source of divergence):
+- *Set-up order*: the match's stats and options go in before `BTL_initializeCombat`, which derives finisher goals,
+  buffs and the HARD scaling from them. First try put them after it: tick 0 differed in fighter 1's finisherGoal and
+  buff timers (client B has HARD on).
+- *Per-client options set aside*: the partner's condition (sick) and discipline (the match's), difficulty and the late
+  normal-attack HP setting are replaced for the fight and given back at its end (checked: B's 64/5/2 are back).
+- *rand*: main's `rand` (a BIOS A0 0x2F stub) is patched for the fight to jump to the session's LCG (the BIOS's
+  formula on the match seed); drawing (`modPresent`) and main's sparkles around a Digimon (efe.c, which only pick a
+  bone and a sprite, and whose number follows the length of each client's intro) draw from a second stream. The stub
+  is restored at the end (checked: first word 0x240a00a0 after the fight). Proof that no BIOS rand is left: a
+  breakpoint on the BIOS's A0 entry counts calls while the stub is patched: 0 on both clients, through the whole fight;
+  outside it the same breakpoint counts about 2 300 (field and intro), so it works. Client B also starts with another
+  BIOS seed.
+- *Combat area*: `entityCheckCombatArea` (screen-space bounds from `MOD_SCREEN_HALF` and the scroll) is patched to a
+  box in the world around the two start places (the match's half sizes): wide view and the camera no longer move it.
+- *AI off-screen test*: read in the code, not measured on its own: the battle's only `isOffScreen` call is in
+  `BTL_tickEnemyAI`, after the point where an online fighter takes its pad and skips the rest; the partner's AI has
+  none. The camera variant of the pair (above) is the measurement that covers it.
+- *Controls/confirm*: no pad reaches the fight's menus (`POLLED_INPUT` is 0 online); the fighters read only their pad
+  words, which are in one fixed layout (TRIANGLE/CIRCLE/CROSS techniques 1-3, SQUARE the finisher).
+- *The intro*: its length, the quick start and the walk-in differ by client; at its end both fighters are put on the
+  match's places, facing each other, idle, `BATTLE_FRAME_COUNT` = 1, then tick 0 is hashed.
+
+**Measured** (`online_battle.py pair`, PCSX-Redux 8 MB, the `--w` build of this patch): client A = English, quick start,
+default options; client B = language 1, no quick start, condition sick, discipline 5, HARD, swapped buttons, another
+camera (`MOD_CAM_CFG`), wide view poked (`MOD_SCREEN_W` 424), another BIOS rand seed, a different walk-in, and its real pad
+pressed during the fight (CROSS, TRIANGLE, START, R2, CIRCLE, SQUARE, R1, LEFT, SELECT; the presses only landed in the
+limit run below). Same match frame and tick stream for both. The two clients run one after the other on the same match file, then their THash lists are
+compared.
+- No tick limit: both 694 hashes identical line by line (last 693 ec9a8afe), both send `TEnd 633 winner 1 reason 0`
+  (a KO). B's drawing offset was (380, 265) against A's (342, 320), so the camera really differed.
+- Tick limit 400, arena half sizes 300 x 250 (small enough that the box stops a fighter: A's hashes leave the
+  unbounded run's at tick 6): both 401 hashes identical, both `TEnd 400 winner 0 reason 3`. B's real pad was pressed
+  19 times and sent 35 TOrders; none reached the fight.
+- Both runs: BIOS rand during the fight 0 on both clients, the rand stub restored, the mailbox free after, B's
+  condition, discipline and difficulty back to 64/5/2, the partner's HP back to its pre-fight 1500.
+- One client against the scripted server, an earlier build of this patch (`run --variants base,idle,unlink`, earlier in this pass): idle
+  pads then a TResult end `TEnd 603 winner 255 reason 1`; the host link dropped ends `TEnd 107 winner 255 reason 2`
+  11 s later.
+
+Cost: `main_BSS_END` 0x801c15b8 before and after, heap 239936 B: **0 bytes of heap**. Battle overlay +2972 B (`btl_END`
+0x8007b8a4 to 0x8007c440; 3228 B left under 0x8007D0DC). A build from the committed patch series gives the same
+SLUS_010.32 and BTL_REL.BIN, byte for byte, as the tested one. 2 MB offline check (`online_battle.py offline`, that
+build): the AI fights and the partner wins as before (partner 1343/1500), the mailbox untouched.
+
+Failed on the way: the set-up order (above); removing the sparkles the intro left at the start of the fight did not
+help (their spawner, an EFE script, adds one every tick and their timers still differed); routing their rand by
+return address did. Two B emulators run at the same time died together twice (connection reset, no crash record);
+B alone runs.
+
+**Still open:**
+- Both clients must load the same two species on the same screen (the match is checked against them, not loaded from
+  it): a lobby or a fixed arena screen has to make that so.
+- Client B sees its own Digimon as the wild one: the HUD, the camera's tamer and the partner model are fighter 0's on
+  both clients (only the pad mapping is per `me`).
+- Wide view was only poked (`MOD_SCREEN_W`/`HALF`), not run in Horizon Play; OpenBIOS was not run (its rand is no
+  longer called in a fight, but the intro before tick 0 still uses it); per-language executables (exe-es, ...) were not
+  compared, only `MOD_LANG` in the English one.
+- The pair ran the compiled executable (`--exe`), as all phase 2 runs did; the disc's own SLUS_010.32 has the
+  game's tables re-encoded from JSON (8535 bytes differ) and was not run online.
+- Only one screen (the forest) was tried; other screens' intros may leave other state behind.
