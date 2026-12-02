@@ -2544,9 +2544,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/265-DarkTyrannomon.MMD.mdelta",
-        "delta_sha256": "ac085b9df531c3bd5dc980fbf96aa63c0c309840f000ca1b49bba7e3dee13d40",
-        "sha256": "138a78022a4c364e5c0deeb3cae2419ccdda26f7ef2bb2c1285651748eaab226",
-        "size": 111936
+        "delta_sha256": "f07472d43f1eea9f63e774ef1d8e1464ed64a578672ed9873c6349c24d04f160",
+        "sha256": "26737024c656eccf611fff635212a9362a7f0aa7e6c4747fb2c8f8490c32bcb2",
+        "size": 110430
       },
       "tim": {
         "sources": [
