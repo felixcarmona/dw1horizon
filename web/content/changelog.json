@@ -13,7 +13,8 @@
         ],
         "fixed": [
           "DemiDevimon's wings no longer come apart, and it makes a wing-flap sound when it walks.",
-          "Kokuwamon’s footsteps are short and light, like Agumon’s, and it sits down to sleep instead of folding over into the ground."
+          "Kokuwamon’s footsteps are short and light, like Agumon’s, and it sits down to sleep instead of folding over into the ground.",
+          "Flymon’s flight and techniques make a wing sound instead of hoofbeats, and its wings no longer flail when it is praised or scolded."
         ]
       },
       "es": {
@@ -25,7 +26,8 @@
         ],
         "fixed": [
           "Las alas de DemiDevimon ya no se separan, y al andar se oye su aleteo.",
-          "Los pasos de Kokuwamon son cortos y ligeros, como los de Agumon, y se sienta para dormir en lugar de doblarse hacia el suelo."
+          "Los pasos de Kokuwamon son cortos y ligeros, como los de Agumon, y se sienta para dormir en lugar de doblarse hacia el suelo.",
+          "El vuelo y las técnicas de Flymon suenan a alas en lugar de a cascos, y sus alas ya no se agitan sin control al felicitarlo o regañarlo."
         ]
       },
       "pt-br": {
@@ -37,7 +39,8 @@
         ],
         "fixed": [
           "As asas de DemiDevimon não se separam mais, e ao andar ouve-se o bater das asas.",
-          "Os passos de Kokuwamon são curtos e leves, como os de Agumon, e ele se senta para dormir em vez de se dobrar para dentro do chão."
+          "Os passos de Kokuwamon são curtos e leves, como os de Agumon, e ele se senta para dormir em vez de se dobrar para dentro do chão.",
+          "O voo e as técnicas de Flymon soam como asas em vez de cascos, e suas asas não se debatem mais quando ele é elogiado ou repreendido."
         ]
       },
       "fr": {
@@ -49,7 +52,8 @@
         ],
         "fixed": [
           "Les ailes de DemiDevimon ne se détachent plus, et on entend leur battement quand il marche.",
-          "Les pas de Kokuwamon sont courts et légers, comme ceux d’Agumon, et il s’assoit pour dormir au lieu de se plier dans le sol."
+          "Les pas de Kokuwamon sont courts et légers, comme ceux d’Agumon, et il s’assoit pour dormir au lieu de se plier dans le sol.",
+          "Le vol et les techniques de Flymon font un bruit d’ailes au lieu de sabots, et ses ailes ne s’agitent plus dans tous les sens quand on le félicite ou le gronde."
         ]
       },
       "de": {
@@ -61,7 +65,8 @@
         ],
         "fixed": [
           "DemiDevimons Flügel fallen nicht mehr auseinander, und beim Gehen hört man seinen Flügelschlag.",
-          "Kokuwamons Schritte sind kurz und leicht wie die von Agumon, und es setzt sich zum Schlafen hin, statt sich in den Boden zu falten."
+          "Kokuwamons Schritte sind kurz und leicht wie die von Agumon, und es setzt sich zum Schlafen hin, statt sich in den Boden zu falten.",
+          "Flymons Flug und Techniken klingen nach Flügeln statt nach Hufen, und seine Flügel schlagen beim Loben oder Schimpfen nicht mehr wild umher."
         ]
       },
       "it": {
@@ -73,7 +78,8 @@
         ],
         "fixed": [
           "Le ali di DemiDevimon non si staccano più, e quando cammina si sente il battito delle ali.",
-          "I passi di Kokuwamon sono brevi e leggeri, come quelli di Agumon, e si siede per dormire invece di ripiegarsi dentro il terreno."
+          "I passi di Kokuwamon sono brevi e leggeri, come quelli di Agumon, e si siede per dormire invece di ripiegarsi dentro il terreno.",
+          "Il volo e le tecniche di Flymon fanno un suono d’ali invece che di zoccoli, e le sue ali non si agitano più all’impazzata quando viene lodato o sgridato."
         ]
       },
       "ja": {
@@ -85,7 +91,8 @@
         ],
         "fixed": [
           "ピコデビモンの翼がばらばらに離れなくなり、歩くときに羽ばたきの音が鳴るようになりました。",
-          "Kokuwamon の足音が Agumon のように短く軽くなり、眠るときは地面に折れ曲がらずに座るようになりました。"
+          "Kokuwamon の足音が Agumon のように短く軽くなり、眠るときは地面に折れ曲がらずに座るようになりました。",
+          "Flymon の飛行と技の音がひづめの音から羽音になり、ほめたり叱ったりしたときに羽が暴れなくなりました。"
         ]
       },
       "ca": {
@@ -97,7 +104,8 @@
         ],
         "fixed": [
           "Les ales de DemiDevimon ja no se separen, i quan camina se sent el seu aleteig.",
-          "Les passes de Kokuwamon són curtes i lleugeres, com les d’Agumon, i s’asseu per dormir en lloc de doblegar-se cap a dins del terra."
+          "Les passes de Kokuwamon són curtes i lleugeres, com les d’Agumon, i s’asseu per dormir en lloc de doblegar-se cap a dins del terra.",
+          "El vol i les tècniques de Flymon sonen a ales en lloc de peülles, i les seves ales ja no s’agiten sense control quan el feliciteu o el renyeu."
         ]
       },
       "zh-hans": {
@@ -109,7 +117,8 @@
         ],
         "fixed": [
           "小恶魔兽的翅膀不再断开，走路时会发出振翅声。",
-          "Kokuwamon的脚步声像Agumon一样短而轻，睡觉时会坐下，而不再折叠着陷进地面。"
+          "Kokuwamon的脚步声像Agumon一样短而轻，睡觉时会坐下，而不再折叠着陷进地面。",
+          "Flymon飞行和使用技能时发出翅膀的声音，而不是蹄声；被表扬或责骂时翅膀也不再乱甩。"
         ]
       }
     },
