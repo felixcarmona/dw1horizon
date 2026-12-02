@@ -351,6 +351,12 @@ the wing spars and trailing web, and scales native translations once. Native
 timing, rotations, scales and controls remain intact. Texture-copy commands
 are removed because the imported atlas has another layout; effect origins
 use the scaled native joints. The imported delta and texture remain pinned.
+Birdramon turns its wing joints about axes that are not DemiDevimon's seams, so the three flat pieces of each wing
+tore apart in the field and care clips (up to 81 units). Its `gait` stage, `field_animations/demidevimon_wings.py`,
+keeps the donor's motion but turns each wing joint only about its own seam (the smallest turn that lays the child's
+seam back on its parent's, plus the offset onto the same spot); every clip it writes stays within 3 units, as the source clips
+do. Its walk and run play Piximon's wing flap (bank 1 note 15, `movement_sound` in `models.json`).
+`PYTHONPATH=tools python3 -W ignore -m unittest tools.test_demidevimon_wings` (after a build).
 
 WarGrowlmon (326) wears Growlmon's (320) skeleton and field programs: recipe `326` in `native-bindings.json`, with `donor_species` 320 (the
 donor is an imported species, so `native_binding.py` reads its model from the imported base models, `BASE_MODELS`, instead of the DW1
