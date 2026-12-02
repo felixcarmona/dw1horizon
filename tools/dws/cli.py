@@ -14,7 +14,7 @@ def exe_arg(p):
                         'accents), species (mods + Digimon 180 and up) or story-state (the story-state engine: story flags and 32-bit variables, '
                         'docs/mods/story-state-engine.md)')
     p.add_argument('--imported-npcs', action='store_true',
-                   help='the disc carries the imported species (DIGI.DAT), so --exe mods may place them as NPCs')
+                   help='the disc carries the imported species (DIGI.DAT), so --exe mods may place them as NPCs and test them as the partner')
     p.add_argument('--ground-pickup-max', type=int, default=None, metavar='IDS',
                    help='target daily pickup bitset bound (default: target item.h; 0: legacy instructions; derive passes its executable fact)')
     p.add_argument('--maphead-max', type=lambda v: int(v, 0), default=None, metavar='BYTES',

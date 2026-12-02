@@ -312,7 +312,7 @@ an `IF`'s clauses left to right: `flowcmp` compares one node per clause.)
   engine; on a built executable every species of `content/species` with a `partner` block, the imported ones too; on `--exe species` /
   story-state every test of the species reads the engine's wide register, and a test that names an original baby holds for the new babies that stand for it by `vanilla_as`: Nyaromon is a Tokomon in `partner.species in (...)` and in the disc's raw `partner_type in (...)`), its conditions as yes/no (`if partner.sick:`, `hungry`,
   `injured`...), `tamer.level` (and `tamer.add(level=1)`): read where the line runs, in an `if` (a guard tests saved state
-  only). An imported species (`Species.Guilmon`, 433) can be the partner only on those discs: on the original engine
+  only). An imported species (`Species.Guilmon`, 433) can be the partner only on those discs and on one built with the imported species (`--imported-npcs`, as the full build is): on the original engine
   `check` refuses the test at its line. A counter is a byte there (0-255): `n >= 300` is refused too, as `give(Item.Meat,
   300)` is.
 - **Time.** Every duration is in milliseconds, on the game's grid of 50 ms (20 ticks a second): `wait(1000)`,
