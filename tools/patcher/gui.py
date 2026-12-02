@@ -39,7 +39,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import desktop  # noqa: E402
 
 LANGS = dict(en='English', es='Español', **{'pt-br': 'Português (Brasil)'}, fr='Français', de='Deutsch',
-             it='Italiano', ja='日本語', ca='Català', **{'zh-hans':'简体中文'})
+             it='Italiano', ja='日本語', ca='Català', **{'zh-hans':'简体中文'}, id='Bahasa Indonesia')
 WRAP_LEAST = 240                     # the narrowest a wrapped text gets (pixels); its grid column is never narrower
 PHASES = dict(check='app.phase.check', tools='now.start', read='now.extract', holes='now.check', write='now.write',
               result='app.phase.result')
@@ -163,6 +163,8 @@ def system_language():
         n = n.lower().replace('_', '-').split('.')[0]
         if n.startswith('zh'):
             return 'zh-hans'
+        if n == 'in' or n.startswith('in-') or n.startswith('indonesian'):   # Java's old code; Windows' locale name
+            return 'id'
         if n.startswith('pt-br') or n == 'pt':
             return 'pt-br'
         if n[:2] in LANGS and n[:2] != 'pt':
