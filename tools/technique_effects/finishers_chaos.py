@@ -32,12 +32,13 @@ def swirl(arms=3, tight=0.35):
 
 
 def card():
-    """A playing card: a bright edge, a dark face and a diamond at its heart."""
+    """A playing card: a bright edge, a patterned face, and a four-pointed jester star at its heart."""
     x, y = grid()
-    edge = clip(1 - np.maximum(np.abs(x - 16) / 9.5, np.abs(y - 16) / 14.5)) < 0.12
+    edge = np.maximum(np.abs(x - 16) / 9.5, np.abs(y - 16) / 14.5) > 0.86
     face = (np.abs(x - 16) < 9.5) & (np.abs(y - 16) < 14.5)
-    heart = clip(1 - (np.abs(x - 16) / 5 + np.abs(y - 16) / 8))
-    return np.where(face, np.where(edge, 1.0, 0.18 + 0.8 * heart), 0.0)
+    heart = clip(star(4, 1.0, 11, 3, 0.0) * 1.2) + 0.5 * clip(1 - (np.abs(x - 16) / 6 + np.abs(y - 16) / 10))
+    check = 0.18 * (((x // 3 + y // 3) % 2) == 0)
+    return np.where(face, np.where(edge, 1.0, 0.32 + check + 0.65 * heart), 0.0).clip(0, 1)
 
 
 def streak():
