@@ -157,7 +157,7 @@ def authored_recipe(obj, data, tool_root=None, words=()):
             return dict(offset=obj['offset'], size=obj['length'], section=obj['section'],
                         kind='semantic', fields=[[at, len(pitch)]], generator='pitch', params=[])
     elif name.endswith('_BATTLE_START_TEXT_POSITIONS'):
-        choices = [('banner', [language]) for language in ('es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans')]
+        choices = [('banner', [language]) for language in ('es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id')]
     elif name == 'CHAR_MAPPING_SPECIAL':
         choices = [('sjis', [])]
     elif name == 'SAVEGAME_ID_LABEL':

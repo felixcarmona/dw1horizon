@@ -57,14 +57,14 @@ def make(src):
     """Each name is cut from the generator's flat magenta, scaled into its band and centred; what was magenta is KEY."""
     import numpy as np
     from tools.image import Image
-    from tools.languages import CODES
+    from tools.languages import ENGINE      # drafts included: a sheet in src is made whatever its language
 
     def gray(a):
         return Image.fromarray(np.ascontiguousarray(a, dtype=np.uint8), 'L')
 
     def solid(a):
         return a > 128
-    for lang in CODES:
+    for lang in ENGINE:
         path = os.path.join(src, lang + '.png')
         if not os.path.isfile(path):
             continue

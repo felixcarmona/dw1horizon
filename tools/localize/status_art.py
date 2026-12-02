@@ -34,6 +34,10 @@ def tag_font():
 def wording(language, battles=False):
     if battles:
         return json.loads((ROOT / 'content/localized/status/battles.json').read_text())[language].upper()
+    # a language whose chart word is too wide for the 34-column tag has a short form here
+    short = json.loads((ROOT / 'content/localized/status/mistakes.json').read_text())
+    if language in short:
+        return short[language].upper()
     names = json.loads((ROOT / 'text' / ('ours' if language == 'en' else language) / 'names.json').read_text())
     return names['main.CHART_STR_MISTAKES'].upper()
 
