@@ -1,0 +1,354 @@
+From a071b338bab0fc9551750fea1ee9202451c1e310 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Wed, 2 Dec 2026 01:10:45 +0000
+Subject: [PATCH] Online battles: a field fight in lockstep with the server
+ through a mailbox in extra RAM
+
+The game side of the online queues (tools/player/online_queue.h). The mailbox (magic HZON, two 1 KB rings) sits at
+0x80700000 in the extra RAM of an 8 MB machine and is only touched when the RAM probe found 8 MB, so it costs no heap;
+the title's notice code (title overlay) writes its header on every way into the game.
+
+The battle overlay does the rest. A TMatchStart frame in the in ring (your fighter, fighters, ticks per second, seed)
+makes the next one-against-one battle online: from its intro on the tamer's pad is the pad word the server closed
+for the tick (without TRIANGLE and START), never the real pad. After the intro the BIOS's srand takes the server's
+seed and the game sends THash for tick 0. Each loop iteration waits for its TTick (lockstep: no tick, no step;
+stale ticks are skipped) and the real pad goes out as TOrder when it changes. Fighter 1 takes the other fighter's pad
+instead of the AI: TRIANGLE, CIRCLE and CROSS queue its techniques 1-3 when usable, SQUARE its finisher once the gauge
+is full. After each tick the game sends THash (tick, FNV-1a of COMBAT_DATA without the HP bars' draw cache, each
+fighter's stats, place, turn and animation frame); there is no pause online. A TResult, or 10 seconds with no host
+link, gives the fight back to the AI and the real pad.
+---
+ include/dw/online.h   |  38 +++++++
+ src/btl/battle_main.c | 234 +++++++++++++++++++++++++++++++++++++++++-
+ 2 files changed, 270 insertions(+), 2 deletions(-)
+ create mode 100644 include/dw/online.h
+
+diff --git a/include/dw/online.h b/include/dw/online.h
+new file mode 100644
+index 0000000..35a3a57
+--- /dev/null
++++ b/include/dw/online.h
+@@ -0,0 +1,38 @@
++#ifndef DW_ONLINE_H
++#define DW_ONLINE_H
++/*
++ * MOD (online battles): the mailbox between the game and Horizon Play (the same layout as the player's
++ * tools/player/online_queue.h, where the rings are described). It lives in the extra RAM of an 8 MB machine, at a fixed
++ * address the player reads directly, so it costs no heap: nothing writes it unless the RAM probe found 8 MB
++ * (MOD_COLD_CACHE_TYPE >= 0; with 2 MB the address mirrors low RAM). The host writes the header (magic, version, zero
++ * heads and tails), since only it knows the machine has 8 MB; the game writes nothing outside a fight and checks the
++ * magic first. The battle overlay (battle_main.c) reads and writes the rings. Frames are the server's
++ * (server/online/proto).
++ */
++#include <dw/types.h>
++
++#define ONLINE_MAILBOX_ADDR 0x80700000
++#define OQ_MAGIC 0x4E4F5A48u /* "HZON" */
++#define OQ_VERSION 1u
++#define OQ_RING 1024u
++#define OQ_MAX_FRAME 255u
++#define OQ_GAME_ONLINE 1u /* the game: an online fight is running */
++#define OQ_HOST_LINK 2u	  /* the host: the server connection is up */
++
++typedef struct {
++	uint32_t magic, version, flags;
++	uint32_t out_head, out_tail; /* game -> host */
++	uint32_t in_head, in_tail;   /* host -> game */
++	uint8_t out[OQ_RING];
++	uint8_t in[OQ_RING];
++} OnlineMailbox;
++
++#define ONLINE_MAILBOX ((volatile OnlineMailbox *)ONLINE_MAILBOX_ADDR)
++
++/* the server protocol's frame types the game uses */
++#define OL_ORDER 6
++#define OL_HASH 7
++#define OL_MATCH_START 70
++#define OL_TICK 71
++#define OL_RESULT 73
++#endif
+diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
+index e4d0cc4..f86bdc5 100644
+--- a/src/btl/battle_main.c
++++ b/src/btl/battle_main.c
+@@ -529,6 +529,223 @@ void BTL_tickPartnerAI(void)
+ 	}
+ }
+ 
++/* MOD (online battles): a field fight in lockstep with the server, through the mailbox in extra RAM (dw/online.h). The
++ * host's TMatchStart arms the next one-against-one battle. From the intro on, the tamer's pad is the pad word the server
++ * closed for the tick (TTick), never the real pad; the loop runs a tick only once its TTick is in, and fighter 1 (the
++ * other Digimon) takes the other fighter's pad instead of the AI: TRIANGLE, CIRCLE, CROSS its techniques 1-3, SQUARE
++ * its finisher once the gauge is full. While online the real pad goes out as TOrder when it changes, and after each
++ * tick the game sends THash (the tick, a hash of the combat state). With no host link for 10 seconds, or a TResult,
++ * the fight goes back to the AI and the real pad. Everything here is overlay code and bss: no heap. */
++#include <dw/online.h>
++extern int32_t MOD_COLD_CACHE_TYPE;
++
++static struct {
++	int32_t active;
++	uint32_t me, tick, seed, local, pad[2];
++} BTL_OL;
++
++static void BTL_olPut32(uint8_t *p, uint32_t v)
++{
++	p[0] = v >> 24;
++	p[1] = v >> 16;
++	p[2] = v >> 8;
++	p[3] = v;
++}
++
++static uint32_t BTL_olGet32(const uint8_t *p)
++{
++	return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3];
++}
++
++/* tools/player/online_queue.c's oq_push on the out ring, oq_pop on the in ring */
++static int32_t BTL_olSend(uint32_t type, uint32_t a, uint32_t b, uint32_t len)
++{
++	volatile OnlineMailbox *mb = ONLINE_MAILBOX;
++	uint8_t f[12];
++	uint32_t h = mb->out_head, t = mb->out_tail, i;
++
++	f[0] = 1;
++	f[1] = type;
++	f[2] = 0;
++	f[3] = 0;
++	BTL_olPut32(f + 4, a);
++	BTL_olPut32(f + 8, b);
++	if (h >= OQ_RING || t >= OQ_RING || ((h - t) & (OQ_RING - 1)) + 2 + len > OQ_RING - 1) return 0;
++	mb->out[h] = len;
++	h = (h + 1) & (OQ_RING - 1);
++	mb->out[h] = 0;
++	h = (h + 1) & (OQ_RING - 1);
++	for (i = 0; i < len; i++) {
++		mb->out[h] = f[i];
++		h = (h + 1) & (OQ_RING - 1);
++	}
++	mb->out_head = h; /* the host sees the frame only when the head moves */
++	return 1;
++}
++
++static int32_t BTL_olPop(uint8_t *out)
++{
++	volatile OnlineMailbox *mb = ONLINE_MAILBOX;
++	uint32_t h = mb->in_head, t = mb->in_tail, have, len, i;
++
++	if (h == t) return -1;
++	if (h >= OQ_RING || t >= OQ_RING) {
++		mb->in_tail = h < OQ_RING ? h : 0;
++		return -2;
++	}
++	have = (h - t) & (OQ_RING - 1);
++	len = mb->in[t] | (mb->in[(t + 1) & (OQ_RING - 1)] << 8);
++	if (have < 3 || len == 0 || len > OQ_MAX_FRAME || len + 2 > have) {
++		mb->in_tail = h;
++		return -2;
++	}
++	t = (t + 2) & (OQ_RING - 1);
++	for (i = 0; i < len; i++) {
++		out[i] = mb->in[t];
++		t = (t + 1) & (OQ_RING - 1);
++	}
++	mb->in_tail = t;
++	return len;
++}
++
++static void BTL_onlineStop(void)
++{
++	BTL_OL.active = 0;
++	ONLINE_MAILBOX->flags &= ~OQ_GAME_ONLINE;
++}
++
++/* the BIOS's srand (A0 table, function 0x30): rand is the BIOS's too (libc.s) */
++static void BTL_onlineSrand(uint32_t seed)
++{
++	register uint32_t a0 __asm__("$4") = seed;
++
++	__asm__ volatile(".set push\n.set noreorder\n\taddiu $10, $0, 0xA0\n\tjalr $10\n\taddiu $9, $0, 0x30\n.set pop"
++			 : "+r"(a0)
++			 :
++			 : "$2", "$3", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "$24", "$25", "$31",
++			   "memory");
++}
++
++/* FNV-1a over COMBAT_DATA (without the HP bars' draw cache, as battlecheck.py) and each fighter's stats, place, turn
++ * and animation frame: the state two clients and the referee must agree on */
++static uint32_t BTL_olFnv(uint32_t h, const uint8_t *p, int32_t n)
++{
++	while (n-- > 0) h = (h ^ *p++) * 0x01000193;
++	return h;
++}
++
++static void BTL_onlineHash(uint32_t tick)
++{
++	const uint8_t *p = (const uint8_t *)COMBAT_DATA_PTR;
++	uint32_t h = 0x811C9DC5;
++	int32_t i, o;
++	DigimonEntity *d;
++
++	for (i = 0; i < (int32_t)sizeof(CombatData); i++) {
++		o = i - 0x5a0;
++		if (o >= 0 && o < 0xa0 && (o % 0x28) >= 4 && (o % 0x28) < 8) continue;
++		h = (h ^ p[i]) * 0x01000193;
++	}
++	for (i = 0; i <= ENEMY_COUNT; i++) {
++		d = (DigimonEntity *)ENTITY_TABLE[COMBAT_DATA_PTR->player.entityIds[i]];
++		h = BTL_olFnv(h, (const uint8_t *)&d->stats, sizeof(Stats));
++		h = BTL_olFnv(h, (const uint8_t *)&d->entity.posData->location, sizeof(VECTOR));
++		h = BTL_olFnv(h, (const uint8_t *)&d->entity.posData->rotation, 6);
++		h = BTL_olFnv(h, (const uint8_t *)&d->entity.anim.animFrame, 4);
++	}
++	BTL_olSend(OL_HASH, tick, h, 12);
++}
++
++/* before the intro: a TMatchStart in the in ring makes this fight online (older frames are dropped) */
++static void BTL_onlineStart(void)
++{
++	volatile OnlineMailbox *mb = ONLINE_MAILBOX;
++	uint8_t f[OQ_MAX_FRAME];
++	int32_t n;
++
++	BTL_OL.active = 0;
++	if (MOD_COLD_CACHE_TYPE < 0 || mb->magic != OQ_MAGIC || mb->version != OQ_VERSION || !(mb->flags & OQ_HOST_LINK) || ENEMY_COUNT != 1) return;
++	while ((n = BTL_olPop(f)) != -1) {
++		if (n >= 11 && f[0] == 1 && f[1] == OL_MATCH_START && f[5] == 2) {
++			BTL_OL.me = f[4] & 1;
++			BTL_OL.seed = BTL_olGet32(f + 7);
++			BTL_OL.tick = 1;
++			BTL_OL.pad[0] = BTL_OL.pad[1] = 0;
++			BTL_OL.local = 0xFFFFFFFF;
++			BTL_OL.active = 1;
++			mb->flags |= OQ_GAME_ONLINE;
++			return;
++		}
++	}
++}
++
++/* after the intro, before tick 1: the server's seed, and the starting state as tick 0 */
++static void BTL_onlineBegin(void)
++{
++	if (!BTL_OL.active) return;
++	BTL_onlineSrand(BTL_OL.seed);
++	BTL_onlineHash(0);
++}
++
++/* lockstep: wait for this tick's TTick (stale ones are skipped); the real pad goes out as TOrder meanwhile */
++static void BTL_onlineWaitTick(void)
++{
++	volatile OnlineMailbox *mb = ONLINE_MAILBOX;
++	uint8_t f[OQ_MAX_FRAME];
++	uint32_t pad;
++	int32_t n, idle = 0;
++
++	while (BTL_OL.active) {
++		pad = PadRead(1);
++		if (pad != BTL_OL.local && BTL_olSend(OL_ORDER, pad, 0, 8)) BTL_OL.local = pad;
++		n = BTL_olPop(f);
++		if (n == -1) {
++			if (mb->flags & OQ_HOST_LINK) {
++				idle = 0;
++			} else if (++idle > 600) {
++				break;
++			}
++			VSync(0);
++			continue;
++		}
++		if (n < 4 || f[0] != 1) continue;
++		if (f[1] == OL_RESULT) break;
++		if (f[1] == OL_TICK && n >= 17 && f[8] == 2 && BTL_olGet32(f + 4) >= BTL_OL.tick) {
++			BTL_OL.tick = BTL_olGet32(f + 4);
++			BTL_OL.pad[0] = BTL_olGet32(f + 9);
++			BTL_OL.pad[1] = BTL_olGet32(f + 13);
++			return;
++		}
++	}
++	if (BTL_OL.active) BTL_onlineStop();
++}
++
++/* the other fighter's pad in place of BTL_tickEnemyAI's choice, once the fighter is free to act */
++static void BTL_onlineRemote(DigimonEntity *d, FighterData *fighter, int16_t i)
++{
++	uint32_t pad = BTL_OL.pad[BTL_OL.me ^ 1];
++	int16_t tech;
++	int32_t slot;
++
++	fighter->targetId = 0;
++	if ((pad & 0x80) && d->stats.base.moves[3] != 0xff && fighter->flatTimer == 0 &&
++	    fighter->finisherProgress == fighter->finisherGoal) {
++		tech = entityGetTechFromAnim(&d->entity, d->stats.base.moves[3]);
++		if (tech >= 0x3a && tech < 0x71) {
++			BTL_setupQueuedMove(d, fighter, i, 3);
++			fighter->finisherProgress = 0;
++			return;
++		}
++	}
++	for (slot = 0; slot < 3; slot++) {
++		if ((pad & (0x10 << slot)) && BTL_isMoveUsable(d, fighter, slot)) {
++			d->stats.current.chargeMode = 0;
++			BTL_setupQueuedMove(d, fighter, i, slot);
++			return;
++		}
++	}
++}
++
+ void BTL_tickEnemyAI(void)
+ {
+ 	long i;
+@@ -630,6 +847,10 @@ void BTL_tickEnemyAI(void)
+ 		if (*flagsPtr & FIGHTER_FLAG_ON_COOLDOWN) {
+ 			continue;
+ 		}
++		if (BTL_OL.active && i == 1) { /* MOD (online battles): the other fighter's pad, not the AI */
++			BTL_onlineRemote((DigimonEntity *)entity, fighter, i);
++			continue;
++		}
+ 		if (!(*flagsPtr & (FIGHTER_FLAG_CONFUSED | FIGHTER_FLAG_STUNNED | FIGHTER_FLAG_FLATTENED | FIGHTER_FLAG_ON_CHARGEUP | FIGHTER_FLAG_ON_COOLDOWN | FIGHTER_FLAG_DEAD)) && (fighter->flatTimer == 0)) {
+ 			anim = ((DigimonEntity *)entity)->stats.base.moves[3];
+ 			if (anim != 0xff) {
+@@ -1917,7 +2138,9 @@ int32_t BTL_battleMain(void)
+ 	writePStat(PSTAT_BATTLE_TIMED_OUT, 0);
+ 	lateHP = modChallengeBattle(); /* MOD (resident challenges) */
+ 	BTL_initializeCombat();
++	BTL_onlineStart(); /* MOD (online battles) */
+ 	BTL_handleBattleIntro();
++	BTL_onlineBegin();
+ 	for (;;) {
+ 		if (BTL_isBattleFinished() != 0) {
+ 			break;
+@@ -1943,15 +2166,21 @@ int32_t BTL_battleMain(void)
+ 				}
+ 			}
+ 		}
++		BTL_onlineWaitTick(); /* MOD (online battles): this tick's pads, or the AI again */
+ 		BTL_tickPartnerAI();
+ 		BTL_tickEnemyAI();
+ 		BTL_tickFighterStates();
+ 		BTL_tickPartnerWaypointTrail();
+ 		BTL_battleTickFrame();
+ 		BTL_tickQuickStartText(); /* MOD (quick battle start), battle_setup.c */
+-		handlePause();
++		if (BTL_OL.active) {
++			BTL_onlineHash(BTL_OL.tick++); /* no pause online: the server's clock runs */
++		} else {
++			handlePause();
++		}
+ 		BATTLE_FRAME_COUNT++;
+ 	}
++	if (BTL_OL.active) BTL_onlineStop();
+ 
+ 	BTL_endQuickStartText();
+ 	modBattleLoadFinish(); /* MOD (quick battle start), btl.c: what is still loading lands before the clean-up */
+@@ -2798,7 +3027,8 @@ void BTL_battleTickFrame(void)
+ 	 * the tick started with the AI in BTL_battleMain */
+ 	BTL_modSpeedBeforeTick(); /* MOD (battle speed) */
+ 	modTickStart(MOD_PRESENT_BATTLE);
+-	POLLED_INPUT = PadRead(1);
++	/* MOD (online battles): the tamer's pad word of this tick, without TRIANGLE (the item menu reads the real pad) and START */
++	POLLED_INPUT = BTL_OL.active ? BTL_OL.pad[BTL_OL.me] & ~0x810 : PadRead(1);
+ 	modSpeedInput(); /* MOD (battle speed, mod_qol.c) */
+ 	ACTIVE_FRAMEBUFFER = GsGetActiveBuff();
+ 	ACTIVE_ORDERING_TABLE = &GS_ORDERING_TABLE[ACTIVE_FRAMEBUFFER];
+-- 
+2.55.0
+
