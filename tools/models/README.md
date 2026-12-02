@@ -1319,6 +1319,15 @@ Slot 33 (the battle idle) shared the old program and keeps it; the walk, tired w
 plain delta: `edit.py get 265` on the commit before this change, `python3 -m tools.models.field_animations.darktyrannomon_idle
 --source THAT.MMD --out AFTER.MMD`, `edit.py put 265 AFTER.MMD`. Check with
 `PYTHONPATH=tools python3 -W ignore -m unittest tools.test_darktyrannomon_idle` (`DARKTYRANNOMON_MODEL=` names the model before).
+`field_animations/darktyrannomon_care.py`, on top: the care clips came from the donor's rig (HerculesKabuterimon, a
+flyer), so the pelvis rose up to 200 units on the long claws and the feet (6-11) left the floor by up to 218 units. The
+condition idles (1, 14-18, one program) are authored like the field idle but weary (120 ticks, head hung, tail and arms
+low); the gestures, eat, praise, scold and refusal (5, 7, 8, 11-13) keep their timing and upper body with the pelvis at
+the idle's height and the feet solved back to the floor every tick, the shoulders lifting a claw only where it would go
+under the floor (eased); asleep (9) settles 100 units onto the floor over ticks 14-34. The fire techniques 0x2E-0x33 and
+0x38 played the donor's flying dive (feet 253 units up, head first): the breaths now play the source game's roar of 0x37,
+Fire Tower and Magma Bomb its claw-raising rise of 0x35. Same `edit.py get` / `--source` / `put` steps; check with
+`tools.test_darktyrannomon_care`.
 
 Pumpkinmon (280): `field_animations/pumpkinmon_idle.py` replaces only the field idle (slot 0): the import's 27-tick hop
 with the legs (bones 11-14) attenuated to a third of their motion (each channel scaled from the standing pose, tick 0) and
