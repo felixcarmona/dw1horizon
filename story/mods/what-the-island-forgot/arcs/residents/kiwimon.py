@@ -1,10 +1,16 @@
-# Gear Savanna 78: Kiwimon will not move until somebody feeds it. A Meat, consumed. No fight. It cooks at the Restaurant
-# (city/restaurant-214.py, city/restaurant-215.py).
+# The Flooded Gallery 342: Kiwimon got lost in the Galleries and will not move until somebody feeds it. A Meat, consumed.
+# No fight. It cooks at the Restaurant (city/restaurant-214.py, city/restaurant-215.py). It is there only once Myotismon
+# is freed (Council, 2026-12): Kiwimon is to sell Steak in the city, and a Steak bought earlier would free Myotismon on
+# the first talk (his script checks for it before it checks whether you have met him), skipping his quest. Shellmon's news
+# (arcs/news/shellmon.py) tells the tamer it is missing, for a player who has already walked the Galleries.
 from dw import *
-from ...state import challenger, challenge_tried, CHALLENGE_ARMED, CHALLENGE_BEATEN, CH_LEOMON
+from dw.names import myotismon_freed
 
-savanna = screen(Screen.gear_savanna_78)
-kiwimon = savanna.npc(Species.Kiwimon, at=(-750, 1750), range=0, still=True, when=not recruited(Species.Kiwimon))
+flooded = new_screen(342, map="build/what-the-island-forgot-maps/screens/MINE03.MAP")
+# Few and slow wilds (early-game.py's Galleries plan): one Goblimon, one Psychemon.
+flooded_goblin = flooded.npc(Species.Goblimon, at=(-350, -850), hp=400, mp=800, offense=160, defense=70, speed=50, brain=50, bits=300)
+flooded_psychemon = flooded.npc(Species.Psychemon, at=(250, 50), hp=900, mp=2300, offense=340, defense=200, speed=240, brain=200, bits=300)
+kiwimon = flooded.npc(Species.Kiwimon, at=(1700, 250), range=0, still=True, when=myotismon_freed and not recruited(Species.Kiwimon))
 
 
 @kiwimon.on_talk
@@ -14,37 +20,20 @@ def talk():
         if ask(yes="Give it a {item Item.Meat}", no=t("kiwimon.refuse")):
             take(Item.Meat)
             say("Finally, someone who understands food.")
-            walk_away(-1550, 2650, looks=3)
+            walk_away(2450, -800, looks=3)      # out by the east mouth
             send_to_city(line="Kiwimon joined the city!", species=Species.Kiwimon, camera=False)
     else:
         say("No? Then come back with a {item Item.Meat}. I'll be here. I told you, I'm not moving.")
 
 
-# Resident challenges (content/tables/resident-challenges.json): once the game is beaten, the day Leomon is the challenger
-# and has not been beaten yet it waits here, stronger; any other day it is home, at Birdra Transport (city/birdra-transport.py).
-leomon = savanna.npc(Species.Leomon, at=(-50, 3150), hp=1500, mp=1490, offense=250, defense=205, speed=205, brain=180, bits=300, range=0, still=True, when=challenger == CH_LEOMON, alone=challenger == CH_LEOMON)
+# Screens with scene handlers have empty default talk sections; wild encounters need their own handlers.
+@flooded_goblin.on_talk
+def fight_goblimon():
+    say(t("wild.goblimon"))
+    fight()
 
 
-
-@leomon.on_talk
-def challenge_leomon():
-    if challenger != CH_LEOMON:
-        say(t("challenge.home"))
-        leave()
-    else:
-        if challenge_tried:
-            say(t("leomon.challenge.retry"))
-        else:
-            say(t("leomon.challenge.intro1"), t("leomon.challenge.intro2"))
-        say(t("challenge.noitems"))
-        if ask(yes=t("challenge.yes"), no=t("challenge.no")):
-            challenge_tried.set()
-            pstat(CHALLENGE_ARMED).set(1)
-            if fight(leomon, escape=False) == "won":       # a lost one wakes the tamer at Jijimon's: it waits here all day
-                say(t("leomon.challenge.won"))
-                give(Item.Flamingmane)
-                give(bits=2500)
-                narrator.say(t("leomon.challenge.reward"))
-                challenger.add(CHALLENGE_BEATEN)
-                run(-1650, 1250)
-                leave()
+@flooded_psychemon.on_talk
+def fight_psychemon():
+    say(t("wild.psychemon"))
+    fight()

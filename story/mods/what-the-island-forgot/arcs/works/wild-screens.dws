@@ -294,20 +294,6 @@ script new for screen 341 {
     section(51) replace {}
 }
 
-script new for screen 342 {
-    npc w0 = 5;
-    npc w1 = 6;
-    section(5) replace { say(w0, text("wild.goblimon")); battle(); }
-    section(6) replace { say(w1, text("wild.psychemon")); battle(); }
-    section(7) replace { battle(); }
-    section(8) replace { battle(); }
-    section(9) replace { battle(); }
-    section(10) replace { battle(); }
-    section(11) replace { battle(); }
-    section(12) replace { battle(); }
-    section(51) replace {}
-}
-
 script new for screen 343 {
     npc w0 = 5;
     npc w1 = 6;
