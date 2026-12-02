@@ -17,7 +17,7 @@ PREFIX = 'screen.caption.'
 UNCHANGED_NATIVE = {
     'es': {'Overdell'}, 'pt-br': {'Overdell'}, 'it': {'Overdell'},
     'fr': {'Overdell', 'Restaurant'}, 'de': {'Overdell', 'Restaurant'},
-    'ca': {'Overdell', 'Restaurant'},
+    'ca': {'Overdell', 'Restaurant'}, 'id': {'Overdell'},
 }
 
 

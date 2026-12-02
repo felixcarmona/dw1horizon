@@ -44,7 +44,7 @@ class OgreSign(unittest.TestCase):
 
     def test_takeover_covers_background_and_changes_only_its_frame(self):
         before = list(self.m.tims)
-        for lang in ('en', 'es', 'fr', 'de', 'it', 'pt-br', 'ca'):
+        for lang in ('en', 'es', 'fr', 'de', 'it', 'pt-br', 'ca', 'id'):
             with self.subTest(language=lang):
                 m = signs.dwmap.MapFile(Path('extracted', self.mp + '.MAP').read_bytes())
                 w, h, cut = cutout.load(lang + '/mayo11_ogre', self.base)
@@ -119,7 +119,7 @@ class FallingRocksSign(unittest.TestCase):
         mp = 'MAP/MAP3/GCAN08_1'
         original = signs.dwmap.MapFile(Path('extracted', mp + '.MAP').read_bytes())
         names = cutout.names
-        languages = ('en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca')
+        languages = ('en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'id')
         with tempfile.TemporaryDirectory() as out, patch.object(
                 cutout, 'names', side_effect=lambda lang: [n for n in names(lang) if n == 'audit-22']):
             signs.signs(out, languages=languages)

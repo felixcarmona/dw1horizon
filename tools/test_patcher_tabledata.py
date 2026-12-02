@@ -300,7 +300,7 @@ class AuthoredPayloadTests(unittest.TestCase):
 
     def test_banner_and_standard_encoding_have_no_supplied_byte_payload(self):
         import fontcopy
-        for language in ('es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca'):
+        for language in ('es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'id'):
             data = fontcopy.semantic_table('banner', [language])
             obj = dict(offset=7, length=len(data), section='.data.BTL_BATTLE_START_TEXT_POSITIONS', source='src/btl/battle_effect.c')
             recipe = tabledata.authored_recipe(obj, data)
