@@ -181,5 +181,8 @@
  "474": {"model": "474-Motimon.MMD", "aliases_applied": true, "builder": "tools.models.babies.motimon"},
  "475": {"model": "475-Bukamon.MMD", "aliases_applied": true, "builder": "tools.models.babies.bukamon"},
  "476": {"model": "476-Nyaromon.MMD", "aliases_applied": true, "builder": "tools.models.babies.nyaromon"},
- "477": {"model": "477-Yokomon.MMD", "aliases_applied": true, "builder": "tools.models.babies.yokomon"}
+ "477": {"model": "477-Yokomon.MMD", "aliases_applied": true, "builder": "tools.models.babies.yokomon"},
+ "478": {"model": "478-ChaosGreymon.MMD", "aliases_applied": true},
+ "479": {"model": "479-ChaosSeadramon.MMD", "aliases_applied": true},
+ "480": {"model": "480-ChaosPiedmon.MMD", "aliases_applied": true}
 }

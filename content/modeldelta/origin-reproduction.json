@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "legacy_equal": 343,
+  "legacy_equal": 349,
   "rebased": 17,
   "files": [
     {
@@ -2872,6 +2872,54 @@
       "sha": "6387449e3537ed73163727bd113b388c886204a4994f441411b2dcb5620e560f",
       "size": 18432,
       "actual": "6387449e3537ed73163727bd113b388c886204a4994f441411b2dcb5620e560f",
+      "actual_size": 18432,
+      "status": "equal"
+    },
+    {
+      "path": "build/chaos-generals-out/ChaosGreymon.MMD",
+      "sha": "ed44f065bd3729ec4617b6563f7b0d456a66fbefb95f033783d1e86fbbee0ff6",
+      "size": 95060,
+      "actual": "ed44f065bd3729ec4617b6563f7b0d456a66fbefb95f033783d1e86fbbee0ff6",
+      "actual_size": 95060,
+      "status": "equal"
+    },
+    {
+      "path": "build/chaos-generals-out/ChaosGreymon.TIM",
+      "sha": "c381451a4c20416898be147f59ed21628a90e1866920e7761ecc51292de6254d",
+      "size": 18432,
+      "actual": "c381451a4c20416898be147f59ed21628a90e1866920e7761ecc51292de6254d",
+      "actual_size": 18432,
+      "status": "equal"
+    },
+    {
+      "path": "build/chaos-generals-out/ChaosSeadramon.MMD",
+      "sha": "33b63382b7ecec0631b787ab0abd716f5a1e41a0a42adf755919460b4b03fb8f",
+      "size": 81688,
+      "actual": "33b63382b7ecec0631b787ab0abd716f5a1e41a0a42adf755919460b4b03fb8f",
+      "actual_size": 81688,
+      "status": "equal"
+    },
+    {
+      "path": "build/chaos-generals-out/ChaosSeadramon.TIM",
+      "sha": "22edc53a53aa43c73fb779b7a0b2d5fb3ab58731c909a493dcf1d606c03bb8bc",
+      "size": 18432,
+      "actual": "22edc53a53aa43c73fb779b7a0b2d5fb3ab58731c909a493dcf1d606c03bb8bc",
+      "actual_size": 18432,
+      "status": "equal"
+    },
+    {
+      "path": "build/chaos-generals-out/ChaosPiedmon.MMD",
+      "sha": "3de3ca220d6b35a008fb0daff47d7ff8fa4d87df442543cda2ba26bbadd29e5e",
+      "size": 97794,
+      "actual": "3de3ca220d6b35a008fb0daff47d7ff8fa4d87df442543cda2ba26bbadd29e5e",
+      "actual_size": 97794,
+      "status": "equal"
+    },
+    {
+      "path": "build/chaos-generals-out/ChaosPiedmon.TIM",
+      "sha": "cde4990eb48857613fea63066dbcbdc0edd6e4d0ad198fcfa8cfb57c6726ba23",
+      "size": 18432,
+      "actual": "cde4990eb48857613fea63066dbcbdc0edd6e4d0ad198fcfa8cfb57c6726ba23",
       "actual_size": 18432,
       "status": "equal"
     }
