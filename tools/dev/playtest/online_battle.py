@@ -351,7 +351,7 @@ def client(a, out, name, match):
     row = {k: c[k] for k in ('me', 'language', 'quick', 'approach')}
     row.update(client=name, pokes=[p[0] for p in c['pokes']], gs=c['gs'])
     try:
-        e.start(str(card_fixture(out, 168, [0, 0, 0], 3, False, c['quick'], c['language'])))
+        e.start(str(card_fixture(out, 168, [0, 0, 0], a.species, False, c['quick'], c['language'])))
         assert e.continue_game() == 0, 'Continue failed'
         assert e.in_control()
         e.gs('set', 'gametime_running=0', 'hour=10', 'minute=0',
@@ -359,7 +359,7 @@ def client(a, out, name, match):
              'partner.para.remainingLifetime=1000', 'partner.stats.hp=1500', 'partner.stats.mp=1500',
              'partner.stats.currentHP=1500', 'partner.stats.currentMP=1500', 'partner.stats.off=150',
              'partner.stats.def=150', 'partner.stats.speed=150', 'partner.stats.brain=150')
-        assert e.warp(0), 'screen 0 did not load'
+        assert e.warp(a.screen), f'screen {a.screen} did not load'
         if match is None:
             match = match_frame(e, e.ram(), a)
         row['match'] = match.hex()
@@ -534,7 +534,7 @@ def live(a):
                 e.table.setdefault(sym, address)
             e.table['BIOS_RAND_SEED'] = 0x80008464
             emus[name] = e
-            e.start(str(card_fixture(cdir, 168, [0, 0, 0], 3, False, c['quick'], c['language'])))
+            e.start(str(card_fixture(cdir, 168, [0, 0, 0], a.species, False, c['quick'], c['language'])))
             assert e.continue_game() == 0, 'Continue failed'
             assert e.in_control()
             e.gs('set', 'gametime_running=0', 'hour=10', 'minute=0',
@@ -542,7 +542,7 @@ def live(a):
                  'partner.para.remainingLifetime=1000', 'partner.stats.hp=1500', 'partner.stats.mp=1500',
                  'partner.stats.currentHP=1500', 'partner.stats.currentMP=1500', 'partner.stats.off=150',
                  'partner.stats.def=150', 'partner.stats.speed=150', 'partner.stats.brain=150')
-            assert e.warp(0), 'screen 0 did not load'
+            assert e.warp(a.screen), f'screen {a.screen} did not load'
             # again after the warp: a partner that fell asleep on the way (condition 64) does not start the fight
             e.gs('set', 'partner.para.condition=0', 'hour=10', 'minute=0')
             for sym, data in c['pokes']:
@@ -711,6 +711,8 @@ def main():
     q.add_argument('--stop-at', type=int, help="hold the fight after this tick and keep the whole RAM (OUT/A/ramN.bin)")
     q.add_argument('--early', type=int, default=24,
                    help='hold the fight once this many hashes are in and keep the state images of the 64 ticks before')
+    q.add_argument('--screen', type=int, default=0, help="the arena: a screen whose placed Digimon 0 is a wild fight")
+    q.add_argument('--species', type=int, default=3, help="the partner's species on both cards (fighter 0)")
     q.add_argument('--port', type=int, default=39611)
     q.add_argument('--timeout', type=float, default=1200)
     v = sub.add_parser('live', help='two emulators at once through the real server (relays) and its referee')
@@ -723,6 +725,8 @@ def main():
     v.add_argument('--relay-bin', required=True, type=Path, help='a built online-relay')
     v.add_argument('--limit', type=int, default=3600, help="the match's tick limit (the server's -time-limit at 20 tps)")
     v.add_argument('--half', type=int, nargs=2, default=[900, 600], help="the arena's half sizes (world x, z)")
+    v.add_argument('--screen', type=int, default=0, help="the match's screen (must be the match.hex's)")
+    v.add_argument('--species', type=int, default=3, help="the partner's species (must be the match.hex's fighter 0)")
     v.add_argument('--port', type=int, default=39611, help='emulator A; B is the next port, the server this + 50')
     v.add_argument('--timeout', type=float, default=1200)
     d = sub.add_parser('diff')

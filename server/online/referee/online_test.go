@@ -37,7 +37,8 @@ func hostPads(tick int) (uint32, uint32) {
 }
 
 // A client's run of online_battle.py (DW_REFEREE_RUN: its client folder, with hashes.txt, host.log and client.json)
-// against the module started from a game's tick 0 on the same arena (DW_REFEREE_DIR: b2p.wasm and start.img): the
+// against the module started from a game's tick 0 on the same arena (DW_REFEREE_DIR: b2p.wasm and start.img; with
+// DW_REFEREE_SETUP=1, a tick 0 of another fight with the same screen, species and techniques, set up by Setup): the
 // referee's hash must be the game's on every tick, and it must end the fight on the game's tick with the game's TEnd.
 // Skipped without them.
 func TestOnlineFightIsTheGames(t *testing.T) {
@@ -94,8 +95,16 @@ func TestOnlineFightIsTheGames(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer f.Close()
+	if os.Getenv("DW_REFEREE_SETUP") != "" { // start.img is another fight's tick 0 (a kit): set this run's fight up on it
+		if err := f.Setup(match[15:]); err != nil {
+			t.Fatal(err)
+		}
+	}
 	f.Start(seed, limit)
 	if f.StartHash() != want[0] {
+		if d := os.Getenv("DW_REFEREE_DUMP"); d != "" { // the referee's tick 0 image (the game's is the run's image0.bin)
+			os.WriteFile(d, f.Image(0), 0o644)
+		}
 		t.Fatalf("tick 0: referee %08x, game %08x", f.StartHash(), want[0])
 	}
 	same, memAt, memFile := 0, -1, ""

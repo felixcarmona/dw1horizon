@@ -169,12 +169,14 @@ func (g *Game) Close(ctx context.Context) error { return g.mod.Close(ctx) }
 // The game's mailbox (include/dw/online.h) in the module's memory: the module's online code sends THash and TEnd
 // into its out ring as the game does.
 const (
-	mailbox  = 0x80700000
-	ringSize = 1024
-	outHead  = mailbox + 12
-	outRing  = mailbox + 28
-	image0   = 0x80710000 // the canonical state image of tick 0 (slot 0)
-	imageLen = 1800
+	mailbox   = 0x80700000
+	ringSize  = 1024
+	outHead   = mailbox + 12
+	outRing   = mailbox + 28
+	image0    = 0x80710000 // the canonical state image of tick 0 (slot 0)
+	lastMatch = 0x80708040 // OL_LAST (battle_main.c): the last TMatchStart taken
+	arenaLen  = 86         // proto.ArenaLen
+	imageLen  = 1800
 
 	frameHash = 7
 	frameEnd  = 9
@@ -231,6 +233,57 @@ func (f *Fight) Start(seed uint32, limitTicks int) {
 	}
 	f.drain()
 	f.start = f.last
+}
+
+// Setup sets up the fight of an arena (TStartMatch's fight, the last 86 bytes of TMatchStart) on the start state of
+// another fight on the same screen with the same species and techniques (a kit: KitKey). The module takes it as the
+// game takes TMatchStart (BTL_onlineRefSetup: BTL_onlineStart, BTL_initializeCombat, BTL_onlineBegin), so stats,
+// places and the arena box are the arena's; Start then sets the seed and tick limit and hashes tick 0 again.
+func (f *Fight) Setup(arena []byte) error {
+	fn := f.mod.ExportedFunction("BTL_onlineRefSetup")
+	if fn == nil {
+		return fmt.Errorf("module has no BTL_onlineRefSetup")
+	}
+	if len(arena) != arenaLen {
+		return fmt.Errorf("arena of %d bytes, not %d", len(arena), arenaLen)
+	}
+	// TMatchStart version 2 as the server sends it to fighter 0 (seed and limit come with Start)
+	frame := append([]byte{1, 70, 0, 0, 0, 2, 20, 0, 0, 0, 0, 0, 0, 0, 0}, arena...)
+	mem := f.mod.Memory()
+	// the host's part of the mailbox (include/dw/online.h): header, then the frame alone in the in ring
+	mem.WriteUint32Le(mailbox, 0x4E4F5A48)
+	mem.WriteUint32Le(mailbox+4, 1)
+	mem.WriteUint32Le(mailbox+8, 2) // OQ_HOST_LINK
+	mem.WriteUint32Le(lastMatch, 0) // OL_LAST: no match taken before
+	in := uint32(outRing + ringSize)
+	mem.WriteUint16Le(in, uint16(len(frame)))
+	mem.Write(in+2, frame)
+	mem.WriteUint32Le(mailbox+20, uint32(2+len(frame)))
+	mem.WriteUint32Le(mailbox+24, 0)
+	r, err := fn.Call(f.Ctx)
+	if err != nil {
+		return err
+	}
+	if uint32(r[0]) != 1 {
+		return fmt.Errorf("the start state is not this arena's screen and species (BTL_onlineRefSetup %d)", int32(r[0]))
+	}
+	f.drain()
+	f.start = f.last
+	return nil
+}
+
+// KitKey names the start state an arena can be set up on (Setup): the FNV-1a of its screen and, per fighter, species
+// and techniques (arena bytes 0-1, then bytes 0-1 and 30-33 of each 40-byte record from byte 6).
+func KitKey(arena []byte) uint32 {
+	if len(arena) != arenaLen {
+		return 0
+	}
+	k := append([]byte(nil), arena[0:2]...)
+	for i := 0; i < 2; i++ {
+		r := arena[6+40*i:]
+		k = append(k, r[0], r[1], r[30], r[31], r[32], r[33])
+	}
+	return StateHash(k)
 }
 
 // StartHash is tick 0's hash (match.StartHasher).

@@ -62,13 +62,19 @@ func main() {
 		}
 		log.Printf("referee battle stamp %d (0: not checked)", stamp)
 		o.Hub.NewMatch = func(n int, arena []byte) (match.Config, match.Referee, error) {
-			// the start state of the room's arena: arena-<FNV-1a of its bytes, hex>.img (the bridge until the module
-			// can set a fight up from TStartMatch alone: docs/handoff/online-battles-plan.md, 2.5)
-			start := img
+			// the start state of the room's arena: arena-<FNV-1a of its bytes, hex>.img, a game's tick 0 of this very
+			// fight; else kit-<referee.KitKey, hex>.img, a tick 0 of another fight with the same screen, species and
+			// techniques, set up for this one (Fight.Setup). docs/handoff/online-battles-plan.md, 2.5 and 2.6
+			start, kit := img, false
 			if arena != nil {
 				b, err := os.ReadFile(fmt.Sprintf("%s/arena-%08x.img", *refDir, referee.StateHash(arena)))
 				if err != nil {
-					return match.Config{}, nil, fmt.Errorf("no start state for this arena (arena-%08x.img)", referee.StateHash(arena))
+					b, err = os.ReadFile(fmt.Sprintf("%s/kit-%08x.img", *refDir, referee.KitKey(arena)))
+					kit = true
+				}
+				if err != nil {
+					return match.Config{}, nil, fmt.Errorf("no start state for this arena (arena-%08x.img or kit-%08x.img)",
+						referee.StateHash(arena), referee.KitKey(arena))
 				}
 				start = b
 			}
@@ -79,6 +85,11 @@ func main() {
 				return match.Config{TicksPerSecond: *tps, Stamp: stamp}, &server.LoopFight{Mod: mod, Img: start, Ctx: ctx}, nil
 			}
 			f, err := mod.NewFight(ctx, start)
+			if err == nil && kit {
+				if err = f.Setup(arena); err != nil {
+					f.Close()
+				}
+			}
 			return match.Config{TicksPerSecond: *tps, Stamp: stamp}, f, err
 		}
 	case *testTicks > 0:
