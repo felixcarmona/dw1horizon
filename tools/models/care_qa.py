@@ -271,11 +271,13 @@ def check(F, A, M, slots=CONDITION + CARE, final_bytes=None, nb=None):
 
 SOURCE_CROSS = 1.25    # a clip crossing about as much as the importer's same clip carries the source's pose
 NO_WORSE = dict(jump=0.05, tear=0.02, sink=0.05, body_off=10.0, feet_up=0)
+MEASURED = dict(feet='feet_up')     # a flag whose number has another name in the measures
 
 
 def worse_than_main(row):
     out = []
-    for key, msg in zip(row['keys'], row['flags']):
+    for flag_key, msg in zip(row['keys'], row['flags']):
+        key = MEASURED.get(flag_key, flag_key)
         f, m = row['final'], row.get('main')
         if key in NO_WORSE and m:
             vf = f[key][0] if key == 'tear' else f[key]
