@@ -22,10 +22,11 @@ type Referee interface {
 }
 
 type Config struct {
-	TicksPerSecond  int // sent to the clients; the server's clock is the caller's ticker
-	TimeLimitTicks  int // 0: none
-	DisconnectTicks int // a fighter gone for longer than this forfeits; 0 means 10 seconds' worth
-	HistoryTicks    int // how many past hashes are kept for comparison; 0 means 256
+	TicksPerSecond  int    // sent to the clients; the server's clock is the caller's ticker
+	TimeLimitTicks  int    // 0: none
+	DisconnectTicks int    // a fighter gone for longer than this forfeits; 0 means 10 seconds' worth
+	HistoryTicks    int    // how many past hashes are kept for comparison; 0 means 256
+	Seed            uint32 // the fight's random seed, sent to every client in TMatchStart (the game seeds rand with it)
 }
 
 type fighter struct {
@@ -68,12 +69,16 @@ func (m *Match) frame(t uint8, w *proto.Writer) []byte {
 	return proto.Frame{Type: t, Body: w.B}.Encode()
 }
 
+func (m *Match) startBody(i int) *proto.Writer {
+	return (&proto.Writer{}).U8(uint8(i)).U8(uint8(len(m.f))).U8(uint8(m.cfg.TicksPerSecond)).U32(m.cfg.Seed)
+}
+
 // Start tells every client the fight begins.
 func (m *Match) Start() {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	for i, f := range m.f {
-		f.send(m.frame(proto.TMatchStart, (&proto.Writer{}).U8(uint8(i)).U8(uint8(len(m.f))).U8(uint8(m.cfg.TicksPerSecond))))
+		f.send(m.frame(proto.TMatchStart, m.startBody(i)))
 	}
 }
 
@@ -101,7 +106,7 @@ func (m *Match) Reconnected(i int, send func([]byte)) {
 	defer m.mu.Unlock()
 	if i >= 0 && i < len(m.f) && m.f[i].gone && !m.done {
 		m.f[i].gone, m.f[i].send = false, send
-		m.f[i].send(m.frame(proto.TMatchStart, (&proto.Writer{}).U8(uint8(i)).U8(uint8(len(m.f))).U8(uint8(m.cfg.TicksPerSecond))))
+		m.f[i].send(m.frame(proto.TMatchStart, m.startBody(i)))
 	}
 }
 

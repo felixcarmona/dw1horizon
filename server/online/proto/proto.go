@@ -31,7 +31,7 @@ const (
 	TError       = 68 // error code (u8), text; the reply to a failed command
 	TLeftRoom    = 69 // reply to a leave
 
-	TMatchStart = 70 // your fighter index (u8), fighters (u8), ticks per second (u8)
+	TMatchStart = 70 // your fighter index (u8), fighters (u8), ticks per second (u8), random seed (u32)
 	TTick       = 71 // tick (u32), fighters (u8), one pad word (u32) each: the server closed this tick; every client runs it
 	TDesync     = 72 // tick (u32), the server's hash (u32): the client's hash for that tick differed
 	TResult     = 73 // winner (u8, 255 = draw), reason (u8, Reason*)

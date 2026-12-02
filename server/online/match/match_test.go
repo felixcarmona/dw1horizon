@@ -41,9 +41,9 @@ func result(f proto.Frame) (int, int) {
 }
 
 func TestStartAndTicks(t *testing.T) {
-	m, a, b := setup(Config{}, &fakeRef{})
+	m, a, b := setup(Config{Seed: 0x12345678}, &fakeRef{})
 	r := &proto.Reader{B: b.got[0].Body}
-	if b.got[0].Type != proto.TMatchStart || r.U8() != 1 || r.U8() != 2 || r.U8() != 20 {
+	if b.got[0].Type != proto.TMatchStart || r.U8() != 1 || r.U8() != 2 || r.U8() != 20 || r.U32() != 0x12345678 {
 		t.Fatal("start")
 	}
 	m.Order(0, 0x40)
