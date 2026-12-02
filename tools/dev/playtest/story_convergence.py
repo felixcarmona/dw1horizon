@@ -171,6 +171,13 @@ def angemon(r):
     r.e.gs('pstat', '1', '10')
     r.go(311); keeper = r.npc(0)
     assert keeper is not None
+    # Climbing back up from 98 runs the statue's awakening (94:51 warps to 97 with then=5): it must not recruit the
+    # Angemon who keeps the door (Discord, 2026-12: the recruit scene played again and Angemon left the wall).
+    r.set(angemon_voice_heard=True, angemon_pedestal_raised=True)
+    r.go(98); call_section(r.e, 94, 51)
+    r.advance(lambda: r.e.peek('CURRENT_SCREEN', 'h') == 97, name='up to the statue room')
+    r.settle(97)
+    assert not r.recruited('Angemon'), 'the awakening recruited the door keeper again'
     r.e.gs('pstat', '1', '10')
     r.go(218)
     assert r.recruited('Angemon')
