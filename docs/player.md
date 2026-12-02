@@ -340,20 +340,20 @@ builds it. On Windows and Linux the Mac button writes `<disc>-Mac.zip` from the 
 ## Languages
 
 The menu and the overlays (settings, quick saves, the update notice and its errors, the controller screen, the
-pause and resolution notes) come in the nine languages of the game: English, Spanish, Brazilian Portuguese, French,
-German, Italian, Japanese, Catalan and Simplified Chinese. The language in use is, in this order:
+pause and resolution notes) come in the ten languages of the game: English, Spanish, Brazilian Portuguese, French,
+German, Italian, Japanese, Catalan, Simplified Chinese and Indonesian. The language in use is, in this order:
 
 1. the choice in SETTINGS, LANGUAGE (AUTO, or one language written in its own name), kept as `language CODE` in
-   `settings.txt` (`auto`, `en`, `es`, `pt-br`, `fr`, `de`, `it`, `ja`, `ca`, `zh-hans`);
+   `settings.txt` (`auto`, `en`, `es`, `pt-br`, `fr`, `de`, `it`, `ja`, `ca`, `zh-hans`, `id`);
 2. the language the game is set to, read from the newest save on the memory card (the 8th byte of the options it keeps, docs/reference/save-format.md). A
    language changed in the game's OPTIONS but not saved yet is not seen until the game saves;
-3. the system's language (the first of the user's preferred languages that is one of the nine);
+3. the system's language (the first of the user's preferred languages that is one of the ten; Indonesian also as its old code `in`);
 4. English.
 
-The texts are one table, `tools/player/lang_strings.def`, one row per text with the nine languages side by side;
+The texts are one table, `tools/player/lang_strings.def`, one row per text with the ten languages side by side;
 English is the reference, the short menu wording reuses the game's own terms, and a row written `S(` has one text for all of them. Rows starting `MB_` are the system's message boxes (the system draws those in its own font).
-Android's own screens (the launcher and the update screen) use `android/res/values*/strings.xml`, in the same nine
-languages, and follow the same choice in SETTINGS (otherwise Android's language).
+Android's own screens (the launcher and the update screen) use `android/res/values*/strings.xml`, in the same ten
+languages (Indonesian in `values-in`, the code Android uses), and follow the same choice in SETTINGS (otherwise Android's language).
 
 **Drawing:** the overlay has no pre-drawn words. Text is UTF-8 and every capital letter is made from the 5x7 dot font
 (the Latin-1 letters the languages need, the accents drawn over or under it) when the overlay starts, one cell per
@@ -369,7 +369,7 @@ fits. Card pictures that are words (the language names, the volume levels) are n
 messages, the version number, and the text of an operating system error (`SDL_GetError`, a Java exception) when one
 is shown inside a message. Traditional Chinese systems get Simplified Chinese.
 
-**Tests:** `python3 tools/player/test_lang.py [horizon-play]` checks that every text exists in all nine languages, that
+**Tests:** `python3 tools/player/test_lang.py [horizon-play]` checks that every text exists in all ten languages, that
 the `%d`/`%s` fields agree, that every character is in the font and `lang_glyphs.c` is current, and (with the
 program) the choice order, the locale names and the memory card parsing (`horizon-play --lang-selftest`).
 

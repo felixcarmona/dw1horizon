@@ -825,7 +825,7 @@ void overlay_quad(int icon, float cx, float cy, float w, float h, float bright, 
   quad(icon, cx, cy, w, h, bright, alpha, cur_w, cur_h);
 }
 
-/* ---- text: UTF-8 in any of the nine languages ----
+/* ---- text: UTF-8 in any of the ten languages ----
  * A Latin character is 5 x 7 dots, advancing 6; a Japanese or Chinese one 12 x 12 dots, em 1.25 and advance 1.3 letter
  * heights (glyph_h is the Latin letters' height). Lower case is shown as capitals. A text too wide for its room is
  * narrowed down to 0.75, then wrapped into two or three lines, narrowed only as far as needed. */
