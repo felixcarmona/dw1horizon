@@ -546,7 +546,11 @@
   "what-the-island-forgot.4f033a8b": "daily gifts",
   "what-the-island-forgot.a2da67e0": "daily gifts",
   "what-the-island-forgot.3946a4ba": "daily gifts",
-  "what-the-island-forgot.b333c8c6": "daily gifts"
+  "what-the-island-forgot.b333c8c6": "daily gifts",
+  "what-the-island-forgot.90c66dcf": "giromon-sane.py:32 awake: giromon (Giromon161) says",
+  "what-the-island-forgot.d5eb18f9": "giromon-sane.py:34 awake: giromon (Giromon161) says, page 1 of 3",
+  "what-the-island-forgot.23ae75be": "giromon-sane.py:34 awake: giromon (Giromon161) says, page 2 of 3",
+  "what-the-island-forgot.d606201d": "giromon-sane.py:34 awake: giromon (Giromon161) says, page 3 of 3"
  },
  "city.join": "{species} joined the city!",
  "what-the-island-forgot.bbe10652": "{color 7}Jijimon {color 1}",
@@ -1529,5 +1533,9 @@
  "what-the-island-forgot.4f033a8b": "Received a {item Item.PowerFruit}.",
  "what-the-island-forgot.a2da67e0": "Received a {item Item.PowerIce}.",
  "what-the-island-forgot.3946a4ba": "Received a {item Item.SpeedLeaf}.",
- "what-the-island-forgot.b333c8c6": "Received a {item Item.SageFruit}."
+ "what-the-island-forgot.b333c8c6": "Received a {item Item.SageFruit}.",
+ "what-the-island-forgot.90c66dcf": "Bzzt! Don't just stand there, pal. Go tell Andromon to shut this computer off!",
+ "what-the-island-forgot.d5eb18f9": "Heh-heh-hee! Nice an' quiet now.",
+ "what-the-island-forgot.23ae75be": "Once the town's open again an' your city's got a cook, come back through that door.",
+ "what-the-island-forgot.d606201d": "I'll be there to play ya some music, bzzt!"
 }
