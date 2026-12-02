@@ -13,12 +13,16 @@
 # the field; STATE a Horizon Play resume state of that save, made from the same DISC (a state of another disc does not
 # resume), with Agumon or Gabumon as the partner. The server's log ends with the match: ticks, winner, reason, desyncs
 # (0: the referee agreed with both games on every tick).
+# WIDE_B=1 runs player B in Horizon Play's wide picture (width 424, the screen numbers of the wide view); its resume
+# state must then be made with the wide picture on (STATE_B; wide states load only with it on), A stays 4:3.
 # The frame numbers below were measured on the everything disc of 2026-12-02 (CIRCLE confirms there: libretro 8).
 set -u
 OUT=$1 PORT=${2:-18750}
 : "${HP:?} ${DISC:?} ${SERVER:?} ${REF:?} ${CARD:?} ${STATE:?}"
 rm -rf "$OUT"; mkdir -p "$OUT/sa" "$OUT/sb" "$OUT/a" "$OUT/b"
-for c in sa sb; do cp "$CARD" "$OUT/$c/duckstation_shared_card_1.mcd"; cp "$STATE" "$OUT/$c/resume.state"; done
+for c in sa sb; do cp "$CARD" "$OUT/$c/duckstation_shared_card_1.mcd"; done
+cp "$STATE" "$OUT/sa/resume.state"; cp "${STATE_B:-$STATE}" "$OUT/sb/resume.state"
+B_WIDE=(); [ -n "${WIDE_B:-}" ] && B_WIDE=(--set swanstation_GPU_HorizonWide=true --set swanstation_GPU_HorizonWideWidth=424)
 D1=${D1:-:161} D2=${D2:-:162}
 (Xvfb $D1 -screen 0 1600x1000x24 >/dev/null 2>&1 &); (Xvfb $D2 -screen 0 1600x1000x24 >/dev/null 2>&1 &)
 "$SERVER" -addr 127.0.0.1:$PORT -referee-dir "$REF" -tps ${TPS:-10} -time-limit ${LIMIT:-40s} -allow-dev > "$OUT/server.log" 2>&1 & SV=$!
@@ -77,7 +81,7 @@ E=$((f + 20))
 B_FW=$((E + 500))
 B_Q="$WARP$(shots $OUT/b 760 950 ${B_SHOTS:-} $((E - 4)) $((E + 80)) $((E + 200)) $((B_FW + 300)) $((B_FW + 900)) $((B_FW + 2000)) $((B_FW + 4000))),$((E + 150)):until:phase=3,$(RES_Q $OUT/b)"
 B_P="$TALK,770:5:4,800:8:4,900:8:4$KEYS,$E:8:4,$((E + 100)):8:4,$((E + 250)):8:4,$((E + 350)):8:4,$((E + 420)):8:4,$(fight $B_FW 36 '8 0 9'),$RES_P"
-DISPLAY=$D2 "$HP" --saves "$OUT/sb" --window 640x480 --frames $FRAMES --online ws://127.0.0.1:$PORT/ws \
+DISPLAY=$D2 "$HP" "${B_WIDE[@]}" --saves "$OUT/sb" --window ${B_WIN:-640x480} --frames $FRAMES --online ws://127.0.0.1:$PORT/ws \
   --qs-script "$B_Q" --press "$B_P" "$DISC" > "$OUT/b.log" 2>&1 & PB=$!
 wait $PB; wait $PA
 sleep 11   # the server logs the match 10 s after its end (hub.LateFrames)

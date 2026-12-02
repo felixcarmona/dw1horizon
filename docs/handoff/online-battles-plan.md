@@ -977,8 +977,15 @@ the code typed in the code box on the pad, A starts, both are sent to the Native
 the fight runs online (room 35SSX: 400 ticks, winner 0 by the time limit, 0 desyncs, both games' ends the same), and
 back in the lobby Hagurumon tells A "You won your online battle!" and B "You lost your online battle." and marks it
 seen. The referee kit has to come from the same build (its battle stamp; an older kit ends the match at once, winner 255
-reason 4): `make_kits.py --no-wide` made it, since with the wide-view screen numbers its client B met no fight in the
-forest on that build (open: see whether the wild Digimon's encounter check reads `MOD_SCREEN_W`).
+reason 4).
+
+Wide view and client B (2026-12-02): the "no fight in the forest" seen once with `online_battle.py`'s client B came
+from the test tool, not the game. The tool poked `MOD_SCREEN_W`/`MOD_SCREEN_HALF` to 424/212 in PCSX-Redux, which has
+no wide picture (Horizon Play's core keeps all of a map's tiles in 1024 lines of VRAM; PCSX-Redux does not), a state no
+game is ever in. In Horizon Play's real wide picture (848x480, width 424) the same card walks into the forest's
+ModokiBetamon and the fight starts exactly as at 4:3; earlier poked runs had also fought on screens 0, 11 and 36, so
+the one miss was a flake of that impossible state. The wide view is in `main` after v0.0.11, so no released player
+had it either. The poke and `--no-wide` are removed; `live_pair.sh` runs client B in the real wide picture (`WIDE_B`).
 
 ## Phase 1, 3, 4 and 5 results: the player's link, the server, load (2026-12-02)
 

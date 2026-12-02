@@ -107,7 +107,7 @@ def arena(a, pkg, spec, index):
     (a.reuse and (out / 'A/ram0.bin').exists() and (out / 'B/hashes.txt').exists()) or run(
         [sys.executable, PAIR, 'pair', a.disc, '--exe', a.exe, '--out', out, '--screen', screen, '--species', species,
          '--limit', a.limit, '--seed', a.seed, '--ram0', '--no-rand-count', '--port', port,
-         '--timeout', a.timeout] + (['--no-wide'] if a.no_wide else []), log, timeout=a.timeout * 2 + 600)
+         '--timeout', a.timeout], log, timeout=a.timeout * 2 + 600)
     try:
         ca = json.loads((out / 'A/client.json').read_text())
         cb = json.loads((out / 'B/client.json').read_text())
@@ -181,8 +181,6 @@ def main():
     p.add_argument('--port', type=int, default=39811)
     p.add_argument('--timeout', type=float, default=1500)
     p.add_argument('--reuse', action='store_true', help='keep pair runs already in RUNS')
-    p.add_argument('--no-wide', action='store_true', help="client B without the wide-view screen numbers (2026-12-02: with\n"
-                   "them B's forest walk-in met no fight on the build of that day)")
     a = p.parse_args()
     pkg = a.out.resolve()
     pkg.mkdir(parents=True, exist_ok=True)

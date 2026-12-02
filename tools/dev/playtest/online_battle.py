@@ -317,16 +317,17 @@ def match_frame(e, ram, a):
 
 # client A: fighter 0 with the defaults. Client B: fighter 1 with every per-client input changed: another language,
 # the original intro (no quick start), a farther walk-in (another tamer place and scroll), another camera framing,
-# the screen numbers of a wide view (MOD_SCREEN_W/HALF: the picture stays 320, the logic that reads them sees 424),
 # HARD, Japanese controls, a sick partner with another discipline, another BIOS rand seed, and the real pad pressed
-# through the fight
+# through the fight. Wide view is not varied here: PCSX-Redux has no wide picture (Horizon Play's core: 1024 lines of
+# VRAM, the whole map's tiles kept), and poking MOD_SCREEN_W/HALF alone left a state no game is ever in (the screen
+# tests 52 px off, the camera clamped against a 4x3 tile window); tools/online/live_pair.sh runs client B in Horizon
+# Play's real wide picture instead (WIDE_B)
 CLIENTS = {
     'A': dict(me=0, language=0, quick=1, approach=150, gs=[], pokes=[], press=None, condition=0),
     'B': dict(me=1, language=1, quick=0, approach=260, condition=0x40,
               gs=[],
               pokes=[('PARTNER_PARA', struct.pack('<I', 0x40)), ('PARTNER_PARA+0x24', struct.pack('<h', 5)),('MOD_OPT_DIFFICULTY', (2).to_bytes(4, 'little')), ('MOD_OPT_BUTTONS', (1).to_bytes(4, 'little')),
                      ('MOD_CAM_CFG', struct.pack('<3h', 0, 100, 1)),
-                     ('MOD_SCREEN_W', struct.pack('<h', 424)), ('MOD_SCREEN_HALF', struct.pack('<h', 212)),
                      ('BIOS_RAND_SEED', struct.pack('<I', 0x5EED1234))],
               press=['CROSS', 'TRIANGLE', 'START', 'R2', 'CIRCLE', 'SQUARE', 'R1', 'LEFT', 'SELECT']),
 }
@@ -344,8 +345,6 @@ def kept(e):
 
 def client(a, out, name, match):
     c = CLIENTS[name]
-    if a.no_wide:
-        c = dict(c, pokes=[p for p in c['pokes'] if not p[0].startswith('MOD_SCREEN_')])
     out = out / name
     out.mkdir(parents=True, exist_ok=True)
     e = Emu8(str(a.disc.resolve()), str(a.exe.resolve()), a.port, str(out / 'emu'))
@@ -730,7 +729,6 @@ def main():
     q.add_argument('--limit', type=int, default=900, help="the match's tick limit")
     q.add_argument('--half', type=int, nargs=2, default=[900, 600], help="the arena's half sizes (world x, z)")
     q.add_argument('--trace-rand', type=int, nargs=2, help='log every rand call (and its caller) between these hashes')
-    q.add_argument('--no-wide', action='store_true', help='client B without the wide-view screen numbers')
     q.add_argument('--ram0', action='store_true', help="also keep each client's whole RAM at tick 0 (OUT/A/ram0.bin)")
     q.add_argument('--stop-at', type=int, help="hold the fight after this tick and keep the whole RAM (OUT/A/ramN.bin)")
     q.add_argument('--early', type=int, default=24,
