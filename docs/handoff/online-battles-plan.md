@@ -838,6 +838,22 @@ happened also on client B of screen 11 twice, while A of the same fight (and eve
 partner is set sleepy (condition 64, a B variant) and the clock ran into the night beside Aruraumon. So on screen
 11 only client A (`me` 0) is proven; the `me` 1 proof is the forest's.
 
+**Through the real server, on a kit, at 10 ticks a second.** `online_battle.py live --tps 10` (new option) with the
+varied forest match: the referee folder held only `b2p.wasm` and the forest kit `kit-d1493fe1.img` (made from another
+fight's tick 0), so the server took the kit and set the fight up itself. Both games 125 hashes identical (last
+`124 bc0f2663`), both `end 64 winner 0 reason 0`, server `124 ticks, winner 0 reason 0, desyncs 0, client ends
+disagreeing 0`. The server logged the referee's stamp 2174627209, the game's, so the gate let it through. **Ticks per
+second:** 10 works (the game waits for each `TTick`, lockstep). Above 20 the game cannot follow (it draws 3 refreshes a
+tick at 60 Hz), and the hub already caps a fight with an arena at 20 (`hub.GameTPS`): the same run with `-tps 30` ran at
+20 (`TMatchStart` tps 20, its time limit counted at 20), 201 hashes identical, 0 desyncs. So 20 is the maximum, and
+slower clocks are fine.
+
+**Cost on the console** (8-language build with both patches: HUD per `me` + stamp, and `BTL_initializeCommands`):
+`main_BSS_END` 0x801c15b8 in all 9 trees, as before: **0 bytes of heap**. Battle overlay `btl_END` 0x8007c4a4 before
+the HUD patch, 0x8007c5e4 after it (+320 B), 0x8007c618 after the commands refactor (+52 B): 2756 B left under
+0x8007D0DC. The forest limit run on the rebuilt disc still ends on `300 5aa898bb`, and the 2 MB offline check
+(`online_battle.py offline`, a normal wild fight on a 2 MB console) passes: battle, won, free after.
+
 ## Phase 1, 3, 4 and 5 results: the player's link, the server, load (2026-12-02)
 
 ### Protocol changes
@@ -921,9 +937,7 @@ Done since (2.5): the ready handshake (`TReady`, the server's clock starts when 
 hash definition (the game's 1800 bytes on both sides). The time limit in `TMatchStart` ends the game's fight (reason
 3).
 
-- `tps` other than 20 is untested. The game runs the `TTick`s in order as they arrive, but draws 3 refreshes a tick
-  whatever `tps` says, so it keeps up with 20 a second at most; faster, the ticks queue in the mailbox, and a full
-  queue would drop some (the game takes the next higher tick, and the fight leaves the referee's).
+- `tps`: 10 proven live (2.6); 20 is the maximum, and the hub caps fights with an arena at it (`hub.GameTPS`).
 - Starting the referee from `TMatchStart` alone: since 2.6 one kit per screen, species pair and technique set
   (not per fight), made by a tool run; loading the species' files in the module is not done.
 - Own fighter on screen (2.6): the HUD follows `me`; the camera's tamer and followed model are still fighter 0's.
