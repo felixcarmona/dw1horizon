@@ -60,12 +60,26 @@ for (const o of objs) {
   const l = wmap[o.name];
   if (l) mapped.set(o, (l.find(x => x.size === o.size) || l[0]).addr);
 }
-let nf = 0, ng = 0, nfmiss = 0;
+// Model files (TMD and animation streams): their int16 animation words can look like pointers (0x8012ff87), and moving
+// them changes the animation. Inside one, only pointers into the same file are real (the TMD mapped by
+// GsMapModelingData). The files: the model buffers among the globals, and the NPC models' malloc3 blocks (the word
+// before the data is the block's size in 8-byte units, its 8-byte header included).
+const files = objs.filter(o => /MODEL/.test(o.name) && o.size >= 1024 && o.size % 28 !== 0).map(o => [o.addr, o.addr + o.size]);
+for (const o of objs.filter(o => o.name === 'NPC_MODELS')) {
+  for (let i = 0; i + 28 <= o.size; i += 28) {
+    const mmd = ram.readUInt32LE(o.addr - R + i + 12), units = mmd >= R + 0x10000 && mmd < R + 0x200000 ? ram.readUInt32LE(mmd - R - 4) : 0;
+    if (ram.readUInt32LE(o.addr - R + i) && units > 1 && units < 0x8000) files.push([mmd, mmd - 8 + units * 8]);
+  }
+}
+const fileOf = a => files.find(([lo, hi]) => a >= lo && a < hi);
+let nf = 0, ng = 0, nfmiss = 0, nfile = 0;
 for (let off = 0x10000; off < 0x200000; off += 4) {
   const a = R + off;
   if (a >= syms.textLo && a < syms.textHi && !findObj(a)) continue; // code; jump tables are objects inside it
   const v = ram.readUInt32LE(off);
   if (v < 0x80010000 || v >= 0x80200000) continue;
+  const file = fileOf(a);
+  if (file && !(v >= file[0] && v < file[1])) { nfile++; continue; }
   if (fbyaddr[v] !== undefined) {
     const ho = findObj(a);
     const raw = ho && /jtbl|SUB_OPCODE|OPCODE_HANDLERS/.test(ho.name) && fidxRaw[fbyaddr[v]] !== undefined;
@@ -84,4 +98,4 @@ for (const [o, w] of mapped) if (w !== o.addr) { u8.set(ram.subarray(o.addr - R,
 const missing = ['BTL_OL', 'COMBAT_DATA_PTR', 'ENTITY_TABLE', 'BATTLE_FRAME_COUNT'].filter(n => ![...mapped.keys()].some(o => o.name === n));
 if (missing.length) throw new Error('not moved to the module: ' + missing.join(' '));
 patch(wasm, slots, L0, tbl.length, ex, u8, P0, out);
-console.log(JSON.stringify({functions: nf, functions_missing: nfmiss, pointers: ng, globals: copied, unmapped: objs.length - mapped.size}));
+console.log(JSON.stringify({functions: nf, functions_missing: nfmiss, pointers: ng, model_words_kept: nfile, model_files: files.length, globals: copied, unmapped: objs.length - mapped.size}));
