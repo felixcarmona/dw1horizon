@@ -98,14 +98,30 @@ func TestOnlineFightIsTheGames(t *testing.T) {
 	if f.StartHash() != want[0] {
 		t.Fatalf("tick 0: referee %08x, game %08x", f.StartHash(), want[0])
 	}
-	same := 0
+	same, memAt, memFile := 0, -1, ""
+	if s := os.Getenv("DW_REFEREE_MEM"); s != "" {
+		at, file, _ := strings.Cut(s, ":")
+		fmt.Sscanf(at, "%d", &memAt)
+		memFile = file
+	}
 	for k := 1; ; k++ {
 		a, b := hostPads(k)
 		done, err := f.Step([]uint32{a, b})
 		if err != nil {
 			t.Fatalf("tick %d: %v", k, err)
 		}
+		if k == memAt { // DW_REFEREE_MEM=TICK:FILE: the module's memory from 0x80000000 (16 MB: the game's RAM, then its globals)
+			os.WriteFile(memFile, f.Read(0x80000000, 16<<20), 0o644)
+		}
 		if g, ok := want[k]; ok && g != f.Hash() {
+			if d := os.Getenv("DW_REFEREE_DUMP"); d != "" { // the referee's images of the last 64 ticks, slot = tick & 63
+				var all []byte
+				for i := 0; i < 64; i++ {
+					all = append(all, f.Image(i)...)
+					all = append(all, make([]byte, 0x800-len(f.Image(i)))...)
+				}
+				os.WriteFile(d, all, 0o644)
+			}
 			t.Fatalf("tick %d: referee %08x, game %08x (%d ticks the same before)", k, f.Hash(), g, same)
 		}
 		same++

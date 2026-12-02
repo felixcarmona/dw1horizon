@@ -273,6 +273,18 @@ func (f *Fight) drain() {
 
 func (f *Fight) Hash() uint32 { return f.last }
 
+// Read copies n bytes of the module's memory at a game address (a debugging aid: tools compare it with a game's RAM).
+func (f *Fight) Read(addr, n uint32) []byte {
+	b, _ := f.mod.Memory().Read(addr, n)
+	return append([]byte(nil), b...)
+}
+
+// Image is the canonical state the module wrote for a tick of the last 64 (the game's layout, for a desync's diff).
+func (f *Fight) Image(tick int) []byte {
+	b, _ := f.mod.Memory().Read(image0+uint32(tick&63)*0x800, imageLen)
+	return append([]byte(nil), b...)
+}
+
 // Winner is the game's decision: fighter 0 or 1, -1 for a draw or while the fight runs.
 func (f *Fight) Winner() int {
 	if f.win == 255 {

@@ -363,7 +363,7 @@ def client(a, out, name, match):
         if match is None:
             match = match_frame(e, e.ram(), a)
         row['match'] = match.hex()
-        print(host(e, me=c['me'], seed=a.seed, maxTicks=(a.limit or 5000) + 200, countRand=True, randStub=e.table['rand'] - 0x80000000,
+        print(host(e, me=c['me'], seed=a.seed, maxTicks=getattr(a, 'stop_at', None) or (a.limit or 5000) + 200, countRand=True, randStub=e.table['rand'] - 0x80000000,
                    **({'traceRand': '{%d,%d}' % tuple(a.trace_rand)} if a.trace_rand else {}),
                    match=lua_bytes(match.hex())), flush=True)
         if c['gs']:
@@ -387,8 +387,16 @@ def client(a, out, name, match):
                 image = e.ram()[0x710000:0x710800]
                 (out / 'image0.bin').write_bytes(image)
                 row['image0'] = True
+                if getattr(a, 'ram0', False):  # the referee's start state for this arena (wasm_triage/online_image.mjs)
+                    (out / 'ram0.bin').write_bytes(e.ram())
                 e.lua('OH.hold=false')
-            if st['hashes'] >= 24 and 'early' not in row:
+            if getattr(a, 'stop_at', None) and st['hashes'] >= a.stop_at + 1 and 'ram_at' not in row:
+                # the host sent no tick past stop_at: the whole RAM after that tick (the referee's diff, memdiff)
+                e.wait(.5)
+                (out / f'ram{a.stop_at}.bin').write_bytes(e.ram())
+                row['ram_at'] = a.stop_at
+                e.lua(f'OH.maxTicks={(a.limit or 5000) + 200}')
+            if st['hashes'] >= getattr(a, 'early', 24) and 'early' not in row:
                 # the images of the first ticks, before the ring wraps (slot = tick & 63)
                 e.lua('OH.hold=true')
                 e.wait(.5)
@@ -478,6 +486,171 @@ def pair(a):
     return 0 if result['ok'] else 1
 
 
+BRIDGE_LUA = ROOT / 'tools/dev/playtest/online_bridge.lua'
+# what each client's real pad presses during a live fight: TRIANGLE/CIRCLE/CROSS are techniques 1-3, SQUARE the
+# finisher, the d-pad moves (the server strips START and SELECT)
+LIVE_PRESS = {'A': ['TRIANGLE', 'CIRCLE', 'CROSS', 'SQUARE', 'UP', 'CROSS'],
+              'B': ['CIRCLE', 'CROSS', 'LEFT', 'TRIANGLE', 'START', 'SQUARE', 'SELECT']}
+
+
+def relay_lines(path):
+    try:
+        return [l.split(' ', 1)[1] for l in path.read_text().splitlines() if ' ' in l]
+    except FileNotFoundError:
+        return []
+
+
+def live(a):
+    """Two emulators at once, each joined to the real online server by its own relay (server/online/cmd/online-relay
+    and online_bridge.lua standing in for Horizon Play's link): client A makes the room and starts the match with the
+    arena of --match, B joins; both walk into the fight and their real pads are pressed. The server's referee (the
+    combat module, -referee-dir) runs the same fight. Both clients' hashes must be identical, no TDesync, and the
+    clients' TEnd, the server's TResult and the referee's decision must agree."""
+    out = a.out.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    m = bytearray(bytes.fromhex(a.match.read_text().strip()))
+    struct.pack_into('>HH', m, 17, *a.half)
+    match = bytes(m)
+    (out / 'match.hex').write_text(match.hex() + '\n')
+    (out / 'room.txt').unlink(missing_ok=True)
+    procs = []
+    srv_port = a.port + 50
+    url = f'ws://127.0.0.1:{srv_port}/ws'
+    srv_log = open(out / 'server.log', 'w')
+    procs.append(subprocess.Popen([str(a.server_bin), '-addr', f'127.0.0.1:{srv_port}', '-allow-dev', '-referee-dir',
+                                   str(a.referee_dir), '-time-limit', f'{a.limit / 20:.2f}s', '-tps', '20'],
+                                  stdout=srv_log, stderr=subprocess.STDOUT))
+    emus, rows = {}, {}
+    try:
+        import threading
+
+        def boot(name, port):
+            c = CLIENTS[name]
+            cdir = out / name
+            cdir.mkdir(parents=True, exist_ok=True)
+            e = Emu8(str(a.disc.resolve()), str(a.exe.resolve()), port, str(cdir / 'emu'))
+            e.env['EMU_ARGS'] = '-8mb'
+            for sym, (address, _, _) in elf_symbols(e.exe + '.elf').items():
+                e.table.setdefault(sym, address)
+            e.table['BIOS_RAND_SEED'] = 0x80008464
+            emus[name] = e
+            e.start(str(card_fixture(cdir, 168, [0, 0, 0], 3, False, c['quick'], c['language'])))
+            assert e.continue_game() == 0, 'Continue failed'
+            assert e.in_control()
+            e.gs('set', 'gametime_running=0', 'hour=10', 'minute=0',
+                 'partner.para.condition=0', 'partner.para.age=1', 'partner.para.evoTimer=0',
+                 'partner.para.remainingLifetime=1000', 'partner.stats.hp=1500', 'partner.stats.mp=1500',
+                 'partner.stats.currentHP=1500', 'partner.stats.currentMP=1500', 'partner.stats.off=150',
+                 'partner.stats.def=150', 'partner.stats.speed=150', 'partner.stats.brain=150')
+            assert e.warp(0), 'screen 0 did not load'
+            for sym, data in c['pokes']:
+                e.poke(sym, data)
+            rows[name] = dict(client=name, port=port, before=kept(e), bridge=e.lua(f'return dofile("{BRIDGE_LUA}")'))
+
+        errors = {}
+
+        def guarded(fn, name, *args):
+            try:
+                fn(name, *args)
+            except BaseException as error:  # noqa: BLE001 - reported below
+                errors[name] = repr(error)
+
+        threads = [threading.Thread(target=guarded, args=(boot, n, a.port + i)) for i, n in enumerate('AB')]
+        for t in threads: t.start()
+        for t in threads: t.join()
+        if errors: raise AssertionError(f'boot: {errors}')
+        for i, n in enumerate('AB'):
+            role = ['-create', str(out / 'room.txt'), '-arena', str(out / 'match.hex')] if n == 'A' else ['-join', str(out / 'room.txt')]
+            procs.append(subprocess.Popen([str(a.relay_bin), '-server', url, '-emu', str(a.port + i), *role,
+                                           '-log', str(out / f'relay-{n}.log')]))
+        relays = procs[-2:]
+        deadline = time.monotonic() + 60
+        while not all(any(l.startswith('server matchstart') for l in relay_lines(out / f'relay-{n}.log')) for n in 'AB'):
+            if time.monotonic() > deadline or any(p.poll() is not None for p in relays):
+                raise AssertionError('no TMatchStart reached both relays')
+            time.sleep(.2)
+        time.sleep(1)  # the bridge has put it in the in ring
+
+        def fight(name, _):
+            e, c = emus[name], CLIENTS[name]
+            row = rows[name]
+            e.run('pause')
+            try:
+                row['walk'] = e.gs('approach', '0', str(c['approach'])).strip()
+            finally:
+                e.run('resume')
+            log = out / f'relay-{name}.log'
+            presses = 0
+            end = time.monotonic() + a.timeout
+            while time.monotonic() < end:
+                lines = relay_lines(log)
+                if any(l.startswith('server result') for l in lines):
+                    break
+                online = any(l == 'game online true' or l.startswith('game online true') for l in lines)
+                if not online:
+                    e.press('CONFIRM', 8)
+                else:
+                    keys = LIVE_PRESS[name]
+                    e.press(keys[presses % len(keys)], 6)
+                    presses += 1
+                e.wait(.4)
+            else:
+                raise AssertionError(f'{name}: no TResult')
+            row['presses'] = presses
+            for p in relays:
+                try:
+                    p.wait(timeout=30)
+                except subprocess.TimeoutExpired:
+                    pass
+            for _ in range(200):
+                if free(e): break
+                e.press('CONFIRM', 8)
+                e.wait(.25)
+            row['free_after'] = free(e)
+            row['after'] = kept(e)
+            e.run('shot', str(out / name / 'after.png'))
+
+        threads = [threading.Thread(target=guarded, args=(fight, n, None)) for n in 'AB']
+        for t in threads: t.start()
+        for t in threads: t.join()
+        rows['errors'] = errors
+    finally:
+        for p in procs[1:]:
+            if p.poll() is None: p.terminate()
+        time.sleep(11)  # the server logs the match's stats LateFrames (10 s) after its end
+        procs[0].terminate()
+        procs[0].wait(timeout=10)
+        srv_log.close()
+        for e in emus.values():
+            try:
+                e.stop()
+            except Exception:
+                pass
+    res = {}
+    for n in 'AB':
+        lines = relay_lines(out / f'relay-{n}.log')
+        hashes = [l[5:] for l in lines if l.startswith('game hash ')]
+        (out / n / 'hashes.txt').write_text('\n'.join(hashes) + '\n')
+        res[n] = dict(hashes=len(hashes), last=hashes[-1] if hashes else None,
+                      end=[l[5:] for l in lines if l.startswith('game end ')],
+                      result=[l[7:] for l in lines if l.startswith('server result')],
+                      desync=[l[7:] for l in lines if l.startswith('server desync')],
+                      start=[l[7:] for l in lines if l.startswith('server matchstart')],
+                      ready=sum(1 for l in lines if l == 'game ready'))
+    ha, hb = (out / 'A/hashes.txt').read_text().splitlines(), (out / 'B/hashes.txt').read_text().splitlines()
+    first = next((i for i, (x, y) in enumerate(zip(ha, hb)) if x != y), None)
+    stats = [l for l in (out / 'server.log').read_text().splitlines() if ' match ' in l]
+    result = dict(clients=res, rows=rows, identical=first is None and len(ha) == len(hb) and len(ha) > 0,
+                  first_difference=None if first is None else [ha[first], hb[first]], server=stats)
+    ends = res['A']['end']
+    result['ok'] = bool(result['identical'] and ends and ends == res['B']['end'] and not res['A']['desync']
+                        and not res['B']['desync'] and res['A']['result'] and res['A']['result'] == res['B']['result']
+                        and stats and 'desyncs 0, client ends disagreeing 0' in stats[-1])
+    (out / 'live.json').write_text(json.dumps(result, indent=2) + '\n')
+    print(json.dumps({k: v for k, v in result.items() if k != 'rows'}), flush=True)
+    return 0 if result['ok'] else 1
+
+
 def diff(a):
     x = a.a.read_text().splitlines()
     y = a.b.read_text().splitlines()
@@ -531,8 +704,24 @@ def main():
     q.add_argument('--half', type=int, nargs=2, default=[900, 600], help="the arena's half sizes (world x, z)")
     q.add_argument('--trace-rand', type=int, nargs=2, help='log every rand call (and its caller) between these hashes')
     q.add_argument('--no-wide', action='store_true', help='client B without the wide-view screen numbers')
+    q.add_argument('--ram0', action='store_true', help="also keep each client's whole RAM at tick 0 (OUT/A/ram0.bin)")
+    q.add_argument('--stop-at', type=int, help="hold the fight after this tick and keep the whole RAM (OUT/A/ramN.bin)")
+    q.add_argument('--early', type=int, default=24,
+                   help='hold the fight once this many hashes are in and keep the state images of the 64 ticks before')
     q.add_argument('--port', type=int, default=39611)
     q.add_argument('--timeout', type=float, default=1200)
+    v = sub.add_parser('live', help='two emulators at once through the real server (relays) and its referee')
+    v.add_argument('disc', type=Path)
+    v.add_argument('--exe', required=True, type=Path)
+    v.add_argument('--out', required=True, type=Path)
+    v.add_argument('--match', required=True, type=Path, help="a match.hex whose arena has a start state in --referee-dir")
+    v.add_argument('--referee-dir', required=True, type=Path, help='b2p.wasm and arena-HASH.img (online-server -referee-dir)')
+    v.add_argument('--server-bin', required=True, type=Path, help='a built online-server')
+    v.add_argument('--relay-bin', required=True, type=Path, help='a built online-relay')
+    v.add_argument('--limit', type=int, default=3600, help="the match's tick limit (the server's -time-limit at 20 tps)")
+    v.add_argument('--half', type=int, nargs=2, default=[900, 600], help="the arena's half sizes (world x, z)")
+    v.add_argument('--port', type=int, default=39611, help='emulator A; B is the next port, the server this + 50')
+    v.add_argument('--timeout', type=float, default=1200)
     d = sub.add_parser('diff')
     d.add_argument('a', type=Path, help='hashes-*.txt')
     d.add_argument('b', type=Path)
@@ -543,6 +732,8 @@ def main():
         offline(a)
     elif a.cmd == 'pair':
         sys.exit(pair(a))
+    elif a.cmd == 'live':
+        sys.exit(live(a))
     else:
         sys.exit(diff(a))
 
