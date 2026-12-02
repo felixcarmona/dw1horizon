@@ -5054,9 +5054,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/407-Armageddemon.MMD.mdelta",
-        "delta_sha256": "44419a23b9788d1e268352b113767a1aeb855e840ef717373556d130fe0866fb",
-        "sha256": "6afb03061c11072cfceeb1c2051fc5e0cfd1dffd8e250ac92bb3d6be8da93aa6",
-        "size": 131028
+        "delta_sha256": "a39b3aa00093f02cf0a51a2fd49aa792b2c760835b5614929a14120ff67b9ee1",
+        "sha256": "be8e2ee00ae4de14844e6e213ed5fbb859ea6981d177f952ab5ae3e78c211fd8",
+        "size": 140246
       },
       "tim": {
         "sources": [

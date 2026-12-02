@@ -837,7 +837,9 @@ its place while the body, neck, jaw and tail act, at most two legs step at a tic
 clip keeps its length and cues and starts and ends on the idle's first pose. The condition idles (sick 14, hungry 15,
 toilet 16, sleepy 17, unhappy 19) tipped or reared the body with four feet in the air; they are written the same way, as
 72-tick loops over the field idle's breathing with a held posture per condition, and care-idles.json no longer lifts them
-(it still retimes 1 and 18). `tools/test_armageddemon_care.py` covers it;
+(it still retimes 1 and 18). Eating (8), falling asleep (9, ending low between the planted feet, held), HP training (0x1B,
+now its own walk in place two legs at a time instead of the battle walk 0x23) and the block (0x25) are written the same
+way. `tools/test_armageddemon_care.py` covers it and runs care_qa on every care and condition slot;
 `care_qa.py` now flags walkers on six feet or more that lift over a third of their feet or sink 0.1 heights.
 
 Arukenimon's (311) idle, walk, condition walk and run (70/22/20/18 ticks) swung the six legs as rigid posts (foot slip 75 to

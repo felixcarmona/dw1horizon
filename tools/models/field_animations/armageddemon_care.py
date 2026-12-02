@@ -1,4 +1,4 @@
-"""Armageddemon's care gestures and condition idles on its spider legs (species 407).
+"""Armageddemon's care gestures, condition idles, eating, sleep, HP training and block on its spider legs (species 407).
 
 The import's five care clips were the source game's: the body rocked on stiff legs, so four or all six soles left the
 floor at once (up to about 230 units) while the tail and the legs went 170-260 units through it. They are authored again
@@ -16,8 +16,18 @@ steps, the way the idle lifts a forefoot. Nothing goes under the floor.
   up before the face, it cowers trembling and comes back up.
 - Refuse (slot 13, 55 ticks): it leans back and turns away, shakes its head three times with the cue, stamps one
   foreleg and the tail flicks.
+- Eat (slot 8, 41 ticks): the body lowers and the head goes down to the food, the jaw opens and snaps shut at each of
+  the two bite cues and chews; it rises again. The import's clip pushed the head and forelegs 158 units through the floor.
+- Asleep (slot 9, 60 ticks, its last pose held while it sleeps): a yawn at the cue, then the body settles 75 units
+  down between its planted feet, the knees rising, the head resting low and the tail curled aside. It does not return to
+  the idle. The import's clip folded the legs 274 units through the floor.
+- HP training (0x1B, a 24-tick loop with two footfall cues; it played the battle walk 0x23, with four feet off the
+  floor at once): it walks in place two legs at a time, front right with rear left, front left with rear right, then the
+  middle pair, the body dipping as each pair lands. 0x23 keeps its own clip.
+- Block (0x25, 19 ticks): it draws back and low, both forelegs come up before the face, the body jolts at the blow and
+  straightens. The import's clip sank 51 units.
 
-Every clip starts and ends on the field idle's first pose, keeps the import's length and sound cues and has no root
+Every clip but the sleep starts and ends on the field idle's first pose, keeps the import's length and sound cues and has no root
 travel (the scolded and refuse clips slid the whole spider about 100 units).
 
 The condition idles had the same fault: sick, hungry, needs the toilet and sleepy (slots 14-17, one 30-tick clip) tipped
@@ -130,6 +140,34 @@ CLIPS = {
         tail=[(0, 0), (10, 12), (36, 10), (46, 0), (55, 0)],
         tail_yaw=[(0, 0), (12, 0), (16, 24), (20, -18), (25, 0), (34, 0), (38, 26), (43, -14), (49, 0), (55, 0)]),
         steps=[('LF', 30, 39, 90, 10, 6)]),
+    8: dict(n=41, keys=dict(
+        up=[(0, 0), (6, -12), (10, -32), (14, -26), (20, -30), (23, -32), (28, -24), (35, -8), (41, 0)],
+        pitch=[(0, 0), (8, 9), (23, 11), (30, 6), (36, 1), (41, 0)],
+        neck=[(0, 0), (8, 8), (11, 12), (15, 6), (20, 9), (24, 13), (28, 6), (36, 1), (41, 0)],
+        head=[(0, 0), (9, 8), (12, 12), (16, 4), (21, 8), (25, 12), (29, 3), (37, 0), (41, 0)],
+        jaw=[(0, 0), (6, 0), (9, 26), (11, 2), (13, 10), (15, 0), (19, 0), (22, 26), (24, 2), (26, 10), (28, 0), (30, 8),
+             (32, 0), (34, 6), (36, 0), (41, 0)],
+        tail=[(0, 0), (10, 6), (24, 6), (32, 0)],
+        tail_yaw=[(0, 0), (20, 0), (24, 8), (27, -6), (30, 3), (32, 0)]),
+        steps=[]),
+    9: dict(n=60, hold=True, keys=dict(
+        up=[(0, 0), (8, 6), (14, 10), (20, 0), (32, -40), (44, -68), (52, -75), (60, -75)],
+        pitch=[(0, 0), (10, -5), (16, -5), (30, 1), (60, 2)],
+        neck=[(0, 0), (10, -12), (15, -14), (22, 0), (40, 4), (52, 5), (60, 5)],
+        head=[(0, 0), (10, -10), (15, -12), (22, 0), (42, 4), (54, 5), (60, 5)],
+        jaw=[(0, 0), (8, 0), (13, 28), (18, 24), (22, 0), (60, 0)],
+        tail=[(0, 0), (14, 6), (30, 2), (50, 4), (60, 4)],
+        tail_yaw=[(0, 0), (40, 0), (54, 12), (60, 12)])),
+    0x25: dict(n=19, keys=dict(
+        up=[(0, 0), (4, -30), (6, -42), (13, -40), (17, -8), (19, 0)],
+        back=[(0, 0), (4, 30), (6, 38), (8, 50), (10, 38), (13, 36), (17, 6), (19, 0)],
+        pitch=[(0, 0), (4, 5), (13, 5), (17, 1), (19, 0)],
+        roll=[(0, 0), (7, 0), (8, 2), (9, -2), (10, 1), (11, 0), (19, 0)],
+        neck=[(0, 0), (1, 1), (5, 14), (13, 14), (18, 0), (19, 0)],
+        head=[(0, 0), (1, 1), (5, 16), (13, 16), (18, 0), (19, 0)],
+        tail=[(0, 0), (2, 1), (7, 12), (9, 12), (13, 0)],
+        tail_yaw=[(0, 0), (6, 0), (8, 8), (10, -4), (12, 0)]),
+        steps=[('RF', 2, 17, 100, -10, -6), ('LF', 2, 17, 100, -10, -6)]),
 }
 # The condition idles (sick 14, hungry 15, needs the toilet 16, sleepy 17, unhappy 19): loops over the field idle's own
 # breathing and sway (its 72-tick cycle), with a held posture and a slow layer on top; every key ends where it starts.
@@ -186,6 +224,20 @@ LOOPS = {
         tail_yaw=[(0, -6), (36, 6), (72, -6)]),
         steps=[('LF', 40, 50, 30, -20, 6)]),
 }
+# HP training (0x1B, a 24-tick loop with two footfall cues; it shared the battle walk 0x23): it walks in place, two legs
+# at a time (front right with rear left, front left with rear right, then the middle pair), the body dipping as each
+# pair comes down. Its steps wrap over the loop's seam; the base pose is the idle's first, so the loop closes.
+LOOPS[0x1B] = dict(n=24, base=0, keys=dict(
+    up=[(0, 2), (3, -10), (7, 4), (11, -10), (15, 4), (19, -10), (22, 2), (24, 2)],
+    pitch=[(0, 3), (24, 3)],
+    roll=[(0, 0), (3, 3), (11, -3), (19, 0), (24, 0)],
+    neck=[(0, 4), (4, 8), (8, 2), (12, 8), (16, 2), (20, 8), (24, 4)],
+    head=[(0, 2), (5, 6), (9, 0), (13, 6), (17, 0), (21, 6), (24, 2)],
+    jaw=[(0, 0), (3, 6), (6, 0), (15, 6), (18, 0), (24, 0)],
+    tail=[(0, 2), (12, 6), (24, 2)],
+    tail_yaw=[(0, 6), (12, -6), (24, 6)]),
+    steps=[('RF', -5, 3, 55, 0, 4), ('LR', -5, 3, 55, 0, 4), ('LF', 3, 11, 55, 0, 4), ('RR', 3, 11, 55, 0, 4),
+           ('RM', 11, 19, 55, 0, 4), ('LM', 11, 19, 55, 0, 4)])
 CLIPS.update({s: dict(c, loop=True) for s, c in LOOPS.items()})
 SLOTS = tuple(CLIPS)
 
@@ -231,7 +283,8 @@ class Care:
         return curve(keys, t) if keys else 0.
 
     def body(self, t, rig):
-        pose = self.idle.body_pose(t % IDLE_N if self.c.get('loop') else 0, rig)
+        breathing = self.c.get('loop') and self.c.get('base') is None
+        pose = self.idle.body_pose(t % IDLE_N if breathing else 0, rig)
         for b, d in self.offset.items():
             pose[b] = [v + e for v, e in zip(pose[b], d)]
         rig.angles = {}
@@ -254,8 +307,9 @@ class Care:
         y0 = self.idle.contact[leg]
         side = g.LEGS[leg][1]
         for name, a, b, rise, reach, out in self.c.get('steps', ()):
-            if name == leg and a < t < b:
-                s = arc(t, a, b)
+            tt = next((u for u in (t, t - self.n, t + self.n) if a < u < b), None) if self.c.get('loop') else t
+            if name == leg and tt is not None and a < tt < b:
+                s = arc(tt, a, b)
                 return (x0 + side * out * s, y0 - rise * s, z0 - reach * s), False
         return (x0, y0, z0), True
 
@@ -323,9 +377,9 @@ def author(data, skeleton):
         care.settle(first, rig)
         out, worst, sink, most = [], 0., -1e9, 0
         for t in range(care.n + 1):
-            if t in (0, care.n) and not looping:
+            if (t == 0 or (t == care.n and not care.c.get('hold'))) and not looping:
                 pose = copy.deepcopy(first)
-            elif t == care.n:
+            elif t == care.n and looping:
                 pose = copy.deepcopy(out[0])        # a loop closes on its own first pose
             else:
                 pose, miss, air = care.pose(t, rig)
