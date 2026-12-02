@@ -14,6 +14,7 @@ BASE_223 = {'178-greymon': (133, 1154), '131-airdramon': (1100, -1400), '179-met
 TAMER_RADIUS = 100
 # 208 only, on purpose: 223 has no heap for Kotemon's 87 KB model next to Airdramon and MetalGreymon (the build's heap check).
 BEFORE_THE_ENDING_ONLY = {'Kotemon'}
+NOT_BESIDE_MYOTISMON_ON_223 = {'Hagurumon'}   # 223's heap holds one of them at a time: Hagurumon's 223 condition is narrower
 
 
 def radius(species):
@@ -39,7 +40,7 @@ class ArenaLobby(unittest.TestCase):
                     and node.value.func.attr == 'npc' and getattr(node.value.func.value, 'id', None) in screens):
                 kw = {k.arg: k.value for k in node.value.keywords}
                 cls.npcs[node.targets[0].id] = (screens[node.value.func.value.id], node.value.args[0].attr,
-                                                ast.literal_eval(kw['at']), ast.dump(kw.get('when')))
+                                                ast.literal_eval(kw['at']), ast.dump(kw['when']) if 'when' in kw else None)
         cls.talks = {}   # variable -> the screens its talk handler warps to
         for node in tree.body:
             if isinstance(node, ast.FunctionDef):
@@ -49,7 +50,8 @@ class ArenaLobby(unittest.TestCase):
                                                     and getattr(n.func, 'id', None) == 'warp'}
 
     def residents(self, screen):
-        return sorted((species, when) for s, species, at, when in self.npcs.values() if s == screen)
+        return sorted((species, None if species in NOT_BESIDE_MYOTISMON_ON_223 else when)
+                      for s, species, at, when in self.npcs.values() if s == screen)
 
     def test_every_resident_stays_after_the_ending(self):
         before = [r for r in self.residents(208) if r[0] not in BEFORE_THE_ENDING_ONLY]
