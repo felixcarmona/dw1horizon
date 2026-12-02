@@ -48,13 +48,3 @@ func BenchmarkTickAndHash(b *testing.B) {
 	}
 	f.Close()
 }
-
-func BenchmarkHash(b *testing.B) {
-	m, img := benchGame(b)
-	ctx := context.Background()
-	f, _ := m.NewFight(ctx, img)
-	for b.Loop() {
-		f.G.hash()
-	}
-	f.Close()
-}

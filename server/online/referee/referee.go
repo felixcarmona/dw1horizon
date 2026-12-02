@@ -1,10 +1,11 @@
 // Package referee runs the battle module (the game's own combat code built to
 // WebAssembly) so the server can step a fight with the same orders as the clients.
 //
-// A Module is compiled once and shared; every fight is a Game with its own memory.
+// A Module is compiled once and shared; every fight has its own module instance and memory.
 // The start state is a page image (4 KB records: u32 offset, 4096 bytes), see
-// tools/online/wasm_triage/patch.mjs; Phase 1 replaces it with a state format
-// the game itself produces.
+// tools/online/wasm_triage/online_image.mjs: the memory of a game held at tick 0 of an online
+// fight on the same arena, moved to the module's addresses. A Fight runs the game's own online
+// loop (battle_main.c, BTL_onlineRef*): the same state image, hash, TEnd and decision as the clients.
 package referee
 
 import (
@@ -60,41 +61,52 @@ func Load(ctx context.Context, wasm []byte) (*Module, error) {
 
 func (m *Module) Close(ctx context.Context) error { return m.rt.Close(ctx) }
 
-type Game struct {
-	mod                api.Module
-	post, finished, tk api.Function
-	pad                uint32
-	pages              []uint32
-	posted             bool
-	Tick               int
-	Done               bool
-}
-
 var seq atomic.Uint64 // module instance names (fights start from many goroutines)
 
-// New starts a fight from a page image.
-func (m *Module) New(ctx context.Context, img []byte) (*Game, error) {
+// instance makes a module instance with the image written into its memory and the GTE set up.
+func (m *Module) instance(ctx context.Context, img []byte) (api.Module, error) {
 	mod, err := m.rt.InstantiateModule(experimental.WithMemoryAllocator(ctx, memAlloc), m.cm, wazero.NewModuleConfig().WithName(fmt.Sprint("game", seq.Add(1))).WithStartFunctions())
 	if err != nil {
 		return nil, err
 	}
 	mem := mod.Memory()
-	var pages []uint32
 	for o := 0; o+4100 <= len(img); o += 4100 {
-		pages = append(pages, binary.LittleEndian.Uint32(img[o:]))
 		if !mem.Write(binary.LittleEndian.Uint32(img[o:]), img[o+4:o+4100]) {
+			mod.Close(ctx)
 			return nil, fmt.Errorf("image page %d outside memory", o/4100)
 		}
 	}
-	g := mod.ExportedGlobal("hw_pad")
-	if g == nil {
-		return nil, fmt.Errorf("module has no hw_pad")
-	}
 	if _, err := mod.ExportedFunction("hw_gte_init").Call(ctx); err != nil {
+		mod.Close(ctx)
 		return nil, err
 	}
+	return mod, nil
+}
+
+// Game is the first spike's harness (hw_tick/hw_post): an offline fight from a snapshot taken in the middle of a
+// tick, one pad (the partner's). Kept for that spike's test; the server uses Fight.
+type Game struct {
+	mod                api.Module
+	post, finished, tk api.Function
+	pad                uint32
+	posted             bool
+	Tick               int
+	Done               bool
+}
+
+// New starts a spike fight from a page image.
+func (m *Module) New(ctx context.Context, img []byte) (*Game, error) {
+	mod, err := m.instance(ctx, img)
+	if err != nil {
+		return nil, err
+	}
+	g := mod.ExportedGlobal("hw_pad")
+	if g == nil {
+		mod.Close(ctx)
+		return nil, fmt.Errorf("module has no hw_pad")
+	}
 	return &Game{mod: mod, post: mod.ExportedFunction("hw_post"), finished: mod.ExportedFunction("hw_finished"),
-		tk: mod.ExportedFunction("hw_tick"), pad: uint32(g.Get()), pages: pages}, nil
+		tk: mod.ExportedFunction("hw_tick"), pad: uint32(g.Get())}, nil
 }
 
 // Finished runs the second half of the last tick (the harness's hw_post) once and says whether the
@@ -135,56 +147,142 @@ func (g *Game) Step(ctx context.Context, pad uint32) (bool, error) {
 
 func (g *Game) Close(ctx context.Context) error { return g.mod.Close(ctx) }
 
-// Fight adapts a Game to the match package's Referee. The module has one pad (the partner's), so
-// fighter 0's pad drives it until the module takes one per fighter.
+// The game's mailbox (include/dw/online.h) in the module's memory: the module's online code sends THash and TEnd
+// into its out ring as the game does.
+const (
+	mailbox  = 0x80700000
+	ringSize = 1024
+	outHead  = mailbox + 12
+	outRing  = mailbox + 28
+	image0   = 0x80710000 // the canonical state image of tick 0 (slot 0)
+	imageLen = 1800
+
+	frameHash = 7
+	frameEnd  = 9
+)
+
+// Fight is one online fight in the module, a match.Referee: each Step is one tick of the game's online loop with
+// both fighters' pads; Hash is the game's own state hash of that tick; the fight ends where the game's loop ends
+// (a KO plus the faint's ticks, or the tick limit), with the game's winner and reason.
 type Fight struct {
-	G    *Game
-	Ctx  context.Context
-	img  []byte
-	last uint32
+	Ctx   context.Context
+	mod   api.Module
+	tick  api.Function
+	res   api.Function
+	seed  api.Function
+	start uint32
+	last  uint32
+	win   int
+	why   int
+	done  bool
+	err   error
+	// Ticks: ticks run; Ends: the TEnd frames the module sent (tick, winner, reason)
+	Ticks int
+	Ends  [][3]int
 }
 
+// NewFight starts a fight from a start image; until Start, it has the seed and tick limit of the game the image was
+// taken from.
 func (m *Module) NewFight(ctx context.Context, img []byte) (*Fight, error) {
-	g, err := m.New(ctx, img)
+	mod, err := m.instance(ctx, img)
 	if err != nil {
 		return nil, err
 	}
-	return &Fight{G: g, Ctx: ctx, img: img}, nil
+	f := &Fight{Ctx: ctx, mod: mod, tick: mod.ExportedFunction("hw_ol_tick"), res: mod.ExportedFunction("BTL_onlineRefResult"),
+		seed: mod.ExportedFunction("BTL_onlineRefSeed"), win: -1, why: -1}
+	if f.tick == nil || f.res == nil || f.seed == nil {
+		mod.Close(ctx)
+		return nil, fmt.Errorf("module has no online fight (hw_ol_tick, BTL_onlineRef*)")
+	}
+	mem := mod.Memory()
+	for a := uint32(outHead); a < outRing; a += 4 { // the rings as the host leaves them: empty
+		mem.WriteUint32Le(a, 0)
+	}
+	b, _ := mem.Read(image0, imageLen)
+	f.start = StateHash(b)
+	f.last = f.start
+	return f, nil
 }
 
+// Start sets the match's seed and tick limit (match.Starter); tick 0 is hashed again with them, as the game does.
+func (f *Fight) Start(seed uint32, limitTicks int) {
+	if _, err := f.seed.Call(f.Ctx, uint64(seed), uint64(uint32(limitTicks))); err != nil {
+		f.err = err
+		return
+	}
+	f.drain()
+	f.start = f.last
+}
+
+// StartHash is tick 0's hash (match.StartHasher).
+func (f *Fight) StartHash() uint32 { return f.start }
+
 func (f *Fight) Step(pads []uint32) (bool, error) {
-	var p uint32
-	if len(pads) > 0 {
-		p = pads[0]
+	if f.err != nil {
+		return true, f.err
 	}
-	ok, err := f.G.Step(f.Ctx, p)
-	if err != nil {
-		return true, err
-	}
-	f.last = f.G.hash()
-	if !ok {
+	if f.done {
 		return true, nil
 	}
-	return f.G.Finished(f.Ctx)
+	var p [2]uint32
+	copy(p[:], pads)
+	r, err := f.tick.Call(f.Ctx, uint64(p[0]), uint64(p[1]))
+	if err != nil {
+		f.err = err
+		return true, err
+	}
+	if uint32(r[0]) == 0 {
+		f.done = true
+		return true, nil
+	}
+	f.Ticks++
+	f.drain()
+	r, err = f.res.Call(f.Ctx)
+	if err != nil {
+		f.err = err
+		return true, err
+	}
+	if v := int32(r[0]); v >= 0 {
+		f.done, f.win, f.why = true, int(v>>8), int(v&255)
+	}
+	return f.done, nil
+}
+
+// drain reads the frames the module sent: THash sets the last hash, TEnd is kept.
+func (f *Fight) drain() {
+	mem := f.mod.Memory()
+	h, _ := mem.ReadUint32Le(outHead)
+	t, _ := mem.ReadUint32Le(outHead + 4)
+	ring, _ := mem.Read(outRing, ringSize)
+	at := func(i uint32) byte { return ring[i%ringSize] }
+	for h < ringSize && t < ringSize && t != h {
+		n := uint32(at(t)) | uint32(at(t+1))<<8
+		fr := make([]byte, n)
+		for i := range fr {
+			fr[i] = at(t + 2 + uint32(i))
+		}
+		t = (t + 2 + n) % ringSize
+		if n >= 12 && fr[0] == 1 && fr[1] == frameHash {
+			f.last = binary.BigEndian.Uint32(fr[8:])
+		} else if n >= 10 && fr[0] == 1 && fr[1] == frameEnd {
+			f.Ends = append(f.Ends, [3]int{int(binary.BigEndian.Uint32(fr[4:])), int(fr[8]), int(fr[9])})
+		}
+	}
+	mem.WriteUint32Le(outHead+4, t)
 }
 
 func (f *Fight) Hash() uint32 { return f.last }
 
-// Close frees the fight's module instance (the hub calls it when the match ends).
-func (f *Fight) Close() { f.G.Close(f.Ctx) }
-
-// Winner is not known yet: the module does not report who is ahead. Draw.
-func (f *Fight) Winner() int { return -1 }
-
-// hash covers the pages the start image wrote (the game's globals and heap), FNV-1a.
-func (g *Game) hash() uint32 {
-	h := uint32(2166136261)
-	mem := g.mod.Memory()
-	for _, o := range g.pages {
-		b, _ := mem.Read(o, 4096)
-		for _, c := range b {
-			h = (h ^ uint32(c)) * 16777619
-		}
+// Winner is the game's decision: fighter 0 or 1, -1 for a draw or while the fight runs.
+func (f *Fight) Winner() int {
+	if f.win == 255 {
+		return -1
 	}
-	return h
+	return f.win
 }
+
+// Reason is the game's TEnd reason (proto.ReasonKO or ReasonTimeLimit), -1 while the fight runs.
+func (f *Fight) Reason() int { return f.why }
+
+// Close frees the fight's module instance (the hub calls it when the match ends).
+func (f *Fight) Close() { f.mod.Close(f.Ctx) }
