@@ -850,6 +850,7 @@
  "knightmon.challenge.retry": "戻ってきたか。今日は一日ここで見張る。準備はいいか？",
  "knightmon.challenge.won": "おまえにけいいを。また鍛える。このプロテクションをやろう。",
  "knightmon.challenge.reward": "{item Item.Protection}と4000ビッツを受け取った。",
+ "knightmon.lesson.learned": [["パートナーは", "{move 254}を覚えた！"]],
  "kotemon.challenge.intro1": "とりでの庭だ！ずっと前にここで会ったコテモンとは違うぞ。",
  "kotemon.challenge.intro2": "毎日、闘技場で鍛えた。けんどうはずっと強くなった。戦おう！",
  "kotemon.challenge.retry": "戻ってきたな！今日は一日ここでれんしゅうしてるぞ。準備はいいか？",
@@ -961,5 +962,11 @@
  "what-the-island-forgot.5d9e5826": "チク、チク、チク…できた。その時が来たよ。",
  "what-the-island-forgot.bf56eb62": "何になるかは、きみの育て方しだいだ。",
  "what-the-island-forgot.13e63147": "だめだ。その時間で、残りの命を使いきってしまう。",
- "what-the-island-forgot.5994165a": "今のパートナーには、この先の進化の時がない。"
+ "what-the-island-forgot.5994165a": "今のパートナーには、この先の進化の時がない。",
+ "what-the-island-forgot.7952c4c8": "10000 Bitsで、パートナーを1時間鍛えてやろう。",
+ "what-the-island-forgot.2340a23b": "かしこさのトレーニングで次に覚えるワザを覚えるぞ。",
+ "what-the-island-forgot.c7c03a3b": "鍛えて",
+ "what-the-island-forgot.e4ef26f7": "10000 Bitsだ。1 Bitもまけないぞ。",
+ "what-the-island-forgot.41734f3f": "もう、わたしが鍛えても覚えるワザはない。",
+ "what-the-island-forgot.1daed212": "1時間、よくがんばった。"
 }

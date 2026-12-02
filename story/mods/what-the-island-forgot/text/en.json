@@ -528,7 +528,13 @@
   "what-the-island-forgot.5d9e5826": "the-courtyard.py:40 talk: clockmon (Clockmon) says, page 1 of 2",
   "what-the-island-forgot.bf56eb62": "the-courtyard.py:40 talk: clockmon (Clockmon) says, page 2 of 2",
   "what-the-island-forgot.13e63147": "the-courtyard.py:42 talk: clockmon (Clockmon) says",
-  "what-the-island-forgot.5994165a": "the-courtyard.py:44 talk: clockmon (Clockmon) says"
+  "what-the-island-forgot.5994165a": "the-courtyard.py:44 talk: clockmon (Clockmon) says",
+  "what-the-island-forgot.7952c4c8": "guard-house.py:20 talk: knightmon (Knightmon) says, page 1 of 2",
+  "what-the-island-forgot.2340a23b": "guard-house.py:20 talk: knightmon (Knightmon) says, page 2 of 2",
+  "what-the-island-forgot.c7c03a3b": "guard-house.py:21 talk: option yes of the tamer's menu",
+  "what-the-island-forgot.e4ef26f7": "guard-house.py:24 talk: knightmon (Knightmon) says",
+  "what-the-island-forgot.41734f3f": "guard-house.py:28 talk: knightmon (Knightmon) says",
+  "what-the-island-forgot.1daed212": "guard-house.py:31 talk: knightmon (Knightmon) says, page 1 of 2"
  },
  "city.join": "{species} joined the city!",
  "what-the-island-forgot.bbe10652": "{color 7}Jijimon {color 1}",
@@ -1377,6 +1383,7 @@
  "knightmon.challenge.retry": "You returned. I will stand guard here all day. Ready?",
  "knightmon.challenge.won": "Honour to you. I will keep training. Take this protection.",
  "knightmon.challenge.reward": "Received a {item Item.Protection} and 4000 bits.",
+ "knightmon.lesson.learned": [["Your partner learned", "{move 254}!"]],
  "kotemon.challenge.intro1": "The fortress yard! I'm not the Kotemon you met here long ago.",
  "kotemon.challenge.intro2": "I trained every day at the arena. My kendo is much stronger now. Let's fight!",
  "kotemon.challenge.retry": "You came back! I'll practise here all day. Ready?",
@@ -1488,5 +1495,11 @@
  "what-the-island-forgot.5d9e5826": "Tick, tick, tick... Done. Its hour has come.",
  "what-the-island-forgot.bf56eb62": "What it becomes now depends on how you raised it.",
  "what-the-island-forgot.13e63147": "No. Those hours would use up the life it has left.",
- "what-the-island-forgot.5994165a": "No hour of change lies ahead of your partner now."
+ "what-the-island-forgot.5994165a": "No hour of change lies ahead of your partner now.",
+ "what-the-island-forgot.7952c4c8": "For 10000 Bits I drill your partner for one hour.",
+ "what-the-island-forgot.2340a23b": "It learns the technique the brains gym would teach it next.",
+ "what-the-island-forgot.c7c03a3b": "Drill it",
+ "what-the-island-forgot.e4ef26f7": "Ten thousand Bits. Not one less.",
+ "what-the-island-forgot.41734f3f": "No drill of mine can teach your partner more.",
+ "what-the-island-forgot.1daed212": "One hour of drills. Well done."
 }

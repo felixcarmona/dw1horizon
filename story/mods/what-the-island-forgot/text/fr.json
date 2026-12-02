@@ -850,6 +850,7 @@
  "knightmon.challenge.retry": "Tu es revenu. Je monterai la garde ici toute la journée. Prêt ?",
  "knightmon.challenge.won": "Honneur à toi. Je m'entraînerai encore. Prends cette protection.",
  "knightmon.challenge.reward": "{item Item.Protection} et 4000 bits reçus.",
+ "knightmon.lesson.learned": [["Ton partenaire a appris", "{move 254} !"]],
  "kotemon.challenge.intro1": "La cour de la forteresse ! Je ne suis plus le Kotemon que tu as vu ici.",
  "kotemon.challenge.intro2": "Je me suis entraîné chaque jour à l'arène. Mon kendo est bien plus fort. Battons-nous !",
  "kotemon.challenge.retry": "Tu es revenu ! Je m'entraînerai ici toute la journée. Prêt ?",
@@ -961,5 +962,11 @@
  "what-the-island-forgot.5d9e5826": "Tic, tic, tic... Voilà. Son heure est venue.",
  "what-the-island-forgot.bf56eb62": "Ce qu'il devient maintenant dépend de la façon dont tu l'as élevé.",
  "what-the-island-forgot.13e63147": "Non. Ces heures useraient la vie qu'il lui reste.",
- "what-the-island-forgot.5994165a": "Aucune heure de changement n'attend ton partenaire pour l'instant."
+ "what-the-island-forgot.5994165a": "Aucune heure de changement n'attend ton partenaire pour l'instant.",
+ "what-the-island-forgot.7952c4c8": "Pour 10000 Bits, j'entraîne ton partenaire pendant une heure.",
+ "what-the-island-forgot.2340a23b": "Il apprend la technique que l'entraînement d'Intelligence lui enseignerait ensuite.",
+ "what-the-island-forgot.c7c03a3b": "Entraîne-le",
+ "what-the-island-forgot.e4ef26f7": "Dix mille Bits. Pas un de moins.",
+ "what-the-island-forgot.41734f3f": "Aucun de mes entraînements ne peut plus rien apprendre à ton partenaire.",
+ "what-the-island-forgot.1daed212": "Une heure d'entraînement. Bien joué."
 }
