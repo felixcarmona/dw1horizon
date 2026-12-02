@@ -1601,6 +1601,20 @@ degrees a tick and its step changes by under 0.8. The battle idle
 (slot 33) shared the old program and keeps it. Resident animation buffer 94786 of 100352 bytes.
 `tools.test_darktyrannomon_idle` checks the exact bytes, the other slots, the seam, the step and frequency bounds, the
 range of every bone, the still feet, the free arms, the overlaps and the storage.
+`field_animations/darktyrannomon_care.py` then plants DarkTyrannomon's care clips. They came from the donor's rig, a
+flyer, so the pelvis rose up to 200 units on the long claws (bones 12-19) and the feet (6-11) left the floor by 120-218
+units: the Digimon floated in its condition idle, hopped as it ate or was praised and slept propped above the floor. The
+condition idles (1, 14-18, one program) are now authored with the field idle's rig and springs, weary: 120 ticks, slower
+and shallower breaths, the head 30 degrees lower, tail and shoulders hanging, a sigh for the roar. Slots 5, 7, 8 and
+11-13 keep their ticks, events and upper body; the pelvis stays at the idle's height, the feet are solved onto their
+planted spots every tick, and where a claw would then pass the floor the shoulder pitches the arm up just enough (per-tick
+need widened and smoothed, so it eases in and out; 4 units of clearance). Asleep (9) does the same and the pelvis settles
+100 units over ticks 14-34 (smoothstep), held to the end. The fire techniques 0x2E-0x33 and 0x38 shared one 47-tick
+program, the donor's flying dive (feet up to 253 units, the body tipped head first); the breaths (Spit Fire, Prominence
+Beam, Heat Laser, Red Inferno, Nightmare Syndromer) now share the source game's 27-tick roar of 0x37 and Fire Tower and
+Magma Bomb its 47-tick rise of 0x35 (effect launch and hit do not depend on the clip). Every care slot stays within 2
+units of the idle's floor. Resident animation buffer 85246 of 100352 bytes. `tools.test_darktyrannomon_care` checks the
+exact bytes, the untouched slots, the floor and the technique programs.
 
 `field_animations/pumpkinmon_idle.py` changes the field idle (slot 0) of Pumpkinmon (280) and nothing else. The import's idle is a
 27-tick hop in a loop: the pelvis rises 19 units, and both legs fold up and swing, leaving the floor by 33 units (legs turning up to
