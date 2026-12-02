@@ -700,6 +700,16 @@ timing; field clips include SPU audio. Compare with native Leomon and use
 `tools/animstudio.py video` for additional donor comparisons. Videos contain
 disc assets and are not committed.
 
+## Infermon: the idles sank it into the floor
+
+A player reported that Infermon kept changing size in its fight and idle clips until it fixed itself later. Its field
+idle (slot 0) and battle idle (0x21) did not close their loops: the game adds each clip's deltas pass after pass, and
+the body bone ended 3 units (field) and 1 unit (battle) lower on every pass, carrying the whole mesh. After 40 passes
+of the field idle Infermon stood 120 units, about 40% of its height, under the floor, which looks like a smaller
+Digimon; any other clip put it back. Its `sizes.json` row (factor 1.0, no resize) closes both loops over their last
+ticks (`close_loops`, as SaberLeomon's); nothing else in the clips changes. `tools/motionloops.py` audits a model's
+loops: both read `stable` now. Test: `tools.test_species_size` (needs a finished build).
+
 ## MetalSeadramon: idle, walk and run were one clip
 
 A player noted that MetalSeadramon looked the same standing, walking and running.
