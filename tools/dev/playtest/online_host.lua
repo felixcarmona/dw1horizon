@@ -53,6 +53,7 @@ local function padsFor(tick)
   local k = math.floor(tick / 40) % 3
   if tick % 40 < 10 then b = b + ({ 0x10, 0x20, 0x40 })[k + 1] end
   if tick % 25 < 2 then b = b + 0x80 end
+  if OH.idleRemote then b = 0 end -- the remote fighter never acts: proves fighter 1 obeys the pad, not the AI
   return a, b
 end
 
@@ -95,7 +96,11 @@ OH.listener = PCSX.Events.createEventListener('GPU::Vsync', function()
     local s = be32(OH.seed)
     if push({ 1, 70, 0, 0, OH.me, 2, 20, s[1], s[2], s[3], s[4] }) then OH.started = true end
   end
-  if not online or OH.ended or OH.hold then return end
+  if online and OH.resultAt and OH.lastHash >= OH.resultAt and not OH.resultSent then
+    -- the match is over for the server: the game hands the fight back to the AI and the real pad
+    if push({ 1, 73, 0, 0 }) then OH.resultSent = true; OH.log[#OH.log + 1] = 'result sent after hash ' .. OH.lastHash end
+  end
+  if not online or OH.ended or OH.hold or OH.link == false then return end -- no link, no ticks
   if OH.next == 1 and OH.lastHash == 0 and not OH.sawZero then return end -- tick 1 only after the game's tick 0 hash
   if OH.jitter and (OH.n % 13) >= 3 then return end -- bursts: three vsyncs of ticks out of thirteen
   local ahead = OH.jitter and 12 or 4

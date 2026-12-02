@@ -8,7 +8,7 @@ for tick 1) the state is saved, and every variant runs the fight from that same 
 host's ticks: the tamer's commands and the wild Digimon's techniques come from the TTick pads, not from the pad or
 the AI. Each variant's THash frames (tick, hash of the combat state) go to OUT/hashes-NAME.txt; 'diff' compares two.
 
-  online_battle.py run DISC --exe EXE --out OUT [--variants base,stall,fast,jitter,lang] [--state online.state]
+  online_battle.py run DISC --exe EXE --out OUT [--variants base,stall,fast,jitter,lang,camera] [--state online.state]
   online_battle.py diff OUT/hashes-base.txt OUT/hashes-fast.txt
 """
 import argparse
@@ -16,6 +16,7 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import struct
 import subprocess
 import sys
 import time
@@ -112,6 +113,14 @@ VARIANTS = {
     'fast': dict(poke=('MOD_BATTLE_FAST', (1).to_bytes(1, 'little'))),
     'jitter': dict(jitter=True),
     'lang': dict(poke=('MOD_LANG', None)),
+    # the scroll frames the tamer and partner from any height, all the way (MOD_CAM_CFG liftFrom 0, liftPct 100,
+    # liftMax 1): a different camera in the fight
+    'camera': dict(poke=('MOD_CAM_CFG', struct.pack('<3h', 0, 100, 1))),
+    # the remote fighter's pad words are all 0: with the AI replaced it never uses a technique, so the partner's HP
+    # stays full; after 600 ticks a TResult hands the fight back to the AI, which must finish it
+    'idle': dict(idleRemote=True, resultAt=600),
+    # the host link drops after 100 ticks: 600 refreshes later the game hands the fight back to the AI
+    'unlink': dict(unlink=True),
 }
 
 
@@ -120,7 +129,8 @@ def variant(e, a, out, name, result):
     e.run('pause')
     stop_host(e)  # no Lua listener while a state loads
     e.run('load', str(out / 'online.state'))
-    host(e, me=0, seed=a.seed, maxTicks=a.ticks, jitter=v.get('jitter', False), sawZero=True, keep=True)
+    host(e, me=0, seed=a.seed, maxTicks=a.ticks, jitter=v.get('jitter', False), sawZero=True, keep=True,
+         idleRemote=v.get('idleRemote', False), **({'resultAt': v['resultAt']} if 'resultAt' in v else {}))
     row = dict(name=name)
     if 'poke' in v:
         sym, data = v['poke']
@@ -144,7 +154,15 @@ def variant(e, a, out, name, result):
             row['stall'] = dict(frame_before=before, frame_after=after)
             assert before == after, f'the fight ran without ticks: {before} -> {after}'
             stalled = True
+        if v.get('unlink') and 'unlinked_at' not in row and st['hashes'] > 100:
+            e.lua('OH.link=false')
+            row['unlinked_at'] = time.monotonic()
+        if 'offset' not in row and st['hashes'] > 300:
+            row['offset'] = [e.peek('DRAWING_OFFSET_X', 'i'), e.peek('DRAWING_OFFSET_Y', 'i')]  # the camera
         if st['ended']:
+            row['partner_hp_at_end_of_online'] = e.peek('PARTNER_ENTITY+0x4c', 'h')
+            if 'unlinked_at' in row:
+                row['unlinked_at'] = round(time.monotonic() - row['unlinked_at'], 1)  # seconds until offline
             break
         e.wait(.5)
     else:
@@ -156,8 +174,9 @@ def variant(e, a, out, name, result):
     row.update(status=st, ticks=len(hashes), last=hashes[-1] if hashes else None,
                orders=sum(1 for l in log.splitlines() if l.startswith('order ')))
     # the result screens, then who won (the partner's battle count) and control back
+    row['partner_hp'] = e.peek('PARTNER_ENTITY+0x4c', 'h')
     wins = e.peek('PARTNER_PARA+0x54', 'h')
-    for _ in range(80):
+    for _ in range(400):  # after a TResult the AI still has a fight to finish
         if free(e): break
         e.press('CONFIRM', 8)
         e.wait(.25)
@@ -223,9 +242,10 @@ def main():
     r.add_argument('--exe', required=True, type=Path)
     r.add_argument('--out', required=True, type=Path)
     r.add_argument('--language', type=int, choices=range(8), default=0)
-    r.add_argument('--variants', default='base,stall,fast,jitter,lang',
+    r.add_argument('--variants', default='base,stall,fast,jitter,lang,camera',
                    help='runs from the same online start: base, stall (ticks held 5 s once: the fight must wait), '
-                        'fast (battle speed x2), jitter (ticks in bursts), lang (MOD_LANG poked to the next language)')
+                        'fast (battle speed x2), jitter (ticks in bursts), lang (MOD_LANG poked to the next language), '
+                        'camera (the scroll frames the pair)')
     r.add_argument('--state', type=Path, help='an online.state from an earlier run of the same disc: skip the walk-in')
     r.add_argument('--seed', type=int, default=0x1234567)
     r.add_argument('--ticks', type=int, default=6000)
