@@ -14,6 +14,7 @@ One rendering per recurring term. Place names are settled in `places.json`; item
 | Tiredness, Weight, Discipline, Happiness | Kelelahan, Berat, Disiplin, Kebahagiaan | Short texts may use Lelah, Senang |
 | care mistake | kesalahan perawatan | Menus: Salah rawat |
 | X Cup | Piala X | Cup names keep the English word (Piala Fire, Piala Thunder Wind), as on the boards |
+| Fresh, In-Training, Rookie, Champion, Ultimate, Mega | the same English words | Stage names stay English in dialogue, cups (Piala Rookie, as on the banners) and menus; only the chart's Baby is Bayi |
 | Grade A ... Grade R | Grade A ... Grade R | Tournament lists: "Tunggal, 3 babak, 8 peserta", "Syarat:" |
 | Mr. Digivolve, Mr. Handy... | Pak Digivolve, Pak Handy... | |
 | Jijimon | Jijimon; the player calls him Kakek | |
