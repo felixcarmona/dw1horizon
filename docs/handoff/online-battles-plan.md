@@ -897,6 +897,89 @@ Android arm64 with `-Werror`, 0 warnings; `test_online_net` links on both macOS 
 Windows (MSVC) and runs the C tests under ASan/UBSan. The Android build was also run (above); Windows and macOS
 binaries were not run.
 
+### 2.8 the whole arena on screen, kits for more screens, a live KO (2026-12-02)
+
+**The arena on screen.** The tile window (the background tiles in VRAM) is now moved to the arena before the scroll
+follows the tamer: its tiles are read from the screen's TFS into VRAM once, before tick 1, so both clients see the
+whole arena wherever the encounter happened (027a4286e; battle overlay +1004 B, main heap 0 B).
+
+**Kits.** Three fixes made the kit exporter (`tools/online/make_kits.py`) work beyond the forest: the partner's and the
+tamer's model buffers count as model files again (a size rule had dropped them, and the Agumon kit's attack animation
+read a moved word as a bone index and wrote past the momentum table, 0fd8f6db8); the combat data starts clean except
+both fighters' effect slots, which the field's loader fills before or after the battle starts (a fight before this
+one left fighters 2 and 3 in it, so two clients with different histories differed at tick 0, d519297ba); the state
+hash leaves out the fighters' entity slots (a game with another Digimon loaded has the wild one in slot 3, the
+referee's kit in 2, 3c1a05c61). `online_battle.py` gives up after 6 re-walks with no encounter (an emulator left
+waiting longer dies of the Lua listener leak).
+
+Proven end to end (both clients and the referee agree on every tick of a 300-tick match, then `end 300`):
+
+| screen | Agumon (3) | Gabumon (17) |
+|---|---|---|
+| 0 Native Forest (ModokiBetamon) | yes | yes |
+| 11 Tropical Jungle (Aruraumon) | yes | yes |
+| 36 Great Canyon entrance (Goblimon) | yes | yes |
+| 37, 41, 69, 70 | no encounter in the test host | not tried |
+
+On 37, 41 and 70 the test host's walk ends at the same point (x -7, z 345) whatever the screen, so the warp from its save
+most likely never reached those screens: a test-host limit, not shown to be a kit failure. `tools/player/online_arenas.h` lists the six
+proven arenas (written by `make_kits.py`).
+
+**A live KO.** Two Horizon Play players on this PC, through the real server, its referee and the forest kit, pressing
+techniques through Horizon Play's pad path (`tools/online/live_pair.sh`): the fight ended in a KO at tick 66 with
+0 desyncs, the referee agreeing on every tick. The server's match log names the first desync when there is one (tick,
+fighter, the server's hash, the client's).
+
+Cost: main heap 0 B (`main_BSS_END` unchanged); battle overlay +1152 B over 2.7.
+
+### 2.9 the room menu in the game, the player's room screens removed (2026-12-02)
+
+Rooms are made, joined and started from the game: Hagurumon in the Arena lobby (screen 208, and 223 after the ending by
+day: 223's heap holds Hagurumon or the night's Myotismon, not both) runs the online link. Horizon Play only carries the
+network and the fight.
+
+**The lobby block.** 52 bytes at 0x80700C00, beside the mailbox (`OnlineLobby` in `tools/player/online_queue.h` and the
+game's `include/dw/online.h`). The host writes its magic and the room's status every frame (`on_lobby`: linked, phase,
+members, owner, code, me, winner, reason, results, the last error and an error count); the game writes a command
+(create, join with a code, start, leave) and a new sequence number; the host carries each command out once and answers
+with the same number. The `g_` fields are the game's scratch, never written by the host. A word the game wrote is
+checked by the host like the rings' indices.
+
+**The game side.** Routine 0x12 (`tournament_calendar`, in the DGET overlay that both lobby screens read) runs the menu
+when pstat 240 has bit 0x80 set (`onlineLobbyTick` in `src/dget/dget.c`): 0 the state, 1 make a room, 2 join one (a code
+entry box: up and down change a letter, left and right move, the room code's 31 letters), 3 start, 4 leave, 5 show the
+room's code and members until something changes (or cancel; only while the room waits for a second tamer or for its
+start, else it answers at once: a tamer who joined before the box opened would otherwise be waited for again), 6 the
+result was told. It answers in pstat 240: 0 off (a 2 MB
+machine, or a player with online off: the magic is not there), 1 no link, 2 in no room, 3 waiting for a second tamer, 4 a
+full room of one's own, 5 a full room one joined, 6 the match is on, 7 won, 8 lost, 9 a draw, 10 refused or no answer,
+11 cancelled. Cost: main heap 0 B (`main_BSS_END` unchanged, 8-language build); DGET grows and stays under the tournament
+overlay's base (asserted in `config/us/main.ld`).
+
+**The story side.** `city/arena-lobby.py` places Hagurumon (the smallest model that fits 223) and jumps to the library
+script 203 (`city/online-link.py`): the menu is about 5 KB a speaker and script 168, both lobby screens' script, had
+5 KB free. Its lines are in all nine languages. With a match on, Hagurumon sends the player to the Native Forest (entry
+1) to walk into the wild ModokiBetamon; both players must bring the same partner, Agumon or Gabumon: the host picks the
+forest arena whose fighter is the partner the game names with each room command (the lobby block's `partner`, written
+by `olSend`; `lobby_arena` in `horizon_play.c`; `--online-arena` overrides it). The library's file must be in the
+recipe's story sources (`tools/derive/recipes/everything.json`): a source missing there is left out of the disc, and a
+jump to a section the script does not have runs nothing (the talk then repeats every frame, silently).
+
+**Removed from Horizon Play** (ad2024cc2 and what drove it): the ONLINE card, the arena and code screens, the room line
+over the game, their quick-script operations and `test_online_rooms.sh`. Kept: the network pump, `--online URL` and the
+`options.txt` keys (`online`, `online_ca`), and for tests only `--online-room`, `--online-arena` and the `until:` and
+`sleep:` script operations (no player sees them).
+
+**Proven.** `test_online_net.c` plays a whole room through the lobby block against the real server (a bad code refused,
+join, start, a 200-tick match with equal hashes, the same winner on both, leave). Live through the game's own menu (`tools/online/live_pair.sh`, the everything build of 2026-12-02, two Horizon
+Play players on one PC against the real server and its referee): A talks to Hagurumon and makes a room, B joins it with
+the code typed in the code box on the pad, A starts, both are sent to the Native Forest and walk into its ModokiBetamon,
+the fight runs online (room 35SSX: 400 ticks, winner 0 by the time limit, 0 desyncs, both games' ends the same), and
+back in the lobby Hagurumon tells A "You won your online battle!" and B "You lost your online battle." and marks it
+seen. The referee kit has to come from the same build (its battle stamp; an older kit ends the match at once, winner 255
+reason 4): `make_kits.py --no-wide` made it, since with the wide-view screen numbers its client B met no fight in the
+forest on that build (open: see whether the wild Digimon's encounter check reads `MOD_SCREEN_W`).
+
 ## Phase 1, 3, 4 and 5 results: the player's link, the server, load (2026-12-02)
 
 ### Protocol changes
@@ -986,7 +1069,8 @@ hash definition (the game's 1800 bytes on both sides). The time limit in `TMatch
 - Own fighter on screen (2.6, 2.7): the HUD follows `me`, the scroll follows the tamer onto the arena, the lift is
   off for fighter 1. Left: the view is limited to the tile window loaded at the encounter (arenas far from their wild
   Digimon are partly off screen).
-- Arenas: forest (0) and jungle (11) proven; screens 3, 13, 14 and 15 did not reach an online fight in the test
-  host (2.6). A real lobby would pick only proven arenas. Kits for more screens and species pairs not made yet.
-- Room screens: done in Horizon Play (ad2024cc2), in the player, so no game heap.
+- Arenas: six proven (`tools/player/online_arenas.h`: screens 0, 11 and 36, each with Agumon and with Gabumon);
+  screens 3, 13, 14 and 15 did not reach an online fight in the test host (2.6). The lobby sends players to the
+  forest (0). Kits for more screens and species pairs not made yet.
+- Room screens: in the game (2.9, Hagurumon in the Arena lobby); the Horizon Play screens of ad2024cc2 are removed.
 - Builds: Linux and Android run live (2.7); Windows and macOS compile in CI (4a73afeec) but were not run.
