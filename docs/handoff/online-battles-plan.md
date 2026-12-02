@@ -546,3 +546,79 @@ Not done, and why:
   per change; the main executable's byte and heap budget is nearly spent, so the dispatcher needs a measured place first.
 - Phase 5 (deploy, version gate on, kill switch): the server has the version gate and `-allow-dev` for staging; TLS is
   `-cert/-key` or a proxy in front.
+
+## Phase 2 results
+
+### 2.1 the mailbox and the game side (2026-12-02)
+
+Patch `Online-battles-a-field-fight-in-lockstep-with-the-se.patch` (game) and `include/dw/online.h`:
+- The mailbox (`tools/player/online_queue.h` layout, 2076 B) sits at the fixed address 0x80700000, in the extra RAM of an
+  8 MB machine. Nothing in the game touches it unless the RAM probe found 8 MB (`MOD_COLD_CACHE_TYPE >= 0`; with 2 MB the
+  address mirrors low RAM), so a 2 MB PlayStation is unchanged: no online, nothing written.
+- The host writes the header (magic, version, zero heads and tails), not the game: the first try wrote it from the
+  title's notice code, and EVL grew past a sector into FISH (`EVL overlay (in whole sectors) overlaps FISH`). The host
+  is the side that knows it gave the machine 8 MB, so this is also the right owner. Consequence for Horizon Play: write
+  the header at 0x700000 of the 8 MB RAM instead of `oq_find`ing one.
+- Everything else is battle-overlay code and bss: BTL_onlineStart (a TMatchStart in the in ring arms the next one
+  against one field battle; me, fighters, tps, seed), BTL_onlineBegin (srand with the server's seed through the BIOS A0
+  0x30 call, since `rand` is the BIOS's; hash of tick 0), BTL_onlineWaitTick (lockstep: the loop runs a tick only once
+  its TTick is in; stale ticks are skipped; the real pad goes out as TOrder when it changes), BTL_onlineRemote (fighter 1
+  takes the other fighter's pad word instead of BTL_tickEnemyAI: TRIANGLE/CIRCLE/CROSS techniques 1-3, SQUARE the
+  finisher when the gauge is full) and BTL_onlineHash (THash after each tick: FNV-1a over `CombatData` without the HP
+  bars' draw cache, as battlecheck.py, and each fighter's stats, position, rotation and animation frame). The tamer's
+  pad is the tick's pad word, never the real pad (START and TRIANGLE masked: no pause, no item menu online).
+- Exits: a TResult, or no host link for 600 refreshes (10 s), hands the fight back to the AI and the real pad.
+
+Cost, measured on the full 8-language build: `main_BSS_END` 0x801c15b8 before and after, heap 239936 B before and
+after (tightest screen 207, margin 13712 B, unchanged): **0 bytes of heap**. The battle overlay grows 2040 B
+(`btl_END` 0x8007b0ac to 0x8007b8a4; 6200 B left under STD's end 0x8007D0DC).
+
+### 2.2 the emulator host, and determinism (2026-12-02)
+
+`tools/dev/playtest/online_host.lua` plays the server inside PCSX-Redux (8 MB): header, TMatchStart, one TTick per tick
+from two pad schedules (the tamer moving the command cursor, confirming and asking for the finisher; the remote fighter
+cycling its three techniques and the finisher), a few ticks ahead of the game or in bursts. `online_battle.py run`
+walks a native-Agumon card into the forest's wild Digimon, saves the state when the game has sent tick 0's hash, then
+runs the same fight from that state in variants and writes each variant's THash list. `online_battle.py diff` compares
+two.
+
+Result (build of 9541ff60c, seed 0x1234567): the fight ends in 1009 ticks with the partner winning, and every variant's
+1009 hashes are identical to the base run, line by line:
+- stall: ticks held 5 s at tick ~100; `BATTLE_FRAME_COUNT` did not move (lockstep holds);
+- jitter: ticks in bursts of up to 12 ahead;
+- lang: `MOD_LANG` poked to the next language;
+- camera: `MOD_CAM_CFG` poked so the scroll frames the pair; the drawing offset mid-fight was (328, 320) against
+  (342, 320) in the base run, so the camera really differed;
+- fast: battle speed x2 on (identical only after the fix below).
+- idle (remote pads all 0 for 600 ticks): the partner's HP stayed 1500/1500 (830 at the end of the base run), so
+  fighter 1 obeys the pad and not the AI; then a TResult handed the fight to the AI, which finished it.
+- unlink (host link dropped and ticks stopped at tick ~116): the game went offline 11 s later and the AI finished.
+
+Failed and fixed: at battle speed x2 the hashes differed from tick 46 (x2 renders ticks in pairs, the second one
+thrown away, and counts a finisher press twice). Patch `Online-battles-an-online-fight-is-held-at-battle-spe.patch`
+holds an online fight at x1, as the item menu does; the server sets the pace anyway (+32 B in the overlay, 0 heap).
+
+### 2.3 what is not proven, and what is left
+
+- **Two clients.** The variants run one machine against a scripted server. Between two real clients, client B is the
+  wild Digimon's side only in the server's terms: in B's game B's Digimon is fighter 0. Hashes are then mirrored by
+  fighter order, and the battle itself is asymmetric (the partner has a tamer, fighter 1 has the AI's stats and place).
+  Phase 4 needs a symmetric start (both Digimon as data from the server, fixed start positions) and a hash in server
+  order.
+- **Known sources of divergence not exercised here** (read in the code, not measured): the enemy AI's `isOffScreen`
+  depends on the camera (online fighter 1 skips that AI, but the partner's AI may read similar tests); the combat area
+  bounds are in screen space (`COMBAT_AREA_X = MOD_SCREEN_HALF - DRAWING_OFFSET_X`, `hasMovedOutsideCombatArea` in
+  map.c), so wide view (Horizon Play only) or a different scroll could change where a fighter is stopped; the camera
+  variant above did not hit that bound. CONFIRM's button follows each client's controls option, so the server's pad
+  words must be in one layout (the host sent CIRCLE because the test card uses it). `rand` is the BIOS's: Horizon Play
+  runs OpenBIOS, whose `rand` must be checked to be the same LCG before two clients on different BIOSes can agree.
+- **Fight start.** The fight's start depends on how the player walked in (where both stood, the wild Digimon's
+  state); only runs from one saved start were compared (two runs on two builds, each from its own walk-in, ended on
+  different hashes, de75d1cc and 294735ef, as expected). A real match needs the start state set by the match, not by
+  the field.
+- **Remote fighter's movement**: online fighter 1 only picks techniques; its approach is what the queued move does.
+  With no orders it stands, and a fight between two passive players does not end: the server's time limit must end it.
+- Horizon Play: write the header at 0x700000, set and clear the host-link flag, run `oq_pump` against the real
+  WebSocket transport (still not built, see Phase 1).
+- Not tried: the tick rate. The game ran 20 ticks a second at x1 (3 refreshes a tick); the server's `tps` is read but
+  not used by the game.
