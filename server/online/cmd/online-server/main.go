@@ -1,30 +1,80 @@
-// Command online-server runs the online battles server.
+// Command online-server runs the online battles server (DEPLOY.md: how it is run in staging and production).
 //
-//	online-server -addr :8300 -min-version 0.0.12            (production)
-//	online-server -addr :8301 -allow-dev                      (staging)
+//	online-server -addr 127.0.0.1:8300 -min-version 0.0.12 -maintenance-file /run/online/closed   (production)
+//	online-server -addr 127.0.0.1:8301 -allow-dev -test-referee-ticks 600                          (staging)
+//
+// SIGINT or SIGTERM: graceful shutdown (no new matches, running ones finish up to -drain, then every connection
+// is closed with "going away").
 package main
 
 import (
+	"context"
 	"flag"
 	"log"
-	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
-	"dw1horizon/online/hub"
-	"dw1horizon/online/ws"
+	"dw1horizon/online/match"
+	"dw1horizon/online/referee"
+	"dw1horizon/online/server"
 )
 
 func main() {
-	addr := flag.String("addr", ":8300", "listen address (put TLS in front, or use -cert and -key)")
-	minV := flag.String("min-version", "", "oldest client version accepted (empty: any)")
-	dev := flag.Bool("allow-dev", false, "accept development builds (staging instance)")
-	cert := flag.String("cert", "", "TLS certificate")
-	key := flag.String("key", "", "TLS key")
+	var o server.Options
+	flag.StringVar(&o.Addr, "addr", ":8300", "listen address")
+	flag.StringVar(&o.Cert, "cert", "", "TLS certificate file (PEM); empty: plain, with TLS in a reverse proxy in front")
+	flag.StringVar(&o.Key, "key", "", "TLS key file (PEM)")
+	flag.StringVar(&o.MaintenanceFile, "maintenance-file", "", "while this file exists no new rooms or matches start (kill switch)")
+	flag.DurationVar(&o.Drain, "drain", 5*time.Minute, "on shutdown, how long running matches may take to finish")
+	flag.StringVar(&o.Hub.MinVersion, "min-version", "", "oldest client version accepted (empty: any)")
+	flag.BoolVar(&o.Hub.AllowDev, "allow-dev", false, "accept development builds (staging instance)")
+	flag.IntVar(&o.Hub.MaxRooms, "max-rooms", 10000, "rooms open at once (0: no limit)")
+	flag.DurationVar(&o.Hub.RoomTTL, "room-ttl", 15*time.Minute, "an idle room (no match) closes this long after its last change")
+	flag.DurationVar(&o.Hub.TimeLimit, "time-limit", 3*time.Minute, "a match's time limit (0: none)")
+	flag.IntVar(&o.WS.MaxConns, "max-conns", 20000, "connections at once (0: no limit)")
+	flag.IntVar(&o.WS.MaxPerAddr, "max-per-addr", 8, "connections from one address (0: no limit)")
+	flag.StringVar(&o.WS.RealIPHeader, "real-ip-header", "", "behind your own reverse proxy: the header carrying the client's address (X-Real-IP)")
+	tps := flag.Int("tps", 20, "ticks per second of a match")
+	testTicks := flag.Int("test-referee-ticks", 0, "use a stand-in referee whose fight ends after N ticks (tests, staging without the module)")
+	refDir := flag.String("referee-dir", "", "folder with b2p.wasm and b2p.img (the combat module and its start state)")
+	refLoop := flag.Bool("referee-loop", false, "with -referee-dir: start the fight again when it ends (load tests)")
 	flag.Parse()
-	mux := http.NewServeMux()
-	mux.Handle("/ws", ws.Handler(hub.New(hub.Config{MinVersion: *minV, AllowDev: *dev})))
-	log.Println("listening on", *addr)
-	if *cert != "" {
-		log.Fatal(http.ListenAndServeTLS(*addr, *cert, *key, mux))
+
+	switch {
+	case *refDir != "":
+		wasm, err := os.ReadFile(*refDir + "/b2p.wasm")
+		if err != nil {
+			log.Fatal(err)
+		}
+		img, err := os.ReadFile(*refDir + "/b2p.img")
+		if err != nil {
+			log.Fatal(err)
+		}
+		ctx := context.Background()
+		mod, err := referee.Load(ctx, wasm)
+		if err != nil {
+			log.Fatal(err)
+		}
+		o.Hub.NewMatch = func(n int) (match.Config, match.Referee, error) {
+			if *refLoop {
+				return match.Config{TicksPerSecond: *tps}, &server.LoopFight{Mod: mod, Img: img, Ctx: ctx}, nil
+			}
+			f, err := mod.NewFight(ctx, img)
+			return match.Config{TicksPerSecond: *tps}, f, err
+		}
+	case *testTicks > 0:
+		o.Hub.NewMatch = func(n int) (match.Config, match.Referee, error) {
+			return match.Config{TicksPerSecond: *tps}, server.NewCountRef(*testTicks), nil
+		}
 	}
-	log.Fatal(http.ListenAndServe(*addr, mux))
+	if o.Hub.NewMatch == nil {
+		log.Println("no referee (-referee-dir or -test-referee-ticks): rooms work, matches cannot start")
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	if err := server.New(o).Run(ctx, nil); err != nil {
+		log.Fatal(err)
+	}
 }
