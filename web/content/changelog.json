@@ -11,7 +11,9 @@
           "Raidenmon is bigger and has a shorter tail.",
           "Raijinmon is bigger, with a bigger head and cannons and longer arms."
         ],
-        "fixed": []
+        "fixed": [
+          "DemiDevimon's wings no longer come apart, and it makes a wing-flap sound when it walks."
+        ]
       },
       "es": {
         "new": [],
@@ -20,7 +22,9 @@
           "Raidenmon es más grande y tiene la cola más corta.",
           "Raijinmon es más grande, con la cabeza y los cañones más grandes y los brazos más largos."
         ],
-        "fixed": []
+        "fixed": [
+          "Las alas de DemiDevimon ya no se separan, y al andar se oye su aleteo."
+        ]
       },
       "pt-br": {
         "new": [],
@@ -29,7 +33,9 @@
           "Raidenmon é maior e tem a cauda mais curta.",
           "Raijinmon é maior, com a cabeça e os canhões maiores e os braços mais longos."
         ],
-        "fixed": []
+        "fixed": [
+          "As asas de DemiDevimon não se separam mais, e ao andar ouve-se o bater das asas."
+        ]
       },
       "fr": {
         "new": [],
@@ -38,7 +44,9 @@
           "Raidenmon est plus grand et a une queue plus courte.",
           "Raijinmon est plus grand, avec une tête et des canons plus grands et des bras plus longs."
         ],
-        "fixed": []
+        "fixed": [
+          "Les ailes de DemiDevimon ne se détachent plus, et on entend leur battement quand il marche."
+        ]
       },
       "de": {
         "new": [],
@@ -47,7 +55,9 @@
           "Raidenmon ist größer und hat einen kürzeren Schwanz.",
           "Raijinmon ist größer, mit größerem Kopf und größeren Kanonen und längeren Armen."
         ],
-        "fixed": []
+        "fixed": [
+          "DemiDevimons Flügel fallen nicht mehr auseinander, und beim Gehen hört man seinen Flügelschlag."
+        ]
       },
       "it": {
         "new": [],
@@ -56,7 +66,9 @@
           "Raidenmon è più grande e ha la coda più corta.",
           "Raijinmon è più grande, con la testa e i cannoni più grandi e le braccia più lunghe."
         ],
-        "fixed": []
+        "fixed": [
+          "Le ali di DemiDevimon non si staccano più, e quando cammina si sente il battito delle ali."
+        ]
       },
       "ja": {
         "new": [],
@@ -65,7 +77,9 @@
           "ライデンモンが大きくなり、尾が短くなりました。",
           "ライジンモンが大きくなり、頭と大砲が大きく、腕が長くなりました。"
         ],
-        "fixed": []
+        "fixed": [
+          "ピコデビモンの翼がばらばらに離れなくなり、歩くときに羽ばたきの音が鳴るようになりました。"
+        ]
       },
       "ca": {
         "new": [],
@@ -74,7 +88,9 @@
           "Raidenmon és més gran i té la cua més curta.",
           "Raijinmon és més gran, amb el cap i els canons més grans i els braços més llargs."
         ],
-        "fixed": []
+        "fixed": [
+          "Les ales de DemiDevimon ja no se separen, i quan camina se sent el seu aleteig."
+        ]
       },
       "zh-hans": {
         "new": [],
@@ -83,7 +99,9 @@
           "雷电兽变大了，尾巴变短了。",
           "雷神兽变大了，头和炮变大，手臂变长。"
         ],
-        "fixed": []
+        "fixed": [
+          "小恶魔兽的翅膀不再断开，走路时会发出振翅声。"
+        ]
       }
     },
     {
