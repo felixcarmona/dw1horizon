@@ -723,6 +723,68 @@ B alone runs.
   game's tables re-encoded from JSON (8535 bytes differ) and was not run online.
 - Only one screen (the forest) was tried; other screens' intros may leave other state behind.
 
+### 2.5 two games, the real server, its referee (2026-12-02)
+
+**Result:** two emulators, each through its own relay, played one fight through the real Go server over ws, and the
+server's referee (the game's combat code in wazero) agreed with both on every tick.
+
+| fight | ticks | A and B | referee | end (both games) | server |
+|---|---|---|---|---|---|
+| KO, limit 3600 | 850 | 851 hashes, identical (last `850 cd5f24ee`) | 0 desyncs | `TEnd 790 winner 0 reason 0` | `TResult` winner 0 reason 0, client ends agreeing |
+| time limit 300 | 300 | 301 hashes, identical (last `300 afa8af1e`) | 0 desyncs | `TEnd 300 winner 0 reason 3` | `TResult` winner 0 reason 3, client ends agreeing |
+
+Each fight had a new random seed from the server. In the limit fight the relays counted the pads: 32 and 45 `TOrder`s
+sent, a pad held on 44 of fighter 0's ticks and 31 of fighter 1's, so both players' presses were in the fight (the
+KO run was before the relay counted them).
+
+`tools/dev/playtest/online_battle.py live` does it: `online-server -referee-dir DIR -tps 20 -time-limit`, two
+PCSX-Redux instances (8 MB, the compiled executable), `online_bridge.lua` in each (the mailbox: the in and out rings
+from Lua), and `server/online/cmd/online-relay` per game (ws to the server, the frames to and from the bridge through
+the emulator's web server). A creates the room and sends `TStartMatch` with the fight; B joins by code; both walk to
+the arena's Digimon and confirm, the game sends `TReady`, the server starts the clock, and each game is pressed with
+its own buttons during the fight. The server's per-match log line ("N ticks, winner, reason, desyncs D, client ends
+disagreeing E") is the referee's verdict.
+
+What the referee needed to agree (the offline pairs of 2.4 against `go test ./referee -run TestOnlineFightIsTheGames`,
+both the KO run, 693 ticks, and the limit run, 300 ticks, now identical on every tick with the same `TEnd`):
+- The hash is the game's own: the module runs `BTL_battleMain`'s online loop (`BTL_onlineRef*` in `battle_main.c`,
+  compiled only for the module) and writes the same 1800-byte state image as the game; the whole-memory hash is gone.
+  Winner and reason come from the game's `TEnd` (the KO, or the HP share at the limit).
+- `PSDCNT` (libgs' frame counter) advanced per frame in the module as `GsSwapDispBuff` does on the console. At 0, a
+  bone marked dirty (flg 0) read as "cached this frame", the bones' world matrices stayed at tick 0, and the first hit
+  reaction (it faces the attack from those matrices) turned the other way: the first desync, tick 77.
+- The start image (`online_image.mjs`) no longer moves words inside model files unless they point into the same file:
+  animation words such as 0x8012ff87 looked like pointers to globals and were moved, so an NPC's looping animation
+  ended instead: the second desync, tick 206.
+
+Bugs the live run found in the test tools (not in the game or the server): PCSX-Redux's web server answers 404 to a
+request line over about 255 bytes, so the relay packs at most 200 hex digits a call; a partner that fell asleep during
+the set-up never entered the fight (the set-up wakes it again after the warp).
+
+**The start state, and what is missing to start from `TMatchStart` alone.** The referee starts from an image of a game
+held at tick 0 on the same arena (`online_battle.py pair --ram0`, `snapshot_symbols.py`, `online_image.mjs`). The
+server picks it by the arena bytes of `TStartMatch` (`-referee-dir DIR/arena-HASH.img`, HASH the FNV-1a of the 86
+bytes; README in `tools/online/wasm_triage`, "The online referee"). That is the bridge: one image per arena (screen
+and both species, their stats and positions). To build the start from the match frame alone, the module would have to
+do what the game does between the field and tick 0 without a disc: load both species' models (MMD: TMD and animation
+streams) and the screen's collision, the EFE effect scripts and their tables, set up the entities, `COMBAT_DATA` and
+the fighters, and run the battle intro to the same state. The models and scripts are files read from the disc, and
+the intro leaves state behind (2.4), so this means shipping per-species data with the server (from the player's disc
+it cannot, the server has none) or one image per species pair and screen made by a tool. The image route is what
+works now; an image is 2.3 MB (564 pages; 0.95 MB gzipped), and most pages are the same between pairs.
+
+**Fighter index on screen.** On B the HUD, the camera's tamer and the partner model are still fighter 0's (2.4): only
+the pad mapping follows `me`. Showing B its own Digimon means swapping which entity is the partner on the client
+(model, HUD bars, camera target, the tamer beside it) while the fight state stays in fighter order; the battle overlay
+has 3128 B left and every swapped path is drawing code in main. Not done in this pass; left as its own job.
+
+**Room screens.** Not done: `--online-room new|CODE` stands in. Budget: they belong in the player (Horizon Play), not
+in the game, since the player owns the network; the game only needs the fight. In the game a room screen would cost
+main bytes (text, a code entry), and main has none to spare (heap rule).
+
+**Cost on the console** (patch `Online-battles-TReady-after-tick-0-a-repeated-TMatch`): `main_BSS_END` 0x801c15b8 before
+and after (8-language build), **0 bytes of heap**; battle overlay +100 B (3228 B left before, 3128 B after).
+
 ## Phase 1, 3, 4 and 5 results: the player's link, the server, load (2026-12-02)
 
 ### Protocol changes

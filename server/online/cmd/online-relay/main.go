@@ -203,7 +203,7 @@ func relay(ctx context.Context, lg *log.Logger, srv string, port int, create, jo
 	var toGame [][]byte
 	var ended time.Time
 	started, online := false, false
-	tticks, polls := 0, 0
+	tticks, polls, padTicks, orders := 0, 0, [2]int{}, 0
 	tk := time.NewTicker(every)
 	defer tk.Stop()
 	for {
@@ -220,6 +220,13 @@ func relay(ctx context.Context, lg *log.Logger, srv string, port int, create, jo
 			switch f.Type {
 			case proto.TTick:
 				tticks++
+				r := &proto.Reader{B: f.Body}
+				r.U32()
+				for i, n := 0, int(r.U8()); i < n && i < 2; i++ {
+					if r.U32() != 0 {
+						padTicks[i]++
+					}
+				}
 				toGame = append(toGame, f.Encode())
 				continue
 			case proto.TMatchStart, proto.TDesync, proto.TResult:
@@ -273,13 +280,16 @@ func relay(ctx context.Context, lg *log.Logger, srv string, port int, create, jo
 				}
 				if f.Type != proto.TOrder {
 					lg.Printf("game %s", describe(f))
+				} else {
+					orders++
 				}
 				if err := c.Write(ctx, websocket.MessageBinary, b); err != nil {
 					return err
 				}
 			}
 			if !ended.IsZero() && time.Since(ended) > 2*time.Second {
-				lg.Printf("done: %d ticks from the server, %d polls", tticks, polls)
+				lg.Printf("done: %d ticks from the server, %d polls, %d orders sent, ticks with a pad pressed: fighter 0 %d, fighter 1 %d",
+					tticks, polls, orders, padTicks[0], padTicks[1])
 				c.Close(websocket.StatusNormalClosure, "done")
 				return nil
 			}
