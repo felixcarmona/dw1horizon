@@ -17,6 +17,10 @@ go build -o online-server ./cmd/online-server
 | host name | `online-staging.example.com` | `online.example.com` |
 | versions | `-allow-dev` (test builds, `-dev` versions and `DEV`) | `-min-version 0.0.12` (the oldest release that may play) |
 | referee | `-referee-dir` with the module of the build under test, or `-test-referee-ticks N` | `-referee-dir` with the release's module |
+
+The referee folder holds `b2p.wasm` (the combat module) and one start state per arena, `arena-HASH.img`, HASH being
+the FNV-1a of the arena bytes in `TStartMatch` (8 hex digits); a match on an arena without its image is refused with
+that name. Both players send `TReady` once their fight is at tick 0, and the server's clock starts then.
 | players | testers | everyone |
 
 The player is pointed at a server with `--online wss://HOST/ws`, `online=wss://HOST/ws` in `options.txt`, or built
@@ -135,6 +139,6 @@ new process is up; matches do not survive a restart.
 `go run ./cmd/online-load` (see its first comment): 200 matches (400 WebSocket clients) at 20 ticks a second for 30 s.
 
 - Stand-in referee: 0.42 cores, 57 MB resident, every tick delivered, the longest gap between two ticks 62 ms.
-- Real combat module (wazero): 11.1 cores, 690 MB resident, every tick delivered, the longest gap 92 ms. 95 % of that
-  CPU is the state hash after every tick (FNV-1a over 2.4 MB, 2.1 ms); a tick itself is 0.12 ms and a fight's start
-  1.3 ms. Until the hash covers less (docs/handoff/online-battles-plan.md), plan about 18 matches per core.
+- Real combat module (wazero), the hash over the game's 1800-byte combat state: 2.01 cores, 659 MB resident, every
+  tick delivered, the longest gap 56 ms. Plan about 100 matches per core and 3.3 MB per match. (Before, hashing all
+  2.4 MB of the module's memory took 11.1 cores.)

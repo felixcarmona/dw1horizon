@@ -20,8 +20,12 @@ and [DEPLOY.md](DEPLOY.md) to run it.
   slow client, malformed frames, version gate, limits, maintenance, shutdown, TLS).
 - `referee/`: runs the combat module in wazero, one `Game` per fight, each fight's memory its own mapping on Linux.
   Its tests and benchmarks need the files that `tools/online/wasm_triage/` makes (`DW_WASM_DIR`, default
-  `/tmp/wasm-triage`) and skip without them.
+  `/tmp/wasm-triage`) and skip without them. `TestOnlineFightIsTheGames` replays a game's recorded online fight
+  through the referee and compares every tick's hash (`DW_REFEREE_DIR`: b2p.wasm and the arena's image,
+  `DW_REFEREE_RUN`: the run folder of `tools/dev/playtest/online_battle.py`).
 - `cmd/online-server/`: the server. `cmd/online-load/`: the load test (200 matches of real WebSocket clients).
+  `cmd/online-relay/`: joins one emulated game to the server in place of the player's link (two emulators, two relays:
+  `online_battle.py live`).
 
 `go test -race ./...` from this folder. The player's side is `tools/player/online_*.c`; its test
 (`tools/player/test_online_net.c`) starts this server and plays a match through two players' mailboxes.

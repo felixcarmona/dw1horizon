@@ -843,6 +843,7 @@ its own process, CPU and memory from /proc. One 16-core machine with the clients
 |---|---|---|---|---|
 | stand-in (hash checked by the clients, 0 desyncs) | 0.42 cores | 57 MB | 8005/s of 8000 | 62 ms |
 | real combat module, wazero, restarted at each KO | 11.1 cores | 690 MB | 7999/s of 8000 | 90 ms |
+| the same, the hash over the 1800-byte combat state (2026-12-02, 2.5) | 2.01 cores | 659 MB | 8007/s of 8000 | 55 ms |
 
 Failed first, and fixed: the real module declares 2080 MB of memory (the game's addresses used as they are, from
 0x80000000). With wazero's allocator each fight's memory was a Go slice zeroed in full when reused: 1 match held
@@ -853,6 +854,8 @@ from about 1 s to 1.3 ms.
 Where the CPU goes (`go test -bench . ./referee/`): the state hash after each tick (FNV-1a over all 593 pages, 2.4 MB)
 is 2.1 ms of the 2.2 ms a tick costs; the tick itself is about 0.12 ms. A hash over the combat state only (as the
 game's `BTL_onlineHash`) would bring 200 matches to about one core; it has to be defined together with the game's.
+Done since (2.5): the referee hashes the game's 1800 bytes, and the same run takes 2.01 cores for 200 matches (about
+100 matches per core; memory is the fights' written pages, unchanged).
 
 Also found: an arbitrary pad word (START among others) makes the module trap in its pause screen (integer divide by
 zero in `renderOverworldItem` from `handlePause`), which ends the match as a KO with no winner. The game masks START and
@@ -860,17 +863,13 @@ TRIANGLE in the tamer's pad online; the server does not yet. The load test sends
 
 ### Still open
 
-- **Ready handshake.** The server sends ticks as soon as the match starts, while the game arms on `TMatchStart` and
-  runs ticks only once its next field battle begins, so the server's clock and the two games do not start together
-  (the game skips the stale ticks and the fight starts at whatever tick the server is at). A "ready"
-  message from each client (and the server's clock starting when both are ready) is needed before two real games can
-  play.
-- **A repeated `TMatchStart`** (sent on every reconnect, same seed) must be ignored by the game while its fight runs;
-  `BTL_onlineStart` arms on it, and that case is not tested on the game side (the test player ignores it).
-- **Pads from clients are not masked** on the server (START traps the referee, above).
-- **Referee result**: `Winner()` is a draw until the module reports who is ahead; the module has one pad.
-- **Hash definitions differ**: the game hashes its combat state, the referee all of its memory; they must be one
-  definition (also the CPU fix above).
-- The game ignores `tps` and the time limit in `TMatchStart` (it runs 20 a second and has no clock of its own).
+Done since (2.5): the ready handshake (`TReady`, the server's clock starts when both are ready), a repeated
+`TMatchStart` ignored while a fight runs, pads masked on the server, the referee's result from the HP share, and one
+hash definition (the game's 1800 bytes on both sides). The time limit in `TMatchStart` ends the game's fight (reason
+3); the game steps one tick for each `TTick`, so the server's clock sets the pace, and it draws 3 refreshes a tick
+whatever `tps` says (right for 20 only).
+
+- Starting the referee from `TMatchStart` alone (it needs a start image per arena, 2.5).
+- Each player seeing their own Digimon as theirs (fighter index on screen, 2.5).
 - Room screens in the game: until then `--online-room new|CODE` stands in.
 - Windows, macOS and Android builds of the online code, and a real two-player match through Horizon Play.
