@@ -8,11 +8,8 @@
   "droppable": 1,
   "unk": 0,
   "effect": {
-    "energy": 50,
-    "happiness": 50,
+    "energy": 48,
     "weight": 3,
-    "tiredness": 50,
-    "lifetime": 24,
-    "sickChance": 5
+    "lifetime": 24
   }
 }

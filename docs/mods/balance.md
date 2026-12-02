@@ -303,8 +303,8 @@ return to it if another group completed the final row. Previously recruited save
 
 The six positive daily sale-value exceptions total **3800 bits/day** above selling those inputs directly. Taking
 all eight daily rows, including the two that lose sale value, adds **2200 bits/day** over selling all eight inputs.
-Mammothmon already sells Ice Mushrooms, so the first reward is now Deluxe Mushroom. It grants +100 HP,
-+100 MP and +10 to each of the four other stats: about 240 points spread, versus about 900 from a training day.
+Mammothmon already sells Ice Mushrooms, so the first reward is now Deluxe Mushroom. It grants +150 HP,
++150 MP and +15 to each of the four other stats: about 360 points spread, versus about 900 from a training day.
 Happy Mushrooms are scarce: one per day from Dragon Eye Lake vending for 1500 bits, plus rare ground rolls.
 Buying that input and selling the reward nets at most **1000 bits/day**, below the 1500-bit Birdramon trip.
 With an already-owned input, the gain over selling it is **2000 bits/day** (2500 minus 500); these baselines
