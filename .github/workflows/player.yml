@@ -110,7 +110,8 @@ jobs:
   online:
     # The online link (docs/player.md, "Online") and its server: the server's tests under the race detector, the
     # player's online sources with every warning, and both C tests (queue, then two players against the real
-    # server) under ASan/UBSan. Windows builds the same sources with MSVC (the test itself forks: POSIX only).
+    # server) under ASan/UBSan. Windows builds the same sources with MSVC and runs both tests too (the server built
+    # for Windows, ws only: no openssl for the wss certificate).
     if: github.event_name != 'push'
     strategy:
       fail-fast: false
@@ -122,7 +123,6 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-go@v5
-        if: runner.os != 'Windows'
         with:
           go-version-file: server/online/go.mod
           cache-dependency-path: server/online/go.sum
@@ -149,4 +149,7 @@ jobs:
           for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
           cl /nologo /W3 /D_CRT_SECURE_NO_WARNINGS /c tools\player\online_queue.c tools\player\online_ws.c tools\player\online_net.c || exit /b 1
           cl /nologo /W3 /D_CRT_SECURE_NO_WARNINGS tools\player\test_online_queue.c tools\player\online_queue.c /Fe:oq.exe || exit /b 1
-          oq.exe
+          oq.exe || exit /b 1
+          cl /nologo /W3 /D_CRT_SECURE_NO_WARNINGS tools\player\test_online_net.c tools\player\online_net.c tools\player\online_ws.c tools\player\online_queue.c ws2_32.lib bcrypt.lib /Fe:onet.exe || exit /b 1
+          cd server\online && go build -o "%RUNNER_TEMP%\online-server.exe" .\cmd\online-server || exit /b 1
+          cd ..\.. && onet.exe "%RUNNER_TEMP%\online-server.exe" 18431 ws "%RUNNER_TEMP%"

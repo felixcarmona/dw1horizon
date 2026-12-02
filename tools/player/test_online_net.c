@@ -1,9 +1,12 @@
-/* Horizon Play's online link against the real server (Linux; the player's code itself is portable).
+/* Horizon Play's online link against the real server (Linux, macOS, Windows).
  *
  *   (cd server/online && go build -o /tmp/online-server ./cmd/online-server)
  *   gcc -O1 -Wall -pthread -fsanitize=address,undefined -o /tmp/onet tools/player/test_online_net.c \
  *       tools/player/online_net.c tools/player/online_ws.c tools/player/online_queue.c
- *   /tmp/onet /tmp/online-server 18431 [wss]
+ *   /tmp/onet /tmp/online-server 18431 [wss [DIR]]
+ *
+ * Windows (the same test; plan 2.8): the server built with GOOS=windows, the test with MinGW or MSVC and -lws2_32
+ * -lbcrypt; run here under wine, in CI on windows-2022.
  *
  * It starts the server itself (a stand-in referee whose hash is the one below), then two players, each with its own
  * network thread and its own 8 MB "RAM" whose mailbox a small stand-in for the game reads and writes as the game does:
@@ -12,34 +15,65 @@
  * connection is dropped in the middle of the match: B comes back with the same key and gets the ticks it missed. After
  * the match the server is killed and started again: both reconnect by themselves with backoff, under the same ids.
  * With "wss" the server gets a self-signed certificate (made with openssl) and the players trust it through ca_file. */
-#ifdef _WIN32
-/* it forks and signals the server: POSIX only. The online sources themselves build on Windows (CI compiles them) */
-#include <stdio.h>
-int main(void) { puts("online_net: POSIX test, skipped on Windows"); return 0; }
-#else
 #include "online_net.h"
 #include "online_ws.h"
 #include <assert.h>
-#include <pthread.h>
-#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+/* the same test on Windows (CI, and wine here): the server is a process started and terminated with Win32 calls */
+#include <windows.h>
+#include <direct.h>
+typedef HANDLE Proc;
+static void msleep(int ms) { Sleep(ms); }
+static void mk(const char *d) { _mkdir(d); }
+static Proc spawn(char *const *argv) {
+  char line[2048] = ""; STARTUPINFOA si; PROCESS_INFORMATION pi;
+  for (int i = 0; argv[i]; i++) { strcat(line, i ? " \"" : "\""); strcat(line, argv[i]); strcat(line, "\""); }
+  memset(&si, 0, sizeof si); si.cb = sizeof si;
+  if (!CreateProcessA(NULL, line, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) return NULL;
+  CloseHandle(pi.hThread);
+  return pi.hProcess;
+}
+static void stop(Proc p, int hard) { (void)hard; TerminateProcess(p, 1); WaitForSingleObject(p, INFINITE); CloseHandle(p); }
+static CRITICAL_SECTION log_mu;
+static void lock_init(void) { InitializeCriticalSection(&log_mu); }
+static void lock(void) { EnterCriticalSection(&log_mu); }
+static void unlock(void) { LeaveCriticalSection(&log_mu); }
+#else
+#include <pthread.h>
+#include <signal.h>
+#include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
+typedef pid_t Proc;
+static void msleep(int ms) { usleep(ms * 1000); }
+static void mk(const char *d) { mkdir(d, 0777); }
+static Proc spawn(char *const *argv) {
+  pid_t p = fork();
+  if (!p) { execv(argv[0], argv); _exit(127); }
+  return p > 0 ? p : 0;
+}
+static void stop(Proc p, int hard) { kill(p, hard ? SIGKILL : SIGTERM); waitpid(p, NULL, 0); }
+static pthread_mutex_t log_mu = PTHREAD_MUTEX_INITIALIZER;
+static void lock_init(void) {}
+static void lock(void) { pthread_mutex_lock(&log_mu); }
+static void unlock(void) { pthread_mutex_unlock(&log_mu); }
+#endif
 
-static pid_t server;
-static void kill_server(void) { if (server > 0) { kill(server, SIGKILL); waitpid(server, NULL, 0); server = 0; } }
+static Proc server;
+static char dir[400], cert[480], key[480], saves[480];
+static void kill_server(void) { if (server) { stop(server, 1); server = 0; } }
 #define CHECK(c) do { if (!(c)) { fprintf(stderr, "FAILED %s:%d: %s\n", __FILE__, __LINE__, #c); kill_server(); exit(1); } } while (0)
 
-static pthread_mutex_t log_mu = PTHREAD_MUTEX_INITIALIZER;
 static char ids[16][32]; static int nids;
 static void logline(const char *s) {
-  pthread_mutex_lock(&log_mu);
+  lock();
   printf("  %s\n", s); fflush(stdout);
   const char *p = strstr(s, "connected as ");
   if (p && nids < 16) snprintf(ids[nids++], sizeof ids[0], "%s", p + 13);
-  pthread_mutex_unlock(&log_mu);
+  unlock();
 }
 
 /* the stand-in referee's hash (server/online/server/referees.go CountRef): FNV-1a of the last hash and the pads */
@@ -107,34 +141,43 @@ static void game_frame(Game *g) {
 
 static void start_server(const char *bin, const char *port, int tls) {
   char addr[64]; snprintf(addr, sizeof addr, "127.0.0.1:%s", port);
-  server = fork();
-  if (!server) {
-    if (tls) execl(bin, bin, "-addr", addr, "-test-referee-ticks", "200", "-tps", "20", "-cert", "/tmp/olwork/onet-cert.pem", "-key", "/tmp/olwork/onet-key.pem", (char *)NULL);
-    else execl(bin, bin, "-addr", addr, "-test-referee-ticks", "200", "-tps", "20", (char *)NULL);
-    _exit(127);
-  }
-  usleep(400 * 1000);
+  char *argv[16] = {(char *)bin, "-addr", addr, "-test-referee-ticks", "200", "-tps", "20", NULL};
+  if (tls) { argv[7] = "-cert"; argv[8] = cert; argv[9] = "-key"; argv[10] = key; argv[11] = NULL; }
+  server = spawn(argv);
+  CHECK(server);
+  msleep(tls ? 600 : 400);
 }
 
 static void run_frames(Game *g, int ng, int ms) {
   for (int t = 0; t < ms; t += 16) {
     for (int i = 0; i < ng; i++) { on_frame(g[i].net, g[i].ram, 8 << 20); game_frame(&g[i]); }
-    usleep(16 * 1000);
+    msleep(16);
   }
 }
 
 int main(int argc, char **argv) {
-  if (argc < 3) { fprintf(stderr, "usage: %s SERVER_BINARY PORT [wss]\n", argv[0]); return 2; }
+  if (argc < 3) { fprintf(stderr, "usage: %s SERVER_BINARY PORT [wss [DIR]]\n", argv[0]); return 2; }
   int tls = argc > 3 && !strcmp(argv[3], "wss");
+  /* its files (the install key, the certificate): DIR, else $TMPDIR / %TEMP%, else /tmp */
+  const char *base = argc > 4 ? argv[4] : getenv("TMPDIR") ? getenv("TMPDIR") : getenv("TEMP") ? getenv("TEMP") : "/tmp";
+  snprintf(dir, sizeof dir, "%s/onet-%s", base, argv[2]);
+  snprintf(cert, sizeof cert, "%s/cert.pem", dir); snprintf(key, sizeof key, "%s/key.pem", dir);
+  snprintf(saves, sizeof saves, "%s/saves", dir);
+  mk(dir); mk(saves);
+  lock_init();
   if (tls && !ows_has_tls()) { puts("online_net: this build has no TLS (HORIZON_ONLINE_TLS); wss skipped"); return 0; }
   char url[128]; snprintf(url, sizeof url, "%s://localhost:%s/ws", tls ? "wss" : "ws", argv[2]);
-  if (tls) CHECK(system("openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 1 -subj /CN=localhost "
-                        "-addext subjectAltName=DNS:localhost -keyout /tmp/olwork/onet-key.pem -out /tmp/olwork/onet-cert.pem 2>/dev/null") == 0);
+  if (tls) {
+    char cmd[1400];
+    snprintf(cmd, sizeof cmd, "openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 1 -subj /CN=localhost "
+             "-addext subjectAltName=DNS:localhost -keyout \"%s\" -out \"%s\"", key, cert);
+    CHECK(system(cmd) == 0);
+  }
 
   /* the install key: made once, the same afterwards */
-  CHECK(system("mkdir -p /tmp/olwork/onet-saves && rm -f /tmp/olwork/onet-saves/online.key") == 0);
+  char keyfile[520]; snprintf(keyfile, sizeof keyfile, "%s/online.key", saves); remove(keyfile);
   uint8_t k1[16], k2[16];
-  CHECK(on_load_key("/tmp/olwork/onet-saves", k1) == 0 && on_load_key("/tmp/olwork/onet-saves", k2) == 0 && !memcmp(k1, k2, 16));
+  CHECK(on_load_key(saves, k1) == 0 && on_load_key(saves, k2) == 0 && !memcmp(k1, k2, 16));
 
   /* a wrong certificate is refused (the server is not up yet: also the refused-connection path) */
   char err[200];
@@ -154,7 +197,7 @@ int main(int argc, char **argv) {
     g[i].mb = oq_at(g[i].ram, 8 << 20);
   }
   OnConfig ca = {0}; ca.url = url; ca.version = "dev"; ca.log = logline; ca.room = "new";
-  ca.ca_file = tls ? "/tmp/olwork/onet-cert.pem" : NULL;
+  ca.ca_file = tls ? cert : NULL;
   memcpy(ca.key, k1, 16);
   g[0].net = on_start(&ca);
   CHECK(g[0].net);
@@ -197,21 +240,20 @@ int main(int argc, char **argv) {
   CHECK(on_linked(g[0].net) && on_linked(g[1].net) && on_connects(g[0].net) >= 2 && on_connects(g[1].net) >= 3);
   run_frames(g, 2, 16);
   CHECK(g[0].mb->flags & OQ_HOST_LINK);
-  pthread_mutex_lock(&log_mu);
+  lock();
   int distinct = 0;
   for (int i = 0; i < nids; i++) { int seen = 0; for (int j = 0; j < i; j++) seen |= !strcmp(ids[i], ids[j]); distinct += !seen; }
   printf("  %d welcomes, %d distinct ids\n", nids, distinct);
   CHECK(nids >= 5 && distinct == 2);
-  pthread_mutex_unlock(&log_mu);
+  unlock();
 
   /* a state load brings back an old mailbox: the header is written again */
   g[0].mb->in_tail = 5000; on_frame(g[0].net, g[0].ram, 8 << 20); CHECK(oq_header_ok(g[0].mb));
   on_mailbox_reset(g[0].ram, 8 << 20); CHECK(oq_header_ok(g[0].mb) && g[0].mb->flags == 0);
 
   on_stop(g[0].net); on_stop(g[1].net);
-  kill(server, SIGTERM); waitpid(server, NULL, 0); server = 0;
+  stop(server, 0); server = 0;
   free(g[0].ram); free(g[1].ram);
   printf("online_net (%s): ok\n", tls ? "wss" : "ws");
   return 0;
 }
-#endif /* _WIN32 */
