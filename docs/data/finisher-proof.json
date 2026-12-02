@@ -1359,6 +1359,21 @@
    "finisher": 111,
    "trials": 1,
    "enemy_damage": 488
+  },
+  "478": {
+   "finisher": 79,
+   "trials": 1,
+   "enemy_damage": 433
+  },
+  "479": {
+   "finisher": 111,
+   "trials": 1,
+   "enemy_damage": 942
+  },
+  "480": {
+   "finisher": 62,
+   "trials": 1,
+   "enemy_damage": 2027
   }
  },
  "conditional": {
