@@ -1,0 +1,108 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Wed, 2 Dec 2026 15:58:35 +0000
+Subject: [PATCH] Online battles: the tile window moves to the arena before the
+ scroll does (its tiles read from the screen's TFS into VRAM), so the whole
+ arena is on screen
+
+---
+ src/btl/battle_main.c | 65 +++++++++++++++++++++++++++++++++++++++++--
+ 1 file changed, 62 insertions(+), 3 deletions(-)
+
+diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
+index 4c14050..66e3aa6 100644
+--- a/src/btl/battle_main.c
++++ b/src/btl/battle_main.c
+@@ -640,20 +640,70 @@ static void BTL_onlineStart(void)
+ }
+ 
+ #ifndef __wasm__
++#include <libcd.h>
++#include <dw/file.h>
++#include <dw/screen.h>
+ extern MATRIX GsWSMATRIX;
+ extern int16_t PLAYER_OFFSET_X;
+ extern int16_t PLAYER_OFFSET_Y;
+ extern DVECTOR MOD_CAM_SHIFT;
+ 
++extern int8_t PREV_TILE_X;
++extern int8_t PREV_TILE_Y;
++extern int8_t MAP_TILE_Y;
++extern int8_t MAP_FILE_EXT_TFS[];
++extern int8_t MOD_TFS_TILE_SEQ[35];
++void buildMapPath(char *out, char *name, int8_t *suffix, int32_t mapId);
++int32_t isFileReadQueueReading(void);
++#define OL_TILES ((uint8_t *)0x80740000) /* one row of the window read from the TFS (4 tiles, 66 KB; 8 MB only) */
++
++/* the tile window moved to (tx, ty) as the field would (modWideWindow), its tiles read from the screen's TFS into VRAM:
++ * the battle's load area holds the fight, so the stream's ring cannot; synchronous, once, before tick 1 */
++static void BTL_olWindow(int32_t tx, int32_t ty)
++{
++	char path[32];
++	RECT rect;
++	MapTileData *m;
++	int32_t row, i, n, base, first, last, s0, data, off;
++
++	if (tx == MAP_TILE_X && ty == MAP_TILE_Y) return;
++	buildMapPath(path, getScreenEntry(CURRENT_SCREEN)->filename, MAP_FILE_EXT_TFS, CURRENT_SCREEN);
++	if (isFileReadQueueReading()) while (CdReadSync(1, NULL) > 0);
++	readFileSectors(path, OL_TILES, 0, 1);
++	data = 8 + 512 * ((uint32_t *)OL_TILES)[1];
++	n = MAP_TILE_DATA.width > 3 ? 4 : MAP_TILE_DATA.width;
++	for (row = 0; row < 3 && ty + row < MAP_TILE_DATA.height; row++) {
++		base = tx + (ty + row) * MAP_TILE_DATA.width;
++		first = last = -1;
++		for (i = 0; i < n; i++) {
++			if (MOD_TFS_TILE_SEQ[base + i] < 0) continue;
++			if (first < 0) first = MOD_TFS_TILE_SEQ[base + i];
++			last = MOD_TFS_TILE_SEQ[base + i];
++		}
++		s0 = (data + first * 0x4004 + 4) >> 11;
++		if (first >= 0) readFileSectors(path, OL_TILES, s0, ((data + last * 0x4004 + 0x4004 + 0x7FF) >> 11) - s0);
++		for (i = 0; i < n; i++) {
++			m = &MAP_TILE_DATA.tiles[base + i];
++			setRECT(&rect, m->texU, m->texV, 64, 128);
++			off = data + MOD_TFS_TILE_SEQ[base + i] * 0x4004 + 4 - (s0 << 11);
++			if (m->tileId == -1 || MOD_TFS_TILE_SEQ[base + i] < 0) ClearImage(&rect, 0, 0, 0);
++			else LoadImage(&rect, (u_long *)(OL_TILES + off));
++			DrawSync(0);
++		}
++	}
++	MAP_TILE_X = PREV_TILE_X = tx;
++	MAP_TILE_Y = PREV_TILE_Y = ty;
++}
++
+ /* the scroll follows the tamer from 'from' to its place behind this client's fighter (the match's place can be away
+- * from where the wild encounter began), as far as the tile window VRAM holds goes: no tile loads in a battle (render
+- * only, as modCamBattleStep: the fight never reads the scroll) */
++ * from where the wild encounter began): the tile window moves there first (BTL_olWindow), then the scroll goes as far
++ * as the window goes (render only, as modCamBattleStep: the fight never reads the scroll) */
+ static void BTL_olScroll(VECTOR *from)
+ {
+ 	SVECTOR p[2];
+ 	SVECTOR s[2];
+ 	VECTOR *t = &ENTITY_TABLE[0]->posData->location;
+-	int32_t a, d, r, old, lo, hi, lim, size;
++	int32_t a, d, r, old, lo, hi, lim, size, w[2];
+ 	int16_t *cam;
+ 
+ 	p[0].vx = from->vx;
+@@ -669,6 +719,15 @@ static void BTL_olScroll(VECTOR *from)
+ 		gte_rtps();
+ 		gte_stsxy(&s[a]);
+ 	}
++	for (a = 0; !MOD_WIDE_W && a < 2; a++) { /* the window the wanted view needs (the wide view holds every tile) */
++		lim = (a ? MAP_TILE_DATA.height * 128 - 240 : MAP_TILE_DATA.width * 128 - MOD_SCREEN_W);
++		d = (a ? MAP_TILE_DATA.cameraY + s[1].vy - s[0].vy : MAP_TILE_DATA.cameraX + s[1].vx - s[0].vx);
++		d = d > lim ? lim : d;
++		d = d < 0 ? 0 : d >> 7;
++		lim = (a ? MAP_TILE_DATA.height - 3 : MAP_TILE_DATA.width - 4);
++		w[a] = d > lim ? (lim < 0 ? 0 : lim) : d;
++	}
++	if (!MOD_WIDE_W) BTL_olWindow(w[0], w[1]);
+ 	for (a = 0; a < 2; a++) {
+ 		cam = a ? &MAP_TILE_DATA.cameraY : &MAP_TILE_DATA.cameraX;
+ 		size = a ? 240 : MOD_SCREEN_W;
+-- 
+2.55.0
+
