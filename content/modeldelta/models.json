@@ -904,9 +904,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/211-MetalSeadramon.MMD.mdelta",
-        "delta_sha256": "a8c89d72e9039b8175653f0a58ff06f94eb0d5e88fad455eb1545cbe893384f4",
-        "sha256": "9362cbe5a2750a711021fe5142ac5881943e4e505756ada908ecef34f2a60ac5",
-        "size": 91038
+        "delta_sha256": "0a323da304c8bf836a328af4b2df09babbd169ec450b85d1c32116e756e25c9a",
+        "sha256": "4d9d93bf67319f3a9de8ae0732a6dda6cefab54924c17e561d77aaf916f2eb1f",
+        "size": 90468
       },
       "tim": {
         "sources": [
