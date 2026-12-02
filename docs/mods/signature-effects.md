@@ -1,7 +1,7 @@
 # Signature effects
 
 A species can play an effect of its own for one of its techniques, while every other Digimon that knows the
-technique keeps the shared effect. Every imported species plays one for its finisher (179 of them), written for
+technique keeps the shared effect. Every imported species plays one for its finisher (182 of them), written for
 this game: they are listed in [authored finishers](#authored-finishers) below. Their names and designs come from
 the signature attacks of the games the species come from, listed in
 [the signature attacks](../reference/signature-attacks.md).
@@ -37,7 +37,7 @@ the signature attacks of the games the species come from, listed in
 
 ## Authored finishers
 
-All 179 imported species play a finisher effect written here from nothing: its pictures are painted by the code,
+All 182 imported species play a finisher effect written here from nothing: its pictures are painted by the code,
 and its script, its flight and its hit are its own, so the finisher behaves as its design says (a shot that can be
 dodged, a rain on a spot, a blast that reaches every enemy). They are written with the same kit as the new
 technique rows ([the technique rows](technique-rows.md)), in `tools/technique_effects/finishers.py` (ten

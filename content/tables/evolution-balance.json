@@ -1184,6 +1184,54 @@
         "birth_weight": 30
       },
       "drop": {"item": "sm.recovery", "percent": 10}
+    },
+    "478": {
+      "level": "mega",
+      "training_type": "offense-speed",
+      "peers": [26, 41, 42, 61],
+      "gains": {"hp": 8000, "mp": 7000, "offense": 800, "defense": 800, "speed": 700, "brains": 700},
+      "wild": {"hp": 4158, "mp": 4172, "off": 553, "def": 476, "speed": 413, "brain": 420, "bits": 2100},
+      "raise": {
+        "energy_max": 80,
+        "energy_fed": 45,
+        "energy_per_hour": 11,
+        "poop_timer_10min": 36,
+        "poop_size": 15,
+        "birth_weight": 50
+      },
+      "drop": {"item": "Restore", "percent": 20}
+    },
+    "479": {
+      "level": "mega",
+      "training_type": "mp-brains",
+      "peers": [28, 40, 55, 59],
+      "gains": {"hp": 8000, "mp": 7000, "offense": 800, "defense": 800, "speed": 700, "brains": 700},
+      "wild": {"hp": 4158, "mp": 4172, "off": 553, "def": 476, "speed": 413, "brain": 420, "bits": 2100},
+      "raise": {
+        "energy_max": 80,
+        "energy_fed": 42,
+        "energy_per_hour": 8,
+        "poop_timer_10min": 36,
+        "poop_size": 12,
+        "birth_weight": 30
+      },
+      "drop": {"item": "sm.recovery", "percent": 10}
+    },
+    "480": {
+      "level": "mega",
+      "training_type": "even",
+      "peers": [12, 13, 54, 56, 62],
+      "gains": {"hp": 8000, "mp": 7000, "offense": 800, "defense": 800, "speed": 700, "brains": 700},
+      "wild": {"hp": 4326, "mp": 4214, "off": 581, "def": 476, "speed": 406, "brain": 420, "bits": 2100},
+      "raise": {
+        "energy_max": 80,
+        "energy_fed": 30,
+        "energy_per_hour": 6,
+        "poop_timer_10min": 36,
+        "poop_size": 10,
+        "birth_weight": 20
+      },
+      "drop": {"item": "Medium MP", "percent": 30}
     }
   }
 }

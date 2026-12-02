@@ -16,14 +16,14 @@
     "Megaton Punch",
     "Buster Dive",
     "Tremar",
-    "Power Crane",
-    "Delete Program",
-    "Pulse Laser",
-    "Reverse Prog",
-    "Metal Sprinter",
-    "All Range Beam",
-    "DG Dimension",
-    "Full Potential",
+    "Dark Bolt",
+    "Black Gate",
+    "Prominence Beam",
+    "Magma Bomb",
+    "Venom Mist",
+    "Red Inferno",
+    "Abyss Requiem",
+    "War Cry",
     "Giga Scissor Claw"
   ],
   "drop": {
@@ -198,11 +198,11 @@
     ]
   ],
   "wild": {
-    "hp": 4326,
-    "mp": 4214,
-    "off": 581,
+    "hp": 4158,
+    "mp": 4172,
+    "off": 553,
     "def": 476,
-    "speed": 406,
+    "speed": 413,
     "brain": 420,
     "bits": 2100
   },
@@ -224,7 +224,7 @@
     "favorite_food": "Super veggy",
     "sleep_cycle": "22:00-07:00",
     "favored_region": 3,
-    "training_type": "even",
+    "training_type": "offense-speed",
     "birth_weight": 50,
     "status_screen_position": [
       -2315,
