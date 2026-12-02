@@ -27,7 +27,7 @@ from dws.py.lower import escape_problems, font_problems, literal_escapes, resolv
 from tools.localize.executable.bank import exe_bank, FORMAT, encoded_len, list_width, VERBATIM
 from tools.fontgen import text_width
 from tools.localize.places import problems as place_problems
-from tools.localize.ui import field_problems, confirmation_problems, pack_head_problems
+from tools.localize.ui import field_problems, confirmation_problems, pack_head_problems, regional_audit
 
 from tools.languages import CODES as LANGUAGES
 FONTS = ('b', 'original')
@@ -622,6 +622,12 @@ def audit(languages=LANGUAGES, fonts=FONTS, root=ROOT):
     finally:
         BE.FONT.clear()
         BE.FONT.update(previous)
+    if root == ROOT:
+        # the European and Japanese base discs draw their own glyphs in the cropped fields (tools/font/regional-ink.json)
+        ui_fonts = {'b': ('b',), 'original': ('original', 'classic')}
+        for e in regional_audit(languages, [u for f in fonts for u in ui_fonts.get(f, ())]):
+            issue(e['language'], e['font'], root / 'text' / ('ours' if e['language'] == 'en' else e['language']) / 'names.json',
+                  e['key'], f"with the {e['base']} base disc's font: {e['why']}")
     return dict(errors=errors, notes=notes, entries=dict(counts), widest=widest)
 
 

@@ -3,7 +3,8 @@ import unittest
 import json
 from pathlib import Path
 
-from tools.localize.ui import audit, bounds, fitted_width, name_problems, tab_problems, field_problems, confirmation_problems, answer_problems, pack_head_problems
+from tools import fontgen
+from tools.localize.ui import audit, bounds, fitted_width, name_problems, tab_problems, field_problems, confirmation_problems, answer_problems, pack_head_problems, measure_string2, row_fit, regional_audit, glyphs
 
 
 class CroppedUI(unittest.TestCase):
@@ -69,6 +70,31 @@ class CroppedUI(unittest.TestCase):
     def test_shop_item_limit_is_narrower_than_inventory(self):
         self.assertTrue(field_problems('main.ITEM_NAMES.123', 'Chave da geladeira', 'b', 'pt-br'))
         self.assertFalse(field_problems('main.ITEM_NAMES.123', 'Chave geladeira', 'b', 'pt-br'))
+
+    def test_item_row_is_measured_as_drawstring2_draws_it(self):
+        # font.c textFitCode: drawString2 draws a fitting name with 8-px spaces in the original font, not the glyph's 4
+        for text, language, limit in (('Metal Banana', 'en', 96), ('Filet de boeuf', 'fr', 96), ('Bola de plata', 'es', 93)):
+            self.assertLessEqual(fitted_width(text, 'original', language), limit)
+            self.assertGreater(measure_string2(text, 'original', language), limit)
+            mode, width = row_fit(text, 'original', language, limit)
+            self.assertIn(mode, ('tight', 'condensed'))
+            self.assertLessEqual(width, limit)
+        # no space, no difference: a fitting name stays plain; New draws every name as it is
+        self.assertEqual(row_fit('Meat', 'original', 'en', 93)[0], 'plain')
+        self.assertEqual(row_fit('Metal Banana', 'b', 'en', 96)[0], 'plain')
+
+    def test_shipped_fields_fit_with_every_base_disc_font(self):
+        self.assertEqual(fontgen.regional_bases(), {'eu': 0, 'jp': 1})
+        self.assertEqual(regional_audit(), [])
+        # the European discs' wider lowercase: a name that fits on the USA font can be too wide on theirs
+        fontgen.use_region('eu')
+        try:
+            glyphs.cache_clear()
+            self.assertEqual(row_fit('Lunettes de soleil', 'original', 'fr', 93), ('condensed', 95))
+        finally:
+            fontgen.use_region(None)
+            glyphs.cache_clear()
+        self.assertEqual(row_fit('Lunettes de soleil', 'original', 'fr', 93), ('condensed', 91))
 
 
 if __name__ == '__main__':
