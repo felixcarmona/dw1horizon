@@ -39,7 +39,7 @@ func main() {
 	flag.StringVar(&o.WS.RealIPHeader, "real-ip-header", "", "behind your own reverse proxy: the header carrying the client's address (X-Real-IP)")
 	tps := flag.Int("tps", 20, "ticks per second of a match")
 	testTicks := flag.Int("test-referee-ticks", 0, "use a stand-in referee whose fight ends after N ticks (tests, staging without the module)")
-	refDir := flag.String("referee-dir", "", "folder with b2p.wasm (the combat module), arena-HASH.img start states (one per arena) and b2p.img (any arena: load tests)")
+	refDir := flag.String("referee-dir", "", "folder with b2p.wasm (the combat module), arena-HASH.img start states (one per arena), kit-KEY.img (one per screen, species and techniques) and b2p.img (any arena: load tests)")
 	refLoop := flag.Bool("referee-loop", false, "with -referee-dir: start the fight again when it ends (load tests)")
 	flag.Parse()
 

@@ -797,7 +797,10 @@ Not done: the camera's tamer and which model the camera follows stay fighter 0's
 **Version gate.** The game's `TReady` carries the battle stamp, a CRC of the battle code's C sources and headers
 made by the Makefile (`online_stamp.h`, the same in all 9 language trees); the module returns the same value
 (`BTL_onlineStamp`, `referee.Stamp`). The server logs its referee's stamp at start and ends a match whose game sends
-another (or none) at once, `TResult` 255 reason 4. `DEPLOY.md`, "Version gate".
+another (or none) at once, `TResult` 255 reason 4. `DEPLOY.md`, "Version gate". Shown live (below): the rebuilt
+games sent `TReady` with stamp 2174627209 and the server with the matching module played the fight; the same run
+against the module of the build before (stamp 1092708250) ended at the first `TReady`: `0 ticks, winner 255 reason 4`
+to both games.
 
 **Kits: one image for every fight with the same screen, species and techniques.** The referee no longer needs an
 image of the very fight. `kit-KEY.img` (KEY = `referee.KitKey`: FNV-1a of the screen and both fighters' species and
@@ -815,7 +818,8 @@ adapters). The server takes `arena-HASH.img` first, else the kit.
 | jungle (11) | Agumon vs Aruraumon | its own limit run, A | its own run | 300 ticks identical, `end 300 winner 0 reason 3` |
 | jungle (11) | Agumon vs Aruraumon | the same kit | varied match (39 bytes differ), A | 300 ticks identical, same `TEnd`; without `Setup` tick 0 differs |
 
-So two species pairs on two arenas. Still not `TMatchStart` alone: one kit per screen, species pair and technique
+So two species pairs on two arenas. The screen 11 rows ran on the disc and module before the commands refactor
+(same fight code); after the rebuild only the forest was run again (its own run, the varied pair, and live below). Still not `TMatchStart` alone: one kit per screen, species pair and technique
 set has to be made by a tool run (`online_battle.py pair --ram0 --screen S --species N`, then `snapshot_symbols.py`
 and `online_image.mjs`), about 0.95 MB gzipped each. A whole-roster table is screens x species^2 x technique sets; the
 next step would be one kit per screen with the species' files loaded by the module (2.5, "what is missing").

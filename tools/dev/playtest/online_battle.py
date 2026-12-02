@@ -639,7 +639,7 @@ def live(a):
                       result=[l[7:] for l in lines if l.startswith('server result')],
                       desync=[l[7:] for l in lines if l.startswith('server desync')],
                       start=[l[7:] for l in lines if l.startswith('server matchstart')],
-                      ready=sum(1 for l in lines if l == 'game ready'))
+                      ready=[l[11:] for l in lines if l.startswith('game ready')])
     ha, hb = (out / 'A/hashes.txt').read_text().splitlines(), (out / 'B/hashes.txt').read_text().splitlines()
     first = next((i for i, (x, y) in enumerate(zip(ha, hb)) if x != y), None)
     stats = [l for l in (out / 'server.log').read_text().splitlines() if ' match ' in l]
