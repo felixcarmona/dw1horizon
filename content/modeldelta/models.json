@@ -5354,9 +5354,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/479-ChaosSeadramon.MMD.mdelta",
-        "delta_sha256": "cb12d19f53bbf830f1cf14bd9794657cd2cf01c692abb9d0dae295fa0aeb5ca5",
-        "sha256": "33b63382b7ecec0631b787ab0abd716f5a1e41a0a42adf755919460b4b03fb8f",
-        "size": 81688
+        "delta_sha256": "987a95436467c326b1413e45b40a2c670174995ca008759fe73a8acb29f1bd52",
+        "sha256": "4e53021355df64a812c06192f2c189448087f92d762fcaa870901094a2baf8c8",
+        "size": 81618
       },
       "tim": {
         "sources": [
