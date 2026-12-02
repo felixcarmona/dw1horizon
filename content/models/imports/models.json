@@ -64,7 +64,7 @@
  "244": {"movement_sound": 12, "model": "244-SuperStarmon.MMD", "aliases_applied": true},
  "245": {"model": "245-Piedmon.MMD", "aliases_applied": true},
  "246": {"model": "246-Infermon.MMD", "aliases_applied": true},
- "247": {"model": "247-Kokuwamon.MMD", "aliases_applied": true, "field_overlay": "kokuwamon-rolling-boots"},
+ "247": {"movement_sound": 12, "model": "247-Kokuwamon.MMD", "aliases_applied": true, "field_overlay": "kokuwamon-rolling-boots"},
  "248": {"model": "248-MarineAngemon.MMD", "aliases_applied": true, "texture": "248-MarineAngemon.TIM", "technique_aliases": {"Grand Cross": "Buster Dive"}},
  "249": {"model": "249-Quetzalmon.MMD", "aliases_applied": true, "texture": "249-Quetzalmon.TIM", "field_overlay": "quetzalmon-flight"},
  "250": {"model": "250-Shadramon.MMD", "aliases_applied": true},
