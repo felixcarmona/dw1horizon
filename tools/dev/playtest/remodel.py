@@ -39,13 +39,17 @@ def stats(e):
 
 
 def settle(e):
-    """the evolution scene plays to its end: the evolving state clears its target, then the tamer has control again"""
-    for _ in range(120):
+    """the evolution scene plays to its end: the evolving state clears its target, then the tamer has control again.
+    An ordinary evolution can stop on "Your Tamer Level went up!!!", which waits for CONFIRM"""
+    for second in range(240):
         e.wait(1)
         if e.peek('EVOLUTION_TARGET', 'h') == -1:
             break
+        if second >= 45:
+            e.press('CONFIRM', 8)
     else:
-        raise AssertionError('the evolution did not end')
+        raise AssertionError('the evolution did not end: target %d, species %d, partner state %d' % (
+            e.peek('EVOLUTION_TARGET', 'h'), e.peek('PARTNER_ENTITY', 'i'), e.peek('PARTNER_ENTITY+0x7C', 'b')))
     to_control(e, 90)
 
 
@@ -77,7 +81,7 @@ def main():
         e.wait(5); assert e.in_control()
         e.poke('MOD_OPT_NEW_DIGIMON', struct.pack('<i', 1))
         e.run('save', str(out / 'start.state'))
-        for case in a.cases.split(','):
+        for case in filter(None, a.cases.split(',')):
             start, target = map(int, case.split(':'))
             e.run('load', str(out / 'start.state')); e.run('lua', 'PCSX.resumeEmulator()'); e.wait(1)
             evolve(e, start)
@@ -106,9 +110,11 @@ def main():
             print(json.dumps(row), flush=True)
         # the gains are back for the next evolution: the same remodelled partner, forced into an Ultimate the usual way
         e.run('load', str(out / 'start.state')); e.run('lua', 'PCSX.resumeEmulator()'); e.wait(1)
+        e.gs('set', 'hour=10', 'minute=0')
         evolve(e, 58); set_stats(e, 300); e.poke(LINE_REWOUND, b'\0'); e.wait(1)
         assert ask(e, 16, 243, 1) == 1
         settle(e)
+        e.gs('set', 'hour=10', 'minute=0'); e.wait(2)      # (awake: a partner that falls asleep leaves the scene)
         before = stats(e)
         assert ask(e, 15, 90, 1) == 1
         settle(e)
