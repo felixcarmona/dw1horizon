@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Wed, 2 Dec 2026 22:50:36 +0000
+Subject: [PATCH] Field NPCs of the Chaos Generals are Machinedramon with NEW
+ DIGIMON off
+
+---
+ src/main/mod_species.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/src/main/mod_species.c b/src/main/mod_species.c
+index f31f2094..8b4f4ce7 100644
+--- a/src/main/mod_species.c
++++ b/src/main/mod_species.c
+@@ -1019,6 +1019,8 @@ int32_t npcSpeciesType(int32_t type, int32_t reverse)
+         {123, 466}, {124, 467}, {126, 468}
+     };
+     int32_t i;
++    /* MOD (Chaos Generals): with NEW DIGIMON off the three rematch bosses are the original Machinedramon */
++    if (!MOD_OPT_NEW_DIGIMON && type >= 478 && type <= 480) return 115;
+     if (!reverse && GAME_STATE != 0) return type;
+     for (i = 0; i < 7; i++) {
+         if (twins[i][reverse != 0] == type) return twins[i][reverse == 0];
+-- 
+2.55.0
+

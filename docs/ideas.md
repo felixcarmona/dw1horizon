@@ -72,7 +72,7 @@ against, leave this list.
 | Lock evolutions (as in Next Order) to steer a raise toward a chosen Digimon, or choose when several evolutions qualify at once | 🎭 ⚖️ | Helps completing the roster; must not bypass requirements. Two players asked. |
 | Jogress (DNA) evolutions: ExVeemon + Stingmon, WarGreymon + MetalGarurumon, and a three-way one with a quest NPC | 🆕 | Needs two partners or a stored partner; depends on the two-Digimon idea. |
 | UlforceVeedramon | 🆕 | Needs a source model and a place in the evolution tree. |
-| After Analogman, rematches with World 2's Chaos Generals (ChaosGreymon, ChaosSeadramon, ChaosPiedmon...) instead of Machinedramon | 🆕 | Needs their models from Digimon World 2 and new battle scripts. |
+| After Analogman, rematches with World 2's Chaos Generals (ChaosGreymon, ChaosSeadramon, ChaosPiedmon...) instead of Machinedramon | ✅ | Done: the three stations hold the Chaos Generals; with NEW DIGIMON off they stay Machinedramon. |
 | The Agunimon/Flamemon line up to EmperorGreymon (models from Rumble Arena 2 and DW3) | 🆕 | Rumble Arena 2 is a GameCube/PS2 game: its models would need a new importer. |
 | Recolor evolutions only at the same level (a recolor should never be a higher stage) | 🎭 | Affects many current routes in the evolution tree. |
 | Modern Digimon (Jesmon, Dorugoramon, BlitzGreymon) and NoblePumpkinmon | 🆕 | No PS1 models; would have to be modelled from scratch. |
