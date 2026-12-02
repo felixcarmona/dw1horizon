@@ -504,7 +504,7 @@
         50,
         41
       ],
-      "was": 0,
+      "was": 128,
       "value": 128,
       "reason": "north-stair-left-wall"
     },
@@ -540,7 +540,7 @@
         50,
         42
       ],
-      "was": 0,
+      "was": 128,
       "value": 128,
       "reason": "north-stair-left-wall"
     },
@@ -576,7 +576,7 @@
         50,
         43
       ],
-      "was": 0,
+      "was": 128,
       "value": 128,
       "reason": "north-stair-left-wall"
     },
