@@ -731,3 +731,31 @@ other program are exact. Shakkoumon and Magnadramon still use the glide overlay.
 Check with `python3 tools/models/edit.py check 211 --species-pins` and
 `DW_SPECIES_REPAIR_FIXTURES=DIR python3 -m unittest tools.test_metal_seadramon_swim`
 (DIR holds the pre-overlay `211-MetalSeadramon.MMD` that `edit.py get 211` writes).
+
+## MetalSeadramon: sleep, ice techniques and training
+
+A player reported that MetalSeadramon pulled its head into its body when it slept, that its attack training looked
+strange and that the Ice Needle and Ice Statue poses bent backwards. The sleep (slot 9) and the clip of Ocean Fury
+(0x3D), which offense training also plays, were the import's bird donor's: a head tucked back under a wing, and a
+take-off that flew out of frame and flipped over. Giga Freeze (0x2F), Ice Statue (0x30) and Hydro Cannon (0x32, the
+slot Ice Needle had) played the source game's rear-up strike, which throws the head back over the tail before it strikes (the jaw goes about 150 units behind the
+hips).
+
+`tools/models/field_animations/metal_seadramon_care.py` runs on the import before the swim overlay (whose source pin
+is its output) and changes only those five slots:
+
+- Sleep, 76 ticks, after native Seadramon's: a stretch and a yawn (the jaw opens 30 degrees, the head lifts), then
+  the neck bends forward bone after bone while the head counter-turns to stay level, until the head rests on the
+  floor in front and the body lies along it; the tail settles a beat later with a slight curl, and a slow breath
+  fades out before the clip ends (its last pose is held). The lowest point comes down from the idle's hover (75
+  units) to the floor and never goes under it. The import's cue stays at the yawn.
+- Giga Freeze, Ice Statue and Hydro Cannon play the source's low breath, Aurora Freeze's clip (head forward, mouth open), with
+  their own cues scaled to its 74 ticks.
+- Ocean Fury and training: the breath's first dip (ticks 0-18: the head goes down and forward while the tail rises),
+  then an eased return to the first pose, 23 ticks as native Seadramon's training clip; `partner.training.hit_tick`
+  is 9, the head's lowest and furthest point.
+
+The other techniques keep the source's rear-up strike (Water Blit, Sea Crush, the Machine techniques and Mail
+Strome). Store with `tools/models/edit.py put 211 AFTER.MMD` and move the source pins in
+`metal_seadramon.py` and `gliding.py` to the output. Check with
+`DW_SPECIES_REPAIR_FIXTURES=DIR python3 -m unittest tools.test_metal_seadramon_care`.

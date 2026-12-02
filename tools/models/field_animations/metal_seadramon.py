@@ -22,7 +22,7 @@ import motionstorage
 import retarget
 from motiondiscidentity import changed_programs
 
-SOURCE = '9362cbe5a2750a711021fe5142ac5881943e4e505756ada908ecef34f2a60ac5'
+SOURCE = '4d9d93bf67319f3a9de8ae0732a6dda6cefab54924c17e561d77aaf916f2eb1f'
 TYPE = 211
 BONES = 18
 HIPS = 1
