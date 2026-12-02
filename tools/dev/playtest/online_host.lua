@@ -42,14 +42,16 @@ end
 
 local function u32(f, i) return ((f[i] * 256 + f[i + 1]) * 256 + f[i + 2]) * 256 + f[i + 3] end
 
--- the default schedules (the pad words of PadRead: TRIANGLE 0x10, CIRCLE 0x20, CROSS 0x40, SQUARE 0x80,
--- RIGHT 0x2000, LEFT 0x8000). Fighter 0 is the local tamer: it moves the command cursor, confirms (CIRCLE: the test
--- card has Circle confirm) and asks for the finisher.
--- Fighter 1 is the remote Digimon: one of its three techniques for 10 ticks out of 40, the finisher now and then.
+-- the default schedules (the pad words of PadRead: TRIANGLE 0x10, CIRCLE 0x20, CROSS 0x40, SQUARE 0x80, RIGHT
+-- 0x2000, LEFT 0x8000). Each fighter obeys its own pad: TRIANGLE, CIRCLE, CROSS its techniques 1-3, SQUARE its
+-- finisher once the gauge is full. Fighter 0: one technique for 12 ticks out of 50, the finisher now and then, and
+-- d-pad presses (no menu takes them: they must change nothing). Fighter 1: one technique for 10 ticks out of 40.
 local function padsFor(tick)
   local a, b = 0, 0
   if tick % 20 < 2 then a = a + 0x80 end
-  if tick % 90 == 30 then a = a + 0x2000 elseif tick % 90 == 45 then a = a + 0x20 elseif tick % 90 == 60 then a = a + 0x8000 end
+  if tick % 50 < 12 then a = a + ({ 0x40, 0x10, 0x20 })[math.floor(tick / 50) % 3 + 1] end
+  if tick % 90 == 30 then a = a + 0x2000 elseif tick % 90 == 60 then a = a + 0x8000 end
+  if OH.idleLocal then a = 0 end
   local k = math.floor(tick / 40) % 3
   if tick % 40 < 10 then b = b + ({ 0x10, 0x20, 0x40 })[k + 1] end
   if tick % 25 < 2 then b = b + 0x80 end
@@ -66,6 +68,33 @@ if OH.keep ~= true or r32(MB) ~= MAGIC then
   w32(MB + 4, 1)
   w32(MB, MAGIC)
 end
+-- countRand (the emulator started with -interpreter -debugger): every call of the BIOS's rand (A0 table, function
+-- 0x2F), online (the game's flag set) or not. The online fight must make none: its rand is the session's
+if OH.countRand and OH.randBp == nil then
+  OH.randOn, OH.randOff, OH.randFrom = 0, 0, {}
+  local function seen()
+    local r = PCSX.getRegisters()
+    if r.GPR.n.t1 == 0x2F then
+      if bit.band(r32(MB + 8), 1) ~= 0 then
+        OH.randOn = OH.randOn + 1
+        local ra = string.format('%08x', r.GPR.n.ra)
+        OH.randFrom[ra] = (OH.randFrom[ra] or 0) + 1 -- who called it
+        if OH.randStub and bit.rshift(r32(OH.randStub), 26) == 2 then OH.randHooked = (OH.randHooked or 0) + 1 end
+      else OH.randOff = OH.randOff + 1 end
+    end
+  end
+  OH.randBp = { PCSX.addBreakpoint(0xA0, 'Exec', 4, 'oh-rand', seen), PCSX.addBreakpoint(0x800000A0, 'Exec', 4, 'oh-rand-k0', seen) }
+end
+-- traceRand = {from, to}: every call of the game's rand while the last hash is in [from, to], with its caller (and the
+-- caller's caller through randomLimit's frame)
+if OH.traceRand and OH.randStub and OH.traceBp == nil then
+  OH.traceBp = PCSX.addBreakpoint(0x80000000 + OH.randStub, 'Exec', 4, 'oh-rand-trace', function()
+    if OH.lastHash < OH.traceRand[1] or OH.lastHash > OH.traceRand[2] or not OH.sawZero then return end
+    local r = PCSX.getRegisters()
+    local sp = bit.band(r.GPR.n.sp, 0x1FFFFF)
+    OH.log[#OH.log + 1] = string.format('rand after %d ra %08x up %08x', OH.lastHash, r.GPR.n.ra, r32(sp + 0x14))
+  end)
+end
 OH.listener = PCSX.Events.createEventListener('GPU::Vsync', function()
   OH.n = OH.n + 1
   if r32(MB) ~= MAGIC or r32(MB + 4) ~= 1 then return end
@@ -80,6 +109,9 @@ OH.listener = PCSX.Events.createEventListener('GPU::Vsync', function()
       OH.lastHash = t; OH.hashes = OH.hashes + 1
       if t == 0 then OH.sawZero = true end
       OH.log[#OH.log + 1] = string.format('hash %d %08x', t, h)
+    elseif f[1] == 1 and f[2] == 9 and #f >= 10 then
+      OH.log[#OH.log + 1] = string.format('end %d winner %d reason %d', u32(f, 5), f[9], f[10])
+      OH.endFrame = OH.log[#OH.log]
     elseif f[1] == 1 and f[2] == 6 and #f >= 8 then
       OH.orders = OH.orders + 1
       OH.log[#OH.log + 1] = string.format('order v%d %08x', OH.n, u32(f, 5))
@@ -93,12 +125,17 @@ OH.listener = PCSX.Events.createEventListener('GPU::Vsync', function()
     OH.log[#OH.log + 1] = 'ended v' .. OH.n .. ' last tick sent ' .. (OH.next - 1)
   end
   if OH.armed and not OH.started then
-    local s = be32(OH.seed)
-    if push({ 1, 70, 0, 0, OH.me, 2, 20, s[1], s[2], s[3], s[4] }) then OH.started = true end
+    -- version 2 (101 bytes): me, fighters, tps, seed, tick limit, screen, the arena's half sizes, then both fighters
+    -- (the plan's section on it); OH.match is the frame from the driver, with 'me' and the seed put in here
+    local s, f = be32(OH.seed), {}
+    for i = 1, #OH.match do f[i] = OH.match[i] end
+    f[5] = OH.me
+    f[8], f[9], f[10], f[11] = s[1], s[2], s[3], s[4]
+    if push(f) then OH.started = true end
   end
   if online and OH.resultAt and OH.lastHash >= OH.resultAt and not OH.resultSent then
     -- the match is over for the server: the game hands the fight back to the AI and the real pad
-    if push({ 1, 73, 0, 0 }) then OH.resultSent = true; OH.log[#OH.log + 1] = 'result sent after hash ' .. OH.lastHash end
+    if push({ 1, 73, 0, 0, 255, 1 }) then OH.resultSent = true; OH.log[#OH.log + 1] = 'result sent after hash ' .. OH.lastHash end
   end
   if not online or OH.ended or OH.hold or OH.link == false then return end -- no link, no ticks
   if OH.next == 1 and OH.lastHash == 0 and not OH.sawZero then return end -- tick 1 only after the game's tick 0 hash

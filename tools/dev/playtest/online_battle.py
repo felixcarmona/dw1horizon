@@ -14,6 +14,7 @@ the AI. Each variant's THash frames (tick, hash of the combat state) go to OUT/h
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 import shutil
 import struct
@@ -64,6 +65,10 @@ def status(e):
                             'tostring(OH.sawZero == true))'))
 
 
+def lua_bytes(hexstr):
+    return '{' + ','.join(str(b) for b in bytes.fromhex(hexstr)) + '}'
+
+
 def host_log(e):
     return e.lua('return table.concat(OH.log, "\\n")')
 
@@ -82,7 +87,8 @@ def to_online_start(e, a, out, result):
          'partner.stats.currentHP=1500', 'partner.stats.currentMP=1500', 'partner.stats.off=150',
          'partner.stats.def=150', 'partner.stats.speed=150', 'partner.stats.brain=150')
     assert e.warp(0), 'screen 0 did not load'
-    print(host(e, me=0, seed=a.seed, maxTicks=a.ticks), flush=True)
+    result['match'] = match_frame(e, e.ram(), a).hex()
+    print(host(e, me=0, seed=a.seed, maxTicks=a.ticks, match=lua_bytes(result['match'])), flush=True)
     result['mailbox'] = e.ram()[0x700000:0x70000c].hex()
     assert result['mailbox'].startswith('485a4f4e01000000'), 'the host did not write the mailbox header'
     e.lua('OH.armed=true; OH.hold=true')  # no TTick yet: the state is saved with the game waiting for tick 1
@@ -117,11 +123,11 @@ VARIANTS = {
     # liftMax 1): a different camera in the fight
     'camera': dict(poke=('MOD_CAM_CFG', struct.pack('<3h', 0, 100, 1))),
     # the remote fighter's pad words are all 0: with the AI replaced it never uses a technique, so the partner's HP
-    # stays full; after 600 ticks a TResult hands the fight back to the AI, which must finish it
+    # stays full; after 600 ticks a TResult ends the fight (the field, no win, no loss)
     'idle': dict(idleRemote=True, resultAt=600),
     # the real pad pressed through the fight (commands, item menu, pause, battle speed): it must only go out as TOrder
     'press': dict(press=['CROSS', 'TRIANGLE', 'START', 'R2', 'CIRCLE', 'SQUARE', 'R1', 'LEFT']),
-    # the host link drops after 100 ticks: 600 refreshes later the game hands the fight back to the AI
+    # the host link drops after 100 ticks: 600 refreshes later the game ends the fight (TEnd reason 2, disconnect)
     'unlink': dict(unlink=True),
 }
 
@@ -132,6 +138,7 @@ def variant(e, a, out, name, result):
     stop_host(e)  # no Lua listener while a state loads
     e.run('load', str(out / 'online.state'))
     host(e, me=0, seed=a.seed, maxTicks=a.ticks, jitter=v.get('jitter', False), sawZero=True, keep=True,
+         match=lua_bytes(result.get("match", "")),
          idleRemote=v.get('idleRemote', False), **({'resultAt': v['resultAt']} if 'resultAt' in v else {}))
     row = dict(name=name)
     if 'poke' in v:
@@ -271,6 +278,206 @@ def offline(a):
     assert row['battle'] and row['free_after'] and row['partner_wins_delta'] == 1, row
 
 
+# ---- two clients, one match: the same TMatchStart and TTick stream, everything else per client different
+
+def fighter_rec(ram, entity, place, discipline, team):
+    """One fighter of TMatchStart v2 (40 bytes, big-endian): species, place, stats and techniques from a
+    DigimonEntity in RAM (Stats at +0x38), discipline, team"""
+    base = entity - 0x80000000
+    species = struct.unpack_from('<i', ram, base)[0]
+    off, de, sp, br = struct.unpack_from('<4h', ram, base + 0x38)
+    prio = ram[base + 0x40:base + 0x44]
+    moves = ram[base + 0x44:base + 0x48]
+    hp, mp, chp, cmp_ = struct.unpack_from('<4h', ram, base + 0x48)
+    return (struct.pack('>H3i8h', species, *place, off, de, sp, br, hp, mp, chp, cmp_)
+            + bytes(moves) + bytes(prio) + bytes([discipline, team]))
+
+
+def location(e, ram, entity):
+    pd = struct.unpack_from('<I', ram, entity + 4 - 0x80000000)[0]
+    return struct.unpack_from('<3i', ram, pd + 0x78 - 0x80000000)
+
+
+def match_frame(e, ram, a):
+    """TMatchStart v2 from client A's field: the partner is fighter 0, the wild Digimon (placed-Digimon slot 0) is
+    fighter 1 where it stands; fighter 0 starts 350 units from it toward the tamer"""
+    npc = e.table['NPC_ENTITIES']
+    partner = struct.unpack_from('<I', ram, e.table['ENTITY_TABLE'] + 4 - 0x80000000)[0]
+    tamer = struct.unpack_from('<I', ram, e.table['ENTITY_TABLE'] - 0x80000000)[0]
+    nx, ny, nz = location(e, ram, npc)
+    tx, _, tz = location(e, ram, tamer)
+    d = math.hypot(tx - nx, tz - nz) or 1.0
+    p0 = (round(nx + (tx - nx) * 350 / d), ny, round(nz + (tz - nz) * 350 / d))
+    head = struct.pack('>BBHBBBIIHHH', 1, 70, 0, 0, 2, 20, a.seed, a.limit, e.peek('CURRENT_SCREEN', 'h', ram),
+                       a.half[0], a.half[1])
+    frame = head + fighter_rec(ram, partner, p0, 50, 0) + fighter_rec(ram, npc, (nx, ny, nz), 50, 1)
+    assert len(frame) == 101, len(frame)
+    return frame
+
+
+# client A: fighter 0 with the defaults. Client B: fighter 1 with every per-client input changed: another language,
+# the original intro (no quick start), a farther walk-in (another tamer place and scroll), another camera framing,
+# the screen numbers of a wide view (MOD_SCREEN_W/HALF: the picture stays 320, the logic that reads them sees 424),
+# HARD, Japanese controls, a sick partner with another discipline, another BIOS rand seed, and the real pad pressed
+# through the fight
+CLIENTS = {
+    'A': dict(me=0, language=0, quick=1, approach=150, gs=[], pokes=[], press=None),
+    'B': dict(me=1, language=1, quick=0, approach=260,
+              gs=[],
+              pokes=[('PARTNER_PARA', struct.pack('<I', 0x40)), ('PARTNER_PARA+0x24', struct.pack('<h', 5)),('MOD_OPT_DIFFICULTY', (2).to_bytes(4, 'little')), ('MOD_OPT_BUTTONS', (1).to_bytes(4, 'little')),
+                     ('MOD_CAM_CFG', struct.pack('<3h', 0, 100, 1)),
+                     ('MOD_SCREEN_W', struct.pack('<h', 424)), ('MOD_SCREEN_HALF', struct.pack('<h', 212)),
+                     ('BIOS_RAND_SEED', struct.pack('<I', 0x5EED1234))],
+              press=['CROSS', 'TRIANGLE', 'START', 'R2', 'CIRCLE', 'SQUARE', 'R1', 'LEFT', 'SELECT']),
+}
+
+
+def kept(e):
+    return dict(hp=e.peek('PARTNER_ENTITY+0x4c', 'h'), condition=e.peek('PARTNER_PARA', 'I'),
+                discipline=e.peek('PARTNER_PARA+0x24', 'h'), difficulty=e.peek('MOD_OPT_DIFFICULTY', 'i'))
+
+
+def client(a, out, name, match):
+    c = CLIENTS[name]
+    if a.no_wide:
+        c = dict(c, pokes=[p for p in c['pokes'] if not p[0].startswith('MOD_SCREEN_')])
+    out = out / name
+    out.mkdir(parents=True, exist_ok=True)
+    e = Emu8(str(a.disc.resolve()), str(a.exe.resolve()), a.port, str(out / 'emu'))
+    e.env['EMU_ARGS'] = '-8mb -interpreter -debugger'
+    for sym, (address, _, _) in elf_symbols(e.exe + '.elf').items():
+        e.table.setdefault(sym, address)
+    e.table['BIOS_RAND_SEED'] = 0x80008464  # the Sony BIOS's rand seed
+    row = {k: c[k] for k in ('me', 'language', 'quick', 'approach')}
+    row.update(client=name, pokes=[p[0] for p in c['pokes']], gs=c['gs'])
+    try:
+        e.start(str(card_fixture(out, 168, [0, 0, 0], 3, False, c['quick'], c['language'])))
+        assert e.continue_game() == 0, 'Continue failed'
+        assert e.in_control()
+        e.gs('set', 'gametime_running=0', 'hour=10', 'minute=0',
+             'partner.para.condition=0', 'partner.para.age=1', 'partner.para.evoTimer=0',
+             'partner.para.remainingLifetime=1000', 'partner.stats.hp=1500', 'partner.stats.mp=1500',
+             'partner.stats.currentHP=1500', 'partner.stats.currentMP=1500', 'partner.stats.off=150',
+             'partner.stats.def=150', 'partner.stats.speed=150', 'partner.stats.brain=150')
+        assert e.warp(0), 'screen 0 did not load'
+        if match is None:
+            match = match_frame(e, e.ram(), a)
+        row['match'] = match.hex()
+        print(host(e, me=c['me'], seed=a.seed, maxTicks=(a.limit or 5000) + 200, countRand=True, randStub=e.table['rand'] - 0x80000000,
+                   **({'traceRand': '{%d,%d}' % tuple(a.trace_rand)} if a.trace_rand else {}),
+                   match=lua_bytes(match.hex())), flush=True)
+        if c['gs']:
+            e.gs('set', *c['gs'])
+        for sym, data in c['pokes']:
+            e.poke(sym, data)
+        row['before'] = kept(e)
+        e.lua('OH.armed=true; OH.hold=true')  # held at tick 0 until its image is kept
+        e.run('pause')
+        try:
+            row['walk'] = e.gs('approach', '0', str(c['approach'])).strip()
+        finally:
+            e.run('resume')
+        deadline = time.monotonic() + a.timeout
+        presses = 0
+        while time.monotonic() < deadline:
+            st = status(e)
+            if st['ended']:
+                break
+            if st['zero'] and 'image0' not in row:
+                image = e.ram()[0x710000:0x710800]
+                (out / 'image0.bin').write_bytes(image)
+                row['image0'] = True
+                e.lua('OH.hold=false')
+            if st['hashes'] >= 24 and 'early' not in row:
+                # the images of the first ticks, before the ring wraps (slot = tick & 63)
+                e.lua('OH.hold=true')
+                e.wait(.5)
+                (out / 'images-early.bin').write_bytes(e.ram()[0x710000:0x710000 + 64 * 0x800])
+                row['early'] = status(e)['hashes']
+                e.lua('OH.hold=false')
+            if not st['online']:
+                e.press('CONFIRM', 8)  # the encounter's dialogue before the fight
+            elif c['press'] and 5 < st['hashes'] < a.limit - 20:
+                e.press(c['press'][presses % len(c['press'])], 6)
+                presses += 1
+            if 'offset' not in row and st['hashes'] > 200:
+                row['offset'] = [e.peek('DRAWING_OFFSET_X', 'i'), e.peek('DRAWING_OFFSET_Y', 'i')]
+            e.wait(.5)
+        else:
+            raise AssertionError(f'{name}: the online fight did not end ({st})')
+        row['presses'] = presses
+        # the state images of the last 64 ticks (OL_IMAGE: slot tick & 63, 0x800 bytes each)
+        (out / 'images.bin').write_bytes(e.ram()[0x710000:0x710000 + 64 * 0x800])
+        row['bios_rand_from'] = e.lua('local s = "" for k, v in pairs(OH.randFrom or {}) do s = s .. k .. "=" .. v .. " " end '
+                                      'return s')
+        log = host_log(e)
+        (out / 'host.log').write_text(log + '\n')
+        hashes = [l for l in log.splitlines() if l.startswith('hash ')]
+        (out / 'hashes.txt').write_text('\n'.join(hashes) + '\n')
+        row.update(ticks=len(hashes), last=hashes[-1] if hashes else None,
+                   end=[l for l in log.splitlines() if l.startswith('end ')],
+                   orders=sum(1 for l in log.splitlines() if l.startswith('order ')),
+                   # the BIOS's rand while the game's rand jumped to the session's (tick 0 to the end): must be 0;
+                   # elsewhere (the field, the intro) it is called as always, which shows the count works
+                   bios_rand=json.loads(e.lua('return string.format(\'{"in_fight":%d,"elsewhere":%d}\', OH.randHooked or 0, '
+                                              'OH.randOn + OH.randOff - (OH.randHooked or 0))')),
+                   rand_stub_after=f"{e.peek('rand', 'I'):08x}")
+        for _ in range(200):
+            if free(e): break
+            e.press('CONFIRM', 8)
+            e.wait(.25)
+        row['free_after'] = free(e)
+        row['after'] = kept(e)
+        e.run('shot', str(out / 'after.png'))
+    except BaseException as error:
+        row['error'] = str(error)
+        try:
+            e.run('shot', str(out / 'failure.png'))
+            (out / 'host-failure.log').write_text(host_log(e) + '\n')
+        except Exception:
+            pass
+        raise
+    finally:
+        (out / 'client.json').write_text(json.dumps(row, indent=2) + '\n')
+        stop_host(e)
+        e.stop()
+    print(json.dumps({k: v for k, v in row.items() if k != 'match'}), flush=True)
+    return match, row
+
+
+def pair(a):
+    """Client A (fighter 0) then client B (fighter 1) on the same match and tick stream: their hashes must agree tick
+    by tick and both must send the same end"""
+    out = a.out.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    match = bytes.fromhex(a.match.read_text().strip()) if a.match else None
+    if match is not None:  # this run's tick limit and arena in a match built before
+        m = bytearray(match)
+        struct.pack_into('>I', m, 11, a.limit)
+        struct.pack_into('>HH', m, 17, *a.half)
+        match = bytes(m)
+    if 'A' in a.clients:
+        match, ra = client(a, out, 'A', match)
+        (out / 'match.hex').write_text(match.hex() + '\n')
+    if 'B' in a.clients:
+        match = match or bytes.fromhex((out / 'match.hex').read_text().strip())
+        client(a, out, 'B', match)
+    ha = (out / 'A/hashes.txt').read_text().splitlines()
+    hb = (out / 'B/hashes.txt').read_text().splitlines()
+    ra = json.loads((out / 'A/client.json').read_text())
+    rb = json.loads((out / 'B/client.json').read_text())
+    first = next((i for i, (x, y) in enumerate(zip(ha, hb)) if x != y), None)
+    result = dict(ticks=[len(ha), len(hb)], first_difference=None if first is None else [ha[first], hb[first]],
+                  identical=first is None and len(ha) == len(hb), end=[ra.get('end'), rb.get('end')],
+                  bios_rand=[ra.get('bios_rand'), rb.get('bios_rand')])
+    result['ok'] = (result['identical'] and ra.get('end') == rb.get('end') and len(ra.get('end') or []) == 1
+                    and all(r.get('bios_rand', {}).get('in_fight') == 0 and r.get('bios_rand', {}).get('elsewhere', 0) > 0
+                            and r.get('rand_stub_after') == '240a00a0' and r.get('free_after') for r in (ra, rb)))
+    (out / 'pair.json').write_text(json.dumps(result, indent=2) + '\n')
+    print(json.dumps(result), flush=True)
+    return 0 if result['ok'] else 1
+
+
 def diff(a):
     x = a.a.read_text().splitlines()
     y = a.b.read_text().splitlines()
@@ -300,6 +507,8 @@ def main():
     r.add_argument('--state', type=Path, help='an online.state from an earlier run of the same disc: skip the walk-in')
     r.add_argument('--seed', type=int, default=0x1234567)
     r.add_argument('--ticks', type=int, default=6000)
+    r.add_argument('--limit', type=int, default=0, help="the match's tick limit (0: none)")
+    r.add_argument('--half', type=int, nargs=2, default=[900, 600], help="the arena's half sizes (world x, z)")
     r.add_argument('--port', type=int, default=39611)
     r.add_argument('--timeout', type=float, default=900)
     o = sub.add_parser('offline', help='the same fight with no host (2 MB unless --8mb): the AI fights as before')
@@ -310,6 +519,20 @@ def main():
     o.add_argument('--8mb', dest='mb8', action='store_true')
     o.add_argument('--port', type=int, default=39611)
     o.add_argument('--timeout', type=float, default=600)
+    q = sub.add_parser('pair', help='two clients (fighter 0 and fighter 1, every per-client setting different) on '
+                       'one match and tick stream: their hashes must agree tick by tick')
+    q.add_argument('disc', type=Path)
+    q.add_argument('--exe', required=True, type=Path)
+    q.add_argument('--out', required=True, type=Path)
+    q.add_argument('--clients', default='AB', help='A, B or AB (B reuses OUT/match.hex)')
+    q.add_argument('--match', type=Path, help='a match.hex to use instead of building it from client A')
+    q.add_argument('--seed', type=int, default=0x1234567)
+    q.add_argument('--limit', type=int, default=900, help="the match's tick limit")
+    q.add_argument('--half', type=int, nargs=2, default=[900, 600], help="the arena's half sizes (world x, z)")
+    q.add_argument('--trace-rand', type=int, nargs=2, help='log every rand call (and its caller) between these hashes')
+    q.add_argument('--no-wide', action='store_true', help='client B without the wide-view screen numbers')
+    q.add_argument('--port', type=int, default=39611)
+    q.add_argument('--timeout', type=float, default=1200)
     d = sub.add_parser('diff')
     d.add_argument('a', type=Path, help='hashes-*.txt')
     d.add_argument('b', type=Path)
@@ -318,6 +541,8 @@ def main():
         run(a)
     elif a.cmd == 'offline':
         offline(a)
+    elif a.cmd == 'pair':
+        sys.exit(pair(a))
     else:
         sys.exit(diff(a))
 

@@ -6,7 +6,7 @@ package referee
 //
 // The image, all little-endian, as the game writes it (src/btl/battle_main.c, BTL_onlineHash):
 //
-//	CombatData                       the whole struct, the four HP-bar screen positions (PlayerDataSub.pos) zeroed
+//	CombatData       1668 bytes      the whole struct, the four HP-bar screen positions (PlayerDataSub.pos) zeroed
 //	for fighter 0, then fighter 1:
 //	  Stats            32 bytes      vabId (+28) zeroed
 //	  location         16 bytes      VECTOR x, y, z, pad
@@ -16,6 +16,8 @@ package referee
 //	BATTLE_FRAME_COUNT  4 bytes
 //	session rng         4 bytes      the match's logic stream (not the drawing one)
 //	tick                4 bytes
+//
+// 1800 bytes in all (1668 + 2 x 60 + 12).
 
 const (
 	fnvBasis = 0x811C9DC5
