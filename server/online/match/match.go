@@ -33,6 +33,9 @@ type Config struct {
 	// ReadyTicks: with an arena, how long (in ticks of the clock) the match waits for TReady; a fighter not ready by
 	// then loses (ReasonDisconnect; nobody ready: a draw). 0 means 60 seconds' worth.
 	ReadyTicks int
+	// Stamp: the referee's battle stamp (its build's hash of the combat code); 0: not checked. A fighter whose TReady
+	// carries another stamp, or none, ends the match with ReasonVersion and no winner.
+	Stamp uint32
 }
 
 // Starter is a referee that takes the match's seed and tick limit (the ones TMatchStart carries) before tick 1.
@@ -159,13 +162,19 @@ func (m *Match) Order(i int, pad uint32) {
 	}
 }
 
-// Ready marks fighter i's game as set up (TReady): with an arena, tick 1 closes once every fighter is.
-func (m *Match) Ready(i int) {
+// Ready marks fighter i's game as set up (TReady): with an arena, tick 1 closes once every fighter is. stamp is the
+// game's battle stamp (has: the frame carried one); with Config.Stamp set, another stamp ends the match (ReasonVersion).
+func (m *Match) Ready(i int, stamp uint32, has bool) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	if i >= 0 && i < len(m.f) {
-		m.f[i].ready = true
+	if i < 0 || i >= len(m.f) || m.done {
+		return
 	}
+	if m.cfg.Stamp != 0 && (!has || stamp != m.cfg.Stamp) {
+		m.finish(255, proto.ReasonVersion)
+		return
+	}
+	m.f[i].ready = true
 }
 
 // End records fighter i's TEnd and checks it against the match's result (and the other clients' ends).

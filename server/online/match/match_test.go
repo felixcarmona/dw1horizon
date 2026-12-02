@@ -185,12 +185,12 @@ func TestArenaReadyAndEnd(t *testing.T) {
 	if a.last().Type != proto.TDesync {
 		t.Fatal("tick 0 is compared with the referee's start state")
 	}
-	m.Ready(0)
+	m.Ready(0, 0, false)
 	m.Order(1, 0xFFFFFFFF)
 	if m.Tick() || m.TickNumber() != 0 || ref.steps != 0 {
 		t.Fatal("a tick closed before both were ready")
 	}
-	m.Ready(1)
+	m.Ready(1, 0, false)
 	m.Tick()
 	r := &proto.Reader{B: b.last().Body}
 	if r.U32() != 1 || r.U8() != 2 || r.U32() != 0 || r.U32() != proto.PadMask {
@@ -212,7 +212,7 @@ func TestArenaReadyAndEnd(t *testing.T) {
 // A fighter whose game never gets ready loses once ReadyTicks have gone.
 func TestReadyTimeout(t *testing.T) {
 	m, a, _ := setup(Config{Arena: make([]byte, proto.ArenaLen), ReadyTicks: 3}, &fakeRef{})
-	m.Ready(1)
+	m.Ready(1, 0, false)
 	for i := 0; i < 3; i++ {
 		if m.Tick() {
 			t.Fatal("too early")
@@ -221,5 +221,28 @@ func TestReadyTimeout(t *testing.T) {
 	m.Tick()
 	if w, why := result(a.last()); a.last().Type != proto.TResult || w != 1 || why != proto.ReasonDisconnect {
 		t.Fatalf("result %d %d", w, why)
+	}
+}
+
+// With a referee stamp, a TReady with another stamp (or none) ends the match with ReasonVersion and no winner.
+func TestReadyStamp(t *testing.T) {
+	m, a, b := setup(Config{Arena: make([]byte, proto.ArenaLen), Stamp: 0x1234}, &fakeRef{})
+	m.Ready(0, 0x1234, true)
+	if m.Tick() {
+		t.Fatal("the right stamp ended it")
+	}
+	m.Ready(1, 0x9999, true)
+	if !m.Tick() {
+		t.Fatal("another stamp did not end it")
+	}
+	for _, c := range []*rec{a, b} {
+		if w, why := result(c.last()); w != 255 || why != proto.ReasonVersion {
+			t.Fatalf("result %d %d", w, why)
+		}
+	}
+	m2, _, _ := setup(Config{Arena: make([]byte, proto.ArenaLen), Stamp: 0x1234}, &fakeRef{})
+	m2.Ready(0, 0, false)
+	if !m2.Tick() {
+		t.Fatal("a TReady without a stamp did not end it")
 	}
 }

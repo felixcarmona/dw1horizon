@@ -61,6 +61,25 @@ func Load(ctx context.Context, wasm []byte) (*Module, error) {
 
 func (m *Module) Close(ctx context.Context) error { return m.rt.Close(ctx) }
 
+// Stamp is the module's battle stamp (BTL_onlineStamp: the build's hash of the combat code, the one the games send in
+// TReady); 0 for a module built before the stamp.
+func (m *Module) Stamp(ctx context.Context) (uint32, error) {
+	mod, err := m.rt.InstantiateModule(experimental.WithMemoryAllocator(ctx, memAlloc), m.cm, wazero.NewModuleConfig().WithName(fmt.Sprint("stamp", seq.Add(1))).WithStartFunctions())
+	if err != nil {
+		return 0, err
+	}
+	defer mod.Close(ctx)
+	f := mod.ExportedFunction("BTL_onlineStamp")
+	if f == nil {
+		return 0, nil
+	}
+	r, err := f.Call(ctx)
+	if err != nil {
+		return 0, err
+	}
+	return uint32(r[0]), nil
+}
+
 var seq atomic.Uint64 // module instance names (fights start from many goroutines)
 
 // instance makes a module instance with the image written into its memory and the GTE set up.

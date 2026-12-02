@@ -17,11 +17,17 @@ go build -o online-server ./cmd/online-server
 | host name | `online-staging.example.com` | `online.example.com` |
 | versions | `-allow-dev` (test builds, `-dev` versions and `DEV`) | `-min-version 0.0.12` (the oldest release that may play) |
 | referee | `-referee-dir` with the module of the build under test, or `-test-referee-ticks N` | `-referee-dir` with the release's module |
+| players | testers | everyone |
 
 The referee folder holds `b2p.wasm` (the combat module) and one start state per arena, `arena-HASH.img`, HASH being
 the FNV-1a of the arena bytes in `TStartMatch` (8 hex digits); a match on an arena without its image is refused with
 that name. Both players send `TReady` once their fight is at tick 0, and the server's clock starts then.
-| players | testers | everyone |
+
+Version gate: `TReady` carries the game's battle stamp, a CRC of the battle code's C sources and headers made at
+build (`online_stamp.h`); the module built from the same tree returns the same one (`BTL_onlineStamp`), and the
+server logs it at start. A game with another stamp, or none, ends the match at once with no winner (`TResult` 255,
+reason 4): its fight would desync. So the referee folder must hold the module of the very build the players run;
+`-allow-dev` does not skip this. A module built before the stamp (stamp 0) checks nothing.
 
 The player is pointed at a server with `--online wss://HOST/ws`, `online=wss://HOST/ws` in `options.txt`, or built
 with `-DHORIZON_ONLINE_URL=wss://HOST/ws` and `online=default` (docs/player.md, "Online"). A release build is never

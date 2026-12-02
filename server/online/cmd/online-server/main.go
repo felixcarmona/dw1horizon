@@ -55,6 +55,12 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
+		// the version gate: the games send their battle stamp in TReady, a match with another one ends (ReasonVersion)
+		stamp, err := mod.Stamp(ctx)
+		if err != nil {
+			log.Fatal(err)
+		}
+		log.Printf("referee battle stamp %d (0: not checked)", stamp)
 		o.Hub.NewMatch = func(n int, arena []byte) (match.Config, match.Referee, error) {
 			// the start state of the room's arena: arena-<FNV-1a of its bytes, hex>.img (the bridge until the module
 			// can set a fight up from TStartMatch alone: docs/handoff/online-battles-plan.md, 2.5)
@@ -70,10 +76,10 @@ func main() {
 				return match.Config{}, nil, fmt.Errorf("no start state (b2p.img)")
 			}
 			if *refLoop {
-				return match.Config{TicksPerSecond: *tps}, &server.LoopFight{Mod: mod, Img: start, Ctx: ctx}, nil
+				return match.Config{TicksPerSecond: *tps, Stamp: stamp}, &server.LoopFight{Mod: mod, Img: start, Ctx: ctx}, nil
 			}
 			f, err := mod.NewFight(ctx, start)
-			return match.Config{TicksPerSecond: *tps}, f, err
+			return match.Config{TicksPerSecond: *tps, Stamp: stamp}, f, err
 		}
 	case *testTicks > 0:
 		o.Hub.NewMatch = func(n int, arena []byte) (match.Config, match.Referee, error) {

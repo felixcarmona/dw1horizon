@@ -177,8 +177,9 @@ func (s *Session) Handle(raw []byte) bool {
 		}
 		s.startMatch(f.Req, append([]byte(nil), r.B...))
 	case proto.TReady:
+		stamp := r.U32()
 		if m, i := s.live(); m != nil {
-			m.Ready(i)
+			m.Ready(i, stamp, r.Err == nil)
 		}
 	case proto.TEnd:
 		tick, win, why := r.U32(), r.U8(), r.U8()

@@ -31,6 +31,8 @@ const (
 	// higher HP share wins). The server compares it with its referee's.
 	TEnd = 9
 	// TReady: the game has set the fight up from TMatchStart and hashed tick 0 (sent after THash 0); tick 1 can run.
+	// Body: the battle stamp (u32, optional): the build's hash of the combat code (docs/handoff/online-battles-plan.md,
+	// "Version gate"). A server whose referee has a stamp ends the match with ReasonVersion when it differs or is absent.
 	TReady = 10
 
 	TWelcome     = 64 // user id string
@@ -82,6 +84,7 @@ const (
 	ReasonSurrender  = 1
 	ReasonDisconnect = 2
 	ReasonTimeLimit  = 3
+	ReasonVersion    = 4 // a game's battle stamp is not the referee's (TReady): nobody wins
 )
 
 type Frame struct {

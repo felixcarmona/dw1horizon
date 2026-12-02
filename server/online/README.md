@@ -6,7 +6,7 @@ and [DEPLOY.md](DEPLOY.md) to run it.
 - `proto/`: the binary frame format (version, type, request id, fields). Tests round-trip and bad frames.
 - `hub/`: identities (id from an install key), version gate (`dev`, `DEV` and `-dev` versions only with `-allow-dev`
   or no minimum), rooms with a 5-letter code that expire when idle, a room cap, the kill switch (`Closed`), the
-  default time limit, counters. No network in it: a session takes frames and sends frames, so the tests need no
+  default time limit, counters; the battle stamp in `TReady` must be the referee's (DEPLOY.md, "Version gate"). No network in it: a session takes frames and sends frames, so the tests need no
   sockets.
 - `match/`: one fight on the server. The hub's clock closes ticks (`TicksPerSecond`); each fighter's latest pad word
   is applied; every client gets `TTick` (tick number and all pads); a late order is used from the next tick, nobody

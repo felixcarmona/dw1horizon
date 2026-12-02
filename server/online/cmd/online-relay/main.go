@@ -117,7 +117,7 @@ func describe(f proto.Frame) string {
 	case proto.TEnd:
 		return fmt.Sprintf("end %d winner %d reason %d", r.U32(), r.U8(), r.U8())
 	case proto.TReady:
-		return "ready"
+		return fmt.Sprintf("ready stamp %d", r.U32())
 	case proto.TOrder:
 		return fmt.Sprintf("order %04x", r.U32())
 	case proto.TMatchStart:
