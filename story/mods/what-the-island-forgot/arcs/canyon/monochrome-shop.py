@@ -6,9 +6,12 @@
 # bits, offered at 2500. Haggling: a draw (60 %, then 40 %); a win takes 350 off (2150, then 1800, two at most), a loss
 # annoys him and closes the deal until the next day. The lowest price stays far above the 1000 an item sells for.
 #
-# Saved: the deal's day (clock.day + 1: 0 is "never"), its item id and its step (0-2 the haggles won = the price,
-# 3 closed, 4 bought). The original engine compares a saved number with constants only, so today is compared with the
-# deal's day by counting both down in scratch pstats (93, 88, 89: outside the compiler's own 94-99; no yield inside the loop).
+# Saved: the deal's day and item in one number, (clock.day + 1) * 4 + the item's place in DEAL_ITEMS (0 is "never"), and
+# its step (0-2 the haggles won = the price, 3 closed, 4 bought). The original engine compares a saved number with
+# constants only, so today is compared with the deal's day by counting the day down by one and the number down by four in
+# scratch pstats (93, 88, 89: outside the compiler's own 94-99; no yield inside the loop); what is left is the item's place.
+# A deal saved before the item shared the number mostly reads as an older day and a new deal is rolled (at worst it
+# shows another of the four items at its saved price once).
 # The script has 16 KB for the game's 3 KB and this: the talk, the purchase and the haggle are each compiled once (a def
 # that ends with dws("return;") is a shared block), not inlined at every call.
 from dw import *
@@ -18,7 +21,6 @@ tuskmon = shop_.npc(Species.Tuskmon, at=(-341, 292), behaves_like=monochromon, s
                     when=recruited(Species.Monochromon))
 tuskmon_met = flag()
 deal_day = counter()
-deal_item = counter()
 deal_step = counter()
 
 ITEM = 93            # scratch: the deal's item id, for {item 93}
@@ -31,31 +33,42 @@ def deal_is_today():
     pstat(LEFT).set(clock.day)
     pstat(LEFT).add(1)
     pstat(ITEM).set(deal_day)
-    while pstat(ITEM) >= 1:
+    while pstat(ITEM) >= 4:
         if pstat(LEFT) == 0:
             break
         pstat(LEFT).sub(1)
-        pstat(ITEM).sub(1)
-    if pstat(LEFT) == 0 and pstat(ITEM) == 0:
+        pstat(ITEM).sub(4)
+    if pstat(LEFT) == 0 and pstat(ITEM) < 4:
         pstat(TODAY).set(1)
+        if pstat(ITEM) == 0:
+            pstat(ITEM).set(6)          # Large MP
+        elif pstat(ITEM) == 1:
+            pstat(ITEM).set(9)          # Omnipotent
+        elif pstat(ITEM) == 2:
+            pstat(ITEM).set(37)         # Health shoe
+        else:
+            pstat(ITEM).set(66)         # Digicatfish
 
 
 def new_deal():
-    deal_day.set(clock.day)
-    deal_day.add(1)
+    deal_day.set(0)
+    pstat(LEFT).set(clock.day)
+    pstat(LEFT).add(1)
+    while pstat(LEFT) >= 1:
+        deal_day.add(4)
+        pstat(LEFT).sub(1)
     deal_step.set(0)
     roll = random.roll(3)
-    if roll == 0:
-        deal_item.set(6)        # Large MP
-    elif roll == 1:
-        deal_item.set(9)        # Omnipotent
+    if roll == 1:
+        deal_day.add(1)
     elif roll == 2:
-        deal_item.set(37)       # Health shoe
-    else:
-        deal_item.set(66)       # Digicatfish
+        deal_day.add(2)
+    elif roll == 3:
+        deal_day.add(3)
 
 
 def buy():
+    deal_is_today()             # the deal's item id in ITEM
     pstat(LEFT).set(0)          # 1: the tamer can pay the current price
     if deal_step == 0 and bits >= 2500:
         pstat(LEFT).set(1)
@@ -66,11 +79,11 @@ def buy():
     if pstat(LEFT) == 0:
         tuskmon.say("You don't have the bits. No bits, no deal.")
     else:
-        if deal_item == 6:
+        if pstat(ITEM) == 6:
             give(Item.LargeMP)
-        elif deal_item == 9:
+        elif pstat(ITEM) == 9:
             give(Item.Omnipotent)
-        elif deal_item == 37:
+        elif pstat(ITEM) == 37:
             give(Item.HealthShoe)
         else:
             give(Item.Digicatfish)
@@ -118,7 +131,7 @@ def deal():
     deal_is_today()
     if pstat(TODAY) == 0:
         new_deal()
-    pstat(ITEM).set(deal_item)
+        deal_is_today()
     if deal_step == 4:
         tuskmon.say("Today's deal is sold. Come back tomorrow.")
     elif deal_step == 3:
