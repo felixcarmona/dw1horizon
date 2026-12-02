@@ -16,6 +16,7 @@ FONTS = ('b', 'original', 'classic')
 MOVE_LIMIT = 120
 FINISHER_LIMIT = 136
 ITEM_LIMIT = 93  # Shop lists: 0x69 - 12; inventory and bank allow 96.
+BGM_LIMIT = 0xca - 4 - 22  # the music list (script_common.c): the title before the scrollbar
 YES_NO_LIMIT = 48
 CONFIRM_LIMIT = 36
 # (screen x, source u, copied width), PLAYER_TAB_CROPS in game_menu.c.
@@ -246,6 +247,10 @@ def field_problems(key, value, font, language):
         mode, width = row_fit(value, font, language, ITEM_LIMIT)
         if width > ITEM_LIMIT:
             errors.append(f'item name {value!r} is {width} px drawn {mode}; shop field is {ITEM_LIMIT} px')
+    elif key.startswith('main.STR_BGM_TRACK_'):
+        mode, width = row_fit(value, font, language, BGM_LIMIT)
+        if width > BGM_LIMIT:
+            errors.append(f'music title {value!r} is {width} px drawn {mode}; field is {BGM_LIMIT} px')
     elif key == 'main.STR_YES_NO_SPACED':
         errors += answer_problems(value, font, language, YES_NO_LIMIT)
     elif key in ('main.MAIN_D_801346AC', 'main.MAIN_D_801346B0'):
@@ -286,7 +291,7 @@ def _audit(region):
         for font in FONTS:
             count = 0
             for key,value in names.items():
-                if key in ('main.MAIN_D_801238A0', 'main.MAIN_D_80123A18', 'main.STR_YES_NO_SPACED', 'main.MAIN_D_801346AC', 'main.MAIN_D_801346B0') or key.startswith(('main.MOVE_NAMES.', 'main.ITEM_NAMES.', 'main.MOD_NOTICE_STR_')) or (key.startswith('species.') and key.endswith('.finisher')):
+                if key in ('main.MAIN_D_801238A0', 'main.MAIN_D_80123A18', 'main.STR_YES_NO_SPACED', 'main.MAIN_D_801346AC', 'main.MAIN_D_801346B0') or key.startswith(('main.MOVE_NAMES.', 'main.ITEM_NAMES.', 'main.MOD_NOTICE_STR_', 'main.STR_BGM_TRACK_')) or (key.startswith('species.') and key.endswith('.finisher')):
                     if language == 'zh-hans':
                         from tools.localize.executable.chinese_layout import align
                         value = align(key,value)
