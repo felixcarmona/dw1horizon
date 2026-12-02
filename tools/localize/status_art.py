@@ -143,4 +143,4 @@ if __name__ == '__main__':
         path.write_text(json.dumps(art_pins(), ensure_ascii=False, indent=2) + '\n')
     elif json.loads(path.read_text()) != art_pins():
         raise SystemExit('status artwork differs from its reviewed raster pins')
-    print('Status art: all nine language tags and the virus icon match their pins')
+    print('Status art: every language tag and the virus icon match their pins')
