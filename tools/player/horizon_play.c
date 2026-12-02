@@ -2,7 +2,8 @@
  * (8 MB RAM, CPU at 250 %, GPU upscaling, the free OpenBIOS), in a window or full screen, pad, keyboard or touch, no emulator menus.
  * docs/player.md describes the bundle and the controls.
  *
- *   horizon-play [--fullscreen] [--scale N] [--core PATH] [--system DIR] [--saves DIR] DISC.cue
+ *   horizon-play [--fullscreen] [--scale N] [--core PATH] [--system DIR] [--saves DIR]
+ *                [--online URL [--online-room new|CODE] [--online-ca FILE]] DISC.cue
  *
  * SDL2 and OpenGL (desktop 3.3 core, or OpenGL ES 3 on Android). MIT, like the rest of Horizon's code; the core it
  * loads is GPL-3 and ships as its own library next to this program.
@@ -37,6 +38,8 @@
 #include "zipw.h"
 #include "diag.h"
 #include "update.h"   /* the quick saves use its file helpers on every platform */
+#include "online_net.h"
+#include "online_ws.h"
 #include <time.h>
 #ifdef __ANDROID__
 #include <jni.h>
@@ -151,6 +154,17 @@ static SDL_Window *window;
 static SDL_GLContext glctx;
 static SDL_AudioDeviceID audio_dev;
 static char system_dir[1100], save_dir[1100];
+/* ONLINE BATTLES (docs/player.md, "Online"): off unless --online URL or online=URL in options.txt ("default": the
+ * server this build was made for, HORIZON_ONLINE_URL). Then the network thread runs and the game's mailbox at
+ * 0x80700000 is pumped every console frame (online_net.h). */
+static OnNet *online;
+static char online_url[512], online_room[16], online_ca[1100];
+static void online_log(const char *line) { SDL_Log("%s", line); }   /* (SDL_Log is safe from another thread) */
+static void online_option(const char *k, const char *v) {
+  if (!strcmp(k, "online")) snprintf(online_url, sizeof online_url, "%s", v);
+  else if (!strcmp(k, "online_room")) snprintf(online_room, sizeof online_room, "%s", v);
+  else if (!strcmp(k, "online_ca")) snprintf(online_ca, sizeof online_ca, "%s", v);
+}
 static struct retro_hw_render_callback hw;
 static bool hw_requested;
 static unsigned pixel_format = RETRO_PIXEL_FORMAT_0RGB1555;
@@ -1301,9 +1315,22 @@ static void qs_core_id(char *out, size_t n) {
   snprintf(out, n, "%s-W%d-S%u", qs_core_hash, wide_width, core.serialize_size ? (unsigned)core.serialize_size() : 0u);
 }
 
+/* the game says an online fight is running: no quick saves or loads then (a state from the middle of a lockstep fight
+ * cannot be played on, and loading one would put the mailbox back in time) */
+static bool online_in_fight(void) {
+  if (!online) return false;
+  OnlineMailbox *mb = oq_at(core.get_memory_data(RETRO_MEMORY_SYSTEM_RAM), core.get_memory_size(RETRO_MEMORY_SYSTEM_RAM));
+  return mb && oq_header_ok(mb) && (mb->flags & OQ_GAME_ONLINE);
+}
+/* after a reset or a state load the mailbox in RAM is stale: a fresh header (only with online on: the RAM is the
+ * game's otherwise) */
+static void online_mailbox_reset(void) {
+  if (online) on_mailbox_reset(core.get_memory_data(RETRO_MEMORY_SYSTEM_RAM), core.get_memory_size(RETRO_MEMORY_SYSTEM_RAM));
+}
+
 static bool qs_allowed(void) {
   return core.serialize && core.serialize_size && core.unserialize && game_started && !booting && !restart_asked
-         && !updated_unloaded;
+         && !updated_unloaded && !online_in_fight();
 }
 
 /* the picture the core last drew, shrunk to a thumbnail in its shape (RGB); false when there is none */
@@ -1605,7 +1632,10 @@ static void qs_roll_tick(void) {
   mb[2] = 0; mb[1] = 1; qs_roll_pending = true; qs_roll_since = 0;
 }
 
-static void core_step(void) { qs_apply_hold(); core.run(); core_frames++; qs_roll_tick(); }
+static void core_step(void) {
+  qs_apply_hold(); core.run(); core_frames++; qs_roll_tick();
+  if (online) { size_t rn; uint8_t *r = qs_ram_ptr(&rn); on_frame(online, r, rn); }
+}
 
 /* the snapshot back in the machine, the memory card left as it is now */
 static bool qs_restore(const void *buf, size_t n) {
@@ -1675,6 +1705,7 @@ static int qs_do_load(int slot) {
   if (qs_read_state(slot, &buf, &n) != QS_OK) return QR_LOAD_FAILED;
   bool ok = qs_restore(buf, n);
   free(buf);
+  if (ok) online_mailbox_reset();
   qs_roll_pending = false;
   SDL_Log("quick save: slot %d %s", slot + 1, ok ? "loaded" : "FAILED to load");
   return ok ? QR_LOADED : QR_LOAD_FAILED;
@@ -1839,6 +1870,9 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--core") && i + 1 < argc) core_path = argv[++i];
     else if (!strcmp(argv[i], "--system") && i + 1 < argc) sys = argv[++i];
     else if (!strcmp(argv[i], "--saves") && i + 1 < argc) saves = argv[++i];
+    else if (!strcmp(argv[i], "--online") && i + 1 < argc) online_option("online", argv[++i]);
+    else if (!strcmp(argv[i], "--online-room") && i + 1 < argc) online_option("online_room", argv[++i]);
+    else if (!strcmp(argv[i], "--online-ca") && i + 1 < argc) online_option("online_ca", argv[++i]);
     else if (!strcmp(argv[i], "--screenshot") && i + 1 < argc) screenshot_path = argv[++i];
     else if (!strcmp(argv[i], "--frames") && i + 1 < argc) run_frames = atoi(argv[++i]);
     else if (!strcmp(argv[i], "--press") && i + 1 < argc) press_script = argv[++i];
@@ -1904,7 +1938,11 @@ int main(int argc, char **argv) {
     while (f && fgets(line, sizeof line, f)) {
       line[strcspn(line, "\r\n")] = 0;
       char *eq = strchr(line, '=');
-      if (eq && line[0] != '#') { *eq = 0; set_option(SDL_strdup(line), SDL_strdup(eq + 1)); }
+      if (eq && line[0] != '#') {
+        *eq = 0;
+        if (!strncmp(line, "online", 6)) { if (strcmp(line, "online") || !online_url[0]) online_option(line, eq + 1); }   /* (--online wins) */
+        else set_option(SDL_strdup(line), SDL_strdup(eq + 1));
+      }
     }
     if (f) fclose(f);
   }
@@ -2084,6 +2122,27 @@ int main(int argc, char **argv) {
   }
   snprintf(resume_path, sizeof resume_path, "%s/resume.state", save_dir);
   bool resumed = resume_load();   /* (after the context: the snapshot's video memory goes into it) */
+  if (!strcmp(online_url, "default")) {
+#ifdef HORIZON_ONLINE_URL
+    snprintf(online_url, sizeof online_url, "%s", HORIZON_ONLINE_URL);
+#else
+    SDL_Log("online: this build has no server of its own; give one with --online URL");
+    online_url[0] = 0;
+#endif
+  }
+  if (online_url[0]) {
+    OnConfig oc = {0};
+    oc.url = online_url; oc.version = HORIZON_VERSION; oc.ca_file = online_ca[0] ? online_ca : NULL;
+    oc.room = online_room[0] ? online_room : NULL; oc.log = online_log;
+    if (on_load_key(save_dir, oc.key)) SDL_Log("online: the install key could not be kept in the data folder; online is off");
+    else if (!strncmp(online_url, "wss:", 4) && !ows_has_tls()) SDL_Log("online: this build has no TLS for %s; online is off", online_url);
+    else {
+      online = on_start(&oc);
+      SDL_Log("online: %s (room: %s)", online ? online_url : "the network thread could not start", online_room[0] ? online_room : "none");
+    }
+    memset(oc.key, 0, sizeof oc.key);
+    online_mailbox_reset();   /* (a resumed snapshot brought back an old one) */
+  }
 
   SDL_AudioSpec want = {0}, got;
   want.freq = av.timing.sample_rate > 0 ? (int)av.timing.sample_rate : 44100;
@@ -2260,6 +2319,7 @@ int main(int argc, char **argv) {
       restart_asked = false;
       resume_drop();
       core.reset();
+      online_mailbox_reset();
       booting = fast_start; boot_frame = frame; boot_ms = SDL_GetTicks();
       if (booting) SDL_GL_SetSwapInterval(0);
     }
@@ -2388,6 +2448,7 @@ int main(int argc, char **argv) {
     if (!paused) resume_drop();   /* QUIT; an end while in the background (Android closing the app) keeps it */
     core.unload_game();
   }
+  on_stop(online); online = NULL;
   core.deinit();
   if (audio_dev) SDL_CloseAudioDevice(audio_dev);
   SDL_GL_DeleteContext(glctx);
