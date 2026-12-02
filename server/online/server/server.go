@@ -55,6 +55,9 @@ func New(opt Options) *Server {
 	cfg := opt.Hub
 	prev := cfg.Closed
 	cfg.Closed = func() bool { return s.Closed() || (prev != nil && prev()) }
+	if cfg.Logf == nil {
+		cfg.Logf = opt.Logf
+	}
 	s.hub = hub.New(cfg)
 	s.ws = ws.New(s.hub, opt.WS)
 	return s

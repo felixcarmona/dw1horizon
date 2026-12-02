@@ -10,6 +10,7 @@ package main
 import (
 	"context"
 	"flag"
+	"fmt"
 	"log"
 	"os"
 	"os/signal"
@@ -38,7 +39,7 @@ func main() {
 	flag.StringVar(&o.WS.RealIPHeader, "real-ip-header", "", "behind your own reverse proxy: the header carrying the client's address (X-Real-IP)")
 	tps := flag.Int("tps", 20, "ticks per second of a match")
 	testTicks := flag.Int("test-referee-ticks", 0, "use a stand-in referee whose fight ends after N ticks (tests, staging without the module)")
-	refDir := flag.String("referee-dir", "", "folder with b2p.wasm and b2p.img (the combat module and its start state)")
+	refDir := flag.String("referee-dir", "", "folder with b2p.wasm (the combat module), arena-HASH.img start states (one per arena) and b2p.img (any arena: load tests)")
 	refLoop := flag.Bool("referee-loop", false, "with -referee-dir: start the fight again when it ends (load tests)")
 	flag.Parse()
 
@@ -48,20 +49,30 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
-		img, err := os.ReadFile(*refDir + "/b2p.img")
-		if err != nil {
-			log.Fatal(err)
-		}
+		img, _ := os.ReadFile(*refDir + "/b2p.img") // any arena's start state (load tests); nil: per arena only
 		ctx := context.Background()
 		mod, err := referee.Load(ctx, wasm)
 		if err != nil {
 			log.Fatal(err)
 		}
 		o.Hub.NewMatch = func(n int, arena []byte) (match.Config, match.Referee, error) {
-			if *refLoop {
-				return match.Config{TicksPerSecond: *tps}, &server.LoopFight{Mod: mod, Img: img, Ctx: ctx}, nil
+			// the start state of the room's arena: arena-<FNV-1a of its bytes, hex>.img (the bridge until the module
+			// can set a fight up from TStartMatch alone: docs/handoff/online-battles-plan.md, 2.5)
+			start := img
+			if arena != nil {
+				b, err := os.ReadFile(fmt.Sprintf("%s/arena-%08x.img", *refDir, referee.StateHash(arena)))
+				if err != nil {
+					return match.Config{}, nil, fmt.Errorf("no start state for this arena")
+				}
+				start = b
 			}
-			f, err := mod.NewFight(ctx, img)
+			if start == nil {
+				return match.Config{}, nil, fmt.Errorf("no start state (b2p.img)")
+			}
+			if *refLoop {
+				return match.Config{TicksPerSecond: *tps}, &server.LoopFight{Mod: mod, Img: start, Ctx: ctx}, nil
+			}
+			f, err := mod.NewFight(ctx, start)
 			return match.Config{TicksPerSecond: *tps}, f, err
 		}
 	case *testTicks > 0:

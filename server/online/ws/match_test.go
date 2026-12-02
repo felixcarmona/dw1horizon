@@ -14,16 +14,15 @@ import (
 	"dw1horizon/online/referee"
 )
 
-// Two clients over WebSocket play the 46-tick fight through the server, the referee stepping the real module.
+// Two clients over WebSocket play a fight through the server, the referee stepping the real module from a game's
+// tick 0 (DW_REFEREE_DIR: b2p.wasm, start.img; skipped without them). Nobody presses anything, so the 150-tick limit
+// ends it and the referee's decision (the higher HP share, both full: a draw) is the result.
 func TestMatchOverWebSocket(t *testing.T) {
-	dir := os.Getenv("DW_WASM_DIR")
-	if dir == "" {
-		dir = "/tmp/wasm-triage"
-	}
+	dir := os.Getenv("DW_REFEREE_DIR")
 	wasm, e1 := os.ReadFile(dir + "/b2p.wasm")
-	img, e2 := os.ReadFile(dir + "/b2p.img")
-	if e1 != nil || e2 != nil {
-		t.Skip("no b2p.wasm / b2p.img")
+	img, e2 := os.ReadFile(dir + "/start.img")
+	if dir == "" || e1 != nil || e2 != nil {
+		t.Skip("DW_REFEREE_DIR (b2p.wasm, start.img) not set")
 	}
 	ctx := context.Background()
 	mod, err := referee.Load(ctx, wasm)
@@ -33,7 +32,7 @@ func TestMatchOverWebSocket(t *testing.T) {
 	defer mod.Close(ctx)
 	h := hub.New(hub.Config{NewMatch: func(n int, arena []byte) (match.Config, match.Referee, error) {
 		f, err := mod.NewFight(ctx, img)
-		return match.Config{TicksPerSecond: 200}, f, err
+		return match.Config{TicksPerSecond: 200, TimeLimitTicks: 150}, f, err
 	}})
 	srv := httptest.NewServer(Handler(h))
 	defer srv.Close()
@@ -58,8 +57,9 @@ func TestMatchOverWebSocket(t *testing.T) {
 			}
 		}
 	}
-	if ticks != 46 || res.Body[1] != proto.ReasonKO {
-		t.Fatalf("ticks %d result %v, want 46 and a KO", ticks, res.Body)
+	if ticks != 150 || res.Body[1] != proto.ReasonTimeLimit {
+		t.Fatalf("ticks %d result %v, want 150 and the time limit", ticks, res.Body)
 	}
+	t.Logf("%d ticks, winner %d reason %d", ticks, res.Body[0], res.Body[1])
 	_ = time.Second
 }

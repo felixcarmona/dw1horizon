@@ -35,6 +35,11 @@ type Config struct {
 	ReadyTicks int
 }
 
+// Starter is a referee that takes the match's seed and tick limit (the ones TMatchStart carries) before tick 1.
+type Starter interface {
+	Start(seed uint32, limitTicks int)
+}
+
 // StartHasher is a referee that knows the hash of the start state (the game's tick 0).
 type StartHasher interface {
 	StartHash() uint32
@@ -70,6 +75,23 @@ type Match struct {
 	// the result sent in TResult, and how many clients' TEnd disagreed with it (or with each other)
 	Win, Why    int
 	EndMismatch int
+	desyncs     int
+}
+
+// Stats is a match's outcome as the server saw it.
+type Stats struct {
+	Ticks, Win, Why, Desyncs, EndMismatch int
+	Ends                                  [][]int // each client's TEnd (tick, winner, reason), nil if none came
+}
+
+func (m *Match) Stats() Stats {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	st := Stats{Ticks: m.tick, Win: m.Win, Why: m.Why, Desyncs: m.desyncs, EndMismatch: m.EndMismatch}
+	for _, f := range m.f {
+		st.Ends = append(st.Ends, f.end)
+	}
+	return st
 }
 
 // New makes a match; sends[i] delivers frames to fighter i.
@@ -90,6 +112,9 @@ func New(cfg Config, ref Referee, sends []func([]byte)) *Match {
 		cfg.ReadyTicks = 60 * cfg.TicksPerSecond
 	}
 	m := &Match{cfg: cfg, ref: ref, hist: map[int]uint32{}, tf: map[int][]byte{}, Win: -1, Why: -1}
+	if s, ok := ref.(Starter); ok {
+		s.Start(cfg.Seed, cfg.TimeLimitTicks)
+	}
 	if sh, ok := ref.(StartHasher); ok {
 		m.hist[0] = sh.StartHash() // the start state: the game hashes it as tick 0
 	}
@@ -223,6 +248,7 @@ func (m *Match) Hash(i int, tick int, h uint32) {
 		return
 	}
 	if sh, ok := m.hist[tick]; ok && sh != h {
+		m.desyncs++
 		m.f[i].send(m.frame(proto.TDesync, (&proto.Writer{}).U32(uint32(tick)).U32(sh)))
 	}
 }
@@ -271,7 +297,7 @@ func (m *Match) Tick() bool {
 	}
 	if done {
 		why := proto.ReasonKO
-		if e, ok := m.ref.(Ender); ok {
+		if e, ok := m.ref.(Ender); ok && e.Reason() >= 0 {
 			why = e.Reason()
 		}
 		return m.finish(winner(m.ref.Winner()), why)

@@ -6,6 +6,7 @@ package hub
 import (
 	"crypto/rand"
 	"crypto/sha256"
+	"encoding/binary"
 	"encoding/hex"
 	"strconv"
 	"strings"
@@ -34,6 +35,8 @@ type Config struct {
 	// NewMatch makes the rules and the referee of a fight for n fighters; arena is the fight the room's creator sent
 	// in TStartMatch (proto.ArenaLen bytes) or nil. Nil: matches cannot start.
 	NewMatch func(n int, arena []byte) (match.Config, match.Referee, error)
+	// Logf: where a line on each match's end goes (nil: none).
+	Logf func(format string, args ...any)
 	// Clock returns the channel that closes ticks for a rate in ticks per second (nil: a real ticker).
 	Clock func(tps int) (<-chan time.Time, func())
 }
@@ -53,8 +56,12 @@ type room struct {
 	code    string
 	members []*Session
 	m       *match.Match // set while a match runs
-	slots   []string     // user id of each fighter of the running match
-	touched time.Time    // last change, for the expiry
+	// ended: the match that ended last, which still takes its clients' late THash and TEnd until endedUntil (the
+	// server can close the last tick before the games have run it)
+	ended      *match.Match
+	endedUntil time.Time
+	slots      []string  // user id of each fighter of the running match
+	touched    time.Time // last change, for the expiry
 }
 
 func New(cfg Config) *Hub {
@@ -175,7 +182,7 @@ func (s *Session) Handle(raw []byte) bool {
 		}
 	case proto.TEnd:
 		tick, win, why := r.U32(), r.U8(), r.U8()
-		if m, i := s.live(); m != nil && r.Err == nil {
+		if m, i := s.recent(); m != nil && r.Err == nil {
 			m.End(i, int(tick), int(win), int(why))
 		}
 	case proto.TOrder:
@@ -185,7 +192,7 @@ func (s *Session) Handle(raw []byte) bool {
 		}
 	case proto.THash:
 		tick, hh := r.U32(), r.U32()
-		if m, i := s.live(); m != nil && r.Err == nil {
+		if m, i := s.recent(); m != nil && r.Err == nil {
 			m.Hash(i, int(tick), hh)
 		}
 	case proto.TSurrender:
@@ -264,6 +271,13 @@ func parseVer(v string) []int {
 	}
 	return out
 }
+
+// LateFrames: how long after a match ends its clients' THash and TEnd are still compared.
+const LateFrames = 10 * time.Second
+
+// GameTPS: the game's logic rate (a tick every 3 frames at 60 Hz). A match with a fight from the game (an arena in
+// TStartMatch) runs at most this fast: the game takes a tick when its TTick is in, so a slower clock is followed.
+const GameTPS = 20
 
 const codeAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789" // no 0 O 1 I L
 
@@ -396,6 +410,21 @@ func (s *Session) live() (*match.Match, int) {
 	return s.room.m, s.idx
 }
 
+// recent is live, or the room's match that has just ended (its clients' last hashes and TEnd still count).
+func (s *Session) recent() (*match.Match, int) {
+	s.h.mu.Lock()
+	defer s.h.mu.Unlock()
+	switch {
+	case s.room == nil:
+		return nil, 0
+	case s.room.m != nil:
+		return s.room.m, s.idx
+	case s.room.ended != nil && s.h.cfg.Now().Before(s.room.endedUntil):
+		return s.room.ended, s.idx
+	}
+	return nil, 0
+}
+
 func (s *Session) startMatch(req uint16, arena []byte) {
 	h := s.h
 	h.mu.Lock()
@@ -435,6 +464,14 @@ func (s *Session) startMatch(req uint16, arena []byte) {
 		s.fail(req, proto.ErrNoMatch, err.Error())
 		return
 	}
+	if cfg.Seed == 0 { // every match its own seed: the game drops a TMatchStart that repeats its last fight's
+		var b [4]byte
+		rand.Read(b[:])
+		cfg.Seed = binary.BigEndian.Uint32(b[:]) | 1
+	}
+	if arena != nil && (cfg.TicksPerSecond <= 0 || cfg.TicksPerSecond > GameTPS) {
+		cfg.TicksPerSecond = GameTPS // the game runs at most this many ticks a second (lockstep: slower is fine)
+	}
 	if cfg.TimeLimitTicks == 0 && h.cfg.TimeLimit > 0 {
 		tps := cfg.TicksPerSecond
 		if tps <= 0 {
@@ -468,6 +505,13 @@ func (h *Hub) run(rm *room, m *match.Match) {
 	tps := m.Config().TicksPerSecond // the match's rate, defaults filled in: the same number its TMatchStart carried
 	var c <-chan time.Time
 	var stop func()
+	if h.cfg.Logf != nil {
+		defer time.AfterFunc(LateFrames, func() {
+			st := m.Stats()
+			h.cfg.Logf("match %s: %d ticks, winner %d reason %d, desyncs %d, client ends disagreeing %d, client ends %v",
+				rm.code, st.Ticks, st.Win, st.Why, st.Desyncs, st.EndMismatch, st.Ends)
+		})
+	}
 	if h.cfg.Clock != nil {
 		c, stop = h.cfg.Clock(tps)
 	} else {
@@ -487,6 +531,7 @@ func (h *Hub) run(rm *room, m *match.Match) {
 	h.mu.Lock()
 	rm.m = nil
 	rm.touched = h.cfg.Now()
+	rm.ended, rm.endedUntil = m, rm.touched.Add(LateFrames)
 	for _, id := range rm.slots {
 		delete(h.users, id)
 	}

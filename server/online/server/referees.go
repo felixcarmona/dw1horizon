@@ -33,13 +33,26 @@ func (r *CountRef) Hash() uint32 { return r.h }
 func (r *CountRef) Winner() int  { return 0 }
 
 // LoopFight is the real combat module that starts its fight again from the image each time it ends, so a load
-// test can keep a referee busy for longer than the one recorded fight (46 ticks). Restarts counts them.
+// test can keep a referee busy for longer than one fight. Restarts counts them. Each fight runs with Seed and Limit
+// (ticks); left 0 they are the match's (Start).
 type LoopFight struct {
 	Mod      *referee.Module
 	Img      []byte
 	Ctx      context.Context
+	Seed     uint32
+	Limit    int
 	f        *referee.Fight
 	Restarts int
+}
+
+// Start takes the match's seed and limit for the fields left 0.
+func (l *LoopFight) Start(seed uint32, limit int) {
+	if l.Seed == 0 {
+		l.Seed = seed
+	}
+	if l.Limit == 0 {
+		l.Limit = limit
+	}
 }
 
 func (l *LoopFight) Step(pads []uint32) (bool, error) {
@@ -48,6 +61,7 @@ func (l *LoopFight) Step(pads []uint32) (bool, error) {
 		if err != nil {
 			return true, err
 		}
+		f.Start(l.Seed, l.Limit)
 		l.f = f
 	}
 	done, err := l.f.Step(pads)
@@ -75,9 +89,9 @@ func (l *LoopFight) Close() {
 	}
 }
 
-// Pads: pad words the load test sends (none, a direction, one face button). Not START or SELECT: an arbitrary word
-// (START among others) makes the combat module trap in its pause screen (an integer divide by zero in
-// renderOverworldItem, found 2026-12-02), which ends the match; the server does not filter pads yet.
+// Pads: pad words the load test sends (none, a direction, one face button). The server masks every pad to the
+// directions and face buttons (proto.PadMask): START once made the spike's module trap in its pause screen (an
+// integer divide by zero in renderOverworldItem, found 2026-12-02); the online fight has no pause.
 var Pads = []uint32{0, 0x10, 0x20, 0x40, 0x80, 0x1000, 0x2000, 0x4000, 0x8000}
 
 var _ match.Referee = (*CountRef)(nil)
