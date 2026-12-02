@@ -5384,8 +5384,8 @@
           }
         ],
         "delta": "content/modeldelta/deltas/480-ChaosPiedmon.MMD.mdelta",
-        "delta_sha256": "227a525d6ce0ddbbafdfcd14ae230ec7204187d4c993715d7f5dba9f270a85d5",
-        "sha256": "3de3ca220d6b35a008fb0daff47d7ff8fa4d87df442543cda2ba26bbadd29e5e",
+        "delta_sha256": "ead2a64cd124b372f670f874897696c934d77222911293cd97e94a440904dbca",
+        "sha256": "290b57ca1d8cafc5a84b84054f9f7ab811d452fac79670fb9bce740fda9845bf",
         "size": 97794
       },
       "tim": {
