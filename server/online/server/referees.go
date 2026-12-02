@@ -75,5 +75,10 @@ func (l *LoopFight) Close() {
 	}
 }
 
+// Pads: pad words the load test sends (none, a direction, one face button). Not START or SELECT: an arbitrary word
+// (START among others) makes the combat module trap in its pause screen (an integer divide by zero in
+// renderOverworldItem, found 2026-12-02), which ends the match; the server does not filter pads yet.
+var Pads = []uint32{0, 0x10, 0x20, 0x40, 0x80, 0x1000, 0x2000, 0x4000, 0x8000}
+
 var _ match.Referee = (*CountRef)(nil)
 var _ match.Referee = (*LoopFight)(nil)

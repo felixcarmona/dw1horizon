@@ -15,6 +15,7 @@ import (
 
 	"github.com/tetratelabs/wazero"
 	"github.com/tetratelabs/wazero/api"
+	"github.com/tetratelabs/wazero/experimental"
 )
 
 type Module struct {
@@ -73,7 +74,7 @@ var seq atomic.Uint64 // module instance names (fights start from many goroutine
 
 // New starts a fight from a page image.
 func (m *Module) New(ctx context.Context, img []byte) (*Game, error) {
-	mod, err := m.rt.InstantiateModule(ctx, m.cm, wazero.NewModuleConfig().WithName(fmt.Sprint("game", seq.Add(1))).WithStartFunctions())
+	mod, err := m.rt.InstantiateModule(experimental.WithMemoryAllocator(ctx, memAlloc), m.cm, wazero.NewModuleConfig().WithName(fmt.Sprint("game", seq.Add(1))).WithStartFunctions())
 	if err != nil {
 		return nil, err
 	}
