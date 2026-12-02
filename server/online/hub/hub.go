@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"dw1horizon/online/match"
@@ -18,8 +19,18 @@ import (
 
 type Config struct {
 	MinVersion string // "major.minor.patch"; empty accepts every version
-	AllowDev   bool   // accept the version "dev" (a staging instance)
+	AllowDev   bool   // accept development builds (a staging instance); see isDev
 	RoomSize   int    // 0 means 2
+	MaxRooms   int    // 0: no limit; past it TCreateRoom fails with ErrTooMany
+	// RoomTTL: a room with no running match is closed this long after its last change (create, join, leave, match
+	// end); its members get TLeftRoom (request 0) and its code is free again. 0 means 15 minutes.
+	RoomTTL time.Duration
+	// TimeLimit: the time limit of a match whose NewMatch config has none (converted to ticks at its rate). 0: none.
+	TimeLimit time.Duration
+	// Closed reports the kill switch (maintenance, shutting down): no new rooms or matches; running matches finish.
+	Closed func() bool
+	// Now is the clock of room expiry (nil: time.Now).
+	Now func() time.Time
 	// NewMatch makes the rules and the referee of a fight for n fighters. Nil: matches cannot start.
 	NewMatch func(n int) (match.Config, match.Referee, error)
 	// Clock returns the channel that closes ticks for a rate in ticks per second (nil: a real ticker).
@@ -31,6 +42,10 @@ type Hub struct {
 	mu    sync.Mutex
 	rooms map[string]*room
 	users map[string]*Session // by id, for the reconnect of a fighter in a running match
+	// counters for /metrics
+	matches                      atomic.Int64 // running
+	matchesTotal, ticks, expired atomic.Int64
+	roomsTotal, rejected         atomic.Int64
 }
 
 type room struct {
@@ -38,13 +53,64 @@ type room struct {
 	members []*Session
 	m       *match.Match // set while a match runs
 	slots   []string     // user id of each fighter of the running match
+	touched time.Time    // last change, for the expiry
 }
 
 func New(cfg Config) *Hub {
 	if cfg.RoomSize == 0 {
 		cfg.RoomSize = 2
 	}
+	if cfg.RoomTTL == 0 {
+		cfg.RoomTTL = 15 * time.Minute
+	}
+	if cfg.Now == nil {
+		cfg.Now = time.Now
+	}
 	return &Hub{cfg: cfg, rooms: map[string]*room{}, users: map[string]*Session{}}
+}
+
+func (h *Hub) closed() bool { return h.cfg.Closed != nil && h.cfg.Closed() }
+
+// Stats are the hub's counters (the server's /metrics).
+type Stats struct {
+	Rooms, Matches                                     int
+	RoomsTotal, MatchesTotal, Ticks, Expired, Rejected int64
+}
+
+func (h *Hub) Stats() Stats {
+	h.mu.Lock()
+	n := len(h.rooms)
+	h.mu.Unlock()
+	return Stats{Rooms: n, Matches: int(h.matches.Load()), RoomsTotal: h.roomsTotal.Load(),
+		MatchesTotal: h.matchesTotal.Load(), Ticks: h.ticks.Load(), Expired: h.expired.Load(), Rejected: h.rejected.Load()}
+}
+
+// Matches is the number of matches running (a shutdown waits for it to reach 0).
+func (h *Hub) Matches() int { return int(h.matches.Load()) }
+
+// Expire closes the rooms with no running match whose last change is older than RoomTTL. The server calls it
+// now and then; it returns how many it closed.
+func (h *Hub) Expire() int {
+	now := h.cfg.Now()
+	var gone []*room
+	h.mu.Lock()
+	for code, rm := range h.rooms {
+		if rm.m == nil && now.Sub(rm.touched) >= h.cfg.RoomTTL {
+			delete(h.rooms, code)
+			gone = append(gone, rm)
+			for _, s := range rm.members {
+				s.room = nil
+			}
+		}
+	}
+	h.mu.Unlock()
+	for _, rm := range gone {
+		for _, s := range rm.members {
+			s.reply(proto.TLeftRoom, 0, &proto.Writer{})
+		}
+	}
+	h.expired.Add(int64(len(gone)))
+	return len(gone)
 }
 
 // Session is one connection. Send must not block for long; the network layer
@@ -132,6 +198,7 @@ func (s *Session) hello(req uint16, r *proto.Reader) bool {
 		return false
 	}
 	if !s.h.versionOK(ver) {
+		s.h.rejected.Add(1)
 		s.reply(proto.TReject, req, (&proto.Writer{}).U8(proto.RejectVersion).Str(s.h.cfg.MinVersion))
 		return false
 	}
@@ -142,12 +209,19 @@ func (s *Session) hello(req uint16, r *proto.Reader) bool {
 	return true
 }
 
+// isDev: a development build. Horizon Play's version is "DEV" when built without one, and test builds carry "-dev"
+// (0.0.12-dev.3); "dev" alone is the emulator host's. One rule for both sides: any of these is a dev build.
+func isDev(v string) bool {
+	l := strings.ToLower(v)
+	return l == "dev" || strings.Contains(l, "-dev")
+}
+
 func (h *Hub) versionOK(v string) bool {
+	if isDev(v) {
+		return h.cfg.AllowDev || h.cfg.MinVersion == ""
+	}
 	if h.cfg.MinVersion == "" {
 		return true
-	}
-	if v == "dev" {
-		return h.cfg.AllowDev
 	}
 	a, b := parseVer(v), parseVer(h.cfg.MinVersion)
 	if a == nil {
@@ -194,14 +268,24 @@ func (h *Hub) newCode() string {
 
 func (s *Session) create(req uint16) {
 	h := s.h
+	if h.closed() {
+		s.fail(req, proto.ErrClosed, "closed for maintenance")
+		return
+	}
 	h.mu.Lock()
 	if s.room != nil {
 		h.mu.Unlock()
 		s.fail(req, proto.ErrInRoom, "already in a room")
 		return
 	}
-	rm := &room{code: h.newCode(), members: []*Session{s}}
+	if h.cfg.MaxRooms > 0 && len(h.rooms) >= h.cfg.MaxRooms {
+		h.mu.Unlock()
+		s.fail(req, proto.ErrTooMany, "too many rooms")
+		return
+	}
+	rm := &room{code: h.newCode(), members: []*Session{s}, touched: h.cfg.Now()}
 	h.rooms[rm.code] = rm
+	h.roomsTotal.Add(1)
 	s.room = rm
 	h.mu.Unlock()
 	s.reply(proto.TRoomCreated, req, (&proto.Writer{}).Str(rm.code))
@@ -227,6 +311,7 @@ func (s *Session) join(req uint16, code string) {
 		return
 	}
 	rm.members = append(rm.members, s)
+	rm.touched = h.cfg.Now()
 	s.room = rm
 	h.mu.Unlock()
 	h.announce(rm, req, s)
@@ -268,6 +353,7 @@ func (s *Session) Leave() {
 		return
 	}
 	s.room = nil
+	rm.touched = h.cfg.Now()
 	for i, m := range rm.members {
 		if m == s {
 			rm.members = append(rm.members[:i], rm.members[i+1:]...)
@@ -275,7 +361,7 @@ func (s *Session) Leave() {
 		}
 	}
 	empty := len(rm.members) == 0
-	if empty {
+	if empty && h.rooms[rm.code] == rm {
 		delete(h.rooms, rm.code)
 	}
 	h.mu.Unlock()
@@ -321,12 +407,23 @@ func (s *Session) startMatch(req uint16) {
 		h.mu.Unlock()
 		s.fail(req, proto.ErrNoMatch, "matches are off")
 		return
+	case h.closed():
+		h.mu.Unlock()
+		s.fail(req, proto.ErrClosed, "closed for maintenance")
+		return
 	}
 	cfg, ref, err := h.cfg.NewMatch(len(rm.members))
 	if err != nil {
 		h.mu.Unlock()
 		s.fail(req, proto.ErrNoMatch, err.Error())
 		return
+	}
+	if cfg.TimeLimitTicks == 0 && h.cfg.TimeLimit > 0 {
+		tps := cfg.TicksPerSecond
+		if tps <= 0 {
+			tps = 20
+		}
+		cfg.TimeLimitTicks = int(h.cfg.TimeLimit * time.Duration(tps) / time.Second)
 	}
 	sends := make([]func([]byte), len(rm.members))
 	rm.slots = nil
@@ -338,16 +435,17 @@ func (s *Session) startMatch(req uint16) {
 	}
 	m := match.New(cfg, ref, sends)
 	rm.m = m
+	h.matches.Add(1)
+	h.matchesTotal.Add(1)
 	h.mu.Unlock()
 	m.Start()
-	go h.run(rm, m, cfg.TicksPerSecond)
+	go h.run(rm, m)
 }
 
-// run closes the match's ticks on the clock until it is over, then frees the room's fighters.
-func (h *Hub) run(rm *room, m *match.Match, tps int) {
-	if tps == 0 {
-		tps = 20
-	}
+// run closes the match's ticks on a clock at the match's own rate until it is over, then frees the room's fighters.
+func (h *Hub) run(rm *room, m *match.Match) {
+	defer h.matches.Add(-1)
+	tps := m.Config().TicksPerSecond // the match's rate, defaults filled in: the same number its TMatchStart carried
 	var c <-chan time.Time
 	var stop func()
 	if h.cfg.Clock != nil {
@@ -358,12 +456,17 @@ func (h *Hub) run(rm *room, m *match.Match, tps int) {
 	}
 	defer stop()
 	for range c {
+		h.ticks.Add(1)
 		if m.Tick() {
 			break
 		}
 	}
+	if c, ok := m.Referee().(interface{ Close() }); ok {
+		c.Close()
+	}
 	h.mu.Lock()
 	rm.m = nil
+	rm.touched = h.cfg.Now()
 	for _, id := range rm.slots {
 		delete(h.users, id)
 	}
@@ -378,7 +481,7 @@ func (h *Hub) run(rm *room, m *match.Match, tps int) {
 		}
 	}
 	rm.members = kept
-	if len(kept) == 0 {
+	if len(kept) == 0 && h.rooms[rm.code] == rm {
 		delete(h.rooms, rm.code)
 	}
 	h.mu.Unlock()

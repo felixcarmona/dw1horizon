@@ -1,0 +1,140 @@
+# Running the online battles server
+
+One Go binary, `online-server`, with no database: rooms and matches live in memory and are lost when it stops (a
+running match lets the players finish first, see "Stopping"). Names below are examples (`example.com`); no real host
+belongs in this file.
+
+```
+cd server/online
+go build -o online-server ./cmd/online-server
+./online-server -h
+```
+
+## Two instances: staging and production
+
+| | staging | production |
+|---|---|---|
+| host name | `online-staging.example.com` | `online.example.com` |
+| versions | `-allow-dev` (test builds, `-dev` versions and `DEV`) | `-min-version 0.0.12` (the oldest release that may play) |
+| referee | `-referee-dir` with the module of the build under test, or `-test-referee-ticks N` | `-referee-dir` with the release's module |
+| players | testers | everyone |
+
+The player is pointed at a server with `--online wss://HOST/ws`, `online=wss://HOST/ws` in `options.txt`, or built
+with `-DHORIZON_ONLINE_URL=wss://HOST/ws` and `online=default` (docs/player.md, "Online"). A release build is never
+pointed at staging. Raising `-min-version` after a release with a protocol change sends older players a refusal
+(`TReject`) that says which version they need; they are not dropped from a running match, only refused at their next
+hello.
+
+## Flags worth setting
+
+- `-addr 127.0.0.1:8300` behind a proxy (below), or `-addr :443 -cert FULLCHAIN.pem -key KEY.pem` alone. The
+  certificate files are read once at start; restart to load renewed ones.
+- `-max-conns 20000`, `-max-per-addr 8` (`0` none). Behind a proxy every connection comes from the proxy, so set
+  `-real-ip-header X-Real-IP` and have the proxy set that header; never set it when clients reach the server directly.
+- `-max-rooms 10000`, `-room-ttl 15m` (an idle room without a match closes; its members get `TLeftRoom`).
+- `-time-limit 3m` (`0` none): sent to the clients in `TMatchStart`; a match that reaches it ends with reason 3.
+- `-tps 20`: ticks per second.
+- `-maintenance-file /run/online/maintenance`: the kill switch, below.
+- `-drain 5m`: how long running matches may take to finish on a stop.
+
+## systemd
+
+```
+# /etc/systemd/system/online-battles.service
+[Unit]
+Description=Digimon World: Horizon online battles
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=online
+Group=online
+ExecStart=/opt/online/online-server -addr 127.0.0.1:8300 -real-ip-header X-Real-IP \
+  -min-version 0.0.12 -referee-dir /opt/online/referee -maintenance-file /run/online/maintenance
+RuntimeDirectory=online
+Restart=on-failure
+RestartSec=2
+# a stop waits for running matches (-drain), then closes every connection
+KillSignal=SIGTERM
+TimeoutStopSec=330
+LimitNOFILE=65536
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
+```
+
+`systemctl reload` is not supported; a restart is a stop (with the drain) and a start.
+
+## Reverse proxy
+
+nginx, TLS ending at the proxy:
+
+```
+server {
+    listen 443 ssl;
+    server_name online.example.com;
+    ssl_certificate     /etc/letsencrypt/live/online.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/online.example.com/privkey.pem;
+
+    location /ws {
+        proxy_pass http://127.0.0.1:8300;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_read_timeout 120s;      # the player pings every 15 s
+        proxy_buffering off;
+    }
+    location = /healthz { proxy_pass http://127.0.0.1:8300; }
+    location = /metrics { allow 127.0.0.1; deny all; proxy_pass http://127.0.0.1:8300; }
+}
+```
+
+Caddy does the same with:
+
+```
+online.example.com {
+    reverse_proxy /ws 127.0.0.1:8300 {
+        header_up X-Real-IP {remote_host}
+    }
+    reverse_proxy /healthz 127.0.0.1:8300
+}
+```
+
+The player checks the certificate against ISRG Root X1 and X2 (Let's Encrypt) built into it
+(`tools/player/online_roots.h`); a certificate from another authority needs its root added there, or `online_ca=FILE`
+on the player.
+
+## Health, metrics, kill switch
+
+- `GET /healthz`: `ok`, `ok maintenance` while the kill switch is on, `503 draining` while stopping. Point the uptime
+  monitor here.
+- `GET /metrics`: plain-text counters in the Prometheus format: `online_connections`, `online_connections_total`,
+  `online_connections_refused_total`, `online_connections_dropped_total` (slow clients), `online_rooms`,
+  `online_rooms_total`, `online_rooms_expired_total`, `online_matches`, `online_matches_total`, `online_ticks_total`,
+  `online_version_rejects_total`, `online_maintenance`. Keep it private (the nginx example allows only the machine).
+- **Kill switch**: `touch /run/online/maintenance`. While the file exists no room is created and no match starts
+  (`TError` 20, "closed"); running matches finish; connected players stay connected. `rm` it to open again. Checked
+  on every create and start, no restart needed.
+
+## Stopping
+
+SIGTERM (or SIGINT): `/healthz` says draining, no room or match starts (as with the kill switch), running matches
+play on for up to `-drain`
+(5 minutes by default: longer than a match with the default time limit), then every connection is closed with
+"going away" and the process exits. The players reconnect with backoff (1 s doubling to 30 s) and come back when the
+new process is up; matches do not survive a restart.
+
+## Capacity (measured 2026-12-02, one 16-core machine, server and clients on it)
+
+`go run ./cmd/online-load` (see its first comment): 200 matches (400 WebSocket clients) at 20 ticks a second for 30 s.
+
+- Stand-in referee: 0.42 cores, 57 MB resident, every tick delivered, the longest gap between two ticks 62 ms.
+- Real combat module (wazero): 11.1 cores, 690 MB resident, every tick delivered, the longest gap 92 ms. 95 % of that
+  CPU is the state hash after every tick (FNV-1a over 2.4 MB, 2.1 ms); a tick itself is 0.12 ms and a fight's start
+  1.3 ms. Until the hash covers less (docs/handoff/online-battles-plan.md), plan about 18 matches per core.

@@ -11,9 +11,11 @@ import (
 	"context"
 	"encoding/binary"
 	"fmt"
+	"sync/atomic"
 
 	"github.com/tetratelabs/wazero"
 	"github.com/tetratelabs/wazero/api"
+	"github.com/tetratelabs/wazero/experimental"
 )
 
 type Module struct {
@@ -68,12 +70,11 @@ type Game struct {
 	Done               bool
 }
 
-var seq uint64
+var seq atomic.Uint64 // module instance names (fights start from many goroutines)
 
 // New starts a fight from a page image.
 func (m *Module) New(ctx context.Context, img []byte) (*Game, error) {
-	seq++
-	mod, err := m.rt.InstantiateModule(ctx, m.cm, wazero.NewModuleConfig().WithName(fmt.Sprint("game", seq)).WithStartFunctions())
+	mod, err := m.rt.InstantiateModule(experimental.WithMemoryAllocator(ctx, memAlloc), m.cm, wazero.NewModuleConfig().WithName(fmt.Sprint("game", seq.Add(1))).WithStartFunctions())
 	if err != nil {
 		return nil, err
 	}
@@ -168,6 +169,9 @@ func (f *Fight) Step(pads []uint32) (bool, error) {
 }
 
 func (f *Fight) Hash() uint32 { return f.last }
+
+// Close frees the fight's module instance (the hub calls it when the match ends).
+func (f *Fight) Close() { f.G.Close(f.Ctx) }
 
 // Winner is not known yet: the module does not report who is ahead. Draw.
 func (f *Fight) Winner() int { return -1 }

@@ -3,7 +3,9 @@ package hub
 import (
 	"sync"
 	"testing"
+	"time"
 
+	"dw1horizon/online/match"
 	"dw1horizon/online/proto"
 )
 
@@ -48,8 +50,107 @@ func TestVersionGate(t *testing.T) {
 			t.Errorf("%s: no reject", v)
 		}
 	}
-	if !hello(func() *client { c := New(Config{MinVersion: "1.0.0", AllowDev: true}).client(); return c }(), "dev", 1) {
-		t.Error("staging must accept dev")
+	// a development build: "dev" (emulator host), "DEV" (Horizon Play built without a version), "x.y.z-dev..."
+	for _, v := range []string{"dev", "DEV", "0.0.12-dev.3"} {
+		if !hello(New(Config{MinVersion: "1.0.0", AllowDev: true}).client(), v, 1) {
+			t.Errorf("staging must accept %s", v)
+		}
+		if hello(New(Config{MinVersion: "1.0.0"}).client(), v, 1) {
+			t.Errorf("production must refuse %s", v)
+		}
+	}
+}
+
+func TestRoomExpiryCapAndKillSwitch(t *testing.T) {
+	now := time.Unix(1000, 0)
+	closed := false
+	h := New(Config{MaxRooms: 2, RoomTTL: time.Minute, Now: func() time.Time { return now }, Closed: func() bool { return closed }})
+	a, b, c := h.client(), h.client(), h.client()
+	hello(a, "1.0.0", 1)
+	hello(b, "1.0.0", 2)
+	hello(c, "1.0.0", 3)
+	a.send(proto.TCreateRoom, 1, &proto.Writer{})
+	code := (&proto.Reader{B: a.got[len(a.got)-2].Body}).Str()
+	b.send(proto.TCreateRoom, 1, &proto.Writer{})
+	c.send(proto.TCreateRoom, 1, &proto.Writer{})
+	if c.last().Type != proto.TError || c.last().Body[0] != proto.ErrTooMany {
+		t.Fatal("room cap", c.last())
+	}
+	now = now.Add(59 * time.Second)
+	if h.Expire() != 0 {
+		t.Fatal("too early")
+	}
+	now = now.Add(2 * time.Second)
+	if n := h.Expire(); n != 2 || h.Rooms() != 0 || h.Stats().Expired != 2 {
+		t.Fatal("expired", n, h.Rooms())
+	}
+	if a.last().Type != proto.TLeftRoom || a.last().Req != 0 {
+		t.Fatal("a is told its room closed", a.last())
+	}
+	c.send(proto.TJoinRoom, 2, (&proto.Writer{}).Str(code))
+	if c.last().Body[0] != proto.ErrNoRoom {
+		t.Fatal("an expired code is gone")
+	}
+	a.send(proto.TCreateRoom, 3, &proto.Writer{}) // a can make a new room: it is no longer in one
+	if a.got[len(a.got)-2].Type != proto.TRoomCreated {
+		t.Fatal("new room after expiry")
+	}
+	closed = true
+	b.send(proto.TCreateRoom, 4, &proto.Writer{})
+	if b.last().Body[0] != proto.ErrClosed {
+		t.Fatal("kill switch: no new rooms")
+	}
+}
+
+func TestDefaultTimeLimit(t *testing.T) {
+	clk, c := manual()
+	h := New(Config{Clock: clk, TimeLimit: 2 * time.Second, NewMatch: func(n int) (match.Config, match.Referee, error) {
+		return match.Config{TicksPerSecond: 5}, &stubRef{endAt: 1000}, nil
+	}})
+	a, b := pair(h)
+	a.send(proto.TStartMatch, 3, &proto.Writer{})
+	r := &proto.Reader{B: b.wait(t, proto.TMatchStart).Body}
+	r.U8()
+	r.U8()
+	if tps := r.U8(); tps != 5 {
+		t.Fatal("tps", tps)
+	}
+	r.U32()
+	if lim := r.U32(); lim != 10 {
+		t.Fatal("2 s at 5 ticks/s is 10 ticks", lim)
+	}
+	for i := 0; i < 10; i++ {
+		c <- time.Now()
+	}
+	res := b.wait(t, proto.TResult)
+	if res.Body[1] != proto.ReasonTimeLimit {
+		t.Fatal(res.Body)
+	}
+}
+
+// The hub's real clock runs at the match's own rate.
+func TestRealClockRate(t *testing.T) {
+	for _, tps := range []int{10, 50} {
+		h := New(Config{NewMatch: func(n int) (match.Config, match.Referee, error) {
+			return match.Config{TicksPerSecond: tps, TimeLimitTicks: tps / 2}, &stubRef{endAt: 1000}, nil
+		}})
+		a, b := pair(h)
+		t0 := time.Now()
+		a.send(proto.TStartMatch, 3, &proto.Writer{})
+		for i := 0; i < 400; i++ {
+			done := false
+			for _, f := range b.snapshot() {
+				done = done || f.Type == proto.TResult
+			}
+			if done {
+				break
+			}
+			time.Sleep(5 * time.Millisecond)
+		}
+		// half a second's worth of ticks at either rate: about 500 ms
+		if d := time.Since(t0); d < 400*time.Millisecond || d > 900*time.Millisecond {
+			t.Errorf("%d ticks/s: %d ticks took %v", tps, tps/2, d)
+		}
 	}
 }
 

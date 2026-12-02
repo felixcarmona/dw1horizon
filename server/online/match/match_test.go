@@ -80,6 +80,14 @@ func TestKO(t *testing.T) {
 
 func TestTimeLimitDrawAndSurrender(t *testing.T) {
 	m, a, _ := setup(Config{TimeLimitTicks: 5}, &fakeRef{win: -1})
+	r := &proto.Reader{B: a.got[0].Body}
+	r.U8()
+	r.U8()
+	r.U8()
+	r.U32()
+	if a.got[0].Type != proto.TMatchStart || r.U32() != 5 || r.Err != nil || len(a.got[0].Body) != 11 {
+		t.Fatal("TMatchStart ends with the time limit in ticks", a.got[0])
+	}
 	for !m.Tick() {
 	}
 	if w, why := result(a.last()); w != 255 || why != proto.ReasonTimeLimit || m.TickNumber() != 5 {
@@ -119,8 +127,12 @@ func TestDisconnectGraceAndReconnect(t *testing.T) {
 	if b2.got[0].Type != proto.TMatchStart {
 		t.Fatal("reconnect restarts the stream")
 	}
+	// the ticks kept are replayed in order (1 and 2), so the game can run the ones it missed
+	if len(b2.got) != 3 || (&proto.Reader{B: b2.got[1].Body}).U32() != 1 || (&proto.Reader{B: b2.got[2].Body}).U32() != 2 {
+		t.Fatal("replay", b2.got)
+	}
 	m.Tick()
-	if len(b2.got) != 2 {
+	if len(b2.got) != 4 {
 		t.Fatal("back in the stream")
 	}
 	m.Disconnected(1)

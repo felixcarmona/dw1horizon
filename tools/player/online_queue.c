@@ -2,6 +2,11 @@
 
 static uint32_t used(uint32_t head, uint32_t tail) { return (head - tail) & (OQ_RING - 1); }
 
+uint32_t oq_room(uint32_t head, uint32_t tail) {
+  if (head >= OQ_RING || tail >= OQ_RING) return 0;
+  return OQ_RING - 1 - used(head, tail);
+}
+
 int oq_push(uint8_t *ring, volatile uint32_t *head, uint32_t tail, const uint8_t *data, uint32_t len) {
   uint32_t h = *head;
   if (len == 0 || len > OQ_MAX_FRAME || h >= OQ_RING || tail >= OQ_RING) return 0;
@@ -27,12 +32,22 @@ int oq_pop(const uint8_t *ring, uint32_t head, volatile uint32_t *tail, uint8_t 
   return (int)len;
 }
 
-OnlineMailbox *oq_find(uint8_t *ram, size_t n) {
-  for (size_t o = 0; o + sizeof(OnlineMailbox) <= n; o += 4) {
-    const uint32_t *w = (const uint32_t *)(ram + o);
-    if (w[0] == OQ_MAGIC && w[1] == OQ_VERSION) return (OnlineMailbox *)(ram + o);
-  }
-  return NULL;
+OnlineMailbox *oq_at(uint8_t *ram, size_t n) {
+  if (!ram || n < OQ_OFFSET + sizeof(OnlineMailbox)) return NULL;
+  return (OnlineMailbox *)(ram + OQ_OFFSET);
+}
+
+void oq_init(OnlineMailbox *mb) {
+  mb->magic = 0; /* first, so a half-written header never reads as valid */
+  mb->version = OQ_VERSION;
+  mb->flags = 0;
+  mb->out_head = mb->out_tail = mb->in_head = mb->in_tail = 0;
+  mb->magic = OQ_MAGIC;
+}
+
+int oq_header_ok(const OnlineMailbox *mb) {
+  return mb->magic == OQ_MAGIC && mb->version == OQ_VERSION && mb->out_head < OQ_RING && mb->out_tail < OQ_RING &&
+         mb->in_head < OQ_RING && mb->in_tail < OQ_RING;
 }
 
 void oq_pump(OnlineMailbox *mb, const OqTransport *t, int linked) {
@@ -49,10 +64,14 @@ void oq_pump(OnlineMailbox *mb, const OqTransport *t, int linked) {
     if (!t->send(t->user, f, (uint32_t)n)) { mb->out_tail = saved; break; }
     mb->out_tail = tail;
   }
-  /* server -> game: stop when the ring has no room */
+  /* server -> game: a frame leaves the transport only once it is in the ring; one too long for the ring is dropped
+   * whole (the protocol's frames to the game are far below 255 bytes, so this is a damaged or foreign frame) */
   for (;;) {
-    int n = t->recv(t->user, f, sizeof f);
-    if (n <= 0) break;
-    if (!oq_push(mb->in, &mb->in_head, mb->in_tail, f, (uint32_t)n)) break; /* a frame that does not fit is dropped; the protocol's state frames are resent */
+    const uint8_t *fr;
+    uint32_t n = t->peek(t->user, &fr);
+    if (n == 0) break;
+    if (n > OQ_MAX_FRAME) { t->drop(t->user); continue; }
+    if (!oq_push(mb->in, &mb->in_head, mb->in_tail, fr, n)) break;
+    t->drop(t->user);
   }
 }
