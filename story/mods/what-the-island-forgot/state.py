@@ -123,6 +123,7 @@ rift_duel_won = flag()
 # the talk sets to 1 (original pool) or 2 (new pool) just before the fight, so that the executable gives that one battle
 # the challenge's stats (the battle clears it). The rows are numbered in the saved vars and the bag: once released, rows
 # are only ever appended.
+news_hawkmon = flag()     # Shellmon told of the lone bird on the Great Canyon ledge (after Birdramon joins): Hawkmon is there from then on
 challenger = counter()
 challenge_tried = flag()
 new_challenger = counter()
