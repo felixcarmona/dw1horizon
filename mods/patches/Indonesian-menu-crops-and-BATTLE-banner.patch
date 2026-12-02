@@ -1,4 +1,4 @@
-From c0f8911af5fa4a68d32e05580ba1126a7e9fe2bc Mon Sep 17 00:00:00 2001
+From 1c19e7ecdef7721868fd4da4087bd31f0d192e7f Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Wed, 2 Dec 2026 00:09:33 +0000
 Subject: [PATCH] Indonesian menu crops and BATTLE banner
@@ -6,8 +6,8 @@ Subject: [PATCH] Indonesian menu crops and BATTLE banner
 The Indonesian build draws its own labels in SYSTEM_W (tools/localize/labels.py, catalog.py ID_UI): the four sprite
 tables take its crops (tools/localize/systemw.py --write), with the element row split as ID_ELEMENT_CELLS has it, and
 the technique panel's arrow and values stand where the other Latin translations' do. The BATTLE banner's blocks spell
-DUEL! (labels.battle_banner) in the battle, the arena and the VS screens. The Player tabs keep the English crops while
-their line (main.MAIN_D_80123A18) is the English one.
+DUEL! (labels.battle_banner) in the battle, the arena and the VS screens. The Player tabs read Pemain, Bagan, Med.,
+Kartu, Kota (main.MAIN_D_80123A18): the words take the English line's spans, so they keep its crops and pieces.
 ---
  src/btl/battle_effect.c | 156 ++++++++++++++++++++++++++++++++++++++++
  src/main/game_menu.c    |  64 ++++++++++++++++-
@@ -16,7 +16,7 @@ their line (main.MAIN_D_80123A18) is the English one.
  4 files changed, 530 insertions(+), 2 deletions(-)
 
 diff --git a/src/btl/battle_effect.c b/src/btl/battle_effect.c
-index 4bf92ac..e7bfead 100644
+index 4bf92acc..e7bfead7 100644
 --- a/src/btl/battle_effect.c
 +++ b/src/btl/battle_effect.c
 @@ -1526,6 +1526,162 @@ int16_t BTL_BATTLE_START_TEXT_POSITIONS[155][2] = {
@@ -183,7 +183,7 @@ index 4bf92ac..e7bfead 100644
  	{ 0xff54, 0xffd0 },
  	{ 0xff54, 0xffe8 },
 diff --git a/src/main/game_menu.c b/src/main/game_menu.c
-index 5507120..681a301 100644
+index 55071206..681a301f 100644
 --- a/src/main/game_menu.c
 +++ b/src/main/game_menu.c
 @@ -697,6 +697,12 @@ IconRect MOVES_VIEW_TECHSET_TEXT[13] = {
@@ -306,7 +306,7 @@ index 5507120..681a301 100644
  };
  
 diff --git a/src/std/std_hud.c b/src/std/std_hud.c
-index e0f418c..df890a3 100644
+index e0f418ca..df890a31 100644
 --- a/src/std/std_hud.c
 +++ b/src/std/std_hud.c
 @@ -1117,6 +1117,162 @@ int16_t STD_BATTLE_START_TEXT_POSITIONS[155][2] = {
@@ -473,7 +473,7 @@ index e0f418c..df890a3 100644
  	{ 0xff54, 0xffd0 },
  	{ 0xff54, 0xffe8 },
 diff --git a/src/vs/vs_hud.c b/src/vs/vs_hud.c
-index c193f57..70e4aad 100644
+index c193f575..70e4aad6 100644
 --- a/src/vs/vs_hud.c
 +++ b/src/vs/vs_hud.c
 @@ -1123,6 +1123,162 @@ int16_t VS_BATTLE_START_TEXT_POSITIONS[155][2] = {

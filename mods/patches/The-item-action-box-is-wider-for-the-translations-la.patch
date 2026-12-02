@@ -1,4 +1,4 @@
-From 69f7cc2192951b8c0276e0ca1e57876b62518688 Mon Sep 17 00:00:00 2001
+From fa98a70f9322ed7126895144dd803a6e3b1772f9 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Wed, 2 Dec 2026 17:02:01 +0000
 Subject: [PATCH] The item action box is wider for the translations' labels
@@ -12,7 +12,7 @@ the item names end; only the rectangle shown grows.
  1 file changed, 6 insertions(+), 3 deletions(-)
 
 diff --git a/src/main/inventory.c b/src/main/inventory.c
-index e277015..aed8f71 100644
+index e2770158..aed8f711 100644
 --- a/src/main/inventory.c
 +++ b/src/main/inventory.c
 @@ -248,7 +248,8 @@ void createItemOption(void)
