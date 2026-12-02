@@ -5,9 +5,9 @@ Subject: [PATCH] Online lobby room menu in the Arena lobby's DGET overlay
 
 ---
  config/us/main.ld   |   2 +
- include/dw/online.h |  25 ++++++
- src/dget/dget.c     | 186 ++++++++++++++++++++++++++++++++++++++++++++
- 3 files changed, 213 insertions(+)
+ include/dw/online.h |  26 ++++++
+ src/dget/dget.c     | 187 ++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 215 insertions(+)
 
 diff --git a/config/us/main.ld b/config/us/main.ld
 index c4ef8b2a..fa141952 100644
@@ -23,10 +23,10 @@ index c4ef8b2a..fa141952 100644
  ASSERT(OVL_READ_END(.SHOP) <= OVL_TRN_BASE, "SHOP overlay (in whole sectors) overlaps TRN's slot")
  ASSERT(OVL_READ_END(.TRN) <= OVL_TRN_MAX_END, "TRN overlay is larger than the original's slot")
 diff --git a/include/dw/online.h b/include/dw/online.h
-index 35a3a57e..d5b04ce0 100644
+index 35a3a57e..2a7340e2 100644
 --- a/include/dw/online.h
 +++ b/include/dw/online.h
-@@ -29,6 +29,31 @@ typedef struct {
+@@ -29,6 +29,32 @@ typedef struct {
  
  #define ONLINE_MAILBOX ((volatile OnlineMailbox *)ONLINE_MAILBOX_ADDR)
  
@@ -47,7 +47,8 @@ index 35a3a57e..d5b04ce0 100644
 +	uint8_t me, winner, reason, results;   /* me: this player's fighter; winner 0/1 (255 a draw); results: TResults */
 +	uint8_t error, errors, cmd_done, pad0; /* the last TError's code, TErrors so far; the last command carried out */
 +	char code[8];			       /* the room's code ("" none) */
-+	uint8_t cmd_seq, cmd, pad1[2];	       /* the game's */
++	uint8_t cmd_seq, cmd;		       /* the game's */
++	uint16_t partner;		       /* the game's: its partner's species, with each command (the host picks the arena by it) */
 +	char cmd_code[8];
 +	uint8_t g_cursor, g_errors, pad2[2];
 +	uint16_t g_timer, g_from;
@@ -59,7 +60,7 @@ index 35a3a57e..d5b04ce0 100644
  #define OL_ORDER 6
  #define OL_HASH 7
 diff --git a/src/dget/dget.c b/src/dget/dget.c
-index 0a780fab..f1dbeabc 100644
+index 0a780fab..8dc4d68c 100644
 --- a/src/dget/dget.c
 +++ b/src/dget/dget.c
 @@ -20,6 +20,7 @@
@@ -70,7 +71,7 @@ index 0a780fab..f1dbeabc 100644
  
  
  extern uint16_t ACTIVE_MAP_SCRIPT;
-@@ -745,11 +746,196 @@ void renderTournamentInfo(void)
+@@ -745,11 +746,197 @@ void renderTournamentInfo(void)
  	}
  }
  
@@ -160,6 +161,7 @@ index 0a780fab..f1dbeabc 100644
 +	for (i = 0; i < 8; i++) l->cmd_code[i] = cmd == OQ_CMD_JOIN && i < OL_CODE_LEN ? OL_ALPHABET[l->g_code[i] % 31] : 0;
 +	l->g_errors = l->errors;
 +	l->g_timer = 0;
++	l->partner = PARTNER_ENTITY.digimonEntity.entity.type;
 +	l->cmd = cmd;
 +	l->cmd_seq = l->cmd_seq + 1;
 +}

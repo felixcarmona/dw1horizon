@@ -1636,11 +1636,12 @@ static void qs_roll_tick(void) {
 }
 
 /* the fight the game's room menu starts: --online-arena's, else the first forest arena (screen 0) whose first fighter is
- * the partner now in the game's memory (PARTNER_ENTITY.type, 0x801557A8), else the first forest arena, else the first */
-static const uint8_t *lobby_arena(const uint8_t *r, size_t rn) {
+ * the partner the game named with its last room command (the lobby block's partner), else the first forest arena, else the first */
+static const uint8_t *lobby_arena(uint8_t *r, size_t rn) {
   if (online_arena_pick >= 0) return online_arenas[online_arena_pick].bytes;
-  int species = -1, forest = -1;
-  if (r && rn >= 0x1557A8 + 4) species = (int)((uint32_t)r[0x1557A8] | (uint32_t)r[0x1557A9] << 8 | (uint32_t)r[0x1557AA] << 16 | (uint32_t)r[0x1557AB] << 24);
+  OnlineMailbox *mb = oq_at(r, rn);
+  const OnlineLobby *l = mb ? oq_lobby(mb) : NULL;
+  int species = l && l->magic == OQ_LOBBY_MAGIC ? l->partner : -1, forest = -1;
   for (int i = 0; i < ONLINE_ARENAS; i++) {
     const uint8_t *b = online_arenas[i].bytes;
     if ((b[0] << 8 | b[1]) != 0) continue;

@@ -48,7 +48,8 @@ typedef struct {
   uint8_t me, winner, reason, results;     /* me: this player's fighter (255 none); winner 0/1 (255 a draw) */
   uint8_t error, errors, cmd_done, pad0;   /* the last TError's code and the errors so far (a refused command counts) */
   char code[8];                            /* the room ("" none) */
-  uint8_t cmd_seq, cmd, pad1[2];           /* the game's */
+  uint8_t cmd_seq, cmd;                    /* the game's */
+  uint16_t partner;                        /* the game's: its partner's species, written with each command */
   char cmd_code[8];
   uint8_t g_cursor, g_errors, g_seen, g_result;
   uint16_t g_timer, g_from;
