@@ -3,7 +3,7 @@ import unittest
 import json
 from pathlib import Path
 
-from tools.localize.ui import audit, bounds, fitted_width, name_problems, tab_problems, field_problems, confirmation_problems, answer_problems
+from tools.localize.ui import audit, bounds, fitted_width, name_problems, tab_problems, field_problems, confirmation_problems, answer_problems, pack_head_problems
 
 
 class CroppedUI(unittest.TestCase):
@@ -31,6 +31,15 @@ class CroppedUI(unittest.TestCase):
             notice = {key.removeprefix('main.MOD_NOTICE_STR_'): value
                       for key, value in names.items() if key.startswith('main.MOD_NOTICE_STR_')}
             self.assertEqual(set(notice), fields, language)
+
+    def test_card_pack_head_spaces_are_drawn_8_px_wide_in_the_original_font(self):
+        # the reported "54 cartas, 6 nova": drawString2 advances its three spaces 8 px, the glyph is 4
+        head = '54 cartas, 6 novas'
+        self.assertEqual(bounds(head, 'original', 'pt-br', script=True)[1] - bounds(head, 'original', 'pt-br')[1], 12)
+        for font in ('b', 'original', 'classic'):
+            self.assertFalse(pack_head_problems({'shop.STR_PACK_CARDS': ' cartas, ', 'shop.STR_PACK_NEW': ' novas'}, font, 'pt-br'))
+            self.assertTrue(pack_head_problems({'shop.STR_PACK_CARDS': 'Karten,', 'shop.STR_PACK_NEW': 'Neue'}, font, 'de'))
+            self.assertTrue(pack_head_problems({'shop.STR_PACK_CARDS': ' ' + 'W' * 20 + ' ', 'shop.STR_PACK_NEW': ' new'}, font, 'en'))
 
     def test_reported_tab_cannot_use_full_portuguese_label(self):
         self.assertTrue(tab_problems('main.MAIN_D_801238A0', 'Estado  Técnicas', 'original', 'pt-br'))
