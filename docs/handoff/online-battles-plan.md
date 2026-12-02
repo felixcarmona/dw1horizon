@@ -582,7 +582,7 @@ walks a native-Agumon card into the forest's wild Digimon, saves the state when 
 runs the same fight from that state in variants and writes each variant's THash list. `online_battle.py diff` compares
 two.
 
-Result (build of 9541ff60c, seed 0x1234567): the fight ends in 1009 ticks with the partner winning, and every variant's
+Result (seed 0x1234567): the fight ends in 1009 ticks with the partner winning, and every variant's
 1009 hashes are identical to the base run, line by line:
 - stall: ticks held 5 s at tick ~100; `BATTLE_FRAME_COUNT` did not move (lockstep holds);
 - jitter: ticks in bursts of up to 12 ahead;
@@ -593,6 +593,14 @@ Result (build of 9541ff60c, seed 0x1234567): the fight ends in 1009 ticks with t
 - idle (remote pads all 0 for 600 ticks): the partner's HP stayed 1500/1500 (830 at the end of the base run), so
   fighter 1 obeys the pad and not the AI; then a TResult handed the fight to the AI, which finished it.
 - unlink (host link dropped and ticks stopped at tick ~116): the game went offline 11 s later and the AI finished.
+- press (the real pad pressed 44 times during the fight: CROSS, TRIANGLE, START, R2, CIRCLE, SQUARE, R1, LEFT): 84
+  TOrder frames went out and the hashes are identical to base: the real pad does not reach an online fight.
+- `online_battle.py offline` (same walk-in, no host, 2 MB): the AI fights (partner 1343/1500) and the partner wins; the
+  battle overlay's bss is inside BTL_REL.BIN, so the online state is zero on every overlay load.
+
+The lang variant pokes `MOD_LANG` at runtime in the English executable; a build of another language (exe-es, ...)
+differs at compile time in text and overlay layout and was not compared. The runs used the build of the patch series
+as committed in 9541ff60c (built from the working tree just before that commit).
 
 Failed and fixed: at battle speed x2 the hashes differed from tick 46 (x2 renders ticks in pairs, the second one
 thrown away, and counts a finisher press twice). Patch `Online-battles-an-online-fight-is-held-at-battle-spe.patch`

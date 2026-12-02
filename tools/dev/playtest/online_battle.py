@@ -119,6 +119,8 @@ VARIANTS = {
     # the remote fighter's pad words are all 0: with the AI replaced it never uses a technique, so the partner's HP
     # stays full; after 600 ticks a TResult hands the fight back to the AI, which must finish it
     'idle': dict(idleRemote=True, resultAt=600),
+    # the real pad pressed through the fight (commands, item menu, pause, battle speed): it must only go out as TOrder
+    'press': dict(press=['CROSS', 'TRIANGLE', 'START', 'R2', 'CIRCLE', 'SQUARE', 'R1', 'LEFT']),
     # the host link drops after 100 ticks: 600 refreshes later the game hands the fight back to the AI
     'unlink': dict(unlink=True),
 }
@@ -159,6 +161,9 @@ def variant(e, a, out, name, result):
             row['unlinked_at'] = time.monotonic()
         if 'offset' not in row and st['hashes'] > 300:
             row['offset'] = [e.peek('DRAWING_OFFSET_X', 'i'), e.peek('DRAWING_OFFSET_Y', 'i')]  # the camera
+        if v.get('press') and 20 < st['hashes'] < 900:
+            e.press(v['press'][row.setdefault('presses', 0) % len(v['press'])], 6)
+            row['presses'] += 1
         if st['ended']:
             row['partner_hp_at_end_of_online'] = e.peek('PARTNER_ENTITY+0x4c', 'h')
             if 'unlinked_at' in row:
@@ -220,6 +225,52 @@ def run(a):
         e.stop()
 
 
+def offline(a):
+    """The same walk-in with no host, on 2 MB unless --8mb: the AI must fight and the fight must end as before."""
+    out = a.out.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    e = Emu8(str(a.disc.resolve()), str(a.exe.resolve()), a.port, str(out / 'emu'))
+    if a.mb8:
+        e.env['EMU_ARGS'] = '-8mb'
+    for name, (address, _, _) in elf_symbols(e.exe + '.elf').items():
+        e.table.setdefault(name, address)
+    row = dict(mb8=a.mb8)
+    try:
+        e.start(str(card_fixture(out, 168, [0, 0, 0], 3, False, 1, a.language)))
+        assert e.continue_game() == 0, 'Continue failed'
+        assert e.in_control()
+        row['ram'] = len(e.ram())
+        e.gs('set', 'gametime_running=0', 'hour=10', 'minute=0', 'partner.para.condition=0', 'partner.para.age=1',
+             'partner.para.evoTimer=0', 'partner.para.remainingLifetime=1000', 'partner.stats.hp=1500',
+             'partner.stats.mp=1500', 'partner.stats.currentHP=1500', 'partner.stats.currentMP=1500',
+             'partner.stats.off=150', 'partner.stats.def=150', 'partner.stats.speed=150', 'partner.stats.brain=150')
+        assert e.warp(0), 'screen 0 did not load'
+        wins = e.peek('PARTNER_PARA+0x54', 'h')
+        e.run('pause')
+        try:
+            row['approach'] = e.gs('approach', '0', '150').strip()
+        finally:
+            e.run('resume')
+        seen_battle = False
+        deadline = time.monotonic() + a.timeout
+        while time.monotonic() < deadline:
+            if e.peek('GAME_STATE', 'B') == 1:
+                seen_battle = True
+            elif seen_battle and free(e):
+                break
+            e.press('CONFIRM', 8)
+            e.wait(.5)
+        row.update(battle=seen_battle, free_after=free(e), partner_wins_delta=e.peek('PARTNER_PARA+0x54', 'h') - wins,
+                   partner_hp=e.peek('PARTNER_ENTITY+0x4c', 'h'), mailbox=e.ram()[0x700000:0x700008].hex()
+                   if a.mb8 else None)
+        e.run('shot', str(out / 'offline.png'))
+    finally:
+        (out / 'offline.json').write_text(json.dumps(row, indent=2) + '\n')
+        e.stop()
+    print(json.dumps(row), flush=True)
+    assert row['battle'] and row['free_after'] and row['partner_wins_delta'] == 1, row
+
+
 def diff(a):
     x = a.a.read_text().splitlines()
     y = a.b.read_text().splitlines()
@@ -251,12 +302,22 @@ def main():
     r.add_argument('--ticks', type=int, default=6000)
     r.add_argument('--port', type=int, default=39611)
     r.add_argument('--timeout', type=float, default=900)
+    o = sub.add_parser('offline', help='the same fight with no host (2 MB unless --8mb): the AI fights as before')
+    o.add_argument('disc', type=Path)
+    o.add_argument('--exe', required=True, type=Path)
+    o.add_argument('--out', required=True, type=Path)
+    o.add_argument('--language', type=int, choices=range(8), default=0)
+    o.add_argument('--8mb', dest='mb8', action='store_true')
+    o.add_argument('--port', type=int, default=39611)
+    o.add_argument('--timeout', type=float, default=600)
     d = sub.add_parser('diff')
     d.add_argument('a', type=Path, help='hashes-*.txt')
     d.add_argument('b', type=Path)
     a = p.parse_args()
     if a.cmd == 'run':
         run(a)
+    elif a.cmd == 'offline':
+        offline(a)
     else:
         sys.exit(diff(a))
 
