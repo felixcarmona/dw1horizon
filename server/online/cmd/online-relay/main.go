@@ -248,9 +248,18 @@ func relay(ctx context.Context, lg *log.Logger, srv string, port int, create, jo
 			}
 		case <-tk.C:
 			polls++
-			in := toGame
-			toGame = nil
+			// at most 32 frames a call: the frames go in the URL, and a long backlog (a game that fell behind) made
+			// the emulator's web server answer 404
+			in := toGame[:min(len(toGame), 32)]
+			toGame = toGame[len(in):]
 			got, on, err := em.x(ctx, in)
+			for try := 1; err != nil && try <= 5 && ctx.Err() == nil; try++ {
+				// the emulator's web server now and then answers 404 to one call while other tools use it: the same
+				// frames again (a tick the game already ran is skipped by it)
+				lg.Printf("emulator call failed (%v), try %d", err, try)
+				time.Sleep(time.Duration(try) * 50 * time.Millisecond)
+				got, on, err = em.x(ctx, in)
+			}
 			if err != nil {
 				return err
 			}

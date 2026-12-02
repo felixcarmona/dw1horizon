@@ -62,7 +62,7 @@ func main() {
 			if arena != nil {
 				b, err := os.ReadFile(fmt.Sprintf("%s/arena-%08x.img", *refDir, referee.StateHash(arena)))
 				if err != nil {
-					return match.Config{}, nil, fmt.Errorf("no start state for this arena")
+					return match.Config{}, nil, fmt.Errorf("no start state for this arena (arena-%08x.img)", referee.StateHash(arena))
 				}
 				start = b
 			}
