@@ -606,3 +606,4 @@ Online-battles-the-referee-sets-a-fight-up-on-the-st.patch
 Online-battles-the-scroll-follows-the-tamer-onto-the.patch
 Online-battles-the-tile-window-moves-to-the-arena-be.patch
 Online-battles-the-combat-data-starts-clean-but-for-.patch
+Online-battles-the-state-hash-leaves-out-the-fighter.patch
