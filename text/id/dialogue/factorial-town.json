@@ -17,8 +17,9 @@
    "Hm, kamu di sana!"
   ],
   [
-   "Aku MetalMamemon, tak terkalahkan dalam 99 pertarungan!",
-   "Mengalahkanmu akan jadi kemenangan ke-100!"
+   "Aku MetalMamemon, tak terkalahkan dalam 99",
+   "pertarungan! Mengalahkanmu akan jadi",
+   "kemenangan ke-100!"
   ],
   [
    "Pasti {color 6}{player}{color 1} yang hebat tak akan",
@@ -65,8 +66,8 @@
    "curiga?"
   ],
   [
-   "Kita kembali nanti saja... Sebaiknya kita tunggu",
-   "di tempat yang tak terlihat mereka."
+   "Kita kembali nanti saja... Sebaiknya kita",
+   "tunggu di tempat yang tak terlihat mereka."
   ],
   [
    "Jam 0:00 dan 12:00, kan?"
@@ -90,12 +91,13 @@
  "s149.sec11.u18": "......",
  "s149.sec11.u19": [
   [
-   "Wah, dia menatap kita terus! Sepertinya mereka",
-   "tak akan ganti jaga selama kita di sini."
+   "Wah, dia menatap kita terus! Sepertinya",
+   "mereka tak akan ganti jaga selama kita di",
+   "sini."
   ],
   [
-   "Kita kembali nanti saja... Sebaiknya kita tunggu",
-   "di tempat yang tak terlihat mereka."
+   "Kita kembali nanti saja... Sebaiknya kita",
+   "tunggu di tempat yang tak terlihat mereka."
   ]
  ],
  "s149.sec12.u0": "Kamu tidak boleh lewat sini.",
@@ -118,8 +120,9 @@
    "kalah dan lenyap tanpa jejak."
   ],
   [
-   "Dalam 10 tahun setelahnya, pulau ini membesar",
-   "hampir dua kali lipat. Penyebab tak diketahui."
+   "Dalam 10 tahun setelahnya, pulau ini",
+   "membesar hampir dua kali lipat. Penyebab tak",
+   "diketahui."
   ]
  ],
  "s151.sec5.u6": "Manusia... melawan Digimon...",
@@ -130,15 +133,15 @@
  "s151.sec5.u11": "Apa manusia bisa hidup 100 tahun?",
  "s151.sec5.u12": [
   [
-   "Yah, di dunia ini waktu sepertinya mengalir sangat",
-   "lambat bagi manusia saja."
+   "Yah, di dunia ini waktu sepertinya mengalir",
+   "sangat lambat bagi manusia saja."
   ],
   [
    "Makanya aku baik-baik saja tanpa makan atau tidur."
   ],
   [
-   "Tetap saja, 100 tahun itu lama. Dia pasti orang",
-   "yang tangguh."
+   "Tetap saja, 100 tahun itu lama. Dia pasti",
+   "orang yang tangguh."
   ]
  ],
  "s151.sec5.u13": "Mungkinkah dia bersembunyi di suatu tempat?",
@@ -252,8 +255,8 @@
  "s151.sec5.u48": "Apa itu? Dan tidak bisa rusak?",
  "s151.sec5.u49": [
   [
-   "\"Net Keeper\" adalah nama lain Giromon, Digimon",
-   "yang sempurna."
+   "\"Net Keeper\" adalah nama lain Giromon,",
+   "Digimon yang sempurna."
   ],
   [
    "Penilaian dan kemampuannya benar-benar sempurna."
@@ -288,8 +291,8 @@
    "Oh... sepertinya tenaganya terkuras habis."
   ],
   [
-   "Oh iya! Aku harus memberi tahu Andromon supaya dia",
-   "menghentikan limbahnya!"
+   "Oh iya! Aku harus memberi tahu Andromon",
+   "supaya dia menghentikan limbahnya!"
   ]
  ],
  "s155.sec5.u0": "Tung-gu-sebentar!",
@@ -300,7 +303,7 @@
  "s155.sec10.u0": "Zupposhi?",
  "s156.sec5.m0.o0": "Silakan",
  "s156.sec5.m0.o1": "Jangan, tolong!",
- "s156.sec5.u0": "Memulai modifikasi. Biayanya 2000 Bits.",
+ "s156.sec5.u0": "Memulai modifikasi. Biayanya 2000 Bit.",
  "s156.sec5.u1": "Model tidak cocok. Tidak bisa dimodifikasi.",
  "s156.sec5.u2": "Dana tidak cukup.",
  "s156.sec5.u3": "Mohon tunggu sebentar.",

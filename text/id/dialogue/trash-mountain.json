@@ -73,8 +73,9 @@
    "Oh iya: jangan buat Baginda marah."
   ],
   [
-   "Kalau sihir pengubahnya membuatmu jadi sesuatu",
-   "yang menyedihkan, jangan salahkan aku, ya!"
+   "Kalau sihir pengubahnya membuatmu jadi",
+   "sesuatu yang menyedihkan, jangan salahkan",
+   "aku, ya!"
   ]
  ],
  "s159.sec6.u29": "Eh eh, kartu Etemon-mu terlalu banyak! Sebaiknya jangan.",
@@ -117,7 +118,7 @@
    "tongkat panjang di sana, nih."
   ]
  ],
- "s159.sec51.u0": "Hei, sebuah {color 6}Old Rod{color 1}!",
+ "s159.sec51.u0": "Hei, sebuah {color 6}Pancing Tua{color 1}!",
  "s159.sec81.m0.o0": "Kami mau tinggal di sini",
  "s159.sec81.m0.o1": "Ubah dia kembali!",
  "s159.sec81.u0": "Hmph! Kamu lagi! Pergi sana!",
@@ -167,7 +168,7 @@
  "s159.sec82.u1": "Pendam dirimu di sampah kotor untuk melatih tekad. MP Maks naik banyak.",
  "s159.sec82.u2": [
   [
-   "{color 7}Game Slot{color 1}",
+   "{color 7}Permainan Slot{color 1}",
    "",
    "Hentikan tiga gulungan dengan {color 6}×{color 1}",
    "dan sejajarkan gambarnya."

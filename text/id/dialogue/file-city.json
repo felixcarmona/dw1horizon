@@ -159,7 +159,7 @@
    "Oh, iya."
   ],
   [
-   "Aku menanam {color 6}Rain Plant{color 1} di sebelah.",
+   "Aku menanam {color 6}Tanaman Hujan{color 1} di sebelah.",
    "Tanaman itu berbuah sekitar",
    "tanggal 15 setiap tahun, jadi"
   ],
@@ -173,7 +173,7 @@
  "s162.sec82.u0": "Fiuh... nikmat sekali, nikmat sekali.",
  "s162.sec83.u0": "Oh, apa ini...",
  "s162.sec83.u1": "Barang bawaanmu terlalu banyak.",
- "s162.sec83.u2": "Dapat buah {color 6}Rain Plant{color 1}!",
+ "s162.sec83.u2": "Dapat buah {color 6}Tanaman Hujan{color 1}!",
  "s162.sec254.u0": "Fiuuuh, aku pulaaang!",
  "s162.sec254.u1": "Makasih sudah memanggilku pulang! Ayo kita ulangi lagi, {color 10}{partner}{color 1}!",
  "s162.sec254.u2": [
@@ -211,28 +211,28 @@
    "agak lebih berangin."
   ]
  ],
- "s163.sec8.u1": "Ngomong-ngomong, kemarin aku kebetulan memungut yang namanya {color 6}Happymushroom{color 1}. Katanya langka.",
+ "s163.sec8.u1": "Ngomong-ngomong, kemarin aku kebetulan memungut yang namanya {color 6}Jamur Ceria{color 1}. Katanya langka.",
  "s163.sec8.u2": [
   [
    "Katanya ada juga yang namanya",
-   "{color 6}Deluxe Mushroom{color 1}."
+   "{color 6}Jamur Mewah{color 1}."
   ],
   [
    "Kalau kamu menemukannya, kamu",
    "bisa pamer habis-habisan."
   ]
  ],
- "s163.sec8.u3": "Ngomong-ngomong, {color 6}Blue Apple{color 1} dari Hutan Asli itu enak sekali.",
- "s163.sec8.u4": "Ngomong-ngomong, {color 6}Orange Banana{color 1} dari Rimba Tropis itu enak sekali.",
- "s163.sec8.u5": "Ngomong-ngomong, {color 6}Big Berry{color 1} dari Gunung Panorama itu enak sekali.",
- "s163.sec8.u6": "Ngomong-ngomong, {color 6}Sweet Nut{color 1} dari Sabana Gear itu enak sekali.",
- "s163.sec8.u7": "Ngomong-ngomong, {color 6}Super Veggy{color 1} dari Makam Overdell itu enak sekali.",
- "s163.sec8.u8": "Ngomong-ngomong, {color 6}Red Berry{color 1} dari Wilayah Dino Purba itu enak sekali.",
- "s163.sec8.u9": "Ngomong-ngomong, {color 6}Prickly Pear{color 1} dari Ngarai Besar itu enak sekali.",
- "s163.sec8.u10": "Ngomong-ngomong, {color 6}Digipine{color 1} dari Pohon Berkabut itu enak sekali.",
- "s163.sec8.u11": "Ngomong-ngomong, {color 6}Spiny Green{color 1} dari Rawa Geko itu enak sekali.",
- "s163.sec8.u12": "Ngomong-ngomong, {color 6}Ice Mushroom{color 1} dari Negeri Beku itu enak sekali.",
- "s163.sec8.u13": "Ngomong-ngomong, {color 6}Gold Acorn{color 1} dari Negeri Kumbang itu enak sekali.",
+ "s163.sec8.u3": "Ngomong-ngomong, {color 6}Apel Biru{color 1} dari Hutan Asli itu enak sekali.",
+ "s163.sec8.u4": "Ngomong-ngomong, {color 6}Pisang Jingga{color 1} dari Rimba Tropis itu enak sekali.",
+ "s163.sec8.u5": "Ngomong-ngomong, {color 6}Beri Besar{color 1} dari Gunung Panorama itu enak sekali.",
+ "s163.sec8.u6": "Ngomong-ngomong, {color 6}Kacang Manis{color 1} dari Sabana Gear itu enak sekali.",
+ "s163.sec8.u7": "Ngomong-ngomong, {color 6}Sayur Super{color 1} dari Makam Overdell itu enak sekali.",
+ "s163.sec8.u8": "Ngomong-ngomong, {color 6}Beri Merah{color 1} dari Wilayah Dino Purba itu enak sekali.",
+ "s163.sec8.u9": "Ngomong-ngomong, {color 6}Buah Kaktus{color 1} dari Ngarai Besar itu enak sekali.",
+ "s163.sec8.u10": "Ngomong-ngomong, {color 6}Diginanas{color 1} dari Pohon Berkabut itu enak sekali.",
+ "s163.sec8.u11": "Ngomong-ngomong, {color 6}Sayur Berduri{color 1} dari Rawa Geko itu enak sekali.",
+ "s163.sec8.u12": "Ngomong-ngomong, {color 6}Jamur Es{color 1} dari Negeri Beku itu enak sekali.",
+ "s163.sec8.u13": "Ngomong-ngomong, {color 6}Biji Ek Emas{color 1} dari Negeri Kumbang itu enak sekali.",
  "s163.sec9.m0.o0": "Ada apa?",
  "s163.sec9.m0.o1": "Nanti, ya?",
  "s163.sec9.u0": "Hei, dengarkan aku sebentar.",
@@ -267,7 +267,7 @@
    "kadang mengusilimu."
   ]
  ],
- "s163.sec9.u5": "Nah, kalau Digimon Digivolve, set tekniknya diulang dari awal. Jadi jangan lupa, ya!",
+ "s163.sec9.u5": "Nah, kalau Digimon Digivolusi, set tekniknya diulang dari awal. Jadi jangan lupa, ya!",
  "s163.sec9.u6": "Aduh, malu.",
  "s163.sec10.u0": "Nah? Lampunya sudah kunyalakan. Cukup terang?",
  "s163.sec10.u1": "Ayo kita buat kota ini jadi terang!",
@@ -317,12 +317,12 @@
   ]
  ],
  "s164.sec5.u1": "Sekarang bulan {pstat 105}, tanggal {pstat 106}, {pstat 107}:{pstat 108}.",
- "s164.sec5.u2": "Aku Mr. Warp. Mau pergi ke mana?",
+ "s164.sec5.u2": "Aku Pak Warp. Mau pergi ke mana?",
  "s164.sec6.m0.o0": "Numemon",
  "s164.sec6.m0.o1": "Sukamon",
  "s164.sec6.m0.o2": "Botamon",
  "s164.sec6.u0": "Nyawa 3",
- "s164.sec6.u1": "Aku Mr. Digivolve. Mau jadi apa?",
+ "s164.sec6.u1": "Aku Pak Digivolusi. Mau jadi apa?",
  "s164.sec8.m0.o0": "Hampir mati",
  "s164.sec8.m0.o1": "Mode pembuka",
  "s164.sec8.m0.o2": "Majukan waktu",
@@ -372,14 +372,14 @@
  ],
  "s164.sec11.u0": [
   [
-   "Oh, halo! Mau Meat?"
+   "Oh, halo! Mau Daging?"
   ],
   [
    "Ups, aku belum menjelaskan."
   ],
   [
    "Nah, ini ladang daging: Peternakan",
-   "Meat. Meat yang dimakan semua",
+   "Daging. Daging yang dimakan semua",
    "orang ditanam di sini."
   ]
  ],
@@ -390,34 +390,34 @@
   [
    "Jiji dan kami semua memutuskan,",
    "{color 6}{player}{color 1}: kamu dapat tiga potong",
-   "Meat sehari."
+   "Daging sehari."
   ],
   [
-   "Nah, ini dia. Meat hari ini!"
+   "Nah, ini dia. Daging hari ini!"
   ]
  ],
- "s164.sec11.u5": "Hmm, Meat-mu kebanyakan. Jatah hari ini dilewati saja, ya?",
- "s164.sec11.u6": "Hmm, Meat-mu kebanyakan. Yang tidak muat kusimpan dulu, ya?",
- "s164.sec11.u7": "Dapat {color 6}Meat{color 1}!",
+ "s164.sec11.u5": "Hmm, Daging-mu kebanyakan. Jatah hari ini dilewati saja, ya?",
+ "s164.sec11.u6": "Hmm, Daging-mu kebanyakan. Yang tidak muat kusimpan dulu, ya?",
+ "s164.sec11.u7": "Dapat {color 6}Daging{color 1}!",
  "s164.sec11.u8": "Barang bawaanmu terlalu banyak.",
- "s164.sec11.u9": "Dapat tiga potong {color 6}Meat{color 1}!",
- "s164.sec11.u10": "Panen hari ini melimpah! Jadi kamu dapat lima potong Meat.",
- "s164.sec11.u11": "Hmm, Meat-mu kebanyakan. Jatah hari ini dilewati saja, ya?",
- "s164.sec11.u12": "Hmm, Meat-mu kebanyakan. Yang tidak muat kusimpan dulu, ya?",
- "s164.sec11.u13": "Dapat {color 6}Meat{color 1}!",
+ "s164.sec11.u9": "Dapat tiga potong {color 6}Daging{color 1}!",
+ "s164.sec11.u10": "Panen hari ini melimpah! Jadi kamu dapat lima potong Daging.",
+ "s164.sec11.u11": "Hmm, Daging-mu kebanyakan. Jatah hari ini dilewati saja, ya?",
+ "s164.sec11.u12": "Hmm, Daging-mu kebanyakan. Yang tidak muat kusimpan dulu, ya?",
+ "s164.sec11.u13": "Dapat {color 6}Daging{color 1}!",
  "s164.sec11.u14": "Hmm, maaf, tapi barang bawaanmu terlalu banyak.",
- "s164.sec11.u15": "Dapat lima potong {color 6}Meat{color 1}!",
+ "s164.sec11.u15": "Dapat lima potong {color 6}Daging{color 1}!",
  "s164.sec11.u16": "Panen berikutnya besok!",
- "s164.sec11.u17": "Ini dia, Meat hari ini!",
- "s164.sec11.u18": "Hmm, Meat-mu kebanyakan. Jatah hari ini dilewati saja, ya?",
- "s164.sec11.u19": "Hmm, Meat-mu kebanyakan. Yang tidak muat kusimpan dulu, ya?",
- "s164.sec11.u20": "Dapat tiga potong {color 6}Meat{color 1}!",
+ "s164.sec11.u17": "Ini dia, Daging hari ini!",
+ "s164.sec11.u18": "Hmm, Daging-mu kebanyakan. Jatah hari ini dilewati saja, ya?",
+ "s164.sec11.u19": "Hmm, Daging-mu kebanyakan. Yang tidak muat kusimpan dulu, ya?",
+ "s164.sec11.u20": "Dapat tiga potong {color 6}Daging{color 1}!",
  "s164.sec11.u21": "Barang bawaanmu terlalu banyak.",
- "s164.sec11.u22": "Dapat {color 6}Meat{color 1}!",
+ "s164.sec11.u22": "Dapat {color 6}Daging{color 1}!",
  "s164.sec11.u23": "Panen berikutnya besok!",
  "s164.sec11.u24": [
   [
-   "Hmm? Hari ini kan sudah kukasih Meat?"
+   "Hmm? Hari ini kan sudah kukasih Daging?"
   ],
   [
    "Kalau kehabisan makanan... katanya",

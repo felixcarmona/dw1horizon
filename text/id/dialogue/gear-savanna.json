@@ -112,22 +112,22 @@
  "s071.sec8.u0": "Aku tidak peduli lagi!",
  "s071.sec9.u0": "Sial! ...Cuma bercanda.",
  "s071.sec10.u0": "Ugh... perut sakit...",
- "s071.sec81.m0.o0": "Small Recovery: 200 Bits",
- "s071.sec81.m0.o1": "Portable Potty: 500 Bits",
+ "s071.sec81.m0.o0": "Pemulih Kecil: 200 Bit",
+ "s071.sec81.m0.o1": "Toilet Portabel: 500 Bit",
  "s071.sec81.m0.o2": "Tidak beli",
  "s071.sec81.u0": "Mesin Penjual",
  "s071.sec81.u1": "Mesin berhadiah! Mau diapakan?",
  "s071.sec81.u2": "Uangnya tidak cukup, ya.",
  "s071.sec81.u3": "Uangnya tidak cukup, ya.",
  "s071.sec81.u4": "Item yang kubawa terlalu banyak sekarang.",
- "s071.sec81.u5": "{color 6}Small Recovery{color 1} keluar!",
+ "s071.sec81.u5": "{color 6}Pemulih Kecil{color 1} keluar!",
  "s071.sec81.u6": "Item yang kubawa terlalu banyak sekarang.",
- "s071.sec81.u7": "{color 6}Portable Potty{color 1} keluar!",
+ "s071.sec81.u7": "{color 6}Toilet Portabel{color 1} keluar!",
  "s071.sec81.u8": "Yay, aku menang!",
- "s071.sec81.u9": "{color 6}Double Floppy{color 1} keluar!",
+ "s071.sec81.u9": "{color 6}Disket Ganda{color 1} keluar!",
  "s071.sec81.u10": "Ups, item yang kubawa terlalu banyak.",
- "s071.sec82.m0.o0": "Pulihkan 100 MP: 200 Bits",
- "s071.sec82.m0.o1": "Pulihkan 1000 MP: 1800 Bits",
+ "s071.sec82.m0.o0": "Pulihkan 100 MP: 200 Bit",
+ "s071.sec82.m0.o1": "Pulihkan 1000 MP: 1800 Bit",
  "s071.sec82.m0.o2": "Tidak jadi",
  "s071.sec82.u0": "Stasiun MP",
  "s071.sec82.u1": "Mesin pemulih MP, ya.",
@@ -155,7 +155,8 @@
  "s073.sec51.u7": [
   [
    "Tak perlu berterima kasih. Kapan pun kamu",
-   "dalam kesulitan, panggil aku. Aku, Leomon, akan segera datang!"
+   "dalam kesulitan, panggil aku. Aku, Leomon,",
+   "akan segera datang!"
   ],
   [
    "Sampai jumpa lagi!"
@@ -174,8 +175,9 @@
  "s075.sec51.u1": "Kalau kamu sudah dengar tentang kami dan kota, maukah kamu datang ke kota?",
  "s075.sec51.u2": [
   [
-   "...Biarkan aku memikirkannya. Aku punya pandangan",
-   "sendiri tentang masa depan pulau ini."
+   "...Biarkan aku memikirkannya. Aku punya",
+   "pandangan sendiri tentang masa depan pulau",
+   "ini."
   ],
   [
    "Dan... ada sesuatu yang sudah lama",
@@ -185,8 +187,8 @@
  "s075.sec51.u3": "Apa yang kamu cari?",
  "s075.sec51.u4": [
   [
-   "Sebuah benda yang ditinggalkan leluhurku untuk",
-   "masa depan, katanya."
+   "Sebuah benda yang ditinggalkan leluhurku",
+   "untuk masa depan, katanya."
   ],
   [
    "Apa itu, aku tidak tahu..."
@@ -215,13 +217,13 @@
  "s075.sec83.u0": [
   [
    "",
-   "{color 5}Latihan: Striking Special{color 1}"
+   "{color 5}Latihan: Pukulan Spesial{color 1}"
   ]
  ],
- "s075.sec83.u1": "Latih jurus pada karung beton. Serangan naik banyak, begitu juga Max HP.",
+ "s075.sec83.u1": "Latih jurus pada karung beton. Serangan naik banyak, begitu juga HP Maks.",
  "s075.sec83.u2": [
   [
-   "{color 7}Slot Game{color 1}",
+   "{color 7}Permainan Slot{color 1}",
    "",
    "Hentikan tiga gulungan dengan {color 6}×{color 1}",
    "dan sejajarkan gambarnya."
@@ -239,13 +241,13 @@
  "s075.sec85.u0": [
   [
    "",
-   "{color 5}Latihan: Savanna Course{color 1}"
+   "{color 5}Latihan: Lintasan Sabana{color 1}"
   ]
  ],
- "s075.sec85.u1": "Berlari keliling Savanna Course. Kecepatan naik banyak, begitu juga Max HP.",
+ "s075.sec85.u1": "Berlari keliling Lintasan Sabana. Kecepatan naik banyak, begitu juga HP Maks.",
  "s075.sec85.u2": [
   [
-   "{color 7}Slot Game{color 1}",
+   "{color 7}Permainan Slot{color 1}",
    "",
    "Hentikan tiga gulungan dengan {color 6}×{color 1}",
    "dan sejajarkan gambarnya."
@@ -272,7 +274,7 @@
  "s126.sec81.u6": "Mendapat kartu {color 6}{player}{color 1}!",
  "s126.sec81.u7": "Ini toko \"Kartu Digimon\", ya ya.",
  "s126.sec81.u8": "Kartu baru sudah tersedia hari ini, ya ya!",
- "s126.sec81.u9": "Satu paket 500 Bits. Isinya soal keberuntungan, ya ya.",
+ "s126.sec81.u9": "Satu paket 500 Bit. Isinya soal keberuntungan, ya ya.",
  "s126.sec81.u10": "Silakan buka paketmu sekarang, ya ya.",
  "s126.sec81.u11": "Ada lagi, ya?",
  "s126.sec81.u12": "Datang lagi, ya ya!",
@@ -284,20 +286,20 @@
  "s071.sec81.vend_more": "Lagi",
  "s071.sec81.vend_back": "Kembali",
  "s071.sec81.vend_leave": "Pergi",
- "s071.sec81.vend_poor": "Bits tidak cukup.",
+ "s071.sec81.vend_poor": "Bit tidak cukup.",
  "s071.sec81.vend_full": "Tasmu penuh.",
  "s071.sec81.vend_daily": "Satu jamur langka per hari.",
  "s071.sec81.vend_sold": "Habis hari ini. Kembali setelah tengah malam.",
- "s071.sec81.vend_bonus": "Bonus! Double Floppy!",
- "s071.sec81.vend_play_prompt": "Main dengan 1000 bits?",
+ "s071.sec81.vend_bonus": "Bonus! Disket Ganda!",
+ "s071.sec81.vend_play_prompt": "Main dengan 1000 Bit?",
  "s071.sec81.vend_play": "Main",
  "s071.sec81.vend_quit": "Pergi",
- "s071.sec81.vend_buy0": "Small Recovery 118",
- "s071.sec81.vend_getSmRecovery": "Menerima Small Recovery!",
- "s071.sec81.vend_buy1": "Medium Recovery 318",
- "s071.sec81.vend_getMedRecovery": "Menerima Medium Recovery!",
- "s071.sec81.vend_buy2": "MP Floppy 218",
- "s071.sec81.vend_getMPFloppy": "Menerima MP Floppy!",
- "s071.sec81.vend_buy3": "Medium MP 500",
- "s071.sec81.vend_getMediumMP": "Menerima Medium MP!"
+ "s071.sec81.vend_buy0": "Pemulih Kecil 118",
+ "s071.sec81.vend_getSmRecovery": "Menerima Pemulih Kecil!",
+ "s071.sec81.vend_buy1": "Pemulih Sedang 318",
+ "s071.sec81.vend_getMedRecovery": "Menerima Pemulih Sedang!",
+ "s071.sec81.vend_buy2": "Disket MP 218",
+ "s071.sec81.vend_getMPFloppy": "Menerima Disket MP!",
+ "s071.sec81.vend_buy3": "MP Sedang 500",
+ "s071.sec81.vend_getMediumMP": "Menerima MP Sedang!"
 }

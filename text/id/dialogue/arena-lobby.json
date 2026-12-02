@@ -67,62 +67,62 @@
  ],
  "s168.sec10.u6": [
   [
-   "- Piala Version 1 -",
+   "- Piala Versi 1 -",
    "Menobatkan yang terbaik dari",
-   "Digimon Version 1.",
+   "Digimon Versi 1.",
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Version 1"
+   "Syarat: Digimon Versi 1"
   ]
  ],
  "s168.sec10.u7": [
   [
-   "- Piala Version 2 -",
+   "- Piala Versi 2 -",
    "Menobatkan yang terbaik dari",
-   "Digimon Version 2.",
+   "Digimon Versi 2.",
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Version 2"
+   "Syarat: Digimon Versi 2"
   ]
  ],
  "s168.sec10.u8": [
   [
-   "- Piala Version 3 -",
+   "- Piala Versi 3 -",
    "Menobatkan yang terbaik dari",
-   "Digimon Version 3.",
+   "Digimon Versi 3.",
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Version 3"
+   "Syarat: Digimon Versi 3"
   ]
  ],
  "s168.sec10.u9": [
   [
-   "- Piala Version 4 -",
+   "- Piala Versi 4 -",
    "Menobatkan yang terbaik dari",
-   "Digimon Version 4.",
+   "Digimon Versi 4.",
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Version 4"
+   "Syarat: Digimon Versi 4"
   ]
  ],
  "s168.sec10.u10": [
   [
-   "- Piala Version O -",
+   "- Piala Versi O -",
    "Menobatkan Digimon terbaik",
-   "di luar Version 1 sampai 4.",
+   "di luar Versi 1 sampai 4.",
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: di luar Version 1 sampai 4"
+   "Syarat: di luar Versi 1 sampai 4"
   ]
  ],
  "s168.sec10.u11": [
   [
-   "- Piala Api -",
+   "- Piala Fire -",
    "Menobatkan raja dari",
    "Digimon yang berkobar.",
    "Pertandingan dibatasi waktu.",
@@ -133,7 +133,7 @@
  ],
  "s168.sec10.u12": [
   [
-   "- Piala Gulat -",
+   "- Piala Grapple -",
    "Menobatkan raja",
    "seni bela diri Digimon.",
    "Pertandingan dibatasi waktu.",
@@ -144,7 +144,7 @@
  ],
  "s168.sec10.u13": [
   [
-   "- Piala Petir Angin -",
+   "- Piala Thunder Wind -",
    "Menobatkan raja dari",
    "Digimon langit dan badai.",
    "Pertandingan dibatasi waktu.",
@@ -155,7 +155,7 @@
  ],
  "s168.sec10.u14": [
   [
-   "- Piala Keren -",
+   "- Piala Cool -",
    "Menobatkan raja dari",
    "Digimon paling keren.",
    "Pertandingan dibatasi waktu.",
@@ -166,7 +166,7 @@
  ],
  "s168.sec10.u15": [
   [
-   "- Piala Alam -",
+   "- Piala Nature -",
    "Menobatkan raja dari",
    "Digimon pencinta alam.",
    "Pertandingan dibatasi waktu.",
@@ -177,7 +177,7 @@
  ],
  "s168.sec10.u16": [
   [
-   "- Piala Metalik -",
+   "- Piala Metallic -",
    "Menobatkan raja dari",
    "Digimon mesin super.",
    "Pertandingan dibatasi waktu.",
@@ -188,7 +188,7 @@
  ],
  "s168.sec10.u17": [
   [
-   "- Piala Kotor -",
+   "- Piala Filth -",
    "Menobatkan raja dari",
    "Digimon yang kootor.",
    "Pertandingan dibatasi waktu.",
@@ -210,7 +210,7 @@
  ],
  "s168.sec10.u19": [
   [
-   "- Piala Sayap -",
+   "- Piala Wing -",
    "Digimon yang bangga akan",
    "sayapnya menguji kekuatan.",
    "Pertandingan dibatasi waktu.",
@@ -221,7 +221,7 @@
  ],
  "s168.sec10.u20": [
   [
-   "- Piala Hewan -",
+   "- Piala Animal -",
    "Digimon berdarah buas",
    "menguji kekuatannya.",
    "Pertandingan dibatasi waktu.",
@@ -232,7 +232,7 @@
  ],
  "s168.sec10.u21": [
   [
-   "- Piala Manusia -",
+   "- Piala Human -",
    "Digimon mirip manusia menguji",
    "kekuatannya.",
    "Pertandingan dibatasi waktu.",
@@ -393,7 +393,7 @@
  ],
  "s168.sec10.u37": [
   [
-   "- Piala Kegelapan -",
+   "- Piala Dark -",
    "Menobatkan Digimon terbaik",
    "dengan spesialisasi Kegelapan.",
    "Pertandingan dibatasi waktu.",
@@ -404,7 +404,7 @@
  ],
  "s168.sec10.u38": [
   [
-   "- Piala Suci -",
+   "- Piala Holy -",
    "Menobatkan Digimon terbaik",
    "dengan spesialisasi Suci.",
    "Pertandingan dibatasi waktu.",
@@ -415,7 +415,7 @@
  ],
  "s168.sec10.u39": [
   [
-   "- Piala Air -",
+   "- Piala Aqua -",
    "Menobatkan Digimon terbaik",
    "dengan spesialisasi Air.",
    "Pertandingan dibatasi waktu.",
@@ -426,7 +426,7 @@
  ],
  "s168.sec10.u40": [
   [
-   "- Piala Bilah -",
+   "- Piala Blade -",
    "Menobatkan Digimon terbaik",
    "dengan spesialisasi Senjata.",
    "Pertandingan dibatasi waktu.",

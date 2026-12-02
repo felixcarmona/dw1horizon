@@ -14,19 +14,19 @@
  "s169.sec81.m1.o0": "Berburu harta",
  "s169.sec81.m1.o1": "Jelaskan lagi",
  "s169.sec81.m1.o2": "Tidak, cukup",
- "s169.sec81.m2.o0": "Paket biasa: 2000 Bits",
- "s169.sec81.m2.o1": "Paket spesial: 5000 Bits",
+ "s169.sec81.m2.o0": "Paket biasa: 2000 Bit",
+ "s169.sec81.m2.o1": "Paket spesial: 5000 Bit",
  "s169.sec81.m2.o2": "Batal",
  "s169.sec81.u0": "Yo, selamat datang, {color 6}{player}{color 1}! Ini toko berburu harta. Drimogemon ini memakai keahlian menggali untuk membawa harta dari bawah tanah. Itulah bisnisnya! Pulau ini punya berbagai harta terpendam di mana-mana. Serahkan saja padaku!",
  "s169.sec81.u1": "Yo, mau berburu harta? Mau dengar dulu cara kerjanya?",
- "s169.sec81.u2": "Kamu bayar di muka, lalu aku carikan harta. Ada dua paket, dengan waktu dan harga berbeda. Paket biasa satu hari seharga 2000 Bits. Paket spesial tiga hari seharga 5000 Bits. Tentu, dengan paket spesial peluang dapat harta bagus lebih besar! Begitulah. Jadi, mau yang mana?",
+ "s169.sec81.u2": "Kamu bayar di muka, lalu aku carikan harta. Ada dua paket, dengan waktu dan harga berbeda. Paket biasa satu hari seharga 2000 Bit. Paket spesial tiga hari seharga 5000 Bit. Tentu, dengan paket spesial peluang dapat harta bagus lebih besar! Begitulah. Jadi, mau yang mana?",
  "s169.sec81.u3": "Baik, pilih paketnya!",
  "s169.sec81.u4": "Oke. Sampai jumpa.",
  "s169.sec81.u5": "Baik, hasilnya satu hari lagi. Aku akan berusaha!",
  "s169.sec81.u6": "Baik, hasilnya tiga hari lagi. Aku akan berusaha!",
  "s169.sec81.u7": [
   [
-   "Bits-mu kurang."
+   "Bit-mu kurang."
   ],
   [
    "Drimogemon ini pun tak bisa berburu harta",

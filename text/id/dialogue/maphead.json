@@ -22,7 +22,7 @@
    "Kamu cuma iseng mengganggu?!"
   ],
   [
-   "Bits {money}"
+   "Bit {money}"
   ],
   [
    "Merit {merit}"
@@ -43,7 +43,7 @@
    "Stok kami habis."
   ],
   [
-   "Kukurangi {shopvar} Bits."
+   "Kukurangi {shopvar} Bit."
   ]
  ],
  "m1230.u1": "Yey, kamu datang! Mau apa?",
@@ -63,7 +63,7 @@
  "m1230.u5": "Yeyy! Cepat datang lagi!",
  "m1230.u6": "Yah, sudah? Huh.",
  "m1230.u7": [
-  "Bits {money}"
+  "Bit {money}"
  ],
  "m1230.u8": [
   "Merit {merit}"
@@ -73,7 +73,7 @@
  "m1230.u11": "Yeyy, makasih!",
  "m1230.u12": "Ada lagi?",
  "m1230.u13": "Daganganku sudah habis.",
- "m1230.u14": "{color 10}{partner}{color 1} masih mungil ya? Kukurangi {shopvar} Bits!",
+ "m1230.u14": "{color 10}{partner}{color 1} masih mungil ya? Kukurangi {shopvar} Bit!",
  "m1230.u15": "Selamat datang.",
  "m1230.u16": "Datang lagi ya.",
  "m1230.u17": "Cuma melihat-lihat itu tak sopan, lho.",
@@ -81,7 +81,7 @@
  "m1230.u19": "Mau menjual sesuatu?",
  "m1230.u20": "Terima kasih.",
  "m1230.u21": "Ada lagi?",
- "m1230.u22": "{color 10}{partner}{color 1} harus cepat besar. Baik, kukurangi {shopvar} Bits.",
+ "m1230.u22": "{color 10}{partner}{color 1} harus cepat besar. Baik, kukurangi {shopvar} Bit.",
  "m1230.u23": [
   "Halo, piip!",
   "Mau apa, piip?"
@@ -92,7 +92,7 @@
  "m1230.u27": "Apa pun kubeli, piip.",
  "m1230.u28": "Terima kasih, piip.",
  "m1230.u29": "Lanjut, piip?",
- "m1230.u30": "{color 10}{partner}{color 1} masih kecil, piip. Kukurangi {shopvar} Bits, piip.",
+ "m1230.u30": "{color 10}{partner}{color 1} masih kecil, piip. Kukurangi {shopvar} Bit, piip.",
  "m1230.u31": "Ah, selamat datang! Mau apa?",
  "m1230.u32": "Terima kasih. Datang lagi ya.",
  "m1230.u33": "...Lain kali, semoga.",
@@ -100,7 +100,7 @@
  "m1230.u35": "Mau jual apa?",
  "m1230.u36": "Terima kasih banyak.",
  "m1230.u37": "Ada lagi?",
- "m1230.u38": "Aduh, {color 10}{partner}{color 1} kecil sekali. Harus kukurangi {shopvar} Bits.",
+ "m1230.u38": "Aduh, {color 10}{partner}{color 1} kecil sekali. Harus kukurangi {shopvar} Bit.",
  "m1230.u39": "Hmph, kamu datang. Daganganku tak ada di tempat lain. Beli sepuasnya... Hehe...",
  "m1230.u40": [
   "Hehe...",
@@ -114,7 +114,7 @@
   "Hati-hati di luar sana."
  ],
  "m1230.u45": "Kau... Mau apa lagi?",
- "m1230.u46": "Hehe... {color 10}{partner}{color 1}. Demi kamu, kukurangi {shopvar} Bits.",
+ "m1230.u46": "Hehe... {color 10}{partner}{color 1}. Demi kamu, kukurangi {shopvar} Bit.",
  "m1230.u47": "Ooh, kamu, pembeli!",
  "m1230.u48": "Lain kali beli lebih!",
  "m1230.u49": "Kamu, pelit!",
@@ -122,7 +122,7 @@
  "m1230.u51": "Jual apa saja!",
  "m1230.u52": "Oke, bagus!",
  "m1230.u53": "Lagi? Ada lagi?",
- "m1230.u54": "{color 10}{partner}{color 1}, kamu, udang! Kukurangi {shopvar} Bits!",
+ "m1230.u54": "{color 10}{partner}{color 1}, kamu, udang! Kukurangi {shopvar} Bit!",
  "m1230.u55": "Daganganku keren bangeet! Bleh, bleh.",
  "m1230.u56": [
   "Datang lagi, terserah.",
@@ -138,7 +138,7 @@
  ],
  "m1230.u62": [
   "Ooh? Anak kecil?",
-  "Kurang {shopvar} Bits."
+  "Kurang {shopvar} Bit."
  ],
  "m1230.u63": "Aku punya barang berguna buat sehari-hari. Gimana, tertarik?",
  "m1230.u64": "Mampir lagi ya.",
@@ -147,7 +147,7 @@
  "m1230.u67": "Mau jual yang mana?",
  "m1230.u68": "Terima kasih banyak.",
  "m1230.u69": "Ada lagi?",
- "m1230.u70": "Wah, {color 10}{partner}{color 1} masih kecil. Kukurangi {shopvar} Bits buatmu.",
+ "m1230.u70": "Wah, {color 10}{partner}{color 1} masih kecil. Kukurangi {shopvar} Bit buatmu.",
  "m1230.u71": "Ini kesempatanmu, ya ya. Beli sepuasnya!",
  "m1230.u72": "Cepat datang lagi, ya ya.",
  "m1230.u73": "Kamu mau ganggu dagangan, ya?",
@@ -155,7 +155,7 @@
  "m1230.u75": "Mau jual apa, ya?",
  "m1230.u76": "Terima kasih, ya ya!",
  "m1230.u77": "Ada lagi, ya?",
- "m1230.u78": "Oho, {color 10}{partner}{color 1} anak-anak, ya. Diskon {shopvar} Bits, khusus!",
+ "m1230.u78": "Oho, {color 10}{partner}{color 1} anak-anak, ya. Diskon {shopvar} Bit, khusus!",
  "m1230.u79": "Selamat!",
  "m1230.u80": "Datang lagi, oke?",
  "m1230.u81": [
@@ -166,7 +166,7 @@
  "m1230.u83": "Mau jual yang mana?",
  "m1230.u84": "Terima kasih!",
  "m1230.u85": "Ada lagi?",
- "m1230.u86": "Hm, {color 10}{partner}{color 1} lebih kecil dariku. Kukurangi {shopvar} Bits.",
+ "m1230.u86": "Hm, {color 10}{partner}{color 1} lebih kecil dariku. Kukurangi {shopvar} Bit.",
  "m1230.u87": [
   "{color 7}Coelamon {color 1}",
   "Ini toko item."
@@ -199,7 +199,7 @@
   "{color 7}Coelamon {color 1}",
   "Ho ho, {color 10}{partner}{color 1} masih",
   "muda. Kukurangi",
-  "{shopvar} Bits saja."
+  "{shopvar} Bit saja."
  ],
  "m1235.u0": [
   "Ini dagangan hari ini,",
@@ -295,10 +295,10 @@
   "Aku tahu",
   "Batal"
  ],
- "m1238.u8": "Tawaran harian: sekali sehari. Dolph Fin: sekali per trip.",
+ "m1238.u8": "Tawaran harian: sekali sehari. Sirip Dolph: sekali per trip.",
  "m1238.u9": "Mau kasih apa padaku?",
- "m1238.u10": "Tawaran Dolph Fin itu sekali per perjalanan.",
- "m1238.u11": "Kamu benar mau memberiku {item 249}?",
+ "m1238.u10": "Tawaran Sirip Dolph itu sekali per perjalanan.",
+ "m1238.u11": "Sungguh mau memberiku {item 249}?",
  "m1238.u12": "Tukar itu sudah kulakukan hari ini. Kembali besok!",
  "m1238.u13": "Terima kasih!",
  "m1238.u14": "Itemmu terlalu banyak.",
@@ -387,7 +387,7 @@
  ],
  "m1240.u0": [
   "Sudah yakin?",
-  "Ya Tidak"
+  "Ya Tak"
  ],
  "m1240.u1": [
   "Kalender Turnamen"

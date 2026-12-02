@@ -34,8 +34,8 @@
    "kan?"
   ]
  ],
- "s165.sec5.u9": "Ha ha, menenangkan sekali. Oh iya, terimalah ini sebagai tanda terima kasihku. Kebetulan tumbuh di Meat Farm.",
- "s165.sec5.u10": "Wah, {color 6}Overripe Melon{color 1}?",
+ "s165.sec5.u9": "Ha ha, menenangkan sekali. Oh iya, terimalah ini sebagai tanda terima kasihku. Kebetulan tumbuh di Ladang Daging.",
+ "s165.sec5.u10": "Wah, {color 6}Melon Matang{color 1}?",
  "s165.sec5.u11": "Aduh, tasku penuh.",
  "s165.sec5.u12": "Kuterima, makasih!",
  "s165.sec5.u13": "Ah, kamu datang! Ini hal penting, dan hanya kamu yang bisa kuminta tolong.",
@@ -117,8 +117,8 @@
    "kan?"
   ]
  ],
- "s178.sec5.u9": "Ha ha, menenangkan sekali. Oh iya, terimalah ini sebagai tanda terima kasihku. Kebetulan tumbuh di Meat Farm.",
- "s178.sec5.u10": "Wah, {color 6}Overripe Melon{color 1}?",
+ "s178.sec5.u9": "Ha ha, menenangkan sekali. Oh iya, terimalah ini sebagai tanda terima kasihku. Kebetulan tumbuh di Ladang Daging.",
+ "s178.sec5.u10": "Wah, {color 6}Melon Matang{color 1}?",
  "s178.sec5.u11": "Aduh, tasku penuh.",
  "s178.sec5.u12": "Kuterima, makasih!",
  "s178.sec5.u13": "Ah, kamu datang! Ini hal penting, dan hanya kamu yang bisa kuminta tolong.",
@@ -187,7 +187,7 @@
   ],
   [
    "Tentu saja kami punya uang. Namanya",
-   "Bits. Tak pernah ada kata cukup!"
+   "Bit. Tak pernah ada kata cukup!"
   ],
   [
    "Di pulau ini, \"kota\" artinya di sini,",
@@ -223,10 +223,10 @@
  "s178.sec7.u0": "Jangan lupa sering mampir ke Tsunomon dan Yuramon, ya?",
  "s178.sec7.u1": [
   [
-   "Akan kuceritakan soal Tamer Level!"
+   "Akan kuceritakan soal Level Tamer!"
   ],
   [
-   "Kalau Tamer Level tinggi, lebih banyak",
+   "Kalau Level Tamer tinggi, lebih banyak",
    "status Digimon yang diwariskan saat dia",
    "mati karena tua."
   ],
@@ -299,7 +299,7 @@
    "{color 7}Punimon {color 1}",
    "Istirahat satu jam memulihkan sedikit HP",
    "dan MP, dan mengurangi sedikit",
-   "Tiredness."
+   "Kelelahan."
   ]
  ],
  "s178.sec85.m0.o0": "Pakai",
