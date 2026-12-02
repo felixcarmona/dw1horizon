@@ -29,7 +29,9 @@ PYTHONPATH=tools python3 -m tools.models.field_animations.sea_serpent_audio BEFO
 ```
 
 The helper checks that only sound instructions change and that the original
-resident/cold animation budgets still fit. Store with
+resident/cold animation budgets still fit. Its output then goes through
+`tools.models.field_animations.metal_seadramon_care` (the sleep, Giga Freeze, Ice
+Statue, Hydro Cannon, Ocean Fury and training clips; docs/reference/player-model-fixes.md). Store with
 `tools/models/edit.py put 211 AFTER.MMD` and update the source pin in `metal_seadramon.py` (the swim overlay).
 The final provider pins include that glide. Battle validation must exercise
 ordinary techniques and Mail Strome, with damage and a return to the field.
