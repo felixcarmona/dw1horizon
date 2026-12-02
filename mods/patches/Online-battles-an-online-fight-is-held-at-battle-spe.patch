@@ -1,0 +1,31 @@
+From 39dc1ffbf51eb9a9e3fe64b999485358f4b4acf6 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Wed, 2 Dec 2026 02:03:25 +0000
+Subject: [PATCH] Online battles: an online fight is held at battle speed x1
+
+---
+ src/btl/battle_main.c | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
+index f86bdc5b..3249e157 100644
+--- a/src/btl/battle_main.c
++++ b/src/btl/battle_main.c
+@@ -3025,7 +3025,13 @@ void BTL_battleTickFrame(void)
+ {
+ 	/* MOD (fps): rendered by the shared tick / present helper (main.c);
+ 	 * the tick started with the AI in BTL_battleMain */
+-	BTL_modSpeedBeforeTick(); /* MOD (battle speed) */
++	/* MOD (battle speed): an online fight is held at x1, as with the item menu open (x2 renders ticks in pairs and
++	 * counts a finisher press twice: the fight would differ from the other client's); the server sets its pace */
++	if (BTL_OL.active) {
++		modSpeedBeforeTick(1);
++	} else {
++		BTL_modSpeedBeforeTick();
++	}
+ 	modTickStart(MOD_PRESENT_BATTLE);
+ 	/* MOD (online battles): the tamer's pad word of this tick, without TRIANGLE (the item menu reads the real pad) and START */
+ 	POLLED_INPUT = BTL_OL.active ? BTL_OL.pad[BTL_OL.me] & ~0x810 : PadRead(1);
+-- 
+2.55.0
+
