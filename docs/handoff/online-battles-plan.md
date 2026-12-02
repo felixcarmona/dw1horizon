@@ -866,9 +866,11 @@ TRIANGLE in the tamer's pad online; the server does not yet. The load test sends
 Done since (2.5): the ready handshake (`TReady`, the server's clock starts when both are ready), a repeated
 `TMatchStart` ignored while a fight runs, pads masked on the server, the referee's result from the HP share, and one
 hash definition (the game's 1800 bytes on both sides). The time limit in `TMatchStart` ends the game's fight (reason
-3); the game steps one tick for each `TTick`, so the server's clock sets the pace, and it draws 3 refreshes a tick
-whatever `tps` says (right for 20 only).
+3).
 
+- `tps` other than 20 is untested. The game runs the `TTick`s in order as they arrive, but draws 3 refreshes a tick
+  whatever `tps` says, so it keeps up with 20 a second at most; faster, the ticks queue in the mailbox, and a full
+  queue would drop some (the game takes the next higher tick, and the fight leaves the referee's).
 - Starting the referee from `TMatchStart` alone (it needs a start image per arena, 2.5).
 - Each player seeing their own Digimon as theirs (fighter index on screen, 2.5).
 - Room screens in the game: until then `--online-room new|CODE` stands in.
