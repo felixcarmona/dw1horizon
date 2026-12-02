@@ -50,6 +50,7 @@ static int ows_errno(void) { return errno; }
 #include <mbedtls/ctr_drbg.h>
 #include <mbedtls/x509_crt.h>
 #include <mbedtls/error.h>
+#include <mbedtls/net_sockets.h>   /* only its error codes: the sockets are ours */
 #if defined(MBEDTLS_PSA_CRYPTO_C)
 #include <psa/crypto.h>
 #endif
