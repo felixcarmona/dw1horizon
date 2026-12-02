@@ -190,7 +190,9 @@ def main():
         if not a.decomp:
             sys.exit('no combat module in PKG/scratch/module: give --decomp')
         mod.mkdir(parents=True, exist_ok=True)
-        if run(['sh', TRIAGE / 'bootstrap.sh', a.decomp.resolve(), mod], pkg / 'module.log'):
+        # its exit code is the last grep's (no link error found: 1); the module is there or not
+        run(['sh', TRIAGE / 'bootstrap.sh', a.decomp.resolve(), mod], pkg / 'module.log')
+        if not (mod / 'b2.wasm').exists():
             sys.exit(f'bootstrap.sh failed: {pkg / "module.log"}')
     (pkg / 'b2p.wasm').unlink(missing_ok=True)
     with cf.ThreadPoolExecutor(a.jobs) as ex:

@@ -62,9 +62,11 @@ for (const o of objs) {
 }
 // Model files (TMD and animation streams): their int16 animation words can look like pointers (0x8012ff87), and moving
 // them changes the animation. Inside one, only pointers into the same file are real (the TMD mapped by
-// GsMapModelingData). The files: the model buffers among the globals, and the NPC models' malloc3 blocks (the word
-// before the data is the block's size in 8-byte units, its 8-byte header included).
-const files = objs.filter(o => /MODEL/.test(o.name) && o.size >= 1024 && o.size % 28 !== 0).map(o => [o.addr, o.addr + o.size]);
+// GsMapModelingData). The files: the model buffers among the globals (not the overlays' GsDOBJ2 tables, *_OBJECTS: their
+// pointers are real; a size rule used to drop the partner's and the tamer's buffers, 28 * 3584 and 28 * 2048 bytes, and
+// the Agumon kit's attack animation then read a moved word as a bone index and wrote past the momentum table), and the
+// NPC models' malloc3 blocks (the word before the data is the block's size in 8-byte units, its 8-byte header included).
+const files = objs.filter(o => /MODEL/.test(o.name) && o.size >= 1024 && !/OBJECTS$/.test(o.name)).map(o => [o.addr, o.addr + o.size]);
 for (const o of objs.filter(o => o.name === 'NPC_MODELS')) {
   for (let i = 0; i + 28 <= o.size; i += 28) {
     const mmd = ram.readUInt32LE(o.addr - R + i + 12), units = mmd >= R + 0x10000 && mmd < R + 0x200000 ? ram.readUInt32LE(mmd - R - 4) : 0;

@@ -449,7 +449,7 @@ def client(a, out, name, match):
                    # the BIOS's rand while the game's rand jumped to the session's (tick 0 to the end): must be 0;
                    # elsewhere (the field, the intro) it is called as always, which shows the count works
                    bios_rand=json.loads(e.lua('return string.format(\'{"in_fight":%d,"elsewhere":%d}\', OH.randHooked or 0, '
-                                              'OH.randOn + OH.randOff - (OH.randHooked or 0))')),
+                                              '(OH.randOn or 0) + (OH.randOff or 0) - (OH.randHooked or 0))')),
                    rand_stub_after=f"{e.peek('rand', 'I'):08x}")
         for _ in range(200):
             if free(e): break

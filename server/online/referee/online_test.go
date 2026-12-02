@@ -117,6 +117,9 @@ func TestOnlineFightIsTheGames(t *testing.T) {
 		a, b := hostPads(k)
 		done, err := f.Step([]uint32{a, b})
 		if err != nil {
+			if memFile != "" { // the memory as the trap left it
+				os.WriteFile(memFile, f.Read(0x80000000, 16<<20), 0o644)
+			}
 			t.Fatalf("tick %d: %v", k, err)
 		}
 		if k == memAt { // DW_REFEREE_MEM=TICK:FILE: the module's memory from 0x80000000 (16 MB: the game's RAM, then its globals)
