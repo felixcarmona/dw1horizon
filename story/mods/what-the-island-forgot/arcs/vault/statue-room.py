@@ -3,7 +3,7 @@
 # melted wall, after "Stay"). The hidden hall 104 is not the way in: the post-game's Machinedramon stands there always.
 # Solarmon, a sun frozen in the hall (arcs/residents/README.md; its home: district/power-station.py), joins on either answer.
 from dw import *
-from dw.base.ice_sanctuary_97 import sanctuary
+from dw.base.ice_sanctuary_97 import sanctuary, slot0
 from ...state import root3, vault_kept, thaw_told
 from ...state import new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALLENGE_BEATEN, CH_SOLARMON
 
@@ -62,3 +62,12 @@ def the_voice_below():
 @sanctuary.on_step(1, when=root3 and not thaw_told)
 def to_the_door():
     warp(311, entry=0)
+
+
+# The pedestal's awakening (93:5) runs while Angemon is not recruited: talking to the statue, and on every climb back up
+# from 98 once the voice was heard (94:51 warps here with then=5). After "Stay" Angemon is unrecruited on purpose (it keeps
+# the door on 311 until it comes home by itself, city/jijimons-house.py), so the awakening must not run again and send it
+# to the city at once.
+@slot0.on_talk(when=root3 and not recruited(Species.Angemon))
+def keeps_the_door_below():
+    return
