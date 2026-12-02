@@ -543,6 +543,8 @@ def live(a):
                  'partner.stats.currentHP=1500', 'partner.stats.currentMP=1500', 'partner.stats.off=150',
                  'partner.stats.def=150', 'partner.stats.speed=150', 'partner.stats.brain=150')
             assert e.warp(0), 'screen 0 did not load'
+            # again after the warp: a partner that fell asleep on the way (condition 64) does not start the fight
+            e.gs('set', 'partner.para.condition=0', 'hour=10', 'minute=0')
             for sym, data in c['pokes']:
                 e.poke(sym, data)
             rows[name] = dict(client=name, port=port, before=kept(e), bridge=e.lua(f'return dofile("{BRIDGE_LUA}")'))
@@ -576,6 +578,7 @@ def live(a):
             row = rows[name]
             e.run('pause')
             try:
+                e.gs('set', 'partner.para.condition=0')
                 row['walk'] = e.gs('approach', '0', str(c['approach'])).strip()
             finally:
                 e.run('resume')
