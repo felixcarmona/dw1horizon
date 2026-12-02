@@ -1,0 +1,226 @@
+From 6ac1d6d92a408fe14bb1c0aae12f5b8e3e516d0d Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Wed, 2 Dec 2026 15:58:21 +0000
+Subject: [PATCH] Effects that add to their own positions no longer flicker:
+ every frame of a tick draws them from the same state
+
+A technique's render scripts write its effect's script/data area, and some add to it: Charm Perfume's fan adds the target's screen position to its twelve corners, which the sub-effects' ticks set again once a tick. The extra render passes of a tick (30 and 60 fps) ran from what the first pass left, so they added it a second time and the fan was drawn away from its target on every extra frame. The first pass now keeps a copy of each running slot's area as the tick left it, and every extra pass starts from that copy; the first pass's result is put back after it, as before. Done in the battle, field and versus effect engines; a slot whose copy does not fit draws its extra passes as before.
+---
+ include/dw/mod_efe_passes.h | 74 +++++++++++++++++++++++++++++++++++++
+ src/btl/battle_effect.c     | 23 ++++++++----
+ src/std/std_effect.c        | 13 ++++++-
+ src/vs/vs_effect.c          | 13 ++++++-
+ 4 files changed, 112 insertions(+), 11 deletions(-)
+ create mode 100644 include/dw/mod_efe_passes.h
+
+diff --git a/include/dw/mod_efe_passes.h b/include/dw/mod_efe_passes.h
+new file mode 100644
+index 0000000..aee814b
+--- /dev/null
++++ b/include/dw/mod_efe_passes.h
+@@ -0,0 +1,74 @@
++#ifndef DW_MOD_EFE_PASSES_H
++#define DW_MOD_EFE_PASSES_H
++
++/* MOD (fps): every render pass of a tick runs an effect's render scripts from the same state.
++ *
++ * Render scripts write their effect's script/data area. Most only set what they draw, but some add to it: Charm
++ * Perfume's fan adds the target's screen position to its twelve corners, which its sub-effects' ticks set again
++ * once a tick. The extra passes used to start from what the first pass left, so they added it a second time and
++ * the fan was drawn off its target on every extra frame (a flicker at 30 and 60 fps). The first pass now keeps a
++ * copy of the area as the tick left it; an extra pass starts from that copy, and the first pass's result is put
++ * back after it as before.
++ *
++ * The copies go downwards from `top` (the place the extra passes' own copy used to start from), above the 0x5000
++ * bytes over the heap pointer that an effect file being loaded uses; the extra passes' copy goes below them. A
++ * slot whose copy does not fit draws its extra passes as before. Included by the BTL, STD and VS effect engines
++ * (overlay code, one copy each). */
++
++/* one struct, so that it stays in the overlay's .bss (a lone small variable goes to the main executable's .sbss) */
++static struct {
++	uint32_t *buf[16];
++	int32_t size[16];
++	uint32_t low;
++} modEfePre;
++
++/* the start of a render: on the first pass, forget the previous tick's copies */
++static void modEfePreBegin(uint32_t top)
++{
++	int32_t i;
++
++	if (MOD_RENDER_PASS == 0) {
++		modEfePre.low = top;
++		for (i = 0; i < 16; i++) {
++			modEfePre.size[i] = 0;
++		}
++	}
++}
++
++/* first pass: copy slot i's area before its scripts run */
++static void modEfePreSave(int32_t i, int32_t data, uint32_t heap)
++{
++	int32_t size = ((EfeFileHeader *)(data - 0x34))->tmdStart & ~3;
++	uint32_t *b = (uint32_t *)((modEfePre.low - (uint32_t)size) & ~3u);
++	uint32_t *s = (uint32_t *)data;
++	int32_t k;
++
++	if (MOD_FPS_MODE == 0 || (MOD_RENDER_CADENCE & 16)) {
++		return; /* one pass a tick (a 20 fps build, or the ladder's 20 fps level) */
++	}
++	if (size <= 0 || size > 0x10000 || (uint32_t)b < heap + 0x5000) {
++		return;
++	}
++	modEfePre.buf[i] = b;
++	modEfePre.size[i] = size;
++	modEfePre.low = (uint32_t)b;
++	for (k = size >> 2; k > 0; k--) {
++		*b++ = *s++;
++	}
++}
++
++/* extra pass, after the first pass's result was copied aside: start slot i from the tick's state */
++static void modEfePreLoad(int32_t i, int32_t data)
++{
++	uint32_t *d = (uint32_t *)data;
++	uint32_t *s = modEfePre.buf[i];
++	int32_t k;
++
++	if (modEfePre.size[i] == (((EfeFileHeader *)(data - 0x34))->tmdStart & ~3)) {
++		for (k = modEfePre.size[i] >> 2; k > 0; k--) {
++			*d++ = *s++;
++		}
++	}
++}
++
++#endif
+diff --git a/src/btl/battle_effect.c b/src/btl/battle_effect.c
+index 4bf92ac..0ceec16 100644
+--- a/src/btl/battle_effect.c
++++ b/src/btl/battle_effect.c
+@@ -15,6 +15,7 @@
+ #include <dw/efe.h>
+ #include <dw/mod_present.h>
+ #include <dw/mod_efe_smooth.h>
++#include <dw/mod_efe_passes.h>
+ #include <dw/garbage.h>
+ #include <dw/graphics.h>
+ #include <dw/line.h>
+@@ -2410,9 +2411,10 @@ static int32_t BTL_modEfeSave(int32_t data, uint32_t **buf)
+ 	int32_t k;
+ 
+ 	/* the heap is free up to the battle overlay (BTL_REL at 0x80052ae0);
+-	 * the copy goes at its top, clear of the 0x5000 bytes above the heap
+-	 * pointer where an effect file being loaded is read and set up */
+-	b = (uint32_t *)((0x80052ae0u - (uint32_t)size) & ~3u);
++	 * the copy goes below the first pass's copies (mod_efe_passes.h), which
++	 * start at its top, clear of the 0x5000 bytes above the heap pointer
++	 * where an effect file being loaded is read and set up */
++	b = (uint32_t *)((modEfePre.low - (uint32_t)size) & ~3u);
+ 	if (size <= 0 || size > 0x10000 ||
+ 	    (uint32_t)b < (uint32_t)EFE_HEAP_POINTER + 0x5000) {
+ 		return 0; /* no room: not expected (MOD_FPS_EFE_NO_ROOM counts it) */
+@@ -2453,16 +2455,23 @@ void BTL_renderEFEEngine(void)
+ 	hit = EFE_HIT_ENTITY_INDEX;
+ 	section = EFE_ACTIVE_SECTION;
+ 	modSmoothBegin(); /* MOD (smooth effects) */
++	modEfePreBegin(0x80052ae0u); /* MOD (fps) */
+ 	EFE_DATA_ITERATOR = EFE_DATA_PTR;
+ 	for (i = 0; i < 0x10; i++) {
+ 		saved = 0;
+-		if (MOD_RENDER_PASS != 0 && EFE_DATA_ITERATOR->data != 0L) {
++		if (EFE_DATA_ITERATOR->data != 0L) {
+ 			n = EFE_DATA_ITERATOR->numSubEffects;
+ 			for (j = 0; j < n; j++) {
+ 				if (EFE_DATA_ITERATOR->subEffects[j].inst != NULL) {
+-					saved = BTL_modEfeSave(EFE_DATA_ITERATOR->data, &buf);
+-					if (saved == 0) {
+-						MOD_FPS_EFE_NO_ROOM++;
++					if (MOD_RENDER_PASS == 0) {
++						modEfePreSave(i, EFE_DATA_ITERATOR->data, (uint32_t)EFE_HEAP_POINTER);
++					} else {
++						saved = BTL_modEfeSave(EFE_DATA_ITERATOR->data, &buf);
++						if (saved == 0) {
++							MOD_FPS_EFE_NO_ROOM++;
++						} else {
++							modEfePreLoad(i, EFE_DATA_ITERATOR->data);
++						}
+ 					}
+ 					break;
+ 				}
+diff --git a/src/std/std_effect.c b/src/std/std_effect.c
+index 87917c2..9ab7878 100644
+--- a/src/std/std_effect.c
++++ b/src/std/std_effect.c
+@@ -23,6 +23,7 @@
+ #include <dw/memmap.h>
+ #include <dw/mod_present.h>
+ #include <dw/mod_efe_smooth.h>
++#include <dw/mod_efe_passes.h>
+ #include <dw/model.h>
+ #include <dw/move.h>
+ #include <dw/params.h>
+@@ -1466,14 +1467,22 @@ void STD_renderEFEEngine(void)
+ 	hit = EFE_HIT_ENTITY_INDEX;
+ 	section = EFE_ACTIVE_SECTION;
+ 	modSmoothBegin(); /* MOD (smooth effects) */
++	modEfePreBegin(ARENA_TMD_ADDR); /* MOD (fps) */
+ 	EFE_DATA_ITERATOR = EFE_DATA_PTR;
+ 	for (i = 0; i < 0x10; i++) {
+ 		saved = 0;
+-		if (MOD_RENDER_PASS != 0 && EFE_DATA_ITERATOR->data != 0L) {
++		if (EFE_DATA_ITERATOR->data != 0L) {
+ 			n = EFE_DATA_ITERATOR->numSubEffects;
+ 			for (j = 0; j < n; j++) {
+ 				if (EFE_DATA_ITERATOR->subEffects[j].inst != NULL) {
+-					saved = modEfeAreaSave(EFE_DATA_ITERATOR->data, ARENA_TMD_ADDR, &buf);
++					if (MOD_RENDER_PASS == 0) {
++						modEfePreSave(i, EFE_DATA_ITERATOR->data, (uint32_t)EFE_HEAP_POINTER);
++					} else {
++						saved = modEfeAreaSave(EFE_DATA_ITERATOR->data, modEfePre.low, &buf);
++						if (saved) {
++							modEfePreLoad(i, EFE_DATA_ITERATOR->data);
++						}
++					}
+ 					break;
+ 				}
+ 			}
+diff --git a/src/vs/vs_effect.c b/src/vs/vs_effect.c
+index fdc7bb9..a9e9104 100644
+--- a/src/vs/vs_effect.c
++++ b/src/vs/vs_effect.c
+@@ -20,6 +20,7 @@
+ #include <dw/memmap.h>
+ #include <dw/mod_present.h>
+ #include <dw/mod_efe_smooth.h>
++#include <dw/mod_efe_passes.h>
+ #include <dw/model.h>
+ #include <dw/params.h>
+ #include <dw/rng.h>
+@@ -1064,14 +1065,22 @@ void VS_renderEFEEngine(void)
+ 	hit = EFE_HIT_ENTITY_INDEX;
+ 	section = EFE_ACTIVE_SECTION;
+ 	modSmoothBegin(); /* MOD (smooth effects) */
++	modEfePreBegin(ARENA_TMD_ADDR); /* MOD (fps) */
+ 	EFE_DATA_ITERATOR = EFE_DATA_PTR;
+ 	for (i = 0; i < 0x10; i++) {
+ 		saved = 0;
+-		if (MOD_RENDER_PASS != 0 && EFE_DATA_ITERATOR->data != 0L) {
++		if (EFE_DATA_ITERATOR->data != 0L) {
+ 			n = EFE_DATA_ITERATOR->numSubEffects;
+ 			for (j = 0; j < n; j++) {
+ 				if (EFE_DATA_ITERATOR->subEffects[j].inst != NULL) {
+-					saved = modEfeAreaSave(EFE_DATA_ITERATOR->data, ARENA_TMD_ADDR, &buf);
++					if (MOD_RENDER_PASS == 0) {
++						modEfePreSave(i, EFE_DATA_ITERATOR->data, (uint32_t)EFE_HEAP_POINTER);
++					} else {
++						saved = modEfeAreaSave(EFE_DATA_ITERATOR->data, modEfePre.low, &buf);
++						if (saved) {
++							modEfePreLoad(i, EFE_DATA_ITERATOR->data);
++						}
++					}
+ 					break;
+ 				}
+ 			}
+-- 
+2.55.0
+

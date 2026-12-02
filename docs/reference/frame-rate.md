@@ -377,6 +377,12 @@ own variables (the script/data area in front of the effect's TMD) and call `rand
   file being loaded and set up (up to 11 KB for the largest effect file). In the tournament and VS it goes below the
   arena model at `ARENA_TMD_ADDR` (0x80038000), since the area between it and the overlay is not free there.
   `MOD_FPS_EFE_NO_ROOM` counts a slot that would not fit (expected 0);
+- every pass starts a slot from the same state (`include/dw/mod_efe_passes.h`): the first pass copies the area before
+  its scripts run (from the same top down; at the 20 fps level, or in a 20 fps build, it does not), and an extra pass,
+  once the first pass's result is copied aside below those copies, loads it back before running the scripts. Render
+  scripts that add to their own data (Charm Perfume adds the target's screen position to its fan's corners) otherwise
+  added twice on the extra frames and drew the effect displaced. A slot whose copy does not fit runs its extra passes
+  from the first pass's result, as before;
 - the interpreter's target, hit and section indices are put back;
 - random numbers come from the render RNG (the finisher aura's too);
 - the opcodes that reach outside the effect do nothing: sounds, CLUT uploads (`LoadImage` + `DrawSync`), particle

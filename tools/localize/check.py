@@ -27,7 +27,7 @@ from dws.py.lower import escape_problems, font_problems, literal_escapes, resolv
 from tools.localize.executable.bank import exe_bank, FORMAT, encoded_len, list_width, VERBATIM
 from tools.fontgen import text_width
 from tools.localize.places import problems as place_problems
-from tools.localize.ui import field_problems, confirmation_problems
+from tools.localize.ui import field_problems, confirmation_problems, pack_head_problems
 
 from tools.languages import CODES as LANGUAGES
 FONTS = ('b', 'original')
@@ -543,6 +543,10 @@ def audit(languages=LANGUAGES, fonts=FONTS, root=ROOT):
                             # are checked below and in the emulator matrix.
                             if key not in VERBATIM and key != 'main.MAIN_D_801239F4' and not FORMAT.search(value) and (list_width(value, font) if key in ('main.MOD_NOTICE_STR_HEAD1', 'main.MOD_NOTICE_STR_HEAD2') and language != 'zh-hans' else ui_width(value, font, language)) > 244:
                                 issue(language, font, path, key, 'literal UI text exceeds the 244-px drawing area')
+                            if key == 'shop.STR_PACK_CARDS':
+                                for ui_font in (('original', 'classic') if font == 'original' else (font,)):
+                                    for why in pack_head_problems(data, ui_font, language):
+                                        issue(language, ui_font, path, key, why)
                             if key == 'btl.BTL_STR_MP_CONSUMPTION_BONUS':
                                 for why in battle_mp_problems(data, font, language):
                                     issue(language, font, path, key, why)

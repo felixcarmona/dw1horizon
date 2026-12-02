@@ -15,15 +15,15 @@ more model, so Hawkmon, Pumpkinmon and Triceramon moved too.
 | `clockmon.py` | Clockmon | Sewer 163 | Riddle, outside hours 11 to 13, retriable. |
 | `digmon.py` | Digmon | Drill Tunnel 24 | Fight; opens the Works gate. |
 | `floramon.py` | Floramon | Native Forest 4 | Gives up a Sweet Nut. |
-| `hawkmon.py` | Hawkmon | Great Canyon Entrance 36 | A yes to the lookout question. |
-| `kiwimon.py` | Kiwimon | Gear Savanna 78 | Gives up a Meat. |
-| `knightmon.py` | Knightmon | Mt. Infinity 222 | The hardest fight. |
+| `hawkmon.py` | Hawkmon | Great Canyon Entrance 36 | A yes to the lookout question; there once Birdramon has joined and Shellmon's news has told of it. |
+| `kiwimon.py` | Kiwimon | Flooded Gallery 342 | Gives up a Moldy Meat; there only once Myotismon is freed. Sells Moldy Meat and Steak at the Restaurant. |
+| `knightmon.py` | Knightmon | Mt. Infinity 222 | The hardest fight. For 10000 Bits and one hour at the Guard House, teaches the partner the technique brains training would teach it next. |
 | `kotemon.py` | Kotemon | Ogre Fortress 45 | Fight, no escape; only once the fortress has fallen. |
 | `mammothmon.py` | Mammothmon | Freezeland 94 | End-game fight. |
 | `mushroomon.py` | Mushroomon | Mt. Panorama Spore Area 234 | Fight. |
 | `phantomon.py` | Phantomon | Grey Lord's Mansion 56 | Fight, from 20:00. |
 | `pumpkinmon.py` | Pumpkinmon | Toy Mansion 147 | Fight, from 20:00. |
-| `starmon.py` | Starmon | Mt. Panorama Spore Area 233 | Fight. |
+| `starmon.py` | Starmon | Dragon Eye Lake 8, the upper shore | Fight. |
 | `tapirmon.py` | Tapirmon | Dragon Eye Lake 6 | Wakes on the second talk. |
 | `triceramon.py` | Triceramon | Ancient Speedy Region 87 | Hard fight. |
 | `wizardmon.py` | Wizardmon | Grey Lord's Mansion 59 | Joins at prosperity 20. |

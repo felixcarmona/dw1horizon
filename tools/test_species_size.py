@@ -162,6 +162,23 @@ class SpeciesSize(unittest.TestCase):
         for slot in range(5):
             self.assertEqual(motionloops.audit_animation(model, skeleton, slot)['status'], 'stable', slot)
 
+    def test_infermon_idles_close_their_loops(self):
+        """Infermon's field idle and battle idle must not creep: its body sank 3 and 1 units a pass, so after a while
+        of standing it was half under the floor and looked shrunk, until a new clip reset it."""
+        import glob
+        import os
+        import sys
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
+        import mmd
+        import motionloops
+        files = sorted(glob.glob('build/*/imported-species-models/246-mesh-stability.MMD'), key=os.path.getmtime)
+        if not files:
+            self.skipTest('needs a finished build')
+        skeleton = mmd.exe().skeleton[246]
+        model = mmd.MMD.load(files[-1], 246)
+        for slot in (0, 0x21):
+            self.assertEqual(motionloops.audit_animation(model, skeleton, slot)['status'], 'stable', slot)
+
 
 if __name__ == '__main__':
     unittest.main()

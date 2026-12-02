@@ -187,6 +187,25 @@ def notice_problems(key, value, font, language):
     return []
 
 
+# The card-pack results head (script_menu.c openPackResults): "<cards><STR_PACK_CARDS><new><STR_PACK_NEW>" drawn by
+# drawString2 into the 0xde-wide box, centred above the dividing line that runs from x 4 to 0xd7.
+PACK_HEAD_LIMIT = 0xd7 - 4
+PACK_HEAD_DEFAULT = {'shop.STR_PACK_CARDS': ' cards, ', 'shop.STR_PACK_NEW': ' new'}
+
+
+def pack_head_problems(names, font, language):
+    cards = names.get('shop.STR_PACK_CARDS', PACK_HEAD_DEFAULT['shop.STR_PACK_CARDS'])
+    new = names.get('shop.STR_PACK_NEW', PACK_HEAD_DEFAULT['shop.STR_PACK_NEW'])
+    errors = []
+    if language not in ('ja', 'zh-hans') and not (cards.startswith(' ') and cards.endswith(' ') and new.startswith(' ')):
+        errors.append(f'card-pack head {cards!r}/{new!r} glues its numbers to the words (needs the spaces around them)')
+    # the widest the counts get: 99 packs of 3 cards, 99 of them new
+    width = bounds('297' + cards + '99' + new, font, language, script=True)[1]
+    if width > PACK_HEAD_LIMIT:
+        errors.append(f'card-pack head is {width} px; the box has {PACK_HEAD_LIMIT}')
+    return errors
+
+
 def field_problems(key, value, font, language):
     errors = (tab_problems(key, value, font, language) + name_problems(key, value, font, language)
               + notice_problems(key, value, font, language))
@@ -218,6 +237,8 @@ def audit():
                     count += 1
                     for why in field_problems(key,value,font,language):
                         errors.append(dict(language=language,font=font,key=key,why=why))
+            for why in pack_head_problems(names, font, language):
+                errors.append(dict(language=language,font=font,key='shop.STR_PACK_CARDS',why=why))
             confirmation = json.loads((ROOT/'text'/('ours' if language == 'en' else language)/'dialogue/maphead.json').read_text())['m1240.u0']
             for why in confirmation_problems('m1240.u0', confirmation, font, language):
                 errors.append(dict(language=language,font=font,key='m1240.u0',why=why))

@@ -303,8 +303,8 @@ return to it if another group completed the final row. Previously recruited save
 
 The six positive daily sale-value exceptions total **3800 bits/day** above selling those inputs directly. Taking
 all eight daily rows, including the two that lose sale value, adds **2200 bits/day** over selling all eight inputs.
-Mammothmon already sells Ice Mushrooms, so the first reward is now Deluxe Mushroom. It grants +100 HP,
-+100 MP and +10 to each of the four other stats: about 240 points spread, versus about 900 from a training day.
+Mammothmon already sells Ice Mushrooms, so the first reward is now Deluxe Mushroom. It grants +150 HP,
++150 MP and +15 to each of the four other stats: about 360 points spread, versus about 900 from a training day.
 Happy Mushrooms are scarce: one per day from Dragon Eye Lake vending for 1500 bits, plus rare ground rolls.
 Buying that input and selling the reward nets at most **1000 bits/day**, below the 1500-bit Birdramon trip.
 With an already-owned input, the gain over selling it is **2000 bits/day** (2500 minus 500); these baselines
@@ -426,7 +426,7 @@ Requirement tests: `tools/test_evo_tree.py --practical`, `tools/economy_audit.py
 | Evolution rows `techs` | a bonus for 21-49 techniques | gone; Gigadramon asks 100 battles instead | the bonus could stand in for the stats, so a raised partner took another route |
 | Grey Lord's Mansion, Ice Sanctuary | a Virus, a Vaccine partner | also any partner once Myotismon, Angemon joined | the partner does not lock a place already opened |
 | Monzaemon's costume | gone after the toy story | a Numemon can always wear it | a late route to Monzaemon |
-| Sukamon, Andromon in File City (`city/file-city-services.py`) | one line each | Sukamon clears the island's poop for 1000 bits (patch 0324); Andromon remodels a Mamemon as Guardromon does, who keeps doing it; other partners receive his usual city greeting | Andromon stands there on about one daytime visit in four: the service cannot depend on him alone |
+| Sukamon, Andromon in File City (`city/file-city-services.py`) | one line each | Sukamon clears the island's poop for 1000 bits (patch 0324); Andromon remodels a Mamemon as Guardromon does (3000 bits, MetalMamemon 40 %, Giromon 10 %, a change of form with no stats, once in the partner's life), who keeps doing it; other partners receive his usual city greeting | Andromon stands there on about one daytime visit in four: the service cannot depend on him alone |
 
 The first partner and partners born later both start with **408 hours** of remaining
 lifetime (`new-game.json`: `firstPartner.lifetimeHours`, `partnerBirth.lifetimeHours`).

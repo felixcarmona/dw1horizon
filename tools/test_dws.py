@@ -2505,6 +2505,9 @@ class PythonMods(unittest.TestCase):
         e = errors_of_py(p)
         self.assertIn('a.py:5:8: error: Species.Guilmon is imported (content/species): the partner can be one only on a disc built '
                       'with --exe species or --exe story-state', e)
+        # a disc with the imported species (--imported-npcs): its partner can be one, on --exe mods too
+        self.assertEqual(self.check_cli('check', '--exe', 'mods', '--imported-npcs', p).returncode, 0)
+        self.assertNotEqual(self.check_cli('check', '--exe', 'mods', p).returncode, 0)
         for exe in ('species', 'story-state'):
             code = '\n'.join(show_code(p, exe))
             self.assertIn('STORE_DIGIMON_TYPE_W w63', code); self.assertIn('IF w63 == 433', code); self.assertNotIn('p103', code)

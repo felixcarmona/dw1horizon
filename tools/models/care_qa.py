@@ -26,6 +26,10 @@ with fixed thresholds:
              first, for clips that loop from their start), a piece leaving the body, triangle crossings between pieces (against the
              species' own field idle, walk and tired walk)
   floor      the lowest vertex under the field idle's own lowest
+  feet       a walker on six feet or more (leg chains whose tips stand on the floor through the field idle, as
+             Armageddemon's six) keeps most of its soles planted: at most a third of them FOOT_UP heights off the floor
+             at one tick, and no vertex more than MANY_SINK under it (its imported care clips rocked the whole body over
+             stiff legs, lifting four soles at once and pushing legs and tail 0.4-0.6 heights through the floor)
   length     a condition idle under 127 ticks (the game's 8-bit condition timer wraps beyond: the condition clips would
              never start) and slot 1 no longer than main's (it is the idle the timer counts against)
   buffer     the model's resident part under the partner model buffer (motionstorage.audit)
@@ -76,6 +80,10 @@ WORSE = 0.10
 CLASS = {'cond': dict(body=45.0, jump=0.47, tear=0.08, cross=4.0, sink=0.30),
          'care': dict(body=80.0, jump=1.35, tear=0.15, cross=4.5, sink=0.80)}
 BUFFER = 100352
+FOOT_NEAR = 0.05       # a leg tip this close to the floor in the field idle (heights) is a foot
+FOOT_UP = 0.05         # a foot this far over the floor is in the air
+MANY_FEET = 6          # walkers on this many feet or more: the 'feet' check
+MANY_SINK = 0.10       # and their floor limit (heights)
 
 
 def slot_class(s):
@@ -98,10 +106,18 @@ def pose_distance(cx, cy, h):
     return float(d.min(1).mean())
 
 
-def measure(clip, ref, idle):
+def feet(rig, idle, ref):
+    """The leg chains' tips that stand on the floor through most of the field idle."""
+    return [ch['tip'] for ch in ref['chains'] if ch['kind'] == 'leg' and ch['tip'] in rig.meshed and
+            float(np.median(idle.V[ch['tip']][:, :, 1].max(1))) > ref['floor'] - FOOT_NEAR * ref['h']]
+
+
+def measure(clip, ref, idle, soles=()):
     m = bq.measure(clip, ref)
     m['idle_dist'] = pose_distance(clip, idle, ref['h'])
     m['live'] = max(m['chain_amp'].values()) if m['chain_amp'] else 0.0
+    up = [(ref['floor'] - clip.V[b][:, :, 1].max(1)) / ref['h'] > FOOT_UP for b in soles]
+    m['feet_up'] = int(np.sum(up, 0).max()) if up else 0
     return m
 
 
@@ -144,6 +160,8 @@ def check(F, A, M, slots=CONDITION + CARE, final_bytes=None, nb=None):
     idle = bq.Clip(M, *M.frames(0))
     idle_sink = bq.measure(idle, ref)['sink']         # a hovering flyer's idle dips under its own mean floor
     fr = field_ranges(M)
+    soles = feet(M, idle, ref)
+    many = len(soles) >= MANY_FEET
     # crossings a tick the species' own field clips have (the idle, the walk, the tired walk): a chibi rig crosses
     field_cross = max([ref['cross']] + [bq.crossings(M, bq.Clip(M, *M.frames(s)).V, len(M.frames(s)[0]))[0]
                                         for s in (2, 3) if M.frames(s) is not None and len(M.frames(s)[0]) > 1])
@@ -155,8 +173,8 @@ def check(F, A, M, slots=CONDITION + CARE, final_bytes=None, nb=None):
             continue
         cF = bq.Clip(F, *fF)
         clips[s] = cF
-        mF = measure(cF, ref, idle)
-        mM = measure(bq.Clip(M, *fM), ref, idle) if fM is not None and len(fM[0]) > 1 else None
+        mF = measure(cF, ref, idle, soles)
+        mM = measure(bq.Clip(M, *fM), ref, idle, soles) if fM is not None and len(fM[0]) > 1 else None
         for m in (mF, mM):
             if m:
                 m['sink'] -= idle_sink
@@ -219,8 +237,10 @@ def check(F, A, M, slots=CONDITION + CARE, final_bytes=None, nb=None):
                 notes.append(f'body tipped {mF["body_off"]:.0f} deg as the importer\'s clip ({src:.0f}): the source\'s posture')
             else:
                 flag('body_off', f'body bone {mF["body_bone"]} tipped {mF["body_off"]:.0f} deg off the field idle')
-        if mF['sink'] > k['sink']:
+        if mF['sink'] > (MANY_SINK if many else k['sink']):
             flag('sink', f'under the floor {mF["sink"]:.3f} h')
+        if many and mF['feet_up'] > len(soles) // 3:
+            flag('feet', f'{mF["feet_up"]} of {len(soles)} feet in the air at once')
         for m in (mF, mM):
             if m:
                 m.pop('scale', None)
@@ -250,12 +270,14 @@ def check(F, A, M, slots=CONDITION + CARE, final_bytes=None, nb=None):
 
 
 SOURCE_CROSS = 1.25    # a clip crossing about as much as the importer's same clip carries the source's pose
-NO_WORSE = dict(jump=0.05, tear=0.02, sink=0.05, body_off=10.0)
+NO_WORSE = dict(jump=0.05, tear=0.02, sink=0.05, body_off=10.0, feet_up=0)
+MEASURED = dict(feet='feet_up')     # a flag whose number has another name in the measures
 
 
 def worse_than_main(row):
     out = []
-    for key, msg in zip(row['keys'], row['flags']):
+    for flag_key, msg in zip(row['keys'], row['flags']):
+        key = MEASURED.get(flag_key, flag_key)
         f, m = row['final'], row.get('main')
         if key in NO_WORSE and m:
             vf = f[key][0] if key == 'tear' else f[key]

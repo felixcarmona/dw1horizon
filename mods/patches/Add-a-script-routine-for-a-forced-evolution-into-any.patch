@@ -1,0 +1,54 @@
+From c1de3f11d7994ab7648c2f888487b3583ad6cf9b Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Tue, 1 Dec 2026 22:13:54 +0000
+Subject: [PATCH] Add a script routine for a forced evolution into any species
+ id
+
+CALL_DIGIMON_ROUTINE 15 (`forced_evolution_wide`) is routine 10 with the target in wide register w61, so a script
+can force an evolution into a species past 255 (routine 10 reads p254, a byte). It does not ask for the target's
+stats; it starts only when the options allow the species and its model fits, and p254 tells the script whether it
+started (1) or was refused (0).
+---
+ include/dw/script.h | 2 +-
+ src/main/partner.c  | 7 +++++--
+ 2 files changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/include/dw/script.h b/include/dw/script.h
+index d34372c..09a5c2f 100644
+--- a/include/dw/script.h
++++ b/include/dw/script.h
+@@ -196,7 +196,7 @@ typedef struct {
+  */
+ #define SCRIPT_NUM_WREGS		64
+ #define SCRIPT_WREG_CHOSEN_ITEM		62
+-#define SCRIPT_WREG_EVOLUTION_TARGET	61 /* MOD: the species CALL_DIGIMON_ROUTINE 12 evolves the partner into */
++#define SCRIPT_WREG_EVOLUTION_TARGET	61 /* MOD: the species CALL_DIGIMON_ROUTINE 12 and 15 evolve the partner into */
+ 
+ typedef struct {
+ 	uint8_t smth[212];
+diff --git a/src/main/partner.c b/src/main/partner.c
+index c4b76f9..cdf9dcc 100644
+--- a/src/main/partner.c
++++ b/src/main/partner.c
+@@ -1277,13 +1277,16 @@ uint8_t routine;
+ 		SOME_SCRIPT_SYNC_BIT = 0;
+ 		break;
+ 	case 12:
++	case 15:
+ 		/* MOD: an evolution the partner has to have earned. The target (any id) comes in a wide register; it starts
+ 		   only when the options allow the species, its model fits and the partner has the stats the target asks for.
+-		   p254 tells the script: 1 started, 0 refused. */
++		   p254 tells the script: 1 started, 0 refused. Routine 15 is routine 10 for any id: forced, so it does not
++		   ask for the stats, but the options and the model still decide. */
+ 		i = scriptEvolutionTarget();
+ 		writePStat(PSTAT_254, 0);
+ 		if (modSpeciesAllowed(i) && isPartnerModelFit(i) &&
+-		    (evoRequirementsMet(PARTNER_ENTITY.digimonEntity.entity.type, i, 0, 0) & EVO_MET_STATS)) {
++		    (routine == 15 ||
++		     (evoRequirementsMet(PARTNER_ENTITY.digimonEntity.entity.type, i, 0, 0) & EVO_MET_STATS))) {
+ 			EVOLUTION_TARGET = i;
+ 			partnerSetState(13);
+ 			writePStat(PSTAT_254, 1);
+-- 
+2.55.0
+

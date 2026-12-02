@@ -1,4 +1,5 @@
-# Gear Savanna 77: Kiwimon was recruited on Gear Savanna 78 (arcs/residents/kiwimon.py, where Leomon waits), so it waits on 77; it lives in the city (city/restaurant-214.py).
+# Gear Savanna 77: Kiwimon's resident challenge waits here, where it was recruited until 2026-12 (now the Flooded Gallery,
+# arcs/residents/kiwimon.py); it lives in the city (city/restaurant-214.py).
 from dw import *
 from ...state import new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALLENGE_BEATEN, CH_KIWIMON
 

@@ -54,65 +54,159 @@ def talk():
             send_to_city(line="Datamon joined the city!", species=Species.Datamon, camera=False)
 
 
-# More remodelling (Discord, 2026-11): Guardromon also reworks the species that have a same-level sibling, always one step
-# sideways (never up a stage), for the Mamemon's own fee and odds: 1 in 10 the special form, 5 in 10 the usual one, the rest
-# fails. Every remodel goes one way only: a remodel is an evolution (stat gains, tamer level, care mistakes
-# cleared), so a pair that could go back and forth (MegaSeadramon <-> WaruSeadramon until 2026-12) bought stats with bits
-# without limit. test_guardromon_remodel.py checks that no chain of remodels comes back to where it started. Species past 255 cannot be a partner (pstats holds one byte) and the original engine tests only its own 180 species as the
-# partner, so only those are remodelled; the results may be any id up to 255. The conversation is the
-# base game's, with the species test moved into the result.
+# The remodelling list (Discord, 2026-12). A remodel is a change of form and nothing more: digimon routine `remodel` gives no
+# stats, no lifetime and no tamer level, and each partner gets one for its whole life (the engine keeps that with the egg:
+# it answers 2 in engine.arg once it is spent, and 0 when the options or the model do not allow the result). Three prices,
+# by how far the form goes; the odds are out of 100 and a failed try keeps the fee. The result goes in w61 (any id).
+#
+#   3000   Nanimon -> BomberNanimon 40, Thundermon 10       Numemon, Geremon, Sukamon -> Raremon 40, Garbagemon 10
+#          Mamemon -> MetalMamemon 40, Giromon 10           ExVeemon -> Lighdramon 50    Dolphmon -> Submarimon 50
+#          MasterTyrannomon -> MetalTyrannomon 50           MagnaAngemon -> Andromon 50  Datamon -> Bulbmon 50
+#   5000   Ninjamon -> Starmon 30, Tekkamon 10              MegaSeadramon, WaruSeadramon -> Gigadramon 30, MetalSeadramon 10
+#          Machinedramon -> Chaosdramon 30
+#   10000  Tyrannomon -> MetalTyrannomon 30   Greymon -> MetalGreymon 30   Veedramon -> MetalGreymon (Virus) 30
+#          Growlmon -> WarGrowlmon 30   Leomon -> GrapLeomon 30   Centarumon -> Assaultmon 30   Angemon, Devimon -> Andromon 30
+#          Andromon -> HiAndromon 30    Etemon -> MetalEtemon 30  Airdramon -> Megadramon 20, Gigadramon 10
+#
+# test_guardromon_remodel.py holds the same table and plays every row. The words are the base game's, but for the fees.
 t5 = text.s156.sec5
+
+
+def usual_form():
+    if partner.species == Species.Nanimon:
+        raw.set_wreg(w61, 232)   # BomberNanimon
+    elif partner.species in (Species.Numemon, Species.Geremon, Species.Sukamon):
+        raw.set_wreg(w61, 264)   # Raremon
+    elif partner.species == Species.Mamemon:
+        raw.set_wreg(w61, 27)    # MetalMamemon
+    elif partner.species == Species.ExVeemon:
+        raw.set_wreg(w61, 201)   # Lighdramon
+    elif partner.species == Species.Dolphmon:
+        raw.set_wreg(w61, 202)   # Submarimon
+    elif partner.species in (Species.MasterTyrannomon, Species.Tyrannomon):
+        raw.set_wreg(w61, 260)   # MetalTyrannomon
+    elif partner.species in (Species.MagnaAngemon, Species.Angemon, Species.Devimon):
+        raw.set_wreg(w61, 40)    # Andromon
+    elif partner.species == Species.Datamon:
+        raw.set_wreg(w61, 313)   # Bulbmon
+    elif partner.species == Species.Ninjamon:
+        raw.set_wreg(w61, 243)   # Starmon
+    elif partner.species in (Species.MegaSeadramon, Species.WaruSeadramon):
+        raw.set_wreg(w61, 64)    # Gigadramon
+    elif partner.species == Species.Machinedramon:
+        raw.set_wreg(w61, 289)   # Chaosdramon
+    elif partner.species == Species.Greymon:
+        raw.set_wreg(w61, 224)   # MetalGreymonVaccine
+    elif partner.species == Species.Veedramon:
+        raw.set_wreg(w61, 12)    # MetalGreymonVirus
+    elif partner.species == Species.Growlmon:
+        raw.set_wreg(w61, 326)   # WarGrowlmon
+    elif partner.species == Species.Leomon:
+        raw.set_wreg(w61, 306)   # GrapLeomon
+    elif partner.species == Species.Centarumon:
+        raw.set_wreg(w61, 310)   # Assaultmon
+    elif partner.species == Species.Andromon:
+        raw.set_wreg(w61, 302)   # HiAndromon
+    elif partner.species == Species.Etemon:
+        raw.set_wreg(w61, 65)    # MetalEtemon
+    elif partner.species == Species.Airdramon:
+        raw.set_wreg(w61, 54)    # Megadramon
+    else:
+        engine.arg.set(3)       # no remodel for this one
+
+
+def special_form():
+    if partner.species == Species.Nanimon:
+        raw.set_wreg(w61, 252)   # Thundermon
+    elif partner.species in (Species.Numemon, Species.Geremon, Species.Sukamon):
+        raw.set_wreg(w61, 269)   # Garbagemon
+    elif partner.species == Species.Mamemon:
+        raw.set_wreg(w61, 41)    # Giromon
+    elif partner.species == Species.Ninjamon:
+        raw.set_wreg(w61, 90)    # Tekkamon
+    elif partner.species in (Species.MegaSeadramon, Species.WaruSeadramon):
+        raw.set_wreg(w61, 211)   # MetalSeadramon
+    else:
+        raw.set_wreg(w61, 64)    # Gigadramon
+
+
+def change_form():
+    hide_hud()
+    engine.arg.set(1)
+    raw.call_digimon_routine(DigimonRoutine.remodel)
+    wait(28500)
+    tamer.say("Whoa, it changed form!")
 
 
 @guardromon0.on_talk(when=not factory_kept_shut)
 def remodel():
     raw.entity_walk_to_entity(partner, 1, tamer)
     tamer.arrived()
-    say(t5.u0)
-    if partner.species == Species.Mamemon or partner.species == Species.Numemon or partner.species == Species.Geremon \
-            or partner.species == Species.MegaSeadramon \
-            or partner.species == Species.MetalGreymonVirus:
-        match choose(a=t5.m0.o0, b=t5.m0.o1):
-            case "a":
-                if bits < 2000:
-                    say(t5.u2)
-                else:
-                    take(bits=2000)
-                    say(t5.u3)
-                    roll = random.roll(10)
-                    if roll <= 0:
-                        say(t5.u4)
-                        hide_hud()
-                        if partner.species == Species.Mamemon:
-                            engine.arg.set(41)
-                        elif partner.species == Species.Numemon or partner.species == Species.Geremon:
-                            engine.arg.set(231)
-                        elif partner.species == Species.MegaSeadramon:
-                            engine.arg.set(112)
-                        else:
-                            engine.arg.set(224)
-                        raw.call_digimon_routine(DigimonRoutine.forced_evolution)
-                        wait(28500)
-                        tamer.say("Whoa, it changed form!")
-                    elif roll <= 5:
-                        say(t5.u6)
-                        hide_hud()
-                        if partner.species == Species.Mamemon:
-                            engine.arg.set(27)
-                        elif partner.species == Species.Numemon:
-                            engine.arg.set(87)
-                        elif partner.species == Species.Geremon:
-                            engine.arg.set(231)
-                        elif partner.species == Species.MegaSeadramon:
-                            engine.arg.set(112)
-                        else:
-                            engine.arg.set(224)
-                        raw.call_digimon_routine(DigimonRoutine.forced_evolution)
-                        wait(28500)
-                        tamer.say("Whoa, it changed form!")
-                    else:
-                        say(t5.u8)
-                        tamer.say(t5.u9)
-                        say(t5.u10)
-    else:
+    engine.arg.set(0)
+    usual_form()
+    if engine.arg == 3:
         say(t5.u1)
+        return
+    raw.call_digimon_routine(DigimonRoutine.remodel)        # only asks
+    if engine.arg == 2:
+        say(t("remodel.once"))
+        return
+    if engine.arg == 0:
+        say(t5.u1)
+        return
+    if partner.species in (Species.Nanimon, Species.Numemon, Species.Geremon, Species.Sukamon, Species.Mamemon, Species.ExVeemon,
+                           Species.Dolphmon, Species.MasterTyrannomon, Species.MagnaAngemon, Species.Datamon):
+        say(t("remodel.fee3000"))
+        if not ask(yes=t5.m0.o0, no=t5.m0.o1):
+            return
+        if bits < 3000:
+            say(t5.u2)
+            return
+        take(bits=3000)
+    elif partner.species in (Species.Ninjamon, Species.MegaSeadramon, Species.WaruSeadramon, Species.Machinedramon):
+        say(t("remodel.fee5000"))
+        if not ask(yes=t5.m0.o0, no=t5.m0.o1):
+            return
+        if bits < 5000:
+            say(t5.u2)
+            return
+        take(bits=5000)
+    else:
+        say(t("remodel.fee10000"))
+        if not ask(yes=t5.m0.o0, no=t5.m0.o1):
+            return
+        if bits < 10000:
+            say(t5.u2)
+            return
+        take(bits=10000)
+    say(t5.u3)
+    roll = random.roll(99)
+    if roll <= 9:
+        if partner.species in (Species.Nanimon, Species.Numemon, Species.Geremon, Species.Sukamon, Species.Mamemon, Species.Ninjamon,
+                               Species.MegaSeadramon, Species.WaruSeadramon, Species.Airdramon):
+            special_form()
+            engine.arg.set(0)
+            raw.call_digimon_routine(DigimonRoutine.remodel)
+            if engine.arg == 1:
+                say(t5.u4)
+                change_form()
+                return
+            usual_form()        # the special form does not fit: the usual one
+    if partner.species in (Species.Nanimon, Species.Numemon, Species.Geremon, Species.Sukamon, Species.Mamemon, Species.ExVeemon,
+                           Species.Dolphmon, Species.MasterTyrannomon, Species.MagnaAngemon, Species.Datamon):
+        if roll <= 49:
+            say(t5.u6)
+            change_form()
+            return
+    elif partner.species in (Species.Ninjamon, Species.MegaSeadramon, Species.WaruSeadramon):
+        if roll <= 39:
+            say(t5.u6)
+            change_form()
+            return
+    elif roll <= 29:
+        say(t5.u6)
+        change_form()
+        return
+    say(t5.u8)
+    tamer.say(t5.u9)
+    say(t5.u10)

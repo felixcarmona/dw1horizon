@@ -1014,7 +1014,8 @@ class Module:
         180 (imported: DIGI.DAT) need the story-state engine; so do the forms of `self.story_state` (`clock.day - last_day`), whose
         counters must be the extended-save profile's variables."""
         out = [self.err(n, msg, hint) for n, msg, hint in self.story_state] if profile == 'original' else []
-        if exe not in WIDE_EXES:
+        if exe not in WIDE_EXES and not BE.IMPORTED_NPCS:      # (a disc with the imported species: its partner can be one; a
+            # species up to 254 is read from the pstat, one past it with partner.is)
             sp_names = N.enum_members('species')
             out += [self.err(n, f'Species.{sp_names.get(sp, sp)} is imported (content/species): the partner can be one only on a disc '
                                 f'built with --exe species or --exe story-state (DIGI.DAT)',
