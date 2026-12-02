@@ -32,6 +32,8 @@ def talk():
 # spot, it is not here.
 @market_shed.on_enter
 def challenger_out_floramon_tapirmon():
+    engine.music_mode.set(0)
+    music(28)                     # File City's, as on the city's own screens
     if new_challenger == CH_FLORAMON:
         floramon.leave()
     if new_challenger == CH_TAPIRMON:
