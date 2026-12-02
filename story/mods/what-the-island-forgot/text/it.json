@@ -943,5 +943,9 @@
  "wild.seam.2": "Congelatevi, piccoli!",
  "wild.goblimon": "Gobu gobu! Questa miniera è nostra!",
  "wild.psychemon": "Ti ho visto arrivare. E tu l'hai visto arrivare, questo?",
- "wild.gururumon": "Grrr... nessuno cammina in questi tunnel tranne me!"
+ "wild.gururumon": "Grrr... nessuno cammina in questi tunnel tranne me!",
+ "remodel.fee3000": "Inizio della modifica. Costo: 3000 Bits.",
+ "remodel.fee5000": "Inizio della modifica. Costo: 5000 Bits.",
+ "remodel.fee10000": "Inizio della modifica. Costo: 10000 Bits.",
+ "remodel.once": "Modifica già registrata. Una sola modifica per unità. Impossibile ripeterla."
 }

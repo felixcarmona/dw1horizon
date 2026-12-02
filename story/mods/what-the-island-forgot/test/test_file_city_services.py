@@ -1,4 +1,4 @@
-"""Andromon's service must finish ordinary conversations and preserve Mamemon remodeling."""
+"""Andromon's service must finish ordinary conversations and remodel a Mamemon as the Guardromon do."""
 import ast
 from pathlib import Path
 from types import SimpleNamespace as NS
@@ -15,21 +15,37 @@ def function(path, name, decorator=None):
 
 
 class Andromon(unittest.TestCase):
-    def conversation(self, species, answer='b', bits=3000, roll=9, recruited=True):
+    def conversation(self, species, answer='b', bits=3000, roll=99, recruited=True, spent=False):
         service = function(MOD, 'remodel')
         guard = next(k.value for k in service.decorator_list[0].keywords if k.arg == 'when')
         original = function(BASE, 'talk', 'andromon.on_talk')
         spoken, charges, evolutions = [], [], []
-        env = dict(partner=NS(species=species), Species=NS(Mamemon=13, Andromon=40),
+        target = []
+
+        class Arg:      # engine.arg: 0 asks, 1 starts; the routine answers 2 once this egg had its remodel, 1 it can
+            value = 0
+            def set(self, n): self.value = n
+            def __eq__(self, n): return self.value == n
+
+        arg = Arg()
+
+        def routine(_):
+            if spent:
+                arg.value = 2
+            else:
+                if arg.value:
+                    evolutions.append(target[-1])
+                arg.value = 1
+        env = dict(partner=NS(species=species), Species=NS(Mamemon=13, Andromon=40, MetalMamemon=27, Giromon=41),
                    recruited=lambda _: recruited, bits=bits, say=spoken.append,
-                   t7=NS(u0='original city greeting'),
+                   t7=NS(u0='original city greeting'), t=lambda name: name,
                    text=NS(s162=NS(sec7=NS(u0='original city greeting'))),
                    t5=NS(**{f'u{i}': f'remodel {i}' for i in range(11)}, m0=NS(o0='yes', o1='no')),
                    choose=lambda **_: answer, take=lambda **kw: charges.append(kw['bits']),
                    random=NS(roll=lambda _: roll), hide_hud=lambda: None, wait=lambda _: None,
-                   engine=NS(arg=NS(set=evolutions.append)),
-                   raw=NS(call_digimon_routine=lambda _: None),
-                   DigimonRoutine=NS(forced_evolution=1), tamer=NS(say=spoken.append))
+                   engine=NS(arg=arg),
+                   raw=NS(call_digimon_routine=routine, set_wreg=lambda reg, n: target.append(n)),
+                   DigimonRoutine=NS(remodel=16), tamer=NS(say=spoken.append), w61=61)
         service.decorator_list = original.decorator_list = []
         exec(compile(ast.Module(body=[service, original], type_ignores=[]), str(MOD), 'exec'), env)
         calls = 0
@@ -52,18 +68,21 @@ class Andromon(unittest.TestCase):
                 self.assertEqual(self.conversation(species), (['original city greeting'], [], []))
 
     def test_mamemon_can_decline_without_payment(self):
-        self.assertEqual(self.conversation(13), (['remodel 0'], [], []))
+        self.assertEqual(self.conversation(13), (['remodel.fee3000'], [], []))
 
     def test_insufficient_bits_do_not_charge_or_evolve(self):
-        self.assertEqual(self.conversation(13, answer='a', bits=1999),
-                         (['remodel 0', 'remodel 2'], [], []))
+        self.assertEqual(self.conversation(13, answer='a', bits=2999),
+                         (['remodel.fee3000', 'remodel 2'], [], []))
 
-    def test_paid_outcomes_keep_the_original_price_and_species(self):
-        for roll, target in ((0, 41), (1, 27), (5, 27), (6, None), (9, None)):
+    def test_paid_outcomes_follow_the_guardromon_row(self):
+        for roll, target in ((0, 41), (9, 41), (10, 27), (49, 27), (50, None), (99, None)):
             with self.subTest(roll=roll):
                 _, charges, evolutions = self.conversation(13, answer='a', roll=roll)
-                self.assertEqual(charges, [2000])
+                self.assertEqual(charges, [3000])
                 self.assertEqual(evolutions, [] if target is None else [target])
+
+    def test_one_remodel_per_life(self):
+        self.assertEqual(self.conversation(13, answer='a', roll=0, spent=True), (['remodel.once'], [], []))
 
 
 class VisitSchedule(unittest.TestCase):

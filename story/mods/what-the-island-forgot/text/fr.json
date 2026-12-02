@@ -943,5 +943,9 @@
  "wild.seam.2": "Gelez, petits !",
  "wild.goblimon": "Gobu gobu ! Cette mine est à nous !",
  "wild.psychemon": "Je t'ai vu venir. Et ça, tu l'as vu venir ?",
- "wild.gururumon": "Grrr... personne ne marche dans ces tunnels, sauf moi !"
+ "wild.gururumon": "Grrr... personne ne marche dans ces tunnels, sauf moi !",
+ "remodel.fee3000": "Transformation en cours. Coût : 3000 Bits.",
+ "remodel.fee5000": "Transformation en cours. Coût : 5000 Bits.",
+ "remodel.fee10000": "Transformation en cours. Coût : 10000 Bits.",
+ "remodel.once": "Transformation déjà enregistrée. Une seule par unité. Impossible de recommencer."
 }

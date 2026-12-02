@@ -1,4 +1,4 @@
-"""Guardromon remodels each listed species into its same-level sibling, and only those."""
+"""Guardromon remodels the listed species, and only those: each at its price and odds, once per life."""
 import ast
 from pathlib import Path
 from types import SimpleNamespace as NS
@@ -6,59 +6,117 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[4]
 MOD = ROOT / 'story/mods/what-the-island-forgot/arcs/factory/remodelling.py'
-SP = dict(Mamemon=13, Numemon=11, Geremon=87, MegaSeadramon=61, WaruSeadramon=112, MetalGreymonVirus=136, Agumon=3)
-# partner -> (special result on roll 0, normal result on rolls 1-5)
-PAIRS = {'Mamemon': (41, 27), 'Numemon': (231, 87), 'Geremon': (231, 231), 'MegaSeadramon': (112, 112),
-         'MetalGreymonVirus': (224, 224)}
+SP = dict(Nanimon=53, BomberNanimon=232, Thundermon=252, Numemon=11, Geremon=87, Sukamon=39, Raremon=264, Garbagemon=269,
+          ExVeemon=194, Lighdramon=201, Dolphmon=238, Submarimon=202, Mamemon=13, MetalMamemon=27, Giromon=41,
+          MasterTyrannomon=124, MetalTyrannomon=260, Etemon=42, MetalEtemon=65, MagnaAngemon=206, Andromon=40, Datamon=294,
+          Bulbmon=313, Ninjamon=58, Starmon=243, Tekkamon=90, MegaSeadramon=61, WaruSeadramon=112, Gigadramon=64,
+          MetalSeadramon=211, Machinedramon=115, Chaosdramon=289, Tyrannomon=8, Greymon=5, MetalGreymonVaccine=224,
+          Veedramon=203, MetalGreymonVirus=12, Growlmon=320, WarGrowlmon=326, Leomon=48, GrapLeomon=306, Centarumon=36,
+          Assaultmon=310, Angemon=20, Devimon=6, HiAndromon=302, Airdramon=7, Megadramon=54, Agumon=3)
+# partner: (fee, usual form, its chance in 100, special form or None): the special form's chance is 10
+ROWS = {
+    'Nanimon': (3000, 'BomberNanimon', 40, 'Thundermon'), 'Numemon': (3000, 'Raremon', 40, 'Garbagemon'),
+    'Geremon': (3000, 'Raremon', 40, 'Garbagemon'), 'Sukamon': (3000, 'Raremon', 40, 'Garbagemon'),
+    'Mamemon': (3000, 'MetalMamemon', 40, 'Giromon'), 'ExVeemon': (3000, 'Lighdramon', 50, None),
+    'Dolphmon': (3000, 'Submarimon', 50, None), 'MasterTyrannomon': (3000, 'MetalTyrannomon', 50, None),
+    'MagnaAngemon': (3000, 'Andromon', 50, None), 'Datamon': (3000, 'Bulbmon', 50, None),
+    'Ninjamon': (5000, 'Starmon', 30, 'Tekkamon'), 'MegaSeadramon': (5000, 'Gigadramon', 30, 'MetalSeadramon'),
+    'WaruSeadramon': (5000, 'Gigadramon', 30, 'MetalSeadramon'), 'Machinedramon': (5000, 'Chaosdramon', 30, None),
+    'Tyrannomon': (10000, 'MetalTyrannomon', 30, None), 'Greymon': (10000, 'MetalGreymonVaccine', 30, None),
+    'Veedramon': (10000, 'MetalGreymonVirus', 30, None), 'Growlmon': (10000, 'WarGrowlmon', 30, None),
+    'Leomon': (10000, 'GrapLeomon', 30, None), 'Centarumon': (10000, 'Assaultmon', 30, None),
+    'Angemon': (10000, 'Andromon', 30, None), 'Devimon': (10000, 'Andromon', 30, None),
+    'Andromon': (10000, 'HiAndromon', 30, None), 'Etemon': (10000, 'MetalEtemon', 30, None),
+    'Airdramon': (10000, 'Megadramon', 20, 'Gigadramon'),
+}
 
 
-def run(species, roll, bits=3000, answer='a'):
-    func = next(n for n in ast.parse(MOD.read_text()).body if isinstance(n, ast.FunctionDef) and n.name == 'remodel')
-    func.decorator_list = []
-    spoken, charges, evolutions = [], [], []
-    t5 = NS(**{f'u{i}': f'u{i}' for i in range(11)}, m0=NS(o0='yes', o1='no'))
-    env = dict(partner=NS(species=SP[species]), Species=NS(**SP), t5=t5, bits=bits, say=spoken.append,
-               tamer=NS(arrived=lambda: None, say=spoken.append), raw=NS(entity_walk_to_entity=lambda *_: None,
-               call_digimon_routine=lambda _: None), choose=lambda **_: answer, take=lambda **kw: charges.append(kw['bits']),
+def run(species, roll, bits=20000, answer=True, spent=False, refused=()):
+    """the conversation with the engine's routine played: -> what was said, charged and started"""
+    tree = ast.parse(MOD.read_text())
+    funcs = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ('usual_form', 'special_form', 'change_form', 'remodel')]
+    for func in funcs:
+        func.decorator_list = []
+    spoken, charges, started, target = [], [], [], [None]
+
+    class Arg:      # engine.arg: 0 asks, anything else starts; back 2 this egg had its remodel, 1 it can, 0 refused
+        value = 0
+        def set(self, n): self.value = n
+        def __eq__(self, n): return self.value == n
+
+    arg = Arg()
+
+    def routine(_):
+        start = arg.value
+        if spent:
+            arg.value = 2
+        elif target[0] in refused:
+            arg.value = 0
+        else:
+            arg.value = 1
+            if start:
+                started.append(target[0])
+    env = dict(partner=NS(species=SP[species]), Species=NS(**SP), t5=NS(**{f'u{i}': f'u{i}' for i in range(11)}, m0=NS(o0='yes', o1='no')),
+               t=lambda name: name, bits=bits, say=spoken.append, w61=61,
+               tamer=NS(arrived=lambda: None, say=spoken.append),
+               raw=NS(entity_walk_to_entity=lambda *_: None, call_digimon_routine=routine,
+                      set_wreg=lambda reg, n: target.__setitem__(0, n)),
+               ask=lambda **_: answer, take=lambda **kw: charges.append(kw['bits']),
                random=NS(roll=lambda _: roll), hide_hud=lambda: None, wait=lambda _: None,
-               engine=NS(arg=NS(set=evolutions.append)), DigimonRoutine=NS(forced_evolution=1))
-    exec(compile(ast.Module(body=[func], type_ignores=[]), str(MOD), 'exec'), env)
+               engine=NS(arg=arg), DigimonRoutine=NS(remodel=16))
+    exec(compile(ast.Module(body=funcs, type_ignores=[]), str(MOD), 'exec'), env)
     env['remodel']()
-    return spoken, charges, evolutions
+    return spoken, charges, started
 
 
 class GuardromonRemodel(unittest.TestCase):
-    def test_each_pair(self):
-        for name, (special, normal) in PAIRS.items():
-            self.assertEqual(run(name, 0)[2], [special], name)
-            self.assertEqual(run(name, 3)[2], [normal], name)
-            self.assertEqual(run(name, 5)[2], [normal], name)
-
-    def test_failure_charges_and_changes_nothing(self):
-        for name in PAIRS:
-            spoken, charges, evolutions = run(name, 9)
-            self.assertEqual((charges, evolutions), ([2000], []), name)
+    def test_every_row_at_every_roll(self):
+        for name, (fee, usual, chance, special) in ROWS.items():
+            for roll in range(100):
+                spoken, charges, started = run(name, roll)
+                if special and roll < 10:
+                    want = [SP[special]]
+                elif roll < chance + (10 if special else 0):
+                    want = [SP[usual]]
+                else:
+                    want = []
+                self.assertEqual((charges, started), ([fee], want), (name, roll))
+                self.assertEqual(spoken[0], f'remodel.fee{fee}', name)
 
     def test_declining_or_no_bits(self):
-        spoken, charges, evolutions = run('Numemon', 0, answer='b')
-        self.assertEqual((charges, evolutions), ([], []))
-        spoken, charges, evolutions = run('Numemon', 0, bits=1999)
-        self.assertEqual((charges, evolutions, spoken[-1]), ([], [], 'u2'))
+        for name, (fee, *_rest) in ROWS.items():
+            self.assertEqual(run(name, 0, answer=False)[1:], ([], []), name)
+            spoken, charges, started = run(name, 0, bits=fee - 1)
+            self.assertEqual((charges, started, spoken[-1]), ([], [], 'u2'), name)
 
     def test_other_partners_are_turned_away(self):
-        for name in ('Agumon', 'WaruSeadramon'):
-            spoken, charges, evolutions = run(name, 0)
-            self.assertEqual((charges, evolutions, spoken[-1]), ([], [], 'u1'), name)
+        for name in sorted(set(SP) - set(ROWS)):
+            spoken, charges, started = run(name, 0)
+            self.assertEqual((spoken, charges, started), (['u1'], [], []), name)
 
-    def test_no_remodel_comes_back(self):
-        # A remodel is an evolution (stat gains, tamer level): a cycle would buy stats with bits without limit.
-        ids = {v: k for k, v in SP.items()}
-        edges = {SP[name]: set(results) for name, results in PAIRS.items()}
+    def test_one_remodel_per_life(self):
+        for name in ROWS:
+            self.assertEqual(run(name, 0, spent=True), (['remodel.once'], [], []), name)
 
-        def reaches(start, target, seen=()):
-            return any(n == target or (n not in seen and reaches(n, target, seen + (n,))) for n in edges.get(start, ()))
-        for source in edges:
-            self.assertFalse(reaches(source, source), ids[source])
+    def test_a_result_the_game_refuses_costs_nothing(self):
+        for name, (fee, usual, chance, special) in ROWS.items():
+            self.assertEqual(run(name, 0, refused={SP[usual]}), (['u1'], [], []), name)
+
+    def test_a_refused_special_form_gives_the_usual_one(self):
+        for name, (fee, usual, chance, special) in ROWS.items():
+            if special:
+                self.assertEqual(run(name, 0, refused={SP[special]})[1:], ([fee], [SP[usual]]), name)
+
+    def test_no_result_is_a_stage_down_and_every_species_exists(self):
+        import json
+        order = ['fresh', 'in-training', 'rookie', 'champion', 'ultimate', 'mega']
+        level = {}
+        for path in (ROOT / 'content/species').glob('*.json'):
+            data = json.loads(path.read_text())
+            level[int(path.name.split('-')[0])] = data.get('level')
+        for name, (fee, usual, chance, special) in ROWS.items():
+            for result in filter(None, (usual, special)):
+                self.assertGreaterEqual(order.index(level[SP[result]]), order.index(level[SP[name]]), (name, result))
 
 
 if __name__ == '__main__':

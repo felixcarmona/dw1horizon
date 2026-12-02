@@ -1452,5 +1452,9 @@
  "wild.seam.2": "Freeze, little ones!",
  "wild.goblimon": "Gobu gobu! This mine is ours!",
  "wild.psychemon": "I saw you coming. Did you see this coming?",
- "wild.gururumon": "Grrr... nobody walks these tunnels but me!"
+ "wild.gururumon": "Grrr... nobody walks these tunnels but me!",
+ "remodel.fee3000": "Commencing remodeling. The fee is 3000 Bits.",
+ "remodel.fee5000": "Commencing remodeling. The fee is 5000 Bits.",
+ "remodel.fee10000": "Commencing remodeling. The fee is 10000 Bits.",
+ "remodel.once": "Remodel record found. One remodel per unit. Cannot remodel again."
 }

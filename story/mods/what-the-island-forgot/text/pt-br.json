@@ -943,5 +943,9 @@
  "wild.seam.2": "Congelem, pequenos!",
  "wild.goblimon": "Gobu gobu! Esta mina é nossa!",
  "wild.psychemon": "Eu vi você chegando. E isto, você viu chegando?",
- "wild.gururumon": "Grrr... ninguém anda por estes túneis além de mim!"
+ "wild.gururumon": "Grrr... ninguém anda por estes túneis além de mim!",
+ "remodel.fee3000": "Iniciando remodelação. A taxa é de 3000 Bits.",
+ "remodel.fee5000": "Iniciando remodelação. A taxa é de 5000 Bits.",
+ "remodel.fee10000": "Iniciando remodelação. A taxa é de 10000 Bits.",
+ "remodel.once": "Registro de remodelação encontrado. Uma remodelação por unidade. Não pode repetir."
 }

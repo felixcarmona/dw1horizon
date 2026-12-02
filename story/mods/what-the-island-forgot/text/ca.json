@@ -943,5 +943,9 @@
  "wild.seam.2": "Congeleu-vos, petits!",
  "wild.goblimon": "Gobu gobu! Aquesta mina és nostra!",
  "wild.psychemon": "Et veia venir. I tu, ho has vist venir, això?",
- "wild.gururumon": "Grrr... ningú no passeja per aquests túnels llevat de mi!"
+ "wild.gururumon": "Grrr... ningú no passeja per aquests túnels llevat de mi!",
+ "remodel.fee3000": "Iniciant remodelació. El preu és de 3000 Bits.",
+ "remodel.fee5000": "Iniciant remodelació. El preu és de 5000 Bits.",
+ "remodel.fee10000": "Iniciant remodelació. El preu és de 10000 Bits.",
+ "remodel.once": "Registre de remodelació trobat. Una remodelació per unitat. No es pot repetir."
 }
