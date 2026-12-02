@@ -34,6 +34,28 @@ typedef struct {
   uint8_t in[OQ_RING];
 } OnlineMailbox;
 
+/* The lobby block, OQ_LOBBY_OFFSET bytes after the mailbox (the game's include/dw/online.h has the same layout): the
+ * in-game room menu (the Arena lobby's online NPC) gives the host its room commands through it and reads the room's
+ * state from it, so only a fight passes through the rings. The host writes magic and the status fields every frame
+ * (on_lobby); the game writes cmd and cmd_code, then a new cmd_seq; the host carries a command out once and sets
+ * cmd_done to its cmd_seq. The g_ fields are the game's scratch: the host never writes them (oq_init clears them). */
+#define OQ_LOBBY_OFFSET 0xC00u
+#define OQ_LOBBY_MAGIC 0x424C5A48u   /* "HZLB" */
+enum { OQ_CMD_NONE, OQ_CMD_CREATE, OQ_CMD_JOIN, OQ_CMD_START, OQ_CMD_LEAVE };
+typedef struct {
+  uint32_t magic;
+  uint8_t linked, phase, members, owner;   /* phase: online_net.h's ON_* */
+  uint8_t me, winner, reason, results;     /* me: this player's fighter (255 none); winner 0/1 (255 a draw) */
+  uint8_t error, errors, cmd_done, pad0;   /* the last TError's code and the errors so far (a refused command counts) */
+  char code[8];                            /* the room ("" none) */
+  uint8_t cmd_seq, cmd, pad1[2];           /* the game's */
+  char cmd_code[8];
+  uint8_t g_cursor, g_errors, g_seen, g_result;
+  uint16_t g_timer, g_from;
+  uint8_t g_code[8];
+} OnlineLobby;
+/* the lobby block of a mailbox */
+OnlineLobby *oq_lobby(OnlineMailbox *mb);
 /* Pushes one frame; 0 if it does not fit (or is too long), 1 if done. */
 int oq_push(uint8_t *ring, volatile uint32_t *head, uint32_t tail, const uint8_t *data, uint32_t len);
 /* Pops one frame into out (cap bytes); returns its length, -1 if the ring is empty, -2 if it is damaged or the frame does

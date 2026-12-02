@@ -47,6 +47,7 @@ struct OnNet {
   on_mutex mu;
   volatile int stop, kick;
   int linked, rejected, connects, members, creator, room_done, started;
+  int lobby_refused;   /* lobby commands that found no link (they count as errors for the game) */
   char code[8];
   OnStatus st;      /* the room screens' view (under the mutex; linked, rejected, connects, code and members above) */
   uint8_t arena[ON_ARENA_LEN];
@@ -348,6 +349,46 @@ void on_frame(OnNet *n, uint8_t *ram, size_t ram_size) {
   if (!n || !mb) return;
   if (!oq_header_ok(mb)) oq_init(mb);   /* first frame, after the BIOS cleared RAM, or the game's RAM test */
   oq_pump(mb, &n->tr, on_linked(n));
+}
+
+void on_lobby(OnNet *n, uint8_t *ram, size_t ram_size, const uint8_t *arena) {
+  OnlineMailbox *mb = oq_at(ram, ram_size);
+  if (!n || !mb || !oq_header_ok(mb)) return;
+  OnlineLobby *lb = oq_lobby(mb);
+  if (lb->cmd_seq != lb->cmd_done) {
+    int ok = 0;
+    char code[8] = { 0 };
+    switch (lb->cmd) {
+    case OQ_CMD_CREATE: ok = on_create_room(n); break;
+    case OQ_CMD_JOIN:
+      for (int i = 0; i < 7 && lb->cmd_code[i]; i++) {
+        char c = lb->cmd_code[i];
+        if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))) { code[0] = 0; break; }
+        code[i] = c;
+      }
+      ok = code[0] && on_join_room(n, code);
+      break;
+    case OQ_CMD_START: ok = on_start_match(n, arena); break;
+    case OQ_CMD_LEAVE: ok = on_leave_room(n); break;
+    }
+    if (!ok) n->lobby_refused++;
+    lb->cmd_done = lb->cmd_seq;
+  }
+  OnStatus st;
+  on_status(n, &st);
+  lb->linked = (uint8_t)st.linked;
+  lb->phase = (uint8_t)st.phase;
+  lb->members = (uint8_t)st.members;
+  lb->owner = (uint8_t)st.owner;
+  lb->me = st.me < 0 ? 255 : (uint8_t)st.me;
+  lb->winner = (uint8_t)st.winner;
+  lb->reason = (uint8_t)st.reason;
+  lb->results = (uint8_t)st.results;
+  lb->error = (uint8_t)st.error;
+  lb->errors = (uint8_t)(st.errors + n->lobby_refused);
+  memcpy(lb->code, st.code, sizeof lb->code);
+  lb->code[7] = 0;
+  lb->magic = OQ_LOBBY_MAGIC;
 }
 
 int on_load_key(const char *dir, uint8_t key[16]) {

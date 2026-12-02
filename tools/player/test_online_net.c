@@ -90,7 +90,7 @@ static uint32_t be32(const uint8_t *p) { return (uint32_t)p[0] << 24 | p[1] << 1
 /* a stand-in for the game's side of the mailbox */
 typedef struct {
   const char *name; uint8_t *ram; OnlineMailbox *mb; OnNet *net;
-  int starts, in_match, results, desyncs, me, winner, reason, bad_hash_at, dupes;
+  int starts, in_match, results, desyncs, me, winner, reason, bad_hash_at, dupes, lobby;
   uint32_t next, h, pad, seed, limit;
 } Game;
 
@@ -150,10 +150,25 @@ static void start_server(const char *bin, const char *port, int tls) {
 
 static void run_frames(Game *g, int ng, int ms) {
   for (int t = 0; t < ms; t += 16) {
-    for (int i = 0; i < ng; i++) { on_frame(g[i].net, g[i].ram, 8 << 20); game_frame(&g[i]); }
+    for (int i = 0; i < ng; i++) {
+      on_frame(g[i].net, g[i].ram, 8 << 20);
+      if (g[i].lobby) on_lobby(g[i].net, g[i].ram, 8 << 20, NULL);
+      game_frame(&g[i]);
+    }
     msleep(16);
   }
 }
+
+/* the in-game room menu's side of the lobby block: one command, then frames until it is carried out */
+static void lobby_cmd(Game *g, int ng, Game *who, int cmd, const char *code) {
+  OnlineLobby *lb = oq_lobby(who->mb);
+  memset(lb->cmd_code, 0, sizeof lb->cmd_code);
+  if (code) memcpy(lb->cmd_code, code, strlen(code) < 7 ? strlen(code) : 7);
+  lb->cmd = (uint8_t)cmd; lb->cmd_seq++;
+  for (int t = 0; t < 100 && lb->cmd_done != lb->cmd_seq; t++) run_frames(g, ng, 16);
+  CHECK(lb->cmd_done == lb->cmd_seq);
+}
+#define LOBBY_UNTIL(cond) do { for (int t_ = 0; t_ < 2000 && !(cond); t_++) run_frames(l, 2, 16); CHECK(cond); } while (0)
 
 int main(int argc, char **argv) {
   if (argc < 3) { fprintf(stderr, "usage: %s SERVER_BINARY PORT [wss [DIR]]\n", argv[0]); return 2; }
@@ -252,6 +267,41 @@ int main(int argc, char **argv) {
   on_mailbox_reset(g[0].ram, 8 << 20); CHECK(oq_header_ok(g[0].mb) && g[0].mb->flags == 0);
 
   on_stop(g[0].net); on_stop(g[1].net);
+
+  /* the in-game room menu: two players with no room on the command line make, join, start and leave a room only
+   * through the lobby block */
+  static Game l[2];
+  l[0].name = "C"; l[1].name = "D";
+  for (int i = 0; i < 2; i++) {
+    l[i].ram = calloc(8 << 20, 1); CHECK(l[i].ram);
+    l[i].mb = oq_at(l[i].ram, 8 << 20); l[i].lobby = 1; l[i].bad_hash_at = -1;
+    OnConfig c = ca; c.room = NULL; ows_random(c.key, 16);
+    l[i].net = on_start(&c); CHECK(l[i].net);
+  }
+  OnlineLobby *lc = oq_lobby(l[0].mb), *ld = oq_lobby(l[1].mb);
+  LOBBY_UNTIL(lc->magic == OQ_LOBBY_MAGIC && lc->linked && ld->linked);
+  CHECK(lc->phase == ON_NONE && !lc->code[0]);
+  lobby_cmd(l, 2, &l[0], OQ_CMD_CREATE, NULL);
+  LOBBY_UNTIL(lc->code[0] && lc->phase == ON_ROOM && lc->owner);
+  char lcode[8]; memcpy(lcode, lc->code, 8);
+  printf("  lobby room %s\n", lcode);
+  int e0 = ld->errors;
+  lobby_cmd(l, 2, &l[1], OQ_CMD_JOIN, "ab-1");   /* not a code: refused by the host, nothing sent */
+  LOBBY_UNTIL(ld->errors == e0 + 1 && ld->phase == ON_NONE);
+  lobby_cmd(l, 2, &l[1], OQ_CMD_JOIN, lcode);
+  LOBBY_UNTIL(lc->members == 2 && ld->members == 2 && ld->phase == ON_ROOM && !ld->owner && !strcmp(ld->code, lcode));
+  lobby_cmd(l, 2, &l[0], OQ_CMD_START, NULL);
+  LOBBY_UNTIL(lc->results == 1 && ld->results == 1);
+  printf("  lobby match: C fighter %d, D fighter %d, ticks %u/%u, winner %d, reason %d\n", lc->me, ld->me, l[0].next - 1,
+         l[1].next - 1, lc->winner, lc->reason);
+  CHECK(l[0].starts == 1 && l[1].starts == 1 && l[0].h == l[1].h && l[0].next - 1 == 200 && l[1].next - 1 == 200);
+  CHECK(lc->phase == ON_ENDED && ld->phase == ON_ENDED && lc->winner == ld->winner && lc->me != ld->me);
+  lobby_cmd(l, 2, &l[1], OQ_CMD_LEAVE, NULL);
+  LOBBY_UNTIL(ld->phase == ON_NONE && !ld->code[0] && lc->members == 1);
+  lobby_cmd(l, 2, &l[0], OQ_CMD_LEAVE, NULL);
+  LOBBY_UNTIL(lc->phase == ON_NONE && !lc->code[0]);
+  for (int i = 0; i < 2; i++) { on_stop(l[i].net); free(l[i].ram); }
+
   stop(server, 0); server = 0;
   free(g[0].ram); free(g[1].ram);
   printf("online_net (%s): ok\n", tls ? "wss" : "ws");

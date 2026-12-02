@@ -1636,7 +1636,11 @@ static void qs_roll_tick(void) {
 
 static void core_step(void) {
   qs_apply_hold(); core.run(); core_frames++; qs_roll_tick();
-  if (online) { size_t rn; uint8_t *r = qs_ram_ptr(&rn); on_frame(online, r, rn); }
+  if (online) {
+    size_t rn; uint8_t *r = qs_ram_ptr(&rn);
+    on_frame(online, r, rn);
+    on_lobby(online, r, rn, menu_on_arena >= 0 && menu_on_arena < ONLINE_ARENAS ? online_arenas[menu_on_arena].bytes : NULL);
+  }
 }
 
 /* the snapshot back in the machine, the memory card left as it is now */

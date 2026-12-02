@@ -33,12 +33,19 @@ int oq_pop(const uint8_t *ring, uint32_t head, volatile uint32_t *tail, uint8_t 
 }
 
 OnlineMailbox *oq_at(uint8_t *ram, size_t n) {
-  if (!ram || n < OQ_OFFSET + sizeof(OnlineMailbox)) return NULL;
+  if (!ram || n < OQ_OFFSET + OQ_LOBBY_OFFSET + sizeof(OnlineLobby)) return NULL;
   return (OnlineMailbox *)(ram + OQ_OFFSET);
 }
 
+_Static_assert(sizeof(OnlineMailbox) <= OQ_LOBBY_OFFSET, "the lobby block is after the rings");
+_Static_assert(sizeof(OnlineLobby) == 52, "the game's include/dw/online.h has the same layout");
+OnlineLobby *oq_lobby(OnlineMailbox *mb) { return (OnlineLobby *)((uint8_t *)mb + OQ_LOBBY_OFFSET); }
+
 void oq_init(OnlineMailbox *mb) {
+  OnlineLobby *lb = oq_lobby(mb);
+  uint8_t *b = (uint8_t *)lb;
   mb->magic = 0; /* first, so a half-written header never reads as valid */
+  for (size_t i = 0; i < sizeof *lb; i++) b[i] = 0;   /* no libc: the same file builds into the game */
   mb->version = OQ_VERSION;
   mb->flags = 0;
   mb->out_head = mb->out_tail = mb->in_head = mb->in_tail = 0;

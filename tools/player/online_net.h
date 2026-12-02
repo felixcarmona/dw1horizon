@@ -69,6 +69,10 @@ void on_reconnect(OnNet *n);            /* drops the connection now; it is made 
 /* Once per console frame on the main thread, with the core's system RAM: (re)writes the mailbox header when it is not
  * the host's, then pumps. Nothing happens with less than 8 MB. */
 void on_frame(OnNet *n, uint8_t *ram, size_t ram_size);
+/* Once per console frame after on_frame: the lobby block (online_queue.h) for the in-game room menu. Carries out a new
+ * command of the game's (create, join with its code, start with `arena`, ON_ARENA_LEN bytes or NULL; leave) and writes
+ * the room's state for it. Nothing happens with less than 8 MB or without a mailbox header. */
+void on_lobby(OnNet *n, uint8_t *ram, size_t ram_size, const uint8_t *arena);
 /* After a reset or a state load: the RAM's mailbox is stale; write a fresh header. */
 void on_mailbox_reset(uint8_t *ram, size_t ram_size);
 
