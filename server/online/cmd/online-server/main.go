@@ -14,6 +14,7 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
@@ -41,6 +42,7 @@ func main() {
 	testTicks := flag.Int("test-referee-ticks", 0, "use a stand-in referee whose fight ends after N ticks (tests, staging without the module)")
 	refDir := flag.String("referee-dir", "", "folder with b2p.wasm (the combat module), arena-HASH.img start states (one per arena), kit-KEY.img (one per screen, species and techniques) and b2p.img (any arena: load tests)")
 	refLoop := flag.Bool("referee-loop", false, "with -referee-dir: start the fight again when it ends (load tests)")
+	printStamp := flag.Bool("print-stamp", false, "with -referee-dir: print b2p.wasm's battle stamp and exit (tools/online/make_kits.py)")
 	flag.Parse()
 
 	switch {
@@ -60,7 +62,28 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
+		if *printStamp {
+			fmt.Println(stamp)
+			return
+		}
 		log.Printf("referee battle stamp %d (0: not checked)", stamp)
+		// every kit must be of this build (referee.KitCheck): a stale one would referee another game's fight
+		kits, _ := filepath.Glob(*refDir + "/kit-*.img")
+		stale := 0
+		for _, k := range kits {
+			b, err := os.ReadFile(k)
+			if err == nil {
+				err = referee.KitCheck(b, stamp, wasm)
+			}
+			if err != nil {
+				log.Printf("stale kit %s: %v", filepath.Base(k), err)
+				stale++
+			}
+		}
+		if stale > 0 {
+			log.Fatalf("%d of %d kits in %s are not of this build's combat module; refusing to start", stale, len(kits), *refDir)
+		}
+		log.Printf("%d kits of this build", len(kits))
 		o.Hub.NewMatch = func(n int, arena []byte) (match.Config, match.Referee, error) {
 			// the start state of the room's arena: arena-<FNV-1a of its bytes, hex>.img, a game's tick 0 of this very
 			// fight; else kit-<referee.KitKey, hex>.img, a tick 0 of another fight with the same screen, species and
@@ -69,8 +92,14 @@ func main() {
 			if arena != nil {
 				b, err := os.ReadFile(fmt.Sprintf("%s/arena-%08x.img", *refDir, referee.StateHash(arena)))
 				if err != nil {
-					b, err = os.ReadFile(fmt.Sprintf("%s/kit-%08x.img", *refDir, referee.KitKey(arena)))
+					name := fmt.Sprintf("kit-%08x.img", referee.KitKey(arena))
+					b, err = os.ReadFile(*refDir + "/" + name)
 					kit = true
+					if err == nil {
+						if err = referee.KitCheck(b, stamp, wasm); err != nil {
+							return match.Config{}, nil, fmt.Errorf("stale %s: %v", name, err)
+						}
+					}
 				}
 				if err != nil {
 					return match.Config{}, nil, fmt.Errorf("no start state for this arena (arena-%08x.img or kit-%08x.img)",

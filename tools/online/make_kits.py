@@ -12,7 +12,9 @@ becomes the kit (snapshot_symbols.py, online_image.mjs) and the referee replays 
 does). An arena is proven when A and B agree on every tick and on the end, and the referee agrees with both.
 
 PKG gets what `online-server -referee-dir PKG` reads: b2p.wasm (the same for every arena of one build) and
-kit-KEY.img per proven arena (KEY = referee.KitKey), plus arenas.json (every arena tried, its arena bytes, result and
+kit-KEY.img per proven arena (KEY = referee.KitKey; each ends with the kit stamp, referee/kit.go: this build's battle
+stamp and b2p.wasm's SHA-1, so the server refuses a kit of another build; kits in PKG without this stamp are removed),
+plus arenas.json (every arena tried, its arena bytes, result and
 why it failed) and online_arenas.h (the proven ones, in tools/player/online_arenas.h's format). The combat module is
 built once into PKG/scratch (tools/online/wasm_triage/bootstrap.sh; gen_libgte_tables.py must have run once).
 Arenas run in parallel (--jobs), each pair on its own emulator ports.
@@ -48,6 +50,41 @@ def kit_key(arena):
         r = arena[6 + 40 * i:]
         k += bytes([r[0], r[1], r[30], r[31], r[32], r[33]])
     return fnv(k)
+
+
+KIT_MAGIC = b'DWKIT1\x00\x00'
+
+
+def module_stamp(pkg):
+    """b2p.wasm's battle stamp, as the server reads it (online-server -print-stamp)"""
+    r = subprocess.run(['go', 'run', './cmd/online-server', '-referee-dir', str(pkg), '-print-stamp'],
+                       cwd=ROOT / 'server/online', capture_output=True, text=True)
+    if r.returncode != 0:
+        sys.exit(f'online-server -print-stamp failed: {r.stderr.strip()}')
+    return int(r.stdout.split()[-1])
+
+
+def kit_stamp(stamp, wasm):
+    """referee.KitStamp: what a start state was made for, after its 4100-byte page records"""
+    return KIT_MAGIC + struct.pack('<I', stamp) + hashlib.sha1(wasm).digest()
+
+
+def stamp_kits(pkg, made):
+    """stamps this run's kits; removes the ones of another build (the server would refuse to start with them)"""
+    if not (pkg / 'b2p.wasm').exists():
+        return
+    want = kit_stamp(module_stamp(pkg), (pkg / 'b2p.wasm').read_bytes())
+    for k in sorted(pkg.glob('kit-*.img')):
+        b = k.read_bytes()
+        if len(b) % 4100 == 0:
+            if k.name not in made:
+                print(f'{k.name}: an older run\'s kit without a stamp, removed', flush=True)
+                k.unlink()
+                continue
+            k.write_bytes(b + want)
+        elif b[-len(want):] != want:
+            print(f'{k.name}: a kit of another build, removed', flush=True)
+            k.unlink()
 
 
 def species_names():
@@ -200,6 +237,7 @@ def main():
     shas = {r['module_sha1'] for r in rows if 'module_sha1' in r}
     if len(shas) > 1:
         sys.exit(f'the module differs between arenas: {shas}')
+    stamp_kits(pkg, {r['kit'] for r in rows if r.get('kit')})
     (pkg / 'arenas.json').write_text(json.dumps(rows, indent=2) + '\n')
     (pkg / 'online_arenas.h').write_text(header(rows))
     for r in rows:

@@ -23,7 +23,10 @@ The referee folder holds `b2p.wasm` (the combat module) and one start state per 
 the FNV-1a of the arena bytes in `TStartMatch` (8 hex digits); a match on an arena without its image is refused with
 that name. Instead of an exact image, a kit `kit-KEY.img` (the same file, KEY = `referee.KitKey`: the screen, both
 species and their techniques) serves every fight with those, whatever the stats, places and seed: the server sets the
-match up on it. Both players send `TReady` once their fight is at tick 0, and the server's clock starts then.
+match up on it. Each kit ends with a stamp of the build it was made for (`referee/kit.go`: the battle stamp and the
+SHA-1 of `b2p.wasm`; `tools/online/make_kits.py` writes it): the server checks every kit at start and refuses to start
+("stale kit kit-KEY.img: made for battle stamp A, the module has B ...") while one of them is of another build, and
+checks the kit again when a match opens it. Both players send `TReady` once their fight is at tick 0, and the server's clock starts then.
 
 Version gate: `TReady` carries the game's battle stamp, a CRC of the battle code's C sources and headers made at
 build (`online_stamp.h`); the module built from the same tree returns the same one (`BTL_onlineStamp`), and the
