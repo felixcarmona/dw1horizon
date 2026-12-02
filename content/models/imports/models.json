@@ -79,7 +79,7 @@
  "259": {"model": "259-Okuwamon.MMD", "aliases_applied": true},
  "260": {"model": "260-MetalTyrannomon.MMD", "aliases_applied": true, "field_overlay": "metaltyrannomon-native"},
  "261": {"movement_sound": 13, "model": "261-Tortomon.MMD", "aliases_applied": true, "technique_aliases": {"Boulder Crash": "Tremar", "Fissure": "Green Trap"}},
- "262": {"model": "262-Flymon.MMD", "technique_aliases": {"Bug": "Insect Plague", "Spinning Shot": "Wind Cutter"}},
+ "262": {"movement_sound": {"note": 15, "replace_notes": [20]}, "model": "262-Flymon.MMD", "technique_aliases": {"Bug": "Insect Plague", "Spinning Shot": "Wind Cutter"}},
  "263": {"model": "263-Mushroomon.MMD", "aliases_applied": true, "texture": "263-Mushroomon.TIM", "field_overlay": "mushroomon-pace", "technique_aliases": {"Charm Perfume": "Poison Powder"}},
  "264": {"model": "264-Raremon.MMD", "aliases_applied": true, "technique_aliases": {"Metal Sprinter": "Odor Spray", "Power Crane": "Big Poop Toss"}},
  "265": {"model": "265-DarkTyrannomon.MMD", "aliases_applied": true, "technique_aliases": {"Dark Bolt": "Fire Tower", "Death Grip": "Megaton Punch"}},
