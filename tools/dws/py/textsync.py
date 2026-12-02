@@ -42,6 +42,8 @@ def collect(mod, mods=None):
     from . import lower as PL
     texts = {}; info = {}; claims = PL.Claims()
     for f in mod_sources(mod, mods):
+        if not f.endswith('.py'):
+            continue  # .dws script copies carry no inline say() lines to key
         m, _, _ = PL.lower_file(f, claims=claims)
         texts.update(m.texts)
         for k, v in m.text_info.items(): info.setdefault(k, v)
