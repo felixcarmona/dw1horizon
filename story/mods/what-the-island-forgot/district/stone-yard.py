@@ -11,6 +11,8 @@ digmon = stone_yard.npc(Species.Digmon, at=(-1200, -2000), range=0, when=recruit
 # Resident challenges (content/tables/resident-challenges.json): the day it is out waiting at its old spot, it is not here.
 @stone_yard.on_enter
 def challenger_out():
+    engine.music_mode.set(0)
+    music(28)                     # File City's, as on the city's own screens
     if new_challenger == CH_DIGMON:
         digmon.leave()
 

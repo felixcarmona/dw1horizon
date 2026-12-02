@@ -11,6 +11,8 @@ bearmon = container_house.npc(Species.Bearmon, at=(300, -200), range=0, when=rec
 # Resident challenges (content/tables/resident-challenges.json): the day it is out waiting at its old spot, it is not here.
 @container_house.on_enter
 def challenger_out():
+    engine.music_mode.set(0)
+    music(28)                     # File City's, as on the city's own screens
     if new_challenger == CH_STARMON:
         starmon.leave()
     if new_challenger == CH_BEARMON:

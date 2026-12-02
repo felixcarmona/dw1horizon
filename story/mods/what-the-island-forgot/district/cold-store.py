@@ -17,5 +17,7 @@ def talk():
 # spot, it is not here.
 @cold_store.on_enter
 def challenger_out_mammothmon():
+    engine.music_mode.set(0)
+    music(28)                     # File City's, as on the city's own screens
     if new_challenger == CH_MAMMOTHMON:
         mammothmon.leave()

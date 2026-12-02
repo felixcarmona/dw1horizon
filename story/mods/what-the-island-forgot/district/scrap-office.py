@@ -13,6 +13,8 @@ pumpkinmon = scrap_office.npc(Species.Pumpkinmon, at=(450, -650), range=0, when=
 # Resident challenges (content/tables/resident-challenges.json): the day it is out waiting at its old spot, it is not here.
 @scrap_office.on_enter
 def challenger_out():
+    engine.music_mode.set(0)
+    music(28)                     # File City's, as on the city's own screens
     if new_challenger == CH_DATAMON:
         datamon.leave()
     if new_challenger == CH_PUMPKINMON:
