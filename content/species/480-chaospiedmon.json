@@ -31,7 +31,7 @@
   "effects_like": 6,
   "own_effect": {
     "technique": "Death Claw",
-    "chunk": 380
+    "chunk": 175
   },
   "model": {
     "file": "build/chaos-generals-out/ChaosPiedmon.MMD",

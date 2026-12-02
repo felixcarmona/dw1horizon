@@ -1439,5 +1439,8 @@
  "species.432.finisher": "Cat Laser",
  "species.433.finisher": "Pyrosphere",
  "species.460.finisher": "Wing Blade",
- "species.461.finisher": "Transcendent Sword"
+ "species.461.finisher": "Transcendent Sword",
+ "species.478.finisher": "Cross Calamity",
+ "species.479.finisher": "Abyss Vortex",
+ "species.480.finisher": "Black Joker"
 }

@@ -33,7 +33,7 @@
   "effects_like": 12,
   "own_effect": {
     "technique": "Giga Scissor Claw",
-    "chunk": 378
+    "chunk": 172
   },
   "model": {
     "file": "build/chaos-generals-out/ChaosGreymon.MMD",
