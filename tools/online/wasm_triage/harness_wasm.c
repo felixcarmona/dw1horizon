@@ -60,10 +60,11 @@ void hw_gte_init(void)
 	SetGeomOffset(160 - DRAWING_OFFSET_X, 120 - DRAWING_OFFSET_Y); /* the centre isOffScreen measures from */
 }
 
-void hw_post(void)
+/* what the battle's modPresent does that the fight depends on: the render pass is where HP and MP are applied
+ * (hpDamageBuffer, mpDamageBuffer drain in the HUD bars): run those two renderers for their effect on the fight; the
+ * picture they build goes to the discarded packet area */
+static void hw_render_logic(void)
 {
-	/* the render pass is where HP and MP are applied (hpDamageBuffer, mpDamageBuffer drain in the HUD bars): run those two
-	 * renderers for their effect on the fight; the picture they build goes to the discarded packet area */
 	BTL_renderPartnerStatusBars(0);
 	BTL_renderEnemyHPBars();
 	{ /* the model renderer rebuilds every bone's world matrix (GsGetLws); the effect hit boxes and the hit tests read them */
@@ -83,6 +84,11 @@ void hw_post(void)
 	}
 	GsSetLsMatrix(&GsWSMATRIX); /* the camera the renderers project with */
 	BTL_renderEFEEngine(); /* the effect scripts' second half: positions, hit boxes, their particles */
+}
+
+void hw_post(void)
+{
+	hw_render_logic();
 	POLLED_INPUT_PREVIOUS = POLLED_INPUT;
 	BTL_tickQuickStartText();
 	handlePause();
@@ -112,9 +118,12 @@ int32_t hw_finished(void) { return BTL_isBattleFinished(); }
 
 /* the BIOS rand (A0:2F): the seed is the word at 0x8464 of the snapshot */
 __attribute__((import_module("env"), import_name("hw_trace_rand"))) void hw_trace_rand(void);
+extern int32_t BTL_onlineRefHooked(void);
+extern int BTL_onlineRefRand(void);
 int rand(void)
 {
 	hw_trace_rand();
+	if (BTL_onlineRefHooked()) return BTL_onlineRefRand(); /* the online fight: the session's streams */
 	volatile uint32_t *seed = (volatile uint32_t *)0x80008464;
 	*seed = *seed * 0x41C64E6Du + 0x3039u;
 	return (int)((*seed >> 16) & 0x7fff);
@@ -131,3 +140,38 @@ void __wrap_BTL_stopEFESubEffect(int32_t a, int32_t b) { __real_BTL_stopEFESubEf
 
 extern void __real_BTL_removeMoveEffect(DigimonEntity *d, FighterData *f);
 void __wrap_BTL_removeMoveEffect(DigimonEntity *d, FighterData *f) { hw_log2((int32_t)d, d->stats.current.efeSubEffect, f->activeEffectSlot); __real_BTL_removeMoveEffect(d, f); }
+
+/* ---- the online fight (the referee, server/online/referee): one tick of BTL_battleMain's online loop with the
+ * battle overlay's own code (battle_main.c, BTL_onlineRef*). modPresent is linked through --wrap: the drawing is not
+ * run, the part of it the fight depends on is (hw_render_logic). 1: the tick ran; 0: the fight was already over. */
+extern int32_t BTL_onlineRefBefore(uint32_t pad0, uint32_t pad1);
+extern void BTL_onlineRefAfter(void);
+extern int32_t BTL_onlineRefArea(Entity *entity, VECTOR *from, int32_t w, int32_t h);
+extern void BTL_battleTickFrame(void);
+int32_t hw_ol_tick(uint32_t pad0, uint32_t pad1)
+{
+	if (!BTL_onlineRefBefore(pad0, pad1)) return 0;
+	BTL_tickPartnerAI();
+	BTL_tickEnemyAI();
+	BTL_tickFighterStates();
+	BTL_tickPartnerWaypointTrail();
+	BTL_battleTickFrame();
+	BTL_tickQuickStartText();
+	BTL_onlineRefAfter();
+	BATTLE_FRAME_COUNT++;
+	return 1;
+}
+
+void __wrap_modPresent(int32_t mode, void *rollback)
+{
+	(void)mode;
+	(void)rollback;
+	hw_render_logic();
+}
+
+/* main's combat area (map.c's, renamed by bootstrap.sh) or, during an online fight, the match's box */
+extern int32_t entityCheckCombatArea_psx(Entity *entity, VECTOR *target, int32_t w, int32_t h);
+int32_t entityCheckCombatArea(Entity *entity, VECTOR *target, int32_t w, int32_t h)
+{
+	return BTL_onlineRefHooked() ? BTL_onlineRefArea(entity, target, w, h) : entityCheckCombatArea_psx(entity, target, w, h);
+}

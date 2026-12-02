@@ -18,6 +18,23 @@ runs `hw_post` + `hw_tick` N times and compares with `ref.log`. Paths in the scr
 `compile_one.sh` for `model.c` after `__asm__ volatile(` is replaced by `WASM_ASM(` in `smooth_runtime.inc`.
 `decl3.h` is force-included for `mod_species.c` (`free3`/`malloc3` implicit declarations disagree).
 
+## The online referee (phase 2.5)
+
+The server's referee runs the game's own online loop (`battle_main.c`: `BTL_onlineRefSeed/Before/After/Result`,
+compiled only under `__wasm__`) through `hw_ol_tick` in `harness_wasm.c`; `bootstrap.sh` also renames main's
+`entityCheckCombatArea` (the harness picks the online box or the original) and runs `deco_rand.py` (main's sparkles
+draw from the drawing stream, as the PlayStation routes them by return address). One start state per arena:
+
+    gen_libgte_tables.py build/decomp-int/asm/us/main        # gen/*.h, once (git-ignored, from the disc)
+    bootstrap.sh build/decomp-dev SCRATCH                     # b2.wasm, b.map
+    online_battle.py pair DISC --exe EXE --out RUN --clients A --match M.hex --ram0   # RUN/A/ram0.bin at tick 0
+    snapshot_symbols.py EXE.elf RUN/A/ram0.bin SCRATCH/ref/syms.json
+    node online_image.mjs SCRATCH RUN/A/ram0.bin DIR/b2p       # DIR/b2p.wasm, DIR/b2p.img
+
+`DIR/b2p.img` copied as `start.img` is what `go test ./referee -run TestOnlineFightIsTheGames` (DW_REFEREE_DIR=DIR,
+DW_REFEREE_RUN=RUN/A), `TestLoopFight` and `TestMatchOverWebSocket` read; for `online-server -referee-dir DIR` it is
+named `arena-HASH.img`, HASH the FNV-1a (hex, 8 digits) of bytes +15..+101 of M.hex.
+
 ## Running the module in Go (wazero)
 `PATCH=/tmp/wasm-triage/b2p NOSTUB=1 node run/run_tick.mjs OUT.ram LINE N` also writes `b2p.wasm` (the module with the
 function-table entries and the 554 signature adapters appended, because wazero cannot grow a table from the host) and
