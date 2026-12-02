@@ -904,9 +904,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/211-MetalSeadramon.MMD.mdelta",
-        "delta_sha256": "a8c89d72e9039b8175653f0a58ff06f94eb0d5e88fad455eb1545cbe893384f4",
-        "sha256": "9362cbe5a2750a711021fe5142ac5881943e4e505756ada908ecef34f2a60ac5",
-        "size": 91038
+        "delta_sha256": "0a323da304c8bf836a328af4b2df09babbd169ec450b85d1c32116e756e25c9a",
+        "sha256": "4d9d93bf67319f3a9de8ae0732a6dda6cefab54924c17e561d77aaf916f2eb1f",
+        "size": 90468
       },
       "tim": {
         "sources": [
@@ -2544,9 +2544,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/265-DarkTyrannomon.MMD.mdelta",
-        "delta_sha256": "ac085b9df531c3bd5dc980fbf96aa63c0c309840f000ca1b49bba7e3dee13d40",
-        "sha256": "138a78022a4c364e5c0deeb3cae2419ccdda26f7ef2bb2c1285651748eaab226",
-        "size": 111936
+        "delta_sha256": "f07472d43f1eea9f63e774ef1d8e1464ed64a578672ed9873c6349c24d04f160",
+        "sha256": "26737024c656eccf611fff635212a9362a7f0aa7e6c4747fb2c8f8490c32bcb2",
+        "size": 110430
       },
       "tim": {
         "sources": [
@@ -5054,9 +5054,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/407-Armageddemon.MMD.mdelta",
-        "delta_sha256": "0ab15541eacd2d9c4fc1abbbc24664d9e92b42af1ccbb681bd5ce3041918bd47",
-        "sha256": "bc6a7954abbe511a294fe950eb29576f6dd64e190c785153490058d7996bb9fc",
-        "size": 85868
+        "delta_sha256": "44419a23b9788d1e268352b113767a1aeb855e840ef717373556d130fe0866fb",
+        "sha256": "6afb03061c11072cfceeb1c2051fc5e0cfd1dffd8e250ac92bb3d6be8da93aa6",
+        "size": 131028
       },
       "tim": {
         "sources": [

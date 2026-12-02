@@ -700,6 +700,16 @@ timing; field clips include SPU audio. Compare with native Leomon and use
 `tools/animstudio.py video` for additional donor comparisons. Videos contain
 disc assets and are not committed.
 
+## Infermon: the idles sank it into the floor
+
+A player reported that Infermon kept changing size in its fight and idle clips until it fixed itself later. Its field
+idle (slot 0) and battle idle (0x21) did not close their loops: the game adds each clip's deltas pass after pass, and
+the body bone ended 3 units (field) and 1 unit (battle) lower on every pass, carrying the whole mesh. After 40 passes
+of the field idle Infermon stood 120 units, about 40% of its height, under the floor, which looks like a smaller
+Digimon; any other clip put it back. Its `sizes.json` row (factor 1.0, no resize) closes both loops over their last
+ticks (`close_loops`, as SaberLeomon's); nothing else in the clips changes. `tools/motionloops.py` audits a model's
+loops: both read `stable` now. Test: `tools.test_species_size` (needs a finished build).
+
 ## MetalSeadramon: idle, walk and run were one clip
 
 A player noted that MetalSeadramon looked the same standing, walking and running.
@@ -731,3 +741,67 @@ other program are exact. Shakkoumon and Magnadramon still use the glide overlay.
 Check with `python3 tools/models/edit.py check 211 --species-pins` and
 `DW_SPECIES_REPAIR_FIXTURES=DIR python3 -m unittest tools.test_metal_seadramon_swim`
 (DIR holds the pre-overlay `211-MetalSeadramon.MMD` that `edit.py get 211` writes).
+
+## MetalSeadramon: sleep, ice techniques and training
+
+A player reported that MetalSeadramon pulled its head into its body when it slept, that its attack training looked
+strange and that the Ice Needle and Ice Statue poses bent backwards. The sleep (slot 9) and the clip of Ocean Fury
+(0x3D), which offense training also plays, were the import's bird donor's: a head tucked back under a wing, and a
+take-off that flew out of frame and flipped over. Giga Freeze (0x2F), Ice Statue (0x30) and Hydro Cannon (0x32, the
+slot Ice Needle had) played the source game's rear-up strike, which throws the head back over the tail before it strikes (the jaw goes about 150 units behind the
+hips).
+
+`tools/models/field_animations/metal_seadramon_care.py` runs on the import before the swim overlay (whose source pin
+is its output) and changes only those five slots:
+
+- Sleep, 76 ticks, after native Seadramon's: a stretch and a yawn (the jaw opens 30 degrees, the head lifts), then
+  the neck bends forward bone after bone while the head counter-turns to stay level, until the head rests on the
+  floor in front and the body lies along it; the tail settles a beat later with a slight curl, and a slow breath
+  fades out before the clip ends (its last pose is held). The lowest point comes down from the idle's hover (75
+  units) to the floor and never goes under it. The import's cue stays at the yawn.
+- Giga Freeze, Ice Statue and Hydro Cannon play the source's low breath, Aurora Freeze's clip (head forward, mouth open), with
+  their own cues scaled to its 74 ticks.
+- Ocean Fury and training: the breath's first dip (ticks 0-18: the head goes down and forward while the tail rises),
+  then an eased return to the first pose, 23 ticks as native Seadramon's training clip; `partner.training.hit_tick`
+  is 9, the head's lowest and furthest point.
+
+The other techniques keep the source's rear-up strike (Water Blit, Sea Crush, the Machine techniques and Mail
+Strome). Store with `tools/models/edit.py put 211 AFTER.MMD` and move the source pins in
+`metal_seadramon.py` and `gliding.py` to the output. Check with
+`DW_SPECIES_REPAIR_FIXTURES=DIR python3 -m unittest tools.test_metal_seadramon_care`.
+
+## Armageddemon: care gestures and condition idles on planted legs
+
+A player reported that Armageddemon raised all its legs in some gestures. The field idle and praise had already been
+rewritten to lift one pair at a time; the care clips had not. The happy and unhappy gestures, the toilet, the scolded
+reaction and the refusal (slots 5, 7, 10, 12 and 13) were the import's: the body rocked and tipped over stiff legs, so up
+to four soles left the floor at once, and the legs and the tail went 170 to 260 units through the floor.
+
+The field idle was fine, but the condition idles, which play while it is sick, hungry, needs the toilet, sleepy or
+unhappy, were not. Slots 14-17 tipped the body forward, the forefeet 50 to 150 units through the floor and the hind feet in
+the air, and the care-idle stage's 80-unit lift of the body then held four feet 75 to 140 units off the floor. The unhappy
+idle (19) reared up on the hind legs with the forelegs in the air.
+
+`tools/models/field_animations/armageddemon_care.py` runs on `edit.py get 407` (the gait's model) and changes only those
+five slots and the condition idles. Each clip is written on `armageddemon_gait.py`'s leg solver: the soles stay on their places on the floor
+while the body rises, sinks, leans or turns over them, and at most two legs are in the air at a tick:
+
+- Happy: a dip, then the body rises with the head up, the forelegs tap the air one after the other, the jaw opens with
+  the cry and the raised tail wags.
+- Unhappy: a sigh, the body sinks, the head droops and shakes slowly, the tail sags, one foreleg scuffs the ground.
+- Toilet: the rear lowers, the tail rises high, the body strains and shivers, the relief lifts it at the second cue,
+  the rear legs shuffle.
+- Scolded: it flinches back and low, the head ducks aside, both forelegs come up before the face, it cowers and rises.
+- Refuse: it leans back and turns away, shakes its head three times, stamps a foreleg, the tail flicks.
+
+The condition idles are 72-tick loops over the field idle's own breathing and sway, with a held posture per condition:
+sick low and hunched with two shudders, hungry looking down and around, the toilet restless with the tail up, sleepy
+nodding off and catching itself, unhappy low with a slow sway. `content/models/imports/care-idles.json` no longer lifts
+them; it still retimes slots 1 and 18 for the condition timer.
+
+Every gesture keeps its length and sound cues, has no root travel, and starts and ends on the idle's first pose; every
+condition idle closes its loop. Store with
+`tools/models/edit.py put 407 AFTER.MMD` (407 has no field overlay to repin). Check with
+`python3 -m unittest tools.test_armageddemon_care` (the model from `edit.py get 407` in
+`build/imported-model-edit/edit`). `tools/models/care_qa.py` now flags a walker on six feet or more that lifts more than a
+third of them at once or sinks 0.1 heights under the floor; the old clips fail it, the new ones pass.

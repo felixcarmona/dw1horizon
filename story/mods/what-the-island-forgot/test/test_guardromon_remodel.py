@@ -63,7 +63,7 @@ def run(species, roll, bits=20000, answer=True, spent=False, refused=()):
                       set_wreg=lambda reg, n: target.__setitem__(0, n)),
                ask=lambda **_: answer, take=lambda **kw: charges.append(kw['bits']),
                random=NS(roll=lambda _: roll), hide_hud=lambda: None, wait=lambda _: None,
-               engine=NS(arg=arg), DigimonRoutine=NS(remodel=16))
+               engine=NS(arg=arg), DigimonRoutine=NS(remodel=18))
     exec(compile(ast.Module(body=funcs, type_ignores=[]), str(MOD), 'exec'), env)
     env['remodel']()
     return spoken, charges, started

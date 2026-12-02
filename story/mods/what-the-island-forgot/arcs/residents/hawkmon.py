@@ -1,11 +1,14 @@
 # The Great Canyon Entrance 36 (the bridge's heap cannot hold a fourth model with Birdramon's scene, and no spot on the
 # top area keeps a walkable path):
 # Hawkmon watches everything and joins if asked. No fight. Its home is Birdra Transport (city/birdra-transport.py).
+# It is only on the ledge once Birdramon has joined the city and Shellmon's news (arcs/news/shellmon.py) has told of it;
+# `when` only governs the wild spawn, so a Hawkmon already in the city (an older save) is not touched. Joining clears
+# the news flag, so `when` stays one `or` (a MAPHEAD IF cannot mix `and` and `or`).
 from dw import *
-from ...state import new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALLENGE_BEATEN, CH_HAWKMON
+from ...state import news_hawkmon, new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALLENGE_BEATEN, CH_HAWKMON
 
 ledge = screen(Screen.great_canyon_entrance)
-hawkmon = ledge.npc(Species.Hawkmon, at=(1200, -450), hp=580, mp=660, offense=115, defense=80, speed=110, brain=90, range=0, still=True, when=not recruited(Species.Hawkmon) or new_challenger == CH_HAWKMON, alone=new_challenger == CH_HAWKMON)
+hawkmon = ledge.npc(Species.Hawkmon, at=(1200, -450), hp=580, mp=660, offense=115, defense=80, speed=110, brain=90, range=0, still=True, when=news_hawkmon or new_challenger == CH_HAWKMON, alone=new_challenger == CH_HAWKMON)
 
 
 # Resident challenges (content/tables/resident-challenges.json): once the game is beaten, the day Hawkmon is the challenger
@@ -44,6 +47,7 @@ def talk():
         say("Far off, File City. New roofs every week, and nobody keeping watch over them.")
         if ask(yes="It needs a lookout", no="It's fine as it is"):
             say("A lookout. Yes. I thought nobody would ever say it.")
+            news_hawkmon.clear()
             walk_away(2150, -450, looks=3)    # runs east across the open ground, as the game's recruits do, then leaves
             send_to_city(line="Hawkmon joined the city!", species=Species.Hawkmon, camera=False)
         else:

@@ -8,8 +8,9 @@
   "droppable": 1,
   "unk": 0,
   "effect": {
-    "energy": 20,
+    "energy": 24,
     "weight": 2,
-    "healHP": 9999
+    "happiness": 10,
+    "healHP": 2000
   }
 }

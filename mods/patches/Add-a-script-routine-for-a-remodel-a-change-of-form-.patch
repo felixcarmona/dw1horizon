@@ -1,4 +1,4 @@
-From b1075a26c190e9eb0ca8aabd5e2d82160e9b135a Mon Sep 17 00:00:00 2001
+From b49cdfabffb84ff6a1cb126826a0b414be12010f Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Tue, 1 Dec 2026 23:30:23 +0000
 Subject: [PATCH] Add a script routine for a remodel: a change of form once per
@@ -12,7 +12,7 @@ Subject: [PATCH] Add a script routine for a remodel: a change of form once per
  4 files changed, 25 insertions(+), 8 deletions(-)
 
 diff --git a/include/dw/mod_qol.h b/include/dw/mod_qol.h
-index 9ad452f..49f1115 100644
+index 9ad452fb..9058c1e9 100644
 --- a/include/dw/mod_qol.h
 +++ b/include/dw/mod_qol.h
 @@ -47,7 +47,7 @@ typedef struct {
@@ -20,12 +20,12 @@ index 9ad452f..49f1115 100644
  	uint8_t count;   /* entries in use */
  	uint8_t used;    /* rewinds this egg has made */
 -	uint8_t rewound; /* bit n: the partner was rewound out of level n (its tamer-level roll is not given again) */
-+	uint8_t rewound; /* bit n: the partner was rewound out of level n (its tamer-level roll is not given again); bit 7: this egg had its remodel (digimon routine 16) */
++	uint8_t rewound; /* bit n: the partner was rewound out of level n (its tamer-level roll is not given again); bit 7: this egg had its remodel (digimon routine 18) */
  	uint8_t pending; /* a rewind the script started, for EVL_applyEvolution (always 0 when saved) */
  	ModLineEntry entry[MOD_LINE_MAX];
  } ModPartnerLine;
 diff --git a/include/dw/save_tags.h b/include/dw/save_tags.h
-index 89a0b13..753126d 100644
+index 89a0b13a..753126d0 100644
 --- a/include/dw/save_tags.h
 +++ b/include/dw/save_tags.h
 @@ -36,7 +36,7 @@
@@ -38,7 +38,7 @@ index 89a0b13..753126d 100644
  #define SAVE_TAG_TECHNIQUE_LAYOUT	0x8003 /* u8: 1 = option A animation slots, 2 = and the learned bits 64..87 are the new rows' techniques, 3 = and 88..103; required to prevent silent downgrade substitution */
  /* engine tier 2 */
 diff --git a/include/dw/script.h b/include/dw/script.h
-index 09a5c2f..da490e3 100644
+index 09a5c2f0..d56668b4 100644
 --- a/include/dw/script.h
 +++ b/include/dw/script.h
 @@ -196,7 +196,7 @@ typedef struct {
@@ -46,12 +46,12 @@ index 09a5c2f..da490e3 100644
  #define SCRIPT_NUM_WREGS		64
  #define SCRIPT_WREG_CHOSEN_ITEM		62
 -#define SCRIPT_WREG_EVOLUTION_TARGET	61 /* MOD: the species CALL_DIGIMON_ROUTINE 12 and 15 evolve the partner into */
-+#define SCRIPT_WREG_EVOLUTION_TARGET	61 /* MOD: the species CALL_DIGIMON_ROUTINE 12, 15 and 16 evolve the partner into */
++#define SCRIPT_WREG_EVOLUTION_TARGET	61 /* MOD: the species CALL_DIGIMON_ROUTINE 12, 15 and 18 evolve the partner into */
  
  typedef struct {
  	uint8_t smth[212];
 diff --git a/src/main/partner.c b/src/main/partner.c
-index cdf9dcc..450cb5c 100644
+index 30523534..54001269 100644
 --- a/src/main/partner.c
 +++ b/src/main/partner.c
 @@ -32,6 +32,7 @@ extern int32_t BUTTERFLY_ID;
@@ -66,11 +66,11 @@ index cdf9dcc..450cb5c 100644
  		if (value == -1) {
  			startGameTime();
  			EVOLUTION_TARGET = -1;
-+			HAS_USED_EVOITEM = 0; /* MOD: set by a remodel (digimon routine 16) for this evolution only */
++			HAS_USED_EVOITEM = 0; /* MOD: set by a remodel (digimon routine 18) for this evolution only */
  			loadMapSounds(getMapSoundId(CURRENT_SCREEN));
  			checkShopMap(CURRENT_SCREEN);
  			checkArenaMap(CURRENT_SCREEN);
-@@ -1199,6 +1201,7 @@ void callDigimonRoutine(routine)
+@@ -1247,6 +1249,7 @@ void callDigimonRoutine(routine)
  uint8_t routine;
  {
  	int32_t i;
@@ -78,26 +78,26 @@ index cdf9dcc..450cb5c 100644
  
  	switch (routine) {
  	case 0:
-@@ -1278,18 +1281,32 @@ uint8_t routine;
+@@ -1326,18 +1329,32 @@ uint8_t routine;
  		break;
  	case 12:
  	case 15:
-+	case 16:
++	case 18:
  		/* MOD: an evolution the partner has to have earned. The target (any id) comes in a wide register; it starts
  		   only when the options allow the species, its model fits and the partner has the stats the target asks for.
  		   p254 tells the script: 1 started, 0 refused. Routine 15 is routine 10 for any id: forced, so it does not
 -		   ask for the stats, but the options and the model still decide. */
 +		   ask for the stats, but the options and the model still decide.
-+		   Routine 16 is a remodel: forced as 15, a change of form and nothing more (EVL_applyEvolution gives no
++		   Routine 18 is a remodel: forced as 15, a change of form and nothing more (EVL_applyEvolution gives no
 +		   stats, no lifetime and no tamer level while HAS_USED_EVOITEM is set), once per egg (bit 7 of the line's
 +		   rewound). It reads p254: 0 only asks, anything else starts it; it answers 2 when this egg had its
 +		   remodel, 1 it can (or it started), 0 refused. */
  		i = scriptEvolutionTarget();
-+		state = routine == 16 ? readPStat(PSTAT_254) : 1;
++		state = routine == 18 ? readPStat(PSTAT_254) : 1;
  		writePStat(PSTAT_254, 0);
 -		if (modSpeciesAllowed(i) && isPartnerModelFit(i) &&
 -		    (routine == 15 ||
-+		if (routine == 16 && (MOD_PARTNER_LINE.rewound & 0x80)) {
++		if (routine == 18 && (MOD_PARTNER_LINE.rewound & 0x80)) {
 +			writePStat(PSTAT_254, 2);
 +		} else if (modSpeciesAllowed(i) && isPartnerModelFit(i) &&
 +		    (routine != 12 ||
@@ -106,7 +106,7 @@ index cdf9dcc..450cb5c 100644
 -			partnerSetState(13);
  			writePStat(PSTAT_254, 1);
 +			if (state != 0) {
-+				if (routine == 16) {
++				if (routine == 18) {
 +					HAS_USED_EVOITEM = 1;
 +					MOD_PARTNER_LINE.rewound |= 0x80;
 +				}

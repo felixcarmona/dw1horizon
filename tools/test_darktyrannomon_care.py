@@ -19,7 +19,7 @@ import animsheet
 import mmd
 from tools.models.field_animations import darktyrannomon_care as care
 
-EXPECTED = '138a78022a4c364e5c0deeb3cae2419ccdda26f7ef2bb2c1285651748eaab226'
+EXPECTED = '26737024c656eccf611fff635212a9362a7f0aa7e6c4747fb2c8f8490c32bcb2'
 FEET = (6, 7, 8, 9, 10, 11)
 TECHNIQUES = range(0x2E, 0x3E)
 

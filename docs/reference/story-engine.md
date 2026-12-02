@@ -159,7 +159,7 @@ A C `switch` of 57 handlers (0x00-0x38) in `script_interp.c`; arguments and resu
 in p254, a byte), 11 clear every poop pile, 12 earned evolution (target in wide register w61, any id: it starts only
 when the options allow the species, its model fits and the partner has the stats of the target's requirement row;
 p254 is 1 when it started and 0 when it was refused), 15 forced evolution into any id (routine 10 with the target in
-w61: no stats asked, but the options must allow the species and its model must fit; p254 as in 12), 16 remodel (as 15, but a
+w61: no stats asked, but the options must allow the species and its model must fit; p254 as in 12), 18 remodel (as 15, but a
 change of form only: no stat gains, no lifetime and no tamer level, once per egg; p254 = 0 on entry only asks; it
 answers 2 when this egg had its remodel, 1 it can or it started, 0 refused).
 

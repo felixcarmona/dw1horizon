@@ -110,7 +110,7 @@ Numeric inputs come from the owned JSON and story, rather than an extracted disc
 | Evolution | If old ≥ target, add target/10; otherwise new = (old+target)/2 | Compute current positive delta first, then soften that delta; never scale the whole replacement stat |
 | Ordinary chips | +50 single stat or +500 HP/MP, 9999 bits each in the secret shop | Item consumption and cost stay independent of awarded amount |
 | DV chips | +100 to each of two stats or +1000 HP and MP; −6 lifetime hours | Same soft gain, retain lifetime penalty |
-| Food | Deluxe Mushroom +10 all four, +100 HP/MP; stat fruit +20 or +200 HP/MP; Black Trout +1 all four, +10 HP/MP | Include small +1 awards; no permanent zero-gain lock |
+| Food | Deluxe Mushroom +15 all four, +150 HP/MP; stat fruit +30 or +300 HP/MP; Black Trout +1 all four, +10 HP/MP | Include small +1 awards; no permanent zero-gain lock |
 | Restaurants | Script `partner.add` / max_hp / max_mp awards; best Digitamamon result +7 each, +70 HP/MP (42 normalized points total) | Script stat writes must use the same helper as items |
 | Other scripts | Tunnel hauling totals +50 Offense, +50 Defense, +500 HP across five trips | All positive permanent script additions, including future authored rewards |
 | Rebirth | Fresh base plus previous stats × tamer level %, up to 10% | Apply soft gain to inherited addition above newborn base, reset fractional remainders on rebirth |
@@ -125,8 +125,8 @@ and 33. A normal x5 block gives five such gains only if all five complete.
 No jackpot or Digipine uptime is assumed in the main scenarios.
 
 Mojyamon grants no direct stat write. Its relevant outputs are **one Deluxe
-Mushroom/day**, one Digipine/day and one Chain Melon/day. That is +10 each other
-stat and +100 HP/MP daily from the mushroom before soft growth, optional gym
+Mushroom/day**, one Digipine/day and one Chain Melon/day. That is +15 each other
+stat and +150 HP/MP daily from the mushroom before soft growth, optional gym
 boost uptime from Digipine, and +24 h lifetime from the melon. Inputs, daily
 caps, recruitment and travel still constrain use. The old unlimited chip or
 cash loop is absent. Buying chips for 9999 bits is a repeatable resource sink;

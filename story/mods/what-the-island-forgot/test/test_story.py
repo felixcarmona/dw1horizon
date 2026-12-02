@@ -299,7 +299,8 @@ class TuskmonDeal(unittest.TestCase):
         menu_pick = ['leave']
         items = SimpleNamespace(LargeMP=6, Omnipotent=9, HealthShoe=37, Digicatfish=66)
         pstats = {n: Byte() for n in (88, 89, 93, 247, 248)}
-        env = dict(clock=SimpleNamespace(day=day), deal_day=Counter(stored_day), deal_item=Counter(item),
+        packed = stored_day * 4 + (6, 9, 37, 66).index(item) if stored_day else 0    # (day + 1) * 4 + the item's place
+        env = dict(clock=SimpleNamespace(day=day), deal_day=Counter(packed),
                    deal_step=Counter(step), pstat=pstats.__getitem__,
                    random=SimpleNamespace(roll=lambda n: roll, chance=lambda p: chance),
                    tuskmon=npc, narrator=npc, Item=items, bits=bits, trigger=lambda n: bag_full,
@@ -321,21 +322,24 @@ class TuskmonDeal(unittest.TestCase):
 
     def test_today_is_the_stored_day_only(self):
         for stored in range(32):
-            for day in range(30):
-                env, _ = self.env(day=day, stored_day=stored)
-                env['deal_is_today']()
-                with self.subTest(stored=stored, day=day):
-                    self.assertEqual(env["pstat"](88).value, int(stored == day + 1))
+            for item in (6, 9, 37, 66):
+                for day in range(30):
+                    env, _ = self.env(day=day, stored_day=stored, item=item)
+                    env['deal_is_today']()
+                    with self.subTest(stored=stored, item=item, day=day):
+                        self.assertEqual(env["pstat"](88).value, int(stored == day + 1))
+                        if stored == day + 1:
+                            self.assertEqual(env["pstat"](93).value, item)
 
     def test_a_new_day_rolls_a_new_deal(self):
         for roll, item in enumerate((6, 9, 37, 66)):
             env, out = self.env(day=7, stored_day=3, step=4, roll=roll)
             env['deal']()
-            self.assertEqual((env['deal_day'].value, env['deal_step'].value, env['deal_item'].value), (8, 0, item))
+            self.assertEqual((env['deal_day'].value, env['deal_step'].value), (8 * 4 + roll, 0))
             self.assertEqual(env['pstat'](93).value, item)          # {item 93} names it
         env, out = self.env(day=7, stored_day=8, step=4, item=9)    # the same day: kept, and sold
         env['deal']()
-        self.assertEqual((env['deal_step'].value, env['deal_item'].value, out.menu), (4, 9, []))
+        self.assertEqual((env['deal_day'].value, env['deal_step'].value, env['pstat'](93).value, out.menu), (8 * 4 + 1, 4, 9, []))
 
     def test_haggle_wins_twice_then_only_buy_or_leave(self):
         env, out = self.env(day=0, stored_day=1)

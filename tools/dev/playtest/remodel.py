@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Prove DIGIMON routine 16 (`remodel`): a change of form and nothing more, once per egg.
+"""Prove DIGIMON routine 18 (`remodel`): a change of form and nothing more, once per egg.
 
 Per case the partner becomes the starting species with known stats and lifetime, the target goes in wide register w61
-and the game's own callDigimonRoutine(16) is called from the entry of gameLoop (as forced_evolution_wide.py does):
+and the game's own callDigimonRoutine(18) is called from the entry of gameLoop (as forced_evolution_wide.py does):
 
   1. asked (pstat 254 = 0): it answers 1 and nothing starts
   2. started (254 = 1): it answers 1, the partner becomes the target with the same six stats and the same lifetime
@@ -90,16 +90,16 @@ def main():
             e.poke(LINE_REWOUND, bytes([e.peek(LINE_REWOUND, 'B') & 0x7F]))
             e.wait(1)
             before = stats(e)
-            row = dict(start=start, target=target, asked=ask(e, 16, target, 0))
+            row = dict(start=start, target=target, asked=ask(e, 18, target, 0))
             e.wait(2)
             row['species_after_asking'] = e.peek('PARTNER_ENTITY', 'i')
-            row['started'] = ask(e, 16, target, 1)
+            row['started'] = ask(e, 18, target, 1)
             settle(e)
             row.update(species=e.peek('PARTNER_ENTITY', 'i'), stats_before=before, stats=stats(e),
                        lifetime=e.peek(LIFETIME, 'h'), item_flag=e.peek('HAS_USED_EVOITEM', 'B'))
             e.run('shot', str(out / f'{start}-{target}.png'))
-            row['asked_again'] = ask(e, 16, start, 0)
-            row['started_again'] = ask(e, 16, start, 1)
+            row['asked_again'] = ask(e, 18, start, 0)
+            row['started_again'] = ask(e, 18, start, 1)
             e.wait(3)
             row['species_end'] = e.peek('PARTNER_ENTITY', 'i')
             row['ok'] = (row['asked'], row['species_after_asking'], row['started'], row['species'], row['stats'],
@@ -112,7 +112,7 @@ def main():
         e.run('load', str(out / 'start.state')); e.run('lua', 'PCSX.resumeEmulator()'); e.wait(1)
         e.gs('set', 'hour=10', 'minute=0')
         evolve(e, 58); set_stats(e, 300); e.poke(LINE_REWOUND, b'\0'); e.wait(1)
-        assert ask(e, 16, 243, 1) == 1
+        assert ask(e, 18, 243, 1) == 1
         settle(e)
         e.gs('set', 'hour=10', 'minute=0'); e.wait(2)      # (awake: a partner that falls asleep leaves the scene)
         before = stats(e)

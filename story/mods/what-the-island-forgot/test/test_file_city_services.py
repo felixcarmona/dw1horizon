@@ -45,7 +45,7 @@ class Andromon(unittest.TestCase):
                    random=NS(roll=lambda _: roll), hide_hud=lambda: None, wait=lambda _: None,
                    engine=NS(arg=arg),
                    raw=NS(call_digimon_routine=routine, set_wreg=lambda reg, n: target.append(n)),
-                   DigimonRoutine=NS(remodel=16), tamer=NS(say=spoken.append), w61=61)
+                   DigimonRoutine=NS(remodel=18), tamer=NS(say=spoken.append), w61=61)
         service.decorator_list = original.decorator_list = []
         exec(compile(ast.Module(body=[service, original], type_ignores=[]), str(MOD), 'exec'), env)
         calls = 0

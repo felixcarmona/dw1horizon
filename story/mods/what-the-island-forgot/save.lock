@@ -43,6 +43,7 @@
   "m9_library": 729,
   "memory_news": 740,
   "new_challenge_tried": 783,
+  "news_hawkmon": 786,
   "news_kiwimon": 785,
   "news_m3": 747,
   "news_r1": 744,
@@ -73,7 +74,7 @@
  "vars": {
   "challenger": 15,
   "deal_day": 12,
-  "deal_item": 13,
+  "daily_gifts": 13,
   "deal_step": 14,
   "memories": 9,
   "new_challenger": 8,

@@ -7,13 +7,13 @@ poor-condition idle, hops up as it eats or is praised, and sleeps propped on its
 
 What changes, per slot:
 
-  1, 14-18  the condition idles (poor condition, sick, hungry, toilet, sleepy, tired; one shared program, as before):
+  1, 14-19  the condition idles (poor condition, sick, hungry, toilet, sleepy, tired, unhappy; one shared program):
             authored like the field idle (`darktyrannomon_idle.py`: the same rig, feet planted bit for bit, arms swinging
             free on springs), but weary: slower and shallower breaths, the head and neck hung low, the tail dragged low,
             the arms hanging heavier and swinging less, a slow sigh in place of the roar.
-  5, 7, 8, 11, 12, 13
-            the gestures, eat, praise and joy, scold and refusal keep the import's timing, events and upper body; the
-            pelvis stays at the field idle's height and the feet are solved back onto their planted spots on every tick;
+  5, 7, 8, 10-13, 0x16, 0x1B, 0x22
+            the gestures, eat, toilet, praise and joy, scold, refusal, the two training clips and the tired battle
+            idle keep the import's timing, loops, events and upper body; the pelvis stays at the field idle's height and the feet are solved back onto their planted spots on every tick;
             where a claw would then go under the floor, the shoulder lifts the arm just enough (the lift is the
             per-tick need, widened and smoothed, so it eases in and out).
   9         asleep (one-shot, its last pose is held while it sleeps): the same planting for the first ticks, then the
@@ -23,11 +23,11 @@ What changes, per slot:
   0x2E-0x33, 0x38
             the fire techniques (Spit Fire, Prominence Beam, Heat Laser, Fire Tower, Red Inferno, Magma Bomb, Nightmare
             Syndromer) played the donor's flying dive: the body leapt and tipped head first. The breaths now play the
-            source game's roar with the jaw thrown open (the program of 0x37), Fire Tower and Magma Bomb its rise with
-            the claws raised (the program of 0x35). Effect launch and hit do not depend on the clip.
+            model's roar with the jaw thrown open (the program of 0x37), Fire Tower and Magma Bomb its rise with the
+            claws raised (the program of 0x35). Effect launch and hit do not depend on the clip.
 
-Slots 0, 2-4 (field idle and gaits), 10 (toilet), every battle slot (0x21 onwards) and the training clips keep their
-programs. `--source` is the model after the idle (`edit.py get 265` before this change).
+Slots 0, 2-4 (field idle and gaits) and the other battle slots keep their programs. `--source` is the model with the
+reviewed field idle and none of these changes (`SOURCE`).
 """
 import copy
 import hashlib
@@ -43,13 +43,13 @@ from tools.models.field_animations.war_greymon import rotation, set_rotation
 SPECIES = idle.SPECIES
 NB = idle.NB
 SOURCE = 'b961e6eb7938a4b1f43f7661435489637dd2313c65cd375d996470c437921fce'   # edit.py get 265 before this change
-CONDITION = (1, 14, 15, 16, 17, 18)
-PLANTED = (5, 7, 8, 11, 12, 13)
+CONDITION = (1, 14, 15, 16, 17, 18, 19)
+PLANTED = (5, 7, 8, 10, 11, 12, 13, 0x16, 0x1B, 0x22)
 ASLEEP = 9
 ARMS = ((12, (12, 13, 14, 15)), (16, (16, 17, 18, 19)))
 CLEAR = 4.0                          # units a claw keeps above the floor
-# Techniques that played the donor's flying dive (one 47-tick program): the breaths take the source game's roar with the
-# jaw thrown open (the clip 0x37 plays), the fire pillar and the bomb its rise with the claws raised (the clip 0x35 plays).
+# Techniques that played the donor's flying dive (one 47-tick program): the breaths take the roar with the jaw thrown
+# open (the clip 0x37 plays), the fire pillar and the bomb the rise with the claws raised (the clip 0x35 plays).
 BREATH = (0x2E, 0x2F, 0x30, 0x32, 0x38)    # Spit Fire, Prominence Beam, Heat Laser, Red Inferno, Nightmare Syndromer
 RAISE = (0x31, 0x33)                       # Fire Tower, Magma Bomb
 ROAR, RISE = 0x37, 0x35
@@ -113,14 +113,14 @@ def lift_arms(rig, frames, circular=False):
     raise ValueError(('arms still under the floor', [(sh, min(arm_low(rig, f, b) for f in frames)) for sh, b in ARMS]))
 
 
-def replant(rig, frames, pelvis=None):
+def replant(rig, frames, pelvis=None, circular=False):
     out = []
     hist = {}
     for t, f in enumerate(frames):
         g = copy.deepcopy(f)
         plant(rig, g, hist, None if pelvis is None else pelvis[t])
         out.append(g)
-    return lift_arms(rig, out)
+    return lift_arms(rig, out, circular)
 
 
 def weary_signals(n):
@@ -218,7 +218,8 @@ def build(data, skeleton):
     add(CONDITION, idle.pack(author_weary(rig), [(0, 'tex', dict(tex[0][2]))]))
     for s in PLANTED:
         frames, loop, events = old[s]
-        add((s,), mmd.encode_anim([[[int(round(x)) for x in bone] for bone in p] for p in replant(rig, frames)], NB,
+        add((s,), mmd.encode_anim([[[int(round(x)) for x in bone] for bone in p]
+                                   for p in replant(rig, frames, circular=loop == 0)], NB, loop_sample=loop,
                                   events=[(t, k, dict(v)) for t, k, v in events], tol=idle.TOLERANCE))
     frames, loop, events = old[ASLEEP]
     add((ASLEEP,), mmd.encode_anim([[[int(round(x)) for x in bone] for bone in p] for p in asleep(rig, frames)], NB,
