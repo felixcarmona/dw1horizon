@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from tools import fontgen
-from tools.localize.ui import audit, bounds, fitted_width, name_problems, tab_problems, field_problems, confirmation_problems, answer_problems, pack_head_problems, measure_string2, row_fit, regional_audit, glyphs
+from tools.localize.ui import audit, bounds, fitted_width, name_problems, tab_problems, field_problems, confirmation_problems, answer_problems, pack_head_problems, measure_string2, row_fit, regional_audit, glyphs, trade_row
 
 
 class CroppedUI(unittest.TestCase):
@@ -82,6 +82,17 @@ class CroppedUI(unittest.TestCase):
         # no space, no difference: a fitting name stays plain; New draws every name as it is
         self.assertEqual(row_fit('Meat', 'original', 'en', 93)[0], 'plain')
         self.assertEqual(row_fit('Metal Banana', 'b', 'en', 96)[0], 'plain')
+
+    def test_trade_row_checks_the_given_and_got_names_together(self):
+        # script_common.c calculateItemListStrings: two short names share one line, two long ones take the column
+        for font in ('b', 'original', 'classic'):
+            self.assertEqual(trade_row('Digisnapper', 'Digipine', font, 'en'), ('inline', []))
+            self.assertEqual(trade_row('Happymushroom', 'Deluxe Mushroom', font, 'en')[1], [])
+            self.assertEqual(trade_row('Viande géante', 'Digitruite', font, 'fr')[1], [])
+            self.assertTrue(trade_row('W' * 30, 'Meat', font, 'en')[1])
+            self.assertTrue(trade_row('Meat', 'W' * 30, font, 'en')[1])
+        self.assertEqual(trade_row('Happymushroom', 'Deluxe Mushroom', 'original', 'en'), ('column', []))
+        self.assertEqual(trade_row('Digipine', 'Digisnapper', 'b', 'zh-hans')[0], 'column')
 
     def test_shipped_fields_fit_with_every_base_disc_font(self):
         self.assertEqual(fontgen.regional_bases(), {'eu': 0, 'jp': 1})

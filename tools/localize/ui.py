@@ -239,6 +239,76 @@ def pack_head_problems(names, font, language):
     return errors
 
 
+# Mojyamon's trade list (script_common.c calculateItemListStrings): a row is a mark ('-' once traded, else a space),
+# the item given, spaces to eight characters, a 6-pixel gap and the item got, all drawn by drawString2. When the two
+# names and the padding measure more than 218 - 22 (or in Chinese), the item got goes to the column at 0x72, each name
+# then fitted (textFitCode): the given one in 0x72 - 6 - 12, the got one in ITEM_FIELD_W.
+TRADE_ROW_END = 218
+TRADE_COLUMN = 0x72
+TRADE_FIELD = 96
+
+
+def _pen(text, font, language, origin=0):
+    """Where drawString2's pen ends after `text` (bounds' advance rules)."""
+    table = glyphs(font, language)
+    kern = fontgen.kern('b') if font == 'b' and language != 'zh-hans' else {}
+    pen, previous = origin, None
+    for char in text:
+        pen += kern.get((previous, char), 0)
+        pen += 8 if font == 'original' and char == ' ' else table.get(char, table['?'])[0]
+        previous = char
+    return pen
+
+
+def trade_row(give, got, font, language):
+    """('inline' or 'column', [problems]) of one trade row as the game lays it out and draws it. The padding counts the
+    given name's bytes; ASCII punctuation can be stored as a two-byte glyph (bank.ascii_glyphs), so both counts must fit."""
+    from tools.dws.text.layout import encoded_length
+    measure = ((lambda t: measure_string2(t, font, language)) if font == 'original' and language != 'zh-hans'
+               else (lambda t: bounds(t, font, language, script=True)[1]))
+    # the wider of the two marks, so a row fits whichever it gets
+    start = max(_pen(mark, font, language) for mark in ' -')
+    sizes = dict.fromkeys(encoded_length(give, punctuation) for punctuation in ((), {c for c in give if c.isascii() and not c.isalnum()} - {' '}))
+    layouts = []
+    for size in sizes:
+        pad = 8 - (size >> 1) if size < 16 else 0
+        if language != 'zh-hans' and measure(give) + pad * 8 + measure(got) <= TRADE_ROW_END - 22:
+            gap = _pen(give + ' ' * max(pad, 0), font, language, start) + 6
+            right = bounds(got, font, language, gap, script=True)[1]
+            errors = [] if right <= TRADE_ROW_END else [
+                f'trade row {give!r} + {got!r} ends at {right} px drawn on one line; the row ends at {TRADE_ROW_END}']
+            layouts.append(('inline', errors))
+        else:
+            layouts.append(('column', _trade_columns(give, got, font, language, start)))
+    return layouts[0][0], list(dict.fromkeys(e for _, errors in layouts for e in errors))
+
+
+def _trade_columns(give, got, font, language, start):
+    errors = []
+    mode, width = row_fit(give, font, language, TRADE_COLUMN - 6 - 12)
+    if start + width > TRADE_COLUMN - 6:
+        errors.append(f'trade row: given {give!r} ends at {start + width} px drawn {mode}; the column starts at {TRADE_COLUMN}')
+    mode, width = row_fit(got, font, language, TRADE_FIELD)
+    if width > TRADE_FIELD:
+        errors.append(f'trade row: got {got!r} is {width} px drawn {mode}; its field is {TRADE_FIELD}')
+    return errors
+
+
+def trade_problems(names, font, language):
+    shops = json.loads((ROOT/'content'/'tables'/'shops.json').read_text())
+    errors = []
+    for give, got in zip(shops['mojyamonGives'], shops['mojyamonTakes']):
+        if give == got == 0:
+            continue
+        # MOJYAMON_ITEMS_GIVE is what the player hands over (the row's first name), GET what he receives
+        a, b = (names.get(f'main.ITEM_NAMES.{i}', '') for i in (give, got))
+        if language == 'zh-hans':
+            from tools.localize.executable.chinese_layout import align
+            a, b = align(f'main.ITEM_NAMES.{give}', a), align(f'main.ITEM_NAMES.{got}', b)
+        errors += trade_row(a, b, font, language)[1]
+    return errors
+
+
 def field_problems(key, value, font, language):
     errors = (tab_problems(key, value, font, language) + name_problems(key, value, font, language)
               + notice_problems(key, value, font, language))
@@ -300,6 +370,8 @@ def _audit(region):
                         errors.append(dict(language=language,font=font,key=key,why=why,base=base))
             for why in pack_head_problems(names, font, language):
                 errors.append(dict(language=language,font=font,key='shop.STR_PACK_CARDS',why=why,base=base))
+            for why in trade_problems(names, font, language):
+                errors.append(dict(language=language,font=font,key='shop.MOJYAMON_TRADES',why=why,base=base))
             confirmation = json.loads((ROOT/'text'/('ours' if language == 'en' else language)/'dialogue/maphead.json').read_text())['m1240.u0']
             for why in confirmation_problems('m1240.u0', confirmation, font, language):
                 errors.append(dict(language=language,font=font,key='m1240.u0',why=why,base=base))
