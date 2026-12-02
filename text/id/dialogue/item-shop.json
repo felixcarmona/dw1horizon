@@ -1,0 +1,46 @@
+{
+ "s176.sec7.u0": "Oh ya! Tasmu terlalu penuh? Boing! Katanya di suatu tempat di dunia ini ada gantungan kunci yang menghubungkan tasmu ke dimensi lain, jadi kamu bisa membawa lebih banyak item! Coba keliling lagi ke tempat-tempat yang pernah kamu kunjungi!",
+ "s176.sec7.u1": "Kuajari kamu tips rahasia belanja item! Di daftar item, tekan tombol Start untuk melihat fungsi item! Saat memilih jumlah, {color 4}□{color 1} memilih sebanyak yang bisa kamu bayar, dan menahan {color 10}○{color 1} sambil menekan atas atau bawah mengubahnya sepuluh sekaligus! Kalau daftarnya panjang, tahan R1 dan tekan atas atau bawah untuk menggulir cepat! Dan satu rahasia lagi... Coba beli sesuatu tepat setelah Digimon-mu lahir kembali! Pasti ada hal bagus yang terjadi! Boing!",
+ "s176.sec81.u0": [
+  [
+   "Selamat datang! Hei, {color 6}{player}{color 1}! Lihat, tokoku",
+   "sendiri! Aku akan jual item banyak-banyak!"
+  ],
+  [
+   "Stoknya... eh, nanti kuurus."
+  ],
+  [
+   "Senang kalau kamu membawakan aku Digimon",
+   "untuk membantu."
+  ]
+ ],
+ "s176.sec81.u1": "Selamat datang, piyo! Aku memutuskan jual-beli item, piyo. Salam kenal, piyo! Stoknya belum banyak... tapi kalau ada Digimon yang membantu, mungkin aku bisa, piyo.",
+ "s176.sec81.u2": "Selamat datang. Dengan lancang, saya telah membuka toko yang menjual item. Saya menantikan kunjungan Anda. Pilihannya masih kurang, tetapi saya berniat memperbesar toko ini. Mohon bersabar untuk sementara.",
+ "s176.sec81.u3": [
+  [
+   "{color 6}{player}{color 1}, {color 10}{partner}{color 1}, akhirnya toko item",
+   "ini kubuka."
+  ],
+  [
+   "Firasatku, bisnisnya akan ramai!"
+  ],
+  [
+   "Kalau Digimon di kota makin banyak, aku bisa",
+   "menyetok barang yang lebih bagus."
+  ],
+  [
+   "Mohon bersabar sampai saat itu."
+  ]
+ ],
+ "s176.sec81.u4": "Hei, {color 6}{player}{color 1}! Aku mulai membantu di toko ini. Beli yang banyak, ya?",
+ "s176.sec81.u5": "Selamat datang, piyo! Mulai hari ini aku membantu di toko, piyo. Salam kenal, piyo!",
+ "s176.sec81.u6": "Selamat datang, {color 6}{player}{color 1}. Dengan lancang, saya memutuskan membantu di toko ini. Saya menantikan kunjungan Anda.",
+ "s176.sec81.u7": "Ah, {color 6}{player}{color 1}. Di sinilah bakatku paling terpakai, kan. Mulai sekarang aku akan berusaha sekuat tenaga.",
+ "s176.sec82.m0.o0": "Beli",
+ "s176.sec82.m0.o1": "Tidak beli",
+ "s176.sec82.u0": "Ohh, Tuan, apa kabar? Aku sih sibuuuk jual item tiap hari. Bercanda! Aku pemalas sejati, jadi kurasa aku jarang ada di toko. Tapi aku punya sesuatu yang luar biasa untukmu! Namanya Buku Latihan! Cukup dibawa saja, latihan jadi luar biasa hasilnya! Ini sangat berharga, jadi kujual 50000 Bit. Kalau tidak beli, kamu akan menyesal!",
+ "s176.sec82.u1": "Bit-mu kurang banyaaak!",
+ "s176.sec82.u2": "Hmm, tasmu penuh!",
+ "s176.sec82.u3": "Dapat {color 6}Buku Latihan{color 1}!",
+ "s176.sec82.u4": "Pas, tidak kurang satu Bit pun, Tuan!"
+}

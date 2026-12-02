@@ -1,0 +1,42 @@
+{
+ "s039.sec6.u0": "Apa aku menghalangi?",
+ "s039.sec51.u0": [
+  "{color 7}??? {color 1}",
+  "Tolooong akuuu!"
+ ],
+ "s039.sec51.u1": "Hm, suara dari atas... Ada orang di sana?",
+ "s039.sec51.u2": [
+  "{color 7}??? {color 1}",
+  "Oh! Ada orang di bawah sana!?"
+ ],
+ "s039.sec51.u3": "Ya, aku di sini.",
+ "s039.sec51.u4": [
+  "{color 7}??? {color 1}",
+  "Tolooong! Tanahnya tiba-tiba",
+  "naik!"
+ ],
+ "s039.sec51.u5": "Itu gila.",
+ "s039.sec51.u6": [
+  "{color 7}??? {color 1}",
+  "Sungguh! Aku dengar suara,",
+  "seperti mesin yang berjalan!"
+ ],
+ "s039.sec51.u7": "Mesin... Mungkin markas Ogremon?",
+ "s039.sec51.u8": [
+  "{color 7}??? {color 1}",
+  "Bukankah kamu melakukan sesuatu",
+  "yang berbeda di sana?"
+ ],
+ "s039.sec51.u9": [
+  [
+   "Yah, macam-macam. Lift, misalnya..."
+  ],
+  [
+   "Oke, aku akan kembali ke markas dan melihat-lihat."
+  ]
+ ],
+ "s039.sec51.u10": [
+  "{color 7}??? {color 1}",
+  "Aku mengandalkanmuuu!"
+ ]
+}

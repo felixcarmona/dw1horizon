@@ -1,0 +1,88 @@
+{
+ "s018.sec10.u0": [
+  [
+   "Kamu baik-baik saja, {color 10}{partner}{color 1}?!"
+  ],
+  [
+   "Kita kembali dulu saja..."
+  ]
+ ],
+ "s018.sec10.u1": "Astaga! Aku harus menyembuhkan {color 10}{partner}{color 1}.",
+ "s018.sec51.u0": [
+  [
+   "{color 7}??? {color 1}",
+   "Penyusup terkonfirmasi..."
+  ],
+  [
+   "{color 7}??? {color 1}",
+   "Penyusup terkonfirmasi...",
+   "Penyusup terkonfirmasi..."
+  ],
+  [
+   "{color 7}??? {color 1}",
+   "Penyusup terkonfirmasi...",
+   "Penyusup terkonfirmasi...",
+   "Bersiap menembak..."
+  ]
+ ],
+ "s018.sec68.u0": "!!",
+ "s018.sec68.u1": [
+  [
+   "Sampai bisa melewati seluruh hutan ini...",
+   "Saya akui, kalian hebat."
+  ],
+  [
+   "Saya Centarumon. Mohon maafkan",
+   "kelancangan saya tadi. Maaf."
+  ],
+  [
+   "Saya tidak menguji kalian tanpa alasan.",
+   "Mulai sekarang, saya akan membantu."
+  ]
+ ],
+ "s018.sec68.u2": "Sekarang, lanjutkan. Saya akan menunggu di kota.",
+ "s018.sec68.u3": "Centarumon bergabung dengan kota!",
+ "s018.sec68.u4": "{color 10}{partner}{color 1}, kita makin terkenal, hehe!",
+ "s018.sec68.u5": "Ayo terus semangat!",
+ "s018.sec68.u6": "Meleset!",
+ "s018.sec69.u0": "!!",
+ "s018.sec69.u1": [
+  [
+   "Sampai bisa melewati seluruh hutan ini...",
+   "Saya akui, kalian hebat."
+  ],
+  [
+   "Saya Centarumon. Mohon maafkan",
+   "kelancangan saya tadi. Maaf."
+  ],
+  [
+   "Saya tidak menguji kalian tanpa alasan.",
+   "Mulai sekarang, saya akan membantu."
+  ]
+ ],
+ "s018.sec69.u2": "Sekarang, lanjutkan. Saya akan menunggu di kota.",
+ "s018.sec69.u3": "Centarumon bergabung dengan kota!",
+ "s018.sec69.u4": "{color 10}{partner}{color 1}, kita makin terkenal, hehe!",
+ "s018.sec69.u5": "Ayo terus semangat!",
+ "s018.sec69.u6": "Meleset!",
+ "s018.sec70.u0": "!!",
+ "s018.sec70.u1": [
+  [
+   "Sampai bisa melewati seluruh hutan ini...",
+   "Saya akui, kalian hebat."
+  ],
+  [
+   "Saya Centarumon. Mohon maafkan",
+   "kelancangan saya tadi. Maaf."
+  ],
+  [
+   "Saya tidak menguji kalian tanpa alasan.",
+   "Mulai sekarang, saya akan membantu."
+  ]
+ ],
+ "s018.sec70.u2": "Sekarang, lanjutkan. Saya akan menunggu di kota.",
+ "s018.sec70.u3": "Centarumon bergabung dengan kota!",
+ "s018.sec70.u4": "{color 10}{partner}{color 1}, kita makin terkenal, hehe!",
+ "s018.sec70.u5": "Ayo terus semangat!",
+ "s018.sec70.u6": "Meleset!"
+}

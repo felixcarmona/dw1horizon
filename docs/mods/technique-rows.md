@@ -11,7 +11,7 @@ one. Its techniques did not change.
 
 ## The techniques
 
-Power, MP and accuracy are `content/techniques/<id>-<name>.json`; the names of the nine languages are
+Power, MP and accuracy are `content/techniques/<id>-<name>.json`; the names of the ten languages are
 `text/<language>/names.json`.
 
 | Id | Name | Power | MP | Reach | What it does |

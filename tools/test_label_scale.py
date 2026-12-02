@@ -82,10 +82,10 @@ class LabelScale(unittest.TestCase):
                     self.assertTrue(any(fits(labels.compose(font, word(text, language)), *SHARED_SIZES[e])
                                         for font in (pf.LABEL6, pf.LABEL6_COMPACT)
                                         if all(c in font for c in word(text, language))))
-            push = ('APPUYEZ', 'DRÜCKEN', 'PREMI', 'おす', 'PREM', '按下')[col]
+            push = ('APPUYEZ', 'DRÜCKEN', 'PREMI', 'おす', 'PREM', '按下', 'TEKAN')[col]
             self.assertTrue(any(fits(labels.compose(font, push), 31, 9) for font in (pf.BUBBLE7,)
                                 if all(c in font for c in push)), push)
-            mode = ('COMBAT', 'KAMPF', 'LOTTA', 'バトル', 'COMBAT', '战斗')[col]
+            mode = ('COMBAT', 'KAMPF', 'LOTTA', 'バトル', 'COMBAT', '战斗', 'DUEL')[col]
             self.assertTrue(fits(labels.compose(F.STAT, mode), 51, 8), mode)
 
     def test_the_battle_banner_has_one_block_per_pixel_of_the_word_at_its_own_size(self):
@@ -135,7 +135,7 @@ class LabelScale(unittest.TestCase):
         # (tools/localize/systemw.py crop_tables): a name drawn elsewhere in its cell is cut or stands out
         from tools.localize import build as L
         from tools.localize.build import tim_entries
-        from tools.localize.systemw import LATIN_ELEMENT_CELLS, PANEL_CELLS, PANEL_LABEL_GAP, PANEL_LABEL_ROOM, TECH_CELLS
+        from tools.localize.systemw import ID_ELEMENT_CELLS, LATIN_ELEMENT_CELLS, PANEL_CELLS, PANEL_LABEL_GAP, PANEL_LABEL_ROOM, TECH_CELLS
         from tools.localize.tech_rows_art import OTHER_CELLS, WIDE_CELLS
         names = {**LATIN_ELEMENT_CELLS, **OTHER_CELLS, **WIDE_CELLS}
         panel = [TECH_CELLS[key] for key in PANEL_CELLS]
@@ -161,7 +161,7 @@ class LabelScale(unittest.TestCase):
                     self.assertEqual(left, 0)
                     if rect in panel:
                         self.assertLessEqual(right, PANEL_LABEL_ROOM - PANEL_LABEL_GAP)
-            for (en, es), rect in names.items():
+            for (en, es), rect in {**names, **(ID_ELEMENT_CELLS if language == 'id' else {})}.items():
                 with self.subTest(language=language, name=word(es, language)):
                     fonts, words = labels.systemw_fonts()
                     rows = words.compose(fonts.ELEM, word(es, language), gap=0)

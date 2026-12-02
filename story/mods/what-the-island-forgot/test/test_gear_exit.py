@@ -12,7 +12,7 @@ from dws import build, bytecode, presence
 
 BASE = ROOT / 'story/base/zones/robot-house/s140-146/script.py'
 QUEST = ROOT / 'story/mods/what-the-island-forgot/arcs/gear/robot-house.py'
-LANGUAGES = ('en', 'es', 'ca', 'de', 'fr', 'it', 'ja', 'pt-br', 'zh-hans')
+LANGUAGES = ('en', 'es', 'ca', 'de', 'fr', 'it', 'ja', 'pt-br', 'zh-hans', 'id')
 
 
 def event(program, section):

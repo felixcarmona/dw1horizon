@@ -117,7 +117,7 @@ class Names(unittest.TestCase):
     def test_name_sectors(self):
         _, order = S.finisher_moves()
         names = S.finisher_names(order)
-        self.assertEqual(list(names), list(CODES))      # MOD_LANG order: en es pt-br fr de it ja ca zh-hans
+        self.assertEqual(list(names), list(CODES))      # MOD_LANG order: en es pt-br fr de it ja ca zh-hans id
         data, stride = S.finisher_name_sectors(names)
         per = S.SECTOR // S.FINISHER_NAME_SLOT
         self.assertEqual(len(data), len(CODES) * stride * S.SECTOR)

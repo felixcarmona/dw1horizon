@@ -1053,6 +1053,7 @@ static int lang_selftest(void) {
 #define LCHECK(c) do { if (!(c)) { printf("FAIL %s\n", #c); bad++; } } while (0)
   LCHECK(lang_from_locale("es_ES.UTF-8") == LANG_ES && lang_from_locale("pt-BR") == LANG_PT && lang_from_locale("zh_Hans_CN") == LANG_ZH);
   LCHECK(lang_from_locale("ca@valencia") == LANG_CA && lang_from_locale("ja") == LANG_JA && lang_from_locale("C") == -1 && lang_from_locale("") == -1);
+  LCHECK(lang_from_locale("id_ID.UTF-8") == LANG_ID && lang_from_locale("in") == LANG_ID && LANG_ID == 9);   /* MOD_LANG_ID */
   for (int l = 0; l < LANG_COUNT; l++) LCHECK(lang_from_code(lang_code(l)) == l);
   LCHECK(lang_from_code("xx") == -1);
   static uint8_t card[128 * 1024];

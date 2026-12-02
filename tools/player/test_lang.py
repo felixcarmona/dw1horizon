@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tests of Horizon Play's languages (docs/player.md, "Languages"):
     python3 tools/player/test_lang.py [PATH_TO_horizon-play]
-Every text exists in all nine languages, the printf fields agree, every character is in the font the overlay draws
+Every text exists in all ten languages, the printf fields agree, every character is in the font the overlay draws
 with, lang_glyphs.c is current, and (with the program) the language choice, the locale names and the memory card
 parsing work (--lang-selftest)."""
 import re
@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import gen_lang_glyphs as gen
 
-LANGS = ['en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans']
+LANGS = ['en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id']
 failures = []
 
 
@@ -50,7 +50,7 @@ def main():
     check('the table has rows', len(rows) > 100, len(rows))
     keys = [k for k, _ in rows]
     check('no key twice', len(keys) == len(set(keys)))
-    check('every row has nine texts', all(len(s) == 9 for _, s in rows), [k for k, s in rows if len(s) != 9])
+    check('every row has ten texts', all(len(s) == len(LANGS) for _, s in rows), [k for k, s in rows if len(s) != len(LANGS)])
     check('no text is empty', all(all(t for t in s) for _, s in rows), [k for k, s in rows if not all(s)])
     bad = [k for k, s in rows if len({tuple(specs(t)) for t in s}) != 1]
     check('printf fields agree in every language', not bad, bad)

@@ -236,7 +236,7 @@ def test_lookup(work):
     table=menu[start:menu.index('\n};',start)+3]
     names=re.search(r'^static char \*MOD_LANGUAGE_NAMES[^;]+;',menu,re.M)[0]
     strings=''.join(f'#define {key} "{key}"\n' for key in sorted(set(re.findall(r'MOD_OPT_STR_\w+',table+names))))
-    codebase='#include <stdint.h>\n#include <assert.h>\n#include <string.h>\n#define MOD_LANGS 9\n#define MOD_LANG_ZH 8\nint MOD_LANG;\nint modLanguageAt(int n){return n;}\nint modLanguageCount(void){return 9;}\n'
+    codebase='#include <stdint.h>\n#include <assert.h>\n#include <string.h>\n#define MOD_LANGS 10\n#define MOD_LANG_ZH 8\nint MOD_LANG;\nint modLanguageAt(int n){return n;}\nint modLanguageCount(void){return 10;}\n'
     for font in (0,1):
         code=codebase+f'#define FONT_SWITCH {font}\n'+constants+'\n'+strings+table+'\n'+names+'\n'
         for name in ('modOptionLanguageName','modOptionText'):
@@ -247,7 +247,7 @@ int main(void) {
     for(MOD_LANG=0;MOD_LANG<=8;MOD_LANG+=8) {
         assert(modOptionCount(MOD_OPT_ROW_FPS)==3);
         assert(modOptionCount(MOD_OPT_ROW_DIFF)==3);
-        assert(modOptionCount(MOD_OPT_ROW_LANG)==9);
+        assert(modOptionCount(MOD_OPT_ROW_LANG)==10);
         assert(strcmp(modOptionText(MOD_OPT_ROW_FPS,1),MOD_OPT_STR_AUTO)==0);
         assert(strcmp(modOptionText(MOD_OPT_ROW_FPS,2),MOD_OPT_STR_60)==0);
         assert(strcmp(modOptionText(MOD_OPT_ROW_FPS,3),MOD_OPT_STR_20)==0);
@@ -256,7 +256,7 @@ int main(void) {
         assert(modOptionCount(MOD_OPT_ROW_FONT)==(MOD_LANG==8?1:3));
         assert(strcmp(modOptionText(MOD_OPT_ROW_FONT,3),MOD_OPT_STR_ORIGINAL)==0);
 #endif
-        for(int k=1;k<=9;k++)assert(modOptionText(MOD_OPT_ROW_LANG,k)==MOD_LANGUAGE_NAMES[k-1]);
+        for(int k=1;k<=10;k++)assert(modOptionText(MOD_OPT_ROW_LANG,k)==MOD_LANGUAGE_NAMES[k-1]);
     }
 }
 """

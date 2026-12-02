@@ -1,0 +1,527 @@
+{
+ "s162.sec5.u0": "Sudah ketemu Penjaga Danau? Kalau belum, tunggu pelan-pelan di sisi selatan, ya!",
+ "s162.sec5.u1": [
+  [
+   "Coba bangun pagi-pagi sekali",
+   "lalu jalan-jalan di tengah kabut."
+  ],
+  [
+   "Pasti ada hal bagus yang terjadi!"
+  ]
+ ],
+ "s162.sec5.u2": "Hei, tahu nggak? Jauh di utara ada tempat bernama Pantai Gunung Es. Katanya akhir-akhir ini ada Digimon yang besar sekali sering muncul di pantai itu.",
+ "s162.sec5.u3": "Sudah kalahkan para bandit? Katanya para bandit masih punya \"markas persembunyian\" di suatu tempat.",
+ "s162.sec5.u4": "Sudah pergi ke Ngarai Besar? Katanya ada bandit yang muncul di sana.",
+ "s162.sec5.u5": "Mereka orang jahat?",
+ "s162.sec5.u6": "Kalau lewat jurang itu, mereka mengepungmu dan \"merampokmu\". Semoga ada yang mau menyingkirkan mereka.",
+ "s162.sec5.u7": "Hmm. Kedengarannya tidak bisa dibiarkan begitu saja.",
+ "s162.sec5.u8": [
+  [
+   "Sudah pergi ke Ngarai Besar?"
+  ],
+  [
+   "Katanya di sana ada \"jembatan",
+   "tak kasatmata\"."
+  ]
+ ],
+ "s162.sec5.u9": "Katanya Machinedramon hidup kembali!",
+ "s162.sec5.u10": "Kamu mengalahkan Machinedramon lagi? Hebaaat.",
+ "s162.sec5.u11": [
+  [
+   "Hehe, aku jelaskan ya apa saja",
+   "yang ada di luar kota."
+  ],
+  [
+   "Di sekeliling kota ada Hutan Asli.",
+   "Digimon di sana tidak terlalu",
+   "kuat."
+  ],
+  [
+   "Tepat di barat ada Gym Hijau.",
+   "Kurasa kamu akan sering",
+   "ke sana."
+  ],
+  [
+   "Menyeberangi sungai di timur",
+   "ada Rimba Tropis. Aku tidak",
+   "tahu apa yang ada di balik itu."
+  ],
+  [
+   "Di barat, gunung dan danau",
+   "menghalangi jalan, tapi mungkin",
+   "ada daratan lagi di baliknya."
+  ],
+  [
+   "Jauh di selatan ada laut. Di utara",
+   "ada gunung yang tingginya bukan",
+   "main. Keduanya jalan buntu."
+  ],
+  [
+   "Hanya itu yang kutahu. Tapi kota",
+   "ini pusat pulau, jadi kurasa",
+   "masih ada lagi di utara."
+  ],
+  [
+   "Aku akan mencari kabar dari luar,",
+   "jadi mampirlah sesekali untuk",
+   "mendengarnya."
+  ]
+ ],
+ "s162.sec6.u0": "Mmm, aku datang melihat keadaan di sini, ya! Aku tidak suka toiletnya, tapi sisanya lumayan bagus, ya!",
+ "s162.sec7.u0": "Hm... Tampaknya... di sini cukup ramai. Apakah saya tidak perlu kembali ke Kota Factorial... maksud Anda? Fungsi penjadwalan saya berjalan normal. Tidak ada masalah.",
+ "s162.sec8.u0": [
+  [
+   "Oh, kamu datang di saat yang",
+   "pas sekali!"
+  ],
+  [
+   "Lihat patung ini! Hah? Hei?"
+  ],
+  [
+   "Karya seni yang megah...",
+   "Memang pantas, itu kan buatanku."
+  ],
+  [
+   "Hm? Ada apa? Kamu bilang apa?!",
+   "Haaah! Kamu mengejekku, ya?!"
+  ],
+  [
+   "Nah... tadi apa ya? Hmm.",
+   "Ah sudahlah, lupakan."
+  ]
+ ],
+ "s162.sec8.u1": [
+  [
+   "Hmmmm... Apa sih yang tadi...",
+   "kubayangkan... Haaah."
+  ],
+  [
+   "Kalau kamu tahu, kasih tahu",
+   "aku, ya?"
+  ]
+ ],
+ "s162.sec55.m0.o0": "Ke Kota Factorial",
+ "s162.sec55.m0.o1": "Ke Gua Pantai Rahasia",
+ "s162.sec55.m0.o2": "Tidak jadi",
+ "s162.sec55.u0": [
+  [
+   "Halo! Ha ha, aku bikin kamu kaget,",
+   "ya?"
+  ],
+  [
+   "Mengantar semua orang berlayar:",
+   "itulah tugasku. Kamu sendiri?"
+  ],
+  [
+   "Aku bisa mengantarmu ke tempat yang",
+   "hanya bisa dicapai lewat laut.",
+   "Nah..."
+  ]
+ ],
+ "s162.sec55.u1": "Hm, mau ke mana kita? Kota Factorial... atau gua pantai, mungkin?",
+ "s162.sec57.u0": "Ketemu kamu!",
+ "s162.sec57.u1": "A-apa? Dia menyerang kita?!",
+ "s162.sec57.u2": "Akhirnya kita bertemu! Aku Greymon, seorang pengembara. Langsung saja ke intinya!",
+ "s162.sec57.u3": "Apa?!",
+ "s162.sec57.u4": [
+  [
+   "Kabar tentangmu membawaku ke",
+   "sini. Kamu akan melawanku!",
+   "Dan kalau aku menang..."
+  ],
+  [
+   "...tanda kota ini jadi milikku!"
+  ]
+ ],
+ "s162.sec57.u5": "Kota ini tidak punya tanda.",
+ "s162.sec57.u6": "Terserah! Lawan aku!",
+ "s162.sec57.u7": [
+  [
+   "Heh, kamu bikin aku susah... lumayan juga."
+  ],
+  [
+   "Tapi kamu masih terlalu hijau untuk mencapai tujuanmu!"
+  ]
+ ],
+ "s162.sec57.u8": "Hmph...",
+ "s162.sec57.u9": "Aku akan tinggal di sini dan melatihmu. Kamu akan jadi jauh, jauh lebih kuat!",
+ "s162.sec57.u10": "Greymon bergabung dengan kota!",
+ "s162.sec57.u11": "Heh heh, ketemu kamu, {color 6}{player}{color 1}!",
+ "s162.sec57.u12": "Serangan diam-diam?!",
+ "s162.sec57.u13": "Tujuanku adalah mengalahkanmu... dan untuk itu, aku akan memakai cara apa pun!",
+ "s162.sec57.u14": "...Mata itu! Ada yang mengendalikannya!",
+ "s162.sec57.u15": "Ngh... begini... walau harus mati... kalahkan mereka... itu... perintahku...",
+ "s162.sec57.u16": "Kamu bicara apa? Kalau begini kamu benar-benar bisa mati! Kamu perlu perawatan, cepat...",
+ "s162.sec81.u0": "Zzz...",
+ "s162.sec81.u1": "Hei, sudah dengar? Ada tanaman aneh tumbuh di Rimba Tropis.",
+ "s162.sec81.u2": [
+  [
+   "Oh, iya."
+  ],
+  [
+   "Aku menanam {color 6}Tanaman Hujan{color 1} di sebelah.",
+   "Tanaman itu berbuah sekitar",
+   "tanggal 15 setiap tahun, jadi"
+  ],
+  [
+   "ambil saja. Buat apa?",
+   "Membuat hujan turun, tentu saja."
+  ]
+ ],
+ "s162.sec81.u3": "Ahh, enak sekali! Fotosintesis, fotosintesis.",
+ "s162.sec81.u4": "Ahh, enak sekali! Fotosintesis, fotosintesis.",
+ "s162.sec82.u0": "Fiuh... nikmat sekali, nikmat sekali.",
+ "s162.sec83.u0": "Oh, apa ini...",
+ "s162.sec83.u1": "Barang bawaanmu terlalu banyak.",
+ "s162.sec83.u2": "Dapat buah {color 6}Tanaman Hujan{color 1}!",
+ "s162.sec254.u0": "Fiuuuh, aku pulaaang!",
+ "s162.sec254.u1": "Makasih sudah memanggilku pulang! Ayo kita ulangi lagi, {color 10}{partner}{color 1}!",
+ "s162.sec254.u2": [
+  [
+   "",
+   "{color 7}Level Tamer-mu naik!{color 1}"
+  ]
+ ],
+ "s162.sec254.u3": "{color 7}Selamat! Atas pencapaianmu yang luar biasa, kamu mendapat medali!{color 1}",
+ "s162.sec254.u4": "Dapat kartu Machinedramon!",
+ "s163.sec5.u0": "Bu. Bu-bu.",
+ "s163.sec5.u1": "Seperti biasa... Aku tidak paham sepatah kata pun yang dia ucapkan.",
+ "s163.sec5.u2": "Hah? Iya, iya. Oh, begitu, kamu sedang berpatroli untuk kami.",
+ "s163.sec6.u0": "Heh heh heh... Lihat ini: papan pengumuman spesialku sendiri.",
+ "s163.sec6.u1": "Kota yang berkembang butuh berita, kan? Jadi aku memutuskan menulis koran! Pintar, kan?",
+ "s163.sec6.u2": "Nah, tunggu saja apa yang bisa dilakukan jaringan beritaku.",
+ "s163.sec6.u3": "Hei, kamu baca koranku?",
+ "s163.sec7.u0": "Ahh. Sejuk sekali. Kalau berada di tempat nyaman, suasana hati ikut naik, kan?",
+ "s163.sec7.u1": "Hihi, gimana? Tokoku? Aku tidak pandai jualan, tapi sekarang tidak ada orang lain yang bisa! Cepat bawa banyak Digimon ke sini, ya!",
+ "s163.sec7.u2": "Hihi, gimana? Bagaimana tokonya?",
+ "s163.sec7.u3": [
+  [
+   "{color 7}Coelamon {color 1}",
+   "Kami semua bekerja sama",
+   "menjual item, begitulah."
+  ]
+ ],
+ "s163.sec8.u0": [
+  [
+   "Mmm. Ada rumput enak banget yang",
+   "tumbuh di sini, jadi kumakan."
+  ],
+  [
+   "Tapi ya, sekarang kota jadi",
+   "agak lebih berangin."
+  ]
+ ],
+ "s163.sec8.u1": "Ngomong-ngomong, kemarin aku kebetulan memungut yang namanya {color 6}Jamur Ceria{color 1}. Katanya langka.",
+ "s163.sec8.u2": [
+  [
+   "Katanya ada juga yang namanya",
+   "{color 6}Jamur Mewah{color 1}."
+  ],
+  [
+   "Kalau kamu menemukannya, kamu",
+   "bisa pamer habis-habisan."
+  ]
+ ],
+ "s163.sec8.u3": "Ngomong-ngomong, {color 6}Apel Biru{color 1} dari Hutan Asli itu enak sekali.",
+ "s163.sec8.u4": "Ngomong-ngomong, {color 6}Pisang Jingga{color 1} dari Rimba Tropis itu enak sekali.",
+ "s163.sec8.u5": "Ngomong-ngomong, {color 6}Beri Besar{color 1} dari Gunung Panorama itu enak sekali.",
+ "s163.sec8.u6": "Ngomong-ngomong, {color 6}Kacang Manis{color 1} dari Sabana Gear itu enak sekali.",
+ "s163.sec8.u7": "Ngomong-ngomong, {color 6}Sayur Super{color 1} dari Makam Overdell itu enak sekali.",
+ "s163.sec8.u8": "Ngomong-ngomong, {color 6}Beri Merah{color 1} dari Wilayah Dino Purba itu enak sekali.",
+ "s163.sec8.u9": "Ngomong-ngomong, {color 6}Buah Kaktus{color 1} dari Ngarai Besar itu enak sekali.",
+ "s163.sec8.u10": "Ngomong-ngomong, {color 6}Diginanas{color 1} dari Pohon Berkabut itu enak sekali.",
+ "s163.sec8.u11": "Ngomong-ngomong, {color 6}Sayur Berduri{color 1} dari Rawa Geko itu enak sekali.",
+ "s163.sec8.u12": "Ngomong-ngomong, {color 6}Jamur Es{color 1} dari Negeri Beku itu enak sekali.",
+ "s163.sec8.u13": "Ngomong-ngomong, {color 6}Biji Ek Emas{color 1} dari Negeri Kumbang itu enak sekali.",
+ "s163.sec9.m0.o0": "Ada apa?",
+ "s163.sec9.m0.o1": "Nanti, ya?",
+ "s163.sec9.u0": "Hei, dengarkan aku sebentar.",
+ "s163.sec9.u1": "Kamu lihat jembatan timur? Sudah diperbaiki! Kami bekerja keras sekali.",
+ "s163.sec9.u2": "Kami masih memperbaiki Jembatan Digimon. Tunggu sebentar lagi, ya! Oh, dan katanya ada Digimon langka di selatan, di Tanjung Coela. Katanya dia menyembulkan kepala sebentar setiap hari menjelang sore.",
+ "s163.sec9.u3": [
+  [
+   "Hei, kamu tahu jembatan yang rusak di",
+   "timur kota?"
+  ],
+  [
+   "Kami pikir tidak ada yang memakainya,",
+   "jadi kami biarkan saja. Tapi sekarang",
+   "tidak bisa begitu terus, kan?"
+  ],
+  [
+   "Jadi kami akan berusaha keras",
+   "memperbaikinya sendiri."
+  ],
+  [
+   "Sampai itu selesai, coba lihat-lihat ke",
+   "barat dan selatan. Setelah berkeliling,",
+   "temui aku lagi."
+  ]
+ ],
+ "s163.sec9.u4": [
+  [
+   "Sudah pernah ke Rawa Geko?"
+  ],
+  [
+   "Katanya ada Digimon jahil di sana yang",
+   "kadang mengusilimu."
+  ]
+ ],
+ "s163.sec9.u5": "Nah, kalau Digimon Digivolusi, set tekniknya diulang dari awal. Jadi jangan lupa, ya!",
+ "s163.sec9.u6": "Aduh, malu.",
+ "s163.sec10.u0": "Nah? Lampunya sudah kunyalakan. Cukup terang?",
+ "s163.sec10.u1": "Ayo kita buat kota ini jadi terang!",
+ "s163.sec10.u2": "Kamu tanya apakah menyalakan lampu mengubah sesuatu?",
+ "s163.sec10.u3": "Semuanya tergantung perasaanmu!",
+ "s163.sec11.u0": [
+  [
+   "Akulah yang terkuat... Aku tidak",
+   "menganggap diriku kalah darimu."
+  ],
+  [
+   "Datanglah ke Arena, dan kamu",
+   "akan lihat..."
+  ]
+ ],
+ "s163.sec12.u0": "Yo, {color 6}{player}{color 1}. Aku lagi patroli kota cari orang mencurigakan. A-apa? Aku nggak menghalangimu atau apa-apa, kok!",
+ "s163.sec81.u0": "Wah, wah, selamat datang di tokoku! Untukmu, {color 6}{player}{color 1}, kubuat murah. Sebenarnya aku bukan penjual yang andal. Tapi sepertinya tidak ada yang pandai jualan juga... Jadi begitulah, aku menjual item untuk sementara. Senang kamu datang. Dan kamu, {color 6}{player}{color 1}, teruslah berusaha dan bawa pulang banyak Digimon!",
+ "s163.sec81.u1": "Hihi, gimana? Tokoku? Aku tidak pandai jualan, tapi sekarang tidak ada orang lain yang bisa! Cepat bawa banyak Digimon ke sini, ya!",
+ "s163.sec81.u2": "Hihi, gimana? Bagaimana tokonya?",
+ "s163.sec81.u3": [
+  [
+   "{color 7}Coelamon {color 1}",
+   "Kami semua bekerja sama",
+   "menjual item, begitulah."
+  ]
+ ],
+ "s164.sec5.m0.o0": "Dekat",
+ "s164.sec5.m0.o1": "Jauh",
+ "s164.sec5.m0.o2": "Jauh banget",
+ "s164.sec5.m1.o0": "Puncak Gunung Panorama",
+ "s164.sec5.m1.o1": "Rimba Tropis",
+ "s164.sec5.m1.o2": "Terowongan Bor",
+ "s164.sec5.m2.o0": "Sabana Gear",
+ "s164.sec5.m2.o1": "Rumah Besar Grey Lord",
+ "s164.sec5.m2.o2": "Ngarai Besar",
+ "s164.sec5.m3.o0": "Dino Purba: pintu masuk",
+ "s164.sec5.m3.o1": "Dino Purba: bagian dalam",
+ "s164.sec5.m3.o2": "Dunia Tak Dikenal",
+ "s164.sec5.m4.o0": "Luar Gua Curling",
+ "s164.sec5.m4.o1": "Memancing Seadramon",
+ "s164.sec5.m4.o2": "Gua Lava",
+ "s164.sec5.u0": [
+  [
+   "{color 1}Putih {color 2}Biru {color 3}Merah {color 4}Pink",
+   "{color 5}Hijau {color 6}Cyan {color 7}Kuning {color 10}Oranye",
+   "{color 10}a {color 6}b {color 4}c {color 5}d"
+  ]
+ ],
+ "s164.sec5.u1": "Sekarang bulan {pstat 105}, tanggal {pstat 106}, {pstat 107}:{pstat 108}.",
+ "s164.sec5.u2": "Aku Pak Warp. Mau pergi ke mana?",
+ "s164.sec6.m0.o0": "Numemon",
+ "s164.sec6.m0.o1": "Sukamon",
+ "s164.sec6.m0.o2": "Botamon",
+ "s164.sec6.u0": "Nyawa 3",
+ "s164.sec6.u1": "Aku Pak Digivolusi. Mau jadi apa?",
+ "s164.sec8.m0.o0": "Hampir mati",
+ "s164.sec8.m0.o1": "Mode pembuka",
+ "s164.sec8.m0.o2": "Majukan waktu",
+ "s164.sec8.m1.o0": "Maju 1 jam",
+ "s164.sec8.m1.o1": "Maju 6 jam",
+ "s164.sec8.m1.o2": "Maju 240 jam",
+ "s164.sec9.u0": [
+  [
+   "Hehe, aku jelaskan ya apa saja",
+   "yang ada di luar kota."
+  ],
+  [
+   "Di sekeliling kota ada Hutan Asli.",
+   "Digimon di sana tidak terlalu",
+   "kuat."
+  ],
+  [
+   "Tepat di barat ada Gym Hijau.",
+   "Kurasa kamu akan sering",
+   "ke sana."
+  ],
+  [
+   "Menyeberangi sungai di timur",
+   "ada Rimba Tropis. Aku tidak",
+   "tahu apa yang ada di balik itu."
+  ],
+  [
+   "Di barat, gunung dan danau",
+   "menghalangi jalan, tapi mungkin",
+   "ada daratan lagi di baliknya."
+  ],
+  [
+   "Jauh di selatan ada laut. Di utara",
+   "ada gunung yang tingginya bukan",
+   "main. Keduanya jalan buntu."
+  ],
+  [
+   "Hanya itu yang kutahu. Tapi kota",
+   "ini pusat pulau, jadi kurasa",
+   "masih ada lagi di utara."
+  ],
+  [
+   "Aku akan mencari kabar dari luar,",
+   "jadi mampirlah sesekali untuk",
+   "mendengarnya."
+  ]
+ ],
+ "s164.sec11.u0": [
+  [
+   "Oh, halo! Mau Daging?"
+  ],
+  [
+   "Ups, aku belum menjelaskan."
+  ],
+  [
+   "Nah, ini ladang daging: Peternakan",
+   "Daging. Daging yang dimakan semua",
+   "orang ditanam di sini."
+  ]
+ ],
+ "s164.sec11.u1": "Tunggu, tunggu. Kalian menanam daging di ladang?!",
+ "s164.sec11.u2": "Iya. Ada yang aneh?",
+ "s164.sec11.u3": "Tidak... eh, sudahlah. Lalu?",
+ "s164.sec11.u4": [
+  [
+   "Jiji dan kami semua memutuskan,",
+   "{color 6}{player}{color 1}: kamu dapat tiga potong",
+   "Daging sehari."
+  ],
+  [
+   "Nah, ini dia. Daging hari ini!"
+  ]
+ ],
+ "s164.sec11.u5": "Hmm, Daging-mu kebanyakan. Jatah hari ini dilewati saja, ya?",
+ "s164.sec11.u6": "Hmm, Daging-mu kebanyakan. Yang tidak muat kusimpan dulu, ya?",
+ "s164.sec11.u7": "Dapat {color 6}Daging{color 1}!",
+ "s164.sec11.u8": "Barang bawaanmu terlalu banyak.",
+ "s164.sec11.u9": "Dapat tiga potong {color 6}Daging{color 1}!",
+ "s164.sec11.u10": "Panen hari ini melimpah! Jadi kamu dapat lima potong Daging.",
+ "s164.sec11.u11": "Hmm, Daging-mu kebanyakan. Jatah hari ini dilewati saja, ya?",
+ "s164.sec11.u12": "Hmm, Daging-mu kebanyakan. Yang tidak muat kusimpan dulu, ya?",
+ "s164.sec11.u13": "Dapat {color 6}Daging{color 1}!",
+ "s164.sec11.u14": "Hmm, maaf, tapi barang bawaanmu terlalu banyak.",
+ "s164.sec11.u15": "Dapat lima potong {color 6}Daging{color 1}!",
+ "s164.sec11.u16": "Panen berikutnya besok!",
+ "s164.sec11.u17": "Ini dia, Daging hari ini!",
+ "s164.sec11.u18": "Hmm, Daging-mu kebanyakan. Jatah hari ini dilewati saja, ya?",
+ "s164.sec11.u19": "Hmm, Daging-mu kebanyakan. Yang tidak muat kusimpan dulu, ya?",
+ "s164.sec11.u20": "Dapat tiga potong {color 6}Daging{color 1}!",
+ "s164.sec11.u21": "Barang bawaanmu terlalu banyak.",
+ "s164.sec11.u22": "Dapat {color 6}Daging{color 1}!",
+ "s164.sec11.u23": "Panen berikutnya besok!",
+ "s164.sec11.u24": [
+  [
+   "Hmm? Hari ini kan sudah kukasih Daging?"
+  ],
+  [
+   "Kalau kehabisan makanan... katanya",
+   "banyak jamur liar di Hutan Asli."
+  ]
+ ],
+ "s164.sec54.m0.o0": "Ruang komputer Giromon",
+ "s164.sec54.m0.o1": "Kota Mainan, terdalam",
+ "s164.sec54.m0.o2": "Cek pertarungan",
+ "s164.sec54.m0.o3": "Pertarungan terakhir",
+ "s164.sec66.m0.o0": "Debug: stat tinggi",
+ "s164.sec66.m0.o1": "Debug: stat awal",
+ "s164.sec66.m0.o2": "Ke pembukaan",
+ "s192.sec51.u0": "Jadi... waktunya akhirnya tiba.",
+ "s192.sec51.u1": "Iya... Jujur, aku ingin tinggal di sini selamanya. Tapi ibuku pasti khawatir...",
+ "s192.sec51.u2": "Yang bisa kukatakan padamu, {color 6}{player}{color 1}, hanyalah terima kasih. Andai aku bisa berbuat lebih untuk membalasmu...",
+ "s192.sec51.u3": [
+  [
+   "{color 7}Tokomon {color 1}",
+   "Hiks... Jangan lupakan kami,",
+   "ya...?"
+  ]
+ ],
+ "s192.sec51.u4": "Suatu hari kita pasti bertemu lagi... Hari itu pasti datang... kan...?",
+ "s192.sec51.u5": "...Semuanya, aku senang sekali. Terima kasih.",
+ "s192.sec51.u6": "Nah, nah... sebelum perpisahan ini makin berat... mari kita mulai upacaranya...",
+ "s192.sec51.u7": "{color 10}{partner}{color 1}, sahabat terbaikku... petualangan kita yang terbaik sedunia!!",
+ "s193.sec54.u0": "Hm... dia sadar? Sepertinya berhasil!",
+ "s193.sec54.u1": "Manusia... persis seperti kata Jiji!",
+ "s193.sec54.u2": "Nnnngh...",
+ "s193.sec54.u3": "Sst! Dia mau bangun!",
+ "s193.sec54.u4": "Hah...? Di mana... aku?",
+ "s193.sec54.u5": "Selamat datang di Dunia Digimon!",
+ "s193.sec54.u6": "Hah?",
+ "s193.sec54.u7": "Waaaah!!",
+ "s193.sec54.u8": "Hah? Apa? Ada apa?",
+ "s193.sec54.u9": "K-k-kalian apa?!",
+ "s193.sec54.u10": "Kami Digimon.",
+ "s193.sec54.u11": "Digimon?! Maksudmu...",
+ "s193.sec54.u12": "Hm? Kamu pasti tahu soal Digimon...?",
+ "s193.sec54.u13": "Hm? Aha, aku paham. Ini mimpi, kan? Iya, pasti begitu.",
+ "s193.sec54.u14": "Bukan mimpi! Kami nyata!",
+ "s193.sec54.u15": "Oh, kamu Tokomon! Jadi kalian benar-benar Digimon. Mimpi yang nyata sekali...",
+ "s193.sec54.u16": "Ehem. Dengarkan, {color 6}{player}{color 1}. Ini bukan mimpi. Tapi tidak sepenuhnya kenyataan juga...",
+ "s193.sec54.u17": "Kakek bicara apa sih? Lalu kenapa Kakek tahu namaku? Dan Kakek ini siapa?",
+ "s193.sec54.u18": "Aku Jijimon.",
+ "s193.sec54.u19": "Hah? Memangnya ada Digimon bernama itu?",
+ "s193.sec54.u20": "Heh heh. Digimon yang kamu kenal bukan satu-satunya. Ini kan Dunia Digimon.",
+ "s193.sec54.u21": "Dunia... Digimon...",
+ "s193.sec54.u22": "Dunia yang bukan mimpi dan bukan kenyataan. Dunianya para Digimon!",
+ "s193.sec54.u23": "Yah... setelah Kakek bilang begitu... memang terlalu nyata untuk sebuah mimpi...",
+ "s193.sec54.u24": "Coba lihat ke belakangmu. Itu akan menjelaskan semuanya.",
+ "s193.sec54.u25": "Hah?",
+ "s193.sec54.u26": "Tidak mungkin... Itu {color 10}{partner}{color 1}, yang selama ini kurawat?",
+ "s193.sec54.u27": "Benar...! Aku tersedot ke dalam gantungan kunci Digimon-ku...",
+ "s193.sec54.u28": "Benar. Sekarang kamu mengerti.",
+ "s193.sec54.u29": "Aku mengerti, tapi... kenapa aku... di sini?",
+ "s193.sec54.u30": "Hm... Nah, karena kamu sudah mengerti, mampirlah ke rumah kami. Kita bicara lebih lanjut di sana.",
+ "s193.sec55.u0": "Nah, sampai di mana tadi? Akulah yang memanggilmu ke sini, tahu. Kami butuh kamu untuk menyelamatkan kami.",
+ "s193.sec55.u1": "Menyelamatkan kalian?? Kenapa? Ada masalah?",
+ "s193.sec55.u2": "Kita berada di Kota File, tepat di tengah pulau bernama Pulau File.",
+ "s193.sec55.u3": "Kota? Ini? Kecil dan kumuh sekali.",
+ "s193.sec55.u4": [
+  [
+   "Heh... Ya, mungkin lebih tepat kalau",
+   "kukatakan dulunya ini KOTA."
+  ],
+  [
+   "Dahulu kala, semua jenis Digimon",
+   "tinggal di sini."
+  ]
+ ],
+ "s193.sec55.u5": "Tapi entah sejak kapan, para Digimon mulai kehilangan \"hati\" mereka... dan tersebar ke luar kota.",
+ "s193.sec55.u6": "Maksudnya apa?",
+ "s193.sec55.u7": "Kami tidak tahu sebabnya... Para Digimon kehilangan kemampuan berbicara...",
+ "s193.sec55.u8": "Ada yang masih bisa bicara sedikit... tapi mereka lupa semua kenangan hidup di kota ini.",
+ "s193.sec55.u9": "Begitu. Jadi itu arti kehilangan \"hati\".",
+ "s193.sec55.u10": [
+  [
+   "Benar. Dan itu berbahaya."
+  ],
+  [
+   "Konon, kalau Kota File dalam bahaya,",
+   "semua Digimon ikut terancam..."
+  ]
+ ],
+ "s193.sec55.u11": "Tapi kenapa aku? Bukankah siapa saja bisa?",
+ "s193.sec55.u12": "Kamu pandai merawat Digimon, kan?",
+ "s193.sec55.u13": "Hah? ...Oh, iya. Aku jago! Heh heh.",
+ "s193.sec55.u14": "Belum sadar? Kamu berbicara dengan bahasa Digimon.",
+ "s193.sec55.u15": "Apa? Rasanya aku cuma bicara bahasa biasa.",
+ "s193.sec55.u16": "Bagi kami, itu terdengar persis seperti bahasa Digimon.",
+ "s193.sec55.u17": "Iya, iya!",
+ "s193.sec55.u18": "Begini, kasih sayangmu kepada Digimon di duniamu terwujud di sini sebagai kekuatan nyata.",
+ "s193.sec55.u19": "W-wah... Kakek bikin aku malu.",
+ "s193.sec55.u20": "Itulah sebabnya aku memilihmu. Kamu bisa membawa Digimon seluruh Pulau File kembali ke sini!",
+ "s193.sec55.u21": "Oh...",
+ "s193.sec55.u22": "Ohh...",
+ "s193.sec55.u23": "Ohhh! B-benar, aku paham! Akhirnya aku mengerti semuanya! Ha ha! Serahkan padaku!",
+ "s193.sec55.u24": "Yeeey! Hore, hore!",
+ "s193.sec55.u25": "Mm, mm, terima kasih. Aku tahu ini permintaan yang egois, tapi hanya kamu harapan kami.",
+ "s193.sec55.u26": "Heh heh. Jadi, apa yang harus kulakukan dulu?",
+ "s193.sec55.u27": "Mulai sekarang, kamu dan partnermu {color 10}{partner}{color 1} akan menjelajahi Pulau File bersama.",
+ "s193.sec55.u28": "Cari tahu apa yang ada di balik semua ini, dan bujuk para Digimon untuk kembali ke kota.",
+ "s193.sec55.u29": "Oke, mengerti. Baiklaaah, ayo berangkat, {color 10}{partner}{color 1}!",
+ "s193.sec55.u30": "H-hei, tunggu, aku belum selesai..."
+}

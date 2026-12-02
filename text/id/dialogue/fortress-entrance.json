@@ -1,0 +1,39 @@
+{
+ "s040.sec5.u0": "Hah? Siapa kamu? Pergi sana!",
+ "s040.sec5.u1": "Apa, ini tempatmu?",
+ "s040.sec5.u2": "Aku tidak boleh bilang!",
+ "s040.sec5.u3": "...Jadi kamu semacam penjaga, ya?",
+ "s040.sec5.u4": "Apa, mau berantem?! Kuhajar kamu sampai gepeng!",
+ "s040.sec5.m0.o0": "Baik, ayo lawan",
+ "s040.sec5.m0.o1": "Tidak terpancing",
+ "s040.sec5.u5": "W-waaah!",
+ "s040.sec5.u6": "Aduh...! ...Heeei!",
+ "s040.sec5.u7": [
+  [
+   "{color 7}???mon {color 1}",
+   "Hee hee hee hee..."
+  ]
+ ],
+ "s040.sec5.u8": "Hah, siapa di sana?",
+ "s040.sec5.u9": [
+  [
+   "{color 7}???mon {color 1}",
+   "Kami tidak salah apa-apa.",
+   "Jangan sembarangan masuk ke",
+   "rumah orang! Heh heh."
+  ]
+ ],
+ "s040.sec5.u10": "Ugh... Sepertinya aku harus kembali nanti.",
+ "s040.sec5.u11": "Ya sudah, semoga sukses jadi penjaga.",
+ "s040.sec5.u12": "Hm...? Rasanya aku pernah melihatmu...? Benar, kamu anggota geng bandit Ogremon! Jadi ini markas kalian.",
+ "s040.sec5.u13": "...A-apa maksudmu?",
+ "s040.sec5.u14": "Kamu lolos dariku waktu itu! Sekarang, bersiaplah!",
+ "s040.sec5.m1.o0": "Baik, ayo lawan",
+ "s040.sec5.m1.o1": "Tidak terpancing",
+ "s040.sec5.u15": "W-waaah!",
+ "s040.sec5.u16": "Kamu menipuku waktu itu. Kukira kalian sudah pindah markas, tapi... kalian santai-santai saja!",
+ "s040.sec5.u17": "...A-apa maksudmu?",
+ "s040.sec5.u18": "Kali ini kamu tidak akan lolos!",
+ "s040.sec5.u19": "Ayolah, biarkan aku masuk.",
+ "s040.sec5.u20": "Apa, mau berantem?! Kuhajar kamu sampai gepeng!"
+}

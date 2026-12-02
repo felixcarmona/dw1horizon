@@ -1,0 +1,238 @@
+{
+ "s108.sec5.m0.o0": "Latihan itu apa?",
+ "s108.sec5.m0.o1": "Cara latihannya?",
+ "s108.sec5.m0.o2": "Tidak ada, makasih",
+ "s108.sec5.u0": "Hei hei, ada kabar! Eh, jadi... selagi Digimon-mu masih bayi, coba latihan yang sama berulang-ulang. Katanya bakal terjadi hal bagus!",
+ "s108.sec5.u1": "Hei hei, ada kabar! Eh, jadi... di Bonus Try, kalau kamu menyejajarkan gambar yang sama dengan gambar di papan, peningkatannya jadi makin besar!",
+ "s108.sec5.u2": "Oh iya, aku kan janji mau cerita soal teknik. Biasanya, setelah bertarung, Digimon-mu belajar teknik yang dipakai lawan padanya. Tapi cuma satu yang bisa dipasang saat ini. Tidak selalu berhasil, tapi itu cara tercepat dapat teknik baru. Lalu... peluangnya kecil sekali, tapi kamu juga bisa belajar teknik lewat latihan. Katanya, kalau Otak sudah cukup tinggi, latihan di Kelas {color 6}{player}{color 1} bisa mengajarkan satu. Aku tahu aku mengulang-ulang, tapi peluangnya memang kecil, jadi jangan terlalu berharap ya. Yang penting seimbang!",
+ "s108.sec5.u3": [
+  [
+   "Hei hei, aku Koromon! Jiji memintaku",
+   "mengajarimu soal latihan."
+  ],
+  [
+   "Ada yang mau kamu tanyakan?"
+  ]
+ ],
+ "s108.sec5.u4": "Latihan di sini menaikkan stat Digimon-mu. Tapi latihan bikin capek, dan makan waktu lumayan lama juga. Meski begitu, ini cara yang lebih pasti untuk menaikkan stat daripada bertarung. Dan sesekali, Digimon-mu bisa belajar teknik baru! Soal teknik, nanti kuceritakan lain kali.",
+ "s108.sec5.u5": "Di sini ada enam alat latihan, dan di samping tiap alat ada papan petunjuk.",
+ "s108.sec5.u6": [
+  [
+   "Pertama, berdiri di depan papan lalu tekan {color 6}×{color 1}."
+  ],
+  [
+   "Baca isinya, nanti kamu kira-kira tahu stat",
+   "mana yang naik."
+  ],
+  [
+   "Ada jenis Digimon yang mudah menaikkan stat",
+   "tertentu, ada juga yang tidak."
+  ],
+  [
+   "Tidak akan tahu kalau belum dicoba!"
+  ],
+  [
+   "Pilih Mulai latihan, lalu Latihan biasa,",
+   "dan Digimon-mu berlatih selama satu jam."
+  ],
+  [
+   "Saat latihan, kamu bisa melewati waktu",
+   "dengan {color 5}△{color 1}."
+  ],
+  [
+   "Oh iya, aku harus cerita soal latihan",
+   "Bonus Try!"
+  ],
+  [
+   "Kalau Bonus Try berhasil, stat-nya melonjak",
+   "tinggi. Tapi kalau gagal..."
+  ],
+  [
+   "stat-nya hampir tidak naik. Coba sekali,",
+   "nanti kamu paham."
+  ]
+ ],
+ "s108.sec5.u7": "Oh, ya sudah... aku cari kabar baru untukmu.",
+ "s108.sec6.u0": "Aku pergi ke kota. Kota terlalu kota untukku. Aku tidak cocok. Jadi aku ke sini. Aku bangun ulang mesin di sini. Lebih bagus dari dulu. Kamu latihan yang banyak.",
+ "s108.sec7.u0": "Aku pergi ke kota. Kota terlalu kota untukku. Aku tidak cocok. Jadi aku ke sini. Aku bangun ulang mesin di sini. Lebih bagus dari dulu. Kamu latihan yang banyak.",
+ "s108.sec81.m0.o0": "Mulai latihan",
+ "s108.sec81.m0.o1": "Soal latihan ini",
+ "s108.sec81.m0.o2": "Berhenti",
+ "s108.sec81.m1.o0": "Latihan biasa",
+ "s108.sec81.m1.o1": "Latihan Bonus Try",
+ "s108.sec81.m1.o2": "Tidak jadi",
+ "s108.sec81.m2.o0": "Jelaskan lagi",
+ "s108.sec81.m2.o1": "Mulai latihan",
+ "s108.sec81.m2.o2": "Berhenti",
+ "s108.sec81.u0": [
+  [
+   "{color 5}Latihan:",
+   "Dorong Batu Besar, Plus{color 1}"
+  ]
+ ],
+ "s108.sec81.u1": [
+  [
+   "",
+   "{color 5}Latihan: Dorong Batu Besar{color 1}"
+  ]
+ ],
+ "s108.sec81.u2": "Mendorong batu raksasa melatih kekuatan mentah. HP Maks naik banyak, Serangan juga.",
+ "s108.sec81.u3": [
+  [
+   "{color 7}Permainan Slot{color 1}",
+   "",
+   "Hentikan tiga gulungan dengan {color 6}×{color 1}",
+   "dan sejajarkan gambarnya."
+  ]
+ ],
+ "s108.sec82.m0.o0": "Mulai latihan",
+ "s108.sec82.m0.o1": "Soal latihan ini",
+ "s108.sec82.m0.o2": "Berhenti",
+ "s108.sec82.m1.o0": "Latihan biasa",
+ "s108.sec82.m1.o1": "Latihan Bonus Try",
+ "s108.sec82.m1.o2": "Tidak jadi",
+ "s108.sec82.m2.o0": "Jelaskan lagi",
+ "s108.sec82.m2.o1": "Mulai latihan",
+ "s108.sec82.m2.o2": "Berhenti",
+ "s108.sec82.u0": [
+  [
+   "{color 5}Latihan:",
+   "Air Terjun, Plus{color 1}"
+  ]
+ ],
+ "s108.sec82.u1": [
+  [
+   "",
+   "{color 5}Latihan: Air Terjun{color 1}"
+  ]
+ ],
+ "s108.sec82.u2": "Berdiri di bawah air terjun menempa semangat. MP Maks naik banyak, Pertahanan juga.",
+ "s108.sec82.u3": [
+  [
+   "{color 7}Permainan Slot{color 1}",
+   "",
+   "Hentikan tiga gulungan dengan {color 6}×{color 1}",
+   "dan sejajarkan gambarnya."
+  ]
+ ],
+ "s108.sec83.m0.o0": "Mulai latihan",
+ "s108.sec83.m0.o1": "Soal latihan ini",
+ "s108.sec83.m0.o2": "Berhenti",
+ "s108.sec83.m1.o0": "Latihan biasa",
+ "s108.sec83.m1.o1": "Latihan Bonus Try",
+ "s108.sec83.m1.o2": "Tidak jadi",
+ "s108.sec83.m2.o0": "Jelaskan lagi",
+ "s108.sec83.m2.o1": "Mulai latihan",
+ "s108.sec83.m2.o2": "Berhenti",
+ "s108.sec83.u0": [
+  [
+   "{color 5}Latihan:",
+   "Pukul Pohon, Plus{color 1}"
+  ]
+ ],
+ "s108.sec83.u1": [
+  [
+   "",
+   "{color 5}Latihan: Pukul Pohon{color 1}"
+  ]
+ ],
+ "s108.sec83.u2": "Latih teknik pada sebatang pohon. Serangan naik banyak, Kecepatan juga.",
+ "s108.sec83.u3": [
+  [
+   "{color 7}Permainan Slot{color 1}",
+   "",
+   "Hentikan tiga gulungan dengan {color 6}×{color 1}",
+   "dan sejajarkan gambarnya."
+  ]
+ ],
+ "s108.sec84.m0.o0": "Mulai latihan",
+ "s108.sec84.m0.o1": "Soal latihan ini",
+ "s108.sec84.m0.o2": "Berhenti",
+ "s108.sec84.m1.o0": "Latihan biasa",
+ "s108.sec84.m1.o1": "Latihan Bonus Try",
+ "s108.sec84.m1.o2": "Tidak jadi",
+ "s108.sec84.m2.o0": "Jelaskan lagi",
+ "s108.sec84.m2.o1": "Mulai latihan",
+ "s108.sec84.m2.o2": "Berhenti",
+ "s108.sec84.u0": [
+  [
+   "{color 5}Latihan:",
+   "Sarung Tinju, Plus{color 1}"
+  ]
+ ],
+ "s108.sec84.u1": [
+  [
+   "",
+   "{color 5}Latihan: Sarung Tinju{color 1}"
+  ]
+ ],
+ "s108.sec84.u2": "Terima pukulan mesin tinju raksasa. Pertahanan naik banyak, Otak juga.",
+ "s108.sec84.u3": [
+  [
+   "{color 7}Permainan Slot{color 1}",
+   "",
+   "Hentikan tiga gulungan dengan {color 6}×{color 1}",
+   "dan sejajarkan gambarnya."
+  ]
+ ],
+ "s108.sec85.m0.o0": "Mulai latihan",
+ "s108.sec85.m0.o1": "Soal latihan ini",
+ "s108.sec85.m0.o2": "Berhenti",
+ "s108.sec85.m1.o0": "Latihan biasa",
+ "s108.sec85.m1.o1": "Latihan Bonus Try",
+ "s108.sec85.m1.o2": "Tidak jadi",
+ "s108.sec85.m2.o0": "Jelaskan lagi",
+ "s108.sec85.m2.o1": "Mulai latihan",
+ "s108.sec85.m2.o2": "Berhenti",
+ "s108.sec85.u0": [
+  [
+   "{color 5}Latihan:",
+   "Lari, Plus{color 1}"
+  ]
+ ],
+ "s108.sec85.u1": [
+  [
+   "",
+   "{color 5}Latihan: Lari{color 1}"
+  ]
+ ],
+ "s108.sec85.u2": "Lari keliling lintasan berulang-ulang. Kecepatan naik banyak, HP Maks juga.",
+ "s108.sec85.u3": [
+  [
+   "{color 7}Permainan Slot{color 1}",
+   "",
+   "Hentikan tiga gulungan dengan {color 6}×{color 1}",
+   "dan sejajarkan gambarnya."
+  ]
+ ],
+ "s108.sec86.m0.o0": "Mulai latihan",
+ "s108.sec86.m0.o1": "Soal latihan ini",
+ "s108.sec86.m0.o2": "Berhenti",
+ "s108.sec86.m1.o0": "Latihan biasa",
+ "s108.sec86.m1.o1": "Latihan Bonus Try",
+ "s108.sec86.m1.o2": "Tidak jadi",
+ "s108.sec86.m2.o0": "Jelaskan lagi",
+ "s108.sec86.m2.o1": "Mulai latihan",
+ "s108.sec86.m2.o2": "Berhenti",
+ "s108.sec86.u0": [
+  [
+   "{color 5}Latihan: Kelas {color 6}{player}{color 1}{color 5},",
+   "Plus{color 1}"
+  ]
+ ],
+ "s108.sec86.u1": [
+  [
+   "{color 5}Latihan:",
+   "Kelas {color 6}{player}{color 1}{color 5}{color 1}"
+  ]
+ ],
+ "s108.sec86.u2": "{color 6}{player}{color 1} jadi guru dan mengajarkan macam-macam hal. Otak naik banyak, MP Maks juga.",
+ "s108.sec86.u3": [
+  [
+   "{color 7}Permainan Slot{color 1}",
+   "",
+   "Hentikan tiga gulungan dengan {color 6}×{color 1}",
+   "dan sejajarkan gambarnya."
+  ]
+ ]
+}

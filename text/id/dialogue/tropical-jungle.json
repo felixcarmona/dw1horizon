@@ -1,0 +1,121 @@
+{
+ "s012.sec5.u0": "Kamu mau melawanku?",
+ "s012.sec6.u0": "Wah, lancang sekali kamu.",
+ "s012.sec7.u0": "A-apa yang mau kamu lakukan?",
+ "s012.sec8.u0": "Aku laporkan kamu!",
+ "s012.sec53.u0": "Oh, ada jembatan!",
+ "s012.sec81.m0.o0": "Pulihkan 100 MP: 200 Bit",
+ "s012.sec81.m0.o1": "Pulihkan 1000 MP: 1800 Bit",
+ "s012.sec81.m0.o2": "Jangan pakai",
+ "s012.sec81.u0": "Stasiun MP",
+ "s012.sec81.u1": "Mesin pemulih MP, ya.",
+ "s012.sec81.u2": "MP pulih!",
+ "s012.sec81.u3": "Uangnya tidak cukup, ya.",
+ "s012.sec81.u4": "MP pulih!",
+ "s012.sec81.u5": "Uangnya tidak cukup, ya.",
+ "s012.sec81.u6": "Jangan, deh.",
+ "s013.sec5.m0.o0": "Baik, aku terima!",
+ "s013.sec5.m0.o1": "Aku baru ingat sesuatu...",
+ "s013.sec5.u0": "Hei, kamu! Apa kamu yang membangun kota?",
+ "s013.sec5.u1": "Iya, kenapa?",
+ "s013.sec5.u2": [
+  [
+   "Mm, beruntung sekali bisa bertemu aku!"
+  ],
+  [
+   "Aku memang tak kelihatan begitu, tapi",
+   "aku Ultimate, lho! Kalahkan aku, dan aku",
+   "bantu kotamu. Mau?"
+  ]
+ ],
+ "s013.sec5.u3": "Wah, wah! Aku rugi total! Sampai jumpa di kota, kalau begitu!",
+ "s013.sec5.u4": "Piximon bergabung dengan kota!",
+ "s013.sec5.u5": "Mm, penakut sekali! Ya sudah, nanti kita bertemu lagi!",
+ "s013.sec6.u0": "Oh, nona manis!",
+ "s013.sec7.u0": "Ada apa, amigo?!",
+ "s013.sec8.u0": "Uki, uki!",
+ "s013.sec9.u0": "Uuh-hoh!",
+ "s014.sec5.u0": "Hsssss!",
+ "s014.sec6.u0": "Zweeeeee!",
+ "s014.sec7.u0": "Wusss, wusss!",
+ "s014.sec8.u0": "Baiklah! Aku tidak mau main denganmu lagi!",
+ "s014.sec9.u0": "Ukyaa! Uh-uh!",
+ "s014.sec10.u0": "Ho ho ho! Wu-hu!",
+ "s015.sec5.u0": "Kamu Digimon, ya?",
+ "s015.sec7.u0": "Apa kabar? Kamu datang dari mana?",
+ "s015.sec8.u0": "Jangan meledekku!",
+ "s015.sec9.u0": "Kugigit kamu!",
+ "s015.sec51.m0.o0": "Coba satu",
+ "s015.sec51.m0.o1": "Jangan pakai",
+ "s015.sec51.m1.o0": "Tentu aku suka",
+ "s015.sec51.m1.o1": "Tidak, aku benci",
+ "s015.sec51.u0": [
+  [
+   "Hmm, kalau dibiarkan begini, bisa-bisa",
+   "benar-benar layu."
+  ],
+  [
+   "Andai saja turun hujan..."
+  ]
+ ],
+ "s015.sec51.u1": "Hah, tumben. Dia bertunas.",
+ "s015.sec51.u2": [
+  [
+   "Hm? Tadi dia bergerak sedikit, ya...?",
+   "Apa ini tanaman misterius yang",
+   "dibicarakan semua orang?"
+  ]
+ ],
+ "s015.sec51.u3": "Tapi dia agak lesu. Kalau begini terus, dia akan layu.",
+ "s015.sec51.u4": "Pakai item?",
+ "s015.sec51.u5": "Oh iya, sekarang aku tidak punya apa-apa...",
+ "s015.sec51.u6": "Tidak ada yang kubawa yang bisa membantu.",
+ "s015.sec51.u7": "Itu tidak akan ada gunanya...",
+ "s015.sec51.u8": [
+  [
+   "Kek heh heh heh!"
+  ],
+  [
+   "Yo! Aku Vegiemon!"
+  ]
+ ],
+ "s015.sec51.u9": "Wah, kaget aku! Digimon tanaman, ya...",
+ "s015.sec51.u10": "Kek heh. Hei, kamu. Suka sayuran?",
+ "s015.sec51.u11": "Dari mana datangnya itu...? Sayuran? Hmm...",
+ "s015.sec51.u12": "...Lupakan saja.",
+ "s015.sec51.u13": "Oh, orang yang suka sayuran bukan orang jahat.",
+ "s015.sec51.u14": "Tidak boleh, tidak boleh! Sayuran itu hebat!",
+ "s015.sec51.u15": "???",
+ "s015.sec51.u16": "Oke, sudah diputuskan. Aku ikut denganmu!",
+ "s015.sec51.u17": "Aduh, memaksa sekali... Tunggu sebentar!",
+ "s015.sec51.u18": "Kalau begitu aku tidak ikut! Dah!",
+ "s015.sec51.u19": "Kamu terlalu plin-plan!",
+ "s015.sec51.u20": "Hah? Jadi aku harus bagaimana?",
+ "s015.sec51.u21": "Eh, ya... datanglah ke kota dan bantu-bantu!",
+ "s015.sec51.u22": "Kek heh heh, boleh! Aku sudah bosan nongkrong di sini. Kek heh!",
+ "s015.sec51.u23": "Vegiemon bergabung dengan kota!",
+ "s012.sec81.vend_prompt": "Pilih item.",
+ "s012.sec81.vend_more": "Lainnya",
+ "s012.sec81.vend_back": "Kembali",
+ "s012.sec81.vend_leave": "Pergi",
+ "s012.sec81.vend_poor": "Bit tidak cukup.",
+ "s012.sec81.vend_full": "Tasmu penuh.",
+ "s012.sec81.vend_daily": "Satu jamur langka tiap jenis per hari.",
+ "s012.sec81.vend_sold": "Habis hari ini. Kembali lagi lewat tengah malam.",
+ "s012.sec81.vend_bonus": "Bonus! Satu Disket Ganda!",
+ "s012.sec81.vend_play_prompt": "Main seharga 1000 Bit? Tidak ada pengembalian. Kosongkan tasmu dulu.",
+ "s012.sec81.vend_play": "Main",
+ "s012.sec81.vend_quit": "Pergi",
+ "s012.sec81.vend_getSmRecovery": "Menerima Pemulih Kecil!",
+ "s012.sec81.vend_getMedRecovery": "Menerima Pemulih Sedang!",
+ "s012.sec81.vend_getLrgRecovery": "Menerima Pemulih Besar!",
+ "s012.sec81.vend_getMPFloppy": "Menerima Disket MP!",
+ "s012.sec81.vend_getMediumMP": "Menerima MP Sedang!",
+ "s012.sec81.vend_getLargeMP": "Menerima MP Besar!",
+ "s012.sec81.vend_getVarious": "Menerima Aneka Obat!",
+ "s012.sec81.vend_getOmnipotent": "Menerima Disket Sakti!",
+ "s012.sec81.vend_getRestore": "Menerima Disket Bangkit!",
+ "s012.sec81.vend_getOffDisk": "Menerima Disk Serangan!",
+ "s012.sec81.vend_getDefDisk": "Menerima Disk Pertahanan!",
+ "s012.sec81.vend_getHispeedDsk": "Menerima Disk Cepat!"
+}

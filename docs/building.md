@@ -1,6 +1,6 @@
 # Building Horizon from source
 
-The everything disc includes all patches, the extended story, nine languages and
+The everything disc includes all patches, the extended story, ten languages and
 all imported species. A build from the same sources and settings as a release
 must reproduce that release's image SHA-1.
 
@@ -72,7 +72,7 @@ python3 -m tools.derive sources --out build/everything/source-games \
   --source-disc 'dcb=/path/Card Battle.bin' \
   --source-disc 'dw2=/path/World 2.bin' \
   --source-disc 'dw2003=/path/World 2003.bin'
-SPECIES=all SPECIES_PROVIDER=imports TEXT=ours LANGS=en,es,pt-br,fr,de,it,ja,ca,zh-hans \
+SPECIES=all SPECIES_PROVIDER=imports TEXT=ours LANGS=en,es,pt-br,fr,de,it,ja,ca,zh-hans,id \
   DERIVE_JOBS=1 W=$PWD/build/decomp-int NAME=everything DW_HEAP_MAP=/nonexistent \
   story/mods/what-the-island-forgot/build.sh
 sha1sum build/everything.bin

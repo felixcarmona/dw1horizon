@@ -1,0 +1,52 @@
+{
+ "s006.sec6.u0": "Aku tidak akan kalah!",
+ "s006.sec7.u0": "Jangan mendekat! Pergi!",
+ "s006.sec8.u0": "Cukup, sekarang aku benar-benar marah!",
+ "s006.sec9.u0": "Kamu memukulku sekali, kupukul sekali!",
+ "s006.sec10.u0": "Silakan, kalau kamu bisa!",
+ "s006.sec51.m0.o0": "Aku mencarimu!",
+ "s006.sec51.m0.o1": "Cuma kebetulan",
+ "s006.sec51.u0": [
+  [
+   "Hmm? Wah, {color 6}{player}{color 1}. Sepertinya jembatannya sudah",
+   "diperbaiki."
+  ],
+  [
+   "Kudengar kalian anak-anak muda sedang",
+   "membangun kota."
+  ],
+  [
+   "Maka aku punya permintaan. Sebagaimana",
+   "aku membantumu, bantulah aku juga."
+  ]
+ ],
+ "s006.sec51.u1": "?",
+ "s006.sec51.u2": "Membangun kota berarti menyelamatkan pulau ini. Semua selamat, dan aku juga. Mengerti?",
+ "s006.sec51.u3": "Maksudmu kamu akan datang ke kota?",
+ "s006.sec51.u4": "Mm-hm. Kalau begitu aku akan menuju kotamu itu.",
+ "s006.sec51.u5": "Coelamon bergabung dengan kota!",
+ "s006.sec51.u6": [
+  [
+   "Hmm? Eh, kamu manusia?"
+  ],
+  [
+   "Bertemu aku itu langka, lho! Aku",
+   "Coelamon, Digimon ikan. Jauh-jauh datang",
+   "cuma untuk menemuiku?"
+  ]
+ ],
+ "s006.sec51.u7": "Ho ho, begitu, begitu!",
+ "s006.sec51.u8": "Heh heh... Aku tahu, kok. Tak perlu malu-malu.",
+ "s006.sec51.u9": [
+  [
+   "Aku punya dugaan apa yang kamu cari.",
+   "Jembatan di hulu rusak, tapi kamu ingin",
+   "menyeberang... Benar, kan?"
+  ]
+ ],
+ "s006.sec51.u10": "Hm, baiklah. Akan kuusahakan.",
+ "s006.sec51.u11": "Ha ha, kembali lagi, ya?",
+ "s006.sec51.u12": "Ayo, injak saja kepala kami. Tak perlu sungkan. Ayo, ayo.",
+ "s006.sec51.u13": "Baiklah, ayo mulai!",
+ "s006.sec51.u14": "Di dunia ini, yang penting adalah saling membantu. Sampai jumpa lagi!"
+}

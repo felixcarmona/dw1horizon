@@ -44,8 +44,8 @@ class TitleLetters(unittest.TestCase):
                     self.assertEqual({len(row) for row in G[ch]}, {len(G[ch][0])}, ch)
 
     def test_every_translation_has_a_line(self):
-        from tools.languages import CODES
-        self.assertEqual(set(T.TEXTS), set(CODES) - {'en'})
+        from tools.languages import ENGINE
+        self.assertEqual(set(T.TEXTS), set(ENGINE) - {'en'})
 
     def test_hand_drawn_letters_use_only_the_lines_colours(self):
         for ch, rows in T.HAND.items():

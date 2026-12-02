@@ -367,7 +367,10 @@ def audit_pages(languages=LANGUAGES, fonts=FONTS, root=ROOT):
     try:
         for language in languages:
             for font in fonts:
-                BE.FONT.update(extra=True, glyphs=len(BE.EXTRA_ORDER), chars=frozenset(BE.EXTRA_ORDER), name=font)
+                # a Chinese bank switches the compiler to its font; a language audited after it starts from the original
+                BE.FONT.clear()
+                BE.FONT.update(previous)
+                BE.FONT.update(extra=True, glyphs=len(BE.EXTRA_ORDER), chars=frozenset(BE.EXTRA_ORDER), name=font, chinese=False)
                 bank = TextBank(language, 'ours' if language == 'en' else language)
                 checked = collections.Counter()
                 for source, path, executable in bank_pairs(language, root):

@@ -1,16 +1,17 @@
 # Game languages
 
 The runtime language selector supports English, Spanish, Brazilian Portuguese,
-French, German, Italian, Japanese, Catalan and Simplified Chinese. Chinese requires 8 MB RAM;
-the other eight languages support an original 2 MB console. The picker shows
-Chinese with its flag and 中文 label in two columns. Selecting it without
+French, German, Italian, Japanese, Catalan, Simplified Chinese and Indonesian (a draft,
+see below). Chinese requires 8 MB RAM; the other languages support an original 2 MB
+console. The picker shows the languages with their flags in two columns, Chinese with
+its 中文 label; ten entries fill its five rows. Selecting it without
 extra RAM opens a localized error popup and preserves the current language. Text,
 executable strings, signs and
 other translated textures switch together. A first-boot picker shows native names
 and procedural flags; saved options skip it. OPTIONS keeps its single cycling
 language row and uses the same native name and RAM rejection popup.
 The picker heading follows the entry under the cursor: LANGUAGE, IDIOMA,
-IDIOMA, LANGUE, SPRACHE, LINGUA, 言語, IDIOMA and 语言. All headings are
+IDIOMA, LANGUE, SPRACHE, LINGUA, 言語, IDIOMA, 语言 and BAHASA. All headings are
 prepared in unused text-page rows when the picker opens; moving the cursor does
 not switch the current language or read from disc. The Japanese and Chinese
 headings use 96 bytes of licensed glyph rows, alongside the 48-byte 中文 name.
@@ -19,7 +20,7 @@ when the title opens, including on 2 MB hardware. They consume no resident heap.
 OPTIONS uses the matching word in its current language.
 
 Our English translation is in `text/ours`; the other translations are in
-`text/{es,pt-br,fr,de,it,ja,ca,zh-hans}`. `text/<language>.json` supplies common mod text,
+`text/{es,pt-br,fr,de,it,ja,ca,zh-hans,id}`. `text/<language>.json` supplies common mod text,
 and each story mod can provide its own `text/<language>.json`. Text is keyed to
 script locations rather than copied into the story's code. Review records and
 translation process notes are excluded from the published tree.
@@ -27,7 +28,7 @@ translation process notes are excluded from the published tree.
 ## Building
 
 ```sh
-SPECIES=all SPECIES_PROVIDER=imports TEXT=ours LANGS=en,es,pt-br,fr,de,it,ja,ca,zh-hans \
+SPECIES=all SPECIES_PROVIDER=imports TEXT=ours LANGS=en,es,pt-br,fr,de,it,ja,ca,zh-hans,id \
   LANG_BASE=en DERIVE_JOBS=1 W=$PWD/build/decomp-int NAME=everything \
   DW_HEAP_MAP=/nonexistent story/mods/what-the-island-forgot/build.sh
 ```
@@ -44,7 +45,7 @@ build if two languages' copies of an overlay differ in code rather than only in 
 
 The builder compiles each language with a common address layout and makes
 `LANGEN.BIN`, `LANGES.BIN`, `LANGPT.BIN`, `LANGFR.BIN`, `LANGDE.BIN`, `LANGIT.BIN`,
-`LANGJA.BIN`, `LANGCA.BIN` and `LANGZH.BIN`. Only selected languages are included. The original
+`LANGJA.BIN`, `LANGCA.BIN`, `LANGZH.BIN` and `LANGID.BIN`. Only selected languages are included. The original
 and extended stories each have font-specific text copies. Japanese wrapping
 breaks between glyphs and preserves references without inserting word spaces.
 
@@ -92,6 +93,17 @@ Green Gym's foreground sprites use an opaque palette entry 0 and a transparent
 entry 255. All localized copies use the palette's transparency when repainting
 those sprites, as the Spanish copy already did, so the background translation
 and its foreground agree.
+
+## Indonesian
+
+Indonesian is language 9 (`MOD_LANG_ID`), appended after Chinese so saved language
+values keep their meaning. The picker and OPTIONS show INDONESIA with a red-over-white
+flag; it needs no new glyphs. Its file copies take the eleventh `LANG_FILES` column
+(`LNnnn` names; the Chinese column stays empty) and the cup banner file has a tenth slot
+of banners (`tools/cup_banners.py`). The translation is in `text/id`, its signs,
+banners and other textures are made like the other languages', and `tools/languages.py`
+lists it in `CODES`, so the release recipe selects it and the complete-coverage checks
+include it.
 
 ## Chinese extra RAM
 

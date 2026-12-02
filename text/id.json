@@ -1,0 +1,194 @@
+{
+ "qol.sukamon_joined": "Sukamon bergabung ke kota!",
+ "qol.megadramon_joined": "Megadramon bergabung ke kota!",
+ "qol.nanimon_joined": "Nanimon bergabung ke kota!",
+ "qol.myotismon_joined": "Myotismon bergabung ke kota!",
+ "qol.skullgreymon_joined": "SkullGreymon bergabung ke kota!",
+ "qol.training_x5": "Latihan normal x5",
+ "rite.menu": "Lahir kembali",
+ "rite.decline": "Hmm, hmm... Belum waktunya, Nak. Mesin ini cuma bisa dipakai Digimon yang sudah tumbuh. Kembalilah kalau Digimonmu sudah lebih kuat.",
+ "rite.explain": "Hmm, hmm... Mesin yang menyimpan catatan Digimonmu bisa melakukan satu hal lagi. Ia bisa membuatnya lahir kembali, atas kemauannya sendiri. Ini bukan akhir, Nak: ia tetap ingat apa yang dipelajarinya, lalu mulai lagi sebagai bayi.",
+ "rite.yes": "Biarkan ia lahir kembali",
+ "rite.no": "Belum dulu",
+ "rite.happy": "{color 10}{partner}{color 1} menatapmu, lalu mengangguk tanpa takut.",
+ "rite.unhappy": "{color 10}{partner}{color 1} memalingkan wajah sejenak. Lalu ia mengangguk.",
+ "rite.sure": "Kalau mesinnya sudah jalan, tak ada jalan kembali. Kamu yakin, Nak?",
+ "rite.sure_yes": "Aku yakin",
+ "rite.farewell_champion": "Ia tumbuh dengan baik, Nak. Lain kali ia akan melangkah lebih jauh.",
+ "rite.farewell_ultimate": "Jarang ada yang sampai sejauh itu. Pulau ini akan mengingatnya.",
+ "rite.farewell_mega": "Ho ho... Selama delapan puluh tahun, baru beberapa kali aku melihat wujud itu. Beristirahatlah, Yang Agung.",
+ "rite.city": "Seluruh kota sudah tahu. Ada yang menaruh bunga di pintu, dan alun-alun jadi sunyi.",
+ "ngplus.menu": "New Game+",
+ "ngplus.explain": "Ho ho... Kamu sudah menyelamatkan pulau ini, Nak, jadi mesin ini akan melakukan satu hal lagi. Ia bisa membawamu kembali ke hari kedatanganmu. Pulau ini lupa: kota, Digimonmu, tas, dan Bit-mu mulai dari awal. Kamu tetap ingat apa yang kamu tahu: bagan, medali dan piala, kartu, jurus, dan level Tamer-mu. Dan di perjalanan baru, ia juga bisa mengembalikan Digimonmu ke wujud sebelum ber-Digivolusi.",
+ "ngplus.yes": "Mulai lagi",
+ "ngplus.no": "Belum dulu",
+ "ngplus.sure": "Yang kamu simpan di kartu tetap ada sampai kamu menyimpan lagi. Tapi hari-hari ini akan hilang, Nak. Kamu yakin?",
+ "ngplus.sure_yes": "Aku yakin",
+ "ngplus.go": "Kalau begitu, pejamkan matamu. Di perjalanan baru, kalau kamu mau Digimonmu kembali ke wujud sebelum Digivolusi, datanglah lagi ke mesin ini. Kita akan bertemu... untuk pertama kalinya.",
+ "ngplus.hint": "Dari rumah Jijimon, terdengar suara memanggil: \"Ho ho! Hebat, Nak! Ayo pakai mesinku. Sekarang ia bisa melakukan hal baru.\"",
+ "ngplus.intro_1": "Ho ho! Kamu datang, Nak. Sekarang pulau ini aman, mesin ini bisa lebih dari sekadar menyimpan. Dengan New Game+, ia membawamu kembali ke hari kedatanganmu, dan kamu tetap ingat apa yang sudah kamu pelajari.",
+ "ngplus.intro_2": "Dan di perjalanan baru itu, ia juga bisa mengembalikan Digimonmu ke wujud sebelum ber-Digivolusi. Pilih New Game+ kalau kamu sudah siap.",
+ "rewind.partner": "Partner",
+ "rewind.menu": "Devolusi",
+ "rewind.forgotten": "Hmm... Mesin ini tidak ingat Digimonmu dulu seperti apa. Ia hanya bisa mengembalikannya ke wujud yang pernah dilihatnya.",
+ "rewind.none_left": "Hmm, hmm... Telur ini sudah kembali sebanyak yang diizinkan mesin. Setiap perjalanan baru yang kamu mulai memberi telur ini satu kesempatan lagi.",
+ "rewind.how_1": "Ho ho... Dengarkan baik-baik, Nak. Mesin ini bisa mengembalikan Digimonmu ke wujud sebelum Digivolusi terakhirnya.",
+ "rewind.how_2": "Ia kembali persis seperti di hari pertama ia mencapai wujud itu: kekuatan, sisa nyawa, usia, dan berat yang sama. Semua latihan setelah hari itu hilang.",
+ "rewind.how_3": "Jurus yang sudah dipelajari tetap ada. Kesalahan perawatan dan jumlah pertarungannya mulai lagi dari nol. Lalu kamu bisa membesarkannya lagi dan membiarkannya ber-Digivolusi jadi sesuatu yang lain.",
+ "rewind.how_4": "Tiap kali ia mundur satu wujud, dan ia bisa terus mundur lewat semua wujud yang pernah dimiliki telur ini. Dan tiap telur bisa melakukannya sekali untuk setiap perjalanan baru yang sudah kamu mulai.",
+ "rewind.explain": "Ho ho... Digimonmu akan kembali ke wujud sebelumnya, persis seperti di hari pertama ia mencapainya.",
+ "rewind.left_1": "Telur ini bisa kembali satu kali lagi.",
+ "rewind.left_2": "Telur ini bisa kembali dua kali lagi.",
+ "rewind.left_3": "Telur ini bisa kembali tiga kali lagi.",
+ "rewind.left_4": "Telur ini bisa kembali empat kali lagi.",
+ "rewind.left_5": "Telur ini bisa kembali lima kali lagi.",
+ "rewind.left_many": "Telur ini masih bisa kembali berkali-kali.",
+ "rewind.yes": "Devolusi",
+ "rewind.no": "Jangan sekarang",
+ "rewind.sure": "Wujudnya sekarang akan hilang, begitu juga semua yang didapatnya di wujud itu. Kamu yakin, Nak?",
+ "rewind.sure_yes": "Aku yakin",
+ "rewind.go": "Kalau begitu, biarkan mesin ini mengingat...",
+ "qol.mansion_key_used_up": "Semua pintu di rumah besar sudah terbuka. Kamu tidak butuh {color 6}Kunci Mansion{color 1} lagi.",
+ "name.ask_partner": [
+  "{color 7}Jijimon {color 1}",
+  "Mau memberi nama",
+  "untuk Digimonmu?"
+ ],
+ "name.confirm_partner": [
+  "{color 7}Jijimon {color 1}",
+  "Jadi pakai nama itu, ya?"
+ ],
+ "name.ask_partner_choice": [
+  "{color 6}{player}{color 1}",
+  "Ya",
+  "Tidak"
+ ],
+ "name.quiz.intro": [
+  "{color 7}Jijimon {color 1}",
+  "Cuma ada 7 pertanyaan.",
+  "Jawabanmu memberitahuku Digimon",
+  "mana yang cocok untukmu."
+ ],
+ "name.quiz.q1.number": [
+  "{color 7}Jijimon {color 1}",
+  "Pertanyaan 1 dari 7."
+ ],
+ "name.quiz.q1.question": [
+  "{color 7}Jijimon {color 1}",
+  "Kamu punya Digital Monster?"
+ ],
+ "name.quiz.q1.answers": [
+  "{color 6}{player}{color 1}",
+  "Punya",
+  "Tidak punya",
+  "Dulu punya"
+ ],
+ "name.quiz.q2.number": [
+  "{color 7}Jijimon {color 1}",
+  "Pertanyaan 2 dari 7."
+ ],
+ "name.quiz.q2.question": [
+  "{color 7}Jijimon {color 1}",
+  "Kamu paling suka waktu",
+  "apa dalam sehari?"
+ ],
+ "name.quiz.q2.answers": [
+  "{color 6}{player}{color 1}",
+  "Siang",
+  "Senja",
+  "Malam"
+ ],
+ "name.quiz.q3.number": [
+  "{color 7}Jijimon {color 1}",
+  "Pertanyaan 3 dari 7."
+ ],
+ "name.quiz.q3.question": [
+  "{color 7}Jijimon {color 1}",
+  "Temanmu banyak?"
+ ],
+ "name.quiz.q3.answers": [
+  "{color 6}{player}{color 1}",
+  "Banyak",
+  "Sedikit tapi akrab",
+  "Aku jalan sendiri"
+ ],
+ "name.quiz.q4.number": [
+  "{color 7}Jijimon {color 1}",
+  "Pertanyaan 4 dari 7."
+ ],
+ "name.quiz.q4.question": [
+  "{color 7}Jijimon {color 1}",
+  "Kamu mau berkemah di mana?"
+ ],
+ "name.quiz.q4.answers": [
+  "{color 6}{player}{color 1}",
+  "Gunung berapi",
+  "Pantai",
+  "Hutan"
+ ],
+ "name.quiz.q5.number": [
+  "{color 7}Jijimon {color 1}",
+  "Pertanyaan 5 dari 7."
+ ],
+ "name.quiz.q5.question": [
+  "{color 7}Jijimon {color 1}",
+  "Digimon raksasa menghalangi",
+  "jalanmu..."
+ ],
+ "name.quiz.q5.answers": [
+  "{color 6}{player}{color 1}",
+  "Hadapi",
+  "Lewati",
+  "Tunggu"
+ ],
+ "name.quiz.q6.number": [
+  "{color 7}Jijimon {color 1}",
+  "Pertanyaan 6 dari 7."
+ ],
+ "name.quiz.q6.question": [
+  "{color 7}Jijimon {color 1}",
+  "Apa yang kamu bawa ke",
+  "pulau?"
+ ],
+ "name.quiz.q6.answers": [
+  "{color 6}{player}{color 1}",
+  "Pedang",
+  "Peta",
+  "Benih"
+ ],
+ "name.quiz.q7.number": [
+  "{color 7}Jijimon {color 1}",
+  "Pertanyaan terakhir."
+ ],
+ "name.quiz.q7.question": [
+  "{color 7}Jijimon {color 1}",
+  "Apa yang paling penting",
+  "dari seorang partner?"
+ ],
+ "name.quiz.q7.answers": [
+  "{color 6}{player}{color 1}",
+  "Keberanian",
+  "Kecerdasan",
+  "Kebebasan"
+ ],
+ "name.quiz.result": [
+  "{color 7}Jijimon {color 1}",
+  "Hmm, begitu, begitu.",
+  "Partnermu akan",
+  "menunggumu."
+ ],
+ "name.look.ask": [
+  "{color 7}Jijimon {color 1}",
+  "Sebelum namamu, katakan:",
+  "kamu laki-laki atau perempuan?"
+ ],
+ "name.look.answers": [
+  "{color 6}{player}{color 1}",
+  "Laki-laki",
+  "Perempuan"
+ ],
+ "name.look.how": [
+  "{color 7}Jijimon {color 1}",
+  "Lalu, kamu tampak seperti apa?"
+ ]
+}
