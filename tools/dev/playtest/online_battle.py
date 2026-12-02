@@ -321,8 +321,8 @@ def match_frame(e, ram, a):
 # HARD, Japanese controls, a sick partner with another discipline, another BIOS rand seed, and the real pad pressed
 # through the fight
 CLIENTS = {
-    'A': dict(me=0, language=0, quick=1, approach=150, gs=[], pokes=[], press=None),
-    'B': dict(me=1, language=1, quick=0, approach=260,
+    'A': dict(me=0, language=0, quick=1, approach=150, gs=[], pokes=[], press=None, condition=0),
+    'B': dict(me=1, language=1, quick=0, approach=260, condition=0x40,
               gs=[],
               pokes=[('PARTNER_PARA', struct.pack('<I', 0x40)), ('PARTNER_PARA+0x24', struct.pack('<h', 5)),('MOD_OPT_DIFFICULTY', (2).to_bytes(4, 'little')), ('MOD_OPT_BUTTONS', (1).to_bytes(4, 'little')),
                      ('MOD_CAM_CFG', struct.pack('<3h', 0, 100, 1)),
@@ -330,6 +330,11 @@ CLIENTS = {
                      ('BIOS_RAND_SEED', struct.pack('<I', 0x5EED1234))],
               press=['CROSS', 'TRIANGLE', 'START', 'R2', 'CIRCLE', 'SQUARE', 'R1', 'LEFT', 'SELECT']),
 }
+
+
+def hold_clock(e, condition=0):
+    """the hour back to 10:00 with the clock stopped, the partner awake (condition: its bits, sleepy cleared)"""
+    e.gs('set', 'gametime_running=0', 'hour=10', 'minute=0', f'partner.para.condition={condition & ~1}')
 
 
 def kept(e):
@@ -360,6 +365,7 @@ def client(a, out, name, match):
              'partner.stats.currentHP=1500', 'partner.stats.currentMP=1500', 'partner.stats.off=150',
              'partner.stats.def=150', 'partner.stats.speed=150', 'partner.stats.brain=150')
         assert e.warp(a.screen), f'screen {a.screen} did not load'
+        hold_clock(e)
         if match is None:
             match = match_frame(e, e.ram(), a)
         row['match'] = match.hex()
@@ -379,10 +385,22 @@ def client(a, out, name, match):
             e.run('resume')
         deadline = time.monotonic() + a.timeout
         presses = 0
+        walked = time.monotonic()
         while time.monotonic() < deadline:
             st = status(e)
             if st['ended']:
                 break
+            if not st['online'] and time.monotonic() - walked > 45:
+                # no encounter yet: the wild Digimon wandered off, or the partner fell asleep (2.6: screens 11 B and
+                # 14 ran into the night): the clock is held again, the partner woken (B keeps its sick bit) and the
+                # tamer put back in front of slot 0
+                hold_clock(e, condition=c['condition'])
+                e.run('pause')
+                try:
+                    row.setdefault('rewalks', []).append(e.gs('approach', '0', str(c['approach'])).strip())
+                finally:
+                    e.run('resume')
+                walked = time.monotonic()
             if st['zero'] and 'image0' not in row:
                 image = e.ram()[0x710000:0x710800]
                 (out / 'image0.bin').write_bytes(image)

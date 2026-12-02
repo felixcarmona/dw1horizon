@@ -77,13 +77,22 @@ if OH.countRand and OH.randBp == nil then
     if r.GPR.n.t1 == 0x2F then
       if bit.band(r32(MB + 8), 1) ~= 0 then
         OH.randOn = OH.randOn + 1
-        local ra = string.format('%08x', r.GPR.n.ra)
+        local ra = string.format('%08x', tonumber(r.GPR.n.ra))
         OH.randFrom[ra] = (OH.randFrom[ra] or 0) + 1 -- who called it
         if OH.randStub and bit.rshift(r32(OH.randStub), 26) == 2 then OH.randHooked = (OH.randHooked or 0) + 1 end
       else OH.randOff = OH.randOff + 1 end
     end
   end
-  OH.randBp = { PCSX.addBreakpoint(0xA0, 'Exec', 4, 'oh-rand', seen), PCSX.addBreakpoint(0x800000A0, 'Exec', 4, 'oh-rand-k0', seen) }
+  -- an error raised in a breakpoint callback kills PCSX-Redux ("Lua Breakpoint invoker threw an exception", then
+  -- terminate: screens 3, 15 and client B of 11 in 2.6): the count is a check, so an error is logged, never raised
+  local function guarded()
+    local ok, err = pcall(seen)
+    if not ok then
+      OH.randErrors = (OH.randErrors or 0) + 1
+      if OH.randErrors <= 3 then OH.log[#OH.log + 1] = 'rand count error ' .. tostring(err) end
+    end
+  end
+  OH.randBp = { PCSX.addBreakpoint(0xA0, 'Exec', 4, 'oh-rand', guarded), PCSX.addBreakpoint(0x800000A0, 'Exec', 4, 'oh-rand-k0', guarded) }
 end
 -- traceRand = {from, to}: every call of the game's rand while the last hash is in [from, to], with its caller (and the
 -- caller's caller through randomLimit's frame)
