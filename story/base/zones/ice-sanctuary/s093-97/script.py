@@ -18,6 +18,7 @@ def enter():    # section 254
     call(Routine.spawn_angemon_pedestal)
     if angemon_pedestal_raised:
         call(Routine.raise_angemon_pedestal)
+        raw.set_rect_impassable(0, 47, 26, 6, 5)    # the pedestal slid 500 back (z 1500 -> 2000): block its new rear
 
 @sanctuary.on_step(0)
 def step0():    # section 51
@@ -45,6 +46,7 @@ def step1():    # section 52
         tamer.face(partner)
         tamer.say(t52.u0)
         call(Routine.raise_angemon_pedestal)
+        raw.set_rect_impassable(0, 47, 26, 6, 5)
         wait(1000)
         tamer.say(t52.u1)
         angemon_pedestal_raised.set()
