@@ -15,12 +15,46 @@ typedef struct {
   const char *version;   /* the player's version (the server's version gate) */
   const char *ca_file;   /* NULL: the built-in roots */
   uint8_t key[16];       /* the install key (on_load_key) */
-  /* Until the game has its own room screens: NULL none; "new" creates a room and starts the match when it is full;
-   * anything else is a room code to join. Done once per program run (after a reconnect the server puts the player
-   * back in its match by the key). */
+  /* For tests and the command line (the room screens use the commands below): NULL none; "new" creates a room and
+   * starts the match when it is full; anything else is a room code to join. Done once per program run (after a
+   * reconnect the server puts the player back in its match by the key). */
   const char *room;
+  /* with room "new": the fight sent in TStartMatch when the room is full (ON_ARENA_LEN bytes, an arena of
+   * online_arenas.h), or NULL for a test match with no game */
+  const uint8_t *arena;
   void (*log)(const char *line);   /* NULL: none. Called from the network thread. */
 } OnConfig;
+
+#define ON_ARENA_LEN 86   /* the fight in TStartMatch: screen, the arena's half sizes, two 40-byte fighters */
+
+/* What the room screens show (on_status). phase: */
+enum { ON_NONE,        /* in no room */
+       ON_ROOM,        /* in a room, no match yet */
+       ON_STARTING,    /* this player asked for the start (TStartMatch sent), no answer yet */
+       ON_MATCH,       /* TMatchStart came: the fight is armed in the game (walk into the arena's wild Digimon) */
+       ON_ENDED };     /* TResult came (winner, reason); still in the room: another match can start */
+typedef struct {
+  int linked, rejected, connects;
+  char my_id[24];               /* the public id from TWelcome ("" before) */
+  char code[8];                 /* the room ("" none) */
+  int members, owner;           /* owner: this player is the room's first member (only it starts a match) */
+  char ids[2][24];              /* the members' ids, in fighter order */
+  int phase, me;                /* me: this player's fighter (TMatchStart), -1 before one */
+  int winner, reason;           /* the last TResult: winner 0/1 (255 a draw), reason (proto Reason*) */
+  int results;                  /* TResults so far (a new one shows the result) */
+  int error;                    /* the last TError's code (0 none) and its text */
+  char error_text[64];
+  int errors;                   /* TErrors so far */
+  int has_arena;                /* the last TMatchStart carried a fight: these bytes (online_arenas.h names it) */
+  uint8_t arena[ON_ARENA_LEN];
+} OnStatus;
+void on_status(OnNet *n, OnStatus *st);
+/* The room commands (main thread): each queues one frame for the server while the link is up (1), else 0. */
+int on_create_room(OnNet *n);
+int on_join_room(OnNet *n, const char *code);
+int on_leave_room(OnNet *n);
+int on_start_match(OnNet *n, const uint8_t *arena /* ON_ARENA_LEN bytes, or NULL */);
+int on_surrender(OnNet *n);
 
 OnNet *on_start(const OnConfig *cfg);   /* starts the network thread (copies cfg) */
 void on_stop(OnNet *n);                 /* closes the connection ("going away") and joins the thread */

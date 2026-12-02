@@ -141,6 +141,8 @@ static struct { int id; const char *s; } words[] = {
   {T_QUICK_SAVES, "QUICK SAVES"}, {T_LOAD, "LOAD"}, {T_SAVE, "SAVE"}, {T_DELETE, "DELETE"}, {T_YES, "YES"}, {T_NO, "NO"},
   {T_VOLUME, "VOLUME"}, {T_MUTE, "MUTE"}, {T_PERCENT, "PERCENT"}, {T_V25, "25"}, {T_V50, "50"}, {T_V75, "75"}, {T_V100, "100"},
   {T_AUTO_PAUSE, "AUTO PAUSE"}, {T_AUTO_RESOLUTION, "AUTO RESOLUTION"}, {T_SCREENSHOT, "SCREENSHOT"}, {T_DIAGNOSTICS, "DIAGNOSTICS"},
+  {T_ONLINE, "ONLINE"}, {T_NEW_ROOM, "NEW ROOM"}, {T_JOIN_ROOM, "JOIN ROOM"}, {T_START, "START"}, {T_LEAVE, "LEAVE ROOM"},
+  {T_SURRENDER, "SURRENDER"}, {T_PLUS, "+"}, {T_JOIN, "JOIN"},
   {T_GAME_SPEED, LABEL_GAME_SPEED}, {T_X1, "X1"}, {T_X2, "X2"}, {T_X4, "X4"}, {T_NORMAL, "NORMAL"}, {T_FAST, "FAST"}, {T_FASTER, "FASTER"},
 };
 static float word_w[I_COUNT];   /* the letters' width in atlas pixels */
@@ -984,6 +986,7 @@ void overlay_draw(int ww, int wh) {
   }
   if (remap_step < 0 && !menu_open) {
     draw_fps(ww, wh);
+    menu_draw_online_line(ww, wh);
   }
   if (overlay_paused && !menu_open) {   /* AUTO PAUSE: the picture dimmed, and the word */
     float s = (float)(ww < wh ? ww : wh);

@@ -3,7 +3,7 @@
  * docs/player.md describes the bundle and the controls.
  *
  *   horizon-play [--fullscreen] [--scale N] [--core PATH] [--system DIR] [--saves DIR]
- *                [--online URL [--online-room new|CODE] [--online-ca FILE]] DISC.cue
+ *                [--online URL [--online-room new|CODE] [--online-arena NAME] [--online-ca FILE]] DISC.cue
  *
  * SDL2 and OpenGL (desktop 3.3 core, or OpenGL ES 3 on Android). MIT, like the rest of Horizon's code; the core it
  * loads is GPL-3 and ships as its own library next to this program.
@@ -40,6 +40,7 @@
 #include "update.h"   /* the quick saves use its file helpers on every platform */
 #include "online_net.h"
 #include "online_ws.h"
+#include "online_arenas.h"
 #include <time.h>
 #ifdef __ANDROID__
 #include <jni.h>
@@ -158,12 +159,13 @@ static char system_dir[1100], save_dir[1100];
  * server this build was made for, HORIZON_ONLINE_URL). Then the network thread runs and the game's mailbox at
  * 0x80700000 is pumped every console frame (online_net.h). */
 static OnNet *online;
-static char online_url[512], online_room[16], online_ca[1100];
+static char online_url[512], online_room[16], online_ca[1100], online_arena_name[32];
 static void online_log(const char *line) { SDL_Log("%s", line); }   /* (SDL_Log is safe from another thread) */
 static void online_option(const char *k, const char *v) {
   if (!strcmp(k, "online")) snprintf(online_url, sizeof online_url, "%s", v);
   else if (!strcmp(k, "online_room")) snprintf(online_room, sizeof online_room, "%s", v);
   else if (!strcmp(k, "online_ca")) snprintf(online_ca, sizeof online_ca, "%s", v);
+  else if (!strcmp(k, "online_arena")) snprintf(online_arena_name, sizeof online_arena_name, "%s", v);
 }
 static struct retro_hw_render_callback hw;
 static bool hw_requested;
@@ -1745,6 +1747,31 @@ static void qs_script_tick(int frame) {
     }
     else if (!strcmp(op, "mailbox")) { uint32_t *mb = qs_mailbox(); SDL_Log("script: mailbox %s at %08x save image %08x, rolling copy %s, words %u %u, pending %d wait %u since %u", mb ? "found" : "NOT found", mb ? 0x80000000u + qs_mb_off : 0, mb ? mb[3] : 0, qs_last_blob_ok ? "yes" : "no", mb ? mb[1] : 0, mb ? mb[2] : 0, qs_roll_pending, qs_roll_wait, qs_roll_since); }
     else if (!strcmp(op, "shot")) snprintf(qs_shot, sizeof qs_shot, "%s", arg);
+    else if (!strcmp(op, "menu") && !strcmp(arg, "online")) { menu_set_quicksaves(qs_allowed()); menu_show_online(); }   /* the menu, ONLINE lit */
+    else if (!strcmp(op, "type")) {   /* letters on the room code screen; @FILE: the first line of that file */
+      char code[16] = "";
+      if (arg[0] == '@') { FILE *f = fopen(arg + 1, "r"); if (f) { if (!fgets(code, sizeof code, f)) code[0] = 0; fclose(f); } }
+      else snprintf(code, sizeof code, "%.15s", arg);
+      SDL_Log("script: type %s", code);
+      menu_type(code);
+    }
+    else if (!strcmp(op, "until") && online) {   /* members=N, phase=N (ON_), results=N or code: waits (60 s at most) */
+      char key[16] = ""; int want = 0; sscanf(arg, "%15[a-z]=%d", key, &want);
+      Uint32 t0 = SDL_GetTicks(); OnStatus st;
+      for (;;) {
+        on_status(online, &st);
+        int have = !strcmp(key, "members") ? st.members : !strcmp(key, "phase") ? st.phase : !strcmp(key, "results") ? st.results : -1;
+        if (!strcmp(key, "code") ? st.code[0] != 0 : have >= want) break;
+        if (SDL_GetTicks() - t0 > 60000) { SDL_Log("script: until %s: not reached", arg); break; }
+        SDL_Delay(20);
+      }
+      SDL_Log("script: until %s after %u ms", arg, SDL_GetTicks() - t0);
+    }
+    else if (!strcmp(op, "sleep")) SDL_Delay((Uint32)atoi(arg));   /* (tests: lets another player's script go on) */
+    else if (!strcmp(op, "codeout") && online) {   /* the room's code into a file (another test player types it) */
+      OnStatus st; on_status(online, &st);
+      FILE *f = fopen(arg, "w"); if (f) { fprintf(f, "%s\n", st.code); fclose(f); }
+    }
   }
 }
 
@@ -1873,6 +1900,7 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--online") && i + 1 < argc) online_option("online", argv[++i]);
     else if (!strcmp(argv[i], "--online-room") && i + 1 < argc) online_option("online_room", argv[++i]);
     else if (!strcmp(argv[i], "--online-ca") && i + 1 < argc) online_option("online_ca", argv[++i]);
+    else if (!strcmp(argv[i], "--online-arena") && i + 1 < argc) online_option("online_arena", argv[++i]);
     else if (!strcmp(argv[i], "--screenshot") && i + 1 < argc) screenshot_path = argv[++i];
     else if (!strcmp(argv[i], "--frames") && i + 1 < argc) run_frames = atoi(argv[++i]);
     else if (!strcmp(argv[i], "--press") && i + 1 < argc) press_script = argv[++i];
@@ -2134,10 +2162,15 @@ int main(int argc, char **argv) {
     OnConfig oc = {0};
     oc.url = online_url; oc.version = HORIZON_VERSION; oc.ca_file = online_ca[0] ? online_ca : NULL;
     oc.room = online_room[0] ? online_room : NULL; oc.log = online_log;
+    int ai = online_arena_name[0] ? online_arena_find(online_arena_name) : 0;   /* (the room screens' first arena) */
+    if (ai < 0) { SDL_Log("online: no arena %s; the first one is used", online_arena_name); ai = 0; }
+    menu_on_arena = ai;
+    oc.arena = online_arena_name[0] ? online_arenas[ai].bytes : NULL;   /* --online-room new starts this fight */
     if (on_load_key(save_dir, oc.key)) SDL_Log("online: the install key could not be kept in the data folder; online is off");
     else if (!strncmp(online_url, "wss:", 4) && !ows_has_tls()) SDL_Log("online: this build has no TLS for %s; online is off", online_url);
     else {
       online = on_start(&oc);
+      menu_set_online(online != NULL);
       SDL_Log("online: %s (room: %s)", online ? online_url : "the network thread could not start", online_room[0] ? online_room : "none");
     }
     memset(oc.key, 0, sizeof oc.key);
@@ -2220,6 +2253,7 @@ int main(int argc, char **argv) {
       if (setup_from_menu && remap_step < 0) { setup_from_menu = false; menu_show_pad(); }
     }
     if ((controls_menu_asked || overlay_menu_tapped) && !menu_open && remap_step < 0) { menu_set_quicksaves(qs_allowed()); menu_show(); }
+    if (online) { OnStatus ost; on_status(online, &ost); menu_online_status(&ost, online_in_fight()); }
     /* a joystick SDL does not know, not set up before: its buttons are asked for at once (after the first start's
      * question), since its SELECT and START may not be where the menu expects them */
     if (controls_setup_wanted && !menu_open && remap_step < 0 && run_frames < 0 && !press_script) {
@@ -2274,6 +2308,11 @@ int main(int argc, char **argv) {
         }
         else if (a == MENU_EXPORT || a == MENU_IMPORT) card_action(a);
         else if (a == MENU_QS_OPEN) qs_refresh_menu();
+        else if (a == MENU_ON_CREATE) SDL_Log("online: new room (%s) -> %d", online_arenas[menu_on_arena].name, on_create_room(online));
+        else if (a == MENU_ON_JOIN) SDL_Log("online: join %s -> %d", menu_on_code, on_join_room(online, menu_on_code));
+        else if (a == MENU_ON_START) SDL_Log("online: start (%s) -> %d", online_arenas[menu_on_arena].name, on_start_match(online, online_arenas[menu_on_arena].bytes));
+        else if (a == MENU_ON_LEAVE) SDL_Log("online: leave -> %d", on_leave_room(online));
+        else if (a == MENU_ON_SURRENDER) SDL_Log("online: surrender -> %d", on_surrender(online));
         else if (a == MENU_QS_SAVE) { int r = qs_do_save(menu_qs_slot); qs_refresh_menu(); menu_qs_result(r); }
         else if (a == MENU_QS_LOAD) { int r = qs_do_load(menu_qs_slot); qs_refresh_menu(); menu_qs_result(r); }
         else if (a == MENU_QS_DELETE) { qs_delete(menu_qs_slot); qs_refresh_menu(); menu_qs_result(QR_DELETED); }

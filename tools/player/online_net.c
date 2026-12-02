@@ -31,7 +31,7 @@ static void on_sleep(int ms) { usleep((useconds_t)ms * 1000); }
 #endif
 
 /* protocol (server/online/proto/proto.go) */
-enum { P_VERSION = 1, T_HELLO = 1, T_CREATE = 2, T_JOIN = 3, T_START = 5,
+enum { P_VERSION = 1, T_HELLO = 1, T_CREATE = 2, T_JOIN = 3, T_LEAVE = 4, T_START = 5, T_SURRENDER = 8,
        T_WELCOME = 64, T_REJECT = 65, T_CREATED = 66, T_ROOMSTATE = 67, T_ERROR = 68, T_LEFT = 69,
        T_MATCHSTART = 70, T_RESULT = 73 };
 
@@ -48,6 +48,9 @@ struct OnNet {
   volatile int stop, kick;
   int linked, rejected, connects, members, creator, room_done, started;
   char code[8];
+  OnStatus st;      /* the room screens' view (under the mutex; linked, rejected, connects, code and members above) */
+  uint8_t arena[ON_ARENA_LEN];
+  int has_arena;
   Queue in, out;    /* in: server -> game (written by the thread); out: game -> server (written by the main thread) */
   OqTransport tr;
   uint8_t peeked[Q_FRAME];
@@ -109,7 +112,12 @@ static void look(OnNet *n, OwsConn *c, const uint8_t *f, int len) {
   switch (f[1]) {
   case T_WELCOME:
     get_str(b, bn, &o, s, sizeof s);
-    mx_lock(&n->mu); n->linked = 1; mx_unlock(&n->mu);
+    mx_lock(&n->mu);
+    n->linked = 1; snprintf(n->st.my_id, sizeof n->st.my_id, "%.23s", s);
+    if (n->st.phase != ON_MATCH) {   /* a new connection is in no room, unless the server puts it back in its match */
+      n->code[0] = 0; n->members = 0; n->st.phase = ON_NONE; n->st.owner = 0; memset(n->st.ids, 0, sizeof n->st.ids);
+    }
+    mx_unlock(&n->mu);
     logf_(n, "online: connected as %s", s);   /* the public id, not the key */
     if (!n->room_done && n->room_arg[0]) {
       n->room_done = 1;
@@ -124,24 +132,58 @@ static void look(OnNet *n, OwsConn *c, const uint8_t *f, int len) {
     n->stop = 1;
     break;
   case T_CREATED:
-    if (!get_str(b, bn, &o, s, sizeof s)) { mx_lock(&n->mu); snprintf(n->code, sizeof n->code, "%.7s", s); mx_unlock(&n->mu); logf_(n, "online: room %s created", s); }
+    if (!get_str(b, bn, &o, s, sizeof s)) {
+      mx_lock(&n->mu); snprintf(n->code, sizeof n->code, "%.7s", s); n->st.phase = ON_ROOM; mx_unlock(&n->mu);
+      logf_(n, "online: room %s created", s);
+    }
     break;
   case T_ROOMSTATE:
     if (!get_str(b, bn, &o, s, sizeof s) && o < bn) {
-      int m = b[o];
-      mx_lock(&n->mu); snprintf(n->code, sizeof n->code, "%.7s", s); n->members = m; mx_unlock(&n->mu);
+      int m = b[o++];
+      char id[2][24] = {"", ""};
+      for (int i = 0; i < m && i < 2; i++) if (get_str(b, bn, &o, id[i], sizeof id[i])) break;
+      mx_lock(&n->mu);
+      snprintf(n->code, sizeof n->code, "%.7s", s); n->members = m;
+      memcpy(n->st.ids, id, sizeof id);
+      n->st.owner = n->st.my_id[0] && !strcmp(id[0], n->st.my_id);
+      if (n->st.phase == ON_NONE) n->st.phase = ON_ROOM;
+      mx_unlock(&n->mu);
       logf_(n, "online: room %s has %d", s, m);
-      if (n->creator && m >= 2 && !n->started) { n->started = 1; send_simple(c, T_START, 4, NULL); }
+      if (n->creator && m >= 2 && !n->started) {
+        n->started = 1;
+        uint8_t fb[4 + ON_ARENA_LEN]; size_t fo = frame(fb, T_START, 4);
+        if (n->has_arena) { memcpy(fb + fo, n->arena, ON_ARENA_LEN); fo += ON_ARENA_LEN; }
+        ows_send(c, fb, fo);
+      }
     }
     break;
   case T_ERROR:
-    if (bn >= 1) { o = 1; get_str(b, bn, &o, s, sizeof s); logf_(n, "online: server error %d: %s", b[0], s); }
+    if (bn >= 1) {
+      o = 1; get_str(b, bn, &o, s, sizeof s); logf_(n, "online: server error %d: %s", b[0], s);
+      mx_lock(&n->mu);
+      n->st.error = b[0]; snprintf(n->st.error_text, sizeof n->st.error_text, "%s", s); n->st.errors++;
+      if (n->st.phase == ON_STARTING) n->st.phase = ON_ROOM;   /* the start was refused */
+      mx_unlock(&n->mu);
+    }
     break;
   case T_LEFT:
-    mx_lock(&n->mu); n->code[0] = 0; n->members = 0; mx_unlock(&n->mu);
+    mx_lock(&n->mu); n->code[0] = 0; n->members = 0; n->st.phase = ON_NONE; n->st.owner = 0; memset(n->st.ids, 0, sizeof n->st.ids); mx_unlock(&n->mu);
     break;
-  case T_MATCHSTART: logf_(n, "online: match start"); break;
-  case T_RESULT: if (bn >= 2) logf_(n, "online: result, winner %d, reason %d", b[0], b[1]); break;   /* one match per run until the game has room screens */
+  case T_MATCHSTART:
+    logf_(n, "online: match start");
+    if (bn >= 1) {
+      mx_lock(&n->mu); n->st.me = b[0]; n->st.phase = ON_MATCH;
+      n->st.has_arena = bn >= 11 + ON_ARENA_LEN;   /* (me, fighters, tps, seed, limit, then the fight) */
+      if (n->st.has_arena) memcpy(n->st.arena, b + 11, ON_ARENA_LEN);
+      mx_unlock(&n->mu);
+    }
+    break;
+  case T_RESULT:
+    if (bn >= 2) {
+      logf_(n, "online: result, winner %d, reason %d", b[0], b[1]);
+      mx_lock(&n->mu); n->st.winner = b[0]; n->st.reason = b[1]; n->st.results++; n->st.phase = ON_ENDED; mx_unlock(&n->mu);
+    }
+    break;
   }
 }
 
@@ -222,6 +264,9 @@ OnNet *on_start(const OnConfig *cfg) {
   snprintf(n->ca, sizeof n->ca, "%s", cfg->ca_file ? cfg->ca_file : "");
   snprintf(n->room_arg, sizeof n->room_arg, "%s", cfg->room ? cfg->room : "");
   n->cfg.url = n->url; n->cfg.version = n->version; n->cfg.ca_file = n->ca; n->cfg.room = n->room_arg;
+  if (cfg->arena) { memcpy(n->arena, cfg->arena, ON_ARENA_LEN); n->has_arena = 1; }
+  n->cfg.arena = NULL;
+  n->st.me = -1;
   n->tr.user = n; n->tr.send = tr_send; n->tr.peek = tr_peek; n->tr.drop = tr_drop;
   mx_init(&n->mu);
 #ifdef _WIN32
@@ -254,6 +299,43 @@ void on_room(OnNet *n, char code[8], int *members) {
 }
 const OqTransport *on_transport(OnNet *n) { return &n->tr; }
 void on_reconnect(OnNet *n) { if (n) n->kick = 1; }
+
+void on_status(OnNet *n, OnStatus *st) {
+  memset(st, 0, sizeof *st); st->me = -1;
+  if (!n) return;
+  mx_lock(&n->mu);
+  *st = n->st;
+  st->linked = n->linked; st->rejected = n->rejected; st->connects = n->connects; st->members = n->members;
+  memcpy(st->code, n->code, sizeof st->code);
+  mx_unlock(&n->mu);
+}
+
+/* a room command: one frame into the queue to the server (the network thread sends it in order with the game's) */
+static int command(OnNet *n, uint8_t type, const void *body, size_t len, int as_str) {
+  if (!on_linked(n)) return 0;
+  uint8_t b[Q_FRAME]; size_t o = frame(b, type, (uint16_t)(10 + type));
+  if (as_str) o = put_bytes(b, o, body, len);
+  else if (len) { memcpy(b + o, body, len); o += len; }
+  return q_put(n, &n->out, b, (uint32_t)o);
+}
+int on_create_room(OnNet *n) {
+  int ok = command(n, T_CREATE, NULL, 0, 0);
+  if (ok) { mx_lock(&n->mu); n->st.error = 0; n->st.me = -1; mx_unlock(&n->mu); }
+  return ok;
+}
+int on_join_room(OnNet *n, const char *code) {
+  if (!code || !code[0] || strlen(code) > 7) return 0;
+  int ok = command(n, T_JOIN, code, strlen(code), 1);
+  if (ok) { mx_lock(&n->mu); n->st.error = 0; n->st.me = -1; mx_unlock(&n->mu); }
+  return ok;
+}
+int on_leave_room(OnNet *n) { return command(n, T_LEAVE, NULL, 0, 0); }
+int on_start_match(OnNet *n, const uint8_t *arena) {
+  int ok = command(n, T_START, arena, arena ? ON_ARENA_LEN : 0, 0);
+  if (ok) { mx_lock(&n->mu); n->st.error = 0; n->st.phase = ON_STARTING; mx_unlock(&n->mu); }
+  return ok;
+}
+int on_surrender(OnNet *n) { return command(n, T_SURRENDER, NULL, 0, 0); }
 
 void on_mailbox_reset(uint8_t *ram, size_t ram_size) {
   OnlineMailbox *mb = oq_at(ram, ram_size);
