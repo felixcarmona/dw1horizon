@@ -572,19 +572,18 @@ bool touch_shown, overlay_menu_tapped;
 static struct { SDL_FingerID id; float x, y; bool down; } fingers[10];
 static uint16_t touch_now;
 
-typedef struct { int icon, id; float x, y, w, h; bool hidden; } Control;   /* centre and size, in pixels */
+typedef struct { int icon, id; float x, y, w, h; } Control;   /* centre and size, in pixels */
 static Control controls[16];
 static int ncontrols;
 static float dpad_x, dpad_y, dpad_r, unit;
-static bool dpad_hidden;
 
 int overlay_touch_size = 100, overlay_touch_alpha = 75;
 
 /* the layout the player chose (EDIT LAYOUT): for each shape of window (landscape, portrait) and each control (0..9 the
  * buttons in controls[] order, 10 the D-pad) where it sits (a fraction of the window, once moved), its own size
- * (a multiplier; 0 is 1) and whether it is hidden. BUTTON SIZE scales every size and moves nothing. */
+ * (a multiplier; 0 is 1). BUTTON SIZE scales every size and moves nothing. */
 #define NITEMS 11
-typedef struct { bool set, hidden; float x, y, scale; } Item;
+typedef struct { bool set; float x, y, scale; } Item;
 static Item items[2][NITEMS];
 bool overlay_edit, overlay_edit_ended;
 static int sel = -1;
@@ -614,17 +613,17 @@ static void layout(int ww, int wh) {
   Item *it = items[ww < wh];
   for (int i = 0; i < NITEMS - 1; i++) {
     float k = item_scale(&it[i]);
-    controls[i].w *= k; controls[i].h *= k; controls[i].hidden = it[i].hidden;
+    controls[i].w *= k; controls[i].h *= k;
     if (it[i].set) { controls[i].x = it[i].x * ww; controls[i].y = it[i].y * wh; }
   }
-  dpad_r *= item_scale(&it[10]); dpad_hidden = it[10].hidden;
+  dpad_r *= item_scale(&it[10]);
   if (it[10].set) { dpad_x = it[10].x * ww; dpad_y = it[10].y * wh; }
 }
 
 static uint16_t bits_at(float x, float y) {
   uint16_t bits = 0;
   float dx = x - dpad_x, dy = y - dpad_y, d = hypotf(dx, dy);
-  if (!dpad_hidden && d < dpad_r * 1.5f && d > dpad_r * 0.15f) {   /* eight ways: 45-degree sectors around each axis */
+  if (d < dpad_r * 1.5f && d > dpad_r * 0.15f) {   /* eight ways: 45-degree sectors around each axis */
     float a = atan2f(dy, dx) * 180 / 3.1415927f;
     if (a > -67.5f && a < 67.5f) bits |= 1u << RETRO_DEVICE_ID_JOYPAD_RIGHT;
     if (a > 112.5f || a < -112.5f) bits |= 1u << RETRO_DEVICE_ID_JOYPAD_LEFT;
@@ -636,7 +635,6 @@ static uint16_t bits_at(float x, float y) {
   int best = -1; float best_d = 1e9f;
   for (int i = 0; i < ncontrols; i++) {
     Control *c = &controls[i];
-    if (c->hidden) continue;
     float ex = fmaxf(fabsf(x - c->x) - c->w / 2, 0), ey = fmaxf(fabsf(y - c->y) - c->h / 2, 0), e = hypotf(ex, ey);
     float reach = c->icon <= I_SQUARE ? 0.02f * unit : 0.025f * unit;
     if (e <= reach && hypotf(x - c->x, y - c->y) < best_d) { best = i; best_d = hypotf(x - c->x, y - c->y); }
@@ -660,8 +658,8 @@ static float mouse_shown(void) {
 }
 
 /* ---- EDIT LAYOUT: drag a control to move it; the buttons in the middle change the chosen one ---- */
-enum { TB_SMALLER, TB_BIGGER, TB_HIDE, TB_SPLIT, TB_RESET, TB_DONE, TB_COUNT };
-/* controls that move, grow and hide together until SPLIT: the four face buttons, L2 and L1, R2 and R1 */
+enum { TB_SMALLER, TB_BIGGER, TB_SPLIT, TB_RESET, TB_DONE, TB_COUNT };
+/* controls that move and grow together until SPLIT: the four face buttons, L2 and L1, R2 and R1 */
 #define NGROUPS 3
 static const int group_first[NGROUPS] = {0, 4, 6}, group_len[NGROUPS] = {4, 2, 2};
 static bool split[2][NGROUPS];
@@ -678,7 +676,7 @@ static SDL_FingerID drag_id;
 static float drag_dx, drag_dy;
 
 static void toolbar_box(int k, int ww, int wh, float *cx, float *cy, float *w, float *h) {
-  *cx = ww / 2.0f + (k - (TB_COUNT - 1) / 2.0f) * 0.16f * unit; *cy = wh * 0.52f; *w = 0.148f * unit; *h = 0.12f * unit;
+  *cx = ww / 2.0f + (k - (TB_COUNT - 1) / 2.0f) * 0.175f * unit; *cy = wh * 0.52f; *w = 0.16f * unit; *h = 0.12f * unit;
 }
 
 static void item_box(int i, float *x, float *y, float *w, float *h) {   /* item i's centre and size now */
@@ -713,7 +711,6 @@ static void edit_event(const SDL_Event *e, int ww, int wh) {
       int o = ww < wh, m[4], n = sel >= 0 ? members(sel, o, m) : 0;
       if (k == TB_DONE) overlay_edit_stop();
       else if (k == TB_RESET) { memset(its, 0, sizeof items[0]); memset(split[o], 0, sizeof split[o]); sel = -1; }
-      else if (sel >= 0 && k == TB_HIDE) { bool v = !its[sel].hidden; for (int j = 0; j < n; j++) its[m[j]].hidden = v; }
       else if (sel >= 0 && k == TB_SPLIT) { int g = group_of(sel); if (g >= 0) split[o][g] = !split[o][g]; }
       else if (sel >= 0 && k <= TB_BIGGER) {   /* smaller, bigger: a group grows around its middle, spacing included */
         float f0 = item_scale(&its[sel]), f1 = fminf(2.0f, fmaxf(0.5f, f0 + (k == TB_BIGGER ? 0.1f : -0.1f))), r = f1 / f0;
@@ -760,18 +757,18 @@ void overlay_layout_save(FILE *f) {
   for (int o = 0; o < 2; o++)
     for (int i = 0; i < NITEMS; i++) {
       const Item *it = &items[o][i];
-      if (!it->set && !it->hidden && it->scale <= 0) continue;
-      fprintf(f, "touch_item %d %d %d %.4f %.4f %.3f %d\n", o, i, it->set, it->x, it->y, item_scale(it), it->hidden);
+      if (!it->set && it->scale <= 0) continue;
+      fprintf(f, "touch_item %d %d %d %.4f %.4f %.3f\n", o, i, it->set, it->x, it->y, item_scale(it));
     }
   for (int o = 0; o < 2; o++)
     for (int g = 0; g < NGROUPS; g++) if (split[o][g]) fprintf(f, "touch_split %d %d\n", o, g);
 }
 void overlay_layout_load(const char *line) {
-  int o, i, set, hidden; float x, y, k;
+  int o, i, set; float x, y, k;
   if (sscanf(line, "touch_split %d %d", &o, &i) == 2) { if (o >= 0 && o <= 1 && i >= 0 && i < NGROUPS) split[o][i] = true; return; }
-  if (sscanf(line, "touch_item %d %d %d %f %f %f %d", &o, &i, &set, &x, &y, &k, &hidden) != 7) return;
+  if (sscanf(line, "touch_item %d %d %d %f %f %f", &o, &i, &set, &x, &y, &k) != 6) return;
   if (o < 0 || o > 1 || i < 0 || i >= NITEMS || x < 0 || x > 1 || y < 0 || y > 1 || k < 0.5f || k > 2.0f) return;
-  items[o][i] = (Item){set != 0, hidden != 0, x, y, k};
+  items[o][i] = (Item){set != 0, x, y, k};
 }
 
 #define MOUSE_FINGER ((SDL_FingerID)-0x4d4f5553)   /* the left mouse button, played as one more finger */
@@ -1315,19 +1312,17 @@ void overlay_draw(int ww, int wh) {
         quad(I_GLOW, x, y, w * 1.7f, h * 1.7f, 1, 0.7f, ww, wh);
       }
     }
-    float da = dpad_hidden ? (overlay_edit ? 0.25f : 0) : a;
     for (int k = 0; k < 4; k++)   /* a lit dot on a pressed arm */
       if (on & (1u << dirs[k])) {
         float ang = k * 1.5707963f;
         quad(I_DOT, dpad_x + cosf(ang) * d * 0.31f, dpad_y + sinf(ang) * d * 0.31f, d * 0.3f, d * 0.3f, 1, 0.6f, ww, wh);
       }
-    if (da > 0) quad(I_DPAD, dpad_x, dpad_y, d, d, 1, da, ww, wh);   /* over the lit arms */
+    quad(I_DPAD, dpad_x, dpad_y, d, d, 1, a, ww, wh);   /* over the lit arms */
     for (int i = 0; i < ncontrols; i++) {
       Control *c = &controls[i];
-      if (c->hidden && !overlay_edit) continue;
       bool pressed = on & (1u << c->id);
       float grow = pressed ? 0.92f : 1;
-      quad(c->icon, c->x, c->y, c->w * grow, c->h * grow, pressed ? 1.6f : 1, pressed ? 1 : c->hidden ? 0.25f : a, ww, wh);
+      quad(c->icon, c->x, c->y, c->w * grow, c->h * grow, pressed ? 1.6f : 1, pressed ? 1 : a, ww, wh);
     }
     if (overlay_edit) {
       float x0, y0, w0, h0;
@@ -1340,8 +1335,7 @@ void overlay_draw(int ww, int wh) {
         float al = off ? 0.4f : 1;
         if (k == TB_SMALLER) overlay_string("-", cx, cy, 0.06f * unit, w, 1.2f, al);
         else if (k == TB_BIGGER) overlay_string("+", cx, cy, 0.06f * unit, w, 1.2f, al);
-        else overlay_text(k == TB_HIDE ? (sel >= 0 && items[ww < wh][sel].hidden ? T_SHOW : T_HIDE)
-                          : k == TB_SPLIT ? (sel >= 0 && group_of(sel) >= 0 && split[ww < wh][group_of(sel)] ? T_JOIN : T_SPLIT)
+        else overlay_text(k == TB_SPLIT ? (sel >= 0 && group_of(sel) >= 0 && split[ww < wh][group_of(sel)] ? T_JOIN : T_SPLIT)
                           : k == TB_RESET ? T_RESET : T_DONE,
                           cx, cy, 0.03f * unit, w * 0.92f, 1.1f, al);
       }

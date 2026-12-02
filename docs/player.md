@@ -128,11 +128,11 @@ or the pad's arrows with Cross, Circle or START choose, Triangle (or Escape) goe
   at start. Where there is a touch screen, two more cards set the touch pad: **Button size** (SMALL 75 %, MEDIUM 100 %,
   LARGE 115 %, HUGE 130 %; sizes change, no control moves) and **Opacity** (FAINT 25 %, LIGHT 50 %, SOLID 75 %, FULL
   100 %). They go to `settings.txt` too (`touch_size P`, `touch_opacity P`). A third card, **Edit layout**, dims the
-  game and lets controls be dragged anywhere, made smaller or bigger (50 % to 200 %, `-` / `+`) or hidden. The four
-  face buttons, L2 with L1 and R2 with R1 move, grow and hide together; SPLIT frees each one of a group (JOIN groups
+  game and lets controls be dragged anywhere, made smaller or bigger (50 % to 200 %, `-` / `+`). The four
+  face buttons, L2 with L1 and R2 with R1 move and grow together; SPLIT frees each one of a group (JOIN groups
   it again). RESET
   puts the chosen window shape's controls back, DONE (or Escape) returns to the menu. Landscape and portrait keep
-  separate layouts (`touch_item SHAPE CONTROL SET X Y SCALE HIDDEN`, one line per changed control, `touch_split SHAPE GROUP` per split group; `--edit-layout`
+  separate layouts (`touch_item SHAPE CONTROL SET X Y SCALE`, one line per changed control, `touch_split SHAPE GROUP` per split group; `--edit-layout`
   opens it at start, for tests). The menu button never moves.
   **Auto update** (where the update is offered, last card): YES (the default) or NO, kept as `auto_update 0|1` in
   `settings.txt`; see "Auto update" below.
