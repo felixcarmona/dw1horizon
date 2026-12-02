@@ -627,6 +627,95 @@ holds an online fight at x1, as the item menu does; the server sets the pace any
 - **Remote fighter's movement**: online fighter 1 only picks techniques; its approach is what the queued move does.
   With no orders it stands, and a fight between two passive players does not end: the server's time limit must end it.
 - Horizon Play: write the header at 0x700000, set and clear the host-link flag, run `oq_pump` against the real
-  WebSocket transport (still not built, see Phase 1).
+  WebSocket transport: done, see "Phase 1 player link" below.
 - Not tried: the tick rate. The game ran 20 ticks a second at x1 (3 refreshes a tick); the server's `tps` is read but
-  not used by the game.
+  not used by the game. (The server honours `-tps` end to end since 2026-12-02: its clock, `TMatchStart`, the
+  disconnect grace and the time limit in ticks; measured at 10 and 50 ticks a second.)
+
+## Phase 1, 3, 4 and 5 results: the player's link, the server, load (2026-12-02)
+
+### Protocol changes
+
+- `TMatchStart` body: fighter index (u8), fighters (u8), ticks per second (u8), seed (u32), and **at the end** the
+  time limit in ticks (u32, 0 none): 11 bytes. The game checks a frame length of at least 11 and reads the first 7
+  body bytes, which did not move, so it is not broken by the longer body. Documented in `server/online/proto/proto.go`.
+- On reconnect the server sends `TMatchStart` again and then the `TTick` frames of the last 256 ticks it kept, oldest
+  first; the game (and the test player) skip ticks they already ran. Before, a fighter that came back had a gap.
+- New error codes: 20 closed (kill switch or shutdown), 21 too many (the room cap).
+- Dev versions: `dev`, `DEV`, or any version with `-dev` is a test build, accepted with `-allow-dev` or with no
+  minimum version; a release server refuses them.
+
+### Phase 1 player link (Horizon Play)
+
+`tools/player/online_ws.c` (our own RFC 6455 client: handshake with the accept check, masked frames, fragments, ping
+and pong, close; plain sockets with Winsock on Windows; TLS 1.2/1.3 by mbedTLS 3.6.8, certificate always verified
+against ISRG Root X1/X2 or a given file), `online_net.c` (network thread, queues, hello with the install key in
+`online.key`, room create/join for tests, ping every 15 s, a dead link after 45 s silent, reconnect with backoff 1 s
+doubling to 30 s with jitter), wired in `horizon_play.c` (`--online URL`, `--online-room`, `--online-ca` or the same
+in `options.txt`; the mailbox header written and pumped every console frame; reset after reset, quick load and
+resume; no quick saves during an online fight). CMake fetches mbedTLS at a pinned hash (`HORIZON_ONLINE_TLS`, on).
+
+Measured here (Linux):
+- `test_online_net.c` against the real server, under ASan/UBSan, ws:// and wss:// (self-signed certificate; the
+  built-in roots refuse it, as they must): room created, joined by code, 200 ticks reach both players' mailboxes in
+  order, both end on the same hash, a deliberate wrong hash gets exactly one `TDesync`, B's connection dropped at tick
+  60 comes back with the same key and gets the ticks it missed (60 replayed ones skipped), `TResult` to both, the
+  server killed and started again: both reconnect by themselves under the same ids (5 welcomes, 2 ids).
+- Horizon Play itself built with the online code and mbedTLS (CMake, Release), and a BIOS-only run with
+  `--online ws://... --online-room new` connected, made a room and wrote `online.key`; the game was not run online
+  through the player (no disc build in this worktree).
+- Found by the test: the server's send queue per client was 64 frames, so the replay of a reconnect (up to 258 frames
+  at once) got the client dropped as slow. Now 400.
+
+Not run: Windows, macOS and Android builds (no cross compilers or NDK on this machine). The code paths are there
+(Winsock and `BCryptGenRandom`, `arc4random_buf`, pthreads or Win32 threads; the Android manifest already has
+INTERNET, the macOS app is not sandboxed so it needs no network entitlement).
+
+### Phase 3/5 server
+
+Done and covered by `go test -race ./...` (`server/server_test.go` is the conformance test): `-tps` end to end;
+a default time limit (`-time-limit 3m`); room codes that expire when idle (`-room-ttl`); caps on rooms, connections
+and connections per address (behind a proxy, the address from `-real-ip-header`); TLS with `-cert/-key` (tested with
+a self-signed certificate); graceful shutdown (matches finish within `-drain`, then "going away"); `/healthz`;
+`/metrics` (plain-text counters); a maintenance file as kill switch (no new rooms or matches, running ones finish);
+12 rooms in parallel, a slow client dropped, malformed frames, the version gate. `server/online/DEPLOY.md`: staging
+and production, systemd, nginx and Caddy.
+
+### Load (Phase 5)
+
+`server/online/cmd/online-load`: 200 matches (400 real WebSocket clients) at 20 ticks a second for 30 s, server in
+its own process, CPU and memory from /proc. One 16-core machine with the clients on it.
+
+| referee | server CPU | server memory | ticks delivered | longest gap between ticks (p99) |
+|---|---|---|---|---|
+| stand-in (hash checked by the clients, 0 desyncs) | 0.42 cores | 57 MB | 8005/s of 8000 | 62 ms |
+| real combat module, wazero, restarted at each KO | 11.1 cores | 690 MB | 7999/s of 8000 | 90 ms |
+
+Failed first, and fixed: the real module declares 2080 MB of memory (the game's addresses used as they are, from
+0x80000000). With wazero's allocator each fight's memory was a Go slice zeroed in full when reused: 1 match held
+2.1 GB, 10 matches 21 GB, and 200 matches reached 45 GB and the server died. `referee/mem_linux.go` gives each fight
+its own anonymous mapping (only written pages count, freed at the end): 200 matches 690 MB, and a fight's start went
+from about 1 s to 1.3 ms.
+
+Where the CPU goes (`go test -bench . ./referee/`): the state hash after each tick (FNV-1a over all 593 pages, 2.4 MB)
+is 2.1 ms of the 2.2 ms a tick costs; the tick itself is about 0.12 ms. A hash over the combat state only (as the
+game's `BTL_onlineHash`) would bring 200 matches to about one core; it has to be defined together with the game's.
+
+Also found: an arbitrary pad word (START among others) makes the module trap in its pause screen (integer divide by
+zero in `renderOverworldItem` from `handlePause`), which ends the match as a KO with no winner. The game masks START and
+TRIANGLE in the tamer's pad online; the server does not yet. The load test sends only directions and face buttons.
+
+### Still open
+
+- **Ready handshake.** The server sends ticks as soon as the match starts, while the game arms on `TMatchStart` and
+  runs ticks only once its next field battle begins, so the server's clock and the two games do not start together
+  (the game skips the stale ticks and the fight starts at whatever tick the server is at). A "ready"
+  message from each client (and the server's clock starting when both are ready) is needed before two real games can
+  play.
+- **Pads from clients are not masked** on the server (START traps the referee, above).
+- **Referee result**: `Winner()` is a draw until the module reports who is ahead; the module has one pad.
+- **Hash definitions differ**: the game hashes its combat state, the referee all of its memory; they must be one
+  definition (also the CPU fix above).
+- The game ignores `tps` and the time limit in `TMatchStart` (it runs 20 a second and has no clock of its own).
+- Room screens in the game: until then `--online-room new|CODE` stands in.
+- Windows, macOS and Android builds of the online code, and a real two-player match through Horizon Play.

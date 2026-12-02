@@ -337,6 +337,34 @@ button (`desktop.make`) that downloads the release's `Horizon-Play-Linux-x86_64.
 builds it. On Windows and Linux the Mac button writes `<disc>-Mac.zip` from the release's `Horizon-Play-macOS.zip`
 (`ditto --keepParent`); it cannot be signed there, so on the Mac the first open is right-click then Open.
 
+## Online
+
+Online battles (in development: docs/handoff/online-battles-plan.md; the server is `server/online/`). Off unless the
+player is given a server: `--online wss://HOST/ws` or `online=wss://HOST/ws` in `options.txt` (`online=default`: the
+server the build was made with, `-DHORIZON_ONLINE_URL=...`). Until the game has its own room screens,
+`--online-room new` (or `online_room=new`) creates a room and starts the match when a second player joins, and
+`--online-room CODE` joins one; `--online-ca FILE` (`online_ca=`) trusts another root (a test server's self-signed
+certificate).
+
+- `online_net.c` runs a network thread: one WebSocket connection (`online_ws.c`, our own RFC 6455 client over the
+  system's sockets, TLS by mbedTLS 3.6.8 fetched by CMake at a pinned hash; `-DHORIZON_ONLINE_TLS=OFF` builds
+  without, ws:// only). It says hello with the version and the install key, keeps the connection with a ping every
+  15 s, and reconnects with backoff (1 s doubling to 30 s, with jitter) under the same key, so the server puts the
+  player back in its match. A version the server refuses stops the tries until an update.
+- The install key: 16 random bytes in `online.key` in the data folder, made on first use. It is never logged and the
+  diagnostics zip does not take it; the server only shows a hash of it (the player's public id).
+- Every console frame the main thread writes the mailbox header at 0x80700000 when it is not there (magic HZON,
+  version 1; also after a reset, a quick load or a resumed snapshot) and moves frames between the game's rings and
+  the network thread's queues (`online_queue.c`); the host-link flag tells the game the connection is up. Nothing is
+  written to the game's memory with online off. Quick saves and loads are refused while the game says an online
+  fight is running.
+- Test: `tools/player/test_online_net.c` (its first comment has the commands) starts the server and plays a match
+  between two players' simulated mailboxes over ws://, and over wss:// with a self-signed certificate: room, join,
+  every tick in order, a deliberate wrong hash answered with a desync, one player's connection dropped mid-match and
+  resumed with the missed ticks, the server killed and started again with both players back under the same ids.
+  Linux only was run; the Windows (Winsock, BCryptGenRandom), macOS and Android paths compile from the same files but
+  were not built here.
+
 ## Licences
 
 See [THIRD-PARTY.md](../THIRD-PARTY.md). The core is GPL-3.0 and ships as its own library with its source linked in

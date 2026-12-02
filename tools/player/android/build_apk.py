@@ -178,6 +178,7 @@ def main():
                 os.path.join(os.path.dirname(os.path.abspath(a.openbios)), 'OpenBIOS-MIT.txt'),
                 'SDL2-zlib.txt': player_build.find(os.path.join(host, '_deps'), {'LICENSE.txt'}),
                 'zstd-BSD.txt': os.path.join(host, '_deps', 'zstd-src', 'LICENSE'),   # the updater's decoder
+                'mbedTLS-Apache-2.0.txt': os.path.join(host, '_deps', 'mbedtls-src', 'LICENSE'),   # online battles' TLS
                 'Horizon-MIT.txt': os.path.join(REPO, 'LICENSE')}
     for name, path in licences.items():
         if os.path.exists(path):

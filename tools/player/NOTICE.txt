@@ -10,6 +10,7 @@ Parts and licences (full texts in licenses/):
   Source: https://github.com/pcsx-redux/nugget (commit c51f16e6ca6eb074be9f6a47de9a797da94701d0, openbios/)
 - SDL2 2.32.10, zlib licence. Source: https://github.com/libsdl-org/SDL
 - zstd 1.5.7 (the decoder only), BSD licence: applies the update patches. Source: https://github.com/facebook/zstd
+- Mbed TLS 3.6.8, Apache-2.0: the secure connection of the online battles. Source: https://github.com/Mbed-TLS/mbedtls
 
 Controls
   Keyboard: arrows = D-pad, Z = Cross, X = Circle, A = Square, S = Triangle,
