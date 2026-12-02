@@ -69,6 +69,7 @@ struct OwsConn {
 #endif
   uint8_t *rbuf; size_t rlen, rcap;          /* bytes read, not yet parsed */
   uint8_t *msg; size_t mlen; int in_msg, msg_bin;   /* a fragmented message being put together */
+  uint64_t heard;                             /* when the last frame of any kind came (pongs too) */
 };
 
 /* ---- clock, random ---- */
@@ -466,6 +467,8 @@ static int take_frame(OwsConn *c, int *op, int *fin, uint8_t **pl, size_t *pn, s
   return 1;
 }
 
+uint64_t ows_heard_ms(const OwsConn *c) { return c->heard; }
+
 int ows_recv(OwsConn *c, uint8_t *buf, size_t cap, int timeout_ms) {
   uint64_t t0 = ows_now_ms();
   if (c->closed) return -1;
@@ -475,6 +478,7 @@ int ows_recv(OwsConn *c, uint8_t *buf, size_t cap, int timeout_ms) {
     if (r < 0) { send_frame(c, 8, (const uint8_t *)"\x03\xea", 2); c->sent_close = 1; c->closed = 1; return -1; }   /* 1002 */
     if (r == 1) {
       int ret = 0;
+      c->heard = ows_now_ms();
       if (op >= 8) {   /* control */
         if (!fin || pn > 125) { c->closed = 1; return -1; }
         if (op == 9) send_frame(c, 10, pl, pn);

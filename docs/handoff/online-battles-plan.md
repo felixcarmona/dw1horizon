@@ -858,6 +858,45 @@ the HUD patch, 0x8007c5e4 after it (+320 B), 0x8007c618 after the commands refac
 0x8007D0DC. The forest limit run on the rebuilt disc still ends on `300 5aa898bb`, and the 2 MB offline check
 (`online_battle.py offline`, a normal wild fight on a 2 MB console) passes: battle, won, free after.
 
+### 2.7 each player's view, live on the LAN, a handheld (2026-12-02)
+
+**The view follows the tamer.** `BTL_onlineBegin` moves the tamer onto the arena, but the field scroll stayed where
+the encounter happened, so in a live run both fighters were off screen. New patch (`Online battles: the scroll follows
+the tamer onto the arena`): `BTL_olScroll` projects the tamer's old and new places through `GsWSMATRIX` and moves the
+scroll by the difference, clamped as `modCamBattleStep` clamps it. The battle loads no background tiles, so the scroll
+can only move inside the tile window already in VRAM (4x3 tiles of 128 px, non-wide): when the wild Digimon stands far
+from the arena, the arena is only partly on screen (top of the picture in the forest). Arenas should be placed near
+where their wild Digimon stands, or the window has to be loaded for the arena (not done). The battle lift
+(`MOD_CAM_CFG[6]`, which frames fighter 0, the partner) is switched off for the client that plays fighter 1 and put
+back at the end. Render only: the forest limit pair (A `me` 0, B `me` 1, 300 ticks) has 301 hashes identical and still
+ends on `300 5aa898bb`, `end 300 winner 1 reason 3` on both.
+
+Cost (8-language build): `main_BSS_END` 0x801c15b8 in all trees, **0 bytes of heap**; `btl_END` 0x8007c618 to
+0x8007c89c (+644 B), 2112 B left under 0x8007D0DC. New stamp 2329675797; the referee and the forest kit were made again
+from it (an old referee refuses the new game, reason 4, as it should).
+
+**Live through Horizon Play.** Two PC players (Horizon Play always runs OpenBIOS, so this is also the OpenBIOS check),
+resumed beside the forest's ModokiBetamon, a room made on screen by A, joined by code by B, the real server with the
+referee and the kit, 10 ticks a second, 120 s limit: both `result, winner 0, reason 3`. No orders were given, so the
+fighters stand and the clock ends it.
+
+**A handheld.** The Android APK built with the online code (`build_apk.py --version X`: without it the version code
+is 0 and an installed build refuses it as a downgrade) on an Android handheld as player B, over plain `ws://` on the LAN
+to the server on the PC, against a PC player A: joined by code from `options.txt` (`online=`, `online_room=`), walked
+in, the online fight ran, both `result, winner 0, reason 3` ("YOU LOSE - TIME LIMIT" on the handheld).
+Tooling notes: a PC resume snapshot works on Android only with the Android header (version, embedded disc size) and
+the core state's own title and media path rewritten to the APK's `embedded.cue` (the core refuses a state whose disc
+path it cannot open); on that handheld's pad confirm is `BTN_SOUTH`.
+
+**Keep-alive fix.** Waiting for the other player is quiet: pongs did not count as heard, so after 45 s the link was
+called dead. `ows_heard_ms` (any frame, pongs included) now feeds the dead check.
+
+**Other platforms.** The online sources cross-compiled with zig for Windows x64, macOS arm64/x64, Linux arm64 and
+Android arm64 with `-Werror`, 0 warnings; `test_online_net` links on both macOS targets, Linux arm64 and Android
+(Windows needs `-lws2_32 -lbcrypt`, and the test is POSIX only). CI (4a73afeec) builds them on Linux, macOS and
+Windows (MSVC) and runs the C tests under ASan/UBSan. The Android build was also run (above); Windows and macOS
+binaries were not run.
+
 ## Phase 1, 3, 4 and 5 results: the player's link, the server, load (2026-12-02)
 
 ### Protocol changes
@@ -944,9 +983,10 @@ hash definition (the game's 1800 bytes on both sides). The time limit in `TMatch
 - `tps`: 10 proven live (2.6); 20 is the maximum, and the hub caps fights with an arena at it (`hub.GameTPS`).
 - Starting the referee from `TMatchStart` alone: since 2.6 one kit per screen, species pair and technique set
   (not per fight), made by a tool run; loading the species' files in the module is not done.
-- Own fighter on screen (2.6): the HUD follows `me`; the camera's tamer and followed model are still fighter 0's.
+- Own fighter on screen (2.6, 2.7): the HUD follows `me`, the scroll follows the tamer onto the arena, the lift is
+  off for fighter 1. Left: the view is limited to the tile window loaded at the encounter (arenas far from their wild
+  Digimon are partly off screen).
 - Arenas: forest (0) and jungle (11) proven; screens 3, 13, 14 and 15 did not reach an online fight in the test
-  host (2.6). A real lobby would pick only proven arenas.
-- Room screens in the game: not done. `--online-room new|CODE` (Horizon Play) stands in. They belong in the player,
-  which owns the network: in the game they would cost main heap (text, a code entry), and main has none to spare.
-- Windows, macOS and Android builds of the online code, and a real two-player match through Horizon Play.
+  host (2.6). A real lobby would pick only proven arenas. Kits for more screens and species pairs not made yet.
+- Room screens: done in Horizon Play (ad2024cc2), in the player, so no game heap.
+- Builds: Linux and Android run live (2.7); Windows and macOS compile in CI (4a73afeec) but were not run.

@@ -236,6 +236,7 @@ static void *worker(void *arg)
         if (n->linked) backoff = 1000;
       }
       if (now - last_ping >= (uint64_t)PING_MS) { last_ping = now; if (ows_ping(c)) break; }
+      if (ows_heard_ms(c) > last_rx) last_rx = ows_heard_ms(c);   /* pongs: waiting for the other player is quiet */
       if (now - last_rx >= (uint64_t)DEAD_MS) { logf_(n, "online: no answer from the server for %d s", DEAD_MS / 1000); break; }
     }
     mx_lock(&n->mu); n->linked = 0; mx_unlock(&n->mu);

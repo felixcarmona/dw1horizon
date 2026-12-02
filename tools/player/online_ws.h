@@ -22,6 +22,9 @@ int ows_ping(OwsConn *c);
  * over (error, or the server closed it: the close is answered). Pings are answered, pongs and text are skipped. A
  * message longer than cap is an error. */
 int ows_recv(OwsConn *c, uint8_t *buf, size_t cap, int timeout_ms);
+/* when the last frame of any kind came (ows_now_ms; pongs count, though ows_recv skips them): a quiet link that
+ * still answers pings is alive */
+uint64_t ows_heard_ms(const OwsConn *c);
 /* Sends a close (code 1000 normal, 1001 going away) when the connection is still up, and frees it. */
 void ows_close(OwsConn *c, uint16_t code);
 /* the system's random generator; 0 done */
