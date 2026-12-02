@@ -680,7 +680,7 @@ class Species(IntEnum):
     Tapirmon = 287
     """Formerly Bakumon (renamed; content/species)."""
     Boltmon = 288
-    ChaosLord = 289
+    Chaosdramon = 289
     Clockmon = 290
     Dragomon = 291
     """Formerly Dagomon (renamed; content/species)."""
