@@ -30,7 +30,6 @@
 #include <time.h>
 #include "libretro.h"
 #include "quicksave.h"
-#include "online_arenas.h"
 #ifdef HORIZON_UPDATER
 #include "update.h"
 #endif
@@ -38,8 +37,7 @@
 bool menu_open;
 
 enum { S_RESTORE, S_MAIN, S_PADCHECK, S_CARD, S_WAIT, S_DROP, S_RESULT, S_SETTINGS, S_SCALE, S_WIDE, S_TSIZE, S_TALPHA, S_UPDATE,
-       S_CONTROLS, S_LAYOUT, S_KEYS, S_PADKEYS, S_UPDATING, S_QS, S_QSACT, S_QSASK, S_QSMSG, S_SPEED, S_AUTOUPD, S_VOLUME, S_AUTOPAUSE, S_AUTORES, S_FILEMSG,
-       S_ONLINE, S_ONARENA, S_ONCODE, S_ONROOM };
+       S_CONTROLS, S_LAYOUT, S_KEYS, S_PADKEYS, S_UPDATING, S_QS, S_QSACT, S_QSASK, S_QSMSG, S_SPEED, S_AUTOUPD, S_VOLUME, S_AUTOPAUSE, S_AUTORES, S_FILEMSG };
 static int screen, focus, result_ok, touched = -3;
 static Uint32 result_at;
 static bool first;            /* the new install's card question: no way back, the game waits for an answer */
@@ -53,9 +51,8 @@ static int asked;   /* the button whose key was asked for last */   /* S_KEYS: a
 typedef struct { int icon, icon2, action, word; } Card;
 enum { A_CONTINUE = 100, A_CONTROLS, A_CARD, A_CHECK, A_NEW, A_SETTINGS, A_RESOLUTION, A_TSIZE, A_TALPHA, A_ASPECT,
        A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_SPEED, A_AUTOUPD, A_AUTO_YES, A_AUTO_NO, A_VOLUME, A_AUTOPAUSE, A_AUTORES, A_SHOT, A_DIAG,
-       A_ONLINE, A_ON_NEW, A_ON_JOIN, A_ON_START, A_ON_LEAVE, A_ON_SURRENDER, A_PRESET /* + KEYS_ */,
-       A_SCALE = 200 /* + N */, A_WIDE = 250 /* + WIDE_ */, A_SIZE = 300 /* + percent */, A_ALPHA = 500 /* + percent */, A_SPEEDX = 700 /* + 1, 2 or 4 */, A_VOLX = 900 /* + percent */, A_YN = 1100 /* + 2 * YN_ setting + 0 yes, 1 no */,
-       A_ON_ARENA = 1300 /* + online_arenas index */ };
+       A_PRESET /* + KEYS_ */,
+       A_SCALE = 200 /* + N */, A_WIDE = 250 /* + WIDE_ */, A_SIZE = 300 /* + percent */, A_ALPHA = 500 /* + percent */, A_SPEEDX = 700 /* + 1, 2 or 4 */, A_VOLX = 900 /* + percent */, A_YN = 1100 /* + 2 * YN_ setting + 0 yes, 1 no */ };
 enum { YN_PAUSE, YN_RES };
 static const Card main_cards[] = {{I_PLAY, -1, A_CONTINUE, T_RESUME}, {I_GAMEPAD, I_KEYBOARD, A_CONTROLS, T_CONTROLS},
                                   {I_CARD, -1, A_CARD, T_CARD}, {I_GEAR, -1, A_SETTINGS, T_SETTINGS},
@@ -145,51 +142,6 @@ void menu_qs_set(int slot, int status, long long time_, const char *version, boo
 }
 static bool qs_used(int i) { return i >= 0 && i < QS_SLOTS && qs_view[i].status == QS_OK; }
 
-/* ---- online battles: the room screens ----
- *   ONLINE    NEW ROOM (then an arena) or JOIN ROOM (then the room's five letters); straight to the room when in one
- *   ROOM      its code, its players, the arena and what to do: START (the room's first player, when it is full),
- *             LEAVE ROOM; during a match RESUME and SURRENDER; the last match's result */
-static bool on_on;                  /* the ONLINE card is offered */
-static OnStatus ost;                /* the link, as last given */
-int menu_on_arena;
-char menu_on_code[8];
-static bool typed;                  /* S_ONCODE: a key typed a letter this frame (its button press is not a menu press) */
-static int ost_results = -1;        /* the TResults already shown over the game */
-static Uint32 result_line_at;
-static const char code_letters[] = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";   /* the server's room codes (hub.go) */
-#define CODE_CELLS ((int)sizeof code_letters - 1 + 2)   /* the letters, DELETE, JOIN */
-#define CODE_COLS 11
-static const Card online_cards[] = {{T_PLUS, -1, A_ON_NEW, T_NEW_ROOM}, {I_KEYBOARD, -1, A_ON_JOIN, T_JOIN_ROOM}};
-void menu_set_online(bool on) { on_on = on; }
-static bool on_fighting;
-void menu_online_status(const OnStatus *st, bool fighting) {
-  ost = *st; on_fighting = fighting;
-  if (ost_results < 0) ost_results = st->results;   /* (none shown at start) */
-  if (st->results != ost_results) { ost_results = st->results; result_line_at = SDL_GetTicks(); }
-}
-/* the arena of the room's match: the one TMatchStart carried, else the one chosen here; -1 an arena not in the list */
-static int room_arena(void) {
-  if (ost.has_arena && (ost.phase == ON_MATCH || ost.phase == ON_ENDED)) {
-    for (int i = 0; i < ONLINE_ARENAS; i++) if (!memcmp(ost.arena, online_arenas[i].bytes, ON_ARENA_LEN)) return i;
-    return -1;
-  }
-  return ost.owner && menu_on_arena >= 0 && menu_on_arena < ONLINE_ARENAS ? menu_on_arena : -1;
-}
-static bool can_start(void) { return ost.owner && ost.members >= 2 && (ost.phase == ON_ROOM || ost.phase == ON_ENDED); }
-static const char *reason_word(int r) {
-  static const char *const w[] = {"KO", "SURRENDER", "DISCONNECT", "TIME LIMIT", "VERSION"};
-  return r >= 0 && r < 5 ? w[r] : "";
-}
-static void result_text(char *out, size_t n) {
-  if (ost.winner == 255 || ost.me < 0) snprintf(out, n, "DRAW - %s", reason_word(ost.reason));
-  else snprintf(out, n, "%s - %s", ost.winner == ost.me ? "YOU WIN" : "YOU LOSE", reason_word(ost.reason));
-}
-static void upper_copy(char *d, size_t n, const char *s) {
-  size_t k = 0;
-  for (; s && *s && k + 1 < n; s++) d[k++] = (char)SDL_toupper((unsigned char)*s);
-  d[k] = 0;
-}
-
 static const Card *cards(int *n) {
   switch (screen) {
   case S_MAIN: {
@@ -198,27 +150,8 @@ static const Card *cards(int *n) {
     for (size_t i = 0; i < sizeof main_cards / sizeof *main_cards; i++) {
       list[k++] = main_cards[i];
       if (qs_on && main_cards[i].action == A_CARD) list[k++] = (Card){I_SAVE, -1, A_QS, T_QUICK_SAVES};
-      if (on_on && main_cards[i].action == A_CONTROLS) list[k++] = (Card){I_GAMEPAD, I_GAMEPAD, A_ONLINE, T_ONLINE};
     }
     *n = k; return list;
-  }
-  case S_ONLINE: *n = 2; return online_cards;
-  case S_ONARENA: {
-    static Card ac[ONLINE_ARENAS];
-    for (int i = 0; i < ONLINE_ARENAS; i++) ac[i] = (Card){T_D0 + 1 + i, -1, A_ON_ARENA + i, -1};
-    *n = ONLINE_ARENAS; return ac;
-  }
-  case S_ONROOM: {
-    static Card rc[3];
-    int k = 0;
-    if (ost.phase == ON_MATCH) {
-      rc[k++] = (Card){I_PLAY, -1, A_CONTINUE, T_RESUME};
-      rc[k++] = (Card){I_FAIL, -1, A_ON_SURRENDER, T_SURRENDER};
-    } else {
-      if (can_start()) rc[k++] = (Card){T_START, -1, A_ON_START, T_START};
-      rc[k++] = (Card){I_EXPORT, -1, A_ON_LEAVE, T_LEAVE};
-    }
-    *n = k; return rc;
   }
   case S_QSACT: *n = 3; return qs_act_cards;
   case S_QSASK: *n = 2; return qs_ask_cards;
@@ -289,7 +222,6 @@ static void go(int s) {
   if (s == S_PADKEYS) focus = -1;
   if (s == S_QS) focus = menu_qs_slot;
   if (s == S_QSASK) focus = 1;   /* NO */
-  if (s == S_ONCODE) { menu_on_code[0] = 0; typed = false; }
   if (s == S_LAYOUT) { int p = controls_key_preset(); focus = p >= 0 ? p : 3; }
   if (s == S_SCALE) for (int i = 0; i < scale_count; i++) if (scale_cards[i].action == A_SCALE + scale_now) focus = i;
   if (s == S_WIDE) focus = menu_wide;
@@ -371,9 +303,6 @@ void menu_back(void) {
   case S_PADKEYS: go(S_PADCHECK); focus = 1; break;
   case S_DROP: go(card_screen); break;
   case S_QS: go_focus(S_MAIN, A_QS); break;
-  case S_ONLINE: case S_ONROOM: go_focus(S_MAIN, A_ONLINE); break;
-  case S_ONARENA: go_focus(S_ONLINE, A_ON_NEW); break;
-  case S_ONCODE: go_focus(S_ONLINE, A_ON_JOIN); break;
   case S_QSACT: go(S_QS); break;
   case S_QSASK: go(S_QSACT); break;
   case S_QSMSG: qs_msg_at = 0; break;   /* menu_frame goes on from here */
@@ -462,11 +391,6 @@ static void card_rect(int i, int n, int ww, int wh, float *cx, float *cy, float 
   *w = *h = cs;
   *cx = ww / 2.0f + (i - (n - 1) / 2.0f) * (cs + gap);
   *cy = header() >= 0 || has_banner() ? wh * 0.6f : wh * 0.5f;
-  if (screen == S_ONLINE || screen == S_ONARENA || screen == S_ONROOM) {   /* lines above them */
-    cs = fminf(cs, 0.26f * s); *w = *h = cs;
-    *cx = ww / 2.0f + (i - (n - 1) / 2.0f) * (cs + gap);
-    *cy = wh * 0.66f;
-  }
 }
 
 /* the slot grid: 4 across and 2 down (2 and 4 on a tall window); each cell a picture with two lines under it */
@@ -482,24 +406,6 @@ static void qs_cell(int i, int ww, int wh, float *cx, float *cy, float *w, float
   *w = cw; *th = cw * 0.75f; *lh = label;
   *cx = x0 + (i % cols) * (cw + gap) + cw / 2;
   *cy = y0 + (i / cols) * (cw * 0.75f + label + gap) + cw * 0.75f / 2;
-}
-
-/* the room code screen: the letters in rows of CODE_COLS under the five boxes, then DELETE and JOIN */
-static void code_cell(int i, int ww, int wh, float *cx, float *cy, float *w) {
-  float s = S(ww, wh), top = wh * 0.36f, bottom = wh * 0.96f;
-  int rows = (CODE_CELLS + CODE_COLS - 1) / CODE_COLS;
-  float gap = 0.012f * s;
-  float cw = fminf((ww * 0.96f - gap * (CODE_COLS - 1)) / CODE_COLS, (bottom - top - gap * (rows - 1)) / rows);
-  float x0 = (ww - (CODE_COLS * cw + gap * (CODE_COLS - 1))) / 2;
-  *w = cw;
-  *cx = x0 + (i % CODE_COLS) * (cw + gap) + cw / 2;
-  *cy = top + (i / CODE_COLS) * (cw + gap) + cw / 2;
-}
-static int code_len(void) { return (int)strlen(menu_on_code); }
-static void code_type(char ch) {
-  int n = code_len();
-  if (n < 5 && ch && strchr(code_letters, ch)) { menu_on_code[n] = ch; menu_on_code[n + 1] = 0; }
-  if (n + 1 == 5 && screen == S_ONCODE) focus = CODE_CELLS - 1;   /* the code is whole: JOIN lit */
 }
 
 /* the controller picture of the keyboard and Cross screens: as wide as fits above the cards */
@@ -528,13 +434,6 @@ static int hit(float x, float y, int ww, int wh) {
     float pw; pad_rect(ww, wh, &cx, &cy, &pw);
     return overlay_pad_hit(cx, cy, pw, x, y);
   }
-  if (screen == S_ONCODE) {
-    for (int i = 0; i < CODE_CELLS; i++) {
-      float w; code_cell(i, ww, wh, &cx, &cy, &w);
-      if (fabsf(x - cx) < w / 2 && fabsf(y - cy) < w / 2) return i;
-    }
-    return -1;
-  }
   if (screen == S_QS) {
     for (int i = 0; i < QS_SLOTS; i++) {
       float w, th, lh;
@@ -554,14 +453,6 @@ static int hit(float x, float y, int ww, int wh) {
 
 void menu_event(const SDL_Event *e, int ww, int wh) {
   float x, y; bool down;
-  if (screen == S_ONCODE && e->type == SDL_TEXTINPUT) {   /* (desktop) the code typed on the keyboard */
-    for (const char *c = e->text.text; *c; c++) code_type((char)SDL_toupper((unsigned char)*c));
-    typed = true; return;
-  }
-  if (screen == S_ONCODE && e->type == SDL_KEYDOWN && e->key.keysym.sym == SDLK_BACKSPACE) {
-    int n = code_len(); if (n) menu_on_code[n - 1] = 0;
-    typed = true; return;
-  }
   switch (e->type) {
   case SDL_FINGERDOWN: case SDL_FINGERUP:
     if (SDL_GetTouchDeviceType(e->tfinger.touchId) == SDL_TOUCH_DEVICE_INDIRECT_RELATIVE) return;   /* (a trackpad) */
@@ -586,16 +477,7 @@ void menu_event(const SDL_Event *e, int ww, int wh) {
 static int act(int i) {
   int n; const Card *c = cards(&n);
   if (!c || i < 0 || i >= n) return MENU_NONE;
-  if (c[i].action >= A_ON_ARENA && c[i].action < A_ON_ARENA + ONLINE_ARENAS) {   /* a new room for this arena */
-    menu_on_arena = c[i].action - A_ON_ARENA; go(S_ONROOM); return MENU_ON_CREATE;
-  }
   switch (c[i].action) {
-  case A_ONLINE: go(ost.code[0] ? S_ONROOM : S_ONLINE); return MENU_NONE;
-  case A_ON_NEW: go(S_ONARENA); return MENU_NONE;
-  case A_ON_JOIN: go(S_ONCODE); return MENU_NONE;
-  case A_ON_START: return MENU_ON_START;
-  case A_ON_LEAVE: go(S_ONLINE); return MENU_ON_LEAVE;
-  case A_ON_SURRENDER: return MENU_ON_SURRENDER;
   case A_CONTINUE: close_menu(); return MENU_NONE;
   case A_CONTROLS: go(S_CONTROLS); return MENU_NONE;
   case A_CONTROLLER: go(S_PADCHECK); return MENU_PAD;
@@ -775,25 +657,6 @@ int menu_frame(uint16_t bits) {
   if (fire_back) { fire_back = false; menu_back(); if (want_cancel) { want_cancel = false; return MENU_UPDATE_CANCEL; } return MENU_NONE; }
   if (screen == S_KEYS) return keys_frame(edge);
   if (screen == S_PADKEYS) return padkeys_frame(edge);
-  if (screen == S_ONCODE) {
-#define E(b) (edge & (1u << RETRO_DEVICE_ID_JOYPAD_##b))
-    if (typed) { typed = false; edge = 0; }   /* a letter key may also be a button: not a menu press */
-    int pick = -1, last = CODE_CELLS - 1;
-    if (fire) { fire = false; pick = focus = fire_card; }
-    if (E(LEFT) && focus > 0) focus--;
-    if (E(RIGHT) && focus < last) focus++;
-    if (E(UP) && focus >= CODE_COLS) focus -= CODE_COLS;
-    if (E(DOWN)) focus = focus + CODE_COLS <= last ? focus + CODE_COLS : last;
-    if (E(START) && code_len() == 5) pick = last;   /* Enter: join */
-    else if (E(B) || E(A) || E(START)) pick = focus;
-    if (E(X)) menu_back();
-    if (pick >= 0 && pick < last - 1) code_type(code_letters[pick]);
-    else if (pick == last - 1) { int n = code_len(); if (n) menu_on_code[n - 1] = 0; }
-    else if (pick == last && code_len() == 5) { go(S_ONROOM); return MENU_ON_JOIN; }
-#undef E
-    return MENU_NONE;
-  }
-  if (screen == S_ONROOM) { int n; cards(&n); if (focus >= n) focus = n ? n - 1 : 0; }
   if (screen == S_QS) {
 #define E(b) (edge & (1u << RETRO_DEVICE_ID_JOYPAD_##b))
     int cols = 4;   /* (the grid's width is the window's: see qs_cell; the arrows follow the wide layout) */
@@ -986,126 +849,6 @@ static void draw_qs_msg(int ww, int wh) {
   overlay_string(text[qs_msg].b, ww / 2.0f, wh * 0.38f + 0.33f * s, 0.032f * s, ww * 0.94f, 0.9f, 1);
 }
 
-/* ---- online ---- */
-static const char *link_line(void) {
-  if (ost.rejected) return "THIS VERSION IS NOT ACCEPTED BY THE SERVER - UPDATE THE GAME";
-  if (!ost.linked) return "CONNECTING TO THE SERVER";
-  return NULL;
-}
-
-static void draw_code(int ww, int wh) {
-  float s = S(ww, wh);
-  overlay_string("ROOM CODE", ww / 2.0f, wh * 0.08f, 0.05f * s, ww * 0.6f, 1.1f, 1);
-  float bw = fminf(0.13f * s, ww * 0.15f), gap = 0.02f * s, y = wh * 0.22f;
-  int n = code_len();
-  for (int i = 0; i < 5; i++) {   /* the five boxes, the next one lit */
-    float cx = ww / 2.0f + (i - 2) * (bw + gap);
-    bool next = i == n;
-    overlay_quad(I_PANEL, cx, y, bw, bw, 1, 0.6f);
-    frame_box(cx, y, bw, bw, (next ? 0.008f : 0.004f) * s, next ? 0.95f : 0.4f);
-    if (i < n) { char l[2] = {menu_on_code[i], 0}; overlay_string(l, cx, y, bw * 0.55f, bw, 1.1f, 1); }
-  }
-  for (int i = 0; i < CODE_CELLS; i++) {
-    float cx, cy, w; code_cell(i, ww, wh, &cx, &cy, &w);
-    bool on = i == focus, join = i == CODE_CELLS - 1, ready = n == 5;
-    overlay_quad(I_PANEL, cx, cy, w, w, 1, on ? 0.85f : 0.5f);
-    frame_box(cx, cy, w, w, (on ? 0.008f : 0.003f) * s, on ? 0.95f : 0.3f);
-    if (i < CODE_CELLS - 2) { char l[2] = {code_letters[i], 0}; overlay_string(l, cx, cy, w * 0.5f, w, on ? 1.2f : 0.9f, 1); }
-    else overlay_string(join ? "JOIN" : "DEL", cx, cy, w * 0.26f, w * 0.9f, on ? 1.2f : join && !ready ? 0.45f : 0.9f, 1);
-  }
-}
-
-/* the lines above the cards of ONLINE, the arenas and the room */
-static void draw_online(int ww, int wh) {
-  float s = S(ww, wh), big = 0.055f * s, mid = 0.034f * s, small = 0.028f * s, w = ww * 0.94f;
-  char line[128];
-  const char *link = link_line();
-  if (screen == S_ONLINE) {
-    overlay_text(T_ONLINE, ww / 2.0f, wh * 0.1f, big, ww * 0.6f, 1.1f, 1);
-    overlay_string("BATTLE ANOTHER PLAYER: ONE MAKES A ROOM, THE OTHER JOINS IT WITH ITS CODE", ww / 2.0f, wh * 0.22f, small, w, 0.9f, 1);
-    if (link) overlay_string(link, ww / 2.0f, wh * 0.3f, mid, w, 1.2f, 1);
-    else {
-      char id[24]; upper_copy(id, sizeof id, ost.my_id);
-      snprintf(line, sizeof line, "CONNECTED - PLAYER %s", id);
-      overlay_string(line, ww / 2.0f, wh * 0.3f, mid, w, 1, 1);
-    }
-    return;
-  }
-  if (screen == S_ONARENA) {
-    overlay_string("CHOOSE THE ARENA", ww / 2.0f, wh * 0.1f, big, ww * 0.8f, 1.1f, 1);
-    int a = focus >= 0 && focus < ONLINE_ARENAS ? focus : 0;
-    overlay_string(online_arenas[a].where, ww / 2.0f, wh * 0.24f, mid, w, 1, 1);
-    snprintf(line, sizeof line, "BOTH PLAYERS BRING %s AND WALK INTO THE WILD %s", online_arenas[a].partner, online_arenas[a].wild);
-    overlay_string(line, ww / 2.0f, wh * 0.31f, small, w, 0.9f, 1);
-    return;
-  }
-  /* the room */
-  int ar = room_arena();
-  if (ost.code[0]) snprintf(line, sizeof line, "ROOM %s", ost.code);
-  else if (ost.error) snprintf(line, sizeof line, "NO ROOM");
-  else snprintf(line, sizeof line, menu_on_code[0] && !ost.owner ? "JOINING %s" : "MAKING THE ROOM", menu_on_code);
-  overlay_string(line, ww / 2.0f, wh * 0.08f, big, ww * 0.8f, 1.1f, 1);
-  float y = wh * 0.17f;
-  if (ost.code[0]) {
-    snprintf(line, sizeof line, "%d OF 2 PLAYERS", ost.members);
-    overlay_string(line, ww / 2.0f, y, mid, w, 1, 1); y += 0.05f * s;
-    for (int i = 0; i < ost.members && i < 2; i++) {
-      char id[24]; upper_copy(id, sizeof id, ost.ids[i]);
-      snprintf(line, sizeof line, "%d  %s%s", i + 1, id, !strcmp(ost.ids[i], ost.my_id) ? "  - YOU" : "");
-      overlay_string(line, ww / 2.0f, y, small, w, 0.9f, 1); y += 0.04f * s;
-    }
-  }
-  if (ar >= 0) {
-    snprintf(line, sizeof line, "ARENA %s - %s VS %s", online_arenas[ar].name, online_arenas[ar].partner, online_arenas[ar].wild);
-    overlay_string(line, ww / 2.0f, y, small, w, 0.9f, 1);
-  }
-  y = wh * 0.43f;
-  const char *what = NULL;
-  if (link) what = link;
-  else if (ost.error && ost.phase != ON_MATCH) { upper_copy(line, sizeof line, ost.error_text); what = line; }
-  else switch (ost.phase) {
-    case ON_ROOM:
-      what = ost.members < 2 ? "SEND THE CODE TO THE OTHER PLAYER" : ost.owner ? "BOTH HERE - CHOOSE START" : "WAITING FOR THE OTHER PLAYER TO START";
-      break;
-    case ON_STARTING: what = "STARTING"; break;
-    case ON_MATCH:
-      if (ar >= 0) {
-        snprintf(line, sizeof line, "GO TO %s WITH %s AND WALK INTO THE WILD %s", online_arenas[ar].where, online_arenas[ar].partner, online_arenas[ar].wild);
-        what = line;
-      } else what = "THE MATCH IS ON";
-      break;
-    case ON_ENDED: result_text(line, sizeof line); what = line; break;
-  }
-  if (what) overlay_string(what, ww / 2.0f, y, ost.phase == ON_ENDED && !link ? big : mid, w, 1.2f, 1);
-  if (ost.phase == ON_ENDED && !link) overlay_string(can_start() ? "START A NEW MATCH OR LEAVE THE ROOM" : "THE OTHER PLAYER CAN START A NEW MATCH", ww / 2.0f, y + 0.06f * s, small, w, 0.9f, 1);
-}
-
-void menu_draw_online_line(int ww, int wh) {
-  if (!on_on) return;
-  float s = S(ww, wh);
-  char line[128];
-  if (result_line_at && SDL_GetTicks() - result_line_at < 8000) {   /* a match just ended */
-    result_text(line, sizeof line);
-    overlay_quad(I_WHITE, ww / 2.0f, wh * 0.12f, ww * 0.7f, 0.1f * s, 0, 0.5f);
-    overlay_string(line, ww / 2.0f, wh * 0.12f, 0.06f * s, ww * 0.9f, 1.2f, 1);
-    return;
-  }
-  if (!ost.code[0] || on_fighting) return;   /* (nothing over the fight itself) */
-  int ar = room_arena();
-  if (ost.phase == ON_MATCH && ar >= 0)
-    snprintf(line, sizeof line, "ONLINE MATCH - WALK INTO THE WILD %s", online_arenas[ar].wild);
-  else if (ost.phase == ON_MATCH) snprintf(line, sizeof line, "ONLINE MATCH");
-  else snprintf(line, sizeof line, "ROOM %s - %d OF 2 PLAYERS%s", ost.code, ost.members,
-                can_start() ? " - START IT IN THE MENU" : "");
-  overlay_string(line, ww / 2.0f, wh * 0.035f, 0.026f * s, ww * 0.9f, 1, 0.85f);
-}
-
-void menu_type(const char *letters) {
-  for (const char *c = letters; c && *c; c++) code_type((char)SDL_toupper((unsigned char)*c));
-}
-
-void menu_show_online(void) { first = false; card_screen = S_CARD; open_at(S_MAIN); go_focus(S_MAIN, A_ONLINE); }
-
 void menu_draw(int ww, int wh) {
   float s = S(ww, wh);
   bool solid = screen == S_LAYOUT || screen == S_KEYS || screen == S_PADKEYS;
@@ -1117,13 +860,6 @@ void menu_draw(int ww, int wh) {
   }
   if (screen == S_WAIT) return;
   if (screen == S_QS) { draw_qs(ww, wh); return; }
-  if (screen == S_ONCODE) {
-    draw_code(ww, wh);
-    float bx, by, bs; back_rect(ww, wh, &bx, &by, &bs);
-    overlay_quad(I_BACK, bx, by, bs, bs, 1, 0.8f);
-    return;
-  }
-  if (screen == S_ONLINE || screen == S_ONARENA || screen == S_ONROOM) draw_online(ww, wh);
   if (screen == S_QSMSG) { draw_qs_msg(ww, wh); return; }
   if (screen == S_FILEMSG) {
     overlay_quad(file_ok ? I_CHECK : I_FAIL, ww / 2.0f, wh * 0.3f, 0.28f * s, 0.28f * s, 1, 1);
@@ -1165,7 +901,7 @@ void menu_draw(int ww, int wh) {
   for (int i = 0; i < n; i++) {
     float cx, cy, size, h, w;
     card_rect(i, n, ww, wh, &cx, &cy, &size, &h);
-    w = screen == S_ONARENA ? overlay_string_width(online_arenas[i].name, gh) : overlay_text_width(c[i].word, gh);
+    w = overlay_text_width(c[i].word, gh);
     if (w > size * label_w) gh *= size * label_w / w;
   }
   for (int i = 0; i < n; i++) {
@@ -1202,8 +938,7 @@ void menu_draw(int ww, int wh) {
         || (c[i].action == A_AUTO_YES && menu_auto_update) || (c[i].action == A_AUTO_NO && !menu_auto_update))   /* the choice in use */
       overlay_quad(I_CHECK, cx + z * 0.36f, cy - z * 0.36f, z * 0.3f, z * 0.3f, 1, 1);
     /* the word under the card */
-    if (screen == S_ONARENA) overlay_string(online_arenas[i].name, cx, cy + size * 0.53f + 0.03f * s + gh / 2, gh, size * label_w, on ? 1.1f : 0.8f, 1);
-    else overlay_text(c[i].word, cx, cy + size * 0.53f + 0.03f * s + gh / 2, gh, size * label_w, on ? 1.1f : 0.8f, 1);
+    overlay_text(c[i].word, cx, cy + size * 0.53f + 0.03f * s + gh / 2, gh, size * label_w, on ? 1.1f : 0.8f, 1);
   }
   if (screen == S_WIDE && menu_wide != wide_running)   /* the game reads its width at its start */
     overlay_text(T_NEXT_START, ww / 2.0f, wh - 0.08f * s, 0.04f * s, ww * 0.9f, 1.1f, 1);

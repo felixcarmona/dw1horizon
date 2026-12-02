@@ -339,27 +339,22 @@ builds it. On Windows and Linux the Mac button writes `<disc>-Mac.zip` from the 
 
 ## Online
 
-Online battles (in development: docs/handoff/online-battles-plan.md; the server is `server/online/`). Off unless the
-player is given a server: `--online wss://HOST/ws` or `online=wss://HOST/ws` in `options.txt` (`online=default`: the
-server the build was made with, `-DHORIZON_ONLINE_URL=...`). With a server the menu has an **ONLINE** card:
+Online battles (in development: docs/handoff/online-battles-plan.md; the server is `server/online/`). Horizon Play has
+no room screens of its own: rooms are made, joined and started from the game's own menu (the online NPC in the Arena
+lobby of File City). The player only carries the network and picks the fight sent on start. Off unless the player is
+given a server: `--online wss://HOST/ws` or `online=wss://HOST/ws` in `options.txt` (`online=default`: the server the
+build was made with, `-DHORIZON_ONLINE_URL=...`).
 
-- ONLINE: NEW ROOM (then the arena) or JOIN ROOM (the five letters, on a letter grid for the pad or touch, or typed on
-  a keyboard; Backspace deletes, Enter joins). In a room the card goes straight to the room.
-- The arenas are `online_arenas.h`: the fights proven end to end (forest, jungle screen 11), each with the partner
-  both players bring and the wild Digimon to walk into (the game takes the match only on that screen with those
-  species).
-- The room: its code, its players (the public ids, YOU marked), the arena, and what to do. The room's first player
-  gets START when the room is full; LEAVE ROOM; during a match RESUME and SURRENDER; after one the result (YOU WIN,
-  YOU LOSE or DRAW, and why: KO, SURRENDER, DISCONNECT, TIME LIMIT, VERSION), and START again.
-- Over the game, small at the top: the room and its players, then the match's arena while walking to it (nothing
-  during the fight), and the result for 8 s when one comes.
+- The game talks to the player through the lobby block at 0x80700C00 (beside the mailbox): its room commands (create,
+  join with a code, start, leave) and the room's state. The player carries each command out once, every frame.
+- The fight sent on start is the first forest arena of `online_arenas.h` whose first fighter is the partner now in the
+  game (read from its memory), else the first forest arena. `--online-arena NAME` (`online_arena=`) picks one instead.
 
 For tests and the command line, `--online-room new` (or `online_room=new`) creates a room and starts the match when a
 second player joins (with `--online-arena NAME`, that arena's fight; else an empty start the game ignores), and
 `--online-room CODE` joins one; `--online-ca FILE` (`online_ca=`) trusts another root (a test server's self-signed
-certificate). `--qs-script` ops for the room screens: `menu:online` (the menu, ONLINE lit), `type:LETTERS` or
-`type:@FILE` (the code screen), `until:members=N|phase=N|results=N|code` (waits up to 60 s for the link's state),
-`codeout:FILE` (the room's code), `sleep:MS`.
+certificate). `--qs-script` ops for the link: `until:members=N|phase=N|results=N|code` (waits up to 60 s for its state)
+and `sleep:MS`.
 
 - `online_net.c` runs a network thread: one WebSocket connection (`online_ws.c`, our own RFC 6455 client over the
   system's sockets, TLS by mbedTLS 3.6.8 fetched by CMake at a pinned hash; `-DHORIZON_ONLINE_TLS=OFF` builds

@@ -8,8 +8,7 @@
 enum { MENU_NONE, MENU_QUIT, MENU_EXPORT, MENU_IMPORT, MENU_SETUP, MENU_TOUCH, MENU_PAD, MENU_SCALE, MENU_TOUCHPAD, MENU_WEBSITE,
        MENU_UPDATE_START, MENU_UPDATE_CANCEL, MENU_UPDATE_INSTALL, MENU_WIDE,
        MENU_QS_OPEN, MENU_QS_SAVE, MENU_QS_LOAD, MENU_QS_DELETE, MENU_SPEED, MENU_AUTOUPDATE,
-       MENU_VOLUME, MENU_AUTOPAUSE, MENU_AUTORES, MENU_SCREENSHOT, MENU_DIAG,
-       MENU_ON_CREATE, MENU_ON_JOIN, MENU_ON_START, MENU_ON_LEAVE, MENU_ON_SURRENDER };
+       MENU_VOLUME, MENU_AUTOPAUSE, MENU_AUTORES, MENU_SCREENSHOT, MENU_DIAG };
 
 extern bool menu_open;
 extern int menu_volume;               /* MENU_VOLUME: the sound's level in percent (0 is muted) */
@@ -53,17 +52,3 @@ extern int menu_qs_slot;
 void menu_set_quicksaves(bool on);
 void menu_qs_set(int slot, int status /* QS_ (quicksave.h) */, long long time, const char *version, bool same_build, bool has_blob);
 void menu_qs_result(int qr);
-
-/* online battles (online_net.h): the ONLINE card is offered while this is on. Its screens make a room (MENU_ON_CREATE
- * with the arena menu_on_arena of online_arenas.h), join one (MENU_ON_JOIN with menu_on_code), start the match when the
- * room is full (MENU_ON_START, menu_on_arena's fight), leave (MENU_ON_LEAVE) or give up a running match
- * (MENU_ON_SURRENDER). menu_online_status gives them the link's state each frame. */
-#include "online_net.h"
-extern int menu_on_arena;
-extern char menu_on_code[8];
-void menu_set_online(bool on);
-void menu_online_status(const OnStatus *st, bool fighting /* the game says the online fight runs */);
-void menu_show_online(void);   /* (tests) the menu open, the ONLINE card lit */
-void menu_type(const char *letters);   /* (tests) letters typed on the room code screen */
-/* the line over the game: the room and the match while the menu is closed, the result for a while after one */
-void menu_draw_online_line(int ww, int wh);

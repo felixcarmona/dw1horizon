@@ -160,6 +160,7 @@ static char system_dir[1100], save_dir[1100];
  * 0x80700000 is pumped every console frame (online_net.h). */
 static OnNet *online;
 static char online_url[512], online_room[16], online_ca[1100], online_arena_name[32];
+static int online_arena_pick = -1;   /* --online-arena NAME found in online_arenas.h, else -1 */
 static void online_log(const char *line) { SDL_Log("%s", line); }   /* (SDL_Log is safe from another thread) */
 static void online_option(const char *k, const char *v) {
   if (!strcmp(k, "online")) snprintf(online_url, sizeof online_url, "%s", v);
@@ -1634,12 +1635,27 @@ static void qs_roll_tick(void) {
   mb[2] = 0; mb[1] = 1; qs_roll_pending = true; qs_roll_since = 0;
 }
 
+/* the fight the game's room menu starts: --online-arena's, else the first forest arena (screen 0) whose first fighter is
+ * the partner now in the game's memory (PARTNER_ENTITY.type, 0x801557A8), else the first forest arena, else the first */
+static const uint8_t *lobby_arena(const uint8_t *r, size_t rn) {
+  if (online_arena_pick >= 0) return online_arenas[online_arena_pick].bytes;
+  int species = -1, forest = -1;
+  if (r && rn >= 0x1557A8 + 4) species = (int)((uint32_t)r[0x1557A8] | (uint32_t)r[0x1557A9] << 8 | (uint32_t)r[0x1557AA] << 16 | (uint32_t)r[0x1557AB] << 24);
+  for (int i = 0; i < ONLINE_ARENAS; i++) {
+    const uint8_t *b = online_arenas[i].bytes;
+    if ((b[0] << 8 | b[1]) != 0) continue;
+    if (forest < 0) forest = i;
+    if ((b[6] << 8 | b[7]) == species) return b;
+  }
+  return online_arenas[forest >= 0 ? forest : 0].bytes;
+}
+
 static void core_step(void) {
   qs_apply_hold(); core.run(); core_frames++; qs_roll_tick();
   if (online) {
     size_t rn; uint8_t *r = qs_ram_ptr(&rn);
     on_frame(online, r, rn);
-    on_lobby(online, r, rn, menu_on_arena >= 0 && menu_on_arena < ONLINE_ARENAS ? online_arenas[menu_on_arena].bytes : NULL);
+    on_lobby(online, r, rn, lobby_arena(r, rn));
   }
 }
 
@@ -1751,14 +1767,6 @@ static void qs_script_tick(int frame) {
     }
     else if (!strcmp(op, "mailbox")) { uint32_t *mb = qs_mailbox(); SDL_Log("script: mailbox %s at %08x save image %08x, rolling copy %s, words %u %u, pending %d wait %u since %u", mb ? "found" : "NOT found", mb ? 0x80000000u + qs_mb_off : 0, mb ? mb[3] : 0, qs_last_blob_ok ? "yes" : "no", mb ? mb[1] : 0, mb ? mb[2] : 0, qs_roll_pending, qs_roll_wait, qs_roll_since); }
     else if (!strcmp(op, "shot")) snprintf(qs_shot, sizeof qs_shot, "%s", arg);
-    else if (!strcmp(op, "menu") && !strcmp(arg, "online")) { menu_set_quicksaves(qs_allowed()); menu_show_online(); }   /* the menu, ONLINE lit */
-    else if (!strcmp(op, "type")) {   /* letters on the room code screen; @FILE: the first line of that file */
-      char code[16] = "";
-      if (arg[0] == '@') { FILE *f = fopen(arg + 1, "r"); if (f) { if (!fgets(code, sizeof code, f)) code[0] = 0; fclose(f); } }
-      else snprintf(code, sizeof code, "%.15s", arg);
-      SDL_Log("script: type %s", code);
-      menu_type(code);
-    }
     else if (!strcmp(op, "until") && online) {   /* members=N, phase=N (ON_), results=N or code: waits (60 s at most) */
       char key[16] = ""; int want = 0; sscanf(arg, "%15[a-z]=%d", key, &want);
       Uint32 t0 = SDL_GetTicks(); OnStatus st;
@@ -1772,10 +1780,6 @@ static void qs_script_tick(int frame) {
       SDL_Log("script: until %s after %u ms", arg, SDL_GetTicks() - t0);
     }
     else if (!strcmp(op, "sleep")) SDL_Delay((Uint32)atoi(arg));   /* (tests: lets another player's script go on) */
-    else if (!strcmp(op, "codeout") && online) {   /* the room's code into a file (another test player types it) */
-      OnStatus st; on_status(online, &st);
-      FILE *f = fopen(arg, "w"); if (f) { fprintf(f, "%s\n", st.code); fclose(f); }
-    }
   }
 }
 
@@ -2166,15 +2170,15 @@ int main(int argc, char **argv) {
     OnConfig oc = {0};
     oc.url = online_url; oc.version = HORIZON_VERSION; oc.ca_file = online_ca[0] ? online_ca : NULL;
     oc.room = online_room[0] ? online_room : NULL; oc.log = online_log;
-    int ai = online_arena_name[0] ? online_arena_find(online_arena_name) : 0;   /* (the room screens' first arena) */
-    if (ai < 0) { SDL_Log("online: no arena %s; the first one is used", online_arena_name); ai = 0; }
-    menu_on_arena = ai;
-    oc.arena = online_arena_name[0] ? online_arenas[ai].bytes : NULL;   /* --online-room new starts this fight */
+    if (online_arena_name[0]) {
+      online_arena_pick = online_arena_find(online_arena_name);
+      if (online_arena_pick < 0) SDL_Log("online: no arena %s; the forest arena of the partner is used", online_arena_name);
+    }
+    oc.arena = online_arena_pick >= 0 ? online_arenas[online_arena_pick].bytes : NULL;   /* --online-room new starts this fight */
     if (on_load_key(save_dir, oc.key)) SDL_Log("online: the install key could not be kept in the data folder; online is off");
     else if (!strncmp(online_url, "wss:", 4) && !ows_has_tls()) SDL_Log("online: this build has no TLS for %s; online is off", online_url);
     else {
       online = on_start(&oc);
-      menu_set_online(online != NULL);
       SDL_Log("online: %s (room: %s)", online ? online_url : "the network thread could not start", online_room[0] ? online_room : "none");
     }
     memset(oc.key, 0, sizeof oc.key);
@@ -2257,7 +2261,6 @@ int main(int argc, char **argv) {
       if (setup_from_menu && remap_step < 0) { setup_from_menu = false; menu_show_pad(); }
     }
     if ((controls_menu_asked || overlay_menu_tapped) && !menu_open && remap_step < 0) { menu_set_quicksaves(qs_allowed()); menu_show(); }
-    if (online) { OnStatus ost; on_status(online, &ost); menu_online_status(&ost, online_in_fight()); }
     /* a joystick SDL does not know, not set up before: its buttons are asked for at once (after the first start's
      * question), since its SELECT and START may not be where the menu expects them */
     if (controls_setup_wanted && !menu_open && remap_step < 0 && run_frames < 0 && !press_script) {
@@ -2312,11 +2315,6 @@ int main(int argc, char **argv) {
         }
         else if (a == MENU_EXPORT || a == MENU_IMPORT) card_action(a);
         else if (a == MENU_QS_OPEN) qs_refresh_menu();
-        else if (a == MENU_ON_CREATE) SDL_Log("online: new room (%s) -> %d", online_arenas[menu_on_arena].name, on_create_room(online));
-        else if (a == MENU_ON_JOIN) SDL_Log("online: join %s -> %d", menu_on_code, on_join_room(online, menu_on_code));
-        else if (a == MENU_ON_START) SDL_Log("online: start (%s) -> %d", online_arenas[menu_on_arena].name, on_start_match(online, online_arenas[menu_on_arena].bytes));
-        else if (a == MENU_ON_LEAVE) SDL_Log("online: leave -> %d", on_leave_room(online));
-        else if (a == MENU_ON_SURRENDER) SDL_Log("online: surrender -> %d", on_surrender(online));
         else if (a == MENU_QS_SAVE) { int r = qs_do_save(menu_qs_slot); qs_refresh_menu(); menu_qs_result(r); }
         else if (a == MENU_QS_LOAD) { int r = qs_do_load(menu_qs_slot); qs_refresh_menu(); menu_qs_result(r); }
         else if (a == MENU_QS_DELETE) { qs_delete(menu_qs_slot); qs_refresh_menu(); menu_qs_result(QR_DELETED); }
