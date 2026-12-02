@@ -69,6 +69,17 @@ jobs:
           print(f'{lit}% of the screen is drawn')
           sys.exit(0 if lit >= 5 else 1)
           PY
+      - uses: actions/setup-go@v5
+        if: env.RELEASE_TAG == ''
+        with:
+          go-version-file: server/online/go.mod
+          cache-dependency-path: server/online/go.sum
+      - name: Online smoke (the player makes a room on the real server)
+        if: env.RELEASE_TAG == ''
+        run: |
+          (cd server/online && go build -o "$RUNNER_TEMP/online-server" ./cmd/online-server)
+          LIBGL_ALWAYS_SOFTWARE=1 SDL_AUDIODRIVER=dummy xvfb-run -a -s '-screen 0 1280x960x24' \
+            tools/online/player_online_smoke.sh "Horizon Play/horizon-play" "$RUNNER_TEMP/online-server" "$RUNNER_TEMP/osmoke"
       - name: Archive
         run: tar -czf Horizon-Play-Linux-x86_64.tar.gz "Horizon Play"
       - name: A Linux installer made from a dummy disc installs, holds the disc byte for byte and uninstalls
