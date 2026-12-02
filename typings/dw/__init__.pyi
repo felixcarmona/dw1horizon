@@ -680,7 +680,7 @@ class Species(IntEnum):
     Tapirmon = 287
     """Formerly Bakumon (renamed; content/species)."""
     Boltmon = 288
-    ChaosLord = 289
+    Chaosdramon = 289
     Clockmon = 290
     Dragomon = 291
     """Formerly Dagomon (renamed; content/species)."""
@@ -1745,6 +1745,8 @@ class DigimonRoutine(IntEnum):
     earned_evolution = 12
     rewind_check = 13
     rewind = 14
+    age_to_evolution_check = 16
+    brains_lesson = 17
 
 class anim:
     """Animation slots the engine gives a meaning to (story/core/scene.dws); other slots are numbers: `play(29)`."""

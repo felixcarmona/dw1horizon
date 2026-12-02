@@ -1,6 +1,7 @@
-# The Flooded Gallery 342: Kiwimon got lost in the Galleries and will not move until somebody feeds it. A Meat, consumed.
+# The Flooded Gallery 342: Kiwimon got lost in the Galleries and will not move until somebody feeds it. A Moldy Meat, consumed
+# (it likes its meat well aged).
 # No fight. It cooks at the Restaurant (city/restaurant-214.py, city/restaurant-215.py). It is there only once Myotismon
-# is freed (Council, 2026-12): Kiwimon is to sell Steak in the city, and a Steak bought earlier would free Myotismon on
+# is freed: Kiwimon sells Moldy Meat and Steak in the city, and a Steak bought earlier would free Myotismon on
 # the first talk (his script checks for it before it checks whether you have met him), skipping his quest. Shellmon's news
 # (arcs/news/shellmon.py) tells the tamer it is missing, for a player who has already walked the Galleries.
 from dw import *
@@ -16,14 +17,14 @@ kiwimon = flooded.npc(Species.Kiwimon, at=(1700, 250), range=0, still=True, when
 @kiwimon.on_talk
 def talk():
     say("I'm not moving. I'm too hungry to move. Is that meat I smell?")
-    if has(Item.Meat):
-        if ask(yes="Give it a {item Item.Meat}", no=t("kiwimon.refuse")):
-            take(Item.Meat)
+    if has(Item.MoldyMeat):
+        if ask(yes="Give it a {item Item.MoldyMeat}", no=t("kiwimon.refuse")):
+            take(Item.MoldyMeat)
             say("Finally, someone who understands food.")
             walk_away(2450, -800, looks=3)      # out by the east mouth
             send_to_city(line="Kiwimon joined the city!", species=Species.Kiwimon, camera=False)
     else:
-        say("No? Then come back with a {item Item.Meat}. I'll be here. I told you, I'm not moving.")
+        say("No? Then come back with a {item Item.MoldyMeat}. I'll be here. I told you, I'm not moving.")
 
 
 # Screens with scene handlers have empty default talk sections; wild encounters need their own handlers.

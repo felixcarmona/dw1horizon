@@ -8,13 +8,13 @@
   "droppable": 1,
   "unk": 0,
   "effect": {
-    "energy": 38,
-    "weight": 4,
-    "addHP": 100,
-    "addMP": 100,
-    "addOffense": 10,
-    "addDefense": 10,
-    "addSpeed": 10,
-    "addBrain": 10
+    "energy": 24,
+    "weight": 1,
+    "addHP": 150,
+    "addMP": 150,
+    "addOffense": 15,
+    "addDefense": 15,
+    "addSpeed": 15,
+    "addBrain": 15
   }
 }

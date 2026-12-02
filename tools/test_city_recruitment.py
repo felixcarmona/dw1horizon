@@ -103,7 +103,7 @@ def talk():
                 compiled = lower.lower_file(str(path))[1]
         self.assertIn(f'text("{recruitment.KEY}", species(104))', compiled)
 
-    def test_shared_sukamon_announcement_precedes_departure(self):
+    def test_shared_sukamon_announcement_follows_departure(self):
         path = ROOT / 'story/base/zones/trash-mountain/s159-165/script.py'
         for extended in (False, True):
             with self.subTest(extended=extended), recruitment.story(extended):
@@ -112,10 +112,10 @@ def talk():
                 self.assertEqual(scene.count('qol.sukamon_joined'), 1)
                 self.assertNotIn(recruitment.KEY, scene)
                 self.assertLess(scene.index('sound(8, 17)'), scene.index('qol.sukamon_joined'))
-                self.assertLess(scene.index('qol.sukamon_joined'), scene.index('walk_away(sukamon2'))
+                self.assertGreater(scene.index('sound(8, 17)'), scene.index('remove(sukamon2)'))
                 self.assertNotIn('walk(sukamon2', scene)     # the tamer and partner watch him go, as the game's recruits
                 self.assertEqual(scene.count('walk_away(sukamon2'), 2)
-                self.assertLess(scene.index('remove(sukamon2)'), scene.index('recruit(species(39))'))
+                self.assertLess(scene.index('qol.sukamon_joined'), scene.index('recruit(species(39))'))
                 self.assertEqual(scene.count('glances = 0;'), 2)
 
     def test_extended_recruits_are_watched_leaving(self):

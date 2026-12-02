@@ -696,7 +696,7 @@ index 098199d..0bd8276 100644
  	initializeFramebuffer();
  	PadInit(0);
  	VSyncCallbacks(6, mixEvolutionInput);
-@@ -3687,11 +3689,25 @@ void initializeFramebuffer(void)
+@@ -3687,11 +3689,26 @@ void initializeFramebuffer(void)
  #endif
  
  	SetDispMask(0);
@@ -704,6 +704,7 @@ index 098199d..0bd8276 100644
 +		extern uint8_t GEnv[];
 +
 +		GsInitGraph(MOD_WIDE_W, 240, 4, 0, 0);
++		GsIDMATRIX2.m[1][1] = 4096; /* libgs shortens 3D by 320/width for wide pixels; ours are the 320 picture's */
 +		*(int16_t *)(GEnv + 6) = 1024; /* libgpu clips drawing areas to the VRAM it found */
 +		GsDefDispBuff(0, 512, 0, 752);
 +		setRECT(&rect, 0, 512, MOD_WIDE_W, 480);
@@ -722,7 +723,7 @@ index 098199d..0bd8276 100644
  
  	GS_ORDERING_TABLE[0].length = 12;
  	GS_ORDERING_TABLE[0].org = GS_OT_TAGS_0;
-@@ -3700,7 +3716,7 @@ void initializeFramebuffer(void)
+@@ -3700,7 +3717,7 @@ void initializeFramebuffer(void)
  
  	GsInit3D();
  
@@ -731,7 +732,7 @@ index 098199d..0bd8276 100644
  	DRAWING_OFFSET_Y = 120;
  
  	SetDrawOffset(&DR_OFFSETS[0], (u_short *)&ofs1);
-@@ -4007,21 +4023,7 @@ void initializeLoadedMap(void)
+@@ -4007,21 +4024,7 @@ void initializeLoadedMap(void)
  	setImmortalHour();
  	initializeLoadedDrawingOffsets();
  
@@ -754,7 +755,7 @@ index 098199d..0bd8276 100644
  
  	uploadMapTileImages(MAP_TILE_DATA.tiles, MAP_TILE_X + (MAP_TILE_Y * (int16_t)MAP_TILE_DATA.width));
  	updateMinuteHand(HOUR, MINUTE);
-@@ -5060,6 +5062,9 @@ static int32_t modTilesCovered(int32_t ex, int32_t ey, int32_t exCur, int32_t ey
+@@ -5060,6 +5063,9 @@ static int32_t modTilesCovered(int32_t ex, int32_t ey, int32_t exCur, int32_t ey
  	int32_t hi;
  	int32_t cols;
  

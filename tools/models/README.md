@@ -351,6 +351,12 @@ the wing spars and trailing web, and scales native translations once. Native
 timing, rotations, scales and controls remain intact. Texture-copy commands
 are removed because the imported atlas has another layout; effect origins
 use the scaled native joints. The imported delta and texture remain pinned.
+Birdramon turns its wing joints about axes that are not DemiDevimon's seams, so the three flat pieces of each wing
+tore apart in the field and care clips (up to 81 units). Its `gait` stage, `field_animations/demidevimon_wings.py`,
+keeps the donor's motion but turns each wing joint only about its own seam (the smallest turn that lays the child's
+seam back on its parent's, plus the offset onto the same spot); every clip it writes stays within 3 units, as the source clips
+do. Its walk and run play Piximon's wing flap (bank 1 note 15, `movement_sound` in `models.json`).
+`PYTHONPATH=tools python3 -W ignore -m unittest tools.test_demidevimon_wings` (after a build).
 
 WarGrowlmon (326) wears Growlmon's (320) skeleton and field programs: recipe `326` in `native-bindings.json`, with `donor_species` 320 (the
 donor is an imported species, so `native_binding.py` reads its model from the imported base models, `BASE_MODELS`, instead of the DW1
@@ -823,6 +829,16 @@ three ticks, run 16 (two of 8) at 42 with a flight phase. The neck and head (2, 
 the tail (5-8) follows the body with a travelling wave and droops when tired. Idle 72 ticks (breathing, three legs paw
 once). Stance slip is under 8 % on the studio metric and the resident animation buffer ends at about 73,000 of 100,352
 bytes. `tools/test_armageddemon_gait.py` covers it.
+
+Its care clips (happy 5, unhappy 7, toilet 10, scolded 12, refuse 13) were the import's: the body rocked over stiff legs,
+up to four soles left the floor at once and legs and tail went 170 to 260 units through it. `field_animations/
+armageddemon_care.py` (offline, on top of the gait's model) writes them again on the same leg solver: every sole stands on
+its place while the body, neck, jaw and tail act, at most two legs step at a tick, no vertex goes under the floor, and each
+clip keeps its length and cues and starts and ends on the idle's first pose. The condition idles (sick 14, hungry 15,
+toilet 16, sleepy 17, unhappy 19) tipped or reared the body with four feet in the air; they are written the same way, as
+72-tick loops over the field idle's breathing with a held posture per condition, and care-idles.json no longer lifts them
+(it still retimes 1 and 18). `tools/test_armageddemon_care.py` covers it;
+`care_qa.py` now flags walkers on six feet or more that lift over a third of their feet or sink 0.1 heights.
 
 Arukenimon's (311) idle, walk, condition walk and run (70/22/20/18 ticks) swung the six legs as rigid posts (foot slip 75 to
 120 %), the condition walk rolled the body 40 degrees and folded three legs 100 to 280 units off the floor (109 vertices of
@@ -1313,6 +1329,16 @@ Slot 33 (the battle idle) shared the old program and keeps it; the walk, tired w
 plain delta: `edit.py get 265` on the commit before this change, `python3 -m tools.models.field_animations.darktyrannomon_idle
 --source THAT.MMD --out AFTER.MMD`, `edit.py put 265 AFTER.MMD`. Check with
 `PYTHONPATH=tools python3 -W ignore -m unittest tools.test_darktyrannomon_idle` (`DARKTYRANNOMON_MODEL=` names the model before).
+`field_animations/darktyrannomon_care.py`, on top: the care clips came from the donor's rig (HerculesKabuterimon, a
+flyer), so the pelvis rose up to 200 units on the long claws and the feet (6-11) left the floor by up to 218 units. The
+condition idles (1, 14-19, one program) are authored like the field idle but weary (120 ticks, head hung, tail and arms
+low); the gestures, eat, toilet, praise, scold, refusal, training and tired battle idle (5, 7, 8, 10-13, 0x16, 0x1B,
+0x22) keep their timing, loops and upper body with the pelvis at
+the idle's height and the feet solved back to the floor every tick, the shoulders lifting a claw only where it would go
+under the floor (eased); asleep (9) settles 100 units onto the floor over ticks 14-34. The fire techniques 0x2E-0x33 and
+0x38 played the donor's flying dive (feet 253 units up, head first): the breaths now play the model's roar of 0x37, Fire
+Tower and Magma Bomb its claw-raising rise of 0x35. Same `edit.py get` / `--source` / `put` steps; check with
+`tools.test_darktyrannomon_care`.
 
 Pumpkinmon (280): `field_animations/pumpkinmon_idle.py` replaces only the field idle (slot 0): the import's 27-tick hop
 with the legs (bones 11-14) attenuated to a third of their motion (each channel scaled from the standing pose, tick 0) and

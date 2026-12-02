@@ -8,8 +8,8 @@
   "droppable": 1,
   "unk": 0,
   "effect": {
-    "energy": 27,
-    "weight": -2,
+    "energy": 24,
+    "weight": 2,
     "addHP": 10,
     "addMP": 10,
     "addOffense": 1,

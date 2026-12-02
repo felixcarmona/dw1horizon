@@ -7,7 +7,7 @@ from pathlib import Path
 import unittest
 
 import mmd
-from tools.models.field_animations import sea_serpent_audio
+from tools.models.field_animations import metal_seadramon_care, sea_serpent_audio
 
 
 class MetalSeadramonRouting(unittest.TestCase):
@@ -33,6 +33,7 @@ class MetalSeadramonRouting(unittest.TestCase):
         family = json.loads(Path('content/species/61-megaseadramon.json').read_text())
         donor = mmd.MMD.load('extracted/CHDAT/MMD2/MGSD.MMD',61)
         result,_ = sea_serpent_audio.repair(source,own['model']['skeleton'],donor,own['techniques'],family['techniques'])
+        result,_ = metal_seadramon_care.build(result,own['model']['skeleton'])   # then the sleep, techniques and training
         manifest = json.loads(Path('content/modeldelta/models.json').read_text())
         expected = next(r for r in manifest['models'] if r['id']==211)['mmd']['sha256']
         self.assertEqual(hashlib.sha256(result).hexdigest(),expected)

@@ -8,8 +8,8 @@
   "droppable": 1,
   "unk": 0,
   "effect": {
-    "energy": 30,
+    "energy": 48,
     "weight": 2,
-    "sickChance": 100
+    "sickChance": 30
   }
 }

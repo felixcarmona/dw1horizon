@@ -153,10 +153,10 @@
       "story": "arcs/residents/starmon.py",
       "home": "district/container-house.py",
       "site": {
-        "screen": 233,
+        "screen": 8,
         "at": [
-          1000,
-          -1000
+          0,
+          300
         ]
       },
       "exit": [

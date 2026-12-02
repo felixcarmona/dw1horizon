@@ -1,0 +1,100 @@
+From 0ea3c0eb158a56ab877a85b61a64f2c0087e3b87 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Wed, 2 Dec 2026 07:27:48 +0000
+Subject: [PATCH] Add a script routine that teaches the partner its next brains
+ technique
+
+CALL_DIGIMON_ROUTINE 17 teaches the partner the technique brains training
+would teach it next, with TRN_tryLearnMove's pick: for each specialty slot,
+the first technique of its element's row the partner does not know and has
+in its own list, at that rank's weight in the slot; the highest weight wins
+(a tie: the first slot). Brains training then rolls that weight against
+0..99, so a weight of 0 is never taught, and none is taught here either.
+p254 answers the technique learned, or 0xff when nothing is left.
+
+The brains gym's tables live in the TRN overlay, so the main executable
+holds its own copy, MOD_BRAIN_LEARN (8 x 15 bytes, by rank: the technique
+of each element, then the rank's three slot weights), which
+tools/balance.py writes from the same JSON as the overlay's. The extended
+story's Knightmon sells this.
+---
+ src/main/partner.c | 56 ++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 56 insertions(+)
+
+diff --git a/src/main/partner.c b/src/main/partner.c
+index 5940451..0836c1e 100644
+--- a/src/main/partner.c
++++ b/src/main/partner.c
+@@ -1195,6 +1195,54 @@ int16_t animId;
+ 	startAnimation(&PARTNER_ENTITY.digimonEntity.entity, (uint8_t)animId);
+ }
+ 
++int32_t hasMove(int32_t moveId);
++void learnMove(int32_t moveId);
++
++/* MOD (brains lesson): the main executable's copy of the brains gym's tables (TRN overlay: TRN_D_8008F14C, the eight
++   techniques of each element's row, and TRN_D_8008F184, the weight of each rank in specialty slots 0..2), stored by rank:
++   row k holds the k-th technique of every element, then rank k's three slot weights. tools/balance.py writes it from
++   the same JSON as the overlay's (content/tables/brain-training.json). */
++uint8_t MOD_BRAIN_LEARN[8][NUM_ELEMENTS + 3] = {
++	{ 2, 43, 12, 37, 23, 24, 55, 0, 0, 0, 0, 0, 0, 15, 10 },
++	{ 5, 44, 10, 38, 19, 26, 49, 0, 0, 0, 0, 0, 25, 13, 8 },
++	{ 0, 42, 13, 32, 20, 31, 50, 0, 0, 0, 0, 0, 22, 11, 7 },
++	{ 4, 46, 9, 35, 21, 27, 53, 0, 0, 0, 0, 0, 20, 9, 5 },
++	{ 3, 45, 11, 34, 18, 30, 54, 0, 0, 0, 0, 0, 18, 8, 2 },
++	{ 1, 41, 14, 36, 16, 28, 51, 0, 0, 0, 0, 0, 15, 7, 0 },
++	{ 6, 40, 8, 39, 17, 25, 52, 0, 0, 0, 0, 0, 12, 6, 0 },
++	{ 7, 47, 15, 33, 22, 29, 56, 0, 0, 0, 0, 0, 10, 5, 0 },
++};
++
++/* MOD (brains lesson): the technique TRN_tryLearnMove would try to teach now, or 0xff. For each specialty slot, the
++   first technique of its element's row the partner does not know and has in its own list, with that rank's weight in
++   the slot; the slot with the highest weight wins (a tie: the first). Brains training then teaches it only when the
++   weight beats a roll of 0..99, so a weight of 0 is never taught: none here either. */
++static int32_t brainLessonMove(void)
++{
++	DigimonPara *para = digimonPara(PARTNER_ENTITY.digimonEntity.entity.type);
++	int32_t move = 0xff, best = 0;
++	int32_t i, k, j, e, m, w;
++
++	for (i = 0; i < 3; i++) {
++		e = para->special[i];
++		if (e >= NUM_ELEMENTS) continue;
++		for (k = 0; k < 8; k++) {
++			m = MOD_BRAIN_LEARN[k][e];
++			if (hasMove(m) == 1) continue;
++			for (j = 0; j < 16 && para->moves[j] != m; j++);
++			if (j < 16) {
++				w = (int8_t)MOD_BRAIN_LEARN[k][NUM_ELEMENTS + i];
++				if (w > best) {
++					best = w;
++					move = m;
++				}
++				break;
++			}
++		}
++	}
++	return move;
++}
++
+ void callDigimonRoutine(routine)
+ uint8_t routine;
+ {
+@@ -1319,6 +1367,14 @@ uint8_t routine;
+ 		}
+ 		SOME_SCRIPT_SYNC_BIT = 0;
+ 		break;
++	case 17:
++		/* MOD (brains lesson): the partner learns the technique brains training would teach it next (brainLessonMove).
++		   p254: the technique learned, or 0xff when brains training has nothing left to teach it. */
++		i = brainLessonMove();
++		if (i != 0xff) learnMove(i);
++		writePStat(PSTAT_254, i);
++		SOME_SCRIPT_SYNC_BIT = 0;
++		break;
+ 	default:
+ 		break;
+ 	}
+-- 
+2.55.0
+
