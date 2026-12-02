@@ -63,8 +63,12 @@ void hw_gte_init(void)
 /* what the battle's modPresent does that the fight depends on: the render pass is where HP and MP are applied
  * (hpDamageBuffer, mpDamageBuffer drain in the HUD bars): run those two renderers for their effect on the fight; the
  * picture they build goes to the discarded packet area */
+/* PSDCNT: libgs.h (libgte_c.c) */
 static void hw_render_logic(void)
 {
+	/* a new frame, as the game's GsSwapDispBuff: PSDCNT is never 0, or a dirty bone (flg 0) would read as cached
+	   this frame and keep a stale world matrix (the hit reactions face the attack from those matrices) */
+	if (++PSDCNT == 0) PSDCNT = 1;
 	BTL_renderPartnerStatusBars(0);
 	BTL_renderEnemyHPBars();
 	{ /* the model renderer rebuilds every bone's world matrix (GsGetLws); the effect hit boxes and the hit tests read them */
