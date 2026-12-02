@@ -33,11 +33,12 @@ def check(path):
                  'MOD_CHINESE_NAME', 'MOD_LANGUAGE_TITLES', 'MOD_LANGUAGE_TITLE_GLYPHS',
                  'drawOptionsText', 'renderOptionsMenu', 'modSetOption',
                  'modOptionValue', 'modOptionText', 'modOptionCount',
-                 'modNoticeDraw', 'modNoticeRender', 'MOD_NOTICE_CACHE'):
+                 'modNoticeDraw', 'modNoticeRender', 'MOD_NOTICE_CACHE',
+                 'modOptionLanguageName'):
         assert start <= symbols[name][0] < end, (name, symbols[name])
     for name in ('modOptionBytes', 'MOD_NOTICE_TEXT'):
         assert elf.sh[symbols[name][1]]['name'] == '.MENU', name
-    for name in ('loadMenuOverlay', 'loadTitleMenuOverlays', 'modMenuVsBattle', 'MOD_LANGUAGE_NAMES', 'modOptionLanguageName'):
+    for name in ('loadMenuOverlay', 'loadTitleMenuOverlays', 'modMenuVsBattle', 'MOD_LANGUAGE_NAMES'):
         assert elf.sh[symbols[name][1]]['name'] == '.main', name
     # Enumerate actual linked references, including pointers and switch tables.
     # Only the title branches of these MENU functions and the two Press Start
@@ -57,7 +58,8 @@ def check(path):
                 else:
                     assert caller.startswith('?'), caller
                     address = int(caller[1:], 16)
-                assert start <= address < end, (caller, target)
+                # the Look page's block follows the title's in EVL and is read with it
+                assert start <= address < evl['addr'] + evl['size'], (caller, target)
             else:
                 if origin == '.main':
                     assert (caller, target) in {
