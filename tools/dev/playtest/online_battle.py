@@ -410,6 +410,9 @@ def client(a, out, name, match):
                 presses += 1
             if 'offset' not in row and st['hashes'] > 200:
                 row['offset'] = [e.peek('DRAWING_OFFSET_X', 'i'), e.peek('DRAWING_OFFSET_Y', 'i')]
+            if 'fight_shot' not in row and st['hashes'] > 60:  # this client's view of the fight
+                e.run('shot', str(out / 'fight.png'))
+                row['fight_shot'] = st['hashes']
             e.wait(.5)
         else:
             raise AssertionError(f'{name}: the online fight did not end ({st})')
