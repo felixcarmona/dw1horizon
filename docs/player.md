@@ -126,8 +126,12 @@ or the pad's arrows with Cross, Circle or START choose, Triangle (or Escape) goe
   takes the screen's height / 240 (2X-3X on Android, 2X-8X on a computer: 4X is too much for some handheld GPUs while
   the game loads: one tested drops to 41 fps there, 59 at 3X). `--scale N` and `options.txt` still win
   at start. Where there is a touch screen, two more cards set the touch pad: **Button size** (SMALL 75 %, MEDIUM 100 %,
-  LARGE 115 %, HUGE 130 %; each control keeps its corner) and **Opacity** (FAINT 25 %, LIGHT 50 %, SOLID 75 %, FULL
-  100 %). They go to `settings.txt` too (`touch_size P`, `touch_opacity P`).
+  LARGE 115 %, HUGE 130 %; sizes change, no control moves) and **Opacity** (FAINT 25 %, LIGHT 50 %, SOLID 75 %, FULL
+  100 %). They go to `settings.txt` too (`touch_size P`, `touch_opacity P`). A third card, **Edit layout**, dims the
+  game and lets each control be dragged anywhere, made smaller or bigger (50 % to 200 %, `-` / `+`) or hidden; RESET
+  puts the chosen window shape's controls back, DONE (or Escape) returns to the menu. Landscape and portrait keep
+  separate layouts (`touch_item SHAPE CONTROL SET X Y SCALE HIDDEN`, one line per changed control; `--edit-layout`
+  opens it at start, for tests). The menu button never moves.
   **Auto update** (where the update is offered, last card): YES (the default) or NO, kept as `auto_update 0|1` in
   `settings.txt`; see "Auto update" below.
   **Aspect ratio**: AUTO (the default: the screen's own shape, in landscape; with `--window WxH` the window's), 4:3

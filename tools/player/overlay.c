@@ -572,40 +572,59 @@ bool touch_shown, overlay_menu_tapped;
 static struct { SDL_FingerID id; float x, y; bool down; } fingers[10];
 static uint16_t touch_now;
 
-typedef struct { int icon, id; float x, y, w, h; } Control;   /* centre and size, in pixels */
+typedef struct { int icon, id; float x, y, w, h; bool hidden; } Control;   /* centre and size, in pixels */
 static Control controls[16];
 static int ncontrols;
 static float dpad_x, dpad_y, dpad_r, unit;
+static bool dpad_hidden;
 
 int overlay_touch_size = 100, overlay_touch_alpha = 75;
 
+/* the layout the player chose (EDIT LAYOUT): for each shape of window (landscape, portrait) and each control (0..9 the
+ * buttons in controls[] order, 10 the D-pad) where it sits (a fraction of the window, once moved), its own size
+ * (a multiplier; 0 is 1) and whether it is hidden. BUTTON SIZE scales every size and moves nothing. */
+#define NITEMS 11
+typedef struct { bool set, hidden; float x, y, scale; } Item;
+static Item items[2][NITEMS];
+bool overlay_edit, overlay_edit_ended;
+static int sel = -1;
+static float item_scale(const Item *it) { return it->scale > 0 ? it->scale : 1; }
+
 static void layout(int ww, int wh) {
-  float s = (float)wh, W = (float)ww;
-  if (W < s) s = W;      /* (a portrait window: size by the narrower side) */
-  unit = s;
-  s *= overlay_touch_size / 100.0f;   /* the menu's button size: every control keeps its corner */
-  float b = 0.16f * s, off = 0.11f * s, fx = W - 0.21f * s, fy = wh - 0.30f * s;
-  dpad_x = 0.21f * s; dpad_y = fy; dpad_r = 0.17f * s;
-  float pw = 0.19f * s, ph = 0.08f * s;
+  float s0 = (float)wh, W = (float)ww;
+  if (W < s0) s0 = W;      /* (a portrait window: size by the narrower side) */
+  unit = s0;
+  float s = s0 * overlay_touch_size / 100.0f;   /* sizes follow BUTTON SIZE; the corners they sit in do not move */
+  float b = 0.16f * s, off = 0.11f * s, fx = W - 0.21f * s0, fy = wh - 0.30f * s0;
+  dpad_x = 0.21f * s0; dpad_y = fy; dpad_r = 0.17f * s;
+  float pw = 0.19f * s, ph = 0.08f * s, row2 = 0.04f * s0 + ph + 0.02f * s0;
   Control c[] = {
     {I_TRI, RETRO_DEVICE_ID_JOYPAD_X, fx, fy - off, b, b}, {I_CROSS, RETRO_DEVICE_ID_JOYPAD_B, fx, fy + off, b, b},
     {I_SQUARE, RETRO_DEVICE_ID_JOYPAD_Y, fx - off, fy, b, b}, {I_CIRCLE, RETRO_DEVICE_ID_JOYPAD_A, fx + off, fy, b, b},
-    {I_L2, RETRO_DEVICE_ID_JOYPAD_L2, 0.03f * s + pw / 2, 0.04f * s + ph / 2, pw, ph},
-    {I_L1, RETRO_DEVICE_ID_JOYPAD_L, 0.03f * s + pw / 2, 0.14f * s + ph / 2, pw, ph},
-    {I_R2, RETRO_DEVICE_ID_JOYPAD_R2, W - 0.03f * s - pw / 2, 0.04f * s + ph / 2, pw, ph},
-    {I_R1, RETRO_DEVICE_ID_JOYPAD_R, W - 0.03f * s - pw / 2, 0.14f * s + ph / 2, pw, ph},
-    {I_SELECT, RETRO_DEVICE_ID_JOYPAD_SELECT, W / 2 - 0.12f * s, wh - 0.06f * s, pw * 0.85f, ph * 0.85f},
-    {I_START, RETRO_DEVICE_ID_JOYPAD_START, W / 2 + 0.12f * s, wh - 0.06f * s, pw * 0.85f, ph * 0.85f},
-    {I_MENU, -1, W / 2, 0.07f * s, 0.1f * s, 0.1f * s},   /* Horizon Play's menu */
+    {I_L2, RETRO_DEVICE_ID_JOYPAD_L2, 0.03f * s0 + pw / 2, 0.04f * s0 + ph / 2, pw, ph},
+    {I_L1, RETRO_DEVICE_ID_JOYPAD_L, 0.03f * s0 + pw / 2, row2 + ph / 2, pw, ph},
+    {I_R2, RETRO_DEVICE_ID_JOYPAD_R2, W - 0.03f * s0 - pw / 2, 0.04f * s0 + ph / 2, pw, ph},
+    {I_R1, RETRO_DEVICE_ID_JOYPAD_R, W - 0.03f * s0 - pw / 2, row2 + ph / 2, pw, ph},
+    {I_SELECT, RETRO_DEVICE_ID_JOYPAD_SELECT, W / 2 - 0.12f * s0, wh - 0.06f * s0, pw * 0.85f, ph * 0.85f},
+    {I_START, RETRO_DEVICE_ID_JOYPAD_START, W / 2 + 0.12f * s0, wh - 0.06f * s0, pw * 0.85f, ph * 0.85f},
+    {I_MENU, -1, W / 2, 0.07f * s0, 0.1f * s, 0.1f * s},   /* Horizon Play's menu: always last, never moved */
   };
   ncontrols = (int)(sizeof c / sizeof *c);
   memcpy(controls, c, sizeof c);
+  Item *it = items[ww < wh];
+  for (int i = 0; i < NITEMS - 1; i++) {
+    float k = item_scale(&it[i]);
+    controls[i].w *= k; controls[i].h *= k; controls[i].hidden = it[i].hidden;
+    if (it[i].set) { controls[i].x = it[i].x * ww; controls[i].y = it[i].y * wh; }
+  }
+  dpad_r *= item_scale(&it[10]); dpad_hidden = it[10].hidden;
+  if (it[10].set) { dpad_x = it[10].x * ww; dpad_y = it[10].y * wh; }
 }
 
 static uint16_t bits_at(float x, float y) {
   uint16_t bits = 0;
   float dx = x - dpad_x, dy = y - dpad_y, d = hypotf(dx, dy);
-  if (d < dpad_r * 1.5f && d > dpad_r * 0.15f) {   /* eight ways: 45-degree sectors around each axis */
+  if (!dpad_hidden && d < dpad_r * 1.5f && d > dpad_r * 0.15f) {   /* eight ways: 45-degree sectors around each axis */
     float a = atan2f(dy, dx) * 180 / 3.1415927f;
     if (a > -67.5f && a < 67.5f) bits |= 1u << RETRO_DEVICE_ID_JOYPAD_RIGHT;
     if (a > 112.5f || a < -112.5f) bits |= 1u << RETRO_DEVICE_ID_JOYPAD_LEFT;
@@ -617,6 +636,7 @@ static uint16_t bits_at(float x, float y) {
   int best = -1; float best_d = 1e9f;
   for (int i = 0; i < ncontrols; i++) {
     Control *c = &controls[i];
+    if (c->hidden) continue;
     float ex = fmaxf(fabsf(x - c->x) - c->w / 2, 0), ey = fmaxf(fabsf(y - c->y) - c->h / 2, 0), e = hypotf(ex, ey);
     float reach = c->icon <= I_SQUARE ? 0.02f * unit : 0.025f * unit;
     if (e <= reach && hypotf(x - c->x, y - c->y) < best_d) { best = i; best_d = hypotf(x - c->x, y - c->y); }
@@ -637,6 +657,91 @@ static float mouse_shown(void) {
   if (hide != cursor_hidden) { cursor_hidden = hide; SDL_ShowCursor(hide ? SDL_DISABLE : SDL_ENABLE); }
   if (idle <= MOUSE_SHOW_MS) return 1;
   return idle >= MOUSE_SHOW_MS + MOUSE_FADE_MS ? 0 : 1 - (float)(idle - MOUSE_SHOW_MS) / MOUSE_FADE_MS;
+}
+
+/* ---- EDIT LAYOUT: drag a control to move it; the buttons in the middle change the chosen one ---- */
+enum { TB_SMALLER, TB_BIGGER, TB_HIDE, TB_RESET, TB_DONE, TB_COUNT };
+static bool dragging;
+static SDL_FingerID drag_id;
+static float drag_dx, drag_dy;
+
+static void toolbar_box(int k, int ww, int wh, float *cx, float *cy, float *w, float *h) {
+  *cx = ww / 2.0f + (k - (TB_COUNT - 1) / 2.0f) * 0.175f * unit; *cy = wh * 0.52f; *w = 0.16f * unit; *h = 0.12f * unit;
+}
+
+static void item_box(int i, float *x, float *y, float *w, float *h) {   /* item i's centre and size now */
+  if (i < NITEMS - 1) { *x = controls[i].x; *y = controls[i].y; *w = controls[i].w; *h = controls[i].h; }
+  else { *x = dpad_x; *y = dpad_y; *w = *h = dpad_r * 2; }
+}
+
+/* the control's place is kept from now on (a size change would otherwise move a default place) */
+static void pin(int i, int ww, int wh) {
+  float x, y, w, h; item_box(i, &x, &y, &w, &h);
+  Item *it = &items[ww < wh][i];
+  it->set = true; it->x = x / ww; it->y = y / wh;
+}
+
+void overlay_edit_start(void) {
+  overlay_edit = true; overlay_edit_ended = false; sel = -1; dragging = false;
+  memset(fingers, 0, sizeof fingers);
+}
+void overlay_edit_stop(void) {
+  if (!overlay_edit) return;
+  overlay_edit = false; overlay_edit_ended = true; dragging = false;
+}
+
+static void edit_event(const SDL_Event *e, int ww, int wh) {
+  float x = e->tfinger.x * ww, y = e->tfinger.y * wh;
+  layout(ww, wh);
+  Item *its = items[ww < wh];
+  if (e->type == SDL_FINGERDOWN) {
+    for (int k = 0; k < TB_COUNT; k++) {
+      float cx, cy, w, h; toolbar_box(k, ww, wh, &cx, &cy, &w, &h);
+      if (fabsf(x - cx) > w / 2 || fabsf(y - cy) > h / 2) continue;
+      if (k == TB_DONE) overlay_edit_stop();
+      else if (k == TB_RESET) { memset(its, 0, sizeof items[0]); sel = -1; }
+      else if (sel >= 0 && k == TB_HIDE) its[sel].hidden = !its[sel].hidden;
+      else if (sel >= 0) {   /* smaller, bigger */
+        pin(sel, ww, wh);
+        float v = item_scale(&its[sel]) + (k == TB_BIGGER ? 0.1f : -0.1f);
+        its[sel].scale = fminf(2.0f, fmaxf(0.5f, v));
+      }
+      return;
+    }
+    int best = -1; float best_d = 1e9f;   /* the control whose centre is nearest, among those the finger is on */
+    for (int i = 0; i < NITEMS; i++) {
+      float cx, cy, w, h; item_box(i, &cx, &cy, &w, &h);
+      float m = 0.02f * unit;
+      if (fabsf(x - cx) > w / 2 + m || fabsf(y - cy) > h / 2 + m) continue;
+      float d = hypotf(x - cx, y - cy);
+      if (d < best_d) { best = i; best_d = d; }
+    }
+    sel = best;
+    if (best >= 0) {
+      float cx, cy, w, h; item_box(best, &cx, &cy, &w, &h);
+      dragging = true; drag_id = e->tfinger.fingerId; drag_dx = cx - x; drag_dy = cy - y;
+    }
+  } else if (e->type == SDL_FINGERMOTION && dragging && e->tfinger.fingerId == drag_id && sel >= 0) {
+    float cx, cy, w, h; item_box(sel, &cx, &cy, &w, &h);
+    cx = fminf(fmaxf(x + drag_dx, w / 2), ww - w / 2); cy = fminf(fmaxf(y + drag_dy, h / 2), wh - h / 2);
+    its[sel].set = true; its[sel].x = cx / ww; its[sel].y = cy / wh;
+  } else if (e->type == SDL_FINGERUP && e->tfinger.fingerId == drag_id) dragging = false;
+}
+
+/* settings.txt: one line for each control that was changed */
+void overlay_layout_save(FILE *f) {
+  for (int o = 0; o < 2; o++)
+    for (int i = 0; i < NITEMS; i++) {
+      const Item *it = &items[o][i];
+      if (!it->set && !it->hidden && it->scale <= 0) continue;
+      fprintf(f, "touch_item %d %d %d %.4f %.4f %.3f %d\n", o, i, it->set, it->x, it->y, item_scale(it), it->hidden);
+    }
+}
+void overlay_layout_load(const char *line) {
+  int o, i, set, hidden; float x, y, k;
+  if (sscanf(line, "touch_item %d %d %d %f %f %f %d", &o, &i, &set, &x, &y, &k, &hidden) != 7) return;
+  if (o < 0 || o > 1 || i < 0 || i >= NITEMS || x < 0 || x > 1 || y < 0 || y > 1 || k < 0.5f || k > 2.0f) return;
+  items[o][i] = (Item){set != 0, hidden != 0, x, y, k};
 }
 
 #define MOUSE_FINGER ((SDL_FingerID)-0x4d4f5553)   /* the left mouse button, played as one more finger */
@@ -665,6 +770,7 @@ void overlay_event(const SDL_Event *e, int ww, int wh) {
   case SDL_FINGERDOWN: case SDL_FINGERMOTION: case SDL_FINGERUP: {
     /* a Mac trackpad's fingers are where they sit on the trackpad, not on the screen: its clicks come as the mouse */
     if (e != &as_touch && SDL_GetTouchDeviceType(e->tfinger.touchId) == SDL_TOUCH_DEVICE_INDIRECT_RELATIVE) break;
+    if (overlay_edit) { edit_event(e, ww, wh); break; }
     if (!menu_open && remap_step < 0) touch_shown = true;
     int free_slot = -1, slot = -1;
     for (int i = 0; i < 10; i++) {
@@ -1164,33 +1270,55 @@ void overlay_draw(int ww, int wh) {
   cur_w = ww; cur_h = wh;
   if (remap_step >= 0) draw_setup(ww, wh);
   else if (menu_open) menu_draw(ww, wh);
-  else if (touch_shown) {
+  else if (touch_shown || overlay_edit) {
     layout(ww, wh);
-    const float a = overlay_touch_alpha / 100.0f;
-    uint16_t on = touch_now;
+    if (overlay_edit) quad(I_WHITE, ww / 2.0f, wh / 2.0f, (float)ww, (float)wh, 0, 0.4f, ww, wh);
+    const float a = overlay_edit ? fmaxf(overlay_touch_alpha / 100.0f, 0.8f) : overlay_touch_alpha / 100.0f;
+    uint16_t on = overlay_edit ? 0 : touch_now;
     float d = dpad_r * 2;
     static const int dirs[4] = {RETRO_DEVICE_ID_JOYPAD_RIGHT, RETRO_DEVICE_ID_JOYPAD_DOWN, RETRO_DEVICE_ID_JOYPAD_LEFT,
                                 RETRO_DEVICE_ID_JOYPAD_UP};
+    if (overlay_edit && sel >= 0) {   /* the chosen control: a glow behind it */
+      float x, y, w, h; item_box(sel, &x, &y, &w, &h);
+      quad(I_GLOW, x, y, w * 1.7f, h * 1.7f, 1, 0.7f, ww, wh);
+    }
+    float da = dpad_hidden ? (overlay_edit ? 0.25f : 0) : a;
     for (int k = 0; k < 4; k++)   /* a lit dot on a pressed arm */
       if (on & (1u << dirs[k])) {
         float ang = k * 1.5707963f;
         quad(I_DOT, dpad_x + cosf(ang) * d * 0.31f, dpad_y + sinf(ang) * d * 0.31f, d * 0.3f, d * 0.3f, 1, 0.6f, ww, wh);
       }
-    quad(I_DPAD, dpad_x, dpad_y, d, d, 1, a, ww, wh);   /* over the lit arms */
+    if (da > 0) quad(I_DPAD, dpad_x, dpad_y, d, d, 1, da, ww, wh);   /* over the lit arms */
     for (int i = 0; i < ncontrols; i++) {
       Control *c = &controls[i];
+      if (c->hidden && !overlay_edit) continue;
       bool pressed = on & (1u << c->id);
       float grow = pressed ? 0.92f : 1;
-      quad(c->icon, c->x, c->y, c->w * grow, c->h * grow, pressed ? 1.6f : 1, pressed ? 1 : a, ww, wh);
+      quad(c->icon, c->x, c->y, c->w * grow, c->h * grow, pressed ? 1.6f : 1, pressed ? 1 : c->hidden ? 0.25f : a, ww, wh);
+    }
+    if (overlay_edit) {
+      float x0, y0, w0, h0;
+      toolbar_box(TB_BIGGER, ww, wh, &x0, &y0, &w0, &h0);
+      overlay_text(T_EDIT_HINT, ww / 2.0f, y0 - 0.13f * unit, 0.03f * unit, ww * 0.9f, 1.1f, 1);
+      for (int k = 0; k < TB_COUNT; k++) {
+        float cx, cy, w, h; toolbar_box(k, ww, wh, &cx, &cy, &w, &h);
+        bool off = sel < 0 && k <= TB_HIDE;
+        quad(I_PANEL, cx, cy, w, h, 1, off ? 0.35f : 0.9f, ww, wh);
+        float al = off ? 0.4f : 1;
+        if (k == TB_SMALLER) overlay_string("-", cx, cy, 0.06f * unit, w, 1.2f, al);
+        else if (k == TB_BIGGER) overlay_string("+", cx, cy, 0.06f * unit, w, 1.2f, al);
+        else overlay_text(k == TB_HIDE ? (sel >= 0 && items[ww < wh][sel].hidden ? T_SHOW : T_HIDE) : k == TB_RESET ? T_RESET : T_DONE,
+                          cx, cy, 0.03f * unit, w * 0.92f, 1.1f, al);
+      }
     }
   }
   float shown = mouse_shown();
-  if (remap_step < 0 && !menu_open && !touch_shown && shown > 0) {   /* the menu button alone, where the touch pad has it */
+  if (remap_step < 0 && !menu_open && !overlay_edit && !touch_shown && shown > 0) {   /* the menu button alone, where the touch pad has it */
     layout(ww, wh);
     Control *m = &controls[ncontrols - 1];
     quad(m->icon, m->x, m->y, m->w, m->h, 1, overlay_touch_alpha / 100.0f * shown, ww, wh);
   }
-  if (remap_step < 0 && !menu_open) {
+  if (remap_step < 0 && !menu_open && !overlay_edit) {
     draw_fps(ww, wh);
   }
   if (overlay_paused && !menu_open) {   /* AUTO PAUSE: the picture dimmed, and the word */
