@@ -363,7 +363,7 @@ def client(a, out, name, match):
         if match is None:
             match = match_frame(e, e.ram(), a)
         row['match'] = match.hex()
-        print(host(e, me=c['me'], seed=a.seed, maxTicks=getattr(a, 'stop_at', None) or (a.limit or 5000) + 200, countRand=True, randStub=e.table['rand'] - 0x80000000,
+        print(host(e, me=c['me'], seed=a.seed, maxTicks=getattr(a, 'stop_at', None) or (a.limit or 5000) + 200, countRand=not getattr(a, 'no_rand_count', False), randStub=e.table['rand'] - 0x80000000,
                    **({'traceRand': '{%d,%d}' % tuple(a.trace_rand)} if a.trace_rand else {}),
                    match=lua_bytes(match.hex())), flush=True)
         if c['gs']:
@@ -518,7 +518,7 @@ def live(a):
     url = f'ws://127.0.0.1:{srv_port}/ws'
     srv_log = open(out / 'server.log', 'w')
     procs.append(subprocess.Popen([str(a.server_bin), '-addr', f'127.0.0.1:{srv_port}', '-allow-dev', '-referee-dir',
-                                   str(a.referee_dir), '-time-limit', f'{a.limit / 20:.2f}s', '-tps', '20'],
+                                   str(a.referee_dir), '-time-limit', f'{a.limit / a.tps:.2f}s', '-tps', str(a.tps)],
                                   stdout=srv_log, stderr=subprocess.STDOUT))
     emus, rows = {}, {}
     try:
@@ -713,6 +713,8 @@ def main():
                    help='hold the fight once this many hashes are in and keep the state images of the 64 ticks before')
     q.add_argument('--screen', type=int, default=0, help="the arena: a screen whose placed Digimon 0 is a wild fight")
     q.add_argument('--species', type=int, default=3, help="the partner's species on both cards (fighter 0)")
+    q.add_argument('--no-rand-count', action='store_true',
+                   help="no breakpoint on the BIOS's rand (it counts the calls; PCSX-Redux's Lua died in it on screens 3 and 15)")
     q.add_argument('--port', type=int, default=39611)
     q.add_argument('--timeout', type=float, default=1200)
     v = sub.add_parser('live', help='two emulators at once through the real server (relays) and its referee')
@@ -723,7 +725,8 @@ def main():
     v.add_argument('--referee-dir', required=True, type=Path, help='b2p.wasm and arena-HASH.img (online-server -referee-dir)')
     v.add_argument('--server-bin', required=True, type=Path, help='a built online-server')
     v.add_argument('--relay-bin', required=True, type=Path, help='a built online-relay')
-    v.add_argument('--limit', type=int, default=3600, help="the match's tick limit (the server's -time-limit at 20 tps)")
+    v.add_argument('--limit', type=int, default=3600, help="the match's tick limit (the server's -time-limit at --tps)")
+    v.add_argument('--tps', type=int, default=20, help="the server's ticks per second")
     v.add_argument('--half', type=int, nargs=2, default=[900, 600], help="the arena's half sizes (world x, z)")
     v.add_argument('--screen', type=int, default=0, help="the match's screen (must be the match.hex's)")
     v.add_argument('--species', type=int, default=3, help="the partner's species (must be the match.hex's fighter 0)")

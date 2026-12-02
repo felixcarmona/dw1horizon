@@ -35,6 +35,14 @@ draw from the drawing stream, as the PlayStation routes them by return address).
 DW_REFEREE_RUN=RUN/A), `TestLoopFight` and `TestMatchOverWebSocket` read; for `online-server -referee-dir DIR` it is
 named `arena-HASH.img`, HASH the FNV-1a (hex, 8 digits) of bytes +15..+101 of M.hex.
 
+A kit: the same image named `kit-KEY.img` serves every fight with the same screen, species and techniques (KEY the
+FNV-1a of the screen and, per fighter, its species and four technique bytes: `referee.KitKey`). The server uses
+`arena-HASH.img` when it has one, else the kit, and sets the fight up on it (`Fight.Setup`: the match frame in the
+mailbox, then `BTL_onlineRefSetup` puts this match's places, stats, commands and arena box on the kit's tick 0). The
+test does the same with `DW_REFEREE_SETUP=1`; a pair run made with `--match` was hosted with the pair tool's `--seed`,
+not the frame's, so give it as `DW_REFEREE_SEED=0x1234567`. `DW_REFEREE_DUMP=FILE` writes the referee's tick 0 image
+when tick 0 differs.
+
 ## Running the module in Go (wazero)
 `PATCH=/tmp/wasm-triage/b2p NOSTUB=1 node run/run_tick.mjs OUT.ram LINE N` also writes `b2p.wasm` (the module with the
 function-table entries and the 554 signature adapters appended, because wazero cannot grow a table from the host) and

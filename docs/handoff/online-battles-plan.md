@@ -785,6 +785,59 @@ main bytes (text, a code entry), and main has none to spare (heap rule).
 **Cost on the console** (patch `Online-battles-TReady-after-tick-0-a-repeated-TMatch`): `main_BSS_END` 0x801c15b8 before
 and after (8-language build), **0 bytes of heap**; battle overlay +100 B (3228 B left before, 3128 B after).
 
+### 2.6 own fighter on screen, the version gate, kits, a second arena (2026-12-02)
+
+**Each player sees their own Digimon.** The HUD (bars, portrait) follows `me`: on B it shows fighter 1, the fight
+state stays in fighter order (patch `Online-battles-each-player-s-HUD-shows-their-own-fig`). Proof: forest pair with a
+varied match (other seed, arena box 800x700, moved places, other stats, reversed technique priorities), A with `me` 0
+and B with `me` 1, both on the new HUD: 148 hashes identical, both `end 87 winner 0 reason 0`. The forest limit run
+(A) still ends on `300 5aa898bb`, its hash from before the change, and its B rerun is identical to A over 301 ticks.
+Not done: the camera's tamer and which model the camera follows stay fighter 0's on B.
+
+**Version gate.** The game's `TReady` carries the battle stamp, a CRC of the battle code's C sources and headers
+made by the Makefile (`online_stamp.h`, the same in all 9 language trees); the module returns the same value
+(`BTL_onlineStamp`, `referee.Stamp`). The server logs its referee's stamp at start and ends a match whose game sends
+another (or none) at once, `TResult` 255 reason 4. `DEPLOY.md`, "Version gate".
+
+**Kits: one image for every fight with the same screen, species and techniques.** The referee no longer needs an
+image of the very fight. `kit-KEY.img` (KEY = `referee.KitKey`: FNV-1a of the screen and both fighters' species and
+technique bytes) is any game's tick 0 on that screen with those species; `Fight.Setup` puts the match frame in the
+module's mailbox and calls `BTL_onlineRefSetup` (wasm only, `battle_main.c`), which reruns `BTL_onlineStart` (places,
+stats, arena box from the frame), recomputes what `BTL_initializeCombat` takes from the stats (initial stats, buffs,
+priority timer, finisher goal), the tamer's commands (`BTL_initializeCommands`, moved out of `BTL_initializeCombat`
+in `battle_setup.c` for this, same code) and the starting HP. Calling all of `BTL_initializeCombat` again failed
+(tick 1 trapped: "indirect call type mismatch", its re-added objects carry raw function pointers, not the module's
+adapters). The server takes `arena-HASH.img` first, else the kit.
+
+| arena (screen) | fighters | kit made from | fight checked | result |
+|---|---|---|---|---|
+| forest (0) | Agumon vs ModokiBetamon | the forest limit run, A | varied match (39 bytes of 86 differ), A and B | 147 ticks identical to both, same `TEnd` |
+| jungle (11) | Agumon vs Aruraumon | its own limit run, A | its own run | 300 ticks identical, `end 300 winner 0 reason 3` |
+| jungle (11) | Agumon vs Aruraumon | the same kit | varied match (39 bytes differ), A | 300 ticks identical, same `TEnd`; without `Setup` tick 0 differs |
+
+So two species pairs on two arenas. Still not `TMatchStart` alone: one kit per screen, species pair and technique
+set has to be made by a tool run (`online_battle.py pair --ram0 --screen S --species N`, then `snapshot_symbols.py`
+and `online_image.mjs`), about 0.95 MB gzipped each. A whole-roster table is screens x species^2 x technique sets; the
+next step would be one kit per screen with the species' files loaded by the module (2.5, "what is missing").
+
+**Arenas tried, and what failed** (`--screen`, slot 0 must be a wild fight; candidates from each screen's `on_load`):
+
+| screen | slot 0 | result |
+|---|---|---|
+| 0 forest | ModokiBetamon | works (2.4, 2.5) |
+| 11 jungle | Aruraumon | works, above |
+| 3 forest | Etemon | PCSX-Redux died at the encounter (Lua breakpoint exceptions, then "terminate"); again without the rand breakpoints: the walk-in reached no fight in 5 minutes (Etemon's scripted recruit walk) |
+| 13 jungle | Yanmamon | a fight started but not online (the encounter before the match frame was taken, or another Digimon touched on the walk); the player ended at Jijimon's |
+| 14 jungle | RedVegiemon | no encounter in 10 minutes, the clock ran |
+| 15 mangrove | Betamon (partner Gabumon) | twice PCSX-Redux died at the encounter; a third run reached no encounter in 15 minutes |
+
+The emulator deaths are the test host's, not the game's: PCSX-Redux logs "Lua Breakpoint invoker threw an exception"
+for the two breakpoints on the BIOS's rand (the host counts rand calls) and then terminates in an event listener. It
+happened also on client B of screen 11 twice, while A of the same fight (and every forest run) went through. With
+`--no-rand-count` (new: no rand breakpoints) B of screen 11 did not die, but reached no fight in 20 minutes: its
+partner is set sleepy (condition 64, a B variant) and the clock ran into the night beside Aruraumon. So on screen
+11 only client A (`me` 0) is proven; the `me` 1 proof is the forest's.
+
 ## Phase 1, 3, 4 and 5 results: the player's link, the server, load (2026-12-02)
 
 ### Protocol changes
@@ -871,7 +924,11 @@ hash definition (the game's 1800 bytes on both sides). The time limit in `TMatch
 - `tps` other than 20 is untested. The game runs the `TTick`s in order as they arrive, but draws 3 refreshes a tick
   whatever `tps` says, so it keeps up with 20 a second at most; faster, the ticks queue in the mailbox, and a full
   queue would drop some (the game takes the next higher tick, and the fight leaves the referee's).
-- Starting the referee from `TMatchStart` alone (it needs a start image per arena, 2.5).
-- Each player seeing their own Digimon as theirs (fighter index on screen, 2.5).
-- Room screens in the game: until then `--online-room new|CODE` stands in.
+- Starting the referee from `TMatchStart` alone: since 2.6 one kit per screen, species pair and technique set
+  (not per fight), made by a tool run; loading the species' files in the module is not done.
+- Own fighter on screen (2.6): the HUD follows `me`; the camera's tamer and followed model are still fighter 0's.
+- Arenas: forest (0) and jungle (11) proven; screens 3, 13, 14 and 15 did not reach an online fight in the test
+  host (2.6). A real lobby would pick only proven arenas.
+- Room screens in the game: not done. `--online-room new|CODE` (Horizon Play) stands in. They belong in the player,
+  which owns the network: in the game they would cost main heap (text, a code entry), and main has none to spare.
 - Windows, macOS and Android builds of the online code, and a real two-player match through Horizon Play.
