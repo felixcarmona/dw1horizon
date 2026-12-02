@@ -7,7 +7,8 @@ This stage keeps the donor's motion but turns each joint only about its own seam
 seam of the child piece back on the seam of its parent, and the offset that puts it on the same spot.
 
 `build(data, rig)` runs as the binding's "gait" stage (after the clips are bound, before the battle originals and the
-authored victory, which come from the source game's own clips and keep their seams).
+authored victory, which come from the source game's own clips and keep their seams). It then hands the model to
+demidevimon_flight, which replaces the donor's idles, walks, praise and sleep with DemiDevimon's own flight.
 """
 import copy
 import math
@@ -131,4 +132,6 @@ def build(data, rig):
     output, report = run(model, rig, slots)
     worst = max(after for _, after in report.values())
     assert worst <= TOLERANCE, f'DemiDevimon wing seams still open by {worst} units'
-    return output, dict(checks=dict(wing_seams={str(s): v for s, v in report.items()}, worst=worst))
+    from tools.models.field_animations import demidevimon_flight   # its own flight, sleep and praise, over the held donor clips
+    output, flight = demidevimon_flight.build(output, rig)
+    return output, dict(checks=dict(wing_seams={str(s): v for s, v in report.items()}, worst=worst, flight=flight))
