@@ -509,8 +509,8 @@ func (h *Hub) run(rm *room, m *match.Match) {
 	if h.cfg.Logf != nil {
 		defer time.AfterFunc(LateFrames, func() {
 			st := m.Stats()
-			h.cfg.Logf("match %s: %d ticks, winner %d reason %d, desyncs %d, client ends disagreeing %d, client ends %v",
-				rm.code, st.Ticks, st.Win, st.Why, st.Desyncs, st.EndMismatch, st.Ends)
+			h.cfg.Logf("match %s: %d ticks, winner %d reason %d, desyncs %d (first: tick, fighter, server, client %x), client ends disagreeing %d, client ends %v",
+				rm.code, st.Ticks, st.Win, st.Why, st.Desyncs, st.FirstDesync, st.EndMismatch, st.Ends)
 		})
 	}
 	if h.cfg.Clock != nil {

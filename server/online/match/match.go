@@ -79,18 +79,20 @@ type Match struct {
 	Win, Why    int
 	EndMismatch int
 	desyncs     int
+	firstDesync []uint32 // the first: tick, fighter, the server's hash, the client's
 }
 
 // Stats is a match's outcome as the server saw it.
 type Stats struct {
 	Ticks, Win, Why, Desyncs, EndMismatch int
-	Ends                                  [][]int // each client's TEnd (tick, winner, reason), nil if none came
+	Ends                                  [][]int  // each client's TEnd (tick, winner, reason), nil if none came
+	FirstDesync                           []uint32 // tick, fighter, the server's hash, the client's (nil: none)
 }
 
 func (m *Match) Stats() Stats {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	st := Stats{Ticks: m.tick, Win: m.Win, Why: m.Why, Desyncs: m.desyncs, EndMismatch: m.EndMismatch}
+	st := Stats{Ticks: m.tick, Win: m.Win, Why: m.Why, Desyncs: m.desyncs, EndMismatch: m.EndMismatch, FirstDesync: m.firstDesync}
 	for _, f := range m.f {
 		st.Ends = append(st.Ends, f.end)
 	}
@@ -257,7 +259,9 @@ func (m *Match) Hash(i int, tick int, h uint32) {
 		return
 	}
 	if sh, ok := m.hist[tick]; ok && sh != h {
-		m.desyncs++
+		if m.desyncs++; m.firstDesync == nil {
+			m.firstDesync = []uint32{uint32(tick), uint32(i), sh, h}
+		}
 		m.f[i].send(m.frame(proto.TDesync, (&proto.Writer{}).U32(uint32(tick)).U32(sh)))
 	}
 }

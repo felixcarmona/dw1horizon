@@ -394,6 +394,8 @@ def client(a, out, name, match):
                 # no encounter yet: the wild Digimon wandered off, or the partner fell asleep (2.6: screens 11 B and
                 # 14 ran into the night): the clock is held again, the partner woken (B keeps its sick bit) and the
                 # tamer put back in front of slot 0, nearer each time (B's 260 can leave it behind a wall: screens 11 and 24)
+                if len(row.get('rewalks', [])) >= 6:  # no fight comes on this screen (24: the tamer stands next to it)
+                    raise RuntimeError(f"no encounter after {len(row['rewalks'])} re-walks: {row['rewalks'][-1]}")
                 hold_clock(e, condition=c['condition'])
                 e.run('pause')
                 try:
