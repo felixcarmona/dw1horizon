@@ -9,6 +9,8 @@ violation, a stranger writing the ordering-table headers, or a peak above LIMIT 
 
   tools/dev/playtest/packet_sweep.py DISC --exe EXE --out DIR --jobs 8 115:25 88:5
   tools/dev/playtest/packet_sweep.py DISC --exe EXE --out DIR --pad-packets 24000 115:25   # stress load
+  tools/dev/playtest/packet_sweep.py DISC --exe EXE --out DIR --fps-policy 1 --test-tick 8 --timeout 3200 115:25
+      # locked 60 fps with every extra pass drawn, as on an overclocked CPU (slow: about 45 minutes a pair)
 
 A species below 180 or a new species both work; the technique number is the game's (docs/data/techs.csv).
 Without pairs it runs the default set: the heaviest techniques of the heaviest species.
@@ -26,8 +28,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 AREA = 81920
 # Machinedramon All Range Beam, Vermilimon Heat Laser and Meltdown, Omnimon Mail Strome, Magnadramon Heat Laser,
-# Armageddemon Crimson Flare, Phoenixmon Crimson Flare, Suijinmon Infinity Cannon, Machinedramon Infinity Cannon.
-DEFAULT_PAIRS = ['115:25', '88:5', '88:7', '461:111', '215:5', '407:109', '59:109', '408:106', '115:106']
+# Armageddemon Crimson Flare, Phoenixmon Crimson Flare, Suijinmon Infinity Cannon, Machinedramon Infinity Cannon,
+# Imperialdramon DG Dimension.
+DEFAULT_PAIRS = ['115:25', '88:5', '88:7', '461:111', '215:5', '407:109', '59:109', '408:106', '115:106', '192:29']
 
 
 def run_pair(args, ports, pair):
@@ -51,6 +54,10 @@ def run_pair(args, ports, pair):
                 cmd += ['--items', args.items]
             if args.ram8:
                 cmd += ['--ram8']
+            if args.fps_policy is not None:
+                cmd += ['--fps-policy', str(args.fps_policy)]
+            if args.test_tick:
+                cmd += ['--test-tick', str(args.test_tick)]
         start = time.time()
         result = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
     finally:
@@ -91,6 +98,10 @@ def main():
     p.add_argument('--pad-packets', type=int, default=0, help='test load: every render pass starts this many bytes in')
     p.add_argument('--items', choices=['open', 'throw'], help='battle item menu open (full bag) during the fight')
     p.add_argument('--ram8', action='store_true', help='emulator with 8 MB RAM instead of the stock 2 MB')
+    p.add_argument('--fps-policy', type=int, choices=range(5),
+                   help='frame-rate policy: 0 the AUTO ladder, 1/2/3 lock 60 / steady 30 / 20')
+    p.add_argument('--test-tick', type=int, default=0,
+                   help='MOD_FPS_TEST_TICK: with 8 every 60 fps pass is drawn even on a stock CPU')
     p.add_argument('--tournament', action='store_true', help='fight in the Arena Lobby tournament (STD overlay)')
     p.add_argument('--cup', type=int, default=0)
     p.add_argument('--keep-logs', action='store_true', help='keep the videos of each run')

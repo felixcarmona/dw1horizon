@@ -66,6 +66,7 @@ def sample(e):
 
 def equip_only(e, technique):
     """Leave the partner one learned and equipped technique (as seam_movesets' fixture)."""
+    assert technique < 128, f'technique {technique}: the learned-technique mask holds 0-127 only'
     ram = e.ram()
     species = e.peek('PARTNER_ENTITY', 'i', ram)
     if species < 180:
@@ -504,6 +505,8 @@ def main():
     p.add_argument('--cleanup-frames', type=int, default=90, help='with --cleanup, battle frames before the enemies are zeroed')
     p.add_argument('--timeout', type=int, default=600, help='seconds the encounter may take')
     p.add_argument('--repeat', type=int, default=1, help='run every combination this many times')
+    p.add_argument('--fps-policy', type=int, choices=range(5), help='MOD_FPS_POLICY for the run: 0 the AUTO ladder, 1/2/3 lock 60 / steady 30 / 20')
+    p.add_argument('--test-tick', type=int, default=0, help='MOD_FPS_TEST_TICK: every tick lasts this many refreshes and every extra pass is drawn (8 forces all 60 fps passes on a stock CPU)')
     a=p.parse_args();out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
     e=ProofEmu(a.disc,a.exe,a.port,str(out/'emu'))
     e.expanded_ram = a.ram8
@@ -517,6 +520,14 @@ def main():
         if a.state:
             e.run('load',str(a.state.resolve()));e.run('resume')
         else:assert e.continue_game()==0, 'Continue failed'
+        if a.fps_policy is not None:
+            # as the OPTIONS row does (AUTO, 60, 20); steady 30 and the CPU probe have no row, so poke the policy
+            call(e, 'modSetFrameRate', {0: 0, 1: 1, 3: 2}.get(a.fps_policy, 0))
+            if a.fps_policy in (2, 4):
+                e.poke('MOD_FPS_POLICY', struct.pack('<b', a.fps_policy))
+            assert e.peek('MOD_FPS_POLICY', 'b') == a.fps_policy, 'frame-rate policy did not take'
+        if a.test_tick:
+            e.poke('MOD_FPS_TEST_TICK', struct.pack('<i', a.test_tick))
         if os.environ.get('PACKET_LANG'):
             # a multi-language build: switch the language the way the options menu does (index as in modSetLanguage)
             call(e, 'modSetLanguage', int(os.environ['PACKET_LANG']))
@@ -538,7 +549,11 @@ def main():
                 e.run('load',str(base));e.run('resume')
                 e.run('lua','IP.gpu.passes=0;IP.gpu.peak=0;IP.gpu.violations=0;IP.gpu.first=nil;IP.gpu.writers={};IP.gpu.callers={};IP.gpu.swaps=0;IP.gpu.swapPeak=0;IP.gpu.menuSwaps=0;IP.gpu.menuPeak=0;IP.gpu.pauseSwaps=0;IP.gpu.pausePeak=0;IP.gpu.itemSwaps=0;IP.gpu.itemPeak=0;IP.gpu.noItemPeak=0;IP.gpu.pItemN=0;IP.gpu.pItemPeak=0;IP.gpu.pNoPeak=0;IP.gpu.invDelta=0;IP.gpu.boxMax={};IP.gpu.frameMax=0;IP.gpu.frameSum=0;IP.prof={};IP.pstart={};IP.rend={};IP.rstart={};IP.gpu.worstUsed=0;IP.gpu.worst={};IP.gpu.worstOther=0')
                 encounter(e,out,species,quick,a.cleanup,a.video_seconds,a.all_join,a.city_entrance,a.technique,a.offense,a.menu,a.items,a.cleanup_frames,a.timeout)
-                print('gpu', json.dumps(gpu_report(e)), flush=True)
+                report = gpu_report(e)
+                if a.fps_policy is not None:
+                    report['fps_policy'] = e.peek('MOD_FPS_POLICY', 'b')
+                report['fps_ticks'] = e.peek('MOD_FPS_TICKS', 'i')
+                print('gpu', json.dumps(report), flush=True)
     except BaseException:
         e.run('shot',str(out/'failure.png'),check=False)
         try:print('gpu at failure', json.dumps(gpu_report(e)), flush=True)
