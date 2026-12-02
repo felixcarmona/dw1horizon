@@ -3,7 +3,7 @@
  "about": "Every engine patch, What the island forgot, all nine languages (Chinese on 8 MB consoles) and every imported species.",
  "environment": {
   "TEXT": "ours",
-  "LANGS": "en,es,pt-br,fr,de,it,ja,ca,zh-hans",
+  "LANGS": "en,es,pt-br,fr,de,it,ja,ca,zh-hans,id",
   "LANG_BASE": "en",
   "PACK_ASCII": 1,
   "STORY_ALT": 1,

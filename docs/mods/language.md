@@ -28,7 +28,7 @@ translation process notes are excluded from the published tree.
 ## Building
 
 ```sh
-SPECIES=all SPECIES_PROVIDER=imports TEXT=ours LANGS=en,es,pt-br,fr,de,it,ja,ca,zh-hans \
+SPECIES=all SPECIES_PROVIDER=imports TEXT=ours LANGS=en,es,pt-br,fr,de,it,ja,ca,zh-hans,id \
   LANG_BASE=en DERIVE_JOBS=1 W=$PWD/build/decomp-int NAME=everything \
   DW_HEAP_MAP=/nonexistent story/mods/what-the-island-forgot/build.sh
 ```
@@ -94,18 +94,16 @@ entry 255. All localized copies use the palette's transparency when repainting
 those sprites, as the Spanish copy already did, so the background translation
 and its foreground agree.
 
-## Indonesian (draft)
+## Indonesian
 
 Indonesian is language 9 (`MOD_LANG_ID`), appended after Chinese so saved language
 values keep their meaning. The picker and OPTIONS show INDONESIA with a red-over-white
 flag; it needs no new glyphs. Its file copies take the eleventh `LANG_FILES` column
 (`LNnnn` names; the Chinese column stays empty) and the cup banner file has a tenth slot
-of banners, the English art until Indonesian banners exist (`tools/cup_banners.py`).
-The translation is being written in `text/id`; `tools/languages.py` lists it in
-`DRAFTS`, so the complete-coverage checks skip it, and the release recipe does not
-select it yet. Before it can: the dialogue, `text/id.json` and the story's bank, the
-executable strings and labels, the translated signs, tournament banners and other
-textures, and a 2 MB heap and MAPHEAD check of a full ten-language build.
+of banners (`tools/cup_banners.py`). The translation is in `text/id`, its signs,
+banners and other textures are made like the other languages', and `tools/languages.py`
+lists it in `CODES`, so the release recipe selects it and the complete-coverage checks
+include it.
 
 ## Chinese extra RAM
 

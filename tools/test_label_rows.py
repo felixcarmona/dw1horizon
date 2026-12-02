@@ -19,7 +19,7 @@ from tools.languages import CODES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXTRACTED = os.path.join(ROOT, 'extracted', '')
-MACROS = {'es': 'ES', 'pt-br': 'PT_BR', 'fr': 'FR', 'de': 'DE', 'it': 'IT', 'ja': 'JA', 'ca': 'CA', 'zh-hans': 'ZH'}
+MACROS = {'es': 'ES', 'pt-br': 'PT_BR', 'fr': 'FR', 'de': 'DE', 'it': 'IT', 'ja': 'JA', 'ca': 'CA', 'zh-hans': 'ZH', 'id': 'ID'}
 CJK = ('ja', 'zh-hans')
 
 # (table, row, what): the labels checked; rows of one screen line are listed together

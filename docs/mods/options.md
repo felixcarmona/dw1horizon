@@ -76,7 +76,7 @@ Defense continuation below still applies there. HP scaling occurs before the bar
 
 Save byte 10 retains NORMAL=0 and EASY=1, adds HARD=2, and defaults to NORMAL
 for an absent/invalid byte. Both title-header and tagged-save copies use it;
-no save allocation changes. HARD is translated in all nine languages. Chinese
+no save allocation changes. HARD is translated in all ten languages. Chinese
 retains its existing 8 MB and dedicated-font requirements. The third difficulty
 value uses spare language-row texture/width slots; menu arrays stay the same size.
 
@@ -130,7 +130,7 @@ iterations over 16 scanlines, approximately 250% in the measured DuckStation
 configuration. These settings remain optional; the other eight languages retain
 original 2 MB support.
 
-The v0.0.7 presentation is restored in all nine languages: the 296 × 72 blue
+The v0.0.7 presentation is restored in all ten languages: the 296 × 72 blue
 border, “Emulator settings for smoother play”, “if you turn on these options:”,
 and two columns showing “8 MB RAM” and “CPU overclock at 250%”, each with its own
 red NOT DETECTED or green READY status. There is **no frame-rate line**.
@@ -305,7 +305,7 @@ bytes and missing bytes therefore enable new cards. Explicit title edits keep
 precedence over Continue. Extra count records are always written and read as raw
 nibbles, including while OFF; returning to ON exposes the same counts.
 
-All nine languages have `main.MOD_OPT_STR_NEWCARDS` (Spanish: CARTAS NUEVAS).
+All ten languages have `main.MOD_OPT_STR_NEWCARDS` (Spanish: CARTAS NUEVAS).
 The title-only row pointer table lives with the title UI in EVL; album navigation
 lives after the metadata sector in MENU. Matched executable-only links with the
 complete release file plan and shared language padding measure `main_BSS_END`

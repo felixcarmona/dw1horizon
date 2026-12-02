@@ -229,7 +229,7 @@ the mod's files on top; the accents and the 16 punctuation glyphs need a mod exe
 ## Cropped menu text
 
 Run `python3 -m tools.localize.ui --json build/ui-widths.json` for the menu tabs
-and technique/finisher fields in all nine languages with New, Original and
+and technique/finisher fields in all ten languages with New, Original and
 Classic fonts. The full `tools.localize.check` also runs these checks. The audit
 uses glyph ink, tab positions and source crops rather than character counts;
 Chinese labels are checked after their executable alignment.

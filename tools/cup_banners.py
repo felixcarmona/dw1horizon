@@ -27,7 +27,7 @@ IMAGE_XY, CLUT_XY = (384, 0), (0, 486)
 LANGUAGES = ['en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id']  # include/dw/lang.h, every one
 # A language without its own banners yet takes another's art for its slot: the slots must stay MOD_LANGS long, or every
 # later language and the arenas (STD_ARENA_FIRST_SECTOR) are read from the wrong sectors.
-STAND_IN = {'id': 'en'}
+STAND_IN = {}
 CUPS = ['ROOKIE_CUP', 'CHAMPION_CUP', 'ULTIMATE_CUP', 'MEGA_CUP', 'VACCINE_CUP', 'DATA_CUP', 'VIRUS_CUP',
         'NATURE_SPIRITS_CUP', 'DEEP_SAVERS_CUP', 'NIGHTMARE_SOLDIERS_CUP', 'WIND_GUARDIANS_CUP', 'METAL_EMPIRE_CUP',
         'VIRUS_BUSTERS_CUP', 'DRAGONS_ROAR_CUP', 'JUNGLE_TROOPERS_CUP', 'DARK_CUP', 'HOLY_CUP', 'AQUA_CUP',
