@@ -16,7 +16,9 @@ import (
 )
 
 type Options struct {
-	QueueLen     int           // frames waiting for a slow client; past that it is dropped (0: 64)
+	// QueueLen: frames waiting for a slow client; past that it is dropped (0: 400). A fighter that comes back gets its
+	// match start and up to 256 kept ticks at once (match.Config.HistoryTicks), so it must be well above that.
+	QueueLen     int
 	WriteTimeout time.Duration // one frame's write; past that the client is dropped (0: 10 s)
 	MaxConns     int           // connections in all (0: no limit); past it the upgrade gets 503
 	MaxPerAddr   int           // connections from one address (0: no limit); past it the upgrade gets 429
@@ -44,7 +46,7 @@ type Server struct {
 
 func New(h *hub.Hub, opt Options) *Server {
 	if opt.QueueLen == 0 {
-		opt.QueueLen = 64
+		opt.QueueLen = 400
 	}
 	if opt.WriteTimeout == 0 {
 		opt.WriteTimeout = 10 * time.Second

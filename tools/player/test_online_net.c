@@ -1,0 +1,211 @@
+/* Horizon Play's online link against the real server (Linux; the player's code itself is portable).
+ *
+ *   (cd server/online && go build -o /tmp/online-server ./cmd/online-server)
+ *   gcc -O1 -Wall -pthread -fsanitize=address,undefined -o /tmp/onet tools/player/test_online_net.c \
+ *       tools/player/online_net.c tools/player/online_ws.c tools/player/online_queue.c
+ *   /tmp/onet /tmp/online-server 18431 [wss]
+ *
+ * It starts the server itself (a stand-in referee whose hash is the one below), then two players, each with its own
+ * network thread and its own 8 MB "RAM" whose mailbox a small stand-in for the game reads and writes as the game does:
+ * A creates a room, B joins its code, A starts the match when it is full; both run every tick from the server, send
+ * their pad as a state and the hash of each tick. A sends one wrong hash on purpose (the server must say desync). B's
+ * connection is dropped in the middle of the match: B comes back with the same key and gets the ticks it missed. After
+ * the match the server is killed and started again: both reconnect by themselves with backoff, under the same ids.
+ * With "wss" the server gets a self-signed certificate (made with openssl) and the players trust it through ca_file. */
+#include "online_net.h"
+#include "online_ws.h"
+#include <assert.h>
+#include <pthread.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+static pid_t server;
+static void kill_server(void) { if (server > 0) { kill(server, SIGKILL); waitpid(server, NULL, 0); server = 0; } }
+#define CHECK(c) do { if (!(c)) { fprintf(stderr, "FAILED %s:%d: %s\n", __FILE__, __LINE__, #c); kill_server(); exit(1); } } while (0)
+
+static pthread_mutex_t log_mu = PTHREAD_MUTEX_INITIALIZER;
+static char ids[16][32]; static int nids;
+static void logline(const char *s) {
+  pthread_mutex_lock(&log_mu);
+  printf("  %s\n", s); fflush(stdout);
+  const char *p = strstr(s, "connected as ");
+  if (p && nids < 16) snprintf(ids[nids++], sizeof ids[0], "%s", p + 13);
+  pthread_mutex_unlock(&log_mu);
+}
+
+/* the stand-in referee's hash (server/online/server/referees.go CountRef): FNV-1a of the last hash and the pads */
+static uint32_t step_hash(uint32_t h, const uint32_t *pads, int n) {
+  uint8_t b[4 + 4 * 4]; int k = 0;
+  b[k++] = h >> 24; b[k++] = h >> 16; b[k++] = h >> 8; b[k++] = h;
+  for (int i = 0; i < n; i++) { b[k++] = pads[i] >> 24; b[k++] = pads[i] >> 16; b[k++] = pads[i] >> 8; b[k++] = pads[i]; }
+  uint32_t x = 2166136261u;
+  for (int i = 0; i < k; i++) { x ^= b[i]; x *= 16777619u; }
+  return x;
+}
+static uint32_t be32(const uint8_t *p) { return (uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3]; }
+
+/* a stand-in for the game's side of the mailbox */
+typedef struct {
+  const char *name; uint8_t *ram; OnlineMailbox *mb; OnNet *net;
+  int starts, in_match, results, desyncs, me, winner, reason, bad_hash_at, dupes;
+  uint32_t next, h, pad, seed, limit;
+} Game;
+
+static int push(Game *g, uint8_t type, const uint8_t *body, int n) {
+  uint8_t f[64] = {1, type, 0, 0}; memcpy(f + 4, body, n);
+  return oq_push(g->mb->out, &g->mb->out_head, g->mb->out_tail, f, 4 + n);
+}
+
+static void game_frame(Game *g) {
+  g->mb->flags |= OQ_GAME_ONLINE;
+  uint8_t f[OQ_MAX_FRAME];
+  for (int r = 0; r < 3; r++) {   /* like the game: a few frames a console frame */
+    int n = oq_pop(g->mb->in, g->mb->in_head, &g->mb->in_tail, f, sizeof f);
+    if (n < 4) break;
+    const uint8_t *b = f + 4;
+    switch (f[1]) {
+    case 70:   /* TMatchStart: me, fighters, tps, seed, time limit */
+      CHECK(n == 4 + 11);
+      if (g->in_match) { CHECK(be32(b + 3) == g->seed); break; }   /* sent again after a reconnect */
+      g->starts++; g->in_match = 1; g->me = b[0]; g->seed = be32(b + 3); g->limit = be32(b + 7);
+      CHECK(b[1] == 2 && b[2] == 20);
+      g->next = 1; g->h = 2166136261u;
+      break;
+    case 71: {   /* TTick: tick, fighters, pads */
+      CHECK(g->in_match && n == 4 + 4 + 1 + 8);
+      uint32_t t = be32(b);
+      if (t < g->next) { g->dupes++; break; }   /* replayed after a reconnect: already run */
+      CHECK(t == g->next);
+      uint32_t pads[2] = {be32(b + 5), be32(b + 9)};
+      g->h = step_hash(g->h, pads, 2);
+      g->next++;
+      uint8_t hb[8] = {t >> 24, t >> 16, t >> 8, t};
+      uint32_t h = t == (uint32_t)g->bad_hash_at ? g->h ^ 1 : g->h;
+      hb[4] = h >> 24; hb[5] = h >> 16; hb[6] = h >> 8; hb[7] = h;
+      CHECK(push(g, 7, hb, 8));
+      if (t % 25 == 0) {   /* a new pad state now and then */
+        g->pad = (g->pad * 1103515245u + 12345u) ^ (uint32_t)g->me;
+        uint8_t pb[4] = {g->pad >> 24, g->pad >> 16, g->pad >> 8, g->pad};
+        CHECK(push(g, 6, pb, 4));
+      }
+      break;
+    }
+    case 72: g->desyncs++; break;
+    case 73: g->results++; g->in_match = 0; g->winner = b[0]; g->reason = b[1]; break;
+    }
+  }
+}
+
+static void start_server(const char *bin, const char *port, int tls) {
+  char addr[64]; snprintf(addr, sizeof addr, "127.0.0.1:%s", port);
+  server = fork();
+  if (!server) {
+    if (tls) execl(bin, bin, "-addr", addr, "-test-referee-ticks", "200", "-tps", "20", "-cert", "/tmp/olwork/onet-cert.pem", "-key", "/tmp/olwork/onet-key.pem", (char *)NULL);
+    else execl(bin, bin, "-addr", addr, "-test-referee-ticks", "200", "-tps", "20", (char *)NULL);
+    _exit(127);
+  }
+  usleep(400 * 1000);
+}
+
+static void run_frames(Game *g, int ng, int ms) {
+  for (int t = 0; t < ms; t += 16) {
+    for (int i = 0; i < ng; i++) { on_frame(g[i].net, g[i].ram, 8 << 20); game_frame(&g[i]); }
+    usleep(16 * 1000);
+  }
+}
+
+int main(int argc, char **argv) {
+  if (argc < 3) { fprintf(stderr, "usage: %s SERVER_BINARY PORT [wss]\n", argv[0]); return 2; }
+  int tls = argc > 3 && !strcmp(argv[3], "wss");
+  if (tls && !ows_has_tls()) { puts("online_net: this build has no TLS (HORIZON_ONLINE_TLS); wss skipped"); return 0; }
+  char url[128]; snprintf(url, sizeof url, "%s://localhost:%s/ws", tls ? "wss" : "ws", argv[2]);
+  if (tls) CHECK(system("openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 1 -subj /CN=localhost "
+                        "-addext subjectAltName=DNS:localhost -keyout /tmp/olwork/onet-key.pem -out /tmp/olwork/onet-cert.pem 2>/dev/null") == 0);
+
+  /* the install key: made once, the same afterwards */
+  CHECK(system("mkdir -p /tmp/olwork/onet-saves && rm -f /tmp/olwork/onet-saves/online.key") == 0);
+  uint8_t k1[16], k2[16];
+  CHECK(on_load_key("/tmp/olwork/onet-saves", k1) == 0 && on_load_key("/tmp/olwork/onet-saves", k2) == 0 && !memcmp(k1, k2, 16));
+
+  /* a wrong certificate is refused (the server is not up yet: also the refused-connection path) */
+  char err[200];
+  CHECK(!ows_connect(url, NULL, 2000, err, sizeof err));
+  printf("  no server: %s\n", err);
+
+  start_server(argv[1], argv[2], tls);
+  if (tls) {   /* the built-in roots do not trust a self-signed certificate */
+    OwsConn *c = ows_connect(url, NULL, 3000, err, sizeof err);
+    CHECK(!c); printf("  untrusted certificate: %s\n", err);
+  }
+
+  static Game g[2];
+  g[0].name = "A"; g[1].name = "B"; g[0].bad_hash_at = 10; g[1].bad_hash_at = -1;
+  for (int i = 0; i < 2; i++) {
+    g[i].ram = calloc(8 << 20, 1); CHECK(g[i].ram);
+    g[i].mb = oq_at(g[i].ram, 8 << 20);
+  }
+  OnConfig ca = {0}; ca.url = url; ca.version = "dev"; ca.log = logline; ca.room = "new";
+  ca.ca_file = tls ? "/tmp/olwork/onet-cert.pem" : NULL;
+  memcpy(ca.key, k1, 16);
+  g[0].net = on_start(&ca);
+  CHECK(g[0].net);
+
+  /* A has a room: B joins its code */
+  char code[8] = ""; int members = 0;
+  for (int t = 0; t < 300 && !code[0]; t++) { run_frames(g, 1, 16); on_room(g[0].net, code, &members); }
+  CHECK(code[0] && on_linked(g[0].net));
+  run_frames(g, 1, 16);
+  CHECK(oq_header_ok(g[0].mb) && (g[0].mb->flags & OQ_HOST_LINK));
+  printf("  room %s\n", code);
+  OnConfig cb = ca; cb.room = code; ows_random(cb.key, 16);
+  g[1].net = on_start(&cb);
+  CHECK(g[1].net);
+
+  /* the match runs: drop B's connection in the middle */
+  int kicked = 0;
+  for (int t = 0; t < 2000 && (g[0].results == 0 || g[1].results == 0); t++) {
+    run_frames(g, 2, 16);
+    if (!kicked && g[1].next > 60) { kicked = 1; on_reconnect(g[1].net); }
+  }
+  for (int i = 0; i < 2; i++)
+    printf("  %s: fighter %d, ticks %u, results %d (winner %d, reason %d), desyncs %d, replayed ticks skipped %d, connects %d\n",
+           g[i].name, g[i].me, g[i].next - 1, g[i].results, g[i].winner, g[i].reason, g[i].desyncs, g[i].dupes, on_connects(g[i].net));
+  CHECK(kicked && g[0].starts == 1 && g[1].starts == 1 && g[0].me != g[1].me);
+  CHECK(g[0].next - 1 == 200 && g[1].next - 1 == 200);   /* every tick, in order, B's included */
+  CHECK(g[0].h == g[1].h);
+  CHECK(g[0].results == 1 && g[1].results == 1 && g[0].reason == g[1].reason);
+  CHECK(g[0].desyncs == 1 && g[1].desyncs == 0);   /* A's wrong hash at tick 10, nothing else */
+  CHECK(on_connects(g[1].net) == 2 && g[1].dupes > 0);
+  CHECK(g[0].limit == 3 * 60 * 20);   /* the default time limit (3 min at 20 ticks/s) */
+
+  /* the server dies and comes back: both reconnect with backoff, under the same ids */
+  kill_server();
+  run_frames(g, 2, 1500);
+  CHECK(!on_linked(g[0].net) && !on_linked(g[1].net));
+  CHECK(!(g[0].mb->flags & OQ_HOST_LINK));   /* the game sees the link is down */
+  start_server(argv[1], argv[2], tls);
+  for (int t = 0; t < 600 && !(on_linked(g[0].net) && on_linked(g[1].net)); t++) run_frames(g, 2, 16);
+  CHECK(on_linked(g[0].net) && on_linked(g[1].net) && on_connects(g[0].net) >= 2 && on_connects(g[1].net) >= 3);
+  run_frames(g, 2, 16);
+  CHECK(g[0].mb->flags & OQ_HOST_LINK);
+  pthread_mutex_lock(&log_mu);
+  int distinct = 0;
+  for (int i = 0; i < nids; i++) { int seen = 0; for (int j = 0; j < i; j++) seen |= !strcmp(ids[i], ids[j]); distinct += !seen; }
+  printf("  %d welcomes, %d distinct ids\n", nids, distinct);
+  CHECK(nids >= 5 && distinct == 2);
+  pthread_mutex_unlock(&log_mu);
+
+  /* a state load brings back an old mailbox: the header is written again */
+  g[0].mb->in_tail = 5000; on_frame(g[0].net, g[0].ram, 8 << 20); CHECK(oq_header_ok(g[0].mb));
+  on_mailbox_reset(g[0].ram, 8 << 20); CHECK(oq_header_ok(g[0].mb) && g[0].mb->flags == 0);
+
+  on_stop(g[0].net); on_stop(g[1].net);
+  kill(server, SIGTERM); waitpid(server, NULL, 0); server = 0;
+  free(g[0].ram); free(g[1].ram);
+  printf("online_net (%s): ok\n", tls ? "wss" : "ws");
+  return 0;
+}
