@@ -17,7 +17,7 @@ more model, so Hawkmon, Pumpkinmon and Triceramon moved too.
 | `floramon.py` | Floramon | Native Forest 4 | Gives up a Sweet Nut. |
 | `hawkmon.py` | Hawkmon | Great Canyon Entrance 36 | A yes to the lookout question; there once Birdramon has joined and Shellmon's news has told of it. |
 | `kiwimon.py` | Kiwimon | Flooded Gallery 342 | Gives up a Moldy Meat; there only once Myotismon is freed. Sells Moldy Meat and Steak at the Restaurant. |
-| `knightmon.py` | Knightmon | Mt. Infinity 222 | The hardest fight. |
+| `knightmon.py` | Knightmon | Mt. Infinity 222 | The hardest fight. For 10000 Bits and one hour at the Guard House, teaches the partner the technique brains training would teach it next. |
 | `kotemon.py` | Kotemon | Ogre Fortress 45 | Fight, no escape; only once the fortress has fallen. |
 | `mammothmon.py` | Mammothmon | Freezeland 94 | End-game fight. |
 | `mushroomon.py` | Mushroomon | Mt. Panorama Spore Area 234 | Fight. |

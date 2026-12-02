@@ -148,6 +148,9 @@ TABLES = [
     ('schedule', 'SLUS_010.32', 'TOURNAMENT_SCHEDULE', 0xB4),
     ('brainTechs', 'TRN_REL.BIN', 'TRN_D_8008F14C', 0x38),
     ('brainWeights', 'TRN_REL.BIN', 'TRN_D_8008F184', 0x18),
+    # the main executable's copy of both (Knightmon's brains lesson, digimon routine 17): by rank, the technique of each
+    # element and then the rank's three slot weights (MOD_BRAIN_LEARN[8][elements + 3])
+    ('brainLearnMain', 'SLUS_010.32', 'MOD_BRAIN_LEARN', None),
     ('screens', 'SLUS_010.32', 'MAP_ENTRIES', 0xFF0),
     ('doors', 'SLUS_010.32', 'DOOR_MAPDATA', 0x510),
     ('toilets', 'SLUS_010.32', 'TOILET_DATA', 0x50),
@@ -219,7 +222,7 @@ TABLES += [(k, f, sym, struct.calcsize(fmt) * _SMALL_COUNTS[k]) for k, f, sym, f
 ORIGINAL_NAMES = {'SPECIES_BATTLE_MUSIC': 'ENEMY_MUSIC_MAPPING'}       # a table renamed by the mod
 TABLES += [('cityResidents', 'SLUS_010.32', 'CITY_RESIDENTS', 14), ('residentChallenges', 'SLUS_010.32', 'MOD_CHALLENGE', 154),
            ('residentChallengeFight', 'BTL_REL.BIN', 'BTL_CHALLENGE_FIGHT', 8)]
-OPTIONAL = {'residentChallenges', 'residentChallengeFight', 'newCupStats', 'curlingRivals', 'cardArt', 'cards', 'cardReal', 'evolutionRookieWeights', 'cityResidents', 'shopMaps', 'arenaMaps', 'defaultInventoryItems', 'defaultInventoryAmounts', 'curlingWeights', 'curlingStartTypes', 'curlingRingPoints', 'curlingRings', 'curlingObstacleX', 'curlingRules', 'fishingRules', 'battleMusic', 'reincarnation', 'newGameTechniques', 'donorEntries', 'donorOrigins', 'donorBones', 'trainingNum', 'trainingLevel', 'trainingBonus', 'trainGain', 'trainRules', 'train2Gain', 'train2Rules', 'train2Num', 'train2Level', 'train2Bonus', 'evolutionTiming', 'evolutionFresh', 'evolutionUltimate', 'evolutionSpecial', 'evolutionRules', 'evolutionItemRules', 'medals', 'tamerLevel', 'evolutionFormula', 'itemEffects', 'economy', 'curlingRules', 'fishingRules', 'battleFormulas', 'clock', 'newGame', 'careRules', 'careOverrides', 'modelScale', 'animatedTexture', 'tournamentRules', 'dailyRules', 'daytime', 'tournamentRemap', 'stdArena', 'vsUnlock', 'training'}   # a build from before they were tables has none
+OPTIONAL = {'brainLearnMain', 'residentChallenges', 'residentChallengeFight', 'newCupStats', 'curlingRivals', 'cardArt', 'cards', 'cardReal', 'evolutionRookieWeights', 'cityResidents', 'shopMaps', 'arenaMaps', 'defaultInventoryItems', 'defaultInventoryAmounts', 'curlingWeights', 'curlingStartTypes', 'curlingRingPoints', 'curlingRings', 'curlingObstacleX', 'curlingRules', 'fishingRules', 'battleMusic', 'reincarnation', 'newGameTechniques', 'donorEntries', 'donorOrigins', 'donorBones', 'trainingNum', 'trainingLevel', 'trainingBonus', 'trainGain', 'trainRules', 'train2Gain', 'train2Rules', 'train2Num', 'train2Level', 'train2Bonus', 'evolutionTiming', 'evolutionFresh', 'evolutionUltimate', 'evolutionSpecial', 'evolutionRules', 'evolutionItemRules', 'medals', 'tamerLevel', 'evolutionFormula', 'itemEffects', 'economy', 'curlingRules', 'fishingRules', 'battleFormulas', 'clock', 'newGame', 'careRules', 'careOverrides', 'modelScale', 'animatedTexture', 'tournamentRules', 'dailyRules', 'daytime', 'tournamentRemap', 'stdArena', 'vsUnlock', 'training'}   # a build from before they were tables has none
 SPECIES_TABLES = ('para', 'raise', 'itemTakeDistance', 'vlall', 'vball', 'originalTypes', 'trainingAnims',
                   'training2Anims', 'battleMusic', 'reincarnation', 'newGameTechniques')
 # (patch 0087's EFFECT_FALLBACK_SPECIES / _ORIGIN were per-species tables too; patch 0106 replaced them by the DIGI.DAT
@@ -866,6 +869,8 @@ def encode(doc, exe):
         bt = doc.get(key) or doc['brainTraining']
         out['brainTechs' + suffix] = bytes(sum((bt['techniques'][e] for e in ELEMENTS[:size('brainTechs' + suffix) // 8]), []))
         out['brainWeights' + suffix] = struct.pack('<24b', *sum(bt['weights'], []))
+    if exe.has('brainLearnMain'):
+        out['brainLearnMain'] = brain_learn_main(doc['brainTraining'], size('brainLearnMain'))
     if 'screens' in doc:
         blob = b''
         for i in range(size('screens') // 16):
@@ -1481,6 +1486,15 @@ def annotate_maps(maps, doc):
             e['_name'] = para.get('name', '')
             ms = para.get('moves', [0xFF] * 16)
             e['_moves'] = [tech.get(ms[m - 0x2E]) if 0x2E <= m < 0x3E else None for m in e['moves']]
+
+
+def brain_learn_main(bt, size):
+    """MOD_BRAIN_LEARN (main executable): the brains gym's tables (TRN_D_8008F14C, TRN_D_8008F184) stored by rank, so
+    the main executable picks the technique TRN_tryLearnMove would: row k holds the k-th technique of every element's
+    row, then the weight of rank k in specialty slots 0..2."""
+    n = size // 8 - 3
+    return bytes(sum(([bt['techniques'][e][k] for e in ELEMENTS[:n]] + [w & 0xFF for w in bt['weights'][k]]
+                      for k in range(8)), []))
 
 
 def verify_tables(exe, expected):
