@@ -22,8 +22,8 @@ type Referee interface {
 }
 
 type Config struct {
-	TicksPerSecond  int    // sent to the clients; the server's clock is the caller's ticker
-	TimeLimitTicks  int    // 0: none
+	TicksPerSecond  int    // sent to the clients; the hub's clock runs at this rate (0 means 20, at most 255)
+	TimeLimitTicks  int    // 0: none; sent to the clients at the end of TMatchStart
 	DisconnectTicks int    // a fighter gone for longer than this forfeits; 0 means 10 seconds' worth
 	HistoryTicks    int    // how many past hashes are kept for comparison; 0 means 256
 	Seed            uint32 // the fight's random seed, sent to every client in TMatchStart (the game seeds rand with it)
@@ -44,13 +44,17 @@ type Match struct {
 	f    []*fighter
 	tick int
 	hist map[int]uint32
+	tf   map[int][]byte // the TTick frames of the last HistoryTicks ticks, replayed to a fighter that comes back
 	done bool
 }
 
 // New makes a match; sends[i] delivers frames to fighter i.
 func New(cfg Config, ref Referee, sends []func([]byte)) *Match {
-	if cfg.TicksPerSecond == 0 {
+	if cfg.TicksPerSecond <= 0 {
 		cfg.TicksPerSecond = 20
+	}
+	if cfg.TicksPerSecond > 255 {
+		cfg.TicksPerSecond = 255
 	}
 	if cfg.DisconnectTicks == 0 {
 		cfg.DisconnectTicks = 10 * cfg.TicksPerSecond
@@ -58,7 +62,7 @@ func New(cfg Config, ref Referee, sends []func([]byte)) *Match {
 	if cfg.HistoryTicks == 0 {
 		cfg.HistoryTicks = 256
 	}
-	m := &Match{cfg: cfg, ref: ref, hist: map[int]uint32{}}
+	m := &Match{cfg: cfg, ref: ref, hist: map[int]uint32{}, tf: map[int][]byte{}}
 	for _, s := range sends {
 		m.f = append(m.f, &fighter{send: s})
 	}
@@ -70,8 +74,15 @@ func (m *Match) frame(t uint8, w *proto.Writer) []byte {
 }
 
 func (m *Match) startBody(i int) *proto.Writer {
-	return (&proto.Writer{}).U8(uint8(i)).U8(uint8(len(m.f))).U8(uint8(m.cfg.TicksPerSecond)).U32(m.cfg.Seed)
+	return (&proto.Writer{}).U8(uint8(i)).U8(uint8(len(m.f))).U8(uint8(m.cfg.TicksPerSecond)).U32(m.cfg.Seed).
+		U32(uint32(m.cfg.TimeLimitTicks))
 }
+
+// Referee is the match's referee (the hub closes it when the match ends, if it has a Close method).
+func (m *Match) Referee() Referee { return m.ref }
+
+// Config is the match's configuration with the defaults filled in.
+func (m *Match) Config() Config { return m.cfg }
 
 // Start tells every client the fight begins.
 func (m *Match) Start() {
@@ -107,6 +118,12 @@ func (m *Match) Reconnected(i int, send func([]byte)) {
 	if i >= 0 && i < len(m.f) && m.f[i].gone && !m.done {
 		m.f[i].gone, m.f[i].send = false, send
 		m.f[i].send(m.frame(proto.TMatchStart, m.startBody(i)))
+		// the ticks it missed, oldest first, as far back as they are kept (the game skips the ones it already ran)
+		for t := m.tick - m.cfg.HistoryTicks + 1; t <= m.tick; t++ {
+			if fr, ok := m.tf[t]; ok {
+				send(fr)
+			}
+		}
 	}
 }
 
@@ -162,6 +179,8 @@ func (m *Match) Tick() bool {
 		w.U32(p)
 	}
 	fr := m.frame(proto.TTick, w)
+	m.tf[m.tick] = fr
+	delete(m.tf, m.tick-m.cfg.HistoryTicks)
 	for _, f := range m.f {
 		if !f.gone {
 			f.send(fr)

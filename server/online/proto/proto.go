@@ -31,7 +31,11 @@ const (
 	TError       = 68 // error code (u8), text; the reply to a failed command
 	TLeftRoom    = 69 // reply to a leave
 
-	TMatchStart = 70 // your fighter index (u8), fighters (u8), ticks per second (u8), random seed (u32)
+	// TMatchStart: your fighter index (u8), fighters (u8), ticks per second (u8), random seed (u32), then (added
+	// 2026-12-02, at the end so older readers that check only the first 11 bytes keep working) the time limit in ticks
+	// (u32, 0 = none): when the match reaches that tick the server ends it with ReasonTimeLimit. Sent again, with the
+	// ticks the server still keeps, to a fighter that reconnects.
+	TMatchStart = 70
 	TTick       = 71 // tick (u32), fighters (u8), one pad word (u32) each: the server closed this tick; every client runs it
 	TDesync     = 72 // tick (u32), the server's hash (u32): the client's hash for that tick differed
 	TResult     = 73 // winner (u8, 255 = draw), reason (u8, Reason*)
@@ -50,6 +54,8 @@ const (
 	ErrNotOwner   = 17
 	ErrNoMatch    = 18
 	ErrInMatch    = 19
+	ErrClosed     = 20 // the server is closed for new matches (maintenance or shutting down); running ones finish
+	ErrTooMany    = 21 // the server's room limit is reached
 )
 
 // Result reasons.
