@@ -510,7 +510,10 @@
   "what-the-island-forgot.65ced7d6": "the-courtyard.py:15 talk: clockmon (Clockmon) says, page 1 of 2",
   "what-the-island-forgot.ac9f3a13": "the-courtyard.py:15 talk: clockmon (Clockmon) says, page 2 of 2",
   "what-the-island-forgot.98e85238": "the-courtyard.py:20 talk: armadillomon (Armadillomon) says, page 1 of 2",
-  "what-the-island-forgot.2af647ac": "the-courtyard.py:20 talk: armadillomon (Armadillomon) says, page 2 of 2"
+  "what-the-island-forgot.2af647ac": "the-courtyard.py:20 talk: armadillomon (Armadillomon) says, page 2 of 2",
+  "what-the-island-forgot.a26fc7fe": "shellmon.py:38 kiwimon_missing: shellmon (Shellmon155) says, page 1 of 3",
+  "what-the-island-forgot.18889c76": "shellmon.py:38 kiwimon_missing: shellmon (Shellmon155) says, page 2 of 3",
+  "what-the-island-forgot.bfb197e1": "shellmon.py:39 kiwimon_missing: shellmon (Shellmon155) says, page 3 of 3"
  },
  "city.join": "{species} joined the city!",
  "what-the-island-forgot.bbe10652": "{color 7}Jijimon {color 1}",
@@ -1456,5 +1459,8 @@
  "remodel.fee3000": "Commencing remodeling. The fee is 3000 Bits.",
  "remodel.fee5000": "Commencing remodeling. The fee is 5000 Bits.",
  "remodel.fee10000": "Commencing remodeling. The fee is 10000 Bits.",
- "remodel.once": "Remodel record found. One remodel per unit. Cannot remodel again."
+ "remodel.once": "Remodel record found. One remodel per unit. Cannot remodel again.",
+ "what-the-island-forgot.a26fc7fe": "Extra, extra! Shell News! \"Missing: Kiwimon!\"",
+ "what-the-island-forgot.18889c76": "Last seen heading into the Galleries, looking for a meal.",
+ "what-the-island-forgot.bfb197e1": "Hungry and lost, if you ask me."
 }

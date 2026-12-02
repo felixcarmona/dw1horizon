@@ -162,10 +162,7 @@ gallery_n1 = new_screen(338, map="build/what-the-island-forgot-maps/screens/MINE
 gallery_n1_goblin_a = gallery_n1.npc(Species.Goblimon, at=(200, 400), hp=400, mp=800, offense=160, defense=70, speed=50, brain=50, bits=300)
 gallery_n1_goblin_b = gallery_n1.npc(Species.Goblimon, at=(-300, 2200), hp=400, mp=800, offense=160, defense=70, speed=50, brain=50, bits=300)
 
-# 342, the Flooded Gallery: few and slow (the design's Numemon and Gesomon wait for a test fight): one Goblimon, one Psychemon.
-flooded = new_screen(342, map="build/what-the-island-forgot-maps/screens/MINE03.MAP")
-flooded_goblin = flooded.npc(Species.Goblimon, at=(-350, -850), hp=400, mp=800, offense=160, defense=70, speed=50, brain=50, bits=300)
-flooded_psychemon = flooded.npc(Species.Psychemon, at=(250, 50), hp=900, mp=2300, offense=340, defense=200, speed=240, brain=200, bits=300)
+# 342, the Flooded Gallery: its wilds and Kiwimon live in arcs/residents/kiwimon.py (one script per screen).
 
 # 348, the Great Chamber: the second crossing (four exits): two strong ones of short range in the hall's halves.
 chamber = new_screen(348, map="build/what-the-island-forgot-maps/screens/MINE05.MAP")

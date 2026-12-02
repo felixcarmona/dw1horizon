@@ -1183,10 +1183,10 @@
   {
     "id": 282,
     "screens": [
-      78
+      342
     ],
     "method": "Give it one Meat (consumed).",
-    "when": "Any time.",
+    "when": "After Myotismon is freed.",
     "service": "Restaurant",
     "npc_source": [
       "story/mods/what-the-island-forgot/arcs/residents/kiwimon.py",
