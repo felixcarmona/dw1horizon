@@ -31,7 +31,7 @@ func TestMatchOverWebSocket(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer mod.Close(ctx)
-	h := hub.New(hub.Config{NewMatch: func(n int) (match.Config, match.Referee, error) {
+	h := hub.New(hub.Config{NewMatch: func(n int, arena []byte) (match.Config, match.Referee, error) {
 		f, err := mod.NewFight(ctx, img)
 		return match.Config{TicksPerSecond: 200}, f, err
 	}})

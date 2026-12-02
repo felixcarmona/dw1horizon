@@ -104,7 +104,7 @@ func TestRoomExpiryCapAndKillSwitch(t *testing.T) {
 
 func TestDefaultTimeLimit(t *testing.T) {
 	clk, c := manual()
-	h := New(Config{Clock: clk, TimeLimit: 2 * time.Second, NewMatch: func(n int) (match.Config, match.Referee, error) {
+	h := New(Config{Clock: clk, TimeLimit: 2 * time.Second, NewMatch: func(n int, arena []byte) (match.Config, match.Referee, error) {
 		return match.Config{TicksPerSecond: 5}, &stubRef{endAt: 1000}, nil
 	}})
 	a, b := pair(h)
@@ -131,7 +131,7 @@ func TestDefaultTimeLimit(t *testing.T) {
 // The hub's real clock runs at the match's own rate.
 func TestRealClockRate(t *testing.T) {
 	for _, tps := range []int{10, 50} {
-		h := New(Config{NewMatch: func(n int) (match.Config, match.Referee, error) {
+		h := New(Config{NewMatch: func(n int, arena []byte) (match.Config, match.Referee, error) {
 			return match.Config{TicksPerSecond: tps, TimeLimitTicks: tps / 2}, &stubRef{endAt: 1000}, nil
 		}})
 		a, b := pair(h)

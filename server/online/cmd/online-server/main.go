@@ -57,7 +57,7 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
-		o.Hub.NewMatch = func(n int) (match.Config, match.Referee, error) {
+		o.Hub.NewMatch = func(n int, arena []byte) (match.Config, match.Referee, error) {
 			if *refLoop {
 				return match.Config{TicksPerSecond: *tps}, &server.LoopFight{Mod: mod, Img: img, Ctx: ctx}, nil
 			}
@@ -65,7 +65,7 @@ func main() {
 			return match.Config{TicksPerSecond: *tps}, f, err
 		}
 	case *testTicks > 0:
-		o.Hub.NewMatch = func(n int) (match.Config, match.Referee, error) {
+		o.Hub.NewMatch = func(n int, arena []byte) (match.Config, match.Referee, error) {
 			return match.Config{TicksPerSecond: *tps}, server.NewCountRef(*testTicks), nil
 		}
 	}

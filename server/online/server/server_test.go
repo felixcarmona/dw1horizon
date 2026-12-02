@@ -35,7 +35,7 @@ import (
 type hubCfg = hub.Config
 type wsOpts = ws.Options
 
-func Hub(nm func(int) (match.Config, match.Referee, error)) hub.Config {
+func Hub(nm func(int, []byte) (match.Config, match.Referee, error)) hub.Config {
 	return hub.Config{NewMatch: nm}
 }
 
@@ -195,8 +195,8 @@ func room(t testing.TB, a, b *cl) string {
 	return code
 }
 
-func stubMatch(ticks, tps int) func(int) (match.Config, match.Referee, error) {
-	return func(n int) (match.Config, match.Referee, error) {
+func stubMatch(ticks, tps int) func(int, []byte) (match.Config, match.Referee, error) {
+	return func(n int, arena []byte) (match.Config, match.Referee, error) {
 		return match.Config{TicksPerSecond: tps}, NewCountRef(ticks), nil
 	}
 }
@@ -276,7 +276,7 @@ func TestParallelRooms(t *testing.T) {
 
 // A client that stops reading is dropped; its opponent wins on disconnect, and the server goes on.
 func TestSlowClientDropped(t *testing.T) {
-	r := start(t, Options{Hub: Hub(func(n int) (match.Config, match.Referee, error) {
+	r := start(t, Options{Hub: Hub(func(n int, arena []byte) (match.Config, match.Referee, error) {
 		return match.Config{TicksPerSecond: 250, DisconnectTicks: 50}, NewCountRef(0), nil
 	}), WS: smallWS(), SendBuffer: 4096})
 	a := r.client(t)

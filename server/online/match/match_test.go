@@ -162,3 +162,64 @@ func TestHashDesync(t *testing.T) {
 	}
 	m.Hash(0, 99, 5) // a tick not known: ignored
 }
+
+type endRef struct {
+	fakeRef
+	why int
+}
+
+func (r *endRef) Reason() int       { return r.why }
+func (r *endRef) StartHash() uint32 { return 99 }
+
+// A fight from TStartMatch: TMatchStart carries it (101 bytes, the game's version 2), no tick closes before both
+// games are ready, pads are masked, tick 0's hash is the referee's start state, and the clients' TEnd is checked.
+func TestArenaReadyAndEnd(t *testing.T) {
+	arena := make([]byte, proto.ArenaLen)
+	arena[0], arena[1] = 0, 7
+	ref := &endRef{fakeRef: fakeRef{sum: 99, endAt: 2, win: 1}, why: proto.ReasonTimeLimit}
+	m, a, b := setup(Config{Arena: arena, ReadyTicks: 5}, ref)
+	if f := a.got[0].Encode(); len(f) != 101 || f[4] != 0 || f[16] != 7 {
+		t.Fatalf("start frame %d bytes", len(f))
+	}
+	m.Hash(0, 0, 98)
+	if a.last().Type != proto.TDesync {
+		t.Fatal("tick 0 is compared with the referee's start state")
+	}
+	m.Ready(0)
+	m.Order(1, 0xFFFFFFFF)
+	if m.Tick() || m.TickNumber() != 0 || ref.steps != 0 {
+		t.Fatal("a tick closed before both were ready")
+	}
+	m.Ready(1)
+	m.Tick()
+	r := &proto.Reader{B: b.last().Body}
+	if r.U32() != 1 || r.U8() != 2 || r.U32() != 0 || r.U32() != proto.PadMask {
+		t.Fatal("pads masked")
+	}
+	m.End(0, 2, 1, proto.ReasonTimeLimit)
+	if !m.Tick() {
+		t.Fatal("the referee ended it")
+	}
+	if w, why := result(a.last()); w != 1 || why != proto.ReasonTimeLimit {
+		t.Fatalf("result %d %d: the referee's own reason", w, why)
+	}
+	m.End(1, 2, 0, proto.ReasonTimeLimit)
+	if m.EndMismatch != 1 {
+		t.Fatalf("one client disagreed, counted %d", m.EndMismatch)
+	}
+}
+
+// A fighter whose game never gets ready loses once ReadyTicks have gone.
+func TestReadyTimeout(t *testing.T) {
+	m, a, _ := setup(Config{Arena: make([]byte, proto.ArenaLen), ReadyTicks: 3}, &fakeRef{})
+	m.Ready(1)
+	for i := 0; i < 3; i++ {
+		if m.Tick() {
+			t.Fatal("too early")
+		}
+	}
+	m.Tick()
+	if w, why := result(a.last()); a.last().Type != proto.TResult || w != 1 || why != proto.ReasonDisconnect {
+		t.Fatalf("result %d %d", w, why)
+	}
+}

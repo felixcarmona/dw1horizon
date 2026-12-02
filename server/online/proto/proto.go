@@ -19,10 +19,19 @@ const (
 	TCreateRoom = 2 // -
 	TJoinRoom   = 3 // room code
 	TLeaveRoom  = 4 // -
-	TStartMatch = 5 // - (the room's first member, when the room is full)
+	// TStartMatch: the room's first member, when the room is full. Body: nothing (a test fight with no game), or the
+	// fight (ArenaLen bytes): screen u16, the arena's half sizes x, z u16, then two 40-byte fighter records, as bytes
+	// +15..+101 of the game's TMatchStart (docs/handoff/online-battles-plan.md, "TMatchStart v2"). With a fight the
+	// match waits for every fighter's TReady before it closes tick 1.
+	TStartMatch = 5
 	TOrder      = 6 // pad word (u32): this fighter's controller from now on (a state, not an event)
 	THash       = 7 // tick (u32), hash of the client's combat state at that tick (u32)
 	TSurrender  = 8 // -
+	// TEnd: tick (u32), winner (u8, 255 = draw), reason (u8, Reason*): the game's own decision (KO or tick limit,
+	// higher HP share wins). The server compares it with its referee's.
+	TEnd = 9
+	// TReady: the game has set the fight up from TMatchStart and hashed tick 0 (sent after THash 0); tick 1 can run.
+	TReady = 10
 
 	TWelcome     = 64 // user id string
 	TReject      = 65 // reason code (u8), text
@@ -35,11 +44,20 @@ const (
 	// 2026-12-02, at the end so older readers that check only the first 11 bytes keep working) the time limit in ticks
 	// (u32, 0 = none): when the match reaches that tick the server ends it with ReasonTimeLimit. Sent again, with the
 	// ticks the server still keeps, to a fighter that reconnects.
+	// With a fight in TStartMatch the body goes on with it (ArenaLen bytes): the game's TMatchStart version 2, 101
+	// bytes in all.
 	TMatchStart = 70
 	TTick       = 71 // tick (u32), fighters (u8), one pad word (u32) each: the server closed this tick; every client runs it
 	TDesync     = 72 // tick (u32), the server's hash (u32): the client's hash for that tick differed
 	TResult     = 73 // winner (u8, 255 = draw), reason (u8, Reason*)
 )
+
+// ArenaLen is the fight's description in TStartMatch and at the end of TMatchStart: screen, half sizes, 2 fighters.
+const ArenaLen = 6 + 2*40
+
+// PadMask: the pad bits a fighter may send (TOrder): the d-pad and the four face buttons of pad 1. START, SELECT, the
+// shoulder buttons and the second pad are stripped (START opens the module's pause screen, which traps).
+const PadMask = 0xF0F0
 
 // Reject and error codes.
 const (

@@ -31,8 +31,9 @@ type Config struct {
 	Closed func() bool
 	// Now is the clock of room expiry (nil: time.Now).
 	Now func() time.Time
-	// NewMatch makes the rules and the referee of a fight for n fighters. Nil: matches cannot start.
-	NewMatch func(n int) (match.Config, match.Referee, error)
+	// NewMatch makes the rules and the referee of a fight for n fighters; arena is the fight the room's creator sent
+	// in TStartMatch (proto.ArenaLen bytes) or nil. Nil: matches cannot start.
+	NewMatch func(n int, arena []byte) (match.Config, match.Referee, error)
 	// Clock returns the channel that closes ticks for a rate in ticks per second (nil: a real ticker).
 	Clock func(tps int) (<-chan time.Time, func())
 }
@@ -163,7 +164,20 @@ func (s *Session) Handle(raw []byte) bool {
 		}
 		s.join(f.Req, code)
 	case proto.TStartMatch:
-		s.startMatch(f.Req)
+		if len(r.B) != 0 && len(r.B) != proto.ArenaLen {
+			s.fail(f.Req, proto.ErrBadFrame, "bad fight")
+			return true
+		}
+		s.startMatch(f.Req, append([]byte(nil), r.B...))
+	case proto.TReady:
+		if m, i := s.live(); m != nil {
+			m.Ready(i)
+		}
+	case proto.TEnd:
+		tick, win, why := r.U32(), r.U8(), r.U8()
+		if m, i := s.live(); m != nil && r.Err == nil {
+			m.End(i, int(tick), int(win), int(why))
+		}
 	case proto.TOrder:
 		pad := r.U32()
 		if m, i := s.live(); m != nil && r.Err == nil {
@@ -382,7 +396,7 @@ func (s *Session) live() (*match.Match, int) {
 	return s.room.m, s.idx
 }
 
-func (s *Session) startMatch(req uint16) {
+func (s *Session) startMatch(req uint16, arena []byte) {
 	h := s.h
 	h.mu.Lock()
 	rm := s.room
@@ -412,7 +426,10 @@ func (s *Session) startMatch(req uint16) {
 		s.fail(req, proto.ErrClosed, "closed for maintenance")
 		return
 	}
-	cfg, ref, err := h.cfg.NewMatch(len(rm.members))
+	if len(arena) == 0 {
+		arena = nil
+	}
+	cfg, ref, err := h.cfg.NewMatch(len(rm.members), arena)
 	if err != nil {
 		h.mu.Unlock()
 		s.fail(req, proto.ErrNoMatch, err.Error())
@@ -432,6 +449,9 @@ func (s *Session) startMatch(req uint16) {
 		sends[i] = m.Send
 		rm.slots = append(rm.slots, m.id)
 		h.users[m.id] = m
+	}
+	if cfg.Arena == nil {
+		cfg.Arena = arena
 	}
 	m := match.New(cfg, ref, sends)
 	rm.m = m

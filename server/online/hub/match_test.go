@@ -22,7 +22,7 @@ func manual() (func(int) (<-chan time.Time, func()), chan time.Time) {
 
 func newMatchHub(end int) (*Hub, chan time.Time) {
 	clk, c := manual()
-	return New(Config{Clock: clk, NewMatch: func(n int) (match.Config, match.Referee, error) {
+	return New(Config{Clock: clk, NewMatch: func(n int, arena []byte) (match.Config, match.Referee, error) {
 		return match.Config{TicksPerSecond: 20, DisconnectTicks: 2}, &stubRef{endAt: end}, nil
 	}}), c
 }
