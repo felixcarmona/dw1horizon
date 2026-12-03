@@ -112,8 +112,8 @@ domain (the main domain may be elsewhere, e.g. GitHub Pages: only the subdomain 
    `~/online/bin/online-server -install build/NAME-online -referee-dir ~/online/referee` (checks the package and its
    battle stamp), then restart the service. Update = build the new package, `-install`, restart.
 4. **Service**: `~/.config/systemd/user/online-battles.service`, `Restart=always`, `After=network-online.target`,
-   listening on `127.0.0.1:8300`, `-real-ip-header X-Real-IP`, limits (`-max-conns 400 -max-per-addr 8
-   -max-rooms 200`), kill switch `-maintenance-file ~/online/maintenance` (`touch` it: no new rooms or matches).
+   listening on `127.0.0.1:8300`, `-real-ip-header X-Real-IP`, limits (`-max-conns 2000 -max-per-addr 8
+   -max-rooms 1000`), kill switch `-maintenance-file ~/online/maintenance` (`touch` it: no new rooms or matches).
    `systemctl --user enable --now online-battles` and `loginctl enable-linger USER` so it starts at boot with nobody
    logged in. Add it to the box's health checks if they list user units.
 5. **nginx**: its own server block: port 80 redirects to https; 443 terminates TLS and proxies `/` and `/ws` (both to
