@@ -368,6 +368,10 @@ and `sleep:MS`.
   the network thread's queues (`online_queue.c`); the host-link flag tells the game the connection is up. Nothing is
   written to the game's memory with online off. Quick saves and loads are refused while the game says an online
   fight is running.
+- What the player is told: `on_notice` (online_net.c) turns the server's answers into a short message that the host draws
+  over the game for 15 s (`overlay_set_notice`, English capitals, up to two lines): the server refused this version
+  (it names the minimum version it sent), a match ended for reason 4 (the game builds differ: update), the server is
+  closed for maintenance or full, or no connection could be made. Host-drawn, so it costs no game text, heap or overlay bytes.
 - Test: `tools/player/test_online_net.c` (its first comment has the commands) starts the server and plays a match
   between two players' simulated mailboxes over ws://, and over wss:// with a self-signed certificate: room, join,
   every tick in order, a deliberate wrong hash answered with a desync, one player's connection dropped mid-match and

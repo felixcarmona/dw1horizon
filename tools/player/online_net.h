@@ -35,6 +35,8 @@ enum { ON_NONE,        /* in no room */
        ON_ENDED };     /* TResult came (winner, reason); still in the room: another match can start */
 typedef struct {
   int linked, rejected, connects;
+  int fails;                    /* connection attempts that failed (nobody listening, no network) */
+  char min_version[24];         /* with rejected: the oldest version the server accepts ("0.0.12") */
   char my_id[24];               /* the public id from TWelcome ("" before) */
   char code[8];                 /* the room ("" none) */
   int members, owner;           /* owner: this player is the room's first member (only it starts a match) */
@@ -49,6 +51,15 @@ typedef struct {
   uint8_t arena[ON_ARENA_LEN];
 } OnStatus;
 void on_status(OnNet *n, OnStatus *st);
+/* What the person at the console should be told, from a status (Horizon Play draws it over the game: capitals, digits
+ * and . - : only; up to two lines split by '\n'). Returns a kind (ON_N_*, 0 nothing to say); *key changes whenever the
+ * same kind should be shown again (a new refusal, a new result). */
+enum { ON_N_NONE, ON_N_VERSION,      /* the server refused this version: update (carries the minimum version) */
+       ON_N_MISMATCH,                /* a match ended for reason 4: the game builds differ */
+       ON_N_CLOSED,                  /* maintenance / kill switch */
+       ON_N_FULL,                    /* the server's limits */
+       ON_N_UNREACHABLE };           /* no connection could be made (two attempts so far) */
+int on_notice(const OnStatus *st, char *text, size_t n, int *key);
 /* The room commands (main thread): each queues one frame for the server while the link is up (1), else 0. */
 int on_create_room(OnNet *n);
 int on_join_room(OnNet *n, const char *code);

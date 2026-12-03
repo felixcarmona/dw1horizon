@@ -64,7 +64,8 @@ static void unlock(void) { pthread_mutex_unlock(&log_mu); }
 
 static Proc server;
 static char dir[400], cert[480], key[480], saves[480];
-static void kill_server(void) { if (server) { stop(server, 1); server = 0; } }
+static Proc server2;   /* the version-gate test's server */
+static void kill_server(void) { if (server) { stop(server, 1); server = 0; } if (server2) { stop(server2, 1); server2 = 0; } }
 #define CHECK(c) do { if (!(c)) { fprintf(stderr, "FAILED %s:%d: %s\n", __FILE__, __LINE__, #c); kill_server(); exit(1); } } while (0)
 
 static char ids[16][32]; static int nids;
@@ -301,6 +302,61 @@ int main(int argc, char **argv) {
   lobby_cmd(l, 2, &l[0], OQ_CMD_LEAVE, NULL);
   LOBBY_UNTIL(lc->phase == ON_NONE && !lc->code[0]);
   for (int i = 0; i < 2; i++) { on_stop(l[i].net); free(l[i].ram); }
+
+  /* the notices (on_notice): a server that wants 0.0.12 refuses 0.0.11 and says so; kill switch; nobody listening */
+  {
+    int port2 = atoi(argv[2]) + 1; char p2[16], addr2[64], mfile[600];
+    snprintf(p2, sizeof p2, "%d", port2); snprintf(addr2, sizeof addr2, "127.0.0.1:%s", p2);
+    snprintf(mfile, sizeof mfile, "%s/closed", dir); remove(mfile);
+    char *a2[20] = {argv[1], "-addr", addr2, "-test-referee-ticks", "200", "-tps", "20", "-min-version", "0.0.12",
+                    "-maintenance-file", mfile, NULL};
+    int na = 11;
+    if (tls) { a2[na++] = "-cert"; a2[na++] = cert; a2[na++] = "-key"; a2[na++] = key; a2[na] = NULL; }
+    char url2[128]; snprintf(url2, sizeof url2, "%s://localhost:%s/ws", tls ? "wss" : "ws", p2);
+    /* nobody listening yet: after two failed attempts the notice says the server cannot be reached */
+    OnConfig oc = {0}; oc.url = url2; oc.version = "0.0.11"; oc.log = logline; oc.ca_file = tls ? cert : NULL;
+    CHECK(!on_load_key(saves, oc.key));
+    OnNet *old = on_start(&oc);
+    CHECK(old);
+    OnStatus st; char text[160]; int key1 = 0;
+    for (int t = 0; t < 200; t++) { on_status(old, &st); if (st.fails >= 2) break; msleep(50); }
+    CHECK(st.fails >= 2 && !st.linked);
+    CHECK(on_notice(&st, text, sizeof text, &key1) == ON_N_UNREACHABLE);
+    printf("  notice (no server): %s\n", text);
+    CHECK(strstr(text, "CANNOT REACH"));
+    server2 = spawn(a2); CHECK(server2); msleep(tls ? 600 : 400);
+    for (int t = 0; t < 400 && !on_rejected(old); t++) msleep(50);
+    CHECK(on_rejected(old) && !on_linked(old));
+    on_status(old, &st);
+    CHECK(!strcmp(st.min_version, "0.0.12"));
+    CHECK(on_notice(&st, text, sizeof text, &key1) == ON_N_VERSION);
+    printf("  notice (too old): %s\n", text);
+    CHECK(strstr(text, "0.0.12") && strstr(text, "LATEST VERSION"));
+    CHECK(strchr(text, '\n') && strlen(text) < sizeof text);
+    on_stop(old);
+    /* a current client is accepted; closed for maintenance: creating a room says so */
+    oc.version = "0.0.12";
+    OnNet *cur = on_start(&oc);
+    CHECK(cur);
+    for (int t = 0; t < 200 && !on_linked(cur); t++) msleep(50);
+    CHECK(on_linked(cur) && !on_rejected(cur));
+    on_status(cur, &st);
+    CHECK(on_notice(&st, text, sizeof text, NULL) == ON_N_NONE && !text[0]);
+    FILE *mf = fopen(mfile, "w"); CHECK(mf); fclose(mf);
+    CHECK(on_create_room(cur));
+    for (int t = 0; t < 100; t++) { on_status(cur, &st); if (st.error) break; msleep(50); }
+    CHECK(st.error == 20);
+    int ck = on_notice(&st, text, sizeof text, &key1);
+    printf("  notice (kill switch): %s\n", text);
+    CHECK(ck == ON_N_CLOSED && strstr(text, "MAINTENANCE"));
+    remove(mfile);
+    /* a match that ended for reason 4 (a different game build) */
+    OnStatus fake = st; fake.error = 0; fake.results = 1; fake.reason = 4; fake.phase = ON_ENDED;
+    CHECK(on_notice(&fake, text, sizeof text, &key1) == ON_N_MISMATCH && strstr(text, "UPDATE"));
+    printf("  notice (build differs): %s\n", text);
+    on_stop(cur);
+    stop(server2, 0); server2 = 0;
+  }
 
   stop(server, 0); server = 0;
   free(g[0].ram); free(g[1].ram);

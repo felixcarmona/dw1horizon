@@ -46,7 +46,8 @@ struct OnNet {
   on_thread th;
   on_mutex mu;
   volatile int stop, kick;
-  int linked, rejected, connects, members, creator, room_done, started;
+  int linked, rejected, connects, fails, members, creator, room_done, started;
+  char min_version[24];   /* the server's oldest accepted version, from its refusal (under the mutex) */
   int lobby_refused;   /* lobby commands that found no link (they count as errors for the game) */
   char code[8];
   OnStatus st;      /* the room screens' view (under the mutex; linked, rejected, connects, code and members above) */
@@ -129,7 +130,7 @@ static void look(OnNet *n, OwsConn *c, const uint8_t *f, int len) {
   case T_REJECT:
     o = 1; get_str(b, bn, &o, s, sizeof s);
     logf_(n, "online: the server refused this version (oldest accepted: %s); online is off until an update", s);
-    mx_lock(&n->mu); n->rejected = 1; mx_unlock(&n->mu);
+    mx_lock(&n->mu); n->rejected = 1; snprintf(n->min_version, sizeof n->min_version, "%.23s", s); mx_unlock(&n->mu);
     n->stop = 1;
     break;
   case T_CREATED:
@@ -206,6 +207,7 @@ static void *worker(void *arg)
     if (!c) {
       uint8_t j; ows_random(&j, 1);
       int wait = backoff / 2 + (int)(j * (uint32_t)backoff / 512);   /* 50-100 % of the step: clients do not come back in step */
+      mx_lock(&n->mu); n->fails++; mx_unlock(&n->mu);
       logf_(n, "online: %s; again in %d s", err, (wait + 999) / 1000);
       nap(n, wait);
       if (backoff < 30000) backoff *= 2;
@@ -308,6 +310,7 @@ void on_status(OnNet *n, OnStatus *st) {
   mx_lock(&n->mu);
   *st = n->st;
   st->linked = n->linked; st->rejected = n->rejected; st->connects = n->connects; st->members = n->members;
+  st->fails = n->fails; memcpy(st->min_version, n->min_version, sizeof st->min_version);
   memcpy(st->code, n->code, sizeof st->code);
   mx_unlock(&n->mu);
 }
@@ -403,4 +406,40 @@ int on_load_key(const char *dir, uint8_t key[16]) {
   if (!f) return -1;
   size_t put = fwrite(key, 1, 16, f);
   return fclose(f) == 0 && put == 16 ? 0 : -1;
+}
+
+/* the player's notice (on_notice): what the server's answers mean for the person at the console */
+static void upper_into(char *out, size_t n, const char *s) {   /* the host font has capitals, digits and . - : only */
+  size_t o = 0;
+  for (; *s && o + 1 < n; s++) {
+    char c = *s >= 'a' && *s <= 'z' ? (char)(*s - 32) : *s;
+    if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '.' || c == '-') out[o++] = c;
+  }
+  out[o] = 0;
+}
+
+int on_notice(const OnStatus *st, char *text, size_t n, int *key) {
+  int kind = ON_N_NONE, k = 0;
+  if (n) text[0] = 0;
+  if (!st || !n) return ON_N_NONE;
+  if (st->rejected) {
+    char v[24]; upper_into(v, sizeof v, st->min_version);
+    kind = ON_N_VERSION;
+    if (v[0]) snprintf(text, n, "TO PLAY ONLINE YOU NEED THE LATEST VERSION:\nUPDATE TO %s", v);
+    else snprintf(text, n, "TO PLAY ONLINE YOU NEED THE LATEST VERSION:\nPLEASE UPDATE");
+  } else if (st->results && st->reason == 4 && st->phase == ON_ENDED) {   /* ReasonVersion: the game builds differ */
+    kind = ON_N_MISMATCH; k = st->results;
+    snprintf(text, n, "YOUR GAME VERSION DIFFERS FROM THE SERVER:\nUPDATE TO PLAY ONLINE");
+  } else if (st->error == 20) {   /* ErrClosed */
+    kind = ON_N_CLOSED; k = st->errors;
+    snprintf(text, n, "ONLINE IS CLOSED FOR MAINTENANCE:\nTRY AGAIN LATER");
+  } else if (st->error == 21) {   /* ErrTooMany */
+    kind = ON_N_FULL; k = st->errors;
+    snprintf(text, n, "THE ONLINE SERVER IS FULL:\nTRY AGAIN LATER");
+  } else if (!st->linked && st->connects == 0 && st->fails >= 2) {
+    kind = ON_N_UNREACHABLE;
+    snprintf(text, n, "CANNOT REACH THE ONLINE SERVER:\nCHECK YOUR CONNECTION");
+  }
+  if (key) *key = kind * 100000 + k;
+  return kind;
 }

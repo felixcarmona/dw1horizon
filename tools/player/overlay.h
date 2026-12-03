@@ -15,6 +15,10 @@ extern int overlay_fps;
 void overlay_set_new_version(const char *tag);
 void overlay_draw_new_version(float cx, float cy, float glyph_h, float alpha);             /* frames a second, shown small in the top left corner; < 0 hides it */
 
+/* a notice for the player (online: the server refused this version...): up to two lines split by '\n', drawn over the game
+ * until the SDL tick `until`, in the font's characters */
+void overlay_set_notice(const char *text, Uint32 until);
+
 /* the pictures, drawn at start into one texture */
 enum { I_TRI, I_CIRCLE, I_CROSS, I_SQUARE, I_UP, I_DOWN, I_LEFT, I_RIGHT, I_DPAD,
        I_L1, I_L2, I_R1, I_R2, I_SELECT, I_START, I_PANEL, I_DOT, I_WHITE, I_MENU,

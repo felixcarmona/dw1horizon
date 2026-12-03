@@ -2387,6 +2387,16 @@ int main(int argc, char **argv) {
         overlay_set_new_version(tag); SDL_Log("a newer release: %s", tag); menu_show_update();
       }
     }
+    if (online && frame % 20 == 3) {   /* online: tell the player what the server's answers mean (version, closed, unreachable) */
+      static int shown_kind, shown_key; OnStatus ost; char nt[160]; int nkey;
+      on_status(online, &ost);
+      int nk = on_notice(&ost, nt, sizeof nt, &nkey);
+      if (nk && (nk != shown_kind || nkey != shown_key)) {
+        overlay_set_notice(nt, SDL_GetTicks() + 15000); SDL_Log("online notice: %s", nt);
+      }
+      if (!nk && shown_kind) overlay_set_notice("", 0);
+      shown_kind = nk; shown_key = nkey;
+    }
     if (frame == suspend_at) { resume_save(); paused = true; break; }   /* (tests: as if Android ended the app in the background) */
     if (frame % 60 == 0) card_save();
     {   /* the frame rate in the corner: the game's frames in the last second */
