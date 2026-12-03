@@ -1,0 +1,19 @@
+# The online arenas a build's referee package holds (python3 -m tools.dev build, stage "online kits";
+# tools/online/make_kits.py): SCREEN:SPECIES, the screen's placed Digimon 0 the wild one, SPECIES the partner both
+# players bring (3 Agumon, 17 Gabumon). Proven ones go to tools/player/online_arenas.h (make_kits.py writes it).
+# Tried and left out (2026-12-02): 12, 79 and 106 (no encounter in the test host), 17 (the warp does not load it),
+# 138 (the referee's module traps at tick 49, integer divide by zero).
+0:3
+11:3
+36:3
+0:17
+11:17
+36:17
+72:3
+90:3
+116:3
+128:3
+72:17
+90:17
+116:17
+128:17

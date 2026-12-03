@@ -227,6 +227,9 @@ def main():
         if not a.decomp:
             sys.exit('no combat module in PKG/scratch/module: give --decomp')
         mod.mkdir(parents=True, exist_ok=True)
+        if not (TRIAGE / 'gen/libgte_tables.h').exists():  # libgte's tables from the disc's code (git-ignored), once
+            run([sys.executable, TRIAGE / 'gen_libgte_tables.py', a.decomp.resolve() / 'asm/us/main', TRIAGE / 'gen'],
+                pkg / 'module.log')
         # its exit code is the last grep's (no link error found: 1); the module is there or not
         run(['sh', TRIAGE / 'bootstrap.sh', a.decomp.resolve(), mod], pkg / 'module.log')
         if not (mod / 'b2.wasm').exists():
@@ -234,6 +237,14 @@ def main():
     (pkg / 'b2p.wasm').unlink(missing_ok=True)
     with cf.ThreadPoolExecutor(a.jobs) as ex:
         rows = list(ex.map(lambda t: arena(a, pkg, t[1], t[0]), enumerate(a.arenas)))
+        # the test host's walk and its game_state pokes fail now and then on an arena that is proven on the next try:
+        # one fresh try for those (a fight that ran and differed is not retried)
+        again = [i for i, r in enumerate(rows) if r.get('failed', '').startswith(('no fight', 'client:'))]
+        for i in again:
+            shutil.rmtree(a.runs.resolve() / rows[i]['arena'], ignore_errors=True)
+        for i, r in zip(again, ex.map(lambda i: arena(a, pkg, a.arenas[i], i), again)):
+            r['tries'] = 2
+            rows[i] = r
     shas = {r['module_sha1'] for r in rows if 'module_sha1' in r}
     if len(shas) > 1:
         sys.exit(f'the module differs between arenas: {shas}')

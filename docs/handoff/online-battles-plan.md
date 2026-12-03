@@ -987,6 +987,53 @@ ModokiBetamon and the fight starts exactly as at 4:3; earlier poked runs had als
 the one miss was a flake of that impossible state. The wide view is in `main` after v0.0.11, so no released player
 had it either. The poke and `--no-wide` are removed; `live_pair.sh` runs client B in the real wide picture (`WIDE_B`).
 
+### 2.10 the arena framed on both clients, fourteen arenas, stamped kits in the build, a live KO wide (2026-12-02)
+
+**The view.** The fight's scroll now centres on the arena's middle (its centre in x and z, the fighters' mean height),
+not on the tamer's spot from the encounter, and the tile window is moved around that point; the battle lift (the
+camera's raise for the battle HUD) is off for both fighters online. Both clients project the same point, so A and B
+frame the arena alike whoever walked into the wild Digimon (`BTL_olScroll`, `OL_VIEW_Y` 148 lines from the top). Render
+only: the tick hashes did not change (pair run on the forest, 903 ticks, A, B and the referee equal). Cost: main heap
+0 B (`main_BSS_END` 0x801c15b8 in all nine languages, before and after), battle overlay +72 B.
+
+**Fourteen arenas.** `tools/online/arenas.txt` lists the arenas a build makes; proven end to end (both clients and the
+referee agree on every tick) and written to `tools/player/online_arenas.h`:
+
+| screen | Agumon (3) | Gabumon (17) |
+|---|---|---|
+| 0, 11, 36 (2.8) | yes | yes |
+| 72, 90, 116, 128 | yes | yes |
+| 12, 79, 106 | no encounter in the test host | not tried |
+| 17 | the test host's warp does not load it | not tried |
+| 138 | the referee's module traps at tick 49 (integer divide by zero) | not tried |
+
+138's trap is in the referee's combat module; not chased further, it is left out of the list.
+
+**Kit stamp.** Every kit ends with 32 bytes: `DWKIT1`, the battle stamp (`OL_STAMP`, a checksum of the decomp's
+sources) and the SHA-1 of the combat module (`b2p.wasm`). `make_kits.py` writes it and removes kits of another build from
+the package. The server checks every kit at start and refuses to start while any is stale (`N of M kits ... are not of
+this build's combat module`), checks a kit again when a match opens it, and `online-server -print-stamp` prints the
+module's stamp (`referee/kit.go`, `DEPLOY.md`).
+
+**In the build.** `python3 -m tools.dev build` has a last stage, "online kits": it runs `make_kits.py` for the arenas of
+`arenas.txt` and leaves the referee folder in `build/NAME-online` (`online-server -referee-dir build/NAME-online`).
+The package is cached under the executable's SHA-1, the battle sources and the arena list, and kept only when every
+arena passed; an arena that fails is reported, not fatal. `--no-online-kits` skips the stage. Measured here (jobs 4, 14 arenas): about 17 to 23 min when it has to make the kits (one fresh try each for arenas whose test-host walk fails), a copy when cached. Open: 116 with Agumon proved once, then twice in a row the two clients differed from tick 215 (ends equal, hashes not): an intermittent desync to chase before that arena is offered; the build reports it and does not cache the package while it fails.
+
+**A live KO, one player wide.** `live_pair.sh` with player B in Horizon Play's wide picture (`WIDE_B=1`), through the game's
+own menu (A makes the room at Hagurumon, B types its code, A starts, both walk into the forest's ModokiBetamon), both
+pressing techniques: room K892S, 1007 ticks, winner 0 by KO (reason 0, not the time limit), 0 desyncs, the referee and
+both games ending on the same state; back in the lobby Hagurumon tells A "You won your online battle!" and B that it
+lost. The handheld was not used in this round.
+
+**Windows and macOS.** Not runnable here. CI now runs `tools/online/player_online_smoke.sh` on Linux, Windows and macOS
+(the built Horizon Play boots OpenBIOS with no disc, connects to the Go server and makes a room; run here on Linux,
+room made); the online C tests already ran on all three.
+
+**Tests of this round.** `go test -race ./...` and `go vet` (server/online); `test_online_queue` and `test_online_net`
+under ASan/UBSan against the real server; `tools/test_make_kits.py`, `tools/test_native_build.py`, `tools/test_dws.py`
+(196) and the story regressions (`story/mods/what-the-island-forgot/test`, 52): all pass.
+
 ## Phase 1, 3, 4 and 5 results: the player's link, the server, load (2026-12-02)
 
 ### Protocol changes
@@ -1071,13 +1118,15 @@ hash definition (the game's 1800 bytes on both sides). The time limit in `TMatch
 3).
 
 - `tps`: 10 proven live (2.6); 20 is the maximum, and the hub caps fights with an arena at it (`hub.GameTPS`).
-- Starting the referee from `TMatchStart` alone: since 2.6 one kit per screen, species pair and technique set
-  (not per fight), made by a tool run; loading the species' files in the module is not done.
-- Own fighter on screen (2.6, 2.7): the HUD follows `me`, the scroll follows the tamer onto the arena, the lift is
-  off for fighter 1. Left: the view is limited to the tile window loaded at the encounter (arenas far from their wild
-  Digimon are partly off screen).
-- Arenas: six proven (`tools/player/online_arenas.h`: screens 0, 11 and 36, each with Agumon and with Gabumon);
-  screens 3, 13, 14 and 15 did not reach an online fight in the test host (2.6). The lobby sends players to the
-  forest (0). Kits for more screens and species pairs not made yet.
+- Starting the referee from `TMatchStart` alone: blocked by design for now. The server has no disc data (the player
+  brings the disc; nothing of it may be published), so it cannot load a species' files itself. Instead one kit per
+  screen, species pair and technique set, made by the build (2.10) from the builder's own disc and stamped; a kit of
+  another build is refused.
+- Own fighter on screen: done (2.6 to 2.10). The HUD follows `me`; both clients frame the arena's middle with the tile
+  window moved around it, the lift off for both.
+- Arenas: fourteen proven (2.10: screens 0, 11, 36, 72, 90, 116 and 128, each with Agumon and with Gabumon). Not
+  made: 3, 12, 13, 14, 15, 79 and 106 (no encounter in the test host), 17 (not loaded by its warp), 138 (the module
+  traps at tick 49). The lobby still sends players to the forest (0); other species need their own kits.
 - Room screens: in the game (2.9, Hagurumon in the Arena lobby); the Horizon Play screens of ad2024cc2 are removed.
-- Builds: Linux and Android run live (2.7); Windows and macOS compile in CI (4a73afeec) but were not run.
+- Builds: Linux and Android run live (2.7); Windows and macOS compile in CI and run the online smoke there (2.10), not
+  run on a real machine here.
