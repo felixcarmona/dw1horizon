@@ -17,6 +17,8 @@ import sys
 import tempfile
 import time
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+
 failures = []
 args = sys.argv[1:]
 only = None
@@ -90,10 +92,7 @@ def read_ppm(path):
 
 
 def ppm_to_png(ppm, png):
-    try:
-        from PIL import Image
-    except ImportError:
-        return
+    from tools.image import Image
     w, h, px = read_ppm(ppm)
     Image.frombytes('RGB', (w, h), px).save(png)
 
@@ -115,7 +114,7 @@ def menu_script(card, start=300, step=12, then=()):
 
 
 def png_pixels(path):
-    from PIL import Image
+    from tools.image import Image
     im = Image.open(path)
     im.load()
     return im.size, im.mode, im.tobytes()
@@ -284,7 +283,7 @@ def test_diagnostics():
     check('the disc is named by checksum and size, not by path', re.search(r'sha-1: [0-9a-f]{40}\nsize: \d+ bytes', rep) is not None, rep[rep.find('[disc]'):][:200])
     check('free disk space and the graphics are there', re.search(r'free disk space in the data folder: \d+ MB', rep) and 'graphics: ' in rep)
     check('the last log lines are there', 'started: the first picture' in rep or 'sound:' in rep)
-    from PIL import Image
+    from tools.image import Image
     import io
     im = Image.open(io.BytesIO(z.read('screenshot.png'))); im.load()
     check('the picture is a valid PNG (%dx%d)' % im.size, im.size[0] > 100)

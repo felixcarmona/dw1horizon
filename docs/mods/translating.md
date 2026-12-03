@@ -140,7 +140,7 @@ fallback report. For the supported runtime language selector, see [languages](la
 Adding a language to the selector itself (as Indonesian, the tenth, was) takes: its index appended to `include/dw/lang.h`
 and to `tools/languages.py` (`DRAFTS`, then `CODES`; `PATCHES`, `COLUMNS`, `PREFIXES`), its two letters in `langPatchFile`
 (`mod_options.c`), its native name in `MOD_LANGUAGE_NAMES` and in every `names.json`, its flag and heading in
-`tools/localize/language_flags.py`, its `LANG_FILES` column in `tools/gen_lang_files.py`, its cup banner slot in
+`tools/localize/language_flags.py`, its `LANG_FILES` column in `tools/derive/steps/plan.py`, its cup banner slot in
 `tools/cup_banners.py`, and the lists the tests and players keep (`tools/test_languages.py`). While its text is still
 being written it stays in `DRAFTS` (after `CODES` in `ENGINE`, the game's order), which the complete-coverage checks
 skip; it moves to `CODES` when its translation is complete.

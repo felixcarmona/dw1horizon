@@ -105,7 +105,8 @@ def ensure_base(base=BASE, refresh=False, log=print, check=False):
         for f in glob.glob(os.path.join(tmp, 'zones', '*', '*', 'script.dws')) + glob.glob(os.path.join(tmp, 'maphead', '*.dws')):
             os.remove(f)                           # (the DWS the views were printed from: the build lowers the views)
         N.use_base(tmp)
-        stubs.write_base_pyi(log=log)              # what mods import from it (typings/dw/base/sNNN.pyi)
+        if os.path.abspath(base) == os.path.abspath(BASE):      # (a scratch copy, as `reproduce` makes, must not rewrite the committed stubs)
+            stubs.write_base_pyi(log=log)          # what mods import from it (typings/dw/base/sNNN.pyi)
         if check:                                  # the views lowered and proven against the disc (milestone 4a)
             from .py import lower as PL
             _, bad = PL.check_base(tmp, lifted, mhl, log=log)

@@ -25,6 +25,7 @@ prefix=r'''
 #define RING_BADGE_W 16
 #define RING_BADGE_H 12
 #define RING_BADGE_TICKS 4
+static int16_t MOD_SCREEN_W=320,MOD_SCREEN_HALF=160;
 static int32_t DRAWING_OFFSET_X=160,DRAWING_OFFSET_Y=120,CLOCK_OFFSET_X=-220;
 static int32_t modClockX(void){return CLOCK_OFFSET_X;}
 static int ITEM_SCOLD_FLAG=1;

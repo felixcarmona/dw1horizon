@@ -73,7 +73,7 @@
     },
     "zones/trash-mountain/s159-165/script.py": {
       "original_sha256": "972b57917b68fe950b64f6291edb7ee22e585f0d94f3958a7416be1e29b2e204",
-      "authored_sha256": "ae25aafb53f8bcf0c5844d94532194fd0b32274bdfd2e3d89bc0a4fcb2cc681a",
+      "authored_sha256": "f48942577324a52b5dcd184693222e992cfe2b69ab418fc82d75f5a4c9f2c7b5",
       "reason": "Five-session training and narrator choice ownership; finish recruitment dialogue before the walking departure; Announce completed city recruitment with localized narration and the regional jingle; the tamer and partner watch Sukamon leave for the city"
     },
     "zones/ancient-glacial-region/s077-80/script.py": {
@@ -339,7 +339,7 @@
     "zones/gear-savanna/s073-76/script.py": {
       "original_sha256": "8e8340b2b2685ea4e3e366469b453c9b8caf7c605c885f41cbae769325aa1199",
       "reason": "Daily ground finds: ordinary food and utility floor 8%, single-stat food 3%; preserve permanent reward exceptions and Amida companion odds",
-      "authored_sha256": "c76b36aa52f5b5bbf9be77b429aa9525b7e96675d5e186d7fcbc71c560269aa6"
+      "authored_sha256": "7b6c6a0317a73d2180de125e432632d884fcdb32693bfb157e1c735dd24aa814"
     },
     "zones/geko-swamp/s133-138/script.py": {
       "original_sha256": "5d1c5bcdfb51054d3688adb55cc740a02f292d1488eb2db8926e2050eca8a2e7",
@@ -369,7 +369,7 @@
     "zones/great-canyon-top-area/s043-43/script.py": {
       "original_sha256": "9310cb43c6cba271150c2a8f90a3f6e239d0112c0c403eca3a0cf5c934541620",
       "reason": "Daily ground finds: ordinary food and utility floor 8%, single-stat food 3%; preserve permanent reward exceptions and Amida companion odds; awaited tamer walks and runs go to the centre of their tile so the tamer always arrives",
-      "authored_sha256": "580ade52fbf0d4fec8024a9fdb2485221c9c7f3ae38c8a12c60513a13eb63a0c"
+      "authored_sha256": "0fdcb48891b1f5f320100b27ee4251c16da3866fca04a885c6475d15583e9fae"
     },
     "zones/great-canyon-top-area/s044-44/script.py": {
       "original_sha256": "a843d8a37667b7f408c076b480ebb50033297914ff7239d7566149f60aff5128",
@@ -379,7 +379,7 @@
     "zones/great-canyon/s123-128/script.py": {
       "original_sha256": "05b5916db864dec62808efb44fb31b86a8955fde4c41d82cd1bcf31213c73d4d",
       "reason": "Daily ground finds: ordinary food and utility floor 8%, single-stat food 3%; preserve permanent reward exceptions and Amida companion odds",
-      "authored_sha256": "abdbbfd79c0bc3d9eab5feeb4d0e5b8488b03f506a570eee258b04c2ab3af94e"
+      "authored_sha256": "cb726720330e31461288434f24a9c44d06229771a225b2791f72825caa5057c9"
     },
     "zones/mangrove-region/s016-15/script.py": {
       "original_sha256": "a701e3638629f3b510e29e1c33938676124d582ff994a276a040a14ac0527085",
@@ -685,6 +685,11 @@
       "original_sha256": "0bc91a13db30e867f4b8e452d267b0a6779aa13921ae2b142e33b061b7e12111",
       "authored_sha256": "2d503622d74f8834c628a47bf5b1ebfdf4d6537e9531c9b1559354391824d282",
       "reason": "The post-game rematch stations hold the Chaos Generals (ChaosGreymon in the fortress room, ChaosPiedmon in the mansion basement, ChaosSeadramon in the ice hall); with NEW DIGIMON off the engine turns them back into Machinedramon"
+    },
+    "zones/ice-sanctuary/s093-97/script.py": {
+      "original_sha256": "b24152ecfbfbd37a58fbe281a11124bb8e02ba73a12c81efe6cee29fa4924b6c",
+      "authored_sha256": "f11272906557107412de82d776579cae0bbc8ecfc8d12fcf2d0ecba87af2cb76",
+      "reason": "The raised Angemon pedestal blocks the floor it slides onto (z 1500 -> 2000): its new rear is impassable"
     },
     "zones/ice-sanctuary/s100-104/script.py": {
       "original_sha256": "752fb5278ed0366df0aea209c6a3e36e8c39509276e95af8cf86d15fe99cb041",

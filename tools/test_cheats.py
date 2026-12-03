@@ -141,6 +141,7 @@ void modRosterShowCaption(int type) { effects++; }
 #define MOD_BUTTONS_JP 1
 #define MOD_LANG_ZH 8
 int MOD_COLD_CACHE_TYPE=0;
+static int32_t MOD_LANGUAGE_SKIP;
 int modLanguageAt(int v) { return v; }
 int modLanguageCount(void) { return 9; }
 void modShowLanguageError(void) { }
