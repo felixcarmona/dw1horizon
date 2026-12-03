@@ -221,3 +221,4 @@ against, leave this list.
 | Docks on the city bridge | 🆕 | Player suggestion (2026-11-30). |
 | A world map of the island that marks visited places | 🛠️ ✨ | Player suggestions (2026-11-30). Shares the minimap idea above. |
 | New map entrances in the mountain area (brown Frigimon passage) leading to a hidden area | 🆕 | Player suggestions (2026-11-30). Related to the extra-areas ideas above. |
+| Give Kotemon a permanent home in File City after the ending (the map with Digmon, or a small dojo building) instead of the Ogre Fortress gate | 🎭 🆕 | Player suggestions (2026-12-03), after the post-ending Arena lobby left no room for him. Needs a heap check on the chosen map. |
