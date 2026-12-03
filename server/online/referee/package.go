@@ -151,6 +151,16 @@ func (m *Manifest) Has(arena []byte) bool {
 	return false
 }
 
+// HasScreen says whether the package holds a kit on this screen (a room's map, TCreateRoom).
+func (m *Manifest) HasScreen(screen int) bool {
+	for _, k := range m.Kits {
+		if k.Screen == screen {
+			return true
+		}
+	}
+	return false
+}
+
 // InstallPackage verifies the package in src and puts it in dst whole: copied into a new folder beside dst, checked
 // again there, then swapped in with renames (the previous one stays as dst.previous). A running server keeps the
 // files it loaded; restart it to referee with the new package.

@@ -3,7 +3,7 @@
  * docs/player.md describes the bundle and the controls.
  *
  *   horizon-play [--fullscreen] [--scale N] [--core PATH] [--system DIR] [--saves DIR]
- *                [--online URL [--online-room new|CODE] [--online-arena NAME] [--online-ca FILE]] DISC.cue
+ *                [--online URL [--online-room new|CODE] [--online-arena NAME] [--online-ca FILE] [--online-previews DIR]] DISC.cue
  *
  * SDL2 and OpenGL (desktop 3.3 core, or OpenGL ES 3 on Android). MIT, like the rest of Horizon's code; the core it
  * loads is GPL-3 and ships as its own library next to this program.
@@ -161,12 +161,15 @@ static char system_dir[1100], save_dir[1100];
 static OnNet *online;
 static char online_url[512], online_room[16], online_ca[1100], online_arena_name[32];
 static int online_arena_pick = -1;   /* --online-arena NAME found in online_arenas.h, else -1 */
+static char online_previews[1024];    /* --online-previews DIR: the map menu's pictures (online_preview_draw) */
+static int preview_screen = -1;       /* the screen whose picture quick-save thumbnail slot 7 holds now, -1 none */
 static void online_log(const char *line) { SDL_Log("%s", line); }   /* (SDL_Log is safe from another thread) */
 static void online_option(const char *k, const char *v) {
   if (!strcmp(k, "online")) snprintf(online_url, sizeof online_url, "%s", v);
   else if (!strcmp(k, "online_room")) snprintf(online_room, sizeof online_room, "%s", v);
   else if (!strcmp(k, "online_ca")) snprintf(online_ca, sizeof online_ca, "%s", v);
   else if (!strcmp(k, "online_arena")) snprintf(online_arena_name, sizeof online_arena_name, "%s", v);
+  else if (!strcmp(k, "online_previews")) snprintf(online_previews, sizeof online_previews, "%s", v);
 }
 static struct retro_hw_render_callback hw;
 static bool hw_requested;
@@ -467,6 +470,7 @@ static bool picture_lit(void) {
 }
 
 static void save_screenshot(const char *path);
+static void online_preview_draw(int ww, int wh);
 static bool booting;   /* the black start, run as fast as the machine goes: its sound and its pictures are dropped */
 
 static void present(bool last) {
@@ -492,6 +496,7 @@ static void present(bool last) {
     if (!checked++) { GLenum e = gl.GetError(); if (e) SDL_Log("first frame: GL error 0x%x", e); }
   }
   overlay_draw(ww, wh);
+  online_preview_draw(ww, wh);
   if (last && screenshot_path) save_screenshot(screenshot_path);
   if (qs_shot[0]) { save_screenshot(qs_shot); qs_shot[0] = 0; }
   SDL_GL_SwapWindow(window);
@@ -1376,6 +1381,7 @@ static bool qs_capture(uint8_t *rgb, int *tw, int *th) {
 /* the slots as the menu and the thumbnails show them */
 static void qs_refresh_menu(void) {
   static uint8_t rgb[QS_THUMB_MAX_W * QS_THUMB_MAX_H * 3];
+  preview_screen = -1;   /* slot 7 is the quick save's again */
   char cid[64]; qs_core_id(cid, sizeof cid);
   for (int i = 0; i < QS_SLOTS; i++) {
     QsInfo in; qs_info(i, &in);
@@ -1635,20 +1641,54 @@ static void qs_roll_tick(void) {
   mb[2] = 0; mb[1] = 1; qs_roll_pending = true; qs_roll_since = 0;
 }
 
-/* the fight the game's room menu starts: --online-arena's, else the first forest arena (screen 0) whose first fighter is
- * the partner the game named with its last room command (the lobby block's partner), else the first forest arena, else the first */
+/* the fight the game's room menu starts: --online-arena's, else the first arena on the room's map (the lobby block's map;
+ * none: the Native Forest, screen 0) whose first fighter is the partner the game named with its last room command (the
+ * lobby block's partner), else the first arena on that map, else the first */
 static const uint8_t *lobby_arena(uint8_t *r, size_t rn) {
   if (online_arena_pick >= 0) return online_arenas[online_arena_pick].bytes;
   OnlineMailbox *mb = oq_at(r, rn);
   const OnlineLobby *l = mb ? oq_lobby(mb) : NULL;
-  int species = l && l->magic == OQ_LOBBY_MAGIC ? l->partner : -1, forest = -1;
+  int ok = l && l->magic == OQ_LOBBY_MAGIC, species = ok ? l->partner : -1, first = -1;
+  int screen = ok && l->map ? l->map - 1 : 0;   /* the room's map (the game's map menu), else the Native Forest */
   for (int i = 0; i < ONLINE_ARENAS; i++) {
     const uint8_t *b = online_arenas[i].bytes;
-    if ((b[0] << 8 | b[1]) != 0) continue;
-    if (forest < 0) forest = i;
+    if ((b[0] << 8 | b[1]) != screen) continue;
+    if (first < 0) first = i;
     if ((b[6] << 8 | b[7]) == species) return b;
   }
-  return online_arenas[forest >= 0 ? forest : 0].bytes;
+  return online_arenas[first >= 0 ? first : 0].bytes;
+}
+
+/* the online map menu's preview: while the game's map list is open (the lobby block's view: the cursor's screen + 1), the
+ * picture DIR/screen-NNN.bmp of --online-previews DIR (tools/online/previews.py makes them from the disc at build time)
+ * is drawn in the top right corner, through quick-save thumbnail slot 7 (qs_refresh_menu sets every slot again when the
+ * quick-save menu opens). The game itself draws only the names: a picture would not fit its memory. */
+static void online_preview_draw(int ww, int wh) {
+  if (!online || !online_previews[0] || menu_open) return;
+  size_t rn; uint8_t *r = qs_ram_ptr(&rn);
+  OnlineMailbox *mb = r ? oq_at(r, rn) : NULL;
+  const OnlineLobby *l = mb && oq_header_ok(mb) ? oq_lobby(mb) : NULL;
+  int view = l && l->magic == OQ_LOBBY_MAGIC ? l->view : 0;
+  if (view <= 0 || view > 256) return;
+  if (view - 1 != preview_screen) {
+    static uint8_t rgb[256 * 192 * 3];
+    char p[1100]; snprintf(p, sizeof p, "%s/screen-%03d.bmp", online_previews, view - 1);
+    SDL_Surface *s = SDL_LoadBMP(p), *c = s ? SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_RGB24, 0) : NULL;
+    preview_screen = view - 1;
+    if (c && c->w <= 256 && c->h <= 192 && !SDL_LockSurface(c)) {
+      for (int y = 0; y < c->h; y++) memcpy(rgb + (size_t)y * c->w * 3, (const uint8_t *)c->pixels + (size_t)y * c->pitch, (size_t)c->w * 3);
+      SDL_UnlockSurface(c);
+      overlay_set_thumb(7, rgb, c->w, c->h);
+    } else {
+      SDL_Log("online: no map preview %s", p);
+      overlay_set_thumb(7, NULL, 0, 0);
+    }
+    SDL_FreeSurface(c); SDL_FreeSurface(s);
+  }
+  if (!overlay_has_thumb(7)) return;
+  float bw = ww * 0.3f, bh = bw * 0.75f, cx = ww - bw / 2 - ww * 0.03f, cy = wh * 0.05f + bh / 2;
+  overlay_quad(I_WHITE, cx, cy, bw + 6, bh + 6, 0, 0.7f);   /* a dark frame */
+  overlay_thumb(7, cx, cy, bw, bh, 1, 1);
 }
 
 static void core_step(void) {
@@ -1910,6 +1950,7 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--online-room") && i + 1 < argc) online_option("online_room", argv[++i]);
     else if (!strcmp(argv[i], "--online-ca") && i + 1 < argc) online_option("online_ca", argv[++i]);
     else if (!strcmp(argv[i], "--online-arena") && i + 1 < argc) online_option("online_arena", argv[++i]);
+    else if (!strcmp(argv[i], "--online-previews") && i + 1 < argc) online_option("online_previews", argv[++i]);
     else if (!strcmp(argv[i], "--screenshot") && i + 1 < argc) screenshot_path = argv[++i];
     else if (!strcmp(argv[i], "--frames") && i + 1 < argc) run_frames = atoi(argv[++i]);
     else if (!strcmp(argv[i], "--press") && i + 1 < argc) press_script = argv[++i];

@@ -282,8 +282,9 @@ int main(int argc, char **argv) {
   OnlineLobby *lc = oq_lobby(l[0].mb), *ld = oq_lobby(l[1].mb);
   LOBBY_UNTIL(lc->magic == OQ_LOBBY_MAGIC && lc->linked && ld->linked);
   CHECK(lc->phase == ON_NONE && !lc->code[0]);
-  lobby_cmd(l, 2, &l[0], OQ_CMD_CREATE, NULL);
+  lobby_cmd(l, 2, &l[0], OQ_CMD_CREATE, "M\x0b");   /* a room on a map: screen 11 */
   LOBBY_UNTIL(lc->code[0] && lc->phase == ON_ROOM && lc->owner);
+  CHECK(lc->map == 12);
   char lcode[8]; memcpy(lcode, lc->code, 8);
   printf("  lobby room %s\n", lcode);
   int e0 = ld->errors;
@@ -291,6 +292,7 @@ int main(int argc, char **argv) {
   LOBBY_UNTIL(ld->errors == e0 + 1 && ld->phase == ON_NONE);
   lobby_cmd(l, 2, &l[1], OQ_CMD_JOIN, lcode);
   LOBBY_UNTIL(lc->members == 2 && ld->members == 2 && ld->phase == ON_ROOM && !ld->owner && !strcmp(ld->code, lcode));
+  CHECK(ld->map == 12);   /* the joiner is told the room's map */
   lobby_cmd(l, 2, &l[0], OQ_CMD_START, NULL);
   LOBBY_UNTIL(lc->results == 1 && ld->results == 1);
   printf("  lobby match: C fighter %d, D fighter %d, ticks %u/%u, winner %d, reason %d\n", lc->me, ld->me, l[0].next - 1,
@@ -343,7 +345,7 @@ int main(int argc, char **argv) {
     on_status(cur, &st);
     CHECK(on_notice(&st, text, sizeof text, NULL) == ON_N_NONE && !text[0]);
     FILE *mf = fopen(mfile, "w"); CHECK(mf); fclose(mf);
-    CHECK(on_create_room(cur));
+    CHECK(on_create_room(cur, -1));
     for (int t = 0; t < 100; t++) { on_status(cur, &st); if (st.error) break; msleep(50); }
     CHECK(st.error == 20);
     int ck = on_notice(&st, text, sizeof text, &key1);

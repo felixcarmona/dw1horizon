@@ -40,6 +40,7 @@ typedef struct {
   char my_id[24];               /* the public id from TWelcome ("" before) */
   char code[8];                 /* the room ("" none) */
   int members, owner;           /* owner: this player is the room's first member (only it starts a match) */
+  int map;                      /* the room's map: its screen + 1 (TRoomCreated, TRoomState), 0 none */
   char ids[2][24];              /* the members' ids, in fighter order */
   int phase, me;                /* me: this player's fighter (TMatchStart), -1 before one */
   int winner, reason;           /* the last TResult: winner 0/1 (255 a draw), reason (proto Reason*) */
@@ -61,7 +62,7 @@ enum { ON_N_NONE, ON_N_VERSION,      /* the server refused this version: update 
        ON_N_UNREACHABLE };           /* no connection could be made (two attempts so far) */
 int on_notice(const OnStatus *st, char *text, size_t n, int *key);
 /* The room commands (main thread): each queues one frame for the server while the link is up (1), else 0. */
-int on_create_room(OnNet *n);
+int on_create_room(OnNet *n, int screen /* the room's map, -1 none */);
 int on_join_room(OnNet *n, const char *code);
 int on_leave_room(OnNet *n);
 int on_start_match(OnNet *n, const uint8_t *arena /* ON_ARENA_LEN bytes, or NULL */);

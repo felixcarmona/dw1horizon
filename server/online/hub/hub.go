@@ -35,6 +35,8 @@ type Config struct {
 	// NewMatch makes the rules and the referee of a fight for n fighters; arena is the fight the room's creator sent
 	// in TStartMatch (proto.ArenaLen bytes) or nil. Nil: matches cannot start.
 	NewMatch func(n int, arena []byte) (match.Config, match.Referee, error)
+	// HasMap says whether a room may be made on this map (a screen): the referee package holds a kit for it. Nil: any.
+	HasMap func(screen int) bool
 	// Logf: where a line on each match's end goes (nil: none).
 	Logf func(format string, args ...any)
 	// Clock returns the channel that closes ticks for a rate in ticks per second (nil: a real ticker).
@@ -54,6 +56,7 @@ type Hub struct {
 
 type room struct {
 	code    string
+	screen  int // the room's map (TCreateRoom), -1 none: then any fight may start
 	members []*Session
 	m       *match.Match // set while a match runs
 	// ended: the match that ended last, which still takes its clients' late THash and TEnd until endedUntil (the
@@ -162,7 +165,15 @@ func (s *Session) Handle(raw []byte) bool {
 	}
 	switch f.Type {
 	case proto.TCreateRoom:
-		s.create(f.Req)
+		screen := -1
+		if len(r.B) > 0 {
+			screen = int(r.U16())
+			if r.Err != nil {
+				s.fail(f.Req, proto.ErrBadFrame, "bad frame")
+				return false
+			}
+		}
+		s.create(f.Req, screen)
 	case proto.TJoinRoom:
 		code := strings.ToUpper(r.Str())
 		if r.Err != nil {
@@ -295,10 +306,14 @@ func (h *Hub) newCode() string {
 	}
 }
 
-func (s *Session) create(req uint16) {
+func (s *Session) create(req uint16, screen int) {
 	h := s.h
 	if h.closed() {
 		s.fail(req, proto.ErrClosed, "closed for maintenance")
+		return
+	}
+	if screen >= 0 && h.cfg.HasMap != nil && !h.cfg.HasMap(screen) {
+		s.fail(req, proto.ErrNoMap, "no such map")
 		return
 	}
 	h.mu.Lock()
@@ -312,12 +327,16 @@ func (s *Session) create(req uint16) {
 		s.fail(req, proto.ErrTooMany, "too many rooms")
 		return
 	}
-	rm := &room{code: h.newCode(), members: []*Session{s}, touched: h.cfg.Now()}
+	rm := &room{code: h.newCode(), screen: screen, members: []*Session{s}, touched: h.cfg.Now()}
 	h.rooms[rm.code] = rm
 	h.roomsTotal.Add(1)
 	s.room = rm
 	h.mu.Unlock()
-	s.reply(proto.TRoomCreated, req, (&proto.Writer{}).Str(rm.code))
+	w := (&proto.Writer{}).Str(rm.code)
+	if screen >= 0 {
+		w.U16(uint16(screen))
+	}
+	s.reply(proto.TRoomCreated, req, w)
 	s.h.announce(rm, req, s)
 }
 
@@ -355,6 +374,9 @@ func (h *Hub) announce(rm *room, req uint16, replyTo *Session) {
 	w := (&proto.Writer{}).Str(rm.code).U8(uint8(len(ms)))
 	for _, m := range ms {
 		w.Str(m.id)
+	}
+	if rm.screen >= 0 {
+		w.U16(uint16(rm.screen))
 	}
 	for _, m := range ms {
 		r := uint16(0)
@@ -458,6 +480,11 @@ func (s *Session) startMatch(req uint16, arena []byte) {
 	}
 	if len(arena) == 0 {
 		arena = nil
+	}
+	if arena != nil && rm.screen >= 0 && int(binary.BigEndian.Uint16(arena)) != rm.screen {
+		h.mu.Unlock()
+		s.fail(req, proto.ErrNoMap, "the fight is not on the room's map")
+		return
 	}
 	cfg, ref, err := h.cfg.NewMatch(len(rm.members), arena)
 	if err != nil {

@@ -96,6 +96,7 @@ func main() {
 				log.Fatalf("referee package %s: %v; refusing to start", *refDir, err)
 			}
 			log.Printf("referee package: %d arenas", len(pkg.Kits))
+			o.Hub.HasMap = pkg.HasScreen // a room's map must be one of its screens
 		}
 		// every kit must be of this build (referee.KitCheck): a stale one would referee another game's fight
 		kits, _ := filepath.Glob(*refDir + "/kit-*.img")

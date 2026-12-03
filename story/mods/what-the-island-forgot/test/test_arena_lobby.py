@@ -2,6 +2,7 @@
 """The Arena lobby has two screens: 208 until the ending, 223 after it (every way in tests engine.game_beaten). A resident
 placed on one only vanishes from the lobby for good once the game is beaten, as Myotismon did."""
 import ast
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -9,6 +10,9 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[4]
 LOBBY = ROOT / 'story/mods/what-the-island-forgot/city/arena-lobby.py'
+ONLINE = ROOT / 'story/mods/what-the-island-forgot/city/online-link.py'
+TEXT = ROOT / 'story/mods/what-the-island-forgot/text'
+LANGUAGES = ('en', 'es', 'ca', 'de', 'fr', 'it', 'pt-br', 'ja', 'zh-hans')
 # Screen 223's own NPCs, as `python3 tools/dws.py slots 223` reads them from ROOM19.MAP (spawned after the ending).
 BASE_223 = {'178-greymon': (133, 1154), '131-airdramon': (1100, -1400), '179-metalgreymonvirus': (-828, -990)}
 TAMER_RADIUS = 100
@@ -70,6 +74,23 @@ class ArenaLobby(unittest.TestCase):
             for other, (ox, oz) in BASE_223.items():
                 gap = math.hypot(x - ox, z - oz) - radius(species) - radius(other)
                 self.assertGreater(gap, 2 * TAMER_RADIUS, (name, other))
+
+
+class OnlineLinkOff(unittest.TestCase):
+    """With no Horizon Play behind the game (another emulator, a real PlayStation: the online state 0), Hagurumon says
+    that online battles need the Horizon Play player, in every language."""
+    def test_state_0_names_the_player(self):
+        tree = ast.parse(ONLINE.read_text())
+        talks = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'online_talks')
+        branch = next(n for n in ast.walk(talks) if isinstance(n, ast.If) and ast.unparse(n.test) == 'pstat(240) == 0')
+        lines = [a.value for n in ast.walk(ast.Module(body=branch.body, type_ignores=[])) if isinstance(n, ast.Call)
+                 and getattr(n.func, 'attr', None) == 'say' for a in n.args if isinstance(a, ast.Constant)]
+        player = [line for line in lines if 'Horizon Play player' in line]
+        self.assertEqual(len(player), 1, lines)
+        key = 'what-the-island-forgot.' + hashlib.sha1(' '.join(player[0].split()).encode()).hexdigest()[:8]
+        for lang in LANGUAGES:
+            text = json.loads((TEXT / f'{lang}.json').read_text(encoding='utf-8'))
+            self.assertIn('Horizon Play', text.get(key, ''), (lang, key))
 
 
 if __name__ == '__main__':

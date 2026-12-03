@@ -38,7 +38,7 @@ OnlineMailbox *oq_at(uint8_t *ram, size_t n) {
 }
 
 _Static_assert(sizeof(OnlineMailbox) <= OQ_LOBBY_OFFSET, "the lobby block is after the rings");
-_Static_assert(sizeof(OnlineLobby) == 52, "the game's include/dw/online.h has the same layout");
+_Static_assert(sizeof(OnlineLobby) == 56, "the game's include/dw/online.h has the same layout");
 OnlineLobby *oq_lobby(OnlineMailbox *mb) { return (OnlineLobby *)((uint8_t *)mb + OQ_LOBBY_OFFSET); }
 
 void oq_init(OnlineMailbox *mb) {

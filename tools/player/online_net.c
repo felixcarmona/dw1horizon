@@ -117,7 +117,7 @@ static void look(OnNet *n, OwsConn *c, const uint8_t *f, int len) {
     mx_lock(&n->mu);
     n->linked = 1; snprintf(n->st.my_id, sizeof n->st.my_id, "%.23s", s);
     if (n->st.phase != ON_MATCH) {   /* a new connection is in no room, unless the server puts it back in its match */
-      n->code[0] = 0; n->members = 0; n->st.phase = ON_NONE; n->st.owner = 0; memset(n->st.ids, 0, sizeof n->st.ids);
+      n->code[0] = 0; n->members = 0; n->st.phase = ON_NONE; n->st.owner = 0; n->st.map = 0; memset(n->st.ids, 0, sizeof n->st.ids);
     }
     mx_unlock(&n->mu);
     logf_(n, "online: connected as %s", s);   /* the public id, not the key */
@@ -135,17 +135,20 @@ static void look(OnNet *n, OwsConn *c, const uint8_t *f, int len) {
     break;
   case T_CREATED:
     if (!get_str(b, bn, &o, s, sizeof s)) {
-      mx_lock(&n->mu); snprintf(n->code, sizeof n->code, "%.7s", s); n->st.phase = ON_ROOM; mx_unlock(&n->mu);
-      logf_(n, "online: room %s created", s);
+      int map = o + 2 <= bn ? (b[o] << 8 | b[o + 1]) + 1 : 0;   /* the room's map (a screen), when it has one */
+      mx_lock(&n->mu); snprintf(n->code, sizeof n->code, "%.7s", s); n->st.phase = ON_ROOM; n->st.map = map; mx_unlock(&n->mu);
+      logf_(n, "online: room %s created (map %d)", s, map - 1);
     }
     break;
   case T_ROOMSTATE:
     if (!get_str(b, bn, &o, s, sizeof s) && o < bn) {
       int m = b[o++];
       char id[2][24] = {"", ""};
-      for (int i = 0; i < m && i < 2; i++) if (get_str(b, bn, &o, id[i], sizeof id[i])) break;
+      int bad = 0;
+      for (int i = 0; i < m && !bad; i++) { char skip[24]; bad = get_str(b, bn, &o, i < 2 ? id[i] : skip, sizeof skip); }
+      int map = !bad && o + 2 <= bn ? (b[o] << 8 | b[o + 1]) + 1 : 0;   /* after the members: the room's map */
       mx_lock(&n->mu);
-      snprintf(n->code, sizeof n->code, "%.7s", s); n->members = m;
+      snprintf(n->code, sizeof n->code, "%.7s", s); n->members = m; n->st.map = map;
       memcpy(n->st.ids, id, sizeof id);
       n->st.owner = n->st.my_id[0] && !strcmp(id[0], n->st.my_id);
       if (n->st.phase == ON_NONE) n->st.phase = ON_ROOM;
@@ -169,7 +172,7 @@ static void look(OnNet *n, OwsConn *c, const uint8_t *f, int len) {
     }
     break;
   case T_LEFT:
-    mx_lock(&n->mu); n->code[0] = 0; n->members = 0; n->st.phase = ON_NONE; n->st.owner = 0; memset(n->st.ids, 0, sizeof n->st.ids); mx_unlock(&n->mu);
+    mx_lock(&n->mu); n->code[0] = 0; n->members = 0; n->st.phase = ON_NONE; n->st.owner = 0; n->st.map = 0; memset(n->st.ids, 0, sizeof n->st.ids); mx_unlock(&n->mu);
     break;
   case T_MATCHSTART:
     logf_(n, "online: match start");
@@ -323,8 +326,9 @@ static int command(OnNet *n, uint8_t type, const void *body, size_t len, int as_
   else if (len) { memcpy(b + o, body, len); o += len; }
   return q_put(n, &n->out, b, (uint32_t)o);
 }
-int on_create_room(OnNet *n) {
-  int ok = command(n, T_CREATE, NULL, 0, 0);
+int on_create_room(OnNet *n, int screen) {
+  uint8_t b[2] = { (uint8_t)(screen >> 8), (uint8_t)screen };
+  int ok = command(n, T_CREATE, screen >= 0 ? b : NULL, screen >= 0 ? 2 : 0, 0);
   if (ok) { mx_lock(&n->mu); n->st.error = 0; n->st.me = -1; mx_unlock(&n->mu); }
   return ok;
 }
@@ -362,7 +366,9 @@ void on_lobby(OnNet *n, uint8_t *ram, size_t ram_size, const uint8_t *arena) {
     int ok = 0;
     char code[8] = { 0 };
     switch (lb->cmd) {
-    case OQ_CMD_CREATE: ok = on_create_room(n); break;
+    case OQ_CMD_CREATE:   /* cmd_code: 'M', then the map's screen (u16, little-endian); else a room with no map */
+      ok = on_create_room(n, lb->cmd_code[0] == 'M' ? (uint8_t)lb->cmd_code[1] | (uint8_t)lb->cmd_code[2] << 8 : -1);
+      break;
     case OQ_CMD_JOIN:
       for (int i = 0; i < 7 && lb->cmd_code[i]; i++) {
         char c = lb->cmd_code[i];
@@ -383,6 +389,7 @@ void on_lobby(OnNet *n, uint8_t *ram, size_t ram_size, const uint8_t *arena) {
   lb->phase = (uint8_t)st.phase;
   lb->members = (uint8_t)st.members;
   lb->owner = (uint8_t)st.owner;
+  lb->map = (uint8_t)(st.map > 0 && st.map < 256 ? st.map : 0);
   lb->me = st.me < 0 ? 255 : (uint8_t)st.me;
   lb->winner = (uint8_t)st.winner;
   lb->reason = (uint8_t)st.reason;

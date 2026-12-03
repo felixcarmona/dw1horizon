@@ -163,6 +163,14 @@ def online_kits(a, out, tree, cache_dir):
         shutil.copytree(pkg, cached)
 
 
+def online_previews(a):
+    """The online map menu's pictures for Horizon Play (--online-previews build/NAME-previews): each arena screen's
+    background from this disc's maps (tools/online/previews.py); never committed."""
+    pre = ROOT / 'build' / (a.name + '-previews')
+    shutil.rmtree(pre, ignore_errors=True)
+    run([sys.executable, 'tools/online/previews.py', str(pre)], dict(os.environ))
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--lang', help='test build with only these languages (comma separated, include en)')
@@ -269,6 +277,7 @@ def execute(a):
     stage('everything', lambda: run(['story/mods/what-the-island-forgot/build.sh'], env))
     if not a.no_online_kits:
         stage('online kits', lambda: online_kits(a, out, tree, None if a.no_cache else cache_dir))
+        stage('online previews', lambda: online_previews(a))
     report = dict(seconds=round(time.monotonic()-start, 3), stages=times, test_build=bool(a.lang),
                   cache=not a.no_cache, image_sha1=sha1(Path(str(out)+'.bin')))
     (ROOT / 'build' / (a.name + '-timings.json')).write_text(json.dumps(report, indent=2)+'\n')

@@ -15,8 +15,11 @@ const Version = 1
 
 // Message types. Client to server: 1-63. Server to client: 64-127.
 const (
-	THello      = 1 // client version string, install key (16 bytes)
-	TCreateRoom = 2 // -
+	THello = 1 // client version string, install key (16 bytes)
+	// TCreateRoom: nothing, or (added 2026-12-03, an optional body: older servers ignore it) the room's map, a screen
+	// (u16): its fights must be on that screen, and a server refuses a map its referee package holds no kit for
+	// (ErrNoMap).
+	TCreateRoom = 2
 	TJoinRoom   = 3 // room code
 	TLeaveRoom  = 4 // -
 	// TStartMatch: the room's first member, when the room is full. Body: nothing (a test fight with no game), or the
@@ -37,10 +40,12 @@ const (
 
 	TWelcome     = 64 // user id string
 	TReject      = 65 // reason code (u8), text
-	TRoomCreated = 66 // room code
-	TRoomState   = 67 // room code, member count (u8), then each member id; sent on every change (event, req 0, or the reply to a join)
-	TError       = 68 // error code (u8), text; the reply to a failed command
-	TLeftRoom    = 69 // reply to a leave
+	TRoomCreated = 66 // room code, then the room's map (u16) when it has one
+	// TRoomState: room code, member count (u8), then each member id, then the room's map (u16) when it has one (at the
+	// end, so readers that stop after the members keep working); sent on every change (event, req 0, or the reply to a join)
+	TRoomState = 67
+	TError     = 68 // error code (u8), text; the reply to a failed command
+	TLeftRoom  = 69 // reply to a leave
 
 	// TMatchStart: your fighter index (u8), fighters (u8), ticks per second (u8), random seed (u32), then (added
 	// 2026-12-02, at the end so older readers that check only the first 11 bytes keep working) the time limit in ticks
@@ -76,6 +81,7 @@ const (
 	ErrInMatch    = 19
 	ErrClosed     = 20 // the server is closed for new matches (maintenance or shutting down); running ones finish
 	ErrTooMany    = 21 // the server's room limit is reached
+	ErrNoMap      = 22 // the room's map has no kit in the referee package, or a TStartMatch fight is on another screen
 )
 
 // Result reasons.
@@ -113,6 +119,10 @@ func Decode(b []byte) (Frame, error) {
 type Writer struct{ B []byte }
 
 func (w *Writer) U8(v uint8) *Writer { w.B = append(w.B, v); return w }
+func (w *Writer) U16(v uint16) *Writer {
+	w.B = binary.BigEndian.AppendUint16(w.B, v)
+	return w
+}
 func (w *Writer) U32(v uint32) *Writer {
 	w.B = binary.BigEndian.AppendUint32(w.B, v)
 	return w
@@ -137,6 +147,15 @@ func (r *Reader) U8() uint8 {
 	}
 	v := r.B[0]
 	r.B = r.B[1:]
+	return v
+}
+func (r *Reader) U16() uint16 {
+	if r.Err != nil || len(r.B) < 2 {
+		r.Err = ErrFrame
+		return 0
+	}
+	v := binary.BigEndian.Uint16(r.B)
+	r.B = r.B[2:]
 	return v
 }
 func (r *Reader) U32() uint32 {

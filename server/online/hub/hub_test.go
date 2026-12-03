@@ -189,6 +189,11 @@ func TestRoomFlow(t *testing.T) {
 	if c.last().Body[0] != proto.ErrNoRoom {
 		t.Fatal("no room")
 	}
+	// the game's keyboard has every key; a code with one the server never makes (0 O 1 I L) finds no room
+	c.send(proto.TJoinRoom, 5, (&proto.Writer{}).Str("O0I1L"))
+	if c.last().Type != proto.TError || c.last().Body[0] != proto.ErrNoRoom {
+		t.Fatal("a look-alike code must find no room")
+	}
 	b.s.Leave()
 	if r := (&proto.Reader{B: a.last().Body}); r.Str() != code || r.U8() != 1 {
 		t.Fatal("a sees b leave")
@@ -214,4 +219,73 @@ func lower(s string) string {
 		}
 	}
 	return string(b)
+}
+
+// A room's map (TCreateRoom's optional screen): refused when the package has no kit on it, told to both members, and
+// a fight on another screen does not start.
+func TestRoomMap(t *testing.T) {
+	h := New(Config{HasMap: func(s int) bool { return s == 0 || s == 11 }, NewMatch: func(n int, arena []byte) (match.Config, match.Referee, error) {
+		return match.Config{TicksPerSecond: 5}, &stubRef{endAt: 1000}, nil
+	}})
+	a, b := h.client(), h.client()
+	hello(a, "1.0.0", 1)
+	hello(b, "1.0.0", 2)
+	a.send(proto.TCreateRoom, 2, (&proto.Writer{}).U16(3))
+	if a.last().Type != proto.TError || a.last().Body[0] != proto.ErrNoMap {
+		t.Fatal("a map with no kit", a.last())
+	}
+	a.send(proto.TCreateRoom, 3, (&proto.Writer{}).U16(11))
+	r := &proto.Reader{B: a.got[len(a.got)-2].Body}
+	code := r.Str()
+	if a.got[len(a.got)-2].Type != proto.TRoomCreated || r.U16() != 11 || r.Err != nil {
+		t.Fatal("created with its map", a.got[len(a.got)-2])
+	}
+	b.send(proto.TJoinRoom, 4, (&proto.Writer{}).Str(code))
+	r = &proto.Reader{B: b.last().Body}
+	r.Str()
+	for i, n := 0, int(r.U8()); i < n; i++ {
+		r.Str()
+	}
+	if b.last().Type != proto.TRoomState || r.U16() != 11 || r.Err != nil || len(r.B) != 0 {
+		t.Fatal("the joiner sees the map", b.last())
+	}
+	arena := make([]byte, proto.ArenaLen) // screen 0: not the room's
+	a.send(proto.TStartMatch, 5, (&proto.Writer{B: arena}))
+	if a.last().Type != proto.TError || a.last().Body[0] != proto.ErrNoMap {
+		t.Fatal("a fight off the room's map", a.last())
+	}
+	arena[1] = 11
+	a.send(proto.TStartMatch, 6, (&proto.Writer{B: arena}))
+	b.wait(t, proto.TMatchStart)
+}
+
+// An older client sends TCreateRoom with no body: the room has no map, its replies carry none (the older layout), and a
+// fight on any screen starts.
+func TestRoomNoMap(t *testing.T) {
+	h := New(Config{HasMap: func(s int) bool { return s == 0 }, NewMatch: func(n int, arena []byte) (match.Config, match.Referee, error) {
+		return match.Config{TicksPerSecond: 5}, &stubRef{endAt: 1000}, nil
+	}})
+	a, b := h.client(), h.client()
+	hello(a, "1.0.0", 1)
+	hello(b, "1.0.0", 2)
+	a.send(proto.TCreateRoom, 2, &proto.Writer{})
+	created := a.got[len(a.got)-2]
+	r := &proto.Reader{B: created.Body}
+	code := r.Str()
+	if created.Type != proto.TRoomCreated || r.Err != nil || len(r.B) != 0 {
+		t.Fatal("created with no map", created)
+	}
+	b.send(proto.TJoinRoom, 3, (&proto.Writer{}).Str(code))
+	r = &proto.Reader{B: b.last().Body}
+	r.Str()
+	for i, n := 0, int(r.U8()); i < n; i++ {
+		r.Str()
+	}
+	if b.last().Type != proto.TRoomState || r.Err != nil || len(r.B) != 0 {
+		t.Fatal("the room state carries no map", b.last())
+	}
+	arena := make([]byte, proto.ArenaLen)
+	arena[1] = 36
+	a.send(proto.TStartMatch, 4, (&proto.Writer{B: arena}))
+	b.wait(t, proto.TMatchStart)
 }

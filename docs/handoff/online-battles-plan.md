@@ -1158,6 +1158,89 @@ server put B in the room, A started, both walked into the Native Forest's Modoki
 `match WBCAC: 400 ticks, winner 0 reason 3, desyncs 0, client ends disagreeing 0`. Both then heard the result from
 Hagurumon. Tests: the story regressions (52), `tools/test_dws.py` (196, 2 skipped), the patch series check (613).
 
+### 2.13 rooms on a chosen map, a preview, the rival named, a line for players without Horizon Play (2026-12-03)
+
+**The map list.** "Make a room" now opens a list of the eight walk-in arenas (Native Forest, Tropical Jungle, Great
+Canyon Entrance, Gear Savanna, Freezeland, Misty Trees, Great Canyon, Geko Swamp: screens 0, 11, 36, 72, 90, 116, 128,
+138). Each is named by the game's own area caption (`MAP_NAME_PTR[MAP_ENTRIES[screen].loadingName]`), so each
+language shows its own names with no new text. Under the list, "VS" and the cursor map's rival: its wild Digimon,
+the kits' fighter 1, named by `DIGIMON_NAME`. Up and down move and wrap; CIRCLE or START makes the room; CROSS backs
+out (state 11, no line). The list's box stands on the left of the screen, clear of Horizon Play's preview. Patch
+`Online-lobby-a-room-is-made-on-a-chosen-map.patch`, in DGET; its two 8-entry tables are one 16-byte table, because an
+8-byte table goes to `.sdata`, which the overlay's link drops.
+- The room's box (both members) gets two more rows: the map's caption, then "VS" and its rival.
+- Op 7 answers 16 + the room's map's place in the list. `online-link.py`'s section 3 warps there (entries chosen near
+  each wild Digimon); no map, or a map from an older server, is the Native Forest, as before. `online_match` jumps to
+  section 3 instead of holding the warps: it is inlined at each of its calls, and eight copies of the chain made script
+  203 16682 bytes, over the 16384 it holds.
+- Not in the list: 12 (Piximon is placed on 3 loads in 100) and 79 (a step-tile scene), which the kit tool reaches
+  by hand; 3 and 15 (story NPCs in slot 0); 13 and 14 (their caption is "Tropical Jungle" again, beside 11, and their
+  kits were never made). A map-only choice: the partner is whichever of Agumon or Gabumon the pair brings (both have
+  kits on every listed screen).
+
+**The protocol** (`proto.go`, version still 1: the change is additive like the time limit of 2.10, and a version bump
+would make every existing client's frames fail to decode):
+- `TCreateRoom` takes an optional body, the map's screen (u16). A server whose referee package holds no kit on that
+  screen refuses with `ErrNoMap` (22); `Hub.HasMap` is `Manifest.HasScreen`.
+- `TRoomCreated` and `TRoomState` end with the map (u16) when the room has one, after every older field.
+- `TStartMatch` with a fight on another screen than the room's is refused with `ErrNoMap`.
+- An older client (no body) gets a room with no map, replies in the older layout, and any arena starts
+  (`TestRoomNoMap`); a newer client on an older server reads no map and falls back to the forest.
+
+**Horizon Play.** The lobby block's `pad0` is now `map` (the room's screen + 1, from the server's reply, so both members
+read the same) and a `view` field follows the scratch (the game's map list cursor, screen + 1; the block is 56 bytes on
+both sides). The CREATE command carries 'M' and the screen in `cmd_code`. `lobby_arena` takes the arena of the room's
+map with the partner both bring. `--online-previews DIR` (settings key `online_previews`) draws
+`DIR/screen-NNN.bmp` in the top right corner while the list is open, through quick-save thumbnail slot 7 (the
+quick-save menu reads its own thumbnails back when it opens, and no preview is drawn while a menu is open).
+`tools/online/previews.py` makes the pictures from the player's own disc data at build time (the screen's
+background, day palette, fitted to 256 x 192): stage "online previews" of `python3 -m tools.dev build`, into
+`build/NAME-previews`. They are never committed.
+
+**The rival on the map.** A different species on each side is blocked: a kit is one start state keyed by the screen
+and both fighters' species and techniques, the game loads only the partner's model and the screen's placed models,
+and fighter 1 is the screen's placed wild Digimon 0, which player B controls. So the rival is that wild Digimon, and
+what was made is its name in the list and the room's box.
+
+**Hagurumon without Horizon Play.** In state 0 (another emulator, a real PlayStation, or Horizon Play with online
+off) he now says "Online battles only work in the Horizon Play player, with online turned on." in all nine
+languages; `test_arena_lobby.py` checks the line and its nine translations.
+
+**Cost.** Main heap 0 B (`main_BSS_END` 0x801c15b8 in all nine languages). DGET grew from 0x25c4 to 0x2b40 bytes
+(+1404 B) in all nine; with 2.14's keyboard it is 0x2cf0 and ends at 0x800834f0, under the TRN base 0x80088000. Script
+203 fits its 16384 bytes in every language with the warp in section 3. Any source change gives a new battle stamp
+(the version gate), so a DGET change needs the build's referee package again: a game of the new build against the
+older package ends at once with reason 4 (seen on this round's first try).
+
+**Live.** This round's build (`python3 -m tools.dev build`, online kits: 20 of 20 arenas proven) and `live_pair.sh` with
+the build's package, the real server and `MAP=4`. A picked Freezeland in the list, with the preview drawn beside it; the
+server made room YZWZW on map 90. B joined on the keyboard and its room box showed "Freezeland" and "VS SnowAgumon".
+Both were sent to Freezeland and fought SnowAgumon to the time limit: `match YZWZW: 400 ticks, winner 1 reason 3,
+desyncs 0, client ends disagreeing 0`. Then both heard the result from Hagurumon. `live_pair.sh` takes `MAP` (the
+list row), `A_PREV` (the previews) and `APPROACH="X Z ROT"`: on another map than the forest, the tamer is put in front
+of the wild Digimon at arrival, with `game_state.py approach`'s pokes, as the kit tool does, because a free walk there
+drifts. A room on Tropical Jungle (`MAP=1`, room RX3YQ) also started and sent both players there.
+The line without Horizon Play: a plain run of the disc in Horizon Play without `--online` (no mailbox header): walking
+into Hagurumon gives his greeting and then the new line, on three rows in English. Tests: the story regressions (53,
+with `OnlineLinkOff`), `tools/test_dws.py` (196, 2 skipped), `python3 -m tools.localize.check` (0 errors, box fit
+included), `go vet` and `go test ./...`, `test_online_net` against the server, `test_online_queue`, the patch series
+check (615).
+
+### 2.14 every key on the room code keyboard, digits in light blue (2026-12-03)
+
+The keyboard of 2.12 showed only the room-code alphabet's 31 characters. It now shows every key, as the game's name
+keyboard does: rows of ten, `ABCDEFGHIJ`, `KLMNOPQRST`, `UVWXYZ` and the delete cell `«`, `0123456789`, and OK under
+them. The digits are drawn in text colour 2 (light blue, `TEXT_COLORS`), the letters white, in the grid, in the typed
+code above it and in the room's box, so 0 and O, 1 and I read apart. Patch
+`Online-lobby-the-keyboard-shows-every-key-the-digits-in-light-blue.patch`.
+- The third row has 7 cells. A move up or down into it from a column past them lands on the delete cell; left and
+  right wrap within its 7 cells.
+- The typed characters go to the host as they are, not as alphabet places. The server still makes codes from its 31
+  characters (`hub.go codeAlphabet`, no 0 O 1 I L), takes a typed code in any case, and answers a code it never made
+  with "no room has that code" (`ErrNoRoom`). A look-alike map would not help, because neither 0 nor O (or 1, I, L) is
+  in any code. `TestRoomFlow` checks a code made of them. Existing codes are unchanged.
+- `live_pair.sh` and `handheld_pad.sh` walk the new grid: rows first, then the shortest wrapped way along the row.
+
 ## Phase 1, 3, 4 and 5 results: the player's link, the server, load (2026-12-02)
 
 ### Protocol changes
