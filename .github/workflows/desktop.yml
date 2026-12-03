@@ -145,19 +145,9 @@ jobs:
       - name: Build Horizon Play (the program, the SwanStation core, OpenBIOS)
         shell: bash
         run: python tools/player/build.py --out "$RUNNER_TEMP/Horizon Play" --work "$RUNNER_TEMP/player" --openbios "$RUNNER_TEMP/openbios/openbios.bin"
-      - uses: actions/setup-go@v5
-        if: env.RELEASE_TAG == ''
-        with:
-          go-version-file: server/online/go.mod
-          cache-dependency-path: server/online/go.sum
-      - name: Online smoke (the player makes a room on the real server)
-        timeout-minutes: 10
-        if: env.RELEASE_TAG == ''
-        shell: bash
-        run: |
-          (cd server/online && go build -o "$RUNNER_TEMP/online-server.exe" ./cmd/online-server)
-          SDL_AUDIODRIVER=dummy tools/online/player_online_smoke.sh "$RUNNER_TEMP/Horizon Play/horizon-play.exe" \
-            "$RUNNER_TEMP/online-server.exe" "$RUNNER_TEMP/osmoke"
+      # No online smoke here: the hosted Windows runner has no OpenGL 3.3, so Horizon Play stops at start ("This
+      # computer's graphics do not support OpenGL 3.3"). player.yml's online (windows-2022) job builds the online
+      # sources with MSVC and runs both online tests against the real server instead.
       - name: Zip the program alone (no disc), which an in-app update replaces
         shell: pwsh
         run: Compress-Archive -Path "$env:RUNNER_TEMP\Horizon Play" -DestinationPath Horizon-Play-Windows.zip

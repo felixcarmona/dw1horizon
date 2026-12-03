@@ -1,8 +1,8 @@
 #!/bin/bash
 # player_online_smoke.sh PLAYER SERVER [WORK]: the built Horizon Play reaches the online server. The server runs with
 # its stand-in referee; the player boots OpenBIOS with no disc, connects with --online, makes a room (--online-room
-# new) and the room's creation must be in its log (saves/horizon-play.log). CI runs it on the Linux, Windows and macOS
-# builds (player.yml, desktop.yml); it needs no disc and no window manager beyond what the runner has.
+# new) and the room's creation must be in its log (saves/horizon-play.log). CI runs it on the Linux and macOS
+# builds (player.yml, desktop.yml; the hosted Windows runner has no OpenGL 3.3); it needs no disc and no window manager beyond what the runner has.
 set -u
 P=$1 S=$2 T=${3:-$(mktemp -d)} PORT=${PORT:-18435}
 mkdir -p "$T/saves"
