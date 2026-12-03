@@ -5,7 +5,7 @@
   "level": "mega",
   "vanilla_as": 61,
   "attribute": "data",
-  "specialties": ["water", "ice", "mech"],
+  "specialties": ["water", "mech", "ice"],
   "fields": ["deep-savers", "metal-empire"],
   "techniques": ["Aurora Freeze", "Giga Freeze", "Ice Statue", "Water Blit", "Hydro Cannon", "Tidal Wave",
                  "Sea Crush", "Aqua Magic", "All Range Beam", "Pulse Laser", "DG Dimension",
