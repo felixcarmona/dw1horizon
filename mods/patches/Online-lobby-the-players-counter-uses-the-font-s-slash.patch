@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 3 Dec 2026 13:20:23 +0000
+Subject: [PATCH] Online lobby: the players counter reads 2/2 with the font's
+ own slash
+
+---
+ src/dget/dget.c | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/src/dget/dget.c b/src/dget/dget.c
+index 16541bd9..fed5ee9a 100644
+--- a/src/dget/dget.c
++++ b/src/dget/dget.c
+@@ -879,8 +879,7 @@ static void olRenderBox(void)
+ 			}
+ 			c[0] = '0' + (l->members > 2 ? 2 : l->members);
+ 			drawString(c, 92, uvY);
+-			c[0] = '/';
+-			drawString(c, 104, uvY);
++			drawString("\xF0\x61", 104, uvY); /* the font's own slash (as the name keyboard's); '/' has no glyph */
+ 			c[0] = '2';
+ 			drawString(c, 112, uvY);
+ 		}
+-- 
+2.55.0
+
