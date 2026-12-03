@@ -73,6 +73,13 @@ for (const o of objs.filter(o => o.name === 'NPC_MODELS')) {
     if (ram.readUInt32LE(o.addr - R + i) && units > 1 && units < 0x8000) files.push([mmd, mmd - 8 + units * 8]);
   }
 }
+// A model file is its header (the TMD's offset, the animation table's), the TMD, then the animation table and the
+// animations: GsMapModelingData's pointers are in the TMD only, so a word in the animations is never moved, even one
+// that looks like a pointer into the file (a pair of animation words such as 0x8016e33c, inside the partner's buffer).
+for (const f of files) {
+  const t = ram.readUInt32LE(f[0] - R + 4);
+  f[2] = t >= 8 && f[0] + t <= f[1] ? f[0] + t : f[1];
+}
 const fileOf = a => files.find(([lo, hi]) => a >= lo && a < hi);
 let nf = 0, ng = 0, nfmiss = 0, nfile = 0;
 for (let off = 0x10000; off < 0x200000; off += 4) {
@@ -81,7 +88,7 @@ for (let off = 0x10000; off < 0x200000; off += 4) {
   const v = ram.readUInt32LE(off);
   if (v < 0x80010000 || v >= 0x80200000) continue;
   const file = fileOf(a);
-  if (file && !(v >= file[0] && v < file[1])) { nfile++; continue; }
+  if (file && (a >= file[2] || !(v >= file[0] && v < file[1]))) { nfile++; continue; }
   if (fbyaddr[v] !== undefined) {
     const ho = findObj(a);
     const raw = ho && /jtbl|SUB_OPCODE|OPCODE_HANDLERS/.test(ho.name) && fidxRaw[fbyaddr[v]] !== undefined;

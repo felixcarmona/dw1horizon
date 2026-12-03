@@ -1,6 +1,7 @@
 # The online arenas a build's referee package holds (python3 -m tools.dev build, stage "online kits";
-# tools/online/make_kits.py): SCREEN:SPECIES, the screen's placed Digimon 0 the wild one, SPECIES the partner both
-# players bring (3 Agumon, 17 Gabumon). Proven ones go to tools/player/online_arenas.h (make_kits.py writes it).
+# tools/online/make_kits.py): SCREEN:SPECIES, the screen's placed Digimon 0 the wild one, SPECIES the partner the test
+# clients walk in with (any will do: the fight is dressed in the match's two partners, online_dress.c, so one kit per
+# screen serves every pair). Proven ones go to tools/player/online_arenas.h (make_kits.py writes it).
 # Not made (2026-12-03): 17 Amida Forest (it loads with trigger 137 set) and 106 Beetle Land hold no field fight (17's placed Centarumon only talks,
 # its script has no fight; 106's only Digimon is the tournament desk's Tentomon). 12 (Piximon, placed on 3 loads in 100)
 # and 79 (the guard Tyrannomon's step-tile scene) are reached by online_battle.py's ENCOUNTERS; 138 needed the
@@ -8,20 +9,10 @@
 0:3
 11:3
 36:3
-0:17
-11:17
-36:17
 72:3
 90:3
 116:3
 128:3
-72:17
-90:17
-116:17
-128:17
 12:3
-12:17
 79:3
-79:17
 138:3
-138:17

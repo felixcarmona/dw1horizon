@@ -13,18 +13,20 @@ import (
 
 // The referee's data package: what a build's tools/online/make_kits.py writes and `online-server -referee-dir` reads.
 // The server gets nothing but TMatchStart's arena bytes (screen, half sizes, two fighter records); the fight's start
-// state behind them (the screen's map, both species' models, animations and techniques, as the game has them in RAM
-// at tick 0) is the player's disc's data run through the game, which neither the repository nor the server may carry
-// or compose. So the build makes one kit per proven arena from its own disc (two clients and the referee agreeing on
-// a whole fight), and the package travels as a unit: manifest.json lists the module and every kit with its SHA-256,
-// the server checks all of it before it opens (VerifyPackage) and installs a new one only whole (InstallPackage).
-// A room asking for an arena the package does not hold is refused when its match starts, before any tick.
+// state behind them (the screen's map, as the game has it in RAM at tick 0) and the models and effects of each player's
+// partner and techniques are the player's disc's data run through the game, which neither the repository nor the
+// server may carry or compose. So the build makes one kit per proven screen from its own disc (two clients and the
+// referee agreeing on whole fights), plus disc.sectors, the sectors of the model, texture and effect files the referee
+// dresses a fight in (Disc), and the list of partners a fighter may bring (Partners, from the committed species data).
+// The package travels as a unit: manifest.json lists the module, disc.sectors and every kit with its SHA-256, the
+// server checks all of it before it opens (VerifyPackage) and installs a new one only whole (InstallPackage).
+// A room asking for a screen the package does not hold is refused when its match starts, before any tick.
 
 // ManifestName is the package's table of contents.
 const ManifestName = "manifest.json"
 
 // PackageFormat is the manifest's format; a server refuses another.
-const PackageFormat = "dw1horizon-referee-package/1"
+const PackageFormat = "dw1horizon-referee-package/2"
 
 // Manifest is manifest.json.
 type Manifest struct {
@@ -32,7 +34,17 @@ type Manifest struct {
 	// Stamp: the battle stamp of the game build the package was made from (the module's, and every kit's)
 	Stamp  uint32       `json:"stamp"`
 	Module PackageFile  `json:"module"`
+	Disc   PackageFile  `json:"disc"`
 	Kits   []PackageKit `json:"kits"`
+	// Partners: the species a fighter may bring, each with the technique slots it has (animation ids 0x2e-0x3d)
+	Partners []PackagePartner `json:"partners"`
+}
+
+// PackagePartner is one species a player's partner may be in an online fight, and its techniques (animation ids).
+type PackagePartner struct {
+	Species int    `json:"species"`
+	Name    string `json:"name"`
+	Moves   []int  `json:"moves"`
 }
 
 // PackageFile is one file of the package and its SHA-256 (hex).
@@ -41,7 +53,8 @@ type PackageFile struct {
 	SHA256 string `json:"sha256"`
 }
 
-// PackageKit is one proven arena: its kit file (kit-KEY.img, KEY = KitKey of the arena bytes) and what it is.
+// PackageKit is one proven screen: its kit file (kit-KEY.img, KEY = KitKey of the arena bytes) and the fight it was
+// taken from (any fight on the screen serves every pair of partners).
 type PackageKit struct {
 	PackageFile
 	Key     string `json:"key"`
@@ -103,6 +116,22 @@ func VerifyPackage(dir string, stamp func(wasm []byte) (uint32, error)) (*Manife
 	if got != m.Stamp {
 		return nil, nil, fmt.Errorf("module %s has battle stamp %d, the manifest %d", m.Module.File, got, m.Stamp)
 	}
+	if m.Disc.File != "disc.sectors" {
+		return nil, nil, fmt.Errorf("disc %q: the server reads disc.sectors", m.Disc.File)
+	}
+	disc, sum, err := fileSum(filepath.Join(dir, m.Disc.File))
+	if err != nil {
+		return nil, nil, fmt.Errorf("disc: %v", err)
+	}
+	if sum != m.Disc.SHA256 {
+		return nil, nil, fmt.Errorf("disc %s: SHA-256 %s, the manifest lists %s", m.Disc.File, sum[:12], short(m.Disc.SHA256))
+	}
+	if _, err := ParseDisc(disc); err != nil {
+		return nil, nil, err
+	}
+	if len(m.Partners) == 0 {
+		return nil, nil, fmt.Errorf("%s lists no partners", ManifestName)
+	}
 	listed := map[string]bool{}
 	for _, k := range m.Kits {
 		n := kitName.FindStringSubmatch(k.File)
@@ -151,6 +180,58 @@ func (m *Manifest) Has(arena []byte) bool {
 	return false
 }
 
+// The fighter record (40 bytes, TMatchStart's from byte 21; the game's partner as it walks in, proto.TFighter) a
+// player may bring: a species of Partners, techniques it has (0xff: none) and not twice, stats inside the game's
+// limits (include/dw/caps.h), and HP and MP full.
+const (
+	statCap = 9999
+	hpmpCap = 30000
+)
+
+// CheckFighter says why a fighter record cannot fight, or nil.
+func (m *Manifest) CheckFighter(r []byte) error {
+	if len(r) != 40 {
+		return fmt.Errorf("a fighter of %d bytes, not 40", len(r))
+	}
+	be := func(o int) int { return int(r[o])<<8 | int(r[o+1]) }
+	species := be(0)
+	var p *PackagePartner
+	for i := range m.Partners {
+		if m.Partners[i].Species == species {
+			p = &m.Partners[i]
+		}
+	}
+	if p == nil {
+		return fmt.Errorf("species %d cannot be an online partner", species)
+	}
+	for i := 0; i < 4; i++ {
+		if be(14+2*i) > statCap {
+			return fmt.Errorf("a stat over %d", statCap)
+		}
+	}
+	if hp, mp := be(22), be(24); hp < 1 || hp > hpmpCap || mp > hpmpCap || be(26) != hp || be(28) != mp {
+		return fmt.Errorf("HP and MP must be full and at most %d", hpmpCap)
+	}
+	seen := map[byte]bool{}
+	for i := 30; i < 34; i++ {
+		if r[i] == 0xff {
+			continue
+		}
+		ok := false
+		for _, mv := range p.Moves {
+			ok = ok || mv == int(r[i])
+		}
+		if !ok || seen[r[i]] {
+			return fmt.Errorf("technique %#x is not one of %s's or comes twice", r[i], p.Name)
+		}
+		seen[r[i]] = true
+	}
+	if r[38] > 100 {
+		return fmt.Errorf("discipline over 100")
+	}
+	return nil
+}
+
 // HasScreen says whether the package holds a kit on this screen (a room's map, TCreateRoom).
 func (m *Manifest) HasScreen(screen int) bool {
 	for _, k := range m.Kits {
@@ -177,7 +258,7 @@ func InstallPackage(src, dst string, stamp func(wasm []byte) (uint32, error)) (*
 	if err := os.MkdirAll(tmp, 0o755); err != nil {
 		return nil, err
 	}
-	files := []string{ManifestName, m.Module.File}
+	files := []string{ManifestName, m.Module.File, m.Disc.File}
 	for _, k := range m.Kits {
 		files = append(files, k.File)
 	}

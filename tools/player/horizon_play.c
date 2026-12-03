@@ -1693,22 +1693,20 @@ static void qs_roll_tick(void) {
   mb[2] = 0; mb[1] = 1; qs_roll_pending = true; qs_roll_since = 0;
 }
 
-/* the fight the game's room menu starts: --online-arena's, else the first arena on the room's map (the lobby block's map;
- * none: the Native Forest, screen 0) whose first fighter is the partner the game named with its last room command (the
- * lobby block's partner), else the first arena on that map, else the first */
+/* the fight the game's room menu starts: --online-arena's, else the arena on the room's map (the lobby block's map;
+ * none: the Native Forest, screen 0), else the first. Its fighters' species and stats are only places: the server puts
+ * each player's own partner (the TFighter the game sends with its room commands) into them. */
 static const uint8_t *lobby_arena(uint8_t *r, size_t rn) {
   if (online_arena_pick >= 0) return online_arenas[online_arena_pick].bytes;
   OnlineMailbox *mb = oq_at(r, rn);
   const OnlineLobby *l = mb ? oq_lobby(mb) : NULL;
-  int ok = l && l->magic == OQ_LOBBY_MAGIC, species = ok ? l->partner : -1, first = -1;
+  int ok = l && l->magic == OQ_LOBBY_MAGIC;
   int screen = ok && l->map ? l->map - 1 : 0;   /* the room's map (the game's map menu), else the Native Forest */
   for (int i = 0; i < ONLINE_ARENAS; i++) {
     const uint8_t *b = online_arenas[i].bytes;
-    if ((b[0] << 8 | b[1]) != screen) continue;
-    if (first < 0) first = i;
-    if ((b[6] << 8 | b[7]) == species) return b;
+    if ((b[0] << 8 | b[1]) == screen) return b;
   }
-  return online_arenas[first >= 0 ? first : 0].bytes;
+  return online_arenas[0].bytes;
 }
 
 /* the online map menu's preview: while the game's map list is open (the lobby block's view: the cursor's screen + 1), the

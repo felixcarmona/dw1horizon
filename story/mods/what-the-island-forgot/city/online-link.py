@@ -19,8 +19,9 @@ hagurumon223 = entity(14)
 # room's code and members until something changes (or cancel; only while the room waits, 3 or 5: otherwise it answers the
 # state at once), 6 the result was told, 7 the room's map (16 + its place in dget.c's OL_MAPS). Making a room opens the map list
 # first (the game's own area names; cancel answers 11).
-# The fight is on the room's map: both players warp there and walk into its wild Digimon with the same partner (Agumon or
-# Gabumon: the referee holds those kits, tools/player/online_arenas.h); the battle starts online there.
+# The fight is on the room's map: both players warp there and walk into its wild Digimon with whatever partner they have;
+# the battle starts online there, each player's own partner, its stats and techniques, against the other's
+# (online_dress.c dresses the fight in both).
 def online(op):
     pstat(240).set(op)
     call(Routine.tournament_calendar, arg=0xfd)     # the boxes open over the tamer
@@ -28,7 +29,7 @@ def online(op):
 
 def online_match(who):
     who.say("The match is on! I'm sending you to your room's map.",
-        "Walk into the wild Digimon there. Your friend must bring the same partner: Agumon or Gabumon.")
+        "Walk into the wild Digimon there. Each of you fights with your own partner.")
     pstat(240).set(0x80)
     jump_to_script(203, 3)      # the warp to the room's map: one copy for every way here (online_match is inlined in each)
 

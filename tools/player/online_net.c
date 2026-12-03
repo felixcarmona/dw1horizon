@@ -31,7 +31,7 @@ static void on_sleep(int ms) { usleep((useconds_t)ms * 1000); }
 #endif
 
 /* protocol (server/online/proto/proto.go) */
-enum { P_VERSION = 1, T_HELLO = 1, T_CREATE = 2, T_JOIN = 3, T_LEAVE = 4, T_START = 5, T_SURRENDER = 8,
+enum { P_VERSION = 1, T_HELLO = 1, T_CREATE = 2, T_JOIN = 3, T_LEAVE = 4, T_START = 5, T_SURRENDER = 8, T_FIGHTER = 11,
        T_WELCOME = 64, T_REJECT = 65, T_CREATED = 66, T_ROOMSTATE = 67, T_ERROR = 68, T_LEFT = 69,
        T_MATCHSTART = 70, T_RESULT = 73 };
 
@@ -123,6 +123,11 @@ static void look(OnNet *n, OwsConn *c, const uint8_t *f, int len) {
     logf_(n, "online: connected as %s", s);   /* the public id, not the key */
     if (!n->room_done && n->room_arg[0]) {
       n->room_done = 1;
+      if (n->has_arena) {   /* this player's partner: the fight's fighter 0 for the room's creator, else fighter 1 */
+        uint8_t fb[4 + ON_FIGHTER_LEN]; size_t fo = frame(fb, T_FIGHTER, 1);
+        memcpy(fb + fo, n->arena + 6 + ON_FIGHTER_LEN * (strcmp(n->room_arg, "new") ? 1 : 0), ON_FIGHTER_LEN);
+        ows_send(c, fb, fo + ON_FIGHTER_LEN);
+      }
       if (!strcmp(n->room_arg, "new")) { n->creator = 1; send_simple(c, T_CREATE, 2, NULL); }
       else send_simple(c, T_JOIN, 3, n->room_arg);
     }
@@ -345,6 +350,7 @@ int on_start_match(OnNet *n, const uint8_t *arena) {
   return ok;
 }
 int on_surrender(OnNet *n) { return command(n, T_SURRENDER, NULL, 0, 0); }
+int on_fighter(OnNet *n, const uint8_t *rec) { return command(n, T_FIGHTER, rec, ON_FIGHTER_LEN, 0); }
 
 void on_mailbox_reset(uint8_t *ram, size_t ram_size) {
   OnlineMailbox *mb = oq_at(ram, ram_size);
@@ -365,6 +371,8 @@ void on_lobby(OnNet *n, uint8_t *ram, size_t ram_size, const uint8_t *arena) {
   if (lb->cmd_seq != lb->cmd_done) {
     int ok = 0;
     char code[8] = { 0 };
+    /* the player's partner as it is now goes with every command but a leave (the server makes the fight of it) */
+    if (lb->cmd != OQ_CMD_LEAVE && lb->fighter_set == 1) on_fighter(n, lb->fighter);
     switch (lb->cmd) {
     case OQ_CMD_CREATE:   /* cmd_code: 'M', then the map's screen (u16, little-endian); else a room with no map */
       ok = on_create_room(n, lb->cmd_code[0] == 'M' ? (uint8_t)lb->cmd_code[1] | (uint8_t)lb->cmd_code[2] << 8 : -1);

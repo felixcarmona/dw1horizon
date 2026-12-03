@@ -1,7 +1,9 @@
 package referee
 
 import (
+	"bytes"
 	"crypto/sha256"
+	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -19,10 +21,13 @@ func testPackage(t *testing.T, arena []byte) (string, func([]byte) (uint32, erro
 	sum := func(b []byte) string { s := sha256.Sum256(b); return hex.EncodeToString(s[:]) }
 	kit := append(make([]byte, 2*4100), KitStamp(7, wasm)...)
 	key := fmt.Sprintf("%08x", KitKey(arena))
+	disc := testDisc([][2]uint32{{20, 1}, {30, 2}})
 	m := Manifest{Format: PackageFormat, Stamp: 7, Module: PackageFile{"b2p.wasm", sum(wasm)},
-		Kits: []PackageKit{{PackageFile{"kit-" + key + ".img", sum(kit)}, key, 116, 3, 0x25}}}
+		Kits:     []PackageKit{{PackageFile{"kit-" + key + ".img", sum(kit)}, key, 116, 3, 0x25}},
+		Disc:     PackageFile{"disc.sectors", sum(disc)},
+		Partners: []PackagePartner{{Species: 3, Name: "Agumon", Moves: []int{0x2e, 0x2f, 0x30}}}}
 	mj, _ := json.Marshal(m)
-	for name, b := range map[string][]byte{"b2p.wasm": wasm, "kit-" + key + ".img": kit, ManifestName: mj} {
+	for name, b := range map[string][]byte{"b2p.wasm": wasm, "kit-" + key + ".img": kit, "disc.sectors": disc, ManifestName: mj} {
 		if err := os.WriteFile(filepath.Join(dir, name), b, 0o644); err != nil {
 			t.Fatal(err)
 		}
@@ -32,6 +37,78 @@ func testPackage(t *testing.T, arena []byte) (string, func([]byte) (uint32, erro
 			return 7, nil
 		}
 		return 9, nil
+	}
+}
+
+// a disc.sectors holding these extents (first sector, sectors); each sector is filled with its own number
+func testDisc(ext [][2]uint32) []byte {
+	b := append([]byte(discMagic), byte(len(ext)), 0, 0, 0)
+	for _, e := range ext {
+		b = binary.LittleEndian.AppendUint32(b, e[0])
+		b = binary.LittleEndian.AppendUint32(b, e[1])
+	}
+	for _, e := range ext {
+		for l := e[0]; l < e[0]+e[1]; l++ {
+			b = append(b, bytes.Repeat([]byte{byte(l)}, 2048)...)
+		}
+	}
+	return b
+}
+
+func TestDisc(t *testing.T) {
+	d, err := ParseDisc(testDisc([][2]uint32{{20, 1}, {30, 2}}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for lba, want := range map[uint32]int{19: -1, 20: 20, 21: -1, 29: -1, 30: 30, 31: 31, 32: -1} {
+		s := d.Sector(lba)
+		if (want < 0) != (s == nil) || (s != nil && (len(s) != 2048 || s[0] != byte(want) || s[2047] != byte(want))) {
+			t.Errorf("sector %d: %v", lba, s == nil)
+		}
+	}
+	for name, b := range map[string][]byte{
+		"overlap":   testDisc([][2]uint32{{20, 2}, {21, 1}}),
+		"order":     testDisc([][2]uint32{{30, 1}, {20, 1}}),
+		"short":     testDisc([][2]uint32{{20, 1}})[:100],
+		"not magic": []byte("HZSECT00\x00\x00\x00\x00"),
+	} {
+		if _, err := ParseDisc(b); err == nil {
+			t.Errorf("%s: parsed", name)
+		}
+	}
+}
+
+func TestCheckFighter(t *testing.T) {
+	m := &Manifest{Partners: []PackagePartner{{Species: 3, Name: "Agumon", Moves: []int{0x2e, 0x2f, 0x30}}}}
+	good := func() []byte {
+		r := make([]byte, 40)
+		r[1] = 3
+		for i := 0; i < 4; i++ {
+			binary.BigEndian.PutUint16(r[14+2*i:], 150)
+		}
+		for _, o := range []int{22, 24, 26, 28} {
+			binary.BigEndian.PutUint16(r[o:], 1500)
+		}
+		r[30], r[31], r[32], r[33], r[38] = 0x2e, 0x30, 0xff, 0xff, 50
+		return r
+	}
+	if err := m.CheckFighter(good()); err != nil {
+		t.Fatal(err)
+	}
+	for name, spoil := range map[string]func(r []byte){
+		"species":    func(r []byte) { r[1] = 4 },
+		"stat":       func(r []byte) { binary.BigEndian.PutUint16(r[14:], 10000) },
+		"not full":   func(r []byte) { binary.BigEndian.PutUint16(r[26:], 1) },
+		"no HP":      func(r []byte) { binary.BigEndian.PutUint16(r[22:], 0); binary.BigEndian.PutUint16(r[26:], 0) },
+		"technique":  func(r []byte) { r[32] = 0x31 },
+		"twice":      func(r []byte) { r[32] = 0x2e },
+		"discipline": func(r []byte) { r[38] = 101 },
+	} {
+		r := good()
+		spoil(r)
+		if m.CheckFighter(r) == nil {
+			t.Errorf("%s: accepted", name)
+		}
 	}
 }
 

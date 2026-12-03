@@ -97,8 +97,19 @@ func main() {
 			if pkg, _, err = referee.VerifyPackage(*refDir, func([]byte) (uint32, error) { return stamp, nil }); err != nil {
 				log.Fatalf("referee package %s: %v; refusing to start", *refDir, err)
 			}
-			log.Printf("referee package: %d arenas", len(pkg.Kits))
-			o.Hub.HasMap = pkg.HasScreen // a room's map must be one of its screens
+			log.Printf("referee package: %d screens, %d partners", len(pkg.Kits), len(pkg.Partners))
+			o.Hub.HasMap = pkg.HasScreen          // a room's map must be one of its screens
+			o.Hub.CheckFighter = pkg.CheckFighter // a player's partner must be one of its partners
+			b, err := os.ReadFile(filepath.Join(*refDir, pkg.Disc.File))
+			var disc *referee.Disc
+			if err == nil {
+				disc, err = referee.ParseDisc(b)
+			}
+			if err != nil {
+				log.Fatalf("referee package %s: %v; refusing to start", *refDir, err)
+			}
+			mod.SetDisc(disc)
+			log.Printf("referee disc sectors: %d MB", disc.Size()>>20)
 		}
 		// every kit must be of this build (referee.KitCheck): a stale one would referee another game's fight
 		kits, _ := filepath.Glob(*refDir + "/kit-*.img")
@@ -123,7 +134,7 @@ func main() {
 			// techniques, set up for this one (Fight.Setup). docs/handoff/online-battles-plan.md, 2.5 and 2.6
 			start, kit := img, false
 			if arena != nil && pkg != nil && !pkg.Has(arena) {
-				return match.Config{}, nil, fmt.Errorf("this server's referee package has no kit for this arena (kit-%08x.img)", referee.KitKey(arena))
+				return match.Config{}, nil, fmt.Errorf("this server's referee package has no kit for this screen (kit-%08x.img)", referee.KitKey(arena))
 			}
 			if arena != nil {
 				b, err := os.ReadFile(fmt.Sprintf("%s/arena-%08x.img", *refDir, referee.StateHash(arena)))

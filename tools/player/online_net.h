@@ -19,13 +19,15 @@ typedef struct {
    * starts the match when it is full; anything else is a room code to join. Done once per program run (after a
    * reconnect the server puts the player back in its match by the key). */
   const char *room;
-  /* with room "new": the fight sent in TStartMatch when the room is full (ON_ARENA_LEN bytes, an arena of
-   * online_arenas.h), or NULL for a test match with no game */
+  /* the fight (ON_ARENA_LEN bytes, an arena of online_arenas.h), or NULL for a test match with no game: with room "new"
+   * it is sent in TStartMatch when the room is full; either way this player's partner (TFighter) is its fighter 0
+   * when it makes the room, else its fighter 1 */
   const uint8_t *arena;
   void (*log)(const char *line);   /* NULL: none. Called from the network thread. */
 } OnConfig;
 
 #define ON_ARENA_LEN 86   /* the fight in TStartMatch: screen, the arena's half sizes, two 40-byte fighters */
+#define ON_FIGHTER_LEN 40 /* one fighter (TFighter: a player's partner) */
 
 /* What the room screens show (on_status). phase: */
 enum { ON_NONE,        /* in no room */
@@ -67,6 +69,9 @@ int on_join_room(OnNet *n, const char *code);
 int on_leave_room(OnNet *n);
 int on_start_match(OnNet *n, const uint8_t *arena /* ON_ARENA_LEN bytes, or NULL */);
 int on_surrender(OnNet *n);
+/* TFighter: this player's partner (ON_FIGHTER_LEN bytes, a fighter record); the server takes each fighter of a fight
+ * from its player's last one */
+int on_fighter(OnNet *n, const uint8_t *rec);
 
 OnNet *on_start(const OnConfig *cfg);   /* starts the network thread (copies cfg) */
 void on_stop(OnNet *n);                 /* closes the connection ("going away") and joins the thread */

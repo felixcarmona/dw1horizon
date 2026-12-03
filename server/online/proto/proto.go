@@ -37,6 +37,12 @@ const (
 	// Body: the battle stamp (u32, optional): the build's hash of the combat code (docs/handoff/online-battles-plan.md,
 	// "Version gate"). A server whose referee has a stamp ends the match with ReasonVersion when it differs or is absent.
 	TReady = 10
+	// TFighter (added 2026-12-03): the player's partner as it walks into a fight, a 40-byte fighter record (the game's,
+	// TMatchStart's from byte 21: species, place left 0, stats, techniques, their priorities, discipline, team), sent
+	// with each room command. A TStartMatch fight takes its screen, half sizes and places from the creator's fight and
+	// each fighter's species, stats and techniques from its player's last TFighter (fighter 0 the room's creator); a
+	// server with a referee package refuses one its partners do not allow (ErrBadFighter).
+	TFighter = 11
 
 	TWelcome     = 64 // user id string
 	TReject      = 65 // reason code (u8), text
@@ -60,7 +66,10 @@ const (
 )
 
 // ArenaLen is the fight's description in TStartMatch and at the end of TMatchStart: screen, half sizes, 2 fighters.
-const ArenaLen = 6 + 2*40
+const ArenaLen = 6 + 2*FighterLen
+
+// FighterLen is one fighter record (TFighter, and each fighter of a fight).
+const FighterLen = 40
 
 // PadMask: the pad bits a fighter may send (TOrder): the d-pad and the four face buttons of pad 1. START, SELECT, the
 // shoulder buttons and the second pad are stripped (START opens the module's pause screen, which traps).
@@ -82,6 +91,7 @@ const (
 	ErrClosed     = 20 // the server is closed for new matches (maintenance or shutting down); running ones finish
 	ErrTooMany    = 21 // the server's room limit is reached
 	ErrNoMap      = 22 // the room's map has no kit in the referee package, or a TStartMatch fight is on another screen
+	ErrBadFighter = 23 // a TFighter the server refuses (the text says why), or a fight with a fighter that sent none
 )
 
 // Result reasons.

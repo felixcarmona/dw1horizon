@@ -1,0 +1,480 @@
+From ccf0f2724c4cd54cbe37f69c99747c5739323e34 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 3 Dec 2026 21:22:24 +0000
+Subject: [PATCH] Online battles: each player fights with their own partner,
+ its stats and techniques
+
+The lobby sends the partner as a fighter record with each room command; the battle dresses the loaded fight in the match's two Digimon (models, voices, technique effects) with code the lobby overlay copies above 2 MB, and undoes it after the fight.
+---
+ config/us/overlay.ld    |   6 ++
+ include/dw/online.h     |  26 +++++-
+ mk/version/us.mk        |   5 +-
+ src/btl/battle_effect.c |  12 +++
+ src/btl/battle_main.c   |  20 ++---
+ src/dget/dget.c         |  55 ++++++++++++
+ src/dget/online_dress.c | 194 ++++++++++++++++++++++++++++++++++++++++
+ 7 files changed, 306 insertions(+), 12 deletions(-)
+ create mode 100644 src/dget/online_dress.c
+
+diff --git a/config/us/overlay.ld b/config/us/overlay.ld
+index 0aba847f..62a05499 100644
+--- a/config/us/overlay.ld
++++ b/config/us/overlay.ld
+@@ -125,6 +125,12 @@ SECTIONS
+ 			BUILD_DIR/src/dget/dget.c.o(.text.*);
+ 			. = ALIGN(., 4);
+ 
++			/* MOD (online battles): copied above 2 MB by dget.c (olDressInstall); code only */
++			ol_dress_START = .;
++			BUILD_DIR/src/dget/online_dress.c.o(.text.*);
++			ol_dress_END = .;
++			. = ALIGN(., 4);
++
+ 			BUILD_DIR/src/dget/dget.c.o(.rodata .rodata.*);
+ 			. = ALIGN(., 4);
+ 
+diff --git a/include/dw/online.h b/include/dw/online.h
+index cf846b70..3a9e157e 100644
+--- a/include/dw/online.h
++++ b/include/dw/online.h
+@@ -48,15 +48,39 @@ typedef struct {
+ 						  map: the room's map, its screen + 1 (0 none) */
+ 	char code[8];			       /* the room's code ("" none) */
+ 	uint8_t cmd_seq, cmd;		       /* the game's */
+-	uint16_t partner;		       /* the game's: its partner's species, with each command (the host picks the arena by it) */
++	uint16_t partner;		       /* the game's: its partner's species, with each command */
+ 	char cmd_code[8];		       /* JOIN: the code; CREATE: 'M' and the map's screen (u16) */
+ 	uint8_t g_cursor, g_errors, pad2[2];
+ 	uint16_t g_timer, g_from;
+ 	uint8_t g_code[8];
+ 	uint16_t view; /* the game's: the map menu's cursor, its screen + 1 (0: the menu is shut); the host shows its preview */
++	uint8_t fighter_set, pad3[3]; /* the game's: 1 when fighter holds its partner */
++	uint8_t fighter[40];	      /* the game's, with each command: its partner as a fight's fighter record (TFighter) */
+ } OnlineLobby;
+ #define ONLINE_LOBBY ((volatile OnlineLobby *)OQ_LOBBY_ADDR)
+ 
++/*
++ * Each player's own partner in an online fight (online_dress.c): the code that dresses the loaded fight in the match's
++ * fighters is linked in DGET (the lobby), which copies it here, above 2 MB, on every lobby call with a host: word 0
++ * OL_DRESS_MAGIC (written last), word 1 its entry, the code from word 4. The battle overlay calls it through OL_DRESS
++ * (the referee's module links it directly). What it dressed, for the undo after the fight: the partner's and the wild
++ * Digimon's own species and the wild one's entity slot.
++ */
++#define OL_DRESS_ADDR 0x80760000
++#define OL_DRESS_MAGIC 0x52445A48u /* "HZDR" */
++#define OL_DRESS_HOME (*(volatile int32_t *)0x80708110)
++#define OL_DRESS_WILD (*(volatile int32_t *)0x80708114)
++#define OL_DRESS_SLOT (*(volatile int32_t *)0x80708118)
++int32_t olDress(const uint8_t *f, int32_t op);
++#ifdef __wasm__
++#define OL_DRESS(f, op) olDress((f), (op))
++#else
++#define OL_DRESS(f, op)                                                                                                \
++	(((volatile uint32_t *)OL_DRESS_ADDR)[0] == OL_DRESS_MAGIC                                                     \
++		 ? ((int32_t(*)(const uint8_t *, int32_t))((volatile uint32_t *)OL_DRESS_ADDR)[1])((f), (op))          \
++		 : 0)
++#endif
++
+ /* the server protocol's frame types the game uses */
+ #define OL_ORDER 6
+ #define OL_HASH 7
+diff --git a/mk/version/us.mk b/mk/version/us.mk
+index c2d921dc..58b27850 100644
+--- a/mk/version/us.mk
++++ b/mk/version/us.mk
+@@ -158,7 +158,8 @@ BTL_C_SRC := \
+ $(eval $(call overlay,BTL,btl))
+ 
+ DGET_C_SRC := \
+-	src/dget/dget.c
++	src/dget/dget.c \
++	src/dget/online_dress.c
+ 
+ $(eval $(call overlay,DGET,dget))
+ 
+@@ -269,3 +270,5 @@ $(eval $(call overlay,VS,vs))
+ 
+ # Extra-RAM globals are outside the resident GP window.
+ $(BUILD_DIR)/src/main/chinese.c.o: GCC_FLAGS += -G0
++# MOD (online battles): run from a copy above 2 MB, so no data of its own (no jump tables)
++$(BUILD_DIR)/src/dget/online_dress.c.o: GCC_FLAGS += -fno-jump-tables
+diff --git a/src/btl/battle_effect.c b/src/btl/battle_effect.c
+index e344f71a..32d5028a 100644
+--- a/src/btl/battle_effect.c
++++ b/src/btl/battle_effect.c
+@@ -91,6 +91,13 @@ int32_t BTL_setupLoadedEFEFile(EfeLoad *load);
+ void BTL_stopEFESounds(void);
+ void BTL_renderPoisonEffect(void);
+ void BTL_handleEFEFileLoaded(EfeLoad *load);
++#ifdef __wasm__
++static int32_t BTL_efeLoadedWasm(EfeLoad *load)
++{
++	BTL_handleEFEFileLoaded(load);
++	return 0;
++}
++#endif
+ char *BTL_getEFEHeapPointer(void);
+ void BTL_markEFEFinished(void);
+ void BTL_getViewportDistance2(void);
+@@ -2739,7 +2746,12 @@ void BTL_loadNextEFEFile(EfeLoad *arg)
+ 	 * the request whatever the stack holds (the read uses loc and size) */
+ 	path[0] = '\0';
+ #endif
++#ifdef __wasm__
++	/* the queue calls its callbacks as int32_t (void *) and wasm checks the type of every indirect call */
++	addFileReadRequest(path, (uint8_t *)m->mmdPtr, NULL, (void *)BTL_efeLoadedWasm, arg, &loc, 0x5000);
++#else
+ 	addFileReadRequest(path, (uint8_t *)m->mmdPtr, NULL, (void *)BTL_handleEFEFileLoaded, arg, &loc, 0x5000);
++#endif
+ }
+ 
+ void BTL_unloadEFESlot(int32_t idx)
+diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
+index 0bdd851e..bd38f6b1 100644
+--- a/src/btl/battle_main.c
++++ b/src/btl/battle_main.c
+@@ -565,8 +565,8 @@ static void BTL_onlineHash(uint32_t tick)
+ }
+ 
+ /* before BTL_initializeCombat (whose fighter data, commands and HARD scaling come from the stats and options set
+- * here): a version 2 TMatchStart in the in ring makes this fight online when its screen and
+- * species are the loaded ones (older frames are dropped); the fighters take the match's stats */
++ * here): a version 2 TMatchStart in the in ring makes this fight online when its screen is the loaded one (older
++ * frames are dropped); the fight is dressed in the match's two Digimon, which take the match's stats */
+ static void BTL_onlineStart(void)
+ {
+ 	volatile OnlineMailbox *mb = ONLINE_MAILBOX;
+@@ -584,9 +584,9 @@ static void BTL_onlineStart(void)
+ 			break;
+ 	}
+ 	if (BTL_olGet16(f + 15) != CURRENT_SCREEN) return;
+-	for (i = 0; i < 2; i++) {
+-		if (BTL_olFighter(i)->entity.type != BTL_olGet16(f + 21 + i * OL_FIGHTER_REC)) return;
+-	}
++	/* both fighters as they were before the fight, then the fight dressed in the match's two (online_dress.c) */
++	for (i = 0; i < 2; i++) OL_KEEP[i] = BTL_olFighter(i)->stats;
++	if (!OL_DRESS(f, 0)) return;
+ 	BTL_OL.me = f[4] & 1;
+ 	BTL_OL.rng = BTL_olGet32(f + 7);
+ 	BTL_OL.deco = BTL_OL.rng ^ 0x9E3779B9;
+@@ -598,7 +598,6 @@ static void BTL_onlineStart(void)
+ 		r = f + 21 + i * OL_FIGHTER_REC;
+ 		d = BTL_olFighter(i);
+ 		s = &d->stats;
+-		OL_KEEP[i] = *s;
+ 		BTL_OL.pos[i][0] = BTL_olGet32(r + 2);
+ 		BTL_OL.pos[i][1] = BTL_olGet32(r + 6);
+ 		BTL_OL.pos[i][2] = BTL_olGet32(r + 10);
+@@ -958,6 +957,7 @@ static void BTL_onlineRestore(void)
+ 	if (!BTL_OL.restore) return;
+ 	BTL_OL.restore = 0;
+ 	for (i = 0; i < 2; i++) BTL_olFighter(i)->stats = OL_KEEP[i];
++	OL_DRESS(NULL, 1);
+ }
+ 
+ /* fighter i's pad in place of the AI's choice, once the fighter is free to act */
+@@ -1025,10 +1025,10 @@ void BTL_onlineRefSeed(uint32_t seed, uint32_t limit)
+ 	BTL_onlineHash(0);
+ }
+ 
+-/* a fight set up on the start state of another with the same screen, species and techniques (the referee's kit, so
+- * its models, sounds and effect scripts are the ones loaded): the TMatchStart in the in ring is taken as the game takes
+- * it, then what the set-up takes from the stats, and the fight starts again from its places. 1: set up, tick 0
+- * hashed; 0: not this screen or these species */
++/* a fight set up on the start state of another on the same screen (the referee's kit): the TMatchStart in the in ring
++ * is taken as the game takes it (the fight dressed in its two Digimon, their models and effects read from the disc),
++ * then what the set-up takes from the stats, and the fight starts again from its places. 1: set up, tick 0 hashed;
++ * 0: not this screen, or Digimon the game cannot dress */
+ void BTL_initializeCommands(void); /* battle_setup.c */
+ int32_t BTL_onlineRefSetup(void)
+ {
+diff --git a/src/dget/dget.c b/src/dget/dget.c
+index fed5ee9a..313f8b06 100644
+--- a/src/dget/dget.c
++++ b/src/dget/dget.c
+@@ -22,6 +22,7 @@
+ #include <dw/ui.h>
+ #include <dw/version.h>
+ #include <dw/online.h> /* MOD (online battles) */
++void FlushCache(void);
+ 
+ 
+ extern uint16_t ACTIVE_MAP_SCRIPT;
+@@ -936,6 +937,58 @@ static void olOpenBox(int32_t kind)
+ 	registerTextbox(1, 8, kind ? kind : 3, 0, 0);
+ }
+ 
++/* the partner as a fight's fighter record (TFighter, proto.go): species, stats at full HP and MP, techniques, their
++ * priorities and discipline; the place is the arena's and the team the server's */
++static void olPut16(volatile uint8_t *p, int32_t v)
++{
++	p[0] = v >> 8;
++	p[1] = v;
++}
++
++static void olFighter(volatile OnlineLobby *l)
++{
++	Stats *s = &PARTNER_ENTITY.digimonEntity.stats;
++	volatile uint8_t *f = l->fighter;
++	int32_t i;
++
++	for (i = 0; i < 40; i++) f[i] = 0;
++	olPut16(f, PARTNER_ENTITY.digimonEntity.entity.type);
++	olPut16(f + 14, s->base.off);
++	olPut16(f + 16, s->base.def);
++	olPut16(f + 18, s->base.speed);
++	olPut16(f + 20, s->base.brain);
++	olPut16(f + 22, s->base.hp);
++	olPut16(f + 24, s->base.mp);
++	olPut16(f + 26, s->base.hp);
++	olPut16(f + 28, s->base.mp);
++	for (i = 0; i < 4; i++) {
++		f[30 + i] = s->base.moves[i];
++		f[34 + i] = s->base.movesPrio[i];
++	}
++	f[38] = PARTNER_PARA.discipline;
++	l->fighter_set = 1;
++}
++
++/* online_dress.c (linked here) to OL_DRESS_ADDR, above 2 MB, where the battle overlay calls it: its J and JAL into
++ * itself move with it, everything else it calls is main's. Only with a host (8 MB): 2 MB mirrors that address. */
++extern uint32_t ol_dress_START[], ol_dress_END[];
++static void olDressInstall(void)
++{
++	volatile uint32_t *to = (volatile uint32_t *)OL_DRESS_ADDR;
++	uint32_t base = (uint32_t)ol_dress_START, end = (uint32_t)ol_dress_END, delta = OL_DRESS_ADDR + 16 - base, w, t, i;
++
++	to[0] = 0;
++	for (i = 0; base + i * 4 < end; i++) {
++		w = ol_dress_START[i];
++		t = ((base + i * 4 + 4) & 0xF0000000) | ((w & 0x03FFFFFF) << 2);
++		if ((w >> 27) == 1 && t >= base && t < end) w = (w & 0xFC000000) | (((t + delta) >> 2) & 0x03FFFFFF);
++		to[4 + i] = w;
++	}
++	to[1] = (uint32_t)olDress + delta;
++	to[0] = OL_DRESS_MAGIC;
++	FlushCache();
++}
++
+ static void olSend(int32_t cmd)
+ {
+ 	volatile OnlineLobby *l = ONLINE_LOBBY;
+@@ -950,6 +1003,7 @@ static void olSend(int32_t cmd)
+ 	l->g_errors = l->errors;
+ 	l->g_timer = 0;
+ 	l->partner = PARTNER_ENTITY.digimonEntity.entity.type;
++	olFighter(l);
+ 	l->cmd = cmd;
+ 	l->cmd_seq = l->cmd_seq + 1;
+ }
+@@ -973,6 +1027,7 @@ static void onlineLobbyTick(void)
+ 	}
+ 	switch (SCRIPT_STATE_2) {
+ 	case 0:
++		olDressInstall();
+ 		if (op == OL_OP_SEEN) {
+ 			l->pad2[0] = l->results;
+ 			olFinish(olState());
+diff --git a/src/dget/online_dress.c b/src/dget/online_dress.c
+new file mode 100644
+index 00000000..4724f0cc
+--- /dev/null
++++ b/src/dget/online_dress.c
+@@ -0,0 +1,194 @@
++/*
++ * MOD (online battles): each player's own partner in an online fight. The match (TMatchStart, battle_main.c's
++ * BTL_onlineStart) names both fighters' species and techniques; this dresses the loaded fight in them before the set-up:
++ * fighter 0 (the partner entity) takes the first record's species as a partner model, fighter 1 (the wild Digimon the
++ * encounter brought) the second's as a field model, and the techniques' effects are loaded again for both. Every game
++ * and the referee dress alike, whatever they had loaded, so the fight starts from the same models and effects. After
++ * the fight both are what they were before (op 1).
++ *
++ * Online fights run only in the 8 MB player: on the PlayStation this file is linked inside DGET_REL (the lobby's
++ * overlay), which copies it to OL_DRESS_ADDR in the RAM above 2 MB on every lobby call with a host (dget.c,
++ * olDressInstall); the battle overlay calls it there. No byte of the main executable or of the battle overlay's room
++ * is spent on it. It holds no data of its own (the copy moves only its own J/JAL; built with -fno-jump-tables), and
++ * every other call goes to main. The referee (tools/online/wasm_triage) links it into the module as it is.
++ */
++#include <dw/combat.h>
++#include <dw/entity.h>
++#include <dw/main.h>
++#include <dw/params.h>
++#include <dw/species.h>
++#include <dw/ids.h>
++#include <dw/online.h>
++#ifndef __wasm__
++#include <dw/sound.h>
++#include <dw/sound_async.h>
++#endif
++
++#include <dw/model.h>
++void partnerTick(int32_t instanceId);
++void NPCEntityTick(int32_t instanceId);
++int32_t isValidDigimonType(int32_t type);
++void modBattleLoadFinish(void);
++int32_t isFileReadQueueIdle(void);
++void _tickFileReadQueue(int32_t instanceId);
++void BTL_loadMoveEFE(int16_t *moves, int16_t *effectIds, int8_t *isLoaded);
++void BTL_unloadAllEFESlots(void);
++extern int8_t LOAD_EFE_STATE;
++extern int32_t LOADED_DIGIMON_MODELS[];
++#ifndef __wasm__
++char *BTL_initializeEFEEngine(char *base);
++void BTL_removeEFEEngine(void);
++char *modMoveName(int32_t type, int32_t move);
++void readMapTFS(int32_t mapId);
++#endif
++
++#define OL_REC(f, i) ((f) + 21 + (i) * 40)
++
++static inline __attribute__((always_inline)) int32_t olGet16(const uint8_t *p)
++{
++	return (p[0] << 8) | p[1];
++}
++
++/* a species that can be a partner with a model that fits: any original (the evolutions reach some past the first 65
++ * that have no record) or a record with the partner block */
++static inline __attribute__((always_inline)) int32_t olPartnerSpecies(int32_t type)
++{
++	SpeciesRecord *rec;
++
++	if (type < 1 || !isValidDigimonType(type) || !isPartnerModelFit(type)) return 0;
++	if (type < NUM_ORIGINAL_DIGIMON) return 1;
++	rec = getSpeciesRecord(type);
++	return rec != NULL && (rec->flags & SPECIES_FLAG_PARTNER);
++}
++
++/* a technique animation the species has (0x2e + an index into its moves) */
++static inline __attribute__((always_inline)) int32_t olMoveOk(int32_t type, int32_t anim)
++{
++	return anim >= 0x2e && anim < 0x3e && DIGI_PARA(type).moves[anim - 0x2e] != 0xff;
++}
++
++/* the entity in slot e becomes `type`, a partner model (slot 1) or a field one, where it stood, its stats kept */
++static inline __attribute__((always_inline)) void olSwap(int32_t e, int32_t type)
++{
++	DigimonEntity *d = (DigimonEntity *)ENTITY_TABLE[e];
++	Entity *entity = &d->entity;
++	int32_t old = entity->type, i;
++	VECTOR at = entity->posData->location;
++	SVECTOR rot = entity->posData->rotation;
++	Stats keep = d->stats;
++
++	if (old == type) return;
++	removeEntity(old, e);
++	ENTITY_TABLE[e] = NULL;
++	if (e == 1) {
++		thunkLoadMMD(type, 3);
++	} else {
++		/* the screen's model list keeps its loads and unloads even (clearMapDigimon) */
++		thunkUnloadModel(old, 0);
++		thunkLoadMMD(type, 0);
++		for (i = 0; i < 8; i++) {
++			if (LOADED_DIGIMON_MODELS[i] == old) {
++				LOADED_DIGIMON_MODELS[i] = type;
++				break;
++			}
++		}
++	}
++	ENTITY_TABLE[e] = entity;
++	initializeDigimonObject(type, e, e == 1 ? partnerTick : NPCEntityTick);
++	entity->posData->location = at;
++	entity->posData->rotation = rot;
++	d->stats = keep;
++	setupEntityMatrix(e);
++}
++
++#ifndef __wasm__
++/* the voices, staged at GENERAL_BUFFER, where the effects' engine lives: the engine starts again after them */
++static inline __attribute__((always_inline)) void olVoices(int32_t partner, int32_t wild)
++{
++	loadPartnerSounds(partner);
++	readVBALLSection(5, wild);
++	waitForSoundBufferLoading(5);
++	while (!isFileReadQueueIdle()) _tickFileReadQueue(0);
++}
++#endif
++
++/*
++ * op 0: dress the fight in TMatchStart `f`'s fighters (1: done; 0: the match is not one this game can show, nothing
++ * changed). op 1, after the fight (BTL_deinitializeCombat): both are their own species again.
++ */
++int32_t olDress(const uint8_t *f, int32_t op)
++{
++	DigimonEntity *d;
++	const uint8_t *r;
++	int16_t moves[10], effects[10];
++	int32_t i, j, n, type, home = OL_DRESS_HOME, wild = OL_DRESS_WILD;
++
++	if (op != 0) {
++		if (home <= 0) return 0;
++		OL_DRESS_HOME = -1;
++		olSwap(1, home);
++		if (wild > 0 && ENTITY_TABLE[OL_DRESS_SLOT] != NULL) olSwap(OL_DRESS_SLOT, wild);
++#ifndef __wasm__
++		olVoices(home, wild > 0 ? wild : home);
++		readMapTFS(CURRENT_SCREEN); /* the sounds were staged over the background's palettes (modRosterSwitch) */
++#endif
++		return 1;
++	}
++	if (COMBAT_DATA_PTR->player.entityIds[0] != 1) return 0;
++	for (i = 0; i < 2; i++) { /* a partner species with a model that fits, techniques it has */
++		r = OL_REC(f, i);
++		type = olGet16(r);
++		if (!olPartnerSpecies(type)) return 0;
++		for (j = 0; j < 4; j++) {
++			if (r[30 + j] != 0xff && !olMoveOk(type, r[30 + j])) return 0;
++		}
++	}
++	modBattleLoadFinish(); /* the encounter's own sounds and effects in first: they load into the same places */
++	while (!isFileReadQueueIdle()) _tickFileReadQueue(0);
++	BTL_unloadAllEFESlots();
++	/* from here on the fight is dressed whatever happens (op 1 undoes it): a half-dressed partner must not stay */
++	OL_DRESS_HOME = PARTNER_ENTITY.digimonEntity.entity.type;
++	OL_DRESS_SLOT = COMBAT_DATA_PTR->player.entityIds[1];
++	OL_DRESS_WILD = ENTITY_TABLE[OL_DRESS_SLOT]->type;
++	olSwap(1, olGet16(OL_REC(f, 0)));
++	olSwap(OL_DRESS_SLOT, olGet16(OL_REC(f, 1)));
++#ifndef __wasm__
++	olVoices(olGet16(OL_REC(f, 0)), olGet16(OL_REC(f, 1)));
++	BTL_removeEFEEngine();
++	BTL_initializeEFEEngine((char *)GENERAL_BUFFER_PTR);
++	modMoveName(PARTNER_ENTITY.digimonEntity.entity.type, 0);
++#endif
++	for (n = i = 0; i < 2; i++) {
++		r = OL_REC(f, i);
++		for (j = 0; j < 4; j++) {
++			if (r[30 + j] != 0xff) moves[n++] = getSpeciesTechEffect(olGet16(r), r[30 + j]);
++		}
++	}
++	moves[n] = -1;
++	BTL_loadMoveEFE(moves, effects, &LOAD_EFE_STATE);
++	while (LOAD_EFE_STATE > 0) _tickFileReadQueue(0);
++	for (n = i = 0; i < 2; i++) {
++		r = OL_REC(f, i);
++		d = (DigimonEntity *)ENTITY_TABLE[COMBAT_DATA_PTR->player.entityIds[i]];
++		for (j = 0; j < 4; j++) {
++			d->stats.base.moves[j] = r[30 + j];
++			COMBAT_DATA_PTR->fighter[i].effectSlot[j] = r[30 + j] == 0xff ? -1 : effects[n++];
++		}
++	}
++	return 1;
++}
++
++#ifdef __wasm__
++/* the referee's list of online partners (make_kits.py, referee.Fight.Partner): -1 when `type` cannot fight online,
++ * else the techniques it can bring (bit i: animation 0x2e + i), by the test olDress makes */
++int32_t olDressPartner(int32_t type)
++{
++	int32_t i, mask = 0;
++
++	if (!olPartnerSpecies(type)) return -1;
++	for (i = 0; i < 16; i++) {
++		if (olMoveOk(type, 0x2e + i)) mask |= 1 << i;
++	}
++	return mask;
++}
++#endif
+-- 
+2.55.0
+

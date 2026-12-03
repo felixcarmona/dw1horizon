@@ -21,16 +21,20 @@ go build -o online-server ./cmd/online-server
 
 The referee folder holds `b2p.wasm` (the combat module) and one start state per arena, `arena-HASH.img`, HASH being
 the FNV-1a of the arena bytes in `TStartMatch` (8 hex digits); a match on an arena without its image is refused with
-that name. Instead of an exact image, a kit `kit-KEY.img` (the same file, KEY = `referee.KitKey`: the screen, both
-species and their techniques) serves every fight with those, whatever the stats, places and seed: the server sets the
-match up on it. Each kit ends with a stamp of the build it was made for (`referee/kit.go`: the battle stamp and the
+that name. Instead of an exact image, a kit `kit-KEY.img` (the same file, KEY = `referee.KitKey`: the screen) serves
+every fight on that screen, whatever the partners, techniques, stats, places and seed: the server sets the match up on
+it, dressing it in both players' partners as the games do (`online_dress.c`), and reads their models and effects from
+`disc.sectors`. Each player's game sends its partner (`TFighter`: species, stats, techniques); the server checks it
+against the package's partner list (`manifest.json`, `partners`) and refuses another with `ErrBadFighter`. Each kit ends with a stamp of the build it was made for (`referee/kit.go`: the battle stamp and the
 SHA-1 of `b2p.wasm`; `tools/online/make_kits.py` writes it): the server checks every kit at start and refuses to start
 ("stale kit kit-KEY.img: made for battle stamp A, the module has B ...") while one of them is of another build, and
 checks the kit again when a match opens it. Both players send `TReady` once their fight is at tick 0, and the server's clock starts then.
 
 The build writes the whole referee folder as one package, `build/NAME-online` (`python3 -m tools.dev build`, or
-`tools/online/make_kits.py`): `b2p.wasm`, one kit per proven arena (tools/online/arenas.txt) and `manifest.json`, which
-lists every file with its SHA-256 and the build's battle stamp. Install it with
+`tools/online/make_kits.py`): `b2p.wasm`, one kit per proven screen (tools/online/arenas.txt), `disc.sectors` (the
+disc files of every partner's model, textures and techniques' effects, from the builder's own disc; about the size of
+those files, read once at start and shared by every room) and `manifest.json`, which lists every file with its SHA-256,
+the build's battle stamp and the partners a player may bring. Install it with
 `online-server -install build/NAME-online -referee-dir /opt/online/referee`: the server checks the package (checksums,
 stamp, every kit stamped for this module, no kit the manifest does not list), copies it beside the folder, checks the
 copy and swaps it in (the old one stays as `referee.previous`); then restart the service. A folder with a
