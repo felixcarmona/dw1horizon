@@ -13,9 +13,13 @@ One rendering per recurring term. Place names are settled in `places.json`; item
 | Max HP, Max MP | HP Maks, MP Maks | |
 | Tiredness, Weight, Discipline, Happiness | Kelelahan, Berat, Disiplin, Kebahagiaan | Short texts may use Lelah, Senang |
 | care mistake | kesalahan perawatan | Menus: Salah rawat |
-| X Cup | Piala X | Cup names keep the English word (Piala Fire, Piala Thunder Wind), as on the boards |
+| X Cup | Piala X | Cup names keep the English word (Piala Fire, Piala Thunder Wind), as on the boards. Medal lists too long for one line with Piala name the cups on the next line ("menangkan semua pialanya") |
 | Fresh, In-Training, Rookie, Champion, Ultimate, Mega | the same English words | Stage names stay English in dialogue, cups (Piala Rookie, as on the banners) and menus; only the chart's Baby is Bayi |
 | Grade A ... Grade R | Grade A ... Grade R | Tournament lists: "Tunggal, 3 babak, 8 peserta", "Syarat:" |
+| technique | jurus | Menus, dialogue and the site; "teknik" only for a training move ("Latih teknik pukulan") |
+| specialty (Fire, Battle...) | Spesialisasi | |
+| poison, confusion, stun, flat | racun, pusing, lumpuh, pipih | Battle conditions; stun is always lumpuh ("pingsan" is fainting, not stun) |
+| Memory Card | Memory Card in the game; KARTU MEMORI in Horizon Play | As es and ca: the game keeps the product name, the player's own menu translates it |
 | Mr. Digivolve, Mr. Handy... | Pak Digivolve, Pak Handy... | |
 | Jijimon | Jijimon; the player calls him Kakek | |
 | Slot Game | Permainan Slot | |
