@@ -333,6 +333,34 @@ CLIENTS = {
 }
 
 
+# Arenas whose fight does not come from walking into slot 0: the script section that starts it (SCRIPT, SECTION, run
+# as if slot 0 had been talked to; its dialogue is pressed through with CONFIRM, a question answered with the first
+# choice) and the triggers it needs before the warp (the map head spawns slot 0 by them)
+ENCOUNTERS = {
+    # Piximon stands there on 3 loads in 100 (MAPHEAD section 12; WILD: the screen is loaded again on other rand seeds
+    # until that species is placed) and asks first (touch talk, yes)
+    12: dict(wild=173, reload=80),
+    # the guard Tyrannomon: a step tile's scene while trigger 144 is unset
+    79: dict(triggers={144: 0}, section=(76, 51)),
+}
+
+
+def present(e):
+    """the species of the entities on the screen (ENTITY_TABLE 2-9)"""
+    ram = e.ram()
+    at = lambda addr: struct.unpack_from('<I', ram, addr & 0x1fffff)[0]
+    table = e.table['ENTITY_TABLE']
+    return {at(p) for p in (at(table + 4 * i) for i in range(2, 10)) if p}
+
+
+def start_section(e, script, number):
+    """runs a script section from gameLoop as the talk with slot 0 would (quest_regressions.section)"""
+    from tools.dev.playtest.training_evolution import call
+    e.poke('TALKED_TO_ENTITY', bytes([2]))
+    call(e, 'callScriptSection', script, number, 1)
+    e.run('resume')
+
+
 def hold_clock(e, condition=0):
     """the hour back to 10:00 with the clock stopped, the partner awake (condition: its bits, sleepy cleared)"""
     e.gs('set', 'gametime_running=0', 'hour=10', 'minute=0', f'partner.para.condition={condition & ~1}')
@@ -363,7 +391,18 @@ def client(a, out, name, match):
              'partner.para.remainingLifetime=1000', 'partner.stats.hp=1500', 'partner.stats.mp=1500',
              'partner.stats.currentHP=1500', 'partner.stats.currentMP=1500', 'partner.stats.off=150',
              'partner.stats.def=150', 'partner.stats.speed=150', 'partner.stats.brain=150')
+        enc = ENCOUNTERS.get(a.screen, {})
+        for n, v in enc.get('triggers', {}).items():
+            e.gs('trigger', str(n), str(v))
         assert e.warp(a.screen), f'screen {a.screen} did not load'
+        for tries in range(enc.get('reload', 0)):
+            if enc['wild'] in present(e):
+                row['reloads'] = tries
+                break
+            e.poke('BIOS_RAND_SEED', struct.pack('<I', 0x9e3779b1 * (tries + 1) & 0xffffffff))
+            assert e.warp(a.screen), f'screen {a.screen} did not load'
+        else:
+            if 'reload' in enc: raise RuntimeError(f"species {enc['wild']} not placed after {enc['reload']} loads")
         hold_clock(e)
         if match is None:
             match = match_frame(e, e.ram(), a)
@@ -382,6 +421,9 @@ def client(a, out, name, match):
             row['walk'] = e.gs('approach', '0', str(c['approach'])).strip()
         finally:
             e.run('resume')
+        if 'section' in enc:
+            start_section(e, *enc['section'])
+            row['section'] = list(enc['section'])
         deadline = time.monotonic() + a.timeout
         presses = 0
         walked = time.monotonic()
@@ -402,6 +444,8 @@ def client(a, out, name, match):
                     row.setdefault('rewalks', []).append(e.gs('approach', '0', str(near)).strip())
                 finally:
                     e.run('resume')
+                if 'section' in enc:
+                    start_section(e, *enc['section'])
                 walked = time.monotonic()
             if st['zero'] and 'image0' not in row:
                 image = e.ram()[0x710000:0x710800]
@@ -424,7 +468,11 @@ def client(a, out, name, match):
                 row['early'] = status(e)['hashes']
                 e.lua('OH.hold=false')
             if not st['online']:
-                e.press('CONFIRM', 8)  # the encounter's dialogue before the fight
+                try:
+                    e.press('CONFIRM', 8)  # the encounter's dialogue before the fight
+                except AssertionError as x:  # the emulator stopped (its debugger breaks on a CPU exception)
+                    regs = e.lua('local r=PCSX.getRegisters(); return string.format("pc %08x ra %08x", r.pc, r.GPR.n.ra)')
+                    raise RuntimeError(f'the game stopped before the fight ({regs}): {x}') from x
             elif c['press'] and 5 < st['hashes'] < a.limit - 20:
                 e.press(c['press'][presses % len(c['press'])], 6)
                 presses += 1

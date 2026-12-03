@@ -4,7 +4,7 @@
 #   SCRATCH: empty/new directory (e.g. /tmp/wasm-triage); everything here is regenerable. Needs docker image dw-wasm:triage.
 set -e
 D=$(cd "$1" && pwd); S=$2; T=$(cd "$(dirname "$0")" && pwd)
-mkdir -p "$S/ref/decomp-dev" "$S/src" "$S/inc" "$S/gen" "$S/out5" "$S/shim"
+mkdir -p "$S/ref/decomp-dev" "$S/ll" "$S/src" "$S/inc" "$S/gen" "$S/out5" "$S/shim"
 cp -r "$D/include" "$D/external" "$S/ref/decomp-dev/"
 mkdir -p "$S/ref/decomp-dev/build/us/psx" && cp -r "$D/build/us/psx/generated" "$S/ref/decomp-dev/build/us/psx/"
 cp -r "$D/src" "$S/ref/decomp-dev/"
@@ -28,7 +28,9 @@ F="-O0 -fwrapv -fno-strict-aliasing -fsigned-char -w -DVERSION_US -DLANGUAGE_C -
 for f in /w/src/main/*.c /w/src/btl/*.c; do
   case $f in */font.c|*_jp*|*_eu*|*_trial*|*_bombom*|*_rev1*|*chinese*|*_psstart*) continue;; esac
   n=$(echo ${f#/w/} | tr / _); X=""; case $f in */mod_species.c) X="-include /w/inc/decl3.h";; esac
-  clang --target=wasm32 -c $F $X $f -o /w/out5/$n.o 2>/dev/null || echo "FAILED $f"
+  # the R3000's division (mips_div.py): through IR, every division by a variable calls __mips_* (stubs_wasm.c)
+  { clang --target=wasm32 -S -emit-llvm $F $X $f -o /w/ll/$n.ll 2>/dev/null && python3 /t/mips_div.py /w/ll/$n.ll &&
+    clang --target=wasm32 -c -w /w/ll/$n.ll -o /w/out5/$n.o; } || echo "FAILED $f"
 done
 for f in libgte_c libc_stub; do clang --target=wasm32 -c $F -I/w/shim /t/$f.c -o /w/out5/$f.o; done
 for f in stubs_wasm harness_wasm; do clang --target=wasm32 -c $F /t/$f.c -o /w/out5/$f.o; done

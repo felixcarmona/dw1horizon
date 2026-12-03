@@ -43,7 +43,28 @@ func main() {
 	refDir := flag.String("referee-dir", "", "folder with b2p.wasm (the combat module), arena-HASH.img start states (one per arena), kit-KEY.img (one per screen, species and techniques) and b2p.img (any arena: load tests)")
 	refLoop := flag.Bool("referee-loop", false, "with -referee-dir: start the fight again when it ends (load tests)")
 	printStamp := flag.Bool("print-stamp", false, "with -referee-dir: print b2p.wasm's battle stamp and exit (tools/online/make_kits.py)")
+	install := flag.String("install", "", "with -referee-dir: check the package PKG (a build's make_kits.py output, manifest.json) whole and swap it in as -referee-dir (the old one kept as DIR.previous), then exit; restart the server to use it")
 	flag.Parse()
+
+	moduleStamp := func(wasm []byte) (uint32, error) {
+		ctx := context.Background()
+		mod, err := referee.Load(ctx, wasm)
+		if err != nil {
+			return 0, err
+		}
+		return mod.Stamp(ctx)
+	}
+	if *install != "" {
+		if *refDir == "" {
+			log.Fatal("-install needs -referee-dir (where the package goes)")
+		}
+		m, err := referee.InstallPackage(*install, *refDir, moduleStamp)
+		if err != nil {
+			log.Fatalf("not installed: %v", err)
+		}
+		log.Printf("installed %s in %s: battle stamp %d, %d arenas", *install, *refDir, m.Stamp, len(m.Kits))
+		return
+	}
 
 	switch {
 	case *refDir != "":
@@ -67,6 +88,15 @@ func main() {
 			return
 		}
 		log.Printf("referee battle stamp %d (0: not checked)", stamp)
+		// a build's package (manifest.json, referee/package.go) is checked whole: module, every kit and its checksum;
+		// a room whose arena it does not hold is refused when the match starts
+		var pkg *referee.Manifest
+		if _, err := os.Stat(filepath.Join(*refDir, referee.ManifestName)); err == nil {
+			if pkg, _, err = referee.VerifyPackage(*refDir, func([]byte) (uint32, error) { return stamp, nil }); err != nil {
+				log.Fatalf("referee package %s: %v; refusing to start", *refDir, err)
+			}
+			log.Printf("referee package: %d arenas", len(pkg.Kits))
+		}
 		// every kit must be of this build (referee.KitCheck): a stale one would referee another game's fight
 		kits, _ := filepath.Glob(*refDir + "/kit-*.img")
 		stale := 0
@@ -89,6 +119,9 @@ func main() {
 			// fight; else kit-<referee.KitKey, hex>.img, a tick 0 of another fight with the same screen, species and
 			// techniques, set up for this one (Fight.Setup). docs/handoff/online-battles-plan.md, 2.5 and 2.6
 			start, kit := img, false
+			if arena != nil && pkg != nil && !pkg.Has(arena) {
+				return match.Config{}, nil, fmt.Errorf("this server's referee package has no kit for this arena (kit-%08x.img)", referee.KitKey(arena))
+			}
 			if arena != nil {
 				b, err := os.ReadFile(fmt.Sprintf("%s/arena-%08x.img", *refDir, referee.StateHash(arena)))
 				if err != nil {

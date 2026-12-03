@@ -14,7 +14,9 @@ does). An arena is proven when A and B agree on every tick and on the end, and t
 PKG gets what `online-server -referee-dir PKG` reads: b2p.wasm (the same for every arena of one build) and
 kit-KEY.img per proven arena (KEY = referee.KitKey; each ends with the kit stamp, referee/kit.go: this build's battle
 stamp and b2p.wasm's SHA-1, so the server refuses a kit of another build; kits in PKG without this stamp are removed),
-plus arenas.json (every arena tried, its arena bytes, result and
+plus manifest.json (the package's table of contents: battle stamp, and b2p.wasm and every kit with its SHA-256 and
+what it is; the server checks it whole before it opens, `online-server -install PKG -referee-dir DIR` puts a checked
+package in place, referee/package.go), arenas.json (every arena tried, its arena bytes, result and
 why it failed) and online_arenas.h (the proven ones, in tools/player/online_arenas.h's format). The combat module is
 built once into PKG/scratch (tools/online/wasm_triage/bootstrap.sh; gen_libgte_tables.py must have run once).
 Arenas run in parallel (--jobs), each pair on its own emulator ports.
@@ -85,6 +87,27 @@ def stamp_kits(pkg, made):
         elif b[-len(want):] != want:
             print(f'{k.name}: a kit of another build, removed', flush=True)
             k.unlink()
+
+
+def write_manifest(pkg, rows):
+    """manifest.json (referee/package.go): the module and every kit in PKG (stamp_kits kept only this build's), with
+    their SHA-256; what each is from this run's rows or the manifest before"""
+    mf = pkg / 'manifest.json'
+    if not (pkg / 'b2p.wasm').exists():
+        mf.unlink(missing_ok=True)
+        return
+    try:
+        known = {k['file']: k for k in json.loads(mf.read_text())['kits']}
+    except (FileNotFoundError, json.JSONDecodeError, KeyError):
+        known = {}
+    known.update({r['kit']: dict(screen=r['screen'], species=r['species'], wild=r['wild']) for r in rows if r.get('kit')})
+    sha = lambda f: hashlib.sha256(f.read_bytes()).hexdigest()
+    kits = [dict(file=k.name, sha256=sha(k), key=k.name[4:12], **{f: known.get(k.name, {}).get(f, -1)
+                                                                  for f in ('screen', 'species', 'wild')})
+            for k in sorted(pkg.glob('kit-*.img'))]
+    m = dict(format='dw1horizon-referee-package/1', stamp=module_stamp(pkg),
+             module=dict(file='b2p.wasm', sha256=sha(pkg / 'b2p.wasm')), kits=kits)
+    mf.write_text(json.dumps(m, indent=2) + '\n')
 
 
 def species_names():
@@ -249,6 +272,7 @@ def main():
     if len(shas) > 1:
         sys.exit(f'the module differs between arenas: {shas}')
     stamp_kits(pkg, {r['kit'] for r in rows if r.get('kit')})
+    write_manifest(pkg, rows)
     (pkg / 'arenas.json').write_text(json.dumps(rows, indent=2) + '\n')
     (pkg / 'online_arenas.h').write_text(header(rows))
     for r in rows:

@@ -28,6 +28,17 @@ SHA-1 of `b2p.wasm`; `tools/online/make_kits.py` writes it): the server checks e
 ("stale kit kit-KEY.img: made for battle stamp A, the module has B ...") while one of them is of another build, and
 checks the kit again when a match opens it. Both players send `TReady` once their fight is at tick 0, and the server's clock starts then.
 
+The build writes the whole referee folder as one package, `build/NAME-online` (`python3 -m tools.dev build`, or
+`tools/online/make_kits.py`): `b2p.wasm`, one kit per proven arena (tools/online/arenas.txt) and `manifest.json`, which
+lists every file with its SHA-256 and the build's battle stamp. Install it with
+`online-server -install build/NAME-online -referee-dir /opt/online/referee`: the server checks the package (checksums,
+stamp, every kit stamped for this module, no kit the manifest does not list), copies it beside the folder, checks the
+copy and swaps it in (the old one stays as `referee.previous`); then restart the service. A folder with a
+`manifest.json` is checked the same way at every start, and a match on an arena the package has no kit for is refused
+when it starts, before any tick. The start state cannot be made on the server from `TStartMatch` alone: it is the
+player's disc's data (map, models, techniques) run through the game, which the server must not carry; the build makes
+it from the builder's own disc.
+
 Version gate: `TReady` carries the game's battle stamp, a CRC of the battle code's C sources and headers made at
 build (`online_stamp.h`); the module built from the same tree returns the same one (`BTL_onlineStamp`), and the
 server logs it at start. A game with another stamp, or none, ends the match at once with no winner (`TResult` 255,

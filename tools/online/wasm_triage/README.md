@@ -23,7 +23,10 @@ runs `hw_post` + `hw_tick` N times and compares with `ref.log`. Paths in the scr
 The server's referee runs the game's own online loop (`battle_main.c`: `BTL_onlineRefSeed/Before/After/Result`,
 compiled only under `__wasm__`) through `hw_ol_tick` in `harness_wasm.c`; `bootstrap.sh` also renames main's
 `entityCheckCombatArea` (the harness picks the online box or the original) and runs `deco_rand.py` (main's sparkles
-draw from the drawing stream, as the PlayStation routes them by return address). One start state per arena:
+draw from the drawing stream, as the PlayStation routes them by return address). Every file goes through LLVM IR and
+`mips_div.py`: a 32-bit division or remainder by a value that is not a non-zero constant calls `__mips_sdiv`
+(`stubs_wasm.c`), which gives what the R3000 gives on a zero divisor or INT_MIN / -1 instead of a wasm trap (screen
+138's Yanmamon divides by zero at tick 30). One start state per arena:
 
     gen_libgte_tables.py build/decomp-int/asm/us/main        # gen/*.h, once (git-ignored, from the disc)
     bootstrap.sh build/decomp-dev SCRATCH                     # b2.wasm, b.map

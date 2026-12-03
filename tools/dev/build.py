@@ -143,7 +143,7 @@ def online_kits(a, out, tree, cache_dir):
     key = h.hexdigest()[:16]
     cached = cache_dir / 'online-kits' / key if cache_dir else None
     shutil.rmtree(pkg, ignore_errors=True)
-    if cached and (cached / 'arenas.json').exists():
+    if cached and (cached / 'arenas.json').exists() and (cached / 'manifest.json').exists():  # older ones lack the manifest
         shutil.copytree(cached, pkg)
         print(f'online kits from the cache ({key})', flush=True)
         return

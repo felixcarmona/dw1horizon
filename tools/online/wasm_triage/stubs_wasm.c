@@ -74,3 +74,10 @@ int32_t CdReadSync(int32_t a, int32_t b)
 	}
 	return 0;
 }
+
+/* the R3000's division (mips_div.py routes every 32-bit division and remainder by a variable here): no trap; by zero
+ * LO is -1 (dividend 0 or more) or 1 and HI the dividend, divu by zero LO 0xFFFFFFFF; INT_MIN / -1 is INT_MIN, HI 0 */
+int32_t __mips_sdiv(int32_t a, int32_t b) { return b == 0 ? (a < 0 ? 1 : -1) : (b == -1 ? (int32_t)(0u - (uint32_t)a) : a / b); }
+int32_t __mips_srem(int32_t a, int32_t b) { return b == 0 ? a : (b == -1 ? 0 : a % b); }
+uint32_t __mips_udiv(uint32_t a, uint32_t b) { return b == 0 ? 0xFFFFFFFFu : a / b; }
+uint32_t __mips_urem(uint32_t a, uint32_t b) { return b == 0 ? a : a % b; }
