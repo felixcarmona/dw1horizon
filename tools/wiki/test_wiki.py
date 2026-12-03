@@ -9,6 +9,10 @@ import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import build
 import model
+import articles as article_catalogs
+
+# v0.0.7 predates Indonesian: its game text and frozen articles carry the languages of that release only.
+TAGGED_LANGS=article_catalogs.languages(article_catalogs.directory('v0.0.7'))
 
 
 class WikiTests(unittest.TestCase):
@@ -26,7 +30,7 @@ class WikiTests(unittest.TestCase):
         spec=importlib.util.spec_from_file_location('wiki_recruit_route',Path(__file__).with_name('build.py'))
         module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
         row=next(r for r in self.data['recruits'] if r['id']==263)
-        for lang in model.LANGS:
+        for lang in TAGGED_LANGS:
             articles=json.loads((model.ROOT/f'web/wiki/articles/{lang}.json').read_text())
             pages=module.Pages(Path('unused'),self.data,lang,articles)
             html=pages.recruit(row)
@@ -84,7 +88,7 @@ class WikiTests(unittest.TestCase):
         import re
         spec=importlib.util.spec_from_file_location('wiki_pages',Path(__file__).with_name('build.py'))
         module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
-        for lang in model.LANGS:
+        for lang in TAGGED_LANGS:
             articles=json.loads((model.ROOT/f'web/wiki/articles/{lang}.json').read_text())
             pages=module.Pages(Path('unused'),self.data,lang,articles)
             block=pages.fact_block('new-game-quiz')
@@ -119,7 +123,7 @@ class WikiTests(unittest.TestCase):
     def test_runtime_translated_moves_items_places_and_missing_name_fallback(self):
         spec=importlib.util.spec_from_file_location('wiki_locale_names',Path(__file__).with_name('build.py'))
         module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
-        for lang in model.LANGS:
+        for lang in TAGGED_LANGS:
             articles=json.loads((model.ROOT/f'web/wiki/articles/{lang}.json').read_text())
             pages=module.Pages(Path('unused'),self.data,lang,articles)
             names=model.localized_names(self.data['files'],lang)
@@ -146,7 +150,7 @@ class WikiTests(unittest.TestCase):
         secret=next(r for r in self.data['recruits'] if r['id']==6)
         self.assertFalse(public['hidden']);self.assertTrue(secret['hidden'])
 
-    def test_articles_and_nine_reviewed_translations(self):
+    def test_articles_and_ten_reviewed_translations(self):
         import hashlib
         root=model.ROOT/'web/wiki/articles'
         review=json.loads((root/'review.json').read_text())
@@ -160,7 +164,7 @@ class WikiTests(unittest.TestCase):
             self.assertIn('{save_blocks}',articles['memory-cards']['paragraphs'][0])
     def test_bakemon_dialogue_comes_from_each_snapshot_and_language(self):
         main=model.load('origin/main')
-        for lang in model.LANGS:
+        for lang in TAGGED_LANGS:
             old=model.bakemon_dialogue(self.data['files'],lang)
             new=model.bakemon_dialogue(main['files'],lang)
             self.assertFalse(old['readable'])
