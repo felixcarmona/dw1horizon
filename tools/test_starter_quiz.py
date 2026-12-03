@@ -177,7 +177,12 @@ class QuizTest(unittest.TestCase):
             zone = base / 'zones' / 'native-forest' / 's001-0'
             zone.mkdir(parents=True)
             shutil.copy(Q.ROOT / 'story/base/zones/native-forest/s001-0/script.py', zone)
-            shutil.copy(Q.ROOT / 'story/base/maphead/hooks.py', base / 'maphead')
+            # the original opcodes cannot name a species above 255 (the Chaos Generals, 478-480): this profile checks the legacy table
+            # with their stations as the original's Machinedramon
+            hooks = (Q.ROOT / 'story/base/maphead/hooks.py').read_text(encoding='utf-8')
+            for chaos in ('ChaosGreymon', 'ChaosSeadramon', 'ChaosPiedmon'):
+                hooks = hooks.replace('Species.' + chaos, 'Species.Machinedramon')
+            (base / 'maphead' / 'hooks.py').write_text(hooks, encoding='utf-8')
             shutil.copy(Q.ROOT / 'story/base/names.dws', base)
             # (the story's MAPHEAD no longer fits the disc's own 25000-byte buffer, 27466 bytes: every shipped build compiles it
             # with --exe mods, derive/steps/story.py, whose buffer is 0x6800; the original profile still checks the legacy table)

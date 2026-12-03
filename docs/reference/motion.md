@@ -489,7 +489,7 @@ entries into their actual data. An empty, absent or zero-duration required clip
 fails the build. `face` has no clip dependency; this gate addresses the separate
 empty-animation failure class.
 
-The [per-species audit](../data/partner-script-clips.csv) records all 283 partners
+The [per-species audit](../data/partner-script-clips.csv) records all 294 partners
 of the tested everything build, with hashes of their resident model bytes:
 none has a missing script slot. Regenerate the full durations report and snapshot
 from a built disc's inputs with:

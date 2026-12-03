@@ -767,6 +767,9 @@ class Species(IntEnum):
     Bukamon = 475
     Nyaromon = 476
     Yokomon = 477
+    ChaosGreymon = 478
+    ChaosSeadramon = 479
+    ChaosPiedmon = 480
 
 class Item(IntEnum):
     """Items (docs/data/items.csv). In a line, "Received a {item Item.Meat}." writes the name the inventory shows (US, ours or a translation): typed by hand it would not follow a rename."""

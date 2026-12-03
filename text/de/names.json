@@ -1512,5 +1512,8 @@
  "species.432.finisher": "Katzenlaser",
  "species.433.finisher": "Pyrosphäre",
  "species.460.finisher": "Flügelklinge",
- "species.461.finisher": "Transzendentes Schwert"
+ "species.461.finisher": "Transzendentes Schwert",
+ "species.478.finisher": "Kreuzkatastrophe",
+ "species.479.finisher": "Abgrundwirbel",
+ "species.480.finisher": "Schwarzer Joker"
 }

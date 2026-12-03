@@ -1267,6 +1267,9 @@
     "Market Manager": "市场管理员",
     "main character": "主角",
     "Chaosdramon": "混沌龙兽",
+    "ChaosGreymon": "混沌暴龙兽",
+    "ChaosSeadramon": "混沌海龙兽",
+    "ChaosPiedmon": "混沌小丑皇",
     "NeoCrimson": "新克里姆森",
     "Tinmon": "铁皮兽"
   },
@@ -1285,6 +1288,18 @@
     "Chaosdramon": {
       "source": "https://wikimon.net/Chaosdramon",
       "note": "provisional authored translation (species 289, named ChaosLord until 2026-12); source verifies identity only, not Chinese spelling; native review required"
+    },
+    "ChaosGreymon": {
+      "source": "https://wikimon.net/ChaosGreymon",
+      "note": "provisional authored translation (Chaos General, species 478); Chinese base name plus 混沌, as Chaosdramon; source verifies identity only; native review required"
+    },
+    "ChaosSeadramon": {
+      "source": "https://wikimon.net/ChaosSeadramon",
+      "note": "provisional authored translation (Chaos General, species 479); Chinese base name plus 混沌, as Chaosdramon; source verifies identity only; native review required"
+    },
+    "ChaosPiedmon": {
+      "source": "https://wikimon.net/ChaosPiedmon",
+      "note": "provisional authored translation (Chaos General, species 480); Chinese base name plus 混沌, as Chaosdramon; source verifies identity only; native review required"
     },
     "NeoCrimson": {
       "source": "https://wikimon.net/Neo_Crimson",

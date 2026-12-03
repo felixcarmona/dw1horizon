@@ -2692,6 +2692,54 @@
       "spec": "content/imports/specs/MagnaAngemon-dw3-mesh.json",
       "spec_sha256": "12997c739eae943e897fd7be4e566e43967fe15a4d8b401d653f113e54199885",
       "out": "build/native-mesh"
+    },
+    {
+      "list": "content/imports/lists/chaos-generals.json",
+      "entry": {
+        "name": "ChaosGreymon",
+        "game": "dw2",
+        "model": "M246CWGR",
+        "level": "mega",
+        "element": 0,
+        "donor": 12,
+        "scale": 0.19607843137254904
+      },
+      "level": 6,
+      "spec": "content/imports/specs/ChaosGreymon.json",
+      "spec_sha256": "fbf8bcf1e19f25344ec33d4e97942dece6db1f4911b50cc4518b8504abd65392",
+      "out": "build/chaos-generals-out"
+    },
+    {
+      "list": "content/imports/lists/chaos-generals.json",
+      "entry": {
+        "name": "ChaosSeadramon",
+        "game": "dw2",
+        "model": "M245CMGR",
+        "level": "mega",
+        "element": 4,
+        "donor": 61,
+        "scale": 0.19607843137254904
+      },
+      "level": 6,
+      "spec": "content/imports/specs/ChaosSeadramon.json",
+      "spec_sha256": "c5e27f7a100e19999577a5fb1641c7e4e63260a9fe15ba7cd7d04a16b6d0155f",
+      "out": "build/chaos-generals-out"
+    },
+    {
+      "list": "content/imports/lists/chaos-generals.json",
+      "entry": {
+        "name": "ChaosPiedmon",
+        "game": "dw2",
+        "model": "M244CPER",
+        "level": "mega",
+        "element": 6,
+        "donor": 6,
+        "scale": 0.19607843137254904
+      },
+      "level": 6,
+      "spec": "content/imports/specs/ChaosPiedmon.json",
+      "spec_sha256": "d618168664d9fcb91e817aea33d52c271c71cee00b25a31e4a1a9a3e9971d290",
+      "out": "build/chaos-generals-out"
     }
   ]
 }

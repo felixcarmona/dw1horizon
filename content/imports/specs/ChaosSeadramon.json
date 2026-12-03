@@ -1,0 +1,96 @@
+{
+ "_generated": "tools/import_batch.py (do not edit: rerun the batch)",
+ "dw2": "M245CMGR",
+ "type": 479,
+ "name": "ChaosSeadramon",
+ "source": {
+  "type": 61,
+  "mmd": "extracted/CHDAT/MMD2/MGSD.MMD"
+ },
+ "map": {
+  "1": 6,
+  "3": 1,
+  "4": 2,
+  "5": 3,
+  "7": 4,
+  "8": 13,
+  "9": 14
+ },
+ "hips": [
+  1,
+  1,
+  1.46
+ ],
+ "root_scale": 1.46,
+ "tol": 8,
+ "tol_clips": 4,
+ "clips": {
+  "0x21": {
+   "anim": "A0"
+  },
+  "0x28": {
+   "anim": "B0"
+  },
+  "0x29": {
+   "anim": "B0"
+  },
+  "0x2b": {
+   "anim": "C012",
+   "eyes": "closed"
+  },
+  "0x2c": {
+   "anim": "J0"
+  },
+  "0x39": {
+   "anim": "H0",
+   "speed": 0.75,
+   "hz": 0.2,
+   "settle": 4,
+   "loop": false,
+   "rise": 250
+  },
+  "0x35": {
+   "anim": "G0",
+   "speed": 0.75,
+   "hz": 0.2,
+   "settle": 4,
+   "loop": false,
+   "rise": 250
+  },
+  "0x2e": {
+   "anim": "I0",
+   "speed": 2.2,
+   "hz": 0.2,
+   "settle": 4,
+   "loop": false,
+   "rise": 250
+  }
+ },
+ "skip": [],
+ "layer": {
+  "anim": "A0",
+  "bones": "unmapped",
+  "slots": [
+   "0x00",
+   "0x01",
+   "0x02",
+   "0x03",
+   "0x04",
+   "0x11",
+   "0x12",
+   "0x1b",
+   "0x22",
+   "0x23",
+   "0x24"
+  ]
+ },
+ "scale": 0.131294,
+ "hub_roots": true,
+ "concat": {
+  "C012": [
+   "C0",
+   "C1",
+   "C2"
+  ]
+ }
+}

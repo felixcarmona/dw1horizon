@@ -5,12 +5,12 @@ look, taken from its signature attack in the game it comes from. The battle stil
 finisher id the species has today (58..112), so saves, menus and the technique tables keep
 working. Only the numbers the battle reads and the name the player sees change, per species.
 
-- Data: `content/finishers/imports.json`, one entry per imported species (179 entries: the 178
+- Data: `content/finishers/imports.json`, one entry per imported species (182 entries: the 181
   imports plus MetalGreymonVaccine, the recoloured native that borrowed MetalGreymon's finisher).
 - Check: `python3 -m tools.finisher_balance` (table and problems, exit 1 on a problem) and
   `python3 -m unittest tools.test_finisher_balance` (in `tools/selftest.sh`).
 - Effects: the visual effect of each finisher is the species JSON `own_effect`
-  ([the signature effects notes](signature-effects.md)): all 179 are authored, written for this game with the kit in
+  ([the signature effects notes](signature-effects.md)): all 182 are authored, written for this game with the kit in
   `tools/technique_effects`. This file decides what the finisher does.
 
 Status: built. `tools/species.py` writes every entry into its species record and the names into
@@ -155,14 +155,14 @@ Kind decides range, distance and iframes. Every combination is one DW1's own fin
 | area | 3 | 160000 (as Dark Network) | 1 |
 | buff | 4 | 0 | 1 |
 
-## Where the numbers come from (179 entries)
+## Where the numbers come from (182 entries)
 
 | | Count |
 |---|---|
 | Source decoded from the disc | 145 (79 DCB, 43 DW2, 23 DW2003) |
 | Canon attack, not on the discs | 17 |
 | Proposed (no canon attack found) | 17 |
-| Effect written here (`authored`) | 179 |
+| Effect written here (`authored`) | 182 |
 
 Kinds: 45 shot, 36 beam, 31 dash, 22 area, 14 thrown, 13 rain, 12 melee, 6 breath.
 
@@ -248,7 +248,7 @@ and no chunk is made an area one.
 ### Names and translations
 
 The name is a text-bank entry, `species.<id>.finisher`, in `text/ours/names.json` and every
-`text/<language>/names.json` (all 179, in every language). `tools/species.py` encodes each
+`text/<language>/names.json` (all 182, in every language). `tools/species.py` encodes each
 one exactly as the executable compiler encodes `MOVE_NAMES` in that language (the language's
 font codes, Shift-JIS otherwise; at most 27 bytes) and appends them to `DIGI.DAT`, 64 names of
 32 bytes per sector, one block per language in `MOD_LANG` order. The engine keeps one name, the
