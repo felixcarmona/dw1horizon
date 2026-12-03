@@ -15,8 +15,8 @@ and it is delivered as a patch that you apply to your own disc. Original disc im
 - **Automatic 20/60 frames per second**: evenly spaced 20 on original PlayStation hardware and emulators at normal
   CPU speed; 60 with sufficient CPU overclock (250%). The game adapts if the overclock changes during play.
   Logic and input stay at 20 Hz. Smoothing at 60 fps displays the picture up to 50 ms later.
-- **Eight languages, switchable in game**: English, Spanish, Brazilian Portuguese, French, German, Italian,
-  Japanese and Catalan, with a first-boot language picker and Japanese bitmap font.
+- **Ten languages, switchable in game**: English, Spanish, Brazilian Portuguese, French, German, Italian,
+  Japanese, Catalan, Simplified Chinese (needs 8 MB RAM) and Indonesian, with a first-boot language picker and Japanese bitmap font.
 - **Enemy life bars**: compact bars above living, visible enemies throughout combat.
   The display is permanent, including arena and VS opponents.
 - **Optional cheats**: care and stat editing, evolution, teleportation, save/load and return to title.
@@ -55,7 +55,7 @@ command. It also explains how the version stamp affects checksum comparisons.
 | `mods/patches/` | our changes to the game's code: one series of patches on the decompilation (`decomp/`, a submodule pinned to an upstream commit) |
 | `content/` | numeric gameplay configuration, authored changes, model generators and disc replay recipes; see its [data policy](content/README.md) |
 | `story/` | the story as source: the language's core library, the base story (keys only, no dialogue), the story mods (`what-the-island-forgot`) |
-| `text/` | our translations in eight languages, by key |
+| `text/` | our translations in ten languages, by key |
 | `tools/` | the builders: `tools/derive` (every file made from the player's game data), the disc and executable builds, the patcher (`tools/patcher/dwpatch.py`), and the authoring tools (maps, models, scripts, sound, font) |
 | `docs/` | for players and developers ([docs/README.md](docs/README.md)) |
 
