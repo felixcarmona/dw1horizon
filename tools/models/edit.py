@@ -379,7 +379,12 @@ def cmd_check(a):
     bad = 0
     for row in selected:
         try:
-            model, tim, _ = build(a, row)
+            twin = import_records()[str(row['id'])].get('twin')
+            if twin:        # the body of another species with its own palette: the twin's files, recoloured
+                model, tim, _ = build(a, rows(manifest, [str(twin['species'])])[0])
+                tim = importlib.import_module(twin['recolour']).recolour(tim)
+            else:
+                model, tim, _ = build(a, row)
             note = ''
             if pins is not None:
                 got = provider_pin(row['id'], model, tim, donor_models(a, row['id']))
