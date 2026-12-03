@@ -183,6 +183,6 @@
  "476": {"model": "476-Nyaromon.MMD", "aliases_applied": true, "builder": "tools.models.babies.nyaromon"},
  "477": {"model": "477-Yokomon.MMD", "aliases_applied": true, "builder": "tools.models.babies.yokomon"},
  "478": {"movement_sound": 12, "model": "478-ChaosGreymon.MMD", "aliases_applied": true, "field_overlay": "chaosgreymon-field", "twin": {"species": 373, "recolour": "tools.models.chaosgreymon"}, "technique_clips_from": 373},
- "479": {"model": "479-ChaosSeadramon.MMD", "aliases_applied": true},
+ "479": {"model": "479-ChaosSeadramon.MMD", "aliases_applied": true, "twin": {"species": 211, "recolour": "tools.models.chaosseadramon"}, "technique_clips_from": 211},
  "480": {"model": "480-ChaosPiedmon.MMD", "aliases_applied": true, "twin": {"species": 245, "recolour": "tools.models.chaospiedmon"}, "technique_clips_from": 245}
 }
