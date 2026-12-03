@@ -18,7 +18,7 @@ from localize import translate
 ROOT = model.ROOT
 HERE = Path(__file__).resolve().parent
 CONTENT = ROOT / 'web/wiki'
-NAMES = dict(zip(model.LANGS, ('English','Español','Português (Brasil)','Français','Deutsch','Italiano','日本語','Català','简体中文')))
+NAMES = dict(zip(model.LANGS, ('English','Español','Português (Brasil)','Français','Deutsch','Italiano','日本語','Català','简体中文','Bahasa Indonesia')))
 WIKI_LIMIT = 96 * 1024 * 1024
 SITE_LIMIT = 900 * 1024 * 1024
 INDEX_LIMIT = 400 * 1024
@@ -77,7 +77,7 @@ def budget(out):
 
 def add_pdf_links(home, pages, record):
     size=f'{record["bytes"]/1_000_000:.1f}'
-    if pages.lang in ('es','pt-br','fr','de','it','ca'): size=size.replace('.',',')
+    if pages.lang in ('es','pt-br','fr','de','it','ca','id'): size=size.replace('.',',')
     size += ' MB'
     attrs=f'download href="{record["file"]}"'
     button=f'<a class="button soft pdf-guide" {attrs}>⬇ {pages.t("wiki.pdfTitle")} · {size}</a>'
@@ -86,8 +86,9 @@ def add_pdf_links(home, pages, record):
 
 
 class Pages:
-    def __init__(self, out, data, lang, articles):
+    def __init__(self, out, data, lang, articles, languages=None):
         self.out, self.data, self.lang, self.articles = out, data, lang, ordered(articles)
+        self.languages = tuple(languages or model.LANGS)
         self.base = f'/wiki/{lang}/'
         self.asset_version = hashlib.sha256(b''.join(p.read_bytes() for p in [ROOT/'web/style.css', CONTENT/'style.css', CONTENT/'wiki.js'])).hexdigest()[:12]
         self.strings = json.loads((ROOT / f'web/i18n/{lang}.json').read_text())
@@ -156,14 +157,14 @@ class Pages:
         return result
 
     def page(self, path, title, body, kind, record=None):
-        language_menu = ''.join(f'<option value="{k}" lang="{k}" {"selected" if k == self.lang else ""}>{v}</option>' for k, v in NAMES.items())
+        language_menu = ''.join(f'<option value="{k}" lang="{k}" {"selected" if k == self.lang else ""}>{v}</option>' for k, v in NAMES.items() if k in self.languages)
         links = [(self.base, 'wiki.nav'),(self.base+'digimon/', 'data.recruit.digimon'),(self.base+'guides/', 'wiki.articles'),(self.base+'search/', 'wiki.search')]
         nav = ''.join(f'<a href="{url}" {"aria-current=page" if url == self.base+path else ""}>{self.t(key)}</a>' for url, key in links)
         config = dict(lang=self.lang, base=self.base, kind=kind,
                       strings={key:self.strings[key] for key in ('wiki.results','wiki.empty','wiki.requirements','wiki.readGuide','digimon.count')},
                       records=self.records if kind in ('digimon','evolutions') else {})
         config_text = compact(config).replace('<', '\\u003c')
-        hreflang = ''.join(f'<link rel="alternate" hreflang="{lang}" href="/wiki/{lang}/{path}">' for lang in model.LANGS)
+        hreflang = ''.join(f'<link rel="alternate" hreflang="{lang}" href="/wiki/{lang}/{path}">' for lang in self.languages)
         text = f'''<!doctype html>
 <html lang="{self.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#cfd8f6"><title>{escape(title)} · Digimon World: Horizon</title><link rel="canonical" href="{self.base}{path}">{hreflang}<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css?v={self.asset_version}"><link rel="stylesheet" href="/wiki/assets/style.css?v={self.asset_version}"><script type="module" src="/wiki/assets/wiki.js?v={self.asset_version}"></script></head>
 <body class="wiki-page" data-page="{kind}"><a class="skip" href="#main">{self.t('wiki.contents')}</a><div class="wrap"><header class="bar"><a class="brand" href="/">Digimon World: Horizon</a><nav class="pill" aria-label="{self.t('wiki.nav')}"><label class="lang"><select id="lang" aria-label="{self.t('lang.label')}">{language_menu}</select></label></nav></header><nav class="wiki-nav" aria-label="{self.t('wiki.nav')}">{nav}</nav><main class="wiki-main" id="main">{body}</main><footer class="foot"><p>{self.t('footer.legal')}</p></footer></div><dialog id="wiki-requirements"><button type="button" class="dialog-close" aria-label="{self.t('digimon.close')}">×</button><div class="requirement-body"></div></dialog><script type="application/json" id="wiki-config">{config_text}</script></body></html>\n'''
@@ -499,9 +500,14 @@ def build(out, tag, presentation_ref=None):
         (assets/'owned-icons').mkdir(exist_ok=True)
         shutil.copyfile(CONTENT/'owned-icons'/name,assets/'owned-icons'/name)
     instances=[]
+    # A released tag keeps the languages its article snapshot was frozen with; a later language redirects to English.
+    langs=article_catalogs.languages(article_root)
     for lang in model.LANGS:
+        if lang not in langs:
+            redirect(dest/lang/'index.html','/wiki/en/',out)
+            continue
         articles=json.loads((article_root/f'{lang}.json').read_text())
-        pages=Pages(out,data,lang,articles)
+        pages=Pages(out,data,lang,articles,langs)
         instances.append(pages)
         pages.species_pages();pages.enemy_pages();pages.technique_pages();pages.article_pages();pages.directories()
         mapping={f'species-{s["id"]}':pages.url(s) for s in data['species']}
@@ -510,7 +516,7 @@ def build(out, tag, presentation_ref=None):
         redirect(out/'data'/('index.html' if lang=='en' else lang+'.html'),pages.base,out,True,mapping)
     redirect(dest/'index.html','/wiki/en/',out)
     presentation=__import__('subprocess').check_output(['git','rev-parse','--verify',(presentation_ref or 'HEAD')+'^{commit}'],cwd=ROOT,text=True).strip()
-    manifest=dict(schema=1,tag=tag,commit=data['commit'],presentation_commit=presentation,articles=review,counts={k:len(data[k]) for k in ('species','techniques','recruits')},facts=dict(save_blocks=data['facts']['save_blocks'],hard=bool(data['facts']['hard'])))
+    manifest=dict(schema=1,tag=tag,languages=list(langs),commit=data['commit'],presentation_commit=presentation,articles=review,counts={k:len(data[k]) for k in ('species','techniques','recruits')},facts=dict(save_blocks=data['facts']['save_blocks'],hard=bool(data['facts']['hard'])))
     (dest/'manifest.json').write_text(compact(manifest)+'\n')
     import pdf
     manifest['pdfs']=pdf.generate(out,dict(data,tag=tag),instances)

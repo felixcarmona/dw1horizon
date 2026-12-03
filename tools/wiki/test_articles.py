@@ -16,6 +16,14 @@ class ArticleSnapshots(unittest.TestCase):
             with self.assertRaises(ValueError):
                 articles.directory(tag)
 
+    def test_released_snapshots_keep_their_languages_and_the_working_copy_has_all(self):
+        released = articles.directory('v0.0.7')
+        self.assertNotIn('id', articles.languages(released))
+        self.assertEqual(articles.languages(released), articles.LANGS[:-1])
+        articles.validate(released)
+        self.assertEqual(articles.languages(articles.ROOT), articles.LANGS)
+        articles.validate(articles.ROOT)
+
     def test_freeze_validates_and_preserves_reviewed_bytes(self):
         # Temporary artifacts stay inside the worktree's ignored build directory.
         build = articles.ROOT.parents[2] / 'build'
@@ -62,7 +70,7 @@ class ArticleSnapshots(unittest.TestCase):
         self.assertEqual(data['facts']['digiseabass_hours'], 6)
         self.assertEqual(data['facts']['timing']['megaHours'], 120)
         self.assertEqual(data['facts']['mojyamon'][1], (67, 70))
-        for lang in articles.LANGS:
+        for lang in articles.languages(articles.directory('v0.0.7')):
             import json
             catalog = json.loads((articles.directory('v0.0.7') / f'{lang}.json').read_text())
             pages = module.Pages(Path('unused'), data, lang, catalog)

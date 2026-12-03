@@ -18,8 +18,8 @@ For next-release review only, `model.load("working")` reads the current tracked 
 
 `tools/wiki/model.py` uses `git archive` on the selected ref. Every game input—including species, techniques, evolution rules, City roster, story and map assertions, quiz dialogue translations, care/training tables—comes from that snapshot. The dispatching commit supplies templates, UI strings, reviewed recruit annotations and the empty future owned-icon map.
 
-Article prose uses `web/wiki/articles/released/<tag>/` (nine catalogs and its
-`review.json`) when that exact tag has a snapshot. If the directory is absent,
+Article prose uses `web/wiki/articles/released/<tag>/` (the catalogs it was frozen with, nine up to v0.0.11 and ten once Indonesian is
+included, and its `review.json`) when that exact tag has a snapshot. If the directory is absent,
 the builder uses `web/wiki/articles/<language>.json`, the working copy for the
 next release. A present but incomplete or unreviewed snapshot fails the build;
 it never falls back silently. Both sets obey the same translation review rules.
@@ -43,7 +43,7 @@ the working catalogs for the following release. See the [release steps](release/
 
 `/wiki/<language>/` is the canonical home for the latest released game. There is no version picker, release archive or historical-version prose. Children include `digimon/`, `digimon/<id>-<slug>/`, `techniques/`, `techniques/<id>-<slug>/`, `evolutions/`, `recruits/`, `guides/`, `guides/<slug>/`, and `search/`. `/wiki/` follows the existing language preference; explicit language URLs always win. Switching language retains the page and query. All normal content is pre-rendered; search, tree dialogs and compatibility redirects use small local scripts. No-script entry links remain available.
 
-The artifact contains the selected release, with all nine languages. Rebuilding for a different tag replaces the served wiki release rather than accumulating copies of all older releases. Git source history records revisions; public routes stay stable when a new release replaces the wiki. A deployment must not mix wiki data with another engine release: `check.py` compares the tag and full commit with `engine/current.json`.
+The artifact contains the selected release, with every language its article catalog carries: ten, or nine for a release frozen before Indonesian (its `/wiki/id/` only redirects to English, the manifest lists `languages`, and `check.py` and the PDF check follow that list). Rebuilding for a different tag replaces the served wiki release rather than accumulating copies of all older releases. Git source history records revisions; public routes stay stable when a new release replaces the wiki. A deployment must not mix wiki data with another engine release: `check.py` compares the tag and full commit with `engine/current.json`.
 
 Requirements use the existing guide's scoring and player-unit conversions, not a second handwritten requirements database. Routes incorporate the evolution tree and timed Ultimate rules. An empty technique entry means an unused slot. Specialties omit empty slots in summaries while preserving their positions for learning chances. Finishers retain zero base MP and species-specific power overrides. The old guide's readers/tests remain available as compatibility utilities; production uses the shared wiki model.
 
@@ -214,7 +214,7 @@ python3 tools/wiki/check.py --site build/pages-site
 node web/test/wiki.mjs build/pages-site build/wiki-review
 ```
 
-Browser checks visit ten page types in all nine languages at 1440 px and 390 px. They exercise language switches, image-free cards, accessible badge contrast, tree requirements, folded spoilers, search filters/empty results with networking disabled after index load, and legacy routes/anchors. Screenshots include the six requested views in English and Spain Spanish at both widths. The browser and its temporary server close in `finally`.
+Browser checks visit ten page types in all ten languages at 1440 px and 390 px. They exercise language switches, image-free cards, accessible badge contrast, tree requirements, folded spoilers, search filters/empty results with networking disabled after index load, and legacy routes/anchors. Screenshots include the six requested views in English and Spain Spanish at both widths. The browser and its temporary server close in `finally`.
 
 ## Downloadable guide
 

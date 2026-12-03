@@ -31,9 +31,9 @@ for (const lang of langs) {
   if (!f.note?.[lang]) bad(`${lang}: features.json note`);
   for (const x of f.features) {
     const t = x[lang];
-    if (!t?.title || !t?.body) { bad(`${lang}: feature ${x.id} has no title or body`); continue; }
-    for (const k of ['title', 'body']) if (holes(t[k]) !== holes(x.en[k])) bad(`${lang}: feature ${x.id} ${k} has {${holes(t[k])}}, en has {${holes(x.en[k])}}`);
-    x.media.forEach((m, i) => { if (typeof m.alt === 'object' && !m.alt[lang]) bad(`${lang}: feature ${x.id} medium ${i} has no alt`); });
+    if (!t?.title || !t?.body) { bad(`${lang}: feature ${x.slug} has no title or body`); continue; }
+    for (const k of ['title', 'body']) if (holes(t[k]) !== holes(x.en[k])) bad(`${lang}: feature ${x.slug} ${k} has {${holes(t[k])}}, en has {${holes(x.en[k])}}`);
+    x.media.forEach((m, i) => { if (typeof m.alt === 'object' && !m.alt[lang]) bad(`${lang}: feature ${x.slug} medium ${i} has no alt`); });
   }
 }
 // Release history: empty lists are allowed; individual bullets and upgrade lines are not.

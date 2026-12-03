@@ -95,7 +95,7 @@ build targets the original PlayStation's 2 MB of RAM.
 Simplified Chinese requires 8 MB. Selecting it on 2 MB hardware shows a localized
 RAM error and keeps the current language. Choosing
 Chinese loads its complete bitmap fonts and language module above 2 MB; the other
-eight languages retain their ordinary 2 MB support. The fonts are generated from
+nine languages retain their ordinary 2 MB support. The fonts are generated from
 the committed licensed subsets during the player build. See
 [language support](mods/language.md) for encoding and resource details.
 
@@ -121,7 +121,7 @@ readers and the source discs above instead.
 ## Disc-derived artwork and record originals
 
 Localized signs and tournament banners are masked deltas against the player's own
-images, storing only changed pixels. They are committed for all eight languages
+images, storing only changed pixels. They are committed for nine languages (all but Simplified Chinese)
 under `content/localized/signs/delta/` and
 `content/localized/tournament/delta/`; the build needs no private localized art.
 Full artwork used to author them stays untracked in `build/localized-src/`.

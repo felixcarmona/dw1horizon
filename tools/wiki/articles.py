@@ -7,7 +7,7 @@ import re
 import shutil
 
 ROOT = Path(__file__).resolve().parents[2] / 'web/wiki/articles'
-LANGS = ('en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans')
+LANGS = ('en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id')
 
 
 def directory(tag, root=ROOT):
@@ -17,12 +17,27 @@ def directory(tag, root=ROOT):
     return released if released.exists() else root
 
 
+def languages(root):
+    """The languages a catalog directory carries: all of LANGS for the working copy; a released snapshot is immutable and
+    keeps only the languages it was frozen with (a language added later, such as Indonesian, is absent from older tags)."""
+    review = json.loads((root / 'review.json').read_text())
+    return tuple(lang for lang in LANGS if lang in review['locales'])
+
+
 def validate(root):
     review = json.loads((root / 'review.json').read_text())
+    if (root / 'released').exists():
+        langs = languages(root)  # the working copy: every language is required
+        if langs != LANGS:
+            raise ValueError('Article translation review lacks: ' + ', '.join(set(LANGS) - set(langs)))
+    else:
+        langs = languages(root)
+        if 'en' not in langs or set(review['locales']) - set(LANGS) or {p.stem for p in root.glob('*.json')} - {'review'} != set(langs):
+            raise ValueError('Article snapshot languages differ from its review')
     english = json.loads((root / 'en.json').read_text())
     if review['english_sha256'] != hashlib.sha256((root / 'en.json').read_bytes()).hexdigest():
         raise ValueError('English articles changed: translations need review')
-    for lang in LANGS:
+    for lang in langs:
         source = (root / f'{lang}.json').read_bytes()
         if review['locales'][lang] != hashlib.sha256(source).hexdigest():
             raise ValueError('Article translation review changed: ' + lang)

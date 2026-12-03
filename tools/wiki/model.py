@@ -17,7 +17,7 @@ _guide_spec.loader.exec_module(guide)
 import recruits
 import learning
 
-LANGS = ('en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans')
+LANGS = ('en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id')
 INPUTS = ('content/species', 'content/techniques', 'content/items', 'content/tables',
           'content/maps', 'content/screens', 'content/battle',
           'tools/derive/recipes/everything.json', 'tools/dws/backend.py',
