@@ -1,0 +1,1 @@
+# pass 5: no undefined symbols left (stubs_wasm.c); 5 argument-count mismatches remain, all outside the combat tick (handlePraiseScold, checkFishingMap, triggerSeadramonCutscene, setActiveAnim, setupMap)

@@ -378,6 +378,47 @@ is shown inside a message. Traditional Chinese systems get Simplified Chinese.
 **Tests:** `python3 tools/player/test_lang.py [horizon-play]` checks that every text exists in all ten languages, that
 the `%d`/`%s` fields agree, that every character is in the font and `lang_glyphs.c` is current, and (with the
 program) the choice order, the locale names and the memory card parsing (`horizon-play --lang-selftest`).
+## Online
+
+Online battles (in development: docs/handoff/online-battles-plan.md; the server is `server/online/`). Horizon Play has
+no room screens of its own: rooms are made, joined and started from the game's own menu (the online NPC in the Arena
+lobby of File City). The player only carries the network and picks the fight sent on start. Off unless the player is
+given a server: `--online wss://HOST/ws` or `online=wss://HOST/ws` in `options.txt` (`online=default`: the server the
+build was made with, `-DHORIZON_ONLINE_URL=...`).
+
+- The game talks to the player through the lobby block at 0x80700C00 (beside the mailbox): its room commands (create,
+  join with a code, start, leave) and the room's state. The player carries each command out once, every frame.
+- The fight sent on start is the first forest arena of `online_arenas.h` whose first fighter is the partner now in the
+  game (read from its memory), else the first forest arena. `--online-arena NAME` (`online_arena=`) picks one instead.
+
+For tests and the command line, `--online-room new` (or `online_room=new`) creates a room and starts the match when a
+second player joins (with `--online-arena NAME`, that arena's fight; else an empty start the game ignores), and
+`--online-room CODE` joins one; `--online-ca FILE` (`online_ca=`) trusts another root (a test server's self-signed
+certificate). `--qs-script` ops for the link: `until:members=N|phase=N|results=N|code` (waits up to 60 s for its state)
+and `sleep:MS`.
+
+- `online_net.c` runs a network thread: one WebSocket connection (`online_ws.c`, our own RFC 6455 client over the
+  system's sockets, TLS by mbedTLS 3.6.8 fetched by CMake at a pinned hash; `-DHORIZON_ONLINE_TLS=OFF` builds
+  without, ws:// only). It says hello with the version and the install key, keeps the connection with a ping every
+  15 s, and reconnects with backoff (1 s doubling to 30 s, with jitter) under the same key, so the server puts the
+  player back in its match. A version the server refuses stops the tries until an update.
+- The install key: 16 random bytes in `online.key` in the data folder, made on first use. It is never logged and the
+  diagnostics zip does not take it; the server only shows a hash of it (the player's public id).
+- Every console frame the main thread writes the mailbox header at 0x80700000 when it is not there (magic HZON,
+  version 1; also after a reset, a quick load or a resumed snapshot) and moves frames between the game's rings and
+  the network thread's queues (`online_queue.c`); the host-link flag tells the game the connection is up. Nothing is
+  written to the game's memory with online off. Quick saves and loads are refused while the game says an online
+  fight is running.
+- What the player is told: `on_notice` (online_net.c) turns the server's answers into a short message that the host draws
+  over the game for 15 s (`overlay_set_notice`, English capitals, up to two lines): the server refused this version
+  (it names the minimum version it sent), a match ended for reason 4 (the game builds differ: update), the server is
+  closed for maintenance or full, or no connection could be made. Host-drawn, so it costs no game text, heap or overlay bytes.
+- Test: `tools/player/test_online_net.c` (its first comment has the commands) starts the server and plays a match
+  between two players' simulated mailboxes over ws://, and over wss:// with a self-signed certificate: room, join,
+  every tick in order, a deliberate wrong hash answered with a desync, one player's connection dropped mid-match and
+  resumed with the missed ticks, the server killed and started again with both players back under the same ids.
+  Linux only was run; the Windows (Winsock, BCryptGenRandom), macOS and Android paths compile from the same files but
+  were not built here.
 
 ## Licences
 

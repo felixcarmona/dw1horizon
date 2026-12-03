@@ -1,0 +1,105 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Wed, 2 Dec 2026 22:37:32 +0000
+Subject: [PATCH] Online fight view frames the whole arena on both clients
+
+---
+ src/btl/battle_main.c | 36 ++++++++++++++++++++++++------------
+ 1 file changed, 24 insertions(+), 12 deletions(-)
+
+diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
+index 120c8ff..5990915 100644
+--- a/src/btl/battle_main.c
++++ b/src/btl/battle_main.c
+@@ -698,15 +698,20 @@ static void BTL_olWindow(int32_t tx, int32_t ty)
+ 	MAP_TILE_Y = PREV_TILE_Y = ty;
+ }
+ 
+-/* the scroll follows the tamer from 'from' to its place behind this client's fighter (the match's place can be away
+- * from where the wild encounter began): the tile window moves there first (BTL_olWindow), then the scroll goes as far
+- * as the window goes (render only, as modCamBattleStep: the fight never reads the scroll) */
++/* where the middle of the arena (the two fighters' places) sits on the screen in an online fight: the middle
++ * across, a little below the middle down (the fighters stand up from their feet, the HUD is at the top) */
++#define OL_VIEW_Y 148
++
++/* the scroll moves so the whole arena is in view, its middle at (MOD_SCREEN_HALF, OL_VIEW_Y), on both clients alike
++ * (the match's place can be away from where the wild encounter began; the tamer, moved from 'from' to behind this
++ * client's fighter, is not what frames it): the tile window moves there first (BTL_olWindow), then the scroll goes as
++ * far as the window and the map go (render only, as modCamBattleStep: the fight never reads the scroll) */
+ static void BTL_olScroll(VECTOR *from)
+ {
+-	SVECTOR p[2];
+-	SVECTOR s[2];
++	SVECTOR p[3];
++	SVECTOR s[3];
+ 	VECTOR *t = &ENTITY_TABLE[0]->posData->location;
+-	int32_t a, d, r, old, lo, hi, lim, size, w[2];
++	int32_t a, d, r, old, lo, hi, lim, size, w[2], want[2];
+ 	int16_t *cam;
+ 
+ 	p[0].vx = from->vx;
+@@ -715,16 +720,22 @@ static void BTL_olScroll(VECTOR *from)
+ 	p[1].vx = t->vx;
+ 	p[1].vy = t->vy;
+ 	p[1].vz = t->vz;
++	p[2].vx = BTL_OL.cx;
++	p[2].vy = (BTL_OL.pos[0][1] + BTL_OL.pos[1][1]) / 2;
++	p[2].vz = BTL_OL.cz;
+ 	SetRotMatrix(&GsWSMATRIX);
+ 	SetTransMatrix(&GsWSMATRIX);
+-	for (a = 0; a < 2; a++) {
++	for (a = 0; a < 3; a++) {
+ 		gte_ldv0(&p[a]);
+ 		gte_rtps();
+ 		gte_stsxy(&s[a]);
+ 	}
++	/* the scroll that puts the arena's middle there (on screen: the projection plus DRAWING_OFFSET) */
++	want[0] = s[2].vx + DRAWING_OFFSET_X - MOD_SCREEN_HALF;
++	want[1] = s[2].vy + DRAWING_OFFSET_Y - OL_VIEW_Y;
+ 	for (a = 0; !MOD_WIDE_W && a < 2; a++) { /* the window the wanted view needs (the wide view holds every tile) */
+ 		lim = (a ? MAP_TILE_DATA.height * 128 - 240 : MAP_TILE_DATA.width * 128 - MOD_SCREEN_W);
+-		d = (a ? MAP_TILE_DATA.cameraY + s[1].vy - s[0].vy : MAP_TILE_DATA.cameraX + s[1].vx - s[0].vx);
++		d = (a ? MAP_TILE_DATA.cameraY : MAP_TILE_DATA.cameraX) + want[a];
+ 		d = d > lim ? lim : d;
+ 		d = d < 0 ? 0 : d >> 7;
+ 		lim = (a ? MAP_TILE_DATA.height - 3 : MAP_TILE_DATA.width - 4);
+@@ -734,7 +745,7 @@ static void BTL_olScroll(VECTOR *from)
+ 	for (a = 0; a < 2; a++) {
+ 		cam = a ? &MAP_TILE_DATA.cameraY : &MAP_TILE_DATA.cameraX;
+ 		size = a ? 240 : MOD_SCREEN_W;
+-		d = a ? s[1].vy - s[0].vy : s[1].vx - s[0].vx;
++		d = want[a];
+ 		old = *cam;
+ 		lo = (a ? MAP_TILE_Y : MAP_TILE_X) * 128;
+ 		hi = lo + (a ? MOD_WIN_ROWS : MOD_WIN_COLS) * 128 - size;
+@@ -745,6 +756,7 @@ static void BTL_olScroll(VECTOR *from)
+ 		if (hi < old) hi = old;
+ 		r = old + d < lo ? lo - old : old + d > hi ? hi - old : d;
+ 		*cam = old + r;
++		d = a ? s[1].vy - s[0].vy : s[1].vx - s[0].vx; /* MOD_CAM_SHIFT: the scroll point minus the tamer's feet */
+ 		if (a) {
+ 			MOD_CAM_SHIFT.vy += r - d;
+ 			DRAWING_OFFSET_Y -= r;
+@@ -755,7 +767,7 @@ static void BTL_olScroll(VECTOR *from)
+ 			PLAYER_OFFSET_X -= r;
+ 		}
+ 		BTL_OL.scroll[a] = r;
+-		BTL_OL.scrollWant[a] = d;
++		BTL_OL.scrollWant[a] = want[a];
+ 	}
+ }
+ #endif
+@@ -802,8 +814,8 @@ static void BTL_onlineBegin(void)
+ 	setupEntityMatrix(0);
+ #ifndef __wasm__
+ 	BTL_olScroll(&from);
+-	/* the lift (modCamBattleStep) frames the partner, fighter 0: off for the client that plays fighter 1 */
+-	if (BTL_OL.me != 0) MOD_CAM_CFG_BATTLE = 0;
++	/* the lift (modCamBattleStep) frames the partner and the tamer, not the arena: off online (restored at the end) */
++	MOD_CAM_CFG_BATTLE = 0;
+ #endif
+ 	BATTLE_FRAME_COUNT = 1;
+ 	BTL_olHook((uint32_t *)rand, BTL_olRand, BTL_OL.saveRand);
+-- 
+2.55.0
+

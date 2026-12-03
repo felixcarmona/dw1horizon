@@ -1257,6 +1257,10 @@ int overlay_pad_hit(float cx, float cy, float w, float x, float y) {
   return -1;
 }
 
+static char notice[160];
+static Uint32 notice_until;
+void overlay_set_notice(const char *text, Uint32 until) { snprintf(notice, sizeof notice, "%s", text ? text : ""); notice_until = until; }
+
 int overlay_fps = -1;
 bool overlay_paused;
 Uint32 overlay_note_until;
@@ -1357,5 +1361,18 @@ void overlay_draw(int ww, int wh) {
   }
   if (overlay_note_until && SDL_GetTicks() < overlay_note_until && !menu_open)   /* AUTO RESOLUTION: a short line */
     overlay_text(T_RES_LOWERED, ww / 2.0f, wh * 0.08f, 0.035f * (float)(ww < wh ? ww : wh), ww * 0.9f, 1.1f, 1);
+  if (notice[0] && SDL_GetTicks() < notice_until) {   /* a message for the player: a dim band, one or two lines */
+    float s = (float)(ww < wh ? ww : wh), gh = 0.035f * s, y = wh * 0.14f;
+    int lines = 1; for (const char *c = notice; *c; c++) lines += *c == '\n';
+    quad(I_WHITE, ww / 2.0f, y + (lines - 1) * gh * 0.8f, (float)ww, gh * (1.6f * (float)lines + 0.8f), 0, 0.7f, ww, wh);
+    char line[160]; const char *p = notice; int i = 0;
+    while (*p) {
+      size_t l = 0; while (p[l] && p[l] != '\n' && l < sizeof line - 1) l++;
+      memcpy(line, p, l); line[l] = 0;
+      overlay_string(line, ww / 2.0f, y + i * gh * 1.6f, gh, ww * 0.94f, 1.2f, 1);
+      p += l; if (*p == '\n') p++;
+      i++;
+    }
+  }
   flush(ww, wh);
 }

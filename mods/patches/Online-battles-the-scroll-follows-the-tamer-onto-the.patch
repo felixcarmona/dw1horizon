@@ -1,0 +1,153 @@
+From 8357910d919746959291aff983fe4f0f4c0760c7 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Wed, 2 Dec 2026 14:31:22 +0000
+Subject: [PATCH] Online battles: the scroll follows the tamer onto the match's
+ places (as far as the tile window goes); the lift off for fighter 1's client
+
+---
+ src/btl/battle_main.c | 78 ++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 77 insertions(+), 1 deletion(-)
+
+diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
+index e1ef42e..4c14050 100644
+--- a/src/btl/battle_main.c
++++ b/src/btl/battle_main.c
+@@ -14,6 +14,7 @@ static int32_t BTL_FLOOR_PCT __attribute__((section(".bss.hard_zero")));
+ #include <dw/caps.h> /* MOD (caps) */
+ #include <dw/attack_object.h>
+ #include <dw/btl.h>
++#include <dw/map.h>
+ #include <dw/combat.h>
+ #include <dw/tech_rules.h>
+ #include <dw/ids.h>
+@@ -359,6 +360,9 @@ void initializeCloudFXData(void);
+ #define OL_IMAGE ((uint8_t *)0x80710000) /* the canonical state of the last 64 ticks, 0x800 bytes each */
+ #define OL_KEEP ((Stats *)0x80708000)    /* both fighters' stats from before the fight */
+ 
++extern int16_t MOD_CAM_CFG[]; /* map.c's ModCamCfg; [6] is battle */
++#define MOD_CAM_CFG_BATTLE MOD_CAM_CFG[6]
++
+ typedef char BTL_olImageFits[sizeof(CombatData) + 2 * (sizeof(Stats) + 28) + 12 <= 0x800 ? 1 : -1];
+ 
+ static struct {
+@@ -369,6 +373,7 @@ static struct {
+ 	int32_t pos[2][3];
+ 	int16_t discipline, lateFrom;
+ 	int32_t difficulty;
++	int16_t scroll[2], scrollWant[2], camBattle; /* BTL_olScroll: applied and wanted px; MOD_CAM_CFG.battle */
+ } BTL_OL;
+ #ifdef __wasm__
+ /* the referee (BTL_onlineRef*, below): set while main's sparkles run, which draw from the drawing stream */
+@@ -618,6 +623,9 @@ static void BTL_onlineStart(void)
+ 	BTL_OL.discipline = PARTNER_PARA.discipline;
+ 	BTL_OL.difficulty = MOD_OPT_DIFFICULTY;
+ 	BTL_OL.lateFrom = MOD_BATTLE[MOD_BT_NORMAL_FROM_HP];
++#ifndef __wasm__
++	BTL_OL.camBattle = MOD_CAM_CFG_BATTLE;
++#endif
+ 	PARTNER_PARA.condition = 0;
+ 	PARTNER_PARA.discipline = f[21 + 38];
+ 	MOD_OPT_DIFFICULTY = 0;
+@@ -631,6 +639,65 @@ static void BTL_onlineStart(void)
+ 	mb->flags |= OQ_GAME_ONLINE;
+ }
+ 
++#ifndef __wasm__
++extern MATRIX GsWSMATRIX;
++extern int16_t PLAYER_OFFSET_X;
++extern int16_t PLAYER_OFFSET_Y;
++extern DVECTOR MOD_CAM_SHIFT;
++
++/* the scroll follows the tamer from 'from' to its place behind this client's fighter (the match's place can be away
++ * from where the wild encounter began), as far as the tile window VRAM holds goes: no tile loads in a battle (render
++ * only, as modCamBattleStep: the fight never reads the scroll) */
++static void BTL_olScroll(VECTOR *from)
++{
++	SVECTOR p[2];
++	SVECTOR s[2];
++	VECTOR *t = &ENTITY_TABLE[0]->posData->location;
++	int32_t a, d, r, old, lo, hi, lim, size;
++	int16_t *cam;
++
++	p[0].vx = from->vx;
++	p[0].vy = from->vy;
++	p[0].vz = from->vz;
++	p[1].vx = t->vx;
++	p[1].vy = t->vy;
++	p[1].vz = t->vz;
++	SetRotMatrix(&GsWSMATRIX);
++	SetTransMatrix(&GsWSMATRIX);
++	for (a = 0; a < 2; a++) {
++		gte_ldv0(&p[a]);
++		gte_rtps();
++		gte_stsxy(&s[a]);
++	}
++	for (a = 0; a < 2; a++) {
++		cam = a ? &MAP_TILE_DATA.cameraY : &MAP_TILE_DATA.cameraX;
++		size = a ? 240 : MOD_SCREEN_W;
++		d = a ? s[1].vy - s[0].vy : s[1].vx - s[0].vx;
++		old = *cam;
++		lo = (a ? MAP_TILE_Y : MAP_TILE_X) * 128;
++		hi = lo + (a ? MOD_WIN_ROWS : MOD_WIN_COLS) * 128 - size;
++		lim = (a ? MAP_TILE_DATA.height : MAP_TILE_DATA.width) * 128 - size;
++		if (hi > lim) hi = lim;
++		if (lo < 0) lo = 0;
++		if (lo > old) lo = old;
++		if (hi < old) hi = old;
++		r = old + d < lo ? lo - old : old + d > hi ? hi - old : d;
++		*cam = old + r;
++		if (a) {
++			MOD_CAM_SHIFT.vy += r - d;
++			DRAWING_OFFSET_Y -= r;
++			PLAYER_OFFSET_Y -= r;
++		} else {
++			MOD_CAM_SHIFT.vx += r - d;
++			DRAWING_OFFSET_X -= r;
++			PLAYER_OFFSET_X -= r;
++		}
++		BTL_OL.scroll[a] = r;
++		BTL_OL.scrollWant[a] = d;
++	}
++}
++#endif
++
+ /* after the intro, before tick 1: what the intro left differs by client (its length, the quick start, the loads, the
+  * bystanders); the fight starts from the match's places, facing, idle and frame count, then tick 0 is hashed */
+ static void BTL_onlineBegin(void)
+@@ -638,7 +705,7 @@ static void BTL_onlineBegin(void)
+ 	int32_t i;
+ 	DigimonEntity *d;
+ 	Entity *e;
+-	VECTOR *a, *b, *t;
++	VECTOR *a, *b, *t, from;
+ 
+ 	if (!BTL_OL.active) return;
+ 	modBattleLoadFinish(); /* the sounds and effects in: melee waits for them */
+@@ -665,11 +732,17 @@ static void BTL_onlineBegin(void)
+ 	a = &BTL_olFighter(BTL_OL.me)->entity.posData->location;
+ 	b = &BTL_olFighter(BTL_OL.me ^ 1)->entity.posData->location;
+ 	t = &ENTITY_TABLE[0]->posData->location;
++	from = *t;
+ 	t->vx = a->vx + (a->vx - b->vx) / 2;
+ 	t->vy = a->vy;
+ 	t->vz = a->vz + (a->vz - b->vz) / 2;
+ 	entityLookAtLocation(ENTITY_TABLE[0], a);
+ 	setupEntityMatrix(0);
++#ifndef __wasm__
++	BTL_olScroll(&from);
++	/* the lift (modCamBattleStep) frames the partner, fighter 0: off for the client that plays fighter 1 */
++	if (BTL_OL.me != 0) MOD_CAM_CFG_BATTLE = 0;
++#endif
+ 	BATTLE_FRAME_COUNT = 1;
+ 	BTL_olHook((uint32_t *)rand, BTL_olRand, BTL_OL.saveRand);
+ 	BTL_olHook((uint32_t *)entityCheckCombatArea, BTL_olArea, BTL_OL.saveArea);
+@@ -771,6 +844,9 @@ static void BTL_onlineEnd(void)
+ 		BTL_OL.hooked = 0;
+ 	}
+ 	BTL_OL.active = 0;
++#ifndef __wasm__
++	MOD_CAM_CFG_BATTLE = BTL_OL.camBattle;
++#endif
+ 	ENTITY_TABLE[0]->isOnScreen = 1;
+ 	ONLINE_MAILBOX->flags &= ~OQ_GAME_ONLINE;
+ 	PARTNER_PARA.condition = BTL_OL.condition;

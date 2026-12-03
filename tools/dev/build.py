@@ -127,6 +127,50 @@ def extract(game, image, target, cache_dir):
         cache.save(identity, cap, {'extracted': True})
 
 
+def online_kits(a, out, tree, cache_dir):
+    """The online server's referee folder for this build (online-server -referee-dir build/NAME-online): the combat
+    module and one kit per arena of tools/online/arenas.txt, each proven by two clients and the referee
+    (tools/online/make_kits.py). Kept in the cache under the executable's SHA-1 and the battle code's (the kits'
+    stamp follows both); a build whose battle code changed makes new ones. Arenas that fail are listed, not fatal."""
+    pkg = ROOT / 'build' / (a.name + '-online')
+    exe = out / 'exe-en/SLUS_010.32'
+    arenas = [l.split('#')[0].strip() for l in (ROOT / 'tools/online/arenas.txt').read_text().splitlines()]
+    arenas = [x for x in arenas if x]
+    h = hashlib.sha1(Path(str(exe) + '.elf').read_bytes())
+    for f in sorted(p for d in ('src', 'include') for p in (tree / d).rglob('*.[ch]')):
+        h.update(f.read_bytes())
+    h.update('\n'.join(arenas).encode())
+    key = h.hexdigest()[:16]
+    cached = cache_dir / 'online-kits' / key if cache_dir else None
+    shutil.rmtree(pkg, ignore_errors=True)
+    if cached and (cached / 'arenas.json').exists() and (cached / 'manifest.json').exists():  # older ones lack the manifest
+        shutil.copytree(cached, pkg)
+        print(f'online kits from the cache ({key})', flush=True)
+        return
+    runs = ROOT / 'build' / (a.name + '-online-runs')
+    shutil.rmtree(runs, ignore_errors=True)
+    r = subprocess.run([sys.executable, 'tools/online/make_kits.py', str(out) + '.cue', '--exe', str(exe),
+                        '--decomp', str(tree), '--out', str(pkg), '--runs', str(runs), '--jobs', str(max(2, a.jobs)),
+                        *arenas], cwd=ROOT)
+    shutil.rmtree(pkg / 'scratch', ignore_errors=True)
+    shutil.rmtree(pkg / 'check', ignore_errors=True)
+    if r.returncode not in (0, 1) or not (pkg / 'arenas.json').exists():
+        raise RuntimeError(f'make_kits.py failed (exit {r.returncode})')
+    rows = json.loads((pkg / 'arenas.json').read_text())
+    print(f"online kits: {sum(not x.get('failed') for x in rows)} of {len(rows)} arenas proven", flush=True)
+    if cached and r.returncode == 0:
+        shutil.rmtree(cached, ignore_errors=True)
+        shutil.copytree(pkg, cached)
+
+
+def online_previews(a):
+    """The online map menu's pictures for Horizon Play (--online-previews build/NAME-previews): each arena screen's
+    background from this disc's maps (tools/online/previews.py); never committed."""
+    pre = ROOT / 'build' / (a.name + '-previews')
+    shutil.rmtree(pre, ignore_errors=True)
+    run([sys.executable, 'tools/online/previews.py', str(pre)], dict(os.environ))
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--lang', help='test build with only these languages (comma separated, include en)')
@@ -137,6 +181,8 @@ def main(argv=None):
     p.add_argument('--run-seconds', type=int, default=60)
     p.add_argument('--name', default='dev-everything')
     p.add_argument('--dev-save', action='store_true', help="add the helper where talking to Jijimon opens the save machine (never on a player's disc)")
+    p.add_argument('--no-online-kits', action='store_true',
+                   help="skip the online referee's package (build/NAME-online: b2p.wasm and a kit per arena of tools/online/arenas.txt)")
     a = p.parse_args(argv)
     if not a.name or any(c not in 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_' for c in a.name):
         p.error('--name must contain only letters, digits, - and _')
@@ -229,6 +275,9 @@ def execute(a):
         stage('extract ' + game, lambda g=game, i=image, t=target: extract(g, i, t, None if a.no_cache else cache_dir))
     env.update(recipe.env(rec, str(out), dev=False))
     stage('everything', lambda: run(['story/mods/what-the-island-forgot/build.sh'], env))
+    if not a.no_online_kits:
+        stage('online kits', lambda: online_kits(a, out, tree, None if a.no_cache else cache_dir))
+        stage('online previews', lambda: online_previews(a))
     report = dict(seconds=round(time.monotonic()-start, 3), stages=times, test_build=bool(a.lang),
                   cache=not a.no_cache, image_sha1=sha1(Path(str(out)+'.bin')))
     (ROOT / 'build' / (a.name + '-timings.json')).write_text(json.dumps(report, indent=2)+'\n')

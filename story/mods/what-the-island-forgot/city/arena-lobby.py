@@ -24,6 +24,13 @@ myotismon208 = lobby208.npc(Species.Myotismon, at=(950, -1000), behaves_like=gre
 # (x 800..1500, z -800..-100) leaves every entry, the desk, the stairs' step tiles, the doors and the open floor down the
 # middle clear.
 myotismon223 = lobby223.npc(Species.Myotismon, at=(1150, -450), behaves_like=greymon223, when=root2 and clock.hour >= 20 and challenger != CH_MYOTISMON)
+# Hagurumon runs the online link (docs/handoff/online-battles-plan.md 2.9), on both screens: the smallest model (5 bones). On
+# 223 it stands by day only: Myotismon keeps 223 at night, and the heap holds one of them (194 KB needed with both, 192 KB
+# free). It stands in the west bay between entries 0 and 3, the same point on both floors (a reach flood from every entry
+# keeps every entry, the desk and the stairs reachable with its box there).
+online208 = lobby208.npc(Species.Hagurumon, at=(-650, 650), behaves_like=greymon208)
+online223 = lobby223.npc(Species.Hagurumon, at=(-650, 650), behaves_like=greymon223,
+                         when=clock.hour < 20)
 
 
 @kotemon208.on_talk
@@ -53,3 +60,16 @@ def talk():
 @myotismon223.on_talk
 def talk():
     myotismon_talks()
+
+
+# The online link: the menu lives in the library script 203 (city/online-link.py); script 168 has no room for it.
+@online208.on_talk
+def talk():
+    pstat(240).set(0x80)      # the library's guard: the link's status first
+    jump_to_script(203, 1)
+
+
+@online223.on_talk
+def talk():
+    pstat(240).set(0x80)
+    jump_to_script(203, 2)

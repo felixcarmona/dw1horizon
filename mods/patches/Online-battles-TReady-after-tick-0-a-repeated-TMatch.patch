@@ -1,0 +1,170 @@
+From 85728c418f75b5c4ebaf31b20ebf1d44213d7af4 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Wed, 2 Dec 2026 06:04:59 +0000
+Subject: [PATCH] Online battles: TReady after tick 0, a repeated TMatchStart
+ dropped, the referee's entry points in the module build
+
+---
+ src/btl/battle_main.c | 79 +++++++++++++++++++++++++++++++++++++++++--
+ 1 file changed, 77 insertions(+), 2 deletions(-)
+
+diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
+index ccc2ba1..45fbda2 100644
+--- a/src/btl/battle_main.c
++++ b/src/btl/battle_main.c
+@@ -334,7 +334,9 @@ int8_t BTL_COMMAND_MENU_CLOSED_FRAMES = -1;
+  * tick the game writes the canonical state image (docs/handoff/online-battles-plan.md) to extra RAM and sends THash
+  * (its FNV-1a). A KO, the match's tick limit (the higher HP share wins), a TResult or 10 s without the host link end
+  * the fight: TEnd tells the host who won, and the fight leaves as a flight would (no rewards, no death), with both
+- * Digimon's stats restored. Overlay code and bss and extra RAM only: no heap. */
++ * Digimon's stats restored. TReady follows tick 0's hash (the server closes no tick before both games are set up);
++ * a TMatchStart with the last fight's seed (sent again on a reconnect) never arms another fight. The referee runs
++ * this same code built to WebAssembly (BTL_onlineRef*, below). Overlay code and bss and extra RAM only: no heap. */
+ #include <dw/online.h>
+ extern int32_t MOD_COLD_CACHE_TYPE;
+ int rand(void);
+@@ -351,6 +353,8 @@ void initializeCloudFXData(void);
+ #define OL_MATCH_LEN 101      /* TMatchStart, version 2 */
+ #define OL_FIGHTER_REC 40     /* one fighter in it, from byte 21 */
+ #define OL_KO_TICKS 60	      /* after a KO the fight runs this many ticks more (the faint plays) */
++#define OL_READY 10	      /* game -> host: set up and tick 0 hashed; the server closes no tick before every game is */
++#define OL_LAST ((volatile uint32_t *)0x80708040) /* the last match taken: OQ_MAGIC, its seed (a repeat is dropped) */
+ #define OL_IMAGE ((uint8_t *)0x80710000) /* the canonical state of the last 64 ticks, 0x800 bytes each */
+ #define OL_KEEP ((Stats *)0x80708000)    /* both fighters' stats from before the fight */
+ 
+@@ -365,6 +369,10 @@ static struct {
+ 	int16_t discipline, lateFrom;
+ 	int32_t difficulty;
+ } BTL_OL;
++#ifdef __wasm__
++/* the referee (BTL_onlineRef*, below): set while main's sparkles run, which draw from the drawing stream */
++int32_t BTL_olDeco;
++#endif
+ 
+ static void BTL_olPut32(uint8_t *p, uint32_t v)
+ {
+@@ -444,10 +452,14 @@ static DigimonEntity *BTL_olFighter(int32_t i)
+  * client draws never moves the fight's */
+ static int BTL_olRand(void)
+ {
++#ifdef __wasm__
++	uint32_t *s = BTL_OL.render || BTL_olDeco ? &BTL_OL.deco : &BTL_OL.rng;
++#else
+ 	uint32_t from = (uint32_t)__builtin_return_address(0) - (uint32_t)renderEntityParticleFX;
+ 	uint32_t *s = BTL_OL.render || from < (uint32_t)initializeCloudFXData - (uint32_t)renderEntityParticleFX
+ 	                  ? &BTL_OL.deco
+ 	                  : &BTL_OL.rng;
++#endif
+ 
+ 	*s = *s * 0x41C64E6D + 0x3039;
+ 	return (*s >> 16) & 0x7FFF;
+@@ -476,6 +488,9 @@ static int32_t BTL_olArea(Entity *entity, VECTOR *from, int32_t w, int32_t h)
+ /* main's code at 'at' jumps to 'to' (two words: j, nop) until BTL_olUnhook */
+ static void BTL_olHook(uint32_t *at, void *to, uint32_t *save)
+ {
++#ifdef __wasm__
++	return; /* the referee's rand and combat area ask BTL_onlineRefHooked */
++#endif
+ 	save[0] = at[0];
+ 	save[1] = at[1];
+ 	at[0] = 0x08000000 | (((uint32_t)to >> 2) & 0x03FFFFFF);
+@@ -484,6 +499,9 @@ static void BTL_olHook(uint32_t *at, void *to, uint32_t *save)
+ 
+ static void BTL_olUnhook(uint32_t *at, uint32_t *save)
+ {
++#ifdef __wasm__
++	return;
++#endif
+ 	at[0] = save[0];
+ 	at[1] = save[1];
+ }
+@@ -549,7 +567,9 @@ static void BTL_onlineStart(void)
+ 	if (MOD_COLD_CACHE_TYPE < 0 || mb->magic != OQ_MAGIC || mb->version != OQ_VERSION || !(mb->flags & OQ_HOST_LINK) || ENEMY_COUNT != 1) return;
+ 	for (;;) {
+ 		if ((n = BTL_olPop(f)) == -1) return;
+-		if (n >= OL_MATCH_LEN && f[0] == 1 && f[1] == OL_MATCH_START && f[5] == 2) break;
++		if (n >= OL_MATCH_LEN && f[0] == 1 && f[1] == OL_MATCH_START && f[5] == 2 &&
++		    !(OL_LAST[0] == OQ_MAGIC && OL_LAST[1] == BTL_olGet32(f + 7)))
++			break;
+ 	}
+ 	if (BTL_olGet16(f + 15) != CURRENT_SCREEN) return;
+ 	for (i = 0; i < 2; i++) {
+@@ -605,6 +625,8 @@ static void BTL_onlineStart(void)
+ 	BTL_OL.pad[0] = BTL_OL.pad[1] = 0;
+ 	BTL_OL.local = 0xFFFFFFFF;
+ 	BTL_OL.active = BTL_OL.restore = 1;
++	OL_LAST[0] = OQ_MAGIC;
++	OL_LAST[1] = BTL_olGet32(f + 7);
+ 	mb->flags |= OQ_GAME_ONLINE;
+ }
+ 
+@@ -653,6 +675,7 @@ static void BTL_onlineBegin(void)
+ 	FlushCache();
+ 	BTL_OL.hooked = 1;
+ 	BTL_onlineHash(0);
++	BTL_olSend(OL_READY, 0, 0, 4);
+ }
+ 
+ static void BTL_onlineDecide(uint32_t tick, uint32_t winner, uint32_t reason, uint32_t endTick)
+@@ -780,6 +803,58 @@ static void BTL_onlineControl(DigimonEntity *d, FighterData *fighter, int16_t i)
+ 	}
+ }
+ 
++#ifdef __wasm__
++/* The referee (server/online/referee) is this code built to WebAssembly (tools/online/wasm_triage), started from the
++ * memory of a game at tick 0 of an online fight. One tick of BTL_battleMain's online loop is BTL_onlineRefBefore
++ * (the tick's pads, as BTL_onlineWaitTick takes them), the loop's body, then BTL_onlineRefAfter (the hash and the
++ * judge); the image, the hash, TEnd and the decision are this file's own code. */
++int32_t BTL_onlineRefBefore(uint32_t pad0, uint32_t pad1)
++{
++	if (!BTL_OL.active || (BTL_OL.decided && BTL_OL.tick > BTL_OL.endTick)) return 0;
++	BTL_OL.pad[0] = pad0;
++	BTL_OL.pad[1] = pad1;
++	ENTITY_TABLE[0]->isOnScreen = 0;
++	return 1;
++}
++
++void BTL_onlineRefAfter(void)
++{
++	BTL_onlineHash(BTL_OL.tick);
++	BTL_onlineJudge(BTL_OL.tick++);
++}
++
++/* the loop is over (BTL_battleMain's own test): -1 while it runs, else winner << 8 | reason */
++int32_t BTL_onlineRefResult(void)
++{
++	if (!(BTL_OL.decided && BTL_OL.tick > BTL_OL.endTick)) return -1;
++	return (BTL_OL.winner << 8) | BTL_OL.reason;
++}
++
++/* a match on a start state taken from another: its seed and tick limit, then tick 0 hashed again (THash 0) */
++void BTL_onlineRefSeed(uint32_t seed, uint32_t limit)
++{
++	BTL_OL.rng = seed;
++	BTL_OL.deco = seed ^ 0x9E3779B9;
++	BTL_OL.limit = limit;
++	BTL_onlineHash(0);
++}
++
++int32_t BTL_onlineRefHooked(void) { return BTL_OL.hooked; }
++int BTL_onlineRefRand(void) { return BTL_olRand(); }
++int32_t BTL_onlineRefArea(Entity *entity, VECTOR *from, int32_t w, int32_t h) { return BTL_olArea(entity, from, w, h); }
++
++/* main's sparkles (efe.c; the PlayStation routes them by return address) */
++int BTL_onlineDecoRand(void)
++{
++	int r;
++
++	BTL_olDeco++;
++	r = BTL_OL.hooked ? BTL_olRand() : rand();
++	BTL_olDeco--;
++	return r;
++}
++#endif
++
+ void BTL_tickPartnerAI(void)
+ {
+ 	int32_t i;
+-- 
+2.55.0
+

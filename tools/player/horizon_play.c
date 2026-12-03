@@ -2,7 +2,8 @@
  * (8 MB RAM, CPU at 250 %, GPU upscaling, the free OpenBIOS), in a window or full screen, pad, keyboard or touch, no emulator menus.
  * docs/player.md describes the bundle and the controls.
  *
- *   horizon-play [--fullscreen] [--scale N] [--core PATH] [--system DIR] [--saves DIR] DISC.cue
+ *   horizon-play [--fullscreen] [--scale N] [--core PATH] [--system DIR] [--saves DIR]
+ *                [--online URL [--online-room new|CODE] [--online-arena NAME] [--online-ca FILE] [--online-previews DIR]] DISC.cue
  *
  * SDL2 and OpenGL (desktop 3.3 core, or OpenGL ES 3 on Android). MIT, like the rest of Horizon's code; the core it
  * loads is GPL-3 and ships as its own library next to this program.
@@ -37,6 +38,9 @@
 #include "zipw.h"
 #include "diag.h"
 #include "update.h"   /* the quick saves use its file helpers on every platform */
+#include "online_net.h"
+#include "online_ws.h"
+#include "online_arenas.h"
 #include <time.h>
 #ifdef __ANDROID__
 #include <jni.h>
@@ -151,6 +155,22 @@ static SDL_Window *window;
 static SDL_GLContext glctx;
 static SDL_AudioDeviceID audio_dev;
 static char system_dir[1100], save_dir[1100];
+/* ONLINE BATTLES (docs/player.md, "Online"): off unless --online URL or online=URL in options.txt ("default": the
+ * server this build was made for, HORIZON_ONLINE_URL). Then the network thread runs and the game's mailbox at
+ * 0x80700000 is pumped every console frame (online_net.h). */
+static OnNet *online;
+static char online_url[512], online_room[16], online_ca[1100], online_arena_name[32];
+static int online_arena_pick = -1;   /* --online-arena NAME found in online_arenas.h, else -1 */
+static char online_previews[1024];    /* --online-previews DIR: the map menu's pictures (online_preview_draw) */
+static int preview_screen = -1;       /* the screen whose picture quick-save thumbnail slot 7 holds now, -1 none */
+static void online_log(const char *line) { SDL_Log("%s", line); }   /* (SDL_Log is safe from another thread) */
+static void online_option(const char *k, const char *v) {
+  if (!strcmp(k, "online")) snprintf(online_url, sizeof online_url, "%s", v);
+  else if (!strcmp(k, "online_room")) snprintf(online_room, sizeof online_room, "%s", v);
+  else if (!strcmp(k, "online_ca")) snprintf(online_ca, sizeof online_ca, "%s", v);
+  else if (!strcmp(k, "online_arena")) snprintf(online_arena_name, sizeof online_arena_name, "%s", v);
+  else if (!strcmp(k, "online_previews")) snprintf(online_previews, sizeof online_previews, "%s", v);
+}
 static struct retro_hw_render_callback hw;
 static bool hw_requested;
 static unsigned pixel_format = RETRO_PIXEL_FORMAT_0RGB1555;
@@ -451,6 +471,7 @@ static bool picture_lit(void) {
 }
 
 static void save_screenshot(const char *path);
+static void online_preview_draw(int ww, int wh);
 static bool booting;   /* the black start, run as fast as the machine goes: its sound and its pictures are dropped */
 
 static void present(bool last) {
@@ -476,6 +497,7 @@ static void present(bool last) {
     if (!checked++) { GLenum e = gl.GetError(); if (e) SDL_Log("first frame: GL error 0x%x", e); }
   }
   overlay_draw(ww, wh);
+  online_preview_draw(ww, wh);
   if (last && screenshot_path) save_screenshot(screenshot_path);
   if (qs_shot[0]) { save_screenshot(qs_shot); qs_shot[0] = 0; }
   SDL_GL_SwapWindow(window);
@@ -1353,9 +1375,22 @@ static void qs_core_id(char *out, size_t n) {
   snprintf(out, n, "%s-W%d-S%u", qs_core_hash, wide_width, core.serialize_size ? (unsigned)core.serialize_size() : 0u);
 }
 
+/* the game says an online fight is running: no quick saves or loads then (a state from the middle of a lockstep fight
+ * cannot be played on, and loading one would put the mailbox back in time) */
+static bool online_in_fight(void) {
+  if (!online) return false;
+  OnlineMailbox *mb = oq_at(core.get_memory_data(RETRO_MEMORY_SYSTEM_RAM), core.get_memory_size(RETRO_MEMORY_SYSTEM_RAM));
+  return mb && oq_header_ok(mb) && (mb->flags & OQ_GAME_ONLINE);
+}
+/* after a reset or a state load the mailbox in RAM is stale: a fresh header (only with online on: the RAM is the
+ * game's otherwise) */
+static void online_mailbox_reset(void) {
+  if (online) on_mailbox_reset(core.get_memory_data(RETRO_MEMORY_SYSTEM_RAM), core.get_memory_size(RETRO_MEMORY_SYSTEM_RAM));
+}
+
 static bool qs_allowed(void) {
   return core.serialize && core.serialize_size && core.unserialize && game_started && !booting && !restart_asked
-         && !updated_unloaded;
+         && !updated_unloaded && !online_in_fight();
 }
 
 /* the picture the core last drew, shrunk to a thumbnail in its shape (RGB); false when there is none */
@@ -1398,6 +1433,7 @@ static bool qs_capture(uint8_t *rgb, int *tw, int *th) {
 /* the slots as the menu and the thumbnails show them */
 static void qs_refresh_menu(void) {
   static uint8_t rgb[QS_THUMB_MAX_W * QS_THUMB_MAX_H * 3];
+  preview_screen = -1;   /* slot 7 is the quick save's again */
   char cid[64]; qs_core_id(cid, sizeof cid);
   for (int i = 0; i < QS_SLOTS; i++) {
     QsInfo in; qs_info(i, &in);
@@ -1657,7 +1693,64 @@ static void qs_roll_tick(void) {
   mb[2] = 0; mb[1] = 1; qs_roll_pending = true; qs_roll_since = 0;
 }
 
-static void core_step(void) { qs_apply_hold(); core.run(); core_frames++; qs_roll_tick(); }
+/* the fight the game's room menu starts: --online-arena's, else the first arena on the room's map (the lobby block's map;
+ * none: the Native Forest, screen 0) whose first fighter is the partner the game named with its last room command (the
+ * lobby block's partner), else the first arena on that map, else the first */
+static const uint8_t *lobby_arena(uint8_t *r, size_t rn) {
+  if (online_arena_pick >= 0) return online_arenas[online_arena_pick].bytes;
+  OnlineMailbox *mb = oq_at(r, rn);
+  const OnlineLobby *l = mb ? oq_lobby(mb) : NULL;
+  int ok = l && l->magic == OQ_LOBBY_MAGIC, species = ok ? l->partner : -1, first = -1;
+  int screen = ok && l->map ? l->map - 1 : 0;   /* the room's map (the game's map menu), else the Native Forest */
+  for (int i = 0; i < ONLINE_ARENAS; i++) {
+    const uint8_t *b = online_arenas[i].bytes;
+    if ((b[0] << 8 | b[1]) != screen) continue;
+    if (first < 0) first = i;
+    if ((b[6] << 8 | b[7]) == species) return b;
+  }
+  return online_arenas[first >= 0 ? first : 0].bytes;
+}
+
+/* the online map menu's preview: while the game's map list is open (the lobby block's view: the cursor's screen + 1), the
+ * picture DIR/screen-NNN.bmp of --online-previews DIR (tools/online/previews.py makes them from the disc at build time)
+ * is drawn in the top right corner, through quick-save thumbnail slot 7 (qs_refresh_menu sets every slot again when the
+ * quick-save menu opens). The game itself draws only the names: a picture would not fit its memory. */
+static void online_preview_draw(int ww, int wh) {
+  if (!online || !online_previews[0] || menu_open) return;
+  size_t rn; uint8_t *r = qs_ram_ptr(&rn);
+  OnlineMailbox *mb = r ? oq_at(r, rn) : NULL;
+  const OnlineLobby *l = mb && oq_header_ok(mb) ? oq_lobby(mb) : NULL;
+  int view = l && l->magic == OQ_LOBBY_MAGIC ? l->view : 0;
+  if (view <= 0 || view > 256) return;
+  if (view - 1 != preview_screen) {
+    static uint8_t rgb[256 * 192 * 3];
+    char p[1100]; snprintf(p, sizeof p, "%s/screen-%03d.bmp", online_previews, view - 1);
+    SDL_Surface *s = SDL_LoadBMP(p), *c = s ? SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_RGB24, 0) : NULL;
+    preview_screen = view - 1;
+    if (c && c->w <= 256 && c->h <= 192 && !SDL_LockSurface(c)) {
+      for (int y = 0; y < c->h; y++) memcpy(rgb + (size_t)y * c->w * 3, (const uint8_t *)c->pixels + (size_t)y * c->pitch, (size_t)c->w * 3);
+      SDL_UnlockSurface(c);
+      overlay_set_thumb(7, rgb, c->w, c->h);
+    } else {
+      SDL_Log("online: no map preview %s", p);
+      overlay_set_thumb(7, NULL, 0, 0);
+    }
+    SDL_FreeSurface(c); SDL_FreeSurface(s);
+  }
+  if (!overlay_has_thumb(7)) return;
+  float bw = ww * 0.3f, bh = bw * 0.75f, cx = ww - bw / 2 - ww * 0.03f, cy = wh * 0.05f + bh / 2;
+  overlay_quad(I_WHITE, cx, cy, bw + 6, bh + 6, 0, 0.7f);   /* a dark frame */
+  overlay_thumb(7, cx, cy, bw, bh, 1, 1);
+}
+
+static void core_step(void) {
+  qs_apply_hold(); core.run(); core_frames++; qs_roll_tick();
+  if (online) {
+    size_t rn; uint8_t *r = qs_ram_ptr(&rn);
+    on_frame(online, r, rn);
+    on_lobby(online, r, rn, lobby_arena(r, rn));
+  }
+}
 
 /* the snapshot back in the machine, the memory card left as it is now */
 static bool qs_restore(const void *buf, size_t n) {
@@ -1727,6 +1820,7 @@ static int qs_do_load(int slot) {
   if (qs_read_state(slot, &buf, &n) != QS_OK) return QR_LOAD_FAILED;
   bool ok = qs_restore(buf, n);
   free(buf);
+  if (ok) online_mailbox_reset();
   qs_roll_pending = false;
   SDL_Log("quick save: slot %d %s", slot + 1, ok ? "loaded" : "FAILED to load");
   return ok ? QR_LOADED : QR_LOAD_FAILED;
@@ -1766,6 +1860,19 @@ static void qs_script_tick(int frame) {
     }
     else if (!strcmp(op, "mailbox")) { uint32_t *mb = qs_mailbox(); SDL_Log("script: mailbox %s at %08x save image %08x, rolling copy %s, words %u %u, pending %d wait %u since %u", mb ? "found" : "NOT found", mb ? 0x80000000u + qs_mb_off : 0, mb ? mb[3] : 0, qs_last_blob_ok ? "yes" : "no", mb ? mb[1] : 0, mb ? mb[2] : 0, qs_roll_pending, qs_roll_wait, qs_roll_since); }
     else if (!strcmp(op, "shot")) snprintf(qs_shot, sizeof qs_shot, "%s", arg);
+    else if (!strcmp(op, "until") && online) {   /* members=N, phase=N (ON_), results=N or code: waits (60 s at most) */
+      char key[16] = ""; int want = 0; sscanf(arg, "%15[a-z]=%d", key, &want);
+      Uint32 t0 = SDL_GetTicks(); OnStatus st;
+      for (;;) {
+        on_status(online, &st);
+        int have = !strcmp(key, "members") ? st.members : !strcmp(key, "phase") ? st.phase : !strcmp(key, "results") ? st.results : -1;
+        if (!strcmp(key, "code") ? st.code[0] != 0 : have >= want) break;
+        if (SDL_GetTicks() - t0 > 60000) { SDL_Log("script: until %s: not reached", arg); break; }
+        SDL_Delay(20);
+      }
+      SDL_Log("script: until %s after %u ms", arg, SDL_GetTicks() - t0);
+    }
+    else if (!strcmp(op, "sleep")) SDL_Delay((Uint32)atoi(arg));   /* (tests: lets another player's script go on) */
   }
 }
 
@@ -1893,6 +2000,11 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--core") && i + 1 < argc) core_path = argv[++i];
     else if (!strcmp(argv[i], "--system") && i + 1 < argc) sys = argv[++i];
     else if (!strcmp(argv[i], "--saves") && i + 1 < argc) saves = argv[++i];
+    else if (!strcmp(argv[i], "--online") && i + 1 < argc) online_option("online", argv[++i]);
+    else if (!strcmp(argv[i], "--online-room") && i + 1 < argc) online_option("online_room", argv[++i]);
+    else if (!strcmp(argv[i], "--online-ca") && i + 1 < argc) online_option("online_ca", argv[++i]);
+    else if (!strcmp(argv[i], "--online-arena") && i + 1 < argc) online_option("online_arena", argv[++i]);
+    else if (!strcmp(argv[i], "--online-previews") && i + 1 < argc) online_option("online_previews", argv[++i]);
     else if (!strcmp(argv[i], "--screenshot") && i + 1 < argc) screenshot_path = argv[++i];
     else if (!strcmp(argv[i], "--frames") && i + 1 < argc) run_frames = atoi(argv[++i]);
     else if (!strcmp(argv[i], "--press") && i + 1 < argc) press_script = argv[++i];
@@ -1958,7 +2070,11 @@ int main(int argc, char **argv) {
     while (f && fgets(line, sizeof line, f)) {
       line[strcspn(line, "\r\n")] = 0;
       char *eq = strchr(line, '=');
-      if (eq && line[0] != '#') { *eq = 0; set_option(SDL_strdup(line), SDL_strdup(eq + 1)); }
+      if (eq && line[0] != '#') {
+        *eq = 0;
+        if (!strncmp(line, "online", 6)) { if (strcmp(line, "online") || !online_url[0]) online_option(line, eq + 1); }   /* (--online wins) */
+        else set_option(SDL_strdup(line), SDL_strdup(eq + 1));
+      }
     }
     if (f) fclose(f);
   }
@@ -2137,6 +2253,32 @@ int main(int argc, char **argv) {
   }
   snprintf(resume_path, sizeof resume_path, "%s/resume.state", save_dir);
   bool resumed = resume_load();   /* (after the context: the snapshot's video memory goes into it) */
+  if (!strcmp(online_url, "default")) {
+#ifdef HORIZON_ONLINE_URL
+    snprintf(online_url, sizeof online_url, "%s", HORIZON_ONLINE_URL);
+#else
+    SDL_Log("online: this build has no server of its own; give one with --online URL");
+    online_url[0] = 0;
+#endif
+  }
+  if (online_url[0]) {
+    OnConfig oc = {0};
+    oc.url = online_url; oc.version = HORIZON_VERSION; oc.ca_file = online_ca[0] ? online_ca : NULL;
+    oc.room = online_room[0] ? online_room : NULL; oc.log = online_log;
+    if (online_arena_name[0]) {
+      online_arena_pick = online_arena_find(online_arena_name);
+      if (online_arena_pick < 0) SDL_Log("online: no arena %s; the forest arena of the partner is used", online_arena_name);
+    }
+    oc.arena = online_arena_pick >= 0 ? online_arenas[online_arena_pick].bytes : NULL;   /* --online-room new starts this fight */
+    if (on_load_key(save_dir, oc.key)) SDL_Log("online: the install key could not be kept in the data folder; online is off");
+    else if (!strncmp(online_url, "wss:", 4) && !ows_has_tls()) SDL_Log("online: this build has no TLS for %s; online is off", online_url);
+    else {
+      online = on_start(&oc);
+      SDL_Log("online: %s (room: %s)", online ? online_url : "the network thread could not start", online_room[0] ? online_room : "none");
+    }
+    memset(oc.key, 0, sizeof oc.key);
+    online_mailbox_reset();   /* (a resumed snapshot brought back an old one) */
+  }
 
   SDL_AudioSpec want = {0}, got;
   want.freq = av.timing.sample_rate > 0 ? (int)av.timing.sample_rate : 44100;
@@ -2317,6 +2459,7 @@ int main(int argc, char **argv) {
       restart_asked = false;
       resume_drop();
       core.reset();
+      online_mailbox_reset();
       booting = fast_start; boot_frame = frame; boot_ms = SDL_GetTicks();
       if (booting) SDL_GL_SetSwapInterval(0);
     }
@@ -2341,6 +2484,16 @@ int main(int argc, char **argv) {
       if (newver_poll(&newver, SDL_GetTicks(), !booting, !menu_open && remap_step < 0 && frame % 120 == 0, tag, sizeof tag)) {
         overlay_set_new_version(tag); SDL_Log("a newer release: %s", tag); menu_show_update();
       }
+    }
+    if (online && frame % 20 == 3) {   /* online: tell the player what the server's answers mean (version, closed, unreachable) */
+      static int shown_kind, shown_key; OnStatus ost; char nt[160]; int nkey;
+      on_status(online, &ost);
+      int nk = on_notice(&ost, nt, sizeof nt, &nkey);
+      if (nk && (nk != shown_kind || nkey != shown_key)) {
+        overlay_set_notice(nt, SDL_GetTicks() + 15000); SDL_Log("online notice: %s", nt);
+      }
+      if (!nk && shown_kind) overlay_set_notice("", 0);
+      shown_kind = nk; shown_key = nkey;
     }
     if (frame == suspend_at) { resume_save(); paused = true; break; }   /* (tests: as if Android ended the app in the background) */
     if (frame % 60 == 0) card_save();
@@ -2445,6 +2598,7 @@ int main(int argc, char **argv) {
     if (!paused) resume_drop();   /* QUIT; an end while in the background (Android closing the app) keeps it */
     core.unload_game();
   }
+  on_stop(online); online = NULL;
   core.deinit();
   if (audio_dev) SDL_CloseAudioDevice(audio_dev);
   SDL_GL_DeleteContext(glctx);

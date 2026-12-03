@@ -205,6 +205,9 @@ def main():
     sdl = find(os.path.join(host_build, '_deps'), {'LICENSE.txt'})
     shutil.copy2(sdl, os.path.join(lic, 'SDL2-zlib.txt'))
     shutil.copy2(os.path.join(host_build, '_deps', 'zstd-src', 'LICENSE'), os.path.join(lic, 'zstd-BSD.txt'))
+    mbed = os.path.join(host_build, '_deps', 'mbedtls-src', 'LICENSE')   # (online battles' TLS; absent when built without)
+    if os.path.exists(mbed):
+        shutil.copy2(mbed, os.path.join(lic, 'mbedTLS-Apache-2.0.txt'))
     shutil.copy2(os.path.join(REPO, 'LICENSE'), os.path.join(lic, 'Horizon-MIT.txt'))
     print(f'Horizon Play ({platform.system()} {platform.machine()}): {out}')
 

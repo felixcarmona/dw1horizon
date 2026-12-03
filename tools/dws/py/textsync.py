@@ -33,7 +33,7 @@ def mod_sources(mod, mods=None):
     if not found and os.path.exists(toml):
         from ..minitoml import load_toml
         for g in load_toml(toml).get('sources', []):
-            found += sorted(glob.glob(os.path.join(d, g), recursive=True))
+            found += sorted(f for f in glob.glob(os.path.join(d, g), recursive=True) if f.endswith('.py'))   # (not the .dws copies)
     return found
 
 

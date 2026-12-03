@@ -1,0 +1,198 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 3 Dec 2026 10:49:45 +0000
+Subject: [PATCH] Online lobby: the keyboard shows every key, the digits in
+ yellow; the map names start at the left edge
+
+---
+ src/dget/dget.c | 83 +++++++++++++++++++++++++++++--------------------
+ 1 file changed, 50 insertions(+), 33 deletions(-)
+
+diff --git a/src/dget/dget.c b/src/dget/dget.c
+index 55825d45..16541bd9 100644
+--- a/src/dget/dget.c
++++ b/src/dget/dget.c
+@@ -767,7 +767,6 @@ enum { OL_OP_STATUS, OL_OP_CREATE, OL_OP_JOIN, OL_OP_START, OL_OP_LEAVE, OL_OP_W
+ enum { OLS_OFF, OLS_UNLINKED, OLS_NO_ROOM, OLS_WAITING, OLS_FULL_OWNER, OLS_FULL_GUEST, OLS_MATCH, OLS_WON, OLS_LOST,
+        OLS_DRAW, OLS_ERROR, OLS_CANCELLED };
+ enum { OL_ST_SEND = 10, OL_ST_ENTRY = 20, OL_ST_ROOM = 30, OL_ST_CLOSE = 40, OL_ST_MAPS = 50 };
+-static const char OL_ALPHABET[] = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; /* the server's (hub.go codeAlphabet) */
+ /*
+  * The maps a room can be made on (OL_OP_CREATE's list, named by the game's own area captions, MAP_NAME_PTR, so in every
+  * language): the screens whose wild Digimon the referee package holds kits for (tools/online/arenas.txt) and that a
+@@ -786,6 +785,15 @@ static const uint8_t OL_ARENA[2][OL_MAP_COUNT] = {
+ #define OL_WILD OL_ARENA[1]
+ extern char *MAP_NAME_PTR[];
+ #define OL_MAP_NAME(screen) MAP_NAME_PTR[MAP_ENTRIES[screen].loadingName]
++
++/* a map caption without its leading padding (the US captions are centred with
++   spaces), so the names start at the box's left edge like a menu list */
++static char *olMapName(int32_t screen)
++{
++	char *p = OL_MAP_NAME(screen);
++	while (*p == ' ') p++;
++	return p;
++}
+ #define OL_LIST_ROWS (OL_MAP_COUNT + 1)
+ 
+ /* the place of a screen in OL_MAPS (none or another: the first) */
+@@ -819,14 +827,20 @@ static int32_t olState(void)
+ 
+ /*
+  * The code entry is a keyboard grid as the name keyboard's (that one lives in SHOP, whose slot DGET holds here, so it is
+- * drawn again with the same calls): the typed code above, the alphabet's 23 letters and 8 digits in rows of eight, the
+- * fourth row's last cell deletes (the mod font's «), and OK under them (grey until all five are in). A cell's number
+- * (g_cursor, 0-31; 32 + column is the OK row) is its letter's place in the alphabet, the delete cell (23) apart; the
+- * letters typed so far are g_code[0..g_from) during the entry. The grid's glyphs are drawn into the box's five rows once
+- * (g_timer, while the entry runs), the code row every frame; a box of two rows is the room's code.
++ * drawn again with the same calls): the typed code above, then every key in rows of ten, A-J, K-T, U-Z and the delete
++ * cell (the mod font's «), 0-9, and OK under them (grey until all five are in). The digits are drawn yellow (text
++ * colour 4, the speaker names' yellow), in the grid, the typed code and the room box, so they read apart from the
++ * letters. A cell's number (g_cursor) is row * 10 + column (40 + column is the OK row; the third row has 7 cells); the characters typed so far are g_code[0..g_from)
++ * during the entry, as typed (the server's codes use only 31 of them, hub.go codeAlphabet: another code finds no room).
++ * The grid's glyphs are drawn into the box's five rows once (g_timer, while the entry runs), the code row every frame; a
++ * box of two rows is the room's code.
+  */
+-#define OL_KEY_DEL 23
+-#define OL_KEY_OK 32
++#define OL_KEY_DEL 26
++#define OL_KEY_OK 40
++#define OL_KEY_COLS 10
++#define OL_DIGIT_COLOR 4
++#define OL_KEY_CHAR(k) ((k) < OL_KEY_DEL ? 'A' + (k) : '0' + (k) - 30)
++#define OL_CHAR_COLOR(ch) ((ch) >= '0' && (ch) <= '9' ? OL_DIGIT_COLOR : 0)
+ 
+ static void olRenderBox(void)
+ {
+@@ -842,7 +856,7 @@ static void olRenderBox(void)
+ 		if (MOD_RENDER_PASS == 0 && l->g_timer != l->g_cursor + 1) {
+ 			setRECT(&area, 0, uvY + (l->g_timer ? OL_MAP_COUNT * 12 : 0), 240, l->g_timer ? 12 : OL_LIST_ROWS * 12);
+ 			clearTextSubArea(&area);
+-			for (i = 0; !l->g_timer && i < OL_MAP_COUNT; i++) drawString(OL_MAP_NAME(OL_MAPS[i]), 0, uvY + i * 12);
++			for (i = 0; !l->g_timer && i < OL_MAP_COUNT; i++) drawString(olMapName(OL_MAPS[i]), 0, uvY + i * 12);
+ 			olDrawRival(l->g_cursor % OL_MAP_COUNT, uvY + OL_MAP_COUNT * 12);
+ 			l->g_timer = l->g_cursor + 1;
+ 		}
+@@ -855,7 +869,7 @@ static void olRenderBox(void)
+ 			setRECT(&area, 0, uvY, 240, 36);
+ 			clearTextSubArea(&area);
+ 			if (l->map) {
+-				drawString(OL_MAP_NAME(l->map - 1), 0, uvY + 12);
++				drawString(olMapName(l->map - 1), 0, uvY + 12);
+ 				olDrawRival(olMapIndex(l->map), uvY + 24);
+ 			}
+ 			c[1] = 0;
+@@ -870,39 +884,42 @@ static void olRenderBox(void)
+ 			c[0] = '2';
+ 			drawString(c, 112, uvY);
+ 		}
+-		renderString(0, x + 10, y + 4, 124, 0xc, 0, uvY, 5, 1);
++		for (i = 0; i < OL_CODE_LEN; i++) renderString(OL_CHAR_COLOR(l->code[i]), x + 10 + i * 16, y + 4, 16, 0xc, i * 16, uvY, 5, 1);
++		renderString(0, x + 90, y + 4, 44, 0xc, 80, uvY, 5, 1);
+ 		if (l->map) renderString(0, x + 10, y + 18, 176, 24, 0, uvY + 12, 5, 1);
+ 		return;
+ 	}
+ 	if (MOD_RENDER_PASS == 0) {
+-		setRECT(&area, 0, uvY, 128, grid ? 60 : 12);
++		setRECT(&area, 0, uvY, 160, grid ? 60 : 12);
+ 		clearTextSubArea(&area);
+ 		c[1] = 0;
+ 		c[2] = 0;
+ 		for (i = 0; i < OL_CODE_LEN; i++) {
+-			c[0] = i < n ? OL_ALPHABET[l->g_code[i] % 31] : '-';
++			c[0] = i < n ? l->g_code[i] : '-';
+ 			drawString(c, i * 16, uvY);
+ 		}
+ 		drawString("OK", 96, uvY);
+-		for (i = 0; grid && i < 32; i++) {
++		for (i = 0; grid && i < OL_KEY_OK; i++) {
+ 			if (i == OL_KEY_DEL) {
+ 				c[0] = 0xF0;
+ 				c[1] = 0x5B;
+-			} else {
+-				c[0] = OL_ALPHABET[i - (i > OL_KEY_DEL)];
++			} else if (i < OL_KEY_DEL || i >= 30) {
++				c[0] = OL_KEY_CHAR(i);
+ 				c[1] = 0;
+-			}
+-			drawString(c, (i & 7) * 16, uvY + 12 + (i >> 3) * 12);
++			} else continue;
++			drawString(c, (i % OL_KEY_COLS) * 16, uvY + 12 + (i / OL_KEY_COLS) * 12);
+ 		}
+ 		if (SCRIPT_STATE_2 == OL_ST_ENTRY) l->g_timer = 1;
+ 	}
+-	renderString(0, x + 40, y + 5, 76, 12, 0, uvY, 5, 1);
+-	renderHorizontalLine(1, x + 8, y + 20, 132);
+-	for (i = 0; i < 4; i++) renderString(0, x + 12, y + 26 + i * 14, 124, 12, 0, uvY + 12 + i * 12, 5, 1);
+-	renderString(n < OL_CODE_LEN ? 0xd : 0, x + 64, y + 84, 24, 12, 96, uvY, 5, 1);
++	for (i = 0; i < OL_CODE_LEN; i++)
++		renderString(i < n ? OL_CHAR_COLOR(l->g_code[i]) : 0, x + 50 + i * 16, y + 5, 16, 12, i * 16, uvY, 5, 1);
++	renderHorizontalLine(1, x + 8, y + 20, 164);
++	for (i = 0; i < 4; i++)
++		renderString(i == 3 ? OL_DIGIT_COLOR : 0, x + 12, y + 26 + i * 14, 160, 12, 0, uvY + 12 + i * 12, 5, 1);
++	renderString(n < OL_CODE_LEN ? 0xd : 0, x + 78, y + 84, 24, 12, 96, uvY, 5, 1);
+ 	i = l->g_cursor;
+-	if (i >= OL_KEY_OK) renderSelectionCursor(x + 60, y + 83, 23, 14, 5);
+-	else renderSelectionCursor(x + 9 + (i & 7) * 16, y + 25 + (i >> 3) * 14, 15, 14, 5);
++	if (i >= OL_KEY_OK) renderSelectionCursor(x + 74, y + 83, 23, 14, 5);
++	else renderSelectionCursor(x + 9 + (i % OL_KEY_COLS) * 16, y + 25 + (i / OL_KEY_COLS) * 14, 15, 14, 5);
+ }
+ 
+ /* kind: 0 the room (two more rows for its map and rival), 5 the keyboard, OL_LIST_ROWS the map list (its rows of text) */
+@@ -912,7 +929,7 @@ static void olOpenBox(int32_t kind)
+ 	RECT origin;
+ 
+ 	setupBoxOrigin(readPStat(PSTAT_254), &origin);
+-	if (kind == 5) setRECT(&rect, -0x4a, -0x62, 0x94, 0x64);
++	if (kind == 5) setRECT(&rect, -0x5a, -0x62, 0xb4, 0x64);
+ 	else if (kind == OL_LIST_ROWS) setRECT(&rect, -0x9c, -0x62, 0xcc, 0x8e); /* left: Horizon Play's preview is top right */
+ 	else if (kind) setRECT(&rect, -0x62, -0x62, 0xc4, 0x8e);
+ 	else setRECT(&rect, -0x62, -0x62, 0xc4, ONLINE_LOBBY->map ? 0x30 : 0x16);
+@@ -925,7 +942,7 @@ static void olSend(int32_t cmd)
+ 	volatile OnlineLobby *l = ONLINE_LOBBY;
+ 	int32_t i;
+ 
+-	for (i = 0; i < 8; i++) l->cmd_code[i] = cmd == OQ_CMD_JOIN && i < OL_CODE_LEN ? OL_ALPHABET[l->g_code[i] % 31] : 0;
++	for (i = 0; i < 8; i++) l->cmd_code[i] = cmd == OQ_CMD_JOIN && i < OL_CODE_LEN ? l->g_code[i] : 0;
+ 	if (cmd == OQ_CMD_CREATE) { /* the map list's choice */
+ 		l->cmd_code[0] = 'M';
+ 		l->cmd_code[1] = OL_MAPS[l->g_cursor % OL_MAP_COUNT];
+@@ -1002,20 +1019,20 @@ static void onlineLobbyTick(void)
+ 		break;
+ 	case OL_ST_ENTRY: /* the keyboard grid: the d-pad moves (wrapping), confirm types or deletes or sends, cancel deletes */
+ 		if (UI_BOX_DATA[1].state != 1) break;
+-		row = l->g_cursor >> 3;
+-		col = l->g_cursor & 7;
++		row = l->g_cursor / OL_KEY_COLS;
++		col = l->g_cursor % OL_KEY_COLS;
+ 		n = l->g_from;
+ 		key = -1;
+ 		if (isKeyDown(PADLup)) row = (row + 4) % 5;
+ 		else if (isKeyDown(PADLdown)) row = (row + 1) % 5;
+-		else if (row < 4 && isKeyDown(PADLleft)) col = (col + 7) & 7;
+-		else if (row < 4 && isKeyDown(PADLright)) col = (col + 1) & 7;
++		else if (row < 4 && isKeyDown(PADLleft)) col = (col + (row == 2 ? 6 : 9)) % (row == 2 ? 7 : 10);
++		else if (row < 4 && isKeyDown(PADLright)) col = (col + 1) % (row == 2 ? 7 : 10);
+ 		else if (isKeyDown(CONFIRM_BUTTON)) key = row == 4 ? OL_KEY_OK : l->g_cursor;
+ 		else if (isKeyDown(PADstart)) key = OL_KEY_OK;
+ 		else if (isKeyDown(CANCEL_BUTTON)) key = n ? OL_KEY_DEL : 99;
+ 		else break;
+-		if (key < 0) { /* a move */
+-			l->g_cursor = row * 8 + col;
++		if (key < 0) { /* a move (the third row's last cell, delete, is under and over the columns past it) */
++			l->g_cursor = row * OL_KEY_COLS + (row == 2 && col > 6 ? 6 : col);
+ 			playSound(0, 2);
+ 		} else if (key == 99) { /* cancel on an empty code */
+ 			triggerBoxCloseFlag(1);
+@@ -1033,7 +1050,7 @@ static void onlineLobbyTick(void)
+ 			playSound(0, 3);
+ 			SCRIPT_STATE_2 = OL_ST_SEND;
+ 		} else if (key != OL_KEY_DEL && key != OL_KEY_OK && n < OL_CODE_LEN) {
+-			l->g_code[n] = key - (key > OL_KEY_DEL);
++			l->g_code[n] = OL_KEY_CHAR(key);
+ 			l->g_from = n + 1;
+ 			if (n + 1 == OL_CODE_LEN) l->g_cursor = OL_KEY_OK + col; /* all in: to OK, as the name keyboard */
+ 			playSound(0, 3);
+-- 
+2.55.0
+

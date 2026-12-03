@@ -43,6 +43,8 @@ Built from source by `tools/player/build.py` at pinned commits; each part keeps 
 | [SwanStation](https://github.com/libretro/swanstation) libretro core, commit 631f0fb | the emulator: `swanstation_libretro` next to the program | GPL-3.0 |
 | [OpenBIOS](https://github.com/pcsx-redux/nugget) from PCSX-Redux, commit c51f16e | the free PlayStation BIOS, `system/openbios.bin` | MIT |
 | [SDL2](https://github.com/libsdl-org/SDL) 2.32.10 | window, OpenGL, sound, pads; linked into the program | zlib |
+| [Mbed TLS](https://github.com/Mbed-TLS/mbedtls) 3.6.8 | TLS for the online battles (wss://); linked into the program | Apache-2.0 |
+| ISRG Root X1 and X2 | the certificate roots the online connection trusts, in `tools/player/online_roots.h` | public certificates |
 | `libretro.h` | the libretro API header, in `tools/player/` | MIT |
 
 ## Not included on purpose

@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Wed, 2 Dec 2026 18:24:25 +0000
+Subject: [PATCH] Online battles: the state hash leaves out the fighters'
+ entity slots (a game with another Digimon loaded has the wild one in slot 3,
+ the referee's kit in 2)
+
+---
+ src/btl/battle_main.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
+index 3eb18b6..120c8ff 100644
+--- a/src/btl/battle_main.c
++++ b/src/btl/battle_main.c
+@@ -542,6 +542,9 @@ static void BTL_onlineHash(uint32_t tick)
+ 	for (i = 0; i < 4; i++) { /* the HP bars' place on the screen */
+ 		*(uint32_t *)(img + ((uint8_t *)&COMBAT_DATA_PTR->player.unk1[i].pos - (uint8_t *)COMBAT_DATA_PTR)) = 0;
+ 	}
++	/* the fighters' entity slots: where each game's screen put them (a game with another Digimon loaded has the wild
++	 * one in slot 3, the kit in 2); the fight reaches them through the slots, never by number */
++	*(uint32_t *)(img + ((uint8_t *)COMBAT_DATA_PTR->player.entityIds - (uint8_t *)COMBAT_DATA_PTR)) = 0;
+ 	for (i = 0; i < 2; i++) {
+ 		d = BTL_olFighter(i);
+ 		p = BTL_olCopy(p, &d->stats, sizeof(Stats));
+-- 
+2.55.0
+
