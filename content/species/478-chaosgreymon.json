@@ -5,7 +5,7 @@
   "level": "mega",
   "vanilla_as": 26,
   "attribute": "virus",
-  "specialties": ["fire", "dark", "battle"],
+  "specialties": ["dark", "fire", "battle"],
   "techniques": ["Heat Laser", "Inifinity Burn", "Meltdown", "Megaton Punch", "Buster Dive", "Tremar", "Dark Bolt",
                  "Black Gate", "Prominence Beam", "Magma Bomb", "Venom Mist", "Red Inferno",
                  "Abyss Requiem", "War Cry", "Giga Scissor Claw"],
