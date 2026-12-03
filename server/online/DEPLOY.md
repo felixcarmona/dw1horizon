@@ -95,6 +95,35 @@ WantedBy=multi-user.target
 
 `systemctl reload` is not supported; a restart is a stop (with the drain) and a start.
 
+## A single-machine setup (systemd user service + nginx)
+
+How the production instance is run on one Linux box behind a router, with `example.com` standing for the real
+domain (the main domain may be elsewhere, e.g. GitHub Pages: only the subdomain points at the box).
+
+1. **DNS**: an `A` record `online.example.com` for the box's public IP, kept current by the same updater as the
+   box's other names (it looks the record up at the registrar's authoritative name server and edits it when the IP
+   changed; a PPPoE lease can change at any reconnect). Router: forward TCP 80 and 443 to the box.
+2. **Certificate**: its own Let's Encrypt certificate for the subdomain, with the same DNS-01 hooks the other
+   certificates use: `certbot certonly --manual --preferred-challenges dns --manual-auth-hook AUTH
+   --manual-cleanup-hook CLEANUP --key-type ecdsa -d online.example.com`. `certbot.timer` renews it; a deploy hook
+   in `/etc/letsencrypt/renewal-hooks/deploy/` runs `systemctl reload nginx` so the renewed files are read.
+3. **Binary and referee** under the service user's home, not `/tmp`, so they survive a reboot:
+   `go build -o ~/online/bin/online-server ./cmd/online-server`, then
+   `~/online/bin/online-server -install build/NAME-online -referee-dir ~/online/referee` (checks the package and its
+   battle stamp), then restart the service. Update = build the new package, `-install`, restart.
+4. **Service**: `~/.config/systemd/user/online-battles.service`, `Restart=always`, `After=network-online.target`,
+   listening on `127.0.0.1:8300`, `-real-ip-header X-Real-IP`, limits (`-max-conns 400 -max-per-addr 8
+   -max-rooms 200`), kill switch `-maintenance-file ~/online/maintenance` (`touch` it: no new rooms or matches).
+   `systemctl --user enable --now online-battles` and `loginctl enable-linger USER` so it starts at boot with nobody
+   logged in. Add it to the box's health checks if they list user units.
+5. **nginx**: its own server block: port 80 redirects to https; 443 terminates TLS and proxies `/` and `/ws` (both to
+   the server's `/ws`, so `wss://online.example.com/` and `/ws` work) with `Upgrade`/`Connection` headers,
+   `X-Real-IP $remote_addr`, `proxy_read_timeout 300s`, `proxy_buffering off`, `limit_req` (5 r/s, burst 20) and
+   `limit_conn` (12) per address, `client_max_body_size 64k`; `/healthz` is proxied, everything else (so `/metrics`)
+   is a 404. The default access log holds no request bodies. `nginx -t` before `systemctl reload nginx`.
+6. **Check from outside**: `curl https://online.example.com/healthz` prints `ok` (from a machine beyond the router),
+   and a client that connects to `wss://online.example.com/`, makes a room and has a second client join it.
+
 ## Reverse proxy
 
 nginx, TLS ending at the proxy:
