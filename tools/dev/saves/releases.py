@@ -147,6 +147,12 @@ def short(x, n=90):
     return s if len(s) <= n else s[:n - 3] + '...'
 
 
+# A saved name that was renamed on purpose, keeping its number: what an old save holds there is read under the new
+# name. what-the-island-forgot deal_item (the item a trade promised, long gone) became daily_gifts in 2026-12; a stale
+# value there reads as a gift already given on an old day, which a missed day loses (state.py).
+RENAMED = {('what-the-island-forgot', 'vars', 'deal_item'): 'daily_gifts'}
+
+
 def story_rows(rows, rec, locks, read):
     """Each recorded story flag/variable by name: the current lock must give it the same number and `read(kind, n)`
     (the card's or RAM's value at that number) must be the recorded value."""
@@ -158,6 +164,8 @@ def story_rows(rows, rec, locks, read):
                 if lk is None:
                     bad.append(f'{mod}: its save.lock is gone; {name} was {kind[:-1]} {n}'); continue
                 now = lk[kind].get(name)
+                if now is None and (mod, kind, name) in RENAMED:
+                    now = lk[kind].get(RENAMED[(mod, kind, name)])
                 if now is None:
                     bad.append(f'{mod}.{name} ({kind[:-1]} {n}) is no longer in save.lock: a save keeps {val} there and '
                                f'nothing reads it'); continue
