@@ -89,9 +89,14 @@ compute or read something. The sources are `--tree DIR` (a built, patched decomp
 tag: the pinned decomp's `src/`+`include/` with the patch series applied by `git apply` in a temporary folder, plus
 the build-generated `font_compact.h` borrowed from `build/decomp-int`; nothing is checked out) or `--stamp N`.
 
+`tools/release.py --publish` does the release steps above itself when this server is local (`tools/release_online.py`:
+package built if missing, maintenance file, `-install`, `-allow-dev` dropped, `min-version`, restart, this check with
+`--version`; a failure restores `referee.previous`, the unit and the minimum and prints what is left to do by hand;
+`--skip-online-install` opts out; `ONLINE_HOME`, `ONLINE_UNIT`, `ONLINE_SERVICE`, `ONLINE_MAINTENANCE` override paths).
+The list above is what to do by hand otherwise.
+
 Where it runs: `tools/release.py` runs it on the built tree after the disc build (a loud warning, and with
-`--publish` it stops unless the package matches; `--skip-online-check` overrides), and after publishing prints the
-`min-version` command and checks it; `tools/selftest.sh` runs its unit test; the box's health monitor compares the
+`--publish` it stops unless the package matches; `--skip-online-check` overrides), and after publishing updates the server (above); `tools/selftest.sh` runs its unit test; the box's health monitor compares the
 installed manifest with `origin/main`'s sources every pass and alerts on a difference. There is no CI job: it would
 need the player's disc-derived font header, and the installed package lives on one machine.
 

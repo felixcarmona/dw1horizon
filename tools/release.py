@@ -594,16 +594,49 @@ def pipeline(a, r):
             r.cmd(['gh', 'release', 'create', a.tag, archive, *assets, '--verify-tag',
                    '--title', 'Digimon World Horizon ' + info['version'],
                    '--notes-file', a.notes_file])
-        with r.step('Online server: minimum version = this release (after publishing, never before)'):
-            # the server refuses older versions once ~/online/min-version says so (read again, no restart); and
-            # -allow-dev leaves its unit (server/online/DEPLOY.md, "At each release")
-            print(f'NOW: echo {info["version"]} > ~/online/min-version   (then drop -allow-dev from the unit)', flush=True)
+        online_error = None
+        with r.step('Online server: package, minimum version and restart for this release (after publishing)'):
             try:
-                r.cmd([*online, '--version', info['version']], env)
+                online_update(r, a, info, name, build, w, env, online)
             except RuntimeError as e:
+                online_error = e
                 print(f'!! the online server does not require {info["version"]} yet: {e}', flush=True)
         with r.step('Publish the engine source to the decompilation fork'):
             publish_engine_tree(r, a)
+        if online_error:
+            raise RuntimeError(f'published, but the online server was not updated: {online_error}')
+
+
+def online_update(r, a, info, name, build, w, env, check):
+    """After publishing: install this build's referee package on the local online server, drop -allow-dev, require
+    this version and restart (tools/release_online.py). Not local or --skip-online-install: print the steps only."""
+    from tools import release_online as ro
+    version, cfg = info['version'], ro.settings()
+    pkg = ROOT / 'build' / (name + '-online')
+    manual = (f'by hand: online-server -install {pkg} -referee-dir {cfg["referee"]}; remove -allow-dev from the unit; '
+              f'echo {version} > {cfg["min_version"]}; systemctl --user restart {cfg["service"]}; check_deploy.py --version')
+    if a.skip_online_install or not (r.dry or ro.server_is_local(ONLINE_STATUS)):
+        why = '--skip-online-install' if a.skip_online_install else f'no local online server at {ONLINE_STATUS}'
+        print(f'Online server NOT updated ({why}); {manual}', flush=True)
+        return
+    have = (pkg / 'manifest.json').is_file() and (r.dry or subprocess.run(
+        [sys.executable, 'tools/online/check_deploy.py', '--tree', str(w), '--manifest', str(pkg / 'manifest.json'), '-q'],
+        cwd=ROOT, env=env, capture_output=True).returncode == 0)
+    if not have:
+        runs = ROOT / 'build' / (name + '-online-runs')
+        try:
+            r.cmd(ro.kits_argv(sys.executable, build, w, pkg, runs, a.jobs, ROOT / 'tools/online/arenas.txt'), env)
+        except RuntimeError:  # exit 1 = some arenas not proven, like tools/dev/build.py accepts
+            if not (pkg / 'arenas.json').is_file():
+                raise
+        for scratch in ('scratch', 'check'):
+            if not r.dry:
+                shutil.rmtree(pkg / scratch, ignore_errors=True)
+    verify = [str(x) for x in (*check, '--version', version)]
+    if r.dry:
+        print(f'plan: online-server -install {pkg}; drop -allow-dev; min-version {version}; restart; {shlex.join(verify)}')
+        return
+    ro.install(version, pkg, verify, lambda argv: r.cmd(argv, None), cfg)
 
 
 def update_assets(r, a, out, version, new=None):
@@ -684,6 +717,8 @@ def main(argv=None):
     p.add_argument('--deploy', action='store_true', help='deploy to the configured server (off by default)')
     p.add_argument('--skip-online-check', action='store_true',
                    help='with --publish: publish even when the online referee package is of other battle code')
+    p.add_argument('--skip-online-install', action='store_true',
+                   help='with --publish: do not update the local online server (package, -allow-dev, min-version, restart)')
     p.add_argument('--publish', action='store_true', help='push tag and gh release create (off by default)')
     p.add_argument('--update-from', type=Path, metavar='DIR',
                    help='optional: the previous release discs cached in DIR (<key>.bin); make player update deltas and attach them')

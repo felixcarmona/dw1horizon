@@ -299,9 +299,15 @@ required by the current worker/OPFS implementation.
 Two release steps keep online fights working, described in `server/online/DEPLOY.md` ("At each release"):
 `tools/release.py` checks, after the disc build, that the referee package installed on the server was made from this
 release's battle code (`tools/online/check_deploy.py`; with `--publish` a mismatch stops the cut, and
-`--skip-online-check` overrides), and after publishing it prints the last step: `echo X.Y.Z > ~/online/min-version`
-(the server reads it again within seconds, no restart) so only the latest release may play online, and `-allow-dev` is
-dropped from the production unit. Install the new package and restart the server before players update.
+`--skip-online-check` overrides). After publishing, `--publish` updates the online server itself when it runs on this
+machine (`ONLINE_STATUS_URL` is a loopback address that answers; `tools/release_online.py`): it builds the build's
+package (`build/NAME-online`, `tools/online/make_kits.py`) if the build left none, then, with the health monitor's
+maintenance file held, runs `online-server -install`, drops `-allow-dev` from the unit, writes the version to
+`~/online/min-version`, restarts `online-battles` and requires `check_deploy.py --url ... --version X.Y.Z` to pass.
+On a failure it restores `~/online/referee.previous`, the unit and the minimum, and prints what is left by hand (the
+cut then ends FAILED although the release is published). `--skip-online-install` opts out, and a server that is not
+local gets the steps printed only. Paths follow `ONLINE_HOME` (default `~/online`), `ONLINE_UNIT`, `ONLINE_SERVICE`
+and `ONLINE_MAINTENANCE`. Only the plain driver does this; `--keep-going`/`--resume` cuts do not run the online steps.
 
 ## The desktop apps
 
