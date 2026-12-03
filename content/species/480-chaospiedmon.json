@@ -5,7 +5,7 @@
   "level": "mega",
   "vanilla_as": 42,
   "attribute": "virus",
-  "specialties": ["dark", "ice", "weapon"],
+  "specialties": ["dark", "weapon", "ice"],
   "techniques": ["Quick Slash", "Cross Cutter", "Giant Cleave", "Final Edge", "War Stance", "Whirling Edge",
                  "Ice Statue", "Ice Needle", "Giga Freeze", "Aurora Freeze", "Nightmare",
                  "Black Gate", "Death Claw"],

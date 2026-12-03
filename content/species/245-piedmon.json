@@ -5,7 +5,7 @@
   "level": "mega",
   "vanilla_as": 12,
   "attribute": "virus",
-  "specialties": ["dark", "air", "weapon"],
+  "specialties": ["dark", "weapon", "air"],
   "fields": ["nightmare-soldiers"],
   "techniques": ["Cross Cutter", "Giant Cleave", "Counter", "Quick Slash", "Venom Mist", "Death Grip",
                  "Whirling Edge", "War Stance", "Hurricane", "Thunder Justice", "Spinning Shot",
