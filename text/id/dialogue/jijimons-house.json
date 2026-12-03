@@ -1,0 +1,323 @@
+{
+ "s165.sec5.u0": [
+  [
+   "Ah, kamu datang di saat yang tepat!"
+  ],
+  [
+   "Ada permintaan penting, yang hanya bisa",
+   "kamu lakukan."
+  ]
+ ],
+ "s165.sec5.u1": "Apa itu?",
+ "s165.sec5.u2": "Tadi aku merasakannya lagi: firasat jahat yang sama seperti Analogman dan Machinedramon. Tapi aku masih belum tahu asalnya dari mana...",
+ "s165.sec5.u3": "Lagi?! Baiklah, serahkan padaku!",
+ "s165.sec5.u4": "Oh, terima kasih. Omong-omong...",
+ "s165.sec5.u5": "Kudengar kamu sudah mengalahkan Machinedramon!",
+ "s165.sec5.u6": "Iya. Tapi aku nggak terlalu paham. Rasanya seperti semacam kutukan dari Analogman.",
+ "s165.sec5.u7": [
+  [
+   "Dendamnya pasti masih tertinggal, sangat",
+   "kuat..."
+  ],
+  [
+   "Nah, dengan ini mungkin kita bisa damai",
+   "lagi."
+  ]
+ ],
+ "s165.sec5.u8": [
+  [
+   "Kalau Machinedramon kembali lagi,",
+   "tinggal kita kalahkan lagi."
+  ],
+  [
+   "Jadi seperti festival tahunan. Seru,",
+   "kan?"
+  ]
+ ],
+ "s165.sec5.u9": "Ha ha, menenangkan sekali. Oh iya, terimalah ini sebagai tanda terima kasihku. Kebetulan tumbuh di Ladang Daging.",
+ "s165.sec5.u10": "Wah, {color 6}Melon Matang{color 1}?",
+ "s165.sec5.u11": "Aduh, tasku penuh.",
+ "s165.sec5.u12": "Kuterima, makasih!",
+ "s165.sec5.u13": "Ah, kamu datang! Ini hal penting, dan hanya kamu yang bisa kuminta tolong.",
+ "s165.sec5.u14": "Hehe, jangan sungkan. Jadi, ada apa dengan Analogman yang kembali?",
+ "s165.sec5.u15": [
+  [
+   "Mm, aku bisa merasakannya. Firasat jahat",
+   "yang persis seperti dia."
+  ],
+  [
+   "Tapi aku belum bisa memastikan asalnya",
+   "dari mana..."
+  ]
+ ],
+ "s165.sec5.u16": "Baiklah, serahkan padaku! Akan kutemukan dia dan kukalahkan.",
+ "s165.sec5.u17": "Oh, terima kasih. Omong-omong...",
+ "s165.sec7.u0": "Sepertinya Yuramon punya kabar burung baru.",
+ "s165.sec7.u1": "Oh iya, kata Yuramon dia tahu beberapa kabar baru.",
+ "s165.sec7.u2": "Kota makin ramai, dan obrolan di sekitar kota juga agak berubah.",
+ "s165.sec7.u3": "{color 6}{player}{color 1}, caramu berpetualang itu lumayan unik, lho.",
+ "s165.sec20.u0": "Jadi kamu datang untuk... Maafkan aku, Nak.",
+ "s165.sec85.m0.o0": "Pakai",
+ "s165.sec85.m0.o1": "Jangan pakai",
+ "s165.sec85.u0": "Oh? Mesin apa ini?",
+ "s165.sec85.u1": [
+  [
+   "Hmm, itu? Itu {color 4}Mesin Penyimpan Data",
+   "Battle Memory Card{color 1}."
+  ],
+  [
+   "Mesin ini menyimpan data partnermu saat",
+   "ini untuk pertarungan."
+  ],
+  [
+   "Tekan saja {color 6}×{color 1} di situ, nanti mesinnya",
+   "akan memberitahumu caranya."
+  ]
+ ],
+ "s165.sec85.u2": "Pakai {color 4}Mesin Penyimpan Data Battle Memory Card{color 1}?",
+ "s166.sec5.u0": "Semua bekerja keras sekali!",
+ "s166.sec6.u0": "Sepertinya tidak ada apa-apa di dalam.",
+ "s166.sec7.u0": "Airdramon sedang tidur...",
+ "s166.sec60.u0": "Mm, sepertinya dia baik-baik saja untuk saat ini.",
+ "s166.sec60.u1": "Fiuh, syukurlah...",
+ "s166.sec60.u2": "Demi dia juga, kita harus segera mengalahkan bos mereka.",
+ "s166.sec60.u3": "...Iya, iya, aku tahu.",
+ "s178.sec5.u0": [
+  [
+   "Ah, kamu datang di saat yang tepat!"
+  ],
+  [
+   "Ada permintaan penting, yang hanya bisa",
+   "kamu lakukan."
+  ]
+ ],
+ "s178.sec5.u1": "Apa itu?",
+ "s178.sec5.u2": "Tadi aku merasakannya lagi: firasat jahat yang sama seperti Analogman dan Machinedramon. Tapi aku masih belum tahu asalnya dari mana...",
+ "s178.sec5.u3": "Lagi?! Baiklah, serahkan padaku!",
+ "s178.sec5.u4": "Oh, terima kasih. Omong-omong...",
+ "s178.sec5.u5": "Kudengar kamu sudah mengalahkan Machinedramon!",
+ "s178.sec5.u6": "Iya. Tapi aku nggak terlalu paham. Rasanya seperti semacam kutukan dari Analogman.",
+ "s178.sec5.u7": [
+  [
+   "Dendamnya pasti masih tertinggal, sangat",
+   "kuat..."
+  ],
+  [
+   "Nah, dengan ini mungkin kita bisa damai",
+   "lagi."
+  ]
+ ],
+ "s178.sec5.u8": [
+  [
+   "Kalau Machinedramon kembali lagi,",
+   "tinggal kita kalahkan lagi."
+  ],
+  [
+   "Jadi seperti festival tahunan. Seru,",
+   "kan?"
+  ]
+ ],
+ "s178.sec5.u9": "Ha ha, menenangkan sekali. Oh iya, terimalah ini sebagai tanda terima kasihku. Kebetulan tumbuh di Ladang Daging.",
+ "s178.sec5.u10": "Wah, {color 6}Melon Matang{color 1}?",
+ "s178.sec5.u11": "Aduh, tasku penuh.",
+ "s178.sec5.u12": "Kuterima, makasih!",
+ "s178.sec5.u13": "Ah, kamu datang! Ini hal penting, dan hanya kamu yang bisa kuminta tolong.",
+ "s178.sec5.u14": "Hehe, jangan sungkan. Jadi, ada apa dengan Analogman yang kembali?",
+ "s178.sec5.u15": [
+  [
+   "Mm, aku bisa merasakannya. Firasat jahat",
+   "yang persis seperti dia."
+  ],
+  [
+   "Tapi aku belum bisa memastikan asalnya",
+   "dari mana..."
+  ]
+ ],
+ "s178.sec5.u16": "Baiklah, serahkan padaku! Akan kutemukan dia dan kukalahkan.",
+ "s178.sec5.u17": "Oh, terima kasih. Omong-omong...",
+ "s178.sec5.u18": "Ehem. Bersama para Digimon yang kembali, aku akan membangun kembali Kota File.",
+ "s178.sec5.u19": "Aku berencana membangun toko-toko yang berguna untukmu dan {color 10}{partner}{color 1}.",
+ "s178.sec5.u20": [
+  [
+   "Untuk awal... coba lihat. Bagaimana",
+   "kalau menjelajahi Hutan Asli, tepat di",
+   "luar"
+  ],
+  [
+   "kota?"
+  ],
+  [
+   "Saat {color 4}□{color 1} merah muda muncul, tekan {color 4}□{color 1} untuk",
+   "perawatan cepat. Tak perlu berdiri di",
+   "dekatnya."
+  ]
+ ],
+ "s178.sec6.u0": "Ini untukmu. Semoga berhasil!",
+ "s178.sec6.u1": "Dapat banyak item!",
+ "s178.sec6.u2": [
+  [
+   "Untuk melihat itemmu, tekan {color 5}△{color 1}, pilih",
+   "Item, lalu lihat dengan {color 6}×{color 1}."
+  ],
+  [
+   "Saat {color 4}□{color 1} merah muda muncul, tekan {color 4}□{color 1} untuk",
+   "perawatan cepat. Tak perlu berdiri di",
+   "dekatnya."
+  ],
+  [
+   "Pakai {color 6}×{color 1} untuk bicara atau berinteraksi.",
+   "{color 4}□{color 1} hanya membuka daftar perawatan. Pilih",
+   "satu item, lalu konfirmasi."
+  ]
+ ],
+ "s178.sec6.u3": "Sepertinya Yuramon punya kabar burung baru.",
+ "s178.sec6.u4": "Oh iya, kata Yuramon dia tahu beberapa kabar baru.",
+ "s178.sec6.u5": "Kota makin ramai, dan obrolan di sekitar kota juga agak berubah.",
+ "s178.sec6.u6": [
+  [
+   "Akan kuajarkan dasar-dasar dunia kami!"
+  ],
+  [
+   "Sehari ada 24 jam: pagi, siang, dan",
+   "malam. Mungkin terasa agak cepat bagimu."
+  ],
+  [
+   "Setahun itu 30 hari. Bulan? Apa itu?",
+   "Musim...? Bisa dimakan?"
+  ],
+  [
+   "Tentu saja kami punya uang. Namanya",
+   "Bit. Tak pernah ada kata cukup!"
+  ],
+  [
+   "Di pulau ini, \"kota\" artinya di sini,",
+   "meski ada beberapa kota kecil dan desa."
+  ],
+  [
+   "Oh, dan jamnya: titik kuning itu jam,",
+   "dan jarumnya itu menit."
+  ],
+  [
+   "Tengah malam ada di atas, dan tengah",
+   "hari ada di bawah."
+  ],
+  [
+   "Merah, di kiri, itu sore: dari jam 4",
+   "sampai jam 8 malam."
+  ],
+  [
+   "Ungu, di kanan, itu pagi: dari jam 4",
+   "sampai jam 8 pagi."
+  ],
+  [
+   "Digimon punya jam bangun. Kebanyakan",
+   "bangun pagi dan tidur malam, tapi tidak",
+   "semua."
+  ],
+  [
+   "Kalau kamu tidak bisa menemukan Digimon",
+   "yang ingin kamu temui, coba datang di",
+   "waktu lain."
+  ]
+ ],
+ "s178.sec7.u0": "Jangan lupa sering mampir ke Tsunomon dan Yuramon, ya?",
+ "s178.sec7.u1": [
+  [
+   "Akan kuceritakan soal Level Tamer!"
+  ],
+  [
+   "Kalau Level Tamer tinggi, lebih banyak",
+   "status Digimon yang diwariskan saat dia",
+   "mati karena tua."
+  ],
+  [
+   "Awalnya tidak naik banyak, tapi terus",
+   "rawat Digimon sedikit demi sedikit dan",
+   "nanti naik, ya?"
+  ]
+ ],
+ "s178.sec7.u2": [
+  [
+   "Saat memakai Finishing Technique, apakah",
+   "kamu menekan L1 dan R1 berkali-kali",
+   "seperti seharusnya?"
+  ],
+  [
+   "Gauge penuh memberi damage dua kali",
+   "lipat dibanding gauge kosong. Dua kali",
+   "lipat!"
+  ]
+ ],
+ "s178.sec7.u3": [
+  [
+   "Akan kuceritakan bagaimana Digimon",
+   "hidup!"
+  ],
+  [
+   "Pertama, tentu saja Digimon makan. Kalau",
+   "lapar, mereka akan memberitahumu."
+  ],
+  [
+   "Lalu mereka buang kotoran. Paling baik",
+   "kalau mereka melakukannya di toilet."
+  ],
+  [
+   "Kalau mengantuk, mereka tidur. Mereka",
+   "menunggu {color 6}{player}{color 1} bilang begitu, tapi lebih",
+   "cepat lebih baik."
+  ],
+  [
+   "Mereka juga bisa lelah, sakit, dan",
+   "rewel. Mereka cukup rapuh, ya?"
+  ],
+  [
+   "Digimon itu liar di hati, jadi kadang",
+   "puji mereka, kadang marahi."
+  ],
+  [
+   "Apa pun yang kamu lakukan, perhatikan",
+   "Digimonmu baik-baik dan rawat dengan",
+   "baik."
+  ],
+  [
+   "Saat {color 4}□{color 1} merah muda muncul, tekan {color 4}□{color 1} untuk",
+   "perawatan cepat. Tak perlu berdiri di",
+   "dekatnya."
+  ]
+ ],
+ "s178.sec20.u0": "Jadi kamu datang untuk... Maafkan aku, Nak.",
+ "s178.sec82.m0.o0": "Istirahat sebentar",
+ "s178.sec82.m0.o1": "Tidak usah",
+ "s178.sec82.u0": "Punimon tidak ada di sini, tapi kurasa aku bisa istirahat saja.",
+ "s178.sec82.u1": [
+  [
+   "{color 7}Punimon {color 1}",
+   "Aku Punimon! Istirahat sebentar di sini,",
+   "yuk?"
+  ],
+  [
+   "{color 7}Punimon {color 1}",
+   "Istirahat satu jam memulihkan sedikit HP",
+   "dan MP, dan mengurangi sedikit",
+   "Kelelahan."
+  ]
+ ],
+ "s178.sec85.m0.o0": "Pakai",
+ "s178.sec85.m0.o1": "Jangan pakai",
+ "s178.sec85.u0": "Hah, mesin apa ini?",
+ "s178.sec85.u1": [
+  [
+   "Hmm, itu? Itu {color 4}Mesin Penyimpan Data",
+   "Battle Memory Card{color 1}."
+  ],
+  [
+   "Mesin ini menyimpan data partnermu saat",
+   "ini untuk pertarungan."
+  ],
+  [
+   "Tekan saja {color 6}×{color 1} di situ, nanti mesinnya",
+   "akan memberitahumu caranya."
+  ]
+ ],
+ "s178.sec85.u2": "Pakai {color 4}Mesin Penyimpan Data Battle Memory Card{color 1}?"
+}

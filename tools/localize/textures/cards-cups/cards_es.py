@@ -8,6 +8,8 @@ from card import load,c15
 import cardfont
 NAMES=open('names.txt').read().split('\n')[:66]
 NAMES[0]='Protagonista'; NAMES[65]='Machinedramon'
+if os.environ.get('LOCALIZE_LANGUAGE') == 'id':
+    NAMES[0]='Protagonis'   # Indonesian: the word without the Romance ending
 if os.environ.get('LOCALIZE_LANGUAGE') == 'zh-hans':
     from tools.chinese import ROOT, read_json
     glossary = read_json(ROOT / 'text/zh-hans/glossary.json')

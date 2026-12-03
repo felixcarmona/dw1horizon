@@ -142,6 +142,63 @@ class SyntheticDefects(unittest.TestCase):
         self.assertIn('body_off', rows[14]['keys'])
 
 
+MIDDLE = {9: (80, 0), 10: (-80, 0)}
+
+
+def six(lifted=(), drop=0.0, **kw):
+    """`clip` on six legs (the middle pair 9 and 10 added); the `lifted` legs rise 60 units over the middle ticks."""
+    f, loop = clip(**kw)
+    f = np.concatenate([f, np.zeros((len(f), len(MIDDLE), 9))], axis=1)
+    f[:, len(PARENTS):, 0:3] = 4096
+    for b, (x, z) in MIDDLE.items():
+        f[:, b, 6:9] = (x, 50, z)
+    mid = slice(len(f) // 3, 2 * len(f) // 3)
+    for b in lifted:
+        f[mid, b, 7] -= 60
+    f[:, 1, 7] += drop
+    return np.round(f), loop
+
+
+def six_rig(cond):
+    local, tris = rig_parts()
+    for b in MIDDLE:
+        local[b] = local[2]
+        tris += [(b, t) for bone, t in tris if bone == 2]
+    clips = {0: six(), 2: six(), 3: six()}
+    clips.update(cond)
+    return bq.Rig(PARENTS + [1] * len(MIDDLE), local, tris, clips)
+
+
+class SixFeet(unittest.TestCase):
+    """A walker on six feet keeps four of them on the floor in its care clips, and sinks less than other species may."""
+    def run_six(self, final, main=None):
+        main = main or {s: six(head=40) for s in final}
+        return qa.check(six_rig(final), six_rig(final), six_rig(main), slots=tuple(final))
+
+    def test_two_feet_up_pass(self):
+        row = self.run_six({8: six((2, 5), head=30)})[8]
+        self.assertNotIn('feet', row['keys'], row['flags'])
+        self.assertEqual(row['final']['feet_up'], 2)
+
+    def test_three_feet_up_flagged(self):
+        row = self.run_six({8: six((2, 5, 9), head=30)})[8]
+        self.assertIn('feet', row['keys'])
+        self.assertEqual(row['verdict'], 'fail')
+
+    def test_main_lifting_as_many_is_kept_not_failed(self):
+        bad = six((2, 3, 4, 5), head=30)
+        row = self.run_six({0x1B: bad}, main={0x1B: six((2, 3, 4, 5), head=35)})[0x1B]
+        self.assertIn('feet', row['keys'])
+        self.assertNotEqual(row['verdict'], 'fail')
+
+    def test_shallow_sink_flagged_on_six_feet_only(self):
+        sunk = six(head=30, drop=50)[0], 0
+        self.assertIn('sink', self.run_six({0x25: sunk})[0x25]['keys'])
+        f, loop = clip(head=30)
+        f[:, 1, 7] += 50
+        self.assertNotIn('sink', run({0x25: (np.round(f), loop)}, main={0x25: clip(head=40)})[0x25]['keys'])
+
+
 class Generator(unittest.TestCase):
     ROW = dict(body='quadruped', keep=[0, 1, 2, 3, 4, 5], lean=[NECK], head=[HEAD],
                droop={str(TAIL): [0.0, 0.0, 160.0]})

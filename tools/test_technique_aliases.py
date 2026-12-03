@@ -22,7 +22,7 @@ class TechniqueAliases(unittest.TestCase):
         model.nbones = 1
         model.tmd = mmd.TMD()
         model.anims = mmd.AnimSection()
-        poses = [[[4096, 4096, 4096, i * angle, 0, 0, 0, -10, 0]] for i in range(8)]
+        poses = [[[4096, 4096, 4096, 0, 0, 0, i * angle, -10, 0]] for i in range(8)]
         model.anims.anims = [mmd.encode_anim(poses, 1, events=[
             (3, 'sound', dict(bank=4, note=17))], tol=0)]
         model.anims.table = [0] * 49

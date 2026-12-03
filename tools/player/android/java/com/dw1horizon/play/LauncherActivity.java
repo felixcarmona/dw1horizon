@@ -25,6 +25,9 @@ import java.io.OutputStream;
  * (Android/data/com.dw1horizon.play/files), so the disc and the memory card can also be copied over USB.
  */
 public class LauncherActivity extends Activity {
+    @Override
+    protected void attachBaseContext(android.content.Context base) { super.attachBaseContext(LangChoice.wrap(base)); }
+
     private static final int PICK = 1;
     private static final int SECTOR = 2352;
     private TextView status;

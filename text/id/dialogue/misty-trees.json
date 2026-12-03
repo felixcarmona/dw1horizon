@@ -1,0 +1,189 @@
+{
+ "s111.sec5.u0": "Dasar bodoh...",
+ "s111.sec6.u0": "Kuhancurkan kamu sampai berantakan!",
+ "s111.sec7.u0": "Mmm, tak ada yang mengalahkan hutan.",
+ "s111.sec8.u0": "Tak ada yang pernah lolos hidup-hidup dariku.",
+ "s111.sec9.u0": "Kuakhiri penderitaanmu...",
+ "s111.sec10.u0": "Yang bilang, dialah yang begitu!",
+ "s112.sec5.u0": "Ada perlu apa dengan kakek tua ini?",
+ "s112.sec6.u0": "Ha ha ha ha... Tak perlu terburu-buru.",
+ "s112.sec7.u0": "Santai saja selama di sini.",
+ "s112.sec8.u0": "Mau kujadikan pupuk?",
+ "s112.sec9.u0": "Kamu itu siapa sih?",
+ "s112.sec10.u0": "Sebaiknya kamu menyerah saja.",
+ "s112.sec11.u0": "Jangan bikin aku muak dengan perlawanan sia-siamu!",
+ "s113.sec5.u0": "Dengar duluuu!",
+ "s113.sec5.u1": "Hmmmmm. Kamu hebat juga, yaaa. Bangun sepagi ini pula. Anak yang mengagumkan.",
+ "s113.sec5.u2": "Hei, hei, jangan bicara seolah tak ada hubungannya denganmu...",
+ "s113.sec5.u3": "Aku tahuuu. Kamu mengumpulkan Digimon dan membangun kota, demi pulau ini.",
+ "s113.sec5.u4": "Oh, jadi kamu tahu. Kalau begitu bantu kami.",
+ "s113.sec5.u5": "Lalu aku harus pergi ke mana dan melakukan apa tadi?",
+ "s113.sec5.u6": "Kamu sama sekali tak tahu! Bekerja di kota, ingat?",
+ "s113.sec5.u7": "Yah... siapa cepat dapat enam belas cacing, kata orang...",
+ "s113.sec5.u8": "Itu tak nyambung! Lagi pula satu cacing, bukan enam belas!",
+ "s113.sec5.u9": "Hehe, cuma pura-pura pikun sedikit. Nah, sampai jumpa di kotaaa.",
+ "s113.sec5.u10": "Kokatorimon bergabung dengan kota!",
+ "s113.sec5.u11": "Seberapa serius ucapannya tadi...? Semoga dia baik-baik saja.",
+ "s113.sec6.u0": "Lurus, lalu belok kanan. Keh heh heh heh heh...",
+ "s113.sec7.u0": "Belok kanan, lalu langsung kiri. Keh heh...",
+ "s113.sec8.u0": "Kamu takkan pernah keluar dari hutan ini. Keh heh heh...",
+ "s113.sec9.u0": "Aku tersesat...",
+ "s113.sec10.u0": "Akhir-akhir ini aku agak kelelahan...",
+ "s113.sec11.u0": "Kamu... Tak mungkin?!",
+ "s113.sec12.u0": "Hati-hati melangkah...",
+ "s113.sec54.u0": "Hm... ada bulu burung di tanah... Masih baru. Apa kita terlambat selangkah?",
+ "s114.sec5.u0": "Tersesat, {color 6}{player}{color 1}? Keh heh heh heh heh!",
+ "s114.sec6.u0": "Hm?",
+ "s114.sec7.u0": "Aku tidak bermaksud menghalangi atau apa...",
+ "s114.sec8.u0": "Po-hon Ber-ka-but... Nah, coba ucapkan.",
+ "s114.sec9.u0": "OK! Saatnya beraksi!!",
+ "s115.sec5.m0.o0": "Soal masalah di pulau",
+ "s115.sec5.m0.o1": "Tolong latih {color 10}{partner}{color 1}",
+ "s115.sec5.m0.o2": "Tidak, bukan apa-apa",
+ "s115.sec5.m1.o0": "Mulai latihan",
+ "s115.sec5.m1.o1": "Soal latihan ini",
+ "s115.sec5.m1.o2": "Berhenti",
+ "s115.sec5.m2.o0": "Latihan biasa",
+ "s115.sec5.m2.o1": "Latihan Bonus Try",
+ "s115.sec5.m2.o2": "Tidak jadi",
+ "s115.sec5.m3.o0": "Jelaskan lagi",
+ "s115.sec5.m3.o1": "Mulai latihan",
+ "s115.sec5.m3.o2": "Berhenti",
+ "s115.sec5.u0": "Ho ho. Kamu ingin mendengar kakek tua ini bercerita lagi?",
+ "s115.sec5.u1": "Hm, baiklah, akan kuceritakan.",
+ "s115.sec5.u2": "Ho ho, baiklah...",
+ "s115.sec5.u3": [
+  [
+   "",
+   "{color 5}Latihan: Ajaran Hutan{color 1}"
+  ]
+ ],
+ "s115.sec5.u4": "Cherrymon mewariskan segala macam ilmu. Otak naik banyak.",
+ "s115.sec5.u5": [
+  [
+   "{color 7}Permainan Slot{color 1}",
+   "",
+   "Hentikan tiga gulungan dengan {color 6}×{color 1}",
+   "dan sejajarkan gambarnya."
+  ]
+ ],
+ "s115.sec5.u6": "Ho ho ho ho...",
+ "s115.sec51.u0": "Ho ho. Selamat datang, anak muda.",
+ "s115.sec51.u1": "Kamu Cherrymon, kan?",
+ "s115.sec51.u2": "Siapa di sana?",
+ "s115.sec51.u3": "Ada urusan apa dengan kakek tua ini?",
+ "s115.sec51.u4": "Pertama, singkirkan kabutnya.",
+ "s115.sec51.u5": "Aku tak bisa melihat apa-apa di kabut ini. Bisakah kamu melakukan sesuatu dulu?",
+ "s115.sec51.u6": "Ho ho. Jadi begitu. Sudah kuduga.",
+ "s115.sec51.u7": "...Tidak bisa?",
+ "s115.sec51.u8": "Pertama, dengarkan dulu ceritaku. Nah... dari mana kumulai?",
+ "s115.sec51.u9": "Kalau kamu tahu soal masalah di pulau ini, tolong ceritakan padaku.",
+ "s115.sec51.u10": "Hm. Ya, ya. Masalah itu.",
+ "s115.sec51.u11": [
+  [
+   "Pulau ini mulai bermasalah sekitar 80 tahun",
+   "lalu. Awalnya daratannya sendiri berubah."
+  ],
+  [
+   "Negeri Beku, Rumah Besar Grey Lord, Ngarai",
+   "Besar... Daratan di timur laut pulau muncul",
+   "tiba-tiba, sekitar 80"
+  ],
+  [
+   "tahun lalu."
+  ],
+  [
+   "Setelah itu, para Digimon di pulau berpindah",
+   "sedikit demi sedikit ke tanah yang cocok",
+   "untuk mereka. Jenisnya terpencar."
+  ],
+  [
+   "Dan para Digimon, yang dulu semua berbicara",
+   "satu bahasa, mulai memakai bahasa sendiri."
+  ]
+ ],
+ "s115.sec51.u12": [
+  [
+   "Mereka melupakan bahasa yang dulu",
+   "dipakai di kota..."
+  ],
+  [
+   "Maka Kota File, tempat banyak jenis",
+   "dulu hidup bersama, kehilangan",
+   "hampir semua Digimon dan"
+  ],
+  [
+   "runtuh."
+  ],
+  [
+   "Lalu... hal yang mengerikan:",
+   "para Digimon mulai kehilangan",
+   "ingatan! Masa lalu mereka,"
+  ],
+  [
+   "masa lalu pulau, alasan mereka..."
+  ],
+  [
+   "Aku sendiri tak ingat sesuatu yang",
+   "penting... sesuatu yang harus",
+   "kusampaikan padamu."
+  ]
+ ],
+ "s115.sec51.u13": [
+  [
+   "Tapi pada akhirnya semuanya terhubung. Ada",
+   "yang membuatnya begini! Supaya semuanya",
+   "sesuai keinginannya..."
+  ],
+  [
+   "Sebentar lagi para Digimon takkan menganggap",
+   "yang aneh itu aneh, aku khawatir."
+  ],
+  [
+   "Satu-satunya yang bisa menghentikannya",
+   "adalah ikatan antara kamu dan Kota File!"
+  ],
+  [
+   "Kumpulkan Digimon di kota dan ciptakan",
+   "mukjizat. Mukjizat pasti datang. Semua",
+   "mengandalkanmu!!!"
+  ],
+  [
+   "...Aduh, aku terlalu semangat. Huh... Itu",
+   "saja yang bisa kusampaikan..."
+  ]
+ ],
+ "s115.sec51.u14": "Nah, mari kita singkirkan kabutnya.",
+ "s115.sec51.u15": "Aku menjaga hutan dengan kabut agar bisa menceritakan kisahku... Dan satu hal lagi.",
+ "s115.sec51.u16": [
+  [
+   "Ada yang lain di hutan ini yang tahu",
+   "masa lalu."
+  ],
+  [
+   "Pergilah lebih dalam. Ho ho ho..."
+  ]
+ ],
+ "s116.sec5.u0": "..........!",
+ "s116.sec5.u1": "Waaah! Tidak, tidak! Aku tak mau bertarung!",
+ "s116.sec5.u2": "...... Kalau tak mau bertarung, ya kabur saja.",
+ "s116.sec5.u3": "Tapi nanti aku merasa bersalah.",
+ "s116.sec5.u4": "Kamu aneh... Ngomong-ngomong, kenapa tak ikut ke kota kami, daripada bersembunyi di sini?",
+ "s116.sec5.u5": "Hii! Ko-ko-kota?",
+ "s116.sec5.u6": "Kalau tak mau, tak apa.",
+ "s116.sec5.u7": "Setelah kamu bilang begitu, aku jadi ingin ikut. Aku ikut! Tentu saja!",
+ "s116.sec5.u8": "Gabumon bergabung dengan kota!",
+ "s116.sec5.u9": "Huh... Aneh sekali dia...!",
+ "s116.sec6.u0": "Hyah, hyah.",
+ "s116.sec7.u0": "Hup, hup.",
+ "s116.sec8.u0": "Mmm, tak bisa tidak usah saja?",
+ "s116.sec9.u0": "Masih terlalu cepat untuk santai...",
+ "s117.sec5.u0": "Siapa di sana?",
+ "s117.sec6.u0": "Rasakan niiih! ...Cuma bercanda.",
+ "s117.sec7.u0": "Gah ha ha ha ha! Seru, seru.",
+ "s117.sec8.u0": "Whoo-hoo, aku semangat sekali!",
+ "s117.sec9.u0": "Serius?!",
+ "s117.sec10.u0": "Hei, hei, kamu serius?",
+ "s117.sec11.u0": "Diam, diam!",
+ "s117.sec12.u0": "Kalau aku serius, ya serius!"
+}

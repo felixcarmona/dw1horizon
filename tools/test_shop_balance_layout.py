@@ -16,7 +16,7 @@ def strings(value):
 
 class ShopBalanceLayout(unittest.TestCase):
     def test_currency_words_fit_even_with_twelve_pixel_glyphs(self):
-        for language in ('ours','es','pt-br','fr','de','it','ja','ca','zh-hans'):
+        for language in ('ours','es','pt-br','fr','de','it','ja','ca','zh-hans','id'):
             data=json.loads((ROOT/'text'/language/'dialogue/maphead.json').read_text())
             rows=[s for s in strings(data) if '{money}' in s or '{merit}' in s]
             self.assertEqual(len(rows),4,language)

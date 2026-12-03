@@ -1,8 +1,8 @@
 # postgame
 
-The post-game's Machinedramon stations (the fortress room 47, the mansion basement 66, the ice hall 104) and the Back
+The post-game's rematch stations (the fortress room 47, the mansion basement 66, the ice hall 104) and the Back
 Dimension portal stay as in the original on every branch: a broken root changes the land above, not the curse. `arcs/summit/old-saves.py`
-restores the portal on 0.0.2 saves that lost it. The shared story source gives the second BlueMeramon in screen 227 its
+restores the portal on 0.0.2 saves that lost it. The three stations hold the Chaos Generals (ChaosGreymon in the fortress, ChaosPiedmon in the basement, ChaosSeadramon in the ice hall): with NEW DIGIMON off `npcSpeciesType` turns species 478-480 into Machinedramon, model and stats, and the first fight on the summit is untouched. The shared story source gives the second BlueMeramon in screen 227 its
 missing battle in both story modes.
 
 `blackwargreymon.py` adds the one fight above the final one: BlackWarGreymon stands in the Back Dimension (screen 227),

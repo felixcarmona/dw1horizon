@@ -970,65 +970,6 @@ def tomahawk_crunch():
     return fx
 
 
-# ----------------------------------------------------------------- ChaosLord
-def chaos_cannon():
-    """Light gathers in the barrel; the shot leaves in a ring of smoke and its shell crosses the field in a blink. The
-    burst whites out the screen and sets off blast after blast across the enemy line, each leaving its smoke."""
-    fx = Fx(delay=8, cast_sound=0, draw=True)
-    fx.palette(CANNON); fx.palette(SMOKE)
-    fx.paint(0, shell_round()); fx.paint(1, burstball(1)); fx.paint(2, glow(15, 1.2))
-    fx.paint(3, clip(glow(14, 0.7) * (0.25 + fbm(35)))); fx.paint(4, ring(13, 2.4)); fx.paint(5, star(4, 2, 9, 6))
-    fx.paint(6, burstball(4))
-    tint, steel, wash = fx.colour(128, 128, 128), fx.colour(128, 128, 128), fx.vec()
-    muzzle, aim = fx.vec(), fx.vec()
-    charge, flight = 5, 4
-    land = charge + flight + 1
-    gather(fx, 'mote', 12, 5, (128, 110, 60), 90, 520, 4)
-    fx.particle('muzzleflash', 2, 5, 1, (128, 128, 128), 200, grow=80, fade=True)
-    fx.particle('smokering', 2, 9, 4, (100, 100, 100), 120, grow=70, clut=1, fade=True)
-    fx.particle('smoke', 20, 14, 3, (90, 90, 90), (220, 320), grow=22, lift=14, spread=160, clut=1, fade=True)
-    fx.particle('shock', 2, 8, 4, (128, 90, 40), 240, grow=150, fade=True)
-    fx.particle('shrapnel', 20, 12, 5, (128, 110, 60), (70, 130), grow=-6, speed=90, lift=50, gravity=9, spread=100)
-    fx.particle('pop', 4, 7, 2, (128, 90, 40), None, grow=60, fade=True)
-    fx.label('main'); fx.when(0, 'begin'); fx.when(charge, 'fire'); fx.when(land, 'sure')
-    for t in (land + 2, land + 4, land + 6, land + 8):
-        fx.when(t, 'after')
-    fx.br(fx.NOW, '>', charge - 2, 'main_end'); fx.emit('mote', muzzle, 2)
-    fx.label('main_end'); fx.end(land + 12)
-    fx.label('draw')
-    fx.br(fx.NOW, '<', land, 'noop'); fx.br(fx.NOW, '>', land + 5, 'noop')
-    fx.lin(fx.T, fx.NOW, -20, 20 * (land + 6)); fx.lin(fx.T2, fx.T, 8, 0, 10)
-    fx.vset(wash, fx.T, fx.T2, fx.T2); fx.overlay(wash, blend='add'); fx.ret()
-    fx.label('begin')
-    fx.vcopy(aim, fx.TCHEST); to_target(fx, fx.TV2, 170); fx.vcopy(muzzle, fx.CHEST); fx.vadd(muzzle, fx.TV2)
-    fx.sound(-55); fx.ret()
-    fx.label('fire')
-    fx.sound(3); fx.emit('muzzleflash', muzzle); fx.emit('smokering'); fx.emit('smoke', times=3)
-    fx.vcopy(fx.AT, muzzle); fx.vcopy(fx.DEST, aim); fx.call('round'); fx.ret()
-    fx.travel('round', 1, flight, 'round_render', 'round_arrive', every='round_trail')
-    fx.label('round_trail'); fx.emit('smoke', POS); fx.ret()
-    fx.label('round_render')
-    fx.vcopy(fx.TV, iv(FREE)); fx.vmul(fx.TV, 2); fx.vcopy(fx.TV2, POS); fx.vsub(fx.TV2, fx.TV)
-    fx.vcopy(fx.TV, POS); band(fx, fx.TV2, fx.TV, 110, steel, 0); fx.sprite(POS, tint, 300, cell=2); fx.ret()
-    fx.label('round_arrive')
-    fx.sound(15); fx.set(fx.SZ, 420); fx.vcopy(fx.AT, POS); fx.call('boom')
-    fx.emit('shock', POS); fx.emit('shrapnel', times=12); fx.emit('smoke', times=4); fx.ret()
-    fx.label('sure')                    # the shell lands on this tick: the burst reaches everybody
-
-    def each():
-        fx.hit(); fx.lin(fx.SZ, at(fx.TSIZE, 1), 10, 240, 10); fx.emit('pop', fx.TCHEST)
-    fx.each_target(each); fx.ret()
-    fx.label('after')
-    fx.sound(7); fx.vcopy(fx.AT, aim); fx.scatter(fx.AT, 1500); fx.set(at(fx.AT, 1), at(aim, 1))
-    fx.set(fx.SZ, 260); fx.call('boom'); fx.call('smoke', 2); fx.call('shrapnel', 3); fx.ret()
-
-    def boom_draw(size):
-        fx.lin(fx.T3, FRAME, 70); fx.add(fx.T3, size); dim(fx, wash, 8)
-        flicker(fx, POS, wash, fx.T3, (1, 6), every=2)
-    stand(fx, 'boom', 5, 8, boom_draw)
-    return fx
-
-
 # ----------------------------------------------------------------- Deltamon
 def triple_forces():
     """A ball of force swells before each of Deltamon's three heads, one red, one blue, one golden. They leave one
@@ -1541,5 +1482,5 @@ def needle_squall():
 
 EFFECTS = {259: duo_scissor_claw, 261: strong_carapace, 265: fire_blast, 268: s_bone_crusher, 271: sad_water_blast,
            274: ninja_flower, 277: metal_fireball, 279: evil_wind, 280: trick_or_treat, 288: tomahawk_crunch,
-           289: chaos_cannon, 292: triple_forces, 293: legendary_blade, 294: digital_bomb, 303: dark_spirits_dx,
+           292: triple_forces, 293: legendary_blade, 294: digital_bomb, 303: dark_spirits_dx,
            312: evil_inferno, 317: divine_wind, 330: darkside_quake, 333: raijin_thunder, 401: needle_squall}

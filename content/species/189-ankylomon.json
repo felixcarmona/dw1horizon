@@ -47,7 +47,7 @@
     "favored_region": 5,
     "training_type": "offense-speed",
     "birth_weight": 40,
-    "status_screen_position": [-340, 198, -112],
+    "status_screen_position": [-922, 268, 1011],
     "item_distance": 10,
     "training": {"animation": 57, "hit_tick": 10}
   },

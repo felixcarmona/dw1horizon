@@ -680,7 +680,7 @@ class Species(IntEnum):
     Tapirmon = 287
     """Formerly Bakumon (renamed; content/species)."""
     Boltmon = 288
-    ChaosLord = 289
+    Chaosdramon = 289
     Clockmon = 290
     Dragomon = 291
     """Formerly Dagomon (renamed; content/species)."""
@@ -767,6 +767,9 @@ class Species(IntEnum):
     Bukamon = 475
     Nyaromon = 476
     Yokomon = 477
+    ChaosGreymon = 478
+    ChaosSeadramon = 479
+    ChaosPiedmon = 480
 
 class Item(IntEnum):
     """Items (docs/data/items.csv). In a line, "Received a {item Item.Meat}." writes the name the inventory shows (US, ours or a translation): typed by hand it would not follow a rename."""
@@ -1745,6 +1748,10 @@ class DigimonRoutine(IntEnum):
     earned_evolution = 12
     rewind_check = 13
     rewind = 14
+    forced_evolution_wide = 15
+    age_to_evolution_check = 16
+    brains_lesson = 17
+    remodel = 18
 
 class anim:
     """Animation slots the engine gives a meaning to (story/core/scene.dws); other slots are numbers: `play(29)`."""

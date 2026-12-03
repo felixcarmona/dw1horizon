@@ -3,7 +3,7 @@
  "about": "Every engine patch, What the island forgot, all nine languages (Chinese on 8 MB consoles) and every imported species.",
  "environment": {
   "TEXT": "ours",
-  "LANGS": "en,es,pt-br,fr,de,it,ja,ca,zh-hans",
+  "LANGS": "en,es,pt-br,fr,de,it,ja,ca,zh-hans,id",
   "LANG_BASE": "en",
   "PACK_ASCII": 1,
   "STORY_ALT": 1,
@@ -181,6 +181,7 @@
    "story/mods/what-the-island-forgot/arcs/challenges/kokatorimon.py",
    "story/mods/what-the-island-forgot/arcs/challenges/kunemon.py",
    "story/mods/what-the-island-forgot/arcs/challenges/kuwagamon.py",
+   "story/mods/what-the-island-forgot/arcs/challenges/leomon.py",
    "story/mods/what-the-island-forgot/arcs/challenges/mamemon.py",
    "story/mods/what-the-island-forgot/arcs/challenges/megadramon.py",
    "story/mods/what-the-island-forgot/arcs/challenges/meramon.py",

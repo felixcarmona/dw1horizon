@@ -1,0 +1,33 @@
+{
+ "first_id": 478,
+ "out": "build/chaos-generals-out",
+ "digimon": [
+  {
+   "name": "ChaosGreymon",
+   "game": "dw2",
+   "model": "M246CWGR",
+   "level": "mega",
+   "element": 0,
+   "donor": 12,
+   "scale": 0.19607843137254904
+  },
+  {
+   "name": "ChaosSeadramon",
+   "game": "dw2",
+   "model": "M245CMGR",
+   "level": "mega",
+   "element": 4,
+   "donor": 61,
+   "scale": 0.19607843137254904
+  },
+  {
+   "name": "ChaosPiedmon",
+   "game": "dw2",
+   "model": "M244CPER",
+   "level": "mega",
+   "element": 6,
+   "donor": 6,
+   "scale": 0.19607843137254904
+  }
+ ]
+}

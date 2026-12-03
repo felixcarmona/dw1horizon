@@ -178,37 +178,37 @@ happiness +2 (`item.c:2894`). Stat caps are 9999 HP/MP and 999 for the rest.
 | 37 | Health shoe | 5 | F | 2000 | passive: while walking, every 20 frames +5 HP and +5 MP to the partner (`partner.c:938-957`); refused | shops |
 | 38 | Meat | 2 | F | 50 | energy +12, weight +1 (`handleFood`) | shops |
 | 39 | Giant Meat | 2 | F | 500 | energy +24, weight +2 | shops; Mojyamon asks |
-| 40 | Sirloin | 2 | F | 1500 | energy +35, tiredness −5, happiness +3, weight +3 | shops |
+| 40 | Sirloin | 2 | F | 1500 | energy +48, tiredness −5, happiness +3, weight +3 | shops |
 | 41 | Supercarrot | 2 | F | 500 | energy +10, training bonus flag `0x29` value 12 for 6×1200 frames, weight −2 | shops; Mojyamon asks |
 | 42 | Hawk radish | 2 | F | 500 | energy +15, bonus flag `0x16` value 12, 6×1200 frames, weight +3 | shops |
-| 43 | Spiny green | 2 | F | 1000 | energy +9, tiredness −50, weight +1 | shops |
+| 43 | Spiny green | 2 | F | 1000 | energy +12, tiredness −50, weight +2 | shops |
 | 44 | Digimushrm | 2 | F | 100 | energy +12, weight +1 | Mojyamon asks |
-| 45 | Ice mushrm | 2 | F | 1000 | energy +19, discipline +50, weight +2 | |
-| 46 | Deluxmushrm | 2 | F | 5000 | energy +38, ATK/DEF/SPD/BRN +10, max HP/MP +100, weight +4 | recyclable |
-| 47 | Digipine | 2 | F | 1000 | energy +22, bonus flag `0x3F` value 15, 6×1200 frames, weight +2 | |
-| 48 | Blue apple | 2 | F | 1000 | energy +30, happiness +50, weight +3 | |
-| 49 | Red Berry | 2 | F | 1000 | energy +25, tiredness −20, happiness +20, discipline +20, weight +2 | |
-| 50 | Gold Acorn | 2 | F | 8000 | energy +40, weight +4 (worth it for its sell price: 4000) | recyclable |
-| 51 | Big Berry | 2 | F | 1000 | energy +100, weight +10 | |
-| 52 | Sweet Nut | 2 | F | 1000 | energy +20, HP to max, weight +2 | |
-| 53 | Super veggy | 2 | F | 1000 | energy +16, MP to max, weight +2 | |
-| 54 | Pricklypear | 2 | F | 1000 | energy +33, weight −5 | |
-| 55 | Orange bana | 2 | F | 1000 | energy +24, +1000 HP and +1000 MP (not "full"), weight +2 | |
-| 56 | Power fruit | 2 | F | 5000 | energy +20, ATK +20, weight +2 | recyclable |
-| 57 | Power Ice | 2 | F | 5000 | energy +20, DEF +20, weight +2 | recyclable |
-| 58 | Speed Leaf | 2 | F | 5000 | energy +20, SPD +20, weight +2 | recyclable |
-| 59 | Sage Fruit | 2 | F | 5000 | energy +20, BRN +20, weight +2 | recyclable |
-| 60 | Muscle Yam | 2 | F | 5000 | energy +20, max HP +200, weight +2 | recyclable |
-| 61 | Calm berry | 2 | F | 5000 | energy +20, max MP +200, weight +2 | recyclable |
-| 62 | Digianchovy | 2 | F | 50 | energy +8, weight +1 | fishing; Mojyamon asks |
+| 45 | Ice mushrm | 2 | F | 1000 | energy +12, discipline +30, 5 % chance of sickness, weight −1 | |
+| 46 | Deluxmushrm | 2 | F | 5000 | energy +24, ATK/DEF/SPD/BRN +15, max HP/MP +150, weight +1 | recyclable |
+| 47 | Digipine | 2 | F | 1000 | energy +48, bonus flag `0x3F` value 15, 6×1200 frames, weight +2 | |
+| 48 | Blue apple | 2 | F | 1000 | energy +12, happiness +15, discipline +15, weight +2 | |
+| 49 | Red Berry | 2 | F | 1000 | energy +12, tiredness −10, happiness +10, discipline +10, weight +2 | |
+| 50 | Gold Acorn | 2 | F | 8000 | energy +6 (worth it for its sell price: 4000) | recyclable |
+| 51 | Big Berry | 2 | F | 1000 | energy +72, weight +10 | |
+| 52 | Sweet Nut | 2 | F | 1000 | energy +24, happiness +10, +2000 HP, weight +2 | |
+| 53 | Super veggy | 2 | F | 1000 | energy +24, discipline +10, +2000 MP, weight +2 | |
+| 54 | Pricklypear | 2 | F | 1000 | energy +48, weight −5, 10 % chance of sickness | |
+| 55 | Orange bana | 2 | F | 1000 | energy +12, +3000 HP and +3000 MP, weight +1 | |
+| 56 | Power fruit | 2 | F | 5000 | energy +24, ATK +30, weight +2 | recyclable |
+| 57 | Power Ice | 2 | F | 5000 | energy +24, DEF +30, weight +2 | recyclable |
+| 58 | Speed Leaf | 2 | F | 5000 | energy +24, SPD +30, weight +2 | recyclable |
+| 59 | Sage Fruit | 2 | F | 5000 | energy +24, BRN +30, weight +2 | recyclable |
+| 60 | Muscle Yam | 2 | F | 5000 | energy +24, max HP +300, weight +2 | recyclable |
+| 61 | Calm berry | 2 | F | 5000 | energy +24, max MP +300, weight +2 | recyclable |
+| 62 | Digianchovy | 2 | F | 50 | energy +6 | fishing; Mojyamon asks |
 | 63 | Digisnapper | 2 | F | 100 | energy +12, weight +1 | fishing |
-| 64 | DigiTrout | 2 | F | 300 | energy +22, weight +2 | fishing |
-| 65 | Black trout | 2 | F | 1000 | energy +27, +1 to all four stats, max HP/MP +10, weight −2 | fishing; Mojyamon asks |
-| 66 | Digicatfish | 2 | F | 2000 | energy +49, weight +5 | fishing |
-| 67 | Digiseabass | 2 | F | 8000 | energy +35, HP and MP to max, life +3, 20 % chance of sickness, weight +4 | fishing; recyclable |
-| 68 | Moldy Meat | 2 | F | 50 | energy +30, always causes sickness (100 %), weight +2 | |
-| 69 | Happymushrm | 2 | F | 1000 | energy +15, happiness +30, tiredness −30, 30 % chance of sickness, weight +1 | Mojyamon asks |
-| 70 | Chain melon | 2 | F | 5000 | energy +50, happiness +50, tiredness −50, life +20, 5 % chance of sickness, weight +3 | recyclable |
+| 64 | DigiTrout | 2 | F | 300 | energy +24, weight +2 | fishing |
+| 65 | Black trout | 2 | F | 1000 | energy +24, +1 to all four stats, max HP/MP +10, weight +2 | fishing; Mojyamon asks |
+| 66 | Digicatfish | 2 | F | 2000 | energy +48, weight +2 | fishing |
+| 67 | Digiseabass | 2 | F | 8000 | energy +24, life +6, 20 % chance of sickness, weight +2 | fishing; recyclable |
+| 68 | Moldy Meat | 2 | F | 50 | energy +48, 30 % chance of sickness, weight +2 | |
+| 69 | Happymushrm | 2 | F | 1000 | energy +12, happiness +30, 5 % chance of sickness, weight +1 | Mojyamon asks |
+| 70 | Chain melon | 2 | F | 5000 | energy +48, life +24, weight +3 | recyclable |
 | 71 | Grey Claws | 4 | F | 5000 | evolves into Greymon (5) | recyclable |
 | 72 | Fireball | 4 | F | 5000 | Meramon (9) | |
 | 73 | Flamingwing | 4 | F | 5000 | Birdramon (21) | |
@@ -260,7 +260,7 @@ happiness +2 (`item.c:2894`). Stat caps are 9999 HP/MP and 999 for the rest.
 | 119 | Mansion key | 5 | F | 100 | no handler, refused; scripts | cannot be dropped |
 | 120 | Gear | 5 | F | 100 | no handler, refused; scripts | cannot be dropped |
 | 121 | Rain Plant | 5 | FB | 1000 | +1000 MP (`handleFood` case `0x79`, no energy or weight) | recyclable |
-| 122 | Steak | 0 | F | 1000 | energy +32, +1000 HP, 20 % chance of sickness (`0x7A`) | recyclable |
+| 122 | Steak | 0 | F | 1000 | energy +72, +1000 HP, weight +5, 30 % chance of sickness (`0x7A`) | recyclable |
 | 123 | Frig Key | 5 | – | 100 | no handler; `itemColor 0xFF`: "Use" is never enabled | cannot be dropped |
 | 124 | Dolph Fin | 4 | F | 5000 | Dolphmon (238); Rookie required, NEW DIGIMON on | unused AS Decoder slot; group 3 once/save; existing blue item sprite; meritValue 0 |
 | 125 | Giga Hand | 4 | F | 0 | Gigadramon (64); accepted only at level 4 (`partner_impl.c:1426`) | no price; kit ×50 |

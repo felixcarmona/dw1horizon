@@ -259,7 +259,7 @@ def validate(site, manifest):
     from pypdf import PdfReader
     import model
     records=manifest.get('pdfs',{})
-    assert set(records)==set(model.LANGS), 'One PDF is required for every language'
+    assert set(records)==set(manifest.get('languages',model.LANGS)), 'One PDF is required for every language'
     for lang,record in records.items():
         assert record['tag']==manifest['tag'] and record['commit']==manifest['commit'], 'PDF release mismatch'
         expected=f'/wiki/{lang}/'+filename(manifest['tag'],lang)

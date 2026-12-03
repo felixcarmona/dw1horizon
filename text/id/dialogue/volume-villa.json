@@ -1,0 +1,129 @@
+{
+ "s135.sec5.u0": "Jadi kalian {color 6}{player}{color 1} dan {color 10}{partner}{color 1}? Selamat datang di Desa Volume!",
+ "s135.sec5.u1": "...... Maaf, kami sudah mengganggu Otamamon.",
+ "s135.sec5.u2": "Itu bukan masalah.",
+ "s135.sec5.u3": "Hah?",
+ "s135.sec5.u4": "Saya berterima kasih pada kalian berdua. Saya sudah mendengar semua yang kalian lakukan untuk menyelamatkan pulau.",
+ "s135.sec5.u5": "Oh ya?",
+ "s135.sec5.u6": [
+  [
+   "Saya pun sudah lama ingin membantu kalian.",
+   "Apakah kalian sudah ke hutan di utara",
+   "sini, yang bernama Pohon Berkabut?"
+  ]
+ ],
+ "s135.sec5.u7": "Belum.",
+ "s135.sec5.u8": "Aku sudah ke sana.",
+ "s135.sec5.u9": [
+  [
+   "Tempat itu diselimuti kabut, pasti sulit",
+   "dilalui."
+  ],
+  [
+   "Tapi kalian sebaiknya bertemu Cherrymon,",
+   "tetua hutan itu."
+  ]
+ ],
+ "s135.sec5.u10": "Cherrymon? Aku belum pernah dengar Digimon itu...",
+ "s135.sec5.u11": [
+  [
+   "Kabut Pohon Berkabut adalah ulah Cherrymon."
+  ],
+  [
+   "Ia tahu soal masalah di pulau ini, dan",
+   "membuat kabut untuk melindungi hutan."
+  ]
+ ],
+ "s135.sec5.u12": "Tapi itu masalah buat kami.",
+ "s135.sec5.u13": [
+  [
+   "Cherrymon sepertinya tahu sesuatu tentang",
+   "penyebab masalah ini."
+  ],
+  [
+   "Ia layak ditemui, walau harus melewati",
+   "kabut."
+  ]
+ ],
+ "s135.sec5.u14": "Andai kita bisa mengatasi kabutnya.",
+ "s135.sec5.u15": [
+  [
+   "Kabut takkan hilang kecuali Cherrymon",
+   "menghentikannya. Tapi ada caranya."
+  ],
+  [
+   "Saya akan memberi kalian jimat."
+  ]
+ ],
+ "s135.sec5.u16": "Apa gunanya?",
+ "s135.sec5.u17": "Kalian akan bisa melihat jalan, bahkan dalam kabut.",
+ "s135.sec5.u18": "Hebat!",
+ "s135.sec5.u19": "Kalau begitu mari kita mulai sekarang.",
+ "s135.sec5.u20": "Kwek-kwek-kwoooak!!",
+ "s135.sec5.u21": "Nah, selesai. Langsung menujulah ke Pohon Berkabut.",
+ "s135.sec5.u22": "Aku sudah bertemu dia. Dan kabutnya sudah hilang.",
+ "s135.sec5.u23": [
+  [
+   "A-apa! Luar biasa. Hmm, lalu bagaimana saya",
+   "bisa membantu..."
+  ],
+  [
+   "Ah, saya tahu. Ini untuk kalian."
+  ]
+ ],
+ "s135.sec5.u24": "Mendapat {color 6}Digibass{color 1}!",
+ "s135.sec5.u25": "Buang sesuatu untuk memberi ruang.",
+ "s135.sec5.u26": "Ini barang langka. Pasti berguna bagi kalian.",
+ "s135.sec5.u27": "Terima kasih. Omong-omong, maukah Yang Mulia ikut ke kota?",
+ "s135.sec5.u28": [
+  [
+   "Saya kepala seratus Gekomon di Rawa",
+   "Geko. Sayang sekali, saya tak bisa."
+  ],
+  [
+   "Tapi saya akan membantu dari sini. Datanglah",
+   "kapan saja."
+  ]
+ ],
+ "s135.sec6.u0": "Memancing cuma bisa di tepi Danau Mata Naga.",
+ "s135.sec6.u1": "Menunduklah, menunduklah!",
+ "s135.sec7.u0": [
+  [
+   "Yang Mulia mengoleksi barang langka. Dulu",
+   "mengoleksi item, sekarang tergila-gila",
+   "pada kartu Digimon."
+  ]
+ ],
+ "s135.sec7.u1": "Siapa pun yang membawa kartu langka akan mendapat poin Merit.",
+ "s135.sec7.u2": "Lalu Merit yang terkumpul bisa ditukar dengan item.",
+ "s135.sec8.u0": "Anu... Tidak, bukan apa-apa, kwek.",
+ "s135.sec8.u1": "Anu...! Aku ingin ke kota, kwek!",
+ "s135.sec8.u2": "Tentu boleh, tapi ada apa?",
+ "s135.sec8.u3": [
+  [
+   "Aku ingin bertarung di tempat bernama",
+   "Arena, kwek. Orang-orang menganggap kami",
+   "Gekomon kampungan, kwek..."
+  ],
+  [
+   "Tapi orang kampung juga punya harga diri,",
+   "kwek! Kumohon, kwek."
+  ]
+ ],
+ "s135.sec8.u4": "Begitu. Aku mengerti perasaanmu... Baiklah, berjuanglah sebaik-baiknya.",
+ "s135.sec8.u5": "Gekomon bergabung dengan Arena!",
+ "s135.sec81.u0": "Kalian tampak bingung. Ya, ya, saya tahu. Soal kostum itu, bukan?",
+ "s135.sec81.u1": "Hah! Anda tahu?",
+ "s135.sec81.u2": "Jangan remehkan saya. Nah, kostum itu. Numemon bisa memakainya, lho. Kaget? Lebih lagi, kalau dia memakainya... luar biasa......! Yah, tak ada salahnya mencoba.",
+ "s135.sec81.u3": [
+  [
+   "Mm, saya jadi ingat. {color 6}Pancing Hebat{color 1}",
+   "itu item khusus, jadi akan saya",
+   "ambil dari"
+  ],
+  [
+   "item kalian."
+  ]
+ ],
+ "s135.sec81.u4": "Semoga berhasil!"
+}

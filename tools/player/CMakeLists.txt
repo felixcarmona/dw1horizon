@@ -66,7 +66,7 @@ if(HORIZON_ONLINE_TLS)
 endif()
 
 if(ANDROID)
-  add_library(horizon-play SHARED horizon_play.c overlay.c controls.c menu.c quicksave.c zipw.c diag.c update.c
+  add_library(horizon-play SHARED horizon_play.c overlay.c controls.c menu.c quicksave.c zipw.c diag.c lang.c lang_glyphs.c update.c
     ${HORIZON_ONLINE_SOURCES})
   set_target_properties(horizon-play PROPERTIES OUTPUT_NAME main)
   target_link_libraries(horizon-play PRIVATE SDL2::SDL2main SDL2::SDL2 horizon_zstd GLESv3 log)
@@ -78,7 +78,7 @@ if(ANDROID)
   target_link_libraries(horizonupd PRIVATE horizon_zstd)
   target_link_options(horizonupd PRIVATE "-Wl,-z,max-page-size=16384")
 else()
-  add_executable(horizon-play WIN32 MACOSX_BUNDLE horizon_play.c overlay.c controls.c menu.c quicksave.c zipw.c diag.c update.c
+  add_executable(horizon-play WIN32 MACOSX_BUNDLE horizon_play.c overlay.c controls.c menu.c quicksave.c zipw.c diag.c lang.c lang_glyphs.c update.c
     update_desktop.c ${HORIZON_ONLINE_SOURCES})
   target_link_libraries(horizon-play PRIVATE SDL2::SDL2main SDL2::SDL2-static horizon_zstd)
   target_compile_definitions(horizon-play PRIVATE HORIZON_UPDATER)   # the in-program update (Android does its own)

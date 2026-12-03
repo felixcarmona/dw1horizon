@@ -1393,9 +1393,9 @@ def setup():    # section 47
     engine.music_mode.set(1)
     music(8)
     if back_dimension_portal == 3:
-        load(Species.Machinedramon)
+        load(Species.ChaosGreymon)
         load(Species.Analogman)
-        spawn(Species.Machinedramon, slot=3, autotalk=True)
+        spawn(Species.ChaosGreymon, slot=3, autotalk=True)
         spawn(Species.Analogman, slot=4, autotalk=True)
         return
     if not ogre_fortress_cleared:
@@ -1553,9 +1553,9 @@ def setup():    # section 66
     engine.music_mode.set(1)
     music(10)
     if back_dimension_portal == 2:
-        load(Species.Machinedramon)
+        load(Species.ChaosPiedmon)
         load(Species.Analogman)
-        spawn(Species.Machinedramon, slot=1)
+        spawn(Species.ChaosPiedmon, slot=1)
         spawn(Species.Analogman, slot=2)
         return
     if not myotismon_freed:
@@ -2085,9 +2085,9 @@ def setup():    # section 104
     use_script(100, Screen.ice_sanctuary_104)
     engine.music_mode.set(1)
     music(18)
-    load(Species.Machinedramon)
+    load(Species.ChaosSeadramon)
     load(Species.Analogman)
-    spawn(Species.Machinedramon, slot=0, autotalk=True)
+    spawn(Species.ChaosSeadramon, slot=0, autotalk=True)
     spawn(Species.Analogman, slot=1, autotalk=True)
 
 @screen(Screen.beetle_land_105).on_load

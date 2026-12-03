@@ -102,8 +102,14 @@ typedef struct {
   long long done, total;      /* of the step (total 0: unknown) */
   int code;                   /* UPD_ when failed */
   int stage_only;             /* a test run: nothing is installed at the end */
-  char text[160];             /* what failed, in words */
+  char text[160];             /* what failed, in English words (the log; the menu words it again in its language) */
+  int kind;                   /* UK_: a more exact reason than code, or 0 */
+  long long n1, n2;           /* UK_NO_SPACE_MB: megabytes needed and free */
+  int prefix;                 /* UP_: the text says first where the discs stand (reached) */
+  char reached[24];
 } UpdStatus;
+enum { UK_NONE, UK_WORKDIR, UK_NET_SERVER, UK_NOT_START, UK_LATEST, UK_NO_SPACE_MB, UK_DISCFILE };
+enum { UP_NONE, UP_STOPPED, UP_DISC_AT };
 /* `cue` is the disc the player runs; `here` the program's folder; platform: "windows", "macos" or "linux". `test_swap`
  * 0 = a real update; 1 = stop when everything is staged (--update-test). Returns 0 when started. */
 extern int upd_test_delay_ms;   /* (tests) milliseconds of pause at every progress report, to see a screen in the middle */

@@ -24,6 +24,7 @@
 #include "menu.h"
 #include "overlay.h"
 #include "controls.h"
+#include "lang.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -37,7 +38,7 @@
 bool menu_open;
 
 enum { S_RESTORE, S_MAIN, S_PADCHECK, S_CARD, S_WAIT, S_DROP, S_RESULT, S_SETTINGS, S_SCALE, S_WIDE, S_TSIZE, S_TALPHA, S_UPDATE,
-       S_CONTROLS, S_LAYOUT, S_KEYS, S_PADKEYS, S_UPDATING, S_QS, S_QSACT, S_QSASK, S_QSMSG, S_SPEED, S_AUTOUPD, S_VOLUME, S_AUTOPAUSE, S_AUTORES, S_FILEMSG };
+       S_CONTROLS, S_LAYOUT, S_KEYS, S_PADKEYS, S_UPDATING, S_QS, S_QSACT, S_QSASK, S_QSMSG, S_SPEED, S_AUTOUPD, S_VOLUME, S_AUTOPAUSE, S_AUTORES, S_FILEMSG, S_LANG };
 static int screen, focus, result_ok, touched = -3;
 static Uint32 result_at;
 static bool first;            /* the new install's card question: no way back, the game waits for an answer */
@@ -50,22 +51,22 @@ static int asked;   /* the button whose key was asked for last */   /* S_KEYS: a
 
 typedef struct { int icon, icon2, action, word; } Card;
 enum { A_CONTINUE = 100, A_CONTROLS, A_CARD, A_CHECK, A_NEW, A_SETTINGS, A_RESOLUTION, A_TSIZE, A_TALPHA, A_ASPECT,
-       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_SPEED, A_AUTOUPD, A_AUTO_YES, A_AUTO_NO, A_VOLUME, A_AUTOPAUSE, A_AUTORES, A_SHOT, A_DIAG,
-       A_PRESET /* + KEYS_ */,
-       A_SCALE = 200 /* + N */, A_WIDE = 250 /* + WIDE_ */, A_SIZE = 300 /* + percent */, A_ALPHA = 500 /* + percent */, A_SPEEDX = 700 /* + 1, 2 or 4 */, A_VOLX = 900 /* + percent */, A_YN = 1100 /* + 2 * YN_ setting + 0 yes, 1 no */ };
+       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_SPEED, A_AUTOUPD, A_AUTO_YES, A_AUTO_NO, A_VOLUME, A_AUTOPAUSE, A_AUTORES, A_SHOT, A_DIAG, A_LANGUAGE, A_EDIT, A_PRESET /* + KEYS_ */,
+       A_SCALE = 200 /* + N */, A_WIDE = 250 /* + WIDE_ */, A_SIZE = 300 /* + percent */, A_ALPHA = 500 /* + percent */, A_SPEEDX = 700 /* + 1, 2 or 4 */, A_VOLX = 900 /* + percent */, A_YN = 1100 /* + 2 * YN_ setting + 0 yes, 1 no */, A_LANGX = 1300 /* + LANG_, or + 99 for AUTO */ };
 enum { YN_PAUSE, YN_RES };
 static const Card main_cards[] = {{I_PLAY, -1, A_CONTINUE, T_RESUME}, {I_GAMEPAD, I_KEYBOARD, A_CONTROLS, T_CONTROLS},
                                   {I_CARD, -1, A_CARD, T_CARD}, {I_GEAR, -1, A_SETTINGS, T_SETTINGS},
                                   {I_POWER, -1, MENU_QUIT, T_QUIT}};
 /* the touch pad's cards only where there is a touch screen */
 static const Card settings_cards[] = {{I_SCREEN, -1, A_RESOLUTION, T_RESOLUTION}, {T_R16_9, -1, A_ASPECT, T_ASPECT},
-                                      {I_PLAY, -1, A_SPEED, T_GAME_SPEED}, {I_CROSS, -1, A_TSIZE, T_BUTTON_SIZE}, {I_CROSS, -1, A_TALPHA, T_OPACITY}};
+                                      {I_PLAY, -1, A_SPEED, T_GAME_SPEED}, {I_CROSS, -1, A_TSIZE, T_BUTTON_SIZE}, {I_CROSS, -1, A_TALPHA, T_OPACITY},
+                                      {I_TOUCH, -1, A_EDIT, T_EDIT_LAYOUT}};
 /* the game's speed: how many of the console's frames run for each one shown (the sound plays the last) */
 static const Card speed_cards[] = {{T_X1, -1, A_SPEEDX + 1, T_NORMAL}, {T_X2, -1, A_SPEEDX + 2, T_FAST}, {T_X4, -1, A_SPEEDX + 4, T_FASTER}};
 int menu_speed = 1;
 /* the sound's level: the card shows the percent as a word, the word under it says PERCENT (MUTE for 0) */
 static const Card volume_card = {I_VOLUME, -1, A_VOLUME, T_VOLUME};
-static const Card volume_cards[] = {{T_D0, -1, A_VOLX + 0, T_MUTE}, {T_V25, -1, A_VOLX + 25, T_PERCENT}, {T_V50, -1, A_VOLX + 50, T_PERCENT},
+static const Card volume_cards[] = {{T_V0, -1, A_VOLX + 0, T_MUTE}, {T_V25, -1, A_VOLX + 25, T_PERCENT}, {T_V50, -1, A_VOLX + 50, T_PERCENT},
                                     {T_V75, -1, A_VOLX + 75, T_PERCENT}, {T_V100, -1, A_VOLX + 100, T_PERCENT}};
 int menu_volume = 100;
 /* AUTO PAUSE: the settings card and its two choices */
@@ -78,6 +79,12 @@ int menu_auto_res = 1;
 /* SCREENSHOT and DIAGNOSTICS: one tap does it; the result screen (S_FILEMSG) says where the file went */
 static const Card shot_card = {I_CAMERA, -1, A_SHOT, T_SCREENSHOT};
 static const Card diag_card = {I_DIAG, -1, A_DIAG, T_DIAGNOSTICS};
+/* LANGUAGE: the settings card shows the language in use by its own name; its screen has AUTO and each language by its name */
+static Card lang_cards[LANG_COUNT + 1];
+static void lang_cards_init(void) {
+  lang_cards[0] = (Card){T_AUTO, -1, A_LANGX + 99, -1};
+  for (int i = 0; i < LANG_COUNT; i++) lang_cards[i + 1] = (Card){T_LN_EN + i, -1, A_LANGX + i, -1};
+}
 static bool file_ok;
 static char file_title[48], file_line[3][96];
 static Uint32 file_at;
@@ -174,15 +181,17 @@ static const Card *cards(int *n) {
     static Card sc[16];
     int k = 0;
     sc[k++] = settings_cards[0]; sc[k++] = settings_cards[1]; sc[k++] = settings_cards[2];
-    if (SDL_GetNumTouchDevices() > 0 || touch_shown) { sc[k++] = settings_cards[3]; sc[k++] = settings_cards[4]; }
+    if (SDL_GetNumTouchDevices() > 0 || touch_shown) { sc[k++] = settings_cards[3]; sc[k++] = settings_cards[4]; sc[k++] = settings_cards[5]; }
     if (updater) sc[k++] = autoupd_card;
     sc[k++] = volume_card;
     sc[k++] = autopause_card;
     sc[k++] = autores_card;
     sc[k++] = shot_card;
     sc[k++] = diag_card;
+    sc[k++] = (Card){T_LN_EN + lang_current, -1, A_LANGUAGE, T_LANGUAGE};
     *n = k; return sc;
   }
+  case S_LANG: lang_cards_init(); *n = LANG_COUNT + 1; return lang_cards;
   case S_AUTOUPD: *n = 2; return autoupd_cards;
   case S_WIDE: *n = WIDE_CHOICES; return wide_cards;
   case S_SPEED: *n = 3; return speed_cards;
@@ -230,6 +239,7 @@ static void go(int s) {
   if (s == S_VOLUME) focus = menu_volume / 25 > 4 ? 4 : menu_volume / 25;
   if (s == S_SPEED) focus = menu_speed == 4 ? 2 : menu_speed == 2 ? 1 : 0;
   if (s == S_AUTOUPD) focus = menu_auto_update ? 0 : 1;
+  if (s == S_LANG) focus = lang_choice() < 0 ? 0 : lang_choice() + 1;
   for (int i = 0; i < 4; i++) {
     if (s == S_TSIZE && tsize_cards[i].action == A_SIZE + overlay_touch_size) focus = i;
     if (s == S_TALPHA && talpha_cards[i].action == A_ALPHA + overlay_touch_alpha) focus = i;
@@ -269,11 +279,14 @@ int menu_setup_button = -1;
 void menu_show_pad(void) { first = false; card_screen = S_CARD; open_at(S_PADKEYS); }
 void menu_show_update(void) { first = false; card_screen = S_CARD; update_banner[0] = 0; update_retry = true; open_at(S_UPDATE); }
 void menu_set_updater(bool on) { updater = on; }
-void menu_update_failed(const char *msg, bool retry) {
+static bool update_banner_test;   /* the banner says a test run ended, not that the update failed */
+static void update_failed(const char *msg, bool retry, bool test) {
   snprintf(update_banner, sizeof update_banner, "%s", msg ? msg : "");
+  update_banner_test = test;
   update_retry = retry;
   if (!menu_open) open_at(S_UPDATE); else go(S_UPDATE);
 }
+void menu_update_failed(const char *msg, bool retry) { update_failed(msg, retry, false); }
 static void close_menu(void) { menu_open = false; first = false; }
 
 void menu_back(void) {
@@ -290,6 +303,7 @@ void menu_back(void) {
   case S_VOLUME: go_focus(S_SETTINGS, A_VOLUME); break;
   case S_AUTOPAUSE: go_focus(S_SETTINGS, A_AUTOPAUSE); break;
   case S_AUTORES: go_focus(S_SETTINGS, A_AUTORES); break;
+  case S_LANG: go_focus(S_SETTINGS, A_LANGUAGE); break;
   case S_CONTROLS: go_focus(S_MAIN, A_CONTROLS); break;
   case S_PADCHECK: case S_LAYOUT: {   /* back to the card that was chosen */
     int card = screen == S_LAYOUT ? 1 : 0;
@@ -317,9 +331,9 @@ void menu_result(int r) {
 
 void menu_file_result(bool ok, const char *title, const char *l1, const char *l2, const char *l3) {
   const char *src[4] = {title, l1, l2, l3};
-  for (int i = 0; i < 4; i++) {   /* the font has capitals only */
+  for (int i = 0; i < 4; i++) {   /* (the overlay shows everything in capitals) */
     char *d = i ? file_line[i - 1] : file_title; size_t n = i ? sizeof file_line[0] : sizeof file_title, k = 0;
-    for (const char *c = src[i]; c && *c && k + 1 < n; c++) d[k++] = (char)SDL_toupper((unsigned char)*c);
+    for (const char *c = src[i]; c && *c && k + 1 < n; c++) d[k++] = *c;
     d[k] = 0;
   }
   file_ok = ok; file_at = SDL_GetTicks();
@@ -359,7 +373,7 @@ static void grid(int n, int ww, int wh, int *cols, float *size, float *top, floa
 /* whether n cards go in a grid instead of one row */
 static bool use_grid(int n, int ww, int wh) {
   float s = S(ww, wh), gap = 0.05f * s;
-  return n >= 6 && fminf(0.36f * s, (ww - gap * (n + 1)) / n) < 0.2f * s && screen == S_SETTINGS;
+  return n >= 6 && fminf(0.36f * s, (ww - gap * (n + 1)) / n) < 0.2f * s && (screen == S_SETTINGS || screen == S_LANG);
 }
 
 static void card_rect(int i, int n, int ww, int wh, float *cx, float *cy, float *w, float *h) {
@@ -501,10 +515,12 @@ static int act(int i) {
   case A_SPEED: go(S_SPEED); return MENU_NONE;
   case A_TSIZE: go(S_TSIZE); return MENU_NONE;
   case A_TALPHA: go(S_TALPHA); return MENU_NONE;
+  case A_EDIT: close_menu(); return MENU_EDIT;
   case A_AUTOUPD: go(S_AUTOUPD); return MENU_NONE;
   case A_VOLUME: go(S_VOLUME); return MENU_NONE;
   case A_AUTOPAUSE: go(S_AUTOPAUSE); return MENU_NONE;
   case A_AUTORES: go(S_AUTORES); return MENU_NONE;
+  case A_LANGUAGE: go(S_LANG); return MENU_NONE;
   case A_SHOT: file_from = A_SHOT; return MENU_SCREENSHOT;
   case A_DIAG: file_from = A_DIAG; return MENU_DIAG;
   case A_AUTO_YES: menu_auto_update = 1; return MENU_AUTOUPDATE;   /* the screen stays, its tick moves */
@@ -536,6 +552,11 @@ static int act(int i) {
     controls_set_keys(key_presets[c[i].action - A_PRESET]);               /* the screen stays (its tick moves); */
     return MENU_NONE;                                                      /* the back arrow leaves */
   }
+  if (c[i].action >= A_LANGX) {   /* a language: the screen stays (its tick moves), the choice is kept in settings.txt */
+    int v = c[i].action - A_LANGX;
+    lang_set_choice(v == 99 ? -1 : v);
+    return MENU_LANGUAGE;
+  }
   if (c[i].action >= A_YN) {   /* a yes/no setting: the screen stays, its tick moves */
     int which = (c[i].action - A_YN) / 2, *v = yn_value(which);
     if (v) *v = (c[i].action - A_YN) % 2 == 0;
@@ -562,6 +583,43 @@ static int act(int i) {
   }
   return MENU_NONE;
 }
+
+#ifdef HORIZON_UPDATER
+/* what went wrong, in the language in use: the exact reason (UK_) or the code's */
+static int ue_key(const UpdStatus *st) {
+  switch (st->kind) {
+  case UK_WORKDIR: return T_UE_WORKDIR;
+  case UK_NET_SERVER: return T_UE_NET_SERVER;
+  case UK_NOT_START: return T_UE_NOT_START;
+  case UK_LATEST: return T_UE_LATEST;
+  case UK_NO_SPACE_MB: return T_UE_NO_SPACE_MB;
+  case UK_DISCFILE: return T_UE_DISCFILE;
+  }
+  switch (st->code) {
+  case UPD_OK: return T_UE_DONE;
+  case UPD_CANCELLED: return T_UE_CANCELLED;
+  case UPD_IO: return T_UE_IO;
+  case UPD_BAD_HASH: return T_UE_BAD_HASH;
+  case UPD_BAD_PATCH: return T_UE_BAD_PATCH;
+  case UPD_NO_SPACE: return T_UE_NO_SPACE;
+  case UPD_NO_PATH: return T_UE_NO_PATH;
+  case UPD_BAD_MANIFEST: return T_UE_BAD_LIST;
+  case UPD_NET: return T_UE_NET;
+  case UPD_UNSUPPORTED: return T_UE_UNSUPPORTED;
+  case UPD_TOO_BIG: return T_UE_TOO_BIG;
+  }
+  return T_UE_OTHER;
+}
+static void update_message(const UpdStatus *st, char *out, size_t n) {
+  char base[160];
+  int key = ue_key(st);
+  if (key == T_UE_NO_SPACE_MB) snprintf(base, sizeof base, tr(key), st->n1, st->n2);
+  else snprintf(base, sizeof base, "%s", tr(key));
+  if (st->prefix == UP_STOPPED) snprintf(out, n, tr(T_UE_STOPPED), st->reached, base);
+  else if (st->prefix == UP_DISC_AT) snprintf(out, n, tr(T_UE_DISC_AT), st->reached, base);
+  else snprintf(out, n, "%s", base);
+}
+#endif
 
 /* the CUSTOM keys screen: while a key is asked for the keyboard is not the menu's; otherwise the arrows pick a button
  * and confirm asks for its key */
@@ -646,10 +704,10 @@ int menu_frame(uint16_t bits) {
   if (screen == S_UPDATING) {   /* the job runs in its own thread: this follows it */
     UpdStatus st; upd_job_status(&st);
     if (st.state == UJ_READY && !install_sent) {
-      if (st.stage_only) { menu_update_failed("UPDATE READY - TEST - PROGRAM NOT INSTALLED", false); return MENU_NONE; }
+      if (st.stage_only) { update_failed(tr(T_U_TEST_NOTE), false, true); return MENU_NONE; }
       install_sent = true; return MENU_UPDATE_INSTALL;
     }
-    if (st.state == UJ_FAILED) { menu_update_failed(st.text, st.code != UPD_NO_PATH); return MENU_NONE; }
+    if (st.state == UJ_FAILED) { char msg[200]; update_message(&st, msg, sizeof msg); update_failed(msg, st.code != UPD_NO_PATH, false); return MENU_NONE; }
     if (st.state == UJ_CANCELLED) { menu_update_failed("", true); return MENU_NONE; }
     if (st.state == UJ_READY) return MENU_NONE;   /* installing */
   }
@@ -698,8 +756,11 @@ int menu_frame(uint16_t bits) {
 }
 
 /* ---- drawing ---- */
-static const char *const button_names[CONTROL_COUNT] = {"UP", "DOWN", "LEFT", "RIGHT", "CROSS", "CIRCLE", "SQUARE",
-                                                        "TRIANGLE", "L1", "R1", "L2", "R2", "SELECT", "START"};
+static const char *button_name(int i) {   /* the pad's directions and face buttons in words, the rest as printed on it */
+  static const int word[8] = {T_BTN_UP, T_BTN_DOWN, T_BTN_LEFT, T_BTN_RIGHT, T_BTN_CROSS, T_BTN_CIRCLE, T_BTN_SQUARE, T_BTN_TRIANGLE};
+  static const char *const printed[CONTROL_COUNT - 8] = {"L1", "R1", "L2", "R2", "SELECT", "START"};
+  return i < 8 ? tr(word[i]) : printed[i - 8];
+}
 
 static void time_bar(float cx, float y, float w, float left, float s) {
   overlay_quad(I_WHITE, cx, y, w, 0.008f * s, 1, 0.15f);
@@ -722,34 +783,28 @@ static void draw_pad_screen(int ww, int wh) {
   int lit = screen == S_KEYS ? (capturing && key_capture >= 0 ? key_capture : focus) : screen == S_PADKEYS ? focus : -1;
   overlay_pad(cx, cy, pw, lit, screen == S_PADKEYS ? NULL : labels, 1);   /* (the controller: no keys beside it) */
   if (screen == S_PADKEYS) {
-    overlay_string("CHOOSE A BUTTON TO CHANGE IT", ww / 2.0f, hy, gh, ww * 0.9f, 1.1f, 1);
+    overlay_text(T_CHOOSE_BUTTON, ww / 2.0f, hy, gh, ww * 0.9f, 1.1f, 1);
     return;
   }
   if (screen != S_KEYS) return;
-  char line[64];
-  if (capturing && key_capture >= 0) snprintf(line, sizeof line, "PRESS A KEY FOR %s", button_names[key_capture]);
-  else snprintf(line, sizeof line, "CHOOSE A BUTTON TO CHANGE ITS KEY");
+  char line[160];
+  if (capturing && key_capture >= 0) snprintf(line, sizeof line, tr(T_PRESS_KEY_FOR), button_name(key_capture));
+  else snprintf(line, sizeof line, "%s", tr(T_CHOOSE_BUTTON_KEY));
   overlay_string(line, ww / 2.0f, hy, gh, ww * 0.9f, 1.1f, 1);
   if (capturing && key_capture >= 0) time_bar(ww / 2.0f, hy + 0.07f * s, 0.6f * s, controls_capture_left(), s);
 }
 
 #ifdef HORIZON_UPDATER
 /* the progress screen: the step, the bar and the megabytes */
-static void upper(char *dst, size_t n, const char *src) {
-  size_t i = 0;
-  for (; src[i] && i + 1 < n; i++) dst[i] = (char)SDL_toupper((unsigned char)src[i]);
-  dst[i] = 0;
-}
 static void draw_updating(int ww, int wh) {
   float s = S(ww, wh);
   UpdStatus st; upd_job_status(&st);
   char line[120];
-  snprintf(line, sizeof line, "STEP %d OF %d", st.step + 1, US_COUNT);
+  snprintf(line, sizeof line, tr(T_STEP_OF), st.step + 1, US_COUNT);
   overlay_string(line, ww / 2.0f, wh * 0.41f, 0.03f * s, ww * 0.9f, 0.8f, 1);
-  static const char *const label[US_COUNT] = {"LOOKING FOR THE UPDATE", "CHECKING YOUR DISC", "DOWNLOADING PATCH %d OF %d",
-                                              "BUILDING THE NEW DISC - PATCH %d OF %d", "DOWNLOADING THE NEW PROGRAM"};
-  if (st.state == UJ_READY) snprintf(line, sizeof line, "INSTALLING - THE GAME STARTS AGAIN");
-  else snprintf(line, sizeof line, label[st.step], st.edge + 1, st.edges);
+  static const int label[US_COUNT] = {T_U_LOOKING, T_U_CHECKING, T_U_DOWNLOADING, T_U_BUILDING, T_U_PROGRAM};
+  if (st.state == UJ_READY) snprintf(line, sizeof line, "%s", tr(T_U_INSTALLING));
+  else snprintf(line, sizeof line, tr(label[st.step]), st.edge + 1, st.edges);
   overlay_string(line, ww / 2.0f, wh * 0.48f, 0.04f * s, ww * 0.9f, 1.1f, 1);
   float bw = 0.7f * s, by = wh * 0.57f, bh = 0.02f * s;
   overlay_quad(I_WHITE, ww / 2.0f, by, bw, bh, 1, 0.15f);
@@ -757,7 +812,7 @@ static void draw_updating(int ww, int wh) {
     float k = st.done >= st.total ? 1.0f : (float)st.done / (float)st.total;
     overlay_quad(I_WHITE, ww / 2.0f - bw / 2 + bw * k / 2, by, bw * k, bh, 1, 0.8f);
     if (st.total > (1 << 20)) {
-      snprintf(line, sizeof line, "%lld / %lld MB", st.done >> 20, st.total >> 20);
+      snprintf(line, sizeof line, tr(T_U_MB), st.done >> 20, st.total >> 20);
       overlay_string(line, ww / 2.0f, by + 0.05f * s, 0.028f * s, ww * 0.9f, 0.8f, 1);
     }
   } else {   /* the length is not known: a block goes to and fro */
@@ -782,14 +837,13 @@ static void qs_when(long long t, char *out, size_t n) {
 }
 
 /* the two lines for a slot: when it was made, and the version (OLD when this program cannot load it as it is) */
-static void qs_lines(int i, char *l1, char *l2, size_t n) {
+static void qs_lines(int i, char *l1, size_t n, char *l2, size_t n2) {
   l1[0] = l2[0] = 0;
-  if (qs_view[i].status == QS_BAD) { snprintf(l1, n, "DAMAGED"); return; }
-  if (qs_view[i].status != QS_OK) { snprintf(l1, n, "EMPTY"); return; }
+  if (qs_view[i].status == QS_BAD) { snprintf(l1, n, "%s", tr(T_QS_DAMAGED)); return; }
+  if (qs_view[i].status != QS_OK) { snprintf(l1, n, "%s", tr(T_QS_EMPTY)); return; }
   qs_when(qs_view[i].time, l1, n);
   const char *v = qs_view[i].version;
-  snprintf(l2, n, "%s%s%s", v[0] >= '0' && v[0] <= '9' ? "V" : "", v, qs_view[i].same ? "" : " - OLDER VERSION");
-  for (char *c = l2; *c; c++) *c = (char)SDL_toupper((unsigned char)*c);
+  snprintf(l2, n2, "%s%s%s%s", v[0] >= '0' && v[0] <= '9' ? "V" : "", v, qs_view[i].same ? "" : " - ", qs_view[i].same ? "" : tr(T_QS_OLDER));
 }
 
 static void draw_qs(int ww, int wh) {
@@ -804,8 +858,8 @@ static void draw_qs(int ww, int wh) {
     overlay_quad(I_PANEL, cx, cy + lh / 2, w * k, (th + lh) * k, 1, on ? 0.8f : 0.5f);
     frame_box(cx, cy + lh / 2, w * k, (th + lh) * k, (on ? 0.008f : 0.004f) * s, on ? 0.95f : 0.35f);
     if (overlay_has_thumb(i)) overlay_thumb(i, cx, cy, w * 0.96f, th * 0.96f, 1, qs_view[i].same ? 1 : 0.55f);
-    char l1[40], l2[48];
-    qs_lines(i, l1, l2, sizeof l1);
+    char l1[64], l2[96];
+    qs_lines(i, l1, sizeof l1, l2, sizeof l2);
     if (!qs_used(i)) overlay_string(l1, cx, cy, 0.04f * s, w * 0.8f, on ? 1.1f : 0.7f, 1);
     float gh = fminf(0.028f * s, w * 0.9f / 17 * 7 / 6);
     char tag[4]; snprintf(tag, sizeof tag, "%d", i + 1);
@@ -825,28 +879,24 @@ static void draw_qs(int ww, int wh) {
 static void draw_qs_slot(int ww, int wh) {
   float s = S(ww, wh);
   int i = menu_qs_slot;
-  char l1[40], l2[48], title[48];
-  if (screen == S_QSASK && qs_ask == 2) snprintf(title, sizeof title, "LOAD SLOT %d ANYWAY?", i + 1);
-  else if (screen == S_QSASK) snprintf(title, sizeof title, "%s SLOT %d?", qs_ask ? "DELETE" : "OVERWRITE", i + 1);
-  else snprintf(title, sizeof title, "SLOT %d", i + 1);
+  char l1[64], l2[96], title[96];
+  snprintf(title, sizeof title, tr(screen == S_QSASK ? (qs_ask == 2 ? T_QS_LOAD_ANYWAY : qs_ask ? T_QS_DELETE_Q : T_QS_OVERWRITE_Q) : T_QS_SLOT), i + 1);
   overlay_string(title, ww / 2.0f, wh * 0.1f, 0.05f * s, ww * 0.9f, 1.1f, 1);
   overlay_thumb(i, ww / 2.0f, wh * 0.31f, 0.4f * s, 0.3f * s, 1, qs_view[i].same ? 1 : 0.55f);
-  qs_lines(i, l1, l2, sizeof l1);
+  qs_lines(i, l1, sizeof l1, l2, sizeof l2);
   overlay_string(l1, ww / 2.0f, wh * 0.5f, 0.032f * s, ww * 0.9f, 1, 1);
   overlay_string(l2, ww / 2.0f, wh * 0.5f + 0.045f * s, 0.028f * s, ww * 0.9f, qs_view[i].same ? 0.8f : 1.2f, 1);
 }
 
 static void draw_qs_msg(int ww, int wh) {
   float s = S(ww, wh);
-  static const struct { const char *a, *b; } text[] = {
-    {"SAVED", ""}, {"", ""}, {"DELETED", ""}, {"COULD NOT SAVE", "THE QUICK SAVE WAS NOT WRITTEN"},
-    {"COULD NOT LOAD THIS QUICK SAVE", ""}, {"THIS QUICK SAVE IS FROM AN OLDER VERSION", "IT CANNOT BE LOADED"},
-    {"PLEASE WAIT A MOMENT", "THE GAME IS BEING CHECKED"},
-    {"NOT NOW", "TRY AGAIN WHEN YOU ARE WALKING AROUND"}};
+  static const struct { int a, b; } key[] = {
+    {T_QR_SAVED, 0}, {0, 0}, {T_QR_DELETED, 0}, {T_QR_SAVE_FAILED, T_QR_SAVE_FAILED2},
+    {T_QR_LOAD_FAILED, 0}, {T_QR_OLD, T_QR_OLD2}, {T_QR_BUSY, T_QR_BUSY2}, {T_QR_NOT_NOW, T_QR_NOT_NOW2}};
   bool ok = qs_msg == QR_SAVED || qs_msg == QR_DELETED;
   overlay_quad(ok ? I_CHECK : I_FAIL, ww / 2.0f, wh * 0.38f, 0.3f * s, 0.3f * s, 1, 1);
-  overlay_string(text[qs_msg].a, ww / 2.0f, wh * 0.38f + 0.24f * s, 0.045f * s, ww * 0.94f, 1.1f, 1);
-  overlay_string(text[qs_msg].b, ww / 2.0f, wh * 0.38f + 0.33f * s, 0.032f * s, ww * 0.94f, 0.9f, 1);
+  overlay_string(key[qs_msg].a ? tr(key[qs_msg].a) : "", ww / 2.0f, wh * 0.38f + 0.24f * s, 0.045f * s, ww * 0.94f, 1.1f, 1);
+  overlay_string(key[qs_msg].b ? tr(key[qs_msg].b) : "", ww / 2.0f, wh * 0.38f + 0.33f * s, 0.032f * s, ww * 0.94f, 0.9f, 1);
 }
 
 void menu_draw(int ww, int wh) {
@@ -878,9 +928,8 @@ void menu_draw(int ww, int wh) {
 #ifdef HORIZON_UPDATER
   if (screen == S_UPDATING) draw_updating(ww, wh);
   if (screen == S_UPDATE && update_banner[0]) {   /* what went wrong, in place of the new version's line */
-    char up[160]; upper(up, sizeof up, update_banner);
-    overlay_string(strncmp(update_banner, "UPDATE READY", 12) ? "UPDATE NOT DONE" : "UPDATE TEST DONE", ww / 2.0f, wh * 0.2f, 0.045f * s, ww * 0.9f, 1.2f, 1);
-    overlay_string(up, ww / 2.0f, wh * 0.29f, 0.03f * s, ww * 0.94f, 1, 1);
+    overlay_text(update_banner_test ? T_U_TEST_DONE : T_U_NOT_DONE, ww / 2.0f, wh * 0.2f, 0.045f * s, ww * 0.9f, 1.2f, 1);
+    overlay_string(update_banner, ww / 2.0f, wh * 0.29f, 0.03f * s, ww * 0.94f, 1, 1);
   } else
 #endif
   if (has_banner()) overlay_draw_new_version(ww / 2.0f, wh * 0.24f, fminf(0.04f * s, ww * 0.9f / 33), 1);
@@ -888,22 +937,26 @@ void menu_draw(int ww, int wh) {
   if (screen == S_VOLUME) overlay_text(T_VOLUME, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
   if (screen == S_AUTOPAUSE) {
     overlay_text(T_AUTO_PAUSE, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
-    overlay_string("PAUSES THE GAME WHEN THE WINDOW LOSES FOCUS", ww / 2.0f, wh - 0.1f * s, 0.03f * s, ww * 0.94f, 0.9f, 1);
+    overlay_text(T_PAUSES_FOCUS, ww / 2.0f, wh - 0.1f * s, 0.03f * s, ww * 0.94f, 0.9f, 1);
   }
   if (screen == S_AUTORES) {
     overlay_text(T_AUTO_RESOLUTION, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
-    overlay_string("LOWERS THE PICTURE SIZE WHEN THE GAME RUNS SLOW", ww / 2.0f, wh - 0.1f * s, 0.03f * s, ww * 0.94f, 0.9f, 1);
+    overlay_text(T_LOWERS_SIZE, ww / 2.0f, wh - 0.1f * s, 0.03f * s, ww * 0.94f, 0.9f, 1);
   }
   int n; const Card *c = cards(&n);
   if (header() >= 0 && !use_grid(n, ww, wh)) overlay_quad(header(), ww / 2.0f, wh * 0.24f, 0.22f * s, 0.22f * s, 1, 0.85f);
   /* the words under the cards: one size for all, the largest that keeps each within its card's width */
-  float gh = 0.036f * s, label_w = use_grid(n, ww, wh) ? 1.2f : 0.95f;
+  float gh = 0.036f * s, label_w = use_grid(n, ww, wh) ? 1.08f : 0.95f, shrink = 1;   /* (a longer word narrows to 0.75, then wraps) */
   for (int i = 0; i < n; i++) {
     float cx, cy, size, h, w;
     card_rect(i, n, ww, wh, &cx, &cy, &size, &h);
     w = overlay_text_width(c[i].word, gh);
-    if (w > size * label_w) gh *= size * label_w / w;
+    float ratio = size * label_w / w;   /* words that can wrap do it under 0.75 without shrinking the others; a single long word narrows them all, to 0.62 at most (it narrows more by itself) */
+    if (w <= size * label_w || (ratio < 0.75f && overlay_can_wrap(c[i].word))) continue;
+    if (ratio < 0.62f) ratio = 0.62f;
+    if (ratio < shrink) shrink = ratio;
   }
+  gh *= shrink;
   for (int i = 0; i < n; i++) {
     float cx, cy, size, h;
     card_rect(i, n, ww, wh, &cx, &cy, &size, &h);
@@ -920,7 +973,7 @@ void menu_draw(int ww, int wh) {
         overlay_quad(I_CHECK, cx + z * 0.5f - zh * 0.05f, cy - zh * 0.5f + zh * 0.05f, zh * 0.9f, zh * 0.9f, 1, 1);   /* big, on the corner */
       continue;
     }
-    if (c[i].icon >= T_RESUME) overlay_text(c[i].icon, cx, cy, z * 0.3f, z * 0.8f, bright, 1);   /* a word as the picture */
+    if (c[i].icon > T__FIRST) overlay_word(c[i].icon, cx, cy, z * 0.3f, z * 0.8f, bright, 1);   /* a word as the picture */
     else if (c[i].action >= A_ALPHA && c[i].action < A_SPEEDX) overlay_quad(c[i].icon, cx, cy, z * 0.5f, z * 0.5f, 1, (c[i].action - A_ALPHA) / 100.0f);
     else if (c[i].action >= A_SIZE && c[i].action < A_ALPHA) {
       float k = z * 0.5f * (c[i].action - A_SIZE) / 100.0f;
@@ -935,7 +988,8 @@ void menu_draw(int ww, int wh) {
     if (c[i].action == A_SCALE + scale_now || c[i].action == A_WIDE + menu_wide || c[i].action == A_SIZE + overlay_touch_size
         || c[i].action == A_ALPHA + overlay_touch_alpha || c[i].action == A_SPEEDX + menu_speed || c[i].action == A_VOLX + menu_volume
         || (c[i].action >= A_YN && yn_value((c[i].action - A_YN) / 2) && *yn_value((c[i].action - A_YN) / 2) == ((c[i].action - A_YN) % 2 == 0))
-        || (c[i].action == A_AUTO_YES && menu_auto_update) || (c[i].action == A_AUTO_NO && !menu_auto_update))   /* the choice in use */
+        || (c[i].action == A_AUTO_YES && menu_auto_update) || (c[i].action == A_AUTO_NO && !menu_auto_update)
+        || (c[i].action >= A_LANGX && c[i].action - A_LANGX == (lang_choice() < 0 ? 99 : lang_choice())))   /* the choice in use */
       overlay_quad(I_CHECK, cx + z * 0.36f, cy - z * 0.36f, z * 0.3f, z * 0.3f, 1, 1);
     /* the word under the card */
     overlay_text(c[i].word, cx, cy + size * 0.53f + 0.03f * s + gh / 2, gh, size * label_w, on ? 1.1f : 0.8f, 1);
@@ -947,7 +1001,7 @@ void menu_draw(int ww, int wh) {
     overlay_draw_new_version(ww / 2.0f, wh - 0.1f * s, 0.026f * s, 1);
   }
   if ((screen == S_UPDATE || screen == S_MAIN) && !bg_ready && bg_percent >= 0) {   /* a small line, nothing intrusive */
-    char line[48]; snprintf(line, sizeof line, "DOWNLOADING UPDATE %d PERCENT", bg_percent);
+    char line[96]; snprintf(line, sizeof line, tr(T_DL_PERCENT), bg_percent);
     overlay_string(line, ww / 2.0f, screen == S_MAIN ? wh - 0.15f * s : wh - 0.08f * s, 0.026f * s, ww * 0.9f, 0.8f, 0.9f);
   }
   if (has_back()) {

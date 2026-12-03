@@ -1,7 +1,7 @@
 # Signature effects
 
 A species can play an effect of its own for one of its techniques, while every other Digimon that knows the
-technique keeps the shared effect. Every imported species plays one for its finisher (179 of them), written for
+technique keeps the shared effect. Every imported species plays one for its finisher (182 of them), written for
 this game: they are listed in [authored finishers](#authored-finishers) below. Their names and designs come from
 the signature attacks of the games the species come from, listed in
 [the signature attacks](../reference/signature-attacks.md).
@@ -37,7 +37,7 @@ the signature attacks of the games the species come from, listed in
 
 ## Authored finishers
 
-All 179 imported species play a finisher effect written here from nothing: its pictures are painted by the code,
+All 182 imported species play a finisher effect written here from nothing: its pictures are painted by the code,
 and its script, its flight and its hit are its own, so the finisher behaves as its design says (a shot that can be
 dodged, a rain on a spot, a blast that reaches every enemy). They are written with the same kit as the new
 technique rows ([the technique rows](technique-rows.md)), in `tools/technique_effects/finishers.py` (ten
@@ -169,7 +169,7 @@ The table is made from the two data files, sorted by species id. "What plays" is
 | 151 | Royal Smasher | 286 Deramon | `finishers_thrown` | An egg is fired like a shell with a bang and a smoke ring, and cracks open on the target in a burst of yolk and shell. | where the target stood: can be dodged |
 | 152 | Waking Dream | 287 Tapirmon | `finishers_shot_b` | A winding trail of violet dream-smoke closes over the target, an eye opens in the coil, stares, and the nightmare bursts. | one enemy |
 | 153 | Tomahawk Crunch | 288 Boltmon | `finishers_area` | The battle axe is hurled spinning through the enemy line and comes back for a second pass, sparking on every enemy both times. | every enemy |
-| 154 | Chaos Cannon | 289 ChaosLord | `finishers_area` | A cannon charge of unstable energy swells at the muzzle and fires a wide shell that detonates in a ragged chaos burst over every enemy. | every enemy |
+| 154 | Chaos Cannon | 289 ChaosLord | `finishers_chaos` | Black-red fire gathers in both shoulder cannons and falls into one sphere at the muzzle; a thick beam fires, and a crimson column of chaos stands on every enemy as blasts keep tearing up the field. | every enemy |
 | 155 | Chrono Breaker | 290 Clockmon | `finishers_shot_b` | A clock face of light opens over the target with racing hands that snap to twelve; the field greys as time stops and the dial breaks in rings. | one enemy |
 | 156 | Tentacle Claw | 291 Dragomon | `finishers_thrown` | The trident is thrown out of a swirl of dark water, trailing spray, and a spout of sea shoots up where it strikes. | where the target stood: can be dodged |
 | 157 | Triple Forces | 292 Deltamon | `finishers_area` | Three heads fire a red, a blue and a yellow orb one after another; they land in turn and merge into a three-coloured blast on every enemy. | every enemy |

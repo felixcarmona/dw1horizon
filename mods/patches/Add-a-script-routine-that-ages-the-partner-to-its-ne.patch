@@ -1,0 +1,53 @@
+From d69d83cdb6618a54f35c200069c167448e20b257 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Tue, 1 Dec 2026 23:35:33 +0000
+Subject: [PATCH] Add a script routine that ages the partner to its next
+ evolution check
+
+CALL_DIGIMON_ROUTINE 16 gives the partner the hours left to its level's
+evolution check (MOD_EVO_TIMING, as tickConditions tests them), Fresh to
+Champion: the hours come off its lifetime and add to its age, while the world
+clock, the care timers and the stats stay as they are. The field's evolution
+tick runs the check once the script ends. p254 answers 1 done, 0 no check
+ahead (an Ultimate or a Mega, the hours already reached, an evolution held
+after a cancel), 2 the hours would use up its life. The extended story's
+Clockmon sells this.
+---
+ src/main/partner.c | 21 +++++++++++++++++++++
+ 1 file changed, 21 insertions(+)
+
+diff --git a/src/main/partner.c b/src/main/partner.c
+index c4b76f9..5940451 100644
+--- a/src/main/partner.c
++++ b/src/main/partner.c
+@@ -1298,6 +1298,27 @@ uint8_t routine;
+ 		modPartnerLineQuery(1);
+ 		SOME_SCRIPT_SYNC_BIT = 0;
+ 		break;
++	case 16:
++		/* MOD (age to the evolution check): the partner alone lives the hours to its level's next check (the hours
++		   MOD_EVO_TIMING gives, as tickConditions tests them): they come off its lifetime and add to its age; the world
++		   clock, the care timers and the stats stay as they are, and the field's evolution tick runs the check once the
++		   script ends. p254: 1 done, 0 no check ahead (an Ultimate or a Mega, the hours already reached, an evolution
++		   held), 2 the hours would use up its life. */
++		i = DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type).level;
++		writePStat(PSTAT_254, 0);
++		if (i >= LEVEL_FRESH && i <= LEVEL_CHAMPION && MOD_EVO_TIMING[i] > PARTNER_PARA.evoTimer &&
++		    !(MOD_EVO_CANCEL & MOD_EVO_CANCEL_HELD)) {
++			i = MOD_EVO_TIMING[i] - PARTNER_PARA.evoTimer;
++			writePStat(PSTAT_254, 2);
++			if (PARTNER_PARA.remainingLifetime > i) {
++				PARTNER_PARA.evoTimer += i;
++				PARTNER_PARA.remainingLifetime -= i;
++				PARTNER_PARA.age += i / 24;
++				writePStat(PSTAT_254, 1);
++			}
++		}
++		SOME_SCRIPT_SYNC_BIT = 0;
++		break;
+ 	default:
+ 		break;
+ 	}
+-- 
+2.55.0
+

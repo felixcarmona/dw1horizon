@@ -123,6 +123,7 @@ rift_duel_won = flag()
 # the talk sets to 1 (original pool) or 2 (new pool) just before the fight, so that the executable gives that one battle
 # the challenge's stats (the battle clears it). The rows are numbered in the saved vars and the bag: once released, rows
 # are only ever appended.
+news_hawkmon = flag()     # Shellmon told of the lone bird on the Great Canyon ledge (after Birdramon joins): Hawkmon is there from then on
 challenger = counter()
 challenge_tried = flag()
 new_challenger = counter()
@@ -198,3 +199,9 @@ CH_CLOCKMON = 66
 CH_KNIGHTMON = 67
 CH_KOTEMON = 68
 CH_BEARMON = 69
+
+# Daily gifts (Mushroomon in the Clinic, Pumpkinmon in the Scrap Office) share one number: (clock.day + 1) * 4 + who has
+# given today (1 Mushroomon, 2 Pumpkinmon; 0 is "never"). A missed day is lost, never stacked. The original engine
+# compares a saved number with constants only, so each file counts the day down by one and the number down by four in
+# scratch pstats 87-89 (gift_was_today; no yield inside); what is left is today's givers.
+daily_gifts = counter()

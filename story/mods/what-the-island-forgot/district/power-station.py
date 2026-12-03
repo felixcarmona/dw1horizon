@@ -23,6 +23,8 @@ def talk():
 # spot, it is not here.
 @power_station.on_enter
 def challenger_out_wizardmon_solarmon():
+    engine.music_mode.set(0)
+    music(28)                     # File City's, as on the city's own screens
     if new_challenger == CH_WIZARDMON:
         wizardmon.leave()
     if new_challenger == CH_SOLARMON:

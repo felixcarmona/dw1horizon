@@ -27,6 +27,7 @@ build/
 !/text/ja/
 !/text/ca/
 !/text/zh-hans/
+!/text/id/
 
 # Remaining private inputs: see docs/building.md
 /mods/experimental/motion/v61-models/files/

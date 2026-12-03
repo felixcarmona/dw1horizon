@@ -198,6 +198,7 @@ static char qs_shot[1300];                             /* --qs-script: a screens
 static const char *screenshot_path;                    /* --screenshot: write the last frame and leave */
 static int run_frames = -1;                            /* --frames N: leave after N frames (tests) */
 static bool fast_start = true;
+static bool force_edit;                                 /* --edit-layout: EDIT LAYOUT from the start (tests) */
 static bool force_touch;                                /* --touch: the touch pad from the start */
 static bool ask_card;
 static bool setup_from_menu;                           /* the running button setup came from the menu: it returns there */
@@ -595,7 +596,7 @@ static void stamp_now(char *out, size_t n) {
 static void do_screenshot(void) {
   uint8_t *rgb = NULL, *png = NULL; int w = 0, h = 0;
   char dir[1300], name[64], path[1500], l1[200], l2[200] = "", l3[200] = "";
-  if (!grab_picture(&rgb, &w, &h)) { menu_file_result(false, "NO PICTURE YET", "THE GAME HAS NOT DRAWN ANYTHING", "", ""); return; }
+  if (!grab_picture(&rgb, &w, &h)) { menu_file_result(false, tr(T_SS_NONE), tr(T_SS_NONE2), "", ""); return; }
   size_t n = zw_png_rgb(rgb, w, h, &png);
   if (shot_ppm) { FILE *f = open_utf8(shot_ppm, "wb"); if (f) { fprintf(f, "P6 %d %d 255\n", w, h); fwrite(rgb, 3, (size_t)w * h, f); fclose(f); } }
   free(rgb);
@@ -605,15 +606,15 @@ static void do_screenshot(void) {
   snprintf(path, sizeof path, "%s/%s", dir, name);
   bool ok = n && upd_make_dir(dir) == 0 && write_file(path, png, n);
   free(png);
-  if (!ok) { SDL_Log("screenshot: cannot write %s", path); menu_file_result(false, "COULD NOT SAVE", "THE SCREENSHOT WAS NOT WRITTEN", "", ""); return; }
+  if (!ok) { SDL_Log("screenshot: cannot write %s", path); menu_file_result(false, tr(T_QR_SAVE_FAILED), tr(T_SS_NOT_WRITTEN), "", ""); return; }
   SDL_Log("screenshot: %s (%dx%d, %u KB)", path, w, h, (unsigned)(n / 1024));
-  snprintf(l1, sizeof l1, "IN THE DATA FOLDER");
+  snprintf(l1, sizeof l1, "%s", tr(T_IN_DATA));
   snprintf(l2, sizeof l2, "Screenshots/%s", name);
-  if (export_outside(path, true, name, "image/png")) snprintf(l3, sizeof l3, "ALSO IN PICTURES/Digimon World Horizon");
+  if (export_outside(path, true, name, "image/png")) snprintf(l3, sizeof l3, tr(T_ALSO_IN), "PICTURES/Digimon World Horizon");
 #ifdef __ANDROID__
-  else snprintf(l3, sizeof l3, "NOT COPIED TO PICTURES");
+  else snprintf(l3, sizeof l3, tr(T_NOT_COPIED), "PICTURES");
 #endif
-  menu_file_result(true, "SCREENSHOT SAVED", l1, l2, l3);
+  menu_file_result(true, tr(T_SS_SAVED), l1, l2, l3);
 }
 
 /* The sound follows the screen. With a screen refresh near the console's (60 Hz against 59.82), the loop keeps the
@@ -711,8 +712,10 @@ static void settings_load(void) {
     if (sscanf(line, "auto_res %d", &v) == 1 && (v == 0 || v == 1)) menu_auto_res = v;
     if (sscanf(line, "volume %d", &v) == 1 && v >= 0 && v <= 100) menu_volume = (v + 12) / 25 * 25;
     if (sscanf(line, "auto_update %d", &v) == 1 && (v == 0 || v == 1)) settings_autoupdate = v;
+    if (sscanf(line, "language %15s", word) == 1) lang_set_choice(!strcmp(word, "auto") ? -1 : lang_from_code(word));
     if (sscanf(line, "touch_size %d", &v) == 1 && v >= 50 && v <= 150) overlay_touch_size = v;
     if (sscanf(line, "touch_opacity %d", &v) == 1 && v >= 10 && v <= 100) overlay_touch_alpha = v;
+    overlay_layout_load(line);
   }
   fclose(f);
 }
@@ -728,7 +731,9 @@ static void settings_save(void) {
   fprintf(f, "auto_pause %d\n", menu_auto_pause);
   fprintf(f, "auto_res %d\n", menu_auto_res);
   fprintf(f, "touch_size %d\ntouch_opacity %d\n", overlay_touch_size, overlay_touch_alpha);
+  overlay_layout_save(f);
   fprintf(f, "auto_update %d\n", settings_autoupdate);
+  fprintf(f, "language %s\n", lang_choice() < 0 ? "auto" : lang_code(lang_choice()));
   fclose(f);
 }
 
@@ -766,11 +771,12 @@ static void handle_events(void) {
     case SDL_KEYDOWN:
       if (e.key.keysym.sym == SDLK_F11 || (e.key.keysym.sym == SDLK_RETURN && (e.key.keysym.mod & KMOD_ALT))) toggle_fullscreen();
       else if (e.key.keysym.sym == SDLK_ESCAPE && remap_step >= 0) controls_setup_cancel();
+      else if (e.key.keysym.sym == SDLK_ESCAPE && overlay_edit) overlay_edit_stop();
       else if (e.key.keysym.sym == SDLK_ESCAPE && menu_open) menu_back();
-      else if (e.key.keysym.sym == SDLK_ESCAPE && remap_step < 0) controls_menu_asked = true;   /* Escape opens the menu */
+      else if (e.key.keysym.sym == SDLK_ESCAPE && remap_step < 0 && !overlay_edit) controls_menu_asked = true;   /* Escape opens the menu */
       break;
     case SDL_MOUSEBUTTONDOWN:   /* so does a right click: a computer always has a way in, whatever its pad */
-      if (e.button.button == SDL_BUTTON_RIGHT && !menu_open && remap_step < 0) controls_menu_asked = true;
+      if (e.button.button == SDL_BUTTON_RIGHT && !menu_open && remap_step < 0 && !overlay_edit) controls_menu_asked = true;
       break;
     case SDL_DROPFILE:   /* a memory card dropped on the window, while the menu waits for one */
       if (menu_waiting_drop()) card_import(e.drop.file);
@@ -815,6 +821,7 @@ static void card_load(void) {
     SDL_RWclose(f);
   }
   memcpy(card_written, data, size);
+  lang_note_card(card_written, size);
 }
 
 static void card_write(bool always) {
@@ -829,6 +836,7 @@ static void card_write(bool always) {
   ok = SDL_RWclose(f) == 0 && ok;
   if (ok && replace_file(tmp, card_path)) {
     memcpy(card_written, data, size);
+    lang_note_card(card_written, size);
 #ifdef __ANDROID__
     if (card_has_save(data)) android_backup(card_path);   /* the copy in Documents, which an uninstall leaves */
 #endif
@@ -1058,6 +1066,50 @@ static bool load_core(const char *path) {
   *(void **)&core.serialize = SDL_LoadFunction(core.lib, "retro_serialize");
   *(void **)&core.unserialize = SDL_LoadFunction(core.lib, "retro_unserialize");
   return true;
+}
+
+/* --lang-selftest: how the language is chosen (the LANGUAGE card, the game's card, the system, English), the locale
+ * names, the codes and the card parsing (test_lang.py) */
+static int lang_selftest(void) {
+  int bad = 0;
+#define LCHECK(c) do { if (!(c)) { printf("FAIL %s\n", #c); bad++; } } while (0)
+  LCHECK(lang_from_locale("es_ES.UTF-8") == LANG_ES && lang_from_locale("pt-BR") == LANG_PT && lang_from_locale("zh_Hans_CN") == LANG_ZH);
+  LCHECK(lang_from_locale("ca@valencia") == LANG_CA && lang_from_locale("ja") == LANG_JA && lang_from_locale("C") == -1 && lang_from_locale("") == -1);
+  LCHECK(lang_from_locale("id_ID.UTF-8") == LANG_ID && lang_from_locale("in") == LANG_ID && LANG_ID == 9);   /* MOD_LANG_ID */
+  for (int l = 0; l < LANG_COUNT; l++) LCHECK(lang_from_code(lang_code(l)) == l);
+  LCHECK(lang_from_code("xx") == -1);
+  static uint8_t card[128 * 1024];
+  memset(card, 0, sizeof card);
+  LCHECK(lang_from_card(card, sizeof card) == -1);
+  for (int k = 0; k < 2; k++) {   /* two saves: the higher number says */
+    int b = 1 + k;
+    card[b * 128] = 0x51; card[(size_t)b * 8192] = 'S'; card[(size_t)b * 8192 + 1] = 'C';
+    uint8_t *h = card + (size_t)b * 8192;
+    h[0x50] = 'O'; h[0x51] = 8; h[0x52] = (uint8_t)(k ? 7 : 9); h[0x54 + 7] = (uint8_t)(k ? LANG_FR : LANG_DE);
+  }
+  LCHECK(lang_from_card(card, sizeof card) == LANG_DE);
+  card[8192 + 0x52] = 10;   /* now the first save is the newest */
+  card[8192 + 0x54 + 7] = LANG_IT;
+  LCHECK(lang_from_card(card, sizeof card) == LANG_IT);
+  card[8192 + 0x54 + 7] = 77;   /* a wrong language number is no language: the other save says */
+  LCHECK(lang_from_card(card, sizeof card) == LANG_FR);
+  card[8192 + 0x54 + 7] = LANG_IT;
+  lang_set_choice(-1); lang_note_card(NULL, 0);
+  LCHECK(lang_current != LANG_COUNT);
+  lang_note_card(card, sizeof card);
+  LCHECK(lang_current == LANG_IT);        /* the game's language, no choice made */
+  lang_set_choice(LANG_JA);
+  LCHECK(lang_current == LANG_JA);        /* the LANGUAGE card wins */
+  lang_set_choice(-1);
+  LCHECK(lang_current == LANG_IT);        /* AUTO again */
+  lang_note_card(NULL, 0);
+  LCHECK(lang_current >= 0 && lang_current < LANG_COUNT);   /* no card: the system's, else English */
+  for (int l = 0; l < LANG_COUNT; l++) for (int k = T__FIRST + 1; k < T_COUNT; k++) {
+    const char *t = lang_text(l, k);
+    if (!t || !*t) { printf("FAIL empty text: %s key %d\n", lang_code(l), k); bad++; }
+  }
+  printf("lang-selftest: %d problems\n", bad);
+  return bad ? 1 : 0;
 }
 
 static void fail(const char *title, const char *msg) {
@@ -1481,7 +1533,7 @@ static long long free_disk_mb(void) {
 
 static void do_diagnostics(void) {
   char *rep = malloc(400 * 1024);
-  if (!rep) { menu_file_result(false, "COULD NOT SAVE", "NOT ENOUGH MEMORY", "", ""); return; }
+  if (!rep) { menu_file_result(false, tr(T_QR_SAVE_FAILED), tr(T_NO_MEMORY), "", ""); return; }
   size_t o = 0;
 #define R(...) do { if (o < 380 * 1024) o += (size_t)snprintf(rep + o, 400 * 1024 - o, __VA_ARGS__); } while (0)
   char st[32]; stamp_now(st, sizeof st);
@@ -1570,15 +1622,15 @@ static void do_diagnostics(void) {
     ok = zw_close(z) == 0;
   }
   free(rep_s);
-  if (!ok) { remove(path); SDL_Log("diagnostics: cannot write %s", path); menu_file_result(false, "COULD NOT SAVE", "THE DIAGNOSTICS FILE WAS NOT WRITTEN", "", ""); return; }
+  if (!ok) { remove(path); SDL_Log("diagnostics: cannot write %s", path); menu_file_result(false, tr(T_QR_SAVE_FAILED), tr(T_DG_NOT_WRITTEN), "", ""); return; }
   SDL_Log("diagnostics: %s (%lld KB)", path, (long long)upd_file_size(path) / 1024);
   char l2[200], l3[200] = "";
   snprintf(l2, sizeof l2, "Diagnostics/%s", name);
-  if (export_outside(path, false, name, "application/zip")) snprintf(l3, sizeof l3, "ALSO IN DOCUMENTS/Digimon World Horizon");
+  if (export_outside(path, false, name, "application/zip")) snprintf(l3, sizeof l3, tr(T_ALSO_IN), "DOCUMENTS/Digimon World Horizon");
 #ifdef __ANDROID__
-  else snprintf(l3, sizeof l3, "NOT COPIED TO DOCUMENTS");
+  else snprintf(l3, sizeof l3, tr(T_NOT_COPIED), "DOCUMENTS");
 #endif
-  menu_file_result(true, "DIAGNOSTICS SAVED", "IN THE DATA FOLDER - SEND THIS FILE WITH YOUR REPORT", l2, l3);
+  menu_file_result(true, tr(T_DG_SAVED), tr(T_DG_SEND), l2, l3);
 }
 
 
@@ -1906,6 +1958,7 @@ static int audio_selftest(void) {
 int main(int argc, char **argv) {
   if (argc == 2 && !strcmp(argv[1], "--audio-selftest")) return audio_selftest();
   if (argc == 2 && !strcmp(argv[1], "--diag-selftest")) return diag_selftest();
+  if (argc == 2 && !strcmp(argv[1], "--lang-selftest")) return lang_selftest();
   if (argc == 3 && !strcmp(argv[1], "--quicksave-selftest")) return qs_selftest(argv[2]);
   if (argc == 4 && !strcmp(argv[1], "--unpack")) return unpack_setup(argv[2], argv[3]);
 #ifdef HORIZON_UPDATER
@@ -1927,6 +1980,7 @@ int main(int argc, char **argv) {
       if (sscanf(argv[++i], "%dx%d", &force_w, &force_h) != 2) force_w = force_h = 0;
     }
     else if (!strcmp(argv[i], "--no-disc")) no_disc = true;               /* the BIOS alone (a smoke test) */
+    else if (!strcmp(argv[i], "--edit-layout")) force_edit = true;
     else if (!strcmp(argv[i], "--touch")) force_touch = true;            /* the touch pad from the start */
     else if (!strcmp(argv[i], "--ask-card")) ask_card = true;           /* (tests) the new install's card question */
     else if (!strcmp(argv[i], "--new-version") && i + 1 < argc)   /* (tests) */
@@ -2046,8 +2100,7 @@ int main(int argc, char **argv) {
       if (t) { SDL_RWclose(t); disc = last_disc; }
     }
     if (!disc) {
-      fail("Digimon World: Horizon", "Press Play in the Horizon Patcher after it builds your disc, "
-           "or drop the Horizon disc (.cue) on this program.");
+      fail(tr(MB_TITLE), tr(MB_NO_DISC));
       return 2;
     }
   }
@@ -2098,9 +2151,9 @@ int main(int argc, char **argv) {
   if (force_w > 0 && force_h > 0) { win_w = force_w; win_h = force_h; }
 #endif
   window = SDL_CreateWindow("Digimon World: Horizon", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, win_w, win_h, flags);
-  if (!window) { fail("Horizon", SDL_GetError()); return 1; }
+  if (!window) { fail(tr(MB_TITLE), SDL_GetError()); return 1; }
   glctx = SDL_GL_CreateContext(window);
-  if (!glctx || !load_gl()) { fail("Horizon", "This computer's graphics do not support OpenGL 3.3."); return 1; }
+  if (!glctx || !load_gl()) { fail(tr(MB_TITLE), tr(MB_NO_GL)); return 1; }
   if (!overlay_init()) SDL_Log("no touch pad: its drawing could not be set up");
   SDL_GL_SetSwapInterval(1);
   { typedef const GLubyte *(APIENTRY *p_GetString)(GLenum); p_GetString gs = (p_GetString)SDL_GL_GetProcAddress("glGetString");
@@ -2171,7 +2224,7 @@ int main(int argc, char **argv) {
   if (!scale_set) set_option("swanstation_GPU_ResolutionScale", scale_text);
 
   qs_set_dir(save_dir);
-  if (!load_core(core_path)) { fail("Horizon", "The emulator library is missing next to the program."); return 1; }
+  if (!load_core(core_path)) { fail(tr(MB_TITLE), tr(MB_NO_LIB)); return 1; }
   qs_start_ident(disc, core_path);
   snprintf(diag_disc, sizeof diag_disc, "%s", disc ? disc : "");
   snprintf(diag_here, sizeof diag_here, "%s", here);
@@ -2187,7 +2240,7 @@ int main(int argc, char **argv) {
   if (disc) snprintf(update_disc, sizeof update_disc, "%s", disc);
 #endif
   struct retro_game_info game = {disc, NULL, 0, NULL};
-  if (!core.load_game(disc ? &game : NULL)) { fail("Horizon", "The disc could not be started. Is it the patched Horizon disc (.cue)?"); return 1; }
+  if (!core.load_game(disc ? &game : NULL)) { fail(tr(MB_TITLE), tr(MB_NO_START)); return 1; }
   core.get_system_av_info(&av);
   core.set_controller_port_device(0, RETRO_DEVICE_JOYPAD);
   if (two_players) core.set_controller_port_device(1, RETRO_DEVICE_JOYPAD);
@@ -2243,6 +2296,7 @@ int main(int argc, char **argv) {
   /* no question about the controls: the keyboard, every controller and the touch pad all work at once. The touch pad
    * shows from the start on Android when no controller is connected; anywhere else a tap or a click shows it */
   touch_shown = force_touch || controls_mode == MODE_TOUCH;
+  if (force_edit) overlay_edit_start();
 #ifdef __ANDROID__
   if (controls_mode == MODE_UNSET && SDL_NumJoysticks() == 0) touch_shown = true;
 #endif
@@ -2302,7 +2356,8 @@ int main(int argc, char **argv) {
       controls_setup_ended = false;
       if (setup_from_menu && remap_step < 0) { setup_from_menu = false; menu_show_pad(); }
     }
-    if ((controls_menu_asked || overlay_menu_tapped) && !menu_open && remap_step < 0) { menu_set_quicksaves(qs_allowed()); menu_show(); }
+    if (overlay_edit_ended) { overlay_edit_ended = false; settings_save(); menu_set_quicksaves(qs_allowed()); menu_show(); }
+    if ((controls_menu_asked || overlay_menu_tapped) && !menu_open && remap_step < 0 && !overlay_edit) { menu_set_quicksaves(qs_allowed()); menu_show(); }
     /* a joystick SDL does not know, not set up before: its buttons are asked for at once (after the first start's
      * question), since its SELECT and START may not be where the menu expects them */
     if (controls_setup_wanted && !menu_open && remap_step < 0 && run_frames < 0 && !press_script) {
@@ -2311,11 +2366,11 @@ int main(int argc, char **argv) {
     controls_menu_asked = overlay_menu_tapped = false;
 #ifdef HORIZON_UPDATER
     if (updated_unloaded && !menu_open && !quit) {   /* LATER after an update: the program starts again on the disc it has now */
-      if (upd_restart(disc ? disc : "") != 0) fail("Digimon World: Horizon", "Start the program again to play.");
+      if (upd_restart(disc ? disc : "") != 0) fail(tr(MB_TITLE), tr(MB_RESTART));
       quit = true; break;
     }
 #endif
-    if (menu_open || remap_step >= 0) {   /* the game waits under the menu and the button setup */
+    if (menu_open || remap_step >= 0 || overlay_edit) {   /* the game waits under the menu and the button setup */
       if (menu_open) {
         /* Enter and the arrows work in the menu whatever the keyboard layout (ePSXe's START is V, DuckStation's
          * D-pad is WASD) */
@@ -2348,6 +2403,8 @@ int main(int argc, char **argv) {
           if (a == MENU_AUTORES && !menu_auto_res && ar_now != ar_cap) ar_apply(ar_cap);   /* NO: back to the chosen scale */
           settings_save();
         }
+        else if (a == MENU_LANGUAGE) settings_save();
+        else if (a == MENU_EDIT) overlay_edit_start();
         else if (a == MENU_WIDE) { settings_wide = menu_wide; settings_save(); }   /* from the next start */
         else if (a == MENU_AUTOUPDATE) {
           settings_autoupdate = menu_auto_update; settings_save();
@@ -2381,7 +2438,7 @@ int main(int argc, char **argv) {
           char msg[200] = "";
           int rc = upd_install(msg, sizeof msg);
           if (rc == 0 && upd_restart(disc ? disc : "") == 0) { quit = true; }
-          else { fail("Digimon World: Horizon", msg[0] ? msg : "The update could not be installed. Your game and saves are as they were; start the program again."); quit = true; }
+          else { fail(tr(MB_TITLE), msg[0] ? msg : tr(MB_INSTALL_FAIL)); quit = true; }
         }
 #endif
         else if (a == MENU_WEBSITE) {   /* the website, where the patcher makes the new version from the player's disc */

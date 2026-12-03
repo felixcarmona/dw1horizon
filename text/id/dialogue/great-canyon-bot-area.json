@@ -1,0 +1,44 @@
+{
+ "s041.sec5.u0": "Ih, kamu nggak asyik!",
+ "s041.sec6.u0": "Ha ha, kamu bilang sesuatu?",
+ "s041.sec7.u0": "Sudah kubilang, aku benar-benar tidak bisa...",
+ "s041.sec8.u0": "Aku tidak terlalu percaya diri, tahu.",
+ "s041.sec9.u0": "Jangan terlalu keras padaku...",
+ "s041.sec10.u0": "Hmph, jangan remehkan aku!",
+ "s041.sec81.m0.o0": "Tekan tombol Atap",
+ "s041.sec81.m0.o1": "Tekan tombol Naik",
+ "s041.sec81.m0.o2": "Tidak naik",
+ "s041.sec81.u0": "Lift",
+ "s041.sec81.u1": "Hmm, tidak terjadi apa-apa...",
+ "s041.sec81.u2": "Hei, ada kerikil tersangkut di mesin. Jadi itu masalahnya...?",
+ "s041.sec81.u3": "Kerikil sudah dikeluarkan!",
+ "s041.sec81.u4": "Seharusnya sudah beres.",
+ "s041.sec81.u5": "Hmm, tidak terjadi apa-apa...",
+ "s041.sec81.u6": "Hei, ada kerikil tersangkut di mesin. Jadi itu masalahnya...?",
+ "s041.sec81.u7": "Kerikil sudah dikeluarkan!",
+ "s041.sec81.u8": "Seharusnya sudah beres.",
+ "s042.sec5.u0": "Syuwaaah!",
+ "s042.sec6.u0": "Syasyasya!",
+ "s042.sec7.u0": "Kelihatannya kamu tidak terluka, ya?",
+ "s042.sec8.u0": "Kukasih diskon yang bagus.",
+ "s042.sec9.u0": "Jangan memandang rendah aku!",
+ "s042.sec10.u0": "Jangan harap kamu pulang hidup-hidup.",
+ "s042.sec51.u0": "Aduuuuh!",
+ "s042.sec51.u1": "...Tapi untuk jatuh dari setinggi itu... aku baik-baik saja.",
+ "s042.sec51.u2": "Oh, {color 10}{partner}{color 1}, kamu tidak apa-apa?!",
+ "s042.sec51.u3": [
+  [
+   "Hah? Kamu kelihatan baik-baik saja."
+  ],
+  [
+   "Hei, kamu terbang, kan? Curang! ...Yah,",
+   "sebenarnya tidak curang juga."
+  ]
+ ],
+ "s042.sec51.u4": "Oke, ayo jalan.",
+ "s042.sec51.u5": "Aduuuuh!",
+ "s042.sec51.u6": "...Tapi untuk jatuh dari setinggi itu... aku baik-baik saja.",
+ "s042.sec51.u7": "Oh, {color 10}{partner}{color 1}, kamu tidak apa-apa?!",
+ "s042.sec51.u8": "Sepertinya agak sakit. Maaf.",
+ "s042.sec51.u9": "Oke, ayo jalan."
+}

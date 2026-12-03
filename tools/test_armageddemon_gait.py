@@ -20,6 +20,7 @@ from motiondiscidentity import changed_programs
 from tools.models.field_animations import armageddemon_gait as gen
 
 EXPECTED = 'bc6a7954abbe511a294fe950eb29576f6dd64e190c785153490058d7996bb9fc'
+LATER = ('6afb03061c11072cfceeb1c2051fc5e0cfd1dffd8e250ac92bb3d6be8da93aa6',)   # + armageddemon_care (slots 0-4 kept)
 NB = gen.NB
 TICKS = {0: 72, 2: 24, 3: 36, 4: 16}
 SPEEDS = {2: 22, 3: 14, 4: 42}
@@ -42,7 +43,7 @@ class ArmageddemonScuttle(unittest.TestCase):
             cls.old = mmd.MMD.parse(data, NB)
             cls.old.type = 407
             data, cls.report = gen.build(data, cls.rig)
-        elif digest != EXPECTED:
+        elif digest != EXPECTED and digest not in LATER:
             raise unittest.SkipTest('the model is neither the import before nor after this change')
         cls.data = data
         cls.model = mmd.MMD.parse(data, NB)
@@ -67,7 +68,7 @@ class ArmageddemonScuttle(unittest.TestCase):
         return self.cache[slot]
 
     def test_the_bytes_are_the_recorded_result(self):
-        self.assertEqual(hashlib.sha256(self.data).hexdigest(), EXPECTED)
+        self.assertIn(hashlib.sha256(self.data).hexdigest(), (EXPECTED,) + LATER)
         if self.old is not None:
             with self.assertRaises(ValueError):
                 gen.build(self.data + b'x', self.rig)

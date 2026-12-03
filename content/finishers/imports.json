@@ -5559,7 +5559,7 @@
   },
   {
    "species": 289,
-   "species_name": "ChaosLord",
+   "species_name": "Chaosdramon",
    "level": "mega",
    "name": "Chaos Cannon",
    "source": {
@@ -5585,13 +5585,13 @@
     "kind": "area",
     "target": "all",
     "hits": 1,
-    "look": "A cannon charge of unstable energy swells at the muzzle and fires a wide shell that detonates in a ragged chaos burst over every enemy.",
+    "look": "Black-red fire gathers in both shoulder cannons and falls into one sphere at the muzzle; a thick beam fires, and a crimson column of chaos stands on every enemy as blasts keep tearing up the field.",
     "dash": false,
     "clip": "F0"
    },
    "effect": {
     "files": null,
-    "logic": "tools/technique_effects/finishers_area.py",
+    "logic": "tools/technique_effects/finishers_chaos.py",
     "status": "authored",
     "template": {
      "id": 77,
@@ -8756,6 +8756,147 @@
     "element": "battle",
     "range": 2,
     "distance": 160000,
+    "accuracy": 100,
+    "status": 0,
+    "statusChance": 0,
+    "iframes": 1,
+    "flags": [
+     "T"
+    ],
+    "mpCost": 40
+   }
+  },
+  {
+   "species": 478,
+   "species_name": "ChaosGreymon",
+   "level": "mega",
+   "name": "Cross Calamity",
+   "source": {
+    "game": "dw2",
+    "basis": "proposed",
+    "name": null,
+    "note": "New finisher for the Chaos Generals: the DW2 models, a design written for this game."
+   },
+   "replaces": {
+    "id": 79,
+    "name": "Giga Scissor Claw"
+   },
+   "behavior": {
+    "kind": "beam",
+    "target": "one",
+    "hits": 1,
+    "look": "Black-red fire gathers in both arm cannons; two twisting beams cross into an X on the target, and the cracks of chaos flame in it burst outwards in a crimson blast.",
+    "dash": false,
+    "clip": "by eye"
+   },
+   "effect": {
+    "files": null,
+    "logic": "tools/technique_effects/finishers_chaos.py",
+    "status": "authored",
+    "template": {
+     "id": 79,
+     "name": "Giga Scissor Claw"
+    }
+   },
+   "move": {
+    "power": 258,
+    "element": "fire",
+    "range": 2,
+    "distance": 640000,
+    "accuracy": 100,
+    "status": 0,
+    "statusChance": 0,
+    "iframes": 1,
+    "flags": [
+     "T"
+    ],
+    "mpCost": 40
+   }
+  },
+  {
+   "species": 479,
+   "species_name": "ChaosSeadramon",
+   "level": "mega",
+   "name": "Abyss Vortex",
+   "source": {
+    "game": "dw2",
+    "basis": "proposed",
+    "name": null,
+    "note": "New finisher for the Chaos Generals: the DW2 models, a design written for this game."
+   },
+   "replaces": {
+    "id": 111,
+    "name": "Mail Strome"
+   },
+   "behavior": {
+    "kind": "rain",
+    "target": "one",
+    "hits": 1,
+    "look": "The sea goes black and still over the target; a ringed whirlpool opens under it and rises as a pillar of dark water and chain-like spray that drags it down and bursts.",
+    "dash": false,
+    "clip": "by eye"
+   },
+   "effect": {
+    "files": null,
+    "logic": "tools/technique_effects/finishers_chaos.py",
+    "status": "authored",
+    "template": {
+     "id": 111,
+     "name": "Mail Strome"
+    }
+   },
+   "move": {
+    "power": 256,
+    "element": "ice",
+    "range": 2,
+    "distance": 360000,
+    "accuracy": 100,
+    "status": 0,
+    "statusChance": 0,
+    "iframes": 1,
+    "flags": [
+     "T"
+    ],
+    "mpCost": 40
+   }
+  },
+  {
+   "species": 480,
+   "species_name": "ChaosPiedmon",
+   "level": "mega",
+   "name": "Black Joker",
+   "source": {
+    "game": "dw2",
+    "basis": "proposed",
+    "name": null,
+    "note": "New finisher for the Chaos Generals: the DW2 models, a design written for this game."
+   },
+   "replaces": {
+    "id": 62,
+    "name": "Death Claw"
+   },
+   "behavior": {
+    "kind": "thrown",
+    "target": "one",
+    "hits": 1,
+    "look": "A giant black Joker card unfolds from the dark sleeve, spins at the target and splits into a storm of cards that circle it and cut in turn, then the grinning joker closes over it.",
+    "dash": false,
+    "clip": "by eye"
+   },
+   "effect": {
+    "files": null,
+    "logic": "tools/technique_effects/finishers_chaos.py",
+    "status": "authored",
+    "template": {
+     "id": 62,
+     "name": "Death Claw"
+    }
+   },
+   "move": {
+    "power": 254,
+    "element": "air",
+    "range": 2,
+    "distance": 360000,
     "accuracy": 100,
     "status": 0,
     "statusChance": 0,

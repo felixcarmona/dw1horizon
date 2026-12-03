@@ -1,0 +1,4569 @@
+{
+ "s194.sec5.u0": "Hrrraaaaaah!",
+ "s194.sec6.u0": "Bertobatlah atas dosamu.",
+ "s194.sec7.u0": "Para dewa tak pernah berbohong.",
+ "s194.sec8.u0": "Gah! Kamu ini apa, monster?!",
+ "s194.sec9.u0": "Patuhi aku, dan setelah itu...",
+ "s194.sec53.u0": "Fwa ha ha ha ha ha ha!",
+ "s194.sec53.u1": "Kamu!",
+ "s194.sec53.u2": "Diam, dan pergilah ke kuburmu!",
+ "s194.sec53.u3": "Ugh... Bisa-bisanya aku dikendalikan orang itu... Aku makin lengah!",
+ "s194.sec53.u4": "Tapi... dia kuat. Kamu pikir bisa mengalahkannya? Kenapa sampai senekat itu?",
+ "s194.sec53.u5": [
+  [
+   "Untuk menyelesaikan ini... Dengan begitu",
+   "pulau ini akan pulih."
+  ],
+  [
+   "Demi semua Digimon, demi Pulau File, aku akan bertarung."
+  ]
+ ],
+ "s194.sec53.u6": [
+  [
+   "Hmph. Benar, aku juga tak mau jadi boneka",
+   "siapa pun. Aku akan menunggu dan melihat...",
+   "tanpa banyak berharap."
+  ],
+  [
+   "Heh heh heh..."
+  ]
+ ],
+ "s195.sec5.u0": "Tolong kembalilah.",
+ "s195.sec6.u0": "Tak ada pilihan. Harus bertarung.",
+ "s195.sec7.u0": "Perintah. Penting.",
+ "s196.sec5.u0": "Heh... Aku akan merindukanmu...",
+ "s196.sec6.u0": "Graaah, kamu tak akan lolos!",
+ "s196.sec7.u0": "Kamu pikir bisa keluar dengan selamat?",
+ "s196.sec8.u0": "Seraaaang!",
+ "s197.sec5.u0": "Lakukan seperti kataku.",
+ "s197.sec6.u0": "Hati...? Tidak mengerti.",
+ "s197.sec7.u0": "Oh, domba kecilku yang malang dan tersesat...",
+ "s198.sec5.u0": "Nah, ini yang terakhir.",
+ "s198.sec6.u0": "Jadi akhirnya kamu datang...",
+ "s198.sec7.u0": "Jalannya akan terbuka.",
+ "s198.sec8.u0": "Akan kuakhiri penderitaanmu di sini!",
+ "s198.sec9.u0": "Ini kesempatan terakhirmu.",
+ "s198.sec10.u0": "Kamu benar-benar mau lanjut...?",
+ "s198.sec53.m0.o0": "Bergegas saja",
+ "s198.sec53.m0.o1": "Uji kekuatan kita",
+ "s198.sec53.u0": "Wah, aura membunuh yang dahsyat! Kulitku merinding!",
+ "s198.sec53.u1": ".........",
+ "s198.sec53.u2": "Hah... dia tidak menyerang kita?!",
+ "s198.sec53.u3": ".........",
+ "s198.sec53.u4": "Jadi kita tak perlu bertarung...?",
+ "s198.sec53.u5": "Ayo, {color 10}{partner}{color 1}!",
+ "s198.sec53.u6": ".........",
+ "s198.sec53.u7": "...Apa kita... menang?",
+ "s199.sec51.m0.o0": "Naikkan harga",
+ "s199.sec51.m0.o1": "Tetap 50 Bit",
+ "s199.sec51.m0.o2": "Turunkan harga",
+ "s199.sec51.m1.o0": "50 jadi 75: OK",
+ "s199.sec51.m1.o1": "Pikir lagi",
+ "s199.sec51.m2.o0": "50 jadi 70: OK",
+ "s199.sec51.m2.o1": "Pikir lagi",
+ "s199.sec51.m3.o0": "50 jadi 65: OK",
+ "s199.sec51.m3.o1": "Pikir lagi",
+ "s199.sec51.m4.o0": "50 jadi 60: OK",
+ "s199.sec51.m4.o1": "Pikir lagi",
+ "s199.sec51.m5.o0": "50 jadi 55: OK",
+ "s199.sec51.m5.o1": "Pikir lagi",
+ "s199.sec51.m6.o0": "Harga biasa: OK",
+ "s199.sec51.m6.o1": "Pikir lagi",
+ "s199.sec51.m7.o0": "50 jadi 45: OK",
+ "s199.sec51.m7.o1": "Pikir lagi",
+ "s199.sec51.m8.o0": "50 jadi 40: OK",
+ "s199.sec51.m8.o1": "Pikir lagi",
+ "s199.sec51.m9.o0": "50 jadi 35: OK",
+ "s199.sec51.m9.o1": "Pikir lagi",
+ "s199.sec51.m10.o0": "Naikkan harga",
+ "s199.sec51.m10.o1": "Tetap 300 Bit",
+ "s199.sec51.m10.o2": "Turunkan harga",
+ "s199.sec51.m11.o0": "300 jadi 450: OK",
+ "s199.sec51.m11.o1": "Pikir lagi",
+ "s199.sec51.m12.o0": "300 jadi 420: OK",
+ "s199.sec51.m12.o1": "Pikir lagi",
+ "s199.sec51.m13.o0": "300 jadi 390: OK",
+ "s199.sec51.m13.o1": "Pikir lagi",
+ "s199.sec51.m14.o0": "300 jadi 360: OK",
+ "s199.sec51.m14.o1": "Pikir lagi",
+ "s199.sec51.m15.o0": "300 jadi 330: OK",
+ "s199.sec51.m15.o1": "Pikir lagi",
+ "s199.sec51.m16.o0": "Harga biasa: OK",
+ "s199.sec51.m16.o1": "Pikir lagi",
+ "s199.sec51.m17.o0": "300 jadi 270: OK",
+ "s199.sec51.m17.o1": "Pikir lagi",
+ "s199.sec51.m18.o0": "300 jadi 240: OK",
+ "s199.sec51.m18.o1": "Pikir lagi",
+ "s199.sec51.m19.o0": "300 jadi 210: OK",
+ "s199.sec51.m19.o1": "Pikir lagi",
+ "s199.sec51.m20.o0": "Naikkan harga",
+ "s199.sec51.m20.o1": "Tetap 1000 Bit",
+ "s199.sec51.m20.o2": "Turunkan harga",
+ "s199.sec51.m21.o0": "1000 jadi 1500: OK",
+ "s199.sec51.m21.o1": "Pikir lagi",
+ "s199.sec51.m22.o0": "1000 jadi 1400: OK",
+ "s199.sec51.m22.o1": "Pikir lagi",
+ "s199.sec51.m23.o0": "1000 jadi 1300: OK",
+ "s199.sec51.m23.o1": "Pikir lagi",
+ "s199.sec51.m24.o0": "1000 jadi 1200: OK",
+ "s199.sec51.m24.o1": "Pikir lagi",
+ "s199.sec51.m25.o0": "1000 jadi 1100: OK",
+ "s199.sec51.m25.o1": "Pikir lagi",
+ "s199.sec51.m26.o0": "Harga biasa: OK",
+ "s199.sec51.m26.o1": "Pikir lagi",
+ "s199.sec51.m27.o0": "1000 jadi 900: OK",
+ "s199.sec51.m27.o1": "Pikir lagi",
+ "s199.sec51.m28.o0": "1000 jadi 800: OK",
+ "s199.sec51.m28.o1": "Pikir lagi",
+ "s199.sec51.m29.o0": "1000 jadi 700: OK",
+ "s199.sec51.m29.o1": "Pikir lagi",
+ "s199.sec51.u0": "Beri aku {color 6}Daging{color 1}.",
+ "s199.sec51.u1": "Selamat datang! {color 6}Daging{color 1}, ya? Hmm...",
+ "s199.sec51.u2": "{color 6}Daging{color 1}, ya... Hmm...",
+ "s199.sec51.u3": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 75 Bit.",
+ "s199.sec51.u4": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 70 Bit.",
+ "s199.sec51.u5": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 65 Bit.",
+ "s199.sec51.u6": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 60 Bit.",
+ "s199.sec51.u7": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 55 Bit.",
+ "s199.sec51.u8": "Jual {color 6}Daging{color 1} dengan harga normal 50 Bit.",
+ "s199.sec51.u9": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 45 Bit.",
+ "s199.sec51.u10": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 40 Bit.",
+ "s199.sec51.u11": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 35 Bit.",
+ "s199.sec51.u12": "Baiklah, aku beli!",
+ "s199.sec51.u13": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +40"
+ ],
+ "s199.sec51.u14": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +35"
+ ],
+ "s199.sec51.u15": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +30"
+ ],
+ "s199.sec51.u16": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +25"
+ ],
+ "s199.sec51.u17": [
+  "Total penjualan: {shopvar}",
+  "Penjualan ini: +20"
+ ],
+ "s199.sec51.u18": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +15"
+ ],
+ "s199.sec51.u19": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +10"
+ ],
+ "s199.sec51.u20": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +5"
+ ],
+ "s199.sec51.u21": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +0"
+ ],
+ "s199.sec51.u22": "Kamu mempermainkan pelanggan, ya?!",
+ "s199.sec51.u23": "Tak ada pelanggan datang...",
+ "s199.sec51.u24": "Haaah? Mahal sekali!",
+ "s199.sec51.u25": "Benarkah? Kalau begitu...",
+ "s199.sec51.u26": "Beri aku {color 6}Toilet Portabel{color 1}.",
+ "s199.sec51.u27": "Selamat datang! {color 6}Toilet Portabel{color 1}, ya? Hmm...",
+ "s199.sec51.u28": "{color 6}Toilet Portabel{color 1}, ya... Hmm...",
+ "s199.sec51.u29": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 450 Bit.",
+ "s199.sec51.u30": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 420 Bit.",
+ "s199.sec51.u31": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 390 Bit.",
+ "s199.sec51.u32": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 360 Bit.",
+ "s199.sec51.u33": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 330 Bit.",
+ "s199.sec51.u34": "Jual {color 6}Toilet Portabel{color 1} dengan harga normal 300 Bit.",
+ "s199.sec51.u35": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 270 Bit.",
+ "s199.sec51.u36": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 240 Bit.",
+ "s199.sec51.u37": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 210 Bit.",
+ "s199.sec51.u38": "Baiklah, aku beli!",
+ "s199.sec51.u39": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +240"
+ ],
+ "s199.sec51.u40": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +210"
+ ],
+ "s199.sec51.u41": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +180"
+ ],
+ "s199.sec51.u42": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +150"
+ ],
+ "s199.sec51.u43": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +120"
+ ],
+ "s199.sec51.u44": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +90"
+ ],
+ "s199.sec51.u45": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +60"
+ ],
+ "s199.sec51.u46": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +30"
+ ],
+ "s199.sec51.u47": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +0"
+ ],
+ "s199.sec51.u48": "Haaah? Mahal sekali!",
+ "s199.sec51.u49": "Benarkah? Kalau begitu...",
+ "s199.sec51.u50": "Beri aku {color 6}Obat{color 1}.",
+ "s199.sec51.u51": "Selamat datang! {color 6}Obat{color 1}, ya? Hmm...",
+ "s199.sec51.u52": "{color 6}Obat{color 1}, ya... Hmm...",
+ "s199.sec51.u53": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 1500 Bit.",
+ "s199.sec51.u54": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 1400 Bit.",
+ "s199.sec51.u55": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 1300 Bit.",
+ "s199.sec51.u56": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 1200 Bit.",
+ "s199.sec51.u57": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 1100 Bit.",
+ "s199.sec51.u58": "Jual {color 6}Obat{color 1} dengan harga normal 1000 Bit.",
+ "s199.sec51.u59": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 900 Bit.",
+ "s199.sec51.u60": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 800 Bit.",
+ "s199.sec51.u61": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 700 Bit.",
+ "s199.sec51.u62": "Baiklah, aku beli!",
+ "s199.sec51.u63": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +800"
+ ],
+ "s199.sec51.u64": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +700"
+ ],
+ "s199.sec51.u65": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +600"
+ ],
+ "s199.sec51.u66": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +500"
+ ],
+ "s199.sec51.u67": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +400"
+ ],
+ "s199.sec51.u68": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +300"
+ ],
+ "s199.sec51.u69": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +200"
+ ],
+ "s199.sec51.u70": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +100"
+ ],
+ "s199.sec51.u71": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +0"
+ ],
+ "s199.sec51.u72": "Haaah? Mahal sekali!",
+ "s199.sec51.u73": "Benarkah? Kalau begitu...",
+ "s200.sec51.m0.o0": "Naikkan harga",
+ "s200.sec51.m0.o1": "Tetap 50 Bit",
+ "s200.sec51.m0.o2": "Turunkan harga",
+ "s200.sec51.m1.o0": "50 jadi 75: OK",
+ "s200.sec51.m1.o1": "Pikir lagi",
+ "s200.sec51.m2.o0": "50 jadi 70: OK",
+ "s200.sec51.m2.o1": "Pikir lagi",
+ "s200.sec51.m3.o0": "50 jadi 65: OK",
+ "s200.sec51.m3.o1": "Pikir lagi",
+ "s200.sec51.m4.o0": "50 jadi 60: OK",
+ "s200.sec51.m4.o1": "Pikir lagi",
+ "s200.sec51.m5.o0": "50 jadi 55: OK",
+ "s200.sec51.m5.o1": "Pikir lagi",
+ "s200.sec51.m6.o0": "Harga biasa: OK",
+ "s200.sec51.m6.o1": "Pikir lagi",
+ "s200.sec51.m7.o0": "50 jadi 45: OK",
+ "s200.sec51.m7.o1": "Pikir lagi",
+ "s200.sec51.m8.o0": "50 jadi 40: OK",
+ "s200.sec51.m8.o1": "Pikir lagi",
+ "s200.sec51.m9.o0": "50 jadi 35: OK",
+ "s200.sec51.m9.o1": "Pikir lagi",
+ "s200.sec51.m10.o0": "Naikkan harga",
+ "s200.sec51.m10.o1": "Tetap 300 Bit",
+ "s200.sec51.m10.o2": "Turunkan harga",
+ "s200.sec51.m11.o0": "300 jadi 450: OK",
+ "s200.sec51.m11.o1": "Pikir lagi",
+ "s200.sec51.m12.o0": "300 jadi 420: OK",
+ "s200.sec51.m12.o1": "Pikir lagi",
+ "s200.sec51.m13.o0": "300 jadi 390: OK",
+ "s200.sec51.m13.o1": "Pikir lagi",
+ "s200.sec51.m14.o0": "300 jadi 360: OK",
+ "s200.sec51.m14.o1": "Pikir lagi",
+ "s200.sec51.m15.o0": "300 jadi 330: OK",
+ "s200.sec51.m15.o1": "Pikir lagi",
+ "s200.sec51.m16.o0": "Harga biasa: OK",
+ "s200.sec51.m16.o1": "Pikir lagi",
+ "s200.sec51.m17.o0": "300 jadi 270: OK",
+ "s200.sec51.m17.o1": "Pikir lagi",
+ "s200.sec51.m18.o0": "300 jadi 240: OK",
+ "s200.sec51.m18.o1": "Pikir lagi",
+ "s200.sec51.m19.o0": "300 jadi 210: OK",
+ "s200.sec51.m19.o1": "Pikir lagi",
+ "s200.sec51.m20.o0": "Naikkan harga",
+ "s200.sec51.m20.o1": "Tetap 1000 Bit",
+ "s200.sec51.m20.o2": "Turunkan harga",
+ "s200.sec51.m21.o0": "1000 jadi 1500: OK",
+ "s200.sec51.m21.o1": "Pikir lagi",
+ "s200.sec51.m22.o0": "1000 jadi 1400: OK",
+ "s200.sec51.m22.o1": "Pikir lagi",
+ "s200.sec51.m23.o0": "1000 jadi 1300: OK",
+ "s200.sec51.m23.o1": "Pikir lagi",
+ "s200.sec51.m24.o0": "1000 jadi 1200: OK",
+ "s200.sec51.m24.o1": "Pikir lagi",
+ "s200.sec51.m25.o0": "1000 jadi 1100: OK",
+ "s200.sec51.m25.o1": "Pikir lagi",
+ "s200.sec51.m26.o0": "Harga biasa: OK",
+ "s200.sec51.m26.o1": "Pikir lagi",
+ "s200.sec51.m27.o0": "1000 jadi 900: OK",
+ "s200.sec51.m27.o1": "Pikir lagi",
+ "s200.sec51.m28.o0": "1000 jadi 800: OK",
+ "s200.sec51.m28.o1": "Pikir lagi",
+ "s200.sec51.m29.o0": "1000 jadi 700: OK",
+ "s200.sec51.m29.o1": "Pikir lagi",
+ "s200.sec51.u0": "Aku mau cari {color 6}Daging{color 1}, nih.",
+ "s200.sec51.u1": "Selamat datang! {color 6}Daging{color 1}, ya? Hmm...",
+ "s200.sec51.u2": "{color 6}Daging{color 1}, ya... Hmm...",
+ "s200.sec51.u3": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 75 Bit.",
+ "s200.sec51.u4": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 70 Bit.",
+ "s200.sec51.u5": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 65 Bit.",
+ "s200.sec51.u6": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 60 Bit.",
+ "s200.sec51.u7": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 55 Bit.",
+ "s200.sec51.u8": "Jual {color 6}Daging{color 1} dengan harga normal 50 Bit.",
+ "s200.sec51.u9": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 45 Bit.",
+ "s200.sec51.u10": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 40 Bit.",
+ "s200.sec51.u11": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 35 Bit.",
+ "s200.sec51.u12": "Mantap, kuambil!",
+ "s200.sec51.u13": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +40"
+ ],
+ "s200.sec51.u14": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +35"
+ ],
+ "s200.sec51.u15": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +30"
+ ],
+ "s200.sec51.u16": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +25"
+ ],
+ "s200.sec51.u17": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +20"
+ ],
+ "s200.sec51.u18": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +15"
+ ],
+ "s200.sec51.u19": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +10"
+ ],
+ "s200.sec51.u20": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +5"
+ ],
+ "s200.sec51.u21": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +0"
+ ],
+ "s200.sec51.u22": "Jangan bercanda!!",
+ "s200.sec51.u23": "Tak ada pelanggan datang...",
+ "s200.sec51.u24": "Mahal banget, Kawan!",
+ "s200.sec51.u25": "Benarkah? Kalau begitu...",
+ "s200.sec51.u26": "Aku mau cari {color 6}Toilet Portabel{color 1}, nih.",
+ "s200.sec51.u27": "Selamat datang! {color 6}Toilet Portabel{color 1}, ya? Hmm...",
+ "s200.sec51.u28": "{color 6}Toilet Portabel{color 1}, ya... Hmm...",
+ "s200.sec51.u29": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 450 Bit.",
+ "s200.sec51.u30": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 420 Bit.",
+ "s200.sec51.u31": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 390 Bit.",
+ "s200.sec51.u32": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 360 Bit.",
+ "s200.sec51.u33": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 330 Bit.",
+ "s200.sec51.u34": "Jual {color 6}Toilet Portabel{color 1} dengan harga normal 300 Bit.",
+ "s200.sec51.u35": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 270 Bit.",
+ "s200.sec51.u36": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 240 Bit.",
+ "s200.sec51.u37": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 210 Bit.",
+ "s200.sec51.u38": "Mantap, kuambil!",
+ "s200.sec51.u39": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +240"
+ ],
+ "s200.sec51.u40": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +210"
+ ],
+ "s200.sec51.u41": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +180"
+ ],
+ "s200.sec51.u42": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +150"
+ ],
+ "s200.sec51.u43": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +120"
+ ],
+ "s200.sec51.u44": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +90"
+ ],
+ "s200.sec51.u45": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +60"
+ ],
+ "s200.sec51.u46": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +30"
+ ],
+ "s200.sec51.u47": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +0"
+ ],
+ "s200.sec51.u48": "Mahal banget, Kawan!",
+ "s200.sec51.u49": "Benarkah? Kalau begitu...",
+ "s200.sec51.u50": "Aku mau cari {color 6}Obat{color 1}, nih.",
+ "s200.sec51.u51": "Selamat datang! {color 6}Obat{color 1}, ya? Hmm...",
+ "s200.sec51.u52": "{color 6}Obat{color 1}, ya... Hmm...",
+ "s200.sec51.u53": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 1500 Bit.",
+ "s200.sec51.u54": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 1400 Bit.",
+ "s200.sec51.u55": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 1300 Bit.",
+ "s200.sec51.u56": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 1200 Bit.",
+ "s200.sec51.u57": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 1100 Bit.",
+ "s200.sec51.u58": "Jual {color 6}Obat{color 1} dengan harga normal 1000 Bit.",
+ "s200.sec51.u59": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 900 Bit.",
+ "s200.sec51.u60": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 800 Bit.",
+ "s200.sec51.u61": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 700 Bit.",
+ "s200.sec51.u62": "Mantap, kuambil!",
+ "s200.sec51.u63": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +800"
+ ],
+ "s200.sec51.u64": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +700"
+ ],
+ "s200.sec51.u65": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +600"
+ ],
+ "s200.sec51.u66": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +500"
+ ],
+ "s200.sec51.u67": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +400"
+ ],
+ "s200.sec51.u68": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +300"
+ ],
+ "s200.sec51.u69": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +200"
+ ],
+ "s200.sec51.u70": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +100"
+ ],
+ "s200.sec51.u71": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +0"
+ ],
+ "s200.sec51.u72": "Mahal banget, Kawan!",
+ "s200.sec51.u73": "Benarkah? Kalau begitu...",
+ "s201.sec51.m0.o0": "Naikkan harga",
+ "s201.sec51.m0.o1": "Tetap 50 Bit",
+ "s201.sec51.m0.o2": "Turunkan harga",
+ "s201.sec51.m1.o0": "50 jadi 75: OK",
+ "s201.sec51.m1.o1": "Pikir lagi",
+ "s201.sec51.m2.o0": "50 jadi 70: OK",
+ "s201.sec51.m2.o1": "Pikir lagi",
+ "s201.sec51.m3.o0": "50 jadi 65: OK",
+ "s201.sec51.m3.o1": "Pikir lagi",
+ "s201.sec51.m4.o0": "50 jadi 60: OK",
+ "s201.sec51.m4.o1": "Pikir lagi",
+ "s201.sec51.m5.o0": "50 jadi 55: OK",
+ "s201.sec51.m5.o1": "Pikir lagi",
+ "s201.sec51.m6.o0": "Harga biasa: OK",
+ "s201.sec51.m6.o1": "Pikir lagi",
+ "s201.sec51.m7.o0": "50 jadi 45: OK",
+ "s201.sec51.m7.o1": "Pikir lagi",
+ "s201.sec51.m8.o0": "50 jadi 40: OK",
+ "s201.sec51.m8.o1": "Pikir lagi",
+ "s201.sec51.m9.o0": "50 jadi 35: OK",
+ "s201.sec51.m9.o1": "Pikir lagi",
+ "s201.sec51.m10.o0": "Naikkan harga",
+ "s201.sec51.m10.o1": "Tetap 300 Bit",
+ "s201.sec51.m10.o2": "Turunkan harga",
+ "s201.sec51.m11.o0": "300 jadi 450: OK",
+ "s201.sec51.m11.o1": "Pikir lagi",
+ "s201.sec51.m12.o0": "300 jadi 420: OK",
+ "s201.sec51.m12.o1": "Pikir lagi",
+ "s201.sec51.m13.o0": "300 jadi 390: OK",
+ "s201.sec51.m13.o1": "Pikir lagi",
+ "s201.sec51.m14.o0": "300 jadi 360: OK",
+ "s201.sec51.m14.o1": "Pikir lagi",
+ "s201.sec51.m15.o0": "300 jadi 330: OK",
+ "s201.sec51.m15.o1": "Pikir lagi",
+ "s201.sec51.m16.o0": "Harga biasa: OK",
+ "s201.sec51.m16.o1": "Pikir lagi",
+ "s201.sec51.m17.o0": "300 jadi 270: OK",
+ "s201.sec51.m17.o1": "Pikir lagi",
+ "s201.sec51.m18.o0": "300 jadi 240: OK",
+ "s201.sec51.m18.o1": "Pikir lagi",
+ "s201.sec51.m19.o0": "300 jadi 210: OK",
+ "s201.sec51.m19.o1": "Pikir lagi",
+ "s201.sec51.m20.o0": "Naikkan harga",
+ "s201.sec51.m20.o1": "Tetap 1000 Bit",
+ "s201.sec51.m20.o2": "Turunkan harga",
+ "s201.sec51.m21.o0": "1000 jadi 1500: OK",
+ "s201.sec51.m21.o1": "Pikir lagi",
+ "s201.sec51.m22.o0": "1000 jadi 1400: OK",
+ "s201.sec51.m22.o1": "Pikir lagi",
+ "s201.sec51.m23.o0": "1000 jadi 1300: OK",
+ "s201.sec51.m23.o1": "Pikir lagi",
+ "s201.sec51.m24.o0": "1000 jadi 1200: OK",
+ "s201.sec51.m24.o1": "Pikir lagi",
+ "s201.sec51.m25.o0": "1000 jadi 1100: OK",
+ "s201.sec51.m25.o1": "Pikir lagi",
+ "s201.sec51.m26.o0": "Harga biasa: OK",
+ "s201.sec51.m26.o1": "Pikir lagi",
+ "s201.sec51.m27.o0": "1000 jadi 900: OK",
+ "s201.sec51.m27.o1": "Pikir lagi",
+ "s201.sec51.m28.o0": "1000 jadi 800: OK",
+ "s201.sec51.m28.o1": "Pikir lagi",
+ "s201.sec51.m29.o0": "1000 jadi 700: OK",
+ "s201.sec51.m29.o1": "Pikir lagi",
+ "s201.sec51.u0": "Aku mau... {color 6}Daging{color 1}...",
+ "s201.sec51.u1": "Selamat datang! {color 6}Daging{color 1}, ya? Hmm...",
+ "s201.sec51.u2": "{color 6}Daging{color 1}, ya... Hmm...",
+ "s201.sec51.u3": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 75 Bit.",
+ "s201.sec51.u4": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 70 Bit.",
+ "s201.sec51.u5": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 65 Bit.",
+ "s201.sec51.u6": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 60 Bit.",
+ "s201.sec51.u7": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 55 Bit.",
+ "s201.sec51.u8": "Jual {color 6}Daging{color 1} dengan harga normal 50 Bit.",
+ "s201.sec51.u9": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 45 Bit.",
+ "s201.sec51.u10": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 40 Bit.",
+ "s201.sec51.u11": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 35 Bit.",
+ "s201.sec51.u12": "Kalau begitu... aku ambil itu...",
+ "s201.sec51.u13": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +40"
+ ],
+ "s201.sec51.u14": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +35"
+ ],
+ "s201.sec51.u15": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +30"
+ ],
+ "s201.sec51.u16": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +25"
+ ],
+ "s201.sec51.u17": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +20"
+ ],
+ "s201.sec51.u18": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +15"
+ ],
+ "s201.sec51.u19": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +10"
+ ],
+ "s201.sec51.u20": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +5"
+ ],
+ "s201.sec51.u21": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +0"
+ ],
+ "s201.sec51.u22": "Aku tak bisa belanja di toko begini...",
+ "s201.sec51.u23": "Tak ada pelanggan datang...",
+ "s201.sec51.u24": "Bukannya... agak berlebihan...?",
+ "s201.sec51.u25": "Benarkah? Kalau begitu...",
+ "s201.sec51.u26": "Aku mau... {color 6}Toilet Portabel{color 1}...",
+ "s201.sec51.u27": "Selamat datang! {color 6}Toilet Portabel{color 1}, ya? Hmm...",
+ "s201.sec51.u28": "{color 6}Toilet Portabel{color 1}, ya... Hmm...",
+ "s201.sec51.u29": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 450 Bit.",
+ "s201.sec51.u30": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 420 Bit.",
+ "s201.sec51.u31": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 390 Bit.",
+ "s201.sec51.u32": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 360 Bit.",
+ "s201.sec51.u33": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 330 Bit.",
+ "s201.sec51.u34": "Jual {color 6}Toilet Portabel{color 1} dengan harga normal 300 Bit.",
+ "s201.sec51.u35": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 270 Bit.",
+ "s201.sec51.u36": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 240 Bit.",
+ "s201.sec51.u37": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 210 Bit.",
+ "s201.sec51.u38": "Kalau begitu... aku ambil itu...",
+ "s201.sec51.u39": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +240"
+ ],
+ "s201.sec51.u40": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +210"
+ ],
+ "s201.sec51.u41": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +180"
+ ],
+ "s201.sec51.u42": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +150"
+ ],
+ "s201.sec51.u43": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +120"
+ ],
+ "s201.sec51.u44": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +90"
+ ],
+ "s201.sec51.u45": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +60"
+ ],
+ "s201.sec51.u46": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +30"
+ ],
+ "s201.sec51.u47": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +0"
+ ],
+ "s201.sec51.u48": "Bukannya... agak berlebihan...?",
+ "s201.sec51.u49": "Benarkah? Kalau begitu...",
+ "s201.sec51.u50": "Aku mau... {color 6}Obat{color 1}...",
+ "s201.sec51.u51": "Selamat datang! {color 6}Obat{color 1}, ya? Hmm...",
+ "s201.sec51.u52": "{color 6}Obat{color 1}, ya... Hmm...",
+ "s201.sec51.u53": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 1500 Bit.",
+ "s201.sec51.u54": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 1400 Bit.",
+ "s201.sec51.u55": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 1300 Bit.",
+ "s201.sec51.u56": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 1200 Bit.",
+ "s201.sec51.u57": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 1100 Bit.",
+ "s201.sec51.u58": "Jual {color 6}Obat{color 1} dengan harga normal 1000 Bit.",
+ "s201.sec51.u59": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 900 Bit.",
+ "s201.sec51.u60": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 800 Bit.",
+ "s201.sec51.u61": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 700 Bit.",
+ "s201.sec51.u62": "Kalau begitu... aku ambil itu...",
+ "s201.sec51.u63": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +800"
+ ],
+ "s201.sec51.u64": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +700"
+ ],
+ "s201.sec51.u65": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +600"
+ ],
+ "s201.sec51.u66": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +500"
+ ],
+ "s201.sec51.u67": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +400"
+ ],
+ "s201.sec51.u68": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +300"
+ ],
+ "s201.sec51.u69": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +200"
+ ],
+ "s201.sec51.u70": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +100"
+ ],
+ "s201.sec51.u71": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +0"
+ ],
+ "s201.sec51.u72": "Bukannya... agak berlebihan...?",
+ "s201.sec51.u73": "Benarkah? Kalau begitu...",
+ "s202.sec51.m0.o0": "Naikkan harga",
+ "s202.sec51.m0.o1": "Tetap 50 Bit",
+ "s202.sec51.m0.o2": "Turunkan harga",
+ "s202.sec51.m1.o0": "50 jadi 75: OK",
+ "s202.sec51.m1.o1": "Pikir lagi",
+ "s202.sec51.m2.o0": "50 jadi 70: OK",
+ "s202.sec51.m2.o1": "Pikir lagi",
+ "s202.sec51.m3.o0": "50 jadi 65: OK",
+ "s202.sec51.m3.o1": "Pikir lagi",
+ "s202.sec51.m4.o0": "50 jadi 60: OK",
+ "s202.sec51.m4.o1": "Pikir lagi",
+ "s202.sec51.m5.o0": "50 jadi 55: OK",
+ "s202.sec51.m5.o1": "Pikir lagi",
+ "s202.sec51.m6.o0": "Harga biasa: OK",
+ "s202.sec51.m6.o1": "Pikir lagi",
+ "s202.sec51.m7.o0": "50 jadi 45: OK",
+ "s202.sec51.m7.o1": "Pikir lagi",
+ "s202.sec51.m8.o0": "50 jadi 40: OK",
+ "s202.sec51.m8.o1": "Pikir lagi",
+ "s202.sec51.m9.o0": "50 jadi 35: OK",
+ "s202.sec51.m9.o1": "Pikir lagi",
+ "s202.sec51.m10.o0": "Naikkan harga",
+ "s202.sec51.m10.o1": "Tetap 300 Bit",
+ "s202.sec51.m10.o2": "Turunkan harga",
+ "s202.sec51.m11.o0": "300 jadi 450: OK",
+ "s202.sec51.m11.o1": "Pikir lagi",
+ "s202.sec51.m12.o0": "300 jadi 420: OK",
+ "s202.sec51.m12.o1": "Pikir lagi",
+ "s202.sec51.m13.o0": "300 jadi 390: OK",
+ "s202.sec51.m13.o1": "Pikir lagi",
+ "s202.sec51.m14.o0": "300 jadi 360: OK",
+ "s202.sec51.m14.o1": "Pikir lagi",
+ "s202.sec51.m15.o0": "300 jadi 330: OK",
+ "s202.sec51.m15.o1": "Pikir lagi",
+ "s202.sec51.m16.o0": "Harga biasa: OK",
+ "s202.sec51.m16.o1": "Pikir lagi",
+ "s202.sec51.m17.o0": "300 jadi 270: OK",
+ "s202.sec51.m17.o1": "Pikir lagi",
+ "s202.sec51.m18.o0": "300 jadi 240: OK",
+ "s202.sec51.m18.o1": "Pikir lagi",
+ "s202.sec51.m19.o0": "300 jadi 210: OK",
+ "s202.sec51.m19.o1": "Pikir lagi",
+ "s202.sec51.m20.o0": "Naikkan harga",
+ "s202.sec51.m20.o1": "Tetap 1000 Bit",
+ "s202.sec51.m20.o2": "Turunkan harga",
+ "s202.sec51.m21.o0": "1000 jadi 1500: OK",
+ "s202.sec51.m21.o1": "Pikir lagi",
+ "s202.sec51.m22.o0": "1000 jadi 1400: OK",
+ "s202.sec51.m22.o1": "Pikir lagi",
+ "s202.sec51.m23.o0": "1000 jadi 1300: OK",
+ "s202.sec51.m23.o1": "Pikir lagi",
+ "s202.sec51.m24.o0": "1000 jadi 1200: OK",
+ "s202.sec51.m24.o1": "Pikir lagi",
+ "s202.sec51.m25.o0": "1000 jadi 1100: OK",
+ "s202.sec51.m25.o1": "Pikir lagi",
+ "s202.sec51.m26.o0": "Harga biasa: OK",
+ "s202.sec51.m26.o1": "Pikir lagi",
+ "s202.sec51.m27.o0": "1000 jadi 900: OK",
+ "s202.sec51.m27.o1": "Pikir lagi",
+ "s202.sec51.m28.o0": "1000 jadi 800: OK",
+ "s202.sec51.m28.o1": "Pikir lagi",
+ "s202.sec51.m29.o0": "1000 jadi 700: OK",
+ "s202.sec51.m29.o1": "Pikir lagi",
+ "s202.sec51.u0": "Aku ingin sekali {color 6}Daging{color 1}!",
+ "s202.sec51.u1": "Selamat datang! {color 6}Daging{color 1}, ya? Hmm...",
+ "s202.sec51.u2": "{color 6}Daging{color 1}, ya... Hmm...",
+ "s202.sec51.u3": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 75 Bit.",
+ "s202.sec51.u4": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 70 Bit.",
+ "s202.sec51.u5": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 65 Bit.",
+ "s202.sec51.u6": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 60 Bit.",
+ "s202.sec51.u7": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 55 Bit.",
+ "s202.sec51.u8": "Jual {color 6}Daging{color 1} dengan harga normal 50 Bit.",
+ "s202.sec51.u9": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 45 Bit.",
+ "s202.sec51.u10": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 40 Bit.",
+ "s202.sec51.u11": "Jual {color 6}Daging{color 1}, harga normal 50 Bit, jadi 35 Bit.",
+ "s202.sec51.u12": "Ah, sudahlah, kubeli saja!",
+ "s202.sec51.u13": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +40"
+ ],
+ "s202.sec51.u14": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +35"
+ ],
+ "s202.sec51.u15": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +30"
+ ],
+ "s202.sec51.u16": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +25"
+ ],
+ "s202.sec51.u17": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +20"
+ ],
+ "s202.sec51.u18": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +15"
+ ],
+ "s202.sec51.u19": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +10"
+ ],
+ "s202.sec51.u20": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +5"
+ ],
+ "s202.sec51.u21": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +0"
+ ],
+ "s202.sec51.u22": "Aku pulang!!",
+ "s202.sec51.u23": "Tak ada pelanggan datang...",
+ "s202.sec51.u24": "Bukankah itu terlalu mahal?",
+ "s202.sec51.u25": "Benarkah? Kalau begitu...",
+ "s202.sec51.u26": "Aku ingin sekali {color 6}Toilet Portabel{color 1}!",
+ "s202.sec51.u27": "Selamat datang! {color 6}Toilet Portabel{color 1}, ya? Hmm...",
+ "s202.sec51.u28": "{color 6}Toilet Portabel{color 1}, ya... Hmm...",
+ "s202.sec51.u29": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 450 Bit.",
+ "s202.sec51.u30": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 420 Bit.",
+ "s202.sec51.u31": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 390 Bit.",
+ "s202.sec51.u32": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 360 Bit.",
+ "s202.sec51.u33": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 330 Bit.",
+ "s202.sec51.u34": "Jual {color 6}Toilet Portabel{color 1} dengan harga normal 300 Bit.",
+ "s202.sec51.u35": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 270 Bit.",
+ "s202.sec51.u36": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 240 Bit.",
+ "s202.sec51.u37": "Jual {color 6}Toilet Portabel{color 1}, harga normal 300 Bit, jadi 210 Bit.",
+ "s202.sec51.u38": "Ah, sudahlah, kubeli saja!",
+ "s202.sec51.u39": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +240"
+ ],
+ "s202.sec51.u40": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +210"
+ ],
+ "s202.sec51.u41": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +180"
+ ],
+ "s202.sec51.u42": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +150"
+ ],
+ "s202.sec51.u43": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +120"
+ ],
+ "s202.sec51.u44": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +90"
+ ],
+ "s202.sec51.u45": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +60"
+ ],
+ "s202.sec51.u46": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +30"
+ ],
+ "s202.sec51.u47": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +0"
+ ],
+ "s202.sec51.u48": "Bukankah itu terlalu mahal?",
+ "s202.sec51.u49": "Benarkah? Kalau begitu...",
+ "s202.sec51.u50": "Aku ingin sekali {color 6}Obat{color 1}!",
+ "s202.sec51.u51": "Selamat datang! {color 6}Obat{color 1}, ya? Hmm...",
+ "s202.sec51.u52": "{color 6}Obat{color 1}, ya... Hmm...",
+ "s202.sec51.u53": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 1500 Bit.",
+ "s202.sec51.u54": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 1400 Bit.",
+ "s202.sec51.u55": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 1300 Bit.",
+ "s202.sec51.u56": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 1200 Bit.",
+ "s202.sec51.u57": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 1100 Bit.",
+ "s202.sec51.u58": "Jual {color 6}Obat{color 1} dengan harga normal 1000 Bit.",
+ "s202.sec51.u59": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 900 Bit.",
+ "s202.sec51.u60": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 800 Bit.",
+ "s202.sec51.u61": "Jual {color 6}Obat{color 1}, harga normal 1000 Bit, jadi 700 Bit.",
+ "s202.sec51.u62": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +800"
+ ],
+ "s202.sec51.u63": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +700"
+ ],
+ "s202.sec51.u64": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +600"
+ ],
+ "s202.sec51.u65": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +500"
+ ],
+ "s202.sec51.u66": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +400"
+ ],
+ "s202.sec51.u67": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +300"
+ ],
+ "s202.sec51.u68": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +200"
+ ],
+ "s202.sec51.u69": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +100"
+ ],
+ "s202.sec51.u70": [
+  "Total penjualan: {shopvar}",
+  " ",
+  "Penjualan ini: +0"
+ ],
+ "s202.sec51.u71": "Bukankah itu terlalu mahal?",
+ "s202.sec51.u72": "Benarkah? Kalau begitu...",
+ "s203.sec51.u0": "Hm...?",
+ "s203.sec51.u1": "Whoa?!",
+ "s204.sec51.u0": "{color 7}Selamat! Atas prestasimu yang gemilang, kamu mendapat sebuah medali!{color 1}",
+ "s204.sec51.u1": "{color 7}Selamat! Atas prestasimu yang gemilang, kamu mendapat sebuah medali!{color 1}",
+ "s204.sec51.u2": "{color 7}Selamat! Atas prestasimu yang gemilang, kamu mendapat sebuah medali!{color 1}",
+ "s204.sec51.u3": "{color 7}Selamat! Atas prestasimu yang gemilang, kamu mendapat sebuah medali!{color 1}",
+ "s204.sec51.u4": "{color 7}Selamat! Atas prestasimu yang gemilang, kamu mendapat sebuah medali!{color 1}",
+ "s205.sec6.m0.o0": "Klinik",
+ "s205.sec6.m0.o1": "Pemburu harta",
+ "s205.sec6.m0.o2": "Peramal",
+ "s205.sec6.m1.o0": "Periksa Digimonku",
+ "s205.sec6.m1.o1": "Jual obat padaku",
+ "s205.sec6.m1.o2": "Tidak, terima kasih",
+ "s205.sec6.m2.o0": "Periksa lagi",
+ "s205.sec6.m2.o1": "Jual obat padaku",
+ "s205.sec6.m2.o2": "Cukup",
+ "s205.sec6.m3.o0": "Perban: 400 Bit",
+ "s205.sec6.m3.o1": "Obat: 1200 Bit",
+ "s205.sec6.m3.o2": "Batal",
+ "s205.sec6.m4.o0": "Periksa Digimonku",
+ "s205.sec6.m4.o1": "Jual obat lagi",
+ "s205.sec6.m4.o2": "Cukup",
+ "s205.sec6.m5.o0": "Tolong jelaskan",
+ "s205.sec6.m5.o1": "Tak perlu dijelaskan",
+ "s205.sec6.m5.o2": "Tidak, terima kasih",
+ "s205.sec6.m6.o0": "Jelaskan lagi",
+ "s205.sec6.m6.o1": "Berburu harta",
+ "s205.sec6.m6.o2": "Tidak, cukup",
+ "s205.sec6.m7.o0": "Paket biasa: 2000 Bit",
+ "s205.sec6.m7.o1": "Paket spesial: 5000 Bit",
+ "s205.sec6.m7.o2": "Batal",
+ "s205.sec6.u0": "Toko mana yang kamu mau?",
+ "s205.sec6.u1": "Pindah ke klinik!",
+ "s205.sec6.u2": [
+  [
+   "Oh, sepertinya partnermu kurang sehat. Kamu",
+   "harus menjaga kesehatannya, lho."
+  ],
+  [
+   "Baik, akan segera kuobati. Untukmu cuma 300",
+   "Bit."
+  ]
+ ],
+ "s205.sec6.u3": "Apa, Bit-nya kurang? Ya sudah, bayar semampumu dulu. Dan simpan uangmu untuk saat benar-benar butuh!",
+ "s205.sec6.u4": "Nah. Sudah sehat lagi. Hati-hati ke depannya.",
+ "s205.sec6.u5": "Hmm, sepertinya tak ada penyakit atau luka. Lalu, apa yang bisa kubantu?",
+ "s205.sec6.u6": "Kalau begitu biar kuperiksa {color 10}{partner}{color 1}.",
+ "s205.sec6.u7": "Aduh, ini gawat. {color 10}{partner}{color 1} hampir mencapai batas kelelahan. Kalau tak ada yang dilakukan, ia dalam bahaya!",
+ "s205.sec6.u8": "Oh, hmm... {color 10}{partner}{color 1} menumpuk banyak kelelahan. Istirahatkan sebelum terlambat.",
+ "s205.sec6.u9": "Hmm, {color 10}{partner}{color 1} tampak agak capek. Jangan berlebihan.",
+ "s205.sec6.u10": "Mm-hm, {color 10}{partner}{color 1} dalam kondisi bagus. Kelelahan itu merugikan, jadi tetap hati-hati.",
+ "s205.sec6.u11": "Nah, soal suasana hatinya...",
+ "s205.sec6.u12": "{color 10}{partner}{color 1} santai sekali. Ia akan berumur panjang.",
+ "s205.sec6.u13": "{color 10}{partner}{color 1} dalam suasana hati yang sangat baik. Itu berkat hidup yang benar.",
+ "s205.sec6.u14": "{color 10}{partner}{color 1} tampak cukup santai. Ada hal bagus yang terjadi?",
+ "s205.sec6.u15": "{color 10}{partner}{color 1} tak tampak stres sama sekali. Cukup normal.",
+ "s205.sec6.u16": "{color 10}{partner}{color 1} tampak sedikit stres. Kurangi latihannya.",
+ "s205.sec6.u17": "Stres {color 10}{partner}{color 1} menumpuk. Carilah sesuatu untuk mengalihkan pikirannya.",
+ "s205.sec6.u18": "{color 10}{partner}{color 1} sangat stres dan mudah marah. Jangan dipaksa.",
+ "s205.sec6.u19": "{color 10}{partner}{color 1} sudah di batas stresnya...! Kalau begini terus, umurnya akan pendek!",
+ "s205.sec6.u20": [
+  [
+   "Hmm... Hanya itu yang bisa kukatakan soal",
+   "{color 10}{partner}{color 1}."
+  ],
+  [
+   "Ada lagi?"
+  ]
+ ],
+ "s205.sec6.u21": "Hm, baiklah.",
+ "s205.sec6.u22": "Mm. Kalau ia tampak kurang sehat, segera temui aku.",
+ "s205.sec6.u23": "Tanganmu penuh.",
+ "s205.sec6.u24": "Bit-nya kurang? Kalau begitu tak bisa kujual.",
+ "s205.sec6.u25": "Tanganmu penuh.",
+ "s205.sec6.u26": "Bit-nya kurang? Kalau begitu tak bisa kujual.",
+ "s205.sec6.u27": "Ada lagi?",
+ "s205.sec6.u28": "Pindah ke pemburu harta!",
+ "s205.sec6.u29": "Yo, mau berburu harta? Mau dengar cara kerjanya dulu?",
+ "s205.sec6.u30": "Kamu bayar di muka, lalu aku yang mencarikan harta. Ada dua paket, beda waktu dan harga. Paket biasa satu hari, 2000 Bit. Paket spesial tiga hari, 5000 Bit. Tentu saja dengan paket spesial peluang dapat harta bagus lebih besar! Begitulah. Jadi, mau yang mana?",
+ "s205.sec6.u31": "Kalau begitu pilih paketnya!",
+ "s205.sec6.u32": "Oke. Sampai jumpa.",
+ "s205.sec6.u33": "Siap! Hasilnya keluar dalam satu hari. Akan kuusahakan sebaik mungkin!",
+ "s205.sec6.u34": "Siap! Hasilnya keluar dalam tiga hari. Akan kuusahakan sebaik mungkin!",
+ "s205.sec6.u35": [
+  [
+   "Bit-nya kurang, Kawan."
+  ],
+  [
+   "Aku pun tak bisa menggali harta tanpa",
+   "modal awal."
+  ]
+ ],
+ "s205.sec6.u36": [
+  [
+   "{color 7}Papan {color 1}",
+   "Sedang berburu harta. Segera",
+   "kembali. Mohon tunggu sebentar.",
+   "            Drimogemon"
+  ]
+ ],
+ "s205.sec6.u37": "Heyyy, hartamu sudah ada!",
+ "s205.sec6.u38": "Kosongkan dulu tasmu!",
+ "s205.sec6.u39": "Dapat {color 6}{item 110}{color 1}!",
+ "s205.sec6.u40": "Terima kasih sudah berbelanja!",
+ "s206.sec6.m0.o0": "Ayo!",
+ "s206.sec6.m0.o1": "Lewat saja",
+ "s206.sec6.m1.o0": "Ayo!",
+ "s206.sec6.m1.o1": "Lewat saja",
+ "s206.sec6.u0": "Hei Kawan, mau adu denganku? Kalau kamu menang, aku akan menuruti apa pun katamu.",
+ "s206.sec6.u1": "Hm? Adu apa?",
+ "s206.sec6.u2": "Namanya Curling Digimon! Nanti kujelaskan semuanya di dalam.",
+ "s206.sec6.u3": "Hmm. Dan kalau aku kalah?",
+ "s206.sec6.u4": "Pertama kali, tidak apa-apa. Tapi lain kali kamu menantangku, kamu harus bayar seekor ikan di muka.",
+ "s206.sec6.u5": "Mengerti. Kalau kami menang, kamu ikut ke kota. Kalau itu oke, ayo main.",
+ "s206.sec6.u6": "Yap. Aku setuju. Ayo masuk.",
+ "s206.sec6.u7": "Hei Kawan, mau menantangku? Tantangannya satu ikan.",
+ "s206.sec6.u8": [
+  [
+   "Yo, Kawan! Aku membuat arena seluncur es di sini juga."
+  ],
+  [
+   "Sama seperti dulu, satu ikan untuk satu",
+   "permainan. Tapi kalau kamu menang, kuberi",
+   "hadiah keren."
+  ]
+ ],
+ "s206.sec6.u9": "Nah Kawan, mau menantangku? Tantangannya satu ikan.",
+ "s206.sec6.u10": "Aah, tidak seru kamu.",
+ "s206.sec6.u11": "Beri aku ikan!",
+ "s206.sec6.u12": "Oh iya, aku tak punya apa-apa sekarang...",
+ "s206.sec6.u13": "Ups, memberi ini tak ada gunanya.",
+ "s206.sec6.u14": "Wah, tampak lezat. Ups, tanding dulu. Ayo masuk.",
+ "s206.sec6.u15": "Ayolah, Kawan. Tangkap ikan dulu di Danau Mata Naga!",
+ "s206.sec7.m0.o0": "Ayo mulai!",
+ "s206.sec7.m0.o1": "Tidak, terima kasih",
+ "s206.sec7.u0": "Hei, {color 6}{player}{color 1}. Penguinmon memintaku menjaga arena. Nah, bagaimana kalau kali ini kamu menantangku? Kalahkan aku dan kamu dapat hadiah yang sangat istimewa. Bagaimana?",
+ "s206.sec7.u1": "Ikannya kuambil sebelum pertandingan.",
+ "s206.sec7.u2": "Oh iya, aku tak punya apa-apa sekarang...",
+ "s206.sec7.u3": "Ups, memberi ini tak ada gunanya.",
+ "s206.sec7.u4": "Heh. Hari ini kemenangan milikku. Nah, ayo masuk.",
+ "s206.sec7.u5": "Aku menjaga arena Penguinmon, jadi tak bisa main tanpa ikan. Sayang sekali. Kembalilah nanti.",
+ "s206.sec7.u6": "Apa... Kamu menolakku...?!",
+ "s206.sec10.u0": "Maaf ya, Kawan. Bawa ikan lagi dan tantang aku lagi!",
+ "s206.sec10.u1": "Wow, skor sempurna! Kawan... kamu ini profesional, ya?",
+ "s206.sec10.u2": "{color 7}Selamat! Atas prestasimu yang gemilang, kamu mendapat sebuah medali!{color 1}",
+ "s206.sec10.u3": "Hebat sekali, Kawan. Ini pertama kalinya aku kalah.",
+ "s206.sec10.u4": "Baiklah, kamu ikut ke kota, sesuai janjiku.",
+ "s206.sec10.u5": "Janji tetap janji. Tapi aku sudah tahu apa yang akan kulakukan di kota. Tunggu saja!",
+ "s206.sec10.u6": "Penguinmon bergabung ke kota!",
+ "s206.sec11.u0": "Maaf ya, Kawan. Bawa ikan lagi dan tantang aku lagi!",
+ "s206.sec11.u1": "Wow, skor sempurna! Kawan... kamu ini profesional, ya?",
+ "s206.sec11.u2": "{color 7}Selamat! Atas prestasimu yang gemilang, kamu mendapat sebuah medali!{color 1}",
+ "s206.sec11.u3": "Wow, kamu hebat, Kawan. Aku kalah lagi.",
+ "s206.sec11.u4": "Janji tetap janji. Ini, hadiahmu.",
+ "s206.sec11.u5": "Tanganmu penuh!",
+ "s206.sec11.u6": "Dapat {color 6}{item 110}{color 1}!",
+ "s206.sec12.u0": "Hahaha! Pakai otakmu lebih banyak kalau mau mengalahkanku! Sampai jumpa.",
+ "s206.sec12.u1": "Skor sempurna melawanku?! Kamu ini jenius curling, ya?!",
+ "s206.sec12.u2": "{color 7}Selamat! Atas prestasimu yang gemilang, kamu mendapat sebuah medali!{color 1}",
+ "s206.sec12.u3": "Hmph, kamu hebat, {color 6}{player}{color 1}! Ini hadiah yang kujanjikan.",
+ "s206.sec12.u4": "Tanganmu penuh!",
+ "s206.sec12.u5": "Dapat {color 6}{item 110}{color 1}!",
+ "s206.sec13.m0.o0": "Pertandingan dan piala",
+ "s206.sec13.u7": "Seri, Kawan! Main lagi.",
+ "s206.sec13.u8": "Kamu lolos, Kawan! Berikutnya semifinal.",
+ "s206.sec13.u9": "Wow, kamu masuk final, Kawan! Sang juara sudah menunggu.",
+ "s206.sec13.u10": "{color 7}Kamu memenangkan Piala Rookie!{color 1}",
+ "s206.sec13.u11": "{color 7}Kamu memenangkan Piala Amatir!{color 1}",
+ "s206.sec13.u12": "{color 7}Kamu memenangkan Piala Ahli!{color 1}",
+ "s206.sec13.u13": "{color 7}Kamu memenangkan Piala Elite!{color 1}",
+ "s206.sec13.u14": "{color 7}Kamu memenangkan Piala Legenda!{color 1}",
+ "s206.sec13.u24": "{color 7}Kamu memenangkan Piala Legenda: kamu mendapat medali Legenda Curling!{color 1}",
+ "s206.sec13.u25": "Pasangan hebat, Kawan! Tak ada yang melempar sehebat kalian berdua.",
+ "s206.sec13.u26": "Semua melawan semua, dan kamu keluar sebagai yang terbaik, Kawan!",
+ "s206.sec13.u27": "Sang legenda mengambil semuanya, Kawan! Satu chip dari tiap jenis.",
+ "s206.sec13.u28": "Kamu tak bisa membawa lagi, Kawan! Sisa chip-mu kusimpan. Kembali kalau sudah ada tempat.",
+ "s206.sec13.u29": "Kawan! Chip-mu sudah kusimpan dengan aman. Ini dia.",
+ "s207.sec11.m0.o0": "Beli",
+ "s207.sec11.m0.o1": "Jangan beli",
+ "s207.sec11.m1.o0": "Beli",
+ "s207.sec11.m1.o1": "Jangan beli",
+ "s207.sec11.m2.o0": "Beli",
+ "s207.sec11.m2.o1": "Jangan beli",
+ "s207.sec11.m3.o0": "Superwortel: 500 Bit",
+ "s207.sec11.m3.o1": "Lobak Elang: 500 Bit",
+ "s207.sec11.m3.o2": "Batal",
+ "s207.sec11.m4.o0": "Beli",
+ "s207.sec11.m4.o1": "Jangan beli",
+ "s207.sec11.u0": [
+  [
+   "Oh, halo! Mau beli",
+   "Daging?"
+  ],
+  [
+   "Ups, aku belum menjelaskan."
+  ],
+  [
+   "Hmm, ini ladang untuk daging:",
+   "Ladang Daging. Daging yang kita",
+   "makan semua ditanam di sini."
+  ]
+ ],
+ "s207.sec11.u1": "Tunggu, sebentar. Daging ditanam di ladang?!",
+ "s207.sec11.u2": "Ya. Ada yang aneh?",
+ "s207.sec11.u3": "Tidak... eh, sudahlah. Jadi?",
+ "s207.sec11.u4": [
+  [
+   "Jiji dan kami semua memutuskan,",
+   "{color 6}{player}{color 1}: kamu dapat tiga potong Daging",
+   "setiap hari."
+  ],
+  [
+   "Nah, ini dia. Daging hari ini!"
+  ]
+ ],
+ "s207.sec11.u5": "Hmm, Daging-mu terlalu banyak. Jatah hari ini dilewati saja, ya?",
+ "s207.sec11.u6": "Hmm, Daging-mu terlalu banyak. Yang tak muat kusimpan dulu, ya?",
+ "s207.sec11.u7": "Dapat {color 6}Daging{color 1}!",
+ "s207.sec11.u8": "Barang bawaanmu terlalu banyak.",
+ "s207.sec11.u9": "Dapat tiga potong {color 6}Daging{color 1}!",
+ "s207.sec11.u10": "Panen kita besar hari ini! Jadi kamu dapat lima potong Daging.",
+ "s207.sec11.u11": "Hmm, Daging-mu terlalu banyak. Jatah hari ini dilewati saja, ya?",
+ "s207.sec11.u12": "Hmm, Daging-mu terlalu banyak. Yang tak muat kusimpan dulu, ya?",
+ "s207.sec11.u13": "Dapat {color 6}Daging{color 1}!",
+ "s207.sec11.u14": "Hmm, maaf, tapi barang bawaanmu terlalu banyak.",
+ "s207.sec11.u15": "Dapat lima potong {color 6}Daging{color 1}!",
+ "s207.sec11.u16": "Panen berikutnya besok!",
+ "s207.sec11.u17": "Ini dia, Daging hari ini!",
+ "s207.sec11.u18": "Hmm, Daging-mu terlalu banyak. Jatah hari ini dilewati saja, ya?",
+ "s207.sec11.u19": "Hmm, Daging-mu terlalu banyak. Yang tak muat kusimpan dulu, ya?",
+ "s207.sec11.u20": "Dapat {color 6}Daging{color 1}!",
+ "s207.sec11.u21": "Barang bawaanmu terlalu banyak.",
+ "s207.sec11.u22": "Dapat {color 6}Daging{color 1}!",
+ "s207.sec11.u23": "Panen berikutnya besok!",
+ "s207.sec11.u24": [
+  [
+   "Hm? Bukannya hari ini sudah kuberi Daging?"
+  ],
+  [
+   "Kalau makananmu habis... katanya banyak",
+   "jamur liar di Hutan Asli."
+  ]
+ ],
+ "s207.sec11.u25": "Oh, {color 6}{player}{color 1}! Ladang Daging sudah kubuat dua kali lebih besar. Mulai sekarang kamu bisa dapat tiga Daging Raksasa sehari. Kalau mau tambahan, kujual 500 Bit per buah. Dan sekarang aku yang menjaga ladang menggantikan Tanemon. Tanemon sedang istirahat entah di mana.",
+ "s207.sec11.u26": "Panen kita besar hari ini!",
+ "s207.sec11.u27": "Hmm, Daging Raksasa-mu terlalu banyak. Jatah hari ini dilewati saja, ya?",
+ "s207.sec11.u28": "Hmm, Daging Raksasa-mu terlalu banyak. Yang tak muat kusimpan dulu, ya?",
+ "s207.sec11.u29": "Dapat {color 6}Daging Raksasa{color 1}!",
+ "s207.sec11.u30": "Hmm, maaf, tapi barang bawaanmu terlalu banyak.",
+ "s207.sec11.u31": "Dapat lima potong {color 6}Daging Raksasa{color 1}!",
+ "s207.sec11.u32": "Panen berikutnya besok!",
+ "s207.sec11.u33": "Ini dia, tiga potong Daging Raksasa hari ini!",
+ "s207.sec11.u34": "Hmm, Daging Raksasa-mu terlalu banyak. Jatah hari ini dilewati saja, ya?",
+ "s207.sec11.u35": "Hmm, Daging Raksasa-mu terlalu banyak. Yang tak muat kusimpan dulu, ya?",
+ "s207.sec11.u36": "Dapat {color 6}Daging Raksasa{color 1}!",
+ "s207.sec11.u37": "Hmm, maaf, tapi barang bawaanmu terlalu banyak.",
+ "s207.sec11.u38": "Dapat tiga potong {color 6}Daging Raksasa{color 1}!",
+ "s207.sec11.u39": [
+  [
+   "Kamu dapat jatah berikutnya besok."
+  ],
+  [
+   "Atau mau beli sekarang, 500 Bit",
+   "per buah?"
+  ]
+ ],
+ "s207.sec11.u40": "Uangmu tidak cukup.",
+ "s207.sec11.u41": "Barang bawaanmu terlalu banyak.",
+ "s207.sec11.u42": "Beli lagi?",
+ "s207.sec11.u43": "Oke, sampai besok!",
+ "s207.sec11.u44": "Keh heh heh! {color 6}{player}{color 1}, lihat, lihat!",
+ "s207.sec11.u45": [
+  [
+   "Keh heh heh! Daging kelas satu",
+   "tumbuh subur sekali!",
+   "{color 6}{player}{color 1} dapat tiga"
+  ],
+  [
+   "Daging Sirloin sehari, gratis. Keh heh,",
+   "dan aku mulai menanam sayur",
+   "langka juga! Beli sepuasnya!"
+  ]
+ ],
+ "s207.sec11.u46": "Yo! Hari ini suasana hatiku bagus, jadi kamu dapat lima Daging Sirloin. Keh heh.",
+ "s207.sec11.u47": "Sirloin-mu kebanyakan! Berarti jatah hari ini tak perlu.",
+ "s207.sec11.u48": "Sirloin-mu kebanyakan! Aku tak akan memberi yang tak bisa kamu bawa!",
+ "s207.sec11.u49": "Dapat {color 6}Daging Sirloin{color 1}!",
+ "s207.sec11.u50": "Astaga, barang bawaanmu kebanyakan.",
+ "s207.sec11.u51": "Dapat lima potong {color 6}Daging Sirloin{color 1}!",
+ "s207.sec11.u52": "Sampai besok, kalau begitu. Keh heh heh!",
+ "s207.sec11.u53": "Keh heh heh, ini tiga Daging Sirloin hari ini!",
+ "s207.sec11.u54": "Sirloin-mu kebanyakan! Berarti jatah hari ini tak perlu.",
+ "s207.sec11.u55": "Sirloin-mu kebanyakan! Aku tak akan memberi yang tak bisa kamu bawa!",
+ "s207.sec11.u56": "Dapat {color 6}Daging Sirloin{color 1}!",
+ "s207.sec11.u57": "Astaga, barang bawaanmu kebanyakan.",
+ "s207.sec11.u58": "Dapat tiga potong {color 6}Daging Sirloin{color 1}!",
+ "s207.sec11.u59": "Hm? Belum besok! Atau kamu mau beli sayur?",
+ "s207.sec11.u60": "Uangmu tak cukup, keh heh!",
+ "s207.sec11.u61": "Kubilang barang bawaanmu kebanyakan!",
+ "s207.sec11.u62": "Uangmu tak cukup, keh heh!",
+ "s207.sec11.u63": "Kubilang barang bawaanmu kebanyakan!",
+ "s207.sec11.u64": "Keh heh, beli lagi?",
+ "s207.sec11.u65": "Keh heh! Sampai nanti!",
+ "s208.sec82.m0.o0": "Kembali",
+ "s208.sec82.m0.o1": "Berhenti membaca",
+ "s208.sec82.m1.o0": "Kembali",
+ "s208.sec82.m1.o1": "Lanjut",
+ "s208.sec82.m1.o2": "Berhenti membaca",
+ "s208.sec82.m2.o0": "Kembali",
+ "s208.sec82.m2.o1": "Lanjut",
+ "s208.sec82.m2.o2": "Berhenti membaca",
+ "s208.sec82.m3.o0": "Kembali",
+ "s208.sec82.m3.o1": "Lanjut",
+ "s208.sec82.m3.o2": "Berhenti membaca",
+ "s208.sec82.m4.o0": "Kembali",
+ "s208.sec82.m4.o1": "Lanjut",
+ "s208.sec82.m4.o2": "Berhenti membaca",
+ "s208.sec82.m5.o0": "Kembali",
+ "s208.sec82.m5.o1": "Lanjut",
+ "s208.sec82.m5.o2": "Berhenti membaca",
+ "s208.sec82.m6.o0": "Kembali",
+ "s208.sec82.m6.o1": "Lanjut",
+ "s208.sec82.m6.o2": "Berhenti membaca",
+ "s208.sec82.m7.o0": "Lanjut",
+ "s208.sec82.m7.o1": "Berhenti membaca",
+ "s208.sec82.u0": [
+  [
+   "Berita Cangkang No. 8",
+   "Digimon Alien Muncul!",
+   "Benda terbang misterius terlihat",
+   "lagi. Makhluk menjulurkan badan",
+   "dari dalamnya dan berbicara",
+   "dengan kata-kata asing. Kebanyakan",
+   "mengira itu Digimon alien, dan",
+   "semua bertanya kapan ia kembali."
+  ]
+ ],
+ "s208.sec82.u1": [
+  [
+   "Berita Cangkang No. 7",
+   "Myotismon: Aku Tak Akan Pensiun",
+   "Myotismon bertemu wartawan dan",
+   "menyebut kabar pensiunnya palsu.",
+   "Ia tak akan pensiun, demi para",
+   "penggemar, katanya. Ia juga",
+   "mengumumkan debut muridnya,",
+   "SkullGreymon."
+  ]
+ ],
+ "s208.sec82.u2": [
+  [
+   "Berita Cangkang No. 6",
+   "Myotismon Pensiun?",
+   "Myotismon, yang teratas dalam",
+   "ketenaran dan kemampuan, mungkin",
+   "meninggalkan Arena. Kini ia",
+   "jarang terlihat di sana, dan orang",
+   "dalam bilang ia sudah mencapai",
+   "batasnya."
+  ]
+ ],
+ "s208.sec82.u3": [
+  [
+   "Berita Cangkang No. 5",
+   "Toko Rahasia yang Istimewa!",
+   "Toko untuk yang tahu ada di",
+   "Sabana Gear. Buka hanya tanggal",
+   "1 sampai 15. Sang pemilik:",
+   "\"Bangga dengan stok kami, ya",
+   "ya.\" Layak dikunjungi untuk",
+   "mencari item langka."
+  ]
+ ],
+ "s208.sec82.u4": [
+  [
+   "Berita Cangkang No. 4",
+   "Digimon Hantu di Salju?",
+   "Tuan M melaporkan kejadian aneh",
+   "di Negeri Beku: \"Aku payah di",
+   "tempat dingin. Aku terjebak di",
+   "salju dan jatuh, tapi ditolong",
+   "oleh... semacam gumpalan salju.\"",
+   "Digimon yang lemah terhadap",
+   "dingin, berhati-hatilah."
+  ]
+ ],
+ "s208.sec82.u5": [
+  [
+   "Berita Cangkang No. 3",
+   "Penjaga di Danau?",
+   "Penjaga Danau Mata Naga katanya",
+   "tertangkap. Atau lebih tepatnya,",
+   "Digimon besar datang saat",
+   "dipanggil. Bertemu dengannya",
+   "konon bisa mengabulkan permintaan,",
+   "jadi demam memancing mungkin",
+   "segera datang."
+  ]
+ ],
+ "s208.sec82.u6": [
+  [
+   "Berita Cangkang No. 2",
+   "Benda Terbang Misterius!",
+   "Benda terbang misterius terlihat",
+   "di atas Gunung Panorama: piring",
+   "perak, bersinar di bawahnya,",
+   "terbang 30 m di atas. Mungkinkah",
+   "Digimon alien? Kami menunggu",
+   "kabar lebih lanjut."
+  ]
+ ],
+ "s208.sec82.u7": [
+  [
+   "Berita Cangkang No. 1",
+   "Geng Bandit Dibekuk!",
+   "{color 6}{player}{color 1} menemukan markas geng",
+   "bandit Ogremon, dan setelah",
+   "pertempuran, geng yang meresahkan",
+   "pulau ini nyaris lenyap. Tapi",
+   "Ogremon sendiri kabur, jadi",
+   "kekhawatiran belum berakhir."
+  ]
+ ],
+ "s209.sec5.m0.o0": "Toko 1",
+ "s209.sec5.m0.o1": "Toko 2",
+ "s209.sec5.m0.o2": "Lainnya",
+ "s209.sec5.m0.o3": "Masukkan nama",
+ "s209.sec5.m1.o0": "{color 6}{player}{color 1}",
+ "s209.sec5.m1.o1": "{color 10}{partner}{color 1}",
+ "s209.sec5.m2.o0": "Toko",
+ "s209.sec5.m2.o1": "Pasar",
+ "s209.sec5.m2.o2": "Poin",
+ "s209.sec5.m3.o0": "Kartu",
+ "s209.sec5.m3.o1": "Penitipan Item",
+ "s209.sec5.m3.o2": "Toko lain",
+ "s209.sec5.m4.o0": "Beli kartu",
+ "s209.sec5.m4.o1": "Jual kartu",
+ "s209.sec5.m4.o2": "Keluar",
+ "s209.sec5.m5.o0": "Beli paket 3 kartu",
+ "s209.sec5.m5.o1": "Beli satu kartu",
+ "s209.sec5.m5.o2": "Batal",
+ "s209.sec5.m6.o0": "Beli satu kartu",
+ "s209.sec5.m6.o1": "Batal",
+ "s209.sec5.m7.o0": "Beli",
+ "s209.sec5.m7.o1": "Batal",
+ "s209.sec5.m8.o0": "Tes suara",
+ "s209.sec5.m8.o1": "Toko Warp",
+ "s209.sec5.m8.o2": "Tukar",
+ "s209.sec5.m9.o0": "Pendaftaran",
+ "s209.sec5.m9.o1": "Arena",
+ "s209.sec5.m9.o2": "Lain-lain",
+ "s209.sec5.m9.o3": "Harga",
+ "s209.sec5.m10.o0": "Pembukaan",
+ "s209.sec5.m10.o1": "Penutup",
+ "s209.sec5.m10.o2": "Berubah",
+ "s209.sec5.m10.o3": "Die: meninggal",
+ "s209.sec5.m11.o0": "Hapus",
+ "s209.sec5.m11.o1": "Tambah",
+ "s209.sec5.m11.o2": "Selesai",
+ "s209.sec5.u0": "Kartu-kartu baru ada hari ini, ya ya!",
+ "s209.sec5.u1": "Satu paket 500 Bit. Isinya semua tergantung keberuntungan, ya ya.",
+ "s209.sec5.u2": "Buka paketmu sekarang juga, ya ya.",
+ "s209.sec5.u3": "Ada lagi, ya?",
+ "s209.sec5.u4": "Datang lagi, ya ya!",
+ "s209.sec5.u5": "Aku tak punya apa-apa.",
+ "s209.sec5.u6": "Kamu tak memberiku apa-apa?",
+ "s209.sec5.u7": "Terima kasih.",
+ "s209.sec5.u8": "Dapat No. 21.",
+ "s209.sec5.u9": "Kembali ke wujud semula.",
+ "s209.sec5.u10": "Berubah jadi Sukamon.",
+ "s209.sec5.u11": "Selesai.",
+ "s209.sec5.u12": "Terdaftar di \"- {cup 3} -\"",
+ "s209.sec5.u13": "Tidak terdaftar.",
+ "s209.sec5.u14": "Sekarang: {shopvar} Bit",
+ "s209.sec10.u0": [
+  [
+   "- Grade D -",
+   "Turnamen terutama untuk",
+   "Digimon Rookie.",
+   "",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: terbuka untuk semua"
+  ]
+ ],
+ "s209.sec10.u1": [
+  [
+   "- Grade C -",
+   "Turnamen terutama untuk",
+   "Digimon Champion.",
+   "",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: terbuka untuk semua"
+  ]
+ ],
+ "s209.sec10.u2": [
+  [
+   "- Grade B -",
+   "Untuk Digimon Champion yang",
+   "yakin akan kekuatannya.",
+   "",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: terbuka untuk semua"
+  ]
+ ],
+ "s209.sec10.u3": [
+  [
+   "- Grade A -",
+   "Turnamen terutama untuk",
+   "Digimon Ultimate.",
+   "",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: terbuka untuk semua"
+  ]
+ ],
+ "s209.sec10.u4": [
+  [
+   "- Grade S -",
+   "Tempat berkumpulnya Digimon",
+   "terkuat dari semuanya.",
+   "",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: juara Grade A"
+  ]
+ ],
+ "s209.sec10.u5": [
+  [
+   "- Grade R -",
+   "Pertarungan bebas yang dimenangkan",
+   "dengan kelicikan dan taktik.",
+   "",
+   "",
+   "4 arah, 2 babak, 8 peserta",
+   "Syarat: terbuka untuk semua"
+  ]
+ ],
+ "s209.sec10.u6": [
+  [
+   "- Piala Versi 1 -",
+   "Menobatkan yang terbaik dari",
+   "Digimon Versi 1.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Versi 1"
+  ]
+ ],
+ "s209.sec10.u7": [
+  [
+   "- Piala Versi 2 -",
+   "Menobatkan yang terbaik dari",
+   "Digimon Versi 2.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Versi 2"
+  ]
+ ],
+ "s209.sec10.u8": [
+  [
+   "- Piala Versi 3 -",
+   "Menobatkan yang terbaik dari",
+   "Digimon Versi 3.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Versi 3"
+  ]
+ ],
+ "s209.sec10.u9": [
+  [
+   "- Piala Versi 4 -",
+   "Menobatkan yang terbaik dari",
+   "Digimon Versi 4.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Versi 4"
+  ]
+ ],
+ "s209.sec10.u10": [
+  [
+   "- Piala Versi O -",
+   "Menobatkan Digimon terbaik di",
+   "luar Versi 1 sampai 4.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: di luar Versi 1 sampai 4"
+  ]
+ ],
+ "s209.sec10.u11": [
+  [
+   "- Piala Fire -",
+   "Menobatkan raja dari",
+   "Digimon yang membara.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Api"
+  ]
+ ],
+ "s209.sec10.u12": [
+  [
+   "- Piala Grapple -",
+   "Menobatkan raja dari",
+   "seni bertarung Digimon.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Petarung"
+  ]
+ ],
+ "s209.sec10.u13": [
+  [
+   "- Piala Thunder Wind -",
+   "Menobatkan raja dari",
+   "Digimon langit dan badai.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Udara"
+  ]
+ ],
+ "s209.sec10.u14": [
+  [
+   "- Piala Cool -",
+   "Menobatkan raja dari",
+   "Digimon paling keren.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Es"
+  ]
+ ],
+ "s209.sec10.u15": [
+  [
+   "- Piala Nature -",
+   "Menobatkan raja dari",
+   "Digimon pencinta alam.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Alam"
+  ]
+ ],
+ "s209.sec10.u16": [
+  [
+   "- Piala Metallic -",
+   "Menobatkan raja dari",
+   "Digimon supermesin.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Mesin"
+  ]
+ ],
+ "s209.sec10.u17": [
+  [
+   "- Piala Filth -",
+   "Menobatkan raja dari",
+   "Digimon yang joroook.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Kotor"
+  ]
+ ],
+ "s209.sec10.u18": [
+  [
+   "- Piala Dino -",
+   "Digimon berdarah purba",
+   "menguji kekuatan mereka.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: ???"
+  ]
+ ],
+ "s209.sec10.u19": [
+  [
+   "- Piala Wing -",
+   "Digimon yang bangga akan",
+   "sayapnya menguji kekuatan.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: ???"
+  ]
+ ],
+ "s209.sec10.u20": [
+  [
+   "- Piala Animal -",
+   "Digimon berdarah buas",
+   "menguji kekuatan mereka.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: ???"
+  ]
+ ],
+ "s209.sec10.u21": [
+  [
+   "- Piala Human -",
+   "Digimon berwujud mirip manusia",
+   "menguji kekuatan mereka.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: ???"
+  ]
+ ],
+ "s209.sec10.u22": [
+  [
+   "- Piala Rookie -",
+   "Hanya Digimon Rookie yang",
+   "boleh masuk ke ring ini.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s209.sec10.u23": [
+  [
+   "- Piala Champion -",
+   "Hanya Digimon Champion yang",
+   "boleh masuk ke ring ini.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s209.sec10.u24": [
+  [
+   "- Piala Ultimate -",
+   "Hanya Digimon Ultimate yang",
+   "boleh masuk ke ring ini.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s209.sec10.u25": [
+  [
+   "- Piala Mega -",
+   "Hanya Digimon Mega yang",
+   "boleh masuk ke ring ini.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s209.sec10.u26": [
+  [
+   "- Piala Vaccine -",
+   "Piala untuk Digimon dengan",
+   "atribut Vaccine.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s209.sec10.u27": [
+  [
+   "- Piala Data -",
+   "Piala untuk Digimon dengan",
+   "atribut Data.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s209.sec10.u28": [
+  [
+   "- Piala Virus -",
+   "Piala untuk Digimon dengan",
+   "atribut Virus.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s209.sec10.u29": [
+  [
+   "- Piala Nature Spirits -",
+   "Untuk Digimon dari Bidang",
+   "Nature Spirits.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s209.sec10.u30": [
+  [
+   "- Piala Deep Savers -",
+   "Untuk Digimon dari Bidang",
+   "Deep Savers.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s209.sec10.u31": [
+  [
+   "- Piala Nightmare Soldiers -",
+   "Untuk Digimon dari Bidang",
+   "Nightmare Soldiers.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s209.sec10.u32": [
+  [
+   "- Piala Wind Guardians -",
+   "Untuk Digimon dari Bidang",
+   "Wind Guardians.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s209.sec10.u33": [
+  [
+   "- Piala Metal Empire -",
+   "Untuk Digimon dari Bidang",
+   "Metal Empire.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s209.sec10.u34": [
+  [
+   "- Piala Virus Busters -",
+   "Untuk Digimon dari Bidang",
+   "Virus Busters.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s209.sec10.u35": [
+  [
+   "- Piala Dragon's Roar -",
+   "Untuk Digimon dari Bidang",
+   "Dragon's Roar.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s209.sec10.u36": [
+  [
+   "- Piala Jungle Troopers -",
+   "Untuk Digimon dari Bidang",
+   "Jungle Troopers.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s209.sec10.u37": [
+  [
+   "- Piala Dark -",
+   "Menobatkan Digimon terbaik",
+   "dari spesialisasi Gelap.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Gelap"
+  ]
+ ],
+ "s209.sec10.u38": [
+  [
+   "- Piala Holy -",
+   "Menobatkan Digimon terbaik",
+   "dari spesialisasi Suci.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Suci"
+  ]
+ ],
+ "s209.sec10.u39": [
+  [
+   "- Piala Aqua -",
+   "Menobatkan Digimon terbaik",
+   "dari spesialisasi Aqua.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Aqua"
+  ]
+ ],
+ "s209.sec10.u40": [
+  [
+   "- Piala Blade -",
+   "Menobatkan Digimon terbaik",
+   "dari spesialisasi Senjata.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Senjata"
+  ]
+ ],
+ "s209.sec10.u41": [
+  [
+   "- Piala Gaia -",
+   "Menobatkan Digimon terbaik",
+   "dari spesialisasi Bumi.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Bumi"
+  ]
+ ],
+ "s210.sec51.u0": "Aku sudah menunggumu, {color 6}{player}{color 1}. Akhirnya hari itu tiba.",
+ "s210.sec51.u1": "Ada apa?",
+ "s210.sec51.u2": "Jalan masuk ke Gunung Infinity sudah muncul!",
+ "s210.sec51.u3": "Hah? Sungguh? Di mana?",
+ "s210.sec51.u4": "Tepat di kota ini... di balik air terjun.",
+ "s210.sec51.u5": "Wah, dekat sekali!",
+ "s210.sec51.u6": "Menurut perkiraanku, musuh terakhir menunggu di Gunung Infinity.",
+ "s210.sec51.u7": "Jadi ini dungeon terakhir, ya? Bawa sini!",
+ "s210.sec51.u8": "Mm, aku mengandalkanmu! Tapi jangan terburu-buru. Jangan nekat sebelum kamu siap.",
+ "s210.sec51.u9": "Jalan masuk ke Gunung Infinity sudah muncul di balik air terjun kota.",
+ "s210.sec51.u10": [
+  [
+   "Menurut perkiraanku, musuh",
+   "terakhir menunggu di",
+   "Gunung Infinity."
+  ],
+  [
+   "Pastikan kamu sudah siap",
+   "sepenuhnya sebelum pergi!"
+  ],
+  [
+   "Ngomong-ngomong..."
+  ]
+ ],
+ "s210.sec77.u0": "Kemakmuran kota sekarang {pstat 1}.",
+ "s210.sec77.u1": "Hm, masih jauh dari kejayaannya dulu.",
+ "s210.sec77.u2": "Akhirnya mulai terbentuk, kurasa.",
+ "s210.sec77.u3": "Ho ho, sekarang benar-benar maju.",
+ "s210.sec77.u4": "Sudah jadi kota yang bagus sekali.",
+ "s210.sec77.u5": "Kamu sampai membuatnya semegah ini... Luar biasa!",
+ "s210.sec77.u6": "Tak ada lagi yang bisa kukatakan. Hebat sekali, Nak!",
+ "s210.sec77.u7": [
+  [
+   "",
+   "{color 7}Level Tamer-mu naik!{color 1}"
+  ]
+ ],
+ "s210.sec77.u8": "{color 7}Selamat! Atas prestasimu yang gemilang, kamu mendapat sebuah medali!{color 1}",
+ "s211.sec8.u0": "Selamat datang kembali, {color 6}{player}{color 1}.",
+ "s211.sec8.u1": "Aku yang menyimpan catatan untuk Jijimon.",
+ "s211.sec8.u2": "Tugasku mencatat apa yang Jijimon ingat dari hari ke hari, kabar angin, dan yang kuketahui sendiri, lalu menyampaikannya padamu.",
+ "s211.sec8.u3": "Kalau kamu bingung harus berbuat apa, datanglah padaku. Pasti kamu menemukan jalannya.",
+ "s211.sec8.u4": "Semua Digimon sudah berkumpul di kota ini. Terima kasih banyak atas kerja kerasmu.",
+ "s211.sec8.u5": "Akan kusampaikan apa yang kukumpulkan. Coba kulihat...",
+ "s211.sec8.u6": "Lalu...",
+ "s211.sec8.u7": "Dan juga...",
+ "s211.sec8.u8": "Digimon tumbuhan pasti ada di hutan. Yang dekat justru paling mudah terlewat.",
+ "s211.sec8.u9": "Digimon serangga suka tempat yang hijau. Ya, seperti tanah di sekitar kota ini...",
+ "s211.sec8.u10": "Di dalam Rimba Tropis, katanya ada hutan aneh seperti labirin. Penjaganya Digimon yang sangat tangguh.",
+ "s211.sec8.u11": "Di sungai, ada yang tua sedang menunggu seseorang.",
+ "s211.sec8.u12": "Katanya ada Digimon yang suka air panas.",
+ "s211.sec8.u13": "Di mana ada makam, di situ ada hantu. Dan hantu suka mengajak orang bicara.",
+ "s211.sec8.u14": [
+  [
+   "Katanya petak bunga kota ini menyimpan rahasia."
+  ],
+  [
+   "Tentu saja, paling baik bertanya soal",
+   "tumbuhan pada tumbuhan."
+  ]
+ ],
+ "s211.sec8.u15": "Bagian dalam Wilayah Dino Purba memang berbahaya, tapi layak diselidiki.",
+ "s211.sec8.u16": "Katanya ada lava mengalir di dalam Gunung Panorama. Sepertinya ada Digimon yang suka tempat begitu.",
+ "s211.sec8.u17": [
+  [
+   "Membawa Digimon yang suka panas ke tempat",
+   "dingin..."
+  ],
+  [
+   "Sebaiknya jangan dilakukan, tapi..."
+  ]
+ ],
+ "s211.sec8.u18": "Ternyata cukup banyak Digimon di Negeri Beku yang mau datang ke kota. Cari terutama di sebelah barat.",
+ "s211.sec8.u19": "Ada yang bilang burung Digimon tinggal di puncak Ngarai Besar... ada juga yang bilang tidak...",
+ "s211.sec8.u20": "Ngarai Besar itu jalur yang berliku. Orang luar yang tersesat di sana tak bisa keluar... Digimon pun sama.",
+ "s211.sec8.u21": "Tak ada yang menghalangi listrik di Sabana Gear, jadi sepertinya ada Digimon yang bertarung dengan listrik tinggal di sana.",
+ "s211.sec8.u22": "Katanya ada Digimon yang bangun sangat pagi muncul di Pohon Berkabut.",
+ "s211.sec8.u23": "Katanya ada toko di Ngarai Besar, dijalankan Digimon yang paling tak terduga.",
+ "s211.sec8.u24": [
+  [
+   "Katanya ada Digimon bersayap yang bisa",
+   "melewati Gunung Panorama dalam sekali",
+   "lompat."
+  ],
+  [
+   "Kamu mungkin bertemu dengannya di gunung."
+  ]
+ ],
+ "s211.sec8.u25": [
+  [
+   "Sabana Gear cocok untuk Digimon yang tak bisa terbang tinggi."
+  ],
+  [
+   "Tanahnya luas, tapi kenapa tidak dicari?"
+  ]
+ ],
+ "s211.sec8.u26": "Bisa jadi ada Digimon yang mendengar kabar tentangmu dan datang menantangmu.",
+ "s211.sec8.u27": "Katanya ada Digimon yang tinggal di gua Negeri Beku dan memikat yang lain ke dalam permainan aneh.",
+ "s211.sec8.u28": [
+  [
+   "Digimon yang diam-diam tekun bekerja..."
+  ],
+  [
+   "setelah pekerjaannya selesai, ajaklah",
+   "mereka ke kota."
+  ]
+ ],
+ "s211.sec8.u29": "Pohon Berkabut tempat bersembunyi yang bagus. Membimbing Digimon yang bersembunyi di sana juga tugasmu.",
+ "s211.sec8.u30": [
+  [
+   "Seiring kota berkembang, kabar tentangmu",
+   "akan menyebar."
+  ],
+  [
+   "Kalau sudah begitu, jelajahi pulau ini sekali lagi."
+  ]
+ ],
+ "s211.sec8.u31": [
+  [
+   "Bayangan besar kadang muncul di Pantai",
+   "Gunung Es di Negeri Beku."
+  ],
+  [
+   "Mungkinkah itu Digimon?"
+  ]
+ ],
+ "s211.sec8.u32": [
+  [
+   "Kalau kamu menemukan Digimon yang suka",
+   "mengumpulkan barang, saling bantulah."
+  ],
+  [
+   "Coba pergi ke Negeri Beku."
+  ]
+ ],
+ "s211.sec8.u33": "Katanya Digimon yang sangat langka sesekali muncul di puncak Gunung Panorama dan menantangmu. Pergi seratus kali, mungkin bertemu tiga kali.",
+ "s211.sec8.u34": [
+  [
+   "Digimon juga tinggal di tempat lembap seperti gorong-gorong."
+  ],
+  [
+   "Selesaikan masalah mereka dan mereka mungkin",
+   "pindah ke kota..."
+  ]
+ ],
+ "s211.sec8.u35": "Katanya di seberang Danau Mata Naga ada negeri Digimon serangga. Bagaimana menyeberangi danau... Coba pikirkan sambil memancing?",
+ "s211.sec8.u36": "Katanya Digimon mesin bisa memperbaiki diri, pulih seperti baru sebelum kamu sadar.",
+ "s211.sec8.u37": "Jangan terlalu takut bahaya sampai lupa tujuan. Beranikan diri menginjak tebing berbahaya sekali saja, sekadar melihat.",
+ "s211.sec8.u38": "Dengarkan kabar dari kota. Jangan lewatkan kata-kata mereka yang kesulitan.",
+ "s211.sec8.u39": "Seorang penjahat berkemah di tempat ramai yang banyak dilalui orang. Sepertinya ia baru pindah... Mungkinkah...?",
+ "s211.sec8.u40": "Katanya ada kuil terkubur di suatu tempat... tapi harus ada yang menggalinya.",
+ "s211.sec8.u41": "Katanya Digimon yang sangat langka sesekali muncul di rimba dan menantangmu. Pergi seratus kali, mungkin bertemu tiga kali.",
+ "s211.sec8.u42": [
+  [
+   "Monyet pun bisa jatuh dari pohon..."
+  ],
+  [
+   "Ada juga Digimon di dunia ini yang tinggal",
+   "di pohon, tapi seberapa lincah mereka?"
+  ]
+ ],
+ "s211.sec8.u43": "Katanya Digimon yang sangat langka sesekali muncul di kota besi di barat dan menantangmu. Pergi seratus kali, mungkin bertemu tiga kali.",
+ "s211.sec8.u44": "Ada kabar tentang Digimon alien. Sepertinya ia muncul sesekali, jadi suatu hari kamu mungkin benar-benar bertemu.",
+ "s211.sec8.u45": [
+  [
+   "Katanya ada Digimon aneh yang muncul di",
+   "tempat yang tak seharusnya ada orang..."
+  ],
+  [
+   "mungkin di rumah yang kehilangan tuannya..."
+  ]
+ ],
+ "s211.sec8.u46": "Teruslah mencari Nanimon sampai kamu mendapat harta yang asli.",
+ "s211.sec8.u47": [
+  [
+   "Sepertinya Myotismon benar-benar menghilang."
+  ],
+  [
+   "Kalau kamu memecahkan misteri yang tersisa",
+   "di rumah besarnya..."
+  ]
+ ],
+ "s211.sec8.u48": "Seharusnya masih ada Digimon yang tak dikenal siapa pun... tapi kamu punya urusan lain dulu!",
+ "s211.sec8.u49": "Digimon terakhir lahir di tempat terakhir... Kamu mengerti artinya?",
+ "s212.sec71.m0.o0": "Ganti nama",
+ "s212.sec71.m0.o1": "Biarkan seperti ini",
+ "s212.sec71.m1.o0": "Ganti nama lagi",
+ "s212.sec71.m1.o1": "OK",
+ "s212.sec71.u0": [
+  [
+   "Sepertinya {color 10}{partner}{color 1} sudah",
+   "sampai di akhir hidupnya..."
+  ],
+  [
+   "Tapi sesaat sebelum akhir, ia",
+   "bertelur Digi-Egg seperti yang",
+   "kamu harapkan."
+  ],
+  [
+   "Jadi ia lahir kembali, dengan",
+   "kemampuannya diwariskan.",
+   "Nah, telur yang mana yang kamu mau?"
+  ]
+ ],
+ "s212.sec71.u1": "Kamu bisa memberi {color 10}{partner}{color 1} nama baru. Apa namanya?",
+ "s212.sec71.u2": "Jadi, {color 10}{partner}{color 1}?",
+ "s212.sec72.u0": [
+  [
+   "Ayolah, kuatkan dirimu! Masa pingsan",
+   "karena sakit."
+  ],
+  [
+   "Masih ada sisa nyawa, jadi",
+   "{color 10}{partner}{color 1} bertahan..."
+  ],
+  [
+   "Kamu harus lebih berhati-hati mulai sekarang."
+  ]
+ ],
+ "s212.sec72.u1": [
+  [
+   "Oh, oh, apa ini? Kamu kalah",
+   "bertarung lalu kembali ke sini?"
+  ],
+  [
+   "Masih ada sisa nyawa,",
+   "jadi {color 10}{partner}{color 1} bertahan,",
+   "tapi..."
+  ],
+  [
+   "Barang-barangmu mungkin",
+   "diambil."
+  ],
+  [
+   "Itu hukum dunia ini:",
+   "siapa yang kalah bertarung boleh",
+   "diambil barangnya."
+  ],
+  [
+   "Katanya barang curian dijual di",
+   "suatu tempat. Jangan menyerah",
+   "mencarinya."
+  ]
+ ],
+ "s212.sec73.m0.o0": "Ganti nama",
+ "s212.sec73.m0.o1": "Biarkan seperti ini",
+ "s212.sec73.u0": [
+  [
+   "Oh, oh, mengerikan sekali...",
+   "Apakah {color 10}{partner}{color 1} kehilangan",
+   "seluruh nyawanya?"
+  ],
+  [
+   "Dengan sisa tenaga terakhir, ia",
+   "bertelur Digi-Egg, tapi..."
+  ],
+  [
+   "Ia dalam bahaya besar sampai",
+   "tak ada kemampuannya yang",
+   "diwariskan ke telur..."
+  ]
+ ],
+ "s212.sec73.u1": [
+  [
+   "",
+   "{color 4}Level Tamer-mu turun!{color 1}"
+  ]
+ ],
+ "s212.sec73.u2": "Kamu bisa memberi {color 10}{partner}{color 1} nama baru. Apa namanya?",
+ "s212.sec73.u3": "Oh!? Sepertinya {color 10}{partner}{color 1} Digivolusi dengan cara istimewa!",
+ "s212.sec73.u4": "Oh!? Sepertinya {color 10}{partner}{color 1} Digivolusi dengan cara istimewa!",
+ "s212.sec73.u5": "Oh!? Sepertinya {color 10}{partner}{color 1} Digivolusi dengan cara istimewa!",
+ "s212.sec73.u6": "Oh!? Sepertinya {color 10}{partner}{color 1} Digivolusi dengan cara istimewa!",
+ "s213.sec10.u0": [
+  [
+   "- Grade D -",
+   "Turnamen terutama untuk",
+   "Digimon Rookie.",
+   "",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: terbuka untuk semua"
+  ]
+ ],
+ "s213.sec10.u1": [
+  [
+   "- Grade C -",
+   "Turnamen terutama untuk",
+   "Digimon Champion.",
+   "",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: terbuka untuk semua"
+  ]
+ ],
+ "s213.sec10.u2": [
+  [
+   "- Grade B -",
+   "Untuk Digimon Champion yang",
+   "yakin akan kekuatannya.",
+   "",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: terbuka untuk semua"
+  ]
+ ],
+ "s213.sec10.u3": [
+  [
+   "- Grade A -",
+   "Turnamen terutama untuk",
+   "Digimon Ultimate.",
+   "",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: terbuka untuk semua"
+  ]
+ ],
+ "s213.sec10.u4": [
+  [
+   "- Grade S -",
+   "Tempat berkumpulnya Digimon",
+   "terkuat dari semuanya.",
+   "",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: juara Grade A"
+  ]
+ ],
+ "s213.sec10.u5": [
+  [
+   "- Grade R -",
+   "Pertarungan bebas yang dimenangkan",
+   "dengan kelicikan dan taktik.",
+   "",
+   "",
+   "4 arah, 2 babak, 8 peserta",
+   "Syarat: terbuka untuk semua"
+  ]
+ ],
+ "s213.sec10.u6": [
+  [
+   "- Piala Versi 1 -",
+   "Menobatkan yang terbaik dari",
+   "Digimon Versi 1.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Versi 1"
+  ]
+ ],
+ "s213.sec10.u7": [
+  [
+   "- Piala Versi 2 -",
+   "Menobatkan yang terbaik dari",
+   "Digimon Versi 2.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Versi 2"
+  ]
+ ],
+ "s213.sec10.u8": [
+  [
+   "- Piala Versi 3 -",
+   "Menobatkan yang terbaik dari",
+   "Digimon Versi 3.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Versi 3"
+  ]
+ ],
+ "s213.sec10.u9": [
+  [
+   "- Piala Versi 4 -",
+   "Menobatkan yang terbaik dari",
+   "Digimon Versi 4.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Versi 4"
+  ]
+ ],
+ "s213.sec10.u10": [
+  [
+   "- Piala Versi O -",
+   "Menobatkan Digimon terbaik di",
+   "luar Versi 1 sampai 4.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: di luar Versi 1 sampai 4"
+  ]
+ ],
+ "s213.sec10.u11": [
+  [
+   "- Piala Fire -",
+   "Menobatkan raja dari",
+   "Digimon yang membara.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Api"
+  ]
+ ],
+ "s213.sec10.u12": [
+  [
+   "- Piala Grapple -",
+   "Menobatkan raja dari",
+   "seni bertarung Digimon.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Petarung"
+  ]
+ ],
+ "s213.sec10.u13": [
+  [
+   "- Piala Thunder Wind -",
+   "Menobatkan raja dari",
+   "Digimon langit dan badai.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Udara"
+  ]
+ ],
+ "s213.sec10.u14": [
+  [
+   "- Piala Cool -",
+   "Menobatkan raja dari",
+   "Digimon paling keren.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Es"
+  ]
+ ],
+ "s213.sec10.u15": [
+  [
+   "- Piala Nature -",
+   "Menobatkan raja dari",
+   "Digimon pencinta alam.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Alam"
+  ]
+ ],
+ "s213.sec10.u16": [
+  [
+   "- Piala Metallic -",
+   "Menobatkan raja dari",
+   "Digimon supermesin.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Mesin"
+  ]
+ ],
+ "s213.sec10.u17": [
+  [
+   "- Piala Filth -",
+   "Menobatkan raja dari",
+   "Digimon yang joroook.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Kotor"
+  ]
+ ],
+ "s213.sec10.u18": [
+  [
+   "- Piala Dino -",
+   "Digimon berdarah purba",
+   "menguji kekuatan mereka.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: ???"
+  ]
+ ],
+ "s213.sec10.u19": [
+  [
+   "- Piala Wing -",
+   "Digimon yang bangga akan",
+   "sayapnya menguji kekuatan.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: ???"
+  ]
+ ],
+ "s213.sec10.u20": [
+  [
+   "- Piala Animal -",
+   "Digimon berdarah buas",
+   "menguji kekuatan mereka.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: ???"
+  ]
+ ],
+ "s213.sec10.u21": [
+  [
+   "- Piala Human -",
+   "Digimon berwujud mirip manusia",
+   "menguji kekuatan mereka.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: ???"
+  ]
+ ],
+ "s213.sec10.u22": [
+  [
+   "- Piala Rookie -",
+   "Hanya Digimon Rookie yang",
+   "boleh masuk ke ring ini.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s213.sec10.u23": [
+  [
+   "- Piala Champion -",
+   "Hanya Digimon Champion yang",
+   "boleh masuk ke ring ini.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s213.sec10.u24": [
+  [
+   "- Piala Ultimate -",
+   "Hanya Digimon Ultimate yang",
+   "boleh masuk ke ring ini.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s213.sec10.u25": [
+  [
+   "- Piala Mega -",
+   "Hanya Digimon Mega yang",
+   "boleh masuk ke ring ini.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s213.sec10.u26": [
+  [
+   "- Piala Vaccine -",
+   "Piala untuk Digimon dengan",
+   "atribut Vaccine.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s213.sec10.u27": [
+  [
+   "- Piala Data -",
+   "Piala untuk Digimon dengan",
+   "atribut Data.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s213.sec10.u28": [
+  [
+   "- Piala Virus -",
+   "Piala untuk Digimon dengan",
+   "atribut Virus.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s213.sec10.u29": [
+  [
+   "- Piala Nature Spirits -",
+   "Untuk Digimon dari Bidang",
+   "Nature Spirits.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s213.sec10.u30": [
+  [
+   "- Piala Deep Savers -",
+   "Untuk Digimon dari Bidang",
+   "Deep Savers.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s213.sec10.u31": [
+  [
+   "- Piala Nightmare Soldiers -",
+   "Untuk Digimon dari Bidang",
+   "Nightmare Soldiers.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s213.sec10.u32": [
+  [
+   "- Piala Wind Guardians -",
+   "Untuk Digimon dari Bidang",
+   "Wind Guardians.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s213.sec10.u33": [
+  [
+   "- Piala Metal Empire -",
+   "Untuk Digimon dari Bidang",
+   "Metal Empire.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s213.sec10.u34": [
+  [
+   "- Piala Virus Busters -",
+   "Untuk Digimon dari Bidang",
+   "Virus Busters.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s213.sec10.u35": [
+  [
+   "- Piala Dragon's Roar -",
+   "Untuk Digimon dari Bidang",
+   "Dragon's Roar.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s213.sec10.u36": [
+  [
+   "- Piala Jungle Troopers -",
+   "Untuk Digimon dari Bidang",
+   "Jungle Troopers.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta"
+  ]
+ ],
+ "s213.sec10.u37": [
+  [
+   "- Piala Dark -",
+   "Menobatkan Digimon terbaik",
+   "dari spesialisasi Gelap.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Gelap"
+  ]
+ ],
+ "s213.sec10.u38": [
+  [
+   "- Piala Holy -",
+   "Menobatkan Digimon terbaik",
+   "dari spesialisasi Suci.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Suci"
+  ]
+ ],
+ "s213.sec10.u39": [
+  [
+   "- Piala Aqua -",
+   "Menobatkan Digimon terbaik",
+   "dari spesialisasi Aqua.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Aqua"
+  ]
+ ],
+ "s213.sec10.u40": [
+  [
+   "- Piala Blade -",
+   "Menobatkan Digimon terbaik",
+   "dari spesialisasi Senjata.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Senjata"
+  ]
+ ],
+ "s213.sec10.u41": [
+  [
+   "- Piala Gaia -",
+   "Menobatkan Digimon terbaik",
+   "dari spesialisasi Bumi.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Bumi"
+  ]
+ ],
+ "s213.sec54.u0": "Hei, kamu belum mendaftar turnamen.",
+ "s213.sec54.u1": "Hei, turnamennya besok.",
+ "s213.sec54.u2": "Pintu belum dibuka. Tunggu sampai jam 10.",
+ "s213.sec54.u3": [
+  [
+   "",
+   "{color 4}Level Tamer-mu turun!{color 1}"
+  ]
+ ],
+ "s213.sec81.m0.o0": "Ya",
+ "s213.sec81.m0.o1": "Tidak",
+ "s213.sec81.m0.o2": "Apa itu pendaftaran?",
+ "s213.sec81.m1.o0": "Jangan batalkan",
+ "s213.sec81.m1.o1": "Batalkan",
+ "s213.sec81.m2.o0": "Jangan batalkan",
+ "s213.sec81.m2.o1": "Batalkan",
+ "s213.sec81.m3.o0": "Jangan batalkan",
+ "s213.sec81.m3.o1": "Batalkan",
+ "s213.sec81.m4.o0": "Ya",
+ "s213.sec81.m4.o1": "Tidak",
+ "s213.sec81.m4.o2": "Maaf, jelaskan lagi",
+ "s213.sec81.u0": [
+  [
+   "Itu kalian, {color 6}{player}{color 1},",
+   "{color 10}{partner}{color 1}! Lihat, ini Arena Kota File!"
+  ],
+  [
+   "Sebentar lagi penuh petarung dan penonton.",
+   "Tampilkan pertunjukan bagus, ya!"
+  ],
+  [
+   "Pemenang dapat hadiah dan uang hadiah.",
+   "Tak ada ruginya ikut."
+  ],
+  [
+   "Periksa mesin di sana untuk rincian",
+   "turnamennya."
+  ]
+ ],
+ "s213.sec81.u1": "Hm, Digimon In-Training tidak boleh ikut. Mau lihat jadwalnya saja?",
+ "s213.sec81.u2": "Hm, Digimon In-Training tidak boleh ikut. Mau lihat jadwalnya saja?",
+ "s213.sec81.u3": "Senang kamu datang. Mau mendaftar turnamen?",
+ "s213.sec81.u4": [
+  [
+   "Kamu terdaftar di \"-",
+   "{cup 3} -\" besok."
+  ],
+  [
+   "Mau membatalkan pendaftaran?"
+  ]
+ ],
+ "s213.sec81.u5": [
+  [
+   "Kamu terdaftar di",
+   "\"- {cup 3} -\" hari ini.",
+   "Kamu bisa masuk mulai jam 10 pagi."
+  ],
+  [
+   "Jangan bilang kamu mau",
+   "membatalkan?"
+  ]
+ ],
+ "s213.sec81.u6": [
+  [
+   "Kamu terdaftar di",
+   "\"- {cup 3} -\" hari ini.",
+   "Pastikan masuk sebelum jam 11 malam."
+  ],
+  [
+   "Jangan bilang kamu mau",
+   "membatalkan?"
+  ]
+ ],
+ "s213.sec81.u7": "Baiklah, kubatalkan.",
+ "s213.sec81.u8": "Setelah mendaftar, turun tangga di sebelah kiri pada jam mulai. Begitulah cara masuk turnamen. Pendaftaran gratis. Kamu hanya bisa mendaftar turnamen hari ini atau besok. Tapi untuk hari ini, kamu harus mendaftar sebelum jam 10 pagi. Jadwal bisa dilihat lima hari ke depan, jadi rencanakan dari jauh-jauh hari. Turnamen berwarna merah tak bisa kamu ikuti, tapi tetap bisa dilihat dengan tombol START. Dan meski tertulis \"Syarat: terbuka untuk semua\", Digimon In-Training tidak bisa ikut. Nah, begitulah soal pendaftaran. Jadi? Mau mendaftar?",
+ "s214.sec51.u0": "Sayang sekali. Kembalilah dan coba lagi!",
+ "s214.sec51.u1": [
+  [
+   "",
+   "Dapat {color 6}Daging Raksasa{color 1}, hadiah",
+   "karena ikut serta!"
+  ]
+ ],
+ "s214.sec51.u2": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u3": [
+  [
+   "",
+   "Uang hadiah juara: 2000 Bit!",
+   "",
+   "Menang {color 6}Disket Ganda{color 1}!"
+  ]
+ ],
+ "s214.sec51.u4": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u5": [
+  [
+   "",
+   "Uang hadiah juara: 4000 Bit!",
+   "",
+   "Menang tiga {color 6}Daging Sirloin{color 1}!"
+  ]
+ ],
+ "s214.sec51.u6": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u7": [
+  [
+   "",
+   "Uang hadiah juara: 6000 Bit!",
+   "",
+   "Menang {color 6}Disket Bangkit{color 1}!"
+  ]
+ ],
+ "s214.sec51.u8": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u9": [
+  [
+   "",
+   "{color 7}Level Tamer-mu naik!{color 1}"
+  ]
+ ],
+ "s214.sec51.u10": [
+  [
+   "",
+   "Uang hadiah juara: 8000 Bit!",
+   "",
+   "Menang {color 6}Surai Api{color 1}!"
+  ]
+ ],
+ "s214.sec51.u11": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u12": [
+  [
+   "",
+   "{color 7}Level Tamer-mu naik!{color 1}"
+  ]
+ ],
+ "s214.sec51.u13": [
+  [
+   "",
+   "Uang hadiah juara: 10000 Bit!",
+   "",
+   "Menang {color 6}Komponen Logam{color 1}!"
+  ]
+ ],
+ "s214.sec51.u14": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u15": [
+  [
+   "",
+   "Uang hadiah juara: 10000 Bit!",
+   "",
+   "Menang {color 6}Tulang Maut{color 1}!"
+  ]
+ ],
+ "s214.sec51.u16": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u17": [
+  [
+   "",
+   "Uang hadiah juara: 10000 Bit!",
+   "",
+   "Menang {color 6}Tangan Mega{color 1}!"
+  ]
+ ],
+ "s214.sec51.u18": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u19": [
+  [
+   "",
+   "{color 7}Level Tamer-mu naik!{color 1}"
+  ]
+ ],
+ "s214.sec51.u20": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Taring Putih{color 1}!"
+  ]
+ ],
+ "s214.sec51.u21": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u22": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Kristal Biru{color 1}!"
+  ]
+ ],
+ "s214.sec51.u23": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u24": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Kuku Besi{color 1}!"
+  ]
+ ],
+ "s214.sec51.u25": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u26": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Batu Mono{color 1}!"
+  ]
+ ],
+ "s214.sec51.u27": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u28": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Rubi Merah{color 1}!"
+  ]
+ ],
+ "s214.sec51.u29": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u30": [
+  [
+   "",
+   "Uang hadiah juara: 8000 Bit!",
+   "",
+   "Menang {color 6}Bola Api{color 1}!"
+  ]
+ ],
+ "s214.sec51.u31": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u32": [
+  [
+   "",
+   "Uang hadiah juara: 8000 Bit!",
+   "",
+   "Menang {color 6}Gada Duri{color 1}!"
+  ]
+ ],
+ "s214.sec51.u33": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u34": [
+  [
+   "",
+   "Uang hadiah juara: 8000 Bit!",
+   "",
+   "Menang {color 6}Tanduk Uni{color 1}!"
+  ]
+ ],
+ "s214.sec51.u35": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u36": [
+  [
+   "",
+   "Uang hadiah juara: 8000 Bit!",
+   "",
+   "Menang {color 6}Bintang Utara{color 1}!"
+  ]
+ ],
+ "s214.sec51.u37": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u38": [
+  [
+   "",
+   "Uang hadiah juara: 8000 Bit!",
+   "",
+   "Menang {color 6}Pupuk{color 1}!"
+  ]
+ ],
+ "s214.sec51.u39": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u40": [
+  [
+   "",
+   "Uang hadiah juara: 8000 Bit!",
+   "",
+   "Menang {color 6}Komponen Cyber{color 1}!"
+  ]
+ ],
+ "s214.sec51.u41": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u42": [
+  [
+   "",
+   "Uang hadiah juara: 8000 Bit!",
+   "",
+   "Menang {color 6}Kacamata Hitam{color 1}!"
+  ]
+ ],
+ "s214.sec51.u43": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u44": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Cakar Kelabu{color 1}!"
+  ]
+ ],
+ "s214.sec51.u45": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u46": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Sayap Putih{color 1}!"
+  ]
+ ],
+ "s214.sec51.u47": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u48": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Bor Baja{color 1}!"
+  ]
+ ],
+ "s214.sec51.u49": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u50": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Sayap Hitam{color 1}!"
+  ]
+ ],
+ "s214.sec51.u51": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u52": [
+  [
+   "",
+   "Uang hadiah runner-up: 500 Bit!",
+   "",
+   "Menang dua {color 6}Daging Raksasa{color 1}!"
+  ]
+ ],
+ "s214.sec51.u53": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u54": [
+  [
+   "",
+   "Uang hadiah runner-up: 1000 Bit!",
+   "",
+   "Menang {color 6}Daging Sirloin{color 1}!"
+  ]
+ ],
+ "s214.sec51.u55": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u56": [
+  [
+   "",
+   "Uang hadiah runner-up: 2000 Bit!",
+   "",
+   "Menang {color 6}MP Besar{color 1}!"
+  ]
+ ],
+ "s214.sec51.u57": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u58": [
+  [
+   "",
+   "Uang hadiah runner-up: 3000 Bit!",
+   "",
+   "Menang {color 6}Disket Bangkit{color 1}!"
+  ]
+ ],
+ "s214.sec51.u59": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u60": [
+  [
+   "",
+   "Uang hadiah runner-up: 4000 Bit!",
+   "",
+   "Menang {color 6}Bangkit Super{color 1}!"
+  ]
+ ],
+ "s214.sec51.u61": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u62": [
+  [
+   "",
+   "Uang hadiah runner-up: 2000 Bit!",
+   "",
+   "Menang {color 6}Pemulih Super{color 1}!"
+  ]
+ ],
+ "s214.sec51.u63": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u64": [
+  [
+   "",
+   "Uang hadiah runner-up: 2000 Bit!",
+   "",
+   "Menang {color 6}Pemulih Super{color 1}!"
+  ]
+ ],
+ "s214.sec51.u65": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u66": [
+  [
+   "",
+   "Uang hadiah runner-up: 2000 Bit!",
+   "",
+   "Menang {color 6}Pemulih Super{color 1}!"
+  ]
+ ],
+ "s214.sec51.u67": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u68": [
+  [
+   "",
+   "Uang hadiah runner-up: 2000 Bit!",
+   "",
+   "Menang {color 6}Pemulih Super{color 1}!"
+  ]
+ ],
+ "s214.sec51.u69": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u70": [
+  [
+   "",
+   "Uang hadiah runner-up: 2000 Bit!",
+   "",
+   "Menang {color 6}Pemulih Super{color 1}!"
+  ]
+ ],
+ "s214.sec51.u71": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u72": [
+  [
+   "",
+   "Uang hadiah runner-up: 3000 Bit!",
+   "",
+   "Menang {color 6}Disket Sakti{color 1}!"
+  ]
+ ],
+ "s214.sec51.u73": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u74": [
+  [
+   "",
+   "Uang hadiah runner-up: 3000 Bit!",
+   "",
+   "Menang {color 6}Disket Sakti{color 1}!"
+  ]
+ ],
+ "s214.sec51.u75": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u76": [
+  [
+   "",
+   "Uang hadiah runner-up: 3000 Bit!",
+   "",
+   "Menang {color 6}Disket Sakti{color 1}!"
+  ]
+ ],
+ "s214.sec51.u77": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u78": [
+  [
+   "",
+   "Uang hadiah runner-up: 3000 Bit!",
+   "",
+   "Menang {color 6}Disket Sakti{color 1}!"
+  ]
+ ],
+ "s214.sec51.u79": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u80": [
+  [
+   "",
+   "Uang hadiah runner-up: 3000 Bit!",
+   "",
+   "Menang {color 6}Disket Sakti{color 1}!"
+  ]
+ ],
+ "s214.sec51.u81": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u82": [
+  [
+   "",
+   "Uang hadiah runner-up: 3000 Bit!",
+   "",
+   "Menang {color 6}Disket Sakti{color 1}!"
+  ]
+ ],
+ "s214.sec51.u83": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u84": [
+  [
+   "",
+   "Uang hadiah runner-up: 3000 Bit!",
+   "",
+   "Menang {color 6}Disket Sakti{color 1}!"
+  ]
+ ],
+ "s214.sec51.u85": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u86": [
+  [
+   "",
+   "Uang hadiah runner-up: 2000 Bit!",
+   "",
+   "Menang {color 6}Disk Sakti{color 1}!"
+  ]
+ ],
+ "s214.sec51.u87": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u88": [
+  [
+   "",
+   "Uang hadiah runner-up: 2000 Bit!",
+   "",
+   "Menang {color 6}Disk Sakti{color 1}!"
+  ]
+ ],
+ "s214.sec51.u89": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u90": [
+  [
+   "",
+   "Uang hadiah runner-up: 2000 Bit!",
+   "",
+   "Menang {color 6}Disk Sakti{color 1}!"
+  ]
+ ],
+ "s214.sec51.u91": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.u92": [
+  [
+   "",
+   "Uang hadiah runner-up: 2000 Bit!",
+   "",
+   "Menang {color 6}Disk Sakti{color 1}!"
+  ]
+ ],
+ "s214.sec51.u93": "Kamu tak bisa membawa lagi!",
+ "s215.sec6.u0": [
+  [
+   "{color 6}{player}{color 1}, lukaku sudah sembuh, jadi",
+   "aku akan bekerja lagi. Terima kasih untuk",
+   "segalanya, kalian berdua."
+  ],
+  [
+   "Aku bisa melihat kekuatan keberuntungan",
+   "makhluk mana pun, dan aku ingin",
+   "menjadikannya usaha."
+  ],
+  [
+   "Kalau penasaran, mampirlah ke tokoku. Aku",
+   "tak akan memungut biaya sepeser pun."
+  ]
+ ],
+ "s215.sec6.u1": [
+  [
+   "Oh? Penasaran dengan keberuntunganmu? Kalau",
+   "begitu biar kuramal."
+  ],
+  [
+   "Hm, hm... mmm... Hah! Hyah!"
+  ]
+ ],
+ "s215.sec6.u2": "..............Nah, pertama...",
+ "s215.sec6.u3": "Keberuntunganmu secara keseluruhan luar biasa.",
+ "s215.sec6.u4": "Keberuntunganmu secara keseluruhan bagus.",
+ "s215.sec6.u5": "Keberuntunganmu secara keseluruhan lumayan.",
+ "s215.sec6.u6": "Keberuntunganmu secara keseluruhan biasa saja.",
+ "s215.sec6.u7": "Keberuntunganmu secara keseluruhan buruk.",
+ "s215.sec6.u8": "Apa pun yang kamu coba akan berjalan lancar.",
+ "s215.sec6.u9": "Kesempatan bagus sedang menuju ke arahmu.",
+ "s215.sec6.u10": "Mungkin ada kejadian yang layak diingat.",
+ "s215.sec6.u11": "Kamu mungkin menemukan sesuatu yang tak terduga.",
+ "s215.sec6.u12": "Pertanyaanmu akan terjawab.",
+ "s215.sec6.u13": "Dompetmu akan makin tebal.",
+ "s215.sec6.u14": "Kabar baik mungkin datang dari seorang teman.",
+ "s215.sec6.u15": "Suasana baru akan baik untukmu.",
+ "s215.sec6.u16": "Coba pergi ke tempat baru.",
+ "s215.sec6.u17": "Kamu mungkin bermimpi menarik.",
+ "s215.sec6.u18": "Jangan buang-buang uang.",
+ "s215.sec6.u19": "Rahasiamu mungkin terbongkar.",
+ "s215.sec6.u20": "Sebaiknya tidur lebih awal.",
+ "s215.sec6.u21": "Hati-hati jangan sampai lupa sesuatu.",
+ "s215.sec6.u22": "Seorang teman mungkin melampiaskan kesal padamu.",
+ "s215.sec6.u23": "Masalah mungkin menumpuk...",
+ "s215.sec6.u24": "Kamu mungkin bertemu orang yang tak kamu sukai.",
+ "s215.sec6.u25": "Kamu mungkin mengalami kerugian besar...",
+ "s215.sec6.u26": "Warna keberuntunganmu merah.",
+ "s215.sec6.u27": "Warna keberuntunganmu putih.",
+ "s215.sec6.u28": "Warna keberuntunganmu biru.",
+ "s215.sec6.u29": "Warna keberuntunganmu hitam.",
+ "s215.sec6.u30": "Warna keberuntunganmu hijau.",
+ "s215.sec6.u31": "Warna keberuntunganmu abu-abu.",
+ "s215.sec6.u32": "Warna keberuntunganmu cokelat.",
+ "s215.sec6.u33": "Warna keberuntunganmu kuning.",
+ "s215.sec6.u34": "Warna keberuntunganmu ungu.",
+ "s215.sec6.u35": "Warna keberuntunganmu emas.",
+ "s215.sec6.u36": "Dan terakhir, seberapa akrab kamu dengan {color 10}{partner}{color 1}...",
+ "s215.sec6.u37": "Kalian pasangan yang sempurna.",
+ "s215.sec6.u38": "Kalian cukup akrab.",
+ "s215.sec6.u39": "Bisa dibilang cukup baik.",
+ "s215.sec6.u40": "Biasa saja.",
+ "s215.sec6.u41": "Tidak buruk.",
+ "s216.sec51.m0.o0": "Hilangkan Kelelahan",
+ "s216.sec51.m0.o1": "Jual obat padaku",
+ "s216.sec51.m0.o2": "Tidak, terima kasih",
+ "s216.sec51.u0": [
+  [
+   "Halo, {color 6}{player}{color 1}. Kaget? Pasti tak pernah",
+   "terpikir aku membuka klinik."
+  ],
+  [
+   "Serahkan penyakit dan lukamu padaku. Tidak",
+   "gratis, tapi akan kubuat murah!"
+  ]
+ ],
+ "s216.sec51.u1": [
+  [
+   "Oh, sepertinya partnermu kurang sehat. Kamu",
+   "harus menjaga kesehatannya, lho."
+  ],
+  [
+   "Baik, akan segera kuobati. Untukmu cuma 300",
+   "Bit."
+  ]
+ ],
+ "s216.sec51.u2": "Apa, Bit-mu kurang? Ya sudah, bayar semampumu dulu. Dan jangan boros lagi, supaya ada uang saat penting.",
+ "s216.sec51.u3": "Nah, sudah sehat. Hati-hati ke depannya.",
+ "s216.sec51.u4": "Halo. Tak ada penyakit atau luka, ya. Lalu apa yang bisa kubantu?",
+ "s216.sec51.u5": [
+  [
+   "Aduh, ini gawat.",
+   "Kelelahan {color 10}{partner}{color 1} hampir",
+   "mencapai batasnya."
+  ],
+  [
+   "Ia butuh istirahat, cepat!"
+  ]
+ ],
+ "s216.sec51.u6": [
+  [
+   "Hm, coba lihat... {color 10}{partner}{color 1} menumpuk banyak",
+   "Kelelahan."
+  ],
+  [
+   "Istirahatkan sebelum terlambat."
+  ]
+ ],
+ "s216.sec51.u7": "Hmm, {color 10}{partner}{color 1} tampak agak capek. Jangan berlebihan.",
+ "s216.sec51.u8": [
+  [
+   "Hm, hm. {color 10}{partner}{color 1} dalam kondisi bagus."
+  ],
+  [
+   "Kelelahan itu merugikan dalam banyak hal,",
+   "jadi awasi terus."
+  ]
+ ],
+ "s216.sec52.m0.o0": "Istirahat lagi",
+ "s216.sec52.m0.o1": "Jual obat padaku",
+ "s216.sec52.m0.o2": "Cukup",
+ "s216.sec52.m1.o0": "Perban: 400 Bit",
+ "s216.sec52.m1.o1": "Obat: 1200 Bit",
+ "s216.sec52.m1.o2": "Batal",
+ "s216.sec52.m2.o0": "Hilangkan Kelelahan",
+ "s216.sec52.m2.o1": "Jual obat lagi",
+ "s216.sec52.m2.o2": "Cukup",
+ "s216.sec52.u0": [
+  [
+   "Mm... Kurasa Kelelahannya sudah hilang."
+  ],
+  [
+   "Ada lagi yang bisa kubantu?"
+  ]
+ ],
+ "s216.sec52.u1": "Hm, baiklah.",
+ "s216.sec52.u2": "Ya. Kalau ia tampak kurang sehat, langsung datang ke sini.",
+ "s216.sec52.u3": "Omong-omong... kalau Kelelahan tak kunjung hilang, kurangi latihan. Biarkan ia makan dan istirahat.",
+ "s216.sec52.u4": "Omong-omong... jangan terlalu lama di tempat yang sangat dingin atau sangat panas. Bagi sebagian Digimon, di situlah penyakit bermula.",
+ "s216.sec52.u5": "Omong-omong... jangan terlalu mengandalkan Perban. Bagus untuk luka, tapi hampir tak membantu untuk penyakit.",
+ "s216.sec52.u6": "Omong-omong... Obat menyembuhkan penyakit, tapi tak berpengaruh pada Kelelahan yang menyebabkannya. Ya namanya juga obat.",
+ "s216.sec52.u7": [
+  [
+   "Omong-omong... kalau HP-nya rendah saat",
+   "pertempuran usai, ia lebih mudah terluka."
+  ],
+  [
+   "Waspadai itu."
+  ]
+ ],
+ "s216.sec52.u8": "Omong-omong... menjaga Kebahagiaan dan Kelelahan tetap baik membuat Digimon berumur lebih panjang.",
+ "s216.sec52.u9": "Bit-mu kurang? Kalau begitu tak bisa kujual.",
+ "s216.sec52.u10": "Barang bawaanmu terlalu banyak.",
+ "s216.sec52.u11": "Bit-mu kurang? Kalau begitu tak bisa kujual.",
+ "s216.sec52.u12": "Barang bawaanmu terlalu banyak.",
+ "s216.sec52.u13": "Ada lagi yang bisa kubantu?",
+ "s217.sec51.m0.o0": "Ramen Merah Pedas: 400 Bit",
+ "s217.sec51.m0.o1": "Kari Pedas Membara: 800 Bit",
+ "s217.sec51.m0.o2": "Hotpot Lava: 1200 Bit",
+ "s217.sec51.m1.o0": "Mi Naga Liar: 400 Bit",
+ "s217.sec51.m1.o1": "Pizza Zaurus: 800 Bit",
+ "s217.sec51.m1.o2": "Burger Jurassic: 1200 Bit",
+ "s217.sec51.m2.o0": "Steak T-bone: 400 Bit",
+ "s217.sec51.m2.o1": "Steak DX-bone: 800 Bit",
+ "s217.sec51.m2.o2": "Steak Phantom: 1200 Bit",
+ "s217.sec51.u0": "Heh... Siap memesan?",
+ "s217.sec51.u1": "Mau makan apa?",
+ "s217.sec51.u2": "Nah? Mau makan apa?",
+ "s217.sec51.u3": "Sepertinya Bit-mu kurang.",
+ "s217.sec51.u4": "{color 10}{partner}{color 1} menikmati Ramen Merah Pedas!",
+ "s217.sec51.u5": [
+  [
+   "Serangan naik 5!",
+   "Kecepatan naik 3!",
+   "Kebahagiaan naik!"
+  ],
+  [
+   "Kelelahan turun!"
+  ]
+ ],
+ "s217.sec51.u6": "{color 10}{partner}{color 1} tampaknya tak lapar.",
+ "s217.sec51.u7": "Sepertinya Bit-mu kurang.",
+ "s217.sec51.u8": "{color 10}{partner}{color 1} menikmati Kari Pedas Membara!",
+ "s217.sec51.u9": [
+  [
+   "Serangan naik 10!",
+   "Kecepatan naik 5!",
+   "Kebahagiaan naik!"
+  ],
+  [
+   "Kelelahan turun!"
+  ]
+ ],
+ "s217.sec51.u10": "{color 10}{partner}{color 1} tampaknya tak lapar.",
+ "s217.sec51.u11": "Sepertinya Bit-mu kurang.",
+ "s217.sec51.u12": "{color 10}{partner}{color 1} menikmati Hotpot Lava!",
+ "s217.sec51.u13": [
+  [
+   "Serangan naik 15!",
+   "Kecepatan naik 7!",
+   "Kebahagiaan naik!"
+  ],
+  [
+   "Disiplin naik!",
+   "Kelelahan turun!"
+  ]
+ ],
+ "s217.sec51.u14": "{color 10}{partner}{color 1} tampaknya tak lapar.",
+ "s217.sec51.u15": "Datang lagi kapan pun kamu mau.",
+ "s217.sec51.u16": "Bit-mu kurang.",
+ "s217.sec51.u17": "{color 10}{partner}{color 1} menikmati Mi Naga Liar!",
+ "s217.sec51.u18": [
+  [
+   "HP naik 50!",
+   "Kecepatan naik 3!",
+   "Kebahagiaan naik!"
+  ],
+  [
+   "Kelelahan turun!"
+  ]
+ ],
+ "s217.sec51.u19": "{color 10}{partner}{color 1} tampaknya tak lapar.",
+ "s217.sec51.u20": "Bit-mu kurang.",
+ "s217.sec51.u21": "{color 10}{partner}{color 1} menikmati Pizza Zaurus!",
+ "s217.sec51.u22": [
+  [
+   "HP naik 100!",
+   "Kecepatan naik 5!",
+   "Kebahagiaan naik!"
+  ],
+  [
+   "Kelelahan turun!"
+  ]
+ ],
+ "s217.sec51.u23": "{color 10}{partner}{color 1} tampaknya tak lapar.",
+ "s217.sec51.u24": "Bit-mu kurang.",
+ "s217.sec51.u25": "{color 10}{partner}{color 1} menikmati Burger Jurassic!",
+ "s217.sec51.u26": [
+  [
+   "HP naik 150!",
+   "Kecepatan naik 7!",
+   "Kebahagiaan naik!"
+  ],
+  [
+   "Disiplin naik!",
+   "Kelelahan turun!"
+  ]
+ ],
+ "s217.sec51.u27": "{color 10}{partner}{color 1} tampaknya tak lapar.",
+ "s217.sec51.u28": "Apa, sudah selesai?",
+ "s217.sec51.u29": "Bit-nya kurang, ya.",
+ "s217.sec51.u30": "{color 10}{partner}{color 1} menikmati Steak T-bone!",
+ "s217.sec51.u31": [
+  [
+   "MP naik 50!",
+   "Otak naik 3!",
+   "Disiplin naik!"
+  ],
+  [
+   "Kelelahan turun!"
+  ]
+ ],
+ "s217.sec51.u32": "{color 10}{partner}{color 1} tampaknya tak lapar.",
+ "s217.sec51.u33": "Bit-nya kurang, ya.",
+ "s217.sec51.u34": "{color 10}{partner}{color 1} menikmati Steak DX-bone!",
+ "s217.sec51.u35": [
+  [
+   "MP naik 100!",
+   "Otak naik 5!",
+   "Kebahagiaan naik!"
+  ],
+  [
+   "Disiplin naik!",
+   "Kelelahan turun!"
+  ]
+ ],
+ "s217.sec51.u36": "{color 10}{partner}{color 1} tampaknya tak lapar.",
+ "s217.sec51.u37": "Bit-nya kurang, ya.",
+ "s217.sec51.u38": "{color 10}{partner}{color 1} menikmati Steak Phantom!",
+ "s217.sec51.u39": [
+  [
+   "MP naik 150!",
+   "Otak naik 7!",
+   "Kebahagiaan naik!"
+  ],
+  [
+   "Disiplin naik!",
+   "Kelelahan turun!"
+  ]
+ ],
+ "s217.sec51.u40": "{color 10}{partner}{color 1} tampaknya tak lapar.",
+ "s217.sec51.u41": "Datang makan lagi, ya!",
+ "s218.sec51.m0.o0": "Milkshake Salju: 400 Bit",
+ "s218.sec51.m0.o1": "Es Krim: 800 Bit",
+ "s218.sec51.m0.o2": "Es Serut Salju: 1200 Bit",
+ "s218.sec51.m1.o0": "Salad Angkasa: 500 Bit",
+ "s218.sec51.m1.o1": "Sup UFO: 750 Bit",
+ "s218.sec51.m1.o2": "Menu Galaksi: 1500 Bit",
+ "s218.sec51.m2.o0": "Telur Rebus Ajaib: 500 Bit",
+ "s218.sec51.m2.o1": "Omelet Telur Ajaib: 750 Bit",
+ "s218.sec51.m2.o2": "Mangkuk Telur Ajaib: 1500 Bit",
+ "s218.sec51.u0": "Hm? Mau makan apa?",
+ "s218.sec51.u1": "......APA... KAMU MAKAN?",
+ "s218.sec51.u2": "......?",
+ "s218.sec51.u3": "Bit-mu kurang!",
+ "s218.sec51.u4": "{color 10}{partner}{color 1} menikmati Milkshake Salju!",
+ "s218.sec51.u5": [
+  [
+   "Pertahanan naik 5!",
+   "Otak naik 3!",
+   "Kebahagiaan naik!"
+  ],
+  [
+   "Kelelahan turun!"
+  ]
+ ],
+ "s218.sec51.u6": "{color 10}{partner}{color 1} tak lapar, ya.",
+ "s218.sec51.u7": "Bit-mu kurang!",
+ "s218.sec51.u8": "{color 10}{partner}{color 1} menikmati Es Krim!",
+ "s218.sec51.u9": [
+  [
+   "Pertahanan naik 10!",
+   "Otak naik 5!",
+   "Kebahagiaan naik!"
+  ],
+  [
+   "Kelelahan turun!"
+  ]
+ ],
+ "s218.sec51.u10": "{color 10}{partner}{color 1} tak lapar, ya.",
+ "s218.sec51.u11": "Bit-mu kurang!",
+ "s218.sec51.u12": "{color 10}{partner}{color 1} menikmati Es Serut Salju!",
+ "s218.sec51.u13": [
+  [
+   "Pertahanan naik 15!",
+   "Otak naik 7!",
+   "Kebahagiaan naik!"
+  ],
+  [
+   "Disiplin naik!",
+   "Kelelahan turun!"
+  ]
+ ],
+ "s218.sec51.u14": "{color 10}{partner}{color 1} tak lapar, ya.",
+ "s218.sec51.u15": "Oke, sampai jumpaaa!",
+ "s218.sec51.u16": "BITS... KURANG.",
+ "s218.sec51.u17": "{color 10}{partner}{color 1} menikmati Salad Angkasa!",
+ "s218.sec51.u18": [
+  [
+   "HP naik 20!",
+   "MP naik 20!",
+   "Serangan naik 2!"
+  ],
+  [
+   "Pertahanan naik 2!",
+   "Kecepatan naik 2!",
+   "Otak naik 2!"
+  ],
+  [
+   "Kebahagiaan naik!",
+   "Disiplin naik!",
+   "Kelelahan turun!"
+  ]
+ ],
+ "s218.sec51.u19": "{color 10}{partner}{color 1}... KENYANG.",
+ "s218.sec51.u20": "BITS... KURANG.",
+ "s218.sec51.u21": "{color 10}{partner}{color 1} menikmati Sup UFO!",
+ "s218.sec51.u22": [
+  [
+   "HP naik 30!",
+   "MP naik 30!",
+   "Serangan naik 3!"
+  ],
+  [
+   "Pertahanan naik 3!",
+   "Kecepatan naik 3!",
+   "Otak naik 3!"
+  ],
+  [
+   "Kebahagiaan naik!",
+   "Disiplin naik!",
+   "Kelelahan turun!"
+  ]
+ ],
+ "s218.sec51.u23": "{color 10}{partner}{color 1}... KENYANG.",
+ "s218.sec51.u24": "BITS... KURANG.",
+ "s218.sec51.u25": "{color 10}{partner}{color 1} menikmati Menu Galaksi!",
+ "s218.sec51.u26": [
+  [
+   "HP naik 50!",
+   "MP naik 50!",
+   "Serangan naik 5!"
+  ],
+  [
+   "Pertahanan naik 5!",
+   "Kecepatan naik 5!",
+   "Otak naik 5!"
+  ],
+  [
+   "Kebahagiaan naik!",
+   "Disiplin naik!",
+   "Kelelahan turun!"
+  ]
+ ],
+ "s218.sec51.u27": "{color 10}{partner}{color 1}... KENYANG.",
+ "s218.sec51.u28": "......SAMPAI JUMPA LAGI, SEMUANYA.",
+ "s218.sec51.u29": "......",
+ "s218.sec51.u30": "{color 10}{partner}{color 1} menikmati Telur Rebus Ajaib!",
+ "s218.sec51.u31": [
+  [
+   "HP naik 10!",
+   "MP naik 10!",
+   "Serangan naik 1!"
+  ],
+  [
+   "Pertahanan naik 1!",
+   "Kecepatan naik 1!",
+   "Otak naik 1!"
+  ]
+ ],
+ "s218.sec51.u32": [
+  [
+   "Kebahagiaan naik!",
+   "Kelelahan turun!"
+  ]
+ ],
+ "s218.sec51.u33": [
+  [
+   "HP naik 20!",
+   "MP naik 20!",
+   "Serangan naik 2!"
+  ],
+  [
+   "Pertahanan naik 2!",
+   "Kecepatan naik 2!",
+   "Otak naik 2!"
+  ]
+ ],
+ "s218.sec51.u34": [
+  [
+   "Kebahagiaan naik!",
+   "Kelelahan turun!"
+  ]
+ ],
+ "s218.sec51.u35": [
+  [
+   "HP naik 30!",
+   "MP naik 30!",
+   "Serangan naik 3!"
+  ],
+  [
+   "Pertahanan naik 3!",
+   "Kecepatan naik 3!",
+   "Otak naik 3!"
+  ]
+ ],
+ "s218.sec51.u36": [
+  [
+   "Kebahagiaan naik!",
+   "Disiplin naik!",
+   "Kelelahan turun!"
+  ]
+ ],
+ "s218.sec51.u37": "......!",
+ "s218.sec51.u38": "......",
+ "s218.sec51.u39": "{color 10}{partner}{color 1} menikmati Omelet Telur Ajaib!",
+ "s218.sec51.u40": [
+  [
+   "HP naik 20!",
+   "MP naik 20!",
+   "Serangan naik 2!"
+  ],
+  [
+   "Pertahanan naik 2!",
+   "Kecepatan naik 2!",
+   "Otak naik 2!"
+  ]
+ ],
+ "s218.sec51.u41": [
+  [
+   "Kebahagiaan naik!",
+   "Kelelahan turun!"
+  ]
+ ],
+ "s218.sec51.u42": [
+  [
+   "HP naik 30!",
+   "MP naik 30!",
+   "Serangan naik 3!"
+  ],
+  [
+   "Pertahanan naik 3!",
+   "Kecepatan naik 3!",
+   "Otak naik 3!"
+  ]
+ ],
+ "s218.sec51.u43": [
+  [
+   "Kebahagiaan naik!",
+   "Kelelahan turun!"
+  ]
+ ],
+ "s218.sec51.u44": [
+  [
+   "HP naik 50!",
+   "MP naik 50!",
+   "Serangan naik 5!"
+  ],
+  [
+   "Pertahanan naik 5!",
+   "Kecepatan naik 5!",
+   "Otak naik 5!"
+  ]
+ ],
+ "s218.sec51.u45": [
+  [
+   "Kebahagiaan naik!",
+   "Disiplin naik!",
+   "Kelelahan turun!"
+  ]
+ ],
+ "s218.sec51.u46": "......!",
+ "s218.sec51.u47": "......",
+ "s218.sec51.u48": "{color 10}{partner}{color 1} menikmati Mangkuk Telur Ajaib!",
+ "s218.sec51.u49": [
+  [
+   "HP naik 30!",
+   "MP naik 30!",
+   "Serangan naik 3!"
+  ],
+  [
+   "Pertahanan naik 3!",
+   "Kecepatan naik 3!",
+   "Otak naik 3!"
+  ]
+ ],
+ "s218.sec51.u50": [
+  [
+   "Kebahagiaan naik!",
+   "Disiplin naik!",
+   "Kelelahan turun!"
+  ]
+ ],
+ "s218.sec51.u51": [
+  [
+   "HP naik 50!",
+   "MP naik 50!",
+   "Serangan naik 5!"
+  ],
+  [
+   "Pertahanan naik 5!",
+   "Kecepatan naik 5!",
+   "Otak naik 5!"
+  ]
+ ],
+ "s218.sec51.u52": [
+  [
+   "Kebahagiaan naik!",
+   "Disiplin naik!",
+   "Kelelahan turun!"
+  ]
+ ],
+ "s218.sec51.u53": [
+  [
+   "HP naik 70!",
+   "MP naik 70!",
+   "Serangan naik 7!"
+  ],
+  [
+   "Pertahanan naik 7!",
+   "Kecepatan naik 7!",
+   "Otak naik 7!"
+  ]
+ ],
+ "s218.sec51.u54": [
+  [
+   "Kebahagiaan naik!",
+   "Disiplin naik!",
+   "Kelelahan turun!"
+  ]
+ ],
+ "s218.sec51.u55": "......!",
+ "s218.sec51.u56": "......",
+ "s219.sec51.m0.o0": "Coba saja",
+ "s219.sec51.m0.o1": "Jangan sekarang",
+ "s219.sec51.m1.o0": "Sekali lagi",
+ "s219.sec51.m1.o1": "Sudah cukup",
+ "s219.sec51.u0": "Ini mesin kartu Digimon. Sepertinya keluar satu kartu setiap 100 Bit.",
+ "s219.sec51.u1": "Bit-nya kurang...",
+ "s219.sec51.u2": "Wow! Kartu Phoenixmon!",
+ "s219.sec51.u3": "Wow! Kartu HerculesKabuterimon!",
+ "s219.sec51.u4": "Wow! Kartu MegaSeadramon!",
+ "s219.sec51.u5": "Wow! Kartu ShogunGekomon!",
+ "s219.sec51.u6": "Wow! Kartu Myotismon!",
+ "s219.sec51.u7": "Kartu MetalGreymon!",
+ "s219.sec51.u8": "Kartu Mamemon!",
+ "s219.sec51.u9": "Kartu Monzaemon!",
+ "s219.sec51.u10": "Kartu SkullGreymon!",
+ "s219.sec51.u11": "Kartu MetalMamemon!",
+ "s219.sec51.u12": "Kartu Vademon!",
+ "s219.sec51.u13": "Kartu Andromon!",
+ "s219.sec51.u14": "Kartu Giromon!",
+ "s219.sec51.u15": "Kartu Etemon!",
+ "s219.sec51.u16": "Kartu Megadramon!",
+ "s219.sec51.u17": "Kartu Piximon!",
+ "s219.sec51.u18": "Kartu Digitamamon!",
+ "s219.sec51.u19": "Kartu Gekomon!",
+ "s219.sec51.u20": "Kartu WaruMonzaemon!",
+ "s219.sec51.u21": "Kartu Jijimon!",
+ "s219.sec51.u22": "Kartu KingSukamon!",
+ "s219.sec51.u23": "Kartu Cherrymon!",
+ "s219.sec51.u24": "Kartu Guardromon!",
+ "s219.sec51.u25": "Kartu Hagurumon!",
+ "s219.sec51.u26": "Kartu Brachiomon!",
+ "s219.sec51.u27": "Kartu Greymon.",
+ "s219.sec51.u28": "Kartu Devimon.",
+ "s219.sec51.u29": "Kartu Airdramon.",
+ "s219.sec51.u30": "Kartu Tyrannomon.",
+ "s219.sec51.u31": "Kartu Meramon.",
+ "s219.sec51.u32": "Kartu Seadramon.",
+ "s219.sec51.u33": "Kartu Kabuterimon.",
+ "s219.sec51.u34": "Kartu Angemon.",
+ "s219.sec51.u35": "Kartu Birdramon.",
+ "s219.sec51.u36": "Kartu Garurumon.",
+ "s219.sec51.u37": "Kartu Frigimon.",
+ "s219.sec51.u38": "Kartu Whamon.",
+ "s219.sec51.u39": "Kartu Unimon.",
+ "s219.sec51.u40": "Kartu Ogremon.",
+ "s219.sec51.u41": "Kartu Shellmon.",
+ "s219.sec51.u42": "Kartu Centarumon.",
+ "s219.sec51.u43": "Kartu Bakemon.",
+ "s219.sec51.u44": "Kartu Drimogemon.",
+ "s219.sec51.u45": "Kartu Monochromon.",
+ "s219.sec51.u46": "Kartu Leomon.",
+ "s219.sec51.u47": "Kartu Coelamon.",
+ "s219.sec51.u48": "Kartu Kokatorimon.",
+ "s219.sec51.u49": "Kartu Kuwagamon.",
+ "s219.sec51.u50": "Kartu Mojyamon.",
+ "s219.sec51.u51": "Kartu Ninjamon.",
+ "s219.sec51.u52": "Kartu Penguinmon, ya...",
+ "s219.sec51.u53": "Kartu Otamamon, ya...",
+ "s219.sec51.u54": "Kartu Tentomon, ya...",
+ "s219.sec51.u55": "Kartu Yanmamon, ya...",
+ "s219.sec51.u56": "Kartu Gotsumon, ya...",
+ "s219.sec51.u57": "Kartu Flarerizamon, ya...",
+ "s219.sec51.u58": "Kartu ToyAgumon, ya...",
+ "s219.sec51.u59": "Kartu DemiMeramon, ya...",
+ "s219.sec51.u60": "Kartu Tankmon, ya...",
+ "s219.sec51.u61": "Kartu Goblimon, ya...",
+ "s219.sec51.u62": "Ugh, kartu Numemon...",
+ "s219.sec51.u63": "Ugh, kartu Vegiemon...",
+ "s219.sec51.u64": "Ugh, kartu Sukamon...",
+ "s219.sec51.u65": "Ugh, kartu Nanimon...",
+ "s220.sec51.u0": [
+  [
+   "",
+   "Uang hadiah juara: 3000 Bit!",
+   "",
+   "Menang {color 6}Chip Cepat{color 1}!"
+  ]
+ ],
+ "s220.sec51.u1": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Chip DV A{color 1}!"
+  ]
+ ],
+ "s220.sec51.u2": [
+  [
+   "",
+   "Uang hadiah juara: 7000 Bit!",
+   "",
+   "Menang {color 6}Chip DV D{color 1}!"
+  ]
+ ],
+ "s220.sec51.u3": [
+  [
+   "",
+   "Uang hadiah juara: 10000 Bit!",
+   "",
+   "Menang {color 6}Chip DV E{color 1}!"
+  ]
+ ],
+ "s220.sec51.u4": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Chip HP{color 1}!"
+  ]
+ ],
+ "s220.sec51.u5": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Chip Otak{color 1}!"
+  ]
+ ],
+ "s220.sec51.u6": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Chip Serangan{color 1}!"
+  ]
+ ],
+ "s220.sec51.u7": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Sayur Super{color 1}!"
+  ]
+ ],
+ "s220.sec51.u8": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Digibass{color 1}!"
+  ]
+ ],
+ "s220.sec51.u9": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Trout Hitam{color 1}!"
+  ]
+ ],
+ "s220.sec51.u10": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Daun Cepat{color 1}!"
+  ]
+ ],
+ "s220.sec51.u11": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Chip Pertahanan{color 1}!"
+  ]
+ ],
+ "s220.sec51.u12": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Chip MP{color 1}!"
+  ]
+ ],
+ "s220.sec51.u13": "Kamu tak bisa membawa lagi!",
+ "s220.sec51.u14": [
+  [
+   "",
+   "Uang hadiah runner-up: 1000 Bit!",
+   "",
+   "Menang {color 6}Daging Sirloin{color 1}!"
+  ]
+ ],
+ "s220.sec51.u15": "Kamu tak bisa membawa lagi!",
+ "s220.sec51.u16": [
+  [
+   "",
+   "Uang hadiah runner-up: 3000 Bit!",
+   "",
+   "Menang {color 6}Disket Bangkit{color 1}!"
+  ]
+ ],
+ "s220.sec51.u17": "Kamu tak bisa membawa lagi!",
+ "s220.sec51.u18": [
+  [
+   "",
+   "Uang hadiah runner-up: 4000 Bit!",
+   "",
+   "Menang {color 6}Bangkit Super{color 1}!"
+  ]
+ ],
+ "s220.sec51.u19": "Kamu tak bisa membawa lagi!",
+ "s220.sec51.u20": [
+  [
+   "",
+   "Uang hadiah runner-up: 2000 Bit!",
+   "",
+   "Menang {color 6}Pemulih Super{color 1}!"
+  ]
+ ],
+ "s220.sec51.u21": "Kamu tak bisa membawa lagi!",
+ "s220.sec51.u22": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Buah Tenaga{color 1}!"
+  ]
+ ],
+ "s220.sec51.u23": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Buah Bijak{color 1}!"
+  ]
+ ],
+ "s220.sec51.u24": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Ubi Otot{color 1}!"
+  ]
+ ],
+ "s220.sec51.u25": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Es Tenaga{color 1}!"
+  ]
+ ],
+ "s220.sec51.u26": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Chip Serangan{color 1}!"
+  ]
+ ],
+ "s220.sec51.u27": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Chip Pertahanan{color 1}!"
+  ]
+ ],
+ "s220.sec83.u0": [
+  [
+   "{color 7}Poyomon {color 1}",
+   "Boing-boing. Aku Poyomooon."
+  ]
+ ],
+ "s220.sec83.u1": [
+  [
+   "{color 7}Poyomon {color 1}",
+   "Cerita Digivolusi lagiii.",
+   "Hmm, soal tahap yang datang",
+   "setelah Champion."
+  ],
+  [
+   "{color 7}Poyomon {color 1}",
+   "Katanya namanya Ultimate.",
+   "Tak semua Champion bisa",
+   "sampai ke sana."
+  ],
+  [
+   "{color 7}Poyomon {color 1}",
+   "Syaratnya suuuper berat. Tapi",
+   "kalau jadi Ultimate, umurnya",
+   "lebih panjang."
+  ],
+  [
+   "{color 7}Poyomon {color 1}",
+   "Kalau Digivolusi pakai item,",
+   "umurnya tetap sama, katanya."
+  ]
+ ],
+ "s220.sec83.u2": [
+  [
+   "{color 7}Poyomon {color 1}",
+   "Cerita Digivolusi lagiii.",
+   "Hmm, kali ini soal syarat",
+   "untuk Digivolusi."
+  ],
+  [
+   "{color 7}Poyomon {color 1}",
+   "Pertama, Berat badannya harus",
+   "dekat dengan Berat badan",
+   "tujuannya, katanya."
+  ],
+  [
+   "{color 7}Poyomon {color 1}",
+   "Lalu statnya: makin tinggi",
+   "makin bagus, tapi mana yang",
+   "penting tergantung, katanya."
+  ],
+  [
+   "{color 7}Poyomon {color 1}",
+   "Dan kesalahan perawatan...",
+   "kadang lebih baik sengaja",
+   "banyak melakukannya, katanya."
+  ],
+  [
+   "{color 7}Poyomon {color 1}",
+   "Oh iya, ada Digimon yang",
+   "punya syarat khusus sendiri,",
+   "katanya."
+  ],
+  [
+   "{color 7}Poyomon {color 1}",
+   "Seperti Disiplin yang sangat",
+   "tinggi, atau banyak bertarung..."
+  ],
+  [
+   "{color 7}Poyomon {color 1}",
+   "Kalau terpenuhi, ia bisa",
+   "Digivolusi walau tiga syarat",
+   "dasarnya belum terpenuhi."
+  ]
+ ],
+ "s220.sec83.u3": [
+  [
+   "{color 7}Poyomon {color 1}",
+   "Kata Jiji, {color 10}{partner}{color 1}",
+   "bisa Digivolusi, tahuuu."
+  ],
+  [
+   "{color 7}Poyomon {color 1}",
+   "Dari Fresh ke In-Training",
+   "cuma enam jam, katanya."
+  ],
+  [
+   "{color 7}Poyomon {color 1}",
+   "Berikutnya, ke Rookie, butuh",
+   "sekitar sehaaari."
+  ],
+  [
+   "{color 7}Poyomon {color 1}",
+   "Dan berikutnya, ke Champion,",
+   "sekitar tiga haaari."
+  ],
+  [
+   "{color 7}Poyomon {color 1}",
+   "Dan setelah ituuu... apa ya?",
+   "Lupa, tapi masih ada lagi."
+  ],
+  [
+   "{color 7}Poyomon {color 1}",
+   "Digivolusi berkaitan dengan",
+   "Berat, stat dan kesalahan",
+   "perawatan, katanyaaa."
+  ],
+  [
+   "{color 7}Poyomon {color 1}",
+   "Bagian itu belum begitu",
+   "kumengerti, jadi nanti",
+   "kutanya Jiji laiiin kali."
+  ]
+ ],
+ "s221.sec5.u0": [
+  [
+   "Oh, {color 6}{player}{color 1}. Kamu berhasil!"
+  ],
+  [
+   "Agumon baru saja datang ke kota, lho. Lihat,",
+   "dia sudah membuka toko di sana."
+  ],
+  [
+   "Teruslah membawa Digimon kembali seperti ini!"
+  ]
+ ],
+ "s221.sec5.u1": [
+  [
+   "Palmon datang, bilang ini-itu soal",
+   "memperbesar Ladang Daging."
+  ],
+  [
+   "Mm, mm, kita akan punya banyak daging!"
+  ]
+ ],
+ "s221.sec5.u2": [
+  [
+   "Kunemon datang, bilang ini-itu soal",
+   "ingin makan rumput."
+  ],
+  [
+   "Mm, mm, semoga dia melahap rumput liar yang",
+   "menyebalkan itu!"
+  ]
+ ],
+ "s221.sec5.u3": [
+  [
+   "Centarumon datang, bilang ini-itu soal",
+   "membuka klinik."
+  ],
+  [
+   "Mm, mm, tak perlu lagi cemas soal penyakit",
+   "atau luka!"
+  ]
+ ],
+ "s221.sec5.u4": [
+  [
+   "Coelamon datang, bilang ini-itu soal",
+   "mungkin membuka toko."
+  ],
+  [
+   "Mm, mm, kota kita makin berkembang!"
+  ]
+ ],
+ "s221.sec5.u5": [
+  [
+   "Betamon datang, bilang ini-itu soal",
+   "mungkin membuka toko."
+  ],
+  [
+   "Mm, mm, kota kita makin berkembang!"
+  ]
+ ],
+ "s221.sec5.u6": [
+  [
+   "Bakemon datang dan mengatakan sesuatu yang",
+   "tak kumengerti sama sekali."
+  ],
+  [
+   "Mm, mm, ya sudahlah, tak apa."
+  ]
+ ],
+ "s221.sec5.u7": [
+  [
+   "Vegiemon datang, bilang ini-itu soal",
+   "memperbesar lagi Ladang Daging."
+  ],
+  [
+   "Mm, mm, tak perlu cemas soal makanan lagi!"
+  ]
+ ],
+ "s221.sec5.u8": [
+  [
+   "Tyrannomon datang, bilang ini-itu soal",
+   "masakannya yang terbaik."
+  ],
+  [
+   "Mm, mm, dia memang pandai menjual diri."
+  ]
+ ],
+ "s221.sec5.u9": [
+  [
+   "Meramon datang, bilang ini-itu soal",
+   "jadi koki api."
+  ],
+  [
+   "Mm, mm, semangatnya menyala-nyala!"
+  ]
+ ],
+ "s221.sec5.u10": [
+  [
+   "Frigimon datang, bilang macam-macam soal",
+   "camilan."
+  ],
+  [
+   "Mm, mm, aku sendiri suka camilan."
+  ]
+ ],
+ "s221.sec5.u11": [
+  [
+   "Garurumon datang, bilang ini-itu soal",
+   "dia bisa memasak sedikit."
+  ],
+  [
+   "Mm, mm, dia lebih cekatan dari kelihatannya."
+  ]
+ ],
+ "s221.sec5.u12": [
+  [
+   "Birdramon datang, bicara panjang soal",
+   "menghubungkan kota dengan dunia luar."
+  ],
+  [
+   "Mm, mm, kedengarannya cukup megah."
+  ]
+ ],
+ "s221.sec5.u13": [
+  [
+   "Shellmon datang, bilang ini-itu soal",
+   "memasang papan pengumuman."
+  ],
+  [
+   "Mm, mm, langkah pertama kita ke zaman",
+   "informasi!"
+  ]
+ ],
+ "s221.sec5.u14": [
+  [
+   "Elecmon datang, bilang ini-itu soal",
+   "menyalakan lampu."
+  ],
+  [
+   "Mm, mm, semoga jadi kota yang terang."
+  ]
+ ],
+ "s221.sec5.u15": [
+  [
+   "Kokatorimon datang, bilang ini-itu soal",
+   "membuat semacam patung."
+  ],
+  [
+   "Mm, mm, kota yang punya ruang untuk seni."
+  ]
+ ],
+ "s221.sec5.u16": [
+  [
+   "Monochromon datang, bilang ini-itu soal",
+   "bergabung sebagai toko item."
+  ],
+  [
+   "Mm, mm, benar-benar profesional!"
+  ]
+ ],
+ "s221.sec5.u17": [
+  [
+   "Unimon datang, bilang sesuatu soal",
+   "membantu jual-beli."
+  ],
+  [
+   "Mm, mm, begitu dong semangatnya!"
+  ]
+ ],
+ "s221.sec5.u18": [
+  [
+   "Patamon datang, bertanya ini-itu soal",
+   "apakah ada pekerjaan yang menyenangkan."
+  ],
+  [
+   "Mm, mm, kusarankan toko item!"
+  ]
+ ],
+ "s221.sec5.u19": [
+  [
+   "Biyomon datang, bertanya ini-itu soal",
+   "pekerjaan apa yang kusarankan."
+  ],
+  [
+   "Mm, mm, kusarankan toko item!"
+  ]
+ ],
+ "s221.sec5.u20": [
+  [
+   "Greymon datang, bilang ini-itu soal",
+   "membangun arena."
+  ],
+  [
+   "Mm, mm, aku ingin sekali melihatnya."
+  ]
+ ],
+ "s221.sec5.u21": [
+  [
+   "Penguinmon datang, bilang sesuatu soal",
+   "membangun arena curling."
+  ],
+  [
+   "Mm, mm, kota kita makin beragam."
+  ]
+ ],
+ "s221.sec5.u22": [
+  [
+   "Angemon datang, bilang ini-itu soal",
+   "mencatat pembicaraan kita."
+  ],
+  [
+   "Mm, mm, dipikir-pikir, dia kan tinggal di",
+   "sebelah!"
+  ]
+ ],
+ "s221.sec5.u23": [
+  [
+   "Drimogemon datang, bilang ini-itu soal",
+   "menjadikan berburu harta pekerjaannya."
+  ],
+  [
+   "Mm, mm, itu pekerjaan yang megah!"
+  ]
+ ],
+ "s221.sec5.u24": [
+  [
+   "Gabumon datang, bilang ini-itu soal",
+   "tak tahu harus berbuat apa."
+  ],
+  [
+   "Mm, mm, kubilang kalau mau berbuat sesuatu,",
+   "pikirkanlah yang besar."
+  ]
+ ],
+ "s221.sec5.u25": [
+  [
+   "Ninjamon datang, bilang ini-itu soal",
+   "latihannya."
+  ],
+  [
+   "Mm, mm, tak ada yang mengalahkan pekerja keras."
+  ]
+ ],
+ "s221.sec5.u26": [
+  [
+   "Whamon datang, bilang ini-itu soal",
+   "menggantikan kapal feri."
+  ],
+  [
+   "Mm, mm, sekarang kita bisa ke sana juga!"
+  ]
+ ],
+ "s221.sec5.u27": [
+  [
+   "Mojyamon datang, bilang ini-itu soal",
+   "membuka toko serba ada."
+  ],
+  [
+   "Mm, mm, kedengarannya agak tak biasa!"
+  ]
+ ],
+ "s221.sec5.u28": [
+  [
+   "Mamemon datang, bilang sesuatu soal",
+   "menjual item yang sangat istimewa."
+  ],
+  [
+   "Mm, mm, sangat istimewa... apa maksudnya,",
+   "ya?"
+  ]
+ ],
+ "s221.sec5.u29": [
+  [
+   "Numemon datang, bilang ingin membuka",
+   "toko, tapi itu rahaasia."
+  ],
+  [
+   "Mm, mm, sekarang sudah bukan rahasia lagi."
+  ]
+ ],
+ "s221.sec5.u30": [
+  [
+   "Kabuterimon datang, bilang ini-itu soal",
+   "latihan dan peningkatan."
+  ],
+  [
+   "Mm, mm, apa dia pergi ke Gym Hijau?"
+  ]
+ ],
+ "s221.sec5.u31": [
+  [
+   "Kuwagamon datang, bertanya ini-itu soal",
+   "di mana Kabuterimon."
+  ],
+  [
+   "Mm, mm, jadi ke mana dia pergi?"
+  ]
+ ],
+ "s221.sec5.u32": [
+  [
+   "Giromon datang, bilang semacam",
+   "\"Beri aku permintaan! Bzzt!\""
+  ],
+  [
+   "Mm, mm, berilah dia permintaan."
+  ]
+ ],
+ "s221.sec5.u33": [
+  [
+   "Ogremon datang, bilang sesuatu soal",
+   "menyewakan tenaganya."
+  ],
+  [
+   "Mm, mm, matanya berbinar-binar!"
+  ]
+ ],
+ "s221.sec5.u34": [
+  [
+   "Leomon datang dan menanyakan macam-macam",
+   "soal kota."
+  ],
+  [
+   "Mm, mm, sepertinya dia masih terus",
+   "berpatroli di sabana!"
+  ]
+ ],
+ "s221.sec5.u35": [
+  [
+   "Piximon datang, bilang semacam",
+   "\"Tuan, mau item rahasia?\""
+  ],
+  [
+   "Mm, mm, aku tak mau, tapi jadi penasaran!"
+  ]
+ ],
+ "s221.sec5.u36": [
+  [
+   "Etemon datang, bilang ini-itu soal",
+   "membuka toko yang sangat hebat."
+  ],
+  [
+   "Mm, mm, ada yang mencurigakan soal itu."
+  ]
+ ],
+ "s221.sec5.u37": [
+  [
+   "MetalMamemon datang, bertanya soal pekerjaan",
+   "di mana dia bisa melawan {color 6}{player}{color 1}."
+  ],
+  [
+   "Mm, mm, dia benci kalah, anak itu."
+  ]
+ ],
+ "s221.sec5.u38": [
+  [
+   "Vademon datang... Hm? Dia datang?"
+  ],
+  [
+   "Mm, mm, aku tak bisa mengingatnya."
+  ]
+ ],
+ "s221.sec5.u39": [
+  [
+   "MetalGreymon datang,",
+   "bilang ini-itu soal",
+   "merombak arena."
+  ],
+  [
+   "Mm, mm, dia berwibawa seperti",
+   "orang besar!"
+  ]
+ ],
+ "s221.sec5.u40": [
+  [
+   "Nanimon datang dan langsung pergi ke",
+   "suatu tempat."
+  ],
+  [
+   "Mm, mm, ada apa sebenarnya?"
+  ]
+ ],
+ "s221.sec5.u41": [
+  [
+   "Monzaemon datang... atau lebih tepatnya,",
+   "kostum kosongnya tiba-tiba muncul."
+  ],
+  [
+   "Mm, mm, kuputuskan menyimpannya di rumah",
+   "ini."
+  ]
+ ],
+ "s221.sec5.u42": [
+  [
+   "Devimon datang, bilang akan menceritakan",
+   "item yang benar-benar menakjubkan."
+  ],
+  [
+   "Mm, mm, apa memang menakjubkan, ya."
+  ]
+ ],
+ "s221.sec5.u43": [
+  [
+   "Luka Airdramon sudah sembuh, dan dia bilang",
+   "sesuatu soal mulai bekerja."
+  ],
+  [
+   "Mm, mm, aku senang dia kembali seperti dulu."
+  ]
+ ],
+ "s221.sec5.u44": [
+  [
+   "Digitamamon datang dan pergi lagi lebih",
+   "cepat dari yang bisa dilihat mata."
+  ],
+  [
+   "Mm, mm, tapi sepertinya dia ada di suatu",
+   "tempat di kota."
+  ]
+ ],
+ "s221.sec5.u45": [
+  [
+   "SkullGreymon datang, bilang ini-itu soal",
+   "bergabung dengan arena."
+  ],
+  [
+   "Mm, mm, sebenarnya Myotismon yang",
+   "menerjemahkan untukku."
+  ]
+ ],
+ "s221.sec5.u46": [
+  [
+   "Andromon datang, bilang semacam",
+   "\"Senang bekerja sama dengan Anda.\""
+  ],
+  [
+   "Mm, mm, tapi sepertinya dia tak bisa",
+   "tinggal di sini selamanya."
+  ]
+ ]
+}

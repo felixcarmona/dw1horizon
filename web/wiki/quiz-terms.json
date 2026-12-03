@@ -43,5 +43,10 @@
     "bold": "大胆",
     "calm": "冷静",
     "cunning": "狡黠"
+  },
+  "id": {
+    "bold": "Berani",
+    "calm": "Tenang",
+    "cunning": "Licik"
   }
 }

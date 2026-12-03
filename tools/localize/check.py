@@ -27,7 +27,7 @@ from dws.py.lower import escape_problems, font_problems, literal_escapes, resolv
 from tools.localize.executable.bank import exe_bank, FORMAT, encoded_len, list_width, VERBATIM
 from tools.fontgen import text_width
 from tools.localize.places import problems as place_problems
-from tools.localize.ui import field_problems, confirmation_problems
+from tools.localize.ui import field_problems, confirmation_problems, pack_head_problems, regional_audit
 
 from tools.languages import CODES as LANGUAGES
 FONTS = ('b', 'original')
@@ -367,7 +367,10 @@ def audit_pages(languages=LANGUAGES, fonts=FONTS, root=ROOT):
     try:
         for language in languages:
             for font in fonts:
-                BE.FONT.update(extra=True, glyphs=len(BE.EXTRA_ORDER), chars=frozenset(BE.EXTRA_ORDER), name=font)
+                # a Chinese bank switches the compiler to its font; a language audited after it starts from the original
+                BE.FONT.clear()
+                BE.FONT.update(previous)
+                BE.FONT.update(extra=True, glyphs=len(BE.EXTRA_ORDER), chars=frozenset(BE.EXTRA_ORDER), name=font, chinese=False)
                 bank = TextBank(language, 'ours' if language == 'en' else language)
                 checked = collections.Counter()
                 for source, path, executable in bank_pairs(language, root):
@@ -540,6 +543,10 @@ def audit(languages=LANGUAGES, fonts=FONTS, root=ROOT):
                             # are checked below and in the emulator matrix.
                             if key not in VERBATIM and key != 'main.MAIN_D_801239F4' and not FORMAT.search(value) and (list_width(value, font) if key in ('main.MOD_NOTICE_STR_HEAD1', 'main.MOD_NOTICE_STR_HEAD2') and language != 'zh-hans' else ui_width(value, font, language)) > 244:
                                 issue(language, font, path, key, 'literal UI text exceeds the 244-px drawing area')
+                            if key == 'shop.STR_PACK_CARDS':
+                                for ui_font in (('original', 'classic') if font == 'original' else (font,)):
+                                    for why in pack_head_problems(data, ui_font, language):
+                                        issue(language, ui_font, path, key, why)
                             if key == 'btl.BTL_STR_MP_CONSUMPTION_BONUS':
                                 for why in battle_mp_problems(data, font, language):
                                     issue(language, font, path, key, why)
@@ -615,6 +622,12 @@ def audit(languages=LANGUAGES, fonts=FONTS, root=ROOT):
     finally:
         BE.FONT.clear()
         BE.FONT.update(previous)
+    if root == ROOT:
+        # the European and Japanese base discs draw their own glyphs in the cropped fields (tools/font/regional-ink.json)
+        ui_fonts = {'b': ('b',), 'original': ('original', 'classic')}
+        for e in regional_audit(languages, [u for f in fonts for u in ui_fonts.get(f, ())]):
+            issue(e['language'], e['font'], root / 'text' / ('ours' if e['language'] == 'en' else e['language']) / 'names.json',
+                  e['key'], f"with the {e['base']} base disc's font: {e['why']}")
     return dict(errors=errors, notes=notes, entries=dict(counts), widest=widest)
 
 

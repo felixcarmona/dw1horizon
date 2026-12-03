@@ -15,3 +15,10 @@ def up_to_trash_mountain():
 def closed_hatch():
     tamer.say("The hatch won't budge. Maybe the road above has to open first.")
     tamer.walk(748, -1582, camera=True)
+
+
+# Screens with scene handlers have empty default talk sections; wild encounters need their own handlers.
+@rubbish_m_psychemon.on_talk
+def fight_psychemon():
+    say(t("wild.psychemon"))
+    fight()

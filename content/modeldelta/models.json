@@ -904,9 +904,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/211-MetalSeadramon.MMD.mdelta",
-        "delta_sha256": "a8c89d72e9039b8175653f0a58ff06f94eb0d5e88fad455eb1545cbe893384f4",
-        "sha256": "9362cbe5a2750a711021fe5142ac5881943e4e505756ada908ecef34f2a60ac5",
-        "size": 91038
+        "delta_sha256": "0a323da304c8bf836a328af4b2df09babbd169ec450b85d1c32116e756e25c9a",
+        "sha256": "4d9d93bf67319f3a9de8ae0732a6dda6cefab54924c17e561d77aaf916f2eb1f",
+        "size": 90468
       },
       "tim": {
         "sources": [
@@ -2544,9 +2544,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/265-DarkTyrannomon.MMD.mdelta",
-        "delta_sha256": "ba90618afacb903ca47206d4bc761b4dd1b73ead9483d35d445cec16b4e69389",
-        "sha256": "b961e6eb7938a4b1f43f7661435489637dd2313c65cd375d996470c437921fce",
-        "size": 114924
+        "delta_sha256": "f07472d43f1eea9f63e774ef1d8e1464ed64a578672ed9873c6349c24d04f160",
+        "sha256": "26737024c656eccf611fff635212a9362a7f0aa7e6c4747fb2c8f8490c32bcb2",
+        "size": 110430
       },
       "tim": {
         "sources": [
@@ -5054,9 +5054,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/407-Armageddemon.MMD.mdelta",
-        "delta_sha256": "0ab15541eacd2d9c4fc1abbbc24664d9e92b42af1ccbb681bd5ce3041918bd47",
-        "sha256": "bc6a7954abbe511a294fe950eb29576f6dd64e190c785153490058d7996bb9fc",
-        "size": 85868
+        "delta_sha256": "a39b3aa00093f02cf0a51a2fd49aa792b2c760835b5614929a14120ff67b9ee1",
+        "sha256": "be8e2ee00ae4de14844e6e213ed5fbb859ea6981d177f952ab5ae3e78c211fd8",
+        "size": 140246
       },
       "tim": {
         "sources": [
@@ -5309,6 +5309,96 @@
         "delta": "content/modeldelta/deltas/461-Omnimon.TIM.mdelta",
         "delta_sha256": "30e679d045c91406f23e9259c882b9a8aac024fa0fa1478fd07e2fa28b8381c6",
         "sha256": "6387449e3537ed73163727bd113b388c886204a4994f441411b2dcb5620e560f",
+        "size": 18432
+      }
+    },
+    {
+      "id": 478,
+      "name": "ChaosGreymon",
+      "mmd": {
+        "sources": [
+          {
+            "path": "build/chaos-generals-out/ChaosGreymon.MMD",
+            "sha256": "ed44f065bd3729ec4617b6563f7b0d456a66fbefb95f033783d1e86fbbee0ff6",
+            "size": 95060
+          }
+        ],
+        "delta": "content/modeldelta/deltas/478-ChaosGreymon.MMD.mdelta",
+        "delta_sha256": "e08c658e8972b33ee21af90528f71c82045626b1f560cbd39b373cd8ac7f9b97",
+        "sha256": "ed44f065bd3729ec4617b6563f7b0d456a66fbefb95f033783d1e86fbbee0ff6",
+        "size": 95060
+      },
+      "tim": {
+        "sources": [
+          {
+            "path": "build/chaos-generals-out/ChaosGreymon.TIM",
+            "sha256": "c381451a4c20416898be147f59ed21628a90e1866920e7761ecc51292de6254d",
+            "size": 18432
+          }
+        ],
+        "delta": "content/modeldelta/deltas/478-ChaosGreymon.TIM.mdelta",
+        "delta_sha256": "120be7e6c7664ab8edef422851d7ae9b3a114922fb064d7386e8d14400149db3",
+        "sha256": "c381451a4c20416898be147f59ed21628a90e1866920e7761ecc51292de6254d",
+        "size": 18432
+      }
+    },
+    {
+      "id": 479,
+      "name": "ChaosSeadramon",
+      "mmd": {
+        "sources": [
+          {
+            "path": "build/chaos-generals-out/ChaosSeadramon.MMD",
+            "sha256": "33b63382b7ecec0631b787ab0abd716f5a1e41a0a42adf755919460b4b03fb8f",
+            "size": 81688
+          }
+        ],
+        "delta": "content/modeldelta/deltas/479-ChaosSeadramon.MMD.mdelta",
+        "delta_sha256": "987a95436467c326b1413e45b40a2c670174995ca008759fe73a8acb29f1bd52",
+        "sha256": "4e53021355df64a812c06192f2c189448087f92d762fcaa870901094a2baf8c8",
+        "size": 81618
+      },
+      "tim": {
+        "sources": [
+          {
+            "path": "build/chaos-generals-out/ChaosSeadramon.TIM",
+            "sha256": "22edc53a53aa43c73fb779b7a0b2d5fb3ab58731c909a493dcf1d606c03bb8bc",
+            "size": 18432
+          }
+        ],
+        "delta": "content/modeldelta/deltas/479-ChaosSeadramon.TIM.mdelta",
+        "delta_sha256": "1e184a0fc7b607c95db8dde1f0de3def118d266fb9eb3a770ff7d25a48f32a7e",
+        "sha256": "22edc53a53aa43c73fb779b7a0b2d5fb3ab58731c909a493dcf1d606c03bb8bc",
+        "size": 18432
+      }
+    },
+    {
+      "id": 480,
+      "name": "ChaosPiedmon",
+      "mmd": {
+        "sources": [
+          {
+            "path": "build/chaos-generals-out/ChaosPiedmon.MMD",
+            "sha256": "3de3ca220d6b35a008fb0daff47d7ff8fa4d87df442543cda2ba26bbadd29e5e",
+            "size": 97794
+          }
+        ],
+        "delta": "content/modeldelta/deltas/480-ChaosPiedmon.MMD.mdelta",
+        "delta_sha256": "ead2a64cd124b372f670f874897696c934d77222911293cd97e94a440904dbca",
+        "sha256": "290b57ca1d8cafc5a84b84054f9f7ab811d452fac79670fb9bce740fda9845bf",
+        "size": 97794
+      },
+      "tim": {
+        "sources": [
+          {
+            "path": "build/chaos-generals-out/ChaosPiedmon.TIM",
+            "sha256": "cde4990eb48857613fea63066dbcbdc0edd6e4d0ad198fcfa8cfb57c6726ba23",
+            "size": 18432
+          }
+        ],
+        "delta": "content/modeldelta/deltas/480-ChaosPiedmon.TIM.mdelta",
+        "delta_sha256": "13f20ccf46a0d11a8f62dc4e7a924a0b9ece463872bc3c7a34b9406dacd80ea1",
+        "sha256": "cde4990eb48857613fea63066dbcbdc0edd6e4d0ad198fcfa8cfb57c6726ba23",
         "size": 18432
       }
     }

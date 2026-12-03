@@ -1,0 +1,122 @@
+{
+ "_generated": "tools/import_batch.py (do not edit: rerun the batch)",
+ "dw2": "M244CPER",
+ "type": 480,
+ "name": "ChaosPiedmon",
+ "source": {
+  "type": 6,
+  "mmd": "extracted/CHDAT/MMD0/DEVI.MMD"
+ },
+ "map": {
+  "1": 2,
+  "2": 3,
+  "3": 8,
+  "4": 13,
+  "5": 6,
+  "6": 7,
+  "7": 5,
+  "8": 11,
+  "9": 12,
+  "10": 17,
+  "11": 16,
+  "14": 18,
+  "16": 4,
+  "17": 15,
+  "18": 10,
+  "19": 19,
+  "20": 21,
+  "21": 22,
+  "22": 1,
+  "23": 25,
+  "24": 26
+ },
+ "hips": [
+  1,
+  1,
+  1.13
+ ],
+ "root_scale": 1.13,
+ "tol": 10,
+ "tol_clips": 6,
+ "clips": {
+  "0x21": {
+   "anim": "A0"
+  },
+  "0x28": {
+   "anim": "B0"
+  },
+  "0x29": {
+   "anim": "B0"
+  },
+  "0x2b": {
+   "anim": "C012",
+   "eyes": "closed"
+  },
+  "0x2c": {
+   "anim": "J0"
+  },
+  "0x3a": {
+   "anim": "F0",
+   "speed": 1.53,
+   "hz": 0.2,
+   "settle": 4,
+   "loop": false,
+   "rise": 237
+  },
+  "0x32": {
+   "anim": "H0",
+   "speed": 1.01,
+   "hz": 0.2,
+   "settle": 4,
+   "loop": false,
+   "rise": 237
+  },
+  "0x33": {
+   "anim": "G0",
+   "speed": 0.96,
+   "hz": 0.2,
+   "settle": 4,
+   "loop": false,
+   "rise": 237
+  }
+ },
+ "skip": [
+  "0x1c",
+  "0x1d",
+  "0x1e",
+  "0x1f",
+  "0x20",
+  "0x34",
+  "0x35",
+  "0x36",
+  "0x37",
+  "0x38",
+  "0x39"
+ ],
+ "layer": {
+  "anim": "A0",
+  "bones": "unmapped",
+  "slots": [
+   "0x00",
+   "0x01",
+   "0x02",
+   "0x03",
+   "0x04",
+   "0x11",
+   "0x12",
+   "0x1b",
+   "0x22",
+   "0x23",
+   "0x24"
+  ]
+ },
+ "scale": 0.196078,
+ "hub_roots": true,
+ "concat": {
+  "C012": [
+   "C0",
+   "C1",
+   "C2"
+  ]
+ }
+}

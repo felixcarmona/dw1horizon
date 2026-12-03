@@ -1315,7 +1315,7 @@ async function removeInstallers() {
 // ---------------------------------------------------------------- features
 
 function renderFeatures() {
-  renderFeatureList($('#feature-list'), {...features, features:features.features.filter(f => !['digimon','guide'].includes(f.id))}, i18n.lang, discLanguages());   // js/features.js
+  renderFeatureList($('#feature-list'), {...features, features:features.features.filter(f => !['digimon','guide'].includes(f.slug))}, i18n.lang, discLanguages());   // js/features.js
 }
 
 // ---------------------------------------------------------------- start

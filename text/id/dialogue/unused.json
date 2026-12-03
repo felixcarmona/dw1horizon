@@ -1,0 +1,431 @@
+{
+ "s000.sec1230.u0": [
+  [
+   "Selamat datang! Ada yang bisa kubantu?"
+  ],
+  [
+   "Kami masih bersiap-siap."
+  ],
+  [
+   "Beli",
+   "Jual",
+   "Nanti saja"
+  ],
+  [
+   "Beli",
+   "Nanti saja"
+  ],
+  [
+   "Datang lagi, ya!"
+  ],
+  [
+   "Kamu cuma mau mengganggu, ya?!"
+  ],
+  [
+   "Bit {money}"
+  ],
+  [
+   "Merit {merit}"
+  ],
+  [
+   "Ada yang kamu suka?"
+  ],
+  [
+   "Mau jual yang mana?"
+  ],
+  [
+   "Terima kasih banyak."
+  ],
+  [
+   "Ada lagi?"
+  ],
+  [
+   "Stok kami habis."
+  ],
+  [
+   "Kukurangi {shopvar} Bit."
+  ]
+ ],
+ "s000.sec1230.u1": "Yey, kamu datang, kamu datang! Mau apa?",
+ "s000.sec1230.u2": [
+  "Sekarang aku tidak punya apa-apa",
+  "untuk dijual."
+ ],
+ "s000.sec1230.u3": [
+  "Beli",
+  "Jual",
+  "Nanti saja"
+ ],
+ "s000.sec1230.u4": [
+  "Beli",
+  "Nanti saja"
+ ],
+ "s000.sec1230.u5": "Yeyyy! Cepat datang lagi, ya!",
+ "s000.sec1230.u6": "Yaah, cuma segitu? Huh.",
+ "s000.sec1230.u7": [
+  "Bit {money}"
+ ],
+ "s000.sec1230.u8": [
+  "Merit {merit}"
+ ],
+ "s000.sec1230.u9": "Beli yang banyak, ya?",
+ "s000.sec1230.u10": "Ada barang yang tidak kamu perlukan?",
+ "s000.sec1230.u11": "Yeyyy, makasih!",
+ "s000.sec1230.u12": "Ada lagi?",
+ "s000.sec1230.u13": "Aku sudah tidak punya barang untuk dijual.",
+ "s000.sec1230.u14": "{color 10}{partner}{color 1} masih mungil, ya? Kukurangi {shopvar} Bit untukmu!",
+ "s000.sec1230.u15": "Ah, selamat datang.",
+ "s000.sec1230.u16": "Silakan datang lagi.",
+ "s000.sec1230.u17": "Cuma melihat-lihat itu kurang baik, lho.",
+ "s000.sec1230.u18": "Mau beli apa?",
+ "s000.sec1230.u19": "Kamu mau menjual sesuatu padaku?",
+ "s000.sec1230.u20": "Terima kasih.",
+ "s000.sec1230.u21": "Ada lagi?",
+ "s000.sec1230.u22": "{color 10}{partner}{color 1} harus segera tumbuh besar. Baiklah, kukurangi {shopvar} Bit.",
+ "s000.sec1230.u23": [
+  "Selamat datang, piip!",
+  "Mau apa, piip?"
+ ],
+ "s000.sec1230.u24": "Makasih seperti biasa, piip!",
+ "s000.sec1230.u25": "Hah? Cuma melihat-lihat, piip?!",
+ "s000.sec1230.u26": "Pilih satu, piip.",
+ "s000.sec1230.u27": "Apa saja kubeli, piip.",
+ "s000.sec1230.u28": "Terima kasih, piip.",
+ "s000.sec1230.u29": "Lanjut lagi, piip?",
+ "s000.sec1230.u30": "{color 10}{partner}{color 1} masih anak-anak, piip. Kukurangi {shopvar} Bit, piip.",
+ "s000.sec1230.u31": "Ah, selamat datang! Mau apa?",
+ "s000.sec1230.u32": "Terima kasih. Silakan datang lagi.",
+ "s000.sec1230.u33": "...Kalau begitu, semoga lain kali.",
+ "s000.sec1230.u34": "Nah, yang mana?",
+ "s000.sec1230.u35": "Apa yang ingin kamu jual?",
+ "s000.sec1230.u36": "Terima kasih banyak.",
+ "s000.sec1230.u37": "Ada lagi?",
+ "s000.sec1230.u38": "Aduh, {color 10}{partner}{color 1} masih kecil sekali. Aku harus mengurangi {shopvar} Bit.",
+ "s000.sec1230.u39": "Hmph, kamu datang. Daganganku tidak ada di tempat lain. Beli sepuasmu... Heh heh...",
+ "s000.sec1230.u40": [
+  "Heh heh...",
+  "Menabunglah dan kembali."
+ ],
+ "s000.sec1230.u41": "Ap...! Cuma melihat-lihat, ya?!",
+ "s000.sec1230.u42": "Beli apa pun yang kamu mau.",
+ "s000.sec1230.u43": "Aku tidak menerima barang rongsokan. Heh heh...",
+ "s000.sec1230.u44": [
+  "Heh heh...",
+  "Hati-hati di luar sana."
+ ],
+ "s000.sec1230.u45": "Kamu... Mau apa lagi?",
+ "s000.sec1230.u46": "Heh heh... {color 10}{partner}{color 1}. Demi kamu, kupotong {shopvar} Bit.",
+ "s000.sec1230.u47": "Ooh, kamu, pembeli!",
+ "s000.sec1230.u48": "Lain kali, beli lebih banyak!",
+ "s000.sec1230.u49": "Kamu, pelit!",
+ "s000.sec1230.u50": "Beli semuanya!",
+ "s000.sec1230.u51": "Jual apa saja!",
+ "s000.sec1230.u52": "Oke, bagus!",
+ "s000.sec1230.u53": "Lagi? Kamu punya lagi?",
+ "s000.sec1230.u54": "{color 10}{partner}{color 1}, kamu, udang! Kukurangi {shopvar} Bit!",
+ "s000.sec1230.u55": "Barangku kerennn banget! Bleh, bleh.",
+ "s000.sec1230.u56": [
+  "Datang lagi, terserah.",
+  "Bleh, bleh."
+ ],
+ "s000.sec1230.u57": "Aaah, pulang sana, bleh?",
+ "s000.sec1230.u58": "Mana yang bagus, hmmm?",
+ "s000.sec1230.u59": "Ayolah, jual, jual.",
+ "s000.sec1230.u60": "Serius? Bleh?",
+ "s000.sec1230.u61": [
+  "Ada lagi? Ada?",
+  "Hah? Bleh?"
+ ],
+ "s000.sec1230.u62": [
+  "Ooh? Anak kecil? Diskon? Dikurangi {shopvar}",
+  "Bit, deh."
+ ],
+ "s000.sec1230.u63": "Aku punya barang yang berguna buat sehari-hari, lho. Gimana menurutmu?",
+ "s000.sec1230.u64": "Mampir lagi, ya.",
+ "s000.sec1230.u65": "Kamu lagi ngerjain aku, ya?",
+ "s000.sec1230.u66": "Cari apa, nih?",
+ "s000.sec1230.u67": "Mau jual yang mana?",
+ "s000.sec1230.u68": "Makasih banyak, ya.",
+ "s000.sec1230.u69": "Ada lagi?",
+ "s000.sec1230.u70": "Wah, {color 10}{partner}{color 1} masih kecil, ya. Kukurangi {shopvar} Bit buatmu.",
+ "s000.sec1230.u71": "Ini kesempatanmu, ya ya. Beli sepuasnya!",
+ "s000.sec1230.u72": "Cepat datang lagi, ya ya.",
+ "s000.sec1230.u73": "Kamu datang buat mengganggu dagangan, ya?",
+ "s000.sec1230.u74": "Yang mana, ya?",
+ "s000.sec1230.u75": "Kamu jual apa, ya?",
+ "s000.sec1230.u76": "Terima kasih, ya ya!",
+ "s000.sec1230.u77": "Ada lagi, ya?",
+ "s000.sec1230.u78": "Oho, {color 10}{partner}{color 1} masih anak-anak, ya. Kurang {shopvar} Bit, layanan spesial!",
+ "s000.sec1230.u79": "Selamat daaatang!",
+ "s000.sec1230.u80": "Datang lagi, ya?",
+ "s000.sec1230.u81": [
+  "Aww, jahat.",
+  "Kamu tidak beli?"
+ ],
+ "s000.sec1230.u82": "Mau apa?",
+ "s000.sec1230.u83": "Mau jual yang mana?",
+ "s000.sec1230.u84": "Terima kasih!",
+ "s000.sec1230.u85": "Ada lagi?",
+ "s000.sec1230.u86": "Hm, {color 10}{partner}{color 1} lebih kecil dariku. Kukurangi {shopvar} Bit.",
+ "s000.sec1230.u87": [
+  "{color 7}Coelamon {color 1}",
+  "Ini toko item."
+ ],
+ "s000.sec1230.u88": [
+  "{color 7}Coelamon {color 1}",
+  "Datanglah lagi."
+ ],
+ "s000.sec1230.u89": [
+  "{color 7}Coelamon {color 1}",
+  "Hanya melihat-lihat, ya?"
+ ],
+ "s000.sec1230.u90": [
+  "{color 7}Coelamon {color 1}",
+  "Nah, mau apa?"
+ ],
+ "s000.sec1230.u91": [
+  "{color 7}Coelamon {color 1}",
+  "Mau jual yang mana?"
+ ],
+ "s000.sec1230.u92": [
+  "{color 7}Coelamon {color 1}",
+  "Ho ho, baik sekali."
+ ],
+ "s000.sec1230.u93": [
+  "{color 7}Coelamon {color 1}",
+  "Ada lagi?"
+ ],
+ "s000.sec1230.u94": [
+  "{color 7}Coelamon {color 1}",
+  "Ho ho, jadi {color 10}{partner}{color 1} masih muda. Kalau begitu",
+  "kukurangi {shopvar} Bit."
+ ],
+ "s000.sec1235.u0": [
+  "Ini yang kupunya hari ini,",
+  "ya ya."
+ ],
+ "s000.sec1235.u1": "Hari ini sudah habis, ya.",
+ "s000.sec1235.u2": [
+  [
+   "Wah! Kartu legendaris:",
+   "{digimon 249}!"
+  ]
+ ],
+ "s000.sec1235.u3": [
+  [
+   "Oh, kartu",
+   "{digimon 249}!"
+  ]
+ ],
+ "s000.sec1235.u4": [
+  [
+   "Kartu",
+   "{digimon 249}.",
+   "Aku belum punya."
+  ]
+ ],
+ "s000.sec1235.u5": [
+  [
+   "Kartu",
+   "{digimon 249}."
+  ]
+ ],
+ "s000.sec1235.u6": [
+  [
+   "Ugh, kartu",
+   "{digimon 249} lagi?"
+  ]
+ ],
+ "s000.sec1235.u7": "Aku tidak punya kartu.",
+ "s000.sec1235.u8": "Kamu mau jual kartu yang mana?",
+ "s000.sec1236.u0": "Oho, jadi kamu juga menginginkan Merit? Nah, apa yang kamu inginkan?",
+ "s000.sec1236.u1": [
+  "Tunjukkan kartu Digimon",
+  "Pakai poin Merit",
+  "Nanti saja"
+ ],
+ "s000.sec1236.u2": [
+  "Serahkan",
+  "Lupakan saja"
+ ],
+ "s000.sec1236.u3": [
+  "Oke!",
+  "Lupakan saja"
+ ],
+ "s000.sec1236.u4": "Apakah ini yang kau inginkan?",
+ "s000.sec1236.u5": "Apa yang kau bawa untukku?",
+ "s000.sec1236.u6": "Apa yang kau inginkan?",
+ "s000.sec1236.u7": "Hm, ini... sangat langka! Aku harus memilikinya! Untuk ini, kutawar {shopvar} poin. Setuju?",
+ "s000.sec1236.u8": "Hm, ini cukup langka! Temuan bagus. Untuk ini, kutawar {shopvar} poin. Setuju?",
+ "s000.sec1236.u9": "Hm, ini lumayan bagus. Coba kulihat... {shopvar} poin, kukira. Kau mau menyerahkannya?",
+ "s000.sec1236.u10": "Hm, ini sangat biasa. Nilainya {shopvar} poin. Kau mau menyerahkannya?",
+ "s000.sec1236.u11": "Hm, ini... sama sekali tidak bagus. Mungkin kuterima seharga {shopvar} poin... Setuju?",
+ "s000.sec1237.u0": [
+  "Hei! Mau memakai",
+  "Penitipan Item?"
+ ],
+ "s000.sec1237.u1": [
+  "Pakai",
+  "Jangan hari ini"
+ ],
+ "s000.sec1237.u2": "Yakin? Pakai saja sesukamu, ya?",
+ "s000.sec1237.u3": [
+  "D-pad menggeser kursor,",
+  "{color 6}×{color 1} geser satu,",
+  "{color 10}○{color 1} geser sepuluh, {color 4}□{color 1} geser semua."
+ ],
+ "s000.sec1237.u4": [
+  "Di penyimpanan"
+ ],
+ "s000.sec1237.u5": [
+  "Di tangan"
+ ],
+ "s000.sec1238.u0": "Yang mana, nih? Bzzt-zzt!",
+ "s000.sec1238.u1": "Andalkan aku untuk permintaan berikutnya, bzzt!",
+ "s000.sec1238.u2": "{bgm 249}, ya?",
+ "s000.sec1238.u3": "Ayo! Mintakan lagu yang bikin aku semangat!",
+ "s000.sec1238.u4": "......Mau ke mana?",
+ "s000.sec1238.u5": "Jalan kaki saja, kalau begitu... Mungkin itu cara terbaik.",
+ "s000.sec1238.u6": [
+  "Yakin? Begitu kamu pergi,",
+  "sudah selesai."
+ ],
+ "s000.sec1238.u7": [
+  "Aku tahu",
+  "Lupakan saja"
+ ],
+ "s000.sec1238.u8": "Tawaran harian: sekali sehari. Sirip Dolph: sekali per perjalanan.",
+ "s000.sec1238.u9": "Kamu mau memberiku apa?",
+ "s000.sec1238.u10": "Tawaran Sirip Dolph itu sekali per perjalanan.",
+ "s000.sec1238.u11": "Kamu benar-benar mau memberiku {item 249}?",
+ "s000.sec1238.u12": "Aku sudah melakukan tukar itu hari ini. Kembali besok, ya!",
+ "s000.sec1238.u13": "Terima kasih banyak!",
+ "s000.sec1238.u14": "Barang bawaanmu terlalu banyak.",
+ "s000.sec1238.u15": [
+  "Dicari Ditawarkan"
+ ],
+ "s000.sec1238.u16": [
+  "{color 7}Jijimon {color 1}",
+  "Aku Jijimon. Maaf tiba-tiba,",
+  "tapi maukah kamu bercerita",
+  "sedikit tentang dirimu?"
+ ],
+ "s000.sec1238.u17": [
+  "{color 7}Jijimon {color 1}",
+  "Pertama-tama... apakah kamu",
+  "punya Digital Monster?"
+ ],
+ "s000.sec1238.u18": [
+  "{color 6}{player}{color 1}",
+  "Punya",
+  "Tidak punya"
+ ],
+ "s000.sec1238.u19": [
+  "{color 7}Jijimon {color 1}",
+  "Ohhh."
+ ],
+ "s000.sec1238.u20": [
+  "{color 7}Jijimon {color 1}",
+  "Pertanyaan berikutnya. Kamu",
+  "lebih suka siang atau malam?"
+ ],
+ "s000.sec1238.u21": [
+  "{color 6}{player}{color 1}",
+  "Siang",
+  "Malam"
+ ],
+ "s000.sec1238.u22": [
+  "{color 7}Jijimon {color 1}",
+  "Hmmm."
+ ],
+ "s000.sec1238.u23": [
+  "{color 7}Jijimon {color 1}",
+  "Pertanyaan berikutnya. Apakah",
+  "kamu punya banyak teman?"
+ ],
+ "s000.sec1238.u24": [
+  "{color 6}{player}{color 1}",
+  "Punya",
+  "Tidak juga"
+ ],
+ "s000.sec1238.u25": [
+  "{color 7}Jijimon {color 1}",
+  "Begitu, begitu."
+ ],
+ "s000.sec1238.u26": [
+  "{color 7}Jijimon {color 1}",
+  "Oh, benar! Aku hampir lupa",
+  "menanyakan namamu!"
+ ],
+ "s000.sec1238.u27": [
+  "{color 7}Jijimon {color 1}",
+  "{color 6}{player}{color 1}, benar?"
+ ],
+ "s000.sec1238.u28": [
+  "{color 6}{player}{color 1}",
+  "Ya",
+  "Tidak"
+ ],
+ "s000.sec1238.u29": [
+  "{color 7}Jijimon {color 1}",
+  "Nah, sebutkan nama",
+  "Digimon yang akan kamu rawat."
+ ],
+ "s000.sec1238.u30": [
+  "{color 7}Jijimon {color 1}",
+  "{color 10}{partner}{color 1}, benar?"
+ ],
+ "s000.sec1238.u31": [
+  "{color 7}Jijimon {color 1}",
+  "Mm, nama yang bagus."
+ ],
+ "s000.sec1238.u32": [
+  "{color 7}Jijimon {color 1}",
+  "Mm. Itu semua pertanyaanku.",
+  "Kita akan segera bertemu lagi!"
+ ],
+ "s000.sec1240.u0": [
+  "Sudah yakin?",
+  "Ya Tidak"
+ ],
+ "s000.sec1240.u1": [
+  "Kalender Turnamen"
+ ],
+ "s000.sec1240.u2": "Mau ikut -{cup 3}-?",
+ "s000.sec1240.u3": [
+  "Jadi {color 10}{partner}{color 1} ikut",
+  "-{cup 3}-...",
+  "Kamu benar-benar yakin?"
+ ],
+ "s000.sec1240.u4": [
+  "Ikut",
+  "Tidak kali ini"
+ ],
+ "s000.sec1240.u5": "Penalti!",
+ "s000.sec1240.u6": "Kamu belum bisa masuk. Datanglah pada hari turnamen, antara jam 10 pagi dan jam 11 malam.",
+ "s000.sec1240.u7": [
+  "{move 243}",
+  "tidak diwariskan."
+ ],
+ "s000.sec1241.u0": [
+  "Oh iya, aku ikut",
+  "-{cup 3}- hari ini,",
+  "ya?"
+ ],
+ "s000.sec1242.u0": [
+  "Oh tidak! Aku lupa sudah mendaftar",
+  "-{cup 3}- hari ini!"
+ ],
+ "s000.sec1243.u0": "Peringkat",
+ "s000.sec1243.u1": "Versi",
+ "s000.sec1243.u2": "Tipe",
+ "s000.sec1243.u3": "Spesial",
+ "s000.sec1243.u4": "Total",
+ "s000.sec1243.u5": "Kartu",
+ "s000.sec1244.u0": "Hei, itu {color 6}{item 200}{color 1}!",
+ "s000.sec1244.u1": [
+  "Tapi aku tidak bisa membawa",
+  "item lagi..."
+ ],
+ "s000.sec1251.u0": "Heh. Pegangan yang erat!"
+}

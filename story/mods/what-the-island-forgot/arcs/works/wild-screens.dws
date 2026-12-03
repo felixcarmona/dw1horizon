@@ -212,7 +212,8 @@ script new for screen 334 {
 }
 
 script new for screen 336 {
-    section(5) replace { battle(); }
+    npc w0 = 5;
+    section(5) replace { say(w0, text("wild.gururumon")); battle(); }
     section(6) replace { battle(); }
     section(7) replace { battle(); }
     section(8) replace { battle(); }
@@ -224,8 +225,10 @@ script new for screen 336 {
 }
 
 script new for screen 337 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    section(5) replace { say(w0, text("wild.goblimon")); battle(); }
+    section(6) replace { say(w1, text("wild.goblimon")); battle(); }
     section(7) replace { battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
@@ -236,8 +239,10 @@ script new for screen 337 {
 }
 
 script new for screen 338 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    section(5) replace { say(w0, text("wild.goblimon")); battle(); }
+    section(6) replace { say(w1, text("wild.goblimon")); battle(); }
     section(7) replace { battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
@@ -248,8 +253,10 @@ script new for screen 338 {
 }
 
 script new for screen 339 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    section(5) replace { say(w0, text("wild.goblimon")); battle(); }
+    section(6) replace { say(w1, text("wild.goblimon")); battle(); }
     section(7) replace { battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
@@ -260,8 +267,10 @@ script new for screen 339 {
 }
 
 script new for screen 340 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    section(5) replace { say(w0, text("wild.goblimon")); battle(); }
+    section(6) replace { say(w1, text("wild.psychemon")); battle(); }
     section(7) replace { battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
@@ -272,20 +281,10 @@ script new for screen 340 {
 }
 
 script new for screen 341 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
-    section(7) replace { battle(); }
-    section(8) replace { battle(); }
-    section(9) replace { battle(); }
-    section(10) replace { battle(); }
-    section(11) replace { battle(); }
-    section(12) replace { battle(); }
-    section(51) replace {}
-}
-
-script new for screen 342 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    section(5) replace { say(w0, text("wild.goblimon")); battle(); }
+    section(6) replace { say(w1, text("wild.psychemon")); battle(); }
     section(7) replace { battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
@@ -296,8 +295,10 @@ script new for screen 342 {
 }
 
 script new for screen 343 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    section(5) replace { say(w0, text("wild.goblimon")); battle(); }
+    section(6) replace { say(w1, text("wild.goblimon")); battle(); }
     section(7) replace { battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
@@ -308,8 +309,10 @@ script new for screen 343 {
 }
 
 script new for screen 344 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    section(5) replace { say(w0, text("wild.goblimon")); battle(); }
+    section(6) replace { say(w1, text("wild.goblimon")); battle(); }
     section(7) replace { battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
@@ -320,8 +323,10 @@ script new for screen 344 {
 }
 
 script new for screen 345 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    section(5) replace { say(w0, text("wild.goblimon")); battle(); }
+    section(6) replace { say(w1, text("wild.goblimon")); battle(); }
     section(7) replace { battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
@@ -332,7 +337,8 @@ script new for screen 345 {
 }
 
 script new for screen 346 {
-    section(5) replace { battle(); }
+    npc w0 = 5;
+    section(5) replace { say(w0, text("wild.psychemon")); battle(); }
     section(6) replace { battle(); }
     section(7) replace { battle(); }
     section(8) replace { battle(); }
@@ -344,8 +350,10 @@ script new for screen 346 {
 }
 
 script new for screen 347 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    section(5) replace { say(w0, text("wild.goblimon")); battle(); }
+    section(6) replace { say(w1, text("wild.goblimon")); battle(); }
     section(7) replace { battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
@@ -356,8 +364,10 @@ script new for screen 347 {
 }
 
 script new for screen 348 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    section(5) replace { say(w0, text("wild.psychemon")); battle(); }
+    section(6) replace { say(w1, text("wild.gururumon")); battle(); }
     section(7) replace { battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
@@ -368,7 +378,8 @@ script new for screen 348 {
 }
 
 script new for screen 349 {
-    section(5) replace { battle(); }
+    npc w0 = 5;
+    section(5) replace { say(w0, text("wild.psychemon")); battle(); }
     section(6) replace { battle(); }
     section(7) replace { battle(); }
     section(8) replace { battle(); }
@@ -380,8 +391,10 @@ script new for screen 349 {
 }
 
 script new for screen 350 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    section(5) replace { say(w0, text("wild.psychemon")); battle(); }
+    section(6) replace { say(w1, text("wild.goblimon")); battle(); }
     section(7) replace { battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
@@ -392,8 +405,10 @@ script new for screen 350 {
 }
 
 script new for screen 351 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    section(5) replace { say(w0, text("wild.goblimon")); battle(); }
+    section(6) replace { say(w1, text("wild.psychemon")); battle(); }
     section(7) replace { battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
@@ -404,8 +419,10 @@ script new for screen 351 {
 }
 
 script new for screen 352 {
-    section(5) replace { battle(); }
-    section(6) replace { battle(); }
+    npc w0 = 5;
+    npc w1 = 6;
+    section(5) replace { say(w0, text("wild.goblimon")); battle(); }
+    section(6) replace { say(w1, text("wild.psychemon")); battle(); }
     section(7) replace { battle(); }
     section(8) replace { battle(); }
     section(9) replace { battle(); }
@@ -416,7 +433,8 @@ script new for screen 352 {
 }
 
 script new for screen 354 {
-    section(5) replace { battle(); }
+    npc w0 = 5;
+    section(5) replace { say(w0, text("wild.gururumon")); battle(); }
     section(6) replace { battle(); }
     section(7) replace { battle(); }
     section(8) replace { battle(); }
@@ -428,7 +446,8 @@ script new for screen 354 {
 }
 
 script new for screen 355 {
-    section(5) replace { battle(); }
+    npc w0 = 5;
+    section(5) replace { say(w0, text("wild.gururumon")); battle(); }
     section(6) replace { battle(); }
     section(7) replace { battle(); }
     section(8) replace { battle(); }

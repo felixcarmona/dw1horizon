@@ -151,3 +151,53 @@ CUPS = {key: values + (ZH.CUPS[key],) for key, values in CUPS.items()}
 UI = {key: values + (ZH.UI[key],) for key, values in UI.items()}
 LANGUAGES += ('zh-hans',)
 LANGUAGE_NAMES['zh-hans'] = '简体中文'
+
+# Indonesian, appended after Chinese. Place names follow text/id/places.json; the cup logos keep the English
+# word the cup names keep (Piala Fire, Piala Animal...), with PIALA for CUP.
+ID_SIGNS = {
+ 'betl02':'KOLOSEUM','frzl06':'Tanjung Gunung Es / Pohon Berkabut',
+ 'gcan09':'Toko Monochrome / serba ada','gias06b':'DAUR ULANG & KARTU / TOKO DAUR ULANG & KARTU / OBRAL',
+ 'mayo01_2':'Gunung Panorama',
+ 'mayo10':'ATURAN MEMANCING / 1. Jangan kotori tempat ini. Ini milik semua. / 2. Jangan memancing berlebihan. / Bah! Masa bodoh!',
+ 'mayo11':'ATURAN MEMANCING / 1. Jangan kotori tempat ini. Ini milik semua. / 2. Jangan memancing berlebihan. / Bah! Masa bodoh!',
+ 'omoc08':'GENG KAMI LEWAT SINI!','room02':'Selamat Datang','trai00':'KELAS DUEL',
+ 'twnb_open':'BUKA','twnb_tool':'ALAT','audit-0':'RESEPSIONIS','audit-1':'PENDAFTARAN','audit-2':'PENDAFTARAN',
+ 'audit-3':'RUANG TUNGGU','audit-4':'PERMAINAN ES','audit-5':'KE TRIBUN',
+ 'audit-7':'PENITIPAN ITEM','audit-8':'PENITIPAN ITEM','audit-9':'RESTORAN','audit-10':'ALAT',
+ 'audit-13':'TEROWONGAN BOR', 'mayo11_ogre':'TEROWONGAN OGRE',
+ 'audit-14':'GYM / HIJAU','audit-22':'AWAS! / BATU JATUH!',
+ 'audit-24':'PUP UMUM','audit-27':'AREA BUANG','audit-28':'BAGUS!!','audit-29':'BAGUS!!',
+ 'audit-30':'JELEK','audit-31':'BAHAYA',
+}
+ID_CUPS = {
+ 'AN':('ANIMAL','PIALA','AYO SEMUA! SETENGAH HEWAN'),
+ 'BT':('BEETLE','PIALA','AYO SEMUA! PIALA BEETLE!!'),
+ 'CO':('COOL','PIALA','SIAPA PALING KEREN? AYO, AYO SEMUA / PIALA "COOL"'),
+ 'DT':('DIRTY','PIALA','IH! MAAF... KOTOR SEKALI! AYO SEMUA'),
+ 'DY':('DINO','PIALA','AYO SEMUA!! PIALA DINOSAURUS'),
+ 'FR':('FIRE','PIALA','AYO SEMUA, DIGIMON API!'),
+ 'GP':('GRAPPLE','PIALA','SIAPA PETARUNG TERBAIK?'),
+ 'HU':('HUMAN','PIALA','AYO SEMUA! PIALA SETENGAH MANUSIA'),
+ 'MT':('METALLIC','PIALA','BERLAPIS BAJA, MESIN, LOGAM... SIAPA NOMOR 1?'),
+ 'NT':('NATURE','PIALA','SERANGGA BESAR BERBARIS! RUMPUT BERGERAK! NYANYIKAN PIALA NATURE'),
+ 'TW':('THUNDER WIND','PIALA','LISTRIK / BERSAYAP / BANYAK EKOR / ANGIN DAN PETIR / PIALA'),
+ 'WI':('WING','~PIALA~','AYO SEMUA! PIALA PARA BERSAYAP!'),
+}
+ID_UI = {
+ 'PERFIL':'PROFIL','ESTADO':'KONDISI','ATRIBUTOS':'ATRIBUT','PESO':'BRT.','TIPO':'TIPE',
+ 'OBJETOS':'ITEM','JUGADOR':'PEMAIN','ALABAR':'PUJI','REÑIR':'MARAHI','DORMIR':'TIDUR','PESCAR':'MANCING',
+ 'NOMBRE':'NAMA','ESPECIE':'SPESIES','EDAD':'USIA','ACTIVO':'AKTIF','ESPECIAL':'SPESIAL',
+ 'FELICIDAD':'BAHAGIA','VELOCIDAD':'CEPAT','INTELECTO':'OTAK','RAPIDEZ':'CEPAT',
+ 'POTENCIA':'TENAGA','ALC.':'JARAK','ALCANCE':'JARAK','EFECTO':'EFEK','DATOS TÉC.':'JURUS',
+ 'OBJETO':'ITEM','PRECIO':'HARGA','TÍTULO':'JUDUL','LUGAR':'AREA','PUNTOS':'POIN','CANT.':'JML.','Nº':'NO',
+ 'FUEGO':'API','COMBATE':'TARUNG','AIRE':'UDARA','TIERRA':'TANAH','HIELO':'ES','MECA':'MESIN','MUGRE':'KOTOR',
+ 'SOMBRA':'GELAP','LUZ':'SINAR','AGUA':'AIR','ARMA':'SENJATA','NATURA':'ALAM',
+}
+assert set(ID_SIGNS) == set(SIGNS)
+assert set(ID_CUPS) == set(CUPS)
+assert set(ID_UI) == set(UI)
+SIGNS = {key: values + (ID_SIGNS[key],) for key, values in SIGNS.items()}
+CUPS = {key: values + (ID_CUPS[key],) for key, values in CUPS.items()}
+UI = {key: values + (ID_UI[key],) for key, values in UI.items()}
+LANGUAGES += ('id',)
+LANGUAGE_NAMES['id'] = 'INDONESIA'

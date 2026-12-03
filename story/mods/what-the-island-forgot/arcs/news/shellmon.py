@@ -1,14 +1,17 @@
 # File City's lower town, Shellmon the newsman (script 163, §3.8): each root broken makes the news once, the next time
-# the tamer talks to Shellmon; then its own talk.
+# the tamer talks to Shellmon; then its own talk. Kiwimon's "Missing" notice runs once Myotismon is freed, until it is
+# recruited, so a tamer who has already walked the Galleries knows to go back (arcs/residents/kiwimon.py). Once Birdramon has
+# joined the city, the news of a lone lookout on the Great Canyon ledge is what sends the tamer to Hawkmon (arcs/residents/hawkmon.py).
 from dw import *
 from dw.names import *
 from dw.base.file_city_180 import shellmon
-from ...state import root1, root2, root3, m3_archive
+from ...state import root1, root2, root3, m3_archive, news_hawkmon
 
 news_r1 = flag()
 news_r2 = flag()
 news_r3 = flag()
 news_m3 = flag()
+news_kiwimon = flag()
 
 @shellmon.on_talk(when=shellmon_newspaper_started and root1 and not news_r1)
 def canyon_sinking():
@@ -30,3 +33,15 @@ def freezeland_thaw():
 def what_the_factory_remembers():
     say("Shell News Special! \"What the Factory remembers!\"", "Andromon's archive tells the whole war. Read all about it!")
     news_m3.set()
+
+@shellmon.on_talk(when=shellmon_newspaper_started and myotismon_freed and not recruited(Species.Kiwimon) and not news_kiwimon)
+def kiwimon_missing():
+    say("Extra, extra! Shell News! \"Missing: Kiwimon!\"", "Last seen heading into the Galleries, looking for a meal.",
+        "Hungry and lost, if you ask me.")
+    news_kiwimon.set()
+
+@shellmon.on_talk(when=shellmon_newspaper_started and recruited(Species.Birdramon) and not recruited(Species.Hawkmon) and not news_hawkmon)
+def hawkmon_ledge():
+    say("Extra, extra! Shell News! \"A lone lookout on the canyon ledge!\"", "Ever since Birdramon moved to the city, a small bird sits on the ledge at the canyon's entrance, watching everything.",
+        "Nobody has asked it what it sees yet. Go on, ask!")
+    news_hawkmon.set()

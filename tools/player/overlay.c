@@ -9,6 +9,7 @@
 #include "overlay.h"
 #include "controls.h"
 #include "menu.h"
+#include "lang.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -80,9 +81,9 @@ static struct {
 static GLuint program, vao, vbo, atlas;
 static bool ready;
 
-/* ---- the atlas: 1024 x 2560, premultiplied RGBA ---- */
+/* ---- the atlas: 1024 x 4096, premultiplied RGBA ---- */
 #define AW 1024
-#define AH 3072
+#define AH 4096
 #define THUMB_W 256
 #define THUMB_H 192
 #define THUMB_Y0 (AH - 2 * THUMB_H)   /* 8 thumbnails: 4 across, 2 down, at the bottom */
@@ -105,46 +106,20 @@ static Cell cells[I_COUNT] = {
   [I_SAVE] = {608, 736, 160, 160},
   [I_VOLUME] = {0, 896, 128, 128}, [I_CAMERA] = {128, 896, 128, 128}, [I_PAUSE] = {256, 896, 128, 128}, [I_DIAG] = {384, 896, 128, 128},
   [I_GLOW] = {480, 736, 128, 128},   /* a soft white glow, fading to nothing at its edge */
-  /* the words (T_): as wide as their letters x 56, packed in rows from y = 1024, set in draw_words */
+  /* the characters of the texts (Latin from y = 1024, then Japanese and Chinese), then the controller's body: draw_glyphs */
 };
 
 #define I_PAD_BODY (I_COUNT + 128)
 #define I_THUMB0 (I_COUNT + 256)   /* + the slot: its thumbnail */
 static Cell thumb_cells[OVERLAY_THUMBS];
 #define WORD_SCALE 6   /* one font dot is 6 x 6 atlas pixels: letters 42 high */
-#ifndef HORIZON_VERSION
-#define HORIZON_VERSION "DEV"   /* build.py and build_apk.py give the release version (tools/version.py) */
-#endif
-static char version_word[40];   /* "V0.0.10", in capitals: the font has no small letters */
-/* the speed card's name, in one place (the owner may rename it) */
-#define LABEL_GAME_SPEED "GAME SPEED"
-static struct { int id; const char *s; } words[] = {
-  {T_RESUME, "RESUME"}, {T_CONTROLS, "CONTROLS"}, {T_CARD, "MEMORY CARD"}, {T_QUIT, "QUIT"},
-  {T_TOUCH, "TOUCH"}, {T_CONTROLLER, "CONTROLLER"}, {T_KEEP, "KEEP BUTTONS"}, {T_SET, "SET BUTTONS"},
-  {T_EXPORT, "EXPORT"}, {T_IMPORT, "IMPORT"}, {T_DONE, "DONE"}, {T_FAILED, "FAILED"},
-  {T_DROP, "DROP A MEMORY CARD FILE HERE"}, {T_NEW, "NEW GAME"}, {T_SETTINGS, "SETTINGS"},
-  {T_RESOLUTION, "RESOLUTION"}, {T_ORIGINAL, "ORIGINAL"}, {T_1X, "1X"}, {T_2X, "2X"}, {T_3X, "3X"}, {T_4X, "4X"},
-  {T_6X, "6X"}, {T_8X, "8X"}, {T_480P, "480P"}, {T_720P, "720P"}, {T_960P, "960P"}, {T_1440P, "1440P"},
-  {T_1920P, "1920P"},
-  {T_D0, "0"}, {T_D0 + 1, "1"}, {T_D0 + 2, "2"}, {T_D0 + 3, "3"}, {T_D0 + 4, "4"}, {T_D0 + 5, "5"},
-  {T_D0 + 6, "6"}, {T_D0 + 7, "7"}, {T_D0 + 8, "8"}, {T_D0 + 9, "9"}, {T_FPS, "FPS"},
-  {T_VERSION, version_word}, {T_BUTTON_SIZE, "BUTTON SIZE"}, {T_OPACITY, "OPACITY"}, {T_SMALL, "SMALL"},
-  {T_MEDIUM, "MEDIUM"}, {T_LARGE, "LARGE"}, {T_HUGE, "HUGE"}, {T_FAINT, "FAINT"}, {T_LIGHT, "LIGHT"},
-  {T_SOLID, "SOLID"}, {T_FULL, "FULL"}, {T_NEW_VERSION, "NEW VERSION"}, {T_AT_SITE, "AT DW1HORIZON.COM"},
-  {T_DOT, "."}, {T_V, "V"}, {T_DOWNLOAD, "DOWNLOAD"}, {T_LATER, "LATER"}, {T_KEYBOARD, "KEYBOARD"},
-  {T_RETROARCH, "RETROARCH"}, {T_DUCKSTATION, "DUCKSTATION"}, {T_EPSXE, "EPSXE"}, {T_CUSTOM, "CUSTOM"},
-  {T_UPDATE, "UPDATE"}, {T_WEBSITE, "WEBSITE"}, {T_CANCEL, "CANCEL"},
-  {T_AUTO_UPDATE, "AUTO UPDATE"}, {T_YES, "YES"}, {T_NO, "NO"}, {T_UPDATE_READY, "UPDATE READY"},
-  {T_ASPECT, "ASPECT RATIO"}, {T_AUTO, "AUTO"}, {T_R4_3, "4:3"}, {T_R16_9, "16:9"}, {T_R16_10, "16:10"},
-  {T_R18_9, "18:9"}, {T_R20_9, "20:9"}, {T_THIS_SCREEN, "THIS SCREEN"}, {T_WIDE, "WIDE"},
-  {T_NEXT_START, "FROM THE NEXT START"},
-  {T_QUICK_SAVES, "QUICK SAVES"}, {T_LOAD, "LOAD"}, {T_SAVE, "SAVE"}, {T_DELETE, "DELETE"}, {T_YES, "YES"}, {T_NO, "NO"},
-  {T_VOLUME, "VOLUME"}, {T_MUTE, "MUTE"}, {T_PERCENT, "PERCENT"}, {T_V25, "25"}, {T_V50, "50"}, {T_V75, "75"}, {T_V100, "100"},
-  {T_AUTO_PAUSE, "AUTO PAUSE"}, {T_AUTO_RESOLUTION, "AUTO RESOLUTION"}, {T_SCREENSHOT, "SCREENSHOT"}, {T_DIAGNOSTICS, "DIAGNOSTICS"},
-  {T_GAME_SPEED, LABEL_GAME_SPEED}, {T_X1, "X1"}, {T_X2, "X2"}, {T_X4, "X4"}, {T_NORMAL, "NORMAL"}, {T_FAST, "FAST"}, {T_FASTER, "FASTER"},
-};
-static float word_w[I_COUNT];   /* the letters' width in atlas pixels */
-static Cell glyph_cells[128];   /* each character of the font alone */
+#define LAT_W 48       /* a Latin character's cell: 5 x 7 dots, room for accents above (3 rows) and a cedilla below (2) */
+#define LAT_H 80
+#define CJK_DOT 4      /* a Japanese or Chinese character: 12 x 12 dots of 4 atlas pixels */
+#define CJK_CELL 52
+static Cell latin_cells[256];   /* each Latin character of the texts alone, by code point */
+static Cell *cjk_cells;         /* one per lang_cjk entry */
+static int *cjk_order;          /* the entries sorted by code point (and class) */
 static Cell pad_body;           /* the controller picture's body and grips */
 
 static float clampf(float v, float lo, float hi) { return v < lo ? lo : v > hi ? hi : v; }
@@ -311,7 +286,7 @@ static void arrow(Cell c, float angle) {
 }
 
 /* 5x7 font: capitals, digits and a few signs (a key's name can be any of them) */
-static const struct { char ch; uint8_t rows[7]; } font[] = {
+static const struct { uint16_t ch; uint8_t rows[7]; } font[] = {
   {'A', {0x0E, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11}}, {'B', {0x1E, 0x11, 0x11, 0x1E, 0x11, 0x11, 0x1E}},
   {'C', {0x0E, 0x11, 0x10, 0x10, 0x10, 0x11, 0x0E}}, {'D', {0x1E, 0x11, 0x11, 0x11, 0x11, 0x11, 0x1E}},
   {'E', {0x1F, 0x10, 0x10, 0x1E, 0x10, 0x10, 0x1F}}, {'F', {0x1F, 0x10, 0x10, 0x1E, 0x10, 0x10, 0x10}},
@@ -339,20 +314,49 @@ static const struct { char ch; uint8_t rows[7]; } font[] = {
   {'=', {0x00, 0x00, 0x1F, 0x00, 0x1F, 0x00, 0x00}}, {'\\', {0x10, 0x08, 0x08, 0x04, 0x02, 0x02, 0x01}},
   {'?', {0x0E, 0x11, 0x01, 0x02, 0x04, 0x00, 0x04}}, {':', {0x00, 0x0C, 0x0C, 0x00, 0x0C, 0x0C, 0x00}},
   {'*', {0x00, 0x04, 0x15, 0x0E, 0x15, 0x04, 0x00}},
+  {'%', {0x18, 0x19, 0x02, 0x04, 0x08, 0x13, 0x03}}, {'!', {0x04, 0x04, 0x04, 0x04, 0x04, 0x00, 0x04}},
+  {'(', {0x02, 0x04, 0x08, 0x08, 0x08, 0x04, 0x02}}, {')', {0x08, 0x04, 0x02, 0x02, 0x02, 0x04, 0x08}},
+  {'"', {0x0A, 0x0A, 0x00, 0x00, 0x00, 0x00, 0x00}}, {'<', {0x02, 0x04, 0x08, 0x10, 0x08, 0x04, 0x02}},
+  {'>', {0x08, 0x04, 0x02, 0x01, 0x02, 0x04, 0x08}},
+  {0xB7 /* middle dot */, {0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00}},
+  {0xBF /* inverted ? */, {0x04, 0x00, 0x04, 0x08, 0x10, 0x11, 0x0E}},
+  {0xA1 /* inverted ! */, {0x04, 0x00, 0x04, 0x04, 0x04, 0x04, 0x04}},
+  {0xD7 /* times */, {0x00, 0x11, 0x0A, 0x04, 0x0A, 0x11, 0x00}},
+  {0xDF /* sharp s */, {0x0E, 0x11, 0x11, 0x1E, 0x11, 0x11, 0x16}},
   /* the arrow keys, as arrows (controls_key_label) */
   {'\x01', {0x04, 0x0E, 0x15, 0x04, 0x04, 0x04, 0x04}}, {'\x02', {0x04, 0x04, 0x04, 0x04, 0x15, 0x0E, 0x04}},
   {'\x03', {0x00, 0x04, 0x08, 0x1F, 0x08, 0x04, 0x00}}, {'\x04', {0x00, 0x04, 0x02, 0x1F, 0x02, 0x04, 0x00}},
 };
 
-static const uint8_t *glyph(char ch) {
+/* the accented capitals: a base letter and a mark above (rows -3, -2) or below (rows 7, 8) it */
+enum { M_GRAVE, M_ACUTE, M_CIRC, M_TILDE, M_DIAER, M_CEDIL };
+static const uint8_t marks[6][4] = {   /* rows -3, -2, 7, 8 */
+  [M_GRAVE] = {0x08, 0x04, 0, 0}, [M_ACUTE] = {0x02, 0x04, 0, 0}, [M_CIRC] = {0x04, 0x0A, 0, 0},
+  [M_TILDE] = {0x0D, 0x16, 0, 0}, [M_DIAER] = {0x00, 0x0A, 0, 0}, [M_CEDIL] = {0, 0, 0x04, 0x08},
+};
+static const struct { uint16_t cp; char base; uint8_t mark; } composed[] = {
+  {0xC0, 'A', M_GRAVE}, {0xC1, 'A', M_ACUTE}, {0xC2, 'A', M_CIRC}, {0xC3, 'A', M_TILDE}, {0xC4, 'A', M_DIAER},
+  {0xC7, 'C', M_CEDIL}, {0xC8, 'E', M_GRAVE}, {0xC9, 'E', M_ACUTE}, {0xCA, 'E', M_CIRC}, {0xCB, 'E', M_DIAER},
+  {0xCC, 'I', M_GRAVE}, {0xCD, 'I', M_ACUTE}, {0xCE, 'I', M_CIRC}, {0xCF, 'I', M_DIAER}, {0xD1, 'N', M_TILDE},
+  {0xD2, 'O', M_GRAVE}, {0xD3, 'O', M_ACUTE}, {0xD4, 'O', M_CIRC}, {0xD5, 'O', M_TILDE}, {0xD6, 'O', M_DIAER},
+  {0xD9, 'U', M_GRAVE}, {0xDA, 'U', M_ACUTE}, {0xDB, 'U', M_CIRC}, {0xDC, 'U', M_DIAER}, {0xDD, 'Y', M_ACUTE},
+};
+
+static const uint8_t *glyph(uint32_t ch) {
   for (size_t f = 0; f < sizeof font / sizeof *font; f++) if (font[f].ch == ch) return font[f].rows;
   return NULL;
+}
+
+static void put_dot(Cell c, int x, int y, int scale) {
+  Cell d = {c.x + x - 2, c.y + y - 2, scale + 4, scale + 4};
+  float b[] = {scale / 2.0f + 2, scale / 2.0f + 2, scale / 2.0f + 0.3f, scale / 2.0f + 0.3f, scale * 0.2f};
+  paint(d, sd_rbox, b, 0.95f, 0.95f, 0.97f, 1);
 }
 
 /* the font's dots for s, scale atlas pixels each, from (x0, y0) in c; each dot painted over its own few pixels */
 static void dots(Cell c, const char *s, int scale, int x0, int y0) {
   for (int i = 0; s[i]; i++) {
-    const uint8_t *g = glyph(s[i]);
+    const uint8_t *g = glyph((unsigned char)s[i]);
     if (!g) continue;
     for (int row = 0; row < 7; row++)
       for (int col = 0; col < 5; col++)
@@ -383,32 +387,62 @@ static void draw_pad_body(Cell c) {
   paint(c, sd_psx_line, w, 0.8f, 0.81f, 0.86f, 1);
 }
 
-static void draw_words(void) {
-  int x = 0, y = 1024;
-  snprintf(version_word, sizeof version_word, "V%s", HORIZON_VERSION);
-  for (char *p = version_word; *p; p++) *p = (char)SDL_toupper((unsigned char)*p);
-  for (size_t i = 0; i < sizeof words / sizeof *words; i++) {
-    int n = (int)strlen(words[i].s), id = words[i].id, tw = n * 6 * WORD_SCALE;
-    int w = (tw + 16 + 31) / 32 * 32;   /* the word and a margin, packed in rows */
-    if (x + w > AW) { x = 0; y += 56; }   /* a word that does not fit starts the next row */
-    if (y + 56 > THUMB_Y0) { SDL_Log("overlay: no room for the word %s", words[i].s); break; }
-    Cell c = {x, y, w, 56};
-    x += w;
-    cells[id] = c;
-    word_w[id] = (float)((n * 6 - 1) * WORD_SCALE);
-    dots(c, words[i].s, WORD_SCALE, (int)(c.w - word_w[id]) / 2, (c.h - 7 * WORD_SCALE) / 2);
-  }
-  /* then each character alone, for any text (overlay_string) */
+/* shelf packing from y = 1024, below the pictures */
+static struct { int x, y, rowh; } shelf = {0, 1024, 0};
+static Cell shelf_alloc(int w, int h) {
+  if (shelf.x + w > AW) { shelf.y += shelf.rowh; shelf.x = 0; shelf.rowh = 0; }
+  Cell c = {shelf.x, shelf.y, w, h};
+  shelf.x += w;
+  if (h > shelf.rowh) shelf.rowh = h;
+  return c;
+}
+static void shelf_newrow(void) { if (shelf.x) { shelf.y += shelf.rowh; shelf.x = 0; shelf.rowh = 0; } }
+
+static void latin_dots(Cell c, const uint8_t *rows, int row0) {   /* 5-dot rows from row index row0 (may be negative) */
+  for (int r = 0; r < 7; r++)
+    for (int col = 0; col < 5; col++)
+      if (rows[r] & (0x10 >> col)) put_dot(c, 9 + col * WORD_SCALE, 19 + (row0 + r) * WORD_SCALE, WORD_SCALE);
+}
+
+static int cjk_cmp(const void *a, const void *b) {
+  const LangGlyph *x = &lang_cjk[*(const int *)a], *y = &lang_cjk[*(const int *)b];
+  return x->cp != y->cp ? (x->cp < y->cp ? -1 : 1) : (int)x->cls - (int)y->cls;
+}
+
+static void draw_glyphs(void) {
   for (size_t f = 0; f < sizeof font / sizeof *font; f++) {
-    if (x + 48 > AW) { x = 0; y += 56; }
-    Cell c = {x, y, 48, 56};
-    x += 48;
-    glyph_cells[(unsigned char)font[f].ch] = c;
-    char one[2] = {font[f].ch, 0};
-    dots(c, one, WORD_SCALE, (c.w - 4 * 6 - 5 * WORD_SCALE + 4 * 6) / 2, (c.h - 7 * WORD_SCALE) / 2);
+    if (font[f].ch >= 256) continue;
+    Cell c = shelf_alloc(LAT_W, LAT_H);
+    latin_cells[font[f].ch] = c;
+    latin_dots(c, font[f].rows, 0);
   }
+  for (size_t f = 0; f < sizeof composed / sizeof *composed; f++) {
+    const uint8_t *base = glyph((unsigned char)composed[f].base);
+    if (!base) continue;
+    Cell c = shelf_alloc(LAT_W, LAT_H);
+    latin_cells[composed[f].cp] = c;
+    latin_dots(c, base, 0);
+    const uint8_t *m = marks[composed[f].mark];
+    latin_dots(c, (uint8_t[7]){m[0], m[1], 0, 0, 0, 0, 0}, -3);
+    latin_dots(c, (uint8_t[7]){m[2], m[3], 0, 0, 0, 0, 0}, 7);
+  }
+  shelf_newrow();
+  int n = lang_cjk_count;
+  cjk_cells = calloc((size_t)n, sizeof *cjk_cells);
+  cjk_order = malloc((size_t)n * sizeof *cjk_order);
+  for (int i = 0; cjk_cells && cjk_order && i < n; i++) {
+    cjk_order[i] = i;
+    Cell c = shelf_alloc(CJK_CELL, CJK_CELL);
+    if (c.y + c.h > THUMB_Y0) { SDL_Log("overlay: no room for the character U+%04X", (unsigned)lang_cjk[i].cp); continue; }
+    cjk_cells[i] = c;
+    for (int r = 0; r < 12; r++)
+      for (int col = 0; col < 12; col++)
+        if (lang_cjk[i].rows[r] & (0x800 >> col)) put_dot(c, 2 + col * CJK_DOT, 2 + r * CJK_DOT, CJK_DOT);
+  }
+  if (cjk_order) qsort(cjk_order, (size_t)n, sizeof *cjk_order, cjk_cmp);
+  shelf_newrow();
   /* then the controller's body */
-  pad_body = (Cell){0, y + 56, 640, 370};
+  pad_body = (Cell){0, shelf.y, 640, 370};
   if (pad_body.y + pad_body.h > THUMB_Y0) SDL_Log("overlay: no room for the controller");
   else draw_pad_body(pad_body);
   SDL_Log("overlay: atlas rows used up to %d of %d (thumbnails from %d)", pad_body.y + pad_body.h, AH, THUMB_Y0);
@@ -469,7 +503,7 @@ static void draw_atlas(void) {
   { Cell c = cells[I_MENU]; button_base(c);
     for (int i = 0; i < 3; i++) { float s[] = {44, 46 + i * 18.0f, 84, 46 + i * 18.0f, 7}; paint(c, sd_seg, s, 0.92f, 0.92f, 0.95f, 0.95f); } }
   draw_menu_pictures();
-  draw_words();
+  draw_glyphs();
 }
 
 /* ---- setup ---- */
@@ -545,27 +579,45 @@ static float dpad_x, dpad_y, dpad_r, unit;
 
 int overlay_touch_size = 100, overlay_touch_alpha = 75;
 
+/* the layout the player chose (EDIT LAYOUT): for each shape of window (landscape, portrait) and each control (0..9 the
+ * buttons in controls[] order, 10 the D-pad) where it sits (a fraction of the window, once moved), its own size
+ * (a multiplier; 0 is 1). BUTTON SIZE scales every size and moves nothing. */
+#define NITEMS 11
+typedef struct { bool set; float x, y, scale; } Item;
+static Item items[2][NITEMS];
+bool overlay_edit, overlay_edit_ended;
+static int sel = -1;
+static float item_scale(const Item *it) { return it->scale > 0 ? it->scale : 1; }
+
 static void layout(int ww, int wh) {
-  float s = (float)wh, W = (float)ww;
-  if (W < s) s = W;      /* (a portrait window: size by the narrower side) */
-  unit = s;
-  s *= overlay_touch_size / 100.0f;   /* the menu's button size: every control keeps its corner */
-  float b = 0.16f * s, off = 0.11f * s, fx = W - 0.21f * s, fy = wh - 0.30f * s;
-  dpad_x = 0.21f * s; dpad_y = fy; dpad_r = 0.17f * s;
-  float pw = 0.19f * s, ph = 0.08f * s;
+  float s0 = (float)wh, W = (float)ww;
+  if (W < s0) s0 = W;      /* (a portrait window: size by the narrower side) */
+  unit = s0;
+  float s = s0 * overlay_touch_size / 100.0f;   /* sizes follow BUTTON SIZE; the corners they sit in do not move */
+  float b = 0.16f * s, off = 0.11f * s, fx = W - 0.21f * s0, fy = wh - 0.30f * s0;
+  dpad_x = 0.21f * s0; dpad_y = fy; dpad_r = 0.17f * s;
+  float pw = 0.19f * s, ph = 0.08f * s, row2 = 0.04f * s0 + ph + 0.02f * s0;
   Control c[] = {
     {I_TRI, RETRO_DEVICE_ID_JOYPAD_X, fx, fy - off, b, b}, {I_CROSS, RETRO_DEVICE_ID_JOYPAD_B, fx, fy + off, b, b},
     {I_SQUARE, RETRO_DEVICE_ID_JOYPAD_Y, fx - off, fy, b, b}, {I_CIRCLE, RETRO_DEVICE_ID_JOYPAD_A, fx + off, fy, b, b},
-    {I_L2, RETRO_DEVICE_ID_JOYPAD_L2, 0.03f * s + pw / 2, 0.04f * s + ph / 2, pw, ph},
-    {I_L1, RETRO_DEVICE_ID_JOYPAD_L, 0.03f * s + pw / 2, 0.14f * s + ph / 2, pw, ph},
-    {I_R2, RETRO_DEVICE_ID_JOYPAD_R2, W - 0.03f * s - pw / 2, 0.04f * s + ph / 2, pw, ph},
-    {I_R1, RETRO_DEVICE_ID_JOYPAD_R, W - 0.03f * s - pw / 2, 0.14f * s + ph / 2, pw, ph},
-    {I_SELECT, RETRO_DEVICE_ID_JOYPAD_SELECT, W / 2 - 0.12f * s, wh - 0.06f * s, pw * 0.85f, ph * 0.85f},
-    {I_START, RETRO_DEVICE_ID_JOYPAD_START, W / 2 + 0.12f * s, wh - 0.06f * s, pw * 0.85f, ph * 0.85f},
-    {I_MENU, -1, W / 2, 0.07f * s, 0.1f * s, 0.1f * s},   /* Horizon Play's menu */
+    {I_L2, RETRO_DEVICE_ID_JOYPAD_L2, 0.03f * s0 + pw / 2, 0.04f * s0 + ph / 2, pw, ph},
+    {I_L1, RETRO_DEVICE_ID_JOYPAD_L, 0.03f * s0 + pw / 2, row2 + ph / 2, pw, ph},
+    {I_R2, RETRO_DEVICE_ID_JOYPAD_R2, W - 0.03f * s0 - pw / 2, 0.04f * s0 + ph / 2, pw, ph},
+    {I_R1, RETRO_DEVICE_ID_JOYPAD_R, W - 0.03f * s0 - pw / 2, row2 + ph / 2, pw, ph},
+    {I_SELECT, RETRO_DEVICE_ID_JOYPAD_SELECT, W / 2 - 0.12f * s0, wh - 0.06f * s0, pw * 0.85f, ph * 0.85f},
+    {I_START, RETRO_DEVICE_ID_JOYPAD_START, W / 2 + 0.12f * s0, wh - 0.06f * s0, pw * 0.85f, ph * 0.85f},
+    {I_MENU, -1, W / 2, 0.07f * s0, 0.1f * s, 0.1f * s},   /* Horizon Play's menu: always last, never moved */
   };
   ncontrols = (int)(sizeof c / sizeof *c);
   memcpy(controls, c, sizeof c);
+  Item *it = items[ww < wh];
+  for (int i = 0; i < NITEMS - 1; i++) {
+    float k = item_scale(&it[i]);
+    controls[i].w *= k; controls[i].h *= k;
+    if (it[i].set) { controls[i].x = it[i].x * ww; controls[i].y = it[i].y * wh; }
+  }
+  dpad_r *= item_scale(&it[10]);
+  if (it[10].set) { dpad_x = it[10].x * ww; dpad_y = it[10].y * wh; }
 }
 
 static uint16_t bits_at(float x, float y) {
@@ -605,6 +657,120 @@ static float mouse_shown(void) {
   return idle >= MOUSE_SHOW_MS + MOUSE_FADE_MS ? 0 : 1 - (float)(idle - MOUSE_SHOW_MS) / MOUSE_FADE_MS;
 }
 
+/* ---- EDIT LAYOUT: drag a control to move it; the buttons in the middle change the chosen one ---- */
+enum { TB_SMALLER, TB_BIGGER, TB_SPLIT, TB_RESET, TB_DONE, TB_COUNT };
+/* controls that move and grow together until SPLIT: the four face buttons, L2 and L1, R2 and R1 */
+#define NGROUPS 3
+static const int group_first[NGROUPS] = {0, 4, 6}, group_len[NGROUPS] = {4, 2, 2};
+static bool split[2][NGROUPS];
+static int group_of(int i) { for (int g = 0; g < NGROUPS; g++) if (i >= group_first[g] && i < group_first[g] + group_len[g]) return g; return -1; }
+/* the controls an edit of i reaches: its whole group, or only itself (a split group, or one with no group) */
+static int members(int i, int o, int out[4]) {
+  int g = group_of(i);
+  if (g < 0 || split[o][g]) { out[0] = i; return 1; }
+  for (int k = 0; k < group_len[g]; k++) out[k] = group_first[g] + k;
+  return group_len[g];
+}
+static bool dragging;
+static SDL_FingerID drag_id;
+static float drag_dx, drag_dy;
+
+static void toolbar_box(int k, int ww, int wh, float *cx, float *cy, float *w, float *h) {
+  *cx = ww / 2.0f + (k - (TB_COUNT - 1) / 2.0f) * 0.175f * unit; *cy = wh * 0.52f; *w = 0.16f * unit; *h = 0.12f * unit;
+}
+
+static void item_box(int i, float *x, float *y, float *w, float *h) {   /* item i's centre and size now */
+  if (i < NITEMS - 1) { *x = controls[i].x; *y = controls[i].y; *w = controls[i].w; *h = controls[i].h; }
+  else { *x = dpad_x; *y = dpad_y; *w = *h = dpad_r * 2; }
+}
+
+/* the control's place is kept from now on (a size change would otherwise move a default place) */
+static void pin(int i, int ww, int wh) {
+  float x, y, w, h; item_box(i, &x, &y, &w, &h);
+  Item *it = &items[ww < wh][i];
+  it->set = true; it->x = x / ww; it->y = y / wh;
+}
+
+void overlay_edit_start(void) {
+  overlay_edit = true; overlay_edit_ended = false; sel = -1; dragging = false;
+  memset(fingers, 0, sizeof fingers);
+}
+void overlay_edit_stop(void) {
+  if (!overlay_edit) return;
+  overlay_edit = false; overlay_edit_ended = true; dragging = false;
+}
+
+static void edit_event(const SDL_Event *e, int ww, int wh) {
+  float x = e->tfinger.x * ww, y = e->tfinger.y * wh;
+  layout(ww, wh);
+  Item *its = items[ww < wh];
+  if (e->type == SDL_FINGERDOWN) {
+    for (int k = 0; k < TB_COUNT; k++) {
+      float cx, cy, w, h; toolbar_box(k, ww, wh, &cx, &cy, &w, &h);
+      if (fabsf(x - cx) > w / 2 || fabsf(y - cy) > h / 2) continue;
+      int o = ww < wh, m[4], n = sel >= 0 ? members(sel, o, m) : 0;
+      if (k == TB_DONE) overlay_edit_stop();
+      else if (k == TB_RESET) { memset(its, 0, sizeof items[0]); memset(split[o], 0, sizeof split[o]); sel = -1; }
+      else if (sel >= 0 && k == TB_SPLIT) { int g = group_of(sel); if (g >= 0) split[o][g] = !split[o][g]; }
+      else if (sel >= 0 && k <= TB_BIGGER) {   /* smaller, bigger: a group grows around its middle, spacing included */
+        float f0 = item_scale(&its[sel]), f1 = fminf(2.0f, fmaxf(0.5f, f0 + (k == TB_BIGGER ? 0.1f : -0.1f))), r = f1 / f0;
+        float mx = 0, my = 0, bx[4], by[4], bw, bh;
+        for (int j = 0; j < n; j++) { item_box(m[j], &bx[j], &by[j], &bw, &bh); mx += bx[j] / n; my += by[j] / n; }
+        for (int j = 0; j < n; j++) {
+          its[m[j]].set = true; its[m[j]].x = (mx + (bx[j] - mx) * r) / ww; its[m[j]].y = (my + (by[j] - my) * r) / wh;
+          its[m[j]].scale = fminf(2.0f, fmaxf(0.5f, item_scale(&its[m[j]]) * r));
+        }
+      }
+      return;
+    }
+    int best = -1; float best_d = 1e9f;   /* the control whose centre is nearest, among those the finger is on */
+    for (int i = 0; i < NITEMS; i++) {
+      float cx, cy, w, h; item_box(i, &cx, &cy, &w, &h);
+      float m = 0.02f * unit;
+      if (fabsf(x - cx) > w / 2 + m || fabsf(y - cy) > h / 2 + m) continue;
+      float d = hypotf(x - cx, y - cy);
+      if (d < best_d) { best = i; best_d = d; }
+    }
+    sel = best;
+    if (best >= 0) {
+      float cx, cy, w, h; item_box(best, &cx, &cy, &w, &h);
+      dragging = true; drag_id = e->tfinger.fingerId; drag_dx = cx - x; drag_dy = cy - y;
+    }
+  } else if (e->type == SDL_FINGERMOTION && dragging && e->tfinger.fingerId == drag_id && sel >= 0) {
+    int m[4], n = members(sel, ww < wh, m);
+    float cx, cy, w, h; item_box(sel, &cx, &cy, &w, &h);
+    float dx = x + drag_dx - cx, dy = y + drag_dy - cy, lx = -1e9f, hx = 1e9f, ly = -1e9f, hy = 1e9f;
+    for (int j = 0; j < n; j++) {   /* the whole group stays inside the window */
+      float bx, by, bw, bh; item_box(m[j], &bx, &by, &bw, &bh);
+      lx = fmaxf(lx, bw / 2 - bx); hx = fminf(hx, ww - bw / 2 - bx); ly = fmaxf(ly, bh / 2 - by); hy = fminf(hy, wh - bh / 2 - by);
+    }
+    dx = lx <= hx ? fminf(fmaxf(dx, lx), hx) : 0; dy = ly <= hy ? fminf(fmaxf(dy, ly), hy) : 0;
+    for (int j = 0; j < n; j++) {
+      float bx, by, bw, bh; item_box(m[j], &bx, &by, &bw, &bh);
+      its[m[j]].set = true; its[m[j]].x = (bx + dx) / ww; its[m[j]].y = (by + dy) / wh;
+    }
+  } else if (e->type == SDL_FINGERUP && e->tfinger.fingerId == drag_id) dragging = false;
+}
+
+/* settings.txt: one line for each control that was changed */
+void overlay_layout_save(FILE *f) {
+  for (int o = 0; o < 2; o++)
+    for (int i = 0; i < NITEMS; i++) {
+      const Item *it = &items[o][i];
+      if (!it->set && it->scale <= 0) continue;
+      fprintf(f, "touch_item %d %d %d %.4f %.4f %.3f\n", o, i, it->set, it->x, it->y, item_scale(it));
+    }
+  for (int o = 0; o < 2; o++)
+    for (int g = 0; g < NGROUPS; g++) if (split[o][g]) fprintf(f, "touch_split %d %d\n", o, g);
+}
+void overlay_layout_load(const char *line) {
+  int o, i, set; float x, y, k;
+  if (sscanf(line, "touch_split %d %d", &o, &i) == 2) { if (o >= 0 && o <= 1 && i >= 0 && i < NGROUPS) split[o][i] = true; return; }
+  if (sscanf(line, "touch_item %d %d %d %f %f %f", &o, &i, &set, &x, &y, &k) != 6) return;
+  if (o < 0 || o > 1 || i < 0 || i >= NITEMS || x < 0 || x > 1 || y < 0 || y > 1 || k < 0.5f || k > 2.0f) return;
+  items[o][i] = (Item){set != 0, x, y, k};
+}
+
 #define MOUSE_FINGER ((SDL_FingerID)-0x4d4f5553)   /* the left mouse button, played as one more finger */
 
 void overlay_event(const SDL_Event *e, int ww, int wh) {
@@ -631,6 +797,7 @@ void overlay_event(const SDL_Event *e, int ww, int wh) {
   case SDL_FINGERDOWN: case SDL_FINGERMOTION: case SDL_FINGERUP: {
     /* a Mac trackpad's fingers are where they sit on the trackpad, not on the screen: its clicks come as the mouse */
     if (e != &as_touch && SDL_GetTouchDeviceType(e->tfinger.touchId) == SDL_TOUCH_DEVICE_INDIRECT_RELATIVE) break;
+    if (overlay_edit) { edit_event(e, ww, wh); break; }
     if (!menu_open && remap_step < 0) touch_shown = true;
     int free_slot = -1, slot = -1;
     for (int i = 0; i < 10; i++) {
@@ -679,15 +846,12 @@ uint16_t overlay_touch_bits(int ww, int wh) {
 }
 
 /* ---- drawing ---- */
-#define MAX_QUADS 1200
+#define MAX_QUADS 4000
 static float verts[MAX_QUADS * 6 * 8];
 static int nverts, cur_w = 1, cur_h = 1;
 
-static void quad(int icon, float cx, float cy, float w, float h, float bright, float alpha, int ww, int wh) {
+static void quad_cell(Cell c, float cx, float cy, float w, float h, float bright, float alpha, int ww, int wh) {
   if (nverts + 6 > MAX_QUADS * 6) return;
-  /* past the pictures and words: a character alone (I_COUNT + its code), or the controller's body */
-  Cell c = icon >= I_THUMB0 ? thumb_cells[(icon - I_THUMB0) % OVERLAY_THUMBS] : icon == I_PAD_BODY ? pad_body
-           : icon >= I_COUNT ? glyph_cells[(icon - I_COUNT) & 127] : cells[icon];
   if (c.w <= 0) return;
   float x0 = (cx - w / 2) / ww * 2 - 1, x1 = (cx + w / 2) / ww * 2 - 1;
   float y0 = 1 - (cy - h / 2) / wh * 2, y1 = 1 - (cy + h / 2) / wh * 2;
@@ -698,6 +862,12 @@ static void quad(int icon, float cx, float cy, float w, float h, float bright, f
     float *v = verts + nverts++ * 8;
     v[0] = q[i][0]; v[1] = q[i][1]; v[2] = q[i][2]; v[3] = q[i][3]; v[4] = k; v[5] = k; v[6] = k; v[7] = alpha;
   }
+}
+
+static void quad(int icon, float cx, float cy, float w, float h, float bright, float alpha, int ww, int wh) {
+  /* past the pictures: the controller's body or a thumbnail */
+  Cell c = icon >= I_THUMB0 ? thumb_cells[(icon - I_THUMB0) % OVERLAY_THUMBS] : icon == I_PAD_BODY ? pad_body : cells[icon];
+  quad_cell(c, cx, cy, w, h, bright, alpha, ww, wh);
 }
 
 static void flush(int ww, int wh) {
@@ -788,35 +958,216 @@ void overlay_quad(int icon, float cx, float cy, float w, float h, float bright, 
   quad(icon, cx, cy, w, h, bright, alpha, cur_w, cur_h);
 }
 
-float overlay_text_width(int word, float glyph_h) {
-  return word >= T_RESUME && word < I_COUNT ? word_w[word] * glyph_h / (7 * WORD_SCALE) : 0;
-}
+/* ---- text: UTF-8 in any of the ten languages ----
+ * A Latin character is 5 x 7 dots, advancing 6; a Japanese or Chinese one 12 x 12 dots, em 1.25 and advance 1.3 letter
+ * heights (glyph_h is the Latin letters' height). Lower case is shown as capitals. A text too wide for its room is
+ * narrowed down to 0.75, then wrapped into two or three lines, narrowed only as far as needed. */
+#define RUN_MAX 256
+typedef struct { Cell c[RUN_MAX]; uint32_t cp[RUN_MAX]; uint8_t wide[RUN_MAX]; int n; } Run;
+#define CJK_EM 1.25f
+#define CJK_ADV 1.3f
 
-void overlay_text(int word, float cx, float cy, float glyph_h, float max_w, float bright, float alpha) {
-  if (word < T_RESUME || word >= I_COUNT || !word_w[word]) return;
-  float k = glyph_h / (7 * WORD_SCALE);
-  if (word_w[word] * k > max_w) k = max_w / word_w[word];
-  quad(word, cx, cy, cells[word].w * k, cells[word].h * k, bright, alpha, cur_w, cur_h);
-}
-
-float overlay_string_width(const char *str, float glyph_h) {
-  int n = (int)strlen(str);
-  return n ? (n * 6 - 1) * glyph_h / 7 : 0;
-}
-
-void overlay_string(const char *str, float cx, float cy, float glyph_h, float max_w, float bright, float alpha) {
-  float tw = overlay_string_width(str, glyph_h);
-  if (tw > max_w && tw > 0) { glyph_h *= max_w / tw; tw = max_w; }
-  float k = glyph_h / (7 * WORD_SCALE), adv = glyph_h * 6 / 7, x = cx - tw / 2 + 5 * glyph_h / 14;
-  for (int i = 0; str[i]; i++, x += adv) {
-    unsigned char ch = (unsigned char)str[i];
-    if (ch >= 128 || !glyph_cells[ch].w) {
-      if (ch == ' ' || !glyph_cells['?'].w) continue;
-      ch = '?';
-    }
-    Cell c = glyph_cells[ch];
-    quad(I_COUNT + ch, x, cy, c.w * k, c.h * k, bright, alpha, cur_w, cur_h);
+static const LangGlyph *cjk_find(uint32_t cp, int want, int *index) {
+  int lo = 0, hi = lang_cjk_count;
+  if (!cjk_order) return NULL;
+  while (lo < hi) { int mid = (lo + hi) / 2; if (lang_cjk[cjk_order[mid]].cp < cp) lo = mid + 1; else hi = mid; }
+  const LangGlyph *any = NULL;
+  for (int i = lo; i < lang_cjk_count && lang_cjk[cjk_order[i]].cp == cp; i++) {
+    const LangGlyph *l = &lang_cjk[cjk_order[i]];
+    if (l->cls & want) { *index = cjk_order[i]; return l; }
+    if (!any) { any = l; *index = cjk_order[i]; }
   }
+  return any;
+}
+
+static bool run_glyph(Run *r, uint32_t cp, int want) {
+  if (r->n >= RUN_MAX) return false;
+  Cell c = {0, 0, 0, 0};
+  bool wide = false;
+  if (cp == ' ') { /* advance only */ }
+  else if (cp < 256 && latin_cells[cp].w) c = latin_cells[cp];
+  else if (cp > 0x24F) {
+    int idx = 0;
+    if (cjk_find(cp, want, &idx) && cjk_cells[idx].w) { c = cjk_cells[idx]; wide = true; }
+    else c = latin_cells['?'];
+  } else c = latin_cells['?'];
+  r->c[r->n] = c; r->cp[r->n] = cp; r->wide[r->n] = wide; r->n++;
+  return true;
+}
+
+static void run_make(Run *r, const char *s, int want) {
+  r->n = 0;
+  while (*s) {
+    uint32_t cp = lang_utf8_next(&s);
+    if (cp == 0xFFFD || cp == '\n' || cp == '\t') cp = cp == 0xFFFD ? '?' : ' ';
+    if (cp == 0x2019) cp = '\'';
+    if (!run_glyph(r, lang_upper(cp), want)) break;
+  }
+}
+
+static float run_adv(const Run *r, int i, float gh) { return r->wide[i] ? CJK_ADV * gh : gh * 6 / 7; }
+
+static float run_width(const Run *r, int a, int b, float gh) {   /* characters a..b-1 on one line */
+  float w = 0;
+  for (int i = a; i < b; i++) w += run_adv(r, i, gh);
+  if (b > a) w -= r->wide[b - 1] ? (CJK_ADV - CJK_EM) * gh : gh / 7;
+  return w;
+}
+
+static int want_for(int key) {
+  return key == T_LN_JA ? 1 : key == T_LN_ZH ? 2 : lang_current == LANG_ZH ? 2 : 1;
+}
+
+/* a line may break before character i: after a space, or between two wide characters (not before closing punctuation) */
+static bool can_break(const Run *r, int i) {
+  if (i <= 0 || i >= r->n) return false;
+  if (r->cp[i - 1] == ' ') return true;
+  if (r->cp[i - 1] == '-' && i >= 2 && r->cp[i - 2] != ' ' && r->cp[i] != ' ') return true;   /* AUTO-PAUSE: after the hyphen */
+  if (r->wide[i] && r->wide[i - 1]) {
+    uint32_t c = r->cp[i], p = r->cp[i - 1];
+    switch (c) {
+    case 0x3001: case 0x3002: case 0xFF0C: case 0xFF01: case 0xFF1F: case 0x300D: case 0xFF09: case 0x30FC: case 0x30FB:
+    case 0xFF1A: case 0xFF1B: return false;
+    }
+    return p != 0x300C && p != 0xFF08;
+  }
+  return false;
+}
+
+/* greedy lines of at most max_w at letter height gh: line starts into starts[0..], returns the number of lines
+ * (maxlines + 1 when the text needs more) and the widest line */
+static int wrap_lines(const Run *r, float gh, float max_w, int *starts, int maxlines, float *widest) {
+  int nl = 0, a = 0;
+  *widest = 0;
+  while (a < r->n) {
+    while (a < r->n && r->cp[a] == ' ' && nl > 0) a++;   /* no space opens a wrapped line */
+    if (a >= r->n) break;
+    if (nl >= maxlines) return maxlines + 1;
+    starts[nl++] = a;
+    int b, best = -1;
+    for (b = a + 1; b <= r->n; b++) {
+      int e = b;
+      while (e > a && r->cp[e - 1] == ' ') e--;
+      if (e > a && run_width(r, a, e, gh) > max_w) break;   /* a..b no longer fits */
+      if (b == r->n || can_break(r, b)) best = b;
+    }
+    int end = best;
+    if (end <= a) {   /* no place to break that fits: the whole word on its own line (it is narrowed afterwards) */
+      end = a + 1;
+      while (end < r->n && !can_break(r, end)) end++;
+    }
+    int e = end;
+    while (e > a && r->cp[e - 1] == ' ') e--;
+    if (run_width(r, a, e, gh) > *widest) *widest = run_width(r, a, e, gh);
+    a = end;
+  }
+  return nl;
+}
+
+static void run_line(const Run *r, int a, int b, float cx, float cy, float gh, float bright, float alpha) {
+  float tw = run_width(r, a, b, gh), x = cx - tw / 2;
+  for (int i = a; i < b; i++) {
+    float adv = run_adv(r, i, gh);
+    if (r->c[i].w > 0) {
+      if (r->wide[i]) {
+        float k = CJK_EM * gh / (12 * CJK_DOT);
+        quad_cell(r->c[i], x + CJK_EM * gh / 2, cy, r->c[i].w * k, r->c[i].h * k, bright, alpha, cur_w, cur_h);
+      } else {
+        float k = gh / (7.0f * WORD_SCALE);
+        quad_cell(r->c[i], x + 2.5f * gh / 7, cy, r->c[i].w * k, r->c[i].h * k, bright, alpha, cur_w, cur_h);
+      }
+    }
+    x += adv;
+  }
+}
+
+/* is there any place to break a line? (a single word is narrowed instead) */
+static bool run_can_wrap(const Run *r) {
+  for (int i = 1; i < r->n; i++) if (can_break(r, i)) return true;
+  return false;
+}
+
+static float text_width(const char *s, float gh, int want) {
+  Run *r = malloc(sizeof *r);
+  if (!r) return 0;
+  run_make(r, s, want);
+  float w = run_width(r, 0, r->n, gh);
+  free(r);
+  return w;
+}
+
+static bool one_line;   /* overlay_word: never wrap, only narrow */
+static void text_draw(const char *s, float cx, float cy, float gh, float max_w, float bright, float alpha, int want) {
+  Run *r = malloc(sizeof *r);
+  if (!r) return;
+  run_make(r, s, want);
+  float w = run_width(r, 0, r->n, gh);
+  if (r->n && w > 0) {
+    if (w <= max_w) run_line(r, 0, r->n, cx, cy, gh, bright, alpha);
+    else if (max_w / w >= 0.75f || one_line || !run_can_wrap(r)) run_line(r, 0, r->n, cx, cy, gh * max_w / w, bright, alpha);
+    else {
+      int starts[4];
+      bool done = false;
+      float scale[2] = {0.8f, 0.7f};
+      for (int nl = 2; nl <= 3 && !done; nl++) {
+        float g2 = gh * scale[nl - 2], widest;
+        int got = wrap_lines(r, g2, max_w, starts, nl, &widest);
+        if (got > nl || widest > max_w * 1.001f) continue;
+        for (int j = 0; j < got; j++)
+          run_line(r, starts[j], j + 1 < got ? starts[j + 1] : r->n, cx, cy + (j - (got - 1) / 2.0f) * g2 * 1.55f, g2, bright, alpha);
+        done = true;
+      }
+      if (!done) {   /* even three lines at 0.7: narrow them to fit */
+        float g2 = gh * 0.7f, widest;
+        int got = wrap_lines(r, g2, max_w, starts, 3, &widest);
+        for (int pass = 0; pass < 4 && got > 3; pass++) { g2 *= 0.85f; got = wrap_lines(r, g2, max_w, starts, 3, &widest); }
+        if (got > 3) got = 3;
+        if (widest > max_w && widest > 0) g2 *= max_w / widest;
+        for (int j = 0; j < got; j++)
+          run_line(r, starts[j], j + 1 < got ? starts[j + 1] : r->n, cx, cy + (j - (got - 1) / 2.0f) * g2 * 1.55f, g2, bright, alpha);
+      }
+    }
+  }
+  free(r);
+}
+
+/* a text of the language in use (a lang.h key), its letters glyph_h pixels high, centred at (cx, cy) */
+float overlay_text_width(int key, float glyph_h) { return text_width(tr(key), glyph_h, want_for(key)); }
+void overlay_text(int key, float cx, float cy, float glyph_h, float max_w, float bright, float alpha) {
+  text_draw(tr(key), cx, cy, glyph_h, max_w, bright, alpha, want_for(key));
+}
+/* a word as a card's picture: one line, narrowed to fit */
+void overlay_word(int key, float cx, float cy, float glyph_h, float max_w, float bright, float alpha) {
+  one_line = true;
+  overlay_text(key, cx, cy, glyph_h, max_w, bright, alpha);
+  one_line = false;
+}
+/* can this text break into lines (a space, or Japanese and Chinese characters)? A single word can only be narrowed. */
+bool overlay_can_wrap(int key) {
+  Run *r = malloc(sizeof *r);
+  if (!r) return false;
+  run_make(r, tr(key), want_for(key));
+  bool can = run_can_wrap(r);
+  free(r);
+  return can;
+}
+float overlay_string_width(const char *str, float glyph_h) { return text_width(str, glyph_h, want_for(-1)); }
+void overlay_string(const char *str, float cx, float cy, float glyph_h, float max_w, float bright, float alpha) {
+  text_draw(str, cx, cy, glyph_h, max_w, bright, alpha, want_for(-1));
+}
+/* does the font have every character of s (the self test)? */
+bool overlay_has_glyphs(const char *s, int key) {
+  int want = want_for(key);
+  if (!latin_cells['?'].w) return false;
+  while (*s) {
+    uint32_t cp = lang_upper(lang_utf8_next(&s));
+    if (cp == ' ' || cp == '\n') continue;
+    if (cp == 0x2019) cp = '\'';
+    if (cp < 256) { if (!latin_cells[cp].w) return false; }
+    else if (cp > 0x24F) { int idx; if (!cjk_find(cp, want, &idx) || !cjk_cells[idx].w || !((lang_cjk[idx].cls & want))) return false; }
+    else return false;
+  }
+  return true;
 }
 
 /* ---- the PlayStation controller picture ----
@@ -917,15 +1268,13 @@ Uint32 overlay_note_until;
 /* the frame rate, small, in the top left corner: "60 FPS" */
 static void draw_fps(int ww, int wh) {
   if (overlay_fps < 0) return;
-  char num[8];
-  int n = snprintf(num, sizeof num, "%d", overlay_fps > 999 ? 999 : overlay_fps);
+  char buf[32];
+  snprintf(buf, sizeof buf, "%d %s", overlay_fps > 999 ? 999 : overlay_fps, tr(T_FPS));
   float gh = (ww < wh ? ww : wh) * 0.022f;
   if (gh < 8) gh = 8;
-  float adv = gh * 6 / 7, pad = gh * 0.5f, x = pad * 1.5f, y = pad * 1.5f + gh / 2;
-  float tw = (n + 4) * adv - adv / 6;   /* the digits, a space and FPS */
+  float pad = gh * 0.5f, x = pad * 1.5f, y = pad * 1.5f + gh / 2, tw = overlay_string_width(buf, gh);
   quad(I_WHITE, x + tw / 2, y, tw + pad * 2, gh + pad * 1.4f, 0, 0.45f, ww, wh);   /* a dark backing */
-  for (int i = 0; i < n; i++) overlay_text(T_D0 + num[i] - '0', x + i * adv + adv / 2 - adv / 12, y, gh, adv * 2, 1, 0.95f);
-  overlay_text(T_FPS, x + (n + 1) * adv + overlay_text_width(T_FPS, gh) / 2, y, gh, adv * 4, 1, 0.95f);
+  overlay_string(buf, x + tw / 2, y, gh, tw * 1.01f, 1, 0.95f);
 }
 
 static char new_version[16];   /* "V0.0.11" */
@@ -940,19 +1289,11 @@ void overlay_set_new_version(const char *tag) {
 /* "NEW VERSION V0.0.11 AT DW1HORIZON.COM", centred on (cx, cy), on a dark backing */
 void overlay_draw_new_version(float cx, float cy, float gh, float alpha) {
   if (!new_version[0]) return;
-  float adv = gh * 6 / 7, n = (float)strlen(new_version);
-  float w1 = overlay_text_width(T_NEW_VERSION, gh), w3 = overlay_text_width(T_AT_SITE, gh);
-  float tw = w1 + adv + n * adv - adv / 6 + adv + w3, x = cx - tw / 2, pad = gh * 0.5f;
+  char line[160];
+  snprintf(line, sizeof line, tr(T_NEW_VERSION_LINE), new_version);
+  float tw = overlay_string_width(line, gh), pad = gh * 0.5f;
   quad(I_WHITE, cx, cy, tw + pad * 2, gh + pad * 1.4f, 0, 0.55f * alpha, cur_w, cur_h);
-  overlay_text(T_NEW_VERSION, x + w1 / 2, cy, gh, w1 * 1.01f, 1.2f, alpha);
-  x += w1 + adv;
-  for (int i = 0; new_version[i]; i++) {
-    char ch = new_version[i];
-    int word = ch == '.' ? T_DOT : ch == 'V' ? T_V : T_D0 + ch - '0';
-    overlay_text(word, x + i * adv + adv / 2 - adv / 12, cy, gh, adv * 2, 1.2f, alpha);
-  }
-  x += n * adv - adv / 6 + adv;
-  overlay_text(T_AT_SITE, x + w3 / 2, cy, gh, w3 * 1.01f, 1, alpha);
+  overlay_string(line, cx, cy, gh, tw * 1.01f, 1.2f, alpha);
 }
 
 void overlay_draw(int ww, int wh) {
@@ -960,13 +1301,21 @@ void overlay_draw(int ww, int wh) {
   cur_w = ww; cur_h = wh;
   if (remap_step >= 0) draw_setup(ww, wh);
   else if (menu_open) menu_draw(ww, wh);
-  else if (touch_shown) {
+  else if (touch_shown || overlay_edit) {
     layout(ww, wh);
-    const float a = overlay_touch_alpha / 100.0f;
-    uint16_t on = touch_now;
+    if (overlay_edit) quad(I_WHITE, ww / 2.0f, wh / 2.0f, (float)ww, (float)wh, 0, 0.4f, ww, wh);
+    const float a = overlay_edit ? fmaxf(overlay_touch_alpha / 100.0f, 0.8f) : overlay_touch_alpha / 100.0f;
+    uint16_t on = overlay_edit ? 0 : touch_now;
     float d = dpad_r * 2;
     static const int dirs[4] = {RETRO_DEVICE_ID_JOYPAD_RIGHT, RETRO_DEVICE_ID_JOYPAD_DOWN, RETRO_DEVICE_ID_JOYPAD_LEFT,
                                 RETRO_DEVICE_ID_JOYPAD_UP};
+    if (overlay_edit && sel >= 0) {   /* the chosen control: a glow behind it */
+      int m[4], n = members(sel, ww < wh, m);
+      for (int j = 0; j < n; j++) {
+        float x, y, w, h; item_box(m[j], &x, &y, &w, &h);
+        quad(I_GLOW, x, y, w * 1.7f, h * 1.7f, 1, 0.7f, ww, wh);
+      }
+    }
     for (int k = 0; k < 4; k++)   /* a lit dot on a pressed arm */
       if (on & (1u << dirs[k])) {
         float ang = k * 1.5707963f;
@@ -979,23 +1328,39 @@ void overlay_draw(int ww, int wh) {
       float grow = pressed ? 0.92f : 1;
       quad(c->icon, c->x, c->y, c->w * grow, c->h * grow, pressed ? 1.6f : 1, pressed ? 1 : a, ww, wh);
     }
+    if (overlay_edit) {
+      float x0, y0, w0, h0;
+      toolbar_box(TB_BIGGER, ww, wh, &x0, &y0, &w0, &h0);
+      overlay_text(T_EDIT_HINT, ww / 2.0f, y0 - 0.13f * unit, 0.03f * unit, ww * 0.9f, 1.1f, 1);
+      for (int k = 0; k < TB_COUNT; k++) {
+        float cx, cy, w, h; toolbar_box(k, ww, wh, &cx, &cy, &w, &h);
+        bool off = (sel < 0 && k <= TB_SPLIT) || (k == TB_SPLIT && group_of(sel) < 0);
+        quad(I_PANEL, cx, cy, w, h, 1, off ? 0.35f : 0.9f, ww, wh);
+        float al = off ? 0.4f : 1;
+        if (k == TB_SMALLER) overlay_string("-", cx, cy, 0.06f * unit, w, 1.2f, al);
+        else if (k == TB_BIGGER) overlay_string("+", cx, cy, 0.06f * unit, w, 1.2f, al);
+        else overlay_text(k == TB_SPLIT ? (sel >= 0 && group_of(sel) >= 0 && split[ww < wh][group_of(sel)] ? T_JOIN : T_SPLIT)
+                          : k == TB_RESET ? T_RESET : T_DONE,
+                          cx, cy, 0.03f * unit, w * 0.92f, 1.1f, al);
+      }
+    }
   }
   float shown = mouse_shown();
-  if (remap_step < 0 && !menu_open && !touch_shown && shown > 0) {   /* the menu button alone, where the touch pad has it */
+  if (remap_step < 0 && !menu_open && !overlay_edit && !touch_shown && shown > 0) {   /* the menu button alone, where the touch pad has it */
     layout(ww, wh);
     Control *m = &controls[ncontrols - 1];
     quad(m->icon, m->x, m->y, m->w, m->h, 1, overlay_touch_alpha / 100.0f * shown, ww, wh);
   }
-  if (remap_step < 0 && !menu_open) {
+  if (remap_step < 0 && !menu_open && !overlay_edit) {
     draw_fps(ww, wh);
   }
   if (overlay_paused && !menu_open) {   /* AUTO PAUSE: the picture dimmed, and the word */
     float s = (float)(ww < wh ? ww : wh);
     quad(I_WHITE, ww / 2.0f, wh / 2.0f, (float)ww, (float)wh, 0, 0.45f, ww, wh);
-    overlay_string("PAUSED", ww / 2.0f, wh / 2.0f, 0.09f * s, ww * 0.9f, 1.2f, 1);
+    overlay_text(T_PAUSED, ww / 2.0f, wh / 2.0f, 0.09f * s, ww * 0.9f, 1.2f, 1);
   }
   if (overlay_note_until && SDL_GetTicks() < overlay_note_until && !menu_open)   /* AUTO RESOLUTION: a short line */
-    overlay_string("RESOLUTION LOWERED", ww / 2.0f, wh * 0.08f, 0.035f * (float)(ww < wh ? ww : wh), ww * 0.9f, 1.1f, 1);
+    overlay_text(T_RES_LOWERED, ww / 2.0f, wh * 0.08f, 0.035f * (float)(ww < wh ? ww : wh), ww * 0.9f, 1.1f, 1);
   if (notice[0] && SDL_GetTicks() < notice_until) {   /* a message for the player: a dim band, one or two lines */
     float s = (float)(ww < wh ? ww : wh), gh = 0.035f * s, y = wh * 0.14f;
     int lines = 1; for (const char *c = notice; *c; c++) lines += *c == '\n';

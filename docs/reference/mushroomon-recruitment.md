@@ -32,7 +32,7 @@ completing the story never supplies a walking entrance to 21.
 | --- | --- |
 | `story/mods/what-the-island-forgot/arcs/residents/mushroomon.py` | Authoritative screen, coordinates, unrecruited-only presence, dialogue and battle. Previously 21; now 234. |
 | `story/mods/what-the-island-forgot/arcs/residents/README.md` | Scene inventory; corrected to 234. |
-| `story/mods/what-the-island-forgot/city/centar-clinic.py` | Recruited Mushroomon runs the medicine shop on 213. |
+| `story/mods/what-the-island-forgot/city/centar-clinic.py` | Recruited Mushroomon gives a daily mushroom gift on 213. |
 | `tools/derive/recipes/everything.json` | Includes the resident scene in the disc. |
 | `content/species/263-mushroomon.json` | Species/model and partner data; does not choose the recruitment screen. |
 | `tools/guide/recruits.json` | Previously advertised 21, “Talk and win the fight”, “Any time”. Now supplies the route and source-checked placement variants. |

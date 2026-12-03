@@ -153,10 +153,10 @@
       "story": "arcs/residents/starmon.py",
       "home": "district/container-house.py",
       "site": {
-        "screen": 233,
+        "screen": 8,
         "at": [
-          1000,
-          -1000
+          0,
+          300
         ]
       },
       "exit": [
@@ -179,7 +179,7 @@
       "species": 48,
       "name": "Leomon",
       "pool": "original",
-      "story": "arcs/residents/kiwimon.py",
+      "story": "arcs/challenges/leomon.py",
       "home": "city/birdra-transport.py",
       "site": {
         "screen": 78,

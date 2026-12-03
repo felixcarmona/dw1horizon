@@ -28,7 +28,7 @@ def dummy_archive(path, count=446):
 
 class CardContent(unittest.TestCase):
     def test_new_cards_option_translations(self):
-        for lang in ('ours', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans'):
+        for lang in ('ours', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id'):
             bank = json.loads((cards.ROOT / 'text' / lang / 'names.json').read_text())
             self.assertTrue(bank['main.MOD_OPT_STR_NEWCARDS'], lang)
         self.assertEqual(json.loads((cards.ROOT / 'text/es/names.json').read_text())[

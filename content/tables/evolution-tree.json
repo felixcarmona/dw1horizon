@@ -498,9 +498,24 @@
       "reason": "Canon main line, then family and shared specialty.",
       "chain": true
     },
-    "ChaosLord": {
+    "Chaosdramon": {
       "parents": ["Datamon", "Assaultmon"],
       "reason": "Canon main line, then family and shared specialty.",
+      "chain": true
+    },
+    "ChaosGreymon": {
+      "parents": ["SkullGreymon", "MetalGreymonVirus"],
+      "reason": "A Greymon line gone dark: SkullGreymon sheds its bones into armour, MetalGreymon (virus) hardens its core. Shares fire, dark and battle.",
+      "chain": true
+    },
+    "ChaosSeadramon": {
+      "parents": ["WaruSeadramon", "MegaSeadramon"],
+      "reason": "The Seadramon line sunk into the abyss: WaruSeadramon first, then MegaSeadramon. Shares water and ice.",
+      "chain": true
+    },
+    "ChaosPiedmon": {
+      "parents": ["Myotismon", "Phantomon", "LadyDevimon"],
+      "reason": "Dark, air and battle tricksters: the night lords that serve a clown with no master. Shares dark and air.",
       "chain": true
     },
     "Clockmon": {"parents": ["Hagurumon", "Kokuwamon"], "reason": "Canon main line, then family and shared specialty."},
@@ -746,7 +761,7 @@
     "Plesiomon",
     "Baihumon",
     "Boltmon",
-    "ChaosLord",
+    "Chaosdramon",
     "Gryphonmon",
     "Marsmon",
     "SlashAngemon",
@@ -911,7 +926,10 @@
     407,
     408,
     430,
-    461
+    461,
+    478,
+    479,
+    480
   ],
   "levels": {
     "63": "ultimate",
@@ -962,6 +980,9 @@
     "276": "mega",
     "288": "mega",
     "289": "mega",
+    "478": "mega",
+    "479": "mega",
+    "480": "mega",
     "293": "mega",
     "297": "mega",
     "300": "mega",
@@ -1001,7 +1022,7 @@
     "9": {"from": [3, 233], "to": [12, 40, 277, 104]},
     "10": {"from": [4], "to": [54, 61, 64, 112, 24]},
     "11": {"from": [], "to": [14, 120]},
-    "12": {"from": [5, 9, 47, 38, 8], "to": [373, 404, 461]},
+    "12": {"from": [5, 9, 47, 38, 8], "to": [373, 404, 461, 478]},
     "13": {"from": [48, 58, 23, 52], "to": [270, 302, 117]},
     "14": {"from": [11], "to": [181, 117]},
     "15": {"from": [], "to": [16]},
@@ -1015,7 +1036,7 @@
     "23": {"from": [57, 71], "to": [27, 13, 267]},
     "24": {"from": [10, 35, 218], "to": [271, 211, 220]},
     "25": {"from": [32, 46, 263, 273], "to": [55, 121, 123, 209]},
-    "26": {"from": [5, 6, 37, 22, 52], "to": [404, 268]},
+    "26": {"from": [5, 6, 37, 22, 52], "to": [404, 268, 478]},
     "27": {"from": [47, 19, 58, 23], "to": [270, 191]},
     "28": {"from": [], "to": [302, 237, 116]},
     "29": {"from": [], "to": [30]},
@@ -1050,12 +1071,12 @@
     "58": {"from": [46, 352], "to": [55, 27, 13]},
     "59": {"from": [460, 104, 213, 315], "to": []},
     "60": {"from": [205, 123, 209, 259], "to": []},
-    "61": {"from": [10, 35, 49, 22], "to": [211, 271, 408]},
+    "61": {"from": [10, 35, 49, 22], "to": [211, 271, 408, 479]},
     "62": {"from": [22, 227, 105], "to": [191, 258]},
     "63": {"from": [323, 48, 296], "to": [258, 276]},
     "64": {"from": [10, 254, 305], "to": []},
     "65": {"from": [42, 269], "to": []},
-    "66": {"from": [6, 107, 216, 106, 222], "to": [212, 406]},
+    "66": {"from": [6, 107, 216, 106, 222], "to": [212, 406, 480]},
     "67": {"from": [111, 183], "to": [259, 311]},
     "68": {"from": [30], "to": [92, 108, 261, 327, 330, 47]},
     "69": {"from": [235, 80, 233], "to": [88, 104, 260]},
@@ -1086,7 +1107,7 @@
     "109": {"from": [44, 475], "to": [87, 91, 110, 305]},
     "110": {"from": [109], "to": [119, 275]},
     "111": {"from": [474], "to": [187, 272, 332, 328, 67, 19]},
-    "112": {"from": [10, 238, 202, 254], "to": [408, 211]},
+    "112": {"from": [10, 238, 202, 254], "to": [408, 211, 479]},
     "113": {"from": [47, 232, 243], "to": []},
     "115": {"from": [260], "to": []},
     "116": {"from": [294, 28], "to": []},
@@ -1139,13 +1160,13 @@
     "220": {"from": [219, 24], "to": []},
     "221": {"from": [476], "to": [198, 200, 234, 222, 85]},
     "222": {"from": [221, 236], "to": [223, 66, 432]},
-    "223": {"from": [234, 295, 216, 222], "to": [245, 403]},
+    "223": {"from": [234, 295, 216, 222], "to": [245, 403, 480]},
     "224": {"from": [5, 203], "to": [373, 191]},
     "225": {"from": [184, 183], "to": [322, 321]},
     "226": {"from": [188, 234, 196, 198, 200], "to": [255, 293, 317, 333]},
     "227": {"from": [352, 351, 287], "to": [42, 62]},
     "228": {"from": [351, 235, 354], "to": [88, 277]},
-    "229": {"from": [37, 100, 242, 107], "to": [400, 406]},
+    "229": {"from": [37, 100, 242, 107], "to": [400, 406, 480]},
     "230": {"from": [209, 274, 55, 121], "to": []},
     "231": {"from": [84, 239], "to": [269, 42]},
     "232": {"from": [251, 331], "to": [113, 294]},
@@ -1280,7 +1301,10 @@
     "474": {"from": [470], "to": [111, 247, 183, 122, 331, 251]},
     "475": {"from": [471], "to": [217, 109, 239, 283, 284, 233]},
     "476": {"from": [472], "to": [221, 236, 353, 354, 351, 180]},
-    "477": {"from": [473], "to": [45, 273, 184, 263, 352, 287]}
+    "477": {"from": [473], "to": [45, 273, 184, 263, 352, 287]},
+    "478": {"from": [26, 12], "to": []},
+    "479": {"from": [112, 61], "to": []},
+    "480": {"from": [66, 229, 223], "to": []}
   },
   "specialty_updates": {
     "431": ["mech", "nature", null]
@@ -1289,6 +1313,54 @@
   "resident_target_order": [4, 46, 57],
   "resident_target_reason": "Dolphmon occupies former Champion Whamon target positions so equal requirement rows retain their baseline winning states. Selected builds remove absent imports before packing.",
   "requirement_overrides": {
+    "478": {
+      "digimon": 26,
+      "hp": -1,
+      "mp": -1,
+      "offense": 600,
+      "defense": 500,
+      "speed": -1,
+      "brain": -1,
+      "care": 10,
+      "weight": 65,
+      "discipline": -1,
+      "happiness": -1,
+      "battles": -1,
+      "techs": -1,
+      "flags": 16
+    },
+    "479": {
+      "digimon": 112,
+      "hp": -1,
+      "mp": 500,
+      "offense": -1,
+      "defense": -1,
+      "speed": -1,
+      "brain": 500,
+      "care": 10,
+      "weight": 35,
+      "discipline": -1,
+      "happiness": -1,
+      "battles": -1,
+      "techs": -1,
+      "flags": 16
+    },
+    "480": {
+      "digimon": 66,
+      "hp": -1,
+      "mp": -1,
+      "offense": -1,
+      "defense": -1,
+      "speed": 500,
+      "brain": 500,
+      "care": 10,
+      "weight": 30,
+      "discipline": -1,
+      "happiness": -1,
+      "battles": -1,
+      "techs": -1,
+      "flags": 16
+    },
     "238": {
       "digimon": -1,
       "hp": 100,
