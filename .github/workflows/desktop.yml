@@ -151,6 +151,7 @@ jobs:
           go-version-file: server/online/go.mod
           cache-dependency-path: server/online/go.sum
       - name: Online smoke (the player makes a room on the real server)
+        timeout-minutes: 10
         if: env.RELEASE_TAG == ''
         shell: bash
         run: |
@@ -364,6 +365,7 @@ jobs:
           go-version-file: server/online/go.mod
           cache-dependency-path: server/online/go.sum
       - name: Online smoke (the player makes a room on the real server)
+        timeout-minutes: 10
         if: env.RELEASE_TAG == ''
         run: |
           (cd server/online && go build -o "$RUNNER_TEMP/online-server" ./cmd/online-server)
