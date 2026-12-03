@@ -15,6 +15,14 @@
 # (0: the referee agreed with both games on every tick).
 # WIDE_B=1 runs player B in Horizon Play's wide picture (width 424, the screen numbers of the wide view); its resume
 # state must then be made with the wide picture on (STATE_B; wide states load only with it on), A stays 4:3.
+# Per build (the full-language builds differ from the everything build the defaults were measured on):
+#  - ELF_MAP: the build's SLUS_010.32.elf.map. The four pokes of the lobby warp (TAMER_SUB_STATE, TAMER_STATE, TARGET_MAP,
+#    CURRENT_EXIT) are read from it; it defaults to build/<DISC's name>/exe-*/SLUS_010.32.elf.map, and if none is found the
+#    addresses of the everything build (0x8012d8d1/2, 0x8012da72, 0x8012daa7) are used. A full-language build moves them
+#    (about -0xF90): a wrong address warps nobody and the match ends with 0 ticks, reason 2.
+#  - A_FW (default 2050; 2200 on the full-language builds): the frame A reaches the map at; B_SHIFT (0) moves B's later by
+#    the same kind of amount; WALKOFF (60) and ATKOFF (500): frames after arrival when the walk and the techniques start
+#    (push them later when the fight never begins). STATE must be made from the same DISC (see above).
 # The frame numbers below were measured on the everything disc of 2026-12-02; the pokes below are the mod executable's addresses of 2026-12-03 (they move when main's data moves: read them from build/NAME/exe-en/SLUS_010.32.elf.map) (CIRCLE confirms there: libretro 8).
 set -u
 OUT=$1 PORT=${2:-18750}
@@ -31,7 +39,15 @@ export SDL_AUDIODRIVER=dummy
 # libretro ids: CROSS 0, SQUARE 1, UP 4, DOWN 5, LEFT 6, RIGHT 7, CIRCLE 8, TRIANGLE 9
 # Into the Arena lobby (screen 208, entry 0; the mod executable's TAMER_SUB_STATE, TARGET_MAP, CURRENT_EXIT, TAMER_STATE)
 # at frame B+30, and walk into Hagurumon there (it talks on touch: its first line shows about B+620).
-lobby() { local b=$1; echo "$((b + 30)):poke:8012d8d1=00,$((b + 30)):poke:8012da72=00D0,$((b + 30)):poke:8012daa7=00,$((b + 30)):poke:8012d8d2=05"; }
+sym() { # NAME DEFAULT: the symbol's address (hex, no 0x) from ELF_MAP, else DEFAULT
+  local m=${ELF_MAP:-} a=""
+  [ -n "$m" ] || m=$(ls "${DISC%.cue}"/exe-*/SLUS_010.32.elf.map 2>/dev/null | head -1)
+  [ -f "$m" ] && a=$(awk -v n="$1" '$2==n && $1 ~ /^0x8/ {print substr($1,3); exit}' "$m")
+  echo "${a:-$2}"
+}
+S_SUB=$(sym TAMER_SUB_STATE 8012d8d1); S_MAP=$(sym TARGET_MAP 8012da72); S_EXIT=$(sym CURRENT_EXIT 8012daa7); S_TS=$(sym TAMER_STATE 8012d8d2)
+echo "pokes: sub $S_SUB map $S_MAP exit $S_EXIT state $S_TS (A_FW ${A_FW:-2050})"
+lobby() { local b=$1; echo "$((b + 30)):poke:$S_SUB=00,$((b + 30)):poke:$S_MAP=00D0,$((b + 30)):poke:$S_EXIT=00,$((b + 30)):poke:$S_TS=05"; }
 talk() { local b=$1; echo "$((b + 540)):7:7,$((b + 570)):4:80"; }
 WARP=$(lobby 0)
 TALK="$(talk 0),700:8:4"
@@ -56,10 +72,10 @@ approach() { # F
 }
 fight() { # F STEP PATTERN
   local f=$1 s=$2 p=$3 out="" k b
-  out="$((f + 60)):${FWALK1:-7}:${FWALK1N:-110},$((f + 60)):${FWALK2:-5}:${FWALK2N:-20}"
+  out="$((f + ${WALKOFF:-60})):${FWALK1:-7}:${FWALK1N:-110},$((f + ${WALKOFF:-60})):${FWALK2:-5}:${FWALK2N:-20}"
   for k in $(seq 1 6); do out="$out,$((f + 130 + 40 * k)):8:6"; done
   if [ -n "${ATTACK-1}" ]; then
-    for g in $(seq $((f + 500)) $s $((R - 400))); do
+    for g in $(seq $((f + ${ATKOFF:-500})) $s $((R - 400))); do
       k=$(( (g / s) % $(echo $p | wc -w) )); b=$(echo $p | cut -d' ' -f$((k + 1))); out="$out,$g:$b:6"
     done
   fi
@@ -104,7 +120,7 @@ for i in $(seq 0 $((${#CODE} - 1))); do
   [ $i -eq 3 ] && KB_SHOTS="$KB_SHOTS $((f + 4))"
 done
 E=$((f + 20))
-B_FW=$((E + 500))
+B_FW=$((E + 500 + ${B_SHIFT:-0}))
 B_Q="$WARP$(approach $B_FW)$(shots $OUT/b 760 950 $KB_SHOTS ${B_SHOTS:-} $((E - 4)) $((E + 80)) $((E + 200)) $((B_FW + 300)) $((B_FW + 900)) $((B_FW + 2000)) $((B_FW + 4000))),$((E + 150)):until:phase=3,$(RES_Q $OUT/b)"
 B_P="$TALK,770:5:4,800:8:4,900:8:4$KEYS,$E:8:4,$((E + 100)):8:4,$((E + 250)):8:4,$((E + 350)):8:4,$((E + 420)):8:4,$(fight $B_FW 36 '8 0 9'),$RES_P"
 DISPLAY=$D2 "$HP" "${B_WIDE[@]}" --saves "$OUT/sb" --window ${B_WIN:-640x480} --frames $FRAMES --online ws://127.0.0.1:$PORT/ws \

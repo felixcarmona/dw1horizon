@@ -1345,3 +1345,11 @@ hash definition (the game's 1800 bytes on both sides). The time limit in `TMatch
 - Room screens: in the game (2.9, Hagurumon in the Arena lobby); the Horizon Play screens of ad2024cc2 are removed.
 - Builds: Linux and Android run live (2.7); Windows and macOS compile in CI and run the online smoke there (2.10), not
   run on a real machine here.
+
+**Live pair on the full-language builds.** `tools/online/live_pair.sh` ended with `0 ticks, reason 2` on them: its lobby
+warp poked the everything build's addresses (TAMER_SUB_STATE, TAMER_STATE, TARGET_MAP, CURRENT_EXIT) and the full-language
+builds have them about 0xF90 lower, so nobody reached the Arena. The script now reads the four from the build's
+`SLUS_010.32.elf.map` (`ELF_MAP`, default `build/<DISC name>/exe-*/`; the everything addresses if none is found) and prints
+them at the start. Also per build: `A_FW` (2050 by default, 2200 measured on the full-language builds), `B_SHIFT`,
+`WALKOFF` and `ATKOFF` (push the walk and the techniques later if the fight never starts), and `STATE` must be made from
+the same disc. With these a patched copy reached 400 ticks, 0 desyncs on a full-language build. Not re-run on this branch.
