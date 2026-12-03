@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture real evolution popups in EN/ES, both fonts, on original 2 MB RAM.
+"""Capture real evolution popups in EN/ES/ID, both fonts, scrolled too, on original 2 MB RAM.
 
 Fixture evolution loads GrapLeomon's real model. Subsequent care/timer writes
 isolate three popup states; they do not prove natural evolution or survival.
@@ -92,6 +92,16 @@ def check(e, out, language):
             e.run('shot',str(path))
             results.append(dict(font=font,state=label,timer=timer,remaining_life=life,
                                 verdict_color=color,warning=warning,shot=str(path)))
+    # The table scrolls with DOWN: the rows below the first view, in both fonts.
+    for font, number in [('new-font',0), ('original-font',1)]:
+        call(e, 'modSetFont', number); e.run('resume'); e.wait(1)
+        for step in range(1, 4):
+            e.press('DOWN', 8); e.wait(1)
+            path=out/f'{language}-{font}-scrolled-{step}.png'
+            e.run('shot',str(path))
+            results.append(dict(font=font,state=f'scrolled-{step}',scroll=e.peek('CHART_CARD_SCROLL','b'),shot=str(path)))
+        for step in range(3):
+            e.press('UP', 8); e.wait(0.5)
     assert len(e.ram())==2*1024*1024
     assert not json.loads(e.api('/api/v1/execution-flow'))['8mb']
     return results
@@ -101,10 +111,10 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('disc');p.add_argument('--exe',required=True)
     p.add_argument('--out',required=True);p.add_argument('--port',type=int,default=39341)
-    p.add_argument('--language',choices=('en','es','all'),default='all')
+    p.add_argument('--language',choices=('en','es','id','all'),default='all')
     a=p.parse_args();out=Path(a.out).resolve();out.mkdir(parents=True,exist_ok=True)
     results={}
-    for language, index in [('en',0),('es',1)]:
+    for language, index in [('en',0),('es',1),('id',9)]:
         if a.language not in ('all',language):continue
         work=out/language;work.mkdir(exist_ok=True)
         e=ProofEmu(a.disc,a.exe,a.port,str(work/'emu'))
