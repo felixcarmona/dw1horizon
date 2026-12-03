@@ -3,7 +3,7 @@
 
 Save result, optional-name question, empty partner keyboard and neutral name
 confirmation screenshots. Uses fresh cards and pad input for every question and
-name. Sets only the boot language cursor; English/Spanish use separate boots. Example:
+name. Sets only the boot language cursor; each language uses its own boot. Example:
   python3 tools/dev/playtest/starter_reveal.py build/full.cue \
     --exe build/full/exe/SLUS_010.32 --lang es --out build/reveal-es
 """
@@ -20,12 +20,14 @@ sys.path[:0] = [str(ROOT), str(ROOT / 'tools')]
 from tools.dev.saves.releases import Emu
 from tools.langpatch import elf_symbols
 
+CODES = ('en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id')  # MOD_LANG order
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('disc')
     parser.add_argument('--exe', required=True)
-    parser.add_argument('--lang', choices=('en', 'es'), default='en')
+    parser.add_argument('--lang', choices=CODES, default='en')
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--port', type=int, default=39481)
     args = parser.parse_args()
@@ -47,7 +49,7 @@ def main():
         # Pin only the language cursor: START can dismiss the intro and picker in
         # one press on faster hosts. No quiz, naming or world state is injected.
         e.wait(35)
-        e.poke('MOD_BOOT_LANGUAGE_CURSOR', struct.pack('<i', 1 if args.lang == 'es' else 0))
+        e.poke('MOD_BOOT_LANGUAGE_CURSOR', struct.pack('<i', CODES.index(args.lang)))
         e.press('START', 4)
         e.wait(3)
         for _ in range(100):
@@ -58,7 +60,7 @@ def main():
                     e.press('CONFIRM', 4)
                     e.wait(3)
                 else:
-                    assert peek('MOD_LANG', ram=ram) == (1 if args.lang == 'es' else 0)
+                    assert peek('MOD_LANG', ram=ram) == CODES.index(args.lang)
                     break
             else:
                 e.press('START', 4)

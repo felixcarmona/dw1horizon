@@ -1,0 +1,53 @@
+From e0e49a122ebab58a21462cebf567e70135d2c566 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Wed, 2 Dec 2026 21:57:42 +0000
+Subject: [PATCH] OPTIONS language row moves past a refused Chinese on 2 MB
+
+On 2 MB the language after Catalan is Chinese, which is refused. Right and confirm kept aiming at it, so the row stayed on Catalan and Indonesian, the last language, could not be reached from OPTIONS. The refused index is remembered and the next press counts from it: right or confirm reaches Indonesian, left reaches Catalan.
+---
+ src/main/main_menu.c | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index 2de20f5a..04b52ee1 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -262,6 +262,7 @@ int32_t MAIN_MENU_TICKS;
+ static int32_t MOD_BOOT_LANGUAGE;
+ static int32_t MOD_BOOT_LANGUAGE_CURSOR;
+ static int32_t MOD_LANGUAGE_ERROR;
++static int32_t MOD_LANGUAGE_SKIP; /* a refused Chinese row: the next press moves past it */
+ static void __attribute__((noinline)) modShowLanguageError(void);
+ static void __attribute__((noinline)) modRenderLanguageError(void);
+ static void __attribute__((noinline)) modDrawLanguageName(int32_t lang, int32_t x, int32_t y);
+@@ -2763,6 +2764,9 @@ void tickMainMenu(void)
+ 		value = -1;
+ 		values = modOptionCount(cursor->pos);
+ 		current = modOptionValue(cursor->pos);
++		if (cursor->pos == MOD_OPT_ROW_LANG && MOD_LANGUAGE_SKIP > 0) {
++			current = MOD_LANGUAGE_SKIP;
++		}
+ 		if (input == 0 && CHANGED_INPUT == 0x8000) { /* left: the value before */
+ 			value = current > 0 ? current - 1 : 0;
+ 		} else if (input == 0 && CHANGED_INPUT == 0x2000) { /* right: the one after */
+@@ -2770,6 +2774,9 @@ void tickMainMenu(void)
+ 		} else if (input == 1) { /* confirm: the next one, round */
+ 			value = (current + 1) % values;
+ 		}
++		if (value >= 0 || input == 2) {
++			MOD_LANGUAGE_SKIP = 0;
++		}
+ 		if (value >= 0 && value != modOptionValue(cursor->pos)) {
+ 			if (input == 0) {
+ 				playSound(0, 2);
+@@ -6372,6 +6379,7 @@ static int32_t modOptionValue(int32_t row)
+ static void __attribute__((noinline)) modSetOption(int32_t row, int32_t value)
+ {
+     if (row == MOD_OPT_ROW_LANG && modLanguageAt(value) == MOD_LANG_ZH && MOD_COLD_CACHE_TYPE < 0) {
++        MOD_LANGUAGE_SKIP = value;
+         modShowLanguageError();
+         return;
+     }
+-- 
+2.55.0
+

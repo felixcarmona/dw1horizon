@@ -178,7 +178,7 @@ def main():
     p.add_argument('--screen', type=int, choices=(0, 314), default=314)
     p.add_argument('--slot', type=int, default=0)
     p.add_argument('--quick', type=int, choices=(0, 1), default=1)
-    p.add_argument('--language', type=int, choices=range(8), default=0)
+    p.add_argument('--language', type=int, choices=range(10), default=0)
     p.add_argument('--port', type=int, default=39588)
     p.add_argument('--state', type=Path, help='field checkpoint from this exact disc')
     p.add_argument('--stay', action='store_true', help='fight another NPC without reloading the checkpoint screen')

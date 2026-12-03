@@ -27,7 +27,7 @@ class CroppedUI(unittest.TestCase):
     def test_notice_has_only_the_six_v007_text_rows_in_every_language(self):
         root = Path(__file__).resolve().parents[1]
         fields = {'HEAD1', 'HEAD2', 'RAM', 'CPU', 'MISSING', 'READY'}
-        for language in ('ours', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans'):
+        for language in ('ours', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id'):
             names = json.loads((root / 'text' / language / 'names.json').read_text())
             notice = {key.removeprefix('main.MOD_NOTICE_STR_'): value
                       for key, value in names.items() if key.startswith('main.MOD_NOTICE_STR_')}

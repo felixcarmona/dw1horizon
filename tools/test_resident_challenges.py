@@ -8,7 +8,7 @@ from tools import city_residents as city
 from tools.dws.py import naming
 
 MOD = city.ROOT / 'story/mods/what-the-island-forgot'
-LANGS = ('ca', 'de', 'es', 'fr', 'it', 'ja', 'pt-br', 'zh-hans')
+LANGS = ('ca', 'de', 'es', 'fr', 'it', 'ja', 'pt-br', 'zh-hans', 'id')
 BITS_CAP = 4000          # one challenge a day pays at most this much on top of the battle's own bits
 
 

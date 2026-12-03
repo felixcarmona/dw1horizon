@@ -170,7 +170,7 @@ def talk():
             lines = ''.join(f'say(narrator, text("qol.{name}_joined"));' for name in names)
             path.write_text('import "' + str(ROOT / 'story/core/recruit.dws') + '";\n'
                             'script 3 { on enter { ' + lines + ' } }\n')
-            for lang in ('en', 'es', 'ca', 'de', 'fr', 'it', 'ja', 'pt-br', 'zh-hans'):
+            for lang in ('en', 'es', 'ca', 'de', 'fr', 'it', 'ja', 'pt-br', 'zh-hans', 'id'):
                 with self.subTest(lang=lang):
                     prog = build.compile_sources([str(path)], 'mods', lang=lang, text_source='ours')
                     self.assertTrue({f'qol.{name}_joined' for name in names} <= prog.used_text)
@@ -180,7 +180,7 @@ def talk():
             path = Path(folder) / 'join.dws'
             path.write_text('import "' + str(ROOT / 'story/core/recruit.dws') + '";\n'
                             'script 3 { on enter { say(narrator, text("' + recruitment.KEY + '", species(104))); } }\n')
-            for lang in ('en', 'es', 'ca', 'de', 'fr', 'it', 'ja', 'pt-br', 'zh-hans'):
+            for lang in ('en', 'es', 'ca', 'de', 'fr', 'it', 'ja', 'pt-br', 'zh-hans', 'id'):
                 with self.subTest(lang=lang), recruitment.story(True):
                     prog = build.compile_sources([str(path)], 'mods', lang=lang, text_source='ours')
                     self.assertIn(recruitment.KEY, prog.used_text)

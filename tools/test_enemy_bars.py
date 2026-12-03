@@ -13,7 +13,7 @@ def main():
     root = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(root))
     work = host_tree()
-    for lang in ('es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans'):
+    for lang in ('es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id'):
         bank = json.loads((root / 'text' / lang / 'names.json').read_text())
         for key in ('BARS', 'CLOCK', 'ENEMY'):
             assert f'main.MOD_OPT_STR_{key}' not in bank

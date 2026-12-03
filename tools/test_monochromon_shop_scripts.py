@@ -143,7 +143,7 @@ class ShopScripts(unittest.TestCase):
                 self.assertGreaterEqual(len(rows),2)
                 keys.update(rows)
                 self.assertTrue(all(k.endswith('.o0') or '.m0.' in k or '.m10.' in k or '.m20.' in k for k in rows))
-        for language in ('ours','es','pt-br','fr','de','it','ja','ca','zh-hans'):
+        for language in ('ours','es','pt-br','fr','de','it','ja','ca','zh-hans','id'):
             bank=json.loads((ROOT/f'text/{language}/dialogue/libraries.json').read_text())
             self.assertFalse(keys-bank.keys(),language)
 
