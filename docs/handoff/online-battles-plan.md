@@ -1226,13 +1226,14 @@ with `OnlineLinkOff`), `tools/test_dws.py` (196, 2 skipped), `python3 -m tools.l
 included), `go vet` and `go test ./...`, `test_online_net` against the server, `test_online_queue`, the patch series
 check (615).
 
-### 2.14 every key on the room code keyboard, digits in light blue (2026-12-03)
+### 2.14 every key on the room code keyboard, digits in yellow (2026-12-03)
 
 The keyboard of 2.12 showed only the room-code alphabet's 31 characters. It now shows every key, as the game's name
 keyboard does: rows of ten, `ABCDEFGHIJ`, `KLMNOPQRST`, `UVWXYZ` and the delete cell `«`, `0123456789`, and OK under
-them. The digits are drawn in text colour 2 (light blue, `TEXT_COLORS`), the letters white, in the grid, in the typed
-code above it and in the room's box, so 0 and O, 1 and I read apart. Patch
-`Online-lobby-the-keyboard-shows-every-key-the-digits-in-light-blue.patch`.
+them. The digits are drawn in text colour 4 (`TEXT_COLORS`, the yellow of the speakers' names), the letters white, in
+the grid, in the typed code above it and in the room's box, so 0 and O, 1 and I read apart. The first try's light blue
+(colour 2) was too close to the box's blue frame and cursor. Patch
+`Online-lobby-the-keyboard-shows-every-key-the-digits-in-yellow.patch`.
 - The third row has 7 cells. A move up or down into it from a column past them lands on the delete cell; left and
   right wrap within its 7 cells.
 - The typed characters go to the host as they are, not as alphabet places. The server still makes codes from its 31
@@ -1240,6 +1241,12 @@ code above it and in the room's box, so 0 and O, 1 and I read apart. Patch
   with "no room has that code" (`ErrNoRoom`). A look-alike map would not help, because neither 0 nor O (or 1, I, L) is
   in any code. `TestRoomFlow` checks a code made of them. Existing codes are unchanged.
 - `live_pair.sh` and `handheld_pad.sh` walk the new grid: rows first, then the shortest wrapped way along the row.
+- The map names in the map list and in the room's box start at the box's left edge, like a menu list, as the `VS`
+  line already did. The US area captions are centred with spaces in the game's text (`text/main/map.yaml`, `en_us`);
+  `olMapName` skips the leading spaces when it draws them. The other languages' names have none. The longest names in
+  the nine languages are at most 154 px (French, font A) against the row's 184 px.
+- DGET is 0x2d30 bytes (ends at 0x80083530, under 0x80088000); the main heap is unchanged (`main_BSS_END`
+  0x801c15b8 in all nine languages).
 
 ## Phase 1, 3, 4 and 5 results: the player's link, the server, load (2026-12-02)
 

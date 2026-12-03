@@ -2,14 +2,14 @@ From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Thu, 3 Dec 2026 10:49:45 +0000
 Subject: [PATCH] Online lobby: the keyboard shows every key, the digits in
- light blue
+ yellow; the map names start at the left edge
 
 ---
- src/dget/dget.c | 70 +++++++++++++++++++++++++++----------------------
- 1 file changed, 39 insertions(+), 31 deletions(-)
+ src/dget/dget.c | 83 +++++++++++++++++++++++++++++--------------------
+ 1 file changed, 50 insertions(+), 33 deletions(-)
 
 diff --git a/src/dget/dget.c b/src/dget/dget.c
-index 55825d45..c7c1242c 100644
+index 55825d45..16541bd9 100644
 --- a/src/dget/dget.c
 +++ b/src/dget/dget.c
 @@ -767,7 +767,6 @@ enum { OL_OP_STATUS, OL_OP_CREATE, OL_OP_JOIN, OL_OP_START, OL_OP_LEAVE, OL_OP_W
@@ -20,7 +20,23 @@ index 55825d45..c7c1242c 100644
  /*
   * The maps a room can be made on (OL_OP_CREATE's list, named by the game's own area captions, MAP_NAME_PTR, so in every
   * language): the screens whose wild Digimon the referee package holds kits for (tools/online/arenas.txt) and that a
-@@ -819,14 +818,20 @@ static int32_t olState(void)
+@@ -786,6 +785,15 @@ static const uint8_t OL_ARENA[2][OL_MAP_COUNT] = {
+ #define OL_WILD OL_ARENA[1]
+ extern char *MAP_NAME_PTR[];
+ #define OL_MAP_NAME(screen) MAP_NAME_PTR[MAP_ENTRIES[screen].loadingName]
++
++/* a map caption without its leading padding (the US captions are centred with
++   spaces), so the names start at the box's left edge like a menu list */
++static char *olMapName(int32_t screen)
++{
++	char *p = OL_MAP_NAME(screen);
++	while (*p == ' ') p++;
++	return p;
++}
+ #define OL_LIST_ROWS (OL_MAP_COUNT + 1)
+ 
+ /* the place of a screen in OL_MAPS (none or another: the first) */
+@@ -819,14 +827,20 @@ static int32_t olState(void)
  
  /*
   * The code entry is a keyboard grid as the name keyboard's (that one lives in SHOP, whose slot DGET holds here, so it is
@@ -30,9 +46,9 @@ index 55825d45..c7c1242c 100644
 - * letters typed so far are g_code[0..g_from) during the entry. The grid's glyphs are drawn into the box's five rows once
 - * (g_timer, while the entry runs), the code row every frame; a box of two rows is the room's code.
 + * drawn again with the same calls): the typed code above, then every key in rows of ten, A-J, K-T, U-Z and the delete
-+ * cell (the mod font's «), 0-9, and OK under them (grey until all five are in). The digits are drawn light blue (text
-+ * colour 2), in the grid and in the typed code, so they read apart from the letters. A cell's number (g_cursor) is row *
-+ * 10 + column (40 + column is the OK row; the third row has 7 cells); the characters typed so far are g_code[0..g_from)
++ * cell (the mod font's «), 0-9, and OK under them (grey until all five are in). The digits are drawn yellow (text
++ * colour 4, the speaker names' yellow), in the grid, the typed code and the room box, so they read apart from the
++ * letters. A cell's number (g_cursor) is row * 10 + column (40 + column is the OK row; the third row has 7 cells); the characters typed so far are g_code[0..g_from)
 + * during the entry, as typed (the server's codes use only 31 of them, hub.go codeAlphabet: another code finds no room).
 + * The grid's glyphs are drawn into the box's five rows once (g_timer, while the entry runs), the code row every frame; a
 + * box of two rows is the room's code.
@@ -42,13 +58,31 @@ index 55825d45..c7c1242c 100644
 +#define OL_KEY_DEL 26
 +#define OL_KEY_OK 40
 +#define OL_KEY_COLS 10
-+#define OL_DIGIT_COLOR 2
++#define OL_DIGIT_COLOR 4
 +#define OL_KEY_CHAR(k) ((k) < OL_KEY_DEL ? 'A' + (k) : '0' + (k) - 30)
 +#define OL_CHAR_COLOR(ch) ((ch) >= '0' && (ch) <= '9' ? OL_DIGIT_COLOR : 0)
  
  static void olRenderBox(void)
  {
-@@ -870,39 +875,42 @@ static void olRenderBox(void)
+@@ -842,7 +856,7 @@ static void olRenderBox(void)
+ 		if (MOD_RENDER_PASS == 0 && l->g_timer != l->g_cursor + 1) {
+ 			setRECT(&area, 0, uvY + (l->g_timer ? OL_MAP_COUNT * 12 : 0), 240, l->g_timer ? 12 : OL_LIST_ROWS * 12);
+ 			clearTextSubArea(&area);
+-			for (i = 0; !l->g_timer && i < OL_MAP_COUNT; i++) drawString(OL_MAP_NAME(OL_MAPS[i]), 0, uvY + i * 12);
++			for (i = 0; !l->g_timer && i < OL_MAP_COUNT; i++) drawString(olMapName(OL_MAPS[i]), 0, uvY + i * 12);
+ 			olDrawRival(l->g_cursor % OL_MAP_COUNT, uvY + OL_MAP_COUNT * 12);
+ 			l->g_timer = l->g_cursor + 1;
+ 		}
+@@ -855,7 +869,7 @@ static void olRenderBox(void)
+ 			setRECT(&area, 0, uvY, 240, 36);
+ 			clearTextSubArea(&area);
+ 			if (l->map) {
+-				drawString(OL_MAP_NAME(l->map - 1), 0, uvY + 12);
++				drawString(olMapName(l->map - 1), 0, uvY + 12);
+ 				olDrawRival(olMapIndex(l->map), uvY + 24);
+ 			}
+ 			c[1] = 0;
+@@ -870,39 +884,42 @@ static void olRenderBox(void)
  			c[0] = '2';
  			drawString(c, 112, uvY);
  		}
@@ -105,7 +139,7 @@ index 55825d45..c7c1242c 100644
  }
  
  /* kind: 0 the room (two more rows for its map and rival), 5 the keyboard, OL_LIST_ROWS the map list (its rows of text) */
-@@ -912,7 +920,7 @@ static void olOpenBox(int32_t kind)
+@@ -912,7 +929,7 @@ static void olOpenBox(int32_t kind)
  	RECT origin;
  
  	setupBoxOrigin(readPStat(PSTAT_254), &origin);
@@ -114,7 +148,7 @@ index 55825d45..c7c1242c 100644
  	else if (kind == OL_LIST_ROWS) setRECT(&rect, -0x9c, -0x62, 0xcc, 0x8e); /* left: Horizon Play's preview is top right */
  	else if (kind) setRECT(&rect, -0x62, -0x62, 0xc4, 0x8e);
  	else setRECT(&rect, -0x62, -0x62, 0xc4, ONLINE_LOBBY->map ? 0x30 : 0x16);
-@@ -925,7 +933,7 @@ static void olSend(int32_t cmd)
+@@ -925,7 +942,7 @@ static void olSend(int32_t cmd)
  	volatile OnlineLobby *l = ONLINE_LOBBY;
  	int32_t i;
  
@@ -123,7 +157,7 @@ index 55825d45..c7c1242c 100644
  	if (cmd == OQ_CMD_CREATE) { /* the map list's choice */
  		l->cmd_code[0] = 'M';
  		l->cmd_code[1] = OL_MAPS[l->g_cursor % OL_MAP_COUNT];
-@@ -1002,20 +1010,20 @@ static void onlineLobbyTick(void)
+@@ -1002,20 +1019,20 @@ static void onlineLobbyTick(void)
  		break;
  	case OL_ST_ENTRY: /* the keyboard grid: the d-pad moves (wrapping), confirm types or deletes or sends, cancel deletes */
  		if (UI_BOX_DATA[1].state != 1) break;
@@ -150,7 +184,7 @@ index 55825d45..c7c1242c 100644
  			playSound(0, 2);
  		} else if (key == 99) { /* cancel on an empty code */
  			triggerBoxCloseFlag(1);
-@@ -1033,7 +1041,7 @@ static void onlineLobbyTick(void)
+@@ -1033,7 +1050,7 @@ static void onlineLobbyTick(void)
  			playSound(0, 3);
  			SCRIPT_STATE_2 = OL_ST_SEND;
  		} else if (key != OL_KEY_DEL && key != OL_KEY_OK && n < OL_CODE_LEN) {
