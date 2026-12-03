@@ -69,7 +69,7 @@ class RecruitTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Review recruit 290'):
             recruits.load(files, self.species)
 
-    def test_all_nine_languages_have_every_recruit_field(self):
+    def test_all_ten_languages_have_every_recruit_field(self):
         for path in (guide.ROOT / 'web/i18n').glob('*.json'):
             lang = path.stem
             strings = json.loads(path.read_text())
