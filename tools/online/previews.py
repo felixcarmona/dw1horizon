@@ -22,9 +22,9 @@ def arena_screens():
 
 
 def preview(screen):
-    """the screen's background (day palette) as a Pillow image, fitted into W x H"""
+    """the screen's background (day palette) as an RGB image (tools.image), fitted into W x H"""
     import dwmap
-    from PIL import Image
+    from tools.image import Image
     from tools.dws import backend
     src = backend.map_source(screen)
     if not src:
@@ -40,6 +40,24 @@ def preview(screen):
     return img.resize((max(1, round(w * k)), max(1, round(h * k))), Image.LANCZOS)
 
 
+def write_bmp(img, path):
+    """a 24-bit BMP (bottom-up rows, BGR, each row padded to 4 bytes): what SDL_LoadBMP reads"""
+    import struct
+    w, h = img.size
+    rgb = img.convert('RGB').tobytes()
+    pad = b'\0' * (-w * 3 % 4)
+    rows = []
+    for y in range(h - 1, -1, -1):
+        row = bytearray(rgb[y * w * 3:(y + 1) * w * 3])
+        row[0::3], row[2::3] = row[2::3], row[0::3]
+        rows.append(bytes(row) + pad)
+    pixels = b''.join(rows)
+    head = struct.pack('<2sIHHI', b'BM', 54 + len(pixels), 0, 0, 54)
+    info = struct.pack('<IiiHHIIiiII', 40, w, h, 1, 24, 0, len(pixels), 2835, 2835, 0, 0)
+    with open(path, 'wb') as f:
+        f.write(head + info + pixels)
+
+
 def main(argv):
     if not argv or argv[0].startswith('-'):
         print(__doc__)
@@ -49,7 +67,7 @@ def main(argv):
     os.makedirs(out, exist_ok=True)
     for s in screens:
         p = os.path.join(out, f'screen-{s:03d}.bmp')
-        preview(s).save(p, 'BMP')
+        write_bmp(preview(s), p)
         print(p)
     return 0
 
