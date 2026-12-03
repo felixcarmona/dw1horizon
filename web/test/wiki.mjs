@@ -7,7 +7,8 @@ import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 const [site,shots]=process.argv.slice(2);
 const manifest=JSON.parse(await fs.readFile(path.join(site,'wiki/manifest.json'),'utf8'));
-const languages=['en','es','pt-br','fr','de','it','ja','ca','zh-hans'];
+// A release frozen before Indonesian lacks it; the manifest lists the languages that release carries.
+const languages=manifest.languages||['en','es','pt-br','fr','de','it','ja','ca','zh-hans'];
 let browser,server;
 try{
   server=spawn('python3',['-u','-c','import http.server\ns=http.server.ThreadingHTTPServer(("127.0.0.1",0),http.server.SimpleHTTPRequestHandler)\nprint(s.server_port,flush=True)\ns.serve_forever()'],{cwd:path.resolve(site),stdio:['ignore','pipe','ignore']});

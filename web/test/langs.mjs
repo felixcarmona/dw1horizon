@@ -2,7 +2,7 @@
 // build/stage9/node/node_modules. node web/test/langs.mjs URL [SHOTS_DIR]
 //   1. the first visit follows the browser's languages (de-DE -> de, pt-PT -> pt-br, ca-ES -> ca, nl -> en) and a
 //      remembered choice wins over them
-//   2. the menu lists the nine by their own names; choosing each one switches the page: <html lang>, every
+//   2. the menu lists the ten by their own names; choosing each one switches the page: <html lang>, every
 //      data-i18n string and attribute is that language's (none left as its key), the cards' titles are that
 //      language's (with {n} and {languages} filled; a hidden card is not shown)
 //   3. the choice is remembered after a reload
@@ -44,7 +44,7 @@ const visit = async (langs, keep = false) => {
 const page = () => p.evaluate(() => ({ lang: document.documentElement.lang, menu: document.querySelector('#lang').value }));
 
 // 1. the browser's language
-for (const [langs, want] of [[['de-DE', 'en'], 'de'], [['pt-PT'], 'pt-br'], [['ca-ES', 'es'], 'ca'], [['ja'], 'ja'], [['zh-CN'], 'zh-hans'], [['zh-Hans'], 'zh-hans'], [['nl-NL', 'nl'], 'en'], [['es-MX'], 'es']]) {
+for (const [langs, want] of [[['de-DE', 'en'], 'de'], [['pt-PT'], 'pt-br'], [['ca-ES', 'es'], 'ca'], [['ja'], 'ja'], [['zh-CN'], 'zh-hans'], [['zh-Hans'], 'zh-hans'], [['id-ID'], 'id'], [['nl-NL', 'nl'], 'en'], [['es-MX'], 'es']]) {
   await visit(langs);
   const s = await page();
   ok(s.menu === want, `browser ${langs}: the page in ${want}: ${s.menu} (html lang ${s.lang})`);
@@ -72,7 +72,7 @@ for (const lang of LANGS) {
   const wrong = [...got.texts, ...got.attrs].filter(([k, v]) => v !== t[k]);
   ok(!wrong.length, `${lang}: every string is this language's (${got.texts.length + got.attrs.length})${wrong.length ? ': ' + wrong.slice(0, 3).map(([k, v]) => `${k}=${v}`).join('; ') : ''}`);
   ok(lang === 'en' || t['hero.title'] !== en['hero.title'], `${lang}: the title is translated: ${t['hero.title']}`);
-  const want = features.features.filter((f) => !f.hidden && !['digimon','guide'].includes(f.id)).map((f) => (f[lang] || f.en).title);
+  const want = features.features.filter((f) => !f.hidden && !['digimon','guide'].includes(f.slug)).map((f) => (f[lang] || f.en).title);
   ok(got.cards.length === want.length && got.cards.every((c, i) => !want[i].includes('{') ? c === want[i] : !/\{/.test(c)),
      `${lang}: the cards are this language's: ${got.cards.find((c) => /\d/.test(c)) || got.cards[0]}`);
   ok(!got.braces, `${lang}: no {placeholder} left in the page`);

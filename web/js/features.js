@@ -98,7 +98,7 @@ export function renderFeatureList(list, data, lang, languages = ['en']) {
     const text = { title: fill(own.title), body: fill(own.body) };
     const art = document.createElement('article');
     art.className = 'feature ' + span[i] + (f.media.length ? ' has-media' : '');
-    art.id = `feature-${f.id}`;
+    art.id = `feature-${f.slug}`;
     for (const m of f.media) art.append(mediaElement(m, lang));
     const body = document.createElement('div');
     body.className = 'feature-text';

@@ -165,6 +165,24 @@
           "Armageddemon 在高兴、难过、被责备、拒绝或上厕所时，以及生病、饥饿、困倦、不开心或想上厕所而待着时，脚都会留在地面上：最多只抬起一对腿，不再悬空或直立起来，腿和尾巴也不再陷进地面。",
           "Armageddemon 在进食、入睡、格挡和 HP 训练时也会把脚留在地面上：头和腿不再陷进地面，睡觉时低伏在腿间，HP 训练时每次两条腿原地踏步，而不是同时抬起四条。"
         ]
+      },
+      "id": {
+        "new": [],
+        "changed": [
+          "Tangan Rosemon jadi lebih besar dan lengannya lebih pendek.",
+          "Raidenmon jadi lebih besar dan ekornya lebih pendek.",
+          "Raijinmon jadi lebih besar, dengan kepala dan meriam yang lebih besar serta lengan yang lebih panjang."
+        ],
+        "fixed": [
+          "Sayap DemiDevimon tidak lagi terlepas, dia mengepakkannya dengan gayanya sendiri (ke bawah dan ke depan, dengan suara kepakan sayap saat terbang), dan dia punya lompatan pujian baru serta tidur baru: dia mendarat lalu melipat sayapnya.",
+          "Langkah kaki Kokuwamon pendek dan ringan, seperti Agumon, dan dia duduk saat tidur, tidak lagi terlipat masuk ke tanah.",
+          "Terbang dan jurus Flymon kini bersuara kepakan sayap, bukan derap kuku, dan sayapnya tidak lagi mengibas-ngibas saat dipuji atau dimarahi.",
+          "Dolphmon mengangguk, bukan memutar kepala, saat dipuji, tidak lagi menyelam menukik ke tanah setelah menang duel, dan Badai Dingin serta Badai Bingung memakai lompatan Sihir Aqua miliknya.",
+          "DarkTyrannomon berdiri di atas kakinya saat lelah, makan, dipuji, dimarahi, berlatih atau tidur, tidak lagi melayang di atas cakarnya, dan Sinar Prominen, Inferno Merah serta jurus api lainnya tidak lagi memainkan penyelaman terbang.",
+          "MetalTyrannomon beratnya 50 setelah Digivolusi, bukan 5.",
+          "Armageddemon tetap menapak tanah saat senang, sedih, dimarahi, menolak atau memakai toilet, dan saat berdiri sakit, lapar, mengantuk, murung atau butuh toilet: dia mengangkat paling banyak satu pasang kaki, tidak lagi melayang atau berdiri tegak, dan kaki serta ekornya tidak lagi tenggelam ke lantai.",
+          "Armageddemon juga tetap menapak tanah saat makan, tertidur, bertahan dan berlatih HP: kepala dan kakinya tidak lagi tenggelam ke lantai, dia berbaring rendah di antara kakinya untuk tidur, dan dalam latihan HP dia melangkah di tempat dua kaki sekaligus, bukan mengangkat empat."
+        ]
       }
     },
     {
@@ -547,6 +565,48 @@
           "地下湖不再让你卡住：在Drimogemon还在挖掘时从钻头隧道一侧进入，不会再被他挡住动弹不得；挖掘完成后走过湖的北侧，游戏也不再卡住。"
         ],
         "upgrade": "v0.0.10的存档可以继续使用，所需光盘没有变化。请先备份记忆卡，重新启动新光盘，再读取记忆卡存档；模拟器的即时存档不能跨版本使用。"
+      },
+      "id": {
+        "new": [
+          "Horizon Play, pemutar bawaan: mainkan game yang sudah dipatch tanpa memasang emulator. Berjalan stabil di 60 fps, terbuka di jendela yang bisa diubah ukurannya, dan bisa dimainkan dengan layar sentuh, kontroler, atau keyboard, lengkap dengan gambar kontroler PlayStation untuk memilih susunan tombol.",
+          "Installer siap main: patcher desktop dan situs web kini bisa membuat aplikasi Android, installer Windows, aplikasi Mac, atau installer Linux yang sudah berisi Horizon Play dan disc milikmu, selain image disc. Horizon Patcher juga tersedia untuk Linux dan bisa dijalankan dari terminal."
+        ],
+        "changed": [
+          "Gerakan mulus di 60 fps: jam dan bar perawatan, item yang dilempar, pintu dan tutup, salju, kupu-kupu, angka kerusakan, dan partikel bergerak di setiap frame. OPTIONS langsung terbuka dari layar judul, dan gelembung daging di peternakan bergoyang mulus.",
+          "Enam Digimon impor memakai model Digimon World 2 mereka: Wizardmon, Angewomon, AeroVeedramon, Magnadramon, MarineAngemon, dan Veemon.",
+          "Banyak Digimon punya ukuran dan proporsi baru setelah masukan komunitas, di antaranya Snimon, Blossomon, Aquilamon, Pharaohmon, Mummymon, Bulbmon, Lynxmon, Triceramon, Taomon, Tortomon, Monmon, Assaultmon, MarineDevimon, Meteormon, Myotismon, dan MetalGarurumon, yang cakarnya kini putih. Meriam bahu kiri MegaGargomon mencerminkan yang kanan.",
+          "Assaultmon mendapatkan kembali masker gas dan zirah punggungnya, dan GrapLeomon, Gallantmon, Musyamon, Sakuyamon, dan Garudamon mendapatkan kembali bagian yang hilang.",
+          "Guilmon dan Armadillomon melangkah lebih ringan, dan PrinceMamemon berjalan dan berlari dengan kecepatan partner lainnya.",
+          "Daftar Digivolusi dan teleportasi di Curang kini berurutan abjad.",
+          "Sebelum tantangan penduduk pasca-tamat, penantang bilang bahwa item tidak boleh dipakai.",
+          "Layar judul: baris Press Start kini bersih di semua bahasa (sebelumnya kacau di Prancis, Jerman, Italia, Katalan, Jepang, dan Tionghoa), awal game menampilkan layar hitam sampai gambar pertama game, dan disc Eropa serta Jepang Rev 1 tidak lagi menampilkan huruf E nyasar atau warna yang salah.",
+          "Dalam bahasa Prancis, Jerman, Italia, Katalan, Jepang, dan Tionghoa, label menu kecil digambar dengan ukuran huruf aslinya, tidak lagi dipepatkan, dan label di halaman Status dan Jurus sejajar dengan tata letak bahasa Inggris.",
+          "VenomMyotismon: cast baru untuk Requiem Jurang, Gerbang Hitam, dan Bom Magma, serta animasi lari, kerusakan, kemenangan, dan makan yang dirombak.",
+          "Tortomon: animasi lempar baru untuk Lempar Batu, Ledakan Pasir yang pas dengan efeknya, dan suara langkah saat berjalan.",
+          "MagnaAngemon punya model baru: lebih tinggi, bersayap putih, berambut emas, berkepala lebih kecil, dan kakinya menapak rata di tanah. SkullSatamon lebih besar, dengan tongkat lebih panjang, kepala lebih besar, dan dada lebih bidang."
+        ],
+        "fixed": [
+          "Setelah membatalkan Digivolusi, Digivolusi berikutnya tidak lagi macet, dan latihan tidak lagi mengumumkan Digivolusi yang sedang ditahan.",
+          "Pertarungan di layar danau, seperti tantangan penduduk di Danau Mata Naga, tidak lagi macet saat dimulai.",
+          "Setelah koran mengabarkan Myotismon sudah pensiun, dia tidak lagi menunggu di rumah besarnya sebagai penantang pasca-tamat sementara tamer bilang dia tidak ada. Merekrutnya di lab setelah itu membuatnya kembali sebagai penantang, dan save yang sudah dalam keadaan itu diperbaiki saat tiba berikutnya di Kota File.",
+          "Pertemuan pertama dengan ShogunGekomon di Desa Volume tidak lagi macet saat tamer bilang \"Hah?\".",
+          "Piala Jungle Troopers tidak lagi macet di bagan turnamen, pendaftaran ke salah satu piala baru bertahan saat menyimpan dan memuat, dan spesies yang meminjam jurus dari Digimon yang lebih kuat tidak lagi dihitung melebihi level untuk grade piala.",
+          "Klip jurus Kimeramon berakhir dan tidak lagi berulang, yang dulu membuat pertarungannya macet; Brachiomon dan semua spesies lain menjaga satu ukuran di semua klip duelnya; dan DemiDevimon tidak lagi tenggelam ke lantai gym pertahanan.",
+          "Di restoran, tamer di meja pesanan digambar di depannya, dan tidak ada yang berdiri di dalam meja.",
+          "Cincin perintah duel menampilkan ikon yang benar untuk jurus Kegelapan, Cahaya, Air, Senjata, dan Tanah, bukan derau berwarna.",
+          "Popup syarat Digivolusi menampilkan maksimum 0 sebagai 0, bukan 0+.",
+          "Saat CPU emulasi di-overclock (bawaan pemutar, 250%), menu tidak lagi mengulang dua kali lebih cepat, dan judul menunggu START.",
+          "Disc Eropa kembali menampilkan i, l, f, j, dan apostrof di font ORIGINAL dan CLASSIC, dan font dialog ORIGINAL tidak lagi menyisakan celah lebar setelah huruf kapital.",
+          "Situs web tidak lagi bilang sebuah disc sedang dibuat di tab lain saat tidak ada yang terbuka, dan patcher macOS tidak lagi berhenti setelah sekitar lima menit karena file yang hilang.",
+          "Digivolusi ke Whamon, Vermilimon, Angewomon, atau MagnaAngemon tidak lagi membuat partner hanya punya satu jurus tanpa kerusakan dan terjebak di menu Jurus; save yang sudah terjebak di sana mempelajari jurus yang merusak saat keluar dari menu.",
+          "Digimon yang bingung, liar maupun partner, tidak lagi membuat pertarungan macet dengan salah satu jurus berarah yang baru, seperti Lempar Pedang.",
+          "Nightmare Syndromer tidak lagi membuat pertarungan macet saat targetnya tumbang tepat sebelum kelelawar memilih satu.",
+          "Saat Sukamon dan penduduk baru pergi ke kota setelah bergabung, tamer dan partner berbalik melihat mereka pergi, seperti pada rekrutan lain di game ini.",
+          "Setelah tamat, tantangan penduduk tidak lagi muncul dua kali atau saat tidak masuk akal: Myotismon, Whamon, dan Nanimon tidak lagi berdiri di samping kembaran mereka, Angemon tidak menunggu di Negeri Beku saat dia menjadi pintu Wall of Hearts, Myotismon tidak menghantui lobi Arena pada hari dia menunggu di rumah besar, Whamon tidak menantang saat dia sedang jauh dari dermaga, dan Yuramon tidak lagi memberi teka-teki tentang Myotismon yang sudah dipensiunkan koran.",
+          "Torpedo Attack Tylomon, dan efek jurus baru lainnya, tidak lagi membuat duel macet karena menimpa efek jurus lawan.",
+          "Kolam Bawah Tanah tidak lagi membuatmu terjebak: datang dari sisi Terowongan Bor saat Drimogemon masih menggali tidak lagi menjebakmu di dekatnya, dan berjalan di sisi utara kolam setelah penggalian selesai tidak lagi membuat game macet."
+        ],
+        "upgrade": "Save dari v0.0.10 tetap berfungsi, dan disc yang dibutuhkan tidak berubah. Cadangkan memory card-mu, boot disc baru dari awal, lalu muat save memory card; save state emulator tidak bisa dipakai lintas versi."
       }
     },
     {
@@ -983,6 +1043,54 @@
           "使用Digimon World 3（USA）光盘时，网站构建不再于特效步骤失败。"
         ],
         "upgrade": "v0.0.9的存档可以继续使用，所需光盘没有变化。请先备份记忆卡，重新启动新光盘，再读取记忆卡存档；模拟器的即时存档不能跨版本使用。伙伴从未学会却被选中的技能会在读取时清除。"
+      },
+      "id": {
+        "new": [
+          "40 jurus baru dalam lima baris baru (Kegelapan, Cahaya, Air, Senjata, dan Tanah, masing-masing delapan), dengan jurus penyembuh dan pendukung, efek baru, dan animasi. Digimon liar dan bos memakainya, dan partner mempelajarinya seperti biasa.",
+          "Setiap spesies partner punya satu jurus yang paling dikuasainya: lebih kuat dan MP-nya seperempat lebih murah, ditandai di menu jurus dengan panah merah ke atas untuk kekuatan dan panah biru ke bawah untuk MP. Ini juga berlaku di VS; musuh tidak berubah.",
+          "Tampilan tamer: halaman Tampilan baru di tab Pemain menawarkan laki-laki atau perempuan, warna kulit, kepala botak atau sebelas gaya rambut dalam dua puluh warna, dua wajah, sepuluh baju, delapan celana, sebelas sepatu dan ransel, dalam enam belas warna. Game baru menanyakan tampilan di adegan Jijimon sebelum nama.",
+          "Dua puluh piala baru, masing-masing di arenanya sendiri dengan spanduk dalam sembilan bahasa: piala Rookie, Champion, Ultimate, dan Mega, piala Vaccine, Data, dan Virus, delapan piala Field, dan piala untuk Kegelapan, Cahaya, Air, Senjata, dan Tanah.",
+          "Curling: arena Penguinmon menawarkan pertandingan cepat dalam tiga mode (tunggal, ganda dengan rekrutan, dan bebas dengan hingga empat tim), lima piala dengan spanduk, dan medali baru.",
+          "Tampilan medali baru menampilkan medali sebagai kisi gambar yang digambar tangan. Medali Klasik hanya meminta apa yang ada di game aslinya, medali Horizon meminta seluruh game, dan medali baru memberi hadiah untuk setiap jurus dan setiap putaran New Game+. Sudut emas kecil menandai apa yang tidak ada di game aslinya pada bagan, halaman Kota, dan album.",
+          "New Game+: setelah pulau diselamatkan, mesin save Jijimon bisa mengulang petualangan, dengan tetap menyimpan bagan, medali, kartu, jurus yang sudah dipelajari, level tamer, dan tampilanmu. Di putaran itu, baris Devolve mengembalikan partner ke bentuk sebelumnya. Opsi Rebirth, terbuka mulai Champion, memungkinkan partner dewasa terlahir kembali dan meninggalkan kenang-kenangan jika dia puas.",
+          "Digivolusi hasil jerih payah: saat partner Greymon, Meramon, Mammothmon, atau Garudamon yang terlatih kehilangan satu nyawa dan masih punya sisa, dia punya peluang 30% ber-Digivolusi menjadi bentuk istimewa di Rumah Jijimon, jika statnya cukup tinggi.",
+          "Pertarungan tambahan opsional untuk pemain yang sudah tamat, lebih sulit daripada yang terakhir. Tidak ada yang direkrut, dan kemenangan pertama memberi dua chip stat.",
+          "Setelah tamat, penduduk yang direkrut bergantian meninggalkan kota sekali sehari untuk menunggu di tempat kamu merekrut mereka, siap bertanding ulang dengan stat yang mengikuti partnermu. Menang memberi Bit dan item; kalah, kamu bisa mencoba lagi hari itu. Yuramon memberi teka-teki untuk yang sulit ditemukan.",
+          "Tahan R1 di lapangan untuk berlari 40% lebih cepat; berjalan pindah ke R2.",
+          "Opsi DANGER ALERT (aktif secara bawaan) menandai Digimon liar yang jauh lebih kuat daripada partnermu dengan iblis ungu. Curang mendapat baris Full finisher yang menjaga gauge finisher tetap penuh.",
+          "Tahan Batal saat Digivolusi yang mulai sendiri untuk menghentikannya; cincin dan petunjuk muncul di kiri bawah."
+        ],
+        "changed": [
+          "Finisher setiap Digimon impor kini memainkan efek yang dibuat khusus untuk game ini, bukan yang dikonversi dari game lain. Nama, kekuatan, dan jangkauan tetap, dan finisher yang terbang ke tempat target berdiri bisa dihindari. V-Nova Blast Veedramon kini berupa embusan putih kebiruan dengan ujung panah cahaya.",
+          "NORMAL lebih berat di akhir game: musuh dengan HP 3500 ke atas mendapat tambahan hingga 150% HP, naik secara linear sampai penuh di 6500, dan tidak pernah memberi kurang dari 20% kerusakannya terhadap Pertahanan nol. HARD tetap di atas NORMAL. Pertarungan rekrut Phantomon, Datamon, Kotemon, Mammothmon, dan pemburu di Kennel kini sesuai dengan areanya.",
+          "Piala Versi 1 sampai 4 hanya menerima dua belas Digimon dari V-Pet itu. Piala Spesialisasi menerima semua spesies yang Spesialisasi pertamanya cocok, dan Digimon impor memainkan piala elemennya sendiri. Halaman deskripsi piala asli diterjemahkan ulang dalam bahasa Prancis, Jerman, dan Italia.",
+          "Lima puluh spesies Ultimate dan Mega mengambil jurus dari baris baru, setiap jurus dari baris asli dipakai oleh Digimon liar yang kembali, dan tujuh belas tembakan dan area baru bisa dihindari seperti yang asli. Gekomon dan Fugamon memakai jurus baru terkuat mereka lebih jarang.",
+          "HUD perawatan di lapangan, bar halaman Status, dan jam digital memakai gambar asli game. Bar nyawa musuh memakai tampilan asli dan hanya muncul di pertarungan liar. Kedua daftar Item Bank menampilkan ikon setiap item, dan judul kotak mengambil ruang yang dibutuhkan.",
+          "64 kartu asli menampilkan gambar aslinya lagi, dengan NEW CARDS aktif atau mati. Kartu baru memakai bingkai asli, nama Jepang ditulis dalam katakana, dan album menampilkan ikon Digimon setiap kartu baru.",
+          "START tidak lagi melewati Digivolusi: setiap Digivolusi diputar utuh, seperti di game aslinya.",
+          "Di Bonus Try, gulungan ketiga kini berhenti di simbol yang kamu tekan setiap putaran, dan tiga kotoran emas membayar x5.",
+          "Enam belas penduduk kini berjalan atau berlari menjauh dari tamer sebelum jingle dan dialog saat bergabung ke kota, bukan menghilang di tempat.",
+          "Setiap partner dalam daftar kini berdiri setinggi targetnya, dengan anggota tubuh dan kepala diskalakan menyesuaikan. MagnaAngemon memakai model Card Battle-nya.",
+          "Dialog tidak lagi menganggap tamer adalah laki-laki: kata-kata yang menandai pemain sebagai laki-laki kini berlaku untuk keduanya, di sembilan bahasa.",
+          "Patching jauh lebih cepat: langkah efek dan kartu berjalan sekitar sepuluh kali lebih cepat, beberapa langkah berjalan bersamaan, dan patcher tidak lagi membaca file efek dari disc game lain."
+        ],
+        "fixed": [
+          "Kartu album 0 dan 65 bisa dimiliki lagi, dan save yang kehilangannya mendapatkannya kembali saat masuk Kota File.",
+          "Pyrosphere Guilmon terbang ke targetnya dan pukulan mengenai saat tiba, bukan menembus musuh dulu.",
+          "Setiap jurus dalam daftar kini punya klip animasi: dua puluh spesies musuh dan beberapa partner, seperti Meteormon, memainkan data yang salah saat memakai beberapa jurus.",
+          "Memuat save lama menghapus jurus terpilih yang tidak pernah dipelajari, sehingga jurus pengganti tidak lagi terpilih gratis.",
+          "Di halaman Tampilan, memutar tamer tidak lagi menampilkan bagian dalam rambut, serta ujung baju, tengkuk, pipi, kerah, atau tulang kering yang digambar dalam urutan salah.",
+          "Daftar item duel menggambar ulang namanya agar cocok dengan ikon dan jumlah setelah tas disaring.",
+          "Potret Status tidak lagi kehilangan bagian wajah, seperti mulut Agumon, mata Patamon, dan wajah Shellmon dan Blossomon.",
+          "Medali Koleksi Lengkap kini bisa didapat, teks panel jurus tetap di dalam bingkainya dalam bahasa Spanyol dan Portugis, dan bar gulirnya muat dua belas baris.",
+          "Gelembung daging Tanemon tampil di Kota File pada game baru, Vemmon memakai teriakan Agumon, HerculesKabuterimon adalah Vaccine, dan bahasa Inggris mempertahankan nama Latin kartu asli saat bahasa Tionghoa juga terpasang.",
+          "Restoran Digitamamon menolak partner yang sudah kenyang, bukan memberinya makan.",
+          "Model yang diperbaiki: kepala, lengan, dan ekor MetalTyrannomon, kipas ekor Kyubimon, jubah Omnimon, pod bahu dan paha MegaGargomon, kaki Gallantmon yang menapak di klip perawatan, dan proporsi GrapLeomon.",
+          "Partner impor tidak lagi kehilangan frame saat mulai, berhenti, atau berbelok di lapangan.",
+          "Batu curling yang bersentuhan bertukar kecepatan sepanjang garis antara pusat keduanya, dan garis undian piala melewati tempat kosong.",
+          "Build situs web tidak lagi gagal di langkah efek dengan disc Digimon World 3 (USA)."
+        ],
+        "upgrade": "Save dari v0.0.9 tetap berfungsi, dan disc yang dibutuhkan tidak berubah. Cadangkan memory card-mu, boot disc baru dari awal, lalu muat save memory card; save state emulator tidak bisa dipakai lintas versi. Jurus terpilih yang tidak pernah dipelajari partnermu dihapus saat memuat."
       }
     },
     {
@@ -1347,6 +1455,46 @@
           "机房里的恶魔兽现在拥有无限山的属性。"
         ],
         "upgrade": "v0.0.8的存档可以继续使用，所需光盘没有变化。请先备份记忆卡，重新启动新光盘，再读取记忆卡存档；模拟器的即时存档不能跨版本使用。"
+      },
+      "id": {
+        "new": [
+          "Digimon impor mendapat finisher khas dengan nama dan efek sendiri, termasuk serangan adaptasi dari Digital Card Battle, Digimon World 2, dan Digimon World 3. Yang lain memakai efek Digimon World yang dirombak, dengan suara yang dipilih agar cocok dengan serangannya.",
+          "Patcher situs web dan desktop kini membaca image disc CHD. CHD yang didukung memakai versi 5; versi lama, image yang bergantung pada parent, dan audio FLAC tidak didukung.",
+          "Aplikasi desktop dan patcher baris perintah kini juga menerima image PBP satu disc yang tidak terenkripsi.",
+          "240 kartu koleksi baru, bernomor 66 sampai 305, dan gambar baru untuk 64 kartu asli agar seluruh koleksi tampak serasi. Album kini bisa digulir dan menghitung kartu yang ada. Baris NEW CARDS di OPTIONS (aktif secara bawaan) menambahkannya ke paket, mesin, toko harian, dan tukar merit; jika dimatikan, kartu asli dan gambarnya tidak berubah.",
+          "Status menampilkan jumlah pertarungan partnermu di baris BATTLES yang baru. Menekan Kotak di pilihan telur memilih telur acak, dengan baris petunjuk di bawah panel.",
+          "Curang mendapat baris untuk mempelajari satu atau semua jurus dan membuka seluruh bagan Digivolusi, dan daftarnya berputar dari baris terakhir ke baris pertama."
+        ],
+        "changed": [
+          "Banyak partner impor punya animasi diam, jalan, jalan lelah, dan lari yang dirombak: kaki lebih mantap, terbang dan berenang yang berbeda-beda, wajah yang bergerak, dan anggota tubuh yang tidak terlalu kaku. Wormmon bergerak lebih cepat, dan partner paling muda melompat lebih tenang.",
+          "Lebih banyak partner memakai gerakan duel, serangan, reaksi terkena pukulan, dan perayaan dari game asalnya. Yang lain punya cast, pukulan, jatuh, dan bangkit baru yang disesuaikan dengan tubuhnya.",
+          "Partner yang lelah, sakit, lapar, dan murung punya pose yang lebih berbeda-beda. Banyak animasi perawatan punya lebih sedikit tekukan mendadak, lompatan, dan bagian yang tenggelam ke tanah.",
+          "Finisher impor kini punya kekuatan yang sesuai tahap evolusinya: lebih rendah untuk Rookie, jangkauan bersama untuk Ultimate, dan serangan lebih kuat untuk Mega. Finisher area mengenai semua musuh. Cat's Eyes BlackGatomon tidak lagi membuat bingung.",
+          "AUTO memulai adegan di 30 fps yang stabil dan mencoba 60 hanya saat ada ruang, mengurangi frame pacing yang tidak rata dan pergantian berulang. Pertarungan biasa, turnamen, dan duel x2 berjalan lebih mulus; pertarungan berat masih bisa melambat.",
+          "Efek duel bergerak mulus pada frame rate yang ditampilkan dengan kerusakan dan waktu pukulan yang sama. Efek finisher punya ukuran dan posisi peluncuran yang direvisi, dengan lompatan berlebih diturunkan.",
+          "Membuka perawatan cepat atau tampilan Pemain membuat lapangan tetap bergerak selagi teks dimuat. Mojyamon menukar item langsung, tanpa menanyakan jumlah yang hanya bisa satu.",
+          "Kuis pembuka menjaga spesies starter-mu tetap jadi kejutan sampai kamu bangun di sampingnya. Memberi nama partner tetap opsional.",
+          "Pembuatan disc melakukan lebih sedikit kerja berulang, dan perkiraan sisa waktu di situs web lebih memperhitungkan pekerjaan yang masih menunggu.",
+          "Whamon feri digambar dengan ukuran penuhnya lagi di pantai, bukan tampak seperti partner kecil.",
+          "Guardromon kini juga bisa merombak Numemon, Geremon, MegaSeadramon, WaruSeadramon, dan Virus MetalGreymon menjadi saudara di level yang sama, dengan biaya dan peluang yang sama.",
+          "Bagan Digivolusi mengingat tab dan kursornya, dan kartu syarat terbuka lagi di tempat kamu meninggalkannya. Dalam pertarungan, daftar item hanya menampilkan item yang bisa kamu pakai. Layar hasil setelah pertarungan dan latihan menghitung lebih cepat."
+        ],
+        "fixed": [
+          "Memperbaiki finisher yang berjalan tanpa melukai musuh, termasuk milik Gatomon. Bom Maut Giromon mengarah ke targetnya dan memeriksa kena atau tidak saat mendarat.",
+          "Memperbaiki luapan gambar duel yang bisa membuat pertarungan ramai atau menu item duel macet, dengan perlindungan yang juga diterapkan pada efek turnamen dan VS.",
+          "Melewati animasi latihan tidak lagi diam-diam mengakhiri blok lima sesi. Tahan Batal saat jeda antar sesi untuk menghentikannya.",
+          "Jalan terprogram tidak lagi membuat tamer berputar-putar di Angkutan Birdra atau tersangkut di percakapan dan adegan lain.",
+          "Ruangan lama Suaka Es tetap bisa dijangkau setelah merekrut Angemon. Partner bayi baru bisa memicu penyelamatan dan pemeriksaan cerita yang sama seperti bayi asli.",
+          "Memperbaiki jebakan untuk partner besar di Galeri Tua, melebarkan jalan keluar dari ruang Andromon, dan memindahkan satu titik kedatangan menjauh dari tubuh musuh. Barang jatuhan duel di dalam tembok dipindah ke tanah yang terjangkau.",
+          "Myotismon tetap di lobi Arena pada malam hari seiring cerita berjalan, jauh dari jalur jalan utama. Digimon yang sebelumnya dikecualikan tapi bisa dibesarkan kini bisa ikut piala grade; Machinedramon dan Suijinmon bisa ikut Piala Metalic.",
+          "Melanjutkan save jauh dari pintu masuk layar tidak lagi mengacak petak tanah.",
+          "Teks hasil restoran menampilkan keuntungan makanan yang sebenarnya di semua bahasa. Saldo toko tidak menyisakan angka nyasar, gelembung suasana hati Monochromon hilang saat kamu pergi, dan label status serta ikon kotoran lebih jelas.",
+          "Model impor lebih sedikit berkedip, lebih sedikit wajah yang hilang, dan lebih sedikit bagian yang saling menembus, termasuk WarGreymon, Garbagemon, Kyubimon, MaloMyotismon, MegaGargomon, Omnimon, dan Raidenmon. Beberapa persinggungan masih ada. Jubah, sayap, bayangan bayi, dan perubahan ukuran antar animasi juga diperbaiki.",
+          "Memilih disc atau mengganti bahasa tidak lagi menggulir situs web kembali ke tautan changelog yang terbuka. Penyimpanan browser yang penuh saat konversi CHD dilaporkan sebagai kesalahan penyimpanan.",
+          "Memakai Toilet Portabel dari menu item memainkan animasi toilet, bukan animasi makan.",
+          "Devimon di Ruang Mesin kini punya stat Gunung Infinity-nya."
+        ],
+        "upgrade": "Save dari v0.0.8 tetap berfungsi, dan disc yang dibutuhkan tidak berubah. Cadangkan memory card-mu, boot disc baru dari awal, lalu muat save memory card; save state emulator tidak bisa dipakai lintas versi."
       }
     },
     {
@@ -1639,6 +1787,38 @@
           "大古拉兽的脸部不再有破洞。"
         ],
         "upgrade": "0.0.7存档可以继续使用；更新前请备份记忆卡，更新后检查已装备招式。所需光盘没有变化。请完整重启新光盘并读取记忆卡存档；旧版模拟器即时存档不能跨版本使用。0.0.8写入的存档不得用于旧版，包括VS登记数据。"
+      },
+      "id": {
+        "new": [
+          "Tingkat kesulitan HARD membuat musuh lebih tangguh dan agresif tanpa mengubah pertumbuhan partner atau hadiah.",
+          "Situs web kini punya wiki dengan halaman partner, pohon Digivolusi, sumber belajar jurus, panduan rekrutmen, dan artikel dalam sembilan bahasa halaman. Setiap bahasa punya panduan PDF yang bisa diunduh, dengan rahasia disembunyikan di balik peringatan spoiler.",
+          "Gelembung Marahi menjelaskan kapan partnermu bisa dimarahi. Gelembung HP rendah dan MP rendah lebih mudah dibaca."
+        ],
+        "changed": [
+          "Frame rate AUTO kini menyesuaikan tiap adegan, mencoba 60, 30, atau 20 fps tanpa perlu overclock CPU. OPTIONS di judul memungkinkan kamu memilih AUTO, 60, atau 20; kecepatan game tetap sama.",
+          "Save memory card baru memakai satu blok. Save lama dua blok tetap bisa dimuat, dan penulisan yang terputus tetap menyisakan salinan lengkap. Kemajuan tambahan yang rusak dilaporkan, bukan dibuang diam-diam.",
+          "Syarat Digivolusi menampilkan waktu yang masih dibutuhkan dan memperingatkan saat sisa usia terlalu pendek. Partner pertama kini punya usia awal yang sama dengan yang lahir belakangan.",
+          "Daftar jurus yang direvisi lebih cocok untuk lebih banyak partner, termasuk Tentomon dan beberapa Digimon Filth. Pembaruan bisa mengganti atau mengosongkan beberapa jurus yang dipasang; jurus yang sudah dipelajari tetap ada. Pertahanan di atas 999 tidak lagi mengurangi hampir semua pukulan menjadi 1.",
+          "Banyak partner punya ukuran, jalan, animasi serangan, aksesori, dan suara yang lebih baik, termasuk Armageddemon, KingEtemon, Silphymon, dan Valkyrimon. Latihan MP x5 selesai lebih cepat dengan keuntungan dan biaya perawatan yang sama.",
+          "Saat beberapa target Rookie ke Champion atau Champion ke Ultimate memenuhi syarat, Digivolusi kini memilih di antaranya secara acak dengan peluang sama. Memuat ulang save memory card dengan waktu berbeda bisa memberi hasil lain.",
+          "Seperti di 0.0.7, popup judul hanya muncul saat RAM 8 MB atau CPU boost belum aktif."
+        ],
+        "fixed": [
+          "Melanjutkan save menjaga tamer tetap terlihat saat kamu langsung bergerak. Memulai Game Baru setelah kembali ke judul tidak lagi mempertahankan umur partner sebelumnya.",
+          "Serangan lempar KingSukamon mengenai target kecil, partner serangga baru bisa ikut Piala Beetle, dan penguat stat VS bekerja di atas 999. Memperbaiki percakapan rekrutmen yang berputar-putar, bukan memulai pertarungannya.",
+          "Memperbaiki kantong tabrakan pemandangan dan jalan yang terblokir. Kamu bisa meninggalkan Kota Mainan saat ada tugas yang tertunda, dan tumpukan tanah terakhir tetap terlihat sampai penggalian selesai. Adegan rekrutmen menghormati prasyaratnya.",
+          "Keandalan yang lebih baik saat partner keluar dari toilet.",
+          "Keterangan area diterjemahkan, pengumuman rekrutmen diputar saat seharusnya, dan judul jukebox yang bergulir tidak lagi menyisakan serpihan nama sebelumnya.",
+          "Potret Status muat di panelnya, dengan partner kecil diperbesar dan ikon tidur tetap jelas.",
+          "Memperbaiki kegagalan patching Windows yang melibatkan resource Tionghoa. Patcher desktop menyegarkan paket yang sudah diperbaiki untuk rilis yang sama, bukan mempertahankan unduhan basi.",
+          "Berbicara dengan penjaga Suaka Es (Angemon di balik Wall of Hearts) setelah mencair tidak lagi membuat game crash.",
+          "Di habitat yang tidak disukai partner, wajah suasana hatinya kembali berkedip antara sedih dan senang, seperti di game aslinya.",
+          "Web builder di ponsel Android tidak lagi gagal dengan kesalahan izin file saat menyalin disc.",
+          "Mushroomon kini bisa ditemukan dan direkrut: dia muncul di Area Spora Gunung Panorama yang dituju rute normal.",
+          "Tiga Soulmon di layar Haunted/Phantomon kembali muncul di siang hari (00:00–19:59) dan setelah Phantomon direkrut.",
+          "Wajah WarGrowlmon tidak lagi berlubang."
+        ],
+        "upgrade": "Save dari 0.0.7 tetap berfungsi; cadangkan memory card-mu dan periksa jurus yang dipasang setelah memperbarui. Disc yang dibutuhkan tidak berubah. Boot disc baru sepenuhnya dan muat save memory card; save state emulator lama tidak bisa dipakai lintas versi. Save yang ditulis oleh 0.0.8 tidak boleh dipakai dengan versi lama, termasuk pendaftaran VS."
       }
     },
     {
@@ -1877,6 +2057,32 @@
           "修复Windows制作失败、iPhone光盘写入、存储警告误导和误报“其他标签页”的问题。Android下载保留.cue文件名。"
         ],
         "upgrade": "0.0.6版存档继续兼容。所需光盘不变。"
+      },
+      "id": {
+        "new": [
+          "Bahasa Mandarin Sederhana kini jadi bahasa dalam game. Aktifkan opsi RAM 8 MB di emulatormu untuk memakainya. Bahasa lainnya tetap berjalan di PlayStation 2 MB yang asli.",
+          "Tekan Square di mana saja di lapangan untuk perawatan cepat. Gelembung HP dan MP yang baru memberi peringatan saat salah satunya turun di bawah 30%.",
+          "Situs web punya halaman Data game dengan Jurus yang bisa dicari, peluang belajar, set jurus partner, dan syarat evolusi, dalam kesembilan bahasa halaman."
+        ],
+        "changed": [
+          "Indikator perawatan kini menunjukkan rasa lapar, kebutuhan ke toilet, dan tenaga, termasuk saat latihan. Penuh berarti aman. HUD perawatan, jam digital, dan bar nyawa musuh selalu aktif.",
+          "Frame rate menyesuaikan otomatis: 20 fps pada kecepatan CPU normal, 60 fps dengan overclock yang sesuai. Kecepatan game tetap sama.",
+          "Dengan DIGIMON BARU aktif, setiap In-Training punya enam jalur Rookie biasa dan setiap Ultimate yang bisa dipelihara punya dua Mega. Evolusi alami tidak lagi melompati tahap, dan Digimon awal dari kuis diperbarui.",
+          "Tukar-menukar Mojyamon diperbarui setiap hari dengan hadiah baru, termasuk item evolusi untuk Dolphmon. Di toko Monochromon kamu bisa memilih harga dan membaca reaksi pelanggan.",
+          "Lebih banyak partner impor mempelajari Jurus yang cocok dan lebih kuat. Serangan biasa tetap bertambah kuat pada Serangan tinggi, dan musuh memvariasikan gerakannya, bukan terus-menerus menyela kamu dengan serangan lemah.",
+          "Banyak Digimon impor kini punya proporsi, cara jalan, animasi pertarungan, suara, dan tempat favorit yang lebih baik. Potret partner muat di kotak status mereka."
+        ],
+        "fixed": [
+          "Memperbaiki hang saat makanan membuat sakit, saat bercakap-cakap dengan penghuni, dan dalam gerakan berskrip.",
+          "Rookie bisa ber-Digivolusi saat syaratnya terpenuhi setelah memuat save atau bangun tidur.",
+          "Memperbaiki pukulan dan tebasan yang meleset, jurus pamungkas yang mengenai penggunanya sendiri, dan MP yang terpakai untuk serangan saat duel cepat masih memuat.",
+          "Hadiah pertarungan dihitung dengan cepat dan bisa dilewati dengan andal. Kembali ke lapangan tidak lagi membuat kamera tersendat.",
+          "Double Floppy memulihkan 1.500 HP dan MP lagi. Toko menampilkan deskripsi item, dengan banyak deskripsi diperbaiki agar sesuai efeknya.",
+          "Memperbaiki nama Penitipan Item yang terpotong, jumlah Bit enam digit, baris tukar kartu yang kosong, dan banyak teks menu dan dialog terjemahan yang meluap.",
+          "Memperbaiki jalan kembali yang terblokir, dinding batu yang bisa dilewati, pintu keluar yang sulit terlihat, dan item di tanah yang tidak terjangkau.",
+          "Memperbaiki kegagalan build Windows, penulisan disc di iPhone, peringatan penyimpanan yang menyesatkan, dan galat \"tab lain\" yang keliru. Unduhan Android tetap memakai nama file .cue."
+        ],
+        "upgrade": "Save dari 0.0.6 tetap bisa dipakai. Disc yang dibutuhkan tidak berubah."
       }
     },
     {
@@ -2052,6 +2258,25 @@
           "桌面制作工具现可正确组合欧洲版基础光盘与日版Digital Card Arena。网页版制作工具会说明存储空间不足的情况。"
         ],
         "upgrade": "0.0.5版存档继续兼容。所需游戏不变；Digimon World 3（美国版）现为另一种受支持的来源。"
+      },
+      "id": {
+        "new": [
+          "Digimon World 3 (USA) kini bisa menyediakan impor World 3. Ketiga rilis World 3 yang didukung mendapat perbaikan model.",
+          "Toilet baru dan monster liar yang lebih kuat di Iron Hills, Seam, dan Overdell Pass. Setiap mesin penjual otomatis kini punya pilihannya sendiri."
+        ],
+        "changed": [
+          "Dengan DIGIMON BARU aktif, setiap Ultimate yang bisa dipelihara punya evolusi Mega, Whamon menjadi Ultimate, dan Vemmon menjadi Rookie. Bagan evolusi menampilkan semua jalur.",
+          "Banyak Digimon impor kini punya animasi jalan, lari, tidur, dan perayaan yang lebih baik, ukuran yang lebih stabil, sprite datar yang lebih jelas, serta suara dan Jurus yang lebih cocok.",
+          "Item langka harian di tanah muncul lebih sering.",
+          "Apocalymon mempertahankan ukuran raksasanya di setiap animasi."
+        ],
+        "fixed": [
+          "Memperbaiki hang saat telur menetas setelah partner-mu mati.",
+          "Memperbaiki pertarungan yang macet karena musuh yang gepeng, jeda setelah kemenangan, dan NPC di dekatnya yang ikut bertarung tanpa disengaja.",
+          "Memperbaiki percakapan perekrutan dan pabrik yang terblokir, item di tanah yang tidak terjangkau, kotak hasil gym, dan teks Ya/Tidak yang terpotong.",
+          "Patcher desktop kini menangani disc dasar Eropa dengan Card Arena Jepang dengan benar. Pembuat versi browser menjelaskan saat ruang penyimpanan tidak cukup."
+        ],
+        "upgrade": "Save dari 0.0.5 tetap bisa dipakai. Game yang dibutuhkan tidak berubah; Digimon World 3 (USA) kini menjadi sumber lain yang didukung."
       }
     },
     {
@@ -2407,6 +2632,45 @@
           "数码宝贝出发前往文件城时，会播放所在区域的加入音效，不再误播其他声音；梦貘兽会跑开，而非直接消失。"
         ],
         "upgrade": "旧版存档继续兼容。所需光盘不变，网页版制作工具现可记住这些光盘，供下个版本使用。"
+      },
+      "id": {
+        "new": [
+          "Delapan Digimon bayi baru: Pabumon, Pichimon, YukimiBotamon, dan Nyokimon, lalu Motimon, Bukamon, Nyaromon, dan Yokomon, masing-masing dalam perjalanan menuju partner-nya dari anime. Dengan DIGIMON BARU aktif, kelahiran kembali menawarkan delapan telur.",
+          "Setelah Monochromon bergabung dengan kota, sepupunya Tuskmon menjaga toko tetap buka, dengan penawaran hari ini yang bisa kamu tawar.",
+          "Rekapitulasi gym dan pertarungan menunjukkan tombol mana yang melewatinya.",
+          "Di komputer, pembuat versi web bisa mengingat disc-mu, jadi versi berikutnya tidak meminta disc itu lagi.",
+          "Horizon Patcher, aplikasi desktop untuk Windows dan macOS, membuat disc tanpa browser. Situs menawarkannya begitu siap untuk rilis ini."
+        ],
+        "changed": [
+          "Dengan DIGIMON BARU aktif, Phoenixmon, HerculesKabuterimon, MetalEtemon, Machinedramon, Analogman, dan Jijimon adalah Mega, dan setiap Champion punya dua Ultimate untuk dituju. Dengan opsi itu mati, setiap Digimon asli punya level aslinya.",
+          "Mega impor yang lebih tinggi daripada milik DW1 diturunkan hingga sekitar ukuran Machinedramon, dan SkullSatamon serta Knightmon ke ukuran Ultimate besar DW1.",
+          "Nefertimon mendapat cara jalan dan lari kucing yang sungguhan, dengan kaki depan di tanah dan di dalam sarung tangan besinya.",
+          "Mansion Key habis dipakai begitu ketujuh pintu terbuka, jadi tidak lagi memakan slot tas.",
+          "Digimon awal dari kuis Jijimon memulai dengan Jurus yang diajarkan evolusi ke mereka, jadi Gotsumon tidak lagi mulai dengan Tinju Megaton.",
+          "Setiap area baru punya tiga jamur harian, semuanya di lantai yang bisa dijangkau, dan Cakar Racun butuh lebih banyak MP.",
+          "Menu item Kunemon hanya menawarkan makanan, dan pekerjaan menggali tanah Drimogemon kini 5 perjalanan dengan upah dua kali lipat, bukan 10.",
+          "Latar yang diretas ulang mempertahankan warna senja dan malamnya, dan area luar ruangan baru punya senja dan malam yang lebih lembut seperti yang asli.",
+          "Bahasa Portugis menyebut File Island Ilha Arquivo dan File City Cidade Arquivo.",
+          "Disc yang dikenali pembuat versi tetapi belum bisa dipakai kini menyebutkan rilis yang bisa dipakai sebagai gantinya."
+        ],
+        "fixed": [
+          "Membeli di kios Kota File tidak lagi meninggalkan persegi panjang hitam di layar.",
+          "Game tidak lagi sesekali hang setelah pertarungan Meteormon, sebuah bug dari game aslinya.",
+          "Penyergapan Gabumon di Benteng Ogre tidak bisa lagi membuat game hang: Kotemon kini baru muncul di halaman setelah benteng jatuh.",
+          "Pertarungan yang menjatuhkan item tidak lagi berhenti di \"Pa\" sambil menunggu tombol.",
+          "Menu menampilkan huruf dan angka yang benar pada disc dasar Eropa dan Jepang.",
+          "Botamon, Punimon, Poyomon, atau Tsunomon yang terlahir kembali tidak lagi mungil di lapangan.",
+          "Kemenangan Seraphimon tetap di layar, tidak lagi terbang keluar dari atas.",
+          "Minotarumon, Raremon, PrinceMamemon, dan sembilan impor lain tidur tanpa terbalik atau tenggelam ke lantai.",
+          "Kamu tidak bisa lagi berjalan naik ke batu di layar ngarai baru, atau tersangkut di balik kursi atau tempat serupa di layar baru.",
+          "Di layar yang diretas ulang, potongan gambar lama tidak lagi tergambar di atas seni yang baru.",
+          "Dialog panjang mempertahankan nama pembicara di setiap bahasa dan font, teks Jepang tidak punya spasi nyasar, dan label keyboard nama terbaca benar di setiap bahasa.",
+          "Kotak Ya/Tidak di layar judul diterjemahkan begitu kamu mengganti bahasa.",
+          "Floramon dan beberapa lainnya menyebut item yang benar, dan MetalMamemon di Kota Factorial punya namanya sendiri.",
+          "Snimon dan Suijinmon makan lima kali sehari dan tidak lagi kelaparan hingga berat badan 1.",
+          "Digimon yang pergi ke kota memainkan jingle areanya, bukan suara nyasar, dan Tapirmon berlari pergi, bukan menghilang."
+        ],
+        "upgrade": "Save dari versi sebelumnya tetap bisa dipakai. Disc yang dibutuhkan tidak berubah, dan pembuat versi web kini bisa mengingatnya untuk versi berikutnya."
       }
     },
     {
@@ -2672,6 +2936,35 @@
           "功勋道具已达到堆叠上限时，再购买不再白白扣除功勋。"
         ],
         "upgrade": "旧版存档继续兼容，所需光盘不变。"
+      },
+      "id": {
+        "new": [
+          "48 Digimon impor kini punya proporsi DW1 yang lebih gempal, jadi lebih serasi di samping pemeran aslinya.",
+          "222 Digimon mendapat ikon gambar tangan, dan ikon di bagan evolusi dan tab Kota kini bergerak.",
+          "Gelembung daging kecil di atas petani menunjukkan kapan ada panen yang menunggu.",
+          "Layar Press Start memberi tahu pengaturan emulator mana yang membuat game berjalan lebih baik. Dengan RAM 8 MB, animasi langka tidak lagi menghentikan game sesaat."
+        ],
+        "changed": [
+          "Penyeimbangan besar mengubah umur, kenaikan latihan, bagan elemen, makanan dan harga restoran, perburuan, dan beberapa aturan evolusi.",
+          "Setiap kemenangan kini memberi setidaknya sedikit kenaikan stat, berdasarkan musuh terkuat.",
+          "Setiap sesi gym kini menghabiskan Kelelahan yang sama.",
+          "Mansion dan Suaka Es terbuka untuk partner mana pun begitu Myotismon dan Angemon bergabung, dan Numemon selalu bisa memakai kostum.",
+          "Dalam cerita tambahan, Sukamon membersihkan kotoran pulau seharga 1000 Bit, dan Andromon juga bisa mengubah Mamemon.",
+          "Menukar kartu dengan ShogunGekomon dan membeli item merit kini menerima jumlah berapa pun sekaligus.",
+          "39 partner impor yang lambat kini berjalan dan berlari dengan kecepatan normal, dan Silphymon serta Snimon bergerak lebih baik.",
+          "Tombol X di dekat mesin atau seseorang yang bisa diajak bicara kini membuka menu perawatan partner-mu saat menu itu tampil.",
+          "Pembuat versi web bekerja dengan semua disc yang didukung dan di komputer dengan memori lebih kecil."
+        ],
+        "fixed": [
+          "Partner dengan bar HP atau MP yang sangat panjang tidak lagi memulai pertarungan dengan bar kosong setelah tidur.",
+          "BlueMeramon kedua kini bertarung, tidak lagi mengulang satu kalimat.",
+          "Kamera tetap pada Tamer setelah adegan yang membawanya kembali.",
+          "Tab Kota tidak lagi terus membaca disc selama terbuka.",
+          "Menu menampilkan ikon tombol yang benar lagi, dan angka 2 terlihat benar di setiap bahasa.",
+          "Waktu bermain selalu menampilkan dua digit untuk menit, dan teks versi tetap di layar.",
+          "Membeli item merit dengan tumpukan penuh tidak lagi mengambil merit-mu dengan sia-sia."
+        ],
+        "upgrade": "Save dari versi sebelumnya tetap bisa dipakai. Disc yang dibutuhkan tidak berubah."
       }
     },
     {
@@ -2946,6 +3239,36 @@
           "一块曾保留英语的故事标牌，现已翻译为所有语言。"
         ],
         "upgrade": "v0.0.2存档继续兼容，所需四张光盘不变。已移出居民名单的角色会离开城市，其繁荣度不再计入。模拟器即时存档不能跨版本使用；请在新镜像中读取记忆卡存档。"
+      },
+      "id": {
+        "new": [
+          "Dua puluh Digimon baru bisa bergabung dengan kotamu. Masing-masing tinggal di satu tempat di dunia dan punya adegannya sendiri.",
+          "Saat Digimon bergabung dengan kotamu, jingle dan pesan kini memberi tahu kamu, hanya untuk pertama kali.",
+          "Di bagan evolusi, Square membuka daftar yang dibutuhkan tiap syarat dan yang dimiliki partner-mu. EVOLUTION GUIDE mati akan menghilangkannya.",
+          "Baris baru Mati karena tua di menu Cheat mengakhiri hidup partner-mu secara alami, setelah konfirmasi."
+        ],
+        "changed": [
+          "Keputusan cerita tidak lagi membuatmu kehilangan rekrutan: setiap pilihan mengarah kembali ke penghuni yang sama.",
+          "Penghuni kota kini karakter yang unik. 37 Digimon yang tadinya hanya musuh liar yang berulang tidak lagi jadi penghuni, dan tetap ada di dunia sebagai musuh biasa.",
+          "Di layar status, setiap baris perawatan menampilkan angkanya dalam kotak, kolom disiplin yang berulang dihapus, dan kebahagiaan terbaca dari 0 sampai 100.",
+          "Apemon, Gatomon, Salamon, dan Thundermon berjalan dan berlari dengan kecepatan normal, yang juga membuat pekerjaan bersama mereka jauh lebih cepat.",
+          "MetalGreymon Vaccine kini MetalGreymon yang asli berwarna emas, dengan animasi aslinya.",
+          "Nilai umur di menu Cheat kini berhenti di 1 jam, jadi mengeditnya tidak lagi bisa membunuh partner-mu."
+        ],
+        "fixed": [
+          "Curling berjalan mulus: tidak ada lagi lag saat menggerakkan kamera sambil membidik, dan skor, batu, dan petunjuk tidak lagi berkedip.",
+          "Partner di luar daftar asli kini terbaca dengan benar di gerbang atribut, jadi VioletElecmon dan lainnya tidak lagi keliru ditolak atau diizinkan masuk. Partner semacam ini yang berubah menjadi Sukamon juga kembali ke spesiesnya sendiri.",
+          "Latihan x5 tidak lagi berhenti untuk evolusi saat partner-mu tidak punya tujuan evolusi.",
+          "Memperbaiki hang saat partner-mu berjalan ke toilet atau berjalan dalam adegan.",
+          "Memperbaiki hang yang memblokir semua layar di sekitar Kota Factorial.",
+          "Memperbaiki hang setelah pilihan Guide me, dan hang di pertandingan latihan lobi Arena.",
+          "Tantangan Greymon tidak lagi menangkapmu di dekat pintu Jijimon. Tantangan itu dimulai dari percakapan dengan Jijimon, hanya dengan Champion atau lebih tinggi, dan sebelum itu tidak lagi menjauhkan Digimon lain.",
+          "Aruraumon tidak lagi menghalangi pintu klinik, dan Otamamon tidak lagi dihitung sebagai penghuni Kota.",
+          "Birdramon bergabung ke kota dengan benar, dan Whamon terlihat lagi serta menampilkan namanya di dialog.",
+          "Pertemuan malam tidak lagi dimulai dengan pembicaranya di luar layar.",
+          "Papan cerita yang tetap berbahasa Inggris kini diterjemahkan ke semua bahasa."
+        ],
+        "upgrade": "Save dari v0.0.2 tetap bisa dipakai dan keempat disc yang dibutuhkan tidak berubah. Penghuni yang tidak lagi termasuk daftar akan meninggalkan kotamu, dan poin mereka berhenti dihitung. Save state emulator tidak terbawa: muat save memory card-mu di disc yang baru."
       }
     },
     {
@@ -3301,6 +3624,45 @@
           "繁荣度超过100后，不再丢失“城市繁荣”勋章；七种野外招募会记入正确的数码宝贝；一处丢失丛林音乐的场景，也恢复了音乐。"
         ],
         "upgrade": "v0.0.1存档继续兼容，所需四张光盘不变。模拟器即时存档不能跨版本使用；请在新镜像中读取记忆卡存档。"
+      },
+      "id": {
+        "new": [
+          "Game baru kini dibuka dengan tes tujuh pertanyaan dari Jijimon, yang memilih partner-mu dari 35 Rookie, atau dari sembilan yang asli dengan DIGIMON BARU mati.",
+          "Tab Kota baru di menu Pemain: lihat siapa yang sudah bergabung dengan kotamu dan siapa yang belum.",
+          "Bar nyawa musuh yang baru di atas kepala setiap musuh, dengan HP saat ini.",
+          "Layar status menampilkan kesalahan perawatan, disiplin, dan bar Kelelahan.",
+          "Giliran kerja di toko Monochromon menampilkan keuntunganmu dan jumlah pelanggan saat kamu bekerja.",
+          "Jeda di lapangan menampilkan versi game dan, dengan CHEATS aktif, petunjuk bahwa Select membuka menu Cheat.",
+          "Baris baru di menu Cheat menyalakan atau mematikan pintasan Select. Pintasan itu mati secara default."
+        ],
+        "changed": [
+          "Pohon evolusi dibangun ulang: level Digimon dikoreksi, setiap Rookie yang bisa dipelihara mencapai minimal empat Champion dan setiap Champion yang bisa dipelihara minimal dua Ultimate. Save lama mempertahankan partner-nya, yang melanjutkan di level baru.",
+          "Musik terus berputar di antara layar yang memakainya bersama, tidak mulai dari awal lagi.",
+          "Kamera membingkai partner besar dengan pas dan tenang saat mereka diam.",
+          "MetalGreymon Vaccine kini bergerak dan bersuara seperti MetalGreymon. Lima belas Digimon lain mendapat suara yang lebih dekat dengan keluarganya, dan lima partner paling lambat bergerak lebih cepat.",
+          "Giliran kerja di toko Monochromon lebih mudah dimenangkan: target rekrutan lebih rendah.",
+          "Partner yang paling lapar memakai lebih sedikit tenaga, jadi tidak perlu sering diberi makan.",
+          "Di daftar menu Cheat, kiri dan kanan melompat 10 baris.",
+          "Nama area dan papan berbahasa Spanyol mengikuti rilis resmi Spanyol."
+        ],
+        "fixed": [
+          "Teks tidak lagi menumpuk di atas baris sebelumnya di DuckStation dengan Enable Texture Cache aktif.",
+          "Mem-patch dengan command line kini berfungsi di Windows, dan di folder yang namanya mengandung spasi.",
+          "Beberapa rute di area baru membuatmu tiba terlalu awal. Kini rute itu terbuka pada saat yang tepat, dan save yang sudah melewatinya tetap bisa berjalan kembali.",
+          "NPC dan peti tidak lagi menghalangi jalan atau harta di area baru.",
+          "Memperbaiki dinding, tangga, titik kedatangan, dan masalah kamera di area baru.",
+          "Batas waktu pertarungan kini menunggu Jurus yang aktif selesai, yang menghilangkan salah satu penyebab hang.",
+          "Partner dengan Otak tinggi tidak lagi kehilangan targetnya terhadap musuh dengan Pertahanan sangat tinggi.",
+          "Jijimon bicara lagi, tidak lagi membuka mesin save.",
+          "Tantangan Greymon di Kota File tidak lagi berulang di setiap kunjungan.",
+          "Menekan Select saat dijeda tidak lagi menggelapkan layar saat pertarungan.",
+          "Pada malam hari, jam tidak lagi menampilkan potongan label menu di bahasa terjemahan, dan label itu kini terbaca dengan benar dalam bahasa Jerman, Prancis, Italia, dan Katalan.",
+          "KingSukamon, Cherrymon, ShogunGekomon, Brachiomon, Tinmon, MasterTyrannomon, dan Hagurumon kembali ke ukuran dan gerakan aslinya sebagai NPC.",
+          "Kotemon, Taomon, Roachmon, dan MegaGargomon tidak lagi menampilkan perlengkapan cadangan di animasinya, reaksi terkena pukulan Kotemon pulih dengan benar, dan kaki depan Nefertimon diperbaiki.",
+          "Whamon tidak lagi menunggu di dermaga saat kapal feri tutup, dan Akatorimon bisa dijangkau di Berburu Harta.",
+          "Medali Kota Makmur tidak lagi hilang setelah kemakmuran melewati 100, tujuh rekrutan liar dihitung untuk Digimon yang benar, dan musik rimba kembali di layar yang kehilangannya."
+        ],
+        "upgrade": "Save dari v0.0.1 tetap bisa dipakai dan keempat disc yang dibutuhkan tidak berubah. Save state emulator tidak terbawa: muat save memory card-mu di disc yang baru."
       }
     },
     {
@@ -3709,6 +4071,51 @@
           "长名称能完整显示：“MetalGreymonVirus”不再被截成“MetalGreymonVi”，道具列表不再截短名称，健身房的“学会了”提示也能显示完整招式名。",
           "某项大赛不再使游戏在部分模拟器上卡死。",
           "对没有选项的问题按△，不再误执行无效脚本数据。"
+        ]
+      },
+      "id": {
+        "new": [
+          "Rilis publik pertama. Semua yang tercantum di sini adalah tambahan Horizon pada Digimon World yang asli.",
+          "What the Island Forgot: cerita baru yang dijalin ke dalam petualangan tahun 1999, dengan 69 area baru yang punya jalur, penghuni, dan pertarungannya sendiri. EXTENDED STORY di OPTIONS mematikannya.",
+          "Digimon yang kamu rekrut pindah ke Kota File dan menjadikannya milik mereka.",
+          "175 Digimon impor dari Digital Card Battle, Digimon World 2, dan Digimon World 2003 bergabung ke bagan evolusi, masing-masing dengan animasinya sendiri. NEW DIGIMON di OPTIONS mematikannya.",
+          "Level Mega yang baru di bagan evolusi.",
+          "Hingga 60 frame per detik di dunia, pertarungan, dan turnamen, sementara game mempertahankan pewaktuan aslinya: partner-mu menua, berlatih, dan lapar persis seperti dulu.",
+          "Seluruh game dalam delapan bahasa: Inggris, Spanyol, Portugis Brasil, Prancis, Jerman, Italia, Jepang, dan Katalan, dalam terjemahan baru yang mencakup label menu dan papan peta. Ganti bahasa di OPTIONS kapan saja. Terjemahannya masih draf beta.",
+          "Saat pertama dijalankan, game menanyakan bahasamu, dengan bendera, dan mengingatnya.",
+          "Font baru dengan spasi rata, atau yang asli kalau kamu merindukannya.",
+          "Bagan evolusi menunjukkan apa yang diminta setiap evolusi (perawatan, berat, stat).",
+          "Pertarungan di lapangan dimulai begitu Digimon menyerangmu, tanpa menunggu loading. QUICK BATTLE START di OPTIONS mematikannya.",
+          "R2 menjalankan pertarungan apa pun dengan kecepatan dua kali lipat.",
+          "START melewati evolusi yang sudah pernah kamu lihat.",
+          "Gym melatih lima sesi sekaligus, dengan kenaikan yang sama.",
+          "Menu perawatan: tekan X di depan partner-mu dan menu itu hanya mencantumkan yang dibutuhkannya, yang paling mendesak lebih dulu. Lencana X kecil memberi tahu saat menu itu ada.",
+          "Jam digital di bawah piringan.",
+          "Setiap kondisi yang aktif (lapar, mengantuk, sakit...) tampil sekaligus sebagai gelembung di atas partner-mu.",
+          "Bar status baru: kebahagiaan dan disiplin masing-masing satu bar, di lapangan dan di halaman Status.",
+          "HP dan MP partner-mu muncul di menu segitiga.",
+          "DIFFICULTY di OPTIONS: pada EASY, partner-mu memberi dua kali lipat kerusakan dan menerima setengahnya, dalam pertarungan liar dan turnamen.",
+          "Menu Cheat opsional, mati secara default: tambah Bit, penuhi kebutuhan, edit partner-mu, evolusikan, teleportasi, sembuhkan, simpan atau muat.",
+          "Keyboard nama tiga halaman dengan aksen dan simbol.",
+          "Memberi nama partner-mu bersifat opsional: lewati saja dan partner itu mempertahankan nama spesiesnya melalui evolusi dan kelahiran kembali.",
+          "Kotak jumlah untuk mesin kartu toko item, paket kartu, dan tukar-menukar Mojyamon: ubah jumlahnya satu atau sepuluh sekaligus.",
+          "JAPANESE CONTROLS di OPTIONS (○ untuk konfirmasi, × untuk batal), aktif secara default dengan disc Jepang.",
+          "Buat disc di browsermu di dw1horizon.com atau dengan patcher command line, dari keempat disc milikmu sendiri. Tidak ada yang diunggah.",
+          "Disc USA, kelima rilis Eropa, dan disc Jepang Rev 1 semuanya bisa dipakai sebagai game dasar."
+        ],
+        "changed": [
+          "Menu OPTIONS yang dirombak: setiap pengaturan punya barisnya sendiri, dan pilihanmu disimpan bersama save-mu.",
+          "Setiap titik di tanah memberikan itemnya sekali sehari, bukan lagi setiap kali kamu masuk ulang ke layar.",
+          "Digimon besar dibingkai oleh kamera, tidak lagi keluar dari layar.",
+          "Save ditulis sedemikian rupa sehingga penulisan yang terputus tetap meninggalkan satu salinan utuh.",
+          "Batas yang lebih tinggi untuk layar, item, dan spesies."
+        ],
+        "fixed": [
+          "Bug dari game aslinya: Tamer bernama B tidak lagi muncul sebagai \"Bayer\" di daftar save.",
+          "HAPPINESS digambar utuh di halaman Status.",
+          "Nama panjang muat: \"MetalGreymonVirus\" tidak lagi terpotong menjadi \"MetalGreymonVi\", begitu pula nama item di daftar, dan kotak \"belajar\" di gym menampilkan nama Jurus selengkapnya.",
+          "Piala turnamen tidak lagi membuat game hang di beberapa emulator.",
+          "△ pada pertanyaan tanpa jawaban untuk dipilih tidak lagi menjalankan sampah skrip."
         ]
       }
     }
