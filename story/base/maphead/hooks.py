@@ -920,7 +920,7 @@ def setup():    # section 12
     if recruited(Species.Piximon):
         return
     raw.store_random(random_roll_screen, 99)
-    if random_roll_screen <= 2:
+    if random_roll_screen <= 9:    # Horizon: 10 % a visit (the original: 3 %)
         load(Species.Piximon173)
         spawn(Species.Piximon173, slot=0, autotalk=True)
 
@@ -1022,7 +1022,7 @@ def setup():    # section 19
     engine.music_mode.set(0)
     music(3)
     raw.store_random(random_roll_screen, 99)
-    if random_roll_screen <= 2 and not recruited(Species.Mamemon):
+    if random_roll_screen <= 9 and not recruited(Species.Mamemon):    # Horizon: 10 % a visit (the original: 3 %)
         load(Species.Mamemon137)
         spawn(Species.Mamemon137, slot=0, autotalk=True)
     else:
@@ -2702,7 +2702,7 @@ def setup():    # section 153
     engine.music_mode.set(0)
     music(22)
     roll = random.roll(99)
-    if roll <= 2 and not recruited(Species.MetalMamemon):
+    if roll <= 9 and not recruited(Species.MetalMamemon):    # Horizon: 10 % a visit (the original: 3 %)
         load(Species.MetalMamemon149)
         spawn(Species.MetalMamemon149, slot=4, autotalk=True)
         return

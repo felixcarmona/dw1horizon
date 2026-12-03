@@ -3,8 +3,8 @@
   "files": {
     "maphead/hooks.py": {
       "original_sha256": "88d6d4c2d0833ad0f08821ce822b489ad5c446e1b7b0a4e12c04bf56f2a55e93",
-      "authored_sha256": "9618f5f8b53a1c1f4de6055906ea6c6a71383352fae726fb3c622f7d99720cb3",
-      "reason": "Optional partner naming prompts and canyon bandit battle music only while the encounter remains unbeaten; curling cups: a cup match brings its own rivals to the rink, and chips that do not fit in the inventory are kept and handed back; The post-game rematch stations hold the Chaos Generals (ChaosGreymon in the fortress room, ChaosPiedmon in the mansion basement, ChaosSeadramon in the ice hall); with NEW DIGIMON off the engine turns them back into Machinedramon"
+      "authored_sha256": "be6451ac4cda646b0fbcacc08d9c92f317a086c53de7435098a494c00af8a575",
+      "reason": "Optional partner naming prompts and canyon bandit battle music only while the encounter remains unbeaten; curling cups: a cup match brings its own rivals to the rink, and chips that do not fit in the inventory are kept and handed back; The post-game rematch stations hold the Chaos Generals (ChaosGreymon in the fortress room, ChaosPiedmon in the mansion basement, ChaosSeadramon in the ice hall); with NEW DIGIMON off the engine turns them back into Machinedramon; Piximon, Mamemon and MetalMamemon visit one time in ten, not one in thirty"
     },
     "zones/beetle-land/s103-107/script.py": {
       "original_sha256": "4b5406983586f8b5d9328e63b1c6b3b9cc41b6da32a69d1b0c73d0d9e7d5f6e4",

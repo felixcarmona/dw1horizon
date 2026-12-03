@@ -692,8 +692,8 @@ reachable if they are added to `EVOLUTION_PATHS`, and 63..65 only through items.
 - **In battle** (`battleMoveLearning`, `battle_ui.c:206`): at the end, for each normal technique (id < 0x3A) that **the
   enemies** used (`usedMoves`, up to 12) and that the partner lacks, whose specialty matches one of the species' three
   (`DigimonPara.special[j]`) and which is in its list of 16 (`DigimonPara.moves`): it qualifies if
-  `MOVE_LEARN_CHANCES[id][j] > rand(100)` (j = 0 main, 1 secondary, 2 tertiary; for example Fire Tower 25/16/11 %,
-  Spit Fire 30/22/15 %). If several qualify, **one** of them is learned at random.
+  `MOVE_LEARN_CHANCES[id][j] > rand(100)` (j = 0 main, 1 secondary, 2 tertiary; for example Fire Tower 38/24/17 %,
+  Spit Fire 45/33/23 %). If several qualify, **one** of them is learned at random.
 - **Brains training** (`TRN_awardBrainsTrainingGains`): on crossing 150, 250, 350, 450, 550, 650, 750, 800, 850, 900,
   950 or reaching 999 Brains (exactly 999 in the original; crossing 999 with the caps patch), `TRN_tryLearnMove`: for
   each specialty, the first technique in `TRN_D_8008F14C` (8 per specialty) that the partner lacks and can learn, with
