@@ -8,6 +8,7 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
+	"os"
 	"strconv"
 	"strings"
 	"sync"
@@ -20,9 +21,13 @@ import (
 
 type Config struct {
 	MinVersion string // "major.minor.patch"; empty accepts every version
-	AllowDev   bool   // accept development builds (a staging instance); see isDev
-	RoomSize   int    // 0 means 2
-	MaxRooms   int    // 0: no limit; past it TCreateRoom fails with ErrTooMany
+	// MinVersionFile: a file holding a "major.minor.patch" that is read again (at most every 2 s) so the minimum can
+	// be raised without a restart (a release step writes it). The effective minimum is the higher of this and
+	// MinVersion; a missing or unparsable file counts as none, so the file can never lower the flag.
+	MinVersionFile string
+	AllowDev       bool // accept development builds (a staging instance); see isDev
+	RoomSize       int  // 0 means 2
+	MaxRooms       int  // 0: no limit; past it TCreateRoom fails with ErrTooMany
 	// RoomTTL: a room with no running match is closed this long after its last change (create, join, leave, match
 	// end); its members get TLeftRoom (request 0) and its code is free again. 0 means 15 minutes.
 	RoomTTL time.Duration
@@ -52,6 +57,9 @@ type Hub struct {
 	matches                      atomic.Int64 // running
 	matchesTotal, ticks, expired atomic.Int64
 	roomsTotal, rejected         atomic.Int64
+	minMu                        sync.Mutex
+	minRead                      time.Time
+	minFile                      string // last valid content of MinVersionFile
 }
 
 type room struct {
@@ -232,7 +240,7 @@ func (s *Session) hello(req uint16, r *proto.Reader) bool {
 	}
 	if !s.h.versionOK(ver) {
 		s.h.rejected.Add(1)
-		s.reply(proto.TReject, req, (&proto.Writer{}).U8(proto.RejectVersion).Str(s.h.cfg.MinVersion))
+		s.reply(proto.TReject, req, (&proto.Writer{}).U8(proto.RejectVersion).Str(s.h.MinVersion()))
 		return false
 	}
 	sum := sha256.Sum256(key) // the id is public, the key is not
@@ -249,14 +257,52 @@ func isDev(v string) bool {
 	return l == "dev" || strings.Contains(l, "-dev")
 }
 
-func (h *Hub) versionOK(v string) bool {
-	if isDev(v) {
-		return h.cfg.AllowDev || h.cfg.MinVersion == ""
+// MinVersion: the oldest version that may play now (the flag, or the higher one in MinVersionFile); "" accepts all.
+func (h *Hub) MinVersion() string {
+	min := h.cfg.MinVersion
+	if h.cfg.MinVersionFile == "" {
+		return min
 	}
-	if h.cfg.MinVersion == "" {
+	h.minMu.Lock()
+	defer h.minMu.Unlock()
+	if time.Since(h.minRead) > 2*time.Second {
+		h.minRead = time.Now()
+		if b, err := os.ReadFile(h.cfg.MinVersionFile); err == nil {
+			if f := strings.TrimPrefix(strings.TrimSpace(string(b)), "v"); parseVer(f) != nil && !isDev(f) {
+				if f != h.minFile && h.cfg.Logf != nil {
+					h.cfg.Logf("minimum version from %s: %s", h.cfg.MinVersionFile, f)
+				}
+				h.minFile = f
+			}
+		}
+	}
+	if h.minFile != "" && (min == "" || verLess(parseVer(min), parseVer(h.minFile))) {
+		return h.minFile
+	}
+	return min
+}
+
+func verLess(a, b []int) bool {
+	if a == nil || b == nil {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return a[i] < b[i]
+		}
+	}
+	return false
+}
+
+func (h *Hub) versionOK(v string) bool {
+	min := h.MinVersion()
+	if isDev(v) {
+		return h.cfg.AllowDev || min == ""
+	}
+	if min == "" {
 		return true
 	}
-	a, b := parseVer(v), parseVer(h.cfg.MinVersion)
+	a, b := parseVer(v), parseVer(min)
 	if a == nil {
 		return false
 	}

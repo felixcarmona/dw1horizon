@@ -27,6 +27,9 @@ FAST = ('test_version', 'test_savecompat', 'test_pysum', 'test_derive_units',
         'test_engine_record', 'test_web_engine_plan', 'test_sign_units', 'test_record_groups', 'test_release_steps')
 
 
+ONLINE_STATUS = os.environ.get('ONLINE_STATUS_URL', 'http://127.0.0.1:8300/status')
+
+
 def git(*args, cwd=ROOT):
     return subprocess.check_output(['git', '-C', str(cwd), *args], text=True).strip()
 
@@ -428,6 +431,18 @@ def pipeline(a, r):
         r.cmd(cmd, env)
     with r.step('Build everything disc (original 2 MB hardware)'):
         r.cmd(['story/mods/what-the-island-forgot/build.sh'], env)
+    online = [py, 'tools/online/check_deploy.py', '--tree', w, '--url', ONLINE_STATUS]
+    with r.step('Online server: installed referee package against this release\'s battle code'):
+        # the stamp of the very tree just built; a mismatch means every online fight of the release ends at once
+        # (reason 4) until the package is rebuilt, installed and the server restarted (server/online/DEPLOY.md)
+        try:
+            r.cmd(online, env)
+        except RuntimeError as e:
+            if a.publish and not a.skip_online_check:
+                raise RuntimeError(f'{e}\nnot publishing with an online package of other battle code '
+                                   '(install the package of this build, restart, or --skip-online-check)')
+            print('\n' + '!' * 78 + '\n!! ONLINE BATTLES WILL BREAK: the deployed referee package is not of this release.\n'
+                  '!! Rebuild/install the package and restart the server BEFORE players update.\n' + '!' * 78, flush=True)
     elfmap = w / 'build/us/psx/gcc/SLUS_010.32.elf.map'
     with r.step('Executable heapcheck'):
         r.cmd([py, 'tools/heapcheck.py', elfmap], env)
@@ -579,6 +594,14 @@ def pipeline(a, r):
             r.cmd(['gh', 'release', 'create', a.tag, archive, *assets, '--verify-tag',
                    '--title', 'Digimon World Horizon ' + info['version'],
                    '--notes-file', a.notes_file])
+        with r.step('Online server: minimum version = this release (after publishing, never before)'):
+            # the server refuses older versions once ~/online/min-version says so (read again, no restart); and
+            # -allow-dev leaves its unit (server/online/DEPLOY.md, "At each release")
+            print(f'NOW: echo {info["version"]} > ~/online/min-version   (then drop -allow-dev from the unit)', flush=True)
+            try:
+                r.cmd([*online, '--version', info['version']], env)
+            except RuntimeError as e:
+                print(f'!! the online server does not require {info["version"]} yet: {e}', flush=True)
         with r.step('Publish the engine source to the decompilation fork'):
             publish_engine_tree(r, a)
 
@@ -659,6 +682,8 @@ def main(argv=None):
     p.add_argument('--skip-browser', action='store_true')
     p.add_argument('--browser-timeout', type=int, default=3600, help='browser reconstruction deadline in seconds')
     p.add_argument('--deploy', action='store_true', help='deploy to the configured server (off by default)')
+    p.add_argument('--skip-online-check', action='store_true',
+                   help='with --publish: publish even when the online referee package is of other battle code')
     p.add_argument('--publish', action='store_true', help='push tag and gh release create (off by default)')
     p.add_argument('--update-from', type=Path, metavar='DIR',
                    help='optional: the previous release discs cached in DIR (<key>.bin); make player update deltas and attach them')

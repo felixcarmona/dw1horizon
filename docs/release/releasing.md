@@ -294,6 +294,15 @@ engine archives remain on their Releases, not on Pages. The site builder limits
 the site to 900 MiB and each file to less than 100 MiB. No COOP/COEP headers are
 required by the current worker/OPFS implementation.
 
+## Online battles server
+
+Two release steps keep online fights working, described in `server/online/DEPLOY.md` ("At each release"):
+`tools/release.py` checks, after the disc build, that the referee package installed on the server was made from this
+release's battle code (`tools/online/check_deploy.py`; with `--publish` a mismatch stops the cut, and
+`--skip-online-check` overrides), and after publishing it prints the last step: `echo X.Y.Z > ~/online/min-version`
+(the server reads it again within seconds, no restart) so only the latest release may play online, and `-allow-dev` is
+dropped from the production unit. Install the new package and restart the server before players update.
+
 ## The desktop apps
 
 Pushing the tag also runs `.github/workflows/desktop.yml`: it builds Horizon Patcher for Windows and macOS from the

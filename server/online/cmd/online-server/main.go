@@ -31,6 +31,7 @@ func main() {
 	flag.StringVar(&o.MaintenanceFile, "maintenance-file", "", "while this file exists no new rooms or matches start (kill switch)")
 	flag.DurationVar(&o.Drain, "drain", 5*time.Minute, "on shutdown, how long running matches may take to finish")
 	flag.StringVar(&o.Hub.MinVersion, "min-version", "", "oldest client version accepted (empty: any)")
+	flag.StringVar(&o.Hub.MinVersionFile, "min-version-file", "", "file with a version, read again while running (a release step writes it); the minimum is the higher of it and -min-version")
 	flag.BoolVar(&o.Hub.AllowDev, "allow-dev", false, "accept development builds (staging instance)")
 	flag.IntVar(&o.Hub.MaxRooms, "max-rooms", 10000, "rooms open at once (0: no limit)")
 	flag.DurationVar(&o.Hub.RoomTTL, "room-ttl", 15*time.Minute, "an idle room (no match) closes this long after its last change")
@@ -88,6 +89,7 @@ func main() {
 			return
 		}
 		log.Printf("referee battle stamp %d (0: not checked)", stamp)
+		o.Stamp = stamp
 		// a build's package (manifest.json, referee/package.go) is checked whole: module, every kit and its checksum;
 		// a room whose arena it does not hold is refused when the match starts
 		var pkg *referee.Manifest

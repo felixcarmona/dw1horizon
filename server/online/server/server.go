@@ -5,6 +5,7 @@ package server
 import (
 	"context"
 	"crypto/tls"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log"
@@ -24,7 +25,9 @@ type Options struct {
 	// MaintenanceFile: while this file exists the server takes no new rooms or matches; running matches finish.
 	// Create it before a deploy, delete it after (no restart needed either way).
 	MaintenanceFile string
-	Drain           time.Duration // on shutdown: how long running matches may take to finish (0: 5 minutes)
+	// Stamp: the battle stamp of the installed referee package (0: none); reported by /status for the deploy check.
+	Stamp uint32
+	Drain time.Duration // on shutdown: how long running matches may take to finish (0: 5 minutes)
 	// SendBuffer: the kernel send buffer of each connection in bytes (0: the system's, which grows to megabytes).
 	// A small one bounds the memory a client that stops reading can hold and drops it sooner.
 	SendBuffer  int
@@ -89,6 +92,12 @@ func (s *Server) Mux() *http.ServeMux {
 		default:
 			fmt.Fprintln(w, "ok")
 		}
+	})
+	// /status: what the deploy check (tools/online/check_deploy.py) compares with the sources and the release being
+	// cut. Not in the proxy's public paths (only /healthz and /ws are): reach it on the loopback address.
+	mux.HandleFunc("/status", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]any{"stamp": s.opt.Stamp, "min_version": s.hub.MinVersion(), "allow_dev": s.opt.Hub.AllowDev})
 	})
 	mux.HandleFunc("/metrics", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; version=0.0.4")

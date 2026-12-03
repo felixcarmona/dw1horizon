@@ -10,6 +10,7 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
+	"encoding/json"
 	"encoding/pem"
 	"fmt"
 	"io"
@@ -545,4 +546,19 @@ func selfSigned(t testing.TB) (certPEM, keyPEM []byte) {
 	}
 	kb, _ := x509.MarshalECPrivateKey(k)
 	return pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}), pem.EncodeToMemory(&pem.Block{Type: "EC PRIVATE KEY", Bytes: kb})
+}
+
+func TestStatus(t *testing.T) {
+	f := filepath.Join(t.TempDir(), "min")
+	os.WriteFile(f, []byte("0.0.13"), 0o644)
+	r := start(t, Options{Stamp: 79229001, Hub: hubCfg{MinVersion: "0.0.12", MinVersionFile: f, AllowDev: true}})
+	code, body := r.get(t, "/status")
+	var st struct {
+		Stamp      uint32 `json:"stamp"`
+		MinVersion string `json:"min_version"`
+		AllowDev   bool   `json:"allow_dev"`
+	}
+	if code != 200 || json.Unmarshal([]byte(body), &st) != nil || st.Stamp != 79229001 || st.MinVersion != "0.0.13" || !st.AllowDev {
+		t.Errorf("status %d %q", code, body)
+	}
 }
