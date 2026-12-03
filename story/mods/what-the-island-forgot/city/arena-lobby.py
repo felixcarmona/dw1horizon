@@ -1,7 +1,8 @@
 # The Arena lobby, both of its screens: 208 until the ending, 223 after it (every way in loads 223 once engine.game_beaten is
 # set, and there Airdramon and MetalGreymon stand beside Greymon). Kotemon (Ogre Fortress) trains here by day once beaten where
 # it swings alone; Myotismon keeps the lobby at night after R2, on both screens. Kotemon stands on 208 only: 223 has no heap for
-# its 87 KB model next to Airdramon and MetalGreymon (195 KB needed, 192 KB free), so after the ending it is not in the lobby.
+# its 87 KB model next to Airdramon and MetalGreymon (195 KB needed, 192 KB free), so after the ending it trains at the Ogre
+# Fortress gate instead (arcs/residents/kotemon.py), every day.
 # Kotemon offers a spar, as often as asked (100 bits a win, 150 with the battle bonus; less than a wild fight). A battle starts
 # only once every bystander on screen has walked off it (BTL_handleBattleIntro): Greymon behind its desk cannot, and the lobby's
 # battles never began; Greymon steps out for the spar, and the spar ends by loading the screen again at entry 2 (clear of
