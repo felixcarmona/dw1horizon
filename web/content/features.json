@@ -1,5 +1,5 @@
 {
- "_doc": "The \"What's new\" cards, in this order (js/features.js renders them). Each: id, one {title, body} per page language (en, es, pt-br, fr, de, it, ja, ca; a missing one falls back to en; {n} and {languages} in them: how many languages the released disc plays in and their names in the page's language, from data/discs.json languages), media (src, webm, poster and alt may be one value or one per language: the Spanish page shows the Spanish picture; a missing language falls back to en): a list of {type: 'image', src, alt: {en, es, ...}} (a still), {type: 'video', src: the .mp4, webm: a smaller .webm when there is one, poster: a .jpg, alt} (a silent loop, played muted and inline only while on screen; the poster stands in under prefers-reduced-motion) or {type: 'compare', ...the same fields} (a side by side, original left and Horizon right, labelled in the picture itself; the card spans the row). The clips live in media/clips/ (build/web-media of the main checkout, published by deploy.sh; made by tools/showcase). An entry with no media is text only; \"wide\": true spans the row. note: the small print under the cards, one per language. Set controls: true for a long video: manual playback with native controls, no loop, lazy metadata loading; available under reduced motion too. \"hidden\": true keeps a card out of the page (not rendered, kept here to bring it back). A video with \"autoplay\": true starts by itself, muted, while on screen (also with controls; never under reduced motion).",
+ "_doc": "The \"What's new\" cards, in this order (js/features.js renders them). Each: slug (the card's anchor; not \"id\", which is Indonesian's language code), one {title, body} per page language (en, es, pt-br, fr, de, it, ja, ca, zh-hans, id; a missing one falls back to en; {n} and {languages} in them: how many languages the released disc plays in and their names in the page's language, from data/discs.json languages), media (src, webm, poster and alt may be one value or one per language: the Spanish page shows the Spanish picture; a missing language falls back to en): a list of {type: 'image', src, alt: {en, es, ...}} (a still), {type: 'video', src: the .mp4, webm: a smaller .webm when there is one, poster: a .jpg, alt} (a silent loop, played muted and inline only while on screen; the poster stands in under prefers-reduced-motion) or {type: 'compare', ...the same fields} (a side by side, original left and Horizon right, labelled in the picture itself; the card spans the row). The clips live in media/clips/ (build/web-media of the main checkout, published by deploy.sh; made by tools/showcase). An entry with no media is text only; \"wide\": true spans the row. note: the small print under the cards, one per language. Set controls: true for a long video: manual playback with native controls, no loop, lazy metadata loading; available under reduced motion too. \"hidden\": true keeps a card out of the page (not rendered, kept here to bring it back). A video with \"autoplay\": true starts by itself, muted, while on screen (also with controls; never under reduced motion).",
  "note": {
   "en": "Recorded in an emulator with enhancements on (3x resolution, texture filtering, geometry correction); the game itself draws at 320 x 240.",
   "es": "Grabado en un emulador con mejoras activadas (resolución 3x, filtrado de texturas, corrección de geometría); el juego en sí dibuja a 320 x 240.",
@@ -9,11 +9,12 @@
   "it": "Registrato in un emulatore con i miglioramenti attivi (risoluzione 3x, filtro delle texture, correzione della geometria); il gioco in sé disegna a 320 x 240.",
   "ja": "エミュレーターの画質向上機能（3倍解像度、テクスチャフィルタリング、ジオメトリ補正）を有効にして録画しています。ゲーム本来の描画解像度は320×240です。",
   "ca": "Gravat en un emulador amb millores activades (resolució 3x, filtratge de textures, correcció de geometria); el joc en si dibuixa a 320 x 240.",
-  "zh-hans": "视频录制于开启画质增强的模拟器（3倍分辨率、贴图过滤、几何校正）；游戏本身以320 x 240分辨率绘制。"
+  "zh-hans": "视频录制于开启画质增强的模拟器（3倍分辨率、贴图过滤、几何校正）；游戏本身以320 x 240分辨率绘制。",
+  "id": "Direkam di emulator dengan peningkatan aktif (resolusi 3x, filter tekstur, koreksi geometri); game itu sendiri menggambar di 320 x 240."
  },
  "features": [
   {
-   "id": "story",
+   "slug": "story",
    "media": [
     {
      "type": "video",
@@ -28,7 +29,8 @@
       "it": "Il tamer e Agumon camminano per luoghi nuovi: un ponte di corda in una miniera, una terrazza su un lago, una grande sala",
       "ja": "テイマーとアグモンが新しい場所を歩く様子：鉱山の吊り橋、湖を見下ろすテラス、大広間",
       "ca": "El domador i Agumon caminant per llocs nous: un pont de corda en una mina, una terrassa sobre un llac, una gran sala",
-      "zh-hans": "驯兽师与亚古兽走过新地方：矿坑吊桥、湖上露台和大殿"
+      "zh-hans": "驯兽师与亚古兽走过新地方：矿坑吊桥、湖上露台和大殿",
+      "id": "Tamer dan Agumon berjalan melewati tempat-tempat baru: jembatan tali di tambang, teras di atas danau, sebuah ruangan besar"
      }
     }
    ],
@@ -67,10 +69,14 @@
    "zh-hans": {
     "title": "全新故事：What the Island Forgot",
     "body": "熟悉场景的另一端，延伸出全新的地方，拥有各自的道路、居民与战斗，融入1999年的冒险。招募来的数码宝贝会搬进文件城，在这里安家。更喜欢原版故事？关闭EXTENDED STORY（扩展故事）即可。"
+   },
+   "id": {
+    "title": "Cerita baru: What the Island Forgot",
+    "body": "Tempat-tempat baru di luar layar yang kamu kenal, lengkap dengan jalan, penghuni, dan pertarungannya sendiri, dijalin ke dalam petualangan tahun 1999. Digimon yang kamu rekrut pindah ke File City dan menjadikannya rumah mereka. Lebih suka cerita aslinya? Matikan EXTENDED STORY."
    }
   },
   {
-   "id": "maps-tour",
+   "slug": "maps-tour",
    "media": [
     {
      "type": "video",
@@ -86,7 +92,8 @@
       "it": "Fai una passeggiata con Agumon",
       "ja": "アグモンと散歩しよう",
       "ca": "Fes un passeig amb Agumon",
-      "zh-hans": "和亚古兽散散步"
+      "zh-hans": "和亚古兽散散步",
+      "id": "Jalan-jalan bersama Agumon"
      }
     }
    ],
@@ -125,10 +132,14 @@
    "zh-hans": {
     "title": "和亚古兽散散步",
     "body": "跟随这段漫步视频，从头到尾走遍What the Island Forgot的新天地。"
+   },
+   "id": {
+    "title": "Jalan-jalan bersama Agumon",
+    "body": "Video berkeliling What the Island Forgot, dari langkah pertama sampai terakhir."
    }
   },
   {
-   "id": "digimon",
+   "slug": "digimon",
    "media": [
     {
      "type": "video",
@@ -144,7 +155,8 @@
       "it": "Tutti i 175 Digimon importati",
       "ja": "取り込まれた全175体のデジモン",
       "ca": "Els 175 Digimon importats",
-      "zh-hans": "全部175只导入数码宝贝"
+      "zh-hans": "全部175只导入数码宝贝",
+      "id": "Semua 175 Digimon impor"
      },
      "autoplay": true
     }
@@ -184,10 +196,14 @@
    "zh-hans": {
     "title": "全部175只导入数码宝贝",
     "body": "逐一展示所有导入的搭档及其待机动画。名称以英语显示。"
+   },
+   "id": {
+    "title": "Semua 175 Digimon impor",
+    "body": "Setiap partner impor, satu per satu, memainkan animasi diamnya. Nama dalam bahasa Inggris."
    }
   },
   {
-   "id": "finishers",
+   "slug": "finishers",
    "media": [
     {
      "type": "video",
@@ -203,7 +219,8 @@
       "it": "I finisher di tutti i Digimon importati, rifatti da zero",
       "ja": "取り込まれた全デジモンのフィニッシャーを一から作り直しました",
       "ca": "Els remats de tots els Digimon importats, refets des de zero",
-      "zh-hans": "所有导入数码宝贝的终结技，全部从零重制"
+      "zh-hans": "所有导入数码宝贝的终结技，全部从零重制",
+      "id": "Finisher setiap Digimon impor, dibuat ulang dari nol"
      }
     }
    ],
@@ -242,10 +259,14 @@
    "zh-hans": {
     "title": "专属必杀技",
     "body": "导入的数码宝贝拥有各自名称和效果的必杀技。威力与进化阶段相称：幼年期较温和，完全体以上更强。这些效果全部为本游戏从零制作。"
+   },
+   "id": {
+    "title": "Finisher khas",
+    "body": "Digimon impor punya finisher dengan nama dan efeknya sendiri. Kekuatannya menyesuaikan stage evolusi: lebih ringan untuk Rookie, lebih kuat untuk Mega. Semua efek itu dibuat dari nol untuk game ini."
    }
   },
   {
-   "id": "techniques",
+   "slug": "techniques",
    "media": [
     {
      "type": "video",
@@ -261,7 +282,8 @@
       "it": "Le 40 nuove tecniche, una dopo l'altra",
       "ja": "40の新しい技を順番に",
       "ca": "Les 40 tècniques noves, una rere l'altra",
-      "zh-hans": "40个新技能逐一展示"
+      "zh-hans": "40个新技能逐一展示",
+      "id": "40 Jurus baru, satu per satu"
      }
     }
    ],
@@ -300,10 +322,14 @@
    "zh-hans": {
     "title": "40个新技能",
     "body": "新增五行技能：黑暗、光明、水、武器与大地，每行八个技能，每个都有自己的特效。搭档像学习其他技能一样学会它们，野生数码宝贝也会用它们对付你。"
+   },
+   "id": {
+    "title": "40 Jurus baru",
+    "body": "Lima baris Jurus baru: Darkness, Light, Water, Weapon, dan Earth, masing-masing delapan Jurus, semuanya dengan efek sendiri. Partner-mu mempelajarinya seperti Jurus lainnya, dan Digimon liar juga memakainya untuk melawanmu."
    }
   },
   {
-   "id": "cards",
+   "slug": "cards",
    "media": [
     {
      "type": "image",
@@ -317,7 +343,8 @@
       "it": "Una delle carte nuove aperta nell'album: Angewomon, la carta 134",
       "ja": "アルバムで開いた新カードの1枚：エンジェウーモン（134番）",
       "ca": "Una de les cartes noves oberta a l'àlbum: Angewomon, la carta 134",
-      "zh-hans": "在相册中打开的一张新卡牌：天女兽，第134号"
+      "zh-hans": "在相册中打开的一张新卡牌：天女兽，第134号",
+      "id": "Salah satu kartu baru terbuka di album: Angewomon, kartu 134"
      }
     },
     {
@@ -332,7 +359,8 @@
       "it": "L'album delle carte, scorso fino alle carte nuove: ognuna con l'icona del suo Digimon",
       "ja": "新しいカードまでスクロールしたカードアルバム：各カードにそのデジモンのアイコン",
       "ca": "L'àlbum de cartes, desplaçat fins a les cartes noves: cadascuna amb la icona del seu Digimon",
-      "zh-hans": "滚动到新卡牌的卡牌相册：每张卡牌都有对应数码宝贝的图标"
+      "zh-hans": "滚动到新卡牌的卡牌相册：每张卡牌都有对应数码宝贝的图标",
+      "id": "Album kartu, digulir ke kartu-kartu baru: masing-masing punya ikon Digimon-nya"
      }
     }
    ],
@@ -371,10 +399,14 @@
    "zh-hans": {
     "title": "300张收集卡",
     "body": "第66至305号的240张新卡加入原有的64张，每张新卡都有与其数码宝贝相配的插画。卡册可以滚动，并统计你拥有的数量。在OPTIONS中关闭NEW CARDS选项，随时可以隐藏新卡。"
+   },
+   "id": {
+    "title": "300 kartu koleksi",
+    "body": "240 kartu baru, bernomor 66 sampai 305, bergabung dengan 64 kartu asli, masing-masing dengan gambar yang cocok dengan Digimon-nya. Album bisa digulir dan menghitung kartu yang kamu punya. Opsi NEW CARDS di OPTIONS menyembunyikan kartu baru kapan pun kamu mau."
    }
   },
   {
-   "id": "fps",
+   "slug": "fps",
    "media": [
     {
      "type": "compare",
@@ -389,7 +421,8 @@
       "it": "La stessa passeggiata per File City, fianco a fianco: l'originale a 20 fotogrammi al secondo, Horizon a 60",
       "ja": "ファイルシティを歩く同じ場面の比較：20fpsのオリジナルと60fpsのHorizon",
       "ca": "El mateix passeig per Ciutat File, un al costat de l'altre: l'original a 20 imatges per segon, Horizon a 60",
-      "zh-hans": "文件城中同一段行走的并排对比：原版每秒20帧，Horizon每秒60帧"
+      "zh-hans": "文件城中同一段行走的并排对比：原版每秒20帧，Horizon每秒60帧",
+      "id": "Perjalanan yang sama melewati File City, berdampingan: versi asli di 20 frame per detik, Horizon di 60"
      }
     }
    ],
@@ -428,10 +461,14 @@
    "zh-hans": {
     "title": "自动选择20/60帧",
     "body": "游戏会自动选择：原版PlayStation或正常CPU速度的模拟器使用均匀的20帧，CPU超频足够（250%）时使用60帧。游戏中调整超频后也会自动适应。逻辑和输入仍为20Hz。60帧插值画面最多延迟50毫秒。左侧为原版，右侧为Horizon。"
+   },
+   "id": {
+    "title": "20/60 fps otomatis",
+    "body": "Game memilih sendiri: 20 fps dengan jarak merata di PlayStation atau emulator dengan kecepatan CPU normal, dan 60 fps dengan overclock CPU yang cukup (250%). Game menyesuaikan diri saat overclock berubah di tengah permainan. Logika dan kontrol tetap di 20 Hz. Penghalusan di 60 fps menampilkan gambar hingga 50 ms lebih lambat. Kiri, versi asli; kanan, Horizon."
    }
   },
   {
-   "id": "guide",
+   "slug": "guide",
    "media": [
     {
      "type": "compare",
@@ -445,7 +482,8 @@
       "it": "L'albero delle evoluzioni di Agumon, fianco a fianco: l'originale lo disegna e basta, Horizon aggiunge una scheda con cosa chiede l'evoluzione selezionata, spuntata in base al tuo partner",
       "ja": "アグモンの進化ツリーの比較：オリジナルはツリーを表示するだけ、Horizonは選んだ進化の条件をカードで表示し、パートナーの達成状況にチェックを付ける",
       "ca": "L'arbre d'evolucions d'Agumon, un al costat de l'altre: l'original només el dibuixa, Horizon hi afegeix una fitxa amb el que demana l'evolució triada, marcat segons el teu company",
-      "zh-hans": "亚古兽进化树的并排对比：原版仅展示路线，Horizon增加所选进化的条件卡片，并对照搭档的现状逐项打勾"
+      "zh-hans": "亚古兽进化树的并排对比：原版仅展示路线，Horizon增加所选进化的条件卡片，并对照搭档的现状逐项打勾",
+      "id": "Pohon evolusi Agumon, berdampingan: versi asli hanya menggambarnya, Horizon menambahkan kartu berisi syarat evolusi yang dipilih, dicentang sesuai partner-mu"
      }
     }
    ],
@@ -484,10 +522,14 @@
    "zh-hans": {
     "title": "说清条件的进化指南",
     "body": "进化表会列出每条路线的条件，包括照顾、体重和能力。无需在旁边打开攻略，也能培育心仪的搭档。左为原版进化表，右为Horizon。"
+   },
+   "id": {
+    "title": "Panduan evolusi yang menjelaskan alasannya",
+    "body": "Bagan evolusi menunjukkan apa yang diminta setiap evolusi (perawatan, berat, status), jadi kamu bisa membesarkan partner yang kamu inginkan tanpa membuka panduan di sebelahnya. Kiri, bagan asli; kanan, bagan Horizon."
    }
   },
   {
-   "id": "battle",
+   "slug": "battle",
    "media": [
     {
      "type": "compare",
@@ -502,7 +544,8 @@
       "it": "Lo stesso incontro selvatico, fianco a fianco: l'originale aspetta con il suo fumetto, poi la scritta BATTLE e il caricamento; Horizon combatte subito",
       "ja": "同じ野生デジモンとの遭遇の比較：オリジナルはフキダシ、BATTLEの文字、読み込みを待つが、Horizonはすぐに戦闘開始",
       "ca": "El mateix encontre salvatge, un al costat de l'altre: l'original espera amb la bombolla, després les lletres BATTLE i la càrrega; Horizon ja està lluitant",
-      "zh-hans": "同一次野外遭遇的并排对比：原版先等待气泡、战斗字样和加载，Horizon立即开战"
+      "zh-hans": "同一次野外遭遇的并排对比：原版先等待气泡、战斗字样和加载，Horizon立即开战",
+      "id": "Pertemuan liar yang sama, berdampingan: versi asli menunggu dengan gelembungnya, lalu tulisan BATTLE dan loading; Horizon langsung bertarung"
      }
     }
    ],
@@ -541,10 +584,14 @@
    "zh-hans": {
     "title": "遭遇即开战",
     "body": "数码宝贝一扑过来，野外战斗就已开始，无需等待；战斗字样会在正在进行的战斗上方闪过。按R2可让任何战斗以双倍速度进行。左右均从同一次按下×开始对比：左为原版，右为Horizon。"
+   },
+   "id": {
+    "title": "Pertarungan langsung dimulai",
+    "body": "Tanpa menunggu: pertarungan di lapangan langsung dimulai begitu Digimon menyerangmu, tulisannya muncul di atas pertarungan yang sudah berjalan, dan R2 menjalankan pertarungan apa pun dengan kecepatan dua kali lipat. Kiri, versi asli; kanan, Horizon, dari satu tekanan X yang sama."
    }
   },
   {
-   "id": "language",
+   "slug": "language",
    "media": [
     {
      "type": "compare",
@@ -561,7 +608,8 @@
       "it": "Un dialogo di un personaggio, fianco a fianco: le lettere distanziate dell'originale e il nuovo carattere di Horizon",
       "ja": "キャラクターの会話の比較：オリジナルの間隔の広い文字と Horizon の新しいフォント",
       "ca": "Un diàleg d'un personatge, costat a costat: les lletres separades de l'original i la lletra nova d'Horizon",
-      "zh-hans": "同一角色的对话并排对比：原版疏散的字母间距与Horizon新字体"
+      "zh-hans": "同一角色的对话并排对比：原版疏散的字母间距与Horizon新字体",
+      "id": "Dialog seorang karakter, berdampingan: huruf renggang versi asli dan font baru Horizon"
      }
     }
    ],
@@ -600,10 +648,14 @@
    "zh-hans": {
     "title": "用熟悉的语言，读清每一行",
     "body": "全游戏重新翻译，菜单中的贴图文字也包括在内，可随时在OPTIONS（选项）中切换语言。原有八种语言均可在2 MB主机上游玩；简体中文为第九种语言，仅限8 MB主机，2 MB时显示为不可选并提示内存要求。其他语言可选间距均匀的新字体，或怀旧的原版字体；中文使用专用位图字体。左为原版，右为Horizon。"
+   },
+   "id": {
+    "title": "Bahasamu, dengan huruf yang enak dibaca",
+    "body": "Seluruh game dalam terjemahan baru, termasuk label yang dilukis di menu dan papan petunjuk di peta, bisa diganti di OPTIONS kapan saja. Font baru dengan jarak merata, atau font asli kalau kamu merindukannya. Kiri, versi asli; kanan, Horizon. Mandarin Sederhana membutuhkan RAM 8 MB; delapan bahasa lainnya berjalan di 2 MB."
    }
   },
   {
-   "id": "waiting",
+   "slug": "waiting",
    "media": [],
    "en": {
     "title": "Less waiting",
@@ -640,10 +692,14 @@
    "zh-hans": {
     "title": "少些等待",
     "body": "R2可让任何战斗加速一倍，健身房可一次连做五次训练。搭档获得的收益保持不变。"
+   },
+   "id": {
+    "title": "Lebih sedikit menunggu",
+    "body": "R2 menggandakan kecepatan pertarungan apa pun, dan gym melatih lima sesi sekaligus. Tidak ada yang mengubah apa yang didapat partner-mu."
    }
   },
   {
-   "id": "care",
+   "slug": "care",
    "media": [
     {
      "type": "image",
@@ -657,7 +713,8 @@
       "it": "Agumon con tre fumetti di condizione (fame, sonno, stanchezza), l'orologio con l'ora digitale e le barre di stato",
       "ja": "3つの状態フキダシ（空腹、眠気、疲れ）を出したアグモン、デジタル時刻付きの時計、ステータスバー",
       "ca": "Agumon amb tres bombolles d'estat (gana, son, cansament), el rellotge amb l'hora digital i les barres d'estat",
-      "zh-hans": "亚古兽同时显示饥饿、困倦、疲劳三个状态气泡，时钟带有数字时间，并显示状态条"
+      "zh-hans": "亚古兽同时显示饥饿、困倦、疲劳三个状态气泡，时钟带有数字时间，并显示状态条",
+      "id": "Agumon dengan tiga gelembung kondisi (lapar, mengantuk, lelah), jam dengan waktu digitalnya, dan bar status"
      }
     }
    ],
@@ -696,10 +753,14 @@
    "zh-hans": {
     "title": "搭档的需求，一眼看清",
     "body": "表盘下方显示数字时间，所有当前状态（饥饿、困倦、生病等）同时以气泡显示。"
+   },
+   "id": {
+    "title": "Kebutuhan partner-mu sekilas",
+    "body": "Jam digital di bawah dial, dan setiap kondisi aktif (lapar, mengantuk, sakit...) ditampilkan sekaligus sebagai gelembung."
    }
   },
   {
-   "id": "options",
+   "slug": "options",
    "media": [
     {
      "type": "image",
@@ -716,7 +777,8 @@
       "it": "Il menu OPTIONS della schermata del titolo",
       "ja": "タイトル画面のOPTIONSメニュー",
       "ca": "El menú OPTIONS de la pantalla de títol",
-      "zh-hans": "标题画面的OPTIONS菜单"
+      "zh-hans": "标题画面的OPTIONS菜单",
+      "id": "Menu OPTIONS di layar judul"
      }
     }
    ],
@@ -755,10 +817,14 @@
    "zh-hans": {
     "title": "各项功能，自由选择",
     "body": "语言、字体、难度、新数码宝贝、扩展故事、快速开战：标题画面的OPTIONS（选项）中，每项均可单独设置，选择随存档保存。"
+   },
+   "id": {
+    "title": "Pengaturanmu",
+    "body": "Bahasa, font, tingkat kesulitan, Digimon baru, cerita tambahan, dan awal duel cepat: masing-masing punya barisnya sendiri di OPTIONS di layar judul, dan pilihanmu tersimpan bersama datamu."
    }
   },
   {
-   "id": "bars",
+   "slug": "bars",
    "media": [
     {
      "type": "compare",
@@ -775,7 +841,8 @@
       "it": "La schermata di stato del compagno nell'originale (a sinistra) e in Horizon (a destra): le barre di felicità e disciplina",
       "ja": "パートナーのステータス画面。左がオリジナル、右がHorizon。幸福度と規律のバー",
       "ca": "La pantalla d'estat del company a l'original (esquerra) i a Horizon (dreta): les barres de felicitat i disciplina",
-      "zh-hans": "搭档状态页的对比：左为原版，右为Horizon，展示心情和纪律状态条"
+      "zh-hans": "搭档状态页的对比：左为原版，右为Horizon，展示心情和纪律状态条",
+      "id": "Halaman Status partner di versi asli (kiri) dan di Horizon (kanan): bar kebahagiaan dan disiplin"
      }
     }
    ],
@@ -814,10 +881,14 @@
    "zh-hans": {
     "title": "状态条，读数更直观",
     "body": "野外和状态页中的心情、纪律各用一条完整进度条显示，低于中点为红色，高于中点为绿色。原版会把每条状态条画两遍，因此到中点（心情0、纪律50）时，会先清空再重新填满。纪律范围为0至100，表示搭档有多听话：过低时会拒绝道具，训斥能提高纪律。左为原版，右为Horizon。"
+   },
+   "id": {
+    "title": "Bar yang menunjukkan posisimu",
+    "body": "Kebahagiaan dan disiplin masing-masing satu bar, dari kosong sampai penuh, merah di bawah tengah dan hijau di atasnya, di lapangan dan di halaman Status. Versi asli menggambar setiap bar dua kali, jadi bar itu kosong dan terisi lagi di tengah jalan (kebahagiaan 0, disiplin 50). Disiplin, dari 0 sampai 100, menunjukkan seberapa baik partner-mu mendengarkan: kalau terlalu rendah, ia menolak item, dan memarahinya menaikkannya. Kiri, versi asli; kanan, Horizon."
    }
   },
   {
-   "id": "carem",
+   "slug": "carem",
    "media": [
     {
      "type": "image",
@@ -834,7 +905,8 @@
       "it": "Il menu delle cure con ciò che serve al compagno",
       "ja": "パートナーに必要なものを並べたお世話メニュー",
       "ca": "El menú de cures amb el que necessita el company",
-      "zh-hans": "照顾菜单列出搭档当前的需求"
+      "zh-hans": "照顾菜单列出搭档当前的需求",
+      "id": "Menu perawatan yang menampilkan apa yang dibutuhkan partner"
      }
     }
    ],
@@ -873,10 +945,14 @@
    "zh-hans": {
     "title": "按搭档的需要，安排照顾菜单",
     "body": "在野外按□，即使远离搭档，菜单只列出它当前需要的照顾，最紧急的排在前面：该训斥时训斥，按病症给药，上厕所，饿了就喂食（最爱的食物优先），还有睡觉。可以打开菜单时，会出现一个粉色的□标记。"
+   },
+   "id": {
+    "title": "Menu perawatan yang tahu apa yang salah",
+    "body": "Tekan Square di lapangan, bahkan jauh dari partner-mu, dan menu hanya menampilkan apa yang ia butuhkan, yang paling mendesak dulu: omelan kalau pantas, obat untuk penyakitnya, toilet, makanan saat lapar (favoritnya dulu) dan tidur. Lencana Square merah muda kecil memberi tahu kapan menu itu tersedia."
    }
   },
   {
-   "id": "vitals",
+   "slug": "vitals",
    "media": [],
    "en": {
     "title": "HP and MP, right in the menu",
@@ -913,10 +989,14 @@
    "zh-hans": {
     "title": "菜单里，直接查看HP和MP",
     "body": "打开△菜单，搭档的HP和MP就会显示在屏幕右上角，样式与战斗界面一致：HP为绿色，低于一半变黄，低于四分之一变红；MP为蓝色。不必再打开状态页。"
+   },
+   "id": {
+    "title": "HP dan MP, langsung di menu",
+    "body": "Buka menu segitiga dan HP serta MP partner-mu muncul di kanan atas layar, digambar seperti HUD pertarungan: HP hijau yang berubah kuning di bawah setengah dan merah di bawah seperempat, dan MP biru. Tidak perlu membuka halaman Status."
    }
   },
   {
-   "id": "difficulty",
+   "slug": "difficulty",
    "media": [],
    "en": {
     "title": "An easy mode, if you want it",
@@ -953,10 +1033,14 @@
    "zh-hans": {
     "title": "想轻松些？可选简单模式",
     "body": "在OPTIONS（选项）中设置DIFFICULTY（难度）。EASY（简单）下，野外战斗和大赛中，搭档造成的伤害加倍，承受的伤害减半，中毒伤害也包括在内。NORMAL（普通）保持原版平衡，双人VS模式始终不受影响。"
+   },
+   "id": {
+    "title": "Mode mudah, kalau kamu mau",
+    "body": "DIFFICULTY di OPTIONS: pada EASY, partner-mu memberi dua kali lipat kerusakan dan menerima setengahnya, di pertarungan liar dan turnamen, termasuk racun. NORMAL adalah keseimbangan asli; mode VS dua pemain tidak pernah diubah."
    }
   },
   {
-   "id": "cheats",
+   "slug": "cheats",
    "wide": true,
    "media": [
     {
@@ -974,7 +1058,8 @@
       "it": "Il menu dei trucchi",
       "ja": "チートメニュー",
       "ca": "El menú de trucs",
-      "zh-hans": "作弊菜单"
+      "zh-hans": "作弊菜单",
+      "id": "Menu cheat"
      }
     }
    ],
@@ -1013,10 +1098,14 @@
    "zh-hans": {
     "title": "默认关闭的作弊菜单",
     "body": "在OPTIONS（选项）中打开CHEATS（作弊），暂停时按SELECT，即可添加比特、满足各种需求、编辑搭档数值、进化、传送到扩展故事中的任意地图、治疗、存档或读档。按住SELECT配合L1/R1切换搭档，配合L2/R2切换地图。默认关闭。"
+   },
+   "id": {
+    "title": "Menu cheat, mati sampai kamu memintanya",
+    "body": "Aktifkan CHEATS di OPTIONS dan tekan SELECT di layar jeda: tambah Bit, penuhi semua kebutuhan, ubah angka partner-mu, buat ia ber-Digivolusi, teleportasi ke peta mana pun di cerita tambahan, sembuhkan, simpan atau muat. SELECT dengan L1/R1 mengganti partner dan dengan L2/R2 berpindah antar peta. Secara bawaan mati."
    }
   },
   {
-   "id": "fixes",
+   "slug": "fixes",
    "media": [],
    "en": {
     "title": "Bugs of the original, fixed",
@@ -1053,10 +1142,14 @@
    "zh-hans": {
     "title": "修复原版错误",
     "body": "名字为B的驯兽师，不再在存档列表中显示成“Bayer”。状态页完整显示HAPPINESS。长名称也能完整显示：“MetalGreymonVirus”不再被截成“MetalGreymonVi”，道具列表不再截短名称，健身房的“学会了”提示也能显示完整招式名。修复了某项大赛在部分模拟器上卡死的问题；对没有选项的问题按△，也不再误执行无效脚本数据。"
+   },
+   "id": {
+    "title": "Bug versi asli, diperbaiki",
+    "body": "Tamer bernama B tidak lagi muncul sebagai \"Bayer\" di daftar simpanan. HAPPINESS digambar utuh di halaman status. Nama panjang muat: \"MetalGreymonVirus\" tidak lagi terpotong jadi \"MetalGreymonVi\", begitu juga nama item di daftar, dan kotak \"belajar\" di gym menampilkan nama Jurus selengkapnya. Piala turnamen tidak lagi membuat game hang di sebagian emulator, dan △ pada pertanyaan tanpa jawaban untuk dipilih tidak lagi menjalankan sampah skrip."
    }
   },
   {
-   "id": "naming",
+   "slug": "naming",
    "media": [
     {
      "type": "image",
@@ -1073,7 +1166,8 @@
       "it": "La tastiera dei nomi con lettere, numeri e simboli",
       "ja": "文字、数字、記号が使える名前入力キーボード",
       "ca": "El teclat de noms amb lletres, números i símbols",
-      "zh-hans": "包含字母、数字和符号的取名键盘"
+      "zh-hans": "包含字母、数字和符号的取名键盘",
+      "id": "Keyboard nama dengan huruf, angka, dan simbol"
      }
     }
    ],
@@ -1112,10 +1206,14 @@
    "zh-hans": {
     "title": "像手机一样的取名键盘",
     "body": "共有三页：字母、重音字母和符号（包括♥ ★ ♪）。搭档取名可跳过，跳过后会在进化和转生时始终采用当前种族名。新游戏中，公公兽会询问是否取名。简体中文也保留拉丁字母键盘，用于输入名字。"
+   },
+   "id": {
+    "title": "Keyboard nama seperti di ponsel",
+    "body": "Tiga halaman: huruf, aksen, dan simbol (termasuk ♥ ★ ♪). Memberi nama partner-mu itu opsional: lewati saja dan ia tetap memakai nama spesiesnya lewat evolusi dan kelahiran kembali. Game baru menanyakannya lewat Jijimon, apakah kamu mau memberinya nama."
    }
   },
   {
-   "id": "amount",
+   "slug": "amount",
    "media": [
     {
      "type": "image",
@@ -1132,7 +1230,8 @@
       "it": "Scegliere quanti oggetti scambiare",
       "ja": "交換するアイテムの数を選ぶ画面",
       "ca": "Triar quants objectes canviar",
-      "zh-hans": "选择道具交换数量"
+      "zh-hans": "选择道具交换数量",
+      "id": "Memilih berapa banyak item yang ditukar"
      }
     }
    ],
@@ -1171,6 +1270,10 @@
    "zh-hans": {
     "title": "一次选好数量",
     "body": "道具店的卡片贩卖机、卡包和毛人兽的交换都会打开数量框，可每次增减一个或十个，最多选到你持有或能携带的数量。"
+   },
+   "id": {
+    "title": "Tentukan berapa banyak yang kamu mau",
+    "body": "Mesin kartu di toko item, paket kartu, dan tukar-menukar Mojyamon membuka kotak jumlah: ubah satu atau sepuluh sekaligus, sampai jumlah terbanyak yang kamu punya atau bisa kamu bawa."
    }
   }
  ],
@@ -1183,7 +1286,8 @@
    "de": "Und außerdem",
    "it": "E ancora",
    "ja": "そのほか",
-   "ca": "I a més"
+   "ca": "I a més",
+   "id": "Dan juga"
   },
   "items": [
    {
@@ -1194,7 +1298,8 @@
     "de": "Spielstände werden so geschrieben, dass ein abgebrochener Schreibvorgang eine vollständige Kopie übrig lässt.",
     "it": "I salvataggi sono scritti in modo che una scrittura interrotta lasci una copia intera.",
     "ja": "セーブは書き込みが途中で止まっても完全なコピーが残るように書かれます。",
-    "ca": "Les partides s'escriuen de manera que una escriptura tallada deixa una còpia sencera."
+    "ca": "Les partides s'escriuen de manera que una escriptura tallada deixa una còpia sencera.",
+    "id": "Simpanan ditulis sedemikian rupa sehingga penulisan yang terputus tetap meninggalkan satu salinan utuh."
    },
    {
     "en": "Each spot on the ground gives its item once a day, not again every time you re-enter a screen.",
@@ -1204,7 +1309,8 @@
     "de": "Jede Stelle am Boden gibt ihren Gegenstand einmal am Tag, nicht bei jedem Betreten des Bildschirms neu.",
     "it": "Ogni punto del terreno dà il suo oggetto una volta al giorno, non di nuovo a ogni rientro nella schermata.",
     "ja": "地面の各スポットは、画面に入り直すたびではなく1日に1回だけアイテムをくれます。",
-    "ca": "Cada punt del terra dona el seu objecte un cop al dia, no un altre cop cada vegada que entres a la pantalla."
+    "ca": "Cada punt del terra dona el seu objecte un cop al dia, no un altre cop cada vegada que entres a la pantalla.",
+    "id": "Setiap titik di tanah memberikan itemnya sekali sehari, tidak lagi setiap kali kamu masuk ulang ke layar."
    },
    {
     "en": "JAPANESE CONTROLS in OPTIONS (○ confirms, × cancels), on by default with a Japanese disc.",
@@ -1214,7 +1320,8 @@
     "de": "JAPANESE CONTROLS in OPTIONS (○ bestätigt, × bricht ab), bei einer japanischen Disc standardmäßig an.",
     "it": "JAPANESE CONTROLS in OPTIONS (○ conferma, × annulla), attivo di default con un disco giapponese.",
     "ja": "OPTIONSのJAPANESE CONTROLS（○で決定、×でキャンセル）は、日本版ディスクでは初期設定でオンです。",
-    "ca": "JAPANESE CONTROLS a OPTIONS (○ confirma, × cancel·la), activat per defecte amb un disc japonès."
+    "ca": "JAPANESE CONTROLS a OPTIONS (○ confirma, × cancel·la), activat per defecte amb un disc japonès.",
+    "id": "JAPANESE CONTROLS di OPTIONS (○ untuk konfirmasi, × untuk batal), aktif secara bawaan dengan disc Jepang."
    },
    {
     "en": "The first start asks for your language, with flags, and remembers it.",
@@ -1224,7 +1331,8 @@
     "de": "Beim ersten Start wirst du nach deiner Sprache gefragt, mit Flaggen, und sie wird gemerkt.",
     "it": "Al primo avvio ti chiede la lingua, con le bandiere, e la ricorda.",
     "ja": "初回起動時に国旗つきで言語を選ぶ画面が出て、選んだ言語は記憶されます。",
-    "ca": "El primer arrencada et demana l'idioma, amb banderes, i se'n recorda."
+    "ca": "El primer arrencada et demana l'idioma, amb banderes, i se'n recorda.",
+    "id": "Saat pertama dijalankan, game menanyakan bahasamu, dengan bendera, dan mengingatnya."
    },
    {
     "en": "Big Digimon are framed by the camera instead of leaving the screen.",
@@ -1234,7 +1342,8 @@
     "de": "Große Digimon werden von der Kamera eingerahmt, statt aus dem Bild zu ragen.",
     "it": "I Digimon grandi sono inquadrati dalla camera invece di uscire dallo schermo.",
     "ja": "大きなデジモンは画面からはみ出さず、カメラがちゃんとフレームに収めます。",
-    "ca": "Els Digimon grans els enquadra la càmera, en lloc de sortir de la pantalla."
+    "ca": "Els Digimon grans els enquadra la càmera, en lloc de sortir de la pantalla.",
+    "id": "Digimon besar dibingkai oleh kamera, tidak lagi keluar dari layar."
    }
   ]
  }

@@ -10,7 +10,7 @@ import json, pathlib, re, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 FONT = HERE.parent / 'font'
-LANGS = ['en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans']
+LANGS = ['en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id']
 
 
 def parse_def(path=HERE / 'lang_strings.def'):
@@ -22,7 +22,7 @@ def parse_def(path=HERE / 'lang_strings.def'):
         strs = [s.encode().decode('unicode_escape') if '\\' in s else s
                 for s in re.findall(r'"((?:[^"\\]|\\.)*)"', m.group(3))]
         if m.group(1) == 'S':
-            strs = strs * 9
+            strs = strs * len(LANGS)
         rows.append((m.group(2), strs))
     return rows
 

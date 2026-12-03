@@ -26,7 +26,8 @@ from tools.dev.playtest.qol import ProofEmu
 from tools.dev.playtest.load_camera import card_fixture
 from tools.langpatch import elf_symbols
 
-CODES = ('en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca')
+CODES = ('en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id')  # MOD_LANG order
+TWO_MB = tuple(c for c in CODES if c != 'zh-hans')  # Chinese needs 8 MB: the 2 MB game refuses it
 FILE = {c: f'LANG{c[:2].upper()}.BIN' for c in CODES}
 
 
@@ -123,7 +124,7 @@ def main():
     ap.add_argument('--port', type=int, default=43411)
     ap.add_argument('--screen', type=int, required=True, help='a screen with translated signs (a .TFS copy)')
     ap.add_argument('--boot', default='en,es,ja', help='languages a saved card starts the game in')
-    ap.add_argument('--switch', default=','.join(CODES), help='languages modSetLanguage then goes through')
+    ap.add_argument('--switch', default=','.join(TWO_MB), help='languages modSetLanguage then goes through')
     ap.add_argument('--save', default='es', help='the language saved at Jijimon and cold-started from (empty: none)')
     a = ap.parse_args(); out = a.out.resolve(); out.mkdir(parents=True, exist_ok=True)
     disc = Disc(a.disc)

@@ -18,6 +18,7 @@ NAMES = {
     'ja': ('Japanese', ('ルーキーカップ', 'アマチュアカップ', 'エキスパートカップ', 'エリートカップ', 'レジェンドカップ')),
     'ca': ('Catalan', ('COPA NOVELL', 'COPA AFICIONAT', 'COPA EXPERT', 'COPA ELIT', 'COPA LLEGENDA')),
     'zh-hans': ('Simplified Chinese', ('新手杯', '业余杯', '专家杯', '精英杯', '传奇杯')),
+    'id': ('Indonesian', ('PIALA PEMULA', 'PIALA AMATIR', 'PIALA AHLI', 'PIALA ELITE', 'PIALA LEGENDA')),
 }
 PROMPT = '''Image 1 is a sheet of five title logos for a curling tournament in a 1990s PlayStation game: five names in English, one under the other, in fat, rounded, hand-drawn cartoon letters with a thick dark outline, on a perfectly flat pure magenta (#FF00FF) background that will be removed.
 

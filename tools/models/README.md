@@ -356,6 +356,12 @@ tore apart in the field and care clips (up to 81 units). Its `gait` stage, `fiel
 keeps the donor's motion but turns each wing joint only about its own seam (the smallest turn that lays the child's
 seam back on its parent's, plus the offset onto the same spot); every clip it writes stays within 3 units, as the source clips
 do. Its walk and run play Piximon's wing flap (bank 1 note 15, `movement_sound` in `models.json`).
+The same stage then runs `field_animations/demidevimon_flight.py`, which replaces Birdramon's idles, walks, run,
+praise (0x0B) and sleep (0x09) with DemiDevimon's own hand-keyed flight: a quick downstroke forward and down, a slower
+recovery up and back, the body bobbing after each beat, the wing tips lagging the shoulders; praise is a hop on three
+bigger flaps and sleep two slowing beats, a landing on tucked feet and the wings folded down around the body. Praise
+and sleep start on the idle's first pose, every flap of the walks and run has its sound, and 0x09 and 0x0B are no
+longer among the recipe's battle originals.
 `PYTHONPATH=tools python3 -W ignore -m unittest tools.test_demidevimon_wings` (after a build).
 
 WarGrowlmon (326) wears Growlmon's (320) skeleton and field programs: recipe `326` in `native-bindings.json`, with `donor_species` 320 (the
@@ -837,7 +843,9 @@ its place while the body, neck, jaw and tail act, at most two legs step at a tic
 clip keeps its length and cues and starts and ends on the idle's first pose. The condition idles (sick 14, hungry 15,
 toilet 16, sleepy 17, unhappy 19) tipped or reared the body with four feet in the air; they are written the same way, as
 72-tick loops over the field idle's breathing with a held posture per condition, and care-idles.json no longer lifts them
-(it still retimes 1 and 18). `tools/test_armageddemon_care.py` covers it;
+(it still retimes 1 and 18). Eating (8), falling asleep (9, ending low between the planted feet, held), HP training (0x1B,
+now its own walk in place two legs at a time instead of the battle walk 0x23) and the block (0x25) are written the same
+way. `tools/test_armageddemon_care.py` covers it and runs care_qa on every care and condition slot;
 `care_qa.py` now flags walkers on six feet or more that lift over a third of their feet or sink 0.1 heights.
 
 Arukenimon's (311) idle, walk, condition walk and run (70/22/20/18 ticks) swung the six legs as rigid posts (foot slip 75 to

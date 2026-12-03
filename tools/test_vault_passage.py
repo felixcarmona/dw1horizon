@@ -35,5 +35,34 @@ class VaultPassage(unittest.TestCase):
         self.assertIn('vault_kept.set()', (ARCS / 'wall-of-hearts.py').read_text())
 
 
+ROOT = ARCS.parents[4]
+
+
+@unittest.skipUnless((ROOT / 'extracted/SCN/DG.SCN').exists(), 'needs extracted/')
+class AngemonKeepsTheDoor(unittest.TestCase):
+    """After "Stay" Angemon is unrecruited, and the pedestal's awakening (93:5: the statue's talk, and the then=5 of every
+    climb back up from 98) recruits whoever is not recruited: it must end at once while Angemon keeps the door."""
+
+    def test_awakening_does_not_run_again_after_stay(self):
+        import json, os, sys
+        from unittest.mock import patch
+        sys.path.insert(0, str(ROOT / 'tools'))
+        from dws.build import compile_sources
+        lock = ROOT / 'story/mods/what-the-island-forgot/save.lock'
+        root3 = json.loads(lock.read_text())['flags']['root3']
+        real = os.path.exists
+        with patch('os.path.exists', side_effect=lambda p: 'what-the-island-forgot-maps' in str(p) or real(p)):
+            prog = compile_sources([str(ROOT / 'story/base/zones/ice-sanctuary/s093-97/script.py'), str(ARCS / 'statue-room.py')],
+                                   exe='story-state', lock=str(lock))
+        sec5 = [e for e in prog.b.scripts[93]['events'] if e[0] == 5]
+        guards = [e[2] for e in sec5 if not e[1]]
+        self.assertEqual(len(guards), 1, 'the mod guards section 5 ahead of the base awakening')
+        code = [l.strip() for l in guards[0]]
+        self.assertIn('not trigger 220', code[0])               # Angemon not recruited
+        self.assertIn(f'IF trigger {root3},', code[0])          # after "Stay"
+        self.assertEqual(code[1], 'END_SECTION')
+        self.assertTrue(any(e[1] for e in sec5), 'the base awakening stays for the first recruit')
+
+
 if __name__ == '__main__':
     unittest.main()

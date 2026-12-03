@@ -328,6 +328,7 @@
  "what-the-island-forgot.819632a5": "«Tag 40. Der Boden verändert sich hier. Letztes Jahr tat er das nicht.»",
  "what-the-island-forgot.8986bfdf": "«Tag 41. Die Hälfte der Kisten ist weg. Niemand hörte etwas.»",
  "what-the-island-forgot.148a1185": "«Tag 43. Wir ziehen weiter nach Norden. LAGER 3 liegt unter dem Plateau.»",
+ "what-the-island-forgot.3979d753": "Grrr!",
  "what-the-island-forgot.d3ae0dfc": "Der Pfad ist versperrt. Erst müssen wir den Weg zur Savanne öffnen.",
  "what-the-island-forgot.a7ea33ad": "Niemand verlässt diesen Ort mit einem Namen. Sie nicht, du nicht.",
  "what-the-island-forgot.244f3d37": "Ich darf keinen einzigen Fehler machen... und jetzt...",
@@ -983,5 +984,9 @@
  "what-the-island-forgot.4f033a8b": "Erhalten: {item Item.PowerFruit}.",
  "what-the-island-forgot.a2da67e0": "Erhalten: {item Item.PowerIce}.",
  "what-the-island-forgot.3946a4ba": "Erhalten: {item Item.SpeedLeaf}.",
- "what-the-island-forgot.b333c8c6": "Erhalten: {item Item.SageFruit}."
+ "what-the-island-forgot.b333c8c6": "Erhalten: {item Item.SageFruit}.",
+ "what-the-island-forgot.90c66dcf": "Bzzzt! Steh nicht so rum, Kumpel. Sag Andromon, er soll diesen Computer abschalten!",
+ "what-the-island-forgot.d5eb18f9": "He-he-hii! Schön ruhig jetzt.",
+ "what-the-island-forgot.23ae75be": "Wenn hier wieder offen ist und deine Stadt einen Koch hat, komm noch mal durch diese Tür.",
+ "what-the-island-forgot.d606201d": "Dann spiel ich dir was vor, bzzzt!"
 }

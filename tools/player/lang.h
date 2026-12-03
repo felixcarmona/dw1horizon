@@ -1,4 +1,4 @@
-/* Horizon Play's languages (docs/player.md, "Languages"): the nine of the game, the texts of the menu and the overlays in
+/* Horizon Play's languages (docs/player.md, "Languages"): the ten of the game, the texts of the menu and the overlays in
  * each (lang_strings.def), and how the language is chosen: the LANGUAGE card in SETTINGS, else the language the game
  * is set to (read from the memory card), else the system's, else English. */
 #pragma once
@@ -7,7 +7,7 @@
 #include <stdint.h>
 
 /* the game's runtime language numbers (MOD_LANG_*) */
-enum { LANG_EN, LANG_ES, LANG_PT, LANG_FR, LANG_DE, LANG_IT, LANG_JA, LANG_CA, LANG_ZH, LANG_COUNT };
+enum { LANG_EN, LANG_ES, LANG_PT, LANG_FR, LANG_DE, LANG_IT, LANG_JA, LANG_CA, LANG_ZH, LANG_ID, LANG_COUNT };
 
 /* the texts' keys: T_ for the menu and the overlays (in capitals), MB_ for the system's message boxes */
 enum { T__FIRST = 63,
@@ -30,7 +30,7 @@ int lang_from_card(const uint8_t *card, size_t n);
 void lang_note_card(const uint8_t *card, size_t n);
 const char *lang_code(int lang);            /* "en", "es", "pt-br", ... */
 int lang_from_code(const char *code);       /* -1 if not one */
-int lang_from_locale(const char *locale);   /* "es_ES.UTF-8", "pt-BR", "zh-Hans-CN" ...: -1 if not one of the nine */
+int lang_from_locale(const char *locale);   /* "es_ES.UTF-8", "pt-BR", "zh-Hans-CN" ...: -1 if not one of the ten */
 
 /* a Japanese or Chinese character: its 12 x 12 shape (lang_glyphs.c) */
 typedef struct { uint32_t cp; uint8_t cls; uint16_t rows[12]; } LangGlyph;   /* cls: 1 Japanese, 2 Chinese, 3 both */

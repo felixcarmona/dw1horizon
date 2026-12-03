@@ -32,13 +32,14 @@ final class LangChoice {
         return base.createConfigurationContext(cfg);
     }
 
-    /** The game's language codes (en es pt-br fr de it ja ca zh-hans) as a Locale; null for auto or an unknown one. */
+    /** The game's language codes (en es pt-br fr de it ja ca zh-hans id) as a Locale; null for auto or an unknown one. */
     static Locale locale(String code) {
         if (code == null) return null;
         switch (code) {
             case "en": case "es": case "fr": case "de": case "it": case "ja": case "ca": return new Locale(code);
             case "pt-br": return new Locale("pt", "BR");
             case "zh-hans": return Locale.forLanguageTag("zh-Hans");
+            case "id": return new Locale("id");   // Android reads it as "in": res/values-in
             default: return null;
         }
     }

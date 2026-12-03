@@ -1,6 +1,6 @@
 # Translated tournament banners
 
-`delta/<language>/` contains our RGB edits for all eight languages. The localization
+`delta/<language>/` contains our RGB edits for the nine languages other than Simplified Chinese. The localization
 step adds each delta modulo 256 to the player's banner pixels before quantization.
 No full player-disc banner is a committed input.
 

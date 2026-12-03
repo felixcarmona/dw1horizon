@@ -83,7 +83,7 @@ def check(site):
                 assert parts.fragment in parsed[target].ids,f'Missing wiki anchor: {target.relative_to(site)}#{parts.fragment}'
     # Dialogue and secret route records are present only inside closed, marked disclosures.
     data=build.model.load(manifest['tag'])
-    for lang in build.model.LANGS:
+    for lang in manifest.get('languages',build.model.LANGS):
         base=site/'wiki'/lang
         assert not (base/manifest['tag']).exists(),'Version archives must not be generated'
         dialogue=build.model.bakemon_dialogue(data['files'],lang)

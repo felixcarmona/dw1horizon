@@ -1,0 +1,167 @@
+{
+ "s001.sec5.u0": "Ayo, ini baru permulaan!",
+ "s001.sec6.u0": "Hup... hup... Dorong... hup...",
+ "s001.sec7.u0": "Sekarang aku makan kamu, ya!",
+ "s001.sec8.u0": "Tolong, tunggu sebentaaar, ya!",
+ "s001.sec9.u0": "Aku datang!",
+ "s001.sec10.u0": "Apa? Aku salah apa sama kamu?",
+ "s001.sec11.u0": "Harusnya aku tidak ikut campur...",
+ "s001.sec12.u0": "Astaga... Grr, grr, grr...",
+ "s003.sec5.u0": "Ayo, ayo!",
+ "s003.sec6.u0": "Raaargh!",
+ "s003.sec7.u0": [
+  [
+   "{color 7}??? {color 1}",
+   "......"
+  ]
+ ],
+ "s003.sec7.u1": [
+  [
+   "{color 7}??? {color 1}",
+   "......Aku bunga."
+  ]
+ ],
+ "s003.sec7.u2": [
+  [
+   "{color 7}??? {color 1}",
+   "......Aku cuma bunga, tuh."
+  ]
+ ],
+ "s003.sec7.u3": [
+  [
+   "{color 7}??? {color 1}",
+   "Sudah kubilang aku bunga! Kamu",
+   "memang tidak mau menyerah, ya?!"
+  ]
+ ],
+ "s003.sec7.u4": "Iya deh, iya! Aku cuma benar-benar benci berkelahi!",
+ "s003.sec7.u5": "Kalau begitu...",
+ "s003.sec7.u6": "Datanglah ke kota. Di sana damai.",
+ "s003.sec7.u7": [
+  [
+   "Kota?"
+  ],
+  [
+   "Kedengarannya seru. Mungkin aku ikut! Aku",
+   "Palmon. Akan kubuktikan aku berguna!"
+  ]
+ ],
+ "s003.sec7.u8": "Palmon bergabung dengan kota!",
+ "s003.sec8.u0": "Punyaku!",
+ "s003.sec9.u0": "Kena kamu!",
+ "s004.sec6.u0": "Kamu cuma bakal terluka, tahu.",
+ "s004.sec6_dup4.u0": "Astaga... Dasar anak-anak.",
+ "s004.sec7.u0": "Baiklah. Aku akan mengalah sedikit.",
+ "s004.sec8.u0": "Hidungmu itu akan kupatahkan!",
+ "s004.sec9.u0": "Kupatahkan kamu seperti ranting!",
+ "s004.sec51.u0": [
+  [
+   "{color 7}??? {color 1}",
+   "Monyet pun bisa jatuh dari..."
+  ],
+  [
+   "{color 7}??? {color 1}",
+   "Terbang... Lutut... Jatuuuh!!!"
+  ]
+ ],
+ "s004.sec51.u1": "Uk! Aku yang hebat ini, kalah...? Tidak, tidak! Kalian bukan apa-apa!",
+ "s004.sec51.u2": "...Pecundang yang tidak mau mengaku. Padahal dia yang menyerang kita duluan...",
+ "s004.sec51.u3": [
+  [
+   "Uk-uk! Grrr... Baiklah, kalau begitu..."
+  ],
+  [
+   "Akan kutunjukkan kemampuanku yang",
+   "sebenarnya, di kota kalian itu! Lihat saja!",
+   "Uk!"
+  ]
+ ],
+ "s004.sec51.u4": "Etemon bergabung dengan kota!",
+ "s004.sec81.u0": "Hm? Ada ukiran di sini.",
+ "s004.sec81.u1": "Tidak ada orang di rumah! Pergi sana!",
+ "s004.sec81.u2": "Ada yang tinggal di sini?",
+ "s105.sec5.u0": "A-aku tidak tahu apa-apa!",
+ "s105.sec6.u0": "Wah!",
+ "s105.sec6.u1": "......? ...! ...Hehe!",
+ "s105.sec6.u2": "Hei, tiba-tiba begini?! Oke, ayo maju!",
+ "s105.sec6.u3": "Aku kalah. Sial.",
+ "s105.sec6.u4": "Oh iya. Aku kan harus mengajaknya ke kota.",
+ "s105.sec6.u5": "...Eh, hei, jadi...",
+ "s105.sec6.u6": "Maukah kamu... mungkin... datang ke kota?",
+ "s105.sec6.u7": [
+  [
+   "Hah? Kota?"
+  ],
+  [
+   "Maksudmu... tempat tua yang bobrok itu?"
+  ]
+ ],
+ "s105.sec6.u8": [
+  [
+   "Hmm..."
+  ],
+  [
+   "Hmmmm......"
+  ],
+  [
+   "Hmmmmmmm........."
+  ]
+ ],
+ "s105.sec6.u9": "Ya sudah, boleh. Aku Agumon. Senang kenalan.",
+ "s105.sec6.u10": "Agumon bergabung dengan kota!",
+ "s105.sec6.u11": "Hehe, tidak ada salahnya bertanya! Oke, akan kuajak semua yang kutemui!",
+ "s105.sec7.u0": "Ini wilayahku!",
+ "s105.sec8.u0": "Hah?!",
+ "s105.sec9.u0": "Ini kesempatanku!",
+ "s105.sec52.u0": "...Kalau aku kabur sekarang, tidak bisa kembali lagi.",
+ "s106.sec5.u0": [
+  [
+   "Tes pertarungan!"
+  ],
+  [
+   "Bercanda. Tadi bohong."
+  ]
+ ],
+ "s106.sec6.m0.o0": "Ubah parameter",
+ "s106.sec6.m0.o1": "Majukan waktu",
+ "s106.sec6.m0.o2": "Pelajari semua jurus",
+ "s106.sec6.m1.o0": "Naikkan",
+ "s106.sec6.m1.o1": "Turunkan",
+ "s106.sec6.m1.o2": "Reset stat",
+ "s106.sec6.m2.o0": "Maju 1 jam",
+ "s106.sec6.m2.o1": "Maju 6 jam",
+ "s106.sec6.m2.o2": "Maju 24 jam",
+ "s106.sec6.m3.o0": "+50",
+ "s106.sec6.m3.o1": "+100",
+ "s106.sec6.m3.o2": "+200",
+ "s106.sec6.m4.o0": "-50",
+ "s106.sec6.m4.o1": "-100",
+ "s106.sec6.m4.o2": "-200",
+ "s106.sec6.u0": "Aku Pak Handy! Mau apa?",
+ "s106.sec81.u0": "Longsoran batu menutup jalan...",
+ "s107.sec5.u0": [
+  [
+   "Sekarang bulan",
+   "{pstat 105}, tanggal",
+   "{pstat 106}, jam"
+  ],
+  [
+   "{pstat 107}, menit",
+   "{pstat 108}."
+  ]
+ ],
+ "s107.sec5.u1": "{color 10}{partner}{color 1} tipe Data, ya.",
+ "s107.sec5.u2": "{color 10}{partner}{color 1} tipe Vaccine, ya.",
+ "s107.sec5.u3": "{color 10}{partner}{color 1} tipe Virus, ya.",
+ "s107.sec6.m0.o0": "Ubah parameter",
+ "s107.sec6.m0.o1": "Majukan waktu",
+ "s107.sec6.m0.o2": "Ubah jadi toko",
+ "s107.sec6.m1.o0": "Jadikan terkuat",
+ "s107.sec6.m1.o1": "Jadikan terlemah",
+ "s107.sec6.m1.o2": "Jadikan sedang-sedang saja",
+ "s107.sec6.m2.o0": "Maju 1 jam",
+ "s107.sec6.m2.o1": "Maju 6 jam",
+ "s107.sec6.m2.o2": "Maju 24 jam",
+ "s107.sec6.u0": "Aku Pak Handy! Mau apa?",
+ "s107.sec51.u0": "Gempa barusan sudah menyingkirkan batu-batu yang runtuh!"
+}

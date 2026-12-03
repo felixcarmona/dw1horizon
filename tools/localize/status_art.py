@@ -34,6 +34,10 @@ def tag_font():
 def wording(language, battles=False):
     if battles:
         return json.loads((ROOT / 'content/localized/status/battles.json').read_text())[language].upper()
+    # a language whose chart word is too wide for the 34-column tag has a short form here
+    short = json.loads((ROOT / 'content/localized/status/mistakes.json').read_text())
+    if language in short:
+        return short[language].upper()
     names = json.loads((ROOT / 'text' / ('ours' if language == 'en' else language) / 'names.json').read_text())
     return names['main.CHART_STR_MISTAKES'].upper()
 
@@ -139,4 +143,4 @@ if __name__ == '__main__':
         path.write_text(json.dumps(art_pins(), ensure_ascii=False, indent=2) + '\n')
     elif json.loads(path.read_text()) != art_pins():
         raise SystemExit('status artwork differs from its reviewed raster pins')
-    print('Status art: all nine language tags and the virus icon match their pins')
+    print('Status art: every language tag and the virus icon match their pins')

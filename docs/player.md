@@ -126,8 +126,14 @@ or the pad's arrows with Cross, Circle or START choose, Triangle (or Escape) goe
   takes the screen's height / 240 (2X-3X on Android, 2X-8X on a computer: 4X is too much for some handheld GPUs while
   the game loads: one tested drops to 41 fps there, 59 at 3X). `--scale N` and `options.txt` still win
   at start. Where there is a touch screen, two more cards set the touch pad: **Button size** (SMALL 75 %, MEDIUM 100 %,
-  LARGE 115 %, HUGE 130 %; each control keeps its corner) and **Opacity** (FAINT 25 %, LIGHT 50 %, SOLID 75 %, FULL
-  100 %). They go to `settings.txt` too (`touch_size P`, `touch_opacity P`).
+  LARGE 115 %, HUGE 130 %; sizes change, no control moves) and **Opacity** (FAINT 25 %, LIGHT 50 %, SOLID 75 %, FULL
+  100 %). They go to `settings.txt` too (`touch_size P`, `touch_opacity P`). A third card, **Edit layout**, dims the
+  game and lets controls be dragged anywhere, made smaller or bigger (50 % to 200 %, `-` / `+`). The four
+  face buttons, L2 with L1 and R2 with R1 move and grow together; SPLIT frees each one of a group (JOIN groups
+  it again). RESET
+  puts the chosen window shape's controls back, DONE (or Escape) returns to the menu. Landscape and portrait keep
+  separate layouts (`touch_item SHAPE CONTROL SET X Y SCALE`, one line per changed control, `touch_split SHAPE GROUP` per split group; `--edit-layout`
+  opens it at start, for tests). The menu button never moves.
   **Auto update** (where the update is offered, last card): YES (the default) or NO, kept as `auto_update 0|1` in
   `settings.txt`; see "Auto update" below.
   **Aspect ratio**: AUTO (the default: the screen's own shape, in landscape; with `--window WxH` the window's), 4:3
@@ -340,20 +346,20 @@ builds it. On Windows and Linux the Mac button writes `<disc>-Mac.zip` from the 
 ## Languages
 
 The menu and the overlays (settings, quick saves, the update notice and its errors, the controller screen, the
-pause and resolution notes) come in the nine languages of the game: English, Spanish, Brazilian Portuguese, French,
-German, Italian, Japanese, Catalan and Simplified Chinese. The language in use is, in this order:
+pause and resolution notes) come in the ten languages of the game: English, Spanish, Brazilian Portuguese, French,
+German, Italian, Japanese, Catalan, Simplified Chinese and Indonesian. The language in use is, in this order:
 
 1. the choice in SETTINGS, LANGUAGE (AUTO, or one language written in its own name), kept as `language CODE` in
-   `settings.txt` (`auto`, `en`, `es`, `pt-br`, `fr`, `de`, `it`, `ja`, `ca`, `zh-hans`);
+   `settings.txt` (`auto`, `en`, `es`, `pt-br`, `fr`, `de`, `it`, `ja`, `ca`, `zh-hans`, `id`);
 2. the language the game is set to, read from the newest save on the memory card (the 8th byte of the options it keeps, docs/reference/save-format.md). A
    language changed in the game's OPTIONS but not saved yet is not seen until the game saves;
-3. the system's language (the first of the user's preferred languages that is one of the nine);
+3. the system's language (the first of the user's preferred languages that is one of the ten; Indonesian also as its old code `in`);
 4. English.
 
-The texts are one table, `tools/player/lang_strings.def`, one row per text with the nine languages side by side;
+The texts are one table, `tools/player/lang_strings.def`, one row per text with the ten languages side by side;
 English is the reference, the short menu wording reuses the game's own terms, and a row written `S(` has one text for all of them. Rows starting `MB_` are the system's message boxes (the system draws those in its own font).
-Android's own screens (the launcher and the update screen) use `android/res/values*/strings.xml`, in the same nine
-languages, and follow the same choice in SETTINGS (otherwise Android's language).
+Android's own screens (the launcher and the update screen) use `android/res/values*/strings.xml`, in the same ten
+languages (Indonesian in `values-in`, the code Android uses), and follow the same choice in SETTINGS (otherwise Android's language).
 
 **Drawing:** the overlay has no pre-drawn words. Text is UTF-8 and every capital letter is made from the 5x7 dot font
 (the Latin-1 letters the languages need, the accents drawn over or under it) when the overlay starts, one cell per
@@ -369,7 +375,7 @@ fits. Card pictures that are words (the language names, the volume levels) are n
 messages, the version number, and the text of an operating system error (`SDL_GetError`, a Java exception) when one
 is shown inside a message. Traditional Chinese systems get Simplified Chinese.
 
-**Tests:** `python3 tools/player/test_lang.py [horizon-play]` checks that every text exists in all nine languages, that
+**Tests:** `python3 tools/player/test_lang.py [horizon-play]` checks that every text exists in all ten languages, that
 the `%d`/`%s` fields agree, that every character is in the font and `lang_glyphs.c` is current, and (with the
 program) the choice order, the locale names and the memory card parsing (`horizon-play --lang-selftest`).
 

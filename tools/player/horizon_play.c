@@ -178,6 +178,7 @@ static char qs_shot[1300];                             /* --qs-script: a screens
 static const char *screenshot_path;                    /* --screenshot: write the last frame and leave */
 static int run_frames = -1;                            /* --frames N: leave after N frames (tests) */
 static bool fast_start = true;
+static bool force_edit;                                 /* --edit-layout: EDIT LAYOUT from the start (tests) */
 static bool force_touch;                                /* --touch: the touch pad from the start */
 static bool ask_card;
 static bool setup_from_menu;                           /* the running button setup came from the menu: it returns there */
@@ -692,6 +693,7 @@ static void settings_load(void) {
     if (sscanf(line, "language %15s", word) == 1) lang_set_choice(!strcmp(word, "auto") ? -1 : lang_from_code(word));
     if (sscanf(line, "touch_size %d", &v) == 1 && v >= 50 && v <= 150) overlay_touch_size = v;
     if (sscanf(line, "touch_opacity %d", &v) == 1 && v >= 10 && v <= 100) overlay_touch_alpha = v;
+    overlay_layout_load(line);
   }
   fclose(f);
 }
@@ -707,6 +709,7 @@ static void settings_save(void) {
   fprintf(f, "auto_pause %d\n", menu_auto_pause);
   fprintf(f, "auto_res %d\n", menu_auto_res);
   fprintf(f, "touch_size %d\ntouch_opacity %d\n", overlay_touch_size, overlay_touch_alpha);
+  overlay_layout_save(f);
   fprintf(f, "auto_update %d\n", settings_autoupdate);
   fprintf(f, "language %s\n", lang_choice() < 0 ? "auto" : lang_code(lang_choice()));
   fclose(f);
@@ -746,11 +749,12 @@ static void handle_events(void) {
     case SDL_KEYDOWN:
       if (e.key.keysym.sym == SDLK_F11 || (e.key.keysym.sym == SDLK_RETURN && (e.key.keysym.mod & KMOD_ALT))) toggle_fullscreen();
       else if (e.key.keysym.sym == SDLK_ESCAPE && remap_step >= 0) controls_setup_cancel();
+      else if (e.key.keysym.sym == SDLK_ESCAPE && overlay_edit) overlay_edit_stop();
       else if (e.key.keysym.sym == SDLK_ESCAPE && menu_open) menu_back();
-      else if (e.key.keysym.sym == SDLK_ESCAPE && remap_step < 0) controls_menu_asked = true;   /* Escape opens the menu */
+      else if (e.key.keysym.sym == SDLK_ESCAPE && remap_step < 0 && !overlay_edit) controls_menu_asked = true;   /* Escape opens the menu */
       break;
     case SDL_MOUSEBUTTONDOWN:   /* so does a right click: a computer always has a way in, whatever its pad */
-      if (e.button.button == SDL_BUTTON_RIGHT && !menu_open && remap_step < 0) controls_menu_asked = true;
+      if (e.button.button == SDL_BUTTON_RIGHT && !menu_open && remap_step < 0 && !overlay_edit) controls_menu_asked = true;
       break;
     case SDL_DROPFILE:   /* a memory card dropped on the window, while the menu waits for one */
       if (menu_waiting_drop()) card_import(e.drop.file);
@@ -1049,6 +1053,7 @@ static int lang_selftest(void) {
 #define LCHECK(c) do { if (!(c)) { printf("FAIL %s\n", #c); bad++; } } while (0)
   LCHECK(lang_from_locale("es_ES.UTF-8") == LANG_ES && lang_from_locale("pt-BR") == LANG_PT && lang_from_locale("zh_Hans_CN") == LANG_ZH);
   LCHECK(lang_from_locale("ca@valencia") == LANG_CA && lang_from_locale("ja") == LANG_JA && lang_from_locale("C") == -1 && lang_from_locale("") == -1);
+  LCHECK(lang_from_locale("id_ID.UTF-8") == LANG_ID && lang_from_locale("in") == LANG_ID && LANG_ID == 9);   /* MOD_LANG_ID */
   for (int l = 0; l < LANG_COUNT; l++) LCHECK(lang_from_code(lang_code(l)) == l);
   LCHECK(lang_from_code("xx") == -1);
   static uint8_t card[128 * 1024];
@@ -1868,6 +1873,7 @@ int main(int argc, char **argv) {
       if (sscanf(argv[++i], "%dx%d", &force_w, &force_h) != 2) force_w = force_h = 0;
     }
     else if (!strcmp(argv[i], "--no-disc")) no_disc = true;               /* the BIOS alone (a smoke test) */
+    else if (!strcmp(argv[i], "--edit-layout")) force_edit = true;
     else if (!strcmp(argv[i], "--touch")) force_touch = true;            /* the touch pad from the start */
     else if (!strcmp(argv[i], "--ask-card")) ask_card = true;           /* (tests) the new install's card question */
     else if (!strcmp(argv[i], "--new-version") && i + 1 < argc)   /* (tests) */
@@ -2148,6 +2154,7 @@ int main(int argc, char **argv) {
   /* no question about the controls: the keyboard, every controller and the touch pad all work at once. The touch pad
    * shows from the start on Android when no controller is connected; anywhere else a tap or a click shows it */
   touch_shown = force_touch || controls_mode == MODE_TOUCH;
+  if (force_edit) overlay_edit_start();
 #ifdef __ANDROID__
   if (controls_mode == MODE_UNSET && SDL_NumJoysticks() == 0) touch_shown = true;
 #endif
@@ -2207,7 +2214,8 @@ int main(int argc, char **argv) {
       controls_setup_ended = false;
       if (setup_from_menu && remap_step < 0) { setup_from_menu = false; menu_show_pad(); }
     }
-    if ((controls_menu_asked || overlay_menu_tapped) && !menu_open && remap_step < 0) { menu_set_quicksaves(qs_allowed()); menu_show(); }
+    if (overlay_edit_ended) { overlay_edit_ended = false; settings_save(); menu_set_quicksaves(qs_allowed()); menu_show(); }
+    if ((controls_menu_asked || overlay_menu_tapped) && !menu_open && remap_step < 0 && !overlay_edit) { menu_set_quicksaves(qs_allowed()); menu_show(); }
     /* a joystick SDL does not know, not set up before: its buttons are asked for at once (after the first start's
      * question), since its SELECT and START may not be where the menu expects them */
     if (controls_setup_wanted && !menu_open && remap_step < 0 && run_frames < 0 && !press_script) {
@@ -2220,7 +2228,7 @@ int main(int argc, char **argv) {
       quit = true; break;
     }
 #endif
-    if (menu_open || remap_step >= 0) {   /* the game waits under the menu and the button setup */
+    if (menu_open || remap_step >= 0 || overlay_edit) {   /* the game waits under the menu and the button setup */
       if (menu_open) {
         /* Enter and the arrows work in the menu whatever the keyboard layout (ePSXe's START is V, DuckStation's
          * D-pad is WASD) */
@@ -2254,6 +2262,7 @@ int main(int argc, char **argv) {
           settings_save();
         }
         else if (a == MENU_LANGUAGE) settings_save();
+        else if (a == MENU_EDIT) overlay_edit_start();
         else if (a == MENU_WIDE) { settings_wide = menu_wide; settings_save(); }   /* from the next start */
         else if (a == MENU_AUTOUPDATE) {
           settings_autoupdate = menu_auto_update; settings_save();

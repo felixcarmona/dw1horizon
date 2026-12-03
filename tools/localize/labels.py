@@ -11,8 +11,8 @@ import os
 from tools.localize.catalog import LANGUAGES, UI, word
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-LATIN = ('fr', 'de', 'it', 'ca')
-BATTLE = dict(fr='COMBAT!', de='KAMPF!', it='LOTTA!', ja='バトル!', ca='COMBAT!', **{'zh-hans':'战斗！'})
+LATIN = ('fr', 'de', 'it', 'ca', 'id')
+BATTLE = dict(fr='COMBAT!', de='KAMPF!', it='LOTTA!', ja='バトル!', ca='COMBAT!', **{'zh-hans':'战斗！'}, id='DUEL!')
 
 
 @lru_cache(None)
@@ -569,24 +569,25 @@ def apply(files, language, work):
                     ('COLOSSEO DIGITALMONSTER','TORNEO APERTO','CATEGORIA '),
                     ('デジタルモンスター コロシアム','オープンたいかい','ランク '),
                     ('COLISEU DIGITALMONSTER','TORNEIG OBERT','CATEGORIA '),
-                    ('数码宝贝竞技场','公开赛','等级 ')][col]
+                    ('数码宝贝竞技场','公开赛','等级 '),
+                    ('KOLOSEUM DIGITALMONSTER','TURNAMEN TERBUKA','GRADE ')][col]
         draw(path,(0,64,256,14),captions[0],white,0,grey)
         draw(path,(0,78,256,15),captions[1],white,0,grey)
         draw(path,(0,93,256,27),captions[2]+letter,white,0,grey)
 
-    push = ('APPUYEZ','DRÜCKEN','PREMI','おす','PREM','按下')[col]
-    finish = ('FINI!','FINALE!','FINALE!','ひっさつ!','FINAL!','必杀！')[col]
+    push = ('APPUYEZ','DRÜCKEN','PREMI','おす','PREM','按下','TEKAN')[col]
+    finish = ('FINI!','FINALE!','FINALE!','ひっさつ!','FINAL!','必杀！','FINAL!')[col]
     for path, entry in [('ETCDAT/BI_IN.TIM',0), ('ETCDAT/ETCTIM.BIN',0)]:
         draw(path,(139,8,31,9),push,10,0,1,entry,bottom=language in LATIN,
              fonts=[(pf.BUBBLE7,1)] if language in LATIN else (None,))
         draw(path,(0,29,46,15),finish,12,0,10,entry,lambda y: 11 if y >= 12 else 14 if y >= 10 else 12)
-    draw('ETCHI/LIFE.TIM',(48,0,64,24),('VIE','LEBEN','VITA','のこり','VIDA','生命')[col],7,0,8)
+    draw('ETCHI/LIFE.TIM',(48,0,64,24),('VIE','LEBEN','VITA','のこり','VIDA','生命','NYAWA')[col],7,0,8)
     # (the title's Press Start line is the misc recipe's, in the disc's own letters: tools/localize/title_letters.py)
-    draw('STDDAT/STDTIM.BIN',(0,8,144,24),('TEMPS ÉCOULÉ!','ZEIT UM!','TEMPO!','じかんぎれ!','TEMPS!','时间到！')[col],1,0,15,2)
-    draw('STDDAT/TAISEN2.TIM',(48,0,79,14),('MODE VS','VS-MODUS','MODO VS','VS モード','MODE VS','对战模式')[col],1,15,14)
-    draw('STDDAT/TAISEN_F.TIM',(120,0,124,13),('MODE COMBAT','KAMPFMODUS','MODO LOTTA','バトルモード','MODE COMBAT','战斗模式')[col],5,15,1)
-    draw('STDDAT/TAISEN_F.TIM',(120,14,124,13),('CHOISIR UNE ARÈNE','ARENA WÄHLEN','SCEGLI ARENA','ステージせんたく','TRIA ESCENARI','选择场地')[col],5,15,1)
-    draw('STDDAT/TAISEN_F.TIM',(0,248,51,8),('COMBAT','KAMPF','LOTTA','バトル','COMBAT','战斗')[col],3,0,1,
+    draw('STDDAT/STDTIM.BIN',(0,8,144,24),('TEMPS ÉCOULÉ!','ZEIT UM!','TEMPO!','じかんぎれ!','TEMPS!','时间到！','WAKTU HABIS!')[col],1,0,15,2)
+    draw('STDDAT/TAISEN2.TIM',(48,0,79,14),('MODE VS','VS-MODUS','MODO VS','VS モード','MODE VS','对战模式','MODE VS')[col],1,15,14)
+    draw('STDDAT/TAISEN_F.TIM',(120,0,124,13),('MODE COMBAT','KAMPFMODUS','MODO LOTTA','バトルモード','MODE COMBAT','战斗模式','MODE DUEL')[col],5,15,1)
+    draw('STDDAT/TAISEN_F.TIM',(120,14,124,13),('CHOISIR UNE ARÈNE','ARENA WÄHLEN','SCEGLI ARENA','ステージせんたく','TRIA ESCENARI','选择场地','PILIH ARENA')[col],5,15,1)
+    draw('STDDAT/TAISEN_F.TIM',(0,248,51,8),('COMBAT','KAMPF','LOTTA','バトル','COMBAT','战斗','DUEL')[col],3,0,1,
          bottom=language in LATIN, fonts=[(F.STAT,1)] if language in LATIN else (None,))
     if language == 'zh-hans':
         from tools.localize.chinese_catalog import SMALL, VS_ARENAS

@@ -137,6 +137,14 @@ key, in the game's text and in a mod's.
 executable's strings) is a text source: `TEXT=ca tools/build-full.sh ca` builds it, with no change to the tools. Missing keys follow the text bank's fallback chain and are listed in the build's
 fallback report. For the supported runtime language selector, see [languages](language.md).
 
+Adding a language to the selector itself (as Indonesian, the tenth, was) takes: its index appended to `include/dw/lang.h`
+and to `tools/languages.py` (`DRAFTS`, then `CODES`; `PATCHES`, `COLUMNS`, `PREFIXES`), its two letters in `langPatchFile`
+(`mod_options.c`), its native name in `MOD_LANGUAGE_NAMES` and in every `names.json`, its flag and heading in
+`tools/localize/language_flags.py`, its `LANG_FILES` column in `tools/gen_lang_files.py`, its cup banner slot in
+`tools/cup_banners.py`, and the lists the tests and players keep (`tools/test_languages.py`). While its text is still
+being written it stays in `DRAFTS` (after `CODES` in `ENGINE`, the game's order), which the complete-coverage checks
+skip; it moves to `CODES` when its translation is complete.
+
 ## A mod's translation
 
 A mod's new lines are in its own `text/en.json`, written by `python3 tools/dws.py text sync MOD`: the lines written in place
@@ -221,7 +229,7 @@ the mod's files on top; the accents and the 16 punctuation glyphs need a mod exe
 ## Cropped menu text
 
 Run `python3 -m tools.localize.ui --json build/ui-widths.json` for the menu tabs
-and technique/finisher fields in all nine languages with New, Original and
+and technique/finisher fields in all ten languages with New, Original and
 Classic fonts. The full `tools.localize.check` also runs these checks. The audit
 uses glyph ink, tab positions and source crops rather than character counts;
 Chinese labels are checked after their executable alignment.

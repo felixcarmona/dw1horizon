@@ -805,3 +805,22 @@ condition idle closes its loop. Store with
 `python3 -m unittest tools.test_armageddemon_care` (the model from `edit.py get 407` in
 `build/imported-model-edit/edit`). `tools/models/care_qa.py` now flags a walker on six feet or more that lifts more than a
 third of them at once or sinks 0.1 heights under the floor; the old clips fail it, the new ones pass.
+
+### Eating, sleep, HP training and block
+
+Four more of its care clips were still the import's and failed `care_qa.py` as main's own values: eating (slot 8) pushed
+the head and forelegs 0.35 heights through the floor, falling asleep (9) folded the legs 0.6 heights through it, HP
+training (0x1B, which played the battle walk 0x23) had four of the six feet in the air at once, and the block (0x25) sank
+0.11 heights. `armageddemon_care.py` writes them on the same solver:
+
+- Eat (41 ticks): the body lowers and the head goes down to the food, the jaw snaps shut at each bite cue and chews.
+- Asleep (60 ticks, its last pose held while it sleeps): a yawn at the cue, then the body settles 75 units down between
+  its planted feet, the head low and the tail curled aside. It does not return to the idle.
+- HP training (a 24-tick loop, two footfall cues): it walks in place two legs at a time, front right with rear left,
+  front left with rear right, then the middle pair, the body dipping as each pair lands. 0x23 keeps its own clip.
+- Block (19 ticks): it draws back and low, both forelegs come up before the face, the body jolts and straightens.
+
+All four pass care_qa against main; resident animation buffer 96,354 of 100,352 B. care_qa's no-worse-than-main rule now
+reads the `feet` flag's number (`feet_up`): before, a changed clip that lifted no more feet than main's still failed.
+`tools/test_care_qa.py` (`SixFeet`) covers the six-feet rule, and `tools/test_armageddemon_care.py` runs care_qa on every
+care and condition slot of the model.

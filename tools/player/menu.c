@@ -51,7 +51,7 @@ static int asked;   /* the button whose key was asked for last */   /* S_KEYS: a
 
 typedef struct { int icon, icon2, action, word; } Card;
 enum { A_CONTINUE = 100, A_CONTROLS, A_CARD, A_CHECK, A_NEW, A_SETTINGS, A_RESOLUTION, A_TSIZE, A_TALPHA, A_ASPECT,
-       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_SPEED, A_AUTOUPD, A_AUTO_YES, A_AUTO_NO, A_VOLUME, A_AUTOPAUSE, A_AUTORES, A_SHOT, A_DIAG, A_LANGUAGE, A_PRESET /* + KEYS_ */,
+       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_SPEED, A_AUTOUPD, A_AUTO_YES, A_AUTO_NO, A_VOLUME, A_AUTOPAUSE, A_AUTORES, A_SHOT, A_DIAG, A_LANGUAGE, A_EDIT, A_PRESET /* + KEYS_ */,
        A_SCALE = 200 /* + N */, A_WIDE = 250 /* + WIDE_ */, A_SIZE = 300 /* + percent */, A_ALPHA = 500 /* + percent */, A_SPEEDX = 700 /* + 1, 2 or 4 */, A_VOLX = 900 /* + percent */, A_YN = 1100 /* + 2 * YN_ setting + 0 yes, 1 no */, A_LANGX = 1300 /* + LANG_, or + 99 for AUTO */ };
 enum { YN_PAUSE, YN_RES };
 static const Card main_cards[] = {{I_PLAY, -1, A_CONTINUE, T_RESUME}, {I_GAMEPAD, I_KEYBOARD, A_CONTROLS, T_CONTROLS},
@@ -59,7 +59,8 @@ static const Card main_cards[] = {{I_PLAY, -1, A_CONTINUE, T_RESUME}, {I_GAMEPAD
                                   {I_POWER, -1, MENU_QUIT, T_QUIT}};
 /* the touch pad's cards only where there is a touch screen */
 static const Card settings_cards[] = {{I_SCREEN, -1, A_RESOLUTION, T_RESOLUTION}, {T_R16_9, -1, A_ASPECT, T_ASPECT},
-                                      {I_PLAY, -1, A_SPEED, T_GAME_SPEED}, {I_CROSS, -1, A_TSIZE, T_BUTTON_SIZE}, {I_CROSS, -1, A_TALPHA, T_OPACITY}};
+                                      {I_PLAY, -1, A_SPEED, T_GAME_SPEED}, {I_CROSS, -1, A_TSIZE, T_BUTTON_SIZE}, {I_CROSS, -1, A_TALPHA, T_OPACITY},
+                                      {I_TOUCH, -1, A_EDIT, T_EDIT_LAYOUT}};
 /* the game's speed: how many of the console's frames run for each one shown (the sound plays the last) */
 static const Card speed_cards[] = {{T_X1, -1, A_SPEEDX + 1, T_NORMAL}, {T_X2, -1, A_SPEEDX + 2, T_FAST}, {T_X4, -1, A_SPEEDX + 4, T_FASTER}};
 int menu_speed = 1;
@@ -180,7 +181,7 @@ static const Card *cards(int *n) {
     static Card sc[16];
     int k = 0;
     sc[k++] = settings_cards[0]; sc[k++] = settings_cards[1]; sc[k++] = settings_cards[2];
-    if (SDL_GetNumTouchDevices() > 0 || touch_shown) { sc[k++] = settings_cards[3]; sc[k++] = settings_cards[4]; }
+    if (SDL_GetNumTouchDevices() > 0 || touch_shown) { sc[k++] = settings_cards[3]; sc[k++] = settings_cards[4]; sc[k++] = settings_cards[5]; }
     if (updater) sc[k++] = autoupd_card;
     sc[k++] = volume_card;
     sc[k++] = autopause_card;
@@ -514,6 +515,7 @@ static int act(int i) {
   case A_SPEED: go(S_SPEED); return MENU_NONE;
   case A_TSIZE: go(S_TSIZE); return MENU_NONE;
   case A_TALPHA: go(S_TALPHA); return MENU_NONE;
+  case A_EDIT: close_menu(); return MENU_EDIT;
   case A_AUTOUPD: go(S_AUTOUPD); return MENU_NONE;
   case A_VOLUME: go(S_VOLUME); return MENU_NONE;
   case A_AUTOPAUSE: go(S_AUTOPAUSE); return MENU_NONE;

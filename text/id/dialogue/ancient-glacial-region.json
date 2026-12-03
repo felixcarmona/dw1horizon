@@ -1,0 +1,146 @@
+{
+ "s077.sec5.u0": "Hei, kamu! Ayo majuuu!",
+ "s077.sec6.u0": "Bzzz, bzzz, bzzz!",
+ "s077.sec7.u0": "Jangan pernah berdiri di belakangkuuu!!",
+ "s077.sec8.u0": "Wuuush-wuush-wuuuush!",
+ "s077.sec9.u0": "Aku membara! Darahku mendidih!",
+ "s077.sec10.u0": "Menang, menang, menang! Aku akan MENAAANG!",
+ "s078.sec5.u0": "Kurasa ada yang sejenis denganku yang ingin jadi pedagang... Katanya dia sudah membuka toko di suatu tempat. Dia akan lebih berguna bagimu sebagai teman daripada aku...",
+ "s078.sec5.u1": "Kenapa waktu mengalir berbeda di sini dan di luar? Tempat ini memang nyaman untuk kami tinggali, tapi...",
+ "s078.sec6.u0": [
+  [
+   "Aku sudah terbang tinggi dan melihat jauh..."
+  ],
+  [
+   "Di utara ada es dan salju yang tak pernah",
+   "mencair. Yang tinggal di sana pasti gila."
+  ]
+ ],
+ "s078.sec6.u1": [
+  [
+   "Aku sudah terbang tinggi dan melihat jauh..."
+  ],
+  [
+   "Di barat ada kota besi kecil, tapi",
+   "gerbangnya selalu tertutup. Kalau aku sih",
+   "terbang masuk. Keh heh."
+  ]
+ ],
+ "s078.sec6.u2": [
+  [
+   "Aku sudah terbang tinggi dan melihat jauh..."
+  ],
+  [
+   "Di barat daya ada desa Digimon aneh",
+   "bertanduk dan bercapit. Mereka",
+   "tinggal di pohon."
+  ]
+ ],
+ "s078.sec6.u3": [
+  [
+   "Aku sudah terbang tinggi dan melihat jauh..."
+  ],
+  [
+   "Di barat laut ada hutan berkabut dengan",
+   "bangunan di dalamnya. Tapi jauh banget."
+  ]
+ ],
+ "s078.sec6.u4": [
+  [
+   "Aku sudah terbang tinggi dan melihat jauh..."
+  ],
+  [
+   "Sudah pernah ke Ngarai Besar di",
+   "timur? Tempat itu labirin sungguhan.",
+   "Keh heh."
+  ]
+ ],
+ "s078.sec6.u5": [
+  [
+   "Aku sudah terbang tinggi dan melihat jauh..."
+  ],
+  [
+   "Apa yang ada di tengah-tengah pulau? Aku",
+   "sendiri tidak tahu. Selalu tertutup awan",
+   "tebal."
+  ]
+ ],
+ "s078.sec81.m0.o0": "Coba",
+ "s078.sec81.m0.o1": "Tinggalkan",
+ "s078.sec81.u0": "Mesin Penjual",
+ "s078.sec81.u1": "\"Yang keluar adalah kejutan...\" 200 Bit sekali coba...? Kelihatannya mencurigakan. Coba, nggak ya?",
+ "s078.sec81.u2": "Uangnya kurang, ya.",
+ "s078.sec81.u3": "{color 6}Daging{color 1} keluar!",
+ "s078.sec81.u4": "Ups, tasku penuh. Aku harus membuang sesuatu.",
+ "s078.sec81.u5": "{color 6}Pemulih Kecil{color 1} keluar!",
+ "s078.sec81.u6": "Ups, tasku penuh. Aku harus membuang sesuatu.",
+ "s078.sec81.u7": "{color 6}Daging Basi{color 1} keluar!",
+ "s078.sec81.u8": "Ups, tasku penuh. Aku harus membuang sesuatu.",
+ "s078.sec81.u9": "{color 6}Disket MP{color 1} keluar!",
+ "s078.sec81.u10": "Ups, tasku penuh. Aku harus membuang sesuatu.",
+ "s078.sec82.u0": "...Kurasa kamu sudah pernah mendengar ini.",
+ "s078.sec82.u1": "Waktu mengalir lambat di sini. Saat satu hari berlalu di luar, di sini baru setengah hari.",
+ "s078.sec82.u2": "Nah, ini tempat yang bagus untuk mereka yang suka santai.",
+ "s078.sec82.u3": "Lebih dalam lagi, di Wilayah Speedy, waktu mengalir cepat. Dua hari berlalu di sana saat satu hari berlalu di luar.",
+ "s078.sec82.u4": "Bisa dibilang kamu jadi cepat dewasa... tapi kalau sudah jadi tulang, semuanya terlambat.",
+ "s079.sec6.u0": "Di balik sini, waktu berjalan dua kali lebih cepat daripada di luar. Bawa makanan yang banyak. Dan perhatikan umurmu, tentu saja.",
+ "s079.sec6.u1": "Nah? Ketemu sesuatu?",
+ "s079.sec6.u2": "Belum, belum...",
+ "s079.sec6.u3": "Guruku, yang menjaga tempat ini sebelum aku, bilang ada \"lorong rahasia\" di sekitar sini. Jangan tanya di mana, ya.",
+ "s079.sec6.u4": "Oh, ada apa...",
+ "s079.sec6.u5": "Meteornya... ternyata tidak ada hubungannya. Haah...",
+ "s079.sec6.u6": "Hm. Begitu. Yah, sial sekali. Maaf, aku tidak tahu apa-apa lagi.",
+ "s079.sec6.u7": "...Ya sudah, sampai jumpa.",
+ "s079.sec6.u8": "Heeei, kamuuu!!",
+ "s079.sec6.u9": "INILAH kenapa aku terus bilang kamu baru setengah terlatih!",
+ "s079.sec6.u10": "G-g-guru?!",
+ "s079.sec6.u11": "Dasar bodoh! Tidak kusangka kamu masih bermalas-malasan di sini!",
+ "s079.sec6.u12": "Gurunya?! Apa yang terjadi?!",
+ "s079.sec6.u13": "T-tapi siapa yang akan menjaga Wilayah Dino Purba...",
+ "s079.sec6.u14": "Dasar kepala batu! Pulau ini dalam bahaya besar! Pergi ke kota dan berguna bagi semua orang, dasar bodoh!",
+ "s079.sec6.u15": "B... baik, Guru...",
+ "s079.sec6.u16": "Hah, sungguh?!",
+ "s079.sec6.u17": "Anak dari dunia analog, dia memang masih hijau, tapi maukah kamu mempekerjakannya di kotamu? Aku yang akan berjaga di sini.",
+ "s079.sec6.u18": "Guru...",
+ "s079.sec6.u19": "Jadi begitulah, {color 6}{player}{color 1}. Boleh aku ikut ke kota?",
+ "s079.sec6.u20": "Tentu. Asal kamu bekerja dengan sungguh-sungguh.",
+ "s079.sec6.u21": "Siap! Guru, aku berangkat!",
+ "s079.sec6.u22": "Tyrannomon bergabung dengan kota!",
+ "s079.sec6.u23": "Kita lihat sejauh mana dia melangkah... Heh.",
+ "s079.sec7.u0": "Heh... Sudah berapa tahun sejak terakhir aku berjaga di sini? Ah, kamu bebas keluar-masuk sesukamu. Manfaatkan dengan baik.",
+ "s079.sec8.u0": "Heh... Sudah berapa tahun sejak terakhir aku berjaga di sini? Ah, kamu bebas keluar-masuk sesukamu. Manfaatkan dengan baik.",
+ "s079.sec51.m0.o0": "Maukah kamu membantu kami?",
+ "s079.sec51.m0.o1": "Tidak... lupakan saja...",
+ "s079.sec51.u0": "Oh, kalian rupanya. Wilayah Speedy ada di depan. Sebaiknya jangan terlalu dekat.",
+ "s079.sec51.u1": "Seperti yang sudah kukatakan, kami punya dua tujuan. Mencari tahu penyebab semua masalah ini, dan membawa Digimon ke kota.",
+ "s079.sec51.u2": "Ah, iya, kamu memang bilang begitu. Lalu?",
+ "s079.sec51.u3": "Aku tidak ikut. Aku punya tugas penting menjaga hutan ini.",
+ "s079.sec51.u4": "Kalau begitu, soal masalah di pulau ini... kamu tahu sesuatu?",
+ "s079.sec51.u5": "Tidak, tidak tahu apa-apa... Hm...? Tunggu sebentar... Setelah kamu bilang begitu, beberapa waktu lalu ada batu raksasa jatuh dari langit... Itu...",
+ "s079.sec51.u6": "Hah? Jatuh di mana?!",
+ "s079.sec51.u7": "...Wilayah Speedy. Lewat sini...",
+ "s079.sec51.u8": "Tolong, biarkan kami lewat! Mungkin ada petunjuk di sana!",
+ "s079.sec51.u9": "..................... Haah... Kalau kalian sengotot itu, apa boleh buat... Kalian memang sudah mengalahkanku. Ya sudah, lihat saja.",
+ "s079.sec51.u10": "Di balik sini, waktu berjalan dua kali lebih cepat daripada di luar. Bawa makanan yang banyak. Dan perhatikan umurmu, tentu saja.",
+ "s079.sec51.u11": "Mungkin coba tanya di tempat lain.",
+ "s078.sec81.vend_prompt": "Pilih item.",
+ "s078.sec81.vend_more": "Lanjut",
+ "s078.sec81.vend_back": "Kembali",
+ "s078.sec81.vend_leave": "Pergi",
+ "s078.sec81.vend_poor": "Bit tidak cukup.",
+ "s078.sec81.vend_full": "Tasmu penuh.",
+ "s078.sec81.vend_daily": "Satu jamur langka per jenis sehari.",
+ "s078.sec81.vend_sold": "Habis hari ini. Kembali setelah tengah malam.",
+ "s078.sec81.vend_bonus": "Bonus! Disket Ganda!",
+ "s078.sec81.vend_play_prompt": "Main dengan 1000 Bit?",
+ "s078.sec81.vend_play": "Main",
+ "s078.sec81.vend_quit": "Pergi",
+ "s078.sec81.vend_buy0": "Daging Basi 26",
+ "s078.sec81.vend_getMoldyMeat": "Menerima Daging Basi!",
+ "s078.sec81.vend_buy1": "Daging 20",
+ "s078.sec81.vend_getMeat": "Menerima Daging!",
+ "s078.sec81.vend_buy2": "Daging Raksasa 300",
+ "s078.sec81.vend_getGiantMeat": "Menerima Daging Raksasa!",
+ "s078.sec81.vend_buy3": "Daging Sirloin 1000",
+ "s078.sec81.vend_getSirloin": "Menerima Daging Sirloin!"
+}

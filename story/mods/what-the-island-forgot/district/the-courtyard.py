@@ -11,6 +11,8 @@ armadillomon = courtyard.npc(Species.Armadillomon, at=(-1700, -2100), range=0, w
 # Resident challenges (content/tables/resident-challenges.json): the day it is out waiting at its old spot, it is not here.
 @courtyard.on_enter
 def challenger_out():
+    engine.music_mode.set(0)
+    music(28)                     # File City's, as on the city's own screens
     if new_challenger == CH_ARMADILLOMON:
         armadillomon.leave()
     if new_challenger == CH_CLOCKMON:

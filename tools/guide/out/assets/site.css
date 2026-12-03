@@ -76,10 +76,10 @@ section { padding-top: 120px; }
 :lang(ja) body { line-break: strict; }
 .hero h1 + .hero-actions { margin-top: 28px; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-/* a phone: two rows of two, the same width */
+/* A phone: paired actions, with a compact centred final action when needed. */
 @media (max-width: 560px) {
   .hero-actions { display: grid; grid-template-columns: 1fr 1fr; }
-  .hero-actions .button.guide { grid-column: 1 / -1; order: 3; }
+  .hero-actions > .button:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
   .hero-actions .button { min-width: 0; padding-inline: 10px; white-space: normal; text-align: center; line-height: 1.15; }
 }
 
@@ -98,6 +98,7 @@ section { padding-top: 120px; }
 .button.guide { color: #2a1a10; background: #ffb86b; }
 .button.guide:hover { background: #ffa64d; }
 .button.discord, .button.github { gap: 9px; color: #fff; }
+#wiki-entry { gap: 9px; }
 .button.discord { background: #5865f2; }
 .button.discord:hover { background: #4752c4; }
 .button.github { background: #24292f; }
@@ -260,17 +261,35 @@ section { padding-top: 120px; }
 
 /* ------------------------------------------------------------ the desktop app (js/desktop.js) */
 
-/* "Prefer an app?": a quiet card under the browser patcher; the visitor's system's button dark, the other outlined. */
-.desktop { max-width: 40em; margin: 40px auto 0; padding: 26px 26px 18px; text-align: center; background: #fff;
-           border: 1px solid var(--line); border-radius: 22px; }
-.desktop h3 { font-size: 21px; letter-spacing: -.02em; }
+/* The recommended way, above the browser's builder: a card with the sun's border and a "Recommended" badge; the
+   visitor's system's button dark, the others outlined. On a phone, without the buttons. */
+.desktop { position: relative; max-width: 52em; margin: 0 auto 44px; padding: 34px 26px 18px; text-align: center; background: #fff;
+           border: 2px solid var(--sun); border-radius: 22px; box-shadow: 0 14px 36px -22px rgba(240, 122, 58, .55); }
+.desktop-badge { position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); padding: 5px 14px; border-radius: 999px;
+                 font-size: 12px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap;
+                 color: #fff; background: var(--sun); }
+.desktop h3 { font-size: 24px; letter-spacing: -.02em; }
+.desktop-points { list-style: none; margin: 16px auto 0; padding: 0; max-width: 31em; text-align: left; font-size: 15px; color: var(--ink-2); }
+.desktop-points li { position: relative; padding: 4px 0 4px 28px; }
+.desktop-points li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 12px; height: 6px;
+                             border-left: 2.5px solid var(--green); border-bottom: 2.5px solid var(--green); transform: rotate(-45deg); }
+.desktop-points b { color: var(--ink); }
+.web-builder > summary { list-style: none; cursor: pointer; }
+.web-builder > summary::-webkit-details-marker { display: none; }
+.web-head { margin: 0 auto 26px; max-width: 32em; text-align: center; }
+.web-head h3 { display: inline-block; font-size: 21px; letter-spacing: -.02em; }
+.web-head h3::after { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 0 3px 12px; border-right: 2.5px solid currentColor;
+                      border-bottom: 2.5px solid currentColor; transform: rotate(45deg); transition: transform .15s; }
+.web-builder[open] .web-head h3::after { transform: rotate(-135deg); margin-bottom: -2px; }
+.web-head:hover h3 { color: var(--sun); }
+.web-head p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
 .desktop-lead { margin: 6px auto 0; max-width: 32em; color: var(--ink-2); font-size: 14.5px; }
 .desktop-note { margin: 12px auto 0; max-width: 32em; color: var(--muted); font-size: 14px; }
 .desktop-note a, .desktop-os a { color: var(--ink); font-weight: 600; text-decoration: underline; }
-.desktop-buttons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }
-.desktop-buttons .button { min-width: 230px; }
+.desktop-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-inline: -8px; justify-content: center; margin-top: 18px; }
+.desktop-buttons .button { min-width: 0; }
 /* The system's mark left of the two lines (the label and "v0.0.5 · 16 MB"). */
-.desktop-buttons .button.has-icon { flex-direction: row; gap: 14px; padding-inline: 28px 34px; }
+.desktop-buttons .button.has-icon { flex-direction: row; gap: 10px; padding-inline: 14px 18px; }
 .desktop-icon { flex: none; width: 24px; height: 24px; }
 .desktop-icon-macos { width: 23px; height: 26px; margin-top: -3px; }
 .desktop-label { display: flex; flex-direction: column; align-items: center; gap: 1px; }
@@ -331,6 +350,27 @@ section { padding-top: 120px; }
 .build-parts a { color: inherit; text-decoration: underline; }
 .build-sha { margin: 6px auto 0; color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
 .build-foot { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-top: 14px; font-size: 13px; }
+/* ready to play: one flat tile per system (as the desktop patcher's Make buttons) */
+.make { margin: 22px 0 0; padding: 20px 20px 18px; background: var(--soft); border-radius: 18px; }
+.make h3 { margin: 0; font-size: 17px; letter-spacing: -.01em; }
+.make-lead { margin: 6px auto 0; max-width: 34em; color: var(--ink-2); font-size: 14.5px; }
+.make-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px; margin: 16px 0 0; }
+.make-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 8px 12px; border: 0;
+             border-radius: 16px; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px #d9d3e3;
+             font: 600 15px var(--font); cursor: pointer; }
+.make-tile:hover:not(:disabled) { box-shadow: inset 0 0 0 1.5px var(--ink-2); }
+.make-tile[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--sun); }
+.make-tile:disabled { color: #aaa5b5; cursor: not-allowed; }
+.make-tile small { color: var(--muted); font: 500 12px var(--mono); }
+.make-icon { width: 26px; height: 26px; margin-bottom: 2px; }
+.make-run { margin-top: 16px; text-align: left; }
+.make-run .progress { margin: 10px 0 8px; background: #fff; }
+.make-done { margin-top: 16px; }
+.make-done .button { max-width: 100%; height: auto; min-height: 48px; padding-block: 10px; white-space: normal;
+                     text-align: center; line-height: 1.3; }
+.make-foot { margin: 14px auto 0; max-width: 36em; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 560px) { .make { padding-inline: 12px; } .make-tiles { grid-template-columns: repeat(2, 1fr); } }
+
 .link-button { font: 500 13px var(--font); color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
 .link-button[hidden] { display: none; }
 .build-log { margin-left: auto; text-align: right; color: var(--muted); }
@@ -529,3 +569,6 @@ section { padding-top: 120px; }
 .data-link { font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 999px; }
 .data-link:hover { background: rgba(255,255,255,.7); }
 @media (max-width: 560px) { .bar { height: auto; min-height: 68px; flex-wrap: wrap; padding-block: 12px; } .bar .pill { margin-left: auto; } }
+
+/* Shared locally hosted font for the website and wiki. */
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:200 800;font-display:swap;src:url("media/font/PlusJakartaSans.ttf") format("truetype")}

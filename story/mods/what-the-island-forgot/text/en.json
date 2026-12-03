@@ -329,6 +329,7 @@
   "what-the-island-forgot.819632a5": "camp2.py:21 the_camp_notebook: the tamer says",
   "what-the-island-forgot.8986bfdf": "camp2.py:22 the_camp_notebook: the tamer says, page 1 of 2",
   "what-the-island-forgot.148a1185": "camp2.py:22 the_camp_notebook: the tamer says, page 2 of 2",
+  "what-the-island-forgot.3979d753": "camp2.py:29 fight_iceleomon: the narrator says",
   "what-the-island-forgot.d3ae0dfc": "iron-hills-gate.py:20 the_old_road_first: the tamer says",
   "what-the-island-forgot.a7ea33ad": "kennel.py:20 the_named_hunter: keeper (DarkLizardmon) says",
   "what-the-island-forgot.244f3d37": "kennel.py:23 the_named_hunter: keeper (DarkLizardmon) says",
@@ -545,7 +546,11 @@
   "what-the-island-forgot.4f033a8b": "daily gifts",
   "what-the-island-forgot.a2da67e0": "daily gifts",
   "what-the-island-forgot.3946a4ba": "daily gifts",
-  "what-the-island-forgot.b333c8c6": "daily gifts"
+  "what-the-island-forgot.b333c8c6": "daily gifts",
+  "what-the-island-forgot.90c66dcf": "giromon-sane.py:32 awake: giromon (Giromon161) says",
+  "what-the-island-forgot.d5eb18f9": "giromon-sane.py:34 awake: giromon (Giromon161) says, page 1 of 3",
+  "what-the-island-forgot.23ae75be": "giromon-sane.py:34 awake: giromon (Giromon161) says, page 2 of 3",
+  "what-the-island-forgot.d606201d": "giromon-sane.py:34 awake: giromon (Giromon161) says, page 3 of 3"
  },
  "city.join": "{species} joined the city!",
  "what-the-island-forgot.bbe10652": "{color 7}Jijimon {color 1}",
@@ -875,6 +880,7 @@
  "what-the-island-forgot.819632a5": "\"Day 40. The ground changes here. It did not, last year.\"",
  "what-the-island-forgot.8986bfdf": "\"Day 41. Half the crates gone. Nobody heard a thing.\"",
  "what-the-island-forgot.148a1185": "\"Day 43. We go on north. CAMP 3 is under the plateau.\"",
+ "what-the-island-forgot.3979d753": "Grrr!",
  "what-the-island-forgot.d3ae0dfc": "The trail's blocked. We should open the road to the savanna first.",
  "what-the-island-forgot.a7ea33ad": "Nobody leaves this place with a name. Not them, not you.",
  "what-the-island-forgot.244f3d37": "I am not allowed a single mistake... and now...",
@@ -1527,5 +1533,9 @@
  "what-the-island-forgot.4f033a8b": "Received a {item Item.PowerFruit}.",
  "what-the-island-forgot.a2da67e0": "Received a {item Item.PowerIce}.",
  "what-the-island-forgot.3946a4ba": "Received a {item Item.SpeedLeaf}.",
- "what-the-island-forgot.b333c8c6": "Received a {item Item.SageFruit}."
+ "what-the-island-forgot.b333c8c6": "Received a {item Item.SageFruit}.",
+ "what-the-island-forgot.90c66dcf": "Bzzt! Don't just stand there, pal. Go tell Andromon to shut this computer off!",
+ "what-the-island-forgot.d5eb18f9": "Heh-heh-hee! Nice an' quiet now.",
+ "what-the-island-forgot.23ae75be": "Once the town's open again an' your city's got a cook, come back through that door.",
+ "what-the-island-forgot.d606201d": "I'll be there to play ya some music, bzzt!"
 }

@@ -20,3 +20,16 @@ def in_its_right_mind():
     factory_giromon_beaten.set()
     camera.on(tamer, speed=10)
     camera.arrived()
+
+
+# Talking to it afterwards: the game's Giromon here is powered down and its talk does nothing; this one is awake, so it
+# answers and points the way. As in the game it joins in the other room behind 158's door (159, screen 153:5), which the
+# door leads to once the town has reopened and the city has a cook (Meramon, Tyrannomon, Garurumon or Frigimon).
+@giromon.on_talk(when=root2 and not recruited(Species.Giromon), scene=True)
+def awake():
+    face(tamer)
+    if not factory_shut_down:
+        say("Bzzt! Don't just stand there, pal. Go tell Andromon to shut this computer off!")
+    else:
+        say("Heh-heh-hee! Nice an' quiet now.", "Once the town's open again an' your city's got a cook, come back through that door.",
+            "I'll be there to play ya some music, bzzt!")

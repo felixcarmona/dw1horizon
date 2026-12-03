@@ -56,7 +56,7 @@ The project's site: a static page with no backend. The patcher runs in the visit
     `content/imports/releases/`; a `<game>-<release>.json` with a `files` map is picked up as it is).
 - `data/discs.json`: the expected discs, their other releases and the files to check cooked images by. Generated, do not edit: `python3 tools/discs.py web-json web/data/discs.json`
   (`DISCS` + `SOURCE_DISCS` in `tools/discs.py`).
-- `i18n/<lang>.json`: every string of the page in its nine languages (en, es, pt-br, fr, de, it, ja, ca, zh-hans: the game's
+- `i18n/<lang>.json`: every string of the page in its ten languages (en, es, pt-br, fr, de, it, ja, ca, zh-hans, id: the game's
   own, `js/i18n.js` LANGS), every file with en.json's keys (`node web/test/i18n.mjs` checks keys and placeholders; a
   missing string falls back to English). The first visit follows the browser's languages, the choice in the bar's
   menu (each language by its own name, `NAMES`) is remembered. Japanese uses the system's Japanese font (`--font`).
@@ -360,7 +360,7 @@ workers. Input copying retains and reads the selected `File` first, so a refused
 block a readable selection. A source read refusal retries the copy once; a handle can recover a stale File after
 querying/requesting read permission. If that handle is refused, the retained File is tried again. A changed disc
 (size or modification date) needs reselection. Persistent input failures use `engine.discLost`, translated in all
-nine site languages: reselect a local file, restore moved/deleted files, or download cloud files first. Output
+ten site languages: reselect a local file, restore moved/deleted files, or download cloud files first. Output
 storage failures keep their storage guidance. Persistent browser storage permission does not grant disc access.
 The native picker also checks read permission and retries a refused handle once, then falls back to the plain
 file input and keeps that fallback for the next click if user activation has expired. Cancelling a picker stops.

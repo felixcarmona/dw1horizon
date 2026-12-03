@@ -328,6 +328,7 @@
  "what-the-island-forgot.819632a5": "\"Día 40. Aquí el suelo cambia. El año pasado no lo hacía.\"",
  "what-the-island-forgot.8986bfdf": "\"Día 41. Faltan la mitad de las cajas. Nadie oyó nada.\"",
  "what-the-island-forgot.148a1185": "\"Día 43. Seguimos al norte. El CAMPAMENTO 3 está bajo la meseta.\"",
+ "what-the-island-forgot.3979d753": "Grrr!",
  "what-the-island-forgot.d3ae0dfc": "El sendero está bloqueado. Primero habrá que abrir el camino a la Sabana Gear.",
  "what-the-island-forgot.a7ea33ad": "De aquí nadie sale con un nombre. Ni ellos, ni tú.",
  "what-the-island-forgot.244f3d37": "No se me permite ni un solo error... y ahora...",
@@ -983,5 +984,9 @@
  "what-the-island-forgot.4f033a8b": "Has recibido: {item Item.PowerFruit}.",
  "what-the-island-forgot.a2da67e0": "Has recibido: {item Item.PowerIce}.",
  "what-the-island-forgot.3946a4ba": "Has recibido: {item Item.SpeedLeaf}.",
- "what-the-island-forgot.b333c8c6": "Has recibido: {item Item.SageFruit}."
+ "what-the-island-forgot.b333c8c6": "Has recibido: {item Item.SageFruit}.",
+ "what-the-island-forgot.90c66dcf": "¡Bzzt! No te quedes ahí parado, colega. ¡Ve a decirle a Andromon que apague este ordenador!",
+ "what-the-island-forgot.d5eb18f9": "¡Je-je-ji! Ahora todo está tranquilo.",
+ "what-the-island-forgot.23ae75be": "Cuando esto vuelva a abrir y en tu ciudad haya un cocinero, vuelve a pasar por esa puerta.",
+ "what-the-island-forgot.d606201d": "¡Allí te estaré esperando para ponerte música, bzzt!"
 }

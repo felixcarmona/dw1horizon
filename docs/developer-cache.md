@@ -12,9 +12,9 @@ For quick English playtests on a 16-core host with spare CPU, use
 `python3 -m tools.dev build --lang en --jobs 8 --run`. The default four derive
 workers leave more CPU for other sessions; `--jobs 8` also works for the full disc.
 
-The first command builds all eight languages. `--lang en` produces a **test build**
+The first command builds all ten languages. `--lang en` produces a **test build**
 with English only: it changes the language picker, executable padding and disc
-contents, so compare it with an English-only clean build, not an eight-language
+contents, so compare it with an English-only clean build, not a ten-language
 release. Comma-separated subsets must include English, the base for the on-disc
 overlays. `--run` boots PCSX-Redux with its original 2 MB RAM and stops it after
 60 seconds (change with `--run-seconds`). It uses port 39129 unless `EMU_PORT` is

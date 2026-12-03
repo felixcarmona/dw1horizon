@@ -16,7 +16,7 @@ def challenger_out_piximon():
 # The counter's stock grows with the keepers recruited (the base's grew with the keepers introduced, and sold disks and the
 # Port. Potty from the first). 1: Recovery, Med Recovery, MP Floppy, Meat, Various, Autopilot, Port. Potty. 2: Medium MP.
 # 3: Lrg. Recovery, Double Flop. 4: Large MP, Restore. Patamon adds Omnipotent and Monochromon Protection while recruited;
-# Biyomon's Sup. Recovery and Unimon's Sup. Restore are no longer sold (they give merit, and merit buys stat chips). It runs only when no keeper has an
+# the keeper on shift still adds his old extra (Biyomon Sup. Recovery, Unimon Sup. Restore). It runs only when no keeper has an
 # introduction to say: otherwise the base's counter code (the introductions) runs.
 @shop_.on_use(1, when=recruited(Species.Patamon) or recruited(Species.Biyomon) or recruited(Species.Unimon) or recruited(Species.Monochromon))
 def counter():
@@ -68,6 +68,10 @@ def counter():
                         shop_stock.omnipotent.set()
                     if recruited(Species.Monochromon):
                         shop_stock.protection.set()
+                    if item_shop_keeper == 1:
+                        shop_stock.sup_recovery.set()
+                    if item_shop_keeper == 2:
+                        shop_stock.sup_restore.set()
                     engine.picker_mode.clear()
                     call(Routine.shop, arg=5)
                     shop_stock.sm_recovery.clear()
@@ -84,4 +88,6 @@ def counter():
                     shop_stock.restore.clear()
                     shop_stock.omnipotent.clear()
                     shop_stock.protection.clear()
+                    shop_stock.sup_recovery.clear()
+                    shop_stock.sup_restore.clear()
                     dws("return;")    # the base's counter code must not open its shop after this one

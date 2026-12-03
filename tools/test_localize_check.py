@@ -185,6 +185,8 @@ on talk(b) replace {
                 source = 'ours' if lang == 'en' else lang
                 value = json.loads((ROOT / 'text' / source / 'dialogue/lava-cave.json').read_text())[key]
                 for font in FONTS:
+                    if lang != 'zh-hans':   # a Chinese bank switches the compiler to its font: the next language leaves it
+                        BE.FONT.clear(); BE.FONT.update(previous, chinese=False)
                     BE.FONT.update(extra=True, chars=frozenset(BE.EXTRA_ORDER), name=font)
                     rendered, limit = dialogue_layout(key, value, TextBank(lang, source), {}, {key})
                     self.assertEqual(page_problems(key, rendered, limit), [], (lang, font))

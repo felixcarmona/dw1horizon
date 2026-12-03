@@ -1,0 +1,124 @@
+From d37339c07df18f73747465fb894cac8d20c737e8 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Wed, 2 Dec 2026 22:10:05 +0000
+Subject: [PATCH] Item lists: a name measured as drawString2 draws it in the
+ original font
+
+textFitCode chose the plain row (code 1) when the name fit by measureStringMode, which takes a space as the glyph's 4 pixels; drawString2 then drew each space 8 pixels wide with the original font, and names with spaces ran past their field into the count or price (Filet de boeuf: 96 measured, 104 drawn in a 96-pixel field). measureString2 measures a text as drawString2 draws it; textFitCode, Mojyamon's trade row and the card pack head use it.
+---
+ include/dw/font.h        |  1 +
+ src/main/font.c          | 32 ++++++++++++++++++++++++++++++++
+ src/main/script_common.c |  2 +-
+ src/shop/script_menu.c   | 14 ++------------
+ 4 files changed, 36 insertions(+), 13 deletions(-)
+
+diff --git a/include/dw/font.h b/include/dw/font.h
+index 99086da..41d8bcf 100644
+--- a/include/dw/font.h
++++ b/include/dw/font.h
+@@ -40,6 +40,7 @@ int32_t drawStringMode(char *str, int32_t x, int32_t y, int32_t mode);
+ #define TEXT_FIT_CONDENSED	0x11
+ #define TEXT_COLUMN		0x12
+ int32_t textFitCode(char *str, int32_t maxW);
++int32_t measureString2(char *str); /* a text's width as drawString2 draws it */
+ int32_t drawFittedRow(char *str, int32_t y, int32_t mode, const uint8_t *colors);
+ /* MOD (item names): the item name field of the inventory, the fishing bait list, the shop's amount box, the keeper and
+  * Mojyamon's trades: 96 pixels (the shop's lists: 93) */
+diff --git a/src/main/font.c b/src/main/font.c
+index 2ec3c7d..e21bc5c 100644
+--- a/src/main/font.c
++++ b/src/main/font.c
+@@ -2257,6 +2257,10 @@ int32_t textFitCode(char *str, int32_t maxW)
+ 	int32_t mode;
+ 
+ 	mode = fitStringMode(str, maxW);
++	/* code 1 has drawString2 draw the name, whose spaces are wider with the original font than the measure's */
++	if (mode == FIT_VANILLA && measureString2(str) > maxW) {
++		mode = measureStringModeCells(str, FIT_TIGHT) <= maxW ? FIT_TIGHT : FIT_CONDENSED;
++	}
+ 	return mode == FIT_VANILLA ? 1 : TEXT_FIT_TIGHT - FIT_TIGHT + mode;
+ }
+ 
+@@ -2268,6 +2272,31 @@ int32_t textFitCode(char *str, int32_t maxW)
+ #define CELLS_FN
+ #endif
+ 
++/*
++ * MOD (font): the width of a text that drawString2 draws as it is (a script row: the item lists, the shop's head rows).
++ * With the original font drawString2 advances a space 8 pixels (DRAW_STRING2_SPACE_WIDTH), where drawString, and so
++ * measureStringMode, takes the space glyph's 4: every space before the last ink adds the difference. A font placed to
++ * the pixel advances a space by its glyph in both. Not for the rows laid out in cells (FONT_CELLS).
++ */
++int32_t measureString2(char *str)
++{
++	char *s;
++	int32_t extra;
++	int32_t spaces;
++
++	extra = 0;
++	if (!FONT_PROPORTIONAL) {
++		for (s = str, spaces = 0; *s != '\0'; s += isAsciiEncoded(s) ? 1 : 2) {
++			if (*s == ' ' || ((uint8_t)s[0] == 0x81 && (uint8_t)s[1] == 0x40)) {
++				spaces += 8 - 4;
++			} else {
++				extra = spaces;
++			}
++		}
++	}
++	return measureStringMode(str, FIT_VANILLA) + extra;
++}
++
+ #include "font_condensed.h"
+ 
+ #define FIT_GAP		1	/* blank columns between two letters (tools/fontgen.py FIT_GAP) */
+@@ -2499,6 +2528,9 @@ CELLS_FN int32_t CELLS(textFitCode)(char *str, int32_t maxW)
+ 	int32_t mode;
+ 
+ 	mode = CELLS(fitStringMode)(str, maxW);
++	if (mode == FIT_VANILLA && measureString2(str) > maxW) {
++		mode = CELLS(measureStringMode)(str, FIT_TIGHT) <= maxW ? FIT_TIGHT : FIT_CONDENSED;
++	}
+ 	if (mode == FIT_VANILLA) {
+ 		return 1;
+ 	}
+diff --git a/src/main/script_common.c b/src/main/script_common.c
+index 1457ed3..5e7b3e0 100644
+--- a/src/main/script_common.c
++++ b/src/main/script_common.c
+@@ -1713,7 +1713,7 @@ void calculateItemListStrings(ItemMenuBox *box, uint8_t row, int32_t isLast)
+ 	pad = len < 16 ? 8 - (len >> 1) : 0;
+ 	/* Chinese names use full-width glyphs; keep both fields under their headings. */
+ 	pad = MOD_LANG == MOD_LANG_ZH ||
+-	      measureStringMode(name, FIT_VANILLA) + pad * 8 + measureStringMode(got, FIT_VANILLA) > 218 - 22;
++	      measureString2(name) + pad * 8 + measureString2(got) > 218 - 22; /* both drawn by drawString2 */
+ 	*out++ = pad ? textFitCode(name, 0x72 - 6 - 12) : 1;
+ 	*out++ = (item & 0x80) != 0 ? 1 : 3;
+ 	strcpy(out, name);
+diff --git a/src/shop/script_menu.c b/src/shop/script_menu.c
+index 91b7a81..14b6c11 100644
+--- a/src/shop/script_menu.c
++++ b/src/shop/script_menu.c
+@@ -3805,18 +3805,8 @@ static void openPackResults(void)
+ 		strcpy(out, STR_PACK_NEW);
+ 		out += strlen(STR_PACK_NEW);
+ 		*out = 0;
+-		PACK_HEAD_W = measureStringMode((char *)TEXTBOX_LINES_PTR + (r << 6), FIT_VANILLA);
+-#if VERSION_IS(US)
+-		/* the row is drawn by drawString2, which advances a space 8 pixels with the original font where the measure
+-		 * takes the space glyph's 4: without the difference the crop cut the head's last letters ("6 nova") */
+-		if (!FONT_PROPORTIONAL) {
+-			for (out = TEXTBOX_LINES_PTR + (r << 6); *out != 0; out++) {
+-				if (*out == ' ') {
+-					PACK_HEAD_W += 4;
+-				}
+-			}
+-		}
+-#endif
++		/* the row is drawn by drawString2: with the original font its spaces are 8 pixels, not the glyph's 4 ("6 nova") */
++		PACK_HEAD_W = measureString2((char *)TEXTBOX_LINES_PTR + (r << 6));
+ 		*out = 0xd;
+ 	}
+ 
+-- 
+2.55.0
+

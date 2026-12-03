@@ -68,11 +68,11 @@ jobs:
           print(f'{lit}% of the screen is drawn')
           sys.exit(0 if lit >= 5 else 1)
           PY
-      - name: Languages (every text in nine languages, every character in the font, the menu drawn in each)
+      - name: Languages (every text in ten languages, every character in the font, the menu drawn in each)
         run: |
           python3 tools/player/test_lang.py "Horizon Play/horizon-play"
           cd "Horizon Play"
-          for lang in en es pt-br fr de it ja ca zh-hans; do
+          for lang in en es pt-br fr de it ja ca zh-hans id; do
             mkdir -p "$RUNNER_TEMP/lang-$lang"; echo "language $lang" > "$RUNNER_TEMP/lang-$lang/settings.txt"
             LIBGL_ALWAYS_SOFTWARE=1 SDL_AUDIODRIVER=dummy xvfb-run -a -s '-screen 0 1280x960x24' \
               ./horizon-play --no-disc --windowed --saves "$RUNNER_TEMP/lang-$lang" --frames 260 \

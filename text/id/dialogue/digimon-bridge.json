@@ -1,0 +1,69 @@
+{
+ "s010.sec5.u0": "Kamu tidak tahu diri!",
+ "s010.sec7.u0": "Memangnya apa salahku padamu?!",
+ "s010.sec8.m0.o0": "Bayar",
+ "s010.sec8.m0.o1": "Jangan bayar",
+ "s010.sec8.u0": [
+  [
+   "Uk-uk-uuuk!"
+  ],
+  [
+   "\"Kenapa aku di sini,\" katamu?!"
+  ],
+  [
+   "Dengar, {color 6}{player}{color 1}! Aku mencoba membuat haremku",
+   "sendiri di kota, dan mereka mengusirku!"
+  ]
+ ],
+ "s010.sec8.u1": [
+  [
+   "Cih... Oh iya. Katanya kamu lagi banyak",
+   "uang, ya? Akan kujual sesuatu"
+  ],
+  [
+   "yang bagus, uk!"
+  ],
+  [
+   "Barang paling langka di dunia: {color 6}Gold",
+   "Banana{color 1}. Cukup 50000 Bit! Tidak bisa",
+   "utang, uk-uk."
+  ]
+ ],
+ "s010.sec8.u2": "Kamu gila? Uang yang kamu bawa kebanyakan!",
+ "s010.sec8.u3": "Aduh, tasku penuh.",
+ "s010.sec8.u4": "Uk, senang berbisnis denganmu!",
+ "s010.sec8.u5": "Uang tidak ada gunanya kalau tidak dibelanjakan, Kawan.",
+ "s010.sec51.m0.o0": "Boleh",
+ "s010.sec51.m0.o1": "Lain kali",
+ "s010.sec51.u0": [
+  [
+   "{color 7}??? {color 1}",
+   "Berhenti di situuu!!!"
+  ]
+ ],
+ "s010.sec51.u1": "Hamba ini bernama Ninjamon!",
+ "s010.sec51.u2": [
+  [
+   "Kalau tak salah, kamu {color 6}{player}{color 1}... dan {color 10}{partner}{color 1}!"
+  ],
+  [
+   "Kabar tentangmu sampai ke Desa Ninja",
+   "yang jauh, lho. Maukah kamu beradu",
+   "pedang dengan"
+  ],
+  [
+   "hamba ini?"
+  ]
+ ],
+ "s010.sec51.u3": "Heh, jangan terburu-buru, lho!",
+ "s010.sec51.u4": "Kemampuanmu memang sehebat kabarnya! Tolong, jadikan hamba ini muridmu!",
+ "s010.sec51.u5": "Murid...? Oh, murid. Tidak, makasih. Tapi kalau kamu mau membantu membangun kota, boleh.",
+ "s010.sec51.u6": "Dimengerti! Itu juga latihan yang bagus, lho. Hamba ini akan berusaha sebaik mungkin!",
+ "s010.sec51.u7": "Ninjamon bergabung dengan kota!",
+ "s011.sec5.u0": "Kamu kuhajar dengan satu tangan!",
+ "s011.sec6.u0": "Sepertinya aku bisa mengalahkanmu!",
+ "s011.sec7.u0": "Hihi. Kamu tidak tahu apa-apa...",
+ "s011.sec8.u0": "Berhenti, dong!",
+ "s011.sec9.u0": "Mengganggu orang itu tidak keren, tahu.",
+ "s011.sec10.u0": "Dengarkan aku, kumohon!"
+}

@@ -50,6 +50,11 @@ LATIN_ELEMENT_CELLS = {
     ('EARTH', 'TIERRA'): (62, 24, 20, 10), ('ICE', 'HIELO'): (82, 24, 20, 10), ('MECH', 'MECA'): (102, 24, 22, 10),
     ('FILTH', 'MUGRE'): (60, 96, 30, 10),
 }
+# Indonesian splits the same row differently: its air and earth names (UDARA, TANAH) need the room its fire one leaves
+ID_ELEMENT_CELLS = {
+    ('FIRE', 'FUEGO'): (0, 24, 12, 10), ('BATTLE', 'COMBATE'): (12, 24, 26, 10), ('AIR', 'AIRE'): (38, 24, 22, 10),
+    ('EARTH', 'TIERRA'): (60, 24, 22, 10),
+}
 # the technique panel and header cells
 TECH_CELLS = {
     ('POWER', 'POTENCIA'): (128, 110, 38, 12),
@@ -134,9 +139,11 @@ def relocated_rect(item, language=None):
         return ZH_FILTH_CELL
     if language == 'ja' and key in JA_CELLS:
         return JA_CELLS[key]
-    if language in ('fr', 'de', 'it', 'ja', 'ca', 'zh-hans') and key in STAT_CELLS:
+    if language in ('fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id') and key in STAT_CELLS:
         return STAT_CELLS[key]
-    if language in ('fr', 'de', 'it', 'ca') and key in LATIN_ELEMENT_CELLS:
+    if language == 'id' and key in ID_ELEMENT_CELLS:
+        return ID_ELEMENT_CELLS[key]
+    if language in ('fr', 'de', 'it', 'ca', 'id') and key in LATIN_ELEMENT_CELLS:
         return LATIN_ELEMENT_CELLS[key]
     return other_cell(key, language) or TECH_CELLS.get(key)
 
@@ -175,7 +182,7 @@ def crop_tables(source, metadata):
                     for m in re.finditer(r'MOD_LANG_BUILD == MOD_LANG_(\w+)\n(.*?)(?=#elif|$)', source[a:b], re.S)}
         variants = []
         for lang, macro in [('es', 'ES'), ('pt-br', 'PT_BR'), ('fr', 'FR'),
-                            ('de', 'DE'), ('it', 'IT'), ('ja', 'JA'), ('ca', 'CA'), ('zh-hans', 'ZH')]:
+                            ('de', 'DE'), ('it', 'IT'), ('ja', 'JA'), ('ca', 'CA'), ('zh-hans', 'ZH'), ('id', 'ID')]:
             meta = metadata['pt-br' if lang == 'pt-br' else 'es']
             rr = [r.copy() for r in rows]
 
@@ -184,7 +191,7 @@ def crop_tables(source, metadata):
 
             def put(i, en, es=None, shifted=False):
                 m = next(x for x in meta if x['en'] == en and (es is None or x['es'] == es))
-                rect = relocated_rect(m, lang) if lang in ('fr', 'de', 'it', 'ja', 'ca', 'zh-hans') else None
+                rect = relocated_rect(m, lang) if lang in ('fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id') else None
                 u, v, w, h = rect or [m[k] for k in ('u', 'v', 'w', 'h')]
                 rr[i][2:] = [w, h, u, v + (128 if shifted else 0)]
                 return w
@@ -222,7 +229,7 @@ def crop_tables(source, metadata):
                 for i, en in enumerate(('FIRE', 'BATTLE', 'AIR', 'NATURE', 'ICE', 'MECH', 'FILTH',
                                         'DARK', 'LIGHT', 'WATER', 'WEAPON', 'EARTH')):
                     put(i, en, shifted=True)
-                    if lang in ('fr', 'de', 'it', 'ca'):
+                    if lang in ('fr', 'de', 'it', 'ca', 'id'):
                         # cropped to the letters (labels.py draws the name at its cell's right edge), so the right
                         # column can centre a name as it centres the originals
                         from tools.localize.labels import element_width
@@ -239,7 +246,7 @@ def crop_tables(source, metadata):
                 for (i, en, es), left, (first, _) in zip(headers, header_lefts(spans), spans):
                     put(i, en, es)
                     rr[i][0] = (left - first) & 65535
-                    if lang in ('fr', 'de', 'it', 'ja', 'ca', 'zh-hans'):
+                    if lang in ('fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id'):
                         rr[i][1] = (TECH_HEADER_LINE - TECH_LINE) & 65535
                 rr[3][0] = TECH_MP_LEFT - (TECH_MP[1] - TECH_MP[0])     # the original MP, over its column too
             else:
@@ -251,7 +258,7 @@ def crop_tables(source, metadata):
                         first, _ = columns(meta, next(x for x in meta if x['en'] == en and
                                                       (es is None or x['es'] == es)), lang)
                         rr[i][0] = (PANEL_LEFT - first) & 65535
-                    if lang in ('fr', 'de', 'it', 'ja', 'ca', 'zh-hans') and i != 2:
+                    if lang in ('fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id') and i != 2:
                         # The word sits at its cell's left edge, standing on the English label's line, and the crop
                         # stops where the arrow starts (as in Spanish); MP keeps the original cell, row and arrow.
                         if i in (1, 3, 4):
@@ -260,7 +267,7 @@ def crop_tables(source, metadata):
                             wide = len(native(word(m_es(en, es), lang))[0]) if lang in ('ja', 'zh-hans') else 0
                             rr[i][2] = min(rr[i][2], max(PANEL_LABEL_ROOM - (s16(rr[i][0]) + 0x8c), wide))
                         rr[i][1] = (TECH_PANEL_LINES[i] - TECH_LINE) & 65535
-                    elif lang in ('fr', 'de', 'it', 'ja', 'ca', 'zh-hans'):
+                    elif lang in ('fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id'):
                         rr[i][1] = 46   # absolute coordinates: regeneration is idempotent
             variants.append(('#if' if not variants else '#elif') +
                             ' MOD_LANG_BUILD == MOD_LANG_' + macro + '\n' +

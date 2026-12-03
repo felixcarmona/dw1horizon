@@ -48,14 +48,14 @@ redistributed unchanged with `assets/font/OFL.txt`.
 The Recruits table covers the extended story’s complete City roster. It shows
 player-facing places and screen numbers, game-clock windows, quest steps,
 City roles and prosperity. Search and sorting work independently of the other
-tables. All nine pages include translated instructions and accessible controls.
+tables. All ten pages include translated instructions and accessible controls.
 
 `content/tables/city-residents.json` defines membership; `story/base/city/city.dws`
 and each species’ level determine prosperity. Battle HP resolves the species’
 `wild.hp` plus the placed NPC’s `content/maps` adjustment, or the story mod’s
 explicit `npc(hp=...)`. Place vocabulary comes from the snapshot’s authored
 names and language place catalogs. Digimon names follow runtime conventions:
-the content name in eight languages and the Chinese glossary when present.
+the content name in ten languages and the Chinese glossary when present.
 Older snapshots without that glossary retain their own content names.
 
 `recruits.json` supplies reviewed quest explanations and source assertions for
@@ -68,4 +68,4 @@ applies to every table; generated output never reads working game data.
 
 `test_recruits.py` checks exact roster coverage, prosperity, changed-script
 rejection, map HP deltas, names and every language. The ten-entry source review
-is recorded in [the recruit audit](recruit-audit.md). Production browser checks in `web/test/wiki.mjs` cover all nine languages and desktop/phone widths, closed recruitment spoilers and legacy redirects. The wiki derives Bakemon’s conversation from tagged localized text; the legacy annotation is not a dialogue source.
+is recorded in [the recruit audit](recruit-audit.md). Production browser checks in `web/test/wiki.mjs` cover all ten languages and desktop/phone widths, closed recruitment spoilers and legacy redirects. The wiki derives Bakemon’s conversation from tagged localized text; the legacy annotation is not a dialogue source.

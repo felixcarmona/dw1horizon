@@ -6,8 +6,8 @@
 #include <string.h>
 
 #define NL LANG_COUNT
-#define L(k, a, b, c, d, e, f, g, h, i) {a, b, c, d, e, f, g, h, i},
-#define S(k, s) {s, s, s, s, s, s, s, s, s},
+#define L(k, a, b, c, d, e, f, g, h, i, j) {a, b, c, d, e, f, g, h, i, j},
+#define S(k, s) {s, s, s, s, s, s, s, s, s, s},
 static const char *const strings[T_COUNT - T__FIRST - 1][NL] = {
 #include "lang_strings.def"
 };
@@ -34,7 +34,7 @@ const char *lang_text(int lang, int key) {
 }
 const char *tr(int key) { return lang_text(lang_current, key); }
 
-static const char *const codes[NL] = {"en", "es", "pt-br", "fr", "de", "it", "ja", "ca", "zh-hans"};
+static const char *const codes[NL] = {"en", "es", "pt-br", "fr", "de", "it", "ja", "ca", "zh-hans", "id"};
 const char *lang_code(int lang) { return lang >= 0 && lang < NL ? codes[lang] : "en"; }
 int lang_from_code(const char *code) {
   for (int i = 0; i < NL; i++) if (code && !strcmp(code, codes[i])) return i;
@@ -50,7 +50,8 @@ int lang_from_locale(const char *loc) {
   l[n] = 0;
   static const struct { const char *code; int lang; } tab[] = {
     {"en", LANG_EN}, {"es", LANG_ES}, {"pt", LANG_PT}, {"fr", LANG_FR}, {"de", LANG_DE}, {"it", LANG_IT},
-    {"ja", LANG_JA}, {"ca", LANG_CA}, {"zh", LANG_ZH}};
+    {"ja", LANG_JA}, {"ca", LANG_CA}, {"zh", LANG_ZH},
+    {"id", LANG_ID}, {"in", LANG_ID}};   /* "in": the old code Java and Android still give Indonesian */
   for (size_t i = 0; i < sizeof tab / sizeof *tab; i++) if (!strcmp(l, tab[i].code)) return tab[i].lang;
   return -1;
 }

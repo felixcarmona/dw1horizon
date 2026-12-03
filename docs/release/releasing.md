@@ -192,7 +192,7 @@ The branch is generated: each build dates every commit now and replaces the publ
 
 Before tagging, commit the release's entry in `web/content/changelog.json` as the
 last change. An AI session reads what changed since the previous tag, writes
-bullets for players and translates them into all eight page languages. Use
+bullets for players and translates them into all ten page languages. Use
 `tools/changelog_sources.sh PREVIOUS_TAG` to print PR titles and bodies, commits
 without a PR and the diff stat; without an argument it uses the newest `v*` tag.
 The helper reads Git and GitHub only, writes to stdout and needs no discs.
@@ -217,9 +217,9 @@ page. Other entries keep their current/default state. Each version's `#` link
 copies its full URL; if clipboard access is unavailable, it still works as a
 normal link with the browser's copy-link menu.
 
-All nine page languages use this same URL: English (`en`), Spanish (`es`),
+All ten page languages use this same URL: English (`en`), Spanish (`es`),
 Brazilian Portuguese (`pt-br`), French (`fr`), German (`de`), Italian (`it`),
-Japanese (`ja`), Catalan (`ca`) and Simplified Chinese (`zh-hans`). There are no
+Japanese (`ja`), Catalan (`ca`), Simplified Chinese (`zh-hans`) and Indonesian (`id`). There are no
 language paths or query parameters: the page uses the saved language choice,
 then the browser's languages, then English. The shared URL does not force the
 recipient's language. Unavailable versions leave the page's default entries alone.

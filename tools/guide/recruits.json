@@ -617,10 +617,17 @@
       160,
       159
     ],
-    "method": "Defeat the rampaging Giromon, or talk if SkullGreymon was allowed to rest. Resolve the factory, then return and talk.",
-    "when": "Complete Andromon’s investigation.",
+    "method": "Defeat the rampaging Giromon, or talk if SkullGreymon was allowed to rest. Once the conditions are met, the same door leads to the room next to it: talk to Giromon there.",
+    "when": "Factorial Town has reopened, you have been back to File City since, and Meramon, Tyrannomon, Garurumon or Frigimon lives in the City.",
     "service": "Jukebox",
     "evidence": {
+      "story/base/zones/factorial-town/s152-158/script.py": [
+        "if recruited(Species.Meramon) or recruited(Species.Tyrannomon) or recruited(Species.Garurumon) or recruited(Species.Frigimon):",
+        "warp(Screen.factorial_town_159, entry=0)"
+      ],
+      "story/base/maphead/hooks.py": [
+        "trigger(329).set()"
+      ],
       "story/base/zones/factorial-town/s153-159/script.py": [
         "send_to_city(line=t5.u7, species=Species.Giromon, sound=(8, 10), prosperity=3)"
       ],
