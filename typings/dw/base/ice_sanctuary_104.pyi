@@ -3,5 +3,5 @@
 from dw import ScreenRef, NPC
 
 sanctuary: ScreenRef    # screen 104, Ice Sanctuary
-chaosseadramon: NPC    # slot 0, ChaosSeadramon
+machinedramon: NPC    # slot 0, Machinedramon
 analogman: NPC    # slot 1, Analogman
