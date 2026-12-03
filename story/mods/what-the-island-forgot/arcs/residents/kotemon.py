@@ -3,6 +3,8 @@
 # Only after ogre_fortress_cleared: until then the screen is the Gabumon ambush (MAPHEAD 45 places the three Gabumon only while
 # the fortress stands), and Kotemon's 87 KB model next to three Gabumon left 38 KB of heap with a big partner, and a fourth
 # Digimon the battle start has to send away. The two never load together.
+# Kotemon's home is the Arena lobby by day until the ending (city/arena-lobby.py); the lobby after the ending (screen 223) has
+# no heap for it, so from then on it trains here at the gate every day, and on a tournament day it is the challenger.
 from dw import *
 from ...state import new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALLENGE_BEATEN, CH_KOTEMON
 
@@ -12,17 +14,17 @@ kotemon = yard.npc(Species.Kotemon, at=(1000, 850), hp=2400, mp=1600, offense=48
 
 
 # Resident challenges (content/tables/resident-challenges.json): once the game is beaten, the day Kotemon is the challenger
-# and has not been beaten yet it waits here, stronger; any other day it is home (trains in the arena lobby).
+# and has not been beaten yet it waits here, stronger; any other day it only trains here (no fight: a spar here would pay the
+# challenge's bits every time). Before the ending its home is the lobby, so it is not here.
 @yard.on_enter(when=recruited(Species.Kotemon))
 def challenge_away_kotemon():
-    if not engine.game_beaten or new_challenger != CH_KOTEMON:
+    if not engine.game_beaten:
         kotemon.leave()
 
 
 def challenge_kotemon():
     if new_challenger != CH_KOTEMON:
-        say(t("challenge.home"))
-        leave()
+        say("The Arena lobby is too crowded now, so I train here at the gate.", "Come back on a tournament day for a real fight.")
     else:
         if new_challenge_tried:
             say(t("kotemon.challenge.retry"))
