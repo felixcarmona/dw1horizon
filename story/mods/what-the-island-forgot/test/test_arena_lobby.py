@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[4]
 LOBBY = ROOT / 'story/mods/what-the-island-forgot/city/arena-lobby.py'
 ONLINE = ROOT / 'story/mods/what-the-island-forgot/city/online-link.py'
 TEXT = ROOT / 'story/mods/what-the-island-forgot/text'
-LANGUAGES = ('en', 'es', 'ca', 'de', 'fr', 'it', 'pt-br', 'ja', 'zh-hans')
+LANGUAGES = ('en', 'es', 'ca', 'de', 'fr', 'it', 'pt-br', 'ja', 'zh-hans', 'id')
 # Screen 223's own NPCs, as `python3 tools/dws.py slots 223` reads them from ROOM19.MAP (spawned after the ending).
 BASE_223 = {'178-greymon': (133, 1154), '131-airdramon': (1100, -1400), '179-metalgreymonvirus': (-828, -990)}
 TAMER_RADIUS = 100
