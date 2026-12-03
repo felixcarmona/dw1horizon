@@ -155,6 +155,7 @@ OVERLAYS = {   # field_overlay: (id, generator module, model name)
     'monmon-upperbody': ('352', 'tools.models.field_animations.monmon', '352-monmon-upperbody'),
     'neocrimson-native': ('402', 'tools.models.field_animations.native_binding', '402-neocrimson-native'),
     'garudamon-native': ('460', 'tools.models.field_animations.native_binding', '460-garudamon-native'),
+    'chaosgreymon-field': ('478', 'tools.models.field_animations.wargreymon_gait', '478-chaosgreymon-field'),
     'wargreymon-field': ('373', 'tools.models.field_animations.wargreymon_gait', '373-wargreymon-field'),
     'blackwargreymon-field': ('404', 'tools.models.field_animations.celebrations', '404-blackwargreymon-field'),
     'omnimon-field': ('461', 'tools.models.field_animations.celebrations', '461-omnimon-field'),
@@ -238,6 +239,29 @@ def overlay(out, t, recs=None, names=None, s=None):
     return model_path, proof
 
 
+def technique_clips(s, donor, data):
+    """The model with each technique slot of species s playing the clip of the donor species' slot that best matches it.
+
+    The model is the donor's (a twin), so slot 0x2E + i holds the clip of the donor's i-th technique; s names its own
+    techniques in another order (technique-clips.json: by technique name, a technique the donor lacks borrows a similar one).
+    Read from a snapshot, as the table has cycles."""
+    import mmd
+    import species as species_tools
+    names = json.load(open(os.path.join(ROOT, 'content/models/imports/technique-clips.json')))
+    donor_moves = json.load(open(next(os.path.join(ROOT, 'content/species', f) for f in
+                                      os.listdir(os.path.join(ROOT, 'content/species')) if f.split('-')[0] == str(donor))))['techniques']
+    nb = len(s['model']['skeleton'])
+    model = mmd.MMD.parse(data, nb)
+    if model.build() != data:
+        raise ValueError(f'{s["id"]}: the model does not rebuild byte for byte')
+    snapshot = list(model.anims.table)
+    row = names[str(s['id'])]
+    for i, move in enumerate(s['techniques']):
+        source = row.get(move, move)
+        model.anims.table[0x2E + i] = snapshot[0x2E + donor_moves.index(source)]
+    return model.build()
+
+
 def technique_aliases(s, aliases):
     """Share existing attack clips for additional techniques, after field overlays.
 
@@ -298,6 +322,18 @@ def species_file(out, t, recs=None, names=None, generate=False):
             s['model']['skeleton'] = proof['generated_skeleton']
         s.update(proof.get('species_patch', {}))
         s['model']['file'] = model_path
+        s['model'].pop('slot_aliases', None)
+        s.pop('_path', None)
+    if e.get('technique_clips_from'):
+        # a twin of another species plays that species' technique clips, matched by technique
+        import species as species_tools
+        from pathlib import Path
+        generated = Path(os.path.abspath(out) + '-models')
+        generated.mkdir(parents=True, exist_ok=True)
+        s['_path'] = os.path.join(ROOT, 'content/species', name)
+        model_path = generated / f'{t}-technique-clips.MMD'
+        model_path.write_bytes(technique_clips(s, e['technique_clips_from'], species_tools.species_model(s)[0]))
+        s['model']['file'] = str(model_path)
         s['model'].pop('slot_aliases', None)
         s.pop('_path', None)
     from tools.models import species_size

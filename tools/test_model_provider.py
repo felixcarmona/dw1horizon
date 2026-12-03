@@ -281,6 +281,8 @@ class ModelProvider(unittest.TestCase):
 
         self.assertEqual(assignments['373'], ('tools.models.field_animations.wargreymon_gait', '373-wargreymon-field'))
         assignments['373'] = ('tools.models.field_animations.chibi', '373-wargreymon-field')
+        # ChaosGreymon (478) is WarGreymon's body in another palette and plays WarGreymon's gaits (not part of the pin).
+        self.assertEqual(assignments.pop('478'), ('tools.models.field_animations.wargreymon_gait', '478-chaosgreymon-field'))
         # Knightmon's tired walk and run (knightmon_gait.py) are the celebration's base generator and rebuild its chibi proportions first.
         self.assertEqual(assignments['321'], ('tools.models.field_animations.knightmon_gait', '321-knightmon-chibi'))
         assignments['321'] = ('tools.models.field_animations.chibi', '321-knightmon-chibi')
