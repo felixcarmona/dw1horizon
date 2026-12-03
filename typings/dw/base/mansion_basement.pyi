@@ -4,5 +4,5 @@ from dw import ScreenRef, NPC
 
 basement: ScreenRef    # screen 66, Mansion Basement
 myotismon: NPC    # slot 0, Myotismon177
-machinedramon: NPC    # slot 1, Machinedramon
+chaospiedmon: NPC    # slot 1, ChaosPiedmon
 analogman: NPC    # slot 2, Analogman

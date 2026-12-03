@@ -6,5 +6,5 @@ fortress: ScreenRef    # screen 47, Ogre Fortress
 agumon0: NPC    # slot 0, Agumon
 agumon1: NPC    # slot 1, Agumon
 agumon2: NPC    # slot 2, Agumon
-machinedramon: NPC    # slot 3, Machinedramon
+chaosgreymon: NPC    # slot 3, ChaosGreymon
 analogman: NPC    # slot 4, Analogman

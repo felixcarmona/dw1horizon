@@ -10,7 +10,7 @@ CODES = ('en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id')
 DRAFTS = ()
 ENGINE = CODES + DRAFTS
 PATCHES = dict(zip(ENGINE, ('LANGEN.BIN', 'LANGES.BIN', 'LANGPT.BIN', 'LANGFR.BIN', 'LANGDE.BIN', 'LANGIT.BIN', 'LANGJA.BIN', 'LANGCA.BIN', 'LANGZH.BIN', 'LANGID.BIN')))
-# LANG_FILES columns (tools/gen_lang_files.py). zh-hans's 9 is never written: its copies are in LANGZH.BIN.
+# LANG_FILES columns (tools/derive/steps/plan.py). zh-hans's 9 is never written: its copies are in LANGZH.BIN.
 COLUMNS = {'es': 1, 'en': 2, 'pt-br': 3, 'fr': 4, 'de': 5, 'it': 6, 'ja': 7, 'ca': 8, 'zh-hans': 9, 'id': 10}
 PREFIXES = {'en': 'LE', 'es': 'LE', 'pt-br': 'LP', 'fr': 'LF', 'de': 'LD', 'it': 'LI', 'ja': 'LJ', 'ca': 'LC', 'zh-hans': 'LZ', 'id': 'LN'}
 
