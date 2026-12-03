@@ -1,6 +1,9 @@
 package hub
 
 import (
+	"os"
+	"path/filepath"
+
 	"sync"
 	"testing"
 	"time"
@@ -288,4 +291,35 @@ func TestRoomNoMap(t *testing.T) {
 	arena[1] = 36
 	a.send(proto.TStartMatch, 4, (&proto.Writer{B: arena}))
 	b.wait(t, proto.TMatchStart)
+}
+
+func TestMinVersionFile(t *testing.T) {
+	f := filepath.Join(t.TempDir(), "min")
+	h := New(Config{MinVersion: "0.0.12", MinVersionFile: f})
+	again := func() { h.minRead = time.Time{} } // skip the 2 s read throttle
+	if got := h.MinVersion(); got != "0.0.12" {
+		t.Fatalf("no file: %q", got)
+	}
+	for content, want := range map[string]string{
+		"0.0.13\n": "0.0.13", "v0.1.0": "0.1.0", "0.0.9": "0.0.12" /* never lowers the flag */, "junk": "0.0.12", "0.0.14-dev.1": "0.0.12",
+	} {
+		os.WriteFile(f, []byte(content), 0o644)
+		again()
+		if got := h.MinVersion(); got != want {
+			t.Errorf("file %q: min %q, want %q", content, got, want)
+		}
+	}
+	os.WriteFile(f, []byte("0.0.13"), 0o644)
+	again()
+	if hello(h.client(), "0.0.12", 1) {
+		t.Error("0.0.12 must be refused once the file says 0.0.13")
+	}
+	if !hello(h.client(), "0.0.13", 1) {
+		t.Error("0.0.13 must play")
+	}
+	os.Remove(f) // a vanished file keeps the last good value rather than opening the gate
+	again()
+	if got := h.MinVersion(); got != "0.0.13" {
+		t.Errorf("file removed: %q", got)
+	}
 }

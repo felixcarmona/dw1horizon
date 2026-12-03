@@ -51,6 +51,50 @@ pointed at staging. Raising `-min-version` after a release with a protocol chang
 (`TReject`) that says which version they need; they are not dropped from a running match, only refused at their next
 hello.
 
+## At each release, and the deploy check
+
+Two things must follow every release, and both are checked by `tools/online/check_deploy.py`:
+
+1. **The referee package is of the release's battle code.** The battle stamp (a CRC of the patched tree's C sources
+   and headers) is in every game build and in the installed `manifest.json`; when battle code changed since the
+   installed package was made, every online fight of the new game ends at once (reason 4). Build the package from
+   the release's tree, `-install` it, restart the service. The server reports what it runs on `/status`
+   (`{"stamp", "min_version", "allow_dev"}`), which is not a public path: the proxy serves only `/healthz` and `/ws`,
+   so reach it on the loopback address.
+2. **Only the latest release may play** (`-min-version` = the version being cut). `-min-version-file
+   ~/online/min-version` makes this a file the server reads again every 2 s: `echo 0.0.13 > ~/online/min-version`
+   raises the minimum with no restart, so running matches are not dropped. The effective minimum is the higher of the
+   flag and the file (the file can never lower the flag; a missing or unparsable file counts as none). Do it after
+   the release is published, never before, or players who have not updated yet are refused with nothing to download.
+   Older players get `TReject` naming the required version.
+
+Release steps, in order (the service unit keeps `-min-version-file %h/online/min-version`):
+
+```
+python3 tools/online/check_deploy.py --tree OUT/decomp     # the cut's tree; or --ref vX.Y.Z: stamp vs installed manifest
+online-server -install build/NAME-online -referee-dir ~/online/referee       # when it differs
+systemctl --user restart online-battles                                      # a stop waits for running matches (-drain)
+python3 tools/online/check_deploy.py --ref vX.Y.Z --url http://127.0.0.1:8300/status    # stamp of the RUNNING server
+# publish the release, then:
+echo X.Y.Z > ~/online/min-version
+# and drop -allow-dev from the unit (test builds stop playing production; staging keeps it), then restart
+python3 tools/online/check_deploy.py --ref vX.Y.Z --url http://127.0.0.1:8300/status --version X.Y.Z
+curl -s http://127.0.0.1:8300/healthz
+```
+
+`check_deploy.py` exits 0 when the installed manifest (default `~/online/referee/manifest.json`) and, with `--url`,
+the running server carry the stamp of the sources, and with `--version` accept nothing older than that release; 1
+with a message saying what to do ("battle code changed: rebuild the package, -install, restart"); 2 when it could not
+compute or read something. The sources are `--tree DIR` (a built, patched decomp tree: exact), `--ref REF` (HEAD, a
+tag: the pinned decomp's `src/`+`include/` with the patch series applied by `git apply` in a temporary folder, plus
+the build-generated `font_compact.h` borrowed from `build/decomp-int`; nothing is checked out) or `--stamp N`.
+
+Where it runs: `tools/release.py` runs it on the built tree after the disc build (a loud warning, and with
+`--publish` it stops unless the package matches; `--skip-online-check` overrides), and after publishing prints the
+`min-version` command and checks it; `tools/selftest.sh` runs its unit test; the box's health monitor compares the
+installed manifest with `origin/main`'s sources every pass and alerts on a difference. There is no CI job: it would
+need the player's disc-derived font header, and the installed package lives on one machine.
+
 ## Flags worth setting
 
 - `-addr 127.0.0.1:8300` behind a proxy (below), or `-addr :443 -cert FULLCHAIN.pem -key KEY.pem` alone. The
@@ -61,6 +105,7 @@ hello.
 - `-time-limit 3m` (`0` none): sent to the clients in `TMatchStart`; a match that reaches it ends with reason 3.
 - `-tps 20`: ticks per second.
 - `-maintenance-file /run/online/maintenance`: the kill switch, below.
+- `-min-version-file ~/online/min-version`: the minimum version, read again while running (see "At each release").
 - `-drain 5m`: how long running matches may take to finish on a stop.
 
 ## systemd
@@ -76,7 +121,8 @@ Wants=network-online.target
 User=online
 Group=online
 ExecStart=/opt/online/online-server -addr 127.0.0.1:8300 -real-ip-header X-Real-IP \
-  -min-version 0.0.12 -referee-dir /opt/online/referee -maintenance-file /run/online/maintenance
+  -min-version 0.0.12 -min-version-file /opt/online/min-version -referee-dir /opt/online/referee \
+  -maintenance-file /run/online/maintenance
 RuntimeDirectory=online
 Restart=on-failure
 RestartSec=2
@@ -113,7 +159,8 @@ domain (the main domain may be elsewhere, e.g. GitHub Pages: only the subdomain 
    battle stamp), then restart the service. Update = build the new package, `-install`, restart.
 4. **Service**: `~/.config/systemd/user/online-battles.service`, `Restart=always`, `After=network-online.target`,
    listening on `127.0.0.1:8300`, `-real-ip-header X-Real-IP`, limits (`-max-conns 2000 -max-per-addr 8
-   -max-rooms 1000`), kill switch `-maintenance-file ~/online/maintenance` (`touch` it: no new rooms or matches).
+   -max-rooms 1000`), kill switch `-maintenance-file ~/online/maintenance` (`touch` it: no new rooms or matches), `-min-version-file
+   ~/online/min-version` ("At each release").
    `systemctl --user enable --now online-battles` and `loginctl enable-linger USER` so it starts at boot with nobody
    logged in. Add it to the box's health checks if they list user units.
 5. **nginx**: its own server block: port 80 redirects to https; 443 terminates TLS and proxies `/` and `/ws` (both to
