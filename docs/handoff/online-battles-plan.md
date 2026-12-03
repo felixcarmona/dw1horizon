@@ -1315,8 +1315,11 @@ second Myotismon), field-only models with five animations and no battle ones (th
 `startAnimation`; the game would read past the table). The package leaves them out, so the server refuses them
 (`ErrBadFighter`). Every other partner of the build (363) can fight, with any of its techniques, on every screen.
 
-Cost (patch `Online-battles-each-player-fights-with-their-own-par.patch`): main heap 0 B (the patch changes no
-main-executable source, so `main_BSS_END` cannot move; the full-language build was not rebuilt for this); `online_dress.c` (0x9a0 bytes) lives in the DGET overlay and the 8 MB RAM, and the 2 MB game never runs it.
+Cost (patch `Online-battles-each-player-fights-with-their-own-par.patch`): main heap 0 B (`dw/online.h`, the one
+header that grew, is included only by `battle_main.c`, `dget.c` and `online_dress.c`; no main-executable object changes,
+so `main_BSS_END` stays; the full-language build was not rebuilt for this). DGET is 0x38d0 bytes on the dev build, four
+sectors, under the 0x80088000 its link script asserts. The dress's undo words (0x80708110 to 0x8070811b) follow
+`OL_AWAY`, which ends at 0x80708100; `online_dress.c` (0x9a0 bytes) lives in the DGET overlay and the 8 MB RAM, and the 2 MB game never runs it.
 
 ## Phase 1, 3, 4 and 5 results: the player's link, the server, load (2026-12-02)
 
