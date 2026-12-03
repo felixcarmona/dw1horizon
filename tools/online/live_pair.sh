@@ -15,7 +15,7 @@
 # (0: the referee agreed with both games on every tick).
 # WIDE_B=1 runs player B in Horizon Play's wide picture (width 424, the screen numbers of the wide view); its resume
 # state must then be made with the wide picture on (STATE_B; wide states load only with it on), A stays 4:3.
-# The frame numbers below were measured on the everything disc of 2026-12-02 (CIRCLE confirms there: libretro 8).
+# The frame numbers below were measured on the everything disc of 2026-12-02; the pokes below are the mod executable's addresses of 2026-12-03 (they move when main's data moves: read them from build/NAME/exe-en/SLUS_010.32.elf.map) (CIRCLE confirms there: libretro 8).
 set -u
 OUT=$1 PORT=${2:-18750}
 : "${HP:?} ${DISC:?} ${SERVER:?} ${REF:?} ${CARD:?} ${STATE:?}"
@@ -31,7 +31,7 @@ export SDL_AUDIODRIVER=dummy
 # libretro ids: CROSS 0, SQUARE 1, UP 4, DOWN 5, LEFT 6, RIGHT 7, CIRCLE 8, TRIANGLE 9
 # Into the Arena lobby (screen 208, entry 0; the mod executable's TAMER_SUB_STATE, TARGET_MAP, CURRENT_EXIT, TAMER_STATE)
 # at frame B+30, and walk into Hagurumon there (it talks on touch: its first line shows about B+620).
-lobby() { local b=$1; echo "$((b + 30)):poke:8012d471=00,$((b + 30)):poke:8012d612=00D0,$((b + 30)):poke:8012d647=00,$((b + 30)):poke:8012d472=05"; }
+lobby() { local b=$1; echo "$((b + 30)):poke:8012d8d1=00,$((b + 30)):poke:8012da72=00D0,$((b + 30)):poke:8012daa7=00,$((b + 30)):poke:8012d8d2=05"; }
 talk() { local b=$1; echo "$((b + 540)):7:7,$((b + 570)):4:80"; }
 WARP=$(lobby 0)
 TALK="$(talk 0),700:8:4"
@@ -51,7 +51,7 @@ approach() { # F
   set -- $1 $APPROACH
   local w=$(( $2 & 0xffffffff )) z=$(( $3 & 0xffffffff )) W=$(( ($2 << 15) & 0xffffffff )) Z=$(( ($3 << 15) & 0xffffffff ))
   local f=$(( $1 + 40 ))
-  printf ',%d:poke:8016926c=%08X,%d:poke:80169274=%08X,%d:poke:80138940=%08X,%d:poke:80138948=%08X,%d:poke:801b4df4=%08X,%d:poke:801b4dfc=%08X,%d:poke:80169266=%04X' \
+  printf ',%d:poke:801696d0=%08X,%d:poke:801696d8=%08X,%d:poke:80138da4=%08X,%d:poke:80138dac=%08X,%d:poke:801b5258=%08X,%d:poke:801b5260=%08X,%d:poke:801696ca=%04X' \
     $f $w $f $z $f $w $f $z $f $W $f $Z $f $(( $4 & 0xffff ))
 }
 fight() { # F STEP PATTERN
