@@ -208,3 +208,16 @@ against, leave this list.
 | Icons in the evolution chart | ✨ | Player suggestion (2026-11-27). |
 | A "no items" warning before every fight where the bag is closed (resident challenges) | 🛠️ | Player question (2026-11-27): nothing tells the player the bag opens empty. |
 | A HARDCORE difficulty above HARD, and a NIGHTMARE one for New Game Plus, because HARD still feels easy to experienced players | ⚖️ 🎭 | Player suggestion (2026-11-29). Needs the difficulty ladder's numbers and a balance audit; related to the tougher bosses, Mega-gating and failing-escape ideas above. |
+| A Mech specialty (Earth/Machine, plus Holy for SuperStarmon) and a technique set for the Starmon line | 🎭 ✨ | Player suggestion (2026-12-03). Related to the cosmic evolution line above. |
+| A post-game solo raid dungeon: Mt. Infinity's last room as the map, with Mega-level bosses and drops | 🆕 ⚖️ | Player suggestion (2026-12-03). Goes with the stronger-bosses and extra-areas ideas. |
+| A timed food buff (6 hours, lost when the partner eats anything else) as a new kind of item | ⚖️ 🎭 | Player suggestion (2026-12-03), from "Three Epic Ideas". Needs an economy audit. |
+| Gameplay toggles (challenge runs such as Nuzlocke, extra rules, optional difficulty features), set from a mini patcher, the launcher or the .exe | 🎭 🆕 | Player suggestion (2026-12-03). In-game toggles are limited; a patcher or launcher option is the likely route. |
+| A Digimon in the Arena that tells which cups are open, which ones the player has won and when the next ones are | 🛠️ | Player suggestion (2026-12-03). Another player prefers improving the existing device. |
+| Speed up/slow down and save/load state in the standalone builds, like an emulator | 🛠️ | Player suggestion (2026-12-03). Platform-dependent. |
+| A level above Mega (Ultra) reached under hard conditions: WarGreymon + MetalGarurumon to Omegamon, Diaboromon to Armageddemon, Imperialdramon Fighter/Paladin modes, Beelzemon Blast Mode | 🆕 ⚖️ | Player suggestion (2026-12-02). Needs stronger enemies to be worth it. |
+| A tamer talent tree: perks unlocked as the tamer level rises, as in Digimon World Next Order | 🆕 ⚖️ | Player suggestion (2026-12-02), from a playtest report. |
+| After selling an item, stay on the sell list instead of returning to the buy/sell/cancel window | 🛠️ | Player suggestion (2026-11-30). |
+| The partner also lying down in the mountain-fall scene | ✨ | Player suggestion (2026-11-30). |
+| Docks on the city bridge | 🆕 | Player suggestion (2026-11-30). |
+| A world map of the island that marks visited places | 🛠️ ✨ | Player suggestions (2026-11-30). Shares the minimap idea above. |
+| New map entrances in the mountain area (brown Frigimon passage) leading to a hidden area | 🆕 | Player suggestions (2026-11-30). Related to the extra-areas ideas above. |
