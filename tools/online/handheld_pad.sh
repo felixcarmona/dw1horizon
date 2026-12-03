@@ -5,11 +5,13 @@
 #
 #   ok | cross | up | down | left | right   one press
 #   hold DIR SECONDS                         the d-pad held (walking)
-#   code CODE                                types a room code in Hagurumon's code box: each letter up or down from A
-#                                            (the box's alphabet), then right to the next
+#   code CODE                                types a room code on Hagurumon's keyboard grid (the alphabet in rows of
+#                                            eight, the delete cell after Z, OK under them; the cursor starts on A):
+#                                            the shortest wrapped way to each letter, CIRCLE on it, CIRCLE on OK at
+#                                            the end (the cursor is there after the fifth letter)
 #   shot FILE                                the screen as PNG
 #
-#   tools/online/handheld_pad.sh ADB_SERIAL ok down ok ok code PF2KX ok
+#   tools/online/handheld_pad.sh ADB_SERIAL ok down ok ok code PF2KX
 set -u
 SERIAL=$1; shift
 DEV=${DEV:-}
@@ -29,14 +31,19 @@ while [ $# -gt 0 ]; do
     up) S="$S; hat 17 -1" ;; down) S="$S; hat 17 1" ;; left) S="$S; hat 16 -1" ;; right) S="$S; hat 16 1" ;;
     hold) case $2 in up) a="17 -1" ;; down) a="17 1" ;; left) a="16 -1" ;; right) a="16 1" ;; esac
       S="$S; hat $a $3"; shift 2 ;;
-    code) c=$2; shift
+    code) c=$2; shift; r0=0; c0=0
       for i in $(seq 0 $((${#c} - 1))); do
         l=${c:$i:1}; k=${ALPHA%%"$l"*}; k=${#k}
         [ "$k" -lt ${#ALPHA} ] || { echo "$l is not in the code alphabet"; exit 1; }
-        if [ "$k" -le 15 ]; then n=$k d="17 -1"; else n=$((31 - k)) d="17 1"; fi
-        for _ in $(seq 1 $n); do S="$S; hat $d"; done
-        S="$S; hat 16 1"
-      done ;;
+        [ "$k" -ge 23 ] && k=$((k + 1))
+        r=$((k / 8)) col=$((k % 8))
+        d=$(( (r - r0 + 5) % 5 )); if [ $d -le 2 ]; then n=$d h="17 1"; else n=$((5 - d)) h="17 -1"; fi
+        for _ in $(seq 1 $n); do S="$S; hat $h"; done
+        d=$(( (col - c0 + 8) % 8 )); if [ $d -le 4 ]; then n=$d h="16 1"; else n=$((8 - d)) h="16 -1"; fi
+        for _ in $(seq 1 $n); do S="$S; hat $h"; done
+        S="$S; btn 304"; r0=$r c0=$col
+      done
+      S="$S; btn 304" ;;
     shot) [ -n "$S" ] && adb -s "$SERIAL" shell "$F$S"; S=""
       adb -s "$SERIAL" exec-out screencap -p > "$2"; shift ;;
     *) echo "unknown action $1"; exit 1 ;;

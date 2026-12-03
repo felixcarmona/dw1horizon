@@ -1125,6 +1125,39 @@ under ASan/UBSan against the real server; `tools/test_make_kits.py` (4, the mani
 into a fresh folder, the server started on it ("referee package: 20 arenas"), and refused to start once a kit was
 changed. `main_BSS_END` 0x801c15b8 in all nine languages.
 
+### 2.12 the room code on a keyboard grid (2026-12-03)
+
+**The keyboard.** Joining a room no longer has the player roll each letter up and down. Hagurumon's "Join a room"
+opens a keyboard grid like the name keyboard. The code typed so far shows on top, five cells wide. Under it are the
+room-code alphabet's 31 characters in rows of eight (`ABCDEFGH`, `JKMNPQRS`, `TUVWXYZ` and a delete cell `«`,
+`23456789`), and an OK cell under them. OK is grey until all five characters are in. Patch
+`Online-lobby-the-room-code-is-typed-on-a-keyboard-grid.patch`.
+- The D-pad moves the cursor in two dimensions and wraps on every side. Moving down from the digits goes to OK, and
+  moving up from OK goes back to the column it came from.
+- CIRCLE types the cell's character. After the fifth character the cursor jumps to OK.
+- CROSS or the delete cell takes back the last character. CROSS on an empty code leaves, as before.
+- OK or START sends the code once five characters are in. Otherwise the buzzer sounds.
+
+The original name keyboard lives in SHOP, which loads into the slot DGET holds in the lobby, so its routines cannot be
+called there. DGET draws the grid itself with the same calls (`renderString`, `renderSelectionCursor`, the text area
+of a five-row box). The grid's glyphs are drawn once, when the entry opens; only the code row is drawn every frame.
+The host protocol and the queue are unchanged: the typed code goes out as `g_code` and the `JOIN` op, as before.
+
+Hagurumon's join line now reads "Enter your friend's room code: pick each letter, then OK." in all nine languages.
+`live_pair.sh` types B's code on the grid: for each letter it takes the shortest wrapped way from the current cell,
+then CIRCLE. KB_SHOTS keeps a frame of B's keyboard after the second letter. `handheld_pad.sh` does the same on the
+handheld's hat.
+
+**Cost.** Main heap 0 B (`main_BSS_END` 0x801c15b8 in all nine languages). DGET grew from 0x2294 to 0x25c4 bytes
+(+816 B) in all nine. It ends at 0x80082dc4, under the TRN base 0x80088000.
+
+**Live.** This round's nine-language build (`python3 -m tools.dev build`, online kits stage: 20 of 20 arenas proven) and
+`tools/online/live_pair.sh` with the build's package (`build/dev-online`) and the real server. A made a room; B chose
+"Join a room" and typed its code `WBCAC` on the grid (the shortest wrapped way to each cell, CIRCLE, then OK); the
+server put B in the room, A started, both walked into the Native Forest's ModokiBetamon and fought to the time limit:
+`match WBCAC: 400 ticks, winner 0 reason 3, desyncs 0, client ends disagreeing 0`. Both then heard the result from
+Hagurumon. Tests: the story regressions (52), `tools/test_dws.py` (196, 2 skipped), the patch series check (613).
+
 ## Phase 1, 3, 4 and 5 results: the player's link, the server, load (2026-12-02)
 
 ### Protocol changes

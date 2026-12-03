@@ -68,18 +68,24 @@ CODE=""
 for _ in $(seq 1 600); do CODE=$(sed -n 's/.*online: room \([A-Z0-9]*\) created.*/\1/p' "$OUT/a.log" | head -1); [ -n "$CODE" ] && break; sleep 0.2; done
 [ -n "$CODE" ] || { echo "A made no room"; kill $PA $SV; exit 1; }
 echo "room $CODE" | tee "$OUT/code.txt"
-# B: join (the second option), type the code (each letter from A, up or down from A, right to the next), confirm.
+# B: join (the second option), type the code on the keyboard grid (the alphabet in rows of eight, the delete cell after
+# Z, OK under them): from the cell it is on, the shortest wrapped way to each letter's cell, CIRCLE on it; after the
+# fifth letter the cursor is on OK and the next CIRCLE (E) sends the code.
 ALPHA=ABCDEFGHJKMNPQRSTUVWXYZ23456789
-f=960; KEYS=""
+f=960; KEYS=""; KB_SHOTS=""; r0=0; c0=0
 for i in $(seq 0 $((${#CODE} - 1))); do
-  c=${CODE:$i:1}; k=${ALPHA%%$c*}; k=${#k}
-  if [ $k -le 15 ]; then n=$k b=4; else n=$((31 - k)) b=5; fi
+  c=${CODE:$i:1}; k=${ALPHA%%$c*}; k=${#k}; [ $k -ge 23 ] && k=$((k + 1))
+  r=$((k / 8)) col=$((k % 8))
+  d=$(( (r - r0 + 5) % 5 )); if [ $d -le 2 ]; then n=$d b=5; else n=$((5 - d)) b=4; fi
   for _ in $(seq 1 $n); do KEYS="$KEYS,$f:$b:4"; f=$((f + 16)); done
-  KEYS="$KEYS,$f:7:4"; f=$((f + 20))
+  d=$(( (col - c0 + 8) % 8 )); if [ $d -le 4 ]; then n=$d b=7; else n=$((8 - d)) b=6; fi
+  for _ in $(seq 1 $n); do KEYS="$KEYS,$f:$b:4"; f=$((f + 16)); done
+  KEYS="$KEYS,$f:8:4"; f=$((f + 20)); r0=$r c0=$col
+  [ $i -eq 1 ] && KB_SHOTS="$((f + 4))"
 done
 E=$((f + 20))
 B_FW=$((E + 500))
-B_Q="$WARP$(shots $OUT/b 760 950 ${B_SHOTS:-} $((E - 4)) $((E + 80)) $((E + 200)) $((B_FW + 300)) $((B_FW + 900)) $((B_FW + 2000)) $((B_FW + 4000))),$((E + 150)):until:phase=3,$(RES_Q $OUT/b)"
+B_Q="$WARP$(shots $OUT/b 760 950 $KB_SHOTS ${B_SHOTS:-} $((E - 4)) $((E + 80)) $((E + 200)) $((B_FW + 300)) $((B_FW + 900)) $((B_FW + 2000)) $((B_FW + 4000))),$((E + 150)):until:phase=3,$(RES_Q $OUT/b)"
 B_P="$TALK,770:5:4,800:8:4,900:8:4$KEYS,$E:8:4,$((E + 100)):8:4,$((E + 250)):8:4,$((E + 350)):8:4,$((E + 420)):8:4,$(fight $B_FW 36 '8 0 9'),$RES_P"
 DISPLAY=$D2 "$HP" "${B_WIDE[@]}" --saves "$OUT/sb" --window ${B_WIN:-640x480} --frames $FRAMES --online ws://127.0.0.1:$PORT/ws \
   --qs-script "$B_Q" --press "$B_P" "$DISC" > "$OUT/b.log" 2>&1 & PB=$!

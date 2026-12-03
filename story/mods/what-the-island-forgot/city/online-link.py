@@ -88,7 +88,7 @@ def online_talks(who):
                 else:
                     who.say("The server did not answer. Try again in a moment.")
             case "join":
-                who.say("Enter your friend's room code. Up and down change a letter.")
+                who.say("Enter your friend's room code: pick each letter, then OK.")
                 online(0x82)
                 if pstat(240) == 3 or pstat(240) == 4 or pstat(240) == 5:
                     online_room(who)
