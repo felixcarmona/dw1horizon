@@ -246,6 +246,14 @@ def main():
     pkg.mkdir(parents=True, exist_ok=True)
     a.runs.mkdir(parents=True, exist_ok=True)
     mod = pkg / 'scratch/module'
+    # a module left by an earlier run is kept only while it is of this tree's battle code: one of older sources keeps
+    # proving kits (the referee starts from the kit, not from BTL_onlineBegin) but carries the old battle stamp, and a
+    # real server then ends every match with ReasonVersion
+    if a.decomp and (mod / 'b2.wasm').exists():
+        have, want = mod / 'gen/online_stamp.h', a.decomp / 'build/us/psx/generated/online_stamp.h'
+        if want.exists() and (not have.exists() or have.read_text() != want.read_text()):
+            print('the combat module in PKG/scratch is of other sources: built again', flush=True)
+            shutil.rmtree(mod)
     if not (mod / 'b2.wasm').exists():
         if not a.decomp:
             sys.exit('no combat module in PKG/scratch/module: give --decomp')

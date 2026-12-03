@@ -1094,12 +1094,29 @@ swaps it in (the old one stays as `DIR.previous`); a match on an arena the packa
 starts. Tests: `referee/package_test.go` (a whole package, eight ways of spoiling one, a stale kit, install and a
 refused install), `tools/test_make_kits.py` (the manifest, the division rewrite). `DEPLOY.md` has the steps.
 
-**The handheld.** Reachable over adb, no fight this round, by choice: the installed Horizon Play there is another
-line's build (0.0.11-dev.235, without the room menu), and installing this round's (a higher version) would block that
-line's next installs, going back needing an uninstall that drops the app's data. A new APK with this build's disc was
-made (`build_apk.py` in the Android image, then `tools/patcher/apk.py`, 898 MB) and not installed. A live fight through Hagurumon there also needs player B in the Arena lobby of this disc (a save on the
-handheld's card there, or a PC resume state rewritten for Android, 2.7) and the room code typed on its pad by
-`sendevent`; neither exists as a tool yet.
+**The handheld: a live fight through Hagurumon, the code typed on its pad.** This build's APK (`build_apk.py
+--version 0.0.11-dev.300+online3` in the Android image, then `tools/patcher/apk.py` with the disc, 898 MB) installed
+over the handheld's older build. Player B was put in this disc's Arena lobby with a PC resume state: the PC player
+(`tools/player/build.py --version` the APK's) ran the APK's own disc (its `assets/horizon.bin` copied out as
+`embedded.bin` beside an `embedded.cue`, so the core's title is the same), loaded a field save, was warped to screen
+208 (live_pair.sh's pokes) and kept the moment (`--suspend-at`); `tools/online/android_resume.py` rewrites it for the
+app (header version and disc size, the core's media path to the app's `files/disc/embedded.cue`; test
+`tools/test_android_resume.py`). The app resumed it in the lobby. Then everything went through the game's own room
+menu: A (PC, `--pace-test` so that it keeps the console's pace against a real device) made a room; on the handheld
+`tools/online/handheld_pad.sh` (sendevent on the controller: hat 0, CIRCLE = `BTN_SOUTH`) walked into Hagurumon,
+chose "Join a room", typed the code in the code box (each letter up or down from A, right to the next) and
+confirmed; the server (LAN, `ws://`, 10 ticks a second, this build's package installed with `-install`) started the
+match, both were sent to the Native Forest and walked into its ModokiBetamon, and the fight ran on both screens:
+`match: 840 ticks, winner 0 reason 0, desyncs 0, client ends [[780 0 0] [780 0 0]]` (a KO at tick 780, the
+referee and both games agreeing on every tick).
+
+**What the first try caught: a stale referee in the package.** The first live match ended at once with
+`winner 255 reason 4` (ReasonVersion): the package's `b2p.wasm` carried the battle stamp of the sources before this
+round's padding fix (2932993440), the disc 79229001. `make_kits.py` reused a combat module left in `PKG/scratch` by an
+earlier run; its kits still proved (the referee starts from the kit, not from `BTL_onlineBegin`), so only a real
+server showed it. `make_kits.py` now builds the module again when `PKG/scratch/module/gen/online_stamp.h` differs from
+the decomp tree's (`tools/dev/build.py` removes the scratch after its run, so its builds were not affected). The
+package was made again: 20 of 20 arenas proven, stamp 79229001, `online_arenas.h` unchanged (same kit keys).
 
 **Tests of this round.** `go test -race ./...` and `go vet` (server/online); `test_online_queue` and `test_online_net`
 under ASan/UBSan against the real server; `tools/test_make_kits.py` (4, the manifest and the division rewrite new),
