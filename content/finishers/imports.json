@@ -5585,13 +5585,13 @@
     "kind": "area",
     "target": "all",
     "hits": 1,
-    "look": "A cannon charge of unstable energy swells at the muzzle and fires a wide shell that detonates in a ragged chaos burst over every enemy.",
+    "look": "Black-red fire gathers in both shoulder cannons and falls into one sphere at the muzzle; a thick beam fires, and a crimson column of chaos stands on every enemy as blasts keep tearing up the field.",
     "dash": false,
     "clip": "F0"
    },
    "effect": {
     "files": null,
-    "logic": "tools/technique_effects/finishers_area.py",
+    "logic": "tools/technique_effects/finishers_chaos.py",
     "status": "authored",
     "template": {
      "id": 77,

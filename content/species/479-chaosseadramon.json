@@ -3,6 +3,7 @@
   "name": "ChaosSeadramon",
   "_source": "dw2 M245CMGR (tools/import_batch.py run content/imports/lists/chaos-generals.json)",
   "level": "mega",
+  "vanilla_as": 61,
   "attribute": "virus",
   "specialties": ["water", "ice", "dark"],
   "techniques": ["Tear Drop", "Giga Freeze", "Ice Needle", "Water Blit", "Ice Statue", "Winter Blast",

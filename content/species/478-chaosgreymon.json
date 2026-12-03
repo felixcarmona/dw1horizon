@@ -3,6 +3,7 @@
   "name": "ChaosGreymon",
   "_source": "dw2 M246CWGR (tools/import_batch.py run content/imports/lists/chaos-generals.json)",
   "level": "mega",
+  "vanilla_as": 26,
   "attribute": "virus",
   "specialties": ["fire", "dark", "battle"],
   "techniques": ["Heat Laser", "Inifinity Burn", "Meltdown", "Megaton Punch", "Buster Dive", "Tremar", "Dark Bolt",

@@ -3,6 +3,7 @@
   "name": "ChaosPiedmon",
   "_source": "dw2 M244CPER (tools/import_batch.py run content/imports/lists/chaos-generals.json)",
   "level": "mega",
+  "vanilla_as": 42,
   "attribute": "virus",
   "specialties": ["dark", "air", "battle"],
   "techniques": ["Sonic Jab", "Dynamite Kick (44)", "Megaton Punch", "Counter", "War Cry", "Muscle Charge",

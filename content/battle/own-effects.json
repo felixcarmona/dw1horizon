@@ -32,7 +32,7 @@
   "151": {"name": "Royal Smasher", "technique": 286, "authored": "finishers_thrown"},
   "152": {"name": "Waking Dream", "technique": 287, "authored": "finishers_shot_b"},
   "153": {"name": "Tomahawk Crunch", "technique": 288, "authored": "finishers_area"},
-  "154": {"name": "Chaos Cannon", "technique": 289, "authored": "finishers_area"},
+  "154": {"name": "Chaos Cannon", "technique": 289, "authored": "finishers_chaos"},
   "155": {"name": "Chrono Breaker", "technique": 290, "authored": "finishers_shot_b"},
   "156": {"name": "Tentacle Claw", "technique": 291, "authored": "finishers_thrown"},
   "157": {"name": "Triple Forces", "technique": 292, "authored": "finishers_area"},

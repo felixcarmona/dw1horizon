@@ -290,4 +290,96 @@ def black_joker():
     return fx
 
 
-EFFECTS = {478: cross_calamity, 479: abyss_vortex, 480: black_joker}
+# ----------------------------------------------------------------- Chaosdramon
+def chaos_cannon():
+    """The field goes dark. A black sigil burns under Chaosdramon and two suns of hellfire swell on its shoulder
+    cannons, then fall together into one great sphere at the muzzle; a thick beam fires and the screen flares. Where it
+    lands every enemy is hit at once, a crimson column standing on each, and chaos blasts keep tearing up the field."""
+    fx = Fx(delay=8, cast_sound=0, draw=True)
+    fx.palette(CHAOS)
+    fx.paint(0, twist(1)); fx.paint(1, twist(7)); fx.paint(2, glow(15, 1.2)); fx.paint(3, star(4, 2, 9, 6))
+    fx.paint(4, ring(13, 1.6)); fx.paint(5, column(9)); fx.paint(6, sigil()); fx.paint(7, fireball(4))
+    tint, edge, ember = fx.colour(128, 128, 128), fx.colour(110, 20, 20), fx.colour(128, 70, 30)
+    nose, side, left, right, aim = fx.vec(), fx.vec(), fx.vec(), fx.vec(), fx.vec()
+    col = fx.vec()
+    suns, orb, seal = fx.pool('suns', 1), fx.pool('orb', 1), fx.pool('seal', 1)
+    blast, burst = fx.pool('blast', 6), fx.pool('burst', 6)
+    charge, life = 18, 18
+    fx.particle('gather', 8, 9, 5, (128, 60, 30), (40, 90), grow=-5, speed=60, lift=10, spread=300)
+    fx.particle('flare', 3, 10, 3, (128, 128, 128), 500, grow=140, fade=True)
+    fx.particle('ringout', 3, 12, 4, (128, 50, 40), 200, grow=150, fade=True)
+    fx.particle('fireball', 6, 14, 7, (128, 90, 40), (260, 420), grow=-8, speed=50, lift=60, gravity=3, spread=160,
+                fade=True)
+    fx.particle('ember', 16, 18, 2, (128, 100, 50), (60, 120), grow=-3, speed=70, lift=70, gravity=5, spread=220)
+    smite = charge + 2
+    fx.label('main'); fx.when(0, 'begin')
+    fx.br(fx.NOW, '>', charge - 2, 'no_gather'); fx.call('pull')
+    fx.label('no_gather'); fx.when(charge, 'fire'); fx.when(smite, 'smite'); fx.when(smite + 1, 'sure')
+    for k in range(4):
+        fx.when(smite + 4 + 3 * k, 'rubble')
+    fx.end(smite + life + 6)
+    stage(fx, 56, smite, 14, (128, 70, 40))
+    fx.label('begin')
+    muzzle_at(fx, nose, 8, 20); across(fx, side, 330); fx.vcopy(aim, fx.TCHEST)
+    fx.vcopy(left, nose); fx.vadd(left, side); fx.vcopy(right, nose); fx.vsub(right, side)
+    fx.vcopy(fx.AT, fx.SRC); fx.call('seal'); fx.call('suns'); fx.call('orb'); fx.sound(-55); fx.ret()
+    fx.label('pull'); fx.emit('gather', left); fx.emit('gather', right); fx.emit('gather', nose); fx.ret()
+    fx.label('fire'); fx.sound(13); fx.sound(3); fx.call('beam'); fx.ret()
+    fx.label('smite'); fx.sound(7)
+
+    def each():
+        fx.hit(); ground(fx, fx.AT, 0); fx.call('blast')
+        fx.vcopy(fx.AT, fx.TCHEST); fx.emit('flare', fx.TCHEST); fx.emit('ringout', fx.TCHEST)
+        fx.emit('fireball', fx.TGT, times=3); fx.emit('ember', fx.TCHEST, times=8)
+    fx.each_target(each); fx.ret()
+    fx.label('sure'); fx.strike(fx.SRC, 8000); fx.ret()
+    fx.label('rubble')
+    fx.sound(48); fx.vcopy(fx.AT, aim); fx.scatter(fx.AT, 1700); fx.set(at(fx.AT, 1), at(aim, 1))
+    fx.call('burst'); fx.emit('ringout', fx.AT); fx.emit('ember', fx.AT, times=6)
+    fx.emit('fireball', fx.AT, times=2); fx.ret()
+    fx.begin('seal', seal, 'seal_render', inherit=False); fx.vcopy(POS, fx.AT); fx.ret()
+    fx.label('seal_tick'); fx.life(charge + life); fx.ret()
+    fx.label('seal_render')
+    fx.lin(fx.T3, FRAME, 70, 150); clamp(fx, fx.T3, 800); fx.lin(fx.T2, FRAME, 90, 0)
+    fx.flat(POS, fx.T3, edge, cell=6, angle=fx.T2)
+    fx.lin(fx.T3, fx.T3, 2, 0, 3); fx.lin(fx.T2, FRAME, -140, 0); fx.flat(POS, fx.T3, tint, cell=6, angle=fx.T2); fx.ret()
+    fx.begin('suns', suns, 'suns_render', inherit=False); fx.vcopy(POS, left); fx.ret()
+    fx.label('suns_tick'); fx.life(charge); fx.ret()
+    fx.label('suns_render')
+    fx.lin(fx.T3, FRAME, 22, 60); fx.lin(fx.T2, FRAME, 70, 0)
+    fx.sprite(left, ember, fx.T3, cell=2); fx.sprite(left, tint, fx.T3, cell=7, rot=fx.T2)
+    fx.sprite(right, ember, fx.T3, cell=2); fx.sprite(right, tint, fx.T3, cell=7, rot=fx.T2); fx.ret()
+    fx.begin('orb', orb, 'orb_render', inherit=False); fx.vcopy(POS, nose); fx.ret()
+    fx.label('orb_tick'); fx.life(charge + 2); fx.ret()
+    fx.label('orb_render')
+    fx.br(FRAME, '<', 6, 'orb_end')
+    fx.lin(fx.T3, FRAME, 36, -180); clamp(fx, fx.T3, 700); fx.lin(fx.T2, FRAME, 90, 0)
+    fx.sprite(POS, ember, fx.T3, cell=2); fx.lin(fx.T3, fx.T3, 3, 0, 4)
+    fx.sprite(POS, tint, fx.T3, cell=7, rot=fx.T2); fx.sprite(POS, tint, fx.T3, cell=3, rot=fx.T2)
+    fx.label('orb_end'); fx.ret()
+    fx.begin('blast', blast, 'blast_render', inherit=False); fx.vcopy(POS, fx.AT); fx.ret()
+    fx.label('blast_tick'); fx.life(life); fx.ret()
+    fx.label('blast_render')
+    fading(fx, col, 6, life - 6, (128, 128, 128))
+    fx.lin(fx.T3, FRAME, 200, 400); clamp(fx, fx.T3, 1500)
+    fx.sprite(POS, col, fx.T3, cell=3, rot=45); fx.sprite(POS, col, fx.T3, cell=3, rot=0)
+    fx.lin(fx.T2, FRAME, 90, 500); clamp(fx, fx.T2, 1000)
+    fx.lin(fx.T3, FRAME, 200, 900); clamp(fx, fx.T3, 2700)
+    fx.pillar(POS, fx.T2, fx.T3, col, cell=5)
+    fx.lin(fx.T2, fx.T2, 1, 0, 2); fx.pillar(POS, fx.T2, fx.T3, tint, cell=5)
+    fx.lin(fx.T3, FRAME, 160, 120); fx.flat(POS, fx.T3, col, cell=4)
+    fx.lin(fx.T3, FRAME, 100, 60); fx.flat(POS, fx.T3, col, cell=6, angle=fx.T3); fx.ret()
+    fx.begin('burst', burst, 'burst_render', inherit=False); fx.vcopy(POS, fx.AT); fx.ret()
+    fx.label('burst_tick'); fx.life(10); fx.ret()
+    fx.label('burst_render')
+    fading(fx, col, 2, 8, (128, 128, 128))
+    fx.lin(fx.T3, FRAME, 110, 260); clamp(fx, fx.T3, 900)
+    fx.sprite(POS, col, fx.T3, cell=7); fx.sprite(POS, col, fx.T3, cell=3, rot=45)
+    fx.lin(fx.T2, FRAME, 50, 260); clamp(fx, fx.T2, 600); fx.lin(fx.T3, FRAME, 140, 500); clamp(fx, fx.T3, 1700)
+    fx.pillar(POS, fx.T2, fx.T3, col, cell=5)
+    fx.lin(fx.T3, FRAME, 130, 100); fx.flat(POS, fx.T3, col, cell=4); fx.ret()
+    ray(fx, 'beam', nose, life, 620, 0, edge, tint, jitter=50, alt=1, tip=2)
+    return fx
+
+
+EFFECTS = {289: chaos_cannon, 478: cross_calamity, 479: abyss_vortex, 480: black_joker}
