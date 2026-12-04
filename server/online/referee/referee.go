@@ -20,11 +20,24 @@ import (
 )
 
 type Module struct {
-	rt wazero.Runtime
-	cm wazero.CompiledModule
+	rt     wazero.Runtime
+	cm     wazero.CompiledModule
+	disc   *Disc
+	misses atomic.Uint64
+	reads  func(lba, n uint32) // ReadLog
 }
 
-// Load compiles the module and gives every import the harness needs.
+// ReadLog has every disc read of the module's fights reported (make_kits.py's survey); set it before the first fight.
+func (m *Module) ReadLog(f func(lba, sectors uint32)) { m.reads = f }
+
+// SetDisc gives the module the disc sectors its fights read (hw_cd_read: the models and effects a fight is dressed in,
+// Fight.Setup). Set it before the first fight; it is shared, read only, by all of them.
+func (m *Module) SetDisc(d *Disc) { m.disc = d }
+
+// Misses counts the sectors fights asked for that the disc sectors do not hold (read as zeros).
+func (m *Module) Misses() uint64 { return m.misses.Load() }
+
+// Load compiles the module and gives every import the harness needs: hw_cd_read reads the disc sectors (SetDisc).
 // Imports the battle does not need return 0.
 func Load(ctx context.Context, wasm []byte) (*Module, error) {
 	rt := wazero.NewRuntimeWithConfig(ctx, wazero.NewRuntimeConfigCompiler())
@@ -32,6 +45,7 @@ func Load(ctx context.Context, wasm []byte) (*Module, error) {
 	if err != nil {
 		return nil, err
 	}
+	mo := &Module{rt: rt, cm: cm}
 	hosts := map[string]wazero.HostModuleBuilder{}
 	for _, f := range cm.ImportedFunctions() {
 		mod, name, _ := f.Import()
@@ -46,6 +60,21 @@ func Load(ctx context.Context, wasm []byte) (*Module, error) {
 				m.Memory().Write(uint32(st[0]), make([]byte, uint32(st[1])))
 				return
 			}
+			if n == "hw_cd_read" { // (dest, first sector, sectors)
+				dest, lba, k := uint32(st[0]), uint32(st[1]), uint32(st[2])
+				if mo.reads != nil {
+					mo.reads(lba, k)
+				}
+				for i := uint32(0); i < k; i++ {
+					b := mo.disc.Sector(lba + i)
+					if b == nil {
+						mo.misses.Add(1)
+						b = make([]byte, 2048)
+					}
+					m.Memory().Write(dest+i*2048, b)
+				}
+				return
+			}
 			for i := range st {
 				st[i] = 0
 			}
@@ -56,7 +85,7 @@ func Load(ctx context.Context, wasm []byte) (*Module, error) {
 			return nil, err
 		}
 	}
-	return &Module{rt: rt, cm: cm}, nil
+	return mo, nil
 }
 
 func (m *Module) Close(ctx context.Context) error { return m.rt.Close(ctx) }
@@ -236,9 +265,10 @@ func (f *Fight) Start(seed uint32, limitTicks int) {
 }
 
 // Setup sets up the fight of an arena (TStartMatch's fight, the last 86 bytes of TMatchStart) on the start state of
-// another fight on the same screen with the same species and techniques (a kit: KitKey). The module takes it as the
-// game takes TMatchStart (BTL_onlineRefSetup: BTL_onlineStart, BTL_initializeCombat, BTL_onlineBegin), so stats,
-// places and the arena box are the arena's; Start then sets the seed and tick limit and hashes tick 0 again.
+// another fight on the same screen (a kit: KitKey). The module takes it as the game takes TMatchStart
+// (BTL_onlineRefSetup: BTL_onlineStart, which dresses both fighters in the match's species and techniques, what
+// BTL_initializeCombat takes from the stats, BTL_onlineBegin), so species, techniques, stats, places and the arena box
+// are the arena's; Start then sets the seed and tick limit and hashes tick 0 again.
 func (f *Fight) Setup(arena []byte) error {
 	fn := f.mod.ExportedFunction("BTL_onlineRefSetup")
 	if fn == nil {
@@ -272,18 +302,14 @@ func (f *Fight) Setup(arena []byte) error {
 	return nil
 }
 
-// KitKey names the start state an arena can be set up on (Setup): the FNV-1a of its screen and, per fighter, species
-// and techniques (arena bytes 0-1, then bytes 0-1 and 30-33 of each 40-byte record from byte 6).
+// KitKey names the start state an arena can be set up on (Setup): the FNV-1a of its screen (arena bytes 0-1). Any
+// fight on the screen will do: the set-up dresses it in the match's partners and techniques (online_dress.c), whose
+// models and effects the module reads from the disc sectors (SetDisc).
 func KitKey(arena []byte) uint32 {
 	if len(arena) != arenaLen {
 		return 0
 	}
-	k := append([]byte(nil), arena[0:2]...)
-	for i := 0; i < 2; i++ {
-		r := arena[6+40*i:]
-		k = append(k, r[0], r[1], r[30], r[31], r[32], r[33])
-	}
-	return StateHash(k)
+	return StateHash(arena[0:2])
 }
 
 // StartHash is tick 0's hash (match.StartHasher).
@@ -370,3 +396,18 @@ func (f *Fight) Reason() int { return f.why }
 
 // Close frees the fight's module instance (the hub calls it when the match ends).
 func (f *Fight) Close() { f.mod.Close(f.Ctx) }
+
+// Partner says whether species t can fight online in this build, as the games' own set-up decides (online_dress.c,
+// olDressPartner): -1 not, else the techniques it can bring (bit i: animation 0x2e + i). make_kits.py lists the
+// package's partners with it.
+func (f *Fight) Partner(t int) (int32, error) {
+	fn := f.mod.ExportedFunction("olDressPartner")
+	if fn == nil {
+		return 0, fmt.Errorf("module has no olDressPartner")
+	}
+	r, err := fn.Call(f.Ctx, uint64(uint32(t)))
+	if err != nil {
+		return 0, err
+	}
+	return int32(uint32(r[0])), nil
+}

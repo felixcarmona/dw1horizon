@@ -629,3 +629,4 @@ Online-lobby-the-keyboard-shows-every-key-the-digits-in-yellow.patch
 Online-lobby-the-players-counter-uses-the-font-s-slash.patch
 Critical-hits-one-technique-hit-in-ten-deals-half-as.patch
 Name-keyboard-page-labels-are-arrays-not-string-literals.patch
+Online-battles-each-player-fights-with-their-own-par.patch

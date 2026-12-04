@@ -1248,6 +1248,79 @@ the grid, in the typed code above it and in the room's box, so 0 and O, 1 and I 
 - DGET is 0x2d30 bytes (ends at 0x80083530, under 0x80088000); the main heap is unchanged (`main_BSS_END`
   0x801c15b8 in all nine languages).
 
+### 2.15 each player's own partner (2026-12-03)
+
+Until now both players had to bring the species the kit was made for (Agumon or Gabumon), and a kit was made per
+screen, species pair and technique set. Now each player fights with the partner they have: its species, stats and
+techniques. The two sides may differ.
+
+**The options weighed.** The referee has to run the same fight as both games, from data the server may not publish or
+hold from a disc of its own.
+
+| | what the server holds | size | server RAM, 1000 rooms | determinism | cheating and checks | 2 MB game |
+|---|---|---|---|---|---|---|
+| (a) a kit per species pair | one tick-0 image per screen, pair and technique set | 363 partners: 131,769 pairs x 10 screens x about 2.4 MB, about 3 TB; cannot be made (each needs two emulator runs) | the same as (d) per fight | proven per kit | the server picks the kit: strong | untouched |
+| (b) a kit per screen and species, joined at start | one image per (screen, species) and code that merges two | 3,630 kits, about 8.7 GB | as (d) | the merge is new code the games do not run: a second path to keep equal | strong | untouched |
+| (c) the client sends its partner's data | nothing per species | none | each fight keeps the blob it was sent (about 0.2 to 0.5 MB) | as (d) | weak: a client sends whatever model and effects it likes, and the server cannot check them against a disc it does not have | untouched |
+| (d) dress the fight, as the games do (chosen) | one kit per screen, the combat module, `disc.sectors` (the partners' model, texture and effect files from the builder's own disc) | 10 kits of about 2.4 MB, `disc.sectors` 46.8 MB (146 files), module 2.3 MB | the fight's written pages; `disc.sectors` once for all rooms | the games and the referee run the same code (`online_dress.c`) on the same files | the server checks each partner against the package's list (species, techniques it has, stats within the game's caps, HP and MP full) | untouched: the code runs from the 8 MB RAM |
+
+(d): the game dresses the loaded fight in the match's two fighters before the set-up (`BTL_onlineStart` calls
+`olDress`): fighter 0 (the partner entity) takes the first record's species as a partner model, fighter 1 (the wild
+Digimon the encounter brought) the second's as a field model; their techniques' effects are loaded again, stats and
+techniques written in. After the fight both are their own species again. `olDress` lives in
+`src/dget/online_dress.c`, linked in DGET_REL (the lobby's overlay) and copied to `0x80760000` (8 MB RAM) at each
+lobby call with a host; the patch changes no source of the main executable (main heap 0 B; the battle overlay only gains the
+`OL_DRESS` calls). The referee links the same file and runs it on the screen's kit at every match
+start (`Fight.Setup`), reading the files from `disc.sectors`.
+
+**The game and the protocol.** Each game sends its partner as it walks into the fight (`TFighter`, a 40-byte fighter
+record, with each room command; `online_net.c on_fighter`). The server composes the fight: the creator's screen, half
+sizes and places, each fighter's species, stats, techniques, priorities and discipline from its player's `TFighter`
+(`hub.go composeFighter`). With a referee package it refuses a partner the package does not list (`ErrBadFighter`,
+`Manifest.CheckFighter`). Hagurumon's line no longer asks for the same partner.
+
+**The package.** `make_kits.py` makes one kit per screen (a kit pair) and checks a second pair of other species on the
+same screen (the cross pair), which only proves anything once the dress runs in the referee: the kit's own species are
+not dressed again (`olSwap` returns when the species is the one there). It then lists every partner the module takes
+(`TestListPartners`: `olDressPartner`, the game's own test), dresses each with each of its techniques on every kit,
+logs every disc read, and writes the sectors read into `disc.sectors` (format `HZSECT01`) and the partners into
+`manifest.json`. A species the module cannot dress is left out and named in `arenas.json` (`exceptions`).
+
+**What the module lacked, found by the cross pairs.**
+- `malloc3` and the CD reads of the model and effect loads (`hw_cd_read` from `disc.sectors`), the effects' engine
+  adapter, and the animation words `online_image.mjs` must keep pointing at the model files.
+- `GsLinkObject4` and `GsMapModelingData` were imports that did nothing: a model loaded in the module kept its TMD
+  offsets, and its bones kept the objects of the model before (or none). `GsGetLws` only moves bones with an object,
+  so the techniques' hit boxes (which read the bones' world matrices) were off: screen 79's cross pair differed at
+  tick 50 (fighter 1 turned the wrong way after a hit), 72's at tick 89. Both are now in `stubs_wasm.c`, as libgs
+  does them (the object pointer, and each run of primitives of one mode and flag counted in its first header).
+  `make_kits.py` builds the module again when a harness source is newer than it.
+
+**Results.** `make_kits.py` on the ten screens (0, 11, 12, 36, 72, 79, 90, 116, 128, 138): every one proven, each with
+two pairs of different species (the kit pair and the cross pair, for example Greymon against Brachiomon and AeroVeedramon
+against Betamon on screen 0), both clients agreeing on every hash and on the end (300 match ticks) and the
+referee agreeing with both, for both pairs: 0 desyncs in 40 referee runs. 116's second pair had walked past its wild
+Digimon once; such a walk is now tried again for the second pair too. The package: 363 partners, ten kits of 2.36 to
+2.44 MB, `disc.sectors` 46.8 MB (146 files), `b2p.wasm` 2.3 MB. Live (`live_pair.sh`, the real server with this
+package and two Horizon Play players, each with another partner, on the Native Forest): 400 ticks, 0 desyncs, both
+clients' ends equal.
+
+**Server memory.** A fight is its kit's written pages plus what the dress loads (two models and their effects, a few
+hundred KB); `disc.sectors` is read once at start and shared by every room. The load test of Phase 5 (200 matches
+659 MB with the 1800-byte hash) does not send partners yet; by that figure 1000 rooms are about 3.3 GB plus 47 MB.
+Not measured with dressed fights.
+
+**Exceptions.** Two species the game takes as partners cannot be dressed: 156 (the second Centarumon) and 177 (the
+second Myotismon), field-only models with five animations and no battle ones (the referee traps in
+`startAnimation`; the game would read past the table). The package leaves them out, so the server refuses them
+(`ErrBadFighter`). Every other partner of the build (363) can fight, with any of its techniques, on every screen.
+
+Cost (patch `Online-battles-each-player-fights-with-their-own-par.patch`): main heap 0 B (`dw/online.h`, the one
+header that grew, is included only by `battle_main.c`, `dget.c` and `online_dress.c`; no main-executable object changes,
+so `main_BSS_END` stays; the full-language build was not rebuilt for this). DGET is 0x38d0 bytes on the dev build, four
+sectors, under the 0x80088000 its link script asserts. The dress's undo words (0x80708110 to 0x8070811b) follow
+`OL_AWAY`, which ends at 0x80708100; `online_dress.c` (0x9a0 bytes) lives in the DGET overlay and the 8 MB RAM, and the 2 MB game never runs it.
+
 ## Phase 1, 3, 4 and 5 results: the player's link, the server, load (2026-12-02)
 
 ### Protocol changes
@@ -1334,14 +1407,14 @@ hash definition (the game's 1800 bytes on both sides). The time limit in `TMatch
 - `tps`: 10 proven live (2.6); 20 is the maximum, and the hub caps fights with an arena at it (`hub.GameTPS`).
 - Starting the referee from `TMatchStart` alone: not possible by design. The server has no disc data (the player
   brings the disc; nothing of it may be published), so it cannot load a species' files itself. Instead the build's
-  referee package (2.11): one kit per screen, species pair and technique set, made from the builder's own disc and
+  referee package (2.11, 2.15): one kit per screen, made from the builder's own disc and
   stamped, listed with checksums in `manifest.json`, checked whole at every start and put in place with
   `online-server -install`; an arena the package lacks is refused when its match starts.
 - Own fighter on screen: done (2.6 to 2.10). The HUD follows `me`; both clients frame the arena's middle with the tile
   window moved around it, the lift off for both.
 - Arenas: twenty proven (2.11: screens 0, 11, 12, 36, 72, 79, 90, 116, 128 and 138, each with Agumon and with
   Gabumon). 17 and 106 hold no field fight (2.11). Not made yet: 3, 13, 14 and 15 (no encounter in the test host,
-  not chased). The lobby still sends players to the forest (0); other species need their own kits.
+  not chased). Since 2.15 each player brings their own partner (any species but 156 and 177) to any of the ten.
 - Room screens: in the game (2.9, Hagurumon in the Arena lobby); the Horizon Play screens of ad2024cc2 are removed.
 - Builds: Linux and Android run live (2.7); Windows and macOS compile in CI and run the online smoke there (2.10), not
   run on a real machine here.

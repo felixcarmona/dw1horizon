@@ -25,7 +25,8 @@ cp "$T"/*.c "$T"/*.mjs "$S/" 2>/dev/null; mkdir -p "$S/run"; cp "$T"/*.mjs "$S/r
 cat > "$S/inner.sh" <<'EOF'
 cd /w/ref/decomp-dev
 F="-O0 -fwrapv -fno-strict-aliasing -fsigned-char -w -DVERSION_US -DLANGUAGE_C -std=gnu99 -Wno-int-conversion -Wno-error=implicit-function-declaration -DWASM_ASM(...)=((void)0) -Ibuild/us/psx/generated -I/w/inc -I/w/gen -Iinclude/gcc -Iinclude -Iexternal/psyq_headers/mw_lib41/include"
-for f in /w/src/main/*.c /w/src/btl/*.c; do
+# the fight dressed in the match's Digimon (online_dress.c) is linked into the module as it is
+for f in /w/src/main/*.c /w/src/btl/*.c /w/src/dget/online_dress.c; do
   case $f in */font.c|*_jp*|*_eu*|*_trial*|*_bombom*|*_rev1*|*chinese*|*_psstart*) continue;; esac
   n=$(echo ${f#/w/} | tr / _); X=""; case $f in */mod_species.c) X="-include /w/inc/decl3.h";; esac
   # the R3000's division (mips_div.py): through IR, every division by a variable calls __mips_* (stubs_wasm.c)

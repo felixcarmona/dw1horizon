@@ -40,6 +40,9 @@ type Config struct {
 	// NewMatch makes the rules and the referee of a fight for n fighters; arena is the fight the room's creator sent
 	// in TStartMatch (proto.ArenaLen bytes) or nil. Nil: matches cannot start.
 	NewMatch func(n int, arena []byte) (match.Config, match.Referee, error)
+	// CheckFighter says why a player's partner (TFighter) cannot fight, or nil (the referee package's partners). Nil:
+	// any record.
+	CheckFighter func(rec []byte) error
 	// HasMap says whether a room may be made on this map (a screen): the referee package holds a kit for it. Nil: any.
 	HasMap func(screen int) bool
 	// Logf: where a line on each match's end goes (nil: none).
@@ -142,6 +145,7 @@ type Session struct {
 	idx  int // fighter index in the room's running match
 	// dropped: the connection is gone but the fighter may come back; left: it left on purpose
 	dropped, left bool
+	fighter       []byte // the player's partner (TFighter), nil none
 }
 
 func (h *Hub) NewSession(send func([]byte)) *Session { return &Session{h: h, Send: send} }
@@ -189,6 +193,23 @@ func (s *Session) Handle(raw []byte) bool {
 			return false
 		}
 		s.join(f.Req, code)
+	case proto.TFighter:
+		if len(r.B) != proto.FighterLen {
+			s.fail(f.Req, proto.ErrBadFrame, "bad fighter")
+			return true
+		}
+		if c := s.h.cfg.CheckFighter; c != nil {
+			if err := c(r.B); err != nil {
+				s.h.mu.Lock()
+				s.fighter = nil
+				s.h.mu.Unlock()
+				s.fail(f.Req, proto.ErrBadFighter, err.Error())
+				return true
+			}
+		}
+		s.h.mu.Lock()
+		s.fighter = append([]byte(nil), r.B...)
+		s.h.mu.Unlock()
 	case proto.TStartMatch:
 		if len(r.B) != 0 && len(r.B) != proto.ArenaLen {
 			s.fail(f.Req, proto.ErrBadFrame, "bad fight")
@@ -532,6 +553,27 @@ func (s *Session) startMatch(req uint16, arena []byte) {
 		s.fail(req, proto.ErrNoMap, "the fight is not on the room's map")
 		return
 	}
+	if arena != nil { // each fighter is its player's partner (TFighter); the creator's fight gives the screen and places
+		arena = append([]byte(nil), arena...)
+		for i, m := range rm.members {
+			if i >= 2 {
+				break
+			}
+			rec := arena[6+proto.FighterLen*i : 6+proto.FighterLen*(i+1)]
+			if m.fighter != nil {
+				composeFighter(rec, m.fighter, i)
+				continue
+			}
+			// a player that sent no partner (an older game) fights with the one the creator's fight names
+			if c := h.cfg.CheckFighter; c != nil {
+				if err := c(rec); err != nil {
+					h.mu.Unlock()
+					s.fail(req, proto.ErrBadFighter, err.Error())
+					return
+				}
+			}
+		}
+	}
 	cfg, ref, err := h.cfg.NewMatch(len(rm.members), arena)
 	if err != nil {
 		h.mu.Unlock()
@@ -571,6 +613,14 @@ func (s *Session) startMatch(req uint16, arena []byte) {
 	h.mu.Unlock()
 	m.Start()
 	go h.run(rm, m)
+}
+
+// composeFighter puts a player's partner (rec, its TFighter) into fighter i of a fight (dst): species, stats,
+// techniques, priorities and discipline are the player's; the place (bytes 2-13) stays the fight's, the team is i.
+func composeFighter(dst, rec []byte, i int) {
+	copy(dst[0:2], rec[0:2])
+	copy(dst[14:39], rec[14:39])
+	dst[39] = byte(i)
 }
 
 // run closes the match's ticks on a clock at the match's own rate until it is over, then frees the room's fighters.

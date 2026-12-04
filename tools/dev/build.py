@@ -134,6 +134,8 @@ def online_kits(a, out, tree, cache_dir):
     stamp follows both); a build whose battle code changed makes new ones. Arenas that fail are listed, not fatal."""
     pkg = ROOT / 'build' / (a.name + '-online')
     exe = out / 'exe-en/SLUS_010.32'
+    if not exe.exists():  # a --lang build without the language set's folders
+        exe = out / 'exe/SLUS_010.32'
     arenas = [l.split('#')[0].strip() for l in (ROOT / 'tools/online/arenas.txt').read_text().splitlines()]
     arenas = [x for x in arenas if x]
     h = hashlib.sha1(Path(str(exe) + '.elf').read_bytes())
@@ -143,7 +145,7 @@ def online_kits(a, out, tree, cache_dir):
     key = h.hexdigest()[:16]
     cached = cache_dir / 'online-kits' / key if cache_dir else None
     shutil.rmtree(pkg, ignore_errors=True)
-    if cached and (cached / 'arenas.json').exists() and (cached / 'manifest.json').exists():  # older ones lack the manifest
+    if cached and (cached / 'arenas.json').exists() and (cached / 'disc.sectors').exists():  # older ones lack the disc
         shutil.copytree(cached, pkg)
         print(f'online kits from the cache ({key})', flush=True)
         return
@@ -156,8 +158,10 @@ def online_kits(a, out, tree, cache_dir):
     shutil.rmtree(pkg / 'check', ignore_errors=True)
     if r.returncode not in (0, 1) or not (pkg / 'arenas.json').exists():
         raise RuntimeError(f'make_kits.py failed (exit {r.returncode})')
-    rows = json.loads((pkg / 'arenas.json').read_text())
-    print(f"online kits: {sum(not x.get('failed') for x in rows)} of {len(rows)} arenas proven", flush=True)
+    made = json.loads((pkg / 'arenas.json').read_text())
+    rows = made['arenas']
+    print(f"online kits: {sum(not x.get('failed') for x in rows)} of {len(rows)} screens proven, {made['partners']} partners "
+          f"({len(made['exceptions'])} species cannot fight online), disc.sectors {made['disc_bytes'] >> 20} MB", flush=True)
     if cached and r.returncode == 0:
         shutil.rmtree(cached, ignore_errors=True)
         shutil.copytree(pkg, cached)

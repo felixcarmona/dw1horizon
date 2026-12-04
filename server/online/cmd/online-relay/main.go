@@ -36,6 +36,7 @@ func main() {
 	create := flag.String("create", "", "create a room and write its code to this file")
 	join := flag.String("join", "", "join the room whose code is in this file (waits for it)")
 	arena := flag.String("arena", "", "with -create: a match.hex (TMatchStart v2) whose arena goes in TStartMatch")
+	fighter := flag.String("fighter", "", "this player's partner: a 40-byte fighter record in hex, sent as TFighter before the room")
 	logPath := flag.String("log", "", "log file (default stderr)")
 	every := flag.Duration("every", 15*time.Millisecond, "how often the mailbox is polled")
 	timeout := flag.Duration("timeout", 20*time.Minute, "give up after this long")
@@ -55,7 +56,7 @@ func main() {
 	lg := log.New(out, "", log.Lmicroseconds)
 	ctx, cancel := context.WithTimeout(context.Background(), *timeout)
 	defer cancel()
-	if err := relay(ctx, lg, *srv, *emu, *create, *join, *arena, *every); err != nil {
+	if err := relay(ctx, lg, *srv, *emu, *create, *join, *arena, *fighter, *every); err != nil {
 		lg.Printf("error %v", err)
 		log.Fatal(err)
 	}
@@ -138,8 +139,15 @@ func describe(f proto.Frame) string {
 	return fmt.Sprintf("type %d req %d %x", f.Type, f.Req, f.Body)
 }
 
-func relay(ctx context.Context, lg *log.Logger, srv string, port int, create, join, arena string, every time.Duration) error {
-	var fight []byte
+func relay(ctx context.Context, lg *log.Logger, srv string, port int, create, join, arena, fighter string, every time.Duration) error {
+	var fight, own []byte
+	if fighter != "" {
+		b, err := hex.DecodeString(strings.TrimSpace(fighter))
+		if err != nil || len(b) != proto.FighterLen {
+			return fmt.Errorf("-fighter: not %d bytes of hex", proto.FighterLen)
+		}
+		own = b
+	}
 	if arena != "" {
 		b, err := os.ReadFile(arena)
 		if err != nil {
@@ -178,6 +186,11 @@ func relay(ctx context.Context, lg *log.Logger, srv string, port int, create, jo
 	copy(key, fmt.Sprintf("relay-%d", port))
 	if err := send(proto.Frame{Type: proto.THello, Req: 1, Body: (&proto.Writer{}).Str("dev").Bytes(key).B}); err != nil {
 		return err
+	}
+	if own != nil { // the partner this player brings (the game's lobby sends it the same way, dget.c olFighter)
+		if err := send(proto.Frame{Type: proto.TFighter, Req: 5, Body: own}); err != nil {
+			return err
+		}
 	}
 	if create != "" {
 		if err := send(proto.Frame{Type: proto.TCreateRoom, Req: 2}); err != nil {

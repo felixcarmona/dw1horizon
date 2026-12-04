@@ -1,6 +1,7 @@
 package hub
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 
@@ -321,5 +322,49 @@ func TestMinVersionFile(t *testing.T) {
 	again()
 	if got := h.MinVersion(); got != "0.0.13" {
 		t.Errorf("file removed: %q", got)
+	}
+}
+
+// Each fighter of a fight is its player's own partner (TFighter): the server puts the players' records into the
+// creator's fight (the places stay the fight's), refuses a partner the package cannot show, and a player that sent
+// none (an older game) keeps the one the fight names.
+func TestFighters(t *testing.T) {
+	var got []byte
+	h := New(Config{
+		CheckFighter: func(rec []byte) error {
+			if rec[1] == 99 {
+				return errors.New("species 99 cannot be an online partner")
+			}
+			return nil
+		},
+		NewMatch: func(n int, arena []byte) (match.Config, match.Referee, error) {
+			got = append([]byte(nil), arena...)
+			return match.Config{TicksPerSecond: 5}, &stubRef{endAt: 1000}, nil
+		}})
+	a, b := pair(h)
+	rec := func(species, stat byte) []byte {
+		r := make([]byte, proto.FighterLen)
+		r[1], r[2], r[15], r[39] = species, 0x55, stat, 7
+		return r
+	}
+	b.send(proto.TFighter, 5, &proto.Writer{B: rec(99, 1)})
+	if b.last().Type != proto.TError || b.last().Body[0] != proto.ErrBadFighter {
+		t.Fatal("a partner the package cannot show", b.last())
+	}
+	a.send(proto.TFighter, 6, &proto.Writer{B: rec(40, 200)})
+	b.send(proto.TFighter, 7, &proto.Writer{B: rec(41, 210)})
+	arena := make([]byte, proto.ArenaLen)
+	arena[6+1], arena[6+40+1], arena[6+3], arena[6+40+3] = 3, 3, 0x11, 0x22
+	a.send(proto.TStartMatch, 8, &proto.Writer{B: arena})
+	b.wait(t, proto.TMatchStart)
+	f0, f1 := got[6:46], got[46:86]
+	if f0[1] != 40 || f0[15] != 200 || f0[39] != 0 || f1[1] != 41 || f1[15] != 210 || f1[39] != 1 {
+		t.Fatalf("the players' partners are not the fight's: % x / % x", f0, f1)
+	}
+	if f0[2] != 0 || f0[3] != 0x11 || f1[3] != 0x22 {
+		t.Fatal("a player's record moved the fight's places")
+	}
+	if arena[6+1] != 3 {
+		t.Fatal("the creator's frame was written")
 	}
 }

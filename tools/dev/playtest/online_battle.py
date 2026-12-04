@@ -298,6 +298,74 @@ def location(e, ram, entity):
     return struct.unpack_from('<3i', ram, pd + 0x78 - 0x80000000)
 
 
+OL_DRESS_ADDR = 0x80760000
+OL_DRESS_MAGIC = 0x52445A48  # "HZDR"
+
+
+def dress_blob(elf):
+    """online_dress.c as the lobby's olDressInstall (dget.c) copies it to OL_DRESS_ADDR: taken from the executable's
+    ELF (the DGET overlay's section), its own J/JAL moved, word 1 the entry, the magic word 0 (poked last). The pair
+    runs start the fight without the lobby, so they put it there themselves."""
+    d = Path(elf).read_bytes()
+    syms = elf_symbols(elf)
+    base, end, entry = syms['ol_dress_START'][0], syms['ol_dress_END'][0], syms['olDress'][0]
+    shoff, = struct.unpack_from('<I', d, 0x20)
+    shentsize, shnum, shstrndx = struct.unpack_from('<HHH', d, 0x2E)
+    secs = [struct.unpack_from('<IIIIIIIIII', d, shoff + i * shentsize) for i in range(shnum)]
+    names = secs[shstrndx][4]
+    code = None
+    for s in secs:
+        name = d[names + s[0]:d.index(b'\0', names + s[0])].decode()
+        if s[1] == 1 and 'dget' in name.lower() and s[3] <= base and end <= s[3] + s[5]:
+            code = d[s[4] + base - s[3]:s[4] + end - s[3]]
+    if code is None:
+        raise RuntimeError('online_dress.c not found in the DGET section')
+    delta = OL_DRESS_ADDR + 16 - base
+    words = []
+    for i in range(len(code) // 4):
+        w, = struct.unpack_from('<I', code, 4 * i)
+        t = ((base + 4 * i + 4) & 0xF0000000) | ((w & 0x03FFFFFF) << 2)
+        if w >> 27 == 1 and base <= t < end:
+            w = (w & 0xFC000000) | (((t + delta) >> 2) & 0x03FFFFFF)
+        words.append(w)
+    return struct.pack('<4I', 0, entry + delta, 0, 0) + struct.pack(f'<{len(words)}I', *words)
+
+
+def put_dress(e):
+    blob = dress_blob(e.exe + '.elf')
+    e.table['OL_DRESS_BLOB'] = OL_DRESS_ADDR
+    e.poke('OL_DRESS_BLOB', blob)
+    e.poke('OL_DRESS_BLOB', struct.pack('<I', OL_DRESS_MAGIC))
+    return len(blob)
+
+
+def fighter_spec(text):
+    """SPECIES[/M,M,M,M][/OFF,DEF,SPEED,BRAIN,HP,MP]: a fighter as the match names it (techniques as animations
+    0x2e.., - for none)"""
+    parts = text.split('/')
+    spec = dict(species=int(parts[0], 0))
+    if len(parts) > 1 and parts[1]:
+        spec['moves'] = [0xff if m == '-' else int(m, 0) for m in parts[1].split(',')]
+        spec['moves'] += [0xff] * (4 - len(spec['moves']))
+    if len(parts) > 2 and parts[2]:
+        spec['stats'] = [int(v, 0) for v in parts[2].split(',')]
+        assert len(spec['stats']) == 6, text
+    return spec
+
+
+def dress_record(rec, spec):
+    """a fighter record (40 bytes, big-endian) with fighter_spec's species, techniques and stats"""
+    r = bytearray(rec)
+    struct.pack_into('>H', r, 0, spec['species'])
+    if 'stats' in spec:
+        o, d, s, b, hp, mp = spec['stats']
+        struct.pack_into('>8h', r, 14, o, d, s, b, hp, mp, hp, mp)
+    if 'moves' in spec:
+        r[30:34] = bytes(spec['moves'])
+        r[34:38] = bytes(1 if m != 0xff else 0 for m in spec['moves'])
+    return bytes(r)
+
+
 def match_frame(e, ram, a):
     """TMatchStart v2 from client A's field: the partner is fighter 0, the wild Digimon (placed-Digimon slot 0) is
     fighter 1 where it stands; fighter 0 starts 350 units from it toward the tamer"""
@@ -310,7 +378,10 @@ def match_frame(e, ram, a):
     p0 = (round(nx + (tx - nx) * 350 / d), ny, round(nz + (tz - nz) * 350 / d))
     head = struct.pack('>BBHBBBIIHHH', 1, 70, 0, 0, 2, 20, a.seed, a.limit, e.peek('CURRENT_SCREEN', 'h', ram),
                        a.half[0], a.half[1])
-    frame = head + fighter_rec(ram, partner, p0, 50, 0) + fighter_rec(ram, npc, (nx, ny, nz), 50, 1)
+    recs = [fighter_rec(ram, partner, p0, 50, 0), fighter_rec(ram, npc, (nx, ny, nz), 50, 1)]
+    for i, text in enumerate(getattr(a, 'fighters', None) or []):
+        recs[i] = dress_record(recs[i], fighter_spec(text))
+    frame = head + recs[0] + recs[1]
     assert len(frame) == 101, len(frame)
     return frame
 
@@ -404,6 +475,9 @@ def client(a, out, name, match):
         else:
             if 'reload' in enc: raise RuntimeError(f"species {enc['wild']} not placed after {enc['reload']} loads")
         hold_clock(e)
+        if getattr(a, 'fighters', None):
+            row['dress_bytes'] = put_dress(e)
+        row['wild'] = e.peek('NPC_ENTITIES', 'i')
         if match is None:
             match = match_frame(e, e.ram(), a)
         row['match'] = match.hex()
@@ -584,6 +658,10 @@ def live(a):
     match = bytes(m)
     (out / 'match.hex').write_text(match.hex() + '\n')
     (out / 'room.txt').unlink(missing_ok=True)
+    # --fighters: each player walks in with its own partner (the card's) and sends it as TFighter, as the lobby does;
+    # the server puts it in the arena's fighter record (hub.composeFighter)
+    specs = [fighter_spec(t) for t in a.fighters] if getattr(a, 'fighters', None) else None
+    own = {n: dress_record(match[21 + 40 * i:61 + 40 * i], specs[i]) for i, n in enumerate('AB')} if specs else {}
     procs = []
     srv_port = a.port + 50
     url = f'ws://127.0.0.1:{srv_port}/ws'
@@ -605,7 +683,8 @@ def live(a):
                 e.table.setdefault(sym, address)
             e.table['BIOS_RAND_SEED'] = 0x80008464
             emus[name] = e
-            e.start(str(card_fixture(cdir, 168, [0, 0, 0], a.species, False, c['quick'], c['language'])))
+            species = specs['AB'.index(name)]['species'] if specs else a.species
+            e.start(str(card_fixture(cdir, 168, [0, 0, 0], species, False, c['quick'], c['language'])))
             assert e.continue_game() == 0, 'Continue failed'
             assert e.in_control()
             e.gs('set', 'gametime_running=0', 'hour=10', 'minute=0',
@@ -616,9 +695,12 @@ def live(a):
             assert e.warp(a.screen), f'screen {a.screen} did not load'
             # again after the warp: a partner that fell asleep on the way (condition 64) does not start the fight
             e.gs('set', 'partner.para.condition=0', 'hour=10', 'minute=0')
+            dress = put_dress(e) if specs else None
             for sym, data in c['pokes']:
                 e.poke(sym, data)
-            rows[name] = dict(client=name, port=port, before=kept(e), bridge=e.lua(f'return dofile("{BRIDGE_LUA}")'))
+            rows[name] = dict(client=name, port=port, before=kept(e), bridge=e.lua(f'return dofile("{BRIDGE_LUA}")'),
+                              partner=e.peek('PARTNER_ENTITY', 'i'), dress_bytes=dress,
+                              fighter=own[name].hex() if specs else None)
 
         errors = {}
 
@@ -634,6 +716,8 @@ def live(a):
         if errors: raise AssertionError(f'boot: {errors}')
         for i, n in enumerate('AB'):
             role = ['-create', str(out / 'room.txt'), '-arena', str(out / 'match.hex')] if n == 'A' else ['-join', str(out / 'room.txt')]
+            if specs:
+                role += ['-fighter', own[n].hex()]
             procs.append(subprocess.Popen([str(a.relay_bin), '-server', url, '-emu', str(a.port + i), *role,
                                            '-log', str(out / f'relay-{n}.log')]))
         relays = procs[-2:]
@@ -782,7 +866,10 @@ def main():
     q.add_argument('--early', type=int, default=24,
                    help='hold the fight once this many hashes are in and keep the state images of the 64 ticks before')
     q.add_argument('--screen', type=int, default=0, help="the arena: a screen whose placed Digimon 0 is a wild fight")
-    q.add_argument('--species', type=int, default=3, help="the partner's species on both cards (fighter 0)")
+    q.add_argument('--species', type=int, default=3, help="the partner's species on both cards (the walk-in)")
+    q.add_argument('--fighters', nargs=2, metavar='SPEC',
+                   help="each side's partner in the match: SPECIES[/M,M,M,M][/OFF,DEF,SPEED,BRAIN,HP,MP] (fighter 0, "
+                        "fighter 1); the fight is dressed in them (online_dress.c, put in place as the lobby does)")
     q.add_argument('--no-rand-count', action='store_true',
                    help="no breakpoint on the BIOS's rand (it counts the calls; PCSX-Redux's Lua died in it on screens 3 and 15)")
     q.add_argument('--port', type=int, default=39611)
@@ -800,6 +887,9 @@ def main():
     v.add_argument('--half', type=int, nargs=2, default=[900, 600], help="the arena's half sizes (world x, z)")
     v.add_argument('--screen', type=int, default=0, help="the match's screen (must be the match.hex's)")
     v.add_argument('--species', type=int, default=3, help="the partner's species (must be the match.hex's fighter 0)")
+    v.add_argument('--fighters', nargs=2, metavar='SPEC',
+                   help="each player's own partner (pair's --fighters): A's card holds the first, B's the second, and "
+                        "each relay sends its own as TFighter")
     v.add_argument('--port', type=int, default=39611, help='emulator A; B is the next port, the server this + 50')
     v.add_argument('--timeout', type=float, default=1200)
     d = sub.add_parser('diff')

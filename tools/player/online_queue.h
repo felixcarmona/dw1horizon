@@ -56,6 +56,8 @@ typedef struct {
   uint16_t g_timer, g_from;
   uint8_t g_code[8];
   uint16_t view;                           /* the game's: its map menu's cursor, a screen + 1 (0: shut); a preview is drawn */
+  uint8_t fighter_set, pad3[3];            /* the game's: 1 when fighter holds its partner */
+  uint8_t fighter[40];                     /* the game's, with each command: its partner as a fighter record (TFighter) */
 } OnlineLobby;
 /* the lobby block of a mailbox */
 OnlineLobby *oq_lobby(OnlineMailbox *mb);
