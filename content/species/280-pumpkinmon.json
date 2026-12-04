@@ -5,7 +5,7 @@
   "level": "ultimate",
   "vanilla_as": 12,
   "attribute": "data",
-  "specialties": ["battle", "fire", null],
+  "specialties": ["battle", "fire", "dark"],
   "fields": ["nightmare-soldiers", "unknown"],
   "techniques": ["Megaton Punch", "War Cry", "Buster Dive", "Counter", "Dynamite Kick (44)", "Tremar", "Sonic Jab",
                  "Muscle Charge", "Fire Tower", "Inifinity Burn", "Prominence Beam", "Meltdown",
