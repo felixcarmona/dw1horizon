@@ -3,13 +3,32 @@
   "versions": [
     {
       "version": "0.0.12",
-      "date": "2026-11-29",
+      "date": "2026-12-04",
       "en": {
-        "new": [],
+        "new": [
+          "Online battles: Hagurumon in the Arena lobby runs an online room menu. Make a room on a map you choose, or join one with its code typed on a keyboard grid, and fight a live battle against another player, each with their own partner. It needs Horizon Play and the same game version on both sides.",
+          "Indonesian is the tenth language of the game: pick INDONESIA in OPTIONS. The website, the wiki, Horizon Patcher and Horizon Play speak it too.",
+          "Horizon Play updates itself: it checks for a new release every six hours, downloads it in the background (AUTO UPDATE) and, with UPDATE, makes the new version from the disc you already have, without the patcher, on Windows, Mac, Linux and Android.",
+          "Quick saves in Horizon Play: eight slots, each with a picture, date and version; a slot saved in another version loads too.",
+          "More Horizon Play settings: GAME SPEED (x1, x2, x4), VOLUME, AUTO PAUSE, AUTO RESOLUTION (lowers the picture scale during a long slowdown), a SCREENSHOT card and a DIAGNOSTICS card. The menu follows the game’s language, and the two-player card battle uses a second memory card and a second controller.",
+          "Widescreen: the field shows more of the map, with an ASPECT RATIO setting (AUTO, 4:3, 16:9, 16:10, 18:9 or 20:9) that applies from the next start. The two-player card battle keeps its whole arena.",
+          "The touch pad has an Edit layout card: drag controls anywhere, make them bigger or smaller, and split or join the button groups. Portrait and landscape keep separate layouts.",
+          "Chaos Generals: ChaosGreymon, ChaosSeadramon and ChaosPiedmon join as Megas you can raise, each with its own finisher, and wait after the ending as rematch opponents. Chaosdramon has a new Chaos Cannon finisher.",
+          "Critical hits: one technique hit in ten deals half as much again, for your partner and for enemies alike (finishers and a block’s chip damage excepted), and its number shows in a red and yellow burst.",
+          "Knightmon at the Guard House drills your partner: for 10000 Bits and one hour it learns the technique brains training would teach next. Clockmon winds your partner on to its next evolution check for 1000 Bits, and Phantomon tells how much life it has left."
+        ],
         "changed": [
           "Rosemon has bigger hands and shorter arms.",
           "Raidenmon is bigger and has a shorter tail.",
-          "Raijinmon is bigger, with a bigger head and cannons and longer arms."
+          "Raijinmon is bigger, with a bigger head and cannons and longer arms.",
+          "Many Digimon have new sizes and proportions after community feedback: Snimon, Silphymon, Gallantmon, Zanbamon, Dinohyumon, SlashAngemon, Baronmon, Baihumon, Ankylomon, Angewomon, Arukenimon, Devidramon, AeroVeedramon, Lynxmon, Veemon, Garudamon, Suijinmon, Creepymon and SaberLeomon. Garbagemon and Tortomon start with a weight that fits their size.",
+          "Learning techniques after a fight is easier: every learn chance is 1.5 times higher (at most 60%). Piximon, Mamemon and MetalMamemon show up on 10% of entries to their screen instead of 3%, until they join.",
+          "Food has been rebalanced so that each food has one clear role in energy, weight and effects; Deluxe Mushroom now gives +150 HP and MP and +15 to the other stats. Gold Acorn sells for 12000 instead of 8000.",
+          "Guardromon’s remodelling is a change of form allowed once per life, and it goes one way only: WaruSeadramon no longer turns back into MegaSeadramon.",
+          "Mt. Infinity opens at 50 prosperity counted from the original residents only, and it also waits for Birdramon, Whamon, Myotismon, Angemon, Monzaemon and Andromon to have joined.",
+          "Recruits: Kiwimon waits lost in the Flooded Gallery once Myotismon is freed and asks for Moldy Meat; Starmon waits on the upper shore of Dragon Eye Lake; Hawkmon joins after Birdramon and Shellmon’s news; Mammothmon takes fish only; Mushroomon and Pumpkinmon each give a gift once a game day; after the ending Kotemon trains at the Ogre Fortress gate.",
+          "The new district plays File City’s music on all nine screens, not only its ambience.",
+          "Wild Digimon in the mines, the galleries, Iron Hills, the Seam and Overdell Pass speak before they fight."
         ],
         "fixed": [
           "DemiDevimon's wings no longer come apart, it flaps them its own way (down and forward, with a wing-flap sound as it flies), and it has a new praise hop and a new sleep where it lands and folds its wings.",
@@ -19,15 +38,41 @@
           "DarkTyrannomon stands on its feet when tired, eating, praised, scolded, training or asleep instead of floating on its claws, and Prominence Beam, Red Inferno and its other fire techniques no longer play a flying dive.",
           "MetalTyrannomon weighs 50 after evolving instead of 5.",
           "Armageddemon keeps its feet on the ground when it is happy, sad, scolded, refusing or using the toilet, and while it stands around sick, hungry, sleepy, unhappy or needing the toilet: it lifts at most one pair of legs, no longer floats or rears up, and its legs and tail no longer sink into the floor.",
-          "Armageddemon also keeps its feet on the ground when it eats, falls asleep, blocks and trains HP: its head and legs no longer sink into the floor, it lies down low between its legs to sleep, and in HP training it steps in place two legs at a time instead of lifting four."
-        ]
+          "Armageddemon also keeps its feet on the ground when it eats, falls asleep, blocks and trains HP: its head and legs no longer sink into the floor, it lies down low between its legs to sleep, and in HP training it steps in place two legs at a time instead of lifting four.",
+          "The tamer no longer turns invisible after an evolution; Growlmon no longer starts a fight with its eyes shut; Saberdramon’s wings no longer flash tan panels; the final boss and Charm Perfume no longer flicker.",
+          "Thundermon’s footsteps use the short step sound like Agumon’s; Infermon no longer sinks into the floor while it idles; MetalSeadramon lies down to sleep and its breath techniques play its breath; SaberLeomon no longer lifts its head a little more on every stride.",
+          "Leomon’s rescue in Gear Savanna and the Ogremon ambush in the Great Canyon also start when you arrive from the other side; Candlemon’s fight no longer stalls because of the cave’s DemiMeramon; some NiseDrimogemon and ShimaUnimon in Gear Savanna carry Counter again.",
+          "Stone Yard: the whole top step of the stair leads to File City and its side walls are no longer walkable. The raised Angemon pedestal blocks the floor it slides onto, and Angemon keeping the Vault door is no longer recruited again on the way back.",
+          "Sukamon’s recruit message and jingle now come after he has left. The calm Giromon answers in its room, and the recruit guide gives its real join conditions.",
+          "Text fits better: item names with spaces in the original font, the item action box (12 pixels wider), the card pack results and 11 Status portraits that spilled over the Condition panel."
+        ],
+        "upgrade": "Saves from v0.0.11 work, and the required discs have not changed. Back up your memory card, boot the new disc from a fresh start and load the memory-card save; emulator save states do not carry across versions."
       },
       "es": {
-        "new": [],
+        "new": [
+          "Combates en línea: Hagurumon, en el vestíbulo de la Arena, abre un menú de salas en línea. Crea una sala en un mapa que elijas, o únete a una con su código escrito en una cuadrícula de teclado, y lucha un combate en directo contra otro jugador, cada uno con su propio compañero. Hace falta Horizon Play y la misma versión del juego en ambos lados.",
+          "El indonesio es el décimo idioma del juego: elige INDONESIA en OPTIONS. La web, la wiki, Horizon Patcher y Horizon Play también están en indonesio.",
+          "Horizon Play se actualiza solo: busca una versión nueva cada seis horas, la descarga en segundo plano (AUTO UPDATE) y, con UPDATE, crea la versión nueva a partir del disco que ya tienes, sin el parcheador, en Windows, Mac, Linux y Android.",
+          "Guardado rápido en Horizon Play: ocho ranuras, cada una con imagen, fecha y versión; también se carga una ranura guardada en otra versión.",
+          "Más ajustes en Horizon Play: GAME SPEED (x1, x2, x4), VOLUME, AUTO PAUSE, AUTO RESOLUTION (baja la escala de la imagen durante una ralentización larga), una tarjeta SCREENSHOT y otra DIAGNOSTICS. El menú sigue el idioma del juego, y el combate de cartas para dos jugadores usa una segunda tarjeta de memoria y un segundo mando.",
+          "Pantalla panorámica: el campo muestra más del mapa, con un ajuste ASPECT RATIO (AUTO, 4:3, 16:9, 16:10, 18:9 o 20:9) que se aplica desde el siguiente arranque. El combate de cartas para dos jugadores conserva toda su arena.",
+          "El mando táctil tiene una tarjeta Edit layout: arrastra los controles donde quieras, hazlos más grandes o más pequeños, y separa o une los grupos de botones. Vertical y horizontal guardan disposiciones distintas.",
+          "Generales del Caos: ChaosGreymon, ChaosSeadramon y ChaosPiedmon se unen como Megas que se pueden criar, cada uno con su propio ataque final, y esperan tras el final como rivales de revancha. Chaosdramon tiene un nuevo ataque final, Chaos Cannon.",
+          "Golpes críticos: uno de cada diez golpes de técnica hace la mitad más de daño, tanto a tu compañero como a los enemigos (salvo ataques finales y el daño leve de un bloqueo), y su número aparece en una explosión roja y amarilla.",
+          "Knightmon, en la Casa de la Guardia, entrena a tu compañero: por 10000 Bits y una hora aprende la técnica que le enseñaría después el entrenamiento de cerebro. Clockmon adelanta a tu compañero hasta su próxima comprobación de evolución por 1000 Bits, y Phantomon dice cuánta vida le queda."
+        ],
         "changed": [
           "Rosemon tiene las manos más grandes y los brazos más cortos.",
           "Raidenmon es más grande y tiene la cola más corta.",
-          "Raijinmon es más grande, con la cabeza y los cañones más grandes y los brazos más largos."
+          "Raijinmon es más grande, con la cabeza y los cañones más grandes y los brazos más largos.",
+          "Muchos Digimon tienen nuevos tamaños y proporciones tras los comentarios de la comunidad: Snimon, Silphymon, Gallantmon, Zanbamon, Dinohyumon, SlashAngemon, Baronmon, Baihumon, Ankylomon, Angewomon, Arukenimon, Devidramon, AeroVeedramon, Lynxmon, Veemon, Garudamon, Suijinmon, Creepymon y SaberLeomon. Garbagemon y Tortomon empiezan con un peso acorde a su tamaño.",
+          "Aprender técnicas tras un combate es más fácil: cada probabilidad de aprendizaje es 1,5 veces mayor (como máximo 60 %). Piximon, Mamemon y MetalMamemon aparecen en el 10 % de las entradas a su pantalla en lugar del 3 %, hasta que se unen.",
+          "Se ha reequilibrado la comida para que cada alimento tenga una función clara en energía, peso y efectos; la Seta de lujo (Deluxe Mushroom) da ahora +150 de PS y PM y +15 al resto de estadísticas. La Gold Acorn se vende por 12000 en lugar de 8000.",
+          "La remodelación de Guardromon es un cambio de forma permitido una vez por vida y solo en un sentido: WaruSeadramon ya no vuelve a ser MegaSeadramon.",
+          "El Monte Infinito se abre con 50 de prosperidad contada solo con los residentes originales, y además espera a que se hayan unido Birdramon, Whamon, Myotismon, Angemon, Monzaemon y Andromon.",
+          "Reclutas: Kiwimon espera perdido en la Galería Inundada cuando Myotismon está libre y pide Moldy Meat; Starmon espera en la orilla alta del Lago Ojo de Dragón; Hawkmon se une tras Birdramon y las noticias de Shellmon; Mammothmon solo acepta pescado; Mushroomon y Pumpkinmon dan cada uno un regalo una vez al día del juego; tras el final, Kotemon entrena en la puerta de la Fortaleza del Ogro.",
+          "El nuevo distrito suena con la música de File City en sus nueve pantallas, no solo con su ambiente.",
+          "Los Digimon salvajes de las minas, las galerías, Iron Hills, la Seam y Overdell Pass hablan antes de combatir."
         ],
         "fixed": [
           "Las alas de DemiDevimon ya no se separan, aletea a su manera (hacia abajo y adelante, y se oye su aleteo al volar), y tiene un nuevo saltito al felicitarlo y un nuevo sueño en el que se posa y pliega las alas.",
@@ -37,15 +82,41 @@
           "DarkTyrannomon se apoya en sus pies cuando está cansado, come, lo felicitas, lo regañas, entrena o duerme, en lugar de flotar sobre sus garras, y Prominence Beam, Red Inferno y sus demás técnicas de fuego ya no hacen un picado en vuelo.",
           "MetalTyrannomon pesa 50 al digievolucionar en lugar de 5.",
           "Armageddemon mantiene las patas en el suelo cuando está contento, triste, lo regañas, se niega o va al baño, y mientras espera enfermo, hambriento, con sueño, triste o con ganas de ir al baño: levanta como mucho un par de patas, ya no flota ni se encabrita, y sus patas y su cola ya no se hunden en el suelo.",
-          "Armageddemon también mantiene las patas en el suelo cuando come, se duerme, bloquea y entrena HP: la cabeza y las patas ya no se hunden en el suelo, se tumba bajo entre sus patas para dormir y en el entrenamiento de HP pisa en el sitio de dos en dos patas en lugar de levantar cuatro."
-        ]
+          "Armageddemon también mantiene las patas en el suelo cuando come, se duerme, bloquea y entrena HP: la cabeza y las patas ya no se hunden en el suelo, se tumba bajo entre sus patas para dormir y en el entrenamiento de HP pisa en el sitio de dos en dos patas en lugar de levantar cuatro.",
+          "El domador ya no se vuelve invisible tras una evolución; Growlmon ya no empieza un combate con los ojos cerrados; las alas de Saberdramon ya no destellan paneles beige; el jefe final y Charm Perfume ya no parpadean.",
+          "Los pasos de Thundermon usan el sonido corto de paso, como los de Agumon; Infermon ya no se hunde en el suelo en reposo; MetalSeadramon se tumba para dormir y sus técnicas de aliento reproducen su aliento; SaberLeomon ya no levanta la cabeza un poco más en cada zancada.",
+          "El rescate de Leomon en Gear Savanna y la emboscada de Ogremon en el Gran Cañón también empiezan cuando llegas desde el otro lado; el combate de Candlemon ya no se atasca por el DemiMeramon de la cueva; algunos NiseDrimogemon y ShimaUnimon de Gear Savanna vuelven a llevar Counter.",
+          "Stone Yard: todo el último escalón de la escalera lleva a File City y sus muros laterales ya no se pueden pisar. El pedestal elevado de Angemon bloquea el suelo sobre el que se desliza, y Angemon, que guarda la puerta de la Bóveda, ya no se recluta otra vez al volver.",
+          "El mensaje y la melodía de reclutamiento de Sukamon llegan ahora después de que se haya marchado. El Giromon tranquilo responde en su sala, y la guía de reclutas da sus condiciones reales para unirse.",
+          "Los textos encajan mejor: nombres de objetos con espacios en la fuente original, el cuadro de acciones de objeto (12 píxeles más ancho), los resultados del sobre de cartas y 11 retratos de Estado que se salían del panel de Condición."
+        ],
+        "upgrade": "Las partidas guardadas de v0.0.11 funcionan y los discos necesarios no cambian. Haz una copia de la tarjeta de memoria, arranca el disco nuevo desde cero y carga la partida de la tarjeta; los estados del emulador no son compatibles entre versiones."
       },
       "pt-br": {
-        "new": [],
+        "new": [
+          "Batalhas online: Hagurumon, no saguão da Arena, abre um menu de salas online. Crie uma sala em um mapa à sua escolha, ou entre em uma com o código digitado em uma grade de teclado, e lute uma batalha ao vivo contra outro jogador, cada um com o seu próprio parceiro. É preciso Horizon Play e a mesma versão do jogo dos dois lados.",
+          "O indonésio é o décimo idioma do jogo: escolha INDONESIA em OPTIONS. O site, a wiki, o Horizon Patcher e o Horizon Play também estão em indonésio.",
+          "O Horizon Play se atualiza sozinho: procura uma versão nova a cada seis horas, baixa em segundo plano (AUTO UPDATE) e, com UPDATE, cria a versão nova a partir do disco que você já tem, sem o patcher, no Windows, Mac, Linux e Android.",
+          "Save rápido no Horizon Play: oito espaços, cada um com imagem, data e versão; um espaço salvo em outra versão também carrega.",
+          "Mais ajustes no Horizon Play: GAME SPEED (x1, x2, x4), VOLUME, AUTO PAUSE, AUTO RESOLUTION (reduz a escala da imagem durante uma lentidão longa), um cartão SCREENSHOT e outro DIAGNOSTICS. O menu segue o idioma do jogo, e a batalha de cartas para dois jogadores usa um segundo cartão de memória e um segundo controle.",
+          "Tela larga: o campo mostra mais do mapa, com um ajuste ASPECT RATIO (AUTO, 4:3, 16:9, 16:10, 18:9 ou 20:9) que vale a partir da próxima inicialização. A batalha de cartas para dois jogadores mantém toda a sua arena.",
+          "O controle de toque tem um cartão Edit layout: arraste os controles para onde quiser, deixe-os maiores ou menores e separe ou junte os grupos de botões. Retrato e paisagem guardam layouts separados.",
+          "Generais do Caos: ChaosGreymon, ChaosSeadramon e ChaosPiedmon entram como Megas que podem ser criados, cada um com seu próprio golpe final, e esperam depois do final como adversários de revanche. Chaosdramon tem um novo golpe final, Chaos Cannon.",
+          "Golpes críticos: um em cada dez golpes de técnica causa a metade a mais de dano, tanto no seu parceiro quanto nos inimigos (exceto golpes finais e o dano leve de uma defesa), e o número aparece em uma explosão vermelha e amarela.",
+          "Knightmon, na Casa da Guarda, treina seu parceiro: por 10000 Bits e uma hora ele aprende a técnica que o treino de cérebro ensinaria em seguida. Clockmon adianta seu parceiro até a próxima checagem de evolução por 1000 Bits, e Phantomon diz quanta vida lhe resta."
+        ],
         "changed": [
           "Rosemon tem as mãos maiores e os braços mais curtos.",
           "Raidenmon é maior e tem a cauda mais curta.",
-          "Raijinmon é maior, com a cabeça e os canhões maiores e os braços mais longos."
+          "Raijinmon é maior, com a cabeça e os canhões maiores e os braços mais longos.",
+          "Muitos Digimon têm novos tamanhos e proporções após o feedback da comunidade: Snimon, Silphymon, Gallantmon, Zanbamon, Dinohyumon, SlashAngemon, Baronmon, Baihumon, Ankylomon, Angewomon, Arukenimon, Devidramon, AeroVeedramon, Lynxmon, Veemon, Garudamon, Suijinmon, Creepymon e SaberLeomon. Garbagemon e Tortomon começam com um peso que combina com o tamanho.",
+          "Aprender técnicas depois de uma luta ficou mais fácil: cada chance de aprendizado é 1,5 vez maior (no máximo 60%). Piximon, Mamemon e MetalMamemon aparecem em 10% das entradas na tela deles em vez de 3%, até se juntarem.",
+          "A comida foi reequilibrada para que cada alimento tenha uma função clara em energia, peso e efeitos; o Deluxe Mushroom agora dá +150 de HP e MP e +15 nos outros atributos. A Gold Acorn é vendida por 12000 em vez de 8000.",
+          "A remodelação de Guardromon é uma mudança de forma permitida uma vez por vida e só de ida: WaruSeadramon não volta mais a ser MegaSeadramon.",
+          "O Monte Infinity abre com 50 de prosperidade contada só com os moradores originais, e também espera Birdramon, Whamon, Myotismon, Angemon, Monzaemon e Andromon terem se juntado.",
+          "Recrutas: Kiwimon espera perdido na Galeria Inundada quando Myotismon é libertado e pede Moldy Meat; Starmon espera na margem alta do Lago Olho de Dragão; Hawkmon se junta depois de Birdramon e das notícias de Shellmon; Mammothmon aceita só peixe; Mushroomon e Pumpkinmon dão cada um um presente uma vez por dia do jogo; depois do final, Kotemon treina no portão da Fortaleza dos Ogros.",
+          "O novo distrito toca a música de File City nas suas nove telas, e não só o ambiente.",
+          "Os Digimon selvagens das minas, das galerias, de Iron Hills, da Seam e de Overdell Pass falam antes de lutar."
         ],
         "fixed": [
           "As asas de DemiDevimon não se separam mais, ele bate as asas do seu próprio jeito (para baixo e para a frente, e ouve-se o bater das asas ao voar), e ganhou um novo pulinho ao ser elogiado e um novo sono em que pousa e dobra as asas.",
@@ -55,15 +126,41 @@
           "DarkTyrannomon fica apoiado nos pés quando está cansado, comendo, sendo elogiado, repreendido, treinando ou dormindo, em vez de flutuar sobre as garras, e Prominence Beam, Red Inferno e suas outras técnicas de fogo não fazem mais um mergulho voando.",
           "MetalTyrannomon pesa 50 ao digievoluir em vez de 5.",
           "Armageddemon mantém as patas no chão quando está feliz, triste, é repreendido, se recusa ou vai ao banheiro, e enquanto fica parado doente, com fome, com sono, triste ou com vontade de ir ao banheiro: levanta no máximo um par de patas, não flutua nem empina mais, e as patas e a cauda não afundam mais no chão.",
-          "Armageddemon também mantém as patas no chão quando come, dorme, bloqueia e treina HP: a cabeça e as patas não afundam mais no chão, ele se deita baixo entre as patas para dormir e no treino de HP pisa no lugar duas patas por vez em vez de levantar quatro."
-        ]
+          "Armageddemon também mantém as patas no chão quando come, dorme, bloqueia e treina HP: a cabeça e as patas não afundam mais no chão, ele se deita baixo entre as patas para dormir e no treino de HP pisa no lugar duas patas por vez em vez de levantar quatro.",
+          "O domador não fica mais invisível depois de uma evolução; Growlmon não começa mais uma luta de olhos fechados; as asas de Saberdramon não piscam mais painéis bege; o chefe final e o Charm Perfume não tremulam mais.",
+          "Os passos de Thundermon usam o som curto de passo, como os de Agumon; Infermon não afunda mais no chão parado; MetalSeadramon se deita para dormir e suas técnicas de sopro tocam o seu sopro; SaberLeomon não levanta mais a cabeça um pouco a cada passada.",
+          "O resgate de Leomon em Gear Savanna e a emboscada de Ogremon no Grande Cânion também começam quando você chega pelo outro lado; a luta de Candlemon não trava mais por causa do DemiMeramon da caverna; alguns NiseDrimogemon e ShimaUnimon de Gear Savanna voltam a ter Counter.",
+          "Stone Yard: todo o último degrau da escada leva a File City e as paredes laterais não são mais pisáveis. O pedestal elevado de Angemon bloqueia o chão onde ele desliza, e Angemon, que guarda a porta do Cofre, não é mais recrutado de novo na volta.",
+          "A mensagem e o jingle de recrutamento de Sukamon agora vêm depois que ele foi embora. O Giromon calmo responde na sua sala, e o guia de recrutas traz as condições reais para ele se juntar.",
+          "Os textos cabem melhor: nomes de itens com espaços na fonte original, a caixa de ações de item (12 pixels mais larga), os resultados do pacote de cartas e 11 retratos de Status que invadiam o painel de Condição."
+        ],
+        "upgrade": "Os saves da v0.0.11 funcionam e os discos necessários não mudaram. Faça um backup do cartão de memória, inicie o disco novo do zero e carregue o save do cartão; os save states do emulador não valem entre versões."
       },
       "fr": {
-        "new": [],
+        "new": [
+          "Combats en ligne : Hagurumon, dans le hall de l’Arène, ouvre un menu de salles en ligne. Créez une salle sur la carte de votre choix, ou rejoignez-en une avec son code saisi sur une grille de clavier, et livrez un combat en direct contre un autre joueur, chacun avec son propre partenaire. Il faut Horizon Play et la même version du jeu des deux côtés.",
+          "L’indonésien est la dixième langue du jeu : choisissez INDONESIA dans OPTIONS. Le site, le wiki, Horizon Patcher et Horizon Play existent aussi en indonésien.",
+          "Horizon Play se met à jour tout seul : il cherche une nouvelle version toutes les six heures, la télécharge en arrière-plan (AUTO UPDATE) et, avec UPDATE, fabrique la nouvelle version à partir du disque que vous avez déjà, sans le patcheur, sous Windows, Mac, Linux et Android.",
+          "Sauvegardes rapides dans Horizon Play : huit emplacements, chacun avec une image, une date et une version ; un emplacement enregistré dans une autre version se charge aussi.",
+          "Plus de réglages dans Horizon Play : GAME SPEED (x1, x2, x4), VOLUME, AUTO PAUSE, AUTO RESOLUTION (réduit l’échelle de l’image pendant un long ralentissement), une carte SCREENSHOT et une carte DIAGNOSTICS. Le menu suit la langue du jeu, et le combat de cartes à deux joueurs utilise une deuxième carte mémoire et une deuxième manette.",
+          "Écran large : le terrain montre plus de la carte, avec un réglage ASPECT RATIO (AUTO, 4:3, 16:9, 16:10, 18:9 ou 20:9) appliqué au prochain démarrage. Le combat de cartes à deux joueurs garde toute son arène.",
+          "Le pad tactile a une carte Edit layout : déplacez les commandes où vous voulez, agrandissez-les ou réduisez-les, et séparez ou regroupez les groupes de boutons. Les modes portrait et paysage gardent des dispositions séparées.",
+          "Généraux du Chaos : ChaosGreymon, ChaosSeadramon et ChaosPiedmon arrivent comme Megas que l’on peut élever, chacun avec sa propre attaque finale, et attendent après la fin en adversaires de revanche. Chaosdramon a une nouvelle attaque finale, Chaos Cannon.",
+          "Coups critiques : un coup de technique sur dix inflige une fois et demie les dégâts, à votre partenaire comme aux ennemis (hors attaques finales et dégâts légers d’une parade), et son chiffre s’affiche dans une explosion rouge et jaune.",
+          "Knightmon, au poste de garde, entraîne votre partenaire : pour 10000 Bits et une heure, il apprend la technique que l’entraînement de cerveau lui enseignerait ensuite. Clockmon fait avancer votre partenaire jusqu’à son prochain contrôle d’évolution pour 1000 Bits, et Phantomon dit combien de vie il lui reste."
+        ],
         "changed": [
           "Rosemon a des mains plus grandes et des bras plus courts.",
           "Raidenmon est plus grand et a une queue plus courte.",
-          "Raijinmon est plus grand, avec une tête et des canons plus grands et des bras plus longs."
+          "Raijinmon est plus grand, avec une tête et des canons plus grands et des bras plus longs.",
+          "De nombreux Digimon ont de nouvelles tailles et proportions après les retours de la communauté : Snimon, Silphymon, Gallantmon, Zanbamon, Dinohyumon, SlashAngemon, Baronmon, Baihumon, Ankylomon, Angewomon, Arukenimon, Devidramon, AeroVeedramon, Lynxmon, Veemon, Garudamon, Suijinmon, Creepymon et SaberLeomon. Garbagemon et Tortomon commencent avec un poids adapté à leur taille.",
+          "Apprendre des techniques après un combat est plus facile : chaque chance d’apprentissage est multipliée par 1,5 (60 % au plus). Piximon, Mamemon et MetalMamemon apparaissent sur 10 % des entrées de leur écran au lieu de 3 %, jusqu’à ce qu’ils rejoignent la ville.",
+          "La nourriture a été rééquilibrée pour que chaque aliment ait un rôle clair en énergie, poids et effets ; le Deluxe Mushroom donne désormais +150 PV et PM et +15 aux autres statistiques. La Gold Acorn se vend 12000 au lieu de 8000.",
+          "Le remodelage de Guardromon est un changement de forme permis une fois par vie, et à sens unique : WaruSeadramon ne redevient plus MegaSeadramon.",
+          "Le mont Infinity s’ouvre à 50 de prospérité comptée avec les résidents d’origine seulement, et attend aussi que Birdramon, Whamon, Myotismon, Angemon, Monzaemon et Andromon aient rejoint la ville.",
+          "Recrues : Kiwimon attend perdu dans la Galerie inondée une fois Myotismon libéré et demande de la Moldy Meat ; Starmon attend sur la rive haute du lac de l’Œil du Dragon ; Hawkmon rejoint la ville après Birdramon et les nouvelles de Shellmon ; Mammothmon n’accepte que du poisson ; Mushroomon et Pumpkinmon offrent chacun un cadeau une fois par jour de jeu ; après la fin, Kotemon s’entraîne à la porte de la Forteresse des ogres.",
+          "Le nouveau quartier joue la musique de File City sur ses neuf écrans, et pas seulement l’ambiance.",
+          "Les Digimon sauvages des mines, des galeries, d’Iron Hills, de la Seam et d’Overdell Pass parlent avant de se battre."
         ],
         "fixed": [
           "Les ailes de DemiDevimon ne se détachent plus, il les bat à sa façon (vers le bas et l’avant, et on entend leur battement quand il vole), et il a un nouveau petit bond quand on le félicite et un nouveau sommeil où il se pose et replie ses ailes.",
@@ -73,15 +170,41 @@
           "DarkTyrannomon reste sur ses pieds quand il est fatigué, mange, est félicité, grondé, s’entraîne ou dort, au lieu de flotter sur ses griffes, et Prominence Beam, Red Inferno et ses autres techniques de feu ne font plus un piqué en vol.",
           "MetalTyrannomon pèse 50 après sa digivolution au lieu de 5.",
           "Armageddemon garde les pattes au sol quand il est content, triste, grondé, qu'il refuse ou qu'il va aux toilettes, et quand il attend malade, affamé, somnolent, malheureux ou pressé d'aller aux toilettes : il lève au plus une paire de pattes, ne flotte plus et ne se cabre plus, et ses pattes et sa queue ne s'enfoncent plus dans le sol.",
-          "Armageddemon garde aussi les pattes au sol quand il mange, s'endort, bloque et s'entraîne en HP : sa tête et ses pattes ne s'enfoncent plus dans le sol, il se couche bas entre ses pattes pour dormir et, à l'entraînement de HP, il piétine sur place deux pattes à la fois au lieu d'en lever quatre."
-        ]
+          "Armageddemon garde aussi les pattes au sol quand il mange, s'endort, bloque et s'entraîne en HP : sa tête et ses pattes ne s'enfoncent plus dans le sol, il se couche bas entre ses pattes pour dormir et, à l'entraînement de HP, il piétine sur place deux pattes à la fois au lieu d'en lever quatre.",
+          "Le dresseur ne devient plus invisible après une évolution ; Growlmon ne commence plus un combat les yeux fermés ; les ailes de Saberdramon ne font plus clignoter de panneaux beiges ; le boss final et Charm Perfume ne scintillent plus.",
+          "Les pas de Thundermon utilisent le son de pas court, comme ceux d’Agumon ; Infermon ne s’enfonce plus dans le sol au repos ; MetalSeadramon se couche pour dormir et ses techniques de souffle jouent son souffle ; SaberLeomon ne relève plus un peu plus la tête à chaque foulée.",
+          "Le sauvetage de Leomon à Gear Savanna et l’embuscade d’Ogremon dans le Grand Canyon se déclenchent aussi quand vous arrivez par l’autre côté ; le combat de Candlemon ne reste plus bloqué à cause du DemiMeramon de la grotte ; certains NiseDrimogemon et ShimaUnimon de Gear Savanna portent de nouveau Counter.",
+          "Stone Yard : toute la dernière marche de l’escalier mène à File City et ses murs latéraux ne sont plus praticables. Le piédestal surélevé d’Angemon bloque le sol sur lequel il glisse, et Angemon, gardien de la porte de la Crypte, n’est plus recruté une seconde fois au retour.",
+          "Le message et le jingle de recrutement de Sukamon viennent maintenant après son départ. Le Giromon calme répond dans sa salle, et le guide des recrues donne ses vraies conditions pour rejoindre la ville.",
+          "Les textes tiennent mieux : noms d’objets avec espaces dans la police d’origine, la boîte d’actions d’objet (12 pixels plus large), les résultats du paquet de cartes et 11 portraits de Statut qui débordaient sur le panneau Condition."
+        ],
+        "upgrade": "Les sauvegardes de la v0.0.11 fonctionnent et les disques requis n’ont pas changé. Faites une copie de la carte mémoire, démarrez le nouveau disque à neuf et chargez la sauvegarde de la carte ; les états de sauvegarde de l’émulateur ne passent pas d’une version à l’autre."
       },
       "de": {
-        "new": [],
+        "new": [
+          "Online-Kämpfe: Hagurumon in der Arena-Lobby öffnet ein Online-Raummenü. Erstelle einen Raum auf einer Karte deiner Wahl oder tritt einem mit seinem Code bei, den du auf einem Tastaturraster eingibst, und kämpfe live gegen einen anderen Spieler, jeder mit seinem eigenen Partner. Dafür braucht es Horizon Play und auf beiden Seiten dieselbe Spielversion.",
+          "Indonesisch ist die zehnte Sprache des Spiels: Wähle INDONESIA unter OPTIONS. Die Website, das Wiki, Horizon Patcher und Horizon Play sprechen es ebenfalls.",
+          "Horizon Play aktualisiert sich selbst: Es sucht alle sechs Stunden nach einer neuen Version, lädt sie im Hintergrund herunter (AUTO UPDATE) und erstellt mit UPDATE die neue Version aus der Disc, die du schon hast, ohne den Patcher, unter Windows, Mac, Linux und Android.",
+          "Schnellspeichern in Horizon Play: acht Plätze, jeder mit Bild, Datum und Version; ein in einer anderen Version gespeicherter Platz lässt sich ebenfalls laden.",
+          "Mehr Einstellungen in Horizon Play: GAME SPEED (x1, x2, x4), VOLUME, AUTO PAUSE, AUTO RESOLUTION (senkt die Bildskalierung bei längerem Ruckeln), eine SCREENSHOT-Karte und eine DIAGNOSTICS-Karte. Das Menü folgt der Spielsprache, und der Kartenkampf für zwei Spieler nutzt eine zweite Memory Card und einen zweiten Controller.",
+          "Breitbild: Das Feld zeigt mehr von der Karte, mit der Einstellung ASPECT RATIO (AUTO, 4:3, 16:9, 16:10, 18:9 oder 20:9), die ab dem nächsten Start gilt. Der Kartenkampf für zwei Spieler behält seine ganze Arena.",
+          "Das Touchpad hat eine Karte Edit layout: Ziehe Bedienelemente beliebig, mache sie größer oder kleiner und trenne oder verbinde die Tastengruppen. Hoch- und Querformat behalten getrennte Layouts.",
+          "Chaos-Generäle: ChaosGreymon, ChaosSeadramon und ChaosPiedmon kommen als aufziehbare Megas dazu, jeder mit eigenem Finisher, und warten nach dem Ende als Rückkampf-Gegner. Chaosdramon hat einen neuen Finisher, Chaos Cannon.",
+          "Kritische Treffer: Jeder zehnte Techniktreffer richtet die Hälfte mehr Schaden an, bei deinem Partner wie bei Gegnern (außer Finishern und dem Streifschaden eines Blocks), und seine Zahl erscheint in einem rot-gelben Stern.",
+          "Knightmon im Wachhaus drillt deinen Partner: Für 10000 Bits und eine Stunde lernt er die Technik, die das Gehirntraining als Nächstes beibringen würde. Clockmon bringt deinen Partner für 1000 Bits bis zu seiner nächsten Evolutionsprüfung voran, und Phantomon verrät, wie viel Lebenszeit ihm bleibt."
+        ],
         "changed": [
           "Rosemon hat größere Hände und kürzere Arme.",
           "Raidenmon ist größer und hat einen kürzeren Schwanz.",
-          "Raijinmon ist größer, mit größerem Kopf und größeren Kanonen und längeren Armen."
+          "Raijinmon ist größer, mit größerem Kopf und größeren Kanonen und längeren Armen.",
+          "Viele Digimon haben nach dem Feedback der Community neue Größen und Proportionen: Snimon, Silphymon, Gallantmon, Zanbamon, Dinohyumon, SlashAngemon, Baronmon, Baihumon, Ankylomon, Angewomon, Arukenimon, Devidramon, AeroVeedramon, Lynxmon, Veemon, Garudamon, Suijinmon, Creepymon und SaberLeomon. Garbagemon und Tortomon starten mit einem Gewicht, das zu ihrer Größe passt.",
+          "Techniken nach einem Kampf zu lernen ist leichter: Jede Lernchance ist 1,5-mal so hoch (höchstens 60 %). Piximon, Mamemon und MetalMamemon erscheinen bei 10 % der Besuche ihres Bildschirms statt bei 3 %, bis sie beitreten.",
+          "Das Essen wurde neu abgestimmt, sodass jede Speise eine klare Rolle bei Energie, Gewicht und Wirkung hat; der Deluxe Mushroom gibt jetzt +150 LP und MP und +15 auf die übrigen Werte. Die Gold Acorn wird für 12000 statt 8000 verkauft.",
+          "Guardromons Umbau ist ein Formwechsel, der einmal pro Leben erlaubt ist und nur in eine Richtung geht: WaruSeadramon wird nicht mehr zu MegaSeadramon zurück.",
+          "Der Unendlichkeitsberg öffnet sich bei 50 Wohlstand, nur mit den ursprünglichen Bewohnern gezählt, und wartet außerdem darauf, dass Birdramon, Whamon, Myotismon, Angemon, Monzaemon und Andromon beigetreten sind.",
+          "Rekruten: Kiwimon wartet verirrt in der Überfluteten Galerie, sobald Myotismon befreit ist, und verlangt Moldy Meat; Starmon wartet am oberen Ufer des Drachenaugensees; Hawkmon tritt nach Birdramon und Shellmons Neuigkeiten bei; Mammothmon nimmt nur Fisch; Mushroomon und Pumpkinmon schenken je einmal pro Spieltag etwas; nach dem Ende trainiert Kotemon am Tor der Ogerfestung.",
+          "Das neue Viertel spielt auf allen neun Bildschirmen die Musik von File City, nicht nur die Umgebungsgeräusche.",
+          "Wilde Digimon in den Minen, den Galerien, Iron Hills, der Seam und Overdell Pass sprechen, bevor sie kämpfen."
         ],
         "fixed": [
           "DemiDevimons Flügel fallen nicht mehr auseinander, es schlägt sie auf seine eigene Art (nach unten und vorn, und beim Fliegen hört man den Flügelschlag), und es hat einen neuen Freudenhüpfer beim Loben und einen neuen Schlaf, in dem es landet und die Flügel einfaltet.",
@@ -91,15 +214,41 @@
           "DarkTyrannomon steht auf seinen Füßen, wenn es müde ist, frisst, gelobt oder geschimpft wird, trainiert oder schläft, statt auf seinen Klauen zu schweben, und Prominence Beam, Red Inferno und seine anderen Feuertechniken zeigen keinen Sturzflug mehr.",
           "MetalTyrannomon wiegt nach der Digitation 50 statt 5.",
           "Armageddemon bleibt mit den Beinen auf dem Boden, wenn es fröhlich oder traurig ist, geschimpft wird, sich weigert oder aufs Klo geht, und wenn es krank, hungrig, müde, unglücklich oder mit Harndrang herumsteht: Es hebt höchstens ein Beinpaar, schwebt und bäumt sich nicht mehr auf, und Beine und Schwanz sinken nicht mehr in den Boden.",
-          "Armageddemon bleibt auch beim Fressen, Einschlafen, Blocken und HP-Training mit den Beinen auf dem Boden: Kopf und Beine sinken nicht mehr in den Boden, zum Schlafen legt es sich tief zwischen seine Beine, und beim HP-Training tritt es auf der Stelle, immer zwei Beine zugleich, statt vier anzuheben."
-        ]
+          "Armageddemon bleibt auch beim Fressen, Einschlafen, Blocken und HP-Training mit den Beinen auf dem Boden: Kopf und Beine sinken nicht mehr in den Boden, zum Schlafen legt es sich tief zwischen seine Beine, und beim HP-Training tritt es auf der Stelle, immer zwei Beine zugleich, statt vier anzuheben.",
+          "Der Trainer wird nach einer Evolution nicht mehr unsichtbar; Growlmon beginnt keinen Kampf mehr mit geschlossenen Augen; Saberdramons Flügel blitzen keine beigen Flächen mehr auf; der Endboss und Charm Perfume flackern nicht mehr.",
+          "Thundermons Schritte nutzen den kurzen Schrittton wie Agumons; Infermon sinkt im Leerlauf nicht mehr in den Boden; MetalSeadramon legt sich zum Schlafen hin und seine Atemtechniken zeigen seinen Atem; SaberLeomon hebt den Kopf nicht mehr mit jedem Schritt etwas höher.",
+          "Leomons Rettung in Gear Savanna und der Ogremon-Hinterhalt im Großen Canyon beginnen auch, wenn man von der anderen Seite kommt; Candlemons Kampf bleibt nicht mehr wegen des DemiMeramon der Höhle hängen; einige NiseDrimogemon und ShimaUnimon in Gear Savanna tragen wieder Counter.",
+          "Stone Yard: Die ganze oberste Stufe der Treppe führt nach File City, und ihre Seitenwände sind nicht mehr begehbar. Der erhöhte Angemon-Sockel blockiert den Boden, auf den er gleitet, und Angemon als Wächter der Gewölbetür wird auf dem Rückweg nicht mehr erneut rekrutiert.",
+          "Sukamons Rekrutierungsnachricht und Jingle kommen jetzt, nachdem er gegangen ist. Der ruhige Giromon antwortet in seinem Raum, und der Rekrutenführer nennt seine tatsächlichen Beitrittsbedingungen.",
+          "Texte passen besser: Gegenstandsnamen mit Leerzeichen in der Originalschrift, das Gegenstands-Aktionsfenster (12 Pixel breiter), die Ergebnisse des Kartenpakets und 11 Status-Porträts, die über das Zustandsfeld hinausragten."
+        ],
+        "upgrade": "Spielstände aus v0.0.11 funktionieren, und die benötigten Discs haben sich nicht geändert. Sichere deine Memory Card, starte die neue Disc von Grund auf und lade den Spielstand von der Karte; Emulator-Savestates gelten nicht versionsübergreifend."
       },
       "it": {
-        "new": [],
+        "new": [
+          "Battaglie online: Hagurumon, nella hall dell’Arena, apre un menu di stanze online. Crea una stanza su una mappa a tua scelta, oppure entra in una con il suo codice digitato su una griglia di tastiera, e combatti dal vivo contro un altro giocatore, ciascuno con il proprio partner. Servono Horizon Play e la stessa versione del gioco da entrambe le parti.",
+          "L’indonesiano è la decima lingua del gioco: scegli INDONESIA in OPTIONS. Anche il sito, la wiki, Horizon Patcher e Horizon Play parlano indonesiano.",
+          "Horizon Play si aggiorna da solo: cerca una nuova versione ogni sei ore, la scarica in background (AUTO UPDATE) e, con UPDATE, crea la nuova versione dal disco che hai già, senza il patcher, su Windows, Mac, Linux e Android.",
+          "Salvataggi rapidi in Horizon Play: otto slot, ciascuno con immagine, data e versione; si carica anche uno slot salvato in un’altra versione.",
+          "Più impostazioni in Horizon Play: GAME SPEED (x1, x2, x4), VOLUME, AUTO PAUSE, AUTO RESOLUTION (riduce la scala dell’immagine durante un rallentamento lungo), una scheda SCREENSHOT e una DIAGNOSTICS. Il menu segue la lingua del gioco, e la battaglia di carte per due giocatori usa una seconda memory card e un secondo controller.",
+          "Schermo panoramico: il campo mostra più della mappa, con un’impostazione ASPECT RATIO (AUTO, 4:3, 16:9, 16:10, 18:9 o 20:9) che vale dal prossimo avvio. La battaglia di carte per due giocatori mantiene tutta la sua arena.",
+          "Il pad touch ha una scheda Edit layout: trascina i comandi dove vuoi, ingrandiscili o riducili, e separa o riunisci i gruppi di pulsanti. Verticale e orizzontale mantengono layout separati.",
+          "Generali del Caos: ChaosGreymon, ChaosSeadramon e ChaosPiedmon arrivano come Mega allevabili, ciascuno con il proprio attacco finale, e dopo il finale attendono come avversari di rivincita. Chaosdramon ha un nuovo attacco finale, Chaos Cannon.",
+          "Colpi critici: un colpo di tecnica su dieci fa la metà in più di danno, al tuo partner come ai nemici (esclusi gli attacchi finali e il danno lieve di una parata), e il suo numero compare in un’esplosione rossa e gialla.",
+          "Knightmon, alla Casa della Guardia, addestra il tuo partner: per 10000 Bits e un’ora impara la tecnica che l’allenamento del cervello gli insegnerebbe dopo. Clockmon porta il tuo partner al prossimo controllo di evoluzione per 1000 Bits, e Phantomon dice quanta vita gli resta."
+        ],
         "changed": [
           "Rosemon ha le mani più grandi e le braccia più corte.",
           "Raidenmon è più grande e ha la coda più corta.",
-          "Raijinmon è più grande, con la testa e i cannoni più grandi e le braccia più lunghe."
+          "Raijinmon è più grande, con la testa e i cannoni più grandi e le braccia più lunghe.",
+          "Molti Digimon hanno nuove dimensioni e proporzioni dopo i riscontri della community: Snimon, Silphymon, Gallantmon, Zanbamon, Dinohyumon, SlashAngemon, Baronmon, Baihumon, Ankylomon, Angewomon, Arukenimon, Devidramon, AeroVeedramon, Lynxmon, Veemon, Garudamon, Suijinmon, Creepymon e SaberLeomon. Garbagemon e Tortomon iniziano con un peso adatto alla loro taglia.",
+          "Imparare tecniche dopo uno scontro è più facile: ogni probabilità di apprendimento è 1,5 volte più alta (al massimo 60%). Piximon, Mamemon e MetalMamemon compaiono nel 10% degli ingressi nella loro schermata invece del 3%, finché non si uniscono.",
+          "Il cibo è stato riequilibrato perché ogni alimento abbia un ruolo chiaro in energia, peso ed effetti; il Deluxe Mushroom ora dà +150 PS e PM e +15 alle altre statistiche. La Gold Acorn si vende a 12000 invece di 8000.",
+          "La rimodellazione di Guardromon è un cambio di forma consentito una volta per vita e solo in una direzione: WaruSeadramon non torna più MegaSeadramon.",
+          "Il Monte Infinito si apre a 50 di prosperità contata solo con i residenti originali, e attende anche che Birdramon, Whamon, Myotismon, Angemon, Monzaemon e Andromon si siano uniti.",
+          "Reclute: Kiwimon aspetta smarrito nella Galleria allagata una volta liberato Myotismon e chiede Moldy Meat; Starmon aspetta sulla riva alta del Lago dell’Occhio del Drago; Hawkmon si unisce dopo Birdramon e le notizie di Shellmon; Mammothmon accetta solo pesce; Mushroomon e Pumpkinmon fanno un regalo ciascuno una volta al giorno di gioco; dopo il finale, Kotemon si allena al cancello della Fortezza degli orchi.",
+          "Il nuovo distretto suona la musica di File City su tutte e nove le schermate, non solo l’ambiente.",
+          "I Digimon selvatici delle miniere, delle gallerie, di Iron Hills, della Seam e di Overdell Pass parlano prima di combattere."
         ],
         "fixed": [
           "Le ali di DemiDevimon non si staccano più, le batte a modo suo (verso il basso e in avanti, e quando vola si sente il battito delle ali), e ha un nuovo saltello quando viene lodato e un nuovo sonno in cui si posa e ripiega le ali.",
@@ -109,15 +258,41 @@
           "DarkTyrannomon resta sui suoi piedi quando è stanco, mangia, viene lodato o sgridato, si allena o dorme, invece di fluttuare sui suoi artigli, e Prominence Beam, Red Inferno e le sue altre tecniche di fuoco non fanno più una picchiata in volo.",
           "MetalTyrannomon pesa 50 dopo la digievoluzione invece di 5.",
           "Armageddemon tiene le zampe a terra quando è felice, triste, sgridato, quando rifiuta o va al bagno, e mentre resta fermo malato, affamato, assonnato, infelice o con bisogno del bagno: solleva al massimo un paio di zampe, non fluttua né si impenna più, e zampe e coda non sprofondano più nel terreno.",
-          "Armageddemon tiene le zampe a terra anche quando mangia, si addormenta, para e si allena in HP: testa e zampe non sprofondano più nel terreno, per dormire si abbassa tra le zampe e nell'allenamento di HP cammina sul posto due zampe alla volta invece di sollevarne quattro."
-        ]
+          "Armageddemon tiene le zampe a terra anche quando mangia, si addormenta, para e si allena in HP: testa e zampe non sprofondano più nel terreno, per dormire si abbassa tra le zampe e nell'allenamento di HP cammina sul posto due zampe alla volta invece di sollevarne quattro.",
+          "Il domatore non diventa più invisibile dopo un’evoluzione; Growlmon non inizia più uno scontro con gli occhi chiusi; le ali di Saberdramon non fanno più lampeggiare pannelli beige; il boss finale e Charm Perfume non sfarfallano più.",
+          "I passi di Thundermon usano il suono breve di passo, come quelli di Agumon; Infermon non affonda più nel pavimento da fermo; MetalSeadramon si sdraia per dormire e le sue tecniche di soffio mostrano il suo soffio; SaberLeomon non alza più la testa un po’ di più a ogni passo.",
+          "Il salvataggio di Leomon a Gear Savanna e l’imboscata di Ogremon nel Grande Canyon partono anche quando arrivi dall’altro lato; lo scontro con Candlemon non si blocca più per il DemiMeramon della grotta; alcuni NiseDrimogemon e ShimaUnimon di Gear Savanna portano di nuovo Counter.",
+          "Stone Yard: tutto l’ultimo gradino della scala porta a File City e le pareti laterali non sono più percorribili. Il piedistallo rialzato di Angemon blocca il pavimento su cui scivola, e Angemon, custode della porta del Caveau, non viene più reclutato di nuovo al ritorno.",
+          "Il messaggio e il jingle di reclutamento di Sukamon arrivano ora dopo che se n’è andato. Il Giromon calmo risponde nella sua stanza, e la guida alle reclute dà le sue vere condizioni per unirsi.",
+          "I testi entrano meglio: nomi di oggetti con spazi nel carattere originale, il riquadro delle azioni oggetto (12 pixel più largo), i risultati del pacchetto di carte e 11 ritratti di Stato che uscivano dal pannello Condizione."
+        ],
+        "upgrade": "I salvataggi della v0.0.11 funzionano e i dischi richiesti non sono cambiati. Fai una copia della memory card, avvia il nuovo disco da zero e carica il salvataggio della card; gli stati salvati dell’emulatore non valgono tra una versione e l’altra."
       },
       "ja": {
-        "new": [],
+        "new": [
+          "オンライン対戦：アリーナのロビーにいるHagurumonがオンラインのルームメニューを開きます。好きなマップでルームを作るか、キーボード画面で入力したコードで参加し、別のプレイヤーとそれぞれのパートナーでリアルタイム対戦できます。Horizon Playと、双方が同じバージョンのゲームであることが必要です。",
+          "インドネシア語がゲーム10番目の言語になりました。OPTIONSでINDONESIAを選んでください。ウェブサイト、wiki、Horizon Patcher、Horizon Playもインドネシア語に対応しています。",
+          "Horizon Playが自動で更新されます。6時間ごとに新しいリリースを確認し、バックグラウンドでダウンロードし（AUTO UPDATE）、UPDATEを選ぶと、パッチャーなしで、すでにお持ちのディスクから新バージョンを作ります。Windows、Mac、Linux、Androidで使えます。",
+          "Horizon Playのクイックセーブ：8つのスロットそれぞれに画像、日付、バージョンが付きます。別のバージョンで保存したスロットも読み込めます。",
+          "Horizon Playの設定が増えました：GAME SPEED（x1、x2、x4）、VOLUME、AUTO PAUSE、AUTO RESOLUTION（長く重い状態が続くと画面の解像度を下げます）、SCREENSHOTカードとDIAGNOSTICSカード。メニューはゲームの言語に合わせて表示され、2人用カードバトルでは2枚目のメモリーカードと2つ目のコントローラーを使います。",
+          "ワイド画面：フィールドでマップをより広く表示します。ASPECT RATIO設定（AUTO、4:3、16:9、16:10、18:9、20:9）は次の起動から有効になります。2人用カードバトルもアリーナ全体が見えるままです。",
+          "タッチパッドにEdit layoutカードが加わりました。コントローラーの好きな場所への移動、拡大縮小、ボタングループの分割と結合ができます。縦向きと横向きのレイアウトは別々に保存されます。",
+          "カオスジェネラル：ChaosGreymon、ChaosSeadramon、ChaosPiedmonが育成できるMegaとして加わり、それぞれ専用の必殺技を持ち、エンディング後にはリベンジの相手として待っています。Chaosdramonには新しい必殺技Chaos Cannonがあります。",
+          "クリティカルヒット：技の命中10回に1回は1.5倍のダメージを与えます。パートナーにも敵にも同じように働きます（必殺技とガードのかすりダメージは除く）。数字は赤と黄色の爆発で表示されます。",
+          "衛兵所のKnightmonがパートナーを特訓します。10000ビットと1時間で、次に頭脳トレーニングで覚えるはずの技を習得します。Clockmonは1000ビットでパートナーを次の進化チェックまで進め、Phantomonは残りの寿命を教えてくれます。"
+        ],
         "changed": [
           "ローズモンの手が大きくなり、腕が短くなりました。",
           "ライデンモンが大きくなり、尾が短くなりました。",
-          "ライジンモンが大きくなり、頭と大砲が大きく、腕が長くなりました。"
+          "ライジンモンが大きくなり、頭と大砲が大きく、腕が長くなりました。",
+          "コミュニティの意見を受けて、多くのデジモンのサイズとプロポーションが変わりました：Snimon、Silphymon、Gallantmon、Zanbamon、Dinohyumon、SlashAngemon、Baronmon、Baihumon、Ankylomon、Angewomon、Arukenimon、Devidramon、AeroVeedramon、Lynxmon、Veemon、Garudamon、Suijinmon、Creepymon、SaberLeomon。GarbagemonとTortomonは体格に合った体重で始まります。",
+          "戦闘後の技の習得が楽になりました。すべての習得率が1.5倍になります（上限60%）。Piximon、Mamemon、MetalMamemonは、仲間になるまで、その画面に入るたびの出現率が3%から10%に上がります。",
+          "食べ物のバランスを見直し、どの食べ物もエネルギー、体重、効果の役割がはっきりしました。Deluxe MushroomはHPとMPが+150、ほかの能力が+15になります。Gold Acornの売値は8000から12000になります。",
+          "Guardromonの改造は、一生に一度だけ許される姿の変化で、一方通行になりました。WaruSeadramonがMegaSeadramonに戻ることはありません。",
+          "インフィニティ山は、元からの住人だけで数えた繁栄度が50になると開き、さらにBirdramon、Whamon、Myotismon、Angemon、Monzaemon、Andromonが仲間になっていることも必要です。",
+          "仲間：Kiwimonは、Myotismonが解放されたあと水没したギャラリーで迷っていて、Moldy Meatを欲しがります。StarmonはDragon Eye湖の上の岸で待っています。HawkmonはBirdramonとShellmonの知らせのあとに仲間になります。Mammothmonは魚だけを受け取ります。MushroomonとPumpkinmonはそれぞれゲーム内で1日に1回プレゼントをくれます。エンディング後、Kotemonはオーガトリデの門で修行します。",
+          "新しい地区では、9つの画面すべてでFile Cityの音楽が流れます（以前は環境音だけでした）。",
+          "鉱山、ギャラリー、Iron Hills、Seam、Overdell Passの野生デジモンは、戦う前に話しかけてきます。"
         ],
         "fixed": [
           "ピコデビモンの翼がばらばらに離れなくなり、自分らしく下へ前へと羽ばたく（飛ぶときに羽ばたきの音が鳴る）ようになりました。ほめたときの新しいジャンプと、地面に降りて翼をたたむ新しい眠りも加わりました。",
@@ -127,15 +302,41 @@
           "DarkTyrannomon は疲れたとき、食事、ほめられたとき、しかられたとき、トレーニング、睡眠のときに、ツメの上に浮かずに自分の足で立つようになりました。Prominence Beam、Red Inferno などの炎の技で空中ダイブをしなくなりました。",
           "MetalTyrannomon に進化したあとの体重が 5 ではなく 50 になりました。",
           "Armageddemon は喜ぶとき、悲しむとき、叱られたとき、拒むとき、トイレのとき、そして病気・空腹・眠い・不機嫌・トイレに行きたいときの待機中も足を地面につけたままになりました。上げる足は多くても一対で、宙に浮いたり立ち上がったりせず、足やしっぽが地面にめり込まなくなりました。",
-          "Armageddemon は食事、眠りにつくとき、ガード、HP トレーニングでも足を地面につけたままになりました。頭や足が地面にめり込まず、眠るときは足の間に低く伏せ、HP トレーニングでは足を4本上げるのではなく2本ずつ足踏みします。"
-        ]
+          "Armageddemon は食事、眠りにつくとき、ガード、HP トレーニングでも足を地面につけたままになりました。頭や足が地面にめり込まず、眠るときは足の間に低く伏せ、HP トレーニングでは足を4本上げるのではなく2本ずつ足踏みします。",
+          "進化のあとにテイマーが見えなくなる問題、Growlmonが目を閉じたまま戦闘を始める問題、Saberdramonの翼に薄茶色のパネルが一瞬映る問題を修正しました。最終ボスとCharm Perfumeのちらつきも直しました。",
+          "Thundermonの足音はAgumonと同じ短い足音になりました。Infermonは待機中に床に沈まなくなりました。MetalSeadramonは寝るときに横になり、息の技では息のアニメーションが再生されます。SaberLeomonは一歩ごとに頭が少しずつ上がることがなくなりました。",
+          "Gear SavannaでのLeomonの救出と、Great CanyonでのOgremonの待ち伏せは、反対側から来た場合にも始まります。Candlemonの戦闘は洞窟のDemiMeramonのせいで止まらなくなりました。Gear SavannaのNiseDrimogemonとShimaUnimonの一部がCounterを再び持つようになりました。",
+          "Stone Yard：階段の最上段の全幅からFile Cityへ出られるようになり、階段の側面の壁は歩けなくなりました。持ち上がったAngemonの台座は、滑り込む先の床をふさぎます。金庫室の扉を守るAngemonは、戻る途中で二度仲間になることがなくなりました。",
+          "Sukamonの仲間入りのメッセージとジングルは、彼が去ったあとに出るようになりました。穏やかなGiromonは自分の部屋で返事をし、仲間ガイドには本当の加入条件が載ります。",
+          "文字がよりきれいに収まります：元のフォントでスペースを含むアイテム名、アイテムの操作ボックス（12ピクセル広く）、カードパックの結果、コンディションパネルにはみ出していたステータスの肖像画11枚。"
+        ],
+        "upgrade": "v0.0.11のセーブデータはそのまま使え、必要なディスクも変わっていません。メモリーカードをバックアップし、新しいディスクを最初から起動して、メモリーカードのセーブを読み込んでください。エミュレーターのステートセーブはバージョンをまたいで使えません。"
       },
       "ca": {
-        "new": [],
+        "new": [
+          "Combats en línia: Hagurumon, al vestíbul de l’Arena, obre un menú de sales en línia. Crea una sala en un mapa que triïs, o uneix-te a una amb el seu codi escrit en una quadrícula de teclat, i lluita un combat en directe contra un altre jugador, cadascú amb el seu propi company. Cal Horizon Play i la mateixa versió del joc a banda i banda.",
+          "L’indonesi és el desè idioma del joc: tria INDONESIA a OPTIONS. El web, la wiki, Horizon Patcher i Horizon Play també estan en indonesi.",
+          "Horizon Play s’actualitza sol: cerca una versió nova cada sis hores, la baixa en segon pla (AUTO UPDATE) i, amb UPDATE, crea la versió nova a partir del disc que ja tens, sense el patcher, a Windows, Mac, Linux i Android.",
+          "Desat ràpid a Horizon Play: vuit ranures, cadascuna amb imatge, data i versió; també es carrega una ranura desada en una altra versió.",
+          "Més ajustos a Horizon Play: GAME SPEED (x1, x2, x4), VOLUME, AUTO PAUSE, AUTO RESOLUTION (baixa l’escala de la imatge durant una alentida llarga), una targeta SCREENSHOT i una altra DIAGNOSTICS. El menú segueix l’idioma del joc, i el combat de cartes per a dos jugadors fa servir una segona targeta de memòria i un segon comandament.",
+          "Pantalla panoràmica: el camp mostra més del mapa, amb un ajust ASPECT RATIO (AUTO, 4:3, 16:9, 16:10, 18:9 o 20:9) que s’aplica des de la propera engegada. El combat de cartes per a dos jugadors conserva tota la seva arena.",
+          "El comandament tàctil té una targeta Edit layout: arrossega els controls on vulguis, fes-los més grans o més petits, i separa o uneix els grups de botons. Vertical i horitzontal guarden disposicions separades.",
+          "Generals del Caos: ChaosGreymon, ChaosSeadramon i ChaosPiedmon s’hi afegeixen com a Megas que es poden criar, cadascun amb el seu propi atac final, i esperen després del final com a rivals de revenja. Chaosdramon té un nou atac final, Chaos Cannon.",
+          "Cops crítics: un de cada deu cops de tècnica fa la meitat més de mal, tant al teu company com als enemics (llevat dels atacs finals i del mal lleu d’un bloqueig), i el seu número apareix en una explosió vermella i groga.",
+          "Knightmon, a la Casa de la Guàrdia, entrena el teu company: per 10000 Bits i una hora aprèn la tècnica que l’entrenament de cervell li ensenyaria després. Clockmon fa avançar el teu company fins a la propera comprovació d’evolució per 1000 Bits, i Phantomon diu quanta vida li queda."
+        ],
         "changed": [
           "Rosemon té les mans més grans i els braços més curts.",
           "Raidenmon és més gran i té la cua més curta.",
-          "Raijinmon és més gran, amb el cap i els canons més grans i els braços més llargs."
+          "Raijinmon és més gran, amb el cap i els canons més grans i els braços més llargs.",
+          "Molts Digimon tenen mides i proporcions noves després dels comentaris de la comunitat: Snimon, Silphymon, Gallantmon, Zanbamon, Dinohyumon, SlashAngemon, Baronmon, Baihumon, Ankylomon, Angewomon, Arukenimon, Devidramon, AeroVeedramon, Lynxmon, Veemon, Garudamon, Suijinmon, Creepymon i SaberLeomon. Garbagemon i Tortomon comencen amb un pes adequat a la seva mida.",
+          "Aprendre tècniques després d’un combat és més fàcil: cada probabilitat d’aprenentatge és 1,5 vegades més alta (com a màxim 60 %). Piximon, Mamemon i MetalMamemon apareixen en el 10 % de les entrades a la seva pantalla en lloc del 3 %, fins que s’hi uneixen.",
+          "S’ha reequilibrat el menjar perquè cada aliment tingui una funció clara en energia, pes i efectes; el Deluxe Mushroom ara dona +150 de PS i PM i +15 a la resta d’estadístiques. La Gold Acorn es ven per 12000 en lloc de 8000.",
+          "La remodelació de Guardromon és un canvi de forma permès un cop per vida i en un sol sentit: WaruSeadramon ja no torna a ser MegaSeadramon.",
+          "El Mont Infinit s’obre amb 50 de prosperitat comptada només amb els residents originals, i també espera que s’hi hagin unit Birdramon, Whamon, Myotismon, Angemon, Monzaemon i Andromon.",
+          "Reclutes: Kiwimon espera perdut a la Galeria inundada quan Myotismon és alliberat i demana Moldy Meat; Starmon espera a la riba alta del Llac de l’Ull del Drac; Hawkmon s’hi uneix després de Birdramon i de les notícies de Shellmon; Mammothmon només accepta peix; Mushroomon i Pumpkinmon donen cadascun un regal un cop per dia de joc; després del final, Kotemon entrena a la porta de la Fortalesa dels ogres.",
+          "El nou districte sona amb la música de File City a les seves nou pantalles, no només amb l’ambient.",
+          "Els Digimon salvatges de les mines, les galeries, Iron Hills, la Seam i Overdell Pass parlen abans de lluitar."
         ],
         "fixed": [
           "Les ales de DemiDevimon ja no se separen, aleteja a la seva manera (cap avall i endavant, i se sent el seu aleteig quan vola), i té un nou saltet quan el feliciten i un nou son en què es posa a terra i plega les ales.",
@@ -145,15 +346,41 @@
           "DarkTyrannomon es recolza sobre els peus quan està cansat, menja, el feliciteu, el renyeu, entrena o dorm, en lloc de surar sobre les urpes, i Prominence Beam, Red Inferno i les altres tècniques de foc ja no fan una picada en vol.",
           "MetalTyrannomon pesa 50 en lloc de 5 després de digievolucionar.",
           "Armageddemon manté les potes a terra quan està content, trist, el renyes, es nega o va al lavabo, i mentre espera malalt, afamat, amb son, trist o amb ganes d'anar al lavabo: aixeca com a molt un parell de potes, ja no sura ni s'encabrita, i les potes i la cua ja no s'enfonsen a terra.",
-          "Armageddemon també manté les potes a terra quan menja, s'adorm, bloqueja i entrena HP: el cap i les potes ja no s'enfonsen a terra, s'ajeu baix entre les potes per dormir i a l'entrenament d'HP trepitja al lloc de dues en dues potes en lloc d'aixecar-ne quatre."
-        ]
+          "Armageddemon també manté les potes a terra quan menja, s'adorm, bloqueja i entrena HP: el cap i les potes ja no s'enfonsen a terra, s'ajeu baix entre les potes per dormir i a l'entrenament d'HP trepitja al lloc de dues en dues potes en lloc d'aixecar-ne quatre.",
+          "El domador ja no es torna invisible després d’una evolució; Growlmon ja no comença un combat amb els ulls tancats; les ales de Saberdramon ja no fan llampegar panells beix; el cap final i Charm Perfume ja no parpellegen.",
+          "Els passos de Thundermon fan servir el so curt de pas, com els d’Agumon; Infermon ja no s’enfonsa al terra en repòs; MetalSeadramon s’estira per dormir i les seves tècniques d’alè reprodueixen el seu alè; SaberLeomon ja no aixeca el cap una mica més a cada gambada.",
+          "El rescat de Leomon a Gear Savanna i l’emboscada d’Ogremon al Gran Canyó també comencen quan hi arribes per l’altre costat; el combat de Candlemon ja no s’encalla pel DemiMeramon de la cova; alguns NiseDrimogemon i ShimaUnimon de Gear Savanna tornen a portar Counter.",
+          "Stone Yard: tot l’últim esglaó de l’escala porta a File City i les parets laterals ja no es poden trepitjar. El pedestal elevat d’Angemon bloqueja el terra sobre el qual llisca, i Angemon, que guarda la porta de la Cambra, ja no es recluta una altra vegada en tornar.",
+          "El missatge i la musiqueta de reclutament de Sukamon arriben ara després que se n’hagi anat. El Giromon tranquil respon a la seva sala, i la guia de reclutes dona les seves condicions reals per unir-s’hi.",
+          "Els textos hi caben millor: noms d’objectes amb espais a la lletra original, el quadre d’accions d’objecte (12 píxels més ample), els resultats del sobre de cartes i 11 retrats d’Estat que sobresortien del quadre de Condició."
+        ],
+        "upgrade": "Les partides desades de la v0.0.11 funcionen i els discos necessaris no canvien. Fes una còpia de la targeta de memòria, arrenca el disc nou des de zero i carrega la partida de la targeta; els estats de l’emulador no són compatibles entre versions."
       },
       "zh-hans": {
-        "new": [],
+        "new": [
+          "在线对战：竞技场大厅里的Hagurumon会打开在线房间菜单。在你选择的地图上创建房间，或用键盘网格输入房间代码加入，与另一名玩家各带自己的搭档进行实时对战。需要Horizon Play，且双方游戏版本相同。",
+          "印度尼西亚语成为游戏的第十种语言：在OPTIONS中选择INDONESIA。网站、维基、Horizon Patcher和Horizon Play也支持印度尼西亚语。",
+          "Horizon Play可以自我更新：每六小时检查一次新版本，在后台下载（AUTO UPDATE），并通过UPDATE用你已有的光盘制作新版本，无需补丁器，支持Windows、Mac、Linux和Android。",
+          "Horizon Play的快速存档：八个存档位，每个都有截图、日期和版本；在其他版本中保存的存档位也能读取。",
+          "Horizon Play新增更多设置：GAME SPEED（x1、x2、x4）、VOLUME、AUTO PAUSE、AUTO RESOLUTION（长时间卡顿时降低画面比例）、SCREENSHOT卡片和DIAGNOSTICS卡片。菜单跟随游戏语言，双人卡片对战使用第二张记忆卡和第二个手柄。",
+          "宽屏：场景显示更多地图，并新增ASPECT RATIO设置（AUTO、4:3、16:9、16:10、18:9或20:9），下次启动时生效。双人卡片对战仍显示整个竞技场。",
+          "触控板新增Edit layout卡片：可将控件拖到任何位置、放大或缩小，并拆分或合并按键组。竖屏和横屏分别保存布局。",
+          "混沌将军：ChaosGreymon、ChaosSeadramon和ChaosPiedmon作为可以培养的Mega加入，各有自己的必杀技，通关后会作为复战对手等候。Chaosdramon有了新的必杀技Chaos Cannon。",
+          "暴击：每十次技能命中会有一次造成1.5倍伤害，对你的搭档和敌人一视同仁（必杀技和格挡的擦伤除外），伤害数字以红黄色爆裂样式显示。",
+          "警卫所的Knightmon会特训你的搭档：花10000 Bits和一小时，搭档就能学会脑力训练接下来会教的技能。Clockmon花1000 Bits把搭档推进到下一次进化检查，Phantomon会告诉你搭档还剩多少寿命。"
+        ],
         "changed": [
           "玫瑰兽的手变大了，手臂变短了。",
           "雷电兽变大了，尾巴变短了。",
-          "雷神兽变大了，头和炮变大，手臂变长。"
+          "雷神兽变大了，头和炮变大，手臂变长。",
+          "根据社区反馈，许多数码宝贝有了新的体型和比例：Snimon、Silphymon、Gallantmon、Zanbamon、Dinohyumon、SlashAngemon、Baronmon、Baihumon、Ankylomon、Angewomon、Arukenimon、Devidramon、AeroVeedramon、Lynxmon、Veemon、Garudamon、Suijinmon、Creepymon和SaberLeomon。Garbagemon和Tortomon的初始体重与体型相符。",
+          "战斗后学习技能更容易：所有学习概率提高到1.5倍（最高60%）。Piximon、Mamemon和MetalMamemon在加入前，进入其所在画面时的出现概率从3%提高到10%。",
+          "重新平衡了食物，让每种食物在能量、体重和效果上都有明确的作用；Deluxe Mushroom现在提供+150 HP和MP，以及其他属性+15。Gold Acorn的售价从8000提高到12000。",
+          "Guardromon的改造是每个生命周期只允许一次的形态变化，并且只能单向：WaruSeadramon不再变回MegaSeadramon。",
+          "无限山在仅按原有居民计算的繁荣度达到50时开启，并且还要等Birdramon、Whamon、Myotismon、Angemon、Monzaemon和Andromon加入。",
+          "招募：Myotismon获救后，Kiwimon迷失在被淹没的画廊里，并索要Moldy Meat；Starmon等在龙眼湖的高处湖岸；Hawkmon在Birdramon和Shellmon的消息之后加入；Mammothmon只收鱼；Mushroomon和Pumpkinmon各自每个游戏日送一次礼物；通关后，Kotemon在恶鬼要塞的大门前训练。",
+          "新街区的九个画面都会播放File City的音乐，而不只是环境音。",
+          "矿山、画廊、Iron Hills、Seam和Overdell Pass的野生数码宝贝会在战斗前先说话。"
         ],
         "fixed": [
           "小恶魔兽的翅膀不再断开，并以自己的方式向下向前振翅（飞行时会发出振翅声）；被表扬时有新的跳跃动作，睡觉时会落到地上并收起翅膀。",
@@ -163,15 +390,41 @@
           "DarkTyrannomon在疲惫、进食、被表扬、被训斥、训练或睡觉时会用双脚站稳，不再悬浮在爪子上；Prominence Beam、Red Inferno等火焰技能也不再播放飞行俯冲动作。",
           "MetalTyrannomon进化后的体重为50，而不是5。",
           "Armageddemon 在高兴、难过、被责备、拒绝或上厕所时，以及生病、饥饿、困倦、不开心或想上厕所而待着时，脚都会留在地面上：最多只抬起一对腿，不再悬空或直立起来，腿和尾巴也不再陷进地面。",
-          "Armageddemon 在进食、入睡、格挡和 HP 训练时也会把脚留在地面上：头和腿不再陷进地面，睡觉时低伏在腿间，HP 训练时每次两条腿原地踏步，而不是同时抬起四条。"
-        ]
+          "Armageddemon 在进食、入睡、格挡和 HP 训练时也会把脚留在地面上：头和腿不再陷进地面，睡觉时低伏在腿间，HP 训练时每次两条腿原地踏步，而不是同时抬起四条。",
+          "进化后驯兽师不再隐形；Growlmon不再闭着眼睛开始战斗；Saberdramon的翅膀不再闪现米色面板；最终Boss和Charm Perfume不再闪烁。",
+          "Thundermon的脚步声改用与Agumon相同的短脚步声；Infermon待机时不再陷进地面；MetalSeadramon睡觉时会趴下，吐息类技能会播放它的吐息动作；SaberLeomon不再每走一步头就多抬高一点。",
+          "Gear Savanna的Leomon营救和Great Canyon的Ogremon伏击，从另一侧过来时也会触发；Candlemon的战斗不再因洞穴里的DemiMeramon而卡住；Gear Savanna里部分NiseDrimogemon和ShimaUnimon重新带有Counter。",
+          "Stone Yard：楼梯最上一级的整个宽度都通向File City，楼梯两侧的墙不再可以行走。升起的Angemon基座会挡住它滑向的地面，守着金库门的Angemon在返回途中不会再被招募一次。",
+          "Sukamon的招募消息和提示音现在在他离开之后才出现。平静的Giromon会在自己的房间回应，招募指南也写出了它真正的加入条件。",
+          "文字排版更合适：原版字体中带空格的道具名称、道具操作框（加宽12像素）、卡包结果，以及11张超出状态面板的状态肖像。"
+        ],
+        "upgrade": "v0.0.11的存档可以继续使用，所需光盘没有变化。请先备份记忆卡，重新启动新光盘，再读取记忆卡存档；模拟器的即时存档不能跨版本使用。"
       },
       "id": {
-        "new": [],
+        "new": [
+          "Pertarungan online: Hagurumon di lobi Arena membuka menu ruang online. Buat ruang di peta pilihanmu, atau gabung ke ruang dengan kodenya yang diketik di kisi keyboard, lalu bertarung langsung melawan pemain lain, masing-masing dengan partnernya sendiri. Dibutuhkan Horizon Play dan versi game yang sama di kedua sisi.",
+          "Bahasa Indonesia kini menjadi bahasa kesepuluh di game: pilih INDONESIA di OPTIONS. Situs web, wiki, Horizon Patcher, dan Horizon Play juga tersedia dalam bahasa Indonesia.",
+          "Horizon Play memperbarui dirinya sendiri: ia memeriksa rilis baru setiap enam jam, mengunduhnya di latar belakang (AUTO UPDATE), dan dengan UPDATE membuat versi baru dari disc yang sudah kamu punya, tanpa patcher, di Windows, Mac, Linux, dan Android.",
+          "Simpan cepat di Horizon Play: delapan slot, masing-masing dengan gambar, tanggal, dan versi; slot yang disimpan di versi lain juga bisa dimuat.",
+          "Lebih banyak pengaturan di Horizon Play: GAME SPEED (x1, x2, x4), VOLUME, AUTO PAUSE, AUTO RESOLUTION (menurunkan skala gambar saat perlambatan panjang), kartu SCREENSHOT, dan kartu DIAGNOSTICS. Menu mengikuti bahasa game, dan pertarungan kartu dua pemain memakai memory card kedua dan kontroler kedua.",
+          "Layar lebar: lapangan menampilkan lebih banyak peta, dengan pengaturan ASPECT RATIO (AUTO, 4:3, 16:9, 16:10, 18:9, atau 20:9) yang berlaku mulai peluncuran berikutnya. Pertarungan kartu dua pemain tetap menampilkan seluruh arenanya.",
+          "Touch pad punya kartu Edit layout: seret kontrol ke mana saja, perbesar atau perkecil, dan pisahkan atau gabungkan kelompok tombol. Potret dan lanskap menyimpan tata letak yang terpisah.",
+          "Jenderal Chaos: ChaosGreymon, ChaosSeadramon, dan ChaosPiedmon bergabung sebagai Mega yang bisa dibesarkan, masing-masing dengan finisher sendiri, dan menunggu setelah tamat sebagai lawan tanding ulang. Chaosdramon punya finisher baru, Chaos Cannon.",
+          "Serangan kritis: satu dari sepuluh pukulan teknik memberi kerusakan satu setengah kali lipat, untuk partnermu maupun musuh (kecuali finisher dan kerusakan ringan dari blok), dan angkanya muncul dalam ledakan merah dan kuning.",
+          "Knightmon di Rumah Jaga melatih partnermu: dengan 10000 Bit dan satu jam, partner mempelajari teknik yang berikutnya diajarkan latihan otak. Clockmon memajukan partnermu ke pemeriksaan evolusi berikutnya seharga 1000 Bit, dan Phantomon memberi tahu sisa umurnya."
+        ],
         "changed": [
           "Tangan Rosemon jadi lebih besar dan lengannya lebih pendek.",
           "Raidenmon jadi lebih besar dan ekornya lebih pendek.",
-          "Raijinmon jadi lebih besar, dengan kepala dan meriam yang lebih besar serta lengan yang lebih panjang."
+          "Raijinmon jadi lebih besar, dengan kepala dan meriam yang lebih besar serta lengan yang lebih panjang.",
+          "Banyak Digimon punya ukuran dan proporsi baru setelah masukan komunitas: Snimon, Silphymon, Gallantmon, Zanbamon, Dinohyumon, SlashAngemon, Baronmon, Baihumon, Ankylomon, Angewomon, Arukenimon, Devidramon, AeroVeedramon, Lynxmon, Veemon, Garudamon, Suijinmon, Creepymon, dan SaberLeomon. Garbagemon dan Tortomon mulai dengan bobot yang sesuai ukurannya.",
+          "Mempelajari teknik setelah pertarungan jadi lebih mudah: setiap peluang belajar menjadi 1,5 kali lipat (maksimal 60%). Piximon, Mamemon, dan MetalMamemon muncul di 10% kunjungan ke layar mereka, bukan 3%, sampai mereka bergabung.",
+          "Makanan diseimbangkan ulang agar tiap makanan punya peran yang jelas dalam energi, bobot, dan efek; Deluxe Mushroom kini memberi +150 HP dan MP serta +15 untuk stat lainnya. Gold Acorn dijual seharga 12000, bukan 8000.",
+          "Perombakan Guardromon adalah perubahan wujud yang hanya boleh sekali seumur hidup dan hanya satu arah: WaruSeadramon tidak lagi kembali menjadi MegaSeadramon.",
+          "Gunung Infinity terbuka pada kemakmuran 50 yang dihitung dari penduduk asli saja, dan juga menunggu Birdramon, Whamon, Myotismon, Angemon, Monzaemon, dan Andromon bergabung.",
+          "Rekrutan: Kiwimon menunggu tersesat di Galeri Banjir setelah Myotismon dibebaskan dan meminta Moldy Meat; Starmon menunggu di tepi atas Danau Mata Naga; Hawkmon bergabung setelah Birdramon dan kabar dari Shellmon; Mammothmon hanya menerima ikan; Mushroomon dan Pumpkinmon masing-masing memberi hadiah sekali per hari game; setelah tamat, Kotemon berlatih di gerbang Benteng Ogre.",
+          "Distrik baru memutar musik File City di kesembilan layarnya, tidak hanya suasananya.",
+          "Digimon liar di tambang, galeri, Iron Hills, Seam, dan Overdell Pass berbicara sebelum bertarung."
         ],
         "fixed": [
           "Sayap DemiDevimon tidak lagi terlepas, dia mengepakkannya dengan gayanya sendiri (ke bawah dan ke depan, dengan suara kepakan sayap saat terbang), dan dia punya lompatan pujian baru serta tidur baru: dia mendarat lalu melipat sayapnya.",
@@ -181,8 +434,15 @@
           "DarkTyrannomon berdiri di atas kakinya saat lelah, makan, dipuji, dimarahi, berlatih atau tidur, tidak lagi melayang di atas cakarnya, dan Sinar Prominen, Inferno Merah serta jurus api lainnya tidak lagi memainkan penyelaman terbang.",
           "MetalTyrannomon beratnya 50 setelah Digivolusi, bukan 5.",
           "Armageddemon tetap menapak tanah saat senang, sedih, dimarahi, menolak atau memakai toilet, dan saat berdiri sakit, lapar, mengantuk, murung atau butuh toilet: dia mengangkat paling banyak satu pasang kaki, tidak lagi melayang atau berdiri tegak, dan kaki serta ekornya tidak lagi tenggelam ke lantai.",
-          "Armageddemon juga tetap menapak tanah saat makan, tertidur, bertahan dan berlatih HP: kepala dan kakinya tidak lagi tenggelam ke lantai, dia berbaring rendah di antara kakinya untuk tidur, dan dalam latihan HP dia melangkah di tempat dua kaki sekaligus, bukan mengangkat empat."
-        ]
+          "Armageddemon juga tetap menapak tanah saat makan, tertidur, bertahan dan berlatih HP: kepala dan kakinya tidak lagi tenggelam ke lantai, dia berbaring rendah di antara kakinya untuk tidur, dan dalam latihan HP dia melangkah di tempat dua kaki sekaligus, bukan mengangkat empat.",
+          "Tamer tidak lagi menjadi tak terlihat setelah evolusi; Growlmon tidak lagi memulai pertarungan dengan mata tertutup; sayap Saberdramon tidak lagi mengedipkan panel cokelat muda; bos terakhir dan Charm Perfume tidak lagi berkedip.",
+          "Langkah Thundermon memakai suara langkah pendek seperti Agumon; Infermon tidak lagi tenggelam ke lantai saat diam; MetalSeadramon berbaring untuk tidur dan teknik napasnya memutar animasi napasnya; SaberLeomon tidak lagi mengangkat kepalanya sedikit lebih tinggi di setiap langkah.",
+          "Penyelamatan Leomon di Gear Savanna dan penyergapan Ogremon di Great Canyon juga dimulai saat kamu datang dari sisi lain; pertarungan Candlemon tidak lagi macet karena DemiMeramon di gua; sebagian NiseDrimogemon dan ShimaUnimon di Gear Savanna kembali membawa Counter.",
+          "Stone Yard: seluruh anak tangga teratas menuju File City dan dinding samping tangga tidak lagi bisa dilewati. Alas Angemon yang terangkat menghalangi lantai tempatnya meluncur, dan Angemon yang menjaga pintu Brankas tidak lagi direkrut lagi saat kembali.",
+          "Pesan dan jingle rekrut Sukamon kini muncul setelah dia pergi. Giromon yang tenang menjawab di ruangannya, dan panduan rekrut memuat syarat bergabungnya yang sebenarnya.",
+          "Teks lebih pas: nama item dengan spasi di font asli, kotak aksi item (lebih lebar 12 piksel), hasil paket kartu, dan 11 potret Status yang meluap ke panel Kondisi."
+        ],
+        "upgrade": "Save dari v0.0.11 tetap berfungsi, dan disc yang dibutuhkan tidak berubah. Cadangkan memory card-mu, boot disc baru dari awal, lalu muat save memory card; save state emulator tidak bisa dipakai lintas versi."
       }
     },
     {
