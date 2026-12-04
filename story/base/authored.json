@@ -338,8 +338,8 @@
     },
     "zones/gear-savanna/s073-76/script.py": {
       "original_sha256": "8e8340b2b2685ea4e3e366469b453c9b8caf7c605c885f41cbae769325aa1199",
-      "reason": "Daily ground finds: ordinary food and utility floor 8%, single-stat food 3%; preserve permanent reward exceptions and Amida companion odds",
-      "authored_sha256": "7b6c6a0317a73d2180de125e432632d884fcdb32693bfb157e1c735dd24aa814"
+      "reason": "Daily ground finds: ordinary food and utility floor 8%, single-stat food 3%; preserve permanent reward exceptions and Amida companion odds; Leomon's rescue also plays for a tamer arriving from the north, mirrored (the chase comes from the south)",
+      "authored_sha256": "9fcd3cad0c2d277a397337f6b7bf55c29658e9c5768c571be23f6750eb0fad7f"
     },
     "zones/geko-swamp/s133-138/script.py": {
       "original_sha256": "5d1c5bcdfb51054d3688adb55cc740a02f292d1488eb2db8926e2050eca8a2e7",
