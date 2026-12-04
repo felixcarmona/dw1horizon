@@ -380,7 +380,7 @@ the `%d`/`%s` fields agree, that every character is in the font and `lang_glyphs
 program) the choice order, the locale names and the memory card parsing (`horizon-play --lang-selftest`).
 ## Online
 
-Online battles (in development: docs/handoff/online-battles-plan.md; the server is `server/online/`). Horizon Play has
+Online battles (design: docs/handoff/online-battles-plan.md; the server is `server/online/`, deployed with `server/online/DEPLOY.md`). Horizon Play has
 no room screens of its own: rooms are made, joined and started from the game's own menu (the online NPC in the Arena
 lobby of File City). The player only carries the network and picks the fight sent on start. Off unless the player is
 given a server: `--online wss://HOST/ws` or `online=wss://HOST/ws` in `options.txt` (`online=default`: the server the
