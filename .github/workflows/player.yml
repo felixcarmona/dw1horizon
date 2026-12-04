@@ -69,6 +69,10 @@ jobs:
           print(f'{lit}% of the screen is drawn')
           sys.exit(0 if lit >= 5 else 1)
           PY
+      - name: Menu (back from SETTINGS leads to the main menu)
+        run: |
+          LIBGL_ALWAYS_SOFTWARE=1 SDL_AUDIODRIVER=dummy xvfb-run -a -s '-screen 0 1280x960x24' \
+            python3 tools/player/test_menu_back.py "Horizon Play/horizon-play"
       - name: Languages (every text in ten languages, every character in the font, the menu drawn in each)
         run: |
           python3 tools/player/test_lang.py "Horizon Play/horizon-play"
