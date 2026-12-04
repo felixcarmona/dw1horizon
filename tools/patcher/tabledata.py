@@ -105,6 +105,8 @@ def authored_recipe(obj, data, tool_root=None, words=()):
                                     ('STD_SPECIAL_ICON_UVS', 'src/std/std_main.c'))
             and len(data) == 24):
         choices = [('battle_element_icons', [])]
+    elif name == 'MOVE_LEARN_CHANCES' and obj['source'] == 'src/main/item.c' and len(data) % 3 == 0:
+        choices = [('move_learn_chances', [len(data) // 3])]
     elif name == 'TOURNAMENT_SCHEDULE' and obj['source'] == 'src/main/script_common.c' and len(data) == 180:
         choices = [('tournament_schedule', [])]
     elif (name == 'TRN_D_8008F14C' and obj['source'] == 'src/trn/trn_reward.c'
