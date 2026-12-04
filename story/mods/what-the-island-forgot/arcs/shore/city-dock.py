@@ -8,8 +8,10 @@
 # keeps the ferry closed ten days. Save both day and year so a delayed first visit cannot alias a later year.
 # The waits come before the old shore's offer: they end the step while Whamon is away.
 from dw import *
+from dw.text import text
 from dw.base.file_city_168 import city_168, whamon
 from ...state import seadramon_chased, seadramon_let_go, whamon_left_day, whamon_left_year, whamon_hurt
+t55 = text.s162.sec55
 shore_told = flag()
 city_docks = screen(168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179)
 # Unsaved screen-local scratch, shared with the hunters' witnesses on other screens.
@@ -129,8 +131,27 @@ def to_the_shore_again():
     partner.arrived()
     tamer.turn(2128)
     partner.turn(2128)
-    if whamon.ask(yes="To the old shore", no="Somewhere else"):
-        warp(309, entry=0)
+    # One menu, like Birdramon's: the ferry's own three destinations and the old shore after them.
+    if not whamon_ferry_explained:
+        whamon_ferry_explained.set()
+        whamon.say(t55.u0)
+    whamon.say(t55.u1)
+    match narrator.choose(a=t55.m0.o0, b=t55.m0.o1, c="To the old shore", d=t55.m0.o2):
+        case "a":
+            warp(Screen.factorial_town_152, entry=1)
+        case "b":
+            warp(Screen.secret_beach_cave_142, entry=2, then=61)
+        case "c":
+            warp(309, entry=0)
+        case "d" | _:
+            pass
+    partner.run(1184, 316, wait=False)
+    wait(500)
+    tamer.run(1556, 348)
+    partner.arrived()
+    camera.on(tamer, speed=10)
+    camera.arrived()
+    dws("return;")                # the game's own three-option menu must not open again
 
 def away():
     tamer.say("Whamon's still out at sea, chasing WaruSeadramon. No ferry for now.")
