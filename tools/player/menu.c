@@ -293,7 +293,8 @@ void menu_back(void) {
   switch (screen) {
   case S_MAIN: case S_UPDATE: close_menu(); break;
   case S_UPDATING: want_cancel = true; break;
-  case S_CARD: go_focus(S_MAIN, screen == S_CARD ? A_CARD : A_SETTINGS); break;
+  case S_CARD: go_focus(S_MAIN, A_CARD); break;
+  case S_SETTINGS: go_focus(S_MAIN, A_SETTINGS); break;
   case S_SCALE: go_focus(S_SETTINGS, A_RESOLUTION); break;
   case S_TSIZE: go_focus(S_SETTINGS, A_TSIZE); break;
   case S_TALPHA: go_focus(S_SETTINGS, A_TALPHA); break;
