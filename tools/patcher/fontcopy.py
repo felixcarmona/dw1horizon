@@ -580,6 +580,22 @@ def semantic_table(kind, params, tool_root=None):
             raise ValueError('type factors take no supplied bytes')
         rows = json.loads((root / 'content/tables/type-factors.json').read_text())['typeFactors']
         return bytes(value for row in rows for value in row)
+    if kind == 'move_learn_chances':
+        count, = params
+        if type(count) is not int or not 1 <= count <= 98:
+            raise ValueError('the technique grid has up to 98 learnable techniques')
+        # MOVE_LEARN_CHANCES: three bytes per grid row; the grid is the 58 original techniques, then the new ones from 122
+        out = bytearray()
+        for grid in range(count):
+            tech = grid if grid < 58 else grid - 58 + 122
+            files = sorted((root / 'content/techniques').glob(f'{tech}-*.json'))
+            if len(files) != 1:
+                raise ValueError(f'technique {tech} has {len(files)} files')
+            chances = json.loads(files[0].read_text())['learnChances']
+            if len(chances) != 3:
+                raise ValueError(f'technique {tech}: learnChances has three values')
+            out.extend(chances)
+        return bytes(out)
     if kind == 'tournament_schedule':
         if params:
             raise ValueError('the tournament schedule takes no supplied bytes')
