@@ -8,7 +8,7 @@ shore = new_screen(309, map="build/what-the-island-forgot-maps/screens/SHOR01.MA
 chest_shore = flag()
 # Turn the giant ferry along the water's edge so its model clears the beach. Its radius
 # (400) plus the tamer's (100) leaves the shore and return talk boundary reachable.
-whamon = shore.npc(Species.Whamon146, at=(1560, -1720), range=0, still=True, autotalk=False)
+whamon = shore.npc(Species.Whamon146, at=(1200, -1650), range=0, still=True, autotalk=False)
 
 @shore.on_enter
 def the_wreck():

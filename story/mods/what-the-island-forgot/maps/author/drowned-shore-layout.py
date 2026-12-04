@@ -32,7 +32,7 @@ SPARS = [[(27,169),(34,162),(282,304),(274,315)],
          [(194,175),(204,181),(97,287),(88,281)],
          [(8,394),(12,405),(133,379),(131,369)]]
 SPAWN_PX = (457,460)
-WHAMON = (1560, -1720)
+WHAMON = (1200, -1650)
 WHAMON_RADIUS = json.loads((ROOT / 'content/species/146-whamon.json').read_text())['model']['radius']
 
 
