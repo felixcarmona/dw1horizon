@@ -191,7 +191,7 @@ def apply(data, bones, sid):
         raise ValueError(f'{sid}: surface repair requires the reviewed final TMD')
     model = mmd.MMD.parse(data, len(bones))
     report = dict(applied=True)
-    if sid == 373:
+    if sid in (373, 478):      # 478 (ChaosGreymon) has WarGreymon's body
         from tools.models import mesh_wargreymon
         report.update(mesh_wargreymon.apply(model, bones))
     if sid == 183:

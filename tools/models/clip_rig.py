@@ -32,6 +32,9 @@ def _rows():
 
 def groups_for(sid, skeleton):
     rows, bindings = _rows()
+    registry = json.loads((ROOT / 'content/models/imports/models.json').read_text()).get(str(sid), {})
+    if registry.get('twin'):       # a twin has its body's reviewed groups (ChaosGreymon: WarGreymon's)
+        sid = registry['twin']['species']
     if str(sid) not in rows:
         return None
     groups = {int(b): g for b, g in rows[str(sid)]['groups'].items()}

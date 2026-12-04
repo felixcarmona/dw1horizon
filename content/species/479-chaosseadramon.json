@@ -1,7 +1,7 @@
 {
   "id": 479,
   "name": "ChaosSeadramon",
-  "_source": "dw2 M245CMGR (tools/import_batch.py run content/imports/lists/chaos-generals.json)",
+  "_source": "dw2 M245CMGR (tools/import_batch.py run content/imports/lists/chaos-generals.json) for the data; the body is MetalSeadramon's (211) in a darker palette (tools/models/chaosseadramon.py)",
   "level": "mega",
   "vanilla_as": 61,
   "attribute": "virus",
@@ -13,18 +13,19 @@
   "effects_like": 61,
   "own_effect": {"technique": "Mail Strome", "chunk": 173},
   "model": {
-    "file": "build/chaos-generals-out/ChaosSeadramon.MMD",
-    "radius": 182,
-    "height": 500,
-    "skeleton": [[-1, -1], [0, 0], [1, 1], [2, 1], [3, 3], [4, 4], [5, 5], [6, 6], [7, 4], [8, 4], [9, 1], [10, 10],
-                 [11, 11], [12, 12], [13, 13], [14, 1], [15, 1]]
+    "file": "build/imported-models/479.MMD",
+    "radius": 264,
+    "height": 557,
+    "skeleton": [[-1, -1], [0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6], [7, 1], [8, 8], [9, 9], [10, 10],
+                 [11, 11], [12, 11], [13, 4], [14, 4], [15, 2], [16, 2]]
   },
-  "texture": {"file": "build/chaos-generals-out/ChaosSeadramon.TIM", "entry": 0},
+  "texture": {"file": "build/imported-models/479.TIM", "entry": 0},
   "voice": 55,
   "battle_music": "normal-battle",
   "boosted_technique": "Tidal Wave",
-  "condition_bubble": [4, -53, -101, 5],
-  "effect_origins": [[3, 50, 0, 90, 5, 9, 136, -63], [1, 0, 0, 0, 3, 0, 0, 0], [3, -126, 0, 283, 5, 31, 92, -442]],
+  "condition_bubble": [-4, -24, -77, 6],
+  "effect_origins": [[1, 0, 0, 0, 1, 0, 0, 0], [3, -126, 0, 283, 6, -17, -56, -304], [3, 50, 0, 90, 6, -1, 70, -76]],
+  "_effect_origins": "MetalSeadramon's rows (same effects type 61), on the body they now share",
   "wild": {"hp": 4158, "mp": 4172, "off": 553, "def": 476, "speed": 413, "brain": 420, "bits": 2100},
   "partner": {
     "voice": 5,

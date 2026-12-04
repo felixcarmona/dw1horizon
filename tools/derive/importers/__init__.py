@@ -201,6 +201,12 @@ class Provider:
     def model(self, species):
         """Return (MMD, TIM); all sources, deltas and results checked by SHA-256."""
         registry = json.loads((self.repo / 'content/models/imports/models.json').read_text())
+        twin = registry[str(species)].get('twin')
+        if twin:
+            # the body of another imported species with its own texture (ChaosGreymon wears WarGreymon's)
+            import importlib
+            body, texture = self.model(twin['species'])
+            return body, importlib.import_module(twin['recolour']).recolour(texture)
         builder = registry[str(species)].get('builder')
         if builder:
             import importlib
