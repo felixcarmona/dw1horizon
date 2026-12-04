@@ -3222,7 +3222,7 @@
    },
    "move": {
     "power": 254,
-    "element": "battle",
+    "element": "weapon",
     "range": 2,
     "distance": 360000,
     "accuracy": 100,
@@ -8847,7 +8847,7 @@
    },
    "move": {
     "power": 256,
-    "element": "ice",
+    "element": "water",
     "range": 2,
     "distance": 360000,
     "accuracy": 100,
@@ -8894,7 +8894,7 @@
    },
    "move": {
     "power": 254,
-    "element": "air",
+    "element": "dark",
     "range": 2,
     "distance": 360000,
     "accuracy": 100,
