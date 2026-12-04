@@ -476,6 +476,10 @@ SETTINGS has these cards after AUTO UPDATE (names are constants in `overlay.c`);
   frame when the focus is back. It is its own flag, apart from the one that decides whether `resume.state` is kept. On
   Android NO cannot keep the game running in the background: SDL blocks the app's loop there, so the setting changes
   nothing. `--focus-test LOST_MS:GAINED_MS` pushes synthetic focus events for the test.
+- PGXP: YES or NO (default), key `pgxp`. DuckStation's geometry correction: the core's `swanstation_GPU_PGXPEnable`,
+  applied at once. XBR: YES or NO (default), key `xbr`: the xBR texture filter (`swanstation_GPU_TextureFilter` `xBR`,
+  otherwise `Nearest`); this core has one filter for textures and sprites alike. A line in `options.txt` for either
+  option wins at the start. XBR is heavy: a weak phone may need a lower resolution.
 - AUTO RESOLUTION: YES (default) or NO, key `auto_res`. The scale chosen in RESOLUTION is the ceiling. Once a second the
   loop counts the game's frames; three seconds in a row below 88 percent of the console's rate lower the scale by one
   step of the RESOLUTION list (never below the first) and a RESOLUTION LOWERED line shows for three seconds. After a clean

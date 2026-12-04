@@ -222,6 +222,13 @@ static void set_option(const char *k, const char *v) {
   if (opt_count < MAX_OPTIONS) { opt_key[opt_count] = k; opt_val[opt_count++] = v; }
 }
 
+/* the menu's PGXP and XBR choices as the core's options (the core reads them again at once) */
+static void graphics_apply(void) {
+  set_option("swanstation_GPU_PGXPEnable", menu_pgxp ? "true" : "false");
+  set_option("swanstation_GPU_TextureFilter", menu_xbr ? "xBR" : "Nearest");
+  options_changed = true;
+}
+
 static void ar_apply(int idx) {
   ar_now = idx;
   snprintf(scale_text, sizeof scale_text, "%d", ar_scales[idx]);
@@ -710,6 +717,8 @@ static void settings_load(void) {
     if (sscanf(line, "speed %d", &v) == 1 && (v == 1 || v == 2 || v == 4)) menu_speed = v;
     if (sscanf(line, "auto_pause %d", &v) == 1 && (v == 0 || v == 1)) menu_auto_pause = v;
     if (sscanf(line, "auto_res %d", &v) == 1 && (v == 0 || v == 1)) menu_auto_res = v;
+    if (sscanf(line, "pgxp %d", &v) == 1 && (v == 0 || v == 1)) menu_pgxp = v;
+    if (sscanf(line, "xbr %d", &v) == 1 && (v == 0 || v == 1)) menu_xbr = v;
     if (sscanf(line, "volume %d", &v) == 1 && v >= 0 && v <= 100) menu_volume = (v + 12) / 25 * 25;
     if (sscanf(line, "auto_update %d", &v) == 1 && (v == 0 || v == 1)) settings_autoupdate = v;
     if (sscanf(line, "language %15s", word) == 1) lang_set_choice(!strcmp(word, "auto") ? -1 : lang_from_code(word));
@@ -730,6 +739,7 @@ static void settings_save(void) {
   fprintf(f, "volume %d\n", menu_volume);
   fprintf(f, "auto_pause %d\n", menu_auto_pause);
   fprintf(f, "auto_res %d\n", menu_auto_res);
+  fprintf(f, "pgxp %d\nxbr %d\n", menu_pgxp, menu_xbr);
   fprintf(f, "touch_size %d\ntouch_opacity %d\n", overlay_touch_size, overlay_touch_alpha);
   overlay_layout_save(f);
   fprintf(f, "auto_update %d\n", settings_autoupdate);
@@ -2195,6 +2205,9 @@ int main(int argc, char **argv) {
   { char c2[1300]; snprintf(c2, sizeof c2, "%s/duckstation_shared_card_2.mcd", save_dir);
     FILE *f = open_utf8(c2, "rb"); if (f) { fclose(f); two_players = true; } }
   if (two_players) { set_option("swanstation_MemoryCards_Card2Type", "Shared"); controls_two_players(); SDL_Log("two players: a second memory card"); }
+  /* PGXP and XBR from settings.txt (options.txt, read before, wins) */
+  if (!get_option("swanstation_GPU_PGXPEnable")) set_option("swanstation_GPU_PGXPEnable", menu_pgxp ? "true" : "false");
+  if (!get_option("swanstation_GPU_TextureFilter")) set_option("swanstation_GPU_TextureFilter", menu_xbr ? "xBR" : "Nearest");
   for (int i = (int)(sizeof fixed / sizeof *fixed) - 1; i >= 0; i--) {
     bool overridden = false;
     for (int j = 0; j < opt_count; j++) if (!strcmp(opt_key[j], fixed[i][0])) overridden = true;
@@ -2401,6 +2414,7 @@ int main(int argc, char **argv) {
           if (a == MENU_AUTORES && !menu_auto_res && ar_now != ar_cap) ar_apply(ar_cap);   /* NO: back to the chosen scale */
           settings_save();
         }
+        else if (a == MENU_GRAPHICS) { graphics_apply(); settings_save(); }
         else if (a == MENU_LANGUAGE) settings_save();
         else if (a == MENU_EDIT) overlay_edit_start();
         else if (a == MENU_WIDE) { settings_wide = menu_wide; settings_save(); }   /* from the next start */
