@@ -1,0 +1,35 @@
+#include "stream_yt.h"
+#include "sjson.h"
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+/* ---- the pure part ---- */
+int yt_parse_chat(const char *json, int first, YtSink sink, char *nextpage, size_t np, int *poll_ms) {
+  double d;
+  if (nextpage && np) { nextpage[0] = 0; sj_str(json, "nextPageToken", nextpage, np); }
+  if (poll_ms) *poll_ms = sj_num(json, "pollingIntervalMillis", &d) ? 0 : (int)d;
+  int n = sj_count(json, "items");
+  if (n < 0) return -1;
+  if (first) return 0;
+  int handled = 0;
+  for (int i = 0; i < n; i++) {
+    char p[64], type[40], text[300], who[64];
+    snprintf(p, sizeof p, "items.%d.snippet.type", i);
+    if (sj_str(json, p, type, sizeof type) || strcmp(type, "textMessageEvent")) continue;
+    snprintf(p, sizeof p, "items.%d.snippet.textMessageDetails.messageText", i);
+    if (sj_str(json, p, text, sizeof text)) continue;
+    snprintf(p, sizeof p, "items.%d.authorDetails.channelId", i);
+    if (sj_str(json, p, who, sizeof who)) continue;
+    const char *t = text; while (*t == ' ') t++;
+    if (*t != '!') continue;
+    char id[24]; size_t k = 0;
+    for (t++; *t && !isspace((unsigned char)*t) && k + 1 < sizeof id; t++) id[k++] = (char)tolower((unsigned char)*t);
+    id[k] = 0;
+    if (!k) continue;
+    if (sink) sink("youtube", who, id, 0);
+    handled++;
+  }
+  return handled;
+}
+

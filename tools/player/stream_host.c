@@ -2,6 +2,8 @@
 #include "stream.h"
 #include "stream_queue.h"
 #include "online_ws.h"
+#include "stream_yt.h"
+#include "stream_ids.h"
 #include <SDL.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -134,7 +136,7 @@ static void json_str(char *o, size_t n, const char *s) {   /* a JSON-safe copy *
 }
 
 static void panel(sh_sock s) {
-  static char page[6000];
+  static char page[8000];
   size_t n; const StEffect *e = st_effects(&n);
   int k = snprintf(page, sizeof page,
     "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
@@ -147,9 +149,14 @@ static void panel(sh_sock s) {
                   e[i].kind > 0 ? "good" : e[i].kind < 0 ? "bad" : "", e[i].id, e[i].id);
   snprintf(page + k, sizeof page - (size_t)k,
     "</p><p><button onclick=\"cmd('pause')\">Pause all</button><button onclick=\"cmd('resume')\">Resume</button></p>"
+    "<h2>YouTube</h2><p id=y>...</p><p><button onclick=\"yt('connect')\">Connect YouTube</button>"
+    "<button onclick=\"yt('disconnect')\">Disconnect</button></p>"
     "<script>const K='%s';async function call(p){const r=await fetch(p+(p.includes('?')?'&':'?')+'key='+K);return r.json()}"
     "async function go(id){const j=await call('/effect?platform=panel&user=streamer&id='+id);r.textContent=j.reply}"
-    "async function cmd(c){const j=await call('/'+c);r.textContent=j.reply}</script>", key);
+    "async function cmd(c){const j=await call('/'+c);r.textContent=j.reply}"
+    "async function yt(a){const j=await call('/youtube?do='+a);ys(j)}"
+    "function ys(j){y.textContent=j.state=='code'?'Open '+j.url+' and type '+j.code:(j.message||j.state)}"
+    "setInterval(async()=>ys(await call('/youtube')),3000);yt('');</script>", key);
   reply(s, 200, "text/html", page);
 }
 
@@ -180,6 +187,12 @@ static void handle(sh_sock c) {
     SDL_LockMutex(mu); sq.paused = path[1] == 'p'; SDL_UnlockMutex(mu);
     snprintf(out, sizeof out, "{\"ok\":true,\"reply\":\"%s\"}", path[1] == 'p' ? "Paused" : "Running");
     reply(c, 200, "application/json", out); return;
+  }
+  if (!strcmp(path, "/youtube")) {
+    char a[16] = ""; qparam(q, "do", a, sizeof a);
+    if (!strcmp(a, "connect")) yt_connect(); else if (!strcmp(a, "disconnect")) yt_disconnect();
+    char yj[500]; yt_status_json(yj, sizeof yj);
+    reply(c, 200, "application/json", yj); return;
   }
   if (!strcmp(path, "/status")) {
     SDL_LockMutex(mu);
@@ -239,11 +252,18 @@ int sh_start(int p, const char *key_file, void (*log)(const char *)) {
   stop_flag = 0; thr = SDL_CreateThread(server, "stream-http", NULL); running = 1;
   char line[160]; snprintf(line, sizeof line, "http://127.0.0.1:%d/?key=%s", port, key);
   say("stream: viewer effects panel at %s", line, NULL);
+  if (key_file) {
+    char tf[1300]; snprintf(tf, sizeof tf, "%.*s", (int)(strlen(key_file) > 1250 ? 1250 : strlen(key_file)), key_file);
+    char *sl = strrchr(tf, '/'); if (!sl) sl = strrchr(tf, '\\');
+    snprintf(sl ? sl + 1 : tf, sizeof tf - (size_t)(sl ? sl + 1 - tf : 0), "youtube-token.json");
+    yt_start(tf, STREAM_GOOGLE_CLIENT_ID, STREAM_GOOGLE_CLIENT_SECRET, sh_request, logf_);
+  }
   return 0;
 }
 
 void sh_stop(void) {
   if (!running) return;
+  yt_stop();
   stop_flag = 1; if (thr) SDL_WaitThread(thr, NULL); thr = NULL;
   if (lsock != SH_BAD) sh_close(lsock);
   lsock = SH_BAD; running = 0;

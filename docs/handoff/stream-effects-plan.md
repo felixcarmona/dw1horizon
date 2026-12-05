@@ -2,8 +2,7 @@
 
 Status (2026-12-05): the game patch, the effect engine, the queue and the player side are built and tested (the player
 runs them with `--stream PORT`: `tools/player/stream_host.c`, a loopback-only HTTP server whose every request needs
-the key in `stream-key.txt`, and effects applied between frames; checked in the real player, queue to RAM). The config
-file, the platform adapters and the overlay are not built.
+the key in `stream-key.txt`, and effects applied between frames; checked in the real player, queue to RAM). YouTube is built (`stream_yt.c`: Google device-flow sign-in, finds the live broadcast, reads chat "!effect" commands; HTTPS client `ows_http`, roots for Google, Twitch and Kick, JSON reader `sjson.c`; the sign-in start was checked against the real Google, the chat part against recorded replies only). The config file, Twitch, Kick, TikTok and the overlay are not built. YouTube quota: 10 000 units a day for the whole Google project, a chat poll costs 5 (15 s apart = about 3 h of one stream a day), so a quota extension must be asked before many streamers use it.
 
 **Design as built (it replaces the game-side applier below).** The game carries no effect code: a 48-byte table inside
 `MOD_QS` (patch "Stream effects: a table in the quick-save mailbox...") gives the player the addresses of the
