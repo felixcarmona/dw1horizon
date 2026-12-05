@@ -89,6 +89,11 @@ static int e_poop(const StGame *g, int a, char *msg, size_t n)    { (void)a; wr1
 static int e_chunky(const StGame *g, int a, char *msg, size_t n)  { addp(g, P_WEIGHT, a, 1, 99); M("Weight +%d", a); return 1; }
 static int e_slim(const StGame *g, int a, char *msg, size_t n)    { addp(g, P_WEIGHT, -a, 1, 99); M("Weight -%d", a); return 1; }
 
+static int e_vital(const StGame *g, int a, char *msg, size_t n)   { adds(g, S_HP, a, 1, HPMP_CAP); M("Max HP +%d", a); return 1; }
+static int e_focus(const StGame *g, int a, char *msg, size_t n)   { adds(g, S_MP, a, 1, HPMP_CAP); M("Max MP +%d", a); return 1; }
+static int e_sulk(const StGame *g, int a, char *msg, size_t n)    { addp(g, P_HAPPY, -a, -100, 100); M("Sulking"); return 1; }
+static int e_scold(const StGame *g, int a, char *msg, size_t n)   { addp(g, P_DISC, a, 0, 100); addp(g, P_HAPPY, -a / 3, -100, 100); M("Scolded: more discipline"); return 1; }
+
 static const StEffect CATALOG[] = {
   { "feast",   +1, 400, "Feast: the partner is fed" },
   { "pamper",  +1, 15,  "Pampering: mood and discipline up" },
@@ -104,11 +109,16 @@ static const StEffect CATALOG[] = {
   { "hurt",    -1, 25,  "Ouch: a quarter of the HP lost, never lethal" },
   { "tax",     -1, 300, "Tax: some bits lost, never more than a quarter" },
   { "poop",    -1, 0,   "Nature calls: the partner needs the toilet" },
+  { "vitality",+1, 20,  "Vitality: max HP up" },
+  { "focus",   +1, 20,  "Focus: max MP up" },
+  { "sulk",    -1, 60,  "Sulking: the partner's mood drops" },
+  { "scold",   0,  15,  "Scolding: discipline up, a little sad" },
 };
 static const Impl IMPL[] = {
   { "feast", e_feast }, { "pamper", e_pamper }, { "rest", e_rest }, { "bless", e_bless }, { "bits", e_bits },
   { "train", e_train }, { "slim", e_slim }, { "chunky", e_chunky }, { "hunger", e_hunger }, { "lazy", e_lazy },
   { "tired", e_tired }, { "hurt", e_hurt }, { "tax", e_tax }, { "poop", e_poop },
+  { "vitality", e_vital }, { "focus", e_focus }, { "sulk", e_sulk }, { "scold", e_scold },
 };
 
 const StEffect *st_effects(size_t *count) { *count = sizeof CATALOG / sizeof CATALOG[0]; return CATALOG; }
