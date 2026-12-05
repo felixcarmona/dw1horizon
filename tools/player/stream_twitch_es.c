@@ -10,7 +10,7 @@
 #include <sys/stat.h>
 #endif
 
-#define TW_SCOPE "bits:read channel:read:redemptions"
+#define TW_SCOPE "bits:read channel:read:redemptions channel:manage:redemptions"
 typedef enum { S_OFF, S_IDLE, S_CODE, S_LINKED, S_LIVE, S_ERROR } EsState;
 
 static SDL_Thread *thr; static SDL_mutex *mu;
@@ -19,6 +19,7 @@ static EsState state = S_OFF;
 static char token_file[1300], client_id[80], refresh[300], access[300], user_id[24];
 static uint64_t access_until;
 static char user_code[24], verify_url[100], message[160];
+static char rewards_spec[4000]; static volatile int want_rewards;
 static YtSink sink_; static void (*logf_)(const char *);
 
 static void set_state(EsState s, const char *m) { SDL_LockMutex(mu); state = s; snprintf(message, sizeof message, "%s", m ? m : ""); SDL_UnlockMutex(mu); }
@@ -103,6 +104,49 @@ static int subscribe(const char *type, const char *session) {
   if (http("POST", "https://api.twitch.tv/helix/eventsub/subscriptions", h, body, &st) < 0) return -1;
   return st == 202 ? 0 : -1;
 }
+
+static void json_esc(const char *s, char *o, size_t n) {
+  size_t k = 0;
+  for (; *s && k + 2 < n; s++) if ((unsigned char)*s >= 32 && *s != '"' && *s != '\\') o[k++] = *s;
+  o[k] = 0;
+}
+static void helix_hdr(char *h, size_t n) { snprintf(h, n, "Authorization: Bearer %s\r\nClient-Id: %s\r\nContent-Type: application/json\r\n", access, client_id); }
+/* one reward per line "id|prompt|cost": title is the id with a capital, so a redemption's first word is the effect */
+static void create_rewards(void) {
+  char spec[sizeof rewards_spec]; int made = 0, had = 0, bad = 0, noscope = 0;
+  SDL_LockMutex(mu); snprintf(spec, sizeof spec, "%s", rewards_spec); SDL_UnlockMutex(mu);
+  if (get_access()) return;
+  char h[500], url[160]; helix_hdr(h, sizeof h);
+  snprintf(url, sizeof url, "https://api.twitch.tv/helix/channel_points/custom_rewards?broadcaster_id=%s", user_id);
+  for (char *line = strtok(spec, "\n"); line; line = strtok(NULL, "\n")) {
+    char *p1 = strchr(line, '|'); if (!p1) continue; *p1++ = 0;
+    char *p2 = strchr(p1, '|'); if (!p2) continue; *p2++ = 0;
+    char title[40], prompt[200], body[500]; int cost = atoi(p2), st;
+    json_esc(line, title, sizeof title); json_esc(p1, prompt, sizeof prompt);
+    if (title[0] >= 'a' && title[0] <= 'z') title[0] = (char)(title[0] - 32);
+    snprintf(body, sizeof body, "{\"title\":\"%s\",\"prompt\":\"%s\",\"cost\":%d,\"is_enabled\":true}", title, prompt, cost > 0 ? cost : 500);
+    if (http("POST", url, h, body, &st) < 0) return;
+    if (st == 200) made++;
+    else if (st == 400 && strstr(reply_buf, "DUPLICATE")) had++;
+    else if (st == 401 || st == 403) { noscope = 1; break; }
+    else bad++;
+  }
+  char m[160];
+  if (noscope) snprintf(m, sizeof m, "Twitch did not allow rewards: disconnect and connect again, and channel points need an Affiliate or Partner channel");
+  else snprintf(m, sizeof m, "Rewards: %d created, %d already there%s", made, had, bad ? ", some failed" : "");
+  set_state(S_LIVE, m);
+}
+static void settle_redemption(void) {   /* fulfilled when the effect was queued, cancelled (points back) when refused */
+  const TesRedemption *r = tes_last_redemption();
+  if (!r) return;
+  TesRedemption t = *r; tes_clear_redemption();
+  if (!t.id[0] || !t.reward[0]) return;
+  char h[500], url[400], body[60]; int st;
+  helix_hdr(h, sizeof h);
+  snprintf(url, sizeof url, "https://api.twitch.tv/helix/channel_points/custom_rewards/redemptions?id=%s&broadcaster_id=%s&reward_id=%s", t.id, user_id, t.reward);
+  snprintf(body, sizeof body, "{\"status\":\"%s\"}", !strcmp(t.reply, "queued") ? "FULFILLED" : "CANCELED");
+  http("PATCH", url, h, body, &st);   /* (only a reward made by this program can be settled; others stay for the streamer) */
+}
 static void revoke(void) {
   if (!access[0]) return;
   char cid[200], tk[400], form[700]; int st;
@@ -139,12 +183,14 @@ static int worker(void *unused) {
       set_state(S_LINKED, "Connecting to Twitch events");
       continue;
     }
+    if (want_rewards) { want_rewards = 0; if (user_id[0]) create_rewards(); }
     int n = ows_recv(c, buf, sizeof buf - 1, 1000);
     if (n < 0) { ows_close(c, 1001); c = NULL; set_state(S_ERROR, "Connection lost: trying again"); backoff = SDL_GetTicks64() + 5000; continue; }
     if (n == 0) continue;
     buf[n] = 0;
     char ses[80] = "";
     int r = tes_parse((const char *)buf, sink_, ses, sizeof ses);
+    if (r == 3) settle_redemption();
     if (r == 1) {
       if (subscribe("channel.cheer", ses) || subscribe("channel.channel_points_custom_reward_redemption.add", ses)) {
         set_state(S_ERROR, "Twitch refused the event subscription (bits and channel points need an Affiliate or Partner channel)");
@@ -164,6 +210,7 @@ void tes_start(const char *tf, const char *cid, YtSink sink, void (*log)(const c
   thr = SDL_CreateThread(worker, "stream-twitch-es", NULL);
 }
 void tes_stop(void) { if (!thr) return; stop_flag = 1; SDL_WaitThread(thr, NULL); thr = NULL; state = S_OFF; }
+void tes_create_rewards(const char *spec) { if (!thr || !mu) return; SDL_LockMutex(mu); snprintf(rewards_spec, sizeof rewards_spec, "%s", spec); SDL_UnlockMutex(mu); want_rewards = 1; }
 void tes_connect(void) { if (thr) want_connect = 1; }
 void tes_disconnect(void) { if (thr) want_disconnect = 1; }
 void tes_status_json(char *out, size_t n) {

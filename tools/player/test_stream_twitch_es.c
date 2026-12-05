@@ -11,7 +11,8 @@ int main(void) {
   CHK(tes_parse("{\"metadata\":{\"message_type\":\"session_reconnect\"},\"payload\":{}}", sink, ses, sizeof ses) == 2);
   CHK(tes_parse("{\"metadata\":{\"message_type\":\"notification\"},\"payload\":{\"subscription\":{\"type\":\"channel.cheer\"},\"event\":{\"user_id\":\"55\",\"user_name\":\"Cat\",\"is_anonymous\":false,\"bits\":250}}}", sink, ses, sizeof ses) == 3);
   CHK(!strcmp(idd, "$bits") && amt == 250 && !strcmp(who, "55\x1f" "Cat"));
-  CHK(tes_parse("{\"metadata\":{\"message_type\":\"notification\"},\"payload\":{\"subscription\":{\"type\":\"channel.channel_points_custom_reward_redemption.add\"},\"event\":{\"user_id\":\"66\",\"reward\":{\"title\":\"!Feast now\",\"cost\":100}}}}", sink, ses, sizeof ses) == 3);
+  CHK(tes_parse("{\"metadata\":{\"message_type\":\"notification\"},\"payload\":{\"subscription\":{\"type\":\"channel.channel_points_custom_reward_redemption.add\"},\"event\":{\"id\":\"RED1\",\"user_id\":\"66\",\"reward\":{\"id\":\"RW9\",\"title\":\"!Feast now\",\"cost\":100}}}}", sink, ses, sizeof ses) == 3);
   CHK(!strcmp(idd, "feast") && !strcmp(who, "66"));
+  { const TesRedemption *r = tes_last_redemption(); CHK(r && !strcmp(r->id, "RED1") && !strcmp(r->reward, "RW9") && !strcmp(r->reply, "ok")); tes_clear_redemption(); CHK(!tes_last_redemption()); }
   printf(bad ? "FAILED\n" : "stream_twitch_es ok\n"); return bad;
 }

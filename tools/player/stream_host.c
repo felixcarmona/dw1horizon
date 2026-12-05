@@ -296,7 +296,7 @@ static void panel(sh_sock s) {
     "</p><p><button onclick=\"cmd('vote')\">Start a chat vote</button><button onclick=\"cmd('pause')\">Pause all</button><button onclick=\"cmd('resume')\">Resume</button></p>"
     "<p>Profile: <button onclick=\"pf('calm')\">Calm</button><button onclick=\"pf('balanced')\">Balanced</button>"
     "<button onclick=\"pf('chaos')\">Chaos</button></p><h2>Twitch</h2><p id=t>...</p><p><input id=tc placeholder='your channel name'><button onclick=\"tw()\">Connect Twitch</button></p>"
-    "<p id=te>...</p><p><button onclick=\"te_('connect')\">Connect Twitch bits and channel points</button><button onclick=\"te_('disconnect')\">Disconnect</button></p>"
+    "<p id=te>...</p><p><button onclick=\"te_('connect')\">Connect Twitch bits and channel points</button><button onclick=\"te_('rewards')\">Create the reward list</button><button onclick=\"te_('disconnect')\">Disconnect</button></p>"
     "<h2>YouTube</h2><p id=y>...</p><p><button onclick=\"yt('connect')\">Connect YouTube</button>"
     "<button onclick=\"yt('disconnect')\">Disconnect</button></p>"
     "<script>const K='%s';async function call(p){const r=await fetch(p+(p.includes('?')?'&':'?')+'key='+K);return r.json()}"
@@ -390,6 +390,14 @@ static void handle(sh_sock c) {
   if (!strcmp(path, "/twitchevents")) {
     char a[16] = ""; qparam(q, "do", a, sizeof a);
     if (!strcmp(a, "connect")) tes_connect(); else if (!strcmp(a, "disconnect")) tes_disconnect();
+    else if (!strcmp(a, "rewards")) {   /* one channel-point reward per enabled effect: good 300, neutral 500, bad 800 points */
+      static char spec[4000]; size_t n, k = 0; const StEffect *e = st_effects(&n);
+      SDL_LockMutex(mu);
+      for (size_t i = 0; i < n && k + 200 < sizeof spec; i++) for (int j = 0; j < sq.nrules; j++) if (!strcmp(sq.rules[j].id, e[i].id) && sq.rules[j].enabled) {
+        k += (size_t)snprintf(spec + k, sizeof spec - k, "%s|%s|%d\n", e[i].id, e[i].text, e[i].kind > 0 ? 300 : e[i].kind < 0 ? 800 : 500); break; }
+      SDL_UnlockMutex(mu);
+      tes_create_rewards(spec);
+    }
     char tj[500]; tes_status_json(tj, sizeof tj);
     reply(c, 200, "application/json", tj); return;
   }

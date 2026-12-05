@@ -4,6 +4,9 @@
 #include <string.h>
 #include <ctype.h>
 
+static TesRedemption last_red;
+const TesRedemption *tes_last_redemption(void) { return last_red.valid ? &last_red : NULL; }
+void tes_clear_redemption(void) { last_red.valid = 0; }
 int tes_parse(const char *json, YtSink sink, char *session, size_t sn) {
   char mt[40], type[80];
   if (sj_str(json, "metadata.message_type", mt, sizeof mt)) return 0;
@@ -29,7 +32,13 @@ int tes_parse(const char *json, YtSink sink, char *session, size_t sn) {
     id[k] = 0;
     if (!k) return 0;
     if (!sj_str(json, "payload.event.user_name", nm, sizeof nm)) { size_t l = strlen(uid); snprintf(uid + l, sizeof uid - l, "\x1f%s", nm); }
-    if (sink) sink("twitchpts", uid, id, 0);   /* paid: may fire a bad effect */
+    if (sink) {
+      const char *rp = sink("twitchpts", uid, id, 0);   /* paid: may fire a bad effect */
+      last_red.valid = 1; snprintf(last_red.reply, sizeof last_red.reply, "%s", rp ? rp : "");
+      last_red.id[0] = last_red.reward[0] = 0;
+      sj_str(json, "payload.event.id", last_red.id, sizeof last_red.id);
+      sj_str(json, "payload.event.reward.id", last_red.reward, sizeof last_red.reward);
+    }
     return 3;
   }
   return 0;
