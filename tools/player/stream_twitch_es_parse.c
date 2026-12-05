@@ -29,7 +29,7 @@ int tes_parse(const char *json, YtSink sink, char *session, size_t sn) {
     id[k] = 0;
     if (!k) return 0;
     if (!sj_str(json, "payload.event.user_name", nm, sizeof nm)) { size_t l = strlen(uid); snprintf(uid + l, sizeof uid - l, "\x1f%s", nm); }
-    if (sink) sink("twitch", uid, id, 0);
+    if (sink) sink("twitchpts", uid, id, 0);   /* paid: may fire a bad effect */
     return 3;
   }
   return 0;

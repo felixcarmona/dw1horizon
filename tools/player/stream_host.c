@@ -79,6 +79,7 @@ static void default_tiers(void) { parse_tiers(0, "100:bits,300:pamper,500:feast,
  *   hunger=1,120,2,0              effect=enabled,cooldown seconds,uses per viewer,amount (0: default)
  * Lines starting with # are notes. The panel writes only the profile line; everything else is the streamer's. */
 static char cfg_path[1300], profile[12] = "balanced";
+static int vote_secs = 30, autovote_min = 0;
 static void apply_profile(const char *name) {
   size_t n; const StEffect *e = st_effects(&n);
   int calm = !strcmp(name, "calm"), chaos = !strcmp(name, "chaos");
@@ -105,6 +106,8 @@ static void load_config(void) {
     for (char *t = k + strlen(k); t > k && (t[-1] == ' ' || t[-1] == '\t'); ) *--t = 0;
     if (!strcmp(k, "profile")) continue;
     if (!strcmp(k, "money") || !strcmp(k, "bits")) { parse_tiers(k[0] == 'b', eq + 1); continue; }
+    if (!strcmp(k, "vote")) { int v = atoi(eq + 1); if (v >= 10 && v <= 300) vote_secs = v; continue; }        /* seconds a vote stays open */
+    if (!strcmp(k, "autovote")) { int v = atoi(eq + 1); if (v >= 0 && v <= 600) autovote_min = v; continue; }  /* a vote every N minutes, 0: off */
     if (!strcmp(k, "gap")) { int g = atoi(eq + 1); if (g >= 0 && g <= 600) sq.global_gap_s = g; continue; }
     int en, cd, pv, am;
     if (sscanf(eq + 1, "%d,%d,%d,%d", &en, &cd, &pv, &am) == 4 && cd >= 0 && cd <= 86400 && pv >= 0 && pv <= 1000 && am >= 0) {
@@ -125,8 +128,62 @@ static void save_profile(void) {   /* keeps the streamer's other lines */
 static uint64_t now_ms(void) { return SDL_GetTicks64(); }
 
 /* the last effects asked, for the overlay (an OBS browser source polls /events) */
-static struct { char platform[12], id[24], name[36]; unsigned seq; } ring[8];
+static struct { char platform[12], id[24], name[36], text[100]; unsigned seq; } ring[8];
 static unsigned ring_seq;
+
+
+/* ---- votes: the streamer opens one (panel button, or every N minutes); chat only votes 1, 2 or 3; the winner is queued ---- */
+static struct { int open; uint64_t ends; char opt[3][24]; int n[3]; char voted[256][56]; int nvoted; uint64_t next_auto; } vote;
+static void ring_text(const char *pl, const char *id, const char *text) {
+  unsigned k = ring_seq % 8;
+  snprintf(ring[k].platform, sizeof ring[k].platform, "%s", pl); snprintf(ring[k].id, sizeof ring[k].id, "%s", id);
+  ring[k].name[0] = 0; snprintf(ring[k].text, sizeof ring[k].text, "%s", text); ring[k].seq = ++ring_seq;
+}
+static const char *vote_ballot(const char *platform, const char *user, const char *id) {   /* mutex held */
+  if (!vote.open) return "chat commands are off: effects come from donations and votes";
+  int o = (id[0] >= '1' && id[0] <= '3' && !id[1]) ? id[0] - '1' : -1;
+  if (o < 0) for (int i = 0; i < 3; i++) if (!strcmp(vote.opt[i], id)) o = i;
+  if (o < 0) return "vote 1, 2 or 3";
+  char key[56]; snprintf(key, sizeof key, "%s:%s", platform, user);
+  for (int i = 0; i < vote.nvoted; i++) if (!strcmp(vote.voted[i], key)) return "already voted";
+  if (vote.nvoted < 256) snprintf(vote.voted[vote.nvoted++], 56, "%s", key);
+  vote.n[o]++;
+  return "vote counted";
+}
+static const char *vote_start(void) {   /* mutex held */
+  if (vote.open) return "a vote is already open";
+  if (sq.paused) return "paused";
+  size_t n; const StEffect *e = st_effects(&n); int cand[64], nc = 0;
+  for (size_t i = 0; i < n && nc < 64; i++) for (int j = 0; j < sq.nrules; j++) if (!strcmp(sq.rules[j].id, e[i].id) && sq.rules[j].enabled) { cand[nc++] = (int)i; break; }
+  if (nc < 3) return "not enough effects are on";
+  for (int i = 0; i < 3; i++) { int j = i + rand() % (nc - i), t = cand[i]; cand[i] = cand[j]; cand[j] = t; snprintf(vote.opt[i], 24, "%s", e[cand[i]].id); vote.n[i] = 0; }
+  vote.nvoted = 0; vote.open = 1; vote.ends = now_ms() + (uint64_t)vote_secs * 1000;
+  char t[100]; snprintf(t, sizeof t, "VOTE! 1 %s, 2 %s, 3 %s: type 1, 2 or 3", vote.opt[0], vote.opt[1], vote.opt[2]);
+  ring_text("vote", "start", t);
+  return "vote open";
+}
+static void vote_poll(void) {
+  if (!mu) return;
+  SDL_LockMutex(mu);
+  uint64_t t = now_ms();
+  if (!vote.open && autovote_min > 0 && !sq.paused) {
+    if (!vote.next_auto) vote.next_auto = t + (uint64_t)autovote_min * 60000;
+    else if (t >= vote.next_auto) { vote.next_auto = t + (uint64_t)autovote_min * 60000; vote_start(); }
+  }
+  if (vote.open && t >= vote.ends) {
+    vote.open = 0;
+    int best = 0, tot = vote.n[0] + vote.n[1] + vote.n[2];
+    for (int i = 1; i < 3; i++) if (vote.n[i] > vote.n[best] || (vote.n[i] == vote.n[best] && rand() % 2)) best = i;
+    if (!tot) ring_text("vote", "none", "Nobody voted");
+    else if (sq_donate(&sq, "vote", "chat", vote.opt[best], t) == SQ_OK) {
+      size_t n; const StEffect *e = st_effects(&n); const char *tx = vote.opt[best];
+      for (size_t i = 0; i < n; i++) if (!strcmp(e[i].id, vote.opt[best])) tx = e[i].text;
+      char m[100]; snprintf(m, sizeof m, "Chat chose (%d votes): %s", vote.n[best], tx);
+      ring_text("vote", vote.opt[best], m);
+    }
+  }
+  SDL_UnlockMutex(mu);
+}
 
 const char *sh_request(const char *platform, const char *user_in, const char *id, int amount) {
   if (!mu) return "stream mode is off";
@@ -136,8 +193,11 @@ const char *sh_request(const char *platform, const char *user_in, const char *id
     if (kn >= sizeof user) kn = sizeof user - 1;
     memcpy(user, user_in, kn); user[kn] = 0;
     if (sp) { size_t j = 0; for (sp++; *sp && j + 1 < sizeof name; sp++) if ((unsigned char)*sp >= 32) name[j++] = *sp; name[j] = 0; } }
+  int chat = !strcmp(platform, "youtube") || !strcmp(platform, "twitch");   /* a chat message: it never acts on the game, it can only vote */
+  if (!strcmp(platform, "twitchpts")) platform = "twitch";                    /* a channel-point reward: paid, acts */
   SDL_LockMutex(mu);
   SqReply r;
+  if (chat && id[0] != '$') { const char *v = vote_ballot(platform, user, id); SDL_UnlockMutex(mu); return v; }
   if (id[0] == '$') {   /* a donation: $money (amount in hundredths) or $bits */
     int k = !strcmp(id, "$bits"), best = -1;
     for (int i = 0; i < ntiers[k]; i++) if (amount >= tiers[k][i].min) best = i;
@@ -146,7 +206,7 @@ const char *sh_request(const char *platform, const char *user_in, const char *id
     r = sq_donate(&sq, platform, user, id, now_ms());
   } else r = sq_request(&sq, platform, user, id, now_ms());
   if (r == SQ_OK && amount > 0 && sq.qn > 0) sq.q[sq.qn - 1].amount = amount;
-  if (r == SQ_OK) { unsigned k = ring_seq % 8; snprintf(ring[k].platform, sizeof ring[k].platform, "%s", platform); snprintf(ring[k].id, sizeof ring[k].id, "%s", id); snprintf(ring[k].name, sizeof ring[k].name, "%s", name); ring[k].seq = ++ring_seq; }
+  if (r == SQ_OK) { unsigned k = ring_seq % 8; snprintf(ring[k].platform, sizeof ring[k].platform, "%s", platform); snprintf(ring[k].id, sizeof ring[k].id, "%s", id); snprintf(ring[k].name, sizeof ring[k].name, "%s", name); ring[k].text[0] = 0; ring[k].seq = ++ring_seq; }
   SDL_UnlockMutex(mu);
   return sq_reply_text(r);
 }
@@ -156,6 +216,7 @@ void sh_reset(void) { attached = 0; retry = 0; }
 
 void sh_tick(uint8_t *ram, size_t size, int blocked) {
   if (!mu || !ram) return;
+  vote_poll();
   if (attached) { game.ram = ram; if (!st_alive(&game)) attached = 0; }
   if (!attached) {
     if (++retry % 120 != 1) { game_free = 0; return; }   /* the scan costs a little: twice a second at most */
@@ -233,7 +294,7 @@ static void panel(sh_sock s) {
     k += snprintf(page + k, sizeof page - (size_t)k, "<button class=%s onclick=\"go('%s')\">%s</button>",
                   e[i].kind > 0 ? "good" : e[i].kind < 0 ? "bad" : "", e[i].id, e[i].id);
   snprintf(page + k, sizeof page - (size_t)k,
-    "</p><p><button onclick=\"cmd('pause')\">Pause all</button><button onclick=\"cmd('resume')\">Resume</button></p>"
+    "</p><p><button onclick=\"cmd('vote')\">Start a chat vote</button><button onclick=\"cmd('pause')\">Pause all</button><button onclick=\"cmd('resume')\">Resume</button></p>"
     "<p>Profile: <button onclick=\"pf('calm')\">Calm</button><button onclick=\"pf('balanced')\">Balanced</button>"
     "<button onclick=\"pf('chaos')\">Chaos</button></p><h2>Twitch</h2><p id=t>...</p><p><input id=tc placeholder='your channel name'><button onclick=\"tw()\">Connect Twitch</button></p>"
     "<p id=te>...</p><p><button onclick=\"te_('connect')\">Connect Twitch bits and channel points</button><button onclick=\"te_('disconnect')\">Disconnect</button></p>"
@@ -288,6 +349,11 @@ static void handle(sh_sock c) {
     char yj[500]; yt_status_json(yj, sizeof yj);
     reply(c, 200, "application/json", yj); return;
   }
+  if (!strcmp(path, "/vote")) {
+    SDL_LockMutex(mu); const char *vr = vote_start(); SDL_UnlockMutex(mu);
+    snprintf(out, sizeof out, "{\"ok\":true,\"reply\":\"%s\"}", vr);
+    reply(c, 200, "application/json", out); return;
+  }
   if (!strcmp(path, "/events")) {
     char sn[16] = ""; qparam(q, "since", sn, sizeof sn); unsigned since = (unsigned)strtoul(sn, NULL, 10);
     char ev[2400]; int k = snprintf(ev, sizeof ev, "{\"seq\":%u,\"events\":[", ring_seq);
@@ -296,6 +362,7 @@ static void handle(sh_sock c) {
     for (unsigned i = (since > first ? since : first); i < ring_seq; i++) {
       size_t en; const StEffect *ef = st_effects(&en); const char *tx = ""; 
       for (size_t j = 0; j < en; j++) if (!strcmp(ef[j].id, ring[i % 8].id)) tx = ef[j].text;
+      if (ring[i % 8].text[0]) tx = ring[i % 8].text;
       char t2[120], n2[80]; json_str(t2, sizeof t2, tx); json_str(n2, sizeof n2, ring[i % 8].name);
       k += snprintf(ev + k, sizeof ev - (size_t)k, "%s{\"platform\":\"%s\",\"id\":\"%s\",\"name\":%s,\"text\":%s}", any++ ? "," : "", ring[i % 8].platform, ring[i % 8].id, n2, t2);
     }
