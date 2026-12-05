@@ -22,6 +22,7 @@ static volatile int stop_flag, want_connect, want_disconnect;
 static YtState state = S_OFF;
 static char token_file[1300], client_id[160], client_secret[96], refresh[300], access[2200];
 static uint64_t access_until;
+static char video_id[24];
 static char user_code[24], verify_url[100], message[160];
 static YtSink sink_;
 static void (*logf_)(const char *);
@@ -182,6 +183,14 @@ static int worker(void *unused) {
         set_state(S_LIVE, "Reading the live chat"); say("stream: youtube live chat found");
         break;
       }
+      if (!chat[0] && video_id[0]) {   /* a Premiere or a given video: its live chat while it runs */
+        char u2[200]; snprintf(u2, sizeof u2, "https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails&id=%.20s", video_id);
+        char id[100];
+        if (api_get(u2, &st) >= 0 && st == 200 && !sj_str(reply_buf, "items.0.liveStreamingDetails.activeLiveChatId", id, sizeof id)) {
+          snprintf(chat, sizeof chat, "%s", id); page[0] = 0; first = 1; next_poll = 0;
+          set_state(S_LIVE, "Reading the chat of the video"); say("stream: youtube video chat found");
+        }
+      }
       if (!chat[0]) set_state(S_LINKED, "Signed in: waiting for a live broadcast");
       continue;
     }
@@ -214,6 +223,11 @@ void yt_start(const char *tf, const char *cid, const char *sec, YtSink sink, voi
 }
 void yt_stop(void) { if (!thr) return; stop_flag = 1; SDL_WaitThread(thr, NULL); thr = NULL; state = S_OFF; }
 void yt_connect(void) { if (thr) want_connect = 1; }
+void yt_set_video(const char *id) {
+  SDL_LockMutex(mu ? mu : (mu = SDL_CreateMutex()));
+  size_t k = 0; for (; id && *id && k + 1 < sizeof video_id; id++) if (isalnum((unsigned char)*id) || *id == '_' || *id == '-') video_id[k++] = *id;
+  video_id[k] = 0; SDL_UnlockMutex(mu);
+}
 void yt_disconnect(void) { if (thr) want_disconnect = 1; }
 
 static void jq(char *o, size_t n, const char *s) {

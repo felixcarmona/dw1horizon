@@ -17,6 +17,8 @@ int yt_parse_chat(const char *json, int first, YtSink sink, char *nextpage, size
 void yt_start(const char *token_file, const char *client_id, const char *client_secret, YtSink sink, void (*log)(const char *));
 void yt_stop(void);
 /* begins the sign-in (the panel's Connect button); yt_disconnect deletes the tokens and revokes them */
+/* a video (or Premiere) whose live chat is read when the channel has no live broadcast: its id, "" for none */
+void yt_set_video(const char *id);
 void yt_connect(void);
 void yt_disconnect(void);
 /* a JSON object for the panel: {"state":"off|idle|code|linked|live|error","code":"ABCD-EFGH","url":"...","message":"..."} */

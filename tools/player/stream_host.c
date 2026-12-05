@@ -277,6 +277,7 @@ static void handle(sh_sock c) {
   }
   if (!strcmp(path, "/youtube")) {
     char a[16] = ""; qparam(q, "do", a, sizeof a);
+    char vd[24]; if (qparam(q, "video", vd, sizeof vd)) yt_set_video(vd);
     if (!strcmp(a, "connect")) yt_connect(); else if (!strcmp(a, "disconnect")) yt_disconnect();
     char yj[500]; yt_status_json(yj, sizeof yj);
     reply(c, 200, "application/json", yj); return;
