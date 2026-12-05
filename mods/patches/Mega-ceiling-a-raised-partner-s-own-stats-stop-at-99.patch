@@ -1,0 +1,290 @@
+From a88639571206c742a085df4d47a90c490c68106f Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 5 Dec 2026 18:47:04 +0000
+Subject: [PATCH] Mega ceiling: a raised partner's own stats stop at 999 and
+ 9999 HP and MP up to Ultimate and at 1200 and 12000 as a Mega; a stat already
+ above its ceiling is kept
+
+---
+ include/dw/caps.h        | 32 ++++++++++++++++
+ src/evl/evl.c            | 21 ++---------
+ src/main/battle_ui.c     | 12 ++++++
+ src/main/item.c          | 79 +++++++++++++++++++++++++++++++++-------
+ src/main/script_interp.c |  6 ++-
+ src/trn/trn_hud.c        |  1 +
+ src/trn2/trn2_hud.c      |  1 +
+ 7 files changed, 121 insertions(+), 31 deletions(-)
+
+diff --git a/include/dw/caps.h b/include/dw/caps.h
+index 7eb22b8c..3ae16c40 100644
+--- a/include/dw/caps.h
++++ b/include/dw/caps.h
+@@ -1,6 +1,8 @@
+ #ifndef DW_CAPS_H
+ #define DW_CAPS_H
+ 
++#include <dw/types.h>
++
+ /* MOD (caps): the number limits. The original capped Offense, Defense, Speed
+  * and Brains at 999, max HP/MP at 9999, and one hit and the pending damage
+  * (hpDamageBuffer) at 9999. Every stat field stays an int16_t (the partner,
+@@ -15,6 +17,36 @@
+ #define OLD_STAT_CAP 999
+ #define OLD_HPMP_CAP 9999
+ 
++/* MOD (mega ceiling): how far a raised partner's own stats grow. Up to
++ * Ultimate the original limits; a Mega a fifth more. STAT_CAP / HPMP_CAP
++ * above stay what the fields and the battle (buffs, enemies, HARD) hold.
++ * A stat already above its ceiling (an older save, the laboratory) is kept
++ * and gains nothing. */
++#define RAISE_STAT_CAP 999
++#define RAISE_HPMP_CAP 9999
++#define MEGA_STAT_CAP 1200
++#define MEGA_HPMP_CAP 12000
++
++/* the ceiling of a partner of this level; hpmp: max HP / MP, else the four stats */
++#define RAISE_CAP_OF_LEVEL(level, hpmp)                                        \
++	((level) == 6 /* LEVEL_MEGA */ ? ((hpmp) ? MEGA_HPMP_CAP : MEGA_STAT_CAP) \
++	                               : ((hpmp) ? RAISE_HPMP_CAP : RAISE_STAT_CAP))
++
++/* a gain cut so that current + gain stays under the ceiling of that level */
++#define RAISE_CUT_GAIN(cap, current, gain)                                     \
++	(((gain) > 0 && (current) + (gain) > (cap)) ? ((current) < (cap) ? (cap) - (current) : 0) : (gain))
++
++/* resident (item.c): the same for the partner as it is now */
++int32_t modCapGain(int32_t hpmp, int32_t current, int32_t gain);
++/* base stat += gain, under the partner's ceiling */
++void modAddPartnerStat(int16_t *stat, int32_t gain, int32_t hpmp);
++/* STATS_GAINS cut against INITIAL_COMBAT_STATS[0] (post-battle and training boxes) */
++void modCapStatsGains(void);
++/* evolution (EVL_applyEvolution): the partner's six stats through the evolution formula with the new species'
++ * values (hp, mp, offense, defense, speed, brains); a stat the formula raised stays under the ceiling of the level
++ * it evolves to, one already above it is kept, a lowered one is lowered */
++void modEvolveStats(const int16_t *values, int32_t level);
++
+ /* a stat index of INITIAL_COMBAT_STATS / STATS_GAINS (hp, mp, off, def,
+  * speed, brains): its cap */
+ #define CAP_OF_STAT_INDEX(i) ((i) < 2 ? HPMP_CAP : STAT_CAP)
+diff --git a/src/evl/evl.c b/src/evl/evl.c
+index 3b32c1ef..72c2027b 100644
+--- a/src/evl/evl.c
++++ b/src/evl/evl.c
+@@ -1442,15 +1442,6 @@ void EVL_initEvoSequence(void)
+ 	addObject(0x80a, instance, EVL_tickEvoSequence, (RenderFunction)EVL_renderEvoSequence);
+ }
+ 
+-/* MOD (evolution formulas as data): the stat a partner has after evolving: past the target's value it grows by a part of it, below it meets it halfway */
+-static int16_t EVL_blendStat(int32_t stat, int32_t gain)
+-{
+-	if (stat >= gain) {
+-		return stat + (evoAmt(MOD_EVF_STAT_GAIN_DIV) > 0 ? gain / evoAmt(MOD_EVF_STAT_GAIN_DIV) : 0);
+-	}
+-	return evoAmt(MOD_EVF_STAT_AVG_DIV) > 0 ? (gain + stat) / evoAmt(MOD_EVF_STAT_AVG_DIV) : stat;
+-}
+-
+ /* MOD (partner rewind): once the new form stands, a rewind gets the state the form arrived with back; any other form
+  * is written on top of the line (mod_qol.c). While pending is set EVL_applyEvolution gives no tamer-level roll */
+ static __attribute__((noinline)) void lineArrived(Stats *s, PartnerPara *para, int32_t oldType, int32_t oldLevel)
+@@ -1517,14 +1508,10 @@ void EVL_applyEvolution(Entity *entity, Stats *stats, PartnerPara *para, int16_t
+ 		newId = gains->targetDigimon;
+ 	} else {
+ 		if (HAS_USED_EVOITEM == 0) {
+-			stats->base.hp = EVL_blendStat(stats->base.hp, gains->hp);
+-			stats->base.mp = EVL_blendStat(stats->base.mp, gains->mp);
+-			stats->base.off = EVL_blendStat(stats->base.off, gains->offense);
+-			stats->base.def = EVL_blendStat(stats->base.def, gains->defense);
+-			stats->base.speed = EVL_blendStat(stats->base.speed, gains->speed);
+-			stats->base.brain = EVL_blendStat(stats->base.brain, gains->brains);
+-
+-			EVL_clampBaseStats();
++			/* MOD (mega ceiling): the formula (a stat at or above the new species' value grows by a part of it, one
++			 * below meets it halfway) and the ceiling of the new level are resident, modEvolveStats in item.c; what
++			 * it leaves is inside the field limits */
++			modEvolveStats(&gains->hp, level);
+ 			if (IS_SCRIPT_PAUSED == 1 && !MOD_PARTNER_LINE.pending && !(MOD_PARTNER_LINE.rewound & (1 << DIGI_PARA(newId).level))) {
+ 				/* MOD (tamer level as data): the chances are MOD_TAMER_LEVEL's; MOD (partner rewind): once an egg */
+ 				if (DIGI_PARA(newId).level == 4) {
+diff --git a/src/main/battle_ui.c b/src/main/battle_ui.c
+index b4e82b6b..b8a735a8 100644
+--- a/src/main/battle_ui.c
++++ b/src/main/battle_ui.c
+@@ -111,6 +111,16 @@ static void *battle_ui_functions[] = {
+ 	initializeBitText,
+ };
+ 
++/* MOD (mega ceiling), see <dw/caps.h> */
++void modCapStatsGains(void)
++{
++	int32_t i;
++
++	for (i = 0; i < 6; i++) {
++		STATS_GAINS[i] = modCapGain(i < 2, INITIAL_COMBAT_STATS[0][i], STATS_GAINS[i]);
++	}
++}
++
+ void battleStatsGainsAndDrops(uint8_t *droppedItems)
+ {
+ 	int32_t den;
+@@ -197,6 +207,8 @@ void battleStatsGainsAndDrops(uint8_t *droppedItems)
+ 		}
+ 	}
+ 
++	modCapStatsGains(); /* MOD (mega ceiling): the box shows what the partner can still gain */
++
+ 	for (i = 0; i < 3; i++) {
+ 		if (i < ENEMY_COUNT) {
+ 			if (CURRENT_SCREEN == 0x8f) {
+diff --git a/src/main/item.c b/src/main/item.c
+index 869d58f0..d1d9cbd6 100644
+--- a/src/main/item.c
++++ b/src/main/item.c
+@@ -2291,12 +2291,13 @@ void handleChips(int16_t chipId)
+ 		lifetime = MOD_FX(fx, MOD_FX_LIFETIME);
+ 		break;
+ 	}
+-	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.base.hp, hp, HPMP_CAP); /* MOD (caps): was 9999 */
+-	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.base.mp, mp, HPMP_CAP);
+-	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.base.off, off, STAT_CAP); /* MOD (caps): was 999 */
+-	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.base.def, def, STAT_CAP);
+-	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.base.speed, speed, STAT_CAP);
+-	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.base.brain, brain, STAT_CAP);
++	/* MOD (mega ceiling): under the partner's ceiling (caps: were 9999 / 999) */
++	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.hp, hp, 1);
++	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.mp, mp, 1);
++	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.off, off, 0);
++	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.def, def, 0);
++	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.speed, speed, 0);
++	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.brain, brain, 0);
+ 	modifyLifetime(lifetime);
+ 	if (lifetime < 0) { /* a chip that costs lifetime */
+ 		modTamerLevelEvent(MOD_TL_CHIP_CHANCE, -1); /* MOD (tamer level as data) */
+@@ -2829,19 +2830,71 @@ void handleFood(int16_t itemId)
+ 	setTrainingBoost(trainFlag, trainValue, trainDuration);
+ 	handleItemSickness(sicknessChance);
+ 	PARTNER_PARA.remainingLifetime += lifetime;
+-	/* MOD (caps): new limits; the 9999 heals fill a longer bar */
+-	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.base.hp, addedHP, HPMP_CAP);
+-	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.base.mp, addedMP, HPMP_CAP);
++	/* MOD (caps): the 9999 heals fill a longer bar; MOD (mega ceiling): the
++	 * food's stats stay under the partner's ceiling */
++	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.hp, addedHP, 1);
++	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.mp, addedMP, 1);
+ 	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.current.currentHP,
+ 	             CAPS_FULL_HEAL(healedHP, PARTNER_ENTITY.digimonEntity.stats.base.hp),
+ 	             PARTNER_ENTITY.digimonEntity.stats.base.hp);
+ 	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.current.currentMP,
+ 	             CAPS_FULL_HEAL(healedMP, PARTNER_ENTITY.digimonEntity.stats.base.mp),
+ 	             PARTNER_ENTITY.digimonEntity.stats.base.mp);
+-	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.base.off, addedOffense, STAT_CAP);
+-	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.base.def, addedDefense, STAT_CAP);
+-	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.base.speed, addedSpeed, STAT_CAP);
+-	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.base.brain, addedBrain, STAT_CAP);
++	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.off, addedOffense, 0);
++	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.def, addedDefense, 0);
++	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.speed, addedSpeed, 0);
++	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.brain, addedBrain, 0);
++}
++
++/* MOD (mega ceiling), see <dw/caps.h> */
++int32_t modCapGain(int32_t hpmp, int32_t current, int32_t gain)
++{
++	int32_t cap = RAISE_CAP_OF_LEVEL(DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type).level, hpmp);
++
++	return RAISE_CUT_GAIN(cap, current, gain);
++}
++
++void modAddPartnerStat(int16_t *stat, int32_t gain, int32_t hpmp)
++{
++	*stat += modCapGain(hpmp, *stat, gain);
++}
++
++void modEvolveStats(const int16_t *values, int32_t level)
++{
++	BaseStats *base = &PARTNER_ENTITY.digimonEntity.stats.base;
++	int16_t *stat[6];
++	int32_t i;
++	int32_t old;
++	int32_t value;
++	int32_t cap;
++	int32_t div;
++
++	stat[0] = &base->hp;
++	stat[1] = &base->mp;
++	stat[2] = &base->off;
++	stat[3] = &base->def;
++	stat[4] = &base->speed;
++	stat[5] = &base->brain;
++	for (i = 0; i < 6; i++) {
++		old = *stat[i];
++		value = old;
++		if (old >= values[i]) {
++			div = evoAmt(MOD_EVF_STAT_GAIN_DIV);
++			if (div > 0) {
++				value = old + values[i] / div;
++			}
++		} else {
++			div = evoAmt(MOD_EVF_STAT_AVG_DIV);
++			if (div > 0) {
++				value = (values[i] + old) / div;
++			}
++		}
++		cap = RAISE_CAP_OF_LEVEL(level, i < 2);
++		if (value > cap && value > old) {
++			value = old > cap ? old : cap;
++		}
++		*stat[i] = value;
++	}
+ }
+ 
+ void addWithLimit(int16_t *value, int16_t amount, int16_t limit)
+diff --git a/src/main/script_interp.c b/src/main/script_interp.c
+index 6afd07b5..b1320afe 100644
+--- a/src/main/script_interp.c
++++ b/src/main/script_interp.c
+@@ -3,6 +3,7 @@
+ 
+ #include <libcd.h>
+ 
++#include <dw/caps.h> /* MOD (mega ceiling) */
+ #include <dw/clock.h>
+ #include <dw/mod_rules.h>
+ #include <dw/mod_qol.h>
+@@ -1165,7 +1166,10 @@ void scriptInstruction28to3F(op)
+ 		statPtr = getStatsPointer(byteArg1);
+ 		/* MOD (caps): the sum in 32 bits, so that a stat near the new
+ 		 * limits cannot wrap past 32767 before it is clamped */
+-		{
++		if (byteArg1 <= SCRIPT_STAT_MAX_MP) {
++			/* MOD (mega ceiling): the partner's own stats stay under its ceiling */
++			modAddPartnerStat(statPtr, value, byteArg1 >= SCRIPT_STAT_MAX_HP);
++		} else {
+ 			int32_t sum = *statPtr + value;
+ 
+ 			if ((*statPtr >= 0) && (sum > 0x7fff)) {
+diff --git a/src/trn/trn_hud.c b/src/trn/trn_hud.c
+index 7f23c9fd..7510034a 100644
+--- a/src/trn/trn_hud.c
++++ b/src/trn/trn_hud.c
+@@ -148,6 +148,7 @@ void TRN_applyBaseStats(void)
+ /* MOD (training block, src/trn/trn_block.h): a block opens the box once, after its last session */
+ void TRN_createPostTrainingStatsBox(void)
+ {
++	modCapStatsGains(); /* MOD (mega ceiling): every session, a block's too */
+ 	if (TRN_MOD_QUIET) {
+ 		return;
+ 	}
+diff --git a/src/trn2/trn2_hud.c b/src/trn2/trn2_hud.c
+index 2c1dad73..d3e524f1 100644
+--- a/src/trn2/trn2_hud.c
++++ b/src/trn2/trn2_hud.c
+@@ -311,6 +311,7 @@ void TRN2_applyBaseStats(void)
+ /* MOD (training block, src/trn/trn_block.h): a block opens the box once, after its last session */
+ void TRN2_createPostTrainingStatsBox(void)
+ {
++	modCapStatsGains(); /* MOD (mega ceiling): every session, a block's too */
+ 	if (TRN2_MOD_QUIET) {
+ 		return;
+ 	}
+-- 
+2.55.0
+

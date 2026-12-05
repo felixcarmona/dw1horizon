@@ -122,6 +122,9 @@ disc care-bubble-art $PY -m unittest tools.test_care_bubble_art tools.test_care_
 disc battle-icon-art $PY -m unittest tools.test_battle_icon_art
 if [ -f "$PATCHED/src/main/mod_feed.c" ]; then
     run buff-caps-host $PY tools/dev/playtest/buff_caps_host.py "$PATCHED"
+    if grep -q modCapGain "$PATCHED/src/main/item.c"; then
+        run mega-ceiling-host $PY tools/dev/playtest/mega_ceiling_host.py "$PATCHED"
+    fi
     run merit-cards-host $PY tools/dev/playtest/merit_cards_host.py "$PATCHED"
     run cards-host $PY tools/dev/playtest/cards_host.py "$PATCHED"
     run cards-content $PY -m unittest tools.test_cards
