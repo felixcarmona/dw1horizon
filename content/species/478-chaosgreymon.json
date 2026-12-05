@@ -9,7 +9,7 @@
   "techniques": ["Heat Laser", "Inifinity Burn", "Meltdown", "Megaton Punch", "Buster Dive", "Tremar", "Dark Bolt",
                  "Black Gate", "Prominence Beam", "Magma Bomb", "Venom Mist", "Red Inferno",
                  "Abyss Requiem", "War Cry", "Giga Scissor Claw"],
-  "drop": {"item": "Restore", "percent": 20},
+  "drop": {"item": "Restore", "percent": 0},
   "effects_like": 12,
   "own_effect": {"technique": "Giga Scissor Claw", "chunk": 172},
   "model": {

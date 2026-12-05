@@ -9,7 +9,7 @@
   "techniques": ["Bubble Shot", "Hydro Cannon", "Aqua Jet", "Pulse Laser", "Delete Program", "Whirlpool",
                  "Tidal Wave", "Rain Dance", "Dark Bolt", "Venom Mist", "Abyss Requiem",
                  "Mail Strome"],
-  "drop": {"item": "sm.recovery", "percent": 10},
+  "drop": {"item": "sm.recovery", "percent": 0},
   "effects_like": 61,
   "own_effect": {"technique": "Mail Strome", "chunk": 173},
   "model": {

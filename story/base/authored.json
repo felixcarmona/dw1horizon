@@ -677,14 +677,14 @@
       "reason": "The rite of return: a third option on the save machine menu sends a grown partner back to the egg (script 212 section 74), and the reborn baby keeps a happy farewell; The rite of return: a third option on the save machine menu sends a grown partner back to the egg (script 212 section 74), and the reborn baby keeps a happy farewell; The rite of return: a third option on the save machine menu sends a grown partner back to the egg (script 212 section 74), and the reborn baby keeps a happy farewell; New Game Plus: the save machine of Jijimon's house starts the adventure again, and in a New Game Plus run gives the partner its earlier form back"
     },
     "zones/ogre-fortress/s047-47/script.py": {
-      "original_sha256": "13649da26f4a0392ddcee94d807def4d23988c2f17c58c0dea4deda52bad6671",
-      "authored_sha256": "c46902bb7658a69faa0e76a07c5171ba2aec59fe3648751660e2bc9b9c64e31d",
-      "reason": "The post-game rematch stations hold the Chaos Generals (ChaosGreymon in the fortress room, ChaosPiedmon in the mansion basement, ChaosSeadramon in the ice hall); with NEW DIGIMON off the engine turns them back into Machinedramon"
+      "original_sha256": "6335263927e0c0d09e9a46dc5931f3555731db67743e92aeda4b33517da631c3",
+      "authored_sha256": "f1c97cfc2e28334ba6c5326b10c247b059a21581501a99c8c6b9cd58c5ca383d",
+      "reason": "The post-game rematch stations hold the Chaos Generals (ChaosGreymon in the fortress room, ChaosPiedmon in the mansion basement, ChaosSeadramon in the ice hall); with NEW DIGIMON off the engine turns them back into Machinedramon; after the Chaos General falls, the Digimon it had taken over is Agumon"
     },
     "zones/mansion-basement/s063-66/script.py": {
-      "original_sha256": "0bc91a13db30e867f4b8e452d267b0a6779aa13921ae2b142e33b061b7e12111",
-      "authored_sha256": "2d503622d74f8834c628a47bf5b1ebfdf4d6537e9531c9b1559354391824d282",
-      "reason": "The post-game rematch stations hold the Chaos Generals (ChaosGreymon in the fortress room, ChaosPiedmon in the mansion basement, ChaosSeadramon in the ice hall); with NEW DIGIMON off the engine turns them back into Machinedramon"
+      "original_sha256": "6e5b503d9bed060e4f89a233a54895e52826e7ea3d5ca4839911c0f0a2d1309f",
+      "authored_sha256": "a73dd4675e2e49ffcd962eefb9e02a7c6261b7376b058a27879df34ae4a51fe3",
+      "reason": "The post-game rematch stations hold the Chaos Generals (ChaosGreymon in the fortress room, ChaosPiedmon in the mansion basement, ChaosSeadramon in the ice hall); with NEW DIGIMON off the engine turns them back into Machinedramon; after the Chaos General falls, the Digimon it had taken over is Tsukaimon"
     },
     "zones/ice-sanctuary/s093-97/script.py": {
       "original_sha256": "b24152ecfbfbd37a58fbe281a11124bb8e02ba73a12c81efe6cee29fa4924b6c",
@@ -692,9 +692,9 @@
       "reason": "The raised Angemon pedestal blocks the floor it slides onto (z 1500 -> 2000): its new rear is impassable"
     },
     "zones/ice-sanctuary/s100-104/script.py": {
-      "original_sha256": "752fb5278ed0366df0aea209c6a3e36e8c39509276e95af8cf86d15fe99cb041",
-      "authored_sha256": "467d36afcddc5d926b6d40034ed6164761efce8c27275888327989341908c9a8",
-      "reason": "The post-game rematch stations hold the Chaos Generals (ChaosGreymon in the fortress room, ChaosPiedmon in the mansion basement, ChaosSeadramon in the ice hall); with NEW DIGIMON off the engine turns them back into Machinedramon"
+      "original_sha256": "7dbe8971f23e157cab9c03c1e7521721115e234b0b0d3acbf7116664010b885b",
+      "authored_sha256": "8339464dc81fdc21d20ae3db010e92ed03507248fdbe8768cca5f3b594277988",
+      "reason": "The post-game rematch stations hold the Chaos Generals (ChaosGreymon in the fortress room, ChaosPiedmon in the mansion basement, ChaosSeadramon in the ice hall); with NEW DIGIMON off the engine turns them back into Machinedramon; after the Chaos General falls, the Digimon it had taken over is Penguinmon"
     }
   }
 }
