@@ -1379,6 +1379,8 @@ Dragomon (291): `field_animations/dragomon_gait.py` writes its idle, walk, condi
 `python3 -m tools.models.field_animations.dragomon_gait --source BEFORE.MMD --out AFTER.MMD --tim-out AFTER.TIM` on the model before this change
 (`edit.py get 291`), then `edit.py put 291 AFTER.MMD AFTER.TIM`; check with `tools.test_dragomon_gait`. The programs are replaced in place, so slot 33
 (battle idle) follows the idle and slot 36 (battle movement) follows the run; the poor and sick idles (slots 1, 14-18, 34) are untouched.
+Dragomon's other clips (`field_animations/dragomon_care.py`, test `tools.test_dragomon_care`): the donor-made condition idles, the tired battle idle, eating, both training clips, praise, scold, Megaton Punch, Tremar and the battle run kept the donor's pelvis, so the lower body floated 90-170 units up or swung in front of the chest. The generator keeps every other channel and solves the pelvis and legs again onto the field idle's planted feet (the two jump clips are let down so their lowest tick touches the floor). Run it on `edit.py get 291` of the commit before, then `edit.py put 291`.
+
 
 Species 294 (Datamon): `field_animations/datamon_gait.py` writes slots 0, 2, 3 and 4 again (a 72-tick idle, a 36-tick walk,
 a 28-tick tired walk and a 21-tick run at 15, 11 and 36 units a tick, slow 12, 14 and 7 tick strides) on the importer's
