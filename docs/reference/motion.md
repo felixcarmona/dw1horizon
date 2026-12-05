@@ -70,7 +70,8 @@ and the imported flyer sweep are recorded in [field-hover.md](field-hover.md).
 
 **Battle slots stay the source game's own; field slots are ours.** For an imported species, slots 0x21-0x24 hold the clips
 the source game made for the fight, and our field work (slots 0-4) never aliases them: a generator or delta that wants a
-battle slot to equal a field clip is a defect, and `tools/models/battle_restore.py` takes the importer's clip back
+battle slot to equal a field clip is a defect (the one exception is a species whose source game has no movement clips at
+all: LadyDevimon's 0x23/0x24, below), and `tools/models/battle_restore.py` takes the importer's clip back
 (retimed to the length the slot has now: idles keep their speed and repeat whole cycles, movement keeps its root travel
 and its no-lunge rule, a one-shot clip such as a victory or a technique stays one-shot and holds its last pose). Byte-identity of slots 0-4 and the mesh is proved per species before the delta is stored. An original that sits far off
 the natural stance (torso tipped back, head looking up) is corrected with a constant pitch of its own bones (`pitch`), which
