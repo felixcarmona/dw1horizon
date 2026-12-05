@@ -142,7 +142,6 @@ static void ring_text(const char *pl, const char *id, const char *text) {
 static const char *vote_ballot(const char *platform, const char *user, const char *id) {   /* mutex held */
   if (!vote.open) return "chat commands are off: effects come from donations and votes";
   int o = (id[0] >= '1' && id[0] <= '3' && !id[1]) ? id[0] - '1' : -1;
-  if (o < 0) for (int i = 0; i < 3; i++) if (!strcmp(vote.opt[i], id)) o = i;
   if (o < 0) return "vote 1, 2 or 3";
   char key[56]; snprintf(key, sizeof key, "%s:%s", platform, user);
   for (int i = 0; i < vote.nvoted; i++) if (!strcmp(vote.voted[i], key)) return "already voted";

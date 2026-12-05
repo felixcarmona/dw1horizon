@@ -8,8 +8,8 @@
 
 typedef const char *(*YtSink)(const char *platform, const char *user, const char *id, int amount);
 
-/* The pure part (tested offline): one liveChatMessages.list reply. For each text message that starts with "!" it calls
- * sink("youtube", channelId, command, 0). Gives back the next page token (nextpage), the wait the server asks for in
+/* The pure part (tested offline): one liveChatMessages.list reply. For each text message that is just 1, 2 or 3 (a vote) it calls
+ * sink("youtube", channelId, "1".."3", 0). Gives back the next page token (nextpage), the wait the server asks for in
  * ms (*poll_ms, 0 if absent) and the number of messages handled; -1 if the text has no "items". first: the
  * first page is the chat's history, skipped (token and wait still read). */
 int yt_parse_chat(const char *json, int first, YtSink sink, char *nextpage, size_t np, int *poll_ms);

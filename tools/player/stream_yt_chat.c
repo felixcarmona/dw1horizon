@@ -34,11 +34,10 @@ int yt_parse_chat(const char *json, int first, YtSink sink, char *nextpage, size
     snprintf(p, sizeof p, "items.%d.authorDetails.channelId", i);
     if (sj_str(json, p, who, sizeof who)) continue;
     const char *t = text; while (*t == ' ') t++;
-    if (*t != '!') continue;
-    char id[24]; size_t k = 0;
-    for (t++; *t && !isspace((unsigned char)*t) && k + 1 < sizeof id; t++) id[k++] = (char)tolower((unsigned char)*t);
-    id[k] = 0;
-    if (!k) continue;
+    if (*t == '!') t++;
+    char id[2] = { t[0], 0 };   /* a vote: just 1, 2 or 3; chat does nothing else */
+    if (id[0] < '1' || id[0] > '3') continue;
+    { const char *r = t + 1; while (*r == ' ') r++; if (*r) continue; }
     snprintf(p, sizeof p, "items.%d.authorDetails.displayName", i);
     if (!sj_str(json, p, dn, sizeof dn)) { size_t l = strlen(who); if (l + 2 + strlen(dn) < sizeof who) snprintf(who + l, sizeof who - l, "\x1f%s", dn); }
     if (sink) sink("youtube", who, id, 0);

@@ -7,14 +7,14 @@ static const char *sink(const char *p, const char *u, const char *id, int a) { a
 #define CHK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); bad++; } } while (0)
 int main(void) {
   const char *j = "{\"kind\":\"youtube#liveChatMessageListResponse\",\"pollingIntervalMillis\":5000,\"nextPageToken\":\"GAS=\","
-    "\"items\":[{\"snippet\":{\"type\":\"textMessageEvent\",\"textMessageDetails\":{\"messageText\":\"hola\"}},\"authorDetails\":{\"channelId\":\"UCa\"}},"
-    "{\"snippet\":{\"type\":\"textMessageEvent\",\"textMessageDetails\":{\"messageText\":\"  !HUNGER please\"}},\"authorDetails\":{\"channelId\":\"UCb\",\"displayName\":\"Bea\"}},"
+    "\"items\":[{\"snippet\":{\"type\":\"textMessageEvent\",\"textMessageDetails\":{\"messageText\":\"!hunger\"}},\"authorDetails\":{\"channelId\":\"UCa\"}},"
+    "{\"snippet\":{\"type\":\"textMessageEvent\",\"textMessageDetails\":{\"messageText\":\"  !2 \"}},\"authorDetails\":{\"channelId\":\"UCb\",\"displayName\":\"Bea\"}},"
     "{\"snippet\":{\"type\":\"superChatEvent\"},\"authorDetails\":{\"channelId\":\"UCc\"}},"
     "{\"snippet\":{\"type\":\"textMessageEvent\",\"textMessageDetails\":{\"messageText\":\"!\"}},\"authorDetails\":{\"channelId\":\"UCd\"}}]}";
   char np[64]; int poll;
   CHK(yt_parse_chat(j, 1, sink, np, sizeof np, &poll) == 0 && calls == 0 && !strcmp(np, "GAS=") && poll == 5000);   /* history skipped */
   CHK(yt_parse_chat(j, 0, sink, np, sizeof np, &poll) == 1 && calls == 1);
-  CHK(!strcmp(last[0], "youtube") && !strcmp(last[1], "UCb\x1f" "Bea") && !strcmp(last[2], "hunger"));
+  CHK(!strcmp(last[0], "youtube") && !strcmp(last[1], "UCb\x1f" "Bea") && !strcmp(last[2], "2"));
   calls = 0;
   CHK(yt_parse_chat("{\"items\":[{\"snippet\":{\"type\":\"superChatEvent\",\"superChatDetails\":{\"amountMicros\":\"5000000\",\"currency\":\"EUR\"}},\"authorDetails\":{\"channelId\":\"UCz\"}}]}", 0, sink, np, sizeof np, &poll) == 1);
   CHK(!strcmp(last[2], "$money") && amt == 500 && !strcmp(last[1], "UCz"));

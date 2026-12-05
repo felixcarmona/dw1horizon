@@ -35,11 +35,10 @@ int tw_parse(const char *text, YtSink sink, char *pong, size_t pn) {
       if (u && (u == tags || u[-1] == ';')) { u += 13; size_t k = strcspn(u, ";"), l = strlen(uid); if (k > 30) k = 30; if (l + 2 + k < sizeof uid) { uid[l] = 0x1f; memcpy(uid + l + 1, u, k); uid[l + 1 + k] = 0; } }
     }
     while (*msg == ' ') msg++;
-    if (*msg != '!') continue;
-    char id[24]; size_t k = 0;
-    for (msg++; *msg && !isspace((unsigned char)*msg) && k + 1 < sizeof id; msg++) id[k++] = (char)tolower((unsigned char)*msg);
-    id[k] = 0;
-    if (!k) continue;
+    if (*msg == '!') msg++;
+    char id[2] = { msg[0], 0 };   /* a vote: just 1, 2 or 3; chat does nothing else */
+    if (id[0] < '1' || id[0] > '3') continue;
+    { const char *r = msg + 1; while (*r == ' ') r++; if (*r) continue; }
     if (sink) sink("twitch", uid, id, 0);
     handled++;
   }

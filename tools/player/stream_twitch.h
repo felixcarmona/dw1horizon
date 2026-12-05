@@ -6,9 +6,9 @@
 #include <stddef.h>
 #include "stream_yt.h"   /* YtSink */
 
-/* The pure part (tested offline): text from the IRC socket, one or more lines. A PRIVMSG that starts with "!" calls
- * sink("twitch", user-id, command, 0). pong gets "PONG ..." (to send back) when the server pinged, else "". Returns the
- * number of commands handled. */
+/* The pure part (tested offline): text from the IRC socket, one or more lines. A PRIVMSG that is just 1, 2 or 3 (a vote) calls
+ * sink("twitch", user-id, "1".."3", 0). pong gets "PONG ..." (to send back) when the server pinged, else "". Returns the
+ * number of votes handled. */
 int tw_parse(const char *text, YtSink sink, char *pong, size_t pn);
 
 void tw_start(const char *channel_file, YtSink sink, void (*log)(const char *));
