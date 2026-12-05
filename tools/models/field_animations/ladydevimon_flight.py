@@ -15,7 +15,8 @@ moved, only the root travelled, so the three read as the same statue sliding. Th
 
 Wings flap about a horizontal axis through the shoulder blade, each leaf about its own (the left leaf points sideways
 and the right leaf back). Every clip repeats its pose cycle exactly (the last tick equals the first), the wings, body,
-arms and legs share the one beat. Tick counts, the root travel (the field speed) and the footstep sounds are kept.
+arms and legs share the one beat. The battle walk and run (slots 35 and 36) play the walk and the run again: her source game
+has no movement clips (the importer made them field twins, and the retimed copies crawled at 6 and 11 units a tick). Tick counts, the root travel (the field speed) and the footstep sounds are kept.
 """
 import copy
 import hashlib
@@ -31,6 +32,10 @@ from tools.models.field_animations.lillymon_flight import Rig, swing, wave
 SPECIES = 223
 NB = 29
 SLOTS = (0, 1, 2, 3, 4)
+# battle walk and run (35, 36): her Card Battle source has no movement clips of its own (the importer's are the field twins),
+# so they play the walk and the run again, at their speed (natives: 0x23 is the field walk, 0x24 the field run)
+BATTLE = {35: 2, 36: 4}
+CHANGED = SLOTS + tuple(BATTLE)
 HAIR = (4, 5)
 BACK = (8, 9)
 CLOTH = 10
@@ -165,6 +170,8 @@ def author(model, skeleton):
     streams[1] = streams[0]
     for slot in SLOTS:
         result.anims.table[slot] = streams[slot]
+    for slot, field in BATTLE.items():
+        result.anims.table[slot] = streams[field]
     for anim in result.anims.anims:
         anim.tail = b''
     result.anims.anims, result.anims.table = motioncyclelayer.share_identical_streams(result.anims.anims,
@@ -173,8 +180,8 @@ def author(model, skeleton):
     effective = mmd.MMD.parse(output, NB)
     effective.type = SPECIES
     assert effective.tmd.build() == old.tmd.build()
-    assert changed_programs(old, effective) == list(SLOTS), changed_programs(old, effective)
-    for slot in SLOTS:
+    assert changed_programs(old, effective) == list(CHANGED), changed_programs(old, effective)
+    for slot in CHANGED:
         samples, loop, _ = animsheet.slot_frames(effective, NB, slot)
         assert loop == 0
         checks.append(dict(slot=slot, ticks=len(samples) - 1,

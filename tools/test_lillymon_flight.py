@@ -31,7 +31,7 @@ class LillymonFlight(unittest.TestCase):
         mmd.exe().add_type(209, self.skeleton)
         model = mmd.MMD.parse(data, 23)
         model.type = 209
-        return {s: animsheet.slot_frames(model, 23, s) for s in flight.SLOTS}, model
+        return {s: animsheet.slot_frames(model, 23, s) for s in flight.CHANGED}, model
 
     def test_only_the_field_slots_change_and_the_speed_stays(self):
         before, old = self.clips(self.before)
@@ -41,6 +41,17 @@ class LillymonFlight(unittest.TestCase):
             self.assertEqual(after[slot][0][-1][0][8], before[slot][0][-1][0][8])
             self.assertEqual([e[0] for e in after[slot][2]], [e[0] for e in before[slot][2]])
         self.assertEqual(new.tmd.build(), old.tmd.build())
+
+    def test_the_battle_movement_is_the_walk_and_the_run_at_native_speed(self):
+        after, _ = self.clips(self.after)
+        for slot, field, floor in ((35, 2, 15), (36, 4, 35)):
+            self.assertEqual(len(after[slot][0]), len(after[field][0]), slot)
+            self.assertEqual([f[1:] for f in after[slot][0]], [f[1:] for f in after[field][0]], slot)
+            frames = after[slot][0]
+            speed = abs(frames[-1][0][8] - frames[0][0][8]) / (len(frames) - 1)
+            self.assertGreaterEqual(speed, floor, slot)
+            # alive, not a sliding statue: the bones turn from tick to tick
+            self.assertTrue(any(frames[i][1:] != frames[0][1:] for i in range(1, len(frames))), slot)
 
     def test_loops_are_seamless_and_the_clips_differ(self):
         after, _ = self.clips(self.after)

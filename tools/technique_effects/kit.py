@@ -71,9 +71,17 @@ class Fx:
         self.DEST = self.vec()              # where the next travel() instance goes
         self.HIT = self.var()               # 1 after strike() or a shot() touched somebody
         self.KEEP = self.vec()
+        self.CASTING = self.var()           # 1 only while the start script runs the init script's settings
         self.root = self.pool('root', 1)
         a = self.a
         a.label('start')
+        # the engine runs the init script once, when the chunk loads for the fight, and the start script at every
+        # cast: running its settings again here makes each cast begin as the first did (Clay Bomb's throw counter,
+        # left at 3 by the first cast, never again reached the throw that hits). A jump, not a call: the engine's
+        # return reloads the instance from the first context, which after a cast still names the old root, and the
+        # new root would then take that one's caster and target as its parent's
+        self.set(self.CASTING, 1); a.jmp('init')
+        a.label('start_go'); self.set(self.CASTING, 0)
         self.spawn(self.root)
         a.pusha(LAUNCH, B); a.sub('checkTechCompatibility')
         self.handlers('root_tick', 'draw' if draw else 'noop')
@@ -545,6 +553,7 @@ class Fx:
         for v, values in self.inits:
             for k, x in enumerate(values):
                 self.set(at(v, k), x)
+        self.br(self.CASTING, '==', 1, 'start_go')
         a.ret()
         off = (a.here() + 3) & ~3
         for p in self.pools:

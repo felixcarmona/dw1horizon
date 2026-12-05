@@ -46,23 +46,6 @@
       {"op": "turn", "bone": 3, "axis": "x", "deg": -24},
       {"op": "lift", "bone": 1, "up": 60}
     ]},
-    "35": {"ticks": 89, "rig": [35, 33], "ops": [
-      {"op": "turn", "bone": 7, "axis": "z", "deg": -45, "ticks": [12, 24, 56, 66]},
-      {"op": "turn", "bone": 10, "axis": "z", "deg": 45, "ticks": [12, 24, 56, 66]}
-    ]},
-    "36": {"ticks": 89, "rig": [36, 33], "ops": [
-      {"op": "turn", "bone": 1, "axis": "x", "deg": -25},
-      {"op": "turn", "bone": 2, "axis": "x", "deg": 25},
-      {"op": "turn", "bone": 7, "axis": "z", "deg": -55, "ticks": [4, 14, 26, 34]},
-      {"op": "turn", "bone": 10, "axis": "z", "deg": 55, "ticks": [4, 14, 26, 34]},
-      {"op": "turn", "bone": 7, "axis": "z", "deg": -55, "ticks": [48, 58, 70, 78]},
-      {"op": "turn", "bone": 10, "axis": "z", "deg": 55, "ticks": [48, 58, 70, 78]},
-      {"op": "mirror", "bone": 17, "from": 13},
-      {"op": "mirror", "bone": 18, "from": 14},
-      {"op": "mirror", "bone": 19, "from": 15},
-      {"op": "mirror", "bone": 20, "from": 16},
-      {"op": "wave", "bone": 21, "axis": "x", "deg": 12, "cycles": 2, "phase": 0.0}
-    ]},
     "44": {"ticks": 82, "rig": [44, 44], "ops": [
     ]}
   },
@@ -241,12 +224,6 @@
       {"op": "lift", "bone": 1, "up": 40},
       {"op": "lift", "bone": 1, "up": -7}
     ]},
-    "35": {"ticks": 65, "rig": [0, 0], "body": "scale", "ops": [
-      {"op": "lift", "bone": 1, "up": -16}
-    ]},
-    "36": {"ticks": 65, "rig": [0, 0], "body": "scale", "ops": [
-      {"op": "lift", "bone": 1, "up": -16}
-    ]},
     "42": {"ticks": 54, "rig": [0, 0], "body": "scale", "ops": [
       {"op": "lift", "bone": 1, "up": -13}
     ]},
@@ -305,18 +282,6 @@
     ]}
   },
   "249": {
-    "35": {"ticks": 92, "rig": [35, 33], "ops": [
-      {"op": "turn", "bone": 1, "axis": "x", "deg": -35},
-      {"op": "turn", "bone": 2, "axis": "x", "deg": -10},
-      {"op": "turn", "bone": 3, "axis": "x", "deg": 20},
-      {"op": "lift", "bone": 1, "up": 120}
-    ]},
-    "36": {"ticks": 92, "rig": [36, 33], "ops": [
-      {"op": "turn", "bone": 1, "axis": "x", "deg": -35},
-      {"op": "turn", "bone": 2, "axis": "x", "deg": -16},
-      {"op": "turn", "bone": 3, "axis": "x", "deg": 26},
-      {"op": "lift", "bone": 1, "up": 130}
-    ]},
     "44": {"ticks": 27, "rig": [0, 0], "body": "scale", "ops": [
       {"op": "turn", "bone": 7, "axis": "x", "deg": 20}
     ]},

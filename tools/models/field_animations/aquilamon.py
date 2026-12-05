@@ -19,7 +19,9 @@ the body's height and the clip's pace:
 - Run (slot 4): the beat played twice as fast (44 ticks), the climb scaled to 22%, the body pitched 12 degrees further
   nose-down, 44 units per tick as before.
 
-The battle programs, care programs and the mesh stay exact. The current-model repair
+The battle walk and run (slots 35, 36) play the walk and the run again (`BATTLE`, `--battle-current` on the reviewed
+delta): an earlier restore had stretched the importer's twins of them to 89 ticks, 5 and 14 units a tick, a crawl.
+The other battle programs, care programs and the mesh stay exact. The current-model repair
 also covers slots 1 and 18 independently so their condition acting remains intact.
 """
 import argparse
@@ -53,6 +55,7 @@ FLIGHT = {
     4: (2.0, 0.22, 12, 80),
 }
 IDLES = (0, 1, 18)
+BATTLE = {35: 2, 36: 4}     # battle walk and run: the field walk and run's streams
 
 
 class Bird(MeshHover):
@@ -92,6 +95,20 @@ def settle(bird, frames, low, high):
     only bounds the minimum: the raised wings still carried the toes 437 units up.
     """
     bird.settle(frames, low, high, BODY)
+
+
+def battle_current(data, skeleton):
+    """The reviewed delta with the battle walk and run playing the field walk and run (slots 35, 36 share 2 and 4)."""
+    mmd.exe().add_type(SPECIES, skeleton)
+    model = mmd.MMD.parse(data, len(skeleton))
+    model.type = SPECIES
+    for slot, field in BATTLE.items():
+        model.anims.table[slot] = model.anims.table[field]
+    model.anims.anims, model.anims.table = motioncyclelayer.share_identical_streams(
+        model.anims.anims, model.anims.table)
+    output = model.build()
+    motionstorage.require(output, len(skeleton))
+    return output
 
 
 def lower_current(data, skeleton):
@@ -158,9 +175,13 @@ def main():
     p.add_argument('--source', type=Path, required=True)
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--report', type=Path)
+    p.add_argument('--battle-current', action='store_true', help='make the battle walk and run play the field walk and run')
     p.add_argument('--lower-current', action='store_true', help='repair a current reviewed delta, preserving battle/care')
     a = p.parse_args()
     skeleton = json.loads((ROOT / 'content/species/188-aquilamon.json').read_text())['model']['skeleton']
+    if a.battle_current:
+        a.out.write_bytes(battle_current(a.source.read_bytes(), skeleton))
+        return
     if a.lower_current:
         a.out.write_bytes(lower_current(a.source.read_bytes(), skeleton))
         return

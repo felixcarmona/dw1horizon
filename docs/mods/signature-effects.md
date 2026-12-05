@@ -52,7 +52,11 @@ What the engine allows: a finisher deals one damage event per target per cast, s
 visual. 34 of the finishers fly to the place where the target stood and can be dodged by a target that walks
 away (the list is `FINISHERS_DODGED` in `tools/test_technique_effects.py`); the others hit as they land.
 `tools/test_technique_effects.py` builds each one, plays it in the simulator to its end and checks that it hits what
-its design says, and that the 34 that fly miss a target that walks away.
+its design says, and that the 34 that fly miss a target that walks away. The engine runs a chunk's init script
+once, when the fight loads it, and its start script at every cast, so the kit's start script sets the effect's
+variables again (a counter left by the first cast had kept Clay Bomb, Junk Chunker, Giant Missile, Mail Bomber and
+Trump Sword from hitting after the first cast of a fight); the same test casts each effect three times from one load
+and checks that every cast hits and sounds as the first.
 
 The table is made from the two data files, sorted by species id. "What plays" is `behavior.look`.
 
