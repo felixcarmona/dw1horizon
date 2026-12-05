@@ -376,7 +376,7 @@ static void handle(sh_sock c) {
       "div{margin:6px;padding:8px 16px;border-radius:12px;background:rgba(40,30,90,.78);width:fit-content;animation:in .4s}"
       "@keyframes in{from{transform:translateX(-60px);opacity:0}}</style><body id=b><script>const K='%s';let s=0;"
       "setInterval(async()=>{try{const j=await (await fetch('/events?since='+s+'&key='+K)).json();s=j.seq;"
-      "for(const e of j.events){const d=document.createElement('div');d.textContent=(e.name?e.name+': ':'')+e.text+' ('+e.platform+')';b.prepend(d);setTimeout(()=>d.remove(),8000)}}catch(x){}},1000)</script>", key);
+      "for(const e of j.events){const d=document.createElement('div');d.textContent=(e.name?e.name+': ':'')+e.text+(e.platform=='vote'?'':' ('+e.platform+')');b.prepend(d);setTimeout(()=>d.remove(),8000)}}catch(x){}},1000)</script>", key);
     reply(c, 200, "text/html", o); return;
   }
   if (!strcmp(path, "/profile")) {
