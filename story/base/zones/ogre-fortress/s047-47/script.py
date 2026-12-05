@@ -11,7 +11,7 @@ agumon1 = fortress.npc(Species.Agumon, slot=1)
 agumon2 = fortress.npc(Species.Agumon, slot=2)
 chaosgreymon = fortress.npc(Species.ChaosGreymon, slot=3)
 analogman = fortress.npc(Species.Analogman, slot=4)
-slot5 = fortress.npc(None, slot=5)    # the .MAP has Muchomon here; the script spawns what stands here
+slot5 = fortress.npc(None, slot=5)    # the .MAP has Agumon here; the script spawns what stands here
 t5 = text.s047.sec5
 t6 = text.s047.sec6
 t60 = text.s047.sec60
@@ -114,8 +114,8 @@ def step9():    # section 60
     tamer.arrived()
     chaosgreymon.leave()
     tamer.say(t60.u5)
-    load(Species.Muchomon)
-    spawn(Species.Muchomon, slot=5)
+    load(Species.Agumon)
+    spawn(Species.Agumon, slot=5)
     slot5.say(t60.u6)
     slot5.face(tamer)
     wait(1000)

@@ -8,7 +8,7 @@ from dw.names import *
 sanctuary = screen(Screen.ice_sanctuary_104)
 chaosseadramon = sanctuary.npc(Species.ChaosSeadramon, slot=0)
 analogman = sanctuary.npc(Species.Analogman, slot=1)
-slot2 = sanctuary.npc(None, slot=2)    # the .MAP has SnowAgumon here; the script spawns what stands here
+slot2 = sanctuary.npc(None, slot=2)    # the .MAP has Penguinmon here; the script spawns what stands here
 t60 = text.s100.sec60
 
 @sanctuary.on_enter
@@ -41,8 +41,8 @@ def step9():    # section 60
     tamer.arrived()
     chaosseadramon.leave()
     tamer.say(t60.u5)
-    load(Species.SnowAgumon)
-    spawn(Species.SnowAgumon, slot=2)
+    load(Species.Penguinmon176)
+    spawn(Species.Penguinmon176, slot=2)
     slot2.say(t60.u6)
     slot2.face(tamer)
     wait(1000)

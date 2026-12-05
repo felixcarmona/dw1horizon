@@ -9,7 +9,7 @@ basement = screen(Screen.mansion_basement)
 myotismon = basement.npc(Species.Myotismon177, slot=0)
 chaospiedmon = basement.npc(Species.ChaosPiedmon, slot=1)
 analogman = basement.npc(Species.Analogman, slot=2)
-slot3 = basement.npc(None, slot=3)    # the .MAP has Soulmon here; the script spawns what stands here
+slot3 = basement.npc(None, slot=3)    # the .MAP has Tsukaimon here; the script spawns what stands here
 t254 = text.s063.sec254
 t5 = text.s063.sec5
 t60 = text.s063.sec60
@@ -111,8 +111,8 @@ def step9():    # section 60
     tamer.arrived()
     chaospiedmon.leave()
     tamer.say(t60.u5)
-    load(Species.Soulmon)
-    spawn(Species.Soulmon, slot=3)
+    load(Species.Tsukaimon)
+    spawn(Species.Tsukaimon, slot=3)
     slot3.say(t60.u6)
     slot3.face(tamer)
     wait(1000)
