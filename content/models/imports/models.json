@@ -56,7 +56,7 @@
  "236": {"movement_sound": 15, "model": "236-DemiDevimon.MMD", "aliases_applied": true, "texture": "236-DemiDevimon.TIM", "field_overlay": "demidevimon-native-flight"},
  "237": {"model": "237-Diaboromon.MMD", "aliases_applied": true, "buster_dive_clip": {"source_sha256": "e919e9309d14b29278f37fa5f2a59566927a2de6f96035f4887470f93ace138d", "pose_keys": [[0, 0], [22, 22], [44, 22]]}},
  "238": {"model": "238-Dolphmon.MMD", "aliases_applied": true, "field_overlay": "dolphmon-gaits", "technique_aliases": {"Bubble Shot": "Tear Drop", "Aqua Jet": "Wind Cutter", "Rain Dance": "Aqua Magic", "Winter Blast": "Aqua Magic", "Confused Storm": "Aqua Magic"}},
- "239": {"field_overlay": "gizamon-active-gait", "model": "239-Gizamon.MMD", "aliases_applied": true, "technique_aliases": {"Dynamite Kick (44)": "Sonic Jab", "Rain Dance": "Muscle Charge"}},
+ "239": {"field_overlay": "gizamon-active-gait", "model": "239-Gizamon.MMD", "aliases_applied": true, "technique_aliases": {"Water Blit": "Sonic Jab", "Dynamite Kick (44)": "Sonic Jab", "Rain Dance": "Muscle Charge"}},
  "240": {"model": "240-Gesomon.MMD", "aliases_applied": true, "movement_sound": 17, "technique_aliases": {"Aqua Jet": "Ice Needle", "Whirlpool": "Water Blit", "Hydro Cannon": "Giga Freeze"}},
  "241": {"model": "241-Wizardmon.MMD", "aliases_applied": true, "field_overlay": "wizardmon-native", "technique_aliases": {"Dark Bolt": "Wind Cutter", "Evil Whisper": "Muscle Charge", "Nightmare": "Electric Cloud", "Death Grip": "Static Elect"}},
  "242": {"model": "242-Sorcermon.MMD", "aliases_applied": true, "field_overlay": "sorcermon-native"},
