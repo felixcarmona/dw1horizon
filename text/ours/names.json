@@ -24,6 +24,7 @@
  "btl.BTL_STR_SHOUT_RUN": "Run!",
  "btl.BTL_STR_SHOUT_YOUR_CALL": "Your call!",
  "btl.BTL_STR_WAS_INJURED": "#C1#R got hurt! #W",
+ "btl.BTL_STR_WILD_SURGED": "#C1#R surged with power! #W",
  "btl.BTL_STR_WHITE_WAIT": "#C1!#W",
  "dget.DGET_STR_TOURNAMENT": "Tournament",
  "fish.FISH_FMT_GREAT_TOTAL_LENGTH_M_CM": "Wow! Length: %d m %d cm!",

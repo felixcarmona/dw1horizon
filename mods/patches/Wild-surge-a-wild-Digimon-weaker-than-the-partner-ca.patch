@@ -1,0 +1,440 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 5 Dec 2026 22:20:30 +0000
+Subject: [PATCH] Wild surge: a wild Digimon weaker than the partner can power
+ up once mid-battle (x1.5 Offense, Defense, Speed and Brains, HP back to 60 %,
+ statuses cleared, double bits), with a hook for wild evolution
+
+---
+ include/dw/mod_rules.h   |  17 +++
+ src/btl/battle_hud.c     |  15 +++
+ src/btl/battle_main.c    | 278 +++++++++++++++++++++++++++++++++++++++
+ src/main/battle_ui.c     |   5 +-
+ text/btl/battle_hud.yaml |   3 +
+ 5 files changed, 317 insertions(+), 1 deletion(-)
+
+diff --git a/include/dw/mod_rules.h b/include/dw/mod_rules.h
+index 9e5f82c..b1bd67b 100644
+--- a/include/dw/mod_rules.h
++++ b/include/dw/mod_rules.h
+@@ -97,6 +97,23 @@ extern int16_t MOD_CHALLENGE[MOD_CHALLENGE_SIZE];
+ #define BTL_CHALLENGE_SIZE	4
+ extern uint8_t MOD_CHALLENGE_NO_BAG; /* the bag is empty in this battle */
+ 
++/* wild surge: BTL_WILD_SURGE[] (the battle overlay, battle_main.c), every slot -1 = the rule does not exist, written by
++ * tools/balance.py from content/tables/battle-rules.json "wildSurge". A wild enemy weaker than the partner can power up
++ * once in a battle when its HP first falls to firstRoll.hpPercent; a chance of 0 (or -1) turns that outcome off. */
++#define BTL_WS_EVOLVE		0 /* firstRoll.evolveChance: percent, an evolution (until wild evolution exists, a surge) */
++#define BTL_WS_EVOLVE_FAR	1 /* firstRoll.evolveChanceFar: the same for an enemy farStages or more stages below the partner */
++#define BTL_WS_FAR_STAGES	2 /* firstRoll.farStages */
++#define BTL_WS_SURGE		3 /* firstRoll.surgeChance: percent after the evolution's, a surge */
++#define BTL_WS_FIRST_HP		4 /* firstRoll.hpPercent: the roll, once, when the enemy's HP is at or below this */
++#define BTL_WS_SECOND_HP	5 /* secondRoll.hpPercent: a surged enemy's second roll */
++#define BTL_WS_SECOND_EVOLVE	6 /* secondRoll.evolveChance */
++#define BTL_WS_STRENGTH		7 /* eligible.strengthPercent: the partner's strength (DANGER ALERT's) at least this percent of the enemy's */
++#define BTL_WS_PARTNER_HP	8 /* eligible.partnerHpPercent: the partner's HP at least this percent of its maximum */
++#define BTL_WS_STATS		9 /* surge.statPercent: Offense, Defense, Speed and Brains */
++#define BTL_WS_HP		10 /* surge.hpPercent: the HP it recovers to, of its maximum */
++#define BTL_WS_BITS		11 /* surge.bitsPercent: its bits when beaten */
++#define BTL_WS_SIZE		12
++
+ /* a new game and a new partner: MOD_NEWGAME[], every slot -1 = the rule does not exist (modNewGame answers 0), written by tools/balance.py
+  * from content/tables/new-game.json */
+ #define MOD_NEWGAME_SIZE	78
+diff --git a/src/btl/battle_hud.c b/src/btl/battle_hud.c
+index 1578a11..e05b804 100644
+--- a/src/btl/battle_hud.c
++++ b/src/btl/battle_hud.c
+@@ -556,6 +556,21 @@ void BTL_appendItemDroppedText(Entity *e)
+ 	BATTLE_END_BOX_LINE_COUNT += 2;
+ }
+ 
++/* MOD (wild surge, battle_main.c): a line for each enemy that surged in the fight */
++int32_t BTL_wildSurged(int32_t i);
++void BTL_appendWildSurgeText(void)
++{
++	int32_t i;
++
++	for (i = 1; i <= ENEMY_COUNT; i++) {
++		if (!BTL_wildSurged(i)) continue;
++		strcat(BTL_END_BOX_TEXTBUFFER, BTL_STR_YELLOW);
++		strcat(BTL_END_BOX_TEXTBUFFER, DIGIMON_NAME(ENTITY_TABLE[COMBAT_DATA_PTR->player.entityIds[i]]->type));
++		strcat(BTL_END_BOX_TEXTBUFFER, BTL_STR_WILD_SURGED);
++		BATTLE_END_BOX_LINE_COUNT += 2;
++	}
++}
++
+ void BTL_appendInjuredText(char *name)
+ {
+ 	strcat(BTL_END_BOX_TEXTBUFFER, BTL_STR_YELLOW);
+diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
+index dbe1173..34fc7ad 100644
+--- a/src/btl/battle_main.c
++++ b/src/btl/battle_main.c
+@@ -33,6 +33,7 @@ static int32_t BTL_FLOOR_PCT __attribute__((section(".bss.hard_zero")));
+ #include <dw/swap.h>
+ #include <dw/version.h>
+ #include <dw/mod_rules.h>
++#include <dw/fade.h> /* MOD (wild surge) */
+ 
+ #include "common.h"
+ 
+@@ -2626,6 +2627,278 @@ void BTL_endQuickStartText(void);
+  * the section keeps this small array out of .sdata, which the linker places in the main executable */
+ int16_t BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_SIZE] __attribute__((section(".data.BTL_CHALLENGE_FIGHT"))) = { -1, -1, -1, -1 };
+ 
++extern int32_t IS_TAMERLESS_BATTLE; /* battle_setup.c */
++extern uint8_t IS_PREDEFINED_BATTLE; /* btl.c */
++
++/* MOD (wild surge, mod_rules.h BTL_WS_*): a wild enemy weaker than the partner can power up in the fight. Its rules
++ * and its state are in the battle overlay (the sections keep both out of .sdata/.sbss, which the linker places in the
++ * main executable): the resident heap pays nothing.
++ *
++ * The first time an eligible enemy's HP falls to firstRoll.hpPercent, one roll: evolveChance (evolveChanceFar for an
++ * enemy farStages or more stages below the partner) is an evolution, the next surgeChance a surge, the rest nothing.
++ * A surged enemy rolls once more at secondRoll.hpPercent: secondRoll.evolveChance is an evolution. At most one
++ * evolution a battle. What a roll picks waits for a calm tick (wsCalm), then everyone stands still as for a finisher
++ * for WS_TICKS while the enemy glows; at the flash's peak (WS_PEAK) the change happens.
++ *
++ * Wild evolution is not there yet: wsEvolveTarget answers -1, so a first roll's evolution plays as a surge and a second
++ * roll's is nothing. It is the hook for the species change: a target species there, and wsChange's evolution branch
++ * changes the species and model, keeping the same freeze, effects and teardown. */
++int16_t BTL_WILD_SURGE[BTL_WS_SIZE] __attribute__((section(".data.BTL_WILD_SURGE"))) = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
++
++#define WS_ROLLED	1 /* BTL_WS.enemy[i]: the first roll is done */
++#define WS_SECOND	2 /* the second roll is done */
++#define WS_SURGED	4 /* it surged: bits and the end box */
++#define WS_EVOLVED	8 /* it evolved */
++#define WS_PENDING	16 /* a change waits for a calm tick */
++#define WS_TO_EVOLVE	32 /* ... and it is an evolution (else a surge) */
++#define WS_TICKS	40 /* the freeze, in battle ticks (20 a second) */
++#define WS_PEAK		(WS_TICKS - 5) /* the tick left when the flash is whitest: the change */
++
++struct {
++	int8_t on; /* this battle is one where wild Digimon can surge */
++	int8_t challenge; /* set by modChallengeBattle: a resident challenge */
++	int8_t evolved; /* an evolution happened in this battle */
++	int8_t active; /* the enemy (1..3) changing now, 0 none */
++	int8_t timer; /* the freeze's ticks left */
++	int8_t flash; /* the white flash is ours */
++	int16_t target; /* the species it evolves into (wild evolution) */
++	uint8_t enemy[4]; /* WS_* by fighter index */
++} BTL_WS __attribute__((section(".data.BTL_WS"))) = { 0 };
++
++static DigimonEntity *wsEnemy(int32_t i)
++{
++	return (DigimonEntity *)ENTITY_TABLE[COMBAT_DATA_PTR->player.entityIds[i]];
++}
++
++/* DANGER ALERT's strength (btl.c strengthScore): HP x (Offense + Defense), the field stats before the difficulty */
++static int32_t wsStrength(int32_t i)
++{
++	StatsGains *s = &INITIAL_COMBAT_STATS[i];
++
++	return (s->hp * (s->offense + s->defense)) >> 6;
++}
++
++/* the HP the fight counts: what the bar shows less the damage still to come off it */
++static int32_t wsHP(int32_t i)
++{
++	return wsEnemy(i)->stats.current.currentHP - COMBAT_DATA_PTR->fighter[i].hpDamageBuffer;
++}
++
++static int32_t wsBelow(int32_t i, int32_t percent)
++{
++	int32_t hp = wsHP(i);
++
++	return hp > 0 && hp * 100 <= wsEnemy(i)->stats.base.hp * percent;
++}
++
++/* Wild evolution (not yet): the species enemy i can become now, -1 none */
++static int32_t wsEvolveTarget(int32_t i)
++{
++	(void)i;
++	return -1;
++}
++
++/* the roll's eligibility, when the roll comes: below the partner's stage, strength at least eligible.strengthPercent
++ * of the enemy's, and the partner's HP at least eligible.partnerHpPercent of its maximum */
++static int32_t wsEligible(int32_t i)
++{
++	Stats *p = &PARTNER_ENTITY.digimonEntity.stats;
++
++	if (DIGI_PARA(wsEnemy(i)->entity.type).level >= DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type).level) return 0;
++	if (wsStrength(0) * 100 < wsStrength(i) * BTL_WILD_SURGE[BTL_WS_STRENGTH]) return 0;
++	return p->current.currentHP * 100 >= p->base.hp * BTL_WILD_SURGE[BTL_WS_PARTNER_HP];
++}
++
++static void wsRoll(int32_t i)
++{
++	uint8_t *f = &BTL_WS.enemy[i];
++	int32_t evolve, roll;
++
++	if (!(*f & WS_ROLLED)) {
++		if (!wsBelow(i, BTL_WILD_SURGE[BTL_WS_FIRST_HP])) return;
++		*f |= WS_ROLLED;
++		if (!wsEligible(i)) return;
++		evolve = BTL_WILD_SURGE[BTL_WS_EVOLVE];
++		if (BTL_WILD_SURGE[BTL_WS_FAR_STAGES] > 0 &&
++		    DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type).level - DIGI_PARA(wsEnemy(i)->entity.type).level >= BTL_WILD_SURGE[BTL_WS_FAR_STAGES]) {
++			evolve = BTL_WILD_SURGE[BTL_WS_EVOLVE_FAR];
++		}
++		if (evolve < 0) evolve = 0;
++		roll = randomLimit(100);
++		if (roll < evolve) {
++			*f |= WS_PENDING | WS_TO_EVOLVE; /* falls back to a surge when it cannot evolve */
++		} else if (roll < evolve + BTL_WILD_SURGE[BTL_WS_SURGE]) {
++			*f |= WS_PENDING;
++		}
++		return;
++	}
++	if ((*f & (WS_SURGED | WS_SECOND | WS_PENDING)) == WS_SURGED && wsBelow(i, BTL_WILD_SURGE[BTL_WS_SECOND_HP])) {
++		*f |= WS_SECOND;
++		if (!BTL_WS.evolved && wsEvolveTarget(i) >= 0 && randomLimit(100) < BTL_WILD_SURGE[BTL_WS_SECOND_EVOLVE]) {
++			*f |= WS_PENDING | WS_TO_EVOLVE;
++		}
++	}
++}
++
++/* nothing in motion: no finisher, nobody attacking, blocking, knocked back or with damage still to take, the enemy
++ * not flattened, no screen fade (the timed battle's wait for active techniques, BTL_battleMain) */
++static int32_t wsCalm(int32_t i)
++{
++	int32_t k;
++	FighterData *fighter;
++
++	if (NO_AI_FLAG != 0 || FINISHING_ENTITY != NULL || FADE_OUT_CURRENT || FADE_IN_CURRENT) return 0;
++	if (PARTNER_ENTITY.digimonEntity.stats.current.currentHP - COMBAT_DATA_PTR->fighter[0].hpDamageBuffer <= 0) return 0;
++	for (k = 0; k <= ENEMY_COUNT; k++) {
++		fighter = &COMBAT_DATA_PTR->fighter[k];
++		if ((fighter->flags & (FIGHTER_FLAG_ATTACKING | FIGHTER_FLAG_KNOCKED_BACK | FIGHTER_FLAG_BLOCKING)) || fighter->hpDamageBuffer != 0) return 0;
++	}
++	fighter = &COMBAT_DATA_PTR->fighter[i];
++	return !(fighter->flags & (FIGHTER_FLAG_FLATTENED | FIGHTER_FLAG_DEAD)) && fighter->flatTimer == 0;
++}
++
++/* everyone stands still as for a finisher (FINISHING_ENTITY is the tamer, who is no fighter, so nobody's move goes on),
++ * the enemy glows with the finisher's aura and the buff rings, a white flash, the buff techniques' sound */
++static void wsStart(int32_t i)
++{
++	Entity *e = &wsEnemy(i)->entity;
++
++	BTL_WS.enemy[i] &= ~WS_PENDING;
++	BTL_WS.active = i;
++	BTL_WS.timer = WS_TICKS;
++	NO_AI_FLAG = 1;
++	FINISHING_ENTITY = ENTITY_TABLE[0];
++	BTL_addFinisherAura(e, WS_TICKS + 20);
++	BTL_addBuffRingsEffect(0, e);
++	fadeToWhite(4);
++	BTL_WS.flash = 1;
++	playSound(8, 11);
++}
++
++/* the change, at the flash's peak */
++static void wsChange(int32_t i)
++{
++	DigimonEntity *d = wsEnemy(i);
++	FighterData *fighter = &COMBAT_DATA_PTR->fighter[i];
++	StatsGains *init = &INITIAL_COMBAT_STATS[i];
++	Stats s;
++	int32_t k, v;
++	int16_t *from, *to;
++
++	if (BTL_WS.enemy[i] & WS_TO_EVOLVE) {
++		BTL_WS.enemy[i] &= ~WS_TO_EVOLVE;
++		if (BTL_WS.target >= 0) {
++			/* TODO (wild evolution): the species becomes BTL_WS.target, its model loads, and its stats follow */
++			BTL_WS.enemy[i] |= WS_EVOLVED;
++			BTL_WS.evolved = 1;
++			return;
++		}
++	}
++	/* the surge: from the field stats with the difficulty's scaling (modHardEnemy, as BTL_initializeCombat), so buffs
++	 * do not compound; BTL_deinitializeCombat puts the field stats back however the battle ends */
++	s = d->stats;
++	s.base.hp = init->hp;
++	s.current.currentHP = init->hp;
++	s.base.off = init->offense;
++	s.base.def = init->defense;
++	s.base.speed = init->speed;
++	s.base.brain = init->brains;
++	modHardEnemy(&s);
++	from = &s.base.off;
++	to = &d->stats.base.off;
++	for (k = 0; k < 4; k++) { /* off, def, speed, brain */
++		v = from[k] * BTL_WILD_SURGE[BTL_WS_STATS] / 100;
++		if (v < from[k]) v = from[k];
++		to[k] = v > STAT_CAP ? STAT_CAP : v;
++	}
++	v = d->stats.base.hp * BTL_WILD_SURGE[BTL_WS_HP] / 100;
++	if (d->stats.current.currentHP < v) d->stats.current.currentHP = v;
++	if (fighter->flags & FIGHTER_FLAG_POISONED) BTL_clearPoison(d, fighter);
++	if (fighter->flags & FIGHTER_FLAG_CONFUSED) BTL_clearConfusion(d, fighter);
++	if (fighter->flags & FIGHTER_FLAG_STUNNED) BTL_clearStun(d, fighter);
++	BTL_WS.enemy[i] |= WS_SURGED;
++}
++
++/* the freeze ends; BTL_battleMain also calls it when the battle ends */
++static void wsRelease(void)
++{
++	if (BTL_WS.active == 0) return;
++	BTL_WS.active = 0;
++	if (BTL_WS.flash && FADE_MODE == 1) fadeFromWhite(1);
++	BTL_WS.flash = 0;
++	if (FINISHING_ENTITY == ENTITY_TABLE[0]) { /* a revive (BTL_isBattleFinished) can have ended it already */
++		NO_AI_FLAG = 0;
++		FINISHING_ENTITY = NULL;
++	}
++}
++
++/* after BTL_initializeCombat: only touch fights with a wild Digimon, never a boss, scripted, tamerless, timed, online or
++ * challenge battle (tournaments and VS run other overlays) */
++static void wsInit(int32_t timeLimit)
++{
++	int32_t i;
++
++	BTL_WS.active = BTL_WS.evolved = BTL_WS.flash = 0;
++	BTL_WS.target = -1;
++	for (i = 0; i < 4; i++) BTL_WS.enemy[i] = 0;
++	BTL_WS.on = (BTL_WILD_SURGE[BTL_WS_EVOLVE] > 0 || BTL_WILD_SURGE[BTL_WS_EVOLVE_FAR] > 0 || BTL_WILD_SURGE[BTL_WS_SURGE] > 0) &&
++		    BTL_WILD_SURGE[BTL_WS_FIRST_HP] > 0 && timeLimit <= 0 && !BTL_OL.active && !BTL_WS.challenge && !FLEE_DISABLED[0] &&
++		    IS_PREDEFINED_BATTLE != 1 && !IS_TAMERLESS_BATTLE &&
++		    NPC_ENTITIES[COMBAT_DATA_PTR->player.entityIds[1] - 2].autotalk == 1;
++}
++
++static void wsTick(void)
++{
++	int32_t i;
++
++	if (!BTL_WS.on) return;
++	if (BTL_WS.active) {
++		i = BTL_WS.active;
++		if (--BTL_WS.timer == WS_PEAK) {
++			wsChange(i);
++			if (BTL_WS.flash && FADE_MODE == 1) {
++				fadeFromWhite(12);
++			}
++			BTL_WS.flash = 0;
++		}
++		if (BTL_WS.timer <= 0) wsRelease();
++		return;
++	}
++	if (MOD_BATTLE_LOADING) return; /* quick battle start: the techniques' effects are still loading */
++	for (i = 1; i <= ENEMY_COUNT; i++) {
++		if (wsHP(i) <= 0) {
++			BTL_WS.enemy[i] &= ~(WS_PENDING | WS_TO_EVOLVE);
++			continue;
++		}
++		wsRoll(i);
++	}
++	for (i = 1; i <= ENEMY_COUNT; i++) {
++		if (!(BTL_WS.enemy[i] & WS_PENDING) || !wsCalm(i)) continue;
++		if (BTL_WS.enemy[i] & WS_TO_EVOLVE) {
++			BTL_WS.target = BTL_WS.evolved ? -1 : wsEvolveTarget(i);
++			if (BTL_WS.target < 0 && (BTL_WS.enemy[i] & WS_SURGED)) { /* a second roll that cannot evolve: nothing */
++				BTL_WS.enemy[i] &= ~(WS_PENDING | WS_TO_EVOLVE);
++				continue;
++			}
++		}
++		wsStart(i);
++		return;
++	}
++}
++
++/* handleBattleEndBox (battle_ui.c): the bits of enemy i, surge.bitsPercent of them if it surged */
++int32_t BTL_wildSurgeBits(int32_t i, int32_t bits)
++{
++	if ((BTL_WS.enemy[i] & WS_SURGED) && BTL_WILD_SURGE[BTL_WS_BITS] > 0) return bits * BTL_WILD_SURGE[BTL_WS_BITS] / 100;
++	return bits;
++}
++
++/* the end box's line (battle_hud.c) */
++int32_t BTL_wildSurged(int32_t i)
++{
++	return BTL_WS.enemy[i] & WS_SURGED;
++}
++
+ /* MOD (resident challenges, mod_rules.h): a battle the script armed as a challenge. Every foe of the row's species
+  * takes, for each stat, the larger of its own (the story gives the challenger its species sheet's) and the partner's
+  * times (100 + percent) / 100, at most 9999; the bag empties if the rule says so; with the no-late-step rule NORMAL's
+@@ -2638,9 +2911,11 @@ static int32_t modChallengeBattle(void)
+ 	int16_t *own, *partner;
+ 
+ 	MOD_CHALLENGE_NO_BAG = 0;
++	BTL_WS.challenge = 0;
+ 	if (BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_ARMED] < 0) return 0x10000;
+ 	k = readPStat(BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_ARMED]); /* 1 or 2: the first or the second pool's challenger */
+ 	if (k != 1 && k != 2) return 0x10000;
++	BTL_WS.challenge = 1; /* MOD (wild surge): never in a challenge */
+ 	writePStat(BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_ARMED], 0);
+ 	if (MOD_CHALLENGE[MOD_CHALLENGE_VAR + 2 * (k - 1)] < 0) return 0x10000;
+ 	k = readPStat(MOD_CHALLENGE[MOD_CHALLENGE_VAR + 2 * (k - 1)]);
+@@ -2700,6 +2975,7 @@ int32_t BTL_battleMain(void)
+ 		COMBAT_DATA_PTR->player.entityIds[1] = enemies[1];
+ 	}
+ 	BTL_initializeCombat();
++	wsInit(timeLimit); /* MOD (wild surge) */
+ 	BTL_handleBattleIntro();
+ 	BTL_onlineBegin();
+ 	for (;;) {
+@@ -2730,6 +3006,7 @@ int32_t BTL_battleMain(void)
+ 			}
+ 		}
+ 		if (BTL_OL.active && !BTL_onlineWaitTick()) break; /* MOD (online battles): this tick's pads */
++		wsTick(); /* MOD (wild surge): before the fighters, so a freeze holds them on this tick */
+ 		BTL_tickPartnerAI();
+ 		BTL_tickEnemyAI();
+ 		BTL_tickFighterStates();
+@@ -2745,6 +3022,7 @@ int32_t BTL_battleMain(void)
+ 		BATTLE_FRAME_COUNT++;
+ 	}
+ 	BTL_onlineEnd();
++	wsRelease(); /* MOD (wild surge) */
+ 
+ 	BTL_endQuickStartText();
+ 	modBattleLoadFinish(); /* MOD (quick battle start), btl.c: what is still loading lands before the clean-up */
+diff --git a/src/main/battle_ui.c b/src/main/battle_ui.c
+index b4e82b6..0f003e5 100644
+--- a/src/main/battle_ui.c
++++ b/src/main/battle_ui.c
+@@ -38,6 +38,8 @@ void learnMove(int32_t moveId);
+ void BTL_battleTickFrame(void);
+ void BTL_initializeBattleEndText(int32_t a, int32_t b, RECT *r);
+ void BTL_appendItemDroppedText(Entity *e);
++void BTL_appendWildSurgeText(void); /* MOD (wild surge), battle_hud.c */
++int32_t BTL_wildSurgeBits(int32_t i, int32_t bits); /* MOD (wild surge), battle_main.c */
+ void BTL_appendInjuredText(char *name);
+ void BTL_appendCommandLearnedText(void);
+ void BTL_appendMPBonusText(void);
+@@ -341,7 +343,7 @@ void handleBattleEndBox(void)
+ 
+ 	bits = 0; /* MOD (economy): summed wide, scaled by economy.battle.bitsPercent, then into the u16 counter */
+ 	for (i = 1; i <= ENEMY_COUNT; i++) {
+-		bits += NPC_ENTITIES[COMBAT_DATA_PTR->player.entityIds[i] - 2].bits;
++		bits += BTL_wildSurgeBits(i, NPC_ENTITIES[COMBAT_DATA_PTR->player.entityIds[i] - 2].bits); /* MOD (wild surge) */
+ 	}
+ 	bits = bits * econPercent(MOD_ECON_BATTLE_BITS) / 100;
+ 	BITS_TO_GAIN = bits > 0xffff ? 0xffff : bits;
+@@ -357,6 +359,7 @@ void handleBattleEndBox(void)
+ 
+ 		BTL_appendItemDroppedText(ENTITY_TABLE[COMBAT_DATA_PTR->player.entityIds[i + 1]]);
+ 	}
++	BTL_appendWildSurgeText(); /* MOD (wild surge) */
+ 
+ 	if (!(PARTNER_PARA.condition & 0x20)) {
+ 		if (HAS_TAKEN_DAMAGE == 1) {
+diff --git a/text/btl/battle_hud.yaml b/text/btl/battle_hud.yaml
+index efc718d..97933b4 100644
+--- a/text/btl/battle_hud.yaml
++++ b/text/btl/battle_hud.yaml
+@@ -24,3 +24,6 @@ MESSAGES:
+     BTL_STR_MP_BONUS_PERCENT:
+       ja: NULL
+       en_us: "%!#W"
++    BTL_STR_WILD_SURGED:
++      ja: "#C1#R surged with power! #W"
++      en_us: "#C1#R surged with power! #W"
+-- 
+2.55.0
+

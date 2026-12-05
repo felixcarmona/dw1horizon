@@ -651,6 +651,49 @@ initial stat. Everything is lost when the battle ends (`resetStatsAfterCombat`).
 `ITEM_FUNCTIONS[type]` (`main.c:4217`); with an item in the air the death
 countdown stops (`battle_setup.c:366`). Details in [items-and-menus.md](items-and-menus.md#using-an-item).
 
+### Wild surge
+
+A wild Digimon weaker than the partner can power up once in a fight. The rules are
+`BTL_WILD_SURGE[]` in the battle overlay (slots `BTL_WS_*` in `mod_rules.h`, filled from
+`content/tables/battle-rules.json` `wildSurge`; every slot starts at -1, so a build without the
+JSON has none). The state is `BTL_WS`, also in the overlay: the main executable gains no byte.
+
+- **Which fights** (`wsInit`, after `BTL_initializeCombat`): the first enemy is a touch NPC
+  (`autotalk == 1`, the ones DANGER ALERT marks), and the fight is none of: a boss (`FLEE_DISABLED[0]`,
+  trigger 1), predefined (`IS_PREDEFINED_BATTLE`), tamerless, timed (`PSTAT_BATTLE_TIME_LIMIT`), online
+  or a resident challenge. Tournaments (STD) and VS (VS overlay) never run this code.
+- **The roll** (`wsRoll`, each tick, before the fighters; nothing while quick battle start is still
+  loading, `MOD_BATTLE_LOADING`): the first time an enemy's HP, less the damage still in its buffer, is
+  at or below `firstRoll.hpPercent` of its maximum, and only then, it is checked once: its stage
+  (`DIGI_PARA.level`) below the partner's, the partner's strength at least `eligible.strengthPercent`
+  of the enemy's (DANGER ALERT's HP × (Offense + Defense), on the unscaled `INITIAL_COMBAT_STATS`),
+  and the partner's HP at least `eligible.partnerHpPercent` of its maximum. If so, one `randomLimit(100)`:
+  below `evolveChance` (`evolveChanceFar` when the enemy is `farStages` or more stages below) an
+  evolution, the next `surgeChance` a surge, the rest nothing. A surged enemy rolls once more at
+  `secondRoll.hpPercent`: `secondRoll.evolveChance` is an evolution. One evolution a battle at most.
+- **Wild evolution is not there yet**: `wsEvolveTarget` answers -1, so a first roll's evolution plays
+  as a surge and a second roll's is nothing. It is the hook: a species there, and the evolution branch
+  of `wsChange` (marked TODO) changes species and model inside the same freeze.
+- **When** (`wsCalm`): what a roll chose waits for a tick with no finisher (`NO_AI_FLAG`,
+  `FINISHING_ENTITY`), nobody attacking, blocking or knocked back, no damage left in any buffer, the
+  enemy neither flattened nor dead and no screen fade: the timed battle's wait for active techniques.
+- **The freeze** (`wsStart`): `NO_AI_FLAG = 1` with `FINISHING_ENTITY` set to the tamer, who is no
+  fighter, so everyone stands as during a finisher and nobody's queued move starts; the enemy gets the
+  finisher aura (`BTL_addFinisherAura`), purple buff rings (`BTL_addBuffRingsEffect(0)`), a white flash
+  (`fadeToWhite(4)`, `fadeFromWhite(12)` at the peak) and the buff techniques' sound (bank 8, sound 11).
+  It lasts 40 ticks (2 s); the change happens at the flash's peak (`wsChange`). The freeze is let go
+  only if `FINISHING_ENTITY` is still the tamer (a revive can have cleared it), and at the end of the
+  loop whatever happened.
+- **A surge**: Offense, Defense, Speed and Brains become `surge.statPercent` of the field stats after
+  the difficulty's scaling (`INITIAL_COMBAT_STATS` through `modHardEnemy`, as at the start, so buffs do
+  not compound; at most 9999), HP rises to `surge.hpPercent` of the (scaled) maximum if below it, and
+  poison, confusion and stun are cleared. `BTL_deinitializeCombat` puts every enemy's field stats and HP
+  back from `INITIAL_COMBAT_STATS` on a win, a flight or a defeat alike.
+- **Rewards**: `handleBattleEndBox` counts a surged enemy's bits at `surge.bitsPercent`
+  (`BTL_wildSurgeBits`), before `economy.battle.bitsPercent`; drops and stat gains are unchanged (they
+  read the unscaled initial stats). The end box adds "*name* surged with power!" for each
+  (`BTL_appendWildSurgeText`, key `btl.BTL_STR_WILD_SURGED`).
+
 ### Fleeing and the end
 
 - **Run** (`battle_tick.c:143-166`, `:188`): `currentCommand = 1`; the

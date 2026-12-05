@@ -1,6 +1,13 @@
 {
+  "_comment": "wildSurge: a wild Digimon weaker than the partner can power up once in a battle (docs/reference/combat.md, Wild surge). The first time its HP is at or below firstRoll.hpPercent of its maximum, if it is a stage below the partner, the partner's strength (DANGER ALERT's) is at least eligible.strengthPercent of its own and the partner's HP at least eligible.partnerHpPercent of its maximum, one roll of 100: below evolveChance (evolveChanceFar when it is farStages or more stages below) an evolution, the next surgeChance a surge, the rest nothing. Until wild evolution exists an evolution plays as a surge. A surged enemy rolls again at secondRoll.hpPercent: secondRoll.evolveChance is an evolution. A surge multiplies Offense, Defense, Speed and Brains by surge.statPercent, brings HP back up to surge.hpPercent, clears its status, and the enemy pays surge.bitsPercent of its bits (before economy battle.bitsPercent). A chance of 0, or a key left out, turns that outcome off.",
   "targetAttackerChance": [70, 40, 30, 0],
   "statGainEnemyFactors": [10, 12, 16, 100],
   "vsBattleCounts": [1, 3, 5, 0],
-  "concaveScreens": [166, 167, 210, 212, 219, 226, 227, 228, 247, 248, 249, 253, 254, 161, 132, 2, 13, 101]
+  "concaveScreens": [166, 167, 210, 212, 219, 226, 227, 228, 247, 248, 249, 253, 254, 161, 132, 2, 13, 101],
+  "wildSurge": {
+    "firstRoll": {"hpPercent": 50, "evolveChance": 10, "evolveChanceFar": 15, "farStages": 2, "surgeChance": 20},
+    "secondRoll": {"hpPercent": 25, "evolveChance": 35},
+    "eligible": {"strengthPercent": 150, "partnerHpPercent": 30},
+    "surge": {"statPercent": 150, "hpPercent": 60, "bitsPercent": 200}
+  }
 }
