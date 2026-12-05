@@ -29,6 +29,10 @@ SPECIES = 209
 NB = 23
 DEG = 4096 / 360
 SLOTS = (0, 1, 2, 3, 4)
+# battle walk and run (35, 36): the importer's were the frozen field twins and an earlier restore had stretched them to 65
+# ticks (9 and 16 units a tick, a crawl), so they play the walk and the run again, at their speed
+BATTLE = {35: 2, 36: 4}
+CHANGED = SLOTS + tuple(BATTLE)
 WINGS = {18: 781, 19: -972, 20: -743, 21: 980}   # spread of each wing leaf, from its folded rest, in 1/4096 turns
 LEFT, RIGHT = (9, 10, 11), (6, 7, 8)
 LEGS = ((12, 13, 14), (15, 16, 17))
@@ -168,6 +172,8 @@ def author(model, skeleton, proof=None):
     streams[1] = streams[0]
     for slot in SLOTS:
         result.anims.table[slot] = streams[slot]
+    for slot, field in BATTLE.items():
+        result.anims.table[slot] = streams[field]
     for anim in result.anims.anims:
         anim.tail = b''
     result.anims.anims, result.anims.table = motioncyclelayer.share_identical_streams(result.anims.anims,
@@ -176,8 +182,8 @@ def author(model, skeleton, proof=None):
     effective = mmd.MMD.parse(output, NB)
     effective.type = SPECIES
     assert effective.tmd.build() == old.tmd.build()
-    assert changed_programs(old, effective) == list(SLOTS), changed_programs(old, effective)
-    for slot in SLOTS:
+    assert changed_programs(old, effective) == list(CHANGED), changed_programs(old, effective)
+    for slot in CHANGED:
         samples, loop, _ = animsheet.slot_frames(effective, NB, slot)
         assert loop == 0
         checks.append(dict(slot=slot, ticks=len(samples) - 1,
