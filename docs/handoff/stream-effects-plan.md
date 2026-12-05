@@ -1,6 +1,17 @@
 # Stream effects: viewers act on the game (plan)
 
-Status: design only (2026-12-05). Nothing is built yet. Goal: a streamer connects Horizon Play to their channel and
+Status (2026-12-05): the game patch, the effect engine and the queue are built and tested; the player integration, the
+config, the platform adapters and the overlay are not.
+
+**Design as built (it replaces the game-side applier below).** The game carries no effect code: a 48-byte table inside
+`MOD_QS` (patch "Stream effects: a table in the quick-save mailbox...") gives the player the addresses of the
+partner's care record and stats, the bits and the four "player is free" words, plus the two struct sizes. The player
+(`tools/player/stream.c`) finds the marker "HZST", checks the sizes, and applies the effects itself between frames, only
+when the player is free (the quick-save rule). So there is no heap cost beyond those 48 bytes, no overlay and no limit on
+the catalogue. Effects can only write fields (care, stats, bits); anything needing game logic would go through a request
+word like the quick saves'. Checked live against the real game: attach ok, free in the world, 8 effects applied on a
+real save, values held. Still to verify in play: that `poop` and `hunger` show their bubbles (their meaning is read from
+the code, not seen). Goal: a streamer connects Horizon Play to their channel and
 viewers trigger effects on the partner and the game, plug and play, on Twitch, YouTube, Kick and TikTok.
 
 ## What already exists and is reused
