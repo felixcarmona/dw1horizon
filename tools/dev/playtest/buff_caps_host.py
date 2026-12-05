@@ -64,6 +64,8 @@ static TechRules BTL_TECH_RULES, STD_TECH_RULES, VS_TECH_RULES;
 static Move *modSpeciesMove(int type,int move){(void)type;(void)move;return &noMove;}
 typedef struct { int type; } Entity;
 typedef struct { Entity entity; Stats stats; } DigimonEntity;
+static struct { DigimonEntity digimonEntity; } PARTNER_ENTITY;
+int32_t MOD_OPT_NEW_DIGIMON;
 static void addEntityText(Entity *e,int slot,int color,int value,int flag) {
     (void)e;(void)slot;(void)color;(void)value;(void)flag;
 }
@@ -78,31 +80,39 @@ static void addEntityText(Entity *e,int slot,int color,int value,int flag) {
 int main(void) {
     int32_t (*apply[])(DigimonEntity*,int32_t,int16_t)={BTL_applyBuffMove,STD_applyBuffMove,VS_applyBuffMove};
     int bases[]={1,998,999,1000,1500,9000,9998,9999},cases=0,failed=0;
+    static DigimonEntity enemy;
+    for(int mode=0;mode<2;mode++)for(int partner=0;partner<2;partner++)
     for(int arena=0;arena<3;arena++)for(int row=0;row<5;row++)for(int b=0;b<8;b++) {
-        DigimonEntity d={0};
-        d.stats.base.off=d.stats.base.def=d.stats.base.speed=bases[b];
+        if(partner&&arena) continue;
+        MOD_OPT_NEW_DIGIMON=mode;
+        DigimonEntity *dp=partner?&PARTNER_ENTITY.digimonEntity:&enemy;
+        dp->stats.base.off=dp->stats.base.def=dp->stats.base.speed=bases[b];
+        /* the BTL arena's enemies stop at 1200 (999 with NEW DIGIMON off) and keep a higher stat; the rest keep STAT_CAP */
+        int enemyLimit=mode?MEGA_STAT_CAP:OLD_STAT_CAP;
         for(int cast=0;cast<12;cast++) {
-            int16_t expected[3]={d.stats.base.off,d.stats.base.def,d.stats.base.speed};
+            int16_t expected[3]={dp->stats.base.off,dp->stats.base.def,dp->stats.base.speed};
             int percent[3]={BM(BUFF_OFF0+row),BM(BUFF_DEF0+row),BM(BUFF_SPD0+row)};
             for(int stat=0;stat<3;stat++) {
                 int sum=expected[stat]+expected[stat]*percent[stat]/100;
-                expected[stat]=sum>STAT_CAP?STAT_CAP:sum;
+                int limit=STAT_CAP;
+                if(arena==0&&!partner) { limit=enemyLimit; if(limit<expected[stat]) limit=expected[stat]; }
+                expected[stat]=sum>limit?limit:sum;
             }
-            assert(apply[arena](&d,0,BMV(BUFF_MOVE0+row))==1);
-            int16_t got[3]={d.stats.base.off,d.stats.base.def,d.stats.base.speed};
+            assert(apply[arena](dp,0,BMV(BUFF_MOVE0+row))==1);
+            int16_t got[3]={dp->stats.base.off,dp->stats.base.def,dp->stats.base.speed};
             for(int stat=0;stat<3;stat++) {
                 cases++;
                 if(got[stat]!=expected[stat]) {
-                    if(failed++<8) printf("FAIL arena=%d move=%d base=%d cast=%d stat=%d got=%d expected=%d\n",
-                       arena,BMV(BUFF_MOVE0+row),bases[b],cast,stat,got[stat],expected[stat]);
+                    if(failed++<8) printf("FAIL mode=%d partner=%d arena=%d move=%d base=%d cast=%d stat=%d got=%d expected=%d\n",
+                       mode,partner,arena,BMV(BUFF_MOVE0+row),bases[b],cast,stat,got[stat],expected[stat]);
                 }
             }
         }
-        Stats before=d.stats;
-        assert(apply[arena](&d,0,255)==0);
-        assert(d.stats.base.off==before.base.off && d.stats.base.def==before.base.def && d.stats.base.speed==before.base.speed);
+        Stats before=dp->stats;
+        assert(apply[arena](dp,0,255)==0);
+        assert(dp->stats.base.off==before.base.off && dp->stats.base.def==before.base.def && dp->stats.base.speed==before.base.speed);
     }
-    printf("%d buff stat checks, %d failures; all three arenas, all five moves, repeated casts and 9999 cap\n",cases,failed);
+    printf("%d buff stat checks, %d failures; all three arenas, all five moves, repeated casts, the enemy ceiling in both modes and the 9999 field limit\n",cases,failed);
     return failed!=0;
 }
 '''

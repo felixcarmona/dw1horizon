@@ -747,10 +747,14 @@ formula is unchanged: an Ultimate with 999 Offense that becomes a Mega whose val
 with 9999 HP at a Mega of 8000 with 10799. A stat already above its ceiling (a save from before the ceiling, the
 Cheats laboratory) is never lowered; it only stops growing. Losses are not touched.
 
-Left on the field limits (9999 / 30000): buffs inside a battle (`BTL_buffStats`, buff disks), enemies and their
-difficulty scaling, script `SET_STAT`, and the Cheats laboratory's editor. `tools/dev/playtest/mega_ceiling_host.py`
+Left on the field limits (9999 / 30000): the partner's own buffs inside a battle (`BTL_buffStats`, buff disks), enemies'
+sheets and their difficulty scaling, script `SET_STAT`, and the Cheats laboratory's editor. `tools/dev/playtest/mega_ceiling_host.py`
 compiles the functions from the patched tree and checks every level, both ceilings and evolution;
 `tools/dev/playtest/mega_ceiling_live.sh` does real evolutions and calls in the emulator.
+
+An enemy's own buffs in a field battle (`BTL_buffStats`, not the partner) stop at 1200 with NEW DIGIMON on and at the
+original's 999 off, and never lower a stat already above that; the tournament and versus arenas keep the field limit.
+`tools/dev/playtest/buff_caps_host.py` checks both modes.
 
 ## Writing state by hand
 
