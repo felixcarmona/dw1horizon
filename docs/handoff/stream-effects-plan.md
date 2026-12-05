@@ -37,6 +37,20 @@ and addresses for the partner's care and stats must be identical in all eight la
    Check the bundle's licence against `THIRD-PARTY.md`, or use each system's store.
 6. A small HTTPS request helper (OAuth, Helix) on top of the TLS code, and a JSON parser (check what is vendored).
 
+## Several platforms at once
+
+Streamers often broadcast to several platforms together (multistream), so the adapters are independent and all run
+at the same time: each has its own thread and pushes into one shared effect queue. The queue does not care where an
+effect came from:
+
+- Cooldowns, the global gap between effects and the pause switch are shared across platforms.
+- Per-viewer limits are keyed by platform and user name.
+- A chat vote adds up the votes of every platform.
+- A refund goes back to the platform the effect came from.
+- The overlay and the log show who triggered it and from which platform.
+- One platform failing or disconnecting does not touch the others; the panel shows each one's state.
+- The same viewer on two platforms is two viewers (no way to know otherwise).
+
 ## Platform adapters (order: Twitch, YouTube, Kick, TikTok)
 
 These notes are from memory; each adapter starts by reading the platform's official documentation.
@@ -60,12 +74,18 @@ events.
 
 ## Effects (first list)
 
+Story safety is the first rule. An effect may only touch the partner's care and stats, bits, ordinary consumables,
+cosmetics and short timed input changes. It never touches story or event flags, the map or position, NPC state, who
+is recruited, key items or the save. So there is no teleport to a random screen (it can skip or break a story
+scene) and no forced evolution. Timed effects also undo themselves before any save is written.
+
 Good: feast (hunger), pampering (mood, discipline), rest (tiredness, mild illness), blessing (HP, MP), a small capped
 bits rain, a food or medicine gift, +1 to one random stat. Bad: hunger, laziness, a poop now, a mild curable cold,
-tiredness, a small tax with a floor, a wild battle now, inverted controls or slow speed for 30 s. Chaotic: palette
-swap, language surprise, random music, a safe random screen, a viewer's message in a text box, a chat vote.
+tiredness, a small tax with a floor, inverted controls or slow speed for 30 s, a wild battle (off by default, only in free roaming, with no script
+running and away from any story trigger). Chaotic: palette swap, language surprise, random music, a viewer's message
+in a text box, a chat vote.
 
-Never: death or old age, forced evolution, deleting or overwriting a save, anything that blocks a recruit or a story
+Never: death or old age, forced evolution, deleting or overwriting a save, a teleport, anything that sets or clears a story flag, anything that blocks a recruit or a story
 scene, bits without a cap (no repeatable bits-to-bits loop, see the economy rule). Effects wait for a safe state
 (no video, menu, save or transition), timed effects undo themselves, caps are not configurable.
 
