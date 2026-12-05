@@ -10,9 +10,26 @@
 #include <sys/stat.h>
 #endif
 
+/* the two addresses: Google's. A test build (-DHORIZON_STREAM_TEST_BASE=\"http://127.0.0.1:PORT\") points both at a fake server. */
+#ifdef HORIZON_STREAM_TEST_BASE
+#define YT_OAUTH HORIZON_STREAM_TEST_BASE
+#define YT_API HORIZON_STREAM_TEST_BASE
+#else
+#define YT_OAUTH "https://oauth2.googleapis.com"
+#define YT_API "https://www.googleapis.com"
+#endif
+#ifdef HORIZON_STREAM_TEST_BASE
+#define YT_POLL_MIN 1000
+#else
+#define YT_POLL_MIN 15000
+#endif
 #define YT_SCOPE "https://www.googleapis.com/auth/youtube.readonly"
-#define YT_POLL_MIN_MS 15000     /* the quota: liveChatMessages.list costs 5 of the project's 10 000 units a day */
+#define YT_POLL_MIN_MS YT_POLL_MIN     /* the quota: liveChatMessages.list costs 5 of the project's 10 000 units a day */
+#ifdef HORIZON_STREAM_TEST_BASE
+#define YT_FIND_MS 2000
+#else
 #define YT_FIND_MS 90000         /* looking for a live broadcast: 1 unit each */
+#endif
 
 typedef enum { S_OFF, S_IDLE, S_CODE, S_LINKED, S_LIVE, S_ERROR } YtState;
 
@@ -83,7 +100,7 @@ static int get_access(void) {
   char cid[400], sec[200], rt[400], form[1200]; int st;
   urlenc(client_id, cid, sizeof cid); urlenc(client_secret, sec, sizeof sec); urlenc(refresh, rt, sizeof rt);
   snprintf(form, sizeof form, "client_id=%s&client_secret=%s&refresh_token=%s&grant_type=refresh_token", cid, sec, rt);
-  if (post_form("https://oauth2.googleapis.com/token", form, &st) < 0) return -1;
+  if (post_form(YT_OAUTH "/token", form, &st) < 0) return -1;
   if (st != 200) {
     char e[80] = ""; sj_str(reply_buf, "error", e, sizeof e);
     if (!strcmp(e, "invalid_grant")) { refresh[0] = 0; remove(token_file); set_state(S_IDLE, "The sign-in expired: connect again"); }
@@ -106,7 +123,7 @@ static int device_flow(void) {
   char cid[400], sc[200], form[1400]; int st;
   urlenc(client_id, cid, sizeof cid); urlenc(YT_SCOPE, sc, sizeof sc);
   snprintf(form, sizeof form, "client_id=%s&scope=%s", cid, sc);
-  if (post_form("https://oauth2.googleapis.com/device/code", form, &st) < 0) return -1;
+  if (post_form(YT_OAUTH "/device/code", form, &st) < 0) return -1;
   char dev[200]; double interval = 5, expires = 1800;
   if (st != 200 || sj_str(reply_buf, "device_code", dev, sizeof dev)) { set_state(S_ERROR, "Google would not start the sign-in"); return -1; }
   SDL_LockMutex(mu);
@@ -122,7 +139,7 @@ static int device_flow(void) {
     char sec[200], dc[400];
     urlenc(client_secret, sec, sizeof sec); urlenc(dev, dc, sizeof dc);
     snprintf(form, sizeof form, "client_id=%s&client_secret=%s&device_code=%s&grant_type=urn%%3Aietf%%3Aparams%%3Aoauth%%3Agrant-type%%3Adevice_code", cid, sec, dc);
-    if (post_form("https://oauth2.googleapis.com/token", form, &st) < 0) return -1;
+    if (post_form(YT_OAUTH "/token", form, &st) < 0) return -1;
     if (st == 200 && !sj_str(reply_buf, "refresh_token", refresh, sizeof refresh)) {
       sj_str(reply_buf, "access_token", access, sizeof access);
       double ex = 3600; sj_num(reply_buf, "expires_in", &ex); access_until = SDL_GetTicks64() + (uint64_t)(ex * 1000);
@@ -143,7 +160,7 @@ static void revoke(void) {
   if (!refresh[0]) return;
   char rt[400], form[450]; int st;
   urlenc(refresh, rt, sizeof rt); snprintf(form, sizeof form, "token=%s", rt);
-  post_form("https://oauth2.googleapis.com/revoke", form, &st);
+  post_form(YT_OAUTH "/revoke", form, &st);
 }
 
 static int worker(void *unused) {
@@ -169,7 +186,7 @@ static int worker(void *unused) {
     if (!chat[0]) {   /* look for the live broadcast */
       if (now < next_find) { sleep_ms(1000); continue; }
       next_find = now + YT_FIND_MS;
-      if (api_get("https://www.googleapis.com/youtube/v3/liveBroadcasts?part=snippet%2Cstatus&mine=true&maxResults=5", &st) < 0) { backoff = now + 60000; continue; }
+      if (api_get(YT_API "/youtube/v3/liveBroadcasts?"  "part=snippet%2Cstatus&mine=true&maxResults=5", &st) < 0) { backoff = now + 60000; continue; }
       if (st == 403 && strstr(reply_buf, "quotaExceeded")) { set_state(S_ERROR, "YouTube's daily quota is used up: trying again in 30 minutes"); backoff = now + 1800000; continue; }
       if (st != 200) { char m[80]; snprintf(m, sizeof m, "YouTube answered %d", st); set_state(S_ERROR, m); backoff = now + 120000; continue; }
       int n = sj_count(reply_buf, "items");
@@ -184,7 +201,7 @@ static int worker(void *unused) {
         break;
       }
       if (!chat[0] && video_id[0]) {   /* a Premiere or a given video: its live chat while it runs */
-        char u2[200]; snprintf(u2, sizeof u2, "https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails&id=%.20s", video_id);
+        char u2[200]; snprintf(u2, sizeof u2, YT_API "/youtube/v3/videos?"  "part=liveStreamingDetails&id=%.20s", video_id);
         char id[100];
         if (api_get(u2, &st) >= 0 && st == 200 && !sj_str(reply_buf, "items.0.liveStreamingDetails.activeLiveChatId", id, sizeof id)) {
           snprintf(chat, sizeof chat, "%s", id); page[0] = 0; first = 1; next_poll = 0;
@@ -197,7 +214,7 @@ static int worker(void *unused) {
     if (now < next_poll) { sleep_ms(500); continue; }
     char cu[200], pt[400], url[1000];
     urlenc(chat, cu, sizeof cu); urlenc(page, pt, sizeof pt);
-    snprintf(url, sizeof url, "https://www.googleapis.com/youtube/v3/liveChat/messages?liveChatId=%s&part=snippet%%2CauthorDetails&maxResults=200%s%s",
+    snprintf(url, sizeof url, YT_API "/youtube/v3/liveChat/messages?"  "liveChatId=%s&part=snippet%%2CauthorDetails&maxResults=200%s%s",
              cu, page[0] ? "&pageToken=" : "", pt);
     if (api_get(url, &st) < 0) { next_poll = now + 30000; continue; }
     if (st == 403 && strstr(reply_buf, "quotaExceeded")) { set_state(S_ERROR, "YouTube's daily quota is used up: trying again in 30 minutes"); backoff = now + 1800000; chat[0] = 0; continue; }
