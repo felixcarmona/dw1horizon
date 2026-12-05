@@ -44,7 +44,7 @@ Built from source by `tools/player/build.py` at pinned commits; each part keeps 
 | [OpenBIOS](https://github.com/pcsx-redux/nugget) from PCSX-Redux, commit c51f16e | the free PlayStation BIOS, `system/openbios.bin` | MIT |
 | [SDL2](https://github.com/libsdl-org/SDL) 2.32.10 | window, OpenGL, sound, pads; linked into the program | zlib |
 | [Mbed TLS](https://github.com/Mbed-TLS/mbedtls) 3.6.8 | TLS for the online battles (wss://); linked into the program | Apache-2.0 |
-| ISRG Root X1 and X2 | the certificate roots the online connection trusts, in `tools/player/online_roots.h` | public certificates |
+| ISRG Root X1 and X2; Google Trust Services R1, R3, R4; Starfield Services G2; Amazon Root CA 1 | the certificate roots the online connection and the stream adapters trust, in `tools/player/online_roots.h` | public certificates |
 | `libretro.h` | the libretro API header, in `tools/player/` | MIT |
 
 ## Not included on purpose

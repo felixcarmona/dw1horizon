@@ -18,6 +18,9 @@ OwsConn *ows_connect(const char *url, const char *ca_file, int timeout_ms, char 
 /* Sends one binary message (masked, as a client must). 0 done, -1 the connection failed. */
 int ows_send(OwsConn *c, const uint8_t *data, size_t n);
 int ows_ping(OwsConn *c);
+/* text messages (the stream chat adapters): ows_want_text(c, 1) makes ows_recv deliver them too; ows_send_text sends one */
+int ows_send_text(OwsConn *c, const char *text);
+void ows_want_text(OwsConn *c, int on);
 /* Waits up to timeout_ms for a binary message: its length (copied to buf), 0 if none came, -1 if the connection is
  * over (error, or the server closed it: the close is answered). Pings are answered, pongs and text are skipped. A
  * message longer than cap is an error. */
@@ -31,6 +34,11 @@ void ows_close(OwsConn *c, uint16_t code);
 int ows_random(void *buf, size_t n);
 /* a monotonic clock in milliseconds */
 uint64_t ows_now_ms(void);
+/* One HTTP(S) request, answered whole: method, url (http:// or https://), extra header lines ("Name: value\r\n" each, or
+ * NULL), optional body. The reply body goes to out (NUL-ended, chunked bodies joined); returns its length or -1 with a
+ * reason in err; *status_out is the HTTP status. The certificate is always verified (ca_file NULL: the built-in roots). */
+int ows_http(const char *method, const char *url, const char *headers, const char *body, size_t body_n,
+             const char *ca_file, int timeout_ms, int *status_out, char *out, size_t cap, char *err, size_t errn);
 /* whether this build can do wss:// */
 int ows_has_tls(void);
 #endif

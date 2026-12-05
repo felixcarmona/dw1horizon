@@ -68,7 +68,7 @@ struct OwsConn {
   mbedtls_x509_crt ca;
 #endif
   uint8_t *rbuf; size_t rlen, rcap;          /* bytes read, not yet parsed */
-  uint8_t *msg; size_t mlen; int in_msg, msg_bin;   /* a fragmented message being put together */
+  uint8_t *msg; size_t mlen; int in_msg, msg_bin, want_text;   /* a fragmented message being put together */
   uint64_t heard;                             /* when the last frame of any kind came (pongs too) */
 };
 
@@ -229,6 +229,8 @@ static int parse_url(const char *url, int *tls, char *host, size_t hn, char *por
   const char *p;
   if (!strncmp(url, "ws://", 5)) { *tls = 0; p = url + 5; }
   else if (!strncmp(url, "wss://", 6)) { *tls = 1; p = url + 6; }
+  else if (!strncmp(url, "http://", 7)) { *tls = 0; p = url + 7; }
+  else if (!strncmp(url, "https://", 8)) { *tls = 1; p = url + 8; }
   else return -1;
   const char *slash = strchr(p, '/'), *end = slash ? slash : p + strlen(p);
   const char *colon = NULL;
@@ -424,6 +426,92 @@ OwsConn *ows_connect(const char *url, const char *ca_file, int timeout_ms, char 
   return c;
 }
 
+/* ---- one HTTP request (the stream adapters: OAuth, YouTube, Twitch) ---- */
+int ows_http(const char *method, const char *url, const char *headers, const char *body, size_t body_n,
+             const char *ca_file, int timeout_ms, int *status_out, char *out, size_t cap, char *err, size_t errn) {
+  char host[256], port[16], path[1024]; int tls;
+  char dummy[8]; if (!err || !errn) { err = dummy; errn = sizeof dummy; }
+  err[0] = 0; if (status_out) *status_out = 0;
+  if (!out || !cap) return -1;
+  out[0] = 0;
+  if (parse_url(url, &tls, host, sizeof host, port, sizeof port, path, sizeof path)) { snprintf(err, errn, "bad address"); return -1; }
+#ifndef HORIZON_ONLINE_TLS
+  if (tls) { snprintf(err, errn, "this build has no TLS"); return -1; }
+#endif
+  ows_net_init();
+  OwsConn *c = calloc(1, sizeof *c);
+  if (!c) return -1;
+  c->s = OWS_BAD;
+  uint64_t t0 = ows_now_ms();
+  int ret = -1;
+  size_t cb = 0; char *raw = NULL;
+  c->s = tcp_connect(host, port, timeout_ms, err, errn);
+  if (c->s == OWS_BAD) goto done;
+#ifdef HORIZON_ONLINE_TLS
+  if (tls && tls_start(c, host, ca_file, timeout_ms, err, errn)) goto done;
+#else
+  (void)ca_file;
+#endif
+  {
+    size_t hl = strlen(headers ? headers : "") + strlen(path) + strlen(host) + 256;
+    char *req = malloc(hl + body_n + 1);
+    if (!req) goto done;
+    int dflt = (!tls && !strcmp(port, "80")) || (tls && !strcmp(port, "443"));
+    int rl = snprintf(req, hl, "%s %s HTTP/1.1\r\nHost: %s%s%s\r\nUser-Agent: HorizonPlay\r\nAccept: */*\r\nConnection: close\r\n%s"
+                      "Content-Length: %u\r\n\r\n", method, path, host, dflt ? "" : ":", dflt ? "" : port,
+                      headers ? headers : "", (unsigned)body_n);
+    if (rl <= 0 || (size_t)rl >= hl) { free(req); snprintf(err, errn, "request too long"); goto done; }
+    if (body_n) memcpy(req + rl, body, body_n);
+    int w = io_write(c, (const uint8_t *)req, (size_t)rl + body_n);
+    free(req);
+    if (w) { snprintf(err, errn, "the request could not be sent"); goto done; }
+  }
+  {
+    size_t rcap = 8192; raw = malloc(rcap + 1);
+    if (!raw) goto done;
+    for (;;) {
+      int left = timeout_ms - (int)(ows_now_ms() - t0);
+      if (left <= 0) { snprintf(err, errn, "no answer in time"); goto done; }
+      if (cb == rcap) {
+        if (rcap >= (1u << 20)) { snprintf(err, errn, "answer too long"); goto done; }
+        rcap *= 2; char *nr = realloc(raw, rcap + 1); if (!nr) goto done; raw = nr;
+      }
+      int k = io_read(c, (uint8_t *)raw + cb, rcap - cb, left);
+      if (k < 0) break;    /* the end (Connection: close) */
+      cb += (size_t)k;
+    }
+    raw[cb] = 0;
+    char *he = strstr(raw, "\r\n\r\n");
+    if (!he || sscanf(raw, "HTTP/1.%*d %d", status_out) != 1) { snprintf(err, errn, "no valid HTTP answer"); goto done; }
+    *he = 0;
+    char *b = he + 4; size_t bn = cb - (size_t)(b - raw);
+    size_t o = 0;
+    if (has_token(raw, "Transfer-Encoding", "chunked", 0)) {
+      while (bn > 0) {
+        char *e = memchr(b, '\n', bn); if (!e) break;
+        unsigned long cl = strtoul(b, NULL, 16);
+        size_t adv = (size_t)(e - b) + 1;
+        b += adv; bn -= adv;
+        if (cl == 0) break;
+        if (cl > bn) cl = bn;
+        if (o + cl >= cap) { snprintf(err, errn, "answer too long"); goto done; }
+        memcpy(out + o, b, cl); o += cl;
+        b += cl; bn -= cl;
+        if (bn >= 2) { b += 2; bn -= 2; } else bn = 0;
+      }
+    } else {
+      if (bn >= cap) { snprintf(err, errn, "answer too long"); goto done; }
+      memcpy(out, b, bn); o = bn;
+    }
+    out[o] = 0;
+    ret = (int)o;
+  }
+done:
+  free(raw);
+  conn_free(c);
+  return ret;
+}
+
 /* ---- frames ---- */
 static int send_frame(OwsConn *c, int op, const uint8_t *p, size_t n) {
   if (c->closed) return -1;
@@ -444,6 +532,8 @@ static int send_frame(OwsConn *c, int op, const uint8_t *p, size_t n) {
 }
 
 int ows_send(OwsConn *c, const uint8_t *data, size_t n) { return send_frame(c, 2, data, n); }
+int ows_send_text(OwsConn *c, const char *t) { return send_frame(c, 1, (const uint8_t *)t, strlen(t)); }
+void ows_want_text(OwsConn *c, int on) { c->want_text = on; }
 int ows_ping(OwsConn *c) { return send_frame(c, 9, (const uint8_t *)"hz", 2); }
 
 /* one whole frame from rbuf: 1 (op, payload, fin set), 0 not complete yet, -1 protocol error */
@@ -496,7 +586,7 @@ int ows_recv(OwsConn *c, uint8_t *buf, size_t cap, int timeout_ms) {
         }
         if (fin) {
           c->in_msg = 0;
-          if (c->msg_bin) {
+          if (c->msg_bin || c->want_text) {
             if (c->mlen > cap) { c->closed = 1; return -1; }
             if (c->mlen) memcpy(buf, c->msg, c->mlen);
             ret = (int)c->mlen;

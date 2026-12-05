@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 5 Dec 2026 10:06:07 +0000
+Subject: [PATCH] Stream effects: a table in the quick-save mailbox gives
+ Horizon Play the addresses of the partner's care and stats, the bits and the
+ player-free words, so viewer effects need no game code
+
+---
+ src/main/mod_lab.c | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/src/main/mod_lab.c b/src/main/mod_lab.c
+index d8534d4..3641152 100644
+--- a/src/main/mod_lab.c
++++ b/src/main/mod_lab.c
+@@ -272,7 +272,17 @@ void tickFileReadQueue(int32_t unused);
+ extern uint8_t SAVE_FILE[];
+ extern int8_t TAMER_STATE;
+ extern int32_t IS_IN_MENU;
+-uint32_t MOD_QS[4] = {0x53515A48, 0, 0, (uint32_t)&SAVE_FILE};
++extern int32_t MONEY;
++/* MOD (stream effects): Horizon Play's table for viewer effects, the 12 words after the quick-save mailbox in the same
++ * array (the linker keeps what code refers to). The player finds the marker "HZST" in RAM and applies the effects
++ * itself, so the game carries no effect code: word 0 the marker, word 1 the table's version, then the addresses of the
++ * partner's care record, its stats, the bits, the four words that say the player is free (the quick-save rule: script
++ * paused 1, tamer 0, game state 0, not in a menu) and the partner's species, and the two sizes the player checks its
++ * layout against. Data only, nothing reads it here. */
++uint32_t MOD_QS[16] = {0x53515A48, 0, 0, (uint32_t)&SAVE_FILE,
++    0x54535A48, 1, (uint32_t)&PARTNER_PARA, (uint32_t)&PARTNER_ENTITY.digimonEntity.stats,
++    (uint32_t)&MONEY, (uint32_t)&IS_SCRIPT_PAUSED, (uint32_t)&TAMER_STATE, (uint32_t)&GAME_STATE, (uint32_t)&IS_IN_MENU,
++    (uint32_t)&PARTNER_ENTITY.digimonEntity.entity.type, sizeof(PartnerPara), sizeof(Stats)};
+ 
+ void modLabMenu(uint32_t *input, uint32_t *previous)
+ {
+-- 
+2.55.0
+
