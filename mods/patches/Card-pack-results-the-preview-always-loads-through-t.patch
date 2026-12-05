@@ -1,0 +1,116 @@
+From 32fe6283dabeb02ec4dc68f8abf2b01c97fb7943 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 5 Dec 2026 06:34:01 +0000
+Subject: [PATCH] Card pack results: the preview always loads, through the
+ texture buffer's free space a few sectors at a time
+
+The preview read its 14-sector TIM in one piece into the end of TEXTURE_BUFFER and skipped the load when the array stack (allocateArray) reached into it; the picture then showed the last card seen on screen, or garbage. It now reads the card through whatever is free above the stack, two pixel rows per upload at least, and draws nothing when nothing loaded.
+---
+ src/shop/script_menu.c | 70 +++++++++++++++++++++++++++++++++++++++---
+ 1 file changed, 65 insertions(+), 5 deletions(-)
+
+diff --git a/src/shop/script_menu.c b/src/shop/script_menu.c
+index e6951a0..ba6f51c 100644
+--- a/src/shop/script_menu.c
++++ b/src/shop/script_menu.c
+@@ -3663,7 +3663,68 @@ static uint8_t PACK_FLIP; /* 0..4: the picture turns over as it comes */
+ static uint8_t PACK_HEAD_W; /* the head's width in pixels */
+ extern char MAIN_D_80123E78[]; /* "\\CARD\\CARD.ALL" */
+ extern uint32_t ARRAY_SECTION_OFFSET;
+-int32_t loadStackedTIMEntry(char *path, void *buffer, int32_t offset, int32_t sectors);
++int32_t readFileSectors(char *path, void *buffer, int32_t offset, int32_t sectors);
++extern uint16_t MOD_CARD_ART[64];
++static uint8_t PACK_ART_OK; /* PACK_ART's picture reached VRAM: never draw what did not */
++static char PACK_CARD2_PATH[] = "\\CARD\\CARD2.ALL"; /* an array: a literal can land in an uncounted .rodata.*.str1.4 */
++
++/*
++ * The picture of card id into VRAM (576,256, CLUT 448,511) as modLoadCardImage's file and
++ * sectors, read through whatever TEXTURE_BUFFER holds free above the array stack, a few
++ * sectors at a time: the list and other menus' arrays below it can leave less than its
++ * 14 sectors free, and the old one-piece load then left the last card seen on screen.
++ * Pixel rows go up two at a time so every upload starts word-aligned (a row is 150 bytes).
++ */
++static int32_t loadPackArt(int32_t id)
++{
++	char *path;
++	uint8_t *buf;
++	uint32_t *head;
++	RECT rect;
++	int32_t first, room, sec, n, row, rows, rowBytes, pix, at;
++
++	if ((uint32_t)id >= NUM_CARDS) return 0;
++	if (id >= 1 && id <= 64 && MOD_OPT_NEW_CARDS && MOD_CARD_ART[id - 1] != 0xffff)
++		id = MOD_CARD_ART[id - 1] + 66;
++	path = id < 66 ? MAIN_D_80123E78 : PACK_CARD2_PATH;
++	first = (id < 66 ? id : id - 66) * 14;
++	room = ((int32_t)TEXTURE_BUFFER_SIZE - (int32_t)ARRAY_SECTION_OFFSET) / 0x800;
++	if (room < 2) return 0;
++	if (room > 14) room = 14;
++	buf = TEXTURE_BUFFER + TEXTURE_BUFFER_SIZE - room * 0x800;
++
++	readFileSectors(path, buf, first, room);
++	head = (uint32_t *)buf;
++	if (head[0] != 0x10 || (head[1] & 8) == 0) return 0; /* a CLUT TIM */
++	pix = 8 + head[2];                                    /* the pixel block */
++	if (pix + 12 > room * 0x800) return 0;
++	DrawSync(0);
++	LoadImage((RECT *)(buf + 12), (uint32_t *)(buf + 20));
++	rect = *(RECT *)(buf + pix + 4);
++	rowBytes = rect.w * 2;
++	pix += 12;
++	rows = rect.h;
++	sec = 0;
++	for (row = 0; row < rows; row += n) {
++		at = pix + row * rowBytes;
++		if (at + 2 * rowBytes > (sec + room) * 0x800) {
++			sec = at / 0x800;
++			if (sec + room > 14) sec = 14 - room;
++			DrawSync(0);
++			readFileSectors(path, buf, first + sec, room);
++		}
++		n = ((sec + room) * 0x800 - at) / rowBytes;
++		n &= ~1;
++		if (n > rows - row) n = rows - row;
++		if (n <= 0) return 0;
++		rect.h = n;
++		DrawSync(0);
++		LoadImage(&rect, (uint32_t *)(buf + at - sec * 0x800));
++		rect.y += n;
++	}
++	DrawSync(0);
++	return 1;
++}
+ 
+ static void tickPackResults(void)
+ {
+@@ -3687,9 +3748,7 @@ static void tickPackResults(void)
+ 	PACK_SHOWN = 0xff;
+ 	if (modCardRowId(box, box->topRow + box->cursor) != PACK_ART) {
+ 		PACK_ART = modCardRowId(box, box->topRow + box->cursor);
+-		if (ARRAY_SECTION_OFFSET <= TEXTURE_BUFFER_SIZE - 0xe * 0x800) {
+-			modLoadCardImage(PACK_ART, TEXTURE_BUFFER + TEXTURE_BUFFER_SIZE - 0xe * 0x800);
+-		}
++		PACK_ART_OK = loadPackArt(PACK_ART);
+ 		PACK_FLIP = 0;
+ 	} else if (PACK_FLIP < 4) {
+ 		PACK_FLIP++;
+@@ -3735,7 +3794,7 @@ static void renderPackResults(void)
+ 	renderItemMenuItemList(box, bx + 0x1a, by + 0x1b, bx + 8, by + 0x1a, 1);
+ 	box->itemCount = count;
+ 
+-	if (PACK_ART != CARD_NONE && UI_BOX_DATA[1].state == 1) {
++	if (PACK_ART != CARD_NONE && PACK_ART_OK && UI_BOX_DATA[1].state == 1) {
+ 		POLY_FT4 *prim;
+ 
+ 		w = (75 * PACK_FLIP + 2) / 4;
+@@ -3820,6 +3879,7 @@ static void openPackResults(void)
+ 	PACK_SHOWN = 0;
+ 	PACK_TICK = 0;
+ 	PACK_ART = CARD_NONE;
++	PACK_ART_OK = 0;
+ 	triggerBoxCloseFlag(0);
+ 	setInputRepeatMask(0x5000);
+ 	setupBoxOrigin(readPStat(PSTAT_254), &origin);
+-- 
+2.55.0
+

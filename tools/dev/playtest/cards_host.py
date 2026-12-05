@@ -25,7 +25,12 @@ def main():
     assert 'return modLoadCardImage(id, TEXTURE_BUFFER);' in function(menu, 'int32_t loadCardImage(int32_t id)\n')
     save = (tree / 'src/main/main_menu.c').read_text()
     shop = (tree / 'src/shop/script_menu.c').read_text()
-    assert 'modLoadCardImage(PACK_ART,' in function(shop, 'static void tickPackResults(void)\n')
+    # the pack preview loads whatever the array stack holds (a skipped load showed the last card seen)
+    tick = function(shop, 'static void tickPackResults(void)\n')
+    assert 'PACK_ART_OK = loadPackArt(PACK_ART);' in tick and 'ARRAY_SECTION_OFFSET' not in tick
+    load = function(shop, 'static int32_t loadPackArt(int32_t id)\n')
+    assert 'MOD_CARD_ART[id - 1] + 66' in load and 'readFileSectors(path, buf, first + sec, room);' in load
+    assert 'PACK_ART_OK && UI_BOX_DATA[1].state == 1' in function(shop, 'static void renderPackResults(void)\n')
     tamer = (tree / 'src/main/tamer.c').read_text()
     item_type = re.search(r'typedef struct \{\n\tuint8_t \*buf;\n\tint32_t isOpen;.*?\} ItemMenuBox;',
                           (tree / 'include/dw/script.h').read_text(), re.S).group()
