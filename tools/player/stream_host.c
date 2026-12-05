@@ -3,6 +3,7 @@
 #include "stream_queue.h"
 #include "online_ws.h"
 #include "stream_yt.h"
+#include "stream_twitch.h"
 #include "stream_ids.h"
 #include <SDL.h>
 #include <stdio.h>
@@ -149,14 +150,17 @@ static void panel(sh_sock s) {
                   e[i].kind > 0 ? "good" : e[i].kind < 0 ? "bad" : "", e[i].id, e[i].id);
   snprintf(page + k, sizeof page - (size_t)k,
     "</p><p><button onclick=\"cmd('pause')\">Pause all</button><button onclick=\"cmd('resume')\">Resume</button></p>"
+    "<h2>Twitch</h2><p id=t>...</p><p><input id=tc placeholder='your channel name'><button onclick=\"tw()\">Connect Twitch</button></p>"
     "<h2>YouTube</h2><p id=y>...</p><p><button onclick=\"yt('connect')\">Connect YouTube</button>"
     "<button onclick=\"yt('disconnect')\">Disconnect</button></p>"
     "<script>const K='%s';async function call(p){const r=await fetch(p+(p.includes('?')?'&':'?')+'key='+K);return r.json()}"
     "async function go(id){const j=await call('/effect?platform=panel&user=streamer&id='+id);r.textContent=j.reply}"
     "async function cmd(c){const j=await call('/'+c);r.textContent=j.reply}"
     "async function yt(a){const j=await call('/youtube?do='+a);ys(j)}"
+    "async function tw(){ts(await call('/twitch?channel='+encodeURIComponent(tc.value.trim())))}"
+    "function ts(j){t.textContent=j.channel?(j.channel+': '+(j.message||j.state)):(j.message||j.state)}"
     "function ys(j){y.textContent=j.state=='code'?'Open '+j.url+' and type '+j.code:(j.message||j.state)}"
-    "setInterval(async()=>ys(await call('/youtube')),3000);yt('');</script>", key);
+    "setInterval(async()=>{ys(await call('/youtube'));ts(await call('/twitch'))},3000);yt('');</script>", key);
   reply(s, 200, "text/html", page);
 }
 
@@ -193,6 +197,11 @@ static void handle(sh_sock c) {
     if (!strcmp(a, "connect")) yt_connect(); else if (!strcmp(a, "disconnect")) yt_disconnect();
     char yj[500]; yt_status_json(yj, sizeof yj);
     reply(c, 200, "application/json", yj); return;
+  }
+  if (!strcmp(path, "/twitch")) {
+    char ch[40]; if (qparam(q, "channel", ch, sizeof ch)) tw_set_channel(ch);
+    char tj[300]; tw_status_json(tj, sizeof tj);
+    reply(c, 200, "application/json", tj); return;
   }
   if (!strcmp(path, "/status")) {
     SDL_LockMutex(mu);
@@ -256,6 +265,7 @@ int sh_start(int p, const char *key_file, void (*log)(const char *)) {
     char tf[1300]; snprintf(tf, sizeof tf, "%.*s", (int)(strlen(key_file) > 1250 ? 1250 : strlen(key_file)), key_file);
     char *sl = strrchr(tf, '/'); if (!sl) sl = strrchr(tf, '\\');
     snprintf(sl ? sl + 1 : tf, sizeof tf - (size_t)(sl ? sl + 1 - tf : 0), "youtube-token.json");
+    { char tc[1300]; snprintf(tc, sizeof tc, "%s", tf); char *s2 = strstr(tc, "youtube-token.json"); if (s2) { snprintf(s2, 24, "twitch-channel.txt"); tw_start(tc, sh_request, logf_); } }
     yt_start(tf, STREAM_GOOGLE_CLIENT_ID, STREAM_GOOGLE_CLIENT_SECRET, sh_request, logf_);
   }
   return 0;
@@ -263,7 +273,7 @@ int sh_start(int p, const char *key_file, void (*log)(const char *)) {
 
 void sh_stop(void) {
   if (!running) return;
-  yt_stop();
+  yt_stop(); tw_stop();
   stop_flag = 1; if (thr) SDL_WaitThread(thr, NULL); thr = NULL;
   if (lsock != SH_BAD) sh_close(lsock);
   lsock = SH_BAD; running = 0;

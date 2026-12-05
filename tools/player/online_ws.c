@@ -68,7 +68,7 @@ struct OwsConn {
   mbedtls_x509_crt ca;
 #endif
   uint8_t *rbuf; size_t rlen, rcap;          /* bytes read, not yet parsed */
-  uint8_t *msg; size_t mlen; int in_msg, msg_bin;   /* a fragmented message being put together */
+  uint8_t *msg; size_t mlen; int in_msg, msg_bin, want_text;   /* a fragmented message being put together */
   uint64_t heard;                             /* when the last frame of any kind came (pongs too) */
 };
 
@@ -532,6 +532,8 @@ static int send_frame(OwsConn *c, int op, const uint8_t *p, size_t n) {
 }
 
 int ows_send(OwsConn *c, const uint8_t *data, size_t n) { return send_frame(c, 2, data, n); }
+int ows_send_text(OwsConn *c, const char *t) { return send_frame(c, 1, (const uint8_t *)t, strlen(t)); }
+void ows_want_text(OwsConn *c, int on) { c->want_text = on; }
 int ows_ping(OwsConn *c) { return send_frame(c, 9, (const uint8_t *)"hz", 2); }
 
 /* one whole frame from rbuf: 1 (op, payload, fin set), 0 not complete yet, -1 protocol error */
@@ -584,7 +586,7 @@ int ows_recv(OwsConn *c, uint8_t *buf, size_t cap, int timeout_ms) {
         }
         if (fin) {
           c->in_msg = 0;
-          if (c->msg_bin) {
+          if (c->msg_bin || c->want_text) {
             if (c->mlen > cap) { c->closed = 1; return -1; }
             if (c->mlen) memcpy(buf, c->msg, c->mlen);
             ret = (int)c->mlen;

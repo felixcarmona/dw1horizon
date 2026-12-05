@@ -18,6 +18,9 @@ OwsConn *ows_connect(const char *url, const char *ca_file, int timeout_ms, char 
 /* Sends one binary message (masked, as a client must). 0 done, -1 the connection failed. */
 int ows_send(OwsConn *c, const uint8_t *data, size_t n);
 int ows_ping(OwsConn *c);
+/* text messages (the stream chat adapters): ows_want_text(c, 1) makes ows_recv deliver them too; ows_send_text sends one */
+int ows_send_text(OwsConn *c, const char *text);
+void ows_want_text(OwsConn *c, int on);
 /* Waits up to timeout_ms for a binary message: its length (copied to buf), 0 if none came, -1 if the connection is
  * over (error, or the server closed it: the close is answered). Pings are answered, pongs and text are skipped. A
  * message longer than cap is an error. */
