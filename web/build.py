@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def build(out, tag, presentation_ref=None):
     # Keep the validated release engine, disc metadata and licenses in place.
-    for name in ('index.html', 'horizon-play', 'style.css', 'favicon.svg', 'engine-sw.js', 'js', 'i18n', 'content', 'media'):
+    for name in ('index.html', 'streamer', 'style.css', 'favicon.svg', 'engine-sw.js', 'js', 'i18n', 'content', 'media'):
         source, dest = ROOT / 'web' / name, out / name
         if source.is_dir():
             if dest.exists():
