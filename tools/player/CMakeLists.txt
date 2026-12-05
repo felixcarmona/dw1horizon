@@ -49,7 +49,7 @@ set_target_properties(horizon_zstd PROPERTIES POSITION_INDEPENDENT_CODE ON)
 # mbedTLS (Apache-2.0) for wss://, fetched at a pinned release and linked statically. Without it only ws:// works.
 option(HORIZON_ONLINE_TLS "wss:// for the online battles (mbedTLS)" ON)
 set(HORIZON_ONLINE_URL "" CACHE STRING "The online battles server (wss://HOST/ws); empty: online only with --online")
-set(HORIZON_ONLINE_SOURCES online_queue.c online_ws.c online_net.c stream.c stream_queue.c stream_host.c stream_yt.c stream_yt_chat.c stream_twitch.c stream_twitch_irc.c sjson.c)
+set(HORIZON_ONLINE_SOURCES online_queue.c online_ws.c online_net.c stream.c stream_queue.c stream_host.c stream_yt.c stream_yt_chat.c stream_twitch.c stream_twitch_irc.c stream_twitch_es.c stream_twitch_es_parse.c sjson.c)
 if(HORIZON_ONLINE_TLS)
   set(ENABLE_PROGRAMS OFF CACHE BOOL "" FORCE)
   set(ENABLE_TESTING OFF CACHE BOOL "" FORCE)

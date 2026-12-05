@@ -72,3 +72,19 @@ const char *sq_reply_text(SqReply r) {
   static const char *t[] = { "queued", "paused", "unknown effect", "turned off", "cooling down", "limit reached", "queue full" };
   return r <= SQ_FULL ? t[r] : "?";
 }
+
+/* a paid effect (a donation): the switch and the effect's own on/off still count, the cooldown and the per-viewer limit do
+ * not (the viewer paid), and it waits in the queue until the game is free */
+SqReply sq_donate(SqState *s, const char *platform, const char *user, const char *id, uint64_t now_ms) {
+  if (s->paused) return SQ_PAUSED;
+  int r = find_rule(s, id);
+  if (r < 0) return SQ_UNKNOWN;
+  if (!s->rules[r].enabled) return SQ_OFF;
+  if (s->qn >= SQ_MAX_QUEUE) return SQ_FULL;
+  SqItem *it = &s->q[s->qn++];
+  snprintf(it->platform, sizeof it->platform, "%s", platform);
+  snprintf(it->user, sizeof it->user, "%s", user);
+  snprintf(it->id, sizeof it->id, "%s", id);
+  it->amount = s->rules[r].amount; it->at_ms = now_ms;
+  return SQ_OK;
+}

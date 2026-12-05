@@ -35,6 +35,8 @@ void sq_init(SqState *s);
 int sq_set_rule(SqState *s, const char *id, int enabled, int cooldown_s, int per_viewer, int amount);
 /* a viewer asks for an effect: checks the switch, the rule, its cooldown and the viewer's limit, then queues it */
 SqReply sq_request(SqState *s, const char *platform, const char *user, const char *id, uint64_t now_ms);
+/* a paid effect: like sq_request without the cooldown and the viewer's limit */
+SqReply sq_donate(SqState *s, const char *platform, const char *user, const char *id, uint64_t now_ms);
 /* The frame loop: the next effect that may run now (the global gap and each effect's cooldown are measured from the
  * moment it runs), or NULL. take=1 removes it. */
 const SqItem *sq_next(SqState *s, uint64_t now_ms, int take);

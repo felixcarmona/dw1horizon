@@ -16,7 +16,17 @@ int yt_parse_chat(const char *json, int first, YtSink sink, char *nextpage, size
   for (int i = 0; i < n; i++) {
     char p[64], type[40], text[300], who[64];
     snprintf(p, sizeof p, "items.%d.snippet.type", i);
-    if (sj_str(json, p, type, sizeof type) || strcmp(type, "textMessageEvent")) continue;
+    if (sj_str(json, p, type, sizeof type)) continue;
+    if (!strcmp(type, "superChatEvent") || !strcmp(type, "superStickerEvent")) {   /* a paid message */
+      double micros; char who2[64];
+      snprintf(p, sizeof p, "items.%d.snippet.%s.amountMicros", i, type[5] == 'C' ? "superChatDetails" : "superStickerDetails");
+      if (sj_num(json, p, &micros)) continue;
+      snprintf(p, sizeof p, "items.%d.authorDetails.channelId", i);
+      if (sj_str(json, p, who2, sizeof who2)) continue;
+      if (sink) sink("youtube", who2, "$money", (int)(micros / 10000.0));   /* hundredths of the viewer's currency */
+      handled++; continue;
+    }
+    if (strcmp(type, "textMessageEvent")) continue;
     snprintf(p, sizeof p, "items.%d.snippet.textMessageDetails.messageText", i);
     if (sj_str(json, p, text, sizeof text)) continue;
     snprintf(p, sizeof p, "items.%d.authorDetails.channelId", i);

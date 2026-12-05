@@ -1,0 +1,34 @@
+#include "stream_twitch_es.h"
+#include "sjson.h"
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+int tes_parse(const char *json, YtSink sink, char *session, size_t sn) {
+  char mt[40], type[80];
+  if (sj_str(json, "metadata.message_type", mt, sizeof mt)) return 0;
+  if (!strcmp(mt, "session_welcome")) { return sj_str(json, "payload.session.id", session, sn) ? 0 : 1; }
+  if (!strcmp(mt, "session_reconnect")) return 2;
+  if (strcmp(mt, "notification")) return 0;
+  if (sj_str(json, "payload.subscription.type", type, sizeof type)) return 0;
+  char uid[40]; double bits;
+  if (!strcmp(type, "channel.cheer")) {
+    char anon[8] = "";
+    sj_str(json, "payload.event.is_anonymous", anon, sizeof anon);
+    if (sj_num(json, "payload.event.bits", &bits)) return 0;
+    if (sj_str(json, "payload.event.user_id", uid, sizeof uid) || !strcmp(anon, "true")) snprintf(uid, sizeof uid, "anon");
+    if (sink) sink("twitch", uid, "$bits", (int)bits);
+    return 3;
+  }
+  if (!strcmp(type, "channel.channel_points_custom_reward_redemption.add")) {
+    char title[80], id[24]; const char *t = title; size_t k = 0;
+    if (sj_str(json, "payload.event.reward.title", title, sizeof title) || sj_str(json, "payload.event.user_id", uid, sizeof uid)) return 0;
+    while (*t == ' ' || *t == '!') t++;
+    for (; *t && !isspace((unsigned char)*t) && k + 1 < sizeof id; t++) id[k++] = (char)tolower((unsigned char)*t);
+    id[k] = 0;
+    if (!k) return 0;
+    if (sink) sink("twitch", uid, id, 0);
+    return 3;
+  }
+  return 0;
+}

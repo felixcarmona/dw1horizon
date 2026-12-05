@@ -4,6 +4,7 @@
 #include "online_ws.h"
 #include "stream_yt.h"
 #include "stream_twitch.h"
+#include "stream_twitch_es.h"
 #include "stream_ids.h"
 #include <SDL.h>
 #include <stdio.h>
@@ -50,6 +51,28 @@ static void say(const char *fmt, const char *a, const char *b) {
   if (logf_) logf_(line);
 }
 
+/* ---- donations: money (in hundredths of a unit) and bits map to effects by tiers; config lines
+ *   money=100:bits,500:feast,1000:bless      the highest tier at or below the amount wins
+ *   bits=100:pamper,500:feast,1000:vitality
+ * (the defaults are these) */
+typedef struct { int min; char id[24]; } Tier;
+static Tier tiers[2][8]; static int ntiers[2];
+static int parse_tiers(int k, const char *v) {
+  Tier t[8]; int n = 0; size_t en; const StEffect *ef = st_effects(&en);
+  while (*v && n < 8) {
+    int m; char id[24];
+    if (sscanf(v, "%d:%23[a-z]", &m, id) != 2 || m <= 0) break;
+    int ok = 0; for (size_t i = 0; i < en; i++) if (!strcmp(ef[i].id, id)) ok = 1;
+    if (!ok) break;
+    t[n].min = m; snprintf(t[n].id, sizeof t[n].id, "%s", id); n++;
+    v = strchr(v, ','); if (!v) break; v++;
+  }
+  if (!n) return -1;
+  for (int i = 0; i < n; i++) for (int j = i + 1; j < n; j++) if (t[j].min < t[i].min) { Tier x = t[i]; t[i] = t[j]; t[j] = x; }
+  memcpy(tiers[k], t, sizeof t); ntiers[k] = n; return 0;
+}
+static void default_tiers(void) { parse_tiers(0, "100:bits,300:pamper,500:feast,1000:bless,2000:vitality"); parse_tiers(1, "100:pamper,300:feast,500:bless,1000:vitality"); }
+
 /* ---- the config file (stream-config.txt, next to the key): a profile, then one optional line per effect.
  *   profile=calm|balanced|chaos
  *   gap=5                         seconds between any two effects
@@ -68,7 +91,7 @@ static void apply_profile(const char *name) {
   }
 }
 static void load_config(void) {
-  apply_profile("balanced");
+  apply_profile("balanced"); default_tiers();
   FILE *f = cfg_path[0] ? fopen(cfg_path, "rb") : NULL;
   if (!f) return;
   char l[200], pr[12] = "";
@@ -81,6 +104,7 @@ static void load_config(void) {
     *eq = 0; char *k = l; while (*k == ' ') k++;
     for (char *t = k + strlen(k); t > k && (t[-1] == ' ' || t[-1] == '\t'); ) *--t = 0;
     if (!strcmp(k, "profile")) continue;
+    if (!strcmp(k, "money") || !strcmp(k, "bits")) { parse_tiers(k[0] == 'b', eq + 1); continue; }
     if (!strcmp(k, "gap")) { int g = atoi(eq + 1); if (g >= 0 && g <= 600) sq.global_gap_s = g; continue; }
     int en, cd, pv, am;
     if (sscanf(eq + 1, "%d,%d,%d,%d", &en, &cd, &pv, &am) == 4 && cd >= 0 && cd <= 86400 && pv >= 0 && pv <= 1000 && am >= 0) {
@@ -107,7 +131,14 @@ static unsigned ring_seq;
 const char *sh_request(const char *platform, const char *user, const char *id, int amount) {
   if (!mu) return "stream mode is off";
   SDL_LockMutex(mu);
-  SqReply r = sq_request(&sq, platform, user, id, now_ms());
+  SqReply r;
+  if (id[0] == '$') {   /* a donation: $money (amount in hundredths) or $bits */
+    int k = !strcmp(id, "$bits"), best = -1;
+    for (int i = 0; i < ntiers[k]; i++) if (amount >= tiers[k][i].min) best = i;
+    if (best < 0) { SDL_UnlockMutex(mu); return "too small for a tier"; }
+    id = tiers[k][best].id; amount = 0;
+    r = sq_donate(&sq, platform, user, id, now_ms());
+  } else r = sq_request(&sq, platform, user, id, now_ms());
   if (r == SQ_OK && amount > 0 && sq.qn > 0) sq.q[sq.qn - 1].amount = amount;
   if (r == SQ_OK) { unsigned k = ring_seq % 8; snprintf(ring[k].platform, sizeof ring[k].platform, "%s", platform); snprintf(ring[k].id, sizeof ring[k].id, "%s", id); ring[k].seq = ++ring_seq; }
   SDL_UnlockMutex(mu);
@@ -184,7 +215,7 @@ static void json_str(char *o, size_t n, const char *s) {   /* a JSON-safe copy *
 }
 
 static void panel(sh_sock s) {
-  static char page[8000];
+  static char page[10000];
   size_t n; const StEffect *e = st_effects(&n);
   int k = snprintf(page, sizeof page,
     "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
@@ -199,6 +230,7 @@ static void panel(sh_sock s) {
     "</p><p><button onclick=\"cmd('pause')\">Pause all</button><button onclick=\"cmd('resume')\">Resume</button></p>"
     "<p>Profile: <button onclick=\"pf('calm')\">Calm</button><button onclick=\"pf('balanced')\">Balanced</button>"
     "<button onclick=\"pf('chaos')\">Chaos</button></p><h2>Twitch</h2><p id=t>...</p><p><input id=tc placeholder='your channel name'><button onclick=\"tw()\">Connect Twitch</button></p>"
+    "<p id=te>...</p><p><button onclick=\"te_('connect')\">Connect Twitch bits and channel points</button><button onclick=\"te_('disconnect')\">Disconnect</button></p>"
     "<h2>YouTube</h2><p id=y>...</p><p><button onclick=\"yt('connect')\">Connect YouTube</button>"
     "<button onclick=\"yt('disconnect')\">Disconnect</button></p>"
     "<script>const K='%s';async function call(p){const r=await fetch(p+(p.includes('?')?'&':'?')+'key='+K);return r.json()}"
@@ -206,10 +238,12 @@ static void panel(sh_sock s) {
     "async function cmd(c){const j=await call('/'+c);r.textContent=j.reply}"
     "async function yt(a){const j=await call('/youtube?do='+a);ys(j)}"
     "async function pf(n){const j=await call('/profile?name='+n);r.textContent=j.reply}"
+    "async function te_(a){tes(await call('/twitchevents?do='+a))}"
+    "function tes(j){te.textContent='Twitch events: '+(j.state=='code'?'open '+j.url+' and type '+j.code:(j.message||j.state))}"
     "async function tw(){ts(await call('/twitch?channel='+encodeURIComponent(tc.value.trim())))}"
     "function ts(j){t.textContent=j.channel?(j.channel+': '+(j.message||j.state)):(j.message||j.state)}"
     "function ys(j){y.textContent=j.state=='code'?'Open '+j.url+' and type '+j.code:(j.message||j.state)}"
-    "setInterval(async()=>{ys(await call('/youtube'));ts(await call('/twitch'))},3000);yt('');</script>", key);
+    "setInterval(async()=>{ys(await call('/youtube'));ts(await call('/twitch'));tes(await call('/twitchevents'))},3000);yt('');</script>", key);
   reply(s, 200, "text/html", page);
 }
 
@@ -279,6 +313,12 @@ static void handle(sh_sock c) {
     }
     snprintf(out, sizeof out, "{\"ok\":true,\"profile\":\"%s\",\"reply\":\"Profile: %s\"}", profile, profile);
     reply(c, 200, "application/json", out); return;
+  }
+  if (!strcmp(path, "/twitchevents")) {
+    char a[16] = ""; qparam(q, "do", a, sizeof a);
+    if (!strcmp(a, "connect")) tes_connect(); else if (!strcmp(a, "disconnect")) tes_disconnect();
+    char tj[500]; tes_status_json(tj, sizeof tj);
+    reply(c, 200, "application/json", tj); return;
   }
   if (!strcmp(path, "/twitch")) {
     char ch[40]; if (qparam(q, "channel", ch, sizeof ch)) tw_set_channel(ch);
@@ -352,6 +392,7 @@ int sh_start(int p, const char *key_file, void (*log)(const char *)) {
     char *sl = strrchr(tf, '/'); if (!sl) sl = strrchr(tf, '\\');
     snprintf(sl ? sl + 1 : tf, sizeof tf - (size_t)(sl ? sl + 1 - tf : 0), "youtube-token.json");
     { char tc[1300]; snprintf(tc, sizeof tc, "%s", tf); char *s2 = strstr(tc, "youtube-token.json"); if (s2) { snprintf(s2, 24, "twitch-channel.txt"); tw_start(tc, sh_request, logf_); } }
+    { char te2[1300]; snprintf(te2, sizeof te2, "%s", tf); char *s3 = strstr(te2, "youtube-token.json"); if (s3) { snprintf(s3, 24, "twitch-token.json"); tes_start(te2, STREAM_TWITCH_CLIENT_ID, sh_request, logf_); } }
     yt_start(tf, STREAM_GOOGLE_CLIENT_ID, STREAM_GOOGLE_CLIENT_SECRET, sh_request, logf_);
   }
   return 0;
@@ -359,7 +400,7 @@ int sh_start(int p, const char *key_file, void (*log)(const char *)) {
 
 void sh_stop(void) {
   if (!running) return;
-  yt_stop(); tw_stop();
+  yt_stop(); tw_stop(); tes_stop();
   stop_flag = 1; if (thr) SDL_WaitThread(thr, NULL); thr = NULL;
   if (lsock != SH_BAD) sh_close(lsock);
   lsock = SH_BAD; running = 0;
