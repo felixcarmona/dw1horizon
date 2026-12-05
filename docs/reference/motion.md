@@ -155,6 +155,7 @@ lossy compaction moves no bone more than 5 units (0.44 degrees) nor any root by 
 the source's walk fails `battle_qa` (the rear legs 15-17 are still, 0.000 heights against the field gait's 0.103), and even with
 the 17-tick row it needs 101,426 B (101,204 B at tolerance 5, 852 B over; all 14 technique slots are reachable, nothing to
 drop). Floramon 0x24 already shipped (61 ticks, `battle_qa` pass on main).
+Her battle walk and run (0x23, 0x24) play her flight walk and run (23 and 19 ticks, 16 and 36 units a tick, as the natives' do): the source game has no movement clips and the importer's were the field twins, which an earlier restore had stretched to 94 ticks (6 and 11 units a tick, a crawl).
 
 Rebuilt battle clips (the source's own movement, repaired with the operations in `tools/models/clip_repair.py`, rows in
 `content/models/imports/battle-rebuilds.json`): the movement and run clips of Veemon (0x23/0x24), MetalGarurumon
