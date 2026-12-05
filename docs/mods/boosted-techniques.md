@@ -44,3 +44,13 @@ A species whose first specialty is one of the five new rows (Darkness, Light, Wa
 level fights with, under the same limits (eight species a technique, the floors for Ultimates and Megas, never one
 it cannot learn or the last of the row). A species whose NEW DIGIMON off list has no attacking technique of the row
 that clears its floor keeps its earlier one (Meteormon), and the Fresh and In-Training ones have none.
+
+## Commands that pick by power or cost
+
+The partner's All Out order (and the other orders that fall back on it) chooses its technique with
+`BTL_getStrongestMove` (power) and `BTL_getCheapestMove` (MP cost); the standard and VS battles have the same two
+functions. They rank by the boosted power and cost the partner really gets (`MOD_BOOST_POWER`, `MOD_BOOST_COST`; VS
+calls `modBoostPower`/`modBoostCost`), so a boosted Sonic Jab (88) is preferred over a Split Fire of 80. Before this they
+read the raw table, so All Out picked the technique with the higher listed power even when the boosted one hit harder.
+Ties still fall through to the most effective type, then to the cheapest. MP affordability is checked earlier
+(`BTL_isMoveUsable`), as before.
