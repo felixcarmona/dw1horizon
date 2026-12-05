@@ -50,19 +50,66 @@ static void say(const char *fmt, const char *a, const char *b) {
   if (logf_) logf_(line);
 }
 
-/* ---- the queue's defaults: every effect on, each with a cooldown ---- */
-static void default_rules(void) {
+/* ---- the config file (stream-config.txt, next to the key): a profile, then one optional line per effect.
+ *   profile=calm|balanced|chaos
+ *   gap=5                         seconds between any two effects
+ *   hunger=1,120,2,0              effect=enabled,cooldown seconds,uses per viewer,amount (0: default)
+ * Lines starting with # are notes. The panel writes only the profile line; everything else is the streamer's. */
+static char cfg_path[1300], profile[12] = "balanced";
+static void apply_profile(const char *name) {
   size_t n; const StEffect *e = st_effects(&n);
-  for (size_t i = 0; i < n; i++) sq_set_rule(&sq, e[i].id, 1, e[i].kind < 0 ? 60 : 30, 0, 0);
+  int calm = !strcmp(name, "calm"), chaos = !strcmp(name, "chaos");
+  snprintf(profile, sizeof profile, "%s", calm ? "calm" : chaos ? "chaos" : "balanced");
+  sq.global_gap_s = calm ? 10 : chaos ? 2 : 5;
+  for (size_t i = 0; i < n; i++) {
+    int cd = e[i].kind < 0 ? 60 : 30;
+    cd = calm ? cd * 2 : chaos ? (cd / 3 < 5 ? 5 : cd / 3) : cd;
+    sq_set_rule(&sq, e[i].id, !(calm && e[i].kind < 0), cd, 0, 0);
+  }
+}
+static void load_config(void) {
+  apply_profile("balanced");
+  FILE *f = cfg_path[0] ? fopen(cfg_path, "rb") : NULL;
+  if (!f) return;
+  char l[200], pr[12] = "";
+  /* the profile first, then the rest as overrides */
+  while (fgets(l, sizeof l, f)) if (!strncmp(l, "profile=", 8)) { sscanf(l + 8, "%11s", pr); }
+  if (pr[0]) apply_profile(pr);
+  rewind(f);
+  while (fgets(l, sizeof l, f)) {
+    char *eq = strchr(l, '='); if (!eq || l[0] == '#') continue;
+    *eq = 0; char *k = l; while (*k == ' ') k++;
+    for (char *t = k + strlen(k); t > k && (t[-1] == ' ' || t[-1] == '\t'); ) *--t = 0;
+    if (!strcmp(k, "profile")) continue;
+    if (!strcmp(k, "gap")) { int g = atoi(eq + 1); if (g >= 0 && g <= 600) sq.global_gap_s = g; continue; }
+    int en, cd, pv, am;
+    if (sscanf(eq + 1, "%d,%d,%d,%d", &en, &cd, &pv, &am) == 4 && cd >= 0 && cd <= 86400 && pv >= 0 && pv <= 1000 && am >= 0) {
+      size_t n; const StEffect *e = st_effects(&n);
+      for (size_t i = 0; i < n; i++) if (!strcmp(e[i].id, k)) { sq_set_rule(&sq, k, en != 0, cd, pv, am); break; }
+    }
+  }
+  fclose(f);
+}
+static void save_profile(void) {   /* keeps the streamer's other lines */
+  char keep[4000] = ""; size_t k = 0;
+  FILE *f = cfg_path[0] ? fopen(cfg_path, "rb") : NULL;
+  if (f) { char l[200]; while (fgets(l, sizeof l, f)) if (strncmp(l, "profile=", 8) && k + strlen(l) < sizeof keep) { strcpy(keep + k, l); k += strlen(l); } fclose(f); }
+  f = fopen(cfg_path, "wb");
+  if (f) { fprintf(f, "profile=%s\n%s", profile, keep); fclose(f); }
 }
 
 static uint64_t now_ms(void) { return SDL_GetTicks64(); }
+
+/* the last effects asked, for the overlay (an OBS browser source polls /events) */
+static struct { char platform[12], id[24]; unsigned seq; } ring[8];
+static unsigned ring_seq;
 
 const char *sh_request(const char *platform, const char *user, const char *id, int amount) {
   if (!mu) return "stream mode is off";
   SDL_LockMutex(mu);
   SqReply r = sq_request(&sq, platform, user, id, now_ms());
   if (r == SQ_OK && amount > 0 && sq.qn > 0) sq.q[sq.qn - 1].amount = amount;
+  if (r == SQ_OK) { unsigned k = ring_seq % 8; snprintf(ring[k].platform, sizeof ring[k].platform, "%s", platform); snprintf(ring[k].id, sizeof ring[k].id, "%s", id); ring[k].seq = ++ring_seq; }
   SDL_UnlockMutex(mu);
   return sq_reply_text(r);
 }
@@ -150,13 +197,15 @@ static void panel(sh_sock s) {
                   e[i].kind > 0 ? "good" : e[i].kind < 0 ? "bad" : "", e[i].id, e[i].id);
   snprintf(page + k, sizeof page - (size_t)k,
     "</p><p><button onclick=\"cmd('pause')\">Pause all</button><button onclick=\"cmd('resume')\">Resume</button></p>"
-    "<h2>Twitch</h2><p id=t>...</p><p><input id=tc placeholder='your channel name'><button onclick=\"tw()\">Connect Twitch</button></p>"
+    "<p>Profile: <button onclick=\"pf('calm')\">Calm</button><button onclick=\"pf('balanced')\">Balanced</button>"
+    "<button onclick=\"pf('chaos')\">Chaos</button></p><h2>Twitch</h2><p id=t>...</p><p><input id=tc placeholder='your channel name'><button onclick=\"tw()\">Connect Twitch</button></p>"
     "<h2>YouTube</h2><p id=y>...</p><p><button onclick=\"yt('connect')\">Connect YouTube</button>"
     "<button onclick=\"yt('disconnect')\">Disconnect</button></p>"
     "<script>const K='%s';async function call(p){const r=await fetch(p+(p.includes('?')?'&':'?')+'key='+K);return r.json()}"
     "async function go(id){const j=await call('/effect?platform=panel&user=streamer&id='+id);r.textContent=j.reply}"
     "async function cmd(c){const j=await call('/'+c);r.textContent=j.reply}"
     "async function yt(a){const j=await call('/youtube?do='+a);ys(j)}"
+    "async function pf(n){const j=await call('/profile?name='+n);r.textContent=j.reply}"
     "async function tw(){ts(await call('/twitch?channel='+encodeURIComponent(tc.value.trim())))}"
     "function ts(j){t.textContent=j.channel?(j.channel+': '+(j.message||j.state)):(j.message||j.state)}"
     "function ys(j){y.textContent=j.state=='code'?'Open '+j.url+' and type '+j.code:(j.message||j.state)}"
@@ -198,6 +247,39 @@ static void handle(sh_sock c) {
     char yj[500]; yt_status_json(yj, sizeof yj);
     reply(c, 200, "application/json", yj); return;
   }
+  if (!strcmp(path, "/events")) {
+    char sn[16] = ""; qparam(q, "since", sn, sizeof sn); unsigned since = (unsigned)strtoul(sn, NULL, 10);
+    char ev[900]; int k = snprintf(ev, sizeof ev, "{\"seq\":%u,\"events\":[", ring_seq);
+    SDL_LockMutex(mu);
+    unsigned first = ring_seq > 8 ? ring_seq - 8 : 0; int any = 0;
+    for (unsigned i = (since > first ? since : first); i < ring_seq; i++) {
+      size_t en; const StEffect *ef = st_effects(&en); const char *tx = ""; 
+      for (size_t j = 0; j < en; j++) if (!strcmp(ef[j].id, ring[i % 8].id)) tx = ef[j].text;
+      char t2[120]; json_str(t2, sizeof t2, tx);
+      k += snprintf(ev + k, sizeof ev - (size_t)k, "%s{\"platform\":\"%s\",\"id\":\"%s\",\"text\":%s}", any++ ? "," : "", ring[i % 8].platform, ring[i % 8].id, t2);
+    }
+    SDL_UnlockMutex(mu);
+    snprintf(ev + k, sizeof ev - (size_t)k, "]}");
+    reply(c, 200, "application/json", ev); return;
+  }
+  if (!strcmp(path, "/overlay")) {
+    static char o[2000];
+    snprintf(o, sizeof o,
+      "<!doctype html><meta charset=utf-8><style>body{margin:0;background:transparent;font:700 28px sans-serif;color:#fff;text-shadow:0 2px 6px #000}"
+      "div{margin:6px;padding:8px 16px;border-radius:12px;background:rgba(40,30,90,.78);width:fit-content;animation:in .4s}"
+      "@keyframes in{from{transform:translateX(-60px);opacity:0}}</style><body id=b><script>const K='%s';let s=0;"
+      "setInterval(async()=>{try{const j=await (await fetch('/events?since='+s+'&key='+K)).json();s=j.seq;"
+      "for(const e of j.events){const d=document.createElement('div');d.textContent=e.text+' ('+e.platform+')';b.prepend(d);setTimeout(()=>d.remove(),8000)}}catch(x){}},1000)</script>", key);
+    reply(c, 200, "text/html", o); return;
+  }
+  if (!strcmp(path, "/profile")) {
+    char nm[12] = ""; qparam(q, "name", nm, sizeof nm);
+    if (nm[0] && (!strcmp(nm, "calm") || !strcmp(nm, "balanced") || !strcmp(nm, "chaos"))) {
+      SDL_LockMutex(mu); snprintf(profile, sizeof profile, "%s", nm); save_profile(); load_config(); SDL_UnlockMutex(mu);
+    }
+    snprintf(out, sizeof out, "{\"ok\":true,\"profile\":\"%s\",\"reply\":\"Profile: %s\"}", profile, profile);
+    reply(c, 200, "application/json", out); return;
+  }
   if (!strcmp(path, "/twitch")) {
     char ch[40]; if (qparam(q, "channel", ch, sizeof ch)) tw_set_channel(ch);
     char tj[300]; tw_status_json(tj, sizeof tj);
@@ -238,7 +320,11 @@ int sh_start(int p, const char *key_file, void (*log)(const char *)) {
   if (running) return 0;
   logf_ = log; port = p;
   if (!mu) mu = SDL_CreateMutex();
-  sq_init(&sq); default_rules();
+  sq_init(&sq);
+  cfg_path[0] = 0;
+  if (key_file) { snprintf(cfg_path, sizeof cfg_path, "%s", key_file); char *sl = strrchr(cfg_path, '/'); if (!sl) sl = strrchr(cfg_path, '\\');
+    if (strlen(key_file) < 1250) snprintf(sl ? sl + 1 : cfg_path, 24, "stream-config.txt"); else cfg_path[0] = 0; }
+  load_config();
   /* the key: kept in a file so the address stays the same between sessions */
   key[0] = 0;
   SDL_RWops *f = key_file ? SDL_RWFromFile(key_file, "rb") : NULL;

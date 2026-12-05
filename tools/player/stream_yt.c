@@ -6,6 +6,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#ifndef _WIN32
+#include <sys/stat.h>
+#endif
 
 #define YT_SCOPE "https://www.googleapis.com/auth/youtube.readonly"
 #define YT_POLL_MIN_MS 15000     /* the quota: liveChatMessages.list costs 5 of the project's 10 000 units a day */
@@ -55,7 +58,7 @@ static void save_token(void) {
   fprintf(f, "{\"refresh_token\":\"%s\"}\n", refresh);
   fclose(f);
 #ifndef _WIN32
-  { extern int chmod(const char *, unsigned); chmod(token_file, 0600); }
+  chmod(token_file, 0600);
 #endif
 }
 static void load_token(void) {
