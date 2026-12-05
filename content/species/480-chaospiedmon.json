@@ -9,7 +9,7 @@
   "techniques": ["Quick Slash", "Cross Cutter", "Giant Cleave", "Final Edge", "War Stance", "Whirling Edge",
                  "Ice Statue", "Ice Needle", "Giga Freeze", "Aurora Freeze", "Nightmare",
                  "Black Gate", "Death Claw"],
-  "drop": {"item": "Medium MP", "percent": 30},
+  "drop": {"item": "Medium MP", "percent": 0},
   "effects_like": 6,
   "own_effect": {"technique": "Death Claw", "chunk": 175},
   "model": {
