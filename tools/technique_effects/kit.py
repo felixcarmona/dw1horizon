@@ -74,6 +74,7 @@ class Fx:
         self.root = self.pool('root', 1)
         a = self.a
         a.label('start')
+        a.call('init')                      # the effect is loaded once per fight: every cast starts its counters over
         self.spawn(self.root)
         a.pusha(LAUNCH, B); a.sub('checkTechCompatibility')
         self.handlers('root_tick', 'draw' if draw else 'noop')
