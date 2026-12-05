@@ -36,12 +36,29 @@ def play(chunk, walk=0):
     for k, pos in enumerate(((0, 0, -700), (450, 0, -920), (-450, 0, -920))):
         f[2 + k] = S.Fighter(-2, pos, 0x800)
     sim = S.Sim(chunk, f, 1, 2, seed=1)
+    run(sim, walk)
+    return sim
+
+
+def run(sim, walk=0):
     for _ in range(240):
-        f[2].pos[0] -= walk
+        sim.fighters[2].pos[0] -= walk
         sim.step(reset_hits=False)
         if not sim.live():
             break
-    return sim
+
+
+def casts(chunk, n=3):
+    """Whom each of n casts of one loaded chunk hits and the sounds it plays (not where or on which tick: a scatter
+    draws other numbers each cast): the engine runs the init script once a fight, so a cast must not depend on what
+    the one before left behind."""
+    sim, seen = play(chunk), []
+    for k in range(n):
+        if k:
+            sim.recast()
+            run(sim)
+        seen.append((sorted(h[1] for h in sim.hits), [s[1] for s in sim.sounds]))
+    return seen
 
 
 def entries(finisher=False):
@@ -144,6 +161,18 @@ class TechniqueEffects(unittest.TestCase):
                 self.assertEqual(hit, wants)                                # which the game makes the target
                 if tid in DODGED:
                     self.assertNotIn(2, {h[1] for h in play(bytes(chunk), walk=60).hits})
+
+    def test_every_cast_plays_as_the_first(self):
+        # Clay Bomb's throw counter, set only by the init script, hit with the first cast of a fight and never again
+        for finisher in (False, True):
+            for key, entry in sorted(entries(finisher).items()):
+                effects = finisher_effects(entry['authored']) if finisher else ROWS[entry['authored']].EFFECTS
+                with self.subTest(effect=key, name=entry['name']):
+                    chunk, _ = effects[entry['technique']]().build(0x100 + key)
+                    first, *later = casts(bytes(chunk))
+                    for seen in later:
+                        self.assertEqual(seen, first)
+
 
 if __name__ == '__main__':
     unittest.main()

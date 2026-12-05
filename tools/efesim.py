@@ -639,6 +639,21 @@ class Sim:
         self.setvec(self.cur + 4, p)
         self.setvec(self.cur + 0x10, (0, s.yaw, 0))
 
+    def recast(self):
+        """Cast the loaded chunk again, as BTL_runEFESlotScript does: the start script only, in the first context
+        with no instance current. The init script ran once, at load, so the base variables keep what the last
+        cast left in them. What was recorded so far is cleared and the tick count starts again."""
+        for f in self.fighters:
+            if f is not None:
+                f.is_hit = 0
+        self.tick = 0
+        self.draws, self.hits, self.sounds, self.log, self.draw_anchors = [], [], [], [], []
+        self.sprites, self.quads, self.fx, self.tests = [], [], [], []
+        self.ctx = self.contexts[0]
+        self.cur = 0
+        self.prev = 0
+        self.run(BASE + self.hdr['start'])
+
     def step(self, reset_hits=False):
         """One engine tick, then the render pass."""
         self.tick += 1
