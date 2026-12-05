@@ -1009,9 +1009,12 @@ needs / hits it can take:
 |---|---|---|
 | Repeat Machinedramon (14998, 999, 800) | 19 / 18 | 15 / 25 |
 | BlackWarGreymon (16500, 1100, 900) | 24 / 15 | 18 / 23 |
-| ChaosGreymon (15150, 1555, 1375) | 36 / 9 | 31 / 12 |
-| ChaosSeadramon (15150, 1355, 1575) | 41 / 10 | 36 / 16 |
-| ChaosPiedmon (14350, 1355, 1375) | 34 / 10 | 29 / 16 |
+| ChaosGreymon (12600, 1250, 1100) | 24 / 12 | 18 / 19 |
+| ChaosSeadramon (12600, 1100, 1260) | 28 / 15 | 23 / 23 |
+| ChaosPiedmon (12000, 1150, 1100) | 23 / 14 | 18 / 22 |
 
-The three Chaos Generals were set against a partner of 1500 / 15000 (21 / 24, 28 / 30 and 20 / 30 there), so at the
-ceiling they ask for about twice the hits the partner can take; their sheets are unchanged here.
+The three Chaos Generals were first set against a partner of 1500 / 15000 (21 / 24, 28 / 30 and 20 / 30 there) and
+asked a partner at the ceiling for about twice the hits it can take (31 / 12, 36 / 16 and 29 / 16), so their sheets are
+now about four fifths of that: each still has its leaning stat above the partner's ceiling (Offense 1250, Defense 1260,
+Speed 1400) and stays at or above BlackWarGreymon. A Mega that has just evolved (1079 / 10799) trades 22 / 14, 26 / 18
+and 21 / 17, so it needs training, items or finishers. HARD at the ceiling: 23 / 10, 29 / 11 and 22 / 11.
