@@ -22,6 +22,11 @@ refused, or not now). The game applies one effect per frame at a safe point and 
 queued. Never while `OQ_GAME_ONLINE` is set (a write during a lockstep fight desyncs it). A 2 MB console never touches
 the block (same guard as the mailbox).
 
+Heap: stream mode only runs on Horizon Play, which always gives the machine 8 MB, so the effects' code does not go
+in the main exe. It follows the online battles' `olDress` precedent: linked into an overlay, copied to the extra RAM
+(above 2 MB, a fixed address with a magic word written last), and called through a small hook that checks the magic.
+The exe only pays for the hook, so the catalogue can be large. On a 2 MB console the magic is absent and nothing runs.
+
 Why a game-side applier and not host pokes: the host cannot know that a video, a menu or a screen change is running,
 and addresses for the partner's care and stats must be identical in all eight language builds (to be measured with
 `tools/xref.py` on each full-build ELF). Its heap cost has to be measured: every byte of the main exe counts.
