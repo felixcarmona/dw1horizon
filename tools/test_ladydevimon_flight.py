@@ -42,7 +42,7 @@ class LadyDevimonFlight(unittest.TestCase):
         after, new = self.clips(self.after)
         self.assertEqual(new.tmd.build(), old.tmd.build())
         for slot in before:
-            if slot in flight.SLOTS:
+            if slot in flight.CHANGED:
                 continue
             self.assertEqual(after[slot][0], before[slot][0], slot)
         for slot in (2, 3, 4):
@@ -50,6 +50,15 @@ class LadyDevimonFlight(unittest.TestCase):
             self.assertEqual(after[slot][0][-1][0][8], before[slot][0][-1][0][8])
             self.assertEqual([e[0] for e in after[slot][2]], [e[0] for e in before[slot][2]])
         self.assertEqual(after[1][0], after[0][0])
+
+    def test_the_battle_movement_is_the_walk_and_the_run_at_native_speed(self):
+        after, _ = self.clips(self.after)
+        for slot, field, floor in ((35, 2, 15), (36, 4, 35)):
+            self.assertEqual(len(after[slot][0]), len(after[field][0]), slot)
+            self.assertEqual([f[1:] for f in after[slot][0]], [f[1:] for f in after[field][0]], slot)
+            frames = after[slot][0]
+            speed = abs(frames[-1][0][8] - frames[0][0][8]) / (len(frames) - 1)
+            self.assertGreaterEqual(speed, floor, slot)
 
     def test_loops_are_seamless_and_the_clips_differ(self):
         after, _ = self.clips(self.after)

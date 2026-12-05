@@ -70,7 +70,8 @@ and the imported flyer sweep are recorded in [field-hover.md](field-hover.md).
 
 **Battle slots stay the source game's own; field slots are ours.** For an imported species, slots 0x21-0x24 hold the clips
 the source game made for the fight, and our field work (slots 0-4) never aliases them: a generator or delta that wants a
-battle slot to equal a field clip is a defect, and `tools/models/battle_restore.py` takes the importer's clip back
+battle slot to equal a field clip is a defect (the one exception is a species whose source game has no movement clips at
+all: LadyDevimon's 0x23/0x24, below), and `tools/models/battle_restore.py` takes the importer's clip back
 (retimed to the length the slot has now: idles keep their speed and repeat whole cycles, movement keeps its root travel
 and its no-lunge rule, a one-shot clip such as a victory or a technique stays one-shot and holds its last pose). Byte-identity of slots 0-4 and the mesh is proved per species before the delta is stored. An original that sits far off
 the natural stance (torso tipped back, head looking up) is corrected with a constant pitch of its own bones (`pitch`), which
@@ -155,6 +156,7 @@ lossy compaction moves no bone more than 5 units (0.44 degrees) nor any root by 
 the source's walk fails `battle_qa` (the rear legs 15-17 are still, 0.000 heights against the field gait's 0.103), and even with
 the 17-tick row it needs 101,426 B (101,204 B at tolerance 5, 852 B over; all 14 technique slots are reachable, nothing to
 drop). Floramon 0x24 already shipped (61 ticks, `battle_qa` pass on main).
+Her battle walk and run (0x23, 0x24) play her flight walk and run (23 and 19 ticks, 16 and 36 units a tick, as the natives' do): the source game has no movement clips and the importer's were the field twins, which an earlier restore had stretched to 94 ticks (6 and 11 units a tick, a crawl).
 
 Rebuilt battle clips (the source's own movement, repaired with the operations in `tools/models/clip_repair.py`, rows in
 `content/models/imports/battle-rebuilds.json`): the movement and run clips of Veemon (0x23/0x24), MetalGarurumon
