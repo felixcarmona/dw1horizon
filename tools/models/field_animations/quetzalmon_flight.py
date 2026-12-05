@@ -37,6 +37,10 @@ from tools.models.field_animations.lillymon_flight import Rig, swing
 SPECIES = 249
 NB = 16
 SLOTS = (0, 1, 2, 3, 4)
+# battle walk and run (35, 36): the importer's were the frozen field twins and an earlier restore had stretched them to 92
+# ticks (4 and 8 units a tick, a crawl), so they play the walk and the run again, at their speed
+BATTLE = {35: 2, 36: 4}
+CHANGED = SLOTS + tuple(BATTLE)
 NECK = (2, 3, 4, 5)
 HEAD, CREST = 6, (7, 8)
 WING_R, WING_L = 9, 10
@@ -208,6 +212,8 @@ def author(model, skeleton):
     streams[1] = streams[0]
     for slot in SLOTS:
         result.anims.table[slot] = streams[slot]
+    for slot, field in BATTLE.items():
+        result.anims.table[slot] = streams[field]
     for anim in result.anims.anims:
         anim.tail = b''
     result.anims.anims, result.anims.table = motioncyclelayer.share_identical_streams(result.anims.anims,
@@ -216,8 +222,8 @@ def author(model, skeleton):
     effective = mmd.MMD.parse(output, NB)
     effective.type = SPECIES
     assert effective.tmd.build() == old.tmd.build()
-    assert changed_programs(old, effective) == list(SLOTS), changed_programs(old, effective)
-    for slot in SLOTS:
+    assert changed_programs(old, effective) == list(CHANGED), changed_programs(old, effective)
+    for slot in CHANGED:
         samples, loop, _ = animsheet.slot_frames(effective, NB, slot)
         assert loop == 0
         checks.append(dict(slot=slot, ticks=len(samples) - 1,
