@@ -15,11 +15,14 @@ typedef enum { ST_DONE = 0, ST_NOT_NOW, ST_UNKNOWN, ST_REFUSED, ST_NO_GAME } StR
 typedef struct {
   uint8_t *ram; size_t size;                /* the machine's RAM */
   uint32_t care, stats, bits, paused, tamer, state, menu, species;   /* offsets into ram (0: absent) */
+  uint32_t table;                           /* where the table itself is (its marker), to check it is still there */
 } StGame;
 
 /* Looks for the game's table in the RAM (the marker, the version, the structure sizes). 1 found, 0 not. */
 int st_attach(StGame *g, uint8_t *ram, size_t size);
 /* 1 when the player is free: the script paused, no tamer or game state running, no menu (the quick save rule) */
+/* 1 when the table is still where it was found (a reset or a loaded state may have changed the RAM) */
+int st_alive(const StGame *g);
 int st_free(const StGame *g);
 /* Applies the effect with that id. arg: the effect's amount (0: its default). Writes a short line for the overlay. */
 StResult st_apply(const StGame *g, const char *id, int arg, char *msg, size_t msgn);

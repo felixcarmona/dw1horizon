@@ -36,10 +36,14 @@ int st_attach(StGame *g, uint8_t *ram, size_t size) {
     int ok = 1;
     for (int i = 0; i < 8; i++) { *f[i] = off(rd32(ram, o + 8 + 4 * i), size); if (!*f[i]) ok = 0; }
     if (!ok) continue;
-    g->ram = ram; g->size = size;
+    g->ram = ram; g->size = size; g->table = o;
     return 1;
   }
   return 0;
+}
+
+int st_alive(const StGame *g) {
+  return g->ram && rd32(g->ram, g->table) == ST_MARKER && rd32(g->ram, g->table + 4) == ST_VERSION;
 }
 
 int st_free(const StGame *g) {

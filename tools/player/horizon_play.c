@@ -39,6 +39,7 @@
 #include "diag.h"
 #include "update.h"   /* the quick saves use its file helpers on every platform */
 #include "online_net.h"
+#include "stream_host.h"
 #include "online_ws.h"
 #include "online_arenas.h"
 #include <time.h>
@@ -159,6 +160,7 @@ static char system_dir[1100], save_dir[1100];
  * server this build was made for, HORIZON_ONLINE_URL). Then the network thread runs and the game's mailbox at
  * 0x80700000 is pumped every console frame (online_net.h). */
 static OnNet *online;
+static int stream_port;   /* --stream PORT / stream=PORT: the viewer effects panel (stream_host.h); 0 off */
 static char online_url[512], online_room[16], online_ca[1100], online_arena_name[32];
 static int online_arena_pick = -1;   /* --online-arena NAME found in online_arenas.h, else -1 */
 static char online_previews[1024];    /* --online-previews DIR: the map menu's pictures (online_preview_draw) */
@@ -1395,6 +1397,7 @@ static bool online_in_fight(void) {
 /* after a reset or a state load the mailbox in RAM is stale: a fresh header (only with online on: the RAM is the
  * game's otherwise) */
 static void online_mailbox_reset(void) {
+  sh_reset();   /* (the viewer effects look for the game's table again) */
   if (online) on_mailbox_reset(core.get_memory_data(RETRO_MEMORY_SYSTEM_RAM), core.get_memory_size(RETRO_MEMORY_SYSTEM_RAM));
 }
 
@@ -1753,6 +1756,10 @@ static void online_preview_draw(int ww, int wh) {
 
 static void core_step(void) {
   qs_apply_hold(); core.run(); core_frames++; qs_roll_tick();
+  if (sh_running()) {
+    size_t rn; uint8_t *r = qs_ram_ptr(&rn);
+    sh_tick(r, rn, menu_open || qs_roll_pending || booting || online_in_fight());
+  }
   if (online) {
     size_t rn; uint8_t *r = qs_ram_ptr(&rn);
     on_frame(online, r, rn);
@@ -1867,6 +1874,7 @@ static void qs_script_tick(int frame) {
       } else qs_hold_n = 0;
     }
     else if (!strcmp(op, "mailbox")) { uint32_t *mb = qs_mailbox(); SDL_Log("script: mailbox %s at %08x save image %08x, rolling copy %s, words %u %u, pending %d wait %u since %u", mb ? "found" : "NOT found", mb ? 0x80000000u + qs_mb_off : 0, mb ? mb[3] : 0, qs_last_blob_ok ? "yes" : "no", mb ? mb[1] : 0, mb ? mb[2] : 0, qs_roll_pending, qs_roll_wait, qs_roll_since); }
+    else if (!strcmp(op, "stream")) SDL_Log("script: stream %s -> %s", arg, sh_request("script", "tester", arg, 0));   /* an effect by its id */
     else if (!strcmp(op, "shot")) snprintf(qs_shot, sizeof qs_shot, "%s", arg);
     else if (!strcmp(op, "until") && online) {   /* members=N, phase=N (ON_), results=N or code: waits (60 s at most) */
       char key[16] = ""; int want = 0; sscanf(arg, "%15[a-z]=%d", key, &want);
@@ -2008,6 +2016,7 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--core") && i + 1 < argc) core_path = argv[++i];
     else if (!strcmp(argv[i], "--system") && i + 1 < argc) sys = argv[++i];
     else if (!strcmp(argv[i], "--saves") && i + 1 < argc) saves = argv[++i];
+    else if (!strcmp(argv[i], "--stream") && i + 1 < argc) stream_port = atoi(argv[++i]);
     else if (!strcmp(argv[i], "--online") && i + 1 < argc) online_option("online", argv[++i]);
     else if (!strcmp(argv[i], "--online-room") && i + 1 < argc) online_option("online_room", argv[++i]);
     else if (!strcmp(argv[i], "--online-ca") && i + 1 < argc) online_option("online_ca", argv[++i]);
@@ -2080,7 +2089,8 @@ int main(int argc, char **argv) {
       char *eq = strchr(line, '=');
       if (eq && line[0] != '#') {
         *eq = 0;
-        if (!strncmp(line, "online", 6)) { if (strcmp(line, "online") || !online_url[0]) online_option(line, eq + 1); }   /* (--online wins) */
+        if (!strcmp(line, "stream")) { if (!stream_port) stream_port = atoi(eq + 1); }
+        else if (!strncmp(line, "online", 6)) { if (strcmp(line, "online") || !online_url[0]) online_option(line, eq + 1); }   /* (--online wins) */
         else set_option(SDL_strdup(line), SDL_strdup(eq + 1));
       }
     }
@@ -2289,6 +2299,10 @@ int main(int argc, char **argv) {
     }
     memset(oc.key, 0, sizeof oc.key);
     online_mailbox_reset();   /* (a resumed snapshot brought back an old one) */
+  }
+  if (stream_port > 0) {
+    char kf[1300]; snprintf(kf, sizeof kf, "%s/stream-key.txt", save_dir);
+    if (sh_start(stream_port, kf, online_log)) SDL_Log("stream: the effects panel could not start");
   }
 
   SDL_AudioSpec want = {0}, got;
@@ -2611,6 +2625,7 @@ int main(int argc, char **argv) {
     core.unload_game();
   }
   on_stop(online); online = NULL;
+  sh_stop();
   core.deinit();
   if (audio_dev) SDL_CloseAudioDevice(audio_dev);
   SDL_GL_DeleteContext(glctx);
