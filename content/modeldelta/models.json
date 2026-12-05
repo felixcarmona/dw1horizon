@@ -1784,9 +1784,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/240-Gesomon.MMD.mdelta",
-        "delta_sha256": "610544ce0c2e8110759614bd00009bc77eb15b109608f8dee550bc24e89a2e32",
-        "sha256": "b57f9d750668c4d02f7b443c3d7e0c2c1ef81db0802cd4feeea9cc531416e3bf",
-        "size": 112062
+        "delta_sha256": "969bd7b92a041298745ee2b5eff4a42cf129de1de7836e93b03ea34f8745c646",
+        "sha256": "793b7a13948ee7f9b983433fc209cedff83045301ce79c74b9067943804e8ff6",
+        "size": 119910
       },
       "tim": {
         "sources": [
@@ -4874,9 +4874,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/401-Pukumon.MMD.mdelta",
-        "delta_sha256": "7aa9a587a92f420c5bee611f0c2e55a9ef4294ce64e43c34362883c466eec00c",
-        "sha256": "6cedc3337a045d7a93e413f89e2de972e953479a504b4b3a2f22951eed3d0b81",
-        "size": 75502
+        "delta_sha256": "35e854b3a0bad799a46aac4fe766020a13569601751f085d528136882de9fbc5",
+        "sha256": "546f6854b283c37bc4c8b4a4bb0c939af6f2958c5e1d1286c48aefe4dad39f45",
+        "size": 76044
       },
       "tim": {
         "sources": [
