@@ -996,3 +996,25 @@ Tentomon gains secondary Air; Bearmon loses Ice; Dinohyumon and Gargoylemon repl
 Wild Gargoylemon uses Wind Cutter instead of Insect Plague at the same authored selection weight of 30. Native Tentomon replaces the former perfume choice with Electric Cloud at the existing selection weight of 20; other selected slots survive. Muchomon's existing valid native slots deliberately acquire physical choices; GCAN11's out-of-list selections become Sonic Jab/Dynamite Kick/Wind Cutter at 50/30/20. Selection weights are inputs to the enemy AI, not guaranteed final use percentages.
 
 [Save migration](../reference/save-format.md#technique-layout-a) preserves the learned library and finishers, while removing unsafe equipped substitutions. No entire new list is granted on Continue.
+
+## The partner's ceiling (2026-12-05)
+
+A raised partner stops at 999 in Offense, Defense, Speed and Brains and 9999 HP and MP up to Ultimate, and at 1200 and
+12000 as a Mega, always ([mechanics](../reference/partner.md#the-partners-ceiling),
+[decision](../decisions.md)). Fixed fights are therefore tuned against a partner of at most 1200 / 12000. One ordinary
+hit each way (technique power 586, neutral element, `tools/battle_audit.py` formulas, NORMAL), as hits the partner
+needs / hits it can take:
+
+| Fight (HP, Offense, Defense on NORMAL) | 999 / 9999 | 1200 / 12000 |
+|---|---|---|
+| Repeat Machinedramon (14998, 999, 800) | 19 / 18 | 15 / 25 |
+| BlackWarGreymon (16500, 1100, 900) | 24 / 15 | 18 / 23 |
+| ChaosGreymon (12000, 1200, 1100) | 23 / 13 | 18 / 21 |
+| ChaosSeadramon (12000, 1100, 1200) | 25 / 15 | 21 / 23 |
+| ChaosPiedmon (12000, 1180, 1100) | 23 / 13 | 18 / 21 |
+
+The three Chaos Generals were first set against a partner of 1500 / 15000 (21 / 24, 28 / 30 and 20 / 30 there) and
+asked a partner at the ceiling for about twice the hits it can take (31 / 12, 36 / 16 and 29 / 16). Their sheets now
+stay inside the partner's own ceiling, 1200 and 12000 HP and MP on NORMAL: each has its leaning stat at 1200 (Offense,
+Defense, Speed) and the rest near 1100, and none is easier than BlackWarGreymon. A Mega that has just evolved
+(1079 / 10799) trades 21 / 15, 23 / 18 and 21 / 16, so it needs training, items or finishers.
