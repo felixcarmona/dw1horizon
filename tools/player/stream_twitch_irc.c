@@ -21,7 +21,7 @@ int tw_parse(const char *text, YtSink sink, char *pong, size_t pn) {
     if (!msg) continue;
     msg += 2;
     if (!strncmp(msg, "\x01" "ACTION", 7)) continue;
-    char uid[40] = "";
+    char uid[80] = "";
     if (tags) {
       const char *u = strstr(tags, "user-id=");
       if (u && (u == tags || u[-1] == ';')) { u += 8; size_t k = strcspn(u, ";"); if (k >= sizeof uid) k = sizeof uid - 1; memcpy(uid, u, k); uid[k] = 0; }
@@ -30,6 +30,10 @@ int tw_parse(const char *text, YtSink sink, char *pong, size_t pn) {
       size_t k = strcspn(p + 1, "!"); if (k >= sizeof uid) k = sizeof uid - 1; memcpy(uid, p + 1, k); uid[k] = 0;
     }
     if (!uid[0]) continue;
+    if (tags) {   /* display-name rides after a separator, only for the overlay */
+      const char *u = strstr(tags, "display-name=");
+      if (u && (u == tags || u[-1] == ';')) { u += 13; size_t k = strcspn(u, ";"), l = strlen(uid); if (k > 30) k = 30; if (l + 2 + k < sizeof uid) { uid[l] = 0x1f; memcpy(uid + l + 1, u, k); uid[l + 1 + k] = 0; } }
+    }
     while (*msg == ' ') msg++;
     if (*msg != '!') continue;
     char id[24]; size_t k = 0;

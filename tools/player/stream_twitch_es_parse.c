@@ -11,12 +11,13 @@ int tes_parse(const char *json, YtSink sink, char *session, size_t sn) {
   if (!strcmp(mt, "session_reconnect")) return 2;
   if (strcmp(mt, "notification")) return 0;
   if (sj_str(json, "payload.subscription.type", type, sizeof type)) return 0;
-  char uid[40]; double bits;
+  char uid[80], nm[32]; double bits;
   if (!strcmp(type, "channel.cheer")) {
     char anon[8] = "";
     sj_str(json, "payload.event.is_anonymous", anon, sizeof anon);
     if (sj_num(json, "payload.event.bits", &bits)) return 0;
     if (sj_str(json, "payload.event.user_id", uid, sizeof uid) || !strcmp(anon, "true")) snprintf(uid, sizeof uid, "anon");
+    if (strcmp(uid, "anon") && !sj_str(json, "payload.event.user_name", nm, sizeof nm)) { size_t l = strlen(uid); snprintf(uid + l, sizeof uid - l, "\x1f%s", nm); }
     if (sink) sink("twitch", uid, "$bits", (int)bits);
     return 3;
   }
@@ -27,6 +28,7 @@ int tes_parse(const char *json, YtSink sink, char *session, size_t sn) {
     for (; *t && !isspace((unsigned char)*t) && k + 1 < sizeof id; t++) id[k++] = (char)tolower((unsigned char)*t);
     id[k] = 0;
     if (!k) return 0;
+    if (!sj_str(json, "payload.event.user_name", nm, sizeof nm)) { size_t l = strlen(uid); snprintf(uid + l, sizeof uid - l, "\x1f%s", nm); }
     if (sink) sink("twitch", uid, id, 0);
     return 3;
   }

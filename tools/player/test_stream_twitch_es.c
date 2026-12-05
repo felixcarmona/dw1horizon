@@ -9,8 +9,8 @@ int main(void) {
   CHK(tes_parse("{\"metadata\":{\"message_type\":\"session_welcome\"},\"payload\":{\"session\":{\"id\":\"AQo\",\"keepalive_timeout_seconds\":10}}}", sink, ses, sizeof ses) == 1 && !strcmp(ses, "AQo"));
   CHK(tes_parse("{\"metadata\":{\"message_type\":\"session_keepalive\"},\"payload\":{}}", sink, ses, sizeof ses) == 0);
   CHK(tes_parse("{\"metadata\":{\"message_type\":\"session_reconnect\"},\"payload\":{}}", sink, ses, sizeof ses) == 2);
-  CHK(tes_parse("{\"metadata\":{\"message_type\":\"notification\"},\"payload\":{\"subscription\":{\"type\":\"channel.cheer\"},\"event\":{\"user_id\":\"55\",\"is_anonymous\":false,\"bits\":250}}}", sink, ses, sizeof ses) == 3);
-  CHK(!strcmp(idd, "$bits") && amt == 250 && !strcmp(who, "55"));
+  CHK(tes_parse("{\"metadata\":{\"message_type\":\"notification\"},\"payload\":{\"subscription\":{\"type\":\"channel.cheer\"},\"event\":{\"user_id\":\"55\",\"user_name\":\"Cat\",\"is_anonymous\":false,\"bits\":250}}}", sink, ses, sizeof ses) == 3);
+  CHK(!strcmp(idd, "$bits") && amt == 250 && !strcmp(who, "55\x1f" "Cat"));
   CHK(tes_parse("{\"metadata\":{\"message_type\":\"notification\"},\"payload\":{\"subscription\":{\"type\":\"channel.channel_points_custom_reward_redemption.add\"},\"event\":{\"user_id\":\"66\",\"reward\":{\"title\":\"!Feast now\",\"cost\":100}}}}", sink, ses, sizeof ses) == 3);
   CHK(!strcmp(idd, "feast") && !strcmp(who, "66"));
   printf(bad ? "FAILED\n" : "stream_twitch_es ok\n"); return bad;

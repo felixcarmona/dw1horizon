@@ -9,7 +9,7 @@ int main(void) {
   const char *m = "@badge-info=;color=#FF0000;display-name=Ana;user-id=4242;mod=0 :ana!ana@ana.tmi.twitch.tv PRIVMSG #chan :!Hunger now\r\n"
                   "@user-id=1 :bob!bob@bob.tmi.twitch.tv PRIVMSG #chan :hello\r\n"
                   ":tmi.twitch.tv 001 justinfan1 :Welcome\r\n";
-  CHK(tw_parse(m, sink, pong, sizeof pong) == 1 && !strcmp(who, "4242") && !strcmp(idd, "hunger") && !pong[0]);
+  CHK(tw_parse(m, sink, pong, sizeof pong) == 1 && !strcmp(who, "4242\x1f" "Ana") && !strcmp(idd, "hunger") && !pong[0]);
   CHK(tw_parse("PING :tmi.twitch.tv\r\n", sink, pong, sizeof pong) == 0 && !strcmp(pong, "PONG :tmi.twitch.tv"));
   calls = 0;
   CHK(tw_parse(":cy!cy@cy.tmi.twitch.tv PRIVMSG #c :!feast\r\n", sink, pong, sizeof pong) == 1 && !strcmp(who, "cy"));

@@ -125,11 +125,17 @@ static void save_profile(void) {   /* keeps the streamer's other lines */
 static uint64_t now_ms(void) { return SDL_GetTicks64(); }
 
 /* the last effects asked, for the overlay (an OBS browser source polls /events) */
-static struct { char platform[12], id[24]; unsigned seq; } ring[8];
+static struct { char platform[12], id[24], name[36]; unsigned seq; } ring[8];
 static unsigned ring_seq;
 
-const char *sh_request(const char *platform, const char *user, const char *id, int amount) {
+const char *sh_request(const char *platform, const char *user_in, const char *id, int amount) {
   if (!mu) return "stream mode is off";
+  /* adapters may send "key\x1fDisplay name": the key limits the viewer, the name is only shown in the overlay */
+  char user[64], name[36] = "";
+  { const char *sp = strchr(user_in, 0x1f); size_t kn = sp ? (size_t)(sp - user_in) : strlen(user_in);
+    if (kn >= sizeof user) kn = sizeof user - 1;
+    memcpy(user, user_in, kn); user[kn] = 0;
+    if (sp) { size_t j = 0; for (sp++; *sp && j + 1 < sizeof name; sp++) if ((unsigned char)*sp >= 32) name[j++] = *sp; name[j] = 0; } }
   SDL_LockMutex(mu);
   SqReply r;
   if (id[0] == '$') {   /* a donation: $money (amount in hundredths) or $bits */
@@ -140,7 +146,7 @@ const char *sh_request(const char *platform, const char *user, const char *id, i
     r = sq_donate(&sq, platform, user, id, now_ms());
   } else r = sq_request(&sq, platform, user, id, now_ms());
   if (r == SQ_OK && amount > 0 && sq.qn > 0) sq.q[sq.qn - 1].amount = amount;
-  if (r == SQ_OK) { unsigned k = ring_seq % 8; snprintf(ring[k].platform, sizeof ring[k].platform, "%s", platform); snprintf(ring[k].id, sizeof ring[k].id, "%s", id); ring[k].seq = ++ring_seq; }
+  if (r == SQ_OK) { unsigned k = ring_seq % 8; snprintf(ring[k].platform, sizeof ring[k].platform, "%s", platform); snprintf(ring[k].id, sizeof ring[k].id, "%s", id); snprintf(ring[k].name, sizeof ring[k].name, "%s", name); ring[k].seq = ++ring_seq; }
   SDL_UnlockMutex(mu);
   return sq_reply_text(r);
 }
@@ -284,14 +290,14 @@ static void handle(sh_sock c) {
   }
   if (!strcmp(path, "/events")) {
     char sn[16] = ""; qparam(q, "since", sn, sizeof sn); unsigned since = (unsigned)strtoul(sn, NULL, 10);
-    char ev[900]; int k = snprintf(ev, sizeof ev, "{\"seq\":%u,\"events\":[", ring_seq);
+    char ev[2400]; int k = snprintf(ev, sizeof ev, "{\"seq\":%u,\"events\":[", ring_seq);
     SDL_LockMutex(mu);
     unsigned first = ring_seq > 8 ? ring_seq - 8 : 0; int any = 0;
     for (unsigned i = (since > first ? since : first); i < ring_seq; i++) {
       size_t en; const StEffect *ef = st_effects(&en); const char *tx = ""; 
       for (size_t j = 0; j < en; j++) if (!strcmp(ef[j].id, ring[i % 8].id)) tx = ef[j].text;
-      char t2[120]; json_str(t2, sizeof t2, tx);
-      k += snprintf(ev + k, sizeof ev - (size_t)k, "%s{\"platform\":\"%s\",\"id\":\"%s\",\"text\":%s}", any++ ? "," : "", ring[i % 8].platform, ring[i % 8].id, t2);
+      char t2[120], n2[80]; json_str(t2, sizeof t2, tx); json_str(n2, sizeof n2, ring[i % 8].name);
+      k += snprintf(ev + k, sizeof ev - (size_t)k, "%s{\"platform\":\"%s\",\"id\":\"%s\",\"name\":%s,\"text\":%s}", any++ ? "," : "", ring[i % 8].platform, ring[i % 8].id, n2, t2);
     }
     SDL_UnlockMutex(mu);
     snprintf(ev + k, sizeof ev - (size_t)k, "]}");
@@ -304,7 +310,7 @@ static void handle(sh_sock c) {
       "div{margin:6px;padding:8px 16px;border-radius:12px;background:rgba(40,30,90,.78);width:fit-content;animation:in .4s}"
       "@keyframes in{from{transform:translateX(-60px);opacity:0}}</style><body id=b><script>const K='%s';let s=0;"
       "setInterval(async()=>{try{const j=await (await fetch('/events?since='+s+'&key='+K)).json();s=j.seq;"
-      "for(const e of j.events){const d=document.createElement('div');d.textContent=e.text+' ('+e.platform+')';b.prepend(d);setTimeout(()=>d.remove(),8000)}}catch(x){}},1000)</script>", key);
+      "for(const e of j.events){const d=document.createElement('div');d.textContent=(e.name?e.name+': ':'')+e.text+' ('+e.platform+')';b.prepend(d);setTimeout(()=>d.remove(),8000)}}catch(x){}},1000)</script>", key);
     reply(c, 200, "text/html", o); return;
   }
   if (!strcmp(path, "/profile")) {
