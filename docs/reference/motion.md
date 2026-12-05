@@ -1641,6 +1641,8 @@ drop and sway over the loaded leg, the chest counter-turns, the head and crest f
 ringing), the arms are heavy pendulums with the blade arm slower, the wings rise and fall like breathing. Nothing but the feet moves faster than
 twice the step rate (`tools.test_dragomon_gait`). The idle's 96 ticks follow Thundermon's precedent for the condition-idle draw (idles over 25
 ticks make some draws unreachable); slots 33 and 36 share the idle and run programs.
+Dragomon's care, condition, training, praise, scold, Megaton Punch, Tremar and battle-run clips are re-planted by `field_animations/dragomon_care.py` (soles within a few units of the floor; the battle run keeps its gallop flight, 0x1B and 0x24 only lowered to touch down); the field slots above are untouched.
+
 
 Datamon 294 (`tools/models/field_animations/datamon_gait.py`, test `tools.test_datamon_gait`) read as robotic: its field
 clips were 8-25 tick loops that repeated every third of a second, the four boots slid at 63-73 % of the travel, and the
