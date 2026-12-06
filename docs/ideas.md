@@ -89,6 +89,7 @@ against, leave this list.
 | BlackAgumon and BlueGreymon as recolour evolutions, plus the BlackGabumon and BlackGuilmon lines and Omnimon Zwart | 🎭 | Asked by a player; recolours should bring their own playstyle. |
 | Kogamon (Ninjamon recolour) and Kuzuhamon (Sakuyamon recolour) as Data evolutions: Kotemon/Tsukaimon/Palmon → Kogamon → Tekkamon; Tekkamon/Kyukimon → Kuzuhamon; night-active | 🎭 | A player's detailed proposal (specialties, requirements, finisher placeholders). |
 | Tougher story bosses (e.g. Datamon in Factorial Town is easy for an Ultimate) and more recruitable Digimon in the new areas | ⚖️ 🎭 | Partly covered by the HARD difficulty. |
+| Mega-level super bosses and special recruitments in the new areas, for endgame challenge | 🆕 ⚖️ | Player suggestion (2026-12-06). Related to the row above; each boss needs a Mega model, a place and a balance check. |
 | Unique recruitment scenes for more of the new Digimon, for example a task somewhere else that makes the Digimon appear, instead of standing in the middle of a map and joining after a fight | ✨ | Many new recruits join with a simple fight. Asked again by a player on 2026-11-23. |
 | Humanoid sizes growing by stage (Angemon < MagnaAngemon < Seraphimon, Devimon < Myotismon) | ✨ | A per-line size review. |
 | A minimap like Digimon World 3's, showing where each exit leads, and a wider camera view | 🛠️ | Needs screen space and per-screen exit data. |
