@@ -1,6 +1,15 @@
 {
+  "_comment": "wildEvolution: a wild Digimon weaker than the partner can evolve once in a battle (docs/reference/combat.md, Wild evolution). The first time its HP is at or below roll.hpPercent of its maximum, if it is a stage below the partner, the partner's strength (DANGER ALERT's) is at least eligible.strengthPercent of its own and the partner's HP at least eligible.partnerHpPercent of its maximum, one roll of 100: below roll.chance (roll.chanceFar when it is roll.farStages or more stages below) an evolution, else nothing; at most one evolution a battle. It turns into the species content/tables/wild-evolutions.json names one stage up (never above the partner's stage; with no row, or when the battle has no room for the new model or its techniques, nothing happens), its Offense, Defense, Speed, Brains, HP and MP times statPercent of the stage it reaches, HP at hpPercent of the new maximum, and it pays bitsPercent of the pre-evolution's bits (before economy battle.bitsPercent) and the pre-evolution's drop; the species and stats go back when the battle ends. A chance of 0, or a key left out, turns it off.",
   "targetAttackerChance": [70, 40, 30, 0],
   "statGainEnemyFactors": [10, 12, 16, 100],
   "vsBattleCounts": [1, 3, 5, 0],
-  "concaveScreens": [166, 167, 210, 212, 219, 226, 227, 228, 247, 248, 249, 253, 254, 161, 132, 2, 13, 101]
+  "concaveScreens": [166, 167, 210, 212, 219, 226, 227, 228, 247, 248, 249, 253, 254, 161, 132, 2, 13, 101],
+  "wildEvolution": {
+    "roll": {"hpPercent": 50, "chance": 10, "chanceFar": 15, "farStages": 2},
+    "eligible": {"strengthPercent": 150, "partnerHpPercent": 30},
+    "statPercent": {"champion": 200, "ultimate": 180, "mega": 140},
+    "hpPercent": 60,
+    "bitsPercent": 200
+  }
+
 }
