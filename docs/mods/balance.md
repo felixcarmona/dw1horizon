@@ -279,6 +279,7 @@ are reported separately. The existing daily card shop is likewise bounded by six
 | Ground items (patch 0230) | rolled again on every entry | a spot gives its item once a day | Amida Forest's road gave about 1260 bits an entry |
 | New screens' ground items (`content/ground-items.json` `"off"`) | — | 3 of the 7 mushrooms of Native Forest's script they share, on reachable floor | all 7 on 34 screens was about 240 free daily pickups |
 | Battle bits (patch 0235, `economy.json` `battle.bitsPercent`) | the enemies' bits | 150 % | money earned by playing: a fight paid one or two days of upkeep, and nothing was worth saving for |
+| Wild evolution bits (`battle-rules.json` `wildEvolution.bitsPercent`, [combat](../reference/combat.md#wild-evolution)) | — | 200 % of an evolved enemy's pre-evolution bits, before `battle.bitsPercent`; the pre-evolution's drop | a late twist in an easy fight pays for itself; it needs a weaker wild Digimon to evolve (10 %, or 15 % two stages below, of the eligible enemies with a target, at most one a battle) and costs no bits, so it converts nothing into bits |
 | Secret shop chips (`secret-item-shop/s177`, Devimon's hours) | DVChipA / D / E only | DVChipA / D / E only; plain chips stay at 800 merit in the merit shop and in chests | selling the six plain chips beside the Devil Chips undermined them; the merit shop keeps the plain chips |
 | Meat price (`content/items/38-meat.json`) | 50 | 30 | upkeep while training (no fights, no income): a day of food was about 500 bits for Agumon, 1100 for Numemon, 1400 for Tyrannomon; 40 % less for all |
 | New game start kit (`file-city/s193-238` section 55, after the intro wipes the debug save) | 0 bits, no items | 20 Meat, 1000 bits | the first days had only the farm's 3 Meat a day; once per game, no loop |
@@ -1019,3 +1020,16 @@ asked a partner at the ceiling for about twice the hits it can take (31 / 12, 36
 stay inside the partner's own ceiling, 1200 and 12000 HP and MP on NORMAL: each has its leaning stat at 1200 (Offense,
 Defense, Speed) and the rest near 1100, and none is easier than BlackWarGreymon. A Mega that has just evolved
 (1079 / 10799) trades 21 / 15, 23 / 18 and 21 / 16, so it needs training, items or finishers.
+
+## Wild evolution's low-HP battle (2026-12-06)
+
+`battle-rules.json` `wildEvolution.lowHpBattleChance` (10) and `lowHpThreshold` (33), beside the roll's own numbers
+([combat](../reference/combat.md#wild-evolution)). Once a battle, 10 % marks one enemy with a target whose stage is not
+above the partner's; it evolves at 33 % HP if the partner has 30 % or more. Unlike the roll, it has no strength test and
+works on an enemy of the partner's own stage, so it reaches the early areas: with a Rookie partner almost every early
+wild Digimon is an eligible Rookie (placed enemies with a row: Native Forest 14 of 18, Gear Savanna 33 of 48, Misty
+Trees 20 of 39, Beetle Land 9 of 9, Drill Tunnel 6 of 7; `content/maps/*.json`), so about 5 to 10 % of those fights see
+it. When it does, the enemy's field stats double (`statPercent.champion`) and it comes back at 60 % of the doubled HP:
+the partner deals about 1.9 times a normal fight's damage, against twice the Defense, and takes hits about twice as
+hard (a 500 / 50 / 50 Goblimon becomes 1000 HP with 200 Offense). An In-Training partner never sees it against
+Rookies. The levers, if it proves too hard early: `lowHpBattleChance`, or `statPercent.champion` (shared with the roll).

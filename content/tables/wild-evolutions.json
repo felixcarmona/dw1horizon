@@ -1,0 +1,1293 @@
+{
+ "_comment": "Wild evolution (battle-rules.json wildEvolution): the species a wild Digimon becomes one stage up. Rows are written by tools/wild_evolve.py gen from evolution-tree.json (the first child whose primary parent is the species) and from the hand rows here, which cover the originals the tree gives no such child, or replace the tree's target (a canon line it does not follow, or a target that would look hardly different): \"to\" a species, \"route\" (the disc route or its evolution list), null (it never evolves), or \"follow\" another row. \"off\" is the target with NEW DIGIMON off (an original, else none).",
+ "hand": {
+  "49": {
+   "to": "route",
+   "why": "The original disc route (Coelamon to MegaSeadramon)."
+  },
+  "63": {
+   "to": "route",
+   "why": "Its evolution list: SaberLeomon."
+  },
+  "67": {
+   "to": "route",
+   "why": "Its evolution list: Okuwamon."
+  },
+  "70": {
+   "to": null,
+   "why": "No canon Mega and no close form."
+  },
+  "72": {
+   "to": "route",
+   "why": "Its evolution list: Zudomon."
+  },
+  "73": {
+   "to": "KingSukamon",
+   "why": "The Sukamon line; the closest form."
+  },
+  "75": {
+   "follow": "Unimon",
+   "why": "A recoloured Unimon: Unimon's row."
+  },
+  "77": {
+   "follow": "Vegiemon",
+   "why": "A recoloured Vegiemon: Vegiemon's row."
+  },
+  "78": {
+   "follow": "Mojyamon",
+   "why": "A recoloured Mojyamon: Mojyamon's row."
+  },
+  "79": {
+   "follow": 158,
+   "why": "A false Drimogemon: the enemy Drimogemon's row."
+  },
+  "81": {
+   "follow": 145,
+   "why": "A recoloured Frigimon: the enemy Frigimon's row."
+  },
+  "82": {
+   "to": "Gururumon",
+   "why": "Canon line (Psychemon to Gururumon)."
+  },
+  "83": {
+   "to": "Seadramon",
+   "why": "The Betamon line (ModokiBetamon is a Betamon form)."
+  },
+  "85": {
+   "to": "MagnaAngemon",
+   "why": "The angel line (Piddomon is an angel); the closest form."
+  },
+  "86": {
+   "to": "Vegiemon",
+   "why": "Canon line (Aruraumon to Vegiemon)."
+  },
+  "87": {
+   "to": "route",
+   "why": "The original disc route (Geremon to Etemon)."
+  },
+  "88": {
+   "to": "route",
+   "why": "Its evolution list: NeoCrimson."
+  },
+  "89": {
+   "to": "route",
+   "why": "Its evolution list: SkullSatamon."
+  },
+  "90": {
+   "to": "route",
+   "why": "Its evolution list: Zanbamon."
+  },
+  "92": {
+   "to": "Andromon",
+   "why": "Canon line (Guardromon to Andromon); the tree's Tekkamon would be another silver robot."
+  },
+  "94": {
+   "to": "route",
+   "why": "Its evolution list: Scorpiomon."
+  },
+  "95": {
+   "follow": "Kokatorimon",
+   "why": "A recoloured Kokatorimon: Kokatorimon's row."
+  },
+  "97": {
+   "to": "Fugamon",
+   "why": "Canon line (Shamamon to Fugamon)."
+  },
+  "98": {
+   "to": "Greymon",
+   "why": "The Agumon line; the closest form."
+  },
+  "99": {
+   "follow": "Vegiemon",
+   "why": "A Vegiemon form: Vegiemon's row."
+  },
+  "100": {
+   "to": "route",
+   "why": "Its evolution list: Phantomon."
+  },
+  "101": {
+   "to": "Flarerizamon",
+   "why": "The closest form (the Lizardmon family)."
+  },
+  "102": {
+   "to": "Yanmamon",
+   "why": "Canon line (SandYanmamon to Yanmamon)."
+  },
+  "103": {
+   "to": "Hyogamon",
+   "why": "Canon line (SnowGoblimon to Hyogamon)."
+  },
+  "104": {
+   "to": "route",
+   "why": "The original disc route (BlueMeramon to Phoenixmon)."
+  },
+  "105": {
+   "to": "route",
+   "why": "Its evolution list: WereGarurumon."
+  },
+  "106": {
+   "to": "route",
+   "why": "Its evolution list: Myotismon."
+  },
+  "107": {
+   "to": "route",
+   "why": "Its evolution list: Myotismon."
+  },
+  "108": {
+   "to": "route",
+   "why": "Its evolution list: Mammothmon."
+  },
+  "113": {
+   "to": null,
+   "why": "No canon Mega and no close form."
+  },
+  "119": {
+   "to": null,
+   "why": "No canon Mega and no close form."
+  },
+  "120": {
+   "to": null,
+   "why": "No canon Mega and no close form."
+  },
+  "123": {
+   "to": "route",
+   "why": "The original disc route (Tinmon to HerculesKabuterimon)."
+  },
+  "124": {
+   "to": "route",
+   "why": "Its evolution list: Marsmon."
+  },
+  "126": {
+   "to": "route",
+   "why": "Its evolution list: Cannondramon."
+  },
+  "131": {
+   "to": "route",
+   "why": "The original disc route (Airdramon to Megadramon)."
+  },
+  "145": {
+   "to": "route",
+   "why": "The original disc route (Frigimon to Mamemon)."
+  },
+  "146": {
+   "to": "MegaSeadramon",
+   "why": "A sea Ultimate of another shape: the Ultimate Whamon is the same model as this Champion copy."
+  },
+  "149": {
+   "to": "PrinceMamemon",
+   "why": "The Mamemon line; the closest form."
+  },
+  "150": {
+   "to": null,
+   "why": "Its disc route is Analogman, a human."
+  },
+  "154": {
+   "to": "route",
+   "why": "The original disc route (Ogremon to Andromon)."
+  },
+  "155": {
+   "to": "route",
+   "why": "The original disc route (Shellmon to MegaSeadramon)."
+  },
+  "158": {
+   "to": "route",
+   "why": "The original disc route (Drimogemon to MetalGreymon)."
+  },
+  "167": {
+   "to": "route",
+   "why": "The original disc route (Coelamon to MegaSeadramon)."
+  },
+  "172": {
+   "to": "Machinedramon",
+   "why": "Canon line (Megadramon to Machinedramon)."
+  },
+  "173": {
+   "to": "route",
+   "why": "A child in the tree: Seraphimon."
+  },
+  "174": {
+   "to": "route",
+   "why": "A child in the tree: Plesiomon."
+  },
+  "175": {
+   "to": "route",
+   "why": "The original disc route (Ninjamon to Mamemon)."
+  }
+ },
+ "rows": [
+  {
+   "from": 3,
+   "to": 129,
+   "off": 129,
+   "source": "tree"
+  },
+  {
+   "from": 6,
+   "to": 66,
+   "off": 66,
+   "source": "tree"
+  },
+  {
+   "from": 39,
+   "to": 162,
+   "off": 162,
+   "source": "tree"
+  },
+  {
+   "from": 49,
+   "to": 61,
+   "off": 61,
+   "source": "hand"
+  },
+  {
+   "from": 57,
+   "to": 23,
+   "off": 23,
+   "source": "tree"
+  },
+  {
+   "from": 62,
+   "to": 191,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 63,
+   "to": 258,
+   "off": null,
+   "source": "hand"
+  },
+  {
+   "from": 67,
+   "to": 259,
+   "off": null,
+   "source": "hand"
+  },
+  {
+   "from": 68,
+   "to": 108,
+   "off": 108,
+   "source": "tree"
+  },
+  {
+   "from": 69,
+   "to": 88,
+   "off": 88,
+   "source": "tree"
+  },
+  {
+   "from": 71,
+   "to": 72,
+   "off": 72,
+   "source": "tree"
+  },
+  {
+   "from": 72,
+   "to": 219,
+   "off": null,
+   "source": "hand"
+  },
+  {
+   "from": 73,
+   "to": 120,
+   "off": 120,
+   "source": "hand"
+  },
+  {
+   "from": 74,
+   "to": 262,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 75,
+   "to": 309,
+   "off": 161,
+   "source": "follow"
+  },
+  {
+   "from": 76,
+   "to": 310,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 77,
+   "to": 121,
+   "off": 121,
+   "source": "follow"
+  },
+  {
+   "from": 78,
+   "to": 267,
+   "off": 137,
+   "source": "follow"
+  },
+  {
+   "from": 79,
+   "to": 136,
+   "off": 136,
+   "source": "follow"
+  },
+  {
+   "from": 80,
+   "to": 89,
+   "off": 89,
+   "source": "tree"
+  },
+  {
+   "from": 81,
+   "to": 137,
+   "off": 137,
+   "source": "follow"
+  },
+  {
+   "from": 82,
+   "to": 105,
+   "off": 105,
+   "source": "hand"
+  },
+  {
+   "from": 83,
+   "to": 10,
+   "off": 10,
+   "source": "hand"
+  },
+  {
+   "from": 84,
+   "to": 231,
+   "off": 76,
+   "source": "tree"
+  },
+  {
+   "from": 85,
+   "to": 206,
+   "off": null,
+   "source": "hand"
+  },
+  {
+   "from": 86,
+   "to": 25,
+   "off": 25,
+   "source": "hand"
+  },
+  {
+   "from": 87,
+   "to": 162,
+   "off": 162,
+   "source": "hand"
+  },
+  {
+   "from": 88,
+   "to": 402,
+   "off": null,
+   "source": "hand"
+  },
+  {
+   "from": 89,
+   "to": 314,
+   "off": null,
+   "source": "hand"
+  },
+  {
+   "from": 90,
+   "to": 430,
+   "off": null,
+   "source": "hand"
+  },
+  {
+   "from": 91,
+   "to": 123,
+   "off": 123,
+   "source": "tree"
+  },
+  {
+   "from": 92,
+   "to": 40,
+   "off": 40,
+   "source": "hand"
+  },
+  {
+   "from": 93,
+   "to": 242,
+   "off": 107,
+   "source": "tree"
+  },
+  {
+   "from": 94,
+   "to": 275,
+   "off": null,
+   "source": "hand"
+  },
+  {
+   "from": 95,
+   "to": 173,
+   "off": 173,
+   "source": "follow"
+  },
+  {
+   "from": 96,
+   "to": 85,
+   "off": 85,
+   "source": "tree"
+  },
+  {
+   "from": 97,
+   "to": 89,
+   "off": 89,
+   "source": "hand"
+  },
+  {
+   "from": 98,
+   "to": 129,
+   "off": 129,
+   "source": "hand"
+  },
+  {
+   "from": 99,
+   "to": 121,
+   "off": 121,
+   "source": "follow"
+  },
+  {
+   "from": 100,
+   "to": 229,
+   "off": null,
+   "source": "hand"
+  },
+  {
+   "from": 101,
+   "to": 69,
+   "off": 69,
+   "source": "hand"
+  },
+  {
+   "from": 102,
+   "to": 67,
+   "off": 67,
+   "source": "hand"
+  },
+  {
+   "from": 103,
+   "to": 72,
+   "off": 72,
+   "source": "hand"
+  },
+  {
+   "from": 104,
+   "to": 59,
+   "off": 59,
+   "source": "hand"
+  },
+  {
+   "from": 105,
+   "to": 62,
+   "off": 62,
+   "source": "hand"
+  },
+  {
+   "from": 106,
+   "to": 66,
+   "off": 66,
+   "source": "hand"
+  },
+  {
+   "from": 107,
+   "to": 66,
+   "off": 66,
+   "source": "hand"
+  },
+  {
+   "from": 108,
+   "to": 267,
+   "off": 90,
+   "source": "hand"
+  },
+  {
+   "from": 109,
+   "to": 87,
+   "off": 87,
+   "source": "tree"
+  },
+  {
+   "from": 110,
+   "to": 119,
+   "off": 119,
+   "source": "tree"
+  },
+  {
+   "from": 111,
+   "to": 67,
+   "off": 67,
+   "source": "tree"
+  },
+  {
+   "from": 112,
+   "to": 479,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 121,
+   "to": 181,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 122,
+   "to": 76,
+   "off": 76,
+   "source": "tree"
+  },
+  {
+   "from": 123,
+   "to": 60,
+   "off": 60,
+   "source": "hand"
+  },
+  {
+   "from": 124,
+   "to": 297,
+   "off": null,
+   "source": "hand"
+  },
+  {
+   "from": 125,
+   "to": 89,
+   "off": 89,
+   "source": "tree"
+  },
+  {
+   "from": 126,
+   "to": 405,
+   "off": null,
+   "source": "hand"
+  },
+  {
+   "from": 128,
+   "to": 10,
+   "off": 10,
+   "source": "tree"
+  },
+  {
+   "from": 129,
+   "to": 136,
+   "off": 136,
+   "source": "tree"
+  },
+  {
+   "from": 130,
+   "to": 66,
+   "off": 66,
+   "source": "tree"
+  },
+  {
+   "from": 131,
+   "to": 172,
+   "off": 172,
+   "source": "hand"
+  },
+  {
+   "from": 132,
+   "to": 172,
+   "off": 172,
+   "source": "tree"
+  },
+  {
+   "from": 133,
+   "to": 40,
+   "off": 40,
+   "source": "tree"
+  },
+  {
+   "from": 134,
+   "to": 24,
+   "off": 24,
+   "source": "tree"
+  },
+  {
+   "from": 135,
+   "to": 14,
+   "off": 14,
+   "source": "tree"
+  },
+  {
+   "from": 136,
+   "to": 404,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 137,
+   "to": 270,
+   "off": 117,
+   "source": "tree"
+  },
+  {
+   "from": 138,
+   "to": 117,
+   "off": 117,
+   "source": "tree"
+  },
+  {
+   "from": 139,
+   "to": 144,
+   "off": 144,
+   "source": "tree"
+  },
+  {
+   "from": 140,
+   "to": 37,
+   "off": 37,
+   "source": "tree"
+  },
+  {
+   "from": 141,
+   "to": 205,
+   "off": 149,
+   "source": "tree"
+  },
+  {
+   "from": 142,
+   "to": 206,
+   "off": 40,
+   "source": "tree"
+  },
+  {
+   "from": 143,
+   "to": 460,
+   "off": 104,
+   "source": "tree"
+  },
+  {
+   "from": 144,
+   "to": 62,
+   "off": 62,
+   "source": "tree"
+  },
+  {
+   "from": 145,
+   "to": 137,
+   "off": 137,
+   "source": "hand"
+  },
+  {
+   "from": 146,
+   "to": 61,
+   "off": 61,
+   "source": "hand"
+  },
+  {
+   "from": 147,
+   "to": 121,
+   "off": 121,
+   "source": "tree"
+  },
+  {
+   "from": 148,
+   "to": 478,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 149,
+   "to": 270,
+   "off": null,
+   "source": "hand"
+  },
+  {
+   "from": 151,
+   "to": 20,
+   "off": 20,
+   "source": "tree"
+  },
+  {
+   "from": 152,
+   "to": 25,
+   "off": 25,
+   "source": "tree"
+  },
+  {
+   "from": 153,
+   "to": 309,
+   "off": 161,
+   "source": "tree"
+  },
+  {
+   "from": 154,
+   "to": 40,
+   "off": 40,
+   "source": "hand"
+  },
+  {
+   "from": 155,
+   "to": 61,
+   "off": 61,
+   "source": "hand"
+  },
+  {
+   "from": 156,
+   "to": 161,
+   "off": 161,
+   "source": "tree"
+  },
+  {
+   "from": 157,
+   "to": 229,
+   "off": 148,
+   "source": "tree"
+  },
+  {
+   "from": 158,
+   "to": 136,
+   "off": 136,
+   "source": "hand"
+  },
+  {
+   "from": 159,
+   "to": 162,
+   "off": 162,
+   "source": "tree"
+  },
+  {
+   "from": 160,
+   "to": 302,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 161,
+   "to": 329,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 162,
+   "to": 65,
+   "off": 65,
+   "source": "tree"
+  },
+  {
+   "from": 163,
+   "to": 131,
+   "off": 131,
+   "source": "tree"
+  },
+  {
+   "from": 164,
+   "to": 49,
+   "off": 49,
+   "source": "tree"
+  },
+  {
+   "from": 165,
+   "to": 149,
+   "off": 149,
+   "source": "tree"
+  },
+  {
+   "from": 166,
+   "to": 137,
+   "off": 137,
+   "source": "tree"
+  },
+  {
+   "from": 167,
+   "to": 61,
+   "off": 61,
+   "source": "hand"
+  },
+  {
+   "from": 168,
+   "to": 173,
+   "off": 173,
+   "source": "tree"
+  },
+  {
+   "from": 169,
+   "to": 259,
+   "off": 173,
+   "source": "tree"
+  },
+  {
+   "from": 170,
+   "to": 267,
+   "off": 137,
+   "source": "tree"
+  },
+  {
+   "from": 171,
+   "to": 174,
+   "off": 174,
+   "source": "tree"
+  },
+  {
+   "from": 172,
+   "to": 115,
+   "off": 115,
+   "source": "hand"
+  },
+  {
+   "from": 173,
+   "to": 207,
+   "off": null,
+   "source": "hand"
+  },
+  {
+   "from": 174,
+   "to": 271,
+   "off": null,
+   "source": "hand"
+  },
+  {
+   "from": 175,
+   "to": 137,
+   "off": 137,
+   "source": "hand"
+  },
+  {
+   "from": 176,
+   "to": 23,
+   "off": 23,
+   "source": "tree"
+  },
+  {
+   "from": 177,
+   "to": 212,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 178,
+   "to": 136,
+   "off": 136,
+   "source": "tree"
+  },
+  {
+   "from": 179,
+   "to": 404,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 180,
+   "to": 194,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 183,
+   "to": 187,
+   "off": 67,
+   "source": "tree"
+  },
+  {
+   "from": 184,
+   "to": 106,
+   "off": 106,
+   "source": "tree"
+  },
+  {
+   "from": 185,
+   "to": 189,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 188,
+   "to": 226,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 189,
+   "to": 214,
+   "off": 126,
+   "source": "tree"
+  },
+  {
+   "from": 190,
+   "to": 215,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 194,
+   "to": 199,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 199,
+   "to": 192,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 203,
+   "to": 213,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 205,
+   "to": 60,
+   "off": 60,
+   "source": "tree"
+  },
+  {
+   "from": 206,
+   "to": 207,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 208,
+   "to": 209,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 209,
+   "to": 230,
+   "off": 60,
+   "source": "tree"
+  },
+  {
+   "from": 217,
+   "to": 218,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 218,
+   "to": 219,
+   "off": 24,
+   "source": "tree"
+  },
+  {
+   "from": 219,
+   "to": 220,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 221,
+   "to": 198,
+   "off": 85,
+   "source": "tree"
+  },
+  {
+   "from": 224,
+   "to": 373,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 225,
+   "to": 322,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 226,
+   "to": 255,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 229,
+   "to": 400,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 234,
+   "to": 190,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 235,
+   "to": 69,
+   "off": 69,
+   "source": "tree"
+  },
+  {
+   "from": 236,
+   "to": 6,
+   "off": 6,
+   "source": "tree"
+  },
+  {
+   "from": 239,
+   "to": 240,
+   "off": 72,
+   "source": "tree"
+  },
+  {
+   "from": 240,
+   "to": 279,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 241,
+   "to": 280,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 243,
+   "to": 244,
+   "off": 113,
+   "source": "tree"
+  },
+  {
+   "from": 246,
+   "to": 237,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 251,
+   "to": 232,
+   "off": 92,
+   "source": "tree"
+  },
+  {
+   "from": 256,
+   "to": 252,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 259,
+   "to": 210,
+   "off": 60,
+   "source": "tree"
+  },
+  {
+   "from": 260,
+   "to": 115,
+   "off": 115,
+   "source": "tree"
+  },
+  {
+   "from": 263,
+   "to": 328,
+   "off": 25,
+   "source": "tree"
+  },
+  {
+   "from": 264,
+   "to": 70,
+   "off": 70,
+   "source": "tree"
+  },
+  {
+   "from": 265,
+   "to": 260,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 267,
+   "to": 268,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 269,
+   "to": 307,
+   "off": 65,
+   "source": "tree"
+  },
+  {
+   "from": 273,
+   "to": 272,
+   "off": 25,
+   "source": "tree"
+  },
+  {
+   "from": 277,
+   "to": 402,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 278,
+   "to": 291,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 280,
+   "to": 245,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 282,
+   "to": 286,
+   "off": 121,
+   "source": "tree"
+  },
+  {
+   "from": 283,
+   "to": 94,
+   "off": 94,
+   "source": "tree"
+  },
+  {
+   "from": 285,
+   "to": 105,
+   "off": 105,
+   "source": "tree"
+  },
+  {
+   "from": 290,
+   "to": 313,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 291,
+   "to": 401,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 294,
+   "to": 289,
+   "off": 116,
+   "source": "tree"
+  },
+  {
+   "from": 295,
+   "to": 314,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 298,
+   "to": 311,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 305,
+   "to": 275,
+   "off": 64,
+   "source": "tree"
+  },
+  {
+   "from": 306,
+   "to": 258,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 308,
+   "to": 321,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 310,
+   "to": 405,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 314,
+   "to": 312,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 315,
+   "to": 316,
+   "off": 59,
+   "source": "tree"
+  },
+  {
+   "from": 320,
+   "to": 326,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 321,
+   "to": 430,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 323,
+   "to": 63,
+   "off": 63,
+   "source": "tree"
+  },
+  {
+   "from": 324,
+   "to": 197,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 326,
+   "to": 318,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 334,
+   "to": 319,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 351,
+   "to": 228,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 352,
+   "to": 227,
+   "off": 175,
+   "source": "tree"
+  },
+  {
+   "from": 353,
+   "to": 296,
+   "off": 166,
+   "source": "tree"
+  },
+  {
+   "from": 354,
+   "to": 409,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 409,
+   "to": 315,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 433,
+   "to": 320,
+   "off": null,
+   "source": "tree"
+  },
+  {
+   "from": 460,
+   "to": 59,
+   "off": 59,
+   "source": "tree"
+  }
+ ]
+}
