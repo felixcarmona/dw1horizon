@@ -381,7 +381,7 @@ def run_case(e, a, case, base, out):
         e.run('shot', str(out / f'{name}-nocontrol.png'))
         raise AssertionError(f'{name}: the field did not get control back: {state} entities {types} '
                              f'BTL_WE={ram[e.A("BTL_WE") - 0x80000000:e.A("BTL_WE") - 0x80000000 + 16].hex()} {report(e)}'[:1900])
-    e.wait(1); e.run('shot', str(out / f'{name}-after.png'))   # the field after the fight: the old species back where it stood
+    e.wait(3); e.run('shot', str(out / f'{name}-after.png'))   # the field after the fight, past a flight's fade-in: the old species back where it stood
     ram = e.ram()
     row.update(report(e), money_after=e.peek('MONEY', 'i', ram),
                outcome=ram[e.A('SCRIPT_STATE') - 0x80000000 + 345 + 255])
