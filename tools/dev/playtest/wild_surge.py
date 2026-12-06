@@ -14,11 +14,14 @@ touched Digimon, the others joining as handleBattleStart decides, and the surge 
   - for a flee, selects the Run command after the surge; for a defeat, sets the partner's HP to 0 after it;
   - evolve: evolution chance 100 and surge chance 0; wild evolution is not in yet, so the roll must fall back to a surge
     with BTL_WS.evolved still 0;
+  - ceiling: the enemy's Speed at 999 and Brains at 1300 before the fight: Speed must surge to the ceiling, not 1498,
+    and Brains stay 1300;
   - full-3: every enemy drops its item, the partner comes out hurt and tired at 1 HP (an injury, 99 in 100) and its
     Brains cross 500 (a command learned), so the rewards fill the result box before the surge's lines.
 It checks: every enemy rolled, the surge happened (WS_SURGED) for the enemy (for at least one of several: a surge
 waits for a calm moment, and with three fighting one may not come before the partner's shot takes that enemy),
-Offense/Defense/Speed/Brains are x1.5 of the battle's own (difficulty-scaled) values, HP rose to 60 %, the freeze
+Offense/Defense/Speed/Brains are x1.5 of the battle's own (difficulty-scaled) values under the enemy buff ceiling
+(1200 with NEW DIGIMON on, 999 off; a stat already above it kept), HP rose to 60 %, the freeze
 released (NO_AI_FLAG 0, FINISHING_ENTITY NULL), the enemies' stats are their field stats again after the battle,
 (win) the bits against a control fight; and the result box: at most 13 rows, every row it counts typed, the surge's
 lines last and only while two more rows fit. The result box is photographed line by line (<case>-result-N.png).
@@ -222,6 +225,9 @@ def run_case(e, a, case, base, out):
     assert e.warp(screen), 'warp failed'
     e.wait(2); npcs = arrange(e, count)
     fixture(e, close=True, enemy_slot=0); ranged(e)
+    kind = name.split('-')[0]
+    if kind == 'ceiling':   # the touched Digimon's Speed at the original's 999 and Brains at 1300, above any ceiling
+        e.run('poke', hex(npcs[0] + 0x3c), struct.pack('<2h', 999, 1300).hex())
     e.poke('MOD_OPT_DIFFICULTY', struct.pack('<i', mode))
     e.poke('MOD_OPT_QUICK_BATTLE', struct.pack('<i', quick))
     ram = e.ram()
@@ -229,10 +235,10 @@ def run_case(e, a, case, base, out):
         heap = free_heap(e, ram)
     except AssertionError:   # 8 MB: the heap is above the 2 MB the harness reads
         heap = None
-    row = dict(case=name, quick=quick, mode=mode, heap=heap, money_before=e.peek('MONEY', 'i', ram), expected=count)
+    row = dict(case=name, quick=quick, mode=mode, heap=heap, money_before=e.peek('MONEY', 'i', ram), expected=count,
+               ceiling=1200 if e.peek('MOD_OPT_NEW_DIGIMON', 'i', ram) else 999)
     if name == 'heap':
         return row
-    kind = name.split('-')[0]
     if kind == 'full':   # every enemy drops its item
         for npc in npcs:
             t = struct.unpack_from('<I', ram, npc - 0x80000000)[0]
@@ -322,8 +328,10 @@ def check(row, rules):
     assert sorted(row['surged']) == list(range(1, n + 1)) if n == 1 else row['surged'], row
     for i in row['surged']:
         b, s = row['before'][i], row['after'][i]
-        for k in range(4):
-            assert s[k] == min(9999, max(b[k], b[k] * stat // 100)), (i, k, b, s)
+        for k in range(4):   # x1.5, under the enemy buff ceiling; a stat already above it is kept
+            assert s[k] == min(max(row['ceiling'], b[k]), 9999, max(b[k], b[k] * stat // 100)), (i, k, b, s)
+    if name == 'ceiling':
+        assert row['before'][1][2:4] == [999, 1300] and row['after'][1][2:4] == [row['ceiling'], 1300], row
         assert s[5] >= s[4] * hp // 100 - 1, (i, b, s)
     assert row['released'] in ('0,0', '0,0.0'), row
     assert row['freeze_ticks'] >= 40 * len(row['surged']) - 2, row
@@ -341,14 +349,14 @@ def main():
     ap.add_argument('--card', default='tools/dev/saves/corpus/20261027-d2796814.mcd')
     ap.add_argument('--out', type=Path, default=Path('build/wild-surge-proof'))
     ap.add_argument('--port', type=int, default=44411); ap.add_argument('--seconds', type=int, default=240)
-    ap.add_argument('--cases', default='heap,control,win,win-quick,win-hard,win-easy,flee,lose,win-2,win-3,full-3,evolve')
+    ap.add_argument('--cases', default='heap,control,win,win-quick,win-hard,win-easy,flee,lose,win-2,win-3,full-3,evolve,ceiling')
     ap.add_argument('--repeat', type=int, default=1, help='play each case this many times (the stall counts)')
     ap.add_argument('--ram8', action='store_true', help='the 8 MB mode (the emulator\'s -8mb; the harness reads the low 2 MB)')
     a = ap.parse_args(); a.out = a.out.resolve(); a.out.mkdir(parents=True, exist_ok=True)
     rules = json.loads((ROOT / 'content/tables/battle-rules.json').read_text())['wildSurge']
     table = {'heap': (0, 0, 1), 'control': (0, 0, 1), 'win': (0, 0, 1), 'win-quick': (1, 0, 1), 'win-hard': (0, 2, 1),
              'win-easy': (0, 1, 1), 'control-3': (0, 2, 3), 'flee': (0, 0, 1), 'lose': (0, 0, 1), 'win-2': (1, 0, 2), 'win-3': (0, 2, 3), 'full-3': (1, 0, 3),
-             'evolve': (0, 0, 1)}
+             'evolve': (0, 0, 1), 'ceiling': (0, 0, 1)}
     e = Emu(a.disc, a.exe, a.port, str(a.out / 'emu'))
     for n, (address, _, _) in elf_symbols(a.exe + '.elf').items(): e.table.setdefault(n, address)
     e.env['EMU_ARGS'] = '-interpreter -debugger' + (' -8mb' if a.ram8 else '')

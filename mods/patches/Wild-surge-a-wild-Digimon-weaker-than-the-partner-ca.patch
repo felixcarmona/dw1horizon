@@ -8,10 +8,10 @@ Subject: [PATCH] Wild surge: a wild Digimon weaker than the partner can power
 ---
  include/dw/mod_rules.h   |  17 +++
  src/btl/battle_hud.c     |  19 +++
- src/btl/battle_main.c    | 278 +++++++++++++++++++++++++++++++++++++++
+ src/btl/battle_main.c    | 284 +++++++++++++++++++++++++++++++++++++++
  src/main/battle_ui.c     |   5 +-
  text/btl/battle_hud.yaml |   3 +
- 5 files changed, 321 insertions(+), 1 deletion(-)
+ 5 files changed, 327 insertions(+), 1 deletion(-)
 
 diff --git a/include/dw/mod_rules.h b/include/dw/mod_rules.h
 index 9e5f82c8..b1bd67bd 100644
@@ -72,7 +72,7 @@ index 1578a11d..d216bb41 100644
  {
  	strcat(BTL_END_BOX_TEXTBUFFER, BTL_STR_YELLOW);
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
-index dbe1173e..34fc7add 100644
+index 10dc0b27..f0297849 100644
 --- a/src/btl/battle_main.c
 +++ b/src/btl/battle_main.c
 @@ -33,6 +33,7 @@ static int32_t BTL_FLOOR_PCT __attribute__((section(".bss.hard_zero")));
@@ -83,7 +83,7 @@ index dbe1173e..34fc7add 100644
  
  #include "common.h"
  
-@@ -2626,6 +2627,278 @@ void BTL_endQuickStartText(void);
+@@ -2626,6 +2627,284 @@ void BTL_endQuickStartText(void);
   * the section keeps this small array out of .sdata, which the linker places in the main executable */
  int16_t BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_SIZE] __attribute__((section(".data.BTL_CHALLENGE_FIGHT"))) = { -1, -1, -1, -1 };
  
@@ -264,12 +264,18 @@ index dbe1173e..34fc7add 100644
 +	s.base.speed = init->speed;
 +	s.base.brain = init->brains;
 +	modHardEnemy(&s);
++	/* the enemy buff ceiling (BTL_buffStats): 1200 with NEW DIGIMON on, the original's 999 off; a stat already above
++	 * it (the field stat, or the stat in the fight) is kept, not lowered */
 +	from = &s.base.off;
 +	to = &d->stats.base.off;
 +	for (k = 0; k < 4; k++) { /* off, def, speed, brain */
++		int32_t limit = MOD_OPT_NEW_DIGIMON ? MEGA_STAT_CAP : OLD_STAT_CAP;
++		if (limit < from[k]) limit = from[k];
++		if (limit < to[k]) limit = to[k];
++		if (limit > STAT_CAP) limit = STAT_CAP;
 +		v = from[k] * BTL_WILD_SURGE[BTL_WS_STATS] / 100;
 +		if (v < from[k]) v = from[k];
-+		to[k] = v > STAT_CAP ? STAT_CAP : v;
++		to[k] = v > limit ? limit : v;
 +	}
 +	v = d->stats.base.hp * BTL_WILD_SURGE[BTL_WS_HP] / 100;
 +	if (d->stats.current.currentHP < v) d->stats.current.currentHP = v;
@@ -362,7 +368,7 @@ index dbe1173e..34fc7add 100644
  /* MOD (resident challenges, mod_rules.h): a battle the script armed as a challenge. Every foe of the row's species
   * takes, for each stat, the larger of its own (the story gives the challenger its species sheet's) and the partner's
   * times (100 + percent) / 100, at most 9999; the bag empties if the rule says so; with the no-late-step rule NORMAL's
-@@ -2638,9 +2911,11 @@ static int32_t modChallengeBattle(void)
+@@ -2638,9 +2917,11 @@ static int32_t modChallengeBattle(void)
  	int16_t *own, *partner;
  
  	MOD_CHALLENGE_NO_BAG = 0;
@@ -374,7 +380,7 @@ index dbe1173e..34fc7add 100644
  	writePStat(BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_ARMED], 0);
  	if (MOD_CHALLENGE[MOD_CHALLENGE_VAR + 2 * (k - 1)] < 0) return 0x10000;
  	k = readPStat(MOD_CHALLENGE[MOD_CHALLENGE_VAR + 2 * (k - 1)]);
-@@ -2700,6 +2975,7 @@ int32_t BTL_battleMain(void)
+@@ -2700,6 +2981,7 @@ int32_t BTL_battleMain(void)
  		COMBAT_DATA_PTR->player.entityIds[1] = enemies[1];
  	}
  	BTL_initializeCombat();
@@ -382,7 +388,7 @@ index dbe1173e..34fc7add 100644
  	BTL_handleBattleIntro();
  	BTL_onlineBegin();
  	for (;;) {
-@@ -2730,6 +3006,7 @@ int32_t BTL_battleMain(void)
+@@ -2730,6 +3012,7 @@ int32_t BTL_battleMain(void)
  			}
  		}
  		if (BTL_OL.active && !BTL_onlineWaitTick()) break; /* MOD (online battles): this tick's pads */
@@ -390,7 +396,7 @@ index dbe1173e..34fc7add 100644
  		BTL_tickPartnerAI();
  		BTL_tickEnemyAI();
  		BTL_tickFighterStates();
-@@ -2745,6 +3022,7 @@ int32_t BTL_battleMain(void)
+@@ -2745,6 +3028,7 @@ int32_t BTL_battleMain(void)
  		BATTLE_FRAME_COUNT++;
  	}
  	BTL_onlineEnd();
@@ -399,7 +405,7 @@ index dbe1173e..34fc7add 100644
  	BTL_endQuickStartText();
  	modBattleLoadFinish(); /* MOD (quick battle start), btl.c: what is still loading lands before the clean-up */
 diff --git a/src/main/battle_ui.c b/src/main/battle_ui.c
-index b4e82b6b..d14d5154 100644
+index b8a735a8..abdeea0f 100644
 --- a/src/main/battle_ui.c
 +++ b/src/main/battle_ui.c
 @@ -38,6 +38,8 @@ void learnMove(int32_t moveId);
@@ -411,7 +417,7 @@ index b4e82b6b..d14d5154 100644
  void BTL_appendInjuredText(char *name);
  void BTL_appendCommandLearnedText(void);
  void BTL_appendMPBonusText(void);
-@@ -341,7 +343,7 @@ void handleBattleEndBox(void)
+@@ -353,7 +355,7 @@ void handleBattleEndBox(void)
  
  	bits = 0; /* MOD (economy): summed wide, scaled by economy.battle.bitsPercent, then into the u16 counter */
  	for (i = 1; i <= ENEMY_COUNT; i++) {
@@ -420,7 +426,7 @@ index b4e82b6b..d14d5154 100644
  	}
  	bits = bits * econPercent(MOD_ECON_BATTLE_BITS) / 100;
  	BITS_TO_GAIN = bits > 0xffff ? 0xffff : bits;
-@@ -371,6 +373,7 @@ void handleBattleEndBox(void)
+@@ -383,6 +385,7 @@ void handleBattleEndBox(void)
  	BTL_appendCommandLearnedText();
  	BTL_appendMPBonusText();
  	battleMoveLearning();

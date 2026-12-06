@@ -677,6 +677,9 @@ JSON has none). The state is `BTL_WS`, also in the overlay: the main executable 
 - **When** (`wsCalm`): what a roll chose waits for a tick with no finisher (`NO_AI_FLAG`,
   `FINISHING_ENTITY`), nobody attacking, blocking or knocked back, no damage left in any buffer, the
   enemy neither flattened nor dead and no screen fade: the timed battle's wait for active techniques.
+  A lethal hit on its way drops the roll. With several fighters such a tick can fail to come before
+  the enemy falls; that surge then simply does not happen (in three-enemy playtests 1, 2 or 3 of the
+  three surged).
 - **The freeze** (`wsStart`): `NO_AI_FLAG = 1` with `FINISHING_ENTITY` set to the tamer, who is no
   fighter, so everyone stands as during a finisher and nobody's queued move starts; the enemy gets the
   finisher aura (`BTL_addFinisherAura`), purple buff rings (`BTL_addBuffRingsEffect(0)`), a white flash
@@ -686,7 +689,9 @@ JSON has none). The state is `BTL_WS`, also in the overlay: the main executable 
   loop whatever happened.
 - **A surge**: Offense, Defense, Speed and Brains become `surge.statPercent` of the field stats after
   the difficulty's scaling (`INITIAL_COMBAT_STATS` through `modHardEnemy`, as at the start, so buffs do
-  not compound; at most 9999), HP rises to `surge.hpPercent` of the (scaled) maximum if below it, and
+  not compound), under the enemy buff ceiling of `BTL_buffStats` (1200 with NEW DIGIMON on, the
+  original's 999 off; a stat already above it, in the field or in the fight, is kept, never lowered;
+  at most 9999). HP rises to `surge.hpPercent` of the (scaled) maximum if below it, and
   poison, confusion and stun are cleared. `BTL_deinitializeCombat` puts every enemy's field stats and HP
   back from `INITIAL_COMBAT_STATS` on a win, a flight or a defeat alike.
 - **Rewards**: `handleBattleEndBox` counts a surged enemy's bits at `surge.bitsPercent`
