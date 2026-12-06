@@ -241,6 +241,52 @@ def settings(ctx):
     return dict(cold=cold == '1', ram_mb=ram, shard_scratch=5436 if shard is None else shard, shard_warn=shard is None)
 
 
+def sized_natives(S, out, models, root):
+    """The size rows (content/models/imports/sizes.json) of the species the imports provider does not bake: the disc's
+    own (0..179, their file or the disc's model), the record originals and the NPC twins that read a disc model
+    (`_npc_original`). Each model is baked with species_size.apply into MODELS/<id>-size.MMD, which the species file of
+    the build folder OUT then names (a disc species' replaces its CHDAT model; a record's goes into DIGI.DAT); a row's
+    `palette` recolours a record's or twin's texture into MODELS/<id>-size.TIM (a disc species' ALLTIM entry is
+    recoloured by build_alltim). The record's height and radius stay the species file's: content/species carries the
+    sized ones, since the executable's tables of 0..179 are written from it. -> {id: (height before, after)}"""
+    from tools.models import species_size, partner_headroom
+    with open(os.path.join(runner.ROOT, IMPORTED_MODELS_SCRIPT.replace('species.py', 'models.json'))) as f:
+        baked = set(json.load(f))
+    rows = species_size.rows()
+    done = {}
+    for t, s in S.load_content(out).items():
+        row = rows.get(str(t))
+        if row is None or str(t) in baked:
+            continue
+        if t >= S.NUM_ORIGINAL and '_npc_original' not in s:
+            raise SystemExit(f'sizes.json {t}: an added species outside the imports has no size path')
+        m = s['model']
+        skeleton = [list(b) for b in (m['skeleton'] if 'skeleton' in m else S.originals().rec[t]['bones'])]
+        source = S.species_model(s)[0]
+        data, proof = species_size.apply(source, skeleton, t, row)
+        if t in partner_headroom.SPECIES:
+            # a partner that must fit its fixed allocation: retimed field cycles may not fit; then scale them only
+            try:
+                partner_headroom.apply(data, skeleton, t, cold=False)
+            except ValueError:
+                data, proof = species_size.apply(source, skeleton, t, row, pace=False)
+        os.makedirs(models, exist_ok=True)
+        path = os.path.join(models, f'{t}-size.MMD')
+        with open(path, 'wb') as f:
+            f.write(data)
+        m['file'] = os.path.relpath(path, root)
+        m.pop('slot_aliases', None)
+        if row.get('palette') and (t >= S.NUM_ORIGINAL or S.is_record_original(s)):
+            texture, _ = species_size.palette(S.species_texture(s), row['palette'])
+            tpath = os.path.join(models, f'{t}-size.TIM')
+            with open(tpath, 'wb') as f:
+                f.write(texture)
+            s['texture'] = {'file': os.path.relpath(tpath, root), 'entry': 0}
+        S.write_file(os.path.join(out, S.file_name(s)), s)
+        done[t] = (proof['height_before'], proof['height_after'])
+    return done
+
+
 def outputs(ctx):
     return [('DIGI.DAT', 'DIGI.DAT'), ('ALLTIM.TIM', 'CHDAT/ALLTIM.TIM'), ('species', None), ('derived/species.env', None)]
 
@@ -290,6 +336,9 @@ def build(ctx):
             m['file'] = os.path.relpath(path, ctx.root)
             del m['slot_aliases']
             S.write_file(os.path.join(out, S.file_name(s)), s)
+        sized = sized_natives(S, out, ctx.path('models'), ctx.root)
+        if sized:
+            print('sized disc species:', ' '.join(f'{t} {h0}->{h1}' for t, (h0, h1) in sorted(sized.items())))
         # the partner model buffer (build-full.sh): the biggest partner model of the disc, at least the original
         pmm = env.get('PARTNER_MMD_MAX')
         if pmm:

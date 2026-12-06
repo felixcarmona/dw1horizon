@@ -19,17 +19,20 @@ PAIRS = dict(zip((119, 120, 121, 122, 123, 124, 126), range(462, 469)))
 class NpcOriginalsTest(unittest.TestCase):
     def test_disc_rows_and_sources(self):
         allsp = S.load_content()
+        from tools.models import species_size
+        sized = species_size.rows()
         for original, twin in PAIRS.items():
             with self.subTest(original=original):
                 s = allsp[twin]
+                resized = str(twin) in sized and s['_npc_size_review'].strip()
                 disc = S.originals().rec[original]
                 r = S.species_record(s)
                 self.assertEqual(s['_npc_original'], original)
                 self.assertEqual(r['bones'], disc['bones'])
-                for key in ('boneCount', 'height'):
+                for key in ('boneCount',) if resized else ('boneCount', 'height'):
                     self.assertEqual(r['para'][key], disc['para'][key])
                 self.assertEqual(r['para']['radius'], s['model']['radius'])
-                if r['para']['radius'] != disc['para']['radius']:
+                if r['para']['radius'] != disc['para']['radius'] and not resized:
                     self.assertTrue(s['_npc_collision_review'].strip())
                     self.assertLess(r['para']['radius'], disc['para']['radius'])
                 self.assertEqual(r['vball'], disc['vball'])
@@ -41,11 +44,11 @@ class NpcOriginalsTest(unittest.TestCase):
                 self.assertEqual(s['texture'], {'from': original})
                 self.assertEqual(s['name'], allsp[original]['name'])
                 source_model = S.originals().model_path(original)
-                if source_model and Path(source_model).is_file():
+                if source_model and Path(source_model).is_file() and not resized:
                     self.assertEqual(S.species_model(s)[0], Path(S.originals().model_path(original)).read_bytes())
                     model = S.species_model(s)[0]
                     self.assertEqual(S.resident_model(s, r, model), (model, b''))
-                if Path(S.ALLTIM).is_file():
+                if Path(S.ALLTIM).is_file() and not resized:
                     import mmd
                     self.assertEqual(S.species_texture(s), mmd.alltim_entry(Path(S.ALLTIM).read_bytes(), original))
 
@@ -83,6 +86,7 @@ class NpcOriginalsTest(unittest.TestCase):
     def test_disc_audit_accepts_only_the_reviewed_authored_resize(self):
         from tools.npc_originals import reviewed_size
         species = copy.deepcopy(S.load_content()[113])
+        species['model'].update(height=366, radius=146)
         original = {'height': 400, 'radius': 160}
         para = {'height': 366, 'radius': 146}
         old, new = (392.7, 436.3, 231.0), (357.6, 397.0, 211.0)
@@ -93,8 +97,17 @@ class NpcOriginalsTest(unittest.TestCase):
         species['model']['height'] = 360
         self.assertFalse(reviewed_size(species, original, para, old, new))
         species = copy.deepcopy(S.load_content()[113])
+        species['model'].update(height=366, radius=146)
         species['_npc_size_review'] = ' '
         self.assertFalse(reviewed_size(species, original, para, old, new))
+        species = copy.deepcopy(S.load_content()[113])
+        species['model'].update(height=480, radius=170)
+        grown, row = {'height': 480, 'radius': 170}, {'target': 1.4, 'factor': 1.06, 'bones': {'3': 1.2}}
+        taller = (400.0, 515.0, 240.0)
+        self.assertTrue(reviewed_size(species, original, grown, old, taller, row))
+        self.assertFalse(reviewed_size(species, original, grown, old, (400.0, 560.0, 240.0), row))
+        self.assertFalse(reviewed_size(species, original, {'height': 480, 'radius': 200}, old, taller, row))
+        self.assertFalse(reviewed_size(species, original, grown, old, taller))
 
     def test_engine_mapping_in_both_directions(self):
         patch = next(Path(S.ROOT).glob('mods/patches/Restore-disc-models-and-rows-for-field-NPC-partners.patch')).read_text()
