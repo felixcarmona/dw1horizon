@@ -2505,10 +2505,22 @@ def technique_origin(s, m, radius=None):
         return 'entity'
     return 'default'
 _VBALL_KEYS = {}
+_RECIPE_VOICES = None
+
+
+def recipe_voices():
+    """{VBALL chunk: its sound ids} of the voices the build makes by recipe (tools/voices.py)."""
+    global _RECIPE_VOICES
+    if _RECIPE_VOICES is None:
+        import voices
+        _RECIPE_VOICES = voices.recipe_ids()
+    return _RECIPE_VOICES
 
 
 def vball_keys(chunk):
     """The sound ids (keys) the tones of VBALL chunk `chunk` play, or None without the extracted disc."""
+    if chunk in recipe_voices():
+        return recipe_voices()[chunk]
     if not _VBALL_KEYS:
         try:
             import sound
@@ -2651,7 +2663,8 @@ def lint(species, check_files=False):
         for k in ('radius', 'height'):
             if not 0 <= para[k] <= 2000 or (para[k] == 0 and (fights or partner and not placeholder)):
                 E(f'model.{k}', para[k], '1..2000 world units (0 only for a species that neither fights nor is a partner)')
-        if not 0 <= s['voice'] < NUM_VBALL: E('voice', s['voice'], f'a VBALL chunk 0..{NUM_VBALL - 1}')
+        if not 0 <= s['voice'] < NUM_VBALL and s['voice'] not in recipe_voices():
+            E('voice', s['voice'], f'a VBALL chunk 0..{NUM_VBALL - 1} or a recipe voice of content/sound/voices.json')
         if rows['battleMusic'] is not None and not 0 <= rows['battleMusic'] < len(BATTLE_MUSIC):
             E('battle_music', s['battle_music'], ', '.join(BATTLE_MUSIC))
         ot = s.get('effects_like')

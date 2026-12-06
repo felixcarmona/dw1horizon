@@ -109,6 +109,8 @@ def main():
     tone_rows = {}; unresolved = set()
     vlall = sound.VhbFile(sound.resolve('VLALL'))
     vball = sound.VhbFile(sound.resolve('VBALL'))
+    import voices                                    # the voices the build makes by recipe follow the disc's
+    vball.chunks += [voices.make_voice(vball, r) for r in voices.load_recipes()]
     for row in rows:
         for clip in row['clips'].values():
             for cue in clip['events']:

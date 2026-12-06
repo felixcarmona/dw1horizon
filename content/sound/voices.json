@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "_": "New voices made from the disc's cries (tools/voices.py). A species points to one by `voice`: ids count up from 71 and are never reordered. `replaces` is the disc voice the species used before (for `voices.py preview`).",
+  "voices": [
+    {
+      "id": 71, "name": "veemon", "replaces": 15,
+      "_": "A small lively dragon: Agumon's cries two and a half semitones up with a rising end, and one squeak of Patamon's under the first and the last.",
+      "cries": {
+        "53": [{"from": [3, 53], "tape": 40, "ops": [["bend", 0, 24]]}, {"from": [27, 55], "tape": -16, "vol": 60}],
+        "54": [{"from": [3, 54], "tape": 40, "ops": [["bend", 0, 24]]}],
+        "55": [{"from": [3, 55], "tape": 40, "ops": [["bend", 0, 24]]}, {"from": [27, 55], "tape": 8, "vol": 60}]
+      }
+    },
+    {
+      "id": 72, "name": "hiandromon", "replaces": 36,
+      "_": "A heavier machine than Andromon: his cries three semitones down through a metallic ring, over one muffled roar of Machinedramon's.",
+      "cries": {
+        "53": [{"from": [36, 53], "tape": -48, "ops": [["ring", 20, 30]]}, {"from": [48, 54], "tape": -32, "vol": 55, "ops": [["lowpass", 90], ["cut", 0, 1800], ["fade", 0, 500]]}],
+        "54": [{"from": [36, 54], "tape": -48, "ops": [["ring", 20, 30]]}, {"from": [48, 54], "tape": -64, "vol": 55, "ops": [["lowpass", 90], ["cut", 0, 1800], ["fade", 0, 500]]}],
+        "55": [{"from": [36, 55], "tape": -48, "ops": [["ring", 20, 30]]}, {"from": [48, 54], "tape": 0, "vol": 55, "ops": [["lowpass", 90], ["cut", 0, 1800], ["fade", 0, 500]]}]
+      }
+    },
+    {
+      "id": 73, "name": "imperialdramon", "replaces": 48,
+      "_": "A giant dragon: Megadramon's roars three semitones down with a slow growl, each over itself a major third lower.",
+      "cries": {
+        "53": [{"from": [48, 53], "tape": -48, "ops": [["growl", 125, 40], ["cut", 0, 5600], ["fade", 0, 600]]}, {"from": [48, 53], "tape": -112, "vol": 48, "ops": [["growl", 125, 40], ["cut", 0, 5600], ["fade", 0, 600]]}],
+        "54": [{"from": [48, 54], "tape": -48, "ops": [["growl", 62, 40], ["cut", 0, 3000], ["fade", 0, 600]]}, {"from": [48, 54], "tape": -112, "vol": 48, "ops": [["growl", 62, 40], ["cut", 0, 3000], ["fade", 0, 600]]}],
+        "55": [{"from": [48, 55], "tape": -48, "ops": [["growl", 84, 40], ["cut", 0, 3600], ["fade", 0, 600]]}, {"from": [48, 55], "tape": -112, "vol": 48, "ops": [["growl", 84, 40], ["cut", 0, 3600], ["fade", 0, 600]]}]
+      }
+    }
+  ]
+}
