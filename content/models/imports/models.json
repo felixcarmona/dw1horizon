@@ -161,7 +161,7 @@
  "400": {"model": "400-Apocalymon.MMD", "aliases_applied": true},
  "401": {"model": "401-Pukumon.MMD", "aliases_applied": true},
  "402": {"model": "402-NeoCrimson.MMD", "aliases_applied": true, "field_overlay": "neocrimson-native", "native_animation_donor": 373, "field_hover": {"1": [32, 48], "18": [32, 48]}},
- "403": {"model": "403-Beelzemon.MMD", "aliases_applied": true, "buster_dive_clip": {"source_sha256": "753399d3a382c824350a975815e9b06f6d82a39b04a773883482c5a9c28549d2", "pose_keys": [[0, 0], [22, 22], [33, 22], [44, 43]]}},
+ "403": {"model": "403-Beelzemon.MMD", "aliases_applied": true, "buster_dive_clip": {"source_sha256": "14b4466cbb2811034f82f35da7e32f70c83810141b698594a21a4bcec66055cd", "pose_keys": [[0, 0], [22, 22], [33, 22], [44, 43]]}},
  "404": {"movement_sound": 12, "model": "404-BlackWarGreymon.MMD", "aliases_applied": true},
  "405": {"model": "405-Cannondramon.MMD", "aliases_applied": true, "field_overlay": "cannondramon-native", "native_animation_donor": 47},
  "406": {"model": "406-MaloMyotismon.MMD", "aliases_applied": true},

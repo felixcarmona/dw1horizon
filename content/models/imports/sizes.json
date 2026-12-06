@@ -84,7 +84,7 @@
  "352": {"name": "Monmon", "target": 0.9, "factor": 0.9844, "width": {"5": [1.6, 1.6, 2.24], "11": [1.6, 1.6, 2.24]}},
  "353": {"name": "Bearmon", "target": 0.85, "factor": 1.0439},
  "373": {"name": "WarGreymon", "target": 1.4, "factor": 1.077},
- "403": {"name": "Beelzemon", "target": 1.2, "factor": 0.774, "bones": {"24": 0.9, "28": 1.15, "29": 0.9}},
+ "403": {"name": "Beelzemon", "target": 1.35, "factor": 0.8636, "bones": {"24": 0.9, "28": 1.15, "29": 0.9}},
  "404": {"name": "BlackWarGreymon", "target": 1.4, "factor": 0.895},
  "405": {"name": "Cannondramon", "target": 1.8, "factor": 1.34, "after_cleanup": true},
  "408": {"name": "Suijinmon", "target": 1.6, "factor": 1.0983},
