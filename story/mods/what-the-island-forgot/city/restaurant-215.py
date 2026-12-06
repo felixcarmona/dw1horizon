@@ -3,7 +3,7 @@ from dw import *
 from dw.base.restaurant_215 import restaurant, giromon
 from ..state import challenger, new_challenger, CH_GIROMON, CH_KIWIMON
 
-kiwimon = restaurant.npc(Species.Kiwimon, at=(-550, -450), behaves_like=giromon, when=recruited(Species.Kiwimon))
+kiwimon = restaurant.npc(Species.Kiwimon, at=(300, -800), behaves_like=giromon, when=recruited(Species.Kiwimon))
 
 
 @kiwimon.on_talk

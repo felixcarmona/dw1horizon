@@ -4,7 +4,7 @@ from dw import *
 from dw.base.restaurant_214 import restaurant
 from ..state import new_challenger, CH_KIWIMON
 
-kiwimon = restaurant.npc(Species.Kiwimon, at=(-550, -450), when=recruited(Species.Kiwimon))
+kiwimon = restaurant.npc(Species.Kiwimon, at=(300, -800), when=recruited(Species.Kiwimon))
 
 
 @kiwimon.on_talk
