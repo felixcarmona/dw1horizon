@@ -63,9 +63,11 @@ class Tree:
             for k, parent in enumerate(row['parents']):
                 (self.primary if k == 0 else self.disc if row.get('disc') else self.other)[parent].append(child)
 
-    def resolve(self, name, lv):
-        """the id of `name` at stage lv: the one with a wild block, else the lowest; None when there is none"""
-        at = [i for i in self.ids.get(name, []) if level(self.sp[i]) == lv]
+    def resolve(self, name, lv, fights=True):
+        """the id of `name` at stage lv: the one with a wild block, else the lowest; None when there is none. A target
+        (fights) must have techniques: an enemy copy without them, such as Andromon 160, finds none to fight with, so
+        weMoves stops its evolution"""
+        at = [i for i in self.ids.get(name, []) if level(self.sp[i]) == lv and (not fights or self.sp[i].get('techniques'))]
         wild = [i for i in at if self.sp[i].get('wild')]
         return (wild or at or [None])[0]
 
@@ -133,7 +135,7 @@ def build(doc=None, sp=None):
                 raise ValueError(f'{i} {sp[i]["name"]}: off target {off} must be an original one stage up')
             rows[i] = (t, off, 'hand')
     for i, src in follow.items():
-        j = src if isinstance(src, int) else tree.resolve(src, level(sp[i]))
+        j = src if isinstance(src, int) else tree.resolve(src, level(sp[i]), fights=False)
         if j not in rows or rows[j][2] == 'follow':
             raise ValueError(f'{i} {sp[i]["name"]}: follows {src}, which has no row of its own')
         rows[i] = rows[j][:2] + ('follow',)

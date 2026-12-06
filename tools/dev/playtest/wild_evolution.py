@@ -36,6 +36,7 @@ arrange() and ranged() leave none. A fight with several enemies can end with the
 (GAME_STATE 1, TAMER_STATE 6: another Digimon touches the tamer); the harness reports it as a failure.
 """
 import argparse
+import os
 import hashlib
 import json
 from pathlib import Path
@@ -86,6 +87,13 @@ WS.bp[#WS.bp+1]=PCSX.addBreakpoint({a('BTL_isBattleFinished')},'Exec',4,'wild-ev
  local we={A('BTL_WE')}
  local n=u16({a('ENEMY_COUNT')})
  WS.ticks=WS.ticks+1;WS.count=n
+ WS.aura=WS.aura or {{-1,-1}}
+ for k=0,1 do local x={a('BTL_FINISHER_AURAS')}+8*k;local fr=s16(x)   -- the finisher aura's two slots: whose, how long
+  if (fr>=0)~=(WS.aura[k+1]>=0) then local ent=u32(x+4);local who=(ent=={a('PARTNER_ENTITY')}) and 'partner' or 'other'
+   for i=1,n do if ent==enemy(c,i) then who='enemy '..i end end
+   event('aura '..k..(fr>=0 and ' on ' or ' off ')..who..' duration '..s16(x+2)..' at tick '..WS.ticks..' active '..u8(we+3)) end
+  WS.aura[k+1]=fr
+ end
  if not WS.poked then
   WS.poked=true
   if HAS==1 then
@@ -94,6 +102,10 @@ WS.bp[#WS.bp+1]=PCSX.addBreakpoint({a('BTL_isBattleFinished')},'Exec',4,'wild-ev
    if '{case}'=='norow' then   -- the touched Digimon's row out of the table: it has no target
     local t=u32(enemy(c,1))
     for k=0,{224 - 1} do local r={A('BTL_WILD_EVOLVE')}+6*k if s16(r)==t then w16(r,32766);event('row of '..t..' removed') end end
+   end
+   for _,x in ipairs({{{os.environ.get('WE_ROW', '')}}}) do   -- WE_ROW=from,to,...: another target for a row (trying a target)
+    if _%2==1 then local f=x;local t=({{{os.environ.get('WE_ROW', '')}}})[_+1]
+     for k=0,{224 - 1} do local r={A('BTL_WILD_EVOLVE')}+6*k if s16(r)==f then w16(r+2,t);w16(r+4,t);event('row of '..f..' set to '..t) end end end
    end
   end
   for i=1,n do WS.before[i]=stats(enemy(c,i));WS.types=(WS.types or '')..u32(enemy(c,i))..' ' end
@@ -112,25 +124,27 @@ WS.bp[#WS.bp+1]=PCSX.addBreakpoint({a('BTL_isBattleFinished')},'Exec',4,'wild-ev
   end
  end
  local settled=n>0   -- every enemy rolled and none waiting
- for i=1,n do if u8(we+8+i)%2==0 or u8(we+8+i)%8>=4 then settled=false end end
+ for i=1,n do if u8(we+10+i)%2==0 or u8(we+10+i)%8>=4 then settled=false end end
  if WS.shrunk and settled then
   for _,x in ipairs(WS.shrunk) do if u32(x[1]+4)==0x8ff then w16(x[1]+4,x[2]%65536);w16(x[1]+6,math.floor(x[2]/65536)) end end
   WS.shrunk=nil;event('heap restored')
  end
  for i=1,n do
-  if WS.flags[i]~=u8(we+8+i) then
+  if WS.flags[i]~=u8(we+10+i) then
    local room=''
-   if WS.flags[i]~=nil and WS.flags[i]%8>=4 and u8(we+8+i)%8<4 and s16(enemy(c,i)+0x4c)>0 and u8(we+3)==0 then   -- the roll dropped: why
+   if WS.flags[i]~=nil and WS.flags[i]%8>=4 and u8(we+10+i)%8<4 and s16(enemy(c,i)+0x4c)>0 and u8(we+3)==0 then   -- the roll dropped: why
     local efe=0 for k=0,15 do if s16({a('EFE_LOADED_MOVE_DATA')}+2*k)==-1 then efe=efe+1 end end
     local f=u32({a('_freep')});local b=u32(f);local big=0
     for k=1,256 do if u32(b+4)>big then big=u32(b+4) end if b==f then break end b=u32(b) end
-    room=' dropped: efe free '..efe..' efe used '..(u32({a('EFE_HEAP_POINTER')})-u32({a('EFE_HEAP_BASE')}))..' largest '..(8*big)
+    local nm={{}} for k=0,4 do local x={a('NPC_MODELS')}+28*k;nm[#nm+1]=s16(x+24)..'/'..u32(x)..'/'..u32({a('NPC_MODEL_TAKEN')}+4*k) end
+    local uf,ut=0,0 for k=0,15 do if u32({a('UNKNOWN_MODEL')}+28*k)==0 then uf=uf+1 end if u32({a('UNKNOWN_MODEL_TAKEN')}+4*k)==0 then ut=ut+1 end end
+    room=' dropped: npc models (type/uses/taken) '..table.concat(nm,' ')..' unknown models free '..uf..' untaken '..ut..' efe pointer '..string.format('%x',u32({a('EFE_HEAP_POINTER')}))..' efe free '..efe..' efe used '..(u32({a('EFE_HEAP_POINTER')})-u32({a('EFE_HEAP_BASE')}))..' largest '..(8*big)
    end
-   WS.flags[i]=u8(we+8+i);event('enemy '..i..' flags '..WS.flags[i]..' at tick '..WS.ticks..' hp '..s16(enemy(c,i)+0x4c)..room)
+   WS.flags[i]=u8(we+10+i);event('enemy '..i..' flags '..WS.flags[i]..' at tick '..WS.ticks..' hp '..s16(enemy(c,i)+0x4c)..room)
   end
  end
  for i=1,n do
-  if WS.evolved[i]==nil and u8(we+8+i)%4>=2 then
+  if WS.evolved[i]==nil and u8(we+10+i)%4>=2 then
    WS.evolved[i]=WS.ticks;WS.after[i]=stats(enemy(c,i))
    WS.changed=(WS.changed or '')..i..'='..u32(enemy(c,i))..':evolved '
    local o={{}} for k=0,3 do o[#o+1]=u8(enemy(c,i)+0x44+k) end WS.moves=table.concat(o,',')
@@ -155,6 +169,19 @@ WS.bp[#WS.bp+1]=PCSX.addBreakpoint({a('BTL_isBattleFinished')},'Exec',4,'wild-ev
 end)
 WS.bp[#WS.bp+1]=PCSX.addBreakpoint({a('BTL_deinitializeCombat')},'Exec',4,'wild-evolution-end',function()
  WS.ended=true;event('teardown')
+ local o={{}} for k=2,4 do local x=u32({a('ENTITY_TABLE')}+4*k) if x>=0x80000000 and x<0x80200000 then o[#o+1]=k..':'..u32(x)..' map '..u8(x+52)..' screen '..u8(x+53) end end
+ event('npcs '..table.concat(o,', '))
+end)
+for _,fn in ipairs({{'fadeToWhite','fadeFromWhite'}}) do   -- the white flash in emulated time (the model and effect reads under it)
+ WS.bp[#WS.bp+1]=PCSX.addBreakpoint(({{fadeToWhite={a('fadeToWhite')},fadeFromWhite={a('fadeFromWhite')}}})[fn],'Exec',4,'we-'..fn,function()
+  if WS.ticks>0 and not WS.ended then event(fn..' at cycle '..tostring(PCSX.getCPUCycles())) end
+ end)
+end
+WS.bp[#WS.bp+1]=PCSX.addBreakpoint({a('stopBGM')},'Exec',4,'wild-evolution-npcs',function()   -- after the enemies left the map or not
+ if not WS.ended or WS.npcs2 then return end
+ WS.npcs2=true
+ local o={{}} for k=2,4 do local x=u32({a('ENTITY_TABLE')}+4*k) if x>=0x80000000 and x<0x80200000 then o[#o+1]=k..':'..u32(x)..' map '..u8(x+52)..' screen '..u8(x+53) end end
+ event('npcs after '..table.concat(o,', '))
 end)
 -- the result box (main exe): the line count as each kind of line is added, and the rows it typed
 local lines={a('BATTLE_END_BOX_LINE_COUNT')}
@@ -342,7 +369,7 @@ def run_case(e, a, case, base, out):
     else:
         ram = e.ram(); c = e.peek('COMBAT_DATA_PTR', 'I', ram) - 0x80000000
         we = e.A('BTL_WE') - 0x80000000 if e.has('BTL_WE') else 0
-        raise AssertionError(f'{name}: the battle did not end: {trail[::max(1, len(trail) // 15)]} {report(e)} BTL_WE={ram[we:we + 12].hex() if we else None} '
+        raise AssertionError(f'{name}: the battle did not end: {trail[::max(1, len(trail) // 15)]} {report(e)} BTL_WE={ram[we:we + 14].hex() if we else None} '
                              f'NO_AI={e.peek("NO_AI_FLAG", "i", ram)} FIN={e.peek("FINISHING_ENTITY", "I", ram):#x} '
                              f'fighters (flatTimer, cooldown, senile, hpBuffer, speedBuffer, flags, moveRange, target, anim, animId)='
                              f'{[fighter_state(e, ram, c, k) for k in range(1 + ram[e.A("ENEMY_COUNT") - 0x80000000])]}')

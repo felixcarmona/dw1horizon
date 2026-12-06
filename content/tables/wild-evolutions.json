@@ -170,8 +170,8 @@
    "why": "The original disc route (Frigimon to Mamemon)."
   },
   "146": {
-   "to": "Whamon",
-   "why": "The Ultimate Whamon: the same form one stage up."
+   "to": "MegaSeadramon",
+   "why": "A sea Ultimate of another shape: the Ultimate Whamon is the same model as this Champion copy."
   },
   "149": {
    "to": "PrinceMamemon",
@@ -223,8 +223,8 @@
   },
   {
    "from": 6,
-   "to": 177,
-   "off": 177,
+   "to": 66,
+   "off": 66,
    "source": "tree"
   },
   {
@@ -241,8 +241,8 @@
   },
   {
    "from": 57,
-   "to": 145,
-   "off": 145,
+   "to": 23,
+   "off": 23,
    "source": "tree"
   },
   {
@@ -349,8 +349,8 @@
   },
   {
    "from": 83,
-   "to": 134,
-   "off": 134,
+   "to": 10,
+   "off": 10,
    "source": "hand"
   },
   {
@@ -367,8 +367,8 @@
   },
   {
    "from": 86,
-   "to": 147,
-   "off": 147,
+   "to": 25,
+   "off": 25,
    "source": "hand"
   },
   {
@@ -403,8 +403,8 @@
   },
   {
    "from": 92,
-   "to": 160,
-   "off": 160,
+   "to": 40,
+   "off": 40,
    "source": "hand"
   },
   {
@@ -487,14 +487,14 @@
   },
   {
    "from": 106,
-   "to": 177,
-   "off": 177,
+   "to": 66,
+   "off": 66,
    "source": "hand"
   },
   {
    "from": 107,
-   "to": 177,
-   "off": 177,
+   "to": 66,
+   "off": 66,
    "source": "hand"
   },
   {
@@ -565,8 +565,8 @@
   },
   {
    "from": 128,
-   "to": 134,
-   "off": 134,
+   "to": 10,
+   "off": 10,
    "source": "tree"
   },
   {
@@ -577,8 +577,8 @@
   },
   {
    "from": 130,
-   "to": 177,
-   "off": 177,
+   "to": 66,
+   "off": 66,
    "source": "tree"
   },
   {
@@ -595,8 +595,8 @@
   },
   {
    "from": 133,
-   "to": 160,
-   "off": 160,
+   "to": 40,
+   "off": 40,
    "source": "tree"
   },
   {
@@ -607,8 +607,8 @@
   },
   {
    "from": 135,
-   "to": 138,
-   "off": 138,
+   "to": 14,
+   "off": 14,
    "source": "tree"
   },
   {
@@ -637,8 +637,8 @@
   },
   {
    "from": 140,
-   "to": 157,
-   "off": 157,
+   "to": 37,
+   "off": 37,
    "source": "tree"
   },
   {
@@ -650,7 +650,7 @@
   {
    "from": 142,
    "to": 206,
-   "off": 160,
+   "off": 40,
    "source": "tree"
   },
   {
@@ -673,8 +673,8 @@
   },
   {
    "from": 146,
-   "to": 24,
-   "off": 24,
+   "to": 61,
+   "off": 61,
    "source": "hand"
   },
   {
@@ -697,14 +697,14 @@
   },
   {
    "from": 151,
-   "to": 142,
-   "off": 142,
+   "to": 20,
+   "off": 20,
    "source": "tree"
   },
   {
    "from": 152,
-   "to": 147,
-   "off": 147,
+   "to": 25,
+   "off": 25,
    "source": "tree"
   },
   {
@@ -715,8 +715,8 @@
   },
   {
    "from": 154,
-   "to": 160,
-   "off": 160,
+   "to": 40,
+   "off": 40,
    "source": "hand"
   },
   {
@@ -847,8 +847,8 @@
   },
   {
    "from": 176,
-   "to": 145,
-   "off": 145,
+   "to": 23,
+   "off": 23,
    "source": "tree"
   },
   {
@@ -1076,7 +1076,7 @@
   {
    "from": 263,
    "to": 328,
-   "off": 147,
+   "off": 25,
    "source": "tree"
   },
   {
@@ -1106,7 +1106,7 @@
   {
    "from": 273,
    "to": 272,
-   "off": 147,
+   "off": 25,
    "source": "tree"
   },
   {

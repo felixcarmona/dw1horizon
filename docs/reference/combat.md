@@ -675,7 +675,10 @@ JSON has none). The state is `BTL_WE`, also in the overlay: the main executable 
   `tools/wild_evolve.py` into `content/tables/wild-evolutions.json`: one row per wild species, a
   target with NEW DIGIMON on and one with it off (an original). The target is one stage above the
   enemy and never above the partner's stage; no row, a Mega, or a target that fails those tests is no
-  evolution.
+  evolution. A target is always an id with techniques: the enemy-only copies (Andromon 160, Myotismon
+  177 and the like) have none, so the change would find no move for it and is dropped; the generator
+  takes the playable id of the same name instead. Hand rows (`hand`, each with its reason) replace the
+  tree's target where the tree gives a form too close to the enemy's or none.
 - **When** (`weCalm`, `weReady`): a won roll waits for a tick with no finisher (`NO_AI_FLAG`,
   `FINISHING_ENTITY`), nobody attacking, blocking or knocked back, no damage left in any buffer, the
   enemy neither flattened nor dead and no screen fade: the timed battle's wait for active techniques.
