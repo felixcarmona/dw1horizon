@@ -24,7 +24,7 @@
                      [58, 47], [59, 47], [60, 46], [46, 54], [61, 54], [54, 47], [47, 61]]
   },
   "texture": {"file": "build/batch2/Magnamon.TIM", "entry": 0},
-  "voice": 18,
+  "voice": 95,
   "battle_music": "normal-battle",
   "boosted_technique": "Judgment Ray",
   "condition_bubble": [-23, -122, 32, 4],

@@ -1415,7 +1415,7 @@ def pack_record(r):
     b[0:0x34] = pack(PARA_FIELDS, para)
     struct.pack_into('<8sIIIHHhBBHBB', b, 0x34, r['modelName'].encode(), r.get('modelSector', 0),
                      r.get('modelSize', 0), r['texSector'], r['texFile'], r['texSectors'], r['originalType'],
-                     r['vball'], r['vlall'], r['flags'], r.get('battleMusic', 0), 0)
+                     r['vball'] & 0xFF, r['vlall'], r['flags'], r.get('battleMusic', 0), r['vball'] >> 8)
     for i, (o, p) in enumerate(r['bones']):
         struct.pack_into('<bb', b, 0x54 + 2 * i, o, p)
     if r['flags'] & FLAG_PARTNER and r.get('evoReqs'):
@@ -1446,7 +1446,8 @@ def pack_record(r):
 
 def unpack_record(b, t):
     para = unpack(PARA_FIELDS, b, 0)
-    (name, msec, msize, tsec, tfile, tsecs, ot, vball, vlall, flags, music, _) = struct.unpack_from('<8sIIIHHhBBHBB', b, 0x34)
+    (name, msec, msize, tsec, tfile, tsecs, ot, vball, vlall, flags, music, vhigh) = struct.unpack_from('<8sIIIHHhBBHBB', b, 0x34)
+    vball |= vhigh << 8                                       # voices past 255: the high byte
     r = dict(id=t, para=para, modelName=name.split(b'\0')[0].decode(), modelSector=msec, modelSize=msize,
              texSector=tsec, texFile=tfile, texSectors=tsecs, originalType=ot, vball=vball, vlall=vlall, flags=flags,
              bones=[list(struct.unpack_from('<bb', b, 0x54 + 2 * i)) for i in range(max(0, min(para['boneCount'], MAX_BONES)))])
@@ -2120,12 +2121,18 @@ def build_alltim(out, content=None):
     entries."""
     import flatsprite
     import mmd
+    from tools.models import species_size
     data = bytearray(open(ALLTIM, 'rb').read())
     O = originals()
     done = {}
+    sizes = species_size.rows()
     for t, s in sorted(load_content(content).items()):
         if t >= NUM_ORIGINAL: break
         if t == 0 or is_record_original(s): continue      # the tamer never fights; a record original's is in DIGI.DAT
+        recolour = sizes.get(str(t), {}).get('palette')
+        if recolour:      # a size row's palette, recoloured in place (tools/models/species_size.py palette)
+            data[t * TEX_SIZE:(t + 1) * TEX_SIZE] = species_size.palette(bytes(data[t * TEX_SIZE:(t + 1) * TEX_SIZE]), recolour)[0]
+            done[t] = 'palette'
         tex = bytes(data[t * TEX_SIZE:(t + 1) * TEX_SIZE])
         if not needs_authored_flat(s) and not flatsprite.check(tex): continue
         nb = len(O.rec[t]['bones'])
@@ -2499,10 +2506,22 @@ def technique_origin(s, m, radius=None):
         return 'entity'
     return 'default'
 _VBALL_KEYS = {}
+_RECIPE_VOICES = None
+
+
+def recipe_voices():
+    """{VBALL chunk: its sound ids} of the voices the build makes by recipe (tools/voices.py)."""
+    global _RECIPE_VOICES
+    if _RECIPE_VOICES is None:
+        import voices
+        _RECIPE_VOICES = voices.recipe_ids()
+    return _RECIPE_VOICES
 
 
 def vball_keys(chunk):
     """The sound ids (keys) the tones of VBALL chunk `chunk` play, or None without the extracted disc."""
+    if chunk in recipe_voices():
+        return recipe_voices()[chunk]
     if not _VBALL_KEYS:
         try:
             import sound
@@ -2562,6 +2581,11 @@ def audit_model(s, rows, E, W):
               f'(tools/efe-origins.py --species {s["id"]})')
 
 
+def _size_rows():
+    from tools.models import species_size
+    return species_size.rows()
+
+
 def lint(species, check_files=False):
     """(errors, warnings) of a set of species files: values the game cannot handle (errors: the build stops) and
     values that work but are probably not meant (warnings). Each message: file, field, value, why."""
@@ -2592,11 +2616,17 @@ def lint(species, check_files=False):
                     E('name', s['name'], 'must equal its partner species name')
                 if partner or moves or s.get('evolution'):
                     E('_npc_original', original, 'an NPC twin has no partner, techniques or evolution')
-                if (set(s['model']) != {'from', 'radius', 'height', 'skeleton'} or
-                        s['model'].get('from') != original or s.get('texture') != {'from': original}):
+                # A reviewed size row (content/models/imports/sizes.json, `_npc_size_review`) bakes the disc model
+                # into its own file during the build and authors the record's height and radius.
+                sized = (str(t) in _size_rows() and isinstance(s.get('_npc_size_review'), str) and
+                         s['_npc_size_review'].strip())
+                model_keys = set(s['model']) - ({'file'} if sized else set())
+                texture = s.get('texture') if not (sized and 'file' in s.get('texture', {})) else {'from': original}
+                if (model_keys != {'from', 'radius', 'height', 'skeleton'} or
+                        s['model'].get('from') != original or texture != {'from': original}):
                     E('_npc_original', original, 'model and texture must read the unmodified disc species')
                 for key in ('radius', 'height'):
-                    if s['model'].get(key) != disc['model'][key]:
+                    if s['model'].get(key) != disc['model'][key] and not sized:
                         # A field footprint can be deliberately tightened after a
                         # walking review; the disc mesh, skeleton and height stay exact.
                         if (key == 'radius' and isinstance(s.get('_npc_collision_review'), str) and
@@ -2634,7 +2664,8 @@ def lint(species, check_files=False):
         for k in ('radius', 'height'):
             if not 0 <= para[k] <= 2000 or (para[k] == 0 and (fights or partner and not placeholder)):
                 E(f'model.{k}', para[k], '1..2000 world units (0 only for a species that neither fights nor is a partner)')
-        if not 0 <= s['voice'] < NUM_VBALL: E('voice', s['voice'], f'a VBALL chunk 0..{NUM_VBALL - 1}')
+        if not 0 <= s['voice'] < NUM_VBALL and s['voice'] not in recipe_voices():
+            E('voice', s['voice'], f'a VBALL chunk 0..{NUM_VBALL - 1} or a recipe voice of content/sound/voices.json')
         if rows['battleMusic'] is not None and not 0 <= rows['battleMusic'] < len(BATTLE_MUSIC):
             E('battle_music', s['battle_music'], ', '.join(BATTLE_MUSIC))
         ot = s.get('effects_like')

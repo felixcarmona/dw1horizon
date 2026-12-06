@@ -17,7 +17,7 @@
     "skeleton": [[-1, -1], [-1, 0], [0, 1], [1, 2], [2, 3], [3, 2], [4, 5]]
   },
   "texture": {"file": "build/imported-models/474.TIM", "entry": 0},
-  "voice": 2,
+  "voice": 256,
   "battle_music": "normal-battle",
   "condition_bubble": [0, -49, 0, 2],
   "effect_origins": [[2, 0, 40, -123, 2, 0, 43, -116]],

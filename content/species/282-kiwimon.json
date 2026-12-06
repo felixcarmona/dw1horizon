@@ -22,7 +22,7 @@
                      [58, 50], [50, 47], [47, 58]]
   },
   "texture": {"file": "build/batch9/Kiwimon.TIM", "entry": 0},
-  "voice": 44,
+  "voice": 178,
   "battle_music": "normal-battle",
   "boosted_technique": "Dynamite Kick (44)",
   "condition_bubble": [0, -68, 2, 1],

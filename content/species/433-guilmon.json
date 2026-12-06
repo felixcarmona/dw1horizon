@@ -22,7 +22,7 @@
     "slot_aliases": [[49, 48], [50, 54], [51, 54], [52, 54], [53, 47]]
   },
   "texture": {"file": "build/guilmon/Guilmon.TIM", "entry": 0},
-  "voice": 3,
+  "voice": 249,
   "battle_music": "normal-battle",
   "boosted_technique": "Spit Fire",
   "condition_bubble": [-4, -101, -15, 6],

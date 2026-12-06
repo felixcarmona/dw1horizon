@@ -8,8 +8,8 @@
   "drop": {"item": "sm.recovery", "percent": 10},
   "effects_like": 123,
   "model": {
-    "radius": 170,
-    "height": 400,
+    "radius": 172,
+    "height": 405,
     "from": 123,
     "skeleton": [[-1, -1], [-1, 0], [0, 1], [1, 2], [2, 2], [3, 2], [4, 1]]
   },
@@ -17,5 +17,6 @@
   "voice": 0,
   "battle_music": "normal-battle",
   "condition_bubble": [0, 0, 0, 0],
-  "_npc_original": 123
+  "_npc_original": 123,
+  "_npc_size_review": "Council-reviewed size (2026-12): 1.2 times the tamer and grounded; height and radius follow the sizes.json row."
 }

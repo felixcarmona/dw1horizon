@@ -25,7 +25,7 @@
                      [61, 50], [50, 49], [49, 61]]
   },
   "texture": {"file": "build/batch3/Devidramon.TIM", "entry": 0},
-  "voice": 12,
+  "voice": 113,
   "battle_music": "normal-battle",
   "boosted_technique": "Dark Bolt",
   "condition_bubble": [-3, -89, -29, 3],

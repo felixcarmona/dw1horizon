@@ -23,7 +23,7 @@
                      [57, 52], [58, 56], [59, 52], [60, 52], [61, 56], [56, 52]]
   },
   "texture": {"file": "build/batch11/Daemon.TIM", "entry": 0},
-  "voice": 6,
+  "voice": 206,
   "battle_music": "normal-battle",
   "boosted_technique": "Black Gate",
   "condition_bubble": [0, -119, -13, 7],

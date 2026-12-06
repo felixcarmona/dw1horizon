@@ -24,7 +24,7 @@
                      [57, 55], [58, 55], [59, 55]]
   },
   "texture": {"file": "build/batch3/AeroVeedramon.TIM", "entry": 0},
-  "voice": 12,
+  "voice": 110,
   "battle_music": "normal-battle",
   "boosted_technique": "Hurricane",
   "condition_bubble": [20, 34, 0, 4],

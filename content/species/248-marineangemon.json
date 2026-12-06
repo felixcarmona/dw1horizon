@@ -24,7 +24,7 @@
     "slot_aliases": [[46, 49], [47, 56], [48, 53], [54, 49], [55, 49], [58, 53], [59, 52], [60, 57]]
   },
   "texture": {"file": "build/batch6/MarineAngemon.TIM", "entry": 0},
-  "voice": 49,
+  "voice": 144,
   "battle_music": "normal-battle",
   "boosted_technique": "Heaven's Ring",
   "condition_bubble": [0, -107, 51, 1],

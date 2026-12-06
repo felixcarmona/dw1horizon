@@ -24,7 +24,7 @@
                      [59, 55], [60, 55], [61, 51], [51, 52], [52, 53]]
   },
   "texture": {"file": "build/batch7/SaberLeomon.TIM", "entry": 0},
-  "voice": 42,
+  "voice": 154,
   "battle_music": "normal-battle",
   "boosted_technique": "Buster Dive",
   "condition_bubble": [34, -214, -208, 1],

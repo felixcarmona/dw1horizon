@@ -24,7 +24,7 @@
                      [58, 50], [50, 47], [47, 58]]
   },
   "texture": {"file": "build/batch12/Maildramon.TIM", "entry": 0},
-  "voice": 32,
+  "voice": 218,
   "battle_music": "normal-battle",
   "boosted_technique": "Electric Cloud",
   "condition_bubble": [1, -150, -22, 19],

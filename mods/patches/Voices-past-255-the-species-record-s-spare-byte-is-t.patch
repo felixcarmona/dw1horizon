@@ -1,0 +1,62 @@
+From 55caf559417fd8f011d0ebb6d1adfb59da832e58 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 6 Dec 2026 13:30:04 +0000
+Subject: [PATCH] Voices past 255: the species record's spare byte is the high
+ byte of its VBALL voice, and the VBALL index holds 384 voices (VLALL's, with
+ 16 on the disc, 64)
+
+---
+ include/dw/sound.h     | 4 ++--
+ include/dw/species.h   | 4 ++--
+ src/main/mod_species.c | 2 +-
+ 3 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/include/dw/sound.h b/include/dw/sound.h
+index eab9f5d..05eb30e 100644
+--- a/include/dw/sound.h
++++ b/include/dw/sound.h
+@@ -37,8 +37,8 @@ enum {
+ 
+ /* Capacity of the index tables in RAM (4 bytes per entry) */
+ #define SOUND_MAX_FONTS		254	/* fonts 1..254; 0xFF stops the music */
+-#define SOUND_MAX_VBALL		256	/* u8 ids in DIGIMON_VBALL_SOUND_ID */
+-#define SOUND_MAX_VLALL		256	/* u8 ids in DIGIMON_VLALL_SOUND_ID */
++#define SOUND_MAX_VBALL		384	/* 16-bit ids in the species record (vballId, vballHigh) */
++#define SOUND_MAX_VLALL		64	/* the disc has 16; the room went to VBALL */
+ #define SOUND_MAX_ESALL		32	/* 5-bit MAP_ENTRIES.flags field */
+ 
+ typedef struct {
+diff --git a/include/dw/species.h b/include/dw/species.h
+index e227d32..da81367 100644
+--- a/include/dw/species.h
++++ b/include/dw/species.h
+@@ -191,11 +191,11 @@ typedef struct {
+ 	uint16_t texFile;		/* 0x048 SPECIES_TEX_* */
+ 	uint16_t texSectors;		/* 0x04A 9 (0x4800 bytes) */
+ 	int16_t originalType;		/* 0x04C getOriginalType: technique effect offsets, aura, condition icons */
+-	uint8_t vballId;		/* 0x04E VBALL voice */
++	uint8_t vballId;		/* 0x04E VBALL voice, low byte */
+ 	uint8_t vlallId;		/* 0x04F VLALL voice (partners) */
+ 	uint16_t flags;			/* 0x050 SPECIES_FLAG_* */
+ 	uint8_t battleMusic;		/* 0x052 battle track (font 0x21) as a wild enemy: SPECIES_BATTLE_MUSIC */
+-	uint8_t reserved53;
++	uint8_t vballHigh;		/* 0x053 VBALL voice, high byte: voices past 255 */
+ 	SkeletonBone bones[SPECIES_MAX_BONES]; /* 0x054 para.boneCount used */
+ 	/* partner block (SPECIES_FLAG_PARTNER) */
+ 	RaiseData raise;		/* 0x0D4 */
+diff --git a/src/main/mod_species.c b/src/main/mod_species.c
+index 124ccb5..2b3fcfe 100644
+--- a/src/main/mod_species.c
++++ b/src/main/mod_species.c
+@@ -751,7 +751,7 @@ int32_t getDigimonVballId(int32_t type)
+ 	if (((uint32_t)type < NUM_ORIGINAL_DIGIMON && !isRecordOriginal(type)) || (rec = getSpeciesRecord(type)) == NULL) {
+ 		return DIGIMON_VBALL_SOUND_ID[type];
+ 	}
+-	return rec->vballId;
++	return rec->vballId | (rec->vballHigh << 8);
+ }
+ 
+ extern uint8_t SPECIES_BATTLE_MUSIC[NUM_ORIGINAL_DIGIMON];
+-- 
+2.55.0
+

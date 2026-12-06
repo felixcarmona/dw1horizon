@@ -24,7 +24,7 @@
                      [57, 46], [58, 54], [54, 46], [46, 58]]
   },
   "texture": {"file": "build/batch2/Nefertimon.TIM", "entry": 0},
-  "voice": 42,
+  "voice": 96,
   "battle_music": "normal-battle",
   "boosted_technique": "Shining Arrow",
   "condition_bubble": [0, -144, 8, 2],

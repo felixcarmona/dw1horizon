@@ -1,0 +1,29 @@
+name: Links
+
+# The served page's Discord invite still works and never expires. A failed run mails the repository's owner.
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  pull_request:
+    paths: ['web/js/app.js', 'web/test/links.mjs', '.github/workflows/links.yml', 'server/discord-invite/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  invite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: This checkout's invite
+        run: node web/test/links.mjs
+      - name: The served page's invite
+        if: github.event_name != 'pull_request'
+        run: node web/test/links.mjs --live https://dw1horizon.com/

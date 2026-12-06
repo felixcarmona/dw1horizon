@@ -13,8 +13,8 @@
   "model": {
     "name": "EDEV",
     "bones": 28,
-    "radius": 160,
-    "height": 400,
+    "radius": 167,
+    "height": 418,
     "slot_aliases": [[54, 53], [55, 51], [56, 51], [57, 51], [58, 46]]
   },
   "voice": 6,
@@ -38,5 +38,6 @@
       "flags": 0
     },
     "gains": {"hp": 0, "mp": 0, "offense": 0, "defense": 0, "speed": 0, "brains": 0, "target": 0}
-  }
+  },
+  "_npc_size_review": "Council-reviewed size (2026-12): 1.32 times the tamer; the field NPC shares the model, so height and radius follow the sizes.json row."
 }

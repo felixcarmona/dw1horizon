@@ -1,0 +1,125 @@
+From bf188a1fa32fdd09914099a8122511bab1900232 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 6 Dec 2026 09:18:55 +0000
+Subject: [PATCH 1/3] WALK AS ROOKIE: a new OPTIONS row, off by default, saved
+ in option byte 6 bit 0x20 (no effect yet)
+
+---
+ include/dw/mod_options.h |  1 +
+ src/main/main_menu.c     | 23 ++++++++++++++++-------
+ src/main/mod_options.c   |  1 +
+ text/main/main_menu.yaml |  3 +++
+ 4 files changed, 21 insertions(+), 7 deletions(-)
+
+diff --git a/include/dw/mod_options.h b/include/dw/mod_options.h
+index 81f1089d..346a5789 100644
+--- a/include/dw/mod_options.h
++++ b/include/dw/mod_options.h
+@@ -91,6 +91,7 @@ void modSetStory(int32_t extended);
+ #define MOD_DIFF_HARD	2
+ extern int32_t MOD_OPT_DIFFICULTY; /* Saved values: NORMAL=0, EASY=1, HARD=2. */
+ extern int32_t MOD_OPT_QUICK_BATTLE; /* QUICK BATTLE START: a field battle starts at once, its intro over the fight (battle_setup.c, btl.c); 0 = the original start */
++extern int32_t MOD_OPT_WALK_ROOKIE; /* WALK AS ROOKIE: option byte 6 bit 0x20, 1 = on (default 0) */
+ extern int32_t MOD_OPT_STRENGTH; /* DANGER ALERT: marks over wild Digimon in the field (clock.c), 1 = shown; saved inverted in option byte 6 bit 0x40 */
+ /* the damage `dmg` that `attacker` deals `defender` with the difficulty (`partner`: the partner's entity) */
+ #define MOD_DIFF_DAMAGE(attacker, defender, partner, dmg)                                                              \
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index 63532dd7..09b91f65 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -284,14 +284,15 @@ static int32_t MOD_CARDS_READ; /* MOD (options): the card slots whose saves modC
+ #define MOD_OPT_ROW_DIFF	5 /* MOD (difficulty): DIFFICULTY, under EXTENDED STORY */
+ #define MOD_OPT_ROW_QUICK	6 /* MOD (quick battle start): QUICK BATTLE START, under DIFFICULTY */
+ #define MOD_OPT_ROW_STRENGTH	7 /* MOD (danger mark): DANGER ALERT, under QUICK BATTLE START */
+-#define MOD_OPT_ROW_FPS 8
++#define MOD_OPT_ROW_WALK	8 /* MOD (walk form): WALK AS ROOKIE, under DANGER ALERT */
++#define MOD_OPT_ROW_FPS 9
+ #if FONT_SWITCH
+-#define MOD_OPT_ROWS	13 /* MOD (options): and FONT, in a build with both fonts */
+-#define MOD_OPT_ROW_FONT	9
+-#define MOD_OPT_ROW_LANG	10
++#define MOD_OPT_ROWS	14 /* MOD (options): and FONT, in a build with both fonts */
++#define MOD_OPT_ROW_FONT	10
++#define MOD_OPT_ROW_LANG	11
+ #else
+-#define MOD_OPT_ROWS	12
+-#define MOD_OPT_ROW_LANG	9
++#define MOD_OPT_ROWS	13
++#define MOD_OPT_ROW_LANG	10
+ #endif
+ #define MOD_OPT_ROW_SIGNS	(MOD_OPT_ROW_LANG + 1) /* MOD (language): LANGUAGE and MAP SIGNS, the last two rows */
+ static void renderOptionsMenu(void);
+@@ -4853,7 +4854,8 @@ static void modOptionBytes(uint8_t *d)
+ #endif
+ 	d[5] = MOD_OPT_EVO_GUIDE;
+ 	/* Inverted: old saves enable new cards and the danger marks. */
+-	d[6] = MOD_OPT_NEW_DIGIMON | (MOD_OPT_NEW_CARDS ? 0 : 0x80) | (MOD_OPT_STRENGTH ? 0 : 0x40);
++	d[6] = MOD_OPT_NEW_DIGIMON | (MOD_OPT_NEW_CARDS ? 0 : 0x80) | (MOD_OPT_STRENGTH ? 0 : 0x40) |
++	       (MOD_OPT_WALK_ROOKIE ? 0x20 : 0); /* WALK AS ROOKIE: not inverted, old saves read OFF */
+ 	d[7] = MOD_LANG; /* MOD (language) */
+ 	d[8] = MOD_OPT_SIGNS;
+ 	d[9] = MOD_OPT_STORY; /* MOD (story) */
+@@ -4890,6 +4892,7 @@ static void modApplyOptions(const uint8_t *d, int32_t len)
+ 	}
+ 	MOD_OPT_NEW_CARDS = len < 7 || !(d[6] & 0x80);
+ 	MOD_OPT_STRENGTH = len < 7 || !(d[6] & 0x40);
++	MOD_OPT_WALK_ROOKIE = len >= 7 && (d[6] & 0x20) != 0; /* MOD (walk form): old saves OFF */
+ 	if (len >= 7) {
+ 		MOD_OPT_NEW_DIGIMON = (d[6] & 1) != 0;
+ 		modApplySpeciesLevels(); /* MOD (canon levels) */
+@@ -6263,6 +6266,7 @@ static char *MOD_OPT_TEXT[MOD_OPT_ROWS][4] = {
+ 	{ MOD_OPT_STR_DIFF, MOD_OPT_STR_EASY, MOD_OPT_STR_NORMAL, MOD_OPT_STR_HARD }, /* MOD (difficulty) */
+ 	{ MOD_OPT_STR_QUICK, MOD_OPT_STR_OFF, MOD_OPT_STR_ON }, /* MOD (quick battle start) */
+ 	{ MOD_OPT_STR_STRENGTH, MOD_OPT_STR_OFF, MOD_OPT_STR_ON }, /* MOD (danger mark) */
++	{ MOD_OPT_STR_WALK, MOD_OPT_STR_OFF, MOD_OPT_STR_ON }, /* MOD (walk form) */
+     { MOD_OPT_STR_FPS, MOD_OPT_STR_AUTO, MOD_OPT_STR_60, MOD_OPT_STR_20 },
+ #if FONT_SWITCH
+ 	{ MOD_OPT_STR_FONT, MOD_OPT_STR_NEW, MOD_OPT_STR_CLASSIC },
+@@ -6357,6 +6361,8 @@ static int32_t modOptionValue(int32_t row)
+ 		return MOD_OPT_QUICK_BATTLE != 0;
+ 	case MOD_OPT_ROW_STRENGTH: /* MOD (danger mark) */
+ 		return MOD_OPT_STRENGTH != 0;
++	case MOD_OPT_ROW_WALK: /* MOD (walk form) */
++		return MOD_OPT_WALK_ROOKIE != 0;
+ #if FONT_SWITCH
+ 	case MOD_OPT_ROW_FONT: /* NEW, CLASSIC */
+ 		return MOD_FONT == MOD_FONT_CLASSIC ? 1 : 0;
+@@ -6414,6 +6420,9 @@ static void __attribute__((noinline)) modSetOption(int32_t row, int32_t value)
+ 	case MOD_OPT_ROW_STRENGTH: /* MOD (danger mark) */
+ 		MOD_OPT_STRENGTH = value;
+ 		break;
++	case MOD_OPT_ROW_WALK: /* MOD (walk form) */
++		MOD_OPT_WALK_ROOKIE = value;
++		break;
+ #if FONT_SWITCH
+ 	case MOD_OPT_ROW_FONT:
+ 		modSetFont(value == 1 ? MOD_FONT_CLASSIC : MOD_FONT_NEW);
+diff --git a/src/main/mod_options.c b/src/main/mod_options.c
+index 5b7c3913..65b48049 100644
+--- a/src/main/mod_options.c
++++ b/src/main/mod_options.c
+@@ -77,6 +77,7 @@ int32_t MOD_OPT_SIGNS = 1;
+ int32_t MOD_OPT_STORY = 1;
+ int32_t MOD_OPT_DIFFICULTY = MOD_DIFF_NORMAL;
+ int32_t MOD_OPT_QUICK_BATTLE = 1;
++int32_t MOD_OPT_WALK_ROOKIE = 0; /* WALK AS ROOKIE: the field shows the partner's Rookie, a fight its real form; OFF by default */
+ int32_t MOD_OPT_STRENGTH = 1; /* DANGER ALERT: a mark above each wild Digimon in the field (mod_strength.c), ON */
+ int32_t MOD_STORY_ARRIVE = 0;
+ 
+diff --git a/text/main/main_menu.yaml b/text/main/main_menu.yaml
+index dff60148..e803b246 100644
+--- a/text/main/main_menu.yaml
++++ b/text/main/main_menu.yaml
+@@ -404,6 +404,9 @@ MOD_OPTIONS:
+     MOD_OPT_STR_STRENGTH:
+       ja: "DANGER ALERT"
+       en_us: "DANGER ALERT"
++    MOD_OPT_STR_WALK:
++      ja: "WALK AS ROOKIE"
++      en_us: "WALK AS ROOKIE"
+     MOD_OPT_STR_FONT:
+       ja: "FONT"
+       en_us: "FONT"
+-- 
+2.55.0
+

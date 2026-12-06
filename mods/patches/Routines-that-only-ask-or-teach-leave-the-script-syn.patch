@@ -1,0 +1,47 @@
+From 41cd05a27efaf6d1e3b6c4e3f2231c00a4b0d806 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 6 Dec 2026 12:33:45 +0000
+Subject: [PATCH] Routines that only ask or teach leave the script sync bit up:
+ Clockmon's wind-on no longer leaves the tamer frozen after the evolution it
+ brings
+
+---
+ src/main/partner.c | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/src/main/partner.c b/src/main/partner.c
+index 54001269..7e8f3c80 100644
+--- a/src/main/partner.c
++++ b/src/main/partner.c
+@@ -1360,7 +1360,7 @@ uint8_t routine;
+ 		break;
+ 	case 13: /* MOD (partner rewind): can the save machine rewind the partner? (p254, p253; mod_qol.c) */
+ 		modPartnerLineQuery(0);
+-		SOME_SCRIPT_SYNC_BIT = 0;
++		SOME_SCRIPT_SYNC_BIT = 1; /* a question: no scene will end to set it */
+ 		break;
+ 	case 14: /* MOD (partner rewind): the rewind's evolution scene into the form before (p254 = 1 started) */
+ 		modPartnerLineQuery(1);
+@@ -1385,7 +1385,9 @@ uint8_t routine;
+ 				writePStat(PSTAT_254, 1);
+ 			}
+ 		}
+-		SOME_SCRIPT_SYNC_BIT = 0;
++		/* Nothing waits: the evolution the hours bring starts after the script, and ending with the bit at 0 it takes
++		   it for the script's own scene and leaves the tamer in its evolving state for good. */
++		SOME_SCRIPT_SYNC_BIT = 1;
+ 		break;
+ 	case 17:
+ 		/* MOD (brains lesson): the partner learns the technique brains training would teach it next (brainLessonMove).
+@@ -1393,7 +1395,7 @@ uint8_t routine;
+ 		i = brainLessonMove();
+ 		if (i != 0xff) learnMove(i);
+ 		writePStat(PSTAT_254, i);
+-		SOME_SCRIPT_SYNC_BIT = 0;
++		SOME_SCRIPT_SYNC_BIT = 1; /* as routine 16: no scene follows */
+ 		break;
+ 	default:
+ 		break;
+-- 
+2.55.0
+

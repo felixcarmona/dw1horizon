@@ -23,7 +23,7 @@
                  [19, 16], [20, 20], [21, 21]]
   },
   "texture": {"file": "build/batch4/Shurimon.TIM", "entry": 0},
-  "voice": 52,
+  "voice": 121,
   "battle_music": "normal-battle",
   "boosted_technique": "Blade Throw",
   "condition_bubble": [-19, -112, -24, 2],

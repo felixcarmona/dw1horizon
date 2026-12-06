@@ -21,7 +21,7 @@
                  [11, 11], [12, 12], [13, 1]]
   },
   "texture": {"file": "build/batch5/BomberNanimon.TIM", "entry": 0},
-  "voice": 47,
+  "voice": 128,
   "battle_music": "normal-battle",
   "boosted_technique": "Metal Sprinter",
   "condition_bubble": [5, -120, -19, 1],

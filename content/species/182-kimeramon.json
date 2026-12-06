@@ -25,7 +25,7 @@
                      [59, 48], [60, 49], [49, 48], [61, 48], [48, 47], [47, 61]]
   },
   "texture": {"file": "build/dw2/Kimeramon.TIM", "entry": 0},
-  "voice": 12,
+  "voice": 82,
   "battle_music": "normal-battle",
   "boosted_technique": "Prominence Beam",
   "condition_bubble": [-9, -24, -42, 4],

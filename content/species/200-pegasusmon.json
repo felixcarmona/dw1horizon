@@ -23,7 +23,7 @@
     "slot_aliases": [[46, 52], [47, 49], [48, 51], [50, 54], [52, 49], [53, 54], [55, 49], [57, 49], [49, 54]]
   },
   "texture": {"file": "build/batch2/Pegasusmon.TIM", "entry": 0},
-  "voice": 29,
+  "voice": 98,
   "battle_music": "normal-battle",
   "boosted_technique": "Flash Burst",
   "condition_bubble": [0, -135, -77, 3],

@@ -23,7 +23,7 @@
     "slot_aliases": [[52, 47], [46, 48], [47, 49], [48, 51], [49, 55], [51, 50], [50, 54]]
   },
   "texture": {"file": "build/record-originals/122.TIM", "entry": 0},
-  "voice": 37,
+  "voice": 75,
   "battle_music": "normal-battle",
   "boosted_technique": "Reverse Prog",
   "condition_bubble": [0, -62, 10, 1],

@@ -22,6 +22,9 @@ Usage:
   sound.py copy-effect FILE CHUNK N DST=M [...] -o OUT.VHB
                                            sound effect N of CHUNK (ESALL: a map region) copied as it is, sample and
                                            tone, into chunk DST as its effect M (the city jingle: story/core/audio.json)
+  sound.py voices VBALL.VHB [-o OUT.VHB] [--recipes FILE]
+                                           appends the recipe voices (content/sound/voices.json: new cries made from
+                                           the disc's own, tools/voices.py) to an indexed VBALL
   sound.py index FILE [-o OUT.VHB]       the chunk index of FAALL/VBALL/VLALL/ESALL; with -o writes the
                                            file in the indexed layout (index sector + packed chunks, any
                                            size and count) that the soundlimits executable reads
@@ -1553,6 +1556,7 @@ def main():
     a.add_argument('--volume', type=int)
     a = sp.add_parser('check'); a.add_argument('file')
     a = sp.add_parser('index'); a.add_argument('file'); a.add_argument('-o', '--out')
+    a = sp.add_parser('voices'); a.add_argument('file'); a.add_argument('-o', '--out'); a.add_argument('--recipes')
     a = sp.add_parser('spu-budget'); a.add_argument('--vhb-dir'); a.add_argument('--screens', default='')
     a.add_argument('--partner', type=int); a.add_argument('--maphead')
     a = sp.add_parser('add-font'); a.add_argument('midi', nargs='+'); a.add_argument('--instruments', required=True,
@@ -1589,6 +1593,13 @@ def main():
             sys.exit(0 if cmd_spu_budget(o.vhb_dir, scr, o.partner, o.maphead) else 1)
         elif o.cmd == 'index':
             cmd_index(o.file, o.out)
+        elif o.cmd == 'voices':
+            import voices
+            try:
+                for r, c in voices.build(resolve(o.file), o.out or resolve(o.file), o.recipes):
+                    print(f'voice {r["id"]} {r["name"]}: {c.vab.progs[0]["tones"]} layers, {len(c.vab.vb()):#x} bytes')
+            except (voices.VoiceError, voices.sound.SoundError) as e:
+                raise SoundError(str(e))
         elif o.cmd == 'check':
             sys.exit(0 if cmd_check(o.file) else 1)
         elif o.cmd == 'roundtrip':

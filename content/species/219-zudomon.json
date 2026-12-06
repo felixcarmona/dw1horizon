@@ -22,7 +22,7 @@
                  [19, 19], [20, 1]]
   },
   "texture": {"file": "build/batch4/Zudomon.TIM", "entry": 0},
-  "voice": 12,
+  "voice": 116,
   "battle_music": "normal-battle",
   "boosted_technique": "Sea Crush",
   "condition_bubble": [2, -24, -34, 3],

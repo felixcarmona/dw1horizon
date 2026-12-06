@@ -1013,7 +1013,7 @@ needs / hits it can take:
 | BlackWarGreymon (16500, 1100, 900) | 24 / 15 | 18 / 23 |
 | ChaosGreymon (12000, 1200, 1100) | 23 / 13 | 18 / 21 |
 | ChaosSeadramon (12000, 1100, 1200) | 25 / 15 | 21 / 23 |
-| ChaosPiedmon (12000, 1180, 1100) | 23 / 13 | 18 / 21 |
+| ChaosPiedmon (11400, 1100, 1100) | 22 / 15 | 17 / 23 |
 
 The three Chaos Generals were first set against a partner of 1500 / 15000 (21 / 24, 28 / 30 and 20 / 30 there) and
 asked a partner at the ceiling for about twice the hits it can take (31 / 12, 36 / 16 and 29 / 16). Their sheets now

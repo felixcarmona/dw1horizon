@@ -1,0 +1,635 @@
+From 37e65b4fba868ddcd51a6116e5909933f00dd75e Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 6 Dec 2026 15:27:53 +0000
+Subject: [PATCH 3/3] WALK AS ROOKIE, the change of form: the body turns into
+ the evolution's wire frame under a pillar of light, the new one comes out of
+ it with a pop of its size, rings of light and the old body's pieces
+
+---
+ include/dw/entity.h |   2 +
+ src/main/model.c    | 438 +++++++++++++++++++++++++++++---------------
+ 2 files changed, 293 insertions(+), 147 deletions(-)
+
+diff --git a/include/dw/entity.h b/include/dw/entity.h
+index 6caac855..c901c995 100644
+--- a/include/dw/entity.h
++++ b/include/dw/entity.h
+@@ -143,6 +143,8 @@ extern NPCEntity NPC_ENTITIES[8];
+  */
+ extern int16_t MOD_PARTNER_SHOWN;
+ int32_t modShownType(Entity *e);
++/* renderDigimon: the partner while its change of form plays (model.c) */
++int32_t modWalkFxModel(VECTOR *scale);
+ void modWalkReal(int32_t hold);	/* the partner's own model back (hold: until the next screen) */
+ void modWalkTick(void);		/* the world, the tamer free to walk: the Rookie, when it is due */
+ void modWalkScreen(int32_t apply);
+diff --git a/src/main/model.c b/src/main/model.c
+index 724224f1..3cc5798d 100644
+--- a/src/main/model.c
++++ b/src/main/model.c
+@@ -2933,6 +2933,10 @@ void renderDigimon(instanceId)
+ 	MATRIX rootSave;
+ 	int32_t y0 = 0x7fff;
+ 	int32_t y1 = -0x7fff;
++	int32_t wire = 0x10;
++	int32_t wireMin = 0;
++	int32_t scaled;
++	VECTOR fxScale;
+ 
+ 	if (ENTITY_TABLE[instanceId]->isOnMap != 2) {
+ 		if (ENTITY_TABLE[instanceId]->isOnMap == 0) {
+@@ -2947,12 +2951,20 @@ void renderDigimon(instanceId)
+ 	smoothCount = modSmoothDrawBegin(instanceId);
+ 	/* MOD (camera): a big partner drawn smaller on a screen it does not fit (map.c) */
+ 	fit = instanceId == 1 ? modPartnerFitScale() : 0x1000;
+-	if (fit != 0x1000) {
+-		VECTOR sv;
+-
++	fxScale.vx = fxScale.vy = fxScale.vz = fit;
++	if (instanceId == 1) { /* MOD (walk form): the change of form draws it in wire and out of size */
++		wire = modWalkFxModel(&fxScale);
++		wireMin = WIREFRAME_COLOR_MIN;
++		if (wire != 0x10) {
++			WIREFRAME_COLOR_MIN = 0xB0;
++		} else {
++			wire = PARTNER_WIREFRAME_TOTAL;
++		}
++	}
++	scaled = fxScale.vx != 0x1000 || fxScale.vy != 0x1000;
++	if (scaled) {
+ 		rootSave = pos->posMatrix.coord;
+-		sv.vx = sv.vy = sv.vz = fit;
+-		ScaleMatrix(&pos->posMatrix.coord, &sv);
++		ScaleMatrix(&pos->posMatrix.coord, &fxScale);
+ 		modFlagBones(pos, boneCount);
+ 	}
+ 	for (i = 0; i < boneCount; pos++, i++) {
+@@ -2985,8 +2997,8 @@ void renderDigimon(instanceId)
+ 			continue;
+ 		}
+ 		if (instanceId == 1) {
+-			if (PARTNER_WIREFRAME_TOTAL != 0x10) {
+-				renderWireframed(&pos->obj, PARTNER_WIREFRAME_TOTAL);
++			if (wire != 0x10) {
++				renderWireframed(&pos->obj, wire);
+ 				continue;
+ 			}
+ 			if (PARTNER_WIREFRAME_SUB[i] != 0x10) {
+@@ -3007,10 +3019,13 @@ void renderDigimon(instanceId)
+ 		GsSortObject4(&pos->obj, ACTIVE_ORDERING_TABLE, 2, getScratchAddr(0));
+ 	}
+ 	/* >=: a body drawn from one bone spreads over 0 px and must still replace what the last partner measured */
+-	if (instanceId == 1 && y1 >= y0) {
+-		modPartnerFitMeasure(y1 - y0, fit);
++	if (instanceId == 1) {
++		WIREFRAME_COLOR_MIN = wireMin;
++		if (y1 >= y0 && fxScale.vx == fit && fxScale.vy == fit) {
++			modPartnerFitMeasure(y1 - y0, fit);
++		}
+ 	}
+-	if (fit != 0x1000) { /* MOD (camera): the tick's root matrix back */
++	if (scaled) { /* MOD (camera): the tick's root matrix back */
+ 		pos = ENTITY_TABLE[instanceId]->posData;
+ 		pos->posMatrix.coord = rootSave;
+ 		modFlagBones(pos, boneCount);
+@@ -3975,29 +3990,28 @@ static int32_t walkIsShown(int32_t type)
+ }
+ 
+ /*
+- * The effect (an object while it plays, WALK_FX_ID): light gathers round the partner, at the peak the screen flashes,
+- * the old body breaks into pieces of its own mesh that fly off and fade, and a ring of light leaves the new one. A
+- * short one (a flash and the ring) marks the changes around the menus. Its time is counted in vertical blanks, so it
+- * plays the same at 20 and 60 frames a second; only the tick changes the model, the render passes only draw.
++ * The effect (an object while it plays, WALK_FX_ID), a small evolution. Before the peak the body on screen turns
++ * into the wire frame of the game's own evolution and stretches (to its own form) or is pressed down (to the Rookie)
++ * while a ring of light closes on it and a pillar of light rises; the model changes at the peak, under the light;
++ * then the new body comes out of the wire frame with a short pop of its size, the pillar thins away, a ring of light
++ * leaves along the ground and another runs over the body, and the old body's pieces (taken from its mesh) fly off
++ * turning, or fall into the Rookie. Gold to the partner's own form, blue to the Rookie. A short one (the new body out
++ * of the wire frame, a ring, sparks) marks the changes around the menus. Its time is counted in vertical blanks, so
++ * it plays the same at 20 and 60 frames a second; only the tick changes the model, the render passes only draw.
+  */
+ #define WALK_FX_ID	0x81A
+ #define WALK_FX_FULL	1	/* after a battle: the partner back to its Rookie */
+ #define WALK_FX_BATTLE	2	/* a battle about to start: the Rookie back to its own form */
+ #define WALK_FX_SHORT	3	/* the menus */
+-#define WALK_FX_PEAK	9
+-#define WALK_FX_TAIL	16
+-#define WALK_FX_SHORT_TAIL	9
+-#define WALK_FX_BATTLE_PEAK	6	/* a battle is waiting: shorter, the burst's start is seen and the battle begins */
++#define WALK_FX_PEAK	8
++#define WALK_FX_TAIL	14
++#define WALK_FX_SHORT_TAIL	8
++#define WALK_FX_BATTLE_PEAK	6	/* a battle is waiting: shorter */
+ #define WALK_FX_BATTLE_TAIL	8
+ #define WALK_FX_PEAK_OF(m)	((m) == WALK_FX_SHORT ? 0 : (m) == WALK_FX_BATTLE ? WALK_FX_BATTLE_PEAK : WALK_FX_PEAK)
+ #define WALK_FX_TAIL_OF(m)	((m) == WALK_FX_SHORT ? WALK_FX_SHORT_TAIL : (m) == WALK_FX_BATTLE ? WALK_FX_BATTLE_TAIL : WALK_FX_TAIL)
+ #define WALK_FX_CAP	75	/* a stage still not read by then: read directly */
+-#define WALK_SHARDS	24
+-typedef struct {
+-	SVECTOR c;		/* centre, world */
+-	int8_t o[3][3];		/* corners from the centre, quarter units */
+-	uint8_t spin;
+-} WalkShard;
++#define WALK_SHARDS	40
+ typedef struct {
+ 	int8_t mode;
+ 	int8_t swapped;
+@@ -4007,10 +4021,11 @@ typedef struct {
+ 	int16_t shards;
+ 	int16_t height;
+ 	int16_t gateWaits;
++	int32_t up;		/* to the partner's own form */
+ 	int32_t start;
+ 	int32_t swapAt;
+ 	SVECTOR centre;
+-	WalkShard shard[WALK_SHARDS];
++	SVECTOR shard[WALK_SHARDS];	/* a point of the old mesh, world; pad: its seed */
+ } WalkFx;
+ static WalkFx walkFx __attribute__((section(".bss.walk")));
+ static void walkApply(int32_t async);
+@@ -4026,8 +4041,6 @@ static void walkFxMeasure(void)
+ 	int32_t y;
+ 	MATRIX lw;
+ 
+-	walkFx.centre.vx = pd->location.vx;
+-	walkFx.centre.vz = pd->location.vz;
+ 	for (b = 0; b < n; b++) {
+ 		GsGetLw(&pd[b].posMatrix, &lw);
+ 		if (lw.t[1] < top) {
+@@ -4037,48 +4050,33 @@ static void walkFxMeasure(void)
+ 	y = pd->location.vy;
+ 	top = (y - top) * 5 / 4;
+ 	walkFx.height = top < 120 ? 120 : top > 900 ? 900 : top;
+-	walkFx.centre.vy = y - walkFx.height / 2;
+ }
+ 
+-/* pieces of the mesh on screen now: three neighbouring vertices of a bone's object, in the world */
++/* points of the mesh on screen now, in the world: the pieces start from them */
+ static void walkFxCapture(void)
+ {
+ 	Entity *e = &PARTNER_ENTITY.digimonEntity.entity;
+ 	PositionData *pd = e->posData;
+ 	int32_t n = DIGI_PARA(modShownType(e)).boneCount;
+ 	struct TMD_STRUCT *obj;
+-	WalkShard *s = walkFx.shard;
++	SVECTOR *s = walkFx.shard;
+ 	SVECTOR *v;
+ 	MATRIX lw;
+-	int32_t w[3][3];
+-	int32_t i;
+ 	int32_t k;
+ 	int32_t g;
+-	int32_t d;
+ 
+ 	walkFx.shards = 0;
+ 	for (g = 0; g < WALK_SHARDS * 3 && walkFx.shards < WALK_SHARDS; g++) {
+ 		obj = (struct TMD_STRUCT *)pd[g % n].obj.tmd;
+-		if (obj == NULL || (pd[g % n].obj.attribute & GsDOFF) || obj->vern < 3) {
++		if (obj == NULL || (pd[g % n].obj.attribute & GsDOFF) || obj->vern < 1) {
+ 			continue;
+ 		}
+ 		GsGetLw(pd[g % n].obj.coord2, &lw);
+-		v = (SVECTOR *)obj->vertop + (g * 37) % (obj->vern - 2);
+-		for (i = 0; i < 3; i++, v++) {
+-			for (k = 0; k < 3; k++) {
+-				w[i][k] = ((lw.m[k][0] * v->vx + lw.m[k][1] * v->vy + lw.m[k][2] * v->vz) >> 12) + lw.t[k];
+-			}
++		v = (SVECTOR *)obj->vertop + (g * 37) % obj->vern;
++		for (k = 0; k < 3; k++) {
++			(&s->vx)[k] = ((lw.m[k][0] * v->vx + lw.m[k][1] * v->vy + lw.m[k][2] * v->vz) >> 12) + lw.t[k];
+ 		}
+-		s->c.vx = (w[0][0] + w[1][0] + w[2][0]) / 3;
+-		s->c.vy = (w[0][1] + w[1][1] + w[2][1]) / 3;
+-		s->c.vz = (w[0][2] + w[1][2] + w[2][2]) / 3;
+-		for (i = 0; i < 3; i++) {
+-			for (k = 0; k < 3; k++) {
+-				d = (w[i][k] - (&s->c.vx)[k]) >> 2;
+-				s->o[i][k] = d < -127 ? -127 : d > 127 ? 127 : d;
+-			}
+-		}
+-		s->spin = g * 29;
++		s->pad = g * 29;
+ 		s++;
+ 		walkFx.shards++;
+ 	}
+@@ -4095,6 +4093,7 @@ static void walkFxSwap(void)
+ 	if (!ok && walkFx.target != PARTNER_ENTITY.digimonEntity.entity.type) {
+ 		walkWant = MOD_PARTNER_SHOWN; /* not again until the partner or the options change */
+ 	}
++	walkFxMeasure();
+ 	walkFx.swapped = 1;
+ 	walkFx.swapAt = VSync(-1);
+ }
+@@ -4130,7 +4129,59 @@ static void walkFxTick(int32_t id __attribute__((unused)))
+ 	}
+ }
+ 
+-static void walkFxColor(RGB8 *c, int32_t lum, int32_t white)
++/* how far the phase is, 0..4096: to the peak, then to the end */
++static int32_t walkFxT(void)
++{
++	int32_t d = VSync(-1) - walkFx.start;
++	int32_t n = WALK_FX_PEAK_OF(walkFx.mode);
++
++	if (walkFx.swapped) {
++		d = VSync(-1) - walkFx.swapAt;
++		n = WALK_FX_TAIL_OF(walkFx.mode);
++	}
++	return d >= n ? 4096 : d < 0 ? 0 : d * 4096 / n;
++}
++
++/*
++ * renderDigimon, the partner: the share of its faces drawn whole (16: all, as renderWireframed counts) and its size
++ * (1/4096 an axis) while the effect plays. Before the peak the body goes to wire and is stretched or pressed; after
++ * it the new one fills in and its size settles past 1.
++ */
++int32_t modWalkFxModel(VECTOR *sv)
++{
++	int32_t t;
++	int32_t w;
++	int32_t s;
++	int32_t sy;
++	int32_t a;
++	int32_t b;
++
++	if (!walkFx.mode || (!walkFx.swapped && walkFx.mode == WALK_FX_SHORT)) {
++		return 16;
++	}
++	t = walkFxT();
++	if (!walkFx.swapped) {
++		w = 16 - (t * 18 >> 12);
++		sy = 4096 + ((walkFx.up ? 560 : -1300) * t >> 12);
++		s = 4096 - ((walkFx.up ? 420 : 500) * t >> 12);
++	} else {
++		a = walkFx.up ? 3000 : 5300;
++		b = walkFx.up ? 4360 : 3880;
++		s = t < 2048 ? a + ((b - a) * t >> 11) : b + ((4096 - b) * (t - 2048) >> 11);
++		if (walkFx.mode == WALK_FX_SHORT) {
++			s = (s + 4096) >> 1;
++		}
++		sy = s;
++		w = t / 150;
++	}
++	sv->vx = sv->vx * s >> 12;
++	sv->vy = sv->vy * sy >> 12;
++	sv->vz = sv->vz * s >> 12;
++	return w < 0 ? 0 : w > 16 ? 16 : w;
++}
++
++/* the light's colour at `lum`, `white` (0..83) towards white: gold to the own form, blue to the Rookie */
++static uint32_t walkFxTint(int32_t lum, int32_t white)
+ {
+ 	int32_t g;
+ 	int32_t b;
+@@ -4138,12 +4189,12 @@ static void walkFxColor(RGB8 *c, int32_t lum, int32_t white)
+ 	lum = lum < 0 ? 0 : lum > 255 ? 255 : lum;
+ 	g = lum * (200 + white) >> 8;
+ 	b = lum * (90 + white * 2) >> 8;
+-	c->r = lum;
+-	c->g = g > 255 ? 255 : g;
+-	c->b = b > 255 ? 255 : b;
++	g = g > 255 ? 255 : g;
++	b = b > 255 ? 255 : b;
++	return walkFx.up ? lum | g << 8 | b << 16 : b | g << 8 | lum << 16;
+ }
+ 
+-static void walkFxDot(int32_t x, int32_t y, int32_t z, int32_t size, RGB8 *c)
++static void walkFxDot(int32_t x, int32_t y, int32_t z, int32_t size, uint32_t c)
+ {
+ 	SVECTOR p;
+ 
+@@ -4151,137 +4202,229 @@ static void walkFxDot(int32_t x, int32_t y, int32_t z, int32_t size, RGB8 *c)
+ 		p.vx = x;
+ 		p.vy = y;
+ 		p.vz = z;
+-		renderFXParticle(&p, size, c);
++		renderFXParticle(&p, size, (RGB8 *)&c);
+ 	}
+ }
+ 
+-static void walkFxFlash(int32_t level)
++/* light added to the picture: four corners, a colour each; z a depth as worldPosToScreenPos gives it (< 0: over all) */
++static void walkFxQuad(DVECTOR *xy, uint32_t *c, int32_t z)
+ {
+-	POLY_FT4 *prim;
++	POLY_GT4 *prim;
++	uint32_t *q;
++	int32_t i;
+ 
+-	if (level <= 0 || !modPacketFits(sizeof(POLY_FT4))) {
++	if (z < 0) {
++		z = 1;
++	} else {
++		z = (z >> 4) - 0x38;
++		if (z <= 0x20 || z >= 0x1000) {
++			return;
++		}
++	}
++	if (!modPacketFits(sizeof(POLY_GT4))) {
+ 		return;
+ 	}
+-	prim = (POLY_FT4 *)GsGetWorkBase();
+-	SetPolyFT4(prim);
++	prim = (POLY_GT4 *)GsGetWorkBase();
++	q = (uint32_t *)&prim->r0;
++	for (i = 0; i < 4; i++, q += 3) {
++		q[0] = c[i];
++		q[1] = *(uint32_t *)&xy[i];
++		q[2] = 251 | 254 << 8;
++	}
++	SetPolyGT4(prim);
+ 	SetSemiTrans(prim, 1);
+ 	prim->tpage = GetTPage(0, 1, 896, 448);
+ 	prim->clut = GetClut(256, 502);
+-	setXYWH(prim, -MOD_SCREEN_HALF, -120, MOD_SCREEN_W, 240);
+-	setUVWH(prim, 250, 509, 2, 2);
+-	setRGB0(prim, level, level, level * 7 >> 3);
+-	AddPrim(&ACTIVE_ORDERING_TABLE->org[1], prim);
++	AddPrim(ACTIVE_ORDERING_TABLE->org + z, prim);
+ 	GsSetWorkBase((PACKET *)(prim + 1));
+ }
+ 
+-/* a piece of the old body, `u` blanks after the peak: it flies from the centre, rises, turns and shrinks away */
+-static void walkFxShard(WalkShard *s, int32_t u, RGB8 *c)
++/* a ring of light lying at height y round the partner: `col` at radius r, fading to nothing w further in */
++static void walkFxRing(int32_t y, int32_t r, int32_t w, uint32_t col)
+ {
+-	POLY_FT3 *prim;
+-	DVECTOR xy[3];
+ 	SVECTOR p;
+-	int32_t cx;
+-	int32_t cy;
+-	int32_t cz;
+-	int32_t k = (WALK_FX_TAIL - u) * 4096 / WALK_FX_TAIL;
+-	int32_t a = s->spin * 16 + u * (s->spin & 1 ? 180 : -180);
+-	int32_t ca = rcos(a);
+-	int32_t sa = rsin(a);
++	DVECTOR xy[4];
++	uint32_t c[4];
+ 	int32_t i;
+-	int32_t z;
+-	int32_t ox;
+-	int32_t oz;
++	int32_t k;
++	int32_t z = 0;
++	int32_t rr;
+ 
+-	if (!modPacketFits(sizeof(POLY_FT3))) {
+-		return;
++	c[0] = c[1] = col;
++	c[2] = c[3] = 0;
++	p.vy = y;
++	for (i = 0; i <= 12; i++) {
++		xy[0] = xy[1];
++		xy[2] = xy[3];
++		for (k = 0; k < 2; k++) {
++			rr = r - k * w;
++			rr = rr < 0 ? 0 : rr;
++			p.vx = walkFx.centre.vx + (rr * rcos(i * 341) >> 12);
++			p.vz = walkFx.centre.vz + (rr * rsin(i * 341) >> 12);
++			z = worldPosToScreenPos(&p, &xy[1 + k * 2]);
++		}
++		if (i) {
++			walkFxQuad(xy, c, z);
++		}
+ 	}
+-	cx = s->c.vx + (s->c.vx - walkFx.centre.vx) * u * (40 + (s->spin & 31)) / 256;
+-	cy = s->c.vy + (s->c.vy - walkFx.centre.vy) * u * (40 + (s->spin & 31)) / 256 - u * u * walkFx.height / 400;
+-	cz = s->c.vz + (s->c.vz - walkFx.centre.vz) * u * (40 + (s->spin & 31)) / 256;
+-	for (i = 0; i < 3; i++) {
+-		ox = s->o[i][0] * 4 * k >> 12;
+-		oz = s->o[i][2] * 4 * k >> 12;
+-		p.vx = cx + ((ox * ca - oz * sa) >> 12);
+-		p.vy = cy + (s->o[i][1] * 4 * k >> 12);
+-		p.vz = cz + ((ox * sa + oz * ca) >> 12);
+-		z = worldPosToScreenPos(&p, &xy[i]);
++}
++
++/* the pillar of light from the ground at the partner, `hw` wide each side at its foot, white inside */
++static void walkFxBeam(int32_t foot, int32_t hw, int32_t lum)
++{
++	SVECTOR p;
++	DVECTOR o[2];
++	DVECTOR xy[4];
++	uint32_t c[4];
++	int32_t z;
++	int32_t k;
++	int32_t w;
++
++	p.vx = walkFx.centre.vx;
++	p.vz = walkFx.centre.vz;
++	p.vy = foot - walkFx.height * 2;
++	worldPosToScreenPos(&p, &o[1]);
++	p.vy = foot;
++	z = worldPosToScreenPos(&p, &o[0]);
++	w = hw * (o[0].vy - o[1].vy) / (walkFx.height * 2);
++	c[0] = c[2] = 0;
++	c[1] = walkFxTint(lum, 10);
++	for (k = 0; k < 4; k++) {
++		if (k == 2) {
++			w /= 3;
++			c[1] = walkFxTint(lum, 83);
++		}
++		c[3] = (c[1] >> 2) & 0x3F3F3F;
++		xy[1] = o[0];
++		xy[3] = o[1];
++		xy[0] = o[0];
++		xy[2] = o[1];
++		xy[0].vx += k & 1 ? w : -w;
++		xy[2].vx += k & 1 ? w : -w;
++		walkFxQuad(xy, c, z - walkFx.height);
+ 	}
+-	z = (z >> 4) - 0x38;
+-	if (z <= 0x20 || z >= 0x1000) {
+-		return;
++}
++
++/* the old body's pieces at t: to the own form they fly off, turning and fading; to the Rookie they fall into it */
++static void walkFxShards(int32_t t, int32_t e)
++{
++	SVECTOR *s = walkFx.shard;
++	SVECTOR p;
++	DVECTOR o[2];
++	DVECTOR xy[4];
++	uint32_t c[4];
++	int32_t h = walkFx.height;
++	int32_t i;
++	int32_t k;
++	int32_t z;
++	int32_t f;
++	int32_t a;
++	int32_t rad;
++	int32_t px;
++	int32_t lum;
++
++	if (!walkFx.up) {
++		e = t * 3 / 2;
++		e = e * e >> 12;
++		if (e >= 4096) {
++			return;
++		}
++	}
++	p = walkFx.centre;
++	worldPosToScreenPos(&p, &o[0]);
++	p.vy -= h;
++	worldPosToScreenPos(&p, &o[1]);
++	px = o[0].vy - o[1].vy; /* the body's height in pixels */
++	lum = walkFx.up ? 255 * (4096 - (t * t >> 12)) >> 12 : 150 + (105 * e >> 12);
++	c[0] = walkFxTint(lum, 83);
++	c[1] = c[2] = c[3] = walkFxTint(lum * 3 >> 2, 0);
++	for (i = 0; i < walkFx.shards; i++, s++) {
++		if (walkFx.up) {
++			f = e * (56 + (s->pad & 63)) >> 5; /* 1.75 to 3.7 times as far from the centre */
++			a = e * h >> 13;
++		} else {
++			f = -e;
++			a = 0;
++		}
++		p.vx = s->vx + ((s->vx - walkFx.centre.vx) * f >> 12) + (a * rcos(s->pad << 4) >> 11);
++		p.vy = s->vy + ((s->vy - walkFx.centre.vy) * f >> 12) - a;
++		p.vz = s->vz + ((s->vz - walkFx.centre.vz) * f >> 12) + (a * rsin(s->pad << 4) >> 11);
++		z = worldPosToScreenPos(&p, &o[0]);
++		a = (s->pad << 4) + (s->pad & 1 ? t : -t);
++		f = px * (4096 - (t >> 1)) >> 14;
++		for (k = 0; k < 3; k++) {
++			rad = 2 + (f * (3 + ((s->pad >> (k * 2)) & 3)) >> 3);
++			xy[k].vx = o[0].vx + (rad * rcos(a + k * 1365) >> 12);
++			xy[k].vy = o[0].vy + (rad * rsin(a + k * 1365) >> 12);
++		}
++		xy[3] = xy[2];
++		walkFxQuad(xy, c, z);
+ 	}
+-	prim = (POLY_FT3 *)GsGetWorkBase();
+-	SetPolyFT3(prim);
+-	SetSemiTrans(prim, 1);
+-	setRGB0(prim, c->r, c->g, c->b);
+-	prim->tpage = getTPage(0, 1, 768, 256);
+-	prim->clut = getClut(192, 489);
+-	setXY3(prim, xy[0].vx, xy[0].vy, xy[1].vx, xy[1].vy, xy[2].vx, xy[2].vy);
+-	setUV3(prim, 6, 166, 8, 166, 7, 168);
+-	AddPrim(ACTIVE_ORDERING_TABLE->org + z, prim);
+-	GsSetWorkBase((PACKET *)(prim + 1));
+ }
+ 
+ static void walkFxRender(int32_t id __attribute__((unused)))
+ {
+-	int32_t now = VSync(-1);
+-	int32_t h = walkFx.height;
+-	int32_t r = h * 3 / 4;
+-	int32_t foot = walkFx.centre.vy + h / 2;
+ 	PositionData *pd = PARTNER_ENTITY.digimonEntity.entity.posData;
++	int32_t shortFx = walkFx.mode == WALK_FX_SHORT;
++	int32_t h = walkFx.height;
++	int32_t r = h * 5 / 8;
++	int32_t t = walkFxT();
++	int32_t q = 4096 - t;
++	int32_t e = 4096 - (q * q >> 12); /* fast, then slow */
++	int32_t d = VSync(-1) - walkFx.swapAt;
++	int32_t foot;
+ 	int32_t cx;
+ 	int32_t cz;
+-	int32_t shortFx = walkFx.mode == WALK_FX_SHORT;
+-	int32_t tail = WALK_FX_TAIL_OF(walkFx.mode);
+-	int32_t peak = walkFx.mode == WALK_FX_BATTLE ? WALK_FX_BATTLE_PEAK : WALK_FX_PEAK;
+-	int32_t el;
+-	int32_t u;
+-	int32_t q;
+ 	int32_t i;
+ 	int32_t a;
+ 	int32_t rr;
+-	RGB8 c;
++	int32_t g;
++	DVECTOR xy[4];
++	uint32_t c[4];
+ 
+ 	if (pd == NULL) {
+ 		return;
+ 	}
+-	cx = pd->location.vx;
+-	cz = pd->location.vz;
++	cx = walkFx.centre.vx = pd->location.vx;
++	cz = walkFx.centre.vz = pd->location.vz;
++	foot = pd->location.vy;
++	walkFx.centre.vy = foot - h / 2;
+ 	if (!walkFx.swapped) {
+-		/* gathering: motes spiral in and up, the glow at the centre grows (and breathes while the model is read) */
+-		el = now - walkFx.start;
+-		q = el >= peak ? 4096 : el * 4096 / peak;
+-		for (i = 0; i < 12; i++) {
+-			a = i * 341 + el * 110;
+-			rr = r * (4096 - q * 5 / 8) >> 12;
+-			walkFxColor(&c, 120 + (q >> 5), i & 1 ? 40 : 0);
+-			walkFxDot(cx + (rr * rcos(a) >> 12), foot - (i * h / 12 + el * h / 10) % h, cz + (rr * rsin(a) >> 12),
+-				  h / 10 + (i % 3) * h / 40, &c);
++		if (shortFx) {
++			return;
++		}
++		/* gathering: the ring closes, the pillar rises, sparks turn in, the glow grows */
++		walkFxRing(foot, r * (9200 - (6400 * t >> 12)) >> 12, r / 2, walkFxTint(70 + (185 * t >> 12), 20));
++		walkFxBeam(foot, r * (1200 + t) >> 12, 230 * (t * t >> 12) >> 12);
++		g = t * t >> 12;
++		rr = r * (5800 - t) >> 12;
++	} else {
++		/* the peak: a pulse of light over the picture, the glow shrinks into the new body */
++		if (!shortFx && (g = 4096 - t * 6) > 0) {
++			for (i = 0; i < 4; i++) {
++				xy[i].vx = i & 1 ? MOD_SCREEN_HALF : -MOD_SCREEN_HALF;
++				xy[i].vy = i & 2 ? 120 : -120;
++				c[i] = (30 * g >> 12) * 0x010101;
++			}
++			walkFxQuad(xy, c, -1);
++		}
++		g = 4096 - t * 5;
++		rr = r * (2000 + (t * 7 >> 3)) >> 12;
++		/* a ring leaves along the ground, another runs over the body */
++		walkFxRing(foot, r * (2700 + (8600 * e >> 12)) >> 12, r * 2 / 3, walkFxTint(255 * q >> 12, 30));
++		if (!shortFx) {
++			walkFxRing(foot - (h * (walkFx.up ? e : q) >> 12), r * 7 / 8, r / 3, walkFxTint(210 * q >> 12, 60));
++			walkFxBeam(foot, r * 5 * q >> 14, 230 * (q * q >> 12) >> 12);
++			walkFxShards(t, e);
+ 		}
+-		walkFxColor(&c, 90 + (q >> 5), 50);
+-		walkFxDot(cx, walkFx.centre.vy, cz, (h * q >> 12) * (el >= peak ? 9 + (el & 3) : 10) / 8, &c);
+-		return;
+-	}
+-	u = now - walkFx.swapAt;
+-	if (u > tail) {
+-		u = tail;
+ 	}
+-	q = (tail - u) * 4096 / tail;
+-	/* the peak: a white flash, then the glow shrinks into the new body */
+-	walkFxFlash((shortFx ? 70 : 120) * (tail - u * 2 > 0 ? tail - u * 2 : 0) / tail);
+-	walkFxColor(&c, 255 * q >> 12, 60);
+-	walkFxDot(cx, walkFx.centre.vy, cz, (h * (shortFx ? 5 : 6) / 4) * q >> 12, &c);
+-	/* a ring of light leaves the body */
+-	for (i = 0; i < 12; i++) {
+-		a = i * 341 + u * 40;
+-		rr = r * (4096 + (4096 - q) * 2) >> 12;
+-		walkFxColor(&c, 220 * q >> 12, 30);
+-		walkFxDot(cx + (rr * rcos(a) >> 12), walkFx.centre.vy + h / 4, cz + (rr * rsin(a) >> 12), h / 9, &c);
++	if (g > 0) {
++		walkFxDot(cx, walkFx.centre.vy, cz, (h * 3 / 4) * g >> 12, walkFxTint(255 * g >> 12, 60));
+ 	}
+-	/* the old body, in pieces */
+-	walkFxColor(&c, 255 * q >> 12, 100 * q >> 12);
+-	for (i = 0; i < walkFx.shards; i++) {
+-		walkFxShard(&walkFx.shard[i], u, &c);
++	for (i = 0; i < 8; i++) {
++		a = i * 512 + d * 90;
++		walkFxDot(cx + (rr * rcos(a) >> 12), foot - (i * h / 8 + d * h / 7) % (h * 5 / 4), cz + (rr * rsin(a) >> 12),
++			  (h / 16 + (i % 3) * h / 32) * (walkFx.swapped ? q : 4096) >> 12, walkFxTint(230, i & 1 ? 83 : 0));
+ 	}
+ }
+ 
+@@ -4304,6 +4447,7 @@ static int32_t walkFxStart(int32_t mode, int32_t target)
+ 	walkFx.swapAt = walkFx.start;
+ 	walkFx.swapped = walkIsShown(target);
+ 	walkFx.shards = 0;
++	walkFx.up = target == PARTNER_ENTITY.digimonEntity.entity.type;
+ 	walkFxMeasure();
+ 	if (!addObject(WALK_FX_ID, 0, walkFxTick, walkFxRender)) {
+ 		walkFx.mode = 0;
+-- 
+2.55.0
+

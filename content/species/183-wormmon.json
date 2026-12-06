@@ -21,7 +21,7 @@
                  [18, 16], [19, 19], [20, 20], [21, 21], [22, 21]]
   },
   "texture": {"file": "build/batch/Wormmon.TIM", "entry": 0},
-  "voice": 28,
+  "voice": 83,
   "battle_music": "normal-battle",
   "boosted_technique": "Poison Claw",
   "condition_bubble": [-14, -16, -66, 2],

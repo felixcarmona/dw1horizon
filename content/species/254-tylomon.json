@@ -24,7 +24,7 @@
                      [53, 55], [55, 54]]
   },
   "texture": {"file": "build/batch7/Tylomon.TIM", "entry": 0},
-  "voice": 22,
+  "voice": 150,
   "battle_music": "normal-battle",
   "boosted_technique": "Aqua Jet",
   "condition_bubble": [-19, -124, -60, 11],

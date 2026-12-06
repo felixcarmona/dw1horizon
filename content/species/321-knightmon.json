@@ -24,7 +24,7 @@
                      [57, 53], [58, 53], [53, 59], [59, 60]]
   },
   "texture": {"file": "build/batch12/Knightmon.TIM", "entry": 0},
-  "voice": 36,
+  "voice": 215,
   "battle_music": "normal-battle",
   "boosted_technique": "Cross Cutter",
   "condition_bubble": [0, -106, -10, 6],

@@ -22,7 +22,7 @@
     "slot_aliases": [[46, 49], [47, 48], [48, 52], [49, 51], [51, 52], [54, 53], [53, 50], [50, 52]]
   },
   "texture": {"file": "build/batch/Hawkmon.TIM", "entry": 0},
-  "voice": 39,
+  "voice": 84,
   "battle_music": "normal-battle",
   "boosted_technique": "Sonic Jab",
   "condition_bubble": [-1, -100, -4, 2],

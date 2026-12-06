@@ -22,7 +22,7 @@
                  [19, 1], [20, 20], [21, 21], [22, 1]]
   },
   "texture": {"file": "build/batch9/Octomon.TIM", "entry": 0},
-  "voice": 31,
+  "voice": 174,
   "battle_music": "normal-battle",
   "boosted_technique": "Whirlpool",
   "condition_bubble": [-4, -70, -64, 23],

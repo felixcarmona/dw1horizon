@@ -26,7 +26,7 @@
                      [51, 52], [52, 50], [50, 62], [60, 50], [61, 53]]
   },
   "texture": {"file": "build/record-originals/126.TIM", "entry": 0},
-  "voice": 32,
+  "voice": 77,
   "battle_music": "normal-battle",
   "boosted_technique": "Stalagmite",
   "condition_bubble": [1, -159, -27, 6],

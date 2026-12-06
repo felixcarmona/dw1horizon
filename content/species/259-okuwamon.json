@@ -24,7 +24,7 @@
                      [56, 52], [52, 51], [60, 50], [61, 54], [54, 51], [51, 50], [50, 61]]
   },
   "texture": {"file": "build/batch7/Okuwamon.TIM", "entry": 0},
-  "voice": 54,
+  "voice": 155,
   "battle_music": "normal-battle",
   "boosted_technique": "Bug",
   "condition_bubble": [0, -107, -61, 3],

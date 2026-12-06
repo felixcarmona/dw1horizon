@@ -21,7 +21,7 @@
                  [11, 9], [12, 12], [13, 1]]
   },
   "texture": {"file": "build/batch3/Togemon.TIM", "entry": 0},
-  "voice": 23,
+  "voice": 105,
   "battle_music": "normal-battle",
   "boosted_technique": "Danger Sting",
   "condition_bubble": [19, -121, 24, 2],

@@ -22,7 +22,7 @@
                  [19, 1], [20, 20]]
   },
   "texture": {"file": "build/batch8/DarkTyrannomon.TIM", "entry": 0},
-  "voice": 8,
+  "voice": 161,
   "battle_music": "normal-battle",
   "boosted_technique": "Red Inferno",
   "condition_bubble": [1, -113, -3, 20],

@@ -22,7 +22,7 @@
                      [46, 56]]
   },
   "texture": {"file": "build/batch6/Sorcerimon.TIM", "entry": 0},
-  "voice": 6,
+  "voice": 138,
   "battle_music": "normal-battle",
   "boosted_technique": "Winter Blast",
   "condition_bubble": [3, -87, 109, 11],

@@ -59,6 +59,9 @@ def resize_with_pace(data, skeleton, sid, factor):
     model = mmd.MMD.parse(resize(data, nb, factor), nb)
     model.type = sid
     for slot in (2, 3, 4):
+        if slot >= len(model.anims.table) or model.anims.table[slot] is None:
+            # a disc model whose field cycles live in another file (techniques, shared clips)
+            raise ValueError('paced resizing requires a complete repeating field cycle in the model')
         frames, loop, events = animsheet.slot_frames(model, nb, slot)
         if loop != 0:
             raise ValueError('paced resizing requires a complete repeating field cycle')

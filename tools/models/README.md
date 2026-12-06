@@ -293,6 +293,11 @@ See [motion](../../docs/reference/motion.md#metalgreymon-vaccine-donor-provenanc
 for palette selections, technique routing and storage. Run
 `PYTHONPATH=tools python3 -W ignore -m unittest tools.test_native_metalgreymon`.
 
+`saberleomon_graft.py` is an experiment, not yet wired to any species: Garurumon's (22) body, bones and clips in gold with
+SaberLeomon's (258) head (the throat strip under its jaw dressed as the chin, `close_chin`) and a crossed tail tuft, one
+texture (SaberLeomon's head texels packed into texels Garurumon's kept faces leave free). `saberleomon_graft.py make OUT --build BUILD` writes the model, texture and skeleton and a small
+preview build for `preview.py`; `SABERLEOMON_GRAFT_BUILD=BUILD python3 -m unittest tools.test_saberleomon_graft`.
+
 Species 470-477 are the hand-made babies (`babies/`): a DW1 donor baby's rig and
 animations with our mesh and texture, replayed from plain deltas
 (`content/modeldelta/babies.json`); `babies/authoring/` holds the drawing scripts. Nyokimon's face is painted as

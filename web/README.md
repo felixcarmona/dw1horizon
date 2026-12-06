@@ -72,7 +72,12 @@ The project's site: a static page with no backend. The patcher runs in the visit
 - Box art is not stored here: the browser fetches it from libretro-thumbnails (`BOXART` in `js/app.js`), with `media/disc.svg` as the fallback.
 - `media/psx.webp`: the console photo, Evan-Amos, public domain (Wikimedia Commons, PSX-Console-wController.png).
   See the [publication media inventory](../docs/release/media.md) before supplying media.
-- The Discord and GitHub links: `LINKS` at the top of `js/app.js`.
+- The Discord and GitHub links: `LINKS` at the top of `js/app.js`. The Discord button takes its invite from
+  `https://online.dw1horizon.com/discord.json` when the page opens: the project's server keeps that invite alive and
+  replaces it by itself (`server/discord-invite`), so a dead invite needs no deployment. `LINKS.discord` is the
+  button's own invite when that server does not answer, and must be a permanent one (never expires, no use limit).
+  `node web/test/links.mjs` checks both before every deployment, and the Links workflow checks the served page every
+  day. The address to share anywhere else is `https://online.dw1horizon.com/discord`.
 - "Build my disc" builds the everything disc from the player's four discs, all required: Digimon World (any of the
   release's seven bases: USA, Europe, France, Germany, Spain, Italy, Japan Rev 1; the redump dump) and the three games
   the imported species come from (Digimon Digital Card Battle, Digimon World 2, Digimon World 3 / 2003: any release

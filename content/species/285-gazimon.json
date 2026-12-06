@@ -22,7 +22,7 @@
     "slot_aliases": [[46, 49], [47, 51], [48, 51], [50, 49], [52, 51], [53, 49], [54, 49], [49, 51]]
   },
   "texture": {"file": "build/batch9/Gazimon.TIM", "entry": 0},
-  "voice": 16,
+  "voice": 181,
   "battle_music": "normal-battle",
   "boosted_technique": "Poison Claw",
   "condition_bubble": [0, -47, -2, 4],

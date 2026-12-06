@@ -24,7 +24,7 @@
                      [57, 49], [59, 50], [50, 49]]
   },
   "texture": {"file": "build/batch7/Triceramon.TIM", "entry": 0},
-  "voice": 41,
+  "voice": 153,
   "battle_music": "normal-battle",
   "boosted_technique": "Landslide",
   "condition_bubble": [-17, -40, -91, 4],

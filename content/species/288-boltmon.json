@@ -21,7 +21,7 @@
                  [11, 11], [12, 1], [13, 13], [14, 14], [15, 1]]
   },
   "texture": {"file": "build/batch9/Boltmon.TIM", "entry": 0},
-  "voice": 42,
+  "voice": 184,
   "battle_music": "normal-battle",
   "boosted_technique": "Giant Cleave",
   "condition_bubble": [-41, -73, 48, 16],

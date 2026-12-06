@@ -23,7 +23,7 @@
                      [58, 55], [55, 54], [54, 58]]
   },
   "texture": {"file": "build/batch4/Ikkakumon.TIM", "entry": 0},
-  "voice": 31,
+  "voice": 115,
   "battle_music": "normal-battle",
   "boosted_technique": "Whirlpool",
   "condition_bubble": [-5, -86, -97, 3],
