@@ -484,7 +484,7 @@ def check(row, rules):
         assert lines['mp'] - lines['command'] == 2, row                    # the command learned
         assert lines['evolve'] >= 2 * row['expected'] + 4, row
     assert row['released'] in ('0,0', '0,0.0'), row
-    assert row['freeze_ticks'] >= 32 - 2, row
+    assert row['freeze_ticks'] >= 35 - 2, row
 
 
 def main():

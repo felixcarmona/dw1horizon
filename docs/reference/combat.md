@@ -693,9 +693,10 @@ JSON has none). The state is `BTL_WE`, also in the overlay: the main executable 
 - **The freeze** (`weStart`): `NO_AI_FLAG = 1` with `FINISHING_ENTITY` set to the tamer, who is no
   fighter, so everyone stands as during a finisher and nobody's queued move starts; the enemy gets the
   finisher aura (`BTL_addFinisherAura`), the purple buff rings (`BTL_addBuffRingsEffect(0)`) and the
-  buff techniques' sound (bank 8, sound 11). It lasts 32 ticks (1.6 s): 14 ticks of glow, then a white
-  flash (`fadeToWhite(4)`); at its peak the aura goes, the change happens under the white, with the
-  sound again, and the white clears (`fadeFromWhite(8)`) on the new form. The
+  buff techniques' sound (bank 8, sound 11). It lasts 35 ticks (1.75 s): 14 ticks of glow, then a white
+  flash (`fadeToWhite(4)`); 8 ticks later, the white held, the aura goes, the change happens under the
+  white, with the sound again, and the white clears (`fadeFromWhite(10)`) on the new form: about a
+  second of white in all. The
   freeze is let go only if `FINISHING_ENTITY` is still the tamer (a revive can have cleared it), and
   at the end of the loop whatever happened.
 - **The change** (`weEvolve`, at the flash's peak, with nothing left to read): the entity gets new position and momentum data (`initializeDigimonObject`, its

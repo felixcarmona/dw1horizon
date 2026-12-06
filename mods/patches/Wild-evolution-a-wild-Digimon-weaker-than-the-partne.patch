@@ -78,7 +78,7 @@ index 1578a11d..fd138b96 100644
  {
  	strcat(BTL_END_BOX_TEXTBUFFER, BTL_STR_YELLOW);
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
-index 10dc0b27..d17e9b4e 100644
+index 10dc0b27..47f0cbb1 100644
 --- a/src/btl/battle_main.c
 +++ b/src/btl/battle_main.c
 @@ -33,6 +33,9 @@ static int32_t BTL_FLOOR_PCT __attribute__((section(".bss.hard_zero")));
@@ -143,9 +143,9 @@ index 10dc0b27..d17e9b4e 100644
 +#define WE_ROLLED	1 /* BTL_WE.enemy[i]: its roll is done */
 +#define WE_EVOLVED	2 /* it evolved: bits and the end box */
 +#define WE_PENDING	4 /* its evolution waits for a calm tick */
-+#define WE_TICKS	32 /* the freeze, in battle ticks (20 a second) */
++#define WE_TICKS	35 /* the freeze, in battle ticks (20 a second) */
 +#define WE_FLASH	(WE_TICKS - 14) /* the tick left when the white flash starts: the aura and the rings glow before it */
-+#define WE_PEAK		(WE_FLASH - 5) /* the tick left when the flash is whitest (fadeToWhite(4)): the change, under the white */
++#define WE_PEAK		(WE_FLASH - 8) /* the tick left when the white has held a moment (fadeToWhite(4) is whitest after 5): the change, under the white */
 +
 +struct {
 +	int8_t on; /* this battle is one where wild Digimon can evolve */
@@ -629,7 +629,7 @@ index 10dc0b27..d17e9b4e 100644
 +			weEvolve(i, BTL_WE.target);
 +			BTL_WE.enemy[i] |= WE_EVOLVED;
 +			playSound(8, 11);
-+			if (BTL_WE.flash && FADE_MODE == 1) fadeFromWhite(8);
++			if (BTL_WE.flash && FADE_MODE == 1) fadeFromWhite(10);
 +			BTL_WE.flash = 0;
 +		}
 +		if (BTL_WE.timer <= 0) weRelease();
