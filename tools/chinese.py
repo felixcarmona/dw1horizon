@@ -38,6 +38,11 @@ TOKENS = re.compile(r'\{[^{}]+\}|#[A-Z]\d*|%[-+0-9.]*[a-zA-Z]|[A-Za-z0-9]+(?:[._
 SOURCE_SHA256 = 'bdb520006cddacccc1d3f780d5fab79007a4d6d1f3559d04665e652af4cdf50f'
 UI_SOURCE_SHA256 = '31f654b8348f0d531d0aafe37364edd708eee7e4c6388ec700f77b5f6bf1b43c'
 VARIANTS[LANGUAGE].update(source_sha256=SOURCE_SHA256, ui_source_sha256=UI_SOURCE_SHA256)
+# Traditional Chinese (Hong Kong): Fusion Pixel's zh_hk BDFs, same release; text from tools/chinese_convert.py.
+VARIANTS['zh-hant'] = {'font': Path('tools/font/chinese-hant.json'), 'ui_font': Path('tools/font/chinese-hant-ui.json'),
+                       'codes': Path('tools/font/chinese-hant-codes.json'), 'label': 'Traditional Chinese',
+                       'source_sha256': '8559e1c773994f5908164dc83a50c47dd28716b57ed6dc0c9de264c961118e6b',
+                       'ui_source_sha256': '58082137deb22e41c0c47f2bcc0f61a16f71c403b205e22b4d6afeddece86bf0'}
 
 
 def variant(language=LANGUAGE):
@@ -98,8 +103,11 @@ def used_repertoire(root=ROOT, language=LANGUAGE):
     for group in ('species', 'items', 'techniques'):
         text += ''.join(row['zh'] for row in glossary.get(group, {}).values())
     text += ''.join(glossary.get('provisional', {}).values())
-    from tools.localize.chinese_catalog import texts
-    text += ''.join(texts())
+    if language == LANGUAGE:
+        from tools.localize.chinese_catalog import texts
+        text += ''.join(texts())
+    else:  # converted baked-label wording, committed beside the bank
+        text += ''.join(read_json(root / 'text' / language / 'catalog.json')['texts'])
     # Button glyphs are handled by the game's established button codes.
     return sorted(set(unicodedata.normalize('NFC', text + PUNCTUATION)) - set(ASCII + '\n\r\t○□△×'))
 

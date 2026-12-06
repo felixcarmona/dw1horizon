@@ -1,0 +1,29 @@
+{
+  "_about": "Authored Simplified Chinese translations; reviewed against the English story sources.",
+  "_where": {
+    "starter.dbd06646": "kunemons_bed.py:21 asks: iceleomon (IceLeomon) says, page 1 of 2",
+    "starter.86ff3291": "kunemons_bed.py:22 asks: iceleomon (IceLeomon) says, page 2 of 2",
+    "starter.0b3d7158": "kunemons_bed.py:23 asks: option yes of the tamer's menu",
+    "starter.e4571490": "kunemons_bed.py:23 asks: option no of the tamer's menu",
+    "starter.1666fe2e": "kunemons_bed.py:24 asks: iceleomon (IceLeomon) says",
+    "starter.50aac8a2": "kunemons_bed.py:27 asks: iceleomon (IceLeomon) says",
+    "starter.047b2421": "kunemons_bed.py:31 waits: iceleomon (IceLeomon) says",
+    "starter.de56502c": "kunemons_bed.py:35 finds_the_medal: the narrator says",
+    "starter.5b5de3e9": "kunemons_bed.py:40 joins: iceleomon (IceLeomon) says, page 1 of 2",
+    "starter.5af8aa15": "kunemons_bed.py:40 joins: iceleomon (IceLeomon) says, page 2 of 2",
+    "starter.f7014153": "kunemons_bed.py:42 joins: the narrator says",
+    "starter.bdb93f26": "kunemons_bed.py:45 joins: ? says"
+  },
+  "starter.dbd06646": "我從雪地下來，想在暖和的草地歇歇，沒想到勳章不見了。",
+  "starter.86ff3291": "它往西邊滾，滾到那塊圓石頭附近了。能幫我找找嗎？",
+  "starter.0b3d7158": "我去找",
+  "starter.e4571490": "現在不了",
+  "starter.1666fe2e": "謝謝。踩上那塊石頭，就能看見。",
+  "starter.50aac8a2": "那我就在這裏等吧。至少，這兒很暖和。",
+  "starter.047b2421": "就在這片空地最西邊，那塊圓石頭旁。拜託你去看看。",
+  "starter.de56502c": "圓石頭旁有什麼東西在發光。是白獅的勳章！",
+  "starter.5b5de3e9": "我的勳章！馴獸師，你遵守了承諾。",
+  "starter.5af8aa15": "有你這樣朋友的城市，一定也很温暖。我會去看看。",
+  "starter.f7014153": "得到了500比特。",
+  "starter.bdb93f26": "白獅加入了檔案城！"
+}

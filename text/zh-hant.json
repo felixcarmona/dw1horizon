@@ -1,0 +1,188 @@
+{
+  "qol.sukamon_joined": "大便獸加入了檔案城！",
+  "qol.megadramon_joined": "百萬龍獸加入了檔案城！",
+  "qol.nanimon_joined": "什麼獸加入了檔案城！",
+  "qol.myotismon_joined": "吸血魔獸加入了檔案城！",
+  "qol.skullgreymon_joined": "喪屍暴龍獸加入了檔案城！",
+  "qol.training_x5": "普通訓練x5",
+  "rite.menu": "重生",
+  "rite.decline": "嗯嗯……還不行，孩子。這台機器只對已經長大的數碼暴龍有用。等你的夥伴更強大了再來吧。",
+  "rite.explain": "嗯嗯……記錄你夥伴的這台機器，還能做一件事。它能讓數碼暴龍出於自己的意願重生。這不是終點，孩子：它會留住學到的一切，然後以最初的模樣重新開始。",
+  "rite.yes": "讓它重生",
+  "rite.no": "還不行",
+  "rite.happy": "{color 10}{partner}{color 1}看着你，毫不害怕地點了點頭。",
+  "rite.unhappy": "{color 10}{partner}{color 1}別過臉去片刻，然後點了點頭。",
+  "rite.sure": "機器一旦啓動，就沒有回頭路了。你確定嗎，孩子？",
+  "rite.sure_yes": "我確定",
+  "rite.farewell_champion": "它長得很好，孩子。下一次，它會走得更遠。",
+  "rite.farewell_ultimate": "能走到這一步的很少。這座島會記住它。",
+  "rite.farewell_mega": "呵呵……八十年來，那種形態我只見過幾次。現在安心歇息吧，偉大的傢伙。",
+  "rite.city": "全城都已經知道了。有人在門口放了花，廣場也安靜了下來。",
+  "ngplus.menu": "新遊戲+",
+  "ngplus.explain": "呵呵……孩子，你拯救了這座島，所以這台機器還能再做一件事。它能把你送回你到來的那一天。島會忘記一切：城市、你的數碼獸、背包和比特都重新開始。你知道的會留下：進化表、獎章和獎盃、卡片、招式，還有你的馴獸師等級。而且在新的旅程中，它還能讓你的數碼暴龍變回進化前的樣子。",
+  "ngplus.yes": "重新開始",
+  "ngplus.no": "還不要",
+  "ngplus.sure": "存在記憶卡里的進度會保留到你下次存檔。但這些日子會消失，孩子。你確定嗎？",
+  "ngplus.sure_yes": "我確定",
+  "ngplus.go": "那就閉上眼睛吧。在新的旅程中，如果想讓你的數碼暴龍變回進化前的樣子，就回到這台機器來。我們會再見面……第一次見面。",
+  "ngplus.hint": "公公獸之家傳來聲音：“呵呵！幹得好，孩子！來用我的機器吧。它現在能做新的事情了。”",
+  "ngplus.intro_1": "呵呵！你來了，孩子。島嶼安全了，這台機器現在不只能存檔。用新遊戲+，它能把你送回你到來的那一天，你學到的都會留下。",
+  "ngplus.intro_2": "而且在新的旅程中，它還能讓你的數碼暴龍變回進化前的樣子。準備好了就選新遊戲+吧。",
+  "rewind.partner": "夥伴",
+  "rewind.menu": "退化",
+  "rewind.forgotten": "嗯……這台機器不記得你的數碼暴龍之前是什麼。它只能讓它回到機器親眼見過的樣子。",
+  "rewind.none_left": "嗯嗯……這顆蛋已經回退了機器允許的全部次數。你每開始一段新的旅程，蛋就能多回退一次。",
+  "rewind.how_1": "呵呵……孩子，好好聽着。這台機器能讓你的數碼暴龍變回上一次進化前的樣子。",
+  "rewind.how_2": "它會回到第一次變成那個樣子那天的狀態：同樣的力量、同樣的剩餘壽命、同樣的年齡和體重。那天之後練出的一切都會失去。",
+  "rewind.how_3": "學會的招式會保留。照顧失誤和戰鬥次數歸零。然後你可以重新培養它，讓它進化成別的樣子。",
+  "rewind.how_4": "每次退回一個樣子，這個蛋有過的樣子都能一個一個退回。每個蛋能退回的次數，等於你開始過的新旅程次數。",
+  "rewind.explain": "呵呵……你的數碼暴龍會變回之前的樣子，就像它第一次變成那個樣子那天一樣。",
+  "rewind.left_1": "這顆蛋還能回退1次。",
+  "rewind.left_2": "這顆蛋還能回退2次。",
+  "rewind.left_3": "這顆蛋還能回退3次。",
+  "rewind.left_4": "這顆蛋還能回退4次。",
+  "rewind.left_5": "這顆蛋還能回退5次。",
+  "rewind.left_many": "這顆蛋還能回退很多次。",
+  "rewind.yes": "回退",
+  "rewind.no": "還不要",
+  "rewind.sure": "它現在的樣子會消失，在這個樣子下得到的一切也會消失。你確定嗎，孩子？",
+  "rewind.sure_yes": "我確定",
+  "rewind.go": "那麼，讓機器回憶起來吧……",
+  "qol.mansion_key_used_up": "宅邸裏的門都打開了。已經不需要{color 6}宅邸鑰匙{color 1}了。",
+  "name.ask_partner": [
+    "{color 7}公公獸{color 1}",
+    "要給你的數碼暴龍取個名字嗎？"
+  ],
+  "name.confirm_partner": [
+    "{color 7}公公獸{color 1}",
+    "嗯，就這樣定下來，如何？"
+  ],
+  "name.ask_partner_choice": [
+    "{color 6}{player}{color 1}",
+    "要",
+    "不要"
+  ],
+  "name.quiz.intro": [
+    "{color 7}公公獸{color 1}",
+    "一共只有7個問題。",
+    "答完，老夫就知道",
+    "哪隻數碼暴龍適合你啦。"
+  ],
+  "name.quiz.q1.number": [
+    "{color 7}公公獸{color 1}",
+    "第1問，共7問。"
+  ],
+  "name.quiz.q1.question": [
+    "{color 7}公公獸{color 1}",
+    "你有數碼暴龍嗎？"
+  ],
+  "name.quiz.q1.answers": [
+    "{color 6}{player}{color 1}",
+    "有",
+    "沒有",
+    "以前有過"
+  ],
+  "name.quiz.q2.number": [
+    "{color 7}公公獸{color 1}",
+    "第2問，共7問。"
+  ],
+  "name.quiz.q2.question": [
+    "{color 7}公公獸{color 1}",
+    "一天裏，你最喜歡什麼時候？"
+  ],
+  "name.quiz.q2.answers": [
+    "{color 6}{player}{color 1}",
+    "白天",
+    "黃昏",
+    "夜晚"
+  ],
+  "name.quiz.q3.number": [
+    "{color 7}公公獸{color 1}",
+    "第3問，共7問。"
+  ],
+  "name.quiz.q3.question": [
+    "{color 7}公公獸{color 1}",
+    "你的朋友多嗎？"
+  ],
+  "name.quiz.q3.answers": [
+    "{color 6}{player}{color 1}",
+    "很多",
+    "有幾個知心朋友",
+    "我喜歡獨來獨往"
+  ],
+  "name.quiz.q4.number": [
+    "{color 7}公公獸{color 1}",
+    "第4問，共7問。"
+  ],
+  "name.quiz.q4.question": [
+    "{color 7}公公獸{color 1}",
+    "你會選哪裏露營？"
+  ],
+  "name.quiz.q4.answers": [
+    "{color 6}{player}{color 1}",
+    "火山",
+    "海邊",
+    "森林"
+  ],
+  "name.quiz.q5.number": [
+    "{color 7}公公獸{color 1}",
+    "第5問，共7問。"
+  ],
+  "name.quiz.q5.question": [
+    "{color 7}公公獸{color 1}",
+    "一隻巨大的數碼暴龍擋住了路……"
+  ],
+  "name.quiz.q5.answers": [
+    "{color 6}{player}{color 1}",
+    "正面迎上去",
+    "從它上面越過去",
+    "等一等"
+  ],
+  "name.quiz.q6.number": [
+    "{color 7}公公獸{color 1}",
+    "第6問，共7問。"
+  ],
+  "name.quiz.q6.question": [
+    "{color 7}公公獸{color 1}",
+    "去島上，你會帶什麼？"
+  ],
+  "name.quiz.q6.answers": [
+    "{color 6}{player}{color 1}",
+    "一把劍",
+    "一張地圖",
+    "一些種子"
+  ],
+  "name.quiz.q7.number": [
+    "{color 7}公公獸{color 1}",
+    "最後一問啦。"
+  ],
+  "name.quiz.q7.question": [
+    "{color 7}公公獸{color 1}",
+    "你最看重搭檔的什麼品質？"
+  ],
+  "name.quiz.q7.answers": [
+    "{color 6}{player}{color 1}",
+    "勇氣",
+    "機智",
+    "自由"
+  ],
+  "name.quiz.result": [
+    "{color 7}公公獸{color 1}",
+    "嗯，老夫明白啦。",
+    "你的搭檔正等着你呢。"
+  ],
+  "name.look.ask": [
+    "{color 7}公公獸{color 1}",
+    "在問名字之前，告訴我：",
+    "你是少年還是少女？"
+  ],
+  "name.look.answers": [
+    "{color 6}{player}{color 1}",
+    "少年",
+    "少女"
+  ],
+  "name.look.how": [
+    "{color 7}公公獸{color 1}",
+    "你長什麼樣子呢？"
+  ]
+}

@@ -126,6 +126,17 @@ component notices for Miseki Bitmap, Boutique Bitmap 7x7 and Misaki are retained
 under `upstream/`; Misaki permits use, modification and redistribution. Dialogue
 continues to use the full 12px font. Both subsets are generated offline.
 
+### Traditional Chinese (Hong Kong) bitmap fonts
+
+`tools/font/chinese-hant.json` (**Horizon Traditional Chinese subset**) and
+`tools/font/chinese-hant-ui.json` (**Horizon Traditional Chinese compact subset**) are
+derived the same way from the 12px and 8px `zh_hk` BDFs of the same Fusion Pixel
+release, 2026.10.25 (checksums in `tools/font/chinese-license/source-hant.json` and
+`ui-source-hant.json`). They carry the same SIL OFL 1.1 terms and the same retained
+notices as the Simplified subsets above. The Traditional text is converted from the
+Simplified text with OpenCC (Apache-2.0), used only as an authoring tool by
+`tools/chinese_convert.py`; no OpenCC code or data is shipped.
+
 ## Bundled source-game readers
 
 `tools/derive/importers/vendor/{dcb,dw2,dw3}` contains our readers from the

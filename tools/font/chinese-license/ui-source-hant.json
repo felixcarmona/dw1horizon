@@ -1,0 +1,8 @@
+{
+  "source": "https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.10.25",
+  "font": "fusion-pixel-8px-monospaced-zh_hk.bdf",
+  "sha256": "58082137deb22e41c0c47f2bcc0f61a16f71c403b205e22b4d6afeddece86bf0",
+  "archive_sha256": "9bf82cfe4c73accca0a894b28e55b1bdbd2f98ee9e9045d5b6549a632df7f264",
+  "renamed_subset": "Horizon Traditional Chinese compact subset",
+  "license": "SIL-OFL-1.1; additional notices in upstream/misaki/misaki.txt"
+}
