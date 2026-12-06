@@ -64,7 +64,7 @@ matches the offline preview of `tools/fontgen.py` pixel for pixel.
 
 | FONT | Glyphs | Placement |
 |---|---|---|
-| `b` (default) | ours, drawn in the game's style (`tools/font/b.txt` -> `src/main/font_b.h`), **and** the US font: OPTIONS' FONT chooses at run time, NEW / CLASSIC / ORIGINAL (patches 0175, 0177, `docs/mods/options.md` "FONT") | font b to the pixel; CLASSIC the US letters to the pixel; ORIGINAL as `original` |
+| `b` (default) | ours, drawn in the game's style (`tools/font/b.txt` -> `src/main/font_b.h`), **and** the US font: OPTIONS' FONT chooses at run time, NEW / CLASSIC (patches 0175, 0177; ORIGINAL was removed later, `docs/mods/options.md` "FONT") | font b to the pixel; CLASSIC the US letters to the pixel |
 | `original` | the US font only (`GLYPH_DATA`, `font_extra.h`) | the original code: 12-px cells on the 4-px grid. Up to 0174 the executable was byte for byte the one without patches 0097 and 0099-0105 (checked on the series up to 0106; 0107 and 0108 then change it on purpose: the gym's box, the calendar's spaces) |
 
 `FONT=a` (the US letters placed to the pixel, a test font) was left out by 0175.

@@ -1,0 +1,130 @@
+From 218c308dacf915062d7ffbe0e11cd4a0e7ed133d Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 6 Dec 2026 10:21:30 +0000
+Subject: [PATCH] FONT in OPTIONS has two values, NEW and CLASSIC: the ORIGINAL
+ font is no longer offered
+
+The OPTIONS row cycles NEW and CLASSIC (Chinese still only NEW). A save whose font byte is 0, the removed ORIGINAL's, loads as
+CLASSIC, the closest font; the byte is written as 1 (NEW) or 2 (CLASSIC) only. FONT_PROPORTIONAL is always true in a build
+that has the font switch, so the original code's cell paths are never taken at run time.
+---
+ include/dw/mod_font.h |  9 ++++-----
+ src/main/font.c       |  2 +-
+ src/main/main_menu.c  | 17 +++++++++--------
+ 3 files changed, 14 insertions(+), 14 deletions(-)
+
+diff --git a/include/dw/mod_font.h b/include/dw/mod_font.h
+index ce851b7..f76f657 100644
+--- a/include/dw/mod_font.h
++++ b/include/dw/mod_font.h
+@@ -4,9 +4,9 @@
+ /*
+  * MOD (font): the build's font (Makefile `FONT=original|b`, generated font_sel.h; docs/mods/font.md "Fonts").
+  * FONT_SWITCH: a FONT=b build carries both fonts, and the title menu's OPTIONS (FONT) chooses at run time: NEW (font
+- * b), CLASSIC (the original letters placed to the pixel, evenly spaced) or ORIGINAL (the original code). FONT_PROPORTIONAL
+- * is then true for NEW and CLASSIC: glyphs placed to the pixel (font.c drawGlyph), their width their advance in pixels;
+- * otherwise (ORIGINAL, or a FONT=original build) the original code: a 12-pixel cell on the 4-pixel grid of the text
++ * b) or CLASSIC (the original letters placed to the pixel, evenly spaced). FONT_PROPORTIONAL is then always
++ * true: glyphs placed to the pixel (font.c drawGlyph), their width their advance in pixels; in a FONT=original build
++ * it is false and the original code runs: a 12-pixel cell on the 4-pixel grid of the text
+  * area.
+  */
+ #include <font_sel.h>
+@@ -16,10 +16,9 @@
+ #if defined(FONT_B) && VERSION_IS(US)
+ #define FONT_SWITCH 1
+ #define MOD_FONT_NEW		0 /* font b */
+-#define MOD_FONT_ORIGINAL	1 /* the original font, as the original draws it */
+ #define MOD_FONT_CLASSIC	2 /* the original letters placed to the pixel */
+ extern int8_t MOD_FONT; /* OPTIONS' FONT (font.c) */
+-#define FONT_PROPORTIONAL (MOD_FONT != MOD_FONT_ORIGINAL)
++#define FONT_PROPORTIONAL 1
+ /* the font changes (OPTIONS, a loaded save): the text from now on is drawn in it, and the script text is read from the
+  * files paged for it (script_interp.c modFontScriptsChanged; CLASSIC reads the original font's, which it draws narrower) */
+ void modSetFont(int32_t font);
+diff --git a/src/main/font.c b/src/main/font.c
+index e21bc5c..e90d6af 100644
+--- a/src/main/font.c
++++ b/src/main/font.c
+@@ -1890,7 +1890,7 @@ void modSetFont(int32_t font)
+     if (MOD_LANG == MOD_LANG_ZH) font = MOD_FONT_NEW;
+ 	int32_t files;
+ 
+-	if (font != MOD_FONT_ORIGINAL && font != MOD_FONT_CLASSIC) {
++	if (font != MOD_FONT_CLASSIC) {
+ 		font = MOD_FONT_NEW;
+ 	}
+ 	if (font == MOD_FONT) {
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index 04b52ee..63532dd 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -4847,7 +4847,7 @@ static void modOptionBytes(uint8_t *d)
+ 	d[2] = 0xA0 + MOD_OPT_FPS; /* Distinguish new choices from every legacy save. */
+ 	d[3] = 1; /* Reserved care-HUD byte: always enabled, including for older readers. */
+ #if FONT_SWITCH
+-	d[4] = MOD_FONT == MOD_FONT_NEW ? 1 : MOD_FONT == MOD_FONT_CLASSIC ? 2 : 0; /* FONT */
++	d[4] = MOD_FONT == MOD_FONT_CLASSIC ? 2 : 1; /* FONT */
+ #else
+ 	d[4] = 0;
+ #endif
+@@ -4881,7 +4881,8 @@ static void modApplyOptions(const uint8_t *d, int32_t len)
+     /* Bytes 1, 3 and 13 remain reserved. */
+ #if FONT_SWITCH
+ 	if (len >= 5) {
+-		modSetFont(d[4] == 0 ? MOD_FONT_ORIGINAL : d[4] == 2 ? MOD_FONT_CLASSIC : MOD_FONT_NEW);
++		/* 1 NEW; 2 CLASSIC, and 0, the removed ORIGINAL font's byte in older saves, also CLASSIC (its closest) */
++		modSetFont(d[4] == 1 ? MOD_FONT_NEW : MOD_FONT_CLASSIC);
+ 	}
+ #endif
+ 	if (len >= 6) {
+@@ -6264,7 +6265,7 @@ static char *MOD_OPT_TEXT[MOD_OPT_ROWS][4] = {
+ 	{ MOD_OPT_STR_STRENGTH, MOD_OPT_STR_OFF, MOD_OPT_STR_ON }, /* MOD (danger mark) */
+     { MOD_OPT_STR_FPS, MOD_OPT_STR_AUTO, MOD_OPT_STR_60, MOD_OPT_STR_20 },
+ #if FONT_SWITCH
+-	{ MOD_OPT_STR_FONT, MOD_OPT_STR_NEW, MOD_OPT_STR_CLASSIC, MOD_OPT_STR_ORIGINAL },
++	{ MOD_OPT_STR_FONT, MOD_OPT_STR_NEW, MOD_OPT_STR_CLASSIC },
+ #endif
+ 	{ MOD_OPT_STR_LANG }, /* MOD (language) */
+ 	{ MOD_OPT_STR_SIGNS, MOD_OPT_STR_ORIGINAL, MOD_OPT_STR_TRANSLATED },
+@@ -6272,7 +6273,7 @@ static char *MOD_OPT_TEXT[MOD_OPT_ROWS][4] = {
+ };
+ /* the text area place of each value, its row + 0x100 in the right half: a value two rows share (OFF, ON, ORIGINAL) is
+  * drawn once (drawOptionsText) */
+-/* FONT's third value uses language slot 0; HARD uses language slot 1.
++/* HARD uses language slot 1 (FONT, with two values, needs none).
+  * Language values have separate shared storage, so neither adds resident arrays. */
+ typedef char mod_options_hard_slot[(MOD_OPT_ROW_LANG > MOD_OPT_ROW_DIFF) ? 1 : -1];
+ #if FONT_SWITCH
+@@ -6329,7 +6330,7 @@ static int32_t modOptionCount(int32_t row)
+     if (row == MOD_OPT_ROW_DIFF || row == MOD_OPT_ROW_FPS) return 3;
+     if (row == MOD_OPT_ROW_LANG) return modLanguageCount();
+ #if FONT_SWITCH
+-    if (row == MOD_OPT_ROW_FONT) return MOD_LANG == MOD_LANG_ZH ? 1 : 3;
++    if (row == MOD_OPT_ROW_FONT) return MOD_LANG == MOD_LANG_ZH ? 1 : 2;
+ #endif
+     return 2;
+ }
+@@ -6357,8 +6358,8 @@ static int32_t modOptionValue(int32_t row)
+ 	case MOD_OPT_ROW_STRENGTH: /* MOD (danger mark) */
+ 		return MOD_OPT_STRENGTH != 0;
+ #if FONT_SWITCH
+-	case MOD_OPT_ROW_FONT: /* NEW, CLASSIC, ORIGINAL */
+-		return MOD_FONT == MOD_FONT_NEW ? 0 : MOD_FONT == MOD_FONT_CLASSIC ? 1 : 2;
++	case MOD_OPT_ROW_FONT: /* NEW, CLASSIC */
++		return MOD_FONT == MOD_FONT_CLASSIC ? 1 : 0;
+ #endif
+ 	case MOD_OPT_ROW_LANG: /* MOD (language) */
+ 		{
+@@ -6415,7 +6416,7 @@ static void __attribute__((noinline)) modSetOption(int32_t row, int32_t value)
+ 		break;
+ #if FONT_SWITCH
+ 	case MOD_OPT_ROW_FONT:
+-		modSetFont(value == 0 ? MOD_FONT_NEW : value == 1 ? MOD_FONT_CLASSIC : MOD_FONT_ORIGINAL);
++		modSetFont(value == 1 ? MOD_FONT_CLASSIC : MOD_FONT_NEW);
+ 		break;
+ #endif
+ 	case MOD_OPT_ROW_LANG: /* MOD (language) */
+-- 
+2.55.0
+

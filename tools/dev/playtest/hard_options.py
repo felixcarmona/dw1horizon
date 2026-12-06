@@ -41,7 +41,7 @@ def main():
     ap.add_argument('--out',type=Path,default=Path('build/hard-options-proof'))
     ap.add_argument('--port',type=int,default=44380)
     ap.add_argument('--save-only',action='store_true',help='keep the completed language tour and run only its save round trip')
-    ap.add_argument('--chinese',action='store_true',help='separate 8 MB Chinese title proof (its original font is unavailable by design)')
+    ap.add_argument('--chinese',action='store_true',help='separate 8 MB Chinese title proof (its CLASSIC font is unavailable by design)')
     a=ap.parse_args();a.out=a.out.resolve();a.out.mkdir(parents=True,exist_ok=True)
     e=Emu(a.disc,a.exe,a.port,str(a.out/'emu'))
     for n,(address,_,_) in elf_symbols(a.exe+'.elf').items():e.table.setdefault(n,address)
@@ -96,34 +96,34 @@ def main():
             settle();e.poke(cursor,bytes([row]));e.press(key,4);settle()
             print(json.dumps(dict(inputRow=row,key=key,language=e.peek('MOD_LANG','i'),font=e.peek('MOD_FONT','b'),difficulty=e.peek('MOD_OPT_DIFFICULTY','i'))),flush=True)
         # HARD confirm wraps to EASY, then NORMAL; right reaches HARD again.
-        choose(4,'CONFIRM');assert e.peek('MOD_OPT_DIFFICULTY','i')==1
-        choose(4,'CONFIRM');assert e.peek('MOD_OPT_DIFFICULTY','i')==0
-        choose(4,'RIGHT');assert e.peek('MOD_OPT_DIFFICULTY','i')==2
+        choose(5,'CONFIRM');assert e.peek('MOD_OPT_DIFFICULTY','i')==1
+        choose(5,'CONFIRM');assert e.peek('MOD_OPT_DIFFICULTY','i')==0
+        choose(5,'RIGHT');assert e.peek('MOD_OPT_DIFFICULTY','i')==2
         def font(want):
             for _ in range(6):
                 current=e.peek('MOD_FONT','b')
                 if current==want:return
-                index={0:0,2:1,1:2}[current];target={0:0,2:1,1:2}[want]
-                choose(6,'RIGHT' if index<target else 'LEFT')
+                index={0:0,2:1}[current];target={0:0,2:1}[want]
+                choose(9,'RIGHT' if index<target else 'LEFT')
             raise AssertionError(('font switch',want,e.peek('MOD_FONT','b')))
         for lang,code in ([] if a.save_only else enumerate(CODES+('zh-hans',) if a.chinese else CODES)):
             assert e.peek('MOD_LANG','i')==lang,(code,e.peek('MOD_LANG','i'))
             if a.chinese and lang<8:
-                choose(7,'RIGHT');continue
-            for face,want in [('new',0),('classic',2),('original',1)] if lang<8 else [('new',0)]:
+                choose(10,'RIGHT');continue
+            for face,want in [('new',0),('classic',2)] if lang<8 else [('new',0)]:
                 font(want);e.poke(cursor,bytes([4]));e.wait(.5)
                 assert e.peek('MOD_OPT_DIFFICULTY','i')==2,(code,face,e.peek('MOD_OPT_DIFFICULTY','i'))
                 width=e.peek('MOD_OPT_TEXT_W','h');assert 0<width<=304
                 filename=code+'-'+face+'.png';e.run('shot',str(a.out/filename))
                 row=dict(language=code,font=face,difficulty=2,menuWidth=width,shown=e.peek('MOD_OPT_SHOWN','h'),savedHeaderHonored=True,expandedRAM=a.chinese)
                 rows.append(row);print(json.dumps(row),flush=True)
-            if lang+1<(9 if a.chinese else 8):choose(7,'RIGHT')
+            if lang+1<(9 if a.chinese else 8):choose(10,'RIGHT')
         (a.out/'results.json').write_text(json.dumps(rows,indent=2)+'\n')
         if not a.chinese:
             # Save through the real machine, then cold-boot that card again.
             for _ in range(20):
                 if e.peek('MOD_LANG','i')==0:break
-                choose(7,'LEFT')
+                choose(10,'LEFT')
             assert e.peek('MOD_LANG','i')==0
             e.press('CANCEL',4);e.wait(1)
             roundtrip()
