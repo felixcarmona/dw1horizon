@@ -85,7 +85,7 @@
       "OPTIONS is the fifth row of the title menu, under BATTLE MODE. The values are written into every save, and what you set at the title wins over what the save holds, so you can change any row and then Continue. The care bars, the digital clock and the enemy life bars are always on and have no row.",
       "NEW DIGIMON (ON) adds the imported species and the Mega level; OFF leaves only the original species, the four original eggs and the nine original starters, and a partner of a new species is shown as a similar original one until you switch it back. NEW CARDS (ON) adds 240 cards to the album; OFF hides them everywhere and keeps their counts. EXTENDED STORY (ON) adds the new areas and residents; switching it on a save in progress moves you and your partner to Jijimon’s house and keeps your progress. EVOLVE GUIDE (ON) shows the evolution chart’s lines and the requirements popup.",
       "DIFFICULTY is EASY, NORMAL or HARD. QUICK BATTLE START (ON) begins field battles at once, without the long entrance. DANGER ALERT (ON) marks wild Digimon much stronger than your partner. JP CONTROLS swaps confirm and cancel to Circle and Cross; it starts ON on a Japanese disc. CHEATS (OFF) adds a test menu to the pause screen.",
-      "FRAME RATE is AUTO, 60 or 20. FONT is NEW, CLASSIC or ORIGINAL; Chinese has no ORIGINAL. LANGUAGE changes every text at once. MAP SIGNS chooses between the signs as drawn in the original and their TRANSLATED versions."
+      "FRAME RATE is AUTO, 60 or 20. FONT is NEW or CLASSIC; Chinese has only NEW. LANGUAGE changes every text at once. MAP SIGNS chooses between the signs as drawn in the original and their TRANSLATED versions."
     ]
   },
   "controls": {

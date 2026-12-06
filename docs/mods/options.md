@@ -14,7 +14,7 @@ opens a box of thirteen switches (twelve in a `FONT=original` build, which has n
 | QUICK BATTLE START | OFF / ON | ON | patches 0234, 0239: a field battle starts the moment it is triggered, its BATTLE letters and bubbles over the running fight (patches 0233, 0236, 0238); OFF, the original start |
 | DANGER ALERT | OFF / ON | ON | a purple smiling devil over a wild Digimon that starts a fight when touched and is clearly stronger than the partner: HP x (Offense + Defense) at least 2.5 times the partner's (`battleFormulas.strength`). Never on talk-only characters (its touch script must hold the battle opcodes); only while the tamer is free and the partner can stand. Stored in option byte 6, bit 0x40, inverted so old saves read ON |
 | FRAME RATE | AUTO / 60 / 20 | AUTO | AUTO adapts to scene cost through 60/30/20; 60 requests three render passes per tick; 20 requests one. Logic stays 20 Hz. |
-| FONT | NEW / CLASSIC / ORIGINAL | NEW | font b, ours; the original letters evenly spaced; the original font as the original draws it (below) |
+| FONT | NEW / CLASSIC | NEW | font b, ours; the original letters evenly spaced (below). ORIGINAL, the original code's cells, was removed (patch `FONT-in-OPTIONS-has-two-values-NEW-and-CLASSIC-the-O`) |
 | LANGUAGE | eight languages selected at build time | the build's (`LANG_BASE`) | the selected runtime languages ([languages](language.md)) |
 | MAP SIGNS | ORIGINAL / TRANSLATED | TRANSLATED | patch 0183: the signs painted in the map backgrounds as the disc has them, or in the language |
 | CHEATS | OFF / ON | OFF | the paused Cheats menu and its editing tools (below) |
@@ -90,23 +90,22 @@ See [the difficulty and growth review](../reference/stat-softcap.md) and
 
 ## FONT
 
-Patches 0175 (NEW FONT OFF/ON) and 0177 (the three values). A `FONT=b` executable carries both fonts (`FONT_SWITCH`,
+Patches 0175 (NEW FONT OFF/ON) and 0177 (the three values; a later patch removed the third, ORIGINAL). A `FONT=b` executable carries both fonts (`FONT_SWITCH`,
 `dw/mod_font.h`) and `MOD_FONT` says how it draws (`docs/mods/font.md` "Fonts"):
 
 - **NEW** (`MOD_FONT_NEW`): font b.
-- **ORIGINAL** (`MOD_FONT_ORIGINAL`): the original code, its 12-pixel cells on the 4-pixel grid (the gaps between
-  letters 0 to 6 pixels, "B A T T L E"), the original glyphs, the long names' tight and condensed modes.
 - **CLASSIC** (`MOD_FONT_CLASSIC`): the original letters placed to the pixel as font b is: each glyph's ink moved to its
   first column, its advance the ink and one blank column, the digits one advance of 7 (`classicRows`, `font.c`, made at
   the draw from the original's tables: no table of its own). A name wider than its
   field takes the original's tight line, the same letters one column apart.
 
-The switch takes effect at once: the box redraws itself in the new font.
+The switch takes effect at once: the box redraws itself in the new font. The font byte of the options (byte 4) is 1 for NEW and 2
+for CLASSIC; a save from before the removal may hold 0, the old ORIGINAL, and loads as CLASSIC.
 
 The script text is paged for the font that draws it (a row of font b holds some 45 letters, of the original 27), so a
 build with both fonts puts a second copy of it on the disc, compiled for the original font's widths: `DGORIG.SCN`,
 `MHORIG.SCN` and `SCRNORIG.DAT` beside `DG.SCN`, `MAPHEAD.SCN` and `SCRN.DAT` (`tools/build-full.sh`, `$O/orig`). With
-ORIGINAL or CLASSIC (CLASSIC's letters are narrower than the original's cells, so its pages fit) the game reads the
+CLASSIC (its letters are narrower than the original's cells, so its pages fit) the game reads the
 copies (`modFontFile`, `file.c`); a disc without them (a story for the original
 executable, `TEXT=us` without new screens, whose paging fits both fonts) reads the usual files. Switching the font reads
 `MAPHEAD.SCN` and `DG.SCN`'s offset table again from the new font's files (`modFontScriptsChanged`, `script_interp.c`),
