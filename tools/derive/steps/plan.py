@@ -48,8 +48,9 @@ class Plan:
     def __init__(self, ctx):
         self.ctx, self.files, self.adds, self.ln, self.lang_files, self.lang_ovl = ctx, [], [], 0, [], []
         self.authored = []
-        self.chinese_names, self.chinese_resources, self.chinese_overlays = {}, {}, []
-        self.chinese_language = None  # the one Chinese variant on this disc (tools.chinese.VARIANTS)
+        # per Chinese variant on this disc (tools.chinese.VARIANTS): {variant: {name: copy}}, {variant: {(name, story):
+        # row}}, {variant: [overlay:copy]}
+        self.chinese_names, self.chinese_resources, self.chinese_overlays = {}, {}, {}
 
     def file(self, dest, src):
         self.files.append(f'{dest}={src}')
@@ -70,11 +71,10 @@ class Plan:
         else:
             shutil.copyfile(src, dst)
         if lang in CHINESE_VARIANTS:
-            self.chinese_language = lang
-            self.chinese_names[name] = c
-            # This source also forms an @zh/ virtual disc key: always POSIX,
+            self.chinese_names.setdefault(lang, {})[name] = c
+            # This source also forms an @zh/ (@zt/) virtual disc key: always POSIX,
             # independently of the host filesystem's separator.
-            self.chinese_resources[(name, 0)] = dict(name=name, story=0, signs=name.endswith(('.MAP','.TFS')),
+            self.chinese_resources.setdefault(lang, {})[(name, 0)] = dict(name=name, story=0, signs=name.endswith(('.MAP','.TFS')),
                                                     source=f'lang/{c}')
         else:
             self.add(f'{d or "SCN"}/{c}', dst)
@@ -96,8 +96,10 @@ class Plan:
 
     def lang_of(self, name, col):
         """NAME's copy in LANG_FILES (col 1: Spanish, 2: English signs), or None"""
-        if col == 9:
-            return self.chinese_names.get(name)
+        from tools.languages import COLUMNS
+        chinese = [lang for lang, c in COLUMNS.items() if c == col and lang in CHINESE_VARIANTS]
+        if chinese:
+            return self.chinese_names.get(chinese[0], {}).get(name)
         got = [r.split(':')[col] for r in self.lang_files if r.split(':')[0] == name and len(r.split(':')) > col and r.split(':')[col] != '-']
         if len(got) > 1:
             raise SystemExit(f'derive plan: {name} has {len(got)} copies in LANG_FILES')
@@ -107,9 +109,11 @@ class Plan:
         """EXTENDED STORY's copy of the language copy COPY (_E004.SCN for LE004.SCN: the executable's rule)"""
         dst = self.ctx.path('lang', '_' + copy[1:])
         shutil.copyfile(src, dst)
-        if copy.startswith('LZ'):
-            name = next(n for n,c in self.chinese_names.items() if c == copy)
-            self.chinese_resources[(name, 1)] = dict(name=name, story=1, signs=name.endswith(('.MAP','.TFS')),
+        from tools.languages import PREFIXES
+        chinese = [lang for lang in CHINESE_VARIANTS if copy.startswith(PREFIXES[lang])]
+        if chinese:
+            name = next(n for n,c in self.chinese_names[chinese[0]].items() if c == copy)
+            self.chinese_resources[chinese[0]][(name, 1)] = dict(name=name, story=1, signs=name.endswith(('.MAP','.TFS')),
                                                     source='lang/_' + copy[1:])
         else:
             self.add(f'{d}/_{copy[1:]}', dst)
@@ -202,7 +206,7 @@ def make(ctx):
             for b in ovls + (['MENU_REL.BIN'] if f.get('overlay_menu') else []):
                 c = P.lang_copy(b, '', data=PLACEHOLDER, lang=lang)
                 if lang in CHINESE_VARIANTS:
-                    P.chinese_overlays.append(f'{b}:{c}')
+                    P.chinese_overlays.setdefault(lang, []).append(f'{b}:{c}')
                 else:
                     P.lang_ovl.append(f'{lang}:{b}:{c}')
                     lang_ovl_files.append(f'SCN/{c}')
@@ -262,25 +266,24 @@ def build(ctx):
     with open(ctx.path('derived', 'plan.env'), 'w') as fh:
         fh.write(''.join(f"{k}='{v}'\n" for k, v in env.items()))
     plan = dict(env, NEW_FILES=new, LANG_FILES=P.lang_files, LANG_OVL=P.lang_ovl, authored=authored)
-    if P.chinese_resources:
-        for (name, story), row in list(P.chinese_resources.items()):
-            if story == 0 and (name, 1) not in P.chinese_resources:
-                P.chinese_resources[(name,1)] = dict(row, story=1)
-        plan['CHINESE_RESOURCES'] = list(P.chinese_resources.values())
-        plan['CHINESE_OVL'] = P.chinese_overlays
+    for zl, resources in P.chinese_resources.items():
         from tools import chinese as zh
         from tools import chinese_resources as zr
-        zl = P.chinese_language
+        for (name, story), row in list(resources.items()):
+            if story == 0 and (name, 1) not in resources:
+                resources[(name,1)] = dict(row, story=1)
+        plan[zh.plan_key(zl, 'RESOURCES')] = list(resources.values())
+        plan[zh.plan_key(zl, 'OVL')] = P.chinese_overlays.get(zl, [])
         assets = {'font': zh.build_font(zh.read_json(zh.ROOT / zh.variant(zl)['font']), zh.repertoire(language=zl)),
                   'compact-font': zr.compact_font(zl),
                   'names': zr.species_names(ctx.path('species'), zl),
                   'english-names': zr.latin_species_names(ctx.path('species'))}
-        plan['CHINESE_ASSETS'] = {}
+        plan[zh.plan_key(zl, 'ASSETS')] = {}
         for name, data in assets.items():
-            source = 'lang/zh-' + name + '.bin'
+            source = f"lang/{zh.variant(zl)['assets']}-{name}.bin"
             with open(ctx.path(source), 'wb') as stream:
                 stream.write(data)
-            plan['CHINESE_ASSETS']['@zh/' + name] = source
+            plan[zh.plan_key(zl, 'ASSETS')][zh.variant(zl)['virtual'] + name] = source
 
     with open(ctx.path('derived', 'plan.json'), 'w') as fh:
         json.dump(plan, fh, indent=1)
@@ -330,9 +333,12 @@ def outputs(ctx):
     for d, x in final([l.split('\t', 1)[:1] + l.split('\t', 1)[1].split('=', 1) for l in lines(p)]).items():
         if d not in claimed and d not in plan.get('authored', ()):
             out.append((os.path.relpath(x, ctx.out), d))
-    overlays = {target for spec in plan.get('CHINESE_OVL', []) for _, target in [spec.split(':')]}
-    out += [(source, '@zh/' + source) for source in sorted({r['source'] for r in plan.get('CHINESE_RESOURCES', [])})
-            if os.path.basename(source) not in overlays]
-    out += [(source, dest) for dest, source in plan.get('CHINESE_ASSETS', {}).items()]
+    from tools import chinese as zh
+    for zl in CHINESE_VARIANTS:
+        overlays = {target for spec in plan.get(zh.plan_key(zl, 'OVL'), []) for _, target in [spec.split(':')]}
+        out += [(source, zh.variant(zl)['virtual'] + source)
+                for source in sorted({r['source'] for r in plan.get(zh.plan_key(zl, 'RESOURCES'), [])})
+                if os.path.basename(source) not in overlays]
+        out += [(source, dest) for dest, source in plan.get(zh.plan_key(zl, 'ASSETS'), {}).items()]
     return out + [(os.path.join('derived', n), None) for n in ('disc.txt', 'plan.env', 'plan.json')] + \
         [('newfiles.txt', None)]

@@ -712,7 +712,7 @@ def authored_bank(root, language):
     spec = importlib.util.spec_from_file_location('_dwpatch_authored_bank', root / 'tools/localize/executable/bank.py')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    if language not in ('en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id'):
+    if language not in ('en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id', 'zh-hant'):
         raise ValueError('unknown authored text language')
     return module.exe_bank('ours' if language == 'en' else language, exe_font='b')[0]
 

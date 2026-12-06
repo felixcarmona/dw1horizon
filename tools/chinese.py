@@ -45,6 +45,18 @@ VARIANTS['zh-hant'] = {'font': Path('tools/font/chinese-hant.json'), 'ui_font': 
                        'ui_source_sha256': '58082137deb22e41c0c47f2bcc0f61a16f71c403b205e22b4d6afeddece86bf0'}
 
 
+# Where each variant sits on the disc and in the derive plan: its container, the plan's keys (CHINESE_RESOURCES,
+# CHINESE_OVL, CHINESE_ASSETS for zh-hans; CHINESE_HANT_* for zh-hant), its virtual disc paths (@zh/..., @zt/...)
+# and the prefix of its asset files under lang/.
+VARIANTS[LANGUAGE].update(container='LANGZH.BIN', plan='CHINESE', virtual='@zh/', assets='zh')
+VARIANTS['zh-hant'].update(container='LANGZT.BIN', plan='CHINESE_HANT', virtual='@zt/', assets='zt')
+
+
+def plan_key(language, what):
+    """the derive plan's key for LANGUAGE's WHAT ('RESOURCES', 'OVL' or 'ASSETS')"""
+    return f"{variant(language)['plan']}_{what}"
+
+
 def variant(language=LANGUAGE):
     try:
         return VARIANTS[language]
@@ -544,7 +556,8 @@ def configure_compiler(backend=None, language=LANGUAGE):
     special_chars = ''.join(chr(i) for i in (*range(32,48),*range(58,65),*range(91,97),*range(123,127)))
     bytecode.CHINESE_CODES = {**codes, **{c:n for c,n in zip(special_chars,special_codes) if c not in bytecode.CHAR2SJIS}}
     bytecode.CHINESE_REVERSE = {code:char for char,code in bytecode.CHINESE_CODES.items()}
-    backend.FONT.update(chinese=True, name='b', extra=True, chars=frozenset(glyphs) | set('○□△×'))
+    bytecode.CHINESE_LANGUAGE = language
+    backend.FONT.update(chinese=language, name='b', extra=True, chars=frozenset(glyphs) | set('○□△×'))
 
 
 if __name__ == '__main__':
