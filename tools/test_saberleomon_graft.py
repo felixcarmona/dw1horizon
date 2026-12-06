@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import sys
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -43,6 +44,84 @@ class Pack(unittest.TestCase):
             graft.pack(busy, [(['a'], {(0, 0)}, {'a': {(0, 0)}})], 4, 2)
 
 
+def _quad(a, b, c, d, uv, cba):
+    return dict(verts=[a, b, c, d], uv=uv, norms=[0, 0, 0, 0], cba=cba, tsb=5, mode=60, flag=0, colors=[])
+
+
+def _tri(a, b, c, uv):
+    return dict(verts=[a, b, c], uv=uv, norms=[0, 0, 0], cba=0, tsb=5, mode=52, flag=0, colors=[])
+
+
+def _boundary(prims):
+    """Edges used by one face only."""
+    from collections import Counter
+    count = Counter(e for d in prims for e in graft._edges(d['verts']))
+    return {e for e, n in count.items() if n == 1}
+
+
+def _saber_part(model, skeleton, bone):
+    """(verts, normals, faces) of one of SaberLeomon's bones in its idle's world space, the head with its chin
+    closed, as build() takes them."""
+    M = graft.idle_worlds(model, skeleton)[bone]
+    o = skeleton[bone][0]
+    verts = [graft._to_world(M, v[:3]) for v in model.tmd.obj_verts(o)]
+    prims = [p.decode() for p in model.tmd.objects[o].prims]
+    count = max(n + 1 for d in prims for n in d['norms'])
+    norms = [[c / 4096 for c in n[:3]] for n in model.tmd.obj_norms(o)[:count]]
+    return graft.close_chin(verts, norms, prims) if bone == graft.SABER_HEAD else (verts, norms, prims)
+
+
+class Chin(unittest.TestCase):
+    """close_chin on a small stand-in: a chin quad (0 1 2 3, top edge 2-3), the throat strip rising from that edge
+    (4 3 5 2, its upper corners 4 and 5 standing outside the chin's sides) and a triangle on each of its sides."""
+    CHIN_ROW, MOUTH_ROW = 4 << 6, 3 << 6
+
+    def setUp(self):
+        self.verts = [[0, 0, 0], [10, 0, 0], [0, -20, 0], [10, -20, 0], [12, -40, 2], [-2, -40, 2], [-10, -30, 5],
+                      [20, -30, 5]]
+        self.norms = [[0, 0, -1]]
+        prims = [_quad(0, 1, 2, 3, [(40, 0), (40, 10), (20, 0), (20, 10)], self.CHIN_ROW),
+                 _quad(4, 3, 5, 2, [(60, 9), (61, 0), (79, 9), (77, 0)], self.MOUTH_ROW),
+                 _tri(6, 5, 2, [(0, 0), (8, 0), (8, 8)]),
+                 _tri(7, 3, 4, [(0, 0), (8, 8), (0, 8)])]
+        self.prims = prims
+        self.patch = mock.patch.dict(graft.CHIN, chin=0, throat=1, cut=0.25)
+        self.patch.start()
+        self.addCleanup(self.patch.stop)
+
+    def test_band_reads_the_chin_and_the_rest_the_mouth(self):
+        verts, norms, prims = graft.close_chin(self.verts, self.norms, self.prims)
+        upper, band = prims[1], prims[-1]
+        self.assertEqual((band['cba'], band['tsb']), (self.CHIN_ROW, 5))
+        self.assertEqual(upper['cba'], self.MOUTH_ROW)
+        corners = dict(zip(band['verts'], band['uv']))
+        self.assertEqual((corners[2], corners[3]), ((20, 0), (20, 10)))         # the chin's own texels at the fold
+        self.assertEqual(len(verts), 10)
+        mids = [v for v in band['verts'] if v >= 8]
+        self.assertEqual(sorted(mids), [8, 9])
+        for v in mids:                                                          # mirrored: 5 units over a 20 unit chin
+            self.assertEqual(corners[v][0], 25)
+        self.assertEqual(sorted(upper['verts']), [4, 5, 8, 9])
+        self.assertEqual(prims[0], self.prims[0])
+
+    def test_upper_corners_within_the_chin_sides(self):
+        verts, _, _ = graft.close_chin(self.verts, self.norms, self.prims)
+        self.assertEqual(verts[5][0], 0)
+        self.assertEqual(verts[4][0], 10)
+        self.assertEqual(verts[8][1], -25)
+
+    def test_no_edge_left_open(self):
+        _, _, prims = graft.close_chin(self.verts, self.norms, self.prims)
+        self.assertEqual(_boundary(prims) - _boundary(self.prims), set())
+        self.assertEqual(len(prims), len(self.prims) + 3)
+
+    def test_throat_must_rise_from_the_chin(self):
+        prims = list(self.prims)
+        prims[1] = _quad(4, 6, 5, 7, prims[1]['uv'], self.MOUTH_ROW)
+        with self.assertRaises(ValueError):
+            graft.close_chin(self.verts, self.norms, prims)
+
+
 @unittest.skipUnless(BUILD and DISC.is_dir(), 'needs SABERLEOMON_GRAFT_BUILD (a finished build) and extracted/')
 class Model(unittest.TestCase):
     @classmethod
@@ -72,8 +151,7 @@ class Model(unittest.TestCase):
         Garurumon's kept faces the same as in its gold texture."""
         tim, saber, gold = mmd.Tim4(self.texture), mmd.Tim4(self.st), mmd.Tim4(graft.gold(self.gt))
         saber_model = mmd.MMD.parse(self.sm, len(self.ss))
-        sources = [d for b in (graft.SABER_HEAD, graft.SABER_JAW)
-                   for d in (p.decode() for p in saber_model.tmd.objects[self.ss[b][0]].prims)]
+        sources = [d for b in (graft.SABER_HEAD, graft.SABER_JAW) for d in _saber_part(saber_model, self.ss, b)[2]]
 
         def colours(t, d, cells, dx=0, dy=0):
             row = (d['cba'] >> 6) - graft.CLUT_ROW0
@@ -116,6 +194,24 @@ class Model(unittest.TestCase):
                         matches.append([tim.pal[row_new][tim.idx[(y + dy) * tim.w + x + dx]] for x, y in sorted(cells)] ==
                                        [saber.pal[row_old][saber.idx[y * saber.w + x]] for x, y in sorted(cells)])
             self.assertIn(True, matches)
+
+    def test_chin_closed(self):
+        """SaberLeomon's head stays closed after the chin's cut, and the band under the jaw reads the chin's
+        palette row and the chin's own texels (moved with them) where it meets it."""
+        saber_model = mmd.MMD.parse(self.sm, len(self.ss))
+        o = self.ss[graft.SABER_HEAD][0]
+        old = [p.decode() for p in saber_model.tmd.objects[o].prims]
+        _, _, closed = _saber_part(saber_model, self.ss, graft.SABER_HEAD)
+        self.assertEqual(_boundary(old), set())
+        self.assertEqual(_boundary(closed), set())
+        head = [p.decode() for p in self.model.tmd.objects[self.skeleton[graft.HEAD_BONE][0]].prims]
+        chin, upper, band = head[graft.CHIN['chin']], head[graft.CHIN['throat']], head[len(closed) - 1]
+        self.assertEqual(band['cba'], chin['cba'])
+        self.assertNotEqual(upper['cba'], chin['cba'])
+        chin_uv = dict(zip(chin['verts'], chin['uv']))
+        for v, uv in zip(band['verts'], band['uv']):
+            if v in chin_uv:
+                self.assertEqual(uv, chin_uv[v])
 
     def test_no_kept_face_reads_where_the_blinks_write(self):
         """Garurumon's clips still copy its eye frames over its (now undrawn) eyes on every blink: no grafted face may

@@ -10,7 +10,8 @@ An experiment kept to iterate on (not yet the shipped SaberLeomon 258: see "Not 
   in world space on every tick, so they also amplified the chest's motion, by up to 50 units in the walk).
 - SaberLeomon's head and jaw (its bones 3 and 4, as one rigid piece), scaled 0.975 about SaberLeomon's head joint, moved
   by (0, -15, 55) from Garurumon's head joint and carried by Garurumon's head (bone 4): it turns with the head and does
-  not open its mouth.
+  not open its mouth. The throat strip under its jaw is dressed as the chin where the closed jaw leaves it in sight
+  (`close_chin`): as SaberLeomon has it, it showed as a dark slit under and beside the jaw.
 - SaberLeomon's tail tuft: the part of its tail tip (bone 14) more than 80 units below the joint, set 35 units under the
   joint, centred on the tail's axis, scaled 0.8 and laid three times (0, 60 and 120 degrees about the vertical axis, a
   crossed tuft) on Garurumon's tail tip (bone 17).
@@ -49,6 +50,8 @@ SABER_HEAD, SABER_JAW, SABER_TAIL = 3, 4, 14
 HEAD_SCALE, HEAD_OFFSET = 0.975, (0.0, -15.0, 55.0)
 BLADE = dict(stretch=1.7, min_x=60, below=-215, base=(40, -200, -5))
 TUFT = dict(below=80, overlap=35, scale=0.8, turns=(60, 120))
+# SaberLeomon's head faces: the chin's front and the throat strip above it, cut at a quarter of its height
+CHIN = dict(chin=17, throat=93, cut=0.25)
 SIZE = 1.1435                           # the shown size, relative to Garurumon (for the size step)
 GOLD_RAMP = sorted((0.299 * r + 0.587 * g + 0.114 * b, (r, g, b)) for r, g, b in (
     (0x84, 0x42, 0x08), (0x8c, 0x7b, 0x29), (0x9c, 0x8c, 0x31), (0xa5, 0x94, 0x39), (0xad, 0x9c, 0x4a),
@@ -115,6 +118,129 @@ def _normal_to_local(M, n):
     v = _mul(_inv(_linear(M)), n)
     length = math.sqrt(sum(c * c for c in v)) or 1
     return [c / length for c in v]
+
+
+# ---------------------------------------------------------------- the chin
+def _quad_edges(verts):
+    """The four edges of a TMD quad (corners 0 1 3 2 around it)."""
+    a, b, c, d = verts
+    return {frozenset(e) for e in ((a, b), (b, d), (d, c), (c, a))}
+
+
+def _edges(verts):
+    if len(verts) == 4:
+        return _quad_edges(verts)
+    return {frozenset(e) for e in zip(verts, verts[1:] + verts[:1])}
+
+
+def close_chin(verts, norms, prims):
+    """(verts, norms, prims) of SaberLeomon's head (bone 3) with the throat strip under the closed jaw dressed as the
+    chin. `verts` and `norms` are lists of xyz in one space (the idle's world space: x across the head), prims
+    decoded; new vertices and normals are appended, the faces keep their places and new faces come after them.
+
+    The throat strip (CHIN['throat']) rises from the chin's top edge into the lower jaw and is textured as the inside
+    of the mouth. The closed jaw stops a few units above the chin, and the strip's two upper corners stand a few
+    units outside the jaw's sides, so the strip showed as a dark slit under the closed jaw and as a dark line beside
+    it. The fix:
+
+    - the strip's upper corners take the x of the chin corners under them, so the strip stays within the jaw's
+      sides (the cheek and mouth-wall faces that share those corners follow them: nothing opens);
+    - the strip is cut at CHIN['cut'] of its height (the faces beside it are cut at the same points, so no edge
+      ends in the middle of another): the lower band, the part the closed jaw leaves in sight, reads the chin's
+      texels mirrored about the fold, with the chin's palette row; the upper part, what an open mouth shows, keeps
+      the mouth's texels.
+
+    No new texels: the band reads texels the chin already reads."""
+    verts, norms, prims = [list(v[:3]) for v in verts], [list(n[:3]) for n in norms], list(prims)
+    chin, throat = prims[CHIN['chin']], prims[CHIN['throat']]
+    if len(chin['verts']) != 4 or len(throat['verts']) != 4 or not chin['uv'] or not throat['uv']:
+        raise ValueError('chin: the head faces are not the textured quads expected')
+    top = set(chin['verts']) & set(throat['verts'])
+    if len(top) != 2 or frozenset(top) not in _quad_edges(chin['verts']) & _quad_edges(throat['verts']):
+        raise ValueError('chin: the throat strip does not rise from the chin\'s top edge')
+
+    def partner(quad, v):
+        """The corner of `quad` across its side edge from top-edge corner v."""
+        return next(w for w in quad if w not in top and frozenset((v, w)) in _quad_edges(quad))
+    sides = {t: partner(throat['verts'], t) for t in top}          # chin top corner -> strip corner above it
+    for t, up in sides.items():
+        verts[up][0] = verts[t][0]
+
+    def lerp(p, q, f):
+        return [a + (b - a) * f for a, b in zip(p, q)]
+
+    def unit(n):
+        length = math.sqrt(sum(c * c for c in n)) or 1
+        return [c / length for c in n]
+    cut = CHIN['cut']
+    mid = {}                                                      # chin top corner -> the new vertex above it
+    for t in sorted(top):
+        mid[t] = len(verts)
+        verts.append(lerp(verts[t], verts[sides[t]], cut))
+    corner_norm = {v: n for v, n in zip(throat['verts'], throat['norms'])}
+    mid_norm = {}
+    for t in sorted(top):
+        mid_norm[t] = len(norms)
+        norms.append(unit(lerp(norms[corner_norm[t]], norms[corner_norm[sides[t]]], cut)))
+
+    # the faces beside the strip, cut at the same points
+    for i, d in enumerate(list(prims)):
+        if i == CHIN['throat']:
+            continue
+        for t in sorted(top):
+            if frozenset((t, sides[t])) not in _edges(d['verts']):
+                continue
+            if len(d['verts']) != 3:
+                raise ValueError('chin: a quad shares the strip\'s side')
+            k = d['verts'].index(t)
+            j = d['verts'].index(sides[t])
+            uv = d['uv'] and lerp(d['uv'][k], d['uv'][j], cut)
+            uv = uv and (int(round(uv[0])), int(round(uv[1])))
+            n = d['norms'] and len(d['norms']) == 3 and len(norms)
+            if n:
+                norms.append(unit(lerp(norms[d['norms'][k]], norms[d['norms'][j]], cut)))
+            halves = []
+            for keep in (k, j):                                   # each half keeps one end of the cut edge
+                h = dict(d, verts=list(d['verts']), uv=list(d['uv']), norms=list(d['norms']))
+                drop = j if keep == k else k
+                h['verts'][drop] = mid[t]
+                if uv:
+                    h['uv'][drop] = uv
+                if n:
+                    h['norms'][drop] = n
+                halves.append(h)
+            prims[i] = halves[0]
+            prims.append(halves[1])
+            d = prims[i]
+
+    # the strip: the upper part keeps the mouth's texels, the band under it the chin's
+    chin_uv = dict(zip(chin['verts'], chin['uv']))
+    strip_uv = dict(zip(throat['verts'], throat['uv']))
+    upper = dict(throat, verts=[], uv=[], norms=[])
+    band = dict(throat, verts=[], uv=[], norms=[], cba=chin['cba'], tsb=chin['tsb'])
+    for v, n in zip(throat['verts'], throat['norms']):
+        if v in top:                                              # a corner on the chin's top edge
+            u = lerp(strip_uv[v], strip_uv[sides[v]], cut)
+            upper['verts'].append(mid[v])
+            upper['uv'].append((int(round(u[0])), int(round(u[1]))))
+            upper['norms'].append(mid_norm[v])
+            band['verts'].append(v)
+            band['uv'].append(chin_uv[v])
+            band['norms'].append(n)
+        else:                                                     # an upper corner
+            t = next(w for w in top if sides[w] == v)
+            upper['verts'].append(v)
+            upper['uv'].append(strip_uv[v])
+            upper['norms'].append(n)
+            below = partner(chin['verts'], t)
+            r = math.dist(verts[t], verts[mid[t]]) / math.dist(verts[t], verts[below])
+            u = lerp(chin_uv[t], chin_uv[below], r)
+            band['verts'].append(mid[t])
+            band['uv'].append((int(round(u[0])), int(round(u[1]))))
+            band['norms'].append(mid_norm[t])
+    prims[CHIN['throat']] = upper
+    prims.append(band)
+    return verts, norms, prims
 
 
 # ---------------------------------------------------------------- texture
@@ -309,6 +435,7 @@ def build(garu_mmd, garu_skeleton, garu_tim, saber_mmd, saber_skeleton, saber_ti
 
     head_joint = _origin(sw[SABER_HEAD])
     head = [world_part(SABER_HEAD), world_part(SABER_JAW)]
+    head[0] = close_chin(*head[0])
     garu_head = gw[HEAD_BONE]
     gj = _origin(garu_head)
     # garu_head world = gj + R(S*(p - sj) + OFF) with R the head's turn since the idle, so at the idle (R = 1) the
