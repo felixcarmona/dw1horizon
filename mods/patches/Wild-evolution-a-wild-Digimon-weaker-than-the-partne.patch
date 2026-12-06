@@ -11,13 +11,13 @@ Subject: [PATCH] Wild evolution: a wild Digimon weaker than the partner can
  include/dw/mod_options.h |   1 +
  include/dw/mod_rules.h   |  22 ++
  src/btl/battle_hud.c     |  20 ++
- src/btl/battle_main.c    | 692 +++++++++++++++++++++++++++++++++++++++
+ src/btl/battle_main.c    | 711 +++++++++++++++++++++++++++++++++++++++
  src/main/battle_ui.c     |   5 +-
  src/main/main_menu.c     | 120 ++++---
  src/main/mod_options.c   |   1 +
  text/btl/battle_hud.yaml |   9 +
  text/main/main_menu.yaml |   3 +
- 9 files changed, 825 insertions(+), 48 deletions(-)
+ 9 files changed, 844 insertions(+), 48 deletions(-)
 
 diff --git a/include/dw/mod_options.h b/include/dw/mod_options.h
 index 346a5789..b4df98f4 100644
@@ -96,7 +96,7 @@ index 1578a11d..fd138b96 100644
  {
  	strcat(BTL_END_BOX_TEXTBUFFER, BTL_STR_YELLOW);
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
-index 10dc0b27..a1ae2034 100644
+index 10dc0b27..1bf7a8b9 100644
 --- a/src/btl/battle_main.c
 +++ b/src/btl/battle_main.c
 @@ -33,6 +33,9 @@ static int32_t BTL_FLOOR_PCT __attribute__((section(".bss.hard_zero")));
@@ -125,7 +125,7 @@ index 10dc0b27..a1ae2034 100644
  
  	BTL_COMMAND_MENU_ACTIVE = 0;
  	while (BTL_isCommandMenuClosed() == 0) {
-@@ -2626,6 +2631,685 @@ void BTL_endQuickStartText(void);
+@@ -2626,6 +2631,704 @@ void BTL_endQuickStartText(void);
   * the section keeps this small array out of .sdata, which the linker places in the main executable */
  int16_t BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_SIZE] __attribute__((section(".data.BTL_CHALLENGE_FIGHT"))) = { -1, -1, -1, -1 };
  
@@ -255,6 +255,8 @@ index 10dc0b27..a1ae2034 100644
 +	return wePartnerHp();
 +}
 +
++static int32_t weRoom(int32_t i, int32_t up);
++
 +/* the roll, the first time enemy i's HP is at or below roll.hpPercent of its maximum */
 +static void weRoll(int32_t i)
 +{
@@ -268,7 +270,7 @@ index 10dc0b27..a1ae2034 100644
 +	    DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type).level - DIGI_PARA(weEnemy(i)->entity.type).level >= BTL_WILD_EVOLUTION[BTL_WE_FAR_STAGES]) {
 +		chance = BTL_WILD_EVOLUTION[BTL_WE_CHANCE_FAR];
 +	}
-+	if (randomLimit(100) < chance) BTL_WE.enemy[i] |= WE_PENDING;
++	if (randomLimit(100) < chance && weRoom(i, 0)) BTL_WE.enemy[i] |= WE_PENDING;
 +}
 +
 +/* enemy i's checks, when its HP changes: the roll (weRoll), else the low-HP battle's evolution the first time the
@@ -283,7 +285,7 @@ index 10dc0b27..a1ae2034 100644
 +		return;
 +	}
 +	BTL_WE.mark = 0;
-+	if (weTarget(i, 1) >= 0 && wePartnerHp()) BTL_WE.enemy[i] |= WE_PENDING | WE_LOW;
++	if (wePartnerHp() && weRoom(i, 1)) BTL_WE.enemy[i] |= WE_PENDING | WE_LOW;
 +}
 +
 +/* MOD (wild evolution): right after damage is added to enemy i (a hit, a blocked hit, poison). Its checks come at once,
@@ -337,7 +339,8 @@ index 10dc0b27..a1ae2034 100644
 +	int32_t k;
 +
 +	for (k = 1; k <= ENEMY_COUNT; k++) {
-+		if (k != i) weDrop(k); /* one evolution a battle: the others' are off, their held damage back */
++		/* one evolution a battle: the others' are off; their held damage comes back after the freeze (weRelease) */
++		if (k != i) BTL_WE.enemy[k] &= ~(WE_PENDING | WE_LOW);
 +	}
 +	BTL_WE.enemy[i] &= ~WE_PENDING;
 +	BTL_WE.held[i] = 0; /* it stays at 1 HP until the change sets the new form's */
@@ -487,6 +490,17 @@ index 10dc0b27..a1ae2034 100644
 +	while (isFileReadQueueBusy()) tickFileReadQueue(0);
 +	SpuIsTransferCompleted(1);
 +	return weProbe(t, n) ? n : -1;
++}
++
++/* whether enemy i has a target (weTarget(i, up)) that can come in now (weReady): checked when its evolution is rolled, so
++ * an enemy that could not evolve dies of a killing hit at once */
++static int32_t weRoom(int32_t i, int32_t up)
++{
++	uint8_t moves[4], weights[4];
++	int16_t list[5];
++	int32_t t = weTarget(i, up);
++
++	return t >= 0 && weReady(t, moves, weights, list) >= 0;
 +}
 +
 +extern uint32_t ARRAY_SECTION_OFFSET;
@@ -690,7 +704,12 @@ index 10dc0b27..a1ae2034 100644
 +/* the freeze ends; BTL_battleMain also calls it when the battle ends */
 +static void weRelease(void)
 +{
++	int32_t k;
++
 +	if (BTL_WE.active == 0) return;
++	for (k = 1; k <= ENEMY_COUNT; k++) {
++		if (k != BTL_WE.active) weDrop(k); /* an enemy held when another started evolving: its damage now */
++	}
 +	BTL_WE.active = 0;
 +	weAuraOff();
 +	if (BTL_WE.flash && FADE_MODE == 1) fadeFromWhite(1);
@@ -811,7 +830,7 @@ index 10dc0b27..a1ae2034 100644
  /* MOD (resident challenges, mod_rules.h): a battle the script armed as a challenge. Every foe of the row's species
   * takes, for each stat, the larger of its own (the story gives the challenger its species sheet's) and the partner's
   * times (100 + percent) / 100, at most 9999; the bag empties if the rule says so; with the no-late-step rule NORMAL's
-@@ -2638,9 +3322,11 @@ static int32_t modChallengeBattle(void)
+@@ -2638,9 +3341,11 @@ static int32_t modChallengeBattle(void)
  	int16_t *own, *partner;
  
  	MOD_CHALLENGE_NO_BAG = 0;
@@ -823,7 +842,7 @@ index 10dc0b27..a1ae2034 100644
  	writePStat(BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_ARMED], 0);
  	if (MOD_CHALLENGE[MOD_CHALLENGE_VAR + 2 * (k - 1)] < 0) return 0x10000;
  	k = readPStat(MOD_CHALLENGE[MOD_CHALLENGE_VAR + 2 * (k - 1)]);
-@@ -2700,6 +3386,7 @@ int32_t BTL_battleMain(void)
+@@ -2700,6 +3405,7 @@ int32_t BTL_battleMain(void)
  		COMBAT_DATA_PTR->player.entityIds[1] = enemies[1];
  	}
  	BTL_initializeCombat();
@@ -831,7 +850,7 @@ index 10dc0b27..a1ae2034 100644
  	BTL_handleBattleIntro();
  	BTL_onlineBegin();
  	for (;;) {
-@@ -2730,6 +3417,7 @@ int32_t BTL_battleMain(void)
+@@ -2730,6 +3436,7 @@ int32_t BTL_battleMain(void)
  			}
  		}
  		if (BTL_OL.active && !BTL_onlineWaitTick()) break; /* MOD (online battles): this tick's pads */
@@ -839,7 +858,7 @@ index 10dc0b27..a1ae2034 100644
  		BTL_tickPartnerAI();
  		BTL_tickEnemyAI();
  		BTL_tickFighterStates();
-@@ -2745,6 +3433,7 @@ int32_t BTL_battleMain(void)
+@@ -2745,6 +3452,7 @@ int32_t BTL_battleMain(void)
  		BATTLE_FRAME_COUNT++;
  	}
  	BTL_onlineEnd();
@@ -847,7 +866,7 @@ index 10dc0b27..a1ae2034 100644
  
  	BTL_endQuickStartText();
  	modBattleLoadFinish(); /* MOD (quick battle start), btl.c: what is still loading lands before the clean-up */
-@@ -3141,6 +3830,7 @@ void BTL_tickAttackHits(void)
+@@ -3141,6 +3849,7 @@ void BTL_tickAttackHits(void)
  			}
  			/* MOD (caps): summed in 32 bits, up to DAMAGE_CAP (was 9999) */
  			fighter->hpDamageBuffer = CAPS_ADD_DAMAGE(fighter->hpDamageBuffer, dmg);
@@ -855,7 +874,7 @@ index 10dc0b27..a1ae2034 100644
  			fighter->flags |= FIGHTER_FLAG_KNOCKED_BACK;
  			BTL_handleHitReaction(entity, fighter, &attack, i);
  			addEntityText(entity, i, 0, dmg, critIcon);
-@@ -3190,6 +3880,7 @@ void BTL_tickAttackHits(void)
+@@ -3190,6 +3899,7 @@ void BTL_tickAttackHits(void)
  			}
  			/* MOD (caps): summed in 32 bits, up to DAMAGE_CAP (was 9999) */
  			fighter->hpDamageBuffer = CAPS_ADD_DAMAGE(fighter->hpDamageBuffer, dmg);
@@ -863,7 +882,7 @@ index 10dc0b27..a1ae2034 100644
  			addEntityText(entity, i, 0, dmg, 0);
  		}
  		BTL_addFinisherProgress(fighter, fighter->finisherGoal * BM(BLOCK_GAIN_DEF) / 100);
-@@ -3819,6 +4510,7 @@ void BTL_tickStatusEffects(void)
+@@ -3819,6 +4529,7 @@ void BTL_tickStatusEffects(void)
  				dmg = MOD_DIFF_DAMAGE(NULL, entity, ENTITY_TABLE[1], dmg); /* MOD (difficulty) */
  				/* MOD (caps): summed in 32 bits, up to DAMAGE_CAP (was 9999) */
  				fighter->hpDamageBuffer = CAPS_ADD_DAMAGE(fighter->hpDamageBuffer, dmg);

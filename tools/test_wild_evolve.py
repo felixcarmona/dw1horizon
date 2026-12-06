@@ -137,8 +137,11 @@ class WildEvolutionPatch(unittest.TestCase):
         # every way an evolution can fail to start drops it: no row/room/partner HP, another evolution, the wait
         tick = re.search(r'static void weTick\(void\)\n\{(.*?)\n\}', lines, re.S).group(1)
         self.assertGreaterEqual(tick.count('weDrop('), 2)
-        start = re.search(r'static void weStart\(int32_t i\)\n\{(.*?)\n\}', lines, re.S).group(1)
-        self.assertIn('weDrop(k)', start)
+        # another enemy held when one starts evolving gets its damage back once the freeze ends
+        release = re.search(r'static void weRelease\(void\)\n\{(.*?)\n\}', lines, re.S).group(1)
+        self.assertIn('weDrop(k)', release)
+        # an enemy with no room is told at its roll, so a killing hit kills it at once
+        self.assertIn('weRoom(i, 0)', lines)
 
     def test_option_switches_it_off(self):
         lines = '\n'.join(self.added('src/btl/battle_main.c'))
