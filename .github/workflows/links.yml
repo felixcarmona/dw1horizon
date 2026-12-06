@@ -5,7 +5,7 @@ on:
   schedule:
     - cron: '23 5 * * *'
   pull_request:
-    paths: ['web/js/app.js', 'web/test/links.mjs', '.github/workflows/links.yml']
+    paths: ['web/js/app.js', 'web/test/links.mjs', '.github/workflows/links.yml', 'server/discord-invite/**']
   workflow_dispatch:
 
 permissions:
