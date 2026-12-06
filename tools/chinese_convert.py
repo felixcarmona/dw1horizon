@@ -33,6 +33,7 @@ OVERRIDES = (
     ('軟盤', '軟碟', 'floppy disk (the recovery items): HK says 軟碟, 盤 is Mainland'),
     ('磁盤', '磁碟', 'disk (the attack/defence items): HK says 磁碟'),
     ('光盤', '光碟', 'disc: HK says 光碟'),
+    ('內存', '記憶體', 'RAM (the 8 MB notices): HK says 記憶體, 內存 is Mainland; longer, so only for strings that are not wrapped pages'),
     ('冰係', '冰系', 's2hk reads 系 as 關係 in 冰系 (ice type); here it is the type suffix'),
 )
 
