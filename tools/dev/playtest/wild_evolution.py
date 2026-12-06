@@ -307,36 +307,36 @@ def vram_check(e, exe, vram, ram):
     return out
 
 
-def voice_match(e, exe, ram, k, t):
-    """how much of enemy k's sound bank header (bank 4 + k, VHB_HEADER_VBALL_k) is species t's voices as VBALL.VHB has
-    them (readVBALLSection's chunk): the share of equal bytes, 1.0 the same"""
+def voice_header(exe, t):
+    """species t's sound bank header as VBALL.VHB has it (readVBALLSection's chunk), and the DIGI.DAT rows"""
     sys.path.insert(0, str(ROOT / 'tools'))
     import species, sound
     build = Path(exe).parent.parent
     _, _, rows = species.read_archive(build / 'DIGI.DAT')
     path = build / 'sound' / 'VBALL.VHB'
     _, ent = sound.VhbFile(str(path)).index()
-    if t < 0:
-        return rows
     sec, n = ent[rows[t]['vball']]
     chunk = path.read_bytes()[sec * 2048:(sec + n) * 2048]
     w0, w1 = struct.unpack_from('<II', chunk)
-    hdr = chunk[w0 & ~3:w1]
-    have = ram[e.A(f'VHB_HEADER_VBALL_{k}') - 0x80000000:][:len(hdr)]
-    return round(sum(x == y for x, y in zip(hdr, have)) / len(hdr), 3)
+    return chunk[w0 & ~3:w1], rows
 
 
 def voices(e, exe, ram, pairs):
-    """{enemy: (share of the target's voices, share of the old species', their VBALL ids)} for 'k=t:evolved' pairs (libsnd
-    rewrites part of a header it opens: about 0.83 is the same bank)"""
+    """{enemy: (share of the target's voices, share of the old species', their VBALL ids)} for 'k=t:evolved' pairs: enemy
+    k's bank header (bank 4 + k, VHB_HEADER_VBALL_k) against both species' headers, counted only where those two differ
+    (libsnd rewrites part of a header it opens, and two banks share most of their layout)"""
     out = {}
     for x in pairs.split():
         if not x.endswith(':evolved'):
             continue
         k, t = (int(v) for v in x.split(':')[0].split('='))
         f = int(e.run('lua', 'return tostring(WS.types)').split()[k - 1])
-        rows = voice_match(e, exe, ram, k, -1)
-        out[k] = (voice_match(e, exe, ram, k, t), voice_match(e, exe, ram, k, f), rows[t]['vball'], rows[f]['vball'])
+        ht, rows = voice_header(exe, t)
+        hf, _ = voice_header(exe, f)
+        have = ram[e.A(f'VHB_HEADER_VBALL_{k}') - 0x80000000:][:max(len(ht), len(hf))]
+        at = [j for j in range(min(len(ht), len(hf))) if ht[j] != hf[j]]
+        share = lambda h: round(sum(have[j] == h[j] for j in at) / len(at), 3) if at else 1.0
+        out[k] = (share(ht), share(hf), rows[t]['vball'], rows[f]['vball'])
     return out
 
 
