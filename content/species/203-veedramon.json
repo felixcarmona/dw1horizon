@@ -23,7 +23,7 @@
                      [56, 58]]
   },
   "texture": {"file": "build/batch2/Veedramon.TIM", "entry": 0},
-  "voice": 5,
+  "voice": 101,
   "battle_music": "normal-battle",
   "boosted_technique": "Heat Laser",
   "condition_bubble": [20, -143, -67, 4],

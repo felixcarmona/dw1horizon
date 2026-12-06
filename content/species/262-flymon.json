@@ -24,7 +24,7 @@
                      [57, 49], [49, 51]]
   },
   "texture": {"file": "build/batch7/Flymon.TIM", "entry": 0},
-  "voice": 57,
+  "voice": 158,
   "battle_music": "normal-battle",
   "boosted_technique": "Danger Sting",
   "condition_bubble": [46, -215, -242, 1],

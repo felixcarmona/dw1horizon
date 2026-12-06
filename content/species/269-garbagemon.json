@@ -22,7 +22,7 @@
                  [19, 1], [20, 1]]
   },
   "texture": {"file": "build/batch8/Garbagemon.TIM", "entry": 0},
-  "voice": 35,
+  "voice": 165,
   "battle_music": "normal-battle",
   "boosted_technique": "Ult Poop Hell",
   "condition_bubble": [-1, -59, 0, 1],

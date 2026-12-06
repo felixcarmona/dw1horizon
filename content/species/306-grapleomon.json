@@ -24,7 +24,7 @@
                      [59, 56], [56, 52], [60, 53], [53, 52], [52, 60]]
   },
   "texture": {"file": "build/batch11/GrapLeomon.TIM", "entry": 0},
-  "voice": 42,
+  "voice": 200,
   "battle_music": "normal-battle",
   "boosted_technique": "Spinning Shot",
   "condition_bubble": [0, -83, 32, 1],

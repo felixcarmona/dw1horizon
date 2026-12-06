@@ -23,7 +23,7 @@
                      [58, 50], [50, 55], [55, 49], [49, 58]]
   },
   "texture": {"file": "build/batch2/Raidramon.TIM", "entry": 0},
-  "voice": 20,
+  "voice": 99,
   "battle_music": "normal-battle",
   "boosted_technique": "Electric Cloud",
   "condition_bubble": [0, -155, -13, 3],

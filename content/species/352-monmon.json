@@ -21,7 +21,7 @@
                  [19, 1]]
   },
   "texture": {"file": "build/batch16/Monmon.TIM", "entry": 0},
-  "voice": 15,
+  "voice": 232,
   "battle_music": "normal-battle",
   "boosted_technique": "Sonic Jab",
   "condition_bubble": [0, -85, 15, 15],

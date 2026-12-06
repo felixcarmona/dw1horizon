@@ -26,7 +26,7 @@
                      [58, 50], [59, 56], [56, 50]]
   },
   "texture": {"file": "build/batch/Angewomon.TIM", "entry": 0},
-  "voice": 18,
+  "voice": 89,
   "battle_music": "normal-battle",
   "boosted_technique": "Judgment Ray",
   "condition_bubble": [-1, -93, -24, 2],

@@ -24,7 +24,7 @@
                      [58, 48], [59, 46], [60, 53], [53, 46]]
   },
   "texture": {"file": "build/batch3/Lillymon.TIM", "entry": 0},
-  "voice": 40,
+  "voice": 106,
   "battle_music": "normal-battle",
   "boosted_technique": "Green Trap",
   "condition_bubble": [115, -136, 118, 18],

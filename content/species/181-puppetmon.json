@@ -24,7 +24,7 @@
                      [50, 62]]
   },
   "texture": {"file": "build/dcb/Puppetmon.TIM", "entry": 0},
-  "voice": 30,
+  "voice": 81,
   "battle_music": "normal-battle",
   "boosted_technique": "Pulse Laser",
   "condition_bubble": [0, -200, 10, 3],

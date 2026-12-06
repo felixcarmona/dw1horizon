@@ -27,7 +27,7 @@
                      [59, 57], [57, 52], [60, 52], [61, 55], [55, 52], [52, 61]]
   },
   "texture": {"file": "build/record-originals/62.TIM", "entry": 0},
-  "voice": 20,
+  "voice": 74,
   "battle_music": "normal-battle",
   "boosted_technique": "Buster Dive",
   "condition_bubble": [-1, -64, 9, 3],

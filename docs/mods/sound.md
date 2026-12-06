@@ -186,6 +186,49 @@ bank in the high byte, 4 = the entity's own `vabId`, only when on screen).
   chunk 15), loaded with the partner and on evolution (`evl.c:101`) and
   rebirth (`dooa.c:1029`).
 
+### New voices
+
+`content/sound/voices.json` adds voices of our own after the disc's 71 (ids 71, 72...): `tools/voices.py` makes each
+from the disc's cries, and the sound step appends them to the indexed VBALL (`sound.py voices`). A species takes one
+with `"voice": 71`. No audio of the game is committed: the recipes are ours and the cries come from the player's disc.
+
+A recipe gives each cry (sound ids 53, 54, 55) one or more **layers**. The game starts every tone whose key is the
+sound id, so layers sound together, each on its own SPU voice. A layer is a disc cry (`"from": [chunk, sound id]`):
+
+- `tape` (sixteenths of a semitone) plays it faster or slower. Only the tone's tuning changes: this is how the
+  console itself re-pitches a sample, so it costs nothing and adds no artefact.
+- `ops` rework the samples: `ring` (metal), `growl` (a beaten roar), `bend` (a glide), `lowpass`/`highpass`,
+  `reverse`, `cut`, `fade`, `gain`. The result goes back to the disc's peak level and to SPU ADPCM.
+- `vol` and `adsr` set the tone's.
+
+Rules that keep them in the game's style and inside the console:
+
+- **The grain is the sample rate.** The disc's cries play at about 5.5 kHz (2.7 to 7.4 kHz), last 0.3 to 1.8 s and
+  peak near full scale. A recipe keeps the stored rate of its source, so a new voice has the same grain and the same
+  images above it; a clean resample to another rate sounds duller than its neighbours.
+- **0x2800 bytes of samples per voice**, as the disc's. Four voices are loaded at once in a battle (partner and three
+  enemies); with bigger ones the battle font finds no room on some screens (`spu-budget`). Two layers with the same
+  `from` and `ops` share one sample whatever their `tape`: a cry under itself a fifth lower is free.
+- **Integers only.** The patcher on the player's machine and the browser make the same bytes as the developer's
+  build: no floating point, no numpy. `voices.py` has no other kind of op.
+- **Ids are for good.** A species points to a voice by number: add at the end, never reorder or remove.
+- **384 voices.** A species holds its voice in 16 bits (`vballId` and `vballHigh` of its record) and the index of
+  VBALL in RAM has 384 entries (`SOUND_MAX_VBALL`, 4 bytes each; VLALL's, with 16 voices on the disc, has 64).
+
+Every imported Digimon has a voice of its own this way: its donor's cries, re-pitched by its height and level against
+the donor's, with an effect chosen by its specialties (a ring for machines, a growl for fire, a glide for nature,
+a muffled double for dark, a thin one with a fifth above for ice...). No two Digimon on one donor share both the
+effect and the pitch. A new import gets a recipe at the end of the file.
+
+```sh
+python3 tools/voices.py list                       # ids, layers, bytes
+python3 tools/voices.py preview build/voices       # NAME-now.wav (the voice it had) and NAME-new.wav
+python3 tools/test_voices.py
+```
+
+The preview is the samples at their pitch and volume, without envelope or reverb: listen in the game before
+deciding. The partner's care voice (VLALL) still comes from a disc species.
+
 ## 5. SPU RAM (512 KB)
 
 | Range | Size | Use | Largest original body | Free in the worst case |

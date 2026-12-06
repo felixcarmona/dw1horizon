@@ -25,7 +25,7 @@
                      [52, 62]]
   },
   "texture": {"file": "build/batch13/MegaGargomon.TIM", "entry": 0},
-  "voice": 36,
+  "voice": 229,
   "battle_music": "normal-battle",
   "boosted_technique": "All Range Beam",
   "condition_bubble": [0, -125, 6, 17],

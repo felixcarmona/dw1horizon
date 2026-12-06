@@ -21,7 +21,7 @@
                  [19, 19]]
   },
   "texture": {"file": "build/batch9/Bakumon.TIM", "entry": 0},
-  "voice": 27,
+  "voice": 183,
   "battle_music": "normal-battle",
   "boosted_technique": "Static Elect",
   "condition_bubble": [0, -54, -98, 1],

@@ -1415,7 +1415,7 @@ def pack_record(r):
     b[0:0x34] = pack(PARA_FIELDS, para)
     struct.pack_into('<8sIIIHHhBBHBB', b, 0x34, r['modelName'].encode(), r.get('modelSector', 0),
                      r.get('modelSize', 0), r['texSector'], r['texFile'], r['texSectors'], r['originalType'],
-                     r['vball'], r['vlall'], r['flags'], r.get('battleMusic', 0), 0)
+                     r['vball'] & 0xFF, r['vlall'], r['flags'], r.get('battleMusic', 0), r['vball'] >> 8)
     for i, (o, p) in enumerate(r['bones']):
         struct.pack_into('<bb', b, 0x54 + 2 * i, o, p)
     if r['flags'] & FLAG_PARTNER and r.get('evoReqs'):
@@ -1446,7 +1446,8 @@ def pack_record(r):
 
 def unpack_record(b, t):
     para = unpack(PARA_FIELDS, b, 0)
-    (name, msec, msize, tsec, tfile, tsecs, ot, vball, vlall, flags, music, _) = struct.unpack_from('<8sIIIHHhBBHBB', b, 0x34)
+    (name, msec, msize, tsec, tfile, tsecs, ot, vball, vlall, flags, music, vhigh) = struct.unpack_from('<8sIIIHHhBBHBB', b, 0x34)
+    vball |= vhigh << 8                                       # voices past 255: the high byte
     r = dict(id=t, para=para, modelName=name.split(b'\0')[0].decode(), modelSector=msec, modelSize=msize,
              texSector=tsec, texFile=tfile, texSectors=tsecs, originalType=ot, vball=vball, vlall=vlall, flags=flags,
              bones=[list(struct.unpack_from('<bb', b, 0x54 + 2 * i)) for i in range(max(0, min(para['boneCount'], MAX_BONES)))])
@@ -2505,10 +2506,22 @@ def technique_origin(s, m, radius=None):
         return 'entity'
     return 'default'
 _VBALL_KEYS = {}
+_RECIPE_VOICES = None
+
+
+def recipe_voices():
+    """{VBALL chunk: its sound ids} of the voices the build makes by recipe (tools/voices.py)."""
+    global _RECIPE_VOICES
+    if _RECIPE_VOICES is None:
+        import voices
+        _RECIPE_VOICES = voices.recipe_ids()
+    return _RECIPE_VOICES
 
 
 def vball_keys(chunk):
     """The sound ids (keys) the tones of VBALL chunk `chunk` play, or None without the extracted disc."""
+    if chunk in recipe_voices():
+        return recipe_voices()[chunk]
     if not _VBALL_KEYS:
         try:
             import sound
@@ -2651,7 +2664,8 @@ def lint(species, check_files=False):
         for k in ('radius', 'height'):
             if not 0 <= para[k] <= 2000 or (para[k] == 0 and (fights or partner and not placeholder)):
                 E(f'model.{k}', para[k], '1..2000 world units (0 only for a species that neither fights nor is a partner)')
-        if not 0 <= s['voice'] < NUM_VBALL: E('voice', s['voice'], f'a VBALL chunk 0..{NUM_VBALL - 1}')
+        if not 0 <= s['voice'] < NUM_VBALL and s['voice'] not in recipe_voices():
+            E('voice', s['voice'], f'a VBALL chunk 0..{NUM_VBALL - 1} or a recipe voice of content/sound/voices.json')
         if rows['battleMusic'] is not None and not 0 <= rows['battleMusic'] < len(BATTLE_MUSIC):
             E('battle_music', s['battle_music'], ', '.join(BATTLE_MUSIC))
         ot = s.get('effects_like')

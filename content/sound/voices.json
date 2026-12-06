@@ -1,0 +1,1734 @@
+{
+  "format": 1,
+  "_": "New voices made from the disc's cries (tools/voices.py). A species points to one by `voice`: ids count up from 71 and are never reordered. `replaces` is the disc voice the species used before (for `voices.py preview`).",
+  "voices": [
+    {
+      "id": 71, "name": "veemon", "replaces": 15,
+      "_": "A small lively dragon: Agumon's cries two and a half semitones up with a rising end, and one squeak of Patamon's under the first and the last.",
+      "cries": {
+        "53": [{"from": [3, 53], "tape": 40, "ops": [["bend", 0, 24]]}, {"from": [27, 55], "tape": -16, "vol": 60}],
+        "54": [{"from": [3, 54], "tape": 40, "ops": [["bend", 0, 24]]}],
+        "55": [{"from": [3, 55], "tape": 40, "ops": [["bend", 0, 24]]}, {"from": [27, 55], "tape": 8, "vol": 60}]
+      }
+    },
+    {
+      "id": 72, "name": "hiandromon", "replaces": 36,
+      "_": "A heavier machine than Andromon: his cries three semitones down through a metallic ring, over one muffled roar of Machinedramon's.",
+      "cries": {
+        "53": [{"from": [36, 53], "tape": -48, "ops": [["ring", 20, 30]]}, {"from": [48, 54], "tape": -32, "vol": 55, "ops": [["lowpass", 90], ["cut", 0, 1800], ["fade", 0, 500]]}],
+        "54": [{"from": [36, 54], "tape": -48, "ops": [["ring", 20, 30]]}, {"from": [48, 54], "tape": -64, "vol": 55, "ops": [["lowpass", 90], ["cut", 0, 1800], ["fade", 0, 500]]}],
+        "55": [{"from": [36, 55], "tape": -48, "ops": [["ring", 20, 30]]}, {"from": [48, 54], "tape": 0, "vol": 55, "ops": [["lowpass", 90], ["cut", 0, 1800], ["fade", 0, 500]]}]
+      }
+    },
+    {
+      "id": 73, "name": "imperialdramon", "replaces": 48,
+      "_": "A giant dragon: Megadramon's roars three semitones down with a slow growl, each over itself a major third lower.",
+      "cries": {
+        "53": [{"from": [48, 53], "tape": -48, "ops": [["growl", 125, 40], ["cut", 0, 5600], ["fade", 0, 600]]}, {"from": [48, 53], "tape": -112, "vol": 48, "ops": [["growl", 125, 40], ["cut", 0, 5600], ["fade", 0, 600]]}],
+        "54": [{"from": [48, 54], "tape": -48, "ops": [["growl", 62, 40], ["cut", 0, 3000], ["fade", 0, 600]]}, {"from": [48, 54], "tape": -112, "vol": 48, "ops": [["growl", 62, 40], ["cut", 0, 3000], ["fade", 0, 600]]}],
+        "55": [{"from": [48, 55], "tape": -48, "ops": [["growl", 84, 40], ["cut", 0, 3600], ["fade", 0, 600]]}, {"from": [48, 55], "tape": -112, "vol": 48, "ops": [["growl", 84, 40], ["cut", 0, 3600], ["fade", 0, 600]]}]
+      }
+    },
+    {
+      "id": 74, "name": "weregarurumon", "replaces": 20,
+      "_": "Garurumon's cries 2.75 semitones down, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [20, 53], "tape": -44, "ops": [["highpass", 44]], "vol": 92}, {"from": [20, 53], "tape": 68, "vol": 40, "ops": [["highpass", 44]]}],
+        "54": [{"from": [20, 54], "tape": -44, "ops": [["highpass", 44]], "vol": 92}, {"from": [20, 54], "tape": 68, "vol": 40, "ops": [["highpass", 44]]}],
+        "55": [{"from": [20, 55], "tape": -44, "ops": [["highpass", 44]], "vol": 92}, {"from": [20, 55], "tape": 68, "vol": 40, "ops": [["highpass", 44]]}]
+      }
+    },
+    {
+      "id": 75, "name": "hagurumon", "replaces": 37,
+      "_": "Giromon's cries 1.5 semitones up, a metallic ring.",
+      "cries": {
+        "53": [{"from": [37, 53], "tape": 24, "ops": [["ring", 32, 28]]}],
+        "54": [{"from": [37, 54], "tape": 24, "ops": [["ring", 32, 28]]}],
+        "55": [{"from": [37, 55], "tape": 24, "ops": [["ring", 32, 28]]}]
+      }
+    },
+    {
+      "id": 76, "name": "tinmon", "replaces": 51,
+      "_": "Penguinmon's cries 2.75 semitones down, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [51, 53], "tape": -44, "ops": [["highpass", 31]], "vol": 92}, {"from": [51, 53], "tape": 68, "vol": 40, "ops": [["highpass", 31]]}],
+        "54": [{"from": [51, 54], "tape": -44, "ops": [["highpass", 31]], "vol": 92}, {"from": [51, 54], "tape": 68, "vol": 40, "ops": [["highpass", 31]]}],
+        "55": [{"from": [51, 55], "tape": -44, "ops": [["highpass", 31]], "vol": 92}, {"from": [51, 55], "tape": 68, "vol": 40, "ops": [["highpass", 31]]}]
+      }
+    },
+    {
+      "id": 77, "name": "brachiomon", "replaces": 32,
+      "_": "Centarumon's cries 3 semitones down, a beaten growl.",
+      "cries": {
+        "53": [{"from": [32, 53], "tape": -48, "ops": [["growl", 102, 38]]}],
+        "54": [{"from": [32, 54], "tape": -48, "ops": [["growl", 102, 38]]}],
+        "55": [{"from": [32, 55], "tape": -48, "ops": [["growl", 102, 38]]}]
+      }
+    },
+    {
+      "id": 78, "name": "myotismon", "replaces": 56,
+      "_": "Myotismon's cries 2 semitones down, a light octave above.",
+      "cries": {
+        "53": [{"from": [56, 53], "tape": -32, "vol": 92}, {"from": [56, 53], "tape": 160, "vol": 34}],
+        "54": [{"from": [56, 54], "tape": -32, "vol": 92}, {"from": [56, 54], "tape": 160, "vol": 34}],
+        "55": [{"from": [56, 55], "tape": -32, "vol": 92}, {"from": [56, 55], "tape": 160, "vol": 34}]
+      }
+    },
+    {
+      "id": 79, "name": "greymon", "replaces": 5,
+      "_": "Greymon's cries at their own pitch, a beaten growl.",
+      "cries": {
+        "53": [{"from": [5, 53], "tape": 0, "ops": [["growl", 116, 42]]}],
+        "54": [{"from": [5, 54], "tape": 0, "ops": [["growl", 116, 42]]}],
+        "55": [{"from": [5, 55], "tape": 0, "ops": [["growl", 116, 42]]}]
+      }
+    },
+    {
+      "id": 80, "name": "metalgreymonvirus", "replaces": 12,
+      "_": "MetalGreymonVirus's cries at their own pitch, a metallic ring.",
+      "cries": {
+        "53": [{"from": [12, 53], "tape": 0, "ops": [["ring", 35, 31]]}],
+        "54": [{"from": [12, 54], "tape": 0, "ops": [["ring", 35, 31]]}],
+        "55": [{"from": [12, 55], "tape": 0, "ops": [["ring", 35, 31]]}]
+      }
+    },
+    {
+      "id": 81, "name": "puppetmon", "replaces": 30,
+      "_": "Ogremon's cries 2 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [30, 53], "tape": -32, "ops": [["ring", 27, 33]]}],
+        "54": [{"from": [30, 54], "tape": -32, "ops": [["ring", 27, 33]]}],
+        "55": [{"from": [30, 55], "tape": -32, "ops": [["ring", 27, 33]]}]
+      }
+    },
+    {
+      "id": 82, "name": "kimeramon", "replaces": 12,
+      "_": "MetalGreymonVirus's cries 1.75 semitones down, muffled and doubled a shade lower.",
+      "cries": {
+        "53": [{"from": [12, 53], "tape": -28, "ops": [["lowpass", 144]], "vol": 92}, {"from": [12, 53], "tape": -34, "vol": 64, "ops": [["lowpass", 144]]}],
+        "54": [{"from": [12, 54], "tape": -28, "ops": [["lowpass", 144]], "vol": 92}, {"from": [12, 54], "tape": -34, "vol": 64, "ops": [["lowpass", 144]]}],
+        "55": [{"from": [12, 55], "tape": -28, "ops": [["lowpass", 144]], "vol": 92}, {"from": [12, 55], "tape": -34, "vol": 64, "ops": [["lowpass", 144]]}]
+      }
+    },
+    {
+      "id": 83, "name": "wormmon", "replaces": 28,
+      "_": "Kunemon's cries 0.75 semitones up, an upward glide.",
+      "cries": {
+        "53": [{"from": [28, 53], "tape": 12, "ops": [["bend", -9, 15]]}],
+        "54": [{"from": [28, 54], "tape": 12, "ops": [["bend", -9, 15]]}],
+        "55": [{"from": [28, 55], "tape": 12, "ops": [["bend", -9, 15]]}]
+      }
+    },
+    {
+      "id": 84, "name": "hawkmon", "replaces": 39,
+      "_": "Biyomon's cries 1.5 semitones down, a light octave above.",
+      "cries": {
+        "53": [{"from": [39, 53], "tape": -24, "vol": 92}, {"from": [39, 53], "tape": 168, "vol": 34}],
+        "54": [{"from": [39, 54], "tape": -24, "vol": 92}, {"from": [39, 54], "tape": 168, "vol": 34}],
+        "55": [{"from": [39, 55], "tape": -24, "vol": 92}, {"from": [39, 55], "tape": 168, "vol": 34}]
+      }
+    },
+    {
+      "id": 85, "name": "armadillomon", "replaces": 15,
+      "_": "Gabumon's cries 1.5 semitones up, an upward glide.",
+      "cries": {
+        "53": [{"from": [15, 53], "tape": 24, "ops": [["bend", -15, 19]]}],
+        "54": [{"from": [15, 54], "tape": 24, "ops": [["bend", -15, 19]]}],
+        "55": [{"from": [15, 55], "tape": 24, "ops": [["bend", -15, 19]]}]
+      }
+    },
+    {
+      "id": 86, "name": "stingmon", "replaces": 6,
+      "_": "Devimon's cries 0.5 semitones down, a hard metallic edge.",
+      "cries": {
+        "53": [{"from": [6, 53], "tape": -8, "ops": [["ring", 8, 23]], "vol": 92}, {"from": [6, 53], "tape": -14, "vol": 60, "ops": [["ring", 8, 23]]}],
+        "54": [{"from": [6, 54], "tape": -8, "ops": [["ring", 8, 23]], "vol": 92}, {"from": [6, 54], "tape": -14, "vol": 60, "ops": [["ring", 8, 23]]}],
+        "55": [{"from": [6, 55], "tape": -8, "ops": [["ring", 8, 23]], "vol": 92}, {"from": [6, 55], "tape": -14, "vol": 60, "ops": [["ring", 8, 23]]}]
+      }
+    },
+    {
+      "id": 87, "name": "aquilamon", "replaces": 19,
+      "_": "Birdramon's cries at their own pitch, a light octave above.",
+      "cries": {
+        "53": [{"from": [19, 53], "tape": 0, "vol": 92}, {"from": [19, 53], "tape": 192, "vol": 34}],
+        "54": [{"from": [19, 54], "tape": 0, "vol": 92}, {"from": [19, 54], "tape": 192, "vol": 34}],
+        "55": [{"from": [19, 55], "tape": 0, "vol": 92}, {"from": [19, 55], "tape": 192, "vol": 34}]
+      }
+    },
+    {
+      "id": 88, "name": "ankylomon", "replaces": 41,
+      "_": "Monochromon's cries 0.5 semitones up, an upward glide.",
+      "cries": {
+        "53": [{"from": [41, 53], "tape": 8, "ops": [["bend", -11, 17]]}],
+        "54": [{"from": [41, 54], "tape": 8, "ops": [["bend", -11, 17]]}],
+        "55": [{"from": [41, 55], "tape": 8, "ops": [["bend", -11, 17]]}]
+      }
+    },
+    {
+      "id": 89, "name": "angewomon", "replaces": 18,
+      "_": "Angemon's cries 1 semitone down, a bright fifth above.",
+      "cries": {
+        "53": [{"from": [18, 53], "tape": -16, "vol": 92}, {"from": [18, 53], "tape": 96, "vol": 44}],
+        "54": [{"from": [18, 54], "tape": -16, "vol": 92}, {"from": [18, 54], "tape": 96, "vol": 44}],
+        "55": [{"from": [18, 55], "tape": -16, "vol": 92}, {"from": [18, 55], "tape": 96, "vol": 44}]
+      }
+    },
+    {
+      "id": 90, "name": "metalgarurumon", "replaces": 20,
+      "_": "Garurumon's cries 4.75 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [20, 53], "tape": -76, "ops": [["ring", 31, 31]]}],
+        "54": [{"from": [20, 54], "tape": -76, "ops": [["ring", 31, 31]]}],
+        "55": [{"from": [20, 55], "tape": -76, "ops": [["ring", 31, 31]]}]
+      }
+    },
+    {
+      "id": 91, "name": "digmon", "replaces": 12,
+      "_": "MetalGreymonVirus's cries 0.25 semitones up, an upward glide.",
+      "cries": {
+        "53": [{"from": [12, 53], "tape": 4, "ops": [["bend", -15, 15]]}],
+        "54": [{"from": [12, 54], "tape": 4, "ops": [["bend", -15, 15]]}],
+        "55": [{"from": [12, 55], "tape": 4, "ops": [["bend", -15, 15]]}]
+      }
+    },
+    {
+      "id": 92, "name": "exveemon", "replaces": 5,
+      "_": "Greymon's cries 1.5 semitones down, a beaten growl.",
+      "cries": {
+        "53": [{"from": [5, 53], "tape": -24, "ops": [["growl", 88, 34]]}],
+        "54": [{"from": [5, 54], "tape": -24, "ops": [["growl", 88, 34]]}],
+        "55": [{"from": [5, 55], "tape": -24, "ops": [["growl", 88, 34]]}]
+      }
+    },
+    {
+      "id": 93, "name": "flamedramon", "replaces": 9,
+      "_": "Meramon's cries 0.75 semitones down, a beaten growl.",
+      "cries": {
+        "53": [{"from": [9, 53], "tape": -12, "ops": [["growl", 95, 41]]}],
+        "54": [{"from": [9, 54], "tape": -12, "ops": [["growl", 95, 41]]}],
+        "55": [{"from": [9, 55], "tape": -12, "ops": [["growl", 95, 41]]}]
+      }
+    },
+    {
+      "id": 94, "name": "halsemon", "replaces": 19,
+      "_": "Birdramon's cries 1 semitone up, a light octave above.",
+      "cries": {
+        "53": [{"from": [19, 53], "tape": 16, "vol": 92}, {"from": [19, 53], "tape": 208, "vol": 34}],
+        "54": [{"from": [19, 54], "tape": 16, "vol": 92}, {"from": [19, 54], "tape": 208, "vol": 34}],
+        "55": [{"from": [19, 55], "tape": 16, "vol": 92}, {"from": [19, 55], "tape": 208, "vol": 34}]
+      }
+    },
+    {
+      "id": 95, "name": "magnamon", "replaces": 18,
+      "_": "Angemon's cries 0.5 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [18, 53], "tape": -8, "ops": [["ring", 29, 37]]}],
+        "54": [{"from": [18, 54], "tape": -8, "ops": [["ring", 29, 37]]}],
+        "55": [{"from": [18, 55], "tape": -8, "ops": [["ring", 29, 37]]}]
+      }
+    },
+    {
+      "id": 96, "name": "nefertimon", "replaces": 42,
+      "_": "Leomon's cries 0.75 semitones down, a beaten growl.",
+      "cries": {
+        "53": [{"from": [42, 53], "tape": -12, "ops": [["growl", 116, 38]]}],
+        "54": [{"from": [42, 54], "tape": -12, "ops": [["growl", 116, 38]]}],
+        "55": [{"from": [42, 55], "tape": -12, "ops": [["growl", 116, 38]]}]
+      }
+    },
+    {
+      "id": 97, "name": "paildramon", "replaces": 54,
+      "_": "HerculesKabuterimon's cries 0.5 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [54, 53], "tape": -8, "ops": [["ring", 21, 27]]}],
+        "54": [{"from": [54, 54], "tape": -8, "ops": [["ring", 21, 27]]}],
+        "55": [{"from": [54, 55], "tape": -8, "ops": [["ring", 21, 27]]}]
+      }
+    },
+    {
+      "id": 98, "name": "pegasusmon", "replaces": 29,
+      "_": "Unimon's cries 0.5 semitones down, a bright fifth above.",
+      "cries": {
+        "53": [{"from": [29, 53], "tape": -8, "vol": 92}, {"from": [29, 53], "tape": 104, "vol": 44}],
+        "54": [{"from": [29, 54], "tape": -8, "vol": 92}, {"from": [29, 54], "tape": 104, "vol": 44}],
+        "55": [{"from": [29, 55], "tape": -8, "vol": 92}, {"from": [29, 55], "tape": 104, "vol": 44}]
+      }
+    },
+    {
+      "id": 99, "name": "lighdramon", "replaces": 20,
+      "_": "Garurumon's cries 2 semitones down, a light octave above.",
+      "cries": {
+        "53": [{"from": [20, 53], "tape": -32, "vol": 92}, {"from": [20, 53], "tape": 160, "vol": 34}],
+        "54": [{"from": [20, 54], "tape": -32, "vol": 92}, {"from": [20, 54], "tape": 160, "vol": 34}],
+        "55": [{"from": [20, 55], "tape": -32, "vol": 92}, {"from": [20, 55], "tape": 160, "vol": 34}]
+      }
+    },
+    {
+      "id": 100, "name": "submarimon", "replaces": 22,
+      "_": "Whamon's cries 1.5 semitones up, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [22, 53], "tape": 24, "ops": [["highpass", 44]], "vol": 92}, {"from": [22, 53], "tape": 136, "vol": 40, "ops": [["highpass", 44]]}],
+        "54": [{"from": [22, 54], "tape": 24, "ops": [["highpass", 44]], "vol": 92}, {"from": [22, 54], "tape": 136, "vol": 40, "ops": [["highpass", 44]]}],
+        "55": [{"from": [22, 55], "tape": 24, "ops": [["highpass", 44]], "vol": 92}, {"from": [22, 55], "tape": 136, "vol": 40, "ops": [["highpass", 44]]}]
+      }
+    },
+    {
+      "id": 101, "name": "veedramon", "replaces": 5,
+      "_": "Greymon's cries 1.25 semitones up, a beaten growl.",
+      "cries": {
+        "53": [{"from": [5, 53], "tape": 20, "ops": [["growl", 81, 37]]}],
+        "54": [{"from": [5, 54], "tape": 20, "ops": [["growl", 81, 37]]}],
+        "55": [{"from": [5, 55], "tape": 20, "ops": [["growl", 81, 37]]}]
+      }
+    },
+    {
+      "id": 102, "name": "megakabuterimon", "replaces": 54,
+      "_": "HerculesKabuterimon's cries at their own pitch, a beaten growl.",
+      "cries": {
+        "53": [{"from": [54, 53], "tape": 0, "ops": [["growl", 95, 39]]}],
+        "54": [{"from": [54, 54], "tape": 0, "ops": [["growl", 95, 39]]}],
+        "55": [{"from": [54, 55], "tape": 0, "ops": [["growl", 95, 39]]}]
+      }
+    },
+    {
+      "id": 103, "name": "magnaangemon", "replaces": 18,
+      "_": "Angemon's cries 2.75 semitones down, a bright fifth above.",
+      "cries": {
+        "53": [{"from": [18, 53], "tape": -44, "vol": 92}, {"from": [18, 53], "tape": 68, "vol": 44}],
+        "54": [{"from": [18, 54], "tape": -44, "vol": 92}, {"from": [18, 54], "tape": 68, "vol": 44}],
+        "55": [{"from": [18, 55], "tape": -44, "vol": 92}, {"from": [18, 55], "tape": 68, "vol": 44}]
+      }
+    },
+    {
+      "id": 104, "name": "seraphimon", "replaces": 18,
+      "_": "Angemon's cries 3.75 semitones down, a beaten growl.",
+      "cries": {
+        "53": [{"from": [18, 53], "tape": -60, "ops": [["growl", 109, 41]]}],
+        "54": [{"from": [18, 54], "tape": -60, "ops": [["growl", 109, 41]]}],
+        "55": [{"from": [18, 55], "tape": -60, "ops": [["growl", 109, 41]]}]
+      }
+    },
+    {
+      "id": 105, "name": "togemon", "replaces": 23,
+      "_": "Vegiemon's cries 2 semitones down, an upward glide.",
+      "cries": {
+        "53": [{"from": [23, 53], "tape": -32, "ops": [["bend", -8, 20]]}],
+        "54": [{"from": [23, 54], "tape": -32, "ops": [["bend", -8, 20]]}],
+        "55": [{"from": [23, 55], "tape": -32, "ops": [["bend", -8, 20]]}]
+      }
+    },
+    {
+      "id": 106, "name": "lillymon", "replaces": 40,
+      "_": "Palmon's cries 5 semitones down, an upward glide.",
+      "cries": {
+        "53": [{"from": [40, 53], "tape": -80, "ops": [["bend", -15, 17]]}],
+        "54": [{"from": [40, 54], "tape": -80, "ops": [["bend", -15, 17]]}],
+        "55": [{"from": [40, 55], "tape": -80, "ops": [["bend", -15, 17]]}]
+      }
+    },
+    {
+      "id": 107, "name": "grankuwagamon", "replaces": 54,
+      "_": "HerculesKabuterimon's cries 2 semitones down, an upward glide.",
+      "cries": {
+        "53": [{"from": [54, 53], "tape": -32, "ops": [["bend", -14, 14]]}],
+        "54": [{"from": [54, 54], "tape": -32, "ops": [["bend", -14, 14]]}],
+        "55": [{"from": [54, 55], "tape": -32, "ops": [["bend", -14, 14]]}]
+      }
+    },
+    {
+      "id": 108, "name": "metalseadramon", "replaces": 55,
+      "_": "MegaSeadramon's cries 3.25 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [55, 53], "tape": -52, "ops": [["ring", 17, 27]]}],
+        "54": [{"from": [55, 54], "tape": -52, "ops": [["ring", 17, 27]]}],
+        "55": [{"from": [55, 55], "tape": -52, "ops": [["ring", 17, 27]]}]
+      }
+    },
+    {
+      "id": 109, "name": "venommyotismon", "replaces": 8,
+      "_": "Tyrannomon's cries 4 semitones down, muffled and doubled a shade lower.",
+      "cries": {
+        "53": [{"from": [8, 53], "tape": -64, "ops": [["lowpass", 114]], "vol": 92}, {"from": [8, 53], "tape": -70, "vol": 64, "ops": [["lowpass", 114]]}],
+        "54": [{"from": [8, 54], "tape": -64, "ops": [["lowpass", 114]], "vol": 92}, {"from": [8, 54], "tape": -70, "vol": 64, "ops": [["lowpass", 114]]}],
+        "55": [{"from": [8, 55], "tape": -64, "ops": [["lowpass", 114]], "vol": 92}, {"from": [8, 55], "tape": -70, "vol": 64, "ops": [["lowpass", 114]]}]
+      }
+    },
+    {
+      "id": 110, "name": "aeroveedramon", "replaces": 12,
+      "_": "MetalGreymonVirus's cries 2.25 semitones down, a beaten growl.",
+      "cries": {
+        "53": [{"from": [12, 53], "tape": -36, "ops": [["growl", 81, 35]]}],
+        "54": [{"from": [12, 54], "tape": -36, "ops": [["growl", 81, 35]]}],
+        "55": [{"from": [12, 55], "tape": -36, "ops": [["growl", 81, 35]]}]
+      }
+    },
+    {
+      "id": 111, "name": "shakkoumon", "replaces": 21,
+      "_": "Frigimon's cries 2.5 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [21, 53], "tape": -40, "ops": [["ring", 16, 36]]}],
+        "54": [{"from": [21, 54], "tape": -40, "ops": [["ring", 16, 36]]}],
+        "55": [{"from": [21, 55], "tape": -40, "ops": [["ring", 16, 36]]}]
+      }
+    },
+    {
+      "id": 112, "name": "magnadramon", "replaces": 7,
+      "_": "Airdramon's cries 3 semitones down, a beaten growl.",
+      "cries": {
+        "53": [{"from": [7, 53], "tape": -48, "ops": [["growl", 95, 37]]}],
+        "54": [{"from": [7, 54], "tape": -48, "ops": [["growl", 95, 37]]}],
+        "55": [{"from": [7, 55], "tape": -48, "ops": [["growl", 95, 37]]}]
+      }
+    },
+    {
+      "id": 113, "name": "devidramon", "replaces": 12,
+      "_": "MetalGreymonVirus's cries 1 semitone up, muffled and doubled a shade lower.",
+      "cries": {
+        "53": [{"from": [12, 53], "tape": 16, "ops": [["lowpass", 142]], "vol": 92}, {"from": [12, 53], "tape": 10, "vol": 64, "ops": [["lowpass", 142]]}],
+        "54": [{"from": [12, 54], "tape": 16, "ops": [["lowpass", 142]], "vol": 92}, {"from": [12, 54], "tape": 10, "vol": 64, "ops": [["lowpass", 142]]}],
+        "55": [{"from": [12, 55], "tape": 16, "ops": [["lowpass", 142]], "vol": 92}, {"from": [12, 55], "tape": 10, "vol": 64, "ops": [["lowpass", 142]]}]
+      }
+    },
+    {
+      "id": 114, "name": "gomamon", "replaces": 4,
+      "_": "Betamon's cries 1.75 semitones down, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [4, 53], "tape": -28, "ops": [["highpass", 49]], "vol": 92}, {"from": [4, 53], "tape": 84, "vol": 40, "ops": [["highpass", 49]]}],
+        "54": [{"from": [4, 54], "tape": -28, "ops": [["highpass", 49]], "vol": 92}, {"from": [4, 54], "tape": 84, "vol": 40, "ops": [["highpass", 49]]}],
+        "55": [{"from": [4, 55], "tape": -28, "ops": [["highpass", 49]], "vol": 92}, {"from": [4, 55], "tape": 84, "vol": 40, "ops": [["highpass", 49]]}]
+      }
+    },
+    {
+      "id": 115, "name": "ikkakumon", "replaces": 31,
+      "_": "Shellmon's cries at their own pitch, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [31, 53], "tape": 0, "ops": [["highpass", 36]], "vol": 92}, {"from": [31, 53], "tape": 112, "vol": 40, "ops": [["highpass", 36]]}],
+        "54": [{"from": [31, 54], "tape": 0, "ops": [["highpass", 36]], "vol": 92}, {"from": [31, 54], "tape": 112, "vol": 40, "ops": [["highpass", 36]]}],
+        "55": [{"from": [31, 55], "tape": 0, "ops": [["highpass", 36]], "vol": 92}, {"from": [31, 55], "tape": 112, "vol": 40, "ops": [["highpass", 36]]}]
+      }
+    },
+    {
+      "id": 116, "name": "zudomon", "replaces": 12,
+      "_": "MetalGreymonVirus's cries 1 semitone down, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [12, 53], "tape": -16, "ops": [["highpass", 43]], "vol": 92}, {"from": [12, 53], "tape": 96, "vol": 40, "ops": [["highpass", 43]]}],
+        "54": [{"from": [12, 54], "tape": -16, "ops": [["highpass", 43]], "vol": 92}, {"from": [12, 54], "tape": 96, "vol": 40, "ops": [["highpass", 43]]}],
+        "55": [{"from": [12, 55], "tape": -16, "ops": [["highpass", 43]], "vol": 92}, {"from": [12, 55], "tape": 96, "vol": 40, "ops": [["highpass", 43]]}]
+      }
+    },
+    {
+      "id": 117, "name": "vikemon", "replaces": 46,
+      "_": "Mojyamon's cries 4.5 semitones down, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [46, 53], "tape": -72, "ops": [["highpass", 30]], "vol": 92}, {"from": [46, 53], "tape": 40, "vol": 40, "ops": [["highpass", 30]]}],
+        "54": [{"from": [46, 54], "tape": -72, "ops": [["highpass", 30]], "vol": 92}, {"from": [46, 54], "tape": 40, "vol": 40, "ops": [["highpass", 30]]}],
+        "55": [{"from": [46, 55], "tape": -72, "ops": [["highpass", 30]], "vol": 92}, {"from": [46, 55], "tape": 40, "vol": 40, "ops": [["highpass", 30]]}]
+      }
+    },
+    {
+      "id": 118, "name": "salamon", "replaces": 27,
+      "_": "Patamon's cries at their own pitch, a bright fifth above.",
+      "cries": {
+        "53": [{"from": [27, 53], "tape": 0, "vol": 92}, {"from": [27, 53], "tape": 112, "vol": 44}],
+        "54": [{"from": [27, 54], "tape": 0, "vol": 92}, {"from": [27, 54], "tape": 112, "vol": 44}],
+        "55": [{"from": [27, 55], "tape": 0, "vol": 92}, {"from": [27, 55], "tape": 112, "vol": 44}]
+      }
+    },
+    {
+      "id": 119, "name": "blackgatomon", "replaces": 27,
+      "_": "Patamon's cries 1 semitone down, muffled and doubled a shade lower.",
+      "cries": {
+        "53": [{"from": [27, 53], "tape": -16, "ops": [["lowpass", 144]], "vol": 92}, {"from": [27, 53], "tape": -22, "vol": 64, "ops": [["lowpass", 144]]}],
+        "54": [{"from": [27, 54], "tape": -16, "ops": [["lowpass", 144]], "vol": 92}, {"from": [27, 54], "tape": -22, "vol": 64, "ops": [["lowpass", 144]]}],
+        "55": [{"from": [27, 55], "tape": -16, "ops": [["lowpass", 144]], "vol": 92}, {"from": [27, 55], "tape": -22, "vol": 64, "ops": [["lowpass", 144]]}]
+      }
+    },
+    {
+      "id": 120, "name": "ladydevimon", "replaces": 6,
+      "_": "Devimon's cries 3 semitones down, muffled and doubled a shade lower.",
+      "cries": {
+        "53": [{"from": [6, 53], "tape": -48, "ops": [["lowpass", 111]], "vol": 92}, {"from": [6, 53], "tape": -54, "vol": 64, "ops": [["lowpass", 111]]}],
+        "54": [{"from": [6, 54], "tape": -48, "ops": [["lowpass", 111]], "vol": 92}, {"from": [6, 54], "tape": -54, "vol": 64, "ops": [["lowpass", 111]]}],
+        "55": [{"from": [6, 55], "tape": -48, "ops": [["lowpass", 111]], "vol": 92}, {"from": [6, 55], "tape": -54, "vol": 64, "ops": [["lowpass", 111]]}]
+      }
+    },
+    {
+      "id": 121, "name": "shurimon", "replaces": 52,
+      "_": "Ninjamon's cries 2.75 semitones down, a hard metallic edge.",
+      "cries": {
+        "53": [{"from": [52, 53], "tape": -44, "ops": [["ring", 8, 25]], "vol": 92}, {"from": [52, 53], "tape": -50, "vol": 60, "ops": [["ring", 8, 25]]}],
+        "54": [{"from": [52, 54], "tape": -44, "ops": [["ring", 8, 25]], "vol": 92}, {"from": [52, 54], "tape": -50, "vol": 60, "ops": [["ring", 8, 25]]}],
+        "55": [{"from": [52, 55], "tape": -44, "ops": [["ring", 8, 25]], "vol": 92}, {"from": [52, 55], "tape": -50, "vol": 60, "ops": [["ring", 8, 25]]}]
+      }
+    },
+    {
+      "id": 122, "name": "silphymon", "replaces": 42,
+      "_": "Leomon's cries 1.25 semitones down, a light octave above.",
+      "cries": {
+        "53": [{"from": [42, 53], "tape": -20, "vol": 92}, {"from": [42, 53], "tape": 172, "vol": 34}],
+        "54": [{"from": [42, 54], "tape": -20, "vol": 92}, {"from": [42, 54], "tape": 172, "vol": 34}],
+        "55": [{"from": [42, 55], "tape": -20, "vol": 92}, {"from": [42, 55], "tape": 172, "vol": 34}]
+      }
+    },
+    {
+      "id": 123, "name": "apemon", "replaces": 46,
+      "_": "Mojyamon's cries 1 semitone down, a hard metallic edge.",
+      "cries": {
+        "53": [{"from": [46, 53], "tape": -16, "ops": [["ring", 8, 23]], "vol": 92}, {"from": [46, 53], "tape": -22, "vol": 60, "ops": [["ring", 8, 23]]}],
+        "54": [{"from": [46, 54], "tape": -16, "ops": [["ring", 8, 23]], "vol": 92}, {"from": [46, 54], "tape": -22, "vol": 60, "ops": [["ring", 8, 23]]}],
+        "55": [{"from": [46, 55], "tape": -16, "ops": [["ring", 8, 23]], "vol": 92}, {"from": [46, 55], "tape": -22, "vol": 60, "ops": [["ring", 8, 23]]}]
+      }
+    },
+    {
+      "id": 124, "name": "baronmon", "replaces": 9,
+      "_": "Meramon's cries 0.75 semitones down, a hard metallic edge.",
+      "cries": {
+        "53": [{"from": [9, 53], "tape": -12, "ops": [["ring", 8, 22]], "vol": 92}, {"from": [9, 53], "tape": -18, "vol": 60, "ops": [["ring", 8, 22]]}],
+        "54": [{"from": [9, 54], "tape": -12, "ops": [["ring", 8, 22]], "vol": 92}, {"from": [9, 54], "tape": -18, "vol": 60, "ops": [["ring", 8, 22]]}],
+        "55": [{"from": [9, 55], "tape": -12, "ops": [["ring", 8, 22]], "vol": 92}, {"from": [9, 55], "tape": -18, "vol": 60, "ops": [["ring", 8, 22]]}]
+      }
+    },
+    {
+      "id": 125, "name": "phantomon", "replaces": 33,
+      "_": "Bakemon's cries 3.5 semitones down, muffled and doubled a shade lower.",
+      "cries": {
+        "53": [{"from": [33, 53], "tape": -56, "ops": [["lowpass", 113]], "vol": 92}, {"from": [33, 53], "tape": -62, "vol": 64, "ops": [["lowpass", 113]]}],
+        "54": [{"from": [33, 54], "tape": -56, "ops": [["lowpass", 113]], "vol": 92}, {"from": [33, 54], "tape": -62, "vol": 64, "ops": [["lowpass", 113]]}],
+        "55": [{"from": [33, 55], "tape": -56, "ops": [["lowpass", 113]], "vol": 92}, {"from": [33, 55], "tape": -62, "vol": 64, "ops": [["lowpass", 113]]}]
+      }
+    },
+    {
+      "id": 126, "name": "rosemon", "replaces": 40,
+      "_": "Palmon's cries 4 semitones down, an upward glide.",
+      "cries": {
+        "53": [{"from": [40, 53], "tape": -64, "ops": [["bend", -10, 14]]}],
+        "54": [{"from": [40, 54], "tape": -64, "ops": [["bend", -10, 14]]}],
+        "55": [{"from": [40, 55], "tape": -64, "ops": [["bend", -10, 14]]}]
+      }
+    },
+    {
+      "id": 127, "name": "shellnumemon", "replaces": 11,
+      "_": "Numemon's cries 1.25 semitones down, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [11, 53], "tape": -20, "ops": [["highpass", 47]], "vol": 92}, {"from": [11, 53], "tape": 92, "vol": 40, "ops": [["highpass", 47]]}],
+        "54": [{"from": [11, 54], "tape": -20, "ops": [["highpass", 47]], "vol": 92}, {"from": [11, 54], "tape": 92, "vol": 40, "ops": [["highpass", 47]]}],
+        "55": [{"from": [11, 55], "tape": -20, "ops": [["highpass", 47]], "vol": 92}, {"from": [11, 55], "tape": 92, "vol": 40, "ops": [["highpass", 47]]}]
+      }
+    },
+    {
+      "id": 128, "name": "bombernanimon", "replaces": 47,
+      "_": "Nanimon's cries 1 semitone down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [47, 53], "tape": -16, "ops": [["ring", 32, 30]]}],
+        "54": [{"from": [47, 54], "tape": -16, "ops": [["ring", 32, 30]]}],
+        "55": [{"from": [47, 55], "tape": -16, "ops": [["ring", 32, 30]]}]
+      }
+    },
+    {
+      "id": 129, "name": "redotamamon", "replaces": 66,
+      "_": "Otamamon's cries 2 semitones down, a beaten growl.",
+      "cries": {
+        "53": [{"from": [66, 53], "tape": -32, "ops": [["growl", 81, 43]]}],
+        "54": [{"from": [66, 54], "tape": -32, "ops": [["growl", 81, 43]]}],
+        "55": [{"from": [66, 55], "tape": -32, "ops": [["growl", 81, 43]]}]
+      }
+    },
+    {
+      "id": 130, "name": "gatomon", "replaces": 27,
+      "_": "Patamon's cries 1.25 semitones down, a bright fifth above.",
+      "cries": {
+        "53": [{"from": [27, 53], "tape": -20, "vol": 92}, {"from": [27, 53], "tape": 92, "vol": 44}],
+        "54": [{"from": [27, 54], "tape": -20, "vol": 92}, {"from": [27, 54], "tape": 92, "vol": 44}],
+        "55": [{"from": [27, 55], "tape": -20, "vol": 92}, {"from": [27, 55], "tape": 92, "vol": 44}]
+      }
+    },
+    {
+      "id": 131, "name": "candlemon", "replaces": 15,
+      "_": "Gabumon's cries 1 semitone down, a beaten growl.",
+      "cries": {
+        "53": [{"from": [15, 53], "tape": -16, "ops": [["growl", 95, 33]]}],
+        "54": [{"from": [15, 54], "tape": -16, "ops": [["growl", 95, 33]]}],
+        "55": [{"from": [15, 55], "tape": -16, "ops": [["growl", 95, 33]]}]
+      }
+    },
+    {
+      "id": 132, "name": "demidevimon", "replaces": 27,
+      "_": "Patamon's cries 2.5 semitones down, muffled and doubled a shade lower.",
+      "cries": {
+        "53": [{"from": [27, 53], "tape": -40, "ops": [["lowpass", 122]], "vol": 92}, {"from": [27, 53], "tape": -46, "vol": 64, "ops": [["lowpass", 122]]}],
+        "54": [{"from": [27, 54], "tape": -40, "ops": [["lowpass", 122]], "vol": 92}, {"from": [27, 54], "tape": -46, "vol": 64, "ops": [["lowpass", 122]]}],
+        "55": [{"from": [27, 55], "tape": -40, "ops": [["lowpass", 122]], "vol": 92}, {"from": [27, 55], "tape": -46, "vol": 64, "ops": [["lowpass", 122]]}]
+      }
+    },
+    {
+      "id": 133, "name": "diaboromon", "replaces": 12,
+      "_": "MetalGreymonVirus's cries 2 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [12, 53], "tape": -32, "ops": [["ring", 23, 29]]}],
+        "54": [{"from": [12, 54], "tape": -32, "ops": [["ring", 23, 29]]}],
+        "55": [{"from": [12, 55], "tape": -32, "ops": [["ring", 23, 29]]}]
+      }
+    },
+    {
+      "id": 134, "name": "dolphmon", "replaces": 10,
+      "_": "Seadramon's cries 0.25 semitones up, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [10, 53], "tape": 4, "ops": [["highpass", 36]], "vol": 92}, {"from": [10, 53], "tape": 116, "vol": 40, "ops": [["highpass", 36]]}],
+        "54": [{"from": [10, 54], "tape": 4, "ops": [["highpass", 36]], "vol": 92}, {"from": [10, 54], "tape": 116, "vol": 40, "ops": [["highpass", 36]]}],
+        "55": [{"from": [10, 55], "tape": 4, "ops": [["highpass", 36]], "vol": 92}, {"from": [10, 55], "tape": 116, "vol": 40, "ops": [["highpass", 36]]}]
+      }
+    },
+    {
+      "id": 135, "name": "gizamon", "replaces": 4,
+      "_": "Betamon's cries 0.5 semitones down, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [4, 53], "tape": -8, "ops": [["highpass", 43]], "vol": 92}, {"from": [4, 53], "tape": 104, "vol": 40, "ops": [["highpass", 43]]}],
+        "54": [{"from": [4, 54], "tape": -8, "ops": [["highpass", 43]], "vol": 92}, {"from": [4, 54], "tape": 104, "vol": 40, "ops": [["highpass", 43]]}],
+        "55": [{"from": [4, 55], "tape": -8, "ops": [["highpass", 43]], "vol": 92}, {"from": [4, 55], "tape": 104, "vol": 40, "ops": [["highpass", 43]]}]
+      }
+    },
+    {
+      "id": 136, "name": "gesomon", "replaces": 31,
+      "_": "Shellmon's cries 1.5 semitones down, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [31, 53], "tape": -24, "ops": [["highpass", 30]], "vol": 92}, {"from": [31, 53], "tape": 88, "vol": 40, "ops": [["highpass", 30]]}],
+        "54": [{"from": [31, 54], "tape": -24, "ops": [["highpass", 30]], "vol": 92}, {"from": [31, 54], "tape": 88, "vol": 40, "ops": [["highpass", 30]]}],
+        "55": [{"from": [31, 55], "tape": -24, "ops": [["highpass", 30]], "vol": 92}, {"from": [31, 55], "tape": 88, "vol": 40, "ops": [["highpass", 30]]}]
+      }
+    },
+    {
+      "id": 137, "name": "wizardmon", "replaces": 9,
+      "_": "Meramon's cries 0.25 semitones down, muffled and doubled a shade lower.",
+      "cries": {
+        "53": [{"from": [9, 53], "tape": -4, "ops": [["lowpass", 117]], "vol": 92}, {"from": [9, 53], "tape": -10, "vol": 64, "ops": [["lowpass", 117]]}],
+        "54": [{"from": [9, 54], "tape": -4, "ops": [["lowpass", 117]], "vol": 92}, {"from": [9, 54], "tape": -10, "vol": 64, "ops": [["lowpass", 117]]}],
+        "55": [{"from": [9, 55], "tape": -4, "ops": [["lowpass", 117]], "vol": 92}, {"from": [9, 55], "tape": -10, "vol": 64, "ops": [["lowpass", 117]]}]
+      }
+    },
+    {
+      "id": 138, "name": "sorcermon", "replaces": 6,
+      "_": "Devimon's cries 0.25 semitones down, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [6, 53], "tape": -4, "ops": [["highpass", 44]], "vol": 92}, {"from": [6, 53], "tape": 108, "vol": 40, "ops": [["highpass", 44]]}],
+        "54": [{"from": [6, 54], "tape": -4, "ops": [["highpass", 44]], "vol": 92}, {"from": [6, 54], "tape": 108, "vol": 40, "ops": [["highpass", 44]]}],
+        "55": [{"from": [6, 55], "tape": -4, "ops": [["highpass", 44]], "vol": 92}, {"from": [6, 55], "tape": 108, "vol": 40, "ops": [["highpass", 44]]}]
+      }
+    },
+    {
+      "id": 139, "name": "starmon", "replaces": 9,
+      "_": "Meramon's cries 0.75 semitones up, a beaten growl.",
+      "cries": {
+        "53": [{"from": [9, 53], "tape": 12, "ops": [["growl", 81, 41]]}],
+        "54": [{"from": [9, 54], "tape": 12, "ops": [["growl", 81, 41]]}],
+        "55": [{"from": [9, 55], "tape": 12, "ops": [["growl", 81, 41]]}]
+      }
+    },
+    {
+      "id": 140, "name": "superstarmon", "replaces": 18,
+      "_": "Angemon's cries 2.75 semitones down, a beaten growl.",
+      "cries": {
+        "53": [{"from": [18, 53], "tape": -44, "ops": [["growl", 88, 36]]}],
+        "54": [{"from": [18, 54], "tape": -44, "ops": [["growl", 88, 36]]}],
+        "55": [{"from": [18, 55], "tape": -44, "ops": [["growl", 88, 36]]}]
+      }
+    },
+    {
+      "id": 141, "name": "piedmon", "replaces": 56,
+      "_": "Myotismon's cries 2.25 semitones down, a hard metallic edge.",
+      "cries": {
+        "53": [{"from": [56, 53], "tape": -36, "ops": [["ring", 8, 21]], "vol": 92}, {"from": [56, 53], "tape": -42, "vol": 60, "ops": [["ring", 8, 21]]}],
+        "54": [{"from": [56, 54], "tape": -36, "ops": [["ring", 8, 21]], "vol": 92}, {"from": [56, 54], "tape": -42, "vol": 60, "ops": [["ring", 8, 21]]}],
+        "55": [{"from": [56, 55], "tape": -36, "ops": [["ring", 8, 21]], "vol": 92}, {"from": [56, 55], "tape": -42, "vol": 60, "ops": [["ring", 8, 21]]}]
+      }
+    },
+    {
+      "id": 142, "name": "infermon", "replaces": 54,
+      "_": "HerculesKabuterimon's cries 2.25 semitones up, a metallic ring.",
+      "cries": {
+        "53": [{"from": [54, 53], "tape": 36, "ops": [["ring", 20, 32]]}],
+        "54": [{"from": [54, 54], "tape": 36, "ops": [["ring", 20, 32]]}],
+        "55": [{"from": [54, 55], "tape": 36, "ops": [["ring", 20, 32]]}]
+      }
+    },
+    {
+      "id": 143, "name": "kokuwamon", "replaces": 68,
+      "_": "Tentomon's cries 1.25 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [68, 53], "tape": -20, "ops": [["ring", 27, 27]]}],
+        "54": [{"from": [68, 54], "tape": -20, "ops": [["ring", 27, 27]]}],
+        "55": [{"from": [68, 55], "tape": -20, "ops": [["ring", 27, 27]]}]
+      }
+    },
+    {
+      "id": 144, "name": "marineangemon", "replaces": 49,
+      "_": "Piximon's cries 2.5 semitones down, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [49, 53], "tape": -40, "ops": [["highpass", 46]], "vol": 92}, {"from": [49, 53], "tape": 72, "vol": 40, "ops": [["highpass", 46]]}],
+        "54": [{"from": [49, 54], "tape": -40, "ops": [["highpass", 46]], "vol": 92}, {"from": [49, 54], "tape": 72, "vol": 40, "ops": [["highpass", 46]]}],
+        "55": [{"from": [49, 55], "tape": -40, "ops": [["highpass", 46]], "vol": 92}, {"from": [49, 55], "tape": 72, "vol": 40, "ops": [["highpass", 46]]}]
+      }
+    },
+    {
+      "id": 145, "name": "quetzalmon", "replaces": 7,
+      "_": "Airdramon's cries 0.75 semitones down, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [7, 53], "tape": -12, "ops": [["highpass", 33]], "vol": 92}, {"from": [7, 53], "tape": 100, "vol": 40, "ops": [["highpass", 33]]}],
+        "54": [{"from": [7, 54], "tape": -12, "ops": [["highpass", 33]], "vol": 92}, {"from": [7, 54], "tape": 100, "vol": 40, "ops": [["highpass", 33]]}],
+        "55": [{"from": [7, 55], "tape": -12, "ops": [["highpass", 33]], "vol": 92}, {"from": [7, 55], "tape": 100, "vol": 40, "ops": [["highpass", 33]]}]
+      }
+    },
+    {
+      "id": 146, "name": "shadramon", "replaces": 9,
+      "_": "Meramon's cries 2.5 semitones down, a beaten growl.",
+      "cries": {
+        "53": [{"from": [9, 53], "tape": -40, "ops": [["growl", 60, 42]]}],
+        "54": [{"from": [9, 54], "tape": -40, "ops": [["growl", 60, 42]]}],
+        "55": [{"from": [9, 55], "tape": -40, "ops": [["growl", 60, 42]]}]
+      }
+    },
+    {
+      "id": 147, "name": "solarmon", "replaces": 37,
+      "_": "Giromon's cries 3.5 semitones up, a metallic ring.",
+      "cries": {
+        "53": [{"from": [37, 53], "tape": 56, "ops": [["ring", 33, 31]]}],
+        "54": [{"from": [37, 54], "tape": 56, "ops": [["ring", 33, 31]]}],
+        "55": [{"from": [37, 55], "tape": 56, "ops": [["ring", 33, 31]]}]
+      }
+    },
+    {
+      "id": 148, "name": "thundermon", "replaces": 16,
+      "_": "Elecmon's cries 0.75 semitones down, a light octave above.",
+      "cries": {
+        "53": [{"from": [16, 53], "tape": -12, "vol": 92}, {"from": [16, 53], "tape": 180, "vol": 34}],
+        "54": [{"from": [16, 54], "tape": -12, "vol": 92}, {"from": [16, 54], "tape": 180, "vol": 34}],
+        "55": [{"from": [16, 55], "tape": -12, "vol": 92}, {"from": [16, 55], "tape": 180, "vol": 34}]
+      }
+    },
+    {
+      "id": 149, "name": "tuskmon", "replaces": 8,
+      "_": "Tyrannomon's cries 0.75 semitones up, a beaten growl.",
+      "cries": {
+        "53": [{"from": [8, 53], "tape": 12, "ops": [["growl", 81, 39]]}],
+        "54": [{"from": [8, 54], "tape": 12, "ops": [["growl", 81, 39]]}],
+        "55": [{"from": [8, 55], "tape": 12, "ops": [["growl", 81, 39]]}]
+      }
+    },
+    {
+      "id": 150, "name": "tylomon", "replaces": 22,
+      "_": "Whamon's cries 4.5 semitones up, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [22, 53], "tape": 72, "ops": [["highpass", 48]], "vol": 92}, {"from": [22, 53], "tape": 184, "vol": 40, "ops": [["highpass", 48]]}],
+        "54": [{"from": [22, 54], "tape": 72, "ops": [["highpass", 48]], "vol": 92}, {"from": [22, 54], "tape": 184, "vol": 40, "ops": [["highpass", 48]]}],
+        "55": [{"from": [22, 55], "tape": 72, "ops": [["highpass", 48]], "vol": 92}, {"from": [22, 55], "tape": 184, "vol": 40, "ops": [["highpass", 48]]}]
+      }
+    },
+    {
+      "id": 151, "name": "valkyrimon", "replaces": 18,
+      "_": "Angemon's cries 1.75 semitones down, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [18, 53], "tape": -28, "ops": [["highpass", 35]], "vol": 92}, {"from": [18, 53], "tape": 84, "vol": 40, "ops": [["highpass", 35]]}],
+        "54": [{"from": [18, 54], "tape": -28, "ops": [["highpass", 35]], "vol": 92}, {"from": [18, 54], "tape": 84, "vol": 40, "ops": [["highpass", 35]]}],
+        "55": [{"from": [18, 55], "tape": -28, "ops": [["highpass", 35]], "vol": 92}, {"from": [18, 55], "tape": 84, "vol": 40, "ops": [["highpass", 35]]}]
+      }
+    },
+    {
+      "id": 152, "name": "violetelecmon", "replaces": 16,
+      "_": "Elecmon's cries 2 semitones down, a light octave above.",
+      "cries": {
+        "53": [{"from": [16, 53], "tape": -32, "vol": 92}, {"from": [16, 53], "tape": 160, "vol": 34}],
+        "54": [{"from": [16, 54], "tape": -32, "vol": 92}, {"from": [16, 54], "tape": 160, "vol": 34}],
+        "55": [{"from": [16, 55], "tape": -32, "vol": 92}, {"from": [16, 55], "tape": 160, "vol": 34}]
+      }
+    },
+    {
+      "id": 153, "name": "triceramon", "replaces": 41,
+      "_": "Monochromon's cries 3.25 semitones down, an upward glide.",
+      "cries": {
+        "53": [{"from": [41, 53], "tape": -52, "ops": [["bend", -15, 23]]}],
+        "54": [{"from": [41, 54], "tape": -52, "ops": [["bend", -15, 23]]}],
+        "55": [{"from": [41, 55], "tape": -52, "ops": [["bend", -15, 23]]}]
+      }
+    },
+    {
+      "id": 154, "name": "saberleomon", "replaces": 42,
+      "_": "Leomon's cries 3 semitones down, a light octave above.",
+      "cries": {
+        "53": [{"from": [42, 53], "tape": -48, "vol": 92}, {"from": [42, 53], "tape": 144, "vol": 34}],
+        "54": [{"from": [42, 54], "tape": -48, "vol": 92}, {"from": [42, 54], "tape": 144, "vol": 34}],
+        "55": [{"from": [42, 55], "tape": -48, "vol": 92}, {"from": [42, 55], "tape": 144, "vol": 34}]
+      }
+    },
+    {
+      "id": 155, "name": "okuwamon", "replaces": 54,
+      "_": "HerculesKabuterimon's cries 0.75 semitones down, an upward glide.",
+      "cries": {
+        "53": [{"from": [54, 53], "tape": -12, "ops": [["bend", -13, 17]]}],
+        "54": [{"from": [54, 54], "tape": -12, "ops": [["bend", -13, 17]]}],
+        "55": [{"from": [54, 55], "tape": -12, "ops": [["bend", -13, 17]]}]
+      }
+    },
+    {
+      "id": 156, "name": "metaltyrannomon", "replaces": 8,
+      "_": "Tyrannomon's cries 2 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [8, 53], "tape": -32, "ops": [["ring", 30, 34]]}],
+        "54": [{"from": [8, 54], "tape": -32, "ops": [["ring", 30, 34]]}],
+        "55": [{"from": [8, 55], "tape": -32, "ops": [["ring", 30, 34]]}]
+      }
+    },
+    {
+      "id": 157, "name": "tortomon", "replaces": 41,
+      "_": "Monochromon's cries 1.5 semitones up, an upward glide.",
+      "cries": {
+        "53": [{"from": [41, 53], "tape": 24, "ops": [["bend", -11, 21]]}],
+        "54": [{"from": [41, 54], "tape": 24, "ops": [["bend", -11, 21]]}],
+        "55": [{"from": [41, 55], "tape": 24, "ops": [["bend", -11, 21]]}]
+      }
+    },
+    {
+      "id": 158, "name": "flymon", "replaces": 57,
+      "_": "Yanmamon's cries 1.25 semitones down, an upward glide.",
+      "cries": {
+        "53": [{"from": [57, 53], "tape": -20, "ops": [["bend", -10, 18]]}],
+        "54": [{"from": [57, 54], "tape": -20, "ops": [["bend", -10, 18]]}],
+        "55": [{"from": [57, 55], "tape": -20, "ops": [["bend", -10, 18]]}]
+      }
+    },
+    {
+      "id": 159, "name": "mushroomon", "replaces": 23,
+      "_": "Vegiemon's cries 1 semitone up, an upward glide.",
+      "cries": {
+        "53": [{"from": [23, 53], "tape": 16, "ops": [["bend", -9, 15]]}],
+        "54": [{"from": [23, 54], "tape": 16, "ops": [["bend", -9, 15]]}],
+        "55": [{"from": [23, 55], "tape": 16, "ops": [["bend", -9, 15]]}]
+      }
+    },
+    {
+      "id": 160, "name": "raremon", "replaces": 11,
+      "_": "Numemon's cries 2.5 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [11, 53], "tape": -40, "ops": [["ring", 14, 26]]}],
+        "54": [{"from": [11, 54], "tape": -40, "ops": [["ring", 14, 26]]}],
+        "55": [{"from": [11, 55], "tape": -40, "ops": [["ring", 14, 26]]}]
+      }
+    },
+    {
+      "id": 161, "name": "darktyrannomon", "replaces": 8,
+      "_": "Tyrannomon's cries 1.75 semitones down, muffled and doubled a shade lower.",
+      "cries": {
+        "53": [{"from": [8, 53], "tape": -28, "ops": [["lowpass", 125]], "vol": 92}, {"from": [8, 53], "tape": -34, "vol": 64, "ops": [["lowpass", 125]]}],
+        "54": [{"from": [8, 54], "tape": -28, "ops": [["lowpass", 125]], "vol": 92}, {"from": [8, 54], "tape": -34, "vol": 64, "ops": [["lowpass", 125]]}],
+        "55": [{"from": [8, 55], "tape": -28, "ops": [["lowpass", 125]], "vol": 92}, {"from": [8, 55], "tape": -34, "vol": 64, "ops": [["lowpass", 125]]}]
+      }
+    },
+    {
+      "id": 162, "name": "extyrannomon", "replaces": 5,
+      "_": "Greymon's cries 2.5 semitones down, a beaten growl.",
+      "cries": {
+        "53": [{"from": [5, 53], "tape": -40, "ops": [["growl", 102, 34]]}],
+        "54": [{"from": [5, 54], "tape": -40, "ops": [["growl", 102, 34]]}],
+        "55": [{"from": [5, 55], "tape": -40, "ops": [["growl", 102, 34]]}]
+      }
+    },
+    {
+      "id": 163, "name": "mammothmon", "replaces": 41,
+      "_": "Monochromon's cries 4 semitones down, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [41, 53], "tape": -64, "ops": [["highpass", 39]], "vol": 92}, {"from": [41, 53], "tape": 48, "vol": 40, "ops": [["highpass", 39]]}],
+        "54": [{"from": [41, 54], "tape": -64, "ops": [["highpass", 39]], "vol": 92}, {"from": [41, 54], "tape": 48, "vol": 40, "ops": [["highpass", 39]]}],
+        "55": [{"from": [41, 55], "tape": -64, "ops": [["highpass", 39]], "vol": 92}, {"from": [41, 55], "tape": 48, "vol": 40, "ops": [["highpass", 39]]}]
+      }
+    },
+    {
+      "id": 164, "name": "skullmammothmon", "replaces": 41,
+      "_": "Monochromon's cries 3 semitones down, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [41, 53], "tape": -48, "ops": [["highpass", 46]], "vol": 92}, {"from": [41, 53], "tape": 64, "vol": 40, "ops": [["highpass", 46]]}],
+        "54": [{"from": [41, 54], "tape": -48, "ops": [["highpass", 46]], "vol": 92}, {"from": [41, 54], "tape": 64, "vol": 40, "ops": [["highpass", 46]]}],
+        "55": [{"from": [41, 55], "tape": -48, "ops": [["highpass", 46]], "vol": 92}, {"from": [41, 55], "tape": 64, "vol": 40, "ops": [["highpass", 46]]}]
+      }
+    },
+    {
+      "id": 165, "name": "garbagemon", "replaces": 35,
+      "_": "Sukamon's cries 1.75 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [35, 53], "tape": -28, "ops": [["ring", 27, 37]]}],
+        "54": [{"from": [35, 54], "tape": -28, "ops": [["ring", 27, 37]]}],
+        "55": [{"from": [35, 55], "tape": -28, "ops": [["ring", 27, 37]]}]
+      }
+    },
+    {
+      "id": 166, "name": "princemamemon", "replaces": 13,
+      "_": "Mamemon's cries 5 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [13, 53], "tape": -80, "ops": [["ring", 34, 32]]}],
+        "54": [{"from": [13, 54], "tape": -80, "ops": [["ring", 34, 32]]}],
+        "55": [{"from": [13, 55], "tape": -80, "ops": [["ring", 34, 32]]}]
+      }
+    },
+    {
+      "id": 167, "name": "plesiomon", "replaces": 55,
+      "_": "MegaSeadramon's cries 3 semitones down, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [55, 53], "tape": -48, "ops": [["highpass", 47]], "vol": 92}, {"from": [55, 53], "tape": 64, "vol": 40, "ops": [["highpass", 47]]}],
+        "54": [{"from": [55, 54], "tape": -48, "ops": [["highpass", 47]], "vol": 92}, {"from": [55, 54], "tape": 64, "vol": 40, "ops": [["highpass", 47]]}],
+        "55": [{"from": [55, 55], "tape": -48, "ops": [["highpass", 47]], "vol": 92}, {"from": [55, 55], "tape": 64, "vol": 40, "ops": [["highpass", 47]]}]
+      }
+    },
+    {
+      "id": 168, "name": "woodmon", "replaces": 23,
+      "_": "Vegiemon's cries 0.5 semitones down, an upward glide.",
+      "cries": {
+        "53": [{"from": [23, 53], "tape": -8, "ops": [["bend", -8, 18]]}],
+        "54": [{"from": [23, 54], "tape": -8, "ops": [["bend", -8, 18]]}],
+        "55": [{"from": [23, 55], "tape": -8, "ops": [["bend", -8, 18]]}]
+      }
+    },
+    {
+      "id": 169, "name": "floramon", "replaces": 40,
+      "_": "Palmon's cries 0.25 semitones up, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [40, 53], "tape": 4, "ops": [["highpass", 41]], "vol": 92}, {"from": [40, 53], "tape": 116, "vol": 40, "ops": [["highpass", 41]]}],
+        "54": [{"from": [40, 54], "tape": 4, "ops": [["highpass", 41]], "vol": 92}, {"from": [40, 54], "tape": 116, "vol": 40, "ops": [["highpass", 41]]}],
+        "55": [{"from": [40, 55], "tape": 4, "ops": [["highpass", 41]], "vol": 92}, {"from": [40, 55], "tape": 116, "vol": 40, "ops": [["highpass", 41]]}]
+      }
+    },
+    {
+      "id": 170, "name": "blossomon", "replaces": 40,
+      "_": "Palmon's cries 2.25 semitones down, an upward glide.",
+      "cries": {
+        "53": [{"from": [40, 53], "tape": -36, "ops": [["bend", -14, 22]]}],
+        "54": [{"from": [40, 54], "tape": -36, "ops": [["bend", -14, 22]]}],
+        "55": [{"from": [40, 55], "tape": -36, "ops": [["bend", -14, 22]]}]
+      }
+    },
+    {
+      "id": 171, "name": "scorpiomon", "replaces": 22,
+      "_": "Whamon's cries 0.25 semitones up, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [22, 53], "tape": 4, "ops": [["highpass", 35]], "vol": 92}, {"from": [22, 53], "tape": 116, "vol": 40, "ops": [["highpass", 35]]}],
+        "54": [{"from": [22, 54], "tape": 4, "ops": [["highpass", 35]], "vol": 92}, {"from": [22, 54], "tape": 116, "vol": 40, "ops": [["highpass", 35]]}],
+        "55": [{"from": [22, 55], "tape": 4, "ops": [["highpass", 35]], "vol": 92}, {"from": [22, 55], "tape": 116, "vol": 40, "ops": [["highpass", 35]]}]
+      }
+    },
+    {
+      "id": 172, "name": "baihumon", "replaces": 20,
+      "_": "Garurumon's cries 3.5 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [20, 53], "tape": -56, "ops": [["ring", 32, 26]]}],
+        "54": [{"from": [20, 54], "tape": -56, "ops": [["ring", 32, 26]]}],
+        "55": [{"from": [20, 55], "tape": -56, "ops": [["ring", 32, 26]]}]
+      }
+    },
+    {
+      "id": 173, "name": "skullmeramon", "replaces": 9,
+      "_": "Meramon's cries 3.5 semitones down, a beaten growl.",
+      "cries": {
+        "53": [{"from": [9, 53], "tape": -56, "ops": [["growl", 109, 39]]}],
+        "54": [{"from": [9, 54], "tape": -56, "ops": [["growl", 109, 39]]}],
+        "55": [{"from": [9, 55], "tape": -56, "ops": [["growl", 109, 39]]}]
+      }
+    },
+    {
+      "id": 174, "name": "octomon", "replaces": 31,
+      "_": "Shellmon's cries 1.5 semitones up, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [31, 53], "tape": 24, "ops": [["highpass", 36]], "vol": 92}, {"from": [31, 53], "tape": 136, "vol": 40, "ops": [["highpass", 36]]}],
+        "54": [{"from": [31, 54], "tape": 24, "ops": [["highpass", 36]], "vol": 92}, {"from": [31, 54], "tape": 136, "vol": 40, "ops": [["highpass", 36]]}],
+        "55": [{"from": [31, 55], "tape": 24, "ops": [["highpass", 36]], "vol": 92}, {"from": [31, 55], "tape": 136, "vol": 40, "ops": [["highpass", 36]]}]
+      }
+    },
+    {
+      "id": 175, "name": "marinedevimon", "replaces": 6,
+      "_": "Devimon's cries 1 semitone down, muffled and doubled a shade lower.",
+      "cries": {
+        "53": [{"from": [6, 53], "tape": -16, "ops": [["lowpass", 143]], "vol": 92}, {"from": [6, 53], "tape": -22, "vol": 64, "ops": [["lowpass", 143]]}],
+        "54": [{"from": [6, 54], "tape": -16, "ops": [["lowpass", 143]], "vol": 92}, {"from": [6, 54], "tape": -22, "vol": 64, "ops": [["lowpass", 143]]}],
+        "55": [{"from": [6, 55], "tape": -16, "ops": [["lowpass", 143]], "vol": 92}, {"from": [6, 55], "tape": -22, "vol": 64, "ops": [["lowpass", 143]]}]
+      }
+    },
+    {
+      "id": 176, "name": "pumpkinmon", "replaces": 21,
+      "_": "Frigimon's cries 2.5 semitones down, muffled and doubled a shade lower.",
+      "cries": {
+        "53": [{"from": [21, 53], "tape": -40, "ops": [["lowpass", 110]], "vol": 92}, {"from": [21, 53], "tape": -46, "vol": 64, "ops": [["lowpass", 110]]}],
+        "54": [{"from": [21, 54], "tape": -40, "ops": [["lowpass", 110]], "vol": 92}, {"from": [21, 54], "tape": -46, "vol": 64, "ops": [["lowpass", 110]]}],
+        "55": [{"from": [21, 55], "tape": -40, "ops": [["lowpass", 110]], "vol": 92}, {"from": [21, 55], "tape": -46, "vol": 64, "ops": [["lowpass", 110]]}]
+      }
+    },
+    {
+      "id": 177, "name": "cyclonemon", "replaces": 8,
+      "_": "Tyrannomon's cries 0.75 semitones down, a beaten growl.",
+      "cries": {
+        "53": [{"from": [8, 53], "tape": -12, "ops": [["growl", 67, 43]]}],
+        "54": [{"from": [8, 54], "tape": -12, "ops": [["growl", 67, 43]]}],
+        "55": [{"from": [8, 55], "tape": -12, "ops": [["growl", 67, 43]]}]
+      }
+    },
+    {
+      "id": 178, "name": "kiwimon", "replaces": 44,
+      "_": "Kokatorimon's cries 0.5 semitones down, an upward glide.",
+      "cries": {
+        "53": [{"from": [44, 53], "tape": -8, "ops": [["bend", -14, 18]]}],
+        "54": [{"from": [44, 54], "tape": -8, "ops": [["bend", -14, 18]]}],
+        "55": [{"from": [44, 55], "tape": -8, "ops": [["bend", -14, 18]]}]
+      }
+    },
+    {
+      "id": 179, "name": "syakomon", "replaces": 4,
+      "_": "Betamon's cries 2.75 semitones down, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [4, 53], "tape": -44, "ops": [["highpass", 31]], "vol": 92}, {"from": [4, 53], "tape": 68, "vol": 40, "ops": [["highpass", 31]]}],
+        "54": [{"from": [4, 54], "tape": -44, "ops": [["highpass", 31]], "vol": 92}, {"from": [4, 54], "tape": 68, "vol": 40, "ops": [["highpass", 31]]}],
+        "55": [{"from": [4, 55], "tape": -44, "ops": [["highpass", 31]], "vol": 92}, {"from": [4, 55], "tape": 68, "vol": 40, "ops": [["highpass", 31]]}]
+      }
+    },
+    {
+      "id": 180, "name": "crabmon", "replaces": 4,
+      "_": "Betamon's cries 0.75 semitones up, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [4, 53], "tape": 12, "ops": [["highpass", 38]], "vol": 92}, {"from": [4, 53], "tape": 124, "vol": 40, "ops": [["highpass", 38]]}],
+        "54": [{"from": [4, 54], "tape": 12, "ops": [["highpass", 38]], "vol": 92}, {"from": [4, 54], "tape": 124, "vol": 40, "ops": [["highpass", 38]]}],
+        "55": [{"from": [4, 55], "tape": 12, "ops": [["highpass", 38]], "vol": 92}, {"from": [4, 55], "tape": 124, "vol": 40, "ops": [["highpass", 38]]}]
+      }
+    },
+    {
+      "id": 181, "name": "gazimon", "replaces": 16,
+      "_": "Elecmon's cries 0.5 semitones down, muffled and doubled a shade lower.",
+      "cries": {
+        "53": [{"from": [16, 53], "tape": -8, "ops": [["lowpass", 145]], "vol": 92}, {"from": [16, 53], "tape": -14, "vol": 64, "ops": [["lowpass", 145]]}],
+        "54": [{"from": [16, 54], "tape": -8, "ops": [["lowpass", 145]], "vol": 92}, {"from": [16, 54], "tape": -14, "vol": 64, "ops": [["lowpass", 145]]}],
+        "55": [{"from": [16, 55], "tape": -8, "ops": [["lowpass", 145]], "vol": 92}, {"from": [16, 55], "tape": -14, "vol": 64, "ops": [["lowpass", 145]]}]
+      }
+    },
+    {
+      "id": 182, "name": "deramon", "replaces": 44,
+      "_": "Kokatorimon's cries 1.75 semitones down, an upward glide.",
+      "cries": {
+        "53": [{"from": [44, 53], "tape": -28, "ops": [["bend", -10, 16]]}],
+        "54": [{"from": [44, 54], "tape": -28, "ops": [["bend", -10, 16]]}],
+        "55": [{"from": [44, 55], "tape": -28, "ops": [["bend", -10, 16]]}]
+      }
+    },
+    {
+      "id": 183, "name": "tapirmon", "replaces": 27,
+      "_": "Patamon's cries 0.5 semitones down, a light octave above.",
+      "cries": {
+        "53": [{"from": [27, 53], "tape": -8, "vol": 92}, {"from": [27, 53], "tape": 184, "vol": 34}],
+        "54": [{"from": [27, 54], "tape": -8, "vol": 92}, {"from": [27, 54], "tape": 184, "vol": 34}],
+        "55": [{"from": [27, 55], "tape": -8, "vol": 92}, {"from": [27, 55], "tape": 184, "vol": 34}]
+      }
+    },
+    {
+      "id": 184, "name": "boltmon", "replaces": 42,
+      "_": "Leomon's cries 3 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [42, 53], "tape": -48, "ops": [["ring", 28, 26]]}],
+        "54": [{"from": [42, 54], "tape": -48, "ops": [["ring", 28, 26]]}],
+        "55": [{"from": [42, 55], "tape": -48, "ops": [["ring", 28, 26]]}]
+      }
+    },
+    {
+      "id": 185, "name": "chaosdramon", "replaces": 12,
+      "_": "MetalGreymonVirus's cries 3.25 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [12, 53], "tape": -52, "ops": [["ring", 35, 33]]}],
+        "54": [{"from": [12, 54], "tape": -52, "ops": [["ring", 35, 33]]}],
+        "55": [{"from": [12, 55], "tape": -52, "ops": [["ring", 35, 33]]}]
+      }
+    },
+    {
+      "id": 186, "name": "clockmon", "replaces": 36,
+      "_": "Andromon's cries 1.5 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [36, 53], "tape": -24, "ops": [["ring", 20, 28]]}],
+        "54": [{"from": [36, 54], "tape": -24, "ops": [["ring", 20, 28]]}],
+        "55": [{"from": [36, 55], "tape": -24, "ops": [["ring", 20, 28]]}]
+      }
+    },
+    {
+      "id": 187, "name": "dragomon", "replaces": 24,
+      "_": "SkullGreymon's cries 1.25 semitones down, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [24, 53], "tape": -20, "ops": [["highpass", 47]], "vol": 92}, {"from": [24, 53], "tape": 92, "vol": 40, "ops": [["highpass", 47]]}],
+        "54": [{"from": [24, 54], "tape": -20, "ops": [["highpass", 47]], "vol": 92}, {"from": [24, 54], "tape": 92, "vol": 40, "ops": [["highpass", 47]]}],
+        "55": [{"from": [24, 55], "tape": -20, "ops": [["highpass", 47]], "vol": 92}, {"from": [24, 55], "tape": 92, "vol": 40, "ops": [["highpass", 47]]}]
+      }
+    },
+    {
+      "id": 188, "name": "deltamon", "replaces": 8,
+      "_": "Tyrannomon's cries 0.5 semitones down, muffled and doubled a shade lower.",
+      "cries": {
+        "53": [{"from": [8, 53], "tape": -8, "ops": [["lowpass", 114]], "vol": 92}, {"from": [8, 53], "tape": -14, "vol": 64, "ops": [["lowpass", 114]]}],
+        "54": [{"from": [8, 54], "tape": -8, "ops": [["lowpass", 114]], "vol": 92}, {"from": [8, 54], "tape": -14, "vol": 64, "ops": [["lowpass", 114]]}],
+        "55": [{"from": [8, 55], "tape": -8, "ops": [["lowpass", 114]], "vol": 92}, {"from": [8, 55], "tape": -14, "vol": 64, "ops": [["lowpass", 114]]}]
+      }
+    },
+    {
+      "id": 189, "name": "gryphonmon", "replaces": 42,
+      "_": "Leomon's cries 4.75 semitones down, a light octave above.",
+      "cries": {
+        "53": [{"from": [42, 53], "tape": -76, "vol": 92}, {"from": [42, 53], "tape": 116, "vol": 34}],
+        "54": [{"from": [42, 54], "tape": -76, "vol": 92}, {"from": [42, 54], "tape": 116, "vol": 34}],
+        "55": [{"from": [42, 55], "tape": -76, "vol": 92}, {"from": [42, 55], "tape": 116, "vol": 34}]
+      }
+    },
+    {
+      "id": 190, "name": "datamon", "replaces": 36,
+      "_": "Andromon's cries 2.5 semitones up, a metallic ring.",
+      "cries": {
+        "53": [{"from": [36, 53], "tape": 40, "ops": [["ring", 26, 32]]}],
+        "54": [{"from": [36, 54], "tape": 40, "ops": [["ring", 26, 32]]}],
+        "55": [{"from": [36, 55], "tape": 40, "ops": [["ring", 26, 32]]}]
+      }
+    },
+    {
+      "id": 191, "name": "vilemon", "replaces": 6,
+      "_": "Devimon's cries 0.25 semitones up, muffled and doubled a shade lower.",
+      "cries": {
+        "53": [{"from": [6, 53], "tape": 4, "ops": [["lowpass", 135]], "vol": 92}, {"from": [6, 53], "tape": -2, "vol": 64, "ops": [["lowpass", 135]]}],
+        "54": [{"from": [6, 54], "tape": 4, "ops": [["lowpass", 135]], "vol": 92}, {"from": [6, 54], "tape": -2, "vol": 64, "ops": [["lowpass", 135]]}],
+        "55": [{"from": [6, 55], "tape": 4, "ops": [["lowpass", 135]], "vol": 92}, {"from": [6, 55], "tape": -2, "vol": 64, "ops": [["lowpass", 135]]}]
+      }
+    },
+    {
+      "id": 192, "name": "grizzlymon", "replaces": 46,
+      "_": "Mojyamon's cries 1.75 semitones down, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [46, 53], "tape": -28, "ops": [["highpass", 42]], "vol": 92}, {"from": [46, 53], "tape": 84, "vol": 40, "ops": [["highpass", 42]]}],
+        "54": [{"from": [46, 54], "tape": -28, "ops": [["highpass", 42]], "vol": 92}, {"from": [46, 54], "tape": 84, "vol": 40, "ops": [["highpass", 42]]}],
+        "55": [{"from": [46, 55], "tape": -28, "ops": [["highpass", 42]], "vol": 92}, {"from": [46, 55], "tape": 84, "vol": 40, "ops": [["highpass", 42]]}]
+      }
+    },
+    {
+      "id": 193, "name": "marsmon", "replaces": 42,
+      "_": "Leomon's cries 3 semitones down, a beaten growl.",
+      "cries": {
+        "53": [{"from": [42, 53], "tape": -48, "ops": [["growl", 109, 35]]}],
+        "54": [{"from": [42, 54], "tape": -48, "ops": [["growl", 109, 35]]}],
+        "55": [{"from": [42, 55], "tape": -48, "ops": [["growl", 109, 35]]}]
+      }
+    },
+    {
+      "id": 194, "name": "dokugumon", "replaces": 57,
+      "_": "Yanmamon's cries 0.5 semitones up, muffled and doubled a shade lower.",
+      "cries": {
+        "53": [{"from": [57, 53], "tape": 8, "ops": [["lowpass", 116]], "vol": 92}, {"from": [57, 53], "tape": 2, "vol": 64, "ops": [["lowpass", 116]]}],
+        "54": [{"from": [57, 54], "tape": 8, "ops": [["lowpass", 116]], "vol": 92}, {"from": [57, 54], "tape": 2, "vol": 64, "ops": [["lowpass", 116]]}],
+        "55": [{"from": [57, 55], "tape": 8, "ops": [["lowpass", 116]], "vol": 92}, {"from": [57, 55], "tape": 2, "vol": 64, "ops": [["lowpass", 116]]}]
+      }
+    },
+    {
+      "id": 195, "name": "hookmon", "replaces": 42,
+      "_": "Leomon's cries 0.75 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [42, 53], "tape": -12, "ops": [["ring", 17, 31]]}],
+        "54": [{"from": [42, 54], "tape": -12, "ops": [["ring", 17, 31]]}],
+        "55": [{"from": [42, 55], "tape": -12, "ops": [["ring", 17, 31]]}]
+      }
+    },
+    {
+      "id": 196, "name": "slashangemon", "replaces": 18,
+      "_": "Angemon's cries 4 semitones down, a bright fifth above.",
+      "cries": {
+        "53": [{"from": [18, 53], "tape": -64, "vol": 92}, {"from": [18, 53], "tape": 48, "vol": 44}],
+        "54": [{"from": [18, 54], "tape": -64, "vol": 92}, {"from": [18, 54], "tape": 48, "vol": 44}],
+        "55": [{"from": [18, 55], "tape": -64, "vol": 92}, {"from": [18, 55], "tape": 48, "vol": 44}]
+      }
+    },
+    {
+      "id": 197, "name": "kingetemon", "replaces": 38,
+      "_": "Etemon's cries 3.5 semitones down, a slow wobble.",
+      "cries": {
+        "53": [{"from": [38, 53], "tape": -56, "ops": [["growl", 421, 45]]}],
+        "54": [{"from": [38, 54], "tape": -56, "ops": [["growl", 421, 45]]}],
+        "55": [{"from": [38, 55], "tape": -56, "ops": [["growl", 421, 45]]}]
+      }
+    },
+    {
+      "id": 198, "name": "divermon", "replaces": 46,
+      "_": "Mojyamon's cries 3 semitones down, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [46, 53], "tape": -48, "ops": [["highpass", 38]], "vol": 92}, {"from": [46, 53], "tape": 64, "vol": 40, "ops": [["highpass", 38]]}],
+        "54": [{"from": [46, 54], "tape": -48, "ops": [["highpass", 38]], "vol": 92}, {"from": [46, 54], "tape": 64, "vol": 40, "ops": [["highpass", 38]]}],
+        "55": [{"from": [46, 55], "tape": -48, "ops": [["highpass", 38]], "vol": 92}, {"from": [46, 55], "tape": 64, "vol": 40, "ops": [["highpass", 38]]}]
+      }
+    },
+    {
+      "id": 199, "name": "ebidramon", "replaces": 43,
+      "_": "Coelamon's cries 0.5 semitones down, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [43, 53], "tape": -8, "ops": [["highpass", 45]], "vol": 92}, {"from": [43, 53], "tape": 104, "vol": 40, "ops": [["highpass", 45]]}],
+        "54": [{"from": [43, 54], "tape": -8, "ops": [["highpass", 45]], "vol": 92}, {"from": [43, 54], "tape": 104, "vol": 40, "ops": [["highpass", 45]]}],
+        "55": [{"from": [43, 55], "tape": -8, "ops": [["highpass", 45]], "vol": 92}, {"from": [43, 55], "tape": 104, "vol": 40, "ops": [["highpass", 45]]}]
+      }
+    },
+    {
+      "id": 200, "name": "grapleomon", "replaces": 42,
+      "_": "Leomon's cries 1.25 semitones down, a hard metallic edge.",
+      "cries": {
+        "53": [{"from": [42, 53], "tape": -20, "ops": [["ring", 8, 24]], "vol": 92}, {"from": [42, 53], "tape": -26, "vol": 60, "ops": [["ring", 8, 24]]}],
+        "54": [{"from": [42, 54], "tape": -20, "ops": [["ring", 8, 24]], "vol": 92}, {"from": [42, 54], "tape": -26, "vol": 60, "ops": [["ring", 8, 24]]}],
+        "55": [{"from": [42, 55], "tape": -20, "ops": [["ring", 8, 24]], "vol": 92}, {"from": [42, 55], "tape": -26, "vol": 60, "ops": [["ring", 8, 24]]}]
+      }
+    },
+    {
+      "id": 201, "name": "blackkingnumemon", "replaces": 11,
+      "_": "Numemon's cries 3.5 semitones down, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [11, 53], "tape": -56, "ops": [["highpass", 39]], "vol": 92}, {"from": [11, 53], "tape": 56, "vol": 40, "ops": [["highpass", 39]]}],
+        "54": [{"from": [11, 54], "tape": -56, "ops": [["highpass", 39]], "vol": 92}, {"from": [11, 54], "tape": 56, "vol": 40, "ops": [["highpass", 39]]}],
+        "55": [{"from": [11, 55], "tape": -56, "ops": [["highpass", 39]], "vol": 92}, {"from": [11, 55], "tape": 56, "vol": 40, "ops": [["highpass", 39]]}]
+      }
+    },
+    {
+      "id": 202, "name": "dinohyumon", "replaces": 42,
+      "_": "Leomon's cries 0.25 semitones up, a hard metallic edge.",
+      "cries": {
+        "53": [{"from": [42, 53], "tape": 4, "ops": [["ring", 8, 22]], "vol": 92}, {"from": [42, 53], "tape": -2, "vol": 60, "ops": [["ring", 8, 22]]}],
+        "54": [{"from": [42, 54], "tape": 4, "ops": [["ring", 8, 22]], "vol": 92}, {"from": [42, 54], "tape": -2, "vol": 60, "ops": [["ring", 8, 22]]}],
+        "55": [{"from": [42, 55], "tape": 4, "ops": [["ring", 8, 22]], "vol": 92}, {"from": [42, 55], "tape": -2, "vol": 60, "ops": [["ring", 8, 22]]}]
+      }
+    },
+    {
+      "id": 203, "name": "antylamon", "replaces": 42,
+      "_": "Leomon's cries at their own pitch, a light octave above.",
+      "cries": {
+        "53": [{"from": [42, 53], "tape": 0, "vol": 92}, {"from": [42, 53], "tape": 192, "vol": 34}],
+        "54": [{"from": [42, 54], "tape": 0, "vol": 92}, {"from": [42, 54], "tape": 192, "vol": 34}],
+        "55": [{"from": [42, 55], "tape": 0, "vol": 92}, {"from": [42, 55], "tape": 192, "vol": 34}]
+      }
+    },
+    {
+      "id": 204, "name": "assaultmon", "replaces": 32,
+      "_": "Centarumon's cries 1.75 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [32, 53], "tape": -28, "ops": [["ring", 28, 36]]}],
+        "54": [{"from": [32, 54], "tape": -28, "ops": [["ring", 28, 36]]}],
+        "55": [{"from": [32, 55], "tape": -28, "ops": [["ring", 28, 36]]}]
+      }
+    },
+    {
+      "id": 205, "name": "arukenimon", "replaces": 26,
+      "_": "Vademon's cries 2 semitones down, muffled and doubled a shade lower.",
+      "cries": {
+        "53": [{"from": [26, 53], "tape": -32, "ops": [["lowpass", 127]], "vol": 92}, {"from": [26, 53], "tape": -38, "vol": 64, "ops": [["lowpass", 127]]}],
+        "54": [{"from": [26, 54], "tape": -32, "ops": [["lowpass", 127]], "vol": 92}, {"from": [26, 54], "tape": -38, "vol": 64, "ops": [["lowpass", 127]]}],
+        "55": [{"from": [26, 55], "tape": -32, "ops": [["lowpass", 127]], "vol": 92}, {"from": [26, 55], "tape": -38, "vol": 64, "ops": [["lowpass", 127]]}]
+      }
+    },
+    {
+      "id": 206, "name": "creepymon", "replaces": 6,
+      "_": "Devimon's cries 2 semitones down, muffled and doubled a shade lower.",
+      "cries": {
+        "53": [{"from": [6, 53], "tape": -32, "ops": [["lowpass", 134]], "vol": 92}, {"from": [6, 53], "tape": -38, "vol": 64, "ops": [["lowpass", 134]]}],
+        "54": [{"from": [6, 54], "tape": -32, "ops": [["lowpass", 134]], "vol": 92}, {"from": [6, 54], "tape": -38, "vol": 64, "ops": [["lowpass", 134]]}],
+        "55": [{"from": [6, 55], "tape": -32, "ops": [["lowpass", 134]], "vol": 92}, {"from": [6, 55], "tape": -38, "vol": 64, "ops": [["lowpass", 134]]}]
+      }
+    },
+    {
+      "id": 207, "name": "bulbmon", "replaces": 36,
+      "_": "Andromon's cries at their own pitch, a metallic ring.",
+      "cries": {
+        "53": [{"from": [36, 53], "tape": 0, "ops": [["ring", 27, 33]]}],
+        "54": [{"from": [36, 54], "tape": 0, "ops": [["ring", 27, 33]]}],
+        "55": [{"from": [36, 55], "tape": 0, "ops": [["ring", 27, 33]]}]
+      }
+    },
+    {
+      "id": 208, "name": "skullsatamon", "replaces": 6,
+      "_": "Devimon's cries 1.25 semitones up, muffled and doubled a shade lower.",
+      "cries": {
+        "53": [{"from": [6, 53], "tape": 20, "ops": [["lowpass", 148]], "vol": 92}, {"from": [6, 53], "tape": 14, "vol": 64, "ops": [["lowpass", 148]]}],
+        "54": [{"from": [6, 54], "tape": 20, "ops": [["lowpass", 148]], "vol": 92}, {"from": [6, 54], "tape": 14, "vol": 64, "ops": [["lowpass", 148]]}],
+        "55": [{"from": [6, 55], "tape": 20, "ops": [["lowpass", 148]], "vol": 92}, {"from": [6, 55], "tape": 14, "vol": 64, "ops": [["lowpass", 148]]}]
+      }
+    },
+    {
+      "id": 209, "name": "taomon", "replaces": 42,
+      "_": "Leomon's cries 0.5 semitones up, a beaten growl.",
+      "cries": {
+        "53": [{"from": [42, 53], "tape": 8, "ops": [["growl", 95, 41]]}],
+        "54": [{"from": [42, 54], "tape": 8, "ops": [["growl", 95, 41]]}],
+        "55": [{"from": [42, 55], "tape": 8, "ops": [["growl", 95, 41]]}]
+      }
+    },
+    {
+      "id": 210, "name": "sakuyamon", "replaces": 42,
+      "_": "Leomon's cries 2 semitones down, a beaten growl.",
+      "cries": {
+        "53": [{"from": [42, 53], "tape": -32, "ops": [["growl", 102, 36]]}],
+        "54": [{"from": [42, 54], "tape": -32, "ops": [["growl", 102, 36]]}],
+        "55": [{"from": [42, 55], "tape": -32, "ops": [["growl", 102, 36]]}]
+      }
+    },
+    {
+      "id": 211, "name": "fujinmon", "replaces": 36,
+      "_": "Andromon's cries 2.5 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [36, 53], "tape": -40, "ops": [["ring", 33, 37]]}],
+        "54": [{"from": [36, 54], "tape": -40, "ops": [["ring", 33, 37]]}],
+        "55": [{"from": [36, 55], "tape": -40, "ops": [["ring", 33, 37]]}]
+      }
+    },
+    {
+      "id": 212, "name": "gallantmon", "replaces": 36,
+      "_": "Andromon's cries 3.75 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [36, 53], "tape": -60, "ops": [["ring", 18, 32]]}],
+        "54": [{"from": [36, 54], "tape": -60, "ops": [["ring", 18, 32]]}],
+        "55": [{"from": [36, 55], "tape": -60, "ops": [["ring", 18, 32]]}]
+      }
+    },
+    {
+      "id": 213, "name": "pharaohmon", "replaces": 36,
+      "_": "Andromon's cries 2.75 semitones down, muffled and doubled a shade lower.",
+      "cries": {
+        "53": [{"from": [36, 53], "tape": -44, "ops": [["lowpass", 143]], "vol": 92}, {"from": [36, 53], "tape": -50, "vol": 64, "ops": [["lowpass", 143]]}],
+        "54": [{"from": [36, 54], "tape": -44, "ops": [["lowpass", 143]], "vol": 92}, {"from": [36, 54], "tape": -50, "vol": 64, "ops": [["lowpass", 143]]}],
+        "55": [{"from": [36, 55], "tape": -44, "ops": [["lowpass", 143]], "vol": 92}, {"from": [36, 55], "tape": -50, "vol": 64, "ops": [["lowpass", 143]]}]
+      }
+    },
+    {
+      "id": 214, "name": "growlmon", "replaces": 8,
+      "_": "Tyrannomon's cries 2.5 semitones up, a beaten growl.",
+      "cries": {
+        "53": [{"from": [8, 53], "tape": 40, "ops": [["growl", 60, 40]]}],
+        "54": [{"from": [8, 54], "tape": 40, "ops": [["growl", 60, 40]]}],
+        "55": [{"from": [8, 55], "tape": 40, "ops": [["growl", 60, 40]]}]
+      }
+    },
+    {
+      "id": 215, "name": "knightmon", "replaces": 36,
+      "_": "Andromon's cries 5.25 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [36, 53], "tape": -84, "ops": [["ring", 17, 29]]}],
+        "54": [{"from": [36, 54], "tape": -84, "ops": [["ring", 17, 29]]}],
+        "55": [{"from": [36, 55], "tape": -84, "ops": [["ring", 17, 29]]}]
+      }
+    },
+    {
+      "id": 216, "name": "kyukimon", "replaces": 5,
+      "_": "Greymon's cries 1.25 semitones down, a hard metallic edge.",
+      "cries": {
+        "53": [{"from": [5, 53], "tape": -20, "ops": [["ring", 8, 24]], "vol": 92}, {"from": [5, 53], "tape": -26, "vol": 60, "ops": [["ring", 8, 24]]}],
+        "54": [{"from": [5, 54], "tape": -20, "ops": [["ring", 8, 24]], "vol": 92}, {"from": [5, 54], "tape": -26, "vol": 60, "ops": [["ring", 8, 24]]}],
+        "55": [{"from": [5, 55], "tape": -20, "ops": [["ring", 8, 24]], "vol": 92}, {"from": [5, 55], "tape": -26, "vol": 60, "ops": [["ring", 8, 24]]}]
+      }
+    },
+    {
+      "id": 217, "name": "lynxmon", "replaces": 42,
+      "_": "Leomon's cries 4.25 semitones down, a beaten growl.",
+      "cries": {
+        "53": [{"from": [42, 53], "tape": -68, "ops": [["growl", 81, 37]]}],
+        "54": [{"from": [42, 54], "tape": -68, "ops": [["growl", 81, 37]]}],
+        "55": [{"from": [42, 55], "tape": -68, "ops": [["growl", 81, 37]]}]
+      }
+    },
+    {
+      "id": 218, "name": "maildramon", "replaces": 32,
+      "_": "Centarumon's cries 2.25 semitones down, a light octave above.",
+      "cries": {
+        "53": [{"from": [32, 53], "tape": -36, "vol": 92}, {"from": [32, 53], "tape": 156, "vol": 34}],
+        "54": [{"from": [32, 54], "tape": -36, "vol": 92}, {"from": [32, 54], "tape": 156, "vol": 34}],
+        "55": [{"from": [32, 55], "tape": -36, "vol": 92}, {"from": [32, 55], "tape": 156, "vol": 34}]
+      }
+    },
+    {
+      "id": 219, "name": "musyamon", "replaces": 30,
+      "_": "Ogremon's cries 1.75 semitones down, a hard metallic edge.",
+      "cries": {
+        "53": [{"from": [30, 53], "tape": -28, "ops": [["ring", 8, 21]], "vol": 92}, {"from": [30, 53], "tape": -34, "vol": 60, "ops": [["ring", 8, 21]]}],
+        "54": [{"from": [30, 54], "tape": -28, "ops": [["ring", 8, 21]], "vol": 92}, {"from": [30, 54], "tape": -34, "vol": 60, "ops": [["ring", 8, 21]]}],
+        "55": [{"from": [30, 55], "tape": -28, "ops": [["ring", 8, 21]], "vol": 92}, {"from": [30, 55], "tape": -34, "vol": 60, "ops": [["ring", 8, 21]]}]
+      }
+    },
+    {
+      "id": 220, "name": "wargrowlmon", "replaces": 8,
+      "_": "Tyrannomon's cries 3.25 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [8, 53], "tape": -52, "ops": [["ring", 30, 28]]}],
+        "54": [{"from": [8, 54], "tape": -52, "ops": [["ring", 30, 28]]}],
+        "55": [{"from": [8, 55], "tape": -52, "ops": [["ring", 30, 28]]}]
+      }
+    },
+    {
+      "id": 221, "name": "gargoylemon", "replaces": 30,
+      "_": "Ogremon's cries 1 semitone down, a light octave above.",
+      "cries": {
+        "53": [{"from": [30, 53], "tape": -16, "vol": 92}, {"from": [30, 53], "tape": 176, "vol": 34}],
+        "54": [{"from": [30, 54], "tape": -16, "vol": 92}, {"from": [30, 54], "tape": 176, "vol": 34}],
+        "55": [{"from": [30, 55], "tape": -16, "vol": 92}, {"from": [30, 55], "tape": 176, "vol": 34}]
+      }
+    },
+    {
+      "id": 222, "name": "snimon", "replaces": 57,
+      "_": "Yanmamon's cries 2 semitones down, a hard metallic edge.",
+      "cries": {
+        "53": [{"from": [57, 53], "tape": -32, "ops": [["ring", 8, 18]], "vol": 92}, {"from": [57, 53], "tape": -38, "vol": 60, "ops": [["ring", 8, 18]]}],
+        "54": [{"from": [57, 54], "tape": -32, "ops": [["ring", 8, 18]], "vol": 92}, {"from": [57, 54], "tape": -38, "vol": 60, "ops": [["ring", 8, 18]]}],
+        "55": [{"from": [57, 55], "tape": -32, "ops": [["ring", 8, 18]], "vol": 92}, {"from": [57, 55], "tape": -38, "vol": 60, "ops": [["ring", 8, 18]]}]
+      }
+    },
+    {
+      "id": 223, "name": "ghoulmon", "replaces": 5,
+      "_": "Greymon's cries 3 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [5, 53], "tape": -48, "ops": [["ring", 29, 37]]}],
+        "54": [{"from": [5, 54], "tape": -48, "ops": [["ring", 29, 37]]}],
+        "55": [{"from": [5, 55], "tape": -48, "ops": [["ring", 29, 37]]}]
+      }
+    },
+    {
+      "id": 224, "name": "minotarumon", "replaces": 30,
+      "_": "Ogremon's cries 1 semitone down, an upward glide.",
+      "cries": {
+        "53": [{"from": [30, 53], "tape": -16, "ops": [["bend", -14, 14]]}],
+        "54": [{"from": [30, 54], "tape": -16, "ops": [["bend", -14, 14]]}],
+        "55": [{"from": [30, 55], "tape": -16, "ops": [["bend", -14, 14]]}]
+      }
+    },
+    {
+      "id": 225, "name": "vemmon", "replaces": 3,
+      "_": "Agumon's cries 1.5 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [3, 53], "tape": -24, "ops": [["ring", 21, 27]]}],
+        "54": [{"from": [3, 54], "tape": -24, "ops": [["ring", 21, 27]]}],
+        "55": [{"from": [3, 55], "tape": -24, "ops": [["ring", 21, 27]]}]
+      }
+    },
+    {
+      "id": 226, "name": "roachmon", "replaces": 57,
+      "_": "Yanmamon's cries 0.25 semitones down, an upward glide.",
+      "cries": {
+        "53": [{"from": [57, 53], "tape": -4, "ops": [["bend", -12, 18]]}],
+        "54": [{"from": [57, 54], "tape": -4, "ops": [["bend", -12, 18]]}],
+        "55": [{"from": [57, 55], "tape": -4, "ops": [["bend", -12, 18]]}]
+      }
+    },
+    {
+      "id": 227, "name": "raijinmon", "replaces": 36,
+      "_": "Andromon's cries 1.5 semitones up, a metallic ring.",
+      "cries": {
+        "53": [{"from": [36, 53], "tape": 24, "ops": [["ring", 35, 29]]}],
+        "54": [{"from": [36, 54], "tape": 24, "ops": [["ring", 35, 29]]}],
+        "55": [{"from": [36, 55], "tape": 24, "ops": [["ring", 35, 29]]}]
+      }
+    },
+    {
+      "id": 228, "name": "mummymon", "replaces": 42,
+      "_": "Leomon's cries 4.25 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [42, 53], "tape": -68, "ops": [["ring", 20, 36]]}],
+        "54": [{"from": [42, 54], "tape": -68, "ops": [["ring", 20, 36]]}],
+        "55": [{"from": [42, 55], "tape": -68, "ops": [["ring", 20, 36]]}]
+      }
+    },
+    {
+      "id": 229, "name": "megagargomon", "replaces": 36,
+      "_": "Andromon's cries 6.5 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [36, 53], "tape": -104, "ops": [["ring", 27, 31]]}],
+        "54": [{"from": [36, 54], "tape": -104, "ops": [["ring", 27, 31]]}],
+        "55": [{"from": [36, 55], "tape": -104, "ops": [["ring", 27, 31]]}]
+      }
+    },
+    {
+      "id": 230, "name": "raidenmon", "replaces": 54,
+      "_": "HerculesKabuterimon's cries 0.5 semitones up, a metallic ring.",
+      "cries": {
+        "53": [{"from": [54, 53], "tape": 8, "ops": [["ring", 34, 26]]}],
+        "54": [{"from": [54, 54], "tape": 8, "ops": [["ring", 34, 26]]}],
+        "55": [{"from": [54, 55], "tape": 8, "ops": [["ring", 34, 26]]}]
+      }
+    },
+    {
+      "id": 231, "name": "kotemon", "replaces": 15,
+      "_": "Gabumon's cries 1 semitone down, a hard metallic edge.",
+      "cries": {
+        "53": [{"from": [15, 53], "tape": -16, "ops": [["ring", 8, 19]], "vol": 92}, {"from": [15, 53], "tape": -22, "vol": 60, "ops": [["ring", 8, 19]]}],
+        "54": [{"from": [15, 54], "tape": -16, "ops": [["ring", 8, 19]], "vol": 92}, {"from": [15, 54], "tape": -22, "vol": 60, "ops": [["ring", 8, 19]]}],
+        "55": [{"from": [15, 55], "tape": -16, "ops": [["ring", 8, 19]], "vol": 92}, {"from": [15, 55], "tape": -22, "vol": 60, "ops": [["ring", 8, 19]]}]
+      }
+    },
+    {
+      "id": 232, "name": "monmon", "replaces": 15,
+      "_": "Gabumon's cries 0.5 semitones down, a light octave above.",
+      "cries": {
+        "53": [{"from": [15, 53], "tape": -8, "vol": 92}, {"from": [15, 53], "tape": 184, "vol": 34}],
+        "54": [{"from": [15, 54], "tape": -8, "vol": 92}, {"from": [15, 54], "tape": 184, "vol": 34}],
+        "55": [{"from": [15, 55], "tape": -8, "vol": 92}, {"from": [15, 55], "tape": 184, "vol": 34}]
+      }
+    },
+    {
+      "id": 233, "name": "bearmon", "replaces": 3,
+      "_": "Agumon's cries 0.5 semitones down, doubled a shade lower.",
+      "cries": {
+        "53": [{"from": [3, 53], "tape": -8, "vol": 92}, {"from": [3, 53], "tape": -15, "vol": 64}],
+        "54": [{"from": [3, 54], "tape": -8, "vol": 92}, {"from": [3, 54], "tape": -15, "vol": 64}],
+        "55": [{"from": [3, 55], "tape": -8, "vol": 92}, {"from": [3, 55], "tape": -15, "vol": 64}]
+      }
+    },
+    {
+      "id": 234, "name": "renamon", "replaces": 42,
+      "_": "Leomon's cries 2 semitones up, a beaten growl.",
+      "cries": {
+        "53": [{"from": [42, 53], "tape": 32, "ops": [["growl", 88, 38]]}],
+        "54": [{"from": [42, 54], "tape": 32, "ops": [["growl", 88, 38]]}],
+        "55": [{"from": [42, 55], "tape": 32, "ops": [["growl", 88, 38]]}]
+      }
+    },
+    {
+      "id": 235, "name": "wargreymon", "replaces": 12,
+      "_": "MetalGreymonVirus's cries 1 semitone down, a beaten growl.",
+      "cries": {
+        "53": [{"from": [12, 53], "tape": -16, "ops": [["growl", 81, 39]]}],
+        "54": [{"from": [12, 54], "tape": -16, "ops": [["growl", 81, 39]]}],
+        "55": [{"from": [12, 55], "tape": -16, "ops": [["growl", 81, 39]]}]
+      }
+    },
+    {
+      "id": 236, "name": "apocalymon", "replaces": 56,
+      "_": "Myotismon's cries 2.5 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [56, 53], "tape": -40, "ops": [["ring", 20, 30]]}],
+        "54": [{"from": [56, 54], "tape": -40, "ops": [["ring", 20, 30]]}],
+        "55": [{"from": [56, 55], "tape": -40, "ops": [["ring", 20, 30]]}]
+      }
+    },
+    {
+      "id": 237, "name": "pukumon", "replaces": 43,
+      "_": "Coelamon's cries 0.75 semitones up, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [43, 53], "tape": 12, "ops": [["highpass", 37]], "vol": 92}, {"from": [43, 53], "tape": 124, "vol": 40, "ops": [["highpass", 37]]}],
+        "54": [{"from": [43, 54], "tape": 12, "ops": [["highpass", 37]], "vol": 92}, {"from": [43, 54], "tape": 124, "vol": 40, "ops": [["highpass", 37]]}],
+        "55": [{"from": [43, 55], "tape": 12, "ops": [["highpass", 37]], "vol": 92}, {"from": [43, 55], "tape": 124, "vol": 40, "ops": [["highpass", 37]]}]
+      }
+    },
+    {
+      "id": 238, "name": "neocrimson", "replaces": 8,
+      "_": "Tyrannomon's cries 2.5 semitones down, a beaten growl.",
+      "cries": {
+        "53": [{"from": [8, 53], "tape": -40, "ops": [["growl", 74, 38]]}],
+        "54": [{"from": [8, 54], "tape": -40, "ops": [["growl", 74, 38]]}],
+        "55": [{"from": [8, 55], "tape": -40, "ops": [["growl", 74, 38]]}]
+      }
+    },
+    {
+      "id": 239, "name": "beelzemon", "replaces": 42,
+      "_": "Leomon's cries 0.5 semitones up, a metallic ring.",
+      "cries": {
+        "53": [{"from": [42, 53], "tape": 8, "ops": [["ring", 19, 27]]}],
+        "54": [{"from": [42, 54], "tape": 8, "ops": [["ring", 19, 27]]}],
+        "55": [{"from": [42, 55], "tape": 8, "ops": [["ring", 19, 27]]}]
+      }
+    },
+    {
+      "id": 240, "name": "blackwargreymon", "replaces": 5,
+      "_": "Greymon's cries 2.5 semitones down, muffled and doubled a shade lower.",
+      "cries": {
+        "53": [{"from": [5, 53], "tape": -40, "ops": [["lowpass", 138]], "vol": 92}, {"from": [5, 53], "tape": -46, "vol": 64, "ops": [["lowpass", 138]]}],
+        "54": [{"from": [5, 54], "tape": -40, "ops": [["lowpass", 138]], "vol": 92}, {"from": [5, 54], "tape": -46, "vol": 64, "ops": [["lowpass", 138]]}],
+        "55": [{"from": [5, 55], "tape": -40, "ops": [["lowpass", 138]], "vol": 92}, {"from": [5, 55], "tape": -46, "vol": 64, "ops": [["lowpass", 138]]}]
+      }
+    },
+    {
+      "id": 241, "name": "cannondramon", "replaces": 48,
+      "_": "Megadramon's cries at their own pitch, a metallic ring.",
+      "cries": {
+        "53": [{"from": [48, 53], "tape": 0, "ops": [["ring", 33, 29]]}],
+        "54": [{"from": [48, 54], "tape": 0, "ops": [["ring", 33, 29]]}],
+        "55": [{"from": [48, 55], "tape": 0, "ops": [["ring", 33, 29]]}]
+      }
+    },
+    {
+      "id": 242, "name": "malomyotismon", "replaces": 56,
+      "_": "Myotismon's cries 3 semitones down, muffled and doubled a shade lower.",
+      "cries": {
+        "53": [{"from": [56, 53], "tape": -48, "ops": [["lowpass", 112]], "vol": 92}, {"from": [56, 53], "tape": -54, "vol": 64, "ops": [["lowpass", 112]]}],
+        "54": [{"from": [56, 54], "tape": -48, "ops": [["lowpass", 112]], "vol": 92}, {"from": [56, 54], "tape": -54, "vol": 64, "ops": [["lowpass", 112]]}],
+        "55": [{"from": [56, 55], "tape": -48, "ops": [["lowpass", 112]], "vol": 92}, {"from": [56, 55], "tape": -54, "vol": 64, "ops": [["lowpass", 112]]}]
+      }
+    },
+    {
+      "id": 243, "name": "armageddemon", "replaces": 41,
+      "_": "Monochromon's cries 3 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [41, 53], "tape": -48, "ops": [["ring", 25, 31]]}],
+        "54": [{"from": [41, 54], "tape": -48, "ops": [["ring", 25, 31]]}],
+        "55": [{"from": [41, 55], "tape": -48, "ops": [["ring", 25, 31]]}]
+      }
+    },
+    {
+      "id": 244, "name": "suijinmon", "replaces": 24,
+      "_": "SkullGreymon's cries 0.5 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [24, 53], "tape": -8, "ops": [["ring", 32, 26]]}],
+        "54": [{"from": [24, 54], "tape": -8, "ops": [["ring", 32, 26]]}],
+        "55": [{"from": [24, 55], "tape": -8, "ops": [["ring", 32, 26]]}]
+      }
+    },
+    {
+      "id": 245, "name": "kyubimon", "replaces": 20,
+      "_": "Garurumon's cries 1 semitone down, a beaten growl.",
+      "cries": {
+        "53": [{"from": [20, 53], "tape": -16, "ops": [["growl", 123, 39]]}],
+        "54": [{"from": [20, 54], "tape": -16, "ops": [["growl", 123, 39]]}],
+        "55": [{"from": [20, 55], "tape": -16, "ops": [["growl", 123, 39]]}]
+      }
+    },
+    {
+      "id": 246, "name": "zanbamon", "replaces": 29,
+      "_": "Unimon's cries 2.5 semitones down, a hard metallic edge.",
+      "cries": {
+        "53": [{"from": [29, 53], "tape": -40, "ops": [["ring", 8, 20]], "vol": 92}, {"from": [29, 53], "tape": -46, "vol": 60, "ops": [["ring", 8, 20]]}],
+        "54": [{"from": [29, 54], "tape": -40, "ops": [["ring", 8, 20]], "vol": 92}, {"from": [29, 54], "tape": -46, "vol": 60, "ops": [["ring", 8, 20]]}],
+        "55": [{"from": [29, 55], "tape": -40, "ops": [["ring", 8, 20]], "vol": 92}, {"from": [29, 55], "tape": -46, "vol": 60, "ops": [["ring", 8, 20]]}]
+      }
+    },
+    {
+      "id": 247, "name": "kurisarimon", "replaces": 23,
+      "_": "Vegiemon's cries 1.5 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [23, 53], "tape": -24, "ops": [["ring", 17, 31]]}],
+        "54": [{"from": [23, 54], "tape": -24, "ops": [["ring", 17, 31]]}],
+        "55": [{"from": [23, 55], "tape": -24, "ops": [["ring", 17, 31]]}]
+      }
+    },
+    {
+      "id": 248, "name": "bastemon", "replaces": 27,
+      "_": "Patamon's cries 5 semitones down, muffled and doubled a shade lower.",
+      "cries": {
+        "53": [{"from": [27, 53], "tape": -80, "ops": [["lowpass", 134]], "vol": 92}, {"from": [27, 53], "tape": -86, "vol": 64, "ops": [["lowpass", 134]]}],
+        "54": [{"from": [27, 54], "tape": -80, "ops": [["lowpass", 134]], "vol": 92}, {"from": [27, 54], "tape": -86, "vol": 64, "ops": [["lowpass", 134]]}],
+        "55": [{"from": [27, 55], "tape": -80, "ops": [["lowpass", 134]], "vol": 92}, {"from": [27, 55], "tape": -86, "vol": 64, "ops": [["lowpass", 134]]}]
+      }
+    },
+    {
+      "id": 249, "name": "guilmon", "replaces": 3,
+      "_": "Agumon's cries 1.25 semitones down, a beaten growl.",
+      "cries": {
+        "53": [{"from": [3, 53], "tape": -20, "ops": [["growl", 81, 39]]}],
+        "54": [{"from": [3, 54], "tape": -20, "ops": [["growl", 81, 39]]}],
+        "55": [{"from": [3, 55], "tape": -20, "ops": [["growl", 81, 39]]}]
+      }
+    },
+    {
+      "id": 250, "name": "garudamon", "replaces": 19,
+      "_": "Birdramon's cries 1.25 semitones down, a beaten growl.",
+      "cries": {
+        "53": [{"from": [19, 53], "tape": -20, "ops": [["growl", 60, 36]]}],
+        "54": [{"from": [19, 54], "tape": -20, "ops": [["growl", 60, 36]]}],
+        "55": [{"from": [19, 55], "tape": -20, "ops": [["growl", 60, 36]]}]
+      }
+    },
+    {
+      "id": 251, "name": "omnimon", "replaces": 5,
+      "_": "Greymon's cries 2.5 semitones down, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [5, 53], "tape": -40, "ops": [["highpass", 37]], "vol": 92}, {"from": [5, 53], "tape": 72, "vol": 40, "ops": [["highpass", 37]]}],
+        "54": [{"from": [5, 54], "tape": -40, "ops": [["highpass", 37]], "vol": 92}, {"from": [5, 54], "tape": 72, "vol": 40, "ops": [["highpass", 37]]}],
+        "55": [{"from": [5, 55], "tape": -40, "ops": [["highpass", 37]], "vol": 92}, {"from": [5, 55], "tape": 72, "vol": 40, "ops": [["highpass", 37]]}]
+      }
+    },
+    {
+      "id": 252, "name": "pabumon", "replaces": 1,
+      "_": "Botamon's cries at their own pitch, an upward glide.",
+      "cries": {
+        "53": [{"from": [1, 53], "tape": 0, "ops": [["bend", -10, 14]]}],
+        "54": [{"from": [1, 54], "tape": 0, "ops": [["bend", -10, 14]]}],
+        "55": [{"from": [1, 55], "tape": 0, "ops": [["bend", -10, 14]]}]
+      }
+    },
+    {
+      "id": 253, "name": "pichimon", "replaces": 2,
+      "_": "Koromon's cries 0.5 semitones down, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [2, 53], "tape": -8, "ops": [["highpass", 47]], "vol": 92}, {"from": [2, 53], "tape": 104, "vol": 40, "ops": [["highpass", 47]]}],
+        "54": [{"from": [2, 54], "tape": -8, "ops": [["highpass", 47]], "vol": 92}, {"from": [2, 54], "tape": 104, "vol": 40, "ops": [["highpass", 47]]}],
+        "55": [{"from": [2, 55], "tape": -8, "ops": [["highpass", 47]], "vol": 92}, {"from": [2, 55], "tape": 104, "vol": 40, "ops": [["highpass", 47]]}]
+      }
+    },
+    {
+      "id": 254, "name": "yukimibotamon", "replaces": 1,
+      "_": "Botamon's cries at their own pitch, a light octave above.",
+      "cries": {
+        "53": [{"from": [1, 53], "tape": 0, "vol": 92}, {"from": [1, 53], "tape": 192, "vol": 34}],
+        "54": [{"from": [1, 54], "tape": 0, "vol": 92}, {"from": [1, 54], "tape": 192, "vol": 34}],
+        "55": [{"from": [1, 55], "tape": 0, "vol": 92}, {"from": [1, 55], "tape": 192, "vol": 34}]
+      }
+    },
+    {
+      "id": 255, "name": "nyokimon", "replaces": 1,
+      "_": "Botamon's cries 2 semitones down, an upward glide.",
+      "cries": {
+        "53": [{"from": [1, 53], "tape": -32, "ops": [["bend", -15, 15]]}],
+        "54": [{"from": [1, 54], "tape": -32, "ops": [["bend", -15, 15]]}],
+        "55": [{"from": [1, 55], "tape": -32, "ops": [["bend", -15, 15]]}]
+      }
+    },
+    {
+      "id": 256, "name": "motimon", "replaces": 2,
+      "_": "Koromon's cries 0.25 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [2, 53], "tape": -4, "ops": [["ring", 32, 32]]}],
+        "54": [{"from": [2, 54], "tape": -4, "ops": [["ring", 32, 32]]}],
+        "55": [{"from": [2, 55], "tape": -4, "ops": [["ring", 32, 32]]}]
+      }
+    },
+    {
+      "id": 257, "name": "bukamon", "replaces": 2,
+      "_": "Koromon's cries 1.5 semitones down, thinned, with a bright fifth above.",
+      "cries": {
+        "53": [{"from": [2, 53], "tape": -24, "ops": [["highpass", 35]], "vol": 92}, {"from": [2, 53], "tape": 88, "vol": 40, "ops": [["highpass", 35]]}],
+        "54": [{"from": [2, 54], "tape": -24, "ops": [["highpass", 35]], "vol": 92}, {"from": [2, 54], "tape": 88, "vol": 40, "ops": [["highpass", 35]]}],
+        "55": [{"from": [2, 55], "tape": -24, "ops": [["highpass", 35]], "vol": 92}, {"from": [2, 55], "tape": 88, "vol": 40, "ops": [["highpass", 35]]}]
+      }
+    },
+    {
+      "id": 258, "name": "nyaromon", "replaces": 2,
+      "_": "Koromon's cries 0.5 semitones down, a bright fifth above.",
+      "cries": {
+        "53": [{"from": [2, 53], "tape": -8, "vol": 92}, {"from": [2, 53], "tape": 104, "vol": 44}],
+        "54": [{"from": [2, 54], "tape": -8, "vol": 92}, {"from": [2, 54], "tape": 104, "vol": 44}],
+        "55": [{"from": [2, 55], "tape": -8, "vol": 92}, {"from": [2, 55], "tape": 104, "vol": 44}]
+      }
+    },
+    {
+      "id": 259, "name": "yokomon", "replaces": 2,
+      "_": "Koromon's cries 2.5 semitones down, an upward glide.",
+      "cries": {
+        "53": [{"from": [2, 53], "tape": -40, "ops": [["bend", -11, 23]]}],
+        "54": [{"from": [2, 54], "tape": -40, "ops": [["bend", -11, 23]]}],
+        "55": [{"from": [2, 55], "tape": -40, "ops": [["bend", -11, 23]]}]
+      }
+    },
+    {
+      "id": 260, "name": "chaosgreymon", "replaces": 12,
+      "_": "MetalGreymonVirus's cries at their own pitch, muffled and doubled a shade lower.",
+      "cries": {
+        "53": [{"from": [12, 53], "tape": 0, "ops": [["lowpass", 136]], "vol": 92}, {"from": [12, 53], "tape": -6, "vol": 64, "ops": [["lowpass", 136]]}],
+        "54": [{"from": [12, 54], "tape": 0, "ops": [["lowpass", 136]], "vol": 92}, {"from": [12, 54], "tape": -6, "vol": 64, "ops": [["lowpass", 136]]}],
+        "55": [{"from": [12, 55], "tape": 0, "ops": [["lowpass", 136]], "vol": 92}, {"from": [12, 55], "tape": -6, "vol": 64, "ops": [["lowpass", 136]]}]
+      }
+    },
+    {
+      "id": 261, "name": "chaosseadramon", "replaces": 55,
+      "_": "MegaSeadramon's cries 2.25 semitones down, a metallic ring.",
+      "cries": {
+        "53": [{"from": [55, 53], "tape": -36, "ops": [["ring", 23, 31]]}],
+        "54": [{"from": [55, 54], "tape": -36, "ops": [["ring", 23, 31]]}],
+        "55": [{"from": [55, 55], "tape": -36, "ops": [["ring", 23, 31]]}]
+      }
+    },
+    {
+      "id": 262, "name": "chaospiedmon", "replaces": 6,
+      "_": "Devimon's cries 3 semitones down, a hard metallic edge.",
+      "cries": {
+        "53": [{"from": [6, 53], "tape": -48, "ops": [["ring", 8, 18]], "vol": 92}, {"from": [6, 53], "tape": -54, "vol": 60, "ops": [["ring", 8, 18]]}],
+        "54": [{"from": [6, 54], "tape": -48, "ops": [["ring", 8, 18]], "vol": 92}, {"from": [6, 54], "tape": -54, "vol": 60, "ops": [["ring", 8, 18]]}],
+        "55": [{"from": [6, 55], "tape": -48, "ops": [["ring", 8, 18]], "vol": 92}, {"from": [6, 55], "tape": -54, "vol": 60, "ops": [["ring", 8, 18]]}]
+      }
+    }
+  ]
+}

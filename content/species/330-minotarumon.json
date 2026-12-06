@@ -24,7 +24,7 @@
                      [55, 56], [56, 57], [57, 49], [49, 58]]
   },
   "texture": {"file": "build/batch13/Minotarumon.TIM", "entry": 0},
-  "voice": 30,
+  "voice": 224,
   "battle_music": "normal-battle",
   "boosted_technique": "Tremar",
   "condition_bubble": [0, -47, -2, 17],

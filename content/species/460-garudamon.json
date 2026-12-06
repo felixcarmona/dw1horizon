@@ -24,7 +24,7 @@
                      [52, 56], [60, 53], [53, 56], [56, 54], [61, 57], [57, 54], [54, 61]]
   },
   "texture": {"file": "build/fitfix/Garudamon.TIM", "entry": 0},
-  "voice": 19,
+  "voice": 250,
   "battle_music": "normal-battle",
   "boosted_technique": "Dynamite Kick (44)",
   "condition_bubble": [43, -74, -143, 26],

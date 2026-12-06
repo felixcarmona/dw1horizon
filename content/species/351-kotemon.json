@@ -22,7 +22,7 @@
     "slot_aliases": [[50, 46], [51, 47], [47, 49], [49, 52], [54, 46], [55, 48], [48, 52], [52, 46], [46, 55]]
   },
   "texture": {"file": "build/batch16/Kotemon.TIM", "entry": 0},
-  "voice": 15,
+  "voice": 231,
   "battle_music": "normal-battle",
   "boosted_technique": "Quick Slash",
   "condition_bubble": [0, -123, -14, 17],

@@ -21,7 +21,7 @@
                  [11, 11], [12, 1], [13, 13]]
   },
   "texture": {"file": "build/batch9/Pumpkinmon.TIM", "entry": 0},
-  "voice": 21,
+  "voice": 176,
   "battle_music": "normal-battle",
   "boosted_technique": "Fire Tower",
   "condition_bubble": [0, -175, 0, 2],

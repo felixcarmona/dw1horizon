@@ -25,7 +25,7 @@
                      [57, 50], [58, 50], [59, 47], [60, 47], [61, 50], [50, 47], [47, 61]]
   },
   "texture": {"file": "build/batch11/Armormon.TIM", "entry": 0},
-  "voice": 32,
+  "voice": 204,
   "battle_music": "normal-battle",
   "boosted_technique": "All Range Beam",
   "condition_bubble": [1, -123, -25, 16],

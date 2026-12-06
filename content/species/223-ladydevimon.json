@@ -23,7 +23,7 @@
                  [27, 18]]
   },
   "texture": {"file": "build/batch4/LadyDevimon.TIM", "entry": 0},
-  "voice": 6,
+  "voice": 120,
   "battle_music": "normal-battle",
   "boosted_technique": "Death Grip",
   "condition_bubble": [45, -194, 72, 2],

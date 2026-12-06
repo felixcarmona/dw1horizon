@@ -23,7 +23,7 @@
                      [56, 57], [57, 49], [49, 58]]
   },
   "texture": {"file": "build/batch13/Gargoylemon.TIM", "entry": 0},
-  "voice": 30,
+  "voice": 221,
   "battle_music": "normal-battle",
   "boosted_technique": "Tremar",
   "condition_bubble": [0, -44, 18, 18],

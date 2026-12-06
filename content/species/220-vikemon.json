@@ -22,7 +22,7 @@
                  [19, 1], [20, 20], [21, 20], [22, 20], [23, 23], [24, 11], [25, 11], [26, 26]]
   },
   "texture": {"file": "build/batch4/Vikemon.TIM", "entry": 0},
-  "voice": 46,
+  "voice": 117,
   "battle_music": "normal-battle",
   "boosted_technique": "Tidal Wave",
   "condition_bubble": [0, -98, -69, 20],

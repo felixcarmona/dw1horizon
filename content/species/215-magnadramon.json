@@ -26,7 +26,7 @@
                      [59, 47], [60, 46]]
   },
   "texture": {"file": "build/batch3/Magnadramon.TIM", "entry": 0},
-  "voice": 7,
+  "voice": 112,
   "battle_music": "normal-battle",
   "boosted_technique": "Judgment Ray",
   "condition_bubble": [-30, 21, -255, 2],

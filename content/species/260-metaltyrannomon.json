@@ -22,7 +22,7 @@
                  [19, 19], [20, 19], [21, 19], [22, 1]]
   },
   "texture": {"file": "build/batch7/MetalTyrannomon.TIM", "entry": 0},
-  "voice": 8,
+  "voice": 156,
   "battle_music": "normal-battle",
   "boosted_technique": "Pulse Laser",
   "condition_bubble": [0, -122, 22, 12],

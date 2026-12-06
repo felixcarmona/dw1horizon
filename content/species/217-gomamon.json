@@ -21,7 +21,7 @@
                  [18, 20], [19, 1], [20, 1]]
   },
   "texture": {"file": "build/batch4/Gomamon.TIM", "entry": 0},
-  "voice": 4,
+  "voice": 114,
   "battle_music": "normal-battle",
   "boosted_technique": "Bubble Shot",
   "condition_bubble": [0, -135, 16, 21],

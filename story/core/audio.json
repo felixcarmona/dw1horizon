@@ -12,6 +12,7 @@
       "VLALL",
       "ESALL"
     ],
+    "voices": "content/sound/voices.json",
     "music": "FAALL",
     "instruments_font": 28,
     "theme_font": 34,

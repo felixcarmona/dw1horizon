@@ -22,7 +22,7 @@
                  [19, 20], [20, 18], [21, 22], [22, 23], [23, 18]]
   },
   "texture": {"file": "build/batch3/MagnaAngemon.TIM", "entry": 0},
-  "voice": 18,
+  "voice": 103,
   "battle_music": "normal-battle",
   "boosted_technique": "Judgment Ray",
   "condition_bubble": [-1, -113, -49, 3],

@@ -20,7 +20,7 @@
                  [11, 11], [12, 12], [13, 2], [14, 2], [15, 2], [16, 2]]
   },
   "texture": {"file": "build/batch6/Shadramon.TIM", "entry": 0},
-  "voice": 9,
+  "voice": 146,
   "battle_music": "normal-battle",
   "boosted_technique": "Red Inferno",
   "condition_bubble": [-3, -103, 23, 3],

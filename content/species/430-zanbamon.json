@@ -25,7 +25,7 @@
                      [58, 49], [59, 49], [49, 46], [60, 46]]
   },
   "texture": {"file": "build/rigfix/Zanbamon.TIM", "entry": 0},
-  "voice": 29,
+  "voice": 246,
   "battle_music": "normal-battle",
   "boosted_technique": "Giant Cleave",
   "condition_bubble": [0, -169, -65, 4],

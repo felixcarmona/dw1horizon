@@ -22,7 +22,7 @@
                  [27, 27], [28, 28], [29, 29], [30, 25], [31, 25], [32, 25]]
   },
   "texture": {"file": "build/neocrimson-out/NeoCrimson.TIM", "entry": 0},
-  "voice": 8,
+  "voice": 238,
   "battle_music": "normal-battle",
   "boosted_technique": "Inifinity Burn",
   "condition_bubble": [6, -163, -1, 13],

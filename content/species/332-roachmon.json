@@ -23,7 +23,7 @@
                  [27, 25]]
   },
   "texture": {"file": "build/batch13/Gokimon.TIM", "entry": 0},
-  "voice": 57,
+  "voice": 226,
   "battle_music": "normal-battle",
   "boosted_technique": "Big Poop Toss",
   "condition_bubble": [0, -96, -45, 27],

@@ -21,7 +21,7 @@
                  [20, 1], [21, 1]]
   },
   "texture": {"file": "build/batch7/Vi-Elecmon.TIM", "entry": 0},
-  "voice": 16,
+  "voice": 152,
   "battle_music": "normal-battle",
   "boosted_technique": "Static Elect",
   "condition_bubble": [0, -74, -80, 2],

@@ -23,7 +23,7 @@
                      [57, 56], [56, 52]]
   },
   "texture": {"file": "build/batch10/Clockmon.TIM", "entry": 0},
-  "voice": 36,
+  "voice": 186,
   "battle_music": "normal-battle",
   "boosted_technique": "Power Crane",
   "condition_bubble": [0, -125, -18, 13],

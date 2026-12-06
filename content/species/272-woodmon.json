@@ -23,7 +23,7 @@
                      [54, 52], [52, 46], [46, 58]]
   },
   "texture": {"file": "build/batch8/Woodmon.TIM", "entry": 0},
-  "voice": 23,
+  "voice": 168,
   "battle_music": "normal-battle",
   "boosted_technique": "Green Trap",
   "condition_bubble": [-92, -149, -6, 6],

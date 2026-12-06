@@ -23,7 +23,7 @@
                      [57, 47], [47, 50]]
   },
   "texture": {"file": "build/batch2/ExVeemon.TIM", "entry": 0},
-  "voice": 5,
+  "voice": 92,
   "battle_music": "normal-battle",
   "boosted_technique": "Heat Laser",
   "condition_bubble": [-52, -125, -31, 4],

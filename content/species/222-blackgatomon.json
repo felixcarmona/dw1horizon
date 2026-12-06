@@ -23,7 +23,7 @@
                      [58, 48], [48, 52], [52, 46], [46, 58]]
   },
   "texture": {"file": "build/batch4/BlackGatomon.TIM", "entry": 0},
-  "voice": 27,
+  "voice": 119,
   "battle_music": "normal-battle",
   "boosted_technique": "Nightmare",
   "condition_bubble": [0, -58, -5, 1],

@@ -21,7 +21,7 @@
     "slot_aliases": [[47, 49], [49, 48], [51, 52], [53, 48], [48, 52], [54, 46], [55, 50], [50, 46], [46, 55]]
   },
   "texture": {"file": "build/batch5/Gizamon.TIM", "entry": 0},
-  "voice": 4,
+  "voice": 135,
   "battle_music": "normal-battle",
   "boosted_technique": "Bubble Shot",
   "condition_bubble": [0, -128, -140, 1],

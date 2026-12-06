@@ -23,7 +23,7 @@
                  [28, 28], [29, 1], [30, 30]]
   },
   "texture": {"file": "build/batch9/MarineDevimon.TIM", "entry": 0},
-  "voice": 6,
+  "voice": 175,
   "battle_music": "normal-battle",
   "boosted_technique": "Death Grip",
   "condition_bubble": [0, -129, -94, 31],

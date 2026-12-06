@@ -24,7 +24,7 @@
                      [59, 49], [49, 51], [60, 51], [61, 50], [50, 51]]
   },
   "texture": {"file": "build/batch13/Raijinmon.TIM", "entry": 0},
-  "voice": 36,
+  "voice": 227,
   "battle_music": "normal-battle",
   "boosted_technique": "Thunder Justice",
   "condition_bubble": [0, -120, 7, 4],

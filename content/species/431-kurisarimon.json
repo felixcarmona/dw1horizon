@@ -24,7 +24,7 @@
     "slot_aliases": [[47, 51], [49, 51], [53, 51], [48, 46], [52, 46], [50, 54], [51, 54], [55, 54], [56, 54]]
   },
   "texture": {"file": "build/rigfix/Chrysalimon.TIM", "entry": 0},
-  "voice": 23,
+  "voice": 247,
   "battle_music": "normal-battle",
   "boosted_technique": "Delete Program",
   "condition_bubble": [0, -100, -5, 31],

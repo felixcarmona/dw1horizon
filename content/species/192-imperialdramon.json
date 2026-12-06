@@ -25,7 +25,7 @@
                      [47, 62]]
   },
   "texture": {"file": "build/batch/Imperialdramon.TIM", "entry": 0},
-  "voice": 48,
+  "voice": 73,
   "battle_music": "normal-battle",
   "boosted_technique": "DG Dimension",
   "condition_bubble": [-11, -121, -254, 5],

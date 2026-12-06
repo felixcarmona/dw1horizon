@@ -24,7 +24,7 @@
                      [61, 46], [62, 47], [47, 46], [46, 62], [63, 53], [53, 52], [52, 63]]
   },
   "texture": {"file": "build/batch10/Marsmon.TIM", "entry": 0},
-  "voice": 42,
+  "voice": 193,
   "battle_music": "normal-battle",
   "boosted_technique": "Inifinity Burn",
   "condition_bubble": [0, -104, 32, 9],

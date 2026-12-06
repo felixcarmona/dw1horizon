@@ -24,7 +24,7 @@
                      [57, 52], [58, 56], [59, 52], [60, 52], [61, 56], [56, 52]]
   },
   "texture": {"file": "build/batch12/Pharaohmon.TIM", "entry": 0},
-  "voice": 36,
+  "voice": 213,
   "battle_music": "normal-battle",
   "boosted_technique": "Bug",
   "condition_bubble": [0, -127, -13, 5],

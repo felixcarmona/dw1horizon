@@ -25,7 +25,7 @@
                      [57, 47], [58, 52], [59, 47], [60, 47], [61, 47], [47, 52]]
   },
   "texture": {"file": "build/batch13/Ghoulmon.TIM", "entry": 0},
-  "voice": 5,
+  "voice": 223,
   "battle_music": "normal-battle",
   "boosted_technique": "Black Gate",
   "condition_bubble": [0, -276, -184, 1],

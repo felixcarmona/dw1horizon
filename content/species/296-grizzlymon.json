@@ -22,7 +22,7 @@
                      [48, 55], [58, 55], [55, 53], [53, 58]]
   },
   "texture": {"file": "build/batch10/Grizzlymon.TIM", "entry": 0},
-  "voice": 46,
+  "voice": 192,
   "battle_music": "normal-battle",
   "boosted_technique": "Tremar",
   "condition_bubble": [0, -152, -11, 2],

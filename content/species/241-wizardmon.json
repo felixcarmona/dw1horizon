@@ -22,7 +22,7 @@
     "slot_aliases": [[47, 46], [48, 46], [49, 54], [50, 55], [51, 55], [52, 55], [56, 46], [57, 53], [53, 55]]
   },
   "texture": {"file": "build/batch6/Wizardmon.TIM", "entry": 0},
-  "voice": 9,
+  "voice": 137,
   "battle_music": "normal-battle",
   "boosted_technique": "Electric Cloud",
   "condition_bubble": [0, -172, 0, 2],

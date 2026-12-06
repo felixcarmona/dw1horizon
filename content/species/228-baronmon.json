@@ -23,7 +23,7 @@
     "slot_aliases": [[48, 51], [49, 50], [51, 50], [52, 50], [53, 50], [54, 50], [55, 50], [50, 47], [56, 47]]
   },
   "texture": {"file": "build/batch4/Baronmon.TIM", "entry": 0},
-  "voice": 9,
+  "voice": 124,
   "battle_music": "normal-battle",
   "boosted_technique": "Meltdown",
   "condition_bubble": [-27, -101, 28, 3],

@@ -22,7 +22,7 @@
                  [19, 13], [20, 20], [21, 21]]
   },
   "texture": {"file": "build/batch9/Cyclonemon.TIM", "entry": 0},
-  "voice": 8,
+  "voice": 177,
   "battle_music": "normal-battle",
   "boosted_technique": "Heat Laser",
   "condition_bubble": [-9, -74, -32, 9],

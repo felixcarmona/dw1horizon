@@ -22,7 +22,7 @@
                  [19, 19]]
   },
   "texture": {"file": "build/batch8/Plesiomon.TIM", "entry": 0},
-  "voice": 55,
+  "voice": 167,
   "battle_music": "normal-battle",
   "boosted_technique": "Hydro Cannon",
   "condition_bubble": [0, 19, -103, 15],

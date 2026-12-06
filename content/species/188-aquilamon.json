@@ -23,7 +23,7 @@
                      [46, 48], [48, 52]]
   },
   "texture": {"file": "build/batch/Aquilamon.TIM", "entry": 0},
-  "voice": 19,
+  "voice": 87,
   "battle_music": "normal-battle",
   "boosted_technique": "Confused Storm",
   "condition_bubble": [0, -19, -62, 5],

@@ -49,7 +49,9 @@ def bank_commands(out, scratch, manifest=DEFAULT_MANIFEST):
     jingle = load(manifest)['jingle']
     src, effect = jingle['from']
     esall = str(out / 'ESALL.VHB')
+    vball = str(out / 'VBALL.VHB')
     return ([['index', name, '-o', str(out / (name + '.VHB'))] for name in spec['indexed']] + [
+        ['voices', vball, '-o', vball, '--recipes', str(ROOT / spec['voices'])],
         ['copy-effect', esall, str(src), str(effect), *[f'{r}={n}' for r, n in jingle['effects'].items()], '-o', esall],
         ['add-font', song, '--instruments', instruments, '-o', final, '--loop'],
         ['add-font', song, '--instruments', instruments, '--prog-map', spec['program_map'], '--vhb', final,

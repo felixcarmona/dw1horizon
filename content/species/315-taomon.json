@@ -25,7 +25,7 @@
                      [57, 46], [58, 46], [59, 52], [60, 46], [46, 52]]
   },
   "texture": {"file": "build/batch12/Taomon.TIM", "entry": 0},
-  "voice": 42,
+  "voice": 209,
   "battle_music": "normal-battle",
   "boosted_technique": "Magma Bomb",
   "condition_bubble": [0, -92, 20, 23],
