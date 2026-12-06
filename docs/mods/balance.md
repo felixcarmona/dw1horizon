@@ -405,7 +405,8 @@ Requirement tests: `tools/test_evo_tree.py --practical`, `tools/economy_audit.py
 
 | What | Disc | Now | Why |
 |---|---|---|---|
-| Lifetime, Champion wait, Numemon fallback | 360, 144, 96 h | 408, 168, 120 h | a day more as a Champion to reach a target; the Rookie keeps the disc's 72 h wait; the time as an Ultimate does not change |
+| Lifetime, Champion wait, Numemon fallback | 360, 144, 96 h | 408, 168, 96 h | a day more as a Champion to reach a target; the Rookie keeps the disc's 72 h wait and the Numemon fallback the disc's 96 h (it was 120 h until 2026-11-04, [decisions](../decisions.md)); the time as an Ultimate does not change. The numbers in the game are `evolutionTiming` in `content/tables/evolution-rules.json` |
+| Rookie to Numemon | only the 96 h fallback | also: a Rookie that sleeps in the sewer (screen 220) wakes up as Numemon 50 % of the nights (a wake rule in `evolutionRules`, no C) | a Rookie can become Numemon without waiting for a failed Champion pick; Champion qualification is unchanged; the virus bar's Sukamon still wins. |
 | Digiseabass, Chain melon, DV chips (lifetime) | +3, +20, -24 h | +6, +24, -6 h | worth using to stay longer in a form |
 | File City gym base gain | 8 (HP, MP 80) | 10 (100) | less grind; the secondary gains stay |
 | Tiredness of a gym session | HP 10, Off and Def 9, Spd 8, MP 7, Brain 6 | 8 in every gym | no stat is harder to train for its tiredness: about 9 sessions before 70, the same average |
