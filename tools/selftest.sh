@@ -108,6 +108,7 @@ if [ -f "$PATCHED/src/main/evolution.c" ]; then
 else
     skip evolution-selection-host "needs prepared patched decompilation"
 fi
+run walk-rookie       $PY tools/walk_rookie.py --check mods/patches/WALK-AS-ROOKIE-in-the-field-a-partner-past-Rookie-is.patch  # WALK AS ROOKIE's table = the evolution tree
 run species-format    $PY tools/species.py fmt --check                      # content/species in the canonical layout (docs/mods/species.md)
 run species-lint      $PY tools/species.py lint --quiet                     # what the game cannot handle (docs/mods/species.md)
 if [ -d "$DERIVED/species" ]; then
