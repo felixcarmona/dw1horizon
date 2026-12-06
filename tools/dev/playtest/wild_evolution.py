@@ -11,17 +11,17 @@ harness:
     (ranged());
   - sets the evolution chance in the loaded battle overlay (BTL_WILD_EVOLUTION: 100, or 0 for the control fights) so
     the roll is certain, instead of building a disc with other tables;
-  - once, a calm tick after the start, lowers each enemy's HP to 45 % so the roll comes now;
+  - once, a calm tick after the start, lowers each enemy's HP to 45 % so the roll comes now (the control fights too, so
+    they differ only in the chance);
   - for a flee, selects the Run command after the evolution; for a defeat, sets the partner's HP to 0 after it;
   - ceiling: the enemy's Speed at 999 and Brains at 1300 before the fight: Speed must evolve to the ceiling, not 1998,
-    and Brains stay 1300;
+    and Brains stay 1300; the partner's HP is kept full (the evolved enemy at that Speed would win);
   - full-3: every enemy drops its item, the partner comes out hurt and tired at 1 HP (an injury, 99 in 100) and its
     Brains cross 500 (a command learned), so the rewards fill the result box before the evolution's line;
   - noroom: as the rolls come, every free heap block is shrunk below the 0x4800 bytes the texture needs, so the probe
     finds no room: nothing may happen (no freeze, no change, no line); the blocks are put back once the roll is
     dropped; norow: the touched Digimon's row is taken out of BTL_WILD_EVOLVE: nothing may happen either;
-  - control-2: two enemies with quick battle start and the chance at 0, nothing forced: the field after a plain
-    two-enemy fight.
+  - control-2, control-3: two or three enemies and the chance at 0: the same fight without the evolution.
 It checks: every enemy rolled, one enemy evolved (WE_EVOLVED) with every stat above its own, HP at hpPercent of the new
 maximum and a technique of its own loaded; the freeze released (NO_AI_FLAG 0, FINISHING_ENTITY NULL); every enemy its
 own species with its field stats again after the battle; (win) the bits against a control fight; the result box: at
@@ -32,9 +32,8 @@ Every fight checks that malloc3's free list (every block and the free pointer) i
 Stalls (2026-12-06): with the fixture alone (Megaton Punch only, the tamer where the warp left it) the one-enemy fight
 without quick battle start stalled in about 3 fights in 10, on a disc without the mid-battle change as on the new
 disc: the partner walking for good after a wild Digimon that keeps away (moveRange 1, never in reach). The harness:
-arrange() and ranged() leave none. A two-enemy fight with quick battle start can end with the field starting a new
-fight at once (GAME_STATE 1, TAMER_STATE 6: the other Digimon touches the tamer); it does with and without an
-evolution (control-2).
+arrange() and ranged() leave none. A fight with several enemies can end with the field starting a new fight at once
+(GAME_STATE 1, TAMER_STATE 6: another Digimon touches the tamer); the harness reports it as a failure.
 """
 import argparse
 import hashlib
@@ -102,7 +101,7 @@ WS.bp[#WS.bp+1]=PCSX.addBreakpoint({a('BTL_isBattleFinished')},'Exec',4,'wild-ev
  end
  if HAS==0 then return end
  if u8(we+3)~=0 then WS.freeze=WS.freeze+1 end
- if '{case}'~='control' and not WS.lowered and WS.ticks>30 and u32({a('NO_AI_FLAG')})==0 and u8({a('MOD_BATTLE_LOADING')})==0 then
+ if not WS.lowered and WS.ticks>30 and u32({a('NO_AI_FLAG')})==0 and u8({a('MOD_BATTLE_LOADING')})==0 then
   WS.lowered=true
   for i=1,n do local ent=enemy(c,i);if ent>=0x80000000 and ent<0x80200000 then local hp=s16(ent+0x48);w16(ent+0x4c,math.floor(hp*45/100)) end end
   event('enemies at 45 % at tick '..WS.ticks)
@@ -119,7 +118,16 @@ WS.bp[#WS.bp+1]=PCSX.addBreakpoint({a('BTL_isBattleFinished')},'Exec',4,'wild-ev
   WS.shrunk=nil;event('heap restored')
  end
  for i=1,n do
-  if WS.flags[i]~=u8(we+8+i) then WS.flags[i]=u8(we+8+i);event('enemy '..i..' flags '..WS.flags[i]..' at tick '..WS.ticks..' hp '..s16(enemy(c,i)+0x4c)) end
+  if WS.flags[i]~=u8(we+8+i) then
+   local room=''
+   if WS.flags[i]~=nil and WS.flags[i]%8>=4 and u8(we+8+i)%8<4 and s16(enemy(c,i)+0x4c)>0 and u8(we+3)==0 then   -- the roll dropped: why
+    local efe=0 for k=0,15 do if s16({a('EFE_LOADED_MOVE_DATA')}+2*k)==-1 then efe=efe+1 end end
+    local f=u32({a('_freep')});local b=u32(f);local big=0
+    for k=1,256 do if u32(b+4)>big then big=u32(b+4) end if b==f then break end b=u32(b) end
+    room=' dropped: efe free '..efe..' efe used '..(u32({a('EFE_HEAP_POINTER')})-u32({a('EFE_HEAP_BASE')}))..' largest '..(8*big)
+   end
+   WS.flags[i]=u8(we+8+i);event('enemy '..i..' flags '..WS.flags[i]..' at tick '..WS.ticks..' hp '..s16(enemy(c,i)+0x4c)..room)
+  end
  end
  for i=1,n do
   if WS.evolved[i]==nil and u8(we+8+i)%4>=2 then
@@ -128,6 +136,10 @@ WS.bp[#WS.bp+1]=PCSX.addBreakpoint({a('BTL_isBattleFinished')},'Exec',4,'wild-ev
    local o={{}} for k=0,3 do o[#o+1]=u8(enemy(c,i)+0x44+k) end WS.moves=table.concat(o,',')
    event('enemy '..i..' evolved at tick '..WS.ticks)
   end
+ end
+ for i,at in pairs(WS.evolved) do   -- the evolved enemy after the change: its clip and its fighter state, every 30 ticks
+  if (WS.ticks-at)%30==0 then local ent=enemy(c,i);local f=c+{FIGHTER}*i
+   event('evolved '..i..' t+'..(WS.ticks-at)..' anim '..u8(ent+46)..' frame '..s16(ent+28)..'/'..s16(ent+30)..' animFlag '..u8(ent+48)..' flags '..u16(f+52)..' invuln '..s16(f+38)..' hp '..s16(ent+0x4c)) end
  end
  WS.started=u8(we+2)
  if next(WS.evolved)~=nil and u8(we+3)==0 and WS.released==nil then WS.released=u32({a('NO_AI_FLAG')})..','..u32({a('FINISHING_ENTITY')}) end
@@ -138,6 +150,7 @@ WS.bp[#WS.bp+1]=PCSX.addBreakpoint({a('BTL_isBattleFinished')},'Exec',4,'wild-ev
   if '{case}'=='flee' then w8(c+{COMMAND},1);w8(c+{COMMAND}+2,1);event('run selected') end
   if '{case}'=='lose' then w16({a('PARTNER_ENTITY')}+0x4c,0);event('partner at 0 HP') end
  end
+ if '{case}'=='ceiling' then w16({a('PARTNER_ENTITY')}+0x4c,s16({a('PARTNER_ENTITY')}+0x48)) end   -- a Speed-1200 Champion would win
  if WS.act and '{case}'=='flee' then w8(c+{COMMAND},1);w8(c+{COMMAND}+2,1) end
 end)
 WS.bp[#WS.bp+1]=PCSX.addBreakpoint({a('BTL_deinitializeCombat')},'Exec',4,'wild-evolution-end',function()

@@ -10,10 +10,10 @@ Subject: [PATCH] Wild evolution: a wild Digimon weaker than the partner can
 ---
  include/dw/mod_rules.h   |  20 ++
  src/btl/battle_hud.c     |  20 ++
- src/btl/battle_main.c    | 540 +++++++++++++++++++++++++++++++++++++++
+ src/btl/battle_main.c    | 545 +++++++++++++++++++++++++++++++++++++++
  src/main/battle_ui.c     |   5 +-
  text/btl/battle_hud.yaml |   9 +
- 5 files changed, 593 insertions(+), 1 deletion(-)
+ 5 files changed, 598 insertions(+), 1 deletion(-)
 
 diff --git a/include/dw/mod_rules.h b/include/dw/mod_rules.h
 index 9e5f82c8..7bc05a7b 100644
@@ -78,7 +78,7 @@ index 1578a11d..fd138b96 100644
  {
  	strcat(BTL_END_BOX_TEXTBUFFER, BTL_STR_YELLOW);
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
-index 10dc0b27..3bc78c54 100644
+index 10dc0b27..3a29774f 100644
 --- a/src/btl/battle_main.c
 +++ b/src/btl/battle_main.c
 @@ -33,6 +33,9 @@ static int32_t BTL_FLOOR_PCT __attribute__((section(".bss.hard_zero")));
@@ -107,7 +107,7 @@ index 10dc0b27..3bc78c54 100644
  
  	BTL_COMMAND_MENU_ACTIVE = 0;
  	while (BTL_isCommandMenuClosed() == 0) {
-@@ -2626,6 +2631,536 @@ void BTL_endQuickStartText(void);
+@@ -2626,6 +2631,541 @@ void BTL_endQuickStartText(void);
   * the section keeps this small array out of .sdata, which the linker places in the main executable */
  int16_t BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_SIZE] __attribute__((section(".data.BTL_CHALLENGE_FIGHT"))) = { -1, -1, -1, -1 };
  
@@ -470,6 +470,11 @@ index 10dc0b27..3bc78c54 100644
 +	if (f->flags & FIGHTER_FLAG_POISONED) BTL_clearPoison(d, f);
 +	if (f->flags & FIGHTER_FLAG_CONFUSED) BTL_clearConfusion(d, f);
 +	if (f->flags & FIGHTER_FLAG_STUNNED) BTL_clearStun(d, f);
++	/* a shot that landed during the glow: its knock-back ends only with its clip, which went with the old model (the
++	 * idle loops: the enemy would stand hit for good), so it ends here, and its damage with it */
++	if (f->flags & FIGHTER_FLAG_BLOCKING) BTL_clearBlockedAttacks(f);
++	f->flags &= ~(FIGHTER_FLAG_KNOCKED_BACK | FIGHTER_FLAG_ATTACKING | FIGHTER_FLAG_BLOCKING);
++	f->hpDamageBuffer = 0;
 +	f->finisherProgress = 0;
 +	f->finisherGoal = BM(FIN_GOAL) - CAPS_OLD_STAT(d->stats.base.speed) -
 +			  (d->stats.base.speed - CAPS_OLD_STAT(d->stats.base.speed)) / 10;
@@ -644,7 +649,7 @@ index 10dc0b27..3bc78c54 100644
  /* MOD (resident challenges, mod_rules.h): a battle the script armed as a challenge. Every foe of the row's species
   * takes, for each stat, the larger of its own (the story gives the challenger its species sheet's) and the partner's
   * times (100 + percent) / 100, at most 9999; the bag empties if the rule says so; with the no-late-step rule NORMAL's
-@@ -2638,9 +3173,11 @@ static int32_t modChallengeBattle(void)
+@@ -2638,9 +3178,11 @@ static int32_t modChallengeBattle(void)
  	int16_t *own, *partner;
  
  	MOD_CHALLENGE_NO_BAG = 0;
@@ -656,7 +661,7 @@ index 10dc0b27..3bc78c54 100644
  	writePStat(BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_ARMED], 0);
  	if (MOD_CHALLENGE[MOD_CHALLENGE_VAR + 2 * (k - 1)] < 0) return 0x10000;
  	k = readPStat(MOD_CHALLENGE[MOD_CHALLENGE_VAR + 2 * (k - 1)]);
-@@ -2700,6 +3237,7 @@ int32_t BTL_battleMain(void)
+@@ -2700,6 +3242,7 @@ int32_t BTL_battleMain(void)
  		COMBAT_DATA_PTR->player.entityIds[1] = enemies[1];
  	}
  	BTL_initializeCombat();
@@ -664,7 +669,7 @@ index 10dc0b27..3bc78c54 100644
  	BTL_handleBattleIntro();
  	BTL_onlineBegin();
  	for (;;) {
-@@ -2730,6 +3268,7 @@ int32_t BTL_battleMain(void)
+@@ -2730,6 +3273,7 @@ int32_t BTL_battleMain(void)
  			}
  		}
  		if (BTL_OL.active && !BTL_onlineWaitTick()) break; /* MOD (online battles): this tick's pads */
@@ -672,7 +677,7 @@ index 10dc0b27..3bc78c54 100644
  		BTL_tickPartnerAI();
  		BTL_tickEnemyAI();
  		BTL_tickFighterStates();
-@@ -2745,6 +3284,7 @@ int32_t BTL_battleMain(void)
+@@ -2745,6 +3289,7 @@ int32_t BTL_battleMain(void)
  		BATTLE_FRAME_COUNT++;
  	}
  	BTL_onlineEnd();
