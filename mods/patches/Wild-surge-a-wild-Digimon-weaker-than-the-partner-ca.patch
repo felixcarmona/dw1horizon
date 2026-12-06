@@ -130,12 +130,12 @@ index dbe1173e..34fc7add 100644
 +	return (DigimonEntity *)ENTITY_TABLE[COMBAT_DATA_PTR->player.entityIds[i]];
 +}
 +
-+/* DANGER ALERT's strength (btl.c strengthScore): HP x (Offense + Defense), the field stats before the difficulty */
++/* DANGER ALERT's strength (btl.c strengthScore): HP x (Offense + Defense) >> 10 (at most 30000 x 19998 >> 10 = 585878,
++ * so x eligible.strengthPercent up to 1000 stays in 32 bits), the field stats before the difficulty */
 +static int32_t wsStrength(int32_t i)
 +{
 +	StatsGains *s = &INITIAL_COMBAT_STATS[i];
-+
-+	return (s->hp * (s->offense + s->defense)) >> 6;
++	return (s->hp * (s->offense + s->defense)) >> 10;
 +}
 +
 +/* the HP the fight counts: what the bar shows less the damage still to come off it */

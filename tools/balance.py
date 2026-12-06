@@ -487,7 +487,7 @@ def real_ticks(v, where, extra=False):
 NAMED_FMT = {'newGame': 'i', 'economy': 'i'}                      # the slots of a table are 16-bit unless it is here
 NAMED_LIMITS = {('clock', 'dayRealSeconds'): (144, 32767)}      # below 144 s a day, one tick would skip over the shortest care periods
 # wild surge (battle_main.c): chances and HP marks are percents; the products stay within 32 bits: strength is
-# HP x (Offense + Defense) >> 6 of the field stats (HP 9999, stats 999 at most), 312156 x 1000 < 2^31; stats and
+# HP x (Offense + Defense) >> 10 of the field stats (HP 30000, stats 9999 at most), 585878 x 1000 < 2^31; stats and
 # bits (16 bits) x 1000 at most
 NAMED_LIMITS.update({('wildSurge', p): (0, 100) for p in ('firstRoll.evolveChance', 'firstRoll.evolveChanceFar', 'firstRoll.surgeChance',
                                                           'firstRoll.hpPercent', 'secondRoll.hpPercent', 'secondRoll.evolveChance',
