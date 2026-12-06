@@ -319,6 +319,9 @@ def run_case(e, a, case, base, out):
             trail.append((round(time.monotonic() - start), e.peek('PARTNER_ENTITY+0x4c', 'h', ram), struct.unpack_from('<h', ram, foe + 0x4c)[0],
                           ram[c + COMMAND], struct.unpack_from('<H', ram, c + 52)[0], struct.unpack_from('<H', ram, c + FIGHTER + 52)[0],
                           struct.unpack_from('<h', ram, c + FIGHTER + 46)[0]))
+        if seen and a.frames and not shot and e.run('lua', 'return tostring(WS.freeze > 0)').strip() == 'true':
+            for k in range(a.frames):   # the change frame by frame from the freeze: freeze, glow, flash, reveal
+                e.run('shot', str(out / f'{name}-frame-{k:02d}.png')); time.sleep(.2)
         if seen and not shot and e.run('lua', 'return tostring(next(WS.evolved) ~= nil)').strip() == 'true':
             e.run('shot', str(out / f'{name}-evolve.png')); shot = time.monotonic()
         elif shot and shot is not True and time.monotonic() > shot + 1.5:   # the new model or the aura after the reveal
@@ -351,6 +354,7 @@ def run_case(e, a, case, base, out):
         e.run('shot', str(out / f'{name}-nocontrol.png'))
         raise AssertionError(f'{name}: the field did not get control back: {state} entities {types} '
                              f'BTL_WE={ram[e.A("BTL_WE") - 0x80000000:e.A("BTL_WE") - 0x80000000 + 16].hex()} {report(e)}'[:1900])
+    e.wait(1); e.run('shot', str(out / f'{name}-after.png'))   # the field after the fight: the old species back where it stood
     ram = e.ram()
     row.update(report(e), money_after=e.peek('MONEY', 'i', ram),
                outcome=ram[e.A('SCRIPT_STATE') - 0x80000000 + 345 + 255])
@@ -422,7 +426,7 @@ def check(row, rules):
         assert lines['mp'] - lines['command'] == 2, row                    # the command learned
         assert lines['evolve'] >= 2 * row['expected'] + 4, row
     assert row['released'] in ('0,0', '0,0.0'), row
-    assert row['freeze_ticks'] >= 40 - 2, row
+    assert row['freeze_ticks'] >= 32 - 2, row
 
 
 def main():
@@ -441,6 +445,7 @@ def main():
     ap.add_argument('--expect', choices=('evolve', 'none'), default='evolve',
                     help='evolve cases: what the screen\'s heap allows (wild_evolve.py heap)')
     ap.add_argument('--fast', action='store_true', help='battle speed x2')
+    ap.add_argument('--frames', type=int, default=0, help='pictures of the change, one every 0.2 s from the freeze')
     a = ap.parse_args(); a.out = a.out.resolve(); a.out.mkdir(parents=True, exist_ok=True)
     rules = json.loads((ROOT / 'content/tables/battle-rules.json').read_text())['wildEvolution']
     table = {'heap': (0, 0, 1), 'control': (0, 0, 1), 'control-2': (1, 0, 2), 'control-3': (0, 2, 3),

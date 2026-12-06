@@ -10,10 +10,10 @@ Subject: [PATCH] Wild evolution: a wild Digimon weaker than the partner can
 ---
  include/dw/mod_rules.h   |  20 ++
  src/btl/battle_hud.c     |  20 ++
- src/btl/battle_main.c    | 545 +++++++++++++++++++++++++++++++++++++++
+ src/btl/battle_main.c    | 560 +++++++++++++++++++++++++++++++++++++++
  src/main/battle_ui.c     |   5 +-
  text/btl/battle_hud.yaml |   9 +
- 5 files changed, 598 insertions(+), 1 deletion(-)
+ 5 files changed, 613 insertions(+), 1 deletion(-)
 
 diff --git a/include/dw/mod_rules.h b/include/dw/mod_rules.h
 index 9e5f82c8..7bc05a7b 100644
@@ -78,7 +78,7 @@ index 1578a11d..fd138b96 100644
  {
  	strcat(BTL_END_BOX_TEXTBUFFER, BTL_STR_YELLOW);
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
-index 10dc0b27..3a29774f 100644
+index 10dc0b27..5eb73c15 100644
 --- a/src/btl/battle_main.c
 +++ b/src/btl/battle_main.c
 @@ -33,6 +33,9 @@ static int32_t BTL_FLOOR_PCT __attribute__((section(".bss.hard_zero")));
@@ -107,7 +107,7 @@ index 10dc0b27..3a29774f 100644
  
  	BTL_COMMAND_MENU_ACTIVE = 0;
  	while (BTL_isCommandMenuClosed() == 0) {
-@@ -2626,6 +2631,541 @@ void BTL_endQuickStartText(void);
+@@ -2626,6 +2631,556 @@ void BTL_endQuickStartText(void);
   * the section keeps this small array out of .sdata, which the linker places in the main executable */
  int16_t BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_SIZE] __attribute__((section(".data.BTL_CHALLENGE_FIGHT"))) = { -1, -1, -1, -1 };
  
@@ -121,8 +121,8 @@ index 10dc0b27..3a29774f 100644
 + * The first time an eligible enemy's HP falls to roll.hpPercent, one roll: chance (chanceFar for an enemy farStages or
 + * more stages below the partner) is an evolution, the rest nothing; at most one evolution a battle. An evolution
 + * waits for a calm tick (weCalm) and for room (weReady: the target's row, its techniques, the model, its texture and
-+ * its effects fit); then everyone stands still as for a finisher for WE_TICKS while the enemy glows, and at the
-+ * flash's peak (WE_PEAK) it changes species one stage up (BTL_WILD_EVOLVE, never past the partner's stage): the new
++ * its effects fit); then everyone stands still as for a finisher for WE_TICKS: the enemy glows (aura and rings), a
++ * white flash covers the screen, and under the white (WE_PEAK) it changes species one stage up (BTL_WILD_EVOLVE, never past the partner's stage): the new
 + * model loads beside the old one, which stays loaded, and BTL_deinitializeCombat puts the old species, model and
 + * stats back however the battle ends (BTL_wildRevert), leaving the heap as it was. With no row or no room, nothing. */
 +int16_t BTL_WILD_EVOLUTION[BTL_WE_SIZE] __attribute__((section(".data.BTL_WILD_EVOLUTION"))) = { [0 ... BTL_WE_SIZE - 1] = -1 };
@@ -142,8 +142,9 @@ index 10dc0b27..3a29774f 100644
 +#define WE_ROLLED	1 /* BTL_WE.enemy[i]: its roll is done */
 +#define WE_EVOLVED	2 /* it evolved: bits and the end box */
 +#define WE_PENDING	4 /* its evolution waits for a calm tick */
-+#define WE_TICKS	40 /* the freeze, in battle ticks (20 a second) */
-+#define WE_PEAK		(WE_TICKS - 5) /* the tick left when the flash is whitest: the change */
++#define WE_TICKS	32 /* the freeze, in battle ticks (20 a second) */
++#define WE_FLASH	(WE_TICKS - 14) /* the tick left when the white flash starts: the aura and the rings glow before it */
++#define WE_PEAK		(WE_FLASH - 5) /* the tick left when the flash is whitest (fadeToWhite(4)): the change, under the white */
 +
 +struct {
 +	int8_t on; /* this battle is one where wild Digimon can evolve */
@@ -152,6 +153,7 @@ index 10dc0b27..3a29774f 100644
 +	int8_t active; /* the enemy (1..3) evolving now, 0 none */
 +	int8_t timer; /* the freeze's ticks left */
 +	int8_t flash; /* the white flash is ours */
++	int8_t aura; /* the finisher aura's slot, -1 none */
 +	int16_t target; /* the species it evolves into */
 +	uint8_t enemy[4]; /* WE_* by fighter index */
 +	/* the evolution, for BTL_wildRevert: */
@@ -250,20 +252,28 @@ index 10dc0b27..3a29774f 100644
 +	return !(fighter->flags & (FIGHTER_FLAG_FLATTENED | FIGHTER_FLAG_DEAD)) && fighter->flatTimer == 0;
 +}
 +
-+/* everyone stands still as for a finisher (FINISHING_ENTITY is the tamer, who is no fighter, so nobody's move goes on),
-+ * the enemy glows with the finisher's aura, a white flash, the buff techniques' sound; the rings come with the reveal */
++/* everyone stands still as for a finisher (FINISHING_ENTITY is the tamer, who is no fighter, so nobody's move goes on)
++ * and the enemy glows with the finisher's aura and the buff techniques' rings and sound; then a white flash (weTick) */
 +static void weStart(int32_t i)
 +{
++	Entity *e = &weEnemy(i)->entity;
++
 +	BTL_WE.enemy[i] &= ~WE_PENDING;
 +	BTL_WE.evolved = 1;
 +	BTL_WE.active = i;
 +	BTL_WE.timer = WE_TICKS;
 +	NO_AI_FLAG = 1;
 +	FINISHING_ENTITY = ENTITY_TABLE[0];
-+	BTL_addFinisherAura(&weEnemy(i)->entity, WE_TICKS + 20);
-+	fadeToWhite(4);
-+	BTL_WE.flash = 1;
++	BTL_WE.aura = BTL_addFinisherAura(e, WE_TICKS - WE_PEAK + 2);
++	BTL_addBuffRingsEffect(0, e);
 +	playSound(8, 11);
++}
++
++/* the aura goes when the white covers the screen: it is drawn at the old model's size */
++static void weAuraOff(void)
++{
++	if (BTL_WE.aura >= 0) BTL_removeFinisherAura(BTL_WE.aura);
++	BTL_WE.aura = -1;
 +}
 +
 +/* malloc3's heap (libapi): a circular list of free blocks by address, each {next, units of 8 bytes with the header} */
@@ -561,6 +571,7 @@ index 10dc0b27..3a29774f 100644
 +{
 +	if (BTL_WE.active == 0) return;
 +	BTL_WE.active = 0;
++	weAuraOff();
 +	if (BTL_WE.flash && FADE_MODE == 1) fadeFromWhite(1);
 +	BTL_WE.flash = 0;
 +	if (FINISHING_ENTITY == ENTITY_TABLE[0]) { /* a revive (BTL_isBattleFinished) can have ended it already */
@@ -576,6 +587,7 @@ index 10dc0b27..3a29774f 100644
 +	int32_t i;
 +
 +	BTL_WE.active = BTL_WE.evolved = BTL_WE.flash = BTL_WE.who = 0;
++	BTL_WE.aura = -1;
 +	BTL_WE.target = -1;
 +	for (i = 0; i < 4; i++) BTL_WE.enemy[i] = 0;
 +	BTL_WE.on = (BTL_WILD_EVOLUTION[BTL_WE_CHANCE] > 0 || BTL_WILD_EVOLUTION[BTL_WE_CHANCE_FAR] > 0) &&
@@ -593,13 +605,16 @@ index 10dc0b27..3a29774f 100644
 +	if (!BTL_WE.on) return;
 +	if (BTL_WE.active) {
 +		i = BTL_WE.active;
-+		if (--BTL_WE.timer == WE_PEAK) {
++		if (--BTL_WE.timer == WE_FLASH) {
++			fadeToWhite(4);
++			BTL_WE.flash = 1;
++		} else if (BTL_WE.timer == WE_PEAK) {
++			weAuraOff();
 +			if (weEvolve(i, BTL_WE.target)) { /* the room was there a moment ago; if it is not now, only the glow */
 +				BTL_WE.enemy[i] |= WE_EVOLVED;
-+				BTL_addBuffRingsEffect(0, &weEnemy(i)->entity);
 +				playSound(8, 11);
 +			}
-+			if (BTL_WE.flash && FADE_MODE == 1) fadeFromWhite(12);
++			if (BTL_WE.flash && FADE_MODE == 1) fadeFromWhite(10);
 +			BTL_WE.flash = 0;
 +		}
 +		if (BTL_WE.timer <= 0) weRelease();
@@ -649,7 +664,7 @@ index 10dc0b27..3a29774f 100644
  /* MOD (resident challenges, mod_rules.h): a battle the script armed as a challenge. Every foe of the row's species
   * takes, for each stat, the larger of its own (the story gives the challenger its species sheet's) and the partner's
   * times (100 + percent) / 100, at most 9999; the bag empties if the rule says so; with the no-late-step rule NORMAL's
-@@ -2638,9 +3178,11 @@ static int32_t modChallengeBattle(void)
+@@ -2638,9 +3193,11 @@ static int32_t modChallengeBattle(void)
  	int16_t *own, *partner;
  
  	MOD_CHALLENGE_NO_BAG = 0;
@@ -661,7 +676,7 @@ index 10dc0b27..3a29774f 100644
  	writePStat(BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_ARMED], 0);
  	if (MOD_CHALLENGE[MOD_CHALLENGE_VAR + 2 * (k - 1)] < 0) return 0x10000;
  	k = readPStat(MOD_CHALLENGE[MOD_CHALLENGE_VAR + 2 * (k - 1)]);
-@@ -2700,6 +3242,7 @@ int32_t BTL_battleMain(void)
+@@ -2700,6 +3257,7 @@ int32_t BTL_battleMain(void)
  		COMBAT_DATA_PTR->player.entityIds[1] = enemies[1];
  	}
  	BTL_initializeCombat();
@@ -669,7 +684,7 @@ index 10dc0b27..3a29774f 100644
  	BTL_handleBattleIntro();
  	BTL_onlineBegin();
  	for (;;) {
-@@ -2730,6 +3273,7 @@ int32_t BTL_battleMain(void)
+@@ -2730,6 +3288,7 @@ int32_t BTL_battleMain(void)
  			}
  		}
  		if (BTL_OL.active && !BTL_onlineWaitTick()) break; /* MOD (online battles): this tick's pads */
@@ -677,7 +692,7 @@ index 10dc0b27..3a29774f 100644
  		BTL_tickPartnerAI();
  		BTL_tickEnemyAI();
  		BTL_tickFighterStates();
-@@ -2745,6 +3289,7 @@ int32_t BTL_battleMain(void)
+@@ -2745,6 +3304,7 @@ int32_t BTL_battleMain(void)
  		BATTLE_FRAME_COUNT++;
  	}
  	BTL_onlineEnd();

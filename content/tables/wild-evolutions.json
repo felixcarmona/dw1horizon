@@ -1,5 +1,5 @@
 {
- "_comment": "Wild evolution (battle-rules.json wildEvolution): the species a wild Digimon becomes one stage up. Rows are written by tools/wild_evolve.py gen from evolution-tree.json (the first child whose primary parent is the species) and from the hand rows here, which cover the originals the tree gives no such child: \"to\" a species, \"route\" (the disc route or its evolution list), null (it never evolves), or \"follow\" another row. \"off\" is the target with NEW DIGIMON off (an original, else none).",
+ "_comment": "Wild evolution (battle-rules.json wildEvolution): the species a wild Digimon becomes one stage up. Rows are written by tools/wild_evolve.py gen from evolution-tree.json (the first child whose primary parent is the species) and from the hand rows here, which cover the originals the tree gives no such child, or replace the tree's target (a canon line it does not follow, or a target that would look hardly different): \"to\" a species, \"route\" (the disc route or its evolution list), null (it never evolves), or \"follow\" another row. \"off\" is the target with NEW DIGIMON off (an original, else none).",
  "hand": {
   "49": {
    "to": "route",
@@ -76,6 +76,10 @@
   "90": {
    "to": "route",
    "why": "Its evolution list: Zanbamon."
+  },
+  "92": {
+   "to": "Andromon",
+   "why": "Canon line (Guardromon to Andromon); the tree's Tekkamon would be another silver robot."
   },
   "94": {
    "to": "route",
@@ -399,9 +403,9 @@
   },
   {
    "from": 92,
-   "to": 90,
-   "off": 90,
-   "source": "tree"
+   "to": 160,
+   "off": 160,
+   "source": "hand"
   },
   {
    "from": 93,

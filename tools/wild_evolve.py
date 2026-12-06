@@ -11,6 +11,8 @@ Rows, for every species with a `wild` block at Rookie, Champion or Ultimate:
   stage up;
 - hand: the originals (ids below 180: the enemy-only originals and the game's enemy copies of raisable species) the
   tree gives no such child. Their row in the JSON names the target, or another species whose row they follow, or none;
+  a hand row for a species the tree does give a target replaces it (a canon line the tree does not follow, or a
+  target that would look hardly different);
 - the rest (new species whose children all have another primary parent) get no row: they never evolve.
 
 A target name resolves to the species of that name one stage up: the one with a `wild` block (the game's enemy copy),
@@ -110,11 +112,9 @@ def build(doc=None, sp=None):
     rows, follow = {}, {}
     for i in wild_species(sp):
         t = tree.tree_target(i)
-        if t is not None:
-            if i in hand:
-                raise ValueError(f'{i} {sp[i]["name"]}: a hand row for a species the tree gives a target')
+        if t is not None and i not in hand:
             rows[i] = (t, tree.off(i, t), 'tree')
-        elif i < NUM_ORIGINAL:
+        elif i in hand or (t is None and i < NUM_ORIGINAL):   # a hand row also replaces the tree's target
             h = hand.get(i)
             if h is None:
                 raise ValueError(f'{i} {sp[i]["name"]}: an original with no tree target needs a hand row')
@@ -139,7 +139,7 @@ def build(doc=None, sp=None):
         rows[i] = rows[j][:2] + ('follow',)
     extra = set(hand) - set(rows)
     if extra:
-        raise ValueError(f'hand rows for species that are not wild originals without a tree target: {sorted(extra)}')
+        raise ValueError(f'hand rows for species that are not wild Rookies to Ultimates: {sorted(extra)}')
     return [(i,) + rows[i] for i in sorted(rows) if rows[i][0] is not None]
 
 
