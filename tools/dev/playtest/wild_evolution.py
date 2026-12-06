@@ -13,7 +13,8 @@ harness:
     the roll is certain, instead of building a disc with other tables;
   - once, a calm tick after the start, lowers each enemy's HP to 45 % so the roll comes now (the control fights too, so
     they differ only in the chance);
-  - for a flee, selects the Run command after the evolution; for a defeat, sets the partner's HP to 0 after it;
+  - for a flee, selects the Run command after the evolution (norow-flee: after the dropped roll, the same flight with
+    nothing evolved); for a defeat, sets the partner's HP to 0 after it;
   - ceiling: the enemy's Speed at 999 and Brains at 1300 before the fight: Speed must evolve to the ceiling, not 1998,
     and Brains stay 1300; the partner's HP is kept full (the evolved enemy at that Speed would win);
   - full-3: every enemy drops its item, the partner comes out hurt and tired at 1 HP (an injury, 99 in 100) and its
@@ -59,7 +60,7 @@ EVOLVED = 2
 SCREEN = 153
 
 
-def install(e, case, chance):
+def install(e, case, chance, flee=False):
     a = e.A
     has = e.has('BTL_WE')   # a disc without the wild evolution: the same fight, nothing of it read or set
     A = lambda n: a(n) if has else 0
@@ -161,11 +162,11 @@ WS.bp[#WS.bp+1]=PCSX.addBreakpoint({a('BTL_isBattleFinished')},'Exec',4,'wild-ev
  if '{case}'=='noroom' or '{case}'=='norow' then done=settled and WS.shrunk==nil end
  if done and not WS.act then
   WS.act=true
-  if '{case}'=='flee' then w8(c+{COMMAND},1);w8(c+{COMMAND}+2,1);event('run selected') end
+  if {'true' if flee else 'false'} then w8(c+{COMMAND},1);w8(c+{COMMAND}+2,1);event('run selected') end
   if '{case}'=='lose' then w16({a('PARTNER_ENTITY')}+0x4c,0);event('partner at 0 HP') end
  end
  if '{case}'=='ceiling' then w16({a('PARTNER_ENTITY')}+0x4c,s16({a('PARTNER_ENTITY')}+0x48)) end   -- a Speed-1200 Champion would win
- if WS.act and '{case}'=='flee' then w8(c+{COMMAND},1);w8(c+{COMMAND}+2,1) end
+ if WS.act and {'true' if flee else 'false'} then w8(c+{COMMAND},1);w8(c+{COMMAND}+2,1) end
 end)
 WS.bp[#WS.bp+1]=PCSX.addBreakpoint({a('BTL_deinitializeCombat')},'Exec',4,'wild-evolution-end',function()
  WS.ended=true;event('teardown')
@@ -329,7 +330,7 @@ def run_case(e, a, case, base, out):
             d = e.A('DIGIMON_DATA') + t * 52
             item = ram[d - 0x80000000 + 33]
             e.run('poke', hex(d + 33), bytes([item if item != 255 else 0, 100]).hex())
-    install(e, kind, 0 if kind == 'control' else 100)   # the evolution certain, but in the control fights
+    install(e, kind, 0 if kind == 'control' else 100, flee=parts[-1] == 'flee')   # the evolution certain, but in the control fights
     e.gs('pstat', '250', '0')   # a wild fight as the field starts it: the touched Digimon and whoever joins
     e.gs('trigger', '1', '0')
     entities = [e.peek(f'ENTITY_TABLE+{4 * (2 + k)}', 'I', ram) for k in range(3)]
@@ -363,7 +364,7 @@ def run_case(e, a, case, base, out):
                 e.wait(1.5); e.run('shot', str(out / f'{name}-result-{k}.png'))
         if gs != 1:
             e.press('CONFIRM', 6)
-        elif kind not in ('lose', 'flee'):
+        elif kind not in ('lose', 'flee') and parts[-1] != 'flee':
             e.press('CONFIRM', 3)
         e.wait(.4)
     else:
@@ -478,7 +479,7 @@ def main():
     table = {'heap': (0, 0, 1), 'control': (0, 0, 1), 'control-2': (1, 0, 2), 'control-3': (0, 2, 3),
              'evolve': (0, 0, 1), 'evolve-quick': (1, 0, 1), 'evolve-hard': (0, 2, 1), 'evolve-easy': (0, 1, 1),
              'evolve-flee': (0, 0, 1), 'evolve-lose': (0, 0, 1), 'evolve-2': (1, 0, 2), 'evolve-3': (0, 2, 3), 'full-3': (1, 0, 3),
-             'ceiling': (0, 0, 1), 'noroom': (0, 0, 1), 'norow': (0, 0, 1)}
+             'ceiling': (0, 0, 1), 'noroom': (0, 0, 1), 'norow': (0, 0, 1), 'norow-flee': (0, 0, 1)}
     e = Emu(a.disc, a.exe, a.port, str(a.out / 'emu'))
     for n, (address, _, _) in elf_symbols(a.exe + '.elf').items(): e.table.setdefault(n, address)
     e.env['EMU_ARGS'] = '-interpreter -debugger' + (' -8mb' if a.ram8 else '')
