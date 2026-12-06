@@ -8,18 +8,34 @@ Subject: [PATCH] Wild evolution: a wild Digimon weaker than the partner can
  stats go back at the end of the battle
 
 ---
- include/dw/mod_rules.h   |  20 ++
+ include/dw/mod_options.h |   1 +
+ include/dw/mod_rules.h   |  22 ++
  src/btl/battle_hud.c     |  20 ++
- src/btl/battle_main.c    | 602 +++++++++++++++++++++++++++++++++++++++
+ src/btl/battle_main.c    | 692 +++++++++++++++++++++++++++++++++++++++
  src/main/battle_ui.c     |   5 +-
+ src/main/main_menu.c     | 120 ++++---
+ src/main/mod_options.c   |   1 +
  text/btl/battle_hud.yaml |   9 +
- 5 files changed, 655 insertions(+), 1 deletion(-)
+ text/main/main_menu.yaml |   3 +
+ 9 files changed, 825 insertions(+), 48 deletions(-)
 
+diff --git a/include/dw/mod_options.h b/include/dw/mod_options.h
+index 346a5789..b4df98f4 100644
+--- a/include/dw/mod_options.h
++++ b/include/dw/mod_options.h
+@@ -93,6 +93,7 @@ extern int32_t MOD_OPT_DIFFICULTY; /* Saved values: NORMAL=0, EASY=1, HARD=2. */
+ extern int32_t MOD_OPT_QUICK_BATTLE; /* QUICK BATTLE START: a field battle starts at once, its intro over the fight (battle_setup.c, btl.c); 0 = the original start */
+ extern int32_t MOD_OPT_WALK_ROOKIE; /* WALK AS ROOKIE: option byte 6 bit 0x20, 1 = on (default 0) */
+ extern int32_t MOD_OPT_STRENGTH; /* DANGER ALERT: marks over wild Digimon in the field (clock.c), 1 = shown; saved inverted in option byte 6 bit 0x40 */
++extern int32_t MOD_OPT_WILD_EVO; /* WILD EVOLVE: wild Digimon can evolve mid-battle (battle_main.c), 1 = on; saved inverted in option byte 6 bit 0x10 */
+ /* the damage `dmg` that `attacker` deals `defender` with the difficulty (`partner`: the partner's entity) */
+ #define MOD_DIFF_DAMAGE(attacker, defender, partner, dmg)                                                              \
+ 	(MOD_OPT_DIFFICULTY != MOD_DIFF_EASY ? (dmg)                                                                       \
 diff --git a/include/dw/mod_rules.h b/include/dw/mod_rules.h
-index 9e5f82c8..7bc05a7b 100644
+index 9e5f82c8..c0627016 100644
 --- a/include/dw/mod_rules.h
 +++ b/include/dw/mod_rules.h
-@@ -97,6 +97,26 @@ extern int16_t MOD_CHALLENGE[MOD_CHALLENGE_SIZE];
+@@ -97,6 +97,28 @@ extern int16_t MOD_CHALLENGE[MOD_CHALLENGE_SIZE];
  #define BTL_CHALLENGE_SIZE	4
  extern uint8_t MOD_CHALLENGE_NO_BAG; /* the bag is empty in this battle */
  
@@ -37,7 +53,9 @@ index 9e5f82c8..7bc05a7b 100644
 +#define BTL_WE_STAT_MEGA	8 /* statPercent.mega */
 +#define BTL_WE_NEW_HP		9 /* hpPercent: the evolved enemy's HP, of its new maximum */
 +#define BTL_WE_BITS		10 /* bitsPercent: the pre-evolution's bits when beaten */
-+#define BTL_WE_SIZE		11
++#define BTL_WE_LOW_CHANCE	11 /* lowHpBattleChance: percent, once a battle, one random enemy is marked to evolve at lowHpThreshold */
++#define BTL_WE_LOW_HP		12 /* lowHpThreshold: the marked enemy evolves the first time its HP is at or below this */
++#define BTL_WE_SIZE		13
 +/* BTL_WILD_EVOLVE[BTL_WE_ROWS][3] (battle_main.c, tools/wild_evolve.py): {from, to, to with NEW DIGIMON off}, -1 none;
 + * BTL_WILD_EVOLVE_MOVES[BTL_WE_MOVE_ROWS]: a target's techniques from content/battle/enemy-movesets.json */
 +#define BTL_WE_ROWS		224
@@ -78,7 +96,7 @@ index 1578a11d..fd138b96 100644
  {
  	strcat(BTL_END_BOX_TEXTBUFFER, BTL_STR_YELLOW);
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
-index 10dc0b27..24c7ab65 100644
+index 10dc0b27..a1ae2034 100644
 --- a/src/btl/battle_main.c
 +++ b/src/btl/battle_main.c
 @@ -33,6 +33,9 @@ static int32_t BTL_FLOOR_PCT __attribute__((section(".bss.hard_zero")));
@@ -107,7 +125,7 @@ index 10dc0b27..24c7ab65 100644
  
  	BTL_COMMAND_MENU_ACTIVE = 0;
  	while (BTL_isCommandMenuClosed() == 0) {
-@@ -2626,6 +2631,598 @@ void BTL_endQuickStartText(void);
+@@ -2626,6 +2631,685 @@ void BTL_endQuickStartText(void);
   * the section keeps this small array out of .sdata, which the linker places in the main executable */
  int16_t BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_SIZE] __attribute__((section(".data.BTL_CHALLENGE_FIGHT"))) = { -1, -1, -1, -1 };
  
@@ -143,6 +161,8 @@ index 10dc0b27..24c7ab65 100644
 +#define WE_ROLLED	1 /* BTL_WE.enemy[i]: its roll is done */
 +#define WE_EVOLVED	2 /* it evolved: bits and the end box */
 +#define WE_PENDING	4 /* its evolution waits for a calm tick */
++#define WE_LOW		8 /* that evolution is the low-HP battle's (lowHpBattleChance): one stage past the partner's at most */
++#define WE_WAIT		100 /* the ticks a held enemy (1 HP after a lethal hit) waits for its evolution before it dies after all */
 +#define WE_TICKS	35 /* the freeze, in battle ticks (20 a second) */
 +#define WE_FLASH	(WE_TICKS - 14) /* the tick left when the white flash starts: the aura and the rings glow before it */
 +#define WE_PEAK		(WE_FLASH - 8) /* the tick left when the white has held a moment (fadeToWhite(4) is whitest after 5): the change, under the white */
@@ -157,6 +177,10 @@ index 10dc0b27..24c7ab65 100644
 +	int8_t aura; /* the finisher aura's slot, -1 none */
 +	int16_t target; /* the species it evolves into */
 +	uint8_t enemy[4]; /* WE_* by fighter index */
++	int8_t mark; /* the enemy (1..3) the low-HP battle roll chose, 0 none */
++	int8_t lowRolled; /* that roll is done */
++	int16_t wait; /* ticks a held enemy has waited */
++	int16_t held[4]; /* the damage held back from an enemy left at 1 HP for its evolution, by fighter index */
 +	/* the evolution, for BTL_wildRevert: */
 +	int8_t who; /* the evolved fighter (1..3), 0 none */
 +	int16_t from; /* its species before */
@@ -194,8 +218,9 @@ index 10dc0b27..24c7ab65 100644
 +}
 +
 +/* the species enemy i can become, -1 none: its row's (the second column with NEW DIGIMON off) one stage up, never
-+ * past the partner's stage, with the stage's statPercent on */
-+static int32_t weTarget(int32_t i)
++ * more than up stages past the partner's stage (0; 1 for the low-HP battle's) nor past Mega, with the stage's
++ * statPercent on */
++static int32_t weTarget(int32_t i, int32_t up)
 +{
 +	int32_t from = weEnemy(i)->entity.type, k, t, level;
 +
@@ -205,7 +230,7 @@ index 10dc0b27..24c7ab65 100644
 +		if (t < 0 || !isValidDigimonType(t)) return -1;
 +		level = DIGI_PARA(t).level;
 +		if (level != DIGI_PARA(from).level + 1 || level < LEVEL_CHAMPION || level > LEVEL_MEGA ||
-+		    level > DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type).level) {
++		    level > DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type).level + up) {
 +			return -1;
 +		}
 +		if (BTL_WILD_EVOLUTION[BTL_WE_STAT_CHAMPION + level - LEVEL_CHAMPION] <= 0) return -1;
@@ -216,13 +241,18 @@ index 10dc0b27..24c7ab65 100644
 +
 +/* the roll's eligibility, when the roll comes: below the partner's stage, strength at least eligible.strengthPercent
 + * of the enemy's, and the partner's HP at least eligible.partnerHpPercent of its maximum */
-+static int32_t weEligible(int32_t i)
++static int32_t wePartnerHp(void)
 +{
 +	Stats *p = &PARTNER_ENTITY.digimonEntity.stats;
 +
++	return (p->current.currentHP - COMBAT_DATA_PTR->fighter[0].hpDamageBuffer) * 100 >= p->base.hp * BTL_WILD_EVOLUTION[BTL_WE_PARTNER_HP];
++}
++
++static int32_t weEligible(int32_t i)
++{
 +	if (DIGI_PARA(weEnemy(i)->entity.type).level >= DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type).level) return 0;
 +	if (weStrength(0) * 100 < weStrength(i) * BTL_WILD_EVOLUTION[BTL_WE_STRENGTH]) return 0;
-+	return p->current.currentHP * 100 >= p->base.hp * BTL_WILD_EVOLUTION[BTL_WE_PARTNER_HP];
++	return wePartnerHp();
 +}
 +
 +/* the roll, the first time enemy i's HP is at or below roll.hpPercent of its maximum */
@@ -232,13 +262,54 @@ index 10dc0b27..24c7ab65 100644
 +
 +	if (hp * 100 > weEnemy(i)->stats.base.hp * BTL_WILD_EVOLUTION[BTL_WE_HP]) return;
 +	BTL_WE.enemy[i] |= WE_ROLLED;
-+	if (!weEligible(i) || weTarget(i) < 0) return;
++	if (!weEligible(i) || weTarget(i, 0) < 0) return;
 +	chance = BTL_WILD_EVOLUTION[BTL_WE_CHANCE];
 +	if (BTL_WILD_EVOLUTION[BTL_WE_FAR_STAGES] > 0 &&
 +	    DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type).level - DIGI_PARA(weEnemy(i)->entity.type).level >= BTL_WILD_EVOLUTION[BTL_WE_FAR_STAGES]) {
 +		chance = BTL_WILD_EVOLUTION[BTL_WE_CHANCE_FAR];
 +	}
 +	if (randomLimit(100) < chance) BTL_WE.enemy[i] |= WE_PENDING;
++}
++
++/* enemy i's checks, when its HP changes: the roll (weRoll), else the low-HP battle's evolution the first time the
++ * marked enemy's HP is at or below lowHpThreshold of its maximum (the partner's HP at least partnerHpPercent). Not
++ * while the techniques' effects still load (quick battle start): the roll then comes after */
++static void weCheck(int32_t i)
++{
++	if (BTL_WE.evolved || MOD_BATTLE_LOADING || (BTL_WE.enemy[i] & WE_PENDING)) return;
++	if (!(BTL_WE.enemy[i] & WE_ROLLED)) weRoll(i);
++	if ((BTL_WE.enemy[i] & WE_PENDING) || BTL_WE.mark != i ||
++	    weHP(i) * 100 > weEnemy(i)->stats.base.hp * BTL_WILD_EVOLUTION[BTL_WE_LOW_HP]) {
++		return;
++	}
++	BTL_WE.mark = 0;
++	if (weTarget(i, 1) >= 0 && wePartnerHp()) BTL_WE.enemy[i] |= WE_PENDING | WE_LOW;
++}
++
++/* MOD (wild evolution): right after damage is added to enemy i (a hit, a blocked hit, poison). Its checks come at once,
++ * so a hit that would kill it rolls too; an enemy whose evolution is coming (pending, or glowing before the change)
++ * keeps 1 HP: the rest of the damage is held, given back if the evolution does not happen (weDrop), dropped if it
++ * does (the evolved form's HP is set) */
++static void weGuard(int32_t i)
++{
++	int32_t hp;
++
++	if (!BTL_WE.on || i <= 0) return;
++	weCheck(i);
++	if (!(BTL_WE.enemy[i] & WE_PENDING) && (BTL_WE.active != i || (BTL_WE.enemy[i] & WE_EVOLVED))) return;
++	if ((hp = weHP(i)) >= 1) return;
++	COMBAT_DATA_PTR->fighter[i].hpDamageBuffer -= 1 - hp;
++	BTL_WE.held[i] = CAPS_ADD_DAMAGE(BTL_WE.held[i], 1 - hp);
++}
++
++/* enemy i's evolution will not happen: the damage held back comes off now, so a lethal hit kills it after all */
++static void weDrop(int32_t i)
++{
++	FighterData *f = &COMBAT_DATA_PTR->fighter[i];
++
++	BTL_WE.enemy[i] &= ~(WE_PENDING | WE_LOW);
++	if (BTL_WE.held[i] > 0) f->hpDamageBuffer = CAPS_ADD_DAMAGE(f->hpDamageBuffer, BTL_WE.held[i]);
++	BTL_WE.held[i] = 0;
 +}
 +
 +/* nothing in motion: no finisher, nobody attacking, blocking, knocked back or with damage still to take, the enemy
@@ -263,8 +334,13 @@ index 10dc0b27..24c7ab65 100644
 +static void weStart(int32_t i)
 +{
 +	Entity *e = &weEnemy(i)->entity;
++	int32_t k;
 +
++	for (k = 1; k <= ENEMY_COUNT; k++) {
++		if (k != i) weDrop(k); /* one evolution a battle: the others' are off, their held damage back */
++	}
 +	BTL_WE.enemy[i] &= ~WE_PENDING;
++	BTL_WE.held[i] = 0; /* it stays at 1 HP until the change sets the new form's */
 +	BTL_WE.evolved = 1;
 +	BTL_WE.active = i;
 +	BTL_WE.timer = WE_TICKS;
@@ -634,16 +710,21 @@ index 10dc0b27..24c7ab65 100644
 +	BTL_WE.active = BTL_WE.evolved = BTL_WE.flash = BTL_WE.who = BTL_WE.loaded = BTL_WE.voice = 0;
 +	BTL_WE.aura = -1;
 +	BTL_WE.target = -1;
-+	for (i = 0; i < 4; i++) BTL_WE.enemy[i] = 0;
-+	BTL_WE.on = (BTL_WILD_EVOLUTION[BTL_WE_CHANCE] > 0 || BTL_WILD_EVOLUTION[BTL_WE_CHANCE_FAR] > 0) &&
-+		    BTL_WILD_EVOLUTION[BTL_WE_HP] > 0 && timeLimit <= 0 && !BTL_OL.active && !BTL_WE.challenge && !FLEE_DISABLED[0] &&
++	BTL_WE.mark = BTL_WE.lowRolled = BTL_WE.wait = 0;
++	for (i = 0; i < 4; i++) BTL_WE.enemy[i] = BTL_WE.held[i] = 0;
++	/* the WILD EVOLVE option (save byte 6, mod_options.c) switches both off */
++	BTL_WE.on = MOD_OPT_WILD_EVO &&
++		    (((BTL_WILD_EVOLUTION[BTL_WE_CHANCE] > 0 || BTL_WILD_EVOLUTION[BTL_WE_CHANCE_FAR] > 0) && BTL_WILD_EVOLUTION[BTL_WE_HP] > 0) ||
++		     (BTL_WILD_EVOLUTION[BTL_WE_LOW_CHANCE] > 0 && BTL_WILD_EVOLUTION[BTL_WE_LOW_HP] > 0)) &&
++		    timeLimit <= 0 && !BTL_OL.active && !BTL_WE.challenge && !FLEE_DISABLED[0] &&
 +		    IS_PREDEFINED_BATTLE != 1 && !IS_TAMERLESS_BATTLE &&
 +		    NPC_ENTITIES[COMBAT_DATA_PTR->player.entityIds[1] - 2].autotalk == 1;
 +}
 +
 +static void weTick(void)
 +{
-+	int32_t i, t;
++	int32_t i, t, n;
++	int8_t list[4];
 +
 +	if (!BTL_WE.on) return;
 +	if (BTL_WE.active) {
@@ -663,18 +744,42 @@ index 10dc0b27..24c7ab65 100644
 +		return;
 +	}
 +	if (BTL_WE.evolved || MOD_BATTLE_LOADING) return; /* quick battle start: the techniques' effects are still loading */
-+	for (i = 1; i <= ENEMY_COUNT; i++) {
++	/* the low-HP battle roll, once a battle: lowHpBattleChance marks one random enemy with a row, not above the
++	 * partner's stage, to evolve the first time its HP is at or below lowHpThreshold (weCheck) */
++	if (!BTL_WE.lowRolled) {
++		BTL_WE.lowRolled = 1;
++		if (BTL_WILD_EVOLUTION[BTL_WE_LOW_HP] > 0 && randomLimit(100) < BTL_WILD_EVOLUTION[BTL_WE_LOW_CHANCE]) {
++			for (i = 1, n = 0; i <= ENEMY_COUNT; i++) {
++				if (weHP(i) > 0 && DIGI_PARA(weEnemy(i)->entity.type).level <= DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type).level &&
++				    weTarget(i, 1) >= 0) {
++					list[n++] = i;
++				}
++			}
++			if (n > 0) BTL_WE.mark = list[randomLimit(n)];
++		}
++	}
++	for (i = 1, n = 0; i <= ENEMY_COUNT; i++) {
++		if (BTL_WE.held[i] > 0) n = 1;
 +		if (weHP(i) <= 0) {
 +			BTL_WE.enemy[i] &= ~WE_PENDING;
 +			continue;
 +		}
-+		if (!(BTL_WE.enemy[i] & WE_ROLLED)) weRoll(i);
++		weCheck(i);
++	}
++	/* a held enemy that finds no calm tick in WE_WAIT dies after all */
++	if (!n) BTL_WE.wait = 0;
++	else if (++BTL_WE.wait >= WE_WAIT) {
++		for (i = 1; i <= ENEMY_COUNT; i++) {
++			if (BTL_WE.held[i] > 0) weDrop(i);
++		}
++		BTL_WE.wait = 0;
 +	}
 +	for (i = 1; i <= ENEMY_COUNT; i++) {
 +		if (!(BTL_WE.enemy[i] & WE_PENDING) || !weCalm(i)) continue;
-+		t = weTarget(i);
-+		if (t < 0 || !weLoad(i, t)) { /* no room for it in this fight: nothing */
-+			BTL_WE.enemy[i] &= ~WE_PENDING;
++		t = weTarget(i, (BTL_WE.enemy[i] & WE_LOW) != 0);
++		/* no row or no room for it in this fight, or (the low-HP battle's) the partner's HP fell short: nothing */
++		if (t < 0 || ((BTL_WE.enemy[i] & WE_LOW) && !wePartnerHp()) || !weLoad(i, t)) {
++			weDrop(i);
 +			continue;
 +		}
 +		BTL_WE.target = t;
@@ -706,7 +811,7 @@ index 10dc0b27..24c7ab65 100644
  /* MOD (resident challenges, mod_rules.h): a battle the script armed as a challenge. Every foe of the row's species
   * takes, for each stat, the larger of its own (the story gives the challenger its species sheet's) and the partner's
   * times (100 + percent) / 100, at most 9999; the bag empties if the rule says so; with the no-late-step rule NORMAL's
-@@ -2638,9 +3235,11 @@ static int32_t modChallengeBattle(void)
+@@ -2638,9 +3322,11 @@ static int32_t modChallengeBattle(void)
  	int16_t *own, *partner;
  
  	MOD_CHALLENGE_NO_BAG = 0;
@@ -718,7 +823,7 @@ index 10dc0b27..24c7ab65 100644
  	writePStat(BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_ARMED], 0);
  	if (MOD_CHALLENGE[MOD_CHALLENGE_VAR + 2 * (k - 1)] < 0) return 0x10000;
  	k = readPStat(MOD_CHALLENGE[MOD_CHALLENGE_VAR + 2 * (k - 1)]);
-@@ -2700,6 +3299,7 @@ int32_t BTL_battleMain(void)
+@@ -2700,6 +3386,7 @@ int32_t BTL_battleMain(void)
  		COMBAT_DATA_PTR->player.entityIds[1] = enemies[1];
  	}
  	BTL_initializeCombat();
@@ -726,7 +831,7 @@ index 10dc0b27..24c7ab65 100644
  	BTL_handleBattleIntro();
  	BTL_onlineBegin();
  	for (;;) {
-@@ -2730,6 +3330,7 @@ int32_t BTL_battleMain(void)
+@@ -2730,6 +3417,7 @@ int32_t BTL_battleMain(void)
  			}
  		}
  		if (BTL_OL.active && !BTL_onlineWaitTick()) break; /* MOD (online battles): this tick's pads */
@@ -734,7 +839,7 @@ index 10dc0b27..24c7ab65 100644
  		BTL_tickPartnerAI();
  		BTL_tickEnemyAI();
  		BTL_tickFighterStates();
-@@ -2745,6 +3346,7 @@ int32_t BTL_battleMain(void)
+@@ -2745,6 +3433,7 @@ int32_t BTL_battleMain(void)
  		BATTLE_FRAME_COUNT++;
  	}
  	BTL_onlineEnd();
@@ -742,6 +847,30 @@ index 10dc0b27..24c7ab65 100644
  
  	BTL_endQuickStartText();
  	modBattleLoadFinish(); /* MOD (quick battle start), btl.c: what is still loading lands before the clean-up */
+@@ -3141,6 +3830,7 @@ void BTL_tickAttackHits(void)
+ 			}
+ 			/* MOD (caps): summed in 32 bits, up to DAMAGE_CAP (was 9999) */
+ 			fighter->hpDamageBuffer = CAPS_ADD_DAMAGE(fighter->hpDamageBuffer, dmg);
++			weGuard(i); /* MOD (wild evolution): its roll, and 1 HP kept for an evolution */
+ 			fighter->flags |= FIGHTER_FLAG_KNOCKED_BACK;
+ 			BTL_handleHitReaction(entity, fighter, &attack, i);
+ 			addEntityText(entity, i, 0, dmg, critIcon);
+@@ -3190,6 +3880,7 @@ void BTL_tickAttackHits(void)
+ 			}
+ 			/* MOD (caps): summed in 32 bits, up to DAMAGE_CAP (was 9999) */
+ 			fighter->hpDamageBuffer = CAPS_ADD_DAMAGE(fighter->hpDamageBuffer, dmg);
++			weGuard(i); /* MOD (wild evolution): its roll, and 1 HP kept for an evolution */
+ 			addEntityText(entity, i, 0, dmg, 0);
+ 		}
+ 		BTL_addFinisherProgress(fighter, fighter->finisherGoal * BM(BLOCK_GAIN_DEF) / 100);
+@@ -3819,6 +4510,7 @@ void BTL_tickStatusEffects(void)
+ 				dmg = MOD_DIFF_DAMAGE(NULL, entity, ENTITY_TABLE[1], dmg); /* MOD (difficulty) */
+ 				/* MOD (caps): summed in 32 bits, up to DAMAGE_CAP (was 9999) */
+ 				fighter->hpDamageBuffer = CAPS_ADD_DAMAGE(fighter->hpDamageBuffer, dmg);
++				weGuard(i); /* MOD (wild evolution): its roll, and 1 HP kept for an evolution */
+ 				addEntityText(entity, i, 0xc, dmg, 0);
+ 			}
+ 		}
 diff --git a/src/main/battle_ui.c b/src/main/battle_ui.c
 index b8a735a8..d5df0547 100644
 --- a/src/main/battle_ui.c
@@ -772,6 +901,252 @@ index b8a735a8..d5df0547 100644
  	GAME_STATE = 2;
  	createPostBattleStatsBox();
  	createBitsBox();
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index 09b91f65..2e297135 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -285,14 +285,15 @@ static int32_t MOD_CARDS_READ; /* MOD (options): the card slots whose saves modC
+ #define MOD_OPT_ROW_QUICK	6 /* MOD (quick battle start): QUICK BATTLE START, under DIFFICULTY */
+ #define MOD_OPT_ROW_STRENGTH	7 /* MOD (danger mark): DANGER ALERT, under QUICK BATTLE START */
+ #define MOD_OPT_ROW_WALK	8 /* MOD (walk form): WALK AS ROOKIE, under DANGER ALERT */
+-#define MOD_OPT_ROW_FPS 9
++#define MOD_OPT_ROW_WILD	9 /* MOD (wild evolution): WILD EVOLVE, under WALK AS ROOKIE */
++#define MOD_OPT_ROW_FPS 10
+ #if FONT_SWITCH
+-#define MOD_OPT_ROWS	14 /* MOD (options): and FONT, in a build with both fonts */
+-#define MOD_OPT_ROW_FONT	10
+-#define MOD_OPT_ROW_LANG	11
++#define MOD_OPT_ROWS	15 /* MOD (options): and FONT, in a build with both fonts */
++#define MOD_OPT_ROW_FONT	11
++#define MOD_OPT_ROW_LANG	12
+ #else
+-#define MOD_OPT_ROWS	13
+-#define MOD_OPT_ROW_LANG	10
++#define MOD_OPT_ROWS	14
++#define MOD_OPT_ROW_LANG	11
+ #endif
+ #define MOD_OPT_ROW_SIGNS	(MOD_OPT_ROW_LANG + 1) /* MOD (language): LANGUAGE and MAP SIGNS, the last two rows */
+ static void renderOptionsMenu(void);
+@@ -1051,7 +1052,7 @@ MenuHighlight MENU_HIGHLIGHTS[23] = { /* MOD: every frame of rows 12 apart 12 hi
+ 		{ MOD_OPT_ROWS, 0x00, 0x00, 0x00, 0x00 },
+ 		0x000c,
+ 		0x0035,
+-		0x0037,
++		0x0025, /* MOD_OPT_TOP + 5: the box starts higher for its 15 rows */
+ 		0x00d6,
+ 		0x000a, /* the frame 12 high, in the gaps of rows 12 apart (0x0c put its bottom on the next row's letters) */
+ 	},
+@@ -4855,7 +4856,8 @@ static void modOptionBytes(uint8_t *d)
+ 	d[5] = MOD_OPT_EVO_GUIDE;
+ 	/* Inverted: old saves enable new cards and the danger marks. */
+ 	d[6] = MOD_OPT_NEW_DIGIMON | (MOD_OPT_NEW_CARDS ? 0 : 0x80) | (MOD_OPT_STRENGTH ? 0 : 0x40) |
+-	       (MOD_OPT_WALK_ROOKIE ? 0x20 : 0); /* WALK AS ROOKIE: not inverted, old saves read OFF */
++	       (MOD_OPT_WALK_ROOKIE ? 0x20 : 0) | /* WALK AS ROOKIE: not inverted, old saves read OFF */
++	       (MOD_OPT_WILD_EVO ? 0 : 0x10); /* WILD EVOLVE: inverted, old saves read ON */
+ 	d[7] = MOD_LANG; /* MOD (language) */
+ 	d[8] = MOD_OPT_SIGNS;
+ 	d[9] = MOD_OPT_STORY; /* MOD (story) */
+@@ -4893,6 +4895,7 @@ static void modApplyOptions(const uint8_t *d, int32_t len)
+ 	MOD_OPT_NEW_CARDS = len < 7 || !(d[6] & 0x80);
+ 	MOD_OPT_STRENGTH = len < 7 || !(d[6] & 0x40);
+ 	MOD_OPT_WALK_ROOKIE = len >= 7 && (d[6] & 0x20) != 0; /* MOD (walk form): old saves OFF */
++	MOD_OPT_WILD_EVO = len < 7 || !(d[6] & 0x10); /* MOD (wild evolution): old saves ON */
+ 	if (len >= 7) {
+ 		MOD_OPT_NEW_DIGIMON = (d[6] & 1) != 0;
+ 		modApplySpeciesLevels(); /* MOD (canon levels) */
+@@ -6252,8 +6255,8 @@ void renderInitialMenu(void)
+  * 342 pixels), each row's value ends at the box's right edge instead, so only a row's own label and values count.
+  */
+ #define MOD_OPT_VALUES	MOD_LANGS	/* the most values a row has */
+-#define MOD_OPT_VALUE_Y	(MOD_OPT_ROWS * 0xC)	/* the values' rows in the text area: under the labels, two values a row */
+-#define MOD_OPT_VALUE_U	0x80	/* the second value of a row (the area's 256 rows hold 12 labels and 12 values no other way) */
++#define MOD_OPT_VALUE_Y	(MOD_OPT_ROWS * 0xC)	/* the values' rows in the text area: under the labels, packed by width */
++#define MOD_OPT_TOP	0x20	/* the box's top on the screen: 15 rows end at 0xDE */
+ #define MOD_OPT_GAP	8	/* pixels between the labels' column and the values', and between two values */
+ #define MOD_OPT_MARGIN	8	/* the box's frame to its text */
+ 
+@@ -6267,6 +6270,7 @@ static char *MOD_OPT_TEXT[MOD_OPT_ROWS][4] = {
+ 	{ MOD_OPT_STR_QUICK, MOD_OPT_STR_OFF, MOD_OPT_STR_ON }, /* MOD (quick battle start) */
+ 	{ MOD_OPT_STR_STRENGTH, MOD_OPT_STR_OFF, MOD_OPT_STR_ON }, /* MOD (danger mark) */
+ 	{ MOD_OPT_STR_WALK, MOD_OPT_STR_OFF, MOD_OPT_STR_ON }, /* MOD (walk form) */
++	{ MOD_OPT_STR_WILD, MOD_OPT_STR_OFF, MOD_OPT_STR_ON }, /* MOD (wild evolution) */
+     { MOD_OPT_STR_FPS, MOD_OPT_STR_AUTO, MOD_OPT_STR_60, MOD_OPT_STR_20 },
+ #if FONT_SWITCH
+ 	{ MOD_OPT_STR_FONT, MOD_OPT_STR_NEW, MOD_OPT_STR_CLASSIC },
+@@ -6275,8 +6279,8 @@ static char *MOD_OPT_TEXT[MOD_OPT_ROWS][4] = {
+ 	{ MOD_OPT_STR_SIGNS, MOD_OPT_STR_ORIGINAL, MOD_OPT_STR_TRANSLATED },
+ 	{ MOD_OPT_STR_CHEATS, MOD_OPT_STR_OFF, MOD_OPT_STR_ON },
+ };
+-/* the text area place of each value, its row + 0x100 in the right half: a value two rows share (OFF, ON, ORIGINAL) is
+- * drawn once (drawOptionsText) */
++/* the text area place of each value, its row + its column / 4 x 0x100 (the font draws on 4 pixels): a value two rows
++ * share (OFF, ON, ORIGINAL) is drawn once (drawOptionsText) */
+ /* HARD uses language slot 1 (FONT, with two values, needs none).
+  * Language values have separate shared storage, so neither adds resident arrays. */
+ typedef char mod_options_hard_slot[(MOD_OPT_ROW_LANG > MOD_OPT_ROW_DIFF) ? 1 : -1];
+@@ -6363,6 +6367,8 @@ static int32_t modOptionValue(int32_t row)
+ 		return MOD_OPT_STRENGTH != 0;
+ 	case MOD_OPT_ROW_WALK: /* MOD (walk form) */
+ 		return MOD_OPT_WALK_ROOKIE != 0;
++	case MOD_OPT_ROW_WILD: /* MOD (wild evolution) */
++		return MOD_OPT_WILD_EVO != 0;
+ #if FONT_SWITCH
+ 	case MOD_OPT_ROW_FONT: /* NEW, CLASSIC */
+ 		return MOD_FONT == MOD_FONT_CLASSIC ? 1 : 0;
+@@ -6423,6 +6429,9 @@ static void __attribute__((noinline)) modSetOption(int32_t row, int32_t value)
+ 	case MOD_OPT_ROW_WALK: /* MOD (walk form) */
+ 		MOD_OPT_WALK_ROOKIE = value;
+ 		break;
++	case MOD_OPT_ROW_WILD: /* MOD (wild evolution) */
++		MOD_OPT_WILD_EVO = value;
++		break;
+ #if FONT_SWITCH
+ 	case MOD_OPT_ROW_FONT:
+ 		modSetFont(value == 1 ? MOD_FONT_CLASSIC : MOD_FONT_NEW);
+@@ -6451,48 +6460,65 @@ static void __attribute__((noinline)) drawOptionsText(void)
+ 	int32_t k;
+ 	int32_t w;
+ 
++	int32_t x;
+ 	int32_t y;
+ 	int32_t r2;
+ 	int32_t k2;
+ 
+-    MOD_OPT_LABEL_W = 0;
++	MOD_OPT_LABEL_W = 0;
+ 	MOD_OPT_VALUE_W = 0;
+-	y = MOD_OPT_VALUE_Y << 1; /* the value's place times two, its half in the low bit */
++	x = 0;
++	y = MOD_OPT_VALUE_Y;
+ 	for (r = 0; r < MOD_OPT_ROWS; r++) {
+ 		for (k = 0; k <= modOptionCount(r); k++) {
+-			if (r == MOD_OPT_ROW_LANG && k > 0) {
+-				(*modOptionV(r, k - 1)) = (y >> 1) + ((y & 1) << 8);
+-				if (k - 1 == modOptionValue(r)) modDrawLanguageName(modLanguageAt(k - 1), (y & 1) * MOD_OPT_VALUE_U, y >> 1);
+-				if (k == modOptionCount(r)) y += (y & 1) ? 0xC * 2 - 1 : 1;
+-				goto drawn;
++			if (k == 0) {
++				drawString(modOptionText(r, 0), 0, r * 0xC);
++				DrawSync(0);
++				w = measureStringMode(modOptionText(r, 0), FIT_VANILLA) + 1; /* and the shadow */
++				(*modOptionW(r, 0)) = w < 0xFF ? w : 0xFF;
++				MOD_OPT_LABEL_W = w > MOD_OPT_LABEL_W ? w : MOD_OPT_LABEL_W;
++				continue;
+ 			}
+-			if (k > 0) { /* MOD (language): a value an earlier row has is drawn once */
+-				for (r2 = 0; r2 <= r; r2++) {
+-					for (k2 = 1; k2 <= modOptionCount(r2) && (r2 < r || k2 < k); k2++) {
+-						if (!strcmp(modOptionText(r2, k2), modOptionText(r, k))) {
+-							goto shared;
+-						}
++			if (r == MOD_OPT_ROW_LANG) { /* MOD (language): one place, as wide as the widest name, the chosen one in it */
++				if (k > 1) continue;
++				w = 0;
++				for (k2 = 0; k2 < modOptionCount(r); k2++) {
++					r2 = modLanguageAt(k2) == MOD_LANG_ZH ? 25 : measureStringMode(modOptionLanguageName(k2), FIT_VANILLA) + 1;
++					MOD_OPT_LANG_W[k2 + 1] = r2 < 0xFF ? r2 : 0xFF;
++					w = r2 > w ? r2 : w;
++				}
++				if (x + w > 0x100) {
++					x = 0;
++					y += 0xC;
++				}
++				MOD_OPT_LANG_V = y + ((x >> 2) << 8);
++				modDrawLanguageName(modLanguageAt(modOptionValue(r)), x, y);
++				DrawSync(0);
++				goto placed;
++			}
++			/* MOD (language): a value an earlier row has is drawn once */
++			for (r2 = 0; r2 <= r; r2++) {
++				for (k2 = 1; k2 <= modOptionCount(r2) && (r2 < r || k2 < k); k2++) {
++					if (r2 != MOD_OPT_ROW_LANG && !strcmp(modOptionText(r2, k2), modOptionText(r, k))) {
++						(*modOptionV(r, k - 1)) = (*modOptionV(r2, k2 - 1));
++						(*modOptionW(r, k)) = (*modOptionW(r2, k2));
++						goto next;
+ 					}
+ 				}
+-				(*modOptionV(r, k - 1)) = (y >> 1) + ((y & 1) << 8);
+-				drawString(modOptionText(r, k), (y & 1) * MOD_OPT_VALUE_U, y >> 1);
+-				y += (y & 1) ? 0xC * 2 - 1 : 1;
+-				goto drawn;
+-			shared:
+-				(*modOptionV(r, k - 1)) = (*modOptionV(r2, k2 - 1));
+-				(*modOptionW(r, k)) = (*modOptionW(r2, k2));
+-				continue;
+ 			}
+-			drawString(modOptionText(r, k), 0, r * 0xC);
+-		drawn:
+-			DrawSync(0);
+-			w = r == MOD_OPT_ROW_LANG && k > 0 && modLanguageAt(k - 1) == MOD_LANG_ZH ? 25 : measureStringMode(modOptionText(r, k), FIT_VANILLA) + 1; /* and the shadow */
+-			(*modOptionW(r, k)) = w < 0xFF ? w : 0xFF;
+-			if (k == 0) {
+-				MOD_OPT_LABEL_W = w > MOD_OPT_LABEL_W ? w : MOD_OPT_LABEL_W;
+-			} else {
+-				MOD_OPT_VALUE_W = w > MOD_OPT_VALUE_W ? w : MOD_OPT_VALUE_W;
++			w = measureStringMode(modOptionText(r, k), FIT_VANILLA) + 1; /* and the shadow */
++			if (x + w > 0x100) {
++				x = 0;
++				y += 0xC;
+ 			}
++			(*modOptionV(r, k - 1)) = y + ((x >> 2) << 8);
++			(*modOptionW(r, k)) = w < 0xFF ? w : 0xFF;
++			drawString(modOptionText(r, k), x, y);
++			DrawSync(0);
++		placed:
++			x += (w + 2 + 3) & ~3;
++			MOD_OPT_VALUE_W = w > MOD_OPT_VALUE_W ? w : MOD_OPT_VALUE_W;
++		next:;
+ 		}
+ 	}
+ 	MOD_OPT_SHOWN = MOD_OPT_VALUES;
+@@ -6531,30 +6557,30 @@ static void __attribute__((noinline)) renderOptionsMenu(void)
+ 
+ 	cur = (POLY_FT4 *)GsGetWorkBase();
+ 	for (r = 0; r < MOD_OPT_ROWS; r++) {
+-		y = 0x37 + r * 0xC;
++		y = MOD_OPT_TOP + 5 + r * 0xC;
+ 		value = modOptionValue(r);
+ 		renderText(cur++, MOD_OPT_TEXT_X, y, 0, r * 0xC, MOD_OPT_SHOWN ? MOD_OPT_LABEL_W : (*modOptionW(r, 0)), 0xC, 0);
+ 		x = MOD_OPT_TEXT_X + MOD_OPT_LABEL_W + MOD_OPT_GAP;
+ 		if (MOD_OPT_SHOWN == 0) { /* the chosen value at the right edge */
+ 			value = value > 0 ? value : 0;
+ 			k = (*modOptionV(r, value));
+-			renderText(cur++, MOD_OPT_TEXT_X + MOD_OPT_TEXT_W - (*modOptionW(r, 1 + value)), y, (k >> 8) * MOD_OPT_VALUE_U,
++			renderText(cur++, MOD_OPT_TEXT_X + MOD_OPT_TEXT_W - (*modOptionW(r, 1 + value)), y, (k >> 8) * 4,
+ 				   k & 0xFF, (*modOptionW(r, 1 + value)), 0xC, modOptionValue(r) >= 0 ? 2 : 1);
+ 			continue;
+ 		}
+ 		if (MOD_OPT_SHOWN == 1) { /* the chosen value (the first one, grey, when none is) */
+ 			k = (*modOptionV(r, value > 0 ? value : 0));
+-			renderText(cur++, x, y, (k >> 8) * MOD_OPT_VALUE_U, k & 0xFF, MOD_OPT_VALUE_W, 0xC, value >= 0 ? 2 : 1);
++			renderText(cur++, x, y, (k >> 8) * 4, k & 0xFF, (*modOptionW(r, 1 + (value > 0 ? value : 0))), 0xC, value >= 0 ? 2 : 1);
+ 			continue;
+ 		}
+ 		for (k = 0; k < modOptionCount(r); k++) {
+-			renderText(cur++, x, y, ((*modOptionV(r, k)) >> 8) * MOD_OPT_VALUE_U, (*modOptionV(r, k)) & 0xFF, MOD_OPT_VALUE_W,
++			renderText(cur++, x, y, ((*modOptionV(r, k)) >> 8) * 4, (*modOptionV(r, k)) & 0xFF, (*modOptionW(r, k + 1)),
+ 				   0xC, value == k ? 2 : 1);
+ 			x += MOD_OPT_VALUE_W + MOD_OPT_GAP;
+ 		}
+ 	}
+ 	GsSetWorkBase((PACKET *)cur);
+-	renderMenuBox(MOD_OPT_TEXT_X - MOD_OPT_MARGIN, 0x32,
++	renderMenuBox(MOD_OPT_TEXT_X - MOD_OPT_MARGIN, MOD_OPT_TOP,
+ 		      MOD_OPT_TEXT_W + 2 * MOD_OPT_MARGIN,
+ 		      0x16 + (MOD_OPT_ROWS - 1) * 0xC);
+ }
+diff --git a/src/main/mod_options.c b/src/main/mod_options.c
+index 65b48049..d45b8b0c 100644
+--- a/src/main/mod_options.c
++++ b/src/main/mod_options.c
+@@ -79,6 +79,7 @@ int32_t MOD_OPT_DIFFICULTY = MOD_DIFF_NORMAL;
+ int32_t MOD_OPT_QUICK_BATTLE = 1;
+ int32_t MOD_OPT_WALK_ROOKIE = 0; /* WALK AS ROOKIE: the field shows the partner's Rookie, a fight its real form; OFF by default */
+ int32_t MOD_OPT_STRENGTH = 1; /* DANGER ALERT: a mark above each wild Digimon in the field (mod_strength.c), ON */
++int32_t MOD_OPT_WILD_EVO = 1; /* WILD EVOLVE: wild Digimon can evolve mid-battle (battle_main.c weInit), ON */
+ int32_t MOD_STORY_ARRIVE = 0;
+ 
+ /* the colour the text draws a button glyph in (the US disc's: × cyan, △ green, ○ orange); -1 = not a button */
 diff --git a/text/btl/battle_hud.yaml b/text/btl/battle_hud.yaml
 index efc718d7..f4ca8311 100644
 --- a/text/btl/battle_hud.yaml
@@ -789,6 +1164,20 @@ index efc718d7..f4ca8311 100644
 +    BTL_STR_WILD_EVOLVED_END:
 +      ja: "#C1!#W"
 +      en_us: "#C1!#W"
+diff --git a/text/main/main_menu.yaml b/text/main/main_menu.yaml
+index e803b246..7201807e 100644
+--- a/text/main/main_menu.yaml
++++ b/text/main/main_menu.yaml
+@@ -407,6 +407,9 @@ MOD_OPTIONS:
+     MOD_OPT_STR_WALK:
+       ja: "WALK AS ROOKIE"
+       en_us: "WALK AS ROOKIE"
++    MOD_OPT_STR_WILD:
++      ja: "WILD EVOLUTION"
++      en_us: "WILD EVOLUTION"
+     MOD_OPT_STR_FONT:
+       ja: "FONT"
+       en_us: "FONT"
 -- 
 2.55.0
 

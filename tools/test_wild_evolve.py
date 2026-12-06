@@ -84,7 +84,7 @@ class WildEvolutionRules(unittest.TestCase):
     def test_shipped_values(self):
         rules = json.loads(RULES.read_text(encoding='utf-8'))['wildEvolution']
         data = balance.encode_named('wildEvolution', rules, None)
-        self.assertEqual(struct.unpack('<11h', data), (10, 15, 2, 50, 150, 30, 200, 180, 140, 60, 200))
+        self.assertEqual(struct.unpack('<13h', data), (10, 15, 2, 50, 150, 30, 200, 180, 140, 60, 200, 10, 33))
 
     def test_limits_cover_every_slot(self):
         for path in balance.NAMED_RULES['wildEvolution']:
@@ -97,10 +97,63 @@ class WildEvolutionRules(unittest.TestCase):
                 self.assertIn(key, names, (lang, key))
             self.assertNotIn('btl.BTL_STR_WILD_SURGED', names, lang)
             # three rows ("The wild X" / "evolved into" / "Y!"): two row ends, then the wait; the names in yellow
-            self.assertRegex(names[LINE[0]], r'^(#C1[^#]+)?#C7$', lang)
+            self.assertRegex(names[LINE[0]], r'^#C1[^#]*#C7$', lang)  # the codes as in English (localize check)
             self.assertRegex(names[LINE[1]], r'^#C1[^#]*(#R[^#]*){1,2}#C7$', lang)
             self.assertRegex(names[LINE[2]], r'^#C1[^#]+(#R[^#]+)?#W$', lang)
             self.assertEqual(sum(names[k].count('#R') for k in LINE), 2, lang)
+
+
+class WildEvolutionPatch(unittest.TestCase):
+    """The patch's code, read from its added lines: the lethal hold and the OPTIONS row."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.text = PATCH.read_text(encoding='utf-8')
+
+    def added(self, path):
+        """the lines the patch adds to `path` (a hunk's context lines included), in order"""
+        out, on = [], False
+        for line in self.text.split('\n'):
+            if line.startswith('diff --git '):
+                on = line.endswith(' b/' + path)
+            elif on and line[:1] in ('+', ' ') and not line.startswith('+++'):
+                out.append(line[1:])
+        return out
+
+    def test_every_damage_add_is_guarded(self):
+        # a hit, a blocked hit or poison that adds damage to an enemy must reach weGuard before anything else reads
+        # the HP: else a lethal hit kills an enemy whose evolution was rolled, or a held enemy dies before its freeze
+        lines = self.added('src/btl/battle_main.c')
+        adds = [k for k, line in enumerate(lines) if re.search(r'hpDamageBuffer = CAPS_ADD_DAMAGE\(fighter->hpDamageBuffer, dmg\)', line)]
+        self.assertEqual(len(adds), 3, 'the hit, the blocked hit and poison')
+        for k in adds:
+            self.assertRegex(lines[k + 1], r'^\s*weGuard\(i\);', lines[k])
+
+    def test_held_damage_comes_back(self):
+        lines = '\n'.join(self.added('src/btl/battle_main.c'))
+        body = re.search(r'static void weDrop\(int32_t i\)\n\{(.*?)\n\}', lines, re.S).group(1)
+        self.assertIn('BTL_WE.held[i]', body)
+        self.assertIn('hpDamageBuffer = CAPS_ADD_DAMAGE', body)
+        # every way an evolution can fail to start drops it: no row/room/partner HP, another evolution, the wait
+        tick = re.search(r'static void weTick\(void\)\n\{(.*?)\n\}', lines, re.S).group(1)
+        self.assertGreaterEqual(tick.count('weDrop('), 2)
+        start = re.search(r'static void weStart\(int32_t i\)\n\{(.*?)\n\}', lines, re.S).group(1)
+        self.assertIn('weDrop(k)', start)
+
+    def test_option_switches_it_off(self):
+        lines = '\n'.join(self.added('src/btl/battle_main.c'))
+        self.assertRegex(lines, r'BTL_WE\.on = MOD_OPT_WILD_EVO &&')
+        menu = '\n'.join(self.added('src/main/main_menu.c'))
+        # inverted in byte 6 bit 0x10: a save from before the row reads ON
+        self.assertIn('(MOD_OPT_WILD_EVO ? 0 : 0x10)', menu)
+        self.assertIn('MOD_OPT_WILD_EVO = len < 7 || !(d[6] & 0x10);', menu)
+        opts = '\n'.join(self.added('src/main/mod_options.c'))
+        self.assertIn('int32_t MOD_OPT_WILD_EVO = 1;', opts)
+
+    def test_option_label_in_every_language(self):
+        for lang in LANGS:
+            names = json.loads((ROOT / f'text/{lang}/names.json').read_text(encoding='utf-8'))
+            self.assertTrue(names.get('main.MOD_OPT_STR_WILD'), lang)
 
 
 if __name__ == '__main__':
