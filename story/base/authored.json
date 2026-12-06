@@ -628,8 +628,8 @@
     },
     "zones/mt-infinity/s184-225/script.py": {
       "original_sha256": "a8d2c2074930a09a6c545336c6bbaa3115b4cbe37cf9b72952153802e909f7dc",
-      "authored_sha256": "64ce9c3873b5e0b9bb689db603b9f842991fe5334d658f12347844040ec8c898",
-      "reason": "Awaited tamer walks and runs go to the centre of their tile so the tamer always arrives"
+      "authored_sha256": "cfa0dd94623704c55fa5fd4e3e25f728f87e2d87eb165e2ed2bdbeb06a98b56a",
+      "reason": "Awaited tamer walks and runs go to the centre of their tile so the tamer always arrives; after the Machinedramon fight the script no longer waits for the partner's walk (a big partner such as Puppetmon could hold the scene for good)"
     },
     "zones/secret-beach-cave/s136-142/script.py": {
       "original_sha256": "8c3d1fc422e0a28a272ee0e93f4b5a51d1ed5d27076fac546daba15215b81be7",

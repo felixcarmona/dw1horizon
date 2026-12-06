@@ -120,5 +120,22 @@ class Compiler(unittest.TestCase):
         self.assertEqual(len(errors(event(f'run(tamer, {BAD[0]}, {BAD[1]}); await tamer;'))), 1)
 
 
+class SummitPartner(unittest.TestCase):
+    """The Mt. Infinity summit after the Machinedramon fight (a Puppetmon partner stopped the scene there, 2026-12-06): the
+    partner walks to its tile's centre and no later line waits for that walk, in the base script and in the mod's copy."""
+    FILES = ('story/base/zones/mt-infinity/s184-225/script.py', 'story/mods/what-the-island-forgot/arcs/summit/summit.py')
+
+    def test_partner_walk_is_centred_and_not_awaited(self):
+        import re
+        for rel in self.FILES:
+            text = open(os.path.join(ROOT, rel), encoding='utf-8').read()
+            walks = re.findall(r'^\s*partner\.walk\((-?\d+), (-?\d+), wait=False\)\n\s*tamer\.arrived\(\)\n(\s*partner\.arrived\(\))?', text, re.M)
+            self.assertEqual(len(walks), 1, rel)
+            x, z, awaited = int(walks[0][0]), int(walks[0][1]), walks[0][2]
+            self.assertEqual((x, z), W.centre(x, z), rel)
+            self.assertEqual(awaited, '', rel)
+            self.assertGreaterEqual(W.margin(x, z), 49, rel)
+
+
 if __name__ == '__main__':
     unittest.main()
