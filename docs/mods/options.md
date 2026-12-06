@@ -1,7 +1,7 @@
 # Options: the title menu's OPTIONS
 
 Patches 0167, 0169, 0173-0175, 0177, 0180-0182, 0199, 0212, 0234, 0239, 0244 and 0276 (`mods/patches/`). The title menu has a fifth row, **OPTIONS**, under BATTLE MODE. It
-opens a box of thirteen switches (twelve in a `FONT=original` build, which has no FONT):
+opens a box of fourteen switches (thirteen in a `FONT=original` build, which has no FONT):
 
 | Row | Values | Default | Effect |
 |---|---|---|---|
@@ -13,6 +13,7 @@ opens a box of thirteen switches (twelve in a `FONT=original` build, which has n
 | DIFFICULTY | EASY / NORMAL / HARD | NORMAL | EASY doubles partner damage and halves damage taken; HARD scales enemies and adds a damage floor (below) |
 | QUICK BATTLE START | OFF / ON | ON | patches 0234, 0239: a field battle starts the moment it is triggered, its BATTLE letters and bubbles over the running fight (patches 0233, 0236, 0238); OFF, the original start |
 | DANGER ALERT | OFF / ON | ON | a purple smiling devil over a wild Digimon that starts a fight when touched and is clearly stronger than the partner: HP x (Offense + Defense) at least 2.5 times the partner's (`battleFormulas.strength`). Never on talk-only characters (its touch script must hold the battle opcodes); only while the tamer is free and the partner can stand. Stored in option byte 6, bit 0x40, inverted so old saves read ON |
+| WALK AS ROOKIE | OFF / ON | OFF | the field shows the partner's Rookie and a fight its real form (in progress: the row and its save bit 0x20 of option byte 6 are in, the model swap is not) |
 | FRAME RATE | AUTO / 60 / 20 | AUTO | AUTO adapts to scene cost through 60/30/20; 60 requests three render passes per tick; 20 requests one. Logic stays 20 Hz. |
 | FONT | NEW / CLASSIC | NEW | font b, ours; the original letters evenly spaced (below). ORIGINAL, the original code's cells, was removed (patch `FONT-in-OPTIONS-has-two-values-NEW-and-CLASSIC-the-O`) |
 | LANGUAGE | eight languages selected at build time | the build's (`LANG_BASE`) | the selected runtime languages ([languages](language.md)) |
