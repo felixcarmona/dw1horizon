@@ -105,10 +105,11 @@ WS.bp[#WS.bp+1]=PCSX.addBreakpoint({a('BTL_isBattleFinished')},'Exec',4,'wild-su
    event('enemy '..i..' surged at tick '..WS.ticks)
   end
  end
+ if next(WS.surged)~=nil and u8(ws+3)==0 and WS.released==nil then WS.released=u32({a('NO_AI_FLAG')})..','..u32({a('FINISHING_ENTITY')}) end
  local all=n>0
  for i=1,n do if WS.surged[i]==nil then all=false end end
  if all and u8(ws+3)==0 and not WS.act then
-  WS.act=true;WS.released=u32({a('NO_AI_FLAG')})..','..u32({a('FINISHING_ENTITY')})
+  WS.act=true
   if '{case}'=='flee' then w8(c+{COMMAND},1);w8(c+{COMMAND}+2,1);event('run selected') end
   if '{case}'=='lose' then w16({a('PARTNER_ENTITY')}+0x4c,0);event('partner at 0 HP') end
  end
@@ -278,7 +279,7 @@ def run_case(e, a, case, base, out):
                              f'NO_AI={e.peek("NO_AI_FLAG", "i", ram)} FIN={e.peek("FINISHING_ENTITY", "I", ram):#x} '
                              f'fighters (flatTimer, cooldown, senile, hpBuffer, speedBuffer, flags, moveRange, target, anim, animId)='
                              f'{[fighter_state(e, ram, c, k) for k in range(1 + ram[e.A("ENEMY_COUNT") - 0x80000000])]}')
-    assert e.in_control(), f'{name}: the field did not get control back'
+    assert e.in_control(), f'{name}: the field did not get control back: {report(e)}'
     ram = e.ram()
     row.update(report(e), money_after=e.peek('MONEY', 'i', ram),
                outcome=ram[e.A('SCRIPT_STATE') - 0x80000000 + 345 + 255])
