@@ -7,14 +7,14 @@ Subject: [PATCH] Wild surge: a wild Digimon weaker than the partner can power
 
 ---
  include/dw/mod_rules.h   |  17 +++
- src/btl/battle_hud.c     |  15 +++
+ src/btl/battle_hud.c     |  19 +++
  src/btl/battle_main.c    | 278 +++++++++++++++++++++++++++++++++++++++
  src/main/battle_ui.c     |   5 +-
  text/btl/battle_hud.yaml |   3 +
- 5 files changed, 317 insertions(+), 1 deletion(-)
+ 5 files changed, 321 insertions(+), 1 deletion(-)
 
 diff --git a/include/dw/mod_rules.h b/include/dw/mod_rules.h
-index 9e5f82c..b1bd67b 100644
+index 9e5f82c8..b1bd67bd 100644
 --- a/include/dw/mod_rules.h
 +++ b/include/dw/mod_rules.h
 @@ -97,6 +97,23 @@ extern int16_t MOD_CHALLENGE[MOD_CHALLENGE_SIZE];
@@ -42,10 +42,10 @@ index 9e5f82c..b1bd67b 100644
   * from content/tables/new-game.json */
  #define MOD_NEWGAME_SIZE	78
 diff --git a/src/btl/battle_hud.c b/src/btl/battle_hud.c
-index 1578a11..e05b804 100644
+index 1578a11d..d216bb41 100644
 --- a/src/btl/battle_hud.c
 +++ b/src/btl/battle_hud.c
-@@ -556,6 +556,21 @@ void BTL_appendItemDroppedText(Entity *e)
+@@ -556,6 +556,25 @@ void BTL_appendItemDroppedText(Entity *e)
  	BATTLE_END_BOX_LINE_COUNT += 2;
  }
  
@@ -55,8 +55,12 @@ index 1578a11..e05b804 100644
 +{
 +	int32_t i;
 +
++	/* the end text is drawn from row 0x60 of a 256-row text area and a glyph below row 244 is
++	 * skipped, so the box holds 13 rows: a line that would pass them is left out (the bits are
++	 * doubled all the same) rather than typed blank */
 +	for (i = 1; i <= ENEMY_COUNT; i++) {
 +		if (!BTL_wildSurged(i)) continue;
++		if (BATTLE_END_BOX_LINE_COUNT + 2 > 13) break;
 +		strcat(BTL_END_BOX_TEXTBUFFER, BTL_STR_YELLOW);
 +		strcat(BTL_END_BOX_TEXTBUFFER, DIGIMON_NAME(ENTITY_TABLE[COMBAT_DATA_PTR->player.entityIds[i]]->type));
 +		strcat(BTL_END_BOX_TEXTBUFFER, BTL_STR_WILD_SURGED);
@@ -68,7 +72,7 @@ index 1578a11..e05b804 100644
  {
  	strcat(BTL_END_BOX_TEXTBUFFER, BTL_STR_YELLOW);
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
-index dbe1173..34fc7ad 100644
+index dbe1173e..34fc7add 100644
 --- a/src/btl/battle_main.c
 +++ b/src/btl/battle_main.c
 @@ -33,6 +33,7 @@ static int32_t BTL_FLOOR_PCT __attribute__((section(".bss.hard_zero")));
@@ -395,7 +399,7 @@ index dbe1173..34fc7ad 100644
  	BTL_endQuickStartText();
  	modBattleLoadFinish(); /* MOD (quick battle start), btl.c: what is still loading lands before the clean-up */
 diff --git a/src/main/battle_ui.c b/src/main/battle_ui.c
-index b4e82b6..0f003e5 100644
+index b4e82b6b..d14d5154 100644
 --- a/src/main/battle_ui.c
 +++ b/src/main/battle_ui.c
 @@ -38,6 +38,8 @@ void learnMove(int32_t moveId);
@@ -416,16 +420,16 @@ index b4e82b6..0f003e5 100644
  	}
  	bits = bits * econPercent(MOD_ECON_BATTLE_BITS) / 100;
  	BITS_TO_GAIN = bits > 0xffff ? 0xffff : bits;
-@@ -357,6 +359,7 @@ void handleBattleEndBox(void)
- 
- 		BTL_appendItemDroppedText(ENTITY_TABLE[COMBAT_DATA_PTR->player.entityIds[i + 1]]);
- 	}
-+	BTL_appendWildSurgeText(); /* MOD (wild surge) */
- 
- 	if (!(PARTNER_PARA.condition & 0x20)) {
- 		if (HAS_TAKEN_DAMAGE == 1) {
+@@ -371,6 +373,7 @@ void handleBattleEndBox(void)
+ 	BTL_appendCommandLearnedText();
+ 	BTL_appendMPBonusText();
+ 	battleMoveLearning();
++	BTL_appendWildSurgeText(); /* MOD (wild surge): last, so it never pushes a reward's line out of the box */
+ 	GAME_STATE = 2;
+ 	createPostBattleStatsBox();
+ 	createBitsBox();
 diff --git a/text/btl/battle_hud.yaml b/text/btl/battle_hud.yaml
-index efc718d..97933b4 100644
+index efc718d7..97933b4e 100644
 --- a/text/btl/battle_hud.yaml
 +++ b/text/btl/battle_hud.yaml
 @@ -24,3 +24,6 @@ MESSAGES:

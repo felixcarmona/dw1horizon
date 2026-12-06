@@ -5,8 +5,12 @@ A controlled MetalEtemon partner (a Mega, so every wild Digimon is below it) fig
 (screen 153; screen 41's three for the three-enemy case). The fight runs normally; the harness only:
   - sets the surge chance in the loaded battle overlay (BTL_WILD_SURGE: 100, or 0 for the control fight) so the roll
     is certain, instead of building a disc with other tables;
-  - once, a calm tick after the start, lowers each enemy's HP to 45 % so the first roll comes now;
-  - for a flee, selects the Run command after the surge; for a defeat, leaves the partner at 1 HP after it.
+  - once, a calm tick after the start, lowers each enemy's HP to 45 % so the first roll comes now (not in the control
+    fight: a wild Digimon that low keeps away and the fight can outlast the timeout);
+  - for a flee, selects the Run command after the surge; for a defeat, sets the partner's HP to 0 after it;
+  - evolve: evolution chance 100 and surge chance 0; wild evolution is not in yet, so the roll must fall back to a surge
+    with BTL_WS.evolved still 0.
+The result box is photographed line by line (<case>-result-N.png).
 It checks: the surge happened (WS_SURGED) for every enemy, Offense/Defense/Speed/Brains are x1.5 of the battle's own
 (difficulty-scaled) values, HP rose to 60 %, the freeze released (NO_AI_FLAG 0, FINISHING_ENTITY NULL), the enemies'
 stats are their field stats again after the battle, and (win) the bits against a control fight without the surge.
@@ -14,6 +18,10 @@ With --cases heap it only reports the free heap at the ready point (run it on th
 win-3/control-3 (screen 41, three named enemies) are not in the default list: on 2026-12-05 all three surged one
 after the other with the right stats, but that predefined three-enemy start stalls afterwards with or without the
 surge (control-3: nobody attacks), so the case cannot end there.
+The one-enemy Factory fight in this harness also stalls now and then (nobody attacks, both at full HP, nothing rolled
+yet): on 2026-12-06 a disc without the wild surge stalled 1 control fight in 3 and the new disc 2 in 3, so a timed-out
+control or win is the harness's start, not the surge; run it again. The quick-battle cases (win-quick, win-2) have
+not stalled.
 """
 import argparse
 import hashlib
@@ -37,7 +45,7 @@ SURGED = 4
 SCREEN = 153
 
 
-def install(e, case, chance, force_on):
+def install(e, case, chance, force_on, evolve=0):
     a = e.A
     data = Path(e.exe).with_name('BTL_REL.BIN').read_bytes()
     words = struct.unpack_from('<8I', data, a('BTL_isBattleFinished') - a('btl_START'))
@@ -65,20 +73,20 @@ WS.bp[#WS.bp+1]=PCSX.addBreakpoint({a('BTL_isBattleFinished')},'Exec',4,'wild-su
  if not WS.poked then
   WS.poked=true;WS.on=u8(ws)
   if {1 if force_on else 0}==1 then w8(ws,1) end
-  w16({a('BTL_WILD_SURGE')}+0,{chance if chance == 0 else 0});w16({a('BTL_WILD_SURGE')}+2,{chance if chance == 0 else 0})
+  w16({a('BTL_WILD_SURGE')}+0,{evolve});w16({a('BTL_WILD_SURGE')}+2,{evolve})
   w16({a('BTL_WILD_SURGE')}+6,{chance})
   for i=1,n do WS.before[i]=stats(enemy(c,i));WS.types=(WS.types or '')..u32(enemy(c,i))..' ' end
   event('start on='..WS.on..' enemies='..n)
  end
  if u8(ws+3)~=0 then WS.freeze=WS.freeze+1 end
- if not WS.lowered and WS.ticks>30 and u32({a('NO_AI_FLAG')})==0 and u8({a('MOD_BATTLE_LOADING')})==0 then
+ if '{case}'~='control' and not WS.lowered and WS.ticks>30 and u32({a('NO_AI_FLAG')})==0 and u8({a('MOD_BATTLE_LOADING')})==0 then
   WS.lowered=true
   for i=1,n do local ent=enemy(c,i);if ent>=0x80000000 and ent<0x80200000 then local hp=s16(ent+0x48);w16(ent+0x4c,math.floor(hp*45/100)) end end
   event('enemies at 45 % at tick '..WS.ticks)
  end
  for i=1,n do
   if WS.surged[i]==nil and u8(ws+8+i)%8>=4 then
-   WS.surged[i]=WS.ticks;WS.after[i]=stats(enemy(c,i))
+   WS.surged[i]=WS.ticks;WS.after[i]=stats(enemy(c,i));WS.evolved=u8(ws+2)
    event('enemy '..i..' surged at tick '..WS.ticks)
   end
  end
@@ -106,7 +114,7 @@ def lua_table(e, expr):
 def report(e):
     def value(code):
         return e.run('lua', f'return tostring({code})').strip()
-    return dict(on=value('WS.on'), count=value('WS.count'), types=value('WS.types'), freeze_ticks=int(value('WS.freeze')),
+    return dict(on=value('WS.on'), evolved=value('WS.evolved'), count=value('WS.count'), types=value('WS.types'), freeze_ticks=int(value('WS.freeze')),
                 released=value('WS.released'), ended=value('WS.ended') == 'true',
                 surged={int(k): int(v) for k, v in (p.split('=') for p in value(
                     "(function() local o={} for i=1,4 do if WS.surged[i] then o[#o+1]=i..'='..WS.surged[i] end end return table.concat(o,' ') end)()").split() if p)},
@@ -127,7 +135,8 @@ def run_case(e, a, case, base, out):
     if name == 'heap':
         return row
     kind = name.split('-')[0]
-    install(e, kind, 0 if kind == 'control' else 100, count > 1)
+    # evolve: evolution certain and no surge chance; with no evolution yet the roll falls back to a surge
+    install(e, kind, 0 if kind in ('control', 'evolve') else 100, count > 1, 100 if kind == 'evolve' else 0)
     if count > 1:   # a fight with several enemies: name them (a predefined fight, so the harness forces the surge on)
         for n, v in ((250, 1), (251, 2), (252, 3 if count > 1 else 255), (253, 4 if count > 2 else 255)):
             e.gs('pstat', str(n), str(v))
@@ -138,7 +147,7 @@ def run_case(e, a, case, base, out):
     field = [list(struct.unpack_from('<4h', ram, p - 0x80000000 + 0x38)) + list(struct.unpack_from('<h', ram, p - 0x80000000 + 0x48))
              for p in entities if p >= 0x80000000]
     arm_call(e, 'startBattle', [2])
-    start = time.monotonic(); seen = False; shot = False; trail = []
+    start = time.monotonic(); seen = False; shot = False; boxed = False; trail = []
     while time.monotonic() - start < a.seconds:
         ram = e.ram(); gs = e.peek('GAME_STATE', 'H', ram)
         seen = seen or gs == 1
@@ -151,6 +160,12 @@ def run_case(e, a, case, base, out):
             e.run('shot', str(out / f'{name}-surge.png')); shot = True
         if seen and gs == 0:
             break
+        # the result box (GAME_STATE 2 after the fight; the battle's intro is GAME_STATE 2 too) types on its own: a picture
+        # of each line
+        if seen and gs == 2 and not boxed and e.run('lua', 'return tostring(WS.ticks > 60)').strip() == 'true':
+            boxed = True
+            for k in range(10):   # the box opens some 6 s later, then types a row a second
+                e.wait(1.5); e.run('shot', str(out / f'{name}-result-{k}.png'))
         if gs != 1:
             e.press('CONFIRM', 6)
         elif kind not in ('lose', 'flee'):
@@ -178,6 +193,8 @@ def check(row, rules):
         return
     stat = rules['surge']['statPercent']; hp = rules['surge']['hpPercent']
     assert row['ended'], row
+    if name == 'evolve':
+        assert row['evolved'] == '0', row
     if name.startswith('control'):
         assert not row['surged'], row
         return
@@ -204,11 +221,11 @@ def main():
     ap.add_argument('--card', default='tools/dev/saves/corpus/20261027-d2796814.mcd')
     ap.add_argument('--out', type=Path, default=Path('build/wild-surge-proof'))
     ap.add_argument('--port', type=int, default=44411); ap.add_argument('--seconds', type=int, default=240)
-    ap.add_argument('--cases', default='heap,control,win,win-quick,win-hard,win-easy,flee,lose,win-2')
+    ap.add_argument('--cases', default='heap,control,win,win-quick,win-hard,win-easy,flee,lose,win-2,evolve')
     a = ap.parse_args(); a.out = a.out.resolve(); a.out.mkdir(parents=True, exist_ok=True)
     rules = json.loads((ROOT / 'content/tables/battle-rules.json').read_text())['wildSurge']
     table = {'heap': (0, 0, 1), 'control': (0, 0, 1), 'win': (0, 0, 1), 'win-quick': (1, 0, 1), 'win-hard': (0, 2, 1),
-             'win-easy': (0, 1, 1), 'control-3': (0, 2, 3), 'flee': (0, 0, 1), 'lose': (0, 0, 1), 'win-2': (1, 0, 2), 'win-3': (0, 2, 3)}
+             'win-easy': (0, 1, 1), 'control-3': (0, 2, 3), 'flee': (0, 0, 1), 'lose': (0, 0, 1), 'win-2': (1, 0, 2), 'win-3': (0, 2, 3), 'evolve': (0, 0, 1)}
     e = Emu(a.disc, a.exe, a.port, str(a.out / 'emu'))
     for n, (address, _, _) in elf_symbols(a.exe + '.elf').items(): e.table.setdefault(n, address)
     e.env['EMU_ARGS'] = '-interpreter -debugger'

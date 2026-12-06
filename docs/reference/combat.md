@@ -692,7 +692,12 @@ JSON has none). The state is `BTL_WS`, also in the overlay: the main executable 
 - **Rewards**: `handleBattleEndBox` counts a surged enemy's bits at `surge.bitsPercent`
   (`BTL_wildSurgeBits`), before `economy.battle.bitsPercent`; drops and stat gains are unchanged (they
   read the unscaled initial stats). The end box adds "*name* surged with power!" for each
-  (`BTL_appendWildSurgeText`, key `btl.BTL_STR_WILD_SURGED`).
+  (`BTL_appendWildSurgeText`, key `btl.BTL_STR_WILD_SURGED`), after every other line. The end text
+  is typed from row 0x60 of the 256-row text area and a glyph below row 244 is skipped
+  (`TEXT_DRAW_LIMIT`), so the box holds 13 rows (a line is 2). A surge line that would pass them
+  is left out, so it never pushes a drop, an injury or a learned technique off the box; the bits
+  are doubled all the same. The original's own lines can already pass 13 rows in the rarest case
+  (three drops, an injury, a command, an MP bonus and a technique: 15).
 
 ### Fleeing and the end
 
