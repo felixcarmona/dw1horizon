@@ -99,6 +99,10 @@ def main():
         choose(5,'CONFIRM');assert e.peek('MOD_OPT_DIFFICULTY','i')==1
         choose(5,'CONFIRM');assert e.peek('MOD_OPT_DIFFICULTY','i')==0
         choose(5,'RIGHT');assert e.peek('MOD_OPT_DIFFICULTY','i')==2
+        # WILD EVOLUTION (row 9): ON on an older save, confirm turns it OFF and ON again
+        assert e.peek('MOD_OPT_WILD_EVO','i')==1
+        choose(9,'CONFIRM');assert e.peek('MOD_OPT_WILD_EVO','i')==0
+        choose(9,'CONFIRM');assert e.peek('MOD_OPT_WILD_EVO','i')==1
         def font(want):
             for _ in range(6):
                 current=e.peek('MOD_FONT','b')
@@ -117,13 +121,13 @@ def main():
                 filename=code+'-'+face+'.png';e.run('shot',str(a.out/filename))
                 row=dict(language=code,font=face,difficulty=2,menuWidth=width,shown=e.peek('MOD_OPT_SHOWN','h'),savedHeaderHonored=True,expandedRAM=a.chinese)
                 rows.append(row);print(json.dumps(row),flush=True)
-            if lang+1<(9 if a.chinese else 8):choose(10,'RIGHT')
+            if lang+1<(9 if a.chinese else 8):choose(12,'RIGHT')
         (a.out/'results.json').write_text(json.dumps(rows,indent=2)+'\n')
         if not a.chinese:
             # Save through the real machine, then cold-boot that card again.
             for _ in range(20):
                 if e.peek('MOD_LANG','i')==0:break
-                choose(10,'LEFT')
+                choose(12,'LEFT')
             assert e.peek('MOD_LANG','i')==0
             e.press('CANCEL',4);e.wait(1)
             roundtrip()

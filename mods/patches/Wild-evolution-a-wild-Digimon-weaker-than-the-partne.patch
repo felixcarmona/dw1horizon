@@ -921,7 +921,7 @@ index b8a735a8..d5df0547 100644
  	createPostBattleStatsBox();
  	createBitsBox();
 diff --git a/src/main/main_menu.c b/src/main/main_menu.c
-index 09b91f65..2e297135 100644
+index 09b91f65..22cc9a33 100644
 --- a/src/main/main_menu.c
 +++ b/src/main/main_menu.c
 @@ -285,14 +285,15 @@ static int32_t MOD_CARDS_READ; /* MOD (options): the card slots whose saves modC
@@ -1066,7 +1066,7 @@ index 09b91f65..2e297135 100644
 +					MOD_OPT_LANG_W[k2 + 1] = r2 < 0xFF ? r2 : 0xFF;
 +					w = r2 > w ? r2 : w;
 +				}
-+				if (x + w > 0x100) {
++				if (x + w >= 0x100) { /* the quad's right edge u is 8 bits: 256 would wrap to 0 */
 +					x = 0;
 +					y += 0xC;
 +				}
@@ -1103,7 +1103,7 @@ index 09b91f65..2e297135 100644
 -			} else {
 -				MOD_OPT_VALUE_W = w > MOD_OPT_VALUE_W ? w : MOD_OPT_VALUE_W;
 +			w = measureStringMode(modOptionText(r, k), FIT_VANILLA) + 1; /* and the shadow */
-+			if (x + w > 0x100) {
++			if (x + w >= 0x100) {
 +				x = 0;
 +				y += 0xC;
  			}

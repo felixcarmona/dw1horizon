@@ -1020,3 +1020,16 @@ asked a partner at the ceiling for about twice the hits it can take (31 / 12, 36
 stay inside the partner's own ceiling, 1200 and 12000 HP and MP on NORMAL: each has its leaning stat at 1200 (Offense,
 Defense, Speed) and the rest near 1100, and none is easier than BlackWarGreymon. A Mega that has just evolved
 (1079 / 10799) trades 21 / 15, 23 / 18 and 21 / 16, so it needs training, items or finishers.
+
+## Wild evolution's low-HP battle (2026-12-06)
+
+`battle-rules.json` `wildEvolution.lowHpBattleChance` (10) and `lowHpThreshold` (33), beside the roll's own numbers
+([combat](../reference/combat.md#wild-evolution)). Once a battle, 10 % marks one enemy with a target whose stage is not
+above the partner's; it evolves at 33 % HP if the partner has 30 % or more. Unlike the roll, it has no strength test and
+works on an enemy of the partner's own stage, so it reaches the early areas: with a Rookie partner almost every early
+wild Digimon is an eligible Rookie (placed enemies with a row: Native Forest 14 of 18, Gear Savanna 33 of 48, Misty
+Trees 20 of 39, Beetle Land 9 of 9, Drill Tunnel 6 of 7; `content/maps/*.json`), so about 5 to 10 % of those fights see
+it. When it does, the enemy's field stats double (`statPercent.champion`) and it comes back at 60 % of the doubled HP:
+the partner deals about 1.9 times a normal fight's damage, against twice the Defense, and takes hits about twice as
+hard (a 500 / 50 / 50 Goblimon becomes 1000 HP with 200 Offense). An In-Training partner never sees it against
+Rookies. The levers, if it proves too hard early: `lowHpBattleChance`, or `statPercent.champion` (shared with the roll).

@@ -662,15 +662,37 @@ JSON has none). The state is `BTL_WE`, also in the overlay: the main executable 
   (`autotalk == 1`, the ones DANGER ALERT marks), and the fight is none of: a boss (`FLEE_DISABLED[0]`,
   trigger 1), predefined (`IS_PREDEFINED_BATTLE`), tamerless, timed (`PSTAT_BATTLE_TIME_LIMIT`), online
   or a resident challenge. Tournaments (STD) and VS (VS overlay) never run this code.
-- **The roll** (`weRoll`, each tick, before the fighters; nothing while quick battle start is still
-  loading, `MOD_BATTLE_LOADING`, and nothing once an evolution has started): the first time an enemy's
+- **The option**: OPTIONS row WILD EVOLUTION (`MOD_OPT_WILD_EVO`, OFF/ON, ON by default and for older
+  saves; [options](../mods/options.md)). OFF sets `BTL_WE.on` to 0 in `weInit`: no roll, no low-HP mark,
+  nothing of what follows.
+- **The roll** (`weRoll` through `weCheck`, each tick before the fighters and right after damage is added
+  to an enemy, `weGuard`; nothing while quick battle start is still loading, `MOD_BATTLE_LOADING`, so a
+  killing hit then simply kills, and nothing once an evolution has started): the first time an enemy's
   HP, less the damage still in its buffer, is at or below `roll.hpPercent` of its maximum, and only
   then, it is checked once: its stage (`DIGI_PARA.level`) below the partner's, the partner's strength
   at least `eligible.strengthPercent` of the enemy's (DANGER ALERT's HP × (Offense + Defense), on the
   unscaled `INITIAL_COMBAT_STATS`), the partner's HP at least `eligible.partnerHpPercent` of its
   maximum, and a target (below). If so, one `randomLimit(100)`: below `roll.chance` (`roll.chanceFar`
-  when the enemy is `roll.farStages` or more stages below) an evolution, else nothing. One evolution a
-  battle at most.
+  when the enemy is `roll.farStages` or more stages below) an evolution, if the probe below finds room
+  for it (`weRoom`, at the roll), else nothing. One evolution a battle at most.
+- **The low-HP battle** (`weTick`, `weCheck`): once a battle, on the first tick after loading, one
+  `randomLimit(100)` below `lowHpBattleChance` (10) marks one random living enemy with a target (at most
+  one stage past the partner's) whose stage is not above the partner's (`BTL_WE.mark`). The first time
+  its HP is at or below `lowHpThreshold` (33 %) of its maximum, a killing hit included, it evolves if the
+  partner's HP is at least `eligible.partnerHpPercent` (then and again when it starts) and there is room;
+  no strength test and no stage below the partner's needed. Its target may be one stage past the
+  partner's, never past Mega (`weTarget(i, 1)`). It is independent of the roll above (an enemy the roll
+  already made pending is not checked again), shares its one evolution a battle, the change, the rewards
+  and the way back.
+- **A killing hit** (`weGuard`, after each `hpDamageBuffer` add: a hit, a blocked hit, poison; with
+  several hits each one): the checks come first, so the hit that would kill rolls too (and reaches the
+  low-HP threshold). An enemy whose evolution is coming (pending, or glowing before the change) keeps
+  1 HP: the rest of the damage is held (`BTL_WE.held`). The change then sets the evolved form's HP
+  (60 %) and the held damage is gone. If the evolution does not happen (no calm tick within `WE_WAIT`,
+  100 ticks; no room; the low-HP evolution's partner HP fallen short; another enemy evolving first, after
+  its freeze) the held damage comes off (`weDrop`) and the enemy dies as it would have. A failed roll,
+  no row, no room or an ineligible enemy dies at once. The battle cannot end while an enemy is held:
+  it is alive at 1 HP.
 - **The target** (`weTarget`): `BTL_WILD_EVOLVE[]` in the overlay, written by
   `tools/wild_evolve.py` into `content/tables/wild-evolutions.json`: one row per wild species, a
   target with NEW DIGIMON on and one with it off (an original). The target is one stage above the
@@ -682,8 +704,7 @@ JSON has none). The state is `BTL_WE`, also in the overlay: the main executable 
 - **When** (`weCalm`, `weReady`): a won roll waits for a tick with no finisher (`NO_AI_FLAG`,
   `FINISHING_ENTITY`), nobody attacking, blocking or knocked back, no damage left in any buffer, the
   enemy neither flattened nor dead and no screen fade: the timed battle's wait for active techniques.
-  A lethal hit on its way drops the roll. With several fighters such a tick can fail to come before
-  the enemy falls; that evolution then simply does not happen. On that tick a probe (`weProbe`, with
+  An enemy at 1 HP waiting for it (a killing hit, above) waits `WE_WAIT` ticks at most. On that tick a probe (`weProbe`, with
   the file queue and the SPU drained first) wants a free model slot, the largest free heap block big
   enough for the model, its texture's staging and the new entity's position and momentum data, and
   room for its techniques' effect files below the overlay. With room, everything the change needs is

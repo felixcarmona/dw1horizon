@@ -60,7 +60,7 @@ EVOLVED = 2
 SCREEN = 153
 
 
-def install(e, case, chance, flee=False):
+def install(e, case, chance, flee=False, name='', low=0):
     a = e.A
     has = e.has('BTL_WE')   # a disc without the wild evolution: the same fight, nothing of it read or set
     A = lambda n: a(n) if has else 0
@@ -69,8 +69,10 @@ def install(e, case, chance, flee=False):
     loaded = ' and '.join(f'u32({a("BTL_isBattleFinished") + 4 * i})=={w}' for i, w in enumerate(words))
     e.run('lua', f"""
 if WS then for _, b in ipairs(WS.bp) do b:remove() end end
-WS={{bp={{}},events={{}},ticks=0,poked=false,lowered=false,evolved={{}},before={{}},after={{}},freeze=0,act=false,ended=false,box={{}},rows=0,flags={{}}}}
+WS={{bp={{}},events={{}},ticks=0,poked=false,lowered=false,held=0,minhp=32767,mark=0,low=false,evolved={{}},before={{}},after={{}},freeze=0,act=false,ended=false,box={{}},rows=0,flags={{}}}}
 local HAS={1 if has else 0}
+local NAME='{name}'
+local LETHAL=NAME:sub(1,6)=='lethal'
 local m=PCSX.getMemPtr()
 local function u8(x) return tonumber(m[x-0x80000000]) end
 local function u16(x) return u8(x)+256*u8(x+1) end
@@ -100,7 +102,11 @@ WS.bp[#WS.bp+1]=PCSX.addBreakpoint({a('BTL_isBattleFinished')},'Exec',4,'wild-ev
   if HAS==1 then
    WS.on=u8(we)
    w16({A('BTL_WILD_EVOLUTION')}+0,{chance});w16({A('BTL_WILD_EVOLUTION')}+2,{chance})
-   if '{case}'=='norow' then   -- the touched Digimon's row out of the table: it has no target
+   -- the low-HP battle roll (lowHpBattleChance, slot 11) at {low}, rolled again on the next tick (the first one can be past)
+   w16({A('BTL_WILD_EVOLUTION')}+22,{low});w8(we+14,0);w8(we+15,0)
+   if NAME=='lowhp-weak' then w16({a('INITIAL_COMBAT_STATS')},0);event('partner strength 0') end   -- far below any enemy's
+   if LETHAL then w16({A('BTL_WILD_EVOLUTION')}+6,1) end   -- roll.hpPercent 1: the roll only at 1 % HP or less, so the killing hit brings it
+   if '{case}'=='norow' or NAME=='lethal-norow' then   -- the touched Digimon's row out of the table: it has no target
     local t=u32(enemy(c,1))
     for k=0,{224 - 1} do local r={A('BTL_WILD_EVOLVE')}+6*k if s16(r)==t then w16(r,32766);event('row of '..t..' removed') end end
    end
@@ -116,9 +122,14 @@ WS.bp[#WS.bp+1]=PCSX.addBreakpoint({a('BTL_isBattleFinished')},'Exec',4,'wild-ev
  if u8(we+3)~=0 then WS.freeze=WS.freeze+1 end
  if not WS.lowered and WS.ticks>30 and u32({a('NO_AI_FLAG')})==0 and u8({a('MOD_BATTLE_LOADING')})==0 then
   WS.lowered=true
-  for i=1,n do local ent=enemy(c,i);if ent>=0x80000000 and ent<0x80200000 then local hp=s16(ent+0x48);w16(ent+0x4c,math.floor(hp*45/100)) end end
-  event('enemies at 45 % at tick '..WS.ticks)
-  if '{case}'=='noroom' then   -- every free block below the 0x4800 bytes the texture needs: the probe finds no room
+  if LETHAL then   -- 6 % HP, above that 1 %: a Spinning Shot (some 150-220 on Guardromon) kills, and the roll comes with it
+   for i=1,n do local ent=enemy(c,i);w16(ent+0x4c,math.floor(s16(ent+0x48)*6/100)) end
+   event('enemies at 6 % at tick '..WS.ticks)
+  else
+   for i=1,n do local ent=enemy(c,i);if ent>=0x80000000 and ent<0x80200000 then local hp=s16(ent+0x48);w16(ent+0x4c,math.floor(hp*45/100)) end end
+   event('enemies at 45 % at tick '..WS.ticks)
+  end
+  if '{case}'=='noroom' or NAME=='lethal-noroom' then   -- every free block below the 0x4800 bytes the texture needs: the probe finds no room
    WS.shrunk={{}};local f=u32({a('_freep')});local b=u32(f)
    for k=1,256 do if u32(b+4)>0x8ff then WS.shrunk[#WS.shrunk+1]={{b,u32(b+4)}};w16(b+4,0x8ff);w16(b+6,0) end if b==f then break end b=u32(b) end
    event('heap shrunk '..#WS.shrunk)
@@ -141,8 +152,15 @@ WS.bp[#WS.bp+1]=PCSX.addBreakpoint({a('BTL_isBattleFinished')},'Exec',4,'wild-ev
     local uf,ut=0,0 for k=0,15 do if u32({a('UNKNOWN_MODEL')}+28*k)==0 then uf=uf+1 end if u32({a('UNKNOWN_MODEL_TAKEN')}+4*k)==0 then ut=ut+1 end end
     room=' dropped: npc models (type/uses/taken) '..table.concat(nm,' ')..' unknown models free '..uf..' untaken '..ut..' efe pointer '..string.format('%x',u32({a('EFE_HEAP_POINTER')}))..' efe free '..efe..' efe used '..(u32({a('EFE_HEAP_POINTER')})-u32({a('EFE_HEAP_BASE')}))..' largest '..(8*big)
    end
-   WS.flags[i]=u8(we+10+i);event('enemy '..i..' flags '..WS.flags[i]..' at tick '..WS.ticks..' hp '..s16(enemy(c,i)+0x4c)..room)
+   WS.flags[i]=u8(we+10+i);if WS.flags[i]%16>=8 then WS.low=true end
+   event('enemy '..i..' flags '..WS.flags[i]..' at tick '..WS.ticks..' hp '..s16(enemy(c,i)+0x4c)..' pct '..math.floor((s16(enemy(c,i)+0x4c)-s16(c+{FIGHTER}*i+46))*100/s16(enemy(c,i)+0x48))..room)
   end
+ end
+ if u8(we+14)~=0 and WS.mark==0 then WS.mark=u8(we+14);event('marked '..WS.mark..' at tick '..WS.ticks) end
+ if NAME=='lowhp-hurt' then local p={a('PARTNER_ENTITY')};w16(p+0x4c,math.floor(s16(p+0x48)/4)) end   -- the partner under partnerHpPercent
+ for i=1,n do
+  if s16(we+18+2*i)>WS.held then WS.held=s16(we+18+2*i) end
+  if WS.evolved[i]==nil and s16(enemy(c,i)+0x4c)<WS.minhp and WS.lowered then WS.minhp=s16(enemy(c,i)+0x4c) end
  end
  for i=1,n do
   if WS.evolved[i]==nil and u8(we+10+i)%4>=2 then
@@ -223,6 +241,7 @@ def report(e):
         return e.run('lua', f'return tostring({code})').strip()
     return dict(joins=value('WS.joins'), box=value("table.concat(WS.box,' ')").split(), rows=int(value('WS.rows')), on=value('WS.on'), changed=value('WS.changed'), moves=value('WS.moves'), count=value('WS.count'), types=value('WS.types'), freeze_ticks=int(value('WS.freeze')),
                 released=value('WS.released'), ended=value('WS.ended') == 'true', started=value('WS.started'),
+                held=int(value('WS.held')), minhp=int(value('WS.minhp')), mark=int(value('WS.mark')), low=value('WS.low') == 'true',
                 evolved_at={int(k): int(v) for k, v in (p.split('=') for p in value(
                     "(function() local o={} for i=1,4 do if WS.evolved[i] then o[#o+1]=i..'='..WS.evolved[i] end end return table.concat(o,' ') end)()").split() if p)},
                 before=lua_table(e, 'WS.before'), after=lua_table(e, 'WS.after'),
@@ -366,6 +385,15 @@ def run_case(e, a, case, base, out):
     kind = name.split('-')[0]
     if kind == 'ceiling':   # the touched Digimon's Speed at the original's 999 and Brains at 1300, above any ceiling
         e.run('poke', hex(npcs[0] + 0x3c), struct.pack('<2h', 999, 1300).hex())
+    if name == 'optoff':   # the WILD EVOLUTION row at OFF
+        e.poke('MOD_OPT_WILD_EVO', struct.pack('<i', 0))
+    level = None
+    if name in ('lowhp-equal', 'lowhp-cap'):   # the partner's stage (its DIGIMON_DATA level) at the enemy's, or one below
+        ram = e.ram()
+        t = struct.unpack_from('<I', ram, npcs[0] - 0x80000000)[0]
+        assert t < 180, t
+        level = ram[e.A('DIGIMON_DATA') - 0x80000000 + 52 * t + 29] - (name == 'lowhp-cap')
+        e.poke(f'DIGIMON_DATA+{52 * 65 + 29}', bytes([level]))
     e.poke('MOD_OPT_DIFFICULTY', struct.pack('<i', mode))
     e.poke('MOD_OPT_QUICK_BATTLE', struct.pack('<i', quick))
     ram = e.ram()
@@ -375,7 +403,7 @@ def run_case(e, a, case, base, out):
         heap = None
     if a.fast:   # battle speed x2 (R2), kept until the console resets
         e.poke('MOD_BATTLE_FAST', b'\x01')
-    row = dict(case=name, quick=quick, mode=mode, heap=heap, money_before=e.peek('MONEY', 'i', ram), expected=count,
+    row = dict(case=name, partner_level=level, quick=quick, mode=mode, heap=heap, money_before=e.peek('MONEY', 'i', ram), expected=count,
                expect=a.expect, fast=a.fast, efe_no_room_before=e.peek('MOD_FPS_EFE_NO_ROOM', 'I', ram),
                ceiling=1200 if e.peek('MOD_OPT_NEW_DIGIMON', 'i', ram) else 999)
     if name == 'heap':
@@ -389,7 +417,11 @@ def run_case(e, a, case, base, out):
             d = e.A('DIGIMON_DATA') + t * 52
             item = ram[d - 0x80000000 + 33]
             e.run('poke', hex(d + 33), bytes([item if item != 255 else 0, 100]).hex())
-    install(e, kind, 0 if kind == 'control' else 100, flee=parts[-1] == 'flee')   # the evolution certain, but in the control fights
+    # the evolution certain, but in the control fights and the low-HP ones; the low-HP battle roll certain in the low-HP and
+    # both fights, 0 in the others (its 10 % would make them random)
+    chance = 0 if kind in ('control', 'lowhp') or name == 'lethal-0' else 100
+    low = 100 if kind in ('lowhp', 'both') and name != 'lowhp-0' else 0
+    install(e, kind, chance, flee=parts[-1] == 'flee', name=name, low=low)
     e.gs('pstat', '250', '0')   # a wild fight as the field starts it: the touched Digimon and whoever joins
     e.gs('trigger', '1', '0')
     entities = [e.peek(f'ENTITY_TABLE+{4 * (2 + k)}', 'I', ram) for k in range(3)]
@@ -434,7 +466,7 @@ def run_case(e, a, case, base, out):
     else:
         ram = e.ram(); c = e.peek('COMBAT_DATA_PTR', 'I', ram) - 0x80000000
         we = e.A('BTL_WE') - 0x80000000 if e.has('BTL_WE') else 0
-        raise AssertionError(f'{name}: the battle did not end: {trail[::max(1, len(trail) // 15)]} {report(e)} BTL_WE={ram[we:we + 14].hex() if we else None} '
+        raise AssertionError(f'{name}: the battle did not end: {trail[::max(1, len(trail) // 15)]} {report(e)} BTL_WE={ram[we:we + 26].hex() if we else None} '
                              f'NO_AI={e.peek("NO_AI_FLAG", "i", ram)} FIN={e.peek("FINISHING_ENTITY", "I", ram):#x} '
                              f'fighters (flatTimer, cooldown, senile, hpBuffer, speedBuffer, flags, moveRange, target, anim, animId)='
                              f'{[fighter_state(e, ram, c, k) for k in range(1 + ram[e.A("ENEMY_COUNT") - 0x80000000])]}')
@@ -445,7 +477,7 @@ def run_case(e, a, case, base, out):
                  (e.peek(f'ENTITY_TABLE+{4 * k}', 'I', ram) for k in range(2, 5)) if p >= 0x80000000]
         e.run('shot', str(out / f'{name}-nocontrol.png'))
         raise AssertionError(f'{name}: the field did not get control back: {state} entities {types} '
-                             f'BTL_WE={ram[e.A("BTL_WE") - 0x80000000:e.A("BTL_WE") - 0x80000000 + 16].hex()} {report(e)}'[:1900])
+                             f'BTL_WE={ram[e.A("BTL_WE") - 0x80000000:e.A("BTL_WE") - 0x80000000 + 26].hex()} {report(e)}'[:1900])
     e.wait(3); e.run('shot', str(out / f'{name}-after.png'))   # the field after the fight, past a flight's fade-in: the old species back where it stood
     ram = e.ram()
     row.update(report(e), vram=vram, voice_change=voice_change, voice_after=voices(e, a.exe, ram, report(e)['changed'] or ''),
@@ -460,6 +492,8 @@ def run_case(e, a, case, base, out):
     stack = ram[bottom - 0x80000000 + 16:top - 0x80000000]   # the deepest the stack has been since the saved state
     row['stack_used'] = len(stack) - next((k for k in range(0, len(stack), 4) if stack[k:k + 4] != bytes(4)), len(stack))
     row['efe_no_room'] = e.peek('MOD_FPS_EFE_NO_ROOM', 'I', ram) - row['efe_no_room_before']
+    row['to_level'] = [ram[e.A('DIGIMON_DATA') - 0x80000000 + 52 * int(x.split('=')[1].split(':')[0]) + 29]
+                       for x in (row.get('changed') or '').split() if x.endswith(':evolved') and int(x.split('=')[1].split(':')[0]) < 180]
     return row
 
 
@@ -475,7 +509,7 @@ def check(row, rules):
     evolved = {int(x.split('=')[0]) for x in (row.get('changed') or '').split() if x.endswith(':evolved')}
     assert int(row['count']) == row['expected'], row          # the others joined the fight as the field decides
     if row['on'] != 'nil':
-        assert row['on'] == '1', row                          # a wild fight: the evolution is on by itself
+        assert row['on'] == ('0' if name == 'optoff' else '1'), row   # a wild fight: the evolution is on by itself, unless the row is OFF
     box = [x.split('=') for x in row['box']]
     lines = {k: int(v) for k, v in box}
     if box:   # the result box: never past its 13 rows, every row typed, the evolution's three rows last, only if they fit
@@ -493,9 +527,19 @@ def check(row, rules):
         assert any(x in ' '.join(row['events']) for x in ('run selected', 'partner at 0 HP')), row
     else:
         assert row['money_after'] > row['money_before'], row
-    nothing = kind in ('control', 'noroom', 'norow') or row['on'] == 'nil' or row.get('expect') == 'none'
+    nothing = (kind in ('control', 'noroom', 'norow', 'optoff') or name in ('lethal-0', 'lethal-norow', 'lethal-noroom', 'lowhp-0', 'lowhp-cap', 'lowhp-hurt')
+               or row['on'] == 'nil' or row.get('expect') == 'none')
     if nothing:   # no evolution, no freeze, no line
         assert not evolved and row['freeze_ticks'] == 0 and row['started'] in ('0', 'nil'), row
+        if kind == 'optoff':   # the row OFF: not even a roll
+            assert all(int(e.split(' flags ')[1].split()[0]) == 0 for e in row['events'] if ' flags ' in e) and row['mark'] == 0, row
+        if kind == 'lethal':   # the killing hit rolled, and killed at once: nothing held back
+            rolled = [e for e in row['events'] if ' flags ' in e and int(e.split(' flags ')[1].split()[0]) % 2 == 1]
+            assert 1 in {int(e.split()[1]) for e in rolled} and row['held'] == 0, row
+        if name in ('lowhp-0', 'lowhp-cap'):   # no enemy marked (lowhp-cap: none at or below the partner's stage)
+            assert row['mark'] == 0, row
+        if name == 'lowhp-hurt':   # marked, but the partner under partnerHpPercent when its HP came down
+            assert row['mark'] != 0 and not row['low'], row
         if kind in ('noroom', 'norow'):
             rolled = [e for e in row['events'] if ' flags ' in e and int(e.split(' flags ')[1].split()[0]) % 2 == 1]
             assert 1 in {int(e.split()[1]) for e in rolled}, row
@@ -524,6 +568,13 @@ def check(row, rules):
         assert lines['evolve'] >= 2 * row['expected'] + 4, row
     assert row['released'] in ('0,0', '0,0.0'), row
     assert row['freeze_ticks'] >= 35 - 2, row
+    if kind == 'lethal':   # the killing hit rolled: the enemy kept 1 HP, the rest held back, until the change
+        assert row['held'] > 0 and row['minhp'] == 1, row
+    if kind == 'lowhp':   # the marked enemy, at or below lowHpThreshold; lowhp-equal: one stage past the partner's
+        low = [e for e in row['events'] if ' flags ' in e and int(e.split(' flags ')[1].split()[0]) & 8]
+        assert row['mark'] in evolved and low and int(low[0].split(' pct ')[1].split()[0]) <= rules['lowHpThreshold'], row
+        if name == 'lowhp-equal':
+            assert row['to_level'] == [row['partner_level'] + 1], row
 
 
 def main():
@@ -548,7 +599,10 @@ def main():
     table = {'heap': (0, 0, 1), 'control': (0, 0, 1), 'control-2': (1, 0, 2), 'control-3': (0, 2, 3),
              'evolve': (0, 0, 1), 'evolve-quick': (1, 0, 1), 'evolve-hard': (0, 2, 1), 'evolve-easy': (0, 1, 1),
              'evolve-flee': (0, 0, 1), 'evolve-lose': (0, 0, 1), 'evolve-2': (1, 0, 2), 'evolve-3': (0, 2, 3), 'full-3': (1, 0, 3),
-             'ceiling': (0, 0, 1), 'noroom': (0, 0, 1), 'norow': (0, 0, 1), 'norow-flee': (0, 0, 1)}
+             'ceiling': (0, 0, 1), 'noroom': (0, 0, 1), 'norow': (0, 0, 1), 'norow-flee': (0, 0, 1),
+             'lethal': (0, 0, 1), 'lethal-0': (0, 0, 1), 'lethal-norow': (0, 0, 1), 'lethal-noroom': (0, 0, 1), 'optoff': (0, 0, 1),
+             'lowhp': (0, 0, 1), 'lowhp-weak': (0, 0, 1), 'lowhp-equal': (0, 0, 1), 'lowhp-cap': (0, 0, 1), 'lowhp-0': (0, 0, 1),
+             'lowhp-hurt': (0, 0, 1), 'both': (0, 0, 1), 'both-2': (1, 0, 2)}
     e = Emu(a.disc, a.exe, a.port, str(a.out / 'emu'))
     for n, (address, _, _) in elf_symbols(a.exe + '.elf').items(): e.table.setdefault(n, address)
     e.env['EMU_ARGS'] = '-interpreter -debugger' + (' -8mb' if a.ram8 else '')
@@ -559,6 +613,7 @@ def main():
     try:
         e.start(field_card(a.card, str(a.out / 'test.mcd'), partner_type=65))
         assert e.continue_game() == 0, 'Continue failed'
+        assert e.peek('MOD_OPT_WILD_EVO', 'i') == 1, 'a save from before the WILD EVOLUTION row: ON'
         e.gs('set', 'gametime_running=0', f'hour={a.hour}', 'minute=0')
         base = str(a.out / 'base.state'); e.run('save', base)
         assert len(e.ram()) == 0x200000
