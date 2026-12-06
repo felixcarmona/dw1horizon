@@ -1,4 +1,4 @@
-From 5062d1c42f29901f2ac1de5a0860241f73f5dea2 Mon Sep 17 00:00:00 2001
+From 317e289f61b3804b2ff1445d1b6d3650d978f9b2 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Sun, 6 Dec 2026 10:30:31 +0000
 Subject: [PATCH] WALK AS ROOKIE: in the field a partner past Rookie is drawn
@@ -6,29 +6,31 @@ Subject: [PATCH] WALK AS ROOKIE: in the field a partner past Rookie is drawn
  shops and evolution show its own form
 
 ---
- include/dw/entity.h         |  12 +++
+ include/dw/entity.h         |  15 +
  src/main/anim.c             |  10 +-
  src/main/btl.c              |   1 +
  src/main/efe.c              |   4 +-
  src/main/evl.c              |   1 +
  src/main/game_menu.c        |   3 +-
- src/main/main.c             |  14 +--
- src/main/map.c              |   4 +-
- src/main/mod_species.c      |  11 ++-
- src/main/model.c            | 191 ++++++++++++++++++++++++++++++++++--
+ src/main/main.c             |  14 +-
+ src/main/map.c              |   6 +-
+ src/main/mod_lab_menu.inc   |   1 +
+ src/main/mod_species.c      |  11 +-
+ src/main/model.c            | 809 +++++++++++++++++++++++++++++++++++-
  src/main/partner.c          |   4 +-
- src/main/smooth_runtime.inc |  18 ++--
+ src/main/script_interp.c    |   8 +
+ src/main/smooth_runtime.inc |  18 +-
  src/main/tamer.c            |   1 +
- src/main/utils2.c           |   6 ++
- src/main/walk_rookie.inc    |  31 ++++++
- 15 files changed, 274 insertions(+), 37 deletions(-)
+ src/main/utils2.c           |   8 +
+ src/main/walk_rookie.inc    |  31 ++
+ 17 files changed, 908 insertions(+), 37 deletions(-)
  create mode 100644 src/main/walk_rookie.inc
 
 diff --git a/include/dw/entity.h b/include/dw/entity.h
-index 1a0cb58..6800b97 100644
+index 1a0cb58d..6caac855 100644
 --- a/include/dw/entity.h
 +++ b/include/dw/entity.h
-@@ -135,4 +135,16 @@ extern TamerEntity TAMER_ENTITY;
+@@ -135,4 +135,19 @@ extern TamerEntity TAMER_ENTITY;
  extern PartnerEntity PARTNER_ENTITY;
  extern NPCEntity NPC_ENTITIES[8];
  
@@ -42,11 +44,14 @@ index 1a0cb58..6800b97 100644
 +int32_t modShownType(Entity *e);
 +void modWalkReal(int32_t hold);	/* the partner's own model back (hold: until the next screen) */
 +void modWalkTick(void);		/* the world, the tamer free to walk: the Rookie, when it is due */
-+void modWalkScreen(int32_t apply);	/* loadMap: 0 before the screen's overlays, 1 at its end (the Rookie again) */
++void modWalkScreen(int32_t apply);
++void modWalkBattle(void);		/* loadBattleData: the real model, whatever started the battle */
++int32_t modWalkBattleGate(void);	/* SCRIPT_OP_START_BATTLE: 1 while the change back plays in the field */
++void modWalkDrain(void);		/* no background read of the walk stage left in flight */	/* loadMap: 0 before the screen's overlays, 1 at its end (the Rookie again) */
 +
  #endif
 diff --git a/src/main/anim.c b/src/main/anim.c
-index 48b4894..b8331bb 100644
+index 48b48948..b8331bbf 100644
 --- a/src/main/anim.c
 +++ b/src/main/anim.c
 @@ -85,7 +85,7 @@ void animateEntityTexture(Entity *entity, EntityAnim *anim)
@@ -88,19 +93,19 @@ index 48b4894..b8331bb 100644
  	model = getEntityModelComponent(entity->type, getEntityType(entity));
  
 diff --git a/src/main/btl.c b/src/main/btl.c
-index b381bfe..7b6b447 100644
+index b381bfe7..e494062c 100644
 --- a/src/main/btl.c
 +++ b/src/main/btl.c
 @@ -657,6 +657,7 @@ void loadBattleData(int32_t entityId, int32_t count)
  	int32_t j;
  	DigimonEntity *e;
  
-+	modWalkReal(0); /* MOD (walk form): the battle has the partner's own model */
++	modWalkBattle(); /* MOD (walk form): the battle has the partner's own model */
  	if (MOD_OPT_QUICK_BATTLE) {
  		modLoadBattleDataQuick(entityId, count); /* MOD (quick battle start) */
  		return;
 diff --git a/src/main/efe.c b/src/main/efe.c
-index f786c12..24e96ba 100644
+index f786c12a..24e96ba9 100644
 --- a/src/main/efe.c
 +++ b/src/main/efe.c
 @@ -611,7 +611,7 @@ int32_t addEntityParticleFX(Entity *owner, int32_t timer)
@@ -122,7 +127,7 @@ index f786c12..24e96ba 100644
  	}
  	fx->timer--;
 diff --git a/src/main/evl.c b/src/main/evl.c
-index 9abcf15..16da4ff 100644
+index 9abcf15a..16da4ffd 100644
 --- a/src/main/evl.c
 +++ b/src/main/evl.c
 @@ -94,6 +94,7 @@ int16_t isInitialized;
@@ -134,7 +139,7 @@ index 9abcf15..16da4ff 100644
  	stopSound();
  	loadMapSounds2(18);
 diff --git a/src/main/game_menu.c b/src/main/game_menu.c
-index 681a301..afafdf4 100644
+index 681a301f..afafdf47 100644
 --- a/src/main/game_menu.c
 +++ b/src/main/game_menu.c
 @@ -2176,6 +2176,7 @@ void tickTriangleMenu(void)
@@ -155,7 +160,7 @@ index 681a301..afafdf4 100644
  	savedPos = pos->location;
  	savedRot = pos->rotation;
 diff --git a/src/main/main.c b/src/main/main.c
-index c210c3f..2cf2f3d 100644
+index c210c3fe..2cf2f3d0 100644
 --- a/src/main/main.c
 +++ b/src/main/main.c
 @@ -4645,7 +4645,7 @@ static int32_t modAbs(int32_t v)
@@ -219,10 +224,19 @@ index c210c3f..2cf2f3d 100644
  			if (pd->obj.tmd != NULL) {
  				GsGetLws(pd->obj.coord2, &lw, &ls);
 diff --git a/src/main/map.c b/src/main/map.c
-index 038b07a..ffed2c1 100644
+index 038b07af..1ad87e7c 100644
 --- a/src/main/map.c
 +++ b/src/main/map.c
-@@ -4284,10 +4284,12 @@ void loadMap(int16_t mapId)
+@@ -4222,6 +4222,8 @@ void loadMap(int16_t mapId)
+ 
+ 	MapEntry *entry = getScreenEntry(mapId); /* MOD (screens beyond 255): MAP_ENTRIES or the record */
+ 
++	modWalkDrain(); /* MOD (walk form): no read lands in the world scratch after this */
++
+ 	offsets = (int32_t *)GENERAL_BUFFER_PTR;
+ 	if (SKIP_MAP_FILE_READ == 0) {
+ 		buildMapPath(path, entry->filename, MAP_FILE_EXT_MAP, mapId);
+@@ -4284,10 +4286,12 @@ void loadMap(int16_t mapId)
  	initializePartnerWaypoint();
  	initializeTamerWaypoints();
  	MOD_BTL_PRELOAD_BLOCKED = 0; /* MOD (quick battle start): the overlays these read block it again */
@@ -235,7 +249,7 @@ index 038b07a..ffed2c1 100644
  
  	SKIP_MAP_FILE_READ = 0;
  }
-@@ -6308,7 +6310,7 @@ void calculateBoneMatrix(Entity *entity, int32_t boneId, MATRIX *out)
+@@ -6308,7 +6312,7 @@ void calculateBoneMatrix(Entity *entity, int32_t boneId, MATRIX *out)
  	GsCOORDINATE2 *coord;
  	GsCOORDINATE2 *bone;
  
@@ -244,8 +258,20 @@ index 038b07a..ffed2c1 100644
  		boneId = 0;
  	}
  
+diff --git a/src/main/mod_lab_menu.inc b/src/main/mod_lab_menu.inc
+index 8eb3686f..e0274af6 100644
+--- a/src/main/mod_lab_menu.inc
++++ b/src/main/mod_lab_menu.inc
+@@ -262,6 +262,7 @@ static __attribute__((noinline)) int32_t modLabBefore(int32_t a, int32_t b)
+ static void modLabList(int32_t view)
+ {
+     int32_t i, j, first, id;
++    modWalkDrain(); /* MOD (walk form): the keys share the world scratch with the walk stage's read */
+     labCount = 0;
+     MOD_LAB_VIEW = view;
+     MOD_LAB_CURSOR = labTop = 0;
 diff --git a/src/main/mod_species.c b/src/main/mod_species.c
-index 124ccb5..03ea75b 100644
+index 124ccb53..03ea75b2 100644
 --- a/src/main/mod_species.c
 +++ b/src/main/mod_species.c
 @@ -289,7 +289,7 @@ static int32_t isSpeciesInUse(int32_t type)
@@ -294,7 +320,7 @@ index 124ccb5..03ea75b 100644
  	}
  	count = ((offset & 0x7FF) + length + 0x7FF) >> 11;
 diff --git a/src/main/model.c b/src/main/model.c
-index 9769b96..e14d723 100644
+index 9769b96c..724224f1 100644
 --- a/src/main/model.c
 +++ b/src/main/model.c
 @@ -54,6 +54,8 @@ void uploadModelTexture(void *textureData, ModelComponent *component);
@@ -390,7 +416,23 @@ index 9769b96..e14d723 100644
  }
  
  void concatStrings(char *dst, char *src1, char *src2)
-@@ -3533,6 +3543,7 @@ static __attribute__((noinline)) ModelComponent *initializePartnerModel(void)
+@@ -3474,6 +3484,7 @@ static void readDigimonModel(int32_t type, char *path, void *buffer)
+  * staging start; pending CD/SPU sound transfers finish before reusing it. */
+ int32_t compactNpcModel(int32_t type, uint8_t *mmd, int32_t size);
+ extern int8_t GAME_STATE;
++void modWalkStageSpoilt(void); /* MOD (walk form): the NPC stage is the walk stage */
+ __attribute__((noinline)) uint8_t *loadStagedNpcModel(int32_t type, char *path, int32_t size)
+ {
+     uint8_t *stage = (uint8_t *)NPC_STAGE_ADDR;
+@@ -3481,6 +3492,7 @@ __attribute__((noinline)) uint8_t *loadStagedNpcModel(int32_t type, char *path,
+     int32_t compact;
+     while (isFileReadQueueBusy()) tickFileReadQueue(0);
+     SpuIsTransferCompleted(1);
++    modWalkStageSpoilt();
+     readDigimonModel(type, path, stage);
+     compact = compactNpcModel(type, stage, size);
+     model = malloc3(compact);
+@@ -3533,6 +3545,7 @@ static __attribute__((noinline)) ModelComponent *initializePartnerModel(void)
  {
  	ModelComponent *m = &PARTNER_MODEL;
  	invalidateColdAnimation();
@@ -398,7 +440,7 @@ index 9769b96..e14d723 100644
  	m->pixelPage = 0x15;
  	m->clutPage = 0x7A01;
  	m->pixelOffsetX = 0;
-@@ -3650,6 +3661,170 @@ ModelComponent *loadMMD(int32_t digiType, int32_t modelType)
+@@ -3650,6 +3663,786 @@ ModelComponent *loadMMD(int32_t digiType, int32_t modelType)
  	return m;
  }
  
@@ -482,19 +524,38 @@ index 9769b96..e14d723 100644
 +	return r;
 +}
 +
-+/* the partner's buffer takes `shown`'s model; the partner stays where it is, in the motion it was in (0: not done) */
-+static int32_t walkLoad(int32_t shown)
++/* the partner stays where it stood, in the motion it was in, now linked to the model in its buffer */
++static void walkRelink(int32_t shown, VECTOR *loc, SVECTOR *rot, int32_t anim)
 +{
 +	Entity *e = &PARTNER_ENTITY.digimonEntity.entity;
 +	PositionData *pos = e->posData;
 +	int32_t real = e->type;
++
++	MOD_PARTNER_SHOWN = shown == real ? 0 : shown;
++	walkSwapping = 1;
++	initializeDigimonObject(real, 1, NULL);
++	walkSwapping = 0;
++	pos->location = *loc;
++	pos->rotation = *rot;
++	startAnimation(e, anim);
++	if (e->anim.animId != anim) {
++		startAnimation(e, 0);
++	}
++	setupEntityMatrix(1);
++}
++
++/* the partner's buffer takes `shown`'s model, read now (0: not done) */
++static int32_t walkLoad(int32_t shown)
++{
++	Entity *e = &PARTNER_ENTITY.digimonEntity.entity;
++	PositionData *pos = e->posData;
 +	int32_t anim = e->anim.animId;
 +	int32_t t1 = VSync(-1);
 +	int32_t t0;
 +	VECTOR loc;
 +	SVECTOR rot;
 +
-+	if (pos == NULL || !isValidDigimonType(real) || !isPartnerModelFit(shown)) {
++	if (pos == NULL || !isValidDigimonType(e->type) || !isPartnerModelFit(shown)) {
 +		return 0;
 +	}
 +	while (isFileReadQueueBusy()) {
@@ -505,36 +566,611 @@ index 9769b96..e14d723 100644
 +	tfsStreamWaitIdle();
 +	walkSwapping = 1;
 +	t0 = loadMMD(shown, 3) != NULL;
-+	if (t0) {
-+		MOD_PARTNER_SHOWN = shown == real ? 0 : shown;
-+		initializeDigimonObject(real, 1, NULL);
-+		pos->location = loc;
-+		pos->rotation = rot;
-+		startAnimation(e, anim);
-+		if (e->anim.animId != anim) {
-+			startAnimation(e, 0);
-+		}
-+		setupEntityMatrix(1);
-+	}
 +	walkSwapping = 0;
++	if (t0) {
++		walkRelink(shown, &loc, &rot, anim);
++	}
 +	MOD_WALK_SWAP_VBLANKS = VSync(-1) - t1;
 +	return t0;
 +}
 +
-+void modWalkReal(int32_t hold)
++/*
++ * MOD (walk form, the change of form): the other model is read ahead, in the background, into the world scratch
++ * (WALK_STAGE: its MMD, then its texture), so a change takes no reading: while the partner walks as the Rookie its own
++ * model waits there for the next battle, and after a battle the Rookie is read while the field runs. A change copies
++ * it into the partner's buffer at the peak of a short effect (walkFx). Whatever writes the scratch (an NPC's model, a
++ * sound bank, an overlay) spoils it: the sum is checked before every use, and a spoilt or missing stage falls back to
++ * the direct read (walkLoad). Reads are queued only when the queue, the background stream and the sound transfers are
++ * idle, so queueing never waits.
++ */
++#include <dw/graphics.h>
++#include <dw/mod_wide.h>
++void renderFXParticle(SVECTOR *pos, int32_t size, RGB8 *color);	/* map.c */
++#define WALK_STAGE	((uint8_t *)WORLD_SCRATCH_START)
++#define WALK_STAGE_END	((uint8_t *)OVL_MENU_BASE)
++#define WALK_TIM_SIZE	0x4800
++int32_t isFileReadQueueIdle(void);
++int32_t modFieldMusicPending(void);	/* sound_async.c */
++extern int8_t MOD_BTL_PRELOAD;		/* btl.c */
++extern int8_t MOD_BTL_PRELOAD_BLOCKED;
++typedef struct {
++	int16_t type;		/* the species read or being read */
++	int8_t state;		/* 0 nothing, 1 being read, 2 ready, 3 this type cannot be staged */
++	uint8_t reading[2];
++	uint8_t check;
++	int32_t size;
++	uint32_t sum;
++	uint8_t *tim;
++} WalkStage;
++static WalkStage walkStage __attribute__((section(".bss.walk")));
++
++static uint32_t walkSum(void)
 +{
-+	if (hold) {
-+		walkHold = 1;
++	uint32_t *p = (uint32_t *)WALK_STAGE;
++	uint32_t *end = (uint32_t *)(walkStage.tim + WALK_TIM_SIZE);
++	uint32_t s = 0;
++
++	for (; p < end; p += 2) {
++		s = (s << 1 | s >> 31) + *p;
 +	}
-+	if (MOD_PARTNER_SHOWN > 0) {
-+		walkLoad(PARTNER_ENTITY.digimonEntity.entity.type);
++	return s;
++}
++
++/* no read of the stage is left in flight */
++void modWalkDrain(void)
++{
++	while (walkStage.state == 1 && (walkStage.reading[0] || walkStage.reading[1])) {
++		tickFileReadQueue(0);
 +	}
 +}
 +
-+static void walkApply(void)
++static void walkStageDrop(void)
++{
++	modWalkDrain();
++	walkStage.state = 0;
++}
++
++void modWalkStageSpoilt(void)
++{
++	walkStage.state = 0;
++}
++
++static int32_t walkStageReady(int32_t type)
++{
++	if (walkStage.state == 1 && !walkStage.reading[0] && !walkStage.reading[1]) {
++		walkStage.sum = walkSum();
++		walkStage.state = 2;
++	}
++	return walkStage.state == 2 && walkStage.type == type;
++}
++
++/* 1: the read is queued (or under way), 0: not now, -1: this type is read directly */
++static int32_t walkStageStart(int32_t type)
++{
++	char path[32];
++	char *name;
++	char *file;
++	char *tim;
++	int32_t sector;
++	int32_t size;
++	int32_t timSector;
++	int32_t timSectors;
++	int32_t r;
++
++	if (walkStage.type == type && walkStage.state == 3) {
++		return -1;
++	}
++	if (walkStage.state == 1) {
++		return walkStage.type == type;
++	}
++	if (!isFileReadQueueIdle() || tfsStreamBusy() || modFieldMusicPending() || !SpuIsTransferCompleted(SPU_TRANSFER_PEEK)) {
++		return 0;
++	}
++	walkStage.type = type;
++	walkStage.state = 3;
++	if (!isValidDigimonType(type) || !isPartnerModelFit(type)) {
++		return -1;
++	}
++	name = getPartnerModelName(type);
++	concatStrings(path, MAIN_D_8011D484, name);
++	concatStrings(path, path, MAIN_D_801340E4);
++	path[9] = type / 30 + '0';
++	getDigimonModelRef(type, &file, &sector, &size);
++	if (file == NULL) {
++		size = lookupFileSize(path);
++	}
++	getDigimonTextureRef(type, &tim, &timSector, &timSectors);
++	walkStage.size = size;
++	walkStage.tim = WALK_STAGE + ((size + 0x7FF) & ~0x7FF);
++	if (size <= 0 || timSectors << 11 > WALK_TIM_SIZE || walkStage.tim + WALK_TIM_SIZE > WALK_STAGE_END) {
++		return -1;
++	}
++	walkStage.state = 1;
++	walkStage.reading[1] = 0;
++	r = addFileReadRequestSection(tim, walkStage.tim, timSector, timSectors, &walkStage.reading[0], 0, 0);
++	if (r >= 0) {
++		if (file != NULL) {
++			r = addFileReadRequestSection(file, WALK_STAGE, sector, (size + 0x7FF) >> 11, &walkStage.reading[1], 0, 0);
++		} else {
++			r = addFileReadRequestLookup(path, WALK_STAGE, &walkStage.reading[1], 0, 0);
++		}
++	}
++	if (r < 0) {
++		modWalkDrain();
++		walkStage.state = 3;
++		return -1;
++	}
++	return 1;
++}
++
++/* the partner's buffer takes `shown`'s model from the stage (0: the stage does not hold it, intact) */
++static int32_t walkFromStage(int32_t shown)
++{
++	Entity *e = &PARTNER_ENTITY.digimonEntity.entity;
++	PositionData *pos = e->posData;
++	int32_t anim = e->anim.animId;
++	int32_t t1 = VSync(-1);
++	int32_t i;
++	ModelComponent *m;
++	VECTOR loc;
++	SVECTOR rot;
++
++	if (pos == NULL || !isValidDigimonType(e->type) || !walkStageReady(shown)) {
++		return 0;
++	}
++	if (walkSum() != walkStage.sum) {
++		walkStage.state = 0;
++		return 0;
++	}
++	loc = pos->location;
++	rot = pos->rotation;
++	modSmoothMapReset();
++	m = initializePartnerModel();
++	uploadModelTexture(walkStage.tim, m);
++	/* by words: memcpy is the BIOS's, a byte at a time from ROM (a whole model took 21 blanks) */
++	for (i = 0; i < (walkStage.size + 3) >> 2; i++) {
++		((uint32_t *)m->mmdPtr)[i] = ((uint32_t *)WALK_STAGE)[i];
++	}
++	m->modelPtr = (TMDModel *)((char *)m->mmdPtr + ((long *)m->mmdPtr)[0]);
++	m->animTablePtr = (long *)((char *)m->mmdPtr + ((long *)m->mmdPtr)[1]);
++	GsMapModelingData((u_long *)&m->modelPtr->flags);
++	updateTMDTextureData((char *)m->modelPtr, m->pixelPage, m->pixelOffsetX, m->pixelOffsetY, m->clutPage - 0x7A00);
++	walkRelink(shown, &loc, &rot, anim);
++	MOD_WALK_SWAP_VBLANKS = VSync(-1) - t1;
++	return 1;
++}
++
++/* from the stage (once its read has landed), else read now */
++static int32_t walkSwapTo(int32_t shown)
++{
++	if (walkFromStage(shown)) {
++		return 1;
++	}
++	modWalkDrain();
++	return walkFromStage(shown) || walkLoad(shown);
++}
++
++static int32_t walkIsShown(int32_t type)
++{
++	return type == PARTNER_ENTITY.digimonEntity.entity.type ? MOD_PARTNER_SHOWN <= 0 : MOD_PARTNER_SHOWN == type;
++}
++
++/*
++ * The effect (an object while it plays, WALK_FX_ID): light gathers round the partner, at the peak the screen flashes,
++ * the old body breaks into pieces of its own mesh that fly off and fade, and a ring of light leaves the new one. A
++ * short one (a flash and the ring) marks the changes around the menus. Its time is counted in vertical blanks, so it
++ * plays the same at 20 and 60 frames a second; only the tick changes the model, the render passes only draw.
++ */
++#define WALK_FX_ID	0x81A
++#define WALK_FX_FULL	1	/* after a battle: the partner back to its Rookie */
++#define WALK_FX_BATTLE	2	/* a battle about to start: the Rookie back to its own form */
++#define WALK_FX_SHORT	3	/* the menus */
++#define WALK_FX_PEAK	9
++#define WALK_FX_TAIL	16
++#define WALK_FX_SHORT_TAIL	9
++#define WALK_FX_BATTLE_PEAK	6	/* a battle is waiting: shorter, the burst's start is seen and the battle begins */
++#define WALK_FX_BATTLE_TAIL	8
++#define WALK_FX_PEAK_OF(m)	((m) == WALK_FX_SHORT ? 0 : (m) == WALK_FX_BATTLE ? WALK_FX_BATTLE_PEAK : WALK_FX_PEAK)
++#define WALK_FX_TAIL_OF(m)	((m) == WALK_FX_SHORT ? WALK_FX_SHORT_TAIL : (m) == WALK_FX_BATTLE ? WALK_FX_BATTLE_TAIL : WALK_FX_TAIL)
++#define WALK_FX_CAP	75	/* a stage still not read by then: read directly */
++#define WALK_SHARDS	24
++typedef struct {
++	SVECTOR c;		/* centre, world */
++	int8_t o[3][3];		/* corners from the centre, quarter units */
++	uint8_t spin;
++} WalkShard;
++typedef struct {
++	int8_t mode;
++	int8_t swapped;
++	int8_t afterBattle;	/* the next change to the Rookie plays the whole effect */
++	int8_t gate;		/* a battle is waiting on the effect */
++	int16_t target;
++	int16_t shards;
++	int16_t height;
++	int16_t gateWaits;
++	int32_t start;
++	int32_t swapAt;
++	SVECTOR centre;
++	WalkShard shard[WALK_SHARDS];
++} WalkFx;
++static WalkFx walkFx __attribute__((section(".bss.walk")));
++static void walkApply(int32_t async);
++
++/* the partner's centre and height, from its bones */
++static void walkFxMeasure(void)
++{
++	Entity *e = &PARTNER_ENTITY.digimonEntity.entity;
++	PositionData *pd = e->posData;
++	int32_t n = DIGI_PARA(modShownType(e)).boneCount;
++	int32_t top = 0x7fff;
++	int32_t b;
++	int32_t y;
++	MATRIX lw;
++
++	walkFx.centre.vx = pd->location.vx;
++	walkFx.centre.vz = pd->location.vz;
++	for (b = 0; b < n; b++) {
++		GsGetLw(&pd[b].posMatrix, &lw);
++		if (lw.t[1] < top) {
++			top = lw.t[1];
++		}
++	}
++	y = pd->location.vy;
++	top = (y - top) * 5 / 4;
++	walkFx.height = top < 120 ? 120 : top > 900 ? 900 : top;
++	walkFx.centre.vy = y - walkFx.height / 2;
++}
++
++/* pieces of the mesh on screen now: three neighbouring vertices of a bone's object, in the world */
++static void walkFxCapture(void)
++{
++	Entity *e = &PARTNER_ENTITY.digimonEntity.entity;
++	PositionData *pd = e->posData;
++	int32_t n = DIGI_PARA(modShownType(e)).boneCount;
++	struct TMD_STRUCT *obj;
++	WalkShard *s = walkFx.shard;
++	SVECTOR *v;
++	MATRIX lw;
++	int32_t w[3][3];
++	int32_t i;
++	int32_t k;
++	int32_t g;
++	int32_t d;
++
++	walkFx.shards = 0;
++	for (g = 0; g < WALK_SHARDS * 3 && walkFx.shards < WALK_SHARDS; g++) {
++		obj = (struct TMD_STRUCT *)pd[g % n].obj.tmd;
++		if (obj == NULL || (pd[g % n].obj.attribute & GsDOFF) || obj->vern < 3) {
++			continue;
++		}
++		GsGetLw(pd[g % n].obj.coord2, &lw);
++		v = (SVECTOR *)obj->vertop + (g * 37) % (obj->vern - 2);
++		for (i = 0; i < 3; i++, v++) {
++			for (k = 0; k < 3; k++) {
++				w[i][k] = ((lw.m[k][0] * v->vx + lw.m[k][1] * v->vy + lw.m[k][2] * v->vz) >> 12) + lw.t[k];
++			}
++		}
++		s->c.vx = (w[0][0] + w[1][0] + w[2][0]) / 3;
++		s->c.vy = (w[0][1] + w[1][1] + w[2][1]) / 3;
++		s->c.vz = (w[0][2] + w[1][2] + w[2][2]) / 3;
++		for (i = 0; i < 3; i++) {
++			for (k = 0; k < 3; k++) {
++				d = (w[i][k] - (&s->c.vx)[k]) >> 2;
++				s->o[i][k] = d < -127 ? -127 : d > 127 ? 127 : d;
++			}
++		}
++		s->spin = g * 29;
++		s++;
++		walkFx.shards++;
++	}
++}
++
++static void walkFxSwap(void)
++{
++	int32_t ok;
++
++	if (walkFx.mode != WALK_FX_SHORT) {
++		walkFxCapture();
++	}
++	ok = walkSwapTo(walkFx.target);
++	if (!ok && walkFx.target != PARTNER_ENTITY.digimonEntity.entity.type) {
++		walkWant = MOD_PARTNER_SHOWN; /* not again until the partner or the options change */
++	}
++	walkFx.swapped = 1;
++	walkFx.swapAt = VSync(-1);
++}
++
++static void walkFxEnd(void)
++{
++	if (walkFx.mode) {
++		removeObject(WALK_FX_ID, 0);
++		if (walkFx.mode == WALK_FX_FULL) {
++			walkFx.afterBattle = 0;
++		}
++		walkFx.mode = 0;
++	}
++}
++
++static void walkFxTick(int32_t id __attribute__((unused)))
++{
++	int32_t now = VSync(-1);
++	int32_t r;
++
++	if (walkFx.swapped) {
++		if (now - walkFx.swapAt >= WALK_FX_TAIL_OF(walkFx.mode)) {
++			walkFxEnd();
++		}
++		return;
++	}
++	r = walkStageReady(walkFx.target) ? 2 : walkStageStart(walkFx.target);
++	if (now - walkFx.start < WALK_FX_PEAK_OF(walkFx.mode)) {
++		return;
++	}
++	if (r == 2 || r < 0 || now - walkFx.start > WALK_FX_CAP) {
++		walkFxSwap();
++	}
++}
++
++static void walkFxColor(RGB8 *c, int32_t lum, int32_t white)
++{
++	int32_t g;
++	int32_t b;
++
++	lum = lum < 0 ? 0 : lum > 255 ? 255 : lum;
++	g = lum * (200 + white) >> 8;
++	b = lum * (90 + white * 2) >> 8;
++	c->r = lum;
++	c->g = g > 255 ? 255 : g;
++	c->b = b > 255 ? 255 : b;
++}
++
++static void walkFxDot(int32_t x, int32_t y, int32_t z, int32_t size, RGB8 *c)
++{
++	SVECTOR p;
++
++	if (size > 0) {
++		p.vx = x;
++		p.vy = y;
++		p.vz = z;
++		renderFXParticle(&p, size, c);
++	}
++}
++
++static void walkFxFlash(int32_t level)
++{
++	POLY_FT4 *prim;
++
++	if (level <= 0 || !modPacketFits(sizeof(POLY_FT4))) {
++		return;
++	}
++	prim = (POLY_FT4 *)GsGetWorkBase();
++	SetPolyFT4(prim);
++	SetSemiTrans(prim, 1);
++	prim->tpage = GetTPage(0, 1, 896, 448);
++	prim->clut = GetClut(256, 502);
++	setXYWH(prim, -MOD_SCREEN_HALF, -120, MOD_SCREEN_W, 240);
++	setUVWH(prim, 250, 509, 2, 2);
++	setRGB0(prim, level, level, level * 7 >> 3);
++	AddPrim(&ACTIVE_ORDERING_TABLE->org[1], prim);
++	GsSetWorkBase((PACKET *)(prim + 1));
++}
++
++/* a piece of the old body, `u` blanks after the peak: it flies from the centre, rises, turns and shrinks away */
++static void walkFxShard(WalkShard *s, int32_t u, RGB8 *c)
++{
++	POLY_FT3 *prim;
++	DVECTOR xy[3];
++	SVECTOR p;
++	int32_t cx;
++	int32_t cy;
++	int32_t cz;
++	int32_t k = (WALK_FX_TAIL - u) * 4096 / WALK_FX_TAIL;
++	int32_t a = s->spin * 16 + u * (s->spin & 1 ? 180 : -180);
++	int32_t ca = rcos(a);
++	int32_t sa = rsin(a);
++	int32_t i;
++	int32_t z;
++	int32_t ox;
++	int32_t oz;
++
++	if (!modPacketFits(sizeof(POLY_FT3))) {
++		return;
++	}
++	cx = s->c.vx + (s->c.vx - walkFx.centre.vx) * u * (40 + (s->spin & 31)) / 256;
++	cy = s->c.vy + (s->c.vy - walkFx.centre.vy) * u * (40 + (s->spin & 31)) / 256 - u * u * walkFx.height / 400;
++	cz = s->c.vz + (s->c.vz - walkFx.centre.vz) * u * (40 + (s->spin & 31)) / 256;
++	for (i = 0; i < 3; i++) {
++		ox = s->o[i][0] * 4 * k >> 12;
++		oz = s->o[i][2] * 4 * k >> 12;
++		p.vx = cx + ((ox * ca - oz * sa) >> 12);
++		p.vy = cy + (s->o[i][1] * 4 * k >> 12);
++		p.vz = cz + ((ox * sa + oz * ca) >> 12);
++		z = worldPosToScreenPos(&p, &xy[i]);
++	}
++	z = (z >> 4) - 0x38;
++	if (z <= 0x20 || z >= 0x1000) {
++		return;
++	}
++	prim = (POLY_FT3 *)GsGetWorkBase();
++	SetPolyFT3(prim);
++	SetSemiTrans(prim, 1);
++	setRGB0(prim, c->r, c->g, c->b);
++	prim->tpage = getTPage(0, 1, 768, 256);
++	prim->clut = getClut(192, 489);
++	setXY3(prim, xy[0].vx, xy[0].vy, xy[1].vx, xy[1].vy, xy[2].vx, xy[2].vy);
++	setUV3(prim, 6, 166, 8, 166, 7, 168);
++	AddPrim(ACTIVE_ORDERING_TABLE->org + z, prim);
++	GsSetWorkBase((PACKET *)(prim + 1));
++}
++
++static void walkFxRender(int32_t id __attribute__((unused)))
++{
++	int32_t now = VSync(-1);
++	int32_t h = walkFx.height;
++	int32_t r = h * 3 / 4;
++	int32_t foot = walkFx.centre.vy + h / 2;
++	PositionData *pd = PARTNER_ENTITY.digimonEntity.entity.posData;
++	int32_t cx;
++	int32_t cz;
++	int32_t shortFx = walkFx.mode == WALK_FX_SHORT;
++	int32_t tail = WALK_FX_TAIL_OF(walkFx.mode);
++	int32_t peak = walkFx.mode == WALK_FX_BATTLE ? WALK_FX_BATTLE_PEAK : WALK_FX_PEAK;
++	int32_t el;
++	int32_t u;
++	int32_t q;
++	int32_t i;
++	int32_t a;
++	int32_t rr;
++	RGB8 c;
++
++	if (pd == NULL) {
++		return;
++	}
++	cx = pd->location.vx;
++	cz = pd->location.vz;
++	if (!walkFx.swapped) {
++		/* gathering: motes spiral in and up, the glow at the centre grows (and breathes while the model is read) */
++		el = now - walkFx.start;
++		q = el >= peak ? 4096 : el * 4096 / peak;
++		for (i = 0; i < 12; i++) {
++			a = i * 341 + el * 110;
++			rr = r * (4096 - q * 5 / 8) >> 12;
++			walkFxColor(&c, 120 + (q >> 5), i & 1 ? 40 : 0);
++			walkFxDot(cx + (rr * rcos(a) >> 12), foot - (i * h / 12 + el * h / 10) % h, cz + (rr * rsin(a) >> 12),
++				  h / 10 + (i % 3) * h / 40, &c);
++		}
++		walkFxColor(&c, 90 + (q >> 5), 50);
++		walkFxDot(cx, walkFx.centre.vy, cz, (h * q >> 12) * (el >= peak ? 9 + (el & 3) : 10) / 8, &c);
++		return;
++	}
++	u = now - walkFx.swapAt;
++	if (u > tail) {
++		u = tail;
++	}
++	q = (tail - u) * 4096 / tail;
++	/* the peak: a white flash, then the glow shrinks into the new body */
++	walkFxFlash((shortFx ? 70 : 120) * (tail - u * 2 > 0 ? tail - u * 2 : 0) / tail);
++	walkFxColor(&c, 255 * q >> 12, 60);
++	walkFxDot(cx, walkFx.centre.vy, cz, (h * (shortFx ? 5 : 6) / 4) * q >> 12, &c);
++	/* a ring of light leaves the body */
++	for (i = 0; i < 12; i++) {
++		a = i * 341 + u * 40;
++		rr = r * (4096 + (4096 - q) * 2) >> 12;
++		walkFxColor(&c, 220 * q >> 12, 30);
++		walkFxDot(cx + (rr * rcos(a) >> 12), walkFx.centre.vy + h / 4, cz + (rr * rsin(a) >> 12), h / 9, &c);
++	}
++	/* the old body, in pieces */
++	walkFxColor(&c, 255 * q >> 12, 100 * q >> 12);
++	for (i = 0; i < walkFx.shards; i++) {
++		walkFxShard(&walkFx.shard[i], u, &c);
++	}
++}
++
++static void walkFxCancel(void)
++{
++	walkFx.gate = 0;
++	walkFxEnd();
++}
++
++/* 1: the effect is playing (the change happens at its peak) */
++static int32_t walkFxStart(int32_t mode, int32_t target)
++{
++	walkFxCancel();
++	if (PARTNER_ENTITY.digimonEntity.entity.posData == NULL) {
++		return 0;
++	}
++	walkFx.mode = mode;
++	walkFx.target = target;
++	walkFx.start = VSync(-1);
++	walkFx.swapAt = walkFx.start;
++	walkFx.swapped = walkIsShown(target);
++	walkFx.shards = 0;
++	walkFxMeasure();
++	if (!addObject(WALK_FX_ID, 0, walkFxTick, walkFxRender)) {
++		walkFx.mode = 0;
++		return 0;
++	}
++	return 1;
++}
++
++void modWalkReal(int32_t hold)
++{
++	int32_t real = PARTNER_ENTITY.digimonEntity.entity.type;
++
++	if (hold) {
++		walkHold = 1;
++	}
++	walkFxCancel();
++	if (MOD_PARTNER_SHOWN > 0) {
++		walkSwapTo(real);
++		if (!hold) {
++			walkFxStart(WALK_FX_SHORT, real); /* the status page */
++		}
++	}
++	modWalkDrain(); /* an overlay may be read over the stage */
++}
++
++/* loadBattleData: the battle has the partner's own model whatever started it, and the stage will be written over */
++void modWalkBattle(void)
++{
++	walkFxCancel();
++	if (MOD_PARTNER_SHOWN > 0) {
++		walkSwapTo(PARTNER_ENTITY.digimonEntity.entity.type);
++	}
++	walkStageDrop();
++	walkFx.afterBattle = 1;
++}
++
++/*
++ * SCRIPT_OP_START_BATTLE: 1 while the battle has to wait. The partner walking as its Rookie changes back in the field,
++ * with the effect, before the battle starts; the battle never sees the Rookie nor the effect. Nothing waits when the
++ * partner shows its own model (the option off, a Rookie, the exceptions).
++ */
++int32_t modWalkBattleGate(void)
++{
++	if (walkFx.gate) {
++		if (walkFx.mode == WALK_FX_BATTLE && ++walkFx.gateWaits < 150 && VSync(-1) - walkFx.start < 240) {
++			return 1;
++		}
++		walkFxCancel();
++		return 0;
++	}
++	walkFxCancel();
++	/* following, or held still by the script that starts the battle (11, 12; 10 a condition bubble) */
++	if (MOD_PARTNER_SHOWN <= 0 || GAME_STATE != 0 || (PARTNER_STATE != 1 && (PARTNER_STATE < 10 || PARTNER_STATE > 12))) {
++		return 0;
++	}
++	if (!walkFxStart(WALK_FX_BATTLE, PARTNER_ENTITY.digimonEntity.entity.type)) {
++		return 0;
++	}
++	walkFx.gate = 1;
++	walkFx.gateWaits = 0;
++	return 1;
++}
++
++/* the real model is staged ahead while the partner walks as its Rookie (after the quick battle read ahead) */
++static void walkPrefetch(void)
++{
++	int32_t real = PARTNER_ENTITY.digimonEntity.entity.type;
++
++	if (MOD_PARTNER_SHOWN <= 0 || (MOD_OPT_QUICK_BATTLE && MOD_BTL_PRELOAD != 2 && !MOD_BTL_PRELOAD_BLOCKED)) {
++		return;
++	}
++	if (walkStageReady(real)) {
++		if ((++walkStage.check & 63) == 0 && walkSum() != walkStage.sum) {
++			walkStage.state = 0;
++		}
++		return;
++	}
++	walkStageStart(real);
++}
++
++/* async: the field runs, the change plays the effect when the other model is staged; else it is read now */
++static void walkApply(int32_t async)
 +{
 +	int32_t type = PARTNER_ENTITY.digimonEntity.entity.type;
 +	int32_t key = type | MOD_OPT_WALK_ROOKIE << 16 | MOD_OPT_NEW_DIGIMON << 17;
++	int32_t target;
 +
 +	if (walkHold || GAME_STATE != 0) {
 +		return;
@@ -543,26 +1179,48 @@ index 9769b96..e14d723 100644
 +		walkKey = key;
 +		walkWant = walkRookieOf(type);
 +	}
-+	if (walkWant != MOD_PARTNER_SHOWN && !walkLoad(walkWant ? walkWant : type)) {
-+		walkWant = MOD_PARTNER_SHOWN; /* not again until the partner or the options change */
++	target = walkWant ? walkWant : type;
++	if (walkWant == MOD_PARTNER_SHOWN) {
++		if (async && !walkFx.mode) {
++			walkPrefetch();
++		}
++		return;
++	}
++	if (!async) {
++		walkFxCancel();
++		if (!walkLoad(target)) {
++			walkWant = MOD_PARTNER_SHOWN; /* not again until the partner or the options change */
++		}
++		return;
++	}
++	if (walkFx.mode) {
++		if (VSync(-1) - walkFx.start < 300) {
++			return;
++		}
++		walkFxCancel(); /* its object went with the others */
++	}
++	if (walkStageReady(target) || walkStageStart(target) < 0) {
++		walkFxStart(walkFx.afterBattle && walkWant ? WALK_FX_FULL : WALK_FX_SHORT, target);
 +	}
 +}
 +
 +void modWalkTick(void)
 +{
-+	if (IS_IN_MENU || PARTNER_STATE != 1 || TAMER_STATE != 0 || IS_SCRIPT_PAUSED != 1 || isFileReadQueueBusy() ||
-+	    tfsStreamBusy()) {
++	if (IS_IN_MENU || PARTNER_STATE != 1 || TAMER_STATE != 0 || IS_SCRIPT_PAUSED != 1 || tfsStreamBusy()) {
 +		return;
 +	}
-+	walkApply();
++	walkApply(1);
 +}
 +
 +void modWalkScreen(int32_t apply)
 +{
 +	if (!apply) {
 +		walkHold = 0;
++		walkFx.afterBattle = 0;
++		walkFxCancel();
++		modWalkDrain();
 +	} else {
-+		walkApply();
++		walkApply(0);
 +	}
 +}
 +
@@ -570,7 +1228,7 @@ index 9769b96..e14d723 100644
  void lookTamerRelook(void)
  {
 diff --git a/src/main/partner.c b/src/main/partner.c
-index 5400126..c0970c4 100644
+index 54001269..c0970c4b 100644
 --- a/src/main/partner.c
 +++ b/src/main/partner.c
 @@ -838,7 +838,7 @@ void partnerTickDying2(void)
@@ -591,8 +1249,34 @@ index 5400126..c0970c4 100644
  	/* Other long imported field walks yield to a pending navigation or needs
  	 * change after 24 logic ticks, reusing animation state: no timer, no allocation. */
  	if (type >= 180 && type != 189 && type != 201 &&
+diff --git a/src/main/script_interp.c b/src/main/script_interp.c
+index b1320afe..354dc49f 100644
+--- a/src/main/script_interp.c
++++ b/src/main/script_interp.c
+@@ -18,6 +18,7 @@
+ #include <dw/map_object.h>
+ #include <dw/math.h>
+ #include <dw/model.h>
++int32_t modWalkBattleGate(void); /* MOD (walk form), model.c */
+ #include <dw/params.h>
+ #include <dw/partner.h>
+ #include <dw/pstat.h>
+@@ -1890,6 +1891,13 @@ void scriptInstruction64to7E(op)
+ 		PARTNER_PARA.condition &= ~byteArg1;
+ 		break;
+ 	case SCRIPT_OP_START_BATTLE:
++		if (modWalkBattleGate()) {
++			/* MOD (walk form): the partner changes back in the field first; this instruction runs again next tick */
++			SCRIPT_POINTER--;
++			DELAY_FRAMES = 1;
++			ACTIVE_INSTRUCTION = SCRIPT_OP_DELAY;
++			longjmp(SCRIPT_JMP_BUF, 2);
++		}
+ 		pollNextScriptUByte(&byteArg1);
+ 		if (BATTLES_STARTED < 0x270f) {
+ 			BATTLES_STARTED++;
 diff --git a/src/main/smooth_runtime.inc b/src/main/smooth_runtime.inc
-index 4f3d680..980da6e 100644
+index 4f3d6802..980da6e0 100644
 --- a/src/main/smooth_runtime.inc
 +++ b/src/main/smooth_runtime.inc
 @@ -34,7 +34,7 @@ static int32_t smoothSlot(Entity *e, int32_t s)
@@ -648,7 +1332,7 @@ index 4f3d680..980da6e 100644
      /* A second start in this same tick must still use the captured pose. */
      smoothWords(s->pose+n-1,s->pose,(n-1)*sizeof(SmoothPose));
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 60f4c3f..96ce509 100644
+index 60f4c3f2..96ce5097 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -441,6 +441,7 @@ void tamerTickOverworld(int16_t instanceId)
@@ -660,19 +1344,22 @@ index 60f4c3f..96ce509 100644
  		break;
  	case 1:
 diff --git a/src/main/utils2.c b/src/main/utils2.c
-index b278c25..abfd4db 100644
+index b278c255..ba3bbf1b 100644
 --- a/src/main/utils2.c
 +++ b/src/main/utils2.c
-@@ -454,6 +454,7 @@ int32_t isInvisible(Entity* entity)
+@@ -454,14 +454,22 @@ int32_t isInvisible(Entity* entity)
  }
  
  void modBtlPreloadDrop(void); /* MOD (quick battle start), btl.c */
 +void modWalkReal(int32_t hold); /* MOD (walk form), model.c */
++void modWalkDrain(void);
  
  void loadDynamicLibrary(Overlay lib, uint8_t *isComplete, uint8_t isAsync,
  			FileCallback callback, void *param)
-@@ -462,6 +463,11 @@ void loadDynamicLibrary(Overlay lib, uint8_t *isComplete, uint8_t isAsync,
+ {
+ 	uint8_t *nv;
  
++	modWalkDrain(); /* MOD (walk form): an overlay may be read over the walk stage */
  	if (lib != BTL_REL) {
  		modBtlPreloadDrop(); /* MOD (quick battle start), btl.c */
 +		if (lib != MENU_REL && lib != EVL_REL) {
@@ -685,7 +1372,7 @@ index b278c25..abfd4db 100644
  		modTamerColdPrefetch(9); /* MOD (tamer looks): the gym's gesture, read with the gym and not when it starts */
 diff --git a/src/main/walk_rookie.inc b/src/main/walk_rookie.inc
 new file mode 100644
-index 0000000..166c711
+index 00000000..166c711d
 --- /dev/null
 +++ b/src/main/walk_rookie.inc
 @@ -0,0 +1,31 @@
