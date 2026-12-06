@@ -2,6 +2,80 @@
   "_doc": "Releases, newest first. Each version has a date and text in every page language: new, changed and fixed bullet lists, plus an optional upgrade line in all languages. Empty groups are hidden.",
   "versions": [
     {
+      "version": "0.0.13",
+      "date": "2026-12-06",
+      "en": {
+        "new": [],
+        "changed": [
+          "New sizes and proportions after community feedback for Beelzemon, Creepymon, DarkTyrannomon, Tyrannomon, MasterTyrannomon, MetalTyrannomon, Devidramon, ExVeemon, Diaboromon, Paildramon, Gallantmon, MegaGargomon, Grizzlymon, Fujinmon, Imperialdramon, Knightmon, MagnaAngemon, SlashAngemon, LadyDevimon, MarineDevimon, Devimon, Myotismon, SkullSatamon, Mammothmon, SkullMammothmon, Togemon, Tinmon, ChaosSeadramon, Meteormon, Meramon, BlueMeramon, SkullMeramon and Magnadramon. DarkTyrannomon has deeper blacks and blue eyes, MasterTyrannomon is dark grey instead of black, and Meteormon's stone is browner."
+        ],
+        "fixed": []
+      },
+      "es": {
+        "new": [],
+        "changed": [
+          "Nuevos tamaños y proporciones tras los comentarios de la comunidad para Beelzemon, Creepymon, DarkTyrannomon, Tyrannomon, MasterTyrannomon, MetalTyrannomon, Devidramon, ExVeemon, Diaboromon, Paildramon, Gallantmon, MegaGargomon, Grizzlymon, Fujinmon, Imperialdramon, Knightmon, MagnaAngemon, SlashAngemon, LadyDevimon, MarineDevimon, Devimon, Myotismon, SkullSatamon, Mammothmon, SkullMammothmon, Togemon, Tinmon, ChaosSeadramon, Meteormon, Meramon, BlueMeramon, SkullMeramon y Magnadramon. DarkTyrannomon tiene negros más intensos y ojos azules, MasterTyrannomon es gris oscuro en vez de negro y la piedra de Meteormon es más marrón."
+        ],
+        "fixed": []
+      },
+      "pt-br": {
+        "new": [],
+        "changed": [
+          "Novos tamanhos e proporções após o retorno da comunidade para Beelzemon, Creepymon, DarkTyrannomon, Tyrannomon, MasterTyrannomon, MetalTyrannomon, Devidramon, ExVeemon, Diaboromon, Paildramon, Gallantmon, MegaGargomon, Grizzlymon, Fujinmon, Imperialdramon, Knightmon, MagnaAngemon, SlashAngemon, LadyDevimon, MarineDevimon, Devimon, Myotismon, SkullSatamon, Mammothmon, SkullMammothmon, Togemon, Tinmon, ChaosSeadramon, Meteormon, Meramon, BlueMeramon, SkullMeramon e Magnadramon. DarkTyrannomon tem pretos mais profundos e olhos azuis, MasterTyrannomon é cinza-escuro em vez de preto e a pedra de Meteormon é mais marrom."
+        ],
+        "fixed": []
+      },
+      "fr": {
+        "new": [],
+        "changed": [
+          "Nouvelles tailles et proportions suite aux retours de la communauté pour Beelzemon, Creepymon, DarkTyrannomon, Tyrannomon, MasterTyrannomon, MetalTyrannomon, Devidramon, ExVeemon, Diaboromon, Paildramon, Gallantmon, MegaGargomon, Grizzlymon, Fujinmon, Imperialdramon, Knightmon, MagnaAngemon, SlashAngemon, LadyDevimon, MarineDevimon, Devimon, Myotismon, SkullSatamon, Mammothmon, SkullMammothmon, Togemon, Tinmon, ChaosSeadramon, Meteormon, Meramon, BlueMeramon, SkullMeramon et Magnadramon. DarkTyrannomon a des noirs plus profonds et des yeux bleus, MasterTyrannomon est gris foncé au lieu de noir et la pierre de Meteormon est plus brune."
+        ],
+        "fixed": []
+      },
+      "de": {
+        "new": [],
+        "changed": [
+          "Neue Größen und Proportionen nach Rückmeldungen der Community für Beelzemon, Creepymon, DarkTyrannomon, Tyrannomon, MasterTyrannomon, MetalTyrannomon, Devidramon, ExVeemon, Diaboromon, Paildramon, Gallantmon, MegaGargomon, Grizzlymon, Fujinmon, Imperialdramon, Knightmon, MagnaAngemon, SlashAngemon, LadyDevimon, MarineDevimon, Devimon, Myotismon, SkullSatamon, Mammothmon, SkullMammothmon, Togemon, Tinmon, ChaosSeadramon, Meteormon, Meramon, BlueMeramon, SkullMeramon und Magnadramon. DarkTyrannomon hat tiefere Schwarztöne und blaue Augen, MasterTyrannomon ist dunkelgrau statt schwarz und Meteormons Stein ist brauner."
+        ],
+        "fixed": []
+      },
+      "it": {
+        "new": [],
+        "changed": [
+          "Nuove dimensioni e proporzioni dopo i commenti della community per Beelzemon, Creepymon, DarkTyrannomon, Tyrannomon, MasterTyrannomon, MetalTyrannomon, Devidramon, ExVeemon, Diaboromon, Paildramon, Gallantmon, MegaGargomon, Grizzlymon, Fujinmon, Imperialdramon, Knightmon, MagnaAngemon, SlashAngemon, LadyDevimon, MarineDevimon, Devimon, Myotismon, SkullSatamon, Mammothmon, SkullMammothmon, Togemon, Tinmon, ChaosSeadramon, Meteormon, Meramon, BlueMeramon, SkullMeramon e Magnadramon. DarkTyrannomon ha neri più profondi e occhi azzurri, MasterTyrannomon è grigio scuro invece che nero e la pietra di Meteormon è più marrone."
+        ],
+        "fixed": []
+      },
+      "ja": {
+        "new": [],
+        "changed": [
+          "コミュニティの意見を受けて、次のデジモンのサイズと体型を変更しました：Beelzemon、Creepymon、DarkTyrannomon、Tyrannomon、MasterTyrannomon、MetalTyrannomon、Devidramon、ExVeemon、Diaboromon、Paildramon、Gallantmon、MegaGargomon、Grizzlymon、Fujinmon、Imperialdramon、Knightmon、MagnaAngemon、SlashAngemon、LadyDevimon、MarineDevimon、Devimon、Myotismon、SkullSatamon、Mammothmon、SkullMammothmon、Togemon、Tinmon、ChaosSeadramon、Meteormon、Meramon、BlueMeramon、SkullMeramon、Magnadramon。DarkTyrannomonは黒がより深くなり目が青に、MasterTyrannomonは黒からダークグレーに、Meteormonの岩はより茶色になりました。"
+        ],
+        "fixed": []
+      },
+      "ca": {
+        "new": [],
+        "changed": [
+          "Noves mides i proporcions després dels comentaris de la comunitat per a Beelzemon, Creepymon, DarkTyrannomon, Tyrannomon, MasterTyrannomon, MetalTyrannomon, Devidramon, ExVeemon, Diaboromon, Paildramon, Gallantmon, MegaGargomon, Grizzlymon, Fujinmon, Imperialdramon, Knightmon, MagnaAngemon, SlashAngemon, LadyDevimon, MarineDevimon, Devimon, Myotismon, SkullSatamon, Mammothmon, SkullMammothmon, Togemon, Tinmon, ChaosSeadramon, Meteormon, Meramon, BlueMeramon, SkullMeramon i Magnadramon. DarkTyrannomon té negres més intensos i ulls blaus, MasterTyrannomon és gris fosc en lloc de negre i la pedra de Meteormon és més marró."
+        ],
+        "fixed": []
+      },
+      "zh-hans": {
+        "new": [],
+        "changed": [
+          "根据社区反馈，以下数码宝贝的体型和比例已调整：Beelzemon、Creepymon、DarkTyrannomon、Tyrannomon、MasterTyrannomon、MetalTyrannomon、Devidramon、ExVeemon、Diaboromon、Paildramon、Gallantmon、MegaGargomon、Grizzlymon、Fujinmon、Imperialdramon、Knightmon、MagnaAngemon、SlashAngemon、LadyDevimon、MarineDevimon、Devimon、Myotismon、SkullSatamon、Mammothmon、SkullMammothmon、Togemon、Tinmon、ChaosSeadramon、Meteormon、Meramon、BlueMeramon、SkullMeramon和Magnadramon。DarkTyrannomon的黑色更深、眼睛变为蓝色，MasterTyrannomon由黑色改为深灰色，Meteormon的岩石更偏棕色。"
+        ],
+        "fixed": []
+      },
+      "id": {
+        "new": [],
+        "changed": [
+          "Ukuran dan proporsi baru berdasarkan masukan komunitas untuk Beelzemon, Creepymon, DarkTyrannomon, Tyrannomon, MasterTyrannomon, MetalTyrannomon, Devidramon, ExVeemon, Diaboromon, Paildramon, Gallantmon, MegaGargomon, Grizzlymon, Fujinmon, Imperialdramon, Knightmon, MagnaAngemon, SlashAngemon, LadyDevimon, MarineDevimon, Devimon, Myotismon, SkullSatamon, Mammothmon, SkullMammothmon, Togemon, Tinmon, ChaosSeadramon, Meteormon, Meramon, BlueMeramon, SkullMeramon dan Magnadramon. DarkTyrannomon memiliki hitam yang lebih pekat dan mata biru, MasterTyrannomon berwarna abu-abu gelap alih-alih hitam, dan batu Meteormon lebih cokelat."
+        ],
+        "fixed": []
+      }
+    },
+    {
       "version": "0.0.12",
       "date": "2026-12-04",
       "en": {
