@@ -651,6 +651,75 @@ initial stat. Everything is lost when the battle ends (`resetStatsAfterCombat`).
 `ITEM_FUNCTIONS[type]` (`main.c:4217`); with an item in the air the death
 countdown stops (`battle_setup.c:366`). Details in [items-and-menus.md](items-and-menus.md#using-an-item).
 
+### Wild evolution
+
+A wild Digimon weaker than the partner can evolve once in a fight. The rules are
+`BTL_WILD_EVOLUTION[]` in the battle overlay (slots `BTL_WE_*` in `mod_rules.h`, filled from
+`content/tables/battle-rules.json` `wildEvolution`; every slot starts at -1, so a build without the
+JSON has none). The state is `BTL_WE`, also in the overlay: the main executable gains no byte.
+
+- **Which fights** (`weInit`, after `BTL_initializeCombat`): the first enemy is a touch NPC
+  (`autotalk == 1`, the ones DANGER ALERT marks), and the fight is none of: a boss (`FLEE_DISABLED[0]`,
+  trigger 1), predefined (`IS_PREDEFINED_BATTLE`), tamerless, timed (`PSTAT_BATTLE_TIME_LIMIT`), online
+  or a resident challenge. Tournaments (STD) and VS (VS overlay) never run this code.
+- **The roll** (`weRoll`, each tick, before the fighters; nothing while quick battle start is still
+  loading, `MOD_BATTLE_LOADING`, and nothing once an evolution has started): the first time an enemy's
+  HP, less the damage still in its buffer, is at or below `roll.hpPercent` of its maximum, and only
+  then, it is checked once: its stage (`DIGI_PARA.level`) below the partner's, the partner's strength
+  at least `eligible.strengthPercent` of the enemy's (DANGER ALERT's HP × (Offense + Defense), on the
+  unscaled `INITIAL_COMBAT_STATS`), the partner's HP at least `eligible.partnerHpPercent` of its
+  maximum, and a target (below). If so, one `randomLimit(100)`: below `roll.chance` (`roll.chanceFar`
+  when the enemy is `roll.farStages` or more stages below) an evolution, else nothing. One evolution a
+  battle at most.
+- **The target** (`weTarget`): `BTL_WILD_EVOLVE[]` in the overlay, written by
+  `tools/wild_evolve.py` into `content/tables/wild-evolutions.json`: one row per wild species, a
+  target with NEW DIGIMON on and one with it off (an original). The target is one stage above the
+  enemy and never above the partner's stage; no row, a Mega, or a target that fails those tests is no
+  evolution.
+- **When** (`weCalm`, `weReady`): a won roll waits for a tick with no finisher (`NO_AI_FLAG`,
+  `FINISHING_ENTITY`), nobody attacking, blocking or knocked back, no damage left in any buffer, the
+  enemy neither flattened nor dead and no screen fade: the timed battle's wait for active techniques.
+  A lethal hit on its way drops the roll. With several fighters such a tick can fail to come before
+  the enemy falls; that evolution then simply does not happen. On that tick a probe (`weProbe`, with
+  the file queue and the SPU drained first) wants a free model slot, the largest free heap block big
+  enough for the model, its texture's staging and the new entity's position and momentum data, and
+  room for its techniques' effect files below the overlay. Without room nothing happens: no freeze,
+  no change.
+- **The freeze** (`weStart`): `NO_AI_FLAG = 1` with `FINISHING_ENTITY` set to the tamer, who is no
+  fighter, so everyone stands as during a finisher and nobody's queued move starts; the enemy gets the
+  finisher aura (`BTL_addFinisherAura`), a white flash (`fadeToWhite(4)`, `fadeFromWhite(12)` at the
+  peak) and the buff techniques' sound (bank 8, sound 11). It lasts 40 ticks (2 s); the change happens
+  at the flash's peak, with purple buff rings (`BTL_addBuffRingsEffect(0)`) and the sound again. The
+  freeze is let go only if `FINISHING_ENTITY` is still the tamer (a revive can have cleared it), and
+  at the end of the loop whatever happened.
+- **The change** (`weEvolve`, at the flash's peak; the probe runs again, and if the room has gone in
+  the meantime the enemy has only glowed): the model is loaded (`loadMMD`, synchronous, while the
+  screen is white), the entity gets new position and momentum data (`initializeDigimonObject`, its
+  object entry removed again) at the old place and facing, and its type becomes the target's. Its
+  stats are the field stats (`INITIAL_COMBAT_STATS`) times `statPercent` for the new stage (champion
+  200, ultimate 180, mega 140), at most the caps, then the difficulty's scaling (`modHardEnemy`, as at
+  the start); Offense, Defense, Speed and Brains stop at the enemy buff ceiling of `BTL_buffStats`,
+  before and after the scaling (1200 with NEW DIGIMON on, the original's 999 off; a stat already
+  above it is kept, never lowered; at most 9999); HP is `hpPercent` of the new maximum, MP full,
+  poison, confusion and stun cleared, the finisher meter empty and its goal recomputed. Its techniques
+  are the `enemy-movesets.json` row of the target (`BTL_WILD_EVOLVE_MOVES`), else its first four
+  damaging slots; their effect files load with `BTL_loadMoveEFE` (a technique whose file does not load
+  is dropped). The old model stays loaded.
+- **The way back** (`BTL_wildRevert`, at the end of `BTL_deinitializeCombat`, after the victory
+  sequence and on a flight or a defeat alike): the species, position and momentum data, animation,
+  stats and HP go back, the new data and model are freed and the heap's free pointer is put back, so
+  the heap is as it was before the fight. The evolved enemy keeps the old species' voice.
+- **Rewards**: `handleBattleEndBox` counts an evolved enemy's bits at `bitsPercent` of the
+  pre-evolution's (`BTL_wildEvolveBits`), before `economy.battle.bitsPercent`, and its drop is the
+  pre-evolution's; its stat gains follow the evolved field stats. The end box adds "The wild *name*
+  evolved into *name*!" (`BTL_appendWildEvolveText`, keys `btl.BTL_STR_WILD_EVOLVED_START`,
+  `btl.BTL_STR_WILD_EVOLVED`, `btl.BTL_STR_WILD_EVOLVED_END`), three rows, after every other line.
+  The end text is typed from row 0x60 of the 256-row text area and a glyph below row 244 is skipped
+  (`TEXT_DRAW_LIMIT`), so the box holds 13 rows. The line is left out when it would pass them, so it
+  never pushes a drop, an injury or a learned technique off the box; the bits are doubled all the
+  same. The original's own lines can already pass 13 rows in the rarest case (three drops, an
+  injury, a command, an MP bonus and a technique: 15).
+
 ### Fleeing and the end
 
 - **Run** (`battle_tick.c:143-166`, `:188`): `currentCommand = 1`; the
