@@ -25,7 +25,7 @@
                      [57, 55], [58, 55], [60, 55], [55, 52]]
   },
   "texture": {"file": "build/batch7/Valkyrimon.TIM", "entry": 0},
-  "voice": 18,
+  "voice": 151,
   "battle_music": "normal-battle",
   "boosted_technique": "Thunder Justice",
   "condition_bubble": [5, -89, 3, 2],

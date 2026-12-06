@@ -22,7 +22,7 @@
                      [58, 55], [55, 54], [54, 58]]
   },
   "texture": {"file": "build/batch2/Submarimon.TIM", "entry": 0},
-  "voice": 22,
+  "voice": 100,
   "battle_music": "normal-battle",
   "boosted_technique": "Aqua Jet",
   "condition_bubble": [5, -222, -118, 1],

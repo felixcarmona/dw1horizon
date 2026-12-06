@@ -21,7 +21,7 @@
                  [19, 19], [20, 20], [21, 1]]
   },
   "texture": {"file": "build/batch/Armadillomon.TIM", "entry": 0},
-  "voice": 15,
+  "voice": 85,
   "battle_music": "normal-battle",
   "boosted_technique": "Sand Blast",
   "condition_bubble": [0, -17, -33, 3],

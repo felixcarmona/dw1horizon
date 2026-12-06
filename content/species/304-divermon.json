@@ -24,7 +24,7 @@
                      [59, 56], [56, 51]]
   },
   "texture": {"file": "build/batch11/Hangyomon.TIM", "entry": 0},
-  "voice": 46,
+  "voice": 198,
   "battle_music": "normal-battle",
   "boosted_technique": "Sea Crush",
   "condition_bubble": [0, -199, -31, 1],

@@ -24,7 +24,7 @@
                      [58, 52], [59, 52], [60, 55], [61, 54], [54, 52]]
   },
   "texture": {"file": "build/batch12/Sakuyamon.TIM", "entry": 0},
-  "voice": 42,
+  "voice": 210,
   "battle_music": "normal-battle",
   "boosted_technique": "Thunder Justice",
   "condition_bubble": [0, -109, -5, 14],

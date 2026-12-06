@@ -21,7 +21,7 @@
     "slot_aliases": [[48, 50], [49, 51], [51, 50], [52, 50], [53, 50], [54, 50], [55, 50], [50, 47]]
   },
   "texture": {"file": "build/batch2/Flamedramon.TIM", "entry": 0},
-  "voice": 9,
+  "voice": 93,
   "battle_music": "normal-battle",
   "boosted_technique": "Fire Tower",
   "condition_bubble": [1, -150, 37, 2],

@@ -1415,7 +1415,7 @@ def pack_record(r):
     b[0:0x34] = pack(PARA_FIELDS, para)
     struct.pack_into('<8sIIIHHhBBHBB', b, 0x34, r['modelName'].encode(), r.get('modelSector', 0),
                      r.get('modelSize', 0), r['texSector'], r['texFile'], r['texSectors'], r['originalType'],
-                     r['vball'], r['vlall'], r['flags'], r.get('battleMusic', 0), 0)
+                     r['vball'] & 0xFF, r['vlall'], r['flags'], r.get('battleMusic', 0), r['vball'] >> 8)
     for i, (o, p) in enumerate(r['bones']):
         struct.pack_into('<bb', b, 0x54 + 2 * i, o, p)
     if r['flags'] & FLAG_PARTNER and r.get('evoReqs'):
@@ -1446,7 +1446,8 @@ def pack_record(r):
 
 def unpack_record(b, t):
     para = unpack(PARA_FIELDS, b, 0)
-    (name, msec, msize, tsec, tfile, tsecs, ot, vball, vlall, flags, music, _) = struct.unpack_from('<8sIIIHHhBBHBB', b, 0x34)
+    (name, msec, msize, tsec, tfile, tsecs, ot, vball, vlall, flags, music, vhigh) = struct.unpack_from('<8sIIIHHhBBHBB', b, 0x34)
+    vball |= vhigh << 8                                       # voices past 255: the high byte
     r = dict(id=t, para=para, modelName=name.split(b'\0')[0].decode(), modelSector=msec, modelSize=msize,
              texSector=tsec, texFile=tfile, texSectors=tsecs, originalType=ot, vball=vball, vlall=vlall, flags=flags,
              bones=[list(struct.unpack_from('<bb', b, 0x54 + 2 * i)) for i in range(max(0, min(para['boneCount'], MAX_BONES)))])

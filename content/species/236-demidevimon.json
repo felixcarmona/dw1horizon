@@ -23,7 +23,7 @@
                      [46, 55]]
   },
   "texture": {"file": "build/batch5/DemiDevimon.TIM", "entry": 0},
-  "voice": 27,
+  "voice": 132,
   "battle_music": "normal-battle",
   "boosted_technique": "Shadow Claw",
   "condition_bubble": [0, -79, 7, 1],

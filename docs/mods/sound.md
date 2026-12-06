@@ -212,6 +212,13 @@ Rules that keep them in the game's style and inside the console:
 - **Integers only.** The patcher on the player's machine and the browser make the same bytes as the developer's
   build: no floating point, no numpy. `voices.py` has no other kind of op.
 - **Ids are for good.** A species points to a voice by number: add at the end, never reorder or remove.
+- **384 voices.** A species holds its voice in 16 bits (`vballId` and `vballHigh` of its record) and the index of
+  VBALL in RAM has 384 entries (`SOUND_MAX_VBALL`, 4 bytes each; VLALL's, with 16 voices on the disc, has 64).
+
+Every imported Digimon has a voice of its own this way: its donor's cries, re-pitched by its height and level against
+the donor's, with an effect chosen by its specialties (a ring for machines, a growl for fire, a glide for nature,
+a muffled double for dark, a thin one with a fifth above for ice...). No two Digimon on one donor share both the
+effect and the pitch. A new import gets a recipe at the end of the file.
 
 ```sh
 python3 tools/voices.py list                       # ids, layers, bytes

@@ -24,7 +24,7 @@
                      [57, 50], [58, 50], [50, 47], [59, 47]]
   },
   "texture": {"file": "build/batch12/Kyukimon.TIM", "entry": 0},
-  "voice": 5,
+  "voice": 216,
   "battle_music": "normal-battle",
   "boosted_technique": "Giant Cleave",
   "condition_bubble": [0, -77, 6, 22],

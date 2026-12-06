@@ -22,7 +22,7 @@
                  [19, 3], [20, 3], [21, 3], [22, 6], [23, 6], [24, 6], [25, 1]]
   },
   "texture": {"file": "build/batch6/SuperStarmon.TIM", "entry": 0},
-  "voice": 18,
+  "voice": 140,
   "battle_music": "normal-battle",
   "boosted_technique": "Prominence Beam",
   "condition_bubble": [-52, -139, -61, 26],

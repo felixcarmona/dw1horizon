@@ -21,7 +21,7 @@
                  [11, 11], [12, 12], [13, 1], [14, 14], [15, 15], [16, 16], [17, 1], [18, 1]]
   },
   "texture": {"file": "build/batch10/Dagomon.TIM", "entry": 0},
-  "voice": 24,
+  "voice": 187,
   "battle_music": "normal-battle",
   "boosted_technique": "Hydro Cannon",
   "condition_bubble": [0, -217, -72, 1],

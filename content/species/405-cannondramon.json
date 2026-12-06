@@ -25,7 +25,7 @@
                      [57, 52], [58, 55], [59, 52], [60, 52], [61, 52], [52, 55]]
   },
   "texture": {"file": "build/meshfix2-out/Cannondramon.TIM", "entry": 0},
-  "voice": 48,
+  "voice": 241,
   "battle_music": "normal-battle",
   "boosted_technique": "Magma Bomb",
   "condition_bubble": [1, -42, -71, 16],

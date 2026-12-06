@@ -24,7 +24,7 @@
                      [47, 46], [59, 46], [60, 51], [51, 48], [48, 46]]
   },
   "texture": {"file": "build/batch11/Arukenimon.TIM", "entry": 0},
-  "voice": 26,
+  "voice": 205,
   "battle_music": "normal-battle",
   "boosted_technique": "Bug",
   "condition_bubble": [0, -189, 76, 2],

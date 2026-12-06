@@ -21,7 +21,7 @@
                      [47, 55]]
   },
   "texture": {"file": "build/batch6/Solarmon.TIM", "entry": 0},
-  "voice": 37,
+  "voice": 147,
   "battle_music": "normal-battle",
   "boosted_technique": "Metal Sprinter",
   "condition_bubble": [-50, -81, 68, 2],

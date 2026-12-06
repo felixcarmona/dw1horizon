@@ -22,7 +22,7 @@
     "slot_aliases": [[47, 46], [48, 53], [49, 52], [50, 55], [52, 55], [53, 55]]
   },
   "texture": {"file": "build/batch16/Renamon.TIM", "entry": 0},
-  "voice": 42,
+  "voice": 234,
   "battle_music": "normal-battle",
   "boosted_technique": "Spit Fire",
   "condition_bubble": [-1, -60, 18, 15],

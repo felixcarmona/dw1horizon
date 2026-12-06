@@ -148,8 +148,8 @@ def load_recipes(path=None):
     if ids != list(range(DISC_CHUNKS, DISC_CHUNKS + len(ids))):
         raise VoiceError(f'voices.json: ids must count up from {DISC_CHUNKS} in file order (a species points to one by '
                          'number, so a voice is never removed or reordered: add at the end)')
-    if ids and ids[-1] > 255:
-        raise VoiceError('a species holds its voice in a byte: 255 is the last id')
+    if ids and ids[-1] > 0xFFFF:
+        raise VoiceError('a species holds its voice in 16 bits')
     return d['voices']
 
 

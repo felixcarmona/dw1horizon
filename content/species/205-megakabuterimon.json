@@ -22,7 +22,7 @@
                  [19, 16], [20, 20], [21, 21]]
   },
   "texture": {"file": "build/batch3/MegaKabuterimon.TIM", "entry": 0},
-  "voice": 54,
+  "voice": 102,
   "battle_music": "normal-battle",
   "boosted_technique": "Bug",
   "condition_bubble": [0, -92, -45, 2],

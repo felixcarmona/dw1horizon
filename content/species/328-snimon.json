@@ -25,7 +25,7 @@
                      [52, 46]]
   },
   "texture": {"file": "build/batch13/Snimon.TIM", "entry": 0},
-  "voice": 57,
+  "voice": 222,
   "battle_music": "normal-battle",
   "boosted_technique": "Blade Throw",
   "condition_bubble": [0, -178, -104, 22],

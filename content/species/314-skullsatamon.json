@@ -25,7 +25,7 @@
                      [52, 62]]
   },
   "texture": {"file": "build/batch12/SkullSatamon.TIM", "entry": 0},
-  "voice": 6,
+  "voice": 208,
   "battle_music": "normal-battle",
   "boosted_technique": "Death Grip",
   "condition_bubble": [0, -96, 9, 6],

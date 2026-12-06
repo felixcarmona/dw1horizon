@@ -324,7 +324,7 @@ Fresh and In-Training use 0, Rookies 1 (as the disc's Rookies), the others the V
 VBALL they use. A voice costs no heap: the chunk is read by id into the partner's or an enemy's SPU bank, and no
 disc chunk is larger than its bank. Every VBALL chunk has notes 53-55 except 17 (Kabuterimon) and 45
 (Kuwagamon), which have 53, 54 and 56: a model whose clips play note 55 is silent with those two
-(`species.py lint --files` warns). An import can also have a voice of its own, made from the disc's cries by a
+(`species.py lint --files` warns). Every import has a voice of its own, made from the disc's cries by a
 recipe: [sound.md](../mods/sound.md#new-voices).
 
 A gym clip on a slot the model leaves empty plays nothing: an import uses one of its own attack clips (a melee clip

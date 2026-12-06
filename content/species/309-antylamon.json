@@ -25,7 +25,7 @@
                      [52, 63]]
   },
   "texture": {"file": "build/batch11/Antylamon.TIM", "entry": 0},
-  "voice": 42,
+  "voice": 203,
   "battle_music": "normal-battle",
   "boosted_technique": "Wind Cutter",
   "condition_bubble": [0, -94, 85, 12],

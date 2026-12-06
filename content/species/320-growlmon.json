@@ -21,7 +21,7 @@
                  [19, 19], [20, 13], [21, 21], [22, 22], [23, 23]]
   },
   "texture": {"file": "build/batch12/Growlmon.TIM", "entry": 0},
-  "voice": 8,
+  "voice": 214,
   "battle_music": "normal-battle",
   "boosted_technique": "Dynamite Kick (44)",
   "condition_bubble": [0, -130, -24, 6],

@@ -23,7 +23,7 @@
                      [51, 52], [52, 47], [47, 58]]
   },
   "texture": {"file": "build/batch5/Dolphmon.TIM", "entry": 0},
-  "voice": 10,
+  "voice": 134,
   "battle_music": "normal-battle",
   "boosted_technique": "Aqua Jet",
   "condition_bubble": [0, -229, -43, 1],

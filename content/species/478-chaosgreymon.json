@@ -23,7 +23,7 @@
                      [56, 63]]
   },
   "texture": {"file": "build/imported-models/478.TIM", "entry": 0},
-  "voice": 12,
+  "voice": 260,
   "battle_music": "normal-battle",
   "boosted_technique": "Inifinity Burn",
   "condition_bubble": [0, -120, 0, 4],

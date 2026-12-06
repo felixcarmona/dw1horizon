@@ -26,7 +26,7 @@
                      [58, 54], [59, 54], [60, 54], [54, 56], [61, 46], [46, 56]]
   },
   "texture": {"file": "build/meshfix2-out/Suijinmon.TIM", "entry": 0},
-  "voice": 24,
+  "voice": 244,
   "battle_music": "normal-battle",
   "boosted_technique": "Aurora Freeze",
   "condition_bubble": [0, -128, -132, 17],

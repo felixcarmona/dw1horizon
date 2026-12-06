@@ -20,7 +20,7 @@
     "skeleton": [[-1, -1], [0, 0], [1, 1], [2, 1], [3, 3], [4, 3], [5, 1]]
   },
   "texture": {"file": "build/batch9/Shakomon.TIM", "entry": 0},
-  "voice": 4,
+  "voice": 179,
   "battle_music": "normal-battle",
   "boosted_technique": "Bubble Shot",
   "condition_bubble": [0, -142, -34, 3],

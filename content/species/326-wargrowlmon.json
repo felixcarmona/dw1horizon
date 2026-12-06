@@ -24,7 +24,7 @@
                      [58, 48], [59, 47], [60, 46], [46, 47], [47, 48]]
   },
   "texture": {"file": "build/batch13/WarGrowlmon.TIM", "entry": 0},
-  "voice": 8,
+  "voice": 220,
   "battle_music": "normal-battle",
   "boosted_technique": "Prominence Beam",
   "condition_bubble": [-3, -175, 2, 18],

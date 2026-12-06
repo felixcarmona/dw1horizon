@@ -22,7 +22,7 @@
                  [19, 19], [20, 20], [21, 21], [22, 1], [23, 23], [24, 1], [25, 1], [26, 1]]
   },
   "texture": {"file": "build/batch12/Musyamon.TIM", "entry": 0},
-  "voice": 30,
+  "voice": 219,
   "battle_music": "normal-battle",
   "boosted_technique": "Blade Throw",
   "condition_bubble": [2, -94, 18, 23],

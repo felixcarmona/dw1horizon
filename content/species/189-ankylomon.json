@@ -21,7 +21,7 @@
                  [11, 11], [12, 1], [13, 13], [14, 14], [15, 1], [16, 16], [17, 17]]
   },
   "texture": {"file": "build/batch/Ankylomon.TIM", "entry": 0},
-  "voice": 41,
+  "voice": 88,
   "battle_music": "normal-battle",
   "boosted_technique": "Fissure",
   "condition_bubble": [0, -133, -67, 2],

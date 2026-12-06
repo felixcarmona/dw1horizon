@@ -24,7 +24,7 @@
                      [58, 49], [59, 49], [60, 46], [61, 54], [54, 49], [49, 46], [46, 61]]
   },
   "texture": {"file": "build/batch3/Shakkoumon.TIM", "entry": 0},
-  "voice": 21,
+  "voice": 111,
   "battle_music": "normal-battle",
   "boosted_technique": "Power Crane",
   "condition_bubble": [0, -178, 0, 3],

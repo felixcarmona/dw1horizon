@@ -9,7 +9,7 @@
   "drop": {"item": "sm.recovery", "percent": 0},
   "effects_like": 5,
   "model": {"name": "CEGR", "bones": 26, "radius": 230, "height": 400},
-  "voice": 5,
+  "voice": 79,
   "battle_music": "normal-battle",
   "wild": {"hp": 999, "mp": 1999, "off": 200, "def": 200, "speed": 200, "brain": 200, "bits": 100},
   "evolution": {

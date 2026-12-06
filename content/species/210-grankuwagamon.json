@@ -24,7 +24,7 @@
                      [61, 51], [62, 54], [54, 52], [52, 51], [51, 56], [56, 47], [47, 62]]
   },
   "texture": {"file": "build/batch3/GranKuwagamon.TIM", "entry": 0},
-  "voice": 54,
+  "voice": 107,
   "battle_music": "normal-battle",
   "boosted_technique": "Spinning Shot",
   "condition_bubble": [0, -162, -42, 3],

@@ -23,7 +23,7 @@
                  [27, 27], [28, 1]]
   },
   "texture": {"file": "build/batch6/Infermon.TIM", "entry": 0},
-  "voice": 54,
+  "voice": 142,
   "battle_music": "normal-battle",
   "boosted_technique": "Reverse Prog",
   "condition_bubble": [-23, -91, -117, 1],

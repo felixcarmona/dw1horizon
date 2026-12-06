@@ -21,7 +21,7 @@
                  [11, 11], [12, 6], [13, 6], [14, 1], [15, 15], [16, 16]]
   },
   "texture": {"file": "build/batch11/BK-KingNumemon.TIM", "entry": 0},
-  "voice": 11,
+  "voice": 201,
   "battle_music": "normal-battle",
   "boosted_technique": "Odor Spray",
   "condition_bubble": [23, -141, -69, 9],

@@ -21,7 +21,7 @@
                  [11, 11], [12, 9], [13, 13], [14, 14], [15, 1]]
   },
   "texture": {"file": "build/batch4/Apemon.TIM", "entry": 0},
-  "voice": 46,
+  "voice": 123,
   "battle_music": "normal-battle",
   "boosted_technique": "Megaton Punch",
   "condition_bubble": [7, -171, -61, 1],

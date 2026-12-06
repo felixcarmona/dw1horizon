@@ -9,7 +9,7 @@
   "drop": {"item": "sm.recovery", "percent": 0},
   "effects_like": 66,
   "model": {"name": "EVAN", "bones": 25, "radius": 250, "height": 600},
-  "voice": 56,
+  "voice": 78,
   "battle_music": "normal-battle",
   "wild": {"hp": 1000, "mp": 500, "off": 100, "def": 100, "speed": 100, "brain": 100, "bits": 100},
   "evolution": {

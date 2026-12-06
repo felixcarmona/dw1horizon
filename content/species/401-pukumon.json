@@ -21,7 +21,7 @@
                  [11, 11], [12, 1], [13, 1], [14, 2]]
   },
   "texture": {"file": "build/meshfix2-out/Pukumon.TIM", "entry": 0},
-  "voice": 43,
+  "voice": 237,
   "battle_music": "normal-battle",
   "boosted_technique": "Tidal Wave",
   "condition_bubble": [0, -91, 9, 1],

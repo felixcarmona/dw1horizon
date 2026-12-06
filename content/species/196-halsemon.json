@@ -23,7 +23,7 @@
                      [58, 56], [56, 52], [52, 58]]
   },
   "texture": {"file": "build/batch2/Halsemon.TIM", "entry": 0},
-  "voice": 19,
+  "voice": 94,
   "battle_music": "normal-battle",
   "boosted_technique": "Hurricane",
   "condition_bubble": [12, -63, 24, 4],

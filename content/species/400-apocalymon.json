@@ -23,7 +23,7 @@
                  [27, 27], [28, 28], [29, 1]]
   },
   "texture": {"file": "build/meshfix2-out/Apocalymon.TIM", "entry": 0},
-  "voice": 56,
+  "voice": 236,
   "battle_music": "normal-battle",
   "boosted_technique": "Black Gate",
   "condition_bubble": [-56, -93, -50, 6],

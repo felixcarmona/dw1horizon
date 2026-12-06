@@ -25,7 +25,7 @@
                      [57, 55], [58, 55], [59, 55], [60, 50], [50, 55]]
   },
   "texture": {"file": "build/batch2/Paildramon.TIM", "entry": 0},
-  "voice": 54,
+  "voice": 97,
   "battle_music": "normal-battle",
   "boosted_technique": "All Range Beam",
   "condition_bubble": [8, -96, 64, 3],

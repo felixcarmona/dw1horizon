@@ -23,7 +23,7 @@
     "slot_aliases": [[54, 48], [55, 51], [56, 47], [57, 47]]
   },
   "texture": {"file": "build/record-originals/123.TIM", "entry": 0},
-  "voice": 51,
+  "voice": 76,
   "battle_music": "normal-battle",
   "boosted_technique": "Giga Freeze",
   "condition_bubble": [0, -75, -20, 4],

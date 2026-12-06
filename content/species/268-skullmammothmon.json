@@ -23,7 +23,7 @@
                  [27, 27]]
   },
   "texture": {"file": "build/batch8/SkullMammothmon.TIM", "entry": 0},
-  "voice": 41,
+  "voice": 164,
   "battle_music": "normal-battle",
   "boosted_technique": "Landslide",
   "condition_bubble": [8, -100, -7, 19],

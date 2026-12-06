@@ -23,7 +23,7 @@
                  [19, 19]]
   },
   "texture": {"file": "build/batch7/Tortomon.TIM", "entry": 0},
-  "voice": 41,
+  "voice": 157,
   "battle_music": "normal-battle",
   "boosted_technique": "Fissure",
   "condition_bubble": [26, -205, -204, 1],

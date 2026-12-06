@@ -22,7 +22,7 @@
                      [47, 55]]
   },
   "texture": {"file": "build/batch5/D-Otamamon.TIM", "entry": 0},
-  "voice": 66,
+  "voice": 129,
   "battle_music": "normal-battle",
   "boosted_technique": "Fire Tower",
   "condition_bubble": [5, -105, 66, 7],

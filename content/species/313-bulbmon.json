@@ -22,7 +22,7 @@
                  [19, 1], [20, 20], [21, 21]]
   },
   "texture": {"file": "build/batch11/Bulbmon.TIM", "entry": 0},
-  "voice": 36,
+  "voice": 207,
   "battle_music": "normal-battle",
   "boosted_technique": "All Range Beam",
   "condition_bubble": [0, -21, 8, 1],

@@ -22,7 +22,7 @@
                  [19, 19], [20, 1]]
   },
   "texture": {"file": "build/batch7/Tuskmon.TIM", "entry": 0},
-  "voice": 8,
+  "voice": 149,
   "battle_music": "normal-battle",
   "boosted_technique": "Tremar",
   "condition_bubble": [3, -67, -37, 21],
