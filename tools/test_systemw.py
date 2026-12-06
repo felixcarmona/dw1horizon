@@ -26,6 +26,32 @@ class RasterLabels(unittest.TestCase):
             u, v, w, h = relocated_rect(dict(en=en, es=es))
             self.assertEqual({pixel(x, y) for x in range(u, u+w) for y in range(v, v+h)}, {15})
 
+    def test_chinese_menu_cells_keep_clear_of_the_battles_tag(self):
+        from tools.localize.fi_info import overlaps
+        from tools.localize.status_art import BATTLES_RECT
+        from tools.localize.systemw import CHINESE_MENU_CELLS, CHINESE_MENU_SIZE, check_chinese_menu_cells
+        for _, u, v in CHINESE_MENU_CELLS.values():
+            self.assertFalse(overlaps((u, v, *CHINESE_MENU_SIZE), BATTLES_RECT), (u, v))
+        CHINESE_MENU_CELLS[8] = ('表扬', BATTLES_RECT[0], BATTLES_RECT[1])
+        try:
+            with self.assertRaises(ValueError):
+                check_chinese_menu_cells()
+        finally:
+            del CHINESE_MENU_CELLS[8]
+
+    def test_chinese_stat_names_use_the_12_row_font_like_their_neighbours(self):
+        import json
+        items = json.loads(Path('tools/localize/textures/systemw/rects.json').read_text())
+        for en in ('HAPPINESS', 'SPEED', 'BRAINS'):
+            item = next(x for x in items if x['en'] == en)
+            rect = relocated_rect(item, 'zh-hans')
+            word = {'HAPPINESS': '心情', 'SPEED': '速度', 'BRAINS': '智力'}[en]
+            self.assertTrue(labels.is_tall(item, 'zh-hans'))
+            self.assertFalse(labels.is_tall(item, 'fr'))
+            bitmap = labels.fit_b(word, rect, tall=True)
+            self.assertEqual((len(bitmap[0]), len(bitmap)), (24, 11), en)
+            self.assertLessEqual(len(bitmap[0]), rect[2])
+
     def test_chinese_partner_labels_keep_native_strokes_and_clear_the_icons(self):
         import json
         from tools.localize.systemw import CHINESE_MENU_CELLS, CHINESE_MENU_SIZE, check_chinese_menu_cells
