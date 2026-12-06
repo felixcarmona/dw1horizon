@@ -52,8 +52,8 @@ static int asked;   /* the button whose key was asked for last */   /* S_KEYS: a
 typedef struct { int icon, icon2, action, word; } Card;
 enum { A_CONTINUE = 100, A_CONTROLS, A_CARD, A_CHECK, A_NEW, A_SETTINGS, A_RESOLUTION, A_TSIZE, A_TALPHA, A_ASPECT,
        A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_SPEED, A_AUTOUPD, A_AUTO_YES, A_AUTO_NO, A_VOLUME, A_AUTOPAUSE, A_AUTORES, A_PGXP, A_XBR, A_SHOT, A_DIAG, A_LANGUAGE, A_EDIT, A_PRESET /* + KEYS_ */,
-       A_SCALE = 200 /* + N */, A_WIDE = 250 /* + WIDE_ */, A_SIZE = 300 /* + percent */, A_ALPHA = 500 /* + percent */, A_SPEEDX = 700 /* + 1, 2 or 4 */, A_VOLX = 900 /* + percent */, A_YN = 1100 /* + 2 * YN_ setting + 0 yes, 1 no */, A_LANGX = 1300 /* + LANG_, or + 99 for AUTO */ };
-enum { YN_PAUSE, YN_RES, YN_PGXP, YN_XBR };
+       A_SCALE = 200 /* + N */, A_WIDE = 250 /* + WIDE_ */, A_SIZE = 300 /* + percent */, A_ALPHA = 500 /* + percent */, A_SPEEDX = 700 /* + 1, 2 or 4 */, A_VOLX = 900 /* + percent */, A_YN = 1100 /* + 2 * YN_ setting + 0 yes, 1 no */, A_FILTERX = 1200 /* + FILTER_ */, A_LANGX = 1300 /* + LANG_, or + 99 for AUTO */ };
+enum { YN_PAUSE, YN_RES, YN_PGXP };
 static const Card main_cards[] = {{I_PLAY, -1, A_CONTINUE, T_RESUME}, {I_GAMEPAD, I_KEYBOARD, A_CONTROLS, T_CONTROLS},
                                   {I_CARD, -1, A_CARD, T_CARD}, {I_GEAR, -1, A_SETTINGS, T_SETTINGS},
                                   {I_POWER, -1, MENU_QUIT, T_QUIT}};
@@ -76,13 +76,13 @@ int menu_auto_pause = 1;
 static const Card autores_card = {I_SCREEN, -1, A_AUTORES, T_AUTO_RESOLUTION};
 static const Card autores_cards[] = {{I_CHECK, -1, A_YN + 2 * YN_RES, T_YES}, {I_FAIL, -1, A_YN + 2 * YN_RES + 1, T_NO}};
 int menu_auto_res = 1;
-/* PGXP and XBR (the graphics the emulator DuckStation offers): off by default, a yes/no each */
+/* PGXP (a graphics option of the emulator DuckStation): off by default, a yes/no; TEXTURE FILTER: off, JINC2 or xBR */
 static const Card pgxp_card = {I_SCREEN, -1, A_PGXP, T_PGXP};
 static const Card pgxp_cards[] = {{I_CHECK, -1, A_YN + 2 * YN_PGXP, T_YES}, {I_FAIL, -1, A_YN + 2 * YN_PGXP + 1, T_NO}};
 int menu_pgxp = 0;
-static const Card xbr_card = {I_SCREEN, -1, A_XBR, T_XBR};
-static const Card xbr_cards[] = {{I_CHECK, -1, A_YN + 2 * YN_XBR, T_YES}, {I_FAIL, -1, A_YN + 2 * YN_XBR + 1, T_NO}};
-int menu_xbr = 0;
+static const Card xbr_card = {I_SCREEN, -1, A_XBR, T_TEXTURE_FILTER};
+static const Card xbr_cards[] = {{I_FAIL, -1, A_FILTERX + FILTER_OFF, T_NO}, {I_CHECK, -1, A_FILTERX + FILTER_JINC2, T_JINC2}, {I_CHECK, -1, A_FILTERX + FILTER_XBR, T_XBR}};
+int menu_filter = FILTER_OFF;
 /* SCREENSHOT and DIAGNOSTICS: one tap does it; the result screen (S_FILEMSG) says where the file went */
 static const Card shot_card = {I_CAMERA, -1, A_SHOT, T_SCREENSHOT};
 static const Card diag_card = {I_DIAG, -1, A_DIAG, T_DIAGNOSTICS};
@@ -97,7 +97,7 @@ static char file_title[48], file_line[3][96];
 static Uint32 file_at;
 static int file_from = A_SHOT;   /* the card it came from */
 /* the yes/no settings' value, by YN_ */
-static int *yn_value(int which) { return which == YN_PAUSE ? &menu_auto_pause : which == YN_RES ? &menu_auto_res : which == YN_PGXP ? &menu_pgxp : which == YN_XBR ? &menu_xbr : NULL; }
+static int *yn_value(int which) { return which == YN_PAUSE ? &menu_auto_pause : which == YN_RES ? &menu_auto_res : which == YN_PGXP ? &menu_pgxp : NULL; }
 /* the aspect ratio's choices: the ratio as the card, the word under it what it is */
 static const Card wide_cards[] = {{T_AUTO, -1, A_WIDE + WIDE_AUTO, T_THIS_SCREEN}, {T_R4_3, -1, A_WIDE + WIDE_OFF, T_ORIGINAL},
                                   {T_R16_9, -1, A_WIDE + WIDE_16_9, T_WIDE}, {T_R16_10, -1, A_WIDE + WIDE_16_10, T_WIDE},
@@ -208,7 +208,7 @@ static const Card *cards(int *n) {
   case S_AUTOPAUSE: *n = 2; return autopause_cards;
   case S_AUTORES: *n = 2; return autores_cards;
   case S_PGXP: *n = 2; return pgxp_cards;
-  case S_XBR: *n = 2; return xbr_cards;
+  case S_XBR: *n = 3; return xbr_cards;
   case S_TSIZE: *n = 4; return tsize_cards;
   case S_TALPHA: *n = 4; return talpha_cards;
   case S_SCALE: *n = scale_count; return scale_cards;
@@ -248,7 +248,7 @@ static void go(int s) {
   if (s == S_AUTOPAUSE) focus = menu_auto_pause ? 0 : 1;
   if (s == S_AUTORES) focus = menu_auto_res ? 0 : 1;
   if (s == S_PGXP) focus = menu_pgxp ? 0 : 1;
-  if (s == S_XBR) focus = menu_xbr ? 0 : 1;
+  if (s == S_XBR) focus = menu_filter;
   if (s == S_VOLUME) focus = menu_volume / 25 > 4 ? 4 : menu_volume / 25;
   if (s == S_SPEED) focus = menu_speed == 4 ? 2 : menu_speed == 2 ? 1 : 0;
   if (s == S_AUTOUPD) focus = menu_auto_update ? 0 : 1;
@@ -575,10 +575,14 @@ static int act(int i) {
     lang_set_choice(v == 99 ? -1 : v);
     return MENU_LANGUAGE;
   }
+  if (c[i].action >= A_FILTERX && c[i].action < A_LANGX) {   /* a texture filter: the screen stays, its tick moves */
+    menu_filter = c[i].action - A_FILTERX;
+    return MENU_GRAPHICS;
+  }
   if (c[i].action >= A_YN) {   /* a yes/no setting: the screen stays, its tick moves */
     int which = (c[i].action - A_YN) / 2, *v = yn_value(which);
     if (v) *v = (c[i].action - A_YN) % 2 == 0;
-    return which == YN_PAUSE ? MENU_AUTOPAUSE : which == YN_RES ? MENU_AUTORES : (which == YN_PGXP || which == YN_XBR) ? MENU_GRAPHICS : MENU_NONE;
+    return which == YN_PAUSE ? MENU_AUTOPAUSE : which == YN_RES ? MENU_AUTORES : which == YN_PGXP ? MENU_GRAPHICS : MENU_NONE;
   }
   if (c[i].action >= A_VOLX) {   /* a level: back to the game, to hear it */
     menu_volume = c[i].action - A_VOLX; close_menu(); return MENU_VOLUME;
@@ -958,7 +962,7 @@ void menu_draw(int ww, int wh) {
     overlay_text(T_PAUSES_FOCUS, ww / 2.0f, wh - 0.1f * s, 0.03f * s, ww * 0.94f, 0.9f, 1);
   }
   if (screen == S_PGXP) overlay_text(T_PGXP, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
-  if (screen == S_XBR) overlay_text(T_XBR, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
+  if (screen == S_XBR) overlay_text(T_TEXTURE_FILTER, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
   if (screen == S_AUTORES) {
     overlay_text(T_AUTO_RESOLUTION, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
     overlay_text(T_LOWERS_SIZE, ww / 2.0f, wh - 0.1f * s, 0.03f * s, ww * 0.94f, 0.9f, 1);

@@ -224,10 +224,15 @@ static void set_option(const char *k, const char *v) {
   if (opt_count < MAX_OPTIONS) { opt_key[opt_count] = k; opt_val[opt_count++] = v; }
 }
 
-/* the menu's PGXP and XBR choices as the core's options (the core reads them again at once) */
+/* the texture filter's names: the core's values, and the words in settings.txt ("filter off|jinc2|xbr") */
+static const char *const filter_names[3] = {"Nearest", "JINC2", "xBR"};
+static const char *const filter_words[3] = {"off", "jinc2", "xbr"};
+static const char *filter_name(int f) { return filter_names[f >= FILTER_OFF && f <= FILTER_XBR ? f : FILTER_OFF]; }
+
+/* the menu's PGXP and texture filter choices as the core's options (the core reads them again at once) */
 static void graphics_apply(void) {
   set_option("swanstation_GPU_PGXPEnable", menu_pgxp ? "true" : "false");
-  set_option("swanstation_GPU_TextureFilter", menu_xbr ? "xBR" : "Nearest");
+  set_option("swanstation_GPU_TextureFilter", filter_name(menu_filter));
   options_changed = true;
 }
 
@@ -708,7 +713,7 @@ static const char *const wide_names[WIDE_CHOICES] = {"auto", "off", "16:9", "16:
 
 static void settings_load(void) {
   char path[1200]; snprintf(path, sizeof path, "%s/settings.txt", save_dir);
-  int v; char line[128];
+  int v; char line[128]; bool filter_seen = false;   /* "filter" wins over the old "xbr 0|1" */
   FILE *f = fopen(path, "r");
   if (!f) return;
   while (fgets(line, sizeof line, f)) {
@@ -720,7 +725,9 @@ static void settings_load(void) {
     if (sscanf(line, "auto_pause %d", &v) == 1 && (v == 0 || v == 1)) menu_auto_pause = v;
     if (sscanf(line, "auto_res %d", &v) == 1 && (v == 0 || v == 1)) menu_auto_res = v;
     if (sscanf(line, "pgxp %d", &v) == 1 && (v == 0 || v == 1)) menu_pgxp = v;
-    if (sscanf(line, "xbr %d", &v) == 1 && (v == 0 || v == 1)) menu_xbr = v;
+    if (sscanf(line, "xbr %d", &v) == 1 && (v == 0 || v == 1) && !filter_seen) menu_filter = v ? FILTER_XBR : FILTER_OFF;   /* settings of 0.0.12 and before */
+    if (sscanf(line, "filter %15s", word) == 1)
+      for (int i = 0; i < 3; i++) if (!strcmp(word, filter_words[i])) { menu_filter = i; filter_seen = true; }
     if (sscanf(line, "volume %d", &v) == 1 && v >= 0 && v <= 100) menu_volume = (v + 12) / 25 * 25;
     if (sscanf(line, "auto_update %d", &v) == 1 && (v == 0 || v == 1)) settings_autoupdate = v;
     if (sscanf(line, "language %15s", word) == 1) lang_set_choice(!strcmp(word, "auto") ? -1 : lang_from_code(word));
@@ -741,7 +748,7 @@ static void settings_save(void) {
   fprintf(f, "volume %d\n", menu_volume);
   fprintf(f, "auto_pause %d\n", menu_auto_pause);
   fprintf(f, "auto_res %d\n", menu_auto_res);
-  fprintf(f, "pgxp %d\nxbr %d\n", menu_pgxp, menu_xbr);
+  fprintf(f, "pgxp %d\nfilter %s\n", menu_pgxp, filter_words[menu_filter >= FILTER_OFF && menu_filter <= FILTER_XBR ? menu_filter : FILTER_OFF]);
   fprintf(f, "touch_size %d\ntouch_opacity %d\n", overlay_touch_size, overlay_touch_alpha);
   overlay_layout_save(f);
   fprintf(f, "auto_update %d\n", settings_autoupdate);
@@ -2215,9 +2222,9 @@ int main(int argc, char **argv) {
   { char c2[1300]; snprintf(c2, sizeof c2, "%s/duckstation_shared_card_2.mcd", save_dir);
     FILE *f = open_utf8(c2, "rb"); if (f) { fclose(f); two_players = true; } }
   if (two_players) { set_option("swanstation_MemoryCards_Card2Type", "Shared"); controls_two_players(); SDL_Log("two players: a second memory card"); }
-  /* PGXP and XBR from settings.txt (options.txt, read before, wins) */
+  /* PGXP and the texture filter from settings.txt (options.txt, read before, wins) */
   if (!get_option("swanstation_GPU_PGXPEnable")) set_option("swanstation_GPU_PGXPEnable", menu_pgxp ? "true" : "false");
-  if (!get_option("swanstation_GPU_TextureFilter")) set_option("swanstation_GPU_TextureFilter", menu_xbr ? "xBR" : "Nearest");
+  if (!get_option("swanstation_GPU_TextureFilter")) set_option("swanstation_GPU_TextureFilter", filter_name(menu_filter));
   for (int i = (int)(sizeof fixed / sizeof *fixed) - 1; i >= 0; i--) {
     bool overridden = false;
     for (int j = 0; j < opt_count; j++) if (!strcmp(opt_key[j], fixed[i][0])) overridden = true;
