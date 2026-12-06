@@ -16,7 +16,7 @@ def clean_air():
 def feeling_fine():
     # The original guard and Andromon inquiry still follows this conversation.
     sewer_numemon_met.set()
-    say("Bleh, bleh. Nice and quiet down here today.", "Somethin' was supposed to leak down here, but it never did.")
+    say("Bleh, bleh. Nice and quiet down here today.", "Somethin' was supposed to leak down here, but it never did."); rookie_hint()
 
 @numemon1.on_talk(when=root2 and not recruited(Species.Numemon), scene=True)
 def talked_into_it():
@@ -30,3 +30,14 @@ def talked_into_it():
     say(t6.u11)
     walk_away(-137, 34, looks=6, pause=500)
     send_to_city(line=t6.u12, species=Species.Numemon, sound=(8, 10))
+
+
+# Both Numemon of the sewer warn a Rookie's tamer: a nap down here is how a Rookie ends up a Numemon (the wake rule of screen 220).
+def rookie_hint():
+    say("Bleh, bleh. I used to be a Betamon, y'know.", "Took a nap down here in the sewer... and woke up a Numemon!", "So be careful if your partner is a Rookie.")
+
+# The original world: the sick Numemon says it before the game's own talk, once the tamer has met him.
+@numemon0.on_talk(when=not root2 and sewer_numemon_met)
+def hint_then_original():
+    rookie_hint()
+    return numemon0.talk()

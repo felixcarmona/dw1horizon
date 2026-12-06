@@ -255,6 +255,20 @@
       ],
       "target": 28,
       "note": "any Champion that waits long enough -> Vademon"
+    },
+    {
+      "mode": "wake",
+      "chance": 50,
+      "level": 3,
+      "when": [
+        [
+          "screen",
+          "==",
+          220
+        ]
+      ],
+      "target": 11,
+      "note": "a Rookie that sleeps in the sewer (screen 220) -> Numemon"
     }
   ],
   "evolutionItemRules": [

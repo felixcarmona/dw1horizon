@@ -803,7 +803,7 @@
   ],
   "special_routes": {
     "Devimon": "Special Devimon transformation; no ordinary picker route.",
-    "Numemon": "Rookie fallback at 96 hours.",
+    "Numemon": "Rookie fallback at 96 hours. Shortcut for a Rookie: sleep in the sewer.",
     "Kunemon": "Sleep at Kunemon’s Bed.",
     "Sukamon": "Virus bar transformation.",
     "Nanimon": "Scolding special.",
