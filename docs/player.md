@@ -477,9 +477,16 @@ SETTINGS has these cards after AUTO UPDATE (names are constants in `overlay.c`);
   Android NO cannot keep the game running in the background: SDL blocks the app's loop there, so the setting changes
   nothing. `--focus-test LOST_MS:GAINED_MS` pushes synthetic focus events for the test.
 - PGXP: YES or NO (default), key `pgxp`. DuckStation's geometry correction: the core's `swanstation_GPU_PGXPEnable`,
-  applied at once. XBR: YES or NO (default), key `xbr`: the xBR texture filter (`swanstation_GPU_TextureFilter` `xBR`,
-  otherwise `Nearest`); this core has one filter for textures and sprites alike. A line in `options.txt` for either
-  option wins at the start. XBR is heavy: a weak phone may need a lower resolution.
+  applied at once.
+- TEXTURE FILTER: OFF (default), JINC2 or XBR, key `filter` (`off`, `jinc2`, `xbr`): the core's
+  `swanstation_GPU_TextureFilter` (`Nearest`, `JINC2`, `xBR`), applied at once. The core has one filter for textures and
+  sprites alike, so it also softens the 3D models, the HUD and the text, not only the map backgrounds (the maps are
+  fixed 2D pictures: the resolution setting does not sharpen them). JINC2 keeps the grass and the other textures of the
+  backgrounds and is the cleaner of the two; XBR gives them a painted, oil-like look. Known limit: JINC2 (and Bilinear) show a
+  faint seam where two 128-pixel background tiles meet, because every sample is held inside its own tile; OFF has none.
+  The older `xbr 0|1` line of `settings.txt` is still read (1 is XBR) and is rewritten as `filter` at the next save; if both
+  lines are there `filter` wins. A line in `options.txt` for either option wins at the start. Both filters are heavy: a weak
+  phone may need a lower resolution, and a GL driver without dual-source blending shows OFF whatever is chosen.
 - AUTO RESOLUTION: YES (default) or NO, key `auto_res`. The scale chosen in RESOLUTION is the ceiling. Once a second the
   loop counts the game's frames; three seconds in a row below 88 percent of the console's rate lower the scale by one
   step of the RESOLUTION list (never below the first) and a RESOLUTION LOWERED line shows for three seconds. After a clean

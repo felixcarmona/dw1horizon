@@ -15,7 +15,8 @@ extern int menu_volume;               /* MENU_VOLUME: the sound's level in perce
 extern int menu_auto_pause;           /* MENU_AUTOPAUSE: pause when the window loses focus (or the app goes away): 1 yes, 0 no */
 extern int menu_auto_res;             /* MENU_AUTORES: lower the internal resolution when the game runs slow: 1 yes, 0 no */
 extern int menu_pgxp;                /* MENU_GRAPHICS: PGXP geometry correction (steadier 3D): 1 yes, 0 no (default) */
-extern int menu_xbr;                 /* MENU_GRAPHICS: the xBR texture filter: 1 yes, 0 no (default, nearest) */
+enum { FILTER_OFF, FILTER_JINC2, FILTER_XBR };
+extern int menu_filter;              /* MENU_GRAPHICS: the texture filter, FILTER_*: off (default, nearest), JINC2 or xBR */
 extern int menu_speed;                /* MENU_SPEED: 1, 2 or 4 core frames per shown frame */
 extern int menu_scale;                /* MENU_SCALE: the resolution scale chosen */
 /* MENU_TOUCHPAD: overlay_touch_size or overlay_touch_alpha changed (overlay.h) */
