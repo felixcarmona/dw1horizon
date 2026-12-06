@@ -18,10 +18,11 @@ With --cases heap it only reports the free heap at the ready point (run it on th
 win-3/control-3 (screen 41, three named enemies) are not in the default list: on 2026-12-05 all three surged one
 after the other with the right stats, but that predefined three-enemy start stalls afterwards with or without the
 surge (control-3: nobody attacks), so the case cannot end there.
-The one-enemy Factory fight in this harness also stalls now and then (nobody attacks, both at full HP, nothing rolled
-yet): on 2026-12-06 a disc without the wild surge stalled 1 control fight in 3 and the new disc 2 in 3, so a timed-out
-control or win is the harness's start, not the surge; run it again. The quick-battle cases (win-quick, win-2) have
-not stalled.
+The one-enemy Factory fight without quick battle start often stalls in this harness: nobody attacks, and the timeout
+fails the case. On 2026-12-05/06 the new disc stalled 5 control fights in 6 (nothing rolled, both near full HP) and
+2 win fights in 3 (after the surge, with BTL_WS idle: active 0, NO_AI_FLAG 0, FINISHING_ENTITY NULL). A disc without
+the wild surge stalled 1 control fight in 3. The cause is not found; the quick-battle cases (win-quick, win-2) have
+not stalled. Rerun a timed-out case.
 """
 import argparse
 import hashlib
