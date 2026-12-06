@@ -76,9 +76,10 @@ def the_summit():
     raw.unload_digimon(Species.Machinedramon)
     tamer.say(t51.u15)
     tamer.run(-50, -261, wait=False)
-    partner.walk(-50, 424, wait=False)
+    # Horizon: the partner walks on its own (its tile centre) and is not awaited: a big partner (Puppetmon, radius 160) could
+    # stall here for good, and the later partner.face replaces the walk
+    partner.walk(-50, 450, wait=False)
     tamer.arrived()
-    partner.arrived()
     tamer.play(anim.tamer_victory)
     analogman.walk(1022, 881)
     analogman.say(t51.u16)
