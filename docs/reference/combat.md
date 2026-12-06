@@ -651,6 +651,105 @@ initial stat. Everything is lost when the battle ends (`resetStatsAfterCombat`).
 `ITEM_FUNCTIONS[type]` (`main.c:4217`); with an item in the air the death
 countdown stops (`battle_setup.c:366`). Details in [items-and-menus.md](items-and-menus.md#using-an-item).
 
+### Wild evolution
+
+A wild Digimon weaker than the partner can evolve once in a fight. The rules are
+`BTL_WILD_EVOLUTION[]` in the battle overlay (slots `BTL_WE_*` in `mod_rules.h`, filled from
+`content/tables/battle-rules.json` `wildEvolution`; every slot starts at -1, so a build without the
+JSON has none). The state is `BTL_WE`, also in the overlay: the main executable gains no byte.
+
+- **Which fights** (`weInit`, after `BTL_initializeCombat`): the first enemy is a touch NPC
+  (`autotalk == 1`, the ones DANGER ALERT marks), and the fight is none of: a boss (`FLEE_DISABLED[0]`,
+  trigger 1), predefined (`IS_PREDEFINED_BATTLE`), tamerless, timed (`PSTAT_BATTLE_TIME_LIMIT`), online
+  or a resident challenge. Tournaments (STD) and VS (VS overlay) never run this code.
+- **The option**: OPTIONS row WILD EVOLUTION (`MOD_OPT_WILD_EVO`, OFF/ON, ON by default and for older
+  saves; [options](../mods/options.md)). OFF sets `BTL_WE.on` to 0 in `weInit`: no roll, no low-HP mark,
+  nothing of what follows.
+- **The roll** (`weRoll` through `weCheck`, each tick before the fighters and right after damage is added
+  to an enemy, `weGuard`; nothing while quick battle start is still loading, `MOD_BATTLE_LOADING`, so a
+  killing hit then simply kills, and nothing once an evolution has started): the first time an enemy's
+  HP, less the damage still in its buffer, is at or below `roll.hpPercent` of its maximum, and only
+  then, it is checked once: its stage (`DIGI_PARA.level`) below the partner's, the partner's strength
+  at least `eligible.strengthPercent` of the enemy's (DANGER ALERT's HP × (Offense + Defense), on the
+  unscaled `INITIAL_COMBAT_STATS`), the partner's HP at least `eligible.partnerHpPercent` of its
+  maximum, and a target (below). If so, one `randomLimit(100)`: below `roll.chance` (`roll.chanceFar`
+  when the enemy is `roll.farStages` or more stages below) an evolution, if the probe below finds room
+  for it (`weRoom`, at the roll), else nothing. One evolution a battle at most.
+- **The low-HP battle** (`weTick`, `weCheck`): once a battle, on the first tick after loading, one
+  `randomLimit(100)` below `lowHpBattleChance` (10) marks one random living enemy with a target (at most
+  one stage past the partner's) whose stage is not above the partner's (`BTL_WE.mark`). The first time
+  its HP is at or below `lowHpThreshold` (33 %) of its maximum, a killing hit included, it evolves if the
+  partner's HP is at least `eligible.partnerHpPercent` (then and again when it starts) and there is room;
+  no strength test and no stage below the partner's needed. Its target may be one stage past the
+  partner's, never past Mega (`weTarget(i, 1)`). It is independent of the roll above (an enemy the roll
+  already made pending is not checked again), shares its one evolution a battle, the change, the rewards
+  and the way back.
+- **A killing hit** (`weGuard`, after each `hpDamageBuffer` add: a hit, a blocked hit, poison; with
+  several hits each one): the checks come first, so the hit that would kill rolls too (and reaches the
+  low-HP threshold). An enemy whose evolution is coming (pending, or glowing before the change) keeps
+  1 HP: the rest of the damage is held (`BTL_WE.held`). The change then sets the evolved form's HP
+  (60 %) and the held damage is gone. If the evolution does not happen (no calm tick within `WE_WAIT`,
+  100 ticks; no room; the low-HP evolution's partner HP fallen short; another enemy evolving first, after
+  its freeze) the held damage comes off (`weDrop`) and the enemy dies as it would have. A failed roll,
+  no row, no room or an ineligible enemy dies at once. The battle cannot end while an enemy is held:
+  it is alive at 1 HP.
+- **The target** (`weTarget`): `BTL_WILD_EVOLVE[]` in the overlay, written by
+  `tools/wild_evolve.py` into `content/tables/wild-evolutions.json`: one row per wild species, a
+  target with NEW DIGIMON on and one with it off (an original). The target is one stage above the
+  enemy and never above the partner's stage; no row, a Mega, or a target that fails those tests is no
+  evolution. A target is always an id with techniques: the enemy-only copies (Andromon 160, Myotismon
+  177 and the like) have none, so the change would find no move for it and is dropped; the generator
+  takes the playable id of the same name instead. Hand rows (`hand`, each with its reason) replace the
+  tree's target where the tree gives a form too close to the enemy's or none.
+- **When** (`weCalm`, `weReady`): a won roll waits for a tick with no finisher (`NO_AI_FLAG`,
+  `FINISHING_ENTITY`), nobody attacking, blocking or knocked back, no damage left in any buffer, the
+  enemy neither flattened nor dead and no screen fade: the timed battle's wait for active techniques.
+  An enemy at 1 HP waiting for it (a killing hit, above) waits `WE_WAIT` ticks at most. On that tick a probe (`weProbe`, with
+  the file queue and the SPU drained first) wants a free model slot, the largest free heap block big
+  enough for the model, its texture's staging and the new entity's position and momentum data, and
+  room for its techniques' effect files below the overlay. With room, everything the change needs is
+  read there and then (`weLoad`: the model with `loadMMD`, synchronous, beside the old one, the
+  techniques' effect files with `BTL_loadMoveEFE`, and the target's voices, `weVoice`, into the
+  enemy's own sound bank 4 + *i*, read through the end of `TEXTURE_BUFFER` above the script arrays
+  because the fight's `GENERAL_BUFFER` holds the effects' engine; a bank the sound RAM cannot hold
+  takes the old voices back), before the glow, so the white hides no loading
+  and stays short. Without room nothing happens: no freeze, no change.
+- **The freeze** (`weStart`): `NO_AI_FLAG = 1` with `FINISHING_ENTITY` set to the tamer, who is no
+  fighter, so everyone stands as during a finisher and nobody's queued move starts; the enemy gets the
+  finisher aura (`BTL_addFinisherAura`), the purple buff rings (`BTL_addBuffRingsEffect(0)`) and the
+  buff techniques' sound (bank 8, sound 11). It lasts 35 ticks (1.75 s): 14 ticks of glow, then a white
+  flash (`fadeToWhite(4)`); 8 ticks later, the white held, the aura goes, the change happens under the
+  white, with the sound again, and the white clears (`fadeFromWhite(10)`) on the new form: about a
+  second of white in all. The
+  freeze is let go only if `FINISHING_ENTITY` is still the tamer (a revive can have cleared it), and
+  at the end of the loop whatever happened.
+- **The change** (`weEvolve`, at the flash's peak, with nothing left to read): the entity gets new position and momentum data (`initializeDigimonObject`, its
+  object entry removed again) at the old place and facing, and its type becomes the target's. Its
+  stats are the field stats (`INITIAL_COMBAT_STATS`) times `statPercent` for the new stage (champion
+  200, ultimate 180, mega 140), at most the caps, then the difficulty's scaling (`modHardEnemy`, as at
+  the start); Offense, Defense, Speed and Brains stop at the enemy buff ceiling of `BTL_buffStats`,
+  before and after the scaling (1200 with NEW DIGIMON on, the original's 999 off; a stat already
+  above it is kept, never lowered; at most 9999); HP is `hpPercent` of the new maximum, MP full,
+  poison, confusion and stun cleared, the finisher meter empty and its goal recomputed. Its techniques
+  are the `enemy-movesets.json` row of the target (`BTL_WILD_EVOLVE_MOVES`), else its first four
+  damaging slots, with the effect files `weLoad` read (a technique whose file did not load is
+  dropped). The old model stays loaded.
+- **The way back** (`BTL_wildRevert`, at the end of `BTL_deinitializeCombat`, after the victory
+  sequence and on a flight or a defeat alike): the species, position and momentum data, animation,
+  stats and HP go back, the new data and model are freed and the heap's free pointer is put back, so
+  the heap is as it was before the fight (a battle that ended during the glow, before the change,
+  only gives the loaded model back) and the old species' voices go back into the enemy's sound bank.
+- **Rewards**: `handleBattleEndBox` counts an evolved enemy's bits at `bitsPercent` of the
+  pre-evolution's (`BTL_wildEvolveBits`), before `economy.battle.bitsPercent`, and its drop is the
+  pre-evolution's; its stat gains follow the evolved field stats. The end box adds "The wild *name*
+  evolved into *name*!" (`BTL_appendWildEvolveText`, keys `btl.BTL_STR_WILD_EVOLVED_START`,
+  `btl.BTL_STR_WILD_EVOLVED`, `btl.BTL_STR_WILD_EVOLVED_END`), three rows, after every other line.
+  The end text is typed from row 0x60 of the 256-row text area and a glyph below row 244 is skipped
+  (`TEXT_DRAW_LIMIT`), so the box holds 13 rows. The line is left out when it would pass them, so it
+  never pushes a drop, an injury or a learned technique off the box; the bits are doubled all the
+  same. The original's own lines can already pass 13 rows in the rarest case (three drops, an
+  injury, a command, an MP bonus and a technique: 15).
+
 ### Fleeing and the end
 
 - **Run** (`battle_tick.c:143-166`, `:188`): `currentCommand = 1`; the

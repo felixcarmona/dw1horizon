@@ -1,7 +1,7 @@
 # Options: the title menu's OPTIONS
 
 Patches 0167, 0169, 0173-0175, 0177, 0180-0182, 0199, 0212, 0234, 0239, 0244 and 0276 (`mods/patches/`). The title menu has a fifth row, **OPTIONS**, under BATTLE MODE. It
-opens a box of fourteen switches (thirteen in a `FONT=original` build, which has no FONT):
+opens a box of fifteen switches (fourteen in a `FONT=original` build, which has no FONT):
 
 | Row | Values | Default | Effect |
 |---|---|---|---|
@@ -14,6 +14,7 @@ opens a box of fourteen switches (thirteen in a `FONT=original` build, which has
 | QUICK BATTLE START | OFF / ON | ON | patches 0234, 0239: a field battle starts the moment it is triggered, its BATTLE letters and bubbles over the running fight (patches 0233, 0236, 0238); OFF, the original start |
 | DANGER ALERT | OFF / ON | ON | a purple smiling devil over a wild Digimon that starts a fight when touched and is clearly stronger than the partner: HP x (Offense + Defense) at least 2.5 times the partner's (`battleFormulas.strength`). Never on talk-only characters (its touch script must hold the battle opcodes); only while the tamer is free and the partner can stand. Stored in option byte 6, bit 0x40, inverted so old saves read ON |
 | WALK AS ROOKIE | OFF / ON | OFF | the field shows the partner's Rookie and a fight its real form ; only the punishment forms (Numemon, Sukamon, Nanimon, Vademon) and the Digimon reached only from them (Monzaemon, KingSukamon, Digitamamon) keep their real model while walking. The Rookie is the line's first parent (evolution-tree.json order) that leads down to a Rookie: a table from `tools/walk_rookie.py` with NEW DIGIMON on, the original evolution rows with it off. The change plays a short effect of its own, gold towards the real form and blue towards the Rookie: a ring of light closes along the ground and a pillar rises while the old body turns to wire and stretches (presses down, towards the Rookie); at the peak a pulse of light, the old body's pieces (triangles at points of its own mesh) fly off turning, or fall into the Rookie, and the new body fills in from wire and settles from a size a little off its own, while one ring leaves along the ground and another runs over the body. To the real form before a battle it takes 6 blanks to the peak and 8 after it, back to the Rookie 8 and 14; the other model is read ahead, while the field runs, into the world scratch (the free area between the world data and the menu overlay, no heap), checked by a sum, and copied into the partner's own buffer at the effect's peak. A wild battle waits in the field for the effect (about 20 blanks, a third of a second, from the touch to the battle) and starts with the real form: the battle code never sees the Rookie nor the effect. After the battle the partner changes back with the same effect; the status page and the other menus get only its last part, shorter (8 blanks, a flash, the body filling in and a ring), with no wait. A screen load still swaps behind its loading card, and anything that cannot wait (arena and tournament fights, an evolution, a technique's motion, the overlays of gyms, shops, fishing and tournaments) takes the real form at once by a direct read (the overlays keep it until the next screen). Stored in option byte 6, bit 0x20 |
+| WILD EVOLUTION | OFF / ON | ON | a wild Digimon can evolve in the middle of a fight (both the roll at half HP and the low-HP battle, [combat](../reference/combat.md#wild-evolution)); OFF, never: the battle overlay reads `MOD_OPT_WILD_EVO` in `weInit`. Stored in option byte 6, bit 0x10, inverted so old saves read ON |
 | FRAME RATE | AUTO / 60 / 20 | AUTO | AUTO adapts to scene cost through 60/30/20; 60 requests three render passes per tick; 20 requests one. Logic stays 20 Hz. |
 | FONT | NEW / CLASSIC | NEW | font b, ours; the original letters evenly spaced (below). ORIGINAL, the original code's cells, was removed (patch `FONT-in-OPTIONS-has-two-values-NEW-and-CLASSIC-the-O`) |
 | LANGUAGE | eight languages selected at build time | the build's (`LANG_BASE`) | the selected runtime languages ([languages](language.md)) |
@@ -43,6 +44,11 @@ label, the values' columns as wide as the widest value, 8 pixels between columns
 drawn in the text area's first rows and the values in the rows under them: the original font's "JAPANESE CONTROLS"
 takes 200 of the area's 256 pixels. With that font long labels and their values do not fit beside each other, so a row shows only its chosen value, as the original game's own settings do;
 left, right and confirm work the same.
+
+The values are packed in the text area under the labels (`MOD_OPT_VALUE_Y`, the rows' count × 12): each value at its own
+measured width, the next one beside it, 2 pixels apart and rounded to the font's 4-pixel grid, a new text row when it
+would reach 256 pixels (the drawn quad's right edge is an 8-bit u, so 256 wraps to 0 and squeezes the word); LANGUAGE reserves the widest language name. The box starts at `MOD_OPT_TOP` (0x20), so fifteen
+rows fit the screen.
 
 ## DIFFICULTY
 
