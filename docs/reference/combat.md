@@ -686,19 +686,19 @@ JSON has none). The state is `BTL_WE`, also in the overlay: the main executable 
   the enemy falls; that evolution then simply does not happen. On that tick a probe (`weProbe`, with
   the file queue and the SPU drained first) wants a free model slot, the largest free heap block big
   enough for the model, its texture's staging and the new entity's position and momentum data, and
-  room for its techniques' effect files below the overlay. Without room nothing happens: no freeze,
-  no change.
+  room for its techniques' effect files below the overlay. With room, everything the change needs is
+  read there and then (`weLoad`: the model with `loadMMD`, synchronous, beside the old one, and the
+  techniques' effect files with `BTL_loadMoveEFE`), before the glow, so the white hides no loading
+  and stays short. Without room nothing happens: no freeze, no change.
 - **The freeze** (`weStart`): `NO_AI_FLAG = 1` with `FINISHING_ENTITY` set to the tamer, who is no
   fighter, so everyone stands as during a finisher and nobody's queued move starts; the enemy gets the
   finisher aura (`BTL_addFinisherAura`), the purple buff rings (`BTL_addBuffRingsEffect(0)`) and the
   buff techniques' sound (bank 8, sound 11). It lasts 32 ticks (1.6 s): 14 ticks of glow, then a white
   flash (`fadeToWhite(4)`); at its peak the aura goes, the change happens under the white, with the
-  sound again, and the white clears (`fadeFromWhite(10)`) on the new form. The
+  sound again, and the white clears (`fadeFromWhite(8)`) on the new form. The
   freeze is let go only if `FINISHING_ENTITY` is still the tamer (a revive can have cleared it), and
   at the end of the loop whatever happened.
-- **The change** (`weEvolve`, at the flash's peak; the probe runs again, and if the room has gone in
-  the meantime the enemy has only glowed): the model is loaded (`loadMMD`, synchronous, while the
-  screen is white), the entity gets new position and momentum data (`initializeDigimonObject`, its
+- **The change** (`weEvolve`, at the flash's peak, with nothing left to read): the entity gets new position and momentum data (`initializeDigimonObject`, its
   object entry removed again) at the old place and facing, and its type becomes the target's. Its
   stats are the field stats (`INITIAL_COMBAT_STATS`) times `statPercent` for the new stage (champion
   200, ultimate 180, mega 140), at most the caps, then the difficulty's scaling (`modHardEnemy`, as at
@@ -707,12 +707,13 @@ JSON has none). The state is `BTL_WE`, also in the overlay: the main executable 
   above it is kept, never lowered; at most 9999); HP is `hpPercent` of the new maximum, MP full,
   poison, confusion and stun cleared, the finisher meter empty and its goal recomputed. Its techniques
   are the `enemy-movesets.json` row of the target (`BTL_WILD_EVOLVE_MOVES`), else its first four
-  damaging slots; their effect files load with `BTL_loadMoveEFE` (a technique whose file does not load
-  is dropped). The old model stays loaded.
+  damaging slots, with the effect files `weLoad` read (a technique whose file did not load is
+  dropped). The old model stays loaded.
 - **The way back** (`BTL_wildRevert`, at the end of `BTL_deinitializeCombat`, after the victory
   sequence and on a flight or a defeat alike): the species, position and momentum data, animation,
   stats and HP go back, the new data and model are freed and the heap's free pointer is put back, so
-  the heap is as it was before the fight. The evolved enemy keeps the old species' voice.
+  the heap is as it was before the fight (a battle that ended during the glow, before the change,
+  only gives the loaded model back). The evolved enemy keeps the old species' voice.
 - **Rewards**: `handleBattleEndBox` counts an evolved enemy's bits at `bitsPercent` of the
   pre-evolution's (`BTL_wildEvolveBits`), before `economy.battle.bitsPercent`, and its drop is the
   pre-evolution's; its stat gains follow the evolved field stats. The end box adds "The wild *name*

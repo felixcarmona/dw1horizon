@@ -281,6 +281,32 @@ def fighter_state(e, ram, c, k):
             + (ram[entity + 0x2e],))
 
 
+def vram_check(e, exe, vram, ram):
+    """each field model slot in use (NPC_MODELS): is its texture and palette in VRAM the species' own, as the disc has
+    it? [(type, slot, differing texture words, of, palette same)]. The texture is ALLTIM.TIM's entry or DIGI.DAT's."""
+    sys.path.insert(0, str(ROOT / 'tools'))
+    import species
+    build = Path(exe).parent.parent
+    digi, _, rows = species.read_archive(build / 'DIGI.DAT')
+    alltim = (build / 'ALLTIM.TIM').read_bytes()
+    out = []
+    for k in range(5):
+        use, _, _, _, page, clut, ox, oy, mid, t = struct.unpack_from('<IIIIHHBBhh', ram, e.A('NPC_MODELS') - 0x80000000 + 28 * k)
+        if not use or t < 0:
+            continue
+        r = rows[t]
+        b = (alltim if r['texFile'] == 0 else digi)[r['texSector'] * 2048:(r['texSector'] + r['texSectors']) * 2048]
+        o = 8
+        if struct.unpack_from('<I', b, 4)[0] & 8:
+            n, _, _, cw, ch = struct.unpack_from('<IHHHH', b, o); pal = b[o + 12:o + 12 + 2 * cw * ch]; o += n
+        n, _, _, pw, ph = struct.unpack_from('<IHHHH', b, o); pix = b[o + 12:o + 12 + 2 * pw * ph]
+        x, y, cx, cy = (page % 16) * 64 + ox, (page // 16) * 256 + oy, (clut & 0x3f) * 16, clut >> 6
+        row = lambda x0, y0, w, j: vram[(y0 + j) * 2048 + 2 * x0:(y0 + j) * 2048 + 2 * (x0 + w)]
+        diff = sum(a != c for j in range(ph) for a, c in zip(struct.iter_unpack('<H', row(x, y, pw, j)), struct.iter_unpack('<H', pix[2 * pw * j:2 * pw * (j + 1)])))
+        out.append((t, k, diff, pw * ph, b''.join(row(cx, cy, cw, j) for j in range(ch)) == pal))
+    return out
+
+
 def heap_blocks(e, ram8):
     """malloc3's free list as (address, bytes) in address order, and the free pointer: the same before and after a
     fight means the heap is exactly as it was (in the 8 MB mode the heap is above the low 2 MB: the whole RAM is read)"""
@@ -337,7 +363,7 @@ def run_case(e, a, case, base, out):
     field = [list(struct.unpack_from('<4h', ram, p - 0x80000000 + 0x38)) + list(struct.unpack_from('<h', ram, p - 0x80000000 + 0x48))
              for p in entities if p >= 0x80000000]
     arm_call(e, 'startBattle', [2])
-    start = time.monotonic(); seen = False; shot = False; boxed = False; trail = []
+    start = time.monotonic(); seen = False; shot = False; boxed = False; trail = []; vram = None
     while time.monotonic() - start < a.seconds:
         ram = e.ram(); gs = e.peek('GAME_STATE', 'H', ram)
         seen = seen or gs == 1
@@ -354,6 +380,10 @@ def run_case(e, a, case, base, out):
             e.run('shot', str(out / f'{name}-evolve.png')); shot = time.monotonic()
         elif shot and shot is not True and time.monotonic() > shot + 1.5:   # the new model or the aura after the reveal
             e.run('shot', str(out / f'{name}-reveal.png')); shot = True
+            if os.environ.get('WE_VRAM'):   # the VRAM and RAM after the change: the new model's texture and palette
+                subprocess.run([sys.executable, str(ROOT / 'tools/dev/emulator.py'), 'vram', str(out / f'{name}-vram.bin')], env=e.env, check=True)
+                (out / f'{name}-ram.bin').write_bytes(e.ram())
+                vram = (vram_check(e, a.exe, (out / f'{name}-vram.bin').read_bytes(), (out / f'{name}-ram.bin').read_bytes()))
         if seen and gs == 0:
             break
         # the result box (GAME_STATE 2 after the fight; the battle's intro is GAME_STATE 2 too) types on its own: a picture
@@ -384,7 +414,7 @@ def run_case(e, a, case, base, out):
                              f'BTL_WE={ram[e.A("BTL_WE") - 0x80000000:e.A("BTL_WE") - 0x80000000 + 16].hex()} {report(e)}'[:1900])
     e.wait(3); e.run('shot', str(out / f'{name}-after.png'))   # the field after the fight, past a flight's fade-in: the old species back where it stood
     ram = e.ram()
-    row.update(report(e), money_after=e.peek('MONEY', 'i', ram),
+    row.update(report(e), vram=vram, money_after=e.peek('MONEY', 'i', ram),
                outcome=ram[e.A('SCRIPT_STATE') - 0x80000000 + 345 + 255])
     row['field_after'] = [list(struct.unpack_from('<4h', ram, p - 0x80000000 + 0x38)) + list(struct.unpack_from('<h', ram, p - 0x80000000 + 0x48))
                           for p in entities if p >= 0x80000000]

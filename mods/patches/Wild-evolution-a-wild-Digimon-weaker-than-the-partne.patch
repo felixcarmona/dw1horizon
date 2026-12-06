@@ -10,10 +10,10 @@ Subject: [PATCH] Wild evolution: a wild Digimon weaker than the partner can
 ---
  include/dw/mod_rules.h   |  20 ++
  src/btl/battle_hud.c     |  20 ++
- src/btl/battle_main.c    | 560 +++++++++++++++++++++++++++++++++++++++
+ src/btl/battle_main.c    | 575 +++++++++++++++++++++++++++++++++++++++
  src/main/battle_ui.c     |   5 +-
  text/btl/battle_hud.yaml |   9 +
- 5 files changed, 613 insertions(+), 1 deletion(-)
+ 5 files changed, 628 insertions(+), 1 deletion(-)
 
 diff --git a/include/dw/mod_rules.h b/include/dw/mod_rules.h
 index 9e5f82c8..7bc05a7b 100644
@@ -78,7 +78,7 @@ index 1578a11d..fd138b96 100644
  {
  	strcat(BTL_END_BOX_TEXTBUFFER, BTL_STR_YELLOW);
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
-index 10dc0b27..5eb73c15 100644
+index 10dc0b27..d17e9b4e 100644
 --- a/src/btl/battle_main.c
 +++ b/src/btl/battle_main.c
 @@ -33,6 +33,9 @@ static int32_t BTL_FLOOR_PCT __attribute__((section(".bss.hard_zero")));
@@ -107,7 +107,7 @@ index 10dc0b27..5eb73c15 100644
  
  	BTL_COMMAND_MENU_ACTIVE = 0;
  	while (BTL_isCommandMenuClosed() == 0) {
-@@ -2626,6 +2631,556 @@ void BTL_endQuickStartText(void);
+@@ -2626,6 +2631,571 @@ void BTL_endQuickStartText(void);
   * the section keeps this small array out of .sdata, which the linker places in the main executable */
  int16_t BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_SIZE] __attribute__((section(".data.BTL_CHALLENGE_FIGHT"))) = { -1, -1, -1, -1 };
  
@@ -121,9 +121,10 @@ index 10dc0b27..5eb73c15 100644
 + * The first time an eligible enemy's HP falls to roll.hpPercent, one roll: chance (chanceFar for an enemy farStages or
 + * more stages below the partner) is an evolution, the rest nothing; at most one evolution a battle. An evolution
 + * waits for a calm tick (weCalm) and for room (weReady: the target's row, its techniques, the model, its texture and
-+ * its effects fit); then everyone stands still as for a finisher for WE_TICKS: the enemy glows (aura and rings), a
-+ * white flash covers the screen, and under the white (WE_PEAK) it changes species one stage up (BTL_WILD_EVOLVE, never past the partner's stage): the new
-+ * model loads beside the old one, which stays loaded, and BTL_deinitializeCombat puts the old species, model and
++ * its effects fit), and they load (weLoad: the new model beside the old one, which stays loaded); then everyone stands
++ * still as for a finisher for WE_TICKS: the enemy glows (aura and rings), a white flash covers the screen, and under
++ * the white (WE_PEAK) it changes species one stage up (BTL_WILD_EVOLVE, never past the partner's stage), with
++ * nothing left to read; BTL_deinitializeCombat puts the old species, model and
 + * stats back however the battle ends (BTL_wildRevert), leaving the heap as it was. With no row or no room, nothing. */
 +int16_t BTL_WILD_EVOLUTION[BTL_WE_SIZE] __attribute__((section(".data.BTL_WILD_EVOLUTION"))) = { [0 ... BTL_WE_SIZE - 1] = -1 };
 +
@@ -166,6 +167,10 @@ index 10dc0b27..5eb73c15 100644
 +	long *animPtr;
 +	BaseStats base; /* its stats in the fight before */
 +	StatsGains init; /* and its field stats (INITIAL_COMBAT_STATS) */
++	int8_t loaded; /* the target's model is loaded (weLoad), for BTL_wildRevert to give back */
++	uint8_t moves[4]; /* the target's techniques, */
++	uint8_t weights[4]; /* their weights */
++	int16_t effects[5]; /* and their effect slots, loaded with the model */
 +} BTL_WE __attribute__((section(".data.BTL_WE"))) = { 0 };
 +
 +static DigimonEntity *weEnemy(int32_t i)
@@ -407,28 +412,45 @@ index 10dc0b27..5eb73c15 100644
 +	return weProbe(t, n) ? n : -1;
 +}
 +
-+/* enemy i becomes species t (1) or nothing changes (0) */
-+static int32_t weEvolve(int32_t i, int32_t t)
++/* species t's model, texture and effects load (1), when the freeze starts, so that under the white only the change
++ * is left; no room: nothing loads and nothing happens (0) */
++static int32_t weLoad(int32_t t)
++{
++	int32_t k, n;
++	int16_t list[5];
++	int8_t state;
++
++	if ((n = weReady(t, BTL_WE.moves, BTL_WE.weights, list)) < 0) return 0;
++	BTL_WE.freep = _freep;
++	if (loadMMD(t, 0) == NULL) {
++		unloadModel(t, 0); /* a failed load leaves its slot counted */
++		return 0;
++	}
++	BTL_WE.loaded = 1; /* loadMMD counted a use of t's model (a new one or shared): BTL_wildRevert gives it back */
++	BTL_WE.to = t;
++	/* the techniques' effects, loaded after the ones the fight has (BTL_deinitializeCombat unloads them all) */
++	for (k = 0; k < 5; k++) BTL_WE.effects[k] = -1;
++	state = 0;
++	if (n > 0) {
++		BTL_loadMoveEFE(list, BTL_WE.effects, &state);
++		while (state > 0) tickFileReadQueue(0);
++	}
++	return 1;
++}
++
++/* under the white: enemy i becomes species t, loaded by weLoad */
++static void weEvolve(int32_t i, int32_t t)
 +{
 +	DigimonEntity *d = weEnemy(i);
 +	Entity *e = &d->entity;
 +	FighterData *f = &COMBAT_DATA_PTR->fighter[i];
 +	StatsGains *init = &INITIAL_COMBAT_STATS[i];
 +	int32_t id = COMBAT_DATA_PTR->player.entityIds[i], k, n, pct, v, lim;
-+	int16_t effects[5], list[5], *field, *to;
-+	int8_t state;
-+	uint8_t moves[4], weights[4];
++	int16_t *field, *to;
 +	PositionData *pos = e->posData;
 +	Stats s;
 +
-+	if ((n = weReady(t, moves, weights, list)) < 0) return 0;
-+
-+	BTL_WE.freep = _freep;
-+	if (loadMMD(t, 0) == NULL) {
-+		unloadModel(t, 0); /* a failed load leaves its slot counted */
-+		return 0;
-+	}
-+	BTL_WE.who = i; /* loadMMD counted a use of t's model (a new one or shared): BTL_wildRevert gives it back */
++	BTL_WE.who = i;
 +	BTL_WE.from = e->type;
 +	BTL_WE.to = t;
 +	BTL_WE.posData = pos;
@@ -492,27 +514,21 @@ index 10dc0b27..5eb73c15 100644
 +	d->stats.current.unk1 = -1;
 +	d->stats.current.efeSubEffect = -1;
 +
-+	/* the techniques and their effects, loaded after the ones the fight has (BTL_deinitializeCombat unloads them all) */
-+	for (k = 0; k < 5; k++) effects[k] = -1;
-+	state = 0;
-+	if (n > 0) {
-+		BTL_loadMoveEFE(list, effects, &state);
-+		while (state > 0) tickFileReadQueue(0);
-+	}
++	/* the techniques, with the effects weLoad loaded */
 +	for (n = k = 0; k < 4; k++) {
-+		d->stats.base.movesPrio[k] = weights[k];
-+		d->stats.base.moves[k] = moves[k];
++		d->stats.base.movesPrio[k] = BTL_WE.weights[k];
++		d->stats.base.moves[k] = BTL_WE.moves[k];
 +		f->effectSlot[k] = -1;
-+		if (moves[k] == 0xff) continue;
-+		f->effectSlot[k] = effects[n++];
++		if (BTL_WE.moves[k] == 0xff) continue;
++		f->effectSlot[k] = BTL_WE.effects[n++];
 +		if (f->effectSlot[k] < 0) d->stats.base.moves[k] = 0xff; /* not loaded: never used */
 +	}
 +	startBattleIdleAnimation(d, &d->stats, f->flags);
-+	return 1;
 +}
 +
 +/* BTL_deinitializeCombat, however the battle ended: the evolved enemy is its own species again, where it stands now,
-+ * with its own model, stats and techniques; the evolution's blocks go back and malloc3's free pointer with them */
++ * with its own model, stats and techniques; the evolution's blocks go back and malloc3's free pointer with them (a
++ * battle that ended in the glow, before the change, only gives the loaded model back) */
 +void BTL_wildRevert(void)
 +{
 +	int32_t i = BTL_WE.who, id, k, a;
@@ -520,27 +536,28 @@ index 10dc0b27..5eb73c15 100644
 +	Entity *e;
 +	PositionData *pos;
 +	MomentumData *mom;
-+	int32_t t;
 +	uint8_t keep;
 +	WeBlock *b;
 +
-+	if (i <= 0) return;
++	if (!BTL_WE.loaded) return;
++	BTL_WE.loaded = 0;
 +	BTL_WE.who = 0;
-+	id = COMBAT_DATA_PTR->player.entityIds[i];
-+	d = (DigimonEntity *)ENTITY_TABLE[id];
-+	e = &d->entity;
-+	t = BTL_WE.to;
-+	pos = e->posData;
-+	mom = e->anim.momentum;
-+	BTL_WE.posData->location = pos->location;
-+	BTL_WE.posData->rotation = pos->rotation;
-+	e->type = BTL_WE.from;
-+	e->posData = BTL_WE.posData;
-+	e->anim.momentum = BTL_WE.momentum;
-+	e->animPtr = BTL_WE.animPtr;
-+	free3(mom);
-+	free3(pos);
-+	unloadModel(t, 0);
++	if (i > 0) {
++		id = COMBAT_DATA_PTR->player.entityIds[i];
++		d = (DigimonEntity *)ENTITY_TABLE[id];
++		e = &d->entity;
++		pos = e->posData;
++		mom = e->anim.momentum;
++		BTL_WE.posData->location = pos->location;
++		BTL_WE.posData->rotation = pos->rotation;
++		e->type = BTL_WE.from;
++		e->posData = BTL_WE.posData;
++		e->anim.momentum = BTL_WE.momentum;
++		e->animPtr = BTL_WE.animPtr;
++		free3(mom);
++		free3(pos);
++	}
++	unloadModel(BTL_WE.to, 0);
 +	for (b = _freep->next, k = 0; k < 256; b = b->next, k++) { /* the free pointer, if its block is still one */
 +		if (b == BTL_WE.freep) {
 +			_freep = b;
@@ -548,6 +565,7 @@ index 10dc0b27..5eb73c15 100644
 +		}
 +		if (b == _freep) break;
 +	}
++	if (i <= 0) return;
 +	setupEntityMatrix(id);
 +	modSmoothForget(id);
 +	a = e->anim.animId;
@@ -586,7 +604,7 @@ index 10dc0b27..5eb73c15 100644
 +{
 +	int32_t i;
 +
-+	BTL_WE.active = BTL_WE.evolved = BTL_WE.flash = BTL_WE.who = 0;
++	BTL_WE.active = BTL_WE.evolved = BTL_WE.flash = BTL_WE.who = BTL_WE.loaded = 0;
 +	BTL_WE.aura = -1;
 +	BTL_WE.target = -1;
 +	for (i = 0; i < 4; i++) BTL_WE.enemy[i] = 0;
@@ -599,8 +617,6 @@ index 10dc0b27..5eb73c15 100644
 +static void weTick(void)
 +{
 +	int32_t i, t;
-+	uint8_t moves[4], weights[4];
-+	int16_t list[5];
 +
 +	if (!BTL_WE.on) return;
 +	if (BTL_WE.active) {
@@ -610,11 +626,10 @@ index 10dc0b27..5eb73c15 100644
 +			BTL_WE.flash = 1;
 +		} else if (BTL_WE.timer == WE_PEAK) {
 +			weAuraOff();
-+			if (weEvolve(i, BTL_WE.target)) { /* the room was there a moment ago; if it is not now, only the glow */
-+				BTL_WE.enemy[i] |= WE_EVOLVED;
-+				playSound(8, 11);
-+			}
-+			if (BTL_WE.flash && FADE_MODE == 1) fadeFromWhite(10);
++			weEvolve(i, BTL_WE.target);
++			BTL_WE.enemy[i] |= WE_EVOLVED;
++			playSound(8, 11);
++			if (BTL_WE.flash && FADE_MODE == 1) fadeFromWhite(8);
 +			BTL_WE.flash = 0;
 +		}
 +		if (BTL_WE.timer <= 0) weRelease();
@@ -631,7 +646,7 @@ index 10dc0b27..5eb73c15 100644
 +	for (i = 1; i <= ENEMY_COUNT; i++) {
 +		if (!(BTL_WE.enemy[i] & WE_PENDING) || !weCalm(i)) continue;
 +		t = weTarget(i);
-+		if (t < 0 || weReady(t, moves, weights, list) < 0) { /* no room for it in this fight: nothing */
++		if (t < 0 || !weLoad(t)) { /* no room for it in this fight: nothing */
 +			BTL_WE.enemy[i] &= ~WE_PENDING;
 +			continue;
 +		}
@@ -664,7 +679,7 @@ index 10dc0b27..5eb73c15 100644
  /* MOD (resident challenges, mod_rules.h): a battle the script armed as a challenge. Every foe of the row's species
   * takes, for each stat, the larger of its own (the story gives the challenger its species sheet's) and the partner's
   * times (100 + percent) / 100, at most 9999; the bag empties if the rule says so; with the no-late-step rule NORMAL's
-@@ -2638,9 +3193,11 @@ static int32_t modChallengeBattle(void)
+@@ -2638,9 +3208,11 @@ static int32_t modChallengeBattle(void)
  	int16_t *own, *partner;
  
  	MOD_CHALLENGE_NO_BAG = 0;
@@ -676,7 +691,7 @@ index 10dc0b27..5eb73c15 100644
  	writePStat(BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_ARMED], 0);
  	if (MOD_CHALLENGE[MOD_CHALLENGE_VAR + 2 * (k - 1)] < 0) return 0x10000;
  	k = readPStat(MOD_CHALLENGE[MOD_CHALLENGE_VAR + 2 * (k - 1)]);
-@@ -2700,6 +3257,7 @@ int32_t BTL_battleMain(void)
+@@ -2700,6 +3272,7 @@ int32_t BTL_battleMain(void)
  		COMBAT_DATA_PTR->player.entityIds[1] = enemies[1];
  	}
  	BTL_initializeCombat();
@@ -684,7 +699,7 @@ index 10dc0b27..5eb73c15 100644
  	BTL_handleBattleIntro();
  	BTL_onlineBegin();
  	for (;;) {
-@@ -2730,6 +3288,7 @@ int32_t BTL_battleMain(void)
+@@ -2730,6 +3303,7 @@ int32_t BTL_battleMain(void)
  			}
  		}
  		if (BTL_OL.active && !BTL_onlineWaitTick()) break; /* MOD (online battles): this tick's pads */
@@ -692,7 +707,7 @@ index 10dc0b27..5eb73c15 100644
  		BTL_tickPartnerAI();
  		BTL_tickEnemyAI();
  		BTL_tickFighterStates();
-@@ -2745,6 +3304,7 @@ int32_t BTL_battleMain(void)
+@@ -2745,6 +3319,7 @@ int32_t BTL_battleMain(void)
  		BATTLE_FRAME_COUNT++;
  	}
  	BTL_onlineEnd();
