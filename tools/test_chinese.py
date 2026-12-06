@@ -192,6 +192,41 @@ class ChineseContainerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             container.rebuild(recipe, damaged)
 
+    def test_patcher_variant_table_agrees_with_the_registry(self):
+        from tools.patcher import chinese_container as container
+        self.assertEqual([row[0] for row in container.VARIANTS], list(zh.VARIANTS))
+        for language, key, virtual, name in container.VARIANTS:
+            v = zh.variant(language)
+            self.assertEqual((key, virtual, name), (v['plan'], v['virtual'], v['container']))
+
+    def test_both_chinese_containers_get_their_own_components_and_metadata(self):
+        from tools.patcher import chinese_container as container
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'lang').mkdir()
+            plan = dict(LANG_OVL=['es:BTL_REL.BIN:LE1.BIN'], authored=['SLUS_010.32'])
+            built = {}
+            for language, key, virtual, _ in container.VARIANTS:
+                name = 'lang/' + virtual[1:-1] + '.SCN'
+                (root / name).write_bytes(b'text of ' + language.encode())
+                plan[key + '_RESOURCES'] = [dict(name='DG.SCN', story=0, signs=False, source=name)]
+                plan[key + '_OVL'] = ['BTL_REL.BIN:L' + {'zh-hans': 'Z', 'zh-hant': 'T'}[language] + '9.BIN']
+                data = resources.build(b'runtime ' + language.encode(), self.font, self.patch,
+                                       [dict(name='DG.SCN', story=0, data=(root / name).read_bytes())])
+                recipe, parts = container.components(data, plan, root, language)
+                self.assertTrue(all(key.startswith(virtual) or key.startswith('SCN/') for key in parts), language)
+                self.assertEqual(container.rebuild(recipe, parts), data)
+                built[language] = (recipe, data)
+            self.assertEqual(container.present(plan), ['zh-hans', 'zh-hant'])
+            self.assertEqual(container.present(dict(CHINESE_HANT_RESOURCES=[1])), ['zh-hant'])
+            meta = container.metadata(plan)
+            self.assertEqual(meta['LANG_OVL'], ['es:BTL_REL.BIN:LE1.BIN', 'zh-hans:BTL_REL.BIN:LZ9.BIN',
+                                                'zh-hant:BTL_REL.BIN:LT9.BIN'])
+            for virtual in ('@zh/', '@zt/'):
+                self.assertTrue({virtual + 'module', virtual + 'writes'} <= set(meta['authored']))
+            self.assertTrue({'SCN/LZ9.BIN', 'SCN/LT9.BIN'} <= set(meta['authored']))
+            self.assertNotEqual(built['zh-hans'][1], built['zh-hant'][1])
+
     def test_component_replay_rebuilds_regional_geometry_and_rejects_alias_changes(self):
         from tools.patcher import chinese_container as container
         with tempfile.TemporaryDirectory() as tmp:
