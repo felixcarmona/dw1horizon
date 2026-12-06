@@ -12,7 +12,7 @@ import { store, revive } from './remember.js';
 
 // The links (the hero's Discord and GitHub buttons, the privacy note's code link): change them here.
 const LINKS = {
-  discord: 'https://discord.gg/SkVDPjYwS',
+  discord: 'https://discord.gg/rymEN2MHsj',
   github: document.querySelector('meta[name="source-repository"]')?.content || '',
 };
 

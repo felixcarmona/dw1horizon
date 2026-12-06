@@ -116,6 +116,7 @@ jobs:
           export PUPPETEER_MODULE="file://$RUNNER_TEMP/pages-browser/node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer-core.js"
           export CHROMIUM="$(command -v google-chrome)"
           node web/test/i18n.mjs
+          node web/test/links.mjs
           node web/test/changelog.mjs
           node web/test/changelog-browser.mjs build/pages-site
           WIKI_PDF_SITE=build/pages-site python3 -m unittest discover -s tools/wiki -p 'test_*.py'
