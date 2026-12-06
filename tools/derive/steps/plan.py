@@ -62,8 +62,15 @@ class Plan:
         """the Spanish copy of the disc file NAME (DIR/LEnnn.EXT; a root file's in SCN/: the root directory is full, and
         the BIOS finds SYSTEM.CNF in its first sector only) -> its name"""
         from tools.languages import PREFIXES
-        c = f'{PREFIXES[lang]}{self.ln:03d}.{name.rsplit(".", 1)[1]}'
-        self.ln += 1
+        # Traditional Chinese counts its own copies (LT000...): they live only in LANGZT.BIN, and taking numbers from
+        # the shared count would renumber every later copy on the disc (and their names' FNV hashes can then collide)
+        if lang == 'zh-hant':
+            self.lt = getattr(self, 'lt', 0)
+            c = f'{PREFIXES[lang]}{self.lt:03d}.{name.rsplit(".", 1)[1]}'
+            self.lt += 1
+        else:
+            c = f'{PREFIXES[lang]}{self.ln:03d}.{name.rsplit(".", 1)[1]}'
+            self.ln += 1
         dst = self.ctx.path('lang', c)
         if data is not None:
             with open(dst, 'wb') as f:
