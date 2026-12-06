@@ -22,8 +22,8 @@
     "name": "INSE",
     "bones": 22,
     "file": "build/models/INSE-partner.MMD",
-    "radius": 146,
-    "height": 366,
+    "radius": 170,
+    "height": 427,
     "slot_aliases": [[56, 52], [57, 51], [58, 53], [59, 46], [60, 54], [61, 54]]
   },
   "voice": 58,
@@ -66,5 +66,5 @@
     },
     "gains": {"hp": 5500, "mp": 4500, "offense": 650, "defense": 550, "speed": 350, "brains": 400}
   },
-  "_npc_size_review": "Meteormon shrunk to 0.915 (1.2 times the tamer's idle height, engine scale 1.5 included) in tools/derive/steps/models.py SIZES; the field NPC shares the partner model and record, so its posed size, height and radius follow the same factor."
+  "_npc_size_review": "Council-reviewed size (2026-12): 1.4 times the tamer in game (the engine draws Meteormon at 150 %), stone browner; height and radius follow the sizes.json row."
 }

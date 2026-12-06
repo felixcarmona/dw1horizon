@@ -23,9 +23,14 @@ Every command runs from the repository root. `BUILD` is a finished build folder 
 | `width` | `{bone: k}` or `{bone: [kx, ky, kz]}`: that bone's own piece only, in its own axes. |
 | `after_cleanup` | `true` bakes the row after the mesh cleanup instead of before it (see the traps). |
 
-The other fields (`squash`, `move`, `joints`, `reshape`, `paint`, `pose`, `floor`, `ground`, `variants`) are
+The other fields (`squash`, `move`, `joints`, `reshape`, `paint`, `palette`, `pose`, `floor`, `ground`, `variants`) are
 described in `tools/models/species_size.py`, which bakes the row during the build, after the species' field
 overlay. Its tests: `python3 -m unittest tools.test_species_size`.
+
+A disc species (ids 0..179), a record original or an NPC twin that reads a disc model can have a row too: the
+species step bakes it into its own model file. Its record height and radius are not patched from the row: set them
+in its `content/species` file (and give a twin or a species that also stands in the world as an NPC an
+`_npc_size_review` line, which `tools/npc_originals.py` checks).
 
 Bone numbers come from the bone picture below. Do not guess them from another species.
 

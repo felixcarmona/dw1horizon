@@ -3,7 +3,8 @@
 content/models/imports/sizes.json names, per imported species, an optional
 `bones` map (bone -> factor), a `width` map (bone -> factor on that bone's own mesh, x only or [kx, ky, kz]), a `squash` list (part of a bone's mesh shortened or lengthened along one axis), a `move` list (single vertices of a bone's mesh moved), a `joints` list (the offsets of child bones moved
 along with a squash, in every animation, so they stay attached), a `reshape` list (part of a bone's own mesh scaled,
-turned and moved), a `paint` list (parts of the mesh drawn with recoloured copies of their palette rows), a `pose` list
+turned and moved), a `paint` list (parts of the mesh drawn with recoloured copies of their palette rows), a `palette`
+list (colours of the species' own palette recoloured in place, see palette()), a `pose` list
 (bone rotations set at the start of a clip or added all through it, its motion kept), a `floor` list (clips lifted so
 their lowest point stands on the floor), the `ground` bones (those whose lowest point stays on the ground; all by
 default) and a uniform `factor`. A bone factor scales the
@@ -455,8 +456,50 @@ def paint(data, texture, skeleton, parts):
     return model.build(), tim.to_bytes(), dict(rows=rows)
 
 
-def apply(data, skeleton, sid, row):
-    """(model, proof): the bone proportions and uniform factor of manifest row `row` baked into model `data`."""
+def _palette_match(c, when):
+    r, g, b, _ = mmd.c15_to_rgba(c)
+    hi, lo = max(r, g, b), min(r, g, b)
+    return (hi <= when.get('value_max', 255) and hi - lo <= when.get('spread_max', 255)
+            and lo < when.get('min_below', 256))
+
+
+def palette(texture, parts):
+    """(texture, changed colour count): the species' own palette recoloured in place, part after part: in palette rows
+    `rows` (default all but `skip_rows`), the colours `entries` (default all) that match `when` (`value_max`: brightest
+    channel at most; `spread_max`: brightest minus darkest channel at most; `min_below`: darkest channel under; 0-255)
+    take `scale` ([r, g, b] multipliers) and `add` ([r, g, b]), from their own channels or, with `grey`, all three from
+    the red one; `set` (colour number -> rgb) replaces colours outright. Transparent colours (0) and the
+    semi-transparency bit stay. The faces keep their rows, so every part of the model drawn with a row changes."""
+    tim = mmd.Tim4(texture)
+    changed = 0
+    for part in parts:
+        rows = part.get('rows', [r for r in range(tim.ch) if r not in part.get('skip_rows', [])])
+        when = part.get('when', {})
+        scale, add = part.get('scale', (1, 1, 1)), part.get('add', (0, 0, 0))
+        for r in rows:
+            pal = tim.pal[int(r)]
+            for i in part.get('entries', range(16)):
+                c = pal[int(i)]
+                if c == 0:
+                    continue
+                if str(i) in part.get('set', {}):
+                    rgb = part['set'][str(i)]
+                elif ('scale' in part or 'add' in part) and _palette_match(c, when):
+                    src = mmd.c15_to_rgba(c)[:3]
+                    if part.get('grey'):
+                        src = (src[0],) * 3
+                    rgb = [v * k + a for v, k, a in zip(src, scale, add)]
+                else:
+                    continue
+                rgb = [max(0, min(255, int(v))) for v in rgb]
+                pal[int(i)] = (mmd.rgba_to_c15(*rgb) & 0x7fff | (c & 0x8000)) or 0x8000
+                changed += 1
+    return tim.to_bytes(), changed
+
+
+def apply(data, skeleton, sid, row, pace=True):
+    """(model, proof): the bone proportions and uniform factor of manifest row `row` baked into model `data`. With
+    `pace` false a uniform factor scales the clips without retiming the field cycles (a model that must keep its size)."""
     nb = len(skeleton)
     mmd.exe().add_type(int(sid), skeleton)
     before = sizes_tools.extent(sizes_tools.posed_points(mmd.MMD.parse(data, nb), skeleton))
@@ -477,8 +520,10 @@ def apply(data, skeleton, sid, row):
     if row.get('reshape'):
         data, reshaped = reshape(data, skeleton, row['reshape'])
     factor = float(row['factor'])
-    paced = True
-    if factor != 1.0:
+    paced = pace
+    if factor != 1.0 and not pace:
+        data = resize_tools.resize(data, nb, factor)
+    elif factor != 1.0:
         try:
             data = resize_tools.resize_with_pace(data, skeleton, int(sid), factor)
         except ValueError as why:

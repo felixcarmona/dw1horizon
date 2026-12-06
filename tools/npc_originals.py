@@ -14,7 +14,7 @@ import struct
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'tools'))
+sys.path[:0] = [str(ROOT / 'tools'), str(ROOT)]
 import dwmap
 import isolist
 import mmd
@@ -31,18 +31,25 @@ def reviewed_radius(species, original, actual):
             actual == species['model']['radius'] and 0 < actual <= original)
 
 
-def reviewed_size(species, original, para, oldsize, newsize):
-    """A reviewed, authored uniform resize of a shared partner/NPC model (`_npc_size_review`): the record's height and
-    radius are the authored ones, both shrink by one factor, and the posed size follows it within 2%."""
+def reviewed_size(species, original, para, oldsize, newsize, row=None):
+    """A reviewed, authored resize of a shared partner/NPC model (`_npc_size_review`): the record's height and radius
+    are the authored ones. A uniform resize (no size row, or a row with a uniform `factor` only): both follow one factor
+    and the posed size follows it within 2%. A size row with proportions (content/models/imports/sizes.json `bones`,
+    `width`, ...): the radius follows the row's `factor` within 2% and the posed height the record's height within 2%."""
     review = species.get('_npc_size_review')
     if not (isinstance(review, str) and review.strip()):
         return False
     model = species['model']
     if (para['height'], para['radius']) != (model['height'], model['radius']):
         return False
-    if not 0 < para['height'] <= original['height']:
+    if not 0 < para['height'] < 2 * original['height']:
         return False
     factor = para['height'] / original['height']
+    proportions = row is not None and set(row) - {'name', 'target', 'factor', 'floor', 'palette'}
+    if proportions:
+        if abs(para['radius'] - original['radius'] * row['factor']) > max(1, original['radius'] * row['factor'] * .02):
+            return False
+        return abs(newsize[1] - oldsize[1] * factor) <= abs(oldsize[1] * factor) * .02
     if abs(para['radius'] - original['radius'] * factor) > 1:
         return False
     return all(abs(b - a * factor) <= max(abs(a * factor) * .02, .001) for a, b in zip(oldsize, newsize))
@@ -113,6 +120,8 @@ def check(out):
     for f in (out / 'story' / 'dis').glob('*.txt'):
         types.update(int(x) for x in re.findall(r'\bSET_DIGIMON(?:16)?\s+(\d+)', f.read_text()))
     originals = S.originals()
+    from tools.models import species_size
+    sizes = species_size.rows()
     failed = []
     checked = 0
     for t in sorted(types & set(range(180))):
@@ -139,7 +148,7 @@ def check(out):
         oldsize = tuple(x * original_scale for x in oldsize)
         newsize = tuple(x * actual_scale for x in newsize)
         reasons = []
-        resized = reviewed_size(authored[actual_type], original['para'], para, oldsize, newsize)
+        resized = reviewed_size(authored[actual_type], original['para'], para, oldsize, newsize, sizes.get(str(actual_type)))
         if resized:
             print(f'reviewed size {t}: {authored[actual_type]["_npc_size_review"]}')
         elif any(abs(b-a) > max(abs(a)*.01, .001) for a, b in zip(oldsize, newsize)):

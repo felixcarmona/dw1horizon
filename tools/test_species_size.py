@@ -67,8 +67,8 @@ class SpeciesSize(unittest.TestCase):
     def test_manifest_rows_are_complete(self):
         rows = species_size.rows()
         for sid, row in rows.items():
-            self.assertGreaterEqual(int(sid), 180)
-            self.assertTrue(0.3 < row['factor'] < 2.0, sid)
+            self.assertTrue(0 <= int(sid) < 512, sid)
+            self.assertTrue(0.3 < row['factor'] < 2.5, sid)
             self.assertIn('target', row)
             for bone, k in row.get('bones', {}).items():
                 self.assertTrue(int(bone) > 0 and 0.5 < k < 2.0, sid)
@@ -96,6 +96,23 @@ class SpeciesSize(unittest.TestCase):
                 self.assertTrue(entry['slots'], sid)
             for entry in row.get('floor', []):
                 self.assertIn(entry.get('at', 'deepest'), ('start', 'deepest', 'highest'), sid)
+            for part in row.get('palette', []):
+                self.assertTrue(part.get('set') or 'scale' in part or 'add' in part, sid)
+                self.assertTrue(all(0 <= int(i) < 16 for i in list(part.get('entries', [])) + list(part.get('set', {}))), sid)
+
+    def test_palette_recolours_matching_entries_only(self):
+        tim = species_size.mmd.Tim4.__new__(species_size.mmd.Tim4)
+        c15 = species_size.mmd.rgba_to_c15
+        grey, white, red = c15(0x40, 0x40, 0x40), c15(0xf8, 0xf8, 0xf8), c15(0xc0, 0x20, 0x20)
+        tim.ch, tim.pal = 2, [[0, grey, white, red] + [0] * 12, [grey] * 16]
+        tim.to_bytes = lambda: [list(r) for r in tim.pal]
+        with mock.patch.object(species_size.mmd, 'Tim4', return_value=tim):
+            pal, changed = species_size.palette(b'', [{'rows': [0], 'when': {'spread_max': 8, 'value_max': 0x84}, 'scale': [0.5, 0.5, 0.5]},
+                                                     {'rows': [1], 'entries': [3], 'set': {'3': [0, 0, 0xff]}}])
+        self.assertEqual(changed, 2)
+        self.assertEqual(pal[0][:4], [0, c15(0x20, 0x20, 0x20), white, red])
+        self.assertEqual(species_size.mmd.c15_to_rgba(pal[1][3])[:3], species_size.mmd.c15_to_rgba(c15(0, 0, 0xff))[:3])
+        self.assertEqual(pal[1][2], grey)
 
     def test_move_shifts_single_vertices_of_one_bone(self):
         tmd = SimpleNamespace(objects=[SimpleNamespace(vert_start=0, nvert=1), SimpleNamespace(vert_start=1, nvert=3)],

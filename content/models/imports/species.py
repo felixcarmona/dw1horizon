@@ -292,6 +292,12 @@ def _resize(out, t, s, model, size):
         texture_path = generated / f'{t}-size.TIM'
         texture_path.write_bytes(texture)
         s['texture'] = dict(s['texture'], file=str(texture_path))
+    if size.get('palette'):
+        # recoloured palette entries, in place in the species' own texture
+        texture, proof['palette'] = species_size.palette(Path(s['texture']['file']).read_bytes(), size['palette'])
+        texture_path = generated / f'{t}-size.TIM'
+        texture_path.write_bytes(texture)
+        s['texture'] = dict(s['texture'], file=str(texture_path))
     model_path = generated / f'{t}-size.MMD'
     model_path.write_bytes(model)
     (generated / f'{t}-size-report.json').write_text(json.dumps(proof, indent=2) + '\n')
