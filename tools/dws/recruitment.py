@@ -87,9 +87,9 @@ def species_name(ident, language):
     """Use the same authored species terms as the Chinese runtime name pool."""
     from . import backend as BE
     name = BE.DIGI_DATA[ident]['name']
-    if language != 'zh-hans' or not name:
+    if language not in ('zh-hans', 'zh-hant') or not name:
         return name
-    glossary = json.loads((ROOT / 'text/zh-hans/glossary.json').read_text())
+    glossary = json.loads((ROOT / 'text' / language / 'glossary.json').read_text())
     terms = {k: v['zh'] for k, v in glossary['species'].items()}
     terms.update(glossary.get('provisional', {}))
     term = terms.get(name, glossary.get('terms', {}).get(name))

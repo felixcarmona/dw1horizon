@@ -1,10 +1,11 @@
 # Game languages
 
 The runtime language selector supports English, Spanish, Brazilian Portuguese,
-French, German, Italian, Japanese, Catalan, Simplified Chinese and Indonesian (a draft,
-see below). Chinese requires 8 MB RAM; the other languages support an original 2 MB
-console. The picker shows the languages with their flags in two columns, Chinese with
-its 中文 label; ten entries fill its five rows. Selecting it without
+French, German, Italian, Japanese, Catalan, Simplified Chinese, Indonesian (a draft,
+see below) and Traditional Chinese (Hong Kong). Both Chinese require 8 MB RAM; the other languages support an
+original 2 MB console. The picker shows the languages with their flags in two columns, the Chinese with
+their 简中 and 繁中 labels; eleven entries fill its six rows (a tighter row pitch than the five rows of ten),
+and its flag and title tables sit in the MENU overlay. Selecting a Chinese without
 extra RAM opens a localized error popup and preserves the current language. Text,
 executable strings, signs and
 other translated textures switch together. A first-boot picker shows native names
@@ -20,7 +21,7 @@ when the title opens, including on 2 MB hardware. They consume no resident heap.
 OPTIONS uses the matching word in its current language.
 
 Our English translation is in `text/ours`; the other translations are in
-`text/{es,pt-br,fr,de,it,ja,ca,zh-hans,id}`. `text/<language>.json` supplies common mod text,
+`text/{es,pt-br,fr,de,it,ja,ca,zh-hans,id,zh-hant}`. `text/<language>.json` supplies common mod text,
 and each story mod can provide its own `text/<language>.json`. Text is keyed to
 script locations rather than copied into the story's code. Review records and
 translation process notes are excluded from the published tree.
@@ -28,7 +29,7 @@ translation process notes are excluded from the published tree.
 ## Building
 
 ```sh
-SPECIES=all SPECIES_PROVIDER=imports TEXT=ours LANGS=en,es,pt-br,fr,de,it,ja,ca,zh-hans,id \
+SPECIES=all SPECIES_PROVIDER=imports TEXT=ours LANGS=en,es,pt-br,fr,de,it,ja,ca,zh-hans,id,zh-hant \
   LANG_BASE=en DERIVE_JOBS=1 W=$PWD/build/decomp-int NAME=everything \
   DW_HEAP_MAP=/nonexistent story/mods/what-the-island-forgot/build.sh
 ```
@@ -45,7 +46,7 @@ build if two languages' copies of an overlay differ in code rather than only in 
 
 The builder compiles each language with a common address layout and makes
 `LANGEN.BIN`, `LANGES.BIN`, `LANGPT.BIN`, `LANGFR.BIN`, `LANGDE.BIN`, `LANGIT.BIN`,
-`LANGJA.BIN`, `LANGCA.BIN`, `LANGZH.BIN` and `LANGID.BIN`. Only selected languages are included. The original
+`LANGJA.BIN`, `LANGCA.BIN`, `LANGZH.BIN`, `LANGID.BIN` and `LANGZT.BIN`. Only selected languages are included. The original
 and extended stories each have font-specific text copies. Japanese wrapping
 breaks between glyphs and preserves references without inserting word spaces.
 
@@ -119,6 +120,15 @@ uses Chinese punctuation rules, and checks explicit custom windows against their
 script dimensions. Packed UI rows are aligned to the existing crop boundaries by
 `tools/localize/executable/chinese_layout.py`. Naming uses the Latin keyboard.
 Chinese selection preserves player names and custom partner nicknames.
+
+## Traditional Chinese
+
+Traditional Chinese is language 10 (`MOD_LANG_ZH_HANT`), appended after Indonesian. It shares the Simplified
+runtime (`MOD_LANG_IS_ZH`, `MOD_LANG_BUILD_ZH`) and reads its own container, `LANGZT.BIN` (copy prefix `LT`; its
+`LANG_FILES` column stays empty like the Simplified one). Its text in `text/zh-hant` is converted from
+`text/zh-hans` (`tools/chinese_convert.py`), its glyphs come from the Hong Kong Fusion Pixel fonts, and the
+picker shows the Hong Kong flag. `tools/chinese.py` `VARIANTS` holds each variant's container, derive plan keys
+(`CHINESE_*`, `CHINESE_HANT_*`) and fonts; the full build makes one container per variant.
 
 The standard nine-language build must retain every 2 MB heap gate. Font and
 container generation uses committed licensed pixels and authored translations;

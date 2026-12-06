@@ -26,9 +26,9 @@ from tools.dev.playtest.qol import ProofEmu
 from tools.dev.playtest.load_camera import card_fixture
 from tools.langpatch import elf_symbols
 
-CODES = ('en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id')  # MOD_LANG order
-TWO_MB = tuple(c for c in CODES if c != 'zh-hans')  # Chinese needs 8 MB: the 2 MB game refuses it
-FILE = {c: f'LANG{c[:2].upper()}.BIN' for c in CODES}
+CODES = ('en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id', 'zh-hant')  # MOD_LANG order
+TWO_MB = tuple(c for c in CODES if c not in ('zh-hans', 'zh-hant'))  # Chinese needs 8 MB: the 2 MB game refuses it
+FILE = dict({c: f'LANG{c[:2].upper()}.BIN' for c in CODES}, **{'zh-hant': 'LANGZT.BIN'})
 
 
 def call(e, name, *args):
