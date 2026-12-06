@@ -294,7 +294,7 @@ for palette selections, technique routing and storage. Run
 `PYTHONPATH=tools python3 -W ignore -m unittest tools.test_native_metalgreymon`.
 
 `saberleomon_graft.py` is an experiment, not yet wired to any species: Garurumon's (22) body, bones and clips in gold with
-SaberLeomon's (258) head (the throat strip under its jaw dressed as the chin, `close_chin`) and a crossed tail tuft, one
+SaberLeomon's (258) head (the throat strip under its jaw dressed as the chin, `close_chin`; its jaw is its own object on Garurumon's jaw bone, so the mouth opens and closes with every clip, Garurumon's own opening carried over unscaled, up to about 76 degrees) and a crossed tail tuft, one
 texture (SaberLeomon's head texels packed into texels Garurumon's kept faces leave free). `saberleomon_graft.py make OUT --build BUILD` writes the model, texture and skeleton and a small
 preview build for `preview.py`; `SABERLEOMON_GRAFT_BUILD=BUILD python3 -m unittest tools.test_saberleomon_graft`.
 
