@@ -12,8 +12,8 @@
   "model": {
     "name": "ETYR",
     "bones": 27,
-    "radius": 230,
-    "height": 400,
+    "radius": 248,
+    "height": 432,
     "slot_aliases": [[50, 47], [51, 48], [52, 49], [53, 47], [54, 48]]
   },
   "voice": 8,
@@ -37,5 +37,6 @@
       "flags": 0
     },
     "gains": {"hp": 0, "mp": 0, "offense": 0, "defense": 0, "speed": 0, "brains": 0, "target": 0}
-  }
+  },
+  "_npc_size_review": "Council-reviewed size (2026-12): 1.35 times the tamer, arms and hands larger; height and radius follow the sizes.json row."
 }

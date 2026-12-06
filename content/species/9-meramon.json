@@ -9,7 +9,7 @@
   "techniques": ["Spit Fire", "Fire Tower", "Magma Bomb", "Prominence Beam", "Heat Laser", "Red Inferno",
                  "Inifinity Burn", "Dynamite Kick (44)", "Counter", "War Cry", "Fireball"],
   "drop": {"item": "Off. Disk", "percent": 20},
-  "model": {"name": "MERA", "bones": 22, "radius": 150, "height": 400},
+  "model": {"name": "MERA", "bones": 22, "radius": 158, "height": 421},
   "voice": 9,
   "battle_music": "normal-battle",
   "boosted_technique": "Magma Bomb",
