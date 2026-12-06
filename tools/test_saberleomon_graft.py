@@ -4,6 +4,7 @@ The packing and the palette are tested on their own. The model test needs the DW
 (its species/258 model is the head's source), named by SABERLEOMON_GRAFT_BUILD; without it, it is skipped:
 
     SABERLEOMON_GRAFT_BUILD=build/NAME python3 -m unittest tools.test_saberleomon_graft"""
+import math
 import os
 from pathlib import Path
 import sys
@@ -137,8 +138,7 @@ class Model(unittest.TestCase):
 
     def test_skeleton(self):
         self.assertEqual([p for _, p in self.skeleton], [p for _, p in self.gs])
-        self.assertEqual(self.skeleton[5][0], -1)
-        for bone in (graft.HEAD_BONE, graft.TAIL_BONE):
+        for bone in (graft.HEAD_BONE, graft.JAW_BONE, graft.TAIL_BONE):
             self.assertGreaterEqual(self.skeleton[bone][0], 0)
         for bone, (obj, _) in enumerate(self.gs):
             if obj >= 0 and bone not in graft.DROP + (graft.BLADE_BONE,):
@@ -156,7 +156,8 @@ class Model(unittest.TestCase):
         def colours(t, d, cells, dx=0, dy=0):
             row = (d['cba'] >> 6) - graft.CLUT_ROW0
             return [t.pal[row][t.idx[(y + dy) * t.w + x + dx]] for x, y in sorted(cells)]
-        head = [p.decode() for p in self.model.tmd.objects[self.skeleton[graft.HEAD_BONE][0]].prims]
+        head = [p.decode() for b in (graft.HEAD_BONE, graft.JAW_BONE)
+                for p in self.model.tmd.objects[self.skeleton[b][0]].prims]
         self.assertEqual(len(head), len(sources))
         for new, old in zip(head, sources):
             if old['uv']:
@@ -213,13 +214,69 @@ class Model(unittest.TestCase):
             if v in chin_uv:
                 self.assertEqual(uv, chin_uv[v])
 
+    def _jaw_world(self, delta):
+        """The jaw object's vertices in world space with Garurumon's jaw bone turned `delta` (1/4096 turn) about its
+        own hinge from its idle pose."""
+        player = mmd.AnimPlayer(self.model.anims.anims[self.model.anims.table[0]], len(self.skeleton), 0)
+        player.tick(stop_at_infinite_loop=True)
+        pose = [list(v) for v in player.pose]
+        pose[0] = [4096, 4096, 4096, 0, 0, 0, 0, 0, 0]
+        pose[graft.JAW_BONE][4] += delta
+        world = {}
+
+        def get(b):
+            if b not in world:
+                v = pose[b]
+                R = mmd.rot_matrix(*v[3:6])
+                L = [[R[i][j] * v[j] / 4096 for j in range(3)] + [v[6 + i]] for i in range(3)] + [[0, 0, 0, 1]]
+                p = self.skeleton[b][1]
+                world[b] = mmd.mat_mul(get(p), L) if p >= 0 else L
+            return world[b]
+        M = get(graft.JAW_BONE)
+        return [graft._to_world(M, v[:3]) for v in self.model.tmd.obj_verts(self.skeleton[graft.JAW_BONE][0])]
+
+    def test_jaw_is_its_own_object_on_garurumons_jaw_bone(self):
+        """The jaw's faces are SaberLeomon's jaw alone (not the head's), on bone 5, a child of the head bone."""
+        self.assertEqual(self.skeleton[graft.JAW_BONE][1], graft.HEAD_BONE)
+        saber_model = mmd.MMD.parse(self.sm, len(self.ss))
+        jaw = self.model.tmd.objects[self.skeleton[graft.JAW_BONE][0]]
+        head = self.model.tmd.objects[self.skeleton[graft.HEAD_BONE][0]]
+        self.assertEqual(len(jaw.prims), len(saber_model.tmd.objects[self.ss[graft.SABER_JAW][0]].prims))
+        self.assertGreater(len(head.prims), len(jaw.prims) // 2)
+        for p in jaw.prims:                                  # no face reaches into the head's vertices
+            self.assertLess(max(p.decode()['verts']), jaw.nvert)
+
+    def test_jaw_opens_with_garurumons_jaw_bone(self):
+        """Closed, the jaw sits where SaberLeomon's own jaw does under the head's placement; opened, it swings
+        about the jaw bone's hinge (every vertex moves, none by more than its distance from the hinge times the
+        turn) while the head does not move."""
+        saber_model = mmd.MMD.parse(self.sm, len(self.ss))
+        gw = graft.idle_worlds(mmd.MMD.parse(self.data, len(self.skeleton)), self.skeleton)
+        sw = graft.idle_worlds(saber_model, self.ss)
+        gj, sj = graft._origin(gw[graft.HEAD_BONE]), graft._origin(sw[graft.SABER_HEAD])
+        want = [[gj[k] + graft.HEAD_SCALE * (p[k] - sj[k]) + graft.HEAD_OFFSET[k] for k in range(3)]
+                for p in _saber_part(saber_model, self.ss, graft.SABER_JAW)[0]]
+        closed = self._jaw_world(0)
+        for a, b in zip(closed, want):
+            for k in range(3):
+                self.assertAlmostEqual(a[k], b[k], delta=2.5)
+        opened = self._jaw_world(400)
+        hinge = graft._origin(gw[graft.JAW_BONE])
+        radian = 400 * 2 * math.pi / 4096
+        moved = 0
+        for a, b in zip(closed, opened):
+            d = math.dist(a, b)
+            moved += d > 1
+            self.assertLessEqual(d, math.dist(a, hinge) * 2 * math.sin(radian / 2) + 3)
+        self.assertGreater(moved, len(closed) // 2)
+
     def test_no_kept_face_reads_where_the_blinks_write(self):
         """Garurumon's clips still copy its eye frames over its (now undrawn) eyes on every blink: no grafted face may
         read there. (A kept body face touches the copied rectangle's last row, as on the disc: the copies are
         Garurumon's own frames, so it reads what it always did.)"""
         written = graft._texture_anim_cells(self.garu, 256, 128)
         self.assertTrue(written)
-        for bone in (graft.HEAD_BONE, graft.TAIL_BONE):
+        for bone in (graft.HEAD_BONE, graft.JAW_BONE, graft.TAIL_BONE):
             for p in self.model.tmd.objects[self.skeleton[bone][0]].prims:
                 d = p.decode()
                 if d['uv']:

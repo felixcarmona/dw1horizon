@@ -44,8 +44,8 @@ for _p in (ROOT, os.path.join(ROOT, 'tools')):
 import mmd  # noqa: E402
 
 GARURUMON, SABERLEOMON = 22, 258
-DROP = (4, 5, 17)                       # Garurumon's head, jaw and tail fork: bones left without mesh
-HEAD_BONE, TAIL_BONE, BLADE_BONE = 4, 17, 2
+DROP = (4, 5, 17)                       # Garurumon's head, jaw and tail fork: their own mesh is left out
+HEAD_BONE, JAW_BONE, TAIL_BONE, BLADE_BONE = 4, 5, 17, 2    # SaberLeomon's head and jaw go on the first two
 SABER_HEAD, SABER_JAW, SABER_TAIL = 3, 4, 14
 HEAD_SCALE, HEAD_OFFSET = 0.975, (0.0, -15.0, 55.0)
 BLADE = dict(stretch=1.7, min_x=60, below=-215, base=(40, -200, -5))
@@ -440,8 +440,12 @@ def build(garu_mmd, garu_skeleton, garu_tim, saber_mmd, saber_skeleton, saber_ti
     gj = _origin(garu_head)
     # garu_head world = gj + R(S*(p - sj) + OFF) with R the head's turn since the idle, so at the idle (R = 1) the
     # point sits at gj + S*(p - sj) + OFF; its local coordinates follow the head bone from there
-    head = [([_to_local(garu_head, [gj[k] + HEAD_SCALE * (p[k] - head_joint[k]) + HEAD_OFFSET[k] for k in range(3)])
-              for p in verts], [_normal_to_local(garu_head, n) for n in norms], prims) for verts, norms, prims in head]
+    # the head follows Garurumon's head bone; the jaw follows its jaw bone (a child of the head, its idle pose is the
+    # closed mouth), so the jaw opens as Garurumon's does, about that bone's own hinge
+    garu_jaw = gw[JAW_BONE]
+    head = [([_to_local(bone, [gj[k] + HEAD_SCALE * (p[k] - head_joint[k]) + HEAD_OFFSET[k] for k in range(3)])
+              for p in verts], [_normal_to_local(bone, n) for n in norms], prims)
+            for bone, (verts, norms, prims) in zip((garu_head, garu_jaw), head)]
 
     # the tuft: tail tip faces wholly more than TUFT['below'] under the tail joint
     tverts, tnorms, tprims = world_part(SABER_TAIL)
@@ -561,10 +565,10 @@ def build(garu_mmd, garu_skeleton, garu_tim, saber_mmd, saber_skeleton, saber_ti
         norms = garu.tmd.obj_norms(o)[:max(used_norms) + 1] if used_norms else []
         add(b, verts, norms, [p.decode() for p in obj.prims], obj.scale)
 
-    # head: Saber's head and jaw in one object on Garurumon's head bone
-    verts, norms, prims = [], [], []
+    # head and jaw: Saber's head on Garurumon's head bone, its jaw on the jaw bone
     for part, (pv, pn, pp) in enumerate(head):
-        vbase, nbase = len(verts), len(norms)
+        verts, norms, prims = [], [], []
+        vbase, nbase = 0, 0
         verts += [tuple(clamp16(c) for c in p) + (0,) for p in pv]
         norms += [nrm(n) for n in pn]
         for i, d in enumerate(pp):
@@ -572,7 +576,7 @@ def build(garu_mmd, garu_skeleton, garu_tim, saber_mmd, saber_skeleton, saber_ti
             d['verts'] = [v + vbase for v in d['verts']]
             d['norms'] = [n + nbase for n in d['norms']]
             prims.append(d)
-    add(HEAD_BONE, verts, norms, prims)
+        add((HEAD_BONE, JAW_BONE)[part], verts, norms, prims)
 
     # tuft: three crossed copies on Garurumon's tail tip
     verts, norms, prims = [], [], []
