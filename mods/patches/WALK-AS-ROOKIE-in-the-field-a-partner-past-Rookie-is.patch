@@ -1,9 +1,9 @@
-From 317e289f61b3804b2ff1445d1b6d3650d978f9b2 Mon Sep 17 00:00:00 2001
+From aa1fbe63e5ed32889c3b4aa1bf09468dde13bb26 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Sun, 6 Dec 2026 10:30:31 +0000
-Subject: [PATCH] WALK AS ROOKIE: in the field a partner past Rookie is drawn
- as the Rookie its line started from; battles, the status page, training,
- shops and evolution show its own form
+Subject: [PATCH 2/3] WALK AS ROOKIE: in the field a partner past Rookie is
+ drawn as the Rookie its line started from; battles, the status page,
+ training, shops and evolution show its own form
 
 ---
  include/dw/entity.h         |  15 +
@@ -1228,7 +1228,7 @@ index 9769b96c..724224f1 100644
  void lookTamerRelook(void)
  {
 diff --git a/src/main/partner.c b/src/main/partner.c
-index 54001269..c0970c4b 100644
+index 7e8f3c80..9e0acc3e 100644
 --- a/src/main/partner.c
 +++ b/src/main/partner.c
 @@ -838,7 +838,7 @@ void partnerTickDying2(void)

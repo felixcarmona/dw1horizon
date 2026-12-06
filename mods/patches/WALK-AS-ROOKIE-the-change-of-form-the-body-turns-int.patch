@@ -1,9 +1,9 @@
-From 50107def479ce6737c2c6db1bc4a719bcdd91e5f Mon Sep 17 00:00:00 2001
+From 37e65b4fba868ddcd51a6116e5909933f00dd75e Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Sun, 6 Dec 2026 15:27:53 +0000
-Subject: [PATCH] WALK AS ROOKIE, the change of form: the body turns into the
- evolution's wire frame under a pillar of light, the new one comes out of it
- with a pop of its size, rings of light and the old body's pieces
+Subject: [PATCH 3/3] WALK AS ROOKIE, the change of form: the body turns into
+ the evolution's wire frame under a pillar of light, the new one comes out of
+ it with a pop of its size, rings of light and the old body's pieces
 
 ---
  include/dw/entity.h |   2 +
