@@ -11,8 +11,11 @@ import { selectedFile } from './engine/storage.js';
 import { store, revive } from './remember.js';
 
 // The links (the hero's Discord and GitHub buttons, the privacy note's code link): change them here.
+// The Discord button asks `discordNow` for the invite in use (the project's server keeps one alive and replaces it by
+// itself, server/discord-invite); `discord` is the permanent invite the button keeps when that server does not answer.
 const LINKS = {
   discord: 'https://discord.gg/rymEN2MHsj',
+  discordNow: 'https://online.dw1horizon.com/discord.json',
   github: document.querySelector('meta[name="source-repository"]')?.content || '',
 };
 
@@ -1353,6 +1356,9 @@ async function start() {
   for (const d of discs.discs) games.set(d.id, { id: d.id, disc: d, el: null, cur: null, pending: null, queue: [], remembered: null });
   buildSlots();
   $('#link-discord').href = LINKS.discord;
+  fetch(LINKS.discordNow, { cache: 'no-store', signal: AbortSignal.timeout(5000) }).then((got) => got.json()).then(({ invite }) => {
+    if (/^https:\/\/discord\.gg\/[A-Za-z0-9-]+$/.test(invite)) $('#link-discord').href = invite;
+  }).catch(() => {});
   $('#link-github').href = LINKS.github;
   $('#link-github').hidden = !LINKS.github;
   $('#audit-link').href = `${LINKS.github}/tree/main/web/js/engine`;   // the code that builds the disc in the browser
