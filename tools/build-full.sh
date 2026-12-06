@@ -124,7 +124,7 @@ except ValueError as e:
 PYLANG
 )
 LANG_ON=0; [ -n "$LANG_LIST" ] && LANG_ON=1
-if [[ " $LANG_LIST " == *" zh-hans "* ]]; then $PY -m tools.chinese audit --layout; fi
+for ZH in zh-hans; do if [[ " $LANG_LIST " == *" $ZH "* ]]; then $PY -m tools.chinese --language "$ZH" audit --layout; fi; done
 if [ "$LANG_ON" = 1 ] && [ "${TEXT:-us}" != ours ]; then echo "LANGS=$LANGS: the English of a two-language disc is ours (TEXT=ours)"; exit 1; fi
 if [ "${REUSE_MODELS:-1}" = 1 ] && [ "$NAME" != full ] && [ ! -d "$M" ] && [ -d "$ROOT/build/full/models" ]; then
   cp -a "$ROOT/build/full/models" "$M"; REUSE_MODELS=1

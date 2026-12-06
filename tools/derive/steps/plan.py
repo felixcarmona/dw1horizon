@@ -33,6 +33,7 @@ import shutil
 from . import balance as BAL
 from . import storycopies as SC
 from . import story as ST
+from tools.chinese import VARIANTS as CHINESE_VARIANTS
 
 NAME = 'plan'
 DESCRIPTION = 'Disc file and language layout'
@@ -48,6 +49,7 @@ class Plan:
         self.ctx, self.files, self.adds, self.ln, self.lang_files, self.lang_ovl = ctx, [], [], 0, [], []
         self.authored = []
         self.chinese_names, self.chinese_resources, self.chinese_overlays = {}, {}, []
+        self.chinese_language = None  # the one Chinese variant on this disc (tools.chinese.VARIANTS)
 
     def file(self, dest, src):
         self.files.append(f'{dest}={src}')
@@ -67,7 +69,8 @@ class Plan:
                 f.write(data)
         else:
             shutil.copyfile(src, dst)
-        if lang == 'zh-hans':
+        if lang in CHINESE_VARIANTS:
+            self.chinese_language = lang
             self.chinese_names[name] = c
             # This source also forms an @zh/ virtual disc key: always POSIX,
             # independently of the host filesystem's separator.
@@ -198,7 +201,7 @@ def make(ctx):
         for lang in s.languages:
             for b in ovls + (['MENU_REL.BIN'] if f.get('overlay_menu') else []):
                 c = P.lang_copy(b, '', data=PLACEHOLDER, lang=lang)
-                if lang == 'zh-hans':
+                if lang in CHINESE_VARIANTS:
                     P.chinese_overlays.append(f'{b}:{c}')
                 else:
                     P.lang_ovl.append(f'{lang}:{b}:{c}')
@@ -267,9 +270,10 @@ def build(ctx):
         plan['CHINESE_OVL'] = P.chinese_overlays
         from tools import chinese as zh
         from tools import chinese_resources as zr
-        assets = {'font': zh.build_font(zh.read_json(zh.ROOT / zh.FONT_PATH), zh.repertoire()),
-                  'compact-font': zr.compact_font(),
-                  'names': zr.species_names(ctx.path('species')),
+        zl = P.chinese_language
+        assets = {'font': zh.build_font(zh.read_json(zh.ROOT / zh.variant(zl)['font']), zh.repertoire(language=zl)),
+                  'compact-font': zr.compact_font(zl),
+                  'names': zr.species_names(ctx.path('species'), zl),
                   'english-names': zr.latin_species_names(ctx.path('species'))}
         plan['CHINESE_ASSETS'] = {}
         for name, data in assets.items():

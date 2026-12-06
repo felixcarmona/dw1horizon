@@ -19,10 +19,10 @@ def _resources(tool_root=None):
     return chinese_resources
 
 
-def metadata(plan):
+def metadata(plan, chinese='zh-hans'):
     result = dict(plan)
     result['LANG_OVL'] = list(plan.get('LANG_OVL', [])) + [
-        'zh-hans:' + spec for spec in plan.get('CHINESE_OVL', [])]
+        chinese + ':' + spec for spec in plan.get('CHINESE_OVL', [])]
     result['authored'] = list(plan.get('authored', []))
     if plan.get('CHINESE_RESOURCES'):
         result['authored'] += ['@zh/module', '@zh/font', '@zh/names', '@zh/writes', '@zh/compact-font', '@zh/english-names']
