@@ -73,7 +73,7 @@ def recolour(texture, mmd):
         r, g, b = mmd.c15_to_rgba(colour)[:3]
         if max(r, g, b) - min(r, g, b) < 14:
             return colour
-        return encode(_ramp(PINK if b > r + 20 else GREY, _luminance(r, g, b)))
+        return encode(_ramp(PINK if b > r + 10 else GREY, _luminance(r, g, b)))
     texture.pal[EYE_ROW] = [eye(c) for c in first]
     return texture
 
