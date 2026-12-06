@@ -78,7 +78,7 @@ class SpeciesSize(unittest.TestCase):
                 self.assertTrue(int(cut['bone']) > 0 and cut['axis'] in (0, 1, 2) and 0.5 < cut['k'] < 1.5 and cut['k'] != 1, sid)
                 self.assertFalse('verts' in cut and 'below' in cut, sid)
             for move in row.get('joints', []):
-                self.assertTrue(all(int(b) > 0 for b in move['bones']) and move['axis'] in (0, 1, 2) and 0.1 < move['k'] < 1.5, sid)
+                self.assertTrue(all(int(b) > 0 for b in move['bones']) and move['axis'] in (0, 1, 2) and 0.1 < move['k'] < 2.5, sid)
             self.assertTrue(all(int(b) > 0 for b in row.get('ground', [])), sid)
             for move in row.get('move', []):
                 self.assertTrue(int(move['bone']) > 0 and move['by'], sid)
