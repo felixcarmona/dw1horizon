@@ -1,0 +1,863 @@
+From 7c70a20148f1be95dec2d3eaaa7ce7685d24fb4a Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 6 Dec 2026 20:02:46 +0000
+Subject: [PATCH] Traditional Chinese as the eleventh language:
+ MOD_LANG_ZH_HANT 10 reads LANGZT.BIN through the Chinese runtime,
+ MOD_LANG_IS_ZH covers both scripts, the picker takes a sixth row and its
+ tables load in MENU
+
+---
+ config/us/overlay.ld      |  8 +++--
+ include/dw/chinese.h      |  2 +-
+ include/dw/lang.h         |  8 ++++-
+ src/btl/battle_effect.c   |  2 +-
+ src/main/chinese.c        | 10 +++---
+ src/main/file.c           |  2 +-
+ src/main/font.c           | 12 +++----
+ src/main/game_menu.c      | 76 ++++++++++++++++++++++++++++++++-------
+ src/main/language_flags.h | 15 ++++----
+ src/main/main_menu.c      | 53 +++++++++++++++------------
+ src/main/mod_options.c    | 16 ++++++---
+ src/main/mod_species.c    |  2 +-
+ src/main/script_common.c  |  4 +--
+ src/main/script_textbox.c |  2 +-
+ src/main/utils2.c         |  2 +-
+ src/shop/script_menu.c    | 12 +++----
+ src/std/std_hud.c         |  2 +-
+ src/vs/vs_hud.c           |  2 +-
+ src/vs/vs_scene.c         |  4 +--
+ src/vs/vs_select.c        | 10 +++---
+ tools/gen_lang_files.py   | 19 +++++-----
+ 21 files changed, 171 insertions(+), 92 deletions(-)
+
+diff --git a/config/us/overlay.ld b/config/us/overlay.ld
+index 62a0549..e6f3a93 100644
+--- a/config/us/overlay.ld
++++ b/config/us/overlay.ld
+@@ -413,9 +413,6 @@ SECTIONS
+                 .rodata.modOptionValue* .rodata.modOptionText* .rodata.modOptionCount*
+                 .rodata.modDrawLanguagePicker* .rodata.modTickLanguagePicker*
+                 .rodata.modRenderLanguagePicker*
+-                .rodata.MOD_FLAG_PALETTE .rodata.MOD_FLAG_OFFSET .rodata.MOD_FLAG_RUNS
+-                .rodata.MOD_CHINESE_NAME .rodata.MOD_LANGUAGE_TITLES
+-                .rodata.MOD_LANGUAGE_TITLE_GLYPHS
+             );
+             . = ALIGN(., 4);
+             /* Only the title reaches these (its first menu, the new game's card and its no-card question, the VS slot): out of
+@@ -1039,6 +1036,11 @@ SECTIONS
+ 			/* their switch tables and literals, which only they read */
+ 			BUILD_DIR/src/main/main_menu.c.o(.rodata.tickMainMenu .rodata.renderMainMenu .rodata.drawMainMenuStrings
+ 				.rodata.drawMainMenuStrings.str1.4 .rodata.loadSaveCopy .rodata.old.*);
++			/* The title picker's and OPTIONS' flags, headings and Chinese names (language_flags.h): read by their code in
++			 * EVL's title tail, which is full; MENU is loaded wherever that code runs (the title) and every language's
++			 * copy has the same bytes. */
++			BUILD_DIR/src/main/main_menu.c.o(.rodata.MOD_FLAG_PALETTE .rodata.MOD_FLAG_OFFSET .rodata.MOD_FLAG_RUNS
++				.rodata.MOD_CHINESE_NAME .rodata.MOD_LANGUAGE_TITLES .rodata.MOD_LANGUAGE_TITLE_GLYPHS);
+ 			. = ALIGN(., 4);
+ 			/* MOD (heap): read-only data of the card menus that only this overlay reaches (tools/xref.py classes): their
+ 			 * messages, labels and the save icon. Nothing that is ever written goes here: a reload would undo it */
+diff --git a/include/dw/chinese.h b/include/dw/chinese.h
+index 89a76d2..6216739 100644
+--- a/include/dw/chinese.h
++++ b/include/dw/chinese.h
+@@ -12,7 +12,7 @@
+ #define ZH_PATCH 0x80450000
+ #define ZH_MAGIC 0x5A435744u
+ DigimonPara *zhSpeciesPara(DigimonPara *para, int32_t type);
+-int32_t zhStart(void);
++int32_t zhStart(int32_t lang);
+ int32_t zhPreviousFont(void);
+ int32_t zhLookupFile(FileLookup *lookup, char *name);
+ int32_t zhDrawGlyph(uint16_t codepoint, uint16_t x, uint16_t y);
+diff --git a/include/dw/lang.h b/include/dw/lang.h
+index 85163fc..4da6771 100644
+--- a/include/dw/lang.h
++++ b/include/dw/lang.h
+@@ -16,8 +16,14 @@
+ #define MOD_LANG_ZH	8
+ #define MOD_LANG_ZH_HANS	8
+ #define MOD_LANG_ID	9
+-#define MOD_LANGS	10
++#define MOD_LANG_ZH_HANT	10
++#define MOD_LANGS	11
++/* Chinese in either script: 8 (Simplified) and 10 (Traditional, Hong Kong) are the only values that give 8 with bit 1
++ * cleared. Both share the Chinese runtime (LANGZH.BIN / LANGZT.BIN on an 8 MB console) and its screen layouts. */
++#define MOD_LANG_IS_ZH(lang)	(((lang) & ~2) == MOD_LANG_ZH)
+ 
+ #include <lang_build.h>
+ 
++#define MOD_LANG_BUILD_ZH	(MOD_LANG_BUILD == MOD_LANG_ZH_HANS || MOD_LANG_BUILD == MOD_LANG_ZH_HANT)
++
+ #endif
+diff --git a/src/btl/battle_effect.c b/src/btl/battle_effect.c
+index 32d5028..dcc463c 100644
+--- a/src/btl/battle_effect.c
++++ b/src/btl/battle_effect.c
+@@ -598,7 +598,7 @@ MATRIX BTL_BATTLE_START_TEXT_MATRIX = {
+ /* MOD (language): the BATTLE banner's blocks; Spanish ¡LUCHA! (154 blocks, the last one repeated:
+  * tools/localize/textures/misc/battle-banner-es.json) */
+ int16_t BTL_BATTLE_START_TEXT_POSITIONS[155][2] = {
+-#if MOD_LANG_BUILD == MOD_LANG_ZH
++#if MOD_LANG_BUILD_ZH
+ 	{ -88, -48 },
+ 	{ -56, -48 },
+ 	{ -48, -48 },
+diff --git a/src/main/chinese.c b/src/main/chinese.c
+index e286b8f..570886b 100644
+--- a/src/main/chinese.c
++++ b/src/main/chinese.c
+@@ -45,7 +45,8 @@ DigimonPara *zhSpeciesPara(DigimonPara *para, int32_t type)
+     return &ZH_PARA[type];
+ }
+ 
+-int32_t zhStart(void)
++/* LANG: the Chinese being started (MOD_LANG_ZH_HANS or MOD_LANG_ZH_HANT), whose container is at ZH_BASE. */
++int32_t zhStart(int32_t lang)
+ {
+     uint32_t *h = ZH_HEADER;
+     uint32_t *font = (uint32_t *)ZH_FONT;
+@@ -63,7 +64,7 @@ int32_t zhStart(void)
+         patch[0] != 0x504C5744 || ((uint32_t *)(ZH_BASE+0x60000))[0] != 0x385A5744 ||
+         ((uint32_t *)(ZH_BASE+0x60000))[1] != 1 || ((uint32_t *)(ZH_BASE+0x60000))[2] != 95+font[6] ||
+         ((uint32_t *)(ZH_BASE+0x60000))[3] != 18) return 0;
+-    entry = findFileEntry("LANGZH.BIN");
++    entry = findFileEntry(lang == MOD_LANG_ZH_HANT ? "LANGZT.BIN" : "LANGZH.BIN");
+     if (!entry || !entry->sector) return 0;
+     /* Validate all writes before changing the active language's resident data. */
+     run = patch + 2;
+@@ -80,7 +81,7 @@ int32_t zhStart(void)
+     }
+     if (followName) {
+         int32_t previous = MOD_LANG;
+-        MOD_LANG = MOD_LANG_ZH;
++        MOD_LANG = lang;
+         modPartnerNameSetSpecies(type);
+         MOD_LANG = previous;
+     }
+@@ -177,9 +178,10 @@ int32_t zhPreviousFont(void)
+     int32_t type = PARTNER_ENTITY.digimonEntity.entity.type;
+     if (type > 0 && (uint32_t)type < NUM_DIGIMON &&
+         !strcmp(PARTNER_ENTITY.name, (char *)ZH_NAMES + type * 20)) {
++        int32_t previous = MOD_LANG;
+         MOD_LANG = MOD_LANG_EN;
+         modPartnerNameSetSpecies(type);
+-        MOD_LANG = MOD_LANG_ZH;
++        MOD_LANG = previous;
+     }
+     return ZH_PREVIOUS_FONT;
+ }
+diff --git a/src/main/file.c b/src/main/file.c
+index 4c5fb8d..fc9a36e 100644
+--- a/src/main/file.c
++++ b/src/main/file.c
+@@ -74,7 +74,7 @@ int32_t lookupFileTable(FileLookup *lookup, char *path)
+ 	} else {
+ 		++filename;
+ 	}
+-    if (MOD_LANG == MOD_LANG_ZH && zhLookupFile(lookup, filename)) return 1;
++    if (MOD_LANG_IS_ZH(MOD_LANG) && zhLookupFile(lookup, filename)) return 1;
+ 	filename = modStoryFile(modLangFile(filename)); /* MOD (language, story): the language's copy, then its story's */
+ 
+ 	entry = findFileEntry(filename);
+diff --git a/src/main/font.c b/src/main/font.c
+index e90d6af..121f583 100644
+--- a/src/main/font.c
++++ b/src/main/font.c
+@@ -1398,7 +1398,7 @@ void initializeFontCLUT(void)
+ void clearTextArea(void)
+ {
+ 	RECT rect;
+-    if (MOD_LANG == MOD_LANG_ZH) zhVsReset();
++    if (MOD_LANG_IS_ZH(MOD_LANG)) zhVsReset();
+ 
+ 	setRECT(&rect, 0, 0, TEXT_AREA_SIZE, TEXT_AREA_SIZE);
+ 	clearTextSubArea(&rect);
+@@ -1586,7 +1586,7 @@ int32_t kernOf(uint16_t prev, uint16_t code)
+ 	const uint16_t *right;
+ 	int32_t i;
+ 
+-	if (MOD_FONT != MOD_FONT_NEW || MOD_LANG == MOD_LANG_ZH) {
++	if (MOD_FONT != MOD_FONT_NEW || MOD_LANG_IS_ZH(MOD_LANG)) {
+ 		return 0; /* CLASSIC: the original letters, without font b's pairs */
+ 	}
+ 	for (r = KERN_RULES; r[0] != 0; r = right + r[2]) {
+@@ -1609,14 +1609,14 @@ int32_t kernOf(uint16_t prev, uint16_t code)
+ /* the advance of a glyph in pixels (script_textbox.c centres the name keyboard's letters in their 12-pixel cells) */
+ int32_t glyphWidth(uint16_t codepoint)
+ {
+-	if (MOD_LANG == MOD_LANG_ZH) return zhGlyphWidth(codepoint);
++	if (MOD_LANG_IS_ZH(MOD_LANG)) return zhGlyphWidth(codepoint);
+ 	return glyphRows(codepoint)[GLYPH_HEIGHT] & 0xff;
+ }
+ 
+ /* the original glyph's width, its cell (script_textbox.c lays out a row in pieces by it) */
+ int32_t glyphCell(uint16_t codepoint)
+ {
+-	if (MOD_LANG == MOD_LANG_ZH && (codepoint & 255) >= 0xA0) return 12;
++	if (MOD_LANG_IS_ZH(MOD_LANG) && (codepoint & 255) >= 0xA0) return 12;
+ 	return glyphRows(codepoint)[GLYPH_HEIGHT] >> 8;
+ }
+ 
+@@ -1887,7 +1887,7 @@ int8_t MOD_FONT;
+ 
+ void modSetFont(int32_t font)
+ {
+-    if (MOD_LANG == MOD_LANG_ZH) font = MOD_FONT_NEW;
++    if (MOD_LANG_IS_ZH(MOD_LANG)) font = MOD_FONT_NEW;
+ 	int32_t files;
+ 
+ 	if (font != MOD_FONT_CLASSIC) {
+@@ -1919,7 +1919,7 @@ int32_t drawGlyph(codepoint, x, y)
+ 	uint16_t y;
+ // clang-format on
+ {
+-    if (MOD_LANG == MOD_LANG_ZH) {
++    if (MOD_LANG_IS_ZH(MOD_LANG)) {
+         int32_t advance = zhDrawGlyph(codepoint, x, y);
+         if (advance >= 0) return advance;
+     }
+diff --git a/src/main/game_menu.c b/src/main/game_menu.c
+index afafdf4..c3db615 100644
+--- a/src/main/game_menu.c
++++ b/src/main/game_menu.c
+@@ -511,7 +511,7 @@ GameMenuSprite MENU_OPTIONS[8] = {
+  * DIGIMON keeps the disc's label. Chinese uses SYSTEM_W's unused cells for
+  * native 12px labels; its V values are direct rows and its palette uses white. */
+ GameMenuLabel GAME_MENU_TEXT_SPRITES[8] = {
+-#if MOD_LANG_BUILD == MOD_LANG_ZH
++#if MOD_LANG_BUILD_ZH
+ 	{ 0x0000, 0x0000, 0x00, 0x00, 0x00, 0x00 },
+ 	{ 0x0012, 0x005e, 0x18, 0x0d, 0x38, 0x5f },
+ 	{ 0x0036, 0x005e, 0x18, 0x0d, 0x50, 0x60 },
+@@ -691,7 +691,13 @@ IconRect MOVES_VIEW_TECHSET_TEXT[13] = {
+ 	{ 0x0075, 0xffb0, 0x0022, 0x000c, 0x00c2, 0x006e },
+ 	{ 0x0035, 0xffb4, 0x000b, 0x0007, 0x0074, 0x0022 },
+ 
+-#elif MOD_LANG_BUILD == MOD_LANG_ZH
++#elif MOD_LANG_BUILD == MOD_LANG_ZH_HANT
++	{ 0x0011, 0xffb0, 0x0026, 0x000c, 0x0080, 0x006e },
++	{ 0x005f, 0xffb0, 0x001c, 0x000c, 0x00a6, 0x006e },
++	{ 0x0076, 0xffb0, 0x0022, 0x000c, 0x00c2, 0x006e },
++	{ 0x0035, 0xffb4, 0x000b, 0x0007, 0x0074, 0x0022 },
++
++#elif MOD_LANG_BUILD_ZH
+ 	{ 0x0011, 0xffb0, 0x0026, 0x000c, 0x0080, 0x006e },
+ 	{ 0x005f, 0xffb0, 0x001c, 0x000c, 0x00a6, 0x006e },
+ 	{ 0x0076, 0xffb0, 0x0022, 0x000c, 0x00c2, 0x006e },
+@@ -978,7 +984,30 @@ IconRect STATS_VIEW_ELEMENTS[21] = {
+ 	{ 0xffff, 0x004f, 0x0025, 0x000c, 0x00d4, 0x0052 },
+ 	{ 0xff76, 0x0054, 0x000b, 0x000b, 0x002c, 0x0074 },
+ 
+-#elif MOD_LANG_BUILD == MOD_LANG_ZH
++#elif MOD_LANG_BUILD == MOD_LANG_ZH_HANT
++	{ 0xff74, 0xffaf, 0x0035, 0x000b, 0x0000, 0x004b },
++	{ 0xff74, 0xfff4, 0x0035, 0x000b, 0x0000, 0x0056 },
++	{ 0xffee, 0xfff4, 0x0035, 0x000b, 0x0000, 0x0061 },
++	{ 0xff71, 0xffbe, 0x001f, 0x000a, 0x0080, 0x0030 },
++	{ 0xff71, 0xffce, 0x001e, 0x000a, 0x009f, 0x0030 },
++	{ 0xffc1, 0xffde, 0x0014, 0x000a, 0x00bd, 0x0030 },
++	{ 0xff79, 0xffde, 0x0014, 0x000a, 0x00d1, 0x0030 },
++	{ 0x0034, 0xffc1, 0x0019, 0x0008, 0x0000, 0x0038 },
++	{ 0x0009, 0xffc1, 0x001d, 0x0008, 0x0090, 0x0048 },
++	{ 0x0055, 0xffc1, 0x0019, 0x0008, 0x0032, 0x0038 },
++	{ 0x0045, 0xffde, 0x0024, 0x000a, 0x006c, 0x0048 },
++	{ 0xffef, 0x0004, 0x000b, 0x000b, 0x0093, 0x003a },
++	{ 0xffef, 0x0013, 0x000b, 0x000b, 0x009e, 0x003a },
++	{ 0xffef, 0x0022, 0x000b, 0x000b, 0x00a9, 0x003a },
++	{ 0xffef, 0x0031, 0x000b, 0x000b, 0x00b4, 0x003a },
++	{ 0xffef, 0x0040, 0x000b, 0x000b, 0x00bf, 0x003a },
++	{ 0xffef, 0x004f, 0x000a, 0x000b, 0x00ca, 0x003a },
++	{ 0xff84, 0x0031, 0x0024, 0x000c, 0x00d4, 0x003a },
++	{ 0xffff, 0x0040, 0x0027, 0x000c, 0x00d4, 0x0046 },
++	{ 0xffff, 0x004f, 0x0025, 0x000c, 0x00d4, 0x0052 },
++	{ 0xff76, 0x0054, 0x000b, 0x000b, 0x002c, 0x0074 },
++
++#elif MOD_LANG_BUILD_ZH
+ 	{ 0xff74, 0xffaf, 0x0035, 0x000b, 0x0000, 0x004b },
+ 	{ 0xff74, 0xfff4, 0x0035, 0x000b, 0x0000, 0x0056 },
+ 	{ 0xffee, 0xfff4, 0x0035, 0x000b, 0x0000, 0x0061 },
+@@ -1166,7 +1195,21 @@ IconRect MOVES_VIEW_ELEMENT_NAMES[NUM_ELEMENTS] = {
+ 	{ 0xffc1, 0x0000, 0x0012, 0x000a, 0x0066, 0x00e0 },
+ 	{ 0xffbf, 0x0000, 0x0014, 0x000a, 0x003e, 0x0098 },
+ 
+-#elif MOD_LANG_BUILD == MOD_LANG_ZH
++#elif MOD_LANG_BUILD == MOD_LANG_ZH_HANT
++	{ 0xffbf, 0x0000, 0x0014, 0x000a, 0x0000, 0x0098 },
++	{ 0xffb5, 0x0000, 0x001e, 0x000a, 0x0014, 0x0098 },
++	{ 0xffc5, 0x0000, 0x000e, 0x000a, 0x0032, 0x0098 },
++	{ 0xffbf, 0x0000, 0x0010, 0x000a, 0x007b, 0x0098 },
++	{ 0xffc1, 0x0000, 0x0012, 0x000a, 0x0056, 0x0098 },
++	{ 0xffc1, 0x0000, 0x0012, 0x000a, 0x0068, 0x0098 },
++	{ 0xffbf, 0x0000, 0x0010, 0x000a, 0x00b0, 0x0097 },
++	{ 0xffbf, 0x0000, 0x0010, 0x000a, 0x0009, 0x00a9 },
++	{ 0xffbf, 0x0000, 0x0010, 0x000a, 0x002b, 0x00a9 },
++	{ 0xffbf, 0x0000, 0x0010, 0x000a, 0x004d, 0x00a9 },
++	{ 0xffbf, 0x0000, 0x0010, 0x000a, 0x00ac, 0x00e0 },
++	{ 0xffbd, 0x0000, 0x0016, 0x000a, 0x0040, 0x0098 },
++
++#elif MOD_LANG_BUILD_ZH
+ 	{ 0xffbf, 0x0000, 0x0014, 0x000a, 0x0000, 0x0098 },
+ 	{ 0xffb5, 0x0000, 0x001e, 0x000a, 0x0014, 0x0098 },
+ 	{ 0xffc5, 0x0000, 0x000e, 0x000a, 0x0032, 0x0098 },
+@@ -1285,7 +1328,14 @@ IconRect MOVES_SELECTED_LABELS[5] = {
+ 	{ 0xff74, 0x003b, 0x0020, 0x000c, 0x00a0, 0x00d4 },
+ 	{ 0xff74, 0x004c, 0x0020, 0x000c, 0x00c2, 0x00ee },
+ 
+-#elif MOD_LANG_BUILD == MOD_LANG_ZH
++#elif MOD_LANG_BUILD == MOD_LANG_ZH_HANT
++	{ 0xff75, 0xfffa, 0x0040, 0x000c, 0x0060, 0x00d4 },
++	{ 0xff75, 0x0019, 0x001f, 0x000c, 0x0080, 0x00ee },
++	{ 0xff74, 0x002e, 0x000b, 0x0007, 0x0074, 0x00a2 },
++	{ 0xff75, 0x003b, 0x001f, 0x000c, 0x00a0, 0x00d4 },
++	{ 0xff75, 0x004c, 0x001f, 0x000c, 0x00c2, 0x00ee },
++
++#elif MOD_LANG_BUILD_ZH
+ 	{ 0xff75, 0xfffa, 0x0040, 0x000c, 0x0060, 0x00d4 },
+ 	{ 0xff75, 0x0019, 0x001f, 0x000c, 0x0080, 0x00ee },
+ 	{ 0xff74, 0x002e, 0x000b, 0x0007, 0x0074, 0x00a2 },
+@@ -1575,7 +1625,7 @@ LabelCrop PLAYER_TAB_CROPS[5] = {
+ 	{ -14, 60, 36 },
+ 	{ 41, 96, 36 },
+ 	{ 108, 132, 24 },
+-#elif MOD_LANG_BUILD == MOD_LANG_ZH
++#elif MOD_LANG_BUILD_ZH
+ 	{ -122, 0, 24 },
+ 	{ -65, 24, 36 },
+ 	{ -14, 60, 36 },
+@@ -1611,7 +1661,7 @@ uint16_t PLAYER_TAB_PIECES[6] = {
+ 	0 | PIECE_CENTRE, 52 | PIECE_CENTRE, 92 | PIECE_CENTRE, 124 | PIECE_CENTRE, 168 | PIECE_CENTRE, PIECES_END,
+ #elif MOD_LANG_BUILD == MOD_LANG_JA
+ 	0 | PIECE_CENTRE, 24 | PIECE_CENTRE, 60 | PIECE_CENTRE, 96 | PIECE_CENTRE, 132 | PIECE_CENTRE, PIECES_END,
+-#elif MOD_LANG_BUILD == MOD_LANG_ZH
++#elif MOD_LANG_BUILD_ZH
+ 	0 | PIECE_CENTRE, 24 | PIECE_CENTRE, 60 | PIECE_CENTRE, 96 | PIECE_CENTRE, 132 | PIECE_CENTRE, PIECES_END,
+ #elif MOD_LANG_BUILD == MOD_LANG_CA
+ 	0 | PIECE_CENTRE, 60 | PIECE_CENTRE, 100 | PIECE_CENTRE, 132 | PIECE_CENTRE, 184 | PIECE_CENTRE, PIECES_END,
+@@ -1782,7 +1832,7 @@ LabelCrop CHART_TREE_CROP = {
+ };
+ 
+ LabelCrop CHART_LEVEL_CROPS[5] = {
+-#if MOD_LANG_BUILD == MOD_LANG_ZH
++#if MOD_LANG_BUILD_ZH
+     { -92,40,48 }, { -98,88,60 }, { -94,0,52 }, { -98,52,60 }, { -101,0,66 },
+ #elif MOD_LANG_BUILD != MOD_LANG_EN
+ 	{ -0x58, 0x28, 0x28 },
+@@ -1800,7 +1850,7 @@ LabelCrop CHART_LEVEL_CROPS[5] = {
+ };
+ 
+ uint16_t CHART_TREE_ROW_PIECES[5] = {
+-#if MOD_LANG_BUILD == MOD_LANG_ZH
++#if MOD_LANG_BUILD_ZH
+     0 | PIECE_CENTRE, 40 | PIECE_CENTRE, 88 | PIECE_CENTRE, 204, PIECES_END,
+ #elif MOD_LANG_BUILD != MOD_LANG_EN
+ 	0 | PIECE_CENTRE, 0x28 | PIECE_CENTRE, 0x50 | PIECE_CENTRE, 0xcc, PIECES_END,
+@@ -2359,9 +2409,9 @@ void renderGameMenu(void)
+ 		                  GAME_MENU_TEXT_SPRITES[i].width,
+ 		                  GAME_MENU_TEXT_SPRITES[i].height,
+ 		                  GAME_MENU_TEXT_SPRITES[i].texX,
+-                          GAME_MENU_TEXT_SPRITES[i].texY + (MOD_LANG == MOD_LANG_ZH ? 0x80 : 0xbf),
+-                          MOD_LANG == MOD_LANG_ZH ? 5 : 0x1e,
+-                          MOD_LANG == MOD_LANG_ZH ? 0x7b06 : 0x7f50, 6,
++                          GAME_MENU_TEXT_SPRITES[i].texY + (MOD_LANG_IS_ZH(MOD_LANG) ? 0x80 : 0xbf),
++                          MOD_LANG_IS_ZH(MOD_LANG) ? 5 : 0x1e,
++                          MOD_LANG_IS_ZH(MOD_LANG) ? 0x7b06 : 0x7f50, 6,
+ 		                  disabled);
+ 	}
+ #if !VERSION_IS(US)
+@@ -3757,7 +3807,7 @@ static int32_t moveGridCursor(void)
+ /* MOD (weapon and earth rows): where the two rows' tiles are in SYSTEM_W (v with the texture's 0x80). Chinese, whose
+  * menu words fill the corner the other languages leave free, keeps them elsewhere (data: the same code everywhere) */
+ uint8_t TECH_ROW_TILES[2][2] =
+-#if MOD_LANG_BUILD == MOD_LANG_ZH
++#if MOD_LANG_BUILD_ZH
+ 	{ { 144, 224 }, { 156, 224 } };
+ #else
+ 	{ { 228, 236 }, { 240, 236 } };
+diff --git a/src/main/language_flags.h b/src/main/language_flags.h
+index d3c81bc..615652a 100644
+--- a/src/main/language_flags.h
++++ b/src/main/language_flags.h
+@@ -6,8 +6,8 @@ static const uint32_t MOD_FLAG_PALETTE[22] = {
+     0x15945a, 0xffffff, 0xda3042, 0xc82030, 0xffcf30, 0xffffff,
+     0xc82042, 0xffd23a, 0xda2430, 0xffffff,
+ };
+-static const uint16_t MOD_FLAG_OFFSET[10] = { 3072, 15484, 140, 6344, 9464, 12552, 17720, 19802, 19818, 20888 };
+-static const uint8_t MOD_FLAG_RUNS[424] = {
++static const uint16_t MOD_FLAG_OFFSET[11] = { 3072, 15484, 140, 6344, 9464, 12552, 17720, 19802, 19818, 20888, 20904 };
++static const uint8_t MOD_FLAG_RUNS[486] = {
+     33, 2, 70, 2, 34, 2, 70, 2, 33, 1, 34, 1, 69, 2, 34, 2, 69, 1, 34, 1, 65, 2, 33, 2,
+     67, 2, 34, 2, 67, 2, 33, 2, 65, 67, 1, 34, 1, 66, 2, 34, 2, 66, 1, 34, 1, 67, 68, 2,
+     33, 4, 34, 4, 33, 2, 68, 11, 34, 11, 11, 34, 11, 56, 56, 11, 34, 11, 11, 34, 11, 69, 1, 34,
+@@ -25,8 +25,11 @@ static const uint8_t MOD_FLAG_RUNS[424] = {
+     7, 9, 39, 8, 10, 37, 9, 24, 24, 24, 24, 56, 56, 24, 24, 56, 56, 24, 24, 56, 56, 24, 24, 56,
+     56, 24, 56, 42, 1, 45, 41, 2, 45, 37, 1, 38, 1, 43, 35, 5, 36, 2, 42, 36, 3, 49, 36, 1,
+     33, 1, 49, 35, 1, 35, 1, 36, 2, 42, 44, 1, 43, 41, 2, 45, 42, 1, 45, 56, 56, 56, 56, 56,
+-    24, 24, 24, 24, 24, 24, 24, 24, 56, 56, 56, 56, 56, 56, 56, 56,
++    24, 24, 24, 24, 24, 24, 24, 24, 56, 56, 56, 56, 56, 56, 56, 56, 24, 11, 35, 10, 10, 35, 11, 9,
++    35, 12, 6, 33, 2, 35, 1, 36, 7, 5, 34, 2, 41, 6, 5, 35, 1, 42, 5, 6, 35, 1, 37, 3,
++    33, 5, 6, 42, 8, 7, 42, 7, 11, 38, 7, 9, 36, 1, 35, 7, 7, 38, 1, 35, 7, 8, 35, 3,
++    34, 8, 14, 33, 9, 24,
+ };
+-static const uint16_t MOD_CHINESE_NAME[24] = { 65535, 64511, 64511, 31, 31711, 31711, 31711, 31, 64511, 64511, 64511, 64511, 65535, 63487, 64511, 31, 57215, 57215, 61183, 61183, 62975, 64511, 58623, 7967 };
+-static const char MOD_LANGUAGE_TITLES[10][9] = { "LANGUAGE", "IDIOMA", "IDIOMA", "LANGUE", "SPRACHE", "LINGUA", "", "IDIOMA", "", "BAHASA" };
+-static const uint16_t MOD_LANGUAGE_TITLE_GLYPHS[48] = { 65535, 63487, 64511, 31, 65535, 32831, 65535, 32831, 65535, 32831, 49087, 32831, 65535, 28703, 48639, 4159, 64447, 7103, 57375, 8191, 61471, 6111, 22495, 4127, 65535, 28703, 48639, 61503, 64447, 15295, 40991, 49151, 45087, 47071, 38879, 45087, 65535, 63487, 64511, 31, 65535, 32831, 65535, 32831, 65535, 32831, 49087, 32831 };
++static const uint16_t MOD_CHINESE_NAME[36] = { 65535, 48639, 33823, 27519, 41023, 65471, 41151, 44735, 41151, 44735, 41151, 48959, 65535, 49023, 287, 43615, 351, 43967, 33375, 60927, 56255, 95, 56191, 13215, 65535, 64511, 64511, 31, 31711, 31711, 31711, 31, 64511, 64511, 64511, 64511 };
++static const char MOD_LANGUAGE_TITLES[11][9] = { "LANGUAGE", "IDIOMA", "IDIOMA", "LANGUE", "SPRACHE", "LINGUA", "", "IDIOMA", "", "BAHASA", "" };
++static const uint16_t MOD_LANGUAGE_TITLE_GLYPHS[36] = { 65535, 63487, 64511, 31, 65535, 32831, 65535, 32831, 65535, 32831, 49087, 32831, 65535, 28703, 48639, 4159, 64447, 7103, 57375, 8191, 61471, 6111, 22495, 4127, 65535, 28703, 48639, 61503, 64447, 15295, 40991, 49151, 45087, 47071, 38879, 45087 };
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index 09b91f6..ed346f6 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -1233,7 +1233,7 @@ uint8_t SAVE_TITLE_RESERVED[28] = { 0 };
+ void renderText(POLY_FT4 *prim, int32_t x, int32_t y, int32_t u, int32_t v,
+ 		int32_t w, int32_t h, int32_t textColor)
+ {
+-    if (MOD_LANG == MOD_LANG_ZH && h == 11) h = 12;
++    if (MOD_LANG_IS_ZH(MOD_LANG) && h == 11) h = 12;
+ 	x -= 0xA0;
+ 	y -= 0x78;
+ 	SetPolyFT4(prim);
+@@ -2435,7 +2435,7 @@ static void modDrawSlot2(char *str, int32_t x, int32_t y, int32_t slot2)
+ 
+ static void modDrawSlotName(char *name, int32_t y)
+ {
+-    if (MOD_LANG == MOD_LANG_ZH) name = zhCardName(name);
++    if (MOD_LANG_IS_ZH(MOD_LANG)) name = zhCardName(name);
+ 	if (MOD_SAVE_SLOTS_LONG) {
+ 		drawStringMode(name, SLOT_NAME_X, y, fitStringMode(name, SLOT_LONG_NAME_W));
+ 	} else {
+@@ -2529,7 +2529,7 @@ static void modTitleNameTail(void)
+ {
+ 	char *name;
+ 
+-	name = MOD_LANG == MOD_LANG_ZH ? zhLatinName(SAVE_FILE.saves[0].partnerType) : DIGIMON_NAME(SAVE_FILE.saves[0].partnerType);
++	name = MOD_LANG_IS_ZH(MOD_LANG) ? zhLatinName(SAVE_FILE.saves[0].partnerType) : DIGIMON_NAME(SAVE_FILE.saves[0].partnerType);
+ 	if (strlen(name) > 0x11) {
+ 		SAVE_FILE.reserved[0] = 'L';
+ 		SAVE_FILE.reserved[1] = 'N';
+@@ -2590,7 +2590,7 @@ static void modTitleNames(void)
+ 	SAVE_FILE.saves[0].playerName, 0xD);
+ 	memset(SAVE_FILE.title + 0x1c, 0, 0x12);
+ 	_strncpy(SAVE_FILE.title + 0x1c,
+-	MOD_LANG == MOD_LANG_ZH ? zhLatinName(SAVE_FILE.saves[0].partnerType) : DIGIMON_NAME(SAVE_FILE.saves[0].partnerType),
++	MOD_LANG_IS_ZH(MOD_LANG) ? zhLatinName(SAVE_FILE.saves[0].partnerType) : DIGIMON_NAME(SAVE_FILE.saves[0].partnerType),
+ 	0x11);
+ 	memcpy(SAVE_FILE.reserved, SAVE_TITLE_RESERVED, 0x1C);
+ 	modTitleNameTail(); /* MOD (long names) */
+@@ -5997,7 +5997,7 @@ static void setRegisteredSpecies(RegisteredDigimon *rec, int32_t type)
+ 	rec->wideCheck = rec->digimonId;
+ 	rec->wideTag = REGISTERED_WIDE_TAG;
+     memcpy(rec->name, PARTNER_ENTITY.name, 0xe);
+-    if (MOD_LANG == MOD_LANG_ZH) zhRegisterName(rec->name, type);
++    if (MOD_LANG_IS_ZH(MOD_LANG)) zhRegisterName(rec->name, type);
+     rec->name[0xd] = '\0';
+     /* The fixed 13-byte nickname field must end on a whole character. */
+     {
+@@ -6291,7 +6291,7 @@ static uint8_t MOD_OPT_W[MOD_OPT_ROWS * 3];
+ static uint8_t MOD_OPT_LANG_W[1 + MOD_LANGS];
+ extern int32_t MOD_COLD_CACHE_TYPE;
+ extern uint32_t MOD_LANGUAGE_AVAILABLE;
+-static char *MOD_LANGUAGE_NAMES[MOD_LANGS] = { MOD_OPT_STR_ENGLISH, MOD_OPT_STR_SPANISH, MOD_OPT_STR_PORTUGUESE, MOD_OPT_STR_FRENCH, MOD_OPT_STR_GERMAN, MOD_OPT_STR_ITALIAN, MOD_OPT_STR_JAPANESE, MOD_OPT_STR_CATALAN, "", MOD_OPT_STR_INDONESIAN };
++static char *MOD_LANGUAGE_NAMES[MOD_LANGS] = { MOD_OPT_STR_ENGLISH, MOD_OPT_STR_SPANISH, MOD_OPT_STR_PORTUGUESE, MOD_OPT_STR_FRENCH, MOD_OPT_STR_GERMAN, MOD_OPT_STR_ITALIAN, MOD_OPT_STR_JAPANESE, MOD_OPT_STR_CATALAN, "", MOD_OPT_STR_INDONESIAN, "" };
+ 
+ /* Keep the MENU text lookup a leaf. Language names and their selector are resident. */
+ static __attribute__((noinline)) char *modOptionLanguageName(int32_t value)
+@@ -6334,7 +6334,7 @@ static int32_t modOptionCount(int32_t row)
+     if (row == MOD_OPT_ROW_DIFF || row == MOD_OPT_ROW_FPS) return 3;
+     if (row == MOD_OPT_ROW_LANG) return modLanguageCount();
+ #if FONT_SWITCH
+-    if (row == MOD_OPT_ROW_FONT) return MOD_LANG == MOD_LANG_ZH ? 1 : 2;
++    if (row == MOD_OPT_ROW_FONT) return MOD_LANG_IS_ZH(MOD_LANG) ? 1 : 2;
+ #endif
+     return 2;
+ }
+@@ -6385,7 +6385,7 @@ static int32_t modOptionValue(int32_t row)
+ 
+ static void __attribute__((noinline)) modSetOption(int32_t row, int32_t value)
+ {
+-    if (row == MOD_OPT_ROW_LANG && modLanguageAt(value) == MOD_LANG_ZH && MOD_COLD_CACHE_TYPE < 0) {
++    if (row == MOD_OPT_ROW_LANG && MOD_LANG_IS_ZH(modLanguageAt(value)) && MOD_COLD_CACHE_TYPE < 0) {
+         MOD_LANGUAGE_SKIP = value;
+         modShowLanguageError();
+         return;
+@@ -6486,7 +6486,7 @@ static void __attribute__((noinline)) drawOptionsText(void)
+ 			drawString(modOptionText(r, k), 0, r * 0xC);
+ 		drawn:
+ 			DrawSync(0);
+-			w = r == MOD_OPT_ROW_LANG && k > 0 && modLanguageAt(k - 1) == MOD_LANG_ZH ? 25 : measureStringMode(modOptionText(r, k), FIT_VANILLA) + 1; /* and the shadow */
++			w = r == MOD_OPT_ROW_LANG && k > 0 && MOD_LANG_IS_ZH(modLanguageAt(k - 1)) ? 25 : measureStringMode(modOptionText(r, k), FIT_VANILLA) + 1; /* and the shadow */
+ 			(*modOptionW(r, k)) = w < 0xFF ? w : 0xFF;
+ 			if (k == 0) {
+ 				MOD_OPT_LABEL_W = w > MOD_OPT_LABEL_W ? w : MOD_OPT_LABEL_W;
+@@ -6567,9 +6567,9 @@ static __attribute__((noinline)) void modDrawLanguagePicker(void)
+     clearTextArea();
+     for (i = 0; i < modLanguageCount(); i++) {
+         lang = modLanguageAt(i);
+-        modDrawLanguageName(lang, (i & 1) * 128, 16 + (i / 2) * 20);
++        modDrawLanguageName(lang, (i & 1) * 128, 16 + (i / 2) * 14);
+         DrawSync(0);
+-        modDrawLanguageName(lang + MOD_LANGS, (lang & 1) * 128, 120 + (lang / 2) * 12);
++        modDrawLanguageName(lang + MOD_LANGS, (lang & 1) * 128, 100 + (lang / 2) * 12);
+         DrawSync(0);
+     }
+     drawString("START", 0, 188);
+@@ -6592,7 +6592,7 @@ static __attribute__((noinline)) void modTickLanguagePicker(void)
+         if ((cursor ^ 1) < count) cursor ^= 1;
+     } else if (CHANGED_INPUT & (CONFIRM_BUTTON | 0x800)) {
+         chosen = modLanguageAt(cursor);
+-        if (chosen == MOD_LANG_ZH && MOD_COLD_CACHE_TYPE < 0) {
++        if (MOD_LANG_IS_ZH(chosen) && MOD_COLD_CACHE_TYPE < 0) {
+             modShowLanguageError();
+             return;
+         }
+@@ -6628,22 +6628,28 @@ static void __attribute__((noinline)) modDrawLanguageName(int32_t lang, int32_t
+     uint32_t pixels[36];
+     RECT rect;
+     int32_t row, col;
+-    const uint16_t *glyphs = MOD_CHINESE_NAME;
++    const uint16_t *glyphs[2];
+     if (lang >= MOD_LANGS) {
+         lang -= MOD_LANGS;
+-        glyphs = MOD_LANGUAGE_TITLE_GLYPHS + (lang == MOD_LANG_ZH ? 24 : 0);
+-        if (lang != MOD_LANG_JA && lang != MOD_LANG_ZH) {
++        if (lang != MOD_LANG_JA && !MOD_LANG_IS_ZH(lang)) {
+             drawString(MOD_LANGUAGE_TITLES[lang], x, y);
+             return;
+         }
+-    } else if (lang != MOD_LANG_ZH) {
++        /* 言語 (Japanese), 语言 (Simplified), 語言 (Traditional): MOD_LANGUAGE_TITLE_GLYPHS is 言語语 */
++        glyphs[0] = MOD_LANGUAGE_TITLE_GLYPHS + (lang == MOD_LANG_ZH_HANS ? 24 : lang == MOD_LANG_ZH_HANT ? 12 : 0);
++        glyphs[1] = MOD_LANGUAGE_TITLE_GLYPHS + (lang == MOD_LANG_JA ? 12 : 0);
++    } else if (!MOD_LANG_IS_ZH(lang)) {
+         drawString(MOD_LANGUAGE_NAMES[lang], x, y);
+         return;
++    } else {
++        /* 简中 and 繁中: MOD_CHINESE_NAME is 简繁中 */
++        glyphs[0] = MOD_CHINESE_NAME + (lang == MOD_LANG_ZH_HANT ? 12 : 0);
++        glyphs[1] = MOD_CHINESE_NAME + 24;
+     }
+     memset(pixels, 0, sizeof(pixels));
+     for (row = 0; row < 12; row++) {
+         for (col = 0; col < 24; col++) {
+-            if (!(glyphs[(col / 12) * 12 + row] & (0x8000 >> (col % 12))))
++            if (!(glyphs[col / 12][row] & (0x8000 >> (col % 12))))
+                 pixels[row * 3 + col / 8] |= 1u << ((col % 8) * 4);
+         }
+     }
+@@ -6701,24 +6707,25 @@ static __attribute__((noinline)) void modRenderLanguagePicker(void)
+     POLY_FT4 *text;
+     MenuHighlight selected = {0};
+     int32_t i, x, y, end, lang, sx, sy;
++    int32_t pitch = modLanguageCount() > 10 ? 22 : 26, top = modLanguageCount() > 10 ? 62 : 68;
+     const uint8_t *run;
+     const uint32_t *palette;
+     uint32_t colour;
+     text = (POLY_FT4 *)GsGetWorkBase();
+     lang = modLanguageAt(MOD_BOOT_LANGUAGE_CURSOR);
+-    renderText(text++, (320 - (lang == MOD_LANG_JA || lang == MOD_LANG_ZH ? 24 :
++    renderText(text++, (320 - (lang == MOD_LANG_JA || MOD_LANG_IS_ZH(lang) ? 24 :
+                measureStringMode(MOD_LANGUAGE_TITLES[lang], FIT_VANILLA))) / 2,
+-               30, (lang & 1) * 128, 120 + (lang / 2) * 12, 112, 12, 0);
++               30, (lang & 1) * 128, 100 + (lang / 2) * 12, 112, 12, 0);
+     for (i = 0; i < modLanguageCount(); i++) {
+-        renderText(text++, 48 + (i & 1) * 152, 68 + (i / 2) * 26,
+-                   (i & 1) * 128, 16 + (i / 2) * 20, 112, 12, i == MOD_BOOT_LANGUAGE_CURSOR ? 2 : 0);
++        renderText(text++, 48 + (i & 1) * 152, top + (i / 2) * pitch,
++                   (i & 1) * 128, 16 + (i / 2) * 14, 112, 12, i == MOD_BOOT_LANGUAGE_CURSOR ? 2 : 0);
+     }
+     renderText(text++, (320 - measureStringMode("START", FIT_VANILLA)) / 2, 204, 0, 188, 80, 12, 0);
+     GsSetWorkBase((PACKET *)text);
+     for (i = 0; i < modLanguageCount(); i++) {
+         lang = modLanguageAt(i);
+         sx = 16 + (i & 1) * 152;
+-        sy = 66 + (i / 2) * 26;
++        sy = top - 2 + (i / 2) * pitch;
+         run = MOD_FLAG_RUNS + (MOD_FLAG_OFFSET[lang] & 1023);
+         palette = MOD_FLAG_PALETTE + (MOD_FLAG_OFFSET[lang] >> 10);
+         for (y = 0; y < 16; y++) {
+@@ -6732,7 +6739,7 @@ static __attribute__((noinline)) void modRenderLanguagePicker(void)
+         modFlagRect(sx-1, sy-1, 26, 18, 0x080808);
+     }
+     selected.x = 10 + (MOD_BOOT_LANGUAGE_CURSOR & 1) * 152;
+-    selected.y = 64 + (MOD_BOOT_LANGUAGE_CURSOR / 2) * 26;
++    selected.y = top - 4 + (MOD_BOOT_LANGUAGE_CURSOR / 2) * pitch;
+     selected.w = 148; selected.h = 20;
+     renderMenuSelector(&selected);
+     renderMenuBox(8, 18, 304, 210);
+diff --git a/src/main/mod_options.c b/src/main/mod_options.c
+index 65b4804..659573c 100644
+--- a/src/main/mod_options.c
++++ b/src/main/mod_options.c
+@@ -426,7 +426,7 @@ int32_t modStoryChoice(void)
+ static char LANG_PATCH_FILE[] = "LANGEN.BIN";
+ static char *langPatchFile(int32_t lang)
+ {
+-    static const char codes[] = "ENESPTFRDEITJACAZHID";
++    static const char codes[] = "ENESPTFRDEITJACAZHIDZT";
+     LANG_PATCH_FILE[4] = codes[lang * 2];
+     LANG_PATCH_FILE[5] = codes[lang * 2 + 1];
+     return LANG_PATCH_FILE;
+@@ -476,8 +476,14 @@ void modSetLanguage(int32_t lang)
+ 		tickFileReadQueue(0);
+ 	}
+ 	DrawSync(0);
+-    if (lang == MOD_LANG_ZH) {
++    if (MOD_LANG_IS_ZH(lang)) {
+         if (!modProbeRam()) return;
++        /* One Chinese to the other: the next container replaces the names, so a partner named after its species
++         * takes the Latin name first, and zhStart gives it the new script's name (the font also comes back). */
++        if (MOD_LANG_IS_ZH(MOD_LANG)) {
++            MOD_FONT = zhPreviousFont();
++            MOD_LANG = MOD_LANG_EN;
++        }
+         readFileSectors(langPatchFile(lang), (void *)ZH_BASE, 0, ZH_PREFIX_SIZE / 2048);
+         run = (uint32_t *)ZH_BASE;
+         if (run[0] != ZH_MAGIC || run[1] != 1 || run[2] != ZH_PREFIX_SIZE) return;
+@@ -485,7 +491,7 @@ void modSetLanguage(int32_t lang)
+         for (len = 32; len < ZH_PREFIX_SIZE; len++) count = (count ^ ((uint8_t *)run)[len]) * 0x01000193;
+         if (count != run[7]) return;
+         FlushCache();
+-        if (!zhStart()) return;
++        if (!zhStart(lang)) return;
+     } else {
+ 	readFile(langPatchFile(lang), GENERAL_BUFFER); /* free at the title: the next loads put their own files there */
+ 	run = (uint32_t *)GENERAL_BUFFER;
+@@ -500,9 +506,9 @@ void modSetLanguage(int32_t lang)
+ 		run += 2 + (len + 3) / 4;
+ 	}
+ 	}
+-    if (MOD_LANG == MOD_LANG_ZH && lang != MOD_LANG_ZH) MOD_FONT = zhPreviousFont();
++    if (MOD_LANG_IS_ZH(MOD_LANG) && !MOD_LANG_IS_ZH(lang)) MOD_FONT = zhPreviousFont();
+ 	MOD_LANG = lang;
+-    if (lang == MOD_LANG_ZH) MOD_FONT = MOD_FONT_NEW;
++    if (MOD_LANG_IS_ZH(lang)) MOD_FONT = MOD_FONT_NEW;
+ 	/*
+ 	 * the title's and the card menus' own strings (NEW GAME, the slots, Yes / No...) are MENU_REL's, read in the
+ 	 * language it had then: read it again, in the new language's copy (modLangFile), or the menus stay in the old one
+diff --git a/src/main/mod_species.c b/src/main/mod_species.c
+index f3bcfd9..40fe8dc 100644
+--- a/src/main/mod_species.c
++++ b/src/main/mod_species.c
+@@ -709,7 +709,7 @@ DigimonPara *getSpeciesPara(int32_t type)
+ 	if (rec == NULL) {
+ 		return &NO_PARA;
+ 	}
+-	return MOD_LANG == MOD_LANG_ZH ? zhSpeciesPara(&rec->para, type) : &rec->para;
++	return MOD_LANG_IS_ZH(MOD_LANG) ? zhSpeciesPara(&rec->para, type) : &rec->para;
+ }
+ 
+ int32_t isValidDigimonType(int32_t type)
+diff --git a/src/main/script_common.c b/src/main/script_common.c
+index 5e7b3e0..1c92f73 100644
+--- a/src/main/script_common.c
++++ b/src/main/script_common.c
+@@ -1712,7 +1712,7 @@ void calculateItemListStrings(ItemMenuBox *box, uint8_t row, int32_t isLast)
+ 	len = strlen(name);
+ 	pad = len < 16 ? 8 - (len >> 1) : 0;
+ 	/* Chinese names use full-width glyphs; keep both fields under their headings. */
+-	pad = MOD_LANG == MOD_LANG_ZH ||
++	pad = MOD_LANG_IS_ZH(MOD_LANG) ||
+ 	      measureString2(name) + pad * 8 + measureString2(got) > 218 - 22; /* both drawn by drawString2 */
+ 	*out++ = pad ? textFitCode(name, 0x72 - 6 - 12) : 1;
+ 	*out++ = (item & 0x80) != 0 ? 1 : 3;
+@@ -3007,7 +3007,7 @@ void updateItemMenuLine(ItemMenuBox *box, int32_t style)
+ 
+ 	/* A shorter Chinese name needs the whole recycled slot cleared, including
+ 	 * its padding. Half-width Item Bank rows must preserve the adjacent list. */
+-	if (MOD_LANG == MOD_LANG_ZH) {
++	if (MOD_LANG_IS_ZH(MOD_LANG)) {
+ 		setRECT(&area, outX, row * 12, outClut + 1, 12);
+ 		clearTextSubArea(&area);
+ 	}
+diff --git a/src/main/script_textbox.c b/src/main/script_textbox.c
+index 5b92f46..01cba45 100644
+--- a/src/main/script_textbox.c
++++ b/src/main/script_textbox.c
+@@ -899,7 +899,7 @@ int32_t drawString2(uint8_t *str, int16_t x, int16_t y, int32_t flag)
+ 			str++;
+ 			CLEAR_FROM_PEN(x + pos, y, 0x69);
+ 			/* Chinese card names can use 112 pixels before the numeric field. */
+-			pos = MOD_LANG == MOD_LANG_ZH ? 0x70 : 0x69;
++			pos = MOD_LANG_IS_ZH(MOD_LANG) ? 0x70 : 0x69;
+ 			break;
+ 		case 0x1b:
+ 			str++;
+diff --git a/src/main/utils2.c b/src/main/utils2.c
+index ba3bbf1..47cd8cd 100644
+--- a/src/main/utils2.c
++++ b/src/main/utils2.c
+@@ -285,7 +285,7 @@ void renderString(uint8_t color, int16_t x, int16_t y, int16_t w, int16_t h,
+ {
+ 	POLY_FT4 *prim;
+ 
+-    if (MOD_LANG == MOD_LANG_ZH) { if (h == 11) h = 12; shadow = 0; }
++    if (MOD_LANG_IS_ZH(MOD_LANG)) { if (h == 11) h = 12; shadow = 0; }
+ 
+ 	prim = (POLY_FT4 *)GsGetWorkBase();
+ 	initStringFT4(prim);
+diff --git a/src/shop/script_menu.c b/src/shop/script_menu.c
+index ba6f51c..90ecce7 100644
+--- a/src/shop/script_menu.c
++++ b/src/shop/script_menu.c
+@@ -2174,14 +2174,14 @@ void updateKeeperTextbox(int32_t boxIndex)
+ 	if (boxIndex == 0) {
+ 		showMapHeadTextbox(4, 0xff, 1, 0x4d5);
+ 		TEXTBOX_DATA.box[1].writeCount--;
+-		TEXTBOX_LINES_PTR[MOD_LANG == MOD_LANG_ZH ? 0x240 : 0x246] = 0xd;
+-		TEXTBOX_LINES_PTR[MOD_LANG == MOD_LANG_ZH ? 0x3c0 : 0x3c6] = 0xd;
++		TEXTBOX_LINES_PTR[MOD_LANG_IS_ZH(MOD_LANG) ? 0x240 : 0x246] = 0xd;
++		TEXTBOX_LINES_PTR[MOD_LANG_IS_ZH(MOD_LANG) ? 0x3c0 : 0x3c6] = 0xd;
+ 		updateItemMenuStrings(ITEM_MENU_LEFT, 0xa, 0);
+ 	} else {
+ 		showMapHeadTextbox(5, 0xff, 2, 0x4d5);
+ 		TEXTBOX_DATA.box[2].writeCount--;
+-		TEXTBOX_LINES_PTR[MOD_LANG == MOD_LANG_ZH ? 0x260 : 0x266] = 0xd;
+-		TEXTBOX_LINES_PTR[MOD_LANG == MOD_LANG_ZH ? 0x3e0 : 0x3e6] = 0xd;
++		TEXTBOX_LINES_PTR[MOD_LANG_IS_ZH(MOD_LANG) ? 0x260 : 0x266] = 0xd;
++		TEXTBOX_LINES_PTR[MOD_LANG_IS_ZH(MOD_LANG) ? 0x3e0 : 0x3e6] = 0xd;
+ 		updateItemMenuStrings(ITEM_MENU_RIGHT, 0xa, 0);
+ 	}
+ }
+@@ -2787,8 +2787,8 @@ void updateMojyaTradeStrings(void)
+ 	showMapHeadTextbox(0xf, 0xff, 1, 0x4d6);
+ 
+ 	--TEXTBOX_DATA.box[1].writeCount;
+-	TEXTBOX_LINES_PTR[MOD_LANG == MOD_LANG_ZH ? 0x240 : 0x254] = 0xd;
+-	TEXTBOX_LINES_PTR[MOD_LANG == MOD_LANG_ZH ? 0x340 : 0x354] = 0xd;
++	TEXTBOX_LINES_PTR[MOD_LANG_IS_ZH(MOD_LANG) ? 0x240 : 0x254] = 0xd;
++	TEXTBOX_LINES_PTR[MOD_LANG_IS_ZH(MOD_LANG) ? 0x340 : 0x354] = 0xd;
+ 
+ 	updateItemMenuStrings(ITEM_MENU_LEFT, 0xa, 4);
+ }
+diff --git a/src/std/std_hud.c b/src/std/std_hud.c
+index df890a3..ad27203 100644
+--- a/src/std/std_hud.c
++++ b/src/std/std_hud.c
+@@ -181,7 +181,7 @@ MATRIX STD_BATTLE_START_TEXT_MATRIX = {
+ /* MOD (language): the BATTLE banner's blocks; Spanish ¡LUCHA! (154 blocks, the last one repeated:
+  * tools/localize/textures/misc/battle-banner-es.json) */
+ int16_t STD_BATTLE_START_TEXT_POSITIONS[155][2] = {
+-#if MOD_LANG_BUILD == MOD_LANG_ZH
++#if MOD_LANG_BUILD_ZH
+ 	{ -88, -48 },
+ 	{ -56, -48 },
+ 	{ -48, -48 },
+diff --git a/src/vs/vs_hud.c b/src/vs/vs_hud.c
+index 70e4aad..773d5ff 100644
+--- a/src/vs/vs_hud.c
++++ b/src/vs/vs_hud.c
+@@ -187,7 +187,7 @@ MATRIX VS_BATTLE_START_TEXT_MATRIX = {
+ /* MOD (language): the BATTLE banner's blocks; Spanish ¡LUCHA! (154 blocks, the last one repeated:
+  * tools/localize/textures/misc/battle-banner-es.json) */
+ int16_t VS_BATTLE_START_TEXT_POSITIONS[155][2] = {
+-#if MOD_LANG_BUILD == MOD_LANG_ZH
++#if MOD_LANG_BUILD_ZH
+ 	{ -88, -48 },
+ 	{ -56, -48 },
+ 	{ -48, -48 },
+diff --git a/src/vs/vs_scene.c b/src/vs/vs_scene.c
+index 75dbb96..795788d 100644
+--- a/src/vs/vs_scene.c
++++ b/src/vs/vs_scene.c
+@@ -1363,10 +1363,10 @@ void VS_renderFighterNamePlate(int16_t side)
+ 		} else {
+ 			name = (uint16_t *)fighter2->name;
+ 		}
+-        if (MOD_LANG == MOD_LANG_ZH)
++        if (MOD_LANG_IS_ZH(MOD_LANG))
+             prim = zhVsText(prim, zhVsName(side == 0 ? fighter1 : fighter2),
+                 (i == VS_STATE_ROUND ? offset : 0) + side * 154 - 95, i * 20 - 53, 20, 0, 8, 30);
+-		length = MOD_LANG == MOD_LANG_ZH ? 0 : strlen((char *)name) / 2;
++		length = MOD_LANG_IS_ZH(MOD_LANG) ? 0 : strlen((char *)name) / 2;
+ 		for (n = 0; n < length; n++) {
+ 			SetPolyFT4(prim);
+ 			setRGB0(prim, 0x80, 0x80, 0x80);
+diff --git a/src/vs/vs_select.c b/src/vs/vs_select.c
+index 1f499cb..abd62a1 100644
+--- a/src/vs/vs_select.c
++++ b/src/vs/vs_select.c
+@@ -850,10 +850,10 @@ void VS__renderSelectDigimonPlayer(id)
+ 		AddPrim(ACTIVE_ORDERING_TABLE->org + 10, prim++);
+ 
+ 		text = (uint16_t *)fighters[st->slotIds[baseIdx + i]].name;
+-        if (MOD_LANG == MOD_LANG_ZH)
++        if (MOD_LANG_IS_ZH(MOD_LANG))
+             prim = zhVsText(prim, zhVsName(&fighters[st->slotIds[baseIdx + i]]),
+                 baseX + VS__NAME_POS_X[i], y + VS__NAME_POS_Y[i], 20, 0, 8, 10);
+-		halfLen = MOD_LANG == MOD_LANG_ZH ? 0 : strlen((char *)text) / 2;
++		halfLen = MOD_LANG_IS_ZH(MOD_LANG) ? 0 : strlen((char *)text) / 2;
+ 		for (j = 0; j < halfLen; j++) {
+ 			VS__setPolyFT4White(prim);
+ 			prim->tpage = 7;
+@@ -878,15 +878,15 @@ void VS__renderSelectDigimonPlayer(id)
+ 		for (j = 0; j < 3; j++) {
+ 			if (fighter->moves[j] == 0xff) {
+ 				strcpy(buf, STR_NOT_EQUIPPED);
+-				text = MOD_LANG == MOD_LANG_ZH ? NULL : (uint16_t *)buf;
++				text = MOD_LANG_IS_ZH(MOD_LANG) ? NULL : (uint16_t *)buf;
+ 			} else {
+ 				moveId = DIGI_PARA(registeredSpecies(fighter)).moves[fighter->moves[j] - 0x2e];
+ 				text = (uint16_t *)MOVE_NAMES[moveId];
+ 			}
+-            if (MOD_LANG == MOD_LANG_ZH)
++            if (MOD_LANG_IS_ZH(MOD_LANG))
+                 prim = zhVsText(prim, (char *)text, baseX + panel->x + 1, y + panel->y,
+                     5, st->unk2 - STAT_OFFSETS[j * 2 + 6], 22, 10);
+-			halfLen = MOD_LANG == MOD_LANG_ZH ? 0 : strlen((char *)text) / 2;
++			halfLen = MOD_LANG_IS_ZH(MOD_LANG) ? 0 : strlen((char *)text) / 2;
+ 			for (k = 0; k < halfLen; k++) {
+ 				ch = *text++;
+ 				if (k < 5) {
+diff --git a/tools/gen_lang_files.py b/tools/gen_lang_files.py
+index 41924fd..3419cb0 100644
+--- a/tools/gen_lang_files.py
++++ b/tools/gen_lang_files.py
+@@ -11,13 +11,14 @@ largest group; a shorter group ends with empty rows. LANGxx.BIN patches just the
+ seven-byte route rows and its slot rows. All filenames in the original table and NEW_FILES must have
+ distinct nonzero keys.
+ 
+-  gen_lang_files.py OUT.h --lang "NAME:ES:EN[:PT:FR:DE:IT:JA:CA:-:ID] ..."
++  gen_lang_files.py OUT.h --lang "NAME:ES:EN[:PT:FR:DE:IT:JA:CA:-:ID:-] ..."
+                          --new "NAME ..." --table src/main/file_table_us.c [--slot SLOT.h]
+ """
+ import argparse, os, re, sys
+ 
+-LANGS = 10  # en es pt-br fr de it ja ca zh-hans id (MOD_LANG_*); zh-hans reads its copies from its container, so its
+-            # column (the ninth copy) is always '-'
++LANGS = 11  # en es pt-br fr de it ja ca zh-hans id zh-hant (MOD_LANG_*); the two Chinese read their copies from their
++            # containers (LANGZH.BIN, LANGZT.BIN), so their columns (the ninth and the eleventh copy) are always '-'
++CHINESE = {8: 'LANGZH.BIN', 10: 'LANGZT.BIN'}
+ 
+ 
+ def fnv1a(name):
+@@ -36,11 +37,12 @@ def groups(lang, new):
+     for spec in lang.split():
+         parts = spec.split(':')
+         if not 3 <= len(parts) <= LANGS + 1:
+-            sys.exit(f'gen_lang_files: expected NAME:ES:EN[:PT:FR:DE:IT:JA:CA:-:ID], got {spec}')
++            sys.exit(f'gen_lang_files: expected NAME:ES:EN[:PT:FR:DE:IT:JA:CA:-:ID:-], got {spec}')
+         key = parts[0]
+         copies = parts[1:] + ['-'] * (LANGS + 1 - len(parts))
+-        if copies[8] != '-':
+-            sys.exit(f'gen_lang_files: {key} has a zh-hans copy in LANG_FILES: its copies are in LANGZH.BIN')
++        for lang_, container in CHINESE.items():
++            if copies[lang_] != '-':
++                sys.exit(f'gen_lang_files: {key} has a Chinese copy in LANG_FILES: its copies are in {container}')
+         for c in copies:
+             if c != '-' and c not in new:
+                 sys.exit(f'gen_lang_files: {c} (a copy of {key}) is not in NEW_FILES')
+@@ -85,8 +87,9 @@ def main():
+     for row in rows[0]:
+         if len(hashes.get(fnv1a(row[0]), ())) > 1:
+             sys.exit(f'gen_lang_files: {row[0]} shares its hash with {sorted(hashes[fnv1a(row[0])] - {row[0]})}')
+-    if slots[8]:
+-        sys.exit('gen_lang_files: zh-hans has slot rows: its LANGZH.BIN container cannot have them rewritten')
++    for lang, container in CHINESE.items():
++        if slots[lang]:
++            sys.exit(f'gen_lang_files: language {lang} has slot rows: its {container} container cannot have them rewritten')
+     out = []
+     for lang, table in enumerate(rows):
+         place = {n: i for i, n in enumerate(slots[lang])}
+-- 
+2.55.0
+
