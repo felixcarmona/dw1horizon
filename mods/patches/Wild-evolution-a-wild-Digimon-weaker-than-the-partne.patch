@@ -10,10 +10,10 @@ Subject: [PATCH] Wild evolution: a wild Digimon weaker than the partner can
 ---
  include/dw/mod_rules.h   |  20 ++
  src/btl/battle_hud.c     |  20 ++
- src/btl/battle_main.c    | 575 +++++++++++++++++++++++++++++++++++++++
+ src/btl/battle_main.c    | 602 +++++++++++++++++++++++++++++++++++++++
  src/main/battle_ui.c     |   5 +-
  text/btl/battle_hud.yaml |   9 +
- 5 files changed, 628 insertions(+), 1 deletion(-)
+ 5 files changed, 655 insertions(+), 1 deletion(-)
 
 diff --git a/include/dw/mod_rules.h b/include/dw/mod_rules.h
 index 9e5f82c8..7bc05a7b 100644
@@ -78,7 +78,7 @@ index 1578a11d..fd138b96 100644
  {
  	strcat(BTL_END_BOX_TEXTBUFFER, BTL_STR_YELLOW);
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
-index 10dc0b27..47f0cbb1 100644
+index 10dc0b27..24c7ab65 100644
 --- a/src/btl/battle_main.c
 +++ b/src/btl/battle_main.c
 @@ -33,6 +33,9 @@ static int32_t BTL_FLOOR_PCT __attribute__((section(".bss.hard_zero")));
@@ -107,7 +107,7 @@ index 10dc0b27..47f0cbb1 100644
  
  	BTL_COMMAND_MENU_ACTIVE = 0;
  	while (BTL_isCommandMenuClosed() == 0) {
-@@ -2626,6 +2631,571 @@ void BTL_endQuickStartText(void);
+@@ -2626,6 +2631,598 @@ void BTL_endQuickStartText(void);
   * the section keeps this small array out of .sdata, which the linker places in the main executable */
  int16_t BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_SIZE] __attribute__((section(".data.BTL_CHALLENGE_FIGHT"))) = { -1, -1, -1, -1 };
  
@@ -171,6 +171,7 @@ index 10dc0b27..47f0cbb1 100644
 +	uint8_t moves[4]; /* the target's techniques, */
 +	uint8_t weights[4]; /* their weights */
 +	int16_t effects[5]; /* and their effect slots, loaded with the model */
++	int8_t voice; /* the sound bank (5..7) that took the target's voices, 0 none */
 +} BTL_WE __attribute__((section(".data.BTL_WE"))) = { 0 };
 +
 +static DigimonEntity *weEnemy(int32_t i)
@@ -412,11 +413,29 @@ index 10dc0b27..47f0cbb1 100644
 +	return weProbe(t, n) ? n : -1;
 +}
 +
-+/* species t's model, texture and effects load (1), when the freeze starts, so that under the white only the change
-+ * is left; no room: nothing loads and nothing happens (0) */
-+static int32_t weLoad(int32_t t)
++extern uint32_t ARRAY_SECTION_OFFSET;
++int32_t readVHBFileSectors(int32_t vabId, char *filename, uint8_t *buffer, int32_t offset, int32_t sectors);
++static char WE_VBALL[] = "VBALL"; /* an array: a literal can land in an uncounted .rodata.*.str1.4 */
++
++/* species t's voices (VBALL, as readVBALLSection) into enemy sound bank slot, read whole and at once through the end of
++ * TEXTURE_BUFFER above the script arrays (a fight's GENERAL_BUFFER holds the effects' engine): 1 in, 0 the bank is
++ * empty now (no room in the sound RAM), -1 nothing read (no chunk, no room to read it) */
++static int32_t weVoice(int32_t slot, int32_t t)
 +{
-+	int32_t k, n;
++	int32_t sector, sectors;
++
++	if (slot < 5 || slot > 7 || !getSoundChunk(SOUND_FILE_VBALL, getDigimonVballId(t), &sector, &sectors)) return -1;
++	if (sectors * 0x800 > (int32_t)TEXTURE_BUFFER_SIZE - (int32_t)ARRAY_SECTION_OFFSET) return -1;
++	while (isFileReadQueueBusy()) tickFileReadQueue(0);
++	return readVHBFileSectors(slot, WE_VBALL, (uint8_t *)TEXTURE_BUFFER_ADDR + TEXTURE_BUFFER_SIZE - sectors * 0x800,
++				  sector, sectors) >= 0;
++}
++
++/* species t's model, texture, effects and voices load for enemy i (1), when the freeze starts, so that under the white
++ * only the change is left; no room: nothing loads and nothing happens (0) */
++static int32_t weLoad(int32_t i, int32_t t)
++{
++	int32_t k, n, slot;
 +	int16_t list[5];
 +	int8_t state;
 +
@@ -435,6 +454,13 @@ index 10dc0b27..47f0cbb1 100644
 +		BTL_loadMoveEFE(list, BTL_WE.effects, &state);
 +		while (state > 0) tickFileReadQueue(0);
 +	}
++	/* its voices take the enemy's bank (its cries during the glow are the new ones); a bank the sound RAM cannot hold
++	 * takes the old voices back */
++	BTL_WE.from = weEnemy(i)->entity.type;
++	slot = weEnemy(i)->stats.current.vabId;
++	k = weVoice(slot, t);
++	if (k > 0) BTL_WE.voice = slot;
++	else if (k == 0) weVoice(slot, BTL_WE.from);
 +	return 1;
 +}
 +
@@ -451,7 +477,6 @@ index 10dc0b27..47f0cbb1 100644
 +	Stats s;
 +
 +	BTL_WE.who = i;
-+	BTL_WE.from = e->type;
 +	BTL_WE.to = t;
 +	BTL_WE.posData = pos;
 +	BTL_WE.momentum = e->anim.momentum;
@@ -542,6 +567,8 @@ index 10dc0b27..47f0cbb1 100644
 +	if (!BTL_WE.loaded) return;
 +	BTL_WE.loaded = 0;
 +	BTL_WE.who = 0;
++	if (BTL_WE.voice) weVoice(BTL_WE.voice, BTL_WE.from); /* the old voices back in their bank */
++	BTL_WE.voice = 0;
 +	if (i > 0) {
 +		id = COMBAT_DATA_PTR->player.entityIds[i];
 +		d = (DigimonEntity *)ENTITY_TABLE[id];
@@ -604,7 +631,7 @@ index 10dc0b27..47f0cbb1 100644
 +{
 +	int32_t i;
 +
-+	BTL_WE.active = BTL_WE.evolved = BTL_WE.flash = BTL_WE.who = BTL_WE.loaded = 0;
++	BTL_WE.active = BTL_WE.evolved = BTL_WE.flash = BTL_WE.who = BTL_WE.loaded = BTL_WE.voice = 0;
 +	BTL_WE.aura = -1;
 +	BTL_WE.target = -1;
 +	for (i = 0; i < 4; i++) BTL_WE.enemy[i] = 0;
@@ -646,7 +673,7 @@ index 10dc0b27..47f0cbb1 100644
 +	for (i = 1; i <= ENEMY_COUNT; i++) {
 +		if (!(BTL_WE.enemy[i] & WE_PENDING) || !weCalm(i)) continue;
 +		t = weTarget(i);
-+		if (t < 0 || !weLoad(t)) { /* no room for it in this fight: nothing */
++		if (t < 0 || !weLoad(i, t)) { /* no room for it in this fight: nothing */
 +			BTL_WE.enemy[i] &= ~WE_PENDING;
 +			continue;
 +		}
@@ -679,7 +706,7 @@ index 10dc0b27..47f0cbb1 100644
  /* MOD (resident challenges, mod_rules.h): a battle the script armed as a challenge. Every foe of the row's species
   * takes, for each stat, the larger of its own (the story gives the challenger its species sheet's) and the partner's
   * times (100 + percent) / 100, at most 9999; the bag empties if the rule says so; with the no-late-step rule NORMAL's
-@@ -2638,9 +3208,11 @@ static int32_t modChallengeBattle(void)
+@@ -2638,9 +3235,11 @@ static int32_t modChallengeBattle(void)
  	int16_t *own, *partner;
  
  	MOD_CHALLENGE_NO_BAG = 0;
@@ -691,7 +718,7 @@ index 10dc0b27..47f0cbb1 100644
  	writePStat(BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_ARMED], 0);
  	if (MOD_CHALLENGE[MOD_CHALLENGE_VAR + 2 * (k - 1)] < 0) return 0x10000;
  	k = readPStat(MOD_CHALLENGE[MOD_CHALLENGE_VAR + 2 * (k - 1)]);
-@@ -2700,6 +3272,7 @@ int32_t BTL_battleMain(void)
+@@ -2700,6 +3299,7 @@ int32_t BTL_battleMain(void)
  		COMBAT_DATA_PTR->player.entityIds[1] = enemies[1];
  	}
  	BTL_initializeCombat();
@@ -699,7 +726,7 @@ index 10dc0b27..47f0cbb1 100644
  	BTL_handleBattleIntro();
  	BTL_onlineBegin();
  	for (;;) {
-@@ -2730,6 +3303,7 @@ int32_t BTL_battleMain(void)
+@@ -2730,6 +3330,7 @@ int32_t BTL_battleMain(void)
  			}
  		}
  		if (BTL_OL.active && !BTL_onlineWaitTick()) break; /* MOD (online battles): this tick's pads */
@@ -707,7 +734,7 @@ index 10dc0b27..47f0cbb1 100644
  		BTL_tickPartnerAI();
  		BTL_tickEnemyAI();
  		BTL_tickFighterStates();
-@@ -2745,6 +3319,7 @@ int32_t BTL_battleMain(void)
+@@ -2745,6 +3346,7 @@ int32_t BTL_battleMain(void)
  		BATTLE_FRAME_COUNT++;
  	}
  	BTL_onlineEnd();

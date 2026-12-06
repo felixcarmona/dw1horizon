@@ -687,8 +687,11 @@ JSON has none). The state is `BTL_WE`, also in the overlay: the main executable 
   the file queue and the SPU drained first) wants a free model slot, the largest free heap block big
   enough for the model, its texture's staging and the new entity's position and momentum data, and
   room for its techniques' effect files below the overlay. With room, everything the change needs is
-  read there and then (`weLoad`: the model with `loadMMD`, synchronous, beside the old one, and the
-  techniques' effect files with `BTL_loadMoveEFE`), before the glow, so the white hides no loading
+  read there and then (`weLoad`: the model with `loadMMD`, synchronous, beside the old one, the
+  techniques' effect files with `BTL_loadMoveEFE`, and the target's voices, `weVoice`, into the
+  enemy's own sound bank 4 + *i*, read through the end of `TEXTURE_BUFFER` above the script arrays
+  because the fight's `GENERAL_BUFFER` holds the effects' engine; a bank the sound RAM cannot hold
+  takes the old voices back), before the glow, so the white hides no loading
   and stays short. Without room nothing happens: no freeze, no change.
 - **The freeze** (`weStart`): `NO_AI_FLAG = 1` with `FINISHING_ENTITY` set to the tamer, who is no
   fighter, so everyone stands as during a finisher and nobody's queued move starts; the enemy gets the
@@ -714,7 +717,7 @@ JSON has none). The state is `BTL_WE`, also in the overlay: the main executable 
   sequence and on a flight or a defeat alike): the species, position and momentum data, animation,
   stats and HP go back, the new data and model are freed and the heap's free pointer is put back, so
   the heap is as it was before the fight (a battle that ended during the glow, before the change,
-  only gives the loaded model back). The evolved enemy keeps the old species' voice.
+  only gives the loaded model back) and the old species' voices go back into the enemy's sound bank.
 - **Rewards**: `handleBattleEndBox` counts an evolved enemy's bits at `bitsPercent` of the
   pre-evolution's (`BTL_wildEvolveBits`), before `economy.battle.bitsPercent`, and its drop is the
   pre-evolution's; its stat gains follow the evolved field stats. The end box adds "The wild *name*

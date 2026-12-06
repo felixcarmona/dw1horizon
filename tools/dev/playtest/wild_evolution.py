@@ -307,6 +307,39 @@ def vram_check(e, exe, vram, ram):
     return out
 
 
+def voice_match(e, exe, ram, k, t):
+    """how much of enemy k's sound bank header (bank 4 + k, VHB_HEADER_VBALL_k) is species t's voices as VBALL.VHB has
+    them (readVBALLSection's chunk): the share of equal bytes, 1.0 the same"""
+    sys.path.insert(0, str(ROOT / 'tools'))
+    import species, sound
+    build = Path(exe).parent.parent
+    _, _, rows = species.read_archive(build / 'DIGI.DAT')
+    path = build / 'sound' / 'VBALL.VHB'
+    _, ent = sound.VhbFile(str(path)).index()
+    if t < 0:
+        return rows
+    sec, n = ent[rows[t]['vball']]
+    chunk = path.read_bytes()[sec * 2048:(sec + n) * 2048]
+    w0, w1 = struct.unpack_from('<II', chunk)
+    hdr = chunk[w0 & ~3:w1]
+    have = ram[e.A(f'VHB_HEADER_VBALL_{k}') - 0x80000000:][:len(hdr)]
+    return round(sum(x == y for x, y in zip(hdr, have)) / len(hdr), 3)
+
+
+def voices(e, exe, ram, pairs):
+    """{enemy: (share of the target's voices, share of the old species', their VBALL ids)} for 'k=t:evolved' pairs (libsnd
+    rewrites part of a header it opens: about 0.83 is the same bank)"""
+    out = {}
+    for x in pairs.split():
+        if not x.endswith(':evolved'):
+            continue
+        k, t = (int(v) for v in x.split(':')[0].split('='))
+        f = int(e.run('lua', 'return tostring(WS.types)').split()[k - 1])
+        rows = voice_match(e, exe, ram, k, -1)
+        out[k] = (voice_match(e, exe, ram, k, t), voice_match(e, exe, ram, k, f), rows[t]['vball'], rows[f]['vball'])
+    return out
+
+
 def heap_blocks(e, ram8):
     """malloc3's free list as (address, bytes) in address order, and the free pointer: the same before and after a
     fight means the heap is exactly as it was (in the 8 MB mode the heap is above the low 2 MB: the whole RAM is read)"""
@@ -363,7 +396,7 @@ def run_case(e, a, case, base, out):
     field = [list(struct.unpack_from('<4h', ram, p - 0x80000000 + 0x38)) + list(struct.unpack_from('<h', ram, p - 0x80000000 + 0x48))
              for p in entities if p >= 0x80000000]
     arm_call(e, 'startBattle', [2])
-    start = time.monotonic(); seen = False; shot = False; boxed = False; trail = []; vram = None
+    start = time.monotonic(); seen = False; shot = False; boxed = False; trail = []; vram = None; voice_change = {}
     while time.monotonic() - start < a.seconds:
         ram = e.ram(); gs = e.peek('GAME_STATE', 'H', ram)
         seen = seen or gs == 1
@@ -380,6 +413,7 @@ def run_case(e, a, case, base, out):
             e.run('shot', str(out / f'{name}-evolve.png')); shot = time.monotonic()
         elif shot and shot is not True and time.monotonic() > shot + 1.5:   # the new model or the aura after the reveal
             e.run('shot', str(out / f'{name}-reveal.png')); shot = True
+            voice_change = voices(e, a.exe, e.ram(), e.run('lua', 'return tostring(WS.changed)'))
             if os.environ.get('WE_VRAM'):   # the VRAM and RAM after the change: the new model's texture and palette
                 subprocess.run([sys.executable, str(ROOT / 'tools/dev/emulator.py'), 'vram', str(out / f'{name}-vram.bin')], env=e.env, check=True)
                 (out / f'{name}-ram.bin').write_bytes(e.ram())
@@ -414,7 +448,8 @@ def run_case(e, a, case, base, out):
                              f'BTL_WE={ram[e.A("BTL_WE") - 0x80000000:e.A("BTL_WE") - 0x80000000 + 16].hex()} {report(e)}'[:1900])
     e.wait(3); e.run('shot', str(out / f'{name}-after.png'))   # the field after the fight, past a flight's fade-in: the old species back where it stood
     ram = e.ram()
-    row.update(report(e), vram=vram, money_after=e.peek('MONEY', 'i', ram),
+    row.update(report(e), vram=vram, voice_change=voice_change, voice_after=voices(e, a.exe, ram, report(e)['changed'] or ''),
+               money_after=e.peek('MONEY', 'i', ram),
                outcome=ram[e.A('SCRIPT_STATE') - 0x80000000 + 345 + 255])
     row['field_after'] = [list(struct.unpack_from('<4h', ram, p - 0x80000000 + 0x38)) + list(struct.unpack_from('<h', ram, p - 0x80000000 + 0x48))
                           for p in entities if p >= 0x80000000]
@@ -449,6 +484,10 @@ def check(row, rules):
             rows = lines['evolve'] + (3 if evolved and lines['evolve'] + 3 <= 13 else 0)
             assert lines['shown'] == rows, row
     assert row['field_after'] == row['field_before'], (row['field_before'], row['field_after'])
+    for k, (new, old, t, f) in row.get('voice_change', {}).items():   # the evolved enemy cries with the target's voices
+        assert t == f or new > old, row
+    for k, (new, old, t, f) in row.get('voice_after', {}).items():    # and its own ones are back after the fight
+        assert t == f or old > new, row
     if name.split('-')[-1] in ('flee', 'lose'):
         assert row['money_after'] == row['money_before'], row
         assert any(x in ' '.join(row['events']) for x in ('run selected', 'partner at 0 HP')), row
