@@ -236,7 +236,7 @@ def build(out, extracted, run_with=None, scratch=None, language="es"):
         d = run('cards-cups', [['cards_out.py'], ['grades_es.py'], ['fr_es.py']], work, ext, run_with, language=language)
         card = bytearray(open(os.path.join(ext, 'CARD/CARD.ALL'), 'rb').read())
         # English shares this pass's name bars when they are in Latin letters: a Chinese pass draws them again for it
-        latin = d if language != 'zh-hans' else run('cards-cups', [['cards_out.py']], os.path.join(work, 'latin'), ext,
+        latin = d if language not in ('zh-hans', 'zh-hant') else run('cards-cups', [['cards_out.py']], os.path.join(work, 'latin'), ext,
                                                     run_with, language='en')
         for lang in (language, 'en'):
             c = bytearray(card)

@@ -12,7 +12,16 @@ from tools.localize.catalog import LANGUAGES, UI, word
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LATIN = ('fr', 'de', 'it', 'ca', 'id')
-BATTLE = dict(fr='COMBAT!', de='KAMPF!', it='LOTTA!', ja='バトル!', ca='COMBAT!', **{'zh-hans':'战斗！'}, id='DUEL!')
+BATTLE = dict(fr='COMBAT!', de='KAMPF!', it='LOTTA!', ja='バトル!', ca='COMBAT!', **{'zh-hans':'战斗！', 'zh-hant':'戰鬥！'},
+              id='DUEL!')
+# The Chinese whose fonts draw the labels (tools/chinese.py VARIANTS): set by the entry points that know the language,
+# so zh-hant's art is drawn with the Hong Kong glyphs.
+SCRIPT = ['zh-hans']
+
+
+def script(language):
+    if language in ('zh-hans', 'zh-hant'):
+        SCRIPT[0] = language
 
 
 @lru_cache(None)
@@ -34,8 +43,8 @@ def native(text, maxh=11):
     their own size, empty rows above and below cropped"""
     chinese = any('\u3400' <= char <= '\u9fff' for char in text)
     if chinese:
-        from tools.chinese import read_json
-        data = read_json(os.path.join(ROOT, 'tools/font/chinese-ui.json' if maxh < 12 else 'tools/font/chinese.json'))['glyphs']
+        from tools.chinese import read_json, variant
+        data = read_json(os.path.join(ROOT, variant(SCRIPT[0])['ui_font' if maxh < 12 else 'font']))['glyphs']
         table = {char:[''.join('#' if not (bits & (0x8000 >> x)) else '.' for x in range(row[0]))
                        for bits in row[1:]] for char,row in data.items()}
     else:
@@ -182,6 +191,8 @@ OPEN = {
     ('ca', 'QUANT.', (102, 41, 20, 7)): '24 px wide in the header font',
     ('zh-hans', '编号', (48, 34, 10, 7)): 'UI font 16x7',
     ('zh-hans', '空气', (50, 24, 14, 10)): 'UI font 16x7',
+    ('zh-hant', '編號', (48, 34, 10, 7)): 'UI font 16x7',
+    ('zh-hant', '空氣', (50, 24, 14, 10)): 'UI font 16x7',
 }
 
 
@@ -234,6 +245,7 @@ def font_b_kinds(labelled, language):
 def battle_banner(language):
     """the battle-start banner: one 8x12 block per pixel of the word at its own size (French, German, Italian,
     Catalan: SYSTEM_W's 7-row stat letters; else font B), rows centred on the old seven rows' middle (y -12)"""
+    script(language)
     if language in LATIN:
         rows = compose(systemw_fonts()[0].STAT, BATTLE[language])
     else:
@@ -271,6 +283,7 @@ def trimmed(cell, background):
 def rendered(item, text, rect, language=''):
     """-> (cell in palette indices, background, bottom-aligned) in the Spanish SYSTEM_W font of the item's kind"""
     from tools.localize.systemw import PANEL_CELLS, PANEL_LABEL_ROOM, PANEL_LABEL_GAP
+    script(language)
     F, Wd = systemw_fonts()
     en, rh = item['en'], rect[3]
     # the panel's labels end before its arrows: a wider word takes the compact, then the narrow letters
@@ -327,7 +340,8 @@ def stand_row(item, rect):
 def lift(item, text, rect, language):
     """-> the rows a Japanese or Chinese label's crop goes up by (systemw.py crop_tables) when its word, drawn in font B
     at the top of its cell, stands lower than stand_row: the cell has no room above for its taller letters"""
-    if language not in ('ja', 'zh-hans') or kind(item['en']) == 'gold':
+    script(language)
+    if language not in ('ja', 'zh-hans', 'zh-hant') or kind(item['en']) == 'gold':
         return 0
     for pad in (2, 1, 0):   # as apply's fit() picks font B's bitmap
         try:
@@ -399,12 +413,13 @@ def apply(files, language, work):
     if language not in LANGUAGES:
         return
     from tools.localize.build import tim_entries, put_indices
-    if language == 'zh-hans':
+    script(language)
+    if language in ('zh-hans', 'zh-hant'):
         for (code,path),data in list(files.items()):
             if code == 'en' and path.startswith('STDDAT/GRADE/'):
                 files.setdefault((language,path),bytearray(data))
     col = LANGUAGES.index(language)
-    least = 1 if language in ('ja', 'zh-hans') else 2   # line_of: Japanese and Chinese stand on their lowest ink
+    least = 1 if language in ('ja', 'zh-hans', 'zh-hant') else 2   # line_of: Japanese and Chinese stand on their lowest ink
     grids = {}
 
     def grid(path, entry=0):
@@ -533,10 +548,11 @@ def apply(files, language, work):
     sizes = SHARED_SIZES
     pf = pixfont()
     check_cells([(u, v, *sizes[e]) for e, (_, u, v) in CELLS.items()])
-    if language == 'zh-hans':
-        from tools.localize.systemw import CHINESE_MENU_CELLS, CHINESE_MENU_SIZE, check_chinese_menu_cells
+    if language in ('zh-hans', 'zh-hant'):
+        from tools.localize.systemw import CHINESE_MENU_CELLS, CHINESE_MENU_SIZE, CHINESE_MENU_WORDS_HANT, check_chinese_menu_cells
         check_chinese_menu_cells()
         for text, u, v in CHINESE_MENU_CELLS.values():
+            text = CHINESE_MENU_WORDS_HANT[text] if language == 'zh-hant' else text
             for path, entry in [('ETCDAT/SYSTEM_W.TIM', 0), ('ETCDAT/ETCTIM.BIN', 8)]:
                 draw(path, (u, v, *CHINESE_MENU_SIZE), text, 10, 15, 13,
                      entry, preserve=True, padding=0)
@@ -549,8 +565,8 @@ def apply(files, language, work):
                      entry, preserve=True, padding=1, bottom=language in LATIN,
                      fonts=[(pf.LABEL6, 1), (pf.LABEL6_COMPACT, 1)] if language in LATIN else (None,))
 
-    if language == 'zh-hans':
-        from tools.localize.chinese_catalog import SMALL
+    if language in ('zh-hans', 'zh-hant'):
+        SMALL = chinese_catalog(language).SMALL
         # The partner icon retains its original cell; its Chinese label fits it.
         for path, entry in [('ETCDAT/FI_INFO.TIM', 0), ('ETCDAT/ETCTIM.BIN', 4)]:
             draw(path, (80, 27, 28, 7), SMALL['partner'], 15, 0, 1,
@@ -570,27 +586,28 @@ def apply(files, language, work):
                     ('デジタルモンスター コロシアム','オープンたいかい','ランク '),
                     ('COLISEU DIGITALMONSTER','TORNEIG OBERT','CATEGORIA '),
                     ('数码宝贝竞技场','公开赛','等级 '),
-                    ('KOLOSEUM DIGITALMONSTER','TURNAMEN TERBUKA','GRADE ')][col]
+                    ('KOLOSEUM DIGITALMONSTER','TURNAMEN TERBUKA','GRADE '),
+                    ('數碼暴龍競技場','公開賽','等級 ')][col]
         draw(path,(0,64,256,14),captions[0],white,0,grey)
         draw(path,(0,78,256,15),captions[1],white,0,grey)
         draw(path,(0,93,256,27),captions[2]+letter,white,0,grey)
 
-    push = ('APPUYEZ','DRÜCKEN','PREMI','おす','PREM','按下','TEKAN')[col]
-    finish = ('FINI!','FINALE!','FINALE!','ひっさつ!','FINAL!','必杀！','FINAL!')[col]
+    push = ('APPUYEZ','DRÜCKEN','PREMI','おす','PREM','按下','TEKAN','按下')[col]
+    finish = ('FINI!','FINALE!','FINALE!','ひっさつ!','FINAL!','必杀！','FINAL!','必殺！')[col]
     for path, entry in [('ETCDAT/BI_IN.TIM',0), ('ETCDAT/ETCTIM.BIN',0)]:
         draw(path,(139,8,31,9),push,10,0,1,entry,bottom=language in LATIN,
              fonts=[(pf.BUBBLE7,1)] if language in LATIN else (None,))
         draw(path,(0,29,46,15),finish,12,0,10,entry,lambda y: 11 if y >= 12 else 14 if y >= 10 else 12)
-    draw('ETCHI/LIFE.TIM',(48,0,64,24),('VIE','LEBEN','VITA','のこり','VIDA','生命','NYAWA')[col],7,0,8)
+    draw('ETCHI/LIFE.TIM',(48,0,64,24),('VIE','LEBEN','VITA','のこり','VIDA','生命','NYAWA','生命')[col],7,0,8)
     # (the title's Press Start line is the misc recipe's, in the disc's own letters: tools/localize/title_letters.py)
-    draw('STDDAT/STDTIM.BIN',(0,8,144,24),('TEMPS ÉCOULÉ!','ZEIT UM!','TEMPO!','じかんぎれ!','TEMPS!','时间到！','WAKTU HABIS!')[col],1,0,15,2)
-    draw('STDDAT/TAISEN2.TIM',(48,0,79,14),('MODE VS','VS-MODUS','MODO VS','VS モード','MODE VS','对战模式','MODE VS')[col],1,15,14)
-    draw('STDDAT/TAISEN_F.TIM',(120,0,124,13),('MODE COMBAT','KAMPFMODUS','MODO LOTTA','バトルモード','MODE COMBAT','战斗模式','MODE DUEL')[col],5,15,1)
-    draw('STDDAT/TAISEN_F.TIM',(120,14,124,13),('CHOISIR UNE ARÈNE','ARENA WÄHLEN','SCEGLI ARENA','ステージせんたく','TRIA ESCENARI','选择场地','PILIH ARENA')[col],5,15,1)
-    draw('STDDAT/TAISEN_F.TIM',(0,248,51,8),('COMBAT','KAMPF','LOTTA','バトル','COMBAT','战斗','DUEL')[col],3,0,1,
+    draw('STDDAT/STDTIM.BIN',(0,8,144,24),('TEMPS ÉCOULÉ!','ZEIT UM!','TEMPO!','じかんぎれ!','TEMPS!','时间到！','WAKTU HABIS!','時間到！')[col],1,0,15,2)
+    draw('STDDAT/TAISEN2.TIM',(48,0,79,14),('MODE VS','VS-MODUS','MODO VS','VS モード','MODE VS','对战模式','MODE VS','對戰模式')[col],1,15,14)
+    draw('STDDAT/TAISEN_F.TIM',(120,0,124,13),('MODE COMBAT','KAMPFMODUS','MODO LOTTA','バトルモード','MODE COMBAT','战斗模式','MODE DUEL','戰鬥模式')[col],5,15,1)
+    draw('STDDAT/TAISEN_F.TIM',(120,14,124,13),('CHOISIR UNE ARÈNE','ARENA WÄHLEN','SCEGLI ARENA','ステージせんたく','TRIA ESCENARI','选择场地','PILIH ARENA','選擇場地')[col],5,15,1)
+    draw('STDDAT/TAISEN_F.TIM',(0,248,51,8),('COMBAT','KAMPF','LOTTA','バトル','COMBAT','战斗','DUEL','戰鬥')[col],3,0,1,
          bottom=language in LATIN, fonts=[(F.STAT,1)] if language in LATIN else (None,))
-    if language == 'zh-hans':
-        from tools.localize.chinese_catalog import SMALL, VS_ARENAS
+    if language in ('zh-hans', 'zh-hant'):
+        SMALL, VS_ARENAS = chinese_catalog(language).SMALL, chinese_catalog(language).VS_ARENAS
         # The mode sprites sample the three baked captions above their numerals.
         for u in (0, 52, 104):
             draw('STDDAT/TAISEN_F.TIM', (u,232,52,9), SMALL['fight'], 3, 15, 1,
@@ -599,9 +616,9 @@ def apply(files, language, work):
             for row, text in enumerate(lines):
                 draw('STDDAT/TAISEN_F.TIM', (u,v+row*12,w,12), text, ink, 15, 1,
                      preserve=True, padding=1)
-        from tools.localize.chinese_catalog import CUPS, CAPTIONS
-        from tools.chinese import wrap, read_json
-        caption_font = read_json(os.path.join(ROOT,'tools/font/chinese.json'))['glyphs']
+        CUPS, CAPTIONS = chinese_catalog(language).CUPS, chinese_catalog(language).CAPTIONS
+        from tools.chinese import wrap, read_json, variant
+        caption_font = read_json(os.path.join(ROOT, variant(language)['font']))['glyphs']
         for name in [*CUPS, *('GRADE'+rank for rank in 'ABCDRS')]:
             path = 'STDDAT/GRADE/'+name+'.TIM'
             w,h,px = grid(path)
@@ -631,3 +648,8 @@ def apply(files, language, work):
     for (path, entry), (w,h,px) in grids.items():
         put_indices(files[language,path],entry,px)
     json.dump(battle_banner(language),open(os.path.join(work,'battle-banner-es.json'),'w'),ensure_ascii=False)
+
+
+def chinese_catalog(language):
+    from tools.localize.chinese_catalog import for_language
+    return for_language(language)

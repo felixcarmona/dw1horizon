@@ -136,10 +136,10 @@ def fit_keeping_codes(tb, k, v):
 def exe_bank(source, glyphs=None, exe_font='original'):
     """-> (bank dict, [(key, why it stays the build's)]). glyphs: how many extra glyphs the executable has (None: all);
     exe_font: its font (original, a, b: docs/mods/font.md "Fonts"), which measures the item names."""
-    chinese = source == 'zh-hans'
+    chinese = source in ('zh-hans', 'zh-hant')
     if chinese:
         from tools.chinese import encoding, repertoire, row_metrics, font_glyphs
-        font = {char: f'{code:04X}' for char, code in encoding(repertoire()).items()}
+        font = {char: f'{code:04X}' for char, code in encoding(repertoire(language=source)).items()}
         exe_font = 'b'
     else:
         font = font_map(glyphs)
@@ -158,7 +158,7 @@ def exe_bank(source, glyphs=None, exe_font='original'):
     tb = TextBank('en', 'us')
     if chinese:
         from tools.chinese import configure_compiler
-        configure_compiler(BE)
+        configure_compiler(BE, source)
     src = json.load(open(p, encoding='utf-8'))
     if source not in ('us', 'ours', 'jp', 'jp-rev1', 'es-fan'):      # a language of ours (text/es/): what it lacks stays our English
         po = os.path.join(ROOT, 'text', 'ours', 'names.json')
@@ -184,7 +184,7 @@ def exe_bank(source, glyphs=None, exe_font='original'):
         if size is not None and encoded_len(t, font) > size - 1:
             kept.append((k, f'{encoded_len(t, font)} bytes; the record holds {size - 1}')); continue
         if k.startswith(ITEM_NAME):
-            pixels = row_metrics(v, font_glyphs())[0] if chinese else list_width(v, exe_font)
+            pixels = row_metrics(v, font_glyphs(source))[0] if chinese else list_width(v, exe_font)
             if pixels > ITEM_LIST_W:
                 kept.append((k, f'{pixels} px; the item lists draw {ITEM_LIST_W}')); continue
         out[k] = t

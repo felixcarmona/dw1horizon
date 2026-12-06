@@ -116,8 +116,10 @@ def outputs(root=ROOT):
                               'converted to Traditional forms and need native Hong Kong review.')
         yield dest, render(data)
     yield root / 'text' / HANT / 'catalog.json', render(
-        {'_about': 'Baked-label wording (tools/localize/chinese_catalog.py) converted for the glyph repertoire.',
-         'texts': [text(cc, t) for t in catalog(root)]})
+        {'_about': 'Baked-label wording (tools/localize/chinese_catalog.py) converted for the glyph repertoire; '
+                   '"map" gives each Simplified label its Traditional form for the baked art.',
+         'texts': [text(cc, t) for t in catalog(root)],
+         'map': {t: text(cc, t) for t in catalog(root)}})
 
 
 def main(argv=None):

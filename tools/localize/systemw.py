@@ -20,6 +20,9 @@ CHINESE_MENU_CELLS = {
     6: ('睡觉', 232, 110), 7: ('钓鱼', 176, 70),
 }
 CHINESE_MENU_SIZE = (24, 13)
+# the same words in Traditional Chinese (tools/localize/chinese_catalog.py's UI, converted), at the same cells
+CHINESE_MENU_WORDS_HANT = {'道具': '道具', '状态': '狀態', '玩家': '玩家', '表扬': '表揚', '训斥': '訓斥', '睡觉': '睡覺',
+                           '钓鱼': '釣魚'}
 
 
 def check_chinese_menu_cells():
@@ -135,11 +138,11 @@ ZH_FILTH_CELL = (176, 23, 16, 10)
 
 def relocated_rect(item, language=None):
     key = item['en'], item['es']
-    if language == 'zh-hans' and key == ('FILTH', 'MUGRE'):
+    if language in ('zh-hans', 'zh-hant') and key == ('FILTH', 'MUGRE'):
         return ZH_FILTH_CELL
     if language == 'ja' and key in JA_CELLS:
         return JA_CELLS[key]
-    if language in ('fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id') and key in STAT_CELLS:
+    if language in ('fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id', 'zh-hant') and key in STAT_CELLS:
         return STAT_CELLS[key]
     if language == 'id' and key in ID_ELEMENT_CELLS:
         return ID_ELEMENT_CELLS[key]
@@ -179,11 +182,16 @@ def crop_tables(source, metadata):
                 for line in first.splitlines()[1:] if '{' in line]
         existing = {m.group(1): [[int(x, 16) for x in re.findall(r'0x([a-fA-F0-9]+)', line)]
                                  for line in m.group(2).splitlines() if '{' in line]
-                    for m in re.finditer(r'MOD_LANG_BUILD == MOD_LANG_(\w+)\n(.*?)(?=#elif|$)', source[a:b], re.S)}
+                    for m in re.finditer(r'MOD_LANG_BUILD(?: == MOD_LANG_|_)(\w+)\n(.*?)(?=#elif|$)', source[a:b], re.S)}
         variants = []
         for lang, macro in [('es', 'ES'), ('pt-br', 'PT_BR'), ('fr', 'FR'),
-                            ('de', 'DE'), ('it', 'IT'), ('ja', 'JA'), ('ca', 'CA'), ('zh-hans', 'ZH'), ('id', 'ID')]:
+                            ('de', 'DE'), ('it', 'IT'), ('ja', 'JA'), ('ca', 'CA'), ('zh-hant', 'ZH_HANT'), ('zh-hans', 'ZH'),
+                            ('id', 'ID')]:
+            # Traditional Chinese has rows of its own (its Hong Kong glyphs stand on other rows): before the
+            # MOD_LANG_BUILD_ZH table both Chinese builds would otherwise take
             meta = metadata['pt-br' if lang == 'pt-br' else 'es']
+            from tools.localize.labels import script
+            script(lang)
             rr = [r.copy() for r in rows]
 
             def m_es(en, es=None):
@@ -191,7 +199,7 @@ def crop_tables(source, metadata):
 
             def put(i, en, es=None, shifted=False):
                 m = next(x for x in meta if x['en'] == en and (es is None or x['es'] == es))
-                rect = relocated_rect(m, lang) if lang in ('fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id') else None
+                rect = relocated_rect(m, lang) if lang in ('fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id', 'zh-hant') else None
                 u, v, w, h = rect or [m[k] for k in ('u', 'v', 'w', 'h')]
                 rr[i][2:] = [w, h, u, v + (128 if shifted else 0)]
                 return w
@@ -214,13 +222,13 @@ def crop_tables(source, metadata):
                         span = columns(meta, next(x for x in meta if x['en'] == en), lang)
                         rr[i][0] = (stat_left(en, span) - span[0]) & 65535
                     lifted(i, en, rows[i][1] - (rows[i][1] >> 15 << 16))
-            elif name == 'MOVES_VIEW_ELEMENT_NAMES' and lang in ('ja', 'zh-hans'):
+            elif name == 'MOVES_VIEW_ELEMENT_NAMES' and lang in ('ja', 'zh-hans', 'zh-hant'):
                 # Japanese and Chinese draw their names in font B: their crops were measured on those words (at y 0)
-                rr = [r.copy() for r in existing[macro]]
+                rr = [r.copy() for r in existing.get(macro, existing.get('ZH', []))]
                 for i, en in enumerate(('FIRE', 'BATTLE', 'AIR', 'NATURE', 'ICE', 'MECH', 'FILTH',
                                         'DARK', 'LIGHT', 'WATER', 'WEAPON', 'EARTH')):
                     lifted(i, en, 0)
-                if lang == 'zh-hans':
+                if lang in ('zh-hans', 'zh-hant'):
                     # the filth name's own cell (ZH_FILTH_CELL), 16 wide at the earth name's x
                     put(6, 'FILTH', shifted=True)
                     rr[6][0] = rr[3][0]
@@ -246,7 +254,7 @@ def crop_tables(source, metadata):
                 for (i, en, es), left, (first, _) in zip(headers, header_lefts(spans), spans):
                     put(i, en, es)
                     rr[i][0] = (left - first) & 65535
-                    if lang in ('fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id'):
+                    if lang in ('fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id', 'zh-hant'):
                         rr[i][1] = (TECH_HEADER_LINE - TECH_LINE) & 65535
                 rr[3][0] = TECH_MP_LEFT - (TECH_MP[1] - TECH_MP[0])     # the original MP, over its column too
             else:
@@ -258,19 +266,20 @@ def crop_tables(source, metadata):
                         first, _ = columns(meta, next(x for x in meta if x['en'] == en and
                                                       (es is None or x['es'] == es)), lang)
                         rr[i][0] = (PANEL_LEFT - first) & 65535
-                    if lang in ('fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id') and i != 2:
+                    if lang in ('fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id', 'zh-hant') and i != 2:
                         # The word sits at its cell's left edge, standing on the English label's line, and the crop
                         # stops where the arrow starts (as in Spanish); MP keeps the original cell, row and arrow.
                         if i in (1, 3, 4):
                             # (a Japanese or Chinese word wider than that keeps the columns it needs)
                             from tools.localize.labels import native
-                            wide = len(native(word(m_es(en, es), lang))[0]) if lang in ('ja', 'zh-hans') else 0
+                            wide = len(native(word(m_es(en, es), lang))[0]) if lang in ('ja', 'zh-hans', 'zh-hant') else 0
                             rr[i][2] = min(rr[i][2], max(PANEL_LABEL_ROOM - (s16(rr[i][0]) + 0x8c), wide))
                         rr[i][1] = (TECH_PANEL_LINES[i] - TECH_LINE) & 65535
-                    elif lang in ('fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id'):
+                    elif lang in ('fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id', 'zh-hant'):
                         rr[i][1] = 46   # absolute coordinates: regeneration is idempotent
             variants.append(('#if' if not variants else '#elif') +
-                            ' MOD_LANG_BUILD == MOD_LANG_' + macro + '\n' +
+                            # both Chinese builds share one table (lang.h's MOD_LANG_BUILD_ZH)
+                            (' MOD_LANG_BUILD_ZH' if macro == 'ZH' else ' MOD_LANG_BUILD == MOD_LANG_' + macro) + '\n' +
                             ''.join('\t{ ' + ', '.join('0x%04x' % x for x in r) + ' },\n' for r in rr))
         source = source[:a] + '\n'.join(variants) + '\n' + source[b:]
     from tools.localize.status_art import crop_tables as status_crops

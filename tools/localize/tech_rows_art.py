@@ -39,13 +39,13 @@ OTHER_CELLS = {('DARK', 'SOMBRA'): (0, 41, 34, 10), ('LIGHT', 'LUZ'): (34, 41, 3
 
 
 def icon_cells(language):
-    return ZH_ICON_CELLS if language == 'zh-hans' else NEW_ICON_CELLS
+    return ZH_ICON_CELLS if language in ('zh-hans', 'zh-hant') else NEW_ICON_CELLS
 
 
 def other_cell(key, language):
     """-> the cell a language other than Spanish and Portuguese draws this new name in, or None"""
     if key in WIDE_CELLS:
-        return (ZH_CELLS if language == 'zh-hans' else WIDE_CELLS)[key]
+        return (ZH_CELLS if language in ('zh-hans', 'zh-hant') else WIDE_CELLS)[key]
     return OTHER_CELLS.get(key)
 
 

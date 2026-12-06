@@ -19,7 +19,7 @@ from tools.languages import CODES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXTRACTED = os.path.join(ROOT, 'extracted', '')
-MACROS = {'es': 'ES', 'pt-br': 'PT_BR', 'fr': 'FR', 'de': 'DE', 'it': 'IT', 'ja': 'JA', 'ca': 'CA', 'zh-hans': 'ZH', 'id': 'ID'}
+MACROS = {'es': 'ES', 'pt-br': 'PT_BR', 'fr': 'FR', 'de': 'DE', 'it': 'IT', 'ja': 'JA', 'ca': 'CA', 'zh-hans': 'ZH', 'id': 'ID', 'zh-hant': 'ZH_HANT'}
 CJK = ('ja', 'zh-hans')
 
 # (table, row, what): the labels checked; rows of one screen line are listed together
@@ -50,10 +50,10 @@ def table(source, name, language):
     begin = source.index('IconRect ' + name + '[')
     body = source[begin:source.index('\n};', begin)]
     block = re.search(r'#if MOD_LANG_BUILD.*?#endif', body, re.S)
-    parts = re.split(r'(#(?:el)?if MOD_LANG_BUILD == MOD_LANG_\w+|#else)', block.group(0))
+    parts = re.split(r'(#(?:el)?if MOD_LANG_BUILD(?: == MOD_LANG_|_)\w+|#else)', block.group(0))
     variants, key = {}, None
     for part in parts:
-        m = re.match(r'#(?:el)?if MOD_LANG_BUILD == MOD_LANG_(\w+)', part)
+        m = re.match(r'#(?:el)?if MOD_LANG_BUILD(?: == MOD_LANG_|_)(\w+)', part)
         if m or part == '#else':
             key = m.group(1) if m else 'EN'
         elif key:
