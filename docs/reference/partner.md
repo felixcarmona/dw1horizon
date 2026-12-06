@@ -167,10 +167,10 @@ when a game is loaded: the `upgrade*` counters and `fishCaught` survive evolutio
 |---|---|---|---|
 | `entity.type` | 0x00 | `0x801557A8` | species id (i32), index into `DIGIMON_DATA`/`RAISE_DATA` |
 | `entity.anim.animId` | 0x2E | `0x801557D6` | current animation (0/1 idle, 2/3 walk, 4 run, 0xE..0x13 state warnings) |
-| `stats.base.off/def/speed/brain` | 0x38-0x3E | `0x801557E0` | base stats, cap 999 (9999 with the caps patch) |
+| `stats.base.off/def/speed/brain` | 0x38-0x3E | `0x801557E0` | base stats, cap 999 (9999 with the caps patch; a raised partner's ceiling is 999, 1200 as a Mega) |
 | `stats.base.movesPrio[4]` | 0x40 | `0x801557E8` | battle usage priority |
 | `stats.base.moves[4]` | 0x44 | `0x801557EC` | equipped techniques as animation ids (`0x2E + index in DigimonPara.moves`, 0xFF empty); [3] is the finisher |
-| `stats.base.hp/mp` | 0x48 / 0x4A | `0x801557F0` | max HP/MP, cap 9999 (30000 with the caps patch) |
+| `stats.base.hp/mp` | 0x48 / 0x4A | `0x801557F0` | max HP/MP, cap 9999 (30000 with the caps patch; a raised partner's ceiling is 9999, 12000 as a Mega) |
 | `stats.current.currentHP/MP` | 0x4C / 0x4E | `0x801557F4` | current HP/MP |
 | `stats.current.vabId` | 0x54 | `0x801557FC` | voice bank (4 = partner) |
 | `learnedMoves[2]` | 0x58 | `0x80155800` | 64-bit set, bit = technique id (`utils2.c:304`); 0x2C and 0x30 share bits 12 and 16 of the second word (both are set), 0x37 and 0x39 bits 23 and 25 |
@@ -728,6 +728,33 @@ Displays: number boxes widen only when a value needs a fifth digit and keep thei
 and training boxes, enemy HP; the tournament intro's grow to the right); the battle HUD packs a five-digit HP/MP 6 px
 apart; stat bars are full at the old limit; a large gain still counts up one by one (✕ skips). Not covered: VS mode
 clamps an imported partner to 999/9999, and tournament rivals are generated with the old caps.
+
+### The partner's ceiling
+
+The caps patch's limits are what the fields and a battle hold. What a raised partner's own stats can reach is lower and
+depends on its level (`RAISE_CAP_OF_LEVEL` in `caps.h`):
+
+| Level | Offense, Defense, Speed, Brains | max HP, max MP |
+|---|---|---|
+| up to Ultimate | 999 | 9999 |
+| Mega | 1200 | 12000 |
+
+It holds for the whole game, post-game and New Game+ included. Every gain to the partner's base stats is cut at its
+source so that the stat stops at the ceiling: training and post-battle gains (`modCapStatsGains` cuts `STATS_GAINS`
+before the box is drawn, so the box shows what is really gained), chips and food (`modAddPartnerStat`), script
+`ADD_STAT` on stats 0-5, and evolution (`modEvolveStats`: the formula and the ceiling of the level it evolves to, resident because the EVL overlay is full). The evolution
+formula is unchanged: an Ultimate with 999 Offense that becomes a Mega whose value is 800 arrives with 1079, and one
+with 9999 HP at a Mega of 8000 with 10799. A stat already above its ceiling (a save from before the ceiling, the
+Cheats laboratory) is never lowered; it only stops growing. Losses are not touched.
+
+Left on the field limits (9999 / 30000): the partner's own buffs inside a battle (`BTL_buffStats`, buff disks), enemies'
+sheets and their difficulty scaling, script `SET_STAT`, and the Cheats laboratory's editor. `tools/dev/playtest/mega_ceiling_host.py`
+compiles the functions from the patched tree and checks every level, both ceilings and evolution;
+`tools/dev/playtest/mega_ceiling_live.sh` does real evolutions and calls in the emulator.
+
+An enemy's own buffs in a field battle (`BTL_buffStats`, not the partner) stop at 1200 with NEW DIGIMON on and at the
+original's 999 off, and never lower a stat already above that; the tournament and versus arenas keep the field limit.
+`tools/dev/playtest/buff_caps_host.py` checks both modes.
 
 ## Writing state by hand
 

@@ -1,0 +1,37 @@
+From 8e30b88ec830a7c9f37f30590d81de02cf491f1d Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 5 Dec 2026 23:11:31 +0000
+Subject: [PATCH] Enemy buff ceiling: an enemy's own buffs stop at 1200 with
+ NEW DIGIMON on and at the original's 999 off; the partner keeps the field
+ limit and a stat already above it is never lowered
+
+---
+ src/btl/battle_main.c | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
+index dbe1173e..10dc0b27 100644
+--- a/src/btl/battle_main.c
++++ b/src/btl/battle_main.c
+@@ -3225,7 +3225,17 @@ void BTL_buffStats(digimon, slot, value, stat, color, flag)
+ 	uint8_t flag;
+ // clang-format on
+ {
+-	addWithLimit(stat, value, STAT_CAP); /* MOD (caps): was 999 */
++	int16_t limit = STAT_CAP; /* MOD (caps): was 999 */
++
++	/* MOD (enemy buff ceiling): an enemy's buffs stop at what a raised partner can reach: 1200 with NEW DIGIMON on,
++	   the original's 999 off. A stat already above it is never lowered. The partner keeps the field limit. */
++	if (digimon != &PARTNER_ENTITY.digimonEntity) {
++		limit = MOD_OPT_NEW_DIGIMON ? MEGA_STAT_CAP : OLD_STAT_CAP;
++		if (limit < *stat) {
++			limit = *stat;
++		}
++	}
++	addWithLimit(stat, value, limit);
+ 	addEntityText(&digimon->entity, slot, color, value, flag);
+ }
+ 
+-- 
+2.55.0
+

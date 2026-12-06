@@ -27,10 +27,11 @@ myotismon208 = lobby208.npc(Species.Myotismon, at=(950, -1000), behaves_like=gre
 myotismon223 = lobby223.npc(Species.Myotismon, at=(1150, -450), behaves_like=greymon223, when=root2 and clock.hour >= 20 and challenger != CH_MYOTISMON)
 # Hagurumon runs the online link (docs/handoff/online-battles-plan.md 2.9), on both screens: the smallest model (5 bones). On
 # 223 it stands by day only: Myotismon keeps 223 at night, and the heap holds one of them (194 KB needed with both, 192 KB
-# free). It stands in the west bay between entries 0 and 3, the same point on both floors (a reach flood from every entry
-# keeps every entry, the desk and the stairs reachable with its box there).
-online208 = lobby208.npc(Species.Hagurumon, at=(-650, 650), behaves_like=greymon208)
-online223 = lobby223.npc(Species.Hagurumon, at=(-650, 650), behaves_like=greymon223,
+# free). It stands against the west wall, the same point on both floors. At (-650, 650) it sat in the neck between entry 3's
+# bay and the floor: a flood with a large partner's body (radius 250, tools/maps/reach.py) from entry 2 no longer reached entry 3.
+# At (-1050, -250) every entry stays reachable from every other with the tamer (radius 100) and with radius 250.
+online208 = lobby208.npc(Species.Hagurumon, at=(-1050, -250), behaves_like=greymon208)
+online223 = lobby223.npc(Species.Hagurumon, at=(-1050, -250), behaves_like=greymon223,
                          when=clock.hour < 20)
 
 
