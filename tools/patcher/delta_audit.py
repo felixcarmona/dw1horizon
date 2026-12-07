@@ -60,10 +60,12 @@ def is_overlay_seal(target, offset):
     return struct.unpack_from('<I', target, offset)[0] == s
 
 
-def sections(build, plan, chinese='zh-hans'):
+def sections(build, plan):
     build = Path(build)
     paths = {'SLUS_010.32': ('en', 'SLUS_010.32')}
-    paths['@zh/module'] = (chinese, 'ZH_REL.BIN')
+    import chinese_container
+    for language, _, virtual, _ in chinese_container.VARIANTS:
+        paths[virtual + 'module'] = (language, 'ZH_REL.BIN')
     for value in plan.get('LANG_OVL', []):
         lang, source, target = value.split(':')
         paths['SCN/' + target] = (lang, source)
@@ -257,6 +259,8 @@ def inspect(payload, build, bases, secondary, plan=None):
     if plan is None:
         plan = json.loads((build / 'derived/manifest.json').read_text())['plan']
     mapped = sections(build, plan)
+    import chinese_container
+    writes_of = {virtual + 'writes': language for language, _, virtual, _ in chinese_container.VARIANTS}
     # Source identifiers distinguish additions from inherited tables; this is
     # deliberately conservative, as in literal_provenance.py.
     repo = Path(__file__).resolve().parents[2]
@@ -299,8 +303,8 @@ def inspect(payload, build, bases, secondary, plan=None):
                     oldpos += n + seek
                     diffpos += n
             rows = mapped.get(entry['file'], [])
-            if entry['file'] == '@zh/writes':
-                expected = chinese_language_writes(build)
+            if entry['file'] in writes_of:
+                expected = chinese_language_writes(build, writes_of[entry['file']])
                 if any(files[entry['file']] != expected for files in regional_targets.values()):
                     raise ValueError('Chinese language writes differ from current executable text spans')
                 classes['a'] += len(expected)

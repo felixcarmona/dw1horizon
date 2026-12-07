@@ -1139,7 +1139,7 @@ class Strings(unittest.TestCase):
     def test_every_language_has_every_key_and_placeholder(self):
         import re
         table = json.loads((Path(__file__).resolve().parent / 'patcher/app/i18n.json').read_text(encoding='utf-8'))
-        self.assertEqual(sorted(table), sorted(['en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id']))
+        self.assertEqual(sorted(table), sorted(['en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id', 'zh-hant']))
         for lang, strings in table.items():
             self.assertEqual(set(strings), set(table['en']), lang)
             for k, v in strings.items():
@@ -1150,6 +1150,21 @@ class Strings(unittest.TestCase):
             used |= set(re.findall(r"'(app\.[A-Za-z.]+[A-Za-z])'", (Path(__file__).resolve().parent / 'patcher' / f)
                                    .read_text(encoding='utf-8')))
         self.assertEqual(used - set(table['en']) - {'app.log'}, set())          # (app.log: a file name)
+
+
+class SystemLanguage(unittest.TestCase):
+    def test_chinese_locales_pick_their_script(self):
+        import gui
+        keep = {k: os.environ.pop(k, None) for k in ('LC_ALL', 'LC_MESSAGES', 'LANG', 'LANGUAGE')}
+        try:
+            for name, want in (('zh_HK.UTF-8', 'zh-hant'), ('zh_TW', 'zh-hant'), ('zh-Hant', 'zh-hant'), ('zh_MO', 'zh-hant'),
+                               ('zh-Hant-HK', 'zh-hant'), ('zh_CN.UTF-8', 'zh-hans'), ('zh_SG', 'zh-hans'),
+                               ('zh-Hans', 'zh-hans'), ('zh-Hans-HK', 'zh-hans'), ('zh', 'zh-hans')):
+                os.environ['LC_ALL'] = name
+                self.assertEqual(gui.system_language(), want, name)
+        finally:
+            os.environ.pop('LC_ALL', None)
+            os.environ.update({k: v for k, v in keep.items() if v is not None})
 
 
 class SharedApkKey(unittest.TestCase):

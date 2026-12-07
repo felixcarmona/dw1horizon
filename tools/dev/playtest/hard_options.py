@@ -19,7 +19,9 @@ from tools.dev.saves.releases import Emu, read_card, card_ok
 from tools.dev.playtest.birdramon_recruitment import field_card
 from tools.dev import memory_card as mcd
 from tools.langpatch import elf_symbols
+ROW_FONT,ROW_LANG=11,12   # the OPTIONS rows (MOD_OPT_ROW_FONT, MOD_OPT_ROW_LANG in main_menu.c)
 CODES=('en','es','pt-br','fr','de','it','ja','ca')
+WITH_CHINESE=CODES+('zh-hans','id','zh-hant')   # the picker's order (MOD_LANG): Indonesian sits between the two Chinese
 
 def hard_card(source,target):
     field_card(source,target,partner_type=65)
@@ -93,7 +95,10 @@ def main():
                 e.wait(.1)
             raise AssertionError('options did not return to idle menu ticks')
         def choose(row,key):
-            settle();e.poke(cursor,bytes([row]));e.press(key,4);settle()
+            settle();before=e.peek('MOD_LANG','i');e.poke(cursor,bytes([row]));e.press(key,4);settle()
+            for _ in range(2):   # (a press that lands while the language file is still read is dropped: press again)
+                if row!=ROW_LANG or e.peek('MOD_LANG','i')!=before:break
+                e.poke(cursor,bytes([row]));e.press(key,4);settle()
             print(json.dumps(dict(inputRow=row,key=key,language=e.peek('MOD_LANG','i'),font=e.peek('MOD_FONT','b'),difficulty=e.peek('MOD_OPT_DIFFICULTY','i'))),flush=True)
         # HARD confirm wraps to EASY, then NORMAL; right reaches HARD again.
         choose(5,'CONFIRM');assert e.peek('MOD_OPT_DIFFICULTY','i')==1
@@ -108,12 +113,12 @@ def main():
                 current=e.peek('MOD_FONT','b')
                 if current==want:return
                 index={0:0,2:1}[current];target={0:0,2:1}[want]
-                choose(11,'RIGHT' if index<target else 'LEFT')
+                choose(ROW_FONT,'RIGHT' if index<target else 'LEFT')
             raise AssertionError(('font switch',want,e.peek('MOD_FONT','b')))
-        for lang,code in ([] if a.save_only else enumerate(CODES+('zh-hans',) if a.chinese else CODES)):
+        for lang,code in ([] if a.save_only else enumerate(WITH_CHINESE if a.chinese else CODES)):
             assert e.peek('MOD_LANG','i')==lang,(code,e.peek('MOD_LANG','i'))
             if a.chinese and lang<8:
-                choose(12,'RIGHT');continue
+                choose(ROW_LANG,'RIGHT');continue
             for face,want in [('new',0),('classic',2)] if lang<8 else [('new',0)]:
                 font(want);e.poke(cursor,bytes([4]));e.wait(.5)
                 assert e.peek('MOD_OPT_DIFFICULTY','i')==2,(code,face,e.peek('MOD_OPT_DIFFICULTY','i'))
@@ -121,13 +126,19 @@ def main():
                 filename=code+'-'+face+'.png';e.run('shot',str(a.out/filename))
                 row=dict(language=code,font=face,difficulty=2,menuWidth=width,shown=e.peek('MOD_OPT_SHOWN','h'),savedHeaderHonored=True,expandedRAM=a.chinese)
                 rows.append(row);print(json.dumps(row),flush=True)
-            if lang+1<(9 if a.chinese else 8):choose(12,'RIGHT')
+            if lang+1<(len(WITH_CHINESE) if a.chinese else 8):choose(ROW_LANG,'RIGHT')
         (a.out/'results.json').write_text(json.dumps(rows,indent=2)+'\n')
+        if a.chinese:
+            # and back down through Indonesian to Simplified: each step's font and text must follow
+            for want,code in ((9,'id'),(8,'zh-hans')):
+                choose(ROW_LANG,'LEFT');assert e.peek('MOD_LANG','i')==want,(code,e.peek('MOD_LANG','i'))
+                e.poke(cursor,bytes([4]));e.wait(.5);width=e.peek('MOD_OPT_TEXT_W','h');assert 0<width<=304
+                e.run('shot',str(a.out/(code+'-back.png')));rows.append(dict(language=code,font='new',back=True,menuWidth=width))
         if not a.chinese:
             # Save through the real machine, then cold-boot that card again.
             for _ in range(20):
                 if e.peek('MOD_LANG','i')==0:break
-                choose(12,'LEFT')
+                choose(ROW_LANG,'LEFT')
             assert e.peek('MOD_LANG','i')==0
             e.press('CANCEL',4);e.wait(1)
             roundtrip()

@@ -299,7 +299,9 @@ class Emu:
     def ram(self):
         ram = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'dev/emulator.py'), 'ramdump'], env=self.env,
                              capture_output=True, check=True).stdout
-        if len(ram) != 0x200000: raise RuntimeError('save compatibility tests require original 2 MB RAM')
+        # (the Chinese playtests start the emulator with -8mb through EMU_ARGS: the dump is then the 8 MB's)
+        size = 0x800000 if '-8mb' in self.env.get('EMU_ARGS', '').split() else 0x200000
+        if len(ram) != size: raise RuntimeError('save compatibility tests require original 2 MB RAM' if size == 0x200000 else 'the 8 MB run dumped another size')
         return ram
 
     def peek(self, expr, fmt, ram=None):

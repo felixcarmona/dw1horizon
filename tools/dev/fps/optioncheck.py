@@ -51,7 +51,7 @@ def main():
             e.wait(.1)
         raise AssertionError('OPTIONS did not become idle')
     def choose(row,key):
-        symbol,fmt={6:('MOD_OPT_FPS','i'),7:('MOD_FONT','b'),8:('MOD_LANG','i')}[row]
+        symbol,fmt={9:('MOD_OPT_FPS','i'),10:('MOD_FONT','b'),11:('MOD_LANG','i')}[row]
         before=e.peek(symbol,fmt)
         for attempt in range(3):
             settle();e.poke(cursor,bytes([row]));e.press(key,12);settle()
@@ -104,7 +104,7 @@ return 1""")
             decoded,_,records=read_card(a.resume_card)
             assert records[9][2]==0xA1 and bytes.fromhex(decoded['header_options']['bytes'])[2]==0xA1
             (a.out/'save-roundtrip.json').write_text(json.dumps(dict(taggedByte=161,headerByte=161,coldBootMode=1,validCard=not card_ok(a.resume_card)),indent=2)+'\n')
-            opened();choose(6,'LEFT');assert e.peek('MOD_OPT_FPS','i')==0
+            opened();choose(9,'LEFT');assert e.peek('MOD_OPT_FPS','i')==0
             shot('options-auto');e.press('CANCEL',4)
             assert e.continue_game()==0;assert e.peek('MOD_OPT_FPS','i')==0
             e.wait(5);assert e.peek('MOD_FPS_MODE_RUN','i')==0;measure('field-auto')
@@ -113,22 +113,22 @@ return 1""")
         e.start(card);e.to_title();assert e.peek('MOD_OPT_FPS','i')==0
         opened()
         for key,want in [('RIGHT',1),('RIGHT',2),('CONFIRM',0),('LEFT',0),('CONFIRM',1),('LEFT',0)]:
-            choose(6,key);assert e.peek('MOD_OPT_FPS','i')==want
+            choose(9,key);assert e.peek('MOD_OPT_FPS','i')==want
             assert e.peek('MOD_FPS_MODE_RUN','i')==(2 if want==1 else 0)
         if a.tour or a.chinese:
-            for lang,code in enumerate(('en','es','pt-br','fr','de','it','ja','ca','zh-hans') if a.chinese else ('en','es','pt-br','fr','de','it','ja','ca')):
+            for lang,code in enumerate(('en','es','pt-br','fr','de','it','ja','ca','zh-hans','id','zh-hant') if a.chinese else ('en','es','pt-br','fr','de','it','ja','ca')):
                 assert e.peek('MOD_LANG','i')==lang
-                if a.chinese and lang<8:choose(8,'RIGHT');continue
+                if a.chinese and lang<8:choose(11,'RIGHT');continue
                 for face,want in [('new',0),('classic',2),('original',1)] if lang<8 else [('new',0)]:
-                    while e.peek('MOD_FONT','b')!=want:choose(7,'CONFIRM')
-                    e.poke(cursor,bytes([6]));e.wait(.3)
+                    while e.peek('MOD_FONT','b')!=want:choose(10,'CONFIRM')
+                    e.poke(cursor,bytes([9]));e.wait(.3)
                     width=e.peek('MOD_OPT_TEXT_W','h');assert 0<width<=304
                     shot(code+'-'+face);rows.append(dict(language=code,font=face,width=width))
-                if lang<7 or (a.chinese and lang<8):choose(8,'RIGHT')
+                if lang<7 or (a.chinese and lang<10):choose(11,'RIGHT')
             if a.chinese:return
-            while e.peek('MOD_LANG','i')!=0:choose(8,'LEFT')
-            while e.peek('MOD_FONT','b')!=0:choose(7,'CONFIRM')
-        choose(6,'RIGHT');assert e.peek('MOD_OPT_FPS','i')==1
+            while e.peek('MOD_LANG','i')!=0:choose(11,'LEFT')
+            while e.peek('MOD_FONT','b')!=0:choose(10,'CONFIRM')
+        choose(9,'RIGHT');assert e.peek('MOD_OPT_FPS','i')==1
         shot('options-forced60');e.press('CANCEL',4)
         assert e.continue_game()==0;assert e.peek('MOD_OPT_FPS','i')==1
         assert len(e.ram())==0x200000
@@ -141,7 +141,7 @@ return 1""")
         assert records[9][2]==0xA1
         assert bytes.fromhex(decoded['header_options']['bytes'])[2]==0xA1
         e.start(str(saved));e.to_title();assert e.peek('MOD_OPT_FPS','i')==1
-        opened();choose(6,'LEFT');assert e.peek('MOD_OPT_FPS','i')==0
+        opened();choose(9,'LEFT');assert e.peek('MOD_OPT_FPS','i')==0
         shot('options-auto');e.press('CANCEL',4)
         assert e.continue_game()==0;assert e.peek('MOD_OPT_FPS','i')==0
         e.wait(5);assert e.peek('MOD_FPS_MODE_RUN','i')==0;measure('field-auto')

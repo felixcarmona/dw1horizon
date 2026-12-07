@@ -73,7 +73,7 @@ int main(int argc,char **argv) {
         src, exe = Path(tmp) / 'handler.c', Path(tmp) / 'handler'
         src.write_text(code)
         subprocess.run(['cc', '-std=c99', '-g', '-fsanitize=address', '-fno-omit-frame-pointer', str(src), '-o', str(exe)], check=True)
-        for lang in ('ours', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans'):
+        for lang in ('ours', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'zh-hant'):
             suffix = json.loads((ROOT / 'text' / lang / 'names.json').read_text())['main.STR_IS_SICK']
             subprocess.run([str(exe), suffix], check=True)
             print(f'PASS {lang}: names 1..19, sickness, injury replacement, already sick and no sickness')

@@ -39,7 +39,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import desktop  # noqa: E402
 
 LANGS = dict(en='English', es='Español', **{'pt-br': 'Português (Brasil)'}, fr='Français', de='Deutsch',
-             it='Italiano', ja='日本語', ca='Català', **{'zh-hans':'简体中文'}, id='Bahasa Indonesia')
+             it='Italiano', ja='日本語', ca='Català', **{'zh-hans':'简体中文'}, id='Bahasa Indonesia', **{'zh-hant':'繁體中文'})
 WRAP_LEAST = 240                     # the narrowest a wrapped text gets (pixels); its grid column is never narrower
 PHASES = dict(check='app.phase.check', tools='now.start', read='now.extract', holes='now.check', write='now.write',
               result='app.phase.result')
@@ -124,13 +124,15 @@ class Strings:
         with open(desktop.resource('tools', 'patcher', 'app', 'i18n.json'), encoding='utf-8') as f:
             own = json.load(f)
         self.table = {}
-        for code in ('en', self.lang):
+        # (the page has no Traditional Chinese strings yet: its own come from Simplified, the app's own are Traditional)
+        for code in ('en', 'zh-hans', self.lang) if self.lang == 'zh-hant' else ('en', self.lang):
             try:
                 with open(desktop.resource('web', 'i18n', f'{code}.json'), encoding='utf-8') as f:
                     self.table.update(json.load(f))
             except OSError:
                 pass
-            self.table.update(own.get(code, {}))
+            if code != 'zh-hans' or self.lang == 'zh-hans':
+                self.table.update(own.get(code, {}))
 
     def __call__(self, key, **params):
         text = self.table.get(key, key)
@@ -162,6 +164,9 @@ def system_language():
     for n in names:
         n = n.lower().replace('_', '-').split('.')[0]
         if n.startswith('zh'):
+            # Hong Kong, Macau, Taiwan and any Hant script: Traditional; Mainland, Singapore, Hans or bare zh: Simplified
+            if 'hant' in n.split('-') or n.split('-')[1:2] in (['hk'], ['tw'], ['mo']):
+                return 'zh-hant'
             return 'zh-hans'
         if n == 'in' or n.startswith('in-') or n.startswith('indonesian'):   # Java's old code; Windows' locale name
             return 'id'

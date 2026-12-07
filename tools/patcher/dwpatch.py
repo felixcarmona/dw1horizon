@@ -1536,7 +1536,7 @@ def derive_files(man, out):
     # v0.0.7's bundled plan uses os.path.relpath for Chinese resources. On
     # Windows that leaks backslashes into the virtual disc keys, although the
     # release pins use forward slashes. Accept those existing bundles too.
-    return {d.replace('\\', '/') if d.startswith('@zh/') else d:
+    return {d.replace('\\', '/') if d.startswith(('@zh/', '@zt/')) else d:
             os.path.normpath(os.path.join(out, e['file'])) for d, e in man['files'].items()}
 
 
@@ -1598,9 +1598,9 @@ def make_bundle_derive(usa, work, out, recipe, facts, source_discs=None, cache=N
     man, dout = release_derive(cand, recipe, os.path.join(cand, 'exe-facts.json'), cache=cache, slot='recording', record=True,
                            log=os.path.join(work, 'derive-cand.log'), source_discs=source_discs)
     opened = {p for s in man['steps'].values() for p in s.get('inputs', [])}
-    # Step modules import language selection before recording starts, so the open-file
-    # trace cannot discover this required dependency of story and localize.
-    bundle = {'exe-facts.json', 'tools/languages.py'} | {r for r in files if r.startswith(('tools/derive/', 'story/base/', 'content/'))
+    # Step modules import language selection (and the plan step the Chinese variants) before recording starts, so the
+    # open-file trace cannot discover these required dependencies of story, localize and plan.
+    bundle = {'exe-facts.json', 'tools/languages.py', 'tools/chinese.py'} | {r for r in files if r.startswith(('tools/derive/', 'story/base/', 'content/'))
                                    and '__pycache__' not in r}
     if 'tools/city_residents.py' in files:
         bundle.add('tools/city_residents.py')  # also needed when an import came from a cached module
@@ -2056,7 +2056,8 @@ def recovery_inputs(a, target):
     if flags.get('map'):native.append(Path(flags['map']))
     native.extend(path for path in sorted(root.glob('exe*')) if path.is_dir())
     metadata=json.loads(manifest.read_text())
-    native.extend(root/row['source'] for row in metadata.get('plan',{}).get('CHINESE_RESOURCES',[]))
+    for key in ('CHINESE_RESOURCES', 'CHINESE_HANT_RESOURCES'):
+        native.extend(root/row['source'] for row in metadata.get('plan',{}).get(key,[]))
     return dict(recipe=a.recipe,runtime=RELEASE_STATE.hashes.tree([os.path.join(REPO,p) for p in DERIVE_TREES]),
                 program_resources=RELEASE_STATE.hashes.tree([os.path.join(REPO,p) for p in PROGRAM_RUNTIME_RESOURCES]),
                 python=[sys.version,runtime_sources()],environment=release_cache_environment(os.environ),
@@ -2450,13 +2451,19 @@ def cmd_make_release3(a):
                 built = local_base
                 lost = [q for q in dman['files'] if q not in built]
                 if lost: raise SystemExit(f'{name}: the bundle\'s build did not make {lost[:5]}')
-                chinese_spec, chinese_parts = None, {}
-                if dman['plan'].get('CHINESE_RESOURCES'):
-                    import chinese_container
+                # every Chinese container of the image (LANGZH.BIN, LANGZT.BIN) is rebuilt from its own checked pieces
+                chinese_specs, chinese_parts, chinese_files = [], {}, {}
+                import chinese_container
+                for language in chinese_container.present(dman['plan']):
+                    container = 'SCN/' + chinese_container.variant(language)['container']
                     build_dir = os.path.splitext(os.path.abspath(target))[0]
-                    chinese_spec, chinese_parts = chinese_container.components(T.read('SCN/LANGZH.BIN'), dman['plan'], build_dir)
+                    one_spec, parts = chinese_container.components(T.read(container), dman['plan'], build_dir, language)
+                    chinese_files[container] = len(chinese_specs)
+                    chinese_specs.append(one_spec)
+                    chinese_parts.update(parts)
+                chinese_spec = bool(chinese_specs)
                 for q in list(lay.files()) + list(chinese_parts):
-                    if chinese_spec and q == 'SCN/LANGZH.BIN':
+                    if q in chinese_files:
                         continue
                     D = chinese_parts[q] if q in chinese_parts else T.read(q); datas[q] = D; hid = None
                     if q in built:
@@ -2511,9 +2518,10 @@ def cmd_make_release3(a):
                                                    if getattr(a, 'derive_cache', None) else None)
                 release_timing('binary-deltas', seconds=round(time.monotonic() - delta_started, 2))
                 if chinese_spec:
-                    p['chinese'] = [chinese_spec]
-                    datas['SCN/LANGZH.BIN'] = T.read('SCN/LANGZH.BIN')
-                    p['files']['SCN/LANGZH.BIN'] = [['j', 0, 0, len(T.read('SCN/LANGZH.BIN'))]]
+                    p['chinese'] = chinese_specs
+                    for container, index in chinese_files.items():
+                        datas[container] = T.read(container)
+                        p['files'][container] = [['j', index, 0, len(datas[container])]]
                 json.dump(delta_report, open(os.path.join(out, name + '-binary-deltas.json'), 'w'), indent=2)
                 delta_line = (f'binary deltas: {len(delta_report["files"])} files; raw extras per base: ' +
                                  ', '.join(f'{key}={counts["extra"]}' for key, counts in delta_report['bases'].items()))
