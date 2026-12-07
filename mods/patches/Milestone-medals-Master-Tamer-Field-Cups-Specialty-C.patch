@@ -1,0 +1,211 @@
+From d94970f0b98df8a8eb51e6b0cca83a0ffff4ff42 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Mon, 7 Dec 2026 18:54:29 +0000
+Subject: [PATCH 2/2] Milestone medals: Master Tamer, Field Cups, Specialty
+ Cups and Hard Clear
+
+---
+ include/dw/tournament.h  |  7 +++++--
+ src/btl/battle_main.c    | 21 +++++++++++++++++++++
+ src/main/game_menu.c     | 12 ++++++++++++
+ src/main/tamer.c         | 14 ++++++++++++++
+ text/main/game_menu.yaml | 36 ++++++++++++++++++++++++++++++++++++
+ 5 files changed, 88 insertions(+), 2 deletions(-)
+
+diff --git a/include/dw/tournament.h b/include/dw/tournament.h
+index 010a8a1..6832bce 100644
+--- a/include/dw/tournament.h
++++ b/include/dw/tournament.h
+@@ -26,7 +26,7 @@ int32_t checkTournamentMedalConditions(void);
+  * content/tables/medals.json. A row is checked every tamer tick (MOD_MEDAL_TICK), by the script routine 0x16 (MOD_MEDAL_SCRIPT, `text`
+  * is the textbox shown), or both, and may raise the tamer level (MOD_MEDAL_LEVEL_UP).
+  */
+-#define MOD_MEDAL_MAX		21
++#define MOD_MEDAL_MAX		22
+ #define MOD_MEDAL_TICK		1
+ #define MOD_MEDAL_SCRIPT	2
+ #define MOD_MEDAL_LEVEL_UP	4
+@@ -37,7 +37,8 @@ int32_t checkTournamentMedalConditions(void);
+ #define MOD_MEDAL_HIDE		64
+ /* where the original game's residents end: the ids from here on are Horizon's (the City page marks them) */
+ #define MOD_ORIGINAL_RESIDENTS_END	59
+-#define MOD_MEDAL_COUNT		23 /* medals 0..19 are the triggers 0x16C.., medal 20 is trigger 641, 21.. are 643.. (MEDAL_TRIGGER) */
++#define MOD_MEDAL_HARD_CLEAR	26 /* awarded by BTL_battleMain; no MOD_MEDALS row */
++#define MOD_MEDAL_COUNT		27 /* medals 0..19 are the triggers 0x16C.., medal 20 is trigger 641, 21.. are 643.. (MEDAL_TRIGGER) */
+ enum {
+ 	MOD_MEDAL_ALL_TRIGGERS = 1, /* a = first trigger, b = how many: all set */
+ 	MOD_MEDAL_WINS,             /* tournament wins >= a */
+@@ -51,6 +52,8 @@ enum {
+ 	MOD_MEDAL_ALL_PARTNERS,     /* every species of the partner list raised once */
+ 	MOD_MEDAL_RESIDENTS,        /* every city resident recruited (a = 1: the original game's only) */
+ 	MOD_MEDAL_EVERY_MOVE,       /* the first a techniques and every technique of the new rows learned */
++	MOD_MEDAL_ALL_CUPS,         /* every cup of the mask (a: cups 0..31, b: 32..63) won */
++	MOD_MEDAL_TAMER_LEVEL,      /* tamer level >= a */
+ };
+ typedef struct {
+ 	int16_t medal; /* -1 = unused row */
+diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
+index 589b8bf..ffbfd26 100644
+--- a/src/btl/battle_main.c
++++ b/src/btl/battle_main.c
+@@ -33,6 +33,10 @@ static int32_t BTL_FLOOR_PCT __attribute__((section(".bss.hard_zero")));
+ #include <dw/swap.h>
+ #include <dw/version.h>
+ #include <dw/mod_rules.h>
++#include <dw/tournament.h> /* MOD (milestone medals) */
++void unlockMedal(uint16_t medal); /* script_common.c */
++int32_t hasMedal(uint16_t medal);
++extern int32_t MEDAL_AWARD_PENDING; /* tamer.c */
+ #include <dw/level.h> /* MOD (wild evolution) */
+ #include <dw/fade.h> /* MOD (wild evolution) */
+ #include <dw/model.h> /* MOD (wild evolution) */
+@@ -3496,6 +3500,9 @@ int32_t BTL_battleMain(void)
+ 	int16_t enemies[4];
+ 	int16_t remaining;
+ 	int32_t lateHP;
++#ifndef __wasm__
++	int32_t hardClear; /* MOD (milestone medals): Machinedramon, on HARD from the first frame to the last */
++#endif
+ 
+ 	timeLimit = readPStat(PSTAT_BATTLE_TIME_LIMIT) * 20;
+ 	timedOut = 0;
+@@ -3514,6 +3521,11 @@ int32_t BTL_battleMain(void)
+ 		COMBAT_DATA_PTR->player.entityIds[0] = enemies[0];
+ 		COMBAT_DATA_PTR->player.entityIds[1] = enemies[1];
+ 	}
++#ifndef __wasm__
++	/* read before wild evolution can change an enemy; an online fight never counts */
++	hardClear = !BTL_OL.active && MOD_OPT_DIFFICULTY == MOD_DIFF_HARD &&
++		    ENTITY_TABLE[COMBAT_DATA_PTR->player.entityIds[1]]->type == DIGIMON_MACHINEDRAMON;
++#endif
+ 	BTL_initializeCombat();
+ 	weInit(timeLimit); /* MOD (wild evolution) */
+ 	BTL_handleBattleIntro();
+@@ -3560,6 +3572,9 @@ int32_t BTL_battleMain(void)
+ 			handlePause();
+ 		}
+ 		BATTLE_FRAME_COUNT++;
++#ifndef __wasm__
++		hardClear &= MOD_OPT_DIFFICULTY == MOD_DIFF_HARD;
++#endif
+ 	}
+ 	BTL_onlineEnd();
+ 	weRelease(); /* MOD (wild evolution) */
+@@ -3585,6 +3600,12 @@ int32_t BTL_battleMain(void)
+ 		return 0;
+ 	}
+ 
++#ifndef __wasm__
++	if (hardClear && !hasMedal(MOD_MEDAL_HARD_CLEAR)) {
++		unlockMedal(MOD_MEDAL_HARD_CLEAR);
++		MEDAL_AWARD_PENDING = 1;
++	}
++#endif
+ 	return 1;
+ }
+ 
+diff --git a/src/main/game_menu.c b/src/main/game_menu.c
+index 5e75452..7e92c3d 100644
+--- a/src/main/game_menu.c
++++ b/src/main/game_menu.c
+@@ -1891,6 +1891,10 @@ char *MEDAL_NAMES[MOD_MEDAL_COUNT] = {
+ 	STR_MEDAL_NAME_ALL_TECHNIQUES, /* MOD (technique medals) */
+ 	STR_MEDAL_NAME_NEW_BEGINNING, /* MOD (New Game Plus) */
+ 	STR_MEDAL_NAME_SECOND_JOURNEY,
++	STR_MEDAL_NAME_MASTER_TAMER, /* MOD (milestone medals) */
++	STR_MEDAL_NAME_FIELD_CUPS,
++	STR_MEDAL_NAME_SPECIALTY_CUPS,
++	STR_MEDAL_NAME_HARD_CLEAR,
+ };
+ 
+ #if !VERSION_IS(US)
+@@ -1990,6 +1994,14 @@ char *MEDAL_DESCRIPTIONS[MOD_MEDAL_COUNT * 2] = {
+ 	STR_MEDAL_DESCRIPTION_NEW_BEGINNING_2,
+ 	STR_MEDAL_DESCRIPTION_SECOND_JOURNEY_1,
+ 	STR_MEDAL_DESCRIPTION_SECOND_JOURNEY_2,
++	STR_MEDAL_DESCRIPTION_MASTER_TAMER_1, /* MOD (milestone medals) */
++	STR_MEDAL_DESCRIPTION_MASTER_TAMER_2,
++	STR_MEDAL_DESCRIPTION_FIELD_CUPS_1,
++	STR_MEDAL_DESCRIPTION_FIELD_CUPS_2,
++	STR_MEDAL_DESCRIPTION_SPECIALTY_CUPS_1,
++	STR_MEDAL_DESCRIPTION_SPECIALTY_CUPS_2,
++	STR_MEDAL_DESCRIPTION_HARD_CLEAR_1,
++	STR_MEDAL_DESCRIPTION_HARD_CLEAR_2,
+ };
+ #endif
+ 
+diff --git a/src/main/tamer.c b/src/main/tamer.c
+index 96ce509..76e0f1a 100644
+--- a/src/main/tamer.c
++++ b/src/main/tamer.c
+@@ -808,6 +808,20 @@ int32_t modMedalCount(ModMedal *m, int32_t *need)
+ 	case MOD_MEDAL_RESIDENTS:
+ 		have = modCityResidents(m->a, need);
+ 		break;
++	case MOD_MEDAL_ALL_CUPS: /* MOD (milestone medals) */
++		*need = 0;
++		for (i = 0; i < 64; i++) {
++			if (((uint32_t)(i < 32 ? m->a : m->b) >> (i & 31)) & 1) {
++				++*need;
++				end = modCupWonTrigger(i);
++				have += end >= 0 && isTriggerSet(end) != 0;
++			}
++		}
++		break;
++	case MOD_MEDAL_TAMER_LEVEL:
++		*need = m->a;
++		have = TAMER_ENTITY.tamerLevel;
++		break;
+ 	}
+ 	return have > *need ? *need : have;
+ }
+diff --git a/text/main/game_menu.yaml b/text/main/game_menu.yaml
+index 3d314d9..7021afe 100644
+--- a/text/main/game_menu.yaml
++++ b/text/main/game_menu.yaml
+@@ -409,6 +409,42 @@ CHART_TEXT:
+     STR_MEDAL_DESCRIPTION_SECOND_JOURNEY_2:
+       en_us: "in a New Game+"
+       ja: "in a New Game+"
++    STR_MEDAL_NAME_MASTER_TAMER:
++      en_us: "Master Tamer"
++      ja: "Master Tamer"
++    STR_MEDAL_DESCRIPTION_MASTER_TAMER_1:
++      en_us: "Reached tamer"
++      ja: "Reached tamer"
++    STR_MEDAL_DESCRIPTION_MASTER_TAMER_2:
++      en_us: "level 10"
++      ja: "level 10"
++    STR_MEDAL_NAME_FIELD_CUPS:
++      en_us: "Field Cups"
++      ja: "Field Cups"
++    STR_MEDAL_DESCRIPTION_FIELD_CUPS_1:
++      en_us: "Won all eight"
++      ja: "Won all eight"
++    STR_MEDAL_DESCRIPTION_FIELD_CUPS_2:
++      en_us: "Field cups"
++      ja: "Field cups"
++    STR_MEDAL_NAME_SPECIALTY_CUPS:
++      en_us: "Specialty Cups"
++      ja: "Specialty Cups"
++    STR_MEDAL_DESCRIPTION_SPECIALTY_CUPS_1:
++      en_us: "Won all twelve"
++      ja: "Won all twelve"
++    STR_MEDAL_DESCRIPTION_SPECIALTY_CUPS_2:
++      en_us: "specialty cups"
++      ja: "specialty cups"
++    STR_MEDAL_NAME_HARD_CLEAR:
++      en_us: "Hard Clear"
++      ja: "Hard Clear"
++    STR_MEDAL_DESCRIPTION_HARD_CLEAR_1:
++      en_us: "Beat Machinedramon"
++      ja: "Beat Machinedramon"
++    STR_MEDAL_DESCRIPTION_HARD_CLEAR_2:
++      en_us: "on HARD"
++      ja: "on HARD"
+     STR_MEDAL_EARNED:
+       en_us: "Earned"
+       ja: "Earned"
+-- 
+2.55.0
+

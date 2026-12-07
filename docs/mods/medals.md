@@ -27,10 +27,19 @@ medal of the rink's hardest cup ([curling](curling.md)). The rules are data:
 | 20 | Technique Master | the 57 original techniques and every technique of the new rows (kind `everyMove`) |
 | 21 | New Beginning | starting a [New Game+](new-game-plus.md) (set by the reset, no row) |
 | 22 | Second Journey | saving the island again in a New Game+ run (the story gives it, no row) |
+| 23 | Master Tamer | tamer level 10 (kind `tamerLevel`; a save already there earns it at once) |
+| 24 | Field Cups | winning all eight Field cups (kind `allCups`) |
+| 25 | Specialty Cups | winning the seven attribute cups and the Dark, Holy, Aqua, Blade and Gaia cups (kind `allCups`) |
+| 26 | Hard Clear | beating Machinedramon on HARD (the battle gives it, no row) |
 
 - A classic medal does not change with the options: Classic Collection counts only the original cards even with NEW CARDS on.
 - Horizon Master, Horizon City and Full Collection wait for their option. While it is off the medal is not shown in the
   Medals view, is not counted on the Player page and cannot be earned. A medal already earned is kept.
+- The Field cups and the Dark, Holy, Aqua, Blade and Gaia cups count from the version that added their win triggers
+  (`modCupWonTrigger`, [ids](../reference/ids.md)): a win from before left no record.
+- Hard Clear asks for HARD from the first frame of the fight to the last, and an online battle never counts. It covers
+  the final fight and any later fight whose first enemy is Machinedramon. With NEW DIGIMON on, the rematch places hold
+  other bosses, which do not count.
 - Classic City is checked every tick from the recruit flags. Jijimon's scene at 100 prosperity still raises the tamer
   level and brings Tsunomon, and no longer gives the medal.
 
