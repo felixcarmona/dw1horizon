@@ -26,7 +26,8 @@ writes anywhere but OUT.png.
 
 The pose is the first tick of the slot with the root's own motion and scale left out, as tools/sizes.py measures
 it. Heights are the highest vertex above the ground (y = 0) in that pose. Pictures are made with animsheet's
-rasterizer; standard library only.
+rasterizer, which skips the faces turned away from the camera as the game does (RotNclip in model.c): a face
+that shows only from inside, such as a mouth lining, is not drawn over the outside; standard library only.
 """
 import argparse
 import colorsys
@@ -237,7 +238,7 @@ class Sprite:
             draw = [(pts, uv, d) for _, pts, uv, d in tris]
         else:
             draw = [(pts, None, {'cba': 0, 'colors': [colours[b]]}) for b, pts, _, _ in tris]
-        animsheet.raster(draw, cam, tim, side, scale, self.ox, self.oy, buf, 0, side)
+        animsheet.raster(draw, cam, tim, side, scale, self.ox, self.oy, buf, 0, side, cull=True)
         self.picture = image.frombytes('RGBA', (side, side), bytes(buf)).convert('RGB').crop((0, 0, self.w, self.h))
 
     def at(self, point):

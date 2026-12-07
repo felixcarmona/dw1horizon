@@ -61,7 +61,8 @@ class Camera:
         return x, y, z
 
 
-def raster(tris, cam, tim, size, sc, ox, oy, img, x_off, W):
+def raster(tris, cam, tim, size, sc, ox, oy, img, x_off, W, cull=False):
+    """`cull`: skip the faces the game skips (RotNclip3/4 <= 0 in model.c), the ones turned away from the camera."""
     zb = {}
     for pts, uv, d in tris:
         V = [cam.view(v) for v in pts]
@@ -74,7 +75,7 @@ def raster(tris, cam, tim, size, sc, ox, oy, img, x_off, W):
         x0, x1 = max(0, int(min(p[0] for p in P))), min(size - 1, int(max(p[0] for p in P)) + 1)
         y0, y1 = max(0, int(min(p[1] for p in P))), min(size - 1, int(max(p[1] for p in P)) + 1)
         area = (P[1][0] - P[0][0]) * (P[2][1] - P[0][1]) - (P[1][1] - P[0][1]) * (P[2][0] - P[0][0])
-        if abs(area) < 1e-9:
+        if abs(area) < 1e-9 or (cull and area < 0):
             continue
         row = ((d['cba'] >> 6) - 488) if d['cba'] else 0
         for y in range(y0, y1 + 1):
