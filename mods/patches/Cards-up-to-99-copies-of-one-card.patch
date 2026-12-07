@@ -1,4 +1,4 @@
-From ce5e22d69170abffdc4ae72975e4b76fa96e81d9 Mon Sep 17 00:00:00 2001
+From 7bc617b78d9fceeb8c7d6418a71c31b99f6be3bb Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 7 Dec 2026 19:04:00 +0000
 Subject: [PATCH] Cards: up to 99 copies of one card
@@ -7,12 +7,13 @@ The originals keep their low four bits in the native script state; three more bi
 ---
  include/dw/cards.h       | 15 ++++++++-
  include/dw/save_tags.h   |  3 +-
+ src/main/game_menu.c     |  5 ++-
  src/main/main_menu.c     | 16 ++++++---
  src/main/script_interp.c | 73 +++++++++++++++++++++++++++++-----------
- 4 files changed, 80 insertions(+), 27 deletions(-)
+ 5 files changed, 84 insertions(+), 28 deletions(-)
 
 diff --git a/include/dw/cards.h b/include/dw/cards.h
-index e8251e3..cb57160 100644
+index e8251e32..cb57160b 100644
 --- a/include/dw/cards.h
 +++ b/include/dw/cards.h
 @@ -12,7 +12,19 @@ typedef char CardTableSectorCheck[sizeof(CardData) * NUM_CARDS == 2048 ? 1 : -1]
@@ -45,7 +46,7 @@ index e8251e3..cb57160 100644
  int32_t modCardTop(int32_t id, int32_t top);
  #endif
 diff --git a/include/dw/save_tags.h b/include/dw/save_tags.h
-index 753126d..11016df 100644
+index 753126d0..11016df9 100644
 --- a/include/dw/save_tags.h
 +++ b/include/dw/save_tags.h
 @@ -33,10 +33,11 @@
@@ -61,8 +62,24 @@ index 753126d..11016df 100644
  #define SAVE_TAG_REQUIRED		0x8000
  #define SAVE_TAG_TECHNIQUE_LAYOUT	0x8003 /* u8: 1 = option A animation slots, 2 = and the learned bits 64..87 are the new rows' techniques, 3 = and 88..103; required to prevent silent downgrade substitution */
  /* engine tier 2 */
+diff --git a/src/main/game_menu.c b/src/main/game_menu.c
+index 5e754523..6505044d 100644
+--- a/src/main/game_menu.c
++++ b/src/main/game_menu.c
+@@ -3955,7 +3955,10 @@ void renderCardImage(void)
+ 
+ void renderCardCount(void)
+ {
+-	renderNumber(0, 0x59, 0x4b, 1, getCardAmount(SELECTED_CARD), 3);
++	int32_t n = getCardAmount(SELECTED_CARD);
++
++	/* MOD (99 copies): two digits from 10 on, the units where the one digit was */
++	renderNumber(0, n > 9 ? 0x59 - (VERSION_IS(US) ? 8 : 12) : 0x59, 0x4b, n > 9 ? 2 : 1, n, 3);
+ 	renderString(0, 0x6b, 0x4c, 0xc, 0xc, 0xd8, 0xc, 0);
+ }
+ 
 diff --git a/src/main/main_menu.c b/src/main/main_menu.c
-index e5b2175..5164051 100644
+index e5b2175d..51640513 100644
 --- a/src/main/main_menu.c
 +++ b/src/main/main_menu.c
 @@ -245,9 +245,10 @@ typedef struct {
@@ -110,7 +127,7 @@ index e5b2175..5164051 100644
  			break;
  		case SAVE_TAG_CARD_STOCK:
 diff --git a/src/main/script_interp.c b/src/main/script_interp.c
-index 354dc49..f1fcf42 100644
+index 354dc49f..f1fcf423 100644
 --- a/src/main/script_interp.c
 +++ b/src/main/script_interp.c
 @@ -1116,7 +1116,7 @@ void scriptInstruction28to3F(op)
