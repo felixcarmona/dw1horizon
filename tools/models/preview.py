@@ -21,6 +21,7 @@ writes anywhere but OUT.png.
                            relative to what the build already has (factor defaults to 1). Its paint is not applied.
   --both                   grid: a species with --model or --try is drawn as built and then as tried (marked *)
   --slot N                 the animation slot whose first tick is the pose (default 0, the idle)
+  --tick N                 that slot's tick N instead of the first (a mouth or a swing in the middle of a clip)
   --scale S                pixels per game unit (grid and angles default 0.8; bones fits the model to 620 pixels)
 
 The pose is the first tick of the slot with the root's own motion and scale left out, as tools/sizes.py measures
@@ -153,15 +154,18 @@ class Build:
 
 
 # ---------------------------------------------------------------- posing
-def posed(model, skeleton, slot=0):
-    """[(bone, [3 world points], uvs or None, decoded primitive)] of the first tick of `slot`: the root's own motion
-    and scale left out, Y down, the ground at 0 (tools/sizes.py posed_points, kept per triangle and per bone)."""
+def posed(model, skeleton, slot=0, tick=1):
+    """[(bone, [3 world points], uvs or None, decoded primitive)] of tick `tick` (1 = the first) of `slot`: the root's
+    own motion and scale left out, Y down, the ground at 0 (tools/sizes.py posed_points, kept per triangle and per
+    bone)."""
     nb = len(skeleton)
     table = model.anims.table
     if slot >= len(table) or table[slot] is None:
         stop(f'slot {slot}: the model has no animation there')
     player = mmd.AnimPlayer(model.anims.anims[table[slot]], nb, slot)
-    player.tick(stop_at_infinite_loop=True)
+    for _ in range(max(1, tick)):
+        if not player.tick(stop_at_infinite_loop=True):
+            break
     pose = [list(v) for v in player.pose]
     pose[0] = [4096, 4096, 4096, 0, 0, 0, 0, 0, 0]
     world = [None] * nb
@@ -301,7 +305,7 @@ def cmd_grid(a):
     for t in ids:
         for tried in ([False, True] if a.both and t in over else [t in over]):
             name, model, skeleton, tim = B.load(t, *(over[t] if tried else ()))
-            tris, _ = posed(model, skeleton, a.slot)
+            tris, _ = posed(model, skeleton, a.slot, a.tick)
             cols.append(dict(id=t, name=name + (' *' if tried else ''), height=height_of(tris),
                              views=[Sprite(tris, yaw, scale, tim) for yaw in (0, 90)]))
     tamer = cols[0]['height']
@@ -344,7 +348,7 @@ def one(a):
     if set(over) - {t}:
         stop('--model and --try are for the species drawn')
     name, model, skeleton, tim = B.load(t, *over.get(t, ()))
-    tris, faces = posed(model, skeleton, a.slot)
+    tris, faces = posed(model, skeleton, a.slot, a.tick)
     return t, name + (' *' if over else ''), skeleton, tim, tris, faces
 
 
@@ -426,6 +430,7 @@ def main(argv=None):
         if many:
             p.add_argument('--both', action='store_true', help='as built and as tried')
         p.add_argument('--slot', type=lambda v: int(v, 0), default=0)
+        p.add_argument('--tick', type=int, default=1)
         p.add_argument('--scale', type=float)
         p.set_defaults(fn=fn)
     a = ap.parse_args(argv)

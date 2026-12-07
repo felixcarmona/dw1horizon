@@ -895,7 +895,7 @@ def best_decimation(model, budget, log=print,preserve_components=True, preserve_
 def apply(model, params=None, log=print):
     """The mesh rules in order. `params` (all optional): bones (max model bones + 1, default 34), prims
     (default 713), decimate (False: never), quad_angle, kappa, kmove, split (default True), hidden (False: keep the
-    pieces the idle animation hides by a zero scale)."""
+    pieces the idle animation hides by a zero scale), keep_bones (bones left out of the reduction, see below)."""
     # Historical serialized specs lack this field. Preserve their bytes; new
     # authoring records the guard explicitly and direct library calls enable it.
     guard = (params or {}).get('preserve_components',params is None)
@@ -910,6 +910,16 @@ def apply(model, params=None, log=print):
     if len(model.bones) + 1 > maxb:
         info['welded'] = weld_bones(model, maxb - 1, log)
     budget = int(params.get('prims', MAX_PRIMS))
+    # keep_bones: bones (1-based, numbered as they are after the hidden drop and the weld) whose own mesh comes out
+    # as the source has it. The decimation runs as without the key (same budget, so every other bone gets the same
+    # collapses: no collapse crosses a bone) and the kept bones' meshes are put back afterwards, so the model ends
+    # with `prims` plus what the decimation had taken from them.
+    kept = {}
+    for k in params.get('keep_bones') or ():
+        i = int(k) - 1
+        if not 0 <= i < len(model.bones) or not model.bones[i]['prims']:
+            raise SystemExit(f'meshfix: keep_bones {k}: no such bone with faces after the hidden drop and the weld')
+        kept[i] = copy.deepcopy({x: model.bones[i][x] for x in ('verts', 'norms', 'prims')})
     if params.get('decimate', True) and prim_count(model) > budget:
         used = {k: params[k] for k in ('kappa', 'kmove', 'quad_angle') if k in params}
         if len(used) < 3:
@@ -919,6 +929,8 @@ def apply(model, params=None, log=print):
         if boundaries and prim_count(model) > budget:
             raise SystemExit('meshfix: protected sheet boundaries prevent reaching the budget; revise authoring')
         info['decimated'] = used
+    for i, mesh in kept.items():
+        model.bones[i].update(mesh)
     if params.get('split', True) and any(unique_verts(b) > MAX_VERTS_PER_OBJECT for b in model.bones):
         info['split'] = split_pieces(model, log=log)
     return info
