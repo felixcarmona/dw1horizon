@@ -73,7 +73,7 @@
  "253": {"model": "253-Tuskmon.MMD", "aliases_applied": true, "technique_aliases": {"Rock Throw": "Spit Fire", "Sand Blast": "Heat Laser", "Stone Skin": "Muscle Charge", "Boulder Crash": "Red Inferno", "Fissure": "Red Inferno"}},
  "254": {"model": "254-Tylomon.MMD", "aliases_applied": true, "field_overlay": "tylomon-native-range", "technique_aliases": {"Aqua Jet": "Tremar", "Rain Dance": "Aqua Magic", "Whirlpool": "Tremar", "Hydro Cannon": "Giga Freeze"}},
  "255": {"model": "255-Valkyrimon.MMD", "aliases_applied": true},
- "256": {"model": "256-VioletElecmon.MMD", "aliases_applied": true, "field_overlay": "violetelecmon-native"},
+ "256": {"model": "256-VioletElecmon.MMD", "aliases_applied": true, "builder": "tools.models.violetelecmon"},
  "257": {"model": "257-Triceramon.MMD", "aliases_applied": true, "technique_aliases": {"Landslide": "Buster Dive"}},
  "258": {"movement_sound": {"note": 12, "replace_notes": [13, 20]}, "field_overlay": "saberleomon-pace", "model": "258-SaberLeomon.MMD", "aliases_applied": true, "texture": "258-SaberLeomon.TIM"},
  "259": {"model": "259-Okuwamon.MMD", "aliases_applied": true},

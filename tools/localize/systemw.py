@@ -16,19 +16,25 @@ CARE_BUTTON_CLUT_RECT = (128, 124, 64, 1)  # VRAM words (352,252), 16 colors
 
 CHINESE_MENU_CELLS = {
     1: ('道具', 56, 95), 2: ('状态', 80, 96), 3: ('玩家', 104, 96),
-    4: ('表扬', 208, 96), 5: ('训斥', 232, 96),
+    4: ('表扬', 182, 110), 5: ('训斥', 206, 110),
     6: ('睡觉', 232, 110), 7: ('钓鱼', 176, 70),
 }
 CHINESE_MENU_SIZE = (24, 13)
+# Chinese's three Techset header words (威力, 范围, 效果) are two characters, 16 columns each: their cells are narrowed
+# to 18 so that menu cells 4 and 5 (表扬, 训斥) have the room x 182..229 of the same rows, away from the BATTLES tag
+ZH_TECH_CELLS = {
+    ('POWER', 'POTENCIA'): (128, 110, 18, 12),
+    ('RANG', 'ALC.'): (146, 110, 18, 12),
+    ('SPEC', 'EFECTO'): (164, 110, 18, 12),
+}
 
 
 def check_chinese_menu_cells():
     from tools.localize.fi_info import overlaps
-    from tools.localize.status_art import TAG_RECT
-    protected = [(128,110,38,12), (166,110,28,12), (194,110,34,12),
-                 (96,84,64,12), (160,84,38,12), (144,96,37,9), (144,72,29,8)]
+    from tools.localize.status_art import TAG_RECT, BATTLES_RECT
+    protected = list(ZH_TECH_CELLS.values()) + [(96,84,64,12), (160,84,38,12), (144,96,37,9), (144,72,29,8)]
     protected += list(CARE_BUTTON_RECTS) + list(CARE_BUTTON_GUARD_RECTS) + [CARE_BUTTON_CLUT_RECT]
-    protected.append(TAG_RECT)
+    protected += [TAG_RECT, BATTLES_RECT]
     used = []
     for _, u, v in CHINESE_MENU_CELLS.values():
         rect = (u, v, *CHINESE_MENU_SIZE)
@@ -137,6 +143,8 @@ def relocated_rect(item, language=None):
     key = item['en'], item['es']
     if language == 'zh-hans' and key == ('FILTH', 'MUGRE'):
         return ZH_FILTH_CELL
+    if language == 'zh-hans' and key in ZH_TECH_CELLS:
+        return ZH_TECH_CELLS[key]
     if language == 'ja' and key in JA_CELLS:
         return JA_CELLS[key]
     if language in ('fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id') and key in STAT_CELLS:

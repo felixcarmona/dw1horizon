@@ -1,0 +1,39 @@
+From 8c34412750e9d40cbaa6d906a4e5ef27fd0ccc45 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 6 Dec 2026 23:28:29 +0000
+Subject: [PATCH] Favourite food in gold in the bag list: the Triangle bag drew
+ it blue, the Square care list gold
+
+renderInventoryTop coloured every item by its itemColor (food: blue). The Square list (mod_feed.c) paints the
+partner's favourite food gold; the bag list now does the same, so both ways of feeding agree.
+---
+ src/main/inventory.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/src/main/inventory.c b/src/main/inventory.c
+index aed8f71..5f6ac9e 100644
+--- a/src/main/inventory.c
++++ b/src/main/inventory.c
+@@ -9,6 +9,7 @@
+ #include <dw/item.h>
+ #include <dw/line.h>
+ #include <dw/params.h>
++#include <dw/partner.h>
+ #include <dw/types.h>
+ #include <dw/ui.h>
+ #include <dw/version.h>
+@@ -565,6 +566,11 @@ void renderInventoryTop(int16_t boxId)
+ 			} else {
+ 				color = ITEM_PARA[type].itemColor + 5;
+ 			}
++			/* MOD: the partner's favourite food is gold here as in the Square care list (mod_feed.c) */
++			if (ITEM_FUNCTIONS[type] == (ItemFunction)handleFood &&
++			    type == RAISE_ROW(PARTNER_ENTITY.digimonEntity.entity.type).favoriteFood) {
++				color = 4; /* TEXT_COLORS: gold */
++			}
+ 			renderString(color, (i & 1) ? x + 0xad : x + 0x1d,
+ 			             y + 0xa + (i / 2) * 0x12, 0x60, 0xc,
+ 			             (INVENTORY.names.array[slot] & 1) * 0x60,
+-- 
+2.55.0
+
