@@ -469,10 +469,21 @@ def palette(texture, parts):
     channel at most; `spread_max`: brightest minus darkest channel at most; `min_below`: darkest channel under; 0-255)
     take `scale` ([r, g, b] multipliers) and `add` ([r, g, b]), from their own channels or, with `grey`, all three from
     the red one; `set` (colour number -> rgb) replaces colours outright. Transparent colours (0) and the
-    semi-transparency bit stay. The faces keep their rows, so every part of the model drawn with a row changes."""
+    semi-transparency bit stay. The faces keep their rows, so every part of the model drawn with a row changes.
+    A part with `copy` ([x0, y0, x1, y1], end excluded) and `to` ([x, y]) copies that block of the texture's pixels
+    instead."""
     tim = mmd.Tim4(texture)
     changed = 0
     for part in parts:
+        if 'copy' in part:
+            (x0, y0, x1, y1), (x, y) = part['copy'], part['to']
+            block = [list(tim.idx[v * tim.w + x0:v * tim.w + x1]) for v in range(y0, y1)]
+            for n, line in enumerate(block):
+                for k, c in enumerate(line):
+                    at = (y + n) * tim.w + x + k
+                    changed += tim.idx[at] != c
+                    tim.idx[at] = c
+            continue
         rows = part.get('rows', [r for r in range(tim.ch) if r not in part.get('skip_rows', [])])
         when = part.get('when', {})
         scale, add = part.get('scale', (1, 1, 1)), part.get('add', (0, 0, 0))
@@ -507,6 +518,23 @@ def apply(data, skeleton, sid, row, pace=True):
         data = squash(data, skeleton, row['squash'])
     if row.get('move'):
         data = move(data, skeleton, row['move'])
+    if row.get('decals'):
+        # a decal drawn on the very corners of the surface under it flickers behind it: lift it off
+        from tools.models import mesh_cleanup
+        model = mmd.MMD.parse(data, nb)
+        for part in row['decals']:
+            oi, (x0, y0, x1, y1), (dx, dy, dz) = skeleton[part['bone']][0], part['texels'], part['by']
+            verts = model.tmd.obj_verts(oi)
+            sides = {}
+            for pi, prim in enumerate(model.tmd.objects[oi].prims):
+                d = prim.decode()
+                if d['uv'] and all(x0 <= u <= x1 and y0 <= v <= y1 for u, v in d['uv']):
+                    sides.setdefault(1 if sum(verts[i][0] for i in d['verts']) > 0 else -1, []).append(pi)
+            if not sides:
+                raise ValueError(f"{sid}: no decal in texels {part['texels']}")
+            for side, faces in sorted(sides.items()):
+                mesh_cleanup.offset_layer(model, oi, faces, (side * dx, dy, dz))
+        data = model.build()
     if row.get('joints'):
         data = joints(data, skeleton, row['joints'])
     bones = {int(b): float(k) for b, k in row.get('bones', {}).items()}
