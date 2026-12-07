@@ -73,6 +73,31 @@ class GateInventoryTests(unittest.TestCase):
             (path.parent/'other.json').write_text(json.dumps({'ops': [{'data': '1234'}]}))
             self.assertEqual([c['data'] for c in gate.mapping_chunks(root)], [b'\x12\x34'])
 
+    def test_voice_recipes_are_integer_transforms_and_nothing_else(self):
+        voices = json.loads((Path(__file__).resolve().parents[1] / 'content/sound/voices.json').read_text())
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            path = root/'bundle/content/sound/voices.json'
+            path.parent.mkdir(parents=True)
+            path.write_text(json.dumps(voices))
+            self.assertEqual(gate.mapping_chunks(root), [])
+            layer = voices['voices'][0]['cries']['53'][0]
+            for change in (lambda: layer['ops'].append(['evil', 1]), lambda: layer['ops'].append(['gain', 1, 2]),
+                           lambda: layer['ops'].append(['gain', '5']), lambda: layer.update(data='00ff'),
+                           lambda: layer.update(vol=200)):
+                bad = json.loads(json.dumps(voices))
+                layer = bad['voices'][0]['cries']['53'][0]
+                layer.setdefault('ops', [])
+                change()
+                path.write_text(json.dumps(bad))
+                with self.assertRaises(gate.GateFailure):
+                    gate.mapping_chunks(root)
+            # the exemption belongs to this file only
+            path.write_text(json.dumps(voices))
+            (path.parent/'other.json').write_text(json.dumps({'ops': [['bend', 0, 24]]}))
+            with self.assertRaises(gate.GateFailure):
+                gate.mapping_chunks(root)
+
     def test_battle_rebuilds_cannot_smuggle_literals_or_new_semantics(self):
         good = {'op': 'turn', 'bone': 8, 'axis': 'z', 'deg': 36.0}
         bad_ops = [dict(good, data='00112233'), dict(good, deg='00112233'),

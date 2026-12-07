@@ -197,6 +197,53 @@ def validate_battle_rebuilds(mapping, owner):
                     fail(at)
 
 
+VOICES_FILE = 'bundle/content/sound/voices.json'
+# Each voice-recipe op and the number of integer arguments it takes: in step with tools/voices.py OPS, the only consumer.
+VOICE_OPS = {'ring': 2, 'growl': 2, 'bend': 2, 'lowpass': 1, 'highpass': 1, 'reverse': 0, 'cut': 2, 'fade': 2, 'gain': 1}
+
+
+def validate_voices(mapping, owner):
+    """Prove the voice recipes carry only integer transforms of the player's own cries.
+
+    A voice is built by tools/voices.py from layers: {"from": [chunk, sound id], "tape": int, "vol": 0..127,
+    "ops": [[name, int...]...]}. The closed schema below has no string but the names and notes, no list longer
+    than its operands and no hex: there is nowhere to put a sample, so none of the disc's audio can ride along.
+    Keep it in step with voices.OPS; never accept an arbitrary op name or exempt the file from inspection.
+    """
+    integer = lambda v: type(v) is int
+
+    def fail(location):
+        raise GateFailure(f'{owner}{location}: invalid or unsupported voice recipe; requires literal audit support')
+
+    if not isinstance(mapping, dict) or set(mapping) - {'format', '_', 'voices'} or not isinstance(mapping.get('voices'), list):
+        fail('')
+    if not integer(mapping.get('format')) or not isinstance(mapping.get('_', ''), str):
+        fail('')
+    for i, voice in enumerate(mapping['voices']):
+        where = f'/voices/{i}'
+        if (not isinstance(voice, dict) or set(voice) - {'id', 'name', 'replaces', '_', 'cries'}
+                or not integer(voice.get('id')) or not isinstance(voice.get('name'), str)
+                or 'replaces' in voice and not integer(voice['replaces']) or not isinstance(voice.get('_', ''), str)
+                or not isinstance(voice.get('cries'), dict)):
+            fail(where)
+        for cry, layers in voice['cries'].items():
+            at = f'{where}/cries/{cry}'
+            if not cry.isdecimal() or not isinstance(layers, list) or not layers:
+                fail(at)
+            for j, layer in enumerate(layers):
+                here = f'{at}/{j}'
+                if (not isinstance(layer, dict) or set(layer) - {'from', 'tape', 'vol', 'ops'}
+                        or not isinstance(layer.get('from'), list) or len(layer['from']) != 2
+                        or not all(integer(v) and v >= 0 for v in layer['from']) or not integer(layer.get('tape'))
+                        or 'vol' in layer and not (integer(layer['vol']) and 0 <= layer['vol'] <= 127)
+                        or 'ops' in layer and not isinstance(layer['ops'], list)):
+                    fail(here)
+                for k, op in enumerate(layer.get('ops', [])):
+                    if (not isinstance(op, list) or not op or op[0] not in VOICE_OPS
+                            or len(op) != VOICE_OPS[op[0]] + 1 or not all(integer(a) for a in op[1:])):
+                        fail(f'{here}/ops/{k}')
+
+
 def mapping_chunks(release):
     """Find inline hex data in operation lists, including bundled import recipes."""
     chunks = []
@@ -207,6 +254,10 @@ def mapping_chunks(release):
                 if key == 'ops' and isinstance(child, list):
                     if Path(owner).as_posix() == 'bundle/content/models/imports/battle-rebuilds.json':
                         # The entire closed recipe was validated before traversal.
+                        visit(child, owner, location + '/' + key)
+                        continue
+                    if Path(owner).as_posix() == VOICES_FILE:
+                        # Integer-only recipes, validated closed before traversal.
                         visit(child, owner, location + '/' + key)
                         continue
                     known = {'copy', 'data', 'fill', 'disc_copy'}
@@ -256,6 +307,8 @@ def mapping_chunks(release):
             mapping = json.loads(path.read_text())
             if path.relative_to(release).as_posix() == 'bundle/content/models/imports/battle-rebuilds.json':
                 validate_battle_rebuilds(mapping, str(path.relative_to(release)))
+            if path.relative_to(release).as_posix() == VOICES_FILE:
+                validate_voices(mapping, str(path.relative_to(release)))
             if folder == 'bases':
                 known_modes = {None, 'same', 'renamed', 'own', 'patch', 'localize', 'missing', 'needs-usa', 'differs'}
                 for entry in mapping.get('files', {}).values():
