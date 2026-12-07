@@ -27,6 +27,7 @@ build/
 !/text/ja/
 !/text/ca/
 !/text/zh-hans/
+!/text/zh-hant/
 !/text/id/
 
 # Remaining private inputs: see docs/building.md
