@@ -68,8 +68,12 @@ class LabelScale(unittest.TestCase):
             with self.subTest(language=language, text=text):
                 self.assertIn(language, LANGUAGES)
                 self.assertTrue(why)
-                with self.assertRaises(labels.LabelOverflow):
-                    labels.mask(text, w, h)   # not even with no room left for padding
+                labels.script(language)   # a Chinese label is drawn in its own variant's font
+                try:
+                    with self.assertRaises(labels.LabelOverflow):
+                        labels.mask(text, w, h)   # not even with no room left for padding
+                finally:
+                    labels.SCRIPT[0] = 'zh-hans'
 
     def test_the_triangle_menu_push_and_mode_words_fit_their_cells_in_the_pixel_fonts(self):
         from tools.localize.fi_info import CELLS, SHARED_SIZES
