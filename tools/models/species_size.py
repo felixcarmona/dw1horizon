@@ -167,7 +167,8 @@ def move(data, skeleton, moves):
 
 def joints(data, skeleton, moves):
     """Move the offsets of the listed child bones (`bones`) from their parent along one axis (`axis` 0-2) by `k` around
-    `pivot` (default 0) in every animation: the rest pose takes the pivot, the keys (changes of offset) only `k`."""
+    `pivot` (default 0) in every animation: the rest pose takes the pivot and `add` (units added to the offset), the keys
+    (changes of offset) only `k`."""
     nb = len(skeleton)
     model = mmd.MMD.parse(data, nb)
     for move in moves:
@@ -178,7 +179,7 @@ def joints(data, skeleton, moves):
             j = _translation(a)[axis]
             for c in bones:
                 v = a.pose[c - 1]
-                v[j] = _clamp(pivot + (v[j] - pivot) * k, 'pose offset')
+                v[j] = _clamp(pivot + (v[j] - pivot) * k + float(move.get('add', 0)), 'pose offset')
             for ins in a.instrs:
                 if ins['op'] != 'key':
                     continue
