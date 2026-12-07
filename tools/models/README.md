@@ -945,9 +945,10 @@ is Wizardmon's, over the same hat.
 
 VioletElecmon (256) is native Elecmon's (`CHDAT/MMD0/ELEC.MMD` and ALLTIM entry 18, byte for byte the wild Elecmon's
 EELE.MMD and entry 140) body and texture recoloured (`tools/models/violetelecmon.py`, a builder like MetalGreymon's):
-the blue palette colours take a yellow ramp, the red ones a grey ramp (the tongue stays red, the claws stay cream),
-rows 13 and 14 are a pink-eyed and a grey copy of rows 0 and 3, and six head polygons (the eye faces and the two
-centre faces of the muzzle) select them. Every program is Elecmon's own; the eight techniques play Elecmon's clip for
+the blue palette colours take a yellow ramp, the red ones a grey ramp (the tongue stays red) and every grey then
+turns violet; the claws are blue, two lightnings are painted on each side of the head, rows 13 and 14 are the eye row
+(red eyes) and the muzzle copy of rows 0 and 3, and six head polygons (the eye faces and the two centre faces of the
+muzzle) select them. Every program is Elecmon's own; the eight techniques play Elecmon's clip for
 each move and training slot 54 is its training clip (46). `PYTHONPATH=tools python3 -W ignore -m unittest tools.test_violetelecmon_native`.
 
 MetalTyrannomon (260) wears native Tyrannomon's (8, `CHDAT/MMD0/TYRA.MMD`) 27-bone skeleton and programs: the

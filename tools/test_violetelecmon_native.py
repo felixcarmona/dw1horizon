@@ -63,11 +63,16 @@ class VioletElecmonNative(unittest.TestCase):
                 self.assertEqual(motiondiscidentity.program(self.model.anims.anims[self.model.anims.table[destination]]),
                                  motiondiscidentity.program(self.native.anims.anims[self.native.anims.table[source]]))
 
-    def test_recolour_leaves_the_pixels_and_the_claws(self):
+    def test_recolour_touches_only_the_lightnings_and_blue_claws(self):
         native = mmd.load_tim('extracted/CHDAT/ALLTIM.TIM', 18)
         actual = mmd.Tim4(self.texture)
-        self.assertEqual(actual.idx, native.idx)
-        self.assertEqual(actual.pal[1][1:6], native.pal[1][1:6])           # cream claws
+        painted = {v * native.w + u: index for index, rows in violetelecmon.LIGHTNINGS.items()
+                   for v, columns in rows.items() for u in columns}
+        for at, (before, after) in enumerate(zip(native.idx, actual.idx)):
+            self.assertEqual(after, painted.get(at, before))
+        for i in range(1, 6):
+            r, _, blue = mmd.c15_to_rgba(actual.pal[1][i])[:3]
+            self.assertGreater(blue, r)                                     # blue claws
         self.assertEqual(actual.pal[3][6:9], native.pal[3][6:9])           # tongue
         for row in (0, 2, 4):
             self.assertNotEqual(actual.pal[row], native.pal[row])
@@ -78,7 +83,7 @@ class VioletElecmonNative(unittest.TestCase):
         self.assertEqual(hashlib.sha256(self.texture).hexdigest(), PIN_TEXTURE)
 
 
-PIN_TEXTURE = 'd40ba3a00ceef3f1984b47c2e7aecd256c40389b43598f4ffceedaa491fa4fcd'
+PIN_TEXTURE = '24f7f7eeb1b38777c90b103729e69e2c24bfa92ef95f8930a6b00d8da0991fba'
 
 if __name__ == '__main__':
     unittest.main()
