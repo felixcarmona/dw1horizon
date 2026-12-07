@@ -1681,6 +1681,7 @@ class Routine(IntEnum):
     choose_item = 0
     merit_shop = 1
     mojyamon_trade = 2
+    farm_counter = 3
     start_tournament = 6
     training = 7
     shop = 8

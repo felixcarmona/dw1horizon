@@ -48,8 +48,8 @@
     },
     "zones/libraries/s207/script.py": {
       "original_sha256": "29c2d61d3edcf77610af639702395d693058b676612621ccc8311d476afcac85",
-      "authored_sha256": "f25e8ba5e5d5d7c60aaa634ab285fd994e31d33dfea2d5b0efc7e048429be2ef",
-      "reason": "Horizon meat farm big harvest chance is one in four (all library farm branches)"
+      "authored_sha256": "9df109881fe0946973338aa8519b5d2859be283e8a89837e83b4e17b64f90982",
+      "reason": "Horizon meat farm: big harvest one in four, and the extra food is bought in any amount"
     },
     "zones/libraries/s209/script.py": {
       "original_sha256": "0ecfe567da1bac469d539f9832c089b80d5c93e8162660c62fa1115f1d3f9a5c",
