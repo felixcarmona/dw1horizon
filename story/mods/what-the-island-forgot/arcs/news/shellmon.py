@@ -5,13 +5,8 @@
 from dw import *
 from dw.names import *
 from dw.base.file_city_180 import shellmon
-from ...state import root1, root2, root3, m3_archive, news_hawkmon
-
-news_r1 = flag()
-news_r2 = flag()
-news_r3 = flag()
-news_m3 = flag()
-news_kiwimon = flag()
+from ...state import root1, root2, root3, m3_archive, news_r1, news_r2, news_r3, news_m3, news_kiwimon, news_hawkmon
+# The same issues are also read on File City's board (arcs/news/board.py), which sets the same flags: keep both in step.
 
 @shellmon.on_talk(when=shellmon_newspaper_started and root1 and not news_r1)
 def canyon_sinking():
