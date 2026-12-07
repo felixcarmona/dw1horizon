@@ -75,7 +75,7 @@
  "255": {"model": "255-Valkyrimon.MMD", "aliases_applied": true},
  "256": {"model": "256-VioletElecmon.MMD", "aliases_applied": true, "builder": "tools.models.violetelecmon"},
  "257": {"model": "257-Triceramon.MMD", "aliases_applied": true, "technique_aliases": {"Landslide": "Buster Dive"}},
- "258": {"movement_sound": {"note": 12, "replace_notes": [13, 20]}, "field_overlay": "saberleomon-pace", "model": "258-SaberLeomon.MMD", "aliases_applied": true, "texture": "258-SaberLeomon.TIM"},
+ "258": {"model": "258-SaberLeomon.MMD", "aliases_applied": true, "texture": "258-SaberLeomon.TIM", "graft": "tools.models.saberleomon_graft", "native_animation_donor": 22, "technique_clips_from": 22},
  "259": {"model": "259-Okuwamon.MMD", "aliases_applied": true},
  "260": {"model": "260-MetalTyrannomon.MMD", "aliases_applied": true, "field_overlay": "metaltyrannomon-native"},
  "261": {"movement_sound": 13, "model": "261-Tortomon.MMD", "aliases_applied": true, "technique_aliases": {"Boulder Crash": "Tremar", "Fissure": "Green Trap"}},

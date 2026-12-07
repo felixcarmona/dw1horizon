@@ -1,9 +1,11 @@
 """SaberLeomon on Garurumon's rig (tools/models/saberleomon_graft.py).
 
-The packing and the palette are tested on their own. The model test needs the DW1 extraction and a finished build
-(its species/258 model is the head's source), named by SABERLEOMON_GRAFT_BUILD; without it, it is skipped:
+The packing, the palette and 258's rows are tested on their own. The model test needs the DW1 extraction and a
+finished build (its source-games replay SaberLeomon, the head's source), named by SABERLEOMON_GRAFT_BUILD; without it,
+it is skipped:
 
     SABERLEOMON_GRAFT_BUILD=build/NAME python3 -m unittest tools.test_saberleomon_graft"""
+import json
 import math
 import os
 from pathlib import Path
@@ -123,18 +125,63 @@ class Chin(unittest.TestCase):
             graft.close_chin(self.verts, self.norms, prims)
 
 
+SPECIES = 'content/species/258-saberleomon.json'
+
+
+class Rows(unittest.TestCase):
+    """258's model is made by the provider's graft step and plays Garurumon's clips (content/models/imports)."""
+    def test_registry(self):
+        row = json.loads((ROOT / 'content/models/imports/models.json').read_text())['258']
+        self.assertEqual(row['graft'], 'tools.models.saberleomon_graft')
+        self.assertEqual((row['native_animation_donor'], row['technique_clips_from']), (graft.GARURUMON,) * 2)
+        self.assertNotIn('field_overlay', row)
+        self.assertNotIn('258', json.loads((ROOT / 'content/models/imports/pace.json').read_text()))
+        self.assertNotIn('258', json.loads((ROOT / 'content/models/imports/battle-rebuilds.json').read_text()))
+
+    def test_every_technique_has_a_garurumon_clip(self):
+        moves = json.loads((ROOT / SPECIES).read_text())['techniques']
+        donor = json.loads((ROOT / 'content/species/22-garurumon.json').read_text())['techniques']
+        row = json.loads((ROOT / 'content/models/imports/technique-clips.json').read_text())['258']
+        self.assertLessEqual(0x2E + len(moves), graft.SLOTS)
+        for move in moves:
+            self.assertIn(row.get(move, move), donor, move)
+
+    def test_record_points_on_the_graft_rig(self):
+        s = json.loads((ROOT / SPECIES).read_text())
+        self.assertNotIn('slot_aliases', s['model'])
+        self.assertEqual(len(s['model']['skeleton']), len(graft.GARU_SKELETON))
+        self.assertEqual(s['condition_bubble'][3], graft.HEAD_BONE)
+        for e in s['effect_origins']:
+            self.assertGreaterEqual(graft.GARU_SKELETON[e[4]][0], 0, e)
+
+
 @unittest.skipUnless(BUILD and DISC.is_dir(), 'needs SABERLEOMON_GRAFT_BUILD (a finished build) and extracted/')
 class Model(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        (cls.gm, cls.gs, cls.gt, cls.sm, cls.ss, cls.st), _ = graft._inputs(BUILD, str(DISC))
+        (saber, cls.st), b = graft._inputs(BUILD, str(DISC))
+        cls.sm, cls.ss = graft.sized_saberleomon(saber), graft.SABER_SKELETON
+        (cls.gm, cls.gt), cls.gs = graft.garurumon(b.disc), graft.GARU_SKELETON
         cls.data, cls.texture, cls.skeleton = graft.build(cls.gm, cls.gs, cls.gt, cls.sm, cls.ss, cls.st)
+        cls.shipped = graft.grafted(b.disc, saber, cls.st)
         cls.model = mmd.MMD.parse(cls.data, len(cls.skeleton))
         cls.garu = mmd.MMD.parse(cls.gm, len(cls.gs))
 
     def test_rebuilds_and_keeps_garurumons_clips(self):
         self.assertEqual(self.model.build(), self.data)
         self.assertEqual(self.model.anims.build(), self.garu.anims.build())
+
+    def test_shipped_model_and_rows(self):
+        """What the provider ships: this model with technique slots up to 0x3D, on the skeleton 258's record names,
+        which is Garurumon's as the executable has it."""
+        data, texture, skeleton = self.shipped
+        self.assertEqual(texture, self.texture)
+        self.assertEqual(skeleton, self.skeleton)
+        model = mmd.MMD.parse(data, len(skeleton))
+        self.assertEqual(len(model.anims.table), graft.SLOTS)
+        self.assertEqual(model.anims.table[:len(self.model.anims.table)], self.model.anims.table)
+        self.assertEqual([list(b) for b in skeleton], json.loads((ROOT / SPECIES).read_text())['model']['skeleton'])
+        self.assertEqual([list(b) for b in graft.GARU_SKELETON], [list(b) for b in mmd.exe().skeleton[graft.GARURUMON]])
 
     def test_skeleton(self):
         self.assertEqual([p for _, p in self.skeleton], [p for _, p in self.gs])
