@@ -1,0 +1,233 @@
+{
+  "_policy": "Existing translations: majority form, established map caption on ties. Spanish PAL and Japanese place names retain the established native captions. Case and grammatical inflections may vary; accepted lists document abbreviated forms.",
+  "places": {
+    "AMIDA_FOREST": {
+      "name": "阿彌陀森林"
+    },
+    "ANCIENT_DINO_REGION": {
+      "name": "古代恐龍區"
+    },
+    "ANCIENT_GLACIAL_REGION": {
+      "name": "古代冰川區"
+    },
+    "ANCIENT_SPEEDY_REGION": {
+      "name": "古代疾速區"
+    },
+    "ARENA_LOBBY": {
+      "name": "競技場大廳"
+    },
+    "BACK_DIMENSION": {
+      "name": "裏次元"
+    },
+    "BEETLE_LAND": {
+      "name": "甲蟲之地"
+    },
+    "BIRDRA_TRANSPORT": {
+      "name": "巴多拉運輸店"
+    },
+    "CENTAR_CLINIC": {
+      "name": "人馬診所"
+    },
+    "COELA_POINT": {
+      "name": "腔棘魚岬"
+    },
+    "COSTUME_HOUSE": {
+      "name": "布偶屋"
+    },
+    "DIGIMON_BRIDGE": {
+      "name": "數碼橋"
+    },
+    "DIGIMON_CURLING": {
+      "name": "數碼冰壺場",
+      "accepted": [
+        "數碼暴龍冰壺"
+      ]
+    },
+    "DRAGON_EYE_LAKE": {
+      "name": "龍眼湖"
+    },
+    "DRILL_TUNNEL": {
+      "name": "鑽頭隧道"
+    },
+    "DRILL_TUNNEL_2ND_FLOOR": {
+      "name": "鑽頭隧道地下2層"
+    },
+    "DRILL_TUNNEL_3RD_FLOOR": {
+      "name": "鑽頭隧道地下3層"
+    },
+    "DRILL_TUNNEL_ENTRANCE": {
+      "name": "鑽頭隧道入口"
+    },
+    "ENTRANCE_TO_FILE_CITY": {
+      "name": "檔案城入口"
+    },
+    "FACTORIAL_TOWN": {
+      "name": "工廠城"
+    },
+    "FILE_CITY": {
+      "name": "檔案城"
+    },
+    "FOOT_OF_MT_PANORAMA": {
+      "name": "全景山麓"
+    },
+    "FORTRESS_ENTRANCE": {
+      "name": "要塞入口"
+    },
+    "FREEZELAND": {
+      "name": "冰封之地"
+    },
+    "GEAR_SAVANNA": {
+      "name": "齒輪草原"
+    },
+    "GEKO_SWAMP": {
+      "name": "怪蛙濕地"
+    },
+    "GREAT_CANYON": {
+      "name": "大峽谷"
+    },
+    "GREAT_CANYON_BOT_AREA": {
+      "name": "大峽谷底層"
+    },
+    "GREAT_CANYON_BRIDGE": {
+      "name": "大峽谷大橋"
+    },
+    "GREAT_CANYON_ENTRANCE": {
+      "name": "大峽谷入口"
+    },
+    "GREAT_CANYON_TOP_AREA": {
+      "name": "大峽谷上層"
+    },
+    "GREEN_GYM": {
+      "name": "綠色健身房"
+    },
+    "GREY_LORDS_MANSION": {
+      "name": "灰領主宅邸"
+    },
+    "ICE_SANCTUARY": {
+      "name": "冰之聖域"
+    },
+    "ITEM_KEEPER": {
+      "name": "道具保管店",
+      "accepted": [
+        "道具寄存處"
+      ]
+    },
+    "ITEM_SHOP": {
+      "name": "道具商店",
+      "accepted": [
+        "道具店"
+      ]
+    },
+    "JIJIMONS_HOUSE": {
+      "name": "公公獸之家"
+    },
+    "KUNEMONS_BED": {
+      "name": "古尼獸的寢牀"
+    },
+    "LAVA_CAVE": {
+      "name": "熔岩洞窟"
+    },
+    "LEOMON_ANCESTORS_CAVE": {
+      "name": "獅子獸先祖洞窟"
+    },
+    "MANGROVE_REGION": {
+      "name": "紅樹林區"
+    },
+    "MANSION_2ND_FLOOR": {
+      "name": "宅邸2層"
+    },
+    "MANSION_ATTIC": {
+      "name": "宅邸閣樓"
+    },
+    "MANSION_BASEMENT": {
+      "name": "宅邸地下室"
+    },
+    "MISTY_TREES": {
+      "name": "迷霧樹林"
+    },
+    "MONOCHROME_SHOP": {
+      "name": "黑白商店"
+    },
+    "MT_INFINITY": {
+      "name": "無限山"
+    },
+    "MT_PANORAMA_PLAINS": {
+      "name": "全景山平原"
+    },
+    "MT_PANORAMA_SPORE_AREA": {
+      "name": "全景山孢子區"
+    },
+    "NATIVE_FOREST": {
+      "name": "原生森林"
+    },
+    "OGRE_FORTRESS": {
+      "name": "惡鬼要塞"
+    },
+    "OVERDELL": {
+      "name": "奧弗戴爾"
+    },
+    "OVERDELL_CEMETERY": {
+      "name": "奧弗戴爾墓地"
+    },
+    "PATH_THRU_MT_PANORAMA": {
+      "name": "全景山山道"
+    },
+    "RESIDENTIAL_AREA": {
+      "name": "居住區"
+    },
+    "RESTAURANT": {
+      "name": "餐廳"
+    },
+    "ROBOT_HOUSE": {
+      "name": "機器人之家"
+    },
+    "SECRET_BEACH_CAVE": {
+      "name": "秘密海岸洞窟",
+      "avoid": [
+        "秘密海灘洞窟"
+      ]
+    },
+    "SECRET_ITEM_SHOP": {
+      "name": "秘密道具店"
+    },
+    "SEWER": {
+      "name": "下水道"
+    },
+    "TOY_MANSION": {
+      "name": "玩具宅邸"
+    },
+    "TOY_TOWN": {
+      "name": "玩具城"
+    },
+    "TRASH_MOUNTAIN": {
+      "name": "垃圾山"
+    },
+    "TREASURE_HUNT": {
+      "name": "尋寶店"
+    },
+    "TROPICAL_JUNGLE": {
+      "name": "熱帶叢林"
+    },
+    "UNDERGROUND_LAB": {
+      "name": "地下實驗室"
+    },
+    "UNDERGROUND_POND": {
+      "name": "地下湖"
+    },
+    "VOLUME_VILLA": {
+      "name": "音量山莊"
+    },
+    "MT_PANORAMA": {
+      "name": "全景山"
+    },
+    "ICEBERG_BEACH": {
+      "name": "冰山海灘"
+    },
+    "FILE_ISLAND": {
+      "name": "檔案島"
+    },
+    "CURLING_CAVE": {
+      "name": "冰壺洞窟"
+    }
+  }
+}

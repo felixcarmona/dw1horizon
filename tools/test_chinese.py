@@ -74,6 +74,42 @@ class ChineseFontTests(unittest.TestCase):
                 zh.parse_bdf(path, {'兽'})
 
 
+class TraditionalVariantTests(unittest.TestCase):
+    L = 'zh-hant'
+
+    def test_fonts_keep_their_pinned_sources(self):
+        row = zh.variant(self.L)
+        for key, name, license_file in (('font', '_source_sha256', 'source-hant.json'),
+                                        ('ui_font', '_source_sha256', 'ui-source-hant.json')):
+            font = zh.read_json(zh.ROOT / row[key])
+            source = zh.read_json(zh.ROOT / 'tools/font/chinese-license' / license_file)
+            self.assertEqual(font[name], source['sha256'])
+            self.assertEqual(source['license'].split(';')[0], 'SIL-OFL-1.1')
+        self.assertEqual(row['source_sha256'], zh.read_json(zh.ROOT / 'tools/font/chinese-license/source-hant.json')['sha256'])
+
+    def test_codebook_covers_text_and_font_builds(self):
+        chars = zh.repertoire(language=self.L)
+        self.assertTrue(set(zh.used_repertoire(language=self.L)) <= set(chars))
+        data = zh.build_font(zh.read_json(zh.ROOT / zh.variant(self.L)['font']), chars)
+        self.assertEqual(zh.validate_font(data), len(chars))
+
+    def test_text_keeps_keys_and_codes_of_the_simplified_bank(self):
+        for source, target in ((zh.ROOT / 'text/zh-hans.json', zh.ROOT / 'text/zh-hant.json'),
+                               (zh.ROOT / 'text/zh-hans/names.json', zh.ROOT / 'text/zh-hant/names.json')):
+            hans, hant = zh.read_json(source), zh.read_json(target)
+            self.assertEqual(hans.keys(), hant.keys())
+            for key in hans:
+                if not key.startswith('_'):
+                    a, b = (''.join(zh.strings(x[key])) for x in (hans, hant))
+                    self.assertEqual(zh.ESCAPE.findall(a), zh.ESCAPE.findall(b))
+
+    def test_hong_kong_overrides_are_applied(self):
+        text = ''.join(zh.displayed(language=self.L))
+        for simplified_wording in ('數碼寶貝', '文件城', '軟盤', '冰係'):
+            self.assertNotIn(simplified_wording, text)
+        self.assertIn('數碼暴龍', text)
+
+
 class ChineseLayoutTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

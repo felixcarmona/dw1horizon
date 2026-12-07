@@ -1,0 +1,8 @@
+{
+  "source": "https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.10.25",
+  "font": "fusion-pixel-12px-monospaced-zh_hk.bdf",
+  "sha256": "8559e1c773994f5908164dc83a50c47dd28716b57ed6dc0c9de264c961118e6b",
+  "archive_sha256": "d8788cf5ffd6a2dabec397c33c878261195fb9146cdb67d8afd418fe73db15bd",
+  "renamed_subset": "Horizon Traditional Chinese subset",
+  "license": "SIL-OFL-1.1"
+}
