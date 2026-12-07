@@ -518,6 +518,23 @@ def apply(data, skeleton, sid, row, pace=True):
         data = squash(data, skeleton, row['squash'])
     if row.get('move'):
         data = move(data, skeleton, row['move'])
+    if row.get('decals'):
+        # a decal drawn on the very corners of the surface under it flickers behind it: lift it off
+        from tools.models import mesh_cleanup
+        model = mmd.MMD.parse(data, nb)
+        for part in row['decals']:
+            oi, (x0, y0, x1, y1), (dx, dy, dz) = skeleton[part['bone']][0], part['texels'], part['by']
+            verts = model.tmd.obj_verts(oi)
+            sides = {}
+            for pi, prim in enumerate(model.tmd.objects[oi].prims):
+                d = prim.decode()
+                if d['uv'] and all(x0 <= u <= x1 and y0 <= v <= y1 for u, v in d['uv']):
+                    sides.setdefault(1 if sum(verts[i][0] for i in d['verts']) > 0 else -1, []).append(pi)
+            if not sides:
+                raise ValueError(f"{sid}: no decal in texels {part['texels']}")
+            for side, faces in sorted(sides.items()):
+                mesh_cleanup.offset_layer(model, oi, faces, (side * dx, dy, dz))
+        data = model.build()
     if row.get('joints'):
         data = joints(data, skeleton, row['joints'])
     bones = {int(b): float(k) for b, k in row.get('bones', {}).items()}
