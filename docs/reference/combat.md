@@ -712,18 +712,19 @@ JSON has none). The state is `BTL_WE`, also in the overlay: the main executable 
   techniques' effect files with `BTL_loadMoveEFE`, and the target's voices, `weVoice`, into the
   enemy's own sound bank 4 + *i*, read through the end of `TEXTURE_BUFFER` above the script arrays
   because the fight's `GENERAL_BUFFER` holds the effects' engine; a bank the sound RAM cannot hold
-  takes the old voices back), before the glow, so the white hides no loading
-  and stays short. Without room nothing happens: no freeze, no change.
+  takes the old voices back), before the glow, so nothing is read during the change. Without room nothing happens: no freeze, no change.
 - **The freeze** (`weStart`): `NO_AI_FLAG = 1` with `FINISHING_ENTITY` set to the tamer, who is no
   fighter, so everyone stands as during a finisher and nobody's queued move starts; the enemy gets the
-  finisher aura (`BTL_addFinisherAura`), the purple buff rings (`BTL_addBuffRingsEffect(0)`) and the
-  buff techniques' sound (bank 8, sound 11). It lasts 35 ticks (1.75 s): 14 ticks of glow, then a white
-  flash (`fadeToWhite(4)`); 8 ticks later, the white held, the aura goes, the change happens under the
-  white, with the sound again, and the white clears (`fadeFromWhite(10)`) on the new form: about a
-  second of white in all. The
+  finisher aura (`BTL_addFinisherAura`), the buff rings (`BTL_addBuffRingsEffect(0)`), both in green
+  (`BTL_tintFinisherAura`, `BTL_greenBuffRings`; their own colours come back after), and the buff
+  techniques' sound (bank 8, sound 11). It lasts 35 ticks (1.75 s): 12 ticks of glow, then the enemy's
+  mesh comes apart (`weShards`: its own triangles and quads pushed out along their normals, drawn from
+  the model with no buffer, the body left as its wireframe); 9 ticks later the change happens, with the
+  sound again, and the new form's pieces close over its wireframe in 9 more, when it is drawn solid and
+  the aura goes. No screen fade. The
   freeze is let go only if `FINISHING_ENTITY` is still the tamer (a revive can have cleared it), and
   at the end of the loop whatever happened.
-- **The change** (`weEvolve`, at the flash's peak, with nothing left to read): the entity gets new position and momentum data (`initializeDigimonObject`, its
+- **The change** (`weEvolve`, with the pieces farthest apart and nothing left to read): the entity gets new position and momentum data (`initializeDigimonObject`, its
   object entry removed again) at the old place and facing, and its type becomes the target's. Its
   stats are the field stats (`INITIAL_COMBAT_STATS`) times `statPercent` for the new stage (champion
   200, ultimate 180, mega 140), at most the caps, then the difficulty's scaling (`modHardEnemy`, as at

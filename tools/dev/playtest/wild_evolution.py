@@ -191,11 +191,6 @@ WS.bp[#WS.bp+1]=PCSX.addBreakpoint({a('BTL_deinitializeCombat')},'Exec',4,'wild-
  local o={{}} for k=2,4 do local x=u32({a('ENTITY_TABLE')}+4*k) if x>=0x80000000 and x<0x80200000 then o[#o+1]=k..':'..u32(x)..' map '..u8(x+52)..' screen '..u8(x+53) end end
  event('npcs '..table.concat(o,', '))
 end)
-for _,fn in ipairs({{'fadeToWhite','fadeFromWhite'}}) do   -- the white flash in emulated time (the model and effect reads under it)
- WS.bp[#WS.bp+1]=PCSX.addBreakpoint(({{fadeToWhite={a('fadeToWhite')},fadeFromWhite={a('fadeFromWhite')}}})[fn],'Exec',4,'we-'..fn,function()
-  if WS.ticks>0 and not WS.ended then event(fn..' at cycle '..tostring(PCSX.getCPUCycles())) end
- end)
-end
 WS.bp[#WS.bp+1]=PCSX.addBreakpoint({a('stopBGM')},'Exec',4,'wild-evolution-npcs',function()   -- after the enemies left the map or not
  if not WS.ended or WS.npcs2 then return end
  WS.npcs2=true
@@ -439,7 +434,7 @@ def run_case(e, a, case, base, out):
                           ram[c + COMMAND], struct.unpack_from('<H', ram, c + 52)[0], struct.unpack_from('<H', ram, c + FIGHTER + 52)[0],
                           struct.unpack_from('<h', ram, c + FIGHTER + 46)[0]))
         if seen and a.frames and not shot and e.run('lua', 'return tostring(WS.freeze > 0)').strip() == 'true':
-            for k in range(a.frames):   # the change frame by frame from the freeze: freeze, glow, flash, reveal
+            for k in range(a.frames):   # the change frame by frame from the freeze: freeze, glow, pieces, reveal
                 e.run('shot', str(out / f'{name}-frame-{k:02d}.png')); time.sleep(.2)
         if seen and not shot and e.run('lua', 'return tostring(next(WS.evolved) ~= nil)').strip() == 'true':
             e.run('shot', str(out / f'{name}-evolve.png')); shot = time.monotonic()

@@ -1,0 +1,331 @@
+From fee55859885628a6f69eda50821f8936fee25d63 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Mon, 7 Dec 2026 16:05:48 +0000
+Subject: [PATCH] Wild evolution: no white flash, the enemy's mesh comes apart
+ and the new form's closes
+
+---
+ src/btl/battle_effect.c |  57 ++++++++++++++++
+ src/btl/battle_main.c   | 148 ++++++++++++++++++++++++++++++++++------
+ 2 files changed, 186 insertions(+), 19 deletions(-)
+
+diff --git a/src/btl/battle_effect.c b/src/btl/battle_effect.c
+index dcc463cd..c92d6c57 100644
+--- a/src/btl/battle_effect.c
++++ b/src/btl/battle_effect.c
+@@ -7127,6 +7127,26 @@ void BTL_tickFinisherAura(int32_t i)
+ 	}
+ }
+ 
++/* MOD (wild evolution): the aura in green, so it does not read as a finisher's; 0 puts the original grey back. The
++ * texture is yellow: the model's and the sparks' colours take most of its red out. */
++static int8_t modAuraGreen __attribute__((section(".data.modAuraGreen")));
++
++void BTL_tintFinisherAura(int32_t green)
++{
++	VECTOR ca = BTL_D_8007380C;
++	VECTOR cb = BTL_D_8007381C;
++	int32_t i;
++
++	modAuraGreen = green;
++	if (green) {
++		ca.vx = 10, ca.vy = 80, ca.vz = 30;
++		cb.vx = 15, cb.vy = 120, cb.vz = 45;
++	}
++	for (i = 0; i < 5; i++) {
++		BTL_setTMDObjectColor(i, i == 3 ? &cb : &ca, BTL_FINISHER_AURA_MODEL);
++	}
++}
++
+ void BTL_renderFinisherAura(int32_t id)
+ {
+ 	int32_t sx;
+@@ -7177,6 +7197,7 @@ void BTL_renderFinisherAura(int32_t id)
+ 		int32_t s;
+ 
+ 		col = BTL_FINISHER_AURA_COLOR;
++		if (modAuraGreen) col.r >>= 3, col.b >>= 1; /* MOD (wild evolution) */
+ 		s = fa->frame * 0x1000 / 7;
+ 		s = s * DIGI_PARA(e->type).radius / 150;
+ 		col.r = (uint32_t)col.r * (7 - fa->frame) / 7;
+@@ -7250,6 +7271,7 @@ void BTL_initializeFinisherAuraModel(char *tim, char *base)
+ 	BTL_setTMDObjectColor(2, &ca, BTL_FINISHER_AURA_MODEL);
+ 	BTL_setTMDObjectColor(3, &cb, BTL_FINISHER_AURA_MODEL);
+ 	BTL_setTMDObjectColor(4, &ca, BTL_FINISHER_AURA_MODEL);
++	modAuraGreen = 0; /* MOD (wild evolution) */
+ 
+ 	for (j = 0; j < 2; j++) {
+ 		BTL_FINISHER_AURAS[j].frame = -1;
+@@ -7839,6 +7861,40 @@ void BTL_removeAllBuffDiskEffects(void)
+ 	}
+ }
+ 
++/* MOD (wild evolution): the running rings in green until they end; the model's own colours come back then */
++static uint8_t modRingsGreen __attribute__((section(".data.modRingsGreen")));
++static uint8_t modRingColor[5][3] __attribute__((section(".data.modRingColor")));
++
++static void modColourRings(int32_t green)
++{
++	struct TMD_STRUCT *obj = (struct TMD_STRUCT *)((uint32_t)BUFF_MODEL[0] + 0xc);
++	VECTOR col;
++	TMD_P_TNF4 *prim;
++	int32_t i;
++
++	for (i = 0; i < 5; i++) {
++		prim = (TMD_P_TNF4 *)obj[i].primtop;
++		if (green) {
++			modRingColor[i][0] = prim->r0;
++			modRingColor[i][1] = prim->g0;
++			modRingColor[i][2] = prim->b0;
++			col.vx = 10, col.vy = 128, col.vz = 45;
++		} else {
++			col.vx = modRingColor[i][0], col.vy = modRingColor[i][1], col.vz = modRingColor[i][2];
++		}
++		BTL_setTMDObjectColor(i, &col, (int32_t)BUFF_MODEL[0]);
++	}
++	modRingsGreen = green;
++}
++
++void BTL_greenBuffRings(void)
++{
++	if (!modRingsGreen) modColourRings(1);
++	BTL_BUFF_RINGS[0].color.r = 20;
++	BTL_BUFF_RINGS[0].color.g = 180;
++	BTL_BUFF_RINGS[0].color.b = 60;
++}
++
+ void BTL_tickBuffRings(int32_t idx)
+ {
+ 	EfeBuffRings *b;
+@@ -7848,6 +7904,7 @@ void BTL_tickBuffRings(int32_t idx)
+ 	if (b->frame >= 0x41) {
+ 		b->frame = -1;
+ 		removeObject(0x814, idx);
++		if (modRingsGreen) modColourRings(0);
+ 		return;
+ 	}
+ 
+diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
+index 1bf7a8b9..589b8bf2 100644
+--- a/src/btl/battle_main.c
++++ b/src/btl/battle_main.c
+@@ -2642,8 +2642,8 @@ extern uint8_t IS_PREDEFINED_BATTLE; /* btl.c */
+  * more stages below the partner) is an evolution, the rest nothing; at most one evolution a battle. An evolution
+  * waits for a calm tick (weCalm) and for room (weReady: the target's row, its techniques, the model, its texture and
+  * its effects fit), and they load (weLoad: the new model beside the old one, which stays loaded); then everyone stands
+- * still as for a finisher for WE_TICKS: the enemy glows (aura and rings), a white flash covers the screen, and under
+- * the white (WE_PEAK) it changes species one stage up (BTL_WILD_EVOLVE, never past the partner's stage), with
++ * still as for a finisher for WE_TICKS: the enemy glows (aura and rings), its mesh comes apart, and in pieces (WE_PEAK) it
++ * changes species one stage up (BTL_WILD_EVOLVE, never past the partner's stage), with
+  * nothing left to read; BTL_deinitializeCombat puts the old species, model and
+  * stats back however the battle ends (BTL_wildRevert), leaving the heap as it was. With no row or no room, nothing. */
+ int16_t BTL_WILD_EVOLUTION[BTL_WE_SIZE] __attribute__((section(".data.BTL_WILD_EVOLUTION"))) = { [0 ... BTL_WE_SIZE - 1] = -1 };
+@@ -2666,8 +2666,9 @@ WeMoveSet BTL_WILD_EVOLVE_MOVES[BTL_WE_MOVE_ROWS] __attribute__((section(".data.
+ #define WE_LOW		8 /* that evolution is the low-HP battle's (lowHpBattleChance): one stage past the partner's at most */
+ #define WE_WAIT		100 /* the ticks a held enemy (1 HP after a lethal hit) waits for its evolution before it dies after all */
+ #define WE_TICKS	35 /* the freeze, in battle ticks (20 a second) */
+-#define WE_FLASH	(WE_TICKS - 14) /* the tick left when the white flash starts: the aura and the rings glow before it */
+-#define WE_PEAK		(WE_FLASH - 8) /* the tick left when the white has held a moment (fadeToWhite(4) is whitest after 5): the change, under the white */
++#define WE_BREAK	(WE_TICKS - 12) /* the tick left when the mesh comes apart: the aura and the rings glow before it */
++#define WE_PEAK		(WE_BREAK - 9) /* the tick left when the pieces are farthest: the change */
++#define WE_WHOLE	(WE_PEAK - 9) /* the tick left when the new form's pieces have closed: it is drawn again */
+ 
+ struct {
+ 	int8_t on; /* this battle is one where wild Digimon can evolve */
+@@ -2675,8 +2676,9 @@ struct {
+ 	int8_t evolved; /* an evolution started in this battle */
+ 	int8_t active; /* the enemy (1..3) evolving now, 0 none */
+ 	int8_t timer; /* the freeze's ticks left */
+-	int8_t flash; /* the white flash is ours */
+ 	int8_t aura; /* the finisher aura's slot, -1 none */
++	int8_t apart; /* the enemy (1..3) drawn in pieces, 0 none */
++	int8_t onMap; /* its isOnMap before */
+ 	int16_t target; /* the species it evolves into */
+ 	uint8_t enemy[4]; /* WE_* by fighter index */
+ 	int8_t mark; /* the enemy (1..3) the low-HP battle roll chose, 0 none */
+@@ -2833,8 +2835,12 @@ static int32_t weCalm(int32_t i)
+ 	return !(fighter->flags & (FIGHTER_FLAG_FLATTENED | FIGHTER_FLAG_DEAD)) && fighter->flatTimer == 0;
+ }
+ 
++void BTL_tintFinisherAura(int32_t green);
++
++void BTL_greenBuffRings(void);
++
+ /* everyone stands still as for a finisher (FINISHING_ENTITY is the tamer, who is no fighter, so nobody's move goes on)
+- * and the enemy glows with the finisher's aura and the buff techniques' rings and sound; then a white flash (weTick) */
++ * and the enemy glows with the finisher's aura and the buff techniques' rings and sound; then its mesh comes apart and the new one closes (weTick) */
+ static void weStart(int32_t i)
+ {
+ 	Entity *e = &weEnemy(i)->entity;
+@@ -2851,15 +2857,120 @@ static void weStart(int32_t i)
+ 	BTL_WE.timer = WE_TICKS;
+ 	NO_AI_FLAG = 1;
+ 	FINISHING_ENTITY = ENTITY_TABLE[0];
+-	BTL_WE.aura = BTL_addFinisherAura(e, WE_TICKS - WE_PEAK + 2);
++	BTL_tintFinisherAura(1);
++	BTL_WE.aura = BTL_addFinisherAura(e, WE_TICKS - WE_WHOLE + 2);
+ 	BTL_addBuffRingsEffect(0, e);
++	BTL_greenBuffRings();
+ 	playSound(8, 11);
+ }
+ 
+-/* the aura goes when the white covers the screen: it is drawn at the old model's size */
++void BTL_tintFinisherAura(int32_t green);
++void BTL_greenBuffRings(void);
++void renderWireframed(GsDOBJ2 *obj, int32_t wireFrameShare);
++
++/* the evolving enemy's own triangles and quads, each pushed out along its normals, straight from the model (no copy:
++ * EVL's shards need a scratch buffer a battle has no room for); the textured gouraud ones, as EVL_buildShardSet */
++static void weShards(int32_t instanceId)
++{
++	int32_t t = BTL_WE.timer, k = t >= WE_PEAK ? WE_BREAK - t : t - WE_WHOLE;
++	Entity *e = &weEnemy(BTL_WE.apart)->entity;
++	ModelComponent *model = getEntityModelComponent(e->type, getEntityType(e));
++	int32_t bone, i, c, n, code, colour = 128 - k * 6;
++	struct TMD_STRUCT *obj;
++	uint8_t *p;
++	uint16_t *idx;
++	SVECTOR v[4], off, tmp;
++	MATRIX m;
++
++	/* the body stays as its wireframe, as in a partner's evolution */
++	for (bone = 0; bone < DIGI_PARA(e->type).boneCount; bone++) {
++		GsDOBJ2 *part = &e->posData[bone].obj;
++		MATRIX lw, ls;
++
++		if (part->tmd == NULL) continue;
++		GsGetLws(part->coord2, &lw, &ls);
++		if (modPacketFits(((struct TMD_STRUCT *)part->tmd)->primn * sizeof(POLY_GT4))) renderWireframed(part, 0);
++	}
++	for (bone = 0; bone < DIGI_PARA(e->type).boneCount; bone++) {
++		obj = (struct TMD_STRUCT *)e->posData[bone].obj.tmd;
++		if (obj == NULL) continue;
++		calculateBoneMatrix(e, bone, &m);
++		p = (uint8_t *)obj->primtop;
++		for (i = 0; i < (int32_t)obj->primn; i++) {
++			code = p[3] & ~2;
++			if (code != 0x34 && code != 0x3c) break; /* another kind: its size is not known here */
++			n = code == 0x3c ? 4 : 3;
++			/* after the uv words: (normal, vertex) pairs of 16-bit indices */
++			idx = (uint16_t *)(p + 4 + n * 4);
++			off.vx = off.vy = off.vz = 0;
++			for (c = 0; c < 3; c++) {
++				ApplyMatrixSV(&m, &((SVECTOR *)obj->nortop)[idx[c * 2]], &tmp);
++				off.vx += tmp.vx / 3;
++				off.vy += tmp.vy / 3;
++				off.vz += tmp.vz / 3;
++			}
++			off.vx = off.vx * k / 20;
++			off.vy = off.vy * k / 20;
++			off.vz = off.vz * k / 20;
++			for (c = 0; c < n; c++) {
++				ApplyMatrixSV(&m, &((SVECTOR *)obj->vertop)[idx[c * 2 + 1]], &v[c]);
++				v[c].vx += m.t[0] + off.vx;
++				v[c].vy += m.t[1] + off.vy;
++				v[c].vz += m.t[2] + off.vz;
++			}
++			if (!modPacketFits(sizeof(POLY_FT4))) return;
++			if (n == 3) {
++				POLY_FT3 *q = (POLY_FT3 *)GsGetWorkBase();
++
++				SetPolyFT3(q);
++				setRGB0(q, colour, colour, colour);
++				q->tpage = model->pixelPage;
++				q->clut = *(uint16_t *)(p + 6);
++				setUV3(q, p[4], p[5], p[8], p[9], p[12], p[13]);
++				SetSemiTrans(q, k > 0);
++				addScreenPolyFT3(q, &v[0], &v[1], &v[2]);
++			} else {
++				POLY_FT4 *q = (POLY_FT4 *)GsGetWorkBase();
++
++				SetPolyFT4(q);
++				setRGB0(q, colour, colour, colour);
++				q->tpage = model->pixelPage;
++				q->clut = *(uint16_t *)(p + 6);
++				setUV4(q, p[4], p[5], p[8], p[9], p[12], p[13], p[16], p[17]);
++				SetSemiTrans(q, k > 0);
++				addScreenPolyFT4(q, &v[0], &v[1], &v[2], &v[3]);
++			}
++			p += n == 4 ? sizeof(TMD_P_TG4) : sizeof(TMD_P_TG3);
++		}
++	}
++}
++
++/* the model is not drawn solid while its pieces are */
++static void weApart(int32_t i)
++{
++	Entity *e = &weEnemy(i)->entity;
++
++	BTL_WE.apart = i;
++	BTL_WE.onMap = e->isOnMap;
++	e->isOnMap = 0;
++	addObject(0x604, 0, NULL, weShards);
++}
++
++static void weWhole(void)
++{
++	if (!BTL_WE.apart) return;
++	weEnemy(BTL_WE.apart)->entity.isOnMap = BTL_WE.onMap;
++	BTL_WE.apart = 0;
++	removeObject(0x604, 0);
++}
++
++/* the aura goes once the new form stands: it is drawn at the size of the species it is on */
+ static void weAuraOff(void)
+ {
+-	if (BTL_WE.aura >= 0) BTL_removeFinisherAura(BTL_WE.aura);
++	if (BTL_WE.aura >= 0) {
++		BTL_removeFinisherAura(BTL_WE.aura);
++		BTL_tintFinisherAura(0); /* the finisher's own colours back */
++	}
+ 	BTL_WE.aura = -1;
+ }
+ 
+@@ -3212,10 +3323,9 @@ static void weRelease(void)
+ 	for (k = 1; k <= ENEMY_COUNT; k++) {
+ 		if (k != BTL_WE.active) weDrop(k); /* an enemy held when another started evolving: its damage now */
+ 	}
++	weWhole(); /* a battle that ended with the pieces apart */
+ 	BTL_WE.active = 0;
+ 	weAuraOff();
+-	if (BTL_WE.flash && FADE_MODE == 1) fadeFromWhite(1);
+-	BTL_WE.flash = 0;
+ 	if (FINISHING_ENTITY == ENTITY_TABLE[0]) { /* a revive (BTL_isBattleFinished) can have ended it already */
+ 		NO_AI_FLAG = 0;
+ 		FINISHING_ENTITY = NULL;
+@@ -3228,7 +3338,7 @@ static void weInit(int32_t timeLimit)
+ {
+ 	int32_t i;
+ 
+-	BTL_WE.active = BTL_WE.evolved = BTL_WE.flash = BTL_WE.who = BTL_WE.loaded = BTL_WE.voice = 0;
++	BTL_WE.active = BTL_WE.apart = BTL_WE.evolved = BTL_WE.who = BTL_WE.loaded = BTL_WE.voice = 0;
+ 	BTL_WE.aura = -1;
+ 	BTL_WE.target = -1;
+ 	BTL_WE.mark = BTL_WE.lowRolled = BTL_WE.wait = 0;
+@@ -3250,16 +3360,16 @@ static void weTick(void)
+ 	if (!BTL_WE.on) return;
+ 	if (BTL_WE.active) {
+ 		i = BTL_WE.active;
+-		if (--BTL_WE.timer == WE_FLASH) {
+-			fadeToWhite(4);
+-			BTL_WE.flash = 1;
+-		} else if (BTL_WE.timer == WE_PEAK) {
+-			weAuraOff();
++		t = --BTL_WE.timer;
++		if (t == WE_PEAK) {
+ 			weEvolve(i, BTL_WE.target);
+ 			BTL_WE.enemy[i] |= WE_EVOLVED;
+ 			playSound(8, 11);
+-			if (BTL_WE.flash && FADE_MODE == 1) fadeFromWhite(10);
+-			BTL_WE.flash = 0;
++		}
++		if (t == WE_BREAK) weApart(i);
++		if (t == WE_WHOLE) {
++			weWhole();
++			weAuraOff();
+ 		}
+ 		if (BTL_WE.timer <= 0) weRelease();
+ 		return;
+-- 
+2.55.0
+
