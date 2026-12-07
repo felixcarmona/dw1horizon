@@ -74,8 +74,8 @@ one-block file. No save is deleted to resize it.
 
 Each `RegisteredDigimon` has 28 unused bytes at record offsets `0x24..0x3F`.
 Across 40 registrations these provide **1,120 bytes per payload copy**. The current
-record list uses at most **1,073 bytes including framing**, leaving **47 bytes**
-of margin even with every bit populated. No compression is necessary. Each
+record list uses at most **1,118 bytes including framing**, leaving **2 bytes**
+of margin even with every bit populated (see "Additional collectible cards"). Each
 copy's extension is scattered in order through these bytes; no registration
 field or payload offset changes. A compile-time bound includes every written
 record and rejects future growth beyond the available space.
@@ -162,10 +162,11 @@ An extension counts only when magic, its own checksum and its copy of the v1 che
 | 0x000A | i16 species, i16 vanilla species: NEW DIGIMON off turned the loaded partner from the first into the second; loading with the option on turns it back | 0182 |
 | 0x000B | `{i16 screen, u8 tileX, u8 tileY}[64]`: ground item spots picked up today (screen -1 = empty), forgotten at midnight | 0230 |
 | 0x000C | u8[128] stable daily ground pickup bitset; supersedes the old location list without redefining its tag | 0265 |
-| 0x000D | u8[223] additional card counts: two 4-bit counts per byte, low nibble first, IDs 66–511 | card expansion |
+| 0x000D | u8[223] additional card counts: two 4-bit counts per byte, low nibble first, IDs 66–511. No longer written: read from older saves, its counts for 66–305 move into `0x0011` | card expansion |
 | 0x000E | u16[6] daily card shop stock, `0xFFFF` = sold; IDs 0–511 | card expansion |
 | 0x000F | u8 tamer look (0 = the original tamer), u8 hair colour, u8 boy or girl (0 = boy, 1 = girl: the face and the hands follow it; absent in records of two bytes = boy), u8 shirt and u8 shirt colour, u8 trousers and u8 their colour, u8 shoes and u8 their colour, u8 backpack (0 = the original, 1 = none) and u8 its colour (absent in shorter records = the original garment), u8 skin (bit 0 unused; the bits above: the skin tone, 0 = his own, 1 to 5 from pale to dark; absent = his own skin); a value out of range = the original | tamer looks |
 | 0x0010 | the partner's line, 83 bytes: u8 forms in use (0..5), u8 rewinds this egg has used, u8 levels rewound out of (bit n), then five 16-byte forms, newest (the current form) first. Each form packs `species, hp, mp, offense, defense, speed, brains, lifetime, age, weight` low bit first in 10, 15, 15, 14, 14, 14, 14, 15, 8 and 8 bits: the state that form arrived with. A record of another size remembers nothing | partner rewind |
+| 0x0011 | u8[224] card copies (up to 99 of each): 24 bytes of 3-bit fields, the high bits of cards 1–64 (their low four bits stay in the v1 nibbles), low bit first; then 80 20-bit fields, cards 66–305 three each as `c0 + 100·c1 + 10000·c2`, low bit first. A field above 999,999 reads as none | 99 copies |
 | 0x8001, 0x8002 | reserved in the registry for required story-state records; not written by this patch series | |
 
 ### Reading rules
@@ -420,10 +421,20 @@ the tamer's look record (`0x000F`, 16 bytes with framing) brings it to 1,109, le
 The compile-time assertion includes all three records. The partner rewind stopped writing `0x0005` (84 bytes with
 framing) and added the partner's line (`0x0010`, 87 bytes with framing): 1,112 bytes, leaving 8.
 
+Measured again for the 99 copies, the writer's worst case was 1,117 bytes (3 left): the bound above had missed the
+technique layout record (`SAVE_TAG_TECHNIQUE_LAYOUT`, 5 bytes with framing), which `SAVE_RECORDS_MAX` now counts.
+The card copies (`0x0011`, 228 bytes with framing) replace `0x000D` (227): **1,118 bytes, leaving 2**. Seven bits a
+card for 304 cards would need 11 bytes more than that, hence the layout of `0x0011`: the originals keep their v1
+nibbles, the new cards go three to 20 bits in base 100, and cards are counted up to ID 305 (`CARD_COUNTED_END`).
+A card above 305 needs bytes the save does not have.
+
 Loading any old payload zeros the extra count bytes before applying records.
+A `0x000D` record (an older build's) is migrated: each of its counts for 66–305 is written into the `0x0011`
+layout; the originals' high bits stay 0 (those builds held at most 9). The next save writes `0x0011` only.
 A missing stock record takes its defaults from the v1 shop bytes (`0xFF` = sold).
 Short records update only their present bytes or complete u16 elements; unknown
-trailing elements are ignored. There is no card migration. Counts, stock and
+trailing elements are ignored. Counts, stock and
 metadata remain separate: a card number never changes its saved identity when
 several cards name the same species. Old executables that skip these optional
-records lose this additional progress if they save over it.
+records lose this additional progress if they save over it: a build from before the 99 copies skips `0x0011`,
+so it shows no new cards held and an original with 16 or more copies as its count modulo 16.

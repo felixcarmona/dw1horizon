@@ -160,7 +160,19 @@ class CardContent(unittest.TestCase):
         decoded = memory_card.decode_records(parsed)
         self.assertEqual(decoded['cardCounts'], {66: 9, 255: 4, 256: 7, 511: 8})
         self.assertEqual(decoded['cardStock'], [66, 255, 256, 511, 1, 0xffff])
-        self.assertEqual(1120 - (850 + 4 + 223 + 4 + 12), 27)
+        # the record that replaced it: three high bits of each original, then cards 66.. three to 20 bits in base 100
+        copies = bytearray(224)
+        bits = (6 << 3 * 0) | (1 << 3 * 63)
+        for number, amount in ((66, 99), (67, 1), (68, 42), (305, 7)):
+            k = number - 66
+            bits += amount * 100 ** (k % 3) << 24 * 8 + k // 3 * 20
+        copies[:] = bits.to_bytes(224, 'little')
+        encoded = memory_card.build_extension(head, [(0x11, bytes(copies))], 1120)
+        decoded = memory_card.decode_records(memory_card.parse_records(encoded))
+        self.assertEqual(decoded['cardCopies'], {66: 99, 67: 1, 68: 42, 305: 7})
+        self.assertEqual(decoded['cardCopiesHigh'], {1: 96, 64: 16})
+        self.assertEqual(cards.COUNTED_END, 306)
+        self.assertLess(max(c['number'] for c in cards.authored_cards() if 'number' in c), cards.COUNTED_END)
 
 
 if __name__ == '__main__':

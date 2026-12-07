@@ -488,6 +488,7 @@ def real_ticks(v, where, extra=False):
     return v // TICK_MS + (1 if extra else 0)
 NAMED_FMT = {'newGame': 'i', 'economy': 'i'}                      # the slots of a table are 16-bit unless it is here
 NAMED_LIMITS = {('clock', 'dayRealSeconds'): (144, 32767)}      # below 144 s a day, one tick would skip over the shortest care periods
+NAMED_LIMITS[('economy', 'cards.maxCopies')] = (0, 99)          # the save holds 0..99 copies of a card (include/dw/cards.h CARD_COUNT_MAX)
 # wild evolution (battle_main.c): chances and HP marks are percents; the products stay within 32 bits: strength is
 # HP x (Offense + Defense) >> 10 of the field stats (HP 30000, stats 9999 at most), 585878 x 1000 < 2^31; stats and
 # bits (16 bits) x 1000 at most

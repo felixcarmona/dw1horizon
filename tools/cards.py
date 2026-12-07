@@ -12,6 +12,9 @@ import struct
 ROOT = Path(__file__).resolve().parents[1]
 LIMIT = 512
 FIRST_NEW = 66
+# The save keeps up to 99 copies of each card below this ID (include/dw/cards.h CARD_COUNTED_END, from the bytes the
+# save has left): the game's own cards stay below it until the save makes room. Test tables may use the whole LIMIT.
+COUNTED_END = 306
 ENTRY_BYTES = 0x7000
 MERIT = (100, 30, 10, 5, 1)
 
@@ -52,6 +55,8 @@ def load(path=None, native=None):
             raise ValueError('card keys must be nonempty and unique')
         if type(number) is not int or not FIRST_NEW <= number < LIMIT or number in numbers:
             raise ValueError('new card numbers must be unique IDs 66..511')
+        if path is None and number >= COUNTED_END:
+            raise ValueError(f'card {number}: the save counts cards up to {COUNTED_END - 1} (CARD_COUNTED_END)')
         species = species_id(species)
         if type(rarity) is not int or not 0 <= rarity < 5 or card['merit'] != MERIT[rarity]:
             raise ValueError('card rarity 0..4 requires merit 100/30/10/5/1 respectively')
