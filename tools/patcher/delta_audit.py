@@ -17,14 +17,14 @@ import sys
 import tempfile
 
 
-def chinese_language_writes(build):
+def chinese_language_writes(build, chinese='zh-hans'):
     """Regenerate virtual DWLP data from current, layout-compatible language executables."""
     tools = str(Path(__file__).resolve().parents[1])
     if tools not in sys.path:
         sys.path.insert(0, tools)
     import langpatch
     folders = {p.name[4:]: p for p in Path(build).glob('exe-*') if p.is_dir()}
-    if not {'en', 'zh-hans'} <= folders.keys():
+    if not {'en', chinese} <= folders.keys():
         raise ValueError('Chinese language provenance requires current English and Chinese executables')
     languages = ['en'] + sorted(set(folders) - {'en'})
     symbols, images, addresses = [], [], []
@@ -39,7 +39,7 @@ def chinese_language_writes(build):
     for other in symbols[1:]:
         langpatch.check_layout(symbols[0], other)
     slot = langpatch.lang_slot(symbols[0], images[0], addresses[0])
-    spans = langpatch.all_language_runs(images, addresses[0], force=[slot] if slot else ())[languages.index('zh-hans')]
+    spans = langpatch.all_language_runs(images, addresses[0], force=[slot] if slot else ())[languages.index(chinese)]
     langpatch.check_code(symbols[0], spans)
     with tempfile.TemporaryDirectory(prefix='language-provenance-') as tmp:
         path = Path(tmp) / 'LANGZH.BIN'
@@ -60,10 +60,10 @@ def is_overlay_seal(target, offset):
     return struct.unpack_from('<I', target, offset)[0] == s
 
 
-def sections(build, plan):
+def sections(build, plan, chinese='zh-hans'):
     build = Path(build)
     paths = {'SLUS_010.32': ('en', 'SLUS_010.32')}
-    paths['@zh/module'] = ('zh-hans', 'ZH_REL.BIN')
+    paths['@zh/module'] = (chinese, 'ZH_REL.BIN')
     for value in plan.get('LANG_OVL', []):
         lang, source, target = value.split(':')
         paths['SCN/' + target] = (lang, source)

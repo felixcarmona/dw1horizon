@@ -137,10 +137,11 @@ def from_plan(plan_path, module_path, font_path, patch_path, output):
     return hashlib.sha256(result).hexdigest()
 
 
-def compact_font():
+def compact_font(language=None):
     from tools import chinese as zh
-    chars = zh.ASCII + ''.join(zh.repertoire())
-    glyphs = zh.read_json(zh.ROOT / 'tools/font/chinese-ui.json')['glyphs']
+    language = language or zh.LANGUAGE
+    chars = zh.ASCII + ''.join(zh.repertoire(language=language))
+    glyphs = zh.read_json(zh.ROOT / zh.variant(language)['ui_font'])['glyphs']
     return struct.pack('<4s7I', b'DWZ8', 1, len(chars), 18, 0, 0, 0, 0) + b''.join(
         struct.pack('<9H', *glyphs[c]) for c in chars)
 
@@ -192,9 +193,9 @@ def validate_names(names):
                 i += 2
 
 
-def species_names(folder):
+def species_names(folder, language=None):
     from tools import chinese as zh
-    glossary = zh.read_json(zh.ROOT / 'text/zh-hans/glossary.json')
+    glossary = zh.read_json(zh.ROOT / 'text' / (language or zh.LANGUAGE) / 'glossary.json')
     terms = {k:v['zh'] for k,v in glossary['species'].items()}
     terms.update(glossary.get('provisional', {}))
     result = bytearray(NAME_COUNT * NAME_SIZE)
@@ -247,16 +248,17 @@ def main(argv=None):
     parser.add_argument('command', choices=('prepare', 'finish'))
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--tree', type=Path)
+    parser.add_argument('--language', default='zh-hans', help='Chinese variant (its exe-<language> folder and glossary)')
     args = parser.parse_args(argv)
-    root = args.out
+    root, language = args.out, args.language
     plan_path = root / 'derived/plan.json'
     plan = json.loads(plan_path.read_text())
     if not plan.get('CHINESE_RESOURCES'):
         return
-    names = species_names(root / 'species')
+    names = species_names(root / 'species', language)
     if args.command == 'prepare':
         if args.tree is None:parser.error('prepare requires --tree')
-        localize_native_names(root / 'exe-zh-hans/SLUS_010.32',
+        localize_native_names(root / f'exe-{language}/SLUS_010.32',
                               args.tree / 'build/us/psx/gcc/SLUS_010.32.elf', names)
         return
     from tools import chinese as zh
@@ -267,7 +269,7 @@ def main(argv=None):
     for spec in plan['CHINESE_OVL']:
         original, target = spec.split(':')
         base = (root / 'exe-en' / original).read_bytes()
-        translated = (root / 'exe-zh-hans' / original).read_bytes()
+        translated = (root / f'exe-{language}' / original).read_bytes()
         functions = section_functions(elf, '.'+original.removesuffix('_REL.BIN'))
         if len(base) != len(translated) or (functions and overlay_code_differs(base, translated, functions[1], functions[0])):
             raise ValueError('Chinese overlay changes code/layout: ' + original)
@@ -275,7 +277,7 @@ def main(argv=None):
     path = root / 'lang/LANGZH.BIN'
     assets = {key: (root / source).read_bytes() for key, source in plan['CHINESE_ASSETS'].items()}
     font = assets['@zh/font']
-    module = (root / 'exe-zh-hans/ZH_REL.BIN').read_bytes()
+    module = (root / f'exe-{language}/ZH_REL.BIN').read_bytes()
     entries = [{**r, 'data':(root / r['source']).read_bytes()} for r in plan['CHINESE_RESOURCES']]
     path.write_bytes(build(module, font, path.read_bytes(), entries, assets['@zh/names'],
                           assets['@zh/compact-font'], assets['@zh/english-names']))

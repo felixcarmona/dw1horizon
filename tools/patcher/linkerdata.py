@@ -125,11 +125,11 @@ def relocations(path):
     return {section: sorted(rows.values()) for section, rows in result.items()}
 
 
-def words(build, mapped, targets, plan):
+def words(build, mapped, targets, plan, chinese='zh-hans'):
     """Bind linked relocations to current map data extents and target bytes."""
     build = Path(build)
     paths = {'SLUS_010.32': ('en', '.main')}
-    paths['@zh/module'] = ('zh-hans', '.ZH')
+    paths['@zh/module'] = (chinese, '.ZH')
     for value in plan.get('LANG_OVL', []):
         lang, source, dest = value.split(':')
         paths['SCN/' + dest] = (lang, '.' + source.removesuffix('_REL.BIN'))

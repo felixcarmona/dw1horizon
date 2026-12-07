@@ -15,7 +15,7 @@ import unicodedata
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
-LANGUAGE = 'zh-hans'
+LANGUAGE = 'zh-hans'  # the default variant; every function below takes `language=` to select another
 FIRST_LEAD, LAST_LEAD, TRAILS = 0xA0, 0xDF, 188
 CAPACITY = (LAST_LEAD - FIRST_LEAD + 1) * TRAILS
 CELL = 12
@@ -26,11 +26,25 @@ RECORD = struct.Struct('<13H')  # advance, twelve inverted MSB-first row words
 ESCAPE = re.compile(r'\{[^{}]+\}|#[A-Z]\d*|%[-+0-9.]*[a-zA-Z]')
 CJK = re.compile(r'[\u3400-\u9fff]')
 FONT_PATH = Path('tools/font/chinese.json')
+# Per-variant files and pins. A new variant is one row here plus its text/<language>/ bank.
+VARIANTS = {
+    LANGUAGE: {'font': FONT_PATH, 'ui_font': Path('tools/font/chinese-ui.json'),
+               'codes': Path('tools/font/chinese-codes.json'), 'label': 'Simplified Chinese',
+               'source_sha256': None, 'ui_source_sha256': None},  # pins filled below
+}
 NO_START = frozenset('，。、；：？！）》〉」』】〕］｝”’％‰…—,.!?:;)]}')
 NO_END = frozenset('（《〈「『【〔［｛“‘([{')
 TOKENS = re.compile(r'\{[^{}]+\}|#[A-Z]\d*|%[-+0-9.]*[a-zA-Z]|[A-Za-z0-9]+(?:[._-][A-Za-z0-9]+)*|……|——|.')
 SOURCE_SHA256 = 'bdb520006cddacccc1d3f780d5fab79007a4d6d1f3559d04665e652af4cdf50f'
 UI_SOURCE_SHA256 = '31f654b8348f0d531d0aafe37364edd708eee7e4c6388ec700f77b5f6bf1b43c'
+VARIANTS[LANGUAGE].update(source_sha256=SOURCE_SHA256, ui_source_sha256=UI_SOURCE_SHA256)
+
+
+def variant(language=LANGUAGE):
+    try:
+        return VARIANTS[language]
+    except KeyError:
+        raise ValueError(f'unknown Chinese variant {language!r}; known: {", ".join(VARIANTS)}') from None
 
 
 def read_json(path):
@@ -60,27 +74,27 @@ def strings(value):
         raise ValueError('bank values must be strings or lists of strings/pages')
 
 
-def banks(root=ROOT):
+def banks(root=ROOT, language=LANGUAGE):
     """English authority paired with its target, including every mod bank."""
     for source in sorted((root / 'text/ours/dialogue').glob('*.json')):
-        yield source, root / 'text' / LANGUAGE / 'dialogue' / source.name
-    yield root / 'text/ours/names.json', root / 'text' / LANGUAGE / 'names.json'
-    yield root / 'text/en.json', root / 'text' / (LANGUAGE + '.json')
+        yield source, root / 'text' / language / 'dialogue' / source.name
+    yield root / 'text/ours/names.json', root / 'text' / language / 'names.json'
+    yield root / 'text/en.json', root / 'text' / (language + '.json')
     for source in sorted((root / 'story/mods').glob('*/text/en.json')):
-        yield source, source.with_name(LANGUAGE + '.json')
+        yield source, source.with_name(language + '.json')
 
 
-def displayed(root=ROOT):
-    for _, target in banks(root):
+def displayed(root=ROOT, language=LANGUAGE):
+    for _, target in banks(root, language):
         if target.exists():
             for key, value in read_json(target).items():
                 if not key.startswith('_'):
                     yield from strings(value)
 
 
-def used_repertoire(root=ROOT):
-    text = ''.join(ESCAPE.sub('', s) for s in displayed(root))
-    glossary = read_json(root / 'text' / LANGUAGE / 'glossary.json')
+def used_repertoire(root=ROOT, language=LANGUAGE):
+    text = ''.join(ESCAPE.sub('', s) for s in displayed(root, language))
+    glossary = read_json(root / 'text' / language / 'glossary.json')
     for group in ('species', 'items', 'techniques'):
         text += ''.join(row['zh'] for row in glossary.get(group, {}).values())
     text += ''.join(glossary.get('provisional', {}).values())
@@ -90,9 +104,9 @@ def used_repertoire(root=ROOT):
     return sorted(set(unicodedata.normalize('NFC', text + PUNCTUATION)) - set(ASCII + '\n\r\t○□△×'))
 
 
-def repertoire(root=ROOT):
-    needed = used_repertoire(root)
-    path = root / 'tools/font/chinese-codes.json'
+def repertoire(root=ROOT, language=LANGUAGE):
+    needed = used_repertoire(root, language)
+    path = root / variant(language)['codes']
     if not path.exists():
         return needed
     chars = read_json(path)['characters']
@@ -282,11 +296,11 @@ def validate_font(data):
     return count
 
 
-def audit(root=ROOT):
+def audit(root=ROOT, language=LANGUAGE):
     from tools.dws.text.profiles import packed_key
     report = {'translated': 0, 'expected': 0, 'missing': [], 'errors': []}
-    glossary = read_json(root / 'text' / LANGUAGE / 'glossary.json')
-    for source, target in banks(root):
+    glossary = read_json(root / 'text' / language / 'glossary.json')
+    for source, target in banks(root, language):
         original = {k: v for k, v in read_json(source).items() if not k.startswith('_')}
         if source.name == 'names.json':
             # Existing localized banks also translate the defaults left implicit
@@ -335,18 +349,18 @@ def audit(root=ROOT):
                 report['errors'].append(where + ': untranslated Latin prose')
     report['missing'].sort()
     report['errors'].sort()
-    report['glyphs'] = len(repertoire(root))
+    report['glyphs'] = len(repertoire(root, language))
     return report
 
 
-def audit_layout(root=ROOT):
+def audit_layout(root=ROOT, language=LANGUAGE):
     """Check explicit pages and preview automatic wrapping with the exact subset."""
     from tools.dws.text.profiles import header_row, named_keys, packed_key, sized_boxes
-    glyphs = read_json(root / FONT_PATH)['glyphs']
+    glyphs = read_json(root / variant(language)['font'])['glyphs']
     named = named_keys(root)
     custom = sized_boxes(root)
     errors = []
-    for source, target in banks(root):
+    for source, target in banks(root, language):
         if not target.exists() or target.name == 'names.json':
             continue
         original = read_json(source)
@@ -395,7 +409,7 @@ def audit_layout(root=ROOT):
     return errors
 
 
-def review(destination, root=ROOT):
+def review(destination, root=ROOT, language=LANGUAGE):
     """Local parallel text; never distribute extracted Japanese in the repository."""
     japanese = {}
     for name in ('jp', 'jp-rev1'):
@@ -403,11 +417,11 @@ def review(destination, root=ROOT):
         for kind in ('dialogue', 'names'):
             path = root / 'text' / name / (kind + '.json')
             japanese[name][kind] = read_json(path) if path.exists() else {}
-    columns = ['Key / scene', 'English', 'Japanese', 'Japanese Rev 1', 'Simplified Chinese', 'ES / PT / FR / DE / IT']
+    columns = ['Key / scene', 'English', 'Japanese', 'Japanese Rev 1', variant(language)['label'], 'ES / PT / FR / DE / IT']
     rows = []
     def cell(value):
         return '<td>' + html.escape('\n'.join(strings(value))) + '</td>'
-    for source, target in banks(root):
+    for source, target in banks(root, language):
         if not target.exists():
             continue
         original, translated = read_json(source), read_json(target)
@@ -448,11 +462,13 @@ def main(argv=None):
     ui.add_argument('bdf', type=Path)
     font = commands.add_parser('font')
     font.add_argument('output', type=Path)
+    parser.add_argument('--language', default=LANGUAGE, choices=sorted(VARIANTS))
     a = parser.parse_args(argv)
+    lang, files = a.language, variant(a.language)
     if a.command == 'audit':
-        result = audit()
+        result = audit(language=lang)
         if a.layout:
-            result['errors'].extend(audit_layout())
+            result['errors'].extend(audit_layout(language=lang))
         if a.report:
             write_json(a.report, result)
         print(f"Chinese: {result['translated']}/{result['expected']} keys, {result['glyphs']} extended glyphs, "
@@ -461,26 +477,26 @@ def main(argv=None):
             print(error)
         return bool(result['errors'] or (result['missing'] and not a.draft))
     if a.command == 'review':
-        review(a.output)
+        review(a.output, language=lang)
     elif a.command in ('import-font', 'import-ui-font'):
         compact = a.command == 'import-ui-font'
         digest = hashlib.sha256(a.bdf.read_bytes()).hexdigest()
-        if digest != (UI_SOURCE_SHA256 if compact else SOURCE_SHA256):
-            parser.error('BDF SHA-256 differs from the pinned licensed Simplified Chinese font')
-        codebook = ROOT / 'tools/font/chinese-codes.json'
+        if digest != files['ui_source_sha256' if compact else 'source_sha256']:
+            parser.error(f"BDF SHA-256 differs from the pinned licensed {files['label']} font")
+        codebook = ROOT / files['codes']
         chars = read_json(codebook)['characters'] if codebook.exists() else []
-        chars += sorted(set(used_repertoire()) - set(chars))
+        chars += sorted(set(used_repertoire(language=lang)) - set(chars))
         write_json(codebook, {'_format': 'Append-only DWZH-1 glyph order; never remove or reorder.', 'characters': chars})
         glyphs = parse_bdf(a.bdf, set(ASCII + ''.join(chars)), 8 if compact else 12)
         if not compact:glyphs[' '][0] = 4  # Match the game's packed-space and fixed-cell grid.
-        write_json(ROOT / ('tools/font/chinese-ui.json' if compact else FONT_PATH),
+        write_json(ROOT / files['ui_font' if compact else 'font'],
                    {'_license': 'SIL-OFL-1.1; see chinese-license/',
-                   '_name': 'Horizon Simplified Chinese compact subset' if compact else 'Horizon Simplified Chinese subset',
+                   '_name': f"Horizon {files['label']} compact subset" if compact else f"Horizon {files['label']} subset",
                    '_source_sha256': digest, 'glyphs': glyphs})
         print(f'{len(glyphs)} exact bitmap glyphs')
     elif a.command == 'font':
-        chars = repertoire()
-        data = build_font(read_json(ROOT / FONT_PATH), chars)
+        chars = repertoire(language=lang)
+        data = build_font(read_json(ROOT / files['font']), chars)
         validate_font(data)
         a.output.parent.mkdir(parents=True, exist_ok=True)
         a.output.write_bytes(data)
@@ -493,25 +509,25 @@ def main(argv=None):
 
 
 
-_FONT_METRICS_CACHE = None
+_FONT_METRICS_CACHE = {}
 
 
-def font_glyphs():
-    global _FONT_METRICS_CACHE
-    path = ROOT / FONT_PATH
+def font_glyphs(language=LANGUAGE):
+    path = ROOT / variant(language)['font']
     stamp = (path.stat().st_mtime_ns, path.stat().st_size)
-    if _FONT_METRICS_CACHE is None or _FONT_METRICS_CACHE[0] != stamp:
-        _FONT_METRICS_CACHE = (stamp, read_json(path)['glyphs'])
-    return _FONT_METRICS_CACHE[1]
+    cached = _FONT_METRICS_CACHE.get(language)
+    if cached is None or cached[0] != stamp:
+        cached = _FONT_METRICS_CACHE[language] = (stamp, read_json(path)['glyphs'])
+    return cached[1]
 
 
-def configure_compiler(backend=None):
+def configure_compiler(backend=None, language=LANGUAGE):
     """Select the Chinese-only encoding for one compiler invocation."""
     if backend is None:
         from dws import backend
     bytecode = backend.bytecode
-    glyphs = font_glyphs()
-    codes = encoding(repertoire())
+    glyphs = font_glyphs(language)
+    codes = encoding(repertoire(language=language))
     # ASCII not in the packed dialogue alphabet needs its established SJIS code.
     special_codes = (0x8140,0x8149,0x8168,0x8194,0x8190,0x8193,0x8195,0x8166,
                      0x8169,0x816A,0x8196,0x817B,0x8143,0x817C,0x8142,0x815E,
