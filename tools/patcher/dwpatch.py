@@ -1598,9 +1598,9 @@ def make_bundle_derive(usa, work, out, recipe, facts, source_discs=None, cache=N
     man, dout = release_derive(cand, recipe, os.path.join(cand, 'exe-facts.json'), cache=cache, slot='recording', record=True,
                            log=os.path.join(work, 'derive-cand.log'), source_discs=source_discs)
     opened = {p for s in man['steps'].values() for p in s.get('inputs', [])}
-    # Step modules import language selection before recording starts, so the open-file
-    # trace cannot discover this required dependency of story and localize.
-    bundle = {'exe-facts.json', 'tools/languages.py'} | {r for r in files if r.startswith(('tools/derive/', 'story/base/', 'content/'))
+    # Step modules import language selection (and the plan step the Chinese variants) before recording starts, so the
+    # open-file trace cannot discover these required dependencies of story, localize and plan.
+    bundle = {'exe-facts.json', 'tools/languages.py', 'tools/chinese.py'} | {r for r in files if r.startswith(('tools/derive/', 'story/base/', 'content/'))
                                    and '__pycache__' not in r}
     if 'tools/city_residents.py' in files:
         bundle.add('tools/city_residents.py')  # also needed when an import came from a cached module
@@ -2457,9 +2457,9 @@ def cmd_make_release3(a):
                 for language in chinese_container.present(dman['plan']):
                     container = 'SCN/' + chinese_container.variant(language)['container']
                     build_dir = os.path.splitext(os.path.abspath(target))[0]
-                    spec, parts = chinese_container.components(T.read(container), dman['plan'], build_dir, language)
+                    one_spec, parts = chinese_container.components(T.read(container), dman['plan'], build_dir, language)
                     chinese_files[container] = len(chinese_specs)
-                    chinese_specs.append(spec)
+                    chinese_specs.append(one_spec)
                     chinese_parts.update(parts)
                 chinese_spec = bool(chinese_specs)
                 for q in list(lay.files()) + list(chinese_parts):
