@@ -99,17 +99,21 @@ def main():
         choose(5,'CONFIRM');assert e.peek('MOD_OPT_DIFFICULTY','i')==1
         choose(5,'CONFIRM');assert e.peek('MOD_OPT_DIFFICULTY','i')==0
         choose(5,'RIGHT');assert e.peek('MOD_OPT_DIFFICULTY','i')==2
+        # WILD EVOLUTION (row 9): ON on an older save, confirm turns it OFF and ON again
+        assert e.peek('MOD_OPT_WILD_EVO','i')==1
+        choose(9,'CONFIRM');assert e.peek('MOD_OPT_WILD_EVO','i')==0
+        choose(9,'CONFIRM');assert e.peek('MOD_OPT_WILD_EVO','i')==1
         def font(want):
             for _ in range(6):
                 current=e.peek('MOD_FONT','b')
                 if current==want:return
                 index={0:0,2:1}[current];target={0:0,2:1}[want]
-                choose(9,'RIGHT' if index<target else 'LEFT')
+                choose(11,'RIGHT' if index<target else 'LEFT')
             raise AssertionError(('font switch',want,e.peek('MOD_FONT','b')))
         for lang,code in ([] if a.save_only else enumerate(CODES+('zh-hans',) if a.chinese else CODES)):
             assert e.peek('MOD_LANG','i')==lang,(code,e.peek('MOD_LANG','i'))
             if a.chinese and lang<8:
-                choose(10,'RIGHT');continue
+                choose(12,'RIGHT');continue
             for face,want in [('new',0),('classic',2)] if lang<8 else [('new',0)]:
                 font(want);e.poke(cursor,bytes([4]));e.wait(.5)
                 assert e.peek('MOD_OPT_DIFFICULTY','i')==2,(code,face,e.peek('MOD_OPT_DIFFICULTY','i'))
@@ -117,13 +121,13 @@ def main():
                 filename=code+'-'+face+'.png';e.run('shot',str(a.out/filename))
                 row=dict(language=code,font=face,difficulty=2,menuWidth=width,shown=e.peek('MOD_OPT_SHOWN','h'),savedHeaderHonored=True,expandedRAM=a.chinese)
                 rows.append(row);print(json.dumps(row),flush=True)
-            if lang+1<(9 if a.chinese else 8):choose(10,'RIGHT')
+            if lang+1<(9 if a.chinese else 8):choose(12,'RIGHT')
         (a.out/'results.json').write_text(json.dumps(rows,indent=2)+'\n')
         if not a.chinese:
             # Save through the real machine, then cold-boot that card again.
             for _ in range(20):
                 if e.peek('MOD_LANG','i')==0:break
-                choose(10,'LEFT')
+                choose(12,'LEFT')
             assert e.peek('MOD_LANG','i')==0
             e.press('CANCEL',4);e.wait(1)
             roundtrip()

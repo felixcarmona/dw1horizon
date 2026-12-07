@@ -343,20 +343,28 @@ def lift(item, text, rect, language):
     script(language)
     if language not in ('ja', 'zh-hans', 'zh-hant') or kind(item['en']) == 'gold':
         return 0
-    for pad in (2, 1, 0):   # as apply's fit() picks font B's bitmap
-        try:
-            bitmap = mask(text, rect[2] - pad, rect[3] - pad)
-            break
-        except LabelOverflow:
-            continue
-    else:
+    try:
+        bitmap = fit_b(text, rect, tall=is_tall(item, language))   # the bitmap apply's fit() picks
+    except LabelOverflow:
         return 0
     return max(0, line_of(bitmap, (False, 0), 1) - stand_row(item, rect))
 
 
-def fit_b(text, rect, padding=2):
+def is_tall(item, language):
+    """True for a Chinese stat name (心情, 速度, 智力): its two characters take the 12-row font of the stat names beside
+    them (生命, 攻击...), not the 8x8 UI font that a 12-row cell with padding gives"""
+    return language in ('zh-hans', 'zh-hant') and kind(item['en']) == 'stat'
+
+
+def fit_b(text, rect, padding=2, tall=False):
     """-> the word's font B bitmap at its own size for the cell: with `padding` spare pixels where it has the room,
-    fewer (down to none) where it has not; LabelOverflow when it does not fit"""
+    fewer (down to none) where it has not; LabelOverflow when it does not fit. tall: Chinese's 12-row font first (the
+    cell's whole height, its shadow row included, and no padding)"""
+    if tall:
+        try:
+            return mask(text, rect[2], rect[3])
+        except LabelOverflow:
+            pass
     for pad in range(padding, -1, -1):
         try:
             return mask(text, rect[2] - pad, rect[3] - pad)
@@ -389,7 +397,7 @@ def columns(items, item, language):
     text, rect = word(item['es'], language), rect_of(item)
     def font_b():
         try:
-            bitmap = fit_b(text, rect)
+            bitmap = fit_b(text, rect, tall=is_tall(item, language))
         except LabelOverflow:
             if (language, text, tuple(rect)) not in OPEN:
                 raise
@@ -447,7 +455,7 @@ def apply(files, language, work):
             px[(v+y)*w+u:(v+y)*w+u+rw] = [bands[y]] * rw
         return w, px
 
-    def fit(text, rect, padding, shadow, font=None, gap=1):
+    def fit(text, rect, padding, shadow, font=None, gap=1, tall=False):
         """-> the word's bitmap at its own size for the cell (font B, else the given pixel font), or LabelOverflow.
         Font B keeps its padding where it has the room, and gives it up (down to the drop shadow) where it has not."""
         _, _, rw, rh = rect
@@ -457,10 +465,10 @@ def apply(files, language, work):
             if len(bitmap) + room > rh or len(bitmap[0]) + room > rw:
                 raise LabelOverflow(f'{text!r} is {len(bitmap[0])}x{len(bitmap)} (+{room} shadow), the cell {rw}x{rh}')
             return bitmap
-        return fit_b(text, rect, padding)
+        return fit_b(text, rect, padding, tall)
 
     def draw(path, rect, text, ink, background, shadow=None, entry=0, gradient=None, preserve=False, padding=2,
-             fonts=(None,), bottom=False, line=None, align=0):
+             fonts=(None,), bottom=False, line=None, align=0, tall=False):
         """the word in the first of fonts (None = font B; else (pixel font, gap)) whose letters fit the cell at their
         own size, centred (bottom: on the cell's last row, its shadow included; line: standing on that row of the cell
         as near as the cell allows; align -1: at the cell's left edge); a label in OPEN keeps its old look"""
@@ -468,7 +476,7 @@ def apply(files, language, work):
         try:
             for i, font in enumerate(fonts):
                 try:
-                    bitmap = fit(text, rect, padding, shadow, *(font or (None,)))
+                    bitmap = fit(text, rect, padding, shadow, *(font or (None,)), tall=tall)
                     break
                 except LabelOverflow:
                     if i == len(fonts) - 1:
@@ -526,7 +534,7 @@ def apply(files, language, work):
             if kind(item['en']) in in_b:
                 draw(path, rect, text, ink, bg, sh, entry, preserve=True,
                      line=None if kind(item['en']) == 'gold' else stand_row(item, rect),
-                     align=aligned(item, font_b=True))
+                     align=aligned(item, font_b=True), tall=is_tall(item, language))
             elif item['en'] in ('PROFILE', 'CONDITION', 'PARAMETER'):
                 fonts = [(F.GOLD5, 1), (F.GOLD4, 1)] if item['en'] != 'PARAMETER' else [(F.GOLD4, 1)]
                 draw(path, rect, text, ink, bg, sh, entry, fonts=fonts)
