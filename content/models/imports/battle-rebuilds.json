@@ -512,14 +512,6 @@
   "255": {
     "34": {"ticks": 21, "rig": [0, 0], "body": "scale", "ops": [{"op": "lift", "bone": 1, "up": 16}]}
   },
-  "258": {
-    "34": {"ticks": null, "rig": [0, 0], "body": "scale", "ops": [
-      {"op": "turn", "bone": 2, "axis": "x", "deg": -10},
-      {"op": "turn", "bone": 3, "axis": "x", "deg": -6},
-      {"op": "lift", "bone": 1, "up": -3},
-      {"op": "offset", "bone": 3, "delta": [0, -5, 0]}
-    ]}
-  },
   "259": {
     "35": {"ticks": 11, "ops": [
       {"op": "damp", "bone": 13, "keep": 0.6},

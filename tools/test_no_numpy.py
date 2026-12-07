@@ -34,8 +34,9 @@ with source_context(root / 'unused-test-sources'):
         importlib.import_module(name)
 # The hand-made babies' builders (their authoring/ scripts are developer-only and never imported by the build).
 for name, entry in json.load(open(root / 'content/models/imports/models.json')).items():
-    if entry.get('builder'):
-        importlib.import_module(entry['builder'])
+    for key in ('builder', 'graft'):
+        if entry.get(key):
+            importlib.import_module(entry[key])
 # Exercise the repaired numeric paths too: an import-only check misses viewer
 # imports inside builders and unsupported operations in the local backend.
 from tools.derive import arraymath as np

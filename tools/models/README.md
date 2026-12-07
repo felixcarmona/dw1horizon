@@ -293,10 +293,13 @@ See [motion](../../docs/reference/motion.md#metalgreymon-vaccine-donor-provenanc
 for palette selections, technique routing and storage. Run
 `PYTHONPATH=tools python3 -W ignore -m unittest tools.test_native_metalgreymon`.
 
-`saberleomon_graft.py` is an experiment, not yet wired to any species: Garurumon's (22) body, bones and clips in gold with
+`saberleomon_graft.py` makes SaberLeomon's (258) model: Garurumon's (22) body, bones and clips in gold with
 SaberLeomon's (258) head (the throat strip under its jaw dressed as the chin, `close_chin`; its jaw is its own object on Garurumon's jaw bone, so the mouth opens and closes with every clip, Garurumon's own opening carried over unscaled, up to about 76 degrees) and a crossed tail tuft, one
 texture (SaberLeomon's head texels packed into texels Garurumon's kept faces leave free). `saberleomon_graft.py make OUT --build BUILD` writes the model, texture and skeleton and a small
-preview build for `preview.py`; `SABERLEOMON_GRAFT_BUILD=BUILD python3 -m unittest tools.test_saberleomon_graft`.
+preview build for `preview.py`. The imports step runs it (models.json `"graft"`: `graft(extracted, mmd, tim)` after the
+delta replay, Garurumon's MMD and texture read from the player's disc and SHA-256 checked); the species step then plays
+Garurumon's clips (`native_animation_donor`, `technique_clips_from` 22 with technique-clips.json) and sizes it (sizes.json).
+`SABERLEOMON_GRAFT_BUILD=BUILD python3 -m unittest tools.test_saberleomon_graft`.
 
 Species 470-477 are the hand-made babies (`babies/`): a DW1 donor baby's rig and
 animations with our mesh and texture, replayed from plain deltas
@@ -1315,17 +1318,6 @@ stance points that move back by exactly the root speed, so the planted foot does
 are authored around them with spring followers that close their loops; `python3 -m tools.models.field_animations.triceramon_gait
 --source build/imported-model-edit/edit/257-Triceramon.MMD --out AFTER.MMD` on the model before this change, then
 `edit.py put 257 AFTER.MMD`; check with `tools.test_triceramon_gait`.
-
-SaberLeomon (258): `field_animations/saberleomon_gait.py` runs after the field pace pass (`after_generator`). The imported clips
-were a trot (walk) and a pace (run) with no flight phase, the head and neck still, the tail replaying the idle's swish, and
-the forelegs went through the mane's lower tufts. Now every leg keeps its own foot path but is re-timed with a two-bone IK:
-the walks are a lateral-sequence walk and the run is a bounding gallop with about 3 of 14 ticks airborne. The spine flexes
-(chest pitch against hip pitch, chest rising with the support), the head follows later with a bob, the tail is carried up in
-the run and trails the body on closed lags, the forelegs sit 25 units further back, and the head is carried by a per-tick
-table (`HEAD_TABLE`) that `fit()` found offline as the smallest smoothed carriage with no leg-against-mane/jaw triangle
-crossing. Re-run `fit()` if the mesh, the gait timing or the profile changes (the resident buffer has little room left).
-`tools/models/field_animations/meshclash.py` counts triangle crossings between two bone groups (numpy).
-`PYTHONPATH=tools python3 -W ignore -m unittest tools.test_saberleomon_gait` (after `edit.py get 258`).
 
 DarkTyrannomon (265): `field_animations/darktyrannomon_idle.py` replaces only the field idle (slot 0). The import's was the
 donor's 21-tick fidget as a loop (head 38 degrees, torso 30, jaw 40, tail 42 degrees every 0.7 s, bones turning up to 8

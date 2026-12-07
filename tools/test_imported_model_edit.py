@@ -161,16 +161,16 @@ class Repin(unittest.TestCase):
         self.assertFalse(v.repin_chibi(rows, 999, old, self.NEW, self.POST))
 
     def test_pace_row_moves_in_its_block_only(self):
-        old = json.loads(v.PACE_ROWS.read_text())['258']['source_sha256']
+        old = json.loads(v.PACE_ROWS.read_text())['263']['source_sha256']
         text = v.PACE_ROWS.read_text()
-        moved = v.repin_pace(text, 258, old, self.NEW)
-        self.assertEqual(json.loads(moved)['258']['source_sha256'], self.NEW)
-        self.assertEqual(json.loads(moved)['258']['post_source_sha256'], self.NEW)
+        moved = v.repin_pace(text, 263, old, self.NEW)
+        self.assertEqual(json.loads(moved)['263']['source_sha256'], self.NEW)
+        self.assertEqual(json.loads(moved)['263']['post_source_sha256'], self.NEW)
         after = json.loads(moved)
-        after['258'] = json.loads(text)['258']
+        after['263'] = json.loads(text)['263']
         self.assertEqual(after, json.loads(text))
         with self.assertRaisesRegex(ValueError, 'does not pin'):
-            v.repin_pace(text, 258, 'c' * 64, self.NEW)
+            v.repin_pace(text, 263, 'c' * 64, self.NEW)
         self.assertIsNone(v.repin_pace(text, 999, old, self.NEW))
 
     def test_pace_row_with_a_base_generator_moves_its_source_and_post_source(self):

@@ -243,6 +243,9 @@ def provider_output(species, model, tim, donors=None):
     builder = import_records()[str(species)].get('builder')
     if builder:
         model, tim = importlib.import_module(builder).build(ROOT / 'extracted')
+    graft = import_records()[str(species)].get('graft')
+    if graft:       # a model made from the delta replay and a disc model (saberleomon_graft.py)
+        model, tim = importlib.import_module(graft).graft(ROOT / 'extracted', model, tim)
     with tempfile.TemporaryDirectory(prefix='imported_model_edit-') as tmp:
         base = Path(tmp) / 'imported-models'
         base.mkdir()

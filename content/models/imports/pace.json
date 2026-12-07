@@ -842,44 +842,6 @@
    }
   }
  },
- "258": {
-  "name": "SaberLeomon",
-  "bones": 23,
-  "skeleton_sha256": "41b8ccc7ac9915b88fa8b1da83746e0c1f20525c9e2b381cafcbc5b87837bece",
-  "source_sha256": "483534f989312a9d906482b431cff80d92bfd1a69e53ae06f5fbcb8721da907e",
-  "base_generator": null,
-  "post_source_sha256": "483534f989312a9d906482b431cff80d92bfd1a69e53ae06f5fbcb8721da907e",
-  "after_generator": "tools.models.field_animations.saberleomon_gait",
-  "slots": {
-   "2": {
-    "from": 2,
-    "ticks": 32,
-    "speed": 22.5,
-    "slip": [
-     55,
-     125
-    ]
-   },
-   "3": {
-    "from": 3,
-    "ticks": 32,
-    "speed": 15,
-    "slip": [
-     55,
-     125
-    ]
-   },
-   "4": {
-    "from": 4,
-    "ticks": 42,
-    "speed": 40,
-    "slip": [
-     55,
-     125
-    ]
-   }
-  }
- },
  "234": {
   "name": "Gatomon",
   "bones": 19,

@@ -262,7 +262,7 @@ break it are repaired (`tools/models/clip_repair.py`, rows in content/models/imp
 `battle_restore.py rebuild`; the slot counts as a documented polish and keeps every other check). Renamon 0x21 (26
 triangle crossings a tick on the reshaped rig, main 1): the two thighs turned 4 degrees apart about their side axis, 1
 crossing a tick. SaberLeomon 0x22 (crossings 34 a tick, main 24, field idle 6): chest turned back 10 and the mane's bone
-6 degrees, 15 a tick. WarGreymon 0x22 (the source's pounce, claws crossed in front of the chest, 443 crossings a tick,
+6 degrees, 15 a tick (row since dropped: 258 now wears Garurumon's rig and clips, `saberleomon_graft.py`). WarGreymon 0x22 (the source's pounce, claws crossed in front of the chest, 443 crossings a tick,
 main 74, field idle 40): shoulders turned out 20 degrees and forearms 25, 50 a tick; the care generator no longer ties 0x22
 to the tired idle. Gazimon 0x21 (loop seam 0.063 heights, limit 0.05): the tail's bone 15 eased back to its first pose over
 the last 8 ticks, seam 0.035; its overlay no longer writes the battle slot, and the exact compaction of the other clips
@@ -747,7 +747,6 @@ A **field overlay** is a reviewed recipe that rewrites the field slots of one sp
 | `star_gait_refine.py` | Starmon 243 (SuperStarmon 244 by a rig dict) | offline model delta over the walk/run: ankles pushed out sideways so the boots clear each other, run pelvis pitch cut from 71-79 to about 36 degrees, ribbons hung down and back with a damped periodic pendulum lag; speeds and planting kept |
 | `valkyrimon_limbs.py` | Valkyrimon 255 | offline model delta over the Angemon-transfer clips: limbs cleared of the body (elbow and hips turned a few degrees where the point-inside-mesh test fails), a calmer carriage (less bob and knee lift, relaxed delayed arms), legs kept apart, the left thigh's cloth hung from the pelvis, a breathing idle; timing, root travel and sounds unchanged |
 
-| `saberleomon_gait.py` | SaberLeomon 258 (after the field pace pass) | legs re-timed through IK (lateral-sequence walk, bounding gallop with a flight phase), spine flex and bounce from foot support, delayed head share and bob, closed-loop trailing tail carried up in the run, forelegs set back 25 units, head carried by a fitted per-tick lift/pitch table so no leg triangle crosses the mane or jaw; cycle lengths, root travel, mesh and other programs exact |
 
 | `taomon_arms.py` | Taomon 315 (after the chibi overlay, its `post_generator` stage) | turns the two sleeves' first bones (rotation only) tick by tick in the idle, walk, tired walk and run so no sleeve piece crosses a leg, apron or the tail; the turns (outward about the world's fore-aft axis, a swing back about the side axis on the run's raised knee) are the smallest clear ones, smoothed and periodic, stored in `content/models/imports/taomon-arms.json`; nothing else changes (`tools.test_taomon_arms`) |
 | `okuwamon_limbs.py` | Okuwamon 259 | offline model delta: the idle kept as it was (clean limbs, closed-loop wings), the tired rest/walk/tired walk/run written as a four-legged diagonal gait solved per leg (planted flat feet, short steps for the 250-unit feet), pincers carried forward, a side-to-side waddle of pelvis, chest and pincers; cycles 20/10/12/8, root speeds 15/10/36 |

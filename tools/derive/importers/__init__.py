@@ -211,6 +211,16 @@ class Provider:
         if builder:
             import importlib
             return importlib.import_module(builder).build(self.repo / 'extracted')
+        result = self.replay(species)
+        graft = registry[str(species)].get('graft')
+        if graft:
+            # a model made from this replay and a disc model (SaberLeomon's head on Garurumon: saberleomon_graft.py)
+            import importlib
+            return importlib.import_module(graft).graft(self.repo / 'extracted', *result)
+        return result
+
+    def replay(self, species):
+        """(MMD, TIM) of the species' plain delta replay, sources and results checked by SHA-256."""
         from tools.models import delta as modeldelta
         result = []
         with source_context(self.games), replay_skeletons():

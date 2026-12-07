@@ -1,35 +1,41 @@
 #!/usr/bin/env python3
-"""SaberLeomon on Garurumon's rig: Garurumon's body, bones and clips in a gold palette, SaberLeomon's head and tail tuft.
+"""SaberLeomon (258) on Garurumon's rig: Garurumon's body, bones and clips in a gold palette, SaberLeomon's head and tail tuft.
 
-An experiment kept to iterate on (not yet the shipped SaberLeomon 258: see "Not wired" below). What the model is, all measured on the idle (slot 0, first tick, the root's own motion left out):
+The shipped SaberLeomon: the imports provider (tools/derive/importers) replays 258's delta (the SaberLeomon imported
+from Digimon World 2) and hands it to `graft` (content/models/imports/models.json, entry "graft"), which builds this
+model from it and the player's Garurumon. What the model is, all measured on the idle (slot 0, first tick, the root's
+own motion left out):
 
 - Garurumon's (22) mesh, skeleton and every clip, as on the disc. Its head (bone 4), jaw (bone 5) and tail fork (bone 17)
   carry no mesh any more: those bones keep animating, they just draw nothing.
 - The blades on Garurumon's shoulders (bone 2, the vertices at |x| >= 60 below y = -215) are 1.7 times longer, stretched
   from (+-40, -200, -5) on the idle and carried by bone 2 from there (a rigid stretch: the first preview stretched them
   in world space on every tick, so they also amplified the chest's motion, by up to 50 units in the walk).
-- SaberLeomon's head and jaw (its bones 3 and 4, as one rigid piece), scaled 0.975 about SaberLeomon's head joint, moved
-  by (0, -15, 55) from Garurumon's head joint and carried by Garurumon's head (bone 4): it turns with the head and does
-  not open its mouth. The throat strip under its jaw is dressed as the chin where the closed jaw leaves it in sight
-  (`close_chin`): as SaberLeomon has it, it showed as a dark slit under and beside the jaw.
+- SaberLeomon's head and jaw (its bones 3 and 4), scaled 0.975 about SaberLeomon's head joint and moved by
+  (0, -15, 55) from Garurumon's head joint; the head is carried by Garurumon's head (bone 4), the jaw by its jaw
+  (bone 5), so the mouth opens with every clip. The throat strip under its jaw is dressed as the chin where the closed
+  jaw leaves it in sight (`close_chin`): as SaberLeomon has it, it showed as a dark slit under and beside the jaw.
 - SaberLeomon's tail tuft: the part of its tail tip (bone 14) more than 80 units below the joint, set 35 units under the
   joint, centred on the tail's axis, scaled 0.8 and laid three times (0, 60 and 120 degrees about the vertical axis, a
   crossed tuft) on Garurumon's tail tip (bone 17).
 - One texture: Garurumon's, its four palette rows turned gold (`gold`), with SaberLeomon's head and tuft texels moved
   into texels Garurumon's kept faces and its texture animations do not use (`pack`), and SaberLeomon's palette rows
   after Garurumon's.
+- Technique slots 0x2E-0x3D exist (Garurumon's table stops at 0x39); the species step points each of 258's techniques
+  at one of Garurumon's clips (`technique_clips_from`, content/models/imports/technique-clips.json).
 
-The overall size the experiment was shown at is 1.1435 times Garurumon's (the size step's factor, not baked here).
+SaberLeomon's head is taken from the delta replay with the size row it was reviewed with baked in (SABER_SIZE: the
+model the reviewed preview read had it, and its field overlay; the overlay, which moved the idle's head by under 2
+units and the tuft by under 5, is left out). 258's own rows (content/species/258-saberleomon.json, sizes.json) are
+this model's: its skeleton is `build`'s, its size the shown 1.1435 times Garurumon's.
 
-Inputs: Garurumon's native MMD and texture from the player's disc, and SaberLeomon's model and texture as a build makes
-them (the reviewed preview read a finished build's species/258 model, its size row and overlays already baked). Nothing of either game is stored here.
-
-Not wired: the imports provider (tools/derive/importers) builds 258 from its delta and has no recipe kind that combines
-two species' models. The species record also needs this skeleton (what `build` returns), new size, technique-clip and field rows.
+Inputs: Garurumon's native MMD and texture from the player's disc (both SHA-256 checked), and SaberLeomon's model and
+texture as the delta replay makes them from the player's Digimon World 2. Nothing of either game is stored here.
 
   saberleomon_graft.py make OUT --build BUILD [--disc DIR]    OUT/258.MMD, OUT/258.TIM, OUT/skeleton.json, and a small
                                                               OUT/preview build (the Tamer and this model) that
-                                                              tools/models/preview.py reads
+                                                              tools/models/preview.py reads; SaberLeomon is replayed
+                                                              from BUILD's source-games
 """
 import argparse
 import json
@@ -51,13 +57,28 @@ HEAD_SCALE, HEAD_OFFSET = 0.975, (0.0, -15.0, 55.0)
 BLADE = dict(stretch=1.7, min_x=60, below=-215, base=(40, -200, -5))
 TUFT = dict(below=80, overlap=35, scale=0.8, turns=(60, 120))
 # SaberLeomon's head faces: the chin's front and the throat strip above it, cut at a quarter of its height
-CHIN = dict(chin=17, throat=93, cut=0.25)
+# (face numbers of the delta replay's head; the reviewed preview read them after mesh_stability, as 17 and 93)
+CHIN = dict(chin=17, throat=82, cut=0.25)
 SIZE = 1.1435                           # the shown size, relative to Garurumon (for the size step)
 GOLD_RAMP = sorted((0.299 * r + 0.587 * g + 0.114 * b, (r, g, b)) for r, g, b in (
     (0x84, 0x42, 0x08), (0x8c, 0x7b, 0x29), (0x9c, 0x8c, 0x31), (0xa5, 0x94, 0x39), (0xad, 0x9c, 0x4a),
     (0xbd, 0xad, 0x4a), (0xce, 0xc6, 0x63), (0xdc, 0xce, 0x6b), (0xe7, 0xd6, 0x73), (0xe7, 0xde, 0x84),
     (0xf0, 0xe8, 0xa0)))
 CLUT_ROW0 = 488                         # cba >> 6 of palette row 0
+GARU_MMD, GARU_MMD_SHA256 = 'CHDAT/MMD0/GARU.MMD', 'aa30bb3d1994d1c889c660bbd577b8b29971192676d39f4b111a8cdbfa82159f'
+GARU_TIM_SHA256 = '991b751833474ba92d33c80eb9e21ab062f107df7ac3c969727a0824c24d4c18'    # ALLTIM.TIM entry 22
+# Garurumon's skeleton as the executable has it ([object, parent] per bone; the build reads no executable here)
+GARU_SKELETON = [[-1, -1], [-1, 0], [0, 1], [1, 2], [2, 3], [3, 4], [-1, 2], [4, 6], [5, 7], [6, 8], [-1, 2], [7, 10],
+                 [8, 11], [9, 12], [10, 1], [17, 14], [18, 15], [19, 16], [-1, 14], [11, 18], [12, 19], [13, 20],
+                 [-1, 14], [14, 22], [15, 23], [16, 24]]
+# SaberLeomon as imported (the delta replay) and the size row its head was reviewed with
+SABER_SKELETON = [[-1, -1], [0, 0], [1, 1], [2, 2], [3, 3], [4, 1], [5, 5], [6, 6], [7, 1], [8, 8], [9, 9], [10, 1],
+                  [11, 11], [12, 12], [13, 13], [14, 11], [15, 15], [16, 16], [17, 17], [18, 11], [19, 19], [20, 20],
+                  [21, 21]]
+SABER_SIZE = {'factor': 1.088, 'close_loops': [0, 1, 2, 3, 4],
+              'width': {str(b): [1.4, 1.4, 1.4] for b in (15, 16, 17, 19, 20, 21)},
+              'joints': [{'bones': [2], 'axis': 1, 'k': 1.32}] * 3 + [{'bones': [2], 'axis': 2, 'k': 0.5}]}
+SLOTS = 0x3E                            # technique slots 0x2E-0x3D, the new ones on Garurumon's finisher until set
 
 
 # ---------------------------------------------------------------- small matrix helpers (3x3 lists)
@@ -597,16 +618,54 @@ def build(garu_mmd, garu_skeleton, garu_tim, saber_mmd, saber_skeleton, saber_ti
     return model.build(), gtim.to_bytes(), skeleton
 
 
+# ---------------------------------------------------------------- the provider's step
+def garurumon(extracted):
+    """(MMD, TIM) of Garurumon from the player's extracted disc, SHA-256 checked."""
+    import hashlib
+    model = open(os.path.join(extracted, GARU_MMD), 'rb').read()
+    texture = mmd.load_tim(os.path.join(extracted, 'CHDAT', 'ALLTIM.TIM'), GARURUMON).to_bytes()
+    for data, expected in ((model, GARU_MMD_SHA256), (texture, GARU_TIM_SHA256)):
+        if hashlib.sha256(data).hexdigest() != expected:
+            raise ValueError('SaberLeomon graft: Garurumon source SHA-256 mismatch')
+    return model, texture
+
+
+def sized_saberleomon(data):
+    """SaberLeomon's delta replay with the size row its head was reviewed with (SABER_SIZE). The skeleton is registered
+    in a scoped species table, as the provider's replay does, so 258's own (this model's) is left alone."""
+    from tools.derive.importers import replay_skeletons
+    from tools.models import species_size
+    with replay_skeletons():
+        return species_size.apply(data, SABER_SKELETON, SABERLEOMON, SABER_SIZE)[0]
+
+
+def grafted(extracted, saber_mmd, saber_tim):
+    """(MMD, TIM, skeleton) of 258 from SaberLeomon's delta replay and the player's Garurumon."""
+    garu_mmd, garu_tim = garurumon(extracted)
+    data, texture, skeleton = build(garu_mmd, GARU_SKELETON, garu_tim, sized_saberleomon(saber_mmd), SABER_SKELETON,
+                                    saber_tim)
+    model = mmd.MMD.parse(data, len(GARU_SKELETON))
+    table = model.anims.table
+    table += [table[0x39]] * (SLOTS - len(table))
+    return model.build(), texture, skeleton
+
+
+def graft(extracted, saber_mmd, saber_tim):
+    """(MMD, TIM) of 258: the imports provider's step after the delta replay (models.json entry "graft")."""
+    return grafted(extracted, saber_mmd, saber_tim)[:2]
+
+
 # ---------------------------------------------------------------- command line
 def _inputs(build_dir, disc):
-    """Garurumon from the disc, SaberLeomon as the build made it (tools/models/preview.py's reading of a build)."""
+    """SaberLeomon replayed from the build's source discs, and the build (tools/models/preview.py's reading of it)."""
+    import tempfile
     from tools.models import preview
+    from tools.derive.importers import Provider
     b = preview.Build(build_dir, disc)
-    out = []
-    for t in (GARURUMON, SABERLEOMON):
-        _, model, skeleton, tim = b.load(t)
-        out += [model.build(), skeleton, tim.to_bytes()]
-    return out, b
+    with tempfile.TemporaryDirectory(prefix='saberleomon-graft-') as work:
+        provider = Provider(os.path.join(build_dir, 'source-games'), work, ROOT)
+        saber = provider.replay(SABERLEOMON)
+    return saber, b
 
 
 def main(argv=None):
@@ -617,8 +676,8 @@ def main(argv=None):
     m.add_argument('--build', required=True)
     m.add_argument('--disc')
     a = p.parse_args(argv)
-    (gm, gs, gt, sm, ss, st), b = _inputs(a.build, a.disc)
-    model, texture, skeleton = build(gm, gs, gt, sm, ss, st)
+    (sm, st), b = _inputs(a.build, a.disc)
+    model, texture, skeleton = grafted(b.disc, sm, st)
     os.makedirs(a.out, exist_ok=True)
     paths = {k: os.path.abspath(os.path.join(a.out, k)) for k in ('258.MMD', '258.TIM', 'skeleton.json')}
     open(paths['258.MMD'], 'wb').write(model)
