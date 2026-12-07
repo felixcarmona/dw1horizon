@@ -10,9 +10,11 @@ NAMES=open('names.txt').read().split('\n')[:66]
 NAMES[0]='Protagonista'; NAMES[65]='Machinedramon'
 if os.environ.get('LOCALIZE_LANGUAGE') == 'id':
     NAMES[0]='Protagonis'   # Indonesian: the word without the Romance ending
-if os.environ.get('LOCALIZE_LANGUAGE') == 'zh-hans':
+if os.environ.get('LOCALIZE_LANGUAGE') in ('zh-hans', 'zh-hant'):
     from tools.chinese import ROOT, read_json
-    glossary = read_json(ROOT / 'text/zh-hans/glossary.json')
+    from tools.localize.labels import script
+    script(os.environ['LOCALIZE_LANGUAGE'])   # the card names in that script's font
+    glossary = read_json(ROOT / 'text' / os.environ['LOCALIZE_LANGUAGE'] / 'glossary.json')
     terms = {k:v['zh'] for k,v in glossary['species'].items()}
     terms.update(glossary['provisional'])
     NAMES = [terms[name] for name in ['main character'] + NAMES[1:]]

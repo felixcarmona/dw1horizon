@@ -37,9 +37,9 @@ def font_codes(language):
     # registered two-byte codes. Never write Latin-1 accents into drawString.
     from tools import fontgen
     font = {c: code for c, (code, _) in fontgen.extra_map().items()}
-    if language == 'zh-hans':
+    if language in ('zh-hans', 'zh-hant'):
         from tools.chinese import encoding, repertoire
-        font = encoding(repertoire())
+        font = encoding(repertoire(language=language))
     return font
 
 
@@ -48,7 +48,7 @@ def encode(caption, language, font_glyphs=None):
     result = bytearray()
     for char in caption:
         if char in font:
-            if font_glyphs is not None and language != 'zh-hans':
+            if font_glyphs is not None and language not in ('zh-hans', 'zh-hant'):
                 from tools.fontgen import code_to_index
                 if code_to_index(font[char]) >= font_glyphs:
                     raise ValueError(f'{language}: caption glyph {char!r} is missing from the executable font')

@@ -212,7 +212,7 @@ def species_names(folder, language=None):
             if isinstance(name, dict):name = name['zh']
         if name is None:
             raise ValueError('missing Chinese species term: ' + row['name'])
-        encoded = zh.encode(name, zh.repertoire())
+        encoded = zh.encode(name, zh.repertoire(language=language or zh.LANGUAGE))
         if len(encoded) >= NAME_SIZE:
             raise ValueError('Chinese species name exceeds its fixed record: ' + name)
         at = row['id'] * NAME_SIZE
@@ -253,7 +253,9 @@ def main(argv=None):
     root, language = args.out, args.language
     plan_path = root / 'derived/plan.json'
     plan = json.loads(plan_path.read_text())
-    if not plan.get('CHINESE_RESOURCES'):
+    from tools import chinese as zh
+    v = zh.variant(language)
+    if not plan.get(zh.plan_key(language, 'RESOURCES')):
         return
     names = species_names(root / 'species', language)
     if args.command == 'prepare':
@@ -261,12 +263,11 @@ def main(argv=None):
         localize_native_names(root / f'exe-{language}/SLUS_010.32',
                               args.tree / 'build/us/psx/gcc/SLUS_010.32.elf', names)
         return
-    from tools import chinese as zh
     from tools.langpatch import section_functions, overlay_code_differs
     elf = root / 'exe-en/SLUS_010.32.elf'
     if not elf.exists() and args.tree:
         elf = args.tree / 'build/us/psx/gcc/SLUS_010.32.elf'
-    for spec in plan['CHINESE_OVL']:
+    for spec in plan[zh.plan_key(language, 'OVL')]:
         original, target = spec.split(':')
         base = (root / 'exe-en' / original).read_bytes()
         translated = (root / f'exe-{language}' / original).read_bytes()
@@ -274,14 +275,15 @@ def main(argv=None):
         if len(base) != len(translated) or (functions and overlay_code_differs(base, translated, functions[1], functions[0])):
             raise ValueError('Chinese overlay changes code/layout: ' + original)
         (root / 'lang' / target).write_bytes(translated)
-    path = root / 'lang/LANGZH.BIN'
-    assets = {key: (root / source).read_bytes() for key, source in plan['CHINESE_ASSETS'].items()}
-    font = assets['@zh/font']
+    path = root / 'lang' / v['container']
+    assets = {key.removeprefix(v['virtual']): (root / source).read_bytes()
+              for key, source in plan[zh.plan_key(language, 'ASSETS')].items()}
+    font = assets['font']
     module = (root / f'exe-{language}/ZH_REL.BIN').read_bytes()
-    entries = [{**r, 'data':(root / r['source']).read_bytes()} for r in plan['CHINESE_RESOURCES']]
-    path.write_bytes(build(module, font, path.read_bytes(), entries, assets['@zh/names'],
-                          assets['@zh/compact-font'], assets['@zh/english-names']))
-    print(f'Chinese container: {len(entries)} routes, {len(font)} font bytes, {path.stat().st_size} bytes')
+    entries = [{**r, 'data':(root / r['source']).read_bytes()} for r in plan[zh.plan_key(language, 'RESOURCES')]]
+    path.write_bytes(build(module, font, path.read_bytes(), entries, assets['names'],
+                          assets['compact-font'], assets['english-names']))
+    print(f'{v["label"]} container: {len(entries)} routes, {len(font)} font bytes, {path.stat().st_size} bytes')
 
 
 if __name__ == '__main__':

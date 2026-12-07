@@ -199,6 +199,7 @@ CHARWIDTH = dict(zip(_GLYPH_CHARS, _WIDTHS))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import fontgen
 CHINESE_CODES = {}
+CHINESE_LANGUAGE = 'zh-hans'  # the variant whose codes CHINESE_CODES holds (tools/chinese.py)
 CHINESE_REVERSE = {}
 EXTRA_CHAR2SJIS = {}
 for _ch, (_code, _w) in fontgen.extra_map().items():
@@ -382,7 +383,7 @@ def line_metrics_pixel(line, font):
     advance (fontgen.metrics) and font b's kerning."""
     if CHINESE_CODES:
         from tools.chinese import font_glyphs
-        adv = {c: row[0] for c, row in font_glyphs().items()}
+        adv = {c: row[0] for c, row in font_glyphs(CHINESE_LANGUAGE).items()}
         kern = {}
     else:
         adv = fontgen.metrics(font); kern = fontgen.kern(font)

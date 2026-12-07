@@ -32,18 +32,19 @@ PLAYER_CROPS = {
  'zh-hans': [(-122,0,24),(-65,24,36),(-14,60,36),(41,96,36),(108,132,24)],
  'id': [(-134,0,48),(-69,48,44),(-12,92,32),(37,124,44),(102,168,36)],
 }
+PLAYER_CROPS['zh-hant'] = PLAYER_CROPS['zh-hans']   # MOD_LANG_BUILD_ZH: both Chinese builds
 PLAYER_TABS = [(-145,70),(-76,58),(-19,46),(26,66),(91,58)]
 DIGIMON_TABS = [(-145,76),(-70,64)]
 
 
 @functools.lru_cache(None)
 def glyphs(font, language):
-    if language == 'zh-hans':
+    if language in ('zh-hans', 'zh-hant'):
         from tools.chinese import font_glyphs
         from tools.localize.executable.chinese_layout import cell_width
         return {c:(cell_width(c), [''.join('#' if not bits & (1 << (15-i)) else '.'
                                         for i in range(12)) for bits in data[1:]])
-                for c,data in font_glyphs().items()}
+                for c,data in font_glyphs(language).items()}
     codes, base = fontgen.committed_glyphs()
     original = fontgen.by_char(codes, *fontgen.font_tables('original', (codes,base)))
     if font == 'classic':
@@ -60,11 +61,11 @@ def glyphs(font, language):
 def bounds(text, font, language, origin=0, script=False):
     table = glyphs(font, language)
     pen, left, right, previous = origin, None, origin, None
-    kern = fontgen.kern('b') if font == 'b' and language != 'zh-hans' else {}
+    kern = fontgen.kern('b') if font == 'b' and language not in ('zh-hans', 'zh-hant') else {}
     for char in text:
         advance, rows = table.get(char, table['?'])
         pen += kern.get((previous,char),0)
-        x = pen & ~3 if font == 'original' and language != 'zh-hans' else pen
+        x = pen & ~3 if font == 'original' and language not in ('zh-hans', 'zh-hant') else pen
         columns = [i for row in rows for i,ink in enumerate(row) if ink == '#']
         if columns:
             left = x+min(columns) if left is None else min(left,x+min(columns))
@@ -77,7 +78,7 @@ def bounds(text, font, language, origin=0, script=False):
 def fitted_width(text, font, language):
     """fitStringMode's reachable modes; New and Chinese keep their own glyphs."""
     own = bounds(text,font,language)[1]
-    if font == 'b' or language == 'zh-hans':
+    if font == 'b' or language in ('zh-hans', 'zh-hant'):
         return own
     modes = [fontgen.fit_layout(text,m,metrics_only=True)[1] for m in (1,2)]
     return min([own,*modes])
@@ -101,7 +102,7 @@ def row_fit(text, font, language, limit):
     """(mode, drawn width) of a name in a drawString2 row (font.c textFitCode): 'plain' when it fits as drawString2
     draws it, else 'tight' or 'condensed' (drawStringMode, a space FIT_SPACE). New and Chinese draw it as it is."""
     own = bounds(text,font,language,script=True)[1]
-    if font == 'b' or language == 'zh-hans':
+    if font == 'b' or language in ('zh-hans', 'zh-hant'):
         return 'plain', own
     if font == 'original':
         plain = measure_string2(text, font, language) <= limit
@@ -141,7 +142,7 @@ def tab_problems(key, value, font, language):
         text = ''.join(c for c,_,_ in group)
         span = group[-1][1]+group[-1][2]-group[0][1]
         ink = sum(active.get(c,active['?'])[0] for c,_,_ in group)-1
-        if font == 'b' and language != 'zh-hans':ink += fontgen.kerning(text,'b')
+        if font == 'b' and language not in ('zh-hans', 'zh-hant'):ink += fontgen.kerning(text,'b')
         pen = group[0][1]+(span-ink)//2
         left,right = bounds(text,font,language,pen)
         screen_left,screen_right = x+left-u,x+right-u
@@ -170,7 +171,7 @@ def answer_problems(value, font, language, width, centred=False):
     table = glyphs(font, language)
     for word in words:
         advance = sum(table.get(c, table['?'])[0] for c in word)
-        if font == 'b' and language != 'zh-hans':
+        if font == 'b' and language not in ('zh-hans', 'zh-hant'):
             advance += fontgen.kerning(word, 'b')
         # drawString2Pieces centres the glyph advances in each source crop.
         origin = (width - (advance - 1)) // 2 if centred else 0
@@ -230,7 +231,7 @@ def pack_head_problems(names, font, language):
     cards = names.get('shop.STR_PACK_CARDS', PACK_HEAD_DEFAULT['shop.STR_PACK_CARDS'])
     new = names.get('shop.STR_PACK_NEW', PACK_HEAD_DEFAULT['shop.STR_PACK_NEW'])
     errors = []
-    if language not in ('ja', 'zh-hans') and not (cards.startswith(' ') and cards.endswith(' ') and new.startswith(' ')):
+    if language not in ('ja', 'zh-hans', 'zh-hant') and not (cards.startswith(' ') and cards.endswith(' ') and new.startswith(' ')):
         errors.append(f'card-pack head {cards!r}/{new!r} glues its numbers to the words (needs the spaces around them)')
     # the widest the counts get: 99 packs of 3 cards, 99 of them new
     width = bounds('297' + cards + '99' + new, font, language, script=True)[1]
@@ -251,7 +252,7 @@ TRADE_FIELD = 96
 def _pen(text, font, language, origin=0):
     """Where drawString2's pen ends after `text` (bounds' advance rules)."""
     table = glyphs(font, language)
-    kern = fontgen.kern('b') if font == 'b' and language != 'zh-hans' else {}
+    kern = fontgen.kern('b') if font == 'b' and language not in ('zh-hans', 'zh-hant') else {}
     pen, previous = origin, None
     for char in text:
         pen += kern.get((previous, char), 0)
@@ -264,7 +265,7 @@ def trade_row(give, got, font, language):
     """('inline' or 'column', [problems]) of one trade row as the game lays it out and draws it. The padding counts the
     given name's bytes; ASCII punctuation can be stored as a two-byte glyph (bank.ascii_glyphs), so both counts must fit."""
     from tools.dws.text.layout import encoded_length
-    measure = ((lambda t: measure_string2(t, font, language)) if font == 'original' and language != 'zh-hans'
+    measure = ((lambda t: measure_string2(t, font, language)) if font == 'original' and language not in ('zh-hans', 'zh-hant')
                else (lambda t: bounds(t, font, language, script=True)[1]))
     # the wider of the two marks, so a row fits whichever it gets
     start = max(_pen(mark, font, language) for mark in ' -')
@@ -272,7 +273,7 @@ def trade_row(give, got, font, language):
     layouts = []
     for size in sizes:
         pad = 8 - (size >> 1) if size < 16 else 0
-        if language != 'zh-hans' and measure(give) + pad * 8 + measure(got) <= TRADE_ROW_END - 22:
+        if language not in ('zh-hans', 'zh-hant') and measure(give) + pad * 8 + measure(got) <= TRADE_ROW_END - 22:
             gap = _pen(give + ' ' * max(pad, 0), font, language, start) + 6
             right = bounds(got, font, language, gap, script=True)[1]
             errors = [] if right <= TRADE_ROW_END else [
@@ -302,7 +303,7 @@ def trade_problems(names, font, language):
             continue
         # MOJYAMON_ITEMS_GIVE is what the player hands over (the row's first name), GET what he receives
         a, b = (names.get(f'main.ITEM_NAMES.{i}', '') for i in (give, got))
-        if language == 'zh-hans':
+        if language in ('zh-hans', 'zh-hant'):
             from tools.localize.executable.chinese_layout import align
             a, b = align(f'main.ITEM_NAMES.{give}', a), align(f'main.ITEM_NAMES.{got}', b)
         errors += trade_row(a, b, font, language)[1]
@@ -355,14 +356,14 @@ def _audit(region):
     base = region or 'us'
     errors, counts = [], {}
     for language in CODES:
-        if region and language == 'zh-hans':
+        if region and language in ('zh-hans', 'zh-hant'):
             continue
         names = json.loads((ROOT/'text'/('ours' if language == 'en' else language)/'names.json').read_text())
         for font in FONTS:
             count = 0
             for key,value in names.items():
                 if key in ('main.MAIN_D_801238A0', 'main.MAIN_D_80123A18', 'main.STR_YES_NO_SPACED', 'main.MAIN_D_801346AC', 'main.MAIN_D_801346B0') or key.startswith(('main.MOVE_NAMES.', 'main.ITEM_NAMES.', 'main.MOD_NOTICE_STR_', 'main.STR_BGM_TRACK_')) or (key.startswith('species.') and key.endswith('.finisher')):
-                    if language == 'zh-hans':
+                    if language in ('zh-hans', 'zh-hant'):
                         from tools.localize.executable.chinese_layout import align
                         value = align(key,value)
                     count += 1

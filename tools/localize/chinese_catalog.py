@@ -41,3 +41,22 @@ def texts():
     yield BATTLE
     yield from SMALL.values()
     for lines in VS_ARENAS:yield from lines
+
+
+def for_language(language='zh-hans'):
+    """This module's wording in LANGUAGE's script: zh-hant reads each label's Traditional form from
+    text/zh-hant/catalog.json's map (tools/chinese_convert.py writes it; OpenCC is not a build dependency)."""
+    from types import SimpleNamespace
+    if language == 'zh-hans':
+        convert = str
+    else:
+        import json
+        from pathlib import Path
+        table = json.loads((Path(__file__).resolve().parents[2] / 'text' / language / 'catalog.json')
+                           .read_text(encoding='utf-8'))['map']
+        convert = table.__getitem__
+    return SimpleNamespace(
+        UI={k: convert(v) for k, v in UI.items()}, SIGNS={k: convert(v) for k, v in SIGNS.items()},
+        CUPS={k: tuple(map(convert, v)) for k, v in CUPS.items()}, CAPTIONS=tuple(map(convert, CAPTIONS)),
+        BATTLE=convert(BATTLE), SMALL={k: convert(v) for k, v in SMALL.items()},
+        VS_ARENAS=tuple(tuple(map(convert, lines)) for lines in VS_ARENAS))

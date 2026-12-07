@@ -32,7 +32,7 @@ RELEASE_TITLE_LETTERS = {'c0d12ef9a5a689798b0b2965d95e574c525ab904': dict(
 # and Brazilian Portuguese have their own, the width of their line in the USA letters; every other translation the
 # Spanish 129 at the same place). A line is centred in its quad.
 TEXTS = {'es': 'Pulsa el botón START', 'pt-br': 'Aperte START', 'fr': 'Appuyez sur START', 'de': 'START drücken',
-         'it': 'Premi START', 'ca': 'Prem START', 'ja': 'START をおして', 'zh-hans': '按START键',
+         'it': 'Premi START', 'ca': 'Prem START', 'ja': 'START をおして', 'zh-hans': '按START键', 'zh-hant': '按START鍵',
          'id': 'Tekan START'}
 QUAD = 129
 
@@ -63,6 +63,9 @@ HAND = {
           '##....#..#..', '.#...#...#..', '.#....#.#...', '.#.....##...', '##..###..##.'],
     '键': ['.#......#...', '.####.#####.', '#...#...#.#.', '###.#######.', '.#.#....#.#.', '.#.##.#####.',
           '###.#...#...', '.#..#.#####.', '.#.##...#...', '.##.##..#...', '.#.#..#####.'],
+    # Traditional Chinese (tools/font/chinese-hant.json's 鍵; its 按 is the same as the Simplified one)
+    '鍵': ['.#......#...', '#.###.#####.', '....#...#.#.', '###.#######.', '.#.#....#.#.', '#####.#####.',
+          '.#..#...#...', '###.#.#####.', '##.##...#...', '.##.##..#...', '#..#..#####.'],
 }
 
 

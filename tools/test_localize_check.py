@@ -11,7 +11,7 @@ class LocalizationAudit(unittest.TestCase):
         key = 'kar.KAR_D_8005ABB8'
         for language in LANGUAGES:
             names = json.loads((ROOT / 'text' / ('ours' if language == 'en' else language) / 'names.json').read_text())
-            value = align(key, names[key]) if language == 'zh-hans' else names[key]
+            value = align(key, names[key]) if language in ('zh-hans', 'zh-hant') else names[key]
             for font in FONTS:
                 self.assertEqual(curling_menu_problems(value, font, language), [], (language, font))
         self.assertTrue(curling_menu_problems('Começar Como Jogar', 'b', 'pt-br'))
@@ -185,7 +185,7 @@ on talk(b) replace {
                 source = 'ours' if lang == 'en' else lang
                 value = json.loads((ROOT / 'text' / source / 'dialogue/lava-cave.json').read_text())[key]
                 for font in FONTS:
-                    if lang != 'zh-hans':   # a Chinese bank switches the compiler to its font: the next language leaves it
+                    if lang not in ('zh-hans', 'zh-hant'):   # a Chinese bank switches the compiler to its font: the next language leaves it
                         BE.FONT.clear(); BE.FONT.update(previous, chinese=False)
                     BE.FONT.update(extra=True, chars=frozenset(BE.EXTRA_ORDER), name=font)
                     rendered, limit = dialogue_layout(key, value, TextBank(lang, source), {}, {key})
@@ -292,12 +292,12 @@ on talk(b) replace {
                             ['Gesetzt', 'Final', 'Technik'])
         for language in LANGUAGES[1:]:
             names = json.loads((ROOT / 'text' / language / 'names.json').read_text())
-            if language == 'zh-hans':
+            if language in ('zh-hans', 'zh-hant'):
                 from tools.localize.executable.chinese_layout import align
                 names = {k: align(k, v) for k, v in names.items() if not k.startswith('_')}
             titles = packed_ui_slices(key, names[key], language)
             tabs = packed_ui_slices('main.MAIN_D_801238A0', names['main.MAIN_D_801238A0'], language)
-            self.assertEqual(titles[1], '必殺' if language == 'ja' else '必杀' if language == 'zh-hans' else 'Final')
+            self.assertEqual(titles[1], {'ja': '必殺', 'zh-hans': '必杀', 'zh-hant': '必殺'}.get(language, 'Final'))
             tab_title = {'Técn.': 'Técnicas', 'Tecn.': 'Tecniche'}.get(tabs[1], tabs[1])
             self.assertEqual(titles[2], tab_title, language)
         self.assertEqual(packed_ui_slices('main.MAIN_D_801238A0', '状態         わざ'), ['状態', 'わざ'])
@@ -326,11 +326,13 @@ on talk(b) replace {
         from tools.localize.executable.chinese_layout import align
         import json
         from tools.localize.check import ROOT
+        for variant in ('zh-hans', 'zh-hant'):
+            names = json.loads((ROOT / 'text' / variant / 'names.json').read_text())
+            for key in ('main.MAIN_D_80123A3C', 'main.MAIN_D_80123AB0', 'main.MAIN_D_80123AE4'):
+                self.assertEqual(packed_ui_problems(key, align(key, names[key]), variant), [], variant)
+            key = 'main.MAIN_D_80123A60'
+            self.assertEqual(player_strip_problems(key, align(key, names[key]), variant), [], variant)
         names = json.loads((ROOT / 'text/zh-hans/names.json').read_text())
-        for key in ('main.MAIN_D_80123A3C', 'main.MAIN_D_80123AB0', 'main.MAIN_D_80123AE4'):
-            self.assertEqual(packed_ui_problems(key, align(key, names[key]), 'zh-hans'), [])
-        key = 'main.MAIN_D_80123A60'
-        self.assertEqual(player_strip_problems(key, align(key, names[key]), 'zh-hans'), [])
         self.assertTrue(player_strip_problems(key, names[key], 'zh-hans'))
         self.assertTrue(packed_ui_problems('main.MAIN_D_801238A0', '选' * 30, 'zh-hans'))
         self.assertTrue(naming_label_problems('shop.MAIN_D_80134600', '退格确定', 'zh-hans'))

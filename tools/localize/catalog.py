@@ -201,3 +201,11 @@ CUPS = {key: values + (ID_CUPS[key],) for key, values in CUPS.items()}
 UI = {key: values + (ID_UI[key],) for key, values in UI.items()}
 LANGUAGES += ('id',)
 LANGUAGE_NAMES['id'] = 'INDONESIA'
+
+# Traditional Chinese (Hong Kong), appended after Indonesian: the Simplified wording in its converted form.
+ZT = ZH.for_language('zh-hant')
+SIGNS = {key: values + (ZT.SIGNS[key],) for key, values in SIGNS.items()}
+CUPS = {key: values + (ZT.CUPS[key],) for key, values in CUPS.items()}
+UI = {key: values + (ZT.UI[key],) for key, values in UI.items()}
+LANGUAGES += ('zh-hant',)
+LANGUAGE_NAMES['zh-hant'] = '繁體中文'

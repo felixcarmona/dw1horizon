@@ -3,7 +3,25 @@ import json
 import struct
 from pathlib import Path
 
-LANGS = 10  # include/dw/lang.h MOD_LANGS, in its order
+LANGS = 11  # include/dw/lang.h MOD_LANGS, in its order
+
+# Hong Kong: a white five-petal bauhinia, its petals turning, on red (two colours, both already in the pool)
+BAUHINIA = ('........................',
+            '...........###..........',
+            '..........###...........',
+            '.........###............',
+            '......#..###.####.......',
+            '.....##..#########......',
+            '.....###.##########.....',
+            '......###.#####...#.....',
+            '......##########........',
+            '.......##########.......',
+            '...........######.......',
+            '.........####.###.......',
+            '.......######.###.......',
+            '........###...##........',
+            '..............#.........',
+            '........................')
 
 
 def pixel(lang,x,y):
@@ -32,6 +50,7 @@ def pixel(lang,x,y):
                           (12,7),(13,7),(12,8), (10,9),(9,9),(10,10))
         return 0xffd23a if gold or small else 0xda2430
     if lang == 9:return 0xda2430 if y < 8 else 0xffffff
+    if lang == 10:return 0xffffff if BAUHINIA[y][x] == '#' else 0xda2430
     raise ValueError('unknown language flag')
 
 
@@ -86,23 +105,26 @@ def payload(kind):
     if kind=='offset':return struct.pack(f'<{LANGS}H',*offsets)
     if kind=='runs':return runs
     if kind=='titles':return b''.join(t.encode('ascii').ljust(9,b'\0') for t in language_titles())
-    if kind=='title_glyphs':return struct.pack('<48H', *title_glyphs())
-    if kind=='chinese_name':return struct.pack('<24H', *chinese_name())
+    if kind=='title_glyphs':return struct.pack('<36H', *title_glyphs())
+    if kind=='chinese_name':return struct.pack('<36H', *chinese_name())
     raise ValueError('unknown flag table')
 
 
 def language_titles():
-    return ('LANGUAGE', 'IDIOMA', 'IDIOMA', 'LANGUE', 'SPRACHE', 'LINGUA', '', 'IDIOMA', '', 'BAHASA')
+    return ('LANGUAGE', 'IDIOMA', 'IDIOMA', 'LANGUE', 'SPRACHE', 'LINGUA', '', 'IDIOMA', '', 'BAHASA', '')
 
 
 def title_glyphs():
+    """言語语: the headings 言語 (Japanese), 语言 (Simplified) and 語言 (Traditional) are pairs of these three
+    (main.c modDrawLanguageName)."""
     font = json.loads((Path(__file__).resolve().parents[1] / 'font/chinese.json').read_text())['glyphs']
-    return [row for char in '言語语言' for row in font[char][1:]]
+    return [row for char in '言語语' for row in font[char][1:]]
 
 
 def chinese_name():
+    """简繁中: the picker and OPTIONS names 简中 (Simplified) and 繁中 (Traditional)."""
     font = json.loads((Path(__file__).resolve().parents[1] / 'font/chinese.json').read_text())['glyphs']
-    return [row for char in '中文' for row in font[char][1:]]
+    return [row for char in '简繁中' for row in font[char][1:]]
 
 
 def header():
@@ -114,9 +136,9 @@ def header():
             f'}};\nstatic const uint16_t MOD_FLAG_OFFSET[{LANGS}] = {{ '+', '.join(map(str,offsets))+' };\n'+
             f'static const uint8_t MOD_FLAG_RUNS[{len(runs)}] = {{\n'+
             ''.join('    '+', '.join(map(str,runs[i:i+24]))+',\n' for i in range(0,len(runs),24))+'};\n' +
-            'static const uint16_t MOD_CHINESE_NAME[24] = { '+', '.join(map(str,chinese_name()))+' };\n' +
+            'static const uint16_t MOD_CHINESE_NAME[36] = { '+', '.join(map(str,chinese_name()))+' };\n' +
             f'static const char MOD_LANGUAGE_TITLES[{LANGS}][9] = {{ '+', '.join(json.dumps(t) for t in language_titles())+' };\n' +
-            'static const uint16_t MOD_LANGUAGE_TITLE_GLYPHS[48] = { '+', '.join(map(str,title_glyphs()))+' };\n')
+            'static const uint16_t MOD_LANGUAGE_TITLE_GLYPHS[36] = { '+', '.join(map(str,title_glyphs()))+' };\n')
 
 
 def main():

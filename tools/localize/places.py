@@ -19,14 +19,14 @@ EXTRA = {'MT_PANORAMA': 'Mt. Panorama', 'ICEBERG_BEACH': 'Iceberg Beach',
 def flatten(value, language):
     if isinstance(value, str):
         return value
-    return ('' if language in ('ja', 'zh-hans') else ' ').join(flatten(v, language) for v in value)
+    return ('' if language in ('ja', 'zh-hans', 'zh-hant') else ' ').join(flatten(v, language) for v in value)
 
 
 @functools.lru_cache(maxsize=65536)
 def normalize(text, language):
     text = unicodedata.normalize('NFC', text).translate(str.maketrans('’‘', "''"))
     text = re.sub(r'\{[^{}]*\}', '', text)
-    if language in ('ja', 'zh-hans'):
+    if language in ('ja', 'zh-hans', 'zh-hant'):
         return re.sub(r'\s+', '', text).casefold()
     return ' '.join(text.split()).casefold()
 
@@ -36,7 +36,7 @@ def pattern(term, language):
     term = normalize(term, language)
     # CJK names can be directly adjacent to particles or another character.
     edge = '' if re.search(r'[\u3040-\u30ff\u3400-\u9fff]', term) else r'\w'
-    if edge and language in ('ja', 'zh-hans'):
+    if edge and language in ('ja', 'zh-hans', 'zh-hant'):
         edge = '[a-z0-9_à-ž]'
     return re.compile((f'(?<!{edge})' if edge else '') + re.escape(term) + (f'(?!{edge})' if edge else ''))
 

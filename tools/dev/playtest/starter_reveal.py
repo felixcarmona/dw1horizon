@@ -20,7 +20,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / 'tools')]
 from tools.dev.saves.releases import Emu
 from tools.langpatch import elf_symbols
 
-CODES = ('en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id')  # MOD_LANG order
+CODES = ('en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id', 'zh-hant')  # MOD_LANG order
 
 
 def main():

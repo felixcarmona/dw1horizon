@@ -392,8 +392,8 @@ class Languages(unittest.TestCase):
             with patch('tools.derive.steps.plan.os.path.relpath', return_value='lang\\wrong.SCN'):
                 copy = plan.lang_copy('DG.SCN', 'SCN', data=b'zh', lang='zh-hans')
                 plan.story_lang('SCN', copy, ctx.path('lang', copy))
-            self.assertEqual(plan.chinese_resources[('DG.SCN', 0)]['source'], f'lang/{copy}')
-            self.assertEqual(plan.chinese_resources[('DG.SCN', 1)]['source'], 'lang/_' + copy[1:])
+            self.assertEqual(plan.chinese_resources['zh-hans'][('DG.SCN', 0)]['source'], f'lang/{copy}')
+            self.assertEqual(plan.chinese_resources['zh-hans'][('DG.SCN', 1)]['source'], 'lang/_' + copy[1:])
 
     def test_portuguese_without_spanish_still_builds_its_story_pass(self):
         from tools.derive.steps.story import Settings

@@ -1280,7 +1280,7 @@ def copy_program_runtime(out, bundle):
                    'tools/localize/executable/us-format-codes.json',
                    'tools/patcher/sdk-messages.json', 'tools/patcher/ui-sources.json',
                    *PROGRAM_RUNTIME_RESOURCES,
-                   *(f'text/{lang}/names.json' for lang in ('ours', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id'))):
+                   *(f'text/{lang}/names.json' for lang in ('ours', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id', 'zh-hant'))):
         dest = os.path.join(out, 'bundle', *source.split('/'))
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         shutil.copyfile(os.path.join(REPO, source), dest)

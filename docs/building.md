@@ -1,6 +1,6 @@
 # Building Horizon from source
 
-The everything disc includes all patches, the extended story, ten languages and
+The everything disc includes all patches, the extended story, eleven languages and
 all imported species. A build from the same sources and settings as a release
 must reproduce that release's image SHA-1.
 
@@ -72,7 +72,7 @@ python3 -m tools.derive sources --out build/everything/source-games \
   --source-disc 'dcb=/path/Card Battle.bin' \
   --source-disc 'dw2=/path/World 2.bin' \
   --source-disc 'dw2003=/path/World 2003.bin'
-SPECIES=all SPECIES_PROVIDER=imports TEXT=ours LANGS=en,es,pt-br,fr,de,it,ja,ca,zh-hans,id \
+SPECIES=all SPECIES_PROVIDER=imports TEXT=ours LANGS=en,es,pt-br,fr,de,it,ja,ca,zh-hans,id,zh-hant \
   DERIVE_JOBS=1 W=$PWD/build/decomp-int NAME=everything DW_HEAP_MAP=/nonexistent \
   story/mods/what-the-island-forgot/build.sh
 sha1sum build/everything.bin
@@ -92,7 +92,7 @@ the order of `mods/patches/series` ([the patch series](../mods/patches/README.md
 assembly and game files are regenerated from your disc. The standard
 build targets the original PlayStation's 2 MB of RAM.
 
-Simplified Chinese requires 8 MB. Selecting it on 2 MB hardware shows a localized
+Simplified and Traditional Chinese require 8 MB. Selecting one on 2 MB hardware shows a localized
 RAM error and keeps the current language. Choosing
 Chinese loads its complete bitmap fonts and language module above 2 MB; the other
 nine languages retain their ordinary 2 MB support. The fonts are generated from
@@ -121,7 +121,7 @@ readers and the source discs above instead.
 ## Disc-derived artwork and record originals
 
 Localized signs and tournament banners are masked deltas against the player's own
-images, storing only changed pixels. They are committed for nine languages (all but Simplified Chinese)
+images, storing only changed pixels. They are committed for nine languages (all but the two Chinese)
 under `content/localized/signs/delta/` and
 `content/localized/tournament/delta/`; the build needs no private localized art.
 Full artwork used to author them stays untracked in `build/localized-src/`.

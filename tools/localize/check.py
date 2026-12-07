@@ -59,7 +59,7 @@ def curling_menu_problems(value, font, language):
     if not all(pieces) or second != 84:
         return ['curling needs two option rows, with the second label at cell 84']
     def width(label):
-        if language == 'zh-hans':
+        if language in ('zh-hans', 'zh-hant'):
             return ui_width(label, font, language)
         if font == 'b':
             # The first glyph is centred inside its original cell (at most
@@ -91,22 +91,22 @@ PLAYER_STRIPS = {
 
 def c_cells(language):
     from tools.fontgen import metrics
-    if language == 'zh-hans':
+    if language in ('zh-hans', 'zh-hant'):
         from tools.localize.executable.chinese_layout import cell_width
         from tools.chinese import font_glyphs
-        return {c: cell_width(c) for c in font_glyphs()} | {c: 12 for c in '○□△×'}
+        return {c: cell_width(c) for c in font_glyphs(language)} | {c: 12 for c in '○□△×'}
     return metrics('original')
 
 
 @functools.lru_cache(None)
 def c_glyphs(language):
-    if language != 'zh-hans':
+    if language not in ('zh-hans', 'zh-hant'):
         return original_c_glyphs()
     from tools.chinese import font_glyphs
     cells = c_cells(language)
     glyphs = {c: (cells[c], [''.join('.' if bits & (1 << (15-i)) else '#'
                                        for i in range(12)) for bits in data[1:]])
-              for c, data in font_glyphs().items()}
+              for c, data in font_glyphs(language).items()}
     return glyphs | {c: original_c_glyphs()[c] for c in '○□△×'}
 
 
@@ -170,7 +170,7 @@ def original_c_glyphs():
 
 
 def packed_ui_crops(key, language):
-    if language == 'zh-hans' and key == 'main.MAIN_D_80123AE4':
+    if language in ('zh-hans', 'zh-hant') and key == 'main.MAIN_D_80123AE4':
         # CHART_TREE_ROW_PIECES and CHART_LEVEL_CROPS, game_menu.c.
         return (0, 40, 88, 204), (40, 48, 60, 40)
     return PACKED_UI[key]
@@ -213,14 +213,14 @@ def packed_ui_problems(key, value, language="en"):
 
 
 def ui_width(value, font, language):
-    if language == 'zh-hans':
+    if language in ('zh-hans', 'zh-hant'):
         from tools.chinese import row_metrics, font_glyphs
-        return row_metrics(value, font_glyphs())[0]
+        return row_metrics(value, font_glyphs(language))[0]
     return text_width(value, font)
 
 
 def battle_width(value, font, language):
-    if language == 'zh-hans':
+    if language in ('zh-hans', 'zh-hant'):
         return ui_width(value, font, language)
     from tools.fontgen import metrics
     advances = metrics(font)
@@ -499,7 +499,7 @@ def audit(languages=LANGUAGES, fonts=FONTS, root=ROOT):
                         if key.startswith(('_', 'x.')):
                             continue
                         counts[language + ':' + font] += 1
-                        if executable and language == 'zh-hans':
+                        if executable and language in ('zh-hans', 'zh-hant'):
                             value = built['text'].get(key, value).translate(str.maketrans('×△', '△×'))
                         if key in english:
                             for why in control_problems(english[key], value, executable):
@@ -541,7 +541,7 @@ def audit(languages=LANGUAGES, fonts=FONTS, root=ROOT):
                             # (801239F4) is unused. Other literal C strings must
                             # at least fit the global text area; narrower crops
                             # are checked below and in the emulator matrix.
-                            if key not in VERBATIM and key != 'main.MAIN_D_801239F4' and not FORMAT.search(value) and (list_width(value, font) if key in ('main.MOD_NOTICE_STR_HEAD1', 'main.MOD_NOTICE_STR_HEAD2') and language != 'zh-hans' else ui_width(value, font, language)) > 244:
+                            if key not in VERBATIM and key != 'main.MAIN_D_801239F4' and not FORMAT.search(value) and (list_width(value, font) if key in ('main.MOD_NOTICE_STR_HEAD1', 'main.MOD_NOTICE_STR_HEAD2') and language not in ('zh-hans', 'zh-hant') else ui_width(value, font, language)) > 244:
                                 issue(language, font, path, key, 'literal UI text exceeds the 244-px drawing area')
                             if key == 'shop.STR_PACK_CARDS':
                                 for ui_font in (('original', 'classic') if font == 'original' else (font,)):
@@ -566,7 +566,7 @@ def audit(languages=LANGUAGES, fonts=FONTS, root=ROOT):
                             if key in ('main.MAIN_D_8013103C', 'main.MAIN_D_8013104C', 'main.MAIN_D_8013105C') and ui_width(value, font, language) > 144:
                                 issue(language, font, path, key, 'slot confirmation title exceeds its 144-px crop')
                             if key in ('main.MAIN_D_80131008', 'main.MAIN_D_80131014',
-                                       'main.MAIN_D_80131024', 'main.MAIN_D_80131030') and (ui_width(value, font, language) if language == 'zh-hans' else list_width(value, font)) > 164:
+                                       'main.MAIN_D_80131024', 'main.MAIN_D_80131030') and (ui_width(value, font, language) if language in ('zh-hans', 'zh-hant') else list_width(value, font)) > 164:
                                 issue(language, font, path, key, 'title menu exceeds its 164-px text crop')
                             continue
                         for ui_font in (('original', 'classic') if font == 'original' else (font,)):

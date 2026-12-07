@@ -58,8 +58,9 @@ def tag(language, battles=False):
                        for sy in range(y*sh//8, (y+1)*sh//8)
                        for sx in range(x*sw//width, (x+1)*sw//width))
                    for x in range(width)] for y in range(8)]
-    elif language == 'zh-hans':
-        from tools.localize.labels import mask
+    elif language in ('zh-hans', 'zh-hant'):
+        from tools.localize.labels import mask, script
+        script(language)
         bitmap = mask(text, 34, 8)
     else:
         rows = font.compose(font.TAG_STATUS, text)
