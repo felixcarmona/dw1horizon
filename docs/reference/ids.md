@@ -386,6 +386,10 @@ The save copies the first 0x17C bytes: 212 + 33 + 100 + the first **35 pstats**.
   | 0x200 + species | raised (species < 63) |
   | 650–716 | chests |
 
+  A won cup sets 15 + cup for the cups 0–22. The Field cups (30–37) set 57, 62, 63, 85, 99, 102, 119 and 138, and the
+  Dark, Holy, Aqua, Blade and Gaia cups (38–42) set 314–318 (`modCupWonTrigger`); cups 23–29 set none. All are kept by
+  New Game+.
+
   The ranges are packed back to back: item 128 would land on "raised" and species 112 on shop stock. Species beyond
   these ranges use the bitsets described under Species. Original usage and compiler reservations are described in
   [usage diagnostics and reservations](../mods/scripts.md#free-triggers-and-pstats).

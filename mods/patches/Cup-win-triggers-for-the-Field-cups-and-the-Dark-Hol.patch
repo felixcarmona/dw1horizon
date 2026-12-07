@@ -1,0 +1,80 @@
+From 6e26c84b641d2c047cacbb832e9d07416e7e722d Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Mon, 7 Dec 2026 18:54:07 +0000
+Subject: [PATCH 1/2] Cup win triggers for the Field cups and the Dark, Holy,
+ Aqua, Blade and Gaia cups
+
+---
+ include/dw/tournament.h |  1 +
+ src/main/main_menu.c    |  5 ++++-
+ src/main/utils2.c       | 19 +++++++++++++++++--
+ 3 files changed, 22 insertions(+), 3 deletions(-)
+
+diff --git a/include/dw/tournament.h b/include/dw/tournament.h
+index 7983912..010a8a1 100644
+--- a/include/dw/tournament.h
++++ b/include/dw/tournament.h
+@@ -18,6 +18,7 @@ uint8_t *getCupDataJumpTableEntry(uint8_t *scriptPtr, uint8_t id);
+ void updateTournamentRegistration(void);
+ void scriptStartTournament(void);
+ void scriptCheckTournamentMedal(void);
++int32_t modCupWonTrigger(int32_t cup); /* utils2.c */
+ int32_t checkTournamentMedalConditions(void);
+ 
+ /*
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index e5b2175..18259c3 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -4387,7 +4387,10 @@ extern int32_t MOD_CHEATS_TRANSITION;
+ #define NG_PLUS_COUNT 20 /* saved pstat: how many New Game Plus runs this save has started */
+ #define NG_PLUS_UNLOCKED 642 /* the island was saved in an earlier run: the save machine keeps the option */
+ #define NG_PLUS_KEPT(t) (((t) >= 15 && (t) <= 36) || ((t) >= 364 && (t) <= 383) || ((t) >= 512 && (t) <= 574) || \
+-			 (t) == 582 || ((t) >= 641 && (t) <= 648) || (t) == TRIGGER_RAISED_MYOTISMON)
++			 (t) == 582 || ((t) >= 641 && (t) <= 648) || (t) == TRIGGER_RAISED_MYOTISMON || NG_PLUS_NEW_CUP(t))
++/* MOD (cup win triggers): the Field cups and the new specialty cups (utils2.c) */
++#define NG_PLUS_NEW_CUP(t) ((t) == 57 || (t) == 62 || (t) == 63 || (t) == 85 || (t) == 99 || (t) == 102 || \
++			    (t) == 119 || (t) == 138 || ((t) >= 314 && (t) <= 318))
+ 
+ void modNewGamePlusReset(void)
+ {
+diff --git a/src/main/utils2.c b/src/main/utils2.c
+index 47cd8cd..71741c3 100644
+--- a/src/main/utils2.c
++++ b/src/main/utils2.c
+@@ -775,6 +775,21 @@ void updateMapLightState(void)
+  * MOD (cup rules): the rivals are drawn by the arena itself (STD_pickOpponents, in the STD overlay): the pool that was
+  * built here cost the field its memory all the time. `t` is the cup and room for the seven species.
+  */
++/* MOD (cup win triggers): the trigger a won cup sets, or -1. The original cups are 15..37 (id + 15); the eight Field
++ * cups (30..37) and the Dark, Holy, Aqua, Blade and Gaia cups (38..42) took free ids; cups 23..29 keep none. */
++int32_t modCupWonTrigger(int32_t cup)
++{
++	static const uint8_t field[8] = { 57, 62, 63, 85, 99, 102, 119, 138 };
++
++	if (cup < 23) {
++		return cup + 15;
++	}
++	if (cup >= 38 && cup <= 42) {
++		return cup - 38 + 314;
++	}
++	return cup >= 30 && cup <= 37 ? field[cup - 30] : -1;
++}
++
+ void startTournament(void)
+ {
+ 	struct {
+@@ -811,8 +826,8 @@ void startTournament(void)
+ 	if (result == expected) {
+ 		TOURNAMENTS_WON++;
+ 		TOURNAMENTS_WON = enforceStatsLimits(0x11, TOURNAMENTS_WON);
+-		if (id < 23) { /* MOD (cup rules): the cups after the original's have no trigger of their own (38.. are taken) */
+-			setTrigger(id + 15);
++		if (modCupWonTrigger(id) >= 0) {
++			setTrigger(modCupWonTrigger(id));
+ 		}
+ 	} else {
+ 		TOURNAMENTS_LOST++;
+-- 
+2.55.0
+
