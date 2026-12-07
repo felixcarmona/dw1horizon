@@ -469,10 +469,21 @@ def palette(texture, parts):
     channel at most; `spread_max`: brightest minus darkest channel at most; `min_below`: darkest channel under; 0-255)
     take `scale` ([r, g, b] multipliers) and `add` ([r, g, b]), from their own channels or, with `grey`, all three from
     the red one; `set` (colour number -> rgb) replaces colours outright. Transparent colours (0) and the
-    semi-transparency bit stay. The faces keep their rows, so every part of the model drawn with a row changes."""
+    semi-transparency bit stay. The faces keep their rows, so every part of the model drawn with a row changes.
+    A part with `copy` ([x0, y0, x1, y1], end excluded) and `to` ([x, y]) copies that block of the texture's pixels
+    instead."""
     tim = mmd.Tim4(texture)
     changed = 0
     for part in parts:
+        if 'copy' in part:
+            (x0, y0, x1, y1), (x, y) = part['copy'], part['to']
+            block = [list(tim.idx[v * tim.w + x0:v * tim.w + x1]) for v in range(y0, y1)]
+            for n, line in enumerate(block):
+                for k, c in enumerate(line):
+                    at = (y + n) * tim.w + x + k
+                    changed += tim.idx[at] != c
+                    tim.idx[at] = c
+            continue
         rows = part.get('rows', [r for r in range(tim.ch) if r not in part.get('skip_rows', [])])
         when = part.get('when', {})
         scale, add = part.get('scale', (1, 1, 1)), part.get('add', (0, 0, 0))

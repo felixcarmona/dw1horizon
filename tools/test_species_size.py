@@ -97,6 +97,10 @@ class SpeciesSize(unittest.TestCase):
             for entry in row.get('floor', []):
                 self.assertIn(entry.get('at', 'deepest'), ('start', 'deepest', 'highest'), sid)
             for part in row.get('palette', []):
+                if 'copy' in part:
+                    (x0, y0, x1, y1), (x, y) = part['copy'], part['to']
+                    self.assertTrue(0 <= x0 < x1 and 0 <= y0 < y1 and 0 <= x <= 256 - (x1 - x0) and 0 <= y, sid)
+                    continue
                 self.assertTrue(part.get('set') or 'scale' in part or 'add' in part, sid)
                 self.assertTrue(all(0 <= int(i) < 16 for i in list(part.get('entries', [])) + list(part.get('set', {}))), sid)
 
