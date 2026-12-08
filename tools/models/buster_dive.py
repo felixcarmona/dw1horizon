@@ -28,7 +28,40 @@ def native_dash():
     return native.anims.anims[native.anims.table[0x30]]
 
 
-def apply(data, spec, clip=None):
+@lru_cache(maxsize=None)
+def donor_dash(donor):
+    """The rig donor's own Buster Dive, unscaled, or None when it lacks one."""
+    import species
+
+    originals = species.originals()
+    if not 0 <= donor < len(originals.rec):
+        return None  # an imported donor: no native clip on the disc
+    moves = originals.rec[donor]['para'].get('moves') or []
+    path = originals.model_path(donor)
+    if BUSTER_DIVE not in moves or path is None:
+        return None
+    native = mmd.MMD.parse(Path(path).read_bytes(),
+                           originals.rec[donor]['para']['boneCount'])
+    return native.anims.anims[native.anims.table[0x2e + moves.index(BUSTER_DIVE)]]
+
+
+BUSTER_DIVE = 47
+# Native Buster Dive users advance at most 259 units in one frame (Giromon).
+# A longer step lands inside the target's body, the collision pass restores
+# the previous position, and the line test never reaches the target.
+MAX_STEP = 300
+
+
+def root_motion(animation, bones, slot=None):
+    poses, _ = mmd.simulate(animation, bones, slot=slot)
+    window = [p[0][8] for p in poses[22:34]]
+    travel = round(window[0] - min(window)) if window else 0
+    track = [p[0][8] for p in poses]
+    step = max((round(a - b) for a, b in zip(track, track[1:])), default=0)
+    return travel, step
+
+
+def apply(data, spec, clip=None, donor=None):
     """Return (final model, optional proof) after aliases and size overlays."""
     if 'Buster Dive' not in (spec.get('techniques') or []):
         return data, None
@@ -36,15 +69,21 @@ def apply(data, spec, clip=None):
     bones = len(spec['model']['skeleton'])
     model = mmd.MMD.parse(data, bones)
     animation = model.anims.anims[model.anims.table[slot]]
-    poses, _ = mmd.simulate(animation, bones, slot=slot)
-    window = [p[0][8] for p in poses[22:34]]
-    travel = round(window[0] - min(window)) if window else 0
-    if travel >= 500:
+    travel, step = root_motion(animation, bones, slot)
+    # A rig bound to a native donor scales its translations with the body;
+    # the donor's own unscaled dash keeps the clip's timing at native reach.
+    native, source, reach = None, None, 500
+    if donor is not None and (native := donor_dash(donor)) is not None:
+        source = donor
+        reach = min(reach, root_motion(native, len(native.pose) + 1)[0])
+    if travel >= reach and step <= MAX_STEP:
         return data, None
-    result = repair(data, bones, slot, native_dash(), clip=clip)
+    if native is None:
+        native, source = native_dash(), 31
+    result = repair(data, bones, slot, native, clip=clip)
     storage = motionstorage.audit(result, bones)
     proof = dict(species=spec['id'], slot=slot, applied=storage['fits'],
-                 original_active_travel=travel, native_species=31,
+                 original_active_travel=travel, original_max_step=step, native_species=source,
                  discarded_tail_bytes=sum(len(a.tail) for a in model.anims.anims),
                  bytes=[len(data), len(result)], storage=storage)
     if clip is not None:

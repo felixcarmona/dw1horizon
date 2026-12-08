@@ -985,7 +985,8 @@ is Mamemon's own with its translations scaled (idle 17 ticks, walk 15, condition
 techniques plays Mamemon's clip of its kind (Buster Dive, Counter and Dynamite Kick are Mamemon's own; the three moves it
 lacks borrow the nearest by role) and training slot 61 is Mamemon's training clip (hit tick 8, in the recipe's `partner`).
 The condition bubble and the effect points are moved onto Mamemon's bones by fitting each source piece to where it
-landed. `native_animation_donor` keeps Mamemon's own Buster Dive from being replaced.
+landed. The final Buster Dive pass gives it Mamemon's own dash at native length: the binding's 2.2 scale made each
+step longer than the target's body, so the collision pass cancelled it and the technique never hit.
 `PYTHONPATH=tools python3 -W ignore -m unittest tools.test_princemamemon_native` (after `edit.py get 270`).
 
 ChaosLord (289) wears native Machinedramon's (115, `CHDAT/MMD3/MUGE.MMD`) 32-bone skeleton at scale 1; its 29 bones
