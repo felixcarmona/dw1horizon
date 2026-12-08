@@ -161,6 +161,14 @@
    "to": "route",
    "why": "Its evolution list: Cannondramon."
   },
+  "136": {
+   "to": "ChaosGreymon",
+   "why": "The dark line of MetalGreymonVirus; BlackWarGreymon is off the chart."
+  },
+  "179": {
+   "to": "ChaosGreymon",
+   "why": "The dark line of MetalGreymonVirus; BlackWarGreymon is off the chart."
+  },
   "131": {
    "to": "route",
    "why": "The original disc route (Airdramon to Megadramon)."
@@ -617,9 +625,9 @@
   },
   {
    "from": 136,
-   "to": 404,
+   "to": 478,
    "off": null,
-   "source": "tree"
+   "source": "hand"
   },
   {
    "from": 137,
@@ -869,9 +877,9 @@
   },
   {
    "from": 179,
-   "to": 404,
+   "to": 478,
    "off": null,
-   "source": "tree"
+   "source": "hand"
   },
   {
    "from": 180,
