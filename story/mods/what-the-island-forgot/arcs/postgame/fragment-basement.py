@@ -1,0 +1,89 @@
+# The mansion basement station (screen 66): ChaosPiedmon's rematch pays Board Fragment3 once. The same rule as the
+# fortress (fragment-fortress.py): until the fragment is in the bag this handler plays the base's section 60 with the
+# fragment after a win and ends in the base's warp; then the base plays as before. A full bag gives nothing and says so.
+from dw import *
+from dw.names import *
+from dw.text import text
+from dw.base.mansion_basement import basement, chaospiedmon, analogman
+
+slot3 = entity(8)                 # slot 3: the script spawns Tsukaimon there
+
+t60 = text.s063.sec60
+
+
+@basement.section(60, when=not has(Item.BoardFragment3))
+def station():
+    wait(2000)
+    camera.to(-1455, 1463, speed=20)
+    tamer.play(15)
+    wait(1000)
+    tamer.say(t60.u0)
+    analogman.say(t60.u1)
+    tamer.say(t60.u2)
+    analogman.arrived()
+    analogman.leave()
+    wait(1000)
+    tamer.say(t60.u3)
+    chaospiedmon.play(28)
+    wait(2000)
+    wait(2000)
+    if fight(chaospiedmon, escape=False) == "won":
+        give(Item.BoardFragment3)
+        if engine.item_did_not_fit:
+            narrator.say("Your bag is full, so the fragment stays here. Win again with room in the bag.")
+        else:
+            narrator.say("Received the {item Item.BoardFragment3}.")
+    chaospiedmon.walk(-100, 800)
+    chaospiedmon.play(43)
+    wait(2000)
+    tamer.say(t60.u4)
+    tamer.face(chaospiedmon)
+    chaospiedmon.arrived()
+    tamer.arrived()
+    chaospiedmon.leave()
+    tamer.say(t60.u5)
+    load(Species.Tsukaimon)
+    spawn(Species.Tsukaimon, slot=3)
+    slot3.say(t60.u6)
+    slot3.face(tamer)
+    wait(1000)
+    slot3.say(t60.u7)
+    recruit(Species.Koromon)
+    back_dimension_portal.set(0)
+    days_since_passed_out.set(0)
+    recruit(Species.Yuramon)
+    slot3.walk_away(-40, -2800, looks=3)
+    slot3.leave()
+    glances.set(0)
+    tamer.play(16)
+    wait(2000)
+    tamer.say(t60.u8)
+    wait(1000)
+    back_to_the_city()
+
+
+def back_to_the_city():
+    # the base's warp: the File City layout the recruits have built
+    if not recruited(Species.Angemon) and not recruited(Species.Monzaemon) and engine.prosperity < 50:
+        if not recruited(Species.Birdramon):
+            if recruited(Species.Vegiemon):
+                warp(Screen.file_city_170, entry=0)
+            if recruited(Species.Palmon):
+                warp(Screen.file_city_169, entry=0)
+            warp(Screen.file_city_168, entry=0)
+        if recruited(Species.Vegiemon):
+            warp(Screen.file_city_173, entry=0)
+        if recruited(Species.Palmon):
+            warp(Screen.file_city_172, entry=0)
+        warp(Screen.file_city_171, entry=0)
+    if not recruited(Species.Birdramon):
+        if recruited(Species.Vegiemon):
+            warp(Screen.file_city_176, entry=0)
+        if recruited(Species.Palmon):
+            warp(Screen.file_city_175, entry=0)
+        warp(Screen.file_city_174, entry=0)
+    if recruited(Species.Vegiemon):
+        warp(Screen.file_city_179, entry=0)
+    if recruited(Species.Palmon):
+        warp(Screen.file_city_178, entry=0)
+    warp(Screen.file_city_177, entry=0)

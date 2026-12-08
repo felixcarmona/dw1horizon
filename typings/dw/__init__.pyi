@@ -1030,6 +1030,9 @@ class Item(IntEnum):
     """Item 126, 0 bits."""
     Metalbanana = 127
     """Item 127, 0 bits."""
+    BoardFragment1 = 128
+    BoardFragment2 = 129
+    BoardFragment3 = 130
 
 class Tech(IntEnum):
     """Techniques (docs/data/techs.csv)."""

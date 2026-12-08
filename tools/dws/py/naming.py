@@ -37,6 +37,18 @@ def camel(name):
     return s
 
 
+def new_items():
+    """{id: name} of the items past the disc's 128 (content/items/<id>-*.json): the disc's table has only 0..127."""
+    import json
+    out = {}
+    folder = os.path.join(ROOT, 'content', 'items')
+    for f in sorted(os.listdir(folder)) if os.path.isdir(folder) else ():
+        if f.endswith('.json') and f.split('-', 1)[0].isdigit() and int(f.split('-', 1)[0]) >= 128:
+            r = json.load(open(os.path.join(folder, f), encoding='utf-8'))
+            out[r['id']] = r['name']
+    return out
+
+
 def former_names():
     """{former name as a member (Rockmon): [species ids]}: the `_former_name` of content/species (renamed species)."""
     if 'former' in _CACHE: return _CACHE['former']
@@ -83,6 +95,8 @@ def enum_members(kind):
     pairs = sorted((i, camel(n)) for i, n in table.items() if n)
     if kind == 'species':                       # the imported species come after the game's (DWS resolves a name to the first)
         pairs += sorted((t, camel(r['name'])) for t, r in BE.EXTRA_SPECIES.items() if t not in table)
+    if kind == 'item':                          # the items past the disc's 128 (content/items, 128-board-fragment-1.json)
+        pairs += sorted((t, camel(n)) for t, n in new_items().items() if t not in table)
     out = unique(pairs, first=True)
     for i in list(out):
         if keyword.iskeyword(out[i]): out[i] += '_'
