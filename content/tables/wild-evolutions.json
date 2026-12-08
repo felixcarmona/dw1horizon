@@ -212,6 +212,10 @@
   "175": {
    "to": "route",
    "why": "The original disc route (Ninjamon to Mamemon)."
+  },
+  "277": {
+   "to": "Boltmon",
+   "why": "Its second Mega; the tree gives it no child of its own."
   }
  },
  "rows": [
@@ -1108,6 +1112,12 @@
    "to": 272,
    "off": 25,
    "source": "tree"
+  },
+  {
+   "from": 277,
+   "to": 288,
+   "off": null,
+   "source": "hand"
   },
   {
    "from": 278,

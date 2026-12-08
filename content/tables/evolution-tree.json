@@ -282,9 +282,10 @@
     },
     "MetalGarurumon": {"parents": ["WereGarurumon", "MetalMamemon", "MetalGreymonVaccine", "Mammothmon"], "reason": "Canon main line, then family and shared specialty.", "chain": true, "parent_reasons": {"MetalMamemon": "Armored weapon-bearing machines; battle and mech. Second Mega choice.", "MetalGreymonVaccine": "Weaponized cyborg beast family; battle and mech. Second Mega choice.", "Mammothmon": "Arctic armored beasts; ice and battle. Second Mega choice."}},
     "Imperialdramon": {
-      "parents": ["Paildramon", "AeroVeedramon"],
+      "parents": ["Paildramon", "AeroVeedramon", "Brachiomon"],
       "reason": "Canon main line, then family and shared specialty.",
-      "chain": true
+      "chain": true,
+      "parent_reasons": {"Brachiomon": "Second Mega choice: giant dinosaur to dragon; fire and battle."}
     },
     "Digmon": {"parents": ["Armadillomon", "ToyAgumon"], "reason": "Canon main line, then family and shared specialty."},
     "ExVeemon": {"parents": ["Veemon"], "reason": "Canon main line, then family and shared specialty."},
@@ -666,7 +667,7 @@
       "reason": "Canon main line, then family and shared specialty.",
       "chain": true
     },
-    "BlackWarGreymon": {"parents": ["MetalGreymonVirus", "SkullGreymon", "Triceramon", "Brachiomon"], "reason": "Canon main line, then family and shared specialty.", "chain": true, "parent_reasons": {"Triceramon": "Armored dinosaur family; battle. Second Mega choice.", "Brachiomon": "Second Mega choice: giant dinosaur family; fire and battle."}},
+    "BlackWarGreymon": {"parents": ["MetalGreymonVirus", "SkullGreymon", "Triceramon"], "reason": "Canon main line, then family and shared specialty.", "chain": true, "parent_reasons": {"Triceramon": "Armored dinosaur family; battle. Second Mega choice."}},
     "Cannondramon": {
       "parents": ["Assaultmon", "MetalTyrannomon", "Bulbmon", "Brachiomon"],
       "reason": "Canon main line, then family and shared specialty.",
@@ -1112,7 +1113,7 @@
     "122": {"from": [30, 474], "to": [76, 92, 299, 290]},
     "123": {"from": [91, 25], "to": [181, 60]},
     "124": {"from": [8, 281], "to": [297, 373]},
-    "126": {"from": [47, 189, 38], "to": [405, 404]},
+    "126": {"from": [47, 189, 38], "to": [405, 192]},
     "180": {"from": [476], "to": [194, 195, 201, 203, 324]},
     "181": {"from": [121, 280, 14, 123, 266], "to": []},
     "182": {"from": [5, 292, 253], "to": [329, 212]},
@@ -1124,7 +1125,7 @@
     "189": {"from": [185, 82], "to": [126, 214, 257]},
     "190": {"from": [234, 198, 85], "to": [215, 248, 255]},
     "191": {"from": [62, 27, 224, 267], "to": []},
-    "192": {"from": [199, 213], "to": []},
+    "192": {"from": [199, 213, 126], "to": []},
     "193": {"from": [185, 84], "to": [257, 259]},
     "194": {"from": [180], "to": [199, 213]},
     "195": {"from": [180, 433, 351], "to": [213, 197]},
@@ -1276,7 +1277,7 @@
     "401": {"from": [291, 279, 304], "to": []},
     "402": {"from": [], "to": []},
     "403": {"from": [314, 223], "to": []},
-    "404": {"from": [12, 26, 257, 126], "to": []},
+    "404": {"from": [12, 26, 257], "to": []},
     "405": {"from": [310, 260, 313, 126], "to": []},
     "406": {"from": [66, 229, 311], "to": []},
     "407": {"from": [246, 294], "to": []},
