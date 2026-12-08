@@ -43,6 +43,12 @@ class WildEvolve(unittest.TestCase):
         self.assertEqual(len(sources), len(set(sources)))
         self.assertLessEqual(set(sources), wild)
 
+    def test_no_target_is_off_chart(self):
+        for f, t, o, _ in self.rows:
+            for to in (t, o):
+                if to is not None:
+                    self.assertFalse(self.sp[to].get('off_chart'), (f, to))
+
     def test_off_column_is_an_original(self):
         for f, _, o, _ in self.rows:
             if o is not None:

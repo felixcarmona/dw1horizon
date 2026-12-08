@@ -117,7 +117,10 @@ def check(sp, kids, table):
         if c not in kids.get(p, []) and (p, c) not in off_routes:
             errors.append(f'{sp[p]["name"]} -> {sp[c]["name"]}: original disc route removed')
     for t, s in sp.items():
-        if 'partner' in s and s['level'] != 'none' and t not in accessible:
+        if s.get('off_chart'):   # keeps its raise data for saves that have it; no way to get it
+            if t in accessible or any(t in cs for cs in kids.values()) or any(c == t for _, c in rules):
+                errors.append(f'{s["name"]}: an off_chart species has an evolution route')
+        elif 'partner' in s and s['level'] != 'none' and t not in accessible:
             errors.append(f'{s["name"]}: no natural or documented special route')
     for name, entry in table['children'].items():
         s = sp[names[name]]

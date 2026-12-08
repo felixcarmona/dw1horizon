@@ -59,7 +59,8 @@ class Guide(unittest.TestCase):
 
     def test_is_the_chart(self):
         allsp = S.load_content()
-        members = {t for t, s in allsp.items() if t > 0 and 'partner' in s}
+        members = {t for t, s in allsp.items() if t > 0 and 'partner' in s and not s.get('off_chart')}
+        self.assertNotIn(402, members)  # NeoCrimson: an enemy only
         self.assertEqual(set(self.by), members)
         self.assertEqual(len(self.by), len(self.g['digimon']))
 
