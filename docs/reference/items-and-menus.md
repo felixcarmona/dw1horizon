@@ -262,7 +262,7 @@ happiness +2 (`item.c:2894`). Stat caps are 9999 HP/MP and 999 for the rest.
 | 121 | Rain Plant | 5 | FB | 1000 | +1000 MP (`handleFood` case `0x79`, no energy or weight) | recyclable |
 | 122 | Steak | 0 | F | 1000 | energy +72, +1000 HP, weight +5, 30 % chance of sickness (`0x7A`) | recyclable |
 | 123 | Frig Key | 5 | – | 100 | no handler; `itemColor 0xFF`: "Use" is never enabled | cannot be dropped |
-| 124 | Dolph Fin | 4 | F | 5000 | Dolphmon (238); Rookie required, NEW DIGIMON on | unused AS Decoder slot; group 3 once/save; existing blue item sprite; meritValue 0 |
+| 124 | Dolph Fin | 4 | F | 5000 | Dolphmon (238); Rookie required, NEW DIGIMON on | unused AS Decoder slot; group 3 once/save; our own fin icon (`content/item-icons/124.txt`); meritValue 0 |
 | 125 | Giga Hand | 4 | F | 0 | Gigadramon (64); accepted only at level 4 (`partner_impl.c:1426`) | no price; kit ×50 |
 | 126 | Noble Mane | 4 | F | 0 | Panjyamon (63); only at level 3 | kit ×50 |
 | 127 | Metalbanana | 4 | F | 0 | MetalEtemon (65); only at level 4 | kit ×80 |
