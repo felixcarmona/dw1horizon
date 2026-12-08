@@ -68,10 +68,10 @@ class HiAndromonNative(unittest.TestCase):
         self.assertEqual(sorted(o for o, _ in self.rig if o >= 0), list(range(len(self.model.tmd.objects))))
         source = self.record['model']['skeleton']
         self.assertEqual(sorted(map(int, self.recipe['map'])), list(range(1, len(source))))
-        # each side's shoulder armour rides its own side's shoulder pivot (4 right, 8 left); the wrist and the hand share
-        # Andromon's one hand bone, and so do the foot's heel and toes
+        # the shoulder armour rides the torso; the wrist and the hand share Andromon's one hand bone, and so do the
+        # foot's heel and toes
         m = self.recipe['map']
-        self.assertEqual((m['7'], m['13']), (4, 8))
+        self.assertEqual((m['2'], m['7'], m['8'], m['13']), (2, 2, 2, 2))
         self.assertEqual((m['5'], m['6'], m['11'], m['12']), (7, 7, 11, 11))
         self.assertEqual((m['20'], m['21'], m['24'], m['25']), (16, 16, 20, 20))
         self.assertEqual({m[k] for k in ('16', '1', '17')}, {3, 2, 12})
@@ -88,7 +88,6 @@ class HiAndromonNative(unittest.TestCase):
         own = self.frames(4)
         self.assertEqual(len(own) - 1, self.recipe['pace']['4']['ticks'])
         self.assertAlmostEqual(self.speed(own), self.recipe['pace']['4']['speed'], delta=.5)
-        self.assertIn(36, self.recipe['battle_originals']['slots'])     # the battle run is the source's own
         # at this scale the donor's own run would be faster than the range: its stride is kept over more ticks
         native = self.frames(4, self.native)
         self.assertGreater(self.speed(native)*self.recipe['scale'], 52)
@@ -138,20 +137,13 @@ class HiAndromonNative(unittest.TestCase):
         for row in patch['effect_origins']:
             self.assertTrue(0 <= row[4] < BONES, row)
 
-    def test_battle_originals(self):
-        # the source game's own battle clips, retargeted onto the donor rig (native_battle.py); one-shot clips keep the
-        # length of the donor's clip they replace (or the recipe's `ticks`), since technique effects are timed to it;
-        # a slot of `share` plays its leader's clip
-        made = self.proof['battle_originals']
-        spec = self.recipe['battle_originals']
-        self.assertEqual(sorted(int(s) for s in made), sorted(spec['slots'] + [int(s) for s in spec.get('share', {})]))
-        for slot, row in made.items():
-            if int(slot) not in (33, 34):
-                self.assertEqual(row['frames'], row['donor_frames'])
-            if str(slot) in spec.get('ticks', {}):
-                self.assertEqual(row['frames'], spec['ticks'][str(slot)])
-            if str(slot) in spec.get('share', {}):
-                self.assertEqual(row['shares'], spec['share'][str(slot)])
+    def test_battle_clips_are_the_donors(self):
+        self.assertNotIn('battle_originals', self.recipe)
+        for slot in (33, 34, 40, 42):
+            native, own = self.frames(slot, self.native), self.frames(slot)
+            self.assertEqual(len(own), len(native), slot)
+            for a, b in zip(own, native):
+                self.assertEqual([list(p[3:6]) for p in a[1:]], [list(p[3:6]) for p in b[1:]], slot)
 
     def test_the_buffer_holds(self):
         info = motionstorage.require(self.data, BONES)
