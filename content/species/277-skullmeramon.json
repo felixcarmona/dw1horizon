@@ -55,7 +55,7 @@
   },
   "evolution": {
     "from": [9, 250, 228, 89],
-    "to": [312, 402],
+    "to": [312, 288],
     "requirements": {
       "digimon": 9,
       "hp": -1,

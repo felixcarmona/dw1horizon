@@ -67,7 +67,7 @@
   },
   "88": {
    "to": "route",
-   "why": "Its evolution list: NeoCrimson."
+   "why": "Its evolution list: SkullMammothmon."
   },
   "89": {
    "to": "route",
@@ -212,6 +212,10 @@
   "175": {
    "to": "route",
    "why": "The original disc route (Ninjamon to Mamemon)."
+  },
+  "277": {
+   "to": "Boltmon",
+   "why": "Its second Mega; the tree gives it no child of its own."
   }
  },
  "rows": [
@@ -379,7 +383,7 @@
   },
   {
    "from": 88,
-   "to": 402,
+   "to": 268,
    "off": null,
    "source": "hand"
   },
@@ -1111,9 +1115,9 @@
   },
   {
    "from": 277,
-   "to": 402,
+   "to": 288,
    "off": null,
-   "source": "tree"
+   "source": "hand"
   },
   {
    "from": 278,

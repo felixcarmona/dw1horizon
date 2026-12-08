@@ -517,7 +517,7 @@ def stats_json(v):
 KEY_ORDER = ['id', 'name', '_source', 'level', 'vanilla', 'vanilla_as', 'off', 'attribute', 'specialties', 'fields', 'techniques', 'finisher', 'drop', 'effects_like', 'own_effect', 'model',
              'texture', 'voice', 'battle_music', 'reincarnation_stats', 'new_game_technique', 'boosted_technique', 'status_screen_position',
              'partner_voice', 'item_distance', 'training', 'condition_bubble', 'effect_origins', 'effect_origin_fallback', 'effect_origin_fallback_always', 'wild', 'sizing', 'size', 'needs_ram_mb',
-             'partner', 'care', 'evolution']
+             'off_chart', 'partner', 'care', 'evolution']
 REQUIRED = ['id', 'name', 'level', 'attribute', 'specialties', 'techniques', 'model', 'voice', 'battle_music']
 MODEL_KEYS = ['name', 'bones', 'file', 'partner_file', 'from', 'radius', 'height', 'skeleton', 'slot_aliases']
 
@@ -793,6 +793,9 @@ def validate(s):
         raise SystemExit(f'{p}: vanilla: true, for a species the original game raises (left out otherwise)')
     if 'vanilla_as' in s and (s.get('vanilla') or 'partner' not in s or not isinstance(s['vanilla_as'], int)):
         raise SystemExit(f'{p}: vanilla_as: the id of the vanilla species a new partner becomes (tools/vanilla_as.py)')
+    if 'off_chart' in s and (s['off_chart'] is not True or 'partner' not in s or t < NUM_ORIGINAL
+                             or (s.get('evolution') or {}).get('from') or (s.get('evolution') or {}).get('to')):
+        raise SystemExit(f'{p}: off_chart: true, for an imported partner with no evolution route (left out otherwise)')
     off = s.get('off')
     if off is not None:
         if (t >= NUM_ORIGINAL or not isinstance(off, dict) or set(off) - {'level', 'stats', 'evolution', 'techniques', 'finisher'}
@@ -1614,8 +1617,10 @@ def original_records(content=None, with_imports=True):
 
 def chart_tabs(allsp, species):
     """The species of each tab of the evolution chart (CHART_TABS): every partner species of the build, a level after
-    the other, each level in the order of its parents in the level before (a family together), then by id."""
-    members = {t: s for t, s in allsp.items() if t > 0 and 'partner' in s and (t < NUM_ORIGINAL or t in species)}
+    the other, each level in the order of its parents in the level before (a family together), then by id.
+    An "off_chart" species is left out: the player cannot raise it."""
+    members = {t: s for t, s in allsp.items() if t > 0 and 'partner' in s and not s.get('off_chart')
+               and (t < NUM_ORIGINAL or t in species)}
     parents = {t: set() for t in members}
     for t, s in members.items():
         e = s.get('evolution') or {}
@@ -1876,7 +1881,8 @@ def build(out=OUT, content=None, quiet=False, select=None):
                           f'({n} {other_key} targets): it is not linked (EVOLUTION_TARGET can still force it)'); continue
                 lst[lst.index(-1)] = t
                 links.append((o, t | flag))
-    partners = [t for t in range(count) if (t >= NUM_ORIGINAL or t in species) and recs[t] and recs[t]['flags'] & FLAG_PARTNER]
+    partners = [t for t in range(count) if (t >= NUM_ORIGINAL or t in species) and recs[t] and recs[t]['flags'] & FLAG_PARTNER
+                and not allsp[t].get('off_chart')]   # the list Horizon Master counts (and Cheats offers)
     if chart_ref:
         blobs[chart_blob] = chart_parents(blobs[chart_blob], chart, paths, extra, recs, partners)
     if len(partners) > MAX_PARTNERS: raise SystemExit(f'{len(partners)} partner species: at most {MAX_PARTNERS}')
@@ -2972,7 +2978,8 @@ def cmd_check(a):
               f'{r["modelSector"]}, texture at {r["texSector"]}, originalType {r["originalType"]}, '
               f'{"partner" if r["flags"] & FLAG_PARTNER else "NPC"}')
     partners, mega, links = read_index(d)
-    want_p = [t for t in range(count) if (t >= NUM_ORIGINAL or t in carried_orig) and recs[t]['flags'] & FLAG_PARTNER]
+    off = {t for t, s in load_content(a.content, shared=True).items() if s.get('off_chart')}
+    want_p = [t for t in range(count) if (t >= NUM_ORIGINAL or t in carried_orig) and recs[t]['flags'] & FLAG_PARTNER and t not in off]
     if partners != want_p: print('the partner list differs from the records'); bad += 1
     print(f'{len(partners)} partner species, first Mega {mega or "none"}, {len(links)} evolution links with the originals')
     print(f'{a.path}: {count} ids, records 0..179 ' +
