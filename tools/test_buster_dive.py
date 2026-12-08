@@ -94,6 +94,40 @@ class DashEdit(unittest.TestCase):
         self.assertEqual(result, again)
         self.assertIsNone(proof)
 
+    def test_scaled_dash_with_steps_longer_than_any_native_is_repaired(self):
+        # A rig bound at a large scale dashes far, but each step lands inside
+        # the target's body and the collision pass cancels it.
+        model = mmd.MMD()
+        model.nbones = 2
+        model.tmd = mmd.TMD()
+        model.anims = mmd.AnimSection()
+        poses = [[[4096, 4096, 4096, 0, 0, 0, 0, 0, -max(0, min(i - 22, 4)) * 400],
+                  [4096, 4096, 4096, 0, 0, 0, 0, -20, 0]] for i in range(45)]
+        model.anims.anims = [mmd.encode_anim(poses, 2, tol=0)]
+        model.anims.table = [0] * 64
+        _, donor = self.models(19)
+        spec = dict(id=270, techniques=['Megaton Punch', 'Buster Dive'],
+                    model=dict(skeleton=[[-1, -1], [0, 0]]))
+        with patch('tools.models.buster_dive.donor_dash', return_value=donor):
+            result, proof = apply(model.build(), spec, donor=13)
+        self.assertEqual(proof['original_max_step'], 400)
+        self.assertEqual(proof['native_species'], 13)
+        edited = mmd.MMD.parse(result, 2)
+        roots, _ = mmd.simulate(edited.anims.anims[edited.anims.table[47]], 2, slot=47)
+        self.assertEqual(max(a[0][8] - b[0][8] for a, b in zip(roots, roots[1:])), 100)
+        with patch('tools.models.buster_dive.donor_dash', return_value=donor):
+            self.assertIsNone(apply(result, spec, donor=13)[1])
+
+    def test_donor_without_buster_dive_falls_back_to_patamon(self):
+        data, donor = self.models(19)
+        spec = dict(id=430, techniques=['Megaton Punch', 'Buster Dive'],
+                    model=dict(skeleton=[[-1, -1], [0, 0]]))
+        with patch('tools.models.buster_dive.donor_dash', return_value=None), \
+             patch('tools.models.buster_dive.native_dash', return_value=donor):
+            _, proof = apply(data, spec, donor=47)
+        self.assertEqual(proof['native_species'], 31)
+        self.assertTrue(proof['applied'])
+
     def test_unreachable_tails_are_reclaimed_without_changing_live_programs(self):
         data, donor = self.models(19)
         model = mmd.MMD.parse(data, 2)

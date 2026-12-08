@@ -27,8 +27,8 @@ Native reference clips from the DW1 disc:
 
 The repair gives the affected Buster Dive slot Patamon’s native entity motion:
 about 820 units forward at the peak, settling at 700. The ordinary repair
-preserves every body-pose sample and animation event; the three compact
-exceptions below use reviewed body-pose selections. Short clips hold their last pose until
+preserves every body-pose sample and animation event; the compact
+exceptions below use selected body poses. Short clips hold their last pose until
 the dash finishes. Shared punches, finishers and field slots retain their
 original programs. Technique range, power, accuracy, MP cost, collision radii
 and effect origins keep their existing values.
@@ -65,6 +65,22 @@ configured recipe that exceeds either buffer stops the build. Runtime tests
 must leave a clear attack corridor: the tamer is a real physical obstacle and
 can block a native dash. The playtest's `--clear-path` moves the tamer aside
 without disabling map or entity collision.
+
+Rigs bound to a native donor (`native_animation_donor`) go through the same
+pass. The binding scales root translations with the body, which either flattens
+the dash (Magnamon, KingEtemon, Zanbamon and others ended with 0–114 units) or
+stretches it: PrinceMamemon's 2.2 scale made steps of 384 units per frame. No
+native user steps more than 259 units (Giromon); a longer step lands inside the
+target's body, the collision pass restores the previous position, and the line
+test never reaches the target. The pass therefore also repairs a clip whose
+largest root step exceeds 300 units. When the donor learns Buster Dive itself,
+its own unscaled dash replaces the root (Mamemon for PrinceMamemon, Leomon for
+Magnamon) and the clip is accepted when it already reaches as far as that
+native dash; otherwise Patamon's dash is used. Zanbamon (430) and Gallantmon
+(318) need compact clips to fit; their pose keys await a visual review. Two rigs keep their stationary attack:
+KingEtemon (303), whose repaired clip fits only by changing the
+mesh-stability split of its reviewed final mesh, and Assaultmon (310), which
+exceeds the resident buffer even with a compact clip.
 
 The table records the base-model audit before field scaling and measures forward travel from animation sample 23 through sample 34;
 runtime effect timing can differ by one tick from the animation counter.

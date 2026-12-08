@@ -350,12 +350,15 @@ def species_file(out, t, recs=None, names=None, generate=False):
         _, s = _resize(out, t, s, species_tools.species_model(s)[0], size)
     # Battle reach is applied after all field size passes: their global model
     # scaling would otherwise shorten the native dash again.
-    if 'Buster Dive' in (s.get('techniques') or []) and not e.get('native_animation_donor'):
+    # Rigs bound to a native donor are checked too: the binding scales the
+    # root with the body, which can stretch or flatten the dash.
+    if 'Buster Dive' in (s.get('techniques') or []):
         import species as species_tools
         from tools.models import buster_dive
         from pathlib import Path
         s['_path'] = os.path.join(ROOT, 'content/species', name)
-        model, proof = buster_dive.apply(species_tools.species_model(s)[0], s, clip=e.get('buster_dive_clip'))
+        model, proof = buster_dive.apply(species_tools.species_model(s)[0], s, clip=e.get('buster_dive_clip'),
+                                         donor=e.get('native_animation_donor'))
         if proof is not None:
             generated = Path(os.path.abspath(out) + '-models')
             generated.mkdir(parents=True, exist_ok=True)
