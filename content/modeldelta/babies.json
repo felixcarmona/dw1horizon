@@ -170,14 +170,14 @@
    "donor_texture_sha256": "b0ad57afaae2242db397e88cf1027cf04210038101977803985621d3bb322a87",
    "mmd": {
     "delta": "content/modeldelta/babies/481-Chicomon.MMD.mdelta",
-    "delta_sha256": "2d12c791c1f183bbc3d6cf5ed12d17ef633fca004c66203227dce709b70b0877",
-    "sha256": "e151a8cc3a6bbf44df92a37f8a3da0a9adeccddedf170f302f2c7a8171b2e268",
-    "size": 24664
+    "delta_sha256": "5533b8bd0bc728e9b0fd6fbf86f5b3508778c7b82c0e47217ef07f2081084d9d",
+    "sha256": "d3a5bbdfa98ceb534122250ec5ffe307b789c1eb39f7bfca847e998c7109f7c2",
+    "size": 26314
    },
    "tim": {
     "delta": "content/modeldelta/babies/481-Chicomon.TIM.mdelta",
-    "delta_sha256": "327812049de54d30e7ef65ecd53c2290f946d22b0c110cff5b0dcaf294e0b468",
-    "sha256": "4b8d4d7210e4f14a135c49b20950424f41c01df634381f41b58d968572e2bf4c",
+    "delta_sha256": "cb45e98dc80c9431716b7e9931a519c997f12479ed579f743365a23c54ea8c0f",
+    "sha256": "c7d21ae39898a475212a9eaf933d46dd5787fb8fd907b930e8fdc9cda753415c",
     "size": 18432
    }
   }
