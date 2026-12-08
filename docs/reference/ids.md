@@ -330,17 +330,22 @@ item. `NUM_ORIGINAL_ITEMS` (128) bounds what keeps the disc's layout:
 - **Shop stock** loops stop at 128 (trigger 0x180 + id), so items past 127 are never stocked.
 - **Item Keeper**: the deposit list only offers ids below 128 (`smth[0x54 + id]`), and the load-time keeper scrub
   keeps its 0x80 bound.
-- **Icons**: ids past 127 take a cell of the 128-cell sheet from `MOD_ITEM_ICON_CELL` and their palette row from
-  `ITEM_CLUT_DATA`. There is no free 16×16 cell in `SYSTEM_W` that is blank in every language, so a new picture
-  needs new texture room (another texture page, or a cell nothing references).
+- **Icons**: the 128-cell sheet (320,0) is full, so ids past 127 have a page of their own: four 16×16 cells in a
+  row at VRAM 240..255 × 488..503, the corner of the CLUT strip that nothing claims (map palettes stop at row 487,
+  the item palettes at x 239; tournament and VS portraits use x 288..319). `tools/item_icon_art.py` appends it to
+  `ETCTIM.BIN` as one more pixel-only 4 bpp TIM, drawn from `content/item-icons/<id>.txt`, so
+  `loadStackedTIMFile` uploads it with the sheet wherever the sheet goes (boot, title, VS). `setItemTexture` sets
+  texture page (192,256), u = 192 + 16·(id − 128), v = 232; the palette row is still `ITEM_CLUT_DATA`. The page
+  costs no RAM; `ETCTIM.BIN` grows 532 bytes (125,632 to 126,164), still the 62 sectors the title reads it into.
+  A fifth new icon needs other room (rows 504..511 are only 8 high); the C asserts at most four new items.
 - **Save**: the v2 save keeps i16 ids; an id past 127 in the inventory makes the save refuse the original executable
   (`needsNewExecutable`).
 
 The ceiling is `ITEM_ID_LIMIT` (255): ids live in u8 carriers (script bytes, pstats, `DigimonPara.dropItem`, the
-`ITEM_MENU` buffers) with 0xFF meaning none, so 0..254 are free. Each new item costs about 67 resident bytes (32
-`ITEM_PARA`, 4 + 4 name and description pointers, 1 CLUT byte, 4 function pointer, 1 icon cell, the strings in each
+`ITEM_MENU` buffers) with 0xFF meaning none, so 0..254 are free. Each new item costs about 66 resident bytes (32
+`ITEM_PARA`, 4 + 4 name and description pointers, 1 CLUT byte, 4 function pointer, the strings in each
 language bank), so the 124 ids still free cost about 8 KB in all; raising `NUM_ITEMS` costs only what is used. The
-first three items and the code for them took 264 bytes of `main_BSS_END` (full-language build).
+first three items, their icon page and the code for them took 272 bytes of `main_BSS_END` (full-language build).
 Items past 127 that must be sold or stored need a new saved bitset (shop stock) and counts (Item Keeper).
 
 `Item.flags` (the original `unk`, 0 in every row) holds `ITEM_FLAG_KEPT`: such an item is excluded from a lost

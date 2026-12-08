@@ -912,7 +912,7 @@ arena model (26 KB) sits in the heap next to the opponent, and `STD_REL` is 181 
 | x | y | Use |
 |---|---|---|
 | 0–319 | 0–479 | two 320×240 frame buffers |
-| 0–319 | 480–511 | CLUTs (map, items, models, font, effects) |
+| 0–319 | 480–511 | CLUTs (map, items, models, font, effects); at 240–255 × 488–503 the icons of items past 127 |
 | 320–383 | 0–511 | item icons, `SYSTEM_W`, tamer and partner textures |
 | 384–767 | 0–255 | map sprites and objects (TIMs inside the `.MAP`; 64 to 384 wide depending on the map) |
 | 384–575 | 256–511 | 5 NPC/wild Digimon texture slots (64×128 each), `SBOY.TIM` at 512 |

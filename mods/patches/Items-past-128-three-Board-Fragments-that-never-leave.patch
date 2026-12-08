@@ -1,7 +1,8 @@
-From f4cf1c8eab3ad6ecc06ac0ea6c0fe7d2e6e2a09b Mon Sep 17 00:00:00 2001
+From 8482fa6d3e6a90f5ffda1cfa802d228a62eb6409 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Tue, 8 Dec 2026 12:30:05 +0000
-Subject: [PATCH] Items past 128: three Mystery pieces that never leave the bag
+Subject: [PATCH] Items past 128: three Board Fragments that never leave the
+ bag
 
 ---
  include/dw/ids.h         |  4 +++-
@@ -9,13 +10,13 @@ Subject: [PATCH] Items past 128: three Mystery pieces that never leave the bag
  src/main/item.c          | 32 ++++++++++++++++++++++++++++++++
  src/main/main_menu.c     |  2 +-
  src/main/script_common.c |  8 ++++----
- src/main/utils2.c        | 10 ++++++++--
+ src/main/utils2.c        | 21 ++++++++++++++++++---
  src/shop/script_menu.c   |  4 +++-
  text/main/item.yaml      | 27 +++++++++++++++++++++++++++
- 8 files changed, 83 insertions(+), 10 deletions(-)
+ 8 files changed, 93 insertions(+), 11 deletions(-)
 
 diff --git a/include/dw/ids.h b/include/dw/ids.h
-index 00fcc59..1ee270c 100644
+index 00fcc59b..1ee270c2 100644
 --- a/include/dw/ids.h
 +++ b/include/dw/ids.h
 @@ -161,7 +161,9 @@ typedef uint16_t CardId;
@@ -30,7 +31,7 @@ index 00fcc59..1ee270c 100644
  /* Techniques */
  #define NUM_MOVES		162	/* MOVE_DATA rows; row 121 is the flattened Digimon's projectile, 122.. the new rows */
 diff --git a/include/dw/item.h b/include/dw/item.h
-index ae57fbe..3a77c5f 100644
+index ae57fbe9..3a77c5f2 100644
 --- a/include/dw/item.h
 +++ b/include/dw/item.h
 @@ -18,9 +18,13 @@ typedef struct
@@ -49,7 +50,7 @@ index ae57fbe..3a77c5f 100644
  	SVECTOR spriteLocation;
  	int32_t type;
 diff --git a/src/main/item.c b/src/main/item.c
-index d1d9cbd..c12b01e 100644
+index d1d9cbd6..cd8e5dc2 100644
 --- a/src/main/item.c
 +++ b/src/main/item.c
 @@ -1905,6 +1905,32 @@ Item ITEM_PARA[NUM_ITEMS] = {
@@ -57,7 +58,7 @@ index d1d9cbd..c12b01e 100644
  		0x01,
  		0x0000,
 +	},	{
-+		ITEM_PARA_NAME(MYSTERY_FRAGMENT_1)
++		ITEM_PARA_NAME(BOARD_FRAGMENT_1)
 +		0x00000000,
 +		0x0000,
 +		0x0005,
@@ -66,7 +67,7 @@ index d1d9cbd..c12b01e 100644
 +		ITEM_FLAG_KEPT,
 +	},
 +	{
-+		ITEM_PARA_NAME(MYSTERY_FRAGMENT_2)
++		ITEM_PARA_NAME(BOARD_FRAGMENT_2)
 +		0x00000000,
 +		0x0000,
 +		0x0005,
@@ -75,7 +76,7 @@ index d1d9cbd..c12b01e 100644
 +		ITEM_FLAG_KEPT,
 +	},
 +	{
-+		ITEM_PARA_NAME(MYSTERY_FRAGMENT_3)
++		ITEM_PARA_NAME(BOARD_FRAGMENT_3)
 +		0x00000000,
 +		0x0000,
 +		0x0005,
@@ -98,7 +99,7 @@ index d1d9cbd..c12b01e 100644
  	(ItemFunction)handleEvoItems,
  	(ItemFunction)handleEvoItems,
  	(ItemFunction)handleEvoItems,
-+	/* MOD: the three Mystery fragments: quest items, never used */
++	/* MOD: the three Board Fragments: quest items, never used */
 +	NULL,
 +	NULL,
 +	NULL,
@@ -106,7 +107,7 @@ index d1d9cbd..c12b01e 100644
  // clang-format on
  
 diff --git a/src/main/main_menu.c b/src/main/main_menu.c
-index b91b747..e1aeeb4 100644
+index b91b747a..e1aeeb40 100644
 --- a/src/main/main_menu.c
 +++ b/src/main/main_menu.c
 @@ -4731,7 +4731,7 @@ static int32_t needsNewExecutable(int32_t partnerType, int32_t currentScreen, in
@@ -119,7 +120,7 @@ index b91b747..e1aeeb4 100644
  		}
  	}
 diff --git a/src/main/script_common.c b/src/main/script_common.c
-index 1c92f73..178fb30 100644
+index 1c92f73f..178fb30b 100644
 --- a/src/main/script_common.c
 +++ b/src/main/script_common.c
 @@ -691,7 +691,7 @@ int32_t shopFillBuyItemList()
@@ -159,35 +160,45 @@ index 1c92f73..178fb30 100644
  				found = 1;
  				break;
 diff --git a/src/main/utils2.c b/src/main/utils2.c
-index 71741c3..a901cf1 100644
+index 71741c3b..bff10a83 100644
 --- a/src/main/utils2.c
 +++ b/src/main/utils2.c
-@@ -323,15 +323,21 @@ void renderItemSprite(ItemId type, int16_t x, int16_t y, int32_t layer) /* MOD:
+@@ -323,15 +323,30 @@ void renderItemSprite(ItemId type, int16_t x, int16_t y, int32_t layer) /* MOD:
  	GsSetWorkBase((PACKET *)prim);
  }
  
-+/* MOD: the icon cell (0..127 of the sheet's 16x8 grid) of each item past the disc's 128; the sheet has no free cell,
-+ * so a new item shows an original cell in its own ITEM_CLUT_DATA palette row */
-+uint8_t MOD_ITEM_ICON_CELL[NUM_ITEMS - NUM_ORIGINAL_ITEMS] = { 23, 23, 23 };
+-void setItemTexture(POLY_FT4 *prim, ItemId type) /* MOD: was u8; the icon grid still has 128 cells */
++/* MOD: the 128-cell sheet (320,0) has no free cell, so items past the disc's 128 have a page of their own: one more
++ * 4 bpp TIM at the end of ETCTIM.BIN (tools/item_icon_art.py) puts their icons in the free corner of the CLUT strip,
++ * VRAM 240..255 x 488..503, four 16x16 cells in a row; loadStackedTIMFile uploads it with the sheet. Same palette
++ * rows (ITEM_CLUT_DATA). Callers set the sheet's tpage first; it is replaced here for those items (fishing's bait
++ * sprites draw the sheet on their own, but bait is never a new item). */
++#define MOD_ITEM_ICONS_X	240
++#define MOD_ITEM_ICONS_Y	488
++_Static_assert(NUM_ITEMS - NUM_ORIGINAL_ITEMS <= 4, "the page of new item icons holds four cells");
 +
- void setItemTexture(POLY_FT4 *prim, ItemId type) /* MOD: was u8; the icon grid still has 128 cells */
++void setItemTexture(POLY_FT4 *prim, ItemId type) /* MOD: was u8 */
  {
  	uint8_t u;
  	uint8_t v;
  	uint8_t w;
  	uint8_t h;
-+	int32_t cell;
  
 -	u = (type % 16) * 16;
 -	v = (type / 16) * 16;
-+	cell = (type >= NUM_ORIGINAL_ITEMS) ? MOD_ITEM_ICON_CELL[type - NUM_ORIGINAL_ITEMS] : type;
-+	u = (cell % 16) * 16;
-+	v = (cell / 16) * 16;
++	if (type >= NUM_ORIGINAL_ITEMS) {
++		prim->tpage = getTPage(0, 0, MOD_ITEM_ICONS_X & ~63, MOD_ITEM_ICONS_Y & ~255);
++		u = (MOD_ITEM_ICONS_X & 63) * 4 + (type - NUM_ORIGINAL_ITEMS) * 16;
++		v = MOD_ITEM_ICONS_Y & 255;
++	} else {
++		u = (type % 16) * 16;
++		v = (type / 16) * 16;
++	}
  	if (u == 0xf0) {
  		w = 15;
  	} else {
 diff --git a/src/shop/script_menu.c b/src/shop/script_menu.c
-index c933c95..bd328f2 100644
+index c933c958..bd328f2a 100644
 --- a/src/shop/script_menu.c
 +++ b/src/shop/script_menu.c
 @@ -1777,7 +1777,9 @@ next:;
@@ -202,22 +213,22 @@ index c933c95..bd328f2 100644
  			} else {
  				*out++ = c;
 diff --git a/text/main/item.yaml b/text/main/item.yaml
-index 1633fb0..c665737 100644
+index 1633fb0f..633a9f1e 100644
 --- a/text/main/item.yaml
 +++ b/text/main/item.yaml
 @@ -926,6 +926,15 @@ ITEM_NAMES:
        ja: メタルバナナ
        en_us: Metalbanana
        en_eu: Metal Banana
-+    - name: MYSTERY_FRAGMENT_1
-+      ja: なぞのかけら１
-+      en_us: Mystery piece 1
-+    - name: MYSTERY_FRAGMENT_2
-+      ja: なぞのかけら２
-+      en_us: Mystery piece 2
-+    - name: MYSTERY_FRAGMENT_3
-+      ja: なぞのかけら３
-+      en_us: Mystery piece 3
++    - name: BOARD_FRAGMENT_1
++      ja: きばんのかけら１
++      en_us: Board Fragment1
++    - name: BOARD_FRAGMENT_2
++      ja: きばんのかけら２
++      en_us: Board Fragment2
++    - name: BOARD_FRAGMENT_3
++      ja: きばんのかけら３
++      en_us: Board Fragment3
  
  ITEM_DESCS:
    storage: {eu: literal}
@@ -225,23 +236,23 @@ index 1633fb0..c665737 100644
        en_eu:
          - Digivolve to MetalEtemon!
          - NULL
-+    - name: STR_ITEM_DESC_MYSTERY_FRAGMENT_1
-+      ja: なぞのマザーボードのこわれたかけら。
-+      en_us: Piece of a mystery motherboard.
++    - name: STR_ITEM_DESC_BOARD_FRAGMENT_1
++      ja: なぞのきばんのかけら。
++      en_us: Piece of a mysterious board.
 +      en_eu:
-+        - Piece of a mystery motherboard.
++        - Piece of a mysterious board.
 +        - NULL
-+    - name: STR_ITEM_DESC_MYSTERY_FRAGMENT_2
-+      ja: なぞのマザーボードのこわれたかけら。
-+      en_us: Piece of a mystery motherboard.
++    - name: STR_ITEM_DESC_BOARD_FRAGMENT_2
++      ja: なぞのきばんのかけら。
++      en_us: Piece of a mysterious board.
 +      en_eu:
-+        - Piece of a mystery motherboard.
++        - Piece of a mysterious board.
 +        - NULL
-+    - name: STR_ITEM_DESC_MYSTERY_FRAGMENT_3
-+      ja: なぞのマザーボードのこわれたかけら。
-+      en_us: Piece of a mystery motherboard.
++    - name: STR_ITEM_DESC_BOARD_FRAGMENT_3
++      ja: なぞのきばんのかけら。
++      en_us: Piece of a mysterious board.
 +      en_eu:
-+        - Piece of a mystery motherboard.
++        - Piece of a mysterious board.
 +        - NULL
 -- 
 2.55.0
