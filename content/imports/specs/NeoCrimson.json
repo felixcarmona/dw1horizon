@@ -77,7 +77,11 @@
   "prims": 600,
   "kappa": 3.0,
   "kmove": 3.0,
-  "quad_angle": 40.0
+  "quad_angle": 40.0,
+  "keep_bones": [
+   13,
+   14
+  ]
  },
  "scale": 0.166152,
  "hub_roots": true,
