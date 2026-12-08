@@ -36,6 +36,8 @@ class Factory(unittest.TestCase):
                    say=dummy, sound=dummy, wait=dummy, anim=dummy,
                    clock=SimpleNamespace(hour=10, minute=0), recruited=lambda _: False,
                    Species=dummy, trigger=lambda _: False)
+        env['rookie_hint'] = handler('story/mods/what-the-island-forgot/arcs/factory/sewer-numemon.py',
+                                     'rookie_hint', env)
         healthy = handler('story/mods/what-the-island-forgot/arcs/factory/sewer-numemon.py', 'feeling_fine', env)
         guard = handler('story/base/zones/factorial-town/s149-155/script.py', 'talk', env, 'guardromon6.')
         andromon = handler('story/base/zones/factorial-town/s151-157/script.py', 'talk', env)

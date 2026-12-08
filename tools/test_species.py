@@ -111,7 +111,7 @@ CASES = [
     ('effects like a species without effect rows', '180-veemon.json', setp(['effects_like'], 200), 'effects_like = 200'),
     ('effects like a species that borrows itself', '180-veemon.json', setp(['effects_like'], 124), 'borrows its effects itself'),
     ('evolving from a species that does not exist', '180-veemon.json', setp(['evolution', 'from'], [999]), 'evolution.from = 999: no such species'),
-    ('a voice chunk that does not exist', '180-veemon.json', setp(['voice'], 90), 'voice = 90'),
+    ('a voice chunk that does not exist', '180-veemon.json', setp(['voice'], 999), 'voice = 999'),
     ('battle music that does not exist', '180-veemon.json', setp(['battle_music'], 'boss-battle'), 'battle_music "boss-battle"'),
     ('an effect origin on a bone it does not have', '180-veemon.json', setp(['effect_origins'], [[3, 0, 0, 0, 40, 0, 0, 0]]), 'bone 40'),
     ('a skeleton bone whose parent does not exist', '180-veemon.json', lambda s: s['model']['skeleton'].__setitem__(5, [4, 99]), 'its parent must be another bone'),

@@ -60,7 +60,7 @@ class ReleaseSelection(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             names = [RETIRED_LIST,
-                     'content/imports/releases/dw3-jp.json', 'tools/languages.py',
+                     'content/imports/releases/dw3-jp.json', 'tools/languages.py', 'tools/chinese.py',
                      'tools/discs.py', 'tools/dw3release.py']
             for name in names:
                 path = root / name
