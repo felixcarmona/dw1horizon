@@ -209,8 +209,10 @@ and so do their techniques' `special` fields. Our species are JSON in `content/s
 0x1A  i16  sortingValue   category: 0 recovery, 1 status, 2 food, 3 disk, 4 chip/evolution, 5 tool/key
 0x1C  u8   itemColor      where it can be used: 0 field, 1 battle, 2 both, 0xFF never
 0x1D  u8   droppable      1 = can be sold and dropped
-0x1E  u16  unk
+0x1E  u16  flags          0 in every original row; the mod's ITEM_FLAG_KEPT (1) = never lost or stored
 ```
+
+The mod's table has `NUM_ITEMS` rows (131; [ids.md](ids.md#items)).
 
 Order: 0–14 recovery and status, 15–21 disks, 22 Auto Pilot, 23–31 chips, 32–37 tools, 38–70 food, 71–114
 evolution items, 115–124 key items and odd ones, 125–127 the three unused evolution items (Giga Hand, Noble Mane,

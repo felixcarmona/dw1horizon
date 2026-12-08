@@ -53,7 +53,8 @@ The constants of `ids.h` as the series leaves them:
 | `NUM_ORIGINAL_SCREENS` | 255 | screens with a resident `MAP_ENTRIES` row and MAPHEAD section; what a v1 save byte can name |
 | `NUM_SCREENS` | 1024 | screen id capacity (overridable at build time) |
 | `SCREEN_LEGACY_NONE` | 0xCC | boot value of the current screen (see Screens) |
-| `NUM_ITEMS` | 128 | `ITEM_PARA`, `ITEM_FUNCTIONS`, the 16×8 icon grid |
+| `NUM_ITEMS` | 131 | `ITEM_PARA`, `ITEM_FUNCTIONS`, `ITEM_CLUT_DATA` ([Items past 128](#items-past-128)) |
+| `NUM_ORIGINAL_ITEMS` | 128 | the 16×8 icon grid, shop stock triggers, Item Keeper counts |
 | `NUM_MOVES` | 122 | `MOVE_DATA` rows (row 121 is the flattened Digimon's projectile) |
 | `NUM_MOVE_NAMES` | 121 | `MOVE_NAMES`; `drawMoveName` checks this bound |
 | `NUM_LEARNABLE_MOVES` | 58 | `MOVE_LEARN_CHANCES`, the technique grid |
@@ -321,8 +322,39 @@ The recipe (screen JSON, `tools/screens.py`, file names) is in [../mods/maps.md]
   the full ids go to the save extension.
 - `FISH_renderBaitMenu` read the amounts one array past `types`; it reads `amounts` directly.
 
-Still bounded by `NUM_ITEMS` (128): the item tables, the shop, Item Keeper and recycle lists (u8 `ITEM_MENU` buffers),
-p254 (the chosen item's low byte; w62 holds the wide value), the shop-stock trigger range and the 128-cell icon grid.
+### Items past 128
+
+`NUM_ITEMS` is 131: `ITEM_PARA`, `ITEM_DESCS`, `ITEM_NAMES`, `ITEM_CLUT_DATA` and `ITEM_FUNCTIONS` have one row per
+item. `NUM_ORIGINAL_ITEMS` (128) bounds what keeps the disc's layout:
+
+- **Shop stock** loops stop at 128 (trigger 0x180 + id), so items past 127 are never stocked.
+- **Item Keeper**: the deposit list only offers ids below 128 (`smth[0x54 + id]`), and the load-time keeper scrub
+  keeps its 0x80 bound.
+- **Icons**: the 128-cell sheet (320,0) is full, so ids past 127 have a page of their own: four 16×16 cells in a
+  row at VRAM 240..255 × 488..503, the corner of the CLUT strip that nothing claims (map palettes stop at row 487,
+  the item palettes at x 239; tournament and VS portraits use x 288..319). `tools/item_icon_art.py` appends it to
+  `ETCTIM.BIN` as one more pixel-only 4 bpp TIM, drawn from `content/item-icons/<id>.txt`, so
+  `loadStackedTIMFile` uploads it with the sheet wherever the sheet goes (boot, title, VS). `setItemTexture` sets
+  texture page (192,256), u = 192 + 16·(id − 128), v = 232; the palette row is still `ITEM_CLUT_DATA`. The page
+  costs no RAM; `ETCTIM.BIN` grows 532 bytes (125,632 to 126,164), still the 62 sectors the title reads it into.
+  A fifth new icon needs other room (rows 504..511 are only 8 high); the C asserts at most four new items.
+- **Save**: the v2 save keeps i16 ids; an id past 127 in the inventory makes the save refuse the original executable
+  (`needsNewExecutable`).
+
+The ceiling is `ITEM_ID_LIMIT` (255): ids live in u8 carriers (script bytes, pstats, `DigimonPara.dropItem`, the
+`ITEM_MENU` buffers) with 0xFF meaning none, so 0..254 are free. Each new item costs about 66 resident bytes (32
+`ITEM_PARA`, 4 + 4 name and description pointers, 1 CLUT byte, 4 function pointer, the strings in each
+language bank), so the 124 ids still free cost about 8 KB in all; raising `NUM_ITEMS` costs only what is used. The
+first three items, their icon page and the code for them took 272 bytes of `main_BSS_END` (full-language build).
+Items past 127 that must be sold or stored need a new saved bitset (shop stock) and counts (Item Keeper).
+
+`Item.flags` (the original `unk`, 0 in every row) holds `ITEM_FLAG_KEPT`: such an item is excluded from a lost
+scripted battle's item losses (`handleItemLoss`) and from the Item Keeper deposit list. Together with `droppable 0`
+(no drop, no sale, no event that takes a chosen item) and `itemColor 0xFF` (no Use, no feeding) it keeps a quest item
+in the bag.
+
+Still bounded by 128: the recycle lists, Mojyamon's trades (`item & 0x7f`), p254 (the chosen item's low byte; w62
+holds the wide value), the merit shop (loops below 0x80) and the 128-cell icon grid.
 
 ## Techniques
 

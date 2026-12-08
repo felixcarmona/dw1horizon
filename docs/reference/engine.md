@@ -197,7 +197,7 @@ w×4 pixels wide, an 8 bpp one w×2). Data from the TIM headers and from the cod
 | 832 | 384 | 64 | 128 | `SPOT256.TIM` (= #7, 8 bpp): round shadow, CLUT (0,487) | `drop_shadow.c:60-62` |
 | 896 | 384 / 448 | 64 | 64 | `BI_IN.TIM` (= #0, CLUT (256,480)); `FI_INFO.TIM` (= #4): clock/HUD, CLUT (256,496..502) | `clock.c:215-275`, `fade.c:152-155` |
 | 960 | 384 / 448 | 64 | 64 | `FEEL_EF.TIM` (= #3): status icons, butterfly at (960,432), CLUT (272,480); `BTLCOMND.TIM` (= #1): combat commands, CLUT (272,496) | `butterfly.c:28-47` |
-| 0–320 | 480–511 | | | CLUTs: (0,480) active map; (0,481..) map; (i·16,486) 4 bpp map objects; (0,487) shadow; (0..304,488..511) `ETCTIM`, models, font, effects | `map.c:5920-5937` |
+| 0–320 | 480–511 | | | CLUTs: (0,480) active map; (0,481..) map; (i·16,486) 4 bpp map objects; (0,487) shadow; (0..304,488..511) `ETCTIM`, models, font, effects, except (240..255,488..503): the icons of items past 127 (4 bpp, `ETCTIM` last entry, ids.md "Items past 128") | `map.c:5920-5937` |
 | 0 | 32 / 272 | 480 | 176 | video frames (24 bpp, width·3/2) | `mov.c:204`, `182` |
 
 **Fades** (`fade.c`): `fadeToBlack(n)` (`73-85`) creates object 4005 with

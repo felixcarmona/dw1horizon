@@ -176,15 +176,16 @@ def authored_recipe(obj, data, tool_root=None, words=()):
 
 
 def item_recipe(obj, data, sources):
-    if obj['section'] != '.data.ITEM_PARA' or obj['length'] != 128 * 32:
+    if obj['section'] != '.data.ITEM_PARA' or obj['length'] % 32 or obj['length'] < 128 * 32:
         return None
+    rows = obj['length'] // 32      # NUM_ITEMS: the disc's 128 and the new rows
     root = str(Path(__file__).resolve().parents[2])
     language = None
     for lang in ('en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id', 'zh-hant'):
         bank = fontcopy.authored_bank(root, lang)
         if all(f'main.ITEM_NAMES.{i}' in bank['text'] and
                fontcopy.encode_bank(bank['text'][f'main.ITEM_NAMES.{i}'], bank).ljust(20, b'\0') == data[i*32:i*32+20]
-               for i in range(128)):
+               for i in range(rows)):
             language = lang
             break
     if language is None:

@@ -1,0 +1,18 @@
+# Board fragment 3 of 3: a broken piece of a motherboard (the three pieces fit together side by side).
+# Each character is a palette index (hex) of the item's own palette row (11); '.' is transparent.
+................
+3333333333b.....
+53333444666b....
+553444446f643b..
+33444444666444b.
+5eeeeee46f644a1b
+553444446664111b
+b34444446f61111b
+34444a446661111b
+553444446f61111b
+534444416661a11b
+eeeee44466611b5b
+553411111111b55b
+55555555555555bb
+bb55555555555b..
+..bbbbbbbbbbb...
