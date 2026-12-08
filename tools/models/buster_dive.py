@@ -61,8 +61,16 @@ def root_motion(animation, bones, slot=None):
     return travel, step
 
 
-def apply(data, spec, clip=None, donor=None):
-    """Return (final model, optional proof) after aliases and size overlays."""
+def apply(data, spec, clip=None, donor=None, late=False):
+    """Return (final model, optional proof) after aliases and size overlays.
+
+    late: the species' reviewed mesh would change if the dash took resident
+    room before the mesh passes, so this call comes after them. The repaired
+    model is returned even when it does not fit yet: the caller runs the
+    storage pass (fit_storage or partner_headroom) and then requires a fit,
+    so a model that cannot fit stops the build instead of keeping the
+    stationary attack.
+    """
     if 'Buster Dive' not in (spec.get('techniques') or []):
         return data, None
     slot = 0x2e + spec['techniques'].index('Buster Dive')
@@ -86,6 +94,9 @@ def apply(data, spec, clip=None, donor=None):
                  original_active_travel=travel, original_max_step=step, native_species=source,
                  discarded_tail_bytes=sum(len(a.tail) for a in model.anims.anims),
                  bytes=[len(data), len(result)], storage=storage)
+    if late:
+        proof.update(applied=True, late=True)
+        return result, proof
     if clip is not None:
         proof['authored_clip'] = clip
         if not storage['fits']:
@@ -94,6 +105,28 @@ def apply(data, spec, clip=None, donor=None):
     # the failed candidate's size so a separately authored, smaller clip can
     # be reviewed later; do not alter unrelated animations to make room.
     return (result if storage['fits'] else data), proof
+
+
+# The largest fitting error partner_headroom accepts (species 115): 5/4096 of
+# a turn is 0.44 degrees, and 5 units of translation.
+MAX_REFIT_TOLERANCE = 5
+
+
+def fit_storage(data, bones, maximum=MAX_REFIT_TOLERANCE):
+    """Re-encode the resident clips at the smallest tolerance that fits.
+
+    Each clip is re-fitted from its decoded ticks and kept only when every
+    channel stays within the tolerance of the original, with the same loop and
+    events (battle_restore.compact). The mesh and the cold clips are untouched.
+    """
+    from tools.models import battle_restore
+
+    for tolerance in range(maximum + 1):
+        output, clips = (data, {}) if not tolerance else battle_restore.compact(data, bones, tolerance)
+        storage = motionstorage.audit(output, bones)
+        if storage['fits']:
+            return output, dict(tolerance=tolerance, resident_bytes=storage['resident_bytes'], clips=clips)
+    raise ValueError(f'Buster Dive dash does not fit the resident buffer within tolerance {maximum}')
 
 
 def repair(data, bones, slot, native, clip=None):

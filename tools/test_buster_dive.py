@@ -8,7 +8,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mmd
 from copy import deepcopy
-from tools.models.buster_dive import apply, repair
+from tools.models.buster_dive import apply, fit_storage, repair
 
 
 class DashEdit(unittest.TestCase):
@@ -158,6 +158,31 @@ class DashEdit(unittest.TestCase):
         self.assertEqual(result, data)
         self.assertFalse(proof['applied'])
         self.assertEqual(proof['storage']['resident_bytes'], 103000)
+
+    def test_late_repair_returns_the_dash_for_the_storage_pass(self):
+        # After the mesh passes the dash is kept even before it fits: the
+        # storage pass makes room, and the build then requires a fit.
+        data, donor = self.models(19)
+        spec = dict(id=310, techniques=['Megaton Punch', 'Buster Dive'],
+                    model=dict(skeleton=[[-1, -1], [0, 0]]))
+        with patch('tools.models.buster_dive.native_dash', return_value=donor), \
+             patch('tools.models.buster_dive.motionstorage.audit', return_value=dict(fits=False, resident_bytes=103000)):
+            result, proof = apply(data, spec, late=True)
+        self.assertNotEqual(result, data)
+        self.assertTrue(proof['applied'] and proof['late'])
+
+    def test_storage_refit_takes_the_smallest_fitting_tolerance(self):
+        data, _ = self.models(61)
+        fits = iter([dict(fits=False), dict(fits=False), dict(fits=True, resident_bytes=1)])
+        with patch('tools.models.buster_dive.motionstorage.audit', side_effect=lambda *a: next(fits)):
+            result, proof = fit_storage(data, 2)
+        self.assertEqual(proof['tolerance'], 2)
+        before, after = mmd.MMD.parse(data, 2), mmd.MMD.parse(result, 2)
+        for a, b in zip(mmd.simulate(before.anims.anims[0], 2)[0], mmd.simulate(after.anims.anims[0], 2)[0]):
+            self.assertLessEqual(max(abs(x - y) for p, q in zip(a, b) for x, y in zip(p, q)), 2)
+        with patch('tools.models.buster_dive.motionstorage.audit', return_value=dict(fits=False)):
+            with self.assertRaisesRegex(ValueError, 'does not fit'):
+                fit_storage(data, 2)
 
 
 if __name__ == '__main__':

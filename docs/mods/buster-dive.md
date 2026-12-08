@@ -77,10 +77,21 @@ largest root step exceeds 300 units. When the donor learns Buster Dive itself,
 its own unscaled dash replaces the root (Mamemon for PrinceMamemon, Leomon for
 Magnamon) and the clip is accepted when it already reaches as far as that
 native dash; otherwise Patamon's dash is used. Zanbamon (430) and Gallantmon
-(318) need compact clips to fit; their pose keys await a visual review. Two rigs keep their stationary attack:
-KingEtemon (303), whose repaired clip fits only by changing the
-mesh-stability split of its reviewed final mesh, and Assaultmon (310), which
-exceeds the resident buffer even with a compact clip.
+(318) need compact clips to fit; their pose keys await a visual review.
+
+KingEtemon (303) and Assaultmon (310) are repaired late (`buster_dive_late`
+in the imports registry): after the mesh stability and cleanup passes, before
+the final storage pass. Repaired early, the dash takes resident room the
+stability pass spends on quad splits, and KingEtemon's reviewed final mesh
+would lose three of its fifteen splits. Late, both meshes stay byte for byte
+the reviewed ones and the dash keeps every body sample exactly.
+KingEtemon's room comes from its existing partner-headroom pass (locomotion
+clips re-fitted within 3 units, as before): 98288 resident bytes against that
+pass's 98304 limit. Assaultmon gets the same kind of re-fit on all its
+resident clips, at the smallest tolerance that fits (`fit_storage`, at most
+5 units, the largest partner_headroom already accepts: 0.44 degrees or 5
+units of translation per channel). It needs 5 and ends at 99868 bytes. The
+build requires the result to fit, so a model that cannot fit stops it.
 
 The table records the base-model audit before field scaling and measures forward travel from animation sample 23 through sample 34;
 runtime effect timing can differ by one tick from the animation counter.
@@ -130,12 +141,12 @@ runtime effect timing can differ by one tick from the animation counter.
 | 297 Marsmon | 156 | 0 | Native dash |
 | 300 SlashAngemon | 139 | 0 | Native dash |
 | 302 HiAndromon | 145 | 1041 | Existing dash |
-| 303 KingEtemon | 140 | 0 | Native dash |
+| 303 KingEtemon | 140 | 0 | Native dash (late) |
 | 304 Divermon | 159 | 0 | Native dash |
 | 306 GrapLeomon | 136 | 0 | Native dash |
 | 307 BlackKingNumemon | 242 | 1214 | Existing dash |
 | 309 Antylamon | 161 | 1158 | Existing dash |
-| 310 Assaultmon | 233 | 0 | Native dash |
+| 310 Assaultmon | 233 | 0 | Native dash (late) |
 | 311 Arukenimon | 183 | 0 | Native dash |
 | 312 Creepymon | 149 | 0 | Native dash |
 | 314 SkullSatamon | 122 | 0 | Native dash |

@@ -352,7 +352,8 @@ def species_file(out, t, recs=None, names=None, generate=False):
     # scaling would otherwise shorten the native dash again.
     # Rigs bound to a native donor are checked too: the binding scales the
     # root with the body, which can stretch or flatten the dash.
-    if 'Buster Dive' in (s.get('techniques') or []):
+    # buster_dive_late: the dash is repaired after the mesh passes instead (below).
+    if 'Buster Dive' in (s.get('techniques') or []) and not e.get('buster_dive_late'):
         import species as species_tools
         from tools.models import buster_dive
         from pathlib import Path
@@ -497,8 +498,18 @@ def species_file(out, t, recs=None, names=None, generate=False):
         # a surface repair reviewed on exact vertices: the size goes onto its result
         release = stability.get('source_variant', '').partition('@')[2] if stability.get('deferred') else None
         cleaned, s = _resize(out, t, s, cleaned, species_size.variant_row(size, release))
-    # Final storage pass: measure and recompress after every geometry/pose repair.
     from tools.models import partner_headroom
+    late_dash = None
+    if e.get('buster_dive_late') and 'Buster Dive' in (s.get('techniques') or []):
+        # A dash taking resident room before mesh_stability would leave it fewer
+        # bytes for splits and change the reviewed mesh. Here the mesh is final;
+        # the storage pass below (partner_headroom, or fit_storage) makes room.
+        from tools.models import buster_dive
+        cleaned, late_dash = buster_dive.apply(cleaned, s, clip=e.get('buster_dive_clip'),
+                                               donor=e.get('native_animation_donor'), late=True)
+        if late_dash is not None and int(t) not in partner_headroom.SPECIES:
+            cleaned, late_dash['storage_refit'] = buster_dive.fit_storage(cleaned, len(s['model']['skeleton']))
+    # Final storage pass: measure and recompress after every geometry/pose repair.
     final, headroom = partner_headroom.apply(cleaned, s['model']['skeleton'], t)
     if headroom['applied']:
         generated = Path(os.path.abspath(out) + '-models')
@@ -508,6 +519,17 @@ def species_file(out, t, recs=None, names=None, generate=False):
         (generated / f'{t}-partner-headroom-report.json').write_text(json.dumps(headroom, indent=2) + '\n')
         s['model']['file'] = str(model_path)
         s['model'].pop('slot_aliases', None)
+    if late_dash is not None:
+        import motionstorage
+        late_dash['storage'] = motionstorage.require(final, len(s['model']['skeleton']))
+        generated = Path(os.path.abspath(out) + '-models')
+        generated.mkdir(parents=True, exist_ok=True)
+        (generated / f'{t}-buster-dive-report.json').write_text(json.dumps(late_dash, indent=2) + '\n')
+        if not headroom['applied']:
+            model_path = generated / f'{t}-buster-dive.MMD'
+            model_path.write_bytes(final)
+            s['model']['file'] = str(model_path)
+            s['model'].pop('slot_aliases', None)
     import mmd
     turned = mmd.root_turn_slots(final, len(s['model']['skeleton']))
     if turned:
