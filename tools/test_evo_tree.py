@@ -39,7 +39,7 @@ def check(sp, kids, table):
         todo.extend(kids.get(t, []))
     errors = []
     original_routes = disc_routes()
-    allowed_specialties = {('Otamamon', 'Geremon'), ('Triceramon', 'Cannondramon')}
+    allowed_specialties = {('Otamamon', 'Geremon')}
     for entry in table['specialty_exceptions']:
         if (entry['parent'], entry['child']) not in allowed_specialties or not entry.get('reason'):
             errors.append('specialty exception must be a documented permitted canon route')

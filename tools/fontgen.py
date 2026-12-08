@@ -853,7 +853,7 @@ def font_sheet(font, out, scale=4):
     for i in range(0, len(chars), 10):
         lines.append(' '.join(f'H{c}n' for c in chars[i:i + 10]))
     lines += ['', 'Jijimon: I\'ll find a different way.', 'Tamer Level, Digivolve! Happymushroom,',
-              'Native Forest, Analogman, Agumon.', 'HerculesKabuterimon MetalGreymonVaccine',
+              'Native Forest, Analogman, Agumon.', 'HerculesKabuterimon MetalGreymon',
               'The quick brown fox jumps over', 'the lazy dog. 0123456789 Sp.Recovery',
               'Offense Infinity can\'t left "ok"', '(1/2) 50% #3 ¿Qué tal, señor? ¡Vámonos!',
               'Àvia, col·lecció «hola» ÁÉÍÓÚ Ñ Ü Ç']

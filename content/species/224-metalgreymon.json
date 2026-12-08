@@ -1,6 +1,6 @@
 {
   "id": 224,
-  "name": "MetalGreymonVaccine",
+  "name": "MetalGreymon",
   "_source": "DW1 MTGR.MMD and ALLTIM entry 12; gold palette",
   "level": "ultimate",
   "vanilla_as": 12,
@@ -47,7 +47,7 @@
   },
   "evolution": {
     "from": [5, 203],
-    "to": [373, 191],
+    "to": [373, 461],
     "requirements": {
       "digimon": 5,
       "hp": -1,

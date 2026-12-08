@@ -57,7 +57,7 @@ def talk():    # section 10
 
 @area.on_step(0)
 def step0():    # section 51
-    if partner.species in (Species.Devimon, Species.Airdramon, Species.MetalGreymonVirus, Species.Kabuterimon, Species.Angemon):
+    if partner.species in (Species.Devimon, Species.Airdramon, Species.VirusGreymon, Species.Kabuterimon, Species.Angemon):
         pass
     elif partner.species in (Species.Birdramon, Species.Vademon, Species.Unimon, Species.Bakemon, Species.Giromon):
         pass

@@ -1,6 +1,6 @@
 ; Condensed lowercase of the mod executable's font, for long species names only (docs/mods/font.md "Long names").
 ;
-; A name too wide for its field even with 1 pixel between letters (HerculesKabuterimon, MetalGreymonVaccine in the
+; A name too wide for its field even with 1 pixel between letters (HerculesKabuterimon, MetalGreymon in the
 ; status screen's 120-pixel field) is drawn with these letters: 5 columns instead of the original's 6, the same rows
 ; (x-height rows 3-8, baseline row 8, ascenders from row 0, descenders to row 10). Capitals, digits, punctuation and
 ; the letters already 5 columns or narrower (f i j k l) keep the original glyph.

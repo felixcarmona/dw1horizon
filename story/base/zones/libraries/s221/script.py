@@ -171,7 +171,7 @@ def talk():    # section 5
         say(t5.u38)
         jijimon_news_told.vademon.set()
         return
-    if recruited(Species.MetalGreymonVirus) and not jijimon_news_told.metalgreymon_virus:
+    if recruited(Species.VirusGreymon) and not jijimon_news_told.metalgreymon_virus:
         say(t5.u39)
         jijimon_news_told.metalgreymon_virus.set()
         return

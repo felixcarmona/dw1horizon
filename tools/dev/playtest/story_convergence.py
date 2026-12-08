@@ -508,7 +508,7 @@ def lobby_postgame(r):
     # After the ending every way in loads the Arena lobby's screen 223: Myotismon keeps it at night after R2, beside Greymon,
     # Airdramon and MetalGreymon. By day there is no Kotemon (223 has no heap for it: it trains on 208 only).
     r.set(game_beaten=True, root2=True, myotismon_joined_city=True)
-    r.recruit(Kotemon=True, Myotismon=True, Airdramon=True, MetalGreymonVirus=True)
+    r.recruit(Kotemon=True, Myotismon=True, Airdramon=True, VirusGreymon=True)
     kotemon, myotismon = r.number('Kotemon'), r.number('Myotismon')
 
     def cast():
@@ -536,10 +536,10 @@ def lobby_postgame(r):
 def old_saves(r):
     # 4.4: game beaten, nobody came, no rewards, Airdramon dead, no portal.
     r.set(game_beaten=True, airdramon_killed=True, trigger355=False, myotismon_joined_city=True, myotismon_missing=True)
-    r.recruit(Devimon=False, MetalGreymonVirus=False, Airdramon=False, Myotismon=False, Koromon=False)
+    r.recruit(Devimon=False, VirusGreymon=False, Airdramon=False, Myotismon=False, Koromon=False)
     r.e.gs('pstat', str(r.portal), '0'); r.e.gs('pstat', '1', '40')
     r.go(168)
-    result = dict(devimon=r.recruited('Devimon'), metalgreymon=r.recruited('MetalGreymonVirus'), airdramon=r.recruited('Airdramon'),
+    result = dict(devimon=r.recruited('Devimon'), metalgreymon=r.recruited('VirusGreymon'), airdramon=r.recruited('Airdramon'),
                   myotismon=r.recruited('Myotismon'), missing=r.flag('myotismon_missing'), killed=r.flag('airdramon_killed'),
                   healed=r.flag('trigger355'), portal=r.e.peek(f'SCRIPT_STATE+{345 + r.portal}', 'B'),
                   prosperity=r.e.peek('SCRIPT_STATE+346', 'B'))

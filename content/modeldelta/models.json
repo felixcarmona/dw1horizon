@@ -1289,7 +1289,7 @@
     },
     {
       "id": 224,
-      "name": "MetalGreymonVaccine",
+      "name": "MetalGreymon",
       "mmd": {
         "sources": [
           {
@@ -1298,7 +1298,7 @@
             "size": 98930
           }
         ],
-        "delta": "content/modeldelta/deltas/224-MetalGreymonVaccine.MMD.mdelta",
+        "delta": "content/modeldelta/deltas/224-MetalGreymon.MMD.mdelta",
         "delta_sha256": "ef71038fa5251008c20b259d4955e66f65a23ed6594744b2ff7d18a480ee1133",
         "sha256": "1db1618b8978560d8f41cba496e8151923455dfe64fad0248c47a2ea99cbffd5",
         "size": 102932
@@ -1311,7 +1311,7 @@
             "size": 18432
           }
         ],
-        "delta": "content/modeldelta/deltas/224-MetalGreymonVaccine.TIM.mdelta",
+        "delta": "content/modeldelta/deltas/224-MetalGreymon.TIM.mdelta",
         "delta_sha256": "2b5a9e34c351fb10bfe166539aa6aa9bc0200fcbf796b91bae804820ea4bec73",
         "sha256": "bd5f535392a2185594ef947126f0b96b0c9095137a3862a10f08f7ce87e48742",
         "size": 18432

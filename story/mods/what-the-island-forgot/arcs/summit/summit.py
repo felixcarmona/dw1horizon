@@ -236,7 +236,7 @@ def the_summit():
     narrator.say(t51.u43)
     engine.game_beaten.set()
     airdramon_killed.clear()
-    recruit(Species.MetalGreymonVirus)
+    recruit(Species.VirusGreymon)
     recruit(Species.Airdramon)
     recruit(Species.Devimon)
     engine.prosperity.add(7)

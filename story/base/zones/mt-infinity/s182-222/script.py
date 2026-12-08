@@ -6,7 +6,7 @@ from dw.text import text
 from dw.names import *
 
 infinity = screen(Screen.mt_infinity_222)
-metalgreymonvirus = infinity.npc(Species.MetalGreymonVirus136, slot=0)
+metalgreymonvirus = infinity.npc(Species.VirusGreymon136, slot=0)
 t53 = text.s182.sec53
 
 @infinity.on_enter

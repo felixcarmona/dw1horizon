@@ -332,8 +332,8 @@ class Species(IntEnum):
     Meramon = 9
     Seadramon = 10
     Numemon = 11
-    MetalGreymonVirus = 12
-    """Formerly MetalGreymon (renamed; content/species)."""
+    VirusGreymon = 12
+    """Formerly MetalGreymonVirus (renamed; content/species)."""
     Mamemon = 13
     Monzaemon = 14
     Punimon = 15
@@ -474,8 +474,8 @@ class Species(IntEnum):
     """Another Seadramon of the game's species table (id 134; Species.Seadramon is id 10): the same name, another entry (its model, stats and techniques may differ)."""
     Numemon135 = 135
     """Another Numemon of the game's species table (id 135; Species.Numemon is id 11): the same name, another entry (its model, stats and techniques may differ)."""
-    MetalGreymonVirus136 = 136
-    """Another MetalGreymonVirus of the game's species table (id 136; Species.MetalGreymonVirus is id 12): the same name, another entry (its model, stats and techniques may differ). Formerly MetalGreymon (renamed; content/species)."""
+    VirusGreymon136 = 136
+    """Another VirusGreymon of the game's species table (id 136; Species.VirusGreymon is id 12): the same name, another entry (its model, stats and techniques may differ). Formerly MetalGreymonVirus (renamed; content/species)."""
     Mamemon137 = 137
     """Another Mamemon of the game's species table (id 137; Species.Mamemon is id 13): the same name, another entry (its model, stats and techniques may differ)."""
     Monzaemon138 = 138
@@ -560,8 +560,8 @@ class Species(IntEnum):
     """Another Myotismon of the game's species table (id 177; Species.Myotismon is id 66): the same name, another entry (its model, stats and techniques may differ)."""
     Greymon178 = 178
     """Another Greymon of the game's species table (id 178; Species.Greymon is id 5): the same name, another entry (its model, stats and techniques may differ)."""
-    MetalGreymonVirus179 = 179
-    """Another MetalGreymonVirus of the game's species table (id 179; Species.MetalGreymonVirus is id 12): the same name, another entry (its model, stats and techniques may differ). Formerly MetalGreymon (renamed; content/species)."""
+    VirusGreymon179 = 179
+    """Another VirusGreymon of the game's species table (id 179; Species.VirusGreymon is id 12): the same name, another entry (its model, stats and techniques may differ). Formerly MetalGreymonVirus (renamed; content/species)."""
     Veemon = 180
     Puppetmon = 181
     Kimeramon = 182
@@ -605,7 +605,7 @@ class Species(IntEnum):
     Salamon = 221
     BlackGatomon = 222
     LadyDevimon = 223
-    MetalGreymonVaccine = 224
+    MetalGreymon = 224
     """Formerly RealMetalGreymon (renamed; content/species)."""
     Shurimon = 225
     Silphymon = 226

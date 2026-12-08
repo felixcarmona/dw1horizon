@@ -31,7 +31,7 @@ def original_residents_only():
         pstat(89).add(2)
     if recruited(Species.Numemon):
         pstat(89).add(1)
-    if recruited(Species.MetalGreymonVirus):
+    if recruited(Species.VirusGreymon):
         pstat(89).add(3)
     if recruited(Species.Mamemon):
         pstat(89).add(3)

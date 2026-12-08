@@ -233,7 +233,7 @@ class GuardTests(unittest.TestCase):
                                           'in-training'), before, (p, top, weight, care))
 
     def test_rookie_cannot_skip_champion(self):
-        p, c = self.names['Agumon'], self.names['MetalGreymonVirus']
+        p, c = self.names['Agumon'], self.names['VirusGreymon']
         self.assertIn('evolution level step must be +1', self.errors(lambda s, k: k[p].append(c)))
 
     def test_import_cannot_evolve_at_the_same_level(self):

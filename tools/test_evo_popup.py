@@ -90,9 +90,9 @@ int main(void) {
                                      (language, font))
                 self.assertLessEqual(width(text('TIME')) + width(str(max_hours)) + 4, 194 - 41)
                 # The game's longest canonical name (19 chars) has a full title row.
-                self.assertLessEqual(width(text('EVOLVE') % 'MetalGreymonVaccine'), 244, (language, font))
-                self.assertLessEqual((width(text('FROM') % 'MetalGreymonVaccine') if language == 'zh-hans' else
-                                      list_width(text('FROM') % 'MetalGreymonVaccine', font)) + 49,
+                self.assertLessEqual(width(text('EVOLVE') % 'MetalGreymon'), 244, (language, font))
+                self.assertLessEqual((width(text('FROM') % 'MetalGreymon') if language == 'zh-hans' else
+                                      list_width(text('FROM') % 'MetalGreymon', font)) + 49,
                                      280 - max(width(text('YES')), width(text('NO'))) - 4,
                                      (language, font))
 

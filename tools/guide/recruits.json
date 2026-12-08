@@ -58,7 +58,7 @@
     "screens": [
       225
     ],
-    "method": "Defeat Machinedramon at the summit; joins with Airdramon and MetalGreymon.",
+    "method": "Defeat Machinedramon at the summit; joins with Airdramon and VirusGreymon.",
     "when": "Reach Mt. Infinity and finish the main story.",
     "service": "Arena",
     "evidence": {
@@ -66,7 +66,7 @@
         "recruit(Species.Devimon)"
       ],
       "story/mods/what-the-island-forgot/arcs/summit/summit.py": [
-        "recruit(Species.MetalGreymonVirus)",
+        "recruit(Species.VirusGreymon)",
         "recruit(Species.Airdramon)",
         "recruit(Species.Devimon)"
       ]
@@ -81,7 +81,7 @@
     "screens": [
       225
     ],
-    "method": "Defeat Machinedramon at the summit; joins with Devimon and MetalGreymon.",
+    "method": "Defeat Machinedramon at the summit; joins with Devimon and VirusGreymon.",
     "when": "Reach Mt. Infinity and finish the main story.",
     "service": "Arena",
     "evidence": {
@@ -89,7 +89,7 @@
         "recruit(Species.Airdramon)"
       ],
       "story/mods/what-the-island-forgot/arcs/summit/summit.py": [
-        "recruit(Species.MetalGreymonVirus)",
+        "recruit(Species.VirusGreymon)",
         "recruit(Species.Airdramon)",
         "recruit(Species.Devimon)"
       ]
@@ -186,10 +186,10 @@
     "service": "Arena",
     "evidence": {
       "story/base/zones/mt-infinity/s184-225/script.py": [
-        "recruit(Species.MetalGreymonVirus)"
+        "recruit(Species.VirusGreymon)"
       ],
       "story/mods/what-the-island-forgot/arcs/summit/summit.py": [
-        "recruit(Species.MetalGreymonVirus)",
+        "recruit(Species.VirusGreymon)",
         "recruit(Species.Airdramon)",
         "recruit(Species.Devimon)"
       ]
