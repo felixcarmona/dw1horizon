@@ -1,0 +1,1047 @@
+From 6fd692acfb33a67b60e201964a1c57f8aaf8934c Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Mon, 7 Dec 2026 18:55:22 +0000
+Subject: [PATCH] Arena device: a list of cups with their next day, days of the
+ month and cup card
+
+The device lists each cup once, in the order its next day comes (today's only until 10:00), with a star on the ones
+won; today's and tomorrow's can be entered. L1/R1 switch between all cups and the ones not won yet. A panel shows the
+chosen cup's days of the 30. X enters, or opens the card with the rules, the prize and whether it was won. Every cup
+text fits one box in all languages.
+---
+ src/dget/dget.c     | 817 +++++++++++++++++++++++++++-----------------
+ text/dget/dget.yaml |  27 ++
+ 2 files changed, 538 insertions(+), 306 deletions(-)
+
+diff --git a/src/dget/dget.c b/src/dget/dget.c
+index 313f8b06..5d8f7387 100644
+--- a/src/dget/dget.c
++++ b/src/dget/dget.c
+@@ -11,6 +11,7 @@
+ #include <dw/font.h>
+ #include <dw/garbage.h>
+ #include <dw/input.h>
++#include <dw/item.h>
+ #include <dw/params.h>
+ #include <text/dget/dget.h>
+ #include <dw/pstat.h>
+@@ -95,224 +96,355 @@ static void *dget_sbss_order[] = {
+ 	&DGET_BUFFER,
+ };
+ 
+-/* MOD (cup rules): Rookie, Champion, Ultimate, Mega; Vaccine, Data, Virus; the eight Fields; Dark, Holy, Aqua; Blade, Gaia */
+-#define NEW_CUP_COUNT	(NUM_CUPS - NUM_ORIGINAL_CUPS)
+ /*
+- * one character each, as the calendar's cells hold (the original's are single letters too): 1..4 the level cups by their
+- * order, V E U Vaccine, Data, Virus, and in small letters the Fields: n d s g e b r j (Nature Spirits, Deep Savers,
+- * Nightmare Soldiers, Wind Guardians, Metal Empire, Virus Busters, Dragon's Roar, Jungle Troopers), and k h a the cups
+- * of the new technique rows (Dark, Holy, Aqua), w t those of the weapon and earth rows (Blade, Gaia)
++ * MOD (cup list): the device lists the cups, each once, in the order their next day comes (today's only until 10:00);
++ * only today's and tomorrow's can be entered. L1/R1 switch between all cups and the ones not won yet, and a panel under
++ * the list shows the chosen cup's days of the month. TOURNAMENT_SELECTED_ROW is the chosen cup's place in the list,
++ * TOURNAMENT_SELECTED_COLUMN the days until it is held (set when a cup is entered). All other state is in DGET_BUFFER:
++ * this file's data and bss are not in the overlay.
+  */
+-static char NEW_CUP_GRADES[NEW_CUP_COUNT][2] = {
+-	"1", "2", "3", "4", "V", "E", "U", "n", "d", "s", "g", "e", "b", "r", "j", "k", "h", "a", "w", "t",
++#define CAL_ENTRY	DGET_BUFFER			/* the cup, 0x80 may enter, 0x40 over its level */
++#define CAL_WAIT	(DGET_BUFFER + NUM_CUPS)	/* days until it is held */
++#define CAL_COUNT	DGET_BUFFER[NUM_CUPS * 2]
++#define CAL_TOP		DGET_BUFFER[NUM_CUPS * 2 + 1]
++#define CAL_FILTER	DGET_BUFFER[NUM_CUPS * 2 + 2]	/* 1: the cups not won yet */
++#define CAL_WIDTH	(DGET_BUFFER + NUM_CUPS * 2 + 3)	/* of the words below, enum order */
++#define CAL_DIGIT_W	(CAL_WIDTH + CAL_WORDS)
++#define CAL_NAME_W	(CAL_DIGIT_W + 10)
++#define CAL_ROWS	7
++#define CAL_BUFFER_SIZE	(NUM_CUPS * 2 + 3 + CAL_WORDS + 10 + CAL_ROWS)
++#define CAL_ROW_STEP	13
++#define CAL_TITLE_W	160
++#define CAL_GREY	0xd
++#define CAL_GREEN	5
++#define CAL_YELLOW	4
++/* the text area's rows: 0..6 the card, 7 the words, 8 the title, 10..16 the names, 17..19 the card's prize, 20 the
++ * star, the digits and "day" */
++#define CAL_WORD_Y	(7 * 12)
++#define CAL_LIST_Y	(10 * 12)
++#define CARD_ROW_Y	(17 * 12)
++#define CAL_GLYPH_Y	(20 * 12)
++#define CAL_STAR_U	0
++#define CAL_DIGIT_U	16
++#define CAL_L1_U	216
++#define CAL_R1_U	236
++#define CAL_STAR	"\xF0\x87" /* the font's star (tools/font/extra.txt) */
++
++enum { CAL_W_TODAY, CAL_W_TOMORROW, CAL_W_WON, CAL_W_NOT_WON, CAL_W_DAY, CAL_W_DAY_END, CAL_WORDS };
++/* where each word is drawn and the room it has: one table, as an 8-byte one would go to .sdata, which the overlay's
++ * link drops. A sprite's right edge must stay under 256 (a texture coordinate is a byte) */
++static const uint8_t CAL_WORD[2][CAL_WORDS] = { { 0, 60, 124, 180, 140, 196 }, { 60, 64, 56, 74, 52, 18 } };
++#define CAL_WORD_U	CAL_WORD[0]
++#define CAL_WORD_CELL	CAL_WORD[1]
++
++/* MOD (cup card): what the winner gets: thousands of Bits, how many, the item (scripts 214 and 220;
++ * tools/test_cup_prizes.py keeps them equal) */
++static const uint8_t CUP_PRIZE[NUM_CUPS][3] = {
++	{ 2, 1, 7 }, { 4, 3, 40 }, { 6, 1, 11 }, { 8, 1, 80 }, { 10, 1, 99 }, { 0, 0, 0 },
++	{ 5, 1, 77 }, { 5, 1, 95 }, { 5, 1, 74 }, { 5, 1, 75 }, { 5, 1, 111 }, { 8, 1, 72 },
++	{ 8, 1, 79 }, { 8, 1, 86 }, { 8, 1, 92 }, { 8, 1, 89 }, { 8, 1, 101 }, { 8, 1, 98 },
++	{ 5, 1, 71 }, { 5, 1, 81 }, { 5, 1, 76 }, { 5, 1, 78 }, { 0, 0, 0 }, { 3, 1, 26 },
++	{ 5, 1, 29 }, { 7, 1, 30 }, { 10, 1, 31 }, { 5, 1, 27 }, { 5, 1, 25 }, { 5, 1, 23 },
++	{ 5, 1, 53 }, { 5, 1, 67 }, { 5, 1, 65 }, { 5, 1, 58 }, { 5, 1, 24 }, { 5, 1, 28 },
++	{ 5, 1, 56 }, { 5, 1, 59 }, { 5, 1, 60 }, { 5, 1, 59 }, { 5, 1, 57 }, { 5, 1, 23 },
++	{ 5, 1, 24 },
+ };
++#define CUP_S		4 /* Grade S gives one of three items */
++#define CUP_S_ITEM(i)	((i) == 0 ? 100 : 102)
++
++extern char *TOURNAMENT_NAMES[];
++extern GsOT *ACTIVE_ORDERING_TABLE;
++void renderUIBoxBorder(RECT *rect, int32_t layer);
++void drawLine2P(int32_t color, int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t layer, int32_t blend);
+ 
+ void fillEnabledTournamentTable(void)
+ {
+-	int32_t day;
++	uint8_t seen[NUM_CUPS];
+ 	uint8_t *data;
+-	int32_t j;
+-	uint8_t *ptr;
+-	int32_t i;
+-	uint8_t tournament;
+-
+-	day = DAY;
+-	for (j = 0; j < 5; j++, day++) {
+-		data = &TOURNAMENT_SCHEDULE[(day % 30) * 6];
+-		ptr = &DGET_BUFFER[j * 6];
+-		for (i = 0; i < 6; i++) {
+-			tournament = *data++;
+-			if (tournament == 0xff) {
+-				break;
++	int32_t wait, first, i, cup, count = 0;
++
++	memset(seen, 0, sizeof(seen));
++	first = minutesOfDay() <= 600 ? 0 : 1;
++	for (wait = first; wait < first + 30; wait++) {
++		data = &TOURNAMENT_SCHEDULE[((DAY + wait) % 30) * 6];
++		for (i = 0; i < 6 && data[i] != 0xff; i++) {
++			cup = data[i];
++			if (seen[cup]) {
++				continue;
++			}
++			seen[cup] = 1;
++			if (isTournamentEnabled(cup) == 0 ||
++			    (CAL_FILTER != 0 && isTriggerSet(modCupWonTrigger(cup)))) {
++				continue;
+ 			}
+-			if (isTournamentEnabled(tournament) != 0) {
+-				*ptr++ = tournament;
++			CAL_WAIT[count] = wait;
++			CAL_ENTRY[count] = cup;
++			if (wait < 2) {
++				if (tournamentCheckEligible(cup) != 0) {
++					CAL_ENTRY[count] |= 0x80;
++				}
++				if (tournamentCheckFair(cup) != 0) {
++					CAL_ENTRY[count] |= 0x40;
++				}
+ 			}
++			count++;
+ 		}
+ 	}
++	CAL_COUNT = count;
++}
+ 
+-	if (minutesOfDay() <= 600) {
+-		j = 0;
+-	} else {
+-		j = 1;
++static int32_t calMode(char *str, int32_t width)
++{
++	if (measureStringMode(str, FIT_VANILLA) <= width) {
++		return FIT_VANILLA;
+ 	}
+-	for (; j < 2; j++) {
+-		ptr = &DGET_BUFFER[j * 6];
+-		for (i = 0; i < 6; i++, ptr++) {
+-			tournament = *ptr;
+-			if (tournament == 0xff) {
+-				break;
+-			}
+-			if (tournamentCheckEligible(tournament) != 0) {
+-				*ptr |= 0x80;
+-			}
+-			if (tournamentCheckFair(tournament) != 0) {
+-				*ptr |= 0x40;
+-			}
++	return measureStringMode(str, FIT_CONDENSED) <= width ? FIT_CONDENSED : FIT_COMPACT;
++}
++
++static void calWord(int32_t word, char *str, int32_t color)
++{
++	setTextColor(color);
++	CAL_WIDTH[word] = drawStringMode(str, CAL_WORD_U[word], word < CAL_W_DAY ? CAL_WORD_Y : CAL_GLYPH_Y,
++					 calMode(str, CAL_WORD_CELL[word]));
++	setTextColor(1);
++}
++
++/* the "#" of "Day #" as the build writes it: itself (Chinese) or the font's own code */
++#define CAL_IS_MARK(p)	((uint8_t)(p)[0] == 0xf0 && (p)[1] == 0x65)
++
++/* the words, the digits and the glyphs, once */
++static void writeScheduleWords(void)
++{
++	char text[24];
++	char *end;
++	RECT area;
++	int32_t i;
++
++	setRECT(&area, 0, CAL_WORD_Y, 256, 12);
++	clearTextSubArea(&area);
++	setRECT(&area, 0, CAL_GLYPH_Y, 256, 12);
++	clearTextSubArea(&area);
++
++	calWord(CAL_W_TODAY, DGET_STR_TODAY, CAL_GREEN);
++	calWord(CAL_W_TOMORROW, DGET_STR_TOMORROW, CAL_GREEN);
++	calWord(CAL_W_WON, DGET_STR_WON, CAL_GREEN);
++	calWord(CAL_W_NOT_WON, DGET_STR_NOT_WON, 1);
++
++	/* "Day #": what stands before and after the number */
++	strcpy(text, DGET_STR_DAY);
++	for (end = text; *end != 0 && *end != '#' && !CAL_IS_MARK(end); end += (uint8_t)*end >= 0x80 ? 2 : 1) {
++	}
++	CAL_WIDTH[CAL_W_DAY] = CAL_WIDTH[CAL_W_DAY_END] = 0;
++	if (*end != 0) {
++		i = *end == '#' ? 1 : 2;
++		*end = 0;
++		end += i;
++		if (*end != 0) {
++			calWord(CAL_W_DAY_END, end, 1);
+ 		}
+ 	}
++	if (text[0] != 0) {
++		calWord(CAL_W_DAY, text, 1);
++	}
++
++	text[1] = 0;
++	for (i = 0; i < 10; i++) {
++		text[0] = '0' + i;
++		CAL_DIGIT_W[i] = drawStringMode(text, CAL_DIGIT_U + i * 12, CAL_GLYPH_Y, FIT_VANILLA);
++	}
++	drawString("L1", CAL_L1_U, CAL_GLYPH_Y);
++	drawString("R1", CAL_R1_U, CAL_GLYPH_Y);
++	setTextColor(CAL_GREEN);
++	drawString(CAL_STAR, CAL_STAR_U, CAL_GLYPH_Y);
++	setTextColor(1);
+ }
+ 
+ void buildScheduleLabels(void)
+ {
+-	uint8_t *str;
+-	int16_t i;
+-	int16_t day;
+ 	RECT rect1;
+ 	RECT rect2;
+-	uint8_t color;
+-#if VERSION_IS(US)
+-	int32_t dayOfMonth;
+-#endif
++	uint8_t *str;
+ 
+-	color = 0xe1;
++	writeScheduleWords();
+ 	setupBoxOrigin(readPStat(PSTAT_254), &rect2);
+ 
+-	setRECT(&rect1, -54, -98, 108, 20);
+-	createTextbox(1, color, &rect1, &rect2, 0, renderTournamentTextbox);
+-	TEXTBOX_IN_CELLS(1); /* MOD (font): the days row is cut into 16-pixel pieces (renderTournamentSchedule) */
++	setRECT(&rect1, -CAL_TITLE_W / 2, -98, CAL_TITLE_W, 20);
++	createTextbox(1, 0xe1, &rect1, &rect2, 0, renderTournamentTextbox);
++	TEXTBOX_IN_CELLS(1);
+ 	registerTextbox(1, 8, 2, 0, 0);
+ 	showMapHeadTextbox(1, 0xff, 1, 0x4d8);
+ 
++	/* the box's second line stays empty */
+ 	TEXTBOX_LINES_PTR[0x210] = 0xd;
+-
+ 	str = (uint8_t *)TEXTBOX_LINES_PTR + 0x240;
+ 	*str++ = 0x01;
+ 	*str++ = 0x01;
+-	day = DAY;
+-	for (i = 0; i < 5; ++i, ++day) {
+-#if !VERSION_IS(US)
+-		str = (uint8_t *)intToStringSJIS(str, day % 30 + 1, 2, 0);
+-		*str++ = 0x93;
+-		*str++ = 0xfa;
+-#else
+-		dayOfMonth = day % 30;
+-#if FONT_SWITCH
+-		if (FONT_PROPORTIONAL) {
+-			/*
+-			 * MOD (font): each date starts at its own 16-pixel piece, a date under 10 in its middle: left to the
+-			 * advances, the pieces drifted ("1 2", "2 3", "4", "5")
+-			 */
+-			if (i != 0 || dayOfMonth + 1 < 10) {
+-				*str++ = TEXT_COLUMN;
+-				*str++ = i * 16 + (dayOfMonth + 1 < 10 ? 4 : 0);
+-			}
+-			str = (uint8_t *)intToStringSJIS(str, dayOfMonth + 1, dayOfMonth + 1 < 10 ? 1 : 2, 0);
+-			continue;
+-		}
+-#endif
+-		/*
+-		 * MOD (font): the first date under 10 without its padding space: in the row's cells a space advances by
+-		 * the glyph before it, 12 at the row's start (script_textbox.c), where the original's advance was not set
+-		 * (0); the space after it puts the next date in its column
+-		 */
+-		str = (uint8_t *)intToStringSJIS(str, dayOfMonth + 1, 2, i == 0);
+-		if ((i == 0) && ((dayOfMonth + 1) < 10)) {
+-			*str++ = 0x81;
+-			*str++ = 0x40;
+-		}
+-#endif
++	terminateString((char *)str, 1);
++}
++
++static int32_t calNumberWidth(int32_t n)
++{
++	return (n > 9 ? CAL_DIGIT_W[n / 10] : 0) + CAL_DIGIT_W[n % 10];
++}
++
++static int32_t calLabelWidth(int32_t index)
++{
++	int32_t wait = CAL_WAIT[index];
++
++	if (wait < 2) {
++		return CAL_WIDTH[wait];
+ 	}
++	return CAL_WIDTH[CAL_W_DAY] + calNumberWidth((DAY + wait) % 30 + 1) + CAL_WIDTH[CAL_W_DAY_END];
++}
+ 
+-	terminateString((char *)str, 1);
++/* the names of the rows on screen */
++static void writeScheduleEntries(void)
++{
++	RECT area;
++	uint8_t entry;
++	char *name;
++	int32_t i, index;
++
++	setRECT(&area, 0, CAL_LIST_Y, 256, CAL_ROWS * 12);
++	clearTextSubArea(&area);
++	for (i = 0, index = CAL_TOP; i < CAL_ROWS && index < CAL_COUNT; i++, index++) {
++		entry = CAL_ENTRY[index];
++		/* the original's colours on a day that can be entered: 1 may enter, 7 over its level, 3 may not */
++		setTextColor(CAL_WAIT[index] >= 2 ? 1 : (entry & 0xc0) == 0 ? 3 : (entry & 0x40) != 0 ? 7 : 1);
++		name = TOURNAMENT_NAMES[entry & 0x3f];
++		CAL_NAME_W[i] = drawStringMode(name, 0, CAL_LIST_Y + i * 12, calMode(name, 220 - calLabelWidth(index)));
++	}
++	setTextColor(1);
+ }
+ 
+ void buildScheduleEntries(void)
+ {
+-	TextBoxData *textBox;
+ 	RECT rect1;
+ 	RECT rect2;
+-	int32_t col;
+-	int32_t gradeLen;
+-	uint8_t *textStart;
+-	uint8_t *entryPtr;
+-	char *grade;
+-	uint8_t color;
+-	uint8_t *textPtr;
+-	uint8_t entry;
+-	int32_t i;
+-	int32_t mark;
+ 
+-	color = 0xe1;
+ 	TOURNAMENT_SELECTED_COLUMN = TOURNAMENT_SELECTED_ROW = 0;
++	CAL_TOP = 0;
+ 
+ 	setupBoxOrigin(readPStat(PSTAT_254), &rect2);
+ 
+-	setRECT(&rect1, -0x82, -0x3e, 0x104, 0x7c);
++	setRECT(&rect1, -0x82, -75, 0x104, 106);
+ 
+-	createTextbox(2, color, &rect1, &rect2, tickTournamentSchedule,
++	createTextbox(2, 0xe1, &rect1, &rect2, tickTournamentSchedule,
+ 		      renderTournamentSchedule);
+-	TEXTBOX_IN_CELLS(2); /* MOD (font): the grades are cut into 12-pixel columns */
+-	registerTextbox(2, 10, 6, 0, 1);
+-
+-	textPtr = (uint8_t *)TEXTBOX_LINES_PTR + 0x280;
+-	for (i = 0; i < 6; ++i) {
+-		textStart = textPtr;
+-		entryPtr = (uint8_t *)(DGET_BUFFER + i);
+-		for (col = 0; col < 5; ++col, entryPtr += 6) {
+-			entry = *entryPtr;
+-#if VERSION_IS(US)
+-			/*
+-			 * MOD (cup rules): each day's mark starts at its own 12-pixel column, whatever the marks before it
+-			 * measured (the figures and small letters of the cups after the original's are 8 wide: 2 further in)
+-			 */
+-			gradeLen = col * 12;
+-			if (entry != 0xff && (entry & 0x3f) >= 23) {
+-				mark = NEW_CUP_GRADES[((entry & 0x3f) - 23) % NEW_CUP_COUNT][0];
+-				if (mark < 'A' || mark > 'Z') {
+-					gradeLen += 2;
+-				}
+-			}
+-			if (gradeLen != 0) {
+-				*textPtr++ = TEXT_COLUMN;
+-				*textPtr++ = gradeLen;
+-			}
+-#endif
+-			*textPtr++ = '\x01';
+-			if (entry != 0xff) {
+-				if ((entry & 0xc0) == 0) {
+-					*textPtr++ = '\x03';
+-				} else if ((entry & 0x40) != 0) {
+-					*textPtr++ = '\a';
+-				} else {
+-					*textPtr++ = '\x01';
+-				}
+-				entry &= 0x3f;
+-				/* MOD (cup rules): the cups after the original's have their mark here, the same in every language */
+-				grade = entry < 23 ? TOURNAMENT_GRADES[entry] : NEW_CUP_GRADES[(entry - 23) % NEW_CUP_COUNT];
+-				gradeLen = strlen(grade);
+-				if (gradeLen == 2) {
+-					*textPtr++ = '\x0f';
+-					*textPtr++ = '\0';
+-					strcpy((char *)textPtr, grade);
+-					textPtr += gradeLen;
+-					*textPtr++ = '\x0f';
+-					*textPtr++ = '\0';
+-				} else {
+-					strcpy(textPtr, grade);
+-					textPtr += gradeLen;
+-				}
+-			} else {
+-				*textPtr++ = '\x01';
+-				*textPtr++ = '\x81';
+-				*textPtr++ = '\x40';
+-#if !VERSION_IS(US)
+-				*textPtr++ = '\x81';
+-				*textPtr++ = '\x40';
+-#endif
+-			}
+-		}
+-		if (i != 5) {
+-			terminateString((char *)textPtr, 0);
+-		} else {
+-			terminateString((char *)textPtr, 1);
++	registerTextbox(2, 10, CAL_ROWS, 0, 1);
++
++	writeScheduleEntries();
++}
++
++/* the cursor moved to this cup: the list scrolls to hold it */
++static void showCup(int32_t index)
++{
++	int32_t top = CAL_TOP;
++
++	TOURNAMENT_SELECTED_ROW = index;
++	if (index < top) {
++		top = index;
++	} else if (index >= top + CAL_ROWS) {
++		top = index - CAL_ROWS + 1;
++	}
++	if (top != CAL_TOP) {
++		CAL_TOP = top;
++		writeScheduleEntries();
++	}
++	playSound(0, 2);
++}
++
++static void switchCupFilter(void)
++{
++	RECT area;
++
++	CAL_FILTER ^= 1;
++	fillEnabledTournamentTable();
++	TOURNAMENT_SELECTED_ROW = 0;
++	CAL_TOP = 0;
++	setRECT(&area, 0, TEXTBOX_DATA.box[1].vramRow * 12, 256, 12);
++	clearTextSubArea(&area);
++	writeScheduleEntries();
++	playSound(0, 2);
++}
++
++/* MOD (cup card): the number n in ASCII digits */
++static void cardNumber(char *p, int32_t n)
++{
++	int32_t div;
++
++	for (div = 10000; div != 0; div /= 10) {
++		if (n >= div || div == 1) {
++			*p++ = '0' + n / div % 10;
+ 		}
+-		textPtr = textStart + 0x40;
+ 	}
++	*p = 0;
++}
+ 
+-	textBox = &TEXTBOX_DATA.box[2];
+-	textBox->pageReady = 1;
+-	++textBox->writeCount;
++/* MOD (cup card): the prize and whether the cup was won, drawn once into the card's rows */
++static void drawCupCard(int32_t cup)
++{
++	const uint8_t *prize = CUP_PRIZE[cup];
++	char digits[8];
++	char *status;
++	RECT area;
++	int32_t x, i, w;
++	int32_t mode, gap;
++	int32_t won;
++
++	setRECT(&area, 0, CARD_ROW_Y, 256, 36);
++	clearTextSubArea(&area);
++	setTextColor(1);
++	if (prize[0] != 0) {
++		x = drawStringMode(DGET_STR_PRIZE, 0, CARD_ROW_Y, FIT_VANILLA);
++		x += drawStringMode(":", x, CARD_ROW_Y, FIT_VANILLA) + 5; /* ASCII: the half-width colon */
++		cardNumber(digits, prize[0] * 1000);
++		x += drawStringMode(digits, x, CARD_ROW_Y, FIT_VANILLA) + 6;
++		drawStringMode(DGET_STR_BITS, x, CARD_ROW_Y, FIT_VANILLA);
++	}
++
++	/* the status, right-aligned in the card's last row */
++	won = isTriggerSet(modCupWonTrigger(cup));
++	status = won ? DGET_STR_WON : DGET_STR_NOT_WON;
++	w = measureStringMode(status, FIT_VANILLA);
++	if (won) {
++		setTextColor(CAL_GREEN);
++		drawString(CAL_STAR, 240 - w - 14, CARD_ROW_Y + 24);
++		setTextColor(1);
++	}
++	drawStringMode(status, 240 - w, CARD_ROW_Y + 24, FIT_VANILLA);
++
++	if (prize[0] == 0) {
++		return;
++	}
++	/* a long name is condensed before it reaches the status' half of the row; Grade S's three names close up their
++	 * separators when a translation does not fit in the whole row */
++	mode = measureStringMode(ITEM_NAME(prize[2]), FIT_VANILLA) > (prize[1] > 1 ? 104 : 128) ? FIT_CONDENSED : FIT_VANILLA;
++	gap = 16;
++	if (cup == CUP_S) {
++		mode = FIT_CONDENSED;
++		w = measureStringMode(ITEM_NAME(prize[2]), mode) + 2 * gap;
++		for (i = 0; i < 2; i++) {
++			w += measureStringMode(ITEM_NAME(CUP_S_ITEM(i)), mode);
++		}
++		if (w > 240) {
++			mode = FIT_COMPACT;
++			gap = 10;
++		}
++	}
++	x = drawStringMode(ITEM_NAME(prize[2]), 0, CARD_ROW_Y + 12, mode);
++	if (prize[1] > 1) {
++		digits[0] = 'x';
++		cardNumber(digits + 1, prize[1]);
++		drawString(digits, x + 6, CARD_ROW_Y + 12);
++	}
++	if (cup == CUP_S) {
++		for (i = 0; i < 2; i++) {
++			drawString("\xF0\x61", x + gap / 4, CARD_ROW_Y + 12);
++			x += gap;
++			x += drawStringMode(ITEM_NAME(CUP_S_ITEM(i)), x, CARD_ROW_Y + 12, mode);
++		}
++	}
+ }
+ 
+ extern void showTextboxReady(int32_t, int32_t);
+@@ -332,7 +464,9 @@ void initTournamentInfo(int32_t arg)
+ 	int16_t y;
+ 	uint8_t entry;
+ 
+-	MAIN_D_801353B0 = arg;
++	entry = CAL_ENTRY[TOURNAMENT_SELECTED_ROW] & 0x3f;
++	/* MOD (cup card): the low byte is the original's flag, the high one the cup of the card */
++	MAIN_D_801353B0 = arg | (entry << 8);
+ 	if (arg != 0) {
+ 		color = 0xe1;
+ 		setupBoxOrigin(readPStat(PSTAT_254), &rect2);
+@@ -340,23 +474,18 @@ void initTournamentInfo(int32_t arg)
+ 		slot = 8;
+ 	} else {
+ 		color = 0xc1;
+-		x = UI_BOX_DATA[2].finalPos.x + 4;
+-		y = UI_BOX_DATA[2].finalPos.y + 3;
+-		x = x + TOURNAMENT_SELECTED_COLUMN * 51 + 3;
+-		y = y + TOURNAMENT_SELECTED_ROW * 16 + 0x16;
+-		setRECT(&rect2, x, y, 0x2a, 0xd);
++		x = UI_BOX_DATA[2].finalPos.x + 7;
++		y = UI_BOX_DATA[2].finalPos.y + 8 + (TOURNAMENT_SELECTED_ROW - CAL_TOP) * CAL_ROW_STEP;
++		setRECT(&rect2, x, y, 0xf6, 0xd);
+ 		yOff = -0x31;
+ 		slot = 0;
+ 	}
+-	setRECT(&rect1, -0x7e, yOff, 0xfc, 0x63);
++	setRECT(&rect1, -0x7e, yOff, 0xfc, 0x72); /* MOD (cup card): two rows more */
+ 	createTextbox(3, color, &rect1, &rect2, tickTournamentInfo,
+ 		      renderTournamentInfo);
+ 	registerTextbox(3, slot, 7, 0, 0);
++	drawCupCard(entry);
+ 
+-	entry = *(uint8_t *)(DGET_BUFFER +
+-			     (uint32_t)TOURNAMENT_SELECTED_COLUMN * 6 +
+-			     (uint32_t)TOURNAMENT_SELECTED_ROW);
+-	entry &= 0x3f;
+ 	saved = SCRIPT_POINTER;
+ 	jumpTable = getCupDataJumpTable(10, entry);
+ 	SCRIPT_POINTER = getCupDataJumpTableEntry(jumpTable, 0) + 2;
+@@ -547,26 +676,45 @@ int32_t tournamentCheckEligible(uint8_t tournament)
+ 	return cupListHasType(typePtr, PARTNER_ENTITY.digimonEntity.entity.type, 0);
+ }
+ 
++/* MOD (cup list): while the card is up, the title and the list are drawn off the screen: the card is alone, also as it
++ * opens and closes. Their frames follow finalPos, which the game reads after this render. */
++static int32_t calHidden(int32_t box)
++{
++	int32_t hidden = UI_BOX_DATA[3].state != 0;
++
++	if ((UI_BOX_DATA[box].finalPos.y > 256) != hidden) {
++		UI_BOX_DATA[box].finalPos.y += hidden ? 512 : -512;
++	}
++	return hidden;
++}
++
+ void renderTournamentTextbox(void)
+ {
+ 	int16_t uvY;
+ 	int16_t posX;
+ 	int16_t posY;
++	char *title;
++	int32_t w;
+ 
++	if (calHidden(1)) {
++		return;
++	}
+ 	uvY = TEXTBOX_DATA.box[1].vramRow * 12;
+-	posX = UI_BOX_DATA[1].finalPos.x + 6;
++	posX = UI_BOX_DATA[1].finalPos.x;
+ 	posY = UI_BOX_DATA[1].finalPos.y + 3;
+ 
+-#if !VERSION_IS(US)
+-	renderString(0, posX, posY, 0x60, 0xc, 0, uvY, 5, 1);
+-#else
+-	drawString(DGET_STR_TOURNAMENT, 0, (uint32_t)uvY);   /* MOD (text sources): keyed, text/dget/dget.yaml */
+-	renderString(0, posX, posY, 0x54, 0xc, 0, uvY, 5, 1);
+-#endif
++	/* MOD (cup list): the filter's name centred between L1 and R1; only its own width: the rest of its text row
++	 * holds older text */
++	title = CAL_FILTER != 0 ? DGET_STR_NOT_WON_CUPS : DGET_STR_ALL_CUPS;
++	w = drawStringMode(title, 0, uvY, calMode(title, 112));
++	renderString(0, posX + (CAL_TITLE_W - w) / 2, posY, w + 1, 0xc, 0, uvY, 5, 1);
++	renderString(0, posX + 8, posY, 16, 0xc, CAL_L1_U, CAL_GLYPH_Y, 5, 1);
++	renderString(0, posX + CAL_TITLE_W - 20, posY, 16, 0xc, CAL_R1_U, CAL_GLYPH_Y, 5, 1);
+ }
+ 
+ void tickTournamentSchedule(void)
+ {
++	int32_t index, count;
+ 	uint8_t entry;
+ 
+ 	if ((UI_BOX_DATA[3].state != 0) ||
+@@ -575,154 +723,196 @@ void tickTournamentSchedule(void)
+ 		return;
+ 	}
+ 
+-	if (isKeyDown(CANCEL_BUTTON) != 0) {
++	/* MOD (cup list): the circle leaves too (with the Japanese buttons it confirms, and the triangle leaves) */
++	if (isKeyDown(CANCEL_BUTTON | ALT_BUTTON) != 0) {
+ 		SCRIPT_STATE_2 = 3;
+ 		playSound(0, 4);
+ 		return;
+ 	}
+ 
+-	if (isKeyDown(CONFIRM_BUTTON) != 0) {
+-		entry = *(uint8_t *)(DGET_BUFFER +
+-				     (uint32_t)TOURNAMENT_SELECTED_COLUMN * 6 +
+-				     (uint32_t)TOURNAMENT_SELECTED_ROW);
+-		if ((entry != 0xff) && ((entry & 0xc0) != 0)) {
+-			writePStat(PSTAT_TOURNAMENT_ID, entry & 0x3f);
+-			SCRIPT_STATE_2 = 3;
+-			playSound(0, 3);
+-		} else {
+-			playSound(0, 0xb);
+-		}
++	if (isKeyDown(PADL1 | PADR1) != 0) {
++		switchCupFilter();
+ 		return;
+ 	}
+ 
+-	if (isKeyDown(PADLleft) != 0) {
+-		if (TOURNAMENT_SELECTED_COLUMN == 0) {
+-			TOURNAMENT_SELECTED_COLUMN = 4;
++	index = TOURNAMENT_SELECTED_ROW;
++	count = CAL_COUNT;
++	if (isKeyDown(CONFIRM_BUTTON | PADstart) != 0) {
++		if (count == 0) {
++			playSound(0, 0xb);
++			return;
+ 		}
+-		else {
+-			--TOURNAMENT_SELECTED_COLUMN;
++		entry = CAL_ENTRY[index];
++		if (isKeyDown(CONFIRM_BUTTON) != 0 && (entry & 0xc0) != 0) {
++			TOURNAMENT_SELECTED_COLUMN = CAL_WAIT[index];
++			writePStat(PSTAT_TOURNAMENT_ID, entry & 0x3f);
++			SCRIPT_STATE_2 = 3;
++		} else { /* MOD (cup card): a cup that cannot be entered shows its card */
++			initTournamentInfo(0);
+ 		}
+-		playSound(0, 2);
++		playSound(0, 3);
+ 		return;
+ 	}
+ 
+-	if (isKeyDown(PADLright) != 0) {
+-		if (TOURNAMENT_SELECTED_COLUMN == 4) {
+-			TOURNAMENT_SELECTED_COLUMN = 0;
+-		}
+-		else {
+-			++TOURNAMENT_SELECTED_COLUMN;
+-		}
+-		playSound(0, 2);
+-		return;
++	if (isKeyDown(PADLup | PADLdown) != 0 && count != 0) {
++		showCup((index + (isKeyDown(PADLup) != 0 ? count - 1 : 1)) % count);
+ 	}
++}
+ 
+-	if (isKeyDown(PADLup) != 0) {
+-		if (TOURNAMENT_SELECTED_ROW == 0) {
+-			TOURNAMENT_SELECTED_ROW = 5;
+-		}
+-		else {
+-			--TOURNAMENT_SELECTED_ROW;
+-		}
+-		playSound(0, 2);
+-		return;
++/* the digits of a day of the month, from the digit row */
++static void renderDayNumber(int32_t n, int32_t x, int32_t y, int32_t color)
++{
++	if (n > 9) {
++		renderString(color, x, y, CAL_DIGIT_W[n / 10], 0xc, CAL_DIGIT_U + n / 10 * 12, CAL_GLYPH_Y, 4, 1);
++		x += CAL_DIGIT_W[n / 10];
+ 	}
++	renderString(color, x, y, CAL_DIGIT_W[n % 10], 0xc, CAL_DIGIT_U + n % 10 * 12, CAL_GLYPH_Y, 4, 1);
++}
+ 
+-	if (isKeyDown(PADLdown) != 0) {
+-		if (TOURNAMENT_SELECTED_ROW == 5) {
+-			TOURNAMENT_SELECTED_ROW = 0;
+-		} else {
+-			++TOURNAMENT_SELECTED_ROW;
+-		}
+-		playSound(0, 2);
+-		return;
++static int32_t renderWord(int32_t word, int32_t x, int32_t y, int32_t color)
++{
++	int32_t w = CAL_WIDTH[word];
++
++	if (w != 0) {
++		renderString(color, x, y, w + 1, 0xc, CAL_WORD_U[word], word < CAL_W_DAY ? CAL_WORD_Y : CAL_GLYPH_Y, 4,
++			     1);
+ 	}
++	return x + w;
++}
+ 
+-	if (isKeyDown(PADstart) != 0) {
+-		entry = *(uint8_t *)(DGET_BUFFER +
+-				     (uint32_t)TOURNAMENT_SELECTED_COLUMN * 6 +
+-				     (uint32_t)TOURNAMENT_SELECTED_ROW);
+-		if (entry != 0xff) {
+-			initTournamentInfo(0);
+-			playSound(0, 3);
+-		} else {
+-			playSound(0, 0xb);
++static void calOutline(int32_t color, int32_t x, int32_t y, int32_t w, int32_t h)
++{
++	drawLine2P(color, x, y, x + w - 1, y, 4, 0);
++	drawLine2P(color, x, y + h - 1, x + w - 1, y + h - 1, 4, 0);
++	drawLine2P(color, x, y, x, y + h - 1, 4, 0);
++	drawLine2P(color, x + w - 1, y, x + w - 1, y + h - 1, 4, 0);
++}
++
++/*
++ * The panel under the list: the chosen cup, whether it was won, and the month with its days lit and today boxed. Not a
++ * UI box of its own: the card must open over it. What is added to the ordering table later lies behind.
++ */
++static void renderCupMonth(int32_t index)
++{
++	RECT rect;
++	GsBOXF box;
++	int32_t cup, x, y, cx, cy, day, i, on, today;
++	uint8_t *data;
++
++	cup = CAL_ENTRY[index] & 0x3f;
++	setRECT(&rect, UI_BOX_DATA[2].finalPos.x, UI_BOX_DATA[2].finalPos.y + 109, 0x104, 53);
++	x = rect.x;
++	y = rect.y;
++
++	renderString(0, x + 10, y + 5, CAL_NAME_W[index - CAL_TOP] + 1, 0xc, 0, CAL_LIST_Y + (index - CAL_TOP) * 12, 4,
++		     1);
++	if (isTriggerSet(modCupWonTrigger(cup))) {
++		cx = x + 250 - CAL_WIDTH[CAL_W_WON];
++		renderString(0, cx - 14, y + 5, 0xc, 0xc, CAL_STAR_U, CAL_GLYPH_Y, 4, 1);
++		renderWord(CAL_W_WON, cx, y + 5, 0);
++	} else {
++		renderWord(CAL_W_NOT_WON, x + 250 - CAL_WIDTH[CAL_W_NOT_WON], y + 5, 0);
++	}
++	drawLine2P(0xfad990, x + 3, y + 19, x + rect.w - 4, y + 19, 4, 0);
++
++	today = DAY % 30;
++	for (day = 0; day < 30; day++) {
++		data = &TOURNAMENT_SCHEDULE[day * 6];
++		for (i = 0, on = 0; i < 6 && data[i] != 0xff; i++) {
++			if (data[i] == cup) {
++				on = 1;
++			}
++		}
++		cx = x + 10 + (day % 15) * 16;
++		cy = y + 23 + (day / 15) * 13;
++		renderDayNumber(day + 1, cx + (16 - calNumberWidth(day + 1)) / 2, cy,
++				day == today ? CAL_YELLOW : on ? 0 : CAL_GREY);
++		if (day == today) {
++			calOutline(0x40e8f8, cx - 1, cy - 1, 17, 14);
++		}
++		if (on) {
++			calOutline(0xf8d860, cx, cy, 15, 12);
++			box.attribute = 0;
++			box.r = 40;
++			box.g = 120;
++			box.b = 150;
++			box.x = cx;
++			box.y = cy;
++			setWH(&box, 15, 12);
++			GsSortBoxFill(&box, ACTIVE_ORDERING_TABLE, 4);
+ 		}
+-		return;
+ 	}
++
++	renderUIBoxBorder(&rect, 4);
++	drawLine2P(0x20202, x + 3, y + 3, x + 3, y + rect.h - 3, 4, 0);
++	drawLine2P(0x20202, x + rect.w - 4, y + 3, x + rect.w - 4, y + rect.h - 3, 4, 0);
++	box.attribute = 0x40000000; /* half see-through, as the list's box */
++	box.r = box.g = box.b = 0;
++	box.x = x + 4;
++	box.y = y + 3;
++	setWH(&box, rect.w - 8, rect.h - 6);
++	GsSortBoxFill(&box, ACTIVE_ORDERING_TABLE, 4);
+ }
+ 
+ void renderTournamentSchedule(void)
+ {
+-	int32_t row;
+-	int16_t textOff;
+-	int16_t x;
+-	int16_t y;
+-	int16_t cellOff;
+-	int16_t sy;
+-	int16_t sx;
+-	int32_t i;
++	int32_t i, j, index, count, wait, x, y, sy, color, labelX;
+ 
+-	x = UI_BOX_DATA[2].finalPos.x + 4;
+-	y = UI_BOX_DATA[2].finalPos.y + 3;
+-	for (i = 0, sx = 0x34; i < 5; i++, sx += 0x33) {
+-		renderVerticalLine(2, sx, 2, 0x13);
+-		renderVerticalLine(2, sx, 0x16, 0x64);
++	if (calHidden(2)) {
++		return;
+ 	}
+-	renderHorizontalLine(2, 3, 0x14, 0xfe);
+-
+-	sx = x + TOURNAMENT_SELECTED_COLUMN * 51 + 3;
+-	sy = y + TOURNAMENT_SELECTED_ROW * 16 + 0x16;
+-	renderSelectionCursor(sx, sy, 0x2a, 0xd, 4);
+-
+-#if !VERSION_IS(US)
+-	cellOff = 0;
+-	textOff = 0x6c;
+-	sx = x + 6;
+-	sy = y + 2;
+-	for (i = 0; i < 5; i++, sx += 0x33, cellOff += 0x24) {
+-		renderString(0, sx, sy, 0x24, 0xc, cellOff, textOff, 4, 1);
++	x = UI_BOX_DATA[2].finalPos.x;
++	y = UI_BOX_DATA[2].finalPos.y;
++	count = CAL_COUNT;
++
++	for (i = 0, index = CAL_TOP, sy = y + 9; i < CAL_ROWS && index < count; i++, index++, sy += CAL_ROW_STEP) {
++		wait = CAL_WAIT[index];
++		/* later days in grey, unless chosen */
++		color = wait < 2 || index == TOURNAMENT_SELECTED_ROW ? 0 : CAL_GREY;
++		if (isTriggerSet(modCupWonTrigger(CAL_ENTRY[index] & 0x3f))) { /* MOD (cups won) */
++			renderString(0, x + 9, sy, 0xc, 0xc, CAL_STAR_U, CAL_GLYPH_Y, 4, 1);
++		}
++		renderString(color, x + 22, sy, CAL_NAME_W[i] + 1, 0xc, 0, CAL_LIST_Y + i * 12, 4, 1);
++		labelX = x + 250 - calLabelWidth(index);
++		if (wait < 2) {
++			renderWord(wait, labelX, sy, 0);
++		} else {
++			j = (DAY + wait) % 30 + 1;
++			labelX = renderWord(CAL_W_DAY, labelX, sy, color);
++			renderDayNumber(j, labelX, sy, color);
++			renderWord(CAL_W_DAY_END, labelX + calNumberWidth(j), sy, color);
++		}
+ 	}
+-#else
+-	sx = x + 0xc;
+-	sy = y + 2;
+-	textOff = 0x6c;
+-	renderString(0, sx, sy, 0x10, 0xc, 0, textOff, 4, 1);
+-	renderString(0, sx + 0x33, sy, 0x10, 0xc, 0x10, textOff, 4, 1);
+-	renderString(0, sx + 0x66, sy, 0x10, 0xc, 0x20, textOff, 4, 1);
+-	renderString(0, sx + 0x99, sy, 0x10, 0xc, 0x30, textOff, 4, 1);
+-	renderString(0, sx + 0xcc, sy, 0x10, 0xc, 0x40, textOff, 4, 1);
+-#endif
+-
+-	textOff += 0xc;
+-#if !VERSION_IS(US)
+-	sy = y + 0x16;
+-#else
+-	sy = y + 0x18;
+-#endif
+-	for (row = 0; row < 6; row++, sy += 0x10, textOff += 0xc) {
+-#if !VERSION_IS(US)
+-		sx = x + 0xc;
+-		for (i = 0, cellOff = 0; i < 5; i++, sx += 0x33, cellOff += 0x18) {
+-			renderString(0, sx, sy, 0x18, 0xc, cellOff, textOff, 4, 1);
++
++	/* more above or below: a small triangle */
++	for (j = 0; j < 4; j++) {
++		if (CAL_TOP > 0) {
++			drawLine2P(0xf0f0f0, x + 130 - j, y + 4 + j, x + 130 + j, y + 4 + j, 4, 0);
+ 		}
+-#else
+-		sx = x + 0x14;
+-		for (i = 0, cellOff = 0; i < 5; i++, sx += 0x33, cellOff += 0xc) {
+-			renderString(0, sx, sy, 0xc, 0xc, cellOff, textOff, 4, 1);
++		if (CAL_TOP + CAL_ROWS < count) {
++			drawLine2P(0xf0f0f0, x + 127 + j, y + 99 + j, x + 133 - j, y + 99 + j, 4, 0);
+ 		}
+-#endif
++	}
++
++	if (count != 0) {
++		index = TOURNAMENT_SELECTED_ROW;
++		renderSelectionCursor(x + 5, y + 8 + (index - CAL_TOP) * CAL_ROW_STEP, 250, CAL_ROW_STEP, 4);
++		renderCupMonth(index);
++	} else { /* nothing left to win */
++		labelX = x + (0x104 - 14 - CAL_WIDTH[CAL_W_WON]) / 2;
++		renderString(0, labelX, y + 47, 0xc, 0xc, CAL_STAR_U, CAL_GLYPH_Y, 4, 1);
++		renderWord(CAL_W_WON, labelX + 14, y + 47, 0);
+ 	}
+ }
+ 
+ void tickTournamentInfo(void)
+ {
+-	if ((MAIN_D_801353B0 == 0) &&
++	if (((MAIN_D_801353B0 & 0xff) == 0) &&
+ 	    (UI_BOX_DATA[3].state == 1) &&
+ 	    (isXPressedAfterDialogue() != 0) &&
+-	    (isKeyDown(PADstart | CONFIRM_BUTTON | CANCEL_BUTTON) != 0)) {
++	    (isKeyDown(PADstart | CONFIRM_BUTTON | CANCEL_BUTTON | ALT_BUTTON) != 0)) {
+ 		triggerBoxCloseFlag(3);
+-		if (MAIN_D_801353B0 == 0) {
++		if ((MAIN_D_801353B0 & 0xff) == 0) {
+ 			playSound(0, 3);
+ 		}
+ 	}
+@@ -739,12 +929,23 @@ void renderTournamentInfo(void)
+ 	posX = UI_BOX_DATA[3].finalPos.x + 6;
+ 	posY = UI_BOX_DATA[3].finalPos.y + 3;
+ 
+-	i = 0;
+-	while (i < 7) {
+-		renderString(0, posX, posY, 0xf0, 0xc, 0, uvY, 3, 1);
+-		i++;
+-		posY += 13;
+-		uvY += 12;
++	/* MOD (cup card): the script's rows without the fifth (blank on every cup), a line, the prize and the status */
++	for (i = 0; i < 7; i++, uvY += 12) {
++		if (i != 4) {
++			renderString(0, posX, posY, 0xf0, 0xc, 0, uvY, 3, 1);
++			posY += 13;
++		}
++	}
++	renderHorizontalLine(3, 3, 83, 0xf6);
++	posY += 5;
++	renderString(0, posX, posY, 0xf0, 0xc, 0, CARD_ROW_Y, 3, 1);
++	posY += 13;
++	if ((MAIN_D_801353B0 >> 8) == CUP_S) { /* three names take the row: the status goes up beside the Bits */
++		renderString(0, posX, posY, 0xf0, 0xc, 0, CARD_ROW_Y + 12, 3, 1);
++		renderString(0, posX + 0x80, posY - 13, 0x70, 0xc, 0x80, CARD_ROW_Y + 24, 3, 1);
++	} else {
++		renderString(0, posX, posY, 0x80, 0xc, 0, CARD_ROW_Y + 12, 3, 1);
++		renderString(0, posX + 0x80, posY, 0x70, 0xc, 0x80, CARD_ROW_Y + 24, 3, 1);
+ 	}
+ }
+ 
+@@ -1170,8 +1371,8 @@ void initTournamentSchedule(void)
+ 		if (isTriggerSet(TRIGGER_TOURNAMENT_REGISTERED) != 0) {
+ 			ACTIVE_INSTRUCTION = 0;
+ 		} else {
+-			DGET_BUFFER = allocateArray(TOURNAMENT_ARRAY_SIZE);
+-			memset(DGET_BUFFER, 0xff, TOURNAMENT_ARRAY_SIZE);
++			DGET_BUFFER = allocateArray(CAL_BUFFER_SIZE);
++			CAL_FILTER = 0;
+ 			writePStat(PSTAT_TOURNAMENT_ID, 0xff);
+ 			fillEnabledTournamentTable();
+ 			triggerBoxCloseFlag(0);
+@@ -1189,10 +1390,14 @@ void initTournamentSchedule(void)
+ 		break;
+ 	case 3:
+ 		setInputRepeatMask(0);
++		value = readPStat(PSTAT_TOURNAMENT_ID);
++		if (value != 0xff) { /* MOD (cup list): the list goes at once, nothing shrinking behind the card */
++			TEXTBOX_DATA.box[1].flags &= ~0x40;
++			TEXTBOX_DATA.box[2].flags &= ~0x40;
++		}
+ 		triggerBoxCloseFlag(2);
+ 		triggerBoxCloseFlag(1);
+ 
+-		value = readPStat(PSTAT_TOURNAMENT_ID);
+ 		if (value == 0xff) {
+ 			SCRIPT_STATE_2 = 1;
+ 		} else {
+diff --git a/text/dget/dget.yaml b/text/dget/dget.yaml
+index 512d09b1..7429076c 100644
+--- a/text/dget/dget.yaml
++++ b/text/dget/dget.yaml
+@@ -6,3 +6,30 @@ CALENDAR:
+     DGET_STR_TOURNAMENT:
+       ja: NULL
+       en_us: Tournament
++    DGET_STR_PRIZE:
++      ja: NULL
++      en_us: Prize
++    DGET_STR_BITS:
++      ja: NULL
++      en_us: bits
++    DGET_STR_WON:
++      ja: NULL
++      en_us: Won
++    DGET_STR_NOT_WON:
++      ja: NULL
++      en_us: Not won yet
++    DGET_STR_TODAY:
++      ja: NULL
++      en_us: Today
++    DGET_STR_TOMORROW:
++      ja: NULL
++      en_us: Tomorrow
++    DGET_STR_ALL_CUPS:
++      ja: NULL
++      en_us: All cups
++    DGET_STR_NOT_WON_CUPS:
++      ja: NULL
++      en_us: Not won yet
++    DGET_STR_DAY:
++      ja: NULL
++      en_us: "Day #"
+-- 
+2.55.0
+
