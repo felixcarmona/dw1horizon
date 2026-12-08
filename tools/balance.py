@@ -663,10 +663,11 @@ EVO_RULE = '<5h4b4(bbh)'.replace('4(bbh)', 'bbhbbhbbhbbh')           # evolution
 EVO_RULE_MAX, EVO_PAIR_MAX = 10, 16
 
 MEDAL_KINDS = {'allTriggers': (1, 2), 'wins': (2, 1), 'allCards': (3, 2), 'allMoves': (4, 1), 'stats': (5, 2), 'money': (6, 1),
-               'year': (7, 1), 'allRaised': (8, 2), 'fish': (9, 1), 'allPartners': (10, 0), 'residents': (11, 1), 'everyMove': (12, 1)}   # kind id, how many numbers
+               'year': (7, 1), 'allRaised': (8, 2), 'fish': (9, 1), 'allPartners': (10, 0), 'residents': (11, 1), 'everyMove': (12, 1),
+               'allCups': (13, None), 'tamerLevel': (14, 1)}   # kind id, how many numbers (None: a list of cup ids)
 MEDAL_CHECKED = {'tick': 1, 'script': 2}
 MEDAL_NEEDS = {'newDigimon': 8, 'newCards': 16, 'extendedStory': 32}                      # the OPTIONS switch a row waits for
-MEDAL_ROW, MEDAL_MAX = '<h4bxx2i', 21                                                     # tournament.h ModMedal: 16 bytes
+MEDAL_ROW, MEDAL_MAX = '<h4bxx2i', 22                                                     # tournament.h ModMedal: 16 bytes
 
 
 def encode_medals(rows):
@@ -678,8 +679,13 @@ def encode_medals(rows):
         bad = set(r) - {'medal', 'when', 'checkedBy', 'text', 'levelUp', 'needs', 'hiddenWithout', 'note'}
         if bad: raise SystemExit(f'{w}: unknown key {", ".join(sorted(bad))}')
         k, *args = r.get('when', [None])
-        if k not in MEDAL_KINDS or len(args) != MEDAL_KINDS[k][1]:
-            raise SystemExit(f'{w}: when is [kind, numbers...]: ' + '; '.join(f'{n} {c} number(s)' for n, (_, c) in MEDAL_KINDS.items()))
+        if k not in MEDAL_KINDS or (MEDAL_KINDS[k][1] is not None and len(args) != MEDAL_KINDS[k][1]):
+            raise SystemExit(f'{w}: when is [kind, numbers...]: ' + '; '.join(f'{n} {"a list of" if c is None else c} number(s)' for n, (_, c) in MEDAL_KINDS.items()))
+        if k == 'allCups':                                   # the C reads the ids as a 64-bit mask in a, b
+            if not args or any(not (0 <= c < 23 or 30 <= c <= 42) for c in args):
+                raise SystemExit(f'{w}: allCups lists cups with a win trigger: 0-22 and 30-42')
+            mask = sum(1 << c for c in set(args))
+            args = [struct.unpack('<i', struct.pack('<I', mask >> s & 0xffffffff))[0] for s in (0, 32)]
         by = r.get('checkedBy', [])
         if not by or any(b not in MEDAL_CHECKED for b in by): raise SystemExit(f'{w}: checkedBy is a list of: {", ".join(MEDAL_CHECKED)}')
         if not isinstance(r.get('medal'), int) or not 0 <= r['medal'] < 32767: raise SystemExit(f'{w}: medal is the medal number')
