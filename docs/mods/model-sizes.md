@@ -32,6 +32,10 @@ species step bakes it into its own model file. Its record height and radius are 
 in its `content/species` file (and give a twin or a species that also stands in the world as an NPC an
 `_npc_size_review` line, which `tools/npc_originals.py` checks).
 
+The engine draws some species bigger or smaller by number (`content/tables/species-rules.json` `modelScale`:
+Meteormon, 113, at 150 %). `target` is the height seen in the game, with that scale: do not put it into `factor`
+again. `preview.py` applies it.
+
 Bone numbers come from the bone picture below. Do not guess them from another species.
 
 ## Look first: `tools/models/preview.py`

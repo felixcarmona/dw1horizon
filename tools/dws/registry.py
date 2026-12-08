@@ -22,7 +22,7 @@ SPECIAL_OPS = {'IF', 'SET_SELECTION', 'END_SELECTION', 'SHOW_TEXTBOX', 'SWITCH',
 
 # CALL_ROUTINE n (docs/data/story-analysis/c-routines.csv); None = reserved no-op
 ROUTINES = {
-    0x00: 'choose_item', 0x01: 'merit_shop', 0x02: 'mojyamon_trade', 0x03: None, 0x04: None, 0x05: None,
+    0x00: 'choose_item', 0x01: 'merit_shop', 0x02: 'mojyamon_trade', 0x03: 'farm_counter', 0x04: None, 0x05: None,
     0x06: 'start_tournament', 0x07: 'training', 0x08: 'shop', 0x09: 'jukebox', 0x0A: 'birdramon_taxi',
     0x0B: 'item_keeper', 0x0C: 'remove_chosen_item', 0x0D: 'remove_all_chosen_item', 0x0E: 'card_shop',
     0x0F: 'show_bits_box', 0x10: 'close_box2', 0x11: None, 0x12: 'tournament_calendar', 0x13: 'dirt_cart_model',

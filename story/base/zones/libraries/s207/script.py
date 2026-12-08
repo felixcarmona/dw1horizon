@@ -73,7 +73,12 @@ def talk():    # section 11
                         if bits < 500:
                             say(t11.u60)
                             return
-                        give(Item.Supercarrot)
+                        dws("engine.object = 41;")    # Item.Supercarrot
+                        engine.animation.set(5)    # Horizon: how many, in the amount box; the price in hundreds
+                        engine.arg.set(0)
+                        call(Routine.show_bits_box)
+                        call(Routine.farm_counter)
+                        call(Routine.close_box2)
                         if engine.item_did_not_fit:
                             raw.show_textbox(t11.u61)
                             return
@@ -81,13 +86,19 @@ def talk():    # section 11
                         if bits < 500:
                             say(t11.u62)
                             return
-                        give(Item.HawkRadish)
+                        dws("engine.object = 42;")    # Item.HawkRadish
+                        engine.animation.set(5)
+                        engine.arg.set(0)
+                        call(Routine.show_bits_box)
+                        call(Routine.farm_counter)
+                        call(Routine.close_box2)
                         if engine.item_did_not_fit:
                             raw.show_textbox(t11.u63)
                             return
                     case "c" | _:
                         break
-                take(bits=500)
+                if engine.menu_result == 0:    # Horizon: the amount box was cancelled: back to the list
+                    continue
                 sound(0, 5)
                 wait(250)
                 say(t11.u64)
@@ -146,11 +157,18 @@ def talk():    # section 11
             while True:
                 if bits < 500:
                     break
-                give(Item.GiantMeat)
+                dws("engine.object = 39;")    # Item.GiantMeat
+                engine.animation.set(5)    # Horizon: how many, in the amount box; the price in hundreds
+                engine.arg.set(0)
+                call(Routine.show_bits_box)
+                call(Routine.farm_counter)
+                call(Routine.close_box2)
                 if engine.item_did_not_fit:
                     raw.show_textbox(t11.u41)
                     return
-                take(bits=500)
+                if engine.menu_result == 0:
+                    say(t11.u43)
+                    return
                 sound(0, 5)
                 wait(250)
                 say(t11.u42)

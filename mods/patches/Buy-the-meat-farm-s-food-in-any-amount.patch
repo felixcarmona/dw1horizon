@@ -1,0 +1,156 @@
+From 46c42b540ce003d7063b07d82d7c65b0ec41bcfc Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Mon, 7 Dec 2026 17:52:28 +0000
+Subject: [PATCH] Buy the meat farm's food in any amount
+
+Routine 3 (farm_counter, unused by the game) asks how many in the amount box, charges the bits and gives the food; the farm script passes the item and the price.
+---
+ include/dw/script.h      |  1 +
+ src/main/script_interp.c |  8 ++++--
+ src/shop/script_menu.c   | 60 ++++++++++++++++++++++++++++++++++++++--
+ 3 files changed, 64 insertions(+), 5 deletions(-)
+
+diff --git a/include/dw/script.h b/include/dw/script.h
+index d56668b..1bc45ed 100644
+--- a/include/dw/script.h
++++ b/include/dw/script.h
+@@ -462,6 +462,7 @@ void setupNameSelectorBox(void);
+ void setupNameDisplayBox(void);
+ void openRecycleShop(void);
+ void rollCardPack(void);
++void buyFarmFood(void);
+ void openBuyCardMenu(void);
+ void openSellCardMenu(void);
+ void openMeritShop(void);
+diff --git a/src/main/script_interp.c b/src/main/script_interp.c
+index 354dc49..bafc93e 100644
+--- a/src/main/script_interp.c
++++ b/src/main/script_interp.c
+@@ -400,6 +400,9 @@ int32_t tickScript(void)
+ 				openSellCardMenu();
+ 			}
+ 			break;
++		case 3:
++			buyFarmFood(); /* MOD (amounts): the meat farm's counter */
++			break;
+ 		case 11:
+ 			tickItemKeeper();
+ 			break;
+@@ -476,7 +479,6 @@ int32_t tickScript(void)
+ 				longjmp(SCRIPT_JMP_BUF, 2);
+ 			}
+ 			/* fall through */
+-		case 3:
+ 		case 4:
+ 		case 5:
+ 		case 12:
+@@ -1650,6 +1652,7 @@ void scriptInstruction64to7E(op)
+ 		case 0x00:
+ 		case 0x01:
+ 		case 0x02:
++		case 0x03: /* MOD (amounts): the meat farm's counter */
+ 		case 0x06:
+ 		case 0x08:
+ 		case 0x09:
+@@ -1659,7 +1662,7 @@ void scriptInstruction64to7E(op)
+ 		case 0x12:
+ 		case 0x2f:
+ 			/* MOD (shop overlay): these routines run code from the SHOP slot (script_common.c) */
+-			if (byteArg1 == 0x01 || byteArg1 == 0x02 || byteArg1 == 0x09 || byteArg1 == 0x0a || byteArg1 == 0x0b ||
++			if (byteArg1 == 0x01 || byteArg1 == 0x02 || byteArg1 == 0x03 || byteArg1 == 0x09 || byteArg1 == 0x0a || byteArg1 == 0x0b ||
+ 			    byteArg1 == 0x0e || (byteArg1 == 0x08 && isTriggerSet(TRIGGER_3))) {
+ 				modShopOverlayEnsure();
+ 			}
+@@ -1715,7 +1718,6 @@ void scriptInstruction64to7E(op)
+ 			ACTIVE_INSTRUCTION = SCRIPT_OP_CALL_ROUTINE;
+ 			SCRIPT_TEXTBOX_MODE = 0;
+ 			longjmp(SCRIPT_JMP_BUF, 2);
+-		case 0x03:
+ 		case 0x04:
+ 		case 0x05:
+ 		case 0x11:
+diff --git a/src/shop/script_menu.c b/src/shop/script_menu.c
+index 90ecce7..c933c95 100644
+--- a/src/shop/script_menu.c
++++ b/src/shop/script_menu.c
+@@ -781,6 +781,61 @@ void rollCardPack(void)
+ 	}
+ }
+ 
++/*
++ * MOD (amounts): routine 3, the meat farm's counter (libraries/s207): p247 the food, p248 its price in hundreds of
++ * bits. Asks how many (at most what the bits buy and the stack holds), charges and gives them. p249 is how many were
++ * bought (0: none); TRIGGER_0, the script's "did not fit", is set when the inventory takes none.
++ */
++void buyFarmFood(void)
++{
++	int32_t i;
++	int32_t n;
++	int32_t room;
++
++	switch (SCRIPT_STATE_2) {
++	case 0:
++		SHOP_ITEM_TYPE = readPStat(PSTAT_247);
++		SHOP_ITEM_PRICE = readPStat(PSTAT_248) * 100;
++		/* as giveItem: the item's own stack, else a free slot */
++		room = 0;
++		for (i = 0; i < INVENTORY.size; i++) {
++			if (INVENTORY.types.array[i] == SHOP_ITEM_TYPE) {
++				room = econCap(MOD_ECON_STACK_CAP, 255) - INVENTORY.amounts.array[i];
++				break;
++			}
++			if (INVENTORY.types.array[i] == ITEM_NONE) {
++				room = econCap(MOD_ECON_STACK_CAP, 255);
++			}
++		}
++		n = MONEY / SHOP_ITEM_PRICE;
++		if (n > room) {
++			n = room;
++		}
++		writePStat(PSTAT_249, 0);
++		unsetTrigger(0);
++		if (n <= 0) {
++			setTrigger(0);
++			ACTIVE_INSTRUCTION = 0;
++			break;
++		}
++		MAX_SHOP_AMOUNT = n > 99 ? 99 : n;
++		openAmountBox(5);
++		SCRIPT_STATE_2 = 1;
++		SCRIPT_TEXTBOX_MODE = 0;
++		break;
++	case 9:
++		MONEY -= SHOP_AMOUNT * SHOP_ITEM_PRICE;
++		UPDATE_SHOP_BIT_BOX = 1;
++		giveItem(SHOP_ITEM_TYPE, SHOP_AMOUNT);
++		writePStat(PSTAT_249, SHOP_AMOUNT);
++		/* fallthrough */
++	case 8:
++		setInputRepeatMask(0);
++		ACTIVE_INSTRUCTION = 0;
++		break;
++	}
++}
++
+ void openBuyCardMenu(void)
+ {
+ 	uint8_t owner = readPStat(PSTAT_254);
+@@ -3519,12 +3574,13 @@ void renderNamingUnderscore(uint8_t boxId, int16_t x, int16_t y, int16_t w)
+  *   2, card packs (rollCardPack): "Card pack", the price, the amount and what they cost; ✕ goes to case 9, △ to 8
+  *   3, cards for merit and 4, items for merit (openMeritShop): as 2 with the card or the item; ✕ goes to case 8 or 0xc,
+  *      △ back to the list, which stays open behind the box
++ *   5, the meat farm's food (buyFarmFood): as 4; ✕ goes to case 9, △ to 8
+  * The text is one row (ITEM_MENU_SUB_TEXTBOX_LINE: the dialogue box's spare page), in columns: the name at 0, the price at
+  * 0x60, the amount at 0x9c and the cost at 0xb4 (as the shop's).
+  */
+ static uint8_t AMOUNT_KIND;
+-static const uint8_t AMOUNT_CONFIRM_STATE[] = { 0, 0, 9, 8, 0xc };
+-static const uint8_t AMOUNT_CANCEL_STATE[] = { 0, 0, 8, 1, 1 };
++static const uint8_t AMOUNT_CONFIRM_STATE[] = { 0, 0, 9, 8, 0xc, 9 };
++static const uint8_t AMOUNT_CANCEL_STATE[] = { 0, 0, 8, 1, 1, 8 };
+ 
+ static uint8_t *amountName(uint8_t *out, char *name)
+ {
+-- 
+2.55.0
+

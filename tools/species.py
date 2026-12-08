@@ -54,6 +54,7 @@ import argparse, collections, copy, csv, glob, json, os, re, struct, subprocess,
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
+if ROOT not in sys.path: sys.path.append(ROOT)   # `tools.` imports when run as a script (lint, flat sprites)
 EXTRACTED = os.path.join(ROOT, 'extracted')
 EXE_PATH = os.path.join(EXTRACTED, 'SLUS_010.32')
 ALLTIM = os.path.join(EXTRACTED, 'CHDAT', 'ALLTIM.TIM')

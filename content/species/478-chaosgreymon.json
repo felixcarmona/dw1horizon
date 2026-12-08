@@ -28,9 +28,10 @@
   "boosted_technique": "Inifinity Burn",
   "condition_bubble": [0, -120, 0, 4],
   "effect_origins": [[4, 260, 30, 0, 4, 0, -40, -90], [9, 0, 75, 50, 12, 0, 0, 0], [9, 192, 32, 0, 12, 0, 0, 0],
-                     [1, 0, 0, 0, 1, 0, 0, 0], [13, 15, 16, 18, 2, 0, -70, -100], [18, 30, 0, 19, 4, 0, -40, -90]],
-  "effect_origin_fallback": [2, 0, -70, -100],
+                     [1, 0, 0, 0, 1, 0, 0, 0], [13, 15, 16, 18, 2, 0, -70, -100],
+                     [18, 30, 0, 19, 4, 0, -40, -90]],
   "_effect_origins": "MetalGreymon's rows (effects type 12) moved onto WarGreymon's skeleton: head (4) -> in front of the helmet (4), 9 -> the foot (12), hips stay, 13 and 18 -> the chest (2) and the helmet",
+  "effect_origin_fallback": [2, 0, -70, -100],
   "wild": {"hp": 4158, "mp": 4172, "off": 553, "def": 476, "speed": 413, "brain": 420, "bits": 2100},
   "partner": {
     "voice": 10,

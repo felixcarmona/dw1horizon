@@ -49,6 +49,7 @@ class BundleStartup(unittest.TestCase):
             (repo / recipe).parent.mkdir(parents=True)
             (repo / recipe).write_text('{"untracked_inputs":{"build_folders":["private-models"]}}')
             (repo / 'tools/languages.py').write_text('')
+            (repo / 'tools/chinese.py').write_text('')
             (repo / 'tools/city_residents.py').write_text('')
             (repo / 'tools/cards.py').write_text('')
             private = repo / 'build/private-models/input'
@@ -61,7 +62,7 @@ class BundleStartup(unittest.TestCase):
                 self.assertFalse((Path(root) / 'build/private-models/input').exists())
                 return {'steps': {}}, str(work)
 
-            git = [SimpleNamespace(stdout=recipe + '\ntools/languages.py\ntools/city_residents.py\ntools/cards.py\n'), SimpleNamespace(stdout='')]
+            git = [SimpleNamespace(stdout=recipe + '\ntools/languages.py\ntools/chinese.py\ntools/city_residents.py\ntools/cards.py\n'), SimpleNamespace(stdout='')]
             with patch.object(D, 'REPO', str(repo)), \
                  patch.object(D.subprocess, 'run', side_effect=git), \
                  patch.object(D, 'needs_usa_paths', return_value=set()), \
@@ -81,7 +82,7 @@ class BundleStartup(unittest.TestCase):
             tracked = [p.relative_to(ROOT).as_posix()
                        for p in (ROOT / 'tools/derive').rglob('*.py')]
             tracked += [p.relative_to(ROOT).as_posix() for p in (ROOT / 'tools/tamer_looks').glob('*.py')]
-            tracked += ['tools/languages.py', 'tools/city_residents.py', 'tools/cards.py', 'tools/tamer_pack.py',
+            tracked += ['tools/languages.py', 'tools/chinese.py', 'tools/city_residents.py', 'tools/cards.py', 'tools/tamer_pack.py',
                         'tools/curling_banners.py', 'tools/dwmap.py',
                         'tools/coldsplit.py', 'tools/mmd.py', 'tools/derive/recipes/everything.json']
             for name in tracked:
@@ -105,7 +106,7 @@ class BundleStartup(unittest.TestCase):
             env = dict(os.environ)
             env.pop('PYTHONPATH', None)
             result = subprocess.run([sys.executable, '-S', '-c',
-                                     'from tools.derive.steps import owned; from tools import city_residents, cards; owned()'],
+                                     'from tools.derive.steps import owned; from tools import chinese, city_residents, cards; owned()'],
                                     cwd=out / 'bundle', env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
 
