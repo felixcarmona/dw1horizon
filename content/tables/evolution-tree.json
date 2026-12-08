@@ -441,7 +441,7 @@
       "parents": ["Mojyamon", "Frigimon", "Golemon", "Hyogamon", "Ikkakumon"],
       "reason": "Canon main line, then family and shared specialty."
     },
-    "SkullMammothmon": {"parents": ["Mammothmon", "SkullGreymon", "Vermilimon", "Triceramon"], "reason": "Canon main line, then family and shared specialty.", "chain": true, "parent_reasons": {"SkullGreymon": "Undead skeletal beasts; battle and ice. Second Mega choice.", "Vermilimon": "Second Mega choice: heavy horned beast family; earth and battle.", "Triceramon": "Second Mega choice: heavy horned beast family; earth and battle."}},
+    "SkullMammothmon": {"parents": ["Mammothmon", "SkullGreymon", "Vermilimon"], "reason": "Canon main line, then family and shared specialty.", "chain": true, "parent_reasons": {"SkullGreymon": "Undead skeletal beasts; battle and ice. Second Mega choice.", "Vermilimon": "Second Mega choice: heavy horned beast family; earth and battle."}},
     "Garbagemon": {
       "parents": ["Sukamon", "Geremon", "Roachmon", "Raremon", "ShellNumemon"],
       "reason": "Canon main line, then family and shared specialty."
@@ -668,11 +668,12 @@
       "chain": true
     },
     "Cannondramon": {
-      "parents": ["Assaultmon", "MetalTyrannomon", "Bulbmon", "Brachiomon"],
+      "parents": ["Assaultmon", "MetalTyrannomon", "Bulbmon", "Brachiomon", "Triceramon"],
       "reason": "Canon main line, then family and shared specialty.",
       "chain": true,
       "parent_reasons": {
-        "Brachiomon": "Canon: Wikimon lists Brachimon -> Cannondramon; dinosaur to dragon, data. Shares fire."
+        "Brachiomon": "Canon: Wikimon lists Brachimon -> Cannondramon; dinosaur to dragon, data. Shares fire.",
+        "Triceramon": "Second Mega choice: armored dinosaur to cannon dragon, both data."
       }
     },
     "MaloMyotismon": {
@@ -862,7 +863,7 @@
     }
   ],
   "canon_link_exceptions": [{"parent": "Tsunomon", "child": "Gabumon", "reason": "Canon Adventure Baby II to Rookie line. Tsunomon keeps its original air/ice identity and Gabumon keeps battle/fire; NEW DIGIMON on only, alongside the original Koromon route."}],
-  "specialty_exceptions": [{"parent": "Otamamon", "child": "Geremon", "reason": "Retained canon route explicitly permitted despite no shared specialty; Geremon retains its original filth specialty."}],
+  "specialty_exceptions": [{"parent": "Otamamon", "child": "Geremon", "reason": "Retained canon route explicitly permitted despite no shared specialty; Geremon retains its original filth specialty."}, {"parent": "Triceramon", "child": "Cannondramon", "reason": "Council request: Cannondramon is the second Mega of Triceramon despite no shared specialty."}],
   "canon_levels": "Phoenixmon, HerculesKabuterimon, MetalEtemon, Machinedramon, Analogman and Jijimon are Megas with NEW DIGIMON on. No Champion-to-Mega exceptions: Phoenixmon follows fire/air Ultimates and HerculesKabuterimon follows forest/insect Ultimates. Explicit off JSON retains the original levels and routes with NEW DIGIMON off. Red Ruby, Beetlepearl and Metalbanana require an Ultimate when their target is Mega. Whamon (24) is Ultimate; story Whamon (146) is unchanged.",
   "version": 2,
   "sheet_megas": [
@@ -1187,7 +1188,7 @@
     "254": {"from": [239, 217, 284], "to": [64, 112]},
     "255": {"from": [226, 190, 286], "to": []},
     "256": {"from": [16], "to": [188, 200, 201, 252]},
-    "257": {"from": [47, 189, 193, 330, 261], "to": [373, 268]},
+    "257": {"from": [47, 189, 193, 330, 261], "to": [373, 405]},
     "258": {"from": [306, 63, 62], "to": []},
     "259": {"from": [51, 193, 262, 187, 67], "to": [210, 60]},
     "260": {"from": [265, 8, 320, 69], "to": [405, 115]},
@@ -1198,7 +1199,7 @@
     "265": {"from": [84, 351], "to": [260, 266]},
     "266": {"from": [8, 253, 265, 292], "to": [373, 181]},
     "267": {"from": [52, 23, 108, 72, 218], "to": [268, 191]},
-    "268": {"from": [267, 26, 88, 257], "to": []},
+    "268": {"from": [267, 26, 88], "to": []},
     "269": {"from": [39, 87, 332, 264, 231], "to": [307, 65]},
     "270": {"from": [13, 27, 244], "to": []},
     "271": {"from": [219, 61, 304, 56, 24], "to": []},
@@ -1276,7 +1277,7 @@
     "402": {"from": [], "to": []},
     "403": {"from": [314, 223], "to": []},
     "404": {"from": [], "to": []},
-    "405": {"from": [310, 260, 313, 126], "to": []},
+    "405": {"from": [310, 260, 313, 126, 257], "to": []},
     "406": {"from": [66, 229, 311], "to": []},
     "407": {"from": [246, 294], "to": []},
     "408": {"from": [61, 112], "to": []},
