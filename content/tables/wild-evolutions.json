@@ -199,7 +199,7 @@
   },
   "150": {
    "to": null,
-   "why": "Its disc route is Analogman, a human."
+   "why": "It has no wild evolution."
   },
   "154": {
    "to": "route",
@@ -1190,7 +1190,7 @@
   {
    "from": 294,
    "to": 289,
-   "off": 116,
+   "off": null,
    "source": "tree"
   },
   {

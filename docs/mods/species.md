@@ -206,7 +206,7 @@ lists and objects on one line); load → dump is byte-equal (selftest `species-f
 | `sizing`, `size` | (tooling) | the natural size measured from the model; a hand override `{"height", "radius"}` | none |
 | `needs_ram_mb` | (build) | 8: a partner model that only fits the 8 MB buffer; left out of a 2 MB disc | 2 |
 | `partner` | the partner rows (record `SPECIES_FLAG_PARTNER`) | present = it can be a partner; the keys below | not a partner |
-| `off_chart` | left out of the chart block and the partner list | `true`: an imported partner the player cannot get (NeoCrimson, BlackWarGreymon). It has no evolution route, the evolution chart, the Cheats species list and the Horizon Master medal leave it out, and a save that already has it as partner keeps raising it with its `partner` rows. As an enemy it is unchanged | left out |
+| `off_chart` | left out of the chart block and the partner list | `true`: a partner of the mod the player cannot get (NeoCrimson, BlackWarGreymon, Analogman). It has no evolution route, the evolution chart, the Cheats species list and the Horizon Master medal leave it out, and a save that already has it as partner keeps raising it with its `partner` rows. As an enemy it is unchanged | left out |
 | `partner.voice` | `DIGIMON_VLALL_SOUND_ID` | VLALL chunk (the long care voices) | 15 |
 | `partner.hunger_hours` | `hungerTimes[8]` | ≤ 8 hours of the day (Fresh and In-Training ignore them: every 2 / 3 hours) | required |
 | `partner.energy_max`, `energy_fed`, `energy_per_hour` | `energyCap`, `energyThreshold`, `energyUsage` | the cap; the energy at birth and the "fed" line (below it when the hunger times out: a care mistake); lost every game hour | required |
