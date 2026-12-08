@@ -73,8 +73,8 @@
     },
     "zones/trash-mountain/s159-165/script.py": {
       "original_sha256": "972b57917b68fe950b64f6291edb7ee22e585f0d94f3958a7416be1e29b2e204",
-      "authored_sha256": "f48942577324a52b5dcd184693222e992cfe2b69ab418fc82d75f5a4c9f2c7b5",
-      "reason": "Five-session training and narrator choice ownership; finish recruitment dialogue before the walking departure; Announce completed city recruitment with localized narration and the regional jingle; the tamer and partner watch Sukamon leave for the city"
+      "authored_sha256": "083c7b3d0b48dc2cf60dd88d1eaa31347587967fae266aaeaa080c516c0d34dc",
+      "reason": "Five-session training and narrator choice ownership; finish recruitment dialogue before the walking departure; Announce completed city recruitment with localized narration and the regional jingle; the tamer and partner watch Sukamon leave for the city; up to 99 copies of one card, so the Trash Mountain card gift stops at 99"
     },
     "zones/ancient-glacial-region/s077-80/script.py": {
       "original_sha256": "0a7cc96761002c62b15d5c31b6d735f9e909b4c3bfed7da7e1b82c1f886ea322",
