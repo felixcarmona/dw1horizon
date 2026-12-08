@@ -5,7 +5,7 @@ import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).r
 from host_tree import host_tree
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from tools.test_cheats import compile_check, function
+from tools.test_cheats import compile_check, function, lang_is_zh
 
 
 def main():
@@ -236,7 +236,7 @@ def test_lookup(work):
     table=menu[start:menu.index('\n};',start)+3]
     names=re.search(r'^static char \*MOD_LANGUAGE_NAMES[^;]+;',menu,re.M)[0]
     strings=''.join(f'#define {key} "{key}"\n' for key in sorted(set(re.findall(r'MOD_OPT_STR_\w+',table+names))))
-    codebase='#include <stdint.h>\n#include <assert.h>\n#include <string.h>\n#define MOD_LANGS 10\n#define MOD_LANG_ZH 8\nint MOD_LANG;\nint modLanguageAt(int n){return n;}\nint modLanguageCount(void){return 10;}\n'
+    codebase='#include <stdint.h>\n#include <assert.h>\n#include <string.h>\n#define MOD_LANGS 11\n#define MOD_LANG_ZH 8\n'+lang_is_zh(work)+'\nint MOD_LANG;\nint modLanguageAt(int n){return n;}\nint modLanguageCount(void){return 11;}\n'
     for font in (0,1):
         code=codebase+f'#define FONT_SWITCH {font}\n'+constants+'\n'+strings+table+'\n'+names+'\n'
         for name in ('modOptionLanguageName','modOptionText'):
@@ -244,19 +244,22 @@ def test_lookup(work):
             code+=menu[start.start():menu.index('\n}',start.end())+2]+'\n'
         code+=function(menu,'modOptionCount')+r"""
 int main(void) {
-    for(MOD_LANG=0;MOD_LANG<=8;MOD_LANG+=8) {
+    static const int langs[] = {0, 8, 10};   /* English, both Chinese scripts */
+    for(int n=0;n<3;n++) {
+        MOD_LANG=langs[n];
         assert(modOptionCount(MOD_OPT_ROW_FPS)==3);
         assert(modOptionCount(MOD_OPT_ROW_DIFF)==3);
-        assert(modOptionCount(MOD_OPT_ROW_LANG)==10);
+        assert(modOptionCount(MOD_OPT_ROW_LANG)==11);
         assert(strcmp(modOptionText(MOD_OPT_ROW_FPS,1),MOD_OPT_STR_AUTO)==0);
         assert(strcmp(modOptionText(MOD_OPT_ROW_FPS,2),MOD_OPT_STR_60)==0);
         assert(strcmp(modOptionText(MOD_OPT_ROW_FPS,3),MOD_OPT_STR_20)==0);
         assert(strcmp(modOptionText(MOD_OPT_ROW_DIFF,3),MOD_OPT_STR_HARD)==0);
 #if FONT_SWITCH
-        assert(modOptionCount(MOD_OPT_ROW_FONT)==(MOD_LANG==8?1:3));
-        assert(strcmp(modOptionText(MOD_OPT_ROW_FONT,3),MOD_OPT_STR_ORIGINAL)==0);
+        assert(modOptionCount(MOD_OPT_ROW_FONT)==(MOD_LANG?1:2));
+        assert(strcmp(modOptionText(MOD_OPT_ROW_FONT,1),MOD_OPT_STR_NEW)==0);
+        assert(strcmp(modOptionText(MOD_OPT_ROW_FONT,2),MOD_OPT_STR_CLASSIC)==0);
 #endif
-        for(int k=1;k<=10;k++)assert(modOptionText(MOD_OPT_ROW_LANG,k)==MOD_LANGUAGE_NAMES[k-1]);
+        for(int k=1;k<=11;k++)assert(modOptionText(MOD_OPT_ROW_LANG,k)==MOD_LANGUAGE_NAMES[k-1]);
     }
 }
 """

@@ -80,6 +80,12 @@ def compile_check(code):
         subprocess.run([str(binary)], check=True)
 
 
+def lang_is_zh(work):
+    """The tree's own MOD_LANG_IS_ZH, which the OPTIONS helpers use."""
+    header = (work / 'include/dw/lang.h').read_text()
+    return next(line for line in header.splitlines() if line.startswith('#define MOD_LANG_IS_ZH'))
+
+
 def main():
     work = host_tree()
     menu = (work / 'src/main/main_menu.c').read_text()
@@ -140,6 +146,7 @@ void modRosterShowCaption(int type) { effects++; }
     code += '\n' + rows + r'''
 #define MOD_BUTTONS_JP 1
 #define MOD_LANG_ZH 8
+''' + lang_is_zh(work) + r'''
 int MOD_COLD_CACHE_TYPE=0;
 static int32_t MOD_LANGUAGE_SKIP;
 int modLanguageAt(int v) { return v; }
