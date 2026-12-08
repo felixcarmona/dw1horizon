@@ -29,15 +29,17 @@ def station():
     tamer.say(t60.u3)
     chaosgreymon.play(28)
     wait(2000)
-    if fight(chaosgreymon, escape=False) == "won":
+    fight(chaosgreymon, escape=False)
+    chaosgreymon.walk(-156, 1092)
+    chaosgreymon.play(43)
+    wait(2000)
+    # a lost fight wakes the tamer at Jijimon's; the reward comes where the base speaks first after the fight
+    if engine.result == 1:
         give(Item.BoardFragment1)
         if engine.item_did_not_fit:
             narrator.say("Your bag is full, so the fragment stays here. Win again with room in the bag.")
         else:
             narrator.say("Received the {item Item.BoardFragment1}.")
-    chaosgreymon.walk(-156, 1092)
-    chaosgreymon.play(43)
-    wait(2000)
     tamer.say(t60.u4)
     tamer.face(chaosgreymon)
     chaosgreymon.arrived()

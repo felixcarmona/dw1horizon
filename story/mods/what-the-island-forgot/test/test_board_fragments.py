@@ -42,9 +42,11 @@ class BoardFragments(unittest.TestCase):
                 section = block(mod, 'section(60)')
                 self.assertEqual(section[0], f'if (!has(item({item}))) {{')          # only while it is not in the bag
                 body = section[1:-1]
-                won = body.index('if (won) {')
-                self.assertTrue(body[won - 1].startswith('battle(foes: ['), body[won - 1])
-                given = block(body[won:], 'if (won) {')
+                won = body.index('if (engine.result == 1) {')                   # the battle was won
+                self.assertTrue(body[won - 1].startswith('wait('), body[won - 1])  # after the base's post-fight moves
+                self.assertTrue(body[won + 1].startswith('give('))
+                self.assertTrue(body[won - 5].startswith('battle(foes: ['), body[won - 5])
+                given = block(body[won:], 'if (engine.result == 1) {')
                 self.assertEqual(given[0], f'give(item({item}));')
                 self.assertEqual(given[1], 'if (engine.item_did_not_fit) {')          # a full bag: a line, nothing saved
                 self.assertIn('else {', ' '.join(given))
