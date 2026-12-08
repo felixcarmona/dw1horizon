@@ -25,7 +25,9 @@ writes anywhere but OUT.png.
   --scale S                pixels per game unit (grid and angles default 0.8; bones fits the model to 620 pixels)
 
 The pose is the first tick of the slot with the root's own motion and scale left out, as tools/sizes.py measures
-it. Heights are the highest vertex above the ground (y = 0) in that pose. Pictures are made with animsheet's
+it. A species the engine draws bigger or smaller by number (content/tables/species-rules.json `modelScale`:
+Meteormon at 150 %) is drawn and measured at that size, so heights are the ones seen in the game.
+Heights are the highest vertex above the ground (y = 0) in that pose. Pictures are made with animsheet's
 rasterizer, which skips the faces turned away from the camera as the game does (RotNclip in model.c): a face
 that shows only from inside, such as a mouth lining, is not drawn over the outside; standard library only.
 """
@@ -155,7 +157,15 @@ class Build:
 
 
 # ---------------------------------------------------------------- posing
-def posed(model, skeleton, slot=0, tick=1):
+def engine_scale(t):
+    """What the game multiplies species t's model by (modModelScale reads MOD_MODEL_SCALE, built from species-rules.json
+    `modelScale`; 4096 = 100 %)."""
+    with open(os.path.join(ROOT, 'content/tables/species-rules.json')) as h:
+        rows = json.load(h)['modelScale']
+    return next((r['percent'] * 4096 // 100 for r in rows if r['species'] == t), 4096) / 4096
+
+
+def posed(model, skeleton, slot=0, tick=1, scale=1.0):
     """[(bone, [3 world points], uvs or None, decoded primitive)] of tick `tick` (1 = the first) of `slot`: the root's
     own motion and scale left out, Y down, the ground at 0 (tools/sizes.py posed_points, kept per triangle and per
     bone)."""
@@ -184,7 +194,7 @@ def posed(model, skeleton, slot=0, tick=1):
         if obj < 0:
             continue
         M = get(b)
-        wv = [tuple(M[r][0] * x + M[r][1] * y + M[r][2] * z + M[r][3] for r in range(3))
+        wv = [tuple(scale * (M[r][0] * x + M[r][1] * y + M[r][2] * z + M[r][3]) for r in range(3))
               for x, y, z, _ in model.tmd.obj_verts(obj)]
         faces[b] = len(model.tmd.objects[obj].prims)
         for prim in model.tmd.objects[obj].prims:
@@ -306,7 +316,7 @@ def cmd_grid(a):
     for t in ids:
         for tried in ([False, True] if a.both and t in over else [t in over]):
             name, model, skeleton, tim = B.load(t, *(over[t] if tried else ()))
-            tris, _ = posed(model, skeleton, a.slot, a.tick)
+            tris, _ = posed(model, skeleton, a.slot, a.tick, engine_scale(t))
             cols.append(dict(id=t, name=name + (' *' if tried else ''), height=height_of(tris),
                              views=[Sprite(tris, yaw, scale, tim) for yaw in (0, 90)]))
     tamer = cols[0]['height']
@@ -349,7 +359,7 @@ def one(a):
     if set(over) - {t}:
         stop('--model and --try are for the species drawn')
     name, model, skeleton, tim = B.load(t, *over.get(t, ()))
-    tris, faces = posed(model, skeleton, a.slot, a.tick)
+    tris, faces = posed(model, skeleton, a.slot, a.tick, engine_scale(t))
     return t, name + (' *' if over else ''), skeleton, tim, tris, faces
 
 
