@@ -66,8 +66,8 @@
    "why": "The original disc route (Geremon to Etemon)."
   },
   "88": {
-   "to": "NeoCrimson",
-   "why": "A wild enemy still becomes NeoCrimson, which no partner can."
+   "to": "route",
+   "why": "Its evolution list: SkullMammothmon."
   },
   "89": {
    "to": "route",
@@ -212,10 +212,6 @@
   "175": {
    "to": "route",
    "why": "The original disc route (Ninjamon to Mamemon)."
-  },
-  "277": {
-   "to": "NeoCrimson",
-   "why": "A wild enemy still becomes NeoCrimson, which no partner can."
   }
  },
  "rows": [
@@ -383,7 +379,7 @@
   },
   {
    "from": 88,
-   "to": 402,
+   "to": 268,
    "off": null,
    "source": "hand"
   },
@@ -1112,12 +1108,6 @@
    "to": 272,
    "off": 25,
    "source": "tree"
-  },
-  {
-   "from": 277,
-   "to": 402,
-   "off": null,
-   "source": "hand"
   },
   {
    "from": 278,
