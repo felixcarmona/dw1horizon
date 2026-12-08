@@ -38,7 +38,9 @@ number of rewinds each egg may make (below).
   `lookPageQuiz` (`game_menu.c`) sends state 0x30 straight to 0x18, naming the partner: no boy or girl, tamer name or
   Look page.
 - It then sets `MOD_CHEATS_TRANSITION` to 3. The main loop leaves the world as it does for a save loaded from Cheats,
-  fades out and enters the new-game path (`MAIN_STATE` 0).
+  fades out and enters the new-game path (`MAIN_STATE` 0). Before it, it reads MENU and EVL's tail again
+  (`loadTitleMenuOverlays`, as the title does): `lookPageQuiz` lives in that tail, and a fight in the world overwrites
+  it, so without the read the game stopped on the questions' result box.
 
 A state that should carry over needs its place in `modNewGamePlusReset`; anything else is
 reset by default.
