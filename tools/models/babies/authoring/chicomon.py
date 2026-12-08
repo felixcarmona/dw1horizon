@@ -114,8 +114,8 @@ for j in range(NC):
 
 # ---------------------------------------------------------------- the ear: one loft from the front of the head to the tip
 # (z, top y, half width, bottom y, or None where it sits on the head)
-EAR = [(-45, -33, 18, None), (-33, -41, 34, None), (-20, -58, 42, None), (-8, -69, 47, None), (8, -81, 49, None),
-       (22, -77, 46, None), (36, -69, 38, None), (49, -59, 23, -22), (66, -57, 16, -37), (90, -53, 9, -41)]
+EAR = [(-45, -33, 14, None), (-33, -46, 24, None), (-20, -62, 31, None), (-8, -71, 36, None), (8, -81, 38, None),
+       (22, -79, 35, None), (36, -69, 27, None), (49, -59, 23, -22), (66, -57, 16, -37), (90, -53, 9, -41)]
 TIP = (0, -46, 120)
 
 
@@ -127,13 +127,13 @@ rings = []
 for z, ty, w, by in EAR:
     base = surface(w, z) + 3 if by is None else (ty + by) / 2
     h = base - ty
-    if by is None:      # root: concave flare, narrow knob above a wide foot
-        side = [(w, base), (w * 0.62, base - h * 0.35), (w * 0.40, base - h * 0.74)]
+    if by is None:      # root: a rounded knob with two low bumps beside the middle
+        side = [(w, base), (w * 0.68, base - h * 0.66), (w * 0.40, ty - 1)]
         bottom = surface(0, z) + 8
     else:
         side = [(w * 0.8, base + h * 0.55), (w, base), (w * 0.6, base - h * 0.7)]
         bottom = by
-    pts = [(x, y) for x, y in side] + [(0, ty)] + [(-x, y) for x, y in reversed(side)] + [(0, bottom)]
+    pts = [(x, y) for x, y in side] + [(0, ty + 3 if by is None else ty)] + [(-x, y) for x, y in reversed(side)] + [(0, bottom)]
     rings.append(([V((x, y, z)) for x, y in pts], (0, (ty + bottom) / 2, z)))
 for (r0, c0), (r1, c1) in zip(rings, rings[1:]):
     hidden = rings.index((r1, c1)) <= 6                            # the underside of the root is inside the head
@@ -194,7 +194,7 @@ t[:] = BLUE + (255,)
 
 
 def blush_at(th, y):
-    return np.clip(1.15 - np.hypot((np.abs(th) - 45) / 13.0, (y - 11) / 11.0), 0, 1)
+    return np.clip(1.25 - np.hypot((np.abs(th) - 45) / 14.0, (y - 11) / 12.0), 0, 1)
 
 
 def blush_paint(th, y):
@@ -239,7 +239,7 @@ def mouth_frame(x):
     a_ = cv2.resize(ink.astype(np.float32), (24, 22), interpolation=cv2.INTER_AREA)
     red = cv2.resize(inside.astype(np.float32), (24, 22), interpolation=cv2.INTER_AREA)
     canvas = np.zeros((22, 24, 3), np.uint8) + np.array(BLUE, np.uint8)
-    canvas[a_ > 0.3] = (24, 24, 32)
+    canvas[a_ > 0.2] = (24, 24, 32)
     canvas[red > 0.5] = (136, 72, 64)
     f = np.zeros((16, 24, 4), np.uint8); f[..., :3] = canvas[:16]; f[..., 3] = 255
     return f
