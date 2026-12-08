@@ -3,7 +3,7 @@
   "digimon": [
     {
       "slot": 0,
-      "species": "MetalGreymonVirus136",
+      "species": "VirusGreymon136",
       "at": [-400, 3400],
       "facing": 0,
       "follow": 1,

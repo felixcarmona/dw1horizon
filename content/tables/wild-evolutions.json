@@ -161,6 +161,26 @@
    "to": "route",
    "why": "Its evolution list: Cannondramon."
   },
+  "136": {
+   "to": "ChaosGreymon",
+   "why": "The dark line of VirusGreymon; BlackWarGreymon is off the chart."
+  },
+  "179": {
+   "to": "ChaosGreymon",
+   "why": "The dark line of VirusGreymon; BlackWarGreymon is off the chart."
+  },
+  "148": {
+   "to": "SkullMammothmon",
+   "why": "The wild SkullGreymon turns into the other skeleton beast."
+  },
+  "224": {
+   "to": "WarGreymon",
+   "why": "The vaccine line."
+  },
+  "257": {
+   "to": "Cannondramon",
+   "why": "Armored dinosaur to cannon dragon."
+  },
   "131": {
    "to": "route",
    "why": "The original disc route (Airdramon to Megadramon)."
@@ -179,7 +199,7 @@
   },
   "150": {
    "to": null,
-   "why": "Its disc route is Analogman, a human."
+   "why": "It has no wild evolution."
   },
   "154": {
    "to": "route",
@@ -617,9 +637,9 @@
   },
   {
    "from": 136,
-   "to": 404,
+   "to": 478,
    "off": null,
-   "source": "tree"
+   "source": "hand"
   },
   {
    "from": 137,
@@ -689,9 +709,9 @@
   },
   {
    "from": 148,
-   "to": 478,
+   "to": 268,
    "off": null,
-   "source": "tree"
+   "source": "hand"
   },
   {
    "from": 149,
@@ -869,9 +889,9 @@
   },
   {
    "from": 179,
-   "to": 404,
+   "to": 478,
    "off": null,
-   "source": "tree"
+   "source": "hand"
   },
   {
    "from": 180,
@@ -985,7 +1005,7 @@
    "from": 224,
    "to": 373,
    "off": null,
-   "source": "tree"
+   "source": "hand"
   },
   {
    "from": 225,
@@ -1064,6 +1084,12 @@
    "to": 252,
    "off": null,
    "source": "tree"
+  },
+  {
+   "from": 257,
+   "to": 405,
+   "off": null,
+   "source": "hand"
   },
   {
    "from": 259,
@@ -1164,7 +1190,7 @@
   {
    "from": 294,
    "to": 289,
-   "off": 116,
+   "off": null,
    "source": "tree"
   },
   {

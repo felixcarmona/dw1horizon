@@ -48,10 +48,10 @@
     "training": {"animation": 61, "hit_tick": 20}
   },
   "evolution": {
-    "from": [12],
+    "from": [224],
     "to": [],
     "requirements": {
-      "digimon": 12,
+      "digimon": 224,
       "hp": 500,
       "mp": 400,
       "offense": 500,

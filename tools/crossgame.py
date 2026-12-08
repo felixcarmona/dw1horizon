@@ -455,7 +455,7 @@ def tex_distance(a, b, cm):
 ALIASES = {
     'hkabuterimon': 'HerculesKabuterimon', 'herculeskabuterimon': 'HerculesKabuterimon', 'dokunemmon': 'Dokunemon', 'zassomon': 'Weedmon',
     'mastertyrannomon': 'MasterTyrannomon', 'kingofsukamon': 'KingSukamon', 'kingsukamon': 'KingSukamon', 'chimeramon': 'Kimeramon',
-    'metalgreymon': 'MetalGreymonVirus', 'goburimon': 'Goblimon', 'snowgoburimon': 'SnowGoblimon',
+    'metalgreymon': 'VirusGreymon', 'metalgreymonvirus': 'VirusGreymon', 'metalgreymonvaccine': 'MetalGreymon', 'goburimon': 'Goblimon', 'snowgoburimon': 'SnowGoblimon',
     'sharmamon': 'Shamamon', 'darkrizamon': 'DarkLizardmon', 'panjyamon': 'IceLeomon', 'rockmon': 'Golemon',
     'pinocchimon': 'Puppetmon', 'ltoyagumon': 'ToyAgumon', 'holydramon': 'Magnadramon',
     'holyangemon': 'MagnaAngemon', 'tailmon': 'Gatomon', 'vamdemon': 'Myotismon', 'omegamon': 'Omnimon',
@@ -517,7 +517,7 @@ Q_CODES = {
     'TRC': 'Triceramon', 'MSD': 'MegaSeadramon', 'BLT': 'Boltmon', 'PYO': 'Biyomon', 'TAG': 'ToyAgumon',
     'BAK': 'Bakumon', 'PEN': 'Penguinmon', 'AIR': 'Airdramon', 'BRD': 'Birdramon', 'LEO': 'Leomon',
     'ANG': 'Angemon', 'UNI': 'Unimon', 'GRE': 'Greymon', 'AKB': 'MegaKabuterimon', 'MAN': 'Mammothmon',
-    'GIR': 'Giromon', 'AND': 'Andromon', 'MGR': 'MetalGreymonVirus', 'ZUD': 'Zudomon', 'WGR': 'WarGreymon',
+    'GIR': 'Giromon', 'AND': 'Andromon', 'MGR': 'VirusGreymon', 'ZUD': 'Zudomon', 'WGR': 'WarGreymon',
     'HAG': 'Hagurumon', 'SGB': 'SnowGoblimon', 'BET': 'Betamon', 'NUM': 'Numemon', 'KWA': 'Kuwagamon',
     'WOD': 'Woodmon', 'BKE': 'Bakemon', 'DEV': 'Devimon', 'DLT': 'Deltamon', 'GEK': 'Gekomon',
     'VED': 'Vademon', 'OKW': 'Okuwamon', 'JRE': 'Cherrymon', 'MDV': 'MarineDevimon', 'PNO': 'Puppetmon',

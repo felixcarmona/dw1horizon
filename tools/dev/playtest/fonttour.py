@@ -318,7 +318,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('cue'); ap.add_argument('out')
     ap.add_argument('--proof', action='store_true')
-    ap.add_argument('--long-name', help='the partner species shown with this name (e.g. MetalGreymonVaccine)')
+    ap.add_argument('--long-name', help='the partner species shown with this name (e.g. MetalGreymon)')
     ap.add_argument('--vram', action='store_true', help='also each VRAM text area (NAME-text.png)')
     ap.add_argument('--only', default='menus,proof,world')
     ap.add_argument('--card', default='build/states/file-city.mcd')

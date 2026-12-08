@@ -2930,8 +2930,8 @@ def sec222():    # section 222
     engine.music_mode.set(1)
     music(27)
     if not mt_infinity_metalgreymon_beaten:
-        load(Species.MetalGreymonVirus136)
-        spawn(Species.MetalGreymonVirus136, slot=0, autotalk=True)
+        load(Species.VirusGreymon136)
+        spawn(Species.VirusGreymon136, slot=0, autotalk=True)
 
 @lib.section(223)
 def sec223():    # section 223
@@ -2942,9 +2942,9 @@ def sec223():    # section 223
     spawn(Species.Greymon178, slot=0)
     if engine.game_beaten:
         load(Species.Airdramon131)
-        load(Species.MetalGreymonVirus179)
+        load(Species.VirusGreymon179)
         spawn(Species.Airdramon131, slot=1)
-        spawn(Species.MetalGreymonVirus179, slot=2)
+        spawn(Species.VirusGreymon179, slot=2)
 
 @lib.section(224)
 def sec224():    # section 224

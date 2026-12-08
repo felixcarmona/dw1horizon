@@ -21,6 +21,7 @@
   "battle_music": "normal-battle",
   "boosted_technique": "Delete Program",
   "wild": {"hp": 300, "mp": 300, "off": 50, "def": 50, "speed": 50, "brain": 50, "bits": 100},
+  "off_chart": true,
   "partner": {
     "voice": 10,
     "hunger_hours": [2, 6, 11, 16, 21],
@@ -40,7 +41,7 @@
   },
   "evolution": {
     "requirements": {
-      "digimon": 294,
+      "digimon": -1,
       "hp": -1,
       "mp": 500,
       "offense": -1,

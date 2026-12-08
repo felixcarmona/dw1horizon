@@ -9,7 +9,7 @@ lobby_208 = screen(Screen.arena_lobby_208)
 lobby_223 = screen(Screen.arena_lobby_223)
 greymon = lobby_208.npc(Species.Greymon178, slot=0)
 airdramon = lobby_223.npc(Species.Airdramon131, slot=1)
-metalgreymonvirus = lobby_223.npc(Species.MetalGreymonVirus179, slot=2)
+metalgreymonvirus = lobby_223.npc(Species.VirusGreymon179, slot=2)
 slot5 = lobby_208.npc(None, slot=5)    # no NPC of the .MAP in this slot; the script spawns what stands here
 slot6 = lobby_208.npc(None, slot=6)    # no NPC of the .MAP in this slot; the script spawns what stands here
 t53 = text.s168.sec53

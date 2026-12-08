@@ -64,7 +64,7 @@ def talk():
 #          MasterTyrannomon -> MetalTyrannomon 50           MagnaAngemon -> Andromon 50  Datamon -> Bulbmon 50
 #   5000   Ninjamon -> Starmon 30, Tekkamon 10              MegaSeadramon, WaruSeadramon -> Gigadramon 30, MetalSeadramon 10
 #          Machinedramon -> Chaosdramon 30
-#   10000  Tyrannomon -> MetalTyrannomon 30   Greymon -> MetalGreymon 30   Veedramon -> MetalGreymon (Virus) 30
+#   10000  Tyrannomon -> MetalTyrannomon 30   Greymon -> MetalGreymon 30   Veedramon -> VirusGreymon 30
 #          Growlmon -> WarGrowlmon 30   Leomon -> GrapLeomon 30   Centarumon -> Assaultmon 30   Angemon, Devimon -> Andromon 30
 #          Andromon -> HiAndromon 30    Etemon -> MetalEtemon 30  Airdramon -> Megadramon 20, Gigadramon 10
 #
@@ -96,9 +96,9 @@ def usual_form():
     elif partner.species == Species.Machinedramon:
         raw.set_wreg(w61, 289)   # Chaosdramon
     elif partner.species == Species.Greymon:
-        raw.set_wreg(w61, 224)   # MetalGreymonVaccine
+        raw.set_wreg(w61, 224)   # MetalGreymon
     elif partner.species == Species.Veedramon:
-        raw.set_wreg(w61, 12)    # MetalGreymonVirus
+        raw.set_wreg(w61, 12)    # VirusGreymon
     elif partner.species == Species.Growlmon:
         raw.set_wreg(w61, 326)   # WarGrowlmon
     elif partner.species == Species.Leomon:

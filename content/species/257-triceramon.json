@@ -5,7 +5,7 @@
   "level": "ultimate",
   "vanilla_as": 12,
   "attribute": "data",
-  "specialties": ["earth", "battle", "nature"],
+  "specialties": ["earth", "battle", "fire"],
   "fields": ["nature-spirits", "nightmare-soldiers"],
   "techniques": ["Megaton Punch", "Buster Dive", "Tremar", "Counter", "Dynamite Kick (44)", "Sonic Jab",
                  "Muscle Charge", "War Cry", null, null, null, null, null, "Bit Bomb",
@@ -58,7 +58,7 @@
   },
   "evolution": {
     "from": [47, 189, 193, 330, 261],
-    "to": [373, 404],
+    "to": [373, 405],
     "requirements": {
       "digimon": 47,
       "hp": -1,

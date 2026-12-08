@@ -7,7 +7,7 @@ from ...state import airdramon_killed
 # Ending 4.4 (nobody came to the summit) skipped the reward tail of the game's own ending.
 @city_168.on_enter(when=engine.game_beaten and not recruited(Species.Devimon))
 def the_rewards_of_the_summit():
-    recruit(Species.MetalGreymonVirus)
+    recruit(Species.VirusGreymon)
     recruit(Species.Devimon)
     engine.prosperity.add(7)
 

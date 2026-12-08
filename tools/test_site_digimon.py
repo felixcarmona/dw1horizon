@@ -61,6 +61,8 @@ class Guide(unittest.TestCase):
         allsp = S.load_content()
         members = {t for t, s in allsp.items() if t > 0 and 'partner' in s and not s.get('off_chart')}
         self.assertNotIn(402, members)  # NeoCrimson: an enemy only
+        self.assertNotIn(404, members)  # BlackWarGreymon: an enemy only
+        self.assertNotIn(116, members)  # Analogman: a human
         self.assertEqual(set(self.by), members)
         self.assertEqual(len(self.by), len(self.g['digimon']))
 

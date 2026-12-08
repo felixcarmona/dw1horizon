@@ -1,4 +1,4 @@
-# MetalGreymonVaccine
+# MetalGreymon
 k 180e10
 s f0f0f8
 t b8b8c8

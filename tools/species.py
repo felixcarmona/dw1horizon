@@ -793,9 +793,9 @@ def validate(s):
         raise SystemExit(f'{p}: vanilla: true, for a species the original game raises (left out otherwise)')
     if 'vanilla_as' in s and (s.get('vanilla') or 'partner' not in s or not isinstance(s['vanilla_as'], int)):
         raise SystemExit(f'{p}: vanilla_as: the id of the vanilla species a new partner becomes (tools/vanilla_as.py)')
-    if 'off_chart' in s and (s['off_chart'] is not True or 'partner' not in s or t < NUM_ORIGINAL
+    if 'off_chart' in s and (s['off_chart'] is not True or 'partner' not in s or s.get('vanilla')
                              or (s.get('evolution') or {}).get('from') or (s.get('evolution') or {}).get('to')):
-        raise SystemExit(f'{p}: off_chart: true, for an imported partner with no evolution route (left out otherwise)')
+        raise SystemExit(f'{p}: off_chart: true, for a partner the original game does not raise, with no evolution route (left out otherwise)')
     off = s.get('off')
     if off is not None:
         if (t >= NUM_ORIGINAL or not isinstance(off, dict) or set(off) - {'level', 'stats', 'evolution', 'techniques', 'finisher'}

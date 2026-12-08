@@ -85,7 +85,7 @@
     },
     {
       "id": 80, "name": "metalgreymonvirus", "replaces": 12,
-      "_": "MetalGreymonVirus's cries at their own pitch, a metallic ring.",
+      "_": "VirusGreymon's cries at their own pitch, a metallic ring.",
       "cries": {
         "53": [{"from": [12, 53], "tape": 0, "ops": [["ring", 35, 31]]}],
         "54": [{"from": [12, 54], "tape": 0, "ops": [["ring", 35, 31]]}],
@@ -103,7 +103,7 @@
     },
     {
       "id": 82, "name": "kimeramon", "replaces": 12,
-      "_": "MetalGreymonVirus's cries 1.75 semitones down, muffled and doubled a shade lower.",
+      "_": "VirusGreymon's cries 1.75 semitones down, muffled and doubled a shade lower.",
       "cries": {
         "53": [{"from": [12, 53], "tape": -28, "ops": [["lowpass", 144]], "vol": 92}, {"from": [12, 53], "tape": -34, "vol": 64, "ops": [["lowpass", 144]]}],
         "54": [{"from": [12, 54], "tape": -28, "ops": [["lowpass", 144]], "vol": 92}, {"from": [12, 54], "tape": -34, "vol": 64, "ops": [["lowpass", 144]]}],
@@ -184,7 +184,7 @@
     },
     {
       "id": 91, "name": "digmon", "replaces": 12,
-      "_": "MetalGreymonVirus's cries 0.25 semitones up, an upward glide.",
+      "_": "VirusGreymon's cries 0.25 semitones up, an upward glide.",
       "cries": {
         "53": [{"from": [12, 53], "tape": 4, "ops": [["bend", -15, 15]]}],
         "54": [{"from": [12, 54], "tape": 4, "ops": [["bend", -15, 15]]}],
@@ -355,7 +355,7 @@
     },
     {
       "id": 110, "name": "aeroveedramon", "replaces": 12,
-      "_": "MetalGreymonVirus's cries 2.25 semitones down, a beaten growl.",
+      "_": "VirusGreymon's cries 2.25 semitones down, a beaten growl.",
       "cries": {
         "53": [{"from": [12, 53], "tape": -36, "ops": [["growl", 81, 35]]}],
         "54": [{"from": [12, 54], "tape": -36, "ops": [["growl", 81, 35]]}],
@@ -382,7 +382,7 @@
     },
     {
       "id": 113, "name": "devidramon", "replaces": 12,
-      "_": "MetalGreymonVirus's cries 1 semitone up, muffled and doubled a shade lower.",
+      "_": "VirusGreymon's cries 1 semitone up, muffled and doubled a shade lower.",
       "cries": {
         "53": [{"from": [12, 53], "tape": 16, "ops": [["lowpass", 142]], "vol": 92}, {"from": [12, 53], "tape": 10, "vol": 64, "ops": [["lowpass", 142]]}],
         "54": [{"from": [12, 54], "tape": 16, "ops": [["lowpass", 142]], "vol": 92}, {"from": [12, 54], "tape": 10, "vol": 64, "ops": [["lowpass", 142]]}],
@@ -409,7 +409,7 @@
     },
     {
       "id": 116, "name": "zudomon", "replaces": 12,
-      "_": "MetalGreymonVirus's cries 1 semitone down, thinned, with a bright fifth above.",
+      "_": "VirusGreymon's cries 1 semitone down, thinned, with a bright fifth above.",
       "cries": {
         "53": [{"from": [12, 53], "tape": -16, "ops": [["highpass", 43]], "vol": 92}, {"from": [12, 53], "tape": 96, "vol": 40, "ops": [["highpass", 43]]}],
         "54": [{"from": [12, 54], "tape": -16, "ops": [["highpass", 43]], "vol": 92}, {"from": [12, 54], "tape": 96, "vol": 40, "ops": [["highpass", 43]]}],
@@ -562,7 +562,7 @@
     },
     {
       "id": 133, "name": "diaboromon", "replaces": 12,
-      "_": "MetalGreymonVirus's cries 2 semitones down, a metallic ring.",
+      "_": "VirusGreymon's cries 2 semitones down, a metallic ring.",
       "cries": {
         "53": [{"from": [12, 53], "tape": -32, "ops": [["ring", 23, 29]]}],
         "54": [{"from": [12, 54], "tape": -32, "ops": [["ring", 23, 29]]}],
@@ -1030,7 +1030,7 @@
     },
     {
       "id": 185, "name": "chaosdramon", "replaces": 12,
-      "_": "MetalGreymonVirus's cries 3.25 semitones down, a metallic ring.",
+      "_": "VirusGreymon's cries 3.25 semitones down, a metallic ring.",
       "cries": {
         "53": [{"from": [12, 53], "tape": -52, "ops": [["ring", 35, 33]]}],
         "54": [{"from": [12, 54], "tape": -52, "ops": [["ring", 35, 33]]}],
@@ -1480,7 +1480,7 @@
     },
     {
       "id": 235, "name": "wargreymon", "replaces": 12,
-      "_": "MetalGreymonVirus's cries 1 semitone down, a beaten growl.",
+      "_": "VirusGreymon's cries 1 semitone down, a beaten growl.",
       "cries": {
         "53": [{"from": [12, 53], "tape": -16, "ops": [["growl", 81, 39]]}],
         "54": [{"from": [12, 54], "tape": -16, "ops": [["growl", 81, 39]]}],
@@ -1705,7 +1705,7 @@
     },
     {
       "id": 260, "name": "chaosgreymon", "replaces": 12,
-      "_": "MetalGreymonVirus's cries at their own pitch, muffled and doubled a shade lower.",
+      "_": "VirusGreymon's cries at their own pitch, muffled and doubled a shade lower.",
       "cries": {
         "53": [{"from": [12, 53], "tape": 0, "ops": [["lowpass", 136]], "vol": 92}, {"from": [12, 53], "tape": -6, "vol": 64, "ops": [["lowpass", 136]]}],
         "54": [{"from": [12, 54], "tape": 0, "ops": [["lowpass", 136]], "vol": 92}, {"from": [12, 54], "tape": -6, "vol": 64, "ops": [["lowpass", 136]]}],

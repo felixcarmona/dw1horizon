@@ -10,8 +10,8 @@ SP = dict(Nanimon=53, BomberNanimon=232, Thundermon=252, Numemon=11, Geremon=87,
           ExVeemon=194, Lighdramon=201, Dolphmon=238, Submarimon=202, Mamemon=13, MetalMamemon=27, Giromon=41,
           MasterTyrannomon=124, MetalTyrannomon=260, Etemon=42, MetalEtemon=65, MagnaAngemon=206, Andromon=40, Datamon=294,
           Bulbmon=313, Ninjamon=58, Starmon=243, Tekkamon=90, MegaSeadramon=61, WaruSeadramon=112, Gigadramon=64,
-          MetalSeadramon=211, Machinedramon=115, Chaosdramon=289, Tyrannomon=8, Greymon=5, MetalGreymonVaccine=224,
-          Veedramon=203, MetalGreymonVirus=12, Growlmon=320, WarGrowlmon=326, Leomon=48, GrapLeomon=306, Centarumon=36,
+          MetalSeadramon=211, Machinedramon=115, Chaosdramon=289, Tyrannomon=8, Greymon=5, MetalGreymon=224,
+          Veedramon=203, VirusGreymon=12, Growlmon=320, WarGrowlmon=326, Leomon=48, GrapLeomon=306, Centarumon=36,
           Assaultmon=310, Angemon=20, Devimon=6, HiAndromon=302, Airdramon=7, Megadramon=54, Agumon=3)
 # partner: (fee, usual form, its chance in 100, special form or None): the special form's chance is 10
 ROWS = {
@@ -22,8 +22,8 @@ ROWS = {
     'MagnaAngemon': (3000, 'Andromon', 50, None), 'Datamon': (3000, 'Bulbmon', 50, None),
     'Ninjamon': (5000, 'Starmon', 30, 'Tekkamon'), 'MegaSeadramon': (5000, 'Gigadramon', 30, 'MetalSeadramon'),
     'WaruSeadramon': (5000, 'Gigadramon', 30, 'MetalSeadramon'), 'Machinedramon': (5000, 'Chaosdramon', 30, None),
-    'Tyrannomon': (10000, 'MetalTyrannomon', 30, None), 'Greymon': (10000, 'MetalGreymonVaccine', 30, None),
-    'Veedramon': (10000, 'MetalGreymonVirus', 30, None), 'Growlmon': (10000, 'WarGrowlmon', 30, None),
+    'Tyrannomon': (10000, 'MetalTyrannomon', 30, None), 'Greymon': (10000, 'MetalGreymon', 30, None),
+    'Veedramon': (10000, 'VirusGreymon', 30, None), 'Growlmon': (10000, 'WarGrowlmon', 30, None),
     'Leomon': (10000, 'GrapLeomon', 30, None), 'Centarumon': (10000, 'Assaultmon', 30, None),
     'Angemon': (10000, 'Andromon', 30, None), 'Devimon': (10000, 'Andromon', 30, None),
     'Andromon': (10000, 'HiAndromon', 30, None), 'Etemon': (10000, 'MetalEtemon', 30, None),

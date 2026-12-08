@@ -725,12 +725,12 @@
       "zh": "钢铁加鲁鲁兽",
       "source": "https://digimon.net/reference_zh-CHS/detail.php?directory_name=metalgarurumon"
     },
-    "MetalGreymonVaccine": {
-      "zh": "机械暴龙兽 (疫苗种)",
+    "MetalGreymon": {
+      "zh": "机械暴龙兽",
       "source": "https://digimon.net/reference_zh-CHS/detail.php?directory_name=metalgreymon-v"
     },
-    "MetalGreymonVirus": {
-      "zh": "机械暴龙兽 (病毒种)",
+    "VirusGreymon": {
+      "zh": "病毒暴龙兽",
       "source": "https://digimon.net/reference_zh-CHS/detail.php?directory_name=metalgreymon-web"
     },
     "MetalSeadramon": {

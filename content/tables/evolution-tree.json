@@ -22,7 +22,7 @@
       "disc": true
     },
     "Seadramon": {"parents": ["Betamon"], "reason": "Canon main line, then family and shared specialty.", "disc": true},
-    "MetalGreymonVirus": {
+    "VirusGreymon": {
       "parents": ["Greymon", "Meramon", "Monochromon", "Drimogemon", "Tyrannomon"],
       "reason": "Canon main line, then family and shared specialty.",
       "disc": true
@@ -280,12 +280,12 @@
       "parents": ["Gatomon", "Nefertimon", "Piddomon"],
       "reason": "Canon main line, then family and shared specialty."
     },
-    "MetalGarurumon": {"parents": ["WereGarurumon", "MetalMamemon", "MetalGreymonVaccine", "Mammothmon"], "reason": "Canon main line, then family and shared specialty.", "chain": true, "parent_reasons": {"MetalMamemon": "Armored weapon-bearing machines; battle and mech. Second Mega choice.", "MetalGreymonVaccine": "Weaponized cyborg beast family; battle and mech. Second Mega choice.", "Mammothmon": "Arctic armored beasts; ice and battle. Second Mega choice."}},
+    "MetalGarurumon": {"parents": ["WereGarurumon", "MetalMamemon", "Mammothmon"], "reason": "Canon main line, then family and shared specialty.", "chain": true, "parent_reasons": {"MetalMamemon": "Armored weapon-bearing machines; battle and mech. Second Mega choice.", "Mammothmon": "Arctic armored beasts; ice and battle. Second Mega choice."}},
     "Imperialdramon": {
-      "parents": ["Paildramon", "AeroVeedramon", "Brachiomon"],
+      "parents": ["Paildramon", "AeroVeedramon", "Brachiomon", "VirusGreymon"],
       "reason": "Canon main line, then family and shared specialty.",
       "chain": true,
-      "parent_reasons": {"Brachiomon": "Second Mega choice: giant dinosaur to dragon; fire and battle."}
+      "parent_reasons": {"Brachiomon": "Second Mega choice: giant dinosaur to dragon; fire and battle.", "VirusGreymon": "Cyborg dinosaur to armoured dragon; mech, fire and battle."}
     },
     "Digmon": {"parents": ["Armadillomon", "ToyAgumon"], "reason": "Canon main line, then family and shared specialty."},
     "ExVeemon": {"parents": ["Veemon"], "reason": "Canon main line, then family and shared specialty."},
@@ -341,7 +341,7 @@
       "parents": ["Gatomon", "Vilemon", "Devidramon", "BlackGatomon"],
       "reason": "Canon main line, then family and shared specialty."
     },
-    "MetalGreymonVaccine": {"parents": ["Greymon", "Veedramon"], "reason": "Canon main line, then family and shared specialty."},
+    "MetalGreymon": {"parents": ["Greymon", "Veedramon"], "reason": "Canon main line, then family and shared specialty."},
     "Shurimon": {"parents": ["Hawkmon", "Wormmon"], "reason": "Canon main line, then family and shared specialty."},
     "Silphymon": {
       "parents": ["Aquilamon", "Gatomon", "Halsemon", "Nefertimon", "Pegasusmon"],
@@ -501,7 +501,7 @@
       "chain": true
     },
     "ChaosGreymon": {
-      "parents": ["SkullGreymon", "MetalGreymonVirus"],
+      "parents": ["SkullGreymon", "VirusGreymon"],
       "reason": "A Greymon line gone dark: SkullGreymon sheds its bones into armour, MetalGreymon (virus) hardens its core. Shares fire, dark and battle.",
       "chain": true
     },
@@ -651,7 +651,7 @@
     "Monmon": {"parents": ["Yokomon"], "reason": "Family route: Yokomon -> Monmon, sharing air. Six ordinary targets per Baby II with NEW DIGIMON on; original-disc routes retained."},
     "Bearmon": {"parents": ["Nyaromon"], "reason": "Family route: Nyaromon -> Bearmon, sharing battle. Six ordinary targets per Baby II with NEW DIGIMON on; original-disc routes retained."},
     "Renamon": {"parents": ["Nyaromon"], "reason": "Family route: Nyaromon -> Renamon, sharing battle. Six ordinary targets per Baby II with NEW DIGIMON on; original-disc routes retained."},
-    "WarGreymon": {"parents": ["MetalGreymonVaccine", "MetalGreymonVirus", "ExTyrannomon", "Triceramon", "MasterTyrannomon"], "reason": "Canon main line, then family and shared specialty.", "chain": true, "parent_reasons": {"ExTyrannomon": "Canon: Wikimon lists Ex-Tyranomon -> WarGreymon; the Tyrannomon/Greymon dinosaur family, vaccine. Shares fire and battle.", "Triceramon": "Canon: Wikimon lists Triceramon -> WarGreymon; the dinosaur family. Shares battle.", "MasterTyrannomon": "Fire-breathing dinosaur warriors; fire and battle. Second Mega choice."}},
+    "WarGreymon": {"parents": ["MetalGreymon", "ExTyrannomon", "Triceramon", "MasterTyrannomon"], "reason": "Canon main line, then family and shared specialty.", "chain": true, "parent_reasons": {"ExTyrannomon": "Canon: Wikimon lists Ex-Tyranomon -> WarGreymon; the Tyrannomon/Greymon dinosaur family, vaccine. Shares fire and battle.", "Triceramon": "Canon: Wikimon lists Triceramon -> WarGreymon; the dinosaur family. Shares battle.", "MasterTyrannomon": "Fire-breathing dinosaur warriors; fire and battle. Second Mega choice."}},
     "Apocalymon": {
       "parents": ["Phantomon", "Datamon"],
       "reason": "Canon main line, then family and shared specialty.",
@@ -667,13 +667,13 @@
       "reason": "Canon main line, then family and shared specialty.",
       "chain": true
     },
-    "BlackWarGreymon": {"parents": ["MetalGreymonVirus", "SkullGreymon", "Triceramon"], "reason": "Canon main line, then family and shared specialty.", "chain": true, "parent_reasons": {"Triceramon": "Armored dinosaur family; battle. Second Mega choice."}},
     "Cannondramon": {
-      "parents": ["Assaultmon", "MetalTyrannomon", "Bulbmon", "Brachiomon"],
+      "parents": ["Assaultmon", "MetalTyrannomon", "Bulbmon", "Brachiomon", "Triceramon"],
       "reason": "Canon main line, then family and shared specialty.",
       "chain": true,
       "parent_reasons": {
-        "Brachiomon": "Canon: Wikimon lists Brachimon -> Cannondramon; dinosaur to dragon, data. Shares fire."
+        "Brachiomon": "Canon: Wikimon lists Brachimon -> Cannondramon; dinosaur to dragon, data. Shares fire.",
+        "Triceramon": "Second Mega choice: armored dinosaur to cannon dragon, both data. Shares fire."
       }
     },
     "MaloMyotismon": {
@@ -711,7 +711,7 @@
       "reason": "Canon main line, then family and shared specialty."
     },
     "Omnimon": {
-      "parents": ["MetalGreymonVirus"],
+      "parents": ["MetalGreymon"],
       "reason": "Canon main line, then family and shared specialty.",
       "chain": true
     },
@@ -720,8 +720,7 @@
     "Nyaromon": {"parents": ["YukimiBotamon"], "reason": "Canon Baby I to Baby II line of the hand-made babies."},
     "Yokomon": {"parents": ["Nyokimon"], "reason": "Canon Baby I to Baby II line of the hand-made babies."},
     "Machinedramon": {"parents": ["MetalTyrannomon"], "reason": "Machine dragon family; Ultimate parents only.", "disc": true, "parent_reasons": {"MetalTyrannomon": "Weaponized dinosaur to machine dragon; mech and battle. Second Mega choice."}},
-    "Jijimon": {"parents": ["Monzaemon", "Mamemon"], "reason": "Canon main line, then shared specialty; Ultimate parents only.", "disc": true, "parent_reasons": {"Monzaemon": "Canon: Wikimon lists Monzaemon -> Jijimon (Anode/Cathode Tamer); both vaccine. Shares battle.", "Mamemon": "No second canon Ultimate is a partner (Piximon is an NPC). A small veteran fighter to the old master; shares battle."}},
-    "Analogman": {"parents": ["Datamon", "Vademon"], "reason": "No canon line: a human at a computer. Machine-minded virus Ultimates; Ultimate parents only.", "disc": true, "parent_reasons": {"Datamon": "A computer virus to the hacker who commands machines; virus. Shares mech and air.", "Vademon": "A scheming brain to the scheming scientist; virus. Shares mech."}}
+    "Jijimon": {"parents": ["Monzaemon", "Mamemon"], "reason": "Canon main line, then shared specialty; Ultimate parents only.", "disc": true, "parent_reasons": {"Monzaemon": "Canon: Wikimon lists Monzaemon -> Jijimon (Anode/Cathode Tamer); both vaccine. Shares battle.", "Mamemon": "No second canon Ultimate is a partner (Piximon is an NPC). A small veteran fighter to the old master; shares battle."}}
   },
   "record_parents": {
     "IceLeomon": "Native partner had no path row; carries Leomon's matching mesh with IceLeomon's texture and unchanged raise data.",
@@ -735,7 +734,6 @@
     "HerculesKabuterimon",
     "MetalEtemon",
     "Machinedramon",
-    "Analogman",
     "Jijimon",
     "Puppetmon",
     "MetalGarurumon",
@@ -777,7 +775,6 @@
     "Apocalymon",
     "Pukumon",
     "Beelzemon",
-    "BlackWarGreymon",
     "Cannondramon",
     "MaloMyotismon",
     "Armageddemon",
@@ -1017,7 +1014,7 @@
     "9": {"from": [3, 233], "to": [12, 40, 277, 104]},
     "10": {"from": [4], "to": [54, 61, 64, 112, 24]},
     "11": {"from": [], "to": [14, 120]},
-    "12": {"from": [5, 9, 47, 38, 8], "to": [373, 404, 461, 478]},
+    "12": {"from": [5, 9, 47, 38, 8], "to": [478, 192]},
     "13": {"from": [48, 58, 23, 52], "to": [270, 302, 117]},
     "14": {"from": [11], "to": [181, 117]},
     "15": {"from": [], "to": [16]},
@@ -1031,9 +1028,9 @@
     "23": {"from": [57, 71], "to": [27, 13, 267]},
     "24": {"from": [10, 35, 218], "to": [271, 211, 220]},
     "25": {"from": [32, 46, 263, 273], "to": [55, 121, 123, 209]},
-    "26": {"from": [5, 6, 37, 22, 52], "to": [404, 268, 478]},
+    "26": {"from": [5, 6, 37, 22, 52], "to": [268, 478]},
     "27": {"from": [47, 19, 58, 23], "to": [270, 191]},
-    "28": {"from": [], "to": [302, 237, 116]},
+    "28": {"from": [], "to": [302, 237]},
     "29": {"from": [], "to": [30]},
     "30": {"from": [29], "to": [31, 45, 68, 82, 96, 122]},
     "31": {"from": [30], "to": [38, 8, 34, 48, 20, 33]},
@@ -1105,7 +1102,7 @@
     "112": {"from": [10, 238, 202, 254], "to": [408, 211, 479]},
     "113": {"from": [47, 232, 243], "to": []},
     "115": {"from": [260], "to": []},
-    "116": {"from": [294, 28], "to": []},
+    "116": {"from": [], "to": []},
     "117": {"from": [14, 13], "to": []},
     "119": {"from": [110], "to": []},
     "120": {"from": [39, 11], "to": []},
@@ -1124,8 +1121,8 @@
     "188": {"from": [184, 256, 93, 287], "to": [226, 460]},
     "189": {"from": [185, 82], "to": [126, 214, 257]},
     "190": {"from": [234, 198, 85], "to": [215, 248, 255]},
-    "191": {"from": [62, 27, 224, 267], "to": []},
-    "192": {"from": [199, 213, 126], "to": []},
+    "191": {"from": [62, 27, 267], "to": []},
+    "192": {"from": [199, 213, 126, 12], "to": []},
     "193": {"from": [185, 84], "to": [257, 259]},
     "194": {"from": [180], "to": [199, 213]},
     "195": {"from": [180, 433, 351], "to": [213, 197]},
@@ -1156,7 +1153,7 @@
     "221": {"from": [476], "to": [198, 200, 234, 222, 85]},
     "222": {"from": [221, 236], "to": [223, 66, 432]},
     "223": {"from": [234, 295, 216, 222], "to": [245, 403, 480]},
-    "224": {"from": [5, 203], "to": [373, 191]},
+    "224": {"from": [5, 203], "to": [373, 461]},
     "225": {"from": [184, 183], "to": [322, 321]},
     "226": {"from": [188, 234, 196, 198, 200], "to": [255, 293, 317, 333]},
     "227": {"from": [352, 351, 287], "to": [42, 62]},
@@ -1189,7 +1186,7 @@
     "254": {"from": [239, 217, 284], "to": [64, 112]},
     "255": {"from": [226, 190, 286], "to": []},
     "256": {"from": [16], "to": [188, 200, 201, 252]},
-    "257": {"from": [47, 189, 193, 330, 261], "to": [373, 404]},
+    "257": {"from": [47, 189, 193, 330, 261], "to": [373, 405]},
     "258": {"from": [306, 63, 62], "to": []},
     "259": {"from": [51, 193, 262, 187, 67], "to": [210, 60]},
     "260": {"from": [265, 8, 320, 69], "to": [405, 115]},
@@ -1226,7 +1223,7 @@
     "291": {"from": [278, 49, 240], "to": [401, 312]},
     "292": {"from": [84], "to": [266, 182]},
     "293": {"from": [460, 226, 286], "to": []},
-    "294": {"from": [92, 76, 232, 290], "to": [289, 400, 407, 116]},
+    "294": {"from": [92, 76, 232, 290], "to": [289, 400, 407]},
     "295": {"from": [236], "to": [223, 314]},
     "296": {"from": [353, 285], "to": [306, 63]},
     "297": {"from": [306, 124, 88], "to": []},
@@ -1272,13 +1269,13 @@
     "352": {"from": [477], "to": [108, 227, 299, 264, 325, 58]},
     "353": {"from": [476], "to": [105, 108, 218, 296, 48]},
     "354": {"from": [476], "to": [228, 234, 241, 409]},
-    "373": {"from": [224, 12, 266, 257, 124], "to": []},
+    "373": {"from": [224, 266, 257, 124], "to": []},
     "400": {"from": [229, 294], "to": []},
     "401": {"from": [291, 279, 304], "to": []},
     "402": {"from": [], "to": []},
     "403": {"from": [314, 223], "to": []},
-    "404": {"from": [12, 26, 257], "to": []},
-    "405": {"from": [310, 260, 313, 126], "to": []},
+    "404": {"from": [], "to": []},
+    "405": {"from": [310, 260, 313, 126, 257], "to": []},
     "406": {"from": [66, 229, 311], "to": []},
     "407": {"from": [246, 294], "to": []},
     "408": {"from": [61, 112], "to": []},
@@ -1288,7 +1285,7 @@
     "432": {"from": [234, 222], "to": [319, 316]},
     "433": {"from": [2], "to": [195, 203, 253, 320]},
     "460": {"from": [21, 188, 196, 249, 106], "to": [293, 59]},
-    "461": {"from": [12], "to": []},
+    "461": {"from": [224], "to": []},
     "470": {"from": [], "to": [474]},
     "471": {"from": [], "to": [475]},
     "472": {"from": [], "to": [476]},
@@ -1573,6 +1570,14 @@
     "126": "Noble Mane requires a Champion before Ultimate IceLeomon, removing the Rookie-to-Ultimate item skip."
   },
   "removed_routes": [
+    {"from": "Datamon", "to": "Analogman", "reason": "Analogman cannot be raised (species off_chart); he stays an enemy and NPC."},
+    {"from": "Vademon", "to": "Analogman", "reason": "Analogman cannot be raised (species off_chart); he stays an enemy and NPC."},
+    {"from": "VirusGreymon", "to": "WarGreymon", "reason": "VirusGreymon has two Megas: ChaosGreymon and Imperialdramon."},
+    {"from": "VirusGreymon", "to": "Omnimon", "reason": "VirusGreymon has two Megas: ChaosGreymon and Imperialdramon."},
+    {"from": "MetalGreymon", "to": "MetalGarurumon", "reason": "MetalGreymon has two Megas: WarGreymon and Omnimon."},
+    {"from": "VirusGreymon", "to": "BlackWarGreymon", "reason": "BlackWarGreymon cannot be raised (species off_chart); it stays an enemy."},
+    {"from": "SkullGreymon", "to": "BlackWarGreymon", "reason": "BlackWarGreymon cannot be raised (species off_chart); it stays an enemy."},
+    {"from": "Triceramon", "to": "BlackWarGreymon", "reason": "BlackWarGreymon cannot be raised (species off_chart); it stays an enemy."},
     {"from": "SkullMeramon", "to": "NeoCrimson", "reason": "NeoCrimson cannot be raised (species off_chart); it stays an enemy."},
     {"from": "Vermilimon", "to": "NeoCrimson", "reason": "NeoCrimson cannot be raised (species off_chart); it stays an enemy."},
     {"from": "Brachiomon", "to": "NeoCrimson", "reason": "NeoCrimson cannot be raised (species off_chart); it stays an enemy."},

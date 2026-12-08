@@ -3,4 +3,4 @@
 from dw import ScreenRef, NPC
 
 infinity: ScreenRef    # screen 222, Mt. Infinity
-metalgreymonvirus: NPC    # slot 0, MetalGreymonVirus136
+virusgreymon: NPC    # slot 0, VirusGreymon136

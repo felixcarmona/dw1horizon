@@ -7,6 +7,6 @@ lobby_208: ScreenRef    # screen 208, Arena Lobby
 lobby_223: ScreenRef    # screen 223, Arena Lobby
 greymon: NPC    # slot 0 of screen 223, Greymon178
 airdramon: NPC    # slot 1 of screen 223, Airdramon131
-metalgreymonvirus: NPC    # slot 2 of screen 223, MetalGreymonVirus179
+virusgreymon: NPC    # slot 2 of screen 223, VirusGreymon179
 slot5: NPC    # slot 5 of screen 223 (no NPC of the .MAP in this slot; the script spawns what stands here)
 slot6: NPC    # slot 6 of screen 223 (no NPC of the .MAP in this slot; the script spawns what stands here)
