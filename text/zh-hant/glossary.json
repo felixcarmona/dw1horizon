@@ -1201,6 +1201,11 @@
       "zh": "比高獸",
       "source": "https://digimon.net/reference_zh-CHS/detail.php?directory_name=pyocomon"
     },
+    "Chicomon": {
+      "zh": "奇可獸",
+      "source": "provisional",
+      "note": "provisional authored translation (hand-made baby, species 481); native review required"
+    },
     "YukimiBotamon": {
       "zh": "雪球獸",
       "source": "https://digimon.net/reference_zh-CHS/detail.php?directory_name=yukimibotamon"
