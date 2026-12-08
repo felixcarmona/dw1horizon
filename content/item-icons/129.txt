@@ -1,18 +1,18 @@
-# Board fragment: a broken corner of a motherboard. Each character is a palette index (hex)
-# of the item's own palette row (11); '.' is transparent.
+# Board fragment 2 of 3: a broken piece of a motherboard (the three pieces fit together side by side).
+# Each character is a palette index (hex) of the item's own palette row (11); '.' is transparent.
 ................
-..bbbbbbbb......
-..b4444444b.....
-..b4a4333a4b.bb.
-..b44434444bb4b.
-..b1bbbbbbb113b.
-..b3b22222b31ab.
-..b1b2f222b11b..
-..b3b22222b3b...
-..b1b22222b11b..
-..b1bbbbbbb113b.
-..b13113113a31b.
-..ba333a11111bb.
-..b11111b51bbb..
-..bababab5b.....
-..bbbbbbbbb.....
+....33333b..3f..
+...aaeeeeeeeeaf.
+.33444444444444f
+.534444444444f5b
+.555eeeeeeeeeefb
+.b5344444444111f
+.33444444441f9fb
+eeaeeeeeee419f5b
+553444441141113f
+55534f91114111fb
+b334497111444f5b
+.34411111111113f
+.5555555555555bb
+.55555555555555b
+.bbbbbbbbbbbbbbb
