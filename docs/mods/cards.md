@@ -19,7 +19,8 @@ Each new row has these fields:
 ```
 
 The document wraps these rows in a `cards` array, matching the card maker.
-`key` and `number` must each be unique. `number` is 66–511, `species` is an engine
+`key` and `number` must each be unique. `number` is 66–305 (the table reserves up to 511, but the save counts
+copies only below `CARD_COUNTED_END`, 306; see "Copies of a card" below), `species` is an engine
 species ID (0–1023) or owned species name, and optional `with` lists companion species for artwork only. The
 engine displays the primary species name. Rarity 0 is rarest: rarities 0–4 require
 merit 100/30/10/5/1, respectively. The native price table remains
@@ -93,11 +94,32 @@ the complete file directory and shared language padding, rather than an
 English-only executable. The archive-backed sweep also passes all 320 screen
 setups; the tightest retains 776 bytes (16 more than the matched baseline).
 
-The v1 script-state bytes never grow. The additional 223 count bytes and six
-u16 daily stock IDs use optional save tags `0x000D` and `0x000E`; the inline bound
-was 1,093/1,120 bytes with them (later records use more). See [save format](../reference/save-format.md).
+The v1 script-state bytes never grow. The additional count bytes (see below) and six
+u16 daily stock IDs use optional save tags `0x0011` and `0x000E`. See [save format](../reference/save-format.md).
 
-The OPTIONS row **NEW CARDS** defaults to ON. OFF hides IDs 66–511 in every
+### Copies of a card
+
+A player holds up to 99 copies of each card (`economy.json` `cards.maxCopies`, 0–99; `include/dw/cards.h`
+`CARD_COUNT_MAX`). Every count goes through `getCardAmount`/`setCardAmount` (`script_interp.c` `modCardCount`),
+which clamps a write to what the card can hold:
+
+- Originals 1–64 keep their low four bits in the native `SCRIPT_STATE.cards` nibbles, so the v1 layout is
+  unchanged; their three high bits are the first 24 bytes of `MOD_CARD_EXTRA`. A v1-only reader sees the count
+  modulo 16.
+- The album-only 0 and 65 keep the nibble alone (at most 15; scripts only give one).
+- New cards 66–305 are packed three to 20 bits as `c0 + 100·c1 + 10000·c2` (80 groups, 200 bytes). A group
+  above 999,999 (a damaged record) reads as none; an original whose bits say more than 99 reads as 99.
+
+That is 224 bytes, the record `SAVE_TAG_CARD_COPIES` (`0x0011`). Seven bits a card would need 11 bytes more
+than the inline save has left. The four-bit record `0x000D` an older build wrote is still read: its counts for
+66–305 move into the new layout on Continue, and the next save writes `0x0011` alone. A card above 305 cannot be
+counted until the save makes room; `tools/cards.py` refuses one in `content/cards/new.json`.
+
+The card lists already printed two digits (sell list, merit trade, pack results); the album's count box
+right-aligns its number and grows left. Scripts compare counts only with `>= 1` / `< 1`, except the Sukamon
+card swap on Trash Mountain, which refuses at `cards.maxCopies`. The Card Complete medals test only "held".
+
+The OPTIONS row **NEW CARDS** defaults to ON. OFF hides IDs 66–305 in every
 collection and acquisition view, preserves their saved counts and existing stock,
 and requires only originals for Card Complete. OFF also restores the original
 full-size artwork for the 64 replaced cards; ON selects the authored
@@ -119,7 +141,8 @@ pack roll, shop builder/trade, daily stock, record writer/reader and inline
 scatter helper with address/undefined-behaviour sanitizers. It generates a
 temporary archive of 446 distinct flat-colour TIMs and verifies every new image
 offset, all 64 OFF/ON replacement/original selections, JSON-driven pack
-eligibility, IDs 255/256/511, old/short record defaults,
+eligibility, every count 0–99 for each card to 305, damaged groups, the old four-bit record's migration
+(NEW CARDS ON and OFF), IDs 255/256/305, short record defaults,
 and the real-card medal rule. It checks the loader's selected bytes, rather than
 GPU presentation. Artwork review and emulator presentation remain separate
 phase-B checks.

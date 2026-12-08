@@ -173,12 +173,31 @@ def build_extension(head, records, size):
     return bytes(body) + struct.pack('<I', sum(body) & 0xFFFFFFFF)
 
 
+def card_copies(d, high_bytes=24, end=306):
+    """SAVE_TAG_CARD_COPIES (include/dw/cards.h): the 3 high bits of cards 1..64 (their low 4 stay in the v1 nibbles) and
+    the counts of cards 66..end-1, three to 20 bits as c0 + 100*c1 + 10000*c2. Returns ({card: high bits << 4}, {card: count})."""
+    bits = int.from_bytes(d, 'little')
+    high = {1 + i: (bits >> 3 * i & 7) << 4 for i in range(64) if 3 * i + 3 <= len(d) * 8 and bits >> 3 * i & 7}
+    counts = {}
+    for g in range((end - 66) // 3):
+        pos = high_bytes * 8 + g * 20
+        if pos + 20 > len(d) * 8:
+            break
+        v = bits >> pos & 0xFFFFF
+        v = 0 if v >= 1000000 else v
+        for k in range(3):
+            if v // 100 ** k % 100:
+                counts[66 + g * 3 + k] = v // 100 ** k % 100
+    return high, counts
+
+
 def decode_records(recs):
     out = {}
     for tag, d in recs:
         name = TAGS.get(tag, f'unknown{tag:#06x}')
         if name in ('screens', 'inventory', 'registered', 'poopMaps'): out[name] = list(struct.unpack(f'<{len(d) // 2}h', d[:len(d) // 2 * 2]))
         elif name == 'cardCounts': out[name] = {66 + i * 2 + n: (x >> (4 * n)) & 15 for i, x in enumerate(d) for n in range(2) if (x >> (4 * n)) & 15}
+        elif name == 'cardCopies': out['cardCopiesHigh'], out[name] = card_copies(d)
         elif name == 'cardStock': out[name] = list(struct.unpack(f'<{len(d) // 2}H', d[:len(d) // 2 * 2]))
         elif name == 'wregs': out[name] = list(struct.unpack(f'<{len(d) // 2}H', d[:len(d) // 2 * 2]))
         elif name == 'techniqueLayout': out[name] = list(d)

@@ -36,6 +36,7 @@ T = os.path.dirname(os.path.abspath(__file__))
 ROOT = _DEV_ROOT
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from tools.dev import memory_card as mcd  # noqa: E402
+from tools import cards as card_table  # noqa: E402
 
 CORPUS = os.path.join(T, 'corpus')
 SAVE = 'BASLUS-01032DMR0'
@@ -560,8 +561,9 @@ def ram_values(emu, locks, profile):
 RESAVE_DRIFT = {'poopMaps', 'groundPicked', 'groundPickupBits', 'wregs'}
 # records an older release wrote that the game no longer writes, each with the v1 field that holds its data: a resave
 # drops the record and must keep that field. registered (SAVE_TAG_REGISTERED, the species of the 40 VS registrations)
-# stopped with the partner rewind: each registration carries its own wide species in the roster (bytes 0x20-0x23)
-RETIRED_RECORDS = {'registered': 'roster'}
+# stopped with the partner rewind: each registration carries its own wide species in the roster (bytes 0x20-0x23).
+# cardCounts (SAVE_TAG_CARD_COUNTS, four bits a card from 66 on) stopped with the 99 copies: its counts move to cardCopies
+RETIRED_RECORDS = {'registered': 'roster', 'cardCounts': 'cardCopies'}
 
 
 def registered_species(roster):
@@ -575,10 +577,15 @@ def registered_species(roster):
     return out
 
 
-def retired_record_kept(name, record, roster):
-    """Whether the v1 data still says what a retired record said."""
+def retired_record_kept(name, record, new):
+    """Whether the resaved file (file_values) still says what a retired record said."""
     if name == 'registered':
+        roster = bytes.fromhex(new['roster'])
         return list(struct.unpack(f'<{len(record) // 2}h', record)) == registered_species(roster)[:len(record) // 2]
+    if name == 'cardCounts':   # every count it held, up to the last card the save counts
+        _, counts = mcd.card_copies(bytes.fromhex(new['records'].get('cardCopies', '')))
+        return all(counts.get(66 + i, 0) == (record[i // 2] >> (i & 1) * 4 & 15)
+                   for i in range(min(2 * len(record), card_table.COUNTED_END - 66)))
     raise KeyError(name)
 
 
@@ -636,7 +643,7 @@ def check_emu(emu, js, card, locks, rows, keep):
         miss = [n for n in old['records'] if n not in new['records'] and n not in RETIRED_RECORDS]
         for n, kept in RETIRED_RECORDS.items():
             if n in old['records']:
-                ok = retired_record_kept(n, bytes.fromhex(old['records'][n]), bytes.fromhex(new[kept]))
+                ok = retired_record_kept(n, bytes.fromhex(old['records'][n]), new)
                 rows.append((ok, f'saved again: record {n} (retired) kept in the {kept}', '' if ok else
                              f'the resaved {kept} no longer says what the old record did'))
         rows.append((not miss, f'saved again: every record kept ({len(old["records"])})', ', '.join(miss) and f'dropped: {", ".join(miss)}'))

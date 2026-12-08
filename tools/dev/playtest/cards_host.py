@@ -36,6 +36,8 @@ def main():
                           (tree / 'include/dw/script.h').read_text(), re.S).group()
     production = '\n'.join(function(text, signature + '\n') for text, signature in [
         (common, 'int32_t modCardIsReal(int32_t id)'),
+        (interp, 'static int32_t cardCountBits(int32_t bit, int32_t width, int32_t value)'),
+        (interp, 'int32_t modCardCount(int32_t id, int32_t value)'),
         (interp, 'uint8_t getCardAmount(int32_t cardId)'),
         (interp, 'int32_t setCardAmount(int32_t cardId, int32_t value)'),
         (common, 'int32_t modLoadCardImage(int32_t id, void *buffer)'),
@@ -79,6 +81,10 @@ def main():
     pack = pack.replace('static void openPackResults(void)', 'static int packBookkeeping(void)')
     pack = pack.replace('\tRECT rect;\n\tRECT origin;\n', '')
     production += pack + '\treturn fresh;\n}\n'
+    # the count layout's sizes, as the game has them
+    sizes = '\n'.join(line for line in (tree / 'include/dw/cards.h').read_text().splitlines()
+                      if re.match(r'#define CARD_(COUNT_MAX|COUNTED_END|HIGH_BYTES|EXTRA_BYTES) ', line))
+    assert sizes.count('#define') == 4, sizes
     prefix = r'''
 #include <stdint.h>
 #include <stdio.h>
@@ -86,7 +92,7 @@ def main():
 #include <string.h>
 #include <assert.h>
 #define NUM_CARDS 512
-#define CARD_EXTRA_BYTES 223
+__SIZES__
 #define CARD_NONE 65535
 #define MOD_ECON_MACHINE_CUT0 0
 #define MOD_ECON_CARD_CUT0 0
@@ -113,7 +119,7 @@ static void modChallengeDaily(void) {}   /* the resident challengers' pick (resi
 typedef struct { uint16_t digimonId; uint8_t spriteId,meritValue; } CardData;
 static CardData CARD_DATA[512];
 static int CARD_PRICES[6]={5000,1500,500,100,50,0}, MONEY=99999;
-static uint8_t MOD_CARD_REAL[64], MOD_CARD_EXTRA[223];
+static uint8_t MOD_CARD_REAL[64], MOD_CARD_EXTRA[CARD_EXTRA_BYTES];
 static uint16_t MOD_CARD_ART[64];
 static uint16_t MOD_CARD_STOCK[6];
 typedef struct { uint8_t cards[33],smth[212]; } ScriptState;
@@ -139,7 +145,7 @@ static int SHOP_ITEM_PRICE, MAX_SHOP_AMOUNT, MERIT;
 static int SHOP_AMOUNT;
 #define MOD_ECON_MERIT_CAP 0
 #define MOD_ECON_CARD_MAX 1
-static int econAmt(int n) { assert(n==MOD_ECON_CARD_MAX);return 9; }
+static int econAmt(int n) { assert(n==MOD_ECON_CARD_MAX);return 99; }
 static int econCap(int a,int b) { (void)a;(void)b;return 9999; }
 static ItemMenuBox *getItemMenuFromType(void) { return &box; }
 static void openAmountBox(int n) { assert(n==3); }
@@ -165,7 +171,7 @@ static int loadStackedTIMEntry(char *path,void *buf,int off,int sectors) {
  FILE *f=fopen(archive,"rb"); assert(f); assert(!fseek(f,off*2048L,SEEK_SET));
  assert(fread(buf,1,sectors*2048,f)==(size_t)sectors*2048); fclose(f); return 1;
 }
-'''.replace('__ITEM_MENU_BOX_TYPE__', item_type)
+'''.replace('__ITEM_MENU_BOX_TYPE__', item_type).replace('__SIZES__', sizes)
     tests = r'''
 static void checkAlbumBar(int rows,int top) {
  CARD_TOP_ROW=top;boxCalls=0;cardAlbumScrollBar(rows);
@@ -180,11 +186,35 @@ int main(int argc,char **argv) {
  table=fopen(argv[3],"rb");assert(table);assert(fread(MOD_CARD_REAL,1,64,table)==64);fclose(table);
  table=fopen(argv[4],"rb");assert(table);assert(fread(MOD_CARD_ART,2,64,table)==64);fclose(table);
  assert(CARD_DATA[511].digimonId==300);
- /* (0 and 65, the two album-only cards, are not real cards but their scenes' counts are stored) */
- for(int i=-2;i<514;i++){ setCardAmount(i,9); assert(getCardAmount(i)==(modCardIsReal(i)||i==0||i==65?9:0)); }
- setCardAmount(256,42); assert(getCardAmount(256)==9);
- setCardAmount(256,-1); assert(getCardAmount(256)==0);setCardAmount(256,9);
- assert(album());setCardAmount(511,0);assert(!album());setCardAmount(511,9);
+ assert(CARD_EXTRA_BYTES==224 && CARD_COUNT_MAX==99 && CARD_COUNTED_END==__COUNTED_END__);
+ /* Every counted card holds 0..99 on its own: originals in the native nibble plus 3 bits, new cards in base 100.
+    0 and 65, the two album-only cards, are not real cards but their scenes' counts are stored, in the nibble alone. */
+ for(int v=0;v<=99;v++)for(int i=0;i<CARD_COUNTED_END;i++){
+  if(!modCardIsReal(i)&&i!=0&&i!=65)continue;
+  setCardAmount(i,v);assert(getCardAmount(i)==(i==0||i==65?(v>15?15:v):v));
+  if(i>66)assert(getCardAmount(i-1)==(v?v:0)||!modCardIsReal(i-1));
+ }
+ for(int i=-2;i<514;i++){ setCardAmount(i,99); assert(getCardAmount(i)==(modCardIsReal(i)&&i<CARD_COUNTED_END?99:i==0||i==65?15:0)); }
+ /* the native nibbles keep the low four bits, so a v1 reader sees 99 as 3 */
+ assert((SCRIPT_STATE_PTR->cards[7]&0xf)==(99&0xf) && (SCRIPT_STATE_PTR->cards[7]>>4)==(99&0xf));
+ /* neighbours in one group never disturb each other, and no write gets past 99 */
+ setCardAmount(66,0);setCardAmount(67,99);setCardAmount(68,1);assert(!getCardAmount(66)&&getCardAmount(67)==99&&getCardAmount(68)==1);
+ setCardAmount(67,0);assert(!getCardAmount(66)&&!getCardAmount(67)&&getCardAmount(68)==1);
+ setCardAmount(256,142); assert(getCardAmount(256)==99);setCardAmount(14,100);assert(getCardAmount(14)==99);
+ setCardAmount(256,-1); assert(getCardAmount(256)==0);setCardAmount(256,99);
+ for(int i=0;i<99;i++){setCardAmount(14,getCardAmount(14)+1);}assert(getCardAmount(14)==99);
+ /* a damaged group (over 999999) reads as none and is rewritten cleanly */
+ {uint8_t keep[CARD_EXTRA_BYTES];memcpy(keep,MOD_CARD_EXTRA,sizeof(keep));
+  MOD_CARD_EXTRA[CARD_HIGH_BYTES]=0xff;MOD_CARD_EXTRA[CARD_HIGH_BYTES+1]=0xff;MOD_CARD_EXTRA[CARD_HIGH_BYTES+2]|=0x0f;
+  assert(!getCardAmount(66)&&!getCardAmount(67)&&!getCardAmount(68));
+  setCardAmount(67,5);assert(!getCardAmount(66)&&getCardAmount(67)==5&&!getCardAmount(68));
+  /* original high bits that no write makes (over 99) read as 99 */
+  MOD_CARD_EXTRA[0]|=7;SCRIPT_STATE_PTR->cards[0]|=0xf0;assert(getCardAmount(1)==99);
+  memcpy(MOD_CARD_EXTRA,keep,sizeof(keep));setCardAmount(1,99);for(int i=66;i<69;i++)setCardAmount(i,99);}
+ /* nothing above the counted end is ever stored */
+ assert(!getCardAmount(CARD_COUNTED_END) && !getCardAmount(511));
+ /* ids past the counted end cannot be held: the medal over a full 512 table is out of reach, so only the shipped table below counts */
+ assert(!album());
  assert(cardAlbumTotal()==511 && cardAlbumLimit()==512);
  for(int rows=6;rows<=47;rows++)for(int top=0;top<=rows-6;top++)checkAlbumBar(rows,top);
  int id=0,top=0;
@@ -197,16 +227,19 @@ int main(int argc,char **argv) {
  }
  pickLast=1;
  for(int r=0;r<5;r++){rarityRoll=(int[]){0,1,5,20,50}[r];int card=rollCard();assert(card>=66 && CARD_DATA[card].spriteId==r);}
- assert(shopFillSellCardList() && box.itemCount==510);
+ /* (the sell list holds the cards one can have: originals and new cards to the counted end) */
+ assert(shopFillSellCardList() && box.itemCount==304);
  assert(modCardRowId(&box,253)==255 && modCardRowId(&box,254)==256);
- assert(modCardRowId(&box,509)==511 && modCardRowId(&box,510)==65535);
- for(int i=0;i<510;i++) {
+ assert(modCardRowId(&box,303)==305 && modCardRowId(&box,304)==65535);
+ for(int i=0;i<304;i++) {
   box.topRow=i;box.cursor=0;assert(createMeritCardTradeDialogue());
-  assert(SHOP_ITEM_TYPE==modCardRowId(&box,i) && SHOP_ITEM_PRICE==CARD_DATA[SHOP_ITEM_TYPE].meritValue && MAX_SHOP_AMOUNT==9);
+  assert(SHOP_ITEM_TYPE==modCardRowId(&box,i) && SHOP_ITEM_PRICE==CARD_DATA[SHOP_ITEM_TYPE].meritValue && MAX_SHOP_AMOUNT==99);
  }
  dailyPStatTrigger();
  for(int i=0;i<6;i++) {assert(MOD_CARD_STOCK[i]==511-i);assert(SCRIPT_STATE_PTR->smth[i]==255);}
  MOD_DAILY[1]=2;dailyPStatTrigger();assert(MOD_CARD_STOCK[0]==2 && MOD_CARD_STOCK[1]==1 && MOD_CARD_STOCK[2]==65535);
+ /* packs roll among the cards a save can hold (the shipped table ends at the counted end; this one goes past it) */
+ uint8_t wide[64];memcpy(wide,MOD_CARD_REAL,64);for(int i=CARD_COUNTED_END;i<512;i++)MOD_CARD_REAL[i/8]&=~(1<<(i&7));
  for(machineMode=0;machineMode<2;machineMode++)for(SHOP_AMOUNT=1;SHOP_AMOUNT<=99;SHOP_AMOUNT+=98) {
   assert(packBookkeeping()==0 && ITEM_MENU_LEFT->itemCount==1);
   assert(modCardRowId(ITEM_MENU_LEFT,0)>=66 && arenaUsed<=2048);
@@ -215,18 +248,24 @@ int main(int argc,char **argv) {
   freeArray((uint32_t*)ITEM_MENU_LEFT->buf);freeArray((uint32_t*)ITEM_MENU_LEFT);
   ITEM_MENU_LEFT=&box;assert(arenaUsed==0);
  }
+ memcpy(MOD_CARD_REAL,wide,64);
  for(int i=0;i<6;i++)MOD_CARD_STOCK[i]=(uint16_t[]){66,255,256,511,1,65535}[i];
  memset(ext,0,sizeof(ext));writeCards(ext[0]);inlineExtension(0,1);
  memset(ext[0],0,1120);inlineExtension(0,0);
- memset(MOD_CARD_EXTRA,0,223);memset(MOD_CARD_STOCK,0,12);applyRecords(ext[0]);
- for(int i=66;i<512;i++)assert(getCardAmount(i)==9);
+ memset(MOD_CARD_EXTRA,0,CARD_EXTRA_BYTES);memset(SCRIPT_STATE_PTR->cards,0,33);memset(MOD_CARD_STOCK,0,12);applyRecords(ext[0]);
+ /* (the nibbles are the native state's, saved and loaded by the original code: alone the record gives the high parts) */
+ for(int i=1;i<65;i++)assert(getCardAmount(i)==96);
+ memset(SCRIPT_STATE_PTR->cards,0x33,33);for(int i=1;i<65;i++)assert(getCardAmount(i)==99);
+ for(int i=66;i<CARD_COUNTED_END;i++)assert(getCardAmount(i)==99);
  assert(MOD_CARD_STOCK[1]==255 && MOD_CARD_STOCK[2]==256 && MOD_CARD_STOCK[3]==511 && MOD_CARD_STOCK[5]==65535);
  /* OFF hides new counts and pre-existing stock, without changing saved bytes. */
- setCardAmount(510,0);
- uint8_t kept[223];memcpy(kept,MOD_CARD_EXTRA,223);
+ for(int i=1;i<65;i++)setCardAmount(i,99);
+ setCardAmount(304,0);
+ uint8_t kept[CARD_EXTRA_BYTES];memcpy(kept,MOD_CARD_EXTRA,CARD_EXTRA_BYTES);
  MOD_OPT_NEW_CARDS=0;
- assert(!getCardAmount(66) && !getCardAmount(255) && !getCardAmount(256) && !getCardAmount(511));
- setCardAmount(511,0);assert(!memcmp(kept,MOD_CARD_EXTRA,223));
+ assert(!getCardAmount(66) && !getCardAmount(255) && !getCardAmount(256) && !getCardAmount(305));
+ assert(getCardAmount(1)==99 && getCardAmount(64)==99);
+ setCardAmount(305,0);assert(!memcmp(kept,MOD_CARD_EXTRA,CARD_EXTRA_BYTES));
  assert(album()); /* All originals suffice even while a new card is missing. */
  assert(shopFillSellCardList() && box.itemCount==64);
  for(int i=0;i<64;i++)assert(modCardRowId(&box,i)==i+1);
@@ -235,8 +274,8 @@ int main(int argc,char **argv) {
  assert(MOD_CARD_STOCK[0]==66 && MOD_CARD_STOCK[3]==511);
  /* Saving, reloading and saving again while OFF preserves extra counts and stock. */
  memset(ext,0,sizeof(ext));writeCards(ext[0]);
- memset(MOD_CARD_EXTRA,0,223);memset(MOD_CARD_STOCK,0,12);applyRecords(ext[0]);
- assert(!memcmp(kept,MOD_CARD_EXTRA,223) && MOD_CARD_STOCK[3]==511);
+ memset(MOD_CARD_EXTRA,0,CARD_EXTRA_BYTES);memset(MOD_CARD_STOCK,0,12);applyRecords(ext[0]);
+ assert(!memcmp(kept,MOD_CARD_EXTRA,CARD_EXTRA_BYTES) && MOD_CARD_STOCK[3]==511);
  writeCards(ext[0]);
  for(machineMode=0;machineMode<2;machineMode++)for(int r=0;r<5;r++) {
   rarityRoll=(int[]){0,1,5,20,50}[r];int card=rollCard();assert(card>=1 && card<=64);
@@ -248,13 +287,28 @@ int main(int argc,char **argv) {
  for(int n=0;n<20;n++)id=modCardMove(id,0x2000);
  assert(id==65 && top==0 && modCardMove(65,0x4000)==65);
  assert(cardAlbumTotal()==65 && cardAlbumLimit()==66);checkAlbumBar(6,0);
- MOD_OPT_NEW_CARDS=1;assert(getCardAmount(511)==9 && !getCardAmount(510));
- assert(!album());setCardAmount(510,9);
- setCardAmount(511,0);assert(!album());setCardAmount(511,9);
- /* Absent and short records retain zero defaults, with no old-save migration. */
- memset(MOD_CARD_EXTRA,0,223);memset(ext,0,sizeof(ext));applyRecords(ext[0]);assert(!getCardAmount(511));
- uint8_t *p=putRecord(ext[0]+12,SAVE_TAG_CARD_COUNTS,(uint8_t[]){0x91},1);putRecord(p,0,0,0);applyRecords(ext[0]);
- assert(getCardAmount(66)==1 && getCardAmount(67)==9 && !getCardAmount(511));
+ MOD_OPT_NEW_CARDS=1;assert(getCardAmount(305)==99 && !getCardAmount(304));setCardAmount(304,99);
+ /* Absent and short records retain zero defaults. */
+ memset(MOD_CARD_EXTRA,0,CARD_EXTRA_BYTES);memset(ext,0,sizeof(ext));applyRecords(ext[0]);assert(!getCardAmount(305));
+ uint8_t *p=putRecord(ext[0]+12,SAVE_TAG_CARD_COPIES,(uint8_t[]){0xff,0x07},2);putRecord(p,0,0,0);applyRecords(ext[0]);
+ assert(getCardAmount(1)==99 && getCardAmount(6)==3 && !getCardAmount(66) && !getCardAmount(305));
+ /* An older save's four-bit record moves over: every count it held, even with new cards OFF, nothing past the end. */
+ {uint8_t old[223];for(int i=0;i<223;i++)old[i]=(uint8_t)(i*37+11);
+  for(int off=0;off<2;off++){
+   MOD_OPT_NEW_CARDS=off;memset(MOD_CARD_EXTRA,0,CARD_EXTRA_BYTES);memset(ext,0,sizeof(ext));
+   p=putRecord(ext[0]+12,SAVE_TAG_CARD_COUNTS,old,223);putRecord(p,0,0,0);applyRecords(ext[0]);
+   MOD_OPT_NEW_CARDS=1;
+   for(int i=66;i<CARD_COUNTED_END;i++)assert(modCardCount(i,-1)==(old[(i-66)/2]>>((i-66)&1)*4&0xf));
+   for(int i=0;i<CARD_HIGH_BYTES;i++)assert(!MOD_CARD_EXTRA[i]);
+  }
+  /* and once written again it is the new record alone, with the same counts */
+  memset(ext,0,sizeof(ext));writeCards(ext[0]);
+  assert((ext[0][12]|ext[0][13]<<8)==SAVE_TAG_CARD_COPIES && (ext[0][14]|ext[0][15]<<8)==CARD_EXTRA_BYTES);
+  memset(MOD_CARD_EXTRA,0,CARD_EXTRA_BYTES);applyRecords(ext[0]);
+  for(int i=66;i<CARD_COUNTED_END;i++)assert(getCardAmount(i)==(old[(i-66)/2]>>((i-66)&1)*4&0xf));
+  p=putRecord(ext[0]+12,SAVE_TAG_CARD_COUNTS,(uint8_t[]){0x91},1);putRecord(p,0,0,0);
+  memset(MOD_CARD_EXTRA,0,CARD_EXTRA_BYTES);applyRecords(ext[0]);
+  assert(getCardAmount(66)==1 && getCardAmount(67)==9 && !getCardAmount(68) && !getCardAmount(305));}
  uint8_t art[14*2048];
  for(int n=66;n<512;n++){assert(modLoadCardImage(n,art));assert((art[22]|art[23]<<8)==n-65);assert(art[544]==1);}
  /* Real JSON mappings use the same shared loader as viewer, shop and pack results. */
@@ -275,6 +329,9 @@ int main(int argc,char **argv) {
  /* The shipped bitmap trims capacity to ID 305; replacement art counts once. */
  table=fopen(argv[5],"rb");assert(table);assert(fread(MOD_CARD_REAL,1,64,table)==64);fclose(table);
  assert(cardAlbumTotal()==305 && cardAlbumLimit()==306);
+ /* the medal over the shipped cards: every one held, at any count up to 99 */
+ for(int i=1;i<CARD_COUNTED_END;i++){setCardAmount(i,i%99+1);}assert(album());
+ setCardAmount(305,0);assert(!album());setCardAmount(305,99);assert(album());
  id=0;top=0;
  for(int n=0;n<27;n++){id=modCardMove(id,0x4000);top=modCardTop(id,top);}
  for(int n=0;n<10;n++){id=modCardMove(id,0x2000);top=modCardTop(id,top);}
@@ -295,7 +352,7 @@ int main(int argc,char **argv) {
  assert(modCardMove(92,0x2000)==92 && modCardMove(92,0x4000)==92);
  MOD_OPT_NEW_CARDS=0;assert(cardAlbumTotal()==65 && cardAlbumLimit()==66);
  checkAlbumBar(6,0);
- puts("PASS: album 305/65 totals, partial final row, sparse navigation, proportional scrollbar through 512 slots; cards 66..511 save round trip, sparse/short records, 510-row shop/trades, daily stock, scroll to 511, all 446 CARD2 images, original/replacement art OFF/ON, JSON pack rarities, real-only medal, OFF/ON visibility and nondestructive resave");
+ puts("PASS: counts 0..99 for every card to 305 (originals nibble + 3 bits, new cards base 100), no overflow, damaged groups, old 4-bit record migration ON/OFF; album 305/65 totals, partial final row, sparse navigation, proportional scrollbar through 512 slots; cards 66..305 save round trip, sparse/short records, 304-row shop/trades, daily stock, scroll to 511, all 446 CARD2 images, original/replacement art OFF/ON, JSON pack rarities, real-only medal, OFF/ON visibility and nondestructive resave");
 }
 '''
     with tempfile.TemporaryDirectory(prefix='cards-host-') as d:
@@ -307,7 +364,7 @@ int main(int argc,char **argv) {
         (d / 'shipped.bin').write_bytes(cards.real_mask(cards.load()))
         import struct
         (d / 'art.bin').write_bytes(struct.pack('<64H', *cards.replacement_table()))
-        (d / 'test.c').write_text(prefix + tags + '\n' + production + tests)
+        (d / 'test.c').write_text(prefix + tags + '\n' + production + tests.replace('__COUNTED_END__', str(cards.COUNTED_END)))
         subprocess.run(['cc', '-std=c99', '-Wall', '-Wextra', '-Werror', '-fsanitize=address,undefined',
                         str(d / 'test.c'), '-o', str(d / 'test')], check=True)
         subprocess.run([str(d / 'test'), str(d / 'CARD2.ALL'), str(d / 'out/CARDTAB.BIN'), str(d / 'real.bin'), str(d / 'art.bin'), str(d / 'shipped.bin')], check=True)

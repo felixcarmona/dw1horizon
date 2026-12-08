@@ -138,7 +138,7 @@ def talk():    # section 6
         say(t6.u0)
         if has_card(21) >= 1:
             if ask(yes=t6.m0.o0, no=t6.m0.o1):
-                if has_card(14) >= 9:
+                if has_card(14) >= 99:   # the most copies the save holds (economy.json cards.maxCopies)
                     say(t6.u29)
                     return
                 say(t6.u30)
