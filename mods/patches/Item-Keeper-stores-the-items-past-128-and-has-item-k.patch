@@ -1,0 +1,273 @@
+From 793dd0985c34785e5e474f6514cb548dd29f940d Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Tue, 8 Dec 2026 18:02:24 +0000
+Subject: [PATCH] Item Keeper stores the items past 128, and has(item, keeper)
+ counts it
+
+The Board Fragments can be stored at the Item Keeper like the Frig Key. Their counts live in MOD_KEEPER_NEW and are saved in the v1 payload's bytes 0x4E1-0x4E3 (unused and 0 in every original save, inside the checksum). The IF item16 condition's spare byte, bit 0, adds the Item Keeper's count.
+---
+ include/dw/item.h        |  8 +++++++-
+ src/main/item.c          | 11 +++++++++++
+ src/main/main_menu.c     | 18 +++++++++++-------
+ src/main/script_interp.c |  7 ++++++-
+ src/shop/script_menu.c   | 28 ++++++++++++----------------
+ 5 files changed, 47 insertions(+), 25 deletions(-)
+
+diff --git a/include/dw/item.h b/include/dw/item.h
+index 3a77c5f2..99b43051 100644
+--- a/include/dw/item.h
++++ b/include/dw/item.h
+@@ -21,7 +21,8 @@ typedef struct
+ 	uint16_t flags; /* MOD: was unk (0 in every original row); ITEM_FLAG_* */
+ } Item;
+ 
+-/* MOD: never lost to a lost battle and never stored at the Item Keeper (quest items that must stay in the bag) */
++/* MOD: never lost to a lost battle (quest items); droppable 0 and itemColor 0xFF keep them from drops, sales and use.
++ * The Item Keeper stores them as it stores the Frig Key. */
+ #define ITEM_FLAG_KEPT 1
+ #define ITEM_IS_KEPT(type) (ITEM_PARA[type].flags & ITEM_FLAG_KEPT)
+ 
+@@ -89,6 +90,11 @@ void setInventorySize(uint8_t size);
+ int32_t giveItem(ItemId type, uint8_t amount);
+ void removeItem(ItemId type, uint8_t amount);
+ uint8_t getItemCount(ItemId type);
++/* MOD: the Item Keeper's stored amount of an item (0..NUM_ITEMS-1): SCRIPT_STATE.smth[0x54 + id] for the disc's 128,
++ * MOD_KEEPER_NEW for the items past them (saved in the v1 payload's bytes 0x4E1.., main_menu.c) */
++#define NUM_KEEPER_NEW (NUM_ITEMS - NUM_ORIGINAL_ITEMS)
++extern uint8_t MOD_KEEPER_NEW[NUM_KEEPER_NEW];
++uint8_t *keeperCount(int32_t item);
+ void sortItemsById(ItemId *data, long count);
+ void swapItemId(ItemId *a, ItemId *b);
+ 
+diff --git a/src/main/item.c b/src/main/item.c
+index cd8e5dc2..c98a4585 100644
+--- a/src/main/item.c
++++ b/src/main/item.c
+@@ -1959,6 +1959,17 @@ uint8_t ITEM_CLUT_DATA[NUM_ITEMS] = {
+ 	0x0b, 0x0b, 0x0b,
+ };
+ 
++/* MOD: the Item Keeper's counts of the items past the disc's 128 (item.h keeperCount) */
++uint8_t MOD_KEEPER_NEW[NUM_KEEPER_NEW];
++
++uint8_t *keeperCount(int32_t item)
++{
++	if (item < NUM_ORIGINAL_ITEMS) {
++		return &SCRIPT_STATE_PTR->smth[0x54 + item];
++	}
++	return &MOD_KEEPER_NEW[item - NUM_ORIGINAL_ITEMS];
++}
++
+ uint8_t EVOLUTION_ITEM_TARGET[44] = {
+ 	0x05, 0x09, 0x15, 0x24, 0x2f, 0x26, 0x08, 0x06,
+ 	0x22, 0x30, 0x14, 0x25, 0x00, 0x07, 0x32, 0x21,
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index e1aeeb40..1b76d943 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -156,7 +156,8 @@ typedef struct {
+ 	int8_t tamerStartTileX;
+ 	int8_t tamerStartTileY;
+ 	int8_t tamerWaypointActive;
+-	uint8_t unknown4E1[0x1B];
++	uint8_t keeperNew[3]; /* MOD: was unknown (0 in every original save): the Item Keeper's counts of items 128.. (MOD_KEEPER_NEW) */
++	uint8_t unknown4E4[0x18]; /* MOD: the version word (getSaveVersion) */
+ 	int32_t checksum;
+ 	RegisteredDigimon battleRegistrationData[40];
+ } SavegamePayload;
+@@ -172,7 +173,8 @@ SAVE_LAYOUT_CHECK(inventorySize, sizeof(((SavegamePayload *)0)->inventory) == 0x
+ SAVE_LAYOUT_CHECK(playerName, __builtin_offsetof(SavegamePayload, playerName) == 0x467);
+ SAVE_LAYOUT_CHECK(currentScreen, __builtin_offsetof(SavegamePayload, currentScreen) == 0x49A);
+ SAVE_LAYOUT_CHECK(checksum, __builtin_offsetof(SavegamePayload, checksum) == 0x4FC);
+-SAVE_LAYOUT_CHECK(versionWord, __builtin_offsetof(SavegamePayload, unknown4E1) + 3 == 0x4E4);
++SAVE_LAYOUT_CHECK(versionWord, __builtin_offsetof(SavegamePayload, unknown4E4) == 0x4E4);
++SAVE_LAYOUT_CHECK(keeperNew, __builtin_offsetof(SavegamePayload, keeperNew) == 0x4E1 && NUM_KEEPER_NEW <= 3);
+ 
+ /* Legacy v2/v4 saves keep their extensions in a linked second block. New v5
+  * saves scatter tagged records through unused VS-registration bytes in each
+@@ -4586,6 +4588,7 @@ void loadSavegame(SavegamePayload *savegame)
+ 	TOURNAMENT_WINS = savegame->tournamentWins;
+ 	TOURNAMENTS_LOST = savegame->tournamentsLost;
+ 	memcpy(SCRIPT_STATE_PTR, savegame->scriptState, 0x17C);
++	memcpy(MOD_KEEPER_NEW, savegame->keeperNew, NUM_KEEPER_NEW); /* MOD: older saves and new games hold 0 there */
+ 	memset(MOD_CARD_EXTRA, 0, sizeof(MOD_CARD_EXTRA));
+ 	for (i = 0; i < 6; i++) {
+ 		MOD_CARD_STOCK[i] = SCRIPT_STATE_PTR->smth[i] == 255 ? CARD_NONE : SCRIPT_STATE_PTR->smth[i];
+@@ -4658,6 +4661,7 @@ void writeSavegame(SavegamePayload *savegame)
+ 	savegame->tournamentWins = TOURNAMENT_WINS;
+ 	savegame->tournamentsLost = TOURNAMENTS_LOST;
+ 	memcpy(savegame->scriptState, SCRIPT_STATE_PTR, 0x17C);
++	memcpy(savegame->keeperNew, MOD_KEEPER_NEW, NUM_KEEPER_NEW); /* MOD (Item Keeper, items past 128) */
+ 	memcpy(savegame->tamerWaypointX, TAMER_WAYPOINT_X, 0x1E);
+ 	memcpy(savegame->tamerWaypointY, TAMER_WAYPOINT_Y, 0x1E);
+ 	savegame->tamerPreviousTileX = TAMER_PREVIOUS_TILE_X;
+@@ -4696,7 +4700,7 @@ static int32_t getSaveVersion(SavegamePayload *savegame)
+ {
+ 	uint8_t *w;
+ 
+-	w = &savegame->unknown4E1[3];
++	w = savegame->unknown4E4;
+ 	if (w[0] == 'D' && w[1] == 'W' && w[2] == '2' && w[3] == '\0') {
+ 		return w[4];
+ 	}
+@@ -5258,7 +5262,7 @@ static void prepareSaveFile(int32_t fromRam)
+ 	{ uint8_t layout = 3; p = putRecord(p, SAVE_TAG_TECHNIQUE_LAYOUT, &layout, 1); }
+ 	/* MOD (tier 2): the story state's records go here */
+ 	putRecord(p, SAVE_TAG_END, 0, 0);
+-	p = &savegame->unknown4E1[3];
++	p = savegame->unknown4E4;
+ 	p[0] = 'D';
+ 	p[1] = 'W';
+ 	p[2] = '2';
+@@ -5501,9 +5505,9 @@ static void dropAbsentSaveContent(void)
+ 	}
+ 	memcpy(SAVE_FILE.saves[0].partnerData, learned, 0x10);
+ 	dropAbsentRegistered(SAVE_FILE.saves[0].battleRegistrationData, 40);
+-	for (i = 0; i < 0x80; i++) { /* the item keeper's stock: a count per item id */
+-		if (SCRIPT_STATE_PTR->smth[0x54 + i] != 0 && ITEM_PARA[i].name[0] == '\0') {
+-			SCRIPT_STATE_PTR->smth[0x54 + i] = 0;
++	for (i = 0; i < NUM_ITEMS; i++) { /* the item keeper's stock: a count per item id (MOD: items past 128 too) */
++		if (*keeperCount(i) != 0 && ITEM_PARA[i].name[0] == '\0') {
++			*keeperCount(i) = 0;
+ 		}
+ 	}
+ 	equipped = PARTNER_ENTITY.digimonEntity.stats.base.moves;
+diff --git a/src/main/script_interp.c b/src/main/script_interp.c
+index d4bee316..3aaf02c7 100644
+--- a/src/main/script_interp.c
++++ b/src/main/script_interp.c
+@@ -3071,7 +3071,12 @@ static int32_t scriptCompareWide(uint8_t condOp)
+ 		pollNextScriptUShort(&id);
+ 		pollNextTwoScriptBytes(&op, &pad);
+ 		pollNextScriptUShort(&value);
+-		return scriptCompareValue(op, getItemCount(id), value);
++		/* MOD: bit 0 of the byte after the comparison (0 in every older script) adds the Item Keeper's count */
++		res = getItemCount(id);
++		if ((pad & 1) && id < NUM_ITEMS) {
++			res += *keeperCount(id);
++		}
++		return scriptCompareValue(op, res, value);
+ 	}
+ 	pollNextTwoScriptBytes(&pad, &op);
+ 	pollNextScriptUShort(&value);
+diff --git a/src/shop/script_menu.c b/src/shop/script_menu.c
+index bd328f2a..44d921f2 100644
+--- a/src/shop/script_menu.c
++++ b/src/shop/script_menu.c
+@@ -1033,7 +1033,7 @@ void tickItemKeeper(void)
+ 
+ 	switch (SCRIPT_STATE_2) {
+ 	case 0:
+-		allocateItemMenuBox(&ITEM_MENU_LEFT, 0x100, 5, 0x88, 0x28,
++		allocateItemMenuBox(&ITEM_MENU_LEFT, NUM_ITEMS * 2, 5, 0x88, 0x28, /* MOD: was 0x100, a row per item */
+ 		                    6, 0x4a);
+ 		allocateItemMenuBox(&ITEM_MENU_RIGHT,
+ 		                    INVENTORY.size << 1, 5, 0x88, 0x28,
+@@ -1724,14 +1724,12 @@ void itemKeeperFillItemList(void)
+ {
+ 	uint8_t i;
+ 	int32_t hasFreeSlot;
+-	uint8_t *counts;
+ 	uint8_t *out;
+ 	uint8_t j;
+ 	uint8_t size;
+ 	uint8_t c;
+ 
+ 	hasFreeSlot = 0;
+-	counts = &SCRIPT_STATE_PTR->smth[0x54];
+ 	out = ITEM_MENU_LEFT->buf;
+ 	ITEM_MENU_LEFT->itemCount = 0;
+ 	size = INVENTORY.size;
+@@ -1743,8 +1741,8 @@ void itemKeeperFillItemList(void)
+ 		}
+ 	}
+ 
+-	for (j = 0; j < 0x80; j++) {
+-		c = *counts++;
++	for (j = 0; j < NUM_ITEMS; j++) { /* MOD: was 0x80; the items past them too (keeperCount) */
++		c = *keeperCount(j);
+ 		if (c == 0) {
+ 			continue;
+ 		}
+@@ -1777,9 +1775,7 @@ next:;
+ 			i = INVENTORY.types.array[j];
+ 			c = INVENTORY.amounts.array[j];
+ 			*out++ = i;
+-			/* MOD: an item past the disc's 128 has no count to keep, and a kept quest item stays in the bag */
+-			if (i < NUM_ORIGINAL_ITEMS && !ITEM_IS_KEPT(i) &&
+-			    (SCRIPT_STATE_PTR->smth + i)[0x54] != econCap(MOD_ECON_STACK_CAP, 255)) {
++			if (*keeperCount(i) != econCap(MOD_ECON_STACK_CAP, 255)) { /* MOD: keeperCount, items past 128 too */
+ 				*out++ = c | 0x80;
+ 			} else {
+ 				*out++ = c;
+@@ -2274,7 +2270,7 @@ int32_t keeperMoveOne(void)
+ 			return 0;
+ 		}
+ 
+-		(SCRIPT_STATE_PTR->smth + item)[0x54] -= 1;
++		*keeperCount(item) -= 1;
+ 		giveItem(item, 1);
+ 		itemKeeperFillItemList();
+ 		keeperScrollLeftToItem(item);
+@@ -2296,7 +2292,7 @@ int32_t keeperMoveOne(void)
+ 		}
+ 
+ 		removeItem(item, 1);
+-		(SCRIPT_STATE_PTR->smth + item)[0x54] += 1;
++		*keeperCount(item) += 1;
+ 		itemKeeperFillItemList();
+ 		keeperScrollRightToItem(item);
+ 		keeperScrollLeftToItem(item);
+@@ -2334,7 +2330,7 @@ int32_t keeperMoveTen(void)
+ 			return 0;
+ 		}
+ 
+-		(SCRIPT_STATE_PTR->smth + item)[0x54] -= 0xa;
++		*keeperCount(item) -= 0xa;
+ 		giveItem(item, 0xa);
+ 		itemKeeperFillItemList();
+ 		keeperScrollLeftToItem(item);
+@@ -2356,13 +2352,13 @@ int32_t keeperMoveTen(void)
+ 			return 0;
+ 		}
+ 
+-		count = (SCRIPT_STATE_PTR->smth + item)[0x54];
++		count = *keeperCount(item);
+ 		if (count >= 0x5a) {
+ 			return 0;
+ 		}
+ 
+ 		removeItem(item, 0xa);
+-		(SCRIPT_STATE_PTR->smth + item)[0x54] += 0xa;
++		*keeperCount(item) += 0xa;
+ 		itemKeeperFillItemList();
+ 		keeperScrollRightToItem(item);
+ 		keeperScrollLeftToItem(item);
+@@ -2396,7 +2392,7 @@ int32_t keeperMoveStack(void)
+ 			amount = cap;
+ 		}
+ 
+-		(SCRIPT_STATE_PTR->smth + item)[0x54] -= amount;
++		*keeperCount(item) -= amount;
+ 		giveItem(item, amount);
+ 		itemKeeperFillItemList();
+ 		keeperScrollLeftToItem(item);
+@@ -2414,13 +2410,13 @@ int32_t keeperMoveStack(void)
+ 		}
+ 
+ 		amount &= 0x7f;
+-		cap = econCap(MOD_ECON_STACK_CAP, 255) - (SCRIPT_STATE_PTR->smth + item)[0x54];
++		cap = econCap(MOD_ECON_STACK_CAP, 255) - *keeperCount(item);
+ 		if (cap < amount) {
+ 			amount = cap;
+ 		}
+ 
+ 		removeItem(item, amount);
+-		(SCRIPT_STATE_PTR->smth + item)[0x54] += amount;
++		*keeperCount(item) += amount;
+ 		itemKeeperFillItemList();
+ 		keeperScrollRightToItem(item);
+ 		keeperScrollLeftToItem(item);
+-- 
+2.55.0
+

@@ -754,9 +754,10 @@ def dis_if_clause(b, q, cop, labels):
                 raise BytecodeError('IF money')
             return pre + 'money %s %d' % (CMP[b[q + 1]], struct.unpack_from('<i', b, q + 2)[0])
         if sub == 6:
-            if b[q + 2] > 5 or b[q + 3]:
+            if b[q + 2] > 5 or b[q + 3] > 1:
                 raise BytecodeError('IF item16')
-            return pre + 'item16 %d %s %d' % (u16(b, q), CMP[b[q + 2]], u16(b, q + 4))
+            # byte 3, bit 0: the Item Keeper's count is added (has(item, keeper=True))
+            return pre + 'item16 %d %s %d' % (u16(b, q), CMP[b[q + 2]], u16(b, q + 4)) + (' keeper' if b[q + 3] else '')
         if sub == 7:
             if b[q + 1] > 5:
                 raise BytecodeError('IF wreg')
@@ -907,10 +908,13 @@ def enc_if_clause(c, labels, where, sizing, wide=False):
         if wr > 63 or not 0 <= v <= 0xFFFF:
             raise BytecodeError(f'{where}: {c!r}: register w0..w63 and value 0..65535')
         return bytes([comb | 0x27, 0, wr, CMP.index(t[1])]) + struct.pack('<H', v)
+    keeper = k in ('item', 'item16') and len(t) == 5 and t[4].lower() == 'keeper'
+    if keeper:
+        t = t[:4]                   # item16 N OP value keeper: the Item Keeper's count is added (mod executable)
     if k in ('item', 'card', 'move'):
         # the 8-bit forms take the id in a byte: use the wide form when it does not fit
         idv = parse_int(t[1], where) if len(t) > 1 else 0
-        if wide or idv > 0xFF:
+        if wide or idv > 0xFF or keeper:
             k += '16'
     if k in ('item16', 'card16'):
         if neg or len(t) != 4 or t[2] not in CMP:
@@ -919,7 +923,7 @@ def enc_if_clause(c, labels, where, sizing, wide=False):
         if not 0 <= idv <= 0xFFFF or not 0 <= v <= 0xFFFF:
             raise BytecodeError(f'{where}: {c!r}: id and value 0..65535')
         return (bytes([comb | (0x26 if k == 'item16' else 0x29), 0]) + struct.pack('<H', idv) +
-                bytes([CMP.index(t[2]), 0]) + struct.pack('<H', v))
+                bytes([CMP.index(t[2]), int(keeper)]) + struct.pack('<H', v))
     if k == 'move16':
         if len(t) != 2:
             raise BytecodeError(f'{where}: {c!r}: [not] move16 N')

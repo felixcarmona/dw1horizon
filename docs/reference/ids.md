@@ -328,8 +328,9 @@ The recipe (screen JSON, `tools/screens.py`, file names) is in [../mods/maps.md]
 item. `NUM_ORIGINAL_ITEMS` (128) bounds what keeps the disc's layout:
 
 - **Shop stock** loops stop at 128 (trigger 0x180 + id), so items past 127 are never stocked.
-- **Item Keeper**: the deposit list only offers ids below 128 (`smth[0x54 + id]`), and the load-time keeper scrub
-  keeps its 0x80 bound.
+- **Item Keeper**: ids below 128 count in `smth[0x54 + id]`; ids from 128 count in `MOD_KEEPER_NEW` (three bytes,
+  saved at payload 0x4E1, see [save-format.md](save-format.md)). `keeperCount(id)` picks the place; the deposit
+  list, the moves and the load-time scrub go through it.
 - **Icons**: the 128-cell sheet (320,0) is full, so ids past 127 have a page of their own: four 16×16 cells in a
   row at VRAM 240..255 × 488..503, the corner of the CLUT strip that nothing claims (map palettes stop at row 487,
   the item palettes at x 239; tournament and VS portraits use x 288..319). `tools/item_icon_art.py` appends it to
@@ -346,10 +347,10 @@ The ceiling is `ITEM_ID_LIMIT` (255): ids live in u8 carriers (script bytes, pst
 `ITEM_PARA`, 4 + 4 name and description pointers, 1 CLUT byte, 4 function pointer, the strings in each
 language bank), so the 124 ids still free cost about 8 KB in all; raising `NUM_ITEMS` costs only what is used. The
 first three items, their icon page and the code for them took 272 bytes of `main_BSS_END` (full-language build).
-Items past 127 that must be sold or stored need a new saved bitset (shop stock) and counts (Item Keeper).
+Items past 127 that must be sold need a new saved bitset (shop stock).
 
 `Item.flags` (the original `unk`, 0 in every row) holds `ITEM_FLAG_KEPT`: such an item is excluded from a lost
-scripted battle's item losses (`handleItemLoss`) and from the Item Keeper deposit list. Together with `droppable 0`
+scripted battle's item losses (`handleItemLoss`); the Item Keeper stores it like the Frig Key. Together with `droppable 0`
 (no drop, no sale, no event that takes a chosen item) and `itemColor 0xFF` (no Use, no feeding) it keeps a quest item
 in the bag.
 
@@ -451,7 +452,9 @@ even offset.
 | 94–9F | reserved (end the script) | | |
 
 IF conditions: the original handles `condOp & 0x38` groups 0x00 (trigger), 0x08 (pstat), 0x10/0x18 and 0x20 with low
-bits 0–5; the rest fall through. The mod uses 0x26 `item16`, 0x27 `wreg`, 0x28 `move16`, 0x29 `card16`;
+bits 0–5; the rest fall through. The mod uses 0x26 `item16`, 0x27 `wreg`, 0x28 `move16`, 0x29 `card16`
+(`item16`'s byte after the comparison, 0 in every older script, has bit 0 = add the Item Keeper's count: `item16 N OP V
+keeper`, the story language's `has(item, keeper=True)`);
 0x2A–0x2F and the whole 0x30 and 0x38 groups stay free. The assembler (`tools/dws/bytecode/__init__.py`) picks a wide form only when
 an id is above 255, so original instructions that carry 0xFF round-trip. Operand layouts and examples:
 [../mods/scripts.md](../mods/scripts.md) ("Wide opcodes"); the compiler that emits them: [compiler.md](compiler.md).

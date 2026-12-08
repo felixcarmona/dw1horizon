@@ -240,9 +240,7 @@ def the_summit():
     recruit(Species.Airdramon)
     recruit(Species.Devimon)
     engine.prosperity.add(7)
-    raw.store_random(back_dimension_portal, 2)
-    if back_dimension_portal == 0:
-        back_dimension_portal.set(3)
+    roll_the_portal()
     days_since_passed_out.set(0)
     if recruited(Species.Angemon) or recruited(Species.Monzaemon) or engine.prosperity >= 50:
         warp(Screen.file_city_237, entry=0, then=51)
@@ -263,3 +261,32 @@ def the_key():
         tamer.say(t51.u35)
         narrator.say(t51.u36)
         tamer.say("He didn't put it back. Then we will.")
+
+
+# The portal's roll, as the city's (arcs/postgame/fragment-portal.py, the same lines: a def stays in its file): a draw
+# among the stations whose Board Fragment the tamer does not own; with none or all three owned, the game's draw of 1-3.
+def roll_the_portal():
+    raw.store_random(back_dimension_portal, 2)          # the game's draw: 0-2, 0 is the fortress (3)
+    if back_dimension_portal == 0:
+        back_dimension_portal.set(3)
+    # one draw among the stations whose fragment is still missing (none owned, or all three: the game's draw stands)
+    if has(Item.BoardFragment1, keeper=True):            # the fortress's (3)
+        if has(Item.BoardFragment2, keeper=True):        # the ice hall's (1)
+            if not has(Item.BoardFragment3, keeper=True):
+                back_dimension_portal.set(2)
+        elif has(Item.BoardFragment3, keeper=True):      # the basement's (2)
+            back_dimension_portal.set(1)
+        else:
+            raw.store_random(back_dimension_portal, 1)  # 1 or 2
+            if back_dimension_portal == 0:
+                back_dimension_portal.set(2)
+    elif has(Item.BoardFragment2, keeper=True):
+        if has(Item.BoardFragment3, keeper=True):
+            back_dimension_portal.set(3)
+        else:
+            raw.store_random(back_dimension_portal, 1)  # 2 or 3
+            back_dimension_portal.add(2)
+    elif has(Item.BoardFragment3, keeper=True):
+        raw.store_random(back_dimension_portal, 1)      # 1 or 3
+        if back_dimension_portal == 0:
+            back_dimension_portal.set(3)
