@@ -13,6 +13,11 @@ class SpeciesSize(unittest.TestCase):
         self.assertEqual(species_size.cumulative(skeleton, {2: 1.2, 3: 1 / 1.2}), [1.0, 1.0, 1.2, 1.0, 1.0])
         self.assertEqual(species_size.cumulative(skeleton, {1: 0.5}), [1.0, 0.5, 0.5, 0.5, 0.5])
 
+    def test_preview_draws_the_engines_model_scale(self):
+        from tools.models import preview
+        self.assertEqual(preview.engine_scale(113), 1.5)       # content/tables/species-rules.json modelScale
+        self.assertEqual(preview.engine_scale(133), 1.0)
+
     def test_record_follows_the_model(self):
         s = {'model': {'height': 500, 'radius': 200}, 'condition_bubble': [10, -100, 0, 2],
              'effect_origins': [[4, 70, 0, 20, 2, 10, 50, -100], [4, 70, 0, 20, 'any', 1, 2, 3]],
