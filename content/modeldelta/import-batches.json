@@ -978,13 +978,17 @@
         "level": "mega",
         "element": 1,
         "meshfix": {
-          "prims": 600
+          "prims": 600,
+          "keep_bones": [
+            13,
+            14
+          ]
         },
         "scale": 0.19607843137254904
       },
       "level": 6,
       "spec": "content/imports/specs/NeoCrimson.json",
-      "spec_sha256": "f7b6c1dba8f23642da6bb893ba2fe232857f216adc2107fe908eba26d5aef5aa",
+      "spec_sha256": "c49717a0930c7fdac4da2f208e8f80717d676a85dfe785e9cc3d63d94172e51d",
       "out": "build/neocrimson-out"
     },
     {
@@ -2577,13 +2581,17 @@
         "level": "mega",
         "element": 1,
         "meshfix": {
-          "prims": 600
+          "prims": 600,
+          "keep_bones": [
+            13,
+            14
+          ]
         },
         "scale": 0.19607843137254904
       },
       "level": 6,
       "spec": "content/imports/specs/NeoCrimson.json",
-      "spec_sha256": "f7b6c1dba8f23642da6bb893ba2fe232857f216adc2107fe908eba26d5aef5aa",
+      "spec_sha256": "c49717a0930c7fdac4da2f208e8f80717d676a85dfe785e9cc3d63d94172e51d",
       "out": "build/meshfix2-out"
     },
     {
