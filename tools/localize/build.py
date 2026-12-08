@@ -300,7 +300,8 @@ def build(out, extracted, run_with=None, scratch=None, language="es"):
             if path == 'ETCDAT/ETCTIM.BIN':
                 from tools.field_hud_art import build as field_hud_art
                 from tools.battle_icon_art import build as battle_icon_art
-                data = battle_icon_art(field_hud_art(data))
+                from tools.item_icon_art import build as item_icon_art
+                data = item_icon_art(battle_icon_art(field_hud_art(data)))
             p = os.path.join(out, lang, path)
             os.makedirs(os.path.dirname(p), exist_ok=True)
             open(p, 'wb').write(data)

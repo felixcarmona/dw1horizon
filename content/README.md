@@ -15,6 +15,7 @@ Game data we author, as opposed to code (`tools/`), story (`story/`) and engine 
 | `record-originals/` | replay specifications and deltas for edited original species; the player's discs supply the models and textures |
 | `localized/` | sign cutouts and tournament banner deltas for nine languages (every language but Simplified Chinese), reconstructed over the player's textures at build time |
 | `icons/` | our 16x16 menu icons, one text file per species id (`tools/portraits.py` `load_drawn`): a palette and four frames (idle, idle 2, attack, hurt), drawn by hand; see [THIRD-PARTY.md](../THIRD-PARTY.md) |
+| `item-icons/` | our own 16x16 item icons, one text grid per item id, drawn into the player's item sheet at build time, ids 128 to 131 into the page of new items (`tools/item_icon_art.py`) |
 | `sound/house-theme/` | our own song and instruments for FAALL.VHB's font 34 (Jijimon's house): `canon.mid` (Pachelbel's ground, public domain), `pad.wav` and `bell.wav` (synthesized); made by `tools/dws/audio_sources.py`, committed so the bank does not depend on the machine's floating point (`tools/derive` sound step; `--checks` says when the generator no longer makes them) |
 
 **Policy.** Numeric gameplay data (species, techniques, items, tables, maps and screens) is committed as JSON. Models,

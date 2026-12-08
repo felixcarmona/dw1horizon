@@ -32,7 +32,7 @@ def check(tree):
     quest = partner[partner.index('if ((item >= 0x73)'):partner.index('if ((item >= 0x21)')]
     item_c = (tree / 'src/main/item.c').read_text()
     functions = re.findall(r'\(ItemFunction\)\w+|\bNULL\b', item_c.split('ItemFunction ITEM_FUNCTIONS[NUM_ITEMS] = {')[1].split('};')[0])
-    assert len(functions) == 128 and functions[124] == '(ItemFunction)handleEvoItems'
+    assert len(functions) == 131 and functions[124] == '(ItemFunction)handleEvoItems' and functions[128:] == ['NULL'] * 3
     handler = body(item_c, 'void handleEvoItems(int16_t item)')
     lookup = body((tree / 'src/main/evolution.c').read_text(), 'ModEvoItem *getModEvoItem(int32_t item)')
     stage = body((tree / 'src/main/mod_species.c').read_text(), 'int32_t modNativeItemTargetLevel(int32_t type)')
@@ -102,7 +102,7 @@ int main(void) {
   assert(refuses(126)==(level!=4)); handleEvoItems(126);
   assert(consumed==(level==4)); assert(EVOLUTION_TARGET==(level==4?63:-1));
  }
- puts("PASS actual item code: Dolph Fin Rookie -> Dolphmon, all wrong stages refused; NEW DIGIMON off refuses without consumption; North Star -> Ultimate Whamon from Champion (Rookie with off); all three Mega items require Ultimate and reject every wrong stage; fridge key inedible; 128 items and four custom rules");
+ puts("PASS actual item code: Dolph Fin Rookie -> Dolphmon, all wrong stages refused; NEW DIGIMON off refuses without consumption; North Star -> Ultimate Whamon from Champion (Rookie with off); all three Mega items require Ultimate and reject every wrong stage; fridge key inedible; 131 items and four custom rules");
 }
 '''
     with tempfile.TemporaryDirectory() as folder:

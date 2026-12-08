@@ -50,7 +50,7 @@ bytes: 8 bpp with CLUT).
 |---|---|
 | `CHDAT/ALLTIM.TIM` | 180 entries of **0x4800 bytes** (9 sectors), one per Digimon type in `DIGIMON_DATA` order. Each holds one 4 bpp TIM of 64 words × 128 lines (256 × 128 pixels) with a CLUT of 16 × 8 or 16 × 16 entries, padded to 0x4800. The headers say pixels at (320,0) and CLUT at (0,488); the model loader ignores both and uploads to the type's VRAM slot ([../mods/models.md](../mods/models.md) §3). Entry `type` starts at sector `type × 9`. |
 | `CARD/CARD.ALL` | 66 entries of **0x7000 bytes** (14 sectors), one per card: an 8 bpp TIM (CLUT at (448,511)) padded with zeros. The card viewer reads entry `id` at sector `id × 14` into `TEXTURE_BUFFER` and uploads it to (576,256). |
-| `ETCDAT/ETCTIM.BIN` | 9 TIMs back to back, walked by `loadStackedTIMFile` at boot; they are copies of the loose `ETCDAT` TIMs: #0 `BI_IN`, #1 `BTLCOMND`, #2 `DEFEFF`, #3 `FEEL_EF`, #4 `FI_INFO`, #5 `SBOY`, #6 `ITEM`, #7 `SPOT256`, #8 `SYSTEM_W`. |
+| `ETCDAT/ETCTIM.BIN` | 9 TIMs back to back, walked by `loadStackedTIMFile` at boot; they are copies of the loose `ETCDAT` TIMs: #0 `BI_IN`, #1 `BTLCOMND`, #2 `DEFEFF`, #3 `FEEL_EF`, #4 `FI_INFO`, #5 `SBOY`, #6 `ITEM`, #7 `SPOT256`, #8 `SYSTEM_W`. The mod build appends #9, the icons of items past 127 (4 bpp, no CLUT, at 240,488; `tools/item_icon_art.py`). |
 | `STDDAT/STDTIM.BIN` | 6 TIMs back to back (arena HUD). |
 
 A TIM container is found by walking: each TIM's size follows from its block lengths.

@@ -373,7 +373,7 @@ class AuthoredPayloadTests(unittest.TestCase):
         root = str(Path(__file__).resolve().parents[1])
         content = {i: row for i, row in fontcopy.item_content(root).items() if i != 3}
         with patch.object(fontcopy, 'item_content', return_value=content):
-            data = fontcopy.item_table({'language': 'en'}, 'us', lambda _: self.fail('disc read'), root)
+            data = fontcopy.item_table({'language': 'en', 'size': (max(content) + 1) * 32}, 'us', lambda _: self.fail('disc read'), root)
         self.assertEqual(data[3 * 32:4 * 32], bytes(32))
 
 

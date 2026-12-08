@@ -1,0 +1,259 @@
+From 8482fa6d3e6a90f5ffda1cfa802d228a62eb6409 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Tue, 8 Dec 2026 12:30:05 +0000
+Subject: [PATCH] Items past 128: three Board Fragments that never leave the
+ bag
+
+---
+ include/dw/ids.h         |  4 +++-
+ include/dw/item.h        |  6 +++++-
+ src/main/item.c          | 32 ++++++++++++++++++++++++++++++++
+ src/main/main_menu.c     |  2 +-
+ src/main/script_common.c |  8 ++++----
+ src/main/utils2.c        | 21 ++++++++++++++++++---
+ src/shop/script_menu.c   |  4 +++-
+ text/main/item.yaml      | 27 +++++++++++++++++++++++++++
+ 8 files changed, 93 insertions(+), 11 deletions(-)
+
+diff --git a/include/dw/ids.h b/include/dw/ids.h
+index 00fcc59b..1ee270c2 100644
+--- a/include/dw/ids.h
++++ b/include/dw/ids.h
+@@ -161,7 +161,9 @@ typedef uint16_t CardId;
+ #define SCREEN_LEGACY_NONE	0xCC
+ 
+ /* Items */
+-#define NUM_ITEMS		128	/* ITEM_PARA, ITEM_FUNCTIONS, icons (16x8 grid) */
++#define NUM_ORIGINAL_ITEMS	128	/* the disc's items: the icon sheet (16x8 grid), shop stock flags 0x180 + id, Item Keeper counts */
++#define NUM_ITEMS		131	/* MOD: ITEM_PARA, ITEM_FUNCTIONS, ITEM_CLUT_DATA rows (ids.md "Items") */
++#define ITEM_ID_LIMIT		255	/* MOD: ids 0..254 fit the u8 carriers (menus, scripts, pstats, the v1 save), 0xFF = none */
+ 
+ /* Techniques */
+ #define NUM_MOVES		162	/* MOVE_DATA rows; row 121 is the flattened Digimon's projectile, 122.. the new rows */
+diff --git a/include/dw/item.h b/include/dw/item.h
+index ae57fbe9..3a77c5f2 100644
+--- a/include/dw/item.h
++++ b/include/dw/item.h
+@@ -18,9 +18,13 @@ typedef struct
+ 	int16_t sortingValue;
+ 	uint8_t itemColor;
+ 	uint8_t droppable;
+-	uint16_t unk;
++	uint16_t flags; /* MOD: was unk (0 in every original row); ITEM_FLAG_* */
+ } Item;
+ 
++/* MOD: never lost to a lost battle and never stored at the Item Keeper (quest items that must stay in the bag) */
++#define ITEM_FLAG_KEPT 1
++#define ITEM_IS_KEPT(type) (ITEM_PARA[type].flags & ITEM_FLAG_KEPT)
++
+ typedef struct {
+ 	SVECTOR spriteLocation;
+ 	int32_t type;
+diff --git a/src/main/item.c b/src/main/item.c
+index d1d9cbd6..cd8e5dc2 100644
+--- a/src/main/item.c
++++ b/src/main/item.c
+@@ -1905,6 +1905,32 @@ Item ITEM_PARA[NUM_ITEMS] = {
+ 		0x00,
+ 		0x01,
+ 		0x0000,
++	},	{
++		ITEM_PARA_NAME(BOARD_FRAGMENT_1)
++		0x00000000,
++		0x0000,
++		0x0005,
++		0xff,
++		0x00,
++		ITEM_FLAG_KEPT,
++	},
++	{
++		ITEM_PARA_NAME(BOARD_FRAGMENT_2)
++		0x00000000,
++		0x0000,
++		0x0005,
++		0xff,
++		0x00,
++		ITEM_FLAG_KEPT,
++	},
++	{
++		ITEM_PARA_NAME(BOARD_FRAGMENT_3)
++		0x00000000,
++		0x0000,
++		0x0005,
++		0xff,
++		0x00,
++		ITEM_FLAG_KEPT,
+ 	},
+ };
+ 
+@@ -1929,6 +1955,8 @@ uint8_t ITEM_CLUT_DATA[NUM_ITEMS] = {
+ 	0x04, 0x0a, 0x17, 0x05, 0x04, 0x10, 0x05, 0x0a,
+ 	0x04, 0x07, 0x08, 0x0e, 0x14, 0x09, 0x04, 0x10,
+ 	0x04, 0x17, 0x15, 0x04, 0x0e, 0x04, 0x04, 0x04,
++	/* MOD: the new items (128..) */
++	0x0b, 0x0b, 0x0b,
+ };
+ 
+ uint8_t EVOLUTION_ITEM_TARGET[44] = {
+@@ -2069,6 +2097,10 @@ ItemFunction ITEM_FUNCTIONS[NUM_ITEMS] = {
+ 	(ItemFunction)handleEvoItems,
+ 	(ItemFunction)handleEvoItems,
+ 	(ItemFunction)handleEvoItems,
++	/* MOD: the three Board Fragments: quest items, never used */
++	NULL,
++	NULL,
++	NULL,
+ };
+ // clang-format on
+ 
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index b91b747a..e1aeeb40 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -4731,7 +4731,7 @@ static int32_t needsNewExecutable(int32_t partnerType, int32_t currentScreen, in
+ 		return 1;
+ 	}
+ 	for (i = 0; i < 30; i++) {
+-		if (inventory[i] >= NUM_ITEMS) {
++		if (inventory[i] >= NUM_ORIGINAL_ITEMS) { /* MOD: the original has no item past 127 */
+ 			return 1;
+ 		}
+ 	}
+diff --git a/src/main/script_common.c b/src/main/script_common.c
+index 1c92f73f..178fb30b 100644
+--- a/src/main/script_common.c
++++ b/src/main/script_common.c
+@@ -691,7 +691,7 @@ int32_t shopFillBuyItemList()
+ 		}
+ 	}
+ 
+-	for (itemId = 0; itemId < NUM_ITEMS; itemId++) {
++	for (itemId = 0; itemId < NUM_ORIGINAL_ITEMS; itemId++) { /* MOD: stock flags exist for the disc's items only */
+ 		if (!isTriggerSet(TRIGGER_SHOP_STOCK_BASE + itemId)) {
+ 			continue;
+ 		}
+@@ -1370,7 +1370,7 @@ void handleItemLoss(void)
+ 	k = 0;
+ 	count = 0;
+ 	while (k < size) {
+-		if (INVENTORY.types.array[k] != ITEM_NONE) {
++		if (INVENTORY.types.array[k] != ITEM_NONE && !ITEM_IS_KEPT(INVENTORY.types.array[k])) { /* MOD: kept items stay */
+ 			pool[count] = k;
+ 			count += 1;
+ 		}
+@@ -1388,7 +1388,7 @@ void handleItemLoss(void)
+ 		k = 0;
+ 		count = 0;
+ 		while (k < size) {
+-			if (INVENTORY.types.array[k] != ITEM_NONE) {
++			if (INVENTORY.types.array[k] != ITEM_NONE && !ITEM_IS_KEPT(INVENTORY.types.array[k])) {
+ 				pool[count] = k;
+ 				count += 1;
+ 			}
+@@ -1776,7 +1776,7 @@ void openShop(void)
+ 		SHOP_ACTION_SELECTED = 0;
+ 
+ 		found = 0;
+-		for (i = 0; i < NUM_ITEMS; i++) {
++		for (i = 0; i < NUM_ORIGINAL_ITEMS; i++) { /* MOD: stock flags exist for the disc's items only */
+ 			if (isTriggerSet(i + TRIGGER_SHOP_STOCK_BASE)) {
+ 				found = 1;
+ 				break;
+diff --git a/src/main/utils2.c b/src/main/utils2.c
+index 71741c3b..bff10a83 100644
+--- a/src/main/utils2.c
++++ b/src/main/utils2.c
+@@ -323,15 +323,30 @@ void renderItemSprite(ItemId type, int16_t x, int16_t y, int32_t layer) /* MOD:
+ 	GsSetWorkBase((PACKET *)prim);
+ }
+ 
+-void setItemTexture(POLY_FT4 *prim, ItemId type) /* MOD: was u8; the icon grid still has 128 cells */
++/* MOD: the 128-cell sheet (320,0) has no free cell, so items past the disc's 128 have a page of their own: one more
++ * 4 bpp TIM at the end of ETCTIM.BIN (tools/item_icon_art.py) puts their icons in the free corner of the CLUT strip,
++ * VRAM 240..255 x 488..503, four 16x16 cells in a row; loadStackedTIMFile uploads it with the sheet. Same palette
++ * rows (ITEM_CLUT_DATA). Callers set the sheet's tpage first; it is replaced here for those items (fishing's bait
++ * sprites draw the sheet on their own, but bait is never a new item). */
++#define MOD_ITEM_ICONS_X	240
++#define MOD_ITEM_ICONS_Y	488
++_Static_assert(NUM_ITEMS - NUM_ORIGINAL_ITEMS <= 4, "the page of new item icons holds four cells");
++
++void setItemTexture(POLY_FT4 *prim, ItemId type) /* MOD: was u8 */
+ {
+ 	uint8_t u;
+ 	uint8_t v;
+ 	uint8_t w;
+ 	uint8_t h;
+ 
+-	u = (type % 16) * 16;
+-	v = (type / 16) * 16;
++	if (type >= NUM_ORIGINAL_ITEMS) {
++		prim->tpage = getTPage(0, 0, MOD_ITEM_ICONS_X & ~63, MOD_ITEM_ICONS_Y & ~255);
++		u = (MOD_ITEM_ICONS_X & 63) * 4 + (type - NUM_ORIGINAL_ITEMS) * 16;
++		v = MOD_ITEM_ICONS_Y & 255;
++	} else {
++		u = (type % 16) * 16;
++		v = (type / 16) * 16;
++	}
+ 	if (u == 0xf0) {
+ 		w = 15;
+ 	} else {
+diff --git a/src/shop/script_menu.c b/src/shop/script_menu.c
+index c933c958..bd328f2a 100644
+--- a/src/shop/script_menu.c
++++ b/src/shop/script_menu.c
+@@ -1777,7 +1777,9 @@ next:;
+ 			i = INVENTORY.types.array[j];
+ 			c = INVENTORY.amounts.array[j];
+ 			*out++ = i;
+-			if ((SCRIPT_STATE_PTR->smth + i)[0x54] != econCap(MOD_ECON_STACK_CAP, 255)) {
++			/* MOD: an item past the disc's 128 has no count to keep, and a kept quest item stays in the bag */
++			if (i < NUM_ORIGINAL_ITEMS && !ITEM_IS_KEPT(i) &&
++			    (SCRIPT_STATE_PTR->smth + i)[0x54] != econCap(MOD_ECON_STACK_CAP, 255)) {
+ 				*out++ = c | 0x80;
+ 			} else {
+ 				*out++ = c;
+diff --git a/text/main/item.yaml b/text/main/item.yaml
+index 1633fb0f..633a9f1e 100644
+--- a/text/main/item.yaml
++++ b/text/main/item.yaml
+@@ -926,6 +926,15 @@ ITEM_NAMES:
+       ja: メタルバナナ
+       en_us: Metalbanana
+       en_eu: Metal Banana
++    - name: BOARD_FRAGMENT_1
++      ja: きばんのかけら１
++      en_us: Board Fragment1
++    - name: BOARD_FRAGMENT_2
++      ja: きばんのかけら２
++      en_us: Board Fragment2
++    - name: BOARD_FRAGMENT_3
++      ja: きばんのかけら３
++      en_us: Board Fragment3
+ 
+ ITEM_DESCS:
+   storage: {eu: literal}
+@@ -1405,3 +1414,21 @@ ITEM_DESCS:
+       en_eu:
+         - Digivolve to MetalEtemon!
+         - NULL
++    - name: STR_ITEM_DESC_BOARD_FRAGMENT_1
++      ja: なぞのきばんのかけら。
++      en_us: Piece of a mysterious board.
++      en_eu:
++        - Piece of a mysterious board.
++        - NULL
++    - name: STR_ITEM_DESC_BOARD_FRAGMENT_2
++      ja: なぞのきばんのかけら。
++      en_us: Piece of a mysterious board.
++      en_eu:
++        - Piece of a mysterious board.
++        - NULL
++    - name: STR_ITEM_DESC_BOARD_FRAGMENT_3
++      ja: なぞのきばんのかけら。
++      en_us: Piece of a mysterious board.
++      en_eu:
++        - Piece of a mysterious board.
++        - NULL
+-- 
+2.55.0
+
