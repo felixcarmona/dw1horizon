@@ -1,4 +1,4 @@
-"""Chicomon (481, fresh): a blue drop with one swept ear, on Botamon's skeleton and animations (DW1 type 1).
+"""Chicomon (481, fresh): Botamon's shape with one centred ear in bright blue, on Botamon's skeleton and animations (DW1 type 1).
 
 The mesh, UVs and texture page are drawn by authoring/chicomon.py; see the package docstring.
 """
