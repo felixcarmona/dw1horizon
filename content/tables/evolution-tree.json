@@ -440,7 +440,7 @@
       "parents": ["Mojyamon", "Frigimon", "Golemon", "Hyogamon", "Ikkakumon"],
       "reason": "Canon main line, then family and shared specialty."
     },
-    "SkullMammothmon": {"parents": ["Mammothmon", "SkullGreymon"], "reason": "Canon main line, then family and shared specialty.", "chain": true, "parent_reasons": {"SkullGreymon": "Undead skeletal beasts; battle and ice. Second Mega choice."}},
+    "SkullMammothmon": {"parents": ["Mammothmon", "SkullGreymon", "Vermilimon"], "reason": "Canon main line, then family and shared specialty.", "chain": true, "parent_reasons": {"SkullGreymon": "Undead skeletal beasts; battle and ice. Second Mega choice.", "Vermilimon": "Second Mega choice: heavy horned beast family; earth and battle."}},
     "Garbagemon": {
       "parents": ["Sukamon", "Geremon", "Roachmon", "Raremon", "ShellNumemon"],
       "reason": "Canon main line, then family and shared specialty."
@@ -493,11 +493,7 @@
     "Gazimon": {"parents": ["Tanemon"], "reason": "Family route: Tanemon -> Gazimon, sharing nature. Six ordinary targets per Baby II with NEW DIGIMON on; original-disc routes retained."},
     "Deramon": {"parents": ["Kiwimon", "Woodmon", "Kokatorimon"], "reason": "Canon main line, then family and shared specialty."},
     "Tapirmon": {"parents": ["Yokomon"], "reason": "Family route: Yokomon -> Tapirmon, sharing air. Six ordinary targets per Baby II with NEW DIGIMON on; original-disc routes retained."},
-    "Boltmon": {
-      "parents": ["Pumpkinmon", "Mummymon"],
-      "reason": "Canon main line, then family and shared specialty.",
-      "chain": true
-    },
+    "Boltmon": {"parents": ["Pumpkinmon", "Mummymon", "SkullMeramon"], "reason": "Canon main line, then family and shared specialty.", "chain": true, "parent_reasons": {"SkullMeramon": "Second Mega choice: burning undead to reanimated brawler; shared battle."}},
     "Chaosdramon": {
       "parents": ["Datamon", "Assaultmon"],
       "reason": "Canon main line, then family and shared specialty.",
@@ -665,13 +661,12 @@
       "reason": "Canon main line, then family and shared specialty.",
       "chain": true
     },
-    "NeoCrimson": {"parents": ["SkullMeramon", "Vermilimon", "Brachiomon"], "reason": "Canon main line, then family and shared specialty.", "chain": true, "parent_reasons": {"Brachiomon": "Giant fire dinosaur family; fire and battle. Second Mega choice."}},
     "Beelzemon": {
       "parents": ["SkullSatamon", "LadyDevimon"],
       "reason": "Canon main line, then family and shared specialty.",
       "chain": true
     },
-    "BlackWarGreymon": {"parents": ["MetalGreymonVirus", "SkullGreymon", "Triceramon"], "reason": "Canon main line, then family and shared specialty.", "chain": true, "parent_reasons": {"Triceramon": "Armored dinosaur family; battle. Second Mega choice."}},
+    "BlackWarGreymon": {"parents": ["MetalGreymonVirus", "SkullGreymon", "Triceramon", "Brachiomon"], "reason": "Canon main line, then family and shared specialty.", "chain": true, "parent_reasons": {"Triceramon": "Armored dinosaur family; battle. Second Mega choice.", "Brachiomon": "Second Mega choice: giant dinosaur family; fire and battle."}},
     "Cannondramon": {
       "parents": ["Assaultmon", "MetalTyrannomon", "Bulbmon", "Brachiomon"],
       "reason": "Canon main line, then family and shared specialty.",
@@ -780,7 +775,6 @@
     "WarGreymon",
     "Apocalymon",
     "Pukumon",
-    "NeoCrimson",
     "Beelzemon",
     "BlackWarGreymon",
     "Cannondramon",
@@ -1090,7 +1084,7 @@
     "84": {"from": [2], "to": [76, 193, 243, 265, 292, 231]},
     "85": {"from": [96, 221], "to": [190, 206]},
     "87": {"from": [109], "to": [269, 42]},
-    "88": {"from": [69, 281, 228, 47], "to": [402, 297]},
+    "88": {"from": [69, 281, 228, 47], "to": [268, 297]},
     "89": {"from": [80], "to": [314, 277]},
     "90": {"from": [92, 33, 108], "to": [430, 302]},
     "91": {"from": [109, 273], "to": [123, 121]},
@@ -1118,7 +1112,7 @@
     "122": {"from": [30, 474], "to": [76, 92, 299, 290]},
     "123": {"from": [91, 25], "to": [181, 60]},
     "124": {"from": [8, 281], "to": [297, 373]},
-    "126": {"from": [47, 189, 38], "to": [405, 402]},
+    "126": {"from": [47, 189, 38], "to": [405, 404]},
     "180": {"from": [476], "to": [194, 195, 201, 203, 324]},
     "181": {"from": [121, 280, 14, 123, 266], "to": []},
     "182": {"from": [5, 292, 253], "to": [329, 212]},
@@ -1205,7 +1199,7 @@
     "265": {"from": [84, 351], "to": [260, 266]},
     "266": {"from": [8, 253, 265, 292], "to": [373, 181]},
     "267": {"from": [52, 23, 108, 72, 218], "to": [268, 191]},
-    "268": {"from": [267, 26], "to": []},
+    "268": {"from": [267, 26, 88], "to": []},
     "269": {"from": [39, 87, 332, 264, 231], "to": [307, 65]},
     "270": {"from": [13, 27, 244], "to": []},
     "271": {"from": [219, 61, 304, 56, 24], "to": []},
@@ -1214,7 +1208,7 @@
     "274": {"from": [208, 282], "to": [230, 210]},
     "275": {"from": [305, 35, 110, 94], "to": [319, 210]},
     "276": {"from": [306, 63, 309], "to": []},
-    "277": {"from": [9, 250, 228, 89], "to": [312, 402]},
+    "277": {"from": [9, 250, 228, 89], "to": [312, 288]},
     "278": {"from": [239, 217, 283], "to": [279, 291, 304]},
     "279": {"from": [240, 278, 100, 94], "to": [401, 212]},
     "280": {"from": [241, 272], "to": [181, 245, 288]},
@@ -1225,7 +1219,7 @@
     "285": {"from": [44], "to": [105, 308, 327, 330, 296]},
     "286": {"from": [282, 272, 50], "to": [293, 255]},
     "287": {"from": [477], "to": [241, 37, 227, 188]},
-    "288": {"from": [280, 334], "to": []},
+    "288": {"from": [280, 334, 277], "to": []},
     "289": {"from": [294, 310], "to": []},
     "290": {"from": [122, 247], "to": [294, 313]},
     "291": {"from": [278, 49, 240], "to": [401, 312]},
@@ -1280,9 +1274,9 @@
     "373": {"from": [224, 12, 266, 257, 124], "to": []},
     "400": {"from": [229, 294], "to": []},
     "401": {"from": [291, 279, 304], "to": []},
-    "402": {"from": [277, 88, 126], "to": []},
+    "402": {"from": [], "to": []},
     "403": {"from": [314, 223], "to": []},
-    "404": {"from": [12, 26, 257], "to": []},
+    "404": {"from": [12, 26, 257, 126], "to": []},
     "405": {"from": [310, 260, 313, 126], "to": []},
     "406": {"from": [66, 229, 311], "to": []},
     "407": {"from": [246, 294], "to": []},
@@ -1578,6 +1572,9 @@
     "126": "Noble Mane requires a Champion before Ultimate IceLeomon, removing the Rookie-to-Ultimate item skip."
   },
   "removed_routes": [
+    {"from": "SkullMeramon", "to": "NeoCrimson", "reason": "NeoCrimson cannot be raised (species off_chart); it stays an enemy."},
+    {"from": "Vermilimon", "to": "NeoCrimson", "reason": "NeoCrimson cannot be raised (species off_chart); it stays an enemy."},
+    {"from": "Brachiomon", "to": "NeoCrimson", "reason": "NeoCrimson cannot be raised (species off_chart); it stays an enemy."},
     {
       "from": "Airdramon",
       "to": "Phoenixmon",
