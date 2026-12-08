@@ -266,6 +266,7 @@ happiness +2 (`item.c:2894`). Stat caps are 9999 HP/MP and 999 for the rest.
 | 125 | Giga Hand | 4 | F | 0 | Gigadramon (64); accepted only at level 4 (`partner_impl.c:1426`) | no price; kit ×50 |
 | 126 | Noble Mane | 4 | F | 0 | Panjyamon (63); only at level 3 | kit ×50 |
 | 127 | Metalbanana | 4 | F | 0 | MetalEtemon (65); only at level 4 | kit ×80 |
+| 128–130 | Mystery piece 1–3 | 5 | – | 0 | no handler; `itemColor 0xFF` | quest items: `ITEM_FLAG_KEPT`, cannot be dropped, sold, stored or lost in battle; icon cell 23 in palette row 11 (`MOD_ITEM_ICON_CELL`); no shop stock |
 
 Evolution items 71–114 (`handleEvoItems`, `item.c:2179`): the target is
 `EVOLUTION_ITEM_TARGET[id-71]` and its level must be exactly the partner's

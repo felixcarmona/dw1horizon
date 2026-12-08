@@ -42,6 +42,10 @@ def build(data):
     pixels = sheet(out)
     for path in sorted(ICONS.glob('*.txt')):
         item = int(path.stem)
+        if not 0 <= item < 128:
+            # The sheet is 16x8 cells, one per original item. Items past 127 point at an
+            # existing cell (MOD_ITEM_ICON_CELL in utils2.c) until they get room of their own.
+            raise ValueError(f'{path.name}: the item sheet holds cells 0..127 only')
         for y, row in enumerate(load(path)):
             offset = pixels + (item // 16 * 16 + y) * 128 + item % 16 * 8
             out[offset:offset + 8] = bytes(row[x] | row[x + 1] << 4 for x in range(0, 16, 2))

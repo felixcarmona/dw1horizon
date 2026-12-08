@@ -39,7 +39,8 @@ HEADER = r'''
 #define NUM_DIGIMON 1024
 #define NUM_ORIGINAL_DIGIMON 180
 #define NUM_ORIGINAL_SCREENS 255
-#define NUM_ITEMS 128
+#define NUM_ORIGINAL_ITEMS 128
+#define NUM_ITEMS 131
 typedef long MemCardSyncWord;
 typedef struct { uint8_t used[36], unk24[28]; } RegisteredDigimon;
 typedef struct { uint8_t fields[0x4fc]; int32_t checksum; RegisteredDigimon battleRegistrationData[40]; } SavegamePayload;

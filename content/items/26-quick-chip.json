@@ -6,7 +6,7 @@
   "sortingValue": 4,
   "itemColor": 0,
   "droppable": 1,
-  "unk": 0,
+  "flags": 0,
   "effect": {
     "addSpeed": 50
   }

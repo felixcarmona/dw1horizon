@@ -52,7 +52,7 @@ MOVE_FIELDS = [('distance', 'i'), ('power', 'h'), ('mpCost', 'B'), ('iframes', '
                ('special', 'B'), ('status', 'B'), ('accuracy', 'B'), ('statusChance', 'B'), ('unk3', 'B'),
                ('unk4', 'B'), ('unk5', 'B')]
 ITEM_FIELDS = [('name', '20s'), ('value', 'i'), ('meritValue', 'H'), ('sortingValue', 'h'), ('itemColor', 'B'),
-               ('droppable', 'B'), ('unk', 'H')]
+               ('droppable', 'B'), ('flags', 'H')]
 WILD_FIELDS = ['hp', 'mp', 'currentHP', 'currentMP', 'off', 'def', 'speed', 'brain', 'bits', 'chargeMode']
 WILD_FIRST = 11                    # index of hp in dwmap.DIGI_FIELDS (33 s16 per placed Digimon)
 
@@ -1122,7 +1122,7 @@ def validate(over, base, new_species):
         if it not in base['evolutionItems']: errs.append(f'evolutionItems.{it}: items 71..114 (0x47..0x72)')
         species_ref(f'evolutionItems.{it}', s, allow_none=False)
     for it, o in over.get('items', {}).items():
-        if it not in base['items']: errs.append(f'items.{it}: no such item (0..127)')
+        if it not in base['items']: errs.append(f'items.{it}: no such item (0..{len(base["items"]) - 1})')
         else: _check_fields(errs, f'items.{it}', ITEM_FIELDS, o)
     def grid(where, v, rows, cols, lo=0, hi=255):
         if not (isinstance(v, list) and len(v) == rows and all(isinstance(r, list) and len(r) == cols for r in v)):

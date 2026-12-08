@@ -718,7 +718,7 @@ def authored_bank(root, language):
 
 
 ITEM_NUMERIC_FIELDS = [('value', 'i'), ('meritValue', 'H'), ('sortingValue', 'h'),
-                       ('itemColor', 'B'), ('droppable', 'B'), ('unk', 'H')]
+                       ('itemColor', 'B'), ('droppable', 'B'), ('flags', 'H')]
 
 
 @lru_cache(maxsize=4)
@@ -735,7 +735,7 @@ def item_table(recipe, key, read_source, tool_root=None):
     bank = authored_bank(root, recipe['language'])
     content = item_content(root)
     out = bytearray()
-    for index in range(128):
+    for index in range(recipe['size'] // 32):     # the executable's ITEM_PARA rows (NUM_ITEMS)
         row = content.get(index)
         name = encode_bank(bank['text'][f'main.ITEM_NAMES.{index}'], bank) if row else b''
         if len(name) >= 20:
