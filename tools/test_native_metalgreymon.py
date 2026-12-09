@@ -23,7 +23,7 @@ class NativeMetalGreymon(unittest.TestCase):
         cls.data, cls.texture = metalgreymon.build('extracted')
         cls.model = mmd.MMD.parse(cls.data, 30)
         cls.native = mmd.MMD.load('extracted/CHDAT/MMD0/MTGR.MMD', 12)
-        cls.record = json.loads(Path('content/species/224-metalgreymonvaccine.json').read_text())
+        cls.record = json.loads(Path('content/species/224-metalgreymon.json').read_text())
 
     def test_field_slots_zero_through_four_have_identical_frames_and_events(self):
         for slot in range(5):
@@ -53,7 +53,7 @@ class NativeMetalGreymon(unittest.TestCase):
         self.assertGreaterEqual(actual.ch, 8)
 
     def test_native_rig_dimensions_effects_and_visual_care_settings(self):
-        native = json.loads(Path('content/species/12-metalgreymonvirus.json').read_text())
+        native = json.loads(Path('content/species/12-virusgreymon.json').read_text())
         self.assertEqual(self.record['model']['skeleton'], species.originals().rec[12]['bones'])
         for key in ('radius', 'height'):
             self.assertEqual(self.record['model'][key], native['model'][key])

@@ -14,7 +14,7 @@ ONLINE = ROOT / 'story/mods/what-the-island-forgot/city/online-link.py'
 TEXT = ROOT / 'story/mods/what-the-island-forgot/text'
 LANGUAGES = ('en', 'es', 'ca', 'de', 'fr', 'it', 'pt-br', 'ja', 'zh-hans', 'id')
 # Screen 223's own NPCs, as `python3 tools/dws.py slots 223` reads them from ROOM19.MAP (spawned after the ending).
-BASE_223 = {'178-greymon': (133, 1154), '131-airdramon': (1100, -1400), '179-metalgreymonvirus': (-828, -990)}
+BASE_223 = {'178-greymon': (133, 1154), '131-airdramon': (1100, -1400), '179-virusgreymon': (-828, -990)}
 TAMER_RADIUS = 100
 # 208 only, on purpose: 223 has no heap for Kotemon's 87 KB model next to Airdramon and MetalGreymon (the build's heap check).
 BEFORE_THE_ENDING_ONLY = {'Kotemon'}

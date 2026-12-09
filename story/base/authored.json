@@ -2,8 +2,8 @@
   "_about": "Reviewed differences from fresh original-disc generation. Both hashes are checked by story-base --reproduce; an unlisted change or a changed generator fails. Game text remains keys only.",
   "files": {
     "maphead/hooks.py": {
-      "original_sha256": "88d6d4c2d0833ad0f08821ce822b489ad5c446e1b7b0a4e12c04bf56f2a55e93",
-      "authored_sha256": "be6451ac4cda646b0fbcacc08d9c92f317a086c53de7435098a494c00af8a575",
+      "original_sha256": "2d1fc044397c01f82b53687ecabaaeecbf629b934a2e2ccfa33dddbf4b3605f1",
+      "authored_sha256": "8de21ab8e0396eadf66e83bb5e96bb3c325fecff28c36b57be05eb91179cf7e2",
       "reason": "Optional partner naming prompts and canyon bandit battle music only while the encounter remains unbeaten; curling cups: a cup match brings its own rivals to the rink, and chips that do not fit in the inventory are kept and handed back; The post-game rematch stations hold the Chaos Generals (ChaosGreymon in the fortress room, ChaosPiedmon in the mansion basement, ChaosSeadramon in the ice hall); with NEW DIGIMON off the engine turns them back into Machinedramon; Piximon, Mamemon and MetalMamemon visit one time in ten, not one in thirty"
     },
     "zones/beetle-land/s103-107/script.py": {
@@ -567,8 +567,8 @@
       "reason": "; Announce completed city recruitment with localized narration and the regional jingle"
     },
     "zones/arena-lobby/s168-208-223/script.py": {
-      "original_sha256": "bd0f511d114133180c903e3702eaac3b00bfd15ba0c98516fe1ee529d9e7a466",
-      "authored_sha256": "cd0cff3cc624904b709d3d21c5cadc65a215f35a0cd00af5c3153a30eafe8dd4",
+      "original_sha256": "5723d2beac991e79438b8b32bfda448878c9774bdc229c27bc37ef46a461387c",
+      "authored_sha256": "4cdf59e9f25ac98f8029a0fe86607e218868368d7af334b6ea09324e29a339f0",
       "reason": "Awaited tamer walks and runs go to the centre of their tile so the tamer always arrives; the raisable executable originals (WaruMonzaemon, Meteormon, Machinedramon, Analogman, Jijimon, ShogunGekomon, KingSukamon) join the grade cups' eligible and over-level lists, and Machinedramon the Metalic Cup's; the Version cups take only their twelve V-Pet Digimon and the specialty cups every species of that first specialty (rule marker 253 in the eligible lists), and thirteen cups join the table (23 to 35: level, attribute and Field cups); the Dragon's Roar and Jungle Troopers cups join the table (36, 37); the Dark, Holy and Aqua specialty cups join the table (38 to 40; the last list ends with two end marks so the code after it stays at an even offset); the Blade and Gaia specialty cups join the table (41 and 42)"
     },
     "zones/digimon-curling/s191-235/script.py": {
@@ -627,8 +627,8 @@
       "reason": "Awaited tamer walks and runs go to the centre of their tile so the tamer always arrives; the raisable executable originals (WaruMonzaemon, Meteormon, Machinedramon, Analogman, Jijimon, ShogunGekomon, KingSukamon) join the grade cups' eligible and over-level lists, and Machinedramon the Metalic Cup's; the Version cups take only their twelve V-Pet Digimon and the specialty cups every species of that first specialty (rule marker 253 in the eligible lists), and thirteen cups join the table (23 to 35: level, attribute and Field cups); the Dragon's Roar and Jungle Troopers cups join the table (36, 37); the Dark, Holy and Aqua specialty cups join the table (38 to 40; the last list ends with two end marks so the code after it stays at an even offset); the Blade and Gaia specialty cups join the table (41 and 42)"
     },
     "zones/mt-infinity/s184-225/script.py": {
-      "original_sha256": "a8d2c2074930a09a6c545336c6bbaa3115b4cbe37cf9b72952153802e909f7dc",
-      "authored_sha256": "cfa0dd94623704c55fa5fd4e3e25f728f87e2d87eb165e2ed2bdbeb06a98b56a",
+      "original_sha256": "0d2dd1fef96f80c3519ebffd8a945062004bc0bc4104851188190004ced77011",
+      "authored_sha256": "da1b7f8c1e34a55c3b4bfd25c9d8abcebe63be986f7a6068f234d285edda95bb",
       "reason": "Awaited tamer walks and runs go to the centre of their tile so the tamer always arrives; after the Machinedramon fight the script no longer waits for the partner's walk (a big partner such as Puppetmon could hold the scene for good)"
     },
     "zones/secret-beach-cave/s136-142/script.py": {
