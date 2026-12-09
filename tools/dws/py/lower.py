@@ -1351,8 +1351,12 @@ class Body:
             if f == 'trigger': return f'trigger({self.m.int_const(c.args[0])})'
             if f == 'recruited': return f'is_recruited({self.val(c.args[0])})'
             if f == 'has':
-                if len(c.args) == 2: return f'has({self.val(c.args[0])}) >= {self.m.int_const(c.args[1])}'
-                return f'has({self.val(c.args[0])})'
+                kw = {k.arg: k.value for k in c.keywords}
+                if set(kw) - {'keeper'} or ('keeper' in kw and not (isinstance(kw['keeper'], ast.Constant) and isinstance(kw['keeper'].value, bool))):
+                    raise self.err(c, 'has(item, n, keeper=True): keeper= is True or False')
+                kept = ', keeper: true' if 'keeper' in kw and kw['keeper'].value else ''
+                if len(c.args) == 2: return f'has({self.val(c.args[0])}{kept}) >= {self.m.int_const(c.args[1])}'
+                return f'has({self.val(c.args[0])}{kept})'
             if f == 'knows': return f'knows({self.val(c.args[0])})'
             if f in ('condition', 'stat'): raise self.retired(c)
             raise self.err(c, f'{f}() is not a condition',

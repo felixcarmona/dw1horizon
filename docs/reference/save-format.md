@@ -54,7 +54,8 @@ game state ([ram-map.md](ram-map.md) has the RAM side).
 | 0x49A | u8 x 4 | current screen, previous screen, current exit, previous exit |
 | 0x49E | i8[30], i8[30] | tamer waypoints X, Y |
 | 0x4DA | i8 x 7 | previous tile X/Y, waypoint current/count, start tile X/Y, waypoint active |
-| 0x4E1 | u8[0x1B] | unused (0x4E4..0x4FB is where the version word goes, below) |
+| 0x4E1 | u8[3] | unused by the original (0 in every original save); this build keeps the Item Keeper's counts of items 128..130 there (`keeperNew`, below) |
+| 0x4E4 | u8[0x18] | unused (where the version word goes, below) |
 | 0x4FC | i32 | checksum |
 | 0x500 | `RegisteredDigimon[40]` (0x40 each) | Digimon registered for VS mode: stats, name, species (u8), techniques; bytes 0x20-0x23 of a record (unused by the original game) hold the species past 255 (see below) |
 
@@ -185,7 +186,12 @@ An extension counts only when magic, its own checksum and its copy of the v1 che
    to 32 bits), it gets a new tag; a writer may write both while older builds exist.
 2. A record may only grow at its end.
 3. New state that must survive goes into a new record, not into the v1 part. It is optional unless losing it would be
-   wrong.
+   wrong. One exception, the Item Keeper's counts of items 128..130: they are payload bytes 0x4E1..0x4E3, which the
+   original game never writes (0 in every original save) and the checksum already covers. The inline extension has
+   2 bytes left, too few for a new record's 4-byte framing plus the counts. An old save loads them as 0, the original
+   executable ignores them, and an older Horizon build keeps what it loaded there (it never writes them), so it
+   neither sees nor clears stored fragments. A fourth item past 127 needs a record of its own (the C asserts at most
+   three).
 4. A build writes layout 5 and reads layouts 1, 2 and 4. A save moves forward when the game saves
    it.
 
