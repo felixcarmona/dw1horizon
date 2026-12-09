@@ -127,7 +127,7 @@ or the pad's arrows with Cross, Circle or START choose, Triangle (or Escape) goe
   the game loads: one tested drops to 41 fps there, 59 at 3X). `--scale N` and `options.txt` still win
   at start. Where there is a touch screen, two more cards set the touch pad: **Button size** (SMALL 75 %, MEDIUM 100 %,
   LARGE 115 %, HUGE 130 %; sizes change, no control moves) and **Opacity** (FAINT 25 %, LIGHT 50 %, SOLID 75 %, FULL
-  100 %). They go to `settings.txt` too (`touch_size P`, `touch_opacity P`). A third card, **Edit layout**, dims the
+  100 %). They go to `settings.txt` too (`touch_size P`, `touch_opacity P`). **Movement** chooses the touch pad's direction control: D-PAD (the cross, the default) or JOYSTICK (a round base and a knob that follows the finger, which keeps it wherever it slides; a push past a third of the radius is a direction, diagonals included), kept as `stick 0|1`; both sit in the same place and move and grow with EDIT LAYOUT. A third card, **Edit layout**, dims the
   game and lets controls be dragged anywhere, made smaller or bigger (50 % to 200 %, `-` / `+`). The four
   face buttons, L2 with L1 and R2 with R1 move and grow together; SPLIT frees each one of a group (JOIN groups
   it again). RESET
