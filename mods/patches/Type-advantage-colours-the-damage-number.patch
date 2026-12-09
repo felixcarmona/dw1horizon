@@ -1,0 +1,205 @@
+From c29078b38c78b9563aaf1128897ee2ce5f33ddba Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Wed, 9 Dec 2026 20:09:07 +0000
+Subject: [PATCH] Type advantage colours the damage number
+
+---
+ include/dw/combat.h         |  7 +++++++
+ include/dw/type_advantage.h | 26 ++++++++++++++++++++++++++
+ src/btl/battle_main.c       |  5 +++--
+ src/main/entity_text.c      | 16 +++++++++++++---
+ src/std/std_main.c          |  5 +++--
+ src/vs/vs_main.c            |  5 +++--
+ 6 files changed, 55 insertions(+), 9 deletions(-)
+ create mode 100644 include/dw/type_advantage.h
+
+diff --git a/include/dw/combat.h b/include/dw/combat.h
+index f41a6179..0b310bf8 100644
+--- a/include/dw/combat.h
++++ b/include/dw/combat.h
+@@ -122,6 +122,13 @@ typedef struct {
+  * much, for the partner and the enemies alike. Called after the damage is known; returns the icon bit to show. */
+ #define ENTITY_TEXT_CRIT 0x40
+ #define MOD_CRIT_PERCENT 10
++
++/* MOD (type advantage): with one of these bits in the icon of addEntityText a technique's damage number is blue, for a
++ * hit the type advantage favours, or red, for one it resists (dw/type_advantage.h, entity_text.c). The icon's own index
++ * keeps the low four bits. */
++#define ENTITY_TEXT_ADV 0x20
++#define ENTITY_TEXT_DIS 0x10
++#define ENTITY_TEXT_ICON(icon) ((icon) & 0x0F)
+ extern int32_t randomLimit(int32_t limit);
+ static inline uint8_t modRollCrit(int32_t move, int32_t *dmg)
+ {
+diff --git a/include/dw/type_advantage.h b/include/dw/type_advantage.h
+new file mode 100644
+index 00000000..90ff2940
+--- /dev/null
++++ b/include/dw/type_advantage.h
+@@ -0,0 +1,26 @@
++#ifndef DW_TYPE_ADVANTAGE_H
++#define DW_TYPE_ADVANTAGE_H
++
++/* for the three fights' overlays (btl, std, vs), after their TYPE_FACTORS declaration */
++
++/* MOD (type advantage): the icon bit of a technique's damage number, by the sum of TYPE_FACTORS of the technique's
++ * element against the defender's three specialties, as the damage itself takes it (an empty specialty counts
++ * NEUTRAL_MULT; neutral is 30): ENTITY_TEXT_ADV at 40 or more, ENTITY_TEXT_DIS at 24 or less, else 0. Only reads; no
++ * roll, so a fight's random sequence stays the same. */
++static __attribute__((noinline)) int32_t modTypeIcon(int32_t attackerType, int32_t defenderType, int32_t tech)
++{
++	int32_t element;
++	int32_t sum;
++	int32_t k;
++	int32_t with;
++
++	element = modSpeciesMove(attackerType, tech)->special;
++	sum = 0;
++	for (k = 0; k < 3; k++) {
++		with = DIGI_PARA(defenderType).special[k];
++		sum += with != 0xff ? TYPE_FACTORS[element][with] : BM(NEUTRAL_MULT);
++	}
++	return sum >= 40 ? ENTITY_TEXT_ADV : sum <= 24 ? ENTITY_TEXT_DIS : 0;
++}
++
++#endif
+diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
+index ffbfd266..3d638b12 100644
+--- a/src/btl/battle_main.c
++++ b/src/btl/battle_main.c
+@@ -52,6 +52,7 @@ typedef struct {
+ extern int8_t PARTNER_PREVIOUS_TILE_X;
+ extern int8_t PARTNER_PREVIOUS_TILE_Y;
+ extern uint8_t TYPE_FACTORS[][NUM_ELEMENTS];
++#include <dw/type_advantage.h> /* MOD (type advantage) */
+ extern int32_t COMBAT_AREA_X;
+ extern int32_t COMBAT_AREA_Y;
+ extern int32_t ACTIVE_FRAMEBUFFER;
+@@ -3983,7 +3984,7 @@ void BTL_tickAttackHits(void)
+ 			weGuard(i); /* MOD (wild evolution): its roll, and 1 HP kept for an evolution */
+ 			fighter->flags |= FIGHTER_FLAG_KNOCKED_BACK;
+ 			BTL_handleHitReaction(entity, fighter, &attack, i);
+-			addEntityText(entity, i, 0, dmg, critIcon);
++			addEntityText(entity, i, 0, dmg, critIcon | modTypeIcon(attacker->type, entity->type, tech)); /* MOD (type advantage) */
+ 			fighter->invulnerableTimer = modSpeciesMove(attacker->type, tech)->iframes;
+ 			entity->anim.animFlag &= 0xfe;
+ 			BTL_STATUS_CASTER = attacker->type; /* MOD (unique finishers): whose numbers the status uses */
+@@ -4031,7 +4032,7 @@ void BTL_tickAttackHits(void)
+ 			/* MOD (caps): summed in 32 bits, up to DAMAGE_CAP (was 9999) */
+ 			fighter->hpDamageBuffer = CAPS_ADD_DAMAGE(fighter->hpDamageBuffer, dmg);
+ 			weGuard(i); /* MOD (wild evolution): its roll, and 1 HP kept for an evolution */
+-			addEntityText(entity, i, 0, dmg, 0);
++			addEntityText(entity, i, 0, dmg, modTypeIcon(attacker->type, entity->type, tech)); /* MOD (type advantage) */
+ 		}
+ 		BTL_addFinisherProgress(fighter, fighter->finisherGoal * BM(BLOCK_GAIN_DEF) / 100);
+ 		for (j = 0; ENEMY_COUNT >= j; j++) {
+diff --git a/src/main/entity_text.c b/src/main/entity_text.c
+index 90bd7472..68e43d7e 100644
+--- a/src/main/entity_text.c
++++ b/src/main/entity_text.c
+@@ -263,6 +263,12 @@ static __attribute__((noinline)) void modCritNumber(int32_t color, int16_t n, in
+ 	MOD_ETEXT_DY = 0;
+ }
+ 
++/* MOD (type advantage): a technique's damage number the type advantage favours (ENTITY_TEXT_ADV) is blue, one it
++ * resists (ENTITY_TEXT_DIS) red, through the same tint as the critical number (0xBBGGRR, the digits' black outline
++ * stays black); a critical number keeps its yellow and red, whatever the type. */
++#define MOD_TYPE_TINT_ADV 0xff5820 /* blue (0x20, 0x58, 0xff) */
++#define MOD_TYPE_TINT_DIS 0x2420ff /* red (0xff, 0x20, 0x24) */
++
+ void renderEntityText(instanceId)
+ 	int16_t instanceId;
+ {
+@@ -276,6 +282,8 @@ void renderEntityText(instanceId)
+ 		/* MOD (smooth motion): the number moves between its last two ticks' places */
+ 		y = modTickLerp(entry->y - entry->step, entry->y);
+ 
++		MOD_ETEXT_TINT = entry->icon & ENTITY_TEXT_ADV ? MOD_TYPE_TINT_ADV
++				: entry->icon & ENTITY_TEXT_DIS ? MOD_TYPE_TINT_DIS : -1; /* MOD (type advantage) */
+ 		/* In battle, the number follows its fighter. */
+ 		if (GAME_STATE == 4) {
+ 			getEntityScreenPos(ENTITY_TABLE[COMBAT_DATA_PTR->player.entityIds[instanceId]],
+@@ -293,15 +301,17 @@ void renderEntityText(instanceId)
+ 			}
+ 		}
+ 
+-		if ((entry->icon & ~(ENTITY_TEXT_RISE | ENTITY_TEXT_CRIT)) != 0) {
++		MOD_ETEXT_TINT = -1; /* MOD (type advantage) */
++
++		if (ENTITY_TEXT_ICON(entry->icon) != 0) {
+ 			if (GAME_STATE != 4) {
+ 				drawEntityTextIcon(entry->x - 8, y,
+-						   ENTITY_TEXT_ICON_U[(entry->icon & ~(ENTITY_TEXT_RISE | ENTITY_TEXT_CRIT)) - 1],
++						   ENTITY_TEXT_ICON_U[ENTITY_TEXT_ICON(entry->icon) - 1],
+ 						   14 - i);
+ 			} else {
+ 				drawEntityTextIcon(screenPos.vx + entry->x - 8,
+ 						   screenPos.vy - 8 + y,
+-						   ENTITY_TEXT_ICON_U[(entry->icon & ~(ENTITY_TEXT_RISE | ENTITY_TEXT_CRIT)) - 1],
++						   ENTITY_TEXT_ICON_U[ENTITY_TEXT_ICON(entry->icon) - 1],
+ 						   14 - i);
+ 			}
+ 		}
+diff --git a/src/std/std_main.c b/src/std/std_main.c
+index 2a39f9db..469667a3 100644
+--- a/src/std/std_main.c
++++ b/src/std/std_main.c
+@@ -87,6 +87,7 @@ extern GsOT *ACTIVE_ORDERING_TABLE;
+ extern uint32_t POLLED_INPUT;
+ extern uint32_t POLLED_INPUT_PREVIOUS;
+ extern uint8_t TYPE_FACTORS[][NUM_ELEMENTS];
++#include <dw/type_advantage.h> /* MOD (type advantage) */
+ extern int32_t ACTIVE_FRAMEBUFFER;
+ extern GsOT GS_ORDERING_TABLE[];
+ extern PACKET GS_WORK_BASES[2][0x14000];
+@@ -5679,7 +5680,7 @@ skipViewpoint:
+ 			fighter->hpDamageBuffer = CAPS_ADD_DAMAGE(fighter->hpDamageBuffer, dmg);
+ 			fighter->flags |= FIGHTER_FLAG_KNOCKED_BACK;
+ 			STD_handleHitReaction(entity, fighter, &attack, i);
+-			addEntityText(entity, i, 0, dmg, critIcon);
++			addEntityText(entity, i, 0, dmg, critIcon | modTypeIcon(attacker->type, entity->type, tech)); /* MOD (type advantage) */
+ 			fighter->invulnerableTimer = modSpeciesMove(attacker->type, tech)->iframes;
+ 			entity->anim.animFlag &= 0xfe;
+ 			STD_STATUS_CASTER = attacker->type;
+@@ -5726,7 +5727,7 @@ skipViewpoint:
+ 			}
+ 			/* MOD (caps): summed in 32 bits, up to DAMAGE_CAP (was 9999) */
+ 			fighter->hpDamageBuffer = CAPS_ADD_DAMAGE(fighter->hpDamageBuffer, dmg);
+-			addEntityText(entity, i, 0, dmg, 0);
++			addEntityText(entity, i, 0, dmg, modTypeIcon(attacker->type, entity->type, tech)); /* MOD (type advantage) */
+ 		}
+ 		STD_addFinisherProgress(fighter, fighter->finisherGoal * BM(BLOCK_GAIN_DEF) / 100);
+ 		for (j = 0; ENEMY_COUNT >= j; j++) {
+diff --git a/src/vs/vs_main.c b/src/vs/vs_main.c
+index c206c33a..367d9daf 100644
+--- a/src/vs/vs_main.c
++++ b/src/vs/vs_main.c
+@@ -28,6 +28,7 @@
+ #include "common.h"
+ 
+ extern uint8_t TYPE_FACTORS[][12]; /* NUM_ELEMENTS */
++#include <dw/type_advantage.h> /* MOD (type advantage) */
+ extern int16_t ENEMY_COUNT;
+ extern int32_t NO_AI_FLAG;
+ extern int32_t VS_DISABLE_HITTING;
+@@ -658,7 +659,7 @@ skipViewpoint:
+ 			}
+ 			fighter->flags |= FIGHTER_FLAG_KNOCKED_BACK;
+ 			VS_handleHitReaction(entity, fighter, &attack, i);
+-			addEntityText(entity, i, 0, dmg, 0);
++			addEntityText(entity, i, 0, dmg, modTypeIcon(attacker->type, entity->type, tech)); /* MOD (type advantage) */
+ 			fighter->invulnerableTimer = modSpeciesMove(attacker->type, tech)->iframes;
+ 			entity->anim.animFlag &= 0xfe;
+ 			VS_STATUS_CASTER = attacker->type;
+@@ -706,7 +707,7 @@ skipViewpoint:
+ 			if (fighter->hpDamageBuffer >= 0x2710) {
+ 				fighter->hpDamageBuffer = 0x270f;
+ 			}
+-			addEntityText(entity, i, 0, dmg, 0);
++			addEntityText(entity, i, 0, dmg, modTypeIcon(attacker->type, entity->type, tech)); /* MOD (type advantage) */
+ 		}
+ 		VS_addFinisherProgress(fighter, fighter->finisherGoal * BM(BLOCK_GAIN_DEF) / 100);
+ 		for (j = 0; ENEMY_COUNT >= j; j++) {
+-- 
+2.55.0
+
