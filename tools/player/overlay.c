@@ -105,6 +105,7 @@ static Cell cells[I_COUNT] = {
   [I_DROP] = {0, 736, 160, 160}, [I_GEAR] = {160, 736, 160, 160}, [I_SCREEN] = {320, 736, 160, 160},
   [I_SAVE] = {608, 736, 160, 160},
   [I_VOLUME] = {0, 896, 128, 128}, [I_CAMERA] = {128, 896, 128, 128}, [I_PAUSE] = {256, 896, 128, 128}, [I_DIAG] = {384, 896, 128, 128},
+  [I_STICK] = {768, 256, 160, 160}, [I_KNOB] = {928, 256, 96, 96},   /* the joystick: its base and its knob */
   [I_GLOW] = {480, 736, 128, 128},   /* a soft white glow, fading to nothing at its edge */
   /* the characters of the texts (Latin from y = 1024, then Japanese and Chinese), then the controller's body: draw_glyphs */
 };
@@ -487,6 +488,14 @@ static void draw_atlas(void) {
       paint(c, sd_poly_fill, pts, 0.92f, 0.92f, 0.95f, 0.9f);
     }
   }
+  { Cell c = cells[I_STICK];   /* the joystick's base: a dark disc, a ring, and a faint ring half way */
+    float fill[] = {80, 80, 76}, line[] = {80, 80, 75, 4}, mid[] = {80, 80, 36, 2};
+    paint(c, sd_disc, fill, 0.08f, 0.08f, 0.1f, 0.55f);
+    paint(c, sd_ring, line, 1, 1, 1, 0.7f);
+    paint(c, sd_ring, mid, 1, 1, 1, 0.25f); }
+  { Cell c = cells[I_KNOB]; float d[] = {48, 48, 44}, r[] = {48, 48, 43, 4};
+    paint(c, sd_disc, d, 0.55f, 0.58f, 0.68f, 0.5f);
+    paint(c, sd_ring, r, 1, 1, 1, 0.65f); }
   pill(cells[I_L1], "L1"); pill(cells[I_L2], "L2"); pill(cells[I_R1], "R1"); pill(cells[I_R2], "R2");
   pill(cells[I_SELECT], "SELECT"); pill(cells[I_START], "START");
   { Cell c = cells[I_PANEL]; float b[] = {32, 32, 32, 32, 0}; paint(c, sd_rbox, b, 0, 0, 0, 1); }
@@ -578,6 +587,9 @@ static int ncontrols;
 static float dpad_x, dpad_y, dpad_r, unit;
 
 int overlay_touch_size = 100, overlay_touch_alpha = 75;
+int overlay_touch_stick;   /* 0 the D-pad, 1 a joystick (settings.txt "stick") */
+static int stick_finger = -1;   /* the finger that holds the joystick: it keeps it wherever it slides */
+static float stick_dx, stick_dy;   /* the knob's place from the base, in fractions of its radius (-1..1) */
 
 /* the layout the player chose (EDIT LAYOUT): for each shape of window (landscape, portrait) and each control (0..9 the
  * buttons in controls[] order, 10 the D-pad) where it sits (a fraction of the window, once moved), its own size
@@ -623,7 +635,7 @@ static void layout(int ww, int wh) {
 static uint16_t bits_at(float x, float y) {
   uint16_t bits = 0;
   float dx = x - dpad_x, dy = y - dpad_y, d = hypotf(dx, dy);
-  if (d < dpad_r * 1.5f && d > dpad_r * 0.15f) {   /* eight ways: 45-degree sectors around each axis */
+  if (!overlay_touch_stick && d < dpad_r * 1.5f && d > dpad_r * 0.15f) {   /* eight ways: 45-degree sectors around each axis */
     float a = atan2f(dy, dx) * 180 / 3.1415927f;
     if (a > -67.5f && a < 67.5f) bits |= 1u << RETRO_DEVICE_ID_JOYPAD_RIGHT;
     if (a > 112.5f || a < -112.5f) bits |= 1u << RETRO_DEVICE_ID_JOYPAD_LEFT;
@@ -840,8 +852,23 @@ void overlay_event(const SDL_Event *e, int ww, int wh) {
 uint16_t overlay_touch_bits(int ww, int wh) {
   layout(ww, wh);
   touch_now = 0;
+  if (stick_finger >= 0 && (!touch_shown || !overlay_touch_stick || !fingers[stick_finger].down)) stick_finger = -1;
+  if (stick_finger < 0) stick_dx = stick_dy = 0;
   if (touch_shown)
-    for (int i = 0; i < 10; i++) if (fingers[i].down) touch_now |= bits_at(fingers[i].x, fingers[i].y);
+    for (int i = 0; i < 10; i++) {
+      if (!fingers[i].down) continue;
+      if (overlay_touch_stick && stick_finger < 0 && !overlay_edit
+          && hypotf(fingers[i].x - dpad_x, fingers[i].y - dpad_y) < dpad_r * 1.5f) stick_finger = i;   /* a touch on the base takes it */
+      if (i == stick_finger) {   /* the joystick: the knob follows the finger, up to the base's edge; a push past 0.35 is a direction */
+        float dx = (fingers[i].x - dpad_x) / dpad_r, dy = (fingers[i].y - dpad_y) / dpad_r, d = hypotf(dx, dy);
+        if (d > 1) { dx /= d; dy /= d; }
+        stick_dx = dx; stick_dy = dy;
+        if (dx > 0.35f) touch_now |= 1u << RETRO_DEVICE_ID_JOYPAD_RIGHT;
+        if (dx < -0.35f) touch_now |= 1u << RETRO_DEVICE_ID_JOYPAD_LEFT;
+        if (dy > 0.35f) touch_now |= 1u << RETRO_DEVICE_ID_JOYPAD_DOWN;
+        if (dy < -0.35f) touch_now |= 1u << RETRO_DEVICE_ID_JOYPAD_UP;
+      } else touch_now |= bits_at(fingers[i].x, fingers[i].y);
+    }
   return touch_now;
 }
 
@@ -1316,12 +1343,18 @@ void overlay_draw(int ww, int wh) {
         quad(I_GLOW, x, y, w * 1.7f, h * 1.7f, 1, 0.7f, ww, wh);
       }
     }
+    if (overlay_touch_stick) {   /* the joystick: its base, and the knob where the finger holds it */
+      quad(I_STICK, dpad_x, dpad_y, d, d, 1, a, ww, wh);
+      quad(I_KNOB, dpad_x + stick_dx * dpad_r * 0.6f, dpad_y + stick_dy * dpad_r * 0.6f, d * 0.42f, d * 0.42f,
+           (stick_dx || stick_dy) ? 1.4f : 1, (stick_dx || stick_dy) ? 1 : a, ww, wh);
+    }
+    else
     for (int k = 0; k < 4; k++)   /* a lit dot on a pressed arm */
       if (on & (1u << dirs[k])) {
         float ang = k * 1.5707963f;
         quad(I_DOT, dpad_x + cosf(ang) * d * 0.31f, dpad_y + sinf(ang) * d * 0.31f, d * 0.3f, d * 0.3f, 1, 0.6f, ww, wh);
       }
-    quad(I_DPAD, dpad_x, dpad_y, d, d, 1, a, ww, wh);   /* over the lit arms */
+    if (!overlay_touch_stick) quad(I_DPAD, dpad_x, dpad_y, d, d, 1, a, ww, wh);   /* over the lit arms */
     for (int i = 0; i < ncontrols; i++) {
       Control *c = &controls[i];
       bool pressed = on & (1u << c->id);

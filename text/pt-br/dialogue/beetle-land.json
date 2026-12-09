@@ -25,111 +25,143 @@
  "s101.sec81.u0": "Tocar {color 6}Flauta azul{color 1}?",
  "s102.sec10.u0": [
   [
-   "- Classe D - Torneio para",
-   "Digimon Novatos. Individual, 3",
-   "rodadas, 8 vagas Entrada livre"
+   "- Classe D -",
+   "Torneio para Digimon Novatos.",
+   "",
+   "",
+   "",
+   "Individual, 3 rodadas, 8 vagas",
+   "Entrada livre"
   ]
  ],
  "s102.sec10.u1": [
   [
-   "- Classe C - Torneio para",
-   "Digimon Campeões. Individual, 3",
-   "rodadas, 8 vagas Entrada livre"
+   "- Classe C -",
+   "Torneio para Digimon Campeões.",
+   "",
+   "",
+   "",
+   "Individual, 3 rodadas, 8 vagas",
+   "Entrada livre"
   ]
  ],
  "s102.sec10.u2": [
   [
-   "- Classe B - Para Campeões",
-   "confiantes na própria força.",
+   "- Classe B -",
+   "Para Campeões confiantes na",
+   "própria força.",
+   "",
+   "",
    "Individual, 3 rodadas, 8 vagas",
    "Entrada livre"
   ]
  ],
  "s102.sec10.u3": [
   [
-   "- Classe A - Torneio para",
-   "Digimon Perfeitos. Individual,",
-   "3 rodadas, 8 vagas Entrada",
-   "livre"
+   "- Classe A -",
+   "Torneio para Digimon Perfeitos.",
+   "",
+   "",
+   "",
+   "Individual, 3 rodadas, 8 vagas",
+   "Entrada livre"
   ]
  ],
  "s102.sec10.u4": [
   [
-   "- Classe S - Reúne os",
-   "Digimon mais fortes.",
+   "- Classe S -",
+   "Reúne os Digimon mais fortes.",
+   "",
+   "",
+   "",
    "Individual, 3 rodadas, 8 vagas",
-   "Entrada: vencedores da Classe",
-   "A"
+   "Entrada: vencedores da Classe A"
   ]
  ],
  "s102.sec10.u5": [
   [
-   "- Classe R - Batalha campal",
-   "de astúcia e tática. 4 por",
-   "luta, 2 rodadas, 8 vagas",
+   "- Classe R -",
+   "Batalha campal de astúcia e",
+   "tática.",
+   "",
+   "",
+   "4 por luta, 2 rodadas, 8 vagas",
    "Entrada livre"
   ]
  ],
  "s102.sec10.u6": [
   [
-   "- Copa Versão 1 - Decide o",
-   "melhor da Versão 1. Combates",
-   "com limite de tempo.",
+   "- Copa Versão 1 -",
+   "Decide o melhor da Versão 1.",
+   "",
+   "Combates com limite de tempo.",
+   "",
    "Individual, 3 rodadas, 8 vagas",
    "Entrada: Digimon da Versão 1"
   ]
  ],
  "s102.sec10.u7": [
   [
-   "- Copa Versão 2 - Decide o",
-   "melhor da Versão 2. Combates",
-   "com limite de tempo.",
+   "- Copa Versão 2 -",
+   "Decide o melhor da Versão 2.",
+   "",
+   "Combates com limite de tempo.",
+   "",
    "Individual, 3 rodadas, 8 vagas",
    "Entrada: Digimon da Versão 2"
   ]
  ],
  "s102.sec10.u8": [
   [
-   "- Copa Versão 3 - Decide o",
-   "melhor da Versão 3. Combates",
-   "com limite de tempo.",
+   "- Copa Versão 3 -",
+   "Decide o melhor da Versão 3.",
+   "",
+   "Combates com limite de tempo.",
+   "",
    "Individual, 3 rodadas, 8 vagas",
    "Entrada: Digimon da Versão 3"
   ]
  ],
  "s102.sec10.u9": [
   [
-   "- Copa Versão 4 - Decide o",
-   "melhor da Versão 4. Combates",
-   "com limite de tempo.",
+   "- Copa Versão 4 -",
+   "Decide o melhor da Versão 4.",
+   "",
+   "Combates com limite de tempo.",
+   "",
    "Individual, 3 rodadas, 8 vagas",
    "Entrada: Digimon da Versão 4"
   ]
  ],
  "s102.sec10.u10": [
   [
-   "- Copa Versão O - Para",
-   "Digimon fora das Versões 1 a",
-   "4. Combates com limite de",
-   "tempo. Individual, 3 rodadas, 8",
-   "vagas Entrada: fora das",
-   "Versões 1 a 4"
+   "- Copa Versão O -",
+   "Para Digimon fora das Versões 1",
+   "a 4.",
+   "Combates com limite de tempo.",
+   "",
+   "Individual, 3 rodadas, 8 vagas",
+   "Entrada: fora das Versões 1 a 4"
   ]
  ],
  "s102.sec10.u11": [
   [
-   "- Copa Fogo - Decide o rei",
-   "dos Digimon de Fogo. Combates",
-   "com limite de tempo.",
+   "- Copa Fogo -",
+   "Decide o rei dos Digimon de",
+   "Fogo.",
+   "Combates com limite de tempo.",
+   "",
    "Individual, 3 rodadas, 8 vagas",
    "Entrada: Digimon de Fogo"
   ]
  ],
  "s102.sec10.u12": [
   [
-   "- Copa Luta - Decide o rei",
-   "dos Digimon de Luta. Combates",
-   "com limite de tempo.",
+   "- Copa Luta -",
+   "Decide o rei dos Digimon de",
+   "Luta.",
+   "Combates com limite de tempo.",
+   "",
    "Individual, 3 rodadas, 8 vagas",
    "Entrada: Digimon de Luta"
   ]
@@ -137,80 +169,98 @@
  "s102.sec10.u13": [
   [
    "- Copa Trovão e Vento -",
-   "Decide o rei dos Digimon de",
-   "Ar. Combates com limite de",
-   "tempo. Individual, 3 rodadas, 8",
-   "vagas Entrada: Digimon de Ar"
+   "Decide o rei dos Digimon de Ar.",
+   "",
+   "Combates com limite de tempo.",
+   "",
+   "Individual, 3 rodadas, 8 vagas",
+   "Entrada: Digimon de Ar"
   ]
  ],
  "s102.sec10.u14": [
   [
-   "- Copa Gelo - Decide o rei",
-   "dos Digimon de Gelo. Combates",
-   "com limite de tempo.",
+   "- Copa Gelo -",
+   "Decide o rei dos Digimon de",
+   "Gelo.",
+   "Combates com limite de tempo.",
+   "",
    "Individual, 3 rodadas, 8 vagas",
    "Entrada: Digimon de Gelo"
   ]
  ],
  "s102.sec10.u15": [
   [
-   "- Copa Natureza - Decide o",
-   "rei dos Digimon de Natureza.",
+   "- Copa Natureza -",
+   "Decide o rei dos Digimon de",
+   "Natureza.",
    "Combates com limite de tempo.",
+   "",
    "Individual, 3 rodadas, 8 vagas",
    "Entrada: Digimon de Natureza"
   ]
  ],
  "s102.sec10.u16": [
   [
-   "- Copa Metálica - Decide o",
-   "rei dos Digimon de Máquina.",
+   "- Copa Metálica -",
+   "Decide o rei dos Digimon de",
+   "Máquina.",
    "Combates com limite de tempo.",
+   "",
    "Individual, 3 rodadas, 8 vagas",
    "Entrada: Digimon de Máquina"
   ]
  ],
  "s102.sec10.u17": [
   [
-   "- Copa Sujeira - Decide o rei",
-   "dos Digimon de Sujeira.",
+   "- Copa Sujeira -",
+   "Decide o rei dos Digimon de",
+   "Sujeira.",
    "Combates com limite de tempo.",
+   "",
    "Individual, 3 rodadas, 8 vagas",
    "Entrada: Digimon de Sujeira"
   ]
  ],
  "s102.sec10.u18": [
   [
-   "- Copa Dino - Digimon de",
-   "sangue antigo competem.",
+   "- Copa Dino -",
+   "Digimon de sangue antigo",
+   "competem.",
    "Combates com limite de tempo.",
+   "",
    "Individual, 3 rodadas, 8 vagas",
    "Entrada: ???"
   ]
  ],
  "s102.sec10.u19": [
   [
-   "- Copa Asas - Digimon de",
-   "belas asas competem. Combates",
-   "com limite de tempo.",
+   "- Copa Asas -",
+   "Digimon de belas asas competem.",
+   "",
+   "Combates com limite de tempo.",
+   "",
    "Individual, 3 rodadas, 8 vagas",
    "Entrada: ???"
   ]
  ],
  "s102.sec10.u20": [
   [
-   "- Copa Animal - Digimon de",
-   "sangue animal competem.",
+   "- Copa Animal -",
+   "Digimon de sangue animal",
+   "competem.",
    "Combates com limite de tempo.",
+   "",
    "Individual, 3 rodadas, 8 vagas",
    "Entrada: ???"
   ]
  ],
  "s102.sec10.u21": [
   [
-   "- Copa Humana - Digimon de",
-   "forma humana competem.",
+   "- Copa Humana -",
+   "Digimon de forma humana",
+   "competem.",
    "Combates com limite de tempo.",
+   "",
    "Individual, 3 rodadas, 8 vagas",
    "Entrada: ???"
   ]

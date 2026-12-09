@@ -1,0 +1,57 @@
+From 8cdc6b411b5bb518535b5866d394c8e4a3a1373e Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Mon, 7 Dec 2026 20:35:14 +0000
+Subject: [PATCH] Cup win triggers for cups 23 to 29
+
+---
+ src/main/main_menu.c | 3 ++-
+ src/main/utils2.c    | 9 +++++++--
+ 2 files changed, 9 insertions(+), 3 deletions(-)
+
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index 18259c3a..07588e55 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -4390,7 +4390,8 @@ extern int32_t MOD_CHEATS_TRANSITION;
+ 			 (t) == 582 || ((t) >= 641 && (t) <= 648) || (t) == TRIGGER_RAISED_MYOTISMON || NG_PLUS_NEW_CUP(t))
+ /* MOD (cup win triggers): the Field cups and the new specialty cups (utils2.c) */
+ #define NG_PLUS_NEW_CUP(t) ((t) == 57 || (t) == 62 || (t) == 63 || (t) == 85 || (t) == 99 || (t) == 102 || \
+-			    (t) == 119 || (t) == 138 || ((t) >= 314 && (t) <= 318))
++			    (t) == 119 || (t) == 138 || ((t) >= 314 && (t) <= 318) || \
++			    (t) == 145 || (t) == 146 || (t) == 156 || (t) == 157 || (t) == 177 || (t) == 183 || (t) == 184)
+ 
+ void modNewGamePlusReset(void)
+ {
+diff --git a/src/main/utils2.c b/src/main/utils2.c
+index 71741c3b..9f6e844b 100644
+--- a/src/main/utils2.c
++++ b/src/main/utils2.c
+@@ -776,18 +776,23 @@ void updateMapLightState(void)
+  * built here cost the field its memory all the time. `t` is the cup and room for the seven species.
+  */
+ /* MOD (cup win triggers): the trigger a won cup sets, or -1. The original cups are 15..37 (id + 15); the eight Field
+- * cups (30..37) and the Dark, Holy, Aqua, Blade and Gaia cups (38..42) took free ids; cups 23..29 keep none. */
++ * cups (30..37) and the Dark, Holy, Aqua, Blade and Gaia cups (38..42) took free ids, and so did cups 23..29. */
+ int32_t modCupWonTrigger(int32_t cup)
+ {
+ 	static const uint8_t field[8] = { 57, 62, 63, 85, 99, 102, 119, 138 };
+ 
++	static const uint8_t early[7] = { 145, 146, 156, 157, 177, 183, 184 }; /* cups 23..29 */
++
+ 	if (cup < 23) {
+ 		return cup + 15;
+ 	}
+ 	if (cup >= 38 && cup <= 42) {
+ 		return cup - 38 + 314;
+ 	}
+-	return cup >= 30 && cup <= 37 ? field[cup - 30] : -1;
++	if (cup >= 30 && cup <= 37) {
++		return field[cup - 30];
++	}
++	return cup >= 23 && cup <= 29 ? early[cup - 23] : -1;
+ }
+ 
+ void startTournament(void)
+-- 
+2.55.0
+

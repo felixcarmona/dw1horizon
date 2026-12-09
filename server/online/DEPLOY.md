@@ -30,6 +30,9 @@ SHA-1 of `b2p.wasm`; `tools/online/make_kits.py` writes it): the server checks e
 ("stale kit kit-KEY.img: made for battle stamp A, the module has B ...") while one of them is of another build, and
 checks the kit again when a match opens it. Both players send `TReady` once their fight is at tick 0, and the server's clock starts then.
 
+The module is compiled in the docker image `dw-wasm:triage`; if the machine lacks it (the kits stage fails with
+"Unable to find image"), `docker build -t dw-wasm:triage tools/online/wasm_triage`.
+
 The build writes the whole referee folder as one package, `build/NAME-online` (`python3 -m tools.dev build`, or
 `tools/online/make_kits.py`): `b2p.wasm`, one kit per proven screen (tools/online/arenas.txt), `disc.sectors` (the
 disc files of every partner's model, textures and techniques' effects, from the builder's own disc; about the size of

@@ -411,7 +411,7 @@ def _source_ramp(source):
 def paint(data, texture, skeleton, parts):
     """(model, texture, proof): each part's bones (`bones`; only their faces `prims` if listed) drawn with recoloured
     copies of the palette rows they use (`rows`), put in the texture's empty rows: the blue-violet tones take the `ramp`
-    (dark to light), or the colours are matched to `from` (palette colours of a disc species, see _matched); the colours
+    (dark to light; `prims` is a list, or a map from bone to its list), or the colours are matched to `from` (palette colours of a disc species, see _matched); the colours
     in `set` (colour number -> rgb) replace theirs. `texels` renumbers the colours of the texture's pixels inside `box`
     ([x0, y0, x1, y1], end excluded) by `map` (old number -> new). Every other face and colour stays as it is."""
     model = mmd.MMD.parse(data, len(skeleton))
@@ -446,8 +446,11 @@ def paint(data, texture, skeleton, parts):
                     tim.idx[y * tim.w + x] = renumber.get(tim.idx[y * tim.w + x], tim.idx[y * tim.w + x])
         for b in part['bones']:
             ob = model.tmd.objects[skeleton[int(b)][0]]
+            listed = part.get('prims')
+            if isinstance(listed, dict):        # faces per bone: {"bone": [prim numbers]}
+                listed = listed.get(str(b), [])
             for n, p in enumerate(ob.prims):
-                if 'prims' in part and n not in part['prims']:
+                if listed is not None and n not in listed:
                     continue
                 d = p.decode()
                 row = (d['cba'] >> 6) - 488 if d['cba'] else None

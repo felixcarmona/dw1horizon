@@ -32,6 +32,12 @@ def load():
         a, b = names.get(rule['from']), names.get(rule['to'])
         if a is not None and b is not None and a not in parents.setdefault(b, []):
             parents[b].append(a)
+    # a species that cannot be raised any more (off_chart) has lost its routes, but an old save may still hold it as the
+    # partner: its removed routes still say which line it came from
+    for rr in tree.get('removed_routes', []):
+        a, b = names.get(rr['from']), names.get(rr['to'])
+        if a is not None and b is not None and species[b].get('off_chart') and a not in parents.setdefault(b, []):
+            parents[b].append(a)
     return species, parents
 
 

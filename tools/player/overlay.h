@@ -16,6 +16,7 @@ void overlay_edit_start(void);
 void overlay_edit_stop(void);
 void overlay_layout_save(FILE *f);
 void overlay_layout_load(const char *line);
+extern int overlay_touch_stick;   /* the touch pad's movement control: 0 the D-pad, 1 a joystick */
 extern int overlay_touch_size, overlay_touch_alpha;   /* the touch pad: size and opacity in percent */
 extern Uint32 overlay_note_until;   /* AUTO RESOLUTION: until when the RESOLUTION LOWERED line is drawn (SDL ticks) */
 extern bool overlay_paused;         /* AUTO PAUSE: the game is paused (a PAUSED line is drawn) */
@@ -33,7 +34,7 @@ enum { I_TRI, I_CIRCLE, I_CROSS, I_SQUARE, I_UP, I_DOWN, I_LEFT, I_RIGHT, I_DPAD
        I_L1, I_L2, I_R1, I_R2, I_SELECT, I_START, I_PANEL, I_DOT, I_WHITE, I_MENU,
        I_PLAY, I_GAMEPAD, I_CARD, I_POWER, I_TOUCH, I_KEYBOARD, I_CHECK, I_FAIL, I_PENCIL, I_EXPORT, I_IMPORT,
        I_BACK, I_DROP, I_GEAR, I_SCREEN, I_SAVE, I_VOLUME, I_CAMERA, I_PAUSE, I_DIAG,
-       I_GLOW, I_COUNT };
+       I_GLOW, I_STICK, I_KNOB, I_COUNT };
 
 bool overlay_init(void);
 void overlay_event(const SDL_Event *e, int ww, int wh);

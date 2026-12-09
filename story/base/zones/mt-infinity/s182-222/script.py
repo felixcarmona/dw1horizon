@@ -6,7 +6,7 @@ from dw.text import text
 from dw.names import *
 
 infinity = screen(Screen.mt_infinity_222)
-metalgreymonvirus = infinity.npc(Species.VirusGreymon136, slot=0)
+virusgreymon = infinity.npc(Species.VirusGreymon136, slot=0)
 t53 = text.s182.sec53
 
 @infinity.on_enter
@@ -27,42 +27,42 @@ def step1():    # section 52
 def step2():    # section 53
     if mt_infinity_metalgreymon_beaten:
         return
-    tamer.face(metalgreymonvirus)
+    tamer.face(virusgreymon)
     camera.to(-400, 2400, speed=15)
     camera.arrived()
-    metalgreymonvirus.face(tamer)
+    virusgreymon.face(tamer)
     wait(250)
-    metalgreymonvirus.say(t53.u0)
+    virusgreymon.say(t53.u0)
     tamer.play(20)
     wait(750)
     tamer.say(t53.u1)
     tamer.play(anim.idle)
-    metalgreymonvirus.say(t53.u2)
+    virusgreymon.say(t53.u2)
     raw.set_dialog_owner(tamer)
     tamer.play(19)
     wait(750)
     tamer.say(t53.u3)
     tamer.play(anim.idle)
-    metalgreymonvirus.say(t53.u4)
+    virusgreymon.say(t53.u4)
     tamer.say(t53.u5)
-    metalgreymonvirus.say(t53.u6)
-    fight(metalgreymonvirus, escape=False)
-    tamer.face(metalgreymonvirus)
-    metalgreymonvirus.face(tamer)
-    partner.face(metalgreymonvirus)
-    metalgreymonvirus.say(t53.u7)
+    virusgreymon.say(t53.u6)
+    fight(virusgreymon, escape=False)
+    tamer.face(virusgreymon)
+    virusgreymon.face(tamer)
+    partner.face(virusgreymon)
+    virusgreymon.say(t53.u7)
     tamer.say(t53.u8)
-    metalgreymonvirus.say(t53.u9)
+    virusgreymon.say(t53.u9)
     while True:
-        metalgreymonvirus.walk(-400, -500, wait=False)
+        virusgreymon.walk(-400, -500, wait=False)
         if glances >= 3:
             break
         glances.add(1)
         wait(1000)
-        tamer.face(metalgreymonvirus)
-        partner.face(metalgreymonvirus)
-    metalgreymonvirus.arrived()
-    metalgreymonvirus.leave()
+        tamer.face(virusgreymon)
+        partner.face(virusgreymon)
+    virusgreymon.arrived()
+    virusgreymon.leave()
     glances.set(0)
     camera.on(tamer, speed=10)
     camera.arrived()

@@ -1,0 +1,68 @@
+"""The prizes on the Arena device's cup card (CUP_PRIZE, src/dget/dget.c) are the ones the prize scripts give."""
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PATCH = ROOT / 'mods/patches/Arena-cup-list.patch'
+
+
+def script_prizes():
+    """{cup: (bits / 1000, count, [item ids])} of the winner's branch of scripts 214 and 220."""
+    ids = dict((n, int(v)) for n, v in re.findall(r'^    (\w+) = (\d+)$', (ROOT / 'typings/dw/__init__.pyi').read_text()
+                                                  .split('class Item(')[1].split('\nclass ')[0], re.M))
+    prizes = {}
+    for script in (214, 220):
+        text = (ROOT / f'story/base/zones/libraries/s{script}/script.py').read_text()
+        win = text.split('if engine.result == 3:', 1)[1]
+        win = re.split(r'\n    (?:elif engine\.result|if tournament\.cup)', win)[0]
+        cup = None
+        for line in win.splitlines():
+            m = re.search(r'tournament\.cup == (\d+)(?: and roll == \d+)?:', line)
+            if m:
+                cup = int(m.group(1))
+            bits = re.search(r'give\(bits=(\d+)\)', line)
+            item = re.match(r'\s+give\(Item\.(\w+)(?:, (\d+))?\)', line)
+            if bits:
+                prizes.setdefault(cup, [int(bits.group(1)) // 1000, 1, []])
+            if item and cup is not None:
+                row = prizes[cup]
+                row[1] = int(item.group(2) or 1)
+                if ids[item.group(1)] not in row[2]:
+                    row[2].append(ids[item.group(1)])
+    return {c: (b, n, i) for c, (b, n, i) in prizes.items()}
+
+
+class CupPrizes(unittest.TestCase):
+    def test_card_matches_scripts(self):
+        patch = PATCH.read_text()
+        table = patch.split('CUP_PRIZE[NUM_CUPS][3] = {', 1)[1].split('};', 1)[0]
+        rows = [tuple(int(n) for n in r.split(',')) for r in re.findall(r'\{\s*(\d+, \d+, \d+)\s*\}', table)]
+        more = [int(n) for n in re.search(r"CUP_S_ITEM\(i\)\s+\(\(i\) == 0 \? (\d+) : (\d+)\)", patch).groups()]
+        want = script_prizes()
+        self.assertEqual(len(rows), 43)
+        for cup, row in enumerate(rows):
+            if cup not in want:
+                self.assertEqual(row, (0, 0, 0), cup)
+                continue
+            bits, count, items = want[cup]
+            self.assertEqual(row, (bits, count, items[0]), cup)
+            self.assertEqual(items[1:], more if cup == 4 else [], cup)
+
+    def test_the_row_the_card_leaves_out_is_blank(self):
+        """The card draws the script's cup text without its fifth row: no language may put words there."""
+        files = sorted(Path(__file__).resolve().parents[1].glob('text/*/dialogue/*.json'))
+        self.assertGreaterEqual(len(files), 11)
+        for path in files:
+            for key, pages in json.loads(path.read_text()).items():
+                if re.match(r's(102|168|209|213)\.sec10\.u\d+$', key):
+                    where = (path.parts[-3], path.name, key)
+                    self.assertEqual(len(pages), 1, where)
+                    self.assertIn(len(pages[0]), (6, 7), where)
+                    self.assertRegex(pages[0][0], r'^[-－].*[-－]$', where)
+                    self.assertFalse(pages[0][4].strip(), where)
+
+
+if __name__ == '__main__':
+    unittest.main()
