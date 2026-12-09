@@ -9,7 +9,7 @@ lobby_208 = screen(Screen.arena_lobby_208)
 lobby_223 = screen(Screen.arena_lobby_223)
 greymon = lobby_208.npc(Species.Greymon178, slot=0)
 airdramon = lobby_223.npc(Species.Airdramon131, slot=1)
-metalgreymonvirus = lobby_223.npc(Species.VirusGreymon179, slot=2)
+virusgreymon = lobby_223.npc(Species.VirusGreymon179, slot=2)
 slot5 = lobby_208.npc(None, slot=5)    # no NPC of the .MAP in this slot; the script spawns what stands here
 slot6 = lobby_208.npc(None, slot=6)    # no NPC of the .MAP in this slot; the script spawns what stands here
 t53 = text.s168.sec53
@@ -80,41 +80,41 @@ def use3():    # section 83
 
 @lobby_208.on_use(4)
 def use4():    # section 84
-    metalgreymonvirus.face(tamer)
-    tamer.face(metalgreymonvirus)
+    virusgreymon.face(tamer)
+    tamer.face(virusgreymon)
     wait(500)
-    metalgreymonvirus.say(t84.u0)
+    virusgreymon.say(t84.u0)
     roll = random.roll(9)
     if roll == 0:
-        metalgreymonvirus.say(t84.u1)
+        virusgreymon.say(t84.u1)
         return
     if roll == 1:
-        metalgreymonvirus.say(t84.u2)
+        virusgreymon.say(t84.u2)
         return
     if roll == 2:
-        metalgreymonvirus.say(t84.u3)
+        virusgreymon.say(t84.u3)
         return
     if roll == 3:
-        metalgreymonvirus.say(t84.u4)
+        virusgreymon.say(t84.u4)
         return
     if roll == 4:
-        metalgreymonvirus.say(t84.u5)
+        virusgreymon.say(t84.u5)
         return
     if roll == 5:
-        metalgreymonvirus.say(t84.u6)
+        virusgreymon.say(t84.u6)
         return
     if roll == 6:
-        metalgreymonvirus.say(t84.u7)
+        virusgreymon.say(t84.u7)
         return
     if roll == 7:
-        metalgreymonvirus.say(t84.u8)
+        virusgreymon.say(t84.u8)
         return
     if roll == 8:
-        metalgreymonvirus.say(t84.u9)
+        virusgreymon.say(t84.u9)
         return
     if roll != 9:
         return airdramon.talk()
-    metalgreymonvirus.say(t84.u10)
+    virusgreymon.say(t84.u10)
 
 @airdramon.on_talk
 def talk():    # section 6
