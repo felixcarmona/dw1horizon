@@ -27,7 +27,8 @@ cd /w/ref/decomp-dev
 F="-O0 -fwrapv -fno-strict-aliasing -fsigned-char -w -DVERSION_US -DLANGUAGE_C -std=gnu99 -Wno-int-conversion -Wno-error=implicit-function-declaration -DWASM_ASM(...)=((void)0) -Ibuild/us/psx/generated -I/w/inc -I/w/gen -Iinclude/gcc -Iinclude -Iexternal/psyq_headers/mw_lib41/include"
 # the fight dressed in the match's Digimon (online_dress.c) is linked into the module as it is
 for f in /w/src/main/*.c /w/src/btl/*.c /w/src/dget/online_dress.c; do
-  case $f in */font.c|*_jp*|*_eu*|*_trial*|*_bombom*|*_rev1*|*chinese*|*_psstart*) continue;; esac
+  # mod_lab.c is the lab/cheats menu: no battle code, and clang rejects its late prototypes (learnMove, setDigimonRaised)
+  case $f in */font.c|*/mod_lab.c|*_jp*|*_eu*|*_trial*|*_bombom*|*_rev1*|*chinese*|*_psstart*) continue;; esac
   n=$(echo ${f#/w/} | tr / _); X=""; case $f in */mod_species.c) X="-include /w/inc/decl3.h";; esac
   # the R3000's division (mips_div.py): through IR, every division by a variable calls __mips_* (stubs_wasm.c)
   { clang --target=wasm32 -S -emit-llvm $F $X $f -o /w/ll/$n.ll 2>/dev/null && python3 /t/mips_div.py /w/ll/$n.ll &&
