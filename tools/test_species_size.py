@@ -94,7 +94,8 @@ class SpeciesSize(unittest.TestCase):
                     self.assertIn(part['match'], ('nearest', 'steps', 'rank', 'scale'), sid)
                     self.assertTrue(part['from']['entries'], sid)
                 else:
-                    self.assertTrue(len(part.get('ramp', [])) == 3 or part.get('set'), sid)
+                    # a part with only faces listed keeps its colours in a row of its own, away from the palette edits
+                    self.assertTrue(len(part.get('ramp', [])) == 3 or part.get('set') or part.get('prims'), sid)
             for part in row.get('reshape', []):
                 self.assertTrue(int(part['bone']) > 0 and not ('rows' in part and 'outside' in part), sid)
             for entry in row.get('pose', []) + row.get('floor', []):
