@@ -164,15 +164,15 @@
   "481": {
    "name": "Chicomon",
    "donor": 1,
-   "bones": 3,
+   "bones": 4,
    "donor_model": "MMD0/BOTA.MMD",
    "donor_model_sha256": "30517faf54fcd0fab64ce20ef6d9f79c5043d9eecf634edf57388a52994287c2",
    "donor_texture_sha256": "b0ad57afaae2242db397e88cf1027cf04210038101977803985621d3bb322a87",
    "mmd": {
     "delta": "content/modeldelta/babies/481-Chicomon.MMD.mdelta",
-    "delta_sha256": "52de2793bc8f3aa13b56af13184fcbc20737a1f49ebc3784ccbff009f433568c",
-    "sha256": "8a7828e4afea5be16f29de0613999b8fca14ad9b9f6b91f67a898ca7fb43ff8a",
-    "size": 29182
+    "delta_sha256": "be84da0d021a46c22ac7989f5240506362125a8700ad542d417227c1259e19a6",
+    "sha256": "94e87f87d076fe9e050641ca506073d9c0c2f317d8862a752464cdf80d0c060a",
+    "size": 32702
    },
    "tim": {
     "delta": "content/modeldelta/babies/481-Chicomon.TIM.mdelta",

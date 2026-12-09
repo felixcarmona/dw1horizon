@@ -14,7 +14,7 @@
     "file": "build/imported-models/481.MMD",
     "radius": 95,
     "height": 111,
-    "skeleton": [[-1, -1], [-1, 0], [0, 1]]
+    "skeleton": [[-1, -1], [-1, 0], [0, 1], [1, 2]]
   },
   "texture": {"file": "build/imported-models/481.TIM", "entry": 0},
   "voice": 254,
