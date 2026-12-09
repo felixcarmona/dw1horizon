@@ -1,0 +1,25 @@
+{
+  "note": "Animation mapping agreed with the Council for the DW2 Apemon model (preview only, not used by the build). Slots are the Apemon technique/clip slots. 'src' is a DW2 clip slot played on the DW2 model; 'current' is a slot of the in-game Apemon whose movement is retargeted onto the DW2 model.",
+  "walk": "DW2 original",
+  "clips": {
+    "Run": {"from": "knuckle procedural run (gorilla), 21 poses"},
+    "Run 2": {"current": 4},
+    "33 Battle idle": {"current": 33},
+    "40 Hit": {"current": 40},
+    "42 Victory": {"src": 54},
+    "43 Faint": {"current": 43},
+    "46 Megaton Punch": {"src": 51, "name": "Tremar"},
+    "47 Dynamite Kick": {"src": 50, "name": "original Sonic Jab"},
+    "48 Muscle Charge": {"src": 54, "name": "Fire Tower"},
+    "49 War Cry": {"src": 54, "name": "Fire Tower"},
+    "50 Sonic Jab": {"src": 51, "name": "Tremar", "speed": 1.25},
+    "51 Tremar": {"src": 55, "name": "Red Inferno"},
+    "52 Spit Fire": {"src": 51, "name": "Tremar", "speed": 1.25, "same_as": "Sonic Jab"},
+    "53 Heat Laser": {"current": 55},
+    "54 Fire Tower": {"current": 60, "frames": 47},
+    "60 War Stance": {"src": 54, "frames": 47, "same_as": "War Cry"},
+    "57 Quick Slash / 58 Blade Throw / 59 Armor Break / 61 Cross Cutter": {
+      "src": "Victory clip retargeted", "victory_step_per_frame": 3.6, "frames": "max(40, current length) / 2.25"
+    }
+  }
+}
