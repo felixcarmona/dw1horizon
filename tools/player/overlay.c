@@ -494,8 +494,8 @@ static void draw_atlas(void) {
     paint(c, sd_ring, line, 1, 1, 1, 0.7f);
     paint(c, sd_ring, mid, 1, 1, 1, 0.25f); }
   { Cell c = cells[I_KNOB]; float d[] = {48, 48, 44}, r[] = {48, 48, 43, 4};
-    paint(c, sd_disc, d, 0.55f, 0.58f, 0.68f, 0.95f);
-    paint(c, sd_ring, r, 1, 1, 1, 0.8f); }
+    paint(c, sd_disc, d, 0.55f, 0.58f, 0.68f, 0.5f);
+    paint(c, sd_ring, r, 1, 1, 1, 0.65f); }
   pill(cells[I_L1], "L1"); pill(cells[I_L2], "L2"); pill(cells[I_R1], "R1"); pill(cells[I_R2], "R2");
   pill(cells[I_SELECT], "SELECT"); pill(cells[I_START], "START");
   { Cell c = cells[I_PANEL]; float b[] = {32, 32, 32, 32, 0}; paint(c, sd_rbox, b, 0, 0, 0, 1); }
