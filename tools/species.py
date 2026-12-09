@@ -999,6 +999,14 @@ def species_texture(s):
                     return (ch[sw[0]] | ch[sw[1]] << 5 | ch[sw[2]] << 10 | (c & 0x8000)) or 0x8000
                 pal = [f(c) for c in pal]
             tim.pal[r] = pal
+    lift = tex.get('lighten')                             # chosen palette entries, brighter by `add` per channel
+    if lift:
+        for r, entries in enumerate(lift['entries']):
+            pal = list(tim.pal[r])
+            for i in entries:
+                c = pal[i]
+                pal[i] = (c & 0x8000) | sum(min(31, (c >> n & 31) + lift['add']) << n for n in (0, 5, 10))
+            tim.pal[r] = pal
     return tim.to_bytes()
 
 
