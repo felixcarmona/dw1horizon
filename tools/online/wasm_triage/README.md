@@ -1,5 +1,13 @@
 # WebAssembly triage of the battle code (spike 0.1)
 
+The scripts run inside the docker image `dw-wasm:triage` (Ubuntu 24.04, clang 18 with the wasm32 target, `wasm-ld` from
+lld 18, python3; `Dockerfile` here). Build it once, from the repository root:
+
+    docker build -t dw-wasm:triage tools/online/wasm_triage
+
+Nothing is copied into it: `bootstrap.sh` mounts the scratch tree at `/w` and this folder at `/t`. The scripts need no
+`-u root` (the notes about it were for installing packages by hand, which the Dockerfile now does).
+
 Compiles every `src/main/*.c` and `src/btl/*.c` of a built mod tree (`build/decomp-dev`, which holds the generated
 headers) to `wasm32` objects with clang 18 in a container that also has `lld`, and lists the symbols left undefined.
 `inline_n.h` here replaces the GTE inline-assembly macros by calls to `wgte_*` functions (to be written bit-exact).
