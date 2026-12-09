@@ -23,7 +23,7 @@ FIRST_EAR = 143                     # vertices from here on are the ear
 # animation slot: (swing in degrees, frames per beat)
 SWING = {0: (10, 40), 2: (16, 20), 4: (20, 12), 5: (26, 14), 8: (18, 16), 9: (24, 40), 10: (8, 10), 13: (18, 14),
          14: (8, 40), 40: (30, 14), 42: (28, 16), 43: (10, 40), 46: (20, 22)}
-SPRING = {9: 11, 40: 17}            # slot: largest bend in degrees
+SPRING = {9: 8, 40: 11}            # slot: largest bend in degrees
 STEP = 2
 
 
@@ -59,7 +59,7 @@ def split(m):
 
 
 def targets(m, anim, slot, pivot, loop):
-    """(rx, ry, rz) of the ear bone (4096 = a turn) at every frame 1..frame_count."""
+    """(rx, ry, rz, dx, dy, dz) of the ear bone (4096 = a turn; d = shift of its root) at every frame."""
     n = anim.frame_count
     probe = copy.deepcopy(anim)
     frames = mmd.simulate(probe, 4)[0]
@@ -103,28 +103,33 @@ def targets(m, anim, slot, pivot, loop):
         B = np.array(mmd.bone_matrices(m, q)[3], float)
         return (ear @ B[:3, :3].T + B[:3, 3])[:, 1].max()   # y grows downwards, the floor is 0
 
-    turn = np.zeros((n, 3))
-    turn[:, 0] = out
-    if slot == 9:                                           # rolled over: swing it outwards, onto the floor
-        for i in range(n):
-            q = [list(v) for v in frames[i]]
-            q[3] = [4096, 4096, 4096, int(round(out[i])), 0, 0] + pivot
-            mats = mmd.bone_matrices(m, q)
-            B = np.array(mats[3], float)
-            W = ear @ B[:3, :3].T + B[:3, 3]
-            if W[:, 1].max() > 2:
-                turn[i] = outwards(m, np.array(mats[2], float), ear, pivot)
-    else:
+    turn = np.zeros((n, 6))
+    turn[:, 0] = smooth(np.array(out)) if slot in SPRING else out
+    body = np.array([v[:3] for v in m.tmd.obj_verts(0)], float)
+
+    def floor(i):                                           # the body itself sinks a little in its squashes
+        q = [list(v) for v in frames[i]]
+        B = np.array(mmd.bone_matrices(m, q)[2], float)
+        return B, max(2.0, (body @ B[:3, :3].T + B[:3, 3])[:, 1].max())
+
+    if slot == 9:                                           # rolled over: the ear eases out onto the floor
+        first = next(i for i in range(n) if lowest(i, out[i]) > floor(i)[1])
+        sink = body.mean(0) - pivot
+        sink *= 14 / np.linalg.norm(sink)
+        rest = np.array(outwards(m, floor(n - 1)[0], ear, pivot, floor(n - 1)[1]) + list(sink))
+        for i in range(max(0, first - 3), n):
+            u = min(1.0, (i - first + 3) / 12)
+            u = u * u * (3 - 2 * u)
+            turn[i] = (1 - u) * turn[i] + u * rest
+    elif slot != 40:                                        # a hit is a quick tumble: the ear stays on the head
         lift = np.zeros(n)
         for i in range(n):
-            if lowest(i, out[i]) <= 2:
+            if lowest(i, out[i]) <= floor(i)[1]:
                 continue
             tries = [s * k for k in range(32, 1056, 32) for s in (1, -1)]
-            free = [t for t in tries if lowest(i, out[i] + t) <= 2]
+            free = [t for t in tries if lowest(i, out[i] + t) <= floor(i)[1]]
             lift[i] = free[0] if free else min(tries + [0], key=lambda t: lowest(i, out[i] + t))
         turn[:, 0] += smooth(lift)
-    if slot == 9:
-        turn = np.stack([smooth(turn[:, c]) for c in range(3)], 1)
     turn = np.rint(turn).astype(int)
     if loop:
         turn[end - 1] = turn[start - 1]
@@ -136,7 +141,7 @@ def smooth(x):
     return np.convolve(pad, np.ones(5) / 5, 'valid')        # no snapping
 
 
-def outwards(m, body, ear, pivot):
+def outwards(m, body, ear, pivot, floor):
     """The turn that lays the ear out from its root, away from the body, as low as the floor allows."""
     A, root = body[:3, :3], body[:3, :3] @ pivot + body[:3, 3]
     tip = ear[np.argsort(np.linalg.norm(ear, axis=1))[-10:]].mean(0)
@@ -151,7 +156,7 @@ def outwards(m, body, ear, pivot):
         v, c = np.cross(a, b), a @ b
         K = np.array(((0, -v[2], v[1]), (v[2], 0, -v[0]), (-v[1], v[0], 0)))
         M = np.eye(3) + K + K @ K / (1 + c + 1e-9)
-        if (ear @ M.T @ A.T + root)[:, 1].max() <= 6:
+        if (ear @ M.T @ A.T + root)[:, 1].max() <= floor:
             break
     return [v * 4096 / (2 * math.pi) for v in (math.atan2(-M[1, 2], M[2, 2]), math.asin(max(-1, min(1, M[0, 2]))),
                                               math.atan2(-M[0, 1], M[0, 0]))]
@@ -188,15 +193,16 @@ def add_ear(data):
         end = next((x for x in anim.instrs if x['op'] == 'loop_end'), None)
         loop = (end['jump'], end['frame']) if end else None
         rx = targets(m, anim, slots[a], pivot, loop)
-        anim.pose[-1][len(head):len(head) + 3] = rx[0]
+        anim.pose[-1][len(head):] = rx[0][:3] + [pivot[k] + rx[0][3 + k] for k in range(3)]
         last = loop[1] if loop else anim.frame_count
         marks = sorted(set(range(1, last, STEP)) | {last} | ({loop[0]} if loop else set()))
         for f, g in zip(marks, marks[1:]):
-            key(anim, f, loop, dict(bone=3, div=g - f, vals={c: rx[g - 1][k] - rx[f - 1][k] for k, c in enumerate(('rx', 'ry', 'rz'))
-                                           if k == 0 or any(r[k] for r in rx)}))
+            vals = {c: rx[g - 1][k] - rx[f - 1][k] for k, c in enumerate(('rx', 'ry', 'rz', 'tx', 'ty', 'tz'))
+                    if k == 0 or any(r[k] for r in rx)}
+            key(anim, f, loop, dict(bone=3, div=g - f, vals=vals))
         if not loop:
             key(anim, last, loop, dict(bone=3, div=1, vals={'rx': 0}))
-        got = [p[3][3:6] for p in mmd.simulate(copy.deepcopy(anim), 4)[0]]
+        got = [p[3][3:6] + [p[3][6 + k] - pivot[k] for k in range(3)] for p in mmd.simulate(copy.deepcopy(anim), 4)[0]]
         assert all(got[g - 1] == rx[g - 1] for g in marks if g <= len(got)), (a, rx, got)
     return m.build()
 
