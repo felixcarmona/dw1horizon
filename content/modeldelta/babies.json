@@ -50,14 +50,14 @@
    "donor_texture_sha256": "b0ad57afaae2242db397e88cf1027cf04210038101977803985621d3bb322a87",
    "mmd": {
     "delta": "content/modeldelta/babies/472-YukimiBotamon.MMD.mdelta",
-    "delta_sha256": "8199244a1c192d3d8a64ddbab76ad8466a7d45fcc8330dbf68238159e43f7db2",
-    "sha256": "eee41f827cadef0a26f522b3bd94391bf82f826969dbb696f86ab945246b88e8",
-    "size": 31062
+    "delta_sha256": "c8cc1dcbe1c46bdaa260426c4f4f67e2c3b6f0e084c29ad166abbdb1a70e3052",
+    "sha256": "f6b9e6baab1b9c5db3bc10619ec39801a6ab4ffc06cbd25d23157d788d29def2",
+    "size": 22150
    },
    "tim": {
     "delta": "content/modeldelta/babies/472-YukimiBotamon.TIM.mdelta",
-    "delta_sha256": "113b05a75bee5b8d790a303b30d168d56c5b1c60aac9e955d720047f3d389112",
-    "sha256": "69cc5c0d0973ed56ff53c9549c775e33629cbf944db2430b22774897d835e48e",
+    "delta_sha256": "b31c182aaf342aebf2d7bb98acead31c6c5e9c0441a60ab7653c7dd8a8890b31",
+    "sha256": "c2ebe82f57a94189e0d5c6cd1dba8a4c285974367f81d19d1364ddc4989586bd",
     "size": 18432
    }
   },
