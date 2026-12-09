@@ -14,3 +14,11 @@ Offense chip and one Defense chip; later wins give nothing, and it never pays bi
 money). Its sheet (11000 HP, 1100 Offense, 900 Defense before the difficulty factors; 16500 HP and 1100 Offense on NORMAL) and its
 moves (`content/battle/enemy-movesets.json`, with its finisher Terra Destroyer one choice in seven) were set from live fights:
 `tools/dev/playtest/hard_battles.py ... --cases boss --boss-screen 227 --boss-slot 4`.
+
+`chaos-lord.py` brings Analogman back to the summit (225) once the three Board Fragments are together, written from
+Hellen Vess's draft (community): Chaosdramon first, then Analogman as NeoCrimson. It asks for the game beaten,
+Digitamamon already recruited (his summit scene comes first), NEW DIGIMON on (read with DIGIMON routine 19) and the three
+fragments in the bag, not at the Item Keeper. The fragments are kept, so the fight can be had again; the scene ends with
+a warp to File City, so it does not start twice on one visit. It recruits nobody, gates nothing and pays no bits. Analogman leaves the screen during the first fight: a
+fight waits for every visible bystander to run off, and that model has no run clip, so the game would hang on the
+"BATTLE" banner. `tools/dev/playtest/chaos_lord.py` plays the whole scene.
