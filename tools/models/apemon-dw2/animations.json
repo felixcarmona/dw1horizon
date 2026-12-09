@@ -1,0 +1,22 @@
+{
+  "note": "Animation mapping agreed with the Council for the DW2 Apemon model (preview only, not used by the build). Slots are the Apemon technique/clip slots; 'src' is the DW2 clip played on the DW2 model.",
+  "walk": "DW2 original",
+  "run": {"slot": 4, "from": "current Apemon run"},
+  "run_gorilla": {"slot": "synthetic", "from": "knuckle procedural run, 21 poses"},
+  "clips": {
+    "46 Megaton Punch": {"src": 51, "speed": 1.0},
+    "47 Dynamite Kick": {"src": 50, "speed": 1.0},
+    "48 Muscle Charge": {"src": 54},
+    "49 War Cry": {"src": 54},
+    "50 Sonic Jab": {"src": 51, "speed": 1.25},
+    "51 Tremar": {"src": 55},
+    "52 Spit Fire": {"src": 55},
+    "53 Heat Laser": {"src": 55},
+    "60 War Stance": {"src": 54, "frames": 47, "same_as": "War Cry"},
+    "42 Victory": {"src": 54},
+    "57 Quick Slash / 58 Blade Throw / 59 Armor Break / 61 Cross Cutter": {
+      "src": "Victory clip retargeted", "victory_step_per_frame": 3.6, "frames": "max(40, current length) / 2.25"
+    }
+  },
+  "src_names": {"50": "original Sonic Jab", "51": "Tremar", "54": "Fire Tower", "55": "Red Inferno"}
+}

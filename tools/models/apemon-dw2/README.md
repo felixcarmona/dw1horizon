@@ -11,3 +11,5 @@ Nothing here is used by the build: the in-game Apemon is unchanged.
 
 Left to do: write those movements into the model, give Quick Slash, Blade Throw, Armor Break, War Stance and
 Cross Cutter an animation, restore the dropped effect attach point, wire it into the build and test it in game.
+
+`animations.json` records the technique/clip mapping and speeds agreed so far (the four sword techniques are 2.25x faster than the first version).
