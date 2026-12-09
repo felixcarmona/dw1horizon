@@ -238,7 +238,8 @@ Entities: `tamer` (`player`), `partner`, `narrator`, `camera`, `all`, the `npc` 
 
 ### Conditions
 
-`flag`, `!flag`, `trigger(n)`, `chests[2]`, `Group.flag`, `has(item("X"))` (at least 1) or `has(item("X")) >= 2`, `bits >= n`,
+`flag`, `!flag`, `trigger(n)`, `chests[2]`, `Group.flag`, `has(item("X"))` (at least 1) or `has(item("X")) >= 2`
+(`has(item("X"), keeper: true)` counts the Item Keeper's stock too; mod executable), `bits >= n`,
 `has_card(n) >= 1`, `knows(tech("X"))`, `condition(bit)` (a partner condition bit), `stat(n) >= v` (the raw stat numbers), `w3 < 9`,
 `is_recruited(species("X"))` (the `200+type` flag; `recruit(species("X"))` sets it), `~>` (restart),
 `clock.year|day|hour|minute OP n`, `partner.is(species("X"))`, `partner.hp >= n` (also `off def speed brain max_hp max_mp mp

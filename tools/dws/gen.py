@@ -1061,8 +1061,8 @@ class Program(Ext):
             if f == 'trigger':
                 a = self.bind(t, [('n', 'int', REQ)], env); return f'{"not " if neg else ""}trigger {a["n"]}'
             if f == 'has':
-                a = self.bind(t, [('item', 'item', REQ)], env)
-                return self.has(a['item'], '>=', 1, neg, t)
+                a = self.bind(t, [('item', 'item', REQ), ('keeper', 'bool', False)], env)
+                return self.has(a['item'], '>=', 1, neg, t, a['keeper'])
             if f == 'is_recruited':
                 a = self.bind(t, [('species', 'species', REQ)], env, 'is_recruited')
                 if not 0 <= a['species'] < 112 and self.max_opcode_level == 0:
@@ -1099,8 +1099,8 @@ class Program(Ext):
             if rv.type != 'int': raise err(r, 'the right side of a comparison is a number')
             n = rv.val
             if l.kind == 'call' and l.fn.kind == 'id' and l.fn.name == 'has':
-                a = self.bind(l, [('item', 'item', REQ)], env, 'has')
-                return self.has(a['item'], t.op, n, neg, t)
+                a = self.bind(l, [('item', 'item', REQ), ('keeper', 'bool', False)], env, 'has')
+                return self.has(a['item'], t.op, n, neg, t, a['keeper'])
             if l.kind == 'call' and l.fn.kind == 'id' and l.fn.name in ('has_card', 'stat'):
                 a = self.bind(l, [('n', 'int', REQ)], env, l.fn.name)
                 return f'{"card" if l.fn.name == "has_card" else "stat"} {a["n"]} {op} {n}'
@@ -1152,8 +1152,13 @@ class Program(Ext):
             return None
         return v.val if v is not None and v.type == 'var' and self.is_story_var(v.val) else None
 
-    def has(self, it, op, n, neg, node):
+    def has(self, it, op, n, neg, node, keeper=False):
         if neg: op = OPS_FLIP[op]
+        if keeper:                  # the bag and the Item Keeper: the wide form's flag (mod executable)
+            if self.max_opcode_level < 1:
+                raise err(node, 'has(item, keeper: true) needs the mod executable', 'compile with --exe mods')
+            self.required_opcode_level = max(self.required_opcode_level, 1)
+            return f'item16 {it} {op} {n} keeper'
         name = self.wide('item', it, node) if it > 255 else 'item'
         return f'{"item16" if it > 255 else "item"} {it} {op} {n}'
 

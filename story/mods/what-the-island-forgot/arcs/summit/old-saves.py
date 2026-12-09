@@ -11,14 +11,7 @@ def the_rewards_of_the_summit():
     recruit(Species.Devimon)
     engine.prosperity.add(7)
 
-# The curse was cleared for good with the three roots broken (and 4.4 never set it): no portal and no Koromon from a station
-# beaten is a state the game itself never reaches after its ending.
-@city_168.on_enter(when=engine.game_beaten and back_dimension_portal == 0 and not recruited(Species.Koromon))
-def the_curse_comes_back():
-    raw.store_random(back_dimension_portal, 2)
-    if back_dimension_portal == 0:
-        back_dimension_portal.set(3)
-    days_since_passed_out.set(0)
+# The curse cleared for good (0.0.2 with the three roots broken, 4.4) brings the portal back: arcs/postgame/fragment-portal.py.
 
 @city_168.on_enter(when=airdramon_killed)
 def he_was_breathing():

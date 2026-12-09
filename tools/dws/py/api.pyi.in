@@ -272,7 +272,9 @@ def give(what: 'Item | Card | None' = None, n: int = 1, *, bits: int = 0) -> Non
 def take(what: 'Item | Card | None' = None, n: int = 1, *, bits: int = 0) -> None:
     """The tamer loses `n` of an item, a card and/or bits (`take(bits=500)`): test `has(...)` or `bits >= 500` first."""
 def learn(tech: 'Tech') -> None: """The partner learns a technique."""
-def has(what: 'Item | Card', n: int = 1) -> bool: """The tamer has at least `n` of it: `if has(Item.Meat, 2):`."""
+def has(what: 'Item | Card', n: int = 1, *, keeper: bool = False) -> bool:
+    """The tamer has at least `n` of it: `if has(Item.Meat, 2):`. `keeper=True` counts what the Item Keeper holds too
+    (an item the tamer owns, in the bag or stored: `has(Item.BoardFragment1, keeper=True)`; mod executable)."""
 bits: int
 """The tamer's money: `if bits >= 500:` (a guard may test it); `give(bits=)` / `take(bits=)` change it."""
 def recruited(species: 'Species') -> bool: """The species has joined File City (its recruit flag; `recruit(species)` sets it)."""

@@ -62,7 +62,8 @@ control flow alone is insufficient when changing a table.
 
 The mod executable adds 16-bit id operations and wide registers, including
 opcodes 0x80–0x93. They require a compatible executable. The compiler selects
-these operations from the target and operand types; see [compiler targets](dws.md)
+these operations from the target and operand types (and `item16 N OP V keeper`, which adds the Item Keeper's
+count, for `has(item, keeper=True)`); see [compiler targets](dws.md)
 and [id carriers](../reference/ids.md). Unsupported opcodes end execution on the
 original interpreter.
 
