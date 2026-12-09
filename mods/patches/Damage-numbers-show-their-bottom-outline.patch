@@ -1,0 +1,29 @@
+From 4712da9d0502cc32e2d2155f345c3461fc63821b Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Wed, 9 Dec 2026 23:02:05 +0000
+Subject: [PATCH] Damage numbers show their bottom outline
+
+---
+ src/main/utils2.c | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/src/main/utils2.c b/src/main/utils2.c
+index 960d9fbe..3cda95c2 100644
+--- a/src/main/utils2.c
++++ b/src/main/utils2.c
+@@ -232,8 +232,10 @@ void drawEntityText(int32_t color, int16_t n, int16_t x, int16_t y,
+ 			setRGB0(prim, TEXT_COLORS[color].r, TEXT_COLORS[color].g,
+ 				TEXT_COLORS[color].b);
+ 		}
+-		setUVDataPolyFT4(prim, buf[i] * 8, 0xb7, 8, 8);
+-		setPosDataPolyFT4(prim, x + MOD_ETEXT_DX + (((n - 1) - i) * 7), y + MOD_ETEXT_DY, 8, 8);
++		/* MOD (digit outline): the glyphs are nine rows (BI_IN rows 55-63, as the clock draws them); the original
++		 * drew eight and lost the bottom outline */
++		setUVDataPolyFT4(prim, buf[i] * 8, 0xb7, 8, 9);
++		setPosDataPolyFT4(prim, x + MOD_ETEXT_DX + (((n - 1) - i) * 7), y + MOD_ETEXT_DY, 8, 9);
+ 		AddPrim(ACTIVE_ORDERING_TABLE->org + layer, prim++);
+ 	}
+ 
+-- 
+2.55.0
+
