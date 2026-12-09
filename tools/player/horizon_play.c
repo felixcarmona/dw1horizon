@@ -704,7 +704,7 @@ static int scripted_bits(int frame) {
 }
 
 /* settings.txt in the saves folder: the menu's settings ("scale N", "wide auto|off|16:9|16:10|18:9|20:9",
- * "touch_size P", "touch_opacity P"), kept apart from options.txt (troubleshooting). Each save writes them all. */
+ * "touch_size P", "touch_opacity P", "stick 0|1"), kept apart from options.txt (troubleshooting). Each save writes them all. */
 static int settings_scale;   /* 0: none chosen, the screen decides */
 static int settings_wide = WIDE_AUTO;
 /* menu_speed (menu.c): "speed 1|2|4" */
@@ -733,6 +733,7 @@ static void settings_load(void) {
     if (sscanf(line, "language %15s", word) == 1) lang_set_choice(!strcmp(word, "auto") ? -1 : lang_from_code(word));
     if (sscanf(line, "touch_size %d", &v) == 1 && v >= 50 && v <= 150) overlay_touch_size = v;
     if (sscanf(line, "touch_opacity %d", &v) == 1 && v >= 10 && v <= 100) overlay_touch_alpha = v;
+    if (sscanf(line, "stick %d", &v) == 1 && (v == 0 || v == 1)) overlay_touch_stick = v;
     overlay_layout_load(line);
   }
   fclose(f);
@@ -749,7 +750,7 @@ static void settings_save(void) {
   fprintf(f, "auto_pause %d\n", menu_auto_pause);
   fprintf(f, "auto_res %d\n", menu_auto_res);
   fprintf(f, "pgxp %d\nfilter %s\n", menu_pgxp, filter_words[menu_filter >= FILTER_OFF && menu_filter <= FILTER_XBR ? menu_filter : FILTER_OFF]);
-  fprintf(f, "touch_size %d\ntouch_opacity %d\n", overlay_touch_size, overlay_touch_alpha);
+  fprintf(f, "touch_size %d\ntouch_opacity %d\nstick %d\n", overlay_touch_size, overlay_touch_alpha, overlay_touch_stick);
   overlay_layout_save(f);
   fprintf(f, "auto_update %d\n", settings_autoupdate);
   fprintf(f, "language %s\n", lang_choice() < 0 ? "auto" : lang_code(lang_choice()));
