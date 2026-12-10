@@ -87,8 +87,10 @@
   },
   {
    "name": "Apemon",
-   "game": "dcb",
-   "model": 212
+   "game": "dw2",
+   "model": "M207HANU",
+   "level": 4,
+   "element": 1
   },
   {
    "name": "Baronmon",

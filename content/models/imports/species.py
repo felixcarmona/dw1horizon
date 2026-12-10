@@ -127,7 +127,6 @@ OVERLAYS = {   # field_overlay: (id, generator module, model name)
     'shellnumemon-slug-field': ('231', 'tools.models.field_animations.locomotion', '231-shellnumemon-slug-field'),
     'rosemon-field': ('230', 'tools.models.field_animations.pace', '230-rosemon-field'),
     'phantomon-native-glide': ('229', 'tools.models.field_animations.phantomon', '229-phantomon-native-glide'),
-    'apemon-knuckle-field': ('227', 'tools.models.field_animations.apemon', '227-apemon-knuckle-field'),
     'silphymon-field': ('226', 'tools.models.field_animations.chibi', '226-silphymon-field'),
     'shurimon-field': ('225', 'tools.models.field_animations.chibi', '225-shurimon-field'),
     'blackgatomon-field': ('222', 'tools.models.field_animations.pace', '222-blackgatomon-field'),
