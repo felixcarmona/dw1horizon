@@ -27,7 +27,9 @@ engine's daily counters are the clocks: `days_since_passed_out` (pstat 28) is An
 
 - The ending (`arcs/summit/summit.py`), with NEW DIGIMON on, opens no station and sets Analogman's clock to 19, so he
   comes back the next day; it also raises Machinedramon's clock to 20 so that he is ready at once (not while
-  Garurumon's fair duel is pending: that counter is the duel's then).
+  Garurumon's fair duel is pending: that counter is the duel's then). The game's own summit (one or two roots broken)
+  rolls the original's station at its end; its farewell in File City (`arcs/summit/farewell.py`) closes it again and
+  sets the same clocks, so both endings start the cycle the same way.
 - `fragment-portal.py` (File City, script 162): a save that comes to the option on after an original station was beaten
   (the portal closed, Koromon recruited) enters the cycle on its next visit the same way: Koromon and Punimon leave (the
   original's 20-day roll needs both, so it stops) and the clocks are set as at the ending. With the portal at 0, no

@@ -12,6 +12,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[4]
 MOD = ROOT / 'story/mods/what-the-island-forgot'
+sys.path.insert(0, str(ROOT / 'tools'))
+from dws.checks import walk_targets as W
 STATIONS = {   # mod file -> (base script, fragment, DV Chip, the portal value that sends the tamer there)
     'fragment-fortress.py': ('story/base/zones/ogre-fortress/s047-47/script.py', 128, 29, 3),
     'fragment-sanctuary.py': ('story/base/zones/ice-sanctuary/s100-104/script.py', 129, 30, 1),
@@ -151,7 +153,13 @@ class BoardFragments(unittest.TestCase):
                 self.assertTrue(branch[-1].startswith('say(narrator, page('), branch[-1])
                 replay = replay[:check] + replay[other + 1:end] + replay[end + 1:]
                 original = block(lower(ROOT / base), 'on step(9) replace')
-                self.assertEqual(replay, original)
+                # one change: the General's walk after the fight aims at its tile's centre (the base's point lies on a
+                # tile edge, which a longer stride can circle forever: tools/dws/checks/walk_targets.py)
+                walk = next(i for i, l in enumerate(original) if re.match(r'walk\(chaos\w+, ', l))
+                x, z = (int(v) for v in re.findall(r'-?\d+', original[walk])[-2:])
+                self.assertEqual(replay[walk], original[walk].replace(f'{x}, {z})', '%d, %d)' % W.centre(x, z)))
+                self.assertGreaterEqual(W.margin(*W.centre(x, z)), 49)
+                self.assertEqual(replay[:walk] + replay[walk + 1:], original[:walk] + original[walk + 1:])
 
     def test_the_keeper_condition_is_encoded_in_the_wide_item_test(self):
         sys.path.insert(0, str(ROOT / 'tools'))
@@ -228,6 +236,17 @@ class BoardFragments(unittest.TestCase):
         self.assertLess(step.index('take(item(130));'), step.index('back_dimension_portal = 4;'))
         self.assertIn('back_dimension_portal = 0;', step)     # the NeoCrimson win
         self.assertLess(step.index('back_dimension_portal = 0;'), step.index('days_since_passed_out = 0;'))
+
+    def test_the_games_own_ending_starts_the_cycle_too(self):
+        # the game's own summit rolls a station; its farewell (script 192, section 51) closes it again with the option on
+        lines = lower(MOD / 'arcs/summit/farewell.py')
+        sec = block(lines, 'section(51)')
+        self.assertEqual(sec[0], 'if (engine.game_beaten && back_dimension_portal != 0 && days_since_passed_out == 0 && '
+                         '!is_recruited(species(2))) {')
+        body = sec[:sec.index('if (key_given) {')]
+        self.assertEqual(body[1:5], ['call_digimon_routine(routine("new_digimon_check"));', 'if (engine.arg != 0) {',
+                                     'back_dimension_portal = 0;', 'days_since_passed_out = 19;'])
+        self.assertIn('garurumon_promise_days = 20;', body)
 
     def test_the_fragments_cannot_leave_the_bag(self):
         for item in (128, 129, 130):

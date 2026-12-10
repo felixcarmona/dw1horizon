@@ -30,7 +30,10 @@ def station():
     wait(2000)
     wait(2000)
     fight(chaosseadramon, escape=False)
-    chaosseadramon.walk(0, 950)
+    # the base's point lies on a tile edge: the engine ends a walk only on the target's tile, and a General's longer
+    # stride can overshoot it every tick and walk round it forever (a hang seen after a ChaosPiedmon win). Its
+    # tile's centre (tools/dws/checks/walk_targets.py)
+    chaosseadramon.walk(50, 950)
     chaosseadramon.play(43)
     wait(2000)
     # a lost fight wakes the tamer at Jijimon's; the reward comes where the base speaks first after the fight

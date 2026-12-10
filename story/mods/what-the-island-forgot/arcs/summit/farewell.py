@@ -4,10 +4,25 @@
 # can say why (4.1b). With one or two roots broken, Jijimon tells what changed, then the game's own farewell (4.1).
 from dw import *
 from dw.text import text
+from dw.names import *
 from dw.base.file_city_236 import city_236, jijimon, greymon, airdramon
 from ...state import root1, root2, root3, memories, key_given
 
 t51 = text.s192.sec51
+
+# The game's own summit (one or two roots broken) ends with the original's station roll. With NEW DIGIMON on the
+# post-game is the Analogman cycle instead, which the story's ending starts (summit.py): no station, Analogman back the
+# next day, Machinedramon ready at once. This farewell runs after either ending; only the game's own leaves a station
+# open with the clock at 0 and Koromon not recruited.
+@city_236.section(51, when=engine.game_beaten and back_dimension_portal != 0 and days_since_passed_out == 0 and not recruited(Species.Koromon))
+def the_cycle_after_the_games_ending():
+    raw.call_digimon_routine(DigimonRoutine.new_digimon_check)
+    if engine.arg != 0:
+        back_dimension_portal.set(0)
+        days_since_passed_out.set(19)
+        if garurumon_promise_days < 20:
+            if recruited(Species.Garurumon) or not garurumon_duel_promised:
+                garurumon_promise_days.set(20)
 
 @city_236.section(51, when=key_given)
 def a_different_ceremony():
