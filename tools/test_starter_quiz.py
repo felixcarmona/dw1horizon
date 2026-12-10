@@ -312,14 +312,22 @@ struct { struct { struct { int type; } entity; } digimonEntity; char name[32]; }
 struct { int state; } UI_BOX_DATA[3];
 void setTrigger(int n) { (void)n; }
 void unsetTrigger(int n) { (void)n; }
-int32_t isTriggerSet(uint16_t n) { (void)n; return 0; }  /* a first run: no New Game Plus (trigger 642) */
+int ngplus, pstat = -1, page_result, page_opened, page_closed;
+int32_t isTriggerSet(uint16_t n) { return n == 642 && ngplus; }  /* New Game Plus: trigger 642 */
+int16_t FADE_OUT_CURRENT = 0x14;
+void fadeToBlack(int16_t n) { (void)n; }
+void fadeFromBlack(int16_t n) { (void)n; }
+struct { uint8_t list[38]; uint8_t slot[38]; uint8_t n, loaded, icons, sel, wait, frame; int16_t hintW; } starterPageState;
+void starterPageOpen(void) { page_opened++; }
+int32_t starterPageTick(void) { return page_result; }
+void starterPageClose(void) { page_closed++; }
 void closeBox(int n) { (void)n; }
 void triggerBoxCloseFlag(int n) { (void)n; }
 void setInputRepeatMask(int n) { (void)n; }
 void setupNewGameDialogueBox(void) {}
 void setupNameSelectorBox(void) {}
 void setupNameDisplayBox(void) {}
-void writePStat(int n, int v) { (void)n; (void)v; }
+void writePStat(int n, int v) { if (n == PSTAT_254) pstat = v; }
 int modNewGameStarter(void) { return 263; }
 uint8_t modQuizResult(const uint8_t *answers) { (void)answers; return 12; }
 void modPartnerNameSetSpecies(int n) {
@@ -378,6 +386,60 @@ void showMapheadSelection(int e, int owner, int count, int *sel, int section) {
             self.assertEqual(state.value, 0x1e)
             flags.value = 3  # renaming after meeting the partner remains unchanged
             self.assertEqual(step(0x16), 1)
+            # Before question 1: a partner in mind? Not asked in New Game Plus.
+            next_state = var('SCRIPT_NEXT_STATE_2')
+            step(2)
+            self.assertEqual((entry.value, next_state.value), (0x23, 0x29))
+            var('ngplus').value = 1
+            step(2)
+            self.assertEqual((entry.value, next_state.value), (0x23, 0x23))
+            var('ngplus').value = 0
+            step(0x29)
+            self.assertEqual((entry.value, next_state.value), (0x3d, 0x2a))
+            step(0x2a)
+            self.assertEqual((entry.value, next_state.value), (0x3e, 0x2b))  # Yes 0x2b, No 0x2c
+            step(0x2c)
+            self.assertEqual(state.value, 0x23)  # No: question 1
+            var('pstat').value = -1
+            step(0x2b); step(0x2d)
+            self.assertEqual((state.value, var('page_opened').value), (0x2e, 1))
+            step(0x2e)
+            self.assertEqual(state.value, 0x2e)  # the page stays
+            var('page_result').value = 2
+            step(0x2e); step(0x2f)
+            self.assertEqual((state.value, var('page_closed').value, var('pstat').value), (0x29, 1, -1))  # back: asked again
+            page = ctypes.c_uint8.in_dll(lib, 'starterPageState')
+            ctypes.memmove(ctypes.addressof(page), bytes(range(10, 48)), 38)
+            ctypes.c_uint8.from_address(ctypes.addressof(page) + 76 + 3).value = 5  # sel
+            var('page_result').value = 1
+            step(0x2e); step(0x2f)
+            self.assertEqual(var('pstat').value, 15)  # the pick, as the answers' result
+            self.assertEqual((entry.value, next_state.value), (0x39, 0x30))  # then as after the seventh answer
+
+    def test_production_partner_list(self):
+        source = engine_source('src/shop/script_menu.c')
+        if not source.exists() or not shutil.which('cc'):
+            self.skipTest('needs a prepared decomp tree and a host C compiler')
+        found = re.search(r'int32_t starterPageList\(uint8_t \*list\)\n\{.*?\n\}', source.read_text(), re.S)
+        if found is None:
+            self.skipTest('prepared decomp tree does not include the partner list')
+        data = Q.load()
+        header = (source.parents[2] / 'include/dw/mod_rules.h').read_text()
+        defines = '\n'.join(line for line in header.splitlines()
+                            if line.startswith(('#define MOD_NEWGAME_SIZE', '#define MOD_QUIZ_')))
+        with tempfile.TemporaryDirectory() as tmp:
+            c, so = Path(tmp) / 'list.c', Path(tmp) / 'list.so'
+            c.write_text('#include <stdint.h>\nint32_t MOD_OPT_NEW_DIGIMON = 1;\n' + defines + '\n'
+                         'int32_t MOD_NEWGAME[MOD_NEWGAME_SIZE];\n' + found[0])
+            subprocess.run(['cc', '-shared', '-fPIC', '-Wall', '-Wextra', '-Werror', '-O2', c, '-o', so], check=True)
+            lib = ctypes.CDLL(str(so))
+            table = (ctypes.c_uint8 * (80 + Q.SIZE)).in_dll(lib, 'MOD_NEWGAME')
+            table[80:] = Q.pack(data)
+            option = ctypes.c_int32.in_dll(lib, 'MOD_OPT_NEW_DIGIMON')
+            for option.value in (1, 0):
+                out = (ctypes.c_uint8 * Q.COUNT)()
+                n = lib.starterPageList(out)
+                self.assertEqual(list(out[:n]), Q.choices(data, option.value != 0))
 
 
 if __name__ == '__main__':
