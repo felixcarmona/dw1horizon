@@ -1,0 +1,130 @@
+# The summit (225), after the ending: Analogman comes back through the three Board Fragments. Written from Hellen Vess's
+# draft (community). It asks for the game beaten, Digitamamon already recruited (his scene on the summit comes first),
+# NEW DIGIMON on and the three fragments in the bag. The fragments are kept, so the fight can be had again; it ends in a
+# warp to File City, so it does not start twice on one visit. Optional: it recruits nobody and gates nothing.
+from dw import *
+from dw.names import *
+from dw.base.mt_infinity_225 import infinity, analogman
+
+# Both bosses stand in their slots only so that their sheets load; the scene brings them out one at a time.
+chaos = infinity.npc(Species.Chaosdramon, at=(-5, -200), when=trigger(50) and recruited(Species.Digitamamon), autotalk=False, still=True, range=0,
+                     hp=8500, mp=9999, offense=1200, defense=1100, speed=1100, brain=1150, bits=0)
+neo = infinity.npc(Species.NeoCrimson, at=(-5, 200), when=trigger(50) and recruited(Species.Digitamamon), autotalk=False, still=True, range=0,
+                   hp=9500, mp=9999, offense=1250, defense=1150, speed=1150, brain=1200, bits=0)
+
+CHAOS_SLOT = 4
+NEO_SLOT = 5
+
+
+@infinity.on_enter(when=trigger(50) and recruited(Species.Digitamamon))
+def not_yet_here():
+    chaos.leave()
+    neo.leave()
+
+
+# One block, no helper functions: the compiler writes a copy of a helper at each call and one more of its own, and the
+# summit's script has to stay within MAP_SCRIPT_BUFFER. A lost fight wakes the tamer at Jijimon's (the engine's own), so
+# each round goes on only after a win. The last lines are the base's warp: the File City layout the recruits have built.
+@infinity.on_step(0, when=trigger(50) and recruited(Species.Digitamamon))
+def the_chaos_lord():
+    raw.call_digimon_routine(DigimonRoutine.new_digimon_check)
+    if engine.arg != 0:
+        if has(Item.BoardFragment1) and has(Item.BoardFragment2) and has(Item.BoardFragment3):
+            tamer.run(150, -1443, camera=True, wait=False)
+            partner.run(-250, -1443, wait=False)
+            tamer.arrived()
+            partner.arrived()
+            camera.to(14, -416, speed=20)
+            camera.arrived()
+            narrator.say("The three Board Fragments began to hum...")
+            sound(8, 6)
+            wait(1500)
+            tamer.say("Huh?! The machine... It's turning on by itself!")
+            load(Species.Analogman)
+            spawn(Species.Analogman, slot=1)
+            tamer.face(analogman)
+            partner.face(analogman)
+            analogman.face(tamer)
+            wait(500)
+            analogman.say("Heh heh heh...", "So you carried them all the way up here. Every last piece.")
+            tamer.say("Analogman?! But you vanished!")
+            analogman.say("Vanished? I fell. Behind the world, into the dark you call the Back Dimension.")
+            analogman.say("My program broke with me. Three pieces of its board. My Chaos grew around them.")
+            analogman.say("I wanted to rule this world. Heh...", "Not anymore. Now I just want it to burn.")
+            tamer.say("I stopped you before. I'll stop you again!")
+            analogman.say("Machinedramon was only a prototype, brat.", "I have run the tests. I have the data.")
+            analogman.say("Now meet the Chaos Lord... Chaosdramon!")
+            analogman.play(28)
+            sound(8, 6)
+            fade_to_white(1000)
+            # (a fight waits for everyone who is not in it to run off the screen, and Analogman's model has no run clip:
+            # he is gone from the flash until the fight is over, or the game hangs on "BATTLE")
+            analogman.leave()
+            spawn(Species.Chaosdramon, slot=CHAOS_SLOT)
+            fade_from_white(1000)
+            chaos.play(28)
+            sound(8, 1)
+            wait(2000)
+            if fight(chaos, escape=False) == "won":
+                chaos.play(43, wait=True)
+                chaos.leave()
+                spawn(Species.Analogman, slot=1)
+                tamer.face(analogman)
+                partner.face(analogman)
+                analogman.face(tamer)
+                tamer.say("It's over, Analogman! Your Chaos Lord lost!")
+                analogman.say("Heh... heh heh heh...", "You think you won, brat?")
+                analogman.say("I told you once. Digimon cannot be relied on.", "I did not send it to win.")
+                analogman.say("Chaosdramon was the last piece I needed. And you broke it open for me.")
+                tamer.say("The last piece? Of what?!")
+                analogman.say("The data of Chaos. Three pieces in your bag, and the fourth at your feet.")
+                analogman.say("With it I will become the ultimate digital life form!")
+                narrator.say("The light left the three Board Fragments...")
+                analogman.play(28)
+                sound(8, 12)
+                fade_to_white(1500)
+                sound(8, 14)
+                analogman.leave()
+                spawn(Species.NeoCrimson, slot=NEO_SLOT)
+                fade_from_white(1500)
+                tamer.say("He turned into... a Digimon?!")
+                neo.say("Not a Digimon. Not a human. Something better than both.")
+                neo.say("With the combined power of Chaos, I will destroy the Net world once and for all!")
+                tamer.say("One more time, {partner}! For everyone in the city!")
+                if fight(neo, escape=False) == "won":
+                    neo.play(43, wait=True)
+                    tamer.say("We did it, we did it, {partner}!")
+                    narrator.say(page("{color 7}Analogman {color 1}", "Impossible... My own power...", "It is coming apart..."))
+                    tamer.say("You only had yourself. I had {partner}, and everybody in the city!")
+                    narrator.say(page("{color 7}Analogman {color 1}", "Heh... heh... A brat...", "and his friends... Twice...", "Aaaaaaaaahhh!!!"))
+                    fade_to_white(1000)
+                    neo.leave()
+                    fade_from_white(1000)
+                    narrator.say("The machine went dark.")
+                    narrator.say(page("{color 7}Jijimon {color 1}", "Well done, my boy. That evil", "feeling is gone from the", "summit. Come home."))
+                    tamer.say("The fragments are cold... for now.")
+                    narrator.say("Analogman was gone... But behind the world, his Chaos still stirs.")
+                    # the base's warp: the File City layout the recruits have built
+                    if not recruited(Species.Angemon) and not recruited(Species.Monzaemon) and engine.prosperity < 50:
+                        if not recruited(Species.Birdramon):
+                            if recruited(Species.Vegiemon):
+                                warp(Screen.file_city_170, entry=0)
+                            if recruited(Species.Palmon):
+                                warp(Screen.file_city_169, entry=0)
+                            warp(Screen.file_city_168, entry=0)
+                        if recruited(Species.Vegiemon):
+                            warp(Screen.file_city_173, entry=0)
+                        if recruited(Species.Palmon):
+                            warp(Screen.file_city_172, entry=0)
+                        warp(Screen.file_city_171, entry=0)
+                    if not recruited(Species.Birdramon):
+                        if recruited(Species.Vegiemon):
+                            warp(Screen.file_city_176, entry=0)
+                        if recruited(Species.Palmon):
+                            warp(Screen.file_city_175, entry=0)
+                        warp(Screen.file_city_174, entry=0)
+                    if recruited(Species.Vegiemon):
+                        warp(Screen.file_city_179, entry=0)
+                    if recruited(Species.Palmon):
+                        warp(Screen.file_city_178, entry=0)
+                    warp(Screen.file_city_177, entry=0)
