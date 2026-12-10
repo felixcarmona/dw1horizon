@@ -240,8 +240,15 @@ def the_summit():
     recruit(Species.Airdramon)
     recruit(Species.Devimon)
     engine.prosperity.add(7)
-    roll_the_portal()
-    days_since_passed_out.set(0)
+    raw.call_digimon_routine(DigimonRoutine.new_digimon_check)
+    if engine.arg != 0:    # the Analogman cycle (arcs/postgame/fragment-portal.py): no station; Analogman back the next day
+        days_since_passed_out.set(19)
+        if garurumon_promise_days < 20:    # Machinedramon ready at once (arcs/factory), unless Garurumon's duel is pending
+            if recruited(Species.Garurumon) or not garurumon_duel_promised:
+                garurumon_promise_days.set(20)
+    else:
+        roll_the_portal()
+        days_since_passed_out.set(0)
     if recruited(Species.Angemon) or recruited(Species.Monzaemon) or engine.prosperity >= 50:
         warp(Screen.file_city_237, entry=0, then=51)
     else:
