@@ -188,7 +188,7 @@ maphead {
         look2:
         show_textbox(text("name.look.how"));
         choose0:
-        // Before the first question: a partner already in mind skips the quiz for a list of its results.
+        // Before the first question: a partner already in mind skips the quiz for a carousel of its results.
         show_textbox(text("name.quiz.choose.ask"));     // answered with line 0x22's Yes/No
         end_section();
     }

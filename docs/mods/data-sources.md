@@ -185,7 +185,7 @@ vaccine/data/virus, bold/calm/cunning. Weights are positive nibbles (1..15); at 
 `tools/balance.py` uses `tools/starter_quiz.py` to pack and validate the tail. The original 20 rules retain their
 layout; slots 9/10 remain compatible copies of the first two starters. The game reads the full list through
 `modNewGameStarter`; the saved byte p254 holds a list index.
-The partner-in-mind list (`starterPageList`, `script_menu.c`) reads the same tail: the unique list indices of the
+The partner-in-mind carousel's list (`starterPageList`, `script_menu.c`) reads the same tail: the unique list indices of the
 grid in use, in list order, so it can only offer what the questions can give.
 
 `story/new-game-quiz.dws` extends the base MAPHEAD 1238 table for expanded-engine builds.

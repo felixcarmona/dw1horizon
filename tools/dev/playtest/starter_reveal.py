@@ -8,8 +8,8 @@ name. Sets only the boot language cursor; each language uses its own boot. Examp
     --exe build/full/exe/SLUS_010.32 --lang es --out build/reveal-es
 
 Jijimon first asks whether a partner is in mind: No by default (the seven questions). --pick MOVES says Yes
-and picks from the list after the moves (comma-separated pad buttons, e.g. DOWN,DOWN,RIGHT; '-' for none);
---back first leaves the list once with cancel. --classic turns NEW DIGIMON off, --japanese the JAPANESE
+and picks from the carousel after the moves (comma-separated pad buttons, e.g. RIGHT,RIGHT or LEFT; '-' for
+none); --back first leaves the carousel once with cancel; --save-carousel STATE saves a state at it. --classic turns NEW DIGIMON off, --japanese the JAPANESE
 CONTROLS on, --ngplus sets trigger 642 (New Game Plus: no such question) before Jijimon's first line.
 """
 import argparse
@@ -40,6 +40,7 @@ def main():
     parser.add_argument('--classic', action='store_true')
     parser.add_argument('--japanese', action='store_true')
     parser.add_argument('--ngplus', action='store_true')
+    parser.add_argument('--save-carousel', type=Path, metavar='STATE', help='a save state at the carousel')
     args = parser.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -54,6 +55,8 @@ def main():
         shots.add(name)
     def peek(name, fmt='i', ram=None):
         return e.peek(name, fmt, ram)
+    def starter_type(ram, index):  # MOD_QUIZ_STARTERS[index]
+        return struct.unpack_from('<H', ram, e.A('MOD_NEWGAME') - 0x80000000 + 80 + 2 * index)[0]
     try:
         e.start(None)
         # Pin only the language cursor: START can dismiss the intro and picker in
@@ -132,29 +135,39 @@ def main():
                 e.press('CONFIRM', 4)
                 e.wait(1)
                 continue
-            if state == 0x2e:  # the list: once it has loaded and faded in, its own presses
+            if state == 0x2e:  # the carousel: once the first model stands there, its own presses
+                # starterPageState: list[38], n, sel, wait, settle, reading, phase, nudge, frame, int16 shown
                 page = e.A('starterPageState') - 0x80000000
-                n, loaded, sel, wait = ram[page + 76], ram[page + 77], ram[page + 79], ram[page + 80]
-                if loaded < n or wait < 20:
+                n, sel, wait, reading = ram[page + 38], ram[page + 39], ram[page + 40], ram[page + 42]
+                shown = struct.unpack_from('<h', ram, page + 46)[0]
+                listed = list(ram[page:page + n])
+                if wait < 8 or reading or shown != starter_type(ram, listed[sel]):
                     e.wait(0.3)
                     continue
-                listed = list(ram[page:page + n])
                 tag = 'classic' if args.classic else 'new-digimon'
-                if f'partner-list-{tag}' not in shots:
-                    shot(f'partner-list-{tag}')
+                if f'partner-carousel-{tag}' not in shots:
+                    shot(f'partner-carousel-{tag}')
                     trace[-1]['list'] = listed
+                    if args.save_carousel:
+                        e.run('save', str(args.save_carousel.resolve()))
                 if not backed:
                     e.press('CANCEL', 4)
                     backed = True
                     e.wait(2)
                     continue
-                for button in [b for b in (args.pick or '-').split(',') if b != '-']:
-                    e.press(button, 4)
-                    e.wait(0.4)
-                ram = e.ram()
-                sel = ram[page + 79]
+                if picked is None:  # once: a confirm the emulator drops is pressed again, the moves are not
+                    for button in [b for b in (args.pick or '-').split(',') if b != '-']:
+                        e.press(button, 4)
+                        e.wait(0.4)
+                for _ in range(40):  # the chosen one's model, before the picture
+                    ram = e.ram()
+                    sel = ram[page + 39]
+                    if not ram[page + 42] and struct.unpack_from('<h', ram, page + 46)[0] == starter_type(ram, listed[sel]):
+                        break
+                    e.wait(0.3)
                 picked = dict(index=listed[sel], position=sel, count=n)
-                shot(f'partner-list-{tag}-chosen')
+                if f'partner-carousel-{tag}-chosen' not in shots:
+                    shot(f'partner-carousel-{tag}-chosen')
                 e.press('CONFIRM', 4)
                 e.wait(2)
                 continue

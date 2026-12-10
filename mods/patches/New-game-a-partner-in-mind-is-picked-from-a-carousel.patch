@@ -1,0 +1,486 @@
+From bce773d5023ae807cb4ab317f7b81e7b456332ff Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 10 Dec 2026 09:24:10 +0000
+Subject: [PATCH] New game: a partner in mind is picked from a carousel of what
+ Jijimon's questions can give
+
+---
+ config/us/overlay.ld      |   6 +-
+ src/main/mod_lab_menu.inc |   7 +-
+ src/shop/script_menu.c    | 397 +++++++++++++++++++++++++++++++++++++-
+ 3 files changed, 406 insertions(+), 4 deletions(-)
+
+diff --git a/config/us/overlay.ld b/config/us/overlay.ld
+index e6f3a934..b29add5a 100644
+--- a/config/us/overlay.ld
++++ b/config/us/overlay.ld
+@@ -210,6 +210,7 @@ SECTIONS
+ 				.text.updateNamingPreview
+ 				.text.setupNameDisplayBox
+ 				.text.newGameStateMachine
++				.text.starterPage*
+ 				.text.namingDeleteLast
+ 				.text.terminateNamingBuffer
+ 				.text.namingSelectionLeft
+@@ -228,12 +229,15 @@ SECTIONS
+ 			. = ALIGN(., 4);
+ 			BUILD_DIR/src/shop/script_menu.c.o(.rodata.openRecycleShop .rodata.openMeritShop
+ 				.rodata.tickBirdraTransport .rodata.tickItemKeeper .rodata.openMojyamonShop
+-				.rodata.newGameStateMachine);
++				.rodata.newGameStateMachine .rodata.starterPage*);
+ 			. = ALIGN(., 4);
+ 			/* the seal: the rotating sum of every word above (tools/overlay_seal.py, mk/platform/psx.mk) */
+ 			shop_SEAL = .;
+ 			LONG(0);
+ 			shop_END = .;
++			/* MOD (partner in mind): the page's state, past the seal (it changes while the overlay runs) */
++			BUILD_DIR/src/shop/script_menu.c.o(.bss.starterPageState .sbss.starterPageState);
++			. = ALIGN(., 4);
+ 		}
+ 	}
+ 
+diff --git a/src/main/mod_lab_menu.inc b/src/main/mod_lab_menu.inc
+index e0274af6..5f057064 100644
+--- a/src/main/mod_lab_menu.inc
++++ b/src/main/mod_lab_menu.inc
+@@ -75,10 +75,13 @@ char *const LAB_HAIR_TEXT[] = {
+     LAB_STR_HAIR_BURGUNDY, LAB_STR_HAIR_PINK, LAB_STR_HAIR_LAVENDER, LAB_STR_HAIR_PURPLE,
+     LAB_STR_HAIR_NAVY, LAB_STR_HAIR_BLUE, LAB_STR_HAIR_TURQUOISE, LAB_STR_HAIR_GREEN, LAB_STR_HAIR_LIME,
+     LAB_STR_HAIR_GREY, LAB_STR_HAIR_SILVER, LAB_STR_HAIR_WHITE };
+-/* The Player view's Look page (game_menu.c): its two row names, its two hints, what its three buttons do and the two buttons */
++/* The Player view's Look page (game_menu.c): its two row names, its two hints, what its three buttons do and the two buttons;
++ * then the new game's partner list's two words (script_menu.c starterPageOpen: SHOP is one file for every language, so its
++ * words come from here; the lab hint below uses the same literals) */
+ char *const LOOK_PAGE_TEXT[] = { LAB_STR_HAIRSTYLE, LAB_STR_HAIR_COLOUR, LAB_STR_SIMPLE_ADJUST, LAB_STR_LOOK_TURN,
+                                  LAB_STR_LOOK_OPEN, LAB_STR_LOOK_SAVE, LAB_STR_LOOK_EXIT,
+-                                 LAB_STR_KEY_CONFIRM, LAB_STR_KEY_CANCEL, LAB_STR_LOOK_FACE };
++                                 LAB_STR_KEY_CONFIRM, LAB_STR_KEY_CANCEL, LAB_STR_LOOK_FACE,
++                                 LAB_STR_CHOOSE, LAB_STR_BACK };
+ 
+ static char *appendStr(char *dst, const char *src)
+ {
+diff --git a/src/shop/script_menu.c b/src/shop/script_menu.c
+index 44d921f2..a663f5b0 100644
+--- a/src/shop/script_menu.c
++++ b/src/shop/script_menu.c
+@@ -22,6 +22,12 @@
+ #include <dw/version.h>
+ #include <dw/sjis.h>
+ #include <text/shop/script_menu.h>
++#include <dw/ids.h>
++#include <dw/species.h>
++#include <dw/model.h>
++#include <dw/entity.h>
++#include <dw/file.h>
++#include <dw/file_queue.h>
+ 
+ typedef struct {
+ 	uint8_t data[8];
+@@ -1311,6 +1317,364 @@ void initializeNamingBuffer(uint8_t flags)
+ 
+ int32_t lookPageQuiz(void);
+ 
++/*
++ * MOD (partner in mind): before Jijimon's first question, the player may say they already have a partner in mind and
++ * pick it instead of answering. The choice holds what the questions can give and nothing else: each starter of the
++ * list (MOD_QUIZ_STARTERS) that a cell of the grid in use names (MOD_QUIZ_CELLS with NEW DIGIMON on,
++ * MOD_QUIZ_VANILLA_CELLS off), once each, in the list's order (tools/starter_quiz.py choices). The pick is written to
++ * p254 as the answers' result would be, and the scene goes on exactly as after the seventh answer.
++ *
++ * A carousel in Jijimon's scene: the species stands beside him as the partner, its own model in the partner's buffer
++ * and texture slot (free until the opening creates the partner, which reads them again), playing its idle; its name
++ * above, an arrow at each side, the hint under it. Left and right go round. A model is read through the file queue,
++ * its texture first and then its MMD, both into the partner's buffer while nothing is drawn from it: the name and the
++ * arrows answer at once, the model follows once its reads land, and a read that lands for a species no longer chosen
++ * is dropped. Leaving waits for a read in flight. Its state lives in this overlay past the seal (overlay.ld): no byte
++ * of the main executable's heap.
++ */
++#define STARTER_ROT	0xf40	/* turned a little towards Jijimon */
++#define STARTER_X	(-0x108)
++#define STARTER_Y	0x96	/* Jijimon's ground */
++#define STARTER_SCREEN_X	(-0x41)	/* where it stands on screen, from the centre */
++#define STARTER_ARROW_DX	0x3e
++#define STARTER_ARROW_Y	0x40
++#define STARTER_NAME_Y	(-0x1c)	/* above the tallest */
++#define STARTER_HINT_Y	0x68
++#define STARTER_TEXT_V	0x40	/* the name's row of the text area; the hint's is the next */
++#define STARTER_HINT_V	0x4c
++#define STARTER_OBJECT	0x19c	/* lookPageQuiz's page uses it the same way; the battle's bars never run here */
++#define STARTER_WAIT	8	/* frames before a press counts: the one that answered Jijimon is not the carousel's */
++#define STARTER_SETTLE	3	/* frames a choice stays before its read starts: a quick press-through reads nothing */
++
++extern ModelComponent PARTNER_MODEL;
++extern uint8_t PARTNER_MODEL_BUFFER[];
++extern char MAIN_D_8011D484[];
++extern char MAIN_D_801340E4[];
++void invalidateColdAnimation(void);
++void uploadModelTexture(void *textureData, ModelComponent *component);
++void updateTMDTextureData(char *tmd, int32_t clutX, int32_t x, int32_t y, int32_t tpage);
++void tickAnimation(Entity *entity);
++void startAnimation(Entity *entity, uint8_t animId);
++void tickFileReadQueue(int32_t unused);
++void concatStrings(char *dst, char *src1, char *src2);
++
++static struct {
++	uint8_t list[MOD_QUIZ_COUNT]; /* starter-list indices */
++	uint8_t n;
++	uint8_t sel;
++	uint8_t wait;
++	uint8_t settle;
++	uint8_t reading;  /* the file queue's flag */
++	uint8_t phase;    /* 0 no read, 1 the texture's, 2 the model's */
++	int8_t nudge;     /* the arrow last pressed, drawn out a little for a few frames: -n left, +n right */
++	uint8_t frame;
++	int16_t shown;    /* the species standing there, -1 none */
++	int16_t loading;  /* the species being read */
++	int16_t hintW;
++	int16_t nameW;
++	Entity *entity;   /* ENTITY_TABLE[1] before, and the partner's type, put back on leaving */
++	int32_t type;
++	/* Found on opening: a species' name and where its files lie come from its record in DIGI.DAT, and reading a
++	 * record waits for the read in flight, a stall of the whole scene at each press */
++	char names[MOD_QUIZ_COUNT][20];
++	int32_t texAt[MOD_QUIZ_COUNT];    /* disc sectors */
++	int32_t modelAt[MOD_QUIZ_COUNT];
++	uint8_t texN[MOD_QUIZ_COUNT];     /* sectors */
++	uint8_t modelN[MOD_QUIZ_COUNT];   /* 0: too big for the partner's buffer, or not found */
++} starterPageState;
++
++/* The hint's buttons (7, 8) and words (10, 11) in the menu overlay, loaded for the new game as for the Look page: this
++ * overlay is the same bytes in every language, so it holds no words (mod_lab_menu.inc) */
++extern char *const LOOK_PAGE_TEXT[];
++
++/* The starter-list indices the questions can give, each once, in the list's order */
++int32_t starterPageList(uint8_t *list)
++{
++	const uint8_t *cells = MOD_OPT_NEW_DIGIMON ? MOD_QUIZ_CELLS : MOD_QUIZ_VANILLA_CELLS;
++	int32_t n = 0;
++	int32_t i;
++	int32_t c;
++
++	for (i = 0; i < MOD_QUIZ_COUNT; i++) {
++		for (c = 0; c < 45; c++) {
++			if (cells[c] == i) {
++				list[n++] = i;
++				break;
++			}
++		}
++	}
++	return n;
++}
++
++static int32_t starterPageType(void)
++{
++	return MOD_QUIZ_STARTERS[starterPageState.list[starterPageState.sel]];
++}
++
++/* A button and what it does, as the Look page's hint draws them (playerKeyHint): the button in its own colour */
++static int32_t starterPageKey(const char *btn, const char *str, int32_t x, int32_t color)
++{
++	setTextColor(color);
++	drawStringMode((char *)btn, x, STARTER_HINT_V, FIT_TIGHT);
++	x += measureStringMode((char *)btn, FIT_TIGHT) + 4;
++	setTextColor(1);
++	drawStringMode((char *)str, x, STARTER_HINT_V, FIT_TIGHT);
++	return x + measureStringMode((char *)str, FIT_TIGHT) + 12;
++}
++
++/* the chosen one's name in its row of the text area */
++static void starterPageName(void)
++{
++	RECT rect;
++	char *name = starterPageState.names[starterPageState.sel];
++	int32_t mode = fitStringMode(name, 256);
++
++	setRECT(&rect, 0, STARTER_TEXT_V, 256, 12);
++	clearTextSubArea(&rect);
++	setTextColor(1);
++	drawStringMode(name, 0, STARTER_TEXT_V, mode);
++	starterPageState.nameW = measureStringMode(name, mode);
++}
++
++/* an arrow at a side of the species, pointing away from it (dir -1 left, 1 right) */
++static void starterPageArrow(int32_t dir)
++{
++	int32_t k;
++	int32_t x = STARTER_SCREEN_X + dir * STARTER_ARROW_DX;
++	int32_t out = starterPageState.nudge * dir > 0 ? 3 : 0;
++
++	for (k = 0; k < 7; k++) {
++		drawLine2P(0x73f6ff, x + dir * (out + 6 - k), STARTER_ARROW_Y - k, x + dir * (out + 6 - k), STARTER_ARROW_Y + k,
++		           5, 0);
++	}
++}
++
++static void starterPageRender(void)
++{
++	renderString(0, STARTER_SCREEN_X - starterPageState.nameW / 2, STARTER_NAME_Y, starterPageState.nameW, 0xc, 0,
++	             STARTER_TEXT_V, 5, 1);
++	starterPageArrow(-1);
++	starterPageArrow(1);
++	renderString(0, STARTER_SCREEN_X - starterPageState.hintW / 2, STARTER_HINT_Y, starterPageState.hintW, 0xc, 0,
++	             STARTER_HINT_V, 5, 1);
++}
++
++static void starterPageModelTick(int32_t instanceId)
++{
++	(void)instanceId;
++	tickAnimation(ENTITY_TABLE[1]);
++}
++
++/* nothing more stands there, and no read is left in flight */
++static void starterPageHide(int32_t drain)
++{
++	if (starterPageState.shown >= 0) {
++		removeEntity(starterPageState.shown, 1);
++		starterPageState.shown = -1;
++	}
++	while (drain && starterPageState.reading) {
++		tickFileReadQueue(0);
++	}
++	if (!starterPageState.reading) {
++		starterPageState.phase = 0;
++	}
++}
++
++/* where a species' texture and model lie on the disc (loadDigimonTexture, readDigimonModel) */
++static void starterPageFind(int32_t i, int32_t type)
++{
++	FileLookup lookup;
++	char path[32];
++	char *file;
++	int32_t sector;
++	int32_t size;
++
++	starterPageState.modelN[i] = 0;
++	getDigimonTextureRef(type, &file, &sector, &size);
++	if (!lookupFileTable(&lookup, file)) {
++		return;
++	}
++	starterPageState.texAt[i] = CdPosToInt(&lookup.pos) + sector;
++	starterPageState.texN[i] = size;
++	if (!isPartnerModelFit(type) || !getDigimonModelRef(type, &file, &sector, &size)) {
++		return;
++	}
++	if (file == NULL) { /* an original's CHDAT\MMDn\NAME.MMD, as loadMMD names it */
++		concatStrings(path, MAIN_D_8011D484, getDigimonModelName(type));
++		concatStrings(path, path, MAIN_D_801340E4);
++		path[9] = type / 30 + '0';
++		file = path;
++		sector = 0;
++		size = -1;
++	}
++	if (!lookupFileTable(&lookup, file)) {
++		return;
++	}
++	if (size < 0) {
++		size = lookup.size;
++	}
++	if (size > PARTNER_MMD_MAX) {
++		return;
++	}
++	starterPageState.modelAt[i] = CdPosToInt(&lookup.pos) + sector;
++	starterPageState.modelN[i] = (size + 0x7FF) >> 11;
++}
++
++/* the next read of the chosen species' model (1: queued) */
++static int32_t starterPageRead(void)
++{
++	CdlLOC pos;
++	int32_t i = starterPageState.sel;
++	int32_t n = starterPageState.phase == 1 ? starterPageState.texN[i] : starterPageState.modelN[i];
++
++	CdIntToPos(starterPageState.phase == 1 ? starterPageState.texAt[i] : starterPageState.modelAt[i], &pos);
++	starterPageState.reading = 1;
++	return addFileReadRequest(SPECIES_FILE_NAME, PARTNER_MODEL_BUFFER, &starterPageState.reading, 0, 0, &pos,
++	                          n << 11) >= 0;
++}
++
++/* the model's reads, a step a frame */
++static void starterPageLoad(void)
++{
++	ModelComponent *m = &PARTNER_MODEL;
++	int32_t type = starterPageType();
++	Entity *e;
++
++	if (starterPageState.reading) {
++		return;
++	}
++	if (starterPageState.phase != 0 && starterPageState.loading != type) {
++		starterPageState.phase = 0; /* landed for a species no longer chosen */
++	}
++	if (starterPageState.phase == 0) {
++		if (starterPageState.shown == type || starterPageState.settle < STARTER_SETTLE ||
++		    starterPageState.modelN[starterPageState.sel] == 0) {
++			return;
++		}
++		starterPageState.loading = type;
++		starterPageState.phase = 1;
++		if (!starterPageRead()) {
++			starterPageState.reading = 0;
++			starterPageState.phase = 0;
++		}
++		return;
++	}
++	if (starterPageState.phase == 1) { /* the texture into the partner's slot (initializePartnerModel) */
++		invalidateColdAnimation();
++		MOD_PARTNER_SHOWN = 0;
++		m->pixelPage = 0x15;
++		m->clutPage = 0x7A01;
++		m->pixelOffsetX = 0;
++		m->pixelOffsetY = 0x80;
++		m->modelId = 0;
++		m->mmdPtr = PARTNER_MODEL_BUFFER;
++		uploadModelTexture(PARTNER_MODEL_BUFFER, m);
++		starterPageState.phase = 2;
++		if (!starterPageRead()) {
++			starterPageState.reading = 0;
++			starterPageState.phase = 0;
++		}
++		return;
++	}
++	m->modelPtr = (TMDModel *)((char *)m->mmdPtr + ((long *)m->mmdPtr)[0]);
++	m->animTablePtr = (long *)((char *)m->mmdPtr + ((long *)m->mmdPtr)[1]);
++	GsMapModelingData((u_long *)&m->modelPtr->flags);
++	updateTMDTextureData((char *)m->modelPtr, m->pixelPage, m->pixelOffsetX, m->pixelOffsetY, m->clutPage - 0x7A00);
++	initializeDigimonObject(type, 1, starterPageModelTick);
++	e = ENTITY_TABLE[1];
++	e->isOnMap = 1;
++	e->isOnScreen = 1;
++	setEntityPosition(1, STARTER_X, STARTER_Y, 0);
++	setEntityRotation(1, 0, STARTER_ROT, 0);
++	setupEntityMatrix(1);
++	startAnimation(e, 0);
++	starterPageState.shown = type;
++	starterPageState.phase = 0;
++}
++
++static void starterPageOpen(void)
++{
++	RECT rect;
++	int32_t x;
++
++	starterPageState.n = starterPageList(starterPageState.list);
++	for (x = 0; x < starterPageState.n; x++) {
++		memcpy(starterPageState.names[x], DIGIMON_NAME(MOD_QUIZ_STARTERS[starterPageState.list[x]]), 19);
++		starterPageState.names[x][19] = 0;
++		starterPageFind(x, MOD_QUIZ_STARTERS[starterPageState.list[x]]);
++	}
++	starterPageState.sel = 0;
++	starterPageState.wait = 0;
++	starterPageState.settle = STARTER_SETTLE;
++	starterPageState.reading = 0;
++	starterPageState.phase = 0;
++	starterPageState.nudge = 0;
++	starterPageState.shown = -1;
++	starterPageState.entity = ENTITY_TABLE[1];
++	starterPageState.type = PARTNER_ENTITY.digimonEntity.entity.type;
++	ENTITY_TABLE[1] = (Entity *)&PARTNER_ENTITY;
++	starterPageName();
++	setRECT(&rect, 0, STARTER_HINT_V, 256, 12);
++	clearTextSubArea(&rect);
++	x = starterPageKey(LOOK_PAGE_TEXT[7], LOOK_PAGE_TEXT[10], 0, MOD_OPT_BUTTONS ? 10 : 6);
++	x = starterPageKey(LOOK_PAGE_TEXT[8], LOOK_PAGE_TEXT[11], x, MOD_OPT_BUTTONS ? 6 : 5);
++	starterPageState.hintW = x - 12;
++	setInputRepeatMask(0xa000); /* left and right go on while held */
++	addObject(STARTER_OBJECT, 0, NULL, (RenderFunction)starterPageRender);
++}
++
++/* A frame of the carousel: 0 while it stays, 1 for a pick, 2 to go back to Jijimon's question */
++static int32_t starterPageTick(void)
++{
++	int32_t i = starterPageState.sel;
++	int32_t n = starterPageState.n;
++
++	starterPageState.frame++;
++	if (starterPageState.settle < 0xff) {
++		starterPageState.settle++;
++	}
++	if (starterPageState.nudge != 0) {
++		starterPageState.nudge -= starterPageState.nudge > 0 ? 1 : -1;
++	}
++	starterPageLoad();
++	if (starterPageState.wait < STARTER_WAIT) {
++		starterPageState.wait++;
++		return 0;
++	}
++	if (isKeyDown(CONFIRM_BUTTON)) {
++		playSound(0, 3);
++		return 1;
++	}
++	if (isKeyDown(CANCEL_BUTTON)) {
++		playSound(0, 4);
++		return 2;
++	}
++	if (isKeyDown(0x8000)) {
++		i = (i + n - 1) % n;
++		starterPageState.nudge = -6;
++	} else if (isKeyDown(0x2000)) {
++		i = (i + 1) % n;
++		starterPageState.nudge = 6;
++	}
++	if (i != starterPageState.sel) {
++		starterPageState.sel = i;
++		starterPageState.settle = 0;
++		starterPageHide(0);
++		starterPageName();
++		playSound(0, 2);
++	}
++	return 0;
++}
++
++static void starterPageClose(void)
++{
++	starterPageHide(1);
++	setInputRepeatMask(0);
++	removeObject(STARTER_OBJECT, 0);
++	ENTITY_TABLE[1] = starterPageState.entity;
++	PARTNER_ENTITY.digimonEntity.entity.type = starterPageState.type;
++}
++
+ int32_t newGameStateMachine(void)
+ {
+ 	static uint8_t answers[7];
+@@ -1342,7 +1706,38 @@ int32_t newGameStateMachine(void)
+ #endif
+ 	case 2:
+ 		question = 0;
+-		showNewGameDialogue(0x23, 0x23);
++		/* MOD (partner in mind): after his word on the questions, whether a partner is in mind; not in New Game Plus */
++		showNewGameDialogue(0x23, isTriggerSet(642) ? 0x23 : 0x29);
++		break;
++	/* MOD (partner in mind): MAPHEAD 1238 line 0x3d (text/en.json name.quiz.choose.ask), answered with line 0x22's
++	 * Yes/No (the partner-name question's: no second line, the Spanish MAPHEAD has no room). Yes: the page of the
++	 * partners the questions can give; No: question 1. Leaving the page asks again. */
++	case 0x29:
++		showNewGameDialogue(0x3d, 0x2a);
++		break;
++	case 0x2a:
++		showNewGameSelection(0x22, 0x2b);
++		break;
++	case 0x2c: /* no */
++		SCRIPT_STATE_2 = 0x23;
++		break;
++	case 0x2b: /* yes: the carousel, in Jijimon's scene */
++		closeBox(0);
++		starterPageOpen();
++		SCRIPT_STATE_2 = 0x2e;
++		break;
++	case 0x2e:
++		sel = starterPageTick();
++		if (sel != 0) {
++			starterPageClose();
++			setupNewGameDialogueBox();
++			if (sel == 1) { /* the pick: as the seventh answer's result */
++				writePStat(PSTAT_254, starterPageState.list[starterPageState.sel]);
++				showNewGameDialogue(0x39, 0x30);
++			} else {
++				SCRIPT_STATE_2 = 0x29;
++			}
++		}
+ 		break;
+ 	case 0x23:
+ 		if (question == 7) {
+-- 
+2.55.0
+

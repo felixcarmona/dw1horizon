@@ -131,7 +131,7 @@ def result(data, answers, new_digimon=True):
 
 
 def choices(data, new_digimon=True):
-    """Match lookPageStarterList: the starter-list indices Jijimon's list offers to a player with a partner in mind,
+    """Match starterPageList: the starter-list indices Jijimon's carousel offers to a player with a partner in mind,
     every result the grid in use can give (each once, in starter-list order) and nothing else."""
     cells = set(data['quiz']['cells' if new_digimon else 'vanillaCells'])
     return [i for i in range(len(data['starters'])) if i in cells]
@@ -179,8 +179,8 @@ def check(data):
     for name, option, seen in (('new digimon on', True, counts), ('new digimon off', False, vanilla)):
         offered = {data['starters'][i] for i in choices(data, option)}
         if offered != set(seen) or offered & set(RECOLOURS) | offered & set(EVOLUTION_ONLY):
-            raise ValueError(f'{name}: the partner list must offer exactly the quiz results')
-        print(f'{name}: the partner list offers {len(offered)} species')
+            raise ValueError(f'{name}: the partner carousel must offer exactly the quiz results')
+        print(f'{name}: the partner carousel offers {len(offered)} species')
     return counts
 
 

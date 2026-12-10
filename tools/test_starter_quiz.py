@@ -317,7 +317,7 @@ int32_t isTriggerSet(uint16_t n) { return n == 642 && ngplus; }  /* New Game Plu
 int16_t FADE_OUT_CURRENT = 0x14;
 void fadeToBlack(int16_t n) { (void)n; }
 void fadeFromBlack(int16_t n) { (void)n; }
-struct { uint8_t list[38]; uint8_t slot[38]; uint8_t n, loaded, icons, sel, wait, frame; int16_t hintW; } starterPageState;
+struct { uint8_t list[38]; uint8_t n, sel, wait, settle, reading, phase; int8_t nudge; uint8_t frame; } starterPageState;
 void starterPageOpen(void) { page_opened++; }
 int32_t starterPageTick(void) { return page_result; }
 void starterPageClose(void) { page_closed++; }
@@ -401,18 +401,18 @@ void showMapheadSelection(int e, int owner, int count, int *sel, int section) {
             step(0x2c)
             self.assertEqual(state.value, 0x23)  # No: question 1
             var('pstat').value = -1
-            step(0x2b); step(0x2d)
+            step(0x2b)  # the carousel opens in Jijimon's scene, no fade
             self.assertEqual((state.value, var('page_opened').value), (0x2e, 1))
             step(0x2e)
             self.assertEqual(state.value, 0x2e)  # the page stays
             var('page_result').value = 2
-            step(0x2e); step(0x2f)
+            step(0x2e)
             self.assertEqual((state.value, var('page_closed').value, var('pstat').value), (0x29, 1, -1))  # back: asked again
             page = ctypes.c_uint8.in_dll(lib, 'starterPageState')
             ctypes.memmove(ctypes.addressof(page), bytes(range(10, 48)), 38)
-            ctypes.c_uint8.from_address(ctypes.addressof(page) + 76 + 3).value = 5  # sel
+            ctypes.c_uint8.from_address(ctypes.addressof(page) + 38 + 1).value = 5  # sel
             var('page_result').value = 1
-            step(0x2e); step(0x2f)
+            step(0x2e)
             self.assertEqual(var('pstat').value, 15)  # the pick, as the answers' result
             self.assertEqual((entry.value, next_state.value), (0x39, 0x30))  # then as after the seventh answer
 
