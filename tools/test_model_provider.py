@@ -172,6 +172,10 @@ class ModelProvider(unittest.TestCase):
         # recipe chain stays registered as the source they were authored over.
         self.assertEqual(records['251'], {'model': '251-Solarmon.MMD', 'aliases_applied': True})
         selected['251'] = model.OVERLAYS['solarmon-steady-hover']
+        # Starmon's new body and its animations are baked into its plain delta (models/starmon-new/bake.py); the
+        # recipe of the model it replaced stays registered as authoring history.
+        self.assertEqual(records['243'], {'model': '243-Starmon.MMD', 'aliases_applied': True, 'movement_sound': 12})
+        selected['243'] = model.OVERLAYS['starmon-boxer-field']
         # Baked deltas retain their effective field generator as authoring provenance.
         for path in [*Path('content/modeldelta/scale-locks').glob('*.json'),
                      *Path('content/modeldelta').glob('resizes/*.json')]:
@@ -375,7 +379,7 @@ class ModelProvider(unittest.TestCase):
         # KingEtemon (303) and GrapLeomon (306) wear native rigs and have no chibi row any more: their two entries left the pin.
         # WarGrowlmon (326) wears Growlmon's rig; its row stays for the proportions guard and its baked chibi recipe stays as provenance.
         self.assertEqual(hashlib.sha1(json.dumps(assignments, sort_keys=True).encode()).hexdigest(),
-                         '8847334be4d8055a853415b8e1410bc48bb26537')
+                         'ea01bcd0d6cb4ce19416592c6b7e4506489faaf8')
 
 
 if __name__ == '__main__':

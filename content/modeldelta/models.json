@@ -1384,26 +1384,26 @@
         "sources": [
           {
             "path": "build/batch4/Apemon.MMD",
-            "sha256": "14253e6f62fb4b04c32fed2697da9b65a30f207e5bb99f163811d207cfb0e625",
-            "size": 87450
+            "sha256": "9751bc70e2dda5439c3c6746595a232429c91e261e9a1c0cc59416ca29d40121",
+            "size": 91680
           }
         ],
         "delta": "content/modeldelta/deltas/227-Apemon.MMD.mdelta",
-        "delta_sha256": "60af1b934da9bd73551be927de3435d45dffc4fdf3e0acf8e9b4d51bb6a009a1",
-        "sha256": "b683b5c1d11c00346b9cdad6a391109d6c96f2f872079f1133fdd534b83d0231",
-        "size": 107360
+        "delta_sha256": "d597ba0217f8b53d44f1bcf93490da5468a2f5b5b44c95f8792a5aa1a4f91812",
+        "sha256": "afaeccb45d2cc9e420452775774fa90529a5d21ec3290b8f6d06a80c9d1ead81",
+        "size": 109844
       },
       "tim": {
         "sources": [
           {
             "path": "build/batch4/Apemon.TIM",
-            "sha256": "022eeb29c9ae9bb23883fedb732dd9aded6d6b700495ede3020d11cca4606071",
+            "sha256": "69771c374f5df11b1eea5348071f1d448ca86def0a51cf5f1d9335e02a739f75",
             "size": 18432
           }
         ],
         "delta": "content/modeldelta/deltas/227-Apemon.TIM.mdelta",
-        "delta_sha256": "dcca54991963f6eb07913232b74774c5e1bb15e55599fb4995e239bf0edd0b36",
-        "sha256": "022eeb29c9ae9bb23883fedb732dd9aded6d6b700495ede3020d11cca4606071",
+        "delta_sha256": "dba780393c01a36c01462eb03905ea098797d9a9baf4e983a96a5a92cfe5aeb3",
+        "sha256": "69771c374f5df11b1eea5348071f1d448ca86def0a51cf5f1d9335e02a739f75",
         "size": 18432
       }
     },
@@ -1874,9 +1874,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/243-Starmon.MMD.mdelta",
-        "delta_sha256": "3e046f17d9ac135eaff943bb11fa17b5e16ab13dbceeac270f99fb0a30bab4b3",
-        "sha256": "644c9dce93f7f2d276207923f7e890468c189d0856f7660886f34cf4ec2dec4b",
-        "size": 93198
+        "delta_sha256": "9c6f23aaf2e311988d975d8ca4d77b70d5fadf3a47978b7bed740ee964929c8a",
+        "sha256": "6a8eda3647b2766ac6e402203ea503087290785131bacbb93c9110e2633d39c5",
+        "size": 133978
       },
       "tim": {
         "sources": [

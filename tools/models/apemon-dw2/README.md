@@ -1,15 +1,12 @@
-# Apemon with the Digimon World 2 model (work in progress, not in the game)
+# Apemon with the Digimon World 2 model
 
-Nothing here is used by the build: the in-game Apemon is unchanged.
+The in-game Apemon is Digimon World 2's `M207HANU`, converted at build time
+(`content/imports/specs/Apemon.json`). Its animations are stored as a plain model delta, written by `bake.py`.
 
-- `species.json`: the species record of the automatic conversion of Digimon World 2's `M207HANU`
-  (`tools/dw2mmd.py`, Tyrannomon as animation donor).
-- `rig.py`, `preview.py`: put the current Apemon's walk, run, battle idle, hit, victory and faint on that model
-  and render the side-by-side preview. Run from the repository root, with the converted `Apemon.MMD` and
-  `Apemon.TIM` in `build/ape-dw2/` and a finished build in `build/council`:
-  `python3 tools/models/apemon-dw2/preview.py OUT.mp4 SHEET.png`
+- `bake.py BASE.MMD OLD_BUILD_DIR OUT.MMD`: writes the agreed animations into the converted model. `BASE.MMD` is the
+  automatic conversion (`tools/import_batch.py run ... --only Apemon`), `OLD_BUILD_DIR` a build that still has the
+  Card Battle Apemon. Store the result with `tools/models/edit.py put 227 OUT.MMD Apemon.TIM`.
+- `animations.json`: the technique/clip mapping and speeds agreed with the Council.
+- `species.json`, `rig.py`, `preview.py`: the earlier side-by-side preview, not used by the build.
 
-Left to do: write those movements into the model, give Quick Slash, Blade Throw, Armor Break, War Stance and
-Cross Cutter an animation, restore the dropped effect attach point, wire it into the build and test it in game.
-
-`animations.json` records the technique/clip mapping and speeds agreed so far (the four sword techniques are 2.25x faster than the first version).
+The game has one run: it is the gorilla (knuckle) run. The agreed "Run 2" has no slot of its own.
