@@ -15,8 +15,8 @@
   "own_effect": {"technique": "Fireball", "chunk": 313},
   "model": {
     "file": "build/sizes-out/models/SuperStarmon.MMD",
-    "radius": 290,
-    "height": 609,
+    "radius": 167,
+    "height": 326,
     "skeleton": [[-1, -1], [0, 0], [1, 1], [2, 2], [3, 3], [4, 1], [5, 5], [6, 6], [7, 1], [8, 8], [9, 9], [10, 10],
                  [11, 1], [12, 12], [13, 13], [14, 14], [15, 1], [16, 16], [17, 1], [18, 18],
                  [19, 3], [20, 3], [21, 3], [22, 6], [23, 6], [24, 6], [25, 1]]
@@ -25,9 +25,9 @@
   "voice": 140,
   "battle_music": "normal-battle",
   "boosted_technique": "Prominence Beam",
-  "condition_bubble": [-52, -139, -61, 26],
-  "effect_origins": [[4, 90, 0, 0, 26, -66, -15, -89], [8, 330, 0, 0, 9, -79, 5, -324],
-                     [1, 0, 0, 0, 1, 0, 121, -21]],
+  "condition_bubble": [-31, -82, -36, 26],
+  "effect_origins": [[4, 90, 0, 0, 26, -39, -9, -52], [8, 330, 0, 0, 9, 42, 3, -174],
+                     [1, 0, 0, 0, 1, 0, 75, -13]],
   "wild": {"hp": 3110, "mp": 3030, "off": 400, "def": 355, "speed": 310, "brain": 305, "bits": 1500},
   "sizing": {
     "game": "dcb",
