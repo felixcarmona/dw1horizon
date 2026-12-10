@@ -26,8 +26,10 @@ MIRROR = ((0, 1, 2), (1, 3, 2))     # the corner orders of an unmirrored triangl
 # chain of the left (+x) copy -> its bones; the other side keeps the bone numbers retarget.py names
 OTHER = {5: 2, 6: 3, 7: 4, 13: 9, 14: 10, 15: 11}
 EMPTY = (8, 12)                     # the hips have no mesh left
-REMAP = {33: 5, 47: 49, 52: 50, 50: 52}
+REMAP = {33: 5, 36: 35, 47: 49, 52: 50, 50: 52}   # 36 is the movement the game plays: the agreed battle move
 GROUNDED = (14, 35, 36)
+BATTLE_IDLE = 33
+TIGHT = {35: 3, 36: 3}   # the fast battle move loses its arm swing at the common tolerance
 MIN_TECH = 20
 TOL = int(__import__('os').environ.get('TOL', '7'))
 
@@ -210,12 +212,18 @@ def bake(out_path):
         frames, loop, events = originals[src]
         n = len(frames)
         want = max(n, MIN_TECH) if slot >= 46 else n
-        signature = (old.anims.table[src], src in GROUNDED, mm[0].anims.table[src], want)
+        mlen = ns['length'](mm, src)
+        idle = slot == BATTLE_IDLE
+        if idle:
+            # agreed: the battle idle is the happy clip looped, so one whole donor cycle (its last pose is its first)
+            events, loop, want = originals[slot][2], 0, mlen
+        signature = (idle, old.anims.table[src], src in GROUNDED, mm[0].anims.table[src], want)
         if signature in done:
             table[slot] = done[signature]
             continue
-        mlen = ns['length'](mm, src)
-        looping = loop is not None and mamemon_loops[src] is not None and n > 1 and mlen > 1
+        if idle:
+            n, frames = want, originals[slot][0][:1] * want
+        looping = idle or loop is not None and mamemon_loops[src] is not None and n > 1 and mlen > 1
         cycles = max(1, round((n - 1) / (mlen - 1))) if looping else 0
         history, samples = {}, []
         for k in range(want):
@@ -231,7 +239,7 @@ def bake(out_path):
         if loop is not None:
             samples[-1][1:] = samples[0][1:] if looping else samples[-1][1:]
         clip = mmd.encode_anim(samples, nb, loop, [e for e in events if e[1] in ('sound', 'tex') and e[0] < want],
-                               tol=TOL, repeats=False)
+                               tol=TIGHT.get(slot, TOL), repeats=False)
         table[slot] = done[signature] = len(anims)
         anims.append(clip)
         print(slot, 'from', src, 'ticks', want, 'mamemon', mlen, 'loop', loop, flush=True)
