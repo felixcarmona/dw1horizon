@@ -26,8 +26,7 @@
   "battle_music": "normal-battle",
   "boosted_technique": "Prominence Beam",
   "condition_bubble": [-31, -82, -36, 26],
-  "effect_origins": [[4, 90, 0, 0, 26, -39, -9, -52], [8, 330, 0, 0, 9, 42, 3, -174],
-                     [1, 0, 0, 0, 1, 0, 75, -13]],
+  "effect_origins": [[4, 90, 0, 0, 26, -39, -9, -52], [8, 330, 0, 0, 9, 42, 3, -174], [1, 0, 0, 0, 1, 0, 75, -13]],
   "wild": {"hp": 3110, "mp": 3030, "off": 400, "def": 355, "speed": 310, "brain": 305, "bits": 1500},
   "sizing": {
     "game": "dcb",

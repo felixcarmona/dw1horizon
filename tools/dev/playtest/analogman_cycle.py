@@ -414,22 +414,22 @@ def new_game_plus(r):
     r.warp(218)
     e.gs('move', '-650', '-550')
     e.wait(1)
-    # the machine's rows: Save / Rite of return / New Game+ / Back; Jijimon asks twice
-    for b in ('CONFIRM', 'CONFIRM', 'CONFIRM', 'DOWN', 'DOWN', 'CONFIRM', 'CONFIRM', 'CONFIRM', 'CONFIRM', 'CONFIRM',
-              'CONFIRM', 'CONFIRM', 'CONFIRM'):
-        if e.peek('MAIN_STATE', 'i') == 0:
-            break
+    # the machine asks first, then its rows: Use it / Rebirth / New Game+ / Don't use it (the cursor needs a moment
+    # between presses); Jijimon explains, offers Start again / Not yet and asks once more
+    for b, pause in (('CONFIRM', 2), ('CONFIRM', 3), ('DOWN', 3), ('DOWN', 3)):
         e.press(b, 8)
-        e.wait(1.5)
-        r.shot('new-game-plus')
-    for _ in range(30):
-        if e.peek('MAIN_STATE', 'i') == 0:
+        e.wait(pause)
+    r.shot('new-game-plus')
+    start = (r.screen(), e.peek('MAIN_STATE', 'b'))
+    for _ in range(40):
+        if (r.screen(), e.peek('MAIN_STATE', 'b')) != start:
             break
-        e.wait(1)
+        e.press('CONFIRM', 8)
+        e.wait(2)
     e.wait(5)
     r.shot('new-game-plus-start')
     ram = e.ram()
-    r.check('New Game+ started', e.peek('MAIN_STATE', 'i', ram) == 0, e.peek('MAIN_STATE', 'i', ram))
+    r.check('New Game+ started', e.peek('MAIN_STATE', 'b', ram) == 0, e.peek('MAIN_STATE', 'b', ram))
     r.check('New Game+: the game beaten clear, the portal 0, Koromon not recruited',
             (r.trigger(50), r.pstat(PORTAL), r.trigger(KOROMON)) == (0, 0, 0), (r.trigger(50), r.pstat(PORTAL), r.trigger(KOROMON)))
     r.check('New Game+: the clocks start again', r.pstat(DAYS) < 20 and r.pstat(MACHINE) < 20, (r.pstat(DAYS), r.pstat(MACHINE)))
@@ -462,10 +462,31 @@ def ending(r, card):
                 if r.e.peek(f'NPC_ENTITIES+{k * 104 + 0x4c}', 'h', ram) > 1:
                     r.e.poke(f'NPC_ENTITIES+{k * 104 + 0x4c}', struct.pack('<h', 1))
             fights += 1
-        return r.e.peek('CURRENT_SCREEN', 'h', ram) != 225 and r.free(ram) and r.trigger(50) == 1
+        # the ceremony in File City (its farewell) saves the game, then the credits (MAIN_STATE 3) end on the title
+        return fights > 0 and r.e.peek('MAIN_STATE', 'b', ram) == 3
     done = r.drive('ending', step, seconds=1500)
+    r.check('the final fight and the ceremony played into the credits', done and fights > 0, (r.screen(), fights))
+    e.wait(20)
+    r.shot('the-credits')
+    with open(e.card_out(), 'rb') as a, open(card, 'rb') as b:
+        r.check('the ending saved the game', a.read() != b.read())
+    shutil.copy(e.card_out(), r.out / 'after-the-ending.mcd')
+    # the credits end on the title, where Continue loads the save the ending made: the same from a fresh start
+    e.stop()
+    e.start(str(r.out / 'after-the-ending.mcd'))
+    err = e.continue_game()
+    if err == 'no control after Continue':
+        # the clear save (MAIN_STATE 2) plays its movie first (main.c, playMovie(2)): START skips it
+        for _ in range(90):
+            if r.screen() != 0 and r.free():
+                err = 0
+                break
+            e.press('START' if r.screen() == 0 else 'CONFIRM', 8); e.wait(2)
     r.shot('after-the-ending')
-    r.check('the final fight and the ending played to the field', done and fights > 0, (r.screen(), fights))
+    r.check('Continue after the credits: the game beaten, in the field', err == 0 and r.trigger(50) == 1 and r.free(),
+            (err, r.screen(), r.trigger(50)))
+    e.poke('MOD_OPT_NEW_DIGIMON', struct.pack('<i', 1))
+    e.gs('set', 'gametime_running=0')
     r.check('the ending opens no station, Analogman a day away', (r.pstat(PORTAL), r.pstat(DAYS), r.trigger(KOROMON)) == (0, 19, 0),
             (r.pstat(PORTAL), r.pstat(DAYS), r.trigger(KOROMON)))
     r.check('Machinedramon ready after the ending', r.pstat(MACHINE) >= 20, r.pstat(MACHINE))
