@@ -62,6 +62,8 @@ maphead {
         goto look0;
         goto look1;
         goto look2;
+        goto choose0;
+        goto choose1;
         l1:
         show_textbox(text("m1238.u0"));
         l2:
@@ -186,6 +188,11 @@ maphead {
         show_textbox(text("name.look.answers"));
         look2:
         show_textbox(text("name.look.how"));
+        choose0:
+        // Before the first question: a partner already in mind skips the quiz for a list of its results.
+        show_textbox(text("name.quiz.choose.ask"));
+        choose1:
+        show_textbox(text("name.quiz.choose.answers"));
         end_section();
     }
 }

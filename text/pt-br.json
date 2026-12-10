@@ -174,5 +174,7 @@
  ],
  "name.look.ask": ["{color 7}Jijimon {color 1}", "Antes do seu nome, me diga:", "você é menino ou menina?"],
  "name.look.answers": ["{color 6}{player}{color 1}", "Menino", "Menina"],
- "name.look.how": ["{color 7}Jijimon {color 1}", "E como você é?"]
+ "name.look.how": ["{color 7}Jijimon {color 1}", "E como você é?"],
+ "name.quiz.choose.ask": ["{color 7}Jijimon {color 1}", "Antes das perguntas: você já", "tem um parceiro em mente?"],
+ "name.quiz.choose.answers": ["{color 6}{player}{color 1}", "Tenho", "Não, pode perguntar"]
 }

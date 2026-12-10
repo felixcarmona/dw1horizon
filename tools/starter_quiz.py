@@ -40,7 +40,8 @@ def check_reveal_text():
              if (s := json.loads(p.read_text()))['id'] in starters}
     for lang in CODES:
         bank = json.loads((ROOT / 'text' / (lang + '.json')).read_text())
-        for key in ('name.quiz.result', 'name.ask_partner', 'name.ask_partner_choice', 'name.confirm_partner'):
+        for key in ('name.quiz.result', 'name.ask_partner', 'name.ask_partner_choice', 'name.confirm_partner',
+                    'name.quiz.choose.ask', 'name.quiz.choose.answers'):
             rows = bank[key]
             text = ' '.join(rows)
             # Only speaker colours and the player's own name may be interpolated.
@@ -129,6 +130,13 @@ def result(data, answers, new_digimon=True):
     return data['quiz']['cells' if new_digimon else 'vanillaCells'][cell]
 
 
+def choices(data, new_digimon=True):
+    """Match lookPageStarterList: the starter-list indices Jijimon's list offers to a player with a partner in mind,
+    every result the grid in use can give (each once, in starter-list order) and nothing else."""
+    cells = set(data['quiz']['cells' if new_digimon else 'vanillaCells'])
+    return [i for i in range(len(data['starters'])) if i in cells]
+
+
 def opening_technique(para, powers, learn=None):
     """Match modInitializeStarterTechniques (patch 0332) for a starter without an authored row: what evolving into it
     teaches (EVL_applyEvolution), the weakest technique of its main element in the learn.moveBase/window slots (the
@@ -168,6 +176,11 @@ def check(data):
         print(f'{name}: 2187 paths; {len(seen)}/{total} starters reached; '
               f'min {min(seen.values())}/2187 ({100*min(seen.values())/2187:.4f}%); '
               f'max {max(seen.values())}/2187 ({100*max(seen.values())/2187:.4f}%)')
+    for name, option, seen in (('new digimon on', True, counts), ('new digimon off', False, vanilla)):
+        offered = {data['starters'][i] for i in choices(data, option)}
+        if offered != set(seen) or offered & set(RECOLOURS) | offered & set(EVOLUTION_ONLY):
+            raise ValueError(f'{name}: the partner list must offer exactly the quiz results')
+        print(f'{name}: the partner list offers {len(offered)} species')
     return counts
 
 

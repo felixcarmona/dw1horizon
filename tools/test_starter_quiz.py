@@ -44,6 +44,19 @@ class QuizTest(unittest.TestCase):
     def test_distribution(self):
         self.assertEqual(sum(Q.check(Q.load()).values()), 2187)
 
+    def test_partner_list_offers_exactly_the_quiz_results(self):
+        data = Q.load()
+        for option, count in ((True, 37), (False, 9)):
+            with self.subTest(new_digimon=option):
+                offered = Q.choices(data, option)
+                reached = {Q.result(data, path, option) for path in itertools.product(range(3), repeat=7)}
+                self.assertEqual(len(offered), count)
+                self.assertEqual(set(offered), reached)
+                self.assertEqual(offered, sorted(offered))
+                self.assertFalse({data['starters'][i] for i in offered} & (set(Q.RECOLOURS) | set(Q.EVOLUTION_ONLY)))
+        self.assertNotIn(data['starters'].index(32), Q.choices(data))  # Kunemon: NEW DIGIMON off only
+        self.assertIn(data['starters'].index(32), Q.choices(data, False))
+
     def test_changed_cells_and_original_fallback(self):
         data = Q.load()
         self.assertEqual([data['starters'][data['quiz']['cells'][i]] for i in (33, 34, 35, 26, 24)],
@@ -162,10 +175,11 @@ class QuizTest(unittest.TestCase):
         self.assertEqual(len(old), 35)
         old[30] = 'name.confirm_partner'  # same entry, without echoing the hidden default
         self.assertEqual(new[:35], old)
-        self.assertEqual(len(new), 61)
+        self.assertEqual(len(new), 63)
         self.assertEqual(new[35], 'name.quiz.intro')
         self.assertEqual(new[57], 'name.quiz.result')
-        self.assertEqual(new[58:], ['name.look.ask', 'name.look.answers', 'name.look.how'])  # boy or girl, the Look page
+        self.assertEqual(new[58:61], ['name.look.ask', 'name.look.answers', 'name.look.how'])  # boy or girl, the Look page
+        self.assertEqual(new[61:], ['name.quiz.choose.ask', 'name.quiz.choose.answers'])  # a partner in mind: 0x3d, 0x3e
 
     def test_actual_build_profile_includes_quiz_table(self):
         # The full driver uses --exe mods, not species. Compile a small real
@@ -186,7 +200,7 @@ class QuizTest(unittest.TestCase):
             shutil.copy(Q.ROOT / 'story/base/names.dws', base)
             # (the story's MAPHEAD no longer fits the disc's own 25000-byte buffer, 27466 bytes: every shipped build compiles it
             # with --exe mods, derive/steps/story.py, whose buffer is 0x6800; the original profile still checks the legacy table)
-            for exe, capacity, expected in [('original', 32768, 35), ('mods', 32768, 61)]:
+            for exe, capacity, expected in [('original', 32768, 35), ('mods', 32768, 63)]:
                 with self.subTest(exe=exe), patch.object(backend, 'MAPHEAD_MAX_GIVEN', capacity), \
                      patch.object(backend, 'FONT_NAME_GIVEN', 'b'), \
                      patch.object(backend, 'FONT_GLYPHS_GIVEN', len(backend.EXTRA_ORDER)):
@@ -220,14 +234,14 @@ class QuizTest(unittest.TestCase):
             bank = json.loads((Q.ROOT / 'text' / (lang + '.json')).read_text())
             lines = {k: v for k, v in bank.items()
                      if k.startswith('name.quiz.') or k == 'name.confirm_partner'}
-            self.assertEqual(len(lines), 24, lang)
+            self.assertEqual(len(lines), 26, lang)
             for fontname in ('b', 'original'):
                 font = dict(name=fontname, extra=True)
                 for key, rows in lines.items():
                     with self.subTest(lang=lang, font=fontname, key=key):
                         self.assertTrue(layout.fits(rows[0], font))
                         if key.endswith('.answers'):
-                            self.assertEqual(len(rows), 4)
+                            self.assertEqual(len(rows), 3 if key == 'name.quiz.choose.answers' else 4)  # yes or no
                             for i, row in enumerate(rows[1:]):
                                 self.assertTrue(layout.fits(row, font, last_row=i == 2), row)
                         else:

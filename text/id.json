@@ -190,5 +190,7 @@
  "name.look.how": [
   "{color 7}Jijimon {color 1}",
   "Lalu, kamu tampak seperti apa?"
- ]
+ ],
+ "name.quiz.choose.ask": ["{color 7}Jijimon {color 1}", "Sebelum pertanyaanku: apa", "kamu sudah punya partner?"],
+ "name.quiz.choose.answers": ["{color 6}{player}{color 1}", "Sudah", "Belum, tanya saja"]
 }
