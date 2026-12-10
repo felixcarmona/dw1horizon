@@ -1,0 +1,29 @@
+From 7aef83c226c5c3bb2083e6601cc24ee3c5ac890f Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Wed, 9 Dec 2026 20:20:52 +0000
+Subject: [PATCH] Add a script routine that tells whether NEW DIGIMON is on
+
+---
+ src/main/partner.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/src/main/partner.c b/src/main/partner.c
+index 9e0acc3e..e4b9dca7 100644
+--- a/src/main/partner.c
++++ b/src/main/partner.c
+@@ -1397,6 +1397,12 @@ uint8_t routine;
+ 		writePStat(PSTAT_254, i);
+ 		SOME_SCRIPT_SYNC_BIT = 1; /* as routine 16: no scene follows */
+ 		break;
++	case 19:
++		/* MOD (new digimon check): p254 = 1 with the NEW DIGIMON option on, 0 with it off (a scene of imported
++		   Digimon asks before it starts). */
++		writePStat(PSTAT_254, MOD_OPT_NEW_DIGIMON != 0);
++		SOME_SCRIPT_SYNC_BIT = 1; /* as routine 16: no scene follows */
++		break;
+ 	default:
+ 		break;
+ 	}
+-- 
+2.55.0
+
