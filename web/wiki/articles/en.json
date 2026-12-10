@@ -179,7 +179,7 @@
       "A partner is born with 408 hours of life. Low happiness shortens it, and reaching Ultimate adds 96 hours and Mega 120; some foods add more. The red warning in the evolution popup tells you when life will end before an evolution. A partner also has three lives in battle: a defeat costs one and sends you back to Jijimon’s house.",
       "The save machine in Jijimon’s house has a Rebirth entry for a partner that is Champion or higher. It asks twice, costs nothing and lets the partner go as a natural death would, so you choose the next egg. The new partner keeps the learned techniques, your items, bits and name, and inherits a share of the stats that grows with your tamer level. If happiness was 20 or more it starts with happiness and discipline at 80; otherwise at 50.",
       "After a natural death or a Rebirth you choose the egg; Square picks one at random. There are four eggs with NEW DIGIMON off and eight with it on: the new ones hatch Pabumon, Pichimon, YukimiBotamon and Nyokimon. A partner that dies in battle or of sickness with no lives left gets a random egg.",
-      "When a partner loses a life and still has one left, it may evolve in Jijimon’s house. Agumon, Betamon, Gabumon, Elecmon, Patamon, Kunemon, Biyomon and Palmon become Bakemon 30% of the time; MetalGreymon and Megadramon become SkullGreymon and Kokatorimon becomes Phoenixmon at 30%; Angemon with discipline under 50 becomes Devimon at 50%. With the stats of the new form already met, 30% each: Greymon into SkullGreymon, Meramon into SkullMeramon, Mammothmon into SkullMammothmon and Garudamon into Phoenixmon. The new species need NEW DIGIMON on."
+      "When a partner loses a life and still has one left, it may evolve in Jijimon’s house. Agumon, Betamon, Gabumon, Elecmon, Patamon, Kunemon, Biyomon and Palmon become Bakemon 30% of the time; VirusGreymon and Megadramon become SkullGreymon and Kokatorimon becomes Phoenixmon at 30%; Angemon with discipline under 50 becomes Devimon at 50%. With the stats of the new form already met, 30% each: Greymon into SkullGreymon, Meramon into SkullMeramon, Mammothmon into SkullMammothmon and Garudamon into Phoenixmon. The new species need NEW DIGIMON on."
     ]
   },
   "hidden-mechanics": {
@@ -356,7 +356,7 @@
       2
     ],
     "paragraphs": [
-      "The album holds the original cards with their original art and, with NEW CARDS on, 240 new ones, numbers 66 to 305. It scrolls and counts what you have out of 305, or out of 65 with the option off, which hides the new cards everywhere and keeps their counts. You can hold up to nine copies of a card.",
+      "The album holds the original cards with their original art and, with NEW CARDS on, 240 new ones, numbers 66 to 305. It scrolls and counts what you have out of 305, or out of 65 with the option off, which hides the new cards everywhere and keeps their counts. You can hold up to 99 copies of a card.",
       "Card shops sell a pack of three cards for 500 bits, and the card machine in the item shop gives one card for 100. A daily counter offers six cards a day, priced by rarity from 50 to 5000 bits, and buys yours at half price. ShogunGekomon trades spare cards for merit points, from 1 to 100 a card by rarity, and merit for items with an amount box: a Sup. Recovery costs 60, a Sup. Restore 250 and a stat chip 800. The card trades of the original characters remain.",
       "Two cards are special. Card 0 is given on your first visit to the card shop of Gear Savanna, and card 65 comes with the ending."
     ]
