@@ -1,14 +1,15 @@
-From 97648b59c26ab7ed36951509c3b6f7c0c36a1388 Mon Sep 17 00:00:00 2001
+From 991b74b7ce79bc00c212166fe89bbc5f18ae3a62 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Thu, 10 Dec 2026 09:24:10 +0000
 Subject: [PATCH] New game: a partner in mind is picked from a list of what
  Jijimon's questions can give
 
 ---
- config/us/overlay.ld   |   6 +-
- mk/text.mk             |   3 +
- src/shop/script_menu.c | 266 ++++++++++++++++++++++++++++++++++++++++-
- 3 files changed, 273 insertions(+), 2 deletions(-)
+ config/us/overlay.ld      |   6 +-
+ mk/text.mk                |   1 +
+ src/main/mod_lab_menu.inc |   7 +-
+ src/shop/script_menu.c    | 262 +++++++++++++++++++++++++++++++++++++-
+ 4 files changed, 272 insertions(+), 4 deletions(-)
 
 diff --git a/config/us/overlay.ld b/config/us/overlay.ld
 index e6f3a934..b29add5a 100644
@@ -40,31 +41,48 @@ index e6f3a934..b29add5a 100644
  	}
  
 diff --git a/mk/text.mk b/mk/text.mk
-index 77524c9b..5a66dbf5 100644
+index 77524c9b..bc9a3445 100644
 --- a/mk/text.mk
 +++ b/mk/text.mk
-@@ -12,3 +12,6 @@ $(GEN_DIR)/text/%.h: text/%.yaml tools/gen_text.py $(wildcard text-bank.json tex
+@@ -12,3 +12,4 @@ $(GEN_DIR)/text/%.h: text/%.yaml tools/gen_text.py $(wildcard text-bank.json tex
  
  $(TEXT_SRC:%=$(BUILD_DIR)/src/%.c.o): $(BUILD_DIR)/src/%.c.o: \
  	$(GEN_DIR)/text/%.h
 +
-+# MOD (partner in mind): the new game's partner page (src/shop/script_menu.c) draws the Look page's hint words
-+$(BUILD_DIR)/src/shop/script_menu.c.o: $(GEN_DIR)/text/main/mod_lab.h
+diff --git a/src/main/mod_lab_menu.inc b/src/main/mod_lab_menu.inc
+index e0274af6..5f057064 100644
+--- a/src/main/mod_lab_menu.inc
++++ b/src/main/mod_lab_menu.inc
+@@ -75,10 +75,13 @@ char *const LAB_HAIR_TEXT[] = {
+     LAB_STR_HAIR_BURGUNDY, LAB_STR_HAIR_PINK, LAB_STR_HAIR_LAVENDER, LAB_STR_HAIR_PURPLE,
+     LAB_STR_HAIR_NAVY, LAB_STR_HAIR_BLUE, LAB_STR_HAIR_TURQUOISE, LAB_STR_HAIR_GREEN, LAB_STR_HAIR_LIME,
+     LAB_STR_HAIR_GREY, LAB_STR_HAIR_SILVER, LAB_STR_HAIR_WHITE };
+-/* The Player view's Look page (game_menu.c): its two row names, its two hints, what its three buttons do and the two buttons */
++/* The Player view's Look page (game_menu.c): its two row names, its two hints, what its three buttons do and the two buttons;
++ * then the new game's partner list's two words (script_menu.c starterPageOpen: SHOP is one file for every language, so its
++ * words come from here; the lab hint below uses the same literals) */
+ char *const LOOK_PAGE_TEXT[] = { LAB_STR_HAIRSTYLE, LAB_STR_HAIR_COLOUR, LAB_STR_SIMPLE_ADJUST, LAB_STR_LOOK_TURN,
+                                  LAB_STR_LOOK_OPEN, LAB_STR_LOOK_SAVE, LAB_STR_LOOK_EXIT,
+-                                 LAB_STR_KEY_CONFIRM, LAB_STR_KEY_CANCEL, LAB_STR_LOOK_FACE };
++                                 LAB_STR_KEY_CONFIRM, LAB_STR_KEY_CANCEL, LAB_STR_LOOK_FACE,
++                                 LAB_STR_CHOOSE, LAB_STR_BACK };
+ 
+ static char *appendStr(char *dst, const char *src)
+ {
 diff --git a/src/shop/script_menu.c b/src/shop/script_menu.c
-index 44d921f2..3c039d45 100644
+index 44d921f2..cf7cfeca 100644
 --- a/src/shop/script_menu.c
 +++ b/src/shop/script_menu.c
-@@ -22,6 +22,9 @@
+@@ -22,6 +22,8 @@
  #include <dw/version.h>
  #include <dw/sjis.h>
  #include <text/shop/script_menu.h>
-+#include <text/main/mod_lab.h> /* MOD (partner in mind): the page's hint */
 +#include <dw/ids.h>
 +#include <dw/species.h>
  
  typedef struct {
  	uint8_t data[8];
-@@ -1311,6 +1314,221 @@ void initializeNamingBuffer(uint8_t flags)
+@@ -1311,6 +1313,218 @@ void initializeNamingBuffer(uint8_t flags)
  
  int32_t lookPageQuiz(void);
  
@@ -128,12 +146,9 @@ index 44d921f2..3c039d45 100644
 +	int16_t hintW;
 +} starterPageState;
 +
-+/* in this overlay's rodata (overlay.ld): short strings would be small data, in the main executable */
-+#define STARTER_PAGE_TEXT __attribute__((section(".rodata.starterPageText")))
-+static const char starterPageKeyConfirm[] STARTER_PAGE_TEXT = LAB_STR_KEY_CONFIRM;
-+static const char starterPageKeyCancel[] STARTER_PAGE_TEXT = LAB_STR_KEY_CANCEL;
-+static const char starterPageChoose[] STARTER_PAGE_TEXT = LAB_STR_CHOOSE;
-+static const char starterPageBack[] STARTER_PAGE_TEXT = LAB_STR_BACK;
++/* The hint's buttons (7, 8) and words (10, 11) in the menu overlay, loaded for the new game as for the Look page: this
++ * overlay is the same bytes in every language, so it holds no words (mod_lab_menu.inc) */
++extern char *const LOOK_PAGE_TEXT[];
 +
 +/* The starter-list indices the questions can give, each once, in the list's order */
 +int32_t starterPageList(uint8_t *list)
@@ -214,8 +229,8 @@ index 44d921f2..3c039d45 100644
 +	starterPageState.wait = 0;
 +	setRECT(&rect, 0, STARTER_PAGE_TEXT_V, 256, STARTER_PAGE_HINT_V + 12 - STARTER_PAGE_TEXT_V);
 +	clearTextSubArea(&rect);
-+	x = starterPageKey(starterPageKeyConfirm, starterPageChoose, 0, MOD_OPT_BUTTONS ? 10 : 6);
-+	x = starterPageKey(starterPageKeyCancel, starterPageBack, x, MOD_OPT_BUTTONS ? 6 : 5);
++	x = starterPageKey(LOOK_PAGE_TEXT[7], LOOK_PAGE_TEXT[10], 0, MOD_OPT_BUTTONS ? 10 : 6);
++	x = starterPageKey(LOOK_PAGE_TEXT[8], LOOK_PAGE_TEXT[11], x, MOD_OPT_BUTTONS ? 6 : 5);
 +	starterPageState.hintW = x - 12;
 +	ENTITY_TABLE[2]->isOnScreen = 0;
 +	addObject(STARTER_PAGE_OBJECT, 0, NULL, (RenderFunction)starterPageRender);
@@ -286,7 +301,7 @@ index 44d921f2..3c039d45 100644
  int32_t newGameStateMachine(void)
  {
  	static uint8_t answers[7];
-@@ -1342,7 +1560,53 @@ int32_t newGameStateMachine(void)
+@@ -1342,7 +1556,53 @@ int32_t newGameStateMachine(void)
  #endif
  	case 2:
  		question = 0;
