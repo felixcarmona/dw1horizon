@@ -92,6 +92,8 @@ def main():
         keyboard_done = set()
         backed = not args.back
         picked = None
+        result_p254 = None
+        row_at = {}
         while time.monotonic() - started < 900:
             ram = e.ram()
             state = peek('SCRIPT_STATE_2', 'H', ram)
@@ -104,6 +106,7 @@ def main():
                 row = dict(seconds=round(time.monotonic()-started, 2), state=state,
                            next=next_state, mode=mode, flags=flags, screen=screen)
                 trace.append(row)
+                row_at[id(row)] = time.monotonic()
                 print(row, flush=True)
                 last = now
             if state == 1 and next_state == 2 and 'options-set' not in shots:  # the options, once Jijimon talks
@@ -158,12 +161,14 @@ def main():
             # The seven selection entries share next state 0x26.
             if 'result' not in shots and state == 1 and mode == 2 and next_state == 0x26:
                 # Each occurrence is separated by a numbered heading and question.
-                if not trace[-1].get('answer'):
+                if 'answer' not in trace[-1]:
                     questions.append(0)
                     trace[-1]['answer'] = 0
             # The quiz's result line leads to the tamer's looks (0x30) since the boy/girl choice; before it, to 0x12.
             if state == 1 and next_state in (0x12, 0x30) and mode == 1 and 'result' not in shots:
                 shot('result')
+                ram = e.ram()  # the result line: p254 holds the answers' (or the pick's) starter; later scenes reuse it
+                result_p254 = ram[peek('SCRIPT_STATE_PTR', 'I', ram) - 0x80000000 + 345 + 254]
             if state == 1 and next_state == 0x20 and mode == 1 and 'naming-question' not in shots:
                 shot('naming-question')
                 e.run('save', str(out / 'before-naming.state'))
@@ -205,6 +210,9 @@ def main():
                         break
                     e.wait(0.5)
                     continue
+                if state == 1 and mode == 0 and next_state in (0x13, 0x1a) and time.monotonic() - row_at[id(trace[-1])] < 4:
+                    e.wait(0.2)  # a keyboard opening: a press before its box reports would type a letter
+                    continue
                 e.press('CONFIRM', 4)
             e.wait(0.35)
         else:
@@ -212,7 +220,7 @@ def main():
         assert len(questions) == (0 if args.pick is not None else 7), questions
         assert ('partner-question' in shots) == (not args.ngplus), shots
         ram = e.ram()
-        p254 = ram[peek('SCRIPT_STATE_PTR', 'I', ram) - 0x80000000 + 345 + 254]
+        p254 = result_p254
         partner = struct.unpack_from('<i', ram, peek('ENTITY_TABLE+4', 'I', ram) - 0x80000000)[0]  # Entity.type
         starters = e.A('MOD_NEWGAME') - 0x80000000 + 80
         if picked is not None:
