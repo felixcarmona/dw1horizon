@@ -56,6 +56,8 @@ jobs:
             xvfb libgl1-mesa-dri > /dev/null
       - name: Build
         run: python3 tools/player/build.py --out "Horizon Play" --work "$RUNNER_TEMP/player"
+      - name: Memory card import (formats)
+        run: python3 tools/player/test_card_import.py
       - name: Smoke test (OpenBIOS, no disc, software OpenGL)
         run: |
           cd "Horizon Play"

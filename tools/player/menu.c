@@ -94,6 +94,8 @@ static void lang_cards_init(void) {
   for (int i = 0; i < LANG_COUNT; i++) lang_cards[i + 1] = (Card){T_LN_EN + i, -1, A_LANGX + i, -1};
 }
 static bool file_ok;
+static bool file_card;   /* the message is the memory card import's */
+static void file_done(void);
 static char file_title[48], file_line[3][96];
 static Uint32 file_at;
 static int file_from = A_SHOT;   /* the card it came from */
@@ -340,7 +342,7 @@ void menu_back(void) {
   case S_QSACT: go(S_QS); break;
   case S_QSASK: go(S_QSACT); break;
   case S_QSMSG: qs_msg_at = 0; break;   /* menu_frame goes on from here */
-  case S_FILEMSG: go_focus(S_SETTINGS, file_from); break;
+  case S_FILEMSG: file_done(); break;
   }
 }
 
@@ -356,8 +358,21 @@ void menu_file_result(bool ok, const char *title, const char *l1, const char *l2
     for (const char *c = src[i]; c && *c && k + 1 < n; c++) d[k++] = *c;
     d[k] = 0;
   }
-  file_ok = ok; file_at = SDL_GetTicks();
+  file_ok = ok; file_card = false; file_at = SDL_GetTicks();
   go(S_FILEMSG);
+}
+
+void menu_card_result(bool ok, const char *title, const char *l1, const char *l2) {
+  menu_file_result(ok, title, l1, l2, "");
+  file_card = true;
+}
+
+/* leaving the message: back where it came from. After an added save the menu closes and the game starts again */
+static void file_done(void) {
+  if (!file_card) go_focus(S_SETTINGS, file_from);
+  else if (!file_ok) go(card_screen);
+  else if (card_screen == S_RESTORE) after_restore();
+  else close_menu();
 }
 
 void menu_qs_result(int qr) {
@@ -716,9 +731,9 @@ int menu_frame(uint16_t bits) {
   if (screen == S_WAIT) return MENU_NONE;
   if (screen == S_FILEMSG) {   /* waits for a press or a tap (the player reads where the file is) */
     Uint32 t = SDL_GetTicks() - file_at;
-    if (fire_back) { fire_back = false; if (t > 300) go_focus(S_SETTINGS, file_from); }
-    if (fire) { fire = false; if (t > 300) go_focus(S_SETTINGS, file_from); }
-    if (edge && t > 300) go_focus(S_SETTINGS, file_from);
+    if (fire_back) { fire_back = false; if (t > 300) file_done(); }
+    if (fire) { fire = false; if (t > 300) file_done(); }
+    if (edge && t > 300) file_done();
     return MENU_NONE;
   }
   if (screen == S_QSMSG) {   /* a good outcome shows a moment; a bad one waits for a press or a tap */
