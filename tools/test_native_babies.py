@@ -23,13 +23,13 @@ BABY_IDS = list(range(470, 478))
 CALM_CLIPS = {
     470: (0, 2, 3, 4),      # Pabumon's idle, walk, tired walk and run (field_animations/pabumon_calm.py)
     471: (0, 2, 3, 4),      # Pichimon's four field clips (field_animations/pichimon_hop.py)
-    472: (0, 2, 3, 4),      # Yukimibotamon's idle, walk, tired walk and run (field_animations/yukimibotamon_calm.py)
     473: (0, 2, 3, 4),      # Nyokimon's idle, walk, tired walk and run (field_animations/nyokimon_calm.py)
     474: (0, 2, 3, 4),      # Motimon's idle, walk, tired walk and run (field_animations/baby_calm.py)
     475: (0, 2, 3, 4),      # Bukamon's idle, walk, tired walk and run (field_animations/baby_calm.py)
     476: (0, 2, 3, 4, 33, 35, 36),      # Nyaromon's idle, walk, tired walk and run, and their aliases (field_animations/nyaromon_calm.py)
     477: (0, 2, 3, 4, 27, 33, 35, 36),  # attached neck, open petals and field cadence (yokomon_*.py)
 }
+RECENTRED = (472,)      # every clip is the donor's; the field-origin pass only moves travel between root and body
 
 
 def adds(delta):
@@ -110,10 +110,31 @@ class Replay(unittest.TestCase):
             record = self.records[sid]
             donor = (ROOT / 'extracted/CHDAT' / record['donor_model']).read_bytes()
             with self.subTest(baby=record['name']):
-                if sid in CALM_CLIPS:
-                    continue                                 # its four field clips are ours: see the next test
+                if sid in CALM_CLIPS or sid in RECENTRED:
+                    continue                                 # see the next tests
                 self.assertEqual(model[struct.unpack_from('<I', model, 4)[0]:],
                                  donor[struct.unpack_from('<I', donor, 4)[0]:])
+
+    def test_recentred_babies_play_every_donor_clip(self):
+        import animsheet
+        for sid in RECENTRED:
+            record = self.records[sid]
+            nb = record['bones']
+            donor = mmd.MMD.load(str(ROOT / 'extracted/CHDAT' / record['donor_model']), record['donor'])
+            mine = mmd.MMD.parse(self.built[sid][0], nb)
+            self.assertEqual([a is None for a in mine.anims.table], [a is None for a in donor.anims.table])
+            for slot, index in enumerate(donor.anims.table):
+                if index is None:
+                    continue
+                (f, _, e), (g, _, h) = [animsheet.slot_frames(m, nb, slot) for m in (mine, donor)]
+                f, g = np.asarray(f), np.asarray(g)
+                with self.subTest(slot=slot):
+                    self.assertEqual(e, h)
+                    np.testing.assert_array_equal(f[:, :, :6], g[:, :, :6])
+                    np.testing.assert_array_equal(f[:, 1:, 7], g[:, 1:, 7])
+                    for axis in (6, 8):
+                        a, b = f[:, 0, axis] + f[:, 1, axis], g[:, 0, axis] + g[:, 1, axis]
+                        np.testing.assert_allclose(a - a[0], b - b[0], atol=1e-9)
 
     def test_pabumon_keeps_donor_programs_outside_the_field_and_its_aliases(self):
         record = self.records[470]
@@ -193,7 +214,7 @@ class Replay(unittest.TestCase):
                 parsed = mmd.MMD.parse(model, record['bones'])
                 self.assertLessEqual(record['bones'], 34)
                 donor = mmd.MMD.load(str(ROOT / 'extracted/CHDAT' / record['donor_model']), record['donor'])
-                if sid not in CALM_CLIPS:
+                if sid not in CALM_CLIPS and sid not in RECENTRED:
                     self.assertEqual(parsed.anims.table, donor.anims.table)   # the donor baby's slots, Bubble at 0x2E
                 self.assertIsNotNone(parsed.anims.table[0x2E])
                 motionstorage.require(model, record['bones'])
