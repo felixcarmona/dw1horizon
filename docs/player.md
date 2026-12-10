@@ -119,8 +119,16 @@ or the pad's arrows with Cross, Circle or START choose, Triangle (or Escape) goe
     button set, or ten seconds with no key) no button stays lit; an arrow lights one again.
 - 💾 the memory card: export or import. On Android both open the system's file picker. On a computer, export opens
   the saves folder (the card is `duckstation_shared_card_1.mcd`) and import waits for a card file dropped on the
-  window. An import takes any raw 128 KB PlayStation card (`.mcd`, `.mcr`, `.srm`...); the card in use is copied first
-  to `duckstation_shared_card_1.backup-DATE.mcd` in the saves folder, then the game starts again to read the new one.
+  window. The card in use is copied first to `duckstation_shared_card_1.backup-DATE.mcd` in the saves folder, then the
+  game starts again to read the new one. An import takes, whatever the file's name (`card_import.c`,
+  `test_card_import.py`):
+  - a whole 128 KB card, raw (`.mcd`, `.mcr`, `.srm`...), DexDrive (`.gme`), VGS (`.vgs`, `.mem`) or PSP (`.vmp`): it
+    replaces the card;
+  - one save, `.mcs`, `.psv` (PlayStation 3) or `.psx` (Action Replay): it is added to the card and the other saves
+    stay (a save of the same name is replaced);
+  - a `.zip` with any of those.
+
+  Anything else is refused with a message that says why (a save state is not a memory card: save inside the game).
 - ⚙ settings. **Resolution**: the 3D's internal resolution, 1X (the console's own, 240 lines) to 4X (8X on a
   computer). It changes at once and goes to `settings.txt` in the saves folder (`scale N`); with no choice the program
   takes the screen's height / 240 (2X-3X on Android, 2X-8X on a computer: 4X is too much for some handheld GPUs while

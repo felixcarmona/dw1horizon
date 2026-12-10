@@ -31,6 +31,7 @@ A disc species (ids 0..179), a record original or an NPC twin that reads a disc 
 species step bakes it into its own model file. Its record height and radius are not patched from the row: set them
 in its `content/species` file (and give a twin or a species that also stands in the world as an NPC an
 `_npc_size_review` line, which `tools/npc_originals.py` checks).
+A twin recoloured like its partner (`texture.lighten`) needs a `_npc_color_review` line the same way.
 
 The engine draws some species bigger or smaller by number (`content/tables/species-rules.json` `modelScale`:
 Meteormon, 113, at 150 %). `target` is the height seen in the game, with that scale: do not put it into `factor`

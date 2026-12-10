@@ -19,7 +19,7 @@ from tools.dev.saves.releases import Emu, read_card, card_ok
 from tools.dev.playtest.birdramon_recruitment import field_card
 from tools.dev import memory_card as mcd
 from tools.langpatch import elf_symbols
-ROW_FONT,ROW_LANG=11,12   # the OPTIONS rows (MOD_OPT_ROW_FONT, MOD_OPT_ROW_LANG in main_menu.c)
+ROW_COLORS,ROW_FONT,ROW_LANG=10,12,13   # the OPTIONS rows (MOD_OPT_ROW_COLORS, MOD_OPT_ROW_FONT, MOD_OPT_ROW_LANG in main_menu.c)
 CODES=('en','es','pt-br','fr','de','it','ja','ca')
 WITH_CHINESE=CODES+('zh-hans','id','zh-hant')   # the picker's order (MOD_LANG): Indonesian sits between the two Chinese
 
@@ -71,11 +71,14 @@ def main():
         assert not card_ok(str(saved))
         decoded,_,records=read_card(str(saved))
         assert records[9][10]==2
+        assert records[9][6]&0x08,'DAMAGE COLORS OFF is saved inverted in option byte 6 bit 0x08'
         e.start(str(saved));e.to_title()
         assert e.peek('MOD_OPT_DIFFICULTY','i')==2
+        assert e.peek('MOD_OPT_DAMAGE_COLORS','i')==0,'the title header lost DAMAGE COLORS OFF'
         assert e.continue_game()==0
         assert e.peek('MOD_OPT_DIFFICULTY','i')==2
-        (a.out/'save-roundtrip.json').write_text(json.dumps(dict(savedDifficulty=2,coldTitleDifficulty=2,continuedDifficulty=2,menus=menus,validCard=True),indent=2)+'\n')
+        assert e.peek('MOD_OPT_DAMAGE_COLORS','i')==0,'the save lost DAMAGE COLORS OFF'
+        (a.out/'save-roundtrip.json').write_text(json.dumps(dict(savedDifficulty=2,coldTitleDifficulty=2,continuedDifficulty=2,damageColorsOff=True,menus=menus,validCard=True),indent=2)+'\n')
     try:
         card=hard_card(a.card,str(a.out/'hard.mcd'));e.start(card);e.to_title()
         assert e.peek('MOD_OPT_DIFFICULTY','i')==2,'title header lost saved HARD'
@@ -108,6 +111,14 @@ def main():
         assert e.peek('MOD_OPT_WILD_EVO','i')==1
         choose(9,'CONFIRM');assert e.peek('MOD_OPT_WILD_EVO','i')==0
         choose(9,'CONFIRM');assert e.peek('MOD_OPT_WILD_EVO','i')==1
+        # DAMAGE COLORS (row 10): ON on an older save, confirm turns it OFF and ON again
+        def colors(key,want):
+            for _ in range(3):   # (the 8 MB interpreter run can drop a press: press again)
+                choose(ROW_COLORS,key)
+                if e.peek('MOD_OPT_DAMAGE_COLORS','i')==want:return
+            raise AssertionError(('DAMAGE COLORS',key,want))
+        assert e.peek('MOD_OPT_DAMAGE_COLORS','i')==1
+        colors('CONFIRM',0);colors('CONFIRM',1)
         def font(want):
             for _ in range(6):
                 current=e.peek('MOD_FONT','b')
@@ -140,6 +151,7 @@ def main():
                 if e.peek('MOD_LANG','i')==0:break
                 choose(ROW_LANG,'LEFT')
             assert e.peek('MOD_LANG','i')==0
+            colors('LEFT',0)   # saved OFF: the round trip keeps it
             e.press('CANCEL',4);e.wait(1)
             roundtrip()
 

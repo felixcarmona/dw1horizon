@@ -42,6 +42,7 @@
 #include "stream_host.h"
 #include "online_ws.h"
 #include "online_arenas.h"
+#include "card_import.h"
 #include <time.h>
 #ifdef __ANDROID__
 #include <jni.h>
@@ -868,20 +869,33 @@ static void card_save(void) { card_write(false); }
 /* ---- the menu's memory card export and import ---- */
 static bool restart_asked;   /* an imported card: the game starts again to read it */
 
-/* a card from another file: a raw 128 KB PlayStation memory card (.mcd, .mcr, .srm...). The card in use is copied
- * next to it first (duckstation_shared_card_1.backup-DATE.mcd), then the game starts again to read the new one. */
+/* a card or a save from another file (card_import.c: the formats). The card in use is copied next to it first
+ * (duckstation_shared_card_1.backup-DATE.mcd), then the game starts again to read the new one. */
 static void card_import(const char *path) {
   uint8_t *data = core.get_memory_data(RETRO_MEMORY_SAVE_RAM);
   size_t size = core.get_memory_size(RETRO_MEMORY_SAVE_RAM);
-  static uint8_t in[128 * 1024 + 1];
+  static uint8_t card[CI_CARD_BYTES];
+  if (!data || size != sizeof card_written || size != sizeof card) { menu_result(0); return; }
+  uint8_t *in = malloc(CI_FILE_MAX);
   size_t got = 0;
-  SDL_RWops *f = SDL_RWFromFile(path, "rb");
-  if (f) { got = SDL_RWread(f, in, 1, sizeof in); SDL_RWclose(f); }
-  if (!data || size != sizeof card_written || got != size || in[0] != 'M' || in[1] != 'C') {
-    SDL_Log("import: %s is not a 128 KB PlayStation memory card", path);
-    menu_result(0);
+  SDL_RWops *f = in ? SDL_RWFromFile(path, "rb") : NULL;
+  if (f) {
+    for (size_t r; got < CI_FILE_MAX && (r = SDL_RWread(f, in + got, 1, CI_FILE_MAX - got)) > 0;) got += r;
+    SDL_RWclose(f);
+  }
+  memcpy(card, data, size);
+  int kind = card_import_file(in, got, card);
+  if (kind != CI_CARD && kind != CI_SAVE) {   /* (a report from a player says what the file was) */
+    SDL_Log("import: %s refused (%d): %u bytes, starting %02x %02x %02x %02x", path, kind, (unsigned)got,
+            got > 0 ? in[0] : 0, got > 1 ? in[1] : 0, got > 2 ? in[2] : 0, got > 3 ? in[3] : 0);
+    free(in);
+    if (kind == CI_FULL) menu_card_result(false, tr(T_FAILED), tr(T_CI_FULL), "");
+    else if (kind == CI_STATE) menu_card_result(false, tr(T_FAILED), tr(T_CI_STATE), tr(T_CI_STATE2));
+    else if (kind == CI_EMPTY) menu_card_result(false, tr(T_FAILED), tr(T_CI_EMPTY), "");
+    else menu_card_result(false, tr(T_FAILED), tr(T_CI_UNKNOWN), tr(T_CI_FORMATS));
     return;
   }
+  free(in);
   char backup[1300], stamp[32];
   time_t now = time(NULL);
   strftime(stamp, sizeof stamp, "%Y%m%d-%H%M%S", localtime(&now));
@@ -890,11 +904,12 @@ static void card_import(const char *path) {
   bool ok = b && SDL_RWwrite(b, data, 1, size) == size;
   if (b) ok = SDL_RWclose(b) == 0 && ok;
   if (!ok) { SDL_Log("import: cannot write the backup %s", backup); menu_result(0); return; }
-  memcpy(data, in, size);
+  memcpy(data, card, size);
   card_save();
   SDL_Log("import: %s is the memory card now; the old one is in %s", path, backup);
   restart_asked = true;
-  menu_result(1);
+  if (kind == CI_SAVE) menu_card_result(true, tr(T_CI_ADDED), tr(T_CI_ADDED2), "");
+  else menu_result(1);
 }
 
 /* ---- where the player left off (Android) ----
@@ -1065,7 +1080,11 @@ static void card_poll(void) {
   int action = card_waiting;
   card_waiting = 0;
   if (r == 3) { menu_result(-1); return; }
-  if (r != 1) { menu_result(0); return; }
+  if (r != 1) {
+    if (action == MENU_IMPORT) menu_card_result(false, tr(T_FAILED), tr(T_CI_EMPTY), "");   /* the file could not be read */
+    else menu_result(0);
+    return;
+  }
   if (action == MENU_EXPORT) { menu_result(1); return; }
   char import_path[1300];
   snprintf(import_path, sizeof import_path, "%s/import.mcd", save_dir);

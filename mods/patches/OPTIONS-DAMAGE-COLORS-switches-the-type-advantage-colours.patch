@@ -1,0 +1,169 @@
+From da3f37b1efc15627e8c2ddff23a9b92fcb606d15 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 10 Dec 2026 07:39:05 +0000
+Subject: [PATCH] OPTIONS: DAMAGE COLORS switches the type advantage colours of
+ the damage numbers
+
+---
+ include/dw/mod_options.h |  1 +
+ src/main/entity_text.c   |  7 +++++--
+ src/main/main_menu.c     | 27 ++++++++++++++++++---------
+ src/main/mod_options.c   |  1 +
+ text/main/main_menu.yaml |  3 +++
+ 5 files changed, 28 insertions(+), 11 deletions(-)
+
+diff --git a/include/dw/mod_options.h b/include/dw/mod_options.h
+index b4df98f4..508bde6c 100644
+--- a/include/dw/mod_options.h
++++ b/include/dw/mod_options.h
+@@ -94,6 +94,7 @@ extern int32_t MOD_OPT_QUICK_BATTLE; /* QUICK BATTLE START: a field battle start
+ extern int32_t MOD_OPT_WALK_ROOKIE; /* WALK AS ROOKIE: option byte 6 bit 0x20, 1 = on (default 0) */
+ extern int32_t MOD_OPT_STRENGTH; /* DANGER ALERT: marks over wild Digimon in the field (clock.c), 1 = shown; saved inverted in option byte 6 bit 0x40 */
+ extern int32_t MOD_OPT_WILD_EVO; /* WILD EVOLVE: wild Digimon can evolve mid-battle (battle_main.c), 1 = on; saved inverted in option byte 6 bit 0x10 */
++extern int32_t MOD_OPT_DAMAGE_COLORS; /* DAMAGE COLORS: damage numbers blue/red by type advantage (entity_text.c), 1 = on; saved inverted in option byte 6 bit 0x08 */
+ /* the damage `dmg` that `attacker` deals `defender` with the difficulty (`partner`: the partner's entity) */
+ #define MOD_DIFF_DAMAGE(attacker, defender, partner, dmg)                                                              \
+ 	(MOD_OPT_DIFFICULTY != MOD_DIFF_EASY ? (dmg)                                                                       \
+diff --git a/src/main/entity_text.c b/src/main/entity_text.c
+index 68e43d7e..56058aa7 100644
+--- a/src/main/entity_text.c
++++ b/src/main/entity_text.c
+@@ -4,6 +4,7 @@
+ #include <dw/entity.h>
+ #include <dw/garbage.h>
+ #include <dw/mod_fps.h>
++#include <dw/mod_options.h> /* MOD (type advantage): DAMAGE COLORS */
+ #include <dw/params.h>
+ #include <dw/types.h>
+ #include <dw/world_object.h>
+@@ -282,8 +283,10 @@ void renderEntityText(instanceId)
+ 		/* MOD (smooth motion): the number moves between its last two ticks' places */
+ 		y = modTickLerp(entry->y - entry->step, entry->y);
+ 
+-		MOD_ETEXT_TINT = entry->icon & ENTITY_TEXT_ADV ? MOD_TYPE_TINT_ADV
+-				: entry->icon & ENTITY_TEXT_DIS ? MOD_TYPE_TINT_DIS : -1; /* MOD (type advantage) */
++		/* MOD (type advantage): blue or red, unless OPTIONS' DAMAGE COLORS is OFF */
++		MOD_ETEXT_TINT = !MOD_OPT_DAMAGE_COLORS ? -1
++				: entry->icon & ENTITY_TEXT_ADV ? MOD_TYPE_TINT_ADV
++				: entry->icon & ENTITY_TEXT_DIS ? MOD_TYPE_TINT_DIS : -1;
+ 		/* In battle, the number follows its fighter. */
+ 		if (GAME_STATE == 4) {
+ 			getEntityScreenPos(ENTITY_TABLE[COMBAT_DATA_PTR->player.entityIds[instanceId]],
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index a42b6da4..1dbc27fa 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -289,14 +289,15 @@ static int32_t MOD_CARDS_READ; /* MOD (options): the card slots whose saves modC
+ #define MOD_OPT_ROW_STRENGTH	7 /* MOD (danger mark): DANGER ALERT, under QUICK BATTLE START */
+ #define MOD_OPT_ROW_WALK	8 /* MOD (walk form): WALK AS ROOKIE, under DANGER ALERT */
+ #define MOD_OPT_ROW_WILD	9 /* MOD (wild evolution): WILD EVOLVE, under WALK AS ROOKIE */
+-#define MOD_OPT_ROW_FPS 10
++#define MOD_OPT_ROW_COLORS	10 /* MOD (type advantage): DAMAGE COLORS, under WILD EVOLUTION */
++#define MOD_OPT_ROW_FPS 11
+ #if FONT_SWITCH
+-#define MOD_OPT_ROWS	15 /* MOD (options): and FONT, in a build with both fonts */
+-#define MOD_OPT_ROW_FONT	11
+-#define MOD_OPT_ROW_LANG	12
++#define MOD_OPT_ROWS	16 /* MOD (options): and FONT, in a build with both fonts */
++#define MOD_OPT_ROW_FONT	12
++#define MOD_OPT_ROW_LANG	13
+ #else
+-#define MOD_OPT_ROWS	14
+-#define MOD_OPT_ROW_LANG	11
++#define MOD_OPT_ROWS	15
++#define MOD_OPT_ROW_LANG	12
+ #endif
+ #define MOD_OPT_ROW_SIGNS	(MOD_OPT_ROW_LANG + 1) /* MOD (language): LANGUAGE and MAP SIGNS, the last two rows */
+ static void renderOptionsMenu(void);
+@@ -1055,7 +1056,7 @@ MenuHighlight MENU_HIGHLIGHTS[23] = { /* MOD: every frame of rows 12 apart 12 hi
+ 		{ MOD_OPT_ROWS, 0x00, 0x00, 0x00, 0x00 },
+ 		0x000c,
+ 		0x0035,
+-		0x0025, /* MOD_OPT_TOP + 5: the box starts higher for its 15 rows */
++		0x001d, /* MOD_OPT_TOP + 5: the box starts higher for its 16 rows */
+ 		0x00d6,
+ 		0x000a, /* the frame 12 high, in the gaps of rows 12 apart (0x0c put its bottom on the next row's letters) */
+ 	},
+@@ -4866,7 +4867,8 @@ static void modOptionBytes(uint8_t *d)
+ 	/* Inverted: old saves enable new cards and the danger marks. */
+ 	d[6] = MOD_OPT_NEW_DIGIMON | (MOD_OPT_NEW_CARDS ? 0 : 0x80) | (MOD_OPT_STRENGTH ? 0 : 0x40) |
+ 	       (MOD_OPT_WALK_ROOKIE ? 0x20 : 0) | /* WALK AS ROOKIE: not inverted, old saves read OFF */
+-	       (MOD_OPT_WILD_EVO ? 0 : 0x10); /* WILD EVOLVE: inverted, old saves read ON */
++	       (MOD_OPT_WILD_EVO ? 0 : 0x10) | /* WILD EVOLVE: inverted, old saves read ON */
++	       (MOD_OPT_DAMAGE_COLORS ? 0 : 0x08); /* DAMAGE COLORS: inverted, old saves read ON */
+ 	d[7] = MOD_LANG; /* MOD (language) */
+ 	d[8] = MOD_OPT_SIGNS;
+ 	d[9] = MOD_OPT_STORY; /* MOD (story) */
+@@ -4905,6 +4907,7 @@ static void modApplyOptions(const uint8_t *d, int32_t len)
+ 	MOD_OPT_STRENGTH = len < 7 || !(d[6] & 0x40);
+ 	MOD_OPT_WALK_ROOKIE = len >= 7 && (d[6] & 0x20) != 0; /* MOD (walk form): old saves OFF */
+ 	MOD_OPT_WILD_EVO = len < 7 || !(d[6] & 0x10); /* MOD (wild evolution): old saves ON */
++	MOD_OPT_DAMAGE_COLORS = len < 7 || !(d[6] & 0x08); /* MOD (type advantage): old saves ON */
+ 	if (len >= 7) {
+ 		MOD_OPT_NEW_DIGIMON = (d[6] & 1) != 0;
+ 		modApplySpeciesLevels(); /* MOD (canon levels) */
+@@ -6270,7 +6273,7 @@ void renderInitialMenu(void)
+  */
+ #define MOD_OPT_VALUES	MOD_LANGS	/* the most values a row has */
+ #define MOD_OPT_VALUE_Y	(MOD_OPT_ROWS * 0xC)	/* the values' rows in the text area: under the labels, packed by width */
+-#define MOD_OPT_TOP	0x20	/* the box's top on the screen: 15 rows end at 0xDE */
++#define MOD_OPT_TOP	0x18	/* the box's top on the screen: 16 rows end at 0xE2 */
+ #define MOD_OPT_GAP	8	/* pixels between the labels' column and the values', and between two values */
+ #define MOD_OPT_MARGIN	8	/* the box's frame to its text */
+ 
+@@ -6285,6 +6288,7 @@ static char *MOD_OPT_TEXT[MOD_OPT_ROWS][4] = {
+ 	{ MOD_OPT_STR_STRENGTH, MOD_OPT_STR_OFF, MOD_OPT_STR_ON }, /* MOD (danger mark) */
+ 	{ MOD_OPT_STR_WALK, MOD_OPT_STR_OFF, MOD_OPT_STR_ON }, /* MOD (walk form) */
+ 	{ MOD_OPT_STR_WILD, MOD_OPT_STR_OFF, MOD_OPT_STR_ON }, /* MOD (wild evolution) */
++	{ MOD_OPT_STR_COLORS, MOD_OPT_STR_OFF, MOD_OPT_STR_ON }, /* MOD (type advantage) */
+     { MOD_OPT_STR_FPS, MOD_OPT_STR_AUTO, MOD_OPT_STR_60, MOD_OPT_STR_20 },
+ #if FONT_SWITCH
+ 	{ MOD_OPT_STR_FONT, MOD_OPT_STR_NEW, MOD_OPT_STR_CLASSIC },
+@@ -6383,6 +6387,8 @@ static int32_t modOptionValue(int32_t row)
+ 		return MOD_OPT_WALK_ROOKIE != 0;
+ 	case MOD_OPT_ROW_WILD: /* MOD (wild evolution) */
+ 		return MOD_OPT_WILD_EVO != 0;
++	case MOD_OPT_ROW_COLORS: /* MOD (type advantage) */
++		return MOD_OPT_DAMAGE_COLORS != 0;
+ #if FONT_SWITCH
+ 	case MOD_OPT_ROW_FONT: /* NEW, CLASSIC */
+ 		return MOD_FONT == MOD_FONT_CLASSIC ? 1 : 0;
+@@ -6446,6 +6452,9 @@ static void __attribute__((noinline)) modSetOption(int32_t row, int32_t value)
+ 	case MOD_OPT_ROW_WILD: /* MOD (wild evolution) */
+ 		MOD_OPT_WILD_EVO = value;
+ 		break;
++	case MOD_OPT_ROW_COLORS: /* MOD (type advantage) */
++		MOD_OPT_DAMAGE_COLORS = value;
++		break;
+ #if FONT_SWITCH
+ 	case MOD_OPT_ROW_FONT:
+ 		modSetFont(value == 1 ? MOD_FONT_CLASSIC : MOD_FONT_NEW);
+diff --git a/src/main/mod_options.c b/src/main/mod_options.c
+index 54041194..a0b77a17 100644
+--- a/src/main/mod_options.c
++++ b/src/main/mod_options.c
+@@ -80,6 +80,7 @@ int32_t MOD_OPT_QUICK_BATTLE = 1;
+ int32_t MOD_OPT_WALK_ROOKIE = 0; /* WALK AS ROOKIE: the field shows the partner's Rookie, a fight its real form; OFF by default */
+ int32_t MOD_OPT_STRENGTH = 1; /* DANGER ALERT: a mark above each wild Digimon in the field (mod_strength.c), ON */
+ int32_t MOD_OPT_WILD_EVO = 1; /* WILD EVOLVE: wild Digimon can evolve mid-battle (battle_main.c weInit), ON */
++int32_t MOD_OPT_DAMAGE_COLORS = 1; /* DAMAGE COLORS: type advantage colours the damage number (entity_text.c), ON */
+ int32_t MOD_STORY_ARRIVE = 0;
+ 
+ /* the colour the text draws a button glyph in (the US disc's: × cyan, △ green, ○ orange); -1 = not a button */
+diff --git a/text/main/main_menu.yaml b/text/main/main_menu.yaml
+index 7201807e..d6533f25 100644
+--- a/text/main/main_menu.yaml
++++ b/text/main/main_menu.yaml
+@@ -410,6 +410,9 @@ MOD_OPTIONS:
+     MOD_OPT_STR_WILD:
+       ja: "WILD EVOLUTION"
+       en_us: "WILD EVOLUTION"
++    MOD_OPT_STR_COLORS:
++      ja: "DAMAGE COLORS"
++      en_us: "DAMAGE COLORS"
+     MOD_OPT_STR_FONT:
+       ja: "FONT"
+       en_us: "FONT"
+-- 
+2.55.0
+

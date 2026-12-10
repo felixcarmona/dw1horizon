@@ -16,12 +16,18 @@
                  [16, 2], [17, 11], [18, 12], [20, 13], [19, 13], [21, 13], [0, 1], [4, 17],
                  [5, 18], [6, 19], [13, 17], [14, 21], [15, 22], [22, 17], [23, 24], [24, 25]]
   },
-  "texture": {"from": 124, "lighten": {"add": 3, "entries": [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15],
-                                                       [0, 1, 2, 3, 4, 5, 6, 7, 14, 15],
-                                                       [0, 1, 2, 3, 4, 5, 6, 7, 15]]}},
+  "texture": {
+    "from": 124,
+    "lighten": {
+      "add": 3,
+      "entries": [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15], [0, 1, 2, 3, 4, 5, 6, 7, 14, 15],
+                  [0, 1, 2, 3, 4, 5, 6, 7, 15]]
+    }
+  },
   "voice": 0,
   "battle_music": "normal-battle",
   "condition_bubble": [0, 0, 0, 0],
   "_npc_original": 124,
+  "_npc_color_review": "Council-reviewed colour (2026-12): dark grey instead of black, the same as the partner.",
   "_npc_size_review": "Council-reviewed size (2026-12): 1.7 times the tamer, arms and hands larger; height and radius follow the sizes.json row."
 }

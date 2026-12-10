@@ -2637,6 +2637,9 @@ def lint(species, check_files=False):
                          s['_npc_size_review'].strip())
                 model_keys = set(s['model']) - ({'file'} if sized else set())
                 texture = s.get('texture') if not (sized and 'file' in s.get('texture', {})) else {'from': original}
+                # A reviewed recolour (`_npc_color_review`): the NPC wears its partner's palette change over the disc texture.
+                if isinstance(s.get('_npc_color_review'), str) and s['_npc_color_review'].strip():
+                    texture = {k: v for k, v in (texture or {}).items() if k != 'lighten'}
                 if (model_keys != {'from', 'radius', 'height', 'skeleton'} or
                         s['model'].get('from') != original or texture != {'from': original}):
                     E('_npc_original', original, 'model and texture must read the unmodified disc species')

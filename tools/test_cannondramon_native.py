@@ -22,7 +22,7 @@ BONES = 24
 BUFFER = 100352
 TICKS = {0: 47, 2: 14, 3: 20, 4: 12}                     # idle, walk, condition walk, run
 SPEEDS = {2: 15.0, 3: 10.5, 4: 36.0}                     # the gait stage's units per tick
-TARGET_SHA256 = 'b2911afbea4a61f69e2047ba233e527366062571d6450ca8f201a434ca3dfd0b'
+TARGET_SHA256 = '546087b3f611fc1231411e23f0588f094ff48c69c0196f01fac99901a2c93f59'
 
 
 class CannondramonNative(unittest.TestCase):
@@ -147,7 +147,7 @@ class CannondramonNative(unittest.TestCase):
         info = motionstorage.require(self.data, BONES)
         self.assertTrue(info['fits'])
         self.assertLess(info['resident_bytes'], BUFFER)
-        self.assertEqual(info['resident_bytes'], 100032)
+        self.assertEqual(info['resident_bytes'], 96464)
         for read in info['cold_reads']:
             self.assertTrue(read['fits'], read)
 

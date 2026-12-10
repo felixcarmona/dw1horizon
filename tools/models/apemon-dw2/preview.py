@@ -1,7 +1,8 @@
 import os, sys
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'rig.py')).read())
 import animsheet, subprocess, os
-from PIL import Image, ImageDraw, ImageFont
+sys.path.insert(0, os.getcwd())
+from tools.image import Image, ImageDraw, ImageFont
 tim=mmd.Tim4(open('build/ape-dw2/Apemon.TIM','rb').read()); _,_,_,otim=B.load(t) if False else (0,0,0,None)
 CH={3:4,4:5,6:7,7:8,10:11,11:12,13:14,14:15}
 def verts(mm,s,b,M): return np.array([v[:3] for v in mm.tmd.obj_verts(s[b][0])],float)@M[:3,:3].T+M[:3,3]
