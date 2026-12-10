@@ -658,6 +658,7 @@ Item-Keeper-stores-the-items-past-128-and-has-item-k.patch
 Cup-win-triggers-for-cups-23-to-29.patch
 Arena-cup-list.patch
 Add-a-script-routine-that-tells-whether-NEW-DIGIMON-.patch
+Keep-bystanders-off-the-map-during-a-battle-instead-.patch
 Type-advantage-colours-the-damage-number.patch
 Damage-numbers-show-their-bottom-outline.patch
 OPTIONS-DAMAGE-COLORS-switches-the-type-advantage-colours.patch
