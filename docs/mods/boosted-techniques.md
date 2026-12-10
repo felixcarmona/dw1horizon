@@ -14,8 +14,9 @@ partner still has to learn it like any other.
 - The speed gauge is not touched: the technique is ready as fast as before.
 - Finishers and Counter are never boosted.
 
-The technique menu shows the boosted technique's power in red with a small up arrow and its MP cost in blue
-with a small down arrow, in the equipped list and in the technique's panel, and its cell in the grid carries a small up arrow with a dark edge on its corner.
+The technique menu shows the boosted technique's power with a small up arrow and its MP cost with a small down
+arrow, numbers and arrows in green, in the equipped list and in the technique's panel, and its cell in the grid carries
+a small green up arrow with a dark edge on its corner.
 
 ## Where it lives
 
