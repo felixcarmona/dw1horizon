@@ -5,7 +5,7 @@ the warp home, on 2 MB, with a screenshot every step.
 The partner gets high stats so both fights end quickly; --maxed gives it a maxed Mega's instead (1200 / 12000),
 to see how hard the two fights are. Nothing else is forced.
 
-  chaos_lord.py DISC.cue --exe EXE --out DIR [--without-fragments] [--new-digimon-off] [--maxed]
+  chaos_lord.py DISC.cue --exe EXE --out DIR [--without-fragments] [--new-digimon-off] [--maxed] [--film]
 """
 import argparse
 import json
@@ -27,6 +27,7 @@ def main():
     p.add_argument('--without-fragments', action='store_true')
     p.add_argument('--new-digimon-off', action='store_true')
     p.add_argument('--maxed', action='store_true')
+    p.add_argument('--film', action='store_true', help='five more pictures between button presses, for the fades')
     p.add_argument('--debug', action='store_true')
     p.add_argument('--seconds', type=int, default=900)
     p.add_argument('--port', type=int, default=int(os.environ.get('EMU_PORT', 39271)))
@@ -97,7 +98,12 @@ def main():
                 e.press('SQUARE', 12)
             else:
                 e.press('CONFIRM', 8)
-            e.wait(1)
+            if a.film and now[1] == 0:
+                for k in range(5):
+                    e.wait(0.2)
+                    e.run('shot', str(out / f'{step:03d}-{k}.png'), check=False)
+            else:
+                e.wait(1)
             quiet = quiet + 1
             if (a.without_fragments or a.new_digimon_off) and quiet >= 30:
                 break
