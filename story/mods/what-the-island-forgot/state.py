@@ -114,6 +114,12 @@ HUNTER_PRESENT_PSTAT = 120  # unsaved night-model witness, reset on either hunte
 # After the ending (arcs/postgame/blackwargreymon.py): the first win in the Back Dimension pays once; the fight itself stays.
 rift_duel_won = flag()
 
+# The Analogman cycle (arcs/postgame/README.md), NEW DIGIMON on: no flag of its own (the original engine's free flags are
+# all taken). The portal (pstat 16) says where it stands: 0 with Koromon not recruited, Analogman away (his 20 days on
+# days_since_passed_out); 3, 1, 2 the Generals one after another; 4 the door open (the fragments in the machine).
+# Machinedramon's 20 days: garurumon_promise_days (see arcs/factory/README.md).
+CHAOS_DOOR_OPEN = 4
+
 # Resident challenges (postgame, content/tables/resident-challenges.json): two pools, each with its own challenger var
 # (its row + 1, 0 = nobody) and tried flag: `challenger` for the original game's residents, `new_challenger` for Horizon's
 # new ones (closed until every one of them is recruited). At midnight the executable writes each open pool's challenger

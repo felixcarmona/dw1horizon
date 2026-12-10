@@ -1,10 +1,16 @@
 # The summit (225), after the ending: Analogman comes back through the three Board Fragments. Written from Hellen Vess's
-# draft (community). It asks for the game beaten, Digitamamon already recruited (his scene on the summit comes first),
-# NEW DIGIMON on and the three fragments in the bag. The fragments are kept, so the fight can be had again; it ends in a
-# warp to File City, so it does not start twice on one visit. Optional: it recruits nobody and gates nothing.
+# draft (community). NEW DIGIMON on, in the Analogman cycle (fragment-portal.py): it asks for the game beaten,
+# Digitamamon already recruited (his scene on the summit comes first), the three Chaos Generals beaten (the portal back
+# at 0, Koromon not recruited) and the three fragments in the bag. The tamer is asked whether to put them in the
+# machine: yes takes them and opens the door (the portal at CHAOS_DOOR_OPEN, state.py), and the door stays open until
+# Chaosdramon and NeoCrimson are beaten: a lost fight wakes the tamer at Jijimon's, and the next visit to the summit
+# starts the fight again, with no generals and no fragments. The win closes the door (the portal back at 0) and starts
+# Analogman's clock again (20 days). It ends in a warp to File City, so it does not start twice on one visit. Optional:
+# it recruits nobody and gates nothing.
 from dw import *
 from dw.names import *
 from dw.base.mt_infinity_225 import infinity, analogman
+from ...state import CHAOS_DOOR_OPEN
 
 # Both bosses stand in their slots only so that their sheets load; the scene brings them out one at a time.
 chaos = infinity.npc(Species.Chaosdramon, at=(-5, -200), when=trigger(50) and recruited(Species.Digitamamon), autotalk=False, still=True, range=0,
@@ -25,19 +31,31 @@ def not_yet_here():
 # One block, no helper functions: the compiler writes a copy of a helper at each call and one more of its own, and the
 # summit's script has to stay within MAP_SCRIPT_BUFFER. A lost fight wakes the tamer at Jijimon's (the engine's own), so
 # each round goes on only after a win. The last lines are the base's warp: the File City layout the recruits have built.
-@infinity.on_step(0, when=trigger(50) and recruited(Species.Digitamamon))
+@infinity.on_step(0, when=trigger(50) and recruited(Species.Digitamamon) and not recruited(Species.Koromon)
+                       and (back_dimension_portal == 0 or back_dimension_portal == CHAOS_DOOR_OPEN))
 def the_chaos_lord():
     raw.call_digimon_routine(DigimonRoutine.new_digimon_check)
     if engine.arg != 0:
-        if has(Item.BoardFragment1) and has(Item.BoardFragment2) and has(Item.BoardFragment3):
+        if back_dimension_portal == CHAOS_DOOR_OPEN or (has(Item.BoardFragment1) and has(Item.BoardFragment2) and has(Item.BoardFragment3)):
             tamer.run(150, -1443, camera=True, wait=False)
             partner.run(-250, -1443, wait=False)
             tamer.arrived()
             partner.arrived()
             camera.to(14, -416, speed=20)
             camera.arrived()
-            narrator.say("The three Board Fragments began to hum...")
-            sound(8, 6)
+            if back_dimension_portal != CHAOS_DOOR_OPEN:
+                narrator.say("The three Board Fragments began to hum...")
+                sound(8, 6)
+                tamer.say("The machine... It's calling the fragments!")
+                if ask(yes="Put them in", no="Not yet"):
+                    take(Item.BoardFragment1)
+                    take(Item.BoardFragment2)
+                    take(Item.BoardFragment3)
+                    back_dimension_portal.set(CHAOS_DOOR_OPEN)
+                    narrator.say("The three Board Fragments sank into the machine.")
+                else:
+                    tamer.walk(150, -1750, camera=True)     # off the trigger round the machine
+        if back_dimension_portal == CHAOS_DOOR_OPEN:
             wait(1500)
             tamer.say("Huh?! The machine... It's turning on by itself!")
             load(Species.Analogman)
@@ -77,9 +95,9 @@ def the_chaos_lord():
                 analogman.say("I told you once. Digimon cannot be relied on.", "I did not send it to win.")
                 analogman.say("Chaosdramon was the last piece I needed. And you broke it open for me.")
                 tamer.say("The last piece? Of what?!")
-                analogman.say("The data of Chaos. Three pieces in your bag, and the fourth at your feet.")
+                analogman.say("The data of Chaos. Three pieces in my machine, and the fourth at your feet.")
                 analogman.say("With it I will become the ultimate digital life form!")
-                narrator.say("The light left the three Board Fragments...")
+                narrator.say("The light left the machine...")
                 analogman.play(28)
                 sound(8, 12)
                 fade_to_white(1500)
@@ -102,7 +120,9 @@ def the_chaos_lord():
                     fade_from_white(1000)
                     narrator.say("The machine went dark.")
                     narrator.say(page("{color 7}Jijimon {color 1}", "Well done, my boy. That evil", "feeling is gone from the", "summit. Come home."))
-                    tamer.say("The fragments are cold... for now.")
+                    tamer.say("The machine is cold... for now.")
+                    back_dimension_portal.set(0)
+                    days_since_passed_out.set(0)
                     narrator.say("Analogman was gone... But behind the world, his Chaos still stirs.")
                     # the base's warp: the File City layout the recruits have built
                     if not recruited(Species.Angemon) and not recruited(Species.Monzaemon) and engine.prosperity < 50:

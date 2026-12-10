@@ -44,6 +44,8 @@ def main():
         e.poke('MOD_OPT_NEW_DIGIMON', struct.pack('<i', 0 if a.new_digimon_off else 1))
         e.gs('trigger', '50', '1')       # the game beaten
         e.gs('trigger', '256', '1')      # Digitamamon recruited: his summit scene is over
+        e.gs('trigger', '202', '0')      # the Analogman cycle's rest: no Koromon, the portal closed (fragment-portal.py)
+        e.gs('pstat', '16', '0')
         if not a.without_fragments:
             e.poke('INVENTORY', struct.pack('<30h', 128, 129, 130, *([-1] * 27)) + bytes([1, 1, 1]) + bytes(27)
                    + bytes([128, 129, 130]) + bytes([255] * 27) + bytes([30]))
