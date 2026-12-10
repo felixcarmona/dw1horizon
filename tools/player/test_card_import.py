@@ -126,6 +126,23 @@ def main():
                 f.writestr('folder/card.mcd', full_card)
             r, c = run(z.getvalue())
             check('a %s zip' % label, r == CARD and c == full_card)
+        class Stream(io.RawIOBase):   # no seeking: the local header's sizes are 0, as Android's and macOS's zippers do
+            def __init__(self):
+                self.data = bytearray()
+
+            def writable(self):
+                return True
+
+            def write(self, b):
+                self.data += b
+                return len(b)
+
+        s = Stream()
+        with zipfile.ZipFile(s, 'w', zipfile.ZIP_DEFLATED) as f:
+            f.writestr('card.mcd', full_card)
+        r, c = run(s.data)
+        check('a zip with the sizes after the data', s.data[6] & 8 and not any(s.data[18:26])
+              and r == CARD and c == full_card)
         noisy = bytearray(full_card)
         noisy[BLOCK * 2:BLOCK * 6] = os.urandom(BLOCK * 2) + bytes(range(256)) * 64
         for level in (1, 9):
