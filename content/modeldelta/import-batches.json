@@ -905,12 +905,14 @@
       "list": "content/imports/lists/fourth-12.json",
       "entry": {
         "name": "Apemon",
-        "game": "dcb",
-        "model": 212
+        "game": "dw2",
+        "model": "M207HANU",
+        "level": 4,
+        "element": 1
       },
       "level": 4,
       "spec": "content/imports/specs/Apemon.json",
-      "spec_sha256": "7d894d432c23afdde053987acfd2200ac1913e5c880f18af9fd5f820e6e870e0",
+      "spec_sha256": "2349767a8651c74aa1e0c6f5662fd1937a46f1d38a0b6951fb29c5a21f05c697",
       "out": "build/batch4"
     },
     {

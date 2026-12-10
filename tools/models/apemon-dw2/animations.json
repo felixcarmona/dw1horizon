@@ -1,5 +1,5 @@
 {
-  "note": "Animation mapping agreed with the Council for the DW2 Apemon model (preview only, not used by the build). Slots are the Apemon technique/clip slots. 'src' is a DW2 clip slot played on the DW2 model; 'current' is a slot of the in-game Apemon whose movement is retargeted onto the DW2 model.",
+  "note": "Animation mapping agreed with the Council for the DW2 Apemon model (written into the model by bake.py). Slots are the Apemon technique/clip slots. 'src' is a DW2 clip slot played on the DW2 model; 'current' is a slot of the in-game Apemon whose movement is retargeted onto the DW2 model.",
   "walk": "DW2 original",
   "clips": {
     "Run": {"from": "knuckle procedural run (gorilla), 21 poses"},
