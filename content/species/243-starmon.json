@@ -14,8 +14,8 @@
   "own_effect": {"technique": "Meteor Wing", "chunk": 312},
   "model": {
     "file": "build/batch6/Starmon.MMD",
-    "radius": 165,
-    "height": 348,
+    "radius": 125,
+    "height": 251,
     "skeleton": [[-1, -1], [0, 0], [1, 1], [2, 2], [3, 3], [4, 1], [5, 5], [6, 6], [7, 1], [8, 8], [9, 9], [10, 10],
                  [11, 1], [12, 12], [13, 13], [14, 14], [15, 1], [16, 16], [17, 1], [18, 18]]
   },
@@ -23,8 +23,8 @@
   "voice": 139,
   "battle_music": "normal-battle",
   "boosted_technique": "Magma Bomb",
-  "condition_bubble": [-16, -128, -12, 1],
-  "effect_origins": [[3, 100, -45, 0, 1, -43, -25, -89], [4, 0, 0, 0, 1, -29, -48, -55]],
+  "condition_bubble": [-15, -127, -24, 1],
+  "effect_origins": [[3, 100, -45, 0, 1, -41, -16, -79], [4, 0, 0, 0, 1, -27, -44, -51]],
   "wild": {"hp": 1470, "mp": 1500, "off": 245, "def": 200, "speed": 195, "brain": 180, "bits": 600},
   "sizing": {
     "game": "dcb",
