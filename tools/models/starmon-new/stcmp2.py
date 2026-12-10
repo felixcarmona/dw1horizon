@@ -1,8 +1,8 @@
 """run from the checkout: .venv/bin/python cannon.py OUT.png SPECIES... : Council size grid (front, side)"""
 import sys
-sys.path[:0] = ['tools/models', 'tools']
+sys.path[:0] = ['tools/models', 'tools', '.']
 import preview as P, animsheet
-from PIL import Image, ImageDraw, ImageFont
+from tools.image import Image, ImageDraw, ImageFont
 B = P.Build('build/council', None)
 import os, io, contextlib
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pose.py')).read()

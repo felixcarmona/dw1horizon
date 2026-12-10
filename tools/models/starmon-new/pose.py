@@ -1,7 +1,7 @@
 import sys
-sys.path[:0] = ['tools/models', 'tools']
+sys.path[:0] = ['tools/models', 'tools', '.']
 import preview as P, animsheet, numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from tools.image import Image, ImageDraw, ImageFont
 B = P.Build('build/council', None)
 t = B.find('Starmon'); _, model, sk, tim = B.load(t)
 tris = P.posed(model, sk, 0, 0, P.engine_scale(t))[0]
