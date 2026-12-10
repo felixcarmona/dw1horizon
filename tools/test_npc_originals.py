@@ -41,14 +41,19 @@ class NpcOriginalsTest(unittest.TestCase):
                 self.assertEqual(s['condition_bubble'], [0, 0, 0, 0])
                 self.assertEqual(s['effects_like'], original)
                 self.assertEqual(s['model']['from'], original)
-                self.assertEqual(s['texture'], {'from': original})
+                recoloured = bool(s.get('_npc_color_review', '').strip())
+                if recoloured:      # a reviewed recolour: the disc texture, changed exactly as the partner's is
+                    self.assertEqual(s['texture'], allsp[original]['texture'])
+                    self.assertEqual(s['texture']['from'], original)
+                else:
+                    self.assertEqual(s['texture'], {'from': original})
                 self.assertEqual(s['name'], allsp[original]['name'])
                 source_model = S.originals().model_path(original)
                 if source_model and Path(source_model).is_file() and not resized:
                     self.assertEqual(S.species_model(s)[0], Path(S.originals().model_path(original)).read_bytes())
                     model = S.species_model(s)[0]
                     self.assertEqual(S.resident_model(s, r, model), (model, b''))
-                if Path(S.ALLTIM).is_file() and not resized:
+                if Path(S.ALLTIM).is_file() and not resized and not recoloured:
                     import mmd
                     self.assertEqual(S.species_texture(s), mmd.alltim_entry(Path(S.ALLTIM).read_bytes(), original))
 
