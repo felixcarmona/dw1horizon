@@ -46,6 +46,12 @@ class WikiTests(unittest.TestCase):
         files['mods/patches/wiki-save-fixture.patch']=b'+status = MemCardCreateFile(MEMORY_CARD_ID, SAVE_FILE_NAME, unreviewed());\n'
         with self.assertRaises((ValueError,KeyError)):model.save_blocks(files)
 
+    def test_a_parent_named_only_by_the_child_is_a_route(self):
+        rows = {s['id']: s for s in model.load('origin/main')['species']}
+        for parent in (14, 56):
+            self.assertIn(303, rows[parent]['to'])
+            self.assertIn(parent, rows[303]['parents'])
+
     def test_full_routes_and_empty_move_slots(self):
         species={s['id']:s for s in self.data['species']}
         self.assertEqual(species[3]['specialties'],['fire','battle'])

@@ -111,7 +111,7 @@ def load(ref):
     partners = {s['id']: s for s in all_species if 'partner' in s}
     tree = read_json(files, 'content/tables/evolution-tree.json')
     rules = read_json(files, 'content/tables/evolution-rules.json')
-    to = {i: [t for t in tree.get('routes', {}).get(str(i), s.get('evolution', {})).get('to', []) if t in partners] for i, s in partners.items()}
+    to = guide.route_targets(partners, tree)
     named = {s['name']: s['id'] for s in partners.values()}
     timed = {}
     for rule in tree['ultimate_rules']:

@@ -120,10 +120,25 @@ def table(ident, title, intro, headers, rows):
 <p class="empty" hidden>No matching entries.</p></section>'''
 
 
+def route_targets(partners, tree):
+    """Evolution targets per partner before the timed rules, as the build links them."""
+    def route(i, key):
+        row = tree.get('routes', {}).get(str(i), partners[i].get('evolution', {}))
+        return [t for t in row.get(key, []) if t in partners]
+    to = {i: route(i, 'to') for i in partners}
+    # species.py also links a parent that only the child names in its `from`
+    # (Monzaemon and Digitamamon -> KingEtemon).
+    for i in partners:
+        for p in route(i, 'from'):
+            if i not in to[p]:
+                to[p].append(i)
+    return to
+
+
 def render(commit, techniques, all_species, tree, version):
     partners = {s['id']: s for s in all_species if 'partner' in s}
     ordered = sorted(partners.values(), key=lambda s: (LEVELS.index(s['level']), s['name'].casefold(), s['id']))
-    to = {i: [t for t in tree.get('routes', {}).get(str(i), s.get('evolution', {})).get('to', []) if t in partners] for i, s in partners.items()}
+    to = route_targets(partners, tree)
     named = {s['name']: s['id'] for s in ordered}
     timed = set()
     for rule in tree['ultimate_rules']:
