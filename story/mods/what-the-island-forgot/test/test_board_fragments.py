@@ -137,6 +137,19 @@ class BoardFragments(unittest.TestCase):
                 self.assertEqual(rest[-1], '}')
                 self.assertEqual(body[-1], 'gosub back_to_the_city;')
                 replay = body[:won] + body[won + len(given) + 2:-1] + block(mod, 'shared back_to_the_city')
+                # the Analogman cycle: the portal on to the next General (fortress 3 -> ice hall 1 -> basement 2 -> 0, the
+                # summit), Yuramon as in the base, no Koromon, and Analogman's line; otherwise the base's lines
+                check = replay.index('call_digimon_routine(routine("new_digimon_check"));')
+                cycle = check + 1
+                self.assertEqual(replay[cycle], 'if (engine.arg != 0) {')
+                other = replay.index('} else {', cycle)
+                end = replay.index('}', other + 1)
+                branch = replay[cycle + 1:other]
+                nxt = {3: 1, 1: 2, 2: 0}[portal]
+                self.assertEqual(branch[:2], [f'back_dimension_portal = {nxt};', 'recruit(species(43));'])
+                self.assertEqual(branch[2:-1], ['days_since_passed_out = 0;'] if nxt == 0 else [])
+                self.assertTrue(branch[-1].startswith('say(narrator, page('), branch[-1])
+                replay = replay[:check] + replay[other + 1:end] + replay[end + 1:]
                 original = block(lower(ROOT / base), 'on step(9) replace')
                 self.assertEqual(replay, original)
 
@@ -162,11 +175,59 @@ class BoardFragments(unittest.TestCase):
                 self.assertEqual(outcomes(roll, owned), want)
         # the 20 days: the base's guard and unrecruits, then the roll; the base empties the chests on the fortress
         base = block(lower(ROOT / 'story/base/zones/file-city/s162-168-169-170/script.py'), 'on enter replace')
-        moves = block(portal, 'on enter {')
+        enter = block(portal, 'on enter {')
+        moves = enter[enter.index(base[0]):]                                # after the cycle's entry (its own test)
         self.assertEqual(moves[:3], base[:3])                               # the guard, Koromon and Punimon leave
         self.assertEqual(moves[3:len(roll) + 3], roll)                      # the roll, in place
         chests = block(moves[len(roll) + 3:], 'if (back_dimension_portal == 3) {')
         self.assertEqual(chests, block(base[3:], 'if (back_dimension_portal == 0) {')[1:])
+
+    def test_the_analogman_cycle_in_the_city(self):
+        # File City's entry, in order: entering the cycle (NEW DIGIMON on, an original station beaten: Koromon recruited,
+        # the portal closed), leaving the cycle with the door open (off), the closed portal without Koromon (off: handed
+        # to the 20 days; on: Analogman's return), then the base's 20 days (never in the cycle: Koromon is sent away)
+        enter = block(lower(MOD / 'arcs/postgame/fragment-portal.py'), 'on enter {')
+        top, depth = [], 0
+        for l in enter:
+            if depth == 0 and l.startswith('if ('):
+                top.append(l)
+            depth += l.count('{') - l.count('}')
+        self.assertEqual(top, [
+            'if (engine.game_beaten && back_dimension_portal == 0 && is_recruited(species(2))) {',
+            'if (back_dimension_portal == 4) {',
+            'if (engine.game_beaten && back_dimension_portal == 0 && !is_recruited(species(2))) {',
+            'if (is_recruited(species(2)) && is_recruited(species(15)) && days_since_passed_out >= 20) {'])
+        check = 'call_digimon_routine(routine("new_digimon_check"));'
+        join = block(enter, top[0])
+        self.assertEqual(join[:8], [check, 'if (engine.arg != 0) {', 'unrecruit(species(2));', 'unrecruit(species(15));',
+                                    'days_since_passed_out = 19;', 'if (garurumon_promise_days < 20) {',
+                                    'if (is_recruited(species(22)) || !garurumon_duel_promised) {',
+                                    'garurumon_promise_days = 20;'])
+        leave = block(enter, top[1])
+        self.assertEqual(leave, [check, 'if (engine.arg == 0) {', 'back_dimension_portal = 0;', '}'])
+        rest = block(enter, top[2])
+        # off: Koromon and Punimon come back with the 20 days due, so the base's 20 days (next) roll the portal at once
+        self.assertEqual(rest[:6], [check, 'if (engine.arg == 0) {', 'recruit(species(2));', 'recruit(species(15));',
+                                    'days_since_passed_out = 20;', '} else if (days_since_passed_out >= 20) {'])
+        back = rest[rest.index('} else if (days_since_passed_out >= 20) {') + 1:]
+        self.assertEqual(back[0], 'if (has(item(128), keeper: true) && has(item(129), keeper: true) && has(item(130), keeper: true)) {')
+        self.assertIn('back_dimension_portal = 3;', back)
+        # the ending (arcs/summit/summit.py): on, no station and Analogman a day away; off, the original's roll
+        summit = lower(MOD / 'arcs/summit/summit.py')
+        at = summit.index('days_since_passed_out = 19;')
+        self.assertEqual(summit[at - 2:at], [check, 'if (engine.arg != 0) {'])
+
+    def test_the_summit_takes_the_fragments_and_holds_the_door(self):
+        lines = lower(MOD / 'arcs/postgame/chaos-lord.py')
+        step = block(lines, 'on step(0)')
+        self.assertEqual(step[0], 'if ((back_dimension_portal == 0 || back_dimension_portal == 4) && trigger(50) && '
+                         'is_recruited(species(%d)) && !is_recruited(species(2))) {'
+                         % int(re.search(r'species\((\d+)\)', step[0]).group(1)))
+        self.assertEqual([l for l in step if l.startswith('take(')],
+                         ['take(item(128));', 'take(item(129));', 'take(item(130));'])
+        self.assertLess(step.index('take(item(130));'), step.index('back_dimension_portal = 4;'))
+        self.assertIn('back_dimension_portal = 0;', step)     # the NeoCrimson win
+        self.assertLess(step.index('back_dimension_portal = 0;'), step.index('days_since_passed_out = 0;'))
 
     def test_the_fragments_cannot_leave_the_bag(self):
         for item in (128, 129, 130):

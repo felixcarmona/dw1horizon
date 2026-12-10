@@ -1,6 +1,7 @@
 # The ice hall station (screen 104): every win over ChaosSeadramon pays DV Chip D, and the first of a playthrough Board
 # Fragment2 too. The same rule as the fortress (fragment-fortress.py): this handler plays the base's section 60 with the
 # rewards after a win and ends in the base's warp. A full bag: the Frig Key's menu.
+# The Analogman cycle: as there.
 from dw import *
 from dw.names import *
 from dw.text import text
@@ -66,10 +67,16 @@ def station():
     slot2.face(tamer)
     wait(1000)
     slot2.say(t60.u7)
-    recruit(Species.Koromon)
-    back_dimension_portal.set(0)
-    recruit(Species.Yuramon)
-    days_since_passed_out.set(0)
+    raw.call_digimon_routine(DigimonRoutine.new_digimon_check)
+    if engine.arg != 0:                # the Analogman cycle: on to the next General (no Koromon, the clock runs on)
+        back_dimension_portal.set(2)
+        recruit(Species.Yuramon)
+        narrator.say(page("{color 7}Analogman {color 1}", "Heh... Two down, brat.", "The last waits in the mansion."))
+    else:
+        recruit(Species.Koromon)
+        back_dimension_portal.set(0)
+        recruit(Species.Yuramon)
+        days_since_passed_out.set(0)
     slot2.walk_away(3050, 950, looks=3)
     slot2.leave()
     glances.set(0)
