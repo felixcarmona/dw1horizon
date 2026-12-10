@@ -1,7 +1,7 @@
 import sys, io, contextlib, os, subprocess, numpy as np
-sys.path[:0] = ['tools/models', 'tools']
+sys.path[:0] = ['tools/models', 'tools', '.']
 import preview as P, animsheet, mmd
-from PIL import Image, ImageDraw, ImageFont
+from tools.image import Image, ImageDraw, ImageFont
 S = os.path.dirname(os.path.abspath(__file__))
 for k, v in dict(LEAN='22', ZB='10', SQ='1', ARMS='1', IN='12', MORE='50', BACK='-30', OUT='42').items():
     os.environ.setdefault(k, v)

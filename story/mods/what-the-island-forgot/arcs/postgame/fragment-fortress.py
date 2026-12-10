@@ -4,6 +4,9 @@
 # fragment (bag or Item Keeper) is the saved record: it can't be dropped, sold or used (only stored at the Item Keeper,
 # as the Frig Key), and New Game+ starts with an empty bag and an empty Keeper, so a new run wins it again. A full bag
 # asks for an item to throw out, as the Frig Key does, until the reward fits. NEW DIGIMON off: the same (Machinedramon).
+# In the Analogman cycle (fragment-portal.py; NEW DIGIMON on) the fragment is paid again once the summit's machine has
+# taken it, and a win sends the portal on to the next General (the ice hall, then the basement, then the summit) instead
+# of bringing Koromon back and resetting the 20 days.
 from dw import *
 from dw.names import *
 from dw.text import text
@@ -31,7 +34,10 @@ def station():
     chaosgreymon.play(28)
     wait(2000)
     fight(chaosgreymon, escape=False)
-    chaosgreymon.walk(-156, 1092)
+    # the base's point lies on a tile edge: the engine ends a walk only on the target's tile, and a General's longer
+    # stride can overshoot it every tick and walk round it forever (a hang seen after a ChaosPiedmon win). Its
+    # tile's centre (tools/dws/checks/walk_targets.py)
+    chaosgreymon.walk(-150, 1050)
     chaosgreymon.play(43)
     wait(2000)
     # a lost fight wakes the tamer at Jijimon's; the reward comes where the base speaks first after the fight
@@ -68,10 +74,16 @@ def station():
     slot5.face(tamer)
     wait(1000)
     slot5.say(t60.u7)
-    recruit(Species.Koromon)
-    back_dimension_portal.set(0)
-    recruit(Species.Yuramon)
-    days_since_passed_out.set(0)
+    raw.call_digimon_routine(DigimonRoutine.new_digimon_check)
+    if engine.arg != 0:                # the Analogman cycle: on to the next General (no Koromon, the clock runs on)
+        back_dimension_portal.set(1)
+        recruit(Species.Yuramon)
+        narrator.say(page("{color 7}Analogman {color 1}", "Heh heh... One General down.", "The next waits in Freezeland."))
+    else:
+        recruit(Species.Koromon)
+        back_dimension_portal.set(0)
+        recruit(Species.Yuramon)
+        days_since_passed_out.set(0)
     slot5.walk_away(320, -1546, looks=3)
     slot5.leave()
     glances.set(0)

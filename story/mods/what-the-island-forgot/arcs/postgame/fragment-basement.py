@@ -1,6 +1,7 @@
 # The mansion basement station (screen 66): every win over ChaosPiedmon pays DV Chip E, and the first of a playthrough
 # Board Fragment3 too. The same rule as the fortress (fragment-fortress.py): this handler plays the base's section 60
 # with the rewards after a win and ends in the base's warp. A full bag: the Frig Key's menu.
+# The Analogman cycle: as there.
 from dw import *
 from dw.names import *
 from dw.text import text
@@ -29,7 +30,10 @@ def station():
     wait(2000)
     wait(2000)
     fight(chaospiedmon, escape=False)
-    chaospiedmon.walk(-100, 800)
+    # the base's point lies on a tile edge: the engine ends a walk only on the target's tile, and a General's longer
+    # stride can overshoot it every tick and walk round it forever (a hang seen after a ChaosPiedmon win). Its
+    # tile's centre (tools/dws/checks/walk_targets.py)
+    chaospiedmon.walk(-150, 850)
     chaospiedmon.play(43)
     wait(2000)
     # a lost fight wakes the tamer at Jijimon's; the reward comes where the base speaks first after the fight
@@ -66,10 +70,17 @@ def station():
     slot3.face(tamer)
     wait(1000)
     slot3.say(t60.u7)
-    recruit(Species.Koromon)
-    back_dimension_portal.set(0)
-    days_since_passed_out.set(0)
-    recruit(Species.Yuramon)
+    raw.call_digimon_routine(DigimonRoutine.new_digimon_check)
+    if engine.arg != 0:                # the Analogman cycle: the last General: the summit is next (no Koromon)
+        back_dimension_portal.set(0)
+        recruit(Species.Yuramon)
+        days_since_passed_out.set(0)   # Jijimon's reminder of the summit (fragment-portal.py) only 20 days on
+        narrator.say(page("{color 7}Analogman {color 1}", "So you beat all three...", "Come to the summit, brat."))
+    else:
+        recruit(Species.Koromon)
+        back_dimension_portal.set(0)
+        days_since_passed_out.set(0)
+        recruit(Species.Yuramon)
     slot3.walk_away(-40, -2800, looks=3)
     slot3.leave()
     glances.set(0)

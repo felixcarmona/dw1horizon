@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT), str(ROOT / 'tools')]
 from tools.dev.saves.releases import Emu
 from tools.dev.playtest.qol import test_card
+from tools.dev.playtest.analogman_cycle import Run
 from tools.langpatch import elf_symbols
 
 
@@ -43,7 +44,10 @@ def main():
         e.gs('set', 'gametime_running=0', 'hour=10', 'minute=0')
         e.poke('MOD_OPT_NEW_DIGIMON', struct.pack('<i', 0 if a.new_digimon_off else 1))
         e.gs('trigger', '50', '1')       # the game beaten
+        Run(e, out).settle('medal')      # its Ending medal box first: a warp with it open leaves a window on the screen
         e.gs('trigger', '256', '1')      # Digitamamon recruited: his summit scene is over
+        e.gs('trigger', '202', '0')      # the Analogman cycle's rest: no Koromon, the portal closed (fragment-portal.py)
+        e.gs('pstat', '16', '0')
         if not a.without_fragments:
             e.poke('INVENTORY', struct.pack('<30h', 128, 129, 130, *([-1] * 27)) + bytes([1, 1, 1]) + bytes(27)
                    + bytes([128, 129, 130]) + bytes([255] * 27) + bytes([30]))

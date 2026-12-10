@@ -5,7 +5,7 @@ Dimension portal stay as in the original on every branch: a broken root changes 
 restores the portal on 0.0.2 saves that lost it. The portal's roll (every 20 days, that restore, and the summit's reward in
 `arcs/summit/summit.py`) skips the stations whose Board Fragment the tamer owns (bag or Item Keeper): one draw among the
 stations still missing one; with none or all three owned it is the game's own draw of 1-3. NEW DIGIMON off pays the
-fragments too, so the rule is the same there. The three stations hold the Chaos Generals (ChaosGreymon in the fortress, ChaosPiedmon in the basement, ChaosSeadramon in the ice hall): their boss sheets are in the three map slots (`content/maps/OGRE02.json` slot 3, `ICSA08.json` slot 0, `CHKA01.json` slot 1: HP 8000 each, which NORMAL's late-game step turns into 12000; see the decision log), and the Digimon each had taken over is Agumon, Penguinmon and Tsukaimon (the map slot and the zone script change together: the engine spawns only the slot's species). The fights pay what the repeat Machinedramon paid: 9999 bits (slot `bits`); every win also gives the boss's DV Chip (A for ChaosGreymon, D for ChaosSeadramon, E for ChaosPiedmon), and the first win at each station in a playthrough a Board Fragment too (1 for ChaosGreymon, 2 for ChaosSeadramon, 3 for ChaosPiedmon), each with a "Received the ..." line. `fragment-fortress.py`, `fragment-sanctuary.py` and `fragment-basement.py` replace the station's section 60 (the `then=60` of the Back Dimension portal's warp): the same lines and moves as the base, after a win the chip and, while the tamer does not own the fragment (`has(..., keeper=True)`: neither in the bag nor at the Item Keeper), the fragment, and the base's warp to File City. Owning the fragment is the saved record (no flag: the mod's range 717-786 is full): it can't be dropped, sold or used, only stored at the Item Keeper as the Frig Key is (its count is saved, see docs/reference/save-format.md), and New Game+ starts with an empty bag and an empty Keeper, so each playthrough wins it once. With a full bag the tamer says the Frig Key's line and the item menu asks for something to throw out, again after a cancel, until the chip or the fragment fits (undroppable rows are greyed). The chip comes first: while the fragment is not in the bag a full bag holds at most 9 of the 10 undroppable kinds and has at least 10 slots, so there is always a droppable row for either; on a rematch the fragment may be in the bag, and with all ten undroppable kinds there (a 10-slot bag could have no droppable row) the menu is offered once and a cancel leaves the chip behind. With NEW DIGIMON off the scripts are the same, so the Machinedramon fights give the chips and the fragments too. A battle drop is not used because the station warps to File City at once, so a drop on the ground could not be picked up. With NEW DIGIMON off `npcSpeciesType` turns species 478-480 into Machinedramon's model and the map loader gives the slot Machinedramon's own sheet (HP and MP 9999, Offense 999, the rest 800) and 9999 bits, so the station is the original fight again. The first fight on the summit is untouched. The shared story source gives the second BlueMeramon in screen 227 its
+fragments too, so the rule is the same there. The three stations hold the Chaos Generals (ChaosGreymon in the fortress, ChaosPiedmon in the basement, ChaosSeadramon in the ice hall): their boss sheets are in the three map slots (`content/maps/OGRE02.json` slot 3, `ICSA08.json` slot 0, `CHKA01.json` slot 1: HP 8000 each, which NORMAL's late-game step turns into 12000; see the decision log), and the Digimon each had taken over is Agumon, Penguinmon and Tsukaimon (the map slot and the zone script change together: the engine spawns only the slot's species). The fights pay what the repeat Machinedramon paid: 9999 bits (slot `bits`); every win also gives the boss's DV Chip (A for ChaosGreymon, D for ChaosSeadramon, E for ChaosPiedmon), and the first win at each station in a playthrough a Board Fragment too (1 for ChaosGreymon, 2 for ChaosSeadramon, 3 for ChaosPiedmon), each with a "Received the ..." line. `fragment-fortress.py`, `fragment-sanctuary.py` and `fragment-basement.py` replace the station's section 60 (the `then=60` of the Back Dimension portal's warp): the same lines and moves as the base, after a win the chip and, while the tamer does not own the fragment (`has(..., keeper=True)`: neither in the bag nor at the Item Keeper), the fragment, and the base's warp to File City. Owning the fragment is the saved record (no flag: the mod's range 717-786 was full then): it can't be dropped, sold or used, only stored at the Item Keeper as the Frig Key is (its count is saved, see docs/reference/save-format.md), and New Game+ starts with an empty bag and an empty Keeper, so each playthrough wins it once (in the Analogman cycle below, again once the summit's machine has taken it). With a full bag the tamer says the Frig Key's line and the item menu asks for something to throw out, again after a cancel, until the chip or the fragment fits (undroppable rows are greyed). The chip comes first: while the fragment is not in the bag a full bag holds at most 9 of the 10 undroppable kinds and has at least 10 slots, so there is always a droppable row for either; on a rematch the fragment may be in the bag, and with all ten undroppable kinds there (a 10-slot bag could have no droppable row) the menu is offered once and a cancel leaves the chip behind. With NEW DIGIMON off the scripts are the same, so the Machinedramon fights give the chips and the fragments too. A battle drop is not used because the station warps to File City at once, so a drop on the ground could not be picked up. With NEW DIGIMON off `npcSpeciesType` turns species 478-480 into Machinedramon's model and the map loader gives the slot Machinedramon's own sheet (HP and MP 9999, Offense 999, the rest 800) and 9999 bits, so the station is the original fight again. The first fight on the summit is untouched. The shared story source gives the second BlueMeramon in screen 227 its
 missing battle in both story modes.
 
 `blackwargreymon.py` adds the one fight above the final one: BlackWarGreymon stands in the Back Dimension (screen 227),
@@ -15,10 +15,52 @@ money). Its sheet (11000 HP, 1100 Offense, 900 Defense before the difficulty fac
 moves (`content/battle/enemy-movesets.json`, with its finisher Terra Destroyer one choice in seven) were set from live fights:
 `tools/dev/playtest/hard_battles.py ... --cases boss --boss-screen 227 --boss-slot 4`.
 
-`chaos-lord.py` brings Analogman back to the summit (225) once the three Board Fragments are together, written from
-Hellen Vess's draft (community): Chaosdramon first, then Analogman as NeoCrimson. It asks for the game beaten,
-Digitamamon already recruited (his summit scene comes first), NEW DIGIMON on (read with DIGIMON routine 19) and the three
-fragments in the bag, not at the Item Keeper. The fragments are kept, so the fight can be had again; the scene ends with
-a warp to File City, so it does not start twice on one visit. It recruits nobody, gates nothing and pays no bits. Analogman leaves the screen during the first fight: a
-fight waits for every visible bystander to run off, and that model has no run clip, so the game would hang on the
-"BATTLE" banner. `tools/dev/playtest/chaos_lord.py` plays the whole scene.
+## The Analogman cycle (NEW DIGIMON on)
+
+After the ending the post-game is a cycle instead of the original's one station every 20 days. It has no flag of its
+own: the original engine's free flags (717-788) are all taken, by the story and by the starter mod's two. The portal
+(pstat 16) says where it stands: 0 with Koromon not recruited is the rest (Analogman away), 3, 1 and 2 the Generals one
+after another, 4 the summit's door open (`CHAOS_DOOR_OPEN`, `state.py`; the game's scripts test the portal only for 1, 2
+and 3, apart from Jijimon's talk, whose "the same evil" lines then play as they do with a station open). Two of the
+engine's daily counters are the clocks: `days_since_passed_out` (pstat 28) is Analogman's and `garurumon_promise_days`
+(pstat 29) Machinedramon's. No saved pstat of the original's 7-15 was free (7 is the curling cups', 8-15 the mod's).
+
+- The ending (`arcs/summit/summit.py`), with NEW DIGIMON on, opens no station and sets Analogman's clock to 19, so he
+  comes back the next day; it also raises Machinedramon's clock to 20 so that he is ready at once (not while
+  Garurumon's fair duel is pending: that counter is the duel's then). The game's own summit (one or two roots broken)
+  rolls the original's station at its end; its farewell in File City (`arcs/summit/farewell.py`) closes it again and
+  sets the same clocks, so both endings start the cycle the same way.
+- `fragment-portal.py` (File City, script 162): a save that comes to the option on after an original station was beaten
+  (the portal closed, Koromon recruited) enters the cycle on its next visit the same way: Koromon and Punimon leave (the
+  original's 20-day roll needs both, so it stops) and the clocks are set as at the ending. With the portal at 0, no
+  Koromon and the clock at 20, Jijimon tells of Analogman and the portal opens on the fortress (3); the Back Dimension's
+  chests refill, as the original does when its draw is the fortress. If the three fragments are already owned (bag or
+  Item Keeper), he sends the tamer to the summit instead, and says it again every 20 days until they go into the
+  machine. With NEW DIGIMON off the same state is the original's (the roll below); a door left open is closed then (its
+  fragments stay in the machine, so the Generals pay them again once the option is on).
+- The stations (`fragment-*.py`): in the cycle a win sends the portal on to the next General (fortress 3, ice hall 1,
+  basement 2, then 0 and the summit) with a line from Analogman, recruits Yuramon as the original, and neither brings
+  Koromon back nor resets the clock (the basement resets it, for Jijimon's reminder). The rewards are the same as
+  outside the cycle: 9999 bits in the slot, the DV Chip, and the fragment while it is not owned (so a fragment at the Item
+  Keeper is never paid twice).
+- `chaos-lord.py` (the summit, 225): after Digitamamon's scene, with the Generals done (portal 0) and the three fragments
+  in the bag, the tamer is asked whether to put them in the machine. Yes takes them and opens the door; no walks the
+  tamer back off the trigger. With the door open the scene plays: Chaosdramon, then Analogman as NeoCrimson. A lost
+  fight wakes the tamer at Jijimon's (the engine's own) and the door stays open: the next visit fights again, with no
+  Generals and no fragments. The win closes the door and resets Analogman's clock: 20 days later he comes back and the
+  cycle starts over. Fragments at the Item Keeper count as owned for the stations and Jijimon, but the machine takes
+  them only from the bag. Chaosdramon and NeoCrimson pay no bits. Analogman leaves the screen during the first fight: a
+  fight waits for every visible bystander to run off, and that model has no run clip, so the game would hang on the
+  "BATTLE" banner.
+- Machinedramon (`arcs/factory/machinedramon*.py`): with NEW DIGIMON on, after the ending, once the town has reopened
+  (`factory_giromon_beaten`) and while his clock is at 20 or more, 158's door leads to the wrecked computer room (160) whatever
+  the town's state, Giromon is not there, and the rebuilt Machinedramon waits where it stood; Andromon (157) tells of
+  it. The original's sheet: HP and MP 9999, Offense 999, Defense, Speed and Brains 800, 9999 bits, no item. A win sets
+  his clock to 0 (20 days); a loss leaves it. The clock is the counter the original reads only while Garurumon's fair
+  duel is pending: a win there delays a pending duel by one day at most, and a duel promised after the ending stamps the
+  counter with the year (STORE_DATE), which adds at most that many days to Machinedramon's wait.
+
+New Game+ starts from a new save's portal and counters, so a new run starts outside the cycle. With NEW DIGIMON
+off everything is the original's: the portal every 20 days, the Machinedramon stations, the summit untouched, 158's door
+to 159 or 160. `tools/dev/playtest/analogman_cycle.py` plays the cycle and the rematch (and `--new-digimon-off`);
+`tools/dev/playtest/chaos_lord.py` plays the summit's scene alone.

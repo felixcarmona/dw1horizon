@@ -425,17 +425,18 @@ async function writeDisc(m) {
   const t0 = performance.now();
   const root = await navigator.storage.getDirectory();
   const top = await root.getDirectoryHandle(OPFS_DIR, { create: true });
-  // every hole's file opened for synchronous reads, once: two disc paths can share one built file
-  // (a second access handle on the same file throws NoModificationAllowedError)
-  const handles = new Map(), opened = new Map();
+  // Every hole's file as a File snapshot, read synchronously when Python asks: nothing stays open. An access handle
+  // per hole, all at once, ran Safari out of platform file handles ("UnknownError: Invalid platform file handle")
+  const holeFiles = new Map(), byRel = new Map();   // two disc paths can share one built file
   for (const [disc_path, rel] of m.holes) {
-    if (!opened.has(rel)) {
+    if (!byRel.has(rel)) {
       const [dir, name] = split(rel);
       const h = await (await opfsDir(`tree${dir ? '/' + dir : ''}`, false)).getFileHandle(name);
-      opened.set(rel, await h.createSyncAccessHandle());
+      byRel.set(rel, await h.getFile());
     }
-    handles.set(disc_path, opened.get(rel));
+    holeFiles.set(disc_path, byRel.get(rel));
   }
+  const reader = new FileReaderSync();
   for (const q of m.localized || []) {
     const b = await opfsRead(`localized/${q}`);
     FS.mkdirTree(split(`/tmp/localized/${q}`)[0]);
@@ -447,13 +448,8 @@ async function writeDisc(m) {
   let at = 0, lastPost = 0;
   const total = m.size;
   let checked = 0;
-  const readHole = (p) => {
-    const h = handles.get(p);
-    const b = new Uint8Array(h.getSize());
-    h.read(b, { at: 0 });
-    return b;
-  };
-  const holeSize = (p) => handles.get(p).getSize();
+  const readHole = (p) => new Uint8Array(reader.readAsArrayBuffer(holeFiles.get(p)));
+  const holeSize = (p) => holeFiles.get(p).size;
   // Python copies each bounded chunk before calling JS: no PyProxy or WASM view crosses the storage API.
   const write = (data) => {
     const written = outH.write(data, { at });
@@ -544,7 +540,6 @@ json.dumps(res)
   } catch (e) {
     post({ kind: 'done', ok: false, code: 'exception', out: patchError(e) });
   } finally {
-    for (const h of opened.values()) h.close();
     outH.close();
   }
 }
