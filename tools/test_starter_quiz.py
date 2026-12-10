@@ -175,11 +175,14 @@ class QuizTest(unittest.TestCase):
         self.assertEqual(len(old), 35)
         old[30] = 'name.confirm_partner'  # same entry, without echoing the hidden default
         self.assertEqual(new[:35], old)
-        self.assertEqual(len(new), 62)
+        self.assertEqual(len(new), 63)
         self.assertEqual(new[35], 'name.quiz.intro')
         self.assertEqual(new[57], 'name.quiz.result')
         self.assertEqual(new[58:61], ['name.look.ask', 'name.look.answers', 'name.look.how'])  # boy or girl, the Look page
-        self.assertEqual(new[61:], ['name.quiz.choose.ask'])  # a partner in mind: 0x3d, answered with 0x22's Yes/No
+        self.assertEqual(new[61:], ['name.quiz.choose.ask', 'name.quiz.choose.answers'])  # 0x3d, its No/Yes 0x3e
+        entries = re.findall(r'^        goto (\w+);$', expanded, re.M)  # the section's entry table, one per line
+        self.assertEqual(len(entries), len(new))
+        self.assertEqual(entries[61:], ['choose0', 'choose1'])
 
     def test_actual_build_profile_includes_quiz_table(self):
         # The full driver uses --exe mods, not species. Compile a small real
@@ -200,7 +203,7 @@ class QuizTest(unittest.TestCase):
             shutil.copy(Q.ROOT / 'story/base/names.dws', base)
             # (the story's MAPHEAD no longer fits the disc's own 25000-byte buffer, 27466 bytes: every shipped build compiles it
             # with --exe mods, derive/steps/story.py, whose buffer is 0x6800; the original profile still checks the legacy table)
-            for exe, capacity, expected in [('original', 32768, 35), ('mods', 32768, 62)]:
+            for exe, capacity, expected in [('original', 32768, 35), ('mods', 32768, 63)]:
                 with self.subTest(exe=exe), patch.object(backend, 'MAPHEAD_MAX_GIVEN', capacity), \
                      patch.object(backend, 'FONT_NAME_GIVEN', 'b'), \
                      patch.object(backend, 'FONT_GLYPHS_GIVEN', len(backend.EXTRA_ORDER)):
@@ -234,16 +237,16 @@ class QuizTest(unittest.TestCase):
             bank = json.loads((Q.ROOT / 'text' / (lang + '.json')).read_text())
             lines = {k: v for k, v in bank.items()
                      if k.startswith('name.quiz.') or k == 'name.confirm_partner'}
-            self.assertEqual(len(lines), 25, lang)
+            self.assertEqual(len(lines), 26, lang)
             for fontname in ('b', 'original'):
                 font = dict(name=fontname, extra=True)
                 for key, rows in lines.items():
                     with self.subTest(lang=lang, font=fontname, key=key):
                         self.assertTrue(layout.fits(rows[0], font))
                         if key.endswith('.answers'):
-                            self.assertEqual(len(rows), 4)
+                            self.assertEqual(len(rows), 3 if key == 'name.quiz.choose.answers' else 4)  # No/Yes
                             for i, row in enumerate(rows[1:]):
-                                self.assertTrue(layout.fits(row, font, last_row=i == 2), row)
+                                self.assertTrue(layout.fits(row, font, last_row=i == len(rows) - 2), row)
                         else:
                             for name in names if key.endswith('.result') else ['']:
                                 text = ' '.join(rows[1:]).replace('{partner}', name)
@@ -397,11 +400,11 @@ void showMapheadSelection(int e, int owner, int count, int *sel, int section) {
             step(0x29)
             self.assertEqual((entry.value, next_state.value), (0x3d, 0x2a))
             step(0x2a)
-            self.assertEqual((entry.value, next_state.value), (0x22, 0x2b))  # Yes 0x2b, No 0x2c
-            step(0x2c)
+            self.assertEqual((entry.value, next_state.value), (0x3e, 0x2b))  # No 0x2b, Yes 0x2c
+            step(0x2b)
             self.assertEqual(state.value, 0x23)  # No: question 1
             var('pstat').value = -1
-            step(0x2b)  # the carousel opens in Jijimon's scene, no fade
+            step(0x2c)  # Yes: the carousel opens in Jijimon's scene, no fade
             self.assertEqual((state.value, var('page_opened').value), (0x2e, 1))
             step(0x2e)
             self.assertEqual(state.value, 0x2e)  # the page stays

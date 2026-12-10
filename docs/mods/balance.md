@@ -541,13 +541,14 @@ vaccine/data/virus, bold/calm/cunning. Mech shares air. There is no random draw.
 | air / virus | DemiDevimon | Monmon | DemiDevimon |
 
 
-Before the first question Jijimon asks whether the player already has a partner in mind (MAPHEAD 1238 line 0x3d in
-every language, answered with the Yes/No of line 0x22: the Spanish table has no room for a second line). No runs the questions unchanged. Yes opens a carousel in Jijimon's scene: each species the grid in use can
-give stands beside him as its own animated model, its name above and an arrow at each side, in starter-list order
+Before the first question Jijimon asks whether the player already has a Digimon (MAPHEAD 1238 line 0x3d in every
+language, answered with line 0x3e's No/Yes: No first, where the cursor starts; cancel answers nothing, as on every
+new-game question). No runs the questions unchanged. Yes opens a carousel in Jijimon's scene: each species the grid
+in use can give stands beside him as its own animated model, its name above and an arrow at each side, in starter-list order
 (left and right go round): 37 with NEW DIGIMON on, the nine originals with it off. Nothing else can be picked, so the
 recolours that come from evolution stay out. The pick writes p254 and goes on at the result line (0x39), exactly as
-the questions' result does; cancel goes back to the question. The carousel lives in the SHOP overlay (`starterPage*`,
-`script_menu.c`) with its state past the overlay's seal; each model is read through the file queue into the
+the questions' result does; cancel goes back to the question, No selected again. The carousel lives in the SHOP
+overlay (`starterPage*`, `script_menu.c`) with its state past the overlay's seal; each model is read through the file queue into the
 partner's own buffer and texture slot, free until the opening creates the partner, so the main executable and the
 heap do not change. New Game+ skips the question and asks the seven questions as before.
 

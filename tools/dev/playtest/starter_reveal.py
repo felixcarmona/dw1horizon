@@ -37,6 +37,8 @@ def main():
     parser.add_argument('--port', type=int, default=39481)
     parser.add_argument('--pick', metavar='MOVES')
     parser.add_argument('--back', action='store_true')
+    parser.add_argument('--cancel-question', action='store_true',
+                        help='cancel twice on the partner question (it stays), then No')
     parser.add_argument('--classic', action='store_true')
     parser.add_argument('--japanese', action='store_true')
     parser.add_argument('--ngplus', action='store_true')
@@ -47,7 +49,9 @@ def main():
     e = Emu(args.disc, args.exe, args.port, str(out))
     for name, (address, _, _) in elf_symbols(args.exe + '.elf').items():
         e.table.setdefault(name, address)
-    trace, shots, questions = [], set(), []
+    trace, shots, questions, cursors = [], set(), [], {}
+    carousel_seen = False
+    cancels, stayed = 0, []
     started = time.monotonic()
     def shot(name):
         e.wait(1.5)
@@ -126,16 +130,31 @@ def main():
             # Jijimon's question before the first: a partner in mind?
             if state == 1 and next_state == 0x2a and mode == 1 and 'partner-question' not in shots:
                 shot('partner-question')
-            if state == 1 and next_state == 0x2b and mode == 2:
-                if 'partner-answers' not in shots:
-                    shot('partner-answers')
-                if args.pick is None:
+            if state == 1 and next_state == 0x2b and mode == 2:  # No first, where the cursor starts; then Yes
+                answers = 'partner-answers-again' if carousel_seen else 'partner-answers'
+                if answers not in shots:
+                    shot(answers)
+                    cursors[answers] = peek('DIALOGUE_SELECTION+10', 'H')  # DialogueSelection.current
+                if args.cancel_question and cancels < 2:  # cancel answers nothing here: still asked, No still on
+                    e.press('CANCEL', 4)
+                    e.wait(1.5)
+                    cancels += 1
+                    after = e.ram()
+                    stayed.append((peek('SCRIPT_STATE_2', 'H', after), peek('SCRIPT_NEXT_STATE_2', 'H', after),
+                                   peek('SCRIPT_TEXTBOX_MODE', 'B', after), peek('DIALOGUE_SELECTION+10', 'H', after)))
+                    if cancels == 2:
+                        shot('partner-answers-after-cancel')
+                    continue
+                want = 1 if args.pick is not None else 0
+                if peek('DIALOGUE_SELECTION+10', 'H') != want:  # a dropped press moves nothing: read, not count
                     e.press('DOWN', 4)
                     e.wait(0.4)
+                    continue
                 e.press('CONFIRM', 4)
                 e.wait(1)
                 continue
             if state == 0x2e:  # the carousel: once the first model stands there, its own presses
+                carousel_seen = True
                 # starterPageState: list[38], n, sel, wait, settle, reading, phase, nudge, frame, int16 shown
                 page = e.A('starterPageState') - 0x80000000
                 n, sel, wait, reading = ram[page + 38], ram[page + 39], ram[page + 40], ram[page + 42]
@@ -232,6 +251,8 @@ def main():
             raise RuntimeError('quiz/awakening timed out')
         assert len(questions) == (0 if args.pick is not None else 7), questions
         assert ('partner-question' in shots) == (not args.ngplus), shots
+        assert all(c == 0 for c in cursors.values()), cursors  # No selected, also after the carousel
+        assert all(x == (1, 0x2b, 2, 0) for x in stayed) and len(stayed) == (2 if args.cancel_question else 0), stayed
         ram = e.ram()
         p254 = result_p254
         partner = struct.unpack_from('<i', ram, peek('ENTITY_TABLE+4', 'I', ram) - 0x80000000)[0]  # Entity.type
@@ -242,7 +263,7 @@ def main():
         assert {'result', 'naming-question', 'partner-keyboard', 'name-confirmation', 'first-partner'} <= shots, shots
         e.run('save', str(out / 'first-partner.state'))
         result = dict(ok=True, language=args.lang, ram_bytes=len(e.ram()), answers=questions, picked=picked,
-                      p254=p254, partner_species=partner,
+                      question_cursor=cursors, after_cancel=stayed, p254=p254, partner_species=partner,
                       screenshots=sorted(shots), trace=trace,
                       executable_sha256=hashlib.sha256(Path(args.exe).read_bytes()).hexdigest())
         (out / 'evidence.json').write_text(json.dumps(result, indent=2) + '\n')

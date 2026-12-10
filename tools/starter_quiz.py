@@ -41,7 +41,7 @@ def check_reveal_text():
     for lang in CODES:
         bank = json.loads((ROOT / 'text' / (lang + '.json')).read_text())
         for key in ('name.quiz.result', 'name.ask_partner', 'name.ask_partner_choice', 'name.confirm_partner',
-                    'name.quiz.choose.ask'):
+                    'name.quiz.choose.ask', 'name.quiz.choose.answers'):
             rows = bank[key]
             text = ' '.join(rows)
             # Only speaker colours and the player's own name may be interpolated.

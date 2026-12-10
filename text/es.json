@@ -169,12 +169,13 @@
  ],
  "name.quiz.result": [
   "{color 7}Jijimon {color 1}",
-  "Mmm, ya veo, ya veo.",
+  "Ya veo, ya veo.",
   "Tu compañero te estará",
   "esperando."
  ],
- "name.look.ask": ["{color 7}Jijimon {color 1}", "Dime, ¿eres chico o chica?"],
+ "name.look.ask": ["{color 7}Jijimon {color 1}", "¿Eres chico o chica?"],
  "name.look.answers": ["{color 6}{player}{color 1}", "Chico", "Chica"],
  "name.look.how": ["{color 7}Jijimon {color 1}", "¿Y cómo eres?"],
- "name.quiz.choose.ask": ["{color 7}Jijimon {color 1}", "¿Ya tienes uno pensado?"]
+ "name.quiz.choose.ask": ["{color 7}Jijimon {color 1}", "¿Ya tienes un Digimon?"],
+ "name.quiz.choose.answers": ["{color 6}{player}{color 1}", "No", "Sí"]
 }

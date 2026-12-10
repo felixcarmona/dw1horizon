@@ -175,5 +175,6 @@
  "name.look.ask": ["{color 7}Jijimon {color 1}", "Prima del tuo nome, dimmi:", "sei un ragazzo o una ragazza?"],
  "name.look.answers": ["{color 6}{player}{color 1}", "Un ragazzo", "Una ragazza"],
  "name.look.how": ["{color 7}Jijimon {color 1}", "E che aspetto hai?"],
- "name.quiz.choose.ask": ["{color 7}Jijimon {color 1}", "Hai già in mente", "un compagno?"]
+ "name.quiz.choose.ask": ["{color 7}Jijimon {color 1}", "Hai già un Digimon?"],
+ "name.quiz.choose.answers": ["{color 6}{player}{color 1}", "No", "Sì"]
 }
