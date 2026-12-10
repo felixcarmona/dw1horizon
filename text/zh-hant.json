@@ -184,5 +184,7 @@
   "name.look.how": [
     "{color 7}公公獸{color 1}",
     "你長什麼樣子呢？"
-  ]
+  ],
+  "name.quiz.choose.ask": ["{color 7}公公獸{color 1}", "你已經有數碼暴龍了嗎？"],
+  "name.quiz.choose.answers": ["{color 6}{player}{color 1}", "沒有", "有"]
 }

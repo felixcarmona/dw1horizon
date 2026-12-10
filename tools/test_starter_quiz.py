@@ -44,6 +44,19 @@ class QuizTest(unittest.TestCase):
     def test_distribution(self):
         self.assertEqual(sum(Q.check(Q.load()).values()), 2187)
 
+    def test_partner_list_offers_exactly_the_quiz_results(self):
+        data = Q.load()
+        for option, count in ((True, 37), (False, 9)):
+            with self.subTest(new_digimon=option):
+                offered = Q.choices(data, option)
+                reached = {Q.result(data, path, option) for path in itertools.product(range(3), repeat=7)}
+                self.assertEqual(len(offered), count)
+                self.assertEqual(set(offered), reached)
+                self.assertEqual(offered, sorted(offered))
+                self.assertFalse({data['starters'][i] for i in offered} & (set(Q.RECOLOURS) | set(Q.EVOLUTION_ONLY)))
+        self.assertNotIn(data['starters'].index(32), Q.choices(data))  # Kunemon: NEW DIGIMON off only
+        self.assertIn(data['starters'].index(32), Q.choices(data, False))
+
     def test_changed_cells_and_original_fallback(self):
         data = Q.load()
         self.assertEqual([data['starters'][data['quiz']['cells'][i]] for i in (33, 34, 35, 26, 24)],
@@ -162,10 +175,14 @@ class QuizTest(unittest.TestCase):
         self.assertEqual(len(old), 35)
         old[30] = 'name.confirm_partner'  # same entry, without echoing the hidden default
         self.assertEqual(new[:35], old)
-        self.assertEqual(len(new), 61)
+        self.assertEqual(len(new), 63)
         self.assertEqual(new[35], 'name.quiz.intro')
         self.assertEqual(new[57], 'name.quiz.result')
-        self.assertEqual(new[58:], ['name.look.ask', 'name.look.answers', 'name.look.how'])  # boy or girl, the Look page
+        self.assertEqual(new[58:61], ['name.look.ask', 'name.look.answers', 'name.look.how'])  # boy or girl, the Look page
+        self.assertEqual(new[61:], ['name.quiz.choose.ask', 'name.quiz.choose.answers'])  # 0x3d, its No/Yes 0x3e
+        entries = re.findall(r'^        goto (\w+);$', expanded, re.M)  # the section's entry table, one per line
+        self.assertEqual(len(entries), len(new))
+        self.assertEqual(entries[61:], ['choose0', 'choose1'])
 
     def test_actual_build_profile_includes_quiz_table(self):
         # The full driver uses --exe mods, not species. Compile a small real
@@ -186,7 +203,7 @@ class QuizTest(unittest.TestCase):
             shutil.copy(Q.ROOT / 'story/base/names.dws', base)
             # (the story's MAPHEAD no longer fits the disc's own 25000-byte buffer, 27466 bytes: every shipped build compiles it
             # with --exe mods, derive/steps/story.py, whose buffer is 0x6800; the original profile still checks the legacy table)
-            for exe, capacity, expected in [('original', 32768, 35), ('mods', 32768, 61)]:
+            for exe, capacity, expected in [('original', 32768, 35), ('mods', 32768, 63)]:
                 with self.subTest(exe=exe), patch.object(backend, 'MAPHEAD_MAX_GIVEN', capacity), \
                      patch.object(backend, 'FONT_NAME_GIVEN', 'b'), \
                      patch.object(backend, 'FONT_GLYPHS_GIVEN', len(backend.EXTRA_ORDER)):
@@ -220,16 +237,16 @@ class QuizTest(unittest.TestCase):
             bank = json.loads((Q.ROOT / 'text' / (lang + '.json')).read_text())
             lines = {k: v for k, v in bank.items()
                      if k.startswith('name.quiz.') or k == 'name.confirm_partner'}
-            self.assertEqual(len(lines), 24, lang)
+            self.assertEqual(len(lines), 26, lang)
             for fontname in ('b', 'original'):
                 font = dict(name=fontname, extra=True)
                 for key, rows in lines.items():
                     with self.subTest(lang=lang, font=fontname, key=key):
                         self.assertTrue(layout.fits(rows[0], font))
                         if key.endswith('.answers'):
-                            self.assertEqual(len(rows), 4)
+                            self.assertEqual(len(rows), 3 if key == 'name.quiz.choose.answers' else 4)  # No/Yes
                             for i, row in enumerate(rows[1:]):
-                                self.assertTrue(layout.fits(row, font, last_row=i == 2), row)
+                                self.assertTrue(layout.fits(row, font, last_row=i == len(rows) - 2), row)
                         else:
                             for name in names if key.endswith('.result') else ['']:
                                 text = ' '.join(rows[1:]).replace('{partner}', name)
@@ -298,14 +315,22 @@ struct { struct { struct { int type; } entity; } digimonEntity; char name[32]; }
 struct { int state; } UI_BOX_DATA[3];
 void setTrigger(int n) { (void)n; }
 void unsetTrigger(int n) { (void)n; }
-int32_t isTriggerSet(uint16_t n) { (void)n; return 0; }  /* a first run: no New Game Plus (trigger 642) */
+int ngplus, pstat = -1, page_result, page_opened, page_closed;
+int32_t isTriggerSet(uint16_t n) { return n == 642 && ngplus; }  /* New Game Plus: trigger 642 */
+int16_t FADE_OUT_CURRENT = 0x14;
+void fadeToBlack(int16_t n) { (void)n; }
+void fadeFromBlack(int16_t n) { (void)n; }
+struct { uint8_t list[38]; uint8_t n, sel, wait, settle, reading, phase; int8_t nudge; uint8_t frame; } starterPageState;
+void starterPageOpen(void) { page_opened++; }
+int32_t starterPageTick(void) { return page_result; }
+void starterPageClose(void) { page_closed++; }
 void closeBox(int n) { (void)n; }
 void triggerBoxCloseFlag(int n) { (void)n; }
 void setInputRepeatMask(int n) { (void)n; }
 void setupNewGameDialogueBox(void) {}
 void setupNameSelectorBox(void) {}
 void setupNameDisplayBox(void) {}
-void writePStat(int n, int v) { (void)n; (void)v; }
+void writePStat(int n, int v) { if (n == PSTAT_254) pstat = v; }
 int modNewGameStarter(void) { return 263; }
 uint8_t modQuizResult(const uint8_t *answers) { (void)answers; return 12; }
 void modPartnerNameSetSpecies(int n) {
@@ -364,6 +389,60 @@ void showMapheadSelection(int e, int owner, int count, int *sel, int section) {
             self.assertEqual(state.value, 0x1e)
             flags.value = 3  # renaming after meeting the partner remains unchanged
             self.assertEqual(step(0x16), 1)
+            # Before question 1: a partner in mind? Not asked in New Game Plus.
+            next_state = var('SCRIPT_NEXT_STATE_2')
+            step(2)
+            self.assertEqual((entry.value, next_state.value), (0x23, 0x29))
+            var('ngplus').value = 1
+            step(2)
+            self.assertEqual((entry.value, next_state.value), (0x23, 0x23))
+            var('ngplus').value = 0
+            step(0x29)
+            self.assertEqual((entry.value, next_state.value), (0x3d, 0x2a))
+            step(0x2a)
+            self.assertEqual((entry.value, next_state.value), (0x3e, 0x2b))  # No 0x2b, Yes 0x2c
+            step(0x2b)
+            self.assertEqual(state.value, 0x23)  # No: question 1
+            var('pstat').value = -1
+            step(0x2c)  # Yes: the carousel opens in Jijimon's scene, no fade
+            self.assertEqual((state.value, var('page_opened').value), (0x2e, 1))
+            step(0x2e)
+            self.assertEqual(state.value, 0x2e)  # the page stays
+            var('page_result').value = 2
+            step(0x2e)
+            self.assertEqual((state.value, var('page_closed').value, var('pstat').value), (0x29, 1, -1))  # back: asked again
+            page = ctypes.c_uint8.in_dll(lib, 'starterPageState')
+            ctypes.memmove(ctypes.addressof(page), bytes(range(10, 48)), 38)
+            ctypes.c_uint8.from_address(ctypes.addressof(page) + 38 + 1).value = 5  # sel
+            var('page_result').value = 1
+            step(0x2e)
+            self.assertEqual(var('pstat').value, 15)  # the pick, as the answers' result
+            self.assertEqual((entry.value, next_state.value), (0x39, 0x30))  # then as after the seventh answer
+
+    def test_production_partner_list(self):
+        source = engine_source('src/shop/script_menu.c')
+        if not source.exists() or not shutil.which('cc'):
+            self.skipTest('needs a prepared decomp tree and a host C compiler')
+        found = re.search(r'int32_t starterPageList\(uint8_t \*list\)\n\{.*?\n\}', source.read_text(), re.S)
+        if found is None:
+            self.skipTest('prepared decomp tree does not include the partner list')
+        data = Q.load()
+        header = (source.parents[2] / 'include/dw/mod_rules.h').read_text()
+        defines = '\n'.join(line for line in header.splitlines()
+                            if line.startswith(('#define MOD_NEWGAME_SIZE', '#define MOD_QUIZ_')))
+        with tempfile.TemporaryDirectory() as tmp:
+            c, so = Path(tmp) / 'list.c', Path(tmp) / 'list.so'
+            c.write_text('#include <stdint.h>\nint32_t MOD_OPT_NEW_DIGIMON = 1;\n' + defines + '\n'
+                         'int32_t MOD_NEWGAME[MOD_NEWGAME_SIZE];\n' + found[0])
+            subprocess.run(['cc', '-shared', '-fPIC', '-Wall', '-Wextra', '-Werror', '-O2', c, '-o', so], check=True)
+            lib = ctypes.CDLL(str(so))
+            table = (ctypes.c_uint8 * (80 + Q.SIZE)).in_dll(lib, 'MOD_NEWGAME')
+            table[80:] = Q.pack(data)
+            option = ctypes.c_int32.in_dll(lib, 'MOD_OPT_NEW_DIGIMON')
+            for option.value in (1, 0):
+                out = (ctypes.c_uint8 * Q.COUNT)()
+                n = lib.starterPageList(out)
+                self.assertEqual(list(out[:n]), Q.choices(data, option.value != 0))
 
 
 if __name__ == '__main__':

@@ -51,10 +51,10 @@
  "qol.mansion_key_used_up": "Todas las puertas de la mansión están abiertas. Ya no necesitas la {color 6}Llave de mansión{color 1}.",
  "name.ask_partner": [
   "{color 7}Jijimon {color 1}",
-  "¿Quieres ponerle un nombre",
+  "¿Le ponemos nombre",
   "a tu Digimon?"
  ],
- "name.confirm_partner": ["{color 7}Jijimon {color 1}", "¿Lo dejamos así, entonces?"],
+ "name.confirm_partner": ["{color 7}Jijimon {color 1}", "¿Lo dejamos así?"],
  "name.ask_partner_choice": [
   "{color 6}{player}{color 1}",
   "Sí",
@@ -64,7 +64,7 @@
   "{color 7}Jijimon {color 1}",
   "Solo son 7 preguntas. Tus",
   "respuestas me dirán qué Digimon",
-  "va contigo."
+  "te va."
  ],
  "name.quiz.q1.number": [
   "{color 7}Jijimon {color 1}",
@@ -169,11 +169,12 @@
  ],
  "name.quiz.result": [
   "{color 7}Jijimon {color 1}",
-  "Mmm, ya veo, ya veo.",
-  "Tu compañero te estará",
-  "esperando."
+  "Ya veo.",
+  "Tu compañero te espera."
  ],
- "name.look.ask": ["{color 7}Jijimon {color 1}", "Antes de tu nombre, dime:", "¿eres chico o chica?"],
+ "name.look.ask": ["{color 7}Jijimon {color 1}", "¿Eres chico o chica?"],
  "name.look.answers": ["{color 6}{player}{color 1}", "Chico", "Chica"],
- "name.look.how": ["{color 7}Jijimon {color 1}", "¿Y qué aspecto tienes?"]
+ "name.look.how": ["{color 7}Jijimon {color 1}", "¿Cómo eres?"],
+ "name.quiz.choose.ask": ["{color 7}Jijimon {color 1}", "¿Ya tienes un Digimon?"],
+ "name.quiz.choose.answers": ["{color 6}{player}{color 1}", "No", "Sí"]
 }

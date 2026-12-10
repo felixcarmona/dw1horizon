@@ -6,6 +6,11 @@ confirmation screenshots. Uses fresh cards and pad input for every question and
 name. Sets only the boot language cursor; each language uses its own boot. Example:
   python3 tools/dev/playtest/starter_reveal.py build/full.cue \
     --exe build/full/exe/SLUS_010.32 --lang es --out build/reveal-es
+
+Jijimon first asks whether a partner is in mind: No by default (the seven questions). --pick MOVES says Yes
+and picks from the carousel after the moves (comma-separated pad buttons, e.g. RIGHT,RIGHT or LEFT; '-' for
+none); --back first leaves the carousel once with cancel; --save-carousel STATE saves a state at it. --classic turns NEW DIGIMON off, --japanese the JAPANESE
+CONTROLS on, --ngplus sets trigger 642 (New Game Plus: no such question) before Jijimon's first line.
 """
 import argparse
 import hashlib
@@ -30,13 +35,23 @@ def main():
     parser.add_argument('--lang', choices=CODES, default='en')
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--port', type=int, default=39481)
+    parser.add_argument('--pick', metavar='MOVES')
+    parser.add_argument('--back', action='store_true')
+    parser.add_argument('--cancel-question', action='store_true',
+                        help='cancel twice on the partner question (it stays), then No')
+    parser.add_argument('--classic', action='store_true')
+    parser.add_argument('--japanese', action='store_true')
+    parser.add_argument('--ngplus', action='store_true')
+    parser.add_argument('--save-carousel', type=Path, metavar='STATE', help='a save state at the carousel')
     args = parser.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     e = Emu(args.disc, args.exe, args.port, str(out))
     for name, (address, _, _) in elf_symbols(args.exe + '.elf').items():
         e.table.setdefault(name, address)
-    trace, shots, questions = [], set(), []
+    trace, shots, questions, cursors = [], set(), [], {}
+    carousel_seen = False
+    cancels, stayed = 0, []
     started = time.monotonic()
     def shot(name):
         e.wait(1.5)
@@ -44,6 +59,8 @@ def main():
         shots.add(name)
     def peek(name, fmt='i', ram=None):
         return e.peek(name, fmt, ram)
+    def starter_type(ram, index):  # MOD_QUIZ_STARTERS[index]
+        return struct.unpack_from('<H', ram, e.A('MOD_NEWGAME') - 0x80000000 + 80 + 2 * index)[0]
     try:
         e.start(None)
         # Pin only the language cursor: START can dismiss the intro and picker in
@@ -80,6 +97,10 @@ def main():
             e.wait(0.7)
         last = None
         keyboard_done = set()
+        backed = not args.back
+        picked = None
+        result_p254 = None
+        row_at = {}
         while time.monotonic() - started < 900:
             ram = e.ram()
             state = peek('SCRIPT_STATE_2', 'H', ram)
@@ -92,17 +113,94 @@ def main():
                 row = dict(seconds=round(time.monotonic()-started, 2), state=state,
                            next=next_state, mode=mode, flags=flags, screen=screen)
                 trace.append(row)
+                row_at[id(row)] = time.monotonic()
                 print(row, flush=True)
                 last = now
+            if state == 1 and next_state == 2 and 'options-set' not in shots:  # the options, once Jijimon talks
+                if args.classic:
+                    e.poke('MOD_OPT_NEW_DIGIMON', struct.pack('<i', 0))
+                if args.japanese:
+                    e.poke('MOD_OPT_BUTTONS', struct.pack('<i', 1))
+                shots.add('options-set')
+            if args.ngplus and state == 1 and next_state == 2 and 'ngplus-set' not in shots:
+                triggers = peek('SCRIPT_STATE_PTR', 'I', ram) + 245  # ScriptState.triggers
+                byte = ram[triggers - 0x80000000 + 642 // 8]
+                e.run('poke', f'{triggers + 642 // 8:#x}', bytes([byte | 1 << (642 % 8)]).hex())
+                shots.add('ngplus-set')
+            # Jijimon's question before the first: a partner in mind?
+            if state == 1 and next_state == 0x2a and mode == 1 and 'partner-question' not in shots:
+                shot('partner-question')
+            if state == 1 and next_state == 0x2b and mode == 2:  # No first, where the cursor starts; then Yes
+                answers = 'partner-answers-again' if carousel_seen else 'partner-answers'
+                if answers not in shots:
+                    shot(answers)
+                    cursors[answers] = peek('DIALOGUE_SELECTION+10', 'H')  # DialogueSelection.current
+                if args.cancel_question and cancels < 2:  # cancel answers nothing here: still asked, No still on
+                    e.press('CANCEL', 4)
+                    e.wait(1.5)
+                    cancels += 1
+                    after = e.ram()
+                    stayed.append((peek('SCRIPT_STATE_2', 'H', after), peek('SCRIPT_NEXT_STATE_2', 'H', after),
+                                   peek('SCRIPT_TEXTBOX_MODE', 'B', after), peek('DIALOGUE_SELECTION+10', 'H', after)))
+                    if cancels == 2:
+                        shot('partner-answers-after-cancel')
+                    continue
+                want = 1 if args.pick is not None else 0
+                if peek('DIALOGUE_SELECTION+10', 'H') != want:  # a dropped press moves nothing: read, not count
+                    e.press('DOWN', 4)
+                    e.wait(0.4)
+                    continue
+                e.press('CONFIRM', 4)
+                e.wait(1)
+                continue
+            if state == 0x2e:  # the carousel: once the first model stands there, its own presses
+                carousel_seen = True
+                # starterPageState: list[38], n, sel, wait, settle, reading, phase, nudge, frame, int16 shown
+                page = e.A('starterPageState') - 0x80000000
+                n, sel, wait, reading = ram[page + 38], ram[page + 39], ram[page + 40], ram[page + 42]
+                shown = struct.unpack_from('<h', ram, page + 46)[0]
+                listed = list(ram[page:page + n])
+                if wait < 8 or reading or shown != starter_type(ram, listed[sel]):
+                    e.wait(0.3)
+                    continue
+                tag = 'classic' if args.classic else 'new-digimon'
+                if f'partner-carousel-{tag}' not in shots:
+                    shot(f'partner-carousel-{tag}')
+                    trace[-1]['list'] = listed
+                    if args.save_carousel:
+                        e.run('save', str(args.save_carousel.resolve()))
+                if not backed:
+                    e.press('CANCEL', 4)
+                    backed = True
+                    e.wait(2)
+                    continue
+                if picked is None:  # once: a confirm the emulator drops is pressed again, the moves are not
+                    for button in [b for b in (args.pick or '-').split(',') if b != '-']:
+                        e.press(button, 4)
+                        e.wait(0.4)
+                for _ in range(40):  # the chosen one's model, before the picture
+                    ram = e.ram()
+                    sel = ram[page + 39]
+                    if not ram[page + 42] and struct.unpack_from('<h', ram, page + 46)[0] == starter_type(ram, listed[sel]):
+                        break
+                    e.wait(0.3)
+                picked = dict(index=listed[sel], position=sel, count=n)
+                if f'partner-carousel-{tag}-chosen' not in shots:
+                    shot(f'partner-carousel-{tag}-chosen')
+                e.press('CONFIRM', 4)
+                e.wait(2)
+                continue
             # The seven selection entries share next state 0x26.
             if 'result' not in shots and state == 1 and mode == 2 and next_state == 0x26:
                 # Each occurrence is separated by a numbered heading and question.
-                if not trace[-1].get('answer'):
+                if 'answer' not in trace[-1]:
                     questions.append(0)
                     trace[-1]['answer'] = 0
             # The quiz's result line leads to the tamer's looks (0x30) since the boy/girl choice; before it, to 0x12.
             if state == 1 and next_state in (0x12, 0x30) and mode == 1 and 'result' not in shots:
                 shot('result')
+                ram = e.ram()  # the result line: p254 holds the answers' (or the pick's) starter; later scenes reuse it
+                result_p254 = ram[peek('SCRIPT_STATE_PTR', 'I', ram) - 0x80000000 + 345 + 254]
             if state == 1 and next_state == 0x20 and mode == 1 and 'naming-question' not in shots:
                 shot('naming-question')
                 e.run('save', str(out / 'before-naming.state'))
@@ -144,14 +242,28 @@ def main():
                         break
                     e.wait(0.5)
                     continue
+                if state == 1 and mode == 0 and next_state in (0x13, 0x1a) and time.monotonic() - row_at[id(trace[-1])] < 4:
+                    e.wait(0.2)  # a keyboard opening: a press before its box reports would type a letter
+                    continue
                 e.press('CONFIRM', 4)
             e.wait(0.35)
         else:
             raise RuntimeError('quiz/awakening timed out')
-        assert len(questions) == 7, questions
+        assert len(questions) == (0 if args.pick is not None else 7), questions
+        assert ('partner-question' in shots) == (not args.ngplus), shots
+        assert all(c == 0 for c in cursors.values()), cursors  # No selected, also after the carousel
+        assert all(x == (1, 0x2b, 2, 0) for x in stayed) and len(stayed) == (2 if args.cancel_question else 0), stayed
+        ram = e.ram()
+        p254 = result_p254
+        partner = struct.unpack_from('<i', ram, peek('ENTITY_TABLE+4', 'I', ram) - 0x80000000)[0]  # Entity.type
+        starters = e.A('MOD_NEWGAME') - 0x80000000 + 80
+        if picked is not None:
+            assert p254 == picked['index'], (p254, picked)
+            assert partner == struct.unpack_from('<H', ram, starters + 2 * p254)[0], (partner, p254)
         assert {'result', 'naming-question', 'partner-keyboard', 'name-confirmation', 'first-partner'} <= shots, shots
         e.run('save', str(out / 'first-partner.state'))
-        result = dict(ok=True, language=args.lang, ram_bytes=len(e.ram()), answers=questions,
+        result = dict(ok=True, language=args.lang, ram_bytes=len(e.ram()), answers=questions, picked=picked,
+                      question_cursor=cursors, after_cancel=stayed, p254=p254, partner_species=partner,
                       screenshots=sorted(shots), trace=trace,
                       executable_sha256=hashlib.sha256(Path(args.exe).read_bytes()).hexdigest())
         (out / 'evidence.json').write_text(json.dumps(result, indent=2) + '\n')

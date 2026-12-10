@@ -77,5 +77,7 @@
  "name.quiz.result": ["{color 7}公公兽{color 1}", "嗯，老夫明白啦。", "你的搭档正等着你呢。"],
  "name.look.ask": ["{color 7}公公兽{color 1}", "在问名字之前，告诉我：", "你是少年还是少女？"],
  "name.look.answers": ["{color 6}{player}{color 1}", "少年", "少女"],
- "name.look.how": ["{color 7}公公兽{color 1}", "你长什么样子呢？"]
+ "name.look.how": ["{color 7}公公兽{color 1}", "你长什么样子呢？"],
+ "name.quiz.choose.ask": ["{color 7}公公兽{color 1}", "你已经有数码宝贝了吗？"],
+ "name.quiz.choose.answers": ["{color 6}{player}{color 1}", "没有", "有"]
 }

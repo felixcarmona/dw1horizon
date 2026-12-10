@@ -34,7 +34,8 @@ number of rewinds each egg may make (below).
   fields into it from the live game, and loads it. The kept triggers are the macro `NG_PLUS_KEPT`. The battle
   registrations wait in `saves[1]` (the backup copy the next save rewrites); the tamer's look, the extra cards and the
   raised species bits wait on the stack.
-- With trigger 642 set, `newGameStateMachine` (`script_menu.c`) does not clear the tamer's name at state 0, and
+- With trigger 642 set, `newGameStateMachine` (`script_menu.c`) does not clear the tamer's name at state 0, does not
+  ask whether a partner is in mind (state 2 goes straight to the questions), and
   `lookPageQuiz` (`game_menu.c`) sends state 0x30 straight to 0x18, naming the partner: no boy or girl, tamer name or
   Look page.
 - It then sets `MOD_CHEATS_TRANSITION` to 3. The main loop leaves the world as it does for a save loaded from Cheats,
