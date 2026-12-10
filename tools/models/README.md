@@ -1204,13 +1204,8 @@ and ends with open eyes; the mouth stays as painted). Baked into the delta (`pyt
 tools.models.field_animations.solarmon_gaits --source build/imported-model-edit/edit/251-Solarmon.MMD --tim build/imported-model-edit/edit/251-Solarmon.TIM
 --out AFTER.MMD --tim-out AFTER.TIM`, then `edit.py put 251 AFTER.MMD AFTER.TIM`; check with `tools.test_solarmon_gaits`).
 
-Apemon (227) has no field overlay: its idle, walk, condition walk and run are stored in its plain delta
-(`edit.py put 227`). `field_animations/apemon.py` is the generator that authored them from the model before this
-pass (`APEMON_BEFORE`, see `tools/test_apemon_gait.py`): four limbs solved per tick with fixed planted fists and feet,
-a diagonal-sequence walk (tired shamble and run too: sides half a cycle apart, front and hind a quarter, never paired 2-and-2) with hind feet that strike heel first, roll flat, lift the heel and push off through the toes (a swing
-that lifts early, lands toe-up and differs a few percent per side and per stride), a one-stride tired shamble and a gallop with a flight phase, the pelvis and chest twisting
-against each other with the limbs, a forward knuckle lean, a head kept level, and a grounded idle (breathing, weight
-shift, head look and one fist lift, no hop). The staff keeps the pose it was made in, across the back, lowered a few units so it rests on the body in every clip. Other programs are unchanged.
+Apemon (227) is Digimon World 2's model, converted at build time; its animations are stored in its plain delta
+(`edit.py put 227`), written by `tools/models/apemon-dw2/bake.py` (see its README).
 Baronmon (228) hovered: its idle, walk, condition walk and run were one 94-tick loop (only the root's travel differed)
 whose feet moved as one, 9 to 91 units over the floor, with the hips bouncing 108 units. `field_animations/baronmon.py`
 writes those four slots again from its bind pose, standing on the floor: heel strike, flat sole, heel peel and a swing
