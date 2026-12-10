@@ -2,6 +2,100 @@
   "_doc": "Releases, newest first. Each version has a date and text in every page language: new, changed and fixed bullet lists, plus an optional upgrade line in all languages. Empty groups are hidden.",
   "versions": [
     {
+      "version": "0.0.13",
+      "date": "2026-12-06",
+      "en": {
+        "new": [],
+        "changed": [
+          "New sizes and proportions after community feedback for Apocalymon, Armageddemon, Beelzemon, Creepymon, DarkTyrannomon, Tyrannomon, MasterTyrannomon, MetalTyrannomon, Devidramon, ExVeemon, Diaboromon, Paildramon, Gallantmon, MegaGargomon, Grizzlymon, Fujinmon, Imperialdramon, Knightmon, MagnaAngemon, SlashAngemon, LadyDevimon, MarineDevimon, Devimon, Myotismon, SkullSatamon, Mammothmon, SkullMammothmon, Togemon, Tinmon, ChaosSeadramon, Meteormon, Meramon, BlueMeramon, SkullMeramon and Magnadramon. DarkTyrannomon has deeper blacks and blue eyes, MasterTyrannomon is dark grey instead of black, and Meteormon's stone is browner.",
+          "ChaosPiedmon is a little easier: HP 11400 (was 12000) and Offense 1100 (was 1180) on NORMAL.",
+          "Arena cup list: Greymon's list now shows each cup once with its next day, the days of the month and a card with the rules and prize; cups you have won have a star, and L1/R1 shows only the ones left."
+        ],
+        "fixed": []
+      },
+      "es": {
+        "new": [],
+        "changed": [
+          "Nuevos tamaños y proporciones tras los comentarios de la comunidad para Apocalymon, Armageddemon, Beelzemon, Creepymon, DarkTyrannomon, Tyrannomon, MasterTyrannomon, MetalTyrannomon, Devidramon, ExVeemon, Diaboromon, Paildramon, Gallantmon, MegaGargomon, Grizzlymon, Fujinmon, Imperialdramon, Knightmon, MagnaAngemon, SlashAngemon, LadyDevimon, MarineDevimon, Devimon, Myotismon, SkullSatamon, Mammothmon, SkullMammothmon, Togemon, Tinmon, ChaosSeadramon, Meteormon, Meramon, BlueMeramon, SkullMeramon y Magnadramon. DarkTyrannomon tiene negros más intensos y ojos azules, MasterTyrannomon es gris oscuro en vez de negro y la piedra de Meteormon es más marrón.",
+          "ChaosPiedmon es algo más fácil: PS 11400 (antes 12000) y Ataque 1100 (antes 1180) en NORMAL.",
+          "Lista de copas de la Arena: la lista de Greymon muestra ahora cada copa una vez con su próximo día, los días del mes y una ficha con las reglas y el premio; las copas ganadas llevan una estrella, y con L1/R1 ves solo las que faltan."
+        ],
+        "fixed": []
+      },
+      "pt-br": {
+        "new": [],
+        "changed": [
+          "Novos tamanhos e proporções após o retorno da comunidade para Apocalymon, Armageddemon, Beelzemon, Creepymon, DarkTyrannomon, Tyrannomon, MasterTyrannomon, MetalTyrannomon, Devidramon, ExVeemon, Diaboromon, Paildramon, Gallantmon, MegaGargomon, Grizzlymon, Fujinmon, Imperialdramon, Knightmon, MagnaAngemon, SlashAngemon, LadyDevimon, MarineDevimon, Devimon, Myotismon, SkullSatamon, Mammothmon, SkullMammothmon, Togemon, Tinmon, ChaosSeadramon, Meteormon, Meramon, BlueMeramon, SkullMeramon e Magnadramon. DarkTyrannomon tem pretos mais profundos e olhos azuis, MasterTyrannomon é cinza-escuro em vez de preto e a pedra de Meteormon é mais marrom.",
+          "ChaosPiedmon ficou um pouco mais fácil: HP 11400 (antes 12000) e Ataque 1100 (antes 1180) em NORMAL.",
+          "Lista de copas da Arena: a lista do Greymon agora mostra cada copa uma vez com o próximo dia, os dias do mês e uma ficha com as regras e o prêmio; as copas vencidas têm uma estrela, e L1/R1 mostra só as que faltam."
+        ],
+        "fixed": []
+      },
+      "fr": {
+        "new": [],
+        "changed": [
+          "Nouvelles tailles et proportions suite aux retours de la communauté pour Apocalymon, Armageddemon, Beelzemon, Creepymon, DarkTyrannomon, Tyrannomon, MasterTyrannomon, MetalTyrannomon, Devidramon, ExVeemon, Diaboromon, Paildramon, Gallantmon, MegaGargomon, Grizzlymon, Fujinmon, Imperialdramon, Knightmon, MagnaAngemon, SlashAngemon, LadyDevimon, MarineDevimon, Devimon, Myotismon, SkullSatamon, Mammothmon, SkullMammothmon, Togemon, Tinmon, ChaosSeadramon, Meteormon, Meramon, BlueMeramon, SkullMeramon et Magnadramon. DarkTyrannomon a des noirs plus profonds et des yeux bleus, MasterTyrannomon est gris foncé au lieu de noir et la pierre de Meteormon est plus brune.",
+          "ChaosPiedmon est un peu plus facile : PV 11400 (contre 12000) et Attaque 1100 (contre 1180) en NORMAL.",
+          "Liste des coupes de l'Arène : la liste de Greymon montre désormais chaque coupe une fois avec son prochain jour, les jours du mois et une fiche avec les règles et le prix ; les coupes gagnées ont une étoile, et L1/R1 affiche seulement celles qui restent."
+        ],
+        "fixed": []
+      },
+      "de": {
+        "new": [],
+        "changed": [
+          "Neue Größen und Proportionen nach Rückmeldungen der Community für Apocalymon, Armageddemon, Beelzemon, Creepymon, DarkTyrannomon, Tyrannomon, MasterTyrannomon, MetalTyrannomon, Devidramon, ExVeemon, Diaboromon, Paildramon, Gallantmon, MegaGargomon, Grizzlymon, Fujinmon, Imperialdramon, Knightmon, MagnaAngemon, SlashAngemon, LadyDevimon, MarineDevimon, Devimon, Myotismon, SkullSatamon, Mammothmon, SkullMammothmon, Togemon, Tinmon, ChaosSeadramon, Meteormon, Meramon, BlueMeramon, SkullMeramon und Magnadramon. DarkTyrannomon hat tiefere Schwarztöne und blaue Augen, MasterTyrannomon ist dunkelgrau statt schwarz und Meteormons Stein ist brauner.",
+          "ChaosPiedmon ist etwas leichter: KP 11400 (vorher 12000) und Angriff 1100 (vorher 1180) auf NORMAL.",
+          "Cup-Liste der Arena: Greymons Liste zeigt jetzt jeden Cup einmal mit seinem nächsten Tag, den Tagen des Monats und einer Karte mit Regeln und Preis; gewonnene Cups haben einen Stern, und L1/R1 zeigt nur die noch offenen."
+        ],
+        "fixed": []
+      },
+      "it": {
+        "new": [],
+        "changed": [
+          "Nuove dimensioni e proporzioni dopo i commenti della community per Apocalymon, Armageddemon, Beelzemon, Creepymon, DarkTyrannomon, Tyrannomon, MasterTyrannomon, MetalTyrannomon, Devidramon, ExVeemon, Diaboromon, Paildramon, Gallantmon, MegaGargomon, Grizzlymon, Fujinmon, Imperialdramon, Knightmon, MagnaAngemon, SlashAngemon, LadyDevimon, MarineDevimon, Devimon, Myotismon, SkullSatamon, Mammothmon, SkullMammothmon, Togemon, Tinmon, ChaosSeadramon, Meteormon, Meramon, BlueMeramon, SkullMeramon e Magnadramon. DarkTyrannomon ha neri più profondi e occhi azzurri, MasterTyrannomon è grigio scuro invece che nero e la pietra di Meteormon è più marrone.",
+          "ChaosPiedmon è un po' più facile: PS 11400 (prima 12000) e Attacco 1100 (prima 1180) in NORMAL.",
+          "Elenco delle coppe dell'Arena: l'elenco di Greymon ora mostra ogni coppa una volta con il prossimo giorno, i giorni del mese e una scheda con regole e premio; le coppe vinte hanno una stella, e L1/R1 mostra solo quelle che mancano."
+        ],
+        "fixed": []
+      },
+      "ja": {
+        "new": [],
+        "changed": [
+          "コミュニティの意見を受けて、次のデジモンのサイズと体型を変更しました：Apocalymon、Armageddemon、Beelzemon、Creepymon、DarkTyrannomon、Tyrannomon、MasterTyrannomon、MetalTyrannomon、Devidramon、ExVeemon、Diaboromon、Paildramon、Gallantmon、MegaGargomon、Grizzlymon、Fujinmon、Imperialdramon、Knightmon、MagnaAngemon、SlashAngemon、LadyDevimon、MarineDevimon、Devimon、Myotismon、SkullSatamon、Mammothmon、SkullMammothmon、Togemon、Tinmon、ChaosSeadramon、Meteormon、Meramon、BlueMeramon、SkullMeramon、Magnadramon。DarkTyrannomonは黒がより深くなり目が青に、MasterTyrannomonは黒からダークグレーに、Meteormonの岩はより茶色になりました。",
+          "ChaosPiedmonを少し易しくしました。NORMALでHP 11400（旧12000）、攻撃1100（旧1180）。",
+          "アリーナの大会リスト：グレイモンのリストで、各大会が次の開催日とともに一度ずつ表示されるようになりました。今月の開催日と、ルールと賞品のカードも見られます。優勝した大会には星が付き、L1/R1でまだ勝っていない大会だけを表示できます。"
+        ],
+        "fixed": []
+      },
+      "ca": {
+        "new": [],
+        "changed": [
+          "Noves mides i proporcions després dels comentaris de la comunitat per a Apocalymon, Armageddemon, Beelzemon, Creepymon, DarkTyrannomon, Tyrannomon, MasterTyrannomon, MetalTyrannomon, Devidramon, ExVeemon, Diaboromon, Paildramon, Gallantmon, MegaGargomon, Grizzlymon, Fujinmon, Imperialdramon, Knightmon, MagnaAngemon, SlashAngemon, LadyDevimon, MarineDevimon, Devimon, Myotismon, SkullSatamon, Mammothmon, SkullMammothmon, Togemon, Tinmon, ChaosSeadramon, Meteormon, Meramon, BlueMeramon, SkullMeramon i Magnadramon. DarkTyrannomon té negres més intensos i ulls blaus, MasterTyrannomon és gris fosc en lloc de negre i la pedra de Meteormon és més marró.",
+          "ChaosPiedmon és una mica més fàcil: PS 11400 (abans 12000) i Atac 1100 (abans 1180) a NORMAL.",
+          "Llista de copes de l'Arena: la llista d'en Greymon mostra ara cada copa un cop amb el proper dia, els dies del mes i una fitxa amb les regles i el premi; les copes guanyades tenen una estrella, i amb L1/R1 veus només les que falten."
+        ],
+        "fixed": []
+      },
+      "zh-hans": {
+        "new": [],
+        "changed": [
+          "根据社区反馈，以下数码宝贝的体型和比例已调整：Apocalymon、Armageddemon、Beelzemon、Creepymon、DarkTyrannomon、Tyrannomon、MasterTyrannomon、MetalTyrannomon、Devidramon、ExVeemon、Diaboromon、Paildramon、Gallantmon、MegaGargomon、Grizzlymon、Fujinmon、Imperialdramon、Knightmon、MagnaAngemon、SlashAngemon、LadyDevimon、MarineDevimon、Devimon、Myotismon、SkullSatamon、Mammothmon、SkullMammothmon、Togemon、Tinmon、ChaosSeadramon、Meteormon、Meramon、BlueMeramon、SkullMeramon和Magnadramon。DarkTyrannomon的黑色更深、眼睛变为蓝色，MasterTyrannomon由黑色改为深灰色，Meteormon的岩石更偏棕色。",
+          "ChaosPiedmon稍微容易了一些：NORMAL难度下HP为11400（原12000），攻击为1100（原1180）。",
+          "竞技场大会列表：暴龙兽的列表现在每个大会只显示一次，并标出下一次举办日、本月的举办日期，以及写有规则和奖品的卡片；已获胜的大会带星标，按L1/R1可只显示尚未获胜的大会。"
+        ],
+        "fixed": []
+      },
+      "id": {
+        "new": [],
+        "changed": [
+          "Ukuran dan proporsi baru berdasarkan masukan komunitas untuk Apocalymon, Armageddemon, Beelzemon, Creepymon, DarkTyrannomon, Tyrannomon, MasterTyrannomon, MetalTyrannomon, Devidramon, ExVeemon, Diaboromon, Paildramon, Gallantmon, MegaGargomon, Grizzlymon, Fujinmon, Imperialdramon, Knightmon, MagnaAngemon, SlashAngemon, LadyDevimon, MarineDevimon, Devimon, Myotismon, SkullSatamon, Mammothmon, SkullMammothmon, Togemon, Tinmon, ChaosSeadramon, Meteormon, Meramon, BlueMeramon, SkullMeramon dan Magnadramon. DarkTyrannomon memiliki hitam yang lebih pekat dan mata biru, MasterTyrannomon berwarna abu-abu gelap alih-alih hitam, dan batu Meteormon lebih cokelat.",
+          "ChaosPiedmon sedikit lebih mudah: HP 11400 (sebelumnya 12000) dan Serangan 1100 (sebelumnya 1180) di NORMAL.",
+          "Daftar piala Arena: daftar Greymon kini menampilkan setiap piala satu kali dengan hari berikutnya, hari-harinya dalam sebulan, dan kartu berisi aturan serta hadiah; piala yang sudah dimenangkan diberi bintang, dan L1/R1 menampilkan yang belum saja."
+        ],
+        "fixed": []
+      }
+    },
+    {
       "version": "0.0.12",
       "date": "2026-12-04",
       "en": {
