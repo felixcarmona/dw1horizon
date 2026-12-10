@@ -1904,9 +1904,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/244-SuperStarmon.MMD.mdelta",
-        "delta_sha256": "db4faef5d3987d29f2f707ad2191d6a65128b051cd4582804068e2ec1fc2ffc7",
-        "sha256": "e350b6b890f28d96184c61ad4feb41755e02f228cb2b9dcb6d1cb6ae16c7075d",
-        "size": 89482
+        "delta_sha256": "d0c99f047a14061acbc629c517d922461f14b1f2789f55a92c9fd5aab1b440ac",
+        "sha256": "dd995fa29053cff2e76ace1410499066221831f1daa3f9fea738837dca098c7b",
+        "size": 89174
       },
       "tim": {
         "sources": [

@@ -176,6 +176,9 @@ class ModelProvider(unittest.TestCase):
         # recipe of the model it replaced stays registered as authoring history.
         self.assertEqual(records['243'], {'model': '243-Starmon.MMD', 'aliases_applied': True, 'movement_sound': 12})
         selected['243'] = model.OVERLAYS['starmon-boxer-field']
+        # SuperStarmon's likewise (models/superstarmon-new/bake.py).
+        self.assertEqual(records['244'], {'model': '244-SuperStarmon.MMD', 'aliases_applied': True, 'movement_sound': 12})
+        selected['244'] = model.OVERLAYS['superstarmon-supported-field']
         # Baked deltas retain their effective field generator as authoring provenance.
         for path in [*Path('content/modeldelta/scale-locks').glob('*.json'),
                      *Path('content/modeldelta').glob('resizes/*.json')]:
