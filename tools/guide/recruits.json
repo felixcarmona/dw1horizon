@@ -58,7 +58,7 @@
     "screens": [
       225
     ],
-    "method": "Defeat Machinedramon at the summit; joins with Airdramon and VirusGreymon.",
+    "method": "Defeat Machinedramon at the summit; joins with Airdramon and MetalGreymon.",
     "when": "Reach Mt. Infinity and finish the main story.",
     "service": "Arena",
     "evidence": {
@@ -81,7 +81,7 @@
     "screens": [
       225
     ],
-    "method": "Defeat Machinedramon at the summit; joins with Devimon and VirusGreymon.",
+    "method": "Defeat Machinedramon at the summit; joins with Devimon and MetalGreymon.",
     "when": "Reach Mt. Infinity and finish the main story.",
     "service": "Arena",
     "evidence": {
