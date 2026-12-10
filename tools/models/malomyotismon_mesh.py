@@ -6,22 +6,13 @@ alternate source outputs do not depend on this module.
 
 
 def apply(model, bones):
-    from tools.models.mesh_cleanup import transform_piece, translate_bone
+    from tools.models.mesh_cleanup import transform_piece
     report = {}
     # Both cannon caps cut through the housings. Advance their rear lip
     # eight local units; their separate animation and material stay intact.
     for oi in (2, 9):
         transform_piece(model, oi, offset=(0, 0, -8))
     report['cannon_cap_offset'] = -8
-    # The lids were pivoting from inside the housings. Seat their upper
-    # rear edge on the mouth instead: their original negative-pitch opening
-    # now sweeps outward. Keep all recoil keys and the full opening curve.
-    for bone, oi in ((3, 2), (11, 9)):
-        translate_bone(model, bone, 1, -15)
-        translate_bone(model, bone, 2, -121)
-        transform_piece(model, oi, scale=(1, 1, .3), offset=(0, 45, -12))
-    report['cannon_hinge_offset'] = [0, -15, -121]
-    report['cannon_lid_depth_fit'] = .3
     # The firing program crossed both arms through the mouths. Brace them
     # beside the cannons, retaining a small eased recoil from their authored
     # curves; the chest, cannon opening, effects and firing events stay exact.
@@ -35,7 +26,78 @@ def apply(model, bones):
     report['cannon_brace_slots'] = mesh_pose.edit(model, bones, cannon_brace, {54, 61})
     report['cannon_brace_recoil_gain'] = .15
     report.update(polish(model, bones))
+    report.update(proportions(model, bones))
     return report
+
+
+HEAD_SCALE, WING_SCALE, SHOULDER_SCALE, ARM_SCALE = 1.4, .7, 1.1, .9
+# Wing tips are the part of the hood piece (object 0) out past the body.
+WING_FROM, WING_ROOT = 100, (60, -150, 40)
+SHOULDERS = ((2, 3), (10, 11))
+ARMS = ((4, 5, 6, 7, 8), (12, 13, 14, 15, 16))
+
+
+def proportions(model, bones):
+    """Bigger head and shoulders, smaller wings and arms.
+
+    Parts are scaled in the rest pose: shoulders about the centre of housing
+    and cover, arms about the upper end of the upper arm. Joint offsets follow,
+    and an arm keeps its own anchor when the shoulder it hangs from grows.
+    """
+    import numpy as np
+    import mmd
+    from tools.models.mesh_cleanup import transform_piece, translate_bone
+    transform_piece(model, 15, scale=(HEAD_SCALE,)*3)
+    ob = model.tmd.objects[0]
+    for i, v in enumerate(model.tmd.obj_verts(0)):
+        if abs(v[0]) >= WING_FROM:
+            root = (WING_ROOT[0] if v[0] > 0 else -WING_ROOT[0],) + WING_ROOT[1:]
+            model.tmd.verts[ob.vert_start+i] = tuple(
+                round(root[k]+WING_SCALE*(v[k]-root[k])) for k in range(3))+(v[3],)
+    player = mmd.AnimPlayer(model.anims.anims[model.anims.table[0]], len(bones), 0)
+    player.tick(stop_at_infinite_loop=True)
+    pose = [list(v) for v in player.pose]
+    world = {0: np.identity(4)}
+
+    def get(bone):
+        if bone not in world:
+            v = pose[bone]
+            local = np.identity(4)
+            local[:3, :3] = np.array(mmd.rot_matrix(*v[3:6]))*np.array(v[:3])/4096
+            local[:3, 3] = v[6:9]
+            world[bone] = get(bones[bone][1])@local
+        return world[bone]
+
+    def points(bone):
+        verts = np.array([v[:3] for v in model.tmd.obj_verts(bones[bone][0])])
+        return verts@get(bone)[:3, :3].T+get(bone)[:3, 3]
+
+    anchors = {}
+    for group in SHOULDERS:
+        anchors[group] = np.concatenate([points(b) for b in group]).mean(0)
+    for group in ARMS:
+        top = np.array(sorted(points(group[0]), key=lambda p: p[1]))
+        anchors[group] = top[:len(top)//4].mean(0)
+    moved = {}
+    for group in SHOULDERS+ARMS:
+        k = SHOULDER_SCALE if group in SHOULDERS else ARM_SCALE
+        root = group[0]
+        parent = bones[root][1]
+        joint = get(root)[:3, 3]
+        shift = (anchors[group]+k*(joint-anchors[group])) - joint
+        moved[root] = shift
+        local = get(parent)[:3, :3].T@(shift-moved.get(parent, 0))
+        offsets = {root: local}
+        for bone in group[1:]:
+            offsets[bone] = (k-1)*np.array(pose[bone][6:9])
+        for bone, offset in offsets.items():
+            for axis in range(3):
+                if round(offset[axis]):
+                    translate_bone(model, bone, axis, int(round(offset[axis])))
+        for bone in group:
+            transform_piece(model, bones[bone][0], scale=(k,)*3)
+    return dict(head_scale=HEAD_SCALE, wing_scale=WING_SCALE,
+                shoulder_scale=SHOULDER_SCALE, arm_scale=ARM_SCALE)
 
 
 # Degrees in local bone axes. Constant offsets preserve each source curve's
