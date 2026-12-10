@@ -175,6 +175,5 @@
  "name.look.ask": ["{color 7}Jijimon {color 1}", "Abans del teu nom, digues:", "ets noi o noia?"],
  "name.look.answers": ["{color 6}{player}{color 1}", "Noi", "Noia"],
  "name.look.how": ["{color 7}Jijimon {color 1}", "I quin aspecte tens?"],
- "name.quiz.choose.ask": ["{color 7}Jijimon {color 1}", "Abans de les preguntes: ja", "tens un company al cap?"],
- "name.quiz.choose.answers": ["{color 6}{player}{color 1}", "Sí", "No, pregunta'm"]
+ "name.quiz.choose.ask": ["{color 7}Jijimon {color 1}", "Ja tens un company", "al cap?"]
 }

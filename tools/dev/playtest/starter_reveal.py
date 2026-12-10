@@ -6,6 +6,11 @@ confirmation screenshots. Uses fresh cards and pad input for every question and
 name. Sets only the boot language cursor; each language uses its own boot. Example:
   python3 tools/dev/playtest/starter_reveal.py build/full.cue \
     --exe build/full/exe/SLUS_010.32 --lang es --out build/reveal-es
+
+Jijimon first asks whether a partner is in mind: No by default (the seven questions). --pick MOVES says Yes
+and picks from the list after the moves (comma-separated pad buttons, e.g. DOWN,DOWN,RIGHT; '-' for none);
+--back first leaves the list once with cancel. --classic turns NEW DIGIMON off, --japanese the JAPANESE
+CONTROLS on, --ngplus sets trigger 642 (New Game Plus: no such question) before Jijimon's first line.
 """
 import argparse
 import hashlib
@@ -30,6 +35,11 @@ def main():
     parser.add_argument('--lang', choices=CODES, default='en')
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--port', type=int, default=39481)
+    parser.add_argument('--pick', metavar='MOVES')
+    parser.add_argument('--back', action='store_true')
+    parser.add_argument('--classic', action='store_true')
+    parser.add_argument('--japanese', action='store_true')
+    parser.add_argument('--ngplus', action='store_true')
     args = parser.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -80,6 +90,8 @@ def main():
             e.wait(0.7)
         last = None
         keyboard_done = set()
+        backed = not args.back
+        picked = None
         while time.monotonic() - started < 900:
             ram = e.ram()
             state = peek('SCRIPT_STATE_2', 'H', ram)
@@ -94,6 +106,55 @@ def main():
                 trace.append(row)
                 print(row, flush=True)
                 last = now
+            if state == 1 and next_state == 2 and 'options-set' not in shots:  # the options, once Jijimon talks
+                if args.classic:
+                    e.poke('MOD_OPT_NEW_DIGIMON', struct.pack('<i', 0))
+                if args.japanese:
+                    e.poke('MOD_OPT_BUTTONS', struct.pack('<i', 1))
+                shots.add('options-set')
+            if args.ngplus and state == 1 and next_state == 2 and 'ngplus-set' not in shots:
+                triggers = peek('SCRIPT_STATE_PTR', 'I', ram) + 245  # ScriptState.triggers
+                byte = ram[triggers - 0x80000000 + 642 // 8]
+                e.run('poke', f'{triggers + 642 // 8:#x}', bytes([byte | 1 << (642 % 8)]).hex())
+                shots.add('ngplus-set')
+            # Jijimon's question before the first: a partner in mind?
+            if state == 1 and next_state == 0x2a and mode == 1 and 'partner-question' not in shots:
+                shot('partner-question')
+            if state == 1 and next_state == 0x2b and mode == 2:
+                if 'partner-answers' not in shots:
+                    shot('partner-answers')
+                if args.pick is None:
+                    e.press('DOWN', 4)
+                    e.wait(0.4)
+                e.press('CONFIRM', 4)
+                e.wait(1)
+                continue
+            if state == 0x2e:  # the list: once it has loaded and faded in, its own presses
+                page = e.A('starterPageState') - 0x80000000
+                n, loaded, sel, wait = ram[page + 76], ram[page + 77], ram[page + 79], ram[page + 80]
+                if loaded < n or wait < 20:
+                    e.wait(0.3)
+                    continue
+                listed = list(ram[page:page + n])
+                tag = 'classic' if args.classic else 'new-digimon'
+                if f'partner-list-{tag}' not in shots:
+                    shot(f'partner-list-{tag}')
+                    trace[-1]['list'] = listed
+                if not backed:
+                    e.press('CANCEL', 4)
+                    backed = True
+                    e.wait(2)
+                    continue
+                for button in [b for b in (args.pick or '-').split(',') if b != '-']:
+                    e.press(button, 4)
+                    e.wait(0.4)
+                ram = e.ram()
+                sel = ram[page + 79]
+                picked = dict(index=listed[sel], position=sel, count=n)
+                shot(f'partner-list-{tag}-chosen')
+                e.press('CONFIRM', 4)
+                e.wait(2)
+                continue
             # The seven selection entries share next state 0x26.
             if 'result' not in shots and state == 1 and mode == 2 and next_state == 0x26:
                 # Each occurrence is separated by a numbered heading and question.
@@ -148,10 +209,19 @@ def main():
             e.wait(0.35)
         else:
             raise RuntimeError('quiz/awakening timed out')
-        assert len(questions) == 7, questions
+        assert len(questions) == (0 if args.pick is not None else 7), questions
+        assert ('partner-question' in shots) == (not args.ngplus), shots
+        ram = e.ram()
+        p254 = ram[peek('SCRIPT_STATE_PTR', 'I', ram) - 0x80000000 + 345 + 254]
+        partner = struct.unpack_from('<i', ram, peek('ENTITY_TABLE+4', 'I', ram) - 0x80000000)[0]  # Entity.type
+        starters = e.A('MOD_NEWGAME') - 0x80000000 + 80
+        if picked is not None:
+            assert p254 == picked['index'], (p254, picked)
+            assert partner == struct.unpack_from('<H', ram, starters + 2 * p254)[0], (partner, p254)
         assert {'result', 'naming-question', 'partner-keyboard', 'name-confirmation', 'first-partner'} <= shots, shots
         e.run('save', str(out / 'first-partner.state'))
-        result = dict(ok=True, language=args.lang, ram_bytes=len(e.ram()), answers=questions,
+        result = dict(ok=True, language=args.lang, ram_bytes=len(e.ram()), answers=questions, picked=picked,
+                      p254=p254, partner_species=partner,
                       screenshots=sorted(shots), trace=trace,
                       executable_sha256=hashlib.sha256(Path(args.exe).read_bytes()).hexdigest())
         (out / 'evidence.json').write_text(json.dumps(result, indent=2) + '\n')

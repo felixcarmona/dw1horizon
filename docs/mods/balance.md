@@ -541,6 +541,14 @@ vaccine/data/virus, bold/calm/cunning. Mech shares air. There is no random draw.
 | air / virus | DemiDevimon | Monmon | DemiDevimon |
 
 
+Before the first question Jijimon asks whether the player already has a partner in mind (MAPHEAD 1238 line 0x3d in
+every language, answered with the Yes/No of line 0x22: the Spanish table has no room for a second line). No runs the questions unchanged. Yes opens a list of each species the grid in use can
+give, name and icon, in starter-list order: 37 with NEW DIGIMON on, the nine originals with it off. Nothing
+else can be picked, so the recolours that come from evolution stay out. The pick writes p254 and goes on at the
+result line (0x39), exactly as the questions' result does; cancel goes back to the question. The list lives in the
+SHOP overlay (`starterPage*`, `script_menu.c`) with its state past the overlay's seal, so the main executable and
+the heap do not change. New Game+ skips the question and asks the seven questions as before.
+
 With NEW DIGIMON off the same answers read `quiz.vanillaCells`, a second 45-cell grid holding only the nine rookies of
 the original game, so the partner never starts as a species that option forbids. `modQuizResult` picks the grid once;
 the announced name, default partner name and partner all read the same p254. Each of the nine lands between 10.3% and

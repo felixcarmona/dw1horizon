@@ -1,4 +1,4 @@
-From 6b5ffffe8f5f5d34b0b8a392c711b89df80ba93b Mon Sep 17 00:00:00 2001
+From 97648b59c26ab7ed36951509c3b6f7c0c36a1388 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Thu, 10 Dec 2026 09:24:10 +0000
 Subject: [PATCH] New game: a partner in mind is picked from a list of what
@@ -7,8 +7,8 @@ Subject: [PATCH] New game: a partner in mind is picked from a list of what
 ---
  config/us/overlay.ld   |   6 +-
  mk/text.mk             |   3 +
- src/shop/script_menu.c | 265 ++++++++++++++++++++++++++++++++++++++++-
- 3 files changed, 272 insertions(+), 2 deletions(-)
+ src/shop/script_menu.c | 266 ++++++++++++++++++++++++++++++++++++++++-
+ 3 files changed, 273 insertions(+), 2 deletions(-)
 
 diff --git a/config/us/overlay.ld b/config/us/overlay.ld
 index e6f3a934..b29add5a 100644
@@ -51,7 +51,7 @@ index 77524c9b..5a66dbf5 100644
 +# MOD (partner in mind): the new game's partner page (src/shop/script_menu.c) draws the Look page's hint words
 +$(BUILD_DIR)/src/shop/script_menu.c.o: $(GEN_DIR)/text/main/mod_lab.h
 diff --git a/src/shop/script_menu.c b/src/shop/script_menu.c
-index 44d921f2..44906df0 100644
+index 44d921f2..3c039d45 100644
 --- a/src/shop/script_menu.c
 +++ b/src/shop/script_menu.c
 @@ -22,6 +22,9 @@
@@ -286,7 +286,7 @@ index 44d921f2..44906df0 100644
  int32_t newGameStateMachine(void)
  {
  	static uint8_t answers[7];
-@@ -1342,7 +1560,52 @@ int32_t newGameStateMachine(void)
+@@ -1342,7 +1560,53 @@ int32_t newGameStateMachine(void)
  #endif
  	case 2:
  		question = 0;
@@ -294,13 +294,14 @@ index 44d921f2..44906df0 100644
 +		/* MOD (partner in mind): after his word on the questions, whether a partner is in mind; not in New Game Plus */
 +		showNewGameDialogue(0x23, isTriggerSet(642) ? 0x23 : 0x29);
 +		break;
-+	/* MOD (partner in mind): MAPHEAD 1238 lines 0x3d and 0x3e (text/en.json name.quiz.choose.*). Yes: the page of the
++	/* MOD (partner in mind): MAPHEAD 1238 line 0x3d (text/en.json name.quiz.choose.ask), answered with line 0x22's
++	 * Yes/No (the partner-name question's: no second line, the Spanish MAPHEAD has no room). Yes: the page of the
 +	 * partners the questions can give; No: question 1. Leaving the page asks again. */
 +	case 0x29:
 +		showNewGameDialogue(0x3d, 0x2a);
 +		break;
 +	case 0x2a:
-+		showNewGameSelection(0x3e, 0x2b);
++		showNewGameSelection(0x22, 0x2b);
 +		break;
 +	case 0x2c: /* no */
 +		SCRIPT_STATE_2 = 0x23;

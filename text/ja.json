@@ -175,6 +175,5 @@
  "name.look.ask": ["{color 7}ジジモン{color 1}", "名前の前に教えておくれ。", "男の子かな？ 女の子かな？"],
  "name.look.answers": ["{color 6}{player}{color 1}", "男の子", "女の子"],
  "name.look.how": ["{color 7}ジジモン{color 1}", "どんな見た目かな？"],
- "name.quiz.choose.ask": ["{color 7}ジジモン{color 1}", "質問の前に聞いておこう。もう", "パートナーは決めておるかの？"],
- "name.quiz.choose.answers": ["{color 6}{player}{color 1}", "決めている", "まだ。質問して"]
+ "name.quiz.choose.ask": ["{color 7}ジジモン{color 1}", "もうパートナーは", "決めておるかの？"]
 }
