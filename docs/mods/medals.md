@@ -45,7 +45,9 @@ medal of the rink's hardest cup ([curling](curling.md)). The rules are data:
 - Chaos Breaker is given by the summit's scene (`arcs/postgame/chaos-lord.py`) after the NeoCrimson fight is won, on
   any difficulty, with the base's medal line; the scene can be played again in the Analogman cycle and gives it once.
   A save that beat NeoCrimson before the medal existed does not get it: the win leaves no record of its own (it only
-  closes the summit's door and restarts Analogman's clock), so it needs one more win.
+  closes the summit's door and restarts Analogman's clock), so it needs one more win. Its description ("Defeat the
+  Chaos Lord") names no boss, since the Medals view shows it before it is earned; each language uses the scene's own
+  word for the Chaos Lord.
 - Classic City is checked every tick from the recruit flags. Jijimon's scene at 100 prosperity still raises the tamer
   level and brings Tsunomon, and no longer gives the medal.
 
