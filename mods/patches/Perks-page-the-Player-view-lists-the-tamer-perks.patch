@@ -1,4 +1,4 @@
-From f6a5d27b157df107e1e096a6cf10c3e5f125da1e Mon Sep 17 00:00:00 2001
+From b2f42e430675bc445513ec5ef16b5ff525ba63c1 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Fri, 11 Dec 2026 15:36:22 +0000
 Subject: [PATCH] Perks page: the Player view lists the tamer perks
@@ -276,7 +276,7 @@ index 5f057064..3478dc6a 100644
  static char *appendStr(char *dst, const char *src)
  {
 diff --git a/text/main/mod_lab.yaml b/text/main/mod_lab.yaml
-index 63c4008f..3f725265 100644
+index 63c4008f..7f3ab9df 100644
 --- a/text/main/mod_lab.yaml
 +++ b/text/main/mod_lab.yaml
 @@ -598,6 +598,60 @@ MOD_LAB:
@@ -323,8 +323,8 @@ index 63c4008f..3f725265 100644
 +      ja: "At its best."
 +      en_us: "At its best."
 +    LAB_STR_PERK_NOTE_RECOVERY:
-+      ja: "HP and MP return as you walk."
-+      en_us: "HP and MP return as you walk."
++      ja: "Walking restores HP and MP."
++      en_us: "Walking restores HP and MP."
 +    LAB_STR_PERK_NOTE_LINE:
 +      ja: "A stronger line when fishing."
 +      en_us: "A stronger line when fishing."

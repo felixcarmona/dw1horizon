@@ -514,7 +514,7 @@
  "main.LAB_STR_PERK_VALUE_HOURS": "+%d h",
  "main.LAB_STR_PERK_LEVEL": "Level %d",
  "main.LAB_STR_PERK_BEST": "At its best.",
- "main.LAB_STR_PERK_NOTE_RECOVERY": "HP and MP return as you walk.",
+ "main.LAB_STR_PERK_NOTE_RECOVERY": "Walking restores HP and MP.",
  "main.LAB_STR_PERK_NOTE_LINE": "A stronger line when fishing.",
  "main.LAB_STR_PERK_NOTE_BITS": "More bits from every battle.",
  "main.LAB_STR_PERK_NOTE_LEARN": "Easier to learn techniques.",
