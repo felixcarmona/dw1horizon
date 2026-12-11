@@ -21,7 +21,7 @@ ROWS = {
     'Dolphmon': (3000, 'Submarimon', 50, None), 'MasterTyrannomon': (3000, 'MetalTyrannomon', 50, None),
     'MagnaAngemon': (3000, 'Andromon', 50, None), 'Datamon': (3000, 'Bulbmon', 50, None),
     'Ninjamon': (5000, 'Starmon', 30, 'Tekkamon'), 'MegaSeadramon': (5000, 'Gigadramon', 30, 'MetalSeadramon'),
-    'WaruSeadramon': (5000, 'Gigadramon', 30, 'MetalSeadramon'), 'Machinedramon': (5000, 'Chaosdramon', 30, None),
+    'WaruSeadramon': (5000, 'Gigadramon', 30, 'MetalSeadramon'),
     'Tyrannomon': (10000, 'MetalTyrannomon', 30, None), 'Greymon': (10000, 'MetalGreymon', 30, None),
     'Veedramon': (10000, 'VirusGreymon', 30, None), 'Growlmon': (10000, 'WarGrowlmon', 30, None),
     'Leomon': (10000, 'GrapLeomon', 30, None), 'Centarumon': (10000, 'Assaultmon', 30, None),

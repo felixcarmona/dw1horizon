@@ -58,7 +58,7 @@
     "training": {"animation": 61, "hit_tick": 20}
   },
   "evolution": {
-    "from": [40, 310, 197, 199, 326],
+    "from": [40, 197, 199, 326],
     "to": [],
     "requirements": {
       "digimon": 40,

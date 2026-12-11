@@ -38,7 +38,12 @@ def machinedramon_rebuilt():
         sound(8, 6)
         wait(1500)
         tamer.say("Machinedramon?! The machines rebuilt it!")
-        if fight(machinedramon, escape=False) == "won":
+        if partner.species == Species.Chaosdramon:      # Analogman's prototype knows the Chaos Lord: no fight, it waits
+            narrator.say("Machinedramon's eyes scanned {partner}...", "Then its engines went quiet.")
+            tamer.say("It won't fight you, {partner}. It knows what you are.")
+            wait(1000)
+            warp(Screen.factorial_town_158, entry=1)     # out by the room's own exit: no step loop on the trigger
+        elif fight(machinedramon, escape=False) == "won":
             machinedramon.play(43, wait=True)
             machinedramon.leave()
             garurumon_promise_days.set(0)

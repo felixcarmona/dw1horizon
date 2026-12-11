@@ -33,6 +33,16 @@ def station():
     tamer.say(t60.u3)
     chaosgreymon.play(28)
     wait(2000)
+    # a Chaosdramon partner is one of their own: the General greets it and lets the tamer go home. No fight, nothing
+    # paid and nothing changed: the portal still leads here, for the next visit with another partner
+    if partner.species == Species.Chaosdramon:
+        chaosgreymon.say("That data... The Chaos Lord itself.", "I do not raise my blade against my own lord.")
+        tamer.say("{partner}? It knows you?")
+        chaosgreymon.say("Go home, human. Bring me a true enemy, and we will fight.")
+        wait(1000)
+        if recruited(Species.Angemon) or recruited(Species.Monzaemon) or engine.prosperity >= 50:
+            warp(Screen.jijimons_house_205, entry=0)
+        warp(Screen.jijimons_house, entry=0)
     fight(chaosgreymon, escape=False)
     # a lost fight wakes the tamer at Jijimon's; the reward comes at once, before the General moves
     if engine.result == 1:

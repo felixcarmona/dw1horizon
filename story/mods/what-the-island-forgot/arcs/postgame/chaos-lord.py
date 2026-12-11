@@ -42,6 +42,17 @@ def the_chaos_lord():
             partner.arrived()
             camera.to(14, -416, speed=20)
             camera.arrived()
+            # a Chaosdramon partner: Analogman's voice from the machine will not set his Chaos Lord against itself. No
+            # fight, the fragments stay in the bag and the door as it was: the next visit with another partner plays it
+            if partner.species == Species.Chaosdramon:
+                narrator.say("The machine flickered...")
+                narrator.say(page("{color 7}Analogman {color 1}", "My Chaos Lord... beside the brat?"))
+                narrator.say(page("{color 7}Analogman {color 1}", "I will not waste my machine", "on my own creation. Begone!"))
+                tamer.say("He let us go, {partner}...")
+                wait(1000)
+                if recruited(Species.Angemon) or recruited(Species.Monzaemon) or engine.prosperity >= 50:
+                    warp(Screen.jijimons_house_205, entry=0)
+                warp(Screen.jijimons_house, entry=0)
             if back_dimension_portal != CHAOS_DOOR_OPEN:
                 narrator.say("The three Board Fragments began to hum...")
                 sound(8, 6)
