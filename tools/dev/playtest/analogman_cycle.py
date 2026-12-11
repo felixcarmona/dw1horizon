@@ -3,17 +3,18 @@
 on 2 MB, checking the saved state after each step, with screenshots.
 
   on:  a save with an original station beaten (Koromon recruited, the portal closed) stores Fragment 1 at the Item
-       Keeper and is saved and loaded; its File City visit enters the cycle; a day later Jijimon's message opens the
-       portal on the fortress; the three Generals one after another (each pays its fragment, the next station's
-       portal); the summit does not ask while a fragment is at the Keeper; taken back, the summit asks and takes them;
+       Keeper and is saved and loaded; its File City visit enters the cycle; a day later the portal opens on a General
+       whose fragment is missing; the Generals in the order drawn (each pays its fragment, owes Jijimon's Chain Melon
+       scene, and the next station's portal is drawn); the summit does not ask while a fragment is at the Keeper; taken
+       back, Jijimon sends the tamer up and the summit takes them;
        a lost Chaosdramon fight leaves the door open, a save and load keeps it, Jijimon talks with it open, the next
-       visit fights again without fragments; the win closes the door and starts the 20 days; a second full cycle;
-       the third message, Andromon's line, 158's door to the rebuilt Machinedramon (Giromon gone), its fight and its
+       visit fights again without fragments; the win closes the door and starts the 20 days; a second full cycle with
+       Jijimon visited only after the third General (three melons owed, one a talk); the third cycle's opening, Andromon's line, 158's door to the rebuilt Machinedramon (Giromon gone), its fight and its
        20 days; New Game+ clears it all. No box may stay on the screen after any step.
   off: nothing of it: a door left open closes and the city rolls the original's portal; 158's door is the base's and
        the wrecked room has no Machinedramon.
   --ending-card CARD: from a save in front of the final fight, the game's own ending runs (the fight is won with the
-       HP poked), then the day's wait, Jijimon's message and the three Generals.
+       HP poked), then the day's wait, the portal's opening and the three Generals.
 
   analogman_cycle.py DISC.cue --exe EXE --out DIR [--new-digimon-off | --ending-card CARD] [--port N]
 """
@@ -34,8 +35,11 @@ from tools.langpatch import elf_symbols
 
 PORTAL, DAYS, MACHINE = 16, 28, 29
 DOOR_OPEN = 4                        # the portal while the summit's door is open (state.py CHAOS_DOOR_OPEN)
-KOROMON, PUNIMON = 202, 215          # their recruit triggers (200 + species)
+KOROMON, PUNIMON, TANEMON = 202, 215, 244    # their recruit triggers (200 + species)
 FRAGMENTS = (128, 129, 130)
+CHAIN_MELON = 70
+# portal value -> the station it sends to and the fragment that pays
+STATIONS = {3: ('fortress', 128), 1: ('ice-hall', 129), 2: ('basement', 130)}
 
 
 class Run:
@@ -242,22 +246,49 @@ def home(r):
     return lambda ram: r.e.peek('CURRENT_SCREEN', 'h', ram) in range(168, 180) and r.free(ram)
 
 
-def generals(r, cycle, paid):
-    """The three stations one after another; `paid`: the fragments each one should pay (the rest are owned)."""
-    for portal, name, nxt, fragment in ((3, 'fortress', 1, 128), (1, 'ice-hall', 2, 129), (2, 'basement', 0, 130)):
-        before, owned = r.pstat(DAYS), r.bag().count(fragment)
+def owed(r):
+    """The Chain Melons Jijimon owes: Punimon's recruit bit is 1, Tanemon's 2."""
+    return r.trigger(PUNIMON) + 2 * r.trigger(TANEMON)
+
+
+def owned(r):
+    kept = r.e.raw('MOD_KEEPER_NEW', 3, r.e.ram())
+    return {i for i in FRAGMENTS if i in r.bag() or kept[i - 128]}
+
+
+def generals(r, cycle, paid, visit=True):
+    """The stations in the order drawn until the three fragments are owned; `paid`: the fragments they should pay (the
+    rest are owned). With `visit`, Jijimon after each; without, only after the last one. Analogman speaks only at the
+    end of the third General's station scene (not asserted: it is in that station's screenshots)."""
+    order, due = [], 0
+    while r.pstat(PORTAL) in STATIONS and len(order) < 3:
+        portal = r.pstat(PORTAL)
+        name, fragment = STATIONS[portal]
+        r.check(f'{cycle}: the station drawn is one whose fragment is missing', fragment not in owned(r), (portal, owned(r)))
+        before = r.pstat(DAYS)
         station(r, portal, f'{cycle}-{name}')
-        r.check(f'{cycle} {name}: portal on to {nxt}', r.pstat(PORTAL) == nxt, r.pstat(PORTAL))
-        if fragment in paid:
-            r.check(f'{cycle} {name}: fragment {fragment} paid', fragment in r.bag(), r.bag())
-        else:
-            r.check(f'{cycle} {name}: fragment {fragment} owned at the Item Keeper, not paid again',
-                    r.bag().count(fragment) == owned, (r.bag(), list(r.e.raw('MOD_KEEPER_NEW', 3, r.e.ram()))))
+        order.append(portal)
+        due += 1
+        nxt = r.pstat(PORTAL)
+        missing = {p for p, (_, i) in STATIONS.items() if i not in owned(r)}
+        r.check(f'{cycle} {name}: fragment {fragment} paid', fragment in r.bag(), r.bag())
+        r.check(f'{cycle} {name}: the next station is a missing one, or the summit', nxt in (missing or {0}), (nxt, missing))
+        r.check(f'{cycle} {name}: {due} melon(s) owed', owed(r) == due, owed(r))
         if nxt:
             r.check(f'{cycle} {name}: no Koromon and the clock runs on', r.pstat(DAYS) >= before and not r.trigger(KOROMON),
                     (before, r.pstat(DAYS), r.trigger(KOROMON)))
         r.no_strays(f'{cycle} {name}')
-    r.check(f'{cycle}: after the basement the clock is reset for the summit reminder', r.pstat(DAYS) == 0, r.pstat(DAYS))
+        if visit or not nxt:
+            while due:
+                melons = r.bag().count(CHAIN_MELON)
+                talk_jijimon(r, f'{cycle}-{name}-melon-{due}')
+                due -= 1
+                r.check(f'{cycle} {name}: Jijimon gives a Chain Melon', r.bag().count(CHAIN_MELON) == melons + 1, r.bag())
+                r.check(f'{cycle} {name}: {due} still owed', owed(r) == due, owed(r))
+    r.check(f'{cycle}: the stations without repeats, one for each fragment missing',
+            len(order) == len(paid) == len(set(order)) and {STATIONS[p][1] for p in order} == set(paid), order)
+    r.check(f'{cycle}: after the last General the portal is closed and the clock reset',
+            (r.pstat(PORTAL), r.pstat(DAYS)) == (0, 0), (r.pstat(PORTAL), r.pstat(DAYS)))
 
 
 def win_summit(r, cycle):
@@ -274,8 +305,8 @@ def analogman_back(r, cycle):
     r.check(f'{cycle}: 19 days on, nothing yet', r.pstat(PORTAL) == 0, r.pstat(PORTAL))
     r.pstat(DAYS, 20)
     r.warp(169)
-    r.drive(f'{cycle}-jijimon', lambda ram: r.free(ram), seconds=30)
-    r.check(f'{cycle}: 20 days on, the Generals again', r.pstat(PORTAL) == 3, r.pstat(PORTAL))
+    r.drive(f'{cycle}-city', lambda ram: r.free(ram), seconds=30)
+    r.check(f'{cycle}: 20 days on, the Generals again', r.pstat(PORTAL) in STATIONS, r.pstat(PORTAL))
 
 
 def talk_jijimon(r, name):
@@ -313,8 +344,8 @@ def on(r):
     r.no_strays('city')
     r.pstat(DAYS, 20)                # a day later
     r.warp(169)
-    r.drive('jijimon-message', lambda ram: r.free(ram), seconds=30)
-    r.check('a day later the portal opens on the fortress', r.pstat(PORTAL) == 3, r.pstat(PORTAL))
+    r.drive('analogman-city', lambda ram: r.free(ram), seconds=30)
+    r.check("a day later the portal opens on a General whose fragment is missing", r.pstat(PORTAL) in (1, 2), r.pstat(PORTAL))
     generals(r, 'cycle1', paid=(129, 130))
     # the summit: the machine takes fragments only from the bag, so with Fragment 1 at the Keeper it does not ask
     r.partner(True)
@@ -330,7 +361,8 @@ def on(r):
     r.keeper(128, store=False)
     r.check('the Item Keeper gives Board Fragment 1 back', list(e.raw('MOD_KEEPER_NEW', 3, e.ram())) == [0, 0, 0] and 128 in r.bag(),
             (list(e.raw('MOD_KEEPER_NEW', 3, e.ram())), r.bag()))
-    # yes takes them, then lose to Chaosdramon
+    talk_jijimon(r, 'jijimon-sends-the-tamer-up')       # the three fragments owned: Jijimon's line, then his menu
+    # the machine takes them, then lose to Chaosdramon
     r.partner(True)
     summit(r, 'summit-ask', in_battle(r))
     r.check('the door opened', r.pstat(PORTAL) == DOOR_OPEN, r.pstat(PORTAL))
@@ -351,7 +383,7 @@ def on(r):
     win_summit(r, 'cycle1')
     # the second cycle: 20 days on the Generals pay the fragments again (the machine has them), the summit asks again
     analogman_back(r, 'cycle2')
-    generals(r, 'cycle2', paid=(128, 129, 130))
+    generals(r, 'cycle2', paid=(128, 129, 130), visit=False)
     r.partner(True)
     summit(r, 'cycle2-summit-ask', in_battle(r))
     r.check('cycle2: the door opened again', r.pstat(PORTAL) == DOOR_OPEN and not set(FRAGMENTS) & set(r.bag()), (r.pstat(PORTAL), r.bag()))
@@ -432,6 +464,7 @@ def new_game_plus(r):
     r.check('New Game+ started', e.peek('MAIN_STATE', 'b', ram) == 0, e.peek('MAIN_STATE', 'b', ram))
     r.check('New Game+: the game beaten clear, the portal 0, Koromon not recruited',
             (r.trigger(50), r.pstat(PORTAL), r.trigger(KOROMON)) == (0, 0, 0), (r.trigger(50), r.pstat(PORTAL), r.trigger(KOROMON)))
+    r.check('New Game+: no melon owed', owed(r) == 0, owed(r))
     r.check('New Game+: the clocks start again', r.pstat(DAYS) < 20 and r.pstat(MACHINE) < 20, (r.pstat(DAYS), r.pstat(MACHINE)))
     r.check('New Game+: no fragment in the bag or at the Item Keeper',
             not set(FRAGMENTS) & set(r.bag()) and list(e.raw('MOD_KEEPER_NEW', 3, ram)) == [0, 0, 0],
@@ -440,7 +473,7 @@ def new_game_plus(r):
 
 def ending(r, card):
     """The final fight on the summit from a card saved before it, the game's own ending code (only the foe's HP is
-    lowered once the battle has started), the day after, Jijimon's message and the three Generals."""
+    lowered once the battle has started), the day after, the portal's opening and the three Generals."""
     import dwmap
     e = r.e
     e.start(str(card))
@@ -500,8 +533,8 @@ def ending(r, card):
     e.gs('set', 'gametime_running=0')
     r.check("a day later Analogman's clock is at 20", r.pstat(DAYS) == 20, r.pstat(DAYS))
     r.warp(169)
-    r.drive('ending-jijimon-message', lambda ram: r.free(ram), seconds=30)
-    r.check('the next City visit: Jijimon tells of Analogman, the portal opens on the fortress', r.pstat(PORTAL) == 3, r.pstat(PORTAL))
+    r.drive('ending-city', lambda ram: r.free(ram), seconds=30)
+    r.check('the next City visit: the portal opens on a General', r.pstat(PORTAL) in STATIONS, r.pstat(PORTAL))
     generals(r, 'after-ending', paid=FRAGMENTS)
 
 

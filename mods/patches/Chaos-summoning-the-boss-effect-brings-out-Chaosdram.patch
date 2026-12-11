@@ -1,0 +1,57 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 10 Dec 2026 23:32:11 +0000
+Subject: [PATCH] Chaos summoning: the boss effect brings out Chaosdramon on
+ the summit
+
+---
+ src/main/overworld.c | 23 +++++++++++++++++++++++
+ 1 file changed, 23 insertions(+)
+
+diff --git a/src/main/overworld.c b/src/main/overworld.c
+index a0cb630..a86aa3b 100644
+--- a/src/main/overworld.c
++++ b/src/main/overworld.c
+@@ -15,6 +15,7 @@
+ #include <dw/ui.h>
+ #include <dw/version.h>
+ #include <dw/screen.h>
++#include <dw/sound_async.h>
+ 
+ typedef struct {
+ 	VECTOR waypoints[8];
+@@ -1156,9 +1157,31 @@ void loadNPCModel(DigimonId digimonId) /* MOD: was u8 */
+ 	thunkLoadMMD(digimonId, 0);
+ }
+ 
++/* MOD (Chaos summoning): the boss summoning effect (EAB) only plays on NPC slot 0, which on the summit is
++ * Machinedramon's. A script that spawns Chaosdramon there gets the species and battle data of the map's own
++ * Chaosdramon in slot 0 (position, facing and script id stay slot 0's), and its voice in the effect's sound bank
++ * (loaded for Machinedramon by load_ending_boss, which runs first). The next map load restores the slot. */
++static void takeOverBossSlot(DigimonId type)
++{
++	int32_t i;
++
++	for (i = 1; i < 8; i++) {
++		if (MAP_DIGIMON_TABLE[i].typeId == type) {
++			MAP_DIGIMON_TABLE[0].typeId = type;
++			NPC_ENTITIES[0].digimonEntity.stats = NPC_ENTITIES[i].digimonEntity.stats;
++			NPC_ENTITIES[0].bits = NPC_ENTITIES[i].bits;
++			readVBALLSection(5, type);
++			return;
++		}
++	}
++}
++
+ int32_t scriptSetDigimon(DigimonId type, uint8_t slot, uint8_t autotalk) /* MOD: type was u8 */
+ {
+ 	type = npcSpeciesType(type, 0);
++	if (slot == 0 && type == 289 && MAP_DIGIMON_TABLE[0].typeId == 115) {
++		takeOverBossSlot(type);
++	}
+ 	if (type != npcSpeciesType(MAP_DIGIMON_TABLE[slot].typeId, 0)) {
+ 		return 0;
+ 	}
+-- 
+2.55.0
+

@@ -1,24 +1,25 @@
 # The summit (225), after the ending: Analogman comes back through the three Board Fragments. Written from Hellen Vess's
 # draft (community). NEW DIGIMON on, in the Analogman cycle (fragment-portal.py): it asks for the game beaten,
 # Digitamamon already recruited (his scene on the summit comes first), the three Chaos Generals beaten (the portal back
-# at 0, Koromon not recruited) and the three fragments in the bag. The tamer is asked whether to put them in the
-# machine: yes takes them and opens the door (the portal at CHAOS_DOOR_OPEN, state.py), and the door stays open until
+# at 0, Koromon not recruited) and the three fragments in the bag. The machine takes them and opens the door
+# (the portal at CHAOS_DOOR_OPEN, state.py), and the door stays open until
 # Chaosdramon and NeoCrimson are beaten: a lost fight wakes the tamer at Jijimon's, and the next visit to the summit
 # starts the fight again, with no generals and no fragments. The win closes the door (the portal back at 0) and starts
 # Analogman's clock again (20 days). It ends in a warp to File City, so it does not start twice on one visit. Optional:
 # it recruits nobody and gates nothing.
 from dw import *
 from dw.names import *
-from dw.base.mt_infinity_225 import infinity, analogman
+from dw.base.mt_infinity_225 import infinity, slot0, analogman
 from ...state import CHAOS_DOOR_OPEN
 
 # Both bosses stand in their slots only so that their sheets load; the scene brings them out one at a time.
+# Chaosdramon comes out of slot 0, Machinedramon's, where the summit's summoning effect plays: the executable gives
+# that slot the species and the stats of the NPC below when the script spawns it there.
 chaos = infinity.npc(Species.Chaosdramon, at=(-5, -200), when=trigger(50) and recruited(Species.Digitamamon), autotalk=False, still=True, range=0,
                      hp=8500, mp=9999, offense=1200, defense=1100, speed=1100, brain=1150, bits=0)
 neo = infinity.npc(Species.NeoCrimson, at=(-5, 200), when=trigger(50) and recruited(Species.Digitamamon), autotalk=False, still=True, range=0,
                    hp=9500, mp=9999, offense=1250, defense=1150, speed=1150, brain=1200, bits=0)
 
-CHAOS_SLOT = 4
 NEO_SLOT = 5
 
 
@@ -47,17 +48,18 @@ def the_chaos_lord():
                 narrator.say("The three Board Fragments began to hum...")
                 sound(8, 6)
                 tamer.say("The machine... It's calling the fragments!")
-                if ask(yes="Put them in", no="Not yet"):
-                    take(Item.BoardFragment1)
-                    take(Item.BoardFragment2)
-                    take(Item.BoardFragment3)
-                    back_dimension_portal.set(CHAOS_DOOR_OPEN)
-                    narrator.say("The three Board Fragments sank into the machine.")
-                else:
-                    tamer.walk(150, -1750, camera=True)     # off the trigger round the machine
-        if back_dimension_portal == CHAOS_DOOR_OPEN:
+                take(Item.BoardFragment1)
+                take(Item.BoardFragment2)
+                take(Item.BoardFragment3)
+                back_dimension_portal.set(CHAOS_DOOR_OPEN)
+                narrator.say("The three Board Fragments sank into the machine.")
             wait(1500)
             tamer.say("Huh?! The machine... It's turning on by itself!")
+            # (Digitamamon recruited on this same visit: the screen was set up without the two bosses. They load before
+            # Analogman, as the screen setup does: after him NeoCrimson does not fit on the heap)
+            raw.unload_digimon(Species.Digitamamon174)
+            load(Species.Chaosdramon)
+            load(Species.NeoCrimson)
             load(Species.Analogman)
             spawn(Species.Analogman, slot=1)
             tamer.face(analogman)
@@ -65,35 +67,47 @@ def the_chaos_lord():
             analogman.face(tamer)
             wait(500)
             analogman.say("Heh heh heh...", "So you carried them all the way up here. Every last piece.")
-            tamer.say("Analogman?! But you vanished!")
-            analogman.say("Vanished? I fell. Behind the world, into the dark you call the Back Dimension.")
-            analogman.say("My program broke with me. Three pieces of its board. My Chaos grew around them.")
-            analogman.say("I wanted to rule this world. Heh...", "Not anymore. Now I just want it to burn.")
-            tamer.say("I stopped you before. I'll stop you again!")
-            analogman.say("Machinedramon was only a prototype, brat.", "I have run the tests. I have the data.")
-            analogman.say("Now meet the Chaos Lord... Chaosdramon!")
+            tamer.say("Analogman?! So you are really back!")
+            analogman.say("I tried to rule this world. Heh...", "Now I just want it to burn!")
+            tamer.say("I don't know what you were doing at the Back Dimension,", "but whatever it was, I'm putting an end to it.",
+                      "I stopped you before. I'll stop you again!")
+            analogman.say("Machinedramon was only a prototype, kid.",
+                          "My program broke with me. Three pieces of its board. My Chaos grew around them...",
+                          "I have run the tests. I have the data.")
+            call(Routine.load_ending_boss)
+            analogman.say("Now meet the Chaos Lord...", "Chaosdramon!")
+            # Machinedramon's own summoning, as the game stages it before the first fight with Analogman
+            analogman.walk(780, 530)
+            analogman.turn(512)
+            wait(1000)
+            spawn(Species.Chaosdramon, slot=0)
+            call(Routine.machinedramon_buildup)
             analogman.play(28)
             sound(8, 6)
-            fade_to_white(1000)
-            # (a fight waits for everyone who is not in it to run off the screen, and Analogman's model has no run clip:
-            # he is gone from the flash until the fight is over, or the game hangs on "BATTLE")
-            analogman.leave()
-            spawn(Species.Chaosdramon, slot=CHAOS_SLOT)
-            fade_from_white(1000)
-            chaos.play(28)
+            wait(250)
+            analogman.walk(1984, 1681)
+            hide_hud()
+            analogman.turn(512)
+            raw.call_digimon_routine(DigimonRoutine.machinedramon_appears)
+            entity(201).arrived()
+            wait(2000)
+            slot0.play(28)
             sound(8, 1)
             wait(2000)
-            if fight(chaos, escape=False) == "won":
-                chaos.play(43, wait=True)
-                chaos.leave()
+            # (a fight waits for everyone who is not in it to run off the screen, and Analogman's model has no run clip:
+            # he is gone until the fight is over, or the game hangs on "BATTLE")
+            analogman.leave()
+            if fight(slot0, escape=False) == "won":
+                slot0.play(43, wait=True)
+                slot0.leave()
                 spawn(Species.Analogman, slot=1)
                 tamer.face(analogman)
                 partner.face(analogman)
                 analogman.face(tamer)
                 tamer.say("It's over, Analogman! Your Chaos Lord lost!")
-                analogman.say("Heh... heh heh heh...", "You think you won, brat?")
-                analogman.say("I told you once. Digimon cannot be relied on.", "I did not send it to win.")
-                analogman.say("Chaosdramon was the last piece I needed. And you broke it open for me.")
+                analogman.say("You think you won, kid?", "After our last encounter I learned not to rely on slaves to do the job.",
+                              "I did not send it to win.")
+                analogman.say("Chaosdramon was the last piece I needed.", "And you broke it open for me.")
                 tamer.say("The last piece? Of what?!")
                 analogman.say("The data of Chaos. Three pieces in my machine, and the fourth at your feet.")
                 analogman.say("With it I will become the ultimate digital life form!")
@@ -106,14 +120,14 @@ def the_chaos_lord():
                 spawn(Species.NeoCrimson, slot=NEO_SLOT)
                 fade_from_white(1500)
                 tamer.say("He turned into... a Digimon?!")
-                neo.say("Not a Digimon. Not a human. Something better than both.")
-                neo.say("With the combined power of Chaos, I will destroy the Net world once and for all!")
+                neo.say("Not a Digimon. Not a human. Something greater!")
+                neo.say("With the power of Chaos I will destroy the Net world once and for all!")
                 tamer.say("One more time, {partner}! For everyone in the city!")
                 if fight(neo, escape=False) == "won":
                     neo.play(43, wait=True)
                     tamer.say("We did it, we did it, {partner}!")
                     narrator.say(page("{color 7}Analogman {color 1}", "Impossible... My own power...", "It is coming apart..."))
-                    tamer.say("You only had yourself. I had {partner}, and everybody in the city!")
+                    tamer.say("You only had yourself. I had {partner}, and everybody in File City!")
                     narrator.say(page("{color 7}Analogman {color 1}", "Heh... heh... A brat...", "and his friends... Twice...", "Aaaaaaaaahhh!!!"))
                     fade_to_white(1000)
                     neo.leave()

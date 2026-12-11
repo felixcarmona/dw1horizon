@@ -1,6 +1,6 @@
 """The Chaos Generals' stations pay their DV Chip on every win and Board Fragment 1, 2 and 3 once a playthrough: each
-mod handler replays the base's section 60 line for line and adds, after a won fight, the chip and, while the fragment is
-neither in the bag nor at the Item Keeper, the fragment (with a full bag, the Frig Key's item menu until it fits); the
+mod handler replays the base's section 60 line for line and adds, after a won fight, while the fragment is
+neither in the bag nor at the Item Keeper, the fragment, then the chip (with a full bag, the Frig Key's item menu until it fits); the
 fragments can't be dropped, sold or used, so owning one is the saved record. The Back Dimension portal skips the
 stations whose fragment is owned."""
 import json
@@ -36,6 +36,48 @@ def block(lines, head):
         out.append(l)
         if depth == 0: break
     return [l for l in out[1:-1] if l]
+
+
+def split_else(lines, at):
+    """The `if` opening at lines[at]: the indexes of its own `} else {` and closing brace."""
+    depth, other = 0, None
+    for i in range(at, len(lines)):
+        if depth == 1 and lines[i] == '} else {':
+            other = i
+        depth += lines[i].count('{') - lines[i].count('}')
+        if depth == 0:
+            return other, i
+    raise AssertionError(lines[at])
+
+
+def bits(lines, state):
+    """Run lowered `if` / `else if` / `else` on recruit bits: lines of is_recruited, recruit and unrecruit only."""
+    i, run = 0, [True]
+    taken = []
+    for l in lines:
+        m = re.fullmatch(r'(\} else )?if \((!?)is_recruited\(species\((\d+)\)\)\) \{', l)
+        if m:
+            if not m.group(1):
+                taken.append(False)
+                outer = run[-1]
+                run.append(outer)
+            outer = run[-2]
+            go = outer and not taken[-1] and ((int(m.group(3)) in state) != bool(m.group(2)))
+            taken[-1] = taken[-1] or go
+            run[-1] = go
+        elif l == '} else {':
+            run[-1] = run[-2] and not taken[-1]
+        elif l == '}':
+            run.pop(); taken.pop()
+        else:
+            m = re.fullmatch(r'(un)?recruit\(species\((\d+)\)\);', l)
+            assert m, l
+            if run[-1]:
+                (state.discard if m.group(1) else state.add)(int(m.group(2)))
+    return state
+
+
+ALL_THREE = ' && '.join(f'has(item({i}), keeper: true)' for i in (128, 129, 130))
 
 
 def outcomes(lines, owned):
@@ -100,6 +142,42 @@ def outcomes(lines, owned):
 
 
 class BoardFragments(unittest.TestCase):
+    # one more Chain Melon owed: a count in two recruit bits, Punimon (15) its 1 and Tanemon (44) its 2
+    owe = ['if (!is_recruited(species(15))) {', 'recruit(species(15));', '} else if (!is_recruited(species(44))) {',
+           'unrecruit(species(15));', 'recruit(species(44));', '}']
+
+    def test_each_general_owes_one_chain_melon(self):
+        count = lambda state: (15 in state) + 2 * (44 in state)
+        state = set()
+        for want in (1, 2, 3, 3):                                    # saturates at three
+            self.assertEqual(count(bits(self.owe, state)), want)
+        for house in ('jijimons-house.py', 'jijimons-house-205.py'):
+            with self.subTest(house):
+                mod = lower(MOD / 'city' / house)
+                talk = block(mod, 'on talk(jijimon)')
+                self.assertEqual(talk[0], 'if ((is_recruited(species(15)) || is_recruited(species(44))) && '
+                                          '!is_recruited(species(2)) && engine.game_beaten) {')
+                scene = block(talk, talk[0])
+                self.assertIn('give(item(70));', scene)
+                end = next(i for i, l in enumerate(scene) if l.startswith('say(tamer, ') and 'sec5.u12' in l)
+                at = scene.index(f'if (back_dimension_portal == 0 && {ALL_THREE}) {{')
+                pay = scene[end + 1:at]
+                tail = block(scene[at:], 'if (')
+                self.assertEqual(scene[at + len(tail) + 1:], ['}', 'return;'])
+                self.assertFalse([l for l in scene if l.startswith('say(narrator')])    # Analogman is the stations'
+                owed = set(state)
+                for want in (2, 1, 0):                              # one scene, one melon less
+                    self.assertEqual(count(bits(pay, owed)), want)
+                # the summit's line: after the last melon, and on its own at every later talk; the talk's menu after it
+                line = [l for l in tail if 'what-the-island' in l]
+                again = block(talk, f'if (engine.game_beaten && back_dimension_portal == 0 && !is_recruited(species(2)) && {ALL_THREE}) {{')
+                self.assertEqual([l for l in again if 'what-the-island' in l], line)
+                self.assertIn('jump_to_file(210, 51);', again)
+                enter = block(mod, 'on enter {')                    # off: nothing owed
+                off = block(enter, 'if ((is_recruited(species(15)) || is_recruited(species(44))) && !is_recruited(species(2))')
+                self.assertEqual(off, ['call_digimon_routine(routine("new_digimon_check"));', 'if (engine.arg == 0) {',
+                                       'unrecruit(species(15));', 'unrecruit(species(44));', '}'])
+
     def test_each_station_replays_the_base_and_adds_the_rewards(self):
         def full_bag(lines, item):      # give; with a full bag the Frig Key's line, then its menu until the item fits
             self.assertEqual(lines[:3], [f'give(item({item}));', 'if (engine.item_did_not_fit) {', 'say(tamer, text("s063.sec5.u13"));'])
@@ -118,40 +196,61 @@ class BoardFragments(unittest.TestCase):
                 self.assertEqual(section[0], f'if (back_dimension_portal == {portal}) {{')   # the only way in
                 body = section[1:-1]
                 won = body.index('if (engine.result == 1) {')                   # the battle was won
-                self.assertTrue(body[won - 1].startswith('wait('), body[won - 1])  # after the base's post-fight moves
-                self.assertTrue(body[won - 5].startswith('battle(foes: ['), body[won - 5])
+                self.assertTrue(body[won - 1].startswith('battle(foes: ['), body[won - 1])  # at once
                 given = block(body[won:], 'if (engine.result == 1) {')
-                # the chip on every win, first; with every undroppable kind in the bag (a rematch: maybe no row to
-                # throw out) the menu once, otherwise until it fits; the line only when it went in
+                moves = body[won + len(given) + 2]                  # the General walks and falls only afterwards
+                self.assertTrue(moves.startswith('walk(chaos'), moves)
+                # the General stands in its idle animation while the boxes are up, and the box closes before it moves
+                general = moves[len('walk('):moves.index(',')]
+                self.assertEqual(given[0], f'animate({general}, anim.idle);')
+                self.assertEqual(given[-1], 'fadeout_hud(0);')
+                inner, given = given, given[1:-1]
+                # the fragment once, first (ahead of the chip in the bag); then the chip on every win: with every
+                # undroppable kind in the bag (maybe no row to throw out) the menu once, otherwise until it fits
                 every = ' && '.join(f'has(item({i}))' for i in (115, 116, 117, 118, 119, 120, 123, 128, 129, 130))
                 menu = ['engine.picker_mode = false;', 'call_routine(routine("choose_item"));',
                         'call_routine(routine("remove_all_chosen_item"));', f'give(item({chip}));']
                 frig = 'say(tamer, text("s063.sec5.u13"));'
-                self.assertEqual(given[:21], [
+                self.assertEqual(given[0], f'if (!has(item({fragment}), keeper: true)) {{')   # the fragment: once
+                paid = block(given, given[0])
+                self.assertEqual(full_bag(paid, fragment), [])
+                rest = given[len(paid) + 2:]
+                self.assertEqual(rest[:21], [
                     f'give(item({chip}));', 'if (engine.item_did_not_fit) {', f'if ({every}) {{', frig, *menu,
                     '} else {', frig, 'while (engine.item_did_not_fit) {', *menu, '}', '}', '}',
-                    'if (!engine.item_did_not_fit) {', f'engine.arg = {chip};', given[20]])
-                self.assertTrue(given[20].startswith('say(narrator, '), given[20])
-                self.assertEqual(given[21], '}')
-                rest = given[22:]
-                self.assertEqual(rest[0], f'if (!has(item({fragment}), keeper: true)) {{')   # the fragment: once
-                self.assertEqual(full_bag(block(rest, rest[0]), fragment), [])
-                self.assertEqual(rest[-1], '}')
+                    'if (!engine.item_did_not_fit) {', f'engine.arg = {chip};', rest[20]])
+                self.assertTrue(rest[20].startswith('say(narrator, '), rest[20])
+                self.assertEqual(rest[21:], ['}'])
                 self.assertEqual(body[-1], 'gosub back_to_the_city;')
-                replay = body[:won] + body[won + len(given) + 2:-1] + block(mod, 'shared back_to_the_city')
-                # the Analogman cycle: the portal on to the next General (fortress 3 -> ice hall 1 -> basement 2 -> 0, the
-                # summit), Yuramon as in the base, no Koromon, and Analogman's line; otherwise the base's lines
+                replay = body[:won] + body[won + len(inner) + 2:-1] + block(mod, 'shared back_to_the_city')
+                # the Analogman cycle: no Koromon; one more Chain Melon owed; with the three fragments owned the summit is
+                # next (Analogman's one line), otherwise the shared roll, without a word. Off, the base's lines (and an owed
+                # melon's Punimon bit dropped, so that Jijimon's own scene plays)
                 check = replay.index('call_digimon_routine(routine("new_digimon_check"));')
                 cycle = check + 1
                 self.assertEqual(replay[cycle], 'if (engine.arg != 0) {')
-                other = replay.index('} else {', cycle)
-                end = replay.index('}', other + 1)
+                other, end = split_else(replay, cycle)
                 branch = replay[cycle + 1:other]
-                nxt = {3: 1, 1: 2, 2: 0}[portal]
-                self.assertEqual(branch[:2], [f'back_dimension_portal = {nxt};', 'recruit(species(43));'])
-                self.assertEqual(branch[2:-1], ['days_since_passed_out = 0;'] if nxt == 0 else [])
-                self.assertTrue(branch[-1].startswith('say(narrator, page('), branch[-1])
-                replay = replay[:check] + replay[other + 1:end] + replay[end + 1:]
+                self.assertEqual(branch[0], 'recruit(species(43));')
+                last = branch.index(f'if ({ALL_THREE}) {{')
+                self.assertEqual(branch[1:last], self.owe)
+                summit, close = split_else(branch, last)
+                self.assertEqual(close, len(branch) - 1)
+                self.assertEqual(branch[last + 1:summit], ['back_dimension_portal = 0;', 'days_since_passed_out = 0;'])
+                self.assertFalse([l for l in branch if l.startswith('say(')])     # nothing said while the portal moves on
+                roll = block(lower(MOD / 'arcs/postgame/fragment-portal.py'), 'shared roll_the_portal')
+                self.assertEqual(branch[summit + 1:close], roll)
+                self.assertEqual(replay[other + 1], 'unrecruit(species(15));')
+                replay = replay[:check] + replay[other + 2:end] + replay[end + 1:]
+                # Analogman's line: only the cycle's third General (the portal closed, no Koromon), the scene's very last
+                # box, after the tamer's closing line and before the warp
+                at = replay.index('if (back_dimension_portal == 0 && !is_recruited(species(2))) {')
+                self.assertTrue(replay[at - 1].startswith('say(tamer, ') and '.u8"' in replay[at - 1], replay[at - 1])
+                self.assertTrue(replay[at + 1].startswith('say(narrator, page('), replay[at + 1])
+                self.assertEqual(replay[at + 2], '}')
+                self.assertTrue(replay[at + 3].startswith('wait('), replay[at + 3])
+                self.assertFalse([l for l in replay[at + 3:] if l.startswith('say(')])
+                del replay[at:at + 3]
                 original = block(lower(ROOT / base), 'on step(9) replace')
                 # one change: the General's walk after the fight aims at its tile's centre (the base's point lies on a
                 # tile edge, which a longer stride can circle forever: tools/dws/checks/walk_targets.py)
@@ -207,8 +306,8 @@ class BoardFragments(unittest.TestCase):
             'if (is_recruited(species(2)) && is_recruited(species(15)) && days_since_passed_out >= 20) {'])
         check = 'call_digimon_routine(routine("new_digimon_check"));'
         join = block(enter, top[0])
-        self.assertEqual(join[:8], [check, 'if (engine.arg != 0) {', 'unrecruit(species(2));', 'unrecruit(species(15));',
-                                    'days_since_passed_out = 19;', 'if (garurumon_promise_days < 20) {',
+        self.assertEqual(join[:9], [check, 'if (engine.arg != 0) {', 'unrecruit(species(2));', 'unrecruit(species(15));',
+                                    'unrecruit(species(44));', 'days_since_passed_out = 19;', 'if (garurumon_promise_days < 20) {',
                                     'if (is_recruited(species(22)) || !garurumon_duel_promised) {',
                                     'garurumon_promise_days = 20;'])
         leave = block(enter, top[1])
@@ -218,8 +317,14 @@ class BoardFragments(unittest.TestCase):
         self.assertEqual(rest[:6], [check, 'if (engine.arg == 0) {', 'recruit(species(2));', 'recruit(species(15));',
                                     'days_since_passed_out = 20;', '} else if (days_since_passed_out >= 20) {'])
         back = rest[rest.index('} else if (days_since_passed_out >= 20) {') + 1:]
-        self.assertEqual(back[0], 'if (has(item(128), keeper: true) && has(item(129), keeper: true) && has(item(130), keeper: true)) {')
-        self.assertIn('back_dimension_portal = 3;', back)
+        # a General drawn without a word and the chests emptied; none with the three fragments owned
+        self.assertEqual(back[0], 'if (%s) {' % ' || '.join(f'!has(item({i}), keeper: true)' for i in (128, 129, 130)))
+        opens = block(back, back[0])
+        roll = block(lower(MOD / 'arcs/postgame/fragment-portal.py'), 'shared roll_the_portal')
+        self.assertEqual(opens[:len(roll)], roll)
+        base = block(lower(ROOT / 'story/base/zones/file-city/s162-168-169-170/script.py'), 'on enter replace')
+        self.assertEqual(opens[len(roll):], block(base[3:], 'if (back_dimension_portal == 0) {')[1:])
+        self.assertFalse([l for l in rest if l.startswith('say(')])
         # the ending (arcs/summit/summit.py): on, no station and Analogman a day away; off, the original's roll
         summit = lower(MOD / 'arcs/summit/summit.py')
         at = summit.index('days_since_passed_out = 19;')
@@ -260,6 +365,10 @@ class BoardFragments(unittest.TestCase):
         self.assertEqual(len(keys), 3)
         keys += [k for k, v in en.items() if not k.startswith('_') and 'Item.DVChip' in str(v)]
         self.assertEqual(len(keys), 6)
+        new = ('chaotic Mega Digimon', 'sign of my gratitude', 'If Analogman returns', 'really returned', 'Take the three fragments to his machine',
+               'Come to Mt. Infinity, kid')
+        keys += [k for k, v in en.items() if not k.startswith('_') and any(s in str(v) for s in new)]
+        self.assertEqual(len(keys), 12)
         for lang in ('ca', 'de', 'es', 'fr', 'id', 'it', 'ja', 'pt-br', 'zh-hans', 'zh-hant'):
             tr = json.loads((MOD / f'text/{lang}.json').read_text())
             self.assertEqual([k for k in keys if k not in tr], [], lang)
