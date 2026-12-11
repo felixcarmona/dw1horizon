@@ -686,6 +686,14 @@ reachable if they are added to `EVOLUTION_PATHS`, and 63..65 only through items.
 - **Tamer level** (`addTamerLevel(chance %, ±1)`): +1 on reaching Champion (20 %) / Ultimate (100 %) without an item, +1
   for raising all 61 (medal 6), 5 % each year with happiness 100; -1 on missing sleep or a wild poop (1 %), 10 % each year
   with happiness < 0. It is the percentage inherited on rebirth. The mod makes these chances data (patch 0121).
+- **Tamer perks** (`content/tables/tamer-level.json` `perks`, `modTamerPerk`): each level also gives a perk, held only
+  while the tamer has that level. Level 1: 6 % of the partner's HP and MP back per game hour while the tamer walks or
+  runs (12 % from level 7; `partnerTickWalking`, beside the Health shoe, which still adds its own while walking).
+  Level 2: +1000 on the fishing line's tension limit (+2000 from level 6). Level 3: +10 % bits from a won battle, on top
+  of `economy.battle.bitsPercent`. Level 4: +5 points on a technique's chance of being learned after a battle (+10 from
+  level 8; a chance of 0 stays 0, and Brains training is not changed). Level 5: +12 h of lifetime for a partner at its
+  birth (+24 h from level 9), by the level at that moment: the partner alive when the level changes keeps what it has.
+  The second step replaces the first. The message of a level gained or lost names its perk with the value it has now.
 
 ## Learning techniques
 

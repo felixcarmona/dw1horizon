@@ -1,0 +1,283 @@
+From 29e2d6cc9b170eb958d2935af55428003ebf5fa1 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Fri, 11 Dec 2026 13:18:59 +0000
+Subject: [PATCH] Tamer perks: what each tamer level gives
+
+Five perks read from MOD_TAMER_LEVEL slots 13-32 (content/tables/tamer-level.json, perks): the partner's HP and MP come back while the tamer moves, a stronger fishing line, more bits from battles, a better chance to learn a technique after a fight and a longer life at birth. Each follows the level the tamer has now, and the level's message names the perk gained or lost.
+---
+ include/dw/level.h      | 12 +++++++++++-
+ src/fish/fish.c         |  2 ++
+ src/main/battle_ui.c    |  6 +++++-
+ src/main/partner.c      | 38 +++++++++++++++++++++++++-------------
+ src/main/partner_impl.c |  4 ++--
+ src/main/tamer.c        | 41 ++++++++++++++++++++++++++++++++++++++---
+ text/main/tamer.yaml    | 21 +++++++++++++++++++++
+ 7 files changed, 104 insertions(+), 20 deletions(-)
+
+diff --git a/include/dw/level.h b/include/dw/level.h
+index 62647de..847441c 100644
+--- a/include/dw/level.h
++++ b/include/dw/level.h
+@@ -91,7 +91,7 @@ extern int16_t MOD_EVO_SPECIAL[MOD_EVO_SPECIAL_SIZE];
+  * MOD_TAMER_LEVEL[]: every slot -1 = the event does not exist; tools/balance.py build writes them from
+  * content/tables/tamer-level.json. The sign of each event (a good year +1, a chip -1...) is its meaning and stays in the code.
+  */
+-#define MOD_TAMER_LEVEL_SIZE		13
++#define MOD_TAMER_LEVEL_SIZE		33
+ #define MOD_TL_YEAR_HAPPY_CHANCE	0  /* a year ends with the partner's happiness exactly MOD_TL_YEAR_HAPPY_AT: +1 */
+ #define MOD_TL_YEAR_HAPPY_AT		1
+ #define MOD_TL_YEAR_UNHAPPY_CHANCE	2  /* a year ends with happiness below MOD_TL_YEAR_UNHAPPY_BELOW: -1 */
+@@ -105,8 +105,18 @@ extern int16_t MOD_EVO_SPECIAL[MOD_EVO_SPECIAL_SIZE];
+ #define MOD_TL_REBIRTH_PERCENT		10 /* percent of each old base stat inherited per tamer level on a natural death */
+ #define MOD_TL_FORGET_BASE		11 /* a lost life forgets (BASE - level) * STEP percent of the learned moves */
+ #define MOD_TL_FORGET_STEP		12
++/* MOD (tamer perks): what a tamer level gives. Four slots a perk: {level, value} of its first step and of its second,
++ * which replaces the first; a step left out (-1) does not exist. The perk follows the level the tamer has now. */
++#define MOD_TL_PERKS			13
++#define MOD_TL_PERK_COUNT		5
++#define MOD_TL_PERK_RECOVERY		13 /* percent of the partner's HP and MP back per game hour while the tamer moves */
++#define MOD_TL_PERK_LINE		17 /* added to the fishing line's tension limit */
++#define MOD_TL_PERK_BITS		21 /* percent more bits from a won battle */
++#define MOD_TL_PERK_LEARN		25 /* points added to a technique's chance of being learned after a battle (a 0 stays 0) */
++#define MOD_TL_PERK_LIFE		29 /* hours of lifetime added to a partner at its birth */
+ extern int16_t MOD_TAMER_LEVEL[MOD_TAMER_LEVEL_SIZE];
+ void modTamerLevelEvent(int32_t slot, int32_t amount);
++int32_t modTamerPerk(int32_t slot);
+ 
+ /*
+  * MOD (care rules as data): the numbers of the partner's daily care (sleep, sulking, tiredness, hunger, poop, sickness, lifetime).
+diff --git a/src/fish/fish.c b/src/fish/fish.c
+index b4e7d5a..23f7b33 100644
+--- a/src/fish/fish.c
++++ b/src/fish/fish.c
+@@ -12,6 +12,7 @@
+ #include <dw/btl.h>
+ #include <dw/clock.h>
+ #include <dw/entity.h>
++#include <dw/level.h>
+ #include <dw/file.h>
+ #include <dw/fish.h>
+ #include <dw/font.h>
+@@ -2023,6 +2024,7 @@ void FISH_beginTension(void)
+ 	FISH_resetTension();
+ 	t->display = 1;
+ 	t->limit = (FISHING_DATA_PTR->rod.swimmerType == 1) ? BF(LIMIT_SMALL) : BF(LIMIT_BIG); /* MOD (fishing as data) */
++	t->limit += modTamerPerk(MOD_TL_PERK_LINE); /* MOD (tamer perks): a stronger line */
+ }
+ 
+ int32_t FISH_updateTension(void)
+diff --git a/src/main/battle_ui.c b/src/main/battle_ui.c
+index d5df054..b99ecf8 100644
+--- a/src/main/battle_ui.c
++++ b/src/main/battle_ui.c
+@@ -5,6 +5,7 @@
+ #include <dw/caps.h> /* MOD (caps) */
+ #include <dw/combat.h>
+ #include <dw/entity.h>
++#include <dw/level.h>
+ #include <dw/font.h>
+ #include <dw/graphics.h>
+ #include <dw/ids.h>
+@@ -282,7 +283,9 @@ void battleMoveLearning(void)
+ 			continue;
+ 		}
+ 
+-		if (MOVE_LEARN_CHANCES[MOVE_GRID(moveId)][foundIdx] > randomLimit(100)) {
++		/* MOD (tamer perks): the perk's points on top of a chance the technique has (none stays none) */
++		j = MOVE_LEARN_CHANCES[MOVE_GRID(moveId)][foundIdx];
++		if (j != 0 && j + modTamerPerk(MOD_TL_PERK_LEARN) > randomLimit(100)) {
+ 			learnableMoves[count++] = moveId;
+ 		}
+ 	}
+@@ -358,6 +361,7 @@ void handleBattleEndBox(void)
+ 		bits += BTL_wildEvolveBits(i, NPC_ENTITIES[COMBAT_DATA_PTR->player.entityIds[i] - 2].bits); /* MOD (wild evolution) */
+ 	}
+ 	bits = bits * econPercent(MOD_ECON_BATTLE_BITS) / 100;
++	bits = bits * (100 + modTamerPerk(MOD_TL_PERK_BITS)) / 100; /* MOD (tamer perks): the perk's percent on top */
+ 	BITS_TO_GAIN = bits > 0xffff ? 0xffff : bits;
+ 
+ 	battleStatsGainsAndDrops(droppedItems);
+diff --git a/src/main/partner.c b/src/main/partner.c
+index e4b9dca..b992316 100644
+--- a/src/main/partner.c
++++ b/src/main/partner.c
+@@ -861,6 +861,19 @@ static int32_t partnerReviewedWalkCycleEnd(EntityAnim *anim)
+ 	       anim->animFrame >= 26 && (anim->animFrame - 2) % 24 == 0;
+ }
+ 
++/* MOD (tamer perks): HP and MP back, never past the partner's own (the Health shoe's sum, shared) */
++static uint16_t PERK_RECOVERY_FRAMES;
++
++static void partnerRecover(int32_t hp, int32_t mp)
++{
++	Stats *s = &PARTNER_ENTITY.digimonEntity.stats;
++
++	hp += s->current.currentHP;
++	mp += s->current.currentMP;
++	s->current.currentHP = hp > s->base.hp ? s->base.hp : hp;
++	s->current.currentMP = mp > s->base.mp ? s->base.mp : mp;
++}
++
+ void partnerTickWalking(void)
+ {
+ 	EntityAnim *anim;
+@@ -988,23 +1001,22 @@ void partnerTickWalking(void)
+ 	if ((TAMER_ENTITY.entity.anim.animId == 2) &&
+ 	    (getItemCount(0x25) != 0)) {
+ 		if (HEALTH_SHOE_FRAMES >= 20) {
+-			PARTNER_ENTITY.digimonEntity.stats.current.currentHP += 5;
+-			PARTNER_ENTITY.digimonEntity.stats.current.currentMP += 5;
+-
+-			if (PARTNER_ENTITY.digimonEntity.stats.current.currentHP >
+-			    PARTNER_ENTITY.digimonEntity.stats.base.hp) {
+-				PARTNER_ENTITY.digimonEntity.stats.current.currentHP =
+-					PARTNER_ENTITY.digimonEntity.stats.base.hp;
+-			}
+-			if (PARTNER_ENTITY.digimonEntity.stats.current.currentMP >
+-			    PARTNER_ENTITY.digimonEntity.stats.base.mp) {
+-				PARTNER_ENTITY.digimonEntity.stats.current.currentMP =
+-					PARTNER_ENTITY.digimonEntity.stats.base.mp;
+-			}
++			partnerRecover(5, 5);
+ 			HEALTH_SHOE_FRAMES = 0;
+ 		}
+ 		HEALTH_SHOE_FRAMES++;
+ 	}
++
++	/* MOD (tamer perks): while the tamer walks or runs, the perk's percent of the partner's HP and MP comes back per game
++	 * hour (1200 frames), a hundredth at a time */
++	if (TAMER_ENTITY.entity.anim.animId == 2 || TAMER_ENTITY.entity.anim.animId == 3) {
++		PERK_RECOVERY_FRAMES += modTamerPerk(MOD_TL_PERK_RECOVERY);
++		if (PERK_RECOVERY_FRAMES >= 1200) {
++			PERK_RECOVERY_FRAMES -= 1200;
++			partnerRecover(PARTNER_ENTITY.digimonEntity.stats.base.hp / 100 + 1,
++			               PARTNER_ENTITY.digimonEntity.stats.base.mp / 100 + 1);
++		}
++	}
+ }
+ 
+ extern int16_t MOD_CAM_CFG[]; /* MOD (camera), map.c: [5] = trailCap */
+diff --git a/src/main/partner_impl.c b/src/main/partner_impl.c
+index f4bc039..28010b4 100644
+--- a/src/main/partner_impl.c
++++ b/src/main/partner_impl.c
+@@ -593,7 +593,7 @@ void initializePartner(int32_t type, int32_t posX, int32_t posY,
+ 	setFoodTimer(type);
+ 
+ 	PARTNER_PARA.energyLevel = RAISE_ROW(type).energyThreshold;
+-	PARTNER_PARA.remainingLifetime = modNewGame(MOD_NG_BIRTH_LIFETIME);
++	PARTNER_PARA.remainingLifetime = modNewGame(MOD_NG_BIRTH_LIFETIME) + modTamerPerk(MOD_TL_PERK_LIFE); /* MOD (tamer perks) */
+ 	PARTNER_PARA.weight = RAISE_ROW(type).defaultWeight;
+ #if VERSION_EQUAL_OR_NEWER(JP_TRIAL)
+ 	PARTNER_PARA.trainBoostFlag = PARTNER_PARA.trainBoostValue =
+@@ -953,7 +953,7 @@ void initializeReincarnatedPartner(int32_t type, int32_t posX, int32_t posY,
+ 	PARTNER_PARA.happiness = modNewGame(MOD_NG_BIRTH_HAPPINESS);
+ 	PARTNER_PARA.unused3 = modNewGame(MOD_NG_BIRTH_HAPPINESS);
+ 	PARTNER_PARA.timesBeingSick = 0;
+-	PARTNER_PARA.remainingLifetime = modNewGame(MOD_NG_BIRTH_LIFETIME);
++	PARTNER_PARA.remainingLifetime = modNewGame(MOD_NG_BIRTH_LIFETIME) + modTamerPerk(MOD_TL_PERK_LIFE); /* MOD (tamer perks) */
+ 	PARTNER_PARA.age = 0;
+ 	PARTNER_PARA.evoTimer = 0;
+ 	EVOLUTION_TARGET = -1;
+diff --git a/src/main/tamer.c b/src/main/tamer.c
+index 6c707f8..8495dec 100644
+--- a/src/main/tamer.c
++++ b/src/main/tamer.c
+@@ -1,3 +1,4 @@
++#include <stdio.h>
+ #include <dw/cards.h>
+ #include <inline_n.h>
+ #include <libetc.h>
+@@ -1447,7 +1448,37 @@ uint8_t checkChestCollision(void)
+ // clang-format off
+ /* MOD (tamer level as data): the chances come from MOD_TAMER_LEVEL (-1 = the event does not exist), tools/balance.py build writes them
+  * from content/tables/tamer-level.json */
+-int16_t MOD_TAMER_LEVEL[MOD_TAMER_LEVEL_SIZE] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
++int16_t MOD_TAMER_LEVEL[MOD_TAMER_LEVEL_SIZE] = { [0 ... MOD_TAMER_LEVEL_SIZE - 1] = -1 };
++
++/* MOD (tamer perks): the value of a perk at the tamer's level: its second step once reached, else its first, else 0 */
++int32_t modTamerPerk(int32_t slot)
++{
++	int16_t *p = &MOD_TAMER_LEVEL[slot];
++	int32_t level = TAMER_ENTITY.tamerLevel;
++
++	if (p[2] >= 0 && level >= p[2]) {
++		return p[3];
++	}
++	return p[0] >= 0 && level >= p[0] ? p[1] : 0;
++}
++
++/* MOD (tamer perks): under the level's line, the perk the level that was gained or lost holds, with the value it has now */
++static void drawTamerPerkLine(void)
++{
++	static const char *const text[MOD_TL_PERK_COUNT] = { TAMER_STR_PERK_RECOVERY, TAMER_STR_PERK_LINE, TAMER_STR_PERK_BITS,
++		                                             TAMER_STR_PERK_LEARN, TAMER_STR_PERK_LIFE };
++	char buf[64];
++	int32_t level = TAMER_ENTITY.tamerLevel + (TAMER_LEVELS_AWARDED != 1);
++	int32_t i;
++
++	for (i = 0; i < MOD_TL_PERK_COUNT * 2; i++) {
++		if (MOD_TAMER_LEVEL[MOD_TL_PERKS + i * 2] == level) {
++			sprintf(buf, text[i / 2], modTamerPerk(MOD_TL_PERKS + (i / 2) * 4));
++			drawString(buf, 0, 0x84);
++			break;
++		}
++	}
++}
+ 
+ void modTamerLevelEvent(int32_t slot, int32_t amount)
+ {
+@@ -1906,8 +1937,7 @@ void tamerTickAwardSomething(void)
+ 				setTextColor(3);
+ 				drawString(MAIN_D_80122DAC, 0, 0x78);
+ 			}
+-			setTextColor(1);
+-			TAMER_SUB_STATE = 4;
++			TAMER_SUB_STATE = 6; /* MOD (tamer perks): the perk's line next frame, as the medal's lines */
+ 		} else {
+ 			TAMER_SUB_STATE = 4;
+ 		}
+@@ -1927,6 +1957,11 @@ void tamerTickAwardSomething(void)
+ 		setTextColor(1);
+ 		TAMER_SUB_STATE = 4;
+ 		break;
++	case 6: /* MOD (tamer perks) */
++		setTextColor(1);
++		drawTamerPerkLine();
++		TAMER_SUB_STATE = 4;
++		break;
+ 	case 4:
+ 		if (isUIBoxAvailable(1) == 1) {
+ 			setRECT(&targetRect, -130, 42, 262, 59);
+diff --git a/text/main/tamer.yaml b/text/main/tamer.yaml
+index 22513af..96d06cd 100644
+--- a/text/main/tamer.yaml
++++ b/text/main/tamer.yaml
+@@ -24,3 +24,24 @@ MESSAGES:
+     MAIN_D_80122DF4:
+       ja: メダルがおくられました！
+       en_us: recors, they sent a Medal!
++# MOD (tamer perks): the line under "Tamer level went up/down": the perk of that level with the value it has now (%d),
++# ours, keyed so a text source can translate it (key main.TAMER_STR_PERK_*). `storage: define`: a literal where
++# src/main/tamer.c uses it. A line fits the award box (240 dots).
++MOD_TAMER_PERKS:
++  storage: define
++  strings:
++    TAMER_STR_PERK_RECOVERY:
++      ja: "Recovery on the move: %d%% an hour"
++      en_us: "Recovery on the move: %d%% an hour"
++    TAMER_STR_PERK_LINE:
++      ja: "Fishing line strength: +%d"
++      en_us: "Fishing line strength: +%d"
++    TAMER_STR_PERK_BITS:
++      ja: "Bits from battles: +%d%%"
++      en_us: "Bits from battles: +%d%%"
++    TAMER_STR_PERK_LEARN:
++      ja: "Learning techniques: +%d%%"
++      en_us: "Learning techniques: +%d%%"
++    TAMER_STR_PERK_LIFE:
++      ja: "Lifespan at birth: +%d h"
++      en_us: "Lifespan at birth: +%d h"
+-- 
+2.55.0
+
