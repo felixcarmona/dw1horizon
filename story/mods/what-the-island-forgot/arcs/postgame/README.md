@@ -48,7 +48,8 @@ engine's daily counters are the clocks: `days_since_passed_out` (pstat 28) is An
   tamer back off the trigger. With the door open the scene plays: Chaosdramon, then Analogman as NeoCrimson. A lost
   fight wakes the tamer at Jijimon's (the engine's own) and the door stays open: the next visit fights again, with no
   Generals and no fragments. The win closes the door and resets Analogman's clock: 20 days later he comes back and the
-  cycle starts over. Fragments at the Item Keeper count as owned for the stations and Jijimon, but the machine takes
+  cycle starts over. The first win gives the medal Chaos Breaker (medal 27, trigger 637, `engine.medal_chaos_breaker`)
+  with the base's medal line (File City's ending, `text.s162.sec254.u3`). Fragments at the Item Keeper count as owned for the stations and Jijimon, but the machine takes
   them only from the bag. Chaosdramon and NeoCrimson pay no bits. Analogman leaves the screen during the first fight: a
   fight waits for every visible bystander to run off, and that model has no run clip, so the game would hang on the
   "BATTLE" banner.

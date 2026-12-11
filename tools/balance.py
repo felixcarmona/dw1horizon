@@ -667,7 +667,7 @@ MEDAL_KINDS = {'allTriggers': (1, 2), 'wins': (2, 1), 'allCards': (3, 2), 'allMo
                'allCups': (13, None), 'tamerLevel': (14, 1)}   # kind id, how many numbers (None: a list of cup ids)
 MEDAL_CHECKED = {'tick': 1, 'script': 2}
 MEDAL_NEEDS = {'newDigimon': 8, 'newCards': 16, 'extendedStory': 32}                      # the OPTIONS switch a row waits for
-MEDAL_ROW, MEDAL_MAX = '<h4bxx2i', 22                                                     # tournament.h ModMedal: 16 bytes
+MEDAL_ROW, MEDAL_MAX = '<h4bxx2i', 23                                                     # tournament.h ModMedal: 16 bytes
 
 
 def encode_medals(rows):
@@ -690,9 +690,12 @@ def encode_medals(rows):
         if not by or any(b not in MEDAL_CHECKED for b in by): raise SystemExit(f'{w}: checkedBy is a list of: {", ".join(MEDAL_CHECKED)}')
         if not isinstance(r.get('medal'), int) or not 0 <= r['medal'] < 32767: raise SystemExit(f'{w}: medal is the medal number')
         flags = sum(MEDAL_CHECKED[b] for b in by) | (4 if r.get('levelUp') else 0)
-        if r.get('needs') is not None and r['needs'] not in MEDAL_NEEDS: raise SystemExit(f'{w}: needs is one of: {", ".join(MEDAL_NEEDS)}')
-        if r.get('hiddenWithout') and not r.get('needs'): raise SystemExit(f'{w}: hiddenWithout goes with needs')
-        flags |= MEDAL_NEEDS.get(r.get('needs'), 0) | (64 if r.get('hiddenWithout') else 0)
+        needs = r.get('needs') or []
+        needs = [needs] if isinstance(needs, str) else needs                # one switch or a list: the row waits for all
+        if not isinstance(needs, list) or any(n not in MEDAL_NEEDS for n in needs):
+            raise SystemExit(f'{w}: needs is one of {", ".join(MEDAL_NEEDS)}, or a list of them')
+        if r.get('hiddenWithout') and not needs: raise SystemExit(f'{w}: hiddenWithout goes with needs')
+        flags |= sum(MEDAL_NEEDS[n] for n in set(needs)) | (64 if r.get('hiddenWithout') else 0)
         out += struct.pack(MEDAL_ROW, r['medal'], MEDAL_KINDS[k][0], flags, r.get('text', 0), 0, *(args + [0, 0])[:2])
     return out + struct.pack(MEDAL_ROW, -1, 0, 0, 0, 0, 0, 0) * (MEDAL_MAX - len(rows))
 

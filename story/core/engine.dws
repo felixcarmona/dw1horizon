@@ -32,5 +32,6 @@ pub group engine {
     pub alias flag new_game_plus_unlocked = 642;   // set by a New Game Plus: the save machine keeps the option in the new run
     pub alias flag medal_new_beginning = 643;      // medal 21, New Beginning: set by every New Game Plus
     pub alias flag medal_second_journey = 644;     // medal 22, Second Journey: the island saved in a New Game Plus run
+    pub alias flag medal_chaos_breaker = 637;      // medal 27, Chaos Breaker: NeoCrimson beaten on the summit (kept by New Game Plus)
     pub alias flag machine_new_explained = 648;    // Jijimon told what the save machine gained with the island saved (kept by New Game Plus)
 }

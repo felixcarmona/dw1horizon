@@ -1,5 +1,5 @@
 {
-  "_comment": "When a medal is awarded. The C holds none: the rows start unused and the build writes these (at most 22); a medal with no row here is never awarded by the game itself (the story can still award it). when = [kind, numbers]: allTriggers [first, count] all set; wins [n] tournament wins >= n; allCards [trigger, end] every real authored card below the id `end` owned (0: every card) and that trigger set (-1: none); allMoves [n] the first n techniques learned; everyMove [n] the first n techniques and every technique of the new rows; stats [hpMp, others] all six base stats at least; money [n] exactly; year [n] exactly; allRaised [first, end] the species first..end-1 raised once; fish [n] caught >= n; allPartners [] every species a partner can be raised once; residents [originals] every city resident recruited (1: only the original game's fifty); allCups [cup, ...] every listed cup won (0-22 and 30-42); tamerLevel [n] tamer level at least n. needs: the OPTIONS switch the row waits for (newDigimon, newCards, extendedStory); hiddenWithout: the medal is not shown while that switch is off. checkedBy: tick = every tamer tick, script = the card-trader routine (the textbox shown is `text`). levelUp raises the tamer level.",
+  "_comment": "When a medal is awarded. The C holds none: the rows start unused and the build writes these (at most 23); a medal with no row here is never awarded by the game itself (the story can still award it). when = [kind, numbers]: allTriggers [first, count] all set; wins [n] tournament wins >= n; allCards [trigger, end] every real authored card below the id `end` owned (0: every card) and that trigger set (-1: none); allMoves [n] the first n techniques learned; everyMove [n] the first n techniques and every technique of the new rows; stats [hpMp, others] all six base stats at least; money [n] exactly; year [n] exactly; allRaised [first, end] the species first..end-1 raised once; fish [n] caught >= n; allPartners [] every species a partner can be raised once; residents [originals] every city resident recruited (1: only the original game's fifty); allCups [cup, ...] every listed cup won (0-22 and 30-42); tamerLevel [n] tamer level at least n. needs: the OPTIONS switch the row waits for (newDigimon, newCards, extendedStory), or a list of them (all of them on); hiddenWithout: the medal is not shown while that switch is off. checkedBy: tick = every tamer tick, script = the card-trader routine (the textbox shown is `text`). levelUp raises the tamer level.",
   "medals": [
     {
       "medal": 0,
@@ -119,6 +119,14 @@
     },
     {"medal": 23, "when": ["tamerLevel", 10], "checkedBy": ["tick"], "note": "Master Tamer: tamer level 10"},
     {"medal": 24, "when": ["allCups", 30, 31, 32, 33, 34, 35, 36, 37], "checkedBy": ["tick"], "note": "the eight Field cups"},
-    {"medal": 25, "when": ["allCups", 11, 12, 13, 14, 15, 16, 17, 38, 39, 40, 41, 42], "checkedBy": ["tick"], "note": "the twelve specialty cups: Fire to Filth, Dark, Holy, Aqua, Blade, Gaia"}
+    {"medal": 25, "when": ["allCups", 11, 12, 13, 14, 15, 16, 17, 38, 39, 40, 41, 42], "checkedBy": ["tick"], "note": "the twelve specialty cups: Fire to Filth, Dark, Holy, Aqua, Blade, Gaia"},
+    {
+      "medal": 27,
+      "when": ["allTriggers", 637, 1],
+      "checkedBy": ["tick"],
+      "needs": ["newDigimon", "extendedStory"],
+      "hiddenWithout": true,
+      "note": "Chaos Breaker: the story gives it when NeoCrimson is beaten (arcs/postgame/chaos-lord.py, trigger 637 = the medal's own); the row only hides it while NEW DIGIMON or EXTENDED STORY is off"
+    }
   ]
 }
