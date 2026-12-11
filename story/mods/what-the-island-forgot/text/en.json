@@ -1,6 +1,10 @@
 {
  "_about": "the lines of what-the-island-forgot. Named lines (t(\"name\") in src/) are written here and are yours to edit. The others are the lines written in src/*.py, keyed by the hash of their words: `dws text sync` writes them from the sources, and the sources win (an edit here is overwritten). Translations go in <lang>.json by the same keys (docs/mods/translating.md).",
  "_where": {
+  "what-the-island-forgot.cbd0bc4a": "jijimons-house.py neocrimson_is_gone: jijimon (Jijimon) says",
+  "what-the-island-forgot.6cdd8a3c": "jijimons-house.py neocrimson_is_gone: the tamer says",
+  "what-the-island-forgot.0894f240": "jijimons-house.py neocrimson_is_gone: jijimon (Jijimon) says",
+  "what-the-island-forgot.e39c11a5": "jijimons-house.py neocrimson_is_gone: jijimon (Jijimon) says",
   "what-the-island-forgot.bbe10652": "ambush.py:46 the_ambush: the narrator says",
   "what-the-island-forgot.559b2a3c": "ambush.py:46 the_ambush: the narrator says",
   "what-the-island-forgot.05a30d4d": "ambush.py:47 the_ambush: option yes of the tamer's menu",
@@ -1717,5 +1721,9 @@
  "what-the-island-forgot.9e9e57c4": "It waits behind the door of the next room. Be careful.",
  "what-the-island-forgot.7a6ce28e": "Sparks crawled over the wrecked machines...",
  "what-the-island-forgot.e77bb487": "Machinedramon?! The machines rebuilt it!",
- "what-the-island-forgot.037525b5": "It's down... But this factory never stops."
+ "what-the-island-forgot.037525b5": "It's down... But this factory never stops.",
+ "what-the-island-forgot.cbd0bc4a": "Ho ho! You made it home, my child. The whole city felt that evil go out, like a bad dream.",
+ "what-the-island-forgot.6cdd8a3c": "He called himself NeoCrimson. He wanted to destroy the whole Net world.",
+ "what-the-island-forgot.0894f240": "Mm, mm... A grudge can wear many bodies. And still he lost, to a child and a friend who stand together.",
+ "what-the-island-forgot.e39c11a5": "Take this. It grew on the Meat Farm this very morning."
 }

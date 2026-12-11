@@ -1,0 +1,89 @@
+From 0c1f147544a729216a0a807ca788544548bd6db9 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Fri, 11 Dec 2026 14:23:44 +0000
+Subject: [PATCH] Data transformation: a script turns an NPC into wireframe
+ data or builds one up
+
+---
+ src/main/model.c   | 33 +++++++++++++++++++++++++++++++++
+ src/main/partner.c |  6 ++++++
+ 2 files changed, 39 insertions(+)
+
+diff --git a/src/main/model.c b/src/main/model.c
+index c6a6a81f..5c68505e 100644
+--- a/src/main/model.c
++++ b/src/main/model.c
+@@ -60,6 +60,31 @@ static int8_t walkSwapping __attribute__((section(".bss.walk")));
+ void renderFlatDigimon(Entity *entity);
+ void renderDigimon(/* int32_t instanceId */);
+ void renderWireframed(GsDOBJ2 *obj, int32_t wireFrameShare);
++
++/* MOD (data transformation): a script turns one NPC into wireframe data, or builds one up out of it (partner.c).
++ * By the vblank count, so it takes about two seconds whatever the frame rate; it ends by itself. */
++static uint8_t modWireNpc __attribute__((section(".bss.walk"))); /* render instance id (NPC slot + 2), 0 = none */
++static uint8_t modWireAway __attribute__((section(".bss.walk")));
++static int32_t modWireStart __attribute__((section(".bss.walk")));
++
++void modWireNpcStart(int32_t slot, int32_t away)
++{
++	modWireNpc = slot + 2;
++	modWireAway = away;
++	modWireStart = VSync(-1);
++}
++
++static int32_t modWireNpcShare(void)
++{
++	int32_t time = VSync(-1) - modWireStart;
++	int32_t share = time < 128 ? time / 8 : 16;
++
++	if (time > 240) { /* the script has despawned a dissolved NPC by now */
++		modWireNpc = 0;
++		return 16;
++	}
++	return modWireAway ? 16 - share : share;
++}
+ void uploadModelTexture(void *textureData, ModelComponent *component);
+ 
+ static void *model_functions[] = {
+@@ -2996,6 +3021,14 @@ void renderDigimon(instanceId)
+ 		if (!modPacketFits(((struct TMD_STRUCT *)pos->obj.tmd)->primn * sizeof(POLY_GT4))) {
+ 			continue;
+ 		}
++		if (instanceId == modWireNpc) { /* MOD (data transformation) */
++			int32_t share = modWireNpcShare();
++
++			if (share != 0x10) {
++				renderWireframed(&pos->obj, share);
++				continue;
++			}
++		}
+ 		if (instanceId == 1) {
+ 			if (wire != 0x10) {
+ 				renderWireframed(&pos->obj, wire);
+diff --git a/src/main/partner.c b/src/main/partner.c
+index e4b9dca7..1abf7df4 100644
+--- a/src/main/partner.c
++++ b/src/main/partner.c
+@@ -27,6 +27,8 @@
+ #include <dw/screen.h>
+ #include <dw/mod_qol.h>
+ 
++void modWireNpcStart(int32_t slot, int32_t away); /* model.c */
++
+ extern int32_t HAS_BUTTERFLY;
+ extern int32_t BUTTERFLY_ID;
+ extern int8_t PARTNER_STATE;
+@@ -1397,6 +1399,10 @@ uint8_t routine;
+ 		writePStat(PSTAT_254, i);
+ 		SOME_SCRIPT_SYNC_BIT = 1; /* as routine 16: no scene follows */
+ 		break;
++	case 20: /* MOD (data transformation): the NPC of slot 1 comes apart into wireframe data */
++	case 21: /* ... and the one of slot 5 builds up out of it (called before it is spawned) */
++		modWireNpcStart(routine == 20 ? 1 : 5, routine == 20);
++		break;
+ 	case 19:
+ 		/* MOD (new digimon check): p254 = 1 with the NEW DIGIMON option on, 0 with it off (a scene of imported
+ 		   Digimon asks before it starts). */
+-- 
+2.55.0
+

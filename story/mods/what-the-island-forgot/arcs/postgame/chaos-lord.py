@@ -10,7 +10,7 @@
 from dw import *
 from dw.names import *
 from dw.base.mt_infinity_225 import infinity, slot0, analogman
-from ...state import CHAOS_DOOR_OPEN
+from ...state import CHAOS_DOOR_OPEN, NEO_THANKS
 
 # Both bosses stand in their slots only so that their sheets load; the scene brings them out one at a time.
 # Chaosdramon comes out of slot 0, Machinedramon's, where the summit's summoning effect plays: the executable gives
@@ -114,11 +114,14 @@ def the_chaos_lord():
                 narrator.say("The light left the machine...")
                 analogman.play(28)
                 sound(8, 12)
-                fade_to_white(1500)
+                # he comes apart into data, and the data builds up again as the new body
+                raw.call_digimon_routine(DigimonRoutine.data_dissolve)
+                wait(2200)
                 sound(8, 14)
                 analogman.leave()
+                raw.call_digimon_routine(DigimonRoutine.data_compile)
                 spawn(Species.NeoCrimson, slot=NEO_SLOT)
-                fade_from_white(1500)
+                wait(2500)
                 tamer.say("He turned into... a Digimon?!")
                 neo.say("Not a Digimon. Not a human. Something greater!")
                 neo.say("With the power of Chaos I will destroy the Net world once and for all!")
@@ -141,7 +144,12 @@ def the_chaos_lord():
                         engine.medal_chaos_breaker.set()
                         sound(0, 7)
                         narrator.say(text.s162.sec254.u3)
+                        pstat(NEO_THANKS).set(1)
                     narrator.say("Analogman was gone... But behind the world, his Chaos still stirs.")
+                    if pstat(NEO_THANKS) == 1:
+                        if recruited(Species.Angemon) or recruited(Species.Monzaemon) or engine.prosperity >= 50:
+                            warp(Screen.jijimons_house_205, entry=0)
+                        warp(Screen.jijimons_house, entry=0)
                     # the base's warp: the File City layout the recruits have built
                     if not recruited(Species.Angemon) and not recruited(Species.Monzaemon) and engine.prosperity < 50:
                         if not recruited(Species.Birdramon):
