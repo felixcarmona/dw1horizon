@@ -531,7 +531,7 @@
  "main.LAB_STR_PERK_VALUE_HOURS": "+%d h",
  "main.LAB_STR_PERK_LEVEL": "Level %d",
  "main.LAB_STR_PERK_BEST": "Auf Maximum.",
- "main.LAB_STR_PERK_NOTE_RECOVERY": "HP und MP steigen beim Gehen.",
+ "main.LAB_STR_PERK_NOTE_RECOVERY": "Gehen heilt HP und MP.",
  "main.LAB_STR_PERK_NOTE_LINE": "Stärkere Schnur beim Angeln.",
  "main.LAB_STR_PERK_NOTE_BITS": "Mehr Bits aus jedem Kampf.",
  "main.LAB_STR_PERK_NOTE_LEARN": "Techniken leichter lernen.",
