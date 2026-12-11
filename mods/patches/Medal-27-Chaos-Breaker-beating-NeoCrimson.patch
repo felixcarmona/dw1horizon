@@ -97,11 +97,11 @@ index 7021afe2..1b3de4b2 100644
 +      en_us: "Chaos Breaker"
 +      ja: "Chaos Breaker"
 +    STR_MEDAL_DESCRIPTION_CHAOS_BREAKER_1:
-+      en_us: "Beat Chaosdramon"
-+      ja: "Beat Chaosdramon"
++      en_us: "Defeat the"
++      ja: "Defeat the"
 +    STR_MEDAL_DESCRIPTION_CHAOS_BREAKER_2:
-+      en_us: "and NeoCrimson"
-+      ja: "and NeoCrimson"
++      en_us: "Chaos Lord"
++      ja: "Chaos Lord"
      STR_MEDAL_EARNED:
        en_us: "Earned"
        ja: "Earned"
