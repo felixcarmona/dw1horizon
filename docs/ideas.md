@@ -226,7 +226,7 @@ against, leave this list.
 | An online lounge where players chat and battle for wagered stakes (chips, bits, rare cards), with battle points to trade for items | 🆕 ⚖️ | Player suggestion (2026-12-02). Online battles themselves exist; chat and stakes need server work, and bits or items won from other players must not become a repeatable way to multiply them (economy audit). |
 | An entrance to online battles in the Arena lobby's audience seats, upper right | 🛠️ | Player suggestion (2026-12-05). Today Hagurumon in the lobby runs the online rooms. |
 | Something to gain from Brains above 999: stronger signature or finisher damage, more critical hits and blocks, or cheaper techniques | ⚖️ | Player suggestion (2026-12-02). Brains has no further effect past that point; needs numbers and an audit. |
-| A quantity option when buying from Vegiemon and Palmon, and an item description saying which training stat each food boosts | 🛠️ | Player suggestion (2026-12-06). Both sell one item at a time today. |
+| An item description saying which training stat each food from the meat farm boosts | 🛠️ | Player suggestion (2026-12-06). |
 | More evolution routes: Wormmon to Shadramon and Quetzalmon, Patamon to Pegasusmon and Baronmon, Candlemon to Meramon, SnowAgumon to IceDevimon and on to SkullGreymon | 🎭 | Player suggestion (2026-12-04). Each route must follow the evolution tree rules. |
 | A review of which techniques each Digimon can learn (for example Renamon's set, or Megaton Punch for ExVeemon) | 🎭 ⚖️ | Player suggestion (2026-12-06). |
 | Harder technique learning from battle, for challenge runs | ⚖️ 🎭 | Player suggestion (2026-12-06). Players disagree; best as an option. |
