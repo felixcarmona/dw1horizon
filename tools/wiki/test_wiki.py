@@ -98,7 +98,7 @@ class WikiTests(unittest.TestCase):
             articles=json.loads((model.ROOT/f'web/wiki/articles/{lang}.json').read_text())
             pages=module.Pages(Path('unused'),self.data,lang,articles)
             block=pages.fact_block('new-game-quiz')
-            self.assertEqual(block.count('<tr>'),68)
+            self.assertEqual(block.count('<tr>'),23+len(json.loads(self.data['files']['content/tables/new-game.json'])['newGame']['quiz']['cells']))
             dialogue=json.loads(self.data['files'][f'text/{lang}.json'])
             expected=' '.join(re.sub(r'\{[^}]+\}','',x).strip() for x in dialogue['name.quiz.q1.question'][1:])
             self.assertIn(html.escape(expected),block)
