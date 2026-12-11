@@ -1,0 +1,80 @@
+From 552a9b773dc4a59bc74ca917d3fcedadaaf6c838 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Fri, 11 Dec 2026 12:31:25 +0000
+Subject: [PATCH] Wireframe build-up draws flat textured faces too
+
+---
+ src/main/model.c | 36 ++++++++++++++++++++++++++++++++++--
+ 1 file changed, 34 insertions(+), 2 deletions(-)
+
+diff --git a/src/main/model.c b/src/main/model.c
+index 3cc5798d..c6a6a81f 100644
+--- a/src/main/model.c
++++ b/src/main/model.c
+@@ -3229,6 +3229,28 @@ void renderWireframed(GsDOBJ2 *obj, int32_t wireFrameShare)
+ 	GsSetWorkBase((PACKET *)pk);
+ }
+ #else
++/* MOD (flat textured in wire): imported models also carry FT3/FT4 faces (one normal each) and the wire
++ * loop only walks GT3/GT4, stopping the whole bone at the first other face. Writes the Gouraud twin of a flat
++ * face and returns the bytes the flat one takes. */
++static int32_t modWireGouraud(const u_char *flat, uint32_t *twin)
++{
++	int32_t corners = flat[3] & 8 ? 4 : 3;
++	int32_t head = corners + 1; /* words: header and one uv a corner */
++	const u_short *from = (const u_short *)((const uint32_t *)flat + head); /* n0 v0 v1 v2 [v3 pad] */
++	u_short *to = (u_short *)(twin + head);
++	int32_t i;
++
++	for (i = 0; i < head; i++) {
++		twin[i] = ((const uint32_t *)flat)[i];
++	}
++	((u_char *)twin)[3] |= 0x10;
++	for (i = 0; i < corners; i++) {
++		to[i * 2] = from[0];
++		to[i * 2 + 1] = from[i + 1];
++	}
++	return (head + corners - 1) * 4;
++}
++
+ void renderWireframed(GsDOBJ2 *obj, int32_t wireFrameShare)
+ {
+ 	int32_t primn;
+@@ -3250,6 +3272,8 @@ void renderWireframed(GsDOBJ2 *obj, int32_t wireFrameShare)
+ 	int32_t i;
+ 	int8_t color;
+ 	int16_t min;
++	uint32_t twin[9];
++	u_char *next;
+ 	POLY_GT3 *gt3;
+ 	POLY_GT4 *gt4;
+ 	LINE_F4 *lf3;
+@@ -3274,6 +3298,11 @@ void renderWireframed(GsDOBJ2 *obj, int32_t wireFrameShare)
+ 	CompMatrix(&GsWSMATRIX, &coord->workm, &m);
+ 	setRotTransMatrix(&m);
+ 	for (i = 0; i < primn; i++) {
++		next = NULL;
++		if ((prim[3] & 0xF5) == 0x24) { /* lit ones: the others carry a colour, not a normal */
++			next = prim + modWireGouraud(prim, twin);
++			prim = (u_char *)twin;
++		}
+ 		if ((prim[3] & 0xFC) == 0x34) {
+ 			tri = (TMD_P_TG3 *)prim;
+ 			cur = (uint32_t)prim;
+@@ -3362,8 +3391,11 @@ void renderWireframed(GsDOBJ2 *obj, int32_t wireFrameShare)
+ 				}
+ 			}
+ 			prim = (u_char *)((uint32_t)prim + 0x24);
+-		} else {
+-			break;
++		} else { /* a face the wire does not draw: step over it, the rest of the bone still shows */
++			prim += 4 + prim[1] * 4;
++		}
++		if (next != NULL) {
++			prim = next;
+ 		}
+ 	}
+ 	GsSetWorkBase((PACKET *)pk);
+-- 
+2.55.0
+
