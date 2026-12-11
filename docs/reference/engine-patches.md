@@ -497,7 +497,7 @@ All seven three-option questions run through a single state loop. `modQuizResult
 resolves ties by the latest supporting answer; equal scores supported last by the same answer use the earlier
 axis in the documented order. It maps the element/attribute/temperament cell to a starter-list index.
 `modNewGameStarter` resolves p254 to a uint16 species id for creation and both default-name paths.
-The expanded starter list now has 38 uint16 entries: 37 expanded quiz results plus Kunemon for NEW DIGIMON off. Nature/Virus Bold, Calm and Cunning select Mushroomon, Wormmon and Dokunemon; Ice/Virus Cunning selects Syakomon. The packed tail is 232 bytes, aligned to four bytes. `MOD_QUIZ_COUNT` controls the C offsets and index guard; the Python codec uses the same layout. No dialogue entries change.
+The starter list has 38 uint16 slots holding the 37 starters (the spare slot is 0xFFFF and no cell names it); Kunemon is a result of both grids. Nature/Virus Bold, Calm and Cunning select Mushroomon, Wormmon and Dokunemon; Ice/Virus Cunning selects Syakomon. The packed tail is 232 bytes, aligned to four bytes. `MOD_QUIZ_COUNT` controls the C offsets and index guard; the Python codec uses the same layout. No dialogue entries change.
 
 The list expansion costs 16 bytes of aligned heap (`main_BSS_END` 0x801cee08 → 0x801cee10, same nine-language padding).
 

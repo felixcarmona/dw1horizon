@@ -54,14 +54,14 @@ class QuizTest(unittest.TestCase):
                 self.assertEqual(set(offered), reached)
                 self.assertEqual(offered, sorted(offered))
                 self.assertFalse({data['starters'][i] for i in offered} & (set(Q.RECOLOURS) | set(Q.EVOLUTION_ONLY)))
-        self.assertNotIn(data['starters'].index(32), Q.choices(data))  # Kunemon: NEW DIGIMON off only
+        self.assertIn(data['starters'].index(32), Q.choices(data))  # Kunemon: in both grids
         self.assertIn(data['starters'].index(32), Q.choices(data, False))
 
     def test_changed_cells_and_original_fallback(self):
         data = Q.load()
-        self.assertEqual([data['starters'][data['quiz']['cells'][i]] for i in (33, 34, 35, 26, 24)],
-                         [263, 183, 74, 283, 4])
-        self.assertNotIn(32, {data['starters'][i] for i in data['quiz']['cells']})
+        self.assertEqual([data['starters'][data['quiz']['cells'][i]] for i in (33, 34, 35, 26, 24, 32, 10)],
+                         [263, 183, 74, 283, 4, 32, 180])  # Kunemon: nature/data cunning; Veemon: fire/vaccine calm
+        self.assertNotIn(251, data['starters'])  # Solarmon is a recolour: evolution only
         self.assertIn(32, {data['starters'][i] for i in data['quiz']['vanillaCells']})
         # Preserve the original-game grid and the original list indices.
         self.assertEqual(data['quiz']['vanillaCells'], [

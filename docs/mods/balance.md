@@ -515,26 +515,26 @@ so these sources remain consistent.
 
 ## Jijimon's starter quiz
 
-`content/tables/new-game.json` owns the 38-entry starter list (37 expanded results plus Kunemon for NEW DIGIMON off), seven questions' weights and two 45-cell grids.
-Six partner Rookie recolours stay evolution-only: SnowAgumon, Psychemon, Muchomon, Tsukaimon, RedOtamamon and VioletElecmon. Vemmon also uses Baby II evolution. Mushroomon, Dokunemon and Syakomon join the expanded quiz; Kunemon stays out because of its special evolution route. Crabmon and Tapirmon replace Flarerizamon and Yanmamon, which are now Champions.
+`content/tables/new-game.json` owns the 37-entry starter list (every one a result of the expanded quiz), seven questions' weights and two 45-cell grids.
+Seven partner Rookie recolours stay evolution-only: SnowAgumon, Psychemon, Muchomon, Tsukaimon, RedOtamamon, VioletElecmon and Solarmon (Hagurumon's recolour, reached from Motimon). Vemmon also uses Baby II evolution. Mushroomon, Dokunemon, Syakomon and Kunemon are quiz results: Kunemon, an original Rookie, sits beside the two newer larvae, and its waking at Kunemon's Bed stays as it was. Crabmon and Tapirmon replace Flarerizamon and Yanmamon, which are now Champions.
 All seven answers count. Each axis chooses its highest score, breaking a tie by the most recent answer that
 supported it. If that answer supported both tied choices, the earlier axis wins: battle/fire/ice/nature/air,
 vaccine/data/virus, bold/calm/cunning. Mech shares air. There is no random draw.
-`tools/starter_quiz.py` enumerates all 2187 paths: minimum 32/2187 (1.4632%), maximum 126/2187 (5.7613%). NEW DIGIMON off remains byte-for-byte identical. Agumon and Gabumon keep their fixed cells. Cells favor attribute, then shared specialty; the scarce fire/virus and air/virus combinations require a few cross-attribute or cross-element choices.
+`tools/starter_quiz.py` enumerates all 2187 paths: minimum 32/2187 (1.4632%), maximum 103/2187 (4.7096%). NEW DIGIMON off remains byte-for-byte identical. Agumon and Gabumon keep their fixed cells. Cells favor attribute, then shared specialty; the scarce fire/virus and air/virus combinations require a few cross-attribute or cross-element choices.
 
 | element / attribute | bold | calm | cunning |
 |---|---|---|---|
 | battle / vaccine | Salamon | Veemon | Tapirmon |
 | battle / data | Patamon | Gabumon | Gotsumon |
 | battle / virus | Gazimon | Crabmon | Guilmon |
-| fire / vaccine | Agumon | Solarmon | Biyomon |
+| fire / vaccine | Agumon | Veemon | Biyomon |
 | fire / data | Renamon | ToyAgumon | Candlemon |
 | fire / virus | Guilmon | Goblimon | Kotemon |
 | ice / vaccine | Bearmon | Gomamon | Bearmon |
 | ice / data | Crabmon | Penguinmon | Otamamon |
 | ice / virus | Betamon | Gizamon | Syakomon |
 | nature / vaccine | Palmon | Armadillomon | Palmon |
-| nature / data | Tentomon | Floramon | Penguinmon |
+| nature / data | Tentomon | Floramon | Kunemon |
 | nature / virus | Mushroomon | Wormmon | Dokunemon |
 | air / vaccine | Tapirmon | Hagurumon | Salamon |
 | air / data | Elecmon | Hawkmon | Kokuwamon |
