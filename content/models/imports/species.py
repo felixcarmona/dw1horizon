@@ -251,6 +251,8 @@ def technique_clips(s, donor, data):
     model = mmd.MMD.parse(data, nb)
     if model.build() != data:
         raise ValueError(f'{s["id"]}: the model does not rebuild byte for byte')
+    # a species with more techniques than its donor has more slots than the donor's table
+    model.anims.table += [None] * (0x2E + len(s['techniques']) - len(model.anims.table))
     snapshot = list(model.anims.table)
     row = names[str(s['id'])]
     for i, move in enumerate(s['techniques']):
