@@ -311,7 +311,7 @@ Buying that input and selling the reward nets at most **1000 bits/day**, below t
 With an already-owned input, the gain over selling it is **2000 bits/day** (2500 minus 500); these baselines
 must remain distinct.
 
-These are finite allowances, not unlimited conversion exits. Item 70 (Chain Melon) is displayed as Overripe Melon
+These are finite allowances, not unlimited conversion exits. Item 70 is Chain Melon
 in the English item-name bank. Double Floppy is item 7, not Restore.
 
 Every exchange is one item, made at once when the row is chosen (there is no amount box). Daily bits 789–796 gate the eight daily rows; the former ninth daily bit 797 stays
