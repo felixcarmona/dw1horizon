@@ -107,10 +107,11 @@ a few more as a second or third. Where a species took a new row it gave up one t
 Fire). The wild Digimon and bosses of those species cast the new techniques (`content/maps/*.json`).
 
 An Ultimate holds up to four techniques of its first new row and three of another, and a Mega four and two: where a
-list was full, the technique took the place of a weak original one that no wild Digimon of the species casts, and
-the list keeps at least three of each row it trains. The last three of a row have no learning chance for a
-third specialty, in battle or in the gym, so a species whose third specialty is one of the five rows holds only the
-lower techniques of it. BlueMeramon is the exception: it keeps Black Gate because the wild ones cast it.
+list was full, the technique took the place of a weak original one that no wild Digimon of the species casts, and the
+list keeps at least three of each row it trains. A finisher (ids 58..112) never gives up its place: `tools/species.py
+lint` stops a partner without one. The last three of a row have no learning chance for a third specialty, in battle
+or in the gym, so a species whose third specialty is one of the five rows holds only the lower techniques of it.
+BlueMeramon is the exception: it keeps Black Gate because the wild ones cast it.
 
 Every technique of the five rows is on some list, and each is cast in a fight that can be had again: by wild
 Digimon that come back each time the screen is entered. A move list in `content/maps/*.json` is not enough for that:

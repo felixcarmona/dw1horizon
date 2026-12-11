@@ -2675,7 +2675,7 @@ def lint(species, check_files=False):
         if level >= 3 and any(BABY_FIRST <= m <= BABY_LAST for m in moves):
             W('techniques', s['techniques'], f'a bubble ({BABY_FIRST}..{BABY_LAST}) on a species of level {s["level"]}')
         if level >= 3 and partner and not placeholder and not any(FINISHER_FIRST <= m <= FINISHER_LAST for m in moves):
-            W('techniques', s['techniques'], f'no finisher (an id {FINISHER_FIRST}..{FINISHER_LAST}): the partner has none in battle')
+            E('techniques', s['techniques'], f'no finisher (an id {FINISHER_FIRST}..{FINISHER_LAST}): the partner has none in battle')
         if t >= NUM_ORIGINAL and partner and not moves: E('techniques', s['techniques'], 'an imported species needs a technique')
         if para['dropItem'] not in names('items'): E('drop.item', para['dropItem'], 'not an item (0..127)')
         if not 0 <= para['dropChance'] <= 100: E('drop.percent', para['dropChance'], '0..100')
