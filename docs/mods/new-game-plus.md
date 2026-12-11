@@ -31,7 +31,7 @@ number of rewinds each egg may make (below).
   `save_machine`.
 - `openSaveMachine` sees pstat 126 and calls `modNewGamePlusReset` (`main_menu.c`, resident: MENU has no room left, and
   MENU is loaded while it runs). It builds the default save in `SAVE_FILE.saves[0]` like NEW GAME does, copies the kept
-  fields into it from the live game, and loads it. The kept triggers are the macro `NG_PLUS_KEPT`. The battle
+  fields into it from the live game, and loads it. The kept triggers are the macro `NG_PLUS_KEPT` (every medal trigger among them). The battle
   registrations wait in `saves[1]` (the backup copy the next save rewrites); the tamer's look, the extra cards and the
   raised species bits wait on the stack.
 - With trigger 642 set, `newGameStateMachine` (`script_menu.c`) does not clear the tamer's name at state 0, does not

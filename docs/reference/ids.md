@@ -423,6 +423,9 @@ The save copies the first 0x17C bytes: 212 + 33 + 100 + the first **35 pstats**.
   Dark, Holy, Aqua, Blade and Gaia cups (38–42) set 314–318 (`modCupWonTrigger`); cups 23–29 set 145, 146, 156, 157, 177,
   183 and 184. All are kept by New Game+.
 
+  The medals: 0x16C + medal for 0-19, 641 for 20, 643-648 for 21-26 and 637 for 27 (`MEDAL_TRIGGER`; 638 and 639 are
+  left for 28 and 29). 642 is New Game+, 649 Myotismon's raised flag. All are kept by New Game+.
+
   The ranges are packed back to back: item 128 would land on "raised" and species 112 on shop stock. Species beyond
   these ranges use the bitsets described under Species. Original usage and compiler reservations are described in
   [usage diagnostics and reservations](../mods/scripts.md#free-triggers-and-pstats).

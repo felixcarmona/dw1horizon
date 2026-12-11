@@ -123,6 +123,10 @@ def the_chaos_lord():
                     tamer.say("The machine is cold... for now.")
                     back_dimension_portal.set(0)
                     days_since_passed_out.set(0)
+                    if not engine.medal_chaos_breaker:      # medal 27, Chaos Breaker; the base's medal line (File City's ending)
+                        engine.medal_chaos_breaker.set()
+                        sound(0, 7)
+                        narrator.say(text.s162.sec254.u3)
                     narrator.say("Analogman was gone... But behind the world, his Chaos still stirs.")
                     # the base's warp: the File City layout the recruits have built
                     if not recruited(Species.Angemon) and not recruited(Species.Monzaemon) and engine.prosperity < 50:

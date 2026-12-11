@@ -1,0 +1,110 @@
+From 03abc198426e4e98583a20fe62c527c28d0f2d47 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 10 Dec 2026 23:04:08 +0000
+Subject: [PATCH] Medal 27, Chaos Breaker: beating NeoCrimson
+
+---
+ include/dw/ids.h         | 5 +++--
+ include/dw/tournament.h  | 5 +++--
+ src/main/game_menu.c     | 3 +++
+ src/main/main_menu.c     | 3 ++-
+ text/main/game_menu.yaml | 9 +++++++++
+ 5 files changed, 20 insertions(+), 5 deletions(-)
+
+diff --git a/include/dw/ids.h b/include/dw/ids.h
+index 1ee270c2..18826643 100644
+--- a/include/dw/ids.h
++++ b/include/dw/ids.h
+@@ -199,8 +199,9 @@ typedef uint16_t CardId;
+ #define TRIGGER_SHOP_STOCK_BASE	0x180	/* + item id */
+ #define TRIGGER_RAISED_BASE	0x200	/* + Digimon type */
+ /* MOD (technique medals): medal m is trigger 0x16C + m up to medal 19 (0x180 is the shop stock); medal 20 is trigger 641;
+- * medals 21..26 are 643..648 (642 is New Game Plus, 649 Myotismon raised): a medal past 26 needs another free block */
+-#define MEDAL_TRIGGER(m)	((m) < 20 ? (m) + 0x16c : (m) == 20 ? 641 : (m) - 21 + 643)
++ * medals 21..26 are 643..648 (642 is New Game Plus, 649 Myotismon raised); medal 27 is 637 (0x200 + 125, a type with no
++ * raised flag); 638 and 639 are free for medals 28 and 29: a medal past 29 needs another free block */
++#define MEDAL_TRIGGER(m)	((m) < 20 ? (m) + 0x16c : (m) == 20 ? 641 : (m) < 27 ? (m) - 21 + 643 : (m) - 27 + 637)
+ 
+ /*
+  * The current and previous screen, 16-bit since step 3 of ids.md § 10.
+diff --git a/include/dw/tournament.h b/include/dw/tournament.h
+index 6832bce7..ccb33e30 100644
+--- a/include/dw/tournament.h
++++ b/include/dw/tournament.h
+@@ -26,7 +26,7 @@ int32_t checkTournamentMedalConditions(void);
+  * content/tables/medals.json. A row is checked every tamer tick (MOD_MEDAL_TICK), by the script routine 0x16 (MOD_MEDAL_SCRIPT, `text`
+  * is the textbox shown), or both, and may raise the tamer level (MOD_MEDAL_LEVEL_UP).
+  */
+-#define MOD_MEDAL_MAX		22
++#define MOD_MEDAL_MAX		23
+ #define MOD_MEDAL_TICK		1
+ #define MOD_MEDAL_SCRIPT	2
+ #define MOD_MEDAL_LEVEL_UP	4
+@@ -38,7 +38,8 @@ int32_t checkTournamentMedalConditions(void);
+ /* where the original game's residents end: the ids from here on are Horizon's (the City page marks them) */
+ #define MOD_ORIGINAL_RESIDENTS_END	59
+ #define MOD_MEDAL_HARD_CLEAR	26 /* awarded by BTL_battleMain; no MOD_MEDALS row */
+-#define MOD_MEDAL_COUNT		27 /* medals 0..19 are the triggers 0x16C.., medal 20 is trigger 641, 21.. are 643.. (MEDAL_TRIGGER) */
++#define MOD_MEDAL_CHAOS_BREAKER	27 /* the story gives it (NeoCrimson beaten, trigger 637); its MOD_MEDALS row only hides it */
++#define MOD_MEDAL_COUNT		28 /* medals 0..19 are the triggers 0x16C.., medal 20 is trigger 641, 21..26 are 643.., 27 is 637 (MEDAL_TRIGGER) */
+ enum {
+ 	MOD_MEDAL_ALL_TRIGGERS = 1, /* a = first trigger, b = how many: all set */
+ 	MOD_MEDAL_WINS,             /* tournament wins >= a */
+diff --git a/src/main/game_menu.c b/src/main/game_menu.c
+index 4f4b1b50..56f772b0 100644
+--- a/src/main/game_menu.c
++++ b/src/main/game_menu.c
+@@ -1895,6 +1895,7 @@ char *MEDAL_NAMES[MOD_MEDAL_COUNT] = {
+ 	STR_MEDAL_NAME_FIELD_CUPS,
+ 	STR_MEDAL_NAME_SPECIALTY_CUPS,
+ 	STR_MEDAL_NAME_HARD_CLEAR,
++	STR_MEDAL_NAME_CHAOS_BREAKER, /* MOD (Chaos Breaker medal) */
+ };
+ 
+ #if !VERSION_IS(US)
+@@ -2002,6 +2003,8 @@ char *MEDAL_DESCRIPTIONS[MOD_MEDAL_COUNT * 2] = {
+ 	STR_MEDAL_DESCRIPTION_SPECIALTY_CUPS_2,
+ 	STR_MEDAL_DESCRIPTION_HARD_CLEAR_1,
+ 	STR_MEDAL_DESCRIPTION_HARD_CLEAR_2,
++	STR_MEDAL_DESCRIPTION_CHAOS_BREAKER_1, /* MOD (Chaos Breaker medal) */
++	STR_MEDAL_DESCRIPTION_CHAOS_BREAKER_2,
+ };
+ #endif
+ 
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index 1dbc27fa..43ac5af1 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -4391,7 +4391,8 @@ extern int32_t MOD_CHEATS_TRANSITION;
+ #define NG_PLUS_COUNT 20 /* saved pstat: how many New Game Plus runs this save has started */
+ #define NG_PLUS_UNLOCKED 642 /* the island was saved in an earlier run: the save machine keeps the option */
+ #define NG_PLUS_KEPT(t) (((t) >= 15 && (t) <= 36) || ((t) >= 364 && (t) <= 383) || ((t) >= 512 && (t) <= 574) || \
+-			 (t) == 582 || ((t) >= 641 && (t) <= 648) || (t) == TRIGGER_RAISED_MYOTISMON || NG_PLUS_NEW_CUP(t))
++			 (t) == 582 || ((t) >= 641 && (t) <= 648) || (t) == TRIGGER_RAISED_MYOTISMON || NG_PLUS_NEW_CUP(t) || \
++			 (t) == MEDAL_TRIGGER(27) /* Chaos Breaker */)
+ /* MOD (cup win triggers): the Field cups and the new specialty cups (utils2.c) */
+ #define NG_PLUS_NEW_CUP(t) ((t) == 57 || (t) == 62 || (t) == 63 || (t) == 85 || (t) == 99 || (t) == 102 || \
+ 			    (t) == 119 || (t) == 138 || ((t) >= 314 && (t) <= 318) || \
+diff --git a/text/main/game_menu.yaml b/text/main/game_menu.yaml
+index 7021afe2..1b3de4b2 100644
+--- a/text/main/game_menu.yaml
++++ b/text/main/game_menu.yaml
+@@ -445,6 +445,15 @@ CHART_TEXT:
+     STR_MEDAL_DESCRIPTION_HARD_CLEAR_2:
+       en_us: "on HARD"
+       ja: "on HARD"
++    STR_MEDAL_NAME_CHAOS_BREAKER:
++      en_us: "Chaos Breaker"
++      ja: "Chaos Breaker"
++    STR_MEDAL_DESCRIPTION_CHAOS_BREAKER_1:
++      en_us: "Beat Chaosdramon"
++      ja: "Beat Chaosdramon"
++    STR_MEDAL_DESCRIPTION_CHAOS_BREAKER_2:
++      en_us: "and NeoCrimson"
++      ja: "and NeoCrimson"
+     STR_MEDAL_EARNED:
+       en_us: "Earned"
+       ja: "Earned"
+-- 
+2.55.0
+
