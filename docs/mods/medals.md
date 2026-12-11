@@ -8,7 +8,7 @@ medal of the rink's hardest cup ([curling](curling.md)). The rules are data:
 | Id | Medal | Earned by |
 |---|---|---|
 | 0-3 | Grade, Version, Type, Special Cups | winning every cup of the group |
-| 4 | 100 Wins | 100 tournament wins |
+| 4 | 100 Wins | 100 matches won in tournaments (not cups won); awarded as soon as the count is reached |
 | 5 | Classic Techniques | the 57 techniques of the original game learned |
 | 6 | Classic Master | raising the 61 original Digimon |
 | 7 | Classic Peak | HP and MP 9999, the other four stats 999, on one Digimon |

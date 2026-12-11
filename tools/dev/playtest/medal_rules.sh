@@ -52,6 +52,8 @@ def tick(name, medal, setup, want=True):
     pend = struct.unpack('<i', peek('MEDAL_AWARD_PENDING'))[0]
     got = trig(364 + medal)
     ok(name, (pend, got), (1, True) if want else (0, False))
+tick('100 match wins -> medal 4', 4, lambda: poke(T['TOURNAMENT_WINS'], '<h', 100))
+tick('99 match wins -> nothing', 4, lambda: poke(T['TOURNAMENT_WINS'], '<h', 99), False)
 tick('year 10 -> medal 14', 14, lambda: poke(T['YEAR'], 'B', 10))
 tick('year 9 -> nothing', 14, lambda: poke(T['YEAR'], 'B', 9), False)
 tick('999999 bits -> medal 13', 13, lambda: poke(T['MONEY'], '<i', 999999))
