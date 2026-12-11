@@ -179,7 +179,7 @@ overlays' copies of UI tables) and about 40 are run-time state with an initial v
 - **Assets**: models, textures, backgrounds (`.TFS`, the `.MAP` TIMs), sounds and music.
 
 The quiz tail of `MOD_NEWGAME` begins at byte 80: 38 little-endian uint16 species-id slots (76 bytes; the 36 starters, then 0xFFFF in the two spare slots),
-21 answers of three bytes each (63 bytes), 45 uint8 cell indices, 45 more for NEW DIGIMON off, and three zero padding bytes.
+21 answers of three bytes each (63 bytes), 45 bytes of cell indices (the first 36 used), 45 more for NEW DIGIMON off, and three zero padding bytes.
 Each nonzero answer byte is `(axis << 4) | weight`; zero is an unused slot. Axes are battle/fire/ice/nature/air,
 vaccine/data/virus, bold/calm/cunning. Weights are positive nibbles (1..15); at most three axes per answer.
 `tools/balance.py` uses `tools/starter_quiz.py` to pack and validate the tail. The original 20 rules retain their

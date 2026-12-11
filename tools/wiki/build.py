@@ -421,7 +421,8 @@ class Pages:
                     points.append(f'<tr><td>{q}. {escape(question)}</td><td>{a}. {escape(answer)}</td><td>'+', '.join(f'{axis(k)} +{v}' for k,v in weights.items())+'</td></tr>')
             cells=[]
             for i,(on,off) in enumerate(zip(quiz['cells'],quiz['vanillaCells'])):
-                element=('battle','fire','ice','nature','air')[i//9];attribute=('vaccine','data','virus')[(i//3)%3];temperament=('bold','calm','cunning')[i%3]
+                # one element per nine cells; releases up to 0.0.12 also had 'battle', ahead of the other four
+                element=('battle','fire','ice','nature','air')[-(len(quiz['cells'])//9):][i//9];attribute=('vaccine','data','virus')[(i//3)%3];temperament=('bold','calm','cunning')[i%3]
                 links=[]
                 for index in (on,off):
                     s=self.by_id[starters[index]];links.append(f'<a href="{self.url(s)}">{escape(self.name(s))}</a>')

@@ -12,11 +12,12 @@ from languages import CODES
 ROOT = Path(__file__).resolve().parents[1]
 AXES = ('battle', 'fire', 'ice', 'nature', 'air', 'vaccine', 'data', 'virus',
         'bold', 'calm', 'cunning')
-GROUPS = ((0, 5), (5, 8), (8, 11))
+GROUPS = ((1, 5), (5, 8), (8, 11))  # 'battle' (axis 0) is not scored: the grid has four elements
 COUNT = 36  # starters
+GRID = 36  # cells: 4 elements x 3 attributes x 3 temperaments
 SLOTS = 38  # uint16 species ids in the executable's list (MOD_QUIZ_COUNT); spare ones hold 0xFFFF
 WEIGHTS = SLOTS * 2  # 63 sparse weight bytes
-CELLS = WEIGHTS + 63  # 45 cell indices
+CELLS = WEIGHTS + 63  # 36 cell indices in 45 bytes
 VANILLA_CELLS = CELLS + 45  # 45 more, read with NEW DIGIMON off
 SIZE = (VANILLA_CELLS + 45 + 3) & ~3  # align the int32 table tail
 # These partner Rookie recolours are reached by evolution, never as a quiz result.
@@ -71,19 +72,19 @@ def validate(data):
         for answer in q:
             if not isinstance(answer, dict) or not 1 <= len(answer) <= 3:
                 raise ValueError('each answer needs one to three weighted axes')
-            if any(axis not in AXES or type(w) is not int or not 1 <= w <= 15
+            if any(axis not in AXES[1:] or type(w) is not int or not 1 <= w <= 15
                    for axis, w in answer.items()):
                 raise ValueError('unknown axis or weight outside 1..15')
-    if len(cells) != 45 or any(type(i) is not int or not 0 <= i < COUNT for i in cells):
-        raise ValueError('cells must be 45 valid starter indices')
+    if len(cells) != GRID or any(type(i) is not int or not 0 <= i < COUNT for i in cells):
+        raise ValueError(f'cells must be {GRID} valid starter indices')
     if {starters[i] for i in cells} != set(starters):
-        raise ValueError('each expanded pool species must have a cell')
-    if len(vanilla_cells) != 45 or any(type(i) is not int or not 0 <= i < COUNT for i in vanilla_cells):
-        raise ValueError('vanillaCells must be 45 valid starter indices')
+        raise ValueError('each expanded pool species must have exactly one cell')
+    if len(vanilla_cells) != GRID or any(type(i) is not int or not 0 <= i < COUNT for i in vanilla_cells):
+        raise ValueError(f'vanillaCells must be {GRID} valid starter indices')
     if {starters[i] for i in vanilla_cells} != vanilla:
         raise ValueError('vanillaCells must hold every vanilla starter and nothing else')
     for table in (cells, vanilla_cells):
-        if starters[table[9]] != 3 or starters[table[4]] != 17:
+        if starters[table[0]] != 3 or starters[table[4]] != 17:
             raise ValueError('Agumon and Gabumon must keep their fixed cells')
 
 
@@ -94,8 +95,8 @@ def pack(data):
         for answer in question:
             row = [(AXES.index(axis) << 4) | answer[axis] for axis in AXES if axis in answer]
             out.extend(row + [0] * (3 - len(row)))
-    out.extend(data['quiz']['cells'])
-    out.extend(data['quiz']['vanillaCells'])
+    for grid in ('cells', 'vanillaCells'):
+        out.extend(data['quiz'][grid] + [0] * (45 - GRID))
     out.extend(b'\0' * (SIZE - len(out)))
     assert len(out) == SIZE
     return bytes(out)
@@ -109,8 +110,8 @@ def unpack(raw):
         for a in range(3):
             question.append({AXES[b >> 4]: b & 15 for b in raw[WEIGHTS + q*9 + a*3:WEIGHTS + 3 + q*9 + a*3] if b})
         weights.append(question)
-    return dict(starters=starters, quiz=dict(weights=weights, cells=list(raw[CELLS:CELLS + 45]),
-                                                 vanillaCells=list(raw[VANILLA_CELLS:VANILLA_CELLS + 45])))
+    return dict(starters=starters, quiz=dict(weights=weights, cells=list(raw[CELLS:CELLS + GRID]),
+                                                 vanillaCells=list(raw[VANILLA_CELLS:VANILLA_CELLS + GRID])))
 
 
 def result(data, answers, new_digimon=True):

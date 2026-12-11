@@ -1,0 +1,38 @@
+From b95716e9b74ee9f55b728386e5125be01a655817 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Fri, 11 Dec 2026 14:26:25 +0000
+Subject: [PATCH] Starter quiz: four elements, so each of the 36 starters has
+ exactly one cell
+
+---
+ src/main/main_menu.c | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index 43ac5af..7287d03 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -4284,7 +4284,8 @@ int32_t MOD_NEWGAME[MOD_NEWGAME_SIZE] = { [0 ... MOD_NEWGAME_SIZE - 1] = -1 };
+ int32_t modNewGameStarter(void)
+ {
+ 	uint32_t index = readPStat(PSTAT_254);
+-	return MOD_QUIZ_STARTERS[index < MOD_QUIZ_COUNT ? index : 0];
++	/* the spare slots hold 0xFFFF: no quiz cell names them, and a stray p254 falls back to the first starter */
++	return MOD_QUIZ_STARTERS[index < MOD_QUIZ_COUNT && MOD_QUIZ_STARTERS[index] != 0xFFFF ? index : 0];
+ }
+ 
+ /* MOD (starter quiz): all seven answers contribute. A tie goes to the latest
+@@ -4306,8 +4307,8 @@ uint8_t modQuizResult(const uint8_t *answers)
+ 			}
+ 		}
+ 	}
+-	for (lo = 0; lo < 11; lo = hi) {
+-		hi = lo == 0 ? 5 : lo + 3;
++	for (lo = 1; lo < 11; lo = hi) { /* axis 0 is unused: four elements, one cell per starter */
++		hi = lo == 1 ? 5 : lo + 3;
+ 		best = lo;
+ 		for (j = lo + 1; j < hi; j++) {
+ 			if (score[j] > score[best] || (score[j] == score[best] && last[j] > last[best])) {
+-- 
+2.55.0
+

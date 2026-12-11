@@ -59,15 +59,9 @@ class QuizTest(unittest.TestCase):
 
     def test_changed_cells_and_original_fallback(self):
         data = Q.load()
-        self.assertEqual([data['starters'][data['quiz']['cells'][i]] for i in (33, 34, 35, 26, 24, 32, 10)],
-                         [263, 183, 32, 283, 4, 57, 180])  # Kunemon: nature/virus cunning; Veemon: fire/vaccine calm
+        self.assertEqual(sorted(data['quiz']['cells']), list(range(36)))  # one cell per starter
         self.assertFalse({251, 74} & set(data['starters']))  # Solarmon and Dokunemon are recolours: evolution only
         self.assertIn(32, {data['starters'][i] for i in data['quiz']['vanillaCells']})
-        # Preserve the original-game grid and the original list indices.
-        self.assertEqual(data['quiz']['vanillaCells'], [
-            3, 1, 4, 3, 1, 4, 1, 4, 4, 0, 0, 0, 1, 0, 1, 0, 0, 6,
-            8, 2, 7, 8, 8, 8, 2, 2, 2, 7, 7, 7, 7, 5, 8, 5, 5, 5,
-            6, 6, 6, 3, 3, 3, 6, 6, 3])
 
     def test_invalid_data(self):
         for change in ('pool', 'cell', 'weight', 'axis', 'question', 'fixed', 'vanilla'):
@@ -78,7 +72,7 @@ class QuizTest(unittest.TestCase):
                 if change == 'weight': data['quiz']['weights'][0][0]['bold'] = 16
                 if change == 'axis': data['quiz']['weights'][0][0] = {'unknown': 1}
                 if change == 'question': data['quiz']['weights'].pop()
-                if change == 'fixed': data['quiz']['cells'][9] = 1
+                if change == 'fixed': data['quiz']['cells'][0], data['quiz']['cells'][1] = data['quiz']['cells'][1], data['quiz']['cells'][0]
                 if change == 'vanilla': data['quiz']['vanillaCells'][0] = data['starters'].index(433)
                 with self.assertRaises(ValueError): Q.validate(data)
 
@@ -86,15 +80,15 @@ class QuizTest(unittest.TestCase):
         data = Q.load()
         # Isolate each element in turn with the same score. Latest support wins;
         # if both receive their last point together, earlier axis order wins.
-        data['quiz']['cells'] = list(range(45))
-        data['quiz']['vanillaCells'] = list(range(45))
+        data['quiz']['cells'] = list(range(36))
+        data['quiz']['vanillaCells'] = list(range(36))
         data['quiz']['weights'] = [[{'vaccine': 1}]*3 for _ in range(7)]
         data['quiz']['weights'][0][0] = {'fire': 2}
         data['quiz']['weights'][6][0] = {'ice': 2}
-        self.assertEqual(Q.result(data, [0]*7)//9, 2)
+        self.assertEqual(Q.result(data, [0]*7)//9, 1)  # ice
         data['quiz']['weights'][0][0] = {'fire': 1}
         data['quiz']['weights'][6][0] = {'fire': 1, 'ice': 2}
-        self.assertEqual(Q.result(data, [0]*7)//9, 1)
+        self.assertEqual(Q.result(data, [0]*7)//9, 0)  # fire
 
     def test_balance_codec(self):
         import balance

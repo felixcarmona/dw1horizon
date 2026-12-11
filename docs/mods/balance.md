@@ -515,30 +515,27 @@ so these sources remain consistent.
 
 ## Jijimon's starter quiz
 
-`content/tables/new-game.json` owns the 36-entry starter list (every one a result of the expanded quiz), seven questions' weights and two 45-cell grids.
+`content/tables/new-game.json` owns the 36-entry starter list (every one a result of the expanded quiz), seven questions' weights and two 36-cell grids.
 Eight partner Rookie recolours stay evolution-only: SnowAgumon, Psychemon, Muchomon, Tsukaimon, RedOtamamon, VioletElecmon, Solarmon (Hagurumon's recolour, reached from Motimon) and Dokunemon (Kunemon's recolour, reached from Tanemon). Vemmon also uses Baby II evolution. Mushroomon, Syakomon and Kunemon are quiz results: Kunemon, the original larva, holds the cell its recolour had, and its waking at Kunemon's Bed stays as it was. Crabmon and Tapirmon replace Flarerizamon and Yanmamon, which are now Champions.
 All seven answers count. Each axis chooses its highest score, breaking a tie by the most recent answer that
-supported it. If that answer supported both tied choices, the earlier axis wins: battle/fire/ice/nature/air,
+supported it. If that answer supported both tied choices, the earlier axis wins: fire/ice/nature/air,
 vaccine/data/virus, bold/calm/cunning. Mech shares air. There is no random draw.
-`tools/starter_quiz.py` enumerates all 2187 paths: minimum 32/2187 (1.4632%), maximum 126/2187 (5.7613%). NEW DIGIMON off remains byte-for-byte identical. Agumon and Gabumon keep their fixed cells. Cells favor attribute, then shared specialty; the scarce fire/virus and air/virus combinations require a few cross-attribute or cross-element choices.
+The grid is 4 elements x 3 attributes x 3 temperaments: each of the 36 starters has exactly one cell. `tools/starter_quiz.py` enumerates all 2187 paths: minimum 44/2187 (2.0119%), maximum 76/2187 (3.4751%). Agumon and Gabumon keep their fixed cells. Cells keep the real attribute and element where the numbers allow (Kotemon, Patamon and Renamon take another attribute; Bearmon, Salamon and Patamon another element); temperament is free.
 
 | element / attribute | bold | calm | cunning |
 |---|---|---|---|
-| battle / vaccine | Salamon | Veemon | Tapirmon |
-| battle / data | Patamon | Gabumon | Gotsumon |
-| battle / virus | Gazimon | Crabmon | Guilmon |
-| fire / vaccine | Agumon | Veemon | Biyomon |
-| fire / data | Renamon | ToyAgumon | Candlemon |
-| fire / virus | Guilmon | Goblimon | Kotemon |
-| ice / vaccine | Bearmon | Gomamon | Bearmon |
-| ice / data | Crabmon | Penguinmon | Otamamon |
+| fire / vaccine | Agumon | Veemon | Kotemon |
+| fire / data | ToyAgumon | Gabumon | Candlemon |
+| fire / virus | Goblimon | Guilmon | Renamon |
+| ice / vaccine | Gomamon | Bearmon | Salamon |
+| ice / data | Penguinmon | Crabmon | Otamamon |
 | ice / virus | Betamon | Gizamon | Syakomon |
-| nature / vaccine | Palmon | Armadillomon | Palmon |
-| nature / data | Tentomon | Floramon | Penguinmon |
-| nature / virus | Mushroomon | Wormmon | Kunemon |
-| air / vaccine | Tapirmon | Hagurumon | Salamon |
-| air / data | Elecmon | Hawkmon | Kokuwamon |
-| air / virus | DemiDevimon | Monmon | DemiDevimon |
+| nature / vaccine | Palmon | Armadillomon | Patamon |
+| nature / data | Gotsumon | Tentomon | Floramon |
+| nature / virus | Gazimon | Wormmon | Mushroomon |
+| air / vaccine | Biyomon | Tapirmon | Hagurumon |
+| air / data | Elecmon | Kokuwamon | Hawkmon |
+| air / virus | DemiDevimon | Kunemon | Monmon |
 
 
 Before the first question Jijimon asks whether the player already has a Digimon (MAPHEAD 1238 line 0x3d in every
@@ -552,7 +549,7 @@ overlay (`starterPage*`, `script_menu.c`) with its state past the overlay's seal
 partner's own buffer and texture slot, free until the opening creates the partner, so the main executable and the
 heap do not change. New Game+ skips the question and asks the seven questions as before.
 
-With NEW DIGIMON off the same answers read `quiz.vanillaCells`, a second 45-cell grid holding only the nine rookies of
+With NEW DIGIMON off the same answers read `quiz.vanillaCells`, a second 36-cell grid holding only the nine rookies of
 the original game, so the partner never starts as a species that option forbids. `modQuizResult` picks the grid once;
 the announced name, default partner name and partner all read the same p254. Each of the nine lands between 10.3% and
 11.9% of the paths, checked in `tools/starter_quiz.py` (9%..13%).
