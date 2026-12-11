@@ -694,6 +694,8 @@ reachable if they are added to `EVOLUTION_PATHS`, and 63..65 only through items.
   level 8; a chance of 0 stays 0, and Brains training is not changed). Level 5: +12 h of lifetime for a partner at its
   birth (+24 h from level 9), by the level at that moment: the partner alive when the level changes keeps what it has.
   The second step replaces the first. The message of a level gained or lost names its perk with the value it has now.
+  The Player tab of the menu shows them: □ opens the Perks page, one row a perk with its value now or the level that
+  opens it, and under the rows what the chosen perk does and its next step.
 
 ## Learning techniques
 
