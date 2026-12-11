@@ -1,0 +1,190 @@
+From 59c7d914da5f7c113ca4703e67e9a7591aa8437c Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Fri, 11 Dec 2026 15:32:09 +0000
+Subject: [PATCH] Items: a fourth item past 128, an evolution item
+
+---
+ include/dw/ids.h        |  2 +-
+ include/dw/item.h       |  2 ++
+ include/dw/level.h      |  2 +-
+ src/main/evolution.c    |  2 +-
+ src/main/item.c         | 12 ++++++++++++
+ src/main/main_menu.c    |  6 +++---
+ src/main/partner_impl.c |  2 +-
+ src/shop/script_menu.c  |  2 +-
+ text/main/item.yaml     |  9 +++++++++
+ 9 files changed, 31 insertions(+), 8 deletions(-)
+
+diff --git a/include/dw/ids.h b/include/dw/ids.h
+index 18826643..c1e0d964 100644
+--- a/include/dw/ids.h
++++ b/include/dw/ids.h
+@@ -162,7 +162,7 @@ typedef uint16_t CardId;
+ 
+ /* Items */
+ #define NUM_ORIGINAL_ITEMS	128	/* the disc's items: the icon sheet (16x8 grid), shop stock flags 0x180 + id, Item Keeper counts */
+-#define NUM_ITEMS		131	/* MOD: ITEM_PARA, ITEM_FUNCTIONS, ITEM_CLUT_DATA rows (ids.md "Items") */
++#define NUM_ITEMS		132	/* MOD: ITEM_PARA, ITEM_FUNCTIONS, ITEM_CLUT_DATA rows (ids.md "Items") */
+ #define ITEM_ID_LIMIT		255	/* MOD: ids 0..254 fit the u8 carriers (menus, scripts, pstats, the v1 save), 0xFF = none */
+ 
+ /* Techniques */
+diff --git a/include/dw/item.h b/include/dw/item.h
+index 99b43051..7b7838bb 100644
+--- a/include/dw/item.h
++++ b/include/dw/item.h
+@@ -93,6 +93,8 @@ uint8_t getItemCount(ItemId type);
+ /* MOD: the Item Keeper's stored amount of an item (0..NUM_ITEMS-1): SCRIPT_STATE.smth[0x54 + id] for the disc's 128,
+  * MOD_KEEPER_NEW for the items past them (saved in the v1 payload's bytes 0x4E1.., main_menu.c) */
+ #define NUM_KEEPER_NEW (NUM_ITEMS - NUM_ORIGINAL_ITEMS)
++/* the v1 payload has room for three of those counts; the Item Keeper does not take an item past them (the claw) */
++#define NUM_KEEPER_SAVED 3
+ extern uint8_t MOD_KEEPER_NEW[NUM_KEEPER_NEW];
+ uint8_t *keeperCount(int32_t item);
+ void sortItemsById(ItemId *data, long count);
+diff --git a/include/dw/level.h b/include/dw/level.h
+index 62647dec..aa8e7d91 100644
+--- a/include/dw/level.h
++++ b/include/dw/level.h
+@@ -359,7 +359,7 @@ int32_t evoRequirementPoints(int32_t met);
+ int32_t evoPartnerTopStat(void);
+ 
+ /* items past the original evolution items (0x47-0x72) that force an evolution: {item, target, level the partner must have}, -1 = unused */
+-#define MOD_EVO_ITEM_MAX	4
++#define MOD_EVO_ITEM_MAX	5
+ typedef struct {
+ 	int16_t item;
+ 	int16_t target;
+diff --git a/src/main/evolution.c b/src/main/evolution.c
+index 9199d6ec..1ee5b090 100644
+--- a/src/main/evolution.c
++++ b/src/main/evolution.c
+@@ -896,7 +896,7 @@ int32_t evoPassPoints(void)
+ 	{                                                                                                      \
+ 		-1, { -1, -1, -1, -1 }, 0, 0, -1, 0, { { -1, 0, 0 }, { -1, 0, 0 }, { -1, 0, 0 }, { -1, 0, 0 } } \
+ 	}
+-ModEvoItem MOD_EVO_ITEMS[MOD_EVO_ITEM_MAX] = { { -1, -1, -1 }, { -1, -1, -1 }, { -1, -1, -1 }, { -1, -1, -1 } };
++ModEvoItem MOD_EVO_ITEMS[MOD_EVO_ITEM_MAX] = { { -1, -1, -1 }, { -1, -1, -1 }, { -1, -1, -1 }, { -1, -1, -1 }, { -1, -1, -1 } };
+ 
+ ModEvoItem *getModEvoItem(int32_t item)
+ {
+diff --git a/src/main/item.c b/src/main/item.c
+index c98a4585..04a04ee8 100644
+--- a/src/main/item.c
++++ b/src/main/item.c
+@@ -1932,6 +1932,15 @@ Item ITEM_PARA[NUM_ITEMS] = {
+ 		0x00,
+ 		ITEM_FLAG_KEPT,
+ 	},
++	{
++		ITEM_PARA_NAME(CHAOTIC_CLAW)
++		0x00000000,
++		0x0000,
++		0x0004,
++		0x00,
++		0x00,
++		ITEM_FLAG_KEPT,
++	},
+ };
+ 
+ ITEM_NAMES_TEXT
+@@ -1957,6 +1966,7 @@ uint8_t ITEM_CLUT_DATA[NUM_ITEMS] = {
+ 	0x04, 0x17, 0x15, 0x04, 0x0e, 0x04, 0x04, 0x04,
+ 	/* MOD: the new items (128..) */
+ 	0x0b, 0x0b, 0x0b,
++	0x0a,
+ };
+ 
+ /* MOD: the Item Keeper's counts of the items past the disc's 128 (item.h keeperCount) */
+@@ -2112,6 +2122,8 @@ ItemFunction ITEM_FUNCTIONS[NUM_ITEMS] = {
+ 	NULL,
+ 	NULL,
+ 	NULL,
++	/* MOD: Chaotic Claw, an evolution item (MOD_EVO_ITEMS) */
++	(ItemFunction)handleEvoItems,
+ };
+ // clang-format on
+ 
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index 43ac5af1..b41530cf 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -174,7 +174,7 @@ SAVE_LAYOUT_CHECK(playerName, __builtin_offsetof(SavegamePayload, playerName) ==
+ SAVE_LAYOUT_CHECK(currentScreen, __builtin_offsetof(SavegamePayload, currentScreen) == 0x49A);
+ SAVE_LAYOUT_CHECK(checksum, __builtin_offsetof(SavegamePayload, checksum) == 0x4FC);
+ SAVE_LAYOUT_CHECK(versionWord, __builtin_offsetof(SavegamePayload, unknown4E4) == 0x4E4);
+-SAVE_LAYOUT_CHECK(keeperNew, __builtin_offsetof(SavegamePayload, keeperNew) == 0x4E1 && NUM_KEEPER_NEW <= 3);
++SAVE_LAYOUT_CHECK(keeperNew, __builtin_offsetof(SavegamePayload, keeperNew) == 0x4E1 && NUM_KEEPER_SAVED <= 3);
+ 
+ /* Legacy v2/v4 saves keep their extensions in a linked second block. New v5
+  * saves scatter tagged records through unused VS-registration bytes in each
+@@ -4591,7 +4591,7 @@ void loadSavegame(SavegamePayload *savegame)
+ 	TOURNAMENT_WINS = savegame->tournamentWins;
+ 	TOURNAMENTS_LOST = savegame->tournamentsLost;
+ 	memcpy(SCRIPT_STATE_PTR, savegame->scriptState, 0x17C);
+-	memcpy(MOD_KEEPER_NEW, savegame->keeperNew, NUM_KEEPER_NEW); /* MOD: older saves and new games hold 0 there */
++	memcpy(MOD_KEEPER_NEW, savegame->keeperNew, NUM_KEEPER_SAVED); /* MOD: older saves and new games hold 0 there */
+ 	memset(MOD_CARD_EXTRA, 0, sizeof(MOD_CARD_EXTRA));
+ 	for (i = 0; i < 6; i++) {
+ 		MOD_CARD_STOCK[i] = SCRIPT_STATE_PTR->smth[i] == 255 ? CARD_NONE : SCRIPT_STATE_PTR->smth[i];
+@@ -4664,7 +4664,7 @@ void writeSavegame(SavegamePayload *savegame)
+ 	savegame->tournamentWins = TOURNAMENT_WINS;
+ 	savegame->tournamentsLost = TOURNAMENTS_LOST;
+ 	memcpy(savegame->scriptState, SCRIPT_STATE_PTR, 0x17C);
+-	memcpy(savegame->keeperNew, MOD_KEEPER_NEW, NUM_KEEPER_NEW); /* MOD (Item Keeper, items past 128) */
++	memcpy(savegame->keeperNew, MOD_KEEPER_NEW, NUM_KEEPER_SAVED); /* MOD (Item Keeper, items past 128) */
+ 	memcpy(savegame->tamerWaypointX, TAMER_WAYPOINT_X, 0x1E);
+ 	memcpy(savegame->tamerWaypointY, TAMER_WAYPOINT_Y, 0x1E);
+ 	savegame->tamerPreviousTileX = TAMER_PREVIOUS_TILE_X;
+diff --git a/src/main/partner_impl.c b/src/main/partner_impl.c
+index f4bc0395..156dad8c 100644
+--- a/src/main/partner_impl.c
++++ b/src/main/partner_impl.c
+@@ -1654,7 +1654,7 @@ int32_t partnerWillRefuseItem(void)
+ 		return 1;
+ 
+ 	if (((item >= 0x47) && (item < 0x73)) ||
+-	    ((item >= 0x7C) && (item < 0x80))) {
++	    ((item >= 0x7C) && (item < 0x80)) || (item == 0x83)) {
+ 		if (item >= 0x7C) {
+ 			/* MOD (evolution rules as data): the level the partner must have is MOD_EVO_ITEMS'; an item without a row does nothing */
+ 			ModEvoItem *modItem = getModEvoItem(item);
+diff --git a/src/shop/script_menu.c b/src/shop/script_menu.c
+index e693cd68..f3067493 100644
+--- a/src/shop/script_menu.c
++++ b/src/shop/script_menu.c
+@@ -2171,7 +2171,7 @@ next:;
+ 			i = INVENTORY.types.array[j];
+ 			c = INVENTORY.amounts.array[j];
+ 			*out++ = i;
+-			if (*keeperCount(i) != econCap(MOD_ECON_STACK_CAP, 255)) { /* MOD: keeperCount, items past 128 too */
++			if (i < NUM_ORIGINAL_ITEMS + NUM_KEEPER_SAVED && *keeperCount(i) != econCap(MOD_ECON_STACK_CAP, 255)) { /* MOD: keeperCount, items past 128 too; no room to save a fourth */
+ 				*out++ = c | 0x80;
+ 			} else {
+ 				*out++ = c;
+diff --git a/text/main/item.yaml b/text/main/item.yaml
+index 633a9f1e..ab9081bc 100644
+--- a/text/main/item.yaml
++++ b/text/main/item.yaml
+@@ -935,6 +935,9 @@ ITEM_NAMES:
+     - name: BOARD_FRAGMENT_3
+       ja: きばんのかけら３
+       en_us: Board Fragment3
++    - name: CHAOTIC_CLAW
++      ja: カオスクロー
++      en_us: Chaotic Claw
+ 
+ ITEM_DESCS:
+   storage: {eu: literal}
+@@ -1432,3 +1435,9 @@ ITEM_DESCS:
+       en_eu:
+         - Piece of a mysterious board.
+         - NULL
++    - name: STR_ITEM_DESC_CHAOTIC_CLAW
++      ja: ケイオスドラモンにしんか！
++      en_us: Digivolves into Chaosdramon!
++      en_eu:
++        - Digivolves into Chaosdramon!
++        - NULL
+-- 
+2.55.0
+

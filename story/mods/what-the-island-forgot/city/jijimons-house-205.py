@@ -103,15 +103,16 @@ def neocrimson_is_gone():
     pstat(NEO_THANKS).set(0)
     jijimon.say("Ho ho! You made it home, my child. The whole city felt that evil go out, like a bad dream.")
     tamer.say("He called himself NeoCrimson. He wanted to destroy the whole Net world.")
-    jijimon.say("Mm, mm... A grudge can wear many bodies. And still he lost, to a child and a friend who stand together.",
-                "Take this. It grew on the Meat Farm this very morning.")
+    jijimon.say("Mm, mm... A petty grudge, nothing more.",
+                "When the light faded, this was all that was left up there. In the wrong hands it only knew how to break things.",
+                "Take it. A partner raised with care can bear its strength and not lose their heart.")
     tamer.say(t5.u10)
-    give(Item.ChainMelon)
+    give(Item.ChaoticClaw)
     if engine.item_did_not_fit:
         # (no `return` in an enter handler added to the house's own)
         if not has(Item.SpikeClub, 99):
             tamer.say(t5.u11)
             pick_item()
             take_picked(all=True)
-            give(Item.ChainMelon)
+            give(Item.ChaoticClaw)
     tamer.say(t5.u12)

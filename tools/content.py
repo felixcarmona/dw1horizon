@@ -5,7 +5,7 @@ Like content/species (tools/species.py), one folder per domain, complete: the bu
 these files and never from disc values. Missing files and empty directories remove their rows.
 
   content/techniques/<id>-<name>.json   MOVE_DATA row + MOVE_LEARN_CHANCES row (ids 0..121)
-  content/items/<id>-<name>.json        ITEM_PARA row (+ the species an evolution item 71..114 gives) (ids 0..130)
+  content/items/<id>-<name>.json        ITEM_PARA row (+ the species an evolution item 71..114 gives) (ids 0..131)
   content/tables/<name>.json            type-factors, join-chances, tournaments, brain-training
 
 An id without a file is a technique or an item the game does not have (the build starts from zero):
@@ -28,7 +28,7 @@ TECH_DIR, ITEM_DIR, TABLE_DIR, SCREEN_DIR = (os.path.join(CONTENT, d) for d in (
 NUM_SCREENS = 255            # the original screens: MAP_ENTRIES rows (the files of 255 and up are SCRN.DAT records, tools/screens.py)
 NUM_ALL_SCREENS = 1024       # include/dw/ids.h NUM_SCREENS
 ELEMENTS = ['fire', 'battle', 'air', 'nature', 'ice', 'mech', 'filth', 'dark', 'light', 'water', 'weapon', 'earth']
-NUM_TECHS, NUM_ITEMS, NUM_LEARN = 162, 131, 58     # items: include/dw/ids.h NUM_ITEMS (the disc's 128 + the new rows)
+NUM_TECHS, NUM_ITEMS, NUM_LEARN = 162, 132, 58     # items: include/dw/ids.h NUM_ITEMS (the disc's 128 + the new rows)
 def learnable(i): return i < NUM_LEARN or i >= 122       # the technique grid: the 58 originals and the new rows (122..161)
 EVO_ITEM_FIRST, EVO_ITEM_LAST = 0x47, 0x72
 TECH_KEYS = ['id', 'name', 'element', 'power', 'mpCost', 'distance', 'range', 'accuracy', 'status',

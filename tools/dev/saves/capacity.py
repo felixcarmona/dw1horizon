@@ -34,7 +34,7 @@ HARNESS = r'''
 #define NUM_ORIGINAL_DIGIMON 180
 #define NUM_ORIGINAL_SCREENS 255
 #define NUM_ORIGINAL_ITEMS 128
-#define NUM_ITEMS 131
+#define NUM_ITEMS 132
 static int SAVE_FILE_BYTES, MEMORY_CARD_ID;
 static char SAVE_FILE_NAME[20], *MAIN_D_801346C0[] = {"", "*"};
 static struct { int size; } MEMCARD_DIRENTRIES[15];

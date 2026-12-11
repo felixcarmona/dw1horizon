@@ -25,14 +25,15 @@ def check(tree):
     assert item['id'] == 124 and item['value'] == 5000 and item['droppable'] == 1
     assert json.loads((ROOT / 'content/items/92-north-star.json').read_text())['evolution_target'] == 24
     rules = json.loads((ROOT / 'content/tables/evolution-rules.json').read_text())['evolutionItemRules']
-    assert len(rules) == 4 and dict(item=124, target=238, partnerLevel=3).items() <= rules[-1].items()
+    assert len(rules) == 5 and dict(item=124, target=238, partnerLevel=3).items() <= rules[3].items()
+    assert dict(item=131, target=289, partnerLevel=5).items() <= rules[4].items()
     partner = (tree / 'src/main/partner_impl.c').read_text()
     macro = re.search(r'^#define ITEM_EVOLUTION_TARGET\(item\).*$', partner, re.M)[0]
     refusal = body(partner, 'if (((item >= 0x47)')
     quest = partner[partner.index('if ((item >= 0x73)'):partner.index('if ((item >= 0x21)')]
     item_c = (tree / 'src/main/item.c').read_text()
     functions = re.findall(r'\(ItemFunction\)\w+|\bNULL\b', item_c.split('ItemFunction ITEM_FUNCTIONS[NUM_ITEMS] = {')[1].split('};')[0])
-    assert len(functions) == 131 and functions[124] == '(ItemFunction)handleEvoItems' and functions[128:] == ['NULL'] * 3
+    assert len(functions) == 132 and functions[124] == functions[131] == '(ItemFunction)handleEvoItems' and functions[128:131] == ['NULL'] * 3
     handler = body(item_c, 'void handleEvoItems(int16_t item)')
     lookup = body((tree / 'src/main/evolution.c').read_text(), 'ModEvoItem *getModEvoItem(int32_t item)')
     stage = body((tree / 'src/main/mod_species.c').read_text(), 'int32_t modNativeItemTargetLevel(int32_t type)')
@@ -43,7 +44,7 @@ def check(tree):
 #include <stddef.h>
 #define LEVEL_MEGA 6
 #define LEVEL_ULTIMATE 5
-#define MOD_EVO_ITEM_MAX 4
+#define MOD_EVO_ITEM_MAX 5
 struct Para { int level; } data[512];
 #define DIGI_PARA(t) data[t]
 struct Entity { int type; } entity, *ENTITY_TABLE[2]={0,&entity};
@@ -57,7 +58,7 @@ void closeInventoryBoxes(void) { closed++; }
 void tamerSetState(int n) { tamerState=n; }
 void partnerSetState(int n) { partnerState=n; }
 '''
-    code += 'ModEvoItem MOD_EVO_ITEMS[4]={' + ','.join('{%d,%d,%d}' % (r['item'],r['target'],r['partnerLevel']) for r in rules) + '};\n'
+    code += 'ModEvoItem MOD_EVO_ITEMS[5]={' + ','.join('{%d,%d,%d}' % (r['item'],r['target'],r['partnerLevel']) for r in rules) + '};\n'
     code += stage + '\n' + lookup + '\n' + macro + '\nint refuses(int item) {\n' + quest + refusal + '\nreturn 0;\n}\n' + handler
     code += r'''
 int main(void) {
@@ -102,7 +103,17 @@ int main(void) {
   assert(refuses(126)==(level!=4)); handleEvoItems(126);
   assert(consumed==(level==4)); assert(EVOLUTION_TARGET==(level==4?63:-1));
  }
- puts("PASS actual item code: Dolph Fin Rookie -> Dolphmon, all wrong stages refused; NEW DIGIMON off refuses without consumption; North Star -> Ultimate Whamon from Champion (Rookie with off); all three Mega items require Ultimate and reject every wrong stage; fridge key inedible; 131 items and four custom rules");
+/* Chaotic Claw: a Mega target, so an Ultimate only; NEW DIGIMON off refuses it */
+ data[289].level=6;
+ for(int level=1;level<=6;level++) {
+  data[4].level=level; EVOLUTION_TARGET=-1; consumed=0;
+  assert(refuses(131)==(level!=5)); handleEvoItems(131);
+  assert(consumed==(level==5)); assert(EVOLUTION_TARGET==(level==5?289:-1));
+ }
+ data[4].level=5; enabled=0; EVOLUTION_TARGET=-1; consumed=0;
+ assert(refuses(131)); handleEvoItems(131); assert(EVOLUTION_TARGET==-1 && !consumed);
+ enabled=1;
+ puts("PASS actual item code: Dolph Fin Rookie -> Dolphmon, all wrong stages refused; NEW DIGIMON off refuses without consumption; North Star -> Ultimate Whamon from Champion (Rookie with off); all three Mega items require Ultimate and reject every wrong stage; fridge key inedible; 132 items and five custom rules");
 }
 '''
     with tempfile.TemporaryDirectory() as folder:

@@ -295,6 +295,12 @@
       "target": 238,
       "partnerLevel": 3,
       "note": "Dolph Fin -> Dolphmon (unused AS Decoder slot)"
+    },
+    {
+      "item": 131,
+      "target": 289,
+      "partnerLevel": 5,
+      "note": "Chaotic Claw -> Chaosdramon, from an Ultimate"
     }
   ],
   "evolutionFormula": {

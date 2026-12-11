@@ -52,7 +52,7 @@ def the_chaos_lord():
                 take(Item.BoardFragment2)
                 take(Item.BoardFragment3)
                 back_dimension_portal.set(CHAOS_DOOR_OPEN)
-                narrator.say("The three Board Fragments sank into the machine.")
+                narrator.say("The three Board Fragments disappeared.")
             wait(1500)
             tamer.say("Huh?! The machine... It's turning on by itself!")
             # (Digitamamon recruited on this same visit: the screen was set up without the two bosses. They load before
@@ -68,8 +68,8 @@ def the_chaos_lord():
             wait(500)
             analogman.say("Heh heh heh...", "So you carried them all the way up here. Every last piece.")
             tamer.say("Analogman?! So you are really back!")
-            analogman.say("I tried to rule this world. Heh...", "Now I just want it to burn!")
-            tamer.say("I don't know what you were doing at the Back Dimension,", "but whatever it was, I'm putting an end to it.",
+            analogman.say("I tried to rule this world...", "Now I just want it to burn!")
+            tamer.say("I don't know what you were doing at the Back Dimension.", "But whatever it was, I'm putting an end to it.",
                       "I stopped you before. I'll stop you again!")
             analogman.say("Machinedramon was only a prototype, kid.",
                           "My program broke with me. Three pieces of its board. My Chaos grew around them...",
