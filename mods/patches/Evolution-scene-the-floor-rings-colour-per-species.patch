@@ -1,0 +1,37 @@
+From ae78a7f7adfbbf035e2626b0e8e35f1092e5c62a Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Fri, 11 Dec 2026 19:00:34 +0000
+Subject: [PATCH] Evolution scene: the floor rings' colour per species
+
+---
+ src/evl/evl.c | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/src/evl/evl.c b/src/evl/evl.c
+index 72c2027b..29f61b22 100644
+--- a/src/evl/evl.c
++++ b/src/evl/evl.c
+@@ -175,6 +175,9 @@ static void *evl_functions[] = {
+ 
+ int32_t MAIN_D_801349E4 = EVL_MMD_BUFFER;
+ RGB8 MAIN_D_801349E8 = { 0x0a, 0xff, 0x0a };
++/* MOD (scene colour): the one species whose evolution scene draws its floor rings in red. Only the particles' own copy
++ * of the colour changes, so nothing is left to restore for the next scene */
++#define EVL_RED_SCENE_SPECIES 289
+ SVECTOR MAIN_D_801349EC = { 0 };
+ int8_t MAIN_D_801349F4 = 1;
+ SVECTOR MAIN_D_801349F8 = { 0 };
+@@ -508,6 +511,10 @@ void EVL_tickEvoSequence(int32_t instanceId)
+ 		if (EVL_D_80063F28[frame % 18] != 0) {
+ 			color = MAIN_D_801349E8;
+ 			color.g = lerp(0x32, 0xe6, 1, 5, EVL_D_80063F28[frame % 18]);
++			if (data->digimonId == EVL_RED_SCENE_SPECIES) { /* MOD (scene colour): the floor's rings red, not green */
++				color.r = color.g;
++				color.g = 0x0a;
++			}
+ 			EVL_spawnParticle(&EVL_D_80064D40, &color);
+ 		}
+ 		if ((data->timer >= 0x70) && (data->timer < 0xcdL)) {
+-- 
+2.55.0
+
