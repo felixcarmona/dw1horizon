@@ -89,6 +89,12 @@ class SpeciesScaleJumps(unittest.TestCase):
         original = body_scales(species_model(clip(), clip(scale=2211)), RIG)  # the disc model has the same clip
         self.assertEqual(scale_jumps(shipped, RIG, original), [])
 
+    def test_a_hidden_piece_is_not_a_smaller_body(self):
+        # The walk hides the second piece (Armadillomon's rolled-up ball); the roll shows it.
+        hidden = clip()
+        hidden.pose = [[0] * 3 + [0] * 6]
+        self.assertEqual(scale_jumps(species_model(hidden, clip()), RIG), [])
+
     def test_no_walk_no_report(self):
         m = species_model(clip(), clip(scale=2211))
         m.anims.table[2] = None
