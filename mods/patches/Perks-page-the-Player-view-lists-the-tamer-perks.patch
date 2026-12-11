@@ -1,0 +1,345 @@
+From b2f42e430675bc445513ec5ef16b5ff525ba63c1 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Fri, 11 Dec 2026 15:36:22 +0000
+Subject: [PATCH] Perks page: the Player view lists the tamer perks
+
+Square on the Player tab opens a page with one row a perk: its value at the tamer's level, or the level that opens it, and under the rows what the chosen perk does and its next value. Its button is drawn right of the tamer level. MENU and the Look page's overlay tail have no room for it, so the page is resident.
+---
+ src/main/game_menu.c      | 173 ++++++++++++++++++++++++++++++++++++--
+ src/main/mod_lab_menu.inc |   3 +-
+ text/main/mod_lab.yaml    |  54 ++++++++++++
+ 3 files changed, 222 insertions(+), 8 deletions(-)
+
+diff --git a/src/main/game_menu.c b/src/main/game_menu.c
+index 56f772b0..30d85ba3 100644
+--- a/src/main/game_menu.c
++++ b/src/main/game_menu.c
+@@ -2834,8 +2834,9 @@ void free3(void *ptr);
+ #define LOOK_HINT_Y	0xdc	/* the hint and the buttons that save and leave: under the rows */
+ #define LOOK_END_Y	0xf0	/* the play time's line (0xe4) is under the hint's: lookPageClose writes it again */
+ #define LOOK_KEY_W	60	/* a button: a box on the name's row, right of the name, its key and what it does in the middle */
+-#define LOOK_KEY_U(key)	((key) == 0 ? 0 : 0x40 + 0x40 * (key))	/* in the text area: the two that leave right of the hint */
+-#define LOOK_KEY_X(key)	((key) == 1 ? 0x0c : 0x4e)	/* the one that opens the page where the one that leaves is */
++#define LOOK_KEY_U(key)	((key) == 0 ? 0 : (key) == 3 ? 0x40 : 0x40 + 0x40 * (key))	/* in the text area: the two that leave right of the hint */
++#define LOOK_KEY_X(key)	((key) == 1 ? 0x0c : (key) == 3 ? 0x51 : 0x4e)	/* MOD (tamer perks): 3 opens the Perks page, right of the level's box */
++#define LOOK_KEY_Y(key)	((key) == 3 ? -0x36 : -0x50)	/* the one that opens the page where the one that leaves is */
+ #define LOOK_NAME_W	84
+ #define LOOK_VALUE_U	0x58	/* a row's value in the text area, right of its name */
+ #define LOOK_VALUE_X	0x33	/* the value box, from the middle of the window */
+@@ -2969,13 +2970,13 @@ const uint32_t lookPageMagic __attribute__((section(".rodata.lookPageMagic"))) =
+  */
+ void playerKeyHint(int32_t key, int32_t y)
+ {
+-	char *btn = LOOK_PAGE_TEXT[key == 2 ? 8 : 7];
+-	char *str = LOOK_PAGE_TEXT[4 + key];
++	char *btn = LOOK_PAGE_TEXT[key == 3 ? 13 : key == 2 ? 8 : 7];
++	char *str = LOOK_PAGE_TEXT[key == 3 ? 12 : 4 + key];
+ 	int32_t gap = measureStringMode(btn, FIT_TIGHT) + 6;
+ 	int32_t mode = fitStringMode(str, LOOK_KEY_W - 4 - gap);
+ 	int32_t x = LOOK_KEY_U(key) + (LOOK_KEY_W - gap - measureStringMode(str, mode)) / 2;
+ 
+-	setTextColor(key == 2 ? (MOD_OPT_BUTTONS ? 6 : 5) : (MOD_OPT_BUTTONS ? 10 : 6));
++	setTextColor(key == 3 ? 4 : key == 2 ? (MOD_OPT_BUTTONS ? 6 : 5) : (MOD_OPT_BUTTONS ? 10 : 6));
+ 	drawStringMode(btn, x, y, FIT_TIGHT);
+ 	setTextColor(1);
+ 	drawStringMode(str, x + gap, y, mode);
+@@ -2984,8 +2985,8 @@ void playerKeyHint(int32_t key, int32_t y)
+ /* A button's box and its text, on the name's row */
+ void playerKeyRender(int32_t key, int32_t v)
+ {
+-	renderString(0, LOOK_KEY_X(key), -0x50, LOOK_KEY_W, 0xc, LOOK_KEY_U(key), v, 5, 1);
+-	renderInsetBox(160 + LOOK_KEY_X(key), 118 - 0x50, LOOK_KEY_W, 14, 5);
++	renderString(0, LOOK_KEY_X(key), LOOK_KEY_Y(key), LOOK_KEY_W, 0xc, LOOK_KEY_U(key), v, 5, 1);
++	renderInsetBox(160 + LOOK_KEY_X(key), 118 + LOOK_KEY_Y(key), LOOK_KEY_W, 14, 5);
+ }
+ 
+ /* Whether a row has something to choose: the bald head has no hair colour, and no backpack no colour. An original
+@@ -3274,6 +3275,7 @@ void lookPageClose(void)
+ 		drawString(TAMER_LEVEL_TITLES[i], 0, i * 0xc + 0x40);
+ 	}
+ 	playerKeyHint(0, LOOK_OPEN_Y);
++	playerKeyHint(3, LOOK_OPEN_Y);
+ 	sprintf(buf, FMT_PLAYTIME, (int)PLAYTIME_HOURS, (int)PLAYTIME_MINUTES);
+ 	drawString(buf, 0, 0xe4);
+ }
+@@ -3447,6 +3449,148 @@ void lookPageRender(void)
+ 	}
+ }
+ 
++/*
++ * MOD (tamer perks): the Perks page of the Player view, over the Look page's text rows and with its lines and state (its
++ * overlay tail is read first; that tail and MENU have no room for this page, so its code and words are resident). One
++ * row a perk (content/tables/tamer-level.json, perks: MOD_TAMER_LEVEL from MOD_TL_PERKS, four slots each): its value at
++ * the tamer's level, or the level that opens it, dimmed. Under the rows what the chosen perk does and its next value.
++ * Leaving draws the Player view's text again (MENU_STATE 0).
++ */
++#define PERK_NOTE_W	184
++#define PERK_NOTE_V	LOOK_ROW_V(MOD_TL_PERK_COUNT)
++static const char playerPerkName0[] = LAB_STR_PERK_NAME_RECOVERY;
++static const char playerPerkName1[] = LAB_STR_PERK_NAME_LINE;
++static const char playerPerkName2[] = LAB_STR_PERK_NAME_BITS;
++static const char playerPerkName3[] = LAB_STR_PERK_NAME_LEARN;
++static const char playerPerkName4[] = LAB_STR_PERK_NAME_LIFE;
++static const char playerPerkHour[] = LAB_STR_PERK_VALUE_HOUR;
++static const char playerPerkPlus[] = LAB_STR_PERK_VALUE_PLUS;
++static const char playerPerkPercent[] = LAB_STR_PERK_VALUE_PERCENT;
++static const char playerPerkHours[] = LAB_STR_PERK_VALUE_HOURS;
++static const char playerPerkNote0[] = LAB_STR_PERK_NOTE_RECOVERY;
++static const char playerPerkNote1[] = LAB_STR_PERK_NOTE_LINE;
++static const char playerPerkNote2[] = LAB_STR_PERK_NOTE_BITS;
++static const char playerPerkNote3[] = LAB_STR_PERK_NOTE_LEARN;
++static const char playerPerkNote4[] = LAB_STR_PERK_NOTE_LIFE;
++static const char playerPerkLevel[] = LAB_STR_PERK_LEVEL;
++static const char playerPerkBest[] = LAB_STR_PERK_BEST;
++static const char *const playerPerkText[3 * MOD_TL_PERK_COUNT] = {
++	playerPerkName0, playerPerkName1, playerPerkName2, playerPerkName3, playerPerkName4,
++	playerPerkHour, playerPerkPlus, playerPerkPercent, playerPerkPercent, playerPerkHours,
++	playerPerkNote0, playerPerkNote1, playerPerkNote2, playerPerkNote3, playerPerkNote4,
++};
++
++/* What the chosen perk does, and under it the level of its next value and that value */
++static void playerPerkNote(void)
++{
++	RECT rect;
++	char buf[64];
++	int32_t row = lookPageState.row;
++	int16_t *p = &MOD_TAMER_LEVEL[MOD_TL_PERKS + row * 4];
++	int32_t level = TAMER_ENTITY.tamerLevel;
++	char *str = (char *)playerPerkText[2 * MOD_TL_PERK_COUNT + row];
++	int32_t n;
++
++	setRECT(&rect, 0, PERK_NOTE_V, 256, 24);
++	clearTextSubArea(&rect);
++	setTextColor(1);
++	drawStringMode(str, 0, PERK_NOTE_V, fitStringMode(str, PERK_NOTE_W));
++	n = p[0] >= 0 && level < p[0] ? 0 : p[2] >= 0 && level < p[2] ? 2 : -1;
++	str = (char *)playerPerkBest;
++	if (n >= 0) {
++		str = buf;
++		level = sprintf(buf, (char *)playerPerkLevel, p[n]);
++		buf[level++] = ':';
++		buf[level++] = ' ';
++		sprintf(buf + level, (char *)playerPerkText[MOD_TL_PERK_COUNT + row], p[n + 1]);
++	}
++	drawStringMode(str, 0, PERK_NOTE_V + 12, fitStringMode(str, PERK_NOTE_W));
++}
++
++void playerPerksOpen(void)
++{
++	RECT rect;
++	char buf[32];
++	char *str;
++	int32_t i;
++	int32_t mode;
++	int32_t value;
++
++	setRECT(&rect, 0, LOOK_TOP_Y, 256, LOOK_END_Y - LOOK_TOP_Y);
++	clearTextSubArea(&rect);
++	setTextColor(1);
++	for (i = 0; i < MOD_TL_PERK_COUNT; i++) {
++		str = (char *)playerPerkText[i];
++		drawStringMode(str, 0, LOOK_ROW_V(i), fitStringMode(str, LOOK_NAME_W));
++		value = modTamerPerk(MOD_TL_PERKS + i * 4);
++		if (value != 0) {
++			sprintf(buf, (char *)playerPerkText[MOD_TL_PERK_COUNT + i], value);
++		} else {
++			sprintf(buf, (char *)playerPerkLevel, MOD_TAMER_LEVEL[MOD_TL_PERKS + i * 4]);
++		}
++		str = MOD_TAMER_LEVEL[MOD_TL_PERKS + i * 4] < 0 ? (char *)lookPageDash : buf; /* a perk the table leaves out */
++		mode = fitStringMode(str, LOOK_VALUE_W - 6);
++		drawStringMode(str, LOOK_VALUE_U, LOOK_ROW_V(i), mode);
++		lookPageState.width[i] = measureStringMode(str, mode);
++		lookPageState.count[i] = value != 0;
++	}
++	lookPageState.row = 0;
++	playerPerkNote();
++	playerKeyHint(2, LOOK_HINT_Y);
++}
++
++void playerPerksInput(void)
++{
++	if (isKeyDown(CANCEL_BUTTON) != 0) {
++		MENU_STATE = 0;
++		MENU_SUB_STATE = 0;
++		playSound(0, 4);
++		return;
++	}
++	if (CHANGED_INPUT & 0x5000) {
++		lookPageState.row = (lookPageState.row + ((CHANGED_INPUT & 0x1000) ? MOD_TL_PERK_COUNT - 1 : 1)) % MOD_TL_PERK_COUNT;
++		playSound(0, 2);
++		playerPerkNote();
++	}
++}
++
++void playerPerksRender(void)
++{
++	StringRect *e = &TAMER_WINDOW_NAME_STRING[0];
++	RECT *r = &TAMER_WINDOW_BOXES[0];
++	int32_t i;
++	int32_t k;
++	int32_t y;
++	int32_t dim;
++
++	renderSeparatorLines((Line *)lookPageLines, 0xb, 5);
++	renderString(3, e->posX, e->posY + 1, e->uvWidth, 0xc, e->uvX, e->uvY, 5, 1);
++	renderString(0, -0x54, -0x50, 0x48, 0xc, 0, 0x30, 5, 1);
++	renderDigiviceEntity(ENTITY_TABLE[0], 0);
++	renderInsetBox(r->x, r->y, r->w, r->h, 5);
++	e = &TAMER_WINDOW_NAME_STRING[1]; /* the tamer's level over the rows */
++	renderString(0, -0x29, -0x34, e->uvWidth, 0xc, e->uvX, e->uvY, 5, 1);
++	renderNumber(0, LOOK_VALUE_X + LOOK_VALUE_W / 2 - 12, -0x34, 2, TAMER_ENTITY.tamerLevel, 5);
++	for (i = 0; i < MOD_TL_PERK_COUNT; i++) {
++		y = -0x20 + i * 0x14;
++		dim = lookPageState.count[i] ? 0 : 1;
++		renderString(i == lookPageState.row ? 3 : dim, -0x29, y, LOOK_NAME_W, 0xc, 0, LOOK_ROW_V(i), 5, 1);
++		renderString(dim, LOOK_VALUE_X + (LOOK_VALUE_W - lookPageState.width[i]) / 2, y, lookPageState.width[i], 0xc,
++		             LOOK_VALUE_U, LOOK_ROW_V(i), 5, 1);
++		if (i == lookPageState.row) {
++			for (k = 0; k < 4; k++) {
++				drawLine2P(0x73f6ff, LOOK_VALUE_X - 7 + k, y + 5 - k, LOOK_VALUE_X - 7 + k, y + 6 + k, 5, 0);
++			}
++		}
++	}
++	renderString(0, -0x29, 0x48, PERK_NOTE_W, 0xc, 0, PERK_NOTE_V, 5, 1);
++	renderString(3, -0x29, 0x54, PERK_NOTE_W, 0xc, 0, PERK_NOTE_V + 12, 5, 1);
++	playerKeyRender(2, LOOK_HINT_Y);
++	for (i = 0; i <= MOD_TL_PERK_COUNT; i++) {
++		renderInsetBox(160 + LOOK_VALUE_X, 118 - 0x34 + i * 0x14, LOOK_VALUE_W, 14, 5);
++	}
++}
++
+ void modLookOverlay(void);
+ 
+ void loadMenuOverlay(void);
+@@ -3507,6 +3651,13 @@ void tickPlayerMenu(void)
+ 			TRIANGLE_MENU_STATE = 6;
+ 			playSound(0, 4);
+ 		}
++		/* MOD (tamer perks): □ on the Player tab opens the Perks page (it uses the Look page's lines and state) */
++		if (PLAYER_MENU_STATE == 0 && MENU_STATE == 1 && isKeyDown(0x80) != 0) {
++			lookMenuOverlay();
++			playerPerksOpen();
++			MENU_STATE = 3;
++			playSound(0, 3);
++		}
+ 		/* MOD (tamer looks): the Player tab opens its Look page */
+ 		if ((isKeyDown(CONFIRM_BUTTON) != 0) && (MENU_STATE == 1) &&
+ 		    (PLAYER_MENU_STATE != 0 || playerLookEnter())) {
+@@ -3517,6 +3668,9 @@ void tickPlayerMenu(void)
+ 			CARD_TOP_ROW = 0;
+ 		}
+ 	} else {
++		if (PLAYER_MENU_STATE == 0 && MENU_STATE == 3) { /* MOD (tamer perks) */
++			playerPerksInput();
++		}
+ 		if (PLAYER_MENU_STATE == 0 && MENU_STATE == 2) { /* MOD (tamer looks) */
+ 			if (isKeyDown(CANCEL_BUTTON) != 0) {
+ 				lookPageClose();
+@@ -4529,6 +4683,7 @@ void renderPlayerInfoView(void)
+ 
+ 		renderNumber(0, 0x35, 0x4d, 2, count, 5);
+ 		playerKeyRender(0, LOOK_OPEN_Y); /* MOD (tamer looks): the Look page's button */
++		playerKeyRender(3, LOOK_OPEN_Y); /* MOD (tamer perks): the Perks page's */
+ 		renderDigiviceEntity(ENTITY_TABLE[0], 0);
+ 
+ 		for (k = 0; k < 0xb; k++) {
+@@ -4539,6 +4694,9 @@ void renderPlayerInfoView(void)
+ 	case 2:
+ 		lookPageRender(); /* MOD (tamer looks) */
+ 		break;
++	case 3:
++		playerPerksRender(); /* MOD (tamer perks) */
++		break;
+ 	}
+ }
+ 
+@@ -7450,6 +7608,7 @@ int32_t drawPlayerInfoStrings(void)
+ 			drawString(TAMER_LEVEL_TITLES[i], 0, i * 0xc + 0x40);
+ 		}
+ 		playerKeyHint(0, LOOK_OPEN_Y); /* MOD (tamer looks) */
++		playerKeyHint(3, LOOK_OPEN_Y); /* MOD (tamer perks) */
+ 		return 1;
+ 	}
+ 	return 0;
+diff --git a/src/main/mod_lab_menu.inc b/src/main/mod_lab_menu.inc
+index 5f057064..3478dc6a 100644
+--- a/src/main/mod_lab_menu.inc
++++ b/src/main/mod_lab_menu.inc
+@@ -81,7 +81,8 @@ char *const LAB_HAIR_TEXT[] = {
+ char *const LOOK_PAGE_TEXT[] = { LAB_STR_HAIRSTYLE, LAB_STR_HAIR_COLOUR, LAB_STR_SIMPLE_ADJUST, LAB_STR_LOOK_TURN,
+                                  LAB_STR_LOOK_OPEN, LAB_STR_LOOK_SAVE, LAB_STR_LOOK_EXIT,
+                                  LAB_STR_KEY_CONFIRM, LAB_STR_KEY_CANCEL, LAB_STR_LOOK_FACE,
+-                                 LAB_STR_CHOOSE, LAB_STR_BACK };
++                                 LAB_STR_CHOOSE, LAB_STR_BACK,
++                                 LAB_STR_PERKS_OPEN, LAB_STR_KEY_SQUARE }; /* MOD (tamer perks): the Perks page's button */
+ 
+ static char *appendStr(char *dst, const char *src)
+ {
+diff --git a/text/main/mod_lab.yaml b/text/main/mod_lab.yaml
+index 63c4008f..7f3ab9df 100644
+--- a/text/main/mod_lab.yaml
++++ b/text/main/mod_lab.yaml
+@@ -598,6 +598,60 @@ MOD_LAB:
+     LAB_STR_KEY_CANCEL:
+       ja: "×"
+       en_us: "×"
++    LAB_STR_KEY_SQUARE:
++      ja: "□"
++      en_us: "□"
++    LAB_STR_PERKS_OPEN:
++      ja: "Perks"
++      en_us: "Perks"
++    LAB_STR_PERK_NAME_RECOVERY:
++      ja: "Recovery"
++      en_us: "Recovery"
++    LAB_STR_PERK_NAME_LINE:
++      ja: "Fishing line"
++      en_us: "Fishing line"
++    LAB_STR_PERK_NAME_BITS:
++      ja: "Battle bits"
++      en_us: "Battle bits"
++    LAB_STR_PERK_NAME_LEARN:
++      ja: "Learning"
++      en_us: "Learning"
++    LAB_STR_PERK_NAME_LIFE:
++      ja: "Lifespan"
++      en_us: "Lifespan"
++    LAB_STR_PERK_VALUE_HOUR:
++      ja: "%d%% / hour"
++      en_us: "%d%% / hour"
++    LAB_STR_PERK_VALUE_PLUS:
++      ja: "+%d"
++      en_us: "+%d"
++    LAB_STR_PERK_VALUE_PERCENT:
++      ja: "+%d%%"
++      en_us: "+%d%%"
++    LAB_STR_PERK_VALUE_HOURS:
++      ja: "+%d h"
++      en_us: "+%d h"
++    LAB_STR_PERK_LEVEL:
++      ja: "Level %d"
++      en_us: "Level %d"
++    LAB_STR_PERK_BEST:
++      ja: "At its best."
++      en_us: "At its best."
++    LAB_STR_PERK_NOTE_RECOVERY:
++      ja: "Walking restores HP and MP."
++      en_us: "Walking restores HP and MP."
++    LAB_STR_PERK_NOTE_LINE:
++      ja: "A stronger line when fishing."
++      en_us: "A stronger line when fishing."
++    LAB_STR_PERK_NOTE_BITS:
++      ja: "More bits from every battle."
++      en_us: "More bits from every battle."
++    LAB_STR_PERK_NOTE_LEARN:
++      ja: "Easier to learn techniques."
++      en_us: "Easier to learn techniques."
++    LAB_STR_PERK_NOTE_LIFE:
++      ja: "Newly born partners live longer."
++      en_us: "Newly born partners live longer."
+     LAB_STR_MSG_LEARNED:
+       ja: "Learned!"
+       en_us: "Learned!"
+-- 
+2.55.0
+
