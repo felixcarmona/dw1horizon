@@ -212,6 +212,11 @@ class Provider:
             import importlib
             return importlib.import_module(builder).build(self.repo / 'extracted')
         result = self.replay(species)
+        dress = registry[str(species)].get('dress')
+        if dress:
+            # another imported species' body in this one's colours (SuperStarmon on Starmon: superstarmon_wear.py)
+            import importlib
+            return importlib.import_module(dress['module']).dress(*self.model(dress['species']), *result)
         graft = registry[str(species)].get('graft')
         if graft:
             # a model made from this replay and a disc model (SaberLeomon's head on Garurumon: saberleomon_graft.py)
