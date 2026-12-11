@@ -1,4 +1,4 @@
-From 36d0f3459a3f4729e04e1155c46b99c132aa6a22 Mon Sep 17 00:00:00 2001
+From f6a5d27b157df107e1e096a6cf10c3e5f125da1e Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Fri, 11 Dec 2026 15:36:22 +0000
 Subject: [PATCH] Perks page: the Player view lists the tamer perks
@@ -276,7 +276,7 @@ index 5f057064..3478dc6a 100644
  static char *appendStr(char *dst, const char *src)
  {
 diff --git a/text/main/mod_lab.yaml b/text/main/mod_lab.yaml
-index 63c4008f..8e6de611 100644
+index 63c4008f..3f725265 100644
 --- a/text/main/mod_lab.yaml
 +++ b/text/main/mod_lab.yaml
 @@ -598,6 +598,60 @@ MOD_LAB:
@@ -332,8 +332,8 @@ index 63c4008f..8e6de611 100644
 +      ja: "More bits from every battle."
 +      en_us: "More bits from every battle."
 +    LAB_STR_PERK_NOTE_LEARN:
-+      ja: "Better chance to learn a technique."
-+      en_us: "Better chance to learn a technique."
++      ja: "Easier to learn techniques."
++      en_us: "Easier to learn techniques."
 +    LAB_STR_PERK_NOTE_LIFE:
 +      ja: "Newly born partners live longer."
 +      en_us: "Newly born partners live longer."
