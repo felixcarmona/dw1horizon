@@ -1,0 +1,281 @@
+From 918aafdc5d4bf48e9916326d2ead24a1e801e4ed Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Fri, 11 Dec 2026 17:24:33 +0000
+Subject: [PATCH] Weather: rain, storm, blizzard, mist and sandstorm on the
+ outdoor screens
+
+Every four game hours each climate draws its weather from the date (no state, nothing saved). The original areas get their climate by area name, a new screen by bits 4-7 of its record's flags; screens without a day and night cycle never have weather. Drawn without textures: lines, tiles and shaded sheets in front of the map.
+---
+ include/dw/map.h     |   9 ++
+ src/main/overworld.c | 214 +++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 223 insertions(+)
+
+diff --git a/include/dw/map.h b/include/dw/map.h
+index c602b1a3..b7617fd9 100644
+--- a/include/dw/map.h
++++ b/include/dw/map.h
+@@ -77,6 +77,15 @@ void initializeDrawingOffsets(MapTileData *tiles);
+ void initializeLoadedDrawingOffsets(void);
+ void clearMapObjects(LocalMapObjectInstance *instances);
+ void calcMapObjectOrder(LocalMapObjectInstance *instances);
++/* MOD (weather): what falls on the current screen (overworld.c) */
++#define MOD_WEATHER_RAIN	1
++#define MOD_WEATHER_STORM	2
++#define MOD_WEATHER_BLIZZARD	3
++#define MOD_WEATHER_MIST	4
++#define MOD_WEATHER_SAND	5
++extern uint8_t MOD_WEATHER;	/* the weather drawn now, 0 = clear */
++int32_t modWeatherOf(void);	/* the weather the calendar gives the current screen */
++
+ void renderMapOverlays(LocalMapObjectInstance *instances, int16_t screenX, int16_t screenY);
+ void tickMapOverlays(LocalMapObjectInstance *instances, int16_t screenX, int16_t screenY);
+ 
+diff --git a/src/main/overworld.c b/src/main/overworld.c
+index a86aa3ba..aa7628cc 100644
+--- a/src/main/overworld.c
++++ b/src/main/overworld.c
+@@ -455,6 +455,9 @@ typedef struct {
+ 
+ static ModOverlayDraw MOD_OVERLAY_DRAW[188];
+ 
++static void tickWeather(void);
++static void renderWeather(void);
++
+ static void advanceMapOverlayFrame(LocalMapObjectInstance *instances,
+                                    int16_t startFrame)
+ {
+@@ -484,6 +487,7 @@ void tickMapOverlays(LocalMapObjectInstance *instances, int16_t screenX,
+ 	if (isMistActive()) {
+ 		tickMist();
+ 	}
++	tickWeather(); /* MOD (weather) */
+ 
+ 	for (i = 0; i < 188; i++) {
+ 		draw = &MOD_OVERLAY_DRAW[i];
+@@ -545,6 +549,7 @@ void renderMapOverlays(LocalMapObjectInstance *instances, int16_t screenX,
+ 	if (isMistActive()) {
+ 		renderMist();
+ 	}
++	renderWeather(); /* MOD (weather): in front of the mist */
+ 
+ 	org = ACTIVE_ORDERING_TABLE->org;
+ 	for (i = 0; i < 188; i++, instances++) {
+@@ -579,6 +584,215 @@ void renderMapOverlays(LocalMapObjectInstance *instances, int16_t screenX,
+ 	}
+ }
+ 
++/*
++ * MOD (weather): light rain, storm, blizzard, mist and sandstorm on the outdoor screens.
++ *
++ * What the weather is comes from the calendar alone: every four game hours each climate draws again, from the date,
++ * so the answer needs no state, is the same on every screen of a region and survives a save. A screen has a climate
++ * when it has a day and night cycle: the original areas by their name (MapEntry.loadingName), a new screen by its
++ * record's flags (SCREEN_FLAG_CLIMATE). Everything is drawn without textures (lines, tiles and shaded sheets over the
++ * picture) and each particle's place is a function of its number and the time, so nothing is kept per particle either.
++ */
++#define SCREEN_FLAG_CLIMATE_SHIFT 4 /* ScreenRecordHead.flags bits 4-7: the climate of a new screen */
++
++/* the climate of each original area, two per byte (low nibble first): 0 none, 1 temperate, 2 jungle, 3 mountain,
++ * 4 desert, 5 savanna, 6 cold, 7 misty woods, 8 wasteland */
++static const uint8_t MOD_AREA_CLIMATE[35] = {
++	0x11, 0x11, 0x21, 0x32, 0x30, 0x33, 0x00, 0x00, 0x00, 0x03, /* 0-19 */
++	0x44, 0x44, 0x04, 0x00, 0x00, 0x45, 0x46, 0x06, 0x01, 0x47, /* 20-39 */
++	0x26, 0x11, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x08, 0x02, /* 40-59 */
++	0x00, 0x00, 0x00, 0x00, 0x11,                               /* 60-69 */
++};
++
++/* what each climate draws: of sixteen equal chances, the weather of the first eight (a nibble each); the rest are clear */
++static const uint32_t MOD_CLIMATE_DRAWS[8] = {
++	0x00002411, /* temperate: rain 2, mist, storm */
++	0x00422111, /* jungle: rain 3, storm 2, mist */
++	0x00044221, /* mountain: rain, storm 2, mist 2 */
++	0x00005555, /* desert: sandstorm 4 */
++	0x00002155, /* savanna: sandstorm 2, rain, storm */
++	0x00033333, /* cold: blizzard 5 */
++	0x00002111, /* misty woods (the mist is always there): rain 3, storm */
++	0x00000144, /* wasteland: mist 2, rain */
++};
++
++typedef struct {
++	int8_t vx, vy;       /* a particle's pixels per tick (a particle goes 12/16 to 19/16 of it) */
++	int8_t dx, dy;       /* a line's reach; 0, 0 = a flake */
++	uint8_t count;
++	uint8_t color[3];    /* the particles, added to the picture */
++	uint8_t tint[3];     /* a sheet over the whole picture */
++	uint8_t tintMode;    /* its GPU blending: 1 added, 2 subtracted */
++} ModWeatherLook;
++
++static const ModWeatherLook MOD_WEATHER_LOOK[5] = {
++	{ -3, 15, -2, 10, 44, { 0x38, 0x40, 0x50 }, { 0x0c, 0x0c, 0x06 }, 2 }, /* light rain */
++	{ -8, 19, -5, 13, 90, { 0x40, 0x48, 0x58 }, { 0x24, 0x24, 0x14 }, 2 }, /* storm */
++	{ -13, 6, 0, 0, 120, { 0xf0, 0xf0, 0xf8 }, { 0x2c, 0x30, 0x38 }, 1 },  /* blizzard */
++	{ 0, 0, 0, 0, 0, { 0, 0, 0 }, { 0x1c, 0x1c, 0x20 }, 1 },               /* mist */
++	{ -17, 2, -14, 1, 80, { 0x70, 0x58, 0x2c }, { 0x30, 0x22, 0x0a }, 1 }, /* sandstorm */
++};
++
++uint8_t MOD_WEATHER;              /* the weather drawn now: 0 clear, else MOD_WEATHER_* */
++static uint8_t modWeatherLevel;   /* how much of it: 0-16 (it comes and goes over a few seconds) */
++static uint16_t modWeatherTick;
++static int16_t modWeatherScreen = -1;
++
++/* the weather the calendar gives the current screen */
++int32_t modWeatherOf(void)
++{
++	MapEntry *entry = getScreenEntry(CURRENT_SCREEN);
++	uint32_t climate;
++	uint32_t draw;
++
++	if (entry->flags & 0x40) { /* no day and night: indoors */
++		return 0;
++	}
++	if (isNewScreen(CURRENT_SCREEN)) {
++		climate = (getScreenFlags(CURRENT_SCREEN) >> SCREEN_FLAG_CLIMATE_SHIFT) & 15;
++	} else {
++		climate = (uint8_t)entry->loadingName;
++		climate = climate < 70 ? (MOD_AREA_CLIMATE[climate >> 1] >> ((climate & 1) * 4)) & 15 : 0;
++	}
++	if (climate == 0 || climate > 8) {
++		return 0;
++	}
++	draw = (((YEAR * 30 + DAY) * 6 + HOUR / 4) * 16 + climate) * 0x9E3779B1u;
++	draw = ((draw ^ (draw >> 15)) * 0x85EBCA6Bu) >> 28;
++	if (draw >= 8) {
++		return 0;
++	}
++	return (MOD_CLIMATE_DRAWS[climate - 1] >> (draw * 4)) & 15;
++}
++
++static void tickWeather(void)
++{
++	int32_t now = modWeatherOf();
++
++	modWeatherTick = (modWeatherTick + 1) & 0xfff;
++	if (modWeatherScreen != CURRENT_SCREEN) { /* arriving: the weather is already there */
++		modWeatherScreen = CURRENT_SCREEN;
++		MOD_WEATHER = now;
++		modWeatherLevel = now ? 16 : 0;
++		return;
++	}
++	if (now == MOD_WEATHER) {
++		if (now && modWeatherLevel < 16 && (modWeatherTick & 7) == 0) {
++			modWeatherLevel++;
++		}
++	} else if (modWeatherLevel == 0) {
++		MOD_WEATHER = now;
++	} else if ((modWeatherTick & 7) == 0) {
++		modWeatherLevel--;
++	}
++}
++
++static void weatherBlend(GsOT_TAG *ot, int32_t mode)
++{
++	DR_TPAGE *page = (DR_TPAGE *)GsGetWorkBase();
++
++	setDrawTPage(page, 1, 1, getTPage(0, mode, 0, 0));
++	addPrim(ot, page);
++	GsSetWorkBase((PACKET *)&page[1]);
++}
++
++static void weatherSheet(GsOT_TAG *ot, int32_t r, int32_t g, int32_t b)
++{
++	TILE *tile = (TILE *)GsGetWorkBase();
++
++	setTile(tile);
++	setSemiTrans(tile, 1);
++	setRGB0(tile, r, g, b);
++	setXY0(tile, -MOD_SCREEN_HALF, -120);
++	setWH(tile, MOD_SCREEN_W, 240);
++	addPrim(ot, tile);
++	GsSetWorkBase((PACKET *)&tile[1]);
++}
++
++/* The primitives of one ordering table entry are drawn last added first: each group is added before its blending. */
++static void renderWeather(void)
++{
++	const ModWeatherLook *look;
++	GsOT_TAG *ot = &ACTIVE_ORDERING_TABLE->org[21];
++	LINE_F2 *line;
++	POLY_G4 *bank;
++	TILE *flake;
++	int32_t level = modWeatherLevel;
++	int32_t time, i, n, x, y, speed, flash;
++
++	if (level == 0 || MOD_WEATHER == 0) {
++		return;
++	}
++	look = &MOD_WEATHER_LOOK[MOD_WEATHER - 1];
++	time = ((modWeatherTick << 12) + MOD_RENDER_ALPHA) >> 4; /* ticks, 8 fraction bits */
++
++	n = look->count * level >> 4;
++	for (i = 0; i < n; i++) {
++		speed = 12 + (i & 7);
++		x = ((uint32_t)i * 0x9E3779B1u >> 16) + ((look->vx * speed * time) >> 12) - MAP_TILE_DATA.cameraX;
++		y = ((uint32_t)i * 0x7F4A7C15u >> 16) + ((look->vy * speed * time) >> 12) - MAP_TILE_DATA.cameraY;
++		x = x % MOD_SCREEN_W;
++		if (x < 0) {
++			x += MOD_SCREEN_W;
++		}
++		x -= MOD_SCREEN_HALF;
++		y = (y & 255) - 128;
++		if (look->dx == 0 && look->dy == 0) {
++			flake = (TILE *)GsGetWorkBase();
++			setTile(flake);
++			setRGB0(flake, look->color[0], look->color[1], look->color[2]);
++			setXY0(flake, x, y);
++			setWH(flake, 2 + (i & 1), 2 + (i & 1));
++			addPrim(ot, flake);
++			GsSetWorkBase((PACKET *)&flake[1]);
++		} else {
++			line = (LINE_F2 *)GsGetWorkBase();
++			setLineF2(line);
++			setSemiTrans(line, 1);
++			setRGB0(line, look->color[0], look->color[1], look->color[2]);
++			setXY2(line, x, y, x + look->dx, y + look->dy);
++			addPrim(ot, line);
++			GsSetWorkBase((PACKET *)&line[1]);
++		}
++	}
++
++	if (MOD_WEATHER == MOD_WEATHER_MIST) { /* three banks of mist drifting across, each brightest in its middle */
++		for (i = 0; i < 6; i++) {
++			n = 0x26 * level >> 4;
++			x = (i >> 1) * 0x6000 + ((((i >> 1) + 2) * time) >> 3) - (MAP_TILE_DATA.cameraX << 6);
++			x = (((uint32_t)x >> 6) % (MOD_SCREEN_W + 240)) - MOD_SCREEN_HALF - 240 + (i & 1) * 120;
++			bank = (POLY_G4 *)GsGetWorkBase();
++			setPolyG4(bank);
++			setSemiTrans(bank, 1);
++			setXY4(bank, x, -120, x + 120, -120, x, 120, x + 120, 120);
++			flash = (i & 1) ? n : 0;
++			setRGB0(bank, flash, flash, flash);
++			setRGB2(bank, flash, flash, flash);
++			flash = n - flash;
++			setRGB1(bank, flash, flash, flash);
++			setRGB3(bank, flash, flash, flash);
++			addPrim(ot, bank);
++			GsSetWorkBase((PACKET *)&bank[1]);
++		}
++	}
++
++	flash = 0;
++	if (MOD_WEATHER == MOD_WEATHER_STORM && level == 16) { /* lightning: now and then, two short flashes */
++		i = ((modWeatherTick >> 7) * 0x9E3779B1u) >> 24;
++		n = (modWeatherTick & 127) - (i & 63);
++		if ((i & 0x80) && (n == 0 || n == 3)) {
++			flash = n == 0 ? 0x50 : 0x38;
++		}
++	}
++	if (flash) {
++		weatherSheet(ot, flash, flash, flash);
++	}
++	weatherBlend(ot, 1); /* particles, mist and lightning are added to the picture */
++
++	weatherSheet(ot, look->tint[0] * level >> 4, look->tint[1] * level >> 4, look->tint[2] * level >> 4);
++	weatherBlend(ot, look->tintMode);
++}
++
+ int32_t isMistActive(void)
+ {
+ 	if (isNewScreen(CURRENT_SCREEN)) { /* MOD (screens beyond 255): the record's flag (the far layer's CLUT row 0x80) */
+-- 
+2.55.0
+
