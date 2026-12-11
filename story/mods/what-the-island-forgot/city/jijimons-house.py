@@ -107,4 +107,5 @@ def neocrimson_is_gone():
             pick_item()
             take_picked(all=True)
             give(Item.ChaoticClaw)
+    narrator.say("Received the {item Item.ChaoticClaw}.")
     tamer.say(t5.u12)
