@@ -1,0 +1,35 @@
+From 9aee3ae7ebff3974fa40af693793bcea9f245f04 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Fri, 11 Dec 2026 15:07:20 +0000
+Subject: [PATCH] Quick care: no food that may make the partner sick, nor Vegiemon's Rain Plant
+
+---
+ src/main/mod_feed.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/src/main/mod_feed.c b/src/main/mod_feed.c
+index 23ad79d..08638cc 100644
+--- a/src/main/mod_feed.c
++++ b/src/main/mod_feed.c
+@@ -17,6 +17,7 @@
+ #include <dw/params.h>
+ #include <dw/partner.h>
+ #include <dw/script.h>
++#include <dw/species.h>
+ #include <dw/types.h>
+ #include <dw/ui.h>
+ #include <dw/utils.h>
+@@ -147,6 +148,10 @@ static int32_t needRank(ItemId type)
+ 	}
+ 	fn = ITEM_FUNCTIONS[type];
+ 	fx = itemFx(type);
++	/* never what may make it sick, nor the Rain Plant (item 121) that Vegiemon's recruit asks for and regrows weeks later */
++	if (MOD_FX(fx, MOD_FX_SICK_CHANCE) > 0 || (type == 121 && !isDigimonRecruited(DIGIMON_VEGIEMON))) {
++		return 0;
++	}
+ 	if (fn == (ItemFunction)handleFood) {
+ 		/* eating when not hungry costs happiness and discipline */
+ 		return (condition & CONDITION_HUNGRY) ? RANK_FOOD * 0x100 + !isFavourite(type) : 0;
+-- 
+2.55.0
+
