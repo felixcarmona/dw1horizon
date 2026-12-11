@@ -14,13 +14,11 @@ from ...state import CHAOS_DOOR_OPEN, NEO_THANKS
 
 # Both bosses stand in their slots only so that their sheets load; the scene brings them out one at a time.
 # Chaosdramon comes out of slot 0, Machinedramon's, where the summit's summoning effect plays: the executable gives
-# that slot the species and the stats of the NPC below when the script spawns it there.
+# that slot the species and the stats of the NPC below when the script spawns it there. NeoCrimson comes out of it too.
 chaos = infinity.npc(Species.Chaosdramon, at=(-5, -200), when=trigger(50) and recruited(Species.Digitamamon), autotalk=False, still=True, range=0,
                      hp=8500, mp=9999, offense=1200, defense=1100, speed=1100, brain=1150, bits=0)
 neo = infinity.npc(Species.NeoCrimson, at=(-5, 200), when=trigger(50) and recruited(Species.Digitamamon), autotalk=False, still=True, range=0,
                    hp=9500, mp=9999, offense=1250, defense=1150, speed=1150, brain=1200, bits=0)
-
-NEO_SLOT = 5
 
 
 @infinity.on_enter(when=trigger(50) and recruited(Species.Digitamamon))
@@ -114,26 +112,34 @@ def the_chaos_lord():
                 narrator.say("The light left the machine...")
                 analogman.play(28)
                 sound(8, 12)
-                # he comes apart into data, and the data builds up again as the new body
+                # he comes apart into data, and NeoCrimson digivolves out of it with the summoning the game gives its last boss
                 raw.call_digimon_routine(DigimonRoutine.data_dissolve)
                 wait(2200)
-                sound(8, 14)
                 analogman.leave()
-                raw.call_digimon_routine(DigimonRoutine.data_compile)
-                spawn(Species.NeoCrimson, slot=NEO_SLOT)
-                wait(2500)
+                call(Routine.load_ending_boss)      # the fight overwrote the effect's code
+                spawn(Species.NeoCrimson, slot=0)
+                call(Routine.machinedramon_buildup)
+                sound(8, 6)
+                wait(1500)
+                hide_hud()
+                raw.call_digimon_routine(DigimonRoutine.machinedramon_appears)
+                entity(201).arrived()
+                wait(1500)
+                slot0.play(28)
+                sound(8, 1)
+                wait(1500)
                 tamer.say("He turned into... a Digimon?!")
-                neo.say("Not a Digimon. Not a human. Something greater!")
-                neo.say("With the power of Chaos I will destroy the Net world once and for all!")
+                slot0.say("Not a Digimon. Not a human. Something greater!")
+                slot0.say("With the power of Chaos I will destroy the Net world once and for all!")
                 tamer.say("One more time, {partner}! For everyone in the city!")
-                if fight(neo, escape=False) == "won":
-                    neo.play(43, wait=True)
+                if fight(slot0, escape=False) == "won":
+                    slot0.play(43, wait=True)
                     tamer.say("We did it, we did it, {partner}!")
                     narrator.say(page("{color 7}Analogman {color 1}", "Impossible... My own power...", "It is coming apart..."))
                     tamer.say("You only had yourself. I had {partner}, and everybody in File City!")
                     narrator.say(page("{color 7}Analogman {color 1}", "Heh... heh... A brat...", "and his friends... Twice...", "Aaaaaaaaahhh!!!"))
                     fade_to_white(1000)
-                    neo.leave()
+                    slot0.leave()
                     fade_from_white(1000)
                     narrator.say("The machine went dark.")
                     narrator.say(page("{color 7}Jijimon {color 1}", "Well done, my boy. That evil", "feeling is gone from the", "summit. Come home."))

@@ -99,7 +99,6 @@ def neocrimson_is_gone():
     jijimon.say("Mm, mm... A petty grudge, nothing more.",
                 "When the light faded, this was all that was left up there. In the wrong hands it only knew how to break things.",
                 "Take it. A partner raised with care can bear its strength and not lose their heart.")
-    tamer.say(t5.u10)
     give(Item.ChaoticClaw)
     if engine.item_did_not_fit:
         # (no `return` in an enter handler added to the house's own)

@@ -1,0 +1,42 @@
+From f2583e06c3e3a3763cbdd079d4463f83fc5a2d15 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Fri, 11 Dec 2026 17:01:44 +0000
+Subject: [PATCH] Chaos summoning: NeoCrimson comes out of the boss effect too
+
+---
+ src/eab/eab.c        | 3 ++-
+ src/main/overworld.c | 4 +++-
+ 2 files changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/src/eab/eab.c b/src/eab/eab.c
+index 780cda56..6398793f 100644
+--- a/src/eab/eab.c
++++ b/src/eab/eab.c
+@@ -412,7 +412,8 @@ void EAB_tickSpawn(int32_t instanceId)
+ 		/* fall through */
+ 	case 1:
+ 		EAB_addSpawnRing(entity);
+-		if (state->frame == 0xd2) {
++		/* MOD (Chaos summoning): NeoCrimson has no such clip */
++		if (state->frame == 0xd2 && entity->type != 402) {
+ 			startAnimation(entity, 0x33);
+ 		}
+ 		if (EAB_D_8006179C[state->frame % 18] != 0) {
+diff --git a/src/main/overworld.c b/src/main/overworld.c
+index a86aa3ba..7e8fb047 100644
+--- a/src/main/overworld.c
++++ b/src/main/overworld.c
+@@ -1179,7 +1179,9 @@ static void takeOverBossSlot(DigimonId type)
+ int32_t scriptSetDigimon(DigimonId type, uint8_t slot, uint8_t autotalk) /* MOD: type was u8 */
+ {
+ 	type = npcSpeciesType(type, 0);
+-	if (slot == 0 && type == 289 && MAP_DIGIMON_TABLE[0].typeId == 115) {
++	/* MOD (Chaos summoning): NeoCrimson comes out the same way, after the fight with Chaosdramon */
++	if (slot == 0 && (type == 289 || type == 402) &&
++	    (MAP_DIGIMON_TABLE[0].typeId == 115 || MAP_DIGIMON_TABLE[0].typeId == 289)) {
+ 		takeOverBossSlot(type);
+ 	}
+ 	if (type != npcSpeciesType(MAP_DIGIMON_TABLE[slot].typeId, 0)) {
+-- 
+2.55.0
+
