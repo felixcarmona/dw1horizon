@@ -164,9 +164,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/185-Armadillomon.MMD.mdelta",
-        "delta_sha256": "74aca10b1f71b8a647f35f1f2e182abfaabdf1eee9ee1523395ced1449f2d18d",
-        "sha256": "a289beb72cb78909d9a8e3b142576f007d2c3b834f3dab1a05d746e141fc7b52",
-        "size": 96626
+        "delta_sha256": "b7f32c2d91650db3bd27d8e99f4ef9a72bfeb365d3a258de75c6c9ecc386281d",
+        "sha256": "21ae9028ed37a9e64e73736b2a5adfa85b900182be51ddf76f73fa6be9882db0",
+        "size": 101510
       },
       "tim": {
         "sources": [

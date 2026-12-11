@@ -68,18 +68,18 @@ JUMP = 0.05
 
 def body_scales(model, skeleton):
     """{slot: (first, low, high)} of each occupied slot's body scale: the bone scales multiplied down the skeleton and
-    averaged over the mesh's vertices (1.0 = unscaled), over every decoded tick. A clip whose first pose differs from
+    averaged over the vertices drawn (1.0 = unscaled), over every decoded tick. A clip whose first pose differs from
     the walk's draws the Digimon at another size the moment the game switches to it."""
     nb = len(skeleton)
     weights = [len(model.tmd.obj_verts(obj)) if obj >= 0 else 0 for obj, _ in skeleton]
-    total = sum(weights) or 1
-
     def size(pose):
-        accumulated, s = [1.0] * nb, 0.0
+        accumulated, s, drawn = [1.0] * nb, 0.0, 0
         for b, (_, parent) in enumerate(skeleton):
             accumulated[b] = sum(pose[b][:3]) / 12288 * (accumulated[parent] if parent >= 0 else 1.0)
-            s += weights[b] * accumulated[b]
-        return s / total
+            if accumulated[b]:                      # a piece at scale zero is hidden, not a smaller body
+                s += weights[b] * accumulated[b]
+                drawn += weights[b]
+        return s / drawn if drawn else 0.0
     out, cache = {}, {}
     for slot, index in enumerate(model.anims.table):
         if index is None:
