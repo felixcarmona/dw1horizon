@@ -15,8 +15,8 @@
     "name": "WARU",
     "bones": 12,
     "file": "build/models/WARU-partner.MMD",
-    "radius": 150,
-    "height": 410,
+    "radius": 132,
+    "height": 360,
     "slot_aliases": [[60, 57], [61, 56]]
   },
   "voice": 60,
@@ -58,5 +58,6 @@
       "flags": 0
     },
     "gains": {"hp": 5000, "mp": 4000, "offense": 600, "defense": 450, "speed": 450, "brains": 400}
-  }
+  },
+  "_npc_size_review": "Council-reviewed size (2026-12): 1.1 times the tamer; height and radius follow the sizes.json row."
 }
