@@ -7,8 +7,8 @@
   "specialties": ["water", "ice", "nature"],
   "fields": ["deep-savers"],
   "techniques": ["Tear Drop", "Giga Freeze", "Ice Needle", "Water Blit", "Ice Statue", "Winter Blast", "Aqua Magic",
-                 "Poison Claw", "Ocean Fury", "Sea Crush", "Tidal Wave", "Bubble Shot", "Aqua Jet",
-                 "Rain Dance", "Whirlpool", "Hydro Cannon"],
+                 "Poison Claw", "Ocean Fury", "Sea Crush", "Variable Darts", "Bubble Shot",
+                 "Aqua Jet", "Rain Dance", "Whirlpool", "Hydro Cannon"],
   "drop": {"item": "sm.recovery", "percent": 10},
   "model": {
     "name": "SIRA",

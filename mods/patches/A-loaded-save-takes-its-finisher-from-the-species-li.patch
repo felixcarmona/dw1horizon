@@ -1,0 +1,47 @@
+From 8d8d3543beb514df22d3b626358d1df4ebcc3daa Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Fri, 11 Dec 2026 07:59:30 +0000
+Subject: [PATCH] A loaded save takes its finisher from the species list
+
+The finisher slot (moves[3]) is set only by a new life or an evolution, so a partner whose list lacked a
+finisher when it evolved (Coelamon) kept none. On load it is the list's last finisher again, and a regular
+slot that now points at it is emptied.
+---
+ src/main/utils2.c | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/src/main/utils2.c b/src/main/utils2.c
+index 3cda95c..4a88027 100644
+--- a/src/main/utils2.c
++++ b/src/main/utils2.c
+@@ -384,10 +384,18 @@ void dropUnlearnedSelections(void)
+ 	uint8_t *moves = DIGI_PARA(SAVED_STATE.partnerType).moves;
+ 	uint8_t *equipped = PARTNER_ENTITY.digimonEntity.stats.base.moves;
+ 	uint8_t kept[3];
++	int32_t finisher;
+ 	int32_t i;
+ 	int32_t k;
+ 
++	/* MOD (technique lists): the finisher slot is set only by a new life or an evolution, so a save made while the
++	 * list had no finisher would keep none. It is the list's last one, and no other slot may hold it */
++	for (k = 15; k >= 0 && (uint32_t)(moves[k] - 0x3a) > 0x70 - 0x3a; k--) {
++	}
++	finisher = k < 0 ? 0xff : 0x2e + k;
++	equipped[3] = finisher;
+ 	for (i = 0; i < 3; i++) {
++		if (equipped[i] == finisher) equipped[i] = 0xff;
+ 		kept[i] = equipped[i];
+ 		k = equipped[i] - 0x2e;
+ 		if ((uint32_t)k < 16 && IS_GRID_MOVE(moves[k]) && !hasMove(moves[k])) equipped[i] = 0xff;
+@@ -401,7 +409,7 @@ void dropUnlearnedSelections(void)
+ 			for (i = 0; i < 3; i++) equipped[i] = kept[i];
+ 		}
+ 	}
+-	for (i = 0; i < 3; i++) SAVED_STATE.partnerStats.base.moves[i] = equipped[i];
++	for (i = 0; i < 4; i++) SAVED_STATE.partnerStats.base.moves[i] = equipped[i];
+ }
+ 
+ void learnMove(int32_t move)
+-- 
+2.55.0
+
