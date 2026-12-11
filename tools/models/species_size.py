@@ -412,7 +412,7 @@ def paint(data, texture, skeleton, parts):
     """(model, texture, proof): each part's bones (`bones`; only their faces `prims` if listed) drawn with recoloured
     copies of the palette rows they use (`rows`), put in the texture's empty rows: the blue-violet tones take the `ramp`
     (dark to light; `prims` is a list, or a map from bone to its list), or the colours are matched to `from` (palette colours of a disc species, see _matched); the colours
-    in `set` (colour number -> rgb) replace theirs. `texels` renumbers the colours of the texture's pixels inside `box`
+    in `set` (colour number -> rgb) replace theirs. A part with `to` makes no row: its faces move to that palette row. `texels` renumbers the colours of the texture's pixels inside `box`
     ([x0, y0, x1, y1], end excluded) by `map` (old number -> new). Every other face and colour stays as it is."""
     model = mmd.MMD.parse(data, len(skeleton))
     tim = mmd.Tim4(texture)
@@ -426,8 +426,9 @@ def paint(data, texture, skeleton, parts):
     free = [r for r in free if r not in used]
     rows = []
     for part in parts:
-        new = {}
-        for r in part['rows']:
+        # `to`: the faces join a palette row that is already there (an earlier part's new one, or a native one)
+        new = {r: part['to'] for r in part['rows']} if 'to' in part else {}
+        for r in part['rows'] if 'to' not in part else []:
             if not free:
                 raise ValueError('paint: no empty palette row left')
             new[r] = free.pop(0)

@@ -166,6 +166,16 @@ class SpeciesSize(unittest.TestCase):
         self.assertEqual(ob.prims[1], {'cba': cba(2)})
         self.assertIs(ob.prims[0], prims[0])
 
+        # `to`: the faces join a row that is already there; no row is made or changed
+        ob.prims[:] = [SimpleNamespace(decode=lambda: {'cba': cba(0)}) for _ in range(3)]
+        with mock.patch.object(species_size.mmd.MMD, 'parse', return_value=model), \
+                mock.patch.object(species_size.mmd.Prim, 'encode', side_effect=lambda d: d):
+            _, texture, proof = species_size.paint(b'', tim, [(-1, -1), (0, 0)],
+                                                   [{'bones': [1], 'prims': [2], 'rows': [0], 'to': 1}])
+        self.assertEqual(proof, {'rows': []})
+        self.assertEqual(texture, tim)
+        self.assertEqual(ob.prims[2], {'cba': cba(1)})
+
     def test_native_partner_sizes_name_generated_models(self):
         from tools.derive.steps import models
         files = {f for f, _ in models.MODELS}
