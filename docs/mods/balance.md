@@ -515,12 +515,12 @@ so these sources remain consistent.
 
 ## Jijimon's starter quiz
 
-`content/tables/new-game.json` owns the 37-entry starter list (every one a result of the expanded quiz), seven questions' weights and two 45-cell grids.
-Seven partner Rookie recolours stay evolution-only: SnowAgumon, Psychemon, Muchomon, Tsukaimon, RedOtamamon, VioletElecmon and Solarmon (Hagurumon's recolour, reached from Motimon). Vemmon also uses Baby II evolution. Mushroomon, Dokunemon, Syakomon and Kunemon are quiz results: Kunemon, an original Rookie, sits beside the two newer larvae, and its waking at Kunemon's Bed stays as it was. Crabmon and Tapirmon replace Flarerizamon and Yanmamon, which are now Champions.
+`content/tables/new-game.json` owns the 36-entry starter list (every one a result of the expanded quiz), seven questions' weights and two 45-cell grids.
+Eight partner Rookie recolours stay evolution-only: SnowAgumon, Psychemon, Muchomon, Tsukaimon, RedOtamamon, VioletElecmon, Solarmon (Hagurumon's recolour, reached from Motimon) and Dokunemon (Kunemon's recolour, reached from Tanemon). Vemmon also uses Baby II evolution. Mushroomon, Syakomon and Kunemon are quiz results: Kunemon, the original larva, holds the cell its recolour had, and its waking at Kunemon's Bed stays as it was. Crabmon and Tapirmon replace Flarerizamon and Yanmamon, which are now Champions.
 All seven answers count. Each axis chooses its highest score, breaking a tie by the most recent answer that
 supported it. If that answer supported both tied choices, the earlier axis wins: battle/fire/ice/nature/air,
 vaccine/data/virus, bold/calm/cunning. Mech shares air. There is no random draw.
-`tools/starter_quiz.py` enumerates all 2187 paths: minimum 32/2187 (1.4632%), maximum 103/2187 (4.7096%). NEW DIGIMON off remains byte-for-byte identical. Agumon and Gabumon keep their fixed cells. Cells favor attribute, then shared specialty; the scarce fire/virus and air/virus combinations require a few cross-attribute or cross-element choices.
+`tools/starter_quiz.py` enumerates all 2187 paths: minimum 32/2187 (1.4632%), maximum 126/2187 (5.7613%). NEW DIGIMON off remains byte-for-byte identical. Agumon and Gabumon keep their fixed cells. Cells favor attribute, then shared specialty; the scarce fire/virus and air/virus combinations require a few cross-attribute or cross-element choices.
 
 | element / attribute | bold | calm | cunning |
 |---|---|---|---|
@@ -534,8 +534,8 @@ vaccine/data/virus, bold/calm/cunning. Mech shares air. There is no random draw.
 | ice / data | Crabmon | Penguinmon | Otamamon |
 | ice / virus | Betamon | Gizamon | Syakomon |
 | nature / vaccine | Palmon | Armadillomon | Palmon |
-| nature / data | Tentomon | Floramon | Kunemon |
-| nature / virus | Mushroomon | Wormmon | Dokunemon |
+| nature / data | Tentomon | Floramon | Penguinmon |
+| nature / virus | Mushroomon | Wormmon | Kunemon |
 | air / vaccine | Tapirmon | Hagurumon | Salamon |
 | air / data | Elecmon | Hawkmon | Kokuwamon |
 | air / virus | DemiDevimon | Monmon | DemiDevimon |
@@ -545,7 +545,7 @@ Before the first question Jijimon asks whether the player already has a Digimon 
 language, answered with line 0x3e's No/Yes: No first, where the cursor starts; cancel answers nothing, as on every
 new-game question). No runs the questions unchanged. Yes opens a carousel in Jijimon's scene: each species the grid
 in use can give stands beside him as its own animated model, its name above and an arrow at each side, in starter-list order
-(left and right go round): 37 with NEW DIGIMON on, the nine originals with it off. Nothing else can be picked, so the
+(left and right go round): 36 with NEW DIGIMON on, the nine originals with it off. Nothing else can be picked, so the
 recolours that come from evolution stay out. The pick writes p254 and goes on at the result line (0x39), exactly as
 the questions' result does; cancel goes back to the question, No selected again. The carousel lives in the SHOP
 overlay (`starterPage*`, `script_menu.c`) with its state past the overlay's seal; each model is read through the file queue into the

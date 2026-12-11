@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 AXES = ('battle', 'fire', 'ice', 'nature', 'air', 'vaccine', 'data', 'virus',
         'bold', 'calm', 'cunning')
 GROUPS = ((0, 5), (5, 8), (8, 11))
-COUNT = 37  # starters
+COUNT = 36  # starters
 SLOTS = 38  # uint16 species ids in the executable's list (MOD_QUIZ_COUNT); spare ones hold 0xFFFF
 WEIGHTS = SLOTS * 2  # 63 sparse weight bytes
 CELLS = WEIGHTS + 63  # 45 cell indices
@@ -21,7 +21,7 @@ VANILLA_CELLS = CELLS + 45  # 45 more, read with NEW DIGIMON off
 SIZE = (VANILLA_CELLS + 45 + 3) & ~3  # align the int32 table tail
 # These partner Rookie recolours are reached by evolution, never as a quiz result.
 RECOLOURS = {
-    71: 'SnowAgumon', 82: 'Psychemon', 93: 'Muchomon',
+    71: 'SnowAgumon', 74: 'Dokunemon', 82: 'Psychemon', 93: 'Muchomon',
     96: 'Tsukaimon', 233: 'RedOtamamon', 251: 'Solarmon', 256: 'VioletElecmon',
 }
 

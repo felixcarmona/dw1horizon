@@ -46,7 +46,7 @@ class QuizTest(unittest.TestCase):
 
     def test_partner_list_offers_exactly_the_quiz_results(self):
         data = Q.load()
-        for option, count in ((True, 37), (False, 9)):
+        for option, count in ((True, 36), (False, 9)):
             with self.subTest(new_digimon=option):
                 offered = Q.choices(data, option)
                 reached = {Q.result(data, path, option) for path in itertools.product(range(3), repeat=7)}
@@ -60,8 +60,8 @@ class QuizTest(unittest.TestCase):
     def test_changed_cells_and_original_fallback(self):
         data = Q.load()
         self.assertEqual([data['starters'][data['quiz']['cells'][i]] for i in (33, 34, 35, 26, 24, 32, 10)],
-                         [263, 183, 74, 283, 4, 32, 180])  # Kunemon: nature/data cunning; Veemon: fire/vaccine calm
-        self.assertNotIn(251, data['starters'])  # Solarmon is a recolour: evolution only
+                         [263, 183, 32, 283, 4, 57, 180])  # Kunemon: nature/virus cunning; Veemon: fire/vaccine calm
+        self.assertFalse({251, 74} & set(data['starters']))  # Solarmon and Dokunemon are recolours: evolution only
         self.assertIn(32, {data['starters'][i] for i in data['quiz']['vanillaCells']})
         # Preserve the original-game grid and the original list indices.
         self.assertEqual(data['quiz']['vanillaCells'], [

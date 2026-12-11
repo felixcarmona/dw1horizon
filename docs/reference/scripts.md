@@ -392,7 +392,7 @@ bubble (routine 0x1C) is a separate sprite driven by p247/p248.
   choosing No or accepting the empty keyboard calls `modPartnerNameSetSpecies` internally. Entry 0x1e now uses
   `name.confirm_partner`, a neutral confirmation without `{partner}`, so the default cannot spoil the reveal.
   Typed names still confirm and can be corrected. The first species reveal is the partner beside the tamer
-  after the opening movie. MAPHEAD section 204 still places the new tamer in File City. Weights, cells and the 37-entry list (the 37 expanded starters, nine of them the original game's)
+  after the opening movie. MAPHEAD section 204 still places the new tamer in File City. Weights, cells and the 36-entry list (the 36 expanded starters, nine of them the original game's)
   live in `content/tables/new-game.json`; `tools/starter_quiz.py` checks all 2187 answer paths.
   `story/new-game-quiz.dws` extends the base text table only for the expanded engine; original-engine builds keep
   the legacy table and its smaller MAPHEAD buffer.
