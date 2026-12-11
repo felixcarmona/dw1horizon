@@ -31,7 +31,7 @@
                   [0, 1, 2, 3, 4, 5, 6, 7, 15]]
     }
   },
-  "voice": 0,
+  "voice": 263,
   "battle_music": "normal-battle",
   "boosted_technique": "Megaton Punch",
   "wild": {"hp": 999, "mp": 999, "off": 200, "def": 200, "speed": 200, "brain": 200, "bits": 100},
