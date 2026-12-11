@@ -1,0 +1,65 @@
+From eb54b02916966800bce5bd871a8aad23d763dea3 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 10 Dec 2026 22:03:00 +0000
+Subject: [PATCH] Fishing maps: a fight that returns to a lake screen sets the
+ fishing world up again
+
+---
+ src/main/fish.c  | 8 +++++++-
+ src/main/tamer.c | 7 +++++++
+ 2 files changed, 14 insertions(+), 1 deletion(-)
+
+diff --git a/src/main/fish.c b/src/main/fish.c
+index 67622f7..244860e 100644
+--- a/src/main/fish.c
++++ b/src/main/fish.c
+@@ -114,7 +114,9 @@ void deinitializeFishing(void)
+ 	}
+ }
+ 
+-void checkFishingMap(uint32_t mapId)
++/* MOD (fishing maps): FISH_REL and the fishing world of the current screen, without touching game time (a battle
++ * that returns to the screen is still inside its script) */
++void setUpFishingMap(uint32_t mapId)
+ {
+ 	int32_t i;
+ 	uint8_t loadComplete;
+@@ -138,6 +140,10 @@ void checkFishingMap(uint32_t mapId)
+ 		}
+ 
+ 	}
++}
+ 
++void checkFishingMap(uint32_t mapId)
++{
++	setUpFishingMap(mapId);
+ 	startGameTime();
+ }
+diff --git a/src/main/tamer.c b/src/main/tamer.c
+index 76e0f1a..6c707f8 100644
+--- a/src/main/tamer.c
++++ b/src/main/tamer.c
+@@ -897,6 +897,7 @@ extern int8_t MOD_TFS_SAME_MAP; /* tfs_stream.c */
+ void modResumeFieldMusic(void); /* sound_async.c */
+ void tfsStreamHoldPrefetch(void); /* tfs_stream.c */
+ void deinitializeFishing(void);
++void setUpFishingMap(uint32_t mapId);
+ 
+ int8_t startBattle(int16_t instanceId)
+ {
+@@ -919,6 +920,12 @@ int8_t startBattle(int16_t instanceId)
+ 
+ 	GAME_STATE = 0;
+ 
++	/* MOD (fishing maps): won or fled, the tamer stays on the screen and gets the fishing world back; read before
++	 * the TFS ring is asked to hold anything. A lost fight reloads a map, which sets it up itself. */
++	if (result != -1) {
++		setUpFishingMap(CURRENT_SCREEN);
++	}
++
+ 	if (result == -1) {
+ 		PARTNER_PARA.happiness -= careAmt(MOD_CARE_LOST_HAPPY); /* MOD (care rules as data) */
+ 		PARTNER_PARA.discipline -= careAmt(MOD_CARE_LOST_DISC);
+-- 
+2.55.0
+
