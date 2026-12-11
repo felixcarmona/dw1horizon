@@ -22,6 +22,7 @@ def analogman_cycle_starts():
     if engine.arg != 0:
         unrecruit(Species.Koromon)
         unrecruit(Species.Punimon)
+        unrecruit(Species.Tanemon)          # no Chain Melon owed yet (city/jijimons-house.py)
         days_since_passed_out.set(19)
         if garurumon_promise_days < 20:
             if recruited(Species.Garurumon) or not garurumon_duel_promised:
@@ -41,10 +42,9 @@ def analogman_cycle_stops():
 # station beaten is a state the game itself never reaches after its ending (0.0.2 saves, or a save leaving the cycle).
 # It is handed to the 20 days below, which roll the portal at once.
 # On, that is the cycle's rest: Analogman comes back 20 days after the summit's win (the first time, a day after the
-# ending): Jijimon tells of it and the portal opens on the first General, the fortress's (the stations then send it on,
-# fragment-*.py). The base empties the Back Dimension's chests when the portal goes to the fortress; so does this. With
-# the three fragments already owned (a save from before the cycle, or the summit not yet visited) Jijimon sends the tamer
-# to the summit instead, and says it again every 20 days while the machine waits.
+# ending): the portal opens, without a word, on one of the three Generals drawn at random, and the stations send it on to
+# the others (fragment-*.py). The Back Dimension's chests are emptied here, once a cycle. With the three fragments
+# already owned (a save from before the cycle) no station opens: Jijimon sends the tamer to the summit (jijimons-house.py).
 @city_168.on_enter(when=engine.game_beaten and back_dimension_portal == 0 and not recruited(Species.Koromon))
 def the_curse_comes_back():
     raw.call_digimon_routine(DigimonRoutine.new_digimon_check)
@@ -53,13 +53,8 @@ def the_curse_comes_back():
         recruit(Species.Punimon)
         days_since_passed_out.set(20)
     elif days_since_passed_out >= 20:
-        if has(Item.BoardFragment1, keeper=True) and has(Item.BoardFragment2, keeper=True) and has(Item.BoardFragment3, keeper=True):
-            narrator.say(page("{color 7}Jijimon {color 1}", "Analogman waits at the summit.", "Take the three fragments to", "his machine, my boy."))
-            days_since_passed_out.set(0)
-        else:
-            narrator.say(page("{color 7}Jijimon {color 1}", "That evil feeling is back...", "Analogman has returned! His", "Generals wait in the dark."),
-                         page("{color 7}Jijimon {color 1}", "The first is in the Ogre", "Fortress. Be careful!"))
-            back_dimension_portal.set(3)
+        if not (has(Item.BoardFragment1, keeper=True) and has(Item.BoardFragment2, keeper=True) and has(Item.BoardFragment3, keeper=True)):
+            roll_the_portal()
             chest_back_dimension.ray_gun.clear()
             chest_back_dimension.quick_chip.clear()
             chest_back_dimension.mp_chip.clear()

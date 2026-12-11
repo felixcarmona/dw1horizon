@@ -2,7 +2,10 @@
 # the city has grown.
 from dw import *
 from dw.base.jijimons_house_205 import house, jijimon, angemon
+from dw.text import text
 from ..state import challenger, memories, memory_news, root2, root3, CH_ANGEMON
+
+t5 = text.s165.sec5
 
 # Later, of their own will: SkullGreymon after "Let him rest" (R2) and Angemon after "Open it and stay" (R3) come back to the
 # city and Jijimon tells it. Those choices set memory_news, told at the first homecoming below, so this is the next one. A
@@ -42,3 +45,53 @@ def what_the_city_remembers():
 def challenger_out_angemon():
     if challenger == CH_ANGEMON:
         angemon.leave()
+
+
+# The Analogman cycle (NEW DIGIMON on; arcs/postgame/README.md): the game's Chain Melon scene, once for each General
+# beaten. The stations count what is owed in two recruit bits the cycle has no use for (Punimon 1, Tanemon 2).
+@jijimon.on_talk(when=(recruited(Species.Punimon) or recruited(Species.Tanemon)) and not recruited(Species.Koromon) and engine.game_beaten)
+def a_general_beaten():
+    say("I heard that you beat a chaotic Mega Digimon!")
+    tamer.say(t5.u6)
+    say(t5.u7)
+    tamer.say("If Analogman returns, we can beat him again.")
+    say("Ha ha, how reassuring. Here's a sign of my gratitude. It just happened to grow on the Meat Farm.")
+    tamer.say(t5.u10)
+    give(Item.ChainMelon)
+    if engine.item_did_not_fit:
+        if has(Item.SpikeClub, 99):
+            return
+        tamer.say(t5.u11)
+        pick_item()
+        take_picked(all=True)
+        give(Item.ChainMelon)
+    tamer.say(t5.u12)
+    if recruited(Species.Punimon):
+        unrecruit(Species.Punimon)
+    else:
+        unrecruit(Species.Tanemon)
+        recruit(Species.Punimon)
+    if back_dimension_portal == 0 and has(Item.BoardFragment1, keeper=True) and has(Item.BoardFragment2, keeper=True) and has(Item.BoardFragment3, keeper=True):
+        the_machine_waits_words()
+
+
+# The three fragments owned and not yet in the summit's machine: said at each talk until they are, then the talk's menu.
+@jijimon.on_talk(when=engine.game_beaten and back_dimension_portal == 0 and not recruited(Species.Koromon) and has(Item.BoardFragment1, keeper=True) and has(Item.BoardFragment2, keeper=True) and has(Item.BoardFragment3, keeper=True))
+def the_machine_waits():
+    the_machine_waits_words()
+    if recruited(Species.Agumon):
+        jump_to_script(210, 51)
+
+
+def the_machine_waits_words():
+    say("It seems Analogman has really returned.",
+        "Take the three fragments to his machine. Let's end his evil once and for all.")
+
+
+# NEW DIGIMON off: nothing is owed (the bits of a cycle left behind are dropped on coming home).
+@house.on_enter(when=(recruited(Species.Punimon) or recruited(Species.Tanemon)) and not recruited(Species.Koromon))
+def no_melon_off_the_cycle():
+    raw.call_digimon_routine(DigimonRoutine.new_digimon_check)
+    if engine.arg == 0:
+        unrecruit(Species.Punimon)
+        unrecruit(Species.Tanemon)
