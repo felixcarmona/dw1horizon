@@ -16,20 +16,20 @@ def board_news():
     if recruited(Species.Birdramon) and not recruited(Species.Hawkmon):
         news_hawkmon.set()
         while True:
-            dws(r'''set_textbox_size(entity(0), 21, 10); show_textbox(page(text("what-the-island-forgot.6458bc48"), text("what-the-island-forgot.72cc1b8a"), text("what-the-island-forgot.69f98744"), text("what-the-island-forgot.c5879509"), text("what-the-island-forgot.0e34eecd"), text("what-the-island-forgot.ab04589e"), text("what-the-island-forgot.a3557309"), text("what-the-island-forgot.f6154318"))); fadeout_hud(0);''')
+            dws(r'''set_textbox_size(entity(0), 21, 10); show_textbox(page(text("shellnews.n10.0"), text("shellnews.n10.1"), text("shellnews.n10.2"), text("shellnews.n10.3"), text("shellnews.n10.4"), text("shellnews.n10.5"), text("shellnews.n10.6"), text("shellnews.n10.7"))); fadeout_hud(0);''')
             match narrator.choose(back="Back", stop="Stop reading"):
                 case "stop":
                     dws("return;")
             if not (myotismon_freed and not recruited(Species.Kiwimon)):
                 break
-            dws(r'''set_textbox_size(entity(0), 21, 10); show_textbox(page(text("what-the-island-forgot.17fa2593"), text("what-the-island-forgot.69346881"), text("what-the-island-forgot.2a8fe06c"), text("what-the-island-forgot.fed8682e"), text("what-the-island-forgot.9ecc8c95"), text("what-the-island-forgot.6a8225f5"))); fadeout_hud(0);''')
+            dws(r'''set_textbox_size(entity(0), 21, 10); show_textbox(page(text("shellnews.n9.0"), text("shellnews.n9.1"), text("shellnews.n9.2"), text("shellnews.n9.3"), text("shellnews.n9.4"), text("shellnews.n9.5"))); fadeout_hud(0);''')
             match narrator.choose(back="Back", next="Next", stop="Stop reading"):
                 case "stop":
                     dws("return;")
                 case "back":
                     break
     elif myotismon_freed and not recruited(Species.Kiwimon):
-        dws(r'''set_textbox_size(entity(0), 21, 10); show_textbox(page(text("what-the-island-forgot.17fa2593"), text("what-the-island-forgot.69346881"), text("what-the-island-forgot.2a8fe06c"), text("what-the-island-forgot.fed8682e"), text("what-the-island-forgot.9ecc8c95"), text("what-the-island-forgot.6a8225f5"))); fadeout_hud(0);''')
+        dws(r'''set_textbox_size(entity(0), 21, 10); show_textbox(page(text("shellnews.n9.0"), text("shellnews.n9.1"), text("shellnews.n9.2"), text("shellnews.n9.3"), text("shellnews.n9.4"), text("shellnews.n9.5"))); fadeout_hud(0);''')
         match narrator.choose(back="Back", stop="Stop reading"):
             case "stop":
                 dws("return;")
