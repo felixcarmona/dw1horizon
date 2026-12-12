@@ -1,7 +1,7 @@
 # File City's Shell News board (script 208, the library the board's use tile jumps to): the two issues Horizon adds that
-# have a use (Kiwimon, the lone lookout) are printed there too. Each one the tamer has not read yet (the same conditions and flags as Shellmon's talk, arcs/news/shellmon.py) is
-# shown first, one after another, and sets its flag; then the original issues follow. Reading it here or from Shellmon is
-# the same: it is told once, and the lone lookout's news is what sends the tamer to Hawkmon (arcs/residents/hawkmon.py).
+# have a use (Kiwimon, the lone lookout) are printed there, and only there (Shellmon does not tell them). Each one the
+# tamer has not read yet is shown first, one after another, and sets its flag; then the original issues follow. The lone
+# lookout's news is what sends the tamer to Hawkmon (arcs/residents/hawkmon.py).
 from dw import *
 from dw.names import *
 from ...state import news_kiwimon, news_hawkmon

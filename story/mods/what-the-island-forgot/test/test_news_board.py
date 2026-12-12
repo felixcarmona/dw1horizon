@@ -1,4 +1,4 @@
-"""Horizon's Shell News reads on File City's board and from Shellmon's talk with the same flags: each issue is told once."""
+"""Horizon's Shell News reads only on File City's board: each issue is told once."""
 from types import SimpleNamespace
 import unittest
 
@@ -6,7 +6,6 @@ from test_factory import Dummy, handler
 from test_story import Counter
 
 BOARD = 'story/mods/what-the-island-forgot/arcs/news/board.py'
-TALK = 'story/mods/what-the-island-forgot/arcs/news/shellmon.py'
 FLAGS = ('shellmon_newspaper_started', 'root1', 'root2', 'root3', 'm3_archive', 'myotismon_freed',
          'news_r1', 'news_r2', 'news_r3', 'news_m3', 'news_kiwimon', 'news_hawkmon')
 
@@ -53,13 +52,6 @@ class NewsBoard(unittest.TestCase):
         env, said = self.scene(residents={'b', 'h', 'k'}, shellmon_newspaper_started=True, myotismon_freed=True)
         handler(BOARD, 'board_news', env)()
         self.assertEqual(said, [])
-
-    def test_talk_first_then_board_is_silent(self):
-        env, said = self.scene(residents={'b'}, shellmon_newspaper_started=True)
-        handler(TALK, 'hawkmon_ledge', env)()
-        self.assertEqual(len(said), 1)
-        handler(BOARD, 'board_news', env)()
-        self.assertEqual(len(said), 1)
 
 
 if __name__ == '__main__':

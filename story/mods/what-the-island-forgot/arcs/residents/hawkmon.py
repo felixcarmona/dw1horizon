@@ -1,7 +1,7 @@
 # The Great Canyon Entrance 36 (the bridge's heap cannot hold a fourth model with Birdramon's scene, and no spot on the
 # top area keeps a walkable path):
 # Hawkmon watches everything and joins if asked. No fight. Its home is Birdra Transport (city/birdra-transport.py).
-# It is only on the ledge once Birdramon has joined the city and Shellmon's news (arcs/news/shellmon.py) has told of it;
+# It is only on the ledge once Birdramon has joined the city and the news board (arcs/news/board.py) has told of it;
 # `when` only governs the wild spawn, so a Hawkmon already in the city (an older save) is not touched. Joining clears
 # the news flag, so `when` stays one `or` (a MAPHEAD IF cannot mix `and` and `or`).
 from dw import *
