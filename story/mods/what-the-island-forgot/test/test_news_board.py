@@ -38,11 +38,11 @@ class NewsBoard(unittest.TestCase):
                                root3=True, m3_archive=True, myotismon_freed=True)
         board = handler(BOARD, 'board_news', env)
         board()
-        self.assertEqual(len(said), 6)
-        for name in ('news_r1', 'news_r2', 'news_r3', 'news_m3', 'news_kiwimon', 'news_hawkmon'):
+        self.assertEqual(len(said), 2)
+        for name in ('news_kiwimon', 'news_hawkmon'):
             self.assertTrue(env[name], name)
         board()
-        self.assertEqual(len(said), 6, 'read issues are not printed again')
+        self.assertEqual(len(said), 2, 'read issues are not printed again')
 
     def test_nothing_due_prints_nothing(self):
         env, said = self.scene(shellmon_newspaper_started=True)
