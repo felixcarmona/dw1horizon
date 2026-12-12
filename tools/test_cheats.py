@@ -117,7 +117,7 @@ int32_t MOD_OPT_BUTTONS, MOD_OPT_EVO_GUIDE;
 int32_t MOD_OPT_NEW_CARDS=1, MOD_OPT_NEW_DIGIMON, MOD_LANG, MOD_OPT_SIGNS, MOD_OPT_STORY;
 int32_t MOD_OPT_STRENGTH=1, MOD_OPT_FULL_FINISHER;
 #define MOD_OPT_FULL_FINISHER_BIT 4
-int32_t MOD_OPT_DIFFICULTY, MOD_OPT_QUICK_BATTLE, MOD_OPT_CHEATS, MOD_OPT_SHORTCUTS, MOD_OPT_TOUCHED, MOD_OPT_WALK_ROOKIE, MOD_OPT_WILD_EVO=1, MOD_OPT_DAMAGE_COLORS=1;
+int32_t MOD_OPT_DIFFICULTY, MOD_OPT_QUICK_BATTLE, MOD_OPT_CHEATS, MOD_OPT_SHORTCUTS, MOD_OPT_TOUCHED, MOD_OPT_WALK_ROOKIE, MOD_OPT_WILD_EVO=1, MOD_OPT_DAMAGE_COLORS=1, MOD_OPT_WEATHER=1;
 int32_t MOD_SAVE_NUMBER, MOD_FPS_MODE_RUN = 2, MOD_OPT_FPS;
 #define MOD_FPS_AUTO 0
 void modSetFrameRate(int32_t mode) { MOD_OPT_FPS = mode; }
@@ -161,8 +161,8 @@ int main(void) {
     /* Old records default ON; both copies preserve independent Digimon/cards switches. */
     for(int len=0;len<=14;len++)for(int digi=0;digi<2;digi++) {
         memset(options,0,sizeof(options));options[6]=digi;
-        MOD_OPT_TOUCHED=0;MOD_OPT_NEW_CARDS=0;MOD_OPT_WILD_EVO=0;MOD_OPT_DAMAGE_COLORS=0;modApplyOptions(options,len);
-        assert(MOD_OPT_NEW_CARDS==1 && MOD_OPT_WILD_EVO==1 && MOD_OPT_DAMAGE_COLORS==1);
+        MOD_OPT_TOUCHED=0;MOD_OPT_NEW_CARDS=0;MOD_OPT_WILD_EVO=0;MOD_OPT_DAMAGE_COLORS=0;MOD_OPT_WEATHER=0;modApplyOptions(options,len);
+        assert(MOD_OPT_NEW_CARDS==1 && MOD_OPT_WILD_EVO==1 && MOD_OPT_DAMAGE_COLORS==1 && MOD_OPT_WEATHER==1);
     }
     /* WILD EVOLUTION: byte 6 bit 0x10, inverted (old saves ON); OFF survives both copies */
     for(int wild=0;wild<2;wild++) {
