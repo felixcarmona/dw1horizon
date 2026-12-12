@@ -1,57 +1,38 @@
-"""Horizon's Shell News reads only on File City's board: each issue is told once."""
+"""Reading File City's Shell News board sets the flags of Horizon's issues (the pages are in the base reading loop)."""
 from types import SimpleNamespace
 import unittest
 
-from test_factory import Dummy, handler
+from test_factory import handler
 from test_story import Counter
 
 BOARD = 'story/mods/what-the-island-forgot/arcs/news/board.py'
-FLAGS = ('shellmon_newspaper_started', 'root1', 'root2', 'root3', 'm3_archive', 'myotismon_freed',
-         'news_r1', 'news_r2', 'news_r3', 'news_m3', 'news_kiwimon', 'news_hawkmon')
+
+
+class Narrator:
+    def say(self, *pages): pass
+    def choose(self, **options): return 'stop'
 
 
 class NewsBoard(unittest.TestCase):
-    def scene(self, residents=(), **flags):
-        env = {name: Counter() for name in FLAGS}
+    def read(self, residents=(), **flags):
+        env = {n: Counter() for n in ('shellmon_newspaper_started', 'myotismon_freed', 'news_kiwimon', 'news_hawkmon')}
         for name, value in flags.items():
             env[name].set(value)
-        said = []
-
-        class Narrator:
-            def say(self, *pages): said.append(pages[0])
-
-        env.update(page=lambda *rows: ' '.join(rows), narrator=Narrator(), say=lambda *pages: said.append(pages[0]),
-                   recruited=set(residents).__contains__,
-                   Species=SimpleNamespace(Kiwimon='k', Birdramon='b', Hawkmon='h'))
-        return env, said
-
-    def test_hawkmon_news_is_on_the_board_and_sets_its_flag(self):
-        env, said = self.scene(residents={'b'}, shellmon_newspaper_started=True)
+        env.update(NINE='9', TEN='10', page=lambda *rows: ' '.join(rows), dws=lambda s: None, narrator=Narrator(), recruited=set(residents).__contains__, Species=SimpleNamespace(Kiwimon='k', Birdramon='b', Hawkmon='h'))
         handler(BOARD, 'board_news', env)()
-        self.assertEqual(len(said), 1)
-        self.assertIn('Lone Lookout', said[0])
-        self.assertTrue(env['news_hawkmon'])
+        return env
 
-    def test_every_issue_once_in_order(self):
-        env, said = self.scene(residents={'b'}, shellmon_newspaper_started=True, root1=True, root2=True,
-                               root3=True, m3_archive=True, myotismon_freed=True)
-        board = handler(BOARD, 'board_news', env)
-        board()
-        self.assertEqual(len(said), 2)
-        for name in ('news_kiwimon', 'news_hawkmon'):
-            self.assertTrue(env[name], name)
-        board()
-        self.assertEqual(len(said), 2, 'read issues are not printed again')
+    def test_lone_lookout_flag(self):
+        self.assertTrue(self.read(residents={'b'})['news_hawkmon'])
 
-    def test_nothing_due_prints_nothing(self):
-        env, said = self.scene(shellmon_newspaper_started=True)
-        handler(BOARD, 'board_news', env)()
-        self.assertEqual(said, [])
+    def test_kiwimon_flag_after_myotismon_is_freed(self):
+        self.assertTrue(self.read(myotismon_freed=True)['news_kiwimon'])
+        self.assertFalse(self.read()['news_kiwimon'])
 
-    def test_recruited_hawkmon_or_kiwimon_has_no_news(self):
-        env, said = self.scene(residents={'b', 'h', 'k'}, shellmon_newspaper_started=True, myotismon_freed=True)
-        handler(BOARD, 'board_news', env)()
-        self.assertEqual(said, [])
+    def test_no_flag_once_they_live_in_the_city(self):
+        env = self.read(residents={'b', 'h', 'k'}, myotismon_freed=True)
+        self.assertFalse(env['news_hawkmon'])
+        self.assertFalse(env['news_kiwimon'])
 
 
 if __name__ == '__main__':
