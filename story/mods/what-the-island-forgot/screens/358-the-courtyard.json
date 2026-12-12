@@ -5,6 +5,7 @@
   "tims4": 2,
   "sound_bank": 12,
   "day_night": true,
+  "climate": "temperate",
   "reads_digimon": true,
   "doors": 0,
   "toilet": 0,

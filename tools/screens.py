@@ -26,6 +26,8 @@ A screen file (tools/dev/playtest/screens/300-test-hollow.json is one; the keys 
   "caption": 0..69 an area name of the executable (MAP_NAME_PTR), or the screen's English name;
              text/<language>/names.json supplies its translation (up to 35 encoded bytes)
   "concave", "mist", "shop", "arena": true for what the original does by screen id (default false)
+  "climate": the weather an outdoor screen ("day_night": true) can get: temperate, jungle, mountain, desert, savanna,
+             cold, misty, wasteland (the original areas' are in overworld.c, MOD_AREA_CLIMATE); absent = never any
   "maphead": {"like": N, "script": S}: when the story gives the screen no MAPHEAD section, the section of
              screen N (its music, its spawns) with SET_SCRIPT S, <this screen>; without "like" the section
              is SET_SCRIPT S, <id>; SET_PSTAT p245, 0; END_SECTION
@@ -45,8 +47,9 @@ SCRIPT_MAX = RECORD_SIZE - SCRIPT_OFFSET
 CAPTION_MAX = 36
 OWN = -1
 FLAGS = {'concave': 0x1, 'mist': 0x2, 'shop': 0x4, 'arena': 0x8}
+CLIMATES = ('temperate', 'jungle', 'mountain', 'desert', 'savanna', 'cold', 'misty', 'wasteland')   # flags bits 4-7, from 1
 KEYS = {'id', 'file', 'fileBytes', 'tims8', 'tims4', 'sound_bank', 'day_night', 'reads_digimon', 'flag20', 'doors', 'toilet',
-        'caption', 'maphead'} | set(FLAGS)
+        'caption', 'maphead', 'climate'} | set(FLAGS)
 
 
 class ScreenError(Exception):
@@ -97,6 +100,10 @@ def head(x, script):
         c = OWN
     elif not 0 <= c < 70: raise ScreenError(f'{p}: "caption" is 0..69 (an area name of the executable) or a text')
     flags = sum(v for k, v in FLAGS.items() if x.get(k))
+    if x.get('climate') is not None:
+        if x['climate'] not in CLIMATES: raise ScreenError(f'{p}: "climate" is one of {", ".join(CLIMATES)}')
+        if not x.get('day_night'): raise ScreenError(f'{p}: "climate" needs "day_night": true (weather falls outdoors only)')
+        flags |= (CLIMATES.index(x['climate']) + 1) << 4
     entry = name.ljust(10, b'\0') + struct.pack('<bbBbbb', x.get('tims8', 0), x.get('tims4', 0), fl, dr, t, c)
     h = b'SCR1' + struct.pack('<hH', x['id'], len(script)) + entry + struct.pack('<I', flags) + toilet + door + bytes(2) + \
         caption.ljust(CAPTION_MAX, b'\0')
