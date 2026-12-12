@@ -13,8 +13,8 @@ def board_news():
     # Issues 9 and 10 are laid out like the board's own pages: "Shell News No. N", a title, then short rows.
     if myotismon_freed and not recruited(Species.Kiwimon) and not news_kiwimon:
         news_kiwimon.set()
-        narrator.say(page("Shell News No. 9", "Missing Digimon!", "Kiwimon was last seen heading", "into the Drill Tunnel looking for",
-                          "moldy meat. But he never got back.", "He must be starving!"))
+        narrator.say(page("Shell News No. 9", "Missing Digimon!", "Kiwimon was last seen heading", "into the Drill Tunnel looking for his",
+                          "favorite meal, moldy meat. But he", "never got back. He must be starving!"))
     if recruited(Species.Birdramon) and not recruited(Species.Hawkmon) and not news_hawkmon:
         news_hawkmon.set()
         narrator.say(page("Shell News No. 10", "A Lone Lookout!", "Since Birdramon moved to the", "city, a small bird sits on the",

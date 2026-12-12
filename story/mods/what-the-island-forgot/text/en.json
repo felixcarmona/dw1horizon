@@ -1,12 +1,12 @@
 {
  "_about": "the lines of what-the-island-forgot. Named lines (t(\"name\") in src/) are written here and are yours to edit. The others are the lines written in src/*.py, keyed by the hash of their words: `dws text sync` writes them from the sources, and the sources win (an edit here is overwritten). Translations go in <lang>.json by the same keys (docs/mods/translating.md).",
  "_where": {
+  "what-the-island-forgot.fed8682e": "board.py board_news: the narrator says",
+  "what-the-island-forgot.9ecc8c95": "board.py board_news: the narrator says",
+  "what-the-island-forgot.6a8225f5": "board.py board_news: the narrator says",
   "what-the-island-forgot.17fa2593": "board.py board_news: the narrator says",
   "what-the-island-forgot.69346881": "board.py board_news: the narrator says",
   "what-the-island-forgot.2a8fe06c": "board.py board_news: the narrator says",
-  "what-the-island-forgot.6eb05318": "board.py board_news: the narrator says",
-  "what-the-island-forgot.0f0be839": "board.py board_news: the narrator says",
-  "what-the-island-forgot.e763ecd2": "board.py board_news: the narrator says",
   "what-the-island-forgot.6458bc48": "board.py board_news: the narrator says",
   "what-the-island-forgot.72cc1b8a": "board.py board_news: the narrator says",
   "what-the-island-forgot.69f98744": "board.py board_news: the narrator says",
@@ -1765,9 +1765,6 @@
  "what-the-island-forgot.17fa2593": "Shell News No. 9",
  "what-the-island-forgot.69346881": "Missing Digimon!",
  "what-the-island-forgot.2a8fe06c": "Kiwimon was last seen heading",
- "what-the-island-forgot.6eb05318": "into the Drill Tunnel looking for",
- "what-the-island-forgot.0f0be839": "moldy meat. But he never got back.",
- "what-the-island-forgot.e763ecd2": "He must be starving!",
  "what-the-island-forgot.6458bc48": "Shell News No. 10",
  "what-the-island-forgot.72cc1b8a": "A Lone Lookout!",
  "what-the-island-forgot.69f98744": "Since Birdramon moved to the",
@@ -1775,5 +1772,8 @@
  "what-the-island-forgot.0e34eecd": "ledge at the Great Canyon",
  "what-the-island-forgot.ab04589e": "entrance, watching everything.",
  "what-the-island-forgot.a3557309": "Nobody has asked it what it",
- "what-the-island-forgot.f6154318": "sees yet. We need to know!"
+ "what-the-island-forgot.f6154318": "sees yet. We need to know!",
+ "what-the-island-forgot.fed8682e": "into the Drill Tunnel looking for his",
+ "what-the-island-forgot.9ecc8c95": "favorite meal, moldy meat. But he",
+ "what-the-island-forgot.6a8225f5": "never got back. He must be starving!"
 }
