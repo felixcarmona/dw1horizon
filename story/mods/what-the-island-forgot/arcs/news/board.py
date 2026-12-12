@@ -35,13 +35,14 @@ def board_news():
         narrator.say(t("shellnews.n10.5"))
         narrator.say(t("shellnews.n10.6"))
         narrator.say(t("shellnews.n10.7"))
+        narrator.say(t("shellnews.n10.8"))
     # pg_<issue>: each page, then its menu; 10 = pg_n10, 9 = pg_n9, 8..1 = pg_u0..pg_u7 (the base's keys)
     dws(r'''
 entity_set_rotation(tamer, 3152);
 wait(5);
 if (is_recruited(species(21))) { goto pg_n10; } if (myotismon_freed) { goto pg_n9; } if (mystery_circles_grown_seen && engine.prosperity >= 45) { goto pg_u0; } if (is_recruited(species("SkullGreymon"))) { goto pg_u1; } if (engine.prosperity >= 35 && myotismon_freed) { goto pg_u2; } if (engine.prosperity >= 25) { goto pg_u3; } if (engine.prosperity >= 20) { goto pg_u4; } if (engine.prosperity >= 15) { goto pg_u5; } if (mystery_circles_first_seen) { goto pg_u6; } goto pg_u7;
 pg_n10:
-set_textbox_size(entity(0), 21, 10); show_textbox(page(text("what-the-island-forgot:shellnews.n10.0"), text("what-the-island-forgot:shellnews.n10.1"), text("what-the-island-forgot:shellnews.n10.2"), text("what-the-island-forgot:shellnews.n10.3"), text("what-the-island-forgot:shellnews.n10.4"), text("what-the-island-forgot:shellnews.n10.5"), text("what-the-island-forgot:shellnews.n10.6"), text("what-the-island-forgot:shellnews.n10.7"))); fadeout_hud(0); 
+set_textbox_size(entity(0), 21, 11); show_textbox(page(text("what-the-island-forgot:shellnews.n10.0"), text("what-the-island-forgot:shellnews.n10.1"), text("what-the-island-forgot:shellnews.n10.2"), text("what-the-island-forgot:shellnews.n10.3"), text("what-the-island-forgot:shellnews.n10.4"), text("what-the-island-forgot:shellnews.n10.5"), text("what-the-island-forgot:shellnews.n10.6"), text("what-the-island-forgot:shellnews.n10.7"), text("what-the-island-forgot:shellnews.n10.8"))); fadeout_hud(0); 
 goto nn_n10;
 hn_n10:
 if (myotismon_freed) { goto bns_n10; } if (mystery_circles_grown_seen && engine.prosperity >= 45) { goto bns_n10; } if (is_recruited(species("SkullGreymon"))) { goto bns_n10; } if (engine.prosperity >= 35 && myotismon_freed) { goto bns_n10; } if (engine.prosperity >= 25) { goto bns_n10; } if (engine.prosperity >= 20) { goto bns_n10; } if (engine.prosperity >= 15) { goto bns_n10; } if (mystery_circles_first_seen) { goto bns_n10; } goto bns_n10; goto ns_n10;
