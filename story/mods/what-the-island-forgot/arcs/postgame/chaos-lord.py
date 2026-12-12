@@ -16,9 +16,9 @@ from ...state import CHAOS_DOOR_OPEN, NEO_THANKS
 # Chaosdramon comes out of slot 0, Machinedramon's, where the summit's summoning effect plays: the executable gives
 # that slot the species and the stats of the NPC below when the script spawns it there. NeoCrimson comes out of it too.
 chaos = infinity.npc(Species.Chaosdramon, at=(-5, -200), when=trigger(50) and recruited(Species.Digitamamon), autotalk=False, still=True, range=0,
-                     hp=8500, mp=9999, offense=1200, defense=1100, speed=1100, brain=1150, bits=0)
+                     hp=12000, mp=12000, offense=1200, defense=1200, speed=1200, brain=1200, bits=0)
 neo = infinity.npc(Species.NeoCrimson, at=(-5, 200), when=trigger(50) and recruited(Species.Digitamamon), autotalk=False, still=True, range=0,
-                   hp=9500, mp=9999, offense=1250, defense=1150, speed=1150, brain=1200, bits=0)
+                   hp=13000, mp=13000, offense=1300, defense=1200, speed=1200, brain=1200, bits=0)
 
 
 @infinity.on_enter(when=trigger(50) and recruited(Species.Digitamamon))
@@ -140,8 +140,9 @@ def the_chaos_lord():
                 sound(8, 1)
                 wait(1500)
                 tamer.say("He turned into... a Digimon?!")
-                slot0.say("Not a Digimon. Not a human. Something greater!")
-                slot0.say("With the power of Chaos I will destroy the Net world once and for all!")
+                # his name in red ({color 3}, the original's "Warning" header), not the yellow the engine gives a speaker
+                narrator.say(page("{color 3}NeoCrimson {color 1}", "Not a Digimon. Not a human. Something greater!"))
+                narrator.say(page("{color 3}NeoCrimson {color 1}", "With the power of Chaos I will destroy the Net world once and for all!"))
                 tamer.say("One more time, {partner}! For everyone in the city!")
                 if fight(slot0, escape=False) == "won":
                     slot0.play(43, wait=True)

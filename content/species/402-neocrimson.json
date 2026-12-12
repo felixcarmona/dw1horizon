@@ -9,7 +9,6 @@
   "techniques": ["Inifinity Burn", "Prominence Beam", "Meltdown", "Magma Bomb", "Red Inferno", "Fire Tower",
                  "Heat Laser", "Spit Fire", "Megaton Punch", "War Cry", "Buster Dive", "Counter",
                  "Dynamite Kick (44)", "Tremar", "Crimson Flare"],
-  "drop": {"item": "sm.recovery", "percent": 10},
   "effects_like": 8,
   "own_effect": {"technique": "Crimson Flare", "chunk": 161},
   "model": {
