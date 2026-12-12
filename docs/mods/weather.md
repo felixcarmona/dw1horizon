@@ -14,12 +14,12 @@ sandstorm. It is drawn over the map and, for now, changes nothing else.
 
 | Climate | Areas | Chances per draw (of 16) |
 |---|---|---|
-| temperate | Native Forest, Coela Point, Dragon Eye Lake, Drill Tunnel Entrance, Digimon Bridge, Kunemon's Bed, Amida Forest, Green Gym, Volume Villa, Toy Town, File City | rain 2, storm 1, mist 1 |
-| jungle | Tropical Jungle, Mangrove Region, Geko Swamp, Beetle Land | rain 3, storm 2, mist 1 |
-| mountain | Mt. Panorama (all four areas), Overdell | rain 1, storm 2, mist 2 |
-| desert | Great Canyon (all areas), Fortress Entrance, Ancient Dino Region, Ancient Speedy Region | sandstorm 4 |
+| temperate | Native Forest, Coela Point, Dragon Eye Lake, Drill Tunnel Entrance, Digimon Bridge, Kunemon's Bed, Amida Forest, Green Gym, Volume Villa, Toy Town, File City, Ancient Glacial Region | rain 2, storm 1, mist 1 |
+| jungle | Tropical Jungle, Mangrove Region, Geko Swamp, Beetle Land, Ancient Dino Region | rain 3, storm 2, mist 1 |
+| mountain | Mt. Panorama (all four areas), Overdell, Ancient Speedy Region | rain 1, storm 2, mist 2 |
+| desert | Great Canyon (all areas), Fortress Entrance | sandstorm 4 |
 | savanna | Gear Savanna | sandstorm 2, rain 1, storm 1 |
-| cold | Freezeland, Ancient Glacial Region | blizzard 5 |
+| cold | Freezeland | blizzard 5 |
 | misty | Misty Trees (its own mist is always there) | rain 3, storm 1 |
 | wasteland | Trash Mountain | mist 2, rain 1 |
 

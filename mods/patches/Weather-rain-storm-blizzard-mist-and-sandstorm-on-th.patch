@@ -1,4 +1,4 @@
-From 918aafdc5d4bf48e9916326d2ead24a1e801e4ed Mon Sep 17 00:00:00 2001
+From 5ff25aaf48531de272d8fe70944d44de4ce9c076 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Fri, 11 Dec 2026 17:24:33 +0000
 Subject: [PATCH] Weather: rain, storm, blizzard, mist and sandstorm on the
@@ -31,7 +31,7 @@ index c602b1a3..b7617fd9 100644
  void tickMapOverlays(LocalMapObjectInstance *instances, int16_t screenX, int16_t screenY);
  
 diff --git a/src/main/overworld.c b/src/main/overworld.c
-index a86aa3ba..aa7628cc 100644
+index a86aa3ba..c88a144d 100644
 --- a/src/main/overworld.c
 +++ b/src/main/overworld.c
 @@ -455,6 +455,9 @@ typedef struct {
@@ -79,7 +79,7 @@ index a86aa3ba..aa7628cc 100644
 + * 4 desert, 5 savanna, 6 cold, 7 misty woods, 8 wasteland */
 +static const uint8_t MOD_AREA_CLIMATE[35] = {
 +	0x11, 0x11, 0x21, 0x32, 0x30, 0x33, 0x00, 0x00, 0x00, 0x03, /* 0-19 */
-+	0x44, 0x44, 0x04, 0x00, 0x00, 0x45, 0x46, 0x06, 0x01, 0x47, /* 20-39 */
++	0x44, 0x44, 0x04, 0x00, 0x00, 0x25, 0x31, 0x06, 0x01, 0x47, /* 20-39 */
 +	0x26, 0x11, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x08, 0x02, /* 40-59 */
 +	0x00, 0x00, 0x00, 0x00, 0x11,                               /* 60-69 */
 +};
