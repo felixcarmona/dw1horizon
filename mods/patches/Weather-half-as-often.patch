@@ -1,0 +1,35 @@
+From 7ef8051d5a042a17fe9da0cbec31f13a1a47ef54 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 12 Dec 2026 09:40:42 +0000
+Subject: [PATCH] Weather: half as often
+
+Each climate's eight weather chances are now of thirty-two draws instead of sixteen, so a climate has clear skies in 81 to 91 % of its four-hour blocks.
+---
+ src/main/overworld.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/main/overworld.c b/src/main/overworld.c
+index a9461164..fb080fa9 100644
+--- a/src/main/overworld.c
++++ b/src/main/overworld.c
+@@ -604,7 +604,7 @@ static const uint8_t MOD_AREA_CLIMATE[35] = {
+ 	0x00, 0x00, 0x00, 0x00, 0x11,                               /* 60-69 */
+ };
+ 
+-/* what each climate draws: of sixteen equal chances, the weather of the first eight (a nibble each); the rest are clear */
++/* what each climate draws: of thirty-two equal chances, the weather of the first eight (a nibble each); the rest are clear */
+ static const uint32_t MOD_CLIMATE_DRAWS[8] = {
+ 	0x00002411, /* temperate: rain 2, mist, storm */
+ 	0x00422111, /* jungle: rain 3, storm 2, mist */
+@@ -658,7 +658,7 @@ int32_t modWeatherOf(void)
+ 		return 0;
+ 	}
+ 	draw = (((YEAR * 30 + DAY) * 6 + HOUR / 4) * 16 + climate) * 0x9E3779B1u;
+-	draw = ((draw ^ (draw >> 15)) * 0x85EBCA6Bu) >> 28;
++	draw = ((draw ^ (draw >> 15)) * 0x85EBCA6Bu) >> 27;
+ 	if (draw >= 8) {
+ 		return 0;
+ 	}
+-- 
+2.55.0
+

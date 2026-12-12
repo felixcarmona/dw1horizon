@@ -1,0 +1,157 @@
+From 57c8b4a7d314238501329d0e9ef0b458e2cc1e8d Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 12 Dec 2026 09:39:51 +0000
+Subject: [PATCH] OPTIONS: WEATHER switches the outdoor screens' weather
+
+A new row under DAMAGE COLORS, ON by default. OFF, modWeatherOf answers clear, so the weather on screen fades out and none comes. Saved inverted in option byte 6 bit 0x04, so older saves read ON. The box starts 8 pixels higher for its 17 rows.
+---
+ include/dw/mod_options.h |  1 +
+ src/main/main_menu.c     | 27 ++++++++++++++++++---------
+ src/main/mod_options.c   |  1 +
+ src/main/overworld.c     |  2 +-
+ text/main/main_menu.yaml |  3 +++
+ 5 files changed, 24 insertions(+), 10 deletions(-)
+
+diff --git a/include/dw/mod_options.h b/include/dw/mod_options.h
+index 508bde6c..d368ca2c 100644
+--- a/include/dw/mod_options.h
++++ b/include/dw/mod_options.h
+@@ -94,6 +94,7 @@ extern int32_t MOD_OPT_QUICK_BATTLE; /* QUICK BATTLE START: a field battle start
+ extern int32_t MOD_OPT_WALK_ROOKIE; /* WALK AS ROOKIE: option byte 6 bit 0x20, 1 = on (default 0) */
+ extern int32_t MOD_OPT_STRENGTH; /* DANGER ALERT: marks over wild Digimon in the field (clock.c), 1 = shown; saved inverted in option byte 6 bit 0x40 */
+ extern int32_t MOD_OPT_WILD_EVO; /* WILD EVOLVE: wild Digimon can evolve mid-battle (battle_main.c), 1 = on; saved inverted in option byte 6 bit 0x10 */
++extern int32_t MOD_OPT_WEATHER; /* WEATHER: the outdoor screens' weather (overworld.c), 1 = on; saved inverted in option byte 6 bit 0x04 */
+ extern int32_t MOD_OPT_DAMAGE_COLORS; /* DAMAGE COLORS: damage numbers blue/red by type advantage (entity_text.c), 1 = on; saved inverted in option byte 6 bit 0x08 */
+ /* the damage `dmg` that `attacker` deals `defender` with the difficulty (`partner`: the partner's entity) */
+ #define MOD_DIFF_DAMAGE(attacker, defender, partner, dmg)                                                              \
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index 306d90dc..547ef326 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -290,14 +290,15 @@ static int32_t MOD_CARDS_READ; /* MOD (options): the card slots whose saves modC
+ #define MOD_OPT_ROW_WALK	8 /* MOD (walk form): WALK AS ROOKIE, under DANGER ALERT */
+ #define MOD_OPT_ROW_WILD	9 /* MOD (wild evolution): WILD EVOLVE, under WALK AS ROOKIE */
+ #define MOD_OPT_ROW_COLORS	10 /* MOD (type advantage): DAMAGE COLORS, under WILD EVOLUTION */
+-#define MOD_OPT_ROW_FPS 11
++#define MOD_OPT_ROW_WEATHER	11 /* MOD (weather): WEATHER, under DAMAGE COLORS */
++#define MOD_OPT_ROW_FPS 12
+ #if FONT_SWITCH
+-#define MOD_OPT_ROWS	16 /* MOD (options): and FONT, in a build with both fonts */
+-#define MOD_OPT_ROW_FONT	12
+-#define MOD_OPT_ROW_LANG	13
++#define MOD_OPT_ROWS	17 /* MOD (options): and FONT, in a build with both fonts */
++#define MOD_OPT_ROW_FONT	13
++#define MOD_OPT_ROW_LANG	14
+ #else
+-#define MOD_OPT_ROWS	15
+-#define MOD_OPT_ROW_LANG	12
++#define MOD_OPT_ROWS	16
++#define MOD_OPT_ROW_LANG	13
+ #endif
+ #define MOD_OPT_ROW_SIGNS	(MOD_OPT_ROW_LANG + 1) /* MOD (language): LANGUAGE and MAP SIGNS, the last two rows */
+ static void renderOptionsMenu(void);
+@@ -1056,7 +1057,7 @@ MenuHighlight MENU_HIGHLIGHTS[23] = { /* MOD: every frame of rows 12 apart 12 hi
+ 		{ MOD_OPT_ROWS, 0x00, 0x00, 0x00, 0x00 },
+ 		0x000c,
+ 		0x0035,
+-		0x001d, /* MOD_OPT_TOP + 5: the box starts higher for its 16 rows */
++		0x0015, /* MOD_OPT_TOP + 5: the box starts higher for its 17 rows */
+ 		0x00d6,
+ 		0x000a, /* the frame 12 high, in the gaps of rows 12 apart (0x0c put its bottom on the next row's letters) */
+ 	},
+@@ -4870,7 +4871,8 @@ static void modOptionBytes(uint8_t *d)
+ 	d[6] = MOD_OPT_NEW_DIGIMON | (MOD_OPT_NEW_CARDS ? 0 : 0x80) | (MOD_OPT_STRENGTH ? 0 : 0x40) |
+ 	       (MOD_OPT_WALK_ROOKIE ? 0x20 : 0) | /* WALK AS ROOKIE: not inverted, old saves read OFF */
+ 	       (MOD_OPT_WILD_EVO ? 0 : 0x10) | /* WILD EVOLVE: inverted, old saves read ON */
+-	       (MOD_OPT_DAMAGE_COLORS ? 0 : 0x08); /* DAMAGE COLORS: inverted, old saves read ON */
++	       (MOD_OPT_DAMAGE_COLORS ? 0 : 0x08) | /* DAMAGE COLORS: inverted, old saves read ON */
++	       (MOD_OPT_WEATHER ? 0 : 0x04); /* WEATHER: inverted, old saves read ON */
+ 	d[7] = MOD_LANG; /* MOD (language) */
+ 	d[8] = MOD_OPT_SIGNS;
+ 	d[9] = MOD_OPT_STORY; /* MOD (story) */
+@@ -4910,6 +4912,7 @@ static void modApplyOptions(const uint8_t *d, int32_t len)
+ 	MOD_OPT_WALK_ROOKIE = len >= 7 && (d[6] & 0x20) != 0; /* MOD (walk form): old saves OFF */
+ 	MOD_OPT_WILD_EVO = len < 7 || !(d[6] & 0x10); /* MOD (wild evolution): old saves ON */
+ 	MOD_OPT_DAMAGE_COLORS = len < 7 || !(d[6] & 0x08); /* MOD (type advantage): old saves ON */
++	MOD_OPT_WEATHER = len < 7 || !(d[6] & 0x04); /* MOD (weather): old saves ON */
+ 	if (len >= 7) {
+ 		MOD_OPT_NEW_DIGIMON = (d[6] & 1) != 0;
+ 		modApplySpeciesLevels(); /* MOD (canon levels) */
+@@ -6275,7 +6278,7 @@ void renderInitialMenu(void)
+  */
+ #define MOD_OPT_VALUES	MOD_LANGS	/* the most values a row has */
+ #define MOD_OPT_VALUE_Y	(MOD_OPT_ROWS * 0xC)	/* the values' rows in the text area: under the labels, packed by width */
+-#define MOD_OPT_TOP	0x18	/* the box's top on the screen: 16 rows end at 0xE2 */
++#define MOD_OPT_TOP	0x10	/* the box's top on the screen: 17 rows end at 0xE6 */
+ #define MOD_OPT_GAP	8	/* pixels between the labels' column and the values', and between two values */
+ #define MOD_OPT_MARGIN	8	/* the box's frame to its text */
+ 
+@@ -6291,6 +6294,7 @@ static char *MOD_OPT_TEXT[MOD_OPT_ROWS][4] = {
+ 	{ MOD_OPT_STR_WALK, MOD_OPT_STR_OFF, MOD_OPT_STR_ON }, /* MOD (walk form) */
+ 	{ MOD_OPT_STR_WILD, MOD_OPT_STR_OFF, MOD_OPT_STR_ON }, /* MOD (wild evolution) */
+ 	{ MOD_OPT_STR_COLORS, MOD_OPT_STR_OFF, MOD_OPT_STR_ON }, /* MOD (type advantage) */
++	{ MOD_OPT_STR_WEATHER, MOD_OPT_STR_OFF, MOD_OPT_STR_ON }, /* MOD (weather) */
+     { MOD_OPT_STR_FPS, MOD_OPT_STR_AUTO, MOD_OPT_STR_60, MOD_OPT_STR_20 },
+ #if FONT_SWITCH
+ 	{ MOD_OPT_STR_FONT, MOD_OPT_STR_NEW, MOD_OPT_STR_CLASSIC },
+@@ -6391,6 +6395,8 @@ static int32_t modOptionValue(int32_t row)
+ 		return MOD_OPT_WILD_EVO != 0;
+ 	case MOD_OPT_ROW_COLORS: /* MOD (type advantage) */
+ 		return MOD_OPT_DAMAGE_COLORS != 0;
++	case MOD_OPT_ROW_WEATHER: /* MOD (weather) */
++		return MOD_OPT_WEATHER != 0;
+ #if FONT_SWITCH
+ 	case MOD_OPT_ROW_FONT: /* NEW, CLASSIC */
+ 		return MOD_FONT == MOD_FONT_CLASSIC ? 1 : 0;
+@@ -6457,6 +6463,9 @@ static void __attribute__((noinline)) modSetOption(int32_t row, int32_t value)
+ 	case MOD_OPT_ROW_COLORS: /* MOD (type advantage) */
+ 		MOD_OPT_DAMAGE_COLORS = value;
+ 		break;
++	case MOD_OPT_ROW_WEATHER: /* MOD (weather) */
++		MOD_OPT_WEATHER = value;
++		break;
+ #if FONT_SWITCH
+ 	case MOD_OPT_ROW_FONT:
+ 		modSetFont(value == 1 ? MOD_FONT_CLASSIC : MOD_FONT_NEW);
+diff --git a/src/main/mod_options.c b/src/main/mod_options.c
+index a0b77a17..95ec9469 100644
+--- a/src/main/mod_options.c
++++ b/src/main/mod_options.c
+@@ -80,6 +80,7 @@ int32_t MOD_OPT_QUICK_BATTLE = 1;
+ int32_t MOD_OPT_WALK_ROOKIE = 0; /* WALK AS ROOKIE: the field shows the partner's Rookie, a fight its real form; OFF by default */
+ int32_t MOD_OPT_STRENGTH = 1; /* DANGER ALERT: a mark above each wild Digimon in the field (mod_strength.c), ON */
+ int32_t MOD_OPT_WILD_EVO = 1; /* WILD EVOLVE: wild Digimon can evolve mid-battle (battle_main.c weInit), ON */
++int32_t MOD_OPT_WEATHER = 1; /* WEATHER: rain, storm, blizzard, mist and sandstorm on the outdoor screens (overworld.c modWeatherOf), ON */
+ int32_t MOD_OPT_DAMAGE_COLORS = 1; /* DAMAGE COLORS: type advantage colours the damage number (entity_text.c), ON */
+ int32_t MOD_STORY_ARRIVE = 0;
+ 
+diff --git a/src/main/overworld.c b/src/main/overworld.c
+index eab83cca..a9461164 100644
+--- a/src/main/overworld.c
++++ b/src/main/overworld.c
+@@ -645,7 +645,7 @@ int32_t modWeatherOf(void)
+ 	uint32_t climate;
+ 	uint32_t draw;
+ 
+-	if (entry->flags & 0x40) { /* no day and night: indoors */
++	if (!MOD_OPT_WEATHER || (entry->flags & 0x40)) { /* switched off in OPTIONS; no day and night: indoors */
+ 		return 0;
+ 	}
+ 	if (isNewScreen(CURRENT_SCREEN)) {
+diff --git a/text/main/main_menu.yaml b/text/main/main_menu.yaml
+index d6533f25..4acdadc7 100644
+--- a/text/main/main_menu.yaml
++++ b/text/main/main_menu.yaml
+@@ -413,6 +413,9 @@ MOD_OPTIONS:
+     MOD_OPT_STR_COLORS:
+       ja: "DAMAGE COLORS"
+       en_us: "DAMAGE COLORS"
++    MOD_OPT_STR_WEATHER:
++      ja: "WEATHER"
++      en_us: "WEATHER"
+     MOD_OPT_STR_FONT:
+       ja: "FONT"
+       en_us: "FONT"
+-- 
+2.55.0
+

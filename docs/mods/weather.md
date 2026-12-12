@@ -3,6 +3,8 @@
 Outdoor screens can have light rain, a storm (rain, a darker picture and lightning), a blizzard, mist or a
 sandstorm. It is drawn over the map and, for now, changes nothing else.
 
+OPTIONS has a **WEATHER** switch (ON by default); OFF, no screen has weather ([options](options.md)).
+
 ## When and where
 
 - Every four game hours (0, 4, 8, 12, 16 and 20 h) each climate draws its weather again. The draw is a function of the
@@ -12,7 +14,7 @@ sandstorm. It is drawn over the map and, for now, changes nothing else.
 - When the block changes while the player stands on a screen, the weather fades in or out over a few seconds. On
   arriving at a screen it is already there.
 
-| Climate | Areas | Chances per draw (of 16) |
+| Climate | Areas | Chances per draw (of 32) |
 |---|---|---|
 | temperate | Native Forest, Coela Point, Dragon Eye Lake, Drill Tunnel Entrance, Digimon Bridge, Kunemon's Bed, Amida Forest, Green Gym, Volume Villa, Toy Town, File City, Ancient Glacial Region | rain 2, storm 1, mist 1 |
 | jungle | Tropical Jungle, Mangrove Region, Geko Swamp, Beetle Land, Ancient Dino Region | rain 3, storm 2, mist 1 |

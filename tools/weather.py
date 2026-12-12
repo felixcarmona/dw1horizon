@@ -33,7 +33,7 @@ def weather(climate, year, day, hour):
     """The weather id (index of WEATHERS) a climate (1-8) has at that date and hour."""
     if not 1 <= climate <= len(CLIMATES): return 0
     h = ((((year * DAYS_PER_YEAR + day) * 6 + hour // BLOCK_HOURS) * 16 + climate) * 0x9E3779B1) & 0xFFFFFFFF
-    h = (((h ^ (h >> 15)) * 0x85EBCA6B) & 0xFFFFFFFF) >> 28
+    h = (((h ^ (h >> 15)) * 0x85EBCA6B)  & 0xFFFFFFFF) >> 27
     return (DRAWS[climate - 1] >> (h * 4)) & 15 if h < 8 else 0
 
 
@@ -76,7 +76,7 @@ def main():
     if a.cmd == 'odds':
         for k, name in enumerate(CLIMATES, 1):
             n = [sum(1 for j in range(8) if (DRAWS[k - 1] >> (4 * j)) & 15 == w) for w in range(len(WEATHERS))]
-            print(f'{name:10} ' + ', '.join(f'{WEATHERS[w]} {n[w]}/16' for w in range(1, len(WEATHERS)) if n[w]))
+            print(f'{name:10} ' + ', '.join(f'{WEATHERS[w]} {n[w]}/32' for w in range(1, len(WEATHERS)) if n[w]))
         return 0
     c = climate_id(a.climate)
     if a.cmd == 'forecast':

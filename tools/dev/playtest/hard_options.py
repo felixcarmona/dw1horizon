@@ -19,7 +19,7 @@ from tools.dev.saves.releases import Emu, read_card, card_ok
 from tools.dev.playtest.birdramon_recruitment import field_card
 from tools.dev import memory_card as mcd
 from tools.langpatch import elf_symbols
-ROW_COLORS,ROW_FONT,ROW_LANG=10,12,13   # the OPTIONS rows (MOD_OPT_ROW_COLORS, MOD_OPT_ROW_FONT, MOD_OPT_ROW_LANG in main_menu.c)
+ROW_COLORS,ROW_FONT,ROW_LANG=10,13,14   # the OPTIONS rows (MOD_OPT_ROW_COLORS, MOD_OPT_ROW_FONT, MOD_OPT_ROW_LANG in main_menu.c)
 CODES=('en','es','pt-br','fr','de','it','ja','ca')
 WITH_CHINESE=CODES+('zh-hans','id','zh-hant')   # the picker's order (MOD_LANG): Indonesian sits between the two Chinese
 
