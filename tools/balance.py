@@ -178,7 +178,7 @@ TABLES = [
     ('evolutionRules', 'SLUS_010.32', 'MOD_EVO_RULES', 300),
     ('evolutionItemRules', 'SLUS_010.32', 'MOD_EVO_ITEMS', 24),
     ('medals', 'SLUS_010.32', 'MOD_MEDALS', 256),
-    ('tamerLevel', 'SLUS_010.32', 'MOD_TAMER_LEVEL', 26),
+    ('tamerLevel', 'SLUS_010.32', 'MOD_TAMER_LEVEL', 66),
     ('clock', 'SLUS_010.32', 'MOD_CLOCK', 2),
     ('evolutionFormula', 'SLUS_010.32', 'MOD_EVO_FORMULA', 62),
     ('newGame', 'SLUS_010.32', 'MOD_NEWGAME', 80),
@@ -438,7 +438,11 @@ NAMED_RULES = {
                'poop.eat.species[0]', 'poop.eat.species[1]'],
     'tamerLevel': ['yearHappy.chance', 'yearHappy.happiness', 'yearUnhappy.chance', 'yearUnhappy.happinessBelow', 'eatsPoop.chance',
                    'sleepsLate.chance', 'chip.chance', 'evolvesToChampion.chance', 'evolvesToUltimate.chance',
-                   'evolvesToMega.chance', 'rebirth.percentPerLevel', 'lostLife.forgetBase', 'lostLife.forgetPerLevel'],
+                   'evolvesToMega.chance', 'rebirth.percentPerLevel', 'lostLife.forgetBase', 'lostLife.forgetPerLevel']
+                  + [f'perks.{perk}.{field}[{step}]'      # four slots a perk: the level and the value of its two steps
+                     for perk, value in (('recovery', 'percentPerHour'), ('fishingLine', 'tension'), ('battleBits', 'percent'),
+                                         ('learnChance', 'points'), ('birthLifetime', 'hours'))
+                     for step in (0, 1) for field in ('level', value)],
     'tournamentRules': ['registration.remindFromMinute', 'registration.eveningFromMinute', 'registration.missedFromMinute', 'registration.remindSection', 'registration.missedSection', 'beetleCup.cup', 'beetleCup.day', 'beetleCup.otherDay', 'pool.levelLow', 'pool.levelHigh', 'pool.extraMin', 'pool.extraDivisor', 'win.result', 'win.specialCup', 'win.specialCupResult'],
     'dailyRules': ['cardShop.cards', 'cardShop.pool', 'cardShop.excluded', 'counters.firstPstat', 'counters.count',
                    'clearEachDay.pstat', 'clearEachDay.mask'],
@@ -497,6 +501,10 @@ NAMED_LIMITS.update({('wildEvolution', p): (0, 100) for p in ('roll.chance', 'ro
 NAMED_LIMITS.update({('wildEvolution', 'roll.farStages'): (1, 5), ('wildEvolution', 'eligible.strengthPercent'): (0, 1000),
                      ('wildEvolution', 'hpPercent'): (1, 100), ('wildEvolution', 'bitsPercent'): (0, 1000)})
 NAMED_LIMITS.update({('wildEvolution', 'statPercent.' + k): (100, 400) for k in ('champion', 'ultimate', 'mega')})
+NAMED_LIMITS.update({('tamerLevel', f'perks.{perk}.level[{step}]'): (1, 10)       # a perk's step starts at a level a tamer can gain
+                     for perk in ('recovery', 'fishingLine', 'battleBits', 'learnChance', 'birthLifetime') for step in (0, 1)})
+NAMED_LIMITS.update({('tamerLevel', f'perks.recovery.percentPerHour[{step}]'): (0, 100) for step in (0, 1)})
+NAMED_LIMITS.update({('tamerLevel', f'perks.learnChance.points[{step}]'): (0, 100) for step in (0, 1)})
 _DURATION = re.compile(r'(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?')
 
 

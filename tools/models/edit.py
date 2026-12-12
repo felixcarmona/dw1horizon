@@ -226,6 +226,9 @@ def donor_models(a, species):
     (native-bindings.json `donor_species`): the overlay reads that model from the imported base models too; for a
     model bound offline (bound-battle.json), {'ID.battle': its battle source}."""
     recipe = json.loads((IMPORTED_MODELS_SCRIPT.parent / 'native-bindings.json').read_text()).get(str(species), {})
+    dress = import_records()[str(species)].get('dress')
+    if dress:       # the body it wears: that species' current model and texture
+        return {'dress': build(a, rows(load(MODELS), [str(dress['species'])])[0])[:2]}
     if json.loads((IMPORTED_MODELS_SCRIPT.parent / 'bound-battle.json').read_text()).get(str(species)):
         # a model bound offline: its overlay plays the battle source the imports step writes next to it
         with importing(a.games_dir):
@@ -246,12 +249,16 @@ def provider_output(species, model, tim, donors=None):
     graft = import_records()[str(species)].get('graft')
     if graft:       # a model made from the delta replay and a disc model (saberleomon_graft.py)
         model, tim = importlib.import_module(graft).graft(ROOT / 'extracted', model, tim)
+    donors = dict(donors or {})
+    dress = import_records()[str(species)].get('dress')
+    if dress:       # another species' body in this one's colours (superstarmon_wear.py)
+        model, tim = importlib.import_module(dress['module']).dress(*donors.pop('dress'), model, tim)
     with tempfile.TemporaryDirectory(prefix='imported_model_edit-') as tmp:
         base = Path(tmp) / 'imported-models'
         base.mkdir()
         (base / f'{species}.MMD').write_bytes(model)
         (base / f'{species}.TIM').write_bytes(tim)
-        for donor, data in (donors or {}).items():
+        for donor, data in donors.items():
             (base / f'{donor}.MMD').write_bytes(data)
         spec = importlib.util.spec_from_file_location('imported_species_edit', IMPORTED_MODELS_SCRIPT)
         imported_models = importlib.util.module_from_spec(spec)

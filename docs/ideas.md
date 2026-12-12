@@ -216,7 +216,7 @@ against, leave this list.
 | A Digimon in the Arena that tells which cups are open, which ones the player has won and when the next ones are | 🛠️ | Player suggestion (2026-12-03). Another player prefers improving the existing device. |
 | Speed up/slow down and save/load state in the standalone builds, like an emulator | 🛠️ | Player suggestion (2026-12-03). Platform-dependent. |
 | A level above Mega (Ultra) reached under hard conditions: WarGreymon + MetalGarurumon to Omegamon, Diaboromon to Armageddemon, Imperialdramon Fighter/Paladin modes, Beelzemon Blast Mode | 🆕 ⚖️ | Player suggestion (2026-12-02). Needs stronger enemies to be worth it. |
-| A tamer talent tree: perks unlocked as the tamer level rises, as in Digimon World Next Order | 🆕 ⚖️ | Player suggestion (2026-12-02), from a playtest report. |
+| A tamer talent tree: perks unlocked as the tamer level rises, as in Digimon World Next Order | 🆕 ⚖️ | Player suggestion (2026-12-02), from a playtest report. A first set is in: one perk per tamer level (2026-12-11, [decisions](decisions.md)). A list of the perks in the Player menu and a tree to choose from are still open. |
 | After selling an item, stay on the sell list instead of returning to the buy/sell/cancel window | 🛠️ | Player suggestion (2026-11-30). |
 | The partner also lying down in the mountain-fall scene | ✨ | Player suggestion (2026-11-30). |
 | Docks on the city bridge | 🆕 | Player suggestion (2026-11-30). |
@@ -225,3 +225,13 @@ against, leave this list.
 | Give Kotemon a permanent home in File City after the ending (the map with Digmon, or a small dojo building) instead of the Ogre Fortress gate | 🎭 🆕 | Player suggestions (2026-12-03), after the post-ending Arena lobby left no room for him. Needs a heap check on the chosen map. |
 | An online lounge where players chat and battle for wagered stakes (chips, bits, rare cards), with battle points to trade for items | 🆕 ⚖️ | Player suggestion (2026-12-02). Online battles themselves exist; chat and stakes need server work, and bits or items won from other players must not become a repeatable way to multiply them (economy audit). |
 | An entrance to online battles in the Arena lobby's audience seats, upper right | 🛠️ | Player suggestion (2026-12-05). Today Hagurumon in the lobby runs the online rooms. |
+| Something to gain from Brains above 999: stronger signature or finisher damage, more critical hits and blocks, or cheaper techniques | ⚖️ | Player suggestion (2026-12-02). Brains has no further effect past that point; needs numbers and an audit. |
+| An item description saying which training stat each food from the meat farm boosts | 🛠️ | Player suggestion (2026-12-06). |
+| More evolution routes: Wormmon to Shadramon and Quetzalmon, Patamon to Pegasusmon and Baronmon, Candlemon to Meramon, SnowAgumon to IceDevimon and on to SkullGreymon | 🎭 | Player suggestion (2026-12-04). Each route must follow the evolution tree rules. |
+| A review of which techniques each Digimon can learn (for example Renamon's set, or Megaton Punch for ExVeemon) | 🎭 ⚖️ | Player suggestion (2026-12-06). |
+| Harder technique learning from battle, for challenge runs | ⚖️ 🎭 | Player suggestion (2026-12-06). Players disagree; best as an option. |
+| Other ways into Toy Town on repeat playthroughs: any toy Digimon, or more Numemon-type failure evolutions that can wear a costume | 🎭 ⚖️ | Player suggestion (2026-11-29), with several variants in the thread. |
+| A deeper story for the new areas and residents | 🎭 | Player suggestion (2026-12-05). |
+| Equippable gear for the partner, and a blacksmith who upgrades it | 🆕 ⚖️ | Player suggestion (2026-11-09). A new system: stats, menus and save space. |
+| Babamon in File City, with errands to reconcile her with Jijimon before she moves in | 🆕 🎭 | Player suggestions (2026-12-07, 2026-12-10). Needs a model and a story hook. |
+| A "Negative File City" extended story: Analogman rewrites File Island from a negative server, with missions and bosses in place of recruiting | 🆕 | Player suggestion (2026-12-11). Very large. |

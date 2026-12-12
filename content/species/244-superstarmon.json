@@ -15,25 +15,24 @@
   "own_effect": {"technique": "Fireball", "chunk": 313},
   "model": {
     "file": "build/sizes-out/models/SuperStarmon.MMD",
-    "radius": 167,
-    "height": 326,
+    "radius": 125,
+    "height": 251,
     "skeleton": [[-1, -1], [0, 0], [1, 1], [2, 2], [3, 3], [4, 1], [5, 5], [6, 6], [7, 1], [8, 8], [9, 9], [10, 10],
-                 [11, 1], [12, 12], [13, 13], [14, 14], [15, 1], [16, 16], [17, 1], [18, 18],
-                 [19, 3], [20, 3], [21, 3], [22, 6], [23, 6], [24, 6], [25, 1]]
+                 [11, 1], [12, 12], [13, 13], [14, 14], [15, 1], [16, 16], [17, 1], [18, 18]]
   },
   "texture": {"file": "build/batch6/SuperStarmon.TIM", "entry": 0},
   "voice": 140,
   "battle_music": "normal-battle",
   "boosted_technique": "Prominence Beam",
-  "condition_bubble": [-31, -82, -36, 26],
-  "effect_origins": [[4, 90, 0, 0, 26, -39, -9, -52], [8, 330, 0, 0, 9, 42, 3, -174], [1, 0, 0, 0, 1, 0, 75, -13]],
+  "condition_bubble": [-29, -96, -38, 1],
+  "effect_origins": [[4, 90, 0, 0, 1, -37, -23, -54], [8, 330, 0, 0, 9, 29, -69, -170], [1, 0, 0, 0, 1, 2, 58, 29]],
   "wild": {"hp": 3110, "mp": 3030, "off": 400, "def": 355, "speed": 310, "brain": 305, "bits": 1500},
   "sizing": {
     "game": "dcb",
     "level": 5,
     "base_model": "build/batch6/SuperStarmon.MMD",
-    "base_scale": 0.9597,
-    "natural": {"height": 521.0, "half_width": 372.2, "half_depth": 413.4}
+    "base_scale": 1.0,
+    "natural": {"height": 347.5, "half_width": 247.7, "half_depth": 275.7}
   },
   "partner": {
     "voice": 11,
@@ -50,7 +49,7 @@
     "birth_weight": 50,
     "status_screen_position": [-1928, 425, 3037],
     "item_distance": 10,
-    "training": {"animation": 60, "hit_tick": 10}
+    "training": {"animation": 46, "hit_tick": 10}
   },
   "evolution": {
     "from": [243],

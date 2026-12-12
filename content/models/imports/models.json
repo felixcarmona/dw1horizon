@@ -61,7 +61,7 @@
  "241": {"model": "241-Wizardmon.MMD", "aliases_applied": true, "field_overlay": "wizardmon-native", "technique_aliases": {"Dark Bolt": "Wind Cutter", "Evil Whisper": "Muscle Charge", "Nightmare": "Electric Cloud", "Death Grip": "Static Elect"}},
  "242": {"model": "242-Sorcermon.MMD", "aliases_applied": true, "field_overlay": "sorcermon-native"},
  "243": {"movement_sound": 12, "model": "243-Starmon.MMD", "aliases_applied": true},
- "244": {"movement_sound": 12, "model": "244-SuperStarmon.MMD", "aliases_applied": true},
+ "244": {"movement_sound": 12, "model": "244-SuperStarmon.MMD", "aliases_applied": true, "dress": {"species": 243, "module": "tools.models.superstarmon_wear"}, "technique_clips_from": 243},
  "245": {"model": "245-Piedmon.MMD", "aliases_applied": true},
  "246": {"model": "246-Infermon.MMD", "aliases_applied": true},
  "247": {"movement_sound": 12, "model": "247-Kokuwamon.MMD", "aliases_applied": true, "field_overlay": "kokuwamon-rolling-boots"},

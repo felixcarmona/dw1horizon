@@ -1,0 +1,48 @@
+From 036ad7959ef780344f42c6c00a46d21689f6fb06 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Fri, 11 Dec 2026 15:08:11 +0000
+Subject: [PATCH] Birdramon travel menu: destination rows start alike
+
+---
+ src/main/script_common.c | 19 ++++++++++++++++---
+ 1 file changed, 16 insertions(+), 3 deletions(-)
+
+diff --git a/src/main/script_common.c b/src/main/script_common.c
+index 178fb30..59333a2 100644
+--- a/src/main/script_common.c
++++ b/src/main/script_common.c
+@@ -2951,15 +2951,28 @@ void calculateBirdramonMenuStrings(ItemMenuBox *box, uint8_t row, int32_t isLast
+ 	raw &= 0x7f;
+ 	nameId = BIRDRA_TRANSPORT_TARGETS[raw].mapId;
+ 	nameId = MAP_ENTRIES[nameId].loadingName;
++#if VERSION_IS(US)
++	/* MOD (item names): area names come padded with spaces to sit centred, which is ragged in a proportional font: start
++	 * every row alike; 0x1B then moves to the cost's column */
++	{
++		const char *name = MAP_NAME_PTR[nameId];
++
++		while (*name == ' ') {
++			name++;
++		}
++		strcpy(out, name);
++		len = strlen(name);
++	}
++	out += len;
++	*out++ = 0x1b;
++	*out++ = 0;
++#else
+ 	strcpy(out, MAP_NAME_PTR[nameId]);
+ 	len = strlen(MAP_NAME_PTR[nameId]);
+ 	out += len;
+ 	out = padWithSpaces(out, 0xc, len);
+ 	*out++ = 0xf;
+ 	*out++ = 0;
+-#if VERSION_IS(US)
+-	*out++ = 0x1b;
+-	*out++ = 0;
+ #endif
+ 	out = intToStringSJIS(out, BIRDRA_TRANSPORT_TARGETS[raw].cost, 4, 0);
+ 	terminateString(out, isLast);
+-- 
+2.55.0
+

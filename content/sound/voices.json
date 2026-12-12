@@ -1729,6 +1729,15 @@
         "54": [{"from": [6, 54], "tape": -48, "ops": [["ring", 8, 18]], "vol": 92}, {"from": [6, 54], "tape": -54, "vol": 60, "ops": [["ring", 8, 18]]}],
         "55": [{"from": [6, 55], "tape": -48, "ops": [["ring", 8, 18]], "vol": 92}, {"from": [6, 55], "tape": -54, "vol": 60, "ops": [["ring", 8, 18]]}]
       }
+    },
+    {
+      "id": 263, "name": "mastertyrannomon", "replaces": 0,
+      "_": "Tyrannomon's cries 2.75 semitones down, a beaten growl, over themselves a fifth lower.",
+      "cries": {
+        "53": [{"from": [8, 53], "tape": -44, "ops": [["growl", 92, 40]], "vol": 92}, {"from": [8, 53], "tape": -156, "vol": 55, "ops": [["growl", 92, 40]]}],
+        "54": [{"from": [8, 54], "tape": -44, "ops": [["growl", 92, 40]], "vol": 92}, {"from": [8, 54], "tape": -156, "vol": 55, "ops": [["growl", 92, 40]]}],
+        "55": [{"from": [8, 55], "tape": -44, "ops": [["growl", 92, 40]], "vol": 92}, {"from": [8, 55], "tape": -156, "vol": 55, "ops": [["growl", 92, 40]]}]
+      }
     }
   ]
 }
