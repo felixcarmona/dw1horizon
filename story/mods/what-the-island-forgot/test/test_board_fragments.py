@@ -251,7 +251,15 @@ class BoardFragments(unittest.TestCase):
                 self.assertTrue(replay[at + 3].startswith('wait('), replay[at + 3])
                 self.assertFalse([l for l in replay[at + 3:] if l.startswith('say(')])
                 del replay[at:at + 3]
-                original = block(lower(ROOT / base), 'on step(9) replace')
+                # the one addition before the fight: a Chaosdramon partner is greeted and sent home (no fight, nothing
+                # changed; test_chaos_partner.py)
+                at = replay.index('if (partner.is(species(289))) {')
+                _, close = split_else(replay, at)
+                greeting = replay[at + 1:close]
+                self.assertFalse([l for l in greeting if l.startswith('battle(') or '=' in l.split('(')[0]])
+                self.assertEqual(greeting[-2:], ['warp_to(218, 0, 255);', 'return;'])
+                del replay[at:close + 1]
+                original =block(lower(ROOT / base), 'on step(9) replace')
                 # one change: the General's walk after the fight aims at its tile's centre (the base's point lies on a
                 # tile edge, which a longer stride can circle forever: tools/dws/checks/walk_targets.py)
                 walk = next(i for i, l in enumerate(original) if re.match(r'walk\(chaos\w+, ', l))

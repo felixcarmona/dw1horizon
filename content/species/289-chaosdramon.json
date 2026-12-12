@@ -9,7 +9,6 @@
   "techniques": ["All Range Beam", "DG Dimension", "Delete Program", "Pulse Laser", "Reverse Prog", "Power Crane",
                  "Metal Sprinter", "Full Potential", "Megaton Punch", "Buster Dive", "Counter",
                  "Dynamite Kick (44)", "Tremar", "Sonic Jab", "Energy Bomb"],
-  "drop": {"item": "sm.recovery", "percent": 10},
   "effects_like": 12,
   "own_effect": {"technique": "Energy Bomb", "chunk": 154},
   "model": {
@@ -58,8 +57,17 @@
     "item_distance": 15,
     "training": {"animation": 61, "hit_tick": 10}
   },
+  "care": {
+    "limit": {
+      "discipline": {"min": 100, "max": 100}
+    },
+    "sulk": {"period": null},
+    "refuse": {
+      "discipline": {"base": null}
+    }
+  },
   "evolution": {
-    "from": [294, 310],
+    "from": [],
     "to": [],
     "requirements": {
       "digimon": 294,

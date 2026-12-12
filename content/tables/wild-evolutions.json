@@ -236,6 +236,10 @@
   "277": {
    "to": "Boltmon",
    "why": "Its second Mega; the tree gives it no child of its own."
+  },
+  "294": {
+   "to": "Apocalymon",
+   "why": "Its first Mega; neither of its Megas has it as first parent."
   }
  },
  "rows": [
@@ -1189,9 +1193,9 @@
   },
   {
    "from": 294,
-   "to": 289,
+   "to": 400,
    "off": null,
-   "source": "tree"
+   "source": "hand"
   },
   {
    "from": 295,

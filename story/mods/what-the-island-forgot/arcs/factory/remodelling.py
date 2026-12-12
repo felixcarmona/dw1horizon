@@ -63,7 +63,6 @@ def talk():
 #          Mamemon -> MetalMamemon 40, Giromon 10           ExVeemon -> Lighdramon 50    Dolphmon -> Submarimon 50
 #          MasterTyrannomon -> MetalTyrannomon 50           MagnaAngemon -> Andromon 50  Datamon -> Bulbmon 50
 #   5000   Ninjamon -> Starmon 30, Tekkamon 10              MegaSeadramon, WaruSeadramon -> Gigadramon 30, MetalSeadramon 10
-#          Machinedramon -> Chaosdramon 30
 #   10000  Tyrannomon -> MetalTyrannomon 30   Greymon -> MetalGreymon 30   Veedramon -> VirusGreymon 30
 #          Growlmon -> WarGrowlmon 30   Leomon -> GrapLeomon 30   Centarumon -> Assaultmon 30   Angemon, Devimon -> Andromon 30
 #          Andromon -> HiAndromon 30    Etemon -> MetalEtemon 30  Airdramon -> Megadramon 20, Gigadramon 10
@@ -93,8 +92,6 @@ def usual_form():
         raw.set_wreg(w61, 243)   # Starmon
     elif partner.species in (Species.MegaSeadramon, Species.WaruSeadramon):
         raw.set_wreg(w61, 64)    # Gigadramon
-    elif partner.species == Species.Machinedramon:
-        raw.set_wreg(w61, 289)   # Chaosdramon
     elif partner.species == Species.Greymon:
         raw.set_wreg(w61, 224)   # MetalGreymon
     elif partner.species == Species.Veedramon:
@@ -163,7 +160,7 @@ def remodel():
             say(t5.u2)
             return
         take(bits=3000)
-    elif partner.species in (Species.Ninjamon, Species.MegaSeadramon, Species.WaruSeadramon, Species.Machinedramon):
+    elif partner.species in (Species.Ninjamon, Species.MegaSeadramon, Species.WaruSeadramon):
         say(t("remodel.fee5000"))
         if not ask(yes=t5.m0.o0, no=t5.m0.o1):
             return

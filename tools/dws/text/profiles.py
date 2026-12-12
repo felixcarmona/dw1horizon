@@ -138,8 +138,10 @@ def textbox_overflows(script, script_id=None):
 
 
 def header_row(row):
-    """A coloured name written as a page's first row: the page of a nameless box that shows its speaker itself."""
-    return re.match(r'^\{color [67]\}.*?\{color 1\}[.!?]*$', row.strip()) is not None
+    """A coloured name written as a page's first row: the page of a nameless box that shows its speaker itself.
+    Yellow or light blue ({color 7}, {color 6}), or red ({color 3}) when the name ends in a space, as the original's
+    "{color 3}Warning {color 1}" row: a red word inside a sentence is not a name."""
+    return re.match(r'^(?:\{color [67]\}.*?|\{color 3\}[^{}]* )\{color 1\}[.!?]*$', row.strip()) is not None
 
 
 def merged_name_rows(names, pages):

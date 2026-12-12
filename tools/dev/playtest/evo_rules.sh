@@ -64,7 +64,7 @@ print('wiped rules (what a build without the file holds):')
 fresh(); poke(T['MOD_EVO_RULES'], '<5h', *([-1] * 5))                       # no rule at all
 for i in range(10): poke(R + 30 * i, '<h', -1)
 for i in range(8): poke(T['MOD_EVO_FRESH'] + 4 * i, '<2h', -1, -1)
-for i in range(4): poke(T['MOD_EVO_ITEMS'] + 6 * i, '<h', -1)
+for i in range(5): poke(T['MOD_EVO_ITEMS'] + 6 * i, '<h', -1)
 poke(T['EVOLUTION_TARGET'], '<h', -1); call('handleEvoItems(0x7e)'); print('  item 0x7e ->', target(), '(expected -1)')
 poke(FAKE, '<i', 24); gs(**{'partner.para.evoTimer': 240})
 print('  praise Whamon evoTimer 240 ->', call(f'handleSpecialEvolutions(3,{FAKE})'), '(expected -1)')

@@ -1,0 +1,65 @@
+From 74e99140356bfa101f1a7671608cedfe4d4061de Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 12 Dec 2026 00:49:42 +0000
+Subject: [PATCH] Evolution items: no tamer level
+
+An evolution item (the native ones and those of MOD_EVO_ITEMS, the Chaotic Claw included) evolves the partner without the tamer-level roll that a Champion, Ultimate or Mega evolution gives. handleEvoItems sets the partner line's transient pending flag, which EVL_applyEvolution already reads to skip the roll and lineArrived clears; the line's newest form is never the item's target, so the evolution is not taken for a rewind. Every other evolution keeps its roll.
+---
+ include/dw/mod_qol.h | 2 +-
+ src/evl/evl.c        | 3 ++-
+ src/main/item.c      | 5 +++++
+ 3 files changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/include/dw/mod_qol.h b/include/dw/mod_qol.h
+index 9058c1e9..46ea7d12 100644
+--- a/include/dw/mod_qol.h
++++ b/include/dw/mod_qol.h
+@@ -48,7 +48,7 @@ typedef struct {
+ 	uint8_t count;   /* entries in use */
+ 	uint8_t used;    /* rewinds this egg has made */
+ 	uint8_t rewound; /* bit n: the partner was rewound out of level n (its tamer-level roll is not given again); bit 7: this egg had its remodel (digimon routine 18) */
+-	uint8_t pending; /* a rewind the script started, for EVL_applyEvolution (always 0 when saved) */
++	uint8_t pending; /* a rewind the script started, or an evolution item used (no tamer-level roll), for EVL_applyEvolution (always 0 when saved) */
+ 	ModLineEntry entry[MOD_LINE_MAX];
+ } ModPartnerLine;
+ #define MOD_LINE_ENTRY_BYTES 16 /* 127 bits: species 10, hp 15, mp 15, off/def/speed/brain 14, lifetime 15, age 8, weight 8 */
+diff --git a/src/evl/evl.c b/src/evl/evl.c
+index 29f61b22..1a9d4cff 100644
+--- a/src/evl/evl.c
++++ b/src/evl/evl.c
+@@ -1520,7 +1520,8 @@ void EVL_applyEvolution(Entity *entity, Stats *stats, PartnerPara *para, int16_t
+ 			 * it leaves is inside the field limits */
+ 			modEvolveStats(&gains->hp, level);
+ 			if (IS_SCRIPT_PAUSED == 1 && !MOD_PARTNER_LINE.pending && !(MOD_PARTNER_LINE.rewound & (1 << DIGI_PARA(newId).level))) {
+-				/* MOD (tamer level as data): the chances are MOD_TAMER_LEVEL's; MOD (partner rewind): once an egg */
++				/* MOD (tamer level as data): the chances are MOD_TAMER_LEVEL's; MOD (partner rewind): once an egg; MOD (no tamer
++				 * level from items): pending is also set by an evolution item (handleEvoItems) */
+ 				if (DIGI_PARA(newId).level == 4) {
+ 					modTamerLevelEvent(MOD_TL_EVOLVE_CHAMPION_CHANCE, 1);
+ 				}
+diff --git a/src/main/item.c b/src/main/item.c
+index 04a04ee8..bee9732e 100644
+--- a/src/main/item.c
++++ b/src/main/item.c
+@@ -25,6 +25,7 @@
+ #include <dw/types.h>
+ #include <dw/version.h>
+ #include <dw/caps.h> /* MOD (caps) */
++#include <dw/mod_qol.h> /* MOD (no tamer level from items) */
+ #include <dw/world_object.h>
+ #include <text/main/item.h>
+ 
+@@ -2278,6 +2279,10 @@ void handleEvoItems(int16_t item)
+ 	}
+ 	removeTamerItem();
+ 	closeInventoryBoxes();
++	/* MOD (no tamer level from items): an item's evolution gives no tamer-level roll. EVL_applyEvolution skips the roll
++	 * while the line's pending is set, and lineArrived clears it: the line's newest form is the one the item leaves,
++	 * never its target, so the evolution is not taken for a rewind */
++	MOD_PARTNER_LINE.pending = 1;
+ 	tamerSetState(6);
+ 	partnerSetState(0xd);
+ }
+-- 
+2.55.0
+

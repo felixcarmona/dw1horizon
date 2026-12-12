@@ -1,0 +1,109 @@
+From c504a6b3f5bb0573e83c8e21747025a71d074bbf Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Fri, 11 Dec 2026 19:04:53 +0000
+Subject: [PATCH] A care-free partner species: no sleep, hunger, poop,
+ sickness, injury, praise or scold
+
+---
+ include/dw/params.h     |  5 +++++
+ src/main/battle_ui.c    |  2 +-
+ src/main/game_menu.c    |  2 ++
+ src/main/partner.c      |  4 +++-
+ src/main/partner_impl.c | 17 +++++++++++++----
+ 5 files changed, 24 insertions(+), 6 deletions(-)
+
+diff --git a/include/dw/params.h b/include/dw/params.h
+index 0a0cf5b4..4346e647 100644
+--- a/include/dw/params.h
++++ b/include/dw/params.h
+@@ -13,6 +13,11 @@
+ #define CONDITION_INJURED	(1 << 5)
+ #define CONDITION_SICK		(1 << 6)
+ 
++/* MOD (care-free partner): a partner of this species needs no care: it is never sleepy, tired, hungry, poopy, injured
++ * or sick, eats no food and cannot be praised or scolded (its discipline is fixed by its species' care rules) */
++#define MOD_CARE_FREE_SPECIES	289
++#define MOD_CARE_FREE_NEEDS	(CONDITION_SLEEPY | CONDITION_TIRED | CONDITION_HUNGRY | CONDITION_POOPY | CONDITION_INJURED | CONDITION_SICK)
++
+ typedef struct {
+ #if !VERSION_IS(EU)
+ 	char name[20];
+diff --git a/src/main/battle_ui.c b/src/main/battle_ui.c
+index d5df0547..adf6f2c8 100644
+--- a/src/main/battle_ui.c
++++ b/src/main/battle_ui.c
+@@ -236,7 +236,7 @@ void handleBattleInjury(void)
+ 	hpRatio = (100 * PARTNER_ENTITY.digimonEntity.stats.current.currentHP) / PARTNER_ENTITY.digimonEntity.stats.base.hp;
+ 	chance = PARTNER_PARA.tiredness - hpRatio;
+ 	roll = randomLimit(100);
+-	if (roll < chance) {
++	if (roll < chance && PARTNER_ENTITY.digimonEntity.entity.type != MOD_CARE_FREE_SPECIES) { /* MOD (care-free partner) */
+ 		PARTNER_PARA.condition |= 0x20;
+ 	}
+ }
+diff --git a/src/main/game_menu.c b/src/main/game_menu.c
+index 56f772b0..db0e67e7 100644
+--- a/src/main/game_menu.c
++++ b/src/main/game_menu.c
+@@ -2195,6 +2195,8 @@ void addGameMenu(void)
+ 	} else {
+ 		MENU_OPTIONS[6].disabled = 1;
+ 	}
++	/* MOD (care-free partner): Praise and Scold greyed out */
++	MENU_OPTIONS[4].disabled = MENU_OPTIONS[5].disabled = PARTNER_ENTITY.digimonEntity.entity.type == MOD_CARE_FREE_SPECIES;
+ 	TRIANGLE_MENU_STATE = 0;
+ 	addObject(0xfa4, 0, (void (*)(int32_t))tickTriangleMenu, NULL);
+ }
+diff --git a/src/main/partner.c b/src/main/partner.c
+index 9d9b4b8b..149a1b27 100644
+--- a/src/main/partner.c
++++ b/src/main/partner.c
+@@ -272,7 +272,9 @@ void partnerTickNormal(void)
+ 	partnerTickCollision();
+ 	partnerTickWalking();
+ 	tickConditions();
+-	tickPoopingMechanic();
++	if (PARTNER_ENTITY.digimonEntity.entity.type != MOD_CARE_FREE_SPECIES) { /* MOD (care-free partner): no poop */
++		tickPoopingMechanic();
++	}
+ 	tickPoopDetection();
+ 	handleConditionBubble();
+ }
+diff --git a/src/main/partner_impl.c b/src/main/partner_impl.c
+index 156dad8c..ae2899ca 100644
+--- a/src/main/partner_impl.c
++++ b/src/main/partner_impl.c
+@@ -1652,6 +1652,9 @@ int32_t partnerWillRefuseItem(void)
+ 		return 1;
+ 	if ((item >= 0x21) && (item < 0x26))
+ 		return 1;
++	/* MOD (care-free partner): food is refused, and not used up */
++	if (type == MOD_CARE_FREE_SPECIES && (((item >= 0x26) && (item < 0x47)) || (item == 0x79) || (item == 0x7A)))
++		return 1;
+ 
+ 	if (((item >= 0x47) && (item < 0x73)) ||
+ 	    ((item >= 0x7C) && (item < 0x80)) || (item == 0x83)) {
+@@ -2271,10 +2274,16 @@ void tickConditions(void)
+ 	    CURRENT_FRAME == LAST_HANDLED_FRAME || FADE_PROTECTION == 1)
+ 		return;
+ 	tickDeathCondition();
+-	tickSleepMechanics();
+-	tickSicknessMechanics();
+-	tickTirednessMechanics();
+-	tickHungerMechanics();
++	if (PARTNER_ENTITY.digimonEntity.entity.type == MOD_CARE_FREE_SPECIES) { /* MOD (care-free partner) */
++		PARTNER_PARA.condition &= ~MOD_CARE_FREE_NEEDS;
++		PARTNER_PARA.tiredness = 0;
++		setSleepDisabled(1);
++	} else {
++		tickSleepMechanics();
++		tickSicknessMechanics();
++		tickTirednessMechanics();
++		tickHungerMechanics();
++	}
+ 	tickUnhappinessMechanics();
+ 	tickConditionBoundaries();
+ 	PARTNER_PARA.areaEffectTimer += clockAdvance();
+-- 
+2.55.0
+

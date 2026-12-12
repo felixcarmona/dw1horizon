@@ -4,7 +4,7 @@
 from dw import *
 from dw.base.jijimons_house import house, jijimon
 from dw.text import text
-from ..state import memories, memory_news, root2, root3
+from ..state import NEO_THANKS, memories, memory_news, root2, root3
 
 t5 = text.s178.sec5
 
@@ -88,3 +88,24 @@ def no_melon_off_the_cycle():
     if engine.arg == 0:
         unrecruit(Species.Punimon)
         unrecruit(Species.Tanemon)
+
+
+# NeoCrimson beaten for the first time (arcs/postgame/chaos-lord.py warps here): Jijimon's thanks. Keep in step with 205.
+@house.on_enter(when=pstat(NEO_THANKS) == 1)
+def neocrimson_is_gone():
+    pstat(NEO_THANKS).set(0)
+    jijimon.say("Ho ho! You made it home, my child. The whole city felt that evil go out, like a bad dream.")
+    tamer.say("He called himself NeoCrimson. He wanted to destroy the whole Net world.")
+    jijimon.say("Mm, mm... A petty grudge, nothing more.",
+                "When the light faded, this was all that was left up there. In the wrong hands it only knew how to break things.",
+                "Take it. A partner raised with care can bear its strength and not lose their heart.")
+    give(Item.ChaoticClaw)
+    if engine.item_did_not_fit:
+        # (no `return` in an enter handler added to the house's own)
+        if not has(Item.SpikeClub, 99):
+            tamer.say(t5.u11)
+            pick_item()
+            take_picked(all=True)
+            give(Item.ChaoticClaw)
+    narrator.say("Received the {item Item.ChaoticClaw}.")
+    tamer.say(t5.u12)

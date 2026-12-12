@@ -53,7 +53,7 @@ The constants of `ids.h` as the series leaves them:
 | `NUM_ORIGINAL_SCREENS` | 255 | screens with a resident `MAP_ENTRIES` row and MAPHEAD section; what a v1 save byte can name |
 | `NUM_SCREENS` | 1024 | screen id capacity (overridable at build time) |
 | `SCREEN_LEGACY_NONE` | 0xCC | boot value of the current screen (see Screens) |
-| `NUM_ITEMS` | 131 | `ITEM_PARA`, `ITEM_FUNCTIONS`, `ITEM_CLUT_DATA` ([Items past 128](#items-past-128)) |
+| `NUM_ITEMS` | 132 | `ITEM_PARA`, `ITEM_FUNCTIONS`, `ITEM_CLUT_DATA` ([Items past 128](#items-past-128)) |
 | `NUM_ORIGINAL_ITEMS` | 128 | the 16×8 icon grid, shop stock triggers, Item Keeper counts |
 | `NUM_MOVES` | 122 | `MOVE_DATA` rows (row 121 is the flattened Digimon's projectile) |
 | `NUM_MOVE_NAMES` | 121 | `MOVE_NAMES`; `drawMoveName` checks this bound |
@@ -324,7 +324,7 @@ The recipe (screen JSON, `tools/screens.py`, file names) is in [../mods/maps.md]
 
 ### Items past 128
 
-`NUM_ITEMS` is 131: `ITEM_PARA`, `ITEM_DESCS`, `ITEM_NAMES`, `ITEM_CLUT_DATA` and `ITEM_FUNCTIONS` have one row per
+`NUM_ITEMS` is 132: `ITEM_PARA`, `ITEM_DESCS`, `ITEM_NAMES`, `ITEM_CLUT_DATA` and `ITEM_FUNCTIONS` have one row per
 item. `NUM_ORIGINAL_ITEMS` (128) bounds what keeps the disc's layout:
 
 - **Shop stock** loops stop at 128 (trigger 0x180 + id), so items past 127 are never stocked.

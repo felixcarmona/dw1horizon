@@ -32,12 +32,12 @@ def wrap_page(rows, source, packed=True):
     row of its own. Its position in the translated rows does not make it a speaker.
     """
     text = flat(rows)
-    header = re.match(r'^(\{color [67]\}.*?\{color 1\})\s*', text)
+    header = re.match(r'^((?:\{color [67]\}.*?|\{color 3\}[^{}]* )\{color 1\})\s*', text)
     source_rows = source if isinstance(source, list) else []
     if source_rows and isinstance(source_rows[0], list):
         source_rows = source_rows[0]
     variable_header = header and re.search(r'\{(?!color )[^{}]+\}', header[1])
-    standalone = source_rows and re.fullmatch(r'\{color [67]\}.*?\{color 1\}', source_rows[0])
+    standalone = source_rows and re.fullmatch(r'(?:\{color [67]\}.*?|\{color 3\}[^{}]* )\{color 1\}', source_rows[0])
     if header and (not variable_header or standalone):
         return [[header[1], *p] for p in BE.wrap(text[header.end():], 3, packed=packed)]
     return BE.wrap(text, 4, packed=packed)

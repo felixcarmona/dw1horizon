@@ -10,17 +10,15 @@
 from dw import *
 from dw.names import *
 from dw.base.mt_infinity_225 import infinity, slot0, analogman
-from ...state import CHAOS_DOOR_OPEN
+from ...state import CHAOS_DOOR_OPEN, NEO_THANKS
 
 # Both bosses stand in their slots only so that their sheets load; the scene brings them out one at a time.
 # Chaosdramon comes out of slot 0, Machinedramon's, where the summit's summoning effect plays: the executable gives
-# that slot the species and the stats of the NPC below when the script spawns it there.
+# that slot the species and the stats of the NPC below when the script spawns it there. NeoCrimson comes out of it too.
 chaos = infinity.npc(Species.Chaosdramon, at=(-5, -200), when=trigger(50) and recruited(Species.Digitamamon), autotalk=False, still=True, range=0,
-                     hp=8500, mp=9999, offense=1200, defense=1100, speed=1100, brain=1150, bits=0)
+                     hp=12000, mp=12000, offense=1200, defense=1200, speed=1200, brain=1200, bits=0)
 neo = infinity.npc(Species.NeoCrimson, at=(-5, 200), when=trigger(50) and recruited(Species.Digitamamon), autotalk=False, still=True, range=0,
-                   hp=9500, mp=9999, offense=1250, defense=1150, speed=1150, brain=1200, bits=0)
-
-NEO_SLOT = 5
+                   hp=13000, mp=13000, offense=1300, defense=1200, speed=1200, brain=1200, bits=0)
 
 
 @infinity.on_enter(when=trigger(50) and recruited(Species.Digitamamon))
@@ -44,6 +42,17 @@ def the_chaos_lord():
             partner.arrived()
             camera.to(14, -416, speed=20)
             camera.arrived()
+            # a Chaosdramon partner: Analogman's voice from the machine will not set his Chaos Lord against itself. No
+            # fight, the fragments stay in the bag and the door as it was: the next visit with another partner plays it
+            if partner.species == Species.Chaosdramon:
+                narrator.say("The machine flickered...")
+                narrator.say(page("{color 7}Analogman {color 1}", "My Chaos Lord... beside the brat?"))
+                narrator.say(page("{color 7}Analogman {color 1}", "I will not waste my machine", "on my own creation. Begone!"))
+                tamer.say("He let us go, {partner}...")
+                wait(1000)
+                if recruited(Species.Angemon) or recruited(Species.Monzaemon) or engine.prosperity >= 50:
+                    warp(Screen.jijimons_house_205, entry=0)
+                warp(Screen.jijimons_house, entry=0)
             if back_dimension_portal != CHAOS_DOOR_OPEN:
                 narrator.say("The three Board Fragments began to hum...")
                 sound(8, 6)
@@ -52,7 +61,7 @@ def the_chaos_lord():
                 take(Item.BoardFragment2)
                 take(Item.BoardFragment3)
                 back_dimension_portal.set(CHAOS_DOOR_OPEN)
-                narrator.say("The three Board Fragments sank into the machine.")
+                narrator.say("The three Board Fragments disappeared.")
             wait(1500)
             tamer.say("Huh?! The machine... It's turning on by itself!")
             # (Digitamamon recruited on this same visit: the screen was set up without the two bosses. They load before
@@ -68,8 +77,8 @@ def the_chaos_lord():
             wait(500)
             analogman.say("Heh heh heh...", "So you carried them all the way up here. Every last piece.")
             tamer.say("Analogman?! So you are really back!")
-            analogman.say("I tried to rule this world. Heh...", "Now I just want it to burn!")
-            tamer.say("I don't know what you were doing at the Back Dimension,", "but whatever it was, I'm putting an end to it.",
+            analogman.say("I tried to rule this world...", "Now I just want it to burn!")
+            tamer.say("I don't know what you were doing at the Back Dimension.", "But whatever it was, I'm putting an end to it.",
                       "I stopped you before. I'll stop you again!")
             analogman.say("Machinedramon was only a prototype, kid.",
                           "My program broke with me. Three pieces of its board. My Chaos grew around them...",
@@ -114,23 +123,35 @@ def the_chaos_lord():
                 narrator.say("The light left the machine...")
                 analogman.play(28)
                 sound(8, 12)
-                fade_to_white(1500)
-                sound(8, 14)
+                # he comes apart into data, and NeoCrimson digivolves out of it with the summoning the game gives its last boss
+                raw.call_digimon_routine(DigimonRoutine.data_dissolve)
+                wait(2200)
                 analogman.leave()
-                spawn(Species.NeoCrimson, slot=NEO_SLOT)
-                fade_from_white(1500)
+                call(Routine.load_ending_boss)      # the fight overwrote the effect's code
+                spawn(Species.NeoCrimson, slot=0)
+                call(Routine.machinedramon_buildup)
+                sound(8, 6)
+                wait(1500)
+                hide_hud()
+                raw.call_digimon_routine(DigimonRoutine.machinedramon_appears)
+                entity(201).arrived()
+                wait(1500)
+                slot0.play(28)
+                sound(8, 1)
+                wait(1500)
                 tamer.say("He turned into... a Digimon?!")
-                neo.say("Not a Digimon. Not a human. Something greater!")
-                neo.say("With the power of Chaos I will destroy the Net world once and for all!")
+                # his name in red ({color 3}, the original's "Warning" header), not the yellow the engine gives a speaker
+                narrator.say(page("{color 3}NeoCrimson {color 1}", "Not a Digimon. Not a human. Something greater!"))
+                narrator.say(page("{color 3}NeoCrimson {color 1}", "With the power of Chaos I will destroy the Net world once and for all!"))
                 tamer.say("One more time, {partner}! For everyone in the city!")
-                if fight(neo, escape=False) == "won":
-                    neo.play(43, wait=True)
+                if fight(slot0, escape=False) == "won":
+                    slot0.play(43, wait=True)
                     tamer.say("We did it, we did it, {partner}!")
                     narrator.say(page("{color 7}Analogman {color 1}", "Impossible... My own power...", "It is coming apart..."))
                     tamer.say("You only had yourself. I had {partner}, and everybody in File City!")
                     narrator.say(page("{color 7}Analogman {color 1}", "Heh... heh... A brat...", "and his friends... Twice...", "Aaaaaaaaahhh!!!"))
                     fade_to_white(1000)
-                    neo.leave()
+                    slot0.leave()
                     fade_from_white(1000)
                     narrator.say("The machine went dark.")
                     narrator.say(page("{color 7}Jijimon {color 1}", "Well done, my boy. That evil", "feeling is gone from the", "summit. Come home."))
@@ -141,7 +162,12 @@ def the_chaos_lord():
                         engine.medal_chaos_breaker.set()
                         sound(0, 7)
                         narrator.say(text.s162.sec254.u3)
+                        pstat(NEO_THANKS).set(1)
                     narrator.say("Analogman was gone... But behind the world, his Chaos still stirs.")
+                    if pstat(NEO_THANKS) == 1:
+                        if recruited(Species.Angemon) or recruited(Species.Monzaemon) or engine.prosperity >= 50:
+                            warp(Screen.jijimons_house_205, entry=0)
+                        warp(Screen.jijimons_house, entry=0)
                     # the base's warp: the File City layout the recruits have built
                     if not recruited(Species.Angemon) and not recruited(Species.Monzaemon) and engine.prosperity < 50:
                         if not recruited(Species.Birdramon):

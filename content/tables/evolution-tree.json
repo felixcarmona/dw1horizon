@@ -495,11 +495,6 @@
     "Deramon": {"parents": ["Kiwimon", "Woodmon", "Kokatorimon"], "reason": "Canon main line, then family and shared specialty."},
     "Tapirmon": {"parents": ["Yokomon"], "reason": "Family route: Yokomon -> Tapirmon, sharing air. Six ordinary targets per Baby II with NEW DIGIMON on; original-disc routes retained."},
     "Boltmon": {"parents": ["Pumpkinmon", "Mummymon", "SkullMeramon"], "reason": "Canon main line, then family and shared specialty.", "chain": true, "parent_reasons": {"SkullMeramon": "Second Mega choice: burning undead to reanimated brawler; shared battle."}},
-    "Chaosdramon": {
-      "parents": ["Datamon", "Assaultmon"],
-      "reason": "Canon main line, then family and shared specialty.",
-      "chain": true
-    },
     "ChaosGreymon": {
       "parents": ["SkullGreymon", "VirusGreymon"],
       "reason": "A Greymon line gone dark: SkullGreymon sheds its bones into armour, MetalGreymon (virus) hardens its core. Shares fire, dark and battle.",
@@ -547,7 +542,7 @@
       "reason": "Canon main line, then family and shared specialty.",
       "chain": true
     },
-    "HiAndromon": {"parents": ["Andromon", "Vademon", "Mamemon", "Tekkamon", "Shakkoumon"], "reason": "Canon main line, then family and shared specialty.", "chain": true, "parent_reasons": {"Vademon": "Canon: Wikimon lists Vademon -> HiAndromon; alien science to machine. Shares mech.", "Mamemon": "Machine family; battle and mech. Second Mega choice.", "Tekkamon": "Android family; mech and battle. Second Mega choice.", "Shakkoumon": "Armored mechanical guardian family; mech. Second Mega choice."}},
+    "HiAndromon": {"parents": ["Andromon", "Vademon", "Tekkamon", "Shakkoumon", "Datamon"], "reason": "Canon main line, then family and shared specialty.", "chain": true, "parent_reasons": {"Vademon": "Canon: Wikimon lists Vademon -> HiAndromon; alien science to machine. Shares mech.", "Tekkamon": "Android family; mech and battle. Second Mega choice.", "Shakkoumon": "Armored mechanical guardian family; mech. Second Mega choice.", "Datamon": "Machine scientist to perfected android; mech. Second Mega choice."}},
     "KingEtemon": {
       "parents": ["Etemon", "Monzaemon", "Digitamamon"],
       "reason": "Canon main line, then family and shared specialty. Three parents; each has at most three targets. Keeps the Mega stat thresholds and Etemon bonus, with at most ten care mistakes so both added parents have practical chains. ShogunGekomon and Vademon are canon alternatives but share no specialty with KingEtemon.",
@@ -645,7 +640,7 @@
       "parents": ["Wizardmon", "Bakemon", "Dokugumon", "Gargoylemon", "Minotarumon"],
       "reason": "Canon main line, then family and shared specialty."
     },
-    "MegaGargomon": {"parents": ["Andromon", "Assaultmon", "Magnamon", "Paildramon", "WarGrowlmon"], "reason": "Canon main line, then family and shared specialty.", "chain": true, "parent_reasons": {"Paildramon": "Weaponized armored beast family; battle and mech. Second Mega choice.", "WarGrowlmon": "Armed cyborg family; mech and battle. Second Mega choice."}},
+    "MegaGargomon": {"parents": ["Andromon", "Magnamon", "Paildramon", "WarGrowlmon"], "reason": "Canon main line, then family and shared specialty.", "chain": true, "parent_reasons": {"Paildramon": "Weaponized armored beast family; battle and mech. Second Mega choice.", "WarGrowlmon": "Armed cyborg family; mech and battle. Second Mega choice."}},
     "Raidenmon": {"parents": ["Giromon", "Andromon", "Bulbmon"], "reason": "Canon main line, then family and shared specialty.", "chain": true, "parent_reasons": {"Bulbmon": "Heavy armored machine family; mech. Second Mega choice."}},
     "Kotemon": {"parents": ["Nyaromon"], "reason": "Family route: Nyaromon -> Kotemon, sharing battle. Six ordinary targets per Baby II with NEW DIGIMON on; original-disc routes retained."},
     "Monmon": {"parents": ["Yokomon"], "reason": "Family route: Yokomon -> Monmon, sharing air. Six ordinary targets per Baby II with NEW DIGIMON on; original-disc routes retained."},
@@ -685,14 +680,15 @@
       }
     },
     "Armageddemon": {
-      "parents": ["Infermon", "Datamon"],
+      "parents": ["Infermon"],
       "reason": "Canon main line, then family and shared specialty.",
       "chain": true
     },
     "Suijinmon": {
-      "parents": ["MegaSeadramon", "WaruSeadramon"],
+      "parents": ["MegaSeadramon", "WaruSeadramon", "Assaultmon"],
       "reason": "Canon main line, then family and shared specialty.",
-      "chain": true
+      "chain": true,
+      "parent_reasons": {"Assaultmon": "Armed soldier to armored war god; battle. Second Mega choice."}
     },
     "Kyubimon": {"parents": ["Renamon"], "reason": "Canon main line, then family and shared specialty."},
     "Zanbamon": {
@@ -755,7 +751,6 @@
     "Plesiomon",
     "Baihumon",
     "Boltmon",
-    "Chaosdramon",
     "Gryphonmon",
     "Marsmon",
     "SlashAngemon",
@@ -800,7 +795,8 @@
     "Sukamon": "Virus bar transformation.",
     "Nanimon": "Scolding special.",
     "Vademon": "Champion praise special after 240 hours.",
-    "Machinedramon": "Story or Megadramon/Gigadramon timed special."
+    "Machinedramon": "Story or Megadramon/Gigadramon timed special.",
+    "Chaosdramon": "Only an evolution item, a post-game reward."
   },
   "ultimate_rules_reason": "Every raisable Ultimate has at least two distinct Mega targets with NEW DIGIMON on; natives without path rows use timed evolutionUltimate pairs.",
   "ultimate_rules": [
@@ -1015,7 +1011,7 @@
     "10": {"from": [4], "to": [54, 61, 64, 112, 24]},
     "11": {"from": [], "to": [14, 120]},
     "12": {"from": [5, 9, 47, 38, 8], "to": [478, 192]},
-    "13": {"from": [48, 58, 23, 52], "to": [270, 302, 117]},
+    "13": {"from": [48, 58, 23, 52], "to": [270, 117]},
     "14": {"from": [11], "to": [181, 117]},
     "15": {"from": [], "to": [16]},
     "16": {"from": [15], "to": [18, 57, 17, 71, 93, 256]},
@@ -1218,19 +1214,19 @@
     "286": {"from": [282, 272, 50], "to": [293, 255]},
     "287": {"from": [477], "to": [241, 37, 227, 188]},
     "288": {"from": [280, 334, 277], "to": []},
-    "289": {"from": [294, 310], "to": []},
+    "289": {"from": [], "to": []},
     "290": {"from": [122, 247], "to": [294, 313]},
     "291": {"from": [278, 49, 240], "to": [401, 312]},
     "292": {"from": [84], "to": [266, 182]},
     "293": {"from": [460, 226, 286], "to": []},
-    "294": {"from": [92, 76, 232, 290], "to": [289, 400, 407]},
+    "294": {"from": [92, 76, 232, 290], "to": [400, 302]},
     "295": {"from": [236], "to": [223, 314]},
     "296": {"from": [353, 285], "to": [306, 63]},
     "297": {"from": [306, 124, 88], "to": []},
     "298": {"from": [74, 183], "to": [311, 334]},
     "299": {"from": [122, 352, 331], "to": [246, 310]},
     "300": {"from": [206, 321], "to": []},
-    "302": {"from": [40, 28, 13, 90, 214], "to": []},
+    "302": {"from": [40, 28, 90, 214, 294], "to": []},
     "303": {"from": [42, 14, 56], "to": []},
     "304": {"from": [278, 240], "to": [401, 271]},
     "305": {"from": [109, 71, 283, 284], "to": [64, 275]},
@@ -1238,7 +1234,7 @@
     "307": {"from": [269, 42], "to": []},
     "308": {"from": [285, 185], "to": [321, 306]},
     "309": {"from": [33, 201], "to": [276, 316]},
-    "310": {"from": [76, 92, 299], "to": [289, 335, 405]},
+    "310": {"from": [76, 92, 299], "to": [408, 405]},
     "311": {"from": [298, 431, 332, 67, 328], "to": [406, 210]},
     "312": {"from": [314, 277, 104, 291], "to": []},
     "313": {"from": [290, 92], "to": [405, 336]},
@@ -1263,7 +1259,7 @@
     "332": {"from": [111, 74], "to": [269, 311]},
     "333": {"from": [226, 322], "to": []},
     "334": {"from": [241, 37, 298, 327, 330], "to": [288, 319, 329]},
-    "335": {"from": [40, 310, 197, 199, 326], "to": []},
+    "335": {"from": [40, 197, 199, 326], "to": []},
     "336": {"from": [41, 40, 313], "to": []},
     "351": {"from": [476], "to": [195, 227, 228, 253, 265, 325]},
     "352": {"from": [477], "to": [108, 227, 299, 264, 325, 58]},
@@ -1277,8 +1273,8 @@
     "404": {"from": [], "to": []},
     "405": {"from": [310, 260, 313, 126, 257], "to": []},
     "406": {"from": [66, 229, 311], "to": []},
-    "407": {"from": [246, 294], "to": []},
-    "408": {"from": [61, 112], "to": []},
+    "407": {"from": [246], "to": []},
+    "408": {"from": [61, 112, 310], "to": []},
     "409": {"from": [354], "to": [315, 322]},
     "430": {"from": [321, 306, 90], "to": []},
     "431": {"from": [183, 74], "to": [246, 311]},
@@ -1570,6 +1566,11 @@
     "126": "Noble Mane requires a Champion before Ultimate IceLeomon, removing the Rookie-to-Ultimate item skip."
   },
   "removed_routes": [
+    {"from": "Datamon", "to": "Chaosdramon", "reason": "Chaosdramon comes only from its evolution item (post-game reward)."},
+    {"from": "Assaultmon", "to": "Chaosdramon", "reason": "Chaosdramon comes only from its evolution item (post-game reward)."},
+    {"from": "Datamon", "to": "Armageddemon", "reason": "Armageddemon's parents are not decided yet; Datamon's Megas are Apocalymon and HiAndromon."},
+    {"from": "Mamemon", "to": "HiAndromon", "reason": "HiAndromon keeps five parents with Datamon's route; Mamemon keeps two Megas."},
+    {"from": "Assaultmon", "to": "MegaGargomon", "reason": "Assaultmon's Megas are Suijinmon and Cannondramon; MegaGargomon keeps its other parents."},
     {"from": "Datamon", "to": "Analogman", "reason": "Analogman cannot be raised (species off_chart); he stays an enemy and NPC."},
     {"from": "Vademon", "to": "Analogman", "reason": "Analogman cannot be raised (species off_chart); he stays an enemy and NPC."},
     {"from": "VirusGreymon", "to": "WarGreymon", "reason": "VirusGreymon has two Megas: ChaosGreymon and Imperialdramon."},

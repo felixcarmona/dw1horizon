@@ -29,6 +29,16 @@ def station():
     chaosseadramon.play(28)
     wait(2000)
     wait(2000)
+    # a Chaosdramon partner is one of their own: the General greets it and lets the tamer go home. No fight, nothing
+    # paid and nothing changed: the portal still leads here, for the next visit with another partner
+    if partner.species == Species.Chaosdramon:
+        chaosseadramon.say("...The Chaos Lord. Even the cold deep bows to you.")
+        tamer.say("{partner}? It knows you?")
+        chaosseadramon.say("I will not fight my own kind. Leave in peace.")
+        wait(1000)
+        if recruited(Species.Angemon) or recruited(Species.Monzaemon) or engine.prosperity >= 50:
+            warp(Screen.jijimons_house_205, entry=0)
+        warp(Screen.jijimons_house, entry=0)
     fight(chaosseadramon, escape=False)
     # a lost fight wakes the tamer at Jijimon's; the reward comes at once, before the General moves
     if engine.result == 1:

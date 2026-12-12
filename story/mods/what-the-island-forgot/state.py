@@ -119,6 +119,8 @@ rift_duel_won = flag()
 # days_since_passed_out); 3, 1, 2 the Generals one after another; 4 the door open (the fragments in the machine).
 # Machinedramon's 20 days: garurumon_promise_days (see arcs/factory/README.md).
 CHAOS_DOOR_OPEN = 4
+# A scratch pstat set by the first win over NeoCrimson: the ending goes on at Jijimon's house, which clears it.
+NEO_THANKS = 238
 
 # Resident challenges (postgame, content/tables/resident-challenges.json): two pools, each with its own challenger var
 # (its row + 1, 0 = nobody) and tried flag: `challenger` for the original game's residents, `new_challenger` for Horizon's
