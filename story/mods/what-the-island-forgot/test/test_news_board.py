@@ -20,7 +20,7 @@ class NewsBoard(unittest.TestCase):
         class Narrator:
             def say(self, *pages): said.append(pages[0])
 
-        env.update(narrator=Narrator(), say=lambda *pages: said.append(pages[0]),
+        env.update(page=lambda *rows: ' '.join(rows), narrator=Narrator(), say=lambda *pages: said.append(pages[0]),
                    recruited=set(residents).__contains__,
                    Species=SimpleNamespace(Kiwimon='k', Birdramon='b', Hawkmon='h'))
         return env, said
@@ -29,7 +29,7 @@ class NewsBoard(unittest.TestCase):
         env, said = self.scene(residents={'b'}, shellmon_newspaper_started=True)
         handler(BOARD, 'board_news', env)()
         self.assertEqual(len(said), 1)
-        self.assertIn('lone lookout', said[0])
+        self.assertIn('Lone Lookout', said[0])
         self.assertTrue(env['news_hawkmon'])
 
     def test_every_issue_once_in_order(self):

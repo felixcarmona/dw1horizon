@@ -10,11 +10,13 @@ lib = script(208)                 # no screen of the Screen list
 
 @lib.on_use(2, when=shellmon_newspaper_started)
 def board_news():
+    # Issues 9 and 10 are laid out like the board's own pages: "Shell News No. N", a title, then short rows.
     if myotismon_freed and not recruited(Species.Kiwimon) and not news_kiwimon:
-        narrator.say("Extra, extra! Shell News! \"Missing: Kiwimon!\"", "Last seen heading into the Galleries, looking for a meal.",
-                     "Hungry and lost, if you ask me.")
         news_kiwimon.set()
+        narrator.say(page("Shell News No. 9", "Missing Digimon!", "Kiwimon was last seen heading", "into the Drill Tunnel looking for",
+                          "moldy meat. But he never got back.", "He must be starving!"))
     if recruited(Species.Birdramon) and not recruited(Species.Hawkmon) and not news_hawkmon:
-        narrator.say("Extra, extra! Shell News! \"A lone lookout on the canyon ledge!\"", "Ever since Birdramon moved to the city, a small bird sits on the ledge at the canyon's entrance, watching everything.",
-                     "Nobody has asked it what it sees yet. Go on, ask!")
         news_hawkmon.set()
+        narrator.say(page("Shell News No. 10", "A Lone Lookout!", "Since Birdramon moved to the", "city, a small bird sits on the",
+                          "ledge at the Great Canyon", "entrance, watching everything.", "Nobody has asked it what it",
+                          "sees yet. We need to know!"))
