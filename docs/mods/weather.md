@@ -54,8 +54,8 @@ The story has five, one per weather, each a wild Digimon a little stronger than 
 | Weather | Screen | Digimon |
 |---|---|---|
 | rain | Tropical Jungle (11) | Crabmon |
-| storm | Mt. Panorama Plains (19) | Thundermon |
-| sandstorm | Great Canyon Top Area (37) | Ankylomon |
+| storm | Path Thru Mt. Panorama (20) | Thundermon |
+| sandstorm | Fortress Entrance (40) | Ankylomon |
 | blizzard | Freezeland (89) | Sorcermon |
 | mist | Overdell Cemetery (35) | Kyukimon |
 

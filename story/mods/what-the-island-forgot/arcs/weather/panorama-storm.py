@@ -1,9 +1,9 @@
-# Mt. Panorama Plains (screen 19): a Thundermon rides in with the storm.
+# Path Thru Mt. Panorama (screen 20): a Thundermon rides in with the storm.
 from dw import *
-from dw.base.mt_panorama_plains import plains
+from dw.base.path_thru_mt_panorama_20 import panorama
 from ...state import daily_gifts
 
-storm_thundermon = plains.npc(Species.Thundermon, at=(3550, -50), hp=1700, mp=2400, offense=420, defense=200, speed=185, brain=175, bits=450,
+storm_thundermon = panorama.npc(Species.Thundermon, at=(350, -2400), hp=1700, mp=2400, offense=420, defense=200, speed=185, brain=175, bits=450,
                                 autotalk=True, flees=True, still=True, when=weather.storm)
 
 
