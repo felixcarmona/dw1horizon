@@ -928,6 +928,7 @@ class Module:
                 raise self.err(h.when, 'when=True: a guard that always holds', own_hint)
             b = Body(self, h.arg if h.kind == 'talk' else None, h.kind); b.before = True; b.handler = h.fn.name
             pre = []; c = self.guard_cond(h, pre)
+            if h.kind == 'talk': self.check_talk_loop(h)
             if h.kind == 'enter' and DEATH_SCREENS & set(self.screens.get(h.target, {}).get('ids') or ()):
                 # the partner's death and lost lives load this screen behind their scenes, and that load runs its enter
                 # code: an added line waits for a real homecoming (engine.death_map_entry, checkShopMap in C). Last: IF
@@ -937,6 +938,26 @@ class Module:
             if h.kind == 'talk' and not (body and body[-1].strip().split('    //')[0] == 'return;'): body.append('return;')    # (a warp ends with one)
             out += [f'        if ({c}) {{    // @py {h.node.lineno}'] + ['            ' + l if l else '' for l in body] + ['        }']
         return out + ['    }']
+
+    def check_talk_loop(self, h):
+        """An added on_talk's `return npc.talk()` runs the section again from the top, its own handler first: unless the path
+        to it changes something its `when=` reads, the guard still holds and the handler answers again, forever (the sewer
+        Numemon's hint, v0.0.13). Path by path: the writes before the jump in its block and in the blocks around it."""
+        reads = guard_reads(h.when)
+        def walk(stmts, written):
+            for s in stmts:
+                if isinstance(s, ast.Return) and is_talk_of(s.value, h.arg) and not (written & reads):
+                    self.errors.append(self.err(s, f'{h.fn.name}: `return {h.arg}.talk()` runs this handler again (its `when=` still '
+                                                   'holds), and the talk never ends',
+                                                f'`return {h.arg}.base_talk()` goes on into the base\'s own talk; or set something '
+                                                'the guard reads before the jump'))
+                for field in ('body', 'orelse', 'handlers', 'finalbody'):
+                    sub = getattr(s, field, None)
+                    if isinstance(sub, list) and sub and isinstance(sub[0], ast.stmt): walk(sub, set(written))
+                if isinstance(s, ast.Match):
+                    for case in s.cases: walk(case.body, set(written))
+                written |= state_writes(s)
+        walk(h.fn.body, set())
 
     def guard_cond(self, h, pre):
         """A handler's `when=` -> DWS. A guard tests saved state: what the game reads only when a line runs is refused."""
@@ -1056,6 +1077,41 @@ class Module:
     def shared_block(self, name, fn):
         b = Body(self, None, 'shared')
         return [f'    shared {name} {{'] + b.block(fn.body, 2) + ['    }']
+
+
+def state_key(e):
+    """`root2`, `pstat(139)`, `trigger(50)`, `door.s52_s55.set()`'s `door` -> a key for the state it names, else None."""
+    while isinstance(e, ast.Attribute): e = e.value
+    if isinstance(e, ast.Name): return e.id
+    if isinstance(e, ast.Call) and isinstance(e.func, ast.Name) and e.func.id in ('pstat', 'trigger') and e.args \
+            and isinstance(e.args[0], ast.Constant):
+        return f'{e.func.id}({e.args[0].value})'
+    return None
+
+
+def guard_reads(when):
+    """The saved state a `when=` reads: names and pstat(N) / trigger(N)."""
+    out = set()
+    for n in ast.walk(when):
+        k = state_key(n) if isinstance(n, (ast.Name, ast.Call)) else None
+        if k: out.add(k)
+    return out
+
+
+def state_writes(stmt):
+    """What a statement changes: `x.set()`, `x.clear()`, `x.add(1)`, `pstat(N).set(...)` (anywhere inside it)."""
+    out = set()
+    for n in ast.walk(stmt):
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr in ('set', 'clear', 'add', 'sub', 'toggle'):
+            k = state_key(n.func.value)
+            if k: out.add(k)
+    return out
+
+
+def is_talk_of(v, npc):
+    """`npc.talk()`"""
+    return (isinstance(v, ast.Call) and isinstance(v.func, ast.Attribute) and v.func.attr == 'talk'
+            and isinstance(v.func.value, ast.Name) and v.func.value.id == npc)
 
 
 class Body:
@@ -1732,6 +1788,12 @@ class Body:
             raise self.err(f, f'"{f.id}" is not a shared def or a handler of this file')
         if isinstance(f, ast.Attribute) and f.attr == 'talk' and isinstance(f.value, ast.Name) and f.value.id in self.m.npcs:
             return f'sec{self.m.npcs[f.value.id]["entity"]}'
+        if isinstance(f, ast.Attribute) and f.attr == 'base_talk' and isinstance(f.value, ast.Name) and f.value.id in self.m.npcs:
+            # the base's own talk, past the handlers added before it (backend.apply puts `secN_base:` there)
+            if not (self.before and self.kind == 'talk' and f.value.id == self.self_npc):
+                raise self.err(v, f'{f.value.id}.base_talk() goes on into the base\'s talk from a handler added to {f.value.id} '
+                                  f'(`@{f.value.id}.on_talk(when=...)`)', f'elsewhere, `return {f.value.id}.talk()`')
+            return f'sec{self.m.npcs[f.value.id]["entity"]}_base'
         raise self.err(v, 'not a shared def or handler')
 
     def if_(self, s, ind):

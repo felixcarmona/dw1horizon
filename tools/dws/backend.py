@@ -971,7 +971,9 @@ def apply(comp, workdir):
                 at = text
                 if k is None:                               # a section another source of this script added above: its code waits in tail
                     at = tail; k = next(k for k, l in enumerate(tail) if l.split(';')[0].strip() == f'{lab}:')
-                at[k + 1:k + 1] = [f'    ; --- dws ({os.path.basename(path)})'] + code + ['    ; --- end dws']
+                # `secN_base:` marks the base's own code, after every block added before it (`return npc.base_talk()`)
+                base = [] if any(l.split(';')[0].strip() == f'sec{sec}_base:' for l in at) else [f'sec{sec}_base:']
+                at[k + 1:k + 1] = [f'    ; --- dws ({os.path.basename(path)})'] + code + ['    ; --- end dws'] + base
                 report.append(f'script {script} section {sec}: inserted at the start ({len(code)} lines)')
             else:
                 lab = f'dws_sec{sec}_{comp.label("s")}'
