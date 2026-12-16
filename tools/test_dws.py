@@ -2284,7 +2284,7 @@ class PythonMods(unittest.TestCase):
         self.assertIn('goto sec6;', self.lowered(p))                        # the guard is false when it comes back: allowed
         src = head + '@tokomon.on_talk(when=trigger(5))\ndef t():\n    say("x")\n    return tokomon.base_talk()\n'
         root, (p,) = self.mod({'a.py': src})
-        self.assertIn('goto sec6_base;', self.lowered(p))
+        self.assertRegex(self.lowered(p), r'goto (after_t_\w+);[^\n]*\n(.*\n)*?        \1:')
         out = os.path.join(tempfile.mkdtemp(dir=TMP), 'DG.SCN')
         r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools/dws.py'), 'check', p, '--build', '-o', out],
                            capture_output=True, text=True)

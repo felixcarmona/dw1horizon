@@ -8,7 +8,7 @@ its line, column and a rewrite hint. The DWS it produces is what the compiler, `
 The lowering is the inverse of the base view's printer (tools/dws/py/view.py): every form the view prints lowers to the
 DWS it was printed from. The forms only mods use (guards, quests, flags, new NPCs, inline text) are in `Module.mod_*`."""
 from ..targets import profile_pool
-import ast, difflib, json, os, re
+import ast, difflib, json, os, re, zlib
 from ..diag import DwsError
 from .. import backend as BE
 from . import naming as N
@@ -927,6 +927,8 @@ class Module:
             if isinstance(h.when, ast.Constant) and h.when.value is True:
                 raise self.err(h.when, 'when=True: a guard that always holds', own_hint)
             b = Body(self, h.arg if h.kind == 'talk' else None, h.kind); b.before = True; b.handler = h.fn.name
+            # `return npc.base_talk()` lands after this handler's block (labels are the script's: the file and line name it)
+            b.after = f'after_{h.fn.name}_{zlib.crc32(os.path.basename(self.path).encode()) & 0xffff:04x}_{h.node.lineno}'
             pre = []; c = self.guard_cond(h, pre)
             if h.kind == 'talk': self.check_talk_loop(h)
             if h.kind == 'enter' and DEATH_SCREENS & set(self.screens.get(h.target, {}).get('ids') or ()):
@@ -937,6 +939,7 @@ class Module:
             body = (['engine.cutscene = true;'] if h.scene else []) + [l[8:] if l.startswith('        ') else l for l in b.block(h.fn.body, 2)]
             if h.kind == 'talk' and not (body and body[-1].strip().split('    //')[0] == 'return;'): body.append('return;')    # (a warp ends with one)
             out += [f'        if ({c}) {{    // @py {h.node.lineno}'] + ['            ' + l if l else '' for l in body] + ['        }']
+            if any(f'goto {b.after};' in l for l in body): out.append(f'        {b.after}:')
         return out + ['    }']
 
     def check_talk_loop(self, h):
@@ -1789,11 +1792,11 @@ class Body:
         if isinstance(f, ast.Attribute) and f.attr == 'talk' and isinstance(f.value, ast.Name) and f.value.id in self.m.npcs:
             return f'sec{self.m.npcs[f.value.id]["entity"]}'
         if isinstance(f, ast.Attribute) and f.attr == 'base_talk' and isinstance(f.value, ast.Name) and f.value.id in self.m.npcs:
-            # the base's own talk, past the handlers added before it (backend.apply puts `secN_base:` there)
-            if not (self.before and self.kind == 'talk' and f.value.id == self.self_npc):
+            # on as if this handler's guard had not held: the handlers added after it, then the base's own talk
+            if not (self.before and self.kind == 'talk' and f.value.id == self.self_npc and getattr(self, 'after', None)):
                 raise self.err(v, f'{f.value.id}.base_talk() goes on into the base\'s talk from a handler added to {f.value.id} '
                                   f'(`@{f.value.id}.on_talk(when=...)`)', f'elsewhere, `return {f.value.id}.talk()`')
-            return f'sec{self.m.npcs[f.value.id]["entity"]}_base'
+            return self.after
         raise self.err(v, 'not a shared def or handler')
 
     def if_(self, s, ind):

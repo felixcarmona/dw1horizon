@@ -181,8 +181,9 @@ an `IF`'s clauses left to right: `flowcmp` compares one node per clause.)
 
   In a handler added to a base NPC, `return jijimon.talk()` is the NPC's whole talk again, the added handlers first: while
   the guard still holds the same handler answers again and the talk never ends (the sewer Numemon's hint in v0.0.13).
-  `return jijimon.base_talk()` goes on into the game's own talk, past every added handler; the compiler refuses a
-  `return jijimon.talk()` there unless the path to it sets something the guard reads (the card rivals' `pstat(139)`).
+  `return jijimon.base_talk()` goes on as if that guard had not held: the handlers added after it, then the game's own
+  talk. The compiler refuses a `return jijimon.talk()` there unless the path to it sets something the guard reads (the
+  card rivals' `pstat(139)`).
 
   A new NPC's `when=` is its presence: the compiler writes it into the screen's MAPHEAD setup (`IF ... LOAD/SET_DIGIMON`),
   which every engine runs. It tests saved state and **the clock**, as the game's own shopkeepers do: an NPC there only at
