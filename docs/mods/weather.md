@@ -63,7 +63,13 @@ Overdell Cemetery has no free NPC slot, so Kyukimon takes the third Soulmon's (`
 in the mist Kyukimon stands there, in any other weather nobody does. The other two Soulmon come and go as in the original
 game and can be recruited in every weather. Kyukimon stays away while the departed partner's spirit or the resident
 challenger Bakemon waits there: that meeting is one against one, and the screen's heap has no room for both models (the
-heap check knows the two presence tests exclude each other).
+heap check knows the two presence tests exclude each other). Thundermon likewise stays away from Path Thru Mt. Panorama
+on the days the resident challenger Vademon waits there: the screen's heap has no room for Vademon, its two wild
+Digimon and Thundermon together.
+
+Each visitor stands where the player sees it on arriving or on walking through its screen, never under the care bars or
+past the edge of the picture (Crabmon's first spot was at the very bottom of the beach, where it could only be seen by
+walking on top of it).
 
 In the open battle, a Digimon of the screen that did not start it can be pulled in as a second enemy. Bakemon, who waits
 there in the mist, has no faint clip, so the battle could never end. The pull-in now skips every NPC whose model has no
