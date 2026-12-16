@@ -92,7 +92,7 @@
  "272": {"model": "272-Woodmon.MMD", "aliases_applied": true},
  "273": {"model": "273-Floramon.MMD", "aliases_applied": true, "field_overlay": "floramon-pace"},
  "274": {"model": "274-Blossomon.MMD", "aliases_applied": true},
- "275": {"model": "275-Scorpiomon.MMD", "aliases_applied": true, "field_hover": {"0": [32, 48], "1": [32, 48], "2": [82, 138], "3": [82, 138], "4": [82, 130], "18": [32, 48]}, "technique_aliases": {"Landslide": "Aurora Freeze"}},
+ "275": {"model": "275-Scorpiomon.MMD", "aliases_applied": true, "field_hover": {"0": [32, 48], "1": [32, 48], "2": [82, 138], "3": [82, 138], "4": [82, 130], "18": [32, 48], "5": [32, 48], "7": [32, 48], "8": [32, 48], "10": [32, 48], "12": [32, 48], "13": [32, 48], "14": [32, 48], "15": [32, 48], "16": [32, 48], "17": [32, 48], "19": [32, 48], "11": [32, 90]}, "technique_aliases": {"Landslide": "Aurora Freeze"}},
  "276": {"model": "276-Baihumon.MMD", "aliases_applied": true, "technique_aliases": {"Fissure": "DG Dimension"}},
  "277": {"model": "277-SkullMeramon.MMD", "aliases_applied": true, "field_overlay": "skullmeramon-chibi"},
  "278": {"model": "278-Octomon.MMD", "aliases_applied": true, "movement_sound": 17, "technique_aliases": {"Aqua Jet": "Tremar", "Rain Dance": "Aqua Magic", "Whirlpool": "Tremar", "Hydro Cannon": "Giga Freeze"}},
