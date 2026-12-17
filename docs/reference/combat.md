@@ -894,7 +894,7 @@ stats. There are no bits, items, stat gains or learning in the arena
 (PStat 0xFF, cup triggers).
 
 **Medals** (`checkTournamentMedalConditions`, `tournament.c:168`; opcode
-`CALL_ROUTINE 22`): the 6 grade cups → medal 0; the 5 Version cups → 1; the
+`CALL_ROUTINE 22`): the 6 grade cups → medal 0 (in this mod D, C, B, A, S and E, the Rookie cup 23); the 5 Version cups → 1; the
 7 element cups → 2; Dino/Wing/Animal/Human → 3; `TOURNAMENT_WINS ≥ 100` → 4;
 the 66 cards and having finished the game → medal 12.
 
@@ -918,8 +918,9 @@ the start (`INITIAL_COMBAT_STATS`) and restores it at the end.
 
 ## Notes
 
-- Grade R (cup 5): `STD_OPPONENT_BASE_STATS[5] = 0` (rivals would have 0 HP) and `startTournament` counts it won
-  with 2 wins. It looks unused.
+- Cup 5 (once "Grade R"): `STD_OPPONENT_BASE_STATS[5] = 0` (rivals would have 0 HP) and `startTournament` counts it won
+  with 2 wins. It is never scheduled and no script starts it; the game has no Grade R. The lowest grade is Grade E, the
+  Rookie cup (cup 23), held every day (`tournaments.schedule`), and the Grade Cups medal counts it.
 - Winning the Beetle Cup (22) sets trigger 15 + 22 = 37, which is also `TRIGGER_TOURNAMENT_REGISTERED`
   (`utils2.c:653-663` clears it just before).
 - The per-cup lists (text, requirements, eligible, overlevel, rivals) live in section 10 of the arena script in

@@ -201,5 +201,30 @@ class CupLists(unittest.TestCase):
                     self.assertIn(t, entrants, (cup, s['name']))
 
 
+class GradeE(unittest.TestCase):
+    """The lowest grade is Grade E (the Rookie cup, 23), held every day; the game has no Grade R."""
+
+    def test_grade_e_is_held_every_day_and_cup_5_never(self):
+        root = Path(__file__).resolve().parents[1]
+        days = json.loads((root / 'content/tables/tournaments.json').read_text())['tournaments']['schedule']
+        self.assertEqual(len(days), 30)
+        for day, row in enumerate(days):
+            self.assertIn(23, row, day)
+            self.assertNotIn(5, row, day)
+            held = [c for c in row if c != 255]
+            self.assertEqual(len(held), len(set(held)), day)
+
+    def test_no_language_names_a_grade_r(self):
+        root = Path(__file__).resolve().parents[1]
+        for path in sorted((root / 'text').glob('*/names.json')):
+            names = json.loads(path.read_text())
+            self.assertEqual(names['main.STR_TOURNAMENT_NAME_ROOKIE_CUP'], names['main.STR_TOURNAMENT_NAME_GRADE_R'], path)
+            self.assertNotRegex(names['main.STR_TOURNAMENT_NAME_ROOKIE_CUP'], r'R(?:級|级)?$', path)
+        for path in sorted((root / 'text').glob('*/dialogue/*.json')):
+            for key, pages in json.loads(path.read_text()).items():
+                if re.match(r's(102|168|209|213)\.sec10\.u(5|22)$', key):
+                    self.assertNotRegex(pages[0][0], r'R(?: ?-|級|级|－)', (path, key))
+
+
 if __name__ == '__main__':
     unittest.main()

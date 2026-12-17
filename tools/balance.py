@@ -690,8 +690,8 @@ def encode_medals(rows):
         if k not in MEDAL_KINDS or (MEDAL_KINDS[k][1] is not None and len(args) != MEDAL_KINDS[k][1]):
             raise SystemExit(f'{w}: when is [kind, numbers...]: ' + '; '.join(f'{n} {"a list of" if c is None else c} number(s)' for n, (_, c) in MEDAL_KINDS.items()))
         if k == 'allCups':                                   # the C reads the ids as a 64-bit mask in a, b
-            if not args or any(not (0 <= c < 23 or 30 <= c <= 42) for c in args):
-                raise SystemExit(f'{w}: allCups lists cups with a win trigger: 0-22 and 30-42')
+            if not args or any(not (0 <= c <= 23 or 30 <= c <= 42) for c in args):
+                raise SystemExit(f'{w}: allCups lists cups with a win trigger: 0-23 and 30-42')
             mask = sum(1 << c for c in set(args))
             args = [struct.unpack('<i', struct.pack('<I', mask >> s & 0xffffffff))[0] for s in (0, 32)]
         by = r.get('checkedBy', [])

@@ -1,12 +1,12 @@
 {
-  "_comment": "When a medal is awarded. The C holds none: the rows start unused and the build writes these (at most 23); a medal with no row here is never awarded by the game itself (the story can still award it). when = [kind, numbers]: allTriggers [first, count] all set; wins [n] tournament wins >= n; allCards [trigger, end] every real authored card below the id `end` owned (0: every card) and that trigger set (-1: none); allMoves [n] the first n techniques learned; everyMove [n] the first n techniques and every technique of the new rows; stats [hpMp, others] all six base stats at least; money [n] exactly; year [n] exactly; allRaised [first, end] the species first..end-1 raised once; fish [n] caught >= n; allPartners [] every species a partner can be raised once; residents [originals] every city resident recruited (1: only the original game's fifty); allCups [cup, ...] every listed cup won (0-22 and 30-42); tamerLevel [n] tamer level at least n. needs: the OPTIONS switch the row waits for (newDigimon, newCards, extendedStory), or a list of them (all of them on); hiddenWithout: the medal is not shown while that switch is off. checkedBy: tick = every tamer tick, script = the card-trader routine (the textbox shown is `text`). levelUp raises the tamer level.",
+  "_comment": "When a medal is awarded. The C holds none: the rows start unused and the build writes these (at most 23); a medal with no row here is never awarded by the game itself (the story can still award it). when = [kind, numbers]: allTriggers [first, count] all set; wins [n] tournament wins >= n; allCards [trigger, end] every real authored card below the id `end` owned (0: every card) and that trigger set (-1: none); allMoves [n] the first n techniques learned; everyMove [n] the first n techniques and every technique of the new rows; stats [hpMp, others] all six base stats at least; money [n] exactly; year [n] exactly; allRaised [first, end] the species first..end-1 raised once; fish [n] caught >= n; allPartners [] every species a partner can be raised once; residents [originals] every city resident recruited (1: only the original game's fifty); allCups [cup, ...] every listed cup won (0-23 and 30-42); tamerLevel [n] tamer level at least n. needs: the OPTIONS switch the row waits for (newDigimon, newCards, extendedStory), or a list of them (all of them on); hiddenWithout: the medal is not shown while that switch is off. checkedBy: tick = every tamer tick, script = the card-trader routine (the textbox shown is `text`). levelUp raises the tamer level.",
   "medals": [
     {
       "medal": 0,
-      "when": ["allTriggers", 15, 6],
+      "when": ["allCups", 0, 1, 2, 3, 4, 23],
       "checkedBy": ["script"],
       "text": 0,
-      "note": "all six cups D, C, B, A, S, R won (triggers 15-20)"
+      "note": "all six Grade cups won: D, C, B, A, S (triggers 15-19) and E, the Rookie cup 23 (trigger 145). Grade R (cup 5) is never held, so its trigger 20 was never set"
     },
     {
       "medal": 1,
