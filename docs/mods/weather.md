@@ -12,8 +12,8 @@ OPTIONS has a **WEATHER** switch (ON by default); OFF, no screen has weather ([o
   year, the day, the block of hours and the climate, so nothing is stored or saved: leaving and coming back, or loading
   a save, finds the same weather, and every screen of a climate shares it.
 - A screen has weather only if it has a day and night cycle. Interiors never do. Two exceptions: Overdell Cemetery is
-  outdoors without a day and night cycle and has its climate all the same; the Drill Tunnel (all its floors but the Residential
-  Area and the Underground Pond) and the Lava Cave are indoors but have the heat wave, and only that.
+  outdoors without a day and night cycle and has its climate all the same; the Drill Tunnel (all its floors but the Underground Pond)
+  and the Lava Cave are indoors but have the heat wave, and only that.
 - When the block changes while the player stands on a screen, the weather fades in or out over a few seconds. On
   arriving at a screen it is already there.
 
@@ -39,9 +39,9 @@ when dusk starts at 16:00, never comes at night and, when drawn for the 4-8 h bl
 for Overdell and the one Drill Tunnel screen that is outdoors (TUNN09); the Lava Cave and the rest of the Drill Tunnel
 have no day and night cycle, yet they have the volcanic climate too: of its draw (heat wave, storm, rain, mist) an indoor screen
 keeps only the heat wave, drawn exactly as for Overdell (the same block of hours, so the heat comes into the caves while it lies over
-the open screens) but day and night: the daytime rule applies outdoors only, so a cave's heat wave is not cleared at dusk and is there from the start of its block at night too, and is clear for the rest. The areas are the original's zones 12 to 14 (Drill Tunnel,
-2nd and 3rd floor: screens 24-26, 29, 126) and 17 (Lava Cave: 30, 31, 33, 122-125); the Residential Area (27) and the Underground
-Pond (28) stay without weather. Rain, storm and mist never fall inside a cave. A field battle in a cave under the heat wave
+the open screens) but day and night: the daytime rule applies outdoors only, so a cave's heat wave is not cleared at dusk and is there from the start of its block at night too, and is clear for the rest. The areas are the original's zones 12 to 15 (Drill Tunnel,
+2nd and 3rd floor and Residential Area: screens 24-27, 29, 126) and 17 (Lava Cave: 30, 31, 33, 122-125); the Underground
+Pond (28) stays without weather. Rain, storm and mist never fall inside a cave. A field battle in a cave under the heat wave
 favours Fire and hinders Ice like any other. The Horizon-added Overdell Pass screens
 (330-335) are desert and so get it too. The chances per draw of 32 are a share of the daytime: 3/32 is about 9 % of the
 blocks it can show in. The glow is an added tint of (0x34, 0x0e, 0x00) at full strength (red-orange: a council member found the first one, 0x2c, 0x14, 0x00, too yellow on grass), the `MOD_WEATHER_LOOK` row of the patch, whose particle columns also hold the sparks (`vx 1, vy -1`: about a pixel a tick upward, `count 64`, colour 0xff, 0xb0, 0x30). A council member found the glow alone too easy to miss; the sparks use the existing flake path, so they cost no code and no executable bytes.
