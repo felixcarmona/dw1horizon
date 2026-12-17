@@ -535,6 +535,7 @@ SETTINGS has these cards after AUTO UPDATE (names are constants in `overlay.c`);
   nothing. `--focus-test LOST_MS:GAINED_MS` pushes synthetic focus events for the test.
 - PGXP: YES or NO (default), key `pgxp`. DuckStation's geometry correction: the core's `swanstation_GPU_PGXPEnable`,
   applied at once.
+- SCREEN ORIENTATION (phones only, Android and iOS; hidden on desktop): AUTO (default, the screen turns freely), PORTRAIT or LANDSCAPE (locked), key `orientation` (`0`, `1`, `2`). On Android it sets the activity's requested orientation at once (the manifest's full sensor otherwise wins); on iOS it sets SDL's orientation hint, which takes effect at the next turn of the phone.
 - TEXTURE FILTER: OFF (default), JINC2 or XBR, key `filter` (`off`, `jinc2`, `xbr`): the core's
   `swanstation_GPU_TextureFilter` (`Nearest`, `JINC2`, `xBR`), applied at once. The core has one filter for textures and
   sprites alike, so it also softens the 3D models, the HUD and the text, not only the map backgrounds (the maps are
