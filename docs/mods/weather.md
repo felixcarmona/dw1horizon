@@ -13,7 +13,7 @@ OPTIONS has a **WEATHER** switch (ON by default); OFF, no screen has weather ([o
   a save, finds the same weather, and every screen of a climate shares it.
 - A screen has weather only if it has a day and night cycle. Interiors never do. Two exceptions: Overdell Cemetery is
   outdoors without a day and night cycle and has its climate all the same; the Drill Tunnel (all its floors but the Underground Pond)
-  and the Lava Cave are indoors but have the heat wave, and only that.
+  and the Lava Cave are indoors (TUNN09, screen 32, is treated as they are) but have the heat wave, and only that.
 - When the block changes while the player stands on a screen, the weather fades in or out over a few seconds. On
   arriving at a screen it is already there.
 
@@ -27,7 +27,7 @@ OPTIONS has a **WEATHER** switch (ON by default); OFF, no screen has weather ([o
 | cold | Freezeland | blizzard 5 |
 | misty | Misty Trees (its own mist is always there) | rain 3, storm 1 |
 | wasteland | Trash Mountain, Overdell Cemetery, Overdell, Great Canyon Entrance, The Bone Field, Overdell Pass | mist 2, rain 1 |
-| volcanic | the Drill Tunnel (the open screen: every weather; the tunnel floors: the heat wave only), the Lava Cave (the heat wave only) | heat wave 3, storm 2, rain 1, mist 1 |
+| volcanic | the Drill Tunnel (all its floors and the open screen TUNN09: the heat wave only, day and night), the Lava Cave (the heat wave only, day and night) | heat wave 3, storm 2, rain 1, mist 1 |
 
 A new screen names its climate in its file (`"climate": "savanna"`, see `tools/screens.py`); without the key it never
 has weather. The original areas' climates are the table `MOD_AREA_CLIMATE` of the patch, by area name.
@@ -36,11 +36,10 @@ has weather. The original areas' climates are the table `MOD_AREA_CLIMATE` of th
 follows the game's own time of day (`content/tables/daytime.json`): outdoors it is cleared whenever it is not day, so it fades out
 when dusk starts at 16:00, never comes at night and, when drawn for the 4-8 h block, starts at dawn (6:00). Desert
 (Great Canyon, Fortress Entrance), savanna (Gear Savanna) and the volcanic climate draw it. Volcanic is a ninth climate
-for the one Drill Tunnel screen that is outdoors (TUNN09); the Lava Cave and the rest of the Drill Tunnel
-have no day and night cycle, yet they have the volcanic climate too: of its draw (heat wave, storm, rain, mist) an indoor screen
-keeps only the heat wave, drawn exactly as for the open Drill Tunnel screen (TUNN09: the same block of hours, so the heat comes into the caves while it lies over
+for the Drill Tunnel and the Lava Cave. Their screens have no day and night cycle (but one), yet they have the volcanic climate: of its draw (heat wave, storm, rain, mist) an indoor screen
+keeps only the heat wave, drawn exactly as for Overdell (the same block of hours, so the heat comes into the caves while it lies over
 the open screens) but day and night: the daytime rule applies outdoors only, so a cave's heat wave is not cleared at dusk and is there from the start of its block at night too, and is clear for the rest. The areas are the original's zones 12 to 15 (Drill Tunnel,
-2nd and 3rd floor and Residential Area: screens 24-27, 29, 126) and 17 (Lava Cave: 30, 31, 33, 122-125); the Underground
+2nd and 3rd floor and Residential Area: screens 24-27, 29, 126) and 17 (Lava Cave: 30, 31, 33, 122-125); the one Drill Tunnel screen with a day and night cycle, TUNN09 (screen 32, area 12), is treated as the caves are (only the heat wave, day and night; before, it had every weather of the climate and the heat wave by day only); the Underground
 Pond (28) stays without weather. Rain, storm and mist never fall inside a cave. A field battle in a cave under the heat wave
 favours Fire and hinders Ice like any other. Overdell, Great Canyon Entrance, The Bone Field and the Horizon-added Overdell Pass screens
 (330-335) share Overdell Cemetery's wasteland weather (Panon's request, 2026-12-17), so they have no heat wave; the cemetery keeps its own entry in the area table, ready for an own weather later. The chances per draw of 32 are a share of the daytime: 3/32 is about 9 % of the

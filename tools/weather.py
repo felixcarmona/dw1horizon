@@ -4,7 +4,7 @@
 Every four game hours each climate draws its weather from the date alone, so the forecast of any day is known here
 without running the game. An outdoor screen (one with a day and night cycle) has the climate of its area; a screen
 without one never has weather, except Overdell Cemetery (area 19), outdoors with no day and night: it has its climate,
-and the Drill Tunnel (areas 12-15) and the Lava Cave (17), whose volcanic climate brings only its heat wave indoors,
+and the Drill Tunnel (areas 12-15, TUNN09 = screen 32 included) and the Lava Cave (17), whose volcanic climate brings only its heat wave indoors,
 day and night (outdoors it is daytime only).
 
 Usage:
