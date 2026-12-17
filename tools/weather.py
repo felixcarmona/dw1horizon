@@ -4,11 +4,12 @@
 Every four game hours each climate draws its weather from the date alone, so the forecast of any day is known here
 without running the game. An outdoor screen (one with a day and night cycle) has the climate of its area; a screen
 without one never has weather, except Overdell Cemetery (area 19), outdoors with no day and night: it has its climate,
-and the Drill Tunnel (areas 12-14) and the Lava Cave (17), whose volcanic climate brings only its heat wave indoors.
+and the Drill Tunnel (areas 12-14) and the Lava Cave (17), whose volcanic climate brings only its heat wave indoors,
+day and night (outdoors it is daytime only).
 
 Usage:
-  weather.py forecast CLIMATE [--year Y] [--day D] [--days N]   the six draws of each day
-  weather.py find WEATHER CLIMATE [--year Y] [--day D]          the next date and hour with that weather
+  weather.py forecast CLIMATE [--cave] [--year Y] [--day D] [--days N]   the six draws of each day
+  weather.py find WEATHER CLIMATE [--cave] [--year Y] [--day D]        the next date and hour with that weather
   weather.py odds                                                each climate's chances
   weather.py check                                               the tables here against the patch's
 """
@@ -38,21 +39,23 @@ def daytime(hour):
     return hours['dawn'] <= hour < hours['dusk']
 
 
-def weather(climate, year, day, hour):
+def weather(climate, year, day, hour, indoors=False):
     """The weather id (index of WEATHERS) a climate (1-9) has at that date and hour: the draw of its block of four hours,
-    and the heat wave only in the daytime."""
+    and the heat wave only in the daytime outdoors. Indoors (the Drill Tunnel, the Lava Cave: climate 9) only the heat wave
+    comes, day and night."""
     if not 1 <= climate <= len(CLIMATES): return 0
     h = ((((year * DAYS_PER_YEAR + day) * 6 + hour // BLOCK_HOURS) * 16 + climate) * 0x9E3779B1) & 0xFFFFFFFF
     h = (((h ^ (h >> 15)) * 0x85EBCA6B)  & 0xFFFFFFFF) >> 27
     w = (DRAWS[climate - 1] >> (h * 4)) & 15 if h < 8 else 0
-    return 0 if w == HEAT and not daytime(hour) else w
+    if w == HEAT: return 0 if not indoors and not daytime(hour) else w
+    return 0 if indoors and climate == 9 else w
 
 
-def block_weather(climate, year, day, block_hour):
+def block_weather(climate, year, day, block_hour, indoors=False):
     """(weather, an hour of it) for the block that starts at block_hour: a heat wave drawn for a block that starts before dawn
     shows from dawn, so that hour is the one to set the clock to."""
     for hour in range(block_hour, block_hour + BLOCK_HOURS):
-        w = weather(climate, year, day, hour)
+        w = weather(climate, year, day, hour, indoors)
         if w: return w, hour
     return 0, block_hour
 
@@ -101,7 +104,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
     f = sub.add_parser('forecast'); f.add_argument('climate'); f.add_argument('--days', type=int, default=5)
-    g = sub.add_parser('find'); g.add_argument('weather', choices=WEATHERS[1:]); g.add_argument('climate')
+    f.add_argument('--cave', action='store_true', help='an indoor screen of the volcanic climate (Drill Tunnel, Lava Cave)')
+    g = sub.add_parser('find'); g.add_argument('weather', choices=WEATHERS[1:]); g.add_argument('climate'); g.add_argument('--cave', action='store_true')
     for p in (f, g):
         p.add_argument('--year', type=int, default=0); p.add_argument('--day', type=int, default=0)
     sub.add_parser('odds'); sub.add_parser('check')
@@ -119,13 +123,13 @@ def main():
     if a.cmd == 'forecast':
         for d in range(a.day, a.day + a.days):
             y, dd = a.year + d // DAYS_PER_YEAR, d % DAYS_PER_YEAR
-            print(f'year {y} day {dd:2}: ' + '  '.join(f'{h:02}h {WEATHERS[block_weather(c, y, dd, h)[0]]:9}' for h in range(0, 24, BLOCK_HOURS)))
+            print(f'year {y} day {dd:2}: ' + '  '.join(f'{h:02}h {WEATHERS[block_weather(c, y, dd, h, a.cave)[0]]:9}' for h in range(0, 24, BLOCK_HOURS)))
         return 0
     want = WEATHERS.index(a.weather)
     for d in range(a.day, a.day + 3000):
         y, dd = a.year + d // DAYS_PER_YEAR, d % DAYS_PER_YEAR
         for h in range(0, 24, BLOCK_HOURS):
-            w, hour = block_weather(c, y, dd, h)
+            w, hour = block_weather(c, y, dd, h, a.cave)
             if w == want:
                 print(f'year {y} day {dd} hour {hour}'); return 0
     print('never: that climate does not draw it'); return 1

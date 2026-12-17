@@ -1,6 +1,6 @@
-From 0de7311dae8336e50502c0c76f678ef356fc7c1a Mon Sep 17 00:00:00 2001
+From c2b266420ddc111bdc4ba3d1f9d360b3815af765 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
-Date: Thu, 17 Dec 2026 14:34:58 +0000
+Date: Thu, 17 Dec 2026 14:45:31 +0000
 Subject: [PATCH] Weather: the heat wave also comes into the Drill Tunnel and
  the Lava Cave
 
@@ -10,7 +10,7 @@ The caves have no day and night, so modWeatherAt answered clear for them. Areas 
  1 file changed, 13 insertions(+), 8 deletions(-)
 
 diff --git a/src/main/overworld.c b/src/main/overworld.c
-index 9ff02262..d20edf00 100644
+index 9ff02262..e9c28c7b 100644
 --- a/src/main/overworld.c
 +++ b/src/main/overworld.c
 @@ -602,9 +602,9 @@ void renderMapOverlays(LocalMapObjectInstance *instances, int16_t screenX,
@@ -59,7 +59,7 @@ index 9ff02262..d20edf00 100644
  	}
  	draw = (MOD_CLIMATE_DRAWS[climate - 1] >> (draw * 4)) & 15;
 -	if (draw == MOD_WEATHER_HEAT && modTimeOfDay(HOUR) != 2) { /* the heat wave is a daytime weather: dusk (16 h) ends it, dawn (6 h) lets it come */
-+	if (draw == MOD_WEATHER_HEAT ? modTimeOfDay(HOUR) != 2 /* a daytime weather: dusk (16 h) ends it, dawn (6 h) lets it come */
++	if (draw == MOD_WEATHER_HEAT ? !indoors && modTimeOfDay(HOUR) != 2 /* a daytime weather outdoors: dusk (16 h) ends it, dawn (6 h) lets it come; the caves have it day and night */
 +	    : indoors && climate == 9) { /* the caves have the heat wave and nothing else */
  		return 0;
  	}

@@ -32,14 +32,14 @@ OPTIONS has a **WEATHER** switch (ON by default); OFF, no screen has weather ([o
 A new screen names its climate in its file (`"climate": "savanna"`, see `tools/screens.py`); without the key it never
 has weather. The original areas' climates are the table `MOD_AREA_CLIMATE` of the patch, by area name.
 
-**Heat wave.** A daytime weather: nothing falls: 64 small orange sparks rise slowly over the picture (flakes like the blizzard's, drifting up and to the right), a faint orange glow lies over it and a quiet hiss plays. It
-follows the game's own time of day (`content/tables/daytime.json`): it is cleared whenever it is not day, so it fades out
+**Heat wave.** Outdoors a daytime weather (underground it also comes at night, below): nothing falls: 64 small orange sparks rise slowly over the picture (flakes like the blizzard's, drifting up and to the right), a faint orange glow lies over it and a quiet hiss plays. It
+follows the game's own time of day (`content/tables/daytime.json`): outdoors it is cleared whenever it is not day, so it fades out
 when dusk starts at 16:00, never comes at night and, when drawn for the 4-8 h block, starts at dawn (6:00). Desert
 (Great Canyon, Fortress Entrance), savanna (Gear Savanna) and the volcanic climate draw it. Volcanic is a ninth climate
 for Overdell and the one Drill Tunnel screen that is outdoors (TUNN09); the Lava Cave and the rest of the Drill Tunnel
 have no day and night cycle, yet they have the volcanic climate too: of its draw (heat wave, storm, rain, mist) an indoor screen
 keeps only the heat wave, drawn exactly as for Overdell (the same block of hours, so the heat comes into the caves while it lies over
-the open screens, daytime by the game's clock only), and is clear for the rest. The areas are the original's zones 12 to 14 (Drill Tunnel,
+the open screens) but day and night: the daytime rule applies outdoors only, so a cave's heat wave is not cleared at dusk and is there from the start of its block at night too, and is clear for the rest. The areas are the original's zones 12 to 14 (Drill Tunnel,
 2nd and 3rd floor: screens 24-26, 29, 126) and 17 (Lava Cave: 30, 31, 33, 122-125); the Residential Area (27) and the Underground
 Pond (28) stay without weather. Rain, storm and mist never fall inside a cave. A field battle in a cave under the heat wave
 favours Fire and hinders Ice like any other. The Horizon-added Overdell Pass screens
@@ -55,6 +55,7 @@ python3 tools/weather.py odds
 python3 tools/weather.py forecast jungle --day 3 --days 5
 python3 tools/weather.py find blizzard cold        # the next date with it: set the clock there to test
 python3 tools/weather.py find heat savanna         # (the hour it prints is a daytime one)
+python3 tools/weather.py find heat volcanic --cave   # the same draw for the caves: any hour of the block, night included
 python3 tools/weather.py check                     # its tables against the patch's
 ```
 
@@ -148,7 +149,7 @@ rest). A particle's position is a function of its number and the time, moved aga
 per particle and the 60 fps passes draw it between ticks. Everything goes into ordering table entry 21, right in front
 of the map's own mist and behind the HUD; a translucent dialogue box lets it show through, as it does the map.
 
-Cost: 2 248 bytes of the main executable (so of the heap), 6 bytes of state. The heat wave in the caves added 32 bytes of the object file (modWeatherAt grew from 408 to 440 bytes, the area table keeps its 35).
+Cost: 2 248 bytes of the main executable (so of the heap), 6 bytes of state. The heat wave in the caves added 48 bytes of the object file (modWeatherAt grew from 408 to 456 bytes, the area table keeps its 35).
 
 ## Sound
 
