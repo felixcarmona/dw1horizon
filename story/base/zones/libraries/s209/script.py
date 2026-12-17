@@ -723,7 +723,7 @@ def talk():    # section 11
         shared L121:
         data(253, 7, 6, 254);
         shared L122:
-        data(253, 3, 7, 11, 39, 53);
+        data(253, 8, 26, 254);
         shared L123:
         data(3, 4, 8, 5, 7, 10, 12, 35, 47, 54, 61, 65, 254);
         shared L124:

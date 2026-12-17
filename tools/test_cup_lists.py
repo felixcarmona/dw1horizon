@@ -284,14 +284,28 @@ class CupLists(unittest.TestCase):
 
     def test_a_specialty_cup_takes_every_species_of_that_first_specialty(self):
         for cup, element in (('Fire', 'fire'), ('Grapple', 'battle'), ('ThunderWind', 'air'), ('Cool', 'ice'),
-                             ('Nature', 'nature'), ('Metalic', 'mech'), ('Filth', 'filth'), ('Dark', 'dark'),
+                             ('Nature', 'nature'), ('Metalic', 'mech'), ('Dark', 'dark'),
                              ('Holy', 'light'), ('Aqua', 'water'), ('Blade', 'weapon'), ('Gaia', 'earth')):
             entrants = set(self.entrants(cup))
-            # 2026-12-17: Ultimate and Mega only, the Filth Cup keeps every level
-            low = 3 if cup == 'Filth' else 5
+            # 2026-12-17: Ultimate and Mega only
             for t, s in self.species.items():
                 if 'partner' in s and self.level(t) >= 3 and s['specialties'][0] == element:
-                    self.assertEqual(t in entrants, self.level(t) >= low, (cup, s['name']))
+                    self.assertEqual(t in entrants, self.level(t) >= 5, (cup, s['name']))
+
+    def test_the_filth_cup_takes_filth_in_any_position_from_champion_up(self):
+        # 2026-12-17 (Panon): "Champions, Ultimates and Megas: Digimon with the Filth specialty in any position"; a cup-tag bit
+        # (cup-types.json "filth", bit 26, rule kind 8), since the tag holds only the first specialty
+        entrants = set(self.entrants('Filth'))
+        want = {t for t, s in self.species.items() if 'partner' in s and 'filth' in s['specialties'] and self.level(t) >= 4}
+        self.assertEqual(entrants, want)
+        self.assertGreaterEqual(len(want), 8)
+        self.assertTrue(any(self.species[t]['specialties'][0] != 'filth' for t in want))   # the later positions count
+        self.assertTrue(all(self.level(t) in (4, 5, 6) for t in want))                      # no Rookie
+        self.assertEqual(self.lists[CUPS.index('Filth')], ([], [RULE_MARK, 8, 26]))
+        types = json.load(open(ROOT / 'content/tables/cup-types.json'))
+        self.assertEqual(list(k for k in types if not k.startswith('_')).index('filth'), 26 - 23)
+        for t in want:
+            self.assertEqual(S.cup_tag(self.species[t]) >> 26 & 1, 1, t)
 
     def pool(self, element):
         """2026-12-17 (Panon): every partner species, the disc's and Horizon's, that is an Ultimate or a Mega with that first specialty."""

@@ -1,5 +1,5 @@
 {
-  "_comment": "The species each type cup takes, by id (the partner species of the council's lists; a cup rule of kind 8 asks for the bit). One bit of the cup tag per entry, from bit 23 in the order of this file (tools/species.py cup_tag; CUP_RULE_TAG_BIT, include/dw/cup_rules.h). aberration: the Aberration Cup (43, bit 23). versionH: the twenty species of the V-H Cup (44, rule kind 9, bit 24). versionHRecruit (bit 25, no cup of its own): the eighteen of them a city resident the player recruits, which the V-H Cup waits for (Veemon is never recruited here, and Zudomon only once the recruit changes add him: then add 219 here). Not listed because no partner species carries them: Darklizardmon, MudFrigimon, PlatinumSukamon, Weedmon and RedVegiemon.",
+  "_comment": "The species each type cup takes, by id (the partner species of the council's lists; a cup rule of kind 8 asks for the bit). One bit of the cup tag per entry, from bit 23 in the order of this file (tools/species.py cup_tag; CUP_RULE_TAG_BIT, include/dw/cup_rules.h). aberration: the Aberration Cup (43, bit 23). versionH: the twenty species of the V-H Cup (44, rule kind 9, bit 24). filth (bit 26, the Filth Cup, rule kind 8): the Champion, Ultimate and Mega partner species with the Filth specialty in any of their three slots. versionHRecruit (bit 25, no cup of its own): the eighteen of them a city resident the player recruits, which the V-H Cup waits for (Veemon is never recruited here, and Zudomon only once the recruit changes add him: then add 219 here). Not listed because no partner species carries them: Darklizardmon, MudFrigimon, PlatinumSukamon, Weedmon and RedVegiemon.",
   "aberration": [
     13,
     23,
@@ -98,5 +98,20 @@
     321,
     351,
     353
+  ],
+  "filth": [
+    11,
+    39,
+    42,
+    53,
+    65,
+    87,
+    120,
+    231,
+    264,
+    269,
+    303,
+    307,
+    332
   ]
 }

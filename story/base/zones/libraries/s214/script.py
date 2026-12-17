@@ -182,32 +182,32 @@ def step0():    # section 51
         elif tournament.cup == 13:
             give(bits=8000)
             narrator.say(t51.u34)
-            give(Item.Unihorn)
+            give(Item.Meat)
             if engine.item_did_not_fit:
                 slot0.say(t51.u35)
                 pick_item()
                 take_picked(all=True)
-                give(Item.Unihorn)
+                give(Item.Meat)
             jump_to_script(204, 51)
         elif tournament.cup == 14:
             give(bits=8000)
             narrator.say(t51.u36)
-            give(Item.NorthStar)
+            give(Item.Meat)
             if engine.item_did_not_fit:
                 slot0.say(t51.u37)
                 pick_item()
                 take_picked(all=True)
-                give(Item.NorthStar)
+                give(Item.Meat)
             jump_to_script(204, 51)
         elif tournament.cup == 15:
             give(bits=8000)
             narrator.say(t51.u38)
-            give(Item.Fertilizer)
+            give(Item.Meat)
             if engine.item_did_not_fit:
                 slot0.say(t51.u39)
                 pick_item()
                 take_picked(all=True)
-                give(Item.Fertilizer)
+                give(Item.Meat)
             jump_to_script(204, 51)
         elif tournament.cup == 16:
             give(bits=8000)
