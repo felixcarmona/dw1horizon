@@ -92,16 +92,23 @@ off) the call ran whatever code lay at that address and fights with two or more 
 (patch `Battle-start-the-faint-clip-check-lives-in-the-main-`).
 
 **Reward.** After a win over Crabmon (Power Fruit), Thundermon (Speed Leaf), Ankylomon (Muscle Yam), Sorcermon
-(Power Ice), Solarmon (Sage Fruit) or Kyukimon (Calm Berry), a 25 % roll gives that item, with
-the narrator's "Received" line. It is one item a day for all the visitors together: the roll is only made while the
-day is unmarked, and the day is marked only when an item is actually given, so a win that does not drop leaves the
-day open for a later win. A full bag gives nothing and keeps the day too. Once an item was given, further wins give
-bits as any fight does but no item until the next game day. The script is the visitor's `on_talk`
-(`if fight() == "won":`, the open battle every wild Digimon fights, then `random.chance(25)`), not the species'
-drop. The day is kept in `daily_gifts`,
-the saved number Mushroomon and Pumpkinmon use: `(day + 1) * 8 + marks` (1 Mushroomon, 2 Pumpkinmon, 4 a weather
-visitor), because the eight saved counters of the original engine are all taken. Saves from before this change misread
-the number for at most one day. The visitors keep the stats the story first gave them.
+(Power Ice), Solarmon (Sage Fruit) or Kyukimon (Calm Berry), a 25 % roll gives that item, with the narrator's "Received" line.
+Each visitor gives once a game day on its own: the roll is only made while that visitor's day is unmarked, and the day is
+marked only when an item is actually given, so a win that does not drop leaves the day open for a later win. A full bag
+gives nothing and keeps the day too. Once a visitor gave, further wins over it give bits as any fight does but no item
+until the next game day. Sorcermon and Kyukimon share one limit (no saved flag was left for a sixth). The script is the
+visitor's `on_talk` (`if fight() == "won":`, the open battle every wild Digimon fights, then `random.chance(25)`), not the
+species' drop.
+
+The day is kept in two places. `daily_gifts`, the saved number Mushroomon and Pumpkinmon use, is
+`(day + 1) * 8 + marks` (1 Mushroomon, 2 Pumpkinmon, 4 "the weather flags are today's"), because the eight saved counters
+of the original engine are all taken. Each visitor's own "given today" is a saved flag (`weather_crabmon_given`,
+`weather_thundermon_given`, `weather_ankylomon_given`, `weather_solarmon_given`, and `weather_cold_given` for Sorcermon and
+Kyukimon). The first gift of a new day clears the five flags and sets the mark; until the mark is today's the flags are
+ignored. The flags reuse the numbers of five retired ones (721 `birdramon_gone`, 744-747 `news_r1`, `news_r2`, `news_r3`,
+`news_m3`), which nothing has read since the Shell News issues were dropped, so a save keeps loading unchanged and an old
+value there does no harm. Saves from before this change misread the number for at most one day. The visitors keep the
+stats the story first gave them.
 
 **Touch.** Each visitor is met on its own: touching it starts its talk and its fight, but a wild battle started by touching another
 Digimon of the screen does not pull it in. It gets the flee bubble and runs off, like a Digimon left out of a full

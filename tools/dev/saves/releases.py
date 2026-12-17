@@ -151,7 +151,14 @@ def short(x, n=90):
 # A saved name that was renamed on purpose, keeping its number: what an old save holds there is read under the new
 # name. what-the-island-forgot deal_item (the item a trade promised, long gone) became daily_gifts in 2026-12; a stale
 # value there reads as a gift already given on an old day, which a missed day loses (state.py).
-RENAMED = {('what-the-island-forgot', 'vars', 'deal_item'): 'daily_gifts'}
+RENAMED = {('what-the-island-forgot', 'vars', 'deal_item'): 'daily_gifts',
+           # five retired Shell News / legacy flags became the weather visitors' given-today flags (2026-12): an old value
+           # there is ignored until daily_gifts carries today's weather mark (state.py)
+           ('what-the-island-forgot', 'flags', 'birdramon_gone'): 'weather_crabmon_given',
+           ('what-the-island-forgot', 'flags', 'news_r1'): 'weather_thundermon_given',
+           ('what-the-island-forgot', 'flags', 'news_r2'): 'weather_ankylomon_given',
+           ('what-the-island-forgot', 'flags', 'news_r3'): 'weather_solarmon_given',
+           ('what-the-island-forgot', 'flags', 'news_m3'): 'weather_cold_given'}
 
 
 def story_rows(rows, rec, locks, read):

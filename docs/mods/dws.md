@@ -355,7 +355,7 @@ manage script assembly and disc relayout automatically.
 
 Horizon reserves original saved triggers 789–797 for Mojyamon engine state (eight daily rows plus one reserved legacy bit) and 798–799 for daily rare-mushroom
 vending stock. They are not available to mods; day advances clear them. The remaining original allocation pool is
-717-788 (72 bits).
+717-788 (72 bits). The story mod holds 717-786; 787-788 stay free for other mods (`story/mods/starter`). Five of its flags (721, 744-747) are the weather visitors' given-today flags, taken over from retired ones.
 
 With `TEXT=us`, original dialogue values stay intact; authored English supplies new Horizon keys that the disc
 does not contain, such as vending stock, prices and refusal messages. Other languages use their translated banks.
