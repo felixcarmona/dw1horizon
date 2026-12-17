@@ -11,8 +11,9 @@ OPTIONS has a **WEATHER** switch (ON by default); OFF, no screen has weather ([o
 - Every four game hours (0, 4, 8, 12, 16 and 20 h) each climate draws its weather again. The draw is a function of the
   year, the day, the block of hours and the climate, so nothing is stored or saved: leaving and coming back, or loading
   a save, finds the same weather, and every screen of a climate shares it.
-- A screen has weather only if it has a day and night cycle. Interiors, caves and tunnels never do. Overdell Cemetery is
-  the one exception: it is outdoors without a day and night cycle, and it has its climate all the same.
+- A screen has weather only if it has a day and night cycle. Interiors never do. Two exceptions: Overdell Cemetery is
+  outdoors without a day and night cycle and has its climate all the same; the Drill Tunnel (all its floors but the Residential
+  Area and the Underground Pond) and the Lava Cave are indoors but have the heat wave, and only that.
 - When the block changes while the player stands on a screen, the weather fades in or out over a few seconds. On
   arriving at a screen it is already there.
 
@@ -26,7 +27,7 @@ OPTIONS has a **WEATHER** switch (ON by default); OFF, no screen has weather ([o
 | cold | Freezeland | blizzard 5 |
 | misty | Misty Trees (its own mist is always there) | rain 3, storm 1 |
 | wasteland | Trash Mountain, Overdell Cemetery | mist 2, rain 1 |
-| volcanic | Overdell, the Drill Tunnel's open screen | heat wave 3, storm 2, rain 1, mist 1 |
+| volcanic | Overdell, the Drill Tunnel (the open screen: every weather; the tunnel floors: the heat wave only), the Lava Cave (the heat wave only) | heat wave 3, storm 2, rain 1, mist 1 |
 
 A new screen names its climate in its file (`"climate": "savanna"`, see `tools/screens.py`); without the key it never
 has weather. The original areas' climates are the table `MOD_AREA_CLIMATE` of the patch, by area name.
@@ -36,7 +37,12 @@ follows the game's own time of day (`content/tables/daytime.json`): it is cleare
 when dusk starts at 16:00, never comes at night and, when drawn for the 4-8 h block, starts at dawn (6:00). Desert
 (Great Canyon, Fortress Entrance), savanna (Gear Savanna) and the volcanic climate draw it. Volcanic is a ninth climate
 for Overdell and the one Drill Tunnel screen that is outdoors (TUNN09); the Lava Cave and the rest of the Drill Tunnel
-have no day and night cycle, so like every interior they have no weather. The Horizon-added Overdell Pass screens
+have no day and night cycle, yet they have the volcanic climate too: of its draw (heat wave, storm, rain, mist) an indoor screen
+keeps only the heat wave, drawn exactly as for Overdell (the same block of hours, so the heat comes into the caves while it lies over
+the open screens, daytime by the game's clock only), and is clear for the rest. The areas are the original's zones 12 to 14 (Drill Tunnel,
+2nd and 3rd floor: screens 24-26, 29, 126) and 17 (Lava Cave: 30, 31, 33, 122-125); the Residential Area (27) and the Underground
+Pond (28) stay without weather. Rain, storm and mist never fall inside a cave. A field battle in a cave under the heat wave
+favours Fire and hinders Ice like any other. The Horizon-added Overdell Pass screens
 (330-335) are desert and so get it too. The chances per draw of 32 are a share of the daytime: 3/32 is about 9 % of the
 blocks it can show in. The glow is an added tint of (0x34, 0x0e, 0x00) at full strength (red-orange: a council member found the first one, 0x2c, 0x14, 0x00, too yellow on grass), the `MOD_WEATHER_LOOK` row of the patch, whose particle columns also hold the sparks (`vx 1, vy -1`: about a pixel a tick upward, `count 64`, colour 0xff, 0xb0, 0x30). A council member found the glow alone too easy to miss; the sparks use the existing flake path, so they cost no code and no executable bytes.
 
@@ -142,7 +148,7 @@ rest). A particle's position is a function of its number and the time, moved aga
 per particle and the 60 fps passes draw it between ticks. Everything goes into ordering table entry 21, right in front
 of the map's own mist and behind the HUD; a translucent dialogue box lets it show through, as it does the map.
 
-Cost: 2 248 bytes of the main executable (so of the heap), 6 bytes of state.
+Cost: 2 248 bytes of the main executable (so of the heap), 6 bytes of state. The heat wave in the caves added 32 bytes of the object file (modWeatherAt grew from 408 to 440 bytes, the area table keeps its 35).
 
 ## Sound
 

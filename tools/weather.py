@@ -3,7 +3,8 @@
 
 Every four game hours each climate draws its weather from the date alone, so the forecast of any day is known here
 without running the game. An outdoor screen (one with a day and night cycle) has the climate of its area; a screen
-without one never has weather, except Overdell Cemetery (area 19), outdoors with no day and night: it has its climate.
+without one never has weather, except Overdell Cemetery (area 19), outdoors with no day and night: it has its climate,
+and the Drill Tunnel (areas 12-14) and the Lava Cave (17), whose volcanic climate brings only its heat wave indoors.
 
 Usage:
   weather.py forecast CLIMATE [--year Y] [--day D] [--days N]   the six draws of each day
@@ -25,7 +26,7 @@ DAYS_PER_YEAR = 30
 
 # the climate of each original area (MapEntry.loadingName, the names of docs/reference/world.md)
 AREA_CLIMATE = {
-    0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 2, 6: 2, 7: 3, 9: 3, 10: 3, 11: 3, 12: 9, 18: 9, 19: 8, 20: 4, 21: 4, 22: 4, 23: 4, 24: 4, 30: 5,
+    0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 2, 6: 2, 7: 3, 9: 3, 10: 3, 11: 3, 12: 9, 13: 9, 14: 9, 17: 9, 18: 9, 19: 8, 20: 4, 21: 4, 22: 4, 23: 4, 24: 4, 30: 5,
     31: 2, 32: 1, 33: 3, 34: 6, 36: 1, 38: 7, 39: 4, 40: 6, 41: 2, 42: 1, 43: 1, 50: 1, 56: 8, 58: 2, 68: 1, 69: 1,
 }
 
