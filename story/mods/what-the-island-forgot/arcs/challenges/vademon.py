@@ -1,13 +1,13 @@
-# Path Thru Mt. Panorama 20: Vademon, near where it was recruited in the original game; it works at the Restaurant.
+# Mt. Panorama Spore Area 234: Vademon, where it is recruited (the crop circles); it works at the Restaurant.
 from dw import *
 from ...state import challenger, challenge_tried, CHALLENGE_ARMED, CHALLENGE_BEATEN, CH_VADEMON
 
-site = screen(Screen.path_thru_mt_panorama_20)
+site = screen(Screen.mt_panorama_spore_area_234)
 
 
 # Resident challenges (content/tables/resident-challenges.json): once the game is beaten, the day Vademon is the challenger
 # and has not been beaten yet it waits here, stronger; any other day it is home.
-vademon = site.npc(Species.Vademon, at=(0, -800), hp=5600, mp=4800, offense=660, defense=530, speed=510, brain=570, bits=300, range=0, still=True, when=challenger == CH_VADEMON, alone=challenger == CH_VADEMON)
+vademon = site.npc(Species.Vademon, at=(450, -900), hp=5600, mp=4800, offense=660, defense=530, speed=510, brain=570, bits=300, range=0, still=True, when=challenger == CH_VADEMON, alone=challenger == CH_VADEMON)
 
 
 
@@ -31,5 +31,5 @@ def challenge_vademon():
                 give(bits=4000)
                 narrator.say(t("vademon.challenge.reward"))
                 challenger.add(CHALLENGE_BEATEN)
-                run(0, -3300)
+                run(200, 2000)
                 leave()
