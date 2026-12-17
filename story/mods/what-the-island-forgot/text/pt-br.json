@@ -863,7 +863,7 @@
  "knightmon.challenge.won": "Honra a você. Vou continuar treinando. Pegue esta proteção.",
  "knightmon.challenge.reward": "{item Item.Protection} e 4000 bits recebidos.",
  "knightmon.lesson.learned": [["Seu parceiro aprendeu", "{move 254}!"]],
- "kotemon.challenge.intro1": "O pátio da fortaleza! Não sou o Kotemon que você conheceu aqui há muito tempo.",
+ "kotemon.challenge.intro1": "A sala secreta da fortaleza! Não sou o Kotemon que você conheceu aqui há muito tempo.",
  "kotemon.challenge.intro2": "Treinei todo dia na arena. Meu kendo está bem mais forte. Vamos lutar!",
  "kotemon.challenge.retry": "Você voltou! Vou praticar aqui o dia todo. Pronto?",
  "kotemon.challenge.won": "Você venceu! Vou continuar treinando. Tome, um inhame musculoso.",
@@ -936,7 +936,7 @@
  "myotismon.rumour.who": "Ehehe... o elegante hóspede noturno do Entrada da Arena não estava lá ontem à noite. Nem a capa dele!",
  "myotismon.rumour.where": "Dizem que está sentado na cabeceira de uma longa mesa de jantar, sob candelabros, num salão azul.",
  "kotemon.rumour.who": "Ehehe... o pequeno espadachim mascarado faltou ao treino da arena hoje.",
- "kotemon.rumour.where": "Dizem que está se balançando entre caixotes, barris e uma TV velha, num pátio de paredes de ferro cinza.",
+ "kotemon.rumour.where": "Dizem que está se balançando numa sala secreta, no fundo da fortaleza.",
  "rumour.unheard": "Hmm... Hoje não ouvi nada. Ehehe, dê uma volta pela cidade!",
  "rumour.quiet": "Ehehe... hoje está tudo quieto. Todo mundo está onde deve estar.",
  "wild.pass.0": "Mais uma alma para o cemitério!",
@@ -1138,6 +1138,6 @@
  "record.clockmon": "No esgoto, um Digimon propõe enigmas sobre o tempo. Descansa por volta do meio-dia.",
  "record.datamon": "Entre as máquinas da Cidade das Fábricas se esconde um sábio dos números.",
  "record.knightmon": "No Monte Infinito, um guarda de armadura bloqueia o caminho. Só os mais fortes passam.",
- "record.kotemon": "Agora que a fortaleza caiu, um jovem espadachim treina sozinho no portão.",
+ "record.kotemon": "Agora que a fortaleza caiu, um jovem espadachim treina sozinho numa sala secreta dentro dela.",
  "record.bearmon": "No canil, um filhote está preso numa jaula. O caçador o vigia."
 }

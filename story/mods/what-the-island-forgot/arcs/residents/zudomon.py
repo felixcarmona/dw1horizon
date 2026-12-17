@@ -5,7 +5,7 @@ from ...state import new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALL
 
 field = screen(Screen.freezeland_94)
 zudomon = field.npc(Species.Zudomon, at=(0, 450), hp=4650, mp=4000, offense=640, defense=340, speed=250, brain=200, bits=1500,
-                       range=0, still=True, when=not recruited(Species.Zudomon) or new_challenger == CH_ZUDOMON, alone=new_challenger == CH_ZUDOMON)
+                       range=0, still=True, when=not recruited(Species.Zudomon) or new_challenger == CH_ZUDOMON, alone=not recruited(Species.Zudomon) or new_challenger == CH_ZUDOMON)
 
 
 # Resident challenges (content/tables/resident-challenges.json): once the game is beaten, the day Zudomon is the challenger

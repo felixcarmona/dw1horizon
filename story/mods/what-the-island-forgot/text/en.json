@@ -1524,7 +1524,7 @@
  "knightmon.challenge.won": "Honour to you. I will keep training. Take this protection.",
  "knightmon.challenge.reward": "Received a {item Item.Protection} and 4000 bits.",
  "knightmon.lesson.learned": [["Your partner learned", "{move 254}!"]],
- "kotemon.challenge.intro1": "The fortress yard! I'm not the Kotemon you met here long ago.",
+ "kotemon.challenge.intro1": "The fortress's secret room! I'm not the Kotemon you met here long ago.",
  "kotemon.challenge.intro2": "I trained every day at the arena. My kendo is much stronger now. Let's fight!",
  "kotemon.challenge.retry": "You came back! I'll practise here all day. Ready?",
  "kotemon.challenge.won": "You win! I'll keep training. Here, a muscle yam.",
@@ -1597,7 +1597,7 @@
  "myotismon.rumour.who": "Ehehe... the arena lobby's elegant night guest wasn't there last night. Not even its cape!",
  "myotismon.rumour.where": "They say it's sitting at the head of a long dining table, under candlesticks, in a blue hall.",
  "kotemon.rumour.who": "Ehehe... the little masked swordfighter skipped training at the arena today.",
- "kotemon.rumour.where": "They say it's swinging away among crates, barrels and an old TV, in a yard of grey iron walls.",
+ "kotemon.rumour.where": "They say it's swinging away in a secret room deep inside the fortress.",
  "rumour.unheard": "Hmm... I haven't heard anything today. Ehehe, take a walk around the city!",
  "rumour.quiet": "Ehehe... all quiet today. Everyone is right where they belong.",
  "wild.pass.0": "Another soul for the graveyard!",
@@ -1793,6 +1793,6 @@
  "record.clockmon": "In the sewers, a Digimon asks riddles about time. It rests around noon.",
  "record.datamon": "Among the machines of Factorial Town, a scholar of numbers hides.",
  "record.knightmon": "On Mt. Infinity an armoured guard blocks the way. Only the strongest pass.",
- "record.kotemon": "Now the fortress has fallen, a young swordsman trains alone at its gate.",
+ "record.kotemon": "Now the fortress has fallen, a young swordsman trains alone in a secret room inside it.",
  "record.bearmon": "In the Kennel, a cub is locked in a cage. The hunter keeps it there."
 }

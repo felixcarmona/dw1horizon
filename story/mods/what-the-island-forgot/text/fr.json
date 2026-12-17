@@ -863,7 +863,7 @@
  "knightmon.challenge.won": "Honneur à toi. Je m'entraînerai encore. Prends cette protection.",
  "knightmon.challenge.reward": "{item Item.Protection} et 4000 bits reçus.",
  "knightmon.lesson.learned": [["Ton partenaire a appris", "{move 254} !"]],
- "kotemon.challenge.intro1": "La cour de la forteresse ! Je ne suis plus le Kotemon que tu as vu ici.",
+ "kotemon.challenge.intro1": "La salle secrète de la forteresse ! Je ne suis plus le Kotemon que tu as vu ici.",
  "kotemon.challenge.intro2": "Je me suis entraîné chaque jour à l'arène. Mon kendo est bien plus fort. Battons-nous !",
  "kotemon.challenge.retry": "Tu es revenu ! Je m'entraînerai ici toute la journée. Prêt ?",
  "kotemon.challenge.won": "Tu gagnes ! Je m'entraînerai encore. Tiens, un igname musclé.",
@@ -936,7 +936,7 @@
  "myotismon.rumour.who": "Hé hé... l'élégant hôte de nuit du l'Entrée de l'arène n'était pas là cette nuit. Même pas sa cape !",
  "myotismon.rumour.where": "Il paraît qu'il est assis au bout d'une longue table de salle à manger, sous des chandeliers, dans une salle bleue.",
  "kotemon.rumour.who": "Hé hé... le petit bretteur masqué a séché l'entraînement à l'arène aujourd'hui.",
- "kotemon.rumour.where": "Il paraît qu'il frappe à tour de bras parmi des caisses, des tonneaux et une vieille télé, dans une cour aux murs de fer gris.",
+ "kotemon.rumour.where": "Il paraît qu'il frappe à tour de bras dans une salle secrète, au fond de la forteresse.",
  "rumour.unheard": "Hmm... Je n'ai rien entendu aujourd'hui. Hé hé, fais un tour en ville !",
  "rumour.quiet": "Hé hé... tout est calme aujourd'hui. Chacun est à sa place.",
  "wild.pass.0": "Encore une âme pour le cimetière !",
@@ -1138,6 +1138,6 @@
  "record.clockmon": "Dans les égouts, un Digimon pose des énigmes sur le temps. Il se repose vers midi.",
  "record.datamon": "Parmi les machines de la Ville des usines se cache un savant des nombres.",
  "record.knightmon": "Sur le Mont Infini, un garde en armure barre la route. Seuls les plus forts passent.",
- "record.kotemon": "Maintenant que la forteresse est tombée, un jeune bretteur s'entraîne seul à sa porte.",
+ "record.kotemon": "Maintenant que la forteresse est tombée, un jeune bretteur s'entraîne seul dans une salle secrète à l'intérieur.",
  "record.bearmon": "Au chenil, un petit est enfermé dans une cage. Le chasseur le garde."
 }

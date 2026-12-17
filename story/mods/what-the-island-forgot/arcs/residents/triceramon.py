@@ -1,11 +1,11 @@
-# Ancient Speedy Region 87, next door to the Ancient Dino Region (79 has no heap for its model): Triceramon pushes a rock. A hard
+# Ancient Speedy Region 85, the map where Armadillomon lives: Triceramon pushes a rock. A hard
 # fight, the strength of the Dino Region's Tyrannomon. Its home is the Forge (district/forge-workshop.py).
 from dw import *
 from ...state import new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALLENGE_BEATEN, CH_TRICERAMON
 
-region = screen(Screen.ancient_speedy_region_87)
-triceramon = region.npc(Species.Triceramon, at=(400, -1200), hp=3100, mp=2800, offense=420, defense=240, speed=200, brain=200, bits=1200,
-                        range=0, still=True, when=not recruited(Species.Triceramon) or new_challenger == CH_TRICERAMON, alone=new_challenger == CH_TRICERAMON)
+region = screen(Screen.ancient_speedy_region_85)
+triceramon = region.npc(Species.Triceramon, at=(700, 300), hp=3100, mp=2800, offense=420, defense=240, speed=200, brain=200, bits=1200,
+                        range=0, still=True, when=not recruited(Species.Triceramon) or new_challenger == CH_TRICERAMON, alone=not recruited(Species.Triceramon) or new_challenger == CH_TRICERAMON)
 
 
 # Resident challenges (content/tables/resident-challenges.json): once the game is beaten, the day Triceramon is the challenger
@@ -30,7 +30,7 @@ def challenge():
                 give(bits=4000)
                 narrator.say(t("triceramon.challenge.reward"))
                 new_challenger.add(CHALLENGE_BEATEN)
-                run(1050, -1150)
+                run(300, -950)
                 leave()
 
 
@@ -44,5 +44,5 @@ def talk():
         say("It goes there.")
         if fight(triceramon, escape=False) == "won":
             say("You have good shoulders. There is more rock in the city?")
-            walk_away(-950, -1450, looks=3)
+            walk_away(-128, -1500, looks=3)
             send_to_city(line="Triceramon joined the city!", species=Species.Triceramon, camera=False)

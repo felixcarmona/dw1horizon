@@ -5,7 +5,7 @@ from ...state import new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALL
 
 area = screen(Screen.mt_panorama_spore_area_234)
 mushroomon = area.npc(Species.Mushroomon, at=(-450, -900), hp=1200, mp=2000, offense=300, defense=150, speed=120, brain=100, bits=300,
-                      range=0, still=True, when=not recruited(Species.Mushroomon) or new_challenger == CH_MUSHROOMON, alone=new_challenger == CH_MUSHROOMON)
+                      range=0, still=True, when=not recruited(Species.Mushroomon) or new_challenger == CH_MUSHROOMON, alone=not recruited(Species.Mushroomon) or new_challenger == CH_MUSHROOMON)
 
 
 # Resident challenges (content/tables/resident-challenges.json): once the game is beaten, the day Mushroomon is the challenger

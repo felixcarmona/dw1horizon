@@ -7,7 +7,7 @@ from ...state import new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALL
 
 machine_room = screen(Screen.factorial_town_162)
 datamon = machine_room.npc(Species.Datamon, at=(950, -1450), hp=4000, mp=4200, offense=700, defense=370, speed=320, brain=350, bits=1300,
-                           range=0, still=True, when=not recruited(Species.Datamon) or new_challenger == CH_DATAMON, alone=new_challenger == CH_DATAMON)
+                           range=0, still=True, when=not recruited(Species.Datamon) or new_challenger == CH_DATAMON, alone=not recruited(Species.Datamon) or new_challenger == CH_DATAMON)
 
 # The Guardromon at the remodelling machine is gone (the Council, 2026-12): Andromon does its remodel in File City
 # (city/andromon-remodel.py), whoever keeps the power on.

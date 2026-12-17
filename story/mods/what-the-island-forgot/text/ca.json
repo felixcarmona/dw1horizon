@@ -863,7 +863,7 @@
  "knightmon.challenge.won": "Honor a tu. Seguiré entrenant. Pren aquesta protecció.",
  "knightmon.challenge.reward": "Rebut: {item Item.Protection} i 4000 bits.",
  "knightmon.lesson.learned": [["El teu company ha après", "{move 254}."]],
- "kotemon.challenge.intro1": "El pati de la fortalesa! Ja no sóc el Kotemon que vas conèixer aquí fa temps.",
+ "kotemon.challenge.intro1": "La sala secreta de la fortalesa! Ja no sóc el Kotemon que vas conèixer aquí fa temps.",
  "kotemon.challenge.intro2": "Vaig entrenar cada dia a l'arena. El meu kendo és molt més fort. Lluitem!",
  "kotemon.challenge.retry": "Has tornat! Practicaré aquí tot el dia. Preparat?",
  "kotemon.challenge.won": "Has guanyat! Seguiré entrenant. Pren, un nyam musculós.",
@@ -936,7 +936,7 @@
  "myotismon.rumour.who": "Ji, ji... ahir a la nit no hi era l'elegant hoste nocturn del vestíbul de l'arena. Ni la seva capa!",
  "myotismon.rumour.where": "Diuen que seu al capdavant d'una llarga taula de menjador, sota canelobres, en una sala blava.",
  "kotemon.rumour.who": "Ji, ji... el petit espadatxí emmascarat s'ha saltat avui l'entrenament a l'arena.",
- "kotemon.rumour.where": "Diuen que es gronxa entre caixes, barrils i una tele vella, en un pati de parets de ferro grises.",
+ "kotemon.rumour.where": "Diuen que es gronxa en una sala secreta, al fons de la fortalesa.",
  "rumour.unheard": "Mmm... Avui no he sentit res. Ji, ji, fes una volta per la ciutat!",
  "rumour.quiet": "Ji, ji... avui tot és tranquil. Tothom és on ha de ser.",
  "wild.pass.0": "Una altra ànima per al cementiri!",
@@ -1138,6 +1138,6 @@
  "record.clockmon": "Al clavegueram, un Digimon fa endevinalles sobre el temps. Descansa cap al migdia.",
  "record.datamon": "Entre les màquines de Ciutat de les Fàbriques s'amaga un savi dels nombres.",
  "record.knightmon": "Al Mont Infinit, un guàrdia amb armadura barra el pas. Només passen els més forts.",
- "record.kotemon": "Ara que la fortalesa ha caigut, un jove espadatxí entrena sol a la seva porta.",
+ "record.kotemon": "Ara que la fortalesa ha caigut, un jove espadatxí entrena sol en una sala secreta del seu interior.",
  "record.bearmon": "Al canyí hi ha un cadell tancat en una gàbia. El caçador el vigila."
 }

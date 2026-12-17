@@ -863,7 +863,7 @@
  "knightmon.challenge.won": "Onore a te. Continuerò ad allenarmi. Prendi questa protezione.",
  "knightmon.challenge.reward": "{item Item.Protection} e 4000 bit ricevuti.",
  "knightmon.lesson.learned": [["Il tuo partner ha imparato", "{move 254}!"]],
- "kotemon.challenge.intro1": "Il cortile della fortezza! Non sono più il Kotemon che hai incontrato qui tanto tempo fa.",
+ "kotemon.challenge.intro1": "La stanza segreta della fortezza! Non sono più il Kotemon che hai incontrato qui tanto tempo fa.",
  "kotemon.challenge.intro2": "Mi sono allenato ogni giorno all'arena. Il mio kendo è molto più forte ora. Combattiamo!",
  "kotemon.challenge.retry": "Sei tornato! Mi eserciterò qui tutto il giorno. Pronto?",
  "kotemon.challenge.won": "Hai vinto! Continuerò ad allenarmi. Tieni, un'igname muscolare.",
@@ -936,7 +936,7 @@
  "myotismon.rumour.who": "Eh eh... stanotte l'elegante ospite notturno dell'Ingresso arena non c'era. Nemmeno il suo mantello!",
  "myotismon.rumour.where": "Dicono che sieda a capotavola di una lunga tavola da pranzo, sotto i candelabri, in una sala blu.",
  "kotemon.rumour.who": "Eh eh... il piccolo spadaccino mascherato oggi ha saltato l'allenamento all'arena.",
- "kotemon.rumour.where": "Dicono che meni fendenti tra casse, botti e una vecchia TV, in un cortile di muri di ferro grigi.",
+ "kotemon.rumour.where": "Dicono che meni fendenti in una stanza segreta, in fondo alla fortezza.",
  "rumour.unheard": "Mmm... Oggi non ho sentito niente. Eh eh, fai un giro per la città!",
  "rumour.quiet": "Eh eh... oggi è tutto tranquillo. Ognuno è dove deve stare.",
  "wild.pass.0": "Un'altra anima per il cimitero!",
@@ -1138,6 +1138,6 @@
  "record.clockmon": "Nelle fogne, un Digimon propone indovinelli sul tempo. Riposa verso mezzogiorno.",
  "record.datamon": "Tra le macchine della Città fabbrica si nasconde uno studioso dei numeri.",
  "record.knightmon": "Sul Monte Infinito, una guardia corazzata sbarra la strada. Passano solo i più forti.",
- "record.kotemon": "Ora che la fortezza è caduta, un giovane spadaccino si allena da solo al suo cancello.",
+ "record.kotemon": "Ora che la fortezza è caduta, un giovane spadaccino si allena da solo in una stanza segreta al suo interno.",
  "record.bearmon": "Nel canile c'è un cucciolo chiuso in gabbia. Il cacciatore lo sorveglia."
 }

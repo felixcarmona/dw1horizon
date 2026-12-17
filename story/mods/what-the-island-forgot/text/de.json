@@ -863,7 +863,7 @@
  "knightmon.challenge.won": "Ehre dir. Ich trainiere weiter. Nimm diesen Schutz.",
  "knightmon.challenge.reward": "Erhalten: {item Item.Protection} und 4000 Bits.",
  "knightmon.lesson.learned": [["Dein Partner hat gelernt:", "{move 254}!"]],
- "kotemon.challenge.intro1": "Der Festungshof! Ich bin nicht das Kotemon, das du hier trafst.",
+ "kotemon.challenge.intro1": "Der Geheimraum der Festung! Ich bin nicht das Kotemon, das du hier trafst.",
  "kotemon.challenge.intro2": "Ich habe jeden Tag in der Arena trainiert. Mein Kendo ist viel stärker. Kämpfen wir!",
  "kotemon.challenge.retry": "Du bist zurück! Ich übe ganztags hier. Bereit?",
  "kotemon.challenge.won": "Du gewinnst! Ich trainiere weiter. Hier, eine Muskelknolle.",
@@ -936,7 +936,7 @@
  "myotismon.rumour.who": "Hihi... der elegante Nachtgast der Arena-Eingang war letzte Nacht nicht da. Nicht mal sein Umhang!",
  "myotismon.rumour.where": "Es heißt, er sitze am Kopfende einer langen Esstafel, unter Kerzenleuchtern, in einem blauen Saal.",
  "kotemon.rumour.who": "Hihi... der kleine maskierte Schwertkämpfer hat heute das Training in der Arena geschwänzt.",
- "kotemon.rumour.where": "Es heißt, er schwinge sich zwischen Kisten, Fässern und einem alten Fernseher, in einem Hof mit grauen Eisenwänden.",
+ "kotemon.rumour.where": "Es heißt, er schwinge sich in einem Geheimraum tief in der Festung.",
  "rumour.unheard": "Hmm... Heute habe ich nichts gehört. Hihi, dreh doch eine Runde durch die Stadt!",
  "rumour.quiet": "Hihi... heute ist alles ruhig. Alle sind genau da, wo sie hingehören.",
  "wild.pass.0": "Noch eine Seele für den Friedhof!",
@@ -1138,6 +1138,6 @@
  "record.clockmon": "In der Kanalisation stellt ein Digimon Rätsel über die Zeit. Mittags ruht es.",
  "record.datamon": "Zwischen den Maschinen der Fabrikstadt versteckt sich ein Gelehrter der Zahlen.",
  "record.knightmon": "Am Berg der Unendlichkeit versperrt ein gepanzerter Wächter den Weg. Nur die Stärksten kommen durch.",
- "record.kotemon": "Jetzt, da die Festung gefallen ist, trainiert ein junger Schwertkämpfer allein an ihrem Tor.",
+ "record.kotemon": "Jetzt, da die Festung gefallen ist, trainiert ein junger Schwertkämpfer allein in einem Geheimraum in ihrem Inneren.",
  "record.bearmon": "Im Zwinger sitzt ein Junges im Käfig. Der Jäger bewacht es."
 }

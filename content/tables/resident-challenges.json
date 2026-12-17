@@ -220,16 +220,16 @@
       "story": "arcs/residents/triceramon.py",
       "home": "district/forge-workshop.py",
       "site": {
-        "screen": 87,
+        "screen": 85,
         "at": [
-          400,
-          -1200
+          700,
+          300
         ]
       },
       "exit": [
         [
-          1050,
-          -1150
+          300,
+          -950
         ]
       ],
       "item": 87,
@@ -2318,13 +2318,13 @@
       "species": 321,
       "name": "Knightmon",
       "pool": "new",
-      "story": "arcs/residents/knightmon.py",
+      "story": "arcs/infinity/infinity-engine.py",
       "home": "district/guard-house.py",
       "site": {
-        "screen": 222,
+        "screen": 312,
         "at": [
-          -900,
-          100
+          0,
+          1600
         ]
       },
       "exit": [
@@ -2351,16 +2351,16 @@
       "story": "arcs/residents/kotemon.py",
       "home": null,
       "site": {
-        "screen": 45,
+        "screen": 130,
         "at": [
-          1000,
-          850
+          -650,
+          -2250
         ]
       },
       "exit": [
         [
-          700,
-          3300
+          -100,
+          -3350
         ]
       ],
       "item": 60,

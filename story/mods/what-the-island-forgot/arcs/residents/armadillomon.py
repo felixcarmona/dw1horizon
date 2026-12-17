@@ -5,7 +5,7 @@ from ...state import new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALL
 
 valley = screen(Screen.ancient_speedy_region_85)
 armadillomon = valley.npc(Species.Armadillomon, at=(-600, 800), hp=1800, mp=2000, offense=300, defense=180, speed=150, brain=100, bits=600,
-                          range=0, still=True, when=not recruited(Species.Armadillomon) or new_challenger == CH_ARMADILLOMON, alone=new_challenger == CH_ARMADILLOMON)
+                          range=0, still=True, when=not recruited(Species.Armadillomon) or new_challenger == CH_ARMADILLOMON, alone=not recruited(Species.Armadillomon) or new_challenger == CH_ARMADILLOMON)
 
 
 # Resident challenges (content/tables/resident-challenges.json): once the game is beaten, the day Armadillomon is the challenger

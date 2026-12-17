@@ -863,7 +863,7 @@
  "knightmon.challenge.won": "Honor a ti. Seguiré entrenando. Toma esta protección.",
  "knightmon.challenge.reward": "{item Item.Protection} y 4000 bits recibidos.",
  "knightmon.lesson.learned": [["Tu compañero aprendió", "{move 254}."]],
- "kotemon.challenge.intro1": "¡El patio de la fortaleza! Ya no soy el Kotemon que conociste aquí hace tiempo.",
+ "kotemon.challenge.intro1": "¡La sala secreta de la fortaleza! Ya no soy el Kotemon que conociste aquí hace tiempo.",
  "kotemon.challenge.intro2": "Entrené cada día en la arena. Mi kendo es mucho más fuerte. ¡Luchemos!",
  "kotemon.challenge.retry": "¡Has vuelto! Practicaré aquí todo el día. ¿Listo?",
  "kotemon.challenge.won": "¡Ganas! Seguiré entrenando. Toma, un ñame musculoso.",
@@ -936,7 +936,7 @@
  "myotismon.rumour.who": "Ji, ji... anoche faltó el elegante huésped nocturno del Vestíbulo del Coliseo. ¡Ni siquiera su capa!",
  "myotismon.rumour.where": "Dicen que está sentado a la cabecera de una larga mesa de comedor, bajo candelabros, en una sala azul.",
  "kotemon.rumour.who": "Ji, ji... el pequeño espadachín enmascarado se saltó hoy el entrenamiento en la arena.",
- "kotemon.rumour.where": "Dicen que se columpia entre cajas, barriles y una vieja tele, en un patio de muros de hierro grises.",
+ "kotemon.rumour.where": "Dicen que se columpia en una sala secreta, en lo más hondo de la fortaleza.",
  "rumour.unheard": "Mmm... Hoy no me he enterado de nada. Ji, ji, ¡da un paseo por la ciudad!",
  "rumour.quiet": "Ji, ji... hoy todo está tranquilo. Todos están donde deben estar.",
  "wild.pass.0": "¡Otra alma para el cementerio!",
@@ -1138,6 +1138,6 @@
  "record.clockmon": "En las alcantarillas, un Digimon propone acertijos sobre el tiempo. Descansa al mediodía.",
  "record.datamon": "Entre las máquinas de Ciudad Factorial se esconde un sabio de los números.",
  "record.knightmon": "En el Monte Infinito, un guardia con armadura cierra el paso. Solo pasan los más fuertes.",
- "record.kotemon": "Ahora que la fortaleza ha caído, un joven espadachín entrena solo en su puerta.",
+ "record.kotemon": "Ahora que la fortaleza ha caído, un joven espadachín entrena solo en una sala secreta de su interior.",
  "record.bearmon": "En la perrera hay un cachorro enjaulado. El cazador lo vigila."
 }

@@ -1365,7 +1365,7 @@
  "knightmon.challenge.won": "向你致敬。我会继续训练。拿着这个防护软盘。",
  "knightmon.challenge.reward": "获得了{item Item.Protection}和4000比特。",
  "knightmon.lesson.learned": [["你的搭档学会了", "{move 254}！"]],
- "kotemon.challenge.intro1": "要塞的院子！我可不是你很久以前在这里遇到的那只剑道兽了。",
+ "kotemon.challenge.intro1": "要塞的秘密房间！我可不是你很久以前在这里遇到的那只剑道兽了。",
  "kotemon.challenge.intro2": "我每天都在竞技场训练。我的剑道强多了。来战吧！",
  "kotemon.challenge.retry": "你回来了！我今天一整天都在这儿练习。准备好了吗？",
  "kotemon.challenge.won": "你赢了！我会继续训练。拿着，一根肌肉山药。",
@@ -1438,7 +1438,7 @@
  "myotismon.rumour.who": "嘿嘿……昨晚竞技场大厅里那位漂亮的夜间客人不在。连披风都不见了！",
  "myotismon.rumour.where": "听说它坐在长长宴席的最上首，头顶是烛台，身处一间蓝色大厅。",
  "kotemon.rumour.who": "嘿嘿……戴面具的小剑士，今天逃掉了竞技场的训练。",
- "kotemon.rumour.where": "听说它在灰色铁墙的院子里，在箱子、木桶和一台旧电视之间挥来挥去。",
+ "kotemon.rumour.where": "听说它在要塞深处的一间秘密房间里挥来挥去。",
  "rumour.unheard": "嗯……我今天什么都没听到。嘿嘿，去城里逛逛吧！",
  "rumour.quiet": "嘿嘿……今天一切平静。大家都待在该待的地方。",
  "wild.pass.0": "墓地又要多一个灵魂了！",
@@ -1640,6 +1640,6 @@
  "record.clockmon": "下水道里，有只数码兽会出关于时间的谜题。它在正午前后休息。",
  "record.datamon": "工厂城的机器之间，藏着一位数字学者。",
  "record.knightmon": "在无限山，一名披甲的守卫挡住去路。只有最强的人能通过。",
- "record.kotemon": "如今要塞已陷落，一名年轻剑士独自在门前修行。",
+ "record.kotemon": "如今要塞已陷落，一名年轻剑士独自在其中的秘密房间里修行。",
  "record.bearmon": "在犬舍里，一个小家伙被关在笼子里。猎人看守着它。"
 }

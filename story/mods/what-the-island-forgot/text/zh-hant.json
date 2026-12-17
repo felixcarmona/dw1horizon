@@ -1380,7 +1380,7 @@
       "{move 254}！"
     ]
   ],
-  "kotemon.challenge.intro1": "要塞的院子！我可不是你很久以前在這裏遇到的那隻劍道獸了。",
+  "kotemon.challenge.intro1": "要塞的祕密房間！我可不是你很久以前在這裏遇到的那隻劍道獸了。",
   "kotemon.challenge.intro2": "我每天都在競技場訓練。我的劍道強多了。來戰吧！",
   "kotemon.challenge.retry": "你回來了！我今天一整天都在這兒練習。準備好了嗎？",
   "kotemon.challenge.won": "你贏了！我會繼續訓練。拿着，一根肌肉山藥。",
@@ -1455,7 +1455,7 @@
   "warumonzaemon.rumour.who": "嘿嘿……那隻笑得壞壞、抱起來嚇人的熊，離開城市了。",
   "warumonzaemon.rumour.where": "聽説它在一間漆成天空樣子的房間裏，有玩具樹，天花板上掛着一架玩具飛機。",
   "kotemon.rumour.who": "嘿嘿……戴面具的小劍士，今天逃掉了競技場的訓練。",
-  "kotemon.rumour.where": "聽説它在灰色鐵牆的院子裏，在箱子、木桶和一台舊電視之間揮來揮去。",
+  "kotemon.rumour.where": "聽説它在要塞深處的一間祕密房間裏揮來揮去。",
   "rumour.unheard": "嗯……我今天什麼都沒聽到。嘿嘿，去城裏逛逛吧！",
   "rumour.quiet": "嘿嘿……今天一切平靜。大家都待在該待的地方。",
   "wild.pass.0": "墓地又要多一個靈魂了！",
@@ -1657,6 +1657,6 @@
  "record.clockmon": "下水道裏，有隻數碼獸會出關於時間的謎題。它在正午前後休息。",
  "record.datamon": "工廠城的機器之間，藏着一位數字學者。",
  "record.knightmon": "在無限山，一名披甲的武士擋住去路。只有最強的人能通過。",
- "record.kotemon": "如今要塞已陷落，一名年輕劍士獨自在門前修行。",
+ "record.kotemon": "如今要塞已陷落，一名年輕劍士獨自在其中的祕密房間裏修行。",
  "record.bearmon": "在犬舍裏，一個小傢伙被關在籠子裏。獵人看守着它。"
 }
