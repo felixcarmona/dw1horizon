@@ -8,3 +8,7 @@ waist armor (loincloth 16, side plates 17/18) polish: polish_waist_armor.py IN.p
 the thigh/shin/pelvis hulls (min-norm offsets, Viterbi over time, loincloth pitch only, so both sides stay mirrored) and keeps the
 spring motion; waist_penetration_check.py measures it; render_waist_armor_polish.py makes the before/new video. tired walk pkl is
 the polished one; the poor idle's polish is written into POOR_LEOMON (bones 16-18) in wargreymon_gait.py; walk had no clipping.
+shin polish: shin_polish.py IN.pkl OUT.pkl N re-solves thigh, shin and foot of each leg per tick (hinge knee, ankle position and foot
+world rotation kept, so feet stay planted) so the shin plate faces along the leg instead of being turned sideways; then
+polish_waist_armor.py again for the cloth. Outputs: *_shin_polish.pkl; poor idle's result is written into POOR_LEOMON bones 10-15.
+render_shin_polish.py makes the before/new video.
