@@ -9,9 +9,9 @@ OPTIONS has a **WEATHER** switch (ON by default); OFF, no screen has weather ([o
 ## When and where
 
 - Every four game hours (0, 4, 8, 12, 16 and 20 h) each weather group draws its weather again. The draw is a function of the
-  year, the day, the block of hours and the **group**; the group's climate only picks the chances (the table below). Nothing
+  year, the day, the block of hours and the **group**; the group's own table gives the chances (the table below). Nothing
   is stored or saved: leaving and coming back, or loading a save, finds the same weather, and every screen of a group
-  shares it at the same time. Two groups of one climate (Overdell and Overdell Cemetery, the two deserts)
+  shares it at the same time. Two groups with the same chances (Beetle Land and Geko Swamp)
   draw on their own, so they do not have the same weather.
 - A screen has weather only if it has a day and night cycle. Interiors never do. Two exceptions: Overdell Cemetery is
   outdoors without a day and night cycle and has its weather all the same; the Drill Tunnel (all its floors but the Underground Pond)
@@ -19,24 +19,28 @@ OPTIONS has a **WEATHER** switch (ON by default); OFF, no screen has weather ([o
 - When the block changes while the player stands on a screen, the weather fades in or out over a few seconds. On
   arriving at a screen it is already there.
 
-| Climate | Chances per draw (of 32) |
+| Group | Chances per draw (of 32) |
 |---|---|
-| temperate (Native Forest) | rain 2, storm 1, mist 1, blizzard 1 |
-| shore (Drowned Shore) | rain 2, storm 4, mist 2, blizzard 1 |
-| jungle (Tropical Jungle) | rain 3, storm 2, mist 1 |
-| beetle (Beetle Land) | rain 2, storm 1, mist 2 |
-| swamp (Geko Swamp) | rain 3, storm 2, mist 3 |
-| mountain | rain 1, storm 2, mist 2 |
-| desert | sandstorm 3, heat wave 3 |
-| savanna | sandstorm 2, rain 1, storm 1, heat wave 3 |
-| cold | blizzard 5 |
-| misty | rain 3, storm 1 (Misty Trees' own mist is always there; it is a story feature, not weather, and has nothing to do with the draw) |
-| wasteland | mist 2, rain 1 |
-| volcanic | heat wave 3, storm 2, rain 1, mist 1 (indoors only the heat wave, day and night) |
+| native-forest | rain 1, storm 1, mist 1, blizzard 1, sandstorm 1, heat wave 1 (day only) |
+| drowned-shore | rain 2, storm 4, mist 2, blizzard 1 |
+| tropical-jungle | rain 3, storm 2, mist 1 |
+| beetle-land | rain 2, storm 1, mist 2, heat wave 1 (day only) |
+| geko-swamp | rain 2, storm 1, mist 2, heat wave 1 (day only) |
+| misty-forest | rain 1, storm 1, mist 4 |
+| ancient-speedy | mist 2, blizzard 2 (night only), sandstorm 2 (day only) |
+| mt-panorama | rain 2, storm 3, mist 1 |
+| great-canyon | storm 1, sandstorm 3, heat wave 2 (day only) |
+| gear-savannah | rain 1, mist 1, sandstorm 1, heat wave 3 (day only) |
+| freezeland | rain 2, storm 1, blizzard 3 |
+| overdell-cemetery | rain 1, storm 1, mist 3, blizzard 1 |
+| overdell | mist 3, sandstorm 1, heat wave 2 (day only) |
+| tunnels | heat wave 3 |
+
+Every group has a table of its own (`GROUPS` in `tools/weather.py`; `MOD_GROUP_DRAWS` in the patch): of 32 equal slots it fills the ones listed, and the rest are clear. An entry marked **day only** or **night only** counts only in that half of the day: the slot drawn in the other half is clear, so the number is the chance of that weather in the half it can come in (not of every draw). Day is the game's own (6:00 to 16:00, `content/tables/daytime.json`), night is every other hour; the heat wave listed as day only is the daytime rule it had before, now written in the table, and the Tunnels' heat wave is day and night. A table holds up to 16 slots (two words), as Drowned Shore needs nine.
 
 The 14 groups (`python3 tools/weather.py groups`; the screen ids are those of [world](../reference/world.md) and the story's screen files):
 
-| Group | Climate | Screens (ids) | Areas |
+| Group | Climate label | Screens (ids) | Areas |
 |---|---|---|---|
 | Native Forest | temperate | 0-10, 109-112, 168-204, 314, 316, 357, 358 | Native Forest, Kunemon's Bed, Coela Point, Dragon Eye Lake, Drill Tunnel Entrance, Digimon Bridge, Green Gym, File City, Root Clearing, Lake Terrace |
 | Drowned Shore | shore | 309 | Drowned Shore (its own group) |
@@ -55,28 +59,22 @@ The 14 groups (`python3 tools/weather.py groups`; the screen ids are those of [w
 
 Interiors and screens without a group (the Underground Pond 28, Ogre Fortress, shops, houses, Factorial Town, the Sewer and so on) have no weather.
 
-When the group table replaced the one-draw-per-climate rule, six areas took the climate of their new group (their chances changed):
-Ancient Glacial Region (area 32), Amida Forest (69) and Volume Villa (42) from temperate to jungle; Toy Town (50) from temperate to misty;
-Ancient Speedy Region (33) from mountain to desert; Trash Mountain (56) from wasteland to savanna (it has no weather inside, only on GOMI01).
-The draw's key changed too, so the weather of a given date is no longer the one it was.
+When the group table replaced the one-draw-per-climate rule, six areas took the group of their neighbours (their chances changed): Ancient Glacial Region (area 32), Amida Forest (69), Volume Villa (42), Toy Town (50), Ancient Speedy Region (33) and Trash Mountain (56, no weather inside, only on GOMI01). The draw's key changed too, so the weather of a given date is no longer the one it was.
 
-Blizzard is drawn by the same code and look wherever it falls (nothing in it is specific to Freezeland), so the Native Forest and Drowned Shore have it outdoors as Freezeland does, with its sound and its battle effect (Ice favoured, Nature hindered). A climate's draw has 16 slots of the 32 (Drowned Shore's nine chances need more than the eight a word of nibbles holds; the ninth is in `MOD_CLIMATE_DRAWS_HI`); the chances above are the slots. Native Forest and Drowned Shore shared the temperate table until 2026-12-17; Drowned Shore now has a climate of its own (the tenth, `shore`), and a group that needs a table of its own gets a climate of its own: Beetle Land (rain 2, storm 1, mist 2) and Geko Swamp (rain 3, storm 2, mist 3) left the jungle table, which Tropical Jungle keeps (rain 3, storm 2, mist 1). A climate costs 8 bytes of the executable (two table words); the climate id is a nibble, so up to 15 fit.
+Blizzard, sandstorm and the heat wave are drawn by the same code and look wherever they fall (nothing in them is specific to Freezeland, Great Canyon or the savanna): the Native Forest and Drowned Shore have the blizzard outdoors as Freezeland does, with its sound and its battle effect (Ice favoured, Nature hindered), Ancient Speedy Region has it at night and the Native Forest has a sandstorm. Native Forest and Drowned Shore shared one table until 2026-12-17, and the climates (Beetle Land's, Geko Swamp's...) were then replaced by one table per group: the game no longer knows climates at all.
 
-A new screen names its climate and its group in its file (`"climate": "savanna", "weather_group": "gear-savannah"`, see
-`tools/screens.py`; the climate must be the group's); without the keys it never has weather. The groups are the list `GROUPS` and the
-areas' groups `AREA_GROUP` of `tools/weather.py`; the patch has them as `MOD_AREA_GROUP` (by area name) and `MOD_GROUP_CLIMATE`.
+A new screen names its group in its file (`"climate": "savanna", "weather_group": "gear-savannah"`, see
+`tools/screens.py`; the climate is a label that must be the group's, the game reads only the group); without the keys it never has weather. The groups are the list `GROUPS` and the
+areas' groups `AREA_GROUP` of `tools/weather.py`; the patch has them as `MOD_AREA_GROUP` (by area name) and `MOD_GROUP_DRAWS` (the chances of each group).
 
 **Heat wave.** Outdoors a daytime weather (underground it also comes at night, below): nothing falls: 64 small orange sparks rise slowly over the picture (flakes like the blizzard's, drifting up and to the right), a faint orange glow lies over it and a quiet hiss plays. It
 follows the game's own time of day (`content/tables/daytime.json`): outdoors it is cleared whenever it is not day, so it fades out
-when dusk starts at 16:00, never comes at night and, when drawn for the 4-8 h block, starts at dawn (6:00). Desert
-(Great Canyon, Fortress Entrance, Ancient Speedy Region), savanna (Gear Savanna) and the volcanic climate draw it. Volcanic is a ninth climate
-for the Drill Tunnel and the Lava Cave. Their screens have no day and night cycle (but one), yet they have the volcanic climate: of its draw (heat wave, storm, rain, mist) an indoor screen
-keeps only the heat wave, drawn for the group Tunnels, the Drill Tunnel and the Lava Cave (one draw for all of them, so the heat comes into the caves while it lies over
-the open screen TUNN09) but day and night: the daytime rule applies outdoors only, so a cave's heat wave is not cleared at dusk and is there from the start of its block at night too, and is clear for the rest. The areas are the original's zones 12 to 15 (Drill Tunnel,
-2nd and 3rd floor and Residential Area: screens 24-27, 29, 126) and 17 (Lava Cave: 30, 31, 33, 122-125); the one Drill Tunnel screen with a day and night cycle, TUNN09 (screen 32, area 12), is treated as the caves are (only the heat wave, day and night; before, it had every weather of the climate and the heat wave by day only); the Underground
-Pond (28) stays without weather. Rain, storm and mist never fall inside a cave. A field battle in a cave under the heat wave
+when dusk starts at 16:00, never comes at night and, when drawn for the 4-8 h block, starts at dawn (6:00). Native Forest, Beetle Land, Geko Swamp, Great Canyon, Ancient Speedy (its sandstorm), Gear Savannah and Overdell draw it or the sandstorm by day. The Tunnels group (the Drill Tunnel and the Lava Cave) draws only the heat wave. Their screens have no day and night cycle (but one), and an indoor screen of any other group has no weather: the Tunnels' heat wave is drawn for the group (one draw for all of them, so the heat comes into the caves while it lies over
+the open screen TUNN09) day and night: its entries are not marked day only, so a cave's heat wave is not cleared at dusk and is there from the start of its block at night too, and is clear for the rest. The areas are the original's zones 12 to 15 (Drill Tunnel,
+2nd and 3rd floor and Residential Area: screens 24-27, 29, 126) and 17 (Lava Cave: 30, 31, 33, 122-125); the one Drill Tunnel screen with a day and night cycle, TUNN09 (screen 32, area 12), is treated as the caves are (only the heat wave, day and night); the Underground
+Pond (28) stays without weather. Rain, storm and mist never fall inside a cave (the Tunnels table has none). A field battle in a cave under the heat wave
 favours Fire and hinders Ice like any other. Overdell, Great Canyon Entrance, The Bone Field and the Horizon-added Overdell Pass screens
-(330-335) have the wasteland's weather and so no heat wave; they are the group Overdell, apart from the group Overdell Cemetery. The chances per draw of 32 are a share of the daytime: 3/32 is about 9 % of the
+(330-335) are the group Overdell (mist, a sandstorm and a daytime heat wave), apart from the group Overdell Cemetery. The chances of a day-only entry are of the daytime draws: 3/32 is about 9 % of the
 blocks it can show in. The glow is an added tint of (0x34, 0x0e, 0x00) at full strength (red-orange: a council member found the first one, 0x2c, 0x14, 0x00, too yellow on grass), the `MOD_WEATHER_LOOK` row of the patch, whose particle columns also hold the sparks (`vx 1, vy -1`: about a pixel a tick upward, `count 64`, colour 0xff, 0xb0, 0x30). A council member found the glow alone too easy to miss; the sparks use the existing flake path, so they cost no code and no executable bytes.
 
 ## Forecast
@@ -85,7 +83,7 @@ blocks it can show in. The glow is an added tint of (0x34, 0x0e, 0x00) at full s
 
 ```sh
 python3 tools/weather.py odds
-python3 tools/weather.py groups                    # the groups, their climate and areas
+python3 tools/weather.py groups                    # the groups, their climate label and areas
 python3 tools/weather.py forecast tropical-jungle --day 3 --days 5
 python3 tools/weather.py find blizzard freezeland  # the next date with it: set the clock there to test
 python3 tools/weather.py find heat gear-savannah   # (the hour it prints is a daytime one)
@@ -176,7 +174,7 @@ rest). A particle's position is a function of its number and the time, moved aga
 per particle and the 60 fps passes draw it between ticks. Everything goes into ordering table entry 21, right in front
 of the map's own mist and behind the HUD; a translucent dialogue box lets it show through, as it does the map.
 
-Cost: 2 248 bytes of the main executable (so of the heap), 6 bytes of state. The heat wave in the caves added 48 bytes of the object file (modWeatherAt grew from 408 to 456 bytes, the area table keeps its 35). The draw per group added 40 bytes (`main_BSS_END`): the area table now holds groups instead of climates (the same 35 bytes), plus 8 bytes for the climate of each group and a few instructions.
+Cost: 2 248 bytes of the main executable (so of the heap), 6 bytes of state at the first version. The heat wave in the caves added 48 bytes, the draw per group 40, and the per-group tables (`MOD_GROUP_DRAWS`, 16 groups of two words, in place of the climates' two tables and the group-to-climate table) change it by a few bytes; the exact figure of the eight-language build is in the decision log's heap checks.
 
 ## Sound
 

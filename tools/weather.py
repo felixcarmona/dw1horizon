@@ -2,16 +2,16 @@
 """The weather of the game, worked out as the game does (overworld.c modWeatherOf, the Weather patch).
 
 Every four game hours each weather group draws its weather from the date alone, so the forecast of any day is known here
-without running the game. The screens of a group (see GROUPS) have the same weather at the same time; the group's climate
-only picks the chances. An outdoor screen (one with a day and night cycle) belongs to the group of its area; a screen
-without one never has weather, except Overdell Cemetery (area 19), outdoors with no day and night: it has its climate,
-and the Drill Tunnel (areas 12-15, TUNN09 = screen 32 included) and the Lava Cave (17), whose volcanic climate brings only its heat wave indoors,
-day and night (outdoors it is daytime only).
+without running the game. The screens of a group (see GROUPS) have the same weather at the same time; the group's own table
+of chances picks the weather. An outdoor screen (one with a day and night cycle) belongs to the group of its area; a screen
+without one never has weather, except Overdell Cemetery (area 19), outdoors with no day and night, and the Drill Tunnel
+(areas 12-15, TUNN09 = screen 32 included) and the Lava Cave (17), the group Tunnels: its heat wave comes indoors, day and night.
+A table entry marked day or night counts only in that half of the day (the draw of the other half is clear).
 
 Usage:
   weather.py forecast GROUP [--cave] [--year Y] [--day D] [--days N]   the six draws of each day (GROUP: a name of `groups`)
   weather.py find WEATHER GROUP [--cave] [--year Y] [--day D]          the next date and hour with that weather
-  weather.py odds                                                each climate's chances
+  weather.py odds                                                each group's chances
   weather.py groups                                              the groups, their climate and their areas
   weather.py check                                               the tables here against the patch's
 """
@@ -21,23 +21,36 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATCHES = os.path.join(ROOT, 'mods', 'patches')      # the tables as the last patch of the series to write them has them
 
 WEATHERS = ('clear', 'rain', 'storm', 'blizzard', 'mist', 'sandstorm', 'heat')
-CLIMATES = ('temperate', 'jungle', 'mountain', 'desert', 'savanna', 'cold', 'misty', 'wasteland', 'volcanic', 'shore', 'beetle', 'swamp')   # from 1, as tools/screens.py
-# 16 slots of 32 per climate, a nibble each (the weather id), the first slot in the lowest nibble; the rest are clear
-DRAWS = (0x00032411, 0x00422111, 0x00044221, 0x00666555, 0x06662155, 0x00033333, 0x00002111, 0x00000144, 0x06664221,
-         0x3_44222211, 0x00044211, 0x44422111)
-SLOTS = 16
+CLIMATES = ('temperate', 'jungle', 'mountain', 'desert', 'savanna', 'cold', 'misty', 'wasteland', 'volcanic', 'shore', 'beetle', 'swamp')   # a screen file's "climate" (flags bits 4-7, from 1): a label, the game draws from the group's table
 BLOCK_HOURS = 4
 HEAT = WEATHERS.index('heat')
+BLIZZARD = WEATHERS.index('blizzard')
 DAYS_PER_YEAR = 30
+SLOTS = 16               # chances of 32 a group's table can hold: a nibble each, the first slot in the lowest nibble; the rest are clear
+ONLY = 8                 # a nibble's bit 3: the weather comes in one half of the day only (the blizzard at night, the rest by day)
 
-# the weather groups (name, climate): the number is the group id, 1-14, the draw's key (MOD_AREA_GROUP and the screen
-# flags' bits 8-11 in overworld.c). The screens of a group share one weather at one time.
+# the weather groups (name, climate label, chances): the number is the group id, 1-14, the draw's key (MOD_AREA_GROUP and the
+# screen flags' bits 8-11 in overworld.c). The screens of a group share one weather at one time. The chances are of 32 per
+# draw: (weather, n) n slots, (weather, n, 'day') or (weather, n, 'night') n slots that only count in that half of the day (a
+# slot drawn in the other half is clear, so n/32 is the chance of the weather in its half). Heat wave outdoors: by day only,
+# where the table says so; the Tunnels' heat wave is day and night. Day is the game's own (daytime.json: 6 h to 16 h).
 GROUPS = (
-    ('native-forest', 'temperate'), ('drowned-shore', 'shore'), ('tropical-jungle', 'jungle'), ('beetle-land', 'beetle'),
-    ('geko-swamp', 'swamp'), ('misty-forest', 'misty'), ('ancient-speedy', 'desert'), ('mt-panorama', 'mountain'),
-    ('great-canyon', 'desert'), ('gear-savannah', 'savanna'), ('freezeland', 'cold'), ('overdell-cemetery', 'wasteland'),
-    ('overdell', 'wasteland'), ('tunnels', 'volcanic'),
+    ('native-forest', 'temperate', (('rain', 1), ('storm', 1), ('mist', 1), ('blizzard', 1), ('sandstorm', 1), ('heat', 1, 'day'))),
+    ('drowned-shore', 'shore', (('rain', 2), ('storm', 4), ('mist', 2), ('blizzard', 1))),
+    ('tropical-jungle', 'jungle', (('rain', 3), ('storm', 2), ('mist', 1))),
+    ('beetle-land', 'beetle', (('rain', 2), ('storm', 1), ('mist', 2), ('heat', 1, 'day'))),
+    ('geko-swamp', 'swamp', (('rain', 2), ('storm', 1), ('mist', 2), ('heat', 1, 'day'))),
+    ('misty-forest', 'misty', (('rain', 1), ('storm', 1), ('mist', 4))),
+    ('ancient-speedy', 'desert', (('mist', 2), ('blizzard', 2, 'night'), ('sandstorm', 2, 'day'))),
+    ('mt-panorama', 'mountain', (('rain', 2), ('storm', 3), ('mist', 1))),
+    ('great-canyon', 'desert', (('storm', 1), ('sandstorm', 3), ('heat', 2, 'day'))),
+    ('gear-savannah', 'savanna', (('rain', 1), ('mist', 1), ('sandstorm', 1), ('heat', 3, 'day'))),
+    ('freezeland', 'cold', (('rain', 2), ('storm', 1), ('blizzard', 3))),
+    ('overdell-cemetery', 'wasteland', (('rain', 1), ('storm', 1), ('mist', 3), ('blizzard', 1))),
+    ('overdell', 'wasteland', (('mist', 3), ('sandstorm', 1), ('heat', 2, 'day'))),
+    ('tunnels', 'volcanic', (('heat', 3),)),
 )
+TUNNELS = 14
 GROUP_NAMES = tuple(g[0] for g in GROUPS)
 
 # the group of each original area (MapEntry.loadingName, the names of docs/reference/world.md)
@@ -65,22 +78,38 @@ def daytime(hour):
     return hours['dawn'] <= hour < hours['dusk']
 
 
-def group_climate(group):
-    """The climate id (1-9) of a group id (1-14); 0 for no group."""
-    return CLIMATES.index(GROUPS[group - 1][1]) + 1 if 1 <= group <= len(GROUPS) else 0
+def group_slots(group):
+    """The nibbles of a group's table, slot 0 first: the weather id, plus ONLY for a one-half-of-the-day entry."""
+    out = []
+    for e in GROUPS[group - 1][2]:
+        out += [WEATHERS.index(e[0]) | (ONLY if len(e) > 2 else 0)] * e[1]
+    assert len(out) <= SLOTS
+    return out
+
+
+def group_word(group):
+    """The table of a group as one number (16 nibbles)."""
+    return sum(n << (4 * k) for k, n in enumerate(group_slots(group)))
+
+
+def only_ok(w, hour):
+    """An ONLY entry's weather id w at that hour: the blizzard at night (any hour that is not day), the rest by day."""
+    return daytime(hour) != (w == BLIZZARD)
 
 
 def weather(group, year, day, hour, indoors=False):
     """The weather id (index of WEATHERS) a weather group (1-14) has at that date and hour: the draw of its block of four
-    hours, keyed by the group and with the chances of its climate, and the heat wave only in the daytime outdoors. Indoors
-    (the Drill Tunnel, the Lava Cave: volcanic) only the heat wave comes, day and night."""
-    climate = group_climate(group)
-    if not climate: return 0
+    hours, keyed by the group, from the group's own table; an entry that is only for one half of the day is clear in the
+    other. Indoors (the Drill Tunnel, the Lava Cave) only the Tunnels group has weather (its heat wave, day and night)."""
+    if not 1 <= group <= len(GROUPS) or (indoors and group != TUNNELS): return 0
     h = ((((year * DAYS_PER_YEAR + day) * 6 + hour // BLOCK_HOURS) * 16 + group) * 0x9E3779B1) & 0xFFFFFFFF
     h = (((h ^ (h >> 15)) * 0x85EBCA6B)  & 0xFFFFFFFF) >> 27
-    w = (DRAWS[climate - 1] >> (h * 4)) & 15 if h < SLOTS else 0
-    if w == HEAT: return 0 if not indoors and not daytime(hour) else w
-    return 0 if indoors and climate == 9 else w
+    if h >= SLOTS: return 0
+    w = (group_word(group) >> (h * 4)) & 15
+    if w & ONLY:
+        w &= 7
+        if not only_ok(w, hour): return 0
+    return w
 
 
 def block_weather(group, year, day, block_hour, indoors=False):
@@ -102,10 +131,13 @@ def area_table():
     return [AREA_GROUP.get(2 * k, 0) | AREA_GROUP.get(2 * k + 1, 0) << 4 for k in range(35)]
 
 
-def group_climate_table():
-    """The climate of each group as the patch packs it: 8 bytes, two groups each (ids 0-15), the even one in the low nibble."""
-    c = [0] + [group_climate(g) for g in range(1, len(GROUPS) + 1)] + [0] * (16 - 1 - len(GROUPS))
-    return [c[2 * k] | c[2 * k + 1] << 4 for k in range(8)]
+def group_draws_table():
+    """The tables as the patch packs them: per group id 0-15 two words, the first eight slots and the next eight."""
+    out = []
+    for g in range(16):
+        w = group_word(g) if 1 <= g <= len(GROUPS) else 0
+        out += [w & 0xFFFFFFFF, w >> 32]
+    return out
 
 
 def check():
@@ -115,7 +147,7 @@ def check():
         # the patch that adds the table, then each later patch's changed rows (a `-` row of it replaced by the `+` rows after)
         first = next((k for k, t in enumerate(texts) if re.search(r'^\+static const \w+ ' + name + r'\[', t, re.M)), None)
         if first is None: raise SystemExit(f'{name}: no patch of the series writes it')
-        body = re.search(r'^\+static const \w+ ' + name + r'\[\d+\] = \{\n(.*?)\n[+ ]\};', texts[first], re.S | re.M).group(1)
+        body = re.search(r'^\+static const \w+ ' + name + r'(?:\[\d+\])+ = \{\n(.*?)\n[+ ]\};', texts[first], re.S | re.M).group(1)
         rows = [l[1:] for l in body.split('\n')]
         for text in texts[first + 1:]:
             for old, new in re.findall(r'((?:^-(?!--).*\n)+)((?:^\+(?!\+\+).*\n)+)', text, re.M):     # a block of rows and its new rows
@@ -131,12 +163,10 @@ def check():
                     rows[rows.index(line[1:]) + 1:rows.index(line[1:]) + 1] = [l[1:] for l in lines[k + 1:j]]
         return [int(x, 16) for x in re.findall(r'0x[0-9A-Fa-f]+', re.sub(r'/\*.*?\*/', '', '\n'.join(rows)))]
     bad = []
-    if table('MOD_CLIMATE_DRAWS') != [d & 0xFFFFFFFF for d in DRAWS]: bad.append('MOD_CLIMATE_DRAWS')
-    if table('MOD_CLIMATE_DRAWS_HI') != [d >> 32 for d in DRAWS]: bad.append('MOD_CLIMATE_DRAWS_HI')
+    if table('MOD_GROUP_DRAWS') != group_draws_table(): bad.append('MOD_GROUP_DRAWS')
     if table('MOD_AREA_GROUP') != area_table(): bad.append('MOD_AREA_GROUP')
-    if table('MOD_GROUP_CLIMATE') != group_climate_table(): bad.append('MOD_GROUP_CLIMATE')
-    for d in DRAWS:
-        if any((d >> (4 * k)) & 15 >= len(WEATHERS) for k in range(SLOTS)): bad.append(f'draw {d:#x}')
+    for g in range(1, len(GROUPS) + 1):
+        if any((n & 7) >= len(WEATHERS) for n in group_slots(g)): bad.append(f'group {g}')
     return bad
 
 
@@ -155,12 +185,11 @@ def main():
         print('weather tables: ' + ('ok' if not bad else 'DIFFER from the patch: ' + ', '.join(bad)))
         return 1 if bad else 0
     if a.cmd == 'odds':
-        for k, name in enumerate(CLIMATES, 1):
-            n = [sum(1 for j in range(SLOTS) if (DRAWS[k - 1] >> (4 * j)) & 15 == w) for w in range(len(WEATHERS))]
-            print(f'{name:10} ' + ', '.join(f'{WEATHERS[w]} {n[w]}/32' for w in range(1, len(WEATHERS)) if n[w]))
+        for k, (name, _, odds) in enumerate(GROUPS, 1):
+            print(f'{name:18} ' + ', '.join(f'{e[0]} {e[1]}/32' + (f' ({e[2]} only)' if len(e) > 2 else '') for e in odds))
         return 0
     if a.cmd == 'groups':
-        for k, (name, climate) in enumerate(GROUPS, 1):
+        for k, (name, climate, _) in enumerate(GROUPS, 1):
             print(f'{k:2} {name:18} {climate:10} areas ' + ' '.join(str(x) for x in sorted(x for x, g in AREA_GROUP.items() if g == k)))
         return 0
     c = group_id(a.group)
@@ -176,7 +205,7 @@ def main():
             w, hour = block_weather(c, y, dd, h, a.cave)
             if w == want:
                 print(f'year {y} day {dd} hour {hour}'); return 0
-    print('never: that climate does not draw it'); return 1
+    print('never: that group does not draw it'); return 1
 
 
 if __name__ == '__main__':
