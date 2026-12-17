@@ -112,12 +112,12 @@ def step0():    # section 51
         elif tournament.cup == 6:
             give(bits=5000)
             narrator.say(t51.u20)
-            give(Item.WhiteFang)
+            give(Item.Rainbowhorn)
             if engine.item_did_not_fit:
                 slot0.say(t51.u21)
                 pick_item()
                 take_picked(all=True)
-                give(Item.WhiteFang)
+                give(Item.Rainbowhorn)
             jump_to_script(204, 51)
         elif tournament.cup == 7:
             give(bits=5000)
@@ -152,32 +152,32 @@ def step0():    # section 51
         elif tournament.cup == 10:
             give(bits=5000)
             narrator.say(t51.u28)
-            give(Item.RedRuby)
+            give(Item.KogaLaws)
             if engine.item_did_not_fit:
                 slot0.say(t51.u29)
                 pick_item()
                 take_picked(all=True)
-                give(Item.RedRuby)
+                give(Item.KogaLaws)
             jump_to_script(204, 51)
         elif tournament.cup == 11:
             give(bits=8000)
             narrator.say(t51.u30)
-            give(Item.Fireball)
+            give(Item.MetalPart)
             if engine.item_did_not_fit:
                 slot0.say(t51.u31)
                 pick_item()
                 take_picked(all=True)
-                give(Item.Fireball)
+                give(Item.MetalPart)
             jump_to_script(204, 51)
         elif tournament.cup == 12:
             give(bits=8000)
             narrator.say(t51.u32)
-            give(Item.SpikeClub)
+            give(Item.NobleMane)
             if engine.item_did_not_fit:
                 slot0.say(t51.u33)
                 pick_item()
                 take_picked(all=True)
-                give(Item.SpikeClub)
+                give(Item.NobleMane)
             jump_to_script(204, 51)
         elif tournament.cup == 13:
             give(bits=8000)
@@ -212,15 +212,15 @@ def step0():    # section 51
         elif tournament.cup == 16:
             give(bits=8000)
             narrator.say(t51.u40)
-            give(Item.CyberPart)
+            give(Item.GigaHand)
             if engine.item_did_not_fit:
                 slot0.say(t51.u41)
                 pick_item()
                 take_picked(all=True)
-                give(Item.CyberPart)
+                give(Item.GigaHand)
             jump_to_script(204, 51)
         elif tournament.cup == 17:
-            give(bits=8000)
+            give(bits=5000)
             narrator.say(t51.u42)
             give(Item.Sunglasses)
             if engine.item_did_not_fit:
@@ -242,12 +242,12 @@ def step0():    # section 51
         elif tournament.cup == 19:
             give(bits=5000)
             narrator.say(t51.u46)
-            give(Item.WhiteWing)
+            give(Item.Unihorn)
             if engine.item_did_not_fit:
                 slot0.say(t51.u47)
                 pick_item()
                 take_picked(all=True)
-                give(Item.WhiteWing)
+                give(Item.Unihorn)
             jump_to_script(204, 51)
         elif tournament.cup == 20:
             give(bits=5000)
@@ -262,12 +262,12 @@ def step0():    # section 51
         elif tournament.cup == 21:
             give(bits=5000)
             narrator.say(t51.u50)
-            give(Item.BlackWing)
+            give(Item.SpikeClub)
             if engine.item_did_not_fit:
                 slot0.say(t51.u51)
                 pick_item()
                 take_picked(all=True)
-                give(Item.BlackWing)
+                give(Item.SpikeClub)
             jump_to_script(204, 51)
     elif engine.result != 2:
         slot0.say(t51.u0)

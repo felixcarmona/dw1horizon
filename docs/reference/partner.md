@@ -523,7 +523,7 @@ The species added by the mod join the same pickers; the disc's own routes are un
 - **The disc's routes are kept**: `tools/evo_check.py` models the game's pickers and checks, for every disc route whose
   parent gained new children, that the disc child's own requirements met exactly still choose the disc child; it also
   checks that every link is reachable from some partner state. `tools/evo_graph.py` checks that every partner species has
-  a natural route. Original story transformations remain. Items require the adjacent stage: Mega items require an Ultimate, and Noble Mane requires a Champion before Ultimate IceLeomon.
+  a natural route. Original story transformations remain. Items require the adjacent stage: Mega items require an Ultimate, and Noble Mane requires a Champion before Ultimate GrapLeomon.
 
 `tools/evo_tree.py --write` applies the committed topology and tier changes, using frozen peer balance only when a level actually changes. Canon main lines come first, then family and shared specialty. Six carried children also replace a removed-parent bonus with their first surviving parent (ShellNumemon, BomberNanimon, Shadramon, Dragomon, Kurisarimon and Bastemon). Record children carry their parents; a disc child without its own paths is linked through the record parent's `evolution.to`. Devimon now also has ordinary Rookie parents: its previously disabled requirement row is replaced with a normal Champion row. Its original special transformation remains, so the route is ordinary and the special one coexists.
 

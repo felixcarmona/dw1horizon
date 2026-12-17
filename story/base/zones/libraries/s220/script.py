@@ -36,14 +36,14 @@ def use3():    # section 83
 def step0():    # section 51: the prizes of the cups after the original's (23 to 42); script 214 jumps here
     if engine.result == 3:
         if tournament.cup == 23:
-            give(bits=3000)
+            give(bits=1000)
             narrator.say(t51.u0)
-            give(Item.QuickChip)
+            give(Item.AutoPilot)
             if engine.item_did_not_fit:
                 slot0.say(t51.u13)
                 pick_item()
                 take_picked(all=True)
-                give(Item.QuickChip)
+                give(Item.AutoPilot)
             jump_to_script(204, 51)
         elif tournament.cup == 24:
             give(bits=5000)

@@ -5408,7 +5408,7 @@
  "s214.sec51.u20": [
   [
    "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Weißer Fangzahn{color 1}!"
+   "Gewonnen: {color 6}Regenbogenhorn{color 1}!"
   ]
  ],
  "s214.sec51.u21": [
@@ -5452,7 +5452,7 @@
  "s214.sec51.u28": [
   [
    "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Roter Rubin{color 1}!"
+   "Gewonnen: {color 6}Koga-Gesetze{color 1}!"
   ]
  ],
  "s214.sec51.u29": [
@@ -5463,7 +5463,7 @@
  "s214.sec51.u30": [
   [
    "Siegprämie: 8000 Bits!",
-   "Gewonnen: {color 6}Feuerball{color 1}!"
+   "Gewonnen: {color 6}Metallteil{color 1}!"
   ]
  ],
  "s214.sec51.u31": [
@@ -5474,7 +5474,7 @@
  "s214.sec51.u32": [
   [
    "Siegprämie: 8000 Bits!",
-   "Gewonnen: {color 6}Stachelkeule{color 1}!"
+   "Gewonnen: {color 6}Edle Mähne{color 1}!"
   ]
  ],
  "s214.sec51.u33": [
@@ -5518,7 +5518,7 @@
  "s214.sec51.u40": [
   [
    "Siegprämie: 8000 Bits!",
-   "Gewonnen: {color 6}Cyberteil{color 1}!"
+   "Gewonnen: {color 6}Gigahand{color 1}!"
   ]
  ],
  "s214.sec51.u41": [
@@ -5528,7 +5528,7 @@
  ],
  "s214.sec51.u42": [
   [
-   "Siegprämie: 8000 Bits!",
+   "Siegprämie: 5000 Bits!",
    "Gewonnen: {color 6}Sonnenbrille{color 1}!"
   ]
  ],
@@ -5551,7 +5551,7 @@
  "s214.sec51.u46": [
   [
    "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Weißer Flügel{color 1}!"
+   "Gewonnen: {color 6}Einhorn{color 1}!"
   ]
  ],
  "s214.sec51.u47": [
@@ -5573,7 +5573,7 @@
  "s214.sec51.u50": [
   [
    "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Schwarzflügel{color 1}!"
+   "Gewonnen: {color 6}Stachelkeule{color 1}!"
   ]
  ],
  "s214.sec51.u51": [
@@ -7077,8 +7077,8 @@
  "s219.sec51.u101": "Monzaemon: Ach, sei nicht traurig. Hier, eine Umarmung, und nochmal!",
  "s220.sec51.u0": [
   [
-   "Siegprämie: 3000 Bits!",
-   "Gewonnen: {color 6}Tempo-Chip{color 1}!"
+   "Siegprämie: 1000 Bits!",
+   "Gewonnen: {color 6}Autopilot{color 1}!"
   ]
  ],
  "s220.sec51.u1": [

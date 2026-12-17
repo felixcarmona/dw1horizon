@@ -2,7 +2,7 @@
   "id": 91,
   "name": "Waterbottle",
   "value": 5000,
-  "meritValue": 500,
+  "meritValue": 0,
   "sortingValue": 4,
   "itemColor": 0,
   "droppable": 1,
