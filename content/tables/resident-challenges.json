@@ -1041,16 +1041,16 @@
       "story": "arcs/challenges/vademon.py",
       "home": null,
       "site": {
-        "screen": 20,
+        "screen": 234,
         "at": [
-          0,
-          -800
+          450,
+          -900
         ]
       },
       "exit": [
         [
-          0,
-          -3300
+          200,
+          2000
         ]
       ],
       "item": 108,
