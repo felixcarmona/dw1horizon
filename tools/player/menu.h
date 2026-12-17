@@ -8,7 +8,7 @@
 enum { MENU_NONE, MENU_RESTART, MENU_EXPORT, MENU_IMPORT, MENU_SETUP, MENU_TOUCH, MENU_PAD, MENU_SCALE, MENU_TOUCHPAD, MENU_WEBSITE,
        MENU_UPDATE_START, MENU_UPDATE_CANCEL, MENU_UPDATE_INSTALL, MENU_WIDE,
        MENU_QS_OPEN, MENU_QS_SAVE, MENU_QS_LOAD, MENU_QS_DELETE, MENU_SPEED, MENU_AUTOUPDATE,
-       MENU_VOLUME, MENU_FFSOUND, MENU_AUTOPAUSE, MENU_AUTORES, MENU_SCREENSHOT, MENU_DIAG, MENU_LANGUAGE, MENU_EDIT, MENU_GRAPHICS };
+       MENU_VOLUME, MENU_FFSOUND, MENU_AUTOPAUSE, MENU_AUTORES, MENU_SCREENSHOT, MENU_DIAG, MENU_LANGUAGE, MENU_EDIT, MENU_GRAPHICS, MENU_ORIENT };
 
 extern bool menu_open;
 extern int menu_volume;               /* MENU_VOLUME: the sound's level in percent (0 is muted) */
@@ -18,6 +18,8 @@ extern int menu_auto_res;             /* MENU_AUTORES: lower the internal resolu
 extern int menu_tap;                /* tap mode: 1 on (clicks and taps, no pad) */
 extern int menu_pgxp;                /* MENU_GRAPHICS: PGXP geometry correction (steadier 3D): 1 yes, 0 no (default) */
 enum { FILTER_OFF, FILTER_JINC2, FILTER_XBR };
+enum { ORIENT_AUTO, ORIENT_PORTRAIT, ORIENT_LANDSCAPE };
+extern int menu_orient;              /* MENU_ORIENT (phones): the screen's orientation, ORIENT_*: auto (default, turns freely), portrait or landscape (locked) */
 extern int menu_filter;              /* MENU_GRAPHICS: the texture filter, FILTER_*: off (default, nearest), JINC2 or xBR */
 extern int menu_speed;                /* MENU_SPEED: 1, 2 or 4 core frames per shown frame */
 extern int menu_scale;                /* MENU_SCALE: the resolution scale chosen */

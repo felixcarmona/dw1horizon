@@ -31,6 +31,8 @@ static TapBlock tap_state;          /* what the host knows */
 static bool tap_dirty;
 static uint32_t tap_ctx;            /* what the game said last frame */
 static float tap_ax, tap_ay;        /* where the finger last made a step, in window pixels */
+static bool tap_defer;              /* this touch's tap waits for the finger to lift: a menu's, where a drag scrolls instead */
+static int16_t tap_sx, tap_sy;      /* where a held-back touch began, in picture points */
 static bool tap_swiped;             /* the touch in progress moved: it is a swipe, not a tap */
 static int tap_dir_id = -1, tap_dir_hold;   /* the direction a swipe presses, and frames left */
 static int tap_held, tap_cancel;     /* frames the finger has stayed still; frames left of the Cancel a long press makes */
@@ -53,6 +55,10 @@ static int tap_confirm;             /* frames left of a Confirm press the host a
 
 /* the touch ended: a tap in a menu page or a battle is Confirm (the game's own rows read their taps themselves) */
 static void tap_release(void) {
+  if (tap_defer) {
+    tap_defer = false;
+    if (tap_state.down && !tap_swiped) { tap_state.x = tap_sx; tap_state.y = tap_sy; tap_state.seq++; tap_dirty = true; }
+  }
   if (tap_state.down && !tap_swiped && tap_pad_mode()) tap_confirm = 10;
   if (tap_state.down && !tap_swiped && !(tap_ctx & 1)) { tap_start = 6; tap_confirm = 10; }   /* the intro, the title: a tap is Start and Confirm */
   if (tap_state.down && !tap_swiped && (tap_ctx & TAP_CTX_UI) && !(tap_ctx & (TAP_CTX_OWNED | TAP_CTX_TEXT))) tap_confirm = 10;
@@ -70,9 +76,16 @@ static void tap_press(int wx, int wy, int dx, int dy, int dw, int dh, int pic_w,
   tap_cx = wx; tap_cy = wy; tap_dh = dh;
   if (is_new) { tap_ox = wx; tap_oy = wy; }
   if (!is_new && tap_drag_mode() && (fabsf(wx - tap_ox) > dh * 0.06f || fabsf(wy - tap_oy) > dh * 0.06f)) tap_swiped = true;
+  if (!is_new && tap_defer) {   /* a drag in a menu scrolls: Up or Down once for each step of the finger */
+    if (fabsf(wx - tap_ox) > dh * 0.03f || fabsf(wy - tap_oy) > dh * 0.03f) tap_swiped = true;
+    if (tap_swiped && fabsf(wy - tap_ay) >= dh * 0.07f) { tap_dir_id = wy < tap_ay ? 5 : 4; tap_dir_hold = 2; tap_ay = wy; }
+  }
   if (is_new) {
     tap_ax = wx; tap_ay = wy; tap_swiped = false; tap_held = 0;
-    tap_state.seq++; if (getenv("HZ_TAP_DEBUG")) fprintf(stderr, "tap: ctx=%u seq=%u\n", tap_ctx, tap_state.seq);
+    tap_defer = (tap_ctx & (TAP_CTX_MENU | TAP_CTX_UI)) && !(tap_ctx & (TAP_CTX_BATTLE | TAP_CTX_WALK));
+    if (tap_defer) { tap_sx = tap_state.x; tap_sy = tap_state.y; }   /* the tap happens when the finger lifts, if it did not drag */
+    else tap_state.seq++;
+    if (getenv("HZ_TAP_DEBUG")) fprintf(stderr, "tap: ctx=%u seq=%u\n", tap_ctx, tap_state.seq);
     if ((tap_ctx & TAP_CTX_TEXT) && !(tap_ctx & TAP_CTX_OWNED)) tap_confirm = 10;
   }
   tap_dirty = true;

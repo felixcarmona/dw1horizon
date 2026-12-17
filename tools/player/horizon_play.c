@@ -261,6 +261,27 @@ static const char *const filter_words[3] = {"off", "jinc2", "xbr"};
 static const char *filter_name(int f) { return filter_names[f >= FILTER_OFF && f <= FILTER_XBR ? f : FILTER_OFF]; }
 
 /* the menu's PGXP and texture filter choices as the core's options (the core reads them again at once) */
+/* SCREEN ORIENTATION (phones): SDL reads the hint when the window is made, and the manifest's fullSensor wins on Android,
+   so the activity is also told (Activity.setRequestedOrientation: 10 full sensor, 1 portrait, 6 sensor landscape) */
+static void orientation_apply(void) {
+#ifdef HORIZON_PHONE
+  static const char *const hints[3] = {"LandscapeLeft LandscapeRight Portrait", "Portrait", "LandscapeLeft LandscapeRight"};
+  int o = menu_orient >= ORIENT_AUTO && menu_orient <= ORIENT_LANDSCAPE ? menu_orient : ORIENT_AUTO;
+  SDL_SetHint(SDL_HINT_ORIENTATIONS, hints[o]);
+#ifdef __ANDROID__
+  static const int modes[3] = {10, 1, 6};
+  JNIEnv *env = (JNIEnv *)SDL_AndroidGetJNIEnv();
+  jobject act = (jobject)SDL_AndroidGetActivity();
+  if (!env || !act) return;
+  jclass cls = (*env)->GetObjectClass(env, act);
+  jmethodID m = (*env)->GetMethodID(env, cls, "setRequestedOrientation", "(I)V");
+  if (m) (*env)->CallVoidMethod(env, act, m, (jint)modes[o]);
+  if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+  (*env)->DeleteLocalRef(env, cls); (*env)->DeleteLocalRef(env, act);
+#endif
+#endif
+}
+
 static void graphics_apply(void) {
   set_option("swanstation_GPU_PGXPEnable", menu_pgxp ? "true" : "false");
   set_option("swanstation_GPU_TextureFilter", filter_name(menu_filter));
@@ -916,6 +937,7 @@ static void settings_load(void) {
     if (sscanf(line, "xbr %d", &v) == 1 && (v == 0 || v == 1) && !filter_seen) menu_filter = v ? FILTER_XBR : FILTER_OFF;   /* settings of 0.0.12 and before */
     if (sscanf(line, "filter %15s", word) == 1)
       for (int i = 0; i < 3; i++) if (!strcmp(word, filter_words[i])) { menu_filter = i; filter_seen = true; }
+    if (sscanf(line, "orientation %d", &v) == 1 && v >= ORIENT_AUTO && v <= ORIENT_LANDSCAPE) menu_orient = v;
     if (sscanf(line, "volume %d", &v) == 1 && v >= 0 && v <= 100) menu_volume = (v + 12) / 25 * 25;
     if (sscanf(line, "auto_update %d", &v) == 1 && (v == 0 || v == 1)) settings_autoupdate = v;
     if (sscanf(line, "language %15s", word) == 1) lang_set_choice(!strcmp(word, "auto") ? -1 : lang_from_code(word));
@@ -943,6 +965,7 @@ static void settings_save(void) {
   if (tap_on) fprintf(f, "tap_mode 1\n");
   fprintf(f, "auto_res %d\n", menu_auto_res);
   fprintf(f, "pgxp %d\nfilter %s\n", menu_pgxp, filter_words[menu_filter >= FILTER_OFF && menu_filter <= FILTER_XBR ? menu_filter : FILTER_OFF]);
+  fprintf(f, "orientation %d\n", menu_orient);
   fprintf(f, "touch_size %d\ntouch_opacity %d\nstick %d\n", overlay_touch_size, overlay_touch_alpha, overlay_touch_stick);
   fprintf(f, "touch_extra %d\nqs_slot %d\n", overlay_touch_extra, qs_touch_slot);
   overlay_layout_save(f);
@@ -1054,7 +1077,7 @@ static void handle_events(void) {
       if (tap_on && e.button.which != SDL_TOUCH_MOUSEID && e.button.button == SDL_BUTTON_LEFT) tap_release(), tap_state.down = 0, tap_dirty = true, tap_hud_touch = false;
       break;
     case SDL_FINGERDOWN: case SDL_FINGERMOTION: case SDL_FINGERUP:   /* a real finger: the same tap, one finger at a time */
-      if (tap_on && !menu_open && remap_step < 0 && !overlay_edit) {
+      if (tap_on && ((!menu_open && remap_step < 0 && !overlay_edit) || e.type == SDL_FINGERUP)) {   /* (a lift always counts: the one that opened the menu must free the finger, or touch is dead when it closes) */
         static SDL_FingerID tap_finger = -1;
         if (e.type == SDL_FINGERDOWN && tap_finger < 0) tap_finger = e.tfinger.fingerId;
         if (e.tfinger.fingerId == tap_finger) {
@@ -2552,10 +2575,11 @@ int main(int argc, char **argv) {
 #endif
 
   SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");   /* a pad's B must not close the game */
+  /* turned upright: the picture on top, the controls below (the hint: "orientation" in settings.txt, set again once the window exists) */
 #ifdef HORIZON_IOS
-  SDL_SetHint(SDL_HINT_ORIENTATIONS, ORIENT_SIDEWAYS);   /* (Portrait joins once the game is up, in the main loop) */
+  SDL_SetHint(SDL_HINT_ORIENTATIONS, menu_orient == ORIENT_PORTRAIT ? "Portrait" : ORIENT_SIDEWAYS);   /* (Portrait joins once the game is up, in the main loop) */
 #else
-  SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight Portrait");   /* turned upright: the picture on top, the controls below */
+  SDL_SetHint(SDL_HINT_ORIENTATIONS, menu_orient == ORIENT_PORTRAIT ? "Portrait" : menu_orient == ORIENT_LANDSCAPE ? "LandscapeLeft LandscapeRight" : "LandscapeLeft LandscapeRight Portrait");
 #endif
   SDL_SetHint(SDL_HINT_ACCELEROMETER_AS_JOYSTICK, "0");   /* a phone's tilt would move the menu and the game */
   SDL_SetHint(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0");   /* buttons by position: the bottom one is Cross on a Nintendo-layout pad too */
@@ -2652,6 +2676,7 @@ int main(int argc, char **argv) {
 #endif
   SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
   settings_load();
+  orientation_apply();   /* the saved orientation: the hint before the window, the activity too */
   if (test_speed == 1 || test_speed == 2 || test_speed == 4) menu_speed = test_speed;
   { /* the wide picture: the menu's shape (AUTO: this screen's, or the window asked for), unless options.txt or --set
      * gives the core's options themselves */
@@ -2686,6 +2711,7 @@ int main(int argc, char **argv) {
 #endif
   window = SDL_CreateWindow("Digimon World: Horizon", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, win_w, win_h, flags);
   if (!window) { fail(tr(MB_TITLE), SDL_GetError()); return 1; }
+  if (menu_orient != ORIENT_AUTO) orientation_apply();   /* SDL made the window from the hint; the activity's own request again, now it is up */
   glctx = SDL_GL_CreateContext(window);
   if (!glctx || !load_gl()) { SDL_Log("no OpenGL context: %s", SDL_GetError()); fail(tr(MB_TITLE), tr(MB_NO_GL)); return 1; }
 #ifdef HORIZON_IOS
@@ -2890,7 +2916,7 @@ int main(int argc, char **argv) {
     /* UIKit is not told: it asks again when the phone is next turned, so one held upright stays sideways until then
      * (telling it would flip the game upright at once, and no app can read iOS's rotation lock) */
     static bool may_turn;
-    if (!may_turn && SDL_GetTicks() - loop_start_ms >= SIDEWAYS_MS) { may_turn = true; SDL_SetHint(SDL_HINT_ORIENTATIONS, ORIENT_ANY); }
+    if (!may_turn && menu_orient == ORIENT_AUTO && SDL_GetTicks() - loop_start_ms >= SIDEWAYS_MS) { may_turn = true; SDL_SetHint(SDL_HINT_ORIENTATIONS, ORIENT_ANY); }
 #endif
     if (focus_paused && !paused) {
       /* AUTO PAUSE: no game frames, no sound, a PAUSED line; the update's thread goes on by itself */
@@ -2976,6 +3002,7 @@ int main(int argc, char **argv) {
           if ((bool)menu_tap != tap_on) { tap_on = menu_tap; touch_shown = !tap_on && (force_touch || controls_mode == MODE_TOUCH); }   /* TAP MODE */
           settings_save();
         }
+        else if (a == MENU_ORIENT) { orientation_apply(); settings_save(); }
         else if (a == MENU_GRAPHICS) { graphics_apply(); settings_save(); }
         else if (a == MENU_LANGUAGE) settings_save();
         else if (a == MENU_EDIT) overlay_edit_start();
