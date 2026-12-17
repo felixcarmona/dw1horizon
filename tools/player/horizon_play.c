@@ -198,6 +198,7 @@ static struct retro_system_av_info av;
 static GLuint fbo, fbo_tex, fbo_depth, fbo_w, fbo_h;   /* the core renders here (hardware) */
 static GLuint sw_fbo, sw_tex, sw_w, sw_h;              /* software frames are uploaded here */
 static unsigned frame_w, frame_h;                      /* the last frame's size */
+#include "tapmove.h"
 static bool frame_is_hw, have_frame;
 static uint16_t pad_bits;                              /* libretro joypad bits of port 0 */
 static uint16_t pad2_bits;                             /* and of port 1, the second player's */
@@ -602,10 +603,16 @@ static void present(bool last) {
     if (ww < wh) dy = wh - dh - (int)overlay_safe_top;   /* a portrait window: the picture on top, the controls below it */
     overlay_pic_bottom = ww < wh ? overlay_safe_top + (float)dh : 0;
     gl.BindFramebuffer(GL_READ_FRAMEBUFFER, frame_is_hw ? fbo : sw_fbo);
+    int sy0 = 0, sy1 = (int)frame_h, sx0 = sx, sx1 = sx + sw;
+    if (tap_on && tap_zoom_cur > 1.001f) {   /* tap mode's zoom: a part of the picture fills the rectangle */
+      float zz = tap_zoom_cur;
+      sx0 = sx + (int)(sw * tap_z0x); sx1 = sx0 + (int)(sw / zz);
+      sy0 = (int)(frame_h * tap_z0y); sy1 = sy0 + (int)(frame_h / zz);
+    }
     if (frame_is_hw && hw.bottom_left_origin)
-      gl.BlitFramebuffer(sx, 0, sx + sw, frame_h, dx, dy, dx + dw, dy + dh, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+      gl.BlitFramebuffer(sx0, (int)frame_h - sy1, sx1, (int)frame_h - sy0, dx, dy, dx + dw, dy + dh, GL_COLOR_BUFFER_BIT, GL_LINEAR);
     else   /* top-left origin: flip */
-      gl.BlitFramebuffer(sx, 0, sx + sw, frame_h, dx, dy + dh, dx + dw, dy, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+      gl.BlitFramebuffer(sx0, sy0, sx1, sy1, dx, dy + dh, dx + dw, dy, GL_COLOR_BUFFER_BIT, GL_LINEAR);
     gl.BindFramebuffer(GL_READ_FRAMEBUFFER, screen_fbo);
     static int checked;
     if (!checked++) { GLenum e = gl.GetError(); if (e) SDL_Log("first frame: GL error 0x%x", e); }
@@ -841,7 +848,6 @@ static int settings_auto_width = -1;
 static int settings_autoupdate = 1;   /* AUTO UPDATE: a newer release downloads while the game runs (default yes) */
 static const char *const wide_names[WIDE_CHOICES] = {"auto", "off", "16:9", "16:10", "18:9", "20:9"};
 
-#include "tapmove.h"
 static void settings_load(void) {
   char path[1200]; snprintf(path, sizeof path, "%s/settings.txt", save_dir);
   int v; char line[128]; bool filter_seen = false;   /* "filter" wins over the old "xbr 0|1" */
@@ -1006,6 +1012,15 @@ static void handle_events(void) {
           else if (!tap_hud_touch) { int dx, dy, dw, dh, pw; picture_rect(ww, wh, &dx, &dy, &dw, &dh, &pw);
                  tap_press(e.tfinger.x * ww, e.tfinger.y * wh, dx, dy, dw, dh, pw, true, e.type == SDL_FINGERDOWN); }
         }
+      }
+      break;
+    case SDL_MOUSEWHEEL:   /* tap mode on a computer: the wheel zooms the field */
+      if (tap_on && !menu_open && e.wheel.y != 0) tap_zoom_by(e.wheel.y > 0 ? 1.15f : 1.0f / 1.15f);
+      break;
+    case SDL_MULTIGESTURE:   /* two fingers: a pinch zooms, and the touch in progress is no tap */
+      if (tap_on && !menu_open && e.mgesture.numFingers == 2) {
+        tap_pinch = true; tap_swiped = true;
+        if (fabsf(e.mgesture.dDist) > 0.0005f) tap_zoom_by(expf(e.mgesture.dDist * 3.5f));
       }
       break;
     case SDL_MOUSEBUTTONDOWN:   /* so does a right click: a computer always has a way in, whatever its pad */
