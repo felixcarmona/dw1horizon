@@ -5,7 +5,7 @@
   "level": "ultimate",
   "vanilla_as": 40,
   "attribute": "vaccine",
-  "specialties": ["water", "battle", "ice"],
+  "specialties": ["ice", "battle", "air"],
   "fields": ["deep-savers"],
   "techniques": ["Megaton Punch", "Tremar", "Buster Dive", "Counter", "Dynamite Kick (44)", "Sea Crush",
                  "Muscle Charge", "War Cry", "Giga Freeze", "Aurora Freeze", "Ice Statue",
