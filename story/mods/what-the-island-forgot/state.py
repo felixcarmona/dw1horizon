@@ -10,6 +10,7 @@ class Canyon(Quest):
     SETTLED = auto()      # the Motor broken or left, or the chase turned down (the lift offers the way down until R1)
 
 root1 = flag()            # R1: the Motor broken (the canyon sinks, the crack stays open)
+birdramon_gone = flag()   # legacy departure bit; reserved for old saves, ignored by bridge recruitment
 
 # MasterTyrannomon's post (§3.1f): guided, the secret passage to the Bone Field opens and the slow side loses its keeper
 # (the Brachiomon move on, until the keeper comes back from the field having told M11); kept, the passage stays shut for
@@ -130,7 +131,11 @@ NEO_THANKS = 238
 # the talk sets to 1 (original pool) or 2 (new pool) just before the fight, so that the executable gives that one battle
 # the challenge's stats (the battle clears it). The rows are numbered in the saved vars and the bag: once released, rows
 # are only ever appended.
-news_kiwimon = flag()     # Shell News No. 9 (board only): Kiwimon is missing
+news_r1 = flag()          # Shell News (Shellmon's talk or the File City board): the canyon sinks
+news_r2 = flag()          # ... Myotismon closes his collection
+news_r3 = flag()          # ... Freezeland thaw
+news_m3 = flag()          # ... what the Factory remembers
+news_kiwimon = flag()     # ... Kiwimon is missing
 news_hawkmon = flag()     # Shellmon told of the lone bird on the Great Canyon ledge (after Birdramon joins): Hawkmon is there from then on
 challenger = counter()
 challenge_tried = flag()
@@ -208,22 +213,12 @@ CH_KNIGHTMON = 67
 CH_KOTEMON = 68
 CH_BEARMON = 69
 
-# Daily gifts (Mushroomon in the Clinic, Pumpkinmon in the Scrap Office, and the six weather visitors) share one number:
-# (clock.day + 1) * 8 + who has given today (1 Mushroomon, 2 Pumpkinmon, 4 a weather visitor). A missed day is lost, never
-# stacked. The original engine compares a saved number with constants only, so each file counts the day down by one and
-# the number down by eight in scratch pstats 87-89 (gift_was_today; no yield inside); what is left is today's givers.
-# There is no free saved counter left (8-15).
-# The weather visitors each give once a game day: mark 4 says "the weather flags below belong to today", and each
-# visitor's own flag says it has given. The first gift of a new day clears the flags and sets the mark. The flags have
-# the numbers of five retired ones (birdramon_gone, news_r1, news_r2, news_r3, news_m3: nothing read them since the
-# four Shell News issues were dropped); a stale value from an old save is ignored until the mark says it is today's.
-# Sorcermon (Freezeland, blizzard) and Kyukimon (Overdell Cemetery, mist) share the sixth because no flag is left
-# (787-788 stay free for other mods, mods/starter).
-weather_crabmon_given = flag()
-weather_thundermon_given = flag()
-weather_ankylomon_given = flag()
-weather_solarmon_given = flag()
-weather_cold_given = flag()
+# Daily gifts (Mushroomon in the Clinic, Pumpkinmon in the Scrap Office, and the five weather visitors) share one number:
+# (clock.day + 1) * 8 + who has given today (1 Mushroomon, 2 Pumpkinmon, 4 a weather visitor: one stat item a day for all
+# of them together; 0 is "never"). A missed day is lost, never stacked. The original engine compares a saved number with
+# constants only, so each file counts the day down by one and the number down by eight in scratch pstats 87-89
+# (gift_was_today; no yield inside); what is left is today's givers. There is no free saved counter left (8-15), so the
+# weather mark lives here.
 daily_gifts = counter()
 
 # Card rivals (docs/mods/card-duels.md): a rival's talk offers its duel while the dispenser has been opened once (pstat 162,

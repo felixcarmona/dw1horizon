@@ -5,19 +5,18 @@
 # against one, and the screen's heap has no room for both models.
 from dw import *
 from dw.base.overdell_cemetery import soulmon6
-from ...state import challenger, CH_BAKEMON, daily_gifts, weather_crabmon_given, weather_thundermon_given, weather_ankylomon_given, weather_solarmon_given, weather_cold_given
+from ...state import challenger, CH_BAKEMON, daily_gifts
 
 mist_kyukimon = take_over(soulmon6, species=Species.Kyukimon, at=(2300, 1900), hp=1500, mp=2400, offense=400, defense=200, speed=200,
                           brain=250, bits=450, autotalk=True, flees=True, still=True,
                           when=weather.mist and not trigger(635) and challenger != CH_BAKEMON)
 
-# The visitor fights as any wild Digimon (the open battle, fight()); a win has a 25 % chance of a stat item, one a game day
-# for each visitor (its own flag, valid while daily_gifts carries today's weather mark: see state.py; Sorcermon and
-# Kyukimon share one flag).
-TODAY = 88            # scratch: 1 when the weather flags belong to today (the mark is set)
+# The visitor fights as any wild Digimon (the open battle, fight()); a win has a 25 % chance of a stat item, one a game day,
+# shared by all the weather visitors and counted in daily_gifts with Mushroomon and Pumpkinmon (see state.py).
+TODAY = 88            # scratch: 1 when a weather visitor has given today
 LEFT = 89             # scratch: the countdown
 SAVED = 87            # scratch: daily_gifts counted down; then today's givers (0-7)
-ME = 4                # The weather mark in daily_gifts (1 Mushroomon, 2 Pumpkinmon, 4 the weather flags are today's)
+ME = 4                # A weather visitor's mark in daily_gifts (1 Mushroomon, 2 Pumpkinmon, 4 a weather visitor)
 
 
 def gift_was_today():
@@ -49,6 +48,8 @@ def mark_given():
         daily_gifts.add(1)
     if pstat(SAVED) == 2 or pstat(SAVED) == 3 or pstat(SAVED) == 6 or pstat(SAVED) == 7:
         daily_gifts.add(2)
+    if pstat(SAVED) == 4 or pstat(SAVED) == 5 or pstat(SAVED) == 6 or pstat(SAVED) == 7:
+        daily_gifts.add(4)
     daily_gifts.add(ME)
 
 
@@ -56,17 +57,10 @@ def mark_given():
 def visitor_fight():
     if fight() == "won":
         gift_was_today()
-        if (pstat(TODAY) == 0 or not weather_cold_given) and random.chance(25):
+        if pstat(TODAY) == 0 and random.chance(25):
             give(Item.CalmBerry)
             if engine.item_did_not_fit:
                 narrator.say("Your bag is full. Make some room first.")
             else:
-                if pstat(TODAY) == 0:
-                    weather_crabmon_given.clear()
-                    weather_thundermon_given.clear()
-                    weather_ankylomon_given.clear()
-                    weather_solarmon_given.clear()
-                    weather_cold_given.clear()
                 mark_given()
-                weather_cold_given.set()
                 narrator.say("Received a {item Item.CalmBerry}.")

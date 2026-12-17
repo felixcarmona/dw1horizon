@@ -4,18 +4,17 @@
 # It stays away on the day the resident challenger Biyomon waits (arcs/challenges/biyomon.py). It stands in the middle of the grass, away from the four hiding spots, the patrols and both arrivals.
 from dw import *
 from dw.base.gear_savanna_73 import shimaunimon2
-from ...state import daily_gifts, weather_crabmon_given, weather_thundermon_given, weather_ankylomon_given, weather_solarmon_given, weather_cold_given, challenger, CH_BIYOMON
+from ...state import daily_gifts, challenger, CH_BIYOMON
 
 heat_solarmon = take_over(shimaunimon2, species=Species.Solarmon, at=(300, 1100), hp=1300, mp=2300, offense=400, defense=200, speed=140, brain=150, bits=400,
                           autotalk=True, flees=True, still=True, when=weather.heat and challenger != CH_BIYOMON)
 
-# The visitor fights as any wild Digimon (the open battle, fight()); a win has a 25 % chance of a stat item, one a game day
-# for each visitor (its own flag, valid while daily_gifts carries today's weather mark: see state.py; Sorcermon and
-# Kyukimon share one flag).
-TODAY = 88            # scratch: 1 when the weather flags belong to today (the mark is set)
+# The visitor fights as any wild Digimon (the open battle, fight()); a win has a 25 % chance of a stat item, one a game day,
+# shared by all the weather visitors and counted in daily_gifts with Mushroomon and Pumpkinmon (see state.py).
+TODAY = 88            # scratch: 1 when a weather visitor has given today
 LEFT = 89             # scratch: the countdown
 SAVED = 87            # scratch: daily_gifts counted down; then today's givers (0-7)
-ME = 4                # The weather mark in daily_gifts (1 Mushroomon, 2 Pumpkinmon, 4 the weather flags are today's)
+ME = 4                # A weather visitor's mark in daily_gifts (1 Mushroomon, 2 Pumpkinmon, 4 a weather visitor)
 
 
 def gift_was_today():
@@ -47,6 +46,8 @@ def mark_given():
         daily_gifts.add(1)
     if pstat(SAVED) == 2 or pstat(SAVED) == 3 or pstat(SAVED) == 6 or pstat(SAVED) == 7:
         daily_gifts.add(2)
+    if pstat(SAVED) == 4 or pstat(SAVED) == 5 or pstat(SAVED) == 6 or pstat(SAVED) == 7:
+        daily_gifts.add(4)
     daily_gifts.add(ME)
 
 
@@ -54,17 +55,10 @@ def mark_given():
 def visitor_fight():
     if fight() == "won":
         gift_was_today()
-        if (pstat(TODAY) == 0 or not weather_solarmon_given) and random.chance(25):
+        if pstat(TODAY) == 0 and random.chance(25):
             give(Item.SageFruit)
             if engine.item_did_not_fit:
                 narrator.say("Your bag is full. Make some room first.")
             else:
-                if pstat(TODAY) == 0:
-                    weather_crabmon_given.clear()
-                    weather_thundermon_given.clear()
-                    weather_ankylomon_given.clear()
-                    weather_solarmon_given.clear()
-                    weather_cold_given.clear()
                 mark_given()
-                weather_solarmon_given.set()
                 narrator.say("Received a {item Item.SageFruit}.")
