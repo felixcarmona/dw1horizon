@@ -91,8 +91,8 @@ v0.0.13 the check was in BTL_REL, so without the QUICK BATTLES read ahead (a men
 off) the call ran whatever code lay at that address and fights with two or more wild Digimon ended at once or froze
 (patch `Battle-start-the-faint-clip-check-lives-in-the-main-`).
 
-**Reward.** After a win over Crabmon (Power Fruit), Thundermon (Speed Leaf), Ankylomon (Muscle Yam) or Sorcermon
-(Power Ice), a 15 % roll gives that item, with
+**Reward.** After a win over Crabmon (Power Fruit), Thundermon (Speed Leaf), Ankylomon (Muscle Yam), Sorcermon
+(Power Ice) or Solarmon (Sage Fruit), a 15 % roll gives that item, with
 the narrator's "Received" line. It is one item a day for all the visitors together: the roll is only made while the
 day is unmarked, and the day is marked only when an item is actually given, so a win that does not drop leaves the
 day open for a later win. A full bag gives nothing and keeps the day too. Once an item was given, further wins give
