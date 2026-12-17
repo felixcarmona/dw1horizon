@@ -21,8 +21,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATCHES = os.path.join(ROOT, 'mods', 'patches')      # the tables as the last patch of the series to write them has them
 
 WEATHERS = ('clear', 'rain', 'storm', 'blizzard', 'mist', 'sandstorm', 'heat')
-CLIMATES = ('temperate', 'jungle', 'mountain', 'desert', 'savanna', 'cold', 'misty', 'wasteland', 'volcanic')   # from 1, as tools/screens.py
-DRAWS = (0x00002411, 0x00422111, 0x00044221, 0x00666555, 0x06662155, 0x00033333, 0x00002111, 0x00000144, 0x06664221)
+CLIMATES = ('temperate', 'jungle', 'mountain', 'desert', 'savanna', 'cold', 'misty', 'wasteland', 'volcanic', 'shore', 'beetle', 'swamp')   # from 1, as tools/screens.py
+# 16 slots of 32 per climate, a nibble each (the weather id), the first slot in the lowest nibble; the rest are clear
+DRAWS = (0x00032411, 0x00422111, 0x00044221, 0x00666555, 0x06662155, 0x00033333, 0x00002111, 0x00000144, 0x06664221,
+         0x3_44222211, 0x00044211, 0x44422111)
+SLOTS = 16
 BLOCK_HOURS = 4
 HEAT = WEATHERS.index('heat')
 DAYS_PER_YEAR = 30
@@ -30,8 +33,8 @@ DAYS_PER_YEAR = 30
 # the weather groups (name, climate): the number is the group id, 1-14, the draw's key (MOD_AREA_GROUP and the screen
 # flags' bits 8-11 in overworld.c). The screens of a group share one weather at one time.
 GROUPS = (
-    ('native-forest', 'temperate'), ('drowned-shore', 'temperate'), ('tropical-jungle', 'jungle'), ('beetle-land', 'jungle'),
-    ('geko-swamp', 'jungle'), ('misty-forest', 'misty'), ('ancient-speedy', 'desert'), ('mt-panorama', 'mountain'),
+    ('native-forest', 'temperate'), ('drowned-shore', 'shore'), ('tropical-jungle', 'jungle'), ('beetle-land', 'beetle'),
+    ('geko-swamp', 'swamp'), ('misty-forest', 'misty'), ('ancient-speedy', 'desert'), ('mt-panorama', 'mountain'),
     ('great-canyon', 'desert'), ('gear-savannah', 'savanna'), ('freezeland', 'cold'), ('overdell-cemetery', 'wasteland'),
     ('overdell', 'wasteland'), ('drill-tunnel', 'volcanic'),
 )
@@ -75,7 +78,7 @@ def weather(group, year, day, hour, indoors=False):
     if not climate: return 0
     h = ((((year * DAYS_PER_YEAR + day) * 6 + hour // BLOCK_HOURS) * 16 + group) * 0x9E3779B1) & 0xFFFFFFFF
     h = (((h ^ (h >> 15)) * 0x85EBCA6B)  & 0xFFFFFFFF) >> 27
-    w = (DRAWS[climate - 1] >> (h * 4)) & 15 if h < 8 else 0
+    w = (DRAWS[climate - 1] >> (h * 4)) & 15 if h < SLOTS else 0
     if w == HEAT: return 0 if not indoors and not daytime(hour) else w
     return 0 if indoors and climate == 9 else w
 
@@ -123,16 +126,17 @@ def check():
             for k, line in enumerate(lines[:-1]):
                 if line[1:] in rows and line[:1] == ' ' and lines[k + 1].startswith('+') and '0x' in lines[k + 1]:
                     j = k + 1
-                    while j < len(lines) and lines[j].startswith('+') and not lines[j].startswith('+++'):
+                    while j < len(lines) and lines[j].startswith('+') and not lines[j].startswith('+++') and '0x' in lines[j] and not lines[j].startswith('+static'):
                         j += 1
                     rows[rows.index(line[1:]) + 1:rows.index(line[1:]) + 1] = [l[1:] for l in lines[k + 1:j]]
         return [int(x, 16) for x in re.findall(r'0x[0-9A-Fa-f]+', re.sub(r'/\*.*?\*/', '', '\n'.join(rows)))]
     bad = []
-    if table('MOD_CLIMATE_DRAWS') != list(DRAWS): bad.append('MOD_CLIMATE_DRAWS')
+    if table('MOD_CLIMATE_DRAWS') != [d & 0xFFFFFFFF for d in DRAWS]: bad.append('MOD_CLIMATE_DRAWS')
+    if table('MOD_CLIMATE_DRAWS_HI') != [d >> 32 for d in DRAWS]: bad.append('MOD_CLIMATE_DRAWS_HI')
     if table('MOD_AREA_GROUP') != area_table(): bad.append('MOD_AREA_GROUP')
     if table('MOD_GROUP_CLIMATE') != group_climate_table(): bad.append('MOD_GROUP_CLIMATE')
     for d in DRAWS:
-        if any((d >> (4 * k)) & 15 >= len(WEATHERS) for k in range(8)): bad.append(f'draw {d:#x}')
+        if any((d >> (4 * k)) & 15 >= len(WEATHERS) for k in range(SLOTS)): bad.append(f'draw {d:#x}')
     return bad
 
 
@@ -152,7 +156,7 @@ def main():
         return 1 if bad else 0
     if a.cmd == 'odds':
         for k, name in enumerate(CLIMATES, 1):
-            n = [sum(1 for j in range(8) if (DRAWS[k - 1] >> (4 * j)) & 15 == w) for w in range(len(WEATHERS))]
+            n = [sum(1 for j in range(SLOTS) if (DRAWS[k - 1] >> (4 * j)) & 15 == w) for w in range(len(WEATHERS))]
             print(f'{name:10} ' + ', '.join(f'{WEATHERS[w]} {n[w]}/32' for w in range(1, len(WEATHERS)) if n[w]))
         return 0
     if a.cmd == 'groups':

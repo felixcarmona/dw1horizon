@@ -28,8 +28,21 @@ class WeatherTest(unittest.TestCase):
     def test_only_the_climate_picks_the_chances(self):
         for k, (name, climate) in enumerate(W.GROUPS, 1):
             seen = {W.weather(k, 0, d, h) for d in range(30) for h in range(24)}
-            ok = {w for w in range(len(W.WEATHERS)) if w == 0 or any((W.DRAWS[W.CLIMATES.index(climate)] >> (4 * j)) & 15 == w for j in range(8))}
+            ok = {w for w in range(len(W.WEATHERS)) if w == 0 or any((W.DRAWS[W.CLIMATES.index(climate)] >> (4 * j)) & 15 == w for j in range(W.SLOTS))}
             self.assertLessEqual(seen, ok, name)
+
+    def test_native_forest_and_drowned_shore_tables(self):
+        def odds(group):
+            d = W.DRAWS[W.group_climate(W.group_id(group)) - 1]
+            return {W.WEATHERS[w]: n for w in range(1, len(W.WEATHERS)) if (n := sum(1 for j in range(W.SLOTS) if (d >> (4 * j)) & 15 == w))}
+        self.assertEqual(odds('native-forest'), {'rain': 2, 'storm': 1, 'blizzard': 1, 'mist': 1})
+        self.assertEqual(odds('drowned-shore'), {'rain': 2, 'storm': 4, 'blizzard': 1, 'mist': 2})
+        self.assertEqual(odds('tropical-jungle'), {'rain': 3, 'storm': 2, 'mist': 1})
+        self.assertEqual(odds('beetle-land'), {'rain': 2, 'storm': 1, 'mist': 2})
+        self.assertEqual(odds('geko-swamp'), {'rain': 3, 'storm': 2, 'mist': 3})
+        for g in ('native-forest', 'drowned-shore'):      # both really draw a blizzard on some day
+            k = W.group_id(g)
+            self.assertTrue(any(W.weather(k, y, d, h) == W.WEATHERS.index('blizzard') for y in range(3) for d in range(30) for h in range(0, 24, 4)), g)
 
     def test_heat_wave_rules(self):
         k = W.group_id('drill-tunnel')
@@ -52,7 +65,7 @@ class WeatherTest(unittest.TestCase):
         self.assertGreater(n, 20)
 
     def test_climate_without_a_group_is_refused(self):
-        x = {'id': 400, 'file': 'X', 'day_night': True, 'climate': 'jungle', '_path': 'x.json'}
+        x = {'id': 400, 'file': 'X', 'day_night': True, 'climate': 'beetle', '_path': 'x.json'}
         with self.assertRaises(S.ScreenError): S.head(x, b'')
         x['weather_group'] = 'beetle-land'
         S.head(x, b'')

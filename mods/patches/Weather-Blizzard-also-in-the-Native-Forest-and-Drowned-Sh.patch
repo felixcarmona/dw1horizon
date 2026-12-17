@@ -1,0 +1,73 @@
+From c447d76ccbdc774bd7b487f4a149401fe75acd14 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 17 Dec 2026 18:30:46 +0000
+Subject: [PATCH] Weather: Blizzard also in the Native Forest, and Drowned
+ Shore draws on a table of its own
+
+Native Forest's table (rain 2, storm 1, mist 1 of 32) gains a blizzard (1); Drowned Shore, which shared it, gets its own climate: rain 2, storm 4, mist 2, blizzard 1 of 32. Nine chances do not fit the eight nibbles of a draw word, so a climate's draw now has sixteen slots (a second word, MOD_CLIMATE_DRAWS_HI). The group-to-climate table gives Drowned Shore climate 10.
+---
+ src/main/overworld.c | 24 +++++++++++++++++-------
+ 1 file changed, 17 insertions(+), 7 deletions(-)
+
+diff --git a/src/main/overworld.c b/src/main/overworld.c
+index 98918496..b1659a1f 100644
+--- a/src/main/overworld.c
++++ b/src/main/overworld.c
+@@ -615,14 +615,14 @@ static const uint8_t MOD_AREA_GROUP[35] = {
+ };
+ 
+ /* the climate of each group (id 1-14), two per byte (low nibble first): 1 temperate, 2 jungle, 3 mountain, 4 desert,
+- * 5 savanna, 6 cold, 7 misty woods, 8 wasteland, 9 volcanic */
++ * 5 savanna, 6 cold, 7 misty woods, 8 wasteland, 9 volcanic, 10 Drowned Shore's own, 11 Beetle Land's, 12 Geko Swamp's (a group with a table of its own is a climate of its own) */
+ static const uint8_t MOD_GROUP_CLIMATE[8] = {
+-	0x10, 0x21, 0x22, 0x47, 0x43, 0x65, 0x88, 0x09,
++	0x10, 0x2a, 0xcb, 0x47, 0x43, 0x65, 0x88, 0x09,
+ };
+ 
+ /* what each climate draws: of thirty-two equal chances, the weather of the first eight (a nibble each); the rest are clear */
+-static const uint32_t MOD_CLIMATE_DRAWS[9] = {
+-	0x00002411, /* temperate: rain 2, mist, storm */
++static const uint32_t MOD_CLIMATE_DRAWS[12] = {
++	0x00032411, /* temperate: rain 2, mist, storm, blizzard */
+ 	0x00422111, /* jungle: rain 3, storm 2, mist */
+ 	0x00044221, /* mountain: rain, storm 2, mist 2 */
+ 	0x00666555, /* desert: sandstorm 3, heat wave 3 */
+@@ -631,6 +631,16 @@ static const uint32_t MOD_CLIMATE_DRAWS[9] = {
+ 	0x00002111, /* misty woods (the mist is always there): rain 3, storm */
+ 	0x00000144, /* wasteland: mist 2, rain */
+ 	0x06664221, /* volcanic: heat wave 3 (daytime only), storm 2, rain, mist */
++	0x44222211, /* Drowned Shore: rain 2, storm 4, mist 2, blizzard (the last one is in the HI word) */
++	0x00044211, /* Beetle Land: rain 2, storm, mist 2 */
++	0x44422111, /* Geko Swamp: rain 3, storm 2, mist 3 */
++};
++
++/* the ninth to sixteenth chances of each climate (a nibble each): only Drowned Shore, with nine, uses them */
++static const uint32_t MOD_CLIMATE_DRAWS_HI[12] = {
++	0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
++	0x00000003, /* Drowned Shore: the ninth chance, a blizzard */
++	0x0, 0x0,
+ };
+ 
+ typedef struct {
+@@ -736,15 +746,15 @@ int32_t modWeatherAt(int32_t screen)
+ 		group = area < 70 ? (MOD_AREA_GROUP[area >> 1] >> ((area & 1) * 4)) & 15 : 0;
+ 	}
+ 	climate = (MOD_GROUP_CLIMATE[group >> 1] >> ((group & 1) * 4)) & 15;
+-	if (climate == 0 || climate > 9 || (indoors && climate != 9 && area != 19)) {
++	if (climate == 0 || climate > 12 || (indoors && climate != 9 && area != 19)) {
+ 		return 0;
+ 	}
+ 	draw = (((YEAR * 30 + DAY) * 6 + HOUR / 4) * 16 + group) * 0x9E3779B1u;
+ 	draw = ((draw ^ (draw >> 15)) * 0x85EBCA6Bu) >> 27;
+-	if (draw >= 8) {
++	if (draw >= 16) {
+ 		return 0;
+ 	}
+-	draw = (MOD_CLIMATE_DRAWS[climate - 1] >> (draw * 4)) & 15;
++	draw = ((draw < 8 ? MOD_CLIMATE_DRAWS[climate - 1] : MOD_CLIMATE_DRAWS_HI[climate - 1]) >> ((draw & 7) * 4)) & 15;
+ 	if (draw == MOD_WEATHER_HEAT ? !indoors && modTimeOfDay(HOUR) != 2 /* a daytime weather outdoors: dusk (16 h) ends it, dawn (6 h) lets it come; the caves have it day and night */
+ 	    : indoors && climate == 9) { /* the caves have the heat wave and nothing else */
+ 		return 0;
+-- 
+2.55.0
+

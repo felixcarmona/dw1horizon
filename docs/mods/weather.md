@@ -11,7 +11,7 @@ OPTIONS has a **WEATHER** switch (ON by default); OFF, no screen has weather ([o
 - Every four game hours (0, 4, 8, 12, 16 and 20 h) each weather group draws its weather again. The draw is a function of the
   year, the day, the block of hours and the **group**; the group's climate only picks the chances (the table below). Nothing
   is stored or saved: leaving and coming back, or loading a save, finds the same weather, and every screen of a group
-  shares it at the same time. Two groups of one climate (the three jungle groups, Overdell and Overdell Cemetery, the two deserts)
+  shares it at the same time. Two groups of one climate (Overdell and Overdell Cemetery, the two deserts)
   draw on their own, so they do not have the same weather.
 - A screen has weather only if it has a day and night cycle. Interiors never do. Two exceptions: Overdell Cemetery is
   outdoors without a day and night cycle and has its weather all the same; the Drill Tunnel (all its floors but the Underground Pond)
@@ -21,8 +21,11 @@ OPTIONS has a **WEATHER** switch (ON by default); OFF, no screen has weather ([o
 
 | Climate | Chances per draw (of 32) |
 |---|---|
-| temperate | rain 2, storm 1, mist 1 |
-| jungle | rain 3, storm 2, mist 1 |
+| temperate (Native Forest) | rain 2, storm 1, mist 1, blizzard 1 |
+| shore (Drowned Shore) | rain 2, storm 4, mist 2, blizzard 1 |
+| jungle (Tropical Jungle) | rain 3, storm 2, mist 1 |
+| beetle (Beetle Land) | rain 2, storm 1, mist 2 |
+| swamp (Geko Swamp) | rain 3, storm 2, mist 3 |
 | mountain | rain 1, storm 2, mist 2 |
 | desert | sandstorm 3, heat wave 3 |
 | savanna | sandstorm 2, rain 1, storm 1, heat wave 3 |
@@ -36,10 +39,10 @@ The 14 groups (`python3 tools/weather.py groups`; the screen ids are those of [w
 | Group | Climate | Screens (ids) | Areas |
 |---|---|---|---|
 | Native Forest | temperate | 0-10, 109-112, 168-204, 314, 316, 357, 358 | Native Forest, Kunemon's Bed, Coela Point, Dragon Eye Lake, Drill Tunnel Entrance, Digimon Bridge, Green Gym, File City, Root Clearing, Lake Terrace |
-| Drowned Shore | temperate | 309 | Drowned Shore (its own group) |
+| Drowned Shore | shore | 309 | Drowned Shore (its own group) |
 | Tropical Jungle | jungle | 11-17, 79-82 | Tropical Jungle, Mangrove Region, Amida Forest, Ancient Dino Region, Ancient Glacial Region |
-| Beetle Land | jungle | 105, 106 | Beetle Land |
-| Geko Swamp | jungle | 138-140 | Geko Swamp, Volume Villa |
+| Beetle Land | beetle | 105, 106 | Beetle Land |
+| Geko Swamp | swamp | 138-140 | Geko Swamp, Volume Villa |
 | Misty Forest | misty | 115-121, 144 | Misty Trees, Toy Town |
 | Ancient Speedy | desert | 83-87 | Ancient Speedy Region |
 | Mt. Panorama | mountain | 18-23, 233, 234, 305 | Mt. Panorama (all four areas), The Passage |
@@ -56,6 +59,8 @@ When the group table replaced the one-draw-per-climate rule, six areas took the 
 Ancient Glacial Region (area 32), Amida Forest (69) and Volume Villa (42) from temperate to jungle; Toy Town (50) from temperate to misty;
 Ancient Speedy Region (33) from mountain to desert; Trash Mountain (56) from wasteland to savanna (it has no weather inside, only on GOMI01).
 The draw's key changed too, so the weather of a given date is no longer the one it was.
+
+Blizzard is drawn by the same code and look wherever it falls (nothing in it is specific to Freezeland), so the Native Forest and Drowned Shore have it outdoors as Freezeland does, with its sound and its battle effect (Ice favoured, Nature hindered). A climate's draw has 16 slots of the 32 (Drowned Shore's nine chances need more than the eight a word of nibbles holds; the ninth is in `MOD_CLIMATE_DRAWS_HI`); the chances above are the slots. Native Forest and Drowned Shore shared the temperate table until 2026-12-17; Drowned Shore now has a climate of its own (the tenth, `shore`), and a group that needs a table of its own gets a climate of its own: Beetle Land (rain 2, storm 1, mist 2) and Geko Swamp (rain 3, storm 2, mist 3) left the jungle table, which Tropical Jungle keeps (rain 3, storm 2, mist 1). A climate costs 8 bytes of the executable (two table words); the climate id is a nibble, so up to 15 fit.
 
 A new screen names its climate and its group in its file (`"climate": "savanna", "weather_group": "gear-savannah"`, see
 `tools/screens.py`; the climate must be the group's); without the keys it never has weather. The groups are the list `GROUPS` and the

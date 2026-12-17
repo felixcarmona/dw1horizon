@@ -27,7 +27,7 @@ A screen file (tools/dev/playtest/screens/300-test-hollow.json is one; the keys 
              text/<language>/names.json supplies its translation (up to 35 encoded bytes)
   "concave", "mist", "shop", "arena": true for what the original does by screen id (default false)
   "climate": the weather an outdoor screen ("day_night": true) can get: temperate, jungle, mountain, desert, savanna,
-             cold, misty, wasteland, volcanic (the original areas' are in tools/weather.py, AREA_GROUP); absent = never any
+             cold, misty, wasteland, volcanic, shore (Drowned Shore), beetle (Beetle Land), swamp (Geko Swamp) (the original areas' are in tools/weather.py, AREA_GROUP); absent = never any
   "weather_group": with "climate", the weather group of the screen (tools/weather.py GROUPS, `weather.py groups`): the
              screens of a group have the same weather at the same time. Its climate is the screen's "climate".
   "maphead": {"like": N, "script": S}: when the story gives the screen no MAPHEAD section, the section of
@@ -50,7 +50,7 @@ SCRIPT_MAX = RECORD_SIZE - SCRIPT_OFFSET
 CAPTION_MAX = 36
 OWN = -1
 FLAGS = {'concave': 0x1, 'mist': 0x2, 'shop': 0x4, 'arena': 0x8}
-CLIMATES = ('temperate', 'jungle', 'mountain', 'desert', 'savanna', 'cold', 'misty', 'wasteland', 'volcanic')   # flags bits 4-7, from 1
+CLIMATES = ('temperate', 'jungle', 'mountain', 'desert', 'savanna', 'cold', 'misty', 'wasteland', 'volcanic', 'shore', 'beetle', 'swamp')   # flags bits 4-7, from 1
 KEYS = {'id', 'file', 'fileBytes', 'tims8', 'tims4', 'sound_bank', 'day_night', 'reads_digimon', 'flag20', 'doors', 'toilet',
         'caption', 'maphead', 'climate', 'weather_group'} | set(FLAGS)
 
