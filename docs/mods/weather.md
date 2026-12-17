@@ -38,7 +38,7 @@ when dusk starts at 16:00, never comes at night and, when drawn for the 4-8 h bl
 for Overdell and the one Drill Tunnel screen that is outdoors (TUNN09); the Lava Cave and the rest of the Drill Tunnel
 have no day and night cycle, so like every interior they have no weather. The Horizon-added Overdell Pass screens
 (330-335) are desert and so get it too. The chances per draw of 32 are a share of the daytime: 3/32 is about 9 % of the
-blocks it can show in.
+blocks it can show in. The glow is an added tint of (0x34, 0x0e, 0x00) at full strength (red-orange: a council member found the first one, 0x2c, 0x14, 0x00, too yellow on grass), the `MOD_WEATHER_LOOK` row of the patch.
 
 ## Forecast
 
