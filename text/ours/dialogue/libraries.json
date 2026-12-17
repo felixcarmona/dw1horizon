@@ -3966,49 +3966,49 @@
  "s220.sec51.u7": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
+   "Winner's purse: 3000 Bits!",
    "",
-   "Won {color 6}Super Veggy{color 1}!"
+   "Won {color 6}Flaming Mane{color 1}!"
   ]
  ],
  "s220.sec51.u8": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
+   "Winner's purse: 3000 Bits!",
    "",
-   "Won {color 6}Digiseabass{color 1}!"
+   "Won {color 6}Dolph Fin{color 1}!"
   ]
  ],
  "s220.sec51.u9": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
+   "Winner's purse: 3000 Bits!",
    "",
-   "Won {color 6}Black Trout{color 1}!"
+   "Won {color 6}Black Wing{color 1}!"
   ]
  ],
  "s220.sec51.u10": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
+   "Winner's purse: 3000 Bits!",
    "",
-   "Won {color 6}Speed Leaf{color 1}!"
+   "Won {color 6}Flaming Wing{color 1}!"
   ]
  ],
  "s220.sec51.u11": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
+   "Winner's purse: 3000 Bits!",
    "",
-   "Won {color 6}Defense Chip{color 1}!"
+   "Won {color 6}Cyber Part{color 1}!"
   ]
  ],
  "s220.sec51.u12": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
+   "Winner's purse: 3000 Bits!",
    "",
-   "Won {color 6}MP Chip{color 1}!"
+   "Won {color 6}White Wing{color 1}!"
   ]
  ],
  "s220.sec51.u13": "You can't carry any more!",
@@ -4051,9 +4051,9 @@
  "s220.sec51.u22": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
+   "Winner's purse: 3000 Bits!",
    "",
-   "Won {color 6}Power Fruit{color 1}!"
+   "Won {color 6}White Fang{color 1}!"
   ]
  ],
  "s220.sec51.u23": [
@@ -4094,6 +4094,14 @@
    "Winner's purse: 5000 Bits!",
    "",
    "Won {color 6}Defense Chip{color 1}!"
+  ]
+ ],
+ "s220.sec51.u28": [
+  [
+   "",
+   "Winner's purse: 3000 Bits!",
+   "",
+   "Won {color 6}Fertilizer{color 1}!"
   ]
  ],
  "s220.sec83.u0": [

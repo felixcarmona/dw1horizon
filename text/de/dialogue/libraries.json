@@ -7167,38 +7167,38 @@
  ],
  "s220.sec51.u7": [
   [
-   "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Supergemüse{color 1}!"
+   "Siegprämie: 3000 Bits!",
+   "Gewonnen: {color 6}Flammenmähne{color 1}!"
   ]
  ],
  "s220.sec51.u8": [
   [
-   "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Digibarsch{color 1}!"
+   "Siegprämie: 3000 Bits!",
+   "Gewonnen: {color 6}Dolphflosse{color 1}!"
   ]
  ],
  "s220.sec51.u9": [
   [
-   "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Schwarzforelle{color 1}!"
+   "Siegprämie: 3000 Bits!",
+   "Gewonnen: {color 6}Schwarzflügel{color 1}!"
   ]
  ],
  "s220.sec51.u10": [
   [
-   "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Tempoblatt{color 1}!"
+   "Siegprämie: 3000 Bits!",
+   "Gewonnen: {color 6}Flammenflügel{color 1}!"
   ]
  ],
  "s220.sec51.u11": [
   [
-   "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Abwehr-Chip{color 1}!"
+   "Siegprämie: 3000 Bits!",
+   "Gewonnen: {color 6}Cyberteil{color 1}!"
   ]
  ],
  "s220.sec51.u12": [
   [
-   "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}MP-Chip{color 1}!"
+   "Siegprämie: 3000 Bits!",
+   "Gewonnen: {color 6}Weißer Flügel{color 1}!"
   ]
  ],
  "s220.sec51.u13": [
@@ -7252,8 +7252,8 @@
  ],
  "s220.sec51.u22": [
   [
-   "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Kraftfrucht{color 1}!"
+   "Siegprämie: 3000 Bits!",
+   "Gewonnen: {color 6}Weißer Fangzahn{color 1}!"
   ]
  ],
  "s220.sec51.u23": [
@@ -7284,6 +7284,12 @@
   [
    "Siegprämie: 5000 Bits!",
    "Gewonnen: {color 6}Abwehr-Chip{color 1}!"
+  ]
+ ],
+ "s220.sec51.u28": [
+  [
+   "Siegprämie: 3000 Bits!",
+   "Gewonnen: {color 6}Dünger{color 1}!"
   ]
  ],
  "s220.sec83.u0": [

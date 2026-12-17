@@ -7068,38 +7068,38 @@
  ],
  "s220.sec51.u7": [
   [
-   "Prix du vainqueur : 5000 Bits !",
-   "Objet gagné : {color 6}Super légume{color 1} !"
+   "Prix du vainqueur : 3000 Bits !",
+   "Objet gagné : {color 6}Crinière de feu{color 1} !"
   ]
  ],
  "s220.sec51.u8": [
   [
-   "Prix du vainqueur : 5000 Bits !",
-   "Objet gagné : {color 6}Digibar{color 1} !"
+   "Prix du vainqueur : 3000 Bits !",
+   "Objet gagné : {color 6}Nage. Dolph{color 1} !"
   ]
  ],
  "s220.sec51.u9": [
   [
-   "Prix du vainqueur : 5000 Bits !",
-   "Objet gagné : {color 6}Truite noire{color 1} !"
+   "Prix du vainqueur : 3000 Bits !",
+   "Objet gagné : {color 6}Aile noire{color 1} !"
   ]
  ],
  "s220.sec51.u10": [
   [
-   "Prix du vainqueur : 5000 Bits !",
-   "Objet gagné : {color 6}Feuille rapide{color 1} !"
+   "Prix du vainqueur : 3000 Bits !",
+   "Objet gagné : {color 6}Aile ardente{color 1} !"
   ]
  ],
  "s220.sec51.u11": [
   [
-   "Prix du vainqueur : 5000 Bits !",
-   "Objet gagné : {color 6}Puce Défense{color 1} !"
+   "Prix du vainqueur : 3000 Bits !",
+   "Objet gagné : {color 6}Pièce cyber{color 1} !"
   ]
  ],
  "s220.sec51.u12": [
   [
-   "Prix du vainqueur : 5000 Bits !",
-   "Objet gagné : {color 6}Puce MP{color 1} !"
+   "Prix du vainqueur : 3000 Bits !",
+   "Objet gagné : {color 6}Aile blanche{color 1} !"
   ]
  ],
  "s220.sec51.u13": [
@@ -7154,8 +7154,8 @@
  ],
  "s220.sec51.u22": [
   [
-   "Prix du vainqueur : 5000 Bits !",
-   "Objet gagné : {color 6}Fruit de force{color 1} !"
+   "Prix du vainqueur : 3000 Bits !",
+   "Objet gagné : {color 6}Croc blanc{color 1} !"
   ]
  ],
  "s220.sec51.u23": [
@@ -7186,6 +7186,12 @@
   [
    "Prix du vainqueur : 5000 Bits !",
    "Objet gagné : {color 6}Puce Défense{color 1} !"
+  ]
+ ],
+ "s220.sec51.u28": [
+  [
+   "Prix du vainqueur : 3000 Bits !",
+   "Objet gagné : {color 6}Engrais{color 1} !"
   ]
  ],
  "s220.sec83.u0": [

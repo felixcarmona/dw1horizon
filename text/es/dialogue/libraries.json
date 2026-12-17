@@ -4353,49 +4353,49 @@
  "s220.sec51.u7": [
   [
    "",
-   "Premio: ¡5000 Bits!",
+   "Premio: ¡3000 Bits!",
    "",
-   "¡Has ganado {color 6}Superverdura{color 1}!"
+   "¡Has ganado {color 6}Melena llameante{color 1}!"
   ]
  ],
  "s220.sec51.u8": [
   [
    "",
-   "Premio: ¡5000 Bits!",
+   "Premio: ¡3000 Bits!",
    "",
-   "¡Has ganado {color 6}Digilubina{color 1}!"
+   "¡Has ganado {color 6}Aleta Dolph{color 1}!"
   ]
  ],
  "s220.sec51.u9": [
   [
    "",
-   "Premio: ¡5000 Bits!",
+   "Premio: ¡3000 Bits!",
    "",
-   "¡Has ganado {color 6}Trucha negra{color 1}!"
+   "¡Has ganado {color 6}Ala negra{color 1}!"
   ]
  ],
  "s220.sec51.u10": [
   [
    "",
-   "Premio: ¡5000 Bits!",
+   "Premio: ¡3000 Bits!",
    "",
-   "¡Has ganado {color 6}Hoja veloz{color 1}!"
+   "¡Has ganado {color 6}Ala llameante{color 1}!"
   ]
  ],
  "s220.sec51.u11": [
   [
    "",
-   "Premio: ¡5000 Bits!",
+   "Premio: ¡3000 Bits!",
    "",
-   "¡Has ganado {color 6}Chip Defensa{color 1}!"
+   "¡Has ganado {color 6}Pieza cíber{color 1}!"
   ]
  ],
  "s220.sec51.u12": [
   [
    "",
-   "Premio: ¡5000 Bits!",
+   "Premio: ¡3000 Bits!",
    "",
-   "¡Has ganado {color 6}Chip MP{color 1}!"
+   "¡Has ganado {color 6}Ala blanca{color 1}!"
   ]
  ],
  "s220.sec51.u13": "¡No puedes llevar nada más!",
@@ -4438,9 +4438,9 @@
  "s220.sec51.u22": [
   [
    "",
-   "Premio: ¡5000 Bits!",
+   "Premio: ¡3000 Bits!",
    "",
-   "¡Has ganado {color 6}Fruta poder{color 1}!"
+   "¡Has ganado {color 6}Colmillo blanco{color 1}!"
   ]
  ],
  "s220.sec51.u23": [
@@ -4481,6 +4481,14 @@
    "Premio: ¡5000 Bits!",
    "",
    "¡Has ganado {color 6}Chip Defensa{color 1}!"
+  ]
+ ],
+ "s220.sec51.u28": [
+  [
+   "",
+   "Premio: ¡3000 Bits!",
+   "",
+   "¡Has ganado {color 6}Abono{color 1}!"
   ]
  ],
  "s220.sec83.u0": [
