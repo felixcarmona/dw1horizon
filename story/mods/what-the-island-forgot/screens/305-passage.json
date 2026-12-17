@@ -6,6 +6,7 @@
   "sound_bank": 5,
   "day_night": true,
   "climate": "mountain",
+  "weather_group": "mt-panorama",
   "reads_digimon": true,
   "doors": 0,
   "toilet": 0,

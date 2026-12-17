@@ -6,6 +6,7 @@
   "sound_bank": 11,
   "day_night": true,
   "climate": "temperate",
+  "weather_group": "drowned-shore",
   "reads_digimon": true,
   "doors": 0,
   "toilet": 0,

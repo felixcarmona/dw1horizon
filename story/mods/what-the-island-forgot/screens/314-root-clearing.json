@@ -6,6 +6,7 @@
   "sound_bank": 0,
   "day_night": true,
   "climate": "temperate",
+  "weather_group": "native-forest",
   "reads_digimon": true,
   "doors": 0,
   "toilet": 0,

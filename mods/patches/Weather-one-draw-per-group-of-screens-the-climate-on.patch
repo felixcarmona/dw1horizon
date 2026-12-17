@@ -1,0 +1,90 @@
+From f199e3e6d6901bcffe16fa89f10f2b9c1c4e3969 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 17 Dec 2026 17:50:09 +0000
+Subject: [PATCH] Weather: one draw per group of screens, the climate only
+ picks the chances
+
+The draw was keyed by (year, day, block of four hours, climate): every screen of a climate had the weather of every other one. It is now keyed by (year, day, block, group), so the screens of one group (Native Forest, Tropical Jungle, Great Canyon, Overdell, the Drill Tunnel and the Lava Cave and so on: 14 groups) have the same weather at the same time and two groups of one climate draw on their own. MOD_AREA_GROUP gives each original area its group (same 35 bytes the climate table had); MOD_GROUP_CLIMATE (8 bytes) gives each group its climate, which picks the chances of MOD_CLIMATE_DRAWS as before; a new screen names its group in its record's flags (bits 8-11). Areas that follow their group's climate now: Ancient Glacial Region, Amida Forest and Volume Villa jungle, Toy Town misty, Ancient Speedy desert, Trash Mountain savanna. The heat wave rules (daytime only outdoors, day and night in the caves) are unchanged.
+---
+ src/main/overworld.c | 42 +++++++++++++++++++++++++++---------------
+ 1 file changed, 27 insertions(+), 15 deletions(-)
+
+diff --git a/src/main/overworld.c b/src/main/overworld.c
+index cb3e44a5..98918496 100644
+--- a/src/main/overworld.c
++++ b/src/main/overworld.c
+@@ -592,22 +592,32 @@ void renderMapOverlays(LocalMapObjectInstance *instances, int16_t screenX,
+ /*
+  * MOD (weather): light rain, storm, blizzard, mist and sandstorm on the outdoor screens.
+  *
+- * What the weather is comes from the calendar alone: every four game hours each climate draws again, from the date,
+- * so the answer needs no state, is the same on every screen of a region and survives a save. A screen has a climate
++ * What the weather is comes from the calendar alone: every four game hours each weather group draws again, from the date,
++ * so the answer needs no state, is the same on every screen of a group and survives a save. A screen has a group
+  * when it has a day and night cycle (and Overdell Cemetery, which has none): the original areas by their name
+- * (MapEntry.loadingName), a new screen by its record's flags (SCREEN_FLAG_CLIMATE). Everything is drawn without
++ * (MapEntry.loadingName), a new screen by its record's flags (SCREEN_FLAG_GROUP). Everything is drawn without
+  * textures (lines, tiles and shaded sheets over the picture) and each particle's place is a function of its number and
+  * the time, so nothing is kept per particle either.
+  */
+-#define SCREEN_FLAG_CLIMATE_SHIFT 4 /* ScreenRecordHead.flags bits 4-7: the climate of a new screen */
+-
+-/* the climate of each original area, two per byte (low nibble first): 0 none, 1 temperate, 2 jungle, 3 mountain,
+- * 4 desert, 5 savanna, 6 cold, 7 misty woods, 8 wasteland, 9 volcanic (the Drill Tunnel and the Lava Cave), 8 wasteland also covers Overdell and Great Canyon Entrance */
+-static const uint8_t MOD_AREA_CLIMATE[35] = {
+-	0x11, 0x11, 0x21, 0x32, 0x30, 0x33, 0x99, 0x99, 0x90, 0x88, /* 0-19 */
+-	0x48, 0x44, 0x04, 0x00, 0x00, 0x25, 0x31, 0x06, 0x01, 0x47, /* 20-39 */
+-	0x26, 0x11, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x08, 0x02, /* 40-59 */
+-	0x00, 0x00, 0x00, 0x00, 0x11,                               /* 60-69 */
++#define SCREEN_FLAG_GROUP_SHIFT 8 /* ScreenRecordHead.flags bits 8-11: the weather group of a new screen */
++
++/* The screens of one weather group have the same weather at the same time: the draw is keyed by the group, and the
++ * group's climate only picks the chances (MOD_CLIMATE_DRAWS). The group of each original area, two per byte (low nibble
++ * first), 0 none: 1 Native Forest, 2 Drowned Shore, 3 Tropical Jungle (and Amida Forest, the Ancient Dino and Glacial
++ * Regions), 4 Beetle Land, 5 Geko Swamp (and Volume Villa), 6 Misty Forest (Misty Trees and Toy Town), 7 Ancient Speedy,
++ * 8 Mt. Panorama, 9 Great Canyon, 10 Gear Savanna (and Trash Mountain), 11 Freezeland, 12 Overdell Cemetery, 13 Overdell
++ * (and Great Canyon Entrance), 14 the Drill Tunnel and the Lava Cave */
++static const uint8_t MOD_AREA_GROUP[35] = {
++	0x11, 0x11, 0x31, 0x83, 0x80, 0x88, 0xee, 0xee, 0xe0, 0xcd, /* 0-19 */
++	0x9d, 0x99, 0x09, 0x00, 0x00, 0x3a, 0x73, 0x0b, 0x01, 0x96, /* 20-39 */
++	0x5b, 0x15, 0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x0a, 0x04, /* 40-59 */
++	0x00, 0x00, 0x00, 0x00, 0x31,                                /* 60-69 */
++};
++
++/* the climate of each group (id 1-14), two per byte (low nibble first): 1 temperate, 2 jungle, 3 mountain, 4 desert,
++ * 5 savanna, 6 cold, 7 misty woods, 8 wasteland, 9 volcanic */
++static const uint8_t MOD_GROUP_CLIMATE[8] = {
++	0x10, 0x21, 0x22, 0x47, 0x43, 0x65, 0x88, 0x09,
+ };
+ 
+ /* what each climate draws: of thirty-two equal chances, the weather of the first eight (a nibble each); the rest are clear */
+@@ -707,6 +717,7 @@ int32_t modWeatherAt(int32_t screen)
+ {
+ 	MapEntry *entry = getScreenEntry(screen);
+ 	uint32_t climate;
++	uint32_t group;
+ 	uint32_t draw;
+ 	uint32_t area;
+ 	uint32_t indoors;
+@@ -720,14 +731,15 @@ int32_t modWeatherAt(int32_t screen)
+ 		return 0;
+ 	}
+ 	if (isNewScreen(screen)) {
+-		climate = (getScreenFlags(screen) >> SCREEN_FLAG_CLIMATE_SHIFT) & 15;
++		group = (getScreenFlags(screen) >> SCREEN_FLAG_GROUP_SHIFT) & 15;
+ 	} else {
+-		climate = area < 70 ? (MOD_AREA_CLIMATE[area >> 1] >> ((area & 1) * 4)) & 15 : 0;
++		group = area < 70 ? (MOD_AREA_GROUP[area >> 1] >> ((area & 1) * 4)) & 15 : 0;
+ 	}
++	climate = (MOD_GROUP_CLIMATE[group >> 1] >> ((group & 1) * 4)) & 15;
+ 	if (climate == 0 || climate > 9 || (indoors && climate != 9 && area != 19)) {
+ 		return 0;
+ 	}
+-	draw = (((YEAR * 30 + DAY) * 6 + HOUR / 4) * 16 + climate) * 0x9E3779B1u;
++	draw = (((YEAR * 30 + DAY) * 6 + HOUR / 4) * 16 + group) * 0x9E3779B1u;
+ 	draw = ((draw ^ (draw >> 15)) * 0x85EBCA6Bu) >> 27;
+ 	if (draw >= 8) {
+ 		return 0;
+-- 
+2.55.0
+

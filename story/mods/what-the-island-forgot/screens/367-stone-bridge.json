@@ -6,6 +6,7 @@
   "sound_bank": 6,
   "day_night": true,
   "climate": "wasteland",
+  "weather_group": "overdell",
   "reads_digimon": true,
   "doors": 0,
   "toilet": 0,
