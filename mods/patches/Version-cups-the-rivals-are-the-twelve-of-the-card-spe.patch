@@ -1,36 +1,27 @@
-From c85b7635429b13dbbe4a4638768e2ca41bf41e4e Mon Sep 17 00:00:00 2001
+From c5da9f1fba291921761a0842be7d61b493ebd98e Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Thu, 17 Dec 2026 17:54:14 +0000
-Subject: [PATCH] Version cups: the rivals are the twelve of the card, the
- species past the recruitable originals always drawn, the whole list when
- fewer than eight are recruited
+Subject: [PATCH] Version cups: the rivals are the twelve of the card; an exact
+ cup draws the whole list when fewer than eight are recruited
 
 ---
- src/std/std_setup.c | 11 +++++++----
- 1 file changed, 7 insertions(+), 4 deletions(-)
+ src/std/std_setup.c | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
 
 diff --git a/src/std/std_setup.c b/src/std/std_setup.c
-index 403c29a7..25c538ce 100644
+index 403c29a7..2825ce19 100644
 --- a/src/std/std_setup.c
 +++ b/src/std/std_setup.c
-@@ -562,8 +562,8 @@ int16_t STD_ARENA_SCREEN = -1;
-  * species of DIGI.DAT whose level lies in the levels of that list (a Mega is not drawn), up to as many as half the pool, at
+@@ -563,7 +563,7 @@ int16_t STD_ARENA_SCREEN = -1;
   * least seven. The special cup 0x16 fields its own list and nothing else.
   *
-- * A cup with a rule (CUP_RULE_MARK in its entry list): CUP_RULE_EXACT draws only the recruited species of its rival list
+  * A cup with a rule (CUP_RULE_MARK in its entry list): CUP_RULE_EXACT draws only the recruited species of its rival list
 - * (the whole list while none is recruited). Any other rule adds every species that meets it, an original once it is
-+ * A cup with a rule (CUP_RULE_MARK in its entry list): CUP_RULE_EXACT draws only species of its rival list: the recruited ones
-+ * and the ones past the recruitable originals (never recruited), the whole list while fewer than eight are left. Any other rule adds every species that meets it, an original once it is
++ * (the whole list while fewer than eight are left: Version 0, whose species but three can never be recruited). Any other rule adds every species that meets it, an original once it is
   * recruited and a species of DIGI.DAT always (the specialty cups, CUP_RULE_SPECIALTY_UPPER, and the type cups, CUP_RULE_TAG_BIT: exactly the partner species of the
   * rule, recruited or not, the pool that may enter). The cups that mix levels (attribute, Field) keep to the partner's level and
   * the ones next to it while seven such rivals exist.
-@@ -632,11 +632,14 @@ static void STD_pickOpponents(uint16_t *arg)
- 			if (k > hi) {
- 				hi = k;
- 			}
--			if (arg[0] == 0x16 || isDigimonRecruited(i)) {
-+			/* a species past the recruitable originals (MetalGreymon, Hagurumon) is never in the recruited flags: it is always drawn */
-+			if (arg[0] == 0x16 || (kind == CUP_RULE_EXACT && i >= NUM_RECRUITABLE_DIGIMON) || isDigimonRecruited(i)) {
+@@ -636,7 +636,9 @@ static void STD_pickOpponents(uint16_t *arg)
  				pool[count++] = i;
  			}
  		}

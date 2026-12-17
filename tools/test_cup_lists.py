@@ -36,7 +36,7 @@ CUPS = ('D C B A S R Version1 Version2 Version3 Version4 Version0 Fire Grapple T
 RULE_MARK = 253
 SPECIALTY_UPPER = {'Fire': 'fire', 'Grapple': 'battle', 'ThunderWind': 'air', 'Cool': 'ice', 'Nature': 'nature', 'Metalic': 'mech',
                    'Dark': 'dark', 'Holy': 'light', 'Aqua': 'water', 'Blade': 'weapon', 'Gaia': 'earth'}
-VERSION_CUPS = {'Version1': [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 224], 'Version2': range(17, 29), 'Version3': range(31, 43), 'Version4': range(45, 57)}
+VERSION_CUPS = {'Version1': [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], 'Version2': range(17, 29), 'Version3': range(31, 43), 'Version4': range(45, 57)}
 
 
 def cup_lists(text, parts=(1, 2)):
@@ -181,13 +181,13 @@ class CupLists(unittest.TestCase):
 
     def test_the_version_cups_hold_the_council_pools_in_both_lists(self):
         # 2026-12-17 (Panon): one pool of twelve per Version cup, the entrants and the rivals alike, by the species' own names
-        pools = {'Version1': 'Agumon Betamon Greymon Tyrannomon Meramon Devimon Airdramon Seadramon Numemon MetalGreymon Mamemon Monzaemon',
+        pools = {'Version1': 'Agumon Betamon Greymon Tyrannomon Meramon Devimon Airdramon Seadramon Numemon VirusGreymon Mamemon Monzaemon',
                  'Version2': 'Gabumon Elecmon Garurumon Kabuterimon Angemon Frigimon Birdramon Whamon Vegiemon SkullGreymon MetalMamemon Vademon',
                  'Version3': 'Patamon Kunemon Unimon Centarumon Ogremon Bakemon Shellmon Drimogemon Sukamon Andromon Giromon Etemon',
                  'Version4': 'Biyomon Palmon Monochromon Kokatorimon Leomon Kuwagamon Coelamon Mojyamon Nanimon Megadramon Piximon Digitamamon',
                  'Version0': 'Penguinmon Hagurumon ToyAgumon Gotsumon Ninjamon Tankmon MegaSeadramon IceLeomon Gigadramon Otamamon Gekomon Myotismon'}
         # IceLeomon is the disc's Panjyamon (63)
-        by_name = {s['name']: t for t, s in self.species.items() if 'partner' in s and t < 224 or s['name'] == 'MetalGreymon'}
+        by_name = {s['name']: t for t, s in self.species.items() if 'partner' in s and t < 224}
         for view in [SCRIPT] + COPIES:
             lists = cup_lists(view.with_suffix('.py').read_text(), (2, 3))
             for cup, names in pools.items():
@@ -196,6 +196,20 @@ class CupLists(unittest.TestCase):
                 eligible, rivals = lists[CUPS.index(cup)]
                 self.assertEqual(sorted(eligible[3:]), want, (view, cup))
                 self.assertEqual(sorted(rivals), want, (view, cup))
+
+    def test_a_version_cup_opens_only_with_every_recruitable_digimon_of_its_list(self):
+        # 2026-12-17 (Panon): V-1 to V-4 need all twelve recruited; V-0 needs Penguinmon, Ninjamon and Myotismon (the only
+        # three of its list a player can recruit); the requirement counts the set flags of the rival list's ids
+        from dws import recruitment
+        roster = recruitment.roster()
+        for view in [SCRIPT] + COPIES:
+            lists = cup_lists(view.with_suffix('.py').read_text(), (0, 3))
+            for cup in ('Version1', 'Version2', 'Version3', 'Version4', 'Version0'):
+                (least, wins, kind), rivals = lists[CUPS.index(cup)]
+                self.assertEqual((wins, kind), (0, 0), (view, cup))
+                self.assertEqual(least, len(roster.intersection(rivals)), (view, cup))
+            self.assertEqual(lists[CUPS.index('Version0')][0][0], 3)
+            self.assertEqual(lists[CUPS.index('Version1')][0][0], 12)
 
     def test_an_attribute_cup_takes_every_partner_species_of_its_attribute(self):
         # 2026-12-17 (Panon): entrants and rivals are every partner species, Rookie and up, of the attribute (rule kind 2, no
