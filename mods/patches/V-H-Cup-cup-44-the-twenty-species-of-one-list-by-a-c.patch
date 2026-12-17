@@ -1,0 +1,224 @@
+From c1c4b138dfb6e87302ba00c695985f339c24e884 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 17 Dec 2026 20:11:24 +0000
+Subject: [PATCH] V-H Cup: cup 44, the twenty species of one list by a cup-tag
+ bit (rule kind 9), opening once the recruitable ones are recruited
+ (requirement kind 100); banner and arena slot, prize, win trigger 328
+
+---
+ include/dw/cup_rules.h       |  4 ++++
+ include/dw/ids.h             |  2 +-
+ src/dget/dget.c              | 38 +++++++++++++++++++++++++++++++++++-
+ src/main/main_menu.c         |  2 +-
+ src/main/script_common.c     |  3 ++-
+ src/main/utils2.c            |  3 +++
+ src/std/std_setup.c          | 10 +++++-----
+ text/main/script_common.yaml |  3 +++
+ 8 files changed, 56 insertions(+), 9 deletions(-)
+
+diff --git a/include/dw/cup_rules.h b/include/dw/cup_rules.h
+index a7fff083..8ab88719 100644
+--- a/include/dw/cup_rules.h
++++ b/include/dw/cup_rules.h
+@@ -29,6 +29,7 @@ enum {
+ 	CUP_RULE_LEVELS,    /* value: a mask of levels, bit 3 Rookie .. bit 6 Mega (the Grade cups); the arena draws its rivals from the rival list, as for a cup without a rule */
+ 	CUP_RULE_SPECIALTY_UPPER, /* value: the first specialty + 1, and an Ultimate or a Mega (the specialty cups but the Filth Cup) */
+ 	CUP_RULE_TAG_BIT,   /* value: a bit of the cup tag, set from content/tables/cup-types.json (a type cup: the Aberration Cup, bit 23) */
++	CUP_RULE_TAG_LIST,  /* value: a bit of the cup tag, as kind 8, but the rivals are the whole list at any stage (the Version H Cup, bit 24) */
+ };
+ 
+ #define SPECIES_HEADER_CUP_TAGS	0x4f8
+@@ -37,6 +38,8 @@ enum {
+ #define CUP_TAG_ATTRIBUTE(tag)	((tag) >> 10 & 3)
+ #define CUP_TAG_SPECIALTY(tag)	((tag) >> 19 & 15)
+ #define CUP_TAG_LEVEL(tag)	((tag) >> 15 & 7)
++#define CUP_TAG_V_H_LIST	(1 << 24) /* the Version H Cup's twenty species (content/tables/cup-types.json) */
++#define CUP_TAG_V_H_RECRUIT	(1 << 25) /* of them, the ones the player recruits (a city resident): the cup opens once all are recruited */
+ #define CUP_TAG_RIVAL		(1 << 18) /* a species of DIGI.DAT the arena can draw: raised by players, Rookie or higher */
+ 
+ /* does a species with this tag and level meet the rule? (the level is passed apart: the original species' may be swapped) */
+@@ -57,6 +60,7 @@ static inline int32_t cupRuleHolds(int32_t kind, int32_t value, uint32_t tag, in
+ 	case CUP_RULE_FIELD:
+ 		return (CUP_TAG_FIELDS(tag) >> value & 1) != 0;
+ 	case CUP_RULE_TAG_BIT:
++	case CUP_RULE_TAG_LIST:
+ 		return (tag >> value & 1) != 0;
+ 	}
+ 	return 0;
+diff --git a/include/dw/ids.h b/include/dw/ids.h
+index a57a9b7b..150dff95 100644
+--- a/include/dw/ids.h
++++ b/include/dw/ids.h
+@@ -190,7 +190,7 @@ typedef uint16_t CardId;
+ 
+ /* Cups (tournaments): the registered one is pstat 3 (PSTAT_TOURNAMENT_ID), 255 = none */
+ #define NUM_ORIGINAL_CUPS	23	/* 0..22, 22 the Beetle cup; each has its won trigger, 15 + id */
+-#define NUM_CUPS		44	/* MOD (cup rules): TOURNAMENT_NAMES; the cups 23..43 are the new ones */
++#define NUM_CUPS		45	/* MOD (cup rules): TOURNAMENT_NAMES; the cups 23..44 are the new ones */
+ 
+ /* Trigger ranges used as per-id bitsets (scripts.md, "Free triggers") */
+ /* SET/UNSET_TRIGGER and IF operands for species 112..1023; saved recruit bits. */
+diff --git a/src/dget/dget.c b/src/dget/dget.c
+index daaf19c2..cbf2cb67 100644
+--- a/src/dget/dget.c
++++ b/src/dget/dget.c
+@@ -147,7 +147,7 @@ static const uint8_t CUP_PRIZE[NUM_CUPS][3] = {
+ 	{ 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 5, 1, 27 }, { 5, 1, 25 }, { 5, 1, 23 },
+ 	{ 3, 1, 80 }, { 3, 1, 124 }, { 3, 1, 78 }, { 3, 1, 73 }, { 3, 1, 101 }, { 3, 1, 81 },
+ 	{ 3, 1, 77 }, { 3, 1, 89 }, { 5, 1, 60 }, { 5, 1, 59 }, { 5, 1, 57 }, { 5, 1, 23 },
+-	{ 5, 1, 24 }, { 5, 1, 83 },
++	{ 5, 1, 24 }, { 5, 1, 83 }, { 5, 1, 106 },
+ };
+ 
+ /* MOD (cup card): the items a cup gives instead of the one in its row (the winner gets one of them at random, scripts 214
+@@ -609,6 +609,8 @@ int32_t tournamentCheckFair(uint8_t value)
+ 	return cupListHasType(typePtr, PARTNER_ENTITY.digimonEntity.entity.type, 1);
+ }
+ 
++#define CUP_REQ_TAG_RECRUITED	100	/* the requirement kind (third byte of the requirement block) of the Version H Cup */
++
+ int32_t isTournamentEnabled(uint8_t tournament)
+ {
+ 	uint8_t trigger;
+@@ -632,6 +634,40 @@ int32_t isTournamentEnabled(uint8_t tournament)
+ 		return 1;
+ 	}
+ 
++	/* MOD (Version H Cup): open once every species of the cup's list that the player recruits (cup-tag bit CUP_TAG_V_H_RECRUIT,
++	 * from content/tables/cup-types.json) is recruited; ids past 253 cannot stand in a list, so the cup tags are read */
++	if (reqType == CUP_REQ_TAG_RECRUITED) {
++		uint32_t *sector;
++		uint32_t ref;
++		uint32_t tag;
++		int32_t k;
++		int32_t i;
++		int32_t open;
++
++		open = 1;
++		sector = (uint32_t *)allocateArray(0x800);
++		while (isFileReadQueueBusy()) {
++			tickFileReadQueue(0);
++		}
++		readFileSectors(SPECIES_FILE_NAME, sector, 0, 1);
++		ref = sector[SPECIES_HEADER_CUP_TAGS / 4];
++		if (sector[0] != 0x49474944 || ref == 0) {
++			open = 0;
++		}
++		for (k = 0; open != 0 && k < (int32_t)(ref >> 24); k++) {
++			readFileSectors(SPECIES_FILE_NAME, sector, (ref & 0xffffff) + k, 1);
++			for (i = 0; i < CUP_TAGS_PER_SECTOR; i++) {
++				tag = sector[i];
++				if ((tag & CUP_TAG_V_H_RECRUIT) != 0 && !isDigimonRecruited(k * CUP_TAGS_PER_SECTOR + i)) {
++					open = 0;
++					break;
++				}
++			}
++		}
++		freeArray(sector);
++		return open;
++	}
++
+ 	triggerCount = 0;
+ 	trigger = *triggerPtr;
+ 	if (trigger < 0xfe) {
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index 2edbf75b..9ca2d852 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -4402,7 +4402,7 @@ extern int32_t MOD_CHEATS_TRANSITION;
+ 			 (t) == MEDAL_TRIGGER(29) /* Card Master */)
+ /* MOD (cup win triggers): the Field cups and the new specialty cups (utils2.c) */
+ #define NG_PLUS_NEW_CUP(t) ((t) == 57 || (t) == 62 || (t) == 63 || (t) == 85 || (t) == 99 || (t) == 102 || \
+-			    (t) == 119 || (t) == 138 || ((t) >= 314 && (t) <= 318) || (t) == 327 || \
++			    (t) == 119 || (t) == 138 || ((t) >= 314 && (t) <= 318) || (t) == 327 || (t) == 328 || \
+ 			    (t) == 145 || (t) == 146 || (t) == 156 || (t) == 157 || (t) == 177 || (t) == 183 || (t) == 184)
+ 
+ void modNewGamePlusReset(void)
+diff --git a/src/main/script_common.c b/src/main/script_common.c
+index 2d3819dc..ed96cede 100644
+--- a/src/main/script_common.c
++++ b/src/main/script_common.c
+@@ -473,7 +473,7 @@ int32_t modLoadCardImage(int32_t id, void *buffer)
+ 	                           buffer, (id < 66 ? id : id - 66) * 14, 14);
+ }
+ 
+-/* MOD (cup rules): 44 names, was 23: the cups 23..43 */
++/* MOD (cup rules): 45 names, was 23: the cups 23..44 */
+ char *TOURNAMENT_NAMES[NUM_CUPS] = {
+ 	STR_TOURNAMENT_NAME_GRADE_D,
+ 	STR_TOURNAMENT_NAME_GRADE_C,
+@@ -519,6 +519,7 @@ char *TOURNAMENT_NAMES[NUM_CUPS] = {
+ 	STR_TOURNAMENT_NAME_BLADE_CUP,
+ 	STR_TOURNAMENT_NAME_GAIA_CUP,
+ 	STR_TOURNAMENT_NAME_ABERRATION_CUP,
++	STR_TOURNAMENT_NAME_VERSION_H_CUP,
+ };
+ 
+ char *TOURNAMENT_GRADES[23] = {
+diff --git a/src/main/utils2.c b/src/main/utils2.c
+index 18421145..ef26d8cf 100644
+--- a/src/main/utils2.c
++++ b/src/main/utils2.c
+@@ -823,6 +823,9 @@ int32_t modCupWonTrigger(int32_t cup)
+ 	if (cup == 43) { /* the Aberration Cup */
+ 		return 327;
+ 	}
++	if (cup == 44) { /* the Version H Cup */
++		return 328;
++	}
+ 	if (cup >= 30 && cup <= 37) {
+ 		return field[cup - 30];
+ 	}
+diff --git a/src/std/std_setup.c b/src/std/std_setup.c
+index 2825ce19..eebb68de 100644
+--- a/src/std/std_setup.c
++++ b/src/std/std_setup.c
+@@ -159,10 +159,10 @@ int16_t STD_OPPONENT_BASE_STATS[24] = {
+ };
+ /* MOD (cup rules): the same number for the cups after the original's, 23 onwards (content/tables/tournament-rules.json,
+  * newCupStats; balance.py writes it here). */
+-int16_t STD_NEW_CUP_BASE_STATS[21] = {
+-	150, 200, 250, 220, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250,
++int16_t STD_NEW_CUP_BASE_STATS[22] = {
++	150, 200, 250, 220, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250, 250,
+ };
+-#define STD_NEW_CUPS		21
++#define STD_NEW_CUPS		22
+ #define STD_NEW_CUP_SECTORS	17
+ static char STD_PATH_NEW_CUPS[] = "\\STDDAT\\GRADE\\NEWCUPS.BIN";
+ /* MOD (cup arenas): the arenas of the cups after the original's follow the banners in the same file
+@@ -564,7 +564,7 @@ int16_t STD_ARENA_SCREEN = -1;
+  *
+  * A cup with a rule (CUP_RULE_MARK in its entry list): CUP_RULE_EXACT draws only the recruited species of its rival list
+  * (the whole list while fewer than eight are left: Version 0, whose species but three can never be recruited). Any other rule adds every species that meets it, an original once it is
+- * recruited and a species of DIGI.DAT always (the specialty cups, CUP_RULE_SPECIALTY_UPPER, and the type cups, CUP_RULE_TAG_BIT: exactly the partner species of the
++ * recruited and a species of DIGI.DAT always (the specialty cups, CUP_RULE_SPECIALTY_UPPER, and the type cups, CUP_RULE_TAG_BIT, and the Version H cup, CUP_RULE_TAG_LIST (the whole list at any stage): exactly the partner species of the
+  * rule, recruited or not, the pool that may enter). The cups that mix levels (attribute, Field) keep to the partner's level and
+  * the ones next to it while seven such rivals exist.
+  */
+@@ -690,7 +690,7 @@ static void STD_pickOpponents(uint16_t *arg)
+ 						if ((kind == CUP_RULE_LEVELS || kind == CUP_RULE_ATTRIBUTE) && id < NUM_RECRUITABLE_DIGIMON && !isDigimonRecruited(id)) {
+ 							continue; /* a species the player recruits is a Grade rival only once recruited */
+ 						}
+-						if (!(tag & CUP_TAG_RIVAL) && !(kind == CUP_RULE_LEVELS && !STD_GRADE_RIVALS_PARTNERS_ONLY) && (kind == CUP_RULE_SPECIALTY_UPPER || kind == CUP_RULE_TAG_BIT || kind == CUP_RULE_LEVELS || kind == CUP_RULE_ATTRIBUTE || !(id < NUM_RECRUITABLE_DIGIMON && isDigimonRecruited(id)))) {
++						if (!(tag & CUP_TAG_RIVAL) && !(kind == CUP_RULE_LEVELS && !STD_GRADE_RIVALS_PARTNERS_ONLY) && (kind == CUP_RULE_SPECIALTY_UPPER || kind == CUP_RULE_TAG_BIT || kind == CUP_RULE_TAG_LIST || kind == CUP_RULE_LEVELS || kind == CUP_RULE_ATTRIBUTE || !(id < NUM_RECRUITABLE_DIGIMON && isDigimonRecruited(id)))) {
+ 							continue;
+ 						}
+ 						if (pass == 0 && (kind == CUP_RULE_ATTRIBUTE ? level != own : (level < own - 1 || level > own + 1))) {
+diff --git a/text/main/script_common.yaml b/text/main/script_common.yaml
+index 17356656..ee2b2b20 100644
+--- a/text/main/script_common.yaml
++++ b/text/main/script_common.yaml
+@@ -388,6 +388,9 @@ TOURNAMENT_NAMES:
+     STR_TOURNAMENT_NAME_ABERRATION_CUP:
+       ja: いけいカップ
+       en_us: Aberration Cup
++    STR_TOURNAMENT_NAME_VERSION_H_CUP:
++      ja: Vエイチカップ
++      en_us: V-H Cup
+ 
+ TOURNAMENT_GRADES:
+   strings:
+-- 
+2.55.0
+

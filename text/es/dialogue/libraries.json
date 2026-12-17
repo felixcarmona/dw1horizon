@@ -2222,6 +2222,17 @@
    "Entrada: lista fija"
   ]
  ],
+ "s209.sec10.u43": [
+  [
+   "- Copa V-H -",
+   "Corona al mejor de los",
+   "Digimon de la Versión H.",
+   "Combates con tiempo límite.",
+   "",
+   "Individual, 3 rondas, 8 plazas",
+   "Entrada: Digimon Versión H"
+  ]
+ ],
  "s210.sec51.u0": "Te estaba esperando, {color 6}{player}{color 1}. Por fin ha llegado el día.",
  "s210.sec51.u1": "¿Qué pasa?",
  "s210.sec51.u2": "¡Ha aparecido el camino al Monte Infinito!",
@@ -3044,6 +3055,17 @@
    "",
    "Individual, 3 rondas, 8 plazas",
    "Entrada: lista fija"
+  ]
+ ],
+ "s213.sec10.u43": [
+  [
+   "- Copa V-H -",
+   "Corona al mejor de los",
+   "Digimon de la Versión H.",
+   "Combates con tiempo límite.",
+   "",
+   "Individual, 3 rondas, 8 plazas",
+   "Entrada: Digimon Versión H"
   ]
  ],
  "s213.sec54.u0": "Eh, no te has inscrito en el torneo.",
@@ -5174,6 +5196,14 @@
   [
    "",
    "Premio: ¡5000 Bits!"
+  ]
+ ],
+ "s220.sec51.u37": [
+  [
+   "",
+   "Premio: ¡5000 Bits!",
+   "",
+   "¡Has ganado {color 6}Lanza pequeña{color 1}!"
   ]
  ]
 }

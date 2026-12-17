@@ -3830,6 +3830,17 @@
    "Entrada: llista fixa"
   ]
  ],
+ "s209.sec10.u43": [
+  [
+   "- Copa V-H -",
+   "Tria el millor de la Versió H.",
+   "",
+   "Combats amb límit de temps.",
+   "",
+   "Individual, 3 rondes, 8 places",
+   "Entrada: Digimon de Versió H"
+  ]
+ ],
  "s210.sec51.u0": [
   [
    "T'estava esperant,",
@@ -4888,6 +4899,17 @@
    "",
    "Individual, 3 rondes, 8 places",
    "Entrada: llista fixa"
+  ]
+ ],
+ "s213.sec10.u43": [
+  [
+   "- Copa V-H -",
+   "Tria el millor de la Versió H.",
+   "",
+   "Combats amb límit de temps.",
+   "",
+   "Individual, 3 rondes, 8 places",
+   "Entrada: Digimon de Versió H"
   ]
  ],
  "s213.sec54.u0": [
@@ -7645,6 +7667,12 @@
  "s220.sec51.u36": [
   [
    "Premi al campió: 5000 Bits!"
+  ]
+ ],
+ "s220.sec51.u37": [
+  [
+   "Premi al campió: 5000 Bits!",
+   "Has rebut 1 x {color 6}Llança petita{color 1}!"
   ]
  ]
 }

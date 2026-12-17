@@ -15,8 +15,8 @@ class CupWonTriggers(unittest.TestCase):
     def test_documented_and_distinct(self):
         early = table('Cup-win-triggers-for-cups-23-to-29.patch', 'early')
         field = table('Cup-win-triggers-for-the-Field-cups-and-the-Dark-Hol.patch', 'field')
-        new = early + field + list(range(314, 319)) + [327]      # 327: the Aberration Cup (cup 43)
-        self.assertEqual(len(set(new)), 21)
+        new = early + field + list(range(314, 319)) + [327, 328]      # 327: the Aberration Cup (cup 43), 328 the V-H Cup (cup 44)
+        self.assertEqual(len(set(new)), 22)
         self.assertFalse(set(new) & set(range(15, 38)))         # the original cups'
         doc = ' '.join((ROOT / 'docs/reference/ids.md').read_text().split())
         for ids in (early, field):

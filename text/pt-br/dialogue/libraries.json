@@ -2849,6 +2849,17 @@
    "Entrada: lista fixa"
   ]
  ],
+ "s209.sec10.u43": [
+  [
+   "- Copa V-H -",
+   "Decide o melhor da Versão H.",
+   "",
+   "Combates com limite de tempo.",
+   "",
+   "Individual, 3 rodadas, 8 vagas",
+   "Entrada: Digimon da Versão H"
+  ]
+ ],
  "s210.sec51.u0": "Eu estava esperando por você, {color 6}{player}{color 1}. Finalmente, chegou o dia.",
  "s210.sec51.u1": "O que há de errado?",
  "s210.sec51.u2": [
@@ -3664,6 +3675,17 @@
    "",
    "Individual, 3 rodadas, 8 vagas",
    "Entrada: lista fixa"
+  ]
+ ],
+ "s213.sec10.u43": [
+  [
+   "- Copa V-H -",
+   "Decide o melhor da Versão H.",
+   "",
+   "Combates com limite de tempo.",
+   "",
+   "Individual, 3 rodadas, 8 vagas",
+   "Entrada: Digimon da Versão H"
   ]
  ],
  "s213.sec54.u0": "Ei, você não entrou no torneio.",
@@ -5767,6 +5789,12 @@
  "s220.sec51.u36": [
   [
    "Prêmio do campeão: 5000 Bits!"
+  ]
+ ],
+ "s220.sec51.u37": [
+  [
+   "Prêmio do campeão: 5000 Bits!",
+   "Recebeu 1 x {color 6}Lança pequena{color 1}!"
   ]
  ]
 }

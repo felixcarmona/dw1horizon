@@ -3913,6 +3913,17 @@
    "Accès : liste fixe"
   ]
  ],
+ "s209.sec10.u43": [
+  [
+   "- Coupe V-H -",
+   "Couronne le meilleur des",
+   "Digimon de la Version H.",
+   "Combats à durée limitée.",
+   "",
+   "Duels, 3 tours, 8 inscrits",
+   "Accès : Digimon Version H"
+  ]
+ ],
  "s210.sec51.u0": [
   [
    "Je t'attendais, {color 6}{player}{color 1}.",
@@ -5038,6 +5049,17 @@
    "",
    "Duels, 3 tours, 8 inscrits",
    "Accès : liste fixe"
+  ]
+ ],
+ "s213.sec10.u43": [
+  [
+   "- Coupe V-H -",
+   "Couronne le meilleur des",
+   "Digimon de la Version H.",
+   "Combats à durée limitée.",
+   "",
+   "Duels, 3 tours, 8 inscrits",
+   "Accès : Digimon Version H"
   ]
  ],
  "s213.sec54.u0": [
@@ -7815,6 +7837,12 @@
  "s220.sec51.u36": [
   [
    "Prix du vainqueur : 5000 Bits !"
+  ]
+ ],
+ "s220.sec51.u37": [
+  [
+   "Prix du vainqueur : 5000 Bits !",
+   "Objet gagné : {color 6}Petite lance{color 1} !"
   ]
  ]
 }

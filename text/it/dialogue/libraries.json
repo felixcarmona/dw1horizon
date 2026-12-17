@@ -3901,6 +3901,17 @@
    "Accesso: elenco fisso"
   ]
  ],
+ "s209.sec10.u43": [
+  [
+   "- Coppa V-H -",
+   "Incorona il migliore dei",
+   "Digimon della Versione H.",
+   "Incontri a tempo limitato.",
+   "",
+   "Singoli, 3 turni, 8 iscritti",
+   "Accesso: Digimon Versione H"
+  ]
+ ],
  "s210.sec51.u0": [
   [
    "Ti aspettavo, {color 6}{player}{color 1}.",
@@ -5022,6 +5033,17 @@
    "",
    "Singoli, 3 turni, 8 iscritti",
    "Accesso: elenco fisso"
+  ]
+ ],
+ "s213.sec10.u43": [
+  [
+   "- Coppa V-H -",
+   "Incorona il migliore dei",
+   "Digimon della Versione H.",
+   "Incontri a tempo limitato.",
+   "",
+   "Singoli, 3 turni, 8 iscritti",
+   "Accesso: Digimon Versione H"
   ]
  ],
  "s213.sec54.u0": [
@@ -7755,6 +7777,12 @@
  "s220.sec51.u36": [
   [
    "Premio vittoria: 5000 Bits!"
+  ]
+ ],
+ "s220.sec51.u37": [
+  [
+   "Premio vittoria: 5000 Bits!",
+   "Ottenuto: {color 6}Lancia piccola{color 1}!"
   ]
  ]
 }

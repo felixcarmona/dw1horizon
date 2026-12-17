@@ -4025,6 +4025,17 @@
    "Teilnahme: feste Liste"
   ]
  ],
+ "s209.sec10.u43": [
+  [
+   "- V-H-Pokal -",
+   "Krönt die besten",
+   "Digimon der Version H.",
+   "Kämpfe mit Zeitlimit.",
+   "",
+   "Einzel, 3 Runden, 8 Teilnehmer",
+   "Teilnahme: Version-H-Digimon"
+  ]
+ ],
  "s210.sec51.u0": [
   [
    "Ich hatte dich erwartet,",
@@ -5170,6 +5181,17 @@
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
    "Teilnahme: feste Liste"
+  ]
+ ],
+ "s213.sec10.u43": [
+  [
+   "- V-H-Pokal -",
+   "Krönt die besten",
+   "Digimon der Version H.",
+   "Kämpfe mit Zeitlimit.",
+   "",
+   "Einzel, 3 Runden, 8 Teilnehmer",
+   "Teilnahme: Version-H-Digimon"
   ]
  ],
  "s213.sec54.u0": [
@@ -7893,6 +7915,12 @@
  "s220.sec51.u36": [
   [
    "Siegprämie: 5000 Bits!"
+  ]
+ ],
+ "s220.sec51.u37": [
+  [
+   "Siegprämie: 5000 Bits!",
+   "Gewonnen: {color 6}Kleine Lanze{color 1}!"
   ]
  ]
 }

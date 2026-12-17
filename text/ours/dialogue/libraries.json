@@ -1961,6 +1961,17 @@
    "Entry: fixed list"
   ]
  ],
+ "s209.sec10.u43": [
+  [
+   "- V-H Cup -",
+   "Crowns the best of the",
+   "Version H Digimon.",
+   "Time-limited matches.",
+   "",
+   "Singles, 3 rounds, 8 entrants",
+   "Entry: Version H Digimon"
+  ]
+ ],
  "s210.sec51.u0": "I've been waiting for you, {color 6}{player}{color 1}. At last, the day has come.",
  "s210.sec51.u1": "What's wrong?",
  "s210.sec51.u2": "The way into Mt. Infinity has appeared!",
@@ -2688,6 +2699,17 @@
    "",
    "Singles, 3 rounds, 8 entrants",
    "Entry: fixed list"
+  ]
+ ],
+ "s213.sec10.u43": [
+  [
+   "- V-H Cup -",
+   "Crowns the best of the",
+   "Version H Digimon.",
+   "Time-limited matches.",
+   "",
+   "Singles, 3 rounds, 8 entrants",
+   "Entry: Version H Digimon"
   ]
  ],
  "s213.sec54.u0": "Hey, you haven't entered the tournament.",
@@ -4717,6 +4739,14 @@
   [
    "",
    "Winner's purse: 5000 Bits!"
+  ]
+ ],
+ "s220.sec51.u37": [
+  [
+   "",
+   "Winner's purse: 5000 Bits!",
+   "",
+   "Won {color 6}Small Spear{color 1}!"
   ]
  ]
 }

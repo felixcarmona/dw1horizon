@@ -207,6 +207,11 @@
    "name": "aberration",
    "cup": "ABERRATION_CUP",
    "same_as": "rookie"
+  },
+  {
+   "name": "version-h",
+   "cup": "VERSION_H_CUP",
+   "same_as": "rookie"
   }
  ]
 }

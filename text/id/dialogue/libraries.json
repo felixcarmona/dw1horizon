@@ -1963,6 +1963,17 @@
    "Syarat: daftar tetap"
   ]
  ],
+ "s209.sec10.u43": [
+  [
+   "- Piala V-H -",
+   "Menobatkan yang terbaik dari",
+   "Digimon Versi H.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Versi H"
+  ]
+ ],
  "s210.sec51.u0": "Aku sudah menunggumu, {color 6}{player}{color 1}. Akhirnya hari itu tiba.",
  "s210.sec51.u1": "Ada apa?",
  "s210.sec51.u2": "Jalan masuk ke Gunung Infinity sudah muncul!",
@@ -2691,6 +2702,17 @@
    "",
    "Tunggal, 3 babak, 8 peserta",
    "Syarat: daftar tetap"
+  ]
+ ],
+ "s213.sec10.u43": [
+  [
+   "- Piala V-H -",
+   "Menobatkan yang terbaik dari",
+   "Digimon Versi H.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Versi H"
   ]
  ],
  "s213.sec54.u0": "Hei, kamu belum mendaftar turnamen.",
@@ -4720,6 +4742,14 @@
   [
    "",
    "Uang hadiah juara: 5000 Bit!"
+  ]
+ ],
+ "s220.sec51.u37": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Tombak Kecil{color 1}!"
   ]
  ]
 }
