@@ -16,3 +16,7 @@ feet polish: feet_polish2.py IN.pkl OUT.pkl rewrites only the foot bones (12, 15
 planted tick is put back on the floor), the airborne foot pitch/yaw/roll follow one smooth curve from toe-off to heel strike
 (feet_polish.py holds the helpers), the heel-strike tick eases within 6 units of the floor. feet_check.py measures steps, floor
 clearance and planting; render_feet.py makes the before/after video. Outputs: *_feet_polish.pkl.
+feet from Agumon: feet_from_agumon.py OUTDIR replaces the feet polish: foot bones 12 and 15 only take Agumon's own foot pitch curve of the same
+state (slot 3 tired walk, 2 walk, 4 run; his foot bones 21 and 17), four landmarks per cycle (flat plant start/end, deepest toe-down,
+heel-strike peak) time-warped onto WarGreymon's planted run, added to its flat pitch, limited only where the sole would cross the floor.
+render_feet_from_agumon.py makes the Agumon | before | after video. Outputs: *_feet_agumon.pkl.
