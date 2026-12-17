@@ -1,0 +1,78 @@
+From d2c654f8c1faa41be48195d53f7f3f130f4bf1a7 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 17 Dec 2026 12:55:07 +0000
+Subject: [PATCH] Specialty cups: the requirement counts the recruited species
+ of the cup's rule, Horizon's recruits included
+
+---
+ src/dget/dget.c | 47 +++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 47 insertions(+)
+
+diff --git a/src/dget/dget.c b/src/dget/dget.c
+index 1578fef5..6293e4b4 100644
+--- a/src/dget/dget.c
++++ b/src/dget/dget.c
+@@ -547,6 +547,47 @@ static uint32_t partnerCupTag(int32_t type)
+ 	return CUP_TAG;
+ }
+ 
++/*
++ * MOD (cup rules): how many recruited species meet a rule (a specialty cup's requirement counts its residents, Horizon's
++ * recruits above the 8-bit ids of a list included). Recruited: isDigimonRecruited reads the trigger of an original and the
++ * saved bit of the rest.
++ */
++static int32_t countRuleRecruits(int32_t kind, int32_t value)
++{
++	uint32_t *tags;
++	uint32_t ref;
++	uint32_t tag;
++	int32_t count;
++	int32_t level;
++	int32_t id;
++	int32_t k;
++	int32_t i;
++
++	count = 0;
++	tags = (uint32_t *)allocateArray(0x800);
++	while (isFileReadQueueBusy()) {
++		tickFileReadQueue(0);
++	}
++	readFileSectors(SPECIES_FILE_NAME, tags, 0, 1);
++	ref = tags[0] == 0x49474944 ? tags[SPECIES_HEADER_CUP_TAGS / 4] : 0;
++	for (k = 0; k < (int32_t)(ref >> 24); k++) {
++		readFileSectors(SPECIES_FILE_NAME, tags, (ref & 0xffffff) + k, 1);
++		for (i = 0; i < CUP_TAGS_PER_SECTOR; i++) {
++			id = k * CUP_TAGS_PER_SECTOR + i;
++			tag = tags[i];
++			if (tag == 0 || id >= NUM_DIGIMON || !isDigimonRecruited(id)) {
++				continue;
++			}
++			level = id < NUM_ORIGINAL_DIGIMON ? DIGI_PARA(id).level : (int32_t)CUP_TAG_LEVEL(tag);
++			if (cupRuleHolds(kind, value, tag, level)) {
++				count++;
++			}
++		}
++	}
++	freeArray(tags);
++	return count;
++}
++
+ static int32_t cupListHasType(uint8_t *typePtr, DigimonId partnerType, int32_t overLevel)
+ {
+ 	int32_t i;
+@@ -634,6 +675,12 @@ int32_t isTournamentEnabled(uint8_t tournament)
+ 
+ 	triggerCount = 0;
+ 	trigger = *triggerPtr;
++	triggerPtr = getCupDataJumpTableEntry(scriptEntry, 3) + 2;
++	if (triggerPtr[0] == CUP_RULE_MARK && triggerPtr[1] == CUP_RULE_SPECIALTY_UPPER) {
++		/* MOD (cup rules): a specialty cup counts the recruited species of its rule, whatever their ids (no wins part) */
++		return countRuleRecruits(triggerPtr[1], triggerPtr[2]) >= minTriggers;
++	}
++	triggerPtr = getCupDataJumpTableEntry(scriptEntry, 4) + 2;
+ 	if (trigger < 0xfe) {
+ 		while ((trigger = *triggerPtr++) < 0xfe) {
+ 			if (isTriggerSet(trigger + TRIGGER_OGRE_FORTRESS_OPENED)) {
+-- 
+2.55.0
+

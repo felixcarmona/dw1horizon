@@ -34,6 +34,8 @@ CUPS = ('D C B A S R Version1 Version2 Version3 Version4 Version0 Fire Grapple T
         'Dino Wing Animal Human Beetle Rookie Champion Ultimate Mega Vaccine Data Virus NatureSpirits DeepSavers '
         'NightmareSoldiers WindGuardians MetalEmpire VirusBusters DragonsRoar JungleTroopers Dark Holy Aqua Blade Gaia').split()
 RULE_MARK = 253
+SPECIALTY_UPPER = {'Fire': 'fire', 'Grapple': 'battle', 'ThunderWind': 'air', 'Cool': 'ice', 'Nature': 'nature', 'Metalic': 'mech',
+                   'Dark': 'dark', 'Holy': 'light', 'Aqua': 'water', 'Blade': 'weapon', 'Gaia': 'earth'}
 VERSION_CUPS = {'Version1': [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], 'Version2': range(17, 29), 'Version3': range(31, 43), 'Version4': range(45, 57)}
 
 
@@ -153,6 +155,9 @@ class CupLists(unittest.TestCase):
             for cup, ((least, wins, kind), last) in zip(CUPS, cup_lists(view.with_suffix('.py').read_text(), (0, 3))):
                 if least == 0:
                     continue
+                if cup in SPECIALTY_UPPER:       # 2026-12-17: counts the residents of its rule, Horizon's recruits too (below)
+                    self.assertEqual((wins, kind, last), (0, 0, []), (view, cup))
+                    continue
                 self.assertGreaterEqual(len(set_.intersection(last) if last else set_), least, (view, cup))
                 if kind >= 3:
                     upto = []
@@ -197,6 +202,38 @@ class CupLists(unittest.TestCase):
             for t, s in self.species.items():
                 if 'partner' in s and self.level(t) >= 3 and s['specialties'][0] == element:
                     self.assertEqual(t in entrants, self.level(t) >= low, (cup, s['name']))
+
+    def pool(self, element):
+        """2026-12-17 (Panon): every species, the disc's and Horizon's, that is an Ultimate or a Mega with that first specialty."""
+        return {t for t, s in self.species.items() if s['specialties'][0] == element and self.level(t) >= 5}
+
+    def test_a_specialty_cup_has_no_ids_of_its_own_and_no_rival_list(self):
+        # the rule alone says who enters and who is drawn: no id beyond the rule (it used to carry the Ultimates and Megas
+        # of the cup's original list, SkullGreymon in the Grapple Cup, Whamon and MegaSeadramon in the Cool Cup), and the
+        # rival list is empty so nobody is added to the draw by a list
+        from dws import recruitment
+        for view in [SCRIPT] + COPIES:
+            lists = cup_lists(view.with_suffix('.py').read_text(), (2, 3))
+            for cup, element in SPECIALTY_UPPER.items():
+                eligible, rivals = lists[CUPS.index(cup)]
+                self.assertEqual(eligible, [RULE_MARK, 7, S.ELEMENTS.index(element) + 1], (view, cup))
+                self.assertEqual(rivals, [], (view, cup))
+
+    def test_specialty_cup_requirements_can_be_met_by_the_residents_of_the_rule(self):
+        # the registration desk counts the recruited species that meet the cup's rule (dget.c countRuleRecruits), so a
+        # Horizon recruit counts as a resident; the roster below is every city resident, the disc's and Horizon's
+        from dws import recruitment
+        roster = recruitment.roster()
+        for view in [SCRIPT] + COPIES:
+            reqs = cup_lists(view.with_suffix('.py').read_text(), (0,))
+            for cup, element in SPECIALTY_UPPER.items():
+                least, wins, kind = reqs[CUPS.index(cup)][0]
+                if least:
+                    self.assertLessEqual(least, len(self.pool(element) & roster), (view, cup))
+        self.assertEqual({cup: reqs[CUPS.index(cup)][0][0] for cup in SPECIALTY_UPPER},
+                         {'Fire': 0, 'Grapple': 4, 'ThunderWind': 0, 'Cool': 0, 'Nature': 0, 'Metalic': 0, 'Dark': 0, 'Holy': 0,
+                          'Aqua': 0, 'Blade': 0, 'Gaia': 0})
+        self.assertEqual(len(self.pool('battle') & roster), 6)       # Grapple: 5 of the disc's and one of Horizon's
 
 
 class GradeE(unittest.TestCase):

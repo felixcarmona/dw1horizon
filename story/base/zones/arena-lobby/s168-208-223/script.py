@@ -613,7 +613,7 @@ def talk():    # section 11
         shared L138:
         data(8, 4, 56);
         shared L139:
-        data(4, 2, 48);
+        data(4, 0, 0);
         shared L140:
         data(8, 4, 59);
         shared L141:
@@ -645,17 +645,17 @@ def talk():    # section 11
         shared L156:
         data(253, 0, 0, 57, 58, 61, 63, 64, 66, 68, 76, 84, 109, 110, 122, 254);
         shared L157:
-        data(253, 7, 1, 56);
+        data(253, 7, 1, 254);
         shared L158:
-        data(253, 7, 2, 13, 14, 26, 27, 42, 63, 65, 254);
+        data(253, 7, 2, 254);
         shared L159:
-        data(253, 7, 3, 59, 254);
+        data(253, 7, 3, 254);
         shared L160:
-        data(253, 7, 5, 24, 61, 254);
+        data(253, 7, 5, 254);
         shared L161:
-        data(253, 7, 4, 55, 60, 254);
+        data(253, 7, 4, 254);
         shared L162:
-        data(253, 7, 6, 12, 28, 40, 41, 54, 65, 115, 254);
+        data(253, 7, 6, 254);
         shared L163:
         data(253, 3, 7, 11, 39, 53);
         shared L164:
@@ -691,17 +691,17 @@ def talk():    # section 11
         shared L179:
         data(57, 58, 61, 63, 64, 66, 68, 76, 84, 109, 110, 122, 254);
         shared L180:
-        data(56, 88, 104, 254);
+        data(254);
         shared L181:
-        data(13, 14, 26, 27, 42, 70, 90, 254);
+        data(254);
         shared L182:
-        data(66);
+        data(254);
         shared L183:
-        data(24, 61, 254);
+        data(254);
         shared L184:
-        data(55, 60, 254);
+        data(254);
         shared L185:
-        data(12, 28, 40, 41, 54);
+        data(254);
         shared L186:
         data(11, 39, 53, 73, 87);
         shared L187:
