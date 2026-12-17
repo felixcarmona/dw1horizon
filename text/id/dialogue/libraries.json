@@ -1952,6 +1952,17 @@
    "Syarat: Ultimate/Mega Digimon Bumi"
   ]
  ],
+ "s209.sec10.u42": [
+  [
+   "- Piala Aberration -",
+   "Digimon aneh dan tidak wajar",
+   "menguji kekuatan.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: daftar tetap"
+  ]
+ ],
  "s210.sec51.u0": "Aku sudah menunggumu, {color 6}{player}{color 1}. Akhirnya hari itu tiba.",
  "s210.sec51.u1": "Ada apa?",
  "s210.sec51.u2": "Jalan masuk ke Gunung Infinity sudah muncul!",
@@ -2669,6 +2680,17 @@
    "",
    "Tunggal, 3 babak, 8 peserta",
    "Syarat: Ultimate/Mega Digimon Bumi"
+  ]
+ ],
+ "s213.sec10.u42": [
+  [
+   "- Piala Aberration -",
+   "Digimon aneh dan tidak wajar",
+   "menguji kekuatan.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: daftar tetap"
   ]
  ],
  "s213.sec54.u0": "Hei, kamu belum mendaftar turnamen.",
@@ -4678,6 +4700,14 @@
    "Uang hadiah juara: 5000 Bit!",
    "",
    "Menang {color 6}Chip MP{color 1}!"
+  ]
+ ],
+ "s220.sec51.u32": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Cincin Listrik{color 1}!"
   ]
  ]
 }

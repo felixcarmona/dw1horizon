@@ -196,7 +196,7 @@ TABLES = [
     ('daytime', 'SLUS_010.32', 'MOD_DAYTIME', 18),
     ('tournamentRemap', 'STD_REL.BIN', 'STD_REMAP', 16),
     ('stdArena', 'SLUS_010.32', 'STD_ARENA_SCREEN', 2),
-    ('newCupStats', 'STD_REL.BIN', 'STD_NEW_CUP_BASE_STATS', 40),      # the cups after the original's (23..42)
+    ('newCupStats', 'STD_REL.BIN', 'STD_NEW_CUP_BASE_STATS', 42),      # the cups after the original's (23..43)
     ('vsUnlock', 'SLUS_010.32', 'MOD_VS_UNLOCK', 10),
     ('wildEvolution', 'BTL_REL.BIN', 'BTL_WILD_EVOLUTION', 26),         # wild Digimon evolve mid-battle (mod_rules.h BTL_WE_*)
     ('wildEvolve', 'BTL_REL.BIN', 'BTL_WILD_EVOLVE', 224 * 6),         # ... into: tools/wild_evolve.py (BTL_WE_ROWS)
@@ -451,7 +451,7 @@ NAMED_RULES = {
     'stdArena': ['screen'],
     'newCupStats': ['rookie', 'champion', 'ultimate', 'mega', 'vaccine', 'data', 'virus', 'natureSpirits', 'deepSavers',
                     'nightmareSoldiers', 'windGuardians', 'metalEmpire', 'virusBusters', 'dragonsRoar', 'jungleTroopers',
-                    'dark', 'holy', 'aqua', 'blade', 'gaia'],
+                    'dark', 'holy', 'aqua', 'blade', 'gaia', 'aberration'],
     'vsUnlock': ['species', 'techniques[0]', 'techniques[1]', 'techniques[2]', 'slot'],
     'evolutionSpecial': ['virus.threshold', 'virus.target', 'virus.notFor[0]', 'virus.notFor[1]', 'championCheck.level',
                          'championCheck.hours', 'scold.level', 'scold.discipline', 'scold.happiness'],

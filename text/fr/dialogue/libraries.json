@@ -3902,6 +3902,17 @@
    "Accès : Ultime/Méga Digimon Terre"
   ]
  ],
+ "s209.sec10.u42": [
+  [
+   "- Coupe Aberration -",
+   "Les Digimon contre nature",
+   "mesurent leur force.",
+   "Combats à durée limitée.",
+   "",
+   "Duels, 3 tours, 8 inscrits",
+   "Accès : liste fixe"
+  ]
+ ],
  "s210.sec51.u0": [
   [
    "Je t'attendais, {color 6}{player}{color 1}.",
@@ -5016,6 +5027,17 @@
    "",
    "Duels, 3 tours, 8 inscrits",
    "Accès : Ultime/Méga Digimon Terre"
+  ]
+ ],
+ "s213.sec10.u42": [
+  [
+   "- Coupe Aberration -",
+   "Les Digimon contre nature",
+   "mesurent leur force.",
+   "Combats à durée limitée.",
+   "",
+   "Duels, 3 tours, 8 inscrits",
+   "Accès : liste fixe"
   ]
  ],
  "s213.sec54.u0": [
@@ -7773,6 +7795,12 @@
   [
    "Prix du vainqueur : 5000 Bits !",
    "Objet gagné : {color 6}Puce MP{color 1} !"
+  ]
+ ],
+ "s220.sec51.u32": [
+  [
+   "Prix du vainqueur : 5000 Bits !",
+   "Objet gagné : {color 6}Bague électrique{color 1} !"
   ]
  ]
 }

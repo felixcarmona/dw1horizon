@@ -160,6 +160,14 @@
      "medallion": "a flat round stone in red earth with a bold triple spiral carved deep in it",
      "wall": "a low ring of rough red-brown field stones with dry golden grass",
      "backdrop": "a wide autumn steppe of dry golden grass and red earth with a ring of tall rough standing stones and low distant hills, a plain clear pale sky",
-     "pillar": "a tall rough standing stone of red-brown rock with lichen spots and carved spirals"}
+     "pillar": "a tall rough standing stone of red-brown rock with lichen spots and carved spirals"},
+    {"name": "aberration", "cup": "ABERRATION_CUP",
+     "setting": "PLACEHOLDER: a copy of the Gaia arena until the real picture is made",
+     "floor": "red earth with patches of short dry golden grass and flat embedded stones",
+     "corner": "red earth and dry golden grass",
+     "medallion": "a flat round stone in red earth with a bold triple spiral carved deep in it",
+     "wall": "a low ring of rough red-brown field stones with dry golden grass",
+     "backdrop": "a wide autumn steppe of dry golden grass and red earth",
+     "pillar": "a tall rough standing stone of red-brown rock"}
   ]
 }

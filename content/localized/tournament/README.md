@@ -10,10 +10,10 @@ After changing them, regenerate the deltas with
 See [localization tools](../../../tools/localize/README.md) for input overrides.
 Historical prompt helpers are authoring aids, not release build steps.
 
-## The twenty new cups
+## The twenty-one new cups
 
 `new-cups/<language>/<CUP>.png` are the banners of the cups after the original's (Rookie Cup to Gaia
-Cup): whole pictures, ours, 256x128 with 256 colours, colour 0 the transparent background.
+Cup, then the Aberration Cup, whose banner is still a placeholder copy of another cup's): whole pictures, ours, 256x128 with 256 colours, colour 0 the transparent background.
 `tools/cup_banners.py` packs them into `STDDAT/GRADE/NEWCUPS.BIN`. `new-cups/prompts.py` keeps the prompts they
 were generated from: the English one first, with three of the translated original banners as style references,
 and each language from the English one. A name that reads like the English one (Data, Vaccine) came out right

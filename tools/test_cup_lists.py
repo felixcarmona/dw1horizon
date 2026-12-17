@@ -32,7 +32,7 @@ COPIES = [ZONES / f'{z}/script' for z in ('beetle-land/s102-106', 'libraries/s20
 LEVELS = {'fresh': 1, 'in-training': 2, 'rookie': 3, 'champion': 4, 'ultimate': 5, 'mega': 6}
 CUPS = ('D C B A S R Version1 Version2 Version3 Version4 Version0 Fire Grapple ThunderWind Cool Nature Metalic Filth '
         'Dino Wing Animal Human Beetle Rookie Champion Ultimate Mega Vaccine Data Virus NatureSpirits DeepSavers '
-        'NightmareSoldiers WindGuardians MetalEmpire VirusBusters DragonsRoar JungleTroopers Dark Holy Aqua Blade Gaia').split()
+        'NightmareSoldiers WindGuardians MetalEmpire VirusBusters DragonsRoar JungleTroopers Dark Holy Aqua Blade Gaia Aberration').split()
 RULE_MARK = 253
 SPECIALTY_UPPER = {'Fire': 'fire', 'Grapple': 'battle', 'ThunderWind': 'air', 'Cool': 'ice', 'Nature': 'nature', 'Metalic': 'mech',
                    'Dark': 'dark', 'Holy': 'light', 'Aqua': 'water', 'Blade': 'weapon', 'Gaia': 'earth'}
@@ -83,7 +83,8 @@ class CupLists(unittest.TestCase):
             return t in ids or {0: False, 1: (tag >> 15 & 7) == value, 2: (tag >> 10 & 3) == value,
                                 3: (tag >> 19 & 15) == value, 4: bool(tag >> value & 1),
                             6: bool(value >> (tag >> 15 & 7) & 1),
-                            7: (tag >> 19 & 15) == value and (tag >> 15 & 7) >= 5}[kind]
+                            7: (tag >> 19 & 15) == value and (tag >> 15 & 7) >= 5,
+                            8: bool(tag >> value & 1)}[kind]
         if t < S.NUM_ORIGINAL and not S.is_record_original(s):
             return t in lst
         level = min(self.level(t), 5)
@@ -110,6 +111,13 @@ class CupLists(unittest.TestCase):
         none = [self.species[t]['name'] for t in sorted(raisable)
                 if not any(self.holds(eligible, t) for _, eligible in self.lists)]
         self.assertEqual(none, [])
+
+    def test_aberration_cup_takes_exactly_its_listed_partners(self):
+        import json
+        listed = set(json.load(open(ROOT / 'content/tables/cup-types.json'))['aberration'])
+        self.assertEqual(set(self.entrants('Aberration')), {t for t in listed if self.level(t) >= 3})
+        self.assertEqual(self.lists[CUPS.index('Aberration')][1], [RULE_MARK, 8, 23])
+        self.assertTrue(all('partner' in self.species[t] for t in listed))
 
     def test_machinedramon_enters_the_metalic_cup(self):
         machinedramon = next(t for t, s in self.species.items() if s['name'] == 'Machinedramon')

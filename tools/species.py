@@ -838,14 +838,31 @@ def _content_files(content):
                   key=lambda p: (int(re.match(r'\d+', os.path.basename(p)).group()) if re.match(r'\d+', os.path.basename(p)) else 1 << 30, p))
 
 
+_CUP_TYPES = None
+
+
+def cup_type_bit(t):
+    """The cup-type bits of species t (content/tables/cup-types.json: a list of ids a type cup takes, in the table's order,
+    bit 23 for the first), already shifted into the cup tag."""
+    global _CUP_TYPES
+    if _CUP_TYPES is None:
+        with open(os.path.join(ROOT, 'content/tables/cup-types.json')) as f:
+            doc = json.load(f)
+        _CUP_TYPES = [(23 + i, set(ids)) for i, (name, ids) in enumerate(
+            (k, v) for k, v in doc.items() if not k.startswith('_'))]
+    return sum(1 << bit for bit, ids in _CUP_TYPES if t in ids)
+
+
 def cup_tag(s, listed=False):
     """The cup tag of a species (CUP_TAG_* of include/dw/cup_rules.h): bits 0-9 its Fields, 10-11 the attribute,
     15-17 the level, 18 set for a species of the archive's partner list (`listed`) that is a Rookie or higher: the ones
-    the arena draws as rivals without being recruited; 19-22 the first specialty + 1 (0: none)."""
+    the arena draws as rivals without being recruited; 19-22 the first specialty + 1 (0: none); 23 and up the type cups'
+    lists (content/tables/cup-types.json, one bit per cup: 23 the Aberration Cup)."""
     first = s['specialties'][0]
     level = LEVELS.index(s['level'])
     return (sum(1 << FIELDS.index(f) for f in s.get('fields', [])) | ATTRIBUTES.index(s['attribute']) << 10
-            | level << 15 | (listed and level >= 3) << 18 | (ELEMENTS.index(first) + 1 if first else 0) << 19)
+            | level << 15 | (listed and level >= 3) << 18 | (ELEMENTS.index(first) + 1 if first else 0) << 19
+            | cup_type_bit(s['id']))
 
 
 def validate(s):

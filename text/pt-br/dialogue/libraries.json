@@ -2838,6 +2838,17 @@
    "Entrada: Perfeito/Mega Digimon de Terra"
   ]
  ],
+ "s209.sec10.u42": [
+  [
+   "- Copa Aberração -",
+   "Digimon estranhos e",
+   "antinaturais competem.",
+   "Combates com limite de tempo.",
+   "",
+   "Individual, 3 rodadas, 8 vagas",
+   "Entrada: lista fixa"
+  ]
+ ],
  "s210.sec51.u0": "Eu estava esperando por você, {color 6}{player}{color 1}. Finalmente, chegou o dia.",
  "s210.sec51.u1": "O que há de errado?",
  "s210.sec51.u2": [
@@ -3642,6 +3653,17 @@
    "",
    "Individual, 3 rodadas, 8 vagas",
    "Entrada: Perfeito/Mega Digimon de Terra"
+  ]
+ ],
+ "s213.sec10.u42": [
+  [
+   "- Copa Aberração -",
+   "Digimon estranhos e",
+   "antinaturais competem.",
+   "Combates com limite de tempo.",
+   "",
+   "Individual, 3 rodadas, 8 vagas",
+   "Entrada: lista fixa"
   ]
  ],
  "s213.sec54.u0": "Ei, você não entrou no torneio.",
@@ -5725,6 +5747,12 @@
   [
    "Prêmio do campeão: 5000 Bits!",
    "Recebeu 1 x {color 6}Chip MP{color 1}!"
+  ]
+ ],
+ "s220.sec51.u32": [
+  [
+   "Prêmio do campeão: 5000 Bits!",
+   "Recebeu 1 x {color 6}Anel elétrico{color 1}!"
   ]
  ]
 }

@@ -3890,6 +3890,17 @@
    "Accesso: Evoluto/Mega Digimon Terra"
   ]
  ],
+ "s209.sec10.u42": [
+  [
+   "- Coppa Aberrazione -",
+   "I Digimon innaturali",
+   "misurano la loro forza.",
+   "Incontri a tempo limitato.",
+   "",
+   "Singoli, 3 turni, 8 iscritti",
+   "Accesso: elenco fisso"
+  ]
+ ],
  "s210.sec51.u0": [
   [
    "Ti aspettavo, {color 6}{player}{color 1}.",
@@ -5000,6 +5011,17 @@
    "",
    "Singoli, 3 turni, 8 iscritti",
    "Accesso: Evoluto/Mega Digimon Terra"
+  ]
+ ],
+ "s213.sec10.u42": [
+  [
+   "- Coppa Aberrazione -",
+   "I Digimon innaturali",
+   "misurano la loro forza.",
+   "Incontri a tempo limitato.",
+   "",
+   "Singoli, 3 turni, 8 iscritti",
+   "Accesso: elenco fisso"
   ]
  ],
  "s213.sec54.u0": [
@@ -7713,6 +7735,12 @@
   [
    "Premio vittoria: 5000 Bits!",
    "Ottenuto: {color 6}Chip MP{color 1}!"
+  ]
+ ],
+ "s220.sec51.u32": [
+  [
+   "Premio vittoria: 5000 Bits!",
+   "Ottenuto: {color 6}Anello elettrico{color 1}!"
   ]
  ]
 }

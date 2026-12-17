@@ -195,6 +195,7 @@ def talk():    # section 10
         goto l81;
         goto l83;
         goto l85;
+        goto l87;
         l1:
         goto l2;
         goto L77;
@@ -537,6 +538,14 @@ def talk():    # section 10
         goto L90;
         goto L157;
         goto L90;
+        l86:
+        show_textbox(text("s102.sec10.u42"));
+        l87:
+        goto l86;
+        goto L77;
+        goto L90;
+        goto L160;
+        goto L90;
     """)
 
 @slot6.on_talk
@@ -701,6 +710,8 @@ def talk():    # section 11
         data(253, 6, 64, 254);
         shared L159:
         data(253, 6, 96, 254);
+        shared L160:
+        data(253, 8, 23, 254, 254);
         end_section();
         end_script();
     """)
