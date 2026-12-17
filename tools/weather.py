@@ -36,7 +36,7 @@ GROUPS = (
     ('native-forest', 'temperate'), ('drowned-shore', 'shore'), ('tropical-jungle', 'jungle'), ('beetle-land', 'beetle'),
     ('geko-swamp', 'swamp'), ('misty-forest', 'misty'), ('ancient-speedy', 'desert'), ('mt-panorama', 'mountain'),
     ('great-canyon', 'desert'), ('gear-savannah', 'savanna'), ('freezeland', 'cold'), ('overdell-cemetery', 'wasteland'),
-    ('overdell', 'wasteland'), ('drill-tunnel', 'volcanic'),
+    ('overdell', 'wasteland'), ('tunnels', 'volcanic'),
 )
 GROUP_NAMES = tuple(g[0] for g in GROUPS)
 
@@ -55,7 +55,7 @@ for _group, _areas in (
     ('freezeland', (34, 40)),
     ('overdell-cemetery', (19,)),
     ('overdell', (18, 20)),                              # Overdell, Great Canyon Entrance
-    ('drill-tunnel', (12, 13, 14, 15, 17)),              # the Drill Tunnel (3 floors, Residential Area), the Lava Cave
+    ('tunnels', (12, 13, 14, 15, 17)),              # the Drill Tunnel (3 floors, Residential Area), the Lava Cave
 ):
     for _a in _areas: AREA_GROUP[_a] = GROUP_NAMES.index(_group) + 1
 def daytime(hour):

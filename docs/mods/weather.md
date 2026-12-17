@@ -51,7 +51,7 @@ The 14 groups (`python3 tools/weather.py groups`; the screen ids are those of [w
 | Freezeland | cold | 88-96, 132-135 | Freezeland |
 | Overdell Cemetery | wasteland | 35 | Overdell Cemetery (alone) |
 | Overdell | wasteland | 34, 36, 306, 330-335, 367 | Overdell, Great Canyon Entrance, The Bone Field, Overdell Pass |
-| Drill Tunnel and Lava Cave | volcanic | 24-27, 29-33, 122-126 | the Drill Tunnel (all its floors, the Residential Area and the open screen TUNN09), the Lava Cave |
+| Tunnels | volcanic | 24-27, 29-33, 122-126 | the Drill Tunnel (all its floors, the Residential Area and the open screen TUNN09), the Lava Cave |
 
 Interiors and screens without a group (the Underground Pond 28, Ogre Fortress, shops, houses, Factorial Town, the Sewer and so on) have no weather.
 
@@ -71,7 +71,7 @@ follows the game's own time of day (`content/tables/daytime.json`): outdoors it 
 when dusk starts at 16:00, never comes at night and, when drawn for the 4-8 h block, starts at dawn (6:00). Desert
 (Great Canyon, Fortress Entrance, Ancient Speedy Region), savanna (Gear Savanna) and the volcanic climate draw it. Volcanic is a ninth climate
 for the Drill Tunnel and the Lava Cave. Their screens have no day and night cycle (but one), yet they have the volcanic climate: of its draw (heat wave, storm, rain, mist) an indoor screen
-keeps only the heat wave, drawn for the group of the Drill Tunnel and the Lava Cave (one draw for all of them, so the heat comes into the caves while it lies over
+keeps only the heat wave, drawn for the group Tunnels, the Drill Tunnel and the Lava Cave (one draw for all of them, so the heat comes into the caves while it lies over
 the open screen TUNN09) but day and night: the daytime rule applies outdoors only, so a cave's heat wave is not cleared at dusk and is there from the start of its block at night too, and is clear for the rest. The areas are the original's zones 12 to 15 (Drill Tunnel,
 2nd and 3rd floor and Residential Area: screens 24-27, 29, 126) and 17 (Lava Cave: 30, 31, 33, 122-125); the one Drill Tunnel screen with a day and night cycle, TUNN09 (screen 32, area 12), is treated as the caves are (only the heat wave, day and night; before, it had every weather of the climate and the heat wave by day only); the Underground
 Pond (28) stays without weather. Rain, storm and mist never fall inside a cave. A field battle in a cave under the heat wave
@@ -89,7 +89,7 @@ python3 tools/weather.py groups                    # the groups, their climate a
 python3 tools/weather.py forecast tropical-jungle --day 3 --days 5
 python3 tools/weather.py find blizzard freezeland  # the next date with it: set the clock there to test
 python3 tools/weather.py find heat gear-savannah   # (the hour it prints is a daytime one)
-python3 tools/weather.py find heat drill-tunnel --cave   # the same draw for the caves: any hour of the block, night included
+python3 tools/weather.py find heat tunnels --cave   # the same draw for the caves: any hour of the block, night included
 python3 tools/weather.py check                     # its tables against the patch's
 ```
 

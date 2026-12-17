@@ -45,7 +45,7 @@ class WeatherTest(unittest.TestCase):
             self.assertTrue(any(W.weather(k, y, d, h) == W.WEATHERS.index('blizzard') for y in range(3) for d in range(30) for h in range(0, 24, 4)), g)
 
     def test_heat_wave_rules(self):
-        k = W.group_id('drill-tunnel')
+        k = W.group_id('tunnels')
         for d in range(60):
             for h in range(24):
                 w = W.weather(k, 0, d, h, True)
