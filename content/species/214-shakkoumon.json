@@ -7,6 +7,7 @@
   "attribute": "data",
   "specialties": ["mech", "air", "nature"],
   "fields": ["deep-savers", "metal-empire", "virus-busters", "unknown"],
+  "types": ["aberration"],
   "techniques": ["Power Crane", "Metal Sprinter", "Full Potential", "Static Elect", "Electric Cloud",
                  "Megalo Spark", null, null, "Pulse Laser", "DG Dimension", "All Range Beam",
                  "Delete Program", "Reverse Prog", "Bit Bomb"],

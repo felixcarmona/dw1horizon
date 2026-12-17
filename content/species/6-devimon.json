@@ -6,6 +6,7 @@
   "attribute": "virus",
   "specialties": ["dark", "battle", "air"],
   "fields": ["nightmare-soldiers", "dark-area"],
+  "types": ["wing", "human"],
   "techniques": ["Sonic Jab", "Dynamite Kick (44)", "Megaton Punch", "Counter", "War Cry", "Muscle Charge",
                  "Megalo Spark", "Electric Cloud", "Spinning Shot", "Thunder Justice",
                  "Giga Freeze", "Ice Statue", "Death Claw", "Shadow Claw", "Dark Bolt",

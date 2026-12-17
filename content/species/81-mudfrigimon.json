@@ -5,6 +5,7 @@
   "attribute": "vaccine",
   "specialties": ["earth", "battle", null],
   "fields": ["nature-spirits"],
+  "types": ["aberration"],
   "techniques": ["Sonic Jab", "Muscle Charge", "Tear Drop", "Water Blit", "Aqua Magic", "Rock Throw", "Sand Blast",
                  "Stone Skin", "Boulder Crash", "Fissure"],
   "drop": {"item": "med.recovery", "percent": 10},

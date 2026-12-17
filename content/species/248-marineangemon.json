@@ -7,6 +7,7 @@
   "attribute": "vaccine",
   "specialties": ["light", "ice", "battle"],
   "fields": ["deep-savers", "virus-busters"],
+  "types": ["wing"],
   "techniques": ["Tear Drop", "Aqua Magic", "Aurora Freeze", "Ice Statue", "Giga Freeze", "Water Blit",
                  "Judgment Ray", "Heaven's Ring", "Dynamite Kick (44)", "Buster Dive",
                  "Megaton Punch", "Counter", "Flash Burst", "Sonic Jab", "Lovely Attack",

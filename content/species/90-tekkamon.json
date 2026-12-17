@@ -7,6 +7,7 @@
   "attribute": "virus",
   "specialties": ["weapon", "mech", "battle"],
   "fields": ["metal-empire"],
+  "types": ["aberration"],
   "techniques": ["Megaton Punch", "Buster Dive", "Reverse Prog", "Full Potential", "DG Dimension", "All Range Beam",
                  "Delete Program", "Pulse Laser", "Final Edge", "Whirling Edge", "Counter",
                  "Dynamite Kick (44)", "Cross Cutter", "Spiral Sword", "War Stance", "Giant Cleave"],

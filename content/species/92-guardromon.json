@@ -7,6 +7,7 @@
   "attribute": "vaccine",
   "specialties": ["mech", "battle", "fire"],
   "fields": ["metal-empire"],
+  "types": ["aberration"],
   "techniques": ["Prominence Beam", "Megaton Punch", "Power Crane", "All Range Beam", "Full Potential",
                  "Metal Sprinter", "Reverse Prog", "Muscle Charge", "War Cry", "Spit Fire",
                  "Genoside Attack"],

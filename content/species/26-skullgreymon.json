@@ -6,6 +6,7 @@
   "attribute": "virus",
   "specialties": ["dark", "battle", "ice"],
   "fields": ["nightmare-soldiers", "dragons-roar"],
+  "types": ["dino"],
   "techniques": ["Sonic Jab", "Dynamite Kick (48)", "Megaton Punch", "Counter", "Buster Dive", "Venom Mist",
                  "War Cry", "Muscle Charge", "Giga Freeze", "Ice Statue", "Winter Blast",
                  "Pulse Laser", "Death Grip", "Dark Shot", "Nightmare", "Black Gate"],

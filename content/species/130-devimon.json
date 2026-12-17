@@ -5,6 +5,7 @@
   "attribute": "virus",
   "specialties": ["dark", "battle", "air"],
   "fields": ["nightmare-soldiers", "dark-area"],
+  "types": ["wing", "human"],
   "techniques": ["Megaton Punch", "War Cry", "Muscle Charge", "Megalo Spark", "Thunder Justice", "Giga Freeze",
                  "Ice Statue", "Death Claw", "Shadow Claw", "Dark Bolt", "Evil Whisper",
                  "Nightmare", "Death Grip"],

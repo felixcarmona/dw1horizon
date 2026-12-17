@@ -7,6 +7,7 @@
   "attribute": "vaccine",
   "specialties": ["ice", null, "battle"],
   "fields": ["nature-spirits", "deep-savers"],
+  "types": ["dino"],
   "techniques": ["Ice Needle", "Ice Statue", "Winter Blast", "Sonic Jab", "Muscle Charge", "Aqua Magic", "War Cry",
                  "Super Slap"],
   "drop": {"item": "Medium MP", "percent": 10},

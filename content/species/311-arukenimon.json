@@ -7,6 +7,7 @@
   "attribute": "virus",
   "specialties": ["nature", "battle", "dark"],
   "fields": ["nature-spirits", "nightmare-soldiers", "jungle-troopers", "unknown"],
+  "types": ["human"],
   "techniques": ["Poison Claw", "Danger Sting", "Green Trap", "Bug", "Charm Perfume", "Poison Powder", "Death Grip",
                  "Mass Morph", "Buster Dive", "Megaton Punch", "Counter", "Dynamite Kick (44)",
                  "Tremar", "Bit Bomb", "Nightmare", "Venom Mist"],

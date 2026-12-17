@@ -5,6 +5,7 @@
   "attribute": "virus",
   "specialties": ["fire", "air", "dark"],
   "fields": ["nightmare-soldiers", "unknown"],
+  "types": ["dino"],
   "techniques": ["Magma Bomb", "Heat Laser", "Red Inferno", "Giga Freeze", "Ice Needle", "Winter Blast",
                  "Shadow Claw", "Dark Bolt", "Evil Whisper"],
   "drop": {"item": "Medium MP", "percent": 10},

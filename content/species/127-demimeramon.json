@@ -5,6 +5,7 @@
   "attribute": "data",
   "specialties": [null, null, null],
   "fields": ["nightmare-soldiers"],
+  "types": ["aberration"],
   "techniques": null,
   "drop": {"item": "sm.recovery", "percent": 10},
   "model": {"name": "PUTI", "bones": 3, "radius": 100, "height": 230},

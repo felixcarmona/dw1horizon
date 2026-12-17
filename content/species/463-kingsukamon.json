@@ -4,6 +4,7 @@
   "level": "champion",
   "attribute": "virus",
   "specialties": ["filth", null, null],
+  "types": ["aberration"],
   "techniques": [],
   "drop": {"item": "sm.recovery", "percent": 10},
   "effects_like": 120,

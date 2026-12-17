@@ -5,6 +5,7 @@
   "vanilla": true,
   "attribute": "data",
   "specialties": ["nature", null, null],
+  "types": ["aberration"],
   "techniques": ["Bubble (116)"],
   "drop": {"item": "sm.recovery", "percent": 10},
   "model": {"name": "YURA", "bones": 9, "radius": 90, "height": 230},

@@ -6,6 +6,7 @@
   "attribute": "data",
   "specialties": ["earth", "fire", "battle"],
   "fields": ["nature-spirits"],
+  "types": ["dino"],
   "techniques": ["Spit Fire", "Prominence Beam", "Heat Laser", "Red Inferno", "Meltdown", "Megaton Punch",
                  "Counter", "Tremar", "Green Trap", "Insect Plague", "Mass Morph",
                  "Volcanic Strike", "Rock Throw", "Sand Blast", "Stone Skin", "Boulder Crash"],

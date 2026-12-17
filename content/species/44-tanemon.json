@@ -5,6 +5,7 @@
   "vanilla": true,
   "attribute": "data",
   "specialties": ["nature", "ice", null],
+  "types": ["aberration"],
   "techniques": ["Bubble (120)"],
   "drop": {"item": "sm.recovery", "percent": 10},
   "model": {"name": "TANE", "bones": 10, "radius": 100, "height": 230},

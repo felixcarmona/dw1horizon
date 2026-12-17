@@ -7,6 +7,7 @@
   "attribute": "virus",
   "specialties": ["nature", "battle", "weapon"],
   "fields": ["nature-spirits", "nightmare-soldiers", "wind-guardians", "jungle-troopers"],
+  "types": ["wing"],
   "techniques": ["Danger Sting", "Poison Claw", "Mass Morph", "Insect Plague", "Poison Powder", "Charm Perfume",
                  "Sonic Jab", "Dynamite Kick (44)", "Muscle Charge", "War Cry", "Death Claw", "Bug",
                  "Megaton Punch", "Quick Slash", "Blade Throw", "Armor Break"],

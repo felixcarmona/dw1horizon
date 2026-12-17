@@ -7,6 +7,7 @@
   "attribute": "data",
   "specialties": ["nature", "battle", null],
   "fields": ["nature-spirits", "wind-guardians"],
+  "types": ["dino"],
   "techniques": ["Green Trap", "Poison Powder", "Bug", "Charm Perfume", "Danger Sting", "Poison Claw",
                  "Insect Plague", "Mass Morph", "Dynamite Kick (44)", "Buster Dive",
                  "Megaton Punch", "Counter", "Tremar", "Fist of the Beast King"],

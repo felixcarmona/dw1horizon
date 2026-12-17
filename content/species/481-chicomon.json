@@ -7,6 +7,7 @@
   "attribute": "data",
   "specialties": ["battle", null, null],
   "fields": ["virus-busters"],
+  "types": ["aberration"],
   "techniques": ["Bubble (113)"],
   "drop": {"item": "sm.recovery", "percent": 0},
   "effects_like": 1,
