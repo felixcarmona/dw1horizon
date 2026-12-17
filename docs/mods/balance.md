@@ -265,8 +265,8 @@ not exceed the input's sale value; card-pack and machine expected returns must s
 
 There is a precise exception for reviewed Mojyamon rows limited to **one item per in-game day**, persisted in the
 save. Those rows may exceed the input's sale value. The five approved daily gain pairs and the separately approved
-**once-per-save** Dolph Fin pair are pinned by row, input, output and limit in `tools/economy_audit.py`'s
-`MOJYAMON_GAIN_EXCEPTIONS`. An unreviewed gain, including a changed profitable pair or missing required cap, fails the audit. Dolph Fin must not be
+**once-per-save** North Star pair are pinned by row, input, output and limit in `tools/economy_audit.py`'s
+`MOJYAMON_GAIN_EXCEPTIONS`. An unreviewed gain, including a changed profitable pair or missing required cap, fails the audit. The once-per-save exchange must not be
 classified as daily. Capped edges are excluded from unlimited trade-chain/vending valuations; their finite gains
 are reported separately. The existing daily card shop is likewise bounded by six cards, one copy each.
 
@@ -298,12 +298,12 @@ return to it if another group completed the final row. Previously recruited save
 | 2 | Supercarrot | Large MP | 1/day | 250 | 1000 | +750 |
 | 2 | Hawk Radish | Large Recovery | 1/day | 250 | 500 | +250 |
 | 2 | Blue Apple | Double Floppy | 1/day | 500 | 750 | +250 |
-| 3 | Digimushroom | Auto Pilot | 1/day | 50 | 150 | +100 |
+| 3 | Digimushroom | Hair grower | 1/day | 50 | 2500 | +2450 |
 | 3 | Giant Meat | DigiTrout | 1/day | 250 | 150 | -100 |
-| 3 | Small Recovery | Dolph Fin | **1/save** | 50 | 2500 | +2450, once only |
+| 3 | Small Recovery | North Star | **1/save** | 50 | 2500 | +2450, once only |
 
-The six positive daily sale-value exceptions total **3800 bits/day** above selling those inputs directly. Taking
-all eight daily rows, including the two that lose sale value, adds **2200 bits/day** over selling all eight inputs.
+The six positive daily sale-value exceptions total **6150 bits/day** above selling those inputs directly. Taking
+all eight daily rows, including the two that lose sale value, adds **4550 bits/day** over selling all eight inputs.
 Mammothmon already sells Ice Mushrooms, so the first reward is now Deluxe Mushroom. It grants +150 HP,
 +150 MP and +15 to each of the four other stats: about 360 points spread, versus about 900 from a training day.
 Happy Mushrooms are scarce: one per day from Dragon Eye Lake vending for 1500 bits, plus rare ground rolls.
@@ -323,7 +323,7 @@ completed the old ninth row keep it spent rather than resetting recruitment prog
 ### Daily gain ceilings
 
 A ceiling means **additional gain**, not the gross sale value of the rewards. With inputs already owned, the
-baseline is selling them directly. Doing all eight rows adds **2200 bits/day**; choosing only the six positive
+baseline is selling them directly. Doing all eight rows adds **4550 bits/day**; choosing only the six positive
 rows adds at most **3800 bits/day**, or **2300 after a 1500-bit Birdramon trip**. Doing all eight after that trip
 gains 700 relative to selling the inputs. A free pickup or fish still has its sale value as an opportunity cost.
 The audit prints both all-row and positive-row totals. After group 3 recruits, the remaining six rows still add
@@ -362,7 +362,7 @@ are excluded. The outputs' gross 8050 is a receipt total, never the incremental 
 owned inputs sell for 5850 before any exchange. Free inputs can come from pickups, fishing, farm stock and drops;
 Supercarrot/Hawk Radish drop from RedVegiemon/Weedmon at 10% each.
 
-Group 2 adds 1250 over selling its three inputs; buying all three nets 250/450. Dolph Fin adds **2450 once per
+Group 2 adds 1250 over selling its three inputs; buying all three nets 250/450. North Star adds **2450 once per
 save** over selling Small Recovery, or **2400/2410 once-only purchase net** at a 100/90 input price. It never enters
 recurring daily gains.
 

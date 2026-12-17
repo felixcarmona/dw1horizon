@@ -24,9 +24,9 @@ class MojyamonEconomy(unittest.TestCase):
     def test_reviewed_caps_and_separate_ceilings(self):
         result = self.audit()
         self.assertEqual([], result['fails'])
-        self.assertEqual((8050, 2500), (result['daily_gross'], result['once_gross']))
+        self.assertEqual((10400, 2500), (result['daily_gross'], result['once_gross']))
         self.assertEqual(['daily'] * 8 + ['save'], [r['limit'] for r in result['rows']])
-        self.assertEqual((2200, 3800, 2450), (result['daily_gain'], result['daily_gain_ceiling'], result['once_gain']))
+        self.assertEqual((4550, 6150, 2450), (result['daily_gain'], result['daily_gain_ceiling'], result['once_gain']))
         self.assertEqual(50, result['worth'][44])
         self.assertEqual(50, result['worth'][0])
 
@@ -34,7 +34,7 @@ class MojyamonEconomy(unittest.TestCase):
         for row in E.MOJYAMON_GAIN_EXCEPTIONS:
             caps = dict(E.MOJYAMON_CAPS); caps.pop(row)
             self.assertTrue(self.audit(caps=caps)['fails'], row)
-        caps = dict(E.MOJYAMON_CAPS); caps[8] = (0, 124, 'daily')
+        caps = dict(E.MOJYAMON_CAPS); caps[8] = (0, 92, 'daily')
         self.assertTrue(self.audit(caps=caps)['fails'])
 
     def test_unreviewed_trade_and_uncapped_loop_are_rejected(self):
@@ -50,7 +50,7 @@ class MojyamonEconomy(unittest.TestCase):
         self.assertEqual([], check_vending(result['worth'], names, log=lambda _: None)[0])
         caps = dict(E.MOJYAMON_CAPS); caps.pop(6)
         unsafe = self.audit(caps=caps)
-        self.assertEqual(150, unsafe['worth'][44])
+        self.assertEqual(2500, unsafe['worth'][44])
         self.assertTrue(check_vending(unsafe['worth'], names, log=lambda _: None)[0])
 
     def test_cheapest_offers_and_travel_cost(self):
@@ -64,11 +64,11 @@ class MojyamonEconomy(unittest.TestCase):
         self.assertEqual((300, 300), prices[39])
         sell = lambda i: self.items[i]['value'] // 2
         rows = self.audit()['rows']
-        for baby, cost, net, after_travel in ((False, 3951, 4099, 2599), (True, 3841, 4209, 2709)):
+        for baby, cost, net, after_travel in ((False, 3951, 6449, 4949), (True, 3841, 6559, 5059)):
             result = E.purchase_ceiling(rows, prices, sell, baby)
             self.assertEqual((cost, net, [67]), (result['cost'], result['net'], result['unsold']))
             self.assertEqual(after_travel, result['net'] - 1500)
-            self.assertEqual((1709, 2009, 4509) if baby else (1599, 1999, 4499),
+            self.assertEqual((4059, 4359, 6859) if baby else (3949, 4349, 6849),
                              (result['buyable_net'], result['buyable_ceiling'], result['mixed_ceiling']))
 
 
