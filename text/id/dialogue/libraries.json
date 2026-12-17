@@ -3965,23 +3965,17 @@
  "s220.sec51.u4": [
   [
    "",
-   "Uang hadiah juara: 5000 Bit!",
-   "",
    "Menang {color 6}Chip HP{color 1}!"
   ]
  ],
  "s220.sec51.u5": [
   [
    "",
-   "Uang hadiah juara: 5000 Bit!",
-   "",
    "Menang {color 6}Chip Otak{color 1}!"
   ]
  ],
  "s220.sec51.u6": [
   [
-   "",
-   "Uang hadiah juara: 5000 Bit!",
    "",
    "Menang {color 6}Chip Serangan{color 1}!"
   ]
@@ -4681,23 +4675,17 @@
  "s220.sec51.u29": [
   [
    "",
-   "Uang hadiah juara: 5000 Bit!",
-   "",
    "Menang {color 6}Chip Pertahanan{color 1}!"
   ]
  ],
  "s220.sec51.u30": [
   [
    "",
-   "Uang hadiah juara: 5000 Bit!",
-   "",
    "Menang {color 6}Chip Cepat{color 1}!"
   ]
  ],
  "s220.sec51.u31": [
   [
-   "",
-   "Uang hadiah juara: 5000 Bit!",
    "",
    "Menang {color 6}Chip MP{color 1}!"
   ]
@@ -4708,6 +4696,30 @@
    "Uang hadiah juara: 5000 Bit!",
    "",
    "Menang {color 6}Cincin Listrik{color 1}!"
+  ]
+ ],
+ "s220.sec51.u33": [
+  [
+   "",
+   "Uang hadiah juara: 3000 Bit!"
+  ]
+ ],
+ "s220.sec51.u34": [
+  [
+   "",
+   "Uang hadiah juara: 3500 Bit!"
+  ]
+ ],
+ "s220.sec51.u35": [
+  [
+   "",
+   "Uang hadiah juara: 4000 Bit!"
+  ]
+ ],
+ "s220.sec51.u36": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!"
   ]
  ]
 }

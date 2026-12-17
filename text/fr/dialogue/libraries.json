@@ -7068,19 +7068,16 @@
  ],
  "s220.sec51.u4": [
   [
-   "Prix du vainqueur : 5000 Bits !",
    "Objet gagné : {color 6}Puce HP{color 1} !"
   ]
  ],
  "s220.sec51.u5": [
   [
-   "Prix du vainqueur : 5000 Bits !",
    "Objet gagné : {color 6}Puce Esprit{color 1} !"
   ]
  ],
  "s220.sec51.u6": [
   [
-   "Prix du vainqueur : 5000 Bits !",
    "Objet gagné : {color 6}Puce Attaque{color 1} !"
   ]
  ],
@@ -7781,19 +7778,16 @@
  ],
  "s220.sec51.u29": [
   [
-   "Prix du vainqueur : 5000 Bits !",
    "Objet gagné : {color 6}Puce Défense{color 1} !"
   ]
  ],
  "s220.sec51.u30": [
   [
-   "Prix du vainqueur : 5000 Bits !",
    "Objet gagné : {color 6}Puce Vitesse{color 1} !"
   ]
  ],
  "s220.sec51.u31": [
   [
-   "Prix du vainqueur : 5000 Bits !",
    "Objet gagné : {color 6}Puce MP{color 1} !"
   ]
  ],
@@ -7801,6 +7795,26 @@
   [
    "Prix du vainqueur : 5000 Bits !",
    "Objet gagné : {color 6}Bague électrique{color 1} !"
+  ]
+ ],
+ "s220.sec51.u33": [
+  [
+   "Prix du vainqueur : 3000 Bits !"
+  ]
+ ],
+ "s220.sec51.u34": [
+  [
+   "Prix du vainqueur : 3500 Bits !"
+  ]
+ ],
+ "s220.sec51.u35": [
+  [
+   "Prix du vainqueur : 4000 Bits !"
+  ]
+ ],
+ "s220.sec51.u36": [
+  [
+   "Prix du vainqueur : 5000 Bits !"
   ]
  ]
 }

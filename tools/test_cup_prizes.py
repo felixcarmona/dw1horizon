@@ -43,6 +43,7 @@ def script_prizes():
     ids = dict((n, int(v)) for n, v in re.findall(r'^    (\w+) = (\d+)$', (ROOT / 'typings/dw/__init__.pyi').read_text()
                                                   .split('class Item(')[1].split('\nclass ')[0], re.M))
     prizes = {}
+    staged = []
     for script in (214, 220):
         text = (ROOT / f'story/base/zones/libraries/s{script}/script.py').read_text()
         win = text.split('if engine.result == 3:', 1)[1]
@@ -54,13 +55,20 @@ def script_prizes():
                 cup = int(m.group(1))
             bits = re.search(r'give\(bits=(\d+)\)', line)
             item = re.match(r'\s+give\(Item\.(\w+)(?:, (\d+))?\)', line)
-            if bits:
+            if bits and cup is None:
+                staged.append(int(bits.group(1)))   # the attribute cups' purse by the partner's stage, before the cups' branches
+            elif bits:
                 prizes.setdefault(cup, [int(bits.group(1)) // 1000, 1, []])
             if item and cup is not None:
-                row = prizes[cup]
+                row = prizes.setdefault(cup, [0, 1, []])
                 row[1] = int(item.group(2) or 1)
                 if ids[item.group(1)] not in row[2]:
                     row[2].append(ids[item.group(1)])
+    # 2026-12-17 (Panon): the attribute cups (27-29) pay 3000 / 3500 / 4000 / 5000 Bits by the partner's stage (Rookie ..
+    # Mega); the card shows the top amount
+    assert sorted(staged) == [3000, 3500, 4000, 5000], staged
+    for cup in (27, 28, 29):
+        prizes[cup][0] = max(staged) // 1000
     return {c: (b, n, i) for c, (b, n, i) in prizes.items()}
 
 

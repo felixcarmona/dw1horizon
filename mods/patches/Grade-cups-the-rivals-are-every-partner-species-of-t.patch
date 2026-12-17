@@ -1,4 +1,4 @@
-From 25c8549301f711fe6a8c6a4e57aff8c3e60b236e Mon Sep 17 00:00:00 2001
+From cbf3d420a25ae58c824648fe38e5bfcabc95c82f Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Thu, 17 Dec 2026 16:16:13 +0000
 Subject: [PATCH] Grade cups: the rivals are every partner species of the enemy
@@ -8,9 +8,9 @@ Subject: [PATCH] Grade cups: the rivals are every partner species of the enemy
 ---
  src/dget/dget.c              |  2 +-
  src/main/script_common.c     |  6 +++---
- src/std/std_setup.c          | 20 ++++++++++++++++++--
+ src/std/std_setup.c          | 24 ++++++++++++++++++++----
  text/main/script_common.yaml |  9 ---------
- 4 files changed, 22 insertions(+), 15 deletions(-)
+ 4 files changed, 24 insertions(+), 17 deletions(-)
 
 diff --git a/src/dget/dget.c b/src/dget/dget.c
 index 01da9775..daaf19c2 100644
@@ -43,7 +43,7 @@ index d42960b4..2d3819dc 100644
  	STR_TOURNAMENT_NAME_DATA_CUP,
  	STR_TOURNAMENT_NAME_VIRUS_CUP,
 diff --git a/src/std/std_setup.c b/src/std/std_setup.c
-index c524fc36..7d886c40 100644
+index c524fc36..403c29a7 100644
 --- a/src/std/std_setup.c
 +++ b/src/std/std_setup.c
 @@ -332,6 +332,12 @@ void STD_initializeOpponent(int16_t type, int16_t slot, uint8_t tier)
@@ -87,18 +87,31 @@ index c524fc36..7d886c40 100644
  		lo = 9;
  		hi = 0;
  		while ((i = *p++) < 0xfe) {
-@@ -672,7 +685,10 @@ static void STD_pickOpponents(uint16_t *arg)
+@@ -652,7 +665,7 @@ static void STD_pickOpponents(uint16_t *arg)
+ 		if (tags[0] != 0x49474944) {
+ 			ref = 0;
+ 		}
+-		/* pass 0: the mixed cups keep near the partner's level; pass 1: anyone, when that left fewer than seven */
++		/* pass 0: the mixed cups keep near the partner's level, the attribute cups at exactly its stage (their rivals take that stage's multiplier); pass 1: anyone, when that left fewer than seven */
+ 		for (pass = kind == CUP_RULE_ATTRIBUTE || kind == CUP_RULE_FIELD || kind == CUP_RULE_TAG_BIT ? 0 : 1; pass < 2; pass++) {
+ 			count = listed;
+ 			for (k = 0; k < (int32_t)(ref >> 24); k++) {
+@@ -672,10 +685,13 @@ static void STD_pickOpponents(uint16_t *arg)
  						if (!cupRuleHolds(kind, value, tag, level) || level < LEVEL_ROOKIE) {
  							continue;
  						}
 -						if (!(tag & CUP_TAG_RIVAL) && (kind == CUP_RULE_SPECIALTY_UPPER || kind == CUP_RULE_TAG_BIT || !(id < NUM_RECRUITABLE_DIGIMON && isDigimonRecruited(id)))) {
-+						if (kind == CUP_RULE_LEVELS && id < NUM_RECRUITABLE_DIGIMON && !isDigimonRecruited(id)) {
++						if ((kind == CUP_RULE_LEVELS || kind == CUP_RULE_ATTRIBUTE) && id < NUM_RECRUITABLE_DIGIMON && !isDigimonRecruited(id)) {
 +							continue; /* a species the player recruits is a Grade rival only once recruited */
 +						}
-+						if (!(tag & CUP_TAG_RIVAL) && !(kind == CUP_RULE_LEVELS && !STD_GRADE_RIVALS_PARTNERS_ONLY) && (kind == CUP_RULE_SPECIALTY_UPPER || kind == CUP_RULE_TAG_BIT || kind == CUP_RULE_LEVELS || !(id < NUM_RECRUITABLE_DIGIMON && isDigimonRecruited(id)))) {
++						if (!(tag & CUP_TAG_RIVAL) && !(kind == CUP_RULE_LEVELS && !STD_GRADE_RIVALS_PARTNERS_ONLY) && (kind == CUP_RULE_SPECIALTY_UPPER || kind == CUP_RULE_TAG_BIT || kind == CUP_RULE_LEVELS || kind == CUP_RULE_ATTRIBUTE || !(id < NUM_RECRUITABLE_DIGIMON && isDigimonRecruited(id)))) {
  							continue;
  						}
- 						if (pass == 0 && (level < own - 1 || level > own + 1)) {
+-						if (pass == 0 && (level < own - 1 || level > own + 1)) {
++						if (pass == 0 && (kind == CUP_RULE_ATTRIBUTE ? level != own : (level < own - 1 || level > own + 1))) {
+ 							continue;
+ 						}
+ 						for (n = 0; n < listed && pool[n] != id; n++) {
 diff --git a/text/main/script_common.yaml b/text/main/script_common.yaml
 index 3b0200fb..17356656 100644
 --- a/text/main/script_common.yaml

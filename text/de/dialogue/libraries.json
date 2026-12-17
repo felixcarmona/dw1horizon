@@ -7169,19 +7169,16 @@
  ],
  "s220.sec51.u4": [
   [
-   "Siegprämie: 5000 Bits!",
    "Gewonnen: {color 6}HP-Chip{color 1}!"
   ]
  ],
  "s220.sec51.u5": [
   [
-   "Siegprämie: 5000 Bits!",
    "Gewonnen: {color 6}Klugheits-Chip{color 1}!"
   ]
  ],
  "s220.sec51.u6": [
   [
-   "Siegprämie: 5000 Bits!",
    "Gewonnen: {color 6}Angriffs-Chip{color 1}!"
   ]
  ],
@@ -7859,19 +7856,16 @@
  ],
  "s220.sec51.u29": [
   [
-   "Siegprämie: 5000 Bits!",
    "Gewonnen: {color 6}Abwehr-Chip{color 1}!"
   ]
  ],
  "s220.sec51.u30": [
   [
-   "Siegprämie: 5000 Bits!",
    "Gewonnen: {color 6}Tempo-Chip{color 1}!"
   ]
  ],
  "s220.sec51.u31": [
   [
-   "Siegprämie: 5000 Bits!",
    "Gewonnen: {color 6}MP-Chip{color 1}!"
   ]
  ],
@@ -7879,6 +7873,26 @@
   [
    "Siegprämie: 5000 Bits!",
    "Gewonnen: {color 6}Elektro-Ring{color 1}!"
+  ]
+ ],
+ "s220.sec51.u33": [
+  [
+   "Siegprämie: 3000 Bits!"
+  ]
+ ],
+ "s220.sec51.u34": [
+  [
+   "Siegprämie: 3500 Bits!"
+  ]
+ ],
+ "s220.sec51.u35": [
+  [
+   "Siegprämie: 4000 Bits!"
+  ]
+ ],
+ "s220.sec51.u36": [
+  [
+   "Siegprämie: 5000 Bits!"
   ]
  ]
 }

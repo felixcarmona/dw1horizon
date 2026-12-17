@@ -4349,23 +4349,17 @@
  "s220.sec51.u4": [
   [
    "",
-   "Premio: ¡5000 Bits!",
-   "",
    "¡Has ganado {color 6}Chip HP{color 1}!"
   ]
  ],
  "s220.sec51.u5": [
   [
    "",
-   "Premio: ¡5000 Bits!",
-   "",
    "¡Has ganado {color 6}Chip Intelecto{color 1}!"
   ]
  ],
  "s220.sec51.u6": [
   [
-   "",
-   "Premio: ¡5000 Bits!",
    "",
    "¡Has ganado {color 6}Chip Ataque{color 1}!"
   ]
@@ -5135,23 +5129,17 @@
  "s220.sec51.u29": [
   [
    "",
-   "Premio: ¡5000 Bits!",
-   "",
    "¡Has ganado {color 6}Chip Defensa{color 1}!"
   ]
  ],
  "s220.sec51.u30": [
   [
    "",
-   "Premio: ¡5000 Bits!",
-   "",
    "¡Has ganado {color 6}Chip Velocidad{color 1}!"
   ]
  ],
  "s220.sec51.u31": [
   [
-   "",
-   "Premio: ¡5000 Bits!",
    "",
    "¡Has ganado {color 6}Chip MP{color 1}!"
   ]
@@ -5162,6 +5150,30 @@
    "Premio: ¡5000 Bits!",
    "",
    "¡Has ganado {color 6}Anillo eléctrico{color 1}!"
+  ]
+ ],
+ "s220.sec51.u33": [
+  [
+   "",
+   "Premio: ¡3000 Bits!"
+  ]
+ ],
+ "s220.sec51.u34": [
+  [
+   "",
+   "Premio: ¡3500 Bits!"
+  ]
+ ],
+ "s220.sec51.u35": [
+  [
+   "",
+   "Premio: ¡4000 Bits!"
+  ]
+ ],
+ "s220.sec51.u36": [
+  [
+   "",
+   "Premio: ¡5000 Bits!"
   ]
  ]
 }

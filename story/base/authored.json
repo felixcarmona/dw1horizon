@@ -653,8 +653,8 @@
     },
     "zones/libraries/s220/script.py": {
       "original_sha256": "24ef34c39d0609461b432993915753b31af7e1518d734fae26fdf8ea597a72e5",
-      "authored_sha256": "f8cc8bb61a5fbe978a0541e95fbc6aea508951f6137f55f6ac92732f6433fb30",
-      "reason": "the prizes of the thirteen cups after the original's (23 to 35); the prizes of the Dragon's Roar and Jungle Troopers cups (36, 37); the prizes of the Dark, Holy and Aqua cups (38 to 40); the prizes of the Blade and Gaia cups (41 and 42); the prize of the Aberration Cup (43); the Champion, Ultimate and Mega cups (24 to 26) have no prizes"
+      "authored_sha256": "607e5d322c586a918b412526a793943f8cd82e31e48a28e55152b4391a02830a",
+      "reason": "the prizes of the thirteen cups after the original's (23 to 35); the prizes of the Dragon's Roar and Jungle Troopers cups (36, 37); the prizes of the Dark, Holy and Aqua cups (38 to 40); the prizes of the Blade and Gaia cups (41 and 42); the prize of the Aberration Cup (43); the Champion, Ultimate and Mega cups (24 to 26) have no prizes; the purse of the attribute cups follows the partner's stage (3000, 3500, 4000, 5000 Bits)"
     },
     "names.dws": {
       "original_sha256": "283b9357628e26e5eae55091c1697dca7d2792083382de71bed295c0f003761f",

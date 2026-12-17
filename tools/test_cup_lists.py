@@ -179,6 +179,16 @@ class CupLists(unittest.TestCase):
         for cup, ids in VERSION_CUPS.items():
             self.assertEqual(sorted(self.entrants(cup)), [t for t in ids if 'partner' in self.species[t]], cup)
 
+    def test_an_attribute_cup_takes_every_partner_species_of_its_attribute(self):
+        # 2026-12-17 (Panon): entrants and rivals are every partner species, Rookie and up, of the attribute (rule kind 2, no
+        # rival list); the 29-30 recruitable originals among them are rivals only once recruited (STD_pickOpponents)
+        for cup, value in (('Vaccine', 2), ('Data', 1), ('Virus', 3)):
+            lists = self.lists[CUPS.index(cup)]
+            self.assertEqual(lists[1], [RULE_MARK, 2, value], cup)
+            for t, s in self.species.items():
+                if 'partner' in s and self.level(t) >= 3:
+                    self.assertEqual(t in self.entrants(cup), (S.cup_tag(s) >> 10 & 3) == value, (cup, s['name']))
+
     def test_a_level_cup_takes_only_that_level(self):
         for cup, level in (('Rookie', 3),):   # cup 23, shown as Grade E; the Champion, Ultimate and Mega cups no longer exist
             entrants = self.entrants(cup)

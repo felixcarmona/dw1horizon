@@ -6882,19 +6882,16 @@
  ],
  "s220.sec51.u4": [
   [
-   "Premi al campió: 5000 Bits!",
    "Has rebut 1 x {color 6}Xip HP{color 1}!"
   ]
  ],
  "s220.sec51.u5": [
   [
-   "Premi al campió: 5000 Bits!",
    "Has rebut 1 x {color 6}Xip Intel·lecte{color 1}!"
   ]
  ],
  "s220.sec51.u6": [
   [
-   "Premi al campió: 5000 Bits!",
    "Has rebut 1 x {color 6}Xip Atac{color 1}!"
   ]
  ],
@@ -7611,19 +7608,16 @@
  ],
  "s220.sec51.u29": [
   [
-   "Premi al campió: 5000 Bits!",
    "Has rebut 1 x {color 6}Xip Defensa{color 1}!"
   ]
  ],
  "s220.sec51.u30": [
   [
-   "Premi al campió: 5000 Bits!",
    "Has rebut 1 x {color 6}Xip Velocitat{color 1}!"
   ]
  ],
  "s220.sec51.u31": [
   [
-   "Premi al campió: 5000 Bits!",
    "Has rebut 1 x {color 6}Xip MP{color 1}!"
   ]
  ],
@@ -7631,6 +7625,26 @@
   [
    "Premi al campió: 5000 Bits!",
    "Has rebut 1 x {color 6}Anell elèctric{color 1}!"
+  ]
+ ],
+ "s220.sec51.u33": [
+  [
+   "Premi al campió: 3000 Bits!"
+  ]
+ ],
+ "s220.sec51.u34": [
+  [
+   "Premi al campió: 3500 Bits!"
+  ]
+ ],
+ "s220.sec51.u35": [
+  [
+   "Premi al campió: 4000 Bits!"
+  ]
+ ],
+ "s220.sec51.u36": [
+  [
+   "Premi al campió: 5000 Bits!"
   ]
  ]
 }

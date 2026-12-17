@@ -36,6 +36,19 @@ def use3():    # section 83
 def step0():    # section 51: the prizes of the cups after the original's (23 to 42); script 214 jumps here
     if engine.result == 3:
         roll = random.roll(1)
+        if tournament.cup >= 27 and tournament.cup <= 29:    # the attribute cups: the purse follows the partner's stage
+            if partner.level >= Level.mega:
+                give(bits=5000)
+                narrator.say(t51.u36)
+            elif partner.level >= Level.ultimate:
+                give(bits=4000)
+                narrator.say(t51.u35)
+            elif partner.level >= Level.champion:
+                give(bits=3500)
+                narrator.say(t51.u34)
+            else:
+                give(bits=3000)
+                narrator.say(t51.u33)
         if tournament.cup == 23:
             give(bits=1000)
             narrator.say(t51.u0)
@@ -47,7 +60,6 @@ def step0():    # section 51: the prizes of the cups after the original's (23 to
                 give(Item.AutoPilot)
             jump_to_script(204, 51)
         elif tournament.cup == 27 and roll == 0:
-            give(bits=5000)
             narrator.say(t51.u4)
             give(Item.HPChip)
             if engine.item_did_not_fit:
@@ -57,7 +69,6 @@ def step0():    # section 51: the prizes of the cups after the original's (23 to
                 give(Item.HPChip)
             jump_to_script(204, 51)
         elif tournament.cup == 27 and roll == 1:
-            give(bits=5000)
             narrator.say(t51.u29)
             give(Item.DefChip)
             if engine.item_did_not_fit:
@@ -67,7 +78,6 @@ def step0():    # section 51: the prizes of the cups after the original's (23 to
                 give(Item.DefChip)
             jump_to_script(204, 51)
         elif tournament.cup == 28 and roll == 0:
-            give(bits=5000)
             narrator.say(t51.u5)
             give(Item.BrainChip)
             if engine.item_did_not_fit:
@@ -77,7 +87,6 @@ def step0():    # section 51: the prizes of the cups after the original's (23 to
                 give(Item.BrainChip)
             jump_to_script(204, 51)
         elif tournament.cup == 28 and roll == 1:
-            give(bits=5000)
             narrator.say(t51.u30)
             give(Item.QuickChip)
             if engine.item_did_not_fit:
@@ -87,7 +96,6 @@ def step0():    # section 51: the prizes of the cups after the original's (23 to
                 give(Item.QuickChip)
             jump_to_script(204, 51)
         elif tournament.cup == 29 and roll == 0:
-            give(bits=5000)
             narrator.say(t51.u6)
             give(Item.OffChip)
             if engine.item_did_not_fit:
@@ -97,7 +105,6 @@ def step0():    # section 51: the prizes of the cups after the original's (23 to
                 give(Item.OffChip)
             jump_to_script(204, 51)
         elif tournament.cup == 29 and roll == 1:
-            give(bits=5000)
             narrator.say(t51.u31)
             give(Item.MPChip)
             if engine.item_did_not_fit:

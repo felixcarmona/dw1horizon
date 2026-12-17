@@ -3962,23 +3962,17 @@
  "s220.sec51.u4": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
-   "",
    "Won {color 6}HP Chip{color 1}!"
   ]
  ],
  "s220.sec51.u5": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
-   "",
    "Won {color 6}Brain Chip{color 1}!"
   ]
  ],
  "s220.sec51.u6": [
   [
-   "",
-   "Winner's purse: 5000 Bits!",
    "",
    "Won {color 6}Offense Chip{color 1}!"
   ]
@@ -4678,23 +4672,17 @@
  "s220.sec51.u29": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
-   "",
    "Won {color 6}Defense Chip{color 1}!"
   ]
  ],
  "s220.sec51.u30": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
-   "",
    "Won {color 6}Quick Chip{color 1}!"
   ]
  ],
  "s220.sec51.u31": [
   [
-   "",
-   "Winner's purse: 5000 Bits!",
    "",
    "Won {color 6}MP Chip{color 1}!"
   ]
@@ -4705,6 +4693,30 @@
    "Winner's purse: 5000 Bits!",
    "",
    "Won {color 6}Electro Ring{color 1}!"
+  ]
+ ],
+ "s220.sec51.u33": [
+  [
+   "",
+   "Winner's purse: 3000 Bits!"
+  ]
+ ],
+ "s220.sec51.u34": [
+  [
+   "",
+   "Winner's purse: 3500 Bits!"
+  ]
+ ],
+ "s220.sec51.u35": [
+  [
+   "",
+   "Winner's purse: 4000 Bits!"
+  ]
+ ],
+ "s220.sec51.u36": [
+  [
+   "",
+   "Winner's purse: 5000 Bits!"
   ]
  ]
 }

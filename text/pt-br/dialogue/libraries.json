@@ -5055,19 +5055,16 @@
  ],
  "s220.sec51.u4": [
   [
-   "Prêmio do campeão: 5000 Bits!",
    "Recebeu 1 x {color 6}Chip HP{color 1}!"
   ]
  ],
  "s220.sec51.u5": [
   [
-   "Prêmio do campeão: 5000 Bits!",
    "Recebeu 1 x {color 6}Chip cerebral{color 1}!"
   ]
  ],
  "s220.sec51.u6": [
   [
-   "Prêmio do campeão: 5000 Bits!",
    "Recebeu 1 x {color 6}Chip de ataque{color 1}!"
   ]
  ],
@@ -5733,19 +5730,16 @@
  ],
  "s220.sec51.u29": [
   [
-   "Prêmio do campeão: 5000 Bits!",
    "Recebeu 1 x {color 6}Chip de defesa{color 1}!"
   ]
  ],
  "s220.sec51.u30": [
   [
-   "Prêmio do campeão: 5000 Bits!",
    "Recebeu 1 x {color 6}Chip veloz{color 1}!"
   ]
  ],
  "s220.sec51.u31": [
   [
-   "Prêmio do campeão: 5000 Bits!",
    "Recebeu 1 x {color 6}Chip MP{color 1}!"
   ]
  ],
@@ -5753,6 +5747,26 @@
   [
    "Prêmio do campeão: 5000 Bits!",
    "Recebeu 1 x {color 6}Anel elétrico{color 1}!"
+  ]
+ ],
+ "s220.sec51.u33": [
+  [
+   "Prêmio do campeão: 3000 Bits!"
+  ]
+ ],
+ "s220.sec51.u34": [
+  [
+   "Prêmio do campeão: 3500 Bits!"
+  ]
+ ],
+ "s220.sec51.u35": [
+  [
+   "Prêmio do campeão: 4000 Bits!"
+  ]
+ ],
+ "s220.sec51.u36": [
+  [
+   "Prêmio do campeão: 5000 Bits!"
   ]
  ]
 }
