@@ -89,6 +89,14 @@ class CupPrizes(unittest.TestCase):
             self.assertEqual(row, (bits, count, items[0]), cup)
             self.assertEqual(items[1:], more.get(cup, []), cup)
 
+    def test_version_cups_pay_5000_bits_and_their_item(self):
+        # 2026-12-17 (Panon): V-1 Rainbowhorn, V-2 Blue Crystal, V-3 Iron Hoof, V-4 Mono Stone, V-0 the Koga laws
+        ids = dict((n, int(v)) for n, v in re.findall(r'^    (\w+) = (\d+)$', (ROOT / 'typings/dw/__init__.pyi').read_text()
+                                                      .split('class Item(')[1].split('\nclass ')[0], re.M))
+        want = script_prizes()
+        for cup, item in ((6, 'Rainbowhorn'), (7, 'Bluecrystal'), (8, 'IronHoof'), (9, 'MonoStone'), (10, 'KogaLaws')):
+            self.assertEqual(want[cup], (5, 1, [ids[item]]), cup)
+
     def test_the_row_the_card_leaves_out_is_blank(self):
         """The card draws the script's cup text without its fifth row: no language may put words there."""
         files = sorted(Path(__file__).resolve().parents[1].glob('text/*/dialogue/*.json'))

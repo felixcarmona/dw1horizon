@@ -925,7 +925,9 @@ the start (`INITIAL_COMBAT_STATS`) and restores it at the end.
   specialty cups take Ultimate and Mega only (kind 7; Filth keeps every level, Holy, Blade and Gaia fill their bracket
   by repeats), the Vaccine, Data and Virus cups pay 5000 Bits and one of two chips drawn at random (HP or Defense,
   Brain or Quick, Offense or MP), and the Version 1 to 4 and 0 cups hold exactly the twelve of their card, in the rival
-  lists too.
+  lists too (Version 1 has MetalGreymon, 224, not VirusGreymon). A Version cup draws its rivals from those twelve: the recruited
+  ones among ids below 112, and always the species past them (MetalGreymon, Hagurumon); with fewer than eight left, as in Version 0
+  where only Penguinmon, Ninjamon and Myotismon can ever be recruited, the whole list.
 - Winning the Beetle Cup (22) sets trigger 15 + 22 = 37, which is also `TRIGGER_TOURNAMENT_REGISTERED`
   (`utils2.c:653-663` clears it just before).
 - The per-cup lists (text, requirements, eligible, overlevel, rivals) live in section 10 of the arena script in
