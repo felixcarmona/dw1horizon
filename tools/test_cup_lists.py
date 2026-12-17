@@ -307,6 +307,25 @@ class CupLists(unittest.TestCase):
         for t in want:
             self.assertEqual(S.cup_tag(self.species[t]) >> 26 & 1, 1, t)
 
+    def test_recruit_species_are_rivals_only_once_recruited_and_never_asked_of_the_partner(self):
+        # 2026-12-17 (Panon): in the Grade, attribute, Field, specialty and type cups (every rule cup, STD_pickOpponents) a
+        # species obtained by recruiting an NPC is drawn as a rival only once recruited: cup-tag bit 31 marks exactly the city
+        # residents, the disc's and Horizon's; the rule itself (cupRuleHolds) ignores the bit, so the partner entry asks nothing
+        residents = {r['id'] for r in json.load(open(ROOT / 'content/tables/city-residents.json'))}
+        self.assertLess(len(json.load(open(ROOT / 'content/tables/cup-types.json'))) + 23, 31)   # no type bit reaches 31
+        for t, s in self.species.items():
+            self.assertEqual(S.cup_tag(s) >> 31 & 1, int(t in residents), t)
+            self.assertEqual(S.cup_tag(s) & 0x7fffffff, S.cup_tag(s) ^ (int(t in residents) << 31))
+        # every rule cup keeps entrants that are residents (the entry is not gated) and still has rivals before any recruit
+        for cup in ('Fire', 'Grapple', 'ThunderWind', 'Cool', 'Nature', 'Metalic', 'Dark', 'Holy', 'Aqua', 'Blade', 'Gaia', 'Filth'):
+            entrants = set(self.entrants(cup))
+            free = entrants - residents
+            self.assertGreaterEqual(len(free), 3, cup)
+            self.assertTrue(entrants & residents or cup in ('ThunderWind', 'Holy', 'Filth'), cup)
+        for cup in ('Vaccine', 'Data', 'Virus', 'Grade A', 'Aberration'):
+            if cup in CUPS:
+                self.assertGreaterEqual(len(set(self.entrants(cup)) - residents), 7, cup)
+
     def pool(self, element):
         """2026-12-17 (Panon): every partner species, the disc's and Horizon's, that is an Ultimate or a Mega with that first specialty."""
         return {t for t, s in self.species.items() if 'partner' in s and s['specialties'][0] == element and self.level(t) >= 5}

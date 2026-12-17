@@ -857,16 +857,29 @@ def cup_type_bit(t):
     return sum(1 << bit for bit, ids in _CUP_TYPES if t in ids)
 
 
+_RESIDENTS = None
+
+
+def cup_recruit_bit(t):
+    """Bit 31 of the cup tag: the species is obtained by recruiting an NPC (a city resident, content/tables/city-residents.json,
+    the disc's and Horizon's alike). The specialty cups (and the Filth Cup) draw it as a rival only once it is recruited."""
+    global _RESIDENTS
+    if _RESIDENTS is None:
+        with open(os.path.join(ROOT, 'content/tables/city-residents.json')) as f:
+            _RESIDENTS = {r['id'] for r in json.load(f)}
+    return (t in _RESIDENTS) << 31
+
+
 def cup_tag(s, listed=False):
     """The cup tag of a species (CUP_TAG_* of include/dw/cup_rules.h): bits 0-9 its Fields, 10-11 the attribute,
     15-17 the level, 18 set for a species of the archive's partner list (`listed`) that is a Rookie or higher: the ones
     the arena draws as rivals without being recruited; 19-22 the first specialty + 1 (0: none); 23 and up the type cups'
-    lists (content/tables/cup-types.json, one bit per cup: 23 the Aberration Cup)."""
+    lists (content/tables/cup-types.json, one bit per cup: 23 the Aberration Cup); 31 a species obtained by recruiting an NPC."""
     first = s['specialties'][0]
     level = LEVELS.index(s['level'])
     return (sum(1 << FIELDS.index(f) for f in s.get('fields', [])) | ATTRIBUTES.index(s['attribute']) << 10
             | level << 15 | (listed and level >= 3) << 18 | (ELEMENTS.index(first) + 1 if first else 0) << 19
-            | cup_type_bit(s['id']))
+            | cup_type_bit(s['id']) | cup_recruit_bit(s['id']))
 
 
 def validate(s):
