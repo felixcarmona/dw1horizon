@@ -104,7 +104,7 @@ index 8b2c16a..63d9008 100644
  	{ -13, 6, 0, 0, 120, { 0xf0, 0xf0, 0xf8 }, { 0x2c, 0x30, 0x38 }, 1 },  /* blizzard */
  	{ 0, 0, 0, 0, 0, { 0, 0, 0 }, { 0x1c, 0x1c, 0x20 }, 1 },               /* mist */
  	{ -17, 2, -14, 1, 80, { 0x70, 0x58, 0x2c }, { 0x30, 0x22, 0x0a }, 1 }, /* sandstorm */
-+	{ 0, 0, 0, 0, 0, { 0, 0, 0 }, { 0x34, 0x0e, 0x00 }, 1 },               /* heat wave: no particles, an orange glow */
++	{ 1, -1, 0, 0, 64, { 0xff, 0xb0, 0x30 }, { 0x34, 0x0e, 0x00 }, 1 },    /* heat wave: sparks rising slowly, an orange glow */
  };
  
  uint8_t MOD_WEATHER;              /* the weather drawn now: 0 clear, else MOD_WEATHER_* */

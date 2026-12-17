@@ -31,14 +31,14 @@ OPTIONS has a **WEATHER** switch (ON by default); OFF, no screen has weather ([o
 A new screen names its climate in its file (`"climate": "savanna"`, see `tools/screens.py`); without the key it never
 has weather. The original areas' climates are the table `MOD_AREA_CLIMATE` of the patch, by area name.
 
-**Heat wave.** A daytime weather: nothing falls, a faint orange glow lies over the picture and a quiet hiss plays. It
+**Heat wave.** A daytime weather: nothing falls: 64 small orange sparks rise slowly over the picture (flakes like the blizzard's, drifting up and to the right), a faint orange glow lies over it and a quiet hiss plays. It
 follows the game's own time of day (`content/tables/daytime.json`): it is cleared whenever it is not day, so it fades out
 when dusk starts at 16:00, never comes at night and, when drawn for the 4-8 h block, starts at dawn (6:00). Desert
 (Great Canyon, Fortress Entrance), savanna (Gear Savanna) and the volcanic climate draw it. Volcanic is a ninth climate
 for Overdell and the one Drill Tunnel screen that is outdoors (TUNN09); the Lava Cave and the rest of the Drill Tunnel
 have no day and night cycle, so like every interior they have no weather. The Horizon-added Overdell Pass screens
 (330-335) are desert and so get it too. The chances per draw of 32 are a share of the daytime: 3/32 is about 9 % of the
-blocks it can show in. The glow is an added tint of (0x34, 0x0e, 0x00) at full strength (red-orange: a council member found the first one, 0x2c, 0x14, 0x00, too yellow on grass), the `MOD_WEATHER_LOOK` row of the patch.
+blocks it can show in. The glow is an added tint of (0x34, 0x0e, 0x00) at full strength (red-orange: a council member found the first one, 0x2c, 0x14, 0x00, too yellow on grass), the `MOD_WEATHER_LOOK` row of the patch, whose particle columns also hold the sparks (`vx 1, vy -1`: about a pixel a tick upward, `count 64`, colour 0xff, 0xb0, 0x30). A council member found the glow alone too easy to miss; the sparks use the existing flake path, so they cost no code and no executable bytes.
 
 ## Forecast
 
