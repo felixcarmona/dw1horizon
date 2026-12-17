@@ -1,4 +1,4 @@
-From 371c823264afb97d9866cbad1974ba6d4fab0f2e Mon Sep 17 00:00:00 2001
+From dd574bee0bf7c36c9591ec5f0b610cdd1308c2c4 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -14,21 +14,21 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/bubble.c         |   5 +-
  src/main/game_menu.c      | 361 ++++++++++++++++--
  src/main/inventory.c      |  71 +++-
- src/main/main.c           |   4 +
- src/main/main_menu.c      |  66 ++++
+ src/main/main.c           |  10 +
+ src/main/main_menu.c      |  72 ++++
  src/main/map.c            |   6 +-
  src/main/mod_feed.c       |  24 +-
  src/main/mod_lab_menu.inc |  40 +-
  src/main/script_common.c  |  72 +++-
  src/main/script_textbox.c |  36 +-
- src/main/tamer.c          | 745 ++++++++++++++++++++++++++++++++++++++
+ src/main/tamer.c          | 756 ++++++++++++++++++++++++++++++++++++++
  src/main/ui.c             |   5 +
  src/main/utils2.c         |  13 +
  src/shop/script_menu.c    |  87 ++++-
  src/std/std_hud.c         |  37 +-
  src/std/std_main.c        |   2 +
  src/vs/vs_combat.c        |   2 +
- 23 files changed, 1749 insertions(+), 63 deletions(-)
+ 23 files changed, 1772 insertions(+), 63 deletions(-)
 
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
 index 6c1b36da..f96c55e2 100644
@@ -1181,7 +1181,7 @@ index 5f6ac9e1..9fabca4a 100644
  		                    (RenderFunction)renderSortOption);
  	}
 diff --git a/src/main/main.c b/src/main/main.c
-index ac1ee1f4..db571808 100644
+index ac1ee1f4..5bf97225 100644
 --- a/src/main/main.c
 +++ b/src/main/main.c
 @@ -118,6 +118,7 @@ void tickTextboxHandling(void);
@@ -1192,7 +1192,27 @@ index ac1ee1f4..db571808 100644
  int32_t newGameStateMachine(void);
  void processInput(void);
  void loadNewGameScene(void);
-@@ -3897,6 +3898,7 @@ void newGameScene(void)
+@@ -160,6 +161,7 @@ void finalizeMusic(void);
+ void playMovie(int32_t movieId, int32_t shouldPlay);
+ void loadStackedTIMFile(char *path);
+ void runLandingScreen(void);
++extern int8_t MOD_TITLE_BACK; /* main_menu.c */
+ void runMainMenu(void);
+ void loadMenuOverlay(void);
+ void loadTitleMenuOverlays(void);
+@@ -3518,6 +3520,11 @@ int32_t main(void)
+ 		loadStackedTIMFile(MAIN_D_8012CE8C);
+ 		initializeMusic();
+ 		runMainMenu();
++		if (MOD_TITLE_BACK) { /* MOD (tap mode): the root menu's back button returns to Press Start */
++			MOD_TITLE_BACK = 0;
++			finalizeMusic();
++			continue;
++		}
+ 
+ 	cheats_loaded:
+ 		switch (MAIN_STATE) {
+@@ -3897,6 +3904,7 @@ void newGameScene(void)
  	do {
  		/* MOD (fps): rendered by the shared tick / present helper */
  		modTickStart(MOD_PRESENT_BATTLE);
@@ -1200,7 +1220,7 @@ index ac1ee1f4..db571808 100644
  		pollInputGame();
  		ACTIVE_FRAMEBUFFER = GsGetActiveBuff();
  		ACTIVE_ORDERING_TABLE = &GS_ORDERING_TABLE[ACTIVE_FRAMEBUFFER];
-@@ -5993,9 +5995,11 @@ void modPresent(int32_t flags, ModRollbackSet *extra)
+@@ -5993,9 +6001,11 @@ void modPresent(int32_t flags, ModRollbackSet *extra)
  #endif
  }
  
@@ -1213,10 +1233,19 @@ index ac1ee1f4..db571808 100644
  	modFpsBeginFrame();
  	processInput();
 diff --git a/src/main/main_menu.c b/src/main/main_menu.c
-index aa9d30c3..47708bee 100644
+index aa9d30c3..f48fe81a 100644
 --- a/src/main/main_menu.c
 +++ b/src/main/main_menu.c
-@@ -2689,6 +2689,7 @@ void updateMemoryCardState(void)
+@@ -267,6 +267,8 @@ int32_t MEMORY_CARD_ERROR;
+ int32_t MEMORY_CARD_ID;
+ int32_t MAIN_MENU_TICKS;
+ static int32_t MOD_BOOT_LANGUAGE;
++int32_t modTapTitleBackOn(void); /* tamer.c */
++int8_t MOD_TITLE_BACK = 0; /* read by main.c after runMainMenu: back to Press Start */
+ static int32_t MOD_BOOT_LANGUAGE_CURSOR;
+ static int32_t MOD_LANGUAGE_ERROR;
+ static int32_t MOD_LANGUAGE_SKIP; /* a refused Chinese row: the next press moves past it */
+@@ -2689,6 +2691,7 @@ void updateMemoryCardState(void)
  
  void tickMainMenu(void)
  {
@@ -1224,7 +1253,18 @@ index aa9d30c3..47708bee 100644
  	int32_t view;
  	MemCardSyncWord command;
  	MemCardSyncWord result;
-@@ -4020,12 +4021,66 @@ void tickMainMenu(void)
+@@ -2765,6 +2768,10 @@ void tickMainMenu(void)
+ 			}
+ 			break;
+ 		case 2:
++			if (modTapTitleBackOn()) { /* MOD (tap mode): the back button of the root menu goes to Press Start */
++				MOD_TITLE_BACK = 1;
++				TARGET_MENU = -1;
++			}
+ 			break;
+ 		}
+ 		break;
+@@ -4020,12 +4027,66 @@ void tickMainMenu(void)
  	}
  }
  
@@ -1242,7 +1282,7 @@ index aa9d30c3..47708bee 100644
 +	int32_t i;
 +	int32_t y0;
 +
-+	if (CURRENT_MENU != 0 && h->w > 0 && h->rowHeight > 0) { /* the back button is on every box, the two-row ones (a Yes/No, the slot choice) included */
++	if ((CURRENT_MENU != 0 || (modTapTitleBackOn() && !MOD_BOOT_LANGUAGE)) && h->w > 0 && h->rowHeight > 0) { /* the back button is on every box, the two-row ones (a Yes/No, the slot choice) included */
 +		/* every submenu has the close button at its top-right corner, drawn by the game */
 +		RECT box;
 +
@@ -1291,7 +1331,7 @@ index aa9d30c3..47708bee 100644
  	lo = CHANGED_INPUT & 0xFFFF;
  	hi = (uint32_t)(CHANGED_INPUT & 0xFFFF0000) >> 0x10;
  	input = 0;
-@@ -4242,6 +4297,17 @@ int32_t tickSelectSlotInput(MenuCursor *cursor, int32_t which)
+@@ -4242,6 +4303,17 @@ int32_t tickSelectSlotInput(MenuCursor *cursor, int32_t which)
  	int32_t lo;
  	int32_t hi;
  
@@ -1706,7 +1746,7 @@ index 21951467..c2e30a7e 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 8c34d801..bc629230 100644
+index 8c34d801..998cfe88 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -3,6 +3,7 @@
@@ -1717,7 +1757,7 @@ index 8c34d801..bc629230 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -498,7 +499,751 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -498,7 +499,762 @@ void tamerTickOverworld(int16_t instanceId)
  	tickAnimation(&TAMER_ENTITY.entity);
  }
  
@@ -1796,6 +1836,7 @@ index 8c34d801..bc629230 100644
 +static const int8_t tapDX[8] = { 1, 1, 0, -1, -1, -1, 0, 1 };
 +static const int8_t tapDY[8] = { 0, 1, 1, 1, 0, -1, -1, -1 };
 +static int16_t tapPathN, tapPathI, tapGoalTile, tapFinX, tapFinZ;
++static uint32_t tapPrevBits;
 +static int8_t tapNpc, tapWantConfirm, tapLost, tapRun, tapSquare;
 +extern int16_t MOD_BADGE_X, MOD_BADGE_Y;
 +extern int32_t MOD_RING_BADGE;
@@ -1995,6 +2036,7 @@ index 8c34d801..bc629230 100644
 +	if (b->seq != tapSeq) {
 +		tapSeq = b->seq;
 +		tapActive = 1;
++		tapPrevBits = 0;
 +		tapStuck = 0;
 +		tapLastX = tapLastY = 0x7fff;
 +		tapRun = 0;
@@ -2115,12 +2157,15 @@ index 8c34d801..bc629230 100644
 +	tapLastY = y;
 +	/* the ground is foreshortened: the same walk is about half as many pixels up as across */
 +	ay *= 2;
-+	if (ax * 5 >= ay * 2) {
++	/* hysteresis: a direction already pressed stays until its share falls well below the start share, so the walk
++	 * does not flicker between a diagonal and a straight line near the threshold */
++	if (ax * (tapPrevBits & 0xa000 ? 10 : 5) >= ay * (tapPrevBits & 0xa000 ? 3 : 2)) {
 +		bits |= dx < 0 ? 0x8000 : 0x2000;
 +	}
-+	if (ay * 5 >= ax * 2) {
++	if (ay * (tapPrevBits & 0x5000 ? 10 : 5) >= ax * (tapPrevBits & 0x5000 ? 3 : 2)) {
 +		bits |= dy < 0 ? 0x1000 : 0x4000;
 +	}
++	tapPrevBits = bits;
 +	if (tapRun && !(last && ax + ay < 40)) {
 +		bits |= 2; /* a long way: run (R1), slowing only for the last steps */
 +	}
@@ -2180,6 +2225,12 @@ index 8c34d801..bc629230 100644
 +	*x = b->x;
 +	*y = b->y;
 +	return 1;
++}
++
++/* 1 when the host is in tap mode (the title's root menu then has a back button) */
++int32_t modTapTitleBackOn(void)
++{
++	return TAP_BLOCK->magic == TAP_MAGIC;
 +}
 +
 +/* MOD (tap mode): the back button every popup shows, drawn by the game itself and always at the picture's top left corner: a framed
