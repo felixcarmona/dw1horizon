@@ -644,7 +644,7 @@ def talk():    # section 11
         shared L128:
         data(254);
         shared L129:
-        data(254);
+        data(254, 254);
         shared L130:
         data(11, 39, 53, 73, 87);
         shared L131:
