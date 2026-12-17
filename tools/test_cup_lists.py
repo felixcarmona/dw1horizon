@@ -319,6 +319,18 @@ class CupLists(unittest.TestCase):
                 self.assertEqual(reqs[CUPS.index(cup)][0], [0, 0, 0], (view, cup))
         self.assertGreaterEqual(len(self.pool('battle')), 20)        # Grapple: plenty of partner species
 
+    def test_every_species_has_types_and_the_type_cups_agree(self):
+        cups = {'dino': 'Dino', 'wing': 'Wing', 'animal': 'Animal', 'human': 'Human'}
+        for t, s in self.species.items():
+            if t == 114:
+                continue                               # the empty placeholder
+            self.assertTrue(s.get('types'), s['name'])
+            self.assertEqual(sorted(set(s['types']) - set(S.TYPES)), [], s['name'])
+        for kind, cup in cups.items():
+            for t in self.lists[CUPS.index(cup)][1]:
+                if t in self.species:
+                    self.assertIn(kind, self.species[t]['types'], (cup, t))
+
 
 class GradeE(unittest.TestCase):
     """The lowest grade is Grade E (the Rookie cup, 23), held every day; the game has no Grade R."""
@@ -345,18 +357,6 @@ class GradeE(unittest.TestCase):
             for key, pages in json.loads(path.read_text()).items():
                 if re.match(r's(102|168|209|213)\.sec10\.u(5|22)$', key):
                     self.assertNotRegex(pages[0][0], r'R(?: ?-|級|级|－)', (path, key))
-
-    def test_every_species_has_types_and_the_type_cups_agree(self):
-        cups = {'dino': 'Dino', 'wing': 'Wing', 'animal': 'Animal', 'human': 'Human'}
-        for t, s in self.species.items():
-            if t == 114:
-                continue                               # the empty placeholder
-            self.assertTrue(s.get('types'), s['name'])
-            self.assertEqual(sorted(set(s['types']) - set(S.TYPES)), [], s['name'])
-        for kind, cup in cups.items():
-            for t in self.lists[CUPS.index(cup)][1]:
-                if t in self.species:
-                    self.assertIn(kind, self.species[t]['types'], (cup, t))
 
 
 if __name__ == '__main__':
