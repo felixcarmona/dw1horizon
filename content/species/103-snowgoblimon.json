@@ -5,7 +5,7 @@
   "attribute": "virus",
   "specialties": ["ice", "battle", "weapon"],
   "fields": ["nature-spirits"],
-  "types": ["human"],
+  "types": [],
   "grades": ["E", "D", "C"],
   "techniques": ["Sonic Jab", "Megaton Punch", "War Cry", "Giga Freeze", "Winter Blast", "Quick Slash",
                  "Blade Throw", "Armor Break"],

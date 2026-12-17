@@ -7,7 +7,7 @@
   "attribute": "data",
   "specialties": ["water", "ice", "battle"],
   "fields": ["nature-spirits", "deep-savers"],
-  "types": ["animal"],
+  "types": ["animal", "human"],
   "grades": ["A", "S"],
   "techniques": ["Aurora Freeze", "Ice Statue", "Giga Freeze", "Water Blit", "Ice Needle", "Tidal Wave",
                  "Hydro Cannon", "Aqua Magic", "Megaton Punch", "Buster Dive", "Counter",

@@ -5,7 +5,7 @@
   "attribute": "virus",
   "specialties": ["nature", "battle", "air"],
   "fields": ["nature-spirits", "wind-guardians"],
-  "types": ["wing"],
+  "types": ["wing", "beetle"],
   "grades": ["D", "C", "B"],
   "techniques": ["Sonic Jab", "Muscle Charge", "Spinning Shot", "Poison Claw", "Poison Powder", "Scissor Claw"],
   "drop": {"item": "sm.recovery", "percent": 0},

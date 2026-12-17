@@ -5,7 +5,7 @@
   "attribute": "virus",
   "specialties": ["battle", null, null],
   "fields": ["nightmare-soldiers"],
-  "types": ["human"],
+  "types": [],
   "grades": ["E", "D", "C"],
   "techniques": null,
   "drop": {"item": "Meat", "percent": 20},

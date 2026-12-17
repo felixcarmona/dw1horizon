@@ -5,7 +5,7 @@
   "attribute": "virus",
   "specialties": ["filth", null, null],
   "fields": ["nature-spirits", "nightmare-soldiers", "metal-empire", "unknown"],
-  "types": ["aberration"],
+  "types": ["animal"],
   "grades": ["D", "C", "B"],
   "techniques": ["Odor Spray", "Big Poop Toss", "Ult Poop Hell", "Party time (108)"],
   "drop": {"item": "MP Chip", "percent": 100},

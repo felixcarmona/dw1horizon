@@ -5,7 +5,7 @@
   "attribute": "data",
   "specialties": ["nature", "battle", null],
   "fields": ["metal-empire"],
-  "types": ["dino"],
+  "types": [],
   "grades": ["E", "D", "C"],
   "techniques": ["Spit Fire", "Fire Tower", "Magma Bomb", "Heat Laser", "Red Inferno", "Sonic Jab", "Muscle Charge",
                  "Pepper Breath"],

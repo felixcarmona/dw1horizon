@@ -7,7 +7,7 @@
   "attribute": "data",
   "specialties": ["weapon", "battle", "mech"],
   "fields": ["nightmare-soldiers", "metal-empire"],
-  "types": ["aberration"],
+  "types": ["human"],
   "grades": ["A", "S"],
   "techniques": ["Megaton Punch", "Buster Dive", "Counter", "Dynamite Kick (44)", "Whirling Edge", "Giant Cleave",
                  "Muscle Charge", "War Cry", "Cross Cutter", "DG Dimension", "All Range Beam",

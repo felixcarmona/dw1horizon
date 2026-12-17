@@ -7,7 +7,7 @@
   "attribute": "virus",
   "specialties": ["dark", "fire", "battle"],
   "fields": ["nightmare-soldiers", "dark-area", "unknown"],
-  "types": ["aberration"],
+  "types": ["wing", "human"],
   "grades": ["A", "S"],
   "techniques": ["Inifinity Burn", "Meltdown", "Prominence Beam", "Magma Bomb", "Red Inferno", "Fire Tower",
                  "Buster Dive", "Megaton Punch", "Counter", "Dynamite Kick (44)", "Spinning Shot",

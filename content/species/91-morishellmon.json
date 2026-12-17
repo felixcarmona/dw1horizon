@@ -7,7 +7,7 @@
   "attribute": "data",
   "specialties": ["nature", "ice", null],
   "fields": ["nature-spirits"],
-  "types": ["dino"],
+  "types": ["animal"],
   "grades": ["D", "C", "B"],
   "techniques": ["Charm Perfume", "Poison Powder", "Tear Drop", "Water Blit", "Ice Statue", "Aqua Magic",
                  "Winter Blast", "Ice Needle", "Giga Freeze", "Aurora Freeze", "Drill Spin"],

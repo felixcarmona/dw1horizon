@@ -6,7 +6,7 @@
   "vanilla_as": 12,
   "attribute": "virus",
   "specialties": ["fire", "battle", null],
-  "types": ["dino"],
+  "types": [],
   "grades": ["A", "S"],
   "techniques": ["Inifinity Burn", "Prominence Beam", "Meltdown", "Magma Bomb", "Red Inferno", "Fire Tower",
                  "Heat Laser", "Spit Fire", "Megaton Punch", "War Cry", "Buster Dive", "Counter",

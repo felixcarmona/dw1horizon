@@ -7,7 +7,7 @@
   "attribute": "data",
   "specialties": ["fire", "dark", null],
   "fields": ["nature-spirits", "nightmare-soldiers"],
-  "types": ["human"],
+  "types": [],
   "grades": ["D", "C", "B"],
   "techniques": ["Electric Cloud", "Megalo Spark", "Wind Cutter", "Static Elect", "Confused Storm", "Hurricane",
                  "Muscle Charge", "War Cry", "Sonic Jab", "Tremar", "Solar Ray", "Shadow Claw",

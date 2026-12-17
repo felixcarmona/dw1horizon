@@ -7,7 +7,7 @@
   "attribute": "virus",
   "specialties": ["nature", "filth", "battle"],
   "fields": ["nature-spirits", "nightmare-soldiers", "unknown"],
-  "types": ["aberration"],
+  "types": ["beetle"],
   "grades": ["D", "C", "B"],
   "techniques": ["Insect Plague", "Mass Morph", "Poison Claw", "Poison Powder", "Danger Sting", "Odor Spray",
                  "Horizontal Kick (55)", "Poop Rnd Toss", "Dynamite Kick (44)", "Muscle Charge",

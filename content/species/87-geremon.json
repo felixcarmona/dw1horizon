@@ -7,7 +7,7 @@
   "attribute": "virus",
   "specialties": ["filth", "nature", null],
   "fields": ["metal-empire", "unknown"],
-  "types": ["aberration"],
+  "types": ["animal"],
   "grades": ["D", "C", "B"],
   "techniques": ["Horizontal Kick (57)", "Odor Spray", "Poop Spd Toss", "Poop Rnd Toss", "Rnd Spd Toss",
                  "Big Poop Toss", "Big Rnd Toss", "Ult Poop Hell", "Party time (65)",

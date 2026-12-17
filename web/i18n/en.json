@@ -355,6 +355,7 @@
  "data.type.animal": "Animal",
  "data.type.human": "Human",
  "data.type.aberration": "Aberration",
+ "data.type.beetle": "Beetle",
  "data.grades": "Grades",
  "data.grade.E": "Grade E",
  "data.grade.D": "Grade D",

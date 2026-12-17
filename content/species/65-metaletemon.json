@@ -14,7 +14,7 @@
   "attribute": "vaccine",
   "specialties": ["battle", "air", "filth"],
   "fields": ["nature-spirits", "metal-empire"],
-  "types": ["dino", "human"],
+  "types": ["human"],
   "grades": ["A", "S"],
   "techniques": ["Sonic Jab", "Dynamite Kick (44)", "Megaton Punch", "Counter", "Buster Dive", "Tremar", "War Cry",
                  "Muscle Charge", "Megalo Spark", "Spinning Shot", "Thunder Justice",

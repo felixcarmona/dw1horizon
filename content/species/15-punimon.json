@@ -5,7 +5,7 @@
   "vanilla": true,
   "attribute": "data",
   "specialties": ["air", null, null],
-  "types": ["aberration"],
+  "types": [],
   "techniques": ["Bubble (114)"],
   "drop": {"item": "sm.recovery", "percent": 10},
   "model": {"name": "PUNI", "bones": 3, "radius": 95, "height": 120},

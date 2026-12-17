@@ -4,7 +4,7 @@
   "level": "none",
   "attribute": "data",
   "specialties": [null, null, null],
-  "types": ["human"],
+  "types": [],
   "techniques": null,
   "drop": {"item": "sm.recovery", "percent": 10},
   "model": {"name": "TENS", "bones": 16, "radius": 120, "height": 250},

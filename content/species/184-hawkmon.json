@@ -7,7 +7,7 @@
   "attribute": "data",
   "specialties": ["air", "battle", null],
   "fields": ["wind-guardians"],
-  "types": ["wing"],
+  "types": [],
   "grades": ["E", "D", "C"],
   "techniques": ["Wind Cutter", "Electric Cloud", "Static Elect", "Confused Storm", "Sonic Jab", "Muscle Charge",
                  "War Cry", "Boom Bubble"],

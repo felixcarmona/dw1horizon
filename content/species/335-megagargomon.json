@@ -7,7 +7,7 @@
   "attribute": "vaccine",
   "specialties": ["mech", "battle", null],
   "fields": ["metal-empire"],
-  "types": ["aberration"],
+  "types": ["human", "aberration"],
   "grades": ["A", "S"],
   "techniques": ["All Range Beam", "DG Dimension", "Delete Program", "Pulse Laser", "Reverse Prog", "Power Crane",
                  "Metal Sprinter", "Full Potential", "Buster Dive", "Megaton Punch", "Counter",

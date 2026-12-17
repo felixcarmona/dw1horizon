@@ -5,7 +5,7 @@
   "attribute": "virus",
   "specialties": ["fire", "air", "dark"],
   "fields": ["nightmare-soldiers", "unknown"],
-  "types": ["dino"],
+  "types": ["aberration"],
   "grades": ["E", "D", "C"],
   "techniques": ["Magma Bomb", "Heat Laser", "Red Inferno", "Giga Freeze", "Ice Needle", "Winter Blast",
                  "Shadow Claw", "Dark Bolt", "Evil Whisper"],

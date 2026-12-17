@@ -7,7 +7,7 @@
   "attribute": "vaccine",
   "specialties": ["fire", "mech", null],
   "fields": ["metal-empire", "virus-busters"],
-  "types": ["aberration"],
+  "types": [],
   "grades": ["E", "D", "C"],
   "techniques": ["Spit Fire", "Heat Laser", "Fire Tower", "Red Inferno", "Power Crane", "Full Potential",
                  "Metal Sprinter", "Spiral Twister"],

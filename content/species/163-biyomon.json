@@ -5,7 +5,7 @@
   "attribute": "vaccine",
   "specialties": ["air", null, "fire"],
   "fields": ["nature-spirits", "wind-guardians", "virus-busters", "jungle-troopers"],
-  "types": ["wing"],
+  "types": [],
   "grades": ["E", "D", "C"],
   "techniques": [],
   "drop": {"item": "sm.recovery", "percent": 0},

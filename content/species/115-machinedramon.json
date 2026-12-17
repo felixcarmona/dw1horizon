@@ -13,7 +13,7 @@
   "attribute": "virus",
   "specialties": ["mech", "air", "battle"],
   "fields": ["metal-empire"],
-  "types": ["aberration"],
+  "types": ["dino"],
   "grades": ["A", "S"],
   "techniques": ["Megaton Punch", "Megalo Spark", "Thunder Justice", "Aurora Freeze", "All Range Beam",
                  "Full Potential", "Infinity Cannon"],

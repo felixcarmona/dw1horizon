@@ -7,7 +7,7 @@
   "attribute": "virus",
   "specialties": ["air", "fire", "mech"],
   "fields": ["metal-empire"],
-  "types": ["human"],
+  "types": ["aberration"],
   "grades": ["A", "S"],
   "techniques": ["Thunder Justice", "Megalo Spark", "Spinning Shot", "Hurricane", "Confused Storm", "Wind Cutter",
                  "Prominence Beam", "Inifinity Burn", "Meltdown", "Magma Bomb", "Delete Program",

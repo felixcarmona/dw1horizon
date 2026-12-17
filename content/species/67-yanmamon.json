@@ -14,7 +14,7 @@
   "attribute": "virus",
   "specialties": ["air", "nature", null],
   "fields": ["nature-spirits", "jungle-troopers"],
-  "types": ["wing"],
+  "types": ["wing", "beetle"],
   "grades": ["D", "C", "B"],
   "techniques": ["Electric Cloud", "Wind Cutter", "Spinning Shot", "Danger Sting", "Insect Plague", "Static Elect",
                  "Mass Morph", "Solar Ray"],

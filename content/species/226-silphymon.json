@@ -7,7 +7,7 @@
   "attribute": "data",
   "specialties": ["air", "battle", null],
   "fields": ["nature-spirits", "wind-guardians", "virus-busters"],
-  "types": ["wing"],
+  "types": ["wing", "human"],
   "grades": ["B", "A"],
   "techniques": ["Megalo Spark", "Hurricane", "Thunder Justice", "Spinning Shot", "Confused Storm", "Wind Cutter",
                  "Electric Cloud", "Static Elect", "Dynamite Kick (44)", "Buster Dive",

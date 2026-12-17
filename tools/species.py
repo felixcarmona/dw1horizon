@@ -153,7 +153,7 @@ FIELDS = ['nature-spirits', 'deep-savers', 'nightmare-soldiers', 'wind-guardians
 GRADES = ['E', 'D', 'C', 'B', 'A', 'S']                          # the Grade cups a species can enter ("grades"), by its level window (see GRADE_LEVELS)
 GRADE_LEVELS = {'E': ('rookie',), 'D': ('rookie', 'champion'), 'C': ('rookie', 'champion'), 'B': ('champion', 'ultimate'),
                 'A': ('ultimate', 'mega'), 'S': ('mega',)}       # the level masks of the Grade cups' rule kind 6 (E: the Rookie level rule)
-TYPES = ['dino', 'wing', 'animal', 'human', 'aberration']        # the kind(s) of a species ("types"); the Type cups keep their own id lists
+TYPES = ['dino', 'wing', 'animal', 'human', 'aberration', 'beetle']   # the kind(s) of a species ("types", the council's lists of 2026-12-17); a Type cup takes the Champions and up with its type
 SLEEP_CYCLES = ['16:00-01:00', '19:00-04:00', '22:00-07:00', '02:00-11:00', '07:00-16:00', '10:00-19:00',
                 'fresh', 'in-training']                             # SLEEP_PATTERN rows (partner_impl.c)
 TRAINING_TYPES = ['even', 'offense-speed', 'mp-brains', 'hp-defense', 'all-low']   # TRN_calculateTrainingMultiplier
@@ -861,25 +861,34 @@ _RESIDENTS = None
 
 
 def cup_recruit_bit(t):
-    """Bit 31 of the cup tag: the species is obtained by recruiting an NPC (a city resident, content/tables/city-residents.json,
+    """Bit 12 of the cup tag: the species is obtained by recruiting an NPC (a city resident, content/tables/city-residents.json,
     the disc's and Horizon's alike). The specialty cups (and the Filth Cup) draw it as a rival only once it is recruited."""
     global _RESIDENTS
     if _RESIDENTS is None:
         with open(os.path.join(ROOT, 'content/tables/city-residents.json')) as f:
             _RESIDENTS = {r['id'] for r in json.load(f)}
-    return (t in _RESIDENTS) << 31
+    return (t in _RESIDENTS) << 12
+
+
+# the Type cups' tag bits (rule kind 8): a species of that type, a Champion or higher; the other type-cup bits (24 and up to 26)
+# come from content/tables/cup-types.json
+TYPE_BITS = {'aberration': 23, 'dino': 27, 'wing': 28, 'animal': 29, 'human': 30, 'beetle': 31}
+
+
+def cup_type_bits(s):
+    return sum(1 << TYPE_BITS[x] for x in s.get('types', []) if LEVELS.index(s['level']) >= 4)
 
 
 def cup_tag(s, listed=False):
     """The cup tag of a species (CUP_TAG_* of include/dw/cup_rules.h): bits 0-9 its Fields, 10-11 the attribute,
     15-17 the level, 18 set for a species of the archive's partner list (`listed`) that is a Rookie or higher: the ones
     the arena draws as rivals without being recruited; 19-22 the first specialty + 1 (0: none); 23 and up the type cups'
-    lists (content/tables/cup-types.json, one bit per cup: 23 the Aberration Cup); 31 a species obtained by recruiting an NPC."""
+    lists (content/tables/cup-types.json, one bit per cup: 23 the Aberration Cup); 27-31 the Dino, Wing, Animal, Human and Beetle cups, from the species' types; 12 a species obtained by recruiting an NPC."""
     first = s['specialties'][0]
     level = LEVELS.index(s['level'])
     return (sum(1 << FIELDS.index(f) for f in s.get('fields', [])) | ATTRIBUTES.index(s['attribute']) << 10
             | level << 15 | (listed and level >= 3) << 18 | (ELEMENTS.index(first) + 1 if first else 0) << 19
-            | cup_type_bit(s['id']) | cup_recruit_bit(s['id']))
+            | cup_type_bit(s['id']) | cup_type_bits(s) | cup_recruit_bit(s['id']))
 
 
 def validate(s):

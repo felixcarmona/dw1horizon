@@ -5,7 +5,7 @@
   "attribute": "vaccine",
   "specialties": ["mech", "air", null],
   "fields": ["metal-empire"],
-  "types": ["aberration"],
+  "types": [],
   "techniques": [],
   "drop": {"item": "sm.recovery", "percent": 10},
   "effects_like": 122,

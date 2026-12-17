@@ -5,7 +5,7 @@
   "attribute": "vaccine",
   "specialties": ["mech", "battle", "air"],
   "fields": ["metal-empire", "virus-busters"],
-  "types": ["human"],
+  "types": ["human", "aberration"],
   "grades": ["B", "A"],
   "techniques": [],
   "drop": {"item": "sm.recovery", "percent": 0},

@@ -7,7 +7,7 @@
   "attribute": "data",
   "specialties": ["battle", "air", "ice"],
   "fields": ["deep-savers", "wind-guardians"],
-  "types": ["wing"],
+  "types": [],
   "grades": ["E", "D", "C"],
   "techniques": ["Sonic Jab", "Dynamite Kick (44)", "Tremar", "War Cry", "Muscle Charge", "Counter", "Wind Cutter",
                  "Super Slap"],

@@ -15,7 +15,7 @@
   "attribute": "vaccine",
   "specialties": ["nature", "battle", "fire"],
   "fields": ["nature-spirits", "jungle-troopers"],
-  "types": ["wing"],
+  "types": ["wing", "beetle"],
   "grades": ["A", "S"],
   "techniques": ["Prominence Beam", "Red Inferno", "Megaton Punch", "Counter", "Buster Dive", "Muscle Charge",
                  "Poison Claw", "Danger Sting", "Green Trap", "Insect Plague", "Bug",

@@ -7,7 +7,7 @@
   "attribute": "data",
   "specialties": ["mech", "battle", null],
   "fields": ["metal-empire"],
-  "types": ["aberration"],
+  "types": ["human"],
   "grades": ["D", "C", "B"],
   "techniques": ["Power Crane", "Reverse Prog", "Full Potential", "Metal Sprinter", "Pulse Laser", "Delete Program",
                  "Dynamite Kick (44)", "Muscle Charge", "War Cry", "Sonic Jab", "Genoside Attack"],

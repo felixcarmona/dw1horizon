@@ -6,7 +6,7 @@
   "attribute": "vaccine",
   "specialties": ["air", "light", "fire"],
   "fields": ["nature-spirits", "wind-guardians", "virus-busters", "jungle-troopers"],
-  "types": ["wing"],
+  "types": [],
   "grades": ["E", "D", "C"],
   "techniques": ["Spit Fire", "Heat Laser", "Electric Cloud", "Wind Cutter", "Spinning Shot", "Confused Storm",
                  "Hurricane", "Spiral Twister", "Holy Spark", "Shining Arrow", "Sacred Shield"],

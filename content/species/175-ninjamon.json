@@ -5,7 +5,7 @@
   "attribute": "data",
   "specialties": ["weapon", "nature", "battle"],
   "fields": ["nature-spirits", "virus-busters", "jungle-troopers", "unknown"],
-  "types": ["human"],
+  "types": ["aberration"],
   "grades": ["D", "C", "B"],
   "techniques": ["Magma Bomb", "Dynamite Kick (44)", "Charm Perfume", "Iga School Knife Throw", "Quick Slash",
                  "Blade Throw", "Armor Break", "War Stance", "Cross Cutter"],

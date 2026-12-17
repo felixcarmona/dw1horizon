@@ -7,7 +7,7 @@
   "attribute": "vaccine",
   "specialties": ["battle", "fire", null],
   "fields": ["nature-spirits", "wind-guardians", "metal-empire", "virus-busters", "dragons-roar", "unknown"],
-  "types": ["dino"],
+  "types": [],
   "grades": ["E", "D", "C"],
   "techniques": ["Sonic Jab", "Dynamite Kick (44)", "Muscle Charge", "War Cry", "Spit Fire", "Heat Laser",
                  "Fire Tower", "Blue Blaster"],

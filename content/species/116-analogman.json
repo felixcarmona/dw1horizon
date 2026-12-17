@@ -12,7 +12,7 @@
   },
   "attribute": "virus",
   "specialties": ["mech", "air", null],
-  "types": ["human"],
+  "types": [],
   "grades": ["A", "S"],
   "techniques": ["Static Elect", "Megalo Spark", "Delete Program", "Pulse Laser", "Reverse Prog", "DG Dimension",
                  "Full Potential", "Spiral Sword"],

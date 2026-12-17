@@ -7,7 +7,7 @@
   "attribute": "virus",
   "specialties": ["battle", "fire", "dark"],
   "fields": ["nightmare-soldiers", "unknown"],
-  "types": ["aberration"],
+  "types": ["dino", "aberration"],
   "grades": ["D", "C", "B"],
   "techniques": ["Megaton Punch", "Dynamite Kick (44)", "Muscle Charge", "War Cry", "Sonic Jab", "Tremar",
                  "Heat Laser", "Spit Fire", "Fire Tower", "Red Inferno", "Mega Flame",

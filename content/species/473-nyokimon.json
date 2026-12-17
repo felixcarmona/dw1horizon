@@ -7,7 +7,7 @@
   "attribute": "data",
   "specialties": ["nature", null, null],
   "fields": ["wind-guardians"],
-  "types": ["aberration"],
+  "types": [],
   "techniques": ["Bubble (113)"],
   "drop": {"item": "sm.recovery", "percent": 10},
   "effects_like": 1,

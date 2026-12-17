@@ -7,7 +7,7 @@
   "attribute": "data",
   "specialties": ["nature", "ice", null],
   "fields": ["wind-guardians", "jungle-troopers"],
-  "types": ["aberration"],
+  "types": [],
   "grades": ["E", "D", "C"],
   "techniques": ["Poison Powder", "Charm Perfume", "Mass Morph", "Insect Plague", "Tear Drop", "Aqua Magic",
                  "Winter Blast", "Poison Ivy"],

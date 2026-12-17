@@ -6,7 +6,7 @@
   "attribute": "data",
   "specialties": ["mech", "ice", "battle"],
   "fields": ["wind-guardians", "metal-empire", "dragons-roar"],
-  "types": ["dino"],
+  "types": ["dino", "wing"],
   "grades": ["B", "A"],
   "techniques": ["Dynamite Kick (44)", "Megaton Punch", "Giga Freeze", "Winter Blast", "Ice Statue", "Power Crane",
                  "Delete Program", "Pulse Laser", "Reverse Prog", "Metal Sprinter",

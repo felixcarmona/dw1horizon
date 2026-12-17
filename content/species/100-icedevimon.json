@@ -7,7 +7,7 @@
   "attribute": "virus",
   "specialties": ["ice", "battle", "dark"],
   "fields": ["nightmare-soldiers", "dark-area"],
-  "types": ["wing"],
+  "types": ["wing", "human"],
   "grades": ["D", "C", "B"],
   "techniques": ["Sonic Jab", "Counter", "War Cry", "Giga Freeze", "Ice Statue", "Muscle Charge",
                  "Dynamite Kick (44)", "Megaton Punch", "Aqua Magic", "Tear Drop", "Death Claw",

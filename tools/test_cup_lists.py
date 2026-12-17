@@ -113,11 +113,36 @@ class CupLists(unittest.TestCase):
         self.assertEqual(none, [])
 
     def test_aberration_cup_takes_exactly_its_listed_partners(self):
-        import json
-        listed = set(json.load(open(ROOT / 'content/tables/cup-types.json'))['aberration'])
-        self.assertEqual(set(self.entrants('Aberration')), {t for t in listed if self.level(t) >= 3})
+        # 2026-12-17 (Panon's list): the Aberration cup takes the partner species with the type, Champion and up
+        listed = {t for t, s in self.species.items() if 'partner' in s and 'aberration' in s['types'] and self.level(t) >= 4}
+        self.assertGreaterEqual(len(listed), 50)
+        self.assertEqual(set(self.entrants('Aberration')), listed)
         self.assertEqual(self.lists[CUPS.index('Aberration')][1], [RULE_MARK, 8, 23])
-        self.assertTrue(all('partner' in self.species[t] for t in listed))
+
+    def test_the_type_cups_take_champion_and_up_of_their_type_as_partners_and_rivals(self):
+        # 2026-12-17 (Panon): "The criteria for the player's partner and the rivals is the same: Champion, Ultimate or Mega of
+        # that Type"; the types are the council's lists (a species in several lists has several types); the cup tag has one
+        # bit per type (species.TYPE_BITS), the rule is kind 8 and the rival list is empty (no id list of its own)
+        bits = {'Dino': ('dino', 27), 'Wing': ('wing', 28), 'Animal': ('animal', 29), 'Human': ('human', 30),
+                'Beetle': ('beetle', 31), 'Aberration': ('aberration', 23)}
+        self.assertEqual(S.TYPE_BITS, {k: b for k, b in bits.values()})
+        for cup, (kind, bit) in bits.items():
+            want = {t for t, s in self.species.items() if 'partner' in s and kind in s['types'] and self.level(t) >= 4}
+            self.assertGreaterEqual(len(want), 15, cup)
+            self.assertEqual(set(self.entrants(cup)), want, cup)
+            for view in [SCRIPT] + COPIES:
+                lists = cup_lists(view.with_suffix('.py').read_text(), (2, 3))
+                self.assertEqual(lists[CUPS.index(cup)], ([RULE_MARK, 8, bit], [] if cup != 'Aberration' else []), (view, cup))
+            for t, s in self.species.items():
+                self.assertEqual(S.cup_tag(s) >> bit & 1, int(kind in s['types'] and self.level(t) >= 4), (cup, s['name']))
+        # a Rookie never has a type bit; the wiki's lists are the council's (a few names the lists spell differently are checked below)
+        self.assertEqual([t for t, s in self.species.items() if self.level(t) < 4 and S.cup_type_bits(s)], [])
+        by = {s['name']: s for s in self.species.values() if 'partner' in s}
+        for name, kinds in (('Greymon', ['dino']), ('Kabuterimon', ['wing', 'beetle']), ('Kimeramon', ['dino', 'wing', 'animal', 'human', 'aberration', 'beetle']),
+                            ('Garurumon', ['animal']), ('Angemon', ['wing', 'human']), ('Digmon', ['beetle']),
+                            ('Suijinmon', ['aberration']), ('Lighdramon', ['animal'])):
+            if name in by:
+                self.assertEqual(sorted(by[name]['types']), sorted(kinds), name)
 
     def test_version_h_cup_takes_exactly_its_twenty_and_opens_with_the_recruitable_ones(self):
         # 2026-12-17 (Panon): entrants and rivals are the same twenty species (rule kind 9, bit 24); the cup opens once every
@@ -192,7 +217,7 @@ class CupLists(unittest.TestCase):
                 self.assertGreaterEqual(len(set_.intersection(last) if last else set_), least, (view, cup))
                 if kind >= 3:
                     upto = []
-                    for t in last:
+                    for t in (last or sorted(set_)):
                         if t > kind:
                             break
                         upto.append(t)
@@ -309,13 +334,13 @@ class CupLists(unittest.TestCase):
 
     def test_recruit_species_are_rivals_only_once_recruited_and_never_asked_of_the_partner(self):
         # 2026-12-17 (Panon): in the Grade, attribute, Field, specialty and type cups (every rule cup, STD_pickOpponents) a
-        # species obtained by recruiting an NPC is drawn as a rival only once recruited: cup-tag bit 31 marks exactly the city
+        # species obtained by recruiting an NPC is drawn as a rival only once recruited: cup-tag bit 12 marks exactly the city
         # residents, the disc's and Horizon's; the rule itself (cupRuleHolds) ignores the bit, so the partner entry asks nothing
         residents = {r['id'] for r in json.load(open(ROOT / 'content/tables/city-residents.json'))}
-        self.assertLess(len(json.load(open(ROOT / 'content/tables/cup-types.json'))) + 23, 31)   # no type bit reaches 31
+        self.assertLess(len([k for k in json.load(open(ROOT / 'content/tables/cup-types.json')) if k[0] != '_']) + 23, 28)   # the json bits stop before the type cups' 27 to 31
         for t, s in self.species.items():
-            self.assertEqual(S.cup_tag(s) >> 31 & 1, int(t in residents), t)
-            self.assertEqual(S.cup_tag(s) & 0x7fffffff, S.cup_tag(s) ^ (int(t in residents) << 31))
+            self.assertEqual(S.cup_tag(s) >> 12 & 1, int(t in residents), t)
+            self.assertEqual(S.cup_tag(s) & ~(1 << 12), S.cup_tag(s) ^ (int(t in residents) << 12))
         # every rule cup keeps entrants that are residents (the entry is not gated) and still has rivals before any recruit
         for cup in ('Fire', 'Grapple', 'ThunderWind', 'Cool', 'Nature', 'Metalic', 'Dark', 'Holy', 'Aqua', 'Blade', 'Gaia', 'Filth'):
             entrants = set(self.entrants(cup))
@@ -352,17 +377,13 @@ class CupLists(unittest.TestCase):
                 self.assertEqual(reqs[CUPS.index(cup)][0], [0, 0, 0], (view, cup))
         self.assertGreaterEqual(len(self.pool('battle')), 20)        # Grapple: plenty of partner species
 
-    def test_every_species_has_types_and_the_type_cups_agree(self):
-        cups = {'dino': 'Dino', 'wing': 'Wing', 'animal': 'Animal', 'human': 'Human'}
+    def test_species_types_are_valid_and_follow_the_council_lists(self):
         for t, s in self.species.items():
-            if t == 114:
-                continue                               # the empty placeholder
-            self.assertTrue(s.get('types'), s['name'])
-            self.assertEqual(sorted(set(s['types']) - set(S.TYPES)), [], s['name'])
-        for kind, cup in cups.items():
-            for t in self.lists[CUPS.index(cup)][1]:
-                if t in self.species:
-                    self.assertIn(kind, self.species[t]['types'], (cup, t))
+            self.assertEqual(sorted(set(s.get('types', [])) - set(S.TYPES)), [], s['name'])
+        # Panon's lists (2026-12-17): a species named in a list has the type; no list names a Rookie or a species of no list
+        self.assertIn('beetle', S.TYPES)
+        counts = {k: sum(1 for t, s in self.species.items() if 'partner' in s and k in s['types']) for k in S.TYPES}
+        self.assertEqual(counts, {'dino': 43, 'wing': 59, 'animal': 58, 'human': 77, 'aberration': 55, 'beetle': 17})
 
     def test_every_species_grades_are_the_cups_it_can_enter(self):
         # Panon 2026-12-17: "grades" lists every Grade cup the species can enter, by the level windows of the cups' rule

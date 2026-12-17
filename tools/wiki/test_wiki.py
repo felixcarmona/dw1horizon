@@ -65,7 +65,7 @@ class WikiTests(unittest.TestCase):
         spec=importlib.util.spec_from_file_location('wiki_tags',Path(__file__).with_name('build.py'))
         module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
         working={s['id']:s for s in model.load('working')['species']}
-        agumon=working[3]
+        agumon=working[5]   # Greymon: Agumon (a Rookie) is in no council type list
         self.assertIn('nature-spirits',agumon['fields'])
         self.assertEqual(agumon['types'],['dino'])
         for lang in TAGGED_LANGS:
@@ -74,9 +74,10 @@ class WikiTests(unittest.TestCase):
             html=pages.tags(agumon)
             for key in agumon['fields']:self.assertIn(pages.t('data.field.'+key),html)
             self.assertIn(pages.t('data.type.dino'),html)
-            self.assertEqual(agumon['grades'],['E','D','C'])
-            for g in 'EDC':self.assertIn(pages.t('data.grade.'+g),html)
+            self.assertEqual(agumon['grades'],['D','C','B'])
+            for g in 'DCB':self.assertIn(pages.t('data.grade.'+g),html)
             self.assertNotIn(pages.t('data.grade.S'),html)
+            self.assertNotIn(pages.t('data.grade.E'),html)
             self.assertIn(pages.t('data.grades')+'</dt>',html)
             self.assertIn(pages.t('data.fields'),html)
             self.assertNotIn('data.field',html)

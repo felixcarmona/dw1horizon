@@ -7,7 +7,7 @@
   "attribute": "vaccine",
   "specialties": ["fire", "battle", "dark"],
   "fields": ["nature-spirits", "deep-savers", "nightmare-soldiers", "metal-empire", "virus-busters", "dragons-roar"],
-  "types": ["dino"],
+  "types": [],
   "grades": ["D", "C", "B"],
   "techniques": ["Spit Fire", "Fire Tower", "Magma Bomb", "Prominence Beam", "Heat Laser", "Red Inferno",
                  "Meltdown", "Dynamite Kick (44)", "Counter", "Muscle Charge", "Megalo Spark",

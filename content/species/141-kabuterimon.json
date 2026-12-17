@@ -5,7 +5,7 @@
   "attribute": "vaccine",
   "specialties": ["nature", null, "air"],
   "fields": ["nature-spirits", "wind-guardians", "jungle-troopers"],
-  "types": ["wing"],
+  "types": ["wing", "beetle"],
   "grades": ["D", "C", "B"],
   "techniques": ["Prominence Beam", "Danger Sting", "Charm Perfume", "Mass Morph", "Electro Shocker"],
   "drop": {"item": "sm.recovery", "percent": 0},

@@ -7,7 +7,7 @@
   "attribute": "virus",
   "specialties": ["dark", "battle", "air"],
   "fields": ["nightmare-soldiers", "unknown"],
-  "types": ["wing"],
+  "types": ["wing", "aberration"],
   "grades": ["D", "C", "B"],
   "techniques": ["Sonic Jab", "Dynamite Kick (44)", "Muscle Charge", "War Cry", "Tremar", "Counter",
                  "Electric Cloud", "Static Elect", "Wind Cutter", "Confused Storm", "Death Claw",

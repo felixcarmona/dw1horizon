@@ -7,7 +7,7 @@
   "attribute": "data",
   "specialties": ["mech", "ice", "dark"],
   "fields": ["nature-spirits", "wind-guardians", "metal-empire", "virus-busters"],
-  "types": ["animal"],
+  "types": [],
   "grades": ["A", "S"],
   "techniques": ["Ice Statue", "Aurora Freeze", "Giga Freeze", "Water Blit", "Ice Needle", "Winter Blast",
                  "All Range Beam", "DG Dimension", "Delete Program", "Pulse Laser", "Megaton Punch",

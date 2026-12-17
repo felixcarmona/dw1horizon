@@ -5,7 +5,7 @@
   "attribute": "data",
   "specialties": ["ice", null, "air"],
   "fields": ["deep-savers"],
-  "types": ["dino"],
+  "types": ["animal"],
   "grades": ["D", "C", "B"],
   "techniques": [],
   "drop": {"item": "sm.recovery", "percent": 0},

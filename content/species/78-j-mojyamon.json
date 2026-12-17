@@ -5,7 +5,7 @@
   "attribute": "vaccine",
   "specialties": ["battle", "nature", "earth"],
   "fields": ["nature-spirits"],
-  "types": ["animal"],
+  "types": ["human"],
   "grades": ["D", "C", "B"],
   "techniques": ["Dynamite Kick (44)", "Megaton Punch", "Water Blit", "Green Trap", "Mass Morph", "Rock Throw",
                  "Sand Blast", "Stone Skin", "Boulder Crash", "Fissure"],

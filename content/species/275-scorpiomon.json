@@ -7,7 +7,7 @@
   "attribute": "data",
   "specialties": ["earth", "ice", "battle"],
   "fields": ["nature-spirits"],
-  "types": ["aberration"],
+  "types": ["animal", "beetle"],
   "grades": ["B", "A"],
   "techniques": ["Water Blit", "Aurora Freeze", "Ice Statue", "Giga Freeze", "Ice Needle", "Winter Blast",
                  "Megaton Punch", "Buster Dive", "Counter", "Dynamite Kick (44)", "Danger Sting",

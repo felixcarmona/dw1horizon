@@ -7,7 +7,7 @@
   "attribute": "vaccine",
   "specialties": ["earth", "battle", "nature"],
   "fields": ["nature-spirits", "nightmare-soldiers", "jungle-troopers"],
-  "types": ["aberration"],
+  "types": ["beetle"],
   "grades": ["D", "C", "B"],
   "techniques": ["Tremar", "Megaton Punch", "Muscle Charge", "War Cry", "Sonic Jab", "Dynamite Kick (44)",
                  "Green Trap", "Mass Morph", "Insect Plague", "Poison Claw", "Drill Spin",

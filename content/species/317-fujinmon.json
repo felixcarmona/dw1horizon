@@ -7,7 +7,7 @@
   "attribute": "vaccine",
   "specialties": ["air", "mech", "battle"],
   "fields": ["wind-guardians"],
-  "types": ["human"],
+  "types": ["human", "aberration"],
   "grades": ["A", "S"],
   "techniques": ["Hurricane", "Confused Storm", "Thunder Justice", "Spinning Shot", "Megalo Spark", "Wind Cutter",
                  "Power Crane", "DG Dimension", "All Range Beam", "Delete Program", "Megaton Punch",

@@ -7,7 +7,7 @@
   "attribute": "virus",
   "specialties": ["water", "ice", "battle"],
   "fields": ["deep-savers"],
-  "types": ["aberration"],
+  "types": [],
   "grades": ["E", "D", "C"],
   "techniques": ["Water Blit", "Tear Drop", "Aqua Magic", "Winter Blast", "Sonic Jab", "Muscle Charge", "War Cry",
                  "Blasting Spout", "Poison Powder", "Charm Perfume", "Bubble Shot", "Aqua Jet",

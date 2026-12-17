@@ -5,7 +5,7 @@
   "attribute": "vaccine",
   "specialties": ["water", "ice", "air"],
   "fields": ["nature-spirits", "deep-savers"],
-  "types": ["dino"],
+  "types": [],
   "grades": ["E", "D", "C"],
   "techniques": ["Static Elect", "Electric Cloud", "Water Blit", "Aqua Magic", "Electric Shock", "Bubble Shot",
                  "Aqua Jet", "Rain Dance", "Whirlpool", "Hydro Cannon", "Sea Crush"],

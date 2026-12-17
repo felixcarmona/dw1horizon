@@ -7,7 +7,7 @@
   "attribute": "virus",
   "specialties": ["water", "ice", "battle"],
   "fields": ["deep-savers"],
-  "types": ["aberration"],
+  "types": ["animal"],
   "grades": ["D", "C", "B"],
   "techniques": ["Giga Freeze", "Water Blit", "Aqua Magic", "Tear Drop", "Winter Blast", "Ice Needle",
                  "Megaton Punch", "Muscle Charge", "War Cry", "Sonic Jab", "Hydro Pressure",

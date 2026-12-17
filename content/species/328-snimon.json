@@ -7,7 +7,7 @@
   "attribute": "vaccine",
   "specialties": ["weapon", "nature", "air"],
   "fields": ["virus-busters", "unknown"],
-  "types": ["wing"],
+  "types": ["wing", "beetle"],
   "grades": ["D", "C", "B"],
   "techniques": ["Sonic Jab", "Muscle Charge", "War Cry", "Tremar", "Dynamite Kick (44)", "Wind Cutter",
                  "Static Elect", "Electric Cloud", "Poison Claw", "Mass Morph", "Bit Bomb",

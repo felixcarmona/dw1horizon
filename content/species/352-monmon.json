@@ -7,7 +7,7 @@
   "attribute": "virus",
   "specialties": ["battle", "air", null],
   "fields": ["nature-spirits"],
-  "types": ["animal"],
+  "types": [],
   "grades": ["E", "D", "C"],
   "techniques": ["Sonic Jab", "Dynamite Kick (44)", "Muscle Charge", "War Cry", "Wind Cutter", "Static Elect",
                  "Electric Cloud", "Boom Bubble"],

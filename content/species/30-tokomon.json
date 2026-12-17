@@ -6,7 +6,7 @@
   "attribute": "data",
   "specialties": ["air", "battle", "light"],
   "fields": ["virus-busters"],
-  "types": ["aberration"],
+  "types": [],
   "techniques": ["Bubble (119)"],
   "drop": {"item": "sm.recovery", "percent": 10},
   "model": {"name": "TOKO", "bones": 11, "radius": 100, "height": 160},

@@ -7,7 +7,7 @@
   "attribute": "data",
   "specialties": ["earth", "battle", null],
   "fields": ["nature-spirits", "nightmare-soldiers", "metal-empire", "unknown"],
-  "types": ["aberration"],
+  "types": [],
   "grades": ["E", "D", "C"],
   "techniques": ["Megaton Punch", "Buster Dive", "Tremar", "Muscle Charge", "War Cry", "Sonic Jab",
                  "Dynamite Kick (44)", "Pummel Whack", "Rock Throw", "Sand Blast", "Stone Skin"],
