@@ -6,6 +6,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PATCH = ROOT / 'mods/patches/Arena-cup-list.patch'
+LATER = ROOT / 'mods/patches/Grade-cups-by-level-a-cup-rule-that-takes-a-mask-of-.patch'   # moved Grade A's three items to cup 3
+
+
+def effective_patch():
+    """The card's source: the Arena cup list patch with the lines the later patch changes (its -/+ lines of dget.c)."""
+    text = PATCH.read_text()
+    later = LATER.read_text().split('diff --git a/src/dget/dget.c', 1)[1].split('\ndiff --git', 1)[0].splitlines()
+    gone = [l[1:].strip() for l in later if l.startswith('-') and not l.startswith('---')]
+    came = [l[1:].strip() for l in later if l.startswith('+') and not l.startswith('+++')]
+    for old, new in zip(gone, came):
+        if old in text:
+            text = text.replace(old, new)
+    return text
 
 
 def script_prizes():
@@ -36,10 +49,10 @@ def script_prizes():
 
 class CupPrizes(unittest.TestCase):
     def test_card_matches_scripts(self):
-        patch = PATCH.read_text()
+        patch = effective_patch()
         table = patch.split('CUP_PRIZE[NUM_CUPS][3] = {', 1)[1].split('};', 1)[0]
         rows = [tuple(int(n) for n in r.split(',')) for r in re.findall(r'\{\s*(\d+, \d+, \d+)\s*\}', table)]
-        more = [int(n) for n in re.search(r"CUP_S_ITEM\(i\)\s+\(\(i\) == 0 \? (\d+) : (\d+)\)", patch).groups()]
+        more = [int(n) for n in re.search(r"CUP_A_ITEM\(i\)\s+\(\(i\) == 0 \? (\d+) : (\d+)\)", patch).groups()]
         want = script_prizes()
         self.assertEqual(len(rows), 43)
         for cup, row in enumerate(rows):
@@ -48,7 +61,7 @@ class CupPrizes(unittest.TestCase):
                 continue
             bits, count, items = want[cup]
             self.assertEqual(row, (bits, count, items[0]), cup)
-            self.assertEqual(items[1:], more if cup == 4 else [], cup)
+            self.assertEqual(items[1:], more if cup == 3 else [], cup)
 
     def test_the_row_the_card_leaves_out_is_blank(self):
         """The card draws the script's cup text without its fifth row: no language may put words there."""

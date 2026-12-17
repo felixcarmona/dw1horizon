@@ -56,15 +56,34 @@ def step0():    # section 51
                     narrator.say(t51.u9)
                     jump_to_script(204, 51)
             jump_to_script(204, 51)
-        if tournament.cup == 3:
+        roll = random.roll(2)
+        if tournament.cup == 3 and roll == 0:
             give(bits=8000)
-            narrator.say(t51.u10)
-            give(Item.Flamingmane)
+            narrator.say(t51.u13)
+            give(Item.DVChipA)
             if engine.item_did_not_fit:
-                slot0.say(t51.u11)
+                slot0.say(t51.u14)
                 pick_item()
                 take_picked(all=True)
-                give(Item.Flamingmane)
+                give(Item.DVChipA)
+        elif tournament.cup == 3 and roll == 1:
+            give(bits=8000)
+            narrator.say(t51.u15)
+            give(Item.DVChipD)
+            if engine.item_did_not_fit:
+                slot0.say(t51.u16)
+                pick_item()
+                take_picked(all=True)
+                give(Item.DVChipD)
+        elif tournament.cup == 3 and roll == 2:
+            give(bits=8000)
+            narrator.say(t51.u17)
+            give(Item.DVChipE)
+            if engine.item_did_not_fit:
+                slot0.say(t51.u18)
+                pick_item()
+                take_picked(all=True)
+                give(Item.DVChipE)
         roll = random.roll(99)
         if tournament.cup == 3:
             if tamer.level != 10:
@@ -73,34 +92,15 @@ def step0():    # section 51
                     narrator.say(t51.u12)
                     jump_to_script(204, 51)
             jump_to_script(204, 51)
-        roll = random.roll(2)
-        if tournament.cup == 4 and roll == 0:
+        if tournament.cup == 4:
             give(bits=10000)
-            narrator.say(t51.u13)
-            give(Item.MetalPart)
+            narrator.say(t51.u10)
+            give(Item.ChainMelon)
             if engine.item_did_not_fit:
-                slot0.say(t51.u14)
+                slot0.say(t51.u11)
                 pick_item()
                 take_picked(all=True)
-                give(Item.MetalPart)
-        elif tournament.cup == 4 and roll == 1:
-            give(bits=10000)
-            narrator.say(t51.u15)
-            give(Item.FatalBone)
-            if engine.item_did_not_fit:
-                slot0.say(t51.u16)
-                pick_item()
-                take_picked(all=True)
-                give(Item.FatalBone)
-        elif tournament.cup == 4 and roll == 2:
-            give(bits=10000)
-            narrator.say(t51.u17)
-            give(Item.MegaHand)
-            if engine.item_did_not_fit:
-                slot0.say(t51.u18)
-                pick_item()
-                take_picked(all=True)
-                give(Item.MegaHand)
+                give(Item.ChainMelon)
         roll = random.roll(99)
         if tournament.cup == 4:
             if tamer.level != 10:

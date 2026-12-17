@@ -2,8 +2,8 @@
  "s168.sec10.u0": [
   [
    "- Catégorie D -",
-   "Un tournoi surtout pour",
-   "les Digimon Disciples.",
+   "Un tournoi pour les Digimon",
+   "Disciples et Champions.",
    "",
    "",
    "Duels, 3 tours, 8 inscrits",
@@ -13,8 +13,8 @@
  "s168.sec10.u1": [
   [
    "- Catégorie C -",
-   "Un tournoi surtout pour",
-   "les Digimon Champions.",
+   "Digimon Disciples et Champions.",
+   "Rivaux : tous Champions.",
    "",
    "",
    "Duels, 3 tours, 8 inscrits",
@@ -24,8 +24,8 @@
  "s168.sec10.u2": [
   [
    "- Catégorie B -",
-   "Pour les Digimon Champions",
-   "sûrs de leur force.",
+   "Pour les Digimon Champions et",
+   "Ultimes sûrs de leur force.",
    "",
    "",
    "Duels, 3 tours, 8 inscrits",
@@ -35,8 +35,8 @@
  "s168.sec10.u3": [
   [
    "- Catégorie A -",
-   "Un tournoi surtout pour",
-   "les Digimon Ultimes.",
+   "Digimon Ultimes et Méga.",
+   "Rivaux : tous Ultimes.",
    "",
    "",
    "Duels, 3 tours, 8 inscrits",
@@ -46,8 +46,8 @@
  "s168.sec10.u4": [
   [
    "- Catégorie S -",
-   "Là où se réunissent",
-   "les Digimon les plus forts.",
+   "Seuls les Digimon Méga.",
+   "Les plus forts de tous.",
    "",
    "",
    "Duels, 3 tours, 8 inscrits",
@@ -111,12 +111,12 @@
  "s168.sec10.u10": [
   [
    "- Coupe Version O -",
-   "Accès : tout Digimon Méga, et",
-   "de la Version O : Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "Accès : Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon et Gigadramon.",
-   "Duels, 3 tours, 8 inscrits"
+   "IceLeomon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s168.sec10.u11": [

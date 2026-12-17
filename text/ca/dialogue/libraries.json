@@ -3376,8 +3376,8 @@
  "s209.sec10.u0": [
   [
    "- Grau D -",
-   "Torneig per a Digimon Novells.",
-   "",
+   "Torneig per a Digimon Novells",
+   "i Campions.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -3387,8 +3387,8 @@
  "s209.sec10.u1": [
   [
    "- Grau C -",
-   "Torneig per a Digimon Campions.",
-   "",
+   "Digimon Novells i Campions.",
+   "Els rivals són Campions.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -3398,8 +3398,8 @@
  "s209.sec10.u2": [
   [
    "- Grau B -",
-   "Per a Campions que confien en",
-   "la seva força.",
+   "Per a Campions i Perfectes que",
+   "confien en la seva força.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -3409,8 +3409,8 @@
  "s209.sec10.u3": [
   [
    "- Grau A -",
-   "Torneig per a Digimon",
-   "Perfectes.",
+   "Digimon Perfectes i Mega.",
+   "Els rivals són Perfectes.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -3420,8 +3420,8 @@
  "s209.sec10.u4": [
   [
    "- Grau S -",
-   "Reuneix els Digimon més forts.",
-   "",
+   "Només Digimon Mega.",
+   "Els més forts de tots.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -3485,12 +3485,12 @@
  "s209.sec10.u10": [
   [
    "- Copa Versió O -",
-   "Entrada: tot Digimon Mega,",
-   "i de la Versió O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "Entrada: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon i Gigadramon.",
-   "Individual, 3 rondes, 8 places"
+   "IceLeomon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s209.sec10.u11": [
@@ -4425,8 +4425,8 @@
  "s213.sec10.u0": [
   [
    "- Grau D -",
-   "Torneig per a Digimon Novells.",
-   "",
+   "Torneig per a Digimon Novells",
+   "i Campions.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -4436,8 +4436,8 @@
  "s213.sec10.u1": [
   [
    "- Grau C -",
-   "Torneig per a Digimon Campions.",
-   "",
+   "Digimon Novells i Campions.",
+   "Els rivals són Campions.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -4447,8 +4447,8 @@
  "s213.sec10.u2": [
   [
    "- Grau B -",
-   "Per a Campions que confien en",
-   "la seva força.",
+   "Per a Campions i Perfectes que",
+   "confien en la seva força.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -4458,8 +4458,8 @@
  "s213.sec10.u3": [
   [
    "- Grau A -",
-   "Torneig per a Digimon",
-   "Perfectes.",
+   "Digimon Perfectes i Mega.",
+   "Els rivals són Perfectes.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -4469,8 +4469,8 @@
  "s213.sec10.u4": [
   [
    "- Grau S -",
-   "Reuneix els Digimon més forts.",
-   "",
+   "Només Digimon Mega.",
+   "Els més forts de tots.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -4534,12 +4534,12 @@
  "s213.sec10.u10": [
   [
    "- Copa Versió O -",
-   "Entrada: tot Digimon Mega,",
-   "i de la Versió O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "Entrada: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon i Gigadramon.",
-   "Individual, 3 rondes, 8 places"
+   "IceLeomon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s213.sec10.u11": [
@@ -5065,8 +5065,8 @@
  ],
  "s214.sec51.u10": [
   [
-   "Premi al campió: 8000 Bits! Has",
-   "rebut 1 x {color 6}Crinera de foc{color 1}!"
+   "Premi al campió: 10000 Bits!",
+   "Has rebut 1 x {color 6}Meló passat{color 1}!"
   ]
  ],
  "s214.sec51.u11": [
@@ -5082,9 +5082,8 @@
  ],
  "s214.sec51.u13": [
   [
-   "Premi al campió: 10000 Bits!",
-   "Has rebut 1 x {color 6}Peça",
-   "metàl·lica{color 1}!"
+   "Premi al campió: 8000 Bits!",
+   "Has rebut 1 x {color 6}Xip DV A{color 1}!"
   ]
  ],
  "s214.sec51.u14": [
@@ -5094,8 +5093,8 @@
  ],
  "s214.sec51.u15": [
   [
-   "Premi al campió: 10000 Bits!",
-   "Has rebut 1 x {color 6}Os fatal{color 1}!"
+   "Premi al campió: 8000 Bits!",
+   "Has rebut 1 x {color 6}Xip DV D{color 1}!"
   ]
  ],
  "s214.sec51.u16": [
@@ -5105,8 +5104,8 @@
  ],
  "s214.sec51.u17": [
   [
-   "Premi al campió: 10000 Bits!",
-   "Has rebut 1 x {color 6}Mà mega{color 1}!"
+   "Premi al campió: 8000 Bits!",
+   "Has rebut 1 x {color 6}Xip DV E{color 1}!"
   ]
  ],
  "s214.sec51.u18": [

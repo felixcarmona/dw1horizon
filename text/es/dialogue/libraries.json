@@ -1768,8 +1768,8 @@
  "s209.sec10.u0": [
   [
    "- Categoría D -",
-   "Torneo pensado sobre todo",
-   "para Digimon Novato.",
+   "Torneo para Digimon Novato",
+   "y Campeón.",
    "",
    "",
    "Individual, 3 rondas, 8 plazas",
@@ -1779,8 +1779,8 @@
  "s209.sec10.u1": [
   [
    "- Categoría C -",
-   "Torneo pensado sobre todo",
-   "para Digimon Campeón.",
+   "Digimon Novato y Campeón.",
+   "Los rivales son Campeón.",
    "",
    "",
    "Individual, 3 rondas, 8 plazas",
@@ -1790,8 +1790,8 @@
  "s209.sec10.u2": [
   [
    "- Categoría B -",
-   "Para Digimon Campeón que",
-   "confían en su fuerza.",
+   "Para Digimon Campeón y Perfecto",
+   "que confían en su fuerza.",
    "",
    "",
    "Individual, 3 rondas, 8 plazas",
@@ -1801,8 +1801,8 @@
  "s209.sec10.u3": [
   [
    "- Categoría A -",
-   "Torneo pensado sobre todo",
-   "para Digimon Perfecto.",
+   "Digimon Perfecto y Mega.",
+   "Los rivales son Perfecto.",
    "",
    "",
    "Individual, 3 rondas, 8 plazas",
@@ -1812,8 +1812,8 @@
  "s209.sec10.u4": [
   [
    "- Categoría S -",
-   "Aquí se reúnen los Digimon",
-   "más fuertes de todos.",
+   "Solo Digimon Mega.",
+   "Los más fuertes de todos.",
    "",
    "",
    "Individual, 3 rondas, 8 plazas",
@@ -1877,12 +1877,12 @@
  "s209.sec10.u10": [
   [
    "- Copa Versión O -",
-   "Entrada: todo Digimon Mega,",
-   "y de la Versión O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "Entrada: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon y Gigadramon.",
-   "Individual, 3 rondas, 8 plazas"
+   "IceLeomon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s209.sec10.u11": [
@@ -2581,8 +2581,8 @@
  "s213.sec10.u0": [
   [
    "- Categoría D -",
-   "Torneo pensado sobre todo",
-   "para Digimon Novato.",
+   "Torneo para Digimon Novato",
+   "y Campeón.",
    "",
    "",
    "Individual, 3 rondas, 8 plazas",
@@ -2592,8 +2592,8 @@
  "s213.sec10.u1": [
   [
    "- Categoría C -",
-   "Torneo pensado sobre todo",
-   "para Digimon Campeón.",
+   "Digimon Novato y Campeón.",
+   "Los rivales son Campeón.",
    "",
    "",
    "Individual, 3 rondas, 8 plazas",
@@ -2603,8 +2603,8 @@
  "s213.sec10.u2": [
   [
    "- Categoría B -",
-   "Para Digimon Campeón que",
-   "confían en su fuerza.",
+   "Para Digimon Campeón y Perfecto",
+   "que confían en su fuerza.",
    "",
    "",
    "Individual, 3 rondas, 8 plazas",
@@ -2614,8 +2614,8 @@
  "s213.sec10.u3": [
   [
    "- Categoría A -",
-   "Torneo pensado sobre todo",
-   "para Digimon Perfecto.",
+   "Digimon Perfecto y Mega.",
+   "Los rivales son Perfecto.",
    "",
    "",
    "Individual, 3 rondas, 8 plazas",
@@ -2625,8 +2625,8 @@
  "s213.sec10.u4": [
   [
    "- Categoría S -",
-   "Aquí se reúnen los Digimon",
-   "más fuertes de todos.",
+   "Solo Digimon Mega.",
+   "Los más fuertes de todos.",
    "",
    "",
    "Individual, 3 rondas, 8 plazas",
@@ -2690,12 +2690,12 @@
  "s213.sec10.u10": [
   [
    "- Copa Versión O -",
-   "Entrada: todo Digimon Mega,",
-   "y de la Versión O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "Entrada: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon y Gigadramon.",
-   "Individual, 3 rondas, 8 plazas"
+   "IceLeomon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s213.sec10.u11": [
@@ -3149,9 +3149,9 @@
  "s214.sec51.u10": [
   [
    "",
-   "Premio: ¡8000 Bits!",
+   "Premio: ¡10000 Bits!",
    "",
-   "¡Has ganado {color 6}Melena llameante{color 1}!"
+   "¡Has ganado {color 6}Melón pasado{color 1}!"
   ]
  ],
  "s214.sec51.u11": "¡No puedes llevar nada más!",
@@ -3164,27 +3164,27 @@
  "s214.sec51.u13": [
   [
    "",
-   "Premio: ¡10000 Bits!",
+   "Premio: ¡8000 Bits!",
    "",
-   "¡Has ganado {color 6}Pieza metálica{color 1}!"
+   "¡Has ganado {color 6}Chip DV A{color 1}!"
   ]
  ],
  "s214.sec51.u14": "¡No puedes llevar nada más!",
  "s214.sec51.u15": [
   [
    "",
-   "Premio: ¡10000 Bits!",
+   "Premio: ¡8000 Bits!",
    "",
-   "¡Has ganado {color 6}Hueso fatal{color 1}!"
+   "¡Has ganado {color 6}Chip DV D{color 1}!"
   ]
  ],
  "s214.sec51.u16": "¡No puedes llevar nada más!",
  "s214.sec51.u17": [
   [
    "",
-   "Premio: ¡10000 Bits!",
+   "Premio: ¡8000 Bits!",
    "",
-   "¡Has ganado {color 6}Mano mega{color 1}!"
+   "¡Has ganado {color 6}Chip DV E{color 1}!"
   ]
  ],
  "s214.sec51.u18": "¡No puedes llevar nada más!",

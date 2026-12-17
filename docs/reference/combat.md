@@ -841,7 +841,7 @@ PStat 4 (species) and triggers 37, 38, 39. `updateTournamentRegistration`
 until something clears that bit (not seen here). Cups: 0–5 Grade D, C, B, A,
 S, R; 6–10 Version 1–4 and 0; 11–17 Fire, Grapple, Thunder Wind, Cool, Nature,
 Metalic, Filth; 18–22 Dino, Wing, Animal, Human, Beetle (`TOURNAMENT_NAMES`).
-Horizon adds cups 23–37 (Rookie, Champion, Ultimate, Mega; Vaccine, Data, Virus; Nature Spirits, Deep Savers,
+Horizon makes the Grade cups level rules (2026-12-17: D and C Rookie and Champion, B Champion and Ultimate, A Ultimate and Mega, S Mega; kind 6, a mask of levels; prizes S 10000 Bits and a Chain Melon, A 8000 Bits and one of DV Chip A, D or E) and adds cups 23–37 (Rookie, Champion, Ultimate, Mega; Vaccine, Data, Virus; Nature Spirits, Deep Savers,
 Nightmare Soldiers, Wind Guardians, Metal Empire, Virus Busters, Dragon's Roar, Jungle Troopers) and lets list 3 state a rule in its first three bytes
 (`253, kind, value`); the rivals are then chosen in the arena overlay (`STD_pickOpponents`), not in `startTournament`:
 see [engine-patches.md](engine-patches.md), Tournaments.

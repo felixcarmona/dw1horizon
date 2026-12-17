@@ -14,7 +14,7 @@
   [
    "- Grade D -",
    "Turnamen untuk Digimon",
-   "Rookie.",
+   "Rookie dan Champion.",
    "",
    "",
    "Tunggal, 3 babak, 8 peserta",
@@ -24,8 +24,8 @@
  "s102.sec10.u1": [
   [
    "- Grade C -",
-   "Turnamen untuk Digimon",
-   "Champion.",
+   "Digimon Rookie dan Champion.",
+   "Semua lawan adalah Champion.",
    "",
    "",
    "Tunggal, 3 babak, 8 peserta",
@@ -35,8 +35,8 @@
  "s102.sec10.u2": [
   [
    "- Grade B -",
-   "Untuk Digimon Champion",
-   "yang yakin akan kekuatannya.",
+   "Untuk Digimon Champion dan",
+   "Ultimate yang yakin kuat.",
    "",
    "",
    "Tunggal, 3 babak, 8 peserta",
@@ -46,8 +46,8 @@
  "s102.sec10.u3": [
   [
    "- Grade A -",
-   "Turnamen untuk Digimon",
-   "Ultimate.",
+   "Digimon Ultimate dan Mega.",
+   "Semua lawan adalah Ultimate.",
    "",
    "",
    "Tunggal, 3 babak, 8 peserta",
@@ -57,8 +57,8 @@
  "s102.sec10.u4": [
   [
    "- Grade S -",
-   "Tempat berkumpulnya Digimon",
-   "terkuat dari semuanya.",
+   "Hanya Digimon Mega.",
+   "Yang terkuat dari semuanya.",
    "",
    "",
    "Tunggal, 3 babak, 8 peserta",
@@ -122,12 +122,12 @@
  "s102.sec10.u10": [
   [
    "- Piala Versi O -",
-   "Syarat: semua Digimon Mega,",
-   "dan dari Versi O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "Syarat: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon dan Gigadramon.",
-   "Tunggal, 3 babak, 8 peserta"
+   "IceLeomon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s102.sec10.u11": [

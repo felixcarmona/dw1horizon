@@ -2395,8 +2395,8 @@
  "s209.sec10.u0": [
   [
    "- Classe D -",
-   "Torneio para Digimon Novatos.",
-   "",
+   "Torneio para Digimon Novatos",
+   "e Campeões.",
    "",
    "",
    "Individual, 3 rodadas, 8 vagas",
@@ -2406,8 +2406,8 @@
  "s209.sec10.u1": [
   [
    "- Classe C -",
-   "Torneio para Digimon Campeões.",
-   "",
+   "Digimon Novatos e Campeões.",
+   "Os rivais são Campeões.",
    "",
    "",
    "Individual, 3 rodadas, 8 vagas",
@@ -2417,8 +2417,8 @@
  "s209.sec10.u2": [
   [
    "- Classe B -",
-   "Para Campeões confiantes na",
-   "própria força.",
+   "Para Campeões e Perfeitos",
+   "confiantes na própria força.",
    "",
    "",
    "Individual, 3 rodadas, 8 vagas",
@@ -2428,8 +2428,8 @@
  "s209.sec10.u3": [
   [
    "- Classe A -",
-   "Torneio para Digimon Perfeitos.",
-   "",
+   "Digimon Perfeitos e Mega.",
+   "Os rivais são Perfeitos.",
    "",
    "",
    "Individual, 3 rodadas, 8 vagas",
@@ -2439,8 +2439,8 @@
  "s209.sec10.u4": [
   [
    "- Classe S -",
-   "Reúne os Digimon mais fortes.",
-   "",
+   "Só Digimon Mega.",
+   "Os mais fortes de todos.",
    "",
    "",
    "Individual, 3 rodadas, 8 vagas",
@@ -2504,12 +2504,12 @@
  "s209.sec10.u10": [
   [
    "- Copa Versão O -",
-   "Entrada: todo Digimon Mega,",
-   "e da Versão O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "Entrada: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon e Gigadramon.",
-   "Individual, 3 rodadas, 8 vagas"
+   "IceLeomon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s209.sec10.u11": [
@@ -3201,8 +3201,8 @@
  "s213.sec10.u0": [
   [
    "- Classe D -",
-   "Torneio para Digimon Novatos.",
-   "",
+   "Torneio para Digimon Novatos",
+   "e Campeões.",
    "",
    "",
    "Individual, 3 rodadas, 8 vagas",
@@ -3212,8 +3212,8 @@
  "s213.sec10.u1": [
   [
    "- Classe C -",
-   "Torneio para Digimon Campeões.",
-   "",
+   "Digimon Novatos e Campeões.",
+   "Os rivais são Campeões.",
    "",
    "",
    "Individual, 3 rodadas, 8 vagas",
@@ -3223,8 +3223,8 @@
  "s213.sec10.u2": [
   [
    "- Classe B -",
-   "Para Campeões confiantes na",
-   "própria força.",
+   "Para Campeões e Perfeitos",
+   "confiantes na própria força.",
    "",
    "",
    "Individual, 3 rodadas, 8 vagas",
@@ -3234,8 +3234,8 @@
  "s213.sec10.u3": [
   [
    "- Classe A -",
-   "Torneio para Digimon Perfeitos.",
-   "",
+   "Digimon Perfeitos e Mega.",
+   "Os rivais são Perfeitos.",
    "",
    "",
    "Individual, 3 rodadas, 8 vagas",
@@ -3245,8 +3245,8 @@
  "s213.sec10.u4": [
   [
    "- Classe S -",
-   "Reúne os Digimon mais fortes.",
-   "",
+   "Só Digimon Mega.",
+   "Os mais fortes de todos.",
    "",
    "",
    "Individual, 3 rodadas, 8 vagas",
@@ -3310,12 +3310,12 @@
  "s213.sec10.u10": [
   [
    "- Copa Versão O -",
-   "Entrada: todo Digimon Mega,",
-   "e da Versão O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "Entrada: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon e Gigadramon.",
-   "Individual, 3 rodadas, 8 vagas"
+   "IceLeomon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s213.sec10.u11": [
@@ -3777,8 +3777,8 @@
  ],
  "s214.sec51.u10": [
   [
-   "Prêmio do campeão: 8000 Bits!",
-   "Recebeu 1 x {color 6}Juba flamejante{color 1}!"
+   "Prêmio do campeão: 10000 Bits!",
+   "Recebeu 1 x {color 6}Melão maduro{color 1}!"
   ]
  ],
  "s214.sec51.u11": "Você não pode mais carregar!",
@@ -3790,22 +3790,22 @@
  ],
  "s214.sec51.u13": [
   [
-   "Prêmio do campeão: 10000 Bits!",
-   "Recebeu 1 x {color 6}Peça de metal{color 1}!"
+   "Prêmio do campeão: 8000 Bits!",
+   "Recebeu 1 x {color 6}Chip DV A{color 1}!"
   ]
  ],
  "s214.sec51.u14": "Você não pode mais carregar!",
  "s214.sec51.u15": [
   [
-   "Prêmio do campeão: 10000 Bits!",
-   "Recebeu 1 x {color 6}Osso fatal{color 1}!"
+   "Prêmio do campeão: 8000 Bits!",
+   "Recebeu 1 x {color 6}Chip DV D{color 1}!"
   ]
  ],
  "s214.sec51.u16": "Você não pode mais carregar!",
  "s214.sec51.u17": [
   [
-   "Prêmio do campeão: 10000 Bits!",
-   "Recebeu 1 x {color 6}Mega Mão{color 1}!"
+   "Prêmio do campeão: 8000 Bits!",
+   "Recebeu 1 x {color 6}Chip DV E{color 1}!"
   ]
  ],
  "s214.sec51.u18": "Você não pode mais carregar!",

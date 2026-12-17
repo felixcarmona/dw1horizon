@@ -12,8 +12,9 @@ original counts only at the species' own level.
 A list that begins with 253 states a rule instead (include/dw/cup_rules.h): `253, kind, value`, then the ids that enter
 whatever the rule says. Kind 0 is the list and nothing else (the Version cups: the twelve Digimon of that V-Pet), 1 a
 level, 2 an attribute, 3 a first specialty, 4 a Field; the rule reads the species' cup tag (species.cup_tag). Kind 5 (the
-Version 0 Cup) takes the ids after it and every species of that level, and reads those ids as a list without the mark
-as well (the species that stand in for them).
+Version 0 Cup until 2026-12-17) takes the ids after it and every species of that level, and reads those ids as a list
+without the mark as well (the species that stand in for them). Kind 6 takes a mask of levels (bit 3 Rookie .. bit 6 Mega,
+the Grade cups): the species of those levels and nothing else; its rivals are drawn from the rival list.
 """
 import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))  # tools/ modules resolve under `python -m unittest tools.<name>`
 import json
@@ -78,7 +79,8 @@ class CupLists(unittest.TestCase):
             kind, value, ids = lst[1], lst[2], lst[3:]
             tag = S.cup_tag(s)
             return t in ids or {0: False, 1: (tag >> 15 & 7) == value, 2: (tag >> 10 & 3) == value,
-                                3: (tag >> 19 & 15) == value, 4: bool(tag >> value & 1)}[kind]
+                                3: (tag >> 19 & 15) == value, 4: bool(tag >> value & 1),
+                            6: bool(value >> (tag >> 15 & 7) & 1)}[kind]
         if t < S.NUM_ORIGINAL and not S.is_record_original(s):
             return t in lst
         level = min(self.level(t), 5)
@@ -110,34 +112,33 @@ class CupLists(unittest.TestCase):
         machinedramon = next(t for t, s in self.species.items() if s['name'] == 'Machinedramon')
         self.assertTrue(self.holds(self.lists[CUPS.index('Metalic')][1], machinedramon))
 
-    def test_no_rookie_or_champion_is_over_level_in_d_or_c(self):
-        # Snimon (a Champion) borrows SkullGreymon's techniques: entering Grade C must not cost a tamer level.
-        for cup in ('D', 'C'):
-            over = self.lists[CUPS.index(cup)][0]
-            flagged = [s['name'] for t, s in self.species.items()
-                       if 'partner' in s and 3 <= self.level(t) <= 4 and self.holds(over, t, over=True)]
-            self.assertEqual(flagged, [], cup)
-        snimon = next(t for t, s in self.species.items() if s['name'] == 'Snimon')
-        self.assertFalse(self.holds(self.lists[CUPS.index('C')][0], snimon, over=True))
+    def test_no_grade_cup_has_an_over_level_list(self):
+        # a grade cup takes only the levels it is named for, so nobody who can enter it is over its level
+        for cup in ('D', 'C', 'B', 'A', 'S'):
+            self.assertEqual(self.lists[CUPS.index(cup)][0], [], cup)
 
-    def test_new_ultimates_and_megas_stay_over_level_in_d_and_c(self):
-        # the species matched by level (an executable original is matched only by its id, as in the original)
-        for cup in ('D', 'C'):
-            over = self.lists[CUPS.index(cup)][0]
-            missed = [s['name'] for t, s in self.species.items()
-                      if 'partner' in s and self.level(t) >= 5 and (t >= S.NUM_ORIGINAL or S.is_record_original(s))
-                      and not self.holds(over, t, over=True)]
-            self.assertEqual(missed, [], cup)
+    def test_grade_cups_take_exactly_their_levels(self):
+        for cup, levels in (('D', {3, 4}), ('C', {3, 4}), ('B', {4, 5}), ('A', {5, 6}), ('S', {6})):
+            entrants = self.entrants(cup)
+            self.assertEqual({self.level(t) for t in entrants}, levels, cup)
+            every = [t for t, s in self.species.items() if 'partner' in s and self.level(t) in levels]
+            self.assertEqual(sorted(entrants), sorted(every), cup)
+        for name in ('Gigadramon', 'MetalEtemon'):    # shut out of B and A until 2026-12-17 (the original's list lacks 64, 65)
+            t = next(t for t, s in self.species.items() if s['name'] == name and 'partner' in s)
+            self.assertTrue(self.holds(self.lists[CUPS.index('A')][1], t), name)
+            self.assertTrue(self.holds(self.lists[CUPS.index('S' if self.level(t) == 6 else 'B')][1], t), name)
 
-    def test_raisable_originals_are_over_level_where_ultimates_are(self):
-        # D and C mark Ultimates as over-level; an Ultimate or Mega executable original is marked like them.
-        for cup in ('D', 'C'):
-            over = self.lists[CUPS.index(cup)][0]
-            for t, s in self.species.items():
-                if (t < S.NUM_ORIGINAL and not S.is_record_original(s) and 'partner' in s and self.level(t) >= 5
-                        and t >= 66):
-                    self.assertIn(t, over, (cup, s['name']))
+    def test_grade_rivals_keep_to_the_level_of_the_cup(self):
+        view = cup_lists(SCRIPT.with_suffix('.py').read_text(), (3,))
+        for cup, levels in (('C', {4}), ('A', {5})):
+            rivals = view[CUPS.index(cup)][0]
+            self.assertGreaterEqual(len(rivals), 7, cup)
+            self.assertEqual({self.level(t) for t in rivals}, levels, cup)
 
+    def test_every_raisable_rookie_up_enters_a_grade_cup(self):
+        for t, s in self.species.items():
+            if 'partner' in s and self.level(t) >= 3:
+                self.assertTrue(any(self.holds(self.lists[CUPS.index(c)][1], t) for c in 'DCBAS'), s['name'])
 
     def test_every_cup_opens_with_the_flags_the_build_can_set(self):
         # A cup is listed only when its requirement (minimum, wins, kind) holds (isTournamentEnabled, dget.c): at least
@@ -174,22 +175,14 @@ class CupLists(unittest.TestCase):
         for cup in CUPS[23:]:
             self.assertGreaterEqual(len(self.entrants(cup)), 8, cup)
 
-    def test_version_0_takes_every_mega_and_keeps_its_eight_and_their_borrowers(self):
-        # the card names Penguinmon, Ninjamon, MegaSeadramon, IceLeomon and Gigadramon besides "any Mega"
-        version0 = self.lists[CUPS.index('Version0')][1]
-        self.assertEqual(version0[:3], [RULE_MARK, 5, 6])
-        eight = [57, 58, 59, 60, 61, 63, 64, 65]   # MetalEtemon (65), a Mega, enters by the rule: the list stays even (alignment)
-        entrants = set(self.entrants('Version0'))
-        before = {t for t in self.species if 'partner' in self.species[t] and self.level(t) >= 3
-                  and self.holds(eight, t)}
-        megas = {t for t in self.species if 'partner' in self.species[t] and self.level(t) == 6}
-        self.assertTrue(before <= entrants, sorted(before - entrants))
-        self.assertTrue(megas <= entrants, sorted(megas - entrants))
-        self.assertEqual(entrants, before | megas | {63})   # IceLeomon, a record original, matched by its id
-        self.assertNotIn(63, before)
-        for name in ('Agumon', 'Greymon', 'Gabumon', 'Garurumon'):
-            t = next(t for t, s in self.species.items() if s['name'] == name)
-            self.assertNotIn(t, entrants, name)
+    def test_version_0_takes_exactly_its_twelve(self):
+        # 2026-12-17: the twelve of the card, by id; Panjyamon is IceLeomon (63); every other Mega has Grade S and A
+        names = ('Penguinmon Hagurumon ToyAgumon Gotsumon Ninjamon Tankmon MegaSeadramon IceLeomon Gigadramon Otamamon '
+                 'Gekomon Myotismon').split()
+        want = sorted(t for t, s in self.species.items() if 'partner' in s and s['name'] in names)
+        self.assertEqual(len(want), 12)
+        self.assertEqual(sorted(self.entrants('Version0')), want)
+        self.assertEqual(self.lists[CUPS.index('Version0')][1][:3], [RULE_MARK, 0, 0])
 
     def test_a_specialty_cup_takes_every_species_of_that_first_specialty(self):
         for cup, element in (('Fire', 'fire'), ('Grapple', 'battle'), ('ThunderWind', 'air'), ('Cool', 'ice'),

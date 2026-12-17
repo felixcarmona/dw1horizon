@@ -49,8 +49,8 @@
  "s102.sec10.u0": [
   [
    "- Kategorie D -",
-   "Ein Turnier vor allem für",
-   "Rookie-Digimon.",
+   "Ein Turnier für Rookie- und",
+   "Champion-Digimon.",
    "",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
@@ -60,8 +60,8 @@
  "s102.sec10.u1": [
   [
    "- Kategorie C -",
-   "Ein Turnier vor allem für",
-   "Champion-Digimon.",
+   "Rookie- und Champion-Digimon.",
+   "Die Gegner sind Champions.",
    "",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
@@ -71,8 +71,8 @@
  "s102.sec10.u2": [
   [
    "- Kategorie B -",
-   "Für Champion-Digimon, die",
-   "sich ihrer Stärke sicher sind.",
+   "Für Champion- und Ultra-",
+   "Digimon, die sich stark fühlen.",
    "",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
@@ -82,8 +82,8 @@
  "s102.sec10.u3": [
   [
    "- Kategorie A -",
-   "Ein Turnier vor allem für",
-   "Ultra-Digimon.",
+   "Ultra- und Mega-Digimon.",
+   "Alle Gegner sind Ultras.",
    "",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
@@ -93,8 +93,8 @@
  "s102.sec10.u4": [
   [
    "- Kategorie S -",
-   "Hier treffen sich die",
-   "stärksten Digimon von allen.",
+   "Nur Mega-Digimon dürfen mit.",
+   "Die Stärksten von allen.",
    "",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
@@ -158,12 +158,12 @@
  "s102.sec10.u10": [
   [
    "- Version-O-Pokal -",
-   "Teilnahme: jedes Mega-Digimon",
-   "und aus Version O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "Zutritt: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon und Gigadramon.",
-   "Einzel, 3 Runden, 8 Teilnehmer"
+   "IceLeomon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s102.sec10.u11": [

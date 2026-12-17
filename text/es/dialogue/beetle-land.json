@@ -13,8 +13,8 @@
  "s102.sec10.u0": [
   [
    "- Categoría D -",
-   "Torneo pensado sobre todo",
-   "para Digimon Novato.",
+   "Torneo para Digimon Novato",
+   "y Campeón.",
    "",
    "",
    "Individual, 3 rondas, 8 plazas",
@@ -24,8 +24,8 @@
  "s102.sec10.u1": [
   [
    "- Categoría C -",
-   "Torneo pensado sobre todo",
-   "para Digimon Campeón.",
+   "Digimon Novato y Campeón.",
+   "Los rivales son Campeón.",
    "",
    "",
    "Individual, 3 rondas, 8 plazas",
@@ -35,8 +35,8 @@
  "s102.sec10.u2": [
   [
    "- Categoría B -",
-   "Para Digimon Campeón que",
-   "confían en su fuerza.",
+   "Para Digimon Campeón y Perfecto",
+   "que confían en su fuerza.",
    "",
    "",
    "Individual, 3 rondas, 8 plazas",
@@ -46,8 +46,8 @@
  "s102.sec10.u3": [
   [
    "- Categoría A -",
-   "Torneo pensado sobre todo",
-   "para Digimon Perfecto.",
+   "Digimon Perfecto y Mega.",
+   "Los rivales son Perfecto.",
    "",
    "",
    "Individual, 3 rondas, 8 plazas",
@@ -57,8 +57,8 @@
  "s102.sec10.u4": [
   [
    "- Categoría S -",
-   "Aquí se reúnen los Digimon",
-   "más fuertes de todos.",
+   "Solo Digimon Mega.",
+   "Los más fuertes de todos.",
    "",
    "",
    "Individual, 3 rondas, 8 plazas",
@@ -122,12 +122,12 @@
  "s102.sec10.u10": [
   [
    "- Copa Versión O -",
-   "Entrada: todo Digimon Mega,",
-   "y de la Versión O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "Entrada: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon y Gigadramon.",
-   "Individual, 3 rondas, 8 plazas"
+   "IceLeomon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s102.sec10.u11": [

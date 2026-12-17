@@ -2,8 +2,8 @@
  "s168.sec10.u0": [
   [
    "- Grau D -",
-   "Torneig per a Digimon Novells.",
-   "",
+   "Torneig per a Digimon Novells",
+   "i Campions.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -13,8 +13,8 @@
  "s168.sec10.u1": [
   [
    "- Grau C -",
-   "Torneig per a Digimon Campions.",
-   "",
+   "Digimon Novells i Campions.",
+   "Els rivals són Campions.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -24,8 +24,8 @@
  "s168.sec10.u2": [
   [
    "- Grau B -",
-   "Per a Campions que confien en",
-   "la seva força.",
+   "Per a Campions i Perfectes que",
+   "confien en la seva força.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -35,8 +35,8 @@
  "s168.sec10.u3": [
   [
    "- Grau A -",
-   "Torneig per a Digimon",
-   "Perfectes.",
+   "Digimon Perfectes i Mega.",
+   "Els rivals són Perfectes.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -46,8 +46,8 @@
  "s168.sec10.u4": [
   [
    "- Grau S -",
-   "Reuneix els Digimon més forts.",
-   "",
+   "Només Digimon Mega.",
+   "Els més forts de tots.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -111,12 +111,12 @@
  "s168.sec10.u10": [
   [
    "- Copa Versió O -",
-   "Entrada: tot Digimon Mega,",
-   "i de la Versió O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "Entrada: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon i Gigadramon.",
-   "Individual, 3 rondes, 8 places"
+   "IceLeomon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s168.sec10.u11": [

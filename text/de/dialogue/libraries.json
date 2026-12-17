@@ -3571,8 +3571,8 @@
  "s209.sec10.u0": [
   [
    "- Kategorie D -",
-   "Ein Turnier vor allem für",
-   "Rookie-Digimon.",
+   "Ein Turnier für Rookie- und",
+   "Champion-Digimon.",
    "",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
@@ -3582,8 +3582,8 @@
  "s209.sec10.u1": [
   [
    "- Kategorie C -",
-   "Ein Turnier vor allem für",
-   "Champion-Digimon.",
+   "Rookie- und Champion-Digimon.",
+   "Die Gegner sind Champions.",
    "",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
@@ -3593,8 +3593,8 @@
  "s209.sec10.u2": [
   [
    "- Kategorie B -",
-   "Für Champion-Digimon, die",
-   "sich ihrer Stärke sicher sind.",
+   "Für Champion- und Ultra-",
+   "Digimon, die sich stark fühlen.",
    "",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
@@ -3604,8 +3604,8 @@
  "s209.sec10.u3": [
   [
    "- Kategorie A -",
-   "Ein Turnier vor allem für",
-   "Ultra-Digimon.",
+   "Ultra- und Mega-Digimon.",
+   "Alle Gegner sind Ultras.",
    "",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
@@ -3615,8 +3615,8 @@
  "s209.sec10.u4": [
   [
    "- Kategorie S -",
-   "Hier treffen sich die",
-   "stärksten Digimon von allen.",
+   "Nur Mega-Digimon dürfen mit.",
+   "Die Stärksten von allen.",
    "",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
@@ -3680,12 +3680,12 @@
  "s209.sec10.u10": [
   [
    "- Version-O-Pokal -",
-   "Teilnahme: jedes Mega-Digimon",
-   "und aus Version O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "Zutritt: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon und Gigadramon.",
-   "Einzel, 3 Runden, 8 Teilnehmer"
+   "IceLeomon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s209.sec10.u11": [
@@ -4707,8 +4707,8 @@
  "s213.sec10.u0": [
   [
    "- Kategorie D -",
-   "Ein Turnier vor allem für",
-   "Rookie-Digimon.",
+   "Ein Turnier für Rookie- und",
+   "Champion-Digimon.",
    "",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
@@ -4718,8 +4718,8 @@
  "s213.sec10.u1": [
   [
    "- Kategorie C -",
-   "Ein Turnier vor allem für",
-   "Champion-Digimon.",
+   "Rookie- und Champion-Digimon.",
+   "Die Gegner sind Champions.",
    "",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
@@ -4729,8 +4729,8 @@
  "s213.sec10.u2": [
   [
    "- Kategorie B -",
-   "Für Champion-Digimon, die",
-   "sich ihrer Stärke sicher sind.",
+   "Für Champion- und Ultra-",
+   "Digimon, die sich stark fühlen.",
    "",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
@@ -4740,8 +4740,8 @@
  "s213.sec10.u3": [
   [
    "- Kategorie A -",
-   "Ein Turnier vor allem für",
-   "Ultra-Digimon.",
+   "Ultra- und Mega-Digimon.",
+   "Alle Gegner sind Ultras.",
    "",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
@@ -4751,8 +4751,8 @@
  "s213.sec10.u4": [
   [
    "- Kategorie S -",
-   "Hier treffen sich die",
-   "stärksten Digimon von allen.",
+   "Nur Mega-Digimon dürfen mit.",
+   "Die Stärksten von allen.",
    "",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
@@ -4816,12 +4816,12 @@
  "s213.sec10.u10": [
   [
    "- Version-O-Pokal -",
-   "Teilnahme: jedes Mega-Digimon",
-   "und aus Version O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "Zutritt: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon und Gigadramon.",
-   "Einzel, 3 Runden, 8 Teilnehmer"
+   "IceLeomon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s213.sec10.u11": [
@@ -5349,8 +5349,8 @@
  ],
  "s214.sec51.u10": [
   [
-   "Siegprämie: 8000 Bits!",
-   "Gewonnen: {color 6}Flammenmähne{color 1}!"
+   "Siegprämie: 10000 Bits!",
+   "Gewonnen: {color 6}Reife Melone{color 1}!"
   ]
  ],
  "s214.sec51.u11": [
@@ -5366,8 +5366,8 @@
  ],
  "s214.sec51.u13": [
   [
-   "Siegprämie: 10000 Bits!",
-   "Gewonnen: {color 6}Metallteil{color 1}!"
+   "Siegprämie: 8000 Bits!",
+   "Gewonnen: {color 6}DV-Chip A{color 1}!"
   ]
  ],
  "s214.sec51.u14": [
@@ -5377,8 +5377,8 @@
  ],
  "s214.sec51.u15": [
   [
-   "Siegprämie: 10000 Bits!",
-   "Gewonnen: {color 6}Todesknochen{color 1}!"
+   "Siegprämie: 8000 Bits!",
+   "Gewonnen: {color 6}DV-Chip D{color 1}!"
   ]
  ],
  "s214.sec51.u16": [
@@ -5388,8 +5388,8 @@
  ],
  "s214.sec51.u17": [
   [
-   "Siegprämie: 10000 Bits!",
-   "Gewonnen: {color 6}Megahand{color 1}!"
+   "Siegprämie: 8000 Bits!",
+   "Gewonnen: {color 6}DV-Chip E{color 1}!"
   ]
  ],
  "s214.sec51.u18": [

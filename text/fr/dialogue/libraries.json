@@ -3459,8 +3459,8 @@
  "s209.sec10.u0": [
   [
    "- Catégorie D -",
-   "Un tournoi surtout pour",
-   "les Digimon Disciples.",
+   "Un tournoi pour les Digimon",
+   "Disciples et Champions.",
    "",
    "",
    "Duels, 3 tours, 8 inscrits",
@@ -3470,8 +3470,8 @@
  "s209.sec10.u1": [
   [
    "- Catégorie C -",
-   "Un tournoi surtout pour",
-   "les Digimon Champions.",
+   "Digimon Disciples et Champions.",
+   "Rivaux : tous Champions.",
    "",
    "",
    "Duels, 3 tours, 8 inscrits",
@@ -3481,8 +3481,8 @@
  "s209.sec10.u2": [
   [
    "- Catégorie B -",
-   "Pour les Digimon Champions",
-   "sûrs de leur force.",
+   "Pour les Digimon Champions et",
+   "Ultimes sûrs de leur force.",
    "",
    "",
    "Duels, 3 tours, 8 inscrits",
@@ -3492,8 +3492,8 @@
  "s209.sec10.u3": [
   [
    "- Catégorie A -",
-   "Un tournoi surtout pour",
-   "les Digimon Ultimes.",
+   "Digimon Ultimes et Méga.",
+   "Rivaux : tous Ultimes.",
    "",
    "",
    "Duels, 3 tours, 8 inscrits",
@@ -3503,8 +3503,8 @@
  "s209.sec10.u4": [
   [
    "- Catégorie S -",
-   "Là où se réunissent",
-   "les Digimon les plus forts.",
+   "Seuls les Digimon Méga.",
+   "Les plus forts de tous.",
    "",
    "",
    "Duels, 3 tours, 8 inscrits",
@@ -3568,12 +3568,12 @@
  "s209.sec10.u10": [
   [
    "- Coupe Version O -",
-   "Accès : tout Digimon Méga, et",
-   "de la Version O : Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "Accès : Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon et Gigadramon.",
-   "Duels, 3 tours, 8 inscrits"
+   "IceLeomon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s209.sec10.u11": [
@@ -4575,8 +4575,8 @@
  "s213.sec10.u0": [
   [
    "- Catégorie D -",
-   "Un tournoi surtout pour",
-   "les Digimon Disciples.",
+   "Un tournoi pour les Digimon",
+   "Disciples et Champions.",
    "",
    "",
    "Duels, 3 tours, 8 inscrits",
@@ -4586,8 +4586,8 @@
  "s213.sec10.u1": [
   [
    "- Catégorie C -",
-   "Un tournoi surtout pour",
-   "les Digimon Champions.",
+   "Digimon Disciples et Champions.",
+   "Rivaux : tous Champions.",
    "",
    "",
    "Duels, 3 tours, 8 inscrits",
@@ -4597,8 +4597,8 @@
  "s213.sec10.u2": [
   [
    "- Catégorie B -",
-   "Pour les Digimon Champions",
-   "sûrs de leur force.",
+   "Pour les Digimon Champions et",
+   "Ultimes sûrs de leur force.",
    "",
    "",
    "Duels, 3 tours, 8 inscrits",
@@ -4608,8 +4608,8 @@
  "s213.sec10.u3": [
   [
    "- Catégorie A -",
-   "Un tournoi surtout pour",
-   "les Digimon Ultimes.",
+   "Digimon Ultimes et Méga.",
+   "Rivaux : tous Ultimes.",
    "",
    "",
    "Duels, 3 tours, 8 inscrits",
@@ -4619,8 +4619,8 @@
  "s213.sec10.u4": [
   [
    "- Catégorie S -",
-   "Là où se réunissent",
-   "les Digimon les plus forts.",
+   "Seuls les Digimon Méga.",
+   "Les plus forts de tous.",
    "",
    "",
    "Duels, 3 tours, 8 inscrits",
@@ -4684,12 +4684,12 @@
  "s213.sec10.u10": [
   [
    "- Coupe Version O -",
-   "Accès : tout Digimon Méga, et",
-   "de la Version O : Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "Accès : Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon et Gigadramon.",
-   "Duels, 3 tours, 8 inscrits"
+   "IceLeomon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s213.sec10.u11": [
@@ -5226,9 +5226,8 @@
  ],
  "s214.sec51.u10": [
   [
-   "Prix du vainqueur : 8000 Bits !",
-   "Objet gagné : {color 6}Crinière de feu{color 1}",
-   "!"
+   "Prix du vainqueur : 10000 Bits !",
+   "Objet gagné : {color 6}Melon trop mûr{color 1} !"
   ]
  ],
  "s214.sec51.u11": [
@@ -5244,9 +5243,8 @@
  ],
  "s214.sec51.u13": [
   [
-   "Prix du vainqueur : 10000 Bits",
-   "! Objet gagné : {color 6}Pièce",
-   "métallique{color 1} !"
+   "Prix du vainqueur : 8000 Bits !",
+   "Objet gagné : {color 6}Puce DV A{color 1} !"
   ]
  ],
  "s214.sec51.u14": [
@@ -5256,8 +5254,8 @@
  ],
  "s214.sec51.u15": [
   [
-   "Prix du vainqueur : 10000 Bits",
-   "! Objet gagné : {color 6}Os fatal{color 1} !"
+   "Prix du vainqueur : 8000 Bits !",
+   "Objet gagné : {color 6}Puce DV D{color 1} !"
   ]
  ],
  "s214.sec51.u16": [
@@ -5267,8 +5265,8 @@
  ],
  "s214.sec51.u17": [
   [
-   "Prix du vainqueur : 10000 Bits",
-   "! Objet gagné : {color 6}Main méga{color 1} !"
+   "Prix du vainqueur : 8000 Bits !",
+   "Objet gagné : {color 6}Puce DV E{color 1} !"
   ]
  ],
  "s214.sec51.u18": [

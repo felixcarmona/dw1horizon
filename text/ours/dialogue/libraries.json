@@ -1507,8 +1507,8 @@
  "s209.sec10.u0": [
   [
    "- Grade D -",
-   "A tournament mainly for",
-   "Rookie Digimon.",
+   "A tournament for Rookie and",
+   "Champion Digimon.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -1518,8 +1518,8 @@
  "s209.sec10.u1": [
   [
    "- Grade C -",
-   "A tournament mainly for",
-   "Champion Digimon.",
+   "Rookie and Champion Digimon.",
+   "Rivals are all Champions.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -1529,8 +1529,8 @@
  "s209.sec10.u2": [
   [
    "- Grade B -",
-   "For Champion Digimon who",
-   "are sure of their strength.",
+   "For Champion and Ultimate",
+   "Digimon sure of their might.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -1540,8 +1540,8 @@
  "s209.sec10.u3": [
   [
    "- Grade A -",
-   "A tournament mainly for",
-   "Ultimate Digimon.",
+   "Ultimate and Mega Digimon.",
+   "Rivals are all Ultimates.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -1551,8 +1551,8 @@
  "s209.sec10.u4": [
   [
    "- Grade S -",
-   "Where the strongest",
-   "Digimon of all gather.",
+   "Only Mega Digimon may enter.",
+   "The strongest of all gather.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -1616,12 +1616,12 @@
  "s209.sec10.u10": [
   [
    "- Version O Cup -",
-   "Entry: any Mega Digimon, and",
-   "from Version O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "Entry: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon and Gigadramon.",
-   "Singles, 3 rounds, 8 entrants"
+   "IceLeomon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s209.sec10.u11": [
@@ -2225,8 +2225,8 @@
  "s213.sec10.u0": [
   [
    "- Grade D -",
-   "A tournament mainly for",
-   "Rookie Digimon.",
+   "A tournament for Rookie and",
+   "Champion Digimon.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -2236,8 +2236,8 @@
  "s213.sec10.u1": [
   [
    "- Grade C -",
-   "A tournament mainly for",
-   "Champion Digimon.",
+   "Rookie and Champion Digimon.",
+   "Rivals are all Champions.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -2247,8 +2247,8 @@
  "s213.sec10.u2": [
   [
    "- Grade B -",
-   "For Champion Digimon who",
-   "are sure of their strength.",
+   "For Champion and Ultimate",
+   "Digimon sure of their might.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -2258,8 +2258,8 @@
  "s213.sec10.u3": [
   [
    "- Grade A -",
-   "A tournament mainly for",
-   "Ultimate Digimon.",
+   "Ultimate and Mega Digimon.",
+   "Rivals are all Ultimates.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -2269,8 +2269,8 @@
  "s213.sec10.u4": [
   [
    "- Grade S -",
-   "Where the strongest",
-   "Digimon of all gather.",
+   "Only Mega Digimon may enter.",
+   "The strongest of all gather.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -2334,12 +2334,12 @@
  "s213.sec10.u10": [
   [
    "- Version O Cup -",
-   "Entry: any Mega Digimon, and",
-   "from Version O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "Entry: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon and Gigadramon.",
-   "Singles, 3 rounds, 8 entrants"
+   "IceLeomon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s213.sec10.u11": [
@@ -2789,9 +2789,9 @@
  "s214.sec51.u10": [
   [
    "",
-   "Winner's purse: 8000 Bits!",
+   "Winner's purse: 10000 Bits!",
    "",
-   "Won {color 6}Flaming Mane{color 1}!"
+   "Won {color 6}Chain Melon{color 1}!"
   ]
  ],
  "s214.sec51.u11": "You can't carry any more!",
@@ -2804,27 +2804,27 @@
  "s214.sec51.u13": [
   [
    "",
-   "Winner's purse: 10000 Bits!",
+   "Winner's purse: 8000 Bits!",
    "",
-   "Won {color 6}Metal Part{color 1}!"
+   "Won {color 6}DV Chip A{color 1}!"
   ]
  ],
  "s214.sec51.u14": "You can't carry any more!",
  "s214.sec51.u15": [
   [
    "",
-   "Winner's purse: 10000 Bits!",
+   "Winner's purse: 8000 Bits!",
    "",
-   "Won {color 6}Fatal Bone{color 1}!"
+   "Won {color 6}DV Chip D{color 1}!"
   ]
  ],
  "s214.sec51.u16": "You can't carry any more!",
  "s214.sec51.u17": [
   [
    "",
-   "Winner's purse: 10000 Bits!",
+   "Winner's purse: 8000 Bits!",
    "",
-   "Won {color 6}Mega Hand{color 1}!"
+   "Won {color 6}DV Chip E{color 1}!"
   ]
  ],
  "s214.sec51.u18": "You can't carry any more!",
