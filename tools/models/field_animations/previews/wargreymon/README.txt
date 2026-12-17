@@ -4,3 +4,7 @@ walk (slot 2), tired walk (3), battle walk (35): gen_walk_states_retarget.py -> 
 -> run_new_dec.pkl; field idle (slot 0, Meramon) and poor idle (1/14/18, Leomon) are real overlay code in
 tools/models/field_animations/wargreymon_gait.py on this branch.
 tired walk (slot 3) from Leomon: gen_tired_walk_leomon.py -> tired_walk_leomon_new_3.pkl (31 ticks), render_tired_walk.py
+waist armor (loincloth 16, side plates 17/18) polish: polish_waist_armor.py IN.pkl OUT.pkl N [breathe] pushes the three bones out of
+the thigh/shin/pelvis hulls (min-norm offsets, Viterbi over time, loincloth pitch only, so both sides stay mirrored) and keeps the
+spring motion; waist_penetration_check.py measures it; render_waist_armor_polish.py makes the before/new video. tired walk pkl is
+the polished one; the poor idle's polish is written into POOR_LEOMON (bones 16-18) in wargreymon_gait.py; walk had no clipping.
