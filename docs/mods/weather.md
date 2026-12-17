@@ -22,12 +22,12 @@ OPTIONS has a **WEATHER** switch (ON by default); OFF, no screen has weather ([o
 | temperate | Native Forest, Coela Point, Dragon Eye Lake, Drill Tunnel Entrance, Digimon Bridge, Kunemon's Bed, Amida Forest, Green Gym, Volume Villa, Toy Town, File City, Ancient Glacial Region | rain 2, storm 1, mist 1 |
 | jungle | Tropical Jungle, Mangrove Region, Geko Swamp, Beetle Land, Ancient Dino Region | rain 3, storm 2, mist 1 |
 | mountain | Mt. Panorama (all four areas), Ancient Speedy Region | rain 1, storm 2, mist 2 |
-| desert | Great Canyon (all areas), Fortress Entrance | sandstorm 3, heat wave 3 |
+| desert | Great Canyon (all areas but its entrance), Fortress Entrance | sandstorm 3, heat wave 3 |
 | savanna | Gear Savanna | sandstorm 2, rain 1, storm 1, heat wave 3 |
 | cold | Freezeland | blizzard 5 |
 | misty | Misty Trees (its own mist is always there) | rain 3, storm 1 |
-| wasteland | Trash Mountain, Overdell Cemetery | mist 2, rain 1 |
-| volcanic | Overdell, the Drill Tunnel (the open screen: every weather; the tunnel floors: the heat wave only), the Lava Cave (the heat wave only) | heat wave 3, storm 2, rain 1, mist 1 |
+| wasteland | Trash Mountain, Overdell Cemetery, Overdell, Great Canyon Entrance, The Bone Field, Overdell Pass | mist 2, rain 1 |
+| volcanic | the Drill Tunnel (the open screen: every weather; the tunnel floors: the heat wave only), the Lava Cave (the heat wave only) | heat wave 3, storm 2, rain 1, mist 1 |
 
 A new screen names its climate in its file (`"climate": "savanna"`, see `tools/screens.py`); without the key it never
 has weather. The original areas' climates are the table `MOD_AREA_CLIMATE` of the patch, by area name.
@@ -36,14 +36,14 @@ has weather. The original areas' climates are the table `MOD_AREA_CLIMATE` of th
 follows the game's own time of day (`content/tables/daytime.json`): outdoors it is cleared whenever it is not day, so it fades out
 when dusk starts at 16:00, never comes at night and, when drawn for the 4-8 h block, starts at dawn (6:00). Desert
 (Great Canyon, Fortress Entrance), savanna (Gear Savanna) and the volcanic climate draw it. Volcanic is a ninth climate
-for Overdell and the one Drill Tunnel screen that is outdoors (TUNN09); the Lava Cave and the rest of the Drill Tunnel
+for the one Drill Tunnel screen that is outdoors (TUNN09); the Lava Cave and the rest of the Drill Tunnel
 have no day and night cycle, yet they have the volcanic climate too: of its draw (heat wave, storm, rain, mist) an indoor screen
-keeps only the heat wave, drawn exactly as for Overdell (the same block of hours, so the heat comes into the caves while it lies over
+keeps only the heat wave, drawn exactly as for the open Drill Tunnel screen (TUNN09: the same block of hours, so the heat comes into the caves while it lies over
 the open screens) but day and night: the daytime rule applies outdoors only, so a cave's heat wave is not cleared at dusk and is there from the start of its block at night too, and is clear for the rest. The areas are the original's zones 12 to 15 (Drill Tunnel,
 2nd and 3rd floor and Residential Area: screens 24-27, 29, 126) and 17 (Lava Cave: 30, 31, 33, 122-125); the Underground
 Pond (28) stays without weather. Rain, storm and mist never fall inside a cave. A field battle in a cave under the heat wave
-favours Fire and hinders Ice like any other. The Horizon-added Overdell Pass screens
-(330-335) are desert and so get it too. The chances per draw of 32 are a share of the daytime: 3/32 is about 9 % of the
+favours Fire and hinders Ice like any other. Overdell, Great Canyon Entrance, The Bone Field and the Horizon-added Overdell Pass screens
+(330-335) share Overdell Cemetery's wasteland weather (Panon's request, 2026-12-17), so they have no heat wave; the cemetery keeps its own entry in the area table, ready for an own weather later. The chances per draw of 32 are a share of the daytime: 3/32 is about 9 % of the
 blocks it can show in. The glow is an added tint of (0x34, 0x0e, 0x00) at full strength (red-orange: a council member found the first one, 0x2c, 0x14, 0x00, too yellow on grass), the `MOD_WEATHER_LOOK` row of the patch, whose particle columns also hold the sparks (`vx 1, vy -1`: about a pixel a tick upward, `count 64`, colour 0xff, 0xb0, 0x30). A council member found the glow alone too easy to miss; the sparks use the existing flake path, so they cost no code and no executable bytes.
 
 ## Forecast
