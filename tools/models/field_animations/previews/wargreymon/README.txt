@@ -12,3 +12,7 @@ shin polish: shin_polish.py IN.pkl OUT.pkl N re-solves thigh, shin and foot of e
 world rotation kept, so feet stay planted) so the shin plate faces along the leg instead of being turned sideways; then
 polish_waist_armor.py again for the cloth. Outputs: *_shin_polish.pkl; poor idle's result is written into POOR_LEOMON bones 10-15.
 render_shin_polish.py makes the before/new video.
+feet polish: feet_polish2.py IN.pkl OUT.pkl rewrites only the foot bones (12, 15): planted ticks keep the clip's pitch (a hovering
+planted tick is put back on the floor), the airborne foot pitch/yaw/roll follow one smooth curve from toe-off to heel strike
+(feet_polish.py holds the helpers), the heel-strike tick eases within 6 units of the floor. feet_check.py measures steps, floor
+clearance and planting; render_feet.py makes the before/after video. Outputs: *_feet_polish.pkl.
