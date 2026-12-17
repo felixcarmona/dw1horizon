@@ -921,6 +921,11 @@ the start (`INITIAL_COMBAT_STATS`) and restores it at the end.
 - Cup 5 (once "Grade R"): `STD_OPPONENT_BASE_STATS[5] = 0` (rivals would have 0 HP) and `startTournament` counts it won
   with 2 wins. It is never scheduled and no script starts it; the game has no Grade R. The lowest grade is Grade E, the
   Rookie cup (cup 23), held every day (`tournaments.schedule`), and the Grade Cups medal counts it.
+- Cup lists of 2026-12-17: Grade D, C, B, A, S and E take levels (rule kind 6 masks; E is the Rookie level rule), the
+  specialty cups take Ultimate and Mega only (kind 7; Filth keeps every level, Holy, Blade and Gaia fill their bracket
+  by repeats), the Vaccine, Data and Virus cups pay 5000 Bits and one of two chips drawn at random (HP or Defense,
+  Brain or Quick, Offense or MP), and the Version 1 to 4 and 0 cups hold exactly the twelve of their card, in the rival
+  lists too.
 - Winning the Beetle Cup (22) sets trigger 15 + 22 = 37, which is also `TRIGGER_TOURNAMENT_REGISTERED`
   (`utils2.c:653-663` clears it just before).
 - The per-cup lists (text, requirements, eligible, overlevel, rivals) live in section 10 of the arena script in

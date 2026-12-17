@@ -34,7 +34,7 @@ CUPS = ('D C B A S R Version1 Version2 Version3 Version4 Version0 Fire Grapple T
         'Dino Wing Animal Human Beetle Rookie Champion Ultimate Mega Vaccine Data Virus NatureSpirits DeepSavers '
         'NightmareSoldiers WindGuardians MetalEmpire VirusBusters DragonsRoar JungleTroopers Dark Holy Aqua Blade Gaia').split()
 RULE_MARK = 253
-VERSION_CUPS = {'Version1': range(3, 15), 'Version2': range(17, 29), 'Version3': range(31, 43), 'Version4': range(45, 57)}
+VERSION_CUPS = {'Version1': [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 224], 'Version2': range(17, 29), 'Version3': range(31, 43), 'Version4': range(45, 57)}
 
 
 def cup_lists(text, parts=(1, 2)):
@@ -80,7 +80,8 @@ class CupLists(unittest.TestCase):
             tag = S.cup_tag(s)
             return t in ids or {0: False, 1: (tag >> 15 & 7) == value, 2: (tag >> 10 & 3) == value,
                                 3: (tag >> 19 & 15) == value, 4: bool(tag >> value & 1),
-                            6: bool(value >> (tag >> 15 & 7) & 1)}[kind]
+                            6: bool(value >> (tag >> 15 & 7) & 1),
+                            7: (tag >> 19 & 15) == value and (tag >> 15 & 7) >= 5}[kind]
         if t < S.NUM_ORIGINAL and not S.is_record_original(s):
             return t in lst
         level = min(self.level(t), 5)
@@ -172,8 +173,10 @@ class CupLists(unittest.TestCase):
 
     def test_every_new_cup_fills_its_bracket(self):
         # the arena draws seven rivals from the species the rule takes; a level cup has only its own level to draw from
+        # (the Ultimate-and-Mega specialty cups: Holy, Blade and Gaia have only 6 or 7 entrants, the arena pads the rest)
+        short = {'Holy', 'Blade', 'Gaia'}
         for cup in CUPS[23:]:
-            self.assertGreaterEqual(len(self.entrants(cup)), 8, cup)
+            self.assertGreaterEqual(len(self.entrants(cup)), 5 if cup in short else 8, cup)
 
     def test_version_0_takes_exactly_its_twelve(self):
         # 2026-12-17: the twelve of the card, by id; Panjyamon is IceLeomon (63); every other Mega has Grade S and A
@@ -189,9 +192,11 @@ class CupLists(unittest.TestCase):
                              ('Nature', 'nature'), ('Metalic', 'mech'), ('Filth', 'filth'), ('Dark', 'dark'),
                              ('Holy', 'light'), ('Aqua', 'water'), ('Blade', 'weapon'), ('Gaia', 'earth')):
             entrants = set(self.entrants(cup))
+            # 2026-12-17: Ultimate and Mega only, the Filth Cup keeps every level
+            low = 3 if cup == 'Filth' else 5
             for t, s in self.species.items():
                 if 'partner' in s and self.level(t) >= 3 and s['specialties'][0] == element:
-                    self.assertIn(t, entrants, (cup, s['name']))
+                    self.assertEqual(t in entrants, self.level(t) >= low, (cup, s['name']))
 
 
 class GradeE(unittest.TestCase):
@@ -211,6 +216,8 @@ class GradeE(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         for path in sorted((root / 'text').glob('*/names.json')):
             names = json.loads(path.read_text())
+            if 'main.STR_TOURNAMENT_NAME_ROOKIE_CUP' not in names:      # the local disc extractions (us, jp, ...)
+                continue
             self.assertEqual(names['main.STR_TOURNAMENT_NAME_ROOKIE_CUP'], names['main.STR_TOURNAMENT_NAME_GRADE_R'], path)
             self.assertNotRegex(names['main.STR_TOURNAMENT_NAME_ROOKIE_CUP'], r'R(?:級|级)?$', path)
         for path in sorted((root / 'text').glob('*/dialogue/*.json')):

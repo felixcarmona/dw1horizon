@@ -138,7 +138,7 @@
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Fuego"
+   "Entrada: Perfecto/Mega Digimon de Fuego"
   ]
  ],
  "s102.sec10.u12": [
@@ -149,7 +149,7 @@
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Combate"
+   "Entrada: Perfecto/Mega Digimon de Combate"
   ]
  ],
  "s102.sec10.u13": [
@@ -160,7 +160,7 @@
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Aire"
+   "Entrada: Perfecto/Mega Digimon de Aire"
   ]
  ],
  "s102.sec10.u14": [
@@ -171,7 +171,7 @@
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Hielo"
+   "Entrada: Perfecto/Mega Digimon de Hielo"
   ]
  ],
  "s102.sec10.u15": [
@@ -182,7 +182,7 @@
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Tierra"
+   "Entrada: Perfecto/Mega Digimon de Tierra"
   ]
  ],
  "s102.sec10.u16": [
@@ -193,7 +193,7 @@
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon Meca"
+   "Entrada: Perfecto/Mega Digimon Meca"
   ]
  ],
  "s102.sec10.u17": [
@@ -409,7 +409,7 @@
    "Con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Oscuridad"
+   "Entrada: Perfecto/Mega Digimon de Oscuridad"
   ]
  ],
  "s102.sec10.u38": [
@@ -420,7 +420,7 @@
    "Con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Luz"
+   "Entrada: Perfecto/Mega Digimon de Luz"
   ]
  ],
  "s102.sec10.u39": [
@@ -431,7 +431,7 @@
    "Con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Agua"
+   "Entrada: Perfecto/Mega Digimon de Agua"
   ]
  ],
  "s102.sec10.u40": [
@@ -442,7 +442,7 @@
    "Con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Arma"
+   "Entrada: Perfecto/Mega Digimon de Arma"
   ]
  ],
  "s102.sec10.u41": [
@@ -453,7 +453,7 @@
    "Con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Tierra"
+   "Entrada: Perfecto/Mega Digimon de Tierra"
   ]
  ],
  "s102.sec51.u0": "Hoy no torneo.",
