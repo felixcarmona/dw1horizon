@@ -8,7 +8,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[4]
 MOD = ROOT / 'story/mods/what-the-island-forgot'
 FILES = {'mushroomon': MOD / 'city/centar-clinic.py', 'pumpkinmon': MOD / 'district/scrap-office.py',
-         'weather': MOD / 'arcs/weather/jungle-rain.py', 'kyukimon': MOD / 'arcs/weather/cemetery-mist.py'}
+         'weather': MOD / 'arcs/weather/jungle-rain.py', 'kyukimon': MOD / 'arcs/weather/cemetery-mist.py',
+         'solarmon73': MOD / 'arcs/weather/savanna-heat.py', 'solarmon164': MOD / 'arcs/weather/trash-heat.py'}
 # roll -> (item, count): the agreed tables, as cumulative thresholds out of 100
 TABLES = {
     'mushroomon': [(40, ('Digimushrm', 3)), (70, ('Digimushrm', 5)), (85, ('Happymushrm', 2)), (95, ('IceMushrm', 2)),
@@ -17,8 +18,10 @@ TABLES = {
                    (80, ('SpeedLeaf', 1)), (96, ('SageFruit', 1)), (100, ('Deluxmushrm', 1))],
     'weather': [(25, ('PowerFruit', 1))],       # Crabmon's; the other visitors differ only in the item; rolls 25-99 give nothing
     'kyukimon': [(25, ('CalmBerry', 1))],
+    'solarmon73': [(25, ('SageFruit', 1))],
+    'solarmon164': [(25, ('SageFruit', 1))],
 }
-MARKS = {'mushroomon': 1, 'pumpkinmon': 2, 'weather': 4, 'kyukimon': 4}
+MARKS = {'mushroomon': 1, 'pumpkinmon': 2, 'weather': 4, 'kyukimon': 4, 'solarmon73': 4, 'solarmon164': 4}
 
 
 class Var:

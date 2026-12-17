@@ -108,7 +108,7 @@ The story has six, one per weather, each a wild Digimon a little stronger than i
 | sandstorm | Fortress Entrance (40) | Ankylomon |
 | blizzard | Freezeland (89) | Sorcermon |
 | mist | Overdell Cemetery (35) | Kyukimon |
-| heat wave | Gear Savanna (73) | Solarmon |
+| heat wave | Gear Savanna (73) and Trash Mountain (164) | Solarmon |
 
 Overdell Cemetery has no free NPC slot, so Kyukimon takes the third Soulmon's (`take_over(soulmon6, ..., when=weather.mist)`):
 in the mist Kyukimon stands there, in any other weather nobody does. The other two Soulmon come and go as in the original
@@ -117,6 +117,10 @@ challenger Bakemon waits there: that meeting is one against one, and the screen'
 heap check knows the two presence tests exclude each other). Thundermon likewise stays away from Path Thru Mt. Panorama
 on the days the resident challenger Vademon waits there: the screen's heap has no room for Vademon, its two wild
 Digimon and Thundermon together.
+
+Solarmon also basks on Trash Mountain (164) in a heat wave (Panon's request; the Gear Savannah group rolls it, 3 of 32): the same visitor,
+stats, fight and Sage Fruit, standing on the slab in the middle of the path at (650, -750). The screen has no free slot either, so it takes
+the second Geremon's (`take_over(geremon2, ..., when=weather.heat)`); the first Geremon stays and the other Digimon come as ever. It stays away on the day the resident challenger Sukamon waits there (the screen's heap has no room for both models).
 
 Each visitor stands where the player sees it on arriving or on walking through its screen, never under the care bars or
 past the edge of the picture (Crabmon's first spot was at the very bottom of the beach, where it could only be seen by
