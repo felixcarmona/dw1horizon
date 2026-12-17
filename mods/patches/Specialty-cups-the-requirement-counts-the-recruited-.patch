@@ -1,27 +1,31 @@
-From d2c654f8c1faa41be48195d53f7f3f130f4bf1a7 Mon Sep 17 00:00:00 2001
+From 311921ba7e2c9c69dda8b415bd7a0c911337cc93 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Thu, 17 Dec 2026 12:55:07 +0000
-Subject: [PATCH] Specialty cups: the requirement counts the recruited species
- of the cup's rule, Horizon's recruits included
+Subject: [PATCH] Specialty cups: the requirement counts the partner species
+ raised that meet the cup's rule, and the rivals are every partner species of
+ it, recruited or not
 
 ---
- src/dget/dget.c | 47 +++++++++++++++++++++++++++++++++++++++++++++++
- 1 file changed, 47 insertions(+)
+ src/dget/dget.c     | 49 +++++++++++++++++++++++++++++++++++++++++++++
+ src/std/std_setup.c |  5 +++--
+ 2 files changed, 52 insertions(+), 2 deletions(-)
 
 diff --git a/src/dget/dget.c b/src/dget/dget.c
-index 1578fef5..6293e4b4 100644
+index 1578fef5..4e93adc4 100644
 --- a/src/dget/dget.c
 +++ b/src/dget/dget.c
-@@ -547,6 +547,47 @@ static uint32_t partnerCupTag(int32_t type)
+@@ -547,6 +547,49 @@ static uint32_t partnerCupTag(int32_t type)
  	return CUP_TAG;
  }
  
 +/*
-+ * MOD (cup rules): how many recruited species meet a rule (a specialty cup's requirement counts its residents, Horizon's
-+ * recruits above the 8-bit ids of a list included). Recruited: isDigimonRecruited reads the trigger of an original and the
-+ * saved bit of the rest.
++ * MOD (cup rules): how many species the player has raised as a partner meet a rule (a specialty cup's requirement counts
++ * every partner species of the rule, Horizon's above the 8-bit ids of a list included, never the city's residents).
++ * Raised: hasDigimonRaised reads the trigger of a species that has one and the saved bit of the rest.
 + */
-+static int32_t countRuleRecruits(int32_t kind, int32_t value)
++int32_t hasDigimonRaised(int32_t digimonId);
++
++static int32_t countRuleRaised(int32_t kind, int32_t value)
 +{
 +	uint32_t *tags;
 +	uint32_t ref;
@@ -44,7 +48,7 @@ index 1578fef5..6293e4b4 100644
 +		for (i = 0; i < CUP_TAGS_PER_SECTOR; i++) {
 +			id = k * CUP_TAGS_PER_SECTOR + i;
 +			tag = tags[i];
-+			if (tag == 0 || id >= NUM_DIGIMON || !isDigimonRecruited(id)) {
++			if (tag == 0 || id >= NUM_DIGIMON || !hasDigimonRaised(id)) {
 +				continue;
 +			}
 +			level = id < NUM_ORIGINAL_DIGIMON ? DIGI_PARA(id).level : (int32_t)CUP_TAG_LEVEL(tag);
@@ -60,19 +64,42 @@ index 1578fef5..6293e4b4 100644
  static int32_t cupListHasType(uint8_t *typePtr, DigimonId partnerType, int32_t overLevel)
  {
  	int32_t i;
-@@ -634,6 +675,12 @@ int32_t isTournamentEnabled(uint8_t tournament)
+@@ -634,6 +677,12 @@ int32_t isTournamentEnabled(uint8_t tournament)
  
  	triggerCount = 0;
  	trigger = *triggerPtr;
 +	triggerPtr = getCupDataJumpTableEntry(scriptEntry, 3) + 2;
 +	if (triggerPtr[0] == CUP_RULE_MARK && triggerPtr[1] == CUP_RULE_SPECIALTY_UPPER) {
-+		/* MOD (cup rules): a specialty cup counts the recruited species of its rule, whatever their ids (no wins part) */
-+		return countRuleRecruits(triggerPtr[1], triggerPtr[2]) >= minTriggers;
++		/* MOD (cup rules): a specialty cup counts the partner species raised that meet its rule, whatever their ids (no wins part) */
++		return countRuleRaised(triggerPtr[1], triggerPtr[2]) >= minTriggers;
 +	}
 +	triggerPtr = getCupDataJumpTableEntry(scriptEntry, 4) + 2;
  	if (trigger < 0xfe) {
  		while ((trigger = *triggerPtr++) < 0xfe) {
  			if (isTriggerSet(trigger + TRIGGER_OGRE_FORTRESS_OPENED)) {
+diff --git a/src/std/std_setup.c b/src/std/std_setup.c
+index 87747e13..ae6c474f 100644
+--- a/src/std/std_setup.c
++++ b/src/std/std_setup.c
+@@ -558,7 +558,8 @@ int16_t STD_ARENA_SCREEN = -1;
+  *
+  * A cup with a rule (CUP_RULE_MARK in its entry list): CUP_RULE_EXACT draws only the recruited species of its rival list
+  * (the whole list while none is recruited). Any other rule adds every species that meets it, an original once it is
+- * recruited and a species of DIGI.DAT always. The cups that mix levels (attribute, Field) keep to the partner's level and
++ * recruited and a species of DIGI.DAT always (the specialty cups, CUP_RULE_SPECIALTY_UPPER: exactly the partner species of the
++ * rule, recruited or not, the pool that may enter). The cups that mix levels (attribute, Field) keep to the partner's level and
+  * the ones next to it while seven such rivals exist.
+  */
+ #define STD_POOL_MAX	640
+@@ -671,7 +672,7 @@ static void STD_pickOpponents(uint16_t *arg)
+ 						if (!cupRuleHolds(kind, value, tag, level) || level < LEVEL_ROOKIE) {
+ 							continue;
+ 						}
+-						if (!(tag & CUP_TAG_RIVAL) && !(id < NUM_RECRUITABLE_DIGIMON && isDigimonRecruited(id))) {
++						if (!(tag & CUP_TAG_RIVAL) && (kind == CUP_RULE_SPECIALTY_UPPER || !(id < NUM_RECRUITABLE_DIGIMON && isDigimonRecruited(id)))) {
+ 							continue;
+ 						}
+ 						if (pass == 0 && (level < own - 1 || level > own + 1)) {
 -- 
 2.55.0
 

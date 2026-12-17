@@ -204,8 +204,8 @@ class CupLists(unittest.TestCase):
                     self.assertEqual(t in entrants, self.level(t) >= low, (cup, s['name']))
 
     def pool(self, element):
-        """2026-12-17 (Panon): every species, the disc's and Horizon's, that is an Ultimate or a Mega with that first specialty."""
-        return {t for t, s in self.species.items() if s['specialties'][0] == element and self.level(t) >= 5}
+        """2026-12-17 (Panon): every partner species, the disc's and Horizon's, that is an Ultimate or a Mega with that first specialty."""
+        return {t for t, s in self.species.items() if 'partner' in s and s['specialties'][0] == element and self.level(t) >= 5}
 
     def test_a_specialty_cup_has_no_ids_of_its_own_and_no_rival_list(self):
         # the rule alone says who enters and who is drawn: no id beyond the rule (it used to carry the Ultimates and Megas
@@ -219,21 +219,20 @@ class CupLists(unittest.TestCase):
                 self.assertEqual(eligible, [RULE_MARK, 7, S.ELEMENTS.index(element) + 1], (view, cup))
                 self.assertEqual(rivals, [], (view, cup))
 
-    def test_specialty_cup_requirements_can_be_met_by_the_residents_of_the_rule(self):
-        # the registration desk counts the recruited species that meet the cup's rule (dget.c countRuleRecruits), so a
-        # Horizon recruit counts as a resident; the roster below is every city resident, the disc's and Horizon's
-        from dws import recruitment
-        roster = recruitment.roster()
+    def test_specialty_cup_requirements_count_partners_raised_not_residents(self):
+        # 2026-12-17 (Panon): the desk counts the partner species the player has raised that meet the cup's rule
+        # (dget.c countRuleRaised, hasDigimonRaised), the disc's and Horizon's, never the city's residents; the pool
+        # that may enter is also the pool of rivals (std_setup.c STD_pickOpponents)
         for view in [SCRIPT] + COPIES:
             reqs = cup_lists(view.with_suffix('.py').read_text(), (0,))
             for cup, element in SPECIALTY_UPPER.items():
                 least, wins, kind = reqs[CUPS.index(cup)][0]
                 if least:
-                    self.assertLessEqual(least, len(self.pool(element) & roster), (view, cup))
-        self.assertEqual({cup: reqs[CUPS.index(cup)][0][0] for cup in SPECIALTY_UPPER},
-                         {'Fire': 0, 'Grapple': 4, 'ThunderWind': 0, 'Cool': 0, 'Nature': 0, 'Metalic': 0, 'Dark': 0, 'Holy': 0,
-                          'Aqua': 0, 'Blade': 0, 'Gaia': 0})
-        self.assertEqual(len(self.pool('battle') & roster), 6)       # Grapple: 5 of the disc's and one of Horizon's
+                    self.assertLessEqual(least, len(self.pool(element)), (view, cup))
+            self.assertEqual({cup: reqs[CUPS.index(cup)][0][0] for cup in SPECIALTY_UPPER},
+                             {'Fire': 0, 'Grapple': 4, 'ThunderWind': 0, 'Cool': 0, 'Nature': 0, 'Metalic': 0, 'Dark': 0, 'Holy': 0,
+                              'Aqua': 0, 'Blade': 0, 'Gaia': 0})
+        self.assertGreaterEqual(len(self.pool('battle')), 20)        # Grapple: plenty of partner species to raise four of
 
 
 class GradeE(unittest.TestCase):
