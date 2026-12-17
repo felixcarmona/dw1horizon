@@ -920,24 +920,6 @@
     }
   },
   {
-    "id": 70,
-    "screens": [
-      151
-    ],
-    "method": "Open Toy Mansion with a Monzaemon partner and defeat WaruMonzaemon; keep the Gear for the toys.",
-    "when": "Complete the Toy Mansion rescue.",
-    "service": "City resident",
-    "evidence": {
-      "story/base/zones/toy-mansion/s145-151/script.py": [
-        "recruit(Species.WaruMonzaemon)"
-      ]
-    },
-    "battle": [
-      151,
-      "WaruMonzaemon"
-    ]
-  },
-  {
     "id": 184,
     "screens": [
       36
@@ -1065,30 +1047,12 @@
     }
   },
   {
-    "id": 251,
-    "screens": [
-      97
-    ],
-    "method": "Talk; either answer recruits it.",
-    "when": "Enter the Ice Sanctuary with a Vaccine partner.",
-    "service": "Power Station",
-    "npc_source": [
-      "story/mods/what-the-island-forgot/arcs/vault/statue-room.py",
-      "Solarmon"
-    ],
-    "evidence": {
-      "story/mods/what-the-island-forgot/arcs/vault/statue-room.py": [
-        "species=Species.Solarmon"
-      ]
-    }
-  },
-  {
     "id": 257,
     "screens": [
-      87
+      85
     ],
     "method": "Talk and win the fight.",
-    "when": "Any time.",
+    "when": "Any time. It waits on the map where Armadillomon lives.",
     "service": "Forge",
     "npc_source": [
       "story/mods/what-the-island-forgot/arcs/residents/triceramon.py",
@@ -1136,7 +1100,7 @@
     ]
   },
   {
-    "id": 267,
+    "id": 219,
     "screens": [
       94
     ],
@@ -1144,12 +1108,12 @@
     "when": "Any time.",
     "service": "Cold Store",
     "npc_source": [
-      "story/mods/what-the-island-forgot/arcs/residents/mammothmon.py",
-      "Mammothmon"
+      "story/mods/what-the-island-forgot/arcs/residents/zudomon.py",
+      "Zudomon"
     ],
     "evidence": {
-      "story/mods/what-the-island-forgot/arcs/residents/mammothmon.py": [
-        "species=Species.Mammothmon"
+      "story/mods/what-the-island-forgot/arcs/residents/zudomon.py": [
+        "species=Species.Zudomon"
       ]
     }
   },
@@ -1266,17 +1230,17 @@
   {
     "id": 321,
     "screens": [
-      222
+      312
     ],
     "method": "Talk and win the fight.",
-    "when": "Reach Mt. Infinity.",
+    "when": "Reach the Infinity Engine room at the end of Mt. Infinity; it stands in front of the empty door.",
     "service": "Guard House",
     "npc_source": [
-      "story/mods/what-the-island-forgot/arcs/residents/knightmon.py",
+      "story/mods/what-the-island-forgot/arcs/infinity/infinity-engine.py",
       "Knightmon"
     ],
     "evidence": {
-      "story/mods/what-the-island-forgot/arcs/residents/knightmon.py": [
+      "story/mods/what-the-island-forgot/arcs/infinity/infinity-engine.py": [
         "species=Species.Knightmon"
       ]
     }
@@ -1284,10 +1248,10 @@
   {
     "id": 351,
     "screens": [
-      45
+      130
     ],
     "method": "Talk and win the fight; escape is disabled.",
-    "when": "After Ogre Fortress is cleared.",
+    "when": "After Ogre Fortress is cleared. It waits in the fortress secret room.",
     "service": "Arena sparring",
     "npc_source": [
       "story/mods/what-the-island-forgot/arcs/residents/kotemon.py",

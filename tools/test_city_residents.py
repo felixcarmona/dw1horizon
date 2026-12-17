@@ -40,7 +40,9 @@ class CityResidents(unittest.TestCase):
         placed = Counter()
         for path in mod.rglob('*.py'):
             folder = path.relative_to(mod).parts[0]
-            if folder not in ('city', 'district', 'maps', 'test') and path.relative_to(mod).parts[:2] != ('arcs', 'challenges'):
+            # (the dark Infinity Engine room, 313, holds the same Knightmon as the lit one, 312: one state of the room each)
+            if folder not in ('city', 'district', 'maps', 'test') and path.relative_to(mod).parts[:2] != ('arcs', 'challenges') \
+                    and path.name != 'infinity-engine-dark.py':
                 # a resident's own post-game challenger copy (when=new_challenger == CH_...) is that spot too
                 text = '\n'.join(l for l in path.read_text().splitlines() if 'when=new_challenger ==' not in l)
                 placed.update(re.findall(r'\.npc\(Species\.(\w+)', text))
