@@ -766,10 +766,11 @@ def ui_table(recipe, key, read_source=None, tool_root=None):
     profiles = json.loads((root / 'tools/patcher/ui-sources.json').read_text())['objects']
     values = profiles[recipe['ui']]['values'][key]
     name = recipe['ui']
-    if name == 'AMOUNT_BOX_LAYOUT':
+    if name == 'AMOUNT_BOX_LAYOUT' and key != 'jp1':
         # The shop amount box crops the row updateItemMenuAmountBoxString writes, and that row always has the USA
         # columns (name, then price at pen 0x60, amount at 0x9c, total at 0xb4: 8, 5, 2 and 6 cells). The European
         # tables give the name 13 cells, so on those bases every crop after it read the wrong part of the row.
+        # The Japanese table keeps its own columns: its name field is 8 cells like the USA one, it never garbled.
         values = profiles[name]['values']['us']
     source = struct.pack('<' + 'h' * len(values), *values)
     if name in ('MOVES_VIEW_SPRITES', 'AMOUNT_BOX_LAYOUT'):
