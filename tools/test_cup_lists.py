@@ -155,9 +155,6 @@ class CupLists(unittest.TestCase):
             for cup, ((least, wins, kind), last) in zip(CUPS, cup_lists(view.with_suffix('.py').read_text(), (0, 3))):
                 if least == 0:
                     continue
-                if cup in SPECIALTY_UPPER:       # 2026-12-17: counts the residents of its rule, Horizon's recruits too (below)
-                    self.assertEqual((wins, kind, last), (0, 0, []), (view, cup))
-                    continue
                 self.assertGreaterEqual(len(set_.intersection(last) if last else set_), least, (view, cup))
                 if kind >= 3:
                     upto = []
@@ -219,20 +216,15 @@ class CupLists(unittest.TestCase):
                 self.assertEqual(eligible, [RULE_MARK, 7, S.ELEMENTS.index(element) + 1], (view, cup))
                 self.assertEqual(rivals, [], (view, cup))
 
-    def test_specialty_cup_requirements_count_partners_raised_not_residents(self):
-        # 2026-12-17 (Panon): the desk counts the partner species the player has raised that meet the cup's rule
-        # (dget.c countRuleRaised, hasDigimonRaised), the disc's and Horizon's, never the city's residents; the pool
-        # that may enter is also the pool of rivals (std_setup.c STD_pickOpponents)
+    def test_specialty_cups_have_no_entry_requirement(self):
+        # 2026-12-17 (Panon, the council's proposal): the specialty cups and the Filth Cup ask for nothing to enter: whoever
+        # meets the rule (a partner species, the disc's or Horizon's) may enter; the pool that may enter is also the pool of
+        # rivals (std_setup.c STD_pickOpponents)
         for view in [SCRIPT] + COPIES:
             reqs = cup_lists(view.with_suffix('.py').read_text(), (0,))
-            for cup, element in SPECIALTY_UPPER.items():
-                least, wins, kind = reqs[CUPS.index(cup)][0]
-                if least:
-                    self.assertLessEqual(least, len(self.pool(element)), (view, cup))
-            self.assertEqual({cup: reqs[CUPS.index(cup)][0][0] for cup in SPECIALTY_UPPER},
-                             {'Fire': 0, 'Grapple': 4, 'ThunderWind': 0, 'Cool': 0, 'Nature': 0, 'Metalic': 0, 'Dark': 0, 'Holy': 0,
-                              'Aqua': 0, 'Blade': 0, 'Gaia': 0})
-        self.assertGreaterEqual(len(self.pool('battle')), 20)        # Grapple: plenty of partner species to raise four of
+            for cup in list(SPECIALTY_UPPER) + ['Filth']:
+                self.assertEqual(reqs[CUPS.index(cup)][0], [0, 0, 0], (view, cup))
+        self.assertGreaterEqual(len(self.pool('battle')), 20)        # Grapple: plenty of partner species
 
 
 class GradeE(unittest.TestCase):

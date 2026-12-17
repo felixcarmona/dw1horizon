@@ -293,7 +293,7 @@ def talk():    # section 10
         show_textbox(text("s102.sec10.u11"));
         l25:
         goto l26;
-        goto L83;
+        goto L77;
         goto L90;
         goto L102;
         goto L125;
@@ -333,7 +333,7 @@ def talk():    # section 10
         show_textbox(text("s102.sec10.u16"));
         l35:
         goto l36;
-        goto L88;
+        goto L77;
         goto L90;
         goto L107;
         goto L130;
@@ -555,8 +555,6 @@ def talk():    # section 11
         data(8, 0, 1);
         shared L82:
         data(8, 4, 56);
-        shared L83:
-        data(4, 0, 0);
         shared L84:
         data(8, 4, 59);
         shared L85:
@@ -565,8 +563,6 @@ def talk():    # section 11
         data(8, 4, 60);
         shared L87:
         data(6, 3, 60);
-        shared L88:
-        data(3, 2, 53);
         shared L89:
         data(8, 4, 61);
         shared L90:
