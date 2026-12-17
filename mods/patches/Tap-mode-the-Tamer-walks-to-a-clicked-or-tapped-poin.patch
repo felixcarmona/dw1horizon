@@ -1,0 +1,2692 @@
+From b3bfe01724e8dc69afa1e7be90bd0f373f9c074d Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Mon, 14 Dec 2026 11:29:12 +0000
+Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
+ (Horizon Play, 8 MB)
+
+---
+ src/btl/battle_main.c     |   2 +
+ src/dget/dget.c           |  30 +-
+ src/doo2/doo2.c           |  35 +-
+ src/duel/duel.c           |  90 ++++-
+ src/fish/fish.c           |  43 ++-
+ src/main/battle_tick.c    |  36 +-
+ src/main/game_menu.c      | 335 ++++++++++++++++--
+ src/main/inventory.c      |  71 +++-
+ src/main/main.c           |   4 +
+ src/main/main_menu.c      |  66 ++++
+ src/main/mod_feed.c       |  24 +-
+ src/main/mod_lab_menu.inc |  40 ++-
+ src/main/script_common.c  |  75 +++-
+ src/main/script_textbox.c |  36 +-
+ src/main/tamer.c          | 725 ++++++++++++++++++++++++++++++++++++++
+ src/main/ui.c             |   5 +
+ src/main/utils2.c         |  13 +
+ src/shop/script_menu.c    |  87 ++++-
+ src/std/std_hud.c         |  37 +-
+ src/std/std_main.c        |   2 +
+ src/vs/vs_combat.c        |   2 +
+ 21 files changed, 1698 insertions(+), 60 deletions(-)
+
+diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
+index fcbd48bb..ed2a7c55 100644
+--- a/src/btl/battle_main.c
++++ b/src/btl/battle_main.c
+@@ -77,6 +77,7 @@ void startBattleIdleAnimation(DigimonEntity *entity, Stats *stats, int32_t flags
+ void tickObjects(void);
+ void renderObjects(void);
+ void handlePause(void);
++void modTapContext(void);
+ void removePauseBox(void);
+ void BTL_tickPartnerAI(void);
+ void BTL_tickEnemyAI(void);
+@@ -3689,6 +3690,7 @@ int32_t BTL_battleMain(void)
+ 			BTL_onlineHash(BTL_OL.tick);
+ 			BTL_onlineJudge(BTL_OL.tick++);
+ 		} else {
++			modTapContext(); /* MOD: tap mode */
+ 			handlePause();
+ 		}
+ 		BATTLE_FRAME_COUNT++;
+diff --git a/src/dget/dget.c b/src/dget/dget.c
+index 5d8f7387..6735bf52 100644
+--- a/src/dget/dget.c
++++ b/src/dget/dget.c
+@@ -712,10 +712,15 @@ void renderTournamentTextbox(void)
+ 	renderString(0, posX + CAL_TITLE_W - 20, posY, 16, 0xc, CAL_R1_U, CAL_GLYPH_Y, 5, 1);
+ }
+ 
++void modTapOwn(void);
++int32_t modTapPress(int16_t *x, int16_t *y);
++
+ void tickTournamentSchedule(void)
+ {
+ 	int32_t index, count;
+ 	uint8_t entry;
++	int16_t tapX, tapY;
++	int32_t tapConfirm = 0;
+ 
+ 	if ((UI_BOX_DATA[3].state != 0) ||
+ 	    (UI_BOX_DATA[2].state != 1) ||
+@@ -737,13 +742,34 @@ void tickTournamentSchedule(void)
+ 
+ 	index = TOURNAMENT_SELECTED_ROW;
+ 	count = CAL_COUNT;
+-	if (isKeyDown(CONFIRM_BUTTON | PADstart) != 0) {
++	/* MOD (tap mode): a tap on a row picks it, a tap on the picked row enters it, a tap outside the list leaves */
++	modTapOwn();
++	if (modTapPress(&tapX, &tapY)) {
++		int32_t bx = UI_BOX_DATA[2].finalPos.x;
++		int32_t by = UI_BOX_DATA[2].finalPos.y + 8;
++		int32_t row = (tapY - by) / CAL_ROW_STEP;
++
++		if (tapX < bx || tapX >= bx + 256 || tapY < by - 4 || tapY >= by + CAL_ROWS * CAL_ROW_STEP) {
++			SCRIPT_STATE_2 = 3;
++			playSound(0, 4);
++			return;
++		}
++		if (tapY >= by && row < CAL_ROWS && CAL_TOP + row < count) {
++			if (CAL_TOP + row == index) {
++				tapConfirm = 1;
++			} else {
++				showCup(CAL_TOP + row);
++				return;
++			}
++		}
++	}
++	if (tapConfirm || isKeyDown(CONFIRM_BUTTON | PADstart) != 0) {
+ 		if (count == 0) {
+ 			playSound(0, 0xb);
+ 			return;
+ 		}
+ 		entry = CAL_ENTRY[index];
+-		if (isKeyDown(CONFIRM_BUTTON) != 0 && (entry & 0xc0) != 0) {
++		if ((tapConfirm || isKeyDown(CONFIRM_BUTTON) != 0) && (entry & 0xc0) != 0) {
+ 			TOURNAMENT_SELECTED_COLUMN = CAL_WAIT[index];
+ 			writePStat(PSTAT_TOURNAMENT_ID, entry & 0x3f);
+ 			SCRIPT_STATE_2 = 3;
+diff --git a/src/doo2/doo2.c b/src/doo2/doo2.c
+index ccb97352..3f87d872 100644
+--- a/src/doo2/doo2.c
++++ b/src/doo2/doo2.c
+@@ -48,6 +48,9 @@ void DOO2_renderTriShard(Doo2Shard *drift, int32_t unused1, int16_t speed, int16
+ void DOO2_renderQuadShard(Doo2Shard *fragment, int32_t arg1, int16_t duration,
+                           int16_t arg3, ModelComponent *sheet);
+ void DOO2_tickEggBox(void);
++int32_t modTapPressRaw(int16_t *x, int16_t *y);
++void modTapRawSync(void);
++void modTapOwn(void);
+ void DOO2_renderEggIcons(void);
+ void DOO2_renderShardSet(int32_t index);
+ void setRotTransMatrix(MATRIX *m);
+@@ -790,6 +793,7 @@ void DOO2_openEggBox(void)
+ 	/* MOD (random egg): the two hint texts, drawn once into the text texture */
+ 	drawStringMode(EGG_STR_RANDOM, 0, EGG_HINT_Y, FIT_VANILLA);
+ 	drawStringMode(EGG_STR_CHOOSE, 128, EGG_HINT_Y, FIT_VANILLA);
++	modTapRawSync();
+ 	stopSound();
+ 	playSound(8, 4);
+ }
+@@ -800,6 +804,10 @@ int32_t DOO2_tickEggInput(void)
+ 	int32_t boxId;
+ 	RECT boxRect;
+ 	int32_t n;
++	int16_t tapX;
++	int16_t tapY;
++	int32_t tapRandom = 0;
++	int32_t tapTake = 0;
+ 
+ 	seq = &DOOA_REINCARNATION_SEQ;
+ 	boxId = 3;
+@@ -825,12 +833,35 @@ int32_t DOO2_tickEggInput(void)
+ 		seq->eggSlot ^= 4;
+ 		playSound(0, 2);
+ 	}
++	/* MOD (tap mode): a tap on an egg points at it, a second tap takes it; a tap on "Random egg" takes one at random */
++	modTapOwn();
++	if (modTapPressRaw(&tapX, &tapY)) {
++		int32_t k;
++		int16_t ex;
++		int16_t ey;
++
++		if (tapY >= 18 && tapY <= 36 && tapX >= -84 && tapX < 0) {
++			tapRandom = 1;
++		}
++		for (k = 0; k < n; k++) {
++			eggPlace(k, n, &ex, &ey);
++			if (tapX >= ex - 2 && tapX < ex + 34 && tapY >= ey - 2 && tapY < ey + 34) {
++				if (seq->eggSlot == k) {
++					tapTake = 1;
++				} else {
++					seq->eggSlot = k;
++					playSound(0, 2);
++				}
++				break;
++			}
++		}
++	}
+ 	/* MOD (random egg): Square picks one of the eggs at random and takes it, for players who do not mind which */
+-	if ((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS) & 0x80) {
++	if (tapRandom || ((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS) & 0x80)) {
+ 		seq->eggSlot = rand() % n;
+ 		removeAnimatedUIBox(boxId, &boxRect);
+ 		playSound(0, 3);
+-	} else if ((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS) & CONFIRM_BUTTON) {
++	} else if (tapTake || ((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS) & CONFIRM_BUTTON)) {
+ 		removeAnimatedUIBox(boxId, &boxRect);
+ 		playSound(0, 3);
+ 	}
+diff --git a/src/duel/duel.c b/src/duel/duel.c
+index 57ac3423..c78337a6 100644
+--- a/src/duel/duel.c
++++ b/src/duel/duel.c
+@@ -1520,10 +1520,65 @@ static void duelCursorStep(int32_t step)
+ 	}
+ }
+ 
++void modTapOwn(void);
++int32_t modTapPress(int16_t *x, int16_t *y);
++
++/* MOD (tap mode): a tap on a hand card picks it, a second one plays it; a tap on a choice under the hand does it; in the
++ * attack phase a tap on an attack's row throws it. Screen pixels, from the top left. */
++static void duelTapInput(void)
++{
++	Duel *d = &DS.duel;
++	int16_t tx, ty;
++	int32_t x, y, i;
++
++	modTapOwn();
++	if (!modTapPress(&tx, &ty)) {
++		return;
++	}
++	x = tx + 160;
++	y = ty + 120;
++	if (d->phase == DUEL_PHASE_ATTACK) {
++		if (y >= ROW_Y && y < ROW_Y + ROW_STEP * 3) {
++			i = (y - ROW_Y) / ROW_STEP;
++			if (duelSetAttack(d, 0, i == 0 ? DUEL_CIRCLE : i == 1 ? DUEL_TRIANGLE : DUEL_CROSS)) {
++				playSound(0, 3);
++			}
++		}
++		return;
++	}
++	if (y >= OPT_Y - 2 && y < OPT_Y + OPT_H + 4) {
++		for (i = 0; i < DS.optionCount; i++) {
++			int32_t ox = HAND_X + (i == 0 ? 0 : 92);
++
++			if (x >= ox && x < ox + 92) {
++				DS.row = 1;
++				DS.opt = i;
++				duelOptionConfirm();
++				return;
++			}
++		}
++		return;
++	}
++	if (y >= HAND_Y - 4 && y < OPT_Y - 2 && x >= HAND_X) {
++		i = (x - HAND_X) / HAND_STEP;
++		if (i < DUEL_HAND_SIZE && d->side[0].hand[i] != DUEL_CARD_NONE) {
++			if (DS.row == 0 && DS.cursor == i) {
++				duelHandConfirm(0);
++			} else {
++				DS.row = 0;
++				DS.cursor = i;
++				playSound(0, 2);
++			}
++		}
++	}
++}
++
+ static void duelPlayerInput(uint32_t pressed)
+ {
+ 	Duel *d = &DS.duel;
+ 
++	duelTapInput();
++
+ 	if (d->phase == DUEL_PHASE_ATTACK) {
+ 		int32_t button = -1;
+ 
+@@ -1926,6 +1981,7 @@ static void duelEditTick(uint32_t pressed)
+ {
+ 	int32_t id = ED.count > 0 ? ED.list[ED.cursor] : 0;
+ 	int32_t i, n, top;
++	int16_t tapX, tapY;
+ 
+ 	if (ED.leaving) {
+ 		if ((POLLED_INPUT & 0x0900) == 0) {
+@@ -1941,6 +1997,36 @@ static void duelEditTick(uint32_t pressed)
+ 	} else {
+ 		ED.hold = 0;
+ 	}
++	/* MOD (tap mode): a tap on a card picks it, a tap on the picked card adds a copy (one fewer when it cannot),
++	 * a tap on the big card takes one away, the title bar turns a page, the foot keeps (right) or leaves (left) */
++	modTapOwn();
++	if (modTapPress(&tapX, &tapY)) {
++		int32_t tx = tapX + 160, ty = tapY + 120;
++		int32_t col = (tx - ED_GRID_X) / ED_STEP_X, row = (ty - ED_GRID_Y) / ED_STEP_Y;
++
++		if (ty >= ED_FOOT_Y) {
++			pressed |= tx >= 160 ? 0x0800 : 0x0100;
++		} else if (ty < 14) {
++			if (ED.count > 0) {
++				ED.cursor = ED.cursor + ED_VISIBLE < ED.count ? ED.cursor + ED_VISIBLE : 0;
++				playSound(0, 2);
++			}
++		} else if (tx >= ED_BIG_X && ty < ED_PANEL_Y) {
++			pressed |= CANCEL_BUTTON;
++		} else if (tx >= ED_GRID_X && ty >= ED_GRID_Y && col < ED_COLS && row < ED_VISIBLE / ED_COLS && ED.count > 0 &&
++		           ED.top + row * ED_COLS + col < ED.count) {
++			n = ED.top + row * ED_COLS + col;
++			if (n != ED.cursor) {
++				ED.cursor = n;
++				playSound(0, 2);
++			} else if (ED.inDeck[id] < ED.avail[id] && ED.total < DUEL_DECK_SIZE) {
++				pressed |= CONFIRM_BUTTON;
++			} else {
++				pressed |= CANCEL_BUTTON;
++			}
++		}
++		id = ED.count > 0 ? ED.list[ED.cursor] : 0;
++	}
+ 	if (pressed != 0) {
+ 		ED.warn = 0;
+ 	}
+@@ -2070,6 +2156,7 @@ static void duelTick(int32_t instanceId)
+ 	Duel *d = &DS.duel;
+ 	uint32_t pressed = POLLED_INPUT & ~POLLED_INPUT_PREVIOUS;
+ 	int32_t p, step;
++	int16_t tapX, tapY;
+ 
+ 	(void)instanceId;
+ 	if (!DS.ready || DS.ui == UI_DONE) {
+@@ -2117,7 +2204,8 @@ static void duelTick(int32_t instanceId)
+ 	} else if (DS.ui == UI_PLAYBACK) {
+ 		duelPlaybackTick();
+ 	} else if (DS.ui == UI_OVER) {
+-		if (pressed & CONFIRM_BUTTON) {
++		modTapOwn();
++		if (modTapPress(&tapX, &tapY) || (pressed & CONFIRM_BUTTON)) {
+ 			playSound(0, 3);
+ 			duelFinish();
+ 			return;
+diff --git a/src/fish/fish.c b/src/fish/fish.c
+index 23f7b33b..9851816b 100644
+--- a/src/fish/fish.c
++++ b/src/fish/fish.c
+@@ -135,6 +135,9 @@ int32_t FISH_isWithinCastRange(VECTOR *pos, int32_t extra);
+ int32_t FISH_isBaitMenuVisible(void);
+ void FISH_closeBaitMenu(void);
+ void FISH_tickBaitMenu(void);
++int32_t modTapPress(int16_t *x, int16_t *y); /* tamer.c */
++int32_t modTapOnClose(RECT *r, int32_t x, int32_t y);
++void modTapOwn(void);
+ void FISH_drawBaitMenuRow(int32_t row);
+ void FISH_renderBaitMenu(int32_t boxId);
+ int32_t FISH_openBaitMenu(void);
+@@ -1155,6 +1158,42 @@ void FISH_tickBaitMenu(void)
+ 
+ 	menu->lastRow = -1;
+ 
++	/* MOD (tap mode): a tap on a bait picks it, the X or outside closes */
++	{
++		int16_t tapX;
++		int16_t tapY;
++		int32_t tapOk = 0;
++
++		modTapOwn();
++		if (modTapPress(&tapX, &tapY)) {
++			RECT *r = &menu->finalPos;
++
++			if (modTapOnClose(r, tapX, tapY) || tapX < r->x || tapX >= r->x + r->w || tapY < r->y || tapY >= r->y + r->h) {
++				playSound(0, 2);
++				menu->selectedItem = -1;
++				FISH_closeBaitMenu();
++				return;
++			}
++			{
++				int32_t col = tapX >= r->x + 0x92 ? 1 : 0;
++				int32_t row = (tapY - r->y - 0xd) / 0x12;
++
++				if (tapY >= r->y + 0xd && row >= 0 && row < menu->visibleRows && (row + menu->rowOffset) < menu->totalRows &&
++				    menu->items[col + (row + menu->rowOffset) * 2] != -1) {
++					menu->column = col;
++					menu->cursorRow = row + menu->rowOffset;
++					tapOk = 1;
++				}
++			}
++		}
++		if (tapOk) {
++			playSound(0, 2);
++			menu->selectedItem = menu->items[menu->column + (menu->cursorRow * 2)];
++			FISH_closeBaitMenu();
++			return;
++		}
++	}
++
+ 	if (((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS & 0x1000) != 0) ||
+ 	    ((MAIN_D_801351D8 >= 0xb) && ((POLLED_INPUT & 0x1000) != 0))) {
+ 		playSound(0, 2);
+@@ -1367,9 +1406,9 @@ int32_t FISH_openBaitMenu(void)
+ 	}
+ 
+ 	if (flag) {
+-		features = 6;
++		features = 6 | 0x80;
+ 	} else {
+-		features = 2;
++		features = 2 | 0x80;
+ 	}
+ 
+ 	createAnimatedUIBox(menu->boxId, 0, features, &menu->finalPos, &menu->startPos,
+diff --git a/src/main/battle_tick.c b/src/main/battle_tick.c
+index 1412aa43..e0b70d40 100644
+--- a/src/main/battle_tick.c
++++ b/src/main/battle_tick.c
+@@ -1,3 +1,4 @@
++#include <dw/mod_wide.h>
+ #include <libgte.h>
+ 
+ #include <dw/anim.h>
+@@ -36,6 +37,8 @@ void addInventoryUI(void);
+ void handleCommands(void);
+ void handleFleeing(void);
+ void tamerTickBattle(int32_t instanceId);
++int32_t modTapPress(int16_t *x, int16_t *y);
++void modTapOwn(void);
+ void partnerTickBattle(int32_t instanceId);
+ void NPCEntityTickBattle(int32_t instanceId);
+ 
+@@ -57,6 +60,10 @@ void handleCommands(void)
+ 	VECTOR out;
+ 	MATRIX m;
+ 	int16_t enemies[4];
++	int16_t tapX;
++	int16_t tapY;
++	int32_t tapConfirm = 0;
++	int32_t tapFinish = 0;
+ 	int16_t tileX;
+ 	int16_t tileY;
+ 	int16_t count;
+@@ -82,6 +89,31 @@ void handleCommands(void)
+ 		return;
+ 	}
+ 
++	/* MOD (tap mode): a tap on an order icon picks and confirms it; a tap anywhere else sends the finisher when it is ready */
++	modTapOwn(); /* the order icons and the finisher are ours: a text row on screen ("Auto") must not swallow the tap */
++	if (modTapPress(&tapX, &tapY)) {
++		int32_t n = COMBAT_DATA_PTR->player.numCommands[0] - 1;
++		int32_t base = n * 0xe - 0x8c - MOD_EDGE;
++		int32_t k;
++		int32_t hit = 0;
++
++		for (k = 1; k <= n; k++) {
++			int32_t ix = base - k * 0xe;
++
++			if (tapX >= ix - 2 && tapX < ix + 0x12 && tapY >= -0x74 && tapY <= -0x40) {
++				if (FLEE_DISABLED[0] == 0 || k != 1) {
++					COMBAT_DATA_PTR->player.hoveredCommand[0] = k;
++					tapConfirm = 1;
++				}
++				hit = 1;
++				break;
++			}
++		}
++		if (!hit && COMBAT_DATA_PTR->fighter[0].finisherProgress == COMBAT_DATA_PTR->fighter[0].finisherGoal) {
++			tapFinish = 1;
++		}
++	}
++
+ 	if ((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS) & 0x8000) {
+ 		playSound(0, 2);
+ 		COMBAT_DATA_PTR->player.hoveredCommand[0]++;
+@@ -116,7 +148,7 @@ void handleCommands(void)
+ 		}
+ 	}
+ 
+-	if ((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS) & CONFIRM_BUTTON) {
++	if (tapConfirm || ((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS) & CONFIRM_BUTTON)) {
+ 		playSound(0, 3);
+ 		BTL_getRemainingEnemies(ENTITY_TABLE[1], enemies, &count);
+ 
+@@ -172,7 +204,7 @@ void handleCommands(void)
+ 		BTL_drawCommandShout(COMBAT_DATA_PTR->player.bufferedCommand[0]);
+ 	}
+ 
+-	if ((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS) & 0x80) {
++	if (tapFinish || ((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS) & 0x80)) {
+ 		if (COMBAT_DATA_PTR->fighter[0].finisherProgress ==
+ 		    COMBAT_DATA_PTR->fighter[0].finisherGoal) {
+ 			COMBAT_DATA_PTR->player.bufferedCommand[0] = 0xb;
+diff --git a/src/main/game_menu.c b/src/main/game_menu.c
+index 1101261f..adba6fe8 100644
+--- a/src/main/game_menu.c
++++ b/src/main/game_menu.c
+@@ -194,6 +194,8 @@ void renderEvoChartView(void);
+ static void chartDetailOpen(int32_t id); /* MOD (portraits) */
+ static int32_t chartDetailInput(void);
+ static void chartOverviewInput(int32_t grid); /* MOD (chart) */
++static int32_t chartTap(int16_t tx, int16_t ty, int32_t inGrid); /* MOD (tap mode) */
++static int32_t cardAlbumLimit(void);
+ static void chartBoxXY(int32_t col, int32_t row, int16_t *x, int16_t *y);
+ void closeMenuOverlay(void);
+ 
+@@ -255,6 +257,12 @@ void setUVDataPolyFT4(POLY_FT4 *prim, int32_t uPos, int32_t vPos,
+ void removeTriangleMenu(void);
+ void removeUIBox1(void);
+ void addGameMenu(void);
++int32_t modTapPress(int16_t *x, int16_t *y); /* tamer.c */
++void modTapDrawClose(RECT *r, int32_t layer, int32_t color);
++static int32_t CHART_TAP_EXIT; /* MOD (tap mode): the X of the detail page was tapped */
++void modTapSync(void);
++void modTapOwn(void);
++int32_t modTapOnClose(RECT *r, int32_t x, int32_t y);
+ void renderDateDigits(void);
+ void renderTriangleCursor(int8_t selection, int16_t yOffset);
+ int32_t isUIBoxAvailable(int32_t id);
+@@ -2211,6 +2219,7 @@ void addGameMenu(void)
+ 	/* MOD (care-free partner): Praise and Scold greyed out */
+ 	MENU_OPTIONS[4].disabled = MENU_OPTIONS[5].disabled = PARTNER_ENTITY.digimonEntity.entity.type == MOD_CARE_FREE_SPECIES;
+ 	TRIANGLE_MENU_STATE = 0;
++	modTapSync();
+ 	addObject(0xfa4, 0, (void (*)(int32_t))tickTriangleMenu, NULL);
+ }
+ 
+@@ -2230,10 +2239,10 @@ void tickTriangleMenu(void)
+ 	switch (TRIANGLE_MENU_STATE) {
+ 	case 0:
+ 		if (HAS_FISHING_ROD != 0) {
+-			createMenuBox(0, -0x42, -0x50 + triangleMenuShift(), 0x84, 0x95, 2,
++			createMenuBox(0, -0x42, -0x50 + triangleMenuShift(), 0x84, 0x95, 2 | 0x80,
+ 			              tickGameMenu, renderGameMenu);
+ 		} else {
+-			createMenuBox(0, -0x42, -0x50 + triangleMenuShift(), 0x84, 0x6e, 2,
++			createMenuBox(0, -0x42, -0x50 + triangleMenuShift(), 0x84, 0x6e, 2 | 0x80,
+ 			              tickGameMenu, renderGameMenu);
+ 		}
+ 		if (UI_BOX_DATA[0].frame == 4) {
+@@ -2257,7 +2266,7 @@ void tickTriangleMenu(void)
+ 		closeUIBoxIfOpen(0);
+ 		if (UI_BOX_DATA[0].frame == 0) {
+ 			modWalkReal(0); /* MOD (walk form): the status page shows the partner's own form */
+-			createMenuBox(1, -0x96, -0x59, 300, 0xbe, 0,
++			createMenuBox(1, -0x96, -0x59, 300, 0xbe, 0x80,
+ 			              tickDigimonMenu, renderDigimonMenu);
+ 			clearTextArea();
+ 			DRAW_STRING_PIECES(STATUS_VIEW_LABELS[0], 0, 0, 0 | PIECE_CENTRE, 0x3c | PIECE_CENTRE);
+@@ -2279,7 +2288,7 @@ void tickTriangleMenu(void)
+ 	case 5:
+ 		closeUIBoxIfOpen(0);
+ 		if (UI_BOX_DATA[0].frame == 0 && playerMenuRead()) { /* MOD (frame pacing) */
+-			createMenuBox(1, -0x96, -0x59, 300, 0xbe, 0,
++			createMenuBox(1, -0x96, -0x59, 300, 0xbe, 0x80,
+ 			              tickPlayerMenu, renderPlayerMenu);
+ 			clearTextArea();
+ 			DRAW_STRING_PIECES_AT(PLAYER_VIEW_LABELS[0], 0, 0, PLAYER_TAB_PIECES); /* MOD (language) */
+@@ -2587,12 +2596,49 @@ void renderTriangleCursor(int8_t selection, int16_t yOffset)
+ void tickGameMenu(void)
+ {
+ 	int32_t selection;
++	int32_t tapOk = 0;
++	int32_t tapNo = 0;
++	int16_t tapX;
++	int16_t tapY;
+ 
+ 	if (PARTNER_PARA.condition & 1) {
+ 		MENU_OPTIONS[6].disabled = 0;
+ 	}
+ 	selection = MENU_OPTIONS[0].unknown;
+-	if ((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS) & 0x1000) {
++	if (TRIANGLE_MENU_STATE == -1) {
++		modTapOwn();
++	}
++	if (TRIANGLE_MENU_STATE == -1 && modTapPress(&tapX, &tapY)) {
++		/* MOD (tap mode): a tap on an icon picks it, a second tap on it confirms, a tap outside the box closes */
++		int32_t top = -0x50 + triangleMenuShift();
++		int32_t col = (tapX + 55) / 37;
++		int32_t row = (tapY - top - 17) / 48;
++
++		if (modTapOnClose(&UI_BOX_DATA[0].finalPos, tapX, tapY) || tapX < -0x42 || tapX > 0x42 || tapY < top || tapY > top + (HAS_FISHING_ROD != 0 ? 0x95 : 0x6e)) {
++			tapNo = 1;
++		} else if (tapX >= -55 && tapY >= top + 17 && col >= 0 && col < 3 && row >= 0) {
++			int32_t pick = -1;
++
++			if (HAS_FISHING_ROD != 0) { /* the Fish icon has the first row to itself, the six others follow */
++				if (row == 0) {
++					pick = col == 0 ? 7 : -1;
++				} else {
++					pick = (row - 1) * 3 + col + 1;
++				}
++			} else {
++				pick = row * 3 + col + 1;
++			}
++			if (pick > 0 && pick < MENU_OPTION_COUNT + (HAS_FISHING_ROD != 0 ? 0 : 0) && (pick <= 6 || (pick == 7 && HAS_FISHING_ROD != 0))) {
++				if (pick == selection) {
++					tapOk = 1;
++				} else {
++					selection = pick;
++				}
++			}
++		}
++	}
++	if (tapOk || tapNo) {
++	} else if ((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS) & 0x1000) {
+ 		if ((selection -= 3) <= 0) {
+ 			selection += ((MENU_OPTION_COUNT + 1) / 3) * 3;
+ 		}
+@@ -2620,7 +2666,7 @@ void tickGameMenu(void)
+ 		playSound(0, 2);
+ 	}
+ 	if (TRIANGLE_MENU_STATE == -1) {
+-		if (isKeyDown(CONFIRM_BUTTON) != 0) {
++		if (tapOk || isKeyDown(CONFIRM_BUTTON) != 0) {
+ 			if (MENU_OPTIONS[MENU_OPTIONS[0].unknown].disabled & 1) {
+ 				playSound(0, 4);
+ 			} else {
+@@ -2628,7 +2674,7 @@ void tickGameMenu(void)
+ 			}
+ 			handleGameMenuSelection(MENU_OPTIONS[0].unknown);
+ 		}
+-		if ((isKeyDown(CANCEL_BUTTON) != 0) &&
++		if ((tapNo || isKeyDown(CANCEL_BUTTON) != 0) &&
+ 		    ((UI_BOX_DATA[0].state == 1) ||
+ 		     (UI_BOX_DATA[0].frame == 0))) {
+ 			playSound(0, 4);
+@@ -2797,11 +2843,20 @@ void tickDigimonMenu(void)
+ 				playSound(0, 2);
+ 			}
+ 		}
+-		if (isKeyDown(CANCEL_BUTTON) != 0) {
+-			if (MENU_STATE == 1) {
+-				TRIANGLE_MENU_STATE = 4;
++		{
++			int16_t tx, ty;
++			int32_t tapX_ = 0;
++
++			modTapOwn();
++			if (modTapPress(&tx, &ty) && modTapOnClose(&UI_BOX_DATA[1].finalPos, tx, ty)) { /* MOD (tap mode): the X leaves */
++				tapX_ = 1;
++			}
++			if (isKeyDown(CANCEL_BUTTON) != 0 || (tapX_ && MENU_STATE == 1)) {
++				if (MENU_STATE == 1) {
++					TRIANGLE_MENU_STATE = 4;
++				}
++				playSound(0, 4);
+ 			}
+-			playSound(0, 4);
+ 		}
+ 		if ((DIGIMON_MENU_STATE == 1) && (isKeyDown(CONFIRM_BUTTON) != 0)) {
+ 			if (MENU_STATE == 1) {
+@@ -3413,8 +3468,47 @@ void lookPageInput(void)
+ 	int32_t step = 0;
+ 	int32_t row;
+ 	int32_t n;
++	int32_t tapStep = 0;
++	int32_t tapSave = 0;
++	int16_t tapX;
++	int16_t tapY;
++
++	if (!lookPageState.ask) {
++		/* MOD (tap mode): Save and Exit are buttons, a tap on a row chooses it, on its left or right half turns it */
++		modTapOwn();
++		if (modTapPress(&tapX, &tapY)) {
++			if (tapY >= -92 && tapY < -68) {
++				if (tapX >= 80) {
++					lookPageClose();
++					playSound(0, 4);
++					MENU_STATE = 1;
++					CHART_SELECTED_DIGIMON = -1;
++					return;
++				}
++				if (tapX >= 10) {
++					tapSave = 1;
++				}
++			} else if (tapY >= -0x34 - 3 && tapY < -0x34 + LOOK_SHOWN * 0x14 && tapX >= -0x2c && tapX < LOOK_VALUE_X + LOOK_VALUE_W + 14) {
++				int32_t first = lookPageState.row < 2 ? 0 : lookPageState.row - 2;
++				int32_t k;
+ 
+-	if (isKeyDown(CONFIRM_BUTTON) != 0) { /* save: the page closes with the look as it is */
++				if (first > LOOK_PLACES - LOOK_SHOWN) {
++					first = LOOK_PLACES - LOOK_SHOWN;
++				}
++				k = first + (tapY + 0x34 + 3) / 0x14;
++				if (k < LOOK_PLACES && lookPageRowOpen(lookPageOrder[k])) {
++					if (k != lookPageState.row) {
++						lookPageState.row = k;
++						playSound(0, 2);
++					}
++					if (tapX >= LOOK_VALUE_X - 10) {
++						tapStep = tapX < LOOK_VALUE_X + LOOK_VALUE_W / 2 ? -1 : 1;
++					}
++				}
++			}
++		}
++	}
++	if (isKeyDown(CONFIRM_BUTTON) != 0 || tapSave) { /* save: the page closes with the look as it is */
+ 		lookPageKeep();
+ 		lookPageClose();
+ 		playSound(0, 3);
+@@ -3438,9 +3532,9 @@ void lookPageInput(void)
+ 		}
+ 		step = 0;
+ 	}
+-	if (CHANGED_INPUT & 0x2000) {
++	if ((CHANGED_INPUT & 0x2000) || tapStep > 0) {
+ 		step = 1;
+-	} else if (CHANGED_INPUT & 0x8000) {
++	} else if ((CHANGED_INPUT & 0x8000) || tapStep < 0) {
+ 		step = -1;
+ 	}
+ 	if (step == 0) {
+@@ -3669,7 +3763,26 @@ void playerPerksOpen(void)
+ 
+ void playerPerksInput(void)
+ {
+-	if (isKeyDown(CANCEL_BUTTON) != 0) {
++	int32_t tapClose = 0;
++	int16_t tapX;
++	int16_t tapY;
++
++	modTapOwn();
++	if (modTapPress(&tapX, &tapY)) {
++		/* MOD (tap mode): a tap on a row chooses it; the X, or any tap off the rows, leaves */
++		if (tapX >= -0x2c && tapY >= -0x24 && tapY < -0x20 + MOD_TL_PERK_COUNT * 0x14) {
++			int32_t i = (tapY + 0x24) / 0x14;
++
++			if (i < MOD_TL_PERK_COUNT && i != lookPageState.row) {
++				lookPageState.row = i;
++				playSound(0, 2);
++				playerPerkNote();
++			}
++		} else {
++			tapClose = 1;
++		}
++	}
++	if (isKeyDown(CANCEL_BUTTON) != 0 || tapClose) {
+ 		MENU_STATE = 0;
+ 		MENU_SUB_STATE = 0;
+ 		playSound(0, 4);
+@@ -3747,8 +3860,38 @@ void tickPlayerMenu(void)
+ 	int16_t boxX; /* MOD (chart): the selected box (chartBoxXY) */
+ 	int16_t boxY;
+ 	uint16_t previousCard;
++	int32_t tapOk = 0;
++	int32_t tapSq = 0;
++	int32_t tapNo = 0;
++	int32_t tapExit = 0;
++	int16_t tapX;
++	int16_t tapY;
+ 
+ 	if (MENU_STATE < 2) {
++		/* MOD (tap mode): a tap on a tab shows it, on the Look and Perks buttons presses them, in a page's body enters it */
++		modTapOwn();
++		if (modTapPress(&tapX, &tapY)) {
++			if (modTapOnClose(&UI_BOX_DATA[1].finalPos, tapX, tapY)) {
++				tapExit = 1;
++			} else if (tapY < -92) {
++				int32_t tab = tapX < -73 ? 0 : tapX < -16 ? 1 : tapX < 27 ? 2 : tapX < 94 ? 3 : 4;
++				if (tab != PLAYER_MENU_STATE) {
++					if (PLAYER_MENU_STATE == 3) loadMenuOverlay();
++					PLAYER_MENU_STATE = tab;
++					MENU_STATE = 0;
++					MENU_SUB_STATE = 0;
++					playSound(0, 2);
++				}
++			} else if ((PLAYER_MENU_STATE == 1 || PLAYER_MENU_STATE == 4) && MOD_OPT_NEW_DIGIMON) {
++				tapOk = chartTap(tapX, tapY, 0);
++			} else if (PLAYER_MENU_STATE != 0) {
++				tapOk = 1;
++			} else if (tapX >= 70 && tapY < -66) {
++				tapOk = 1;
++			} else if (tapX >= 76 && tapY >= -64 && tapY < -38) {
++				tapSq = 1;
++			}
++		}
+ 		/* MOD (chart): L1/R1 turn the chart's tab with the focus on the menu's tab too, before the grid is entered */
+ 		if (PLAYER_MENU_STATE == 1 && MENU_STATE == 1 && MOD_OPT_NEW_DIGIMON && (CHANGED_INPUT & 0xC)) {
+ 			chartOverviewInput(0);
+@@ -3775,19 +3918,19 @@ void tickPlayerMenu(void)
+ 				playSound(0, 2);
+ 			}
+ 		}
+-		if (isKeyDown(CANCEL_BUTTON) != 0) {
++		if (isKeyDown(CANCEL_BUTTON) != 0 || tapExit) {
+ 			TRIANGLE_MENU_STATE = 6;
+ 			playSound(0, 4);
+ 		}
+ 		/* MOD (tamer perks): □ on the Player tab opens the Perks page (it uses the Look page's lines and state) */
+-		if (PLAYER_MENU_STATE == 0 && MENU_STATE == 1 && isKeyDown(0x80) != 0) {
++		if (PLAYER_MENU_STATE == 0 && MENU_STATE == 1 && (isKeyDown(0x80) != 0 || tapSq)) {
+ 			lookMenuOverlay();
+ 			playerPerksOpen();
+ 			MENU_STATE = 3;
+ 			playSound(0, 3);
+ 		}
+ 		/* MOD (tamer looks): the Player tab opens its Look page */
+-		if ((isKeyDown(CONFIRM_BUTTON) != 0) && (MENU_STATE == 1) &&
++		if ((isKeyDown(CONFIRM_BUTTON) != 0 || tapOk) && (MENU_STATE == 1) &&
+ 		    (PLAYER_MENU_STATE != 0 || playerLookEnter())) {
+ 			MENU_STATE = 2;
+ 			playSound(0, 3);
+@@ -3796,6 +3939,52 @@ void tickPlayerMenu(void)
+ 			CARD_TOP_ROW = 0;
+ 		}
+ 	} else {
++		if (PLAYER_MENU_STATE >= 1 && PLAYER_MENU_STATE <= 4 && (MOD_OPT_NEW_DIGIMON || PLAYER_MENU_STATE == 2 || PLAYER_MENU_STATE == 3) &&
++		    ((PLAYER_MENU_STATE != 1 && PLAYER_MENU_STATE != 4) || MENU_STATE == 2)) { /* the chart's tree page (3) reads its own taps */
++			/* MOD (tap mode): inside a page's grid a tap on a Player tab changes page; chart and City: a level tab shows, a box is
++			 * chosen, the chosen one opens; medals: a tap chooses a medal; cards: a tap chooses a card, the chosen one opens, and
++			 * a tap while a card is open closes it */
++			modTapOwn();
++			if (modTapPress(&tapX, &tapY)) {
++				if (tapY < -92) {
++					int32_t tab = tapX < -73 ? 0 : tapX < -16 ? 1 : tapX < 27 ? 2 : tapX < 94 ? 3 : 4;
++
++					if (tab != PLAYER_MENU_STATE) {
++						if (PLAYER_MENU_STATE == 3) loadMenuOverlay();
++						PLAYER_MENU_STATE = tab;
++						MENU_STATE = 0;
++						MENU_SUB_STATE = 0;
++						playSound(0, 2);
++					}
++				} else if (PLAYER_MENU_STATE == 1 || PLAYER_MENU_STATE == 4) {
++					if (MENU_STATE == 2) tapOk = chartTap(tapX, tapY, 1);
++				} else if (PLAYER_MENU_STATE == 2) {
++					int32_t col = (tapX + 130) / 37;
++					int32_t row = (tapY + 63) / 26;
++					int32_t n = (MEDAL_TOP_ROW + row) * 5 + col;
++
++					if (tapX >= -130 && tapY >= -63 && row < 3 && col < 5 && (tapX + 130) % 37 < 24 && (tapY + 63) % 26 < 24 &&
++					    n < MEDAL_SHOWN_COUNT) {
++						MEDAL_SELECTOR_INDEX = n;
++					}
++				} else if (MENU_STATE == 3) {
++					tapNo = 1;
++				} else {
++					int32_t col = (tapX + 0x84) / 24;
++					int32_t row = (tapY + 0x40) / 24;
++					int32_t n = (CARD_TOP_ROW + row) * 11 + col;
++
++					if (tapX >= -0x84 && tapY >= -0x40 && col < 11 && row < 6 && n < cardAlbumLimit()) {
++						if (n == SELECTED_CARD) {
++							tapOk = 1;
++						} else {
++							SELECTED_CARD = n;
++							playSound(0, 2);
++						}
++					}
++				}
++			}
++		}
+ 		if (PLAYER_MENU_STATE == 0 && MENU_STATE == 3) { /* MOD (tamer perks) */
+ 			playerPerksInput();
+ 		}
+@@ -3823,7 +4012,7 @@ void tickPlayerMenu(void)
+ 				} else {
+ 					chartVanillaInput(); /* MOD (options): NEW DIGIMON off, the original sheet */
+ 				}
+-				if (isKeyDown(CONFIRM_BUTTON) != 0) {
++				if (isKeyDown(CONFIRM_BUTTON) != 0 || tapOk) {
+ 					if (CHART_SELECTED_DIGIMON > 0 &&
+ 					    hasDigimonRaised((uint16_t)CHART_SELECTED_DIGIMON) != 0) {
+ 						chartBoxXY(CHART_SELECTED_COLUMN, CHART_SELECTED_ROW, &boxX, &boxY);
+@@ -3835,7 +4024,7 @@ void tickPlayerMenu(void)
+ 							MAIN_D_80134D46 = 0;
+ 							chartDetailOpen(CHART_SELECTED_DIGIMON); /* MOD (portraits) */
+ 							createAnimatedUIBox(
+-								2, 1, 0, &finalPos, &startPos,
++								2, 1, 0x80, &finalPos, &startPos,
+ 								NULL,
+ 								(RenderFunction)renderEvoChartDetail);
+ 							playSound(0, 3);
+@@ -3848,7 +4037,7 @@ void tickPlayerMenu(void)
+ 			} else if ((MENU_STATE == 3) && chartDetailInput()) {
+ 				/* MOD (portraits): moved the cursor, or went to another species of the tree */
+ 			} else if ((MENU_STATE == 3) &&
+-			           (isKeyDown(CANCEL_BUTTON) != 0)) {
++			           (isKeyDown(CANCEL_BUTTON) != 0 || CHART_TAP_EXIT)) {
+ 				if (MENU_STATE == 3) {
+ 					chartBoxXY(CHART_SELECTED_COLUMN, CHART_SELECTED_ROW, &boxX, &boxY);
+ 					setRECT(&finalPos, boxX - 0x9b, boxY - 0x70, 10, 10);
+@@ -3893,7 +4082,7 @@ void tickPlayerMenu(void)
+ 		if (PLAYER_MENU_STATE == 3) {
+ 			previousCard = SELECTED_CARD;
+ 			if (MENU_STATE == 2) {
+-				if ((isKeyDown(CONFIRM_BUTTON) != 0) &&
++				if ((isKeyDown(CONFIRM_BUTTON) != 0 || tapOk) &&
+ 				    (getCardAmount(SELECTED_CARD) != 0)) {
+ 					playSound(0, 3);
+ 					MENU_STATE = 3;
+@@ -3917,7 +4106,7 @@ void tickPlayerMenu(void)
+ 					}
+ 				}
+ 			}
+-			if ((isKeyDown(CANCEL_BUTTON) != 0) && (MENU_STATE == 3)) {
++			if ((isKeyDown(CANCEL_BUTTON) != 0 || tapNo) && (MENU_STATE == 3)) {
+ 				playSound(0, 4);
+ 				MENU_STATE = 2;
+ 				setRECT(&startPos, (SELECTED_CARD % 11) * 0x18 - 0x79, (SELECTED_CARD / 11 - CARD_TOP_ROW) * 0x18 - 0x36, 1, 1);
+@@ -5260,6 +5449,11 @@ static void chartDetailGoto(int32_t id)
+ }
+ 
+ /* the input of the detail view; 1 when it took the key (the caller then does not close the view) */
++static int16_t CHART_PROMPT_W;
++#define CHART_CARD_X 18
++#define CHART_CARD_Y 26
++#define CHART_CARD_W 284
++#define CHART_CARD_H 190
+ static int32_t chartDetailInput(void)
+ {
+ 	int16_t x;
+@@ -5272,10 +5466,24 @@ static int32_t chartDetailInput(void)
+ 	int32_t bestd;
+ 	int32_t id;
+ 	int32_t side;
++	int32_t tapOk = 0;
++	int32_t tapSq = 0;
+ 
+ 	/* Modal input is consumed before navigation, confirmation and history. */
+ 	if (CHART_POPUP) {
+-		if (isKeyDown(CANCEL_BUTTON) || isKeyDown(0x80)) {
++		int32_t tapClose = 0;
++		int16_t tapX;
++		int16_t tapY;
++
++		RECT card;
++
++		setRECT(&card, CHART_CARD_X - 160, CHART_CARD_Y - 120, CHART_CARD_W, CHART_CARD_H);
++		modTapOwn();
++		if (modTapPress(&tapX, &tapY)) {
++			/* MOD (tap mode): a tap outside the card, or on its X, closes it */
++			tapClose = modTapOnClose(&card, tapX, tapY);
++		}
++		if (tapClose || isKeyDown(CANCEL_BUTTON) || isKeyDown(0x80)) {
+ 			CHART_CARD_LAST_ID = CHART_CARD_ID;
+ 			CHART_CARD_LAST_SCROLL = CHART_CARD_SCROLL;
+ 			CHART_POPUP = 0;
+@@ -5286,7 +5494,36 @@ static int32_t chartDetailInput(void)
+ 		else if ((CHANGED_INPUT & 0x4000) && CHART_CARD_SCROLL + CHART_CARD_VISIBLE < CHART_CARD_COUNT - 1) CHART_CARD_SCROLL++;
+ 		return 1;
+ 	}
+-	if (MOD_OPT_EVO_GUIDE && CHART_CURSOR_SIDE == 1 && isKeyDown(0x80) &&
++	if (!CHART_POPUP) {
++		int16_t tapX;
++		int16_t tapY;
++
++		/* MOD (tap mode): a tap on a box chooses it, on the chosen one goes into it; the prompt under the boxes opens the card */
++		modTapOwn();
++		CHART_TAP_EXIT = 0;
++		if (modTapPress(&tapX, &tapY)) {
++			if (modTapOnClose(&UI_BOX_DATA[2].finalPos, tapX, tapY)) {
++				CHART_TAP_EXIT = 1;
++			} else if (tapY >= 198 - 120 && tapX >= 294 - CHART_PROMPT_W - 20 - 160) {
++				tapSq = 1;
++			} else {
++				for (side = 0; side < 2; side++) {
++					for (j = 0; j < CHART_TO_PAGE; j++) {
++						if (chartDetailBox(side, j, &ox, &oy) != 0 && tapX >= ox - 3 && tapX < ox + 19 && tapY >= oy - 3 &&
++						    tapY < oy + 19) {
++							if (side == CHART_CURSOR_SIDE && j == CHART_CURSOR_J) {
++								tapOk = 1;
++							} else {
++								chartDetailMoveCursor(side, j);
++								playSound(0, 2);
++							}
++						}
++					}
++				}
++			}
++		}
++	}
++	if (MOD_OPT_EVO_GUIDE && CHART_CURSOR_SIDE == 1 && (isKeyDown(0x80) || tapSq) &&
+ 	    chartDetailBox(1, CHART_CURSOR_J, &x, &y) > 0) {
+ 		CHART_POPUP = 1;
+ 		CHART_CARD_SCROLL = 0;
+@@ -5339,7 +5576,7 @@ static int32_t chartDetailInput(void)
+ 		}
+ 		return 1;
+ 	}
+-	if (isKeyDown(CONFIRM_BUTTON) != 0) {
++	if (isKeyDown(CONFIRM_BUTTON) != 0 || tapOk) {
+ 		id = chartDetailBox(side, CHART_CURSOR_J, &x, &y);
+ 		if (id > 0 && id < NUM_DIGIMON && hasDigimonRaised(id & 0xffff) == 1 &&
+ 		    CHART_DETAIL_DEPTH < CHART_DETAIL_DEPTH_MAX) {
+@@ -5735,6 +5972,48 @@ static void chartSelect(void)
+ 	CHART_SELECTED_DIGIMON = k < CHART_PAGE_COUNT ? CHART_CELL_ID(CHART_PAGE_IDS[k]) : -1;
+ }
+ 
++/* MOD (tap mode): a tap in the chart or the City grid. On a level tab (or the L1 and R1 keys beside them) the tab shows; on
++ * a box that box is chosen. Returns 1 when a box was tapped and the page is to be entered (not yet in the grid) or opened
++ * (it was the chosen one already). */
++static int32_t chartTap(int16_t tx, int16_t ty, int32_t inGrid)
++{
++	int32_t k;
++	int32_t tab = CHART_TAB;
++	int16_t bx;
++	int16_t by;
++
++	if (ty >= -92 && ty < -68) {
++		if (CITY_VIEW) return 0;
++		tab = tx < -121 ? CHART_TAB - 1 : tx > 116 ? CHART_TAB + 1 : tx < -83 ? 0 : tx < -37 ? 1 : tx < 24 ? 2 : tx < 79 ? 3 : 4;
++		if (tab < 0) tab = SPECIES_CHART_TABS - 1;
++		if (tab >= SPECIES_CHART_TABS) tab = 0;
++		if (tab != CHART_TAB) {
++			CHART_TAB = tab;
++			CHART_TOP = 0;
++			CHART_SELECTED_ROW = CHART_SELECTED_COLUMN = 0;
++			chartLoadPage(-1);
++			chartSelect();
++			playSound(0, 2);
++		}
++		return 0;
++	}
++	for (k = 0; k < CHART_PAGE_COUNT; k++) {
++		chartBoxXY(k % CHART_COLS, k / CHART_COLS, &bx, &by);
++		if (tx >= bx - 160 - 1 && tx < bx - 160 + 19 && ty >= by - 120 - 1 && ty < by - 120 + 19) {
++			if (inGrid && k / CHART_COLS == CHART_SELECTED_ROW && k % CHART_COLS == CHART_SELECTED_COLUMN) return 1;
++			CHART_SELECTED_ROW = k / CHART_COLS;
++			CHART_SELECTED_COLUMN = k % CHART_COLS;
++			chartSelect();
++			if (inGrid) {
++				playSound(0, 2);
++				return 0;
++			}
++			return 1;
++		}
++	}
++	return 0;
++}
++
+ static void chartOverviewInput(int32_t grid)
+ {
+ 	int32_t tab;
+@@ -6074,10 +6353,6 @@ void renderEvoChartView(void)
+ #define CHART_CARD_VERDICT_ROW (CHART_CARD_TITLE_ROW + 12)
+ #define CHART_CARD_FOOTER_ROW (CHART_CARD_VERDICT_ROW + 12)
+ #define CHART_CARD_HEADER_ROW (CHART_CARD_FOOTER_ROW + 12)
+-#define CHART_CARD_X 18
+-#define CHART_CARD_Y 26
+-#define CHART_CARD_W 284
+-#define CHART_CARD_H 190
+ #define CHART_LIT_EDGE		0x50be28 /* the lines of a met evolution, BGR */
+ #define CHART_LIT_CORE		0xb4ffaa
+ #define CHART_DIM_LINE		0x6a5c48
+diff --git a/src/main/inventory.c b/src/main/inventory.c
+index 5f6ac9e1..9fabca4a 100644
+--- a/src/main/inventory.c
++++ b/src/main/inventory.c
+@@ -254,7 +254,7 @@ void createItemOption(void)
+ 		startX = x - 3;
+ 		startY = UI_BOX_DATA[0].finalPos.y + 7 + (INVENTORY_POINTER / 2 - INVENTORY_TYPE_OFFSET) * 0x12;
+ 		setRECT(&startPos, startX, startY, 0x8a, 0x12);
+-		createAnimatedUIBox(2, 1, 0, &finalPos, &startPos,
++		createAnimatedUIBox(2, 1, 0x80, &finalPos, &startPos,
+ 		                    (TickFunction)tickItemOption,
+ 		                    (RenderFunction)renderItemOption);
+ 	}
+@@ -308,16 +308,77 @@ void addInventoryUI(void)
+ 
+ GARBAGE(tickInventoryUI, 1);
+ 
++int32_t modTapPress(int16_t *x, int16_t *y); /* tamer.c */
++int32_t modTapOnClose(RECT *r, int32_t x, int32_t y);
++void modTapOwn(void);
++
+ void tickInventoryUI(int32_t instanceId)
+ {
+ #ifdef __MWERKS__
+ 	extern void removeItem(uint8_t type, uint8_t amount);
+ #endif
+ 	TamerEntity *tam;
++	int32_t tapOk = 0;
++	int32_t tapNo = 0;
++	int16_t tapX;
++	int16_t tapY;
+ 
+ 	if (COMBAT_DATA_PTR->player.currentCommand[0] != 1) {
+ 		tam = &TAMER_ENTITY;
+-		if ((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS) & CONFIRM_BUTTON) {
++		/* MOD (tap mode): a tap on an item chooses it and a second one uses it; on an option it does it; outside the
++		   open box it is Cancel */
++		modTapOwn();
++		if (modTapPress(&tapX, &tapY) && UI_BOX_DATA[0].state != 0) {
++			RECT *r;
++			int32_t row;
++
++			if (UI_BOX_DATA[3].state == 1) {
++				r = &UI_BOX_DATA[3].finalPos;
++				if (tapX < r->x || tapX >= r->x + r->w || tapY < r->y || tapY >= r->y + r->h) {
++					tapNo = 1;
++				} else if (ITEM_MENU_SELECTED == 2) {
++					row = (tapY - r->y - 6) / 0x12;
++					if (row >= 0 && row < 3) {
++						SORT_SELECTED = row;
++						tapOk = 1;
++					}
++				} else if (tapY >= r->y + 0x1c) {
++					DROP_ITEM_SELECTED_OPTION = tapX < r->x + 0x42 ? 0 : 1;
++					tapOk = 1;
++				}
++			} else if (UI_BOX_DATA[2].state == 1) {
++				r = &UI_BOX_DATA[2].finalPos;
++				if (tapX < r->x || tapX >= r->x + r->w || tapY < r->y || tapY >= r->y + r->h) {
++					tapNo = 1;
++				} else {
++					row = (tapY - r->y - 6) / 0x12;
++					if (row >= 0 && row < 4) {
++						ITEM_MENU_SELECTED = row;
++						tapOk = 1;
++					}
++				}
++			} else if (UI_BOX_DATA[1].state == 1) {
++				r = &UI_BOX_DATA[0].finalPos;
++				if (modTapOnClose(r, tapX, tapY) || tapX < r->x || tapX >= r->x + r->w || tapY < r->y || tapY >= r->y + r->h) {
++					tapNo = 1;
++				} else {
++					int32_t col = tapX >= r->x + 0x92 ? 1 : 0;
++
++					row = (tapY - r->y - 7) / 0x12;
++					if (row >= 0 && row < UI_BOX_DATA[0].visibleRows &&
++					    (INVENTORY_TYPE_OFFSET + row) * 2 + col < INVENTORY.size) {
++						row = (INVENTORY_TYPE_OFFSET + row) * 2 + col;
++						if (row == INVENTORY_POINTER) {
++							tapOk = 1;
++						} else {
++							INVENTORY_POINTER = row;
++							playSound(0, 2);
++						}
++					}
++				}
++			}
++		}
++		if (((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS) & CONFIRM_BUTTON) || tapOk) {
+ 			if (UI_BOX_DATA[3].state == 1) {
+ 				if (ITEM_MENU_SELECTED == 2) {
+ 					selectSorting();
+@@ -330,7 +391,7 @@ void tickInventoryUI(int32_t instanceId)
+ 				selectRegularInventory();
+ 			}
+ 		}
+-		if ((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS) & CANCEL_BUTTON) {
++		if (((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS) & CANCEL_BUTTON) || tapNo) {
+ 			if (UI_BOX_DATA[3].state == 1) {
+ 				if (ITEM_MENU_SELECTED == 2) {
+ 					INVENTORY_ACTION = 9;
+@@ -478,7 +539,7 @@ int32_t createInventoryView(void)
+ 		box->rowOffset = 0;
+ 		box->visibleRows = 9;
+ 		box->totalRows = 5;
+-		features = 2;
++		features = 2 | 0x80; /* MOD (tap mode): a close button */
+ 		if (INVENTORY.size > 10) {
+ 			features |= 4;
+ 			box->totalRows = INVENTORY.size == 20 ? 10 : 15;
+@@ -685,7 +746,7 @@ void createSortOption(void)
+ 		x = UI_BOX_DATA[2].finalPos.x + 9;
+ 		y = UI_BOX_DATA[2].finalPos.y + 6 + ITEM_MENU_SELECTED * 0x12;
+ 		setRECT(&r2, x, y, 0x28, 0x10);
+-		createAnimatedUIBox(3, 1, 0, &r1, &r2,
++		createAnimatedUIBox(3, 1, 0x80, &r1, &r2,
+ 		                    (TickFunction)tickSortOption,
+ 		                    (RenderFunction)renderSortOption);
+ 	}
+diff --git a/src/main/main.c b/src/main/main.c
+index cbf1e114..1d62eda2 100644
+--- a/src/main/main.c
++++ b/src/main/main.c
+@@ -118,6 +118,7 @@ void tickTextboxHandling(void);
+ #else
+ void tickTextboxHandling(int32_t flag);
+ #endif
++void modTapContext(void);
+ int32_t newGameStateMachine(void);
+ void processInput(void);
+ void loadNewGameScene(void);
+@@ -3895,6 +3896,7 @@ void newGameScene(void)
+ 	do {
+ 		/* MOD (fps): rendered by the shared tick / present helper */
+ 		modTickStart(MOD_PRESENT_BATTLE);
++		modTapContext(); /* MOD: tap mode, the new game's scene runs its own loop */
+ 		pollInputGame();
+ 		ACTIVE_FRAMEBUFFER = GsGetActiveBuff();
+ 		ACTIVE_ORDERING_TABLE = &GS_ORDERING_TABLE[ACTIVE_FRAMEBUFFER];
+@@ -5991,9 +5993,11 @@ void modPresent(int32_t flags, ModRollbackSet *extra)
+ #endif
+ }
+ 
++void modTapContext(void);
+ void gameLoop(void)
+ {
+ 	modTickStart(0);
++	modTapContext();
+ 	pollInputGame();
+ 	modFpsBeginFrame();
+ 	processInput();
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index aa9d30c3..47708bee 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -2689,6 +2689,7 @@ void updateMemoryCardState(void)
+ 
+ void tickMainMenu(void)
+ {
++	modTapTitleTick();
+ 	int32_t view;
+ 	MemCardSyncWord command;
+ 	MemCardSyncWord result;
+@@ -4020,12 +4021,66 @@ void tickMainMenu(void)
+ 	}
+ }
+ 
++/* MOD (tap mode): a tap on a row of a title menu picks it. The cursor's first bytes are its MenuHighlight's (pos, then the
++ * box: x, y, row pitch, width, height in screen pixels) */
++void modTapTitleTick(void);
++int32_t modTapTitlePress(int16_t *x, int16_t *y);
++void modTapDrawClose(RECT *r, int32_t layer, int32_t color);
++int32_t modTapOnClose(RECT *r, int32_t x, int32_t y);
++static int32_t modTapRow(MenuCursor *c)
++{
++	MenuHighlight *h = (MenuHighlight *)c;
++	int16_t tx;
++	int16_t ty;
++	int32_t i;
++	int32_t y0;
++
++	if (CURRENT_MENU != 0 && h->w > 0 && h->rowHeight > 0) { /* the back button is on every box, the two-row ones (a Yes/No, the slot choice) included */
++		/* every submenu has the close button at its top-right corner, drawn by the game */
++		RECT box;
++
++		setRECT(&box, h->x - 0xA0, h->y - 0x78, h->w, 1);
++		modTapDrawClose(&box, 0, 1);
++		if (!modTapTitlePress(&tx, &ty)) {
++			return -1;
++		}
++		if (modTapOnClose(&box, tx, ty)) {
++			return -2;
++		}
++	} else if (h->w <= 0 || h->rowHeight <= 0 || !modTapTitlePress(&tx, &ty)) { /* no rows on screen (a text box): the host's own Confirm advances it */
++		return -1;
++	}
++	tx += 0xA0;
++	ty += 0x78;
++	if (tx < h->x - 2 || tx >= h->x + h->w + 2) {
++		return -1;
++	}
++	for (i = 0; i < c->count; i++) {
++		y0 = h->y + h->rowHeight * i - 2;
++		if (ty >= y0 && ty < y0 + h->rowHeight) {
++			return i;
++		}
++	}
++	return -1;
++}
++
+ int32_t tickMenuInput(MenuCursor *cursor, int32_t which)
+ {
+ 	int32_t input;
+ 	int32_t lo;
+ 	int32_t hi;
+ 
++	input = modTapRow(cursor);
++	if (input == -2) {
++		playSound(0, 4);
++		return 2;
++	}
++	if (input >= 0) {
++		cursor->pos = input;
++		playSound(0, 3);
++		return 1;
++	}
++
+ 	lo = CHANGED_INPUT & 0xFFFF;
+ 	hi = (uint32_t)(CHANGED_INPUT & 0xFFFF0000) >> 0x10;
+ 	input = 0;
+@@ -4242,6 +4297,17 @@ int32_t tickSelectSlotInput(MenuCursor *cursor, int32_t which)
+ 	int32_t lo;
+ 	int32_t hi;
+ 
++	input = modTapRow(cursor);
++	if (input == -2) {
++		playSound(0, 4);
++		return 2;
++	}
++	if (input >= 0) {
++		cursor->pos = input;
++		playSound(0, 3);
++		return 1;
++	}
++
+ 	lo = CHANGED_INPUT & 0xFFFF;
+ 	hi = (uint32_t)(CHANGED_INPUT & 0xFFFF0000) >> 0x10;
+ 	input = 0;
+diff --git a/src/main/mod_feed.c b/src/main/mod_feed.c
+index 08638ccf..227d3a00 100644
+--- a/src/main/mod_feed.c
++++ b/src/main/mod_feed.c
+@@ -362,7 +362,7 @@ static void feedOpenBoxes(void)
+ 	uint8_t features;
+ 
+ 	shown = feedRows() < FEED_ROWS_SHOWN ? feedRows() : FEED_ROWS_SHOWN;
+-	features = 2;
++	features = 2 | 0x80; /* MOD (tap mode): a close button */
+ 	box->rowOffset = 0;
+ 	box->visibleRows = FEED_ROWS_SHOWN;
+ 	box->totalRows = feedRows();
+@@ -422,10 +422,14 @@ static void feedMoveCursor(int32_t cursor)
+ 
+ static int32_t feedOpen(void);
+ static void feedShow(void);
++int32_t modTapPress(int16_t *x, int16_t *y); /* tamer.c */
++void modTapOwn(void);
+ 
+ static void feedTick(int32_t instanceId)
+ {
+ 	int32_t pressed = POLLED_INPUT & ~POLLED_INPUT_PREVIOUS;
++	int16_t tapX;
++	int16_t tapY;
+ 
+ 	(void)instanceId;
+ 	switch (feedState) {
+@@ -449,6 +453,24 @@ static void feedTick(int32_t instanceId)
+ 		}
+ 		break;
+ 	case FEED_OPEN:
++		/* MOD (tap mode): a tap on an item gives it, a tap on the X or outside the list is Cancel */
++		modTapOwn();
++		if (modTapPress(&tapX, &tapY)) {
++			RECT *r = &UI_BOX_DATA[FEED_LIST_BOX].finalPos;
++
++			if (modTapOnClose(r, tapX, tapY) || tapX < r->x || tapX >= r->x + r->w || tapY < r->y || tapY >= r->y + r->h) {
++				pressed |= CANCEL_BUTTON;
++			} else {
++				int32_t col = tapX >= r->x + 0x92 ? 1 : 0;
++				int32_t row = (tapY - r->y - 7) / 0x12;
++				int32_t cell = (feedRowOffset + row) * 2 + col;
++
++				if (row >= 0 && row < FEED_ROWS_SHOWN && cell < feedCount) {
++					feedMoveCursor(cell);
++					pressed |= CONFIRM_BUTTON;
++				}
++			}
++		}
+ 		if (pressed & 0x1000) {
+ 			feedMoveCursor(feedCursor - 2);
+ 		} else if (pressed & 0x4000) {
+diff --git a/src/main/mod_lab_menu.inc b/src/main/mod_lab_menu.inc
+index 3478dc6a..a7d9a6f6 100644
+--- a/src/main/mod_lab_menu.inc
++++ b/src/main/mod_lab_menu.inc
+@@ -6,6 +6,14 @@
+ #define LAB_ROW_FINISHER 14 /* MOD (cheat full finisher): a switch like the shortcuts row */
+ #define MOD_LAB_OPT_EVOLVE 3
+ #define PAD_SELECT 0x100
++void modTapOwn(void);
++int32_t modTapPress(int16_t *x, int16_t *y);
++int32_t modTapOnClose(RECT *r, int32_t x, int32_t y);
++void modTapDrawClose(RECT *r, int32_t layer, int32_t color);
++void modTapDrawButton(RECT *r, int32_t layer, int32_t color, int32_t slot, int32_t icon);
++int32_t modTapButtonHitSlot(RECT *r, int32_t slot, int32_t x, int32_t y);
++#define LAB_TAP_MOVED 0x40000000
++
+ #define PAD_UP 0x1000
+ #define PAD_DOWN 0x4000
+ #define PAD_LEFT 0x8000
+@@ -459,7 +467,7 @@ static void modLabRender(int32_t instanceId)
+ {
+     RECT *pos = &UI_BOX_DATA[MOD_LAB_BOX].finalPos;
+     int32_t row, x, y;
+-    int32_t form = MOD_LAB_VIEW == LAB_NUMBER || MOD_LAB_VIEW == LAB_CONFIRM;
++    int32_t form = (1 << MOD_LAB_VIEW) & 0x24;
+     int32_t selected = 1 + MOD_LAB_CURSOR - labTop;
+     modLabFill(-160, -120, 320, 240, 0, 0, 0, 7 - instanceId);
+     /* Same panel as the game, with a distinct header and a separate control footer. */
+@@ -482,6 +490,8 @@ static void modLabRender(int32_t instanceId)
+         for (row = 0; row < 8; row++, l += 4)
+             drawLine2P(row < 4 ? 0x9daeb8 : 0xeeeeee, x + l[0], y + l[1], x + l[2], y + l[3], 0, 0);
+     }
++    if (form) modTapDrawButton(pos, 6 - instanceId, 0, 3, 3); /* the check: confirm */
++    modTapDrawClose(pos, 6 - instanceId, 0); /* MOD (tap mode): the same close X as the game's popups */
+ }
+ 
+ static __attribute__((noinline)) void modLabFrames(int32_t frames)
+@@ -558,6 +568,33 @@ static void modLabCardMenu(int32_t action)
+     MOD_CHEATS_CARD_MODE = 0; MOD_LAB_ACTIVE = 0;
+ }
+ 
++/* MOD (tap mode): a tap as the pad press it stands for. A list row is picked by a tap and done by a second one; the
++ * number editor takes its left and right thirds as the arrows, its middle as OK, above and below as the step; a tap
++ * outside the box or on its X goes back. */
++void modTapContext(void);
++static uint32_t modLabTap(void)
++{
++    RECT *pos = &UI_BOX_DATA[MOD_LAB_BOX].finalPos;
++    int16_t tx, ty;
++    int32_t x, y, row, item;
++    modTapOwn();
++    modTapContext(); /* this loop is not the main loop: tell the host the taps are ours */
++    if (!modTapPress(&tx, &ty)) return 0;
++    if (((1 << MOD_LAB_VIEW) & 0x24) && modTapButtonHitSlot(pos, 3, tx, ty)) return CONFIRM_BUTTON;
++    if (modTapOnClose(pos, tx, ty))
++        return CANCEL_BUTTON;
++    if (MOD_LAB_VIEW == LAB_CONFIRM) return 0;
++    x = tx - pos->x; y = ty - pos->y; /* from the box's corner */
++    if (MOD_LAB_VIEW == LAB_NUMBER)
++        return y < 67 ? PAD_UP : y >= 97 ? PAD_DOWN : x < 118 ? PAD_LEFT : x >= 170 ? PAD_RIGHT : 0;
++    row = (y - 41) / 18;
++    item = labTop + row;
++    if (y < 41 || row >= 8 || item >= modLabRowCount()) return 0;
++    if (item == MOD_LAB_CURSOR) return CONFIRM_BUTTON;
++    MOD_LAB_CURSOR = item;
++    return LAB_TAP_MOVED;
++}
++
+ void modQuickSaveService(void);
+ void modLabMenuLoaded(uint32_t *input, uint32_t *previous)
+ {
+@@ -581,6 +618,7 @@ void modLabMenuLoaded(uint32_t *input, uint32_t *previous)
+     playSound(0, 3); modLabFrames(12);
+     while (!done) {
+         *input = PadRead(1); pressed = *input & ~*previous; *previous = *input;
++        pressed |= modLabTap();
+         if (!pressed) { VSync(0); continue; }
+         modLabMessage = NULL;
+         if (pressed & PAD_SELECT) break;
+diff --git a/src/main/script_common.c b/src/main/script_common.c
+index 59333a21..8862f17d 100644
+--- a/src/main/script_common.c
++++ b/src/main/script_common.c
+@@ -808,11 +808,21 @@ static void updateShopItemDescription(ItemMenuBox *box)
+ 	DrawSync(0);
+ }
+ 
++int32_t modTapPress(int16_t *x, int16_t *y); /* tamer.c */
++void modTapOwn(void);
++int32_t modTapOnClose(RECT *r, int32_t x, int32_t y);
++int32_t modTapButtonHit(RECT *r, int32_t count, int32_t x, int32_t y);
++void modTapDrawButtons(RECT *r, int32_t layer, int32_t color, int32_t count, const uint8_t *icons);
++
+ void tickItemMenu(void)
+ {
+ 	ItemMenuBox *box;
+ 	RECT rect;
+ 	int16_t *src;
++	int32_t tapOk = 0;
++	int32_t tapNo = 0;
++	int16_t tapX;
++	int16_t tapY;
+ 
+ 	box = getItemMenuFromType();
+ 
+@@ -842,7 +852,31 @@ void tickItemMenu(void)
+ 
+ 	updateShopItemDescription(box);
+ 
+-	if (isKeyDown(CONFIRM_BUTTON)) {
++	modTapOwn();
++	if (modTapPress(&tapX, &tapY)) {
++		/* MOD (tap mode): a tap on a row moves the cursor to it, a second tap on it confirms, a tap outside the box
++		   cancels */
++		int32_t bx = UI_BOX_DATA[1].finalPos.x;
++		int32_t by = UI_BOX_DATA[1].finalPos.y;
++		int32_t row = (tapY - by - 0x11) / 0x12;
++
++		if (modTapOnClose(&UI_BOX_DATA[1].finalPos, tapX, tapY) || tapX < bx || tapX > bx + UI_BOX_DATA[1].finalPos.w || tapY < by || tapY > by + UI_BOX_DATA[1].finalPos.h) {
++			tapNo = 1;
++		} else if (tapY >= by + 0x11 && row < box->visibleRows && box->topRow + row < box->itemCount) {
++			if (row == box->cursor) {
++				tapOk = 1;
++			} else {
++				while (row > box->cursor) {
++					itemMenuCursorDown(box, 0);
++				}
++				while (row < box->cursor) {
++					itemMenuCursorUp(box, 0);
++				}
++			}
++		}
++	}
++
++	if (tapOk || isKeyDown(CONFIRM_BUTTON)) {
+ 		src = &ITEM_MENU_DESCRIPTION_RECTS[ITEM_MENU_TYPE * 4];
+ 		setRECT(&rect, src[0], src[1], src[2], src[3]);
+ 
+@@ -855,7 +889,7 @@ void tickItemMenu(void)
+ 		} else {
+ 			createSingleCardShopMenu(&rect);
+ 		}
+-	} else if (isKeyDown(CANCEL_BUTTON)) {
++	} else if (tapNo || isKeyDown(CANCEL_BUTTON)) {
+ 		if (ITEM_MENU_TYPE == 7) {
+ 			SCRIPT_STATE_2 = 0xa;
+ 		} else if (ITEM_MENU_TYPE == 5) {
+@@ -967,6 +1001,11 @@ void renderItemMenuAmountBox(void)
+ 	int16_t srcCol;
+ 
+ 	layout = AMOUNT_BOX_LAYOUT;
++	{ /* MOD (tap mode): minus, plus, cancel, buy under the box */
++		static const uint8_t amountButtons[4] = { 0, 1, 2, 3 };
++
++		modTapDrawButtons(&UI_BOX_DATA[3].finalPos, 1, 1, 4, amountButtons);
++	}
+ 	rowPx = TEXTBOX_DATA.box[3].vramRow * 12;
+ 	x = UI_BOX_DATA[3].finalPos.x;
+ 	y = UI_BOX_DATA[3].finalPos.y;
+@@ -1563,6 +1602,7 @@ int32_t isPartnerBaby(void)
+  * down from 1 is the most, up from the most is 1 (a ten-step stops at either end). The shop's amount box, Mojyamon's
+  * trades and the card packs (script_menu.c). 1 when it changed.
+  */
++int32_t tapAmount; /* MOD (tap mode): 1 up, 2 down for this tick */
+ int32_t modAmountStep(void)
+ {
+ 	int32_t n;
+@@ -1570,12 +1610,12 @@ int32_t modAmountStep(void)
+ 
+ 	n = SHOP_AMOUNT;
+ 	step = (POLLED_INPUT & ALT_BUTTON) ? 10 : 1;
+-	if (isKeyDown(0x1000)) {
++	if (tapAmount == 1 || isKeyDown(0x1000)) {
+ 		n = n >= MAX_SHOP_AMOUNT ? 1 : n + step;
+ 		if (n > MAX_SHOP_AMOUNT) {
+ 			n = MAX_SHOP_AMOUNT;
+ 		}
+-	} else if (isKeyDown(0x4000)) {
++	} else if (tapAmount == 2 || isKeyDown(0x4000)) {
+ 		n = n <= 1 ? MAX_SHOP_AMOUNT : n - step;
+ 		if (n < 1) {
+ 			n = 1;
+@@ -1593,6 +1633,8 @@ int32_t modAmountStep(void)
+ 
+ void tickItemMenuAmountBox(void)
+ {
++	int16_t tapX, tapY;
++	int32_t tapOk, tapNo;
+ 	RECT origin;
+ 	uint8_t owner;
+ 	int32_t unitPrice;
+@@ -1605,19 +1647,40 @@ void tickItemMenuAmountBox(void)
+ 		return;
+ 	}
+ 
++	/* MOD (tap mode): the left third lowers the amount, the right third raises it, the middle buys; the X or a tap
++	   outside the box leaves */
++	tapAmount = 0;
++	tapOk = tapNo = 0;
++	modTapOwn();
++	if (modTapPress(&tapX, &tapY)) {
++		RECT *r = &UI_BOX_DATA[3].finalPos;
++		int32_t hit = modTapButtonHit(r, 4, tapX, tapY);
++
++		if (hit == 0) {
++			tapAmount = 2;
++		} else if (hit == 1) {
++			tapAmount = 1;
++		} else if (hit == 3) {
++			tapOk = 1;
++		} else if (hit == 2 || tapX < r->x || tapX >= r->x + r->w || tapY < r->y || tapY >= r->y + r->h) {
++			tapNo = 1;
++		}
++	}
++
+ 	if (modAmountStep() != 0) { /* MOD (amounts): wraps, as the Mojyamon and card pack boxes */
++		tapAmount = 0;
+ 		updateItemMenuAmountBoxString();
+ 
+ 		return;
+ 	}
+ 
+-	if (isKeyDown(CANCEL_BUTTON)) {
++	if (tapNo || isKeyDown(CANCEL_BUTTON)) {
+ 		triggerBoxCloseFlag(3);
+ 		playSound(0, 4);
+ 	} else if (isKeyDown(0x80)) {
+ 		SHOP_AMOUNT = MAX_SHOP_AMOUNT;
+ 		playSound(0, 3);
+-	} else if (isKeyDown(CONFIRM_BUTTON)) {
++	} else if (tapOk || isKeyDown(CONFIRM_BUTTON)) {
+ 		if (ITEM_MENU_TYPE < 3) {
+ 			if (ITEM_MENU_TYPE == 1) {
+ 				MONEY += SHOP_AMOUNT * SHOP_ITEM_PRICE;
+diff --git a/src/main/script_textbox.c b/src/main/script_textbox.c
+index 21951467..c2e30a7e 100644
+--- a/src/main/script_textbox.c
++++ b/src/main/script_textbox.c
+@@ -24,6 +24,7 @@ extern int32_t ACTIVE_SCRIPT;
+ extern char *BGM_TRACK_NAMES[];
+ extern char *TOURNAMENT_NAMES[];
+ 
++void tickItemMenu(void);
+ void renderSelectionCursor(int32_t a0, int32_t a1, int32_t a2, int32_t a3, int32_t a4);
+ void setPosDataPolyFT4(POLY_FT4 *prim, int32_t posX, int32_t posY, int32_t width, int32_t height);
+ void setUVDataPolyFT4(POLY_FT4 *prim, int32_t xPos, int32_t yPos, int32_t width, int32_t height);
+@@ -263,8 +264,15 @@ void clearTextboxLineCount(boxId)
+ 	TEXTBOX_DATA.usedRows -= rows;
+ }
+ 
++void modTapOwn(void);
++int32_t modTapPressRaw(int16_t *x, int16_t *y);
++
+ int32_t tickSelectionDialogue(void)
+ {
++	int16_t tapX;
++	int16_t tapY;
++	int32_t tapConfirm = 0;
++
+ 	if (flipIdleTextboxPage(0) != 0) {
+ 		return 0xffff;
+ 	}
+@@ -273,7 +281,24 @@ int32_t tickSelectionDialogue(void)
+ 		return 0xffff;
+ 	}
+ 
+-	if (isKeyDown(CONFIRM_BUTTON)) {
++	/* MOD (tap mode): a tap on a row picks it; a tap on the picked row confirms */
++	modTapOwn();
++	if (modTapPressRaw(&tapX, &tapY)) {
++		int32_t top = UI_BOX_DATA[0].finalPos.y + 4 + DIALOGUE_SELECTION.cursorOffsetY - 2;
++		int32_t row = (tapY - top) / 13;
++
++		if (tapY >= top && row < DIALOGUE_SELECTION.count && tapX >= UI_BOX_DATA[0].finalPos.x &&
++		    tapX < UI_BOX_DATA[0].finalPos.x + 320) {
++			if (row == DIALOGUE_SELECTION.current) {
++				tapConfirm = 1;
++			} else {
++				DIALOGUE_SELECTION.current = row;
++				playSound(0, 2);
++			}
++		}
++	}
++
++	if (tapConfirm || isKeyDown(CONFIRM_BUTTON)) {
+ 		advanceTextbox(0);
+ 		playSound(0, 3);
+ 
+@@ -519,6 +544,9 @@ void tickTextboxHandling(int32_t flag)
+ 							} else {
+ 								color = 0;
+ 							}
++							if (box->tick == (TickFunction)tickItemMenu) {
++								features |= 0x80; /* MOD (tap mode): the shop's list gets the close button */
++							}
+ 							if ((flags & 0x80) == 0) {
+ 								createStaticUIBox((int16_t)i, color, features, &box->rect, box->tick, box->render);
+ 							} else {
+@@ -1643,3 +1671,9 @@ uint16_t showTextboxReady(uint8_t boxId, uint8_t speakerId)
+ 
+ 	return showTextbox(boxId, speakerId);
+ }
++
++/* MOD (tap mode): a list menu (items, shop, ...) is open, so a tap answers it */
++int32_t modTapMenuOpen(void)
++{
++	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
++}
+diff --git a/src/main/tamer.c b/src/main/tamer.c
+index f5635ef0..28eb5ba5 100644
+--- a/src/main/tamer.c
++++ b/src/main/tamer.c
+@@ -3,6 +3,7 @@
+ #include <inline_n.h>
+ #include <libetc.h>
+ #include <libgpu.h>
++#include <dw/line.h>
+ #include <libgs.h>
+ #include <libgte.h>
+ 
+@@ -498,7 +499,731 @@ void tamerTickOverworld(int16_t instanceId)
+ 	tickAnimation(&TAMER_ENTITY.entity);
+ }
+ 
++void tamerTickWalkingInner(void);
++
++/* MOD (tap mode): Horizon Play's touch-native mode walks the Tamer to a clicked or tapped point. The host (tools/player/
++ * tapmove.h) writes the point into a block of the 8 MB machine's extra RAM, in picture pixels from the centre, the frame
++ * worldPosToScreenPos2 answers in. With 2 MB that address mirrors low RAM: the block is used only when its magic is there,
++ * and the host writes the magic only in tap mode. The Tamer is steered the way a pad would: the direction bits of the
++ * point's side are added to POLLED_INPUT for the tick, so the original walk, collisions and animations all run. A real
++ * direction pressed cancels the trip; a trip that stops making progress (a wall) ends. */
++#define TAP_MAGIC 0x43545A48u
++typedef struct {
++	uint32_t magic;
++	uint32_t seq;
++	int16_t x, y;
++	uint32_t down;
++	uint32_t picW;
++	uint32_t game;
++} TapBlock;
++#define TAP_BLOCK ((volatile TapBlock *)0x807F0000)
++
++static uint32_t tapSeq;
++static uint8_t tapWalked;
++static int8_t tapActive;
++static int16_t tapX, tapY, tapLastX, tapLastY; /* the point in picture pixels; tapWX/tapWZ: the same ground point in the world */
++static int16_t tapWX, tapWZ;
++static uint8_t tapStuck;
++
++
++/* the ground point (at the Tamer's height) that the picture shows at (sx, sy): the camera scrolls with the Tamer, so a trip
++ * is kept in the world. Newton's method with the projection's own slope, measured by two probes */
++static void tapSolve(int16_t sx, int16_t sy)
++{
++	int16_t wx = (int16_t)TAMER_ENTITY.entity.posData->location.vx;
++	int16_t wy = (int16_t)TAMER_ENTITY.entity.posData->location.vy;
++	int16_t wz = (int16_t)TAMER_ENTITY.entity.posData->location.vz;
++	int i;
++
++	for (i = 0; i < 4; i++) {
++		int16_t x0 = wx, y0 = wy, z0 = wz;
++		int16_t x1 = wx + 256, y1 = wy, z1 = wz;
++		int16_t x2 = wx, y2 = wy, z2 = wz + 256;
++		int32_t ax, ay, bx, by, ex, ey, det, kx, kz;
++
++		worldPosToScreenPos2(&x0, &y0, &z0);
++		worldPosToScreenPos2(&x1, &y1, &z1);
++		worldPosToScreenPos2(&x2, &y2, &z2);
++		ax = x1 - x0; ay = y1 - y0; /* screen change for +256 world x */
++		bx = x2 - x0; by = y2 - y0; /* ... for +256 world z */
++		ex = sx - x0;
++		ey = sy - y0;
++		det = ax * by - ay * bx;
++		if (det == 0) {
++			break;
++		}
++		kx = (ex * by - ey * bx) * 256 / det;
++		kz = (ax * ey - ay * ex) * 256 / det;
++		wx += kx;
++		wz += kz;
++	}
++	tapWX = wx;
++	tapWZ = wz;
++}
++
++/* PATHFINDING: the map is a 100 x 100 grid of tiles, 100 units a side, a tile blocked when bit 7 of its byte is set, and a
++ * trigger (warp, script, sign) from 51 up. A breadth-first search from the Tamer's tile finds the way round walls to the tile
++ * nearest the tapped one; the search's scratch lives in the 8 MB machine's tap block, not in the executable's memory. */
++#define TAP_MAP ((volatile uint8_t *)0x807F2000)    /* per tile: 0 unseen, 1..8 the step that reached it (+1), 9 the start */
++#define TAP_QUEUE ((volatile uint16_t *)0x807F5000)
++#define TAP_PATH ((volatile uint16_t *)0x807FA000)
++#define TAP_PATH_MAX 400
++extern int8_t MAP_COLLISION_DATA[];
++void getModelTile(VECTOR *pos, int16_t *outTileX, int16_t *outTileY);
++
++static const int8_t tapDX[8] = { 1, 1, 0, -1, -1, -1, 0, 1 };
++static const int8_t tapDY[8] = { 0, 1, 1, 1, 0, -1, -1, -1 };
++static int16_t tapPathN, tapPathI, tapGoalTile, tapFinX, tapFinZ;
++static int8_t tapNpc, tapWantConfirm, tapLost;
++
++/* 0 free, 1 a trigger (walked onto only as the goal), 2 blocked */
++static int32_t tapKind(int32_t idx)
++{
++	int8_t v = MAP_COLLISION_DATA[idx];
++
++	if (v < 0) {
++		return 2;
++	}
++	return v >= 51 ? 1 : 0;
++}
++
++static int32_t tapTileOf(int32_t wx, int32_t wz)
++{
++	VECTOR v;
++	int16_t tx, ty;
++
++	v.vx = wx;
++	v.vy = 0;
++	v.vz = wz;
++	getModelTile(&v, &tx, &ty);
++	if (tx < 0) {
++		tx = 0;
++	}
++	if (tx > 99) {
++		tx = 99;
++	}
++	if (ty < 0) {
++		ty = 0;
++	}
++	if (ty > 99) {
++		ty = 99;
++	}
++	return ty * 100 + tx;
++}
++
++static int32_t tapCenterX(int32_t tile)
++{
++	return (tile % 100 - 50) * 100 + 50;
++}
++
++static int32_t tapCenterZ(int32_t tile)
++{
++	return (50 - tile / 100) * 100 - 50;
++}
++
++/* the straight line between two tiles crosses only free tiles, with no wall beside them (the Tamer is not a point) */
++static int32_t tapClear(int32_t from, int32_t to)
++{
++	int32_t cx = from % 100, cy = from / 100, tx = to % 100, ty = to / 100;
++	int32_t dx = tx - cx, dy = ty - cy;
++	int32_t n = abs(dx) > abs(dy) ? abs(dx) : abs(dy);
++	int32_t i, x, y;
++
++	for (i = 1; i <= n; i++) {
++		x = cx + (dx * i + (dx >= 0 ? n / 2 : -(n / 2))) / n;
++		y = cy + (dy * i + (dy >= 0 ? n / 2 : -(n / 2))) / n;
++		if (i < n && tapKind(y * 100 + x) != 0) {
++			return 0;
++		}
++		if (x > 0 && x < 99 && y > 0 && y < 99 &&
++		    (tapKind(y * 100 + x - 1) == 2 || tapKind(y * 100 + x + 1) == 2 || tapKind((y - 1) * 100 + x) == 2 ||
++		     tapKind((y + 1) * 100 + x) == 2)) {
++			return 0;
++		}
++	}
++	return 1;
++}
++
++/* the way from the Tamer to the tapped ground point (tapWX, tapWZ): TAP_PATH, tapPathN tiles */
++static void tapPlan(void)
++{
++	int32_t start = tapTileOf(TAMER_ENTITY.entity.posData->location.vx, TAMER_ENTITY.entity.posData->location.vz);
++	int32_t goal = tapTileOf(tapWX, tapWZ);
++	int32_t head = 0, tail = 0, best = start, bestd, cur, idx, d, cx, cy, nx, ny, dd, i, n;
++	int32_t gx = goal % 100, gy = goal / 100;
++	int16_t t;
++
++	for (i = 0; i < 10000; i++) {
++		TAP_MAP[i] = 0;
++	}
++	TAP_QUEUE[tail++] = start;
++	TAP_MAP[start] = 9;
++	bestd = (start % 100 - gx) * (start % 100 - gx) + (start / 100 - gy) * (start / 100 - gy);
++	while (head < tail) {
++		cur = TAP_QUEUE[head++];
++		if (cur == goal) {
++			best = cur;
++			break;
++		}
++		if (cur != start && tapKind(cur) == 1) {
++			continue;
++		}
++		cx = cur % 100;
++		cy = cur / 100;
++		for (d = 0; d < 8; d++) {
++			nx = cx + tapDX[d];
++			ny = cy + tapDY[d];
++			if (nx < 0 || nx > 99 || ny < 0 || ny > 99) {
++				continue;
++			}
++			idx = ny * 100 + nx;
++			if (TAP_MAP[idx] != 0 || tapKind(idx) == 2) {
++				continue;
++			}
++			if ((d & 1) && (tapKind(cy * 100 + nx) == 2 || tapKind(ny * 100 + cx) == 2)) {
++				continue; /* no cutting a corner */
++			}
++			TAP_MAP[idx] = d + 1;
++			TAP_QUEUE[tail++] = idx;
++			if (tapKind(idx) == 0 || idx == goal) {
++				dd = (nx - gx) * (nx - gx) + (ny - gy) * (ny - gy);
++				if (dd < bestd) {
++					bestd = dd;
++					best = idx;
++				}
++			}
++		}
++	}
++	n = 0;
++	idx = best;
++	while (TAP_MAP[idx] != 9 && n < TAP_PATH_MAX) {
++		TAP_PATH[n++] = idx;
++		d = TAP_MAP[idx] - 1;
++		idx = (idx / 100 - tapDY[d]) * 100 + (idx % 100 - tapDX[d]);
++	}
++	for (i = 0; i < n / 2; i++) {
++		t = TAP_PATH[i];
++		TAP_PATH[i] = TAP_PATH[n - 1 - i];
++		TAP_PATH[n - 1 - i] = t;
++	}
++	tapPathN = n;
++	tapPathI = 0;
++	tapLost = 0;
++	tapGoalTile = goal;
++	if (n > 0 && TAP_PATH[n - 1] == goal) {
++		tapFinX = tapWX; /* the very spot tapped */
++		tapFinZ = tapWZ;
++	} else if (n > 0) {
++		tapFinX = tapCenterX(TAP_PATH[n - 1]);
++		tapFinZ = tapCenterZ(TAP_PATH[n - 1]);
++	} else {
++		tapFinX = tapWX;
++		tapFinZ = tapWZ;
++	}
++}
++
++/* a tap on a Digimon (an NPC) walks to it and talks: the NPC whose body the point lands on, or -1 */
++static int32_t tapPickNpc(int16_t sx, int16_t sy)
++{
++	int32_t i, best = -1, bestd = 0x7fffffff, dx, dy, dd;
++	int16_t x, y, z;
++
++	for (i = 0; i < 8; i++) {
++		if (ENTITY_TABLE[i + 2] == NULL || ENTITY_TABLE[i + 2]->posData == NULL) {
++			continue;
++		}
++		x = (int16_t)ENTITY_TABLE[i + 2]->posData->location.vx;
++		y = (int16_t)ENTITY_TABLE[i + 2]->posData->location.vy;
++		z = (int16_t)ENTITY_TABLE[i + 2]->posData->location.vz;
++		worldPosToScreenPos2(&x, &y, &z);
++		dx = sx - x;
++		dy = sy - y;
++		if (dx < -26 || dx > 26 || dy < -60 || dy > 16) {
++			continue;
++		}
++		dd = dx * dx + (dy + 22) * (dy + 22);
++		if (dd < bestd) {
++			bestd = dd;
++			best = i;
++		}
++	}
++	return best;
++}
++
++static uint32_t tapSteer(void)
++{
++	volatile TapBlock *b = TAP_BLOCK;
++	int16_t x, y, z, tz, dx, dy, ax, ay, ox, oy;
++	int32_t cur, j, aimX, aimZ, last, newGoal;
++	uint32_t bits = 0;
++
++	tapWantConfirm = 0;
++	if (b->magic != TAP_MAGIC) {
++		return 0;
++	}
++	b->game |= 1;
++	if (b->seq != tapSeq) {
++		tapSeq = b->seq;
++		tapActive = 1;
++		tapStuck = 0;
++		tapLastX = tapLastY = 0x7fff;
++		tapNpc = tapPickNpc(b->x, b->y);
++		if (tapNpc >= 0) {
++			tapWX = (int16_t)ENTITY_TABLE[tapNpc + 2]->posData->location.vx;
++			tapWZ = (int16_t)ENTITY_TABLE[tapNpc + 2]->posData->location.vz;
++		} else {
++			tapSolve(b->x, b->y);
++		}
++		tapPlan();
++	} else if (b->down && tapActive && tapNpc < 0) {
++		tapSolve(b->x, b->y); /* a held finger or button: the Tamer follows it */
++		newGoal = tapTileOf(tapWX, tapWZ);
++		if (newGoal != tapGoalTile) {
++			tapPlan();
++		}
++	}
++	if ((POLLED_INPUT & 0xf000) != 0) {
++		tapActive = 0; /* the pad wins */
++		return 0;
++	}
++	if (!tapActive) {
++		return 0;
++	}
++	x = (int16_t)TAMER_ENTITY.entity.posData->location.vx;
++	y = (int16_t)TAMER_ENTITY.entity.posData->location.vy;
++	z = (int16_t)TAMER_ENTITY.entity.posData->location.vz;
++	cur = tapTileOf(x, z);
++
++	/* where to aim: the farthest bend of the way that can be walked to in a straight line */
++	last = 0;
++	if (tapPathN > 0) {
++		for (j = tapPathN - 1; j >= tapPathI; j--) {
++			if (TAP_PATH[j] == cur) {
++				tapPathI = j + 1;
++				tapLost = 0;
++				break;
++			}
++		}
++		if (tapPathI < tapPathN) {
++			j = TAP_PATH[tapPathI];
++			if (abs(j % 100 - cur % 100) > 2 || abs(j / 100 - cur / 100) > 2) {
++				if (++tapLost > 20) {
++					tapPlan(); /* pushed off the way: find it again */
++				}
++			}
++		}
++		if (tapPathI >= tapPathN) {
++			last = 1;
++		} else {
++			j = tapPathN - 1;
++			if (j > tapPathI + 11) {
++				j = tapPathI + 11;
++			}
++			for (; j > tapPathI; j--) {
++				if (tapClear(cur, TAP_PATH[j])) {
++					break;
++				}
++			}
++			last = j == tapPathN - 1;
++		}
++	} else {
++		last = 1;
++	}
++	if (last) {
++		aimX = tapFinX;
++		aimZ = tapFinZ;
++	} else {
++		aimX = tapCenterX(TAP_PATH[j]);
++		aimZ = tapCenterZ(TAP_PATH[j]);
++	}
++
++	ox = x;
++	oy = y;
++	tapX = aimX;
++	tapY = y;
++	tz = aimZ;
++	worldPosToScreenPos2(&x, &y, &z);
++	worldPosToScreenPos2(&tapX, &tapY, &tz);
++	dx = tapX - x;
++	dy = tapY - y;
++	ax = dx < 0 ? -dx : dx;
++	ay = dy < 0 ? -dy : dy;
++	(void)ox;
++	(void)oy;
++
++	/* a Digimon tapped: close enough, press Confirm every tick until it answers */
++	if (tapNpc >= 0 && ENTITY_TABLE[tapNpc + 2] != NULL) {
++		int32_t ex = ENTITY_TABLE[tapNpc + 2]->posData->location.vx - TAMER_ENTITY.entity.posData->location.vx;
++		int32_t ez = ENTITY_TABLE[tapNpc + 2]->posData->location.vz - TAMER_ENTITY.entity.posData->location.vz;
++
++		if (ex * ex + ez * ez < 220 * 220) {
++			tapWantConfirm = 1;
++		}
++	}
++	if (last && ax <= 5 && ay <= 4) {
++		tapActive = 0;
++		tapWantConfirm = !b->down; /* arrived: a sign, a chest, a door asks for Confirm */
++		return 0;
++	}
++	if (abs(x - tapLastX) + abs(y - tapLastY) < 1) {
++		if (++tapStuck >= (tapNpc >= 0 ? 12 : 30)) {
++			tapActive = 0;
++			tapWantConfirm = !b->down;
++			return 0;
++		}
++	} else {
++		tapStuck = 0;
++	}
++	tapLastX = x;
++	tapLastY = y;
++	/* the ground is foreshortened: the same walk is about half as many pixels up as across */
++	ay *= 2;
++	if (ax * 5 >= ay * 2) {
++		bits |= dx < 0 ? 0x8000 : 0x2000;
++	}
++	if (ay * 5 >= ax * 2) {
++		bits |= dy < 0 ? 0x1000 : 0x4000;
++	}
++	if (ax + ay > 160) {
++		bits |= 2; /* far: run (R1) */
++	}
++	return bits;
++}
++
++/* every frame of the field loop: tell the host what waits for a tap (a text box, a list menu), and let a tap that answered
++ * it be spent there instead of starting a walk */
++int32_t modTapMenuOpen(void); /* script_textbox.c */
++
++/* a menu asks for the taps it owns: 1 once for each fresh press, with its picture point (the walk never sees it) */
++static uint32_t tapMenuSeq;
++static int8_t tapOwned;
++
++/* a menu that reads the taps itself says so each tick, so the host adds no Confirm to them */
++void modTapOwn(void)
++{
++	tapOwned = 1;
++}
++int32_t modTapPress(int16_t *x, int16_t *y)
++{
++	volatile TapBlock *b = TAP_BLOCK;
++
++	if (b->magic != TAP_MAGIC || b->seq == tapMenuSeq) {
++		return 0;
++	}
++	tapMenuSeq = tapSeq = b->seq;
++	tapActive = 0;
++	*x = b->x;
++	*y = b->y;
++	return 1;
++}
++
++/* MOD (tap mode): a tap read apart from the text and menu bookkeeping, for a scene that keeps a text box up while it asks (the egg box) */
++static uint32_t tapRawSeq;
++static uint32_t tapRawWanted;
++
++void modTapRawSync(void)
++{
++	volatile TapBlock *b = TAP_BLOCK;
++
++	if (b->magic == TAP_MAGIC) {
++		tapRawSeq = b->seq;
++	}
++}
++
++int32_t modTapPressRaw(int16_t *x, int16_t *y)
++{
++	volatile TapBlock *b = TAP_BLOCK;
++
++	tapRawWanted = 1;
++	if (b->magic != TAP_MAGIC || b->seq == tapRawSeq) {
++		return 0;
++	}
++	tapRawSeq = b->seq;
++	*x = b->x;
++	*y = b->y;
++	return 1;
++}
++
++/* MOD (tap mode): the back button every popup shows, drawn by the game itself and always at the picture's top left corner: a framed
++ * box with a gold arrow. */
++#define TAP_CLOSE_R 13
++static void tapClosePos(RECT *r, int32_t *cx, int32_t *cy)
++{
++	(void)r; /* the same place on every screen: the picture's top left corner, like a phone's back arrow */
++	*cx = -160 + TAP_CLOSE_R + 4;
++	*cy = -120 + TAP_CLOSE_R + 4 + 34; /* under the player menu's button, which sits in the corner of a 4:3 window */
++}
++void renderUIBoxPlain(RECT *rect, int32_t color, int32_t layer); /* ui.c */
++/* the back arrow: x, row, width of each run, a 14x12 cell with a 3 px stroke */
++static const uint8_t tapXRects[12][3] = {
++	{8, 0, 3}, {7, 1, 3}, {6, 2, 3}, {5, 3, 3}, {4, 4, 3}, {3, 5, 3}, {3, 6, 3}, {4, 7, 3}, {5, 8, 3}, {6, 9, 3}, {7, 10, 3}, {8, 11, 3},
++};
++void modTapDrawClose(RECT *r, int32_t layer, int32_t color)
++{
++	volatile TapBlock *b = TAP_BLOCK;
++	int32_t cx;
++	int32_t cy;
++	int32_t k;
++	int32_t pass;
++	RECT btn;
++
++	if (b->magic != TAP_MAGIC) {
++		return;
++	}
++	tapClosePos(r, &cx, &cy);
++	/* the button is a small popup of the game's own: same frame, same fill; its X is stair-stepped like the font */
++	setRECT(&btn, cx - 14, cy - 12, 28, 24);
++	for (pass = 0; pass < 2; pass++) { /* the gold first, then its shadow, then the frame: what is sorted last is drawn first */
++		for (k = 0; k < 12; k++) {
++			int32_t row = tapXRects[k][1];
++			GsBOXF box;
++
++			box.attribute = 0;
++			if (pass == 1) {
++				box.r = 0x10;
++				box.g = 0x18;
++				box.b = 0x28;
++			} else if (row < 3) {
++				box.r = 0xFF;
++				box.g = 0xF8;
++				box.b = 0xB0;
++			} else if (row < 8) {
++				box.r = 0xF8;
++				box.g = 0xE0;
++				box.b = 0x60;
++			} else {
++				box.r = 0xE0;
++				box.g = 0xA8;
++				box.b = 0x28;
++			}
++			box.x = cx - 7 + tapXRects[k][0];
++			box.y = cy - 6 + row + (pass == 1 ? 1 : 0);
++			setWH(&box, tapXRects[k][2], 1);
++			GsSortBoxFill(&box, ACTIVE_ORDERING_TABLE, 0);
++		}
++	}
++	renderUIBoxPlain(&btn, color, layer == 0 ? 0 : 1);
++}
++/* 1 when a tap (menu point) is on the close button of a popup whose rectangle this is */
++int32_t modTapOnClose(RECT *r, int32_t x, int32_t y)
++{
++	int32_t cx;
++	int32_t cy;
++
++	tapClosePos(r, &cx, &cy);
++	return x >= cx - TAP_CLOSE_R - 3 && x <= cx + TAP_CLOSE_R + 3 && y >= cy - TAP_CLOSE_R - 3 && y <= cy + TAP_CLOSE_R + 3;
++}
++
++/* MOD (tap mode): a row of small buttons under a popup (count of 1..4: minus, plus, cross, check), drawn like the close X */
++#define TAP_BTN_W 28
++#define TAP_BTN_H 24
++#define TAP_BTN_GAP 6
++static void tapButtonPos(RECT *r, int32_t count, int32_t k, int32_t *bx, int32_t *by)
++{
++	/* the amount box: minus and plus beside the number, cancel on the top right corner like the close X, confirm on the bottom right one */
++	(void)count;
++	if (k == 0 || k == 1) {
++		*bx = r->x + (k == 0 ? 50 : 115);
++		*by = r->y + 39;
++	} else {
++		*bx = r->x + r->w - TAP_BTN_W / 2;
++		*by = r->y + (k == 2 ? 0 : r->h) - TAP_BTN_H / 2;
++	}
++}
++/* icon pieces, drawn like the close X: x, y, w, h of 1 row each in a 14x12 cell, gold shaded by row */
++static const uint8_t tapIconMinus[][5] = { {1,4,12,1,0}, {1,5,12,1,0}, {1,6,12,1,0}, {1,7,12,1,0}, {0,0,0,0,0} };
++static const uint8_t tapIconPlus[][5] = { {5,0,4,1,0}, {5,1,4,1,0}, {5,2,4,1,0}, {5,3,4,1,0}, {0,4,14,1,0}, {0,5,14,1,0}, {0,6,14,1,0}, {0,7,14,1,0}, {5,8,4,1,0}, {5,9,4,1,0}, {5,10,4,1,0}, {5,11,4,1,0}, {0,0,0,0,0} };
++static const uint8_t tapIconCross[][5] = { {0,0,3,1,0}, {11,0,3,1,0}, {1,1,3,1,0}, {10,1,3,1,0}, {2,2,3,1,0}, {9,2,3,1,0}, {3,3,3,1,0}, {8,3,3,1,0}, {4,4,6,1,0}, {5,5,4,1,0}, {5,6,4,1,0}, {4,7,6,1,0}, {3,8,3,1,0}, {8,8,3,1,0}, {2,9,3,1,0}, {9,9,3,1,0}, {1,10,3,1,0}, {10,10,3,1,0}, {0,11,3,1,0}, {11,11,3,1,0}, {0,0,0,0,0} };
++static const uint8_t tapIconCheck[][5] = { {11,0,3,1,0}, {10,1,3,1,0}, {9,2,3,1,0}, {8,3,3,1,0}, {0,4,3,1,0}, {7,4,3,1,0}, {1,5,3,1,0}, {6,5,3,1,0}, {2,6,3,1,0}, {5,6,3,1,0}, {3,7,4,1,0}, {4,8,2,1,0}, {0,0,0,0,0} };
++static const uint8_t tapIconRgb[1][3][3] = { { {255, 248, 176}, {248, 224, 96}, {224, 168, 40} } };
++static void tapDrawButton(RECT *r, int32_t layer, int32_t color, int32_t count, int32_t k, int32_t icon)
++{
++	{
++		const uint8_t(*it)[5] = icon == 0 ? tapIconMinus : icon == 1 ? tapIconPlus : icon == 2 ? tapIconCross : tapIconCheck;
++		int32_t bx, by, j;
++		RECT btn;
++
++		tapButtonPos(r, count, k, &bx, &by);
++		{
++			int32_t pass;
++
++			for (pass = 0; pass < 2; pass++) for (j = 0; it[j][2] != 0; j++) { /* the colour first, then its shadow: what is sorted last is drawn first */
++				GsBOXF box;
++
++				box.attribute = 0;
++				if (pass == 1) {
++					box.r = 0x10;
++					box.g = 0x18;
++					box.b = 0x28;
++				} else {
++					int32_t sh = it[j][1] < 3 ? 0 : it[j][1] < 8 ? 1 : 2;
++					box.r = tapIconRgb[0][sh][0];
++					box.g = tapIconRgb[0][sh][1];
++					box.b = tapIconRgb[0][sh][2];
++				}
++				box.x = bx + 7 + it[j][0];
++				box.y = by + 6 + it[j][1] + (pass == 1 ? 1 : 0);
++				setWH(&box, it[j][2], it[j][3]);
++				GsSortBoxFill(&box, ACTIVE_ORDERING_TABLE, 0);
++			}
++		}
++		setRECT(&btn, bx, by, TAP_BTN_W, TAP_BTN_H);
++		renderUIBoxPlain(&btn, color, layer == 0 ? 0 : 1);
++	}
++}
++void modTapDrawButtons(RECT *r, int32_t layer, int32_t color, int32_t count, const uint8_t *icons)
++{
++	volatile TapBlock *b = TAP_BLOCK;
++	int32_t k;
++
++	if (b->magic != TAP_MAGIC) {
++		return;
++	}
++	for (k = 0; k < count; k++) {
++		tapDrawButton(r, layer, color, count, k, icons[k]);
++	}
++}
++/* one button of the amount box's layout: slot 0 minus, 1 plus, 2 cancel corner, 3 confirm corner; icon 0 minus, 1 plus, 2 X, 3 check */
++void modTapDrawButton(RECT *r, int32_t layer, int32_t color, int32_t slot, int32_t icon)
++{
++	volatile TapBlock *b = TAP_BLOCK;
++
++	if (b->magic == TAP_MAGIC) {
++		tapDrawButton(r, layer, color, 4, slot, icon);
++	}
++}
++int32_t modTapButtonHitSlot(RECT *r, int32_t slot, int32_t x, int32_t y)
++{
++	int32_t bx, by;
++
++	tapButtonPos(r, 4, slot, &bx, &by);
++	return x >= bx - 2 && x < bx + TAP_BTN_W + 2 && y >= by - 2 && y < by + TAP_BTN_H + 2;
++}
++/* the button of the row under the popup that a tap is on, or -1 */
++int32_t modTapButtonHit(RECT *r, int32_t count, int32_t x, int32_t y)
++{
++	int32_t k;
++
++	for (k = 0; k < count; k++) {
++		int32_t bx, by;
++
++		tapButtonPos(r, count, k, &bx, &by);
++		if (x >= bx - 2 && x < bx + TAP_BTN_W + 2 && y >= by - 2 && y < by + TAP_BTN_H + 2) {
++			return k;
++		}
++	}
++	return -1;
++}
++
++/* the title's menus (main_menu.c): a press seen once, and what it covers is said to the host so it adds no Confirm of its own */
++static uint32_t tapTitleSeq;
++static int32_t tapTitleInit, tapTitleFresh;
++void modTapTitleTick(void)
++{
++	volatile TapBlock *b = TAP_BLOCK;
++
++	tapTitleFresh = 0;
++	if (b->magic != TAP_MAGIC) {
++		return;
++	}
++	if (tapTitleInit && b->seq != tapTitleSeq) {
++		tapTitleFresh = 1;
++	}
++	tapTitleInit = 1;
++	tapTitleSeq = b->seq;
++}
++int32_t modTapTitlePress(int16_t *x, int16_t *y)
++{
++	volatile TapBlock *b = TAP_BLOCK;
++
++	if (b->magic != TAP_MAGIC) {
++		return 0;
++	}
++	if (TEXTBOX_DATA.usedRows != 0) {
++		return 0; /* a story text box is up (Jijimon's questions): its taps are the host's Confirm, not a row's */
++	}
++	b->game |= 1 | 8 | 16; /* rows to touch: alive, a menu page, owned */
++	if (!tapTitleFresh) {
++		return 0;
++	}
++	*x = b->x;
++	*y = b->y;
++	return 1;
++}
++
++/* a menu opened: the taps before it are not its own */
++void modTapSync(void)
++{
++	volatile TapBlock *b = TAP_BLOCK;
++
++	if (b->magic == TAP_MAGIC) {
++		tapMenuSeq = tapSeq = b->seq;
++		tapActive = 0;
++	}
++}
++
++void modTapContext(void)
++{
++	volatile TapBlock *b = TAP_BLOCK;
++	uint32_t ctx = 1;
++
++	if (b->magic != TAP_MAGIC) {
++		return;
++	}
++	if (!tapRawWanted) {
++		tapRawSeq = b->seq; /* nobody reads raw taps now: the ones that pass are not theirs */
++	}
++	tapRawWanted = 0;
++	if (TEXTBOX_DATA.usedRows != 0) {
++		ctx |= 2;
++	}
++	if (modTapMenuOpen()) {
++		ctx |= 4;
++	}
++	if (IS_IN_MENU == 1 || GAME_STATE != 0) {
++		ctx |= 8;
++	}
++	if (GAME_STATE != 0) {
++		ctx |= 32;
++	}
++	if (MOD_OPT_BUTTONS) {
++		ctx |= 256; /* JAPANESE CONTROLS: Circle confirms; otherwise Cross does */
++	}
++	if (tapOwned) {
++		ctx |= 16;
++		tapOwned = 0;
++	}
++	if (tapWalked) {
++		ctx |= 64; /* the Tamer is free on the field: a tap walks. Without this and without text, menus or a battle: a mini-game or a scene, read like a pad */
++		tapWalked = 0;
++	}
++	if ((ctx & 6) && !(ctx & 16)) { /* a scene that owns its taps keeps them, text box or not */
++		tapSeq = b->seq;
++		tapActive = 0;
++		if (!(ctx & 4)) {
++			tapMenuSeq = b->seq; /* a tap that answered a text box is not a menu's */
++		}
++	}
++	b->game = ctx;
++}
++
+ void tamerTickWalkingState(void)
++{
++	tapWalked = 1;
++	uint32_t saved = POLLED_INPUT;
++	uint32_t savedChanged = CHANGED_INPUT;
++
++	POLLED_INPUT |= tapSteer();
++	if (tapWantConfirm) {
++		POLLED_INPUT |= CONFIRM_BUTTON;
++		CHANGED_INPUT |= CONFIRM_BUTTON;
++	}
++	tamerTickWalkingInner();
++	POLLED_INPUT = saved;
++	CHANGED_INPUT = savedChanged;
++}
++
++void tamerTickWalkingInner(void)
+ {
+ 	int16_t rotation;
+ 	int16_t quadrant;
+diff --git a/src/main/ui.c b/src/main/ui.c
+index 6f789b13..cde12511 100644
+--- a/src/main/ui.c
++++ b/src/main/ui.c
+@@ -104,6 +104,8 @@ void tickUIBox(int32_t instanceId)
+ 	}
+ }
+ 
++void modTapDrawClose(RECT *r, int32_t layer, int32_t color); /* tamer.c */
++
+ void renderUIBoxStatic(instanceId)
+ 	int16_t instanceId;
+ {
+@@ -123,6 +125,9 @@ void renderUIBoxStatic(instanceId)
+ 		data->render(instanceId);
+ 	}
+ 	renderUIBoxBorder(rect, 6 - instanceId);
++	if (data->features & 0x80) {
++		modTapDrawClose(rect, 6 - instanceId, data->color); /* MOD (tap mode): the popup's close button */
++	}
+ 	color1 = 0x20202;
+ 	drawLine2P(color1, rect->x + 3, rect->y + 3, rect->x + 3, rect->y + rect->h - 3, 6 - instanceId, 0);
+ 	drawLine2P(color1, rect->x + rect->w - 4, rect->y + 3, rect->x + rect->w - 4,
+diff --git a/src/main/utils2.c b/src/main/utils2.c
+index 56fb2e71..c8b2eafb 100644
+--- a/src/main/utils2.c
++++ b/src/main/utils2.c
+@@ -592,6 +592,9 @@ static void modPauseHintHide(u_long *saved)
+ 	}
+ }
+ 
++void modTapOwn(void);
++int32_t modTapPress(int16_t *x, int16_t *y);
++
+ void handlePause(void)
+ {
+ 	u_long hintPixels[PAUSE_HINT_WORDS + PAUSE_VERSION_WORDS];
+@@ -624,6 +627,16 @@ void handlePause(void)
+ 			PAUSE_STATE = (PAUSE_STATE + 1) & 1;
+ 		}
+ 		/* MOD: SELECT while paused opens the lab menu (mod_lab.c) */
++		/* MOD (tap mode): with the cheats on, a tap on the paused screen is the SELECT that opens the lab menu */
++		if (MOD_OPT_CHEATS && IS_SCRIPT_PAUSED == 1) {
++			int16_t tapX, tapY;
++
++			modTapOwn();
++			if (modTapPress(&tapX, &tapY)) {
++				PAUSE_INPUT |= 0x100;
++				PAUSE_INPUT_PREVIOUS &= ~0x100;
++			}
++		}
+ 		if (MOD_OPT_CHEATS && IS_SCRIPT_PAUSED == 1 && (PAUSE_INPUT & 0x100) && !(PAUSE_INPUT_PREVIOUS & 0x100)) {
+ 			PAUSE_INPUT_PREVIOUS = PAUSE_INPUT;
+ 			modPauseHintHide(hintPixels);
+diff --git a/src/shop/script_menu.c b/src/shop/script_menu.c
+index 60a308a0..3c9b57c1 100644
+--- a/src/shop/script_menu.c
++++ b/src/shop/script_menu.c
+@@ -50,6 +50,7 @@ extern uint8_t MAIN_D_80134F90;
+ extern int32_t CARD_PRICES[];
+ extern uint8_t SHOP_AMOUNT;
+ extern uint32_t POLLED_INPUT;
++extern uint32_t INPUT_PENDING_MASK;
+ extern int16_t ITEM_MENU_DESCRIPTION_RECTS[];
+ extern int16_t SELECTION_CURSOR_WIDTHS[];
+ extern uint8_t *ACTIVE_SCRIPT;
+@@ -66,6 +67,8 @@ uint8_t *padWithSpaces(uint8_t *str, int32_t width, int32_t used);
+ void terminateString(uint8_t *str, int32_t flag);
+ void itemMenuCursorMoveToTop(ItemMenuBox *box);
+ int32_t isXPressedAfterDialogue(void);
++void modTapOwn(void);
++int32_t modTapPressRaw(int16_t *x, int16_t *y);
+ int32_t isKeyDown(int32_t mask);
+ int32_t createItemMenuAmountBox(RECT *origin);
+ int32_t createSingleCardShopMenu(RECT *origin);
+@@ -1376,7 +1379,7 @@ static struct {
+ 	int32_t type;
+ 	/* Found on opening: a species' name and where its files lie come from its record in DIGI.DAT, and reading a
+ 	 * record waits for the read in flight, a stall of the whole scene at each press */
+-	char names[MOD_QUIZ_COUNT][20];
++	char names[MOD_QUIZ_COUNT][16]; /* a starter's name is a rookie's or a baby's: never past 15 bytes */
+ 	int32_t texAt[MOD_QUIZ_COUNT];    /* disc sectors */
+ 	int32_t modelAt[MOD_QUIZ_COUNT];
+ 	uint8_t texN[MOD_QUIZ_COUNT];     /* sectors */
+@@ -1600,8 +1603,8 @@ static void starterPageOpen(void)
+ 	memset(&starterPageState, 0, sizeof starterPageState); /* it lies outside the overlay's file (overlay.ld) */
+ 	starterPageState.n = starterPageList(starterPageState.list);
+ 	for (x = 0; x < starterPageState.n; x++) {
+-		memcpy(starterPageState.names[x], DIGIMON_NAME(MOD_QUIZ_STARTERS[starterPageState.list[x]]), 19);
+-		starterPageState.names[x][19] = 0;
++		memcpy(starterPageState.names[x], DIGIMON_NAME(MOD_QUIZ_STARTERS[starterPageState.list[x]]), 15);
++		starterPageState.names[x][15] = 0;
+ 		starterPageFind(x, MOD_QUIZ_STARTERS[starterPageState.list[x]]);
+ 	}
+ 	starterPageState.sel = 0;
+@@ -1642,6 +1645,18 @@ static int32_t starterPageTick(void)
+ 		starterPageState.wait++;
+ 		return 0;
+ 	}
++	int16_t tapX;
++	int16_t tapY;
++
++	/* MOD (tap mode): a tap on an arrow turns the carousel, on the Digimon or the left of the hint row chooses, on the right of it goes back */
++	modTapOwn();
++	if (modTapPressRaw(&tapX, &tapY)) {
++		/* the hint row: Choose on the left, Back on the right; above it the arrows and the Digimon */
++		INPUT_PENDING_MASK |= tapY >= STARTER_HINT_Y - 10 ? (tapX < STARTER_SCREEN_X ? CONFIRM_BUTTON : CANCEL_BUTTON)
++		                      : tapX < STARTER_SCREEN_X - 31 ? 0x8000
++		                      : tapX > STARTER_SCREEN_X + 31 ? 0x2000
++		                                                     : CONFIRM_BUTTON;
++	}
+ 	if (isKeyDown(CONFIRM_BUTTON)) {
+ 		playSound(0, 3);
+ 		return 1;
+@@ -3442,6 +3457,38 @@ void tickNamingBox(void)
+ 	if (isXPressedAfterDialogue() == 0) {
+ 		return;
+ 	}
++	{
++		/* MOD (tap mode): a tap on a letter types it, on a page key, Back or OK presses it */
++		int16_t tapX;
++		int16_t tapY;
++		int32_t j;
++		int32_t hit = 0;
++		int16_t *lbl = NAMING_CTRL_BOXES + 3;
++
++		modTapOwn();
++		if (modTapPressRaw(&tapX, &tapY)) {
++			tapX -= UI_BOX_DATA[1].finalPos.x + 0x4b; /* the keys are a column left of the letters, the letters two grids of 5 columns of 18 */
++			tapY -= UI_BOX_DATA[1].finalPos.y;
++			if (tapX < 0) {
++				for (j = 0; j < NAMING_LABELS; j++, lbl += 3) { /* page keys, Back, OK */
++					if ((uint32_t)(tapY - lbl[1] + 3) < 18) {
++						NAMING_SELECTOR = 0x8000 | j;
++						hit = 1;
++					}
++				}
++			} else if (tapY >= 5 && tapY < 5 + 14 * 9) {
++				j = tapX >= 0x70 ? 9 : 0;
++				tapX -= j ? 0x70 : 0;
++				if (tapX < 90) {
++					NAMING_SELECTOR = (j + (tapY - 5) / 14) * 5 + tapX / 18;
++					hit = 1;
++				}
++			}
++		}
++		if (hit) {
++			INPUT_PENDING_MASK |= CONFIRM_BUTTON;
++		}
++	}
+ 	row = NAMING_SELECTOR / 5;
+ 	col = NAMING_SELECTOR % 5;
+ 	special = NAMING_SELECTOR & 0x7fff;
+@@ -4018,8 +4065,18 @@ static void amountBoxString(void)
+ 	TEXTBOX_DATA.box[3].writeCount++;
+ }
+ 
++extern int32_t tapAmount;
++int32_t modTapButtonHit(RECT *r, int32_t count, int32_t x, int32_t y);
++void modTapDrawButtons(RECT *r, int32_t layer, int32_t color, int32_t count, const uint8_t *icons);
++void modTapOwn(void);
++int32_t modTapPress(int16_t *x, int16_t *y);
++static const uint8_t amountButtons[4] = {0, 1, 2, 3};
++
+ static void tickAmountBox(void)
+ {
++	int16_t tapX, tapY;
++	int32_t tapOk = 0, tapNo = 0;
++
+ 	if (UI_BOX_DATA[3].state != 1) {
+ 		return;
+ 	}
+@@ -4028,7 +4085,26 @@ static void tickAmountBox(void)
+ 		return;
+ 	}
+ 
++	/* MOD (tap mode): the drawn buttons: minus, plus, cancel, buy; a tap outside the box cancels */
++	tapAmount = 0;
++	modTapOwn();
++	if (modTapPress(&tapX, &tapY)) {
++		RECT *r = &UI_BOX_DATA[3].finalPos;
++		int32_t hit = modTapButtonHit(r, 4, tapX, tapY);
++
++		if (hit == 0) {
++			tapAmount = 2;
++		} else if (hit == 1) {
++			tapAmount = 1;
++		} else if (hit == 3) {
++			tapOk = 1;
++		} else if (hit == 2 || tapX < r->x || tapX >= r->x + r->w || tapY < r->y || tapY >= r->y + r->h) {
++			tapNo = 1;
++		}
++	}
++
+ 	if (modAmountStep() != 0) {
++		tapAmount = 0;
+ 		amountBoxString();
+ 		return;
+ 	}
+@@ -4040,10 +4116,10 @@ static void tickAmountBox(void)
+ 		return;
+ 	}
+ 
+-	if (isKeyDown(CONFIRM_BUTTON)) {
++	if (tapOk || isKeyDown(CONFIRM_BUTTON)) {
+ 		SCRIPT_STATE_2 = AMOUNT_CONFIRM_STATE[AMOUNT_KIND];
+ 		playSound(0, 3);
+-	} else if (isKeyDown(CANCEL_BUTTON)) {
++	} else if (tapNo || isKeyDown(CANCEL_BUTTON)) {
+ 		SCRIPT_STATE_2 = AMOUNT_CANCEL_STATE[AMOUNT_KIND];
+ 		playSound(0, 4);
+ 	} else {
+@@ -4075,6 +4151,7 @@ static void renderAmountBox(void)
+ 	renderString(0, x + 0x4a, y + 0x1b, 0x3c, 0xc, 0x60, v, 3, 1);
+ 	renderString(0, x + 0x59, y + 0x2b, 0x18, 0xc, 0x9c, v, 3, 1);
+ 	renderString(0, x + 0x40, y + 0x41, 0x48, 0xc, 0xb4, v, 3, 1);
++	modTapDrawButtons(&UI_BOX_DATA[3].finalPos, 1, 1, 4, amountButtons);
+ }
+ 
+ void openAmountBox(int32_t kind)
+diff --git a/src/std/std_hud.c b/src/std/std_hud.c
+index ad272034..c57b0011 100644
+--- a/src/std/std_hud.c
++++ b/src/std/std_hud.c
+@@ -1735,8 +1735,41 @@ void STD_removeFinisherChargeup(void)
+ 	}
+ }
+ 
++extern int16_t STD_COMMAND_MENU_TOP[2];
++extern int16_t STD_COMMAND_MENU_BOTTOM[2];
++int32_t modTapPress(int16_t *x, int16_t *y);
++void modTapOwn(void);
++
+ void STD_handleCommands(void)
+ {
++	/* MOD (tap mode): a tap on an order icon picks and confirms it; a tap anywhere else sends the finisher when it is ready */
++	uint32_t tapConfirm = 0;
++	uint32_t tapFinish = 0;
++	int16_t tapX;
++	int16_t tapY;
++
++	modTapOwn(); /* ours: a text row on screen must not swallow the tap */
++	if (modTapPress(&tapX, &tapY)) {
++		int32_t i;
++		int32_t count = COMBAT_DATA_PTR->player.numCommands[0] - 1;
++		int32_t base = -MOD_EDGE - 0x8c + count * 0xe;
++		int32_t hit = 0;
++
++		for (i = 1; i <= count; i++) {
++			int32_t x = base - i * 0xe;
++
++			if (tapX >= x - 2 && tapX < x + 0x12 && tapY >= STD_COMMAND_MENU_TOP[0] && tapY <= STD_COMMAND_MENU_BOTTOM[0]) {
++				COMBAT_DATA_PTR->player.hoveredCommand[0] = i;
++				hit = 1;
++				break;
++			}
++		}
++		if (hit) {
++			tapConfirm = 1;
++		} else if (COMBAT_DATA_PTR->fighter[0].finisherProgress == COMBAT_DATA_PTR->fighter[0].finisherGoal) {
++			tapFinish = 1;
++		}
++	}
+ 	if ((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS) & 0x8000) {
+ 		playSound(0, 2);
+ 		COMBAT_DATA_PTR->player.hoveredCommand[0]++;
+@@ -1751,7 +1784,7 @@ void STD_handleCommands(void)
+ 			COMBAT_DATA_PTR->player.hoveredCommand[0] = COMBAT_DATA_PTR->player.numCommands[0] - 1;
+ 		}
+ 	}
+-	if ((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS) & CONFIRM_BUTTON) {
++	if (tapConfirm || ((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS) & CONFIRM_BUTTON)) {
+ 		playSound(0, 3);
+ 		COMBAT_DATA_PTR->player.bufferedCommand[0] = COMBAT_DATA_PTR->player.availableCommands[0][COMBAT_DATA_PTR->player.hoveredCommand[0]];
+ 		if (PARTNER_PARA.discipline < 0x46) {
+@@ -1761,7 +1794,7 @@ void STD_handleCommands(void)
+ 		}
+ 		COMBAT_DATA_PTR->player.commandDelay[0] = 0;
+ 	}
+-	if ((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS) & 0x80) {
++	if (tapFinish || ((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS) & 0x80)) {
+ 		if (COMBAT_DATA_PTR->fighter[0].finisherProgress == COMBAT_DATA_PTR->fighter[0].finisherGoal) {
+ 			COMBAT_DATA_PTR->player.bufferedCommand[0] = 0xb;
+ 			playSound(0, 3);
+diff --git a/src/std/std_main.c b/src/std/std_main.c
+index ee7213da..52ecddda 100644
+--- a/src/std/std_main.c
++++ b/src/std/std_main.c
+@@ -304,6 +304,7 @@ void STD_tickFighterCounter(void);
+ void STD_applyEntityViewpoint(void);
+ void STD_updateFighterStatusVisuals(DigimonEntity *digimon, FighterData *fighter);
+ void handlePause(void);
++void modTapContext(void);
+ void removePauseBox(void);
+ int16_t STD_deinitializeCombat(int16_t a, int16_t b);
+ int16_t STD_checkEndCondition(void);
+@@ -5490,6 +5491,7 @@ int16_t STD_combatMain(Entity *entity, Entity *other)
+ 		STD_tickEnemyAI();
+ 		STD_tickBattle();
+ 		STD_battleTickFrame();
++		modTapContext(); /* MOD: tap mode, the battle runs its own loop */
+ 		handlePause();
+ 	}
+ 
+diff --git a/src/vs/vs_combat.c b/src/vs/vs_combat.c
+index dad4ffd4..97aef9d5 100644
+--- a/src/vs/vs_combat.c
++++ b/src/vs/vs_combat.c
+@@ -76,6 +76,7 @@ int16_t VS__checkEndCondition(void);
+ void VS__tickDigimonAI(int32_t fighterId);
+ void VS__tickBattle(void);
+ void VS__handlePause(void);
++void modTapContext(void);
+ int16_t VS__deinitializeCombat(int16_t lostP1, int16_t lostP2);
+ uint8_t VS__isButtonsPressed(int32_t buttons);
+ void VS__deinitializeStatusEffects(void);
+@@ -2488,6 +2489,7 @@ int32_t VS__combatMain(void)
+ 		VS__tickDigimonAI(1);
+ 		VS__tickBattle();
+ 		VS_tickFrame();
++		modTapContext(); /* MOD: tap mode */
+ 		VS__handlePause();
+ 	}
+ 
+-- 
+2.55.0
+
