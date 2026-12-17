@@ -92,12 +92,12 @@ off) the call ran whatever code lay at that address and fights with two or more 
 (patch `Battle-start-the-faint-clip-check-lives-in-the-main-`).
 
 **Reward.** After a win over Crabmon (Power Fruit), Thundermon (Speed Leaf), Ankylomon (Muscle Yam), Sorcermon
-(Power Ice) or Solarmon (Sage Fruit), a 15 % roll gives that item, with
+(Power Ice) or Solarmon (Sage Fruit), a 25 % roll gives that item, with
 the narrator's "Received" line. It is one item a day for all the visitors together: the roll is only made while the
 day is unmarked, and the day is marked only when an item is actually given, so a win that does not drop leaves the
 day open for a later win. A full bag gives nothing and keeps the day too. Once an item was given, further wins give
 bits as any fight does but no item until the next game day. Kyukimon gives none. The script is the visitor's `on_talk`
-(`if fight() == "won":`, the open battle every wild Digimon fights, then `random.chance(15)`), not the species'
+(`if fight() == "won":`, the open battle every wild Digimon fights, then `random.chance(25)`), not the species'
 drop. The day is kept in `daily_gifts`,
 the saved number Mushroomon and Pumpkinmon use: `(day + 1) * 8 + marks` (1 Mushroomon, 2 Pumpkinmon, 4 a weather
 visitor), because the eight saved counters of the original engine are all taken. Saves from before this change misread

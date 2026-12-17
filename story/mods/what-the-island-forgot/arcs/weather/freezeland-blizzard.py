@@ -7,7 +7,7 @@ blizzard_sorcermon = freezeland.npc(Species.Sorcermon, at=(-150, -150), hp=2600,
                                     autotalk=True, flees=True, still=True, when=weather.blizzard)
 
 
-# The visitor fights as any wild Digimon (the open battle, fight()); a win has a 15 % chance of a stat item, one a game day,
+# The visitor fights as any wild Digimon (the open battle, fight()); a win has a 25 % chance of a stat item, one a game day,
 # shared by all the weather visitors and counted in daily_gifts with Mushroomon and Pumpkinmon (see state.py).
 TODAY = 88            # scratch: 1 when a weather visitor has given today
 LEFT = 89             # scratch: the countdown
@@ -53,7 +53,7 @@ def mark_given():
 def visitor_fight():
     if fight() == "won":
         gift_was_today()
-        if pstat(TODAY) == 0 and random.chance(15):
+        if pstat(TODAY) == 0 and random.chance(25):
             give(Item.PowerIce)
             if engine.item_did_not_fit:
                 narrator.say("Your bag is full. Make some room first.")
