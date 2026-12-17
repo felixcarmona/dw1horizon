@@ -34,7 +34,7 @@ CUPS = ('D C B A S R Version1 Version2 Version3 Version4 Version0 Fire Grapple T
         'Dino Wing Animal Human Beetle Rookie Champion Ultimate Mega Vaccine Data Virus NatureSpirits DeepSavers '
         'NightmareSoldiers WindGuardians MetalEmpire VirusBusters DragonsRoar JungleTroopers Dark Holy Aqua Blade Gaia').split()
 RULE_MARK = 253
-VERSION_CUPS = {'Version1': [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 224], 'Version2': range(17, 29), 'Version3': range(31, 43), 'Version4': range(45, 57)}
+VERSION_CUPS = {'Version1': [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], 'Version2': range(17, 29), 'Version3': range(31, 43), 'Version4': range(45, 57)}
 
 
 def cup_lists(text, parts=(1, 2)):
