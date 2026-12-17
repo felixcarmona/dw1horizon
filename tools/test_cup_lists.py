@@ -256,6 +256,23 @@ class CupLists(unittest.TestCase):
         for cup in CUPS[23:]:
             self.assertGreaterEqual(len(self.entrants(cup)), 5 if cup in short else 8, cup)
 
+    def test_field_cups_draw_no_mega_rival_but_a_mega_may_enter(self):
+        # Council 2026-12-17: STD_pickOpponents skips a Mega as a rival for rule kind 4 only (std_setup.c); the entry list is
+        # unchanged, so Megas still enter. Every Field cup keeps at least seven non-Mega partner rivals (Rookie and up).
+        field_cups = CUPS[30:38]
+        self.assertEqual([c for c, (_, e) in zip(CUPS, self.lists) if e[:2] == [RULE_MARK, 4]], field_cups)
+        for cup in field_cups:
+            entrants = self.entrants(cup)
+            self.assertTrue(any(self.level(t) == 6 for t in entrants), cup)
+            rivals = [t for t in entrants if self.level(t) != 6]
+            self.assertGreaterEqual(len(rivals), 7, cup)
+        # a species of several Fields enters, and is a rival in, every Field cup of its Fields (the tag holds one bit per Field)
+        multi = [t for t, s in self.species.items() if 'partner' in s and len(s.get('fields', [])) > 1 and self.level(t) in (3, 4, 5)]
+        self.assertTrue(multi)
+        for t in multi:
+            for f in self.species[t]['fields']:
+                self.assertIn(t, self.entrants(field_cups[S.FIELDS.index(f)]) if S.FIELDS.index(f) < 8 else [t], (t, f))
+
     def test_version_0_takes_exactly_its_twelve(self):
         # 2026-12-17: the twelve of the card, by id; Panjyamon is IceLeomon (63); every other Mega has Grade S and A
         names = ('Penguinmon Hagurumon ToyAgumon Gotsumon Ninjamon Tankmon MegaSeadramon IceLeomon Gigadramon Otamamon '

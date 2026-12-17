@@ -845,6 +845,7 @@ Horizon makes the Grade cups level rules (2026-12-17: D and C Rookie and Champio
 Nightmare Soldiers, Wind Guardians, Metal Empire, Virus Busters, Dragon's Roar, Jungle Troopers) and lets list 3 state a rule in its first three bytes
 (`253, kind, value`); the rivals are then chosen in the arena overlay (`STD_pickOpponents`), not in `startTournament`:
 see [engine-patches.md](engine-patches.md), Tournaments.
+The eight Field cups (30 to 37) never draw a Mega as a rival (Council, 2026-12-17); a Mega may still enter as the partner. The rival rule is kept (the partner's stage and the ones next to it while at least seven such species exist, else any of the Field) but taken after the Megas are left out: a Mega partner (stage 6) has the window Ultimate and Mega, so its rivals are the Ultimates of the Field, or any non-Mega of it (Rookie and up) when fewer than seven. No other cup rule changes: `STD_pickOpponents` skips a Mega only for kind 4.
 
 **Startup** (`startTournament`, `utils2.c:566`; opcode `CALL_ROUTINE 6`):
 rivals = the cup's list 4 filtered by recruited ones (the Beetle Cup, 22, uses
