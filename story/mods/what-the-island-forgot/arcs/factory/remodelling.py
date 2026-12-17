@@ -11,7 +11,7 @@ datamon = machine_room.npc(Species.Datamon, at=(950, -1450), hp=4000, mp=4200, o
 
 # The Guardromon at the remodelling machine is gone (the Council, 2026-12): Andromon does its remodel in File City
 # (city/andromon-remodel.py), whoever keeps the power on.
-@machine_room.on_enter
+@machine_room.on_enter(when=engine.prosperity >= 0)       # always: a handler on the base's screen needs a guard
 def guardromon_gone():
     guardromon0.leave()
 

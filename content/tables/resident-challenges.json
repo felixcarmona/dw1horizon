@@ -220,16 +220,16 @@
       "story": "arcs/residents/triceramon.py",
       "home": "district/forge-workshop.py",
       "site": {
-        "screen": 85,
+        "screen": 87,
         "at": [
-          700,
-          300
+          400,
+          -1200
         ]
       },
       "exit": [
         [
-          300,
-          -950
+          1050,
+          -1150
         ]
       ],
       "item": 87,
