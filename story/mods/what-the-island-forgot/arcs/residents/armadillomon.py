@@ -15,6 +15,7 @@ armadillomon = valley.npc(Species.Armadillomon, at=(400, -1200), hp=1800, mp=200
 @valley.on_enter(when=not recruited(Species.Armadillomon) or new_challenger == CH_ARMADILLOMON)
 def armadillomon_faces():
     armadillomon.turn(3072)
+    wait(300)
 
 # Resident challenges (content/tables/resident-challenges.json): once the game is beaten, the day Armadillomon is the challenger
 # and has not been beaten yet it waits here, stronger; any other day it is home.
