@@ -233,7 +233,7 @@ one synchronous sector read), `getSpeciesPartnersByLevel`.
   list keeps the behaviour above, kind 0 draws only the recruited species of the rival list, and any other rule draws
   from every species that meets it (an original once recruited, a DIGI.DAT species always, never the partner's own),
   within one level of the partner while seven such exist when the rule is not a level. `startTournament` only stores the
-  cup and loads the overlay; `getSpeciesPartnersByLevel` is gone from the main executable. Cups 23 to 40 (the level,
+  cup and loads the overlay; `getSpeciesPartnersByLevel` is gone from the main executable. Cups 23 to 40 (cup 23, the Rookie cup, is Grade E; 24 to 26 are removed and keep only their ids, with a blank banner; the level,
   attribute and Field cups, and the Dark, Holy and Aqua specialty cups) have their names in `TOURNAMENT_NAMES`, their grade letters in `dget.c`, their rivals' base
   stat in `STD_NEW_CUP_BASE_STATS` (`newCupStats` in `content/tables/tournament-rules.json`) and their banners in one
   file, `STDDAT/GRADE/NEWCUPS.BIN`: nine languages of eighteen 17-sector TIMs (`tools/cup_banners.py`), read with

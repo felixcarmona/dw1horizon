@@ -140,11 +140,14 @@ class CupLists(unittest.TestCase):
             self.assertTrue(self.holds(self.lists[CUPS.index('S' if self.level(t) == 6 else 'B')][1], t), name)
 
     def test_grade_rivals_keep_to_the_level_of_the_cup(self):
-        view = cup_lists(SCRIPT.with_suffix('.py').read_text(), (3,))
-        for cup, levels in (('C', {4}), ('A', {5})):
-            rivals = view[CUPS.index(cup)][0]
-            self.assertGreaterEqual(len(rivals), 7, cup)
-            self.assertEqual({self.level(t) for t in rivals}, levels, cup)
+        # Panon 2026-12-17: the rival list of a Grade cup is a rule (kind 6) of the stages of its enemies, not a list of ids:
+        # D and E Rookie and Champion / Rookie only (as the entrants), C Champion, B Champion and Ultimate, A Ultimate, S Mega
+        for copy in [SCRIPT] + COPIES:
+            view = cup_lists(copy.with_suffix('.py').read_text(), (3,))
+            for cup, mask in (('D', 24), ('C', 16), ('B', 48), ('A', 32), ('S', 64)):
+                self.assertEqual(view[CUPS.index(cup)][0], [RULE_MARK, 6, mask], (copy.parent.name, cup))
+            for cup in ('D', 'C', 'B', 'A', 'S'):     # no entry requirement either: the stage is the only criterion
+                self.assertEqual(cup_lists(copy.with_suffix('.py').read_text(), (0,))[CUPS.index(cup)][0], [0, 0, 0], cup)
 
     def test_every_raisable_rookie_up_enters_a_grade_cup(self):
         for t, s in self.species.items():
@@ -177,7 +180,7 @@ class CupLists(unittest.TestCase):
             self.assertEqual(sorted(self.entrants(cup)), [t for t in ids if 'partner' in self.species[t]], cup)
 
     def test_a_level_cup_takes_only_that_level(self):
-        for cup, level in (('Rookie', 3), ('Champion', 4), ('Ultimate', 5), ('Mega', 6)):
+        for cup, level in (('Rookie', 3),):   # cup 23, shown as Grade E; the Champion, Ultimate and Mega cups no longer exist
             entrants = self.entrants(cup)
             self.assertTrue(entrants and all(self.level(t) == level for t in entrants), cup)
 

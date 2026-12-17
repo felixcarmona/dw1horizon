@@ -1,4 +1,4 @@
-"""The banners of the twenty-one cups after the original's (cups 23..43): STDDAT/GRADE/NEWCUPS.BIN.
+"""The banners of the twenty-one cups after the original's (cups 23..43): STDDAT/GRADE/NEWCUPS.BIN. Cups 24..26 and 43 have no art: a blank banner keeps their slot.
 
     python3 -m tools.cup_banners build OUT.BIN      # the disc file
 
@@ -51,6 +51,17 @@ def tim(path):
     return data.ljust(SECTORS * SECTOR, b'\0')
 
 
+UNUSED = ('CHAMPION_CUP', 'ULTIMATE_CUP', 'MEGA_CUP', 'ABERRATION_CUP')   # no banner: the slot stays (cup ids are stable), blank
+
+
+def blank():
+    """The banner of a cup without one: every pixel the transparent colour 0."""
+    data = struct.pack('<II', 0x10, 9)
+    data += struct.pack('<IHHHH', 12 + 512, *CLUT_XY, 256, 1) + struct.pack('<256H', *([0] * 256))
+    data += struct.pack('<IHHHH', 12 + W * H, *IMAGE_XY, W // 2, H) + bytes(W * H)
+    return data.ljust(SECTORS * SECTOR, b'\0')
+
+
 def art(language, cup):
     path = os.path.join(ART, language, cup + '.png')
     if not os.path.exists(path) and language in STAND_IN:
@@ -61,7 +72,7 @@ def art(language, cup):
 def build(out):
     import cup_arenas
     banners = [(language, cup) for language in LANGUAGES for cup in CUPS]
-    data = b''.join(tim(art(language, cup))
+    data = b''.join(blank() if cup in UNUSED else tim(art(language, cup))
                     for language, cup in progress.items(banners, 'cup banner', name=lambda p: f'{p[0]} {p[1]}'))
     progress.say('the arenas')
     data += cup_arenas.slots()          # the cups' arenas follow the banners (STD_ARENA_FIRST_SECTOR)

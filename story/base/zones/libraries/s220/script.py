@@ -46,36 +46,6 @@ def step0():    # section 51: the prizes of the cups after the original's (23 to
                 take_picked(all=True)
                 give(Item.AutoPilot)
             jump_to_script(204, 51)
-        elif tournament.cup == 24:
-            give(bits=5000)
-            narrator.say(t51.u1)
-            give(Item.DVChipA)
-            if engine.item_did_not_fit:
-                slot0.say(t51.u13)
-                pick_item()
-                take_picked(all=True)
-                give(Item.DVChipA)
-            jump_to_script(204, 51)
-        elif tournament.cup == 25:
-            give(bits=7000)
-            narrator.say(t51.u2)
-            give(Item.DVChipD)
-            if engine.item_did_not_fit:
-                slot0.say(t51.u13)
-                pick_item()
-                take_picked(all=True)
-                give(Item.DVChipD)
-            jump_to_script(204, 51)
-        elif tournament.cup == 26:
-            give(bits=10000)
-            narrator.say(t51.u3)
-            give(Item.DVChipE)
-            if engine.item_did_not_fit:
-                slot0.say(t51.u13)
-                pick_item()
-                take_picked(all=True)
-                give(Item.DVChipE)
-            jump_to_script(204, 51)
         elif tournament.cup == 27 and roll == 0:
             give(bits=5000)
             narrator.say(t51.u4)

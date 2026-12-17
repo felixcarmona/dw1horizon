@@ -11,11 +11,14 @@ LATER = ROOT / 'mods/patches/Grade-cups-by-level-a-cup-rule-that-takes-a-mask-of
 CUP43 = ROOT / 'mods/patches/Aberration-Cup-cup-43-a-type-cup-by-a-cup-tag-bit-ru.patch'   # adds the row of cup 43
 
 
+GRADE2 = ROOT / 'mods/patches/Grade-cups-the-rivals-are-every-partner-species-of-t.patch'   # empties the rows of cups 24 to 26
+
+
 def effective_patch():
     """The card's source: the Arena cup list patch with the table rows the later patch changes."""
     text = PATCH.read_text()
     row = re.compile(r'\{\s*\d+,\s*\d+,\s*\d+\s*\}')
-    for patch in (LATER, CUP43):
+    for patch in (LATER, CUP43, GRADE2):
         later = patch.read_text().split('diff --git a/src/dget/dget.c', 1)[1].split('\ndiff --git', 1)[0].splitlines()
         gone = [l[1:].strip() for l in later if l.startswith('-') and not l.startswith('---') and row.search(l)]
         came = [l[1:].strip() for l in later if l.startswith('+') and not l.startswith('+++') and row.search(l)]
