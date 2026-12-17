@@ -6,6 +6,7 @@
   "specialties": ["nature", "fire", null],
   "fields": ["wind-guardians"],
   "types": ["aberration"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Poison Claw", "Danger Sting", "Green Trap", "Charm Perfume", "Poison Powder", "Mass Morph"],
   "drop": {"item": "Supercarrot", "percent": 10},
   "effects_like": 25,

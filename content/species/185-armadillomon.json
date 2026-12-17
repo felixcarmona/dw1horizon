@@ -8,6 +8,7 @@
   "specialties": ["earth", "battle", "nature"],
   "fields": ["nature-spirits", "deep-savers"],
   "types": ["animal"],
+  "grades": ["E", "D", "C"],
   "techniques": ["Tremar", "Sonic Jab", "Muscle Charge", "War Cry", null, "Mass Morph", null, "Drill Spin",
                  "Rock Throw", "Sand Blast", "Stone Skin"],
   "drop": {"item": "sm.recovery", "percent": 10},

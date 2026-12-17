@@ -6,6 +6,7 @@
   "specialties": ["ice", "air", "battle"],
   "fields": ["nature-spirits", "nightmare-soldiers", "wind-guardians", "metal-empire", "virus-busters"],
   "types": ["animal"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Buster Dive", "War Cry", "Giga Freeze", "Ice Statue", "Howling Blaster"],
   "drop": {"item": "HP Chip", "percent": 100},
   "effects_like": 22,

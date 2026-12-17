@@ -8,6 +8,7 @@
   "specialties": ["ice", "battle", "dark"],
   "fields": ["deep-savers", "nightmare-soldiers"],
   "types": ["human"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Giga Freeze", "Ice Needle", "Sonic Jab", "Megaton Punch", "Buster Dive", "War Cry",
                  "Aurora Freeze", "Tremar", "Dynamite Kick (44)", "Aqua Magic", "Subzero Ice Punch",
                  "Shadow Claw", "Dark Bolt", "Evil Whisper", "Nightmare", "Death Grip"],

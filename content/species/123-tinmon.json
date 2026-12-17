@@ -8,6 +8,7 @@
   "attribute": "vaccine",
   "specialties": ["ice", "nature", null],
   "types": ["aberration"],
+  "grades": ["B", "A"],
   "techniques": ["Poison Claw", "Charm Perfume", "Giga Freeze", "Ice Needle", "Water Blit", "Winter Blast",
                  "Aqua Magic", "Mail Strome", "Ice Statue", "Aurora Freeze", "Green Trap",
                  "Poison Powder"],

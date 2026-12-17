@@ -8,6 +8,7 @@
   "specialties": ["dark", "ice", "battle"],
   "fields": ["deep-savers", "dark-area"],
   "types": ["aberration"],
+  "grades": ["B", "A"],
   "techniques": ["Giga Freeze", "Aurora Freeze", "Ice Statue", "Water Blit", "Ice Needle", "Venom Mist",
                  "Evil Whisper", "Aqua Magic", "Megaton Punch", "Buster Dive", "Counter",
                  "Death Grip", "Tremar", "Death Claw", "Nightmare"],

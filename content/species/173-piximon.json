@@ -6,6 +6,7 @@
   "specialties": ["nature", "air", "light"],
   "fields": ["nature-spirits", "wind-guardians", "jungle-troopers"],
   "types": ["wing"],
+  "grades": ["B", "A"],
   "techniques": ["Danger Sting", "Bug", "Confused Storm", "Bit Bomb", "Heaven's Ring", "Judgment Ray"],
   "drop": {"item": "MP Chip", "percent": 100},
   "effects_like": 55,

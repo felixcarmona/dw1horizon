@@ -8,6 +8,7 @@
   "specialties": ["water", "ice", "battle"],
   "fields": ["deep-savers"],
   "types": ["aberration"],
+  "grades": ["E", "D", "C"],
   "techniques": ["Water Blit", "Tremar", "Aqua Magic", "Tear Drop", "Sonic Jab", "Counter", "War Cry",
                  "Scissor Claw", "Bubble Shot", "Aqua Jet", "Rain Dance"],
   "drop": {"item": "sm.recovery", "percent": 10},

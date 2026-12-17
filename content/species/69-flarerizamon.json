@@ -15,6 +15,7 @@
   "specialties": ["fire", null, null],
   "fields": ["nature-spirits", "nightmare-soldiers"],
   "types": ["dino"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Spit Fire", "Fire Tower", "Magma Bomb", "Heat Laser", "Red Inferno", "Meltdown",
                  "Prominence Beam", "Fireball"],
   "finisher": {"power": 155, "mpCost": 40, "element": "fire"},

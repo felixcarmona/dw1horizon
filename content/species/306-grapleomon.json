@@ -8,6 +8,7 @@
   "specialties": ["battle", "air", "weapon"],
   "fields": ["nature-spirits", "nightmare-soldiers"],
   "types": ["animal", "human"],
+  "grades": ["B", "A"],
   "techniques": ["Megaton Punch", "Buster Dive", "Counter", "Dynamite Kick (44)", "Tremar", "Cross Cutter",
                  "Muscle Charge", "War Cry", "Hurricane", "Thunder Justice", "Spinning Shot",
                  "Megalo Spark", "Confused Storm", "Death Claw", "War Stance", "Whirling Edge"],

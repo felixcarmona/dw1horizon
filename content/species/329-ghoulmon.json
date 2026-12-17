@@ -8,6 +8,7 @@
   "specialties": ["dark", "mech", "battle"],
   "fields": ["nightmare-soldiers", "dark-area"],
   "types": ["aberration"],
+  "grades": ["A", "S"],
   "techniques": ["All Range Beam", "DG Dimension", "Delete Program", "Pulse Laser", "Reverse Prog", "Power Crane",
                  "Megaton Punch", "Buster Dive", "Counter", "Dynamite Kick (44)", "Death Grip",
                  "Spinning Shot", "Venom Mist", "Black Gate", "Dark Shot", "Abyss Requiem"],

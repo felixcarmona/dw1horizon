@@ -8,6 +8,7 @@
   "specialties": ["battle", "nature", "earth"],
   "fields": ["nightmare-soldiers", "metal-empire", "unknown"],
   "types": ["animal", "human"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Megaton Punch", "Tremar", "Counter", "Muscle Charge", "War Cry", "Sonic Jab", "Mass Morph", null,
                  null, null, "Pummel Whack", "Rock Throw", "Sand Blast", "Stone Skin",
                  "Boulder Crash", "Fissure"],

@@ -8,6 +8,7 @@
   "specialties": ["air", "battle", null],
   "fields": ["nature-spirits", "wind-guardians"],
   "types": ["wing"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Wind Cutter", "Hurricane", "Confused Storm", "Static Elect", "Electric Cloud", "Megalo Spark",
                  "Muscle Charge", "War Cry", "Sonic Jab", "Tremar", "Spnning Needle"],
   "drop": {"item": "sm.recovery", "percent": 10},

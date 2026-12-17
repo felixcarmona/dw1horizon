@@ -8,6 +8,7 @@
   "specialties": ["nature", "ice", null],
   "fields": ["wind-guardians", "jungle-troopers"],
   "types": ["aberration"],
+  "grades": ["E", "D", "C"],
   "techniques": ["Poison Powder", "Charm Perfume", "Mass Morph", "Insect Plague", "Tear Drop", "Aqua Magic",
                  "Winter Blast", "Poison Ivy"],
   "drop": {"item": "sm.recovery", "percent": 10},

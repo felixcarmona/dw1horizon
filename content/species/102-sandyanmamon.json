@@ -6,6 +6,7 @@
   "specialties": ["air", "fire", "earth"],
   "fields": ["nature-spirits"],
   "types": ["wing"],
+  "grades": ["E", "D", "C"],
   "techniques": ["Spit Fire", "Spinning Shot", "Hurricane", "Rock Throw", "Sand Blast", "Stone Skin"],
   "drop": {"item": "Protection", "percent": 5},
   "model": {

@@ -7,6 +7,7 @@
   "specialties": ["mech", null, "nature"],
   "fields": ["dark-area", "unknown"],
   "types": ["aberration"],
+  "grades": ["B", "A"],
   "techniques": ["Green Trap", "Bug", "Charm Perfume", "Power Crane", "Delete Program", "Pulse Laser",
                  "Reverse Prog", "Metal Sprinter", "All Range Beam", "DG Dimension",
                  "Full Potential", "Abduction Beam"],

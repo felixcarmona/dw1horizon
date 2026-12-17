@@ -8,6 +8,7 @@
   "specialties": ["nature", "battle", "dark"],
   "fields": ["nightmare-soldiers"],
   "types": ["human"],
+  "grades": ["A", "S"],
   "techniques": ["Charm Perfume", "Poison Powder", "Bug", "Green Trap", "Danger Sting", "Poison Claw", "Venom Mist",
                  "Mass Morph", "Megaton Punch", "Buster Dive", "Counter", "Dynamite Kick (44)",
                  "Tremar", "Sonic Jab", "Bit Bomb", "Death Grip"],

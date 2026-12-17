@@ -8,6 +8,7 @@
   "specialties": ["weapon", "battle", "fire"],
   "fields": ["nature-spirits", "dragons-roar"],
   "types": ["human"],
+  "grades": ["E", "D", "C"],
   "techniques": ["Sonic Jab", "Dynamite Kick (44)", "Muscle Charge", "War Cry", "Spit Fire", "Heat Laser",
                  "Fire Tower", "Blue Blaster", "Quick Slash", "Blade Throw", "Armor Break"],
   "drop": {"item": "sm.recovery", "percent": 10},

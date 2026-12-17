@@ -6,6 +6,7 @@
   "specialties": ["ice", null, "battle"],
   "fields": ["nature-spirits", "deep-savers", "nightmare-soldiers"],
   "types": ["aberration"],
+  "grades": ["D", "C", "B"],
   "techniques": [],
   "drop": {"item": "sm.recovery", "percent": 0},
   "effects_like": 23,

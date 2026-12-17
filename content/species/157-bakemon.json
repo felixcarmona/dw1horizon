@@ -6,6 +6,7 @@
   "specialties": ["air", null, "ice"],
   "fields": ["nightmare-soldiers"],
   "types": ["aberration"],
+  "grades": ["D", "C", "B"],
   "techniques": [],
   "drop": {"item": "sm.recovery", "percent": 0},
   "effects_like": 37,

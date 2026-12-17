@@ -8,6 +8,7 @@
   "specialties": ["air", "mech", null],
   "fields": ["metal-empire"],
   "types": ["aberration"],
+  "grades": ["E", "D", "C"],
   "techniques": ["Static Elect", "Electric Cloud", "Wind Cutter", "Confused Storm", "Power Crane", "Full Potential",
                  "Metal Sprinter", "Electric Shock"],
   "drop": {"item": "sm.recovery", "percent": 10},

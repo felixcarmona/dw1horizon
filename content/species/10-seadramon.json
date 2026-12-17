@@ -11,6 +11,7 @@
   "specialties": ["water", "ice", "nature"],
   "fields": ["deep-savers"],
   "types": ["dino"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Spit Fire", "Magma Bomb", "Danger Sting", "Charm Perfume", "Poison Powder", "Tear Drop",
                  "Giga Freeze", "Ice Needle", "Water Blit", "Winter Blast", "Aqua Magic",
                  "Ice Blast", "Bubble Shot", "Aqua Jet", "Rain Dance", "Whirlpool"],

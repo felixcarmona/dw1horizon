@@ -16,6 +16,7 @@
   "specialties": ["nature", "battle", "fire"],
   "fields": ["nature-spirits", "jungle-troopers"],
   "types": ["wing"],
+  "grades": ["A", "S"],
   "techniques": ["Prominence Beam", "Red Inferno", "Megaton Punch", "Counter", "Buster Dive", "Muscle Charge",
                  "Poison Claw", "Danger Sting", "Green Trap", "Insect Plague", "Bug",
                  "Charm Perfume", "Poison Powder", "Mass Morph", "Electro Shocker"],

@@ -6,6 +6,7 @@
   "specialties": ["filth", null, null],
   "fields": ["metal-empire", "unknown"],
   "types": ["aberration"],
+  "grades": ["D", "C", "B"],
   "techniques": [],
   "drop": {"item": "sm.recovery", "percent": 0},
   "effects_like": 39,

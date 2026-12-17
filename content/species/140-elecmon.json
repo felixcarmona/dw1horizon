@@ -6,6 +6,7 @@
   "specialties": ["air", null, "battle"],
   "fields": ["nature-spirits", "deep-savers", "metal-empire"],
   "types": ["animal"],
+  "grades": ["E", "D", "C"],
   "techniques": ["Static Elect", "Megalo Spark", "Electric Cloud"],
   "drop": {"item": "sm.recovery", "percent": 0},
   "effects_like": 18,

@@ -15,6 +15,7 @@
   "specialties": ["battle", "ice", "air"],
   "fields": ["nature-spirits", "nightmare-soldiers", "virus-busters"],
   "types": ["animal"],
+  "grades": ["B", "A"],
   "techniques": ["Sonic Jab", "Dynamite Kick (44)", "Megaton Punch", "Counter", "Buster Dive", "Tremar", "War Cry",
                  "Muscle Charge", "Static Elect", "Megalo Spark", "Fist of the Beast King",
                  "Ice Needle", "Winter Blast", "Ice Statue"],

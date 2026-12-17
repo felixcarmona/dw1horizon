@@ -8,6 +8,7 @@
   "specialties": ["mech", "battle", "fire"],
   "fields": ["metal-empire"],
   "types": ["aberration"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Prominence Beam", "Megaton Punch", "Power Crane", "All Range Beam", "Full Potential",
                  "Metal Sprinter", "Reverse Prog", "Muscle Charge", "War Cry", "Spit Fire",
                  "Genoside Attack"],

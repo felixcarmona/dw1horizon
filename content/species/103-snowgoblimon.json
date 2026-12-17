@@ -6,6 +6,7 @@
   "specialties": ["ice", "battle", "weapon"],
   "fields": ["nature-spirits"],
   "types": ["human"],
+  "grades": ["E", "D", "C"],
   "techniques": ["Sonic Jab", "Megaton Punch", "War Cry", "Giga Freeze", "Winter Blast", "Quick Slash",
                  "Blade Throw", "Armor Break"],
   "drop": {"item": "Meat", "percent": 10},

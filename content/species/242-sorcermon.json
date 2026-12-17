@@ -8,6 +8,7 @@
   "specialties": ["ice", "air", null],
   "fields": ["nightmare-soldiers", "wind-guardians"],
   "types": ["human"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Giga Freeze", "Ice Statue", "Aqua Magic", "Tear Drop", "Winter Blast", "Ice Needle",
                  "Electric Cloud", "Static Elect", "Wind Cutter", "Confused Storm", "Ice Blast"],
   "drop": {"item": "Medium MP", "percent": 30},

@@ -6,6 +6,7 @@
   "specialties": ["air", "battle", null],
   "fields": ["nature-spirits"],
   "types": ["animal"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Dynamite Kick (48)", "Counter", "War Cry", "Static Elect", "Megalo Spark", "Electric Cloud"],
   "drop": {"item": "med.recovery", "percent": 10},
   "effects_like": 33,

@@ -8,6 +8,7 @@
   "specialties": ["fire", null, "battle"],
   "fields": ["metal-empire"],
   "types": ["aberration"],
+  "grades": ["E", "D", "C"],
   "techniques": ["Spit Fire", "Fire Tower", "Magma Bomb", "Heat Laser", "Red Inferno", "Sonic Jab", "Muscle Charge",
                  "Pepper Breath"],
   "drop": {"item": "Port. potty", "percent": 10},

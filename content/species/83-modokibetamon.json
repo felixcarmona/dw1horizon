@@ -6,6 +6,7 @@
   "specialties": ["water", "ice", "air"],
   "fields": ["nature-spirits", "deep-savers"],
   "types": ["dino"],
+  "grades": ["E", "D", "C"],
   "techniques": ["Static Elect", "Electric Cloud", "Water Blit", "Aqua Magic", "Electric Shock", "Bubble Shot",
                  "Aqua Jet", "Rain Dance", "Whirlpool", "Hydro Cannon", "Sea Crush"],
   "drop": {"item": "sm.recovery", "percent": 40},

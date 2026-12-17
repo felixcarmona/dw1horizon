@@ -8,6 +8,7 @@
   "specialties": ["battle", "fire", "earth"],
   "fields": ["nature-spirits", "unknown"],
   "types": ["dino"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Megaton Punch", "Tremar", "Muscle Charge", "War Cry", "Sonic Jab", "Dynamite Kick (44)",
                  "Spit Fire", "Heat Laser", "Fire Tower", "Red Inferno", "Drill Spin", "Rock Throw",
                  "Sand Blast", "Stone Skin", "Boulder Crash", "Fissure"],

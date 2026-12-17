@@ -8,6 +8,7 @@
   "specialties": ["light", "battle", "air"],
   "fields": ["deep-savers", "virus-busters"],
   "types": ["wing", "human"],
+  "grades": ["A", "S"],
   "techniques": ["Megaton Punch", "Buster Dive", "Counter", "Dynamite Kick (44)", "Heaven's Ring", "Sonic Jab",
                  "Muscle Charge", "War Cry", "Thunder Justice", "Spinning Shot", "Megalo Spark",
                  "Hurricane", "Flash Burst", "Judgment Ray", "Death Claw", "Grand Cross"],

@@ -8,6 +8,7 @@
   "specialties": ["earth", "battle", "nature"],
   "fields": ["nature-spirits", "nightmare-soldiers", "jungle-troopers"],
   "types": ["aberration"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Tremar", "Megaton Punch", "Muscle Charge", "War Cry", "Sonic Jab", "Dynamite Kick (44)",
                  "Green Trap", "Mass Morph", "Insect Plague", "Poison Claw", "Drill Spin",
                  "Rock Throw", "Sand Blast", "Stone Skin", "Boulder Crash", "Fissure"],

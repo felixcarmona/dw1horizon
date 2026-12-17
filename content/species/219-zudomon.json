@@ -8,6 +8,7 @@
   "specialties": ["ice", "battle", "air"],
   "fields": ["deep-savers"],
   "types": ["animal"],
+  "grades": ["B", "A"],
   "techniques": ["Megaton Punch", "Tremar", "Buster Dive", "Counter", "Dynamite Kick (44)", "Sea Crush",
                  "Muscle Charge", "War Cry", "Giga Freeze", "Aurora Freeze", "Ice Statue",
                  "Water Blit", "Hydro Cannon", "Mail Strome", "Whirlpool", "Tidal Wave"],

@@ -14,6 +14,7 @@
   "specialties": ["earth", "fire", "battle"],
   "fields": ["nature-spirits", "metal-empire"],
   "types": ["aberration"],
+  "grades": ["B", "A"],
   "techniques": ["Magma Bomb", "Meltdown", "Megaton Punch", "Tremar", "Buster Dive", "Spit Fire", "Heat Laser",
                  "Red Inferno", "Prominence Beam", "Fireball", "Sand Blast", "Stone Skin",
                  "Boulder Crash", "Fissure", "Stalagmite", "Landslide"],

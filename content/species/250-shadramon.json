@@ -8,6 +8,7 @@
   "specialties": ["fire", "battle", null],
   "fields": ["nature-spirits", "nightmare-soldiers"],
   "types": ["dino"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Spit Fire", "Fire Tower", "Heat Laser", "Red Inferno", "Magma Bomb", "Meltdown",
                  "Dynamite Kick (44)", "Muscle Charge", "War Cry", "Sonic Jab", "Fireball"],
   "drop": {"item": "Off. Disk", "percent": 20},

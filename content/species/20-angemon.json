@@ -11,6 +11,7 @@
   "specialties": ["light", "air", "battle"],
   "fields": ["wind-guardians", "virus-busters"],
   "types": ["wing", "human"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Dynamite Kick (44)", "Counter", "War Cry", "Static Elect", "Megalo Spark", "Electric Cloud",
                  "Wind Cutter", "Spinning Shot", "Confused Storm", "Hurricane", "Hand of Fate",
                  "Holy Spark", "Shining Arrow", "Sacred Shield", "Blessing", "Flash Burst"],

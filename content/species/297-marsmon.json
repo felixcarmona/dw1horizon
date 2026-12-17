@@ -8,6 +8,7 @@
   "specialties": ["battle", "fire", "light"],
   "fields": ["nature-spirits", "virus-busters"],
   "types": ["aberration"],
+  "grades": ["A", "S"],
   "techniques": ["Megaton Punch", "Sonic Jab", "Buster Dive", "Counter", "Dynamite Kick (44)", "Sacred Shield",
                  "Muscle Charge", "War Cry", "Inifinity Burn", "Prominence Beam", "Meltdown",
                  "Magma Bomb", "Red Inferno", "Fire Tower", "Mega Flame", "Flash Burst"],

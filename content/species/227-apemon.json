@@ -8,6 +8,7 @@
   "specialties": ["battle", "fire", "weapon"],
   "fields": ["nature-spirits", "nightmare-soldiers", "virus-busters"],
   "types": ["animal"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Megaton Punch", "Dynamite Kick (44)", "Muscle Charge", "War Cry", "Sonic Jab", "Tremar",
                  "Spit Fire", "Heat Laser", "Fire Tower", "Red Inferno", "Pummel Whack",
                  "Quick Slash", "Blade Throw", "Armor Break", "War Stance", "Cross Cutter"],

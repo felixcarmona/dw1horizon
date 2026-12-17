@@ -14,6 +14,7 @@
   "specialties": ["battle", null, null],
   "fields": ["virus-busters", "unknown"],
   "types": ["human"],
+  "grades": ["A", "S"],
   "techniques": ["Tremar", "War Cry", "Sonic Jab", "Dynamite Kick (44)", "Megaton Punch", "Buster Dive",
                  "Pummel Whack"],
   "finisher": {"power": 250, "mpCost": 40, "element": "battle"},

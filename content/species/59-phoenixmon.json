@@ -17,6 +17,7 @@
   "specialties": ["air", "fire", "light"],
   "fields": ["wind-guardians", "virus-busters"],
   "types": ["wing"],
+  "grades": ["A", "S"],
   "techniques": ["Magma Bomb", "Prominence Beam", "Red Inferno", "Inifinity Burn", "Meltdown", "Static Elect",
                  "Megalo Spark", "Electric Cloud", "Wind Cutter", "Spinning Shot",
                  "Thunder Justice", "Confused Storm", "Hurricane", "Crimson Flare", "Sacred Shield",

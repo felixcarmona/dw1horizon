@@ -8,6 +8,7 @@
   "specialties": ["earth", "battle", "nature"],
   "fields": ["nature-spirits", "deep-savers", "metal-empire"],
   "types": ["dino"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Megaton Punch", "Tremar", "Muscle Charge", "War Cry", "Sonic Jab", "Dynamite Kick (44)", null,
                  "Mass Morph", null, null, "Drill Spin", "Rock Throw", "Sand Blast", "Stone Skin",
                  "Boulder Crash", "Fissure"],

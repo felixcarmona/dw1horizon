@@ -8,6 +8,7 @@
   "specialties": ["ice", "mech", "battle"],
   "fields": ["nature-spirits", "wind-guardians", "metal-empire", "virus-busters"],
   "types": ["animal"],
+  "grades": ["A", "S"],
   "techniques": ["Ice Statue", "Aurora Freeze", "Giga Freeze", "Water Blit", "Ice Needle", "Winter Blast",
                  "All Range Beam", "DG Dimension", "Delete Program", "Pulse Laser", "Megaton Punch",
                  "Counter", "Dynamite Kick (44)", "Sonic Jab", "Genoside Attack"],

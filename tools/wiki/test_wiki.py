@@ -74,12 +74,16 @@ class WikiTests(unittest.TestCase):
             html=pages.tags(agumon)
             for key in agumon['fields']:self.assertIn(pages.t('data.field.'+key),html)
             self.assertIn(pages.t('data.type.dino'),html)
+            self.assertEqual(agumon['grades'],['E','D','C'])
+            for g in 'EDC':self.assertIn(pages.t('data.grade.'+g),html)
+            self.assertNotIn(pages.t('data.grade.S'),html)
+            self.assertIn(pages.t('data.grades')+'</dt>',html)
             self.assertIn(pages.t('data.fields'),html)
             self.assertNotIn('data.field',html)
             only_types=pages.tags(dict(agumon,fields=[]))
             self.assertNotIn(pages.t('data.fields')+'</dt>',only_types)
             self.assertIn(pages.t('data.types')+'</dt>',only_types)
-            self.assertEqual(pages.tags(dict(agumon,fields=[],types=[])),'')
+            self.assertEqual(pages.tags(dict(agumon,fields=[],types=[],grades=[])),'')
 
     def test_later_single_block_article_uses_the_new_fact(self):
         spec=importlib.util.spec_from_file_location('wiki_articles',Path(__file__).with_name('build.py'))

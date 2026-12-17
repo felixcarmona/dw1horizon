@@ -7,6 +7,7 @@
   "specialties": ["battle", "light", "air"],
   "fields": ["nature-spirits", "wind-guardians", "virus-busters", "jungle-troopers"],
   "types": ["wing"],
+  "grades": ["E", "D", "C"],
   "techniques": ["Sonic Jab", "Dynamite Kick (44)", "Buster Dive", "War Cry", "Wind Cutter", "Spinning Shot",
                  "Confused Storm", "Boom Bubble", "Holy Spark", "Shining Arrow", "Sacred Shield"],
   "drop": {"item": "sm.recovery", "percent": 10},

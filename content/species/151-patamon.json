@@ -6,6 +6,7 @@
   "specialties": ["battle", "light", "air"],
   "fields": ["nature-spirits", "wind-guardians", "virus-busters", "jungle-troopers"],
   "types": ["wing"],
+  "grades": ["E", "D", "C"],
   "techniques": ["Dynamite Kick (44)", "Buster Dive", "Wind Cutter", "Spinning Shot", "Boom Bubble", "Holy Spark",
                  "Shining Arrow", "Sacred Shield"],
   "drop": {"item": "MP Floppy", "percent": 20},

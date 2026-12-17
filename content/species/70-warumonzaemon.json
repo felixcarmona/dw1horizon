@@ -7,6 +7,7 @@
   "specialties": ["battle", "air", "dark"],
   "fields": ["metal-empire", "dark-area"],
   "types": ["animal"],
+  "grades": ["B", "A"],
   "techniques": ["Megaton Punch", "Buster Dive", "Muscle Charge", "Thunder Justice", "Death Grip",
                  "Dynamite Kick (44)", "Counter", "Tremar", "War Cry", "Static Elect",
                  "Megalo Spark", "Electric Cloud", "Confused Storm", "Lovely Attack", "Nightmare",

@@ -8,6 +8,7 @@
   "specialties": ["weapon", "battle", "mech"],
   "fields": ["wind-guardians", "metal-empire", "virus-busters", "dragons-roar"],
   "types": ["human"],
+  "grades": ["A", "S"],
   "techniques": ["Megaton Punch", "Buster Dive", "Counter", "Dynamite Kick (44)", "Tremar", "Sonic Jab",
                  "DG Dimension", "All Range Beam", "Delete Program", "Pulse Laser", "Spinning Shot",
                  "Cross Cutter", "Whirling Edge", "Giant Cleave", "Spiral Sword", "Final Edge"],

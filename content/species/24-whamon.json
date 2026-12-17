@@ -35,6 +35,7 @@
   "specialties": ["water", "ice", "nature"],
   "fields": ["deep-savers"],
   "types": ["animal"],
+  "grades": ["B", "A"],
   "techniques": ["Charm Perfume", "Poison Powder", "Tear Drop", "Giga Freeze", "Ice Needle", "Water Blit",
                  "Ice Statue", "Winter Blast", "Aurora Freeze", "Aqua Magic", "Blasting Spout",
                  "Rain Dance", "Whirlpool", "Hydro Cannon", "Sea Crush", "Tidal Wave"],

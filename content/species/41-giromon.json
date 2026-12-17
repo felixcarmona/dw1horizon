@@ -7,6 +7,7 @@
   "specialties": ["mech", "air", "battle"],
   "fields": ["metal-empire"],
   "types": ["aberration"],
+  "grades": ["B", "A"],
   "techniques": ["Megaton Punch", "Buster Dive", "Megalo Spark", "Electric Cloud", "Thunder Justice", "Power Crane",
                  "Delete Program", "Pulse Laser", "Reverse Prog", "Metal Sprinter",
                  "All Range Beam", "DG Dimension", "Full Potential", "Deadly Bomb"],

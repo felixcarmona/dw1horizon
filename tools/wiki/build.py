@@ -145,7 +145,7 @@ class Pages:
 
     def tags(self, species):
         rows=''
-        for key,label in (('fields','data.fields'),('types','data.types')):
+        for key,label in (('fields','data.fields'),('types','data.types'),('grades','data.grades')):
             names=species.get(key) or []
             if names:
                 rows+=f'<dt>{self.t(label)}</dt><dd>{" / ".join(self.t("data."+key[:-1]+"."+x) for x in names)}</dd>'

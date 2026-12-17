@@ -6,6 +6,7 @@
   "specialties": ["battle", "earth", "fire"],
   "fields": ["nature-spirits", "nightmare-soldiers", "metal-empire", "dragons-roar", "unknown"],
   "types": ["dino"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Megaton Punch", "Buster Dive", "Tremar", "War Cry", "Rock Throw", "Sand Blast", "Stone Skin",
                  "Boulder Crash", "Fissure"],
   "drop": {"item": "HP Chip", "percent": 100},

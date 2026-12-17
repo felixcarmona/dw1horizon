@@ -7,6 +7,7 @@
   "specialties": ["battle", "light", "air"],
   "fields": ["nature-spirits", "virus-busters"],
   "types": ["animal", "human"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Sonic Jab", "Dynamite Kick (44)", "Megaton Punch", "Counter", "Buster Dive", "Tremar", "War Cry",
                  "Muscle Charge", "Static Elect", "Megalo Spark", "Fist of the Beast King",
                  "Holy Spark", "Shining Arrow", "Sacred Shield", "Blessing", "Flash Burst"],

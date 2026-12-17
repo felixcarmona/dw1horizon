@@ -14,6 +14,7 @@
   "specialties": ["ice", null, "battle"],
   "fields": ["nature-spirits", "deep-savers", "nightmare-soldiers"],
   "types": ["aberration"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Megaton Punch", "Giga Freeze", "Ice Needle", "Tremar", "Buster Dive", "Ice Statue",
                  "Winter Blast", "Muscle Charge", "Subzero Ice Punch"],
   "finisher": {"power": 157, "mpCost": 40, "element": "ice"},

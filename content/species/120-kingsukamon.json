@@ -13,6 +13,7 @@
   "attribute": "virus",
   "specialties": ["filth", "ice", "nature"],
   "types": ["aberration"],
+  "grades": ["B", "A"],
   "techniques": ["Horizontal Kick (55)", "Odor Spray", "Poop Spd Toss", "Big Poop Toss", "Poop Rnd Toss",
                  "Rnd Spd Toss", "Big Rnd Toss", "Ult Poop Hell", "Party time (65)", "Water Blit",
                  "Poison Powder"],

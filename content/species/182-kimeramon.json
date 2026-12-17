@@ -8,6 +8,7 @@
   "specialties": ["fire", "battle", "dark"],
   "fields": ["nightmare-soldiers", "unknown"],
   "types": ["aberration"],
+  "grades": ["B", "A"],
   "techniques": ["Heat Laser", "Prominence Beam", "Inifinity Burn", "Meltdown", "Magma Bomb", "Red Inferno",
                  "Fire Tower", "Spit Fire", "Megaton Punch", "Buster Dive", "Counter", "Death Grip",
                  "Tremar", "Mega Flame", "Nightmare", "Venom Mist"],

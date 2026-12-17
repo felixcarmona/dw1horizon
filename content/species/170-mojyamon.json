@@ -6,6 +6,7 @@
   "specialties": ["ice", "battle", "nature"],
   "fields": ["nature-spirits", "nightmare-soldiers"],
   "types": ["animal"],
+  "grades": ["D", "C", "B"],
   "techniques": [],
   "drop": {"item": "sm.recovery", "percent": 0},
   "effects_like": 52,

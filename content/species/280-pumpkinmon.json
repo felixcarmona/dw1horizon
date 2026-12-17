@@ -8,6 +8,7 @@
   "specialties": ["battle", "fire", "dark"],
   "fields": ["nightmare-soldiers", "unknown"],
   "types": ["aberration"],
+  "grades": ["B", "A"],
   "techniques": ["Megaton Punch", "War Cry", "Buster Dive", "Counter", "Dynamite Kick (44)", "Tremar", "Sonic Jab",
                  "Muscle Charge", "Fire Tower", "Inifinity Burn", "Prominence Beam", "Meltdown",
                  "Magma Bomb", "Fireball"],

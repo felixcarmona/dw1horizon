@@ -8,6 +8,7 @@
   "specialties": ["battle", "air", null],
   "fields": ["nightmare-soldiers"],
   "types": ["animal"],
+  "grades": ["B", "A"],
   "techniques": ["Megaton Punch", "Counter", "Buster Dive", "Dynamite Kick (44)", "Tremar", "Sonic Jab",
                  "Muscle Charge", "War Cry", "Wind Cutter", "Thunder Justice", "Spinning Shot",
                  "Megalo Spark", "Hurricane", "Death Claw"],

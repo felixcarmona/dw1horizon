@@ -6,6 +6,7 @@
   "specialties": ["nature", null, "ice"],
   "fields": ["nature-spirits", "wind-guardians", "jungle-troopers"],
   "types": ["aberration"],
+  "grades": ["E", "D", "C"],
   "techniques": ["Poison Claw", "Poison Powder", "Water Blit", "Poison Ivy"],
   "drop": {"item": "Brain Chip", "percent": 100},
   "effects_like": 46,

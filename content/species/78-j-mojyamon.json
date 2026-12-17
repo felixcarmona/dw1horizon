@@ -6,6 +6,7 @@
   "specialties": ["battle", "nature", "earth"],
   "fields": ["nature-spirits"],
   "types": ["animal"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Dynamite Kick (44)", "Megaton Punch", "Water Blit", "Green Trap", "Mass Morph", "Rock Throw",
                  "Sand Blast", "Stone Skin", "Boulder Crash", "Fissure"],
   "drop": {"item": "Giant Meat", "percent": 10},

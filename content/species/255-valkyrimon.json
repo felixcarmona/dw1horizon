@@ -8,6 +8,7 @@
   "specialties": ["air", "battle", "ice"],
   "fields": ["nature-spirits", "wind-guardians", "virus-busters"],
   "types": ["wing", "human"],
+  "grades": ["A", "S"],
   "techniques": ["Hurricane", "Thunder Justice", "Spinning Shot", "Megalo Spark", "Confused Storm", "Wind Cutter",
                  "Megaton Punch", "Buster Dive", "Counter", "Dynamite Kick (44)", "Giga Freeze",
                  "Water Blit", "Ice Needle", "Winter Blast", "Mail Strome"],

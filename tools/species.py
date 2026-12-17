@@ -150,6 +150,9 @@ ELEMENTS = ['fire', 'battle', 'air', 'nature', 'ice', 'mech', 'filth', 'dark', '
 # the canon Fields of a species ("fields"); a cup can ask for one (the bit of its index in the cup tags)
 FIELDS = ['nature-spirits', 'deep-savers', 'nightmare-soldiers', 'wind-guardians', 'metal-empire', 'virus-busters',
           'dragons-roar', 'jungle-troopers', 'dark-area', 'unknown']
+GRADES = ['E', 'D', 'C', 'B', 'A', 'S']                          # the Grade cups a species can enter ("grades"), by its level window (see GRADE_LEVELS)
+GRADE_LEVELS = {'E': ('rookie',), 'D': ('rookie', 'champion'), 'C': ('rookie', 'champion'), 'B': ('champion', 'ultimate'),
+                'A': ('ultimate', 'mega'), 'S': ('mega',)}       # the level masks of the Grade cups' rule kind 6 (E: the Rookie level rule)
 TYPES = ['dino', 'wing', 'animal', 'human', 'aberration']        # the kind(s) of a species ("types"); the Type cups keep their own id lists
 SLEEP_CYCLES = ['16:00-01:00', '19:00-04:00', '22:00-07:00', '02:00-11:00', '07:00-16:00', '10:00-19:00',
                 'fresh', 'in-training']                             # SLEEP_PATTERN rows (partner_impl.c)
@@ -604,7 +607,7 @@ def stats_json(v):
 
 
 # ------------------------------------------------------------------ the file format: dict <-> JSON
-KEY_ORDER = ['id', 'name', '_source', 'level', 'vanilla', 'vanilla_as', 'off', 'attribute', 'specialties', 'fields', 'types', 'techniques', 'finisher', 'drop', 'effects_like', 'own_effect', 'model',
+KEY_ORDER = ['id', 'name', '_source', 'level', 'vanilla', 'vanilla_as', 'off', 'attribute', 'specialties', 'fields', 'types', 'grades', 'techniques', 'finisher', 'drop', 'effects_like', 'own_effect', 'model',
              'texture', 'voice', 'battle_music', 'reincarnation_stats', 'new_game_technique', 'boosted_technique', 'trait', 'status_screen_position',
              'partner_voice', 'item_distance', 'training', 'condition_bubble', 'effect_origins', 'effect_origin_fallback', 'effect_origin_fallback_always', 'wild', 'sizing', 'size', 'needs_ram_mb',
              'off_chart', 'partner', 'care', 'evolution']
@@ -880,6 +883,9 @@ def validate(s):
     bad = [x for x in s.get('types', []) if x not in TYPES]
     if bad or len(set(s.get('types', []))) != len(s.get('types', [])):
         raise SystemExit(f'{p}: types: {", ".join(bad) or "a repeated Type"} (Types: {", ".join(TYPES)})')
+    bad = [x for x in s.get('grades', []) if x not in GRADES]
+    if bad or len(set(s.get('grades', []))) != len(s.get('grades', [])):
+        raise SystemExit(f'{p}: grades: {", ".join(bad) or "a repeated Grade"} (Grades: {", ".join(GRADES)})')
     t = s['id']
     if not 0 <= t < NUM_DIGIMON: raise SystemExit(f'{p}: id {t} must be 0..{NUM_DIGIMON - 1} (the executable\'s capacity)')
     m = s['model']

@@ -8,6 +8,7 @@
   "specialties": ["nature", "air", null],
   "fields": ["nature-spirits", "metal-empire", "jungle-troopers"],
   "types": ["wing"],
+  "grades": ["E", "D", "C"],
   "techniques": ["Poison Claw", "Insect Plague", "Bug", "Static Elect", "Mass Morph", "Electric Cloud",
                  "Danger Sting", "Poison Ivy", "Megalo Spark"],
   "drop": {"item": "Auto Pilot", "percent": 40},

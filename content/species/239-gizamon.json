@@ -8,6 +8,7 @@
   "specialties": ["water", "ice", "battle"],
   "fields": ["deep-savers", "unknown"],
   "types": ["aberration"],
+  "grades": ["E", "D", "C"],
   "techniques": ["Water Blit", "Ice Needle", "Dynamite Kick (44)", "Tear Drop", "Sonic Jab", "Muscle Charge",
                  "War Cry", "Super Slap", "Bubble Shot", "Aqua Jet", "Rain Dance"],
   "drop": {"item": "MP Floppy", "percent": 30},

@@ -8,6 +8,7 @@
   "specialties": ["fire", "mech", "nature"],
   "fields": ["deep-savers", "nightmare-soldiers", "metal-empire", "dark-area"],
   "types": ["dino"],
+  "grades": ["A", "S"],
   "techniques": ["Inifinity Burn", "Prominence Beam", "Meltdown", "All Range Beam", "Red Inferno", "DG Dimension",
                  "Poison Claw", "Poison Powder", "Bug", "Full Potential", "Delete Program",
                  "Pulse Laser", "Reverse Prog", "Insect Plague", "Crimson Flare", "Mass Morph"],

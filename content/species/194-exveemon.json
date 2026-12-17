@@ -8,6 +8,7 @@
   "specialties": ["battle", "fire", null],
   "fields": ["nature-spirits", "wind-guardians", "metal-empire", "dragons-roar"],
   "types": ["dino"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Dynamite Kick (44)", "Muscle Charge", "War Cry", "Sonic Jab", "Tremar", "Counter", "Fire Tower",
                  "Spit Fire", "Heat Laser", "Red Inferno", "Mega Flame"],
   "drop": {"item": "Giant Meat", "percent": 30},

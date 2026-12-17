@@ -8,6 +8,7 @@
   "specialties": ["dark", "fire", "battle"],
   "fields": ["nightmare-soldiers", "metal-empire"],
   "types": ["aberration"],
+  "grades": ["A", "S"],
   "techniques": ["Inifinity Burn", "Meltdown", "Prominence Beam", "Magma Bomb", "Red Inferno", "Fire Tower",
                  "Venom Mist", "Black Gate", "Megaton Punch", "Buster Dive", "Counter",
                  "Dynamite Kick (44)", "Tremar", "Death Grip", "Nightmare Syndromer",

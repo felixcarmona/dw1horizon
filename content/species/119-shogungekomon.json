@@ -8,6 +8,7 @@
   "specialties": ["ice", "water", null],
   "fields": ["nature-spirits"],
   "types": ["animal"],
+  "grades": ["B", "A"],
   "techniques": ["Tear Drop", "Giga Freeze", "Water Blit", "Winter Blast", "Ice Needle", "Ice Statue",
                  "Aurora Freeze", "Aqua Magic", "Blasting Spout", "Aqua Jet", "Rain Dance",
                  "Whirlpool", "Hydro Cannon", "Sea Crush", "Tidal Wave"],

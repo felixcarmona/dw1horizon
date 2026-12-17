@@ -8,6 +8,7 @@
   "specialties": ["battle", "ice", "dark"],
   "fields": ["nature-spirits", "nightmare-soldiers", "wind-guardians", "metal-empire", "virus-busters"],
   "types": ["animal"],
+  "grades": ["B", "A"],
   "techniques": ["Megaton Punch", "Dynamite Kick (44)", "Counter", "Buster Dive", "Tremar", "Sonic Jab",
                  "Inifinity Burn", "Prominence Beam", "Meltdown", "Magma Bomb", "Giga Freeze",
                  "Water Blit", "Ice Needle", "Howling Blaster"],

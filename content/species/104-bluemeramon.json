@@ -16,6 +16,7 @@
   "specialties": ["ice", "fire", "dark"],
   "fields": ["nightmare-soldiers", "dragons-roar"],
   "types": ["human"],
+  "grades": ["B", "A"],
   "techniques": ["Fire Tower", "Prominence Beam", "Red Inferno", "Tear Drop", "Spit Fire", "Giga Freeze",
                  "Ice Needle", "Ice Statue", "Heat Laser", "Magma Bomb", "Ice Blast", "Venom Mist",
                  "Black Gate"],

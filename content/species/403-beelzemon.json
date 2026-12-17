@@ -8,6 +8,7 @@
   "specialties": ["dark", "battle", "mech"],
   "fields": ["nature-spirits", "nightmare-soldiers", "wind-guardians", "metal-empire", "dark-area"],
   "types": ["human"],
+  "grades": ["A", "S"],
   "techniques": ["Megaton Punch", "Counter", "Buster Dive", "Dynamite Kick (44)", "Venom Mist", "Death Grip",
                  "Muscle Charge", "War Cry", "Pulse Laser", "DG Dimension", "All Range Beam",
                  "Delete Program", "Reverse Prog", "Black Gate", "Dark Shot", "Abyss Requiem"],

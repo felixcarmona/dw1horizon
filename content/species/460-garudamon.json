@@ -8,6 +8,7 @@
   "specialties": ["fire", "air", "battle"],
   "fields": ["wind-guardians", "virus-busters"],
   "types": ["wing"],
+  "grades": ["B", "A"],
   "techniques": ["Prominence Beam", "Inifinity Burn", "Meltdown", "Magma Bomb", "Red Inferno", "Fire Tower",
                  "Hurricane", "Thunder Justice", "Spinning Shot", "Megalo Spark", "Megaton Punch",
                  "Counter", "Dynamite Kick (44)", "Mega Flame"],

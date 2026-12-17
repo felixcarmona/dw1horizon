@@ -8,6 +8,7 @@
   "specialties": ["battle", "mech", "earth"],
   "fields": ["nature-spirits", "metal-empire", "unknown"],
   "types": ["animal"],
+  "grades": ["A", "S"],
   "techniques": ["Megaton Punch", "Buster Dive", "Counter", "Dynamite Kick (44)", "Boulder Crash", "Sonic Jab",
                  "Muscle Charge", "War Cry", "DG Dimension", "All Range Beam", "Delete Program",
                  "Pulse Laser", "Reverse Prog", "Power Crane", "Genoside Attack", "Fissure"],

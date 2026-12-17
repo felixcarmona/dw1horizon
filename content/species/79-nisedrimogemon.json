@@ -6,6 +6,7 @@
   "specialties": ["earth", "battle", null],
   "fields": ["nature-spirits"],
   "types": ["animal"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Sonic Jab", "Dynamite Kick (44)", "Counter", "Buster Dive", "Tremar", "Muscle Charge",
                  "Rock Throw", "Sand Blast", "Stone Skin", "Boulder Crash", "Fissure"],
   "drop": {"item": "Auto Pilot", "percent": 10},

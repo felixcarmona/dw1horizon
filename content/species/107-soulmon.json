@@ -8,6 +8,7 @@
   "specialties": ["dark", "air", "ice"],
   "fields": ["nightmare-soldiers"],
   "types": ["aberration"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Static Elect", "Megalo Spark", "Electric Cloud", "Thunder Justice", "Giga Freeze", "Wind Cutter",
                  "Confused Storm", "Venom Mist", "Black Gate", "Abyss Requiem", "Dark Claw",
                  "Shadow Claw", "Dark Bolt", "Evil Whisper", "Nightmare", "Death Grip"],

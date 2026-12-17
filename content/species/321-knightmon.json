@@ -8,6 +8,7 @@
   "specialties": ["weapon", "battle", "mech"],
   "fields": ["metal-empire", "virus-busters"],
   "types": ["human"],
+  "grades": ["B", "A"],
   "techniques": ["Megaton Punch", "Counter", "Buster Dive", "Dynamite Kick (44)", "Whirling Edge", "Cross Cutter",
                  "Muscle Charge", "War Cry", "Power Crane", "DG Dimension", "All Range Beam",
                  "Delete Program", "Pulse Laser", "Spiral Sword", "War Stance", "Giant Cleave"],

@@ -331,6 +331,18 @@ class CupLists(unittest.TestCase):
                 if t in self.species:
                     self.assertIn(kind, self.species[t]['types'], (cup, t))
 
+    def test_every_species_grades_are_the_cups_it_can_enter(self):
+        # Panon 2026-12-17: "grades" lists every Grade cup the species can enter, by the level windows of the cups' rule
+        # (E Rookie; D and C Rookie and Champion; B Champion and Ultimate; A Ultimate and Mega; S Mega); none for Fresh or In-Training
+        for t, s in self.species.items():
+            want = [g for g in S.GRADES if s['level'] in S.GRADE_LEVELS[g]]
+            self.assertEqual(s.get('grades', []), want, s['name'])
+        for g, cup in zip(S.GRADES, 'EDCBAS'):
+            if g == 'E':
+                continue
+            for t in self.entrants(cup):
+                self.assertIn(g, self.species[t]['grades'], (cup, t))
+
 
 class GradeE(unittest.TestCase):
     """The lowest grade is Grade E (the Rookie cup, 23), held every day; the game has no Grade R."""

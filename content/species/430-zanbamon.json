@@ -8,6 +8,7 @@
   "specialties": ["weapon", "battle", "air"],
   "fields": ["nightmare-soldiers", "dark-area", "unknown"],
   "types": ["aberration"],
+  "grades": ["A", "S"],
   "techniques": ["Megaton Punch", "Counter", "Buster Dive", "Dynamite Kick (44)", "Whirling Edge", "Giant Cleave",
                  "Muscle Charge", "War Cry", "Cross Cutter", "Thunder Justice", "Spinning Shot",
                  "Megalo Spark", "Hurricane", "Confused Storm", "Death Claw", "Final Edge"],

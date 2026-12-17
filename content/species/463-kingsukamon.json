@@ -5,6 +5,7 @@
   "attribute": "virus",
   "specialties": ["filth", null, null],
   "types": ["aberration"],
+  "grades": ["D", "C", "B"],
   "techniques": [],
   "drop": {"item": "sm.recovery", "percent": 10},
   "effects_like": 120,

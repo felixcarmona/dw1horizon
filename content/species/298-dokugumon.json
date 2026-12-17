@@ -8,6 +8,7 @@
   "specialties": ["nature", "battle", "dark"],
   "fields": ["nature-spirits", "nightmare-soldiers", "jungle-troopers", "unknown"],
   "types": ["aberration"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Danger Sting", "Poison Claw", "Green Trap", "Mass Morph", "Insect Plague", "Poison Powder",
                  "Muscle Charge", "War Cry", "Sonic Jab", "Tremar", "Bit Bomb", "Shadow Claw",
                  "Dark Bolt", "Evil Whisper", "Nightmare", "Death Grip"],
