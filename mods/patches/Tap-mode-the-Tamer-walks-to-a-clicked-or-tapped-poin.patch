@@ -1,4 +1,4 @@
-From dd574bee0bf7c36c9591ec5f0b610cdd1308c2c4 Mon Sep 17 00:00:00 2001
+From e52d0887746ccafe54ba0af3e16033c8fc6ce79e Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -21,14 +21,14 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/mod_lab_menu.inc |  40 +-
  src/main/script_common.c  |  72 +++-
  src/main/script_textbox.c |  36 +-
- src/main/tamer.c          | 756 ++++++++++++++++++++++++++++++++++++++
+ src/main/tamer.c          | 759 ++++++++++++++++++++++++++++++++++++++
  src/main/ui.c             |   5 +
  src/main/utils2.c         |  13 +
  src/shop/script_menu.c    |  87 ++++-
  src/std/std_hud.c         |  37 +-
  src/std/std_main.c        |   2 +
  src/vs/vs_combat.c        |   2 +
- 23 files changed, 1772 insertions(+), 63 deletions(-)
+ 23 files changed, 1775 insertions(+), 63 deletions(-)
 
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
 index 6c1b36da..f96c55e2 100644
@@ -1746,7 +1746,7 @@ index 21951467..c2e30a7e 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 8c34d801..998cfe88 100644
+index 8c34d801..43c11b0d 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -3,6 +3,7 @@
@@ -1757,7 +1757,7 @@ index 8c34d801..998cfe88 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -498,7 +499,762 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -498,7 +499,765 @@ void tamerTickOverworld(int16_t instanceId)
  	tickAnimation(&TAMER_ENTITY.entity);
  }
  
@@ -2239,7 +2239,10 @@ index 8c34d801..998cfe88 100644
 +static void tapClosePos(RECT *r, int32_t *cx, int32_t *cy)
 +{
 +	(void)r; /* the same place on every screen: the picture's top left corner, like a phone's back arrow */
-+	*cx = -MOD_SCREEN_HALF + TAP_CLOSE_R + 4; /* the picture's own corner: on a wide screen, outside the 4:3 panels */
++	*cx = -MOD_SCREEN_HALF + TAP_CLOSE_R + 4; /* the picture's own corner: on a wide screen, outside the 4:3 panels... */
++	if (*cx < -(160 + TAP_CLOSE_R + 5)) {
++		*cx = -(160 + TAP_CLOSE_R + 5); /* ...but no farther than just beside them, near the menu */
++	}
 +	*cy = -120 + TAP_CLOSE_R + 4 + 34; /* under the player menu's button, which sits in the corner of a 4:3 window */
 +}
 +void renderUIBoxPlain(RECT *rect, int32_t color, int32_t layer); /* ui.c */
