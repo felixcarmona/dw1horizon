@@ -10,7 +10,7 @@ more model, so Hawkmon, Pumpkinmon and Triceramon moved too.
 
 | File | Species | Screen | Scene |
 |---|---|---|---|
-| `armadillomon.py` | Armadillomon | Ancient Speedy Region 85 | Fight over its hole. |
+| `armadillomon.py` | Armadillomon | Ancient Speedy Region 87 | Fight over its hole. |
 | `candlemon.py` | Candlemon | Lava Cave 125 | Friendly fight. |
 | `clockmon.py` | Clockmon | Sewer 163 | Riddle, outside hours 11 to 13, retriable. |
 | `digmon.py` | Digmon | Drill Tunnel 24 | Fight; opens the Works gate. |
@@ -27,7 +27,7 @@ more model, so Hawkmon, Pumpkinmon and Triceramon moved too.
 | `record-keeper-talk.py` | Angemon (205) | His talk jumps to the clue chain once the game's intro has been told | See record-keeper.py. |
 | `starmon.py` | Starmon | Dragon Eye Lake 8, the upper shore | Fight. |
 | `tapirmon.py` | Tapirmon | Dragon Eye Lake 6 | Wakes on the second talk. |
-| `triceramon.py` | Triceramon | Ancient Speedy Region 85, with Armadillomon | Hard fight. |
+| `triceramon.py` | Triceramon | Ancient Speedy Region 85 | Hard fight. |
 | `zudomon.py` | Zudomon | Freezeland 94 | End-game fight. |
 | `wizardmon.py` | Wizardmon | Grey Lord's Mansion 59 | Joins at prosperity 20. |
 | `../factory/remodelling.py` | Datamon | Factorial Town 162 | Fight. |

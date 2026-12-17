@@ -28,16 +28,16 @@
       "story": "arcs/residents/armadillomon.py",
       "home": "district/the-courtyard.py",
       "site": {
-        "screen": 85,
+        "screen": 87,
         "at": [
-          -600,
-          800
+          400,
+          -1200
         ]
       },
       "exit": [
         [
-          -150,
-          -950
+          1050,
+          -1150
         ]
       ],
       "item": 50,
@@ -220,16 +220,16 @@
       "story": "arcs/residents/triceramon.py",
       "home": "district/forge-workshop.py",
       "site": {
-        "screen": 87,
+        "screen": 85,
         "at": [
-          400,
-          -1200
+          -600,
+          800
         ]
       },
       "exit": [
         [
-          1050,
-          -1150
+          -150,
+          -950
         ]
       ],
       "item": 87,

@@ -1,10 +1,11 @@
-# Ancient Speedy Region 85, the quiet end of the valley (the brief's 84 reads no NPC list): Armadillomon, half buried, is
+# Ancient Speedy Region 87, next door to the Ancient Dino Region (it swapped places with Triceramon, whose bigger model asked
+# for the Council's spot on 85): Armadillomon, half buried, is
 # sure of its treasure and will not share the spot without a tussle. Its home is the Courtyard (district/the-courtyard.py).
 from dw import *
 from ...state import new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALLENGE_BEATEN, CH_ARMADILLOMON
 
-valley = screen(Screen.ancient_speedy_region_85)
-armadillomon = valley.npc(Species.Armadillomon, at=(-600, 800), hp=1800, mp=2000, offense=300, defense=180, speed=150, brain=100, bits=600,
+valley = screen(Screen.ancient_speedy_region_87)
+armadillomon = valley.npc(Species.Armadillomon, at=(400, -1200), hp=1800, mp=2000, offense=300, defense=180, speed=150, brain=100, bits=600,
                           range=0, still=True, when=not recruited(Species.Armadillomon) or new_challenger == CH_ARMADILLOMON, alone=not recruited(Species.Armadillomon) or new_challenger == CH_ARMADILLOMON)
 
 
@@ -30,7 +31,7 @@ def challenge():
                 give(bits=1500)
                 narrator.say(t("armadillomon.challenge.reward"))
                 new_challenger.add(CHALLENGE_BEATEN)
-                run(-150, -950)
+                run(1050, -1150)
                 leave()
 
 
@@ -45,5 +46,5 @@ def talk():
         if fight(armadillomon, escape=False) == "won":
             say("Nothing down there but more dirt anyway.")
             say("Somebody in the city must be hiding better things.")
-            walk_away(-128, -1500, looks=3)
+            walk_away(-950, -1450, looks=3)
             send_to_city(line="Armadillomon joined the city!", species=Species.Armadillomon)
