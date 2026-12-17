@@ -18,13 +18,13 @@ class CityResidents(unittest.TestCase):
         species = {s['id']: s for p in (city.ROOT / 'content/species').glob('*.json')
                    for s in [json.loads(p.read_text())]}
         self.assertEqual([sum(species[r['id']]['level'] == lv for r in rows)
-                          for lv in ('rookie', 'champion', 'ultimate')], [18, 33, 21])
+                          for lv in ('rookie', 'champion', 'ultimate')], [17, 33, 20])
         def points(i, new_digimon=True):
             level = species[i]['level']
             if not new_digimon:
                 level = species[i].get('off', {}).get('level', level)
             return 1 if i in (11, 39, 53) else city.LEVELS[level] - 2
-        self.assertEqual(sum(points(r['id']) for r in rows), 144)
+        self.assertEqual(sum(points(r['id']) for r in rows), 140)
         original = [r for r in rows if r['id'] < 59]
         self.assertEqual((len(original), sum(points(r['id']) for r in original)), (50, 101))
         self.assertEqual(sum(points(r['id'], new_digimon=False) for r in original), 100)
@@ -70,7 +70,7 @@ class CityResidents(unittest.TestCase):
     def test_missing_or_new_resident_fails(self):
         ids = {r['id'] for r in city.residents()}
         with patch.object(city, 'compiled_recruits', return_value=ids):
-            self.assertEqual(city.verify(['compiled']), 72)
+            self.assertEqual(city.verify(['compiled']), 70)
         for bad in (ids - {66}, ids | {59}):
             with patch.object(city, 'compiled_recruits', return_value=bad):
                 with self.assertRaisesRegex(ValueError, 'disagrees'):
@@ -81,7 +81,7 @@ class CityResidents(unittest.TestCase):
         self.assertNotIn(109, ids)
         self.assertFalse(city.membership_bits()[109 // 8] & (1 << (109 % 8)))
         with patch.object(city, 'compiled_recruits', return_value=ids | {109}):
-            self.assertEqual(city.verify(['compiled']), 72)
+            self.assertEqual(city.verify(['compiled']), 70)
 
     def test_original_pass_ignores_legacy_enemy_flags(self):
         ids = {r['id'] for r in city.residents() if r['id'] < 59}

@@ -25,12 +25,16 @@ class ResidentChallenges(unittest.TestCase):
         self.assertEqual(v[:city.CHALLENGE_HEAD], (10, 15, 784, 8, 783))
         fight = city.challenge_fight_table(self.doc)                 # tools/balance.py TABLES residentChallengeFight
         self.assertEqual(struct.unpack('<4h', fight), (25, 1, 1, 239))
-        rows = v[city.CHALLENGE_HEAD:][:len(self.rows)]
-        self.assertEqual(tuple(x & city.CHALLENGE_SPECIES for x in rows), tuple(r['species'] for r in self.rows))
+        n_rows = len(self.doc['residents'])
+        rows = v[city.CHALLENGE_HEAD:][:n_rows]
+        active = {r['row']: r for r in self.rows}
+        self.assertEqual(tuple(x & city.CHALLENGE_SPECIES for x in rows),       # a retired row keeps its number and is 0
+                         tuple(active[i]['species'] if i in active else 0 for i in range(1, n_rows + 1)))
+        rows = [x for i, x in enumerate(rows, 1) if i in active]
         species = {d['id']: d for p in (city.ROOT / 'content/species').glob('*.json') for d in [json.loads(p.read_text())]}
         self.assertEqual(tuple(x >> city.CHALLENGE_LEVEL_SHIFT for x in rows),     # the level the daily pick compares
                          tuple(city.LEVELS[species[r['species']]['level']] for r in self.rows))
-        self.assertEqual(set(v[city.CHALLENGE_HEAD + len(self.rows):]), {-1})
+        self.assertEqual(set(v[city.CHALLENGE_HEAD + n_rows:]), {-1})
 
     def test_site_npcs_carry_the_floor(self):
         """Every row's site NPC (the one its fight uses) declares the challenge's floor: the sheet x (100 + sheetPercent)
@@ -49,6 +53,18 @@ class ResidentChallenges(unittest.TestCase):
                 self.assertEqual(have, want, r['name'])
             recruit.discard(r['name'])
         self.assertFalse(recruit, 'CHALLENGE_RECRUIT_STATS names a resident with no row')
+
+    def test_retired_rows_keep_their_numbers(self):
+        """A retired row (a species that left the roster) stays in the file so the rows after it keep their numbers; it
+        writes 0, which the executable skips, and its state constant stays reserved."""
+        retired = [r for r in self.doc['residents'] if r.get('retired')]
+        self.assertEqual({r['name'] for r in retired}, {'WaruMonzaemon', 'Solarmon'})
+        state = (MOD / 'state.py').read_text()
+        data = struct.unpack(f'<{len(city.challenge_table(self.doc)) // 2}h', city.challenge_table(self.doc))
+        for i, r in enumerate(self.doc['residents'], 1):
+            if r.get('retired'):
+                self.assertEqual(data[city.CHALLENGE_HEAD + i - 1], 0, r['name'])
+                self.assertIn(f"CH_{r['name'].upper()} = {i}\n", state, r['name'])
 
     def test_pools(self):
         """The new pool is Horizon's own species (112 and up), the original pool the game's; a row in the wrong pool
@@ -93,7 +109,8 @@ class ResidentChallenges(unittest.TestCase):
     def test_story_serves_every_row(self):
         state = (MOD / 'state.py').read_text()
         items = naming.enum_members('item')
-        for i, r in enumerate(self.rows, 1):
+        for r in self.rows:
+            i = r['row']
             const = 'CH_' + r['name'].upper()
             var = 'new_challenger' if r['pool'] == 'new' else 'challenger'
             self.assertIn(f'{const} = {i}\n', state, r['name'])

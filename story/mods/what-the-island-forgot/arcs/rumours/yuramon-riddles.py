@@ -14,7 +14,7 @@ from ...state import (
     CH_FRIGIMON, CH_SKULLGREYMON, CH_METALMAMEMON, CH_VADEMON, CH_PATAMON, CH_KUNEMON, CH_UNIMON, CH_OGREMON,
     CH_SHELLMON, CH_BAKEMON, CH_SUKAMON, CH_ANDROMON, CH_ETEMON, CH_BIYOMON, CH_MONOCHROMON, CH_COELAMON,
     CH_KOKATORIMON, CH_MOJYAMON, CH_MEGADRAMON, CH_PIXIMON, CH_DIGITAMAMON, CH_PENGUINMON, CH_MYOTISMON,
-    CH_WARUMONZAEMON, CH_KOTEMON)
+    CH_KOTEMON)
 
 lib = script(210)                 # no screen of the Screen list
 yuramon = entity(5)               # Yuramon, slot 0 of File City's script 162, still talking
@@ -83,8 +83,6 @@ def the_day_rumours():
         yuramon.say(t("penguinmon.rumour.who"), t("penguinmon.rumour.where"))
     elif challenger == CH_MYOTISMON and not myotismon_missing:      # retired by the newspaper: nobody waits (falls to "unheard")
         yuramon.say(t("myotismon.rumour.who"), t("myotismon.rumour.where"))
-    elif challenger == CH_WARUMONZAEMON:
-        yuramon.say(t("warumonzaemon.rumour.who"), t("warumonzaemon.rumour.where"))
     elif new_challenger != CH_KOTEMON:
         if challenger == 0 and new_challenger == 0:
             yuramon.say(t("rumour.quiet"))

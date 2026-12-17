@@ -2015,34 +2015,9 @@
       }
     },
     {
-      "species": 70,
       "name": "WaruMonzaemon",
       "pool": "original",
-      "hint": true,
-      "story": "arcs/challenges/warumonzaemon.py",
-      "home": null,
-      "site": {
-        "screen": 149,
-        "at": [
-          0,
-          -250
-        ]
-      },
-      "exit": [
-        [
-          1450,
-          800
-        ]
-      ],
-      "item": 107,
-      "bits": 4000,
-      "text": {
-        "intro1": "warumonzaemon.challenge.intro1",
-        "intro2": "warumonzaemon.challenge.intro2",
-        "retry": "warumonzaemon.challenge.retry",
-        "won": "warumonzaemon.challenge.won",
-        "reward": "warumonzaemon.challenge.reward"
-      }
+      "retired": "2026-12-17: a boss, not a recruit (Council); its row keeps its number"
     },
     {
       "species": 184,
@@ -2132,33 +2107,9 @@
       }
     },
     {
-      "species": 251,
       "name": "Solarmon",
       "pool": "new",
-      "story": "arcs/vault/statue-room.py",
-      "home": "district/power-station.py",
-      "site": {
-        "screen": 97,
-        "at": [
-          800,
-          -600
-        ]
-      },
-      "exit": [
-        [
-          -700,
-          1400
-        ]
-      ],
-      "item": 28,
-      "bits": 1500,
-      "text": {
-        "intro1": "solarmon.challenge.intro1",
-        "intro2": "solarmon.challenge.intro2",
-        "retry": "solarmon.challenge.retry",
-        "won": "solarmon.challenge.won",
-        "reward": "solarmon.challenge.reward"
-      }
+      "retired": "2026-12-17: now a wild enemy, not a recruit (Council); its row keeps its number"
     },
     {
       "species": 263,
@@ -2190,10 +2141,10 @@
       }
     },
     {
-      "species": 267,
-      "name": "Mammothmon",
+      "species": 219,
+      "name": "Zudomon",
       "pool": "new",
-      "story": "arcs/residents/mammothmon.py",
+      "story": "arcs/residents/zudomon.py",
       "home": "district/cold-store.py",
       "site": {
         "screen": 94,
@@ -2211,11 +2162,11 @@
       "item": 57,
       "bits": 4000,
       "text": {
-        "intro1": "mammothmon.challenge.intro1",
-        "intro2": "mammothmon.challenge.intro2",
-        "retry": "mammothmon.challenge.retry",
-        "won": "mammothmon.challenge.won",
-        "reward": "mammothmon.challenge.reward"
+        "intro1": "zudomon.challenge.intro1",
+        "intro2": "zudomon.challenge.intro2",
+        "retry": "zudomon.challenge.retry",
+        "won": "zudomon.challenge.won",
+        "reward": "zudomon.challenge.reward"
       }
     },
     {
