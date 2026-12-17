@@ -20,3 +20,7 @@ feet from Agumon: feet_from_agumon.py OUTDIR replaces the feet polish: foot bone
 state (slot 3 tired walk, 2 walk, 4 run; his foot bones 21 and 17), four landmarks per cycle (flat plant start/end, deepest toe-down,
 heel-strike peak) time-warped onto WarGreymon's planted run, added to its flat pitch, limited only where the sole would cross the floor.
 render_feet_from_agumon.py makes the Agumon | before | after video. Outputs: *_feet_agumon.pkl.
+feet into the ground: feet_ground.py OUTDIR is feet_from_agumon.py without the floor limit. Agumon, Greymon and MetalGreymon swing the foot
+toe-down while the ankle is lifted, so the claw tips go below the ground line (lowest vertex height, units: Agumon -53/-55/-34 tired/walk/run,
+Greymon -61/-65/-49, MetalGreymon -96/-96/-93); the old script clamped that away. Only the flat-planted ticks keep the clip's pitch; foot bones 12
+and 15 only. render_feet_ground.py makes the Agumon | Greymon | before | after video. Outputs: *_feet_ground.pkl.
