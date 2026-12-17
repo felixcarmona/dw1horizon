@@ -1,4 +1,4 @@
-From e52d0887746ccafe54ba0af3e16033c8fc6ce79e Mon Sep 17 00:00:00 2001
+From c92e2739a04718c42d8466e71641abad979ddb02 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -12,23 +12,23 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/fish/fish.c           |  43 ++-
  src/main/battle_tick.c    |  36 +-
  src/main/bubble.c         |   5 +-
- src/main/game_menu.c      | 361 ++++++++++++++++--
+ src/main/game_menu.c      | 360 +++++++++++++++--
  src/main/inventory.c      |  71 +++-
- src/main/main.c           |  10 +
- src/main/main_menu.c      |  72 ++++
- src/main/map.c            |   6 +-
+ src/main/main.c           |  19 +-
+ src/main/main_menu.c      |  73 ++++
+ src/main/map.c            |  24 +-
  src/main/mod_feed.c       |  24 +-
  src/main/mod_lab_menu.inc |  40 +-
  src/main/script_common.c  |  72 +++-
- src/main/script_textbox.c |  36 +-
- src/main/tamer.c          | 759 ++++++++++++++++++++++++++++++++++++++
+ src/main/script_textbox.c |  32 +-
+ src/main/tamer.c          | 786 ++++++++++++++++++++++++++++++++++++++
  src/main/ui.c             |   5 +
  src/main/utils2.c         |  13 +
- src/shop/script_menu.c    |  87 ++++-
+ src/shop/script_menu.c    |  88 ++++-
  src/std/std_hud.c         |  37 +-
  src/std/std_main.c        |   2 +
  src/vs/vs_combat.c        |   2 +
- 23 files changed, 1775 insertions(+), 63 deletions(-)
+ 23 files changed, 1821 insertions(+), 68 deletions(-)
 
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
 index 6c1b36da..f96c55e2 100644
@@ -483,7 +483,7 @@ index 5ee39112..d09a598d 100644
  	}
  	MOD_RING_SHOWN[2] = big < 0 ? 0 :
 diff --git a/src/main/game_menu.c b/src/main/game_menu.c
-index 75e765b2..51a21c27 100644
+index 75e765b2..caaee559 100644
 --- a/src/main/game_menu.c
 +++ b/src/main/game_menu.c
 @@ -194,6 +194,8 @@ void renderEvoChartView(void);
@@ -648,75 +648,75 @@ index 75e765b2..51a21c27 100644
  		}
  		if ((DIGIMON_MENU_STATE == 1) && (isKeyDown(CONFIRM_BUTTON) != 0)) {
  			if (MENU_STATE == 1) {
-@@ -3413,8 +3475,66 @@ void lookPageInput(void)
+@@ -3408,13 +3470,65 @@ void lookPageClose(void)
+ 	drawString(buf, 0, 0xe4);
+ }
+ 
++static int32_t lookTapSave; /* MOD (tap mode): the new game's page was confirmed by its button (lookPageQuiz ends the page) */
++
+ void lookPageInput(void)
+ {
  	int32_t step = 0;
  	int32_t row;
  	int32_t n;
+-
+-	if (isKeyDown(CONFIRM_BUTTON) != 0) { /* save: the page closes with the look as it is */
 +	int32_t tapStep = 0;
 +	int32_t tapSave = 0;
 +	int16_t tapX;
 +	int16_t tapY;
 +
-+	if (!lookPageState.ask) {
-+		/* MOD (tap mode): Save and Exit are buttons, a tap on a row chooses it, on its left or right half turns it */
-+		modTapOwn();
-+		if (modTapPress(&tapX, &tapY)) {
-+			if (tapY >= -92 && tapY < -68) {
-+				if (tapX >= 80) {
-+					lookPageClose();
-+					playSound(0, 4);
-+					MENU_STATE = 1;
-+					CHART_SELECTED_DIGIMON = -1;
-+					return;
++	/* MOD (tap mode): a tap on a row chooses it, on its value's left or right half turns it. Save and Exit are buttons
++	 * (the new game's page has one button under the rows; it ends the page in lookPageQuiz, as a Confirm press does) */
++	modTapOwn();
++	if (modTapPress(&tapX, &tapY)) {
++		int32_t ask = lookPageState.ask;
++		int32_t y0 = ask ? LOOK_BARE_Y : -0x34;
++		int32_t st = ask ? LOOK_BARE_STEP : 0x14;
++		int32_t vx = ask ? LOOK_BARE_VALUE_X : LOOK_VALUE_X;
++		int32_t by = ask ? LOOK_BARE_Y + LOOK_PLACES * LOOK_BARE_STEP + 6 : -92;
++		int32_t first = 0;
++		int32_t k;
++
++		if (!ask && lookPageState.row >= 2) {
++			first = lookPageState.row - 2;
++			if (first > LOOK_PLACES - LOOK_SHOWN) {
++				first = LOOK_PLACES - LOOK_SHOWN;
++			}
++		}
++		if (tapY >= by - (ask ? 4 : 0) && tapY < by + (ask ? 16 : 24)) {
++			if (!ask && tapX >= 80) {
++				lookPageClose();
++				playSound(0, 4);
++				MENU_STATE = 1;
++				CHART_SELECTED_DIGIMON = -1;
++				return;
++			}
++			if (tapX >= (ask ? vx : 10)) {
++				tapSave = 1;
++			}
++		} else if (tapY >= y0 - 3 + (ask ? 2 : 0) && tapY < y0 + (ask ? LOOK_PLACES * st : LOOK_SHOWN * st) - (ask ? 1 : 0) && (ask || (tapX >= -0x2c && tapX < LOOK_VALUE_X + LOOK_VALUE_W + 14))) {
++			k = first + (tapY - y0 + 3 - (ask ? 2 : 0)) / st;
++			if (k < LOOK_PLACES && lookPageRowOpen(lookPageOrder[k])) {
++				if (k != lookPageState.row) {
++					lookPageState.row = k;
++					playSound(0, 2);
 +				}
-+				if (tapX >= 10) {
-+					tapSave = 1;
-+				}
-+			} else if (tapY >= -0x34 - 3 && tapY < -0x34 + LOOK_SHOWN * 0x14 && tapX >= -0x2c && tapX < LOOK_VALUE_X + LOOK_VALUE_W + 14) {
-+				int32_t first = lookPageState.row < 2 ? 0 : lookPageState.row - 2;
-+				int32_t k;
- 
--	if (isKeyDown(CONFIRM_BUTTON) != 0) { /* save: the page closes with the look as it is */
-+				if (first > LOOK_PLACES - LOOK_SHOWN) {
-+					first = LOOK_PLACES - LOOK_SHOWN;
-+				}
-+				k = first + (tapY + 0x34 + 3) / 0x14;
-+				if (k < LOOK_PLACES && lookPageRowOpen(lookPageOrder[k])) {
-+					if (k != lookPageState.row) {
-+						lookPageState.row = k;
-+						playSound(0, 2);
-+					}
-+					if (tapX >= LOOK_VALUE_X - 10) {
-+						tapStep = tapX < LOOK_VALUE_X + LOOK_VALUE_W / 2 ? -1 : 1;
-+					}
++				if (tapX >= vx - 10) {
++					tapStep = tapX < vx + LOOK_VALUE_W / 2 ? -1 : 1;
 +				}
 +			}
 +		}
 +	}
-+	if (lookPageState.ask) {
-+		/* MOD (tap mode): a tap on a row chooses it, on its value's left or right half turns it, the button under the rows confirms */
-+		modTapOwn();
-+		if (modTapPress(&tapX, &tapY)) {
-+			int32_t by = LOOK_BARE_Y + LOOK_PLACES * LOOK_BARE_STEP + 6;
-+
-+			if (tapY >= by - 4 && tapY < by + 16) {
-+				tapSave = tapX >= LOOK_BARE_VALUE_X;
-+			} else if (tapY >= LOOK_BARE_Y - 1 && tapY < LOOK_BARE_Y + LOOK_PLACES * LOOK_BARE_STEP - 1) {
-+				row = (tapY - LOOK_BARE_Y + 1) / LOOK_BARE_STEP;
-+				if (lookPageRowOpen(lookPageOrder[row])) {
-+					lookPageState.row = row;
-+					if (tapX >= LOOK_BARE_VALUE_X - 10) {
-+						tapStep = tapX < LOOK_BARE_VALUE_X + LOOK_VALUE_W / 2 ? -1 : 1;
-+					}
-+				}
-+			}
-+		}
++	if (tapSave && lookPageState.ask) {
++		lookTapSave = 1;
++		tapSave = 0;
 +	}
 +	if (isKeyDown(CONFIRM_BUTTON) != 0 || tapSave) { /* save: the page closes with the look as it is */
  		lookPageKeep();
  		lookPageClose();
  		playSound(0, 3);
-@@ -3438,9 +3558,9 @@ void lookPageInput(void)
+@@ -3438,9 +3552,9 @@ void lookPageInput(void)
  		}
  		step = 0;
  	}
@@ -728,7 +728,7 @@ index 75e765b2..51a21c27 100644
  		step = -1;
  	}
  	if (step == 0) {
-@@ -3669,7 +3789,26 @@ void playerPerksOpen(void)
+@@ -3669,7 +3783,26 @@ void playerPerksOpen(void)
  
  void playerPerksInput(void)
  {
@@ -756,7 +756,7 @@ index 75e765b2..51a21c27 100644
  		MENU_STATE = 0;
  		MENU_SUB_STATE = 0;
  		playSound(0, 4);
-@@ -3747,8 +3886,38 @@ void tickPlayerMenu(void)
+@@ -3747,8 +3880,38 @@ void tickPlayerMenu(void)
  	int16_t boxX; /* MOD (chart): the selected box (chartBoxXY) */
  	int16_t boxY;
  	uint16_t previousCard;
@@ -795,7 +795,7 @@ index 75e765b2..51a21c27 100644
  		/* MOD (chart): L1/R1 turn the chart's tab with the focus on the menu's tab too, before the grid is entered */
  		if (PLAYER_MENU_STATE == 1 && MENU_STATE == 1 && MOD_OPT_NEW_DIGIMON && (CHANGED_INPUT & 0xC)) {
  			chartOverviewInput(0);
-@@ -3775,19 +3944,19 @@ void tickPlayerMenu(void)
+@@ -3775,19 +3938,19 @@ void tickPlayerMenu(void)
  				playSound(0, 2);
  			}
  		}
@@ -818,7 +818,7 @@ index 75e765b2..51a21c27 100644
  		    (PLAYER_MENU_STATE != 0 || playerLookEnter())) {
  			MENU_STATE = 2;
  			playSound(0, 3);
-@@ -3796,6 +3965,52 @@ void tickPlayerMenu(void)
+@@ -3796,6 +3959,52 @@ void tickPlayerMenu(void)
  			CARD_TOP_ROW = 0;
  		}
  	} else {
@@ -871,7 +871,7 @@ index 75e765b2..51a21c27 100644
  		if (PLAYER_MENU_STATE == 0 && MENU_STATE == 3) { /* MOD (tamer perks) */
  			playerPerksInput();
  		}
-@@ -3823,7 +4038,7 @@ void tickPlayerMenu(void)
+@@ -3823,7 +4032,7 @@ void tickPlayerMenu(void)
  				} else {
  					chartVanillaInput(); /* MOD (options): NEW DIGIMON off, the original sheet */
  				}
@@ -880,7 +880,7 @@ index 75e765b2..51a21c27 100644
  					if (CHART_SELECTED_DIGIMON > 0 &&
  					    hasDigimonRaised((uint16_t)CHART_SELECTED_DIGIMON) != 0) {
  						chartBoxXY(CHART_SELECTED_COLUMN, CHART_SELECTED_ROW, &boxX, &boxY);
-@@ -3835,7 +4050,7 @@ void tickPlayerMenu(void)
+@@ -3835,7 +4044,7 @@ void tickPlayerMenu(void)
  							MAIN_D_80134D46 = 0;
  							chartDetailOpen(CHART_SELECTED_DIGIMON); /* MOD (portraits) */
  							createAnimatedUIBox(
@@ -889,7 +889,7 @@ index 75e765b2..51a21c27 100644
  								NULL,
  								(RenderFunction)renderEvoChartDetail);
  							playSound(0, 3);
-@@ -3848,7 +4063,7 @@ void tickPlayerMenu(void)
+@@ -3848,7 +4057,7 @@ void tickPlayerMenu(void)
  			} else if ((MENU_STATE == 3) && chartDetailInput()) {
  				/* MOD (portraits): moved the cursor, or went to another species of the tree */
  			} else if ((MENU_STATE == 3) &&
@@ -898,7 +898,7 @@ index 75e765b2..51a21c27 100644
  				if (MENU_STATE == 3) {
  					chartBoxXY(CHART_SELECTED_COLUMN, CHART_SELECTED_ROW, &boxX, &boxY);
  					setRECT(&finalPos, boxX - 0x9b, boxY - 0x70, 10, 10);
-@@ -3893,7 +4108,7 @@ void tickPlayerMenu(void)
+@@ -3893,7 +4102,7 @@ void tickPlayerMenu(void)
  		if (PLAYER_MENU_STATE == 3) {
  			previousCard = SELECTED_CARD;
  			if (MENU_STATE == 2) {
@@ -907,7 +907,7 @@ index 75e765b2..51a21c27 100644
  				    (getCardAmount(SELECTED_CARD) != 0)) {
  					playSound(0, 3);
  					MENU_STATE = 3;
-@@ -3917,7 +4132,7 @@ void tickPlayerMenu(void)
+@@ -3917,7 +4126,7 @@ void tickPlayerMenu(void)
  					}
  				}
  			}
@@ -916,7 +916,7 @@ index 75e765b2..51a21c27 100644
  				playSound(0, 4);
  				MENU_STATE = 2;
  				setRECT(&startPos, (SELECTED_CARD % 11) * 0x18 - 0x79, (SELECTED_CARD / 11 - CARD_TOP_ROW) * 0x18 - 0x36, 1, 1);
-@@ -5260,6 +5475,11 @@ static void chartDetailGoto(int32_t id)
+@@ -5260,6 +5469,11 @@ static void chartDetailGoto(int32_t id)
  }
  
  /* the input of the detail view; 1 when it took the key (the caller then does not close the view) */
@@ -928,7 +928,7 @@ index 75e765b2..51a21c27 100644
  static int32_t chartDetailInput(void)
  {
  	int16_t x;
-@@ -5272,10 +5492,24 @@ static int32_t chartDetailInput(void)
+@@ -5272,10 +5486,24 @@ static int32_t chartDetailInput(void)
  	int32_t bestd;
  	int32_t id;
  	int32_t side;
@@ -954,7 +954,7 @@ index 75e765b2..51a21c27 100644
  			CHART_CARD_LAST_ID = CHART_CARD_ID;
  			CHART_CARD_LAST_SCROLL = CHART_CARD_SCROLL;
  			CHART_POPUP = 0;
-@@ -5286,7 +5520,36 @@ static int32_t chartDetailInput(void)
+@@ -5286,7 +5514,36 @@ static int32_t chartDetailInput(void)
  		else if ((CHANGED_INPUT & 0x4000) && CHART_CARD_SCROLL + CHART_CARD_VISIBLE < CHART_CARD_COUNT - 1) CHART_CARD_SCROLL++;
  		return 1;
  	}
@@ -992,7 +992,7 @@ index 75e765b2..51a21c27 100644
  	    chartDetailBox(1, CHART_CURSOR_J, &x, &y) > 0) {
  		CHART_POPUP = 1;
  		CHART_CARD_SCROLL = 0;
-@@ -5339,7 +5602,7 @@ static int32_t chartDetailInput(void)
+@@ -5339,7 +5596,7 @@ static int32_t chartDetailInput(void)
  		}
  		return 1;
  	}
@@ -1001,7 +1001,7 @@ index 75e765b2..51a21c27 100644
  		id = chartDetailBox(side, CHART_CURSOR_J, &x, &y);
  		if (id > 0 && id < NUM_DIGIMON && hasDigimonRaised(id & 0xffff) == 1 &&
  		    CHART_DETAIL_DEPTH < CHART_DETAIL_DEPTH_MAX) {
-@@ -5735,6 +5998,48 @@ static void chartSelect(void)
+@@ -5735,6 +5992,48 @@ static void chartSelect(void)
  	CHART_SELECTED_DIGIMON = k < CHART_PAGE_COUNT ? CHART_CELL_ID(CHART_PAGE_IDS[k]) : -1;
  }
  
@@ -1032,7 +1032,7 @@ index 75e765b2..51a21c27 100644
 +	}
 +	for (k = 0; k < CHART_PAGE_COUNT; k++) {
 +		chartBoxXY(k % CHART_COLS, k / CHART_COLS, &bx, &by);
-+		if (tx >= bx - 160 - 1 && tx < bx - 160 + 19 && ty >= by - 120 - 1 && ty < by - 120 + 19) {
++		if ((uint32_t)(tx - bx + 161) < 20u && (uint32_t)(ty - by + 121) < 20u) {
 +			if (inGrid && k / CHART_COLS == CHART_SELECTED_ROW && k % CHART_COLS == CHART_SELECTED_COLUMN) return 1;
 +			CHART_SELECTED_ROW = k / CHART_COLS;
 +			CHART_SELECTED_COLUMN = k % CHART_COLS;
@@ -1050,7 +1050,7 @@ index 75e765b2..51a21c27 100644
  static void chartOverviewInput(int32_t grid)
  {
  	int32_t tab;
-@@ -6074,10 +6379,6 @@ void renderEvoChartView(void)
+@@ -6074,10 +6373,6 @@ void renderEvoChartView(void)
  #define CHART_CARD_VERDICT_ROW (CHART_CARD_TITLE_ROW + 12)
  #define CHART_CARD_FOOTER_ROW (CHART_CARD_VERDICT_ROW + 12)
  #define CHART_CARD_HEADER_ROW (CHART_CARD_FOOTER_ROW + 12)
@@ -1061,6 +1061,16 @@ index 75e765b2..51a21c27 100644
  #define CHART_LIT_EDGE		0x50be28 /* the lines of a met evolution, BGR */
  #define CHART_LIT_CORE		0xb4ffaa
  #define CHART_DIM_LINE		0x6a5c48
+@@ -7467,7 +7762,8 @@ int32_t lookPageQuiz(void)
+ 			SCRIPT_STATE_2 = 0x39;
+ 		} else if (lookPageState.ask < 40) {
+ 			lookPageState.ask++;
+-		} else if (isKeyDown(CONFIRM_BUTTON) != 0) {
++		} else if (isKeyDown(CONFIRM_BUTTON) != 0 || lookTapSave) {
++			lookTapSave = 0;
+ 			playSound(0, 3);
+ 			fadeToBlack(0x14);
+ 			SCRIPT_STATE_2 = 0x39;
 diff --git a/src/main/inventory.c b/src/main/inventory.c
 index 5f6ac9e1..9fabca4a 100644
 --- a/src/main/inventory.c
@@ -1181,7 +1191,7 @@ index 5f6ac9e1..9fabca4a 100644
  		                    (RenderFunction)renderSortOption);
  	}
 diff --git a/src/main/main.c b/src/main/main.c
-index ac1ee1f4..5bf97225 100644
+index ac1ee1f4..4ae628a8 100644
 --- a/src/main/main.c
 +++ b/src/main/main.c
 @@ -118,6 +118,7 @@ void tickTextboxHandling(void);
@@ -1192,27 +1202,43 @@ index ac1ee1f4..5bf97225 100644
  int32_t newGameStateMachine(void);
  void processInput(void);
  void loadNewGameScene(void);
-@@ -160,6 +161,7 @@ void finalizeMusic(void);
+@@ -160,6 +161,8 @@ void finalizeMusic(void);
  void playMovie(int32_t movieId, int32_t shouldPlay);
  void loadStackedTIMFile(char *path);
  void runLandingScreen(void);
 +extern int8_t MOD_TITLE_BACK; /* main_menu.c */
++static int8_t tapSkipMovie = 0;
  void runMainMenu(void);
  void loadMenuOverlay(void);
  void loadTitleMenuOverlays(void);
-@@ -3518,6 +3520,11 @@ int32_t main(void)
+@@ -3507,7 +3510,12 @@ int32_t main(void)
+ 			}
+ 			showDemo = (showDemo + 1) & 1;
+ #else
+-			playMovie(0, 1);
++			if (tapSkipMovie) { /* MOD (tap mode): back from the menu: straight to Press Start, no movie */
++				tapSkipMovie = 0;
++				initializeFramebuffer();
++			} else {
++				playMovie(0, 1);
++			}
+ #endif
+ 			initializeMusic();
+ 			runLandingScreen();
+@@ -3518,6 +3526,12 @@ int32_t main(void)
  		loadStackedTIMFile(MAIN_D_8012CE8C);
  		initializeMusic();
  		runMainMenu();
 +		if (MOD_TITLE_BACK) { /* MOD (tap mode): the root menu's back button returns to Press Start */
 +			MOD_TITLE_BACK = 0;
++			tapSkipMovie = 1;
 +			finalizeMusic();
 +			continue;
 +		}
  
  	cheats_loaded:
  		switch (MAIN_STATE) {
-@@ -3897,6 +3904,7 @@ void newGameScene(void)
+@@ -3897,6 +3911,7 @@ void newGameScene(void)
  	do {
  		/* MOD (fps): rendered by the shared tick / present helper */
  		modTickStart(MOD_PRESENT_BATTLE);
@@ -1220,7 +1246,7 @@ index ac1ee1f4..5bf97225 100644
  		pollInputGame();
  		ACTIVE_FRAMEBUFFER = GsGetActiveBuff();
  		ACTIVE_ORDERING_TABLE = &GS_ORDERING_TABLE[ACTIVE_FRAMEBUFFER];
-@@ -5993,9 +6001,11 @@ void modPresent(int32_t flags, ModRollbackSet *extra)
+@@ -5993,9 +6008,11 @@ void modPresent(int32_t flags, ModRollbackSet *extra)
  #endif
  }
  
@@ -1233,7 +1259,7 @@ index ac1ee1f4..5bf97225 100644
  	modFpsBeginFrame();
  	processInput();
 diff --git a/src/main/main_menu.c b/src/main/main_menu.c
-index aa9d30c3..f48fe81a 100644
+index aa9d30c3..3235b543 100644
 --- a/src/main/main_menu.c
 +++ b/src/main/main_menu.c
 @@ -267,6 +267,8 @@ int32_t MEMORY_CARD_ERROR;
@@ -1264,7 +1290,7 @@ index aa9d30c3..f48fe81a 100644
  			break;
  		}
  		break;
-@@ -4020,12 +4027,66 @@ void tickMainMenu(void)
+@@ -4020,12 +4027,73 @@ void tickMainMenu(void)
  	}
  }
  
@@ -1302,13 +1328,26 @@ index aa9d30c3..f48fe81a 100644
 +	if (tx < h->x - 2 || tx >= h->x + h->w + 2) {
 +		return -1;
 +	}
-+	for (i = 0; i < c->count; i++) {
-+		y0 = h->y + h->rowHeight * i - 2;
-+		if (ty >= y0 && ty < y0 + h->rowHeight) {
-+			return i;
-+		}
++	y0 = ty - h->y + 2;
++	if (y0 < 0 || (i = y0 / h->rowHeight) >= c->count) {
++		return -1;
 +	}
-+	return -1;
++	return i;
++}
++static int32_t modTapPick(MenuCursor *c) /* 0: nothing tapped, 1: a row was picked, 2: the back button */
++{
++	int32_t i = modTapRow(c);
++
++	if (i == -2) {
++		playSound(0, 4);
++		return 2;
++	}
++	if (i >= 0) {
++		c->pos = i;
++		playSound(0, 3);
++		return 1;
++	}
++	return 0;
 +}
 +
  int32_t tickMenuInput(MenuCursor *cursor, int32_t which)
@@ -1317,40 +1356,28 @@ index aa9d30c3..f48fe81a 100644
  	int32_t lo;
  	int32_t hi;
  
-+	input = modTapRow(cursor);
-+	if (input == -2) {
-+		playSound(0, 4);
-+		return 2;
-+	}
-+	if (input >= 0) {
-+		cursor->pos = input;
-+		playSound(0, 3);
-+		return 1;
++	input = modTapPick(cursor);
++	if (input) {
++		return input;
 +	}
 +
  	lo = CHANGED_INPUT & 0xFFFF;
  	hi = (uint32_t)(CHANGED_INPUT & 0xFFFF0000) >> 0x10;
  	input = 0;
-@@ -4242,6 +4303,17 @@ int32_t tickSelectSlotInput(MenuCursor *cursor, int32_t which)
+@@ -4242,6 +4310,11 @@ int32_t tickSelectSlotInput(MenuCursor *cursor, int32_t which)
  	int32_t lo;
  	int32_t hi;
  
-+	input = modTapRow(cursor);
-+	if (input == -2) {
-+		playSound(0, 4);
-+		return 2;
-+	}
-+	if (input >= 0) {
-+		cursor->pos = input;
-+		playSound(0, 3);
-+		return 1;
++	input = modTapPick(cursor);
++	if (input) {
++		return input;
 +	}
 +
  	lo = CHANGED_INPUT & 0xFFFF;
  	hi = (uint32_t)(CHANGED_INPUT & 0xFFFF0000) >> 0x10;
  	input = 0;
 diff --git a/src/main/map.c b/src/main/map.c
-index abcf8936..bb062aa1 100644
+index abcf8936..c2a68138 100644
 --- a/src/main/map.c
 +++ b/src/main/map.c
 @@ -215,6 +215,7 @@ extern int8_t PARTNER_WAYPOINT_CURRENT;
@@ -1369,16 +1396,48 @@ index abcf8936..bb062aa1 100644
  
  	skipTimeOfDay = SCREEN_ENTRY(CURRENT_SCREEN).flags & 0x40;
  	if ((skipTimeOfDay == 0) && (clockCrossed(1200))) {
-@@ -5046,7 +5048,7 @@ void tickCameraFollowPlayer(void)
+@@ -4682,6 +4684,10 @@ static int32_t modCamFromTamer; /* createCameraMovement aims at the tamer */
+  * clears it. */
+ static int16_t modCamDebtX;
+ static int16_t modCamDebtY;
++/* MOD (tap mode): a drag pans the camera. MOD_PAN_X/Y is how far the player has dragged it from its follow framing (tamer.c
++ * sets it from the host), modPanAX/AY how far it has really gone. A walk clears the target and the follow brings it back. */
++int16_t MOD_PAN_X = 0, MOD_PAN_Y = 0;
++static int16_t modPanAX = 0, modPanAY = 0;
+ 
+ /* where the scroll point should be, relative to the tamer's feet (px): for a partner taller
+  * than liftFrom, part of the way (liftPct % at liftFrom + liftMax and above) to the middle
+@@ -4823,6 +4829,7 @@ void initializeDrawingOffsets(MapTileData *tiles)
+ 	gte_stsxy(&tamerScreen);
+ 	modCamTarget(&MOD_CAM_SHIFT); /* MOD (camera): the scroll point, not the feet */
+ 	modCamDebtX = modCamDebtY = 0;
++	MOD_PAN_X = MOD_PAN_Y = modPanAX = modPanAY = 0;
+ 	tamerScreen.vx += MOD_CAM_SHIFT.vx;
+ 	tamerScreen.vy += MOD_CAM_SHIFT.vy;
+ 	MAP_TILE_DATA.cameraX += tamerScreen.vx - viewScreen.vx;
+@@ -5039,6 +5046,12 @@ void tickCameraFollowPlayer(void)
+ 	int16_t oldCameraY;
+ 	int16_t debtX = modCamStep(modCamDebtX);
+ 	int16_t debtY = modCamStep(modCamDebtY);
++	int16_t panX = MOD_PAN_X - modPanAX;
++	int16_t panY = MOD_PAN_Y - modPanAY;
++	int16_t panLim = MOD_TAP_STEER ? 6 : 14; /* px per tick: a drag follows the finger, the way back eases */
++
++	panX = panX > panLim ? panLim : panX < -panLim ? -panLim : panX;
++	panY = panY > panLim ? panLim : panY < -panLim ? -panLim : panY;
+ 
+ 	if ((GAME_STATE == 0) &&
+ 	    (CAMERA_FOLLOW_PLAYER == 1) &&
+@@ -5046,7 +5059,7 @@ void tickCameraFollowPlayer(void)
  	    (((POLLED_INPUT & 0x1000) != 0) ||
  	     ((POLLED_INPUT & 0x4000) != 0) ||
  	     ((POLLED_INPUT & 0x8000) != 0) ||
 -	     ((POLLED_INPUT & 0x2000) != 0) || modCamDebtX || modCamDebtY ||
-+	     ((POLLED_INPUT & 0x2000) != 0) || MOD_TAP_STEER || modCamDebtX || modCamDebtY ||
++	     ((POLLED_INPUT & 0x2000) != 0) || MOD_TAP_STEER || modCamDebtX || modCamDebtY || panX || panY ||
  	     (CAMERA_HAS_TARGET == 0 && IS_SCRIPT_PAUSED == 1 && IS_IN_MENU == 0 &&
  	      DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type).height > MOD_CAM_CFG.liftFrom))) {
  		SetRotMatrix(&GsWSMATRIX);
-@@ -5054,7 +5056,7 @@ void tickCameraFollowPlayer(void)
+@@ -5054,7 +5067,7 @@ void tickCameraFollowPlayer(void)
  		/* Without directional input there is no tamer delta. STORED_TAMER_POS
  		 * can still contain the last walking step: never replay it while idle.
  		 * Small partners keep the original pad-gated path byte for byte. */
@@ -1387,6 +1446,27 @@ index abcf8936..bb062aa1 100644
  			   &TAMER_ENTITY.entity.posData->location);
  		gte_ldv0(&worldPos);
  		gte_rtps();
+@@ -5076,8 +5089,10 @@ void tickCameraFollowPlayer(void)
+ 			screenEnd.vx += dx;
+ 			screenEnd.vy += dy;
+ 		}
+-		screenEnd.vx += debtX;
+-		screenEnd.vy += debtY;
++		screenEnd.vx += debtX + panX;
++		screenEnd.vy += debtY + panY;
++		modPanAX += panX;
++		modPanAY += panY;
+ 		modCamDebtX -= debtX;
+ 		modCamDebtY -= debtY;
+ 		oldCameraX = MAP_TILE_DATA.cameraX;
+@@ -5438,6 +5453,7 @@ static __attribute__((noinline)) void modCameraTargetOffsets(VECTOR *worldTarget
+ 	SVECTOR screenView;
+ 
+ 	modCamDebtX = modCamDebtY = 0; /* MOD (camera): an absolute endpoint */
++	MOD_PAN_X = MOD_PAN_Y = modPanAX = modPanAY = 0;
+ 	SetRotMatrix(&GsWSMATRIX);
+ 	SetTransMatrix(&GsWSMATRIX);
+ 	copyVector(&target, worldTarget);
 diff --git a/src/main/mod_feed.c b/src/main/mod_feed.c
 index 08638ccf..227d3a00 100644
 --- a/src/main/mod_feed.c
@@ -1672,7 +1752,7 @@ index 59333a21..4ea87008 100644
  			if (ITEM_MENU_TYPE == 1) {
  				MONEY += SHOP_AMOUNT * SHOP_ITEM_PRICE;
 diff --git a/src/main/script_textbox.c b/src/main/script_textbox.c
-index 21951467..c2e30a7e 100644
+index 21951467..e9b875f2 100644
 --- a/src/main/script_textbox.c
 +++ b/src/main/script_textbox.c
 @@ -24,6 +24,7 @@ extern int32_t ACTIVE_SCRIPT;
@@ -1699,12 +1779,12 @@ index 21951467..c2e30a7e 100644
  	if (flipIdleTextboxPage(0) != 0) {
  		return 0xffff;
  	}
-@@ -273,7 +281,24 @@ int32_t tickSelectionDialogue(void)
+@@ -273,7 +281,20 @@ int32_t tickSelectionDialogue(void)
  		return 0xffff;
  	}
  
 -	if (isKeyDown(CONFIRM_BUTTON)) {
-+	/* MOD (tap mode): a tap on a row picks it; a tap on the picked row confirms */
++	/* MOD (tap mode): a tap on a row picks it and confirms */
 +	modTapOwn();
 +	if (modTapPressRaw(&tapX, &tapY)) {
 +		int32_t top = UI_BOX_DATA[0].finalPos.y + 4 + DIALOGUE_SELECTION.cursorOffsetY - 2;
@@ -1712,12 +1792,8 @@ index 21951467..c2e30a7e 100644
 +
 +		if (tapY >= top && row < DIALOGUE_SELECTION.count && tapX >= UI_BOX_DATA[0].finalPos.x &&
 +		    tapX < UI_BOX_DATA[0].finalPos.x + 320) {
-+			if (row == DIALOGUE_SELECTION.current) {
-+				tapConfirm = 1;
-+			} else {
-+				DIALOGUE_SELECTION.current = row;
-+				playSound(0, 2);
-+			}
++			DIALOGUE_SELECTION.current = row; /* one tap picks and confirms */
++			tapConfirm = 1;
 +		}
 +	}
 +
@@ -1725,7 +1801,7 @@ index 21951467..c2e30a7e 100644
  		advanceTextbox(0);
  		playSound(0, 3);
  
-@@ -519,6 +544,9 @@ void tickTextboxHandling(int32_t flag)
+@@ -519,6 +540,9 @@ void tickTextboxHandling(int32_t flag)
  							} else {
  								color = 0;
  							}
@@ -1735,7 +1811,7 @@ index 21951467..c2e30a7e 100644
  							if ((flags & 0x80) == 0) {
  								createStaticUIBox((int16_t)i, color, features, &box->rect, box->tick, box->render);
  							} else {
-@@ -1643,3 +1671,9 @@ uint16_t showTextboxReady(uint8_t boxId, uint8_t speakerId)
+@@ -1643,3 +1667,9 @@ uint16_t showTextboxReady(uint8_t boxId, uint8_t speakerId)
  
  	return showTextbox(boxId, speakerId);
  }
@@ -1746,7 +1822,7 @@ index 21951467..c2e30a7e 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 8c34d801..43c11b0d 100644
+index 8c34d801..7854b034 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -3,6 +3,7 @@
@@ -1757,7 +1833,7 @@ index 8c34d801..43c11b0d 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -498,7 +499,765 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -498,7 +499,792 @@ void tamerTickOverworld(int16_t instanceId)
  	tickAnimation(&TAMER_ENTITY.entity);
  }
  
@@ -1777,7 +1853,10 @@ index 8c34d801..43c11b0d 100644
 +	uint32_t down;
 +	uint32_t picW;
 +	uint32_t game;
++	int32_t panX, panY; /* host: the camera's drag so far, in picture pixels (the finger's move, reversed) */
++	int16_t footX, footY; /* game: where the Tamer's feet are in the picture, from its centre (the host's zoom centres near it) */
 +} TapBlock;
++extern int16_t MOD_PAN_X, MOD_PAN_Y; /* map.c: the camera's drag from its follow framing */
 +#define TAP_BLOCK ((volatile TapBlock *)0x807F0000)
 +
 +static uint32_t tapSeq;
@@ -2033,6 +2112,22 @@ index 8c34d801..43c11b0d 100644
 +		return 0;
 +	}
 +	b->game |= 1;
++	{ /* a drag pans the camera: its move since last tick, held within what the screen can show */
++		static int32_t seenX, seenY;
++		static int8_t seen;
++		int32_t px = MOD_PAN_X + (b->panX - seenX);
++		int32_t py = MOD_PAN_Y + (b->panY - seenY);
++
++		if (!seen) {
++			px = MOD_PAN_X;
++			py = MOD_PAN_Y;
++			seen = 1;
++		}
++		seenX = b->panX;
++		seenY = b->panY;
++		MOD_PAN_X = px > 110 ? 110 : px < -110 ? -110 : px;
++		MOD_PAN_Y = py > 80 ? 80 : py < -80 ? -80 : py;
++	}
 +	if (b->seq != tapSeq) {
 +		tapSeq = b->seq;
 +		tapActive = 1;
@@ -2040,6 +2135,7 @@ index 8c34d801..43c11b0d 100644
 +		tapStuck = 0;
 +		tapLastX = tapLastY = 0x7fff;
 +		tapRun = 0;
++		MOD_PAN_X = MOD_PAN_Y = 0; /* a walk starts: the camera comes back to the Tamer and follows */
 +		if (MOD_RING_BADGE > 0 && b->x - MOD_BADGE_X >= -28 && b->x - MOD_BADGE_X <= 10 && b->y - MOD_BADGE_Y >= -16 &&
 +		    b->y - MOD_BADGE_Y <= 16) {
 +			tapSquare = 1; /* the bubble with the Square badge: the quick care menu, as Square opens it */
@@ -2063,6 +2159,7 @@ index 8c34d801..43c11b0d 100644
 +	}
 +	if ((POLLED_INPUT & 0xf000) != 0) {
 +		tapActive = 0; /* the pad wins */
++		MOD_PAN_X = MOD_PAN_Y = 0;
 +		return 0;
 +	}
 +	if (!tapActive) {
@@ -2139,7 +2236,7 @@ index 8c34d801..43c11b0d 100644
 +			tapWantConfirm = 1;
 +		}
 +	}
-+	if (last && ax <= 5 && ay <= 4) {
++	if (last && ax <= 9 && ay <= 7) {
 +		tapActive = 0;
 +		tapWantConfirm = !b->down; /* arrived: a sign, a chest, a door asks for Confirm */
 +		return 0;
@@ -2166,9 +2263,7 @@ index 8c34d801..43c11b0d 100644
 +		bits |= dy < 0 ? 0x1000 : 0x4000;
 +	}
 +	tapPrevBits = bits;
-+	if (tapRun && !(last && ax + ay < 40)) {
-+		bits |= 2; /* a long way: run (R1), slowing only for the last steps */
-+	}
++	bits |= 2; /* always run (R1): a tap never walks */
 +	MOD_TAP_STEER = bits & 0xf000;
 +	return bits;
 +}
@@ -2502,6 +2597,14 @@ index 8c34d801..43c11b0d 100644
  void tamerTickWalkingState(void)
 +{
 +	tapWalked = 1;
++	if (TAP_BLOCK->magic == TAP_MAGIC) { /* the host zooms about the Tamer: say where it is */
++		int16_t fx = (int16_t)TAMER_ENTITY.entity.posData->location.vx, fy = (int16_t)TAMER_ENTITY.entity.posData->location.vy;
++		int16_t fz = (int16_t)TAMER_ENTITY.entity.posData->location.vz;
++
++		worldPosToScreenPos2(&fx, &fy, &fz);
++		TAP_BLOCK->footX = fx;
++		TAP_BLOCK->footY = fy;
++	}
 +	uint32_t saved = POLLED_INPUT;
 +	uint32_t savedChanged = CHANGED_INPUT;
 +
@@ -2578,7 +2681,7 @@ index 56fb2e71..c8b2eafb 100644
  			PAUSE_INPUT_PREVIOUS = PAUSE_INPUT;
  			modPauseHintHide(hintPixels);
 diff --git a/src/shop/script_menu.c b/src/shop/script_menu.c
-index 4f505a1d..0bc2362d 100644
+index 4f505a1d..a8928fd5 100644
 --- a/src/shop/script_menu.c
 +++ b/src/shop/script_menu.c
 @@ -50,6 +50,7 @@ extern uint8_t MAIN_D_80134F90;
@@ -2618,7 +2721,7 @@ index 4f505a1d..0bc2362d 100644
  		starterPageFind(x, MOD_QUIZ_STARTERS[starterPageState.list[x]]);
  	}
  	starterPageState.sel = 0;
-@@ -1642,6 +1645,18 @@ static int32_t starterPageTick(void)
+@@ -1642,6 +1645,19 @@ static int32_t starterPageTick(void)
  		starterPageState.wait++;
  		return 0;
  	}
@@ -2629,15 +2732,16 @@ index 4f505a1d..0bc2362d 100644
 +	modTapOwn();
 +	if (modTapPressRaw(&tapX, &tapY)) {
 +		/* the hint row: Choose on the left, Back on the right; above it the arrows and the Digimon */
++		/* the Digimon itself is not a button: only the Choose half of the hint row picks, so no stray tap does */
 +		INPUT_PENDING_MASK |= tapY >= STARTER_HINT_Y - 10 ? (tapX < STARTER_SCREEN_X ? CONFIRM_BUTTON : CANCEL_BUTTON)
 +		                      : tapX < STARTER_SCREEN_X - 31 ? 0x8000
 +		                      : tapX > STARTER_SCREEN_X + 31 ? 0x2000
-+		                                                     : CONFIRM_BUTTON;
++		                                                     : 0;
 +	}
  	if (isKeyDown(CONFIRM_BUTTON)) {
  		playSound(0, 3);
  		return 1;
-@@ -3442,6 +3457,38 @@ void tickNamingBox(void)
+@@ -3442,6 +3458,38 @@ void tickNamingBox(void)
  	if (isXPressedAfterDialogue() == 0) {
  		return;
  	}
@@ -2676,7 +2780,7 @@ index 4f505a1d..0bc2362d 100644
  	row = NAMING_SELECTOR / 5;
  	col = NAMING_SELECTOR % 5;
  	special = NAMING_SELECTOR & 0x7fff;
-@@ -4018,8 +4065,18 @@ static void amountBoxString(void)
+@@ -4018,8 +4066,18 @@ static void amountBoxString(void)
  	TEXTBOX_DATA.box[3].writeCount++;
  }
  
@@ -2695,7 +2799,7 @@ index 4f505a1d..0bc2362d 100644
  	if (UI_BOX_DATA[3].state != 1) {
  		return;
  	}
-@@ -4028,7 +4085,26 @@ static void tickAmountBox(void)
+@@ -4028,7 +4086,26 @@ static void tickAmountBox(void)
  		return;
  	}
  
@@ -2722,7 +2826,7 @@ index 4f505a1d..0bc2362d 100644
  		amountBoxString();
  		return;
  	}
-@@ -4040,10 +4116,10 @@ static void tickAmountBox(void)
+@@ -4040,10 +4117,10 @@ static void tickAmountBox(void)
  		return;
  	}
  
@@ -2735,7 +2839,7 @@ index 4f505a1d..0bc2362d 100644
  		SCRIPT_STATE_2 = AMOUNT_CANCEL_STATE[AMOUNT_KIND];
  		playSound(0, 4);
  	} else {
-@@ -4075,6 +4151,7 @@ static void renderAmountBox(void)
+@@ -4075,6 +4152,7 @@ static void renderAmountBox(void)
  	renderString(0, x + 0x4a, y + 0x1b, 0x3c, 0xc, 0x60, v, 3, 1);
  	renderString(0, x + 0x59, y + 0x2b, 0x18, 0xc, 0x9c, v, 3, 1);
  	renderString(0, x + 0x40, y + 0x41, 0x48, 0xc, 0xb4, v, 3, 1);
