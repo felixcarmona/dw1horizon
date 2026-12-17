@@ -256,12 +256,12 @@ def step0():    # section 51: the prizes of the cups after the original's (23 to
         elif tournament.cup == 44:
             give(bits=5000)
             narrator.say(t51.u37)
-            give(Item.SmallSpear)
+            give(Item.Meat)
             if engine.item_did_not_fit:
                 slot0.say(t51.u13)
                 pick_item()
                 take_picked(all=True)
-                give(Item.SmallSpear)
+                give(Item.Meat)
             jump_to_script(204, 51)
     if tournament.cup == 23:
         give(bits=1000)
