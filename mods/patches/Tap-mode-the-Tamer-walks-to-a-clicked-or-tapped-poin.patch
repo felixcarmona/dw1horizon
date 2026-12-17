@@ -1,4 +1,4 @@
-From c92e2739a04718c42d8466e71641abad979ddb02 Mon Sep 17 00:00:00 2001
+From 5a7119595137206964bd9ddb03be5d71e484f695 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -21,14 +21,14 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/mod_lab_menu.inc |  40 +-
  src/main/script_common.c  |  72 +++-
  src/main/script_textbox.c |  32 +-
- src/main/tamer.c          | 786 ++++++++++++++++++++++++++++++++++++++
+ src/main/tamer.c          | 791 ++++++++++++++++++++++++++++++++++++++
  src/main/ui.c             |   5 +
  src/main/utils2.c         |  13 +
  src/shop/script_menu.c    |  88 ++++-
  src/std/std_hud.c         |  37 +-
  src/std/std_main.c        |   2 +
  src/vs/vs_combat.c        |   2 +
- 23 files changed, 1821 insertions(+), 68 deletions(-)
+ 23 files changed, 1826 insertions(+), 68 deletions(-)
 
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
 index 6c1b36da..f96c55e2 100644
@@ -1822,7 +1822,7 @@ index 21951467..e9b875f2 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 8c34d801..7854b034 100644
+index 8c34d801..8ca9be3a 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -3,6 +3,7 @@
@@ -1833,7 +1833,7 @@ index 8c34d801..7854b034 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -498,7 +499,792 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -498,7 +499,797 @@ void tamerTickOverworld(int16_t instanceId)
  	tickAnimation(&TAMER_ENTITY.entity);
  }
  
@@ -2129,6 +2129,9 @@ index 8c34d801..7854b034 100644
 +		MOD_PAN_Y = py > 80 ? 80 : py < -80 ? -80 : py;
 +	}
 +	if (b->seq != tapSeq) {
++		int32_t bdx;
++		int32_t bdy;
++
 +		tapSeq = b->seq;
 +		tapActive = 1;
 +		tapPrevBits = 0;
@@ -2136,8 +2139,10 @@ index 8c34d801..7854b034 100644
 +		tapLastX = tapLastY = 0x7fff;
 +		tapRun = 0;
 +		MOD_PAN_X = MOD_PAN_Y = 0; /* a walk starts: the camera comes back to the Tamer and follows */
-+		if (MOD_RING_BADGE > 0 && b->x - MOD_BADGE_X >= -28 && b->x - MOD_BADGE_X <= 10 && b->y - MOD_BADGE_Y >= -16 &&
-+		    b->y - MOD_BADGE_Y <= 16) {
++		/* the badge's position is the draw one: the picture's top left is its origin, a tap's is the centre */
++		bdx = b->x - (MOD_BADGE_X + DRAWING_OFFSET_X - MOD_SCREEN_HALF);
++		bdy = b->y - (MOD_BADGE_Y + DRAWING_OFFSET_Y - 0x78);
++		if (MOD_RING_BADGE > 0 && bdx >= -28 && bdx <= 10 && bdy >= -16 && bdy <= 16) {
 +			tapSquare = 1; /* the bubble with the Square badge: the quick care menu, as Square opens it */
 +			tapActive = 0;
 +			return 0;
