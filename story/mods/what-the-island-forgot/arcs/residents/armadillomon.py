@@ -9,6 +9,13 @@ armadillomon = valley.npc(Species.Armadillomon, at=(400, -1200), hp=1800, mp=200
                           range=0, still=True, when=not recruited(Species.Armadillomon) or new_challenger == CH_ARMADILLOMON, alone=not recruited(Species.Armadillomon) or new_challenger == CH_ARMADILLOMON)
 
 
+# It stands to the right of the screen (the same spot is the recruit's and the challenge's).
+# Measured on both screens by turning the model through 0..3584 and looking: 0 faces the bottom of the screen, 1024 the left, 2048 the
+# top, 3072 the right, 512 steps between.
+@valley.on_enter(when=not recruited(Species.Armadillomon) or new_challenger == CH_ARMADILLOMON)
+def armadillomon_faces():
+    armadillomon.turn(3072)
+
 # Resident challenges (content/tables/resident-challenges.json): once the game is beaten, the day Armadillomon is the challenger
 # and has not been beaten yet it waits here, stronger; any other day it is home.
 

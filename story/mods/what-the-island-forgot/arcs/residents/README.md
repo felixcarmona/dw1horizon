@@ -8,6 +8,11 @@ Eight screens of the first plan (126, 54, 60, 84, 130, 92, 229, 156) read no NPC
 another screen of the same zone. The Great Canyon Bridge, Toy Town 144 and the Ancient Dino Region 79 have no heap for one
 more model, so Hawkmon, Pumpkinmon and Triceramon moved too.
 
+A site's Digimon can be turned on entering the screen (`@screen.on_enter(when=<same as the NPC's>)`, `npc.turn(angle)`, 4096 = a full
+turn). Looking at the model on Ancient Speedy Regions 85 and 87: 0 faces the bottom of the screen, 1024 the left, 2048 the top, 3072 the
+right, and the odd multiples of 512 the diagonals. Armadillomon (87) faces screen right (3072) and Triceramon (85) the lower right of the
+screen (3584). The recruit and the challenge are the same NPC, so both show it.
+
 | File | Species | Screen | Scene |
 |---|---|---|---|
 | `armadillomon.py` | Armadillomon | Ancient Speedy Region 87 | Fight over its hole. |
