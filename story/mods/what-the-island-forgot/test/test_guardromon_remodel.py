@@ -1,11 +1,11 @@
-"""Guardromon remodels the listed species, and only those: each at its price and odds, once per life."""
+"""Andromon, in File City, remodels the listed species, and only those: each at its price and odds, once per life."""
 import ast
 from pathlib import Path
 from types import SimpleNamespace as NS
 import unittest
 
 ROOT = Path(__file__).resolve().parents[4]
-MOD = ROOT / 'story/mods/what-the-island-forgot/arcs/factory/remodelling.py'
+MOD = ROOT / 'story/mods/what-the-island-forgot/city/andromon-remodel.py'
 SP = dict(Nanimon=53, BomberNanimon=232, Thundermon=252, Numemon=11, Geremon=87, Sukamon=39, Raremon=264, Garbagemon=269,
           ExVeemon=194, Lighdramon=201, Dolphmon=238, Submarimon=202, Mamemon=13, MetalMamemon=27, Giromon=41,
           MasterTyrannomon=124, MetalTyrannomon=260, Etemon=42, MetalEtemon=65, MagnaAngemon=206, Andromon=40, Datamon=294,
@@ -31,12 +31,13 @@ ROWS = {
 }
 
 
-def run(species, roll, bits=20000, answer=True, spent=False, refused=()):
+def run(species, roll, bits=20000, answer=True, spent=False, refused=(), want_jumps=False):
     """the conversation with the engine's routine played: -> what was said, charged and started"""
     tree = ast.parse(MOD.read_text())
-    funcs = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ('usual_form', 'special_form', 'change_form', 'remodel')]
+    funcs = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ('usual_form', 'special_form', 'change_form', 'no_remodel', 'remodel_partner')]
     for func in funcs:
         func.decorator_list = []
+    jumps = []
     spoken, charges, started, target = [], [], [], [None]
 
     class Arg:      # engine.arg: 0 asks, anything else starts; back 2 this egg had its remodel, 1 it can, 0 refused
@@ -57,6 +58,8 @@ def run(species, roll, bits=20000, answer=True, spent=False, refused=()):
             if start:
                 started.append(target[0])
     env = dict(partner=NS(species=SP[species]), Species=NS(**SP), t5=NS(**{f'u{i}': f'u{i}' for i in range(11)}, m0=NS(o0='yes', o1='no')),
+               andromon=NS(say=spoken.append), text=NS(s162=NS(sec7=NS(u0='greeting'))), pstat=lambda n: 0,
+               trigger=lambda n: False, CARD_RIVAL_ANDROMON=0x9006, jump_to_script=lambda *a: jumps.append(a),
                t=lambda name: name, bits=bits, say=spoken.append, w61=61,
                tamer=NS(arrived=lambda: None, say=spoken.append),
                raw=NS(entity_walk_to_entity=lambda *_: None, call_digimon_routine=routine,
@@ -65,7 +68,7 @@ def run(species, roll, bits=20000, answer=True, spent=False, refused=()):
                random=NS(roll=lambda _: roll), hide_hud=lambda: None, wait=lambda _: None,
                engine=NS(arg=arg), DigimonRoutine=NS(remodel=18))
     exec(compile(ast.Module(body=funcs, type_ignores=[]), str(MOD), 'exec'), env)
-    env['remodel']()
+    env['remodel_partner']()
     return spoken, charges, started
 
 
@@ -92,7 +95,7 @@ class GuardromonRemodel(unittest.TestCase):
     def test_other_partners_are_turned_away(self):
         for name in sorted(set(SP) - set(ROWS)):
             spoken, charges, started = run(name, 0)
-            self.assertEqual((spoken, charges, started), (['u1'], [], []), name)
+            self.assertEqual((spoken, charges, started), (['greeting'], [], []), name)
 
     def test_one_remodel_per_life(self):
         for name in ROWS:
