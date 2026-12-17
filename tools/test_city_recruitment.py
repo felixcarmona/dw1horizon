@@ -154,7 +154,7 @@ def talk():
         path = ROOT / 'story/base/zones/toy-mansion/s145-151/script.py'
         with recruitment.story(True):
             source = lower.lower_file(str(path))[1]
-        self.assertIn(f'text("{recruitment.KEY}", species(70))', source)
+        self.assertNotIn(f'text("{recruitment.KEY}", species(70))', source)  # WaruMonzaemon left the roster: no recruit there
 
     def test_ending_narration_does_not_hide_three_recruits(self):
         path = ROOT / 'story/base/zones/mt-infinity/s184-225/script.py'
