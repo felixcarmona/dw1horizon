@@ -529,8 +529,8 @@
       127,
       40
     ],
-    "method": "Free Shellmon by lowering the Ogre Fortress lift; meet it outside. The Motor route also frees it.",
-    "when": "Clear Ogre Fortress and hear Shellmon’s plea.",
+    "method": "Break the Motor in the Engine Room under the Ogre Fortress, then talk to Shellmon on Great Canyon.",
+    "when": "Clear Ogre Fortress, hear Shellmon’s plea, ride the fortress lift down and break the Motor (choosing Leave it lets you try again).",
     "service": "Newspaper",
     "evidence": {
       "story/base/zones/great-canyon/s122-127/script.py": [
@@ -538,9 +538,6 @@
           "send_to_city(line=t5.u11, species=Species.Shellmon, sound=(8, 10), prosperity=2, camera=False)",
           "recruit(Species.Shellmon, prosperity=2)"
         ]
-      ],
-      "story/mods/what-the-island-forgot/arcs/canyon/engine-room.py": [
-        "recruit(Species.Shellmon, prosperity=2)"
       ]
     }
   },
