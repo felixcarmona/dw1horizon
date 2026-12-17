@@ -26,6 +26,7 @@ typedef struct {
                           bit 0 alive, bit 1 a text box waits, bit 2 a list menu is open */
   int32_t pan_x, pan_y;  /* host: how far a drag has moved the camera, in picture pixels (the finger's move, reversed) */
   int16_t foot_x, foot_y;/* game: where the Tamer's feet are in the picture, from its centre */
+  uint32_t scroll;         /* host: a count of the menu swipe's steps (down counts up) */
 } TapBlock;
 
 static bool tap_on;                 /* --tap, or the setting */
@@ -90,7 +91,7 @@ static void tap_press(int wx, int wy, int dx, int dy, int dw, int dh, int pic_w,
   if (!is_new && tap_drag_mode() && (fabsf(wx - tap_ox) > dh * 0.06f || fabsf(wy - tap_oy) > dh * 0.06f)) tap_swiped = true;
   if (!is_new && tap_defer) {   /* a drag in a menu scrolls: Up or Down once for each step of the finger */
     if (fabsf(wx - tap_ox) > dh * 0.03f || fabsf(wy - tap_oy) > dh * 0.03f) tap_swiped = true;
-    if (tap_swiped && !(tap_ctx & TAP_CTX_WALK) && fabsf(wy - tap_ay) >= dh * 0.07f) { tap_dir_id = wy < tap_ay ? 5 : 4; tap_dir_hold = 2; tap_ay = wy; }
+    if (tap_swiped && !(tap_ctx & TAP_CTX_WALK) && fabsf(wy - tap_ay) >= dh * 0.07f) { bool dn = wy < tap_ay; tap_dir_id = dn ? 5 : 4; tap_dir_hold = 2; tap_ay = wy; tap_state.scroll += dn ? 1u : (uint32_t)-1; }
   }
   if (!is_new && (tap_ctx & TAP_CTX_WALK) && tap_swiped && !tap_pinch) {   /* on the field a drag pans the camera: the world follows the finger */
     float z = tap_zoom_cur > 1.0f ? tap_zoom_cur : 1.0f;
@@ -160,7 +161,7 @@ static void tap_publish(uint8_t *ram, size_t size) {
     if (tap_zcy < hw) tap_zcy = hw; if (tap_zcy > 1 - hw) tap_zcy = 1 - hw;
     tap_z0x = tap_zcx - hw; tap_z0y = tap_zcy - hw;
   }
-  b->pan_x = tap_state.pan_x; b->pan_y = tap_state.pan_y;
+  b->scroll = tap_state.scroll; b->pan_x = tap_state.pan_x; b->pan_y = tap_state.pan_y;
   b->x = tap_state.x; b->y = tap_state.y; b->down = (tap_ctx & TAP_CTX_WALK) ? 0 : tap_state.down; b->pic_w = tap_state.pic_w;
   b->seq = tap_state.seq; b->game = 0; b->magic = TAP_MAGIC;
   tap_dirty = false;
