@@ -1,0 +1,146 @@
+From 37f83dbd4816f5db328c0f9ca06bf9490042c211 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 17 Dec 2026 10:15:46 +0000
+Subject: [PATCH] Weather: the heat wave, a daytime weather with no particles
+
+A sixth weather (MOD_WEATHER_HEAT): nothing falls, an orange sheet lies over the picture and a faint hiss plays. Only the daytime has it: modWeatherAt answers clear whenever modTimeOfDay is not day, so it fades out when dusk starts (16 h) and cannot come before dawn (6 h). Desert and savanna draw it, and a ninth climate, volcanic, gives it to Overdell and the Drill Tunnel (area table bytes 6 and 9). In battle it favours Fire and hinders Ice by the same 20 % as the other weathers.
+---
+ include/dw/map.h      |  1 +
+ src/btl/battle_main.c |  7 ++++---
+ src/main/overworld.c  | 27 +++++++++++++++++----------
+ 3 files changed, 22 insertions(+), 13 deletions(-)
+
+diff --git a/include/dw/map.h b/include/dw/map.h
+index 6551bcb..ccbb277 100644
+--- a/include/dw/map.h
++++ b/include/dw/map.h
+@@ -83,6 +83,7 @@ void calcMapObjectOrder(LocalMapObjectInstance *instances);
+ #define MOD_WEATHER_BLIZZARD	3
+ #define MOD_WEATHER_MIST	4
+ #define MOD_WEATHER_SAND	5
++#define MOD_WEATHER_HEAT	6	/* daytime only: no particles, an orange tint */
+ extern uint8_t MOD_WEATHER;	/* the weather drawn now, 0 = clear */
+ int32_t modWeatherOf(void);	/* the weather the calendar gives the current screen */
+ int32_t modWeatherAt(int32_t screen);	/* and a given one */
+diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
+index 6c1b36d..4160ea1 100644
+--- a/src/btl/battle_main.c
++++ b/src/btl/battle_main.c
+@@ -4046,21 +4046,22 @@ void BTL_retargetAfterHit(DigimonEntity *digimon, FighterData *fighter, AttackOb
+ 	}
+ }
+ 
+-/* MOD (weather): the elements each weather favours (up to two) and the one it hinders (rain, storm, blizzard, mist, sandstorm;
++/* MOD (weather): the elements each weather favours (up to two) and the one it hinders (rain, storm, blizzard, mist, sandstorm, heat wave;
+  * the elements as content.py ELEMENTS), and by how much. Not in an online fight: both sides must compute the same. */
+ #define BTL_WEATHER_PERCENT 20
+-static const uint8_t BTL_WEATHER_ELEMENTS[5][3] = {
++static const uint8_t BTL_WEATHER_ELEMENTS[6][3] = {
+ 	{9, 0xFF, 0},    /* rain: water, fire */
+ 	{2, 0xFF, 5},    /* storm: air, mech */
+ 	{4, 0xFF, 3},    /* blizzard: ice, nature */
+ 	{7, 8, 0xFF},    /* mist: dark and light, nothing hindered */
+ 	{11, 0xFF, 2},   /* sandstorm: earth, air */
++	{0, 0xFF, 4},    /* heat wave: fire, ice */
+ };
+ 
+ /* the damage of a technique of that element in the weather the screen has */
+ static int32_t BTL_weatherDamage(int32_t dmg, uint8_t element)
+ {
+-	if (MOD_WEATHER == 0 || MOD_WEATHER > 5 || BTL_OL.active) return dmg;
++	if (MOD_WEATHER == 0 || MOD_WEATHER > 6 || BTL_OL.active) return dmg;
+ 	if (element == BTL_WEATHER_ELEMENTS[MOD_WEATHER - 1][0] || element == BTL_WEATHER_ELEMENTS[MOD_WEATHER - 1][1]) return dmg + dmg * BTL_WEATHER_PERCENT / 100;
+ 	if (element == BTL_WEATHER_ELEMENTS[MOD_WEATHER - 1][2]) return dmg - dmg * BTL_WEATHER_PERCENT / 100;
+ 	return dmg;
+diff --git a/src/main/overworld.c b/src/main/overworld.c
+index 8b2c16a..63d9008 100644
+--- a/src/main/overworld.c
++++ b/src/main/overworld.c
+@@ -1,4 +1,5 @@
+ #include <dw/mod_options.h>
++#include <dw/mod_rules.h>
+ #include <dw/mod_wide.h>
+ #include <dw/species.h>
+ #include <inline_n.h>
+@@ -601,24 +602,25 @@ void renderMapOverlays(LocalMapObjectInstance *instances, int16_t screenX,
+ #define SCREEN_FLAG_CLIMATE_SHIFT 4 /* ScreenRecordHead.flags bits 4-7: the climate of a new screen */
+ 
+ /* the climate of each original area, two per byte (low nibble first): 0 none, 1 temperate, 2 jungle, 3 mountain,
+- * 4 desert, 5 savanna, 6 cold, 7 misty woods, 8 wasteland */
++ * 4 desert, 5 savanna, 6 cold, 7 misty woods, 8 wasteland, 9 volcanic (Overdell, the Drill Tunnel) */
+ static const uint8_t MOD_AREA_CLIMATE[35] = {
+-	0x11, 0x11, 0x21, 0x32, 0x30, 0x33, 0x00, 0x00, 0x00, 0x83, /* 0-19 */
++	0x11, 0x11, 0x21, 0x32, 0x30, 0x33, 0x09, 0x00, 0x00, 0x89, /* 0-19 */
+ 	0x44, 0x44, 0x04, 0x00, 0x00, 0x25, 0x31, 0x06, 0x01, 0x47, /* 20-39 */
+ 	0x26, 0x11, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x08, 0x02, /* 40-59 */
+ 	0x00, 0x00, 0x00, 0x00, 0x11,                               /* 60-69 */
+ };
+ 
+ /* what each climate draws: of thirty-two equal chances, the weather of the first eight (a nibble each); the rest are clear */
+-static const uint32_t MOD_CLIMATE_DRAWS[8] = {
++static const uint32_t MOD_CLIMATE_DRAWS[9] = {
+ 	0x00002411, /* temperate: rain 2, mist, storm */
+ 	0x00422111, /* jungle: rain 3, storm 2, mist */
+ 	0x00044221, /* mountain: rain, storm 2, mist 2 */
+-	0x00005555, /* desert: sandstorm 4 */
+-	0x00002155, /* savanna: sandstorm 2, rain, storm */
++	0x00666555, /* desert: sandstorm 3, heat wave 3 */
++	0x06662155, /* savanna: sandstorm 2, rain, storm, heat wave 3 */
+ 	0x00033333, /* cold: blizzard 5 */
+ 	0x00002111, /* misty woods (the mist is always there): rain 3, storm */
+ 	0x00000144, /* wasteland: mist 2, rain */
++	0x06664221, /* volcanic: heat wave 3 (daytime only), storm 2, rain, mist */
+ };
+ 
+ typedef struct {
+@@ -630,12 +632,13 @@ typedef struct {
+ 	uint8_t tintMode;    /* its GPU blending: 1 added, 2 subtracted */
+ } ModWeatherLook;
+ 
+-static const ModWeatherLook MOD_WEATHER_LOOK[5] = {
++static const ModWeatherLook MOD_WEATHER_LOOK[6] = {
+ 	{ -3, 15, -2, 10, 44, { 0x38, 0x40, 0x50 }, { 0x0c, 0x0c, 0x06 }, 2 }, /* light rain */
+ 	{ -8, 19, -5, 13, 90, { 0x40, 0x48, 0x58 }, { 0x24, 0x24, 0x14 }, 2 }, /* storm */
+ 	{ -13, 6, 0, 0, 120, { 0xf0, 0xf0, 0xf8 }, { 0x2c, 0x30, 0x38 }, 1 },  /* blizzard */
+ 	{ 0, 0, 0, 0, 0, { 0, 0, 0 }, { 0x1c, 0x1c, 0x20 }, 1 },               /* mist */
+ 	{ -17, 2, -14, 1, 80, { 0x70, 0x58, 0x2c }, { 0x30, 0x22, 0x0a }, 1 }, /* sandstorm */
++	{ 0, 0, 0, 0, 0, { 0, 0, 0 }, { 0x2c, 0x14, 0x00 }, 1 },               /* heat wave: no particles, an orange glow */
+ };
+ 
+ uint8_t MOD_WEATHER;              /* the weather drawn now: 0 clear, else MOD_WEATHER_* */
+@@ -648,8 +651,8 @@ static int16_t modWeatherScreen = -1;
+  * a flash. The note is a pitch (the sample's root is 118: 73 is a low rush, 24 higher a hiss); 0 is silence. */
+ extern uint32_t getNextFreeChannel(int32_t arg);
+ 
+-static const uint8_t MOD_WEATHER_NOTE[5] = { 94, 92, 76, 0, 73 };   /* rain, storm, blizzard, mist, sandstorm */
+-static const uint8_t MOD_WEATHER_VOL[5] = { 14, 20, 18, 0, 18 };    /* the loudest the loop gets, of 127 */
++static const uint8_t MOD_WEATHER_NOTE[6] = { 94, 92, 76, 0, 73, 30 };   /* rain, storm, blizzard, mist, sandstorm, heat wave */
++static const uint8_t MOD_WEATHER_VOL[6] = { 14, 20, 18, 0, 18, 7 };    /* the loudest the loop gets, of 127 */
+ static int8_t modWeatherVoice = -1;
+ static uint8_t modWeatherVoiceVol;
+ 
+@@ -717,7 +720,7 @@ int32_t modWeatherAt(int32_t screen)
+ 		climate = (uint8_t)entry->loadingName;
+ 		climate = climate < 70 ? (MOD_AREA_CLIMATE[climate >> 1] >> ((climate & 1) * 4)) & 15 : 0;
+ 	}
+-	if (climate == 0 || climate > 8) {
++	if (climate == 0 || climate > 9) {
+ 		return 0;
+ 	}
+ 	draw = (((YEAR * 30 + DAY) * 6 + HOUR / 4) * 16 + climate) * 0x9E3779B1u;
+@@ -725,7 +728,11 @@ int32_t modWeatherAt(int32_t screen)
+ 	if (draw >= 8) {
+ 		return 0;
+ 	}
+-	return (MOD_CLIMATE_DRAWS[climate - 1] >> (draw * 4)) & 15;
++	draw = (MOD_CLIMATE_DRAWS[climate - 1] >> (draw * 4)) & 15;
++	if (draw == MOD_WEATHER_HEAT && modTimeOfDay(HOUR) != 2) { /* the heat wave is a daytime weather: dusk (16 h) ends it, dawn (6 h) lets it come */
++		return 0;
++	}
++	return draw;
+ }
+ 
+ static void tickWeather(void)
+-- 
+2.55.0
+

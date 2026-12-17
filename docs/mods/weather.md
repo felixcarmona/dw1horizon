@@ -1,7 +1,7 @@
 # Weather
 
-Outdoor screens can have light rain, a storm (rain, a darker picture and lightning), a blizzard, mist or a
-sandstorm. It is drawn over the map, brings out a few wild Digimon that are seen in no other way, and tilts the
+Outdoor screens can have light rain, a storm (rain, a darker picture and lightning), a blizzard, mist, a
+sandstorm or a heat wave. It is drawn over the map, brings out a few wild Digimon that are seen in no other way, and tilts the
 field battles fought under it.
 
 OPTIONS has a **WEATHER** switch (ON by default); OFF, no screen has weather ([options](options.md)).
@@ -20,15 +20,25 @@ OPTIONS has a **WEATHER** switch (ON by default); OFF, no screen has weather ([o
 |---|---|---|
 | temperate | Native Forest, Coela Point, Dragon Eye Lake, Drill Tunnel Entrance, Digimon Bridge, Kunemon's Bed, Amida Forest, Green Gym, Volume Villa, Toy Town, File City, Ancient Glacial Region | rain 2, storm 1, mist 1 |
 | jungle | Tropical Jungle, Mangrove Region, Geko Swamp, Beetle Land, Ancient Dino Region | rain 3, storm 2, mist 1 |
-| mountain | Mt. Panorama (all four areas), Overdell, Ancient Speedy Region | rain 1, storm 2, mist 2 |
-| desert | Great Canyon (all areas), Fortress Entrance | sandstorm 4 |
-| savanna | Gear Savanna | sandstorm 2, rain 1, storm 1 |
+| mountain | Mt. Panorama (all four areas), Ancient Speedy Region | rain 1, storm 2, mist 2 |
+| desert | Great Canyon (all areas), Fortress Entrance | sandstorm 3, heat wave 3 |
+| savanna | Gear Savanna | sandstorm 2, rain 1, storm 1, heat wave 3 |
 | cold | Freezeland | blizzard 5 |
 | misty | Misty Trees (its own mist is always there) | rain 3, storm 1 |
 | wasteland | Trash Mountain, Overdell Cemetery | mist 2, rain 1 |
+| volcanic | Overdell, the Drill Tunnel's open screen | heat wave 3, storm 2, rain 1, mist 1 |
 
 A new screen names its climate in its file (`"climate": "savanna"`, see `tools/screens.py`); without the key it never
 has weather. The original areas' climates are the table `MOD_AREA_CLIMATE` of the patch, by area name.
+
+**Heat wave.** A daytime weather: nothing falls, a faint orange glow lies over the picture and a quiet hiss plays. It
+follows the game's own time of day (`content/tables/daytime.json`): it is cleared whenever it is not day, so it fades out
+when dusk starts at 16:00, never comes at night and, when drawn for the 4-8 h block, starts at dawn (6:00). Desert
+(Great Canyon, Fortress Entrance), savanna (Gear Savanna) and the volcanic climate draw it. Volcanic is a ninth climate
+for Overdell and the one Drill Tunnel screen that is outdoors (TUNN09); the Lava Cave and the rest of the Drill Tunnel
+have no day and night cycle, so like every interior they have no weather. The Horizon-added Overdell Pass screens
+(330-335) are desert and so get it too. The chances per draw of 32 are a share of the daytime: 3/32 is about 9 % of the
+blocks it can show in.
 
 ## Forecast
 
@@ -38,17 +48,18 @@ has weather. The original areas' climates are the table `MOD_AREA_CLIMATE` of th
 python3 tools/weather.py odds
 python3 tools/weather.py forecast jungle --day 3 --days 5
 python3 tools/weather.py find blizzard cold        # the next date with it: set the clock there to test
+python3 tools/weather.py find heat savanna         # (the hour it prints is a daytime one)
 python3 tools/weather.py check                     # its tables against the patch's
 ```
 
 ## Digimon of a weather
 
 A screen's setup can place a Digimon only in one weather: the story language's `when=weather.rain` on a new NPC
-(`storm`, `blizzard`, `mist`, `sandstorm`, `clear`; [story language](story-language.md)). The executable writes the
+(`storm`, `blizzard`, `mist`, `sandstorm`, `heat`, `clear`; [story language](story-language.md)). The executable writes the
 weather of the screen being loaded into the unsaved pstat 127, which the setup tests, so the Digimon is there when the
 player arrives in that weather and stays until the screen is left; with WEATHER off in OPTIONS it never comes.
 
-The story has five, one per weather, each a wild Digimon a little stronger than its screen's own
+The story has six, one per weather, each a wild Digimon a little stronger than its screen's own
 (`story/mods/what-the-island-forgot/arcs/weather/`):
 
 | Weather | Screen | Digimon |
@@ -58,6 +69,7 @@ The story has five, one per weather, each a wild Digimon a little stronger than 
 | sandstorm | Fortress Entrance (40) | Ankylomon |
 | blizzard | Freezeland (89) | Sorcermon |
 | mist | Overdell Cemetery (35) | Kyukimon |
+| heat wave | Gear Savanna (73) | Solarmon |
 
 Overdell Cemetery has no free NPC slot, so Kyukimon takes the third Soulmon's (`take_over(soulmon6, ..., when=weather.mist)`):
 in the mist Kyukimon stands there, in any other weather nobody does. The other two Soulmon come and go as in the original
@@ -109,6 +121,7 @@ does 20 % more damage and one of the element it hinders 20 % less, for the partn
 | blizzard | Ice | Nature |
 | mist | Darkness and Light | nothing |
 | sandstorm | Earth | Air |
+| heat wave | Fire | Ice |
 
 Tournament and versus fights are indoors and have none; an online fight ignores it. Nothing on screen says so yet.
 `python3 tools/dev/playtest/weather_battle_host.py build/decomp-int` compiles the function and checks every weather
@@ -126,8 +139,8 @@ Cost: 2 248 bytes of the main executable (so of the heap), 6 bytes of state.
 
 ## Sound
 
-Rain, storm, blizzard and sandstorm play a quiet looped hiss from the always-loaded effects bank (the noise sample of
+Rain, storm, blizzard, sandstorm and the heat wave play a quiet looped hiss from the always-loaded effects bank (the noise sample of
 SL program 1), pitched per weather and faded in and out with the weather level; mist is silent. A storm adds a soft
 thunder (the SL thunder effect) a moment after each lightning flash. The loop takes a free effect voice and is
 re-taken if a battle or menu stops the effects. No new samples, so no SPU memory is spent. Volumes are the
-`MOD_WEATHER_VOL` table in `overworld.c`, kept low on purpose.
+`MOD_WEATHER_VOL` table in `overworld.c`, kept low on purpose (the heat wave's is the quietest, a faint high hiss).

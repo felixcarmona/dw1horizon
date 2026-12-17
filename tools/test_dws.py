@@ -2844,7 +2844,8 @@ class PythonMods(unittest.TestCase):
         executable writes at every map load (engine.weather, 127)."""
         for when, rule, test in (('weather.mist or weather.storm', 'pstat(127) == 4 or pstat(127) == 2', 'IF p127 == 4, or p127 == 2, else'),
                                  ('weather.rain and clock.hour >= 20', 'pstat(127) == 1 and clock.hour >= 20', 'IF p127 == 1, and p107 >= 20, else'),
-                                 ('not weather.clear', 'pstat(127) != 0', 'IF p127 != 0, else')):
+                                 ('not weather.clear', 'pstat(127) != 0', 'IF p127 != 0, else'),
+                                 ('weather.heat', 'pstat(127) == 6', 'IF p127 == 6, else')):
             root, (p,) = self.mod({'a.py': self.HOUSE + f'g = house.npc(Species.Bakemon, at=(-450, -650), behaves_like=tokomon, when={when})\n'
                                                        '@g.on_talk\ndef t():\n    say("Boo.")\n'})
             self.assertEqual(errors_of_py(p), '')
@@ -2853,7 +2854,7 @@ class PythonMods(unittest.TestCase):
             mh = open(os.path.join(run, 'scn', 'maphead', 'maphead.scn.txt'), encoding='utf-8').read()
             self.assertIn(f'    {test} dws_presence_218_4\n    LOAD_DIGIMON 37', mh)
         root, (p,) = self.mod({'a.py': self.HOUSE + 'g = house.npc(Species.Bakemon, at=(-450, -650), behaves_like=tokomon, when=weather.hail)\n'})
-        self.assertIn('weather.clear, weather.rain, weather.storm, weather.blizzard, weather.mist, weather.sandstorm', errors_of_py(p))
+        self.assertIn('weather.clear, weather.rain, weather.storm, weather.blizzard, weather.mist, weather.sandstorm, weather.heat', errors_of_py(p))
 
     def test_take_over_with_presence(self):
         """take_over(npc, when=...) makes the slot's presence the mod's: the base's placements of that slot (Overdell Cemetery's

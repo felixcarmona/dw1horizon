@@ -11,30 +11,49 @@ Usage:
   weather.py odds                                                each climate's chances
   weather.py check                                               the tables here against the patch's
 """
-import argparse, os, re, sys
+import argparse, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATCHES = os.path.join(ROOT, 'mods', 'patches')      # the tables as the last patch of the series to write them has them
 
-WEATHERS = ('clear', 'rain', 'storm', 'blizzard', 'mist', 'sandstorm')
-CLIMATES = ('temperate', 'jungle', 'mountain', 'desert', 'savanna', 'cold', 'misty', 'wasteland')   # from 1, as tools/screens.py
-DRAWS = (0x00002411, 0x00422111, 0x00044221, 0x00005555, 0x00002155, 0x00033333, 0x00002111, 0x00000144)
+WEATHERS = ('clear', 'rain', 'storm', 'blizzard', 'mist', 'sandstorm', 'heat')
+CLIMATES = ('temperate', 'jungle', 'mountain', 'desert', 'savanna', 'cold', 'misty', 'wasteland', 'volcanic')   # from 1, as tools/screens.py
+DRAWS = (0x00002411, 0x00422111, 0x00044221, 0x00666555, 0x06662155, 0x00033333, 0x00002111, 0x00000144, 0x06664221)
 BLOCK_HOURS = 4
+HEAT = WEATHERS.index('heat')
 DAYS_PER_YEAR = 30
 
 # the climate of each original area (MapEntry.loadingName, the names of docs/reference/world.md)
 AREA_CLIMATE = {
-    0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 2, 6: 2, 7: 3, 9: 3, 10: 3, 11: 3, 18: 3, 19: 8, 20: 4, 21: 4, 22: 4, 23: 4, 24: 4, 30: 5,
+    0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 2, 6: 2, 7: 3, 9: 3, 10: 3, 11: 3, 12: 9, 18: 9, 19: 8, 20: 4, 21: 4, 22: 4, 23: 4, 24: 4, 30: 5,
     31: 2, 32: 1, 33: 3, 34: 6, 36: 1, 38: 7, 39: 4, 40: 6, 41: 2, 42: 1, 43: 1, 50: 1, 56: 8, 58: 2, 68: 1, 69: 1,
 }
 
 
+def daytime(hour):
+    """modTimeOfDay(hour) == day (content/tables/daytime.json: dawn 6 h, dusk 16 h, night 20 h)."""
+    with open(os.path.join(ROOT, 'content', 'tables', 'daytime.json'), encoding='utf-8') as f:
+        hours = json.load(f)['daytime']['hours']
+    return hours['dawn'] <= hour < hours['dusk']
+
+
 def weather(climate, year, day, hour):
-    """The weather id (index of WEATHERS) a climate (1-8) has at that date and hour."""
+    """The weather id (index of WEATHERS) a climate (1-9) has at that date and hour: the draw of its block of four hours,
+    and the heat wave only in the daytime."""
     if not 1 <= climate <= len(CLIMATES): return 0
     h = ((((year * DAYS_PER_YEAR + day) * 6 + hour // BLOCK_HOURS) * 16 + climate) * 0x9E3779B1) & 0xFFFFFFFF
     h = (((h ^ (h >> 15)) * 0x85EBCA6B)  & 0xFFFFFFFF) >> 27
-    return (DRAWS[climate - 1] >> (h * 4)) & 15 if h < 8 else 0
+    w = (DRAWS[climate - 1] >> (h * 4)) & 15 if h < 8 else 0
+    return 0 if w == HEAT and not daytime(hour) else w
+
+
+def block_weather(climate, year, day, block_hour):
+    """(weather, an hour of it) for the block that starts at block_hour: a heat wave drawn for a block that starts before dawn
+    shows from dawn, so that hour is the one to set the clock to."""
+    for hour in range(block_hour, block_hour + BLOCK_HOURS):
+        w = weather(climate, year, day, hour)
+        if w: return w, hour
+    return 0, block_hour
 
 
 def climate_id(name):
@@ -61,6 +80,13 @@ def check():
                 old = [l[1:] for l in old.splitlines()]; new = [l[1:] for l in new.splitlines()]
                 for o, n in zip(old, new):
                     if o in rows: rows[rows.index(o)] = n
+            lines = text.split('\n')              # rows added after a row the table has (` row` then `+row`): a new entry at the end
+            for k, line in enumerate(lines[:-1]):
+                if line[1:] in rows and line[:1] == ' ' and lines[k + 1].startswith('+') and '0x' in lines[k + 1]:
+                    j = k + 1
+                    while j < len(lines) and lines[j].startswith('+') and not lines[j].startswith('+++'):
+                        j += 1
+                    rows[rows.index(line[1:]) + 1:rows.index(line[1:]) + 1] = [l[1:] for l in lines[k + 1:j]]
         return [int(x, 16) for x in re.findall(r'0x[0-9A-Fa-f]+', re.sub(r'/\*.*?\*/', '', '\n'.join(rows)))]
     bad = []
     if table('MOD_CLIMATE_DRAWS') != list(DRAWS): bad.append('MOD_CLIMATE_DRAWS')
@@ -92,14 +118,15 @@ def main():
     if a.cmd == 'forecast':
         for d in range(a.day, a.day + a.days):
             y, dd = a.year + d // DAYS_PER_YEAR, d % DAYS_PER_YEAR
-            print(f'year {y} day {dd:2}: ' + '  '.join(f'{h:02}h {WEATHERS[weather(c, y, dd, h)]:9}' for h in range(0, 24, BLOCK_HOURS)))
+            print(f'year {y} day {dd:2}: ' + '  '.join(f'{h:02}h {WEATHERS[block_weather(c, y, dd, h)[0]]:9}' for h in range(0, 24, BLOCK_HOURS)))
         return 0
     want = WEATHERS.index(a.weather)
     for d in range(a.day, a.day + 3000):
         y, dd = a.year + d // DAYS_PER_YEAR, d % DAYS_PER_YEAR
         for h in range(0, 24, BLOCK_HOURS):
-            if weather(c, y, dd, h) == want:
-                print(f'year {y} day {dd} hour {h}'); return 0
+            w, hour = block_weather(c, y, dd, h)
+            if w == want:
+                print(f'year {y} day {dd} hour {hour}'); return 0
     print('never: that climate does not draw it'); return 1
 
 
