@@ -7,6 +7,7 @@
   "attribute": "virus",
   "specialties": ["battle", "mech", "water"],
   "fields": ["deep-savers"],
+  "types": ["human"],
   "techniques": ["Megaton Punch", "Muscle Charge", "War Cry", "Sonic Jab", "Tremar", "Dynamite Kick (44)",
                  "Pulse Laser", "Power Crane", "Full Potential", "Metal Sprinter", "Dark Shot",
                  "Bubble Shot", "Aqua Jet", "Rain Dance", "Whirlpool", "Hydro Cannon"],

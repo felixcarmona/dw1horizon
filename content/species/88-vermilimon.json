@@ -15,6 +15,7 @@
   "attribute": "vaccine",
   "specialties": ["earth", "fire", "battle"],
   "fields": ["nature-spirits"],
+  "types": ["dino"],
   "techniques": ["Prominence Beam", "Heat Laser", "Red Inferno", "Meltdown", "Megaton Punch", "Counter", "Tremar",
                  "Inifinity Burn", "Fire Tower", "Muscle Charge", "Volcanic Strike", "Stone Skin",
                  "Boulder Crash", "Fissure", "Stalagmite", "Landslide"],

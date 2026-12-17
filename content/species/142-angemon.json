@@ -5,6 +5,7 @@
   "attribute": "vaccine",
   "specialties": ["air", null, "battle"],
   "fields": ["wind-guardians", "virus-busters"],
+  "types": ["wing", "human"],
   "techniques": [],
   "drop": {"item": "sm.recovery", "percent": 0},
   "effects_like": 20,

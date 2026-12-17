@@ -4,6 +4,7 @@
   "level": "none",
   "attribute": "none",
   "specialties": ["fire", null, null],
+  "types": ["human"],
   "techniques": null,
   "drop": {"item": "sm.recovery", "percent": 10},
   "effects_like": 0,

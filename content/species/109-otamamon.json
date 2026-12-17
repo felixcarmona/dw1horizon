@@ -7,6 +7,7 @@
   "attribute": "data",
   "specialties": ["water", "ice", null],
   "fields": ["nature-spirits", "deep-savers"],
+  "types": ["aberration"],
   "techniques": ["Tear Drop", "Water Blit", "Aqua Magic", "Winter Blast", "Ice Needle", "Giga Freeze", "Ice Statue",
                  "Super Slap", "Bubble Shot", "Aqua Jet", "Rain Dance"],
   "drop": {"item": "MP Floppy", "percent": 0},

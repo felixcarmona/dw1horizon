@@ -7,6 +7,7 @@
   "attribute": "vaccine",
   "specialties": ["earth", "battle", "nature"],
   "fields": ["nature-spirits"],
+  "types": ["dino"],
   "techniques": ["Tremar", "Megaton Punch", "Muscle Charge", "War Cry", "Sonic Jab", "Dynamite Kick (44)",
                  "Green Trap", "Mass Morph", "Insect Plague", "Poison Claw",
                  "Iga School Knife Throw", "Rock Throw", "Sand Blast", "Stone Skin",

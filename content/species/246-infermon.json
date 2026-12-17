@@ -7,6 +7,7 @@
   "attribute": "virus",
   "specialties": ["mech", "nature", "dark"],
   "fields": ["nightmare-soldiers", "dark-area"],
+  "types": ["aberration"],
   "techniques": ["Pulse Laser", "Metal Sprinter", "DG Dimension", "All Range Beam", "Delete Program",
                  "Reverse Prog", "Power Crane", "Full Potential", "Death Grip", "Poison Powder",
                  "Bug", "Insect Plague", "Mass Morph", "Genoside Attack", "Nightmare", "Venom Mist"],

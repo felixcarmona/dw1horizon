@@ -7,6 +7,7 @@
   "attribute": "data",
   "specialties": ["fire", "battle", null],
   "fields": ["nature-spirits", "nightmare-soldiers", "wind-guardians"],
+  "types": ["animal"],
   "techniques": ["Spit Fire", "Fire Tower", "Heat Laser", "Red Inferno", "Magma Bomb", "Meltdown",
                  "Dynamite Kick (44)", "Muscle Charge", "War Cry", "Sonic Jab", "Fireball"],
   "drop": {"item": "sm.recovery", "percent": 10},

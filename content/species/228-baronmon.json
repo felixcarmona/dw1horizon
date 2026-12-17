@@ -7,6 +7,7 @@
   "attribute": "virus",
   "specialties": ["fire", "battle", "weapon"],
   "fields": ["nightmare-soldiers"],
+  "types": ["human"],
   "techniques": ["Spit Fire", "Fire Tower", "Red Inferno", "Heat Laser", "Magma Bomb", "Meltdown", "Muscle Charge",
                  "War Cry", "Sonic Jab", "Tremar", "Meteor Wing", "Quick Slash", "Blade Throw",
                  "Armor Break", "War Stance", "Cross Cutter"],

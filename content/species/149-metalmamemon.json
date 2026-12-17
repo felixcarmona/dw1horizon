@@ -5,6 +5,7 @@
   "attribute": "data",
   "specialties": ["battle", "mech", "light"],
   "fields": ["metal-empire", "virus-busters"],
+  "types": ["aberration"],
   "techniques": ["Buster Dive", "Pulse Laser", "Metal Sprinter", "All Range Beam", "Energy Bomb", "Heaven's Ring",
                  "Judgment Ray"],
   "drop": {"item": "Def. Chip", "percent": 100},

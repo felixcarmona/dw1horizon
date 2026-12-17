@@ -5,6 +5,7 @@
   "attribute": "virus",
   "specialties": ["nature", "ice", null],
   "fields": ["nature-spirits"],
+  "types": ["aberration"],
   "techniques": ["Poison Claw", "Charm Perfume", "Poison Powder", "Tear Drop", "Water Blit"],
   "drop": {"item": "Double flop", "percent": 5},
   "effects_like": 46,

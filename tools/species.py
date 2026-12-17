@@ -150,6 +150,7 @@ ELEMENTS = ['fire', 'battle', 'air', 'nature', 'ice', 'mech', 'filth', 'dark', '
 # the canon Fields of a species ("fields"); a cup can ask for one (the bit of its index in the cup tags)
 FIELDS = ['nature-spirits', 'deep-savers', 'nightmare-soldiers', 'wind-guardians', 'metal-empire', 'virus-busters',
           'dragons-roar', 'jungle-troopers', 'dark-area', 'unknown']
+TYPES = ['dino', 'wing', 'animal', 'human', 'aberration']        # the kind(s) of a species ("types"); the Type cups keep their own id lists
 SLEEP_CYCLES = ['16:00-01:00', '19:00-04:00', '22:00-07:00', '02:00-11:00', '07:00-16:00', '10:00-19:00',
                 'fresh', 'in-training']                             # SLEEP_PATTERN rows (partner_impl.c)
 TRAINING_TYPES = ['even', 'offense-speed', 'mp-brains', 'hp-defense', 'all-low']   # TRN_calculateTrainingMultiplier
@@ -603,7 +604,7 @@ def stats_json(v):
 
 
 # ------------------------------------------------------------------ the file format: dict <-> JSON
-KEY_ORDER = ['id', 'name', '_source', 'level', 'vanilla', 'vanilla_as', 'off', 'attribute', 'specialties', 'fields', 'techniques', 'finisher', 'drop', 'effects_like', 'own_effect', 'model',
+KEY_ORDER = ['id', 'name', '_source', 'level', 'vanilla', 'vanilla_as', 'off', 'attribute', 'specialties', 'fields', 'types', 'techniques', 'finisher', 'drop', 'effects_like', 'own_effect', 'model',
              'texture', 'voice', 'battle_music', 'reincarnation_stats', 'new_game_technique', 'boosted_technique', 'trait', 'status_screen_position',
              'partner_voice', 'item_distance', 'training', 'condition_bubble', 'effect_origins', 'effect_origin_fallback', 'effect_origin_fallback_always', 'wild', 'sizing', 'size', 'needs_ram_mb',
              'off_chart', 'partner', 'care', 'evolution']
@@ -876,6 +877,9 @@ def validate(s):
     bad = [f for f in s.get('fields', []) if f not in FIELDS]
     if bad or len(set(s.get('fields', []))) != len(s.get('fields', [])):
         raise SystemExit(f'{p}: fields: {", ".join(bad) or "a repeated Field"} (Fields: {", ".join(FIELDS)})')
+    bad = [x for x in s.get('types', []) if x not in TYPES]
+    if bad or len(set(s.get('types', []))) != len(s.get('types', [])):
+        raise SystemExit(f'{p}: types: {", ".join(bad) or "a repeated Type"} (Types: {", ".join(TYPES)})')
     t = s['id']
     if not 0 <= t < NUM_DIGIMON: raise SystemExit(f'{p}: id {t} must be 0..{NUM_DIGIMON - 1} (the executable\'s capacity)')
     m = s['model']

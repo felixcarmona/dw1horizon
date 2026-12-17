@@ -7,6 +7,7 @@
   "attribute": "virus",
   "specialties": ["weapon", "battle", "air"],
   "fields": ["nightmare-soldiers", "unknown"],
+  "types": ["human"],
   "techniques": ["Sonic Jab", "Dynamite Kick (44)", "Muscle Charge", "War Cry", "Tremar", "Counter", "Wind Cutter",
                  "Static Elect", "Electric Cloud", "Confused Storm", "Death Claw", "Quick Slash",
                  "Blade Throw", "Armor Break", "War Stance", "Cross Cutter"],

@@ -7,6 +7,7 @@
   "attribute": "vaccine",
   "specialties": ["mech", "fire", "battle"],
   "fields": ["nature-spirits", "deep-savers", "nightmare-soldiers", "metal-empire", "virus-busters", "dragons-roar"],
+  "types": ["dino"],
   "techniques": ["Pulse Laser", "Delete Program", "DG Dimension", "All Range Beam", "Reverse Prog", "Power Crane",
                  "Inifinity Burn", "Prominence Beam", "Meltdown", "Magma Bomb", "Megaton Punch",
                  "Counter", "Dynamite Kick (44)", "Giga Scissor Claw"],

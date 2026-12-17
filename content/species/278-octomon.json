@@ -7,6 +7,7 @@
   "attribute": "virus",
   "specialties": ["water", "ice", "battle"],
   "fields": ["deep-savers"],
+  "types": ["aberration"],
   "techniques": ["Water Blit", "Tear Drop", "Aqua Magic", "Winter Blast", "Ice Needle", "Giga Freeze", "Sonic Jab",
                  "Muscle Charge", "War Cry", "Tremar", "Hydro Pressure", "Bubble Shot", "Aqua Jet",
                  "Rain Dance", "Whirlpool", "Hydro Cannon"],

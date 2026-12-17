@@ -7,6 +7,7 @@
   "attribute": "virus",
   "specialties": ["air", "mech", "battle"],
   "fields": ["metal-empire"],
+  "types": ["human"],
   "techniques": ["Thunder Justice", "Megalo Spark", "Spinning Shot", "Hurricane", "Confused Storm", "Wind Cutter",
                  "Power Crane", "DG Dimension", "All Range Beam", "Delete Program", "Megaton Punch",
                  "Counter", "Dynamite Kick (44)", "Sonic Jab", "Genoside Attack"],

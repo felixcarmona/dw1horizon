@@ -5,6 +5,7 @@
   "attribute": "data",
   "specialties": ["battle", "mech", "light"],
   "fields": ["metal-empire", "virus-busters", "unknown"],
+  "types": ["aberration"],
   "techniques": ["Megaton Punch", "Buster Dive", "Metal Sprinter", "Full Potential", "Smiley Bomb", "Flash Burst",
                  "Judgment Ray"],
   "drop": {"item": "Quick Chip", "percent": 100},

@@ -6,6 +6,7 @@
   "attribute": "data",
   "specialties": ["earth", "battle", "nature"],
   "fields": ["nature-spirits"],
+  "types": ["animal"],
   "techniques": ["Sonic Jab", "Dynamite Kick (44)", "Megaton Punch", "Counter", "Buster Dive", "Tremar", "War Cry",
                  "Muscle Charge", "Green Trap", "Charm Perfume", "Drill Spin", "Rock Throw",
                  "Sand Blast", "Stone Skin", "Boulder Crash", "Fissure"],
