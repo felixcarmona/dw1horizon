@@ -3,6 +3,7 @@
 tests the column at x +- radius over z +- radius/2; along z the row at z +- radius over x +- radius/2; tiles with bit 0x80
 block), from the map's spawn points, on a 10-unit lattice. Tamer radius 100 (content/species/0-main-character.json).
 reach(map) -> set of (x, z)."""
+import os
 import sys
 from pathlib import Path
 from collections import deque
@@ -344,7 +345,10 @@ def check_recipe_arrivals(m, name='', traps=True):
     """Every used warp's spawn stands on a free tile and no tile within one step of it carries that warp's own exit
     value: an arrival on (or beside) its own exit tiles bounces straight back, and `reachable` cannot see it (it seeds
     from the spawns). Exits with no target are skipped. With traps (new screens), no free tile may hold a point where
-    the tamer can never move again (trap_tiles); a retouch of an original screen keeps the original's own."""
+    the tamer can never move again (trap_tiles); a retouch of an original screen keeps the original's own.
+    It only checks: tools/derive --release-verified (DW_RELEASE_VERIFIED=1) leaves it out."""
+    if os.environ.get('DW_RELEASE_VERIFIED') == '1':
+        return
     for k, w in enumerate(m.warps):
         if w['targetMap'] == -1: continue
         tx, tz = int(w['x'] / 100) + 50 - (1 if w['x'] < 0 else 0), 49 - int(w['z'] / 100) + (1 if w['z'] < 0 else 0)

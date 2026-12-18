@@ -166,7 +166,8 @@ def _facts(a, out, need=True):
 # comes out different (dwpatch.py _local_holes3).
 VERIFIED_SKIPS = ('storyheap step (the story passes\' heap check against DIGI.DAT)',
                   'story finish: city_residents.verify of every pass',
-                  'story passes: check_named_pages (pages taller than their box)')
+                  'story passes: check_named_pages (pages taller than their box)',
+                  'maps and retouch: the recipes\' own checks (story-spawns, pickups, arrivals)')
 VERIFIED_STEPS = ('storyheap',)
 
 

@@ -227,6 +227,33 @@ class ReleaseVerified(unittest.TestCase):
         from tools.derive import __main__ as D
         self.assertFalse(D.Ctx('/nonexistent', None).verified)
 
+    def test_map_checks_run_unless_verified(self):
+        from unittest import mock
+        from tools.derive.steps import maps
+        entries = [{'step': 'maps', 'check': 'story-spawns'}, {'step': 'maps', 'check': 'pickups'}]
+        for verified in (False, True):
+            ran = []
+            ctx = types.SimpleNamespace(verified=verified, root=ROOT, out='/nonexistent', run=lambda *a, **k: ran.append(a),
+                                        path=lambda *p: '/nonexistent')
+            with mock.patch.object(maps, 'entries', lambda c, step: entries), \
+                    mock.patch.object(maps, 'step_outputs', lambda c, step: []), \
+                    mock.patch.object(maps.runner, 'strict', lambda: False):
+                maps.finish_step(ctx, 'maps')
+            self.assertEqual(bool(ran), not verified)
+
+    def test_recipe_arrival_check_is_left_out_when_verified(self):
+        import os as _os
+        from unittest import mock
+        sys.path.insert(0, _os.path.join(ROOT, 'tools'))
+        from maps import reach
+        m = types.SimpleNamespace(warps=[{'targetMap': 1, 'x': 0, 'z': 0}], collision=[0x80] * 10000)
+        with mock.patch.dict(_os.environ, {'DW_RELEASE_VERIFIED': '1'}):
+            self.assertIsNone(reach.check_recipe_arrivals(m, 'T'))
+        with mock.patch.dict(_os.environ):
+            _os.environ.pop('DW_RELEASE_VERIFIED', None)
+            with self.assertRaises(SystemExit):
+                reach.check_recipe_arrivals(m, 'T')
+
 
 RAN = []
 
