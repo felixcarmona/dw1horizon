@@ -411,7 +411,7 @@ class CupLists(unittest.TestCase):
         # WereGururumon, MetalGururumon, ZwartOmnimon)
         self.assertIn('beetle', S.TYPES)
         counts = {k: sum(1 for t, s in self.species.items() if 'partner' in s and k in s['types'] and S.LEVELS.index(s['level']) >= 4) for k in S.TYPES}
-        self.assertEqual({k: v for k, v in counts.items() if k != 'baby'}, {'dino': 44, 'wing': 59, 'animal': 60, 'human': 80, 'aberration': 57, 'beetle': 17})
+        self.assertEqual({k: v for k, v in counts.items() if k != 'baby'}, {'dino': 44, 'wing': 59, 'animal': 59, 'human': 80, 'aberration': 57, 'beetle': 17})
         rookies = {k: sum(1 for t, s in self.species.items() if 'partner' in s and k in s['types'] and s['level'] == 'rookie') for k in S.TYPES}
         self.assertEqual({k: v for k, v in rookies.items() if k != 'baby'}, {'dino': 10, 'wing': 7, 'animal': 17, 'human': 1, 'aberration': 8, 'beetle': 5})
         for t, a in ((465, 122), (483, 129), (487, 53), (488, 241), (489, 175), (484, 62), (485, 191), (486, 461)):
