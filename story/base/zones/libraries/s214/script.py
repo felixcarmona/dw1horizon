@@ -179,38 +179,35 @@ def step0():    # section 51
                 take_picked(all=True)
                 give(Item.NobleMane)
             jump_to_script(204, 51)
-        # Meat stands in until the item exists: it should be V-Wings (docs/reference/combat.md, "Cup prizes that wait for an item").
         elif tournament.cup == 13:
             give(bits=8000)
             narrator.say(t51.u34)
-            give(Item.Meat)
+            give(Item.VWings)
             if engine.item_did_not_fit:
                 slot0.say(t51.u35)
                 pick_item()
                 take_picked(all=True)
-                give(Item.Meat)
+                give(Item.VWings)
             jump_to_script(204, 51)
-        # Meat stands in until the item exists: it should be Norse Hammer (docs/reference/combat.md, "Cup prizes that wait for an item").
         elif tournament.cup == 14:
             give(bits=8000)
             narrator.say(t51.u36)
-            give(Item.Meat)
+            give(Item.NorseHammer)
             if engine.item_did_not_fit:
                 slot0.say(t51.u37)
                 pick_item()
                 take_picked(all=True)
-                give(Item.Meat)
+                give(Item.NorseHammer)
             jump_to_script(204, 51)
-        # Meat stands in until the item exists: it should be Spring Flower (docs/reference/combat.md, "Cup prizes that wait for an item").
         elif tournament.cup == 15:
             give(bits=8000)
             narrator.say(t51.u38)
-            give(Item.Meat)
+            give(Item.SpringFlower)
             if engine.item_did_not_fit:
                 slot0.say(t51.u39)
                 pick_item()
                 take_picked(all=True)
-                give(Item.Meat)
+                give(Item.SpringFlower)
             jump_to_script(204, 51)
         elif tournament.cup == 16:
             give(bits=8000)

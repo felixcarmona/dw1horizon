@@ -1062,6 +1062,15 @@ class Item(IntEnum):
     BoardFragment2 = 129
     BoardFragment3 = 130
     ChaoticClaw = 131
+    VWings = 132
+    NorseHammer = 133
+    SpringFlower = 134
+    MarbleBow = 135
+    EbonyChain = 136
+    AncientHorn = 137
+    Longsword = 138
+    MegaHorn = 139
+    GranJaw = 140
 
 class Tech(IntEnum):
     """Techniques (docs/data/techs.csv)."""

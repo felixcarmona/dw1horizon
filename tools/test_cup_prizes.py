@@ -101,18 +101,19 @@ class CupPrizes(unittest.TestCase):
 
     def test_specialty_cups_pay_8000_bits_and_the_councils_items(self):
         # 2026-12-17 (Panon): every specialty cup 8000 Bits and an item (the Filth Cup 5000 and Sunglasses). The council's
-        # V-Wings, Norse Hammer, Spring Flower, Marble Bow, Ebony Chain, Longsword and Ancient Horn are not in the item table
-        # yet: Meat (38) stands in (docs/decisions.md lists what each should become); the Coral Charm (113) and the Metal
-        # Part, Noble Mane and Giga Hand exist
+        # evolution items (132 to 138, content/items) pay Thunder, Cool, Gaia, Unholy, Holy, Blade and Rock; the Coral Charm
+        # (113) and the Metal Part, Noble Mane and Giga Hand exist
         ids = dict((n, int(v)) for n, v in re.findall(r'^    (\w+) = (\d+)$', (ROOT / 'typings/dw/__init__.pyi').read_text()
                                                       .split('class Item(')[1].split('\nclass ')[0], re.M))
         want = script_prizes()
-        stand_in = ids['Meat']
-        for cup, item in ((11, ids['MetalPart']), (12, ids['NobleMane']), (13, stand_in), (14, stand_in), (15, stand_in),
-                          (16, ids['GigaHand']), (38, stand_in), (39, stand_in), (40, ids['CoralCharm']), (41, stand_in),
-                          (42, stand_in)):
+        for cup, item in ((11, ids['MetalPart']), (12, ids['NobleMane']), (13, ids['VWings']), (14, ids['NorseHammer']),
+                          (15, ids['SpringFlower']), (16, ids['GigaHand']), (38, ids['EbonyChain']), (39, ids['MarbleBow']),
+                          (40, ids['CoralCharm']), (41, ids['Longsword']), (42, ids['AncientHorn'])):
             self.assertEqual(want[cup], (8, 1, [item]), cup)
+        self.assertEqual((ids['VWings'], ids['NorseHammer'], ids['SpringFlower'], ids['MarbleBow'], ids['EbonyChain'],
+                          ids['AncientHorn'], ids['Longsword']), (132, 133, 134, 135, 136, 137, 138))
         self.assertEqual(want[17], (5, 1, [ids['Sunglasses']]))
+        self.assertEqual(want[44], (5, 1, [ids['Longsword']]))   # the V-H Cup pays the Blade Cup's item
         items = {json.loads(p.read_text())['id'] for p in (ROOT / 'content/items').glob('*.json')}
         for cup in list(range(11, 17)) + [17] + list(range(38, 43)):
             self.assertIn(want[cup][2][0], items, cup)

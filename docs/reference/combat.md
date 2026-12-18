@@ -969,21 +969,20 @@ reserved bytes and header bits are described in
 ## Cup prizes that wait for an item
 
 Prizes are in the library scripts 214 (cups 0 to 21; cup 22 pays in Beetle Land, script 102 section 82) and 220 (cups 23 to 44); the cup card shows the same item in
-`CUP_PRIZE`. Eight cups pay a Meat (item 38) as a stand-in because the evolution item the council gave them does not
-exist yet (derived from the council's Arena proposal, `Arena.docx`). Amounts stay as they are (8000 Bits for the
-specialty cups, 5000 for V-H). When an item is created, change the item in the script and in `CUP_PRIZE`, and the
-stand-in rows of `tools/test_cup_prizes.py`.
+`CUP_PRIZE`. Since 2026-12-18 seven cups pay the council's evolution item (items 132 to 138) instead of the Meat that stood in
+for it; only the Beetle Cup still waits (Giant Meat, below). Amounts are 8000 Bits for the specialty cups and 5000 for V-H.
+When the Beetle prize is made, change the item in script 102 and the stand-in row of `tools/test_cup_prizes.py`.
 
-| Cup | Meat today | Item it should pay | Evolution it serves |
+| Cup | Bits | Item it pays | Evolution it serves |
 |---|---|---|---|
-| 13 Thunder | 8000 Bits | V-Wings | AeroVeedramon |
-| 14 Cool | 8000 Bits | Norse Hammer | Zudomon |
-| 15 Gaia (Nature specialty) | 8000 Bits | Spring Flower | Blossomon |
-| 38 Unholy (Dark specialty) | 8000 Bits | Ebony Chain | LadyDevimon |
-| 39 Holy (Light specialty) | 8000 Bits | Marble Bow | Angewomon |
-| 41 Blade (Weapon specialty) | 8000 Bits | Longsword | Knightmon |
-| 42 Rock (Earth specialty) | 8000 Bits | Ancient Horn | Triceramon |
-| 44 V-H | 5000 Bits | Longsword | Knightmon |
+| 13 Thunder | 8000 Bits | V-Wings (132) | AeroVeedramon |
+| 14 Cool | 8000 Bits | Norse Hammer (133) | Zudomon |
+| 15 Gaia (Nature specialty) | 8000 Bits | Spring Flower (134) | Blossomon |
+| 38 Unholy (Dark specialty) | 8000 Bits | Ebony Chain (136) | LadyDevimon |
+| 39 Holy (Light specialty) | 8000 Bits | Marble Bow (135) | Angewomon |
+| 41 Blade (Weapon specialty) | 8000 Bits | Longsword (138) | Knightmon |
+| 42 Rock (Earth specialty) | 8000 Bits | Ancient Horn (137) | Triceramon |
+| 44 V-H | 5000 Bits | Longsword (138) | Knightmon |
 | 22 Beetle (script 102 section 82, Beetle Land) | 8000 Bits | Mega Horn (if the final rival is HerculesKabuterimon) or Gran Jaw (if GranKuwagamon) | HerculesKabuterimon / GranKuwagamon |
 
 Longsword is the prize of two cups (Blade and V-H). Noble Mane (GrapLeomon) already exists and is the Grapple Cup's prize.
