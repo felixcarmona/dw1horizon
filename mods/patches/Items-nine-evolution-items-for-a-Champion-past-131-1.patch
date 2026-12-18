@@ -148,10 +148,10 @@ index 8c44ef12..f29dfb13 100644
  	/* MOD: the new items (128..) */
  	0x0b, 0x0b, 0x0b,
  	0x0a,
-+	/* MOD: the evolution items of a Champion (132..140): V-Wing, Norse Hammer, Spring Flower, Marble Bow, Ebony Chain,
++	/* MOD: the evolution items of a Champion (132..140): V-Wings, Norse Hammer, Spring Flower, Marble Bow, Ebony Chain,
 +	 * Ancient Horn, Longsword, Mega Horn, Gran Jaw */
-+	0x0e, 0x09, 0x13, 0x02, 0x04,
-+	0x09, 0x08, 0x0c, 0x01,
++	0x0e, 0x04, 0x13, 0x02, 0x04,
++	0x0b, 0x08, 0x0c, 0x01,
  };
  
  /* MOD: the Item Keeper's counts of the items past the disc's 128 (item.h keeperCount) */
@@ -159,7 +159,7 @@ index 8c44ef12..f29dfb13 100644
  	NULL,
  	/* MOD: Chaotic Claw, an evolution item (MOD_EVO_ITEMS) */
  	(ItemFunction)handleEvoItems,
-+	/* MOD: V-Wing, Norse Hammer, Spring Flower, Marble Bow, Ebony Chain, Ancient Horn, Longsword, Mega Horn, Gran Jaw (MOD_EVO_ITEMS) */
++	/* MOD: V-Wings, Norse Hammer, Spring Flower, Marble Bow, Ebony Chain, Ancient Horn, Longsword, Mega Horn, Gran Jaw (MOD_EVO_ITEMS) */
 +	(ItemFunction)handleEvoItems,
 +	(ItemFunction)handleEvoItems,
 +	(ItemFunction)handleEvoItems,
@@ -195,7 +195,7 @@ index ab9081bc..fe424e91 100644
        en_us: Chaotic Claw
 +    - name: V_WING
 +      ja: Vウイング
-+      en_us: V-Wing
++      en_us: V-Wings
 +    - name: NORSE_HAMMER
 +      ja: ノルスハンマー
 +      en_us: Norse Hammer
