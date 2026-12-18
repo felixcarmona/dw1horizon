@@ -639,12 +639,18 @@
  "s102.sec82.u3": [
   [
    "Siegerpreis: 8000 Bits!",
-   "{color 6}Riesenfleisch{color 1} erhalten!"
+   "{color 6}Mega-Horn{color 1} erhalten!"
   ]
  ],
  "s102.sec82.u4": [
   [
    "Items voll!"
+  ]
+ ],
+ "s102.sec82.u5": [
+  [
+   "Siegerpreis: 8000 Bits!",
+   "{color 6}Großkiefer{color 1} erhalten!"
   ]
  ],
  "s103.sec5.m0.o0": "Auf einem Trainingsplatz",

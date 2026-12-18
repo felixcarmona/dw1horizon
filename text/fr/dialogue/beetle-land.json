@@ -638,12 +638,18 @@
  "s102.sec82.u3": [
   [
    "Prix du vainqueur : 8000 Bits !",
-   "{color 6}Viande géante{color 1} obtenue !"
+   "{color 6}Méga corne{color 1} obtenue !"
   ]
  ],
  "s102.sec82.u4": [
   [
    "Inventaire plein !"
+  ]
+ ],
+ "s102.sec82.u5": [
+  [
+   "Prix du vainqueur : 8000 Bits !",
+   "{color 6}Grande mâchoire{color 1} obtenue !"
   ]
  ],
  "s103.sec5.m0.o0": "Dans un gymnase",

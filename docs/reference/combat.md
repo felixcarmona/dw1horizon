@@ -930,8 +930,8 @@ the start (`INITIAL_COMBAT_STATS`) and restores it at the end.
 - The Beetle Cup (22) is not in the table: Tentomon in Beetle Land registers it on the player's days 6 and 21 (`DAY` 5 and 20; entry the day before, 10:00 to 23:00 on the day). Script 102 (sections 81, 51), `tournament-rules.json` `beetleCup` (`day` 5, `period` 15: held when `DAY % period == day`) and routine 0x21 agree; a registration the day before is stored as tomorrow (`(DAY + 1) | 0x80`).
 - Winning the Beetle Cup (22) sets trigger 15 + 22 = 37, which is also `TRIGGER_TOURNAMENT_REGISTERED`
   (`utils2.c:653-663` clears it just before).
-- Beetle Cup rivals (Council, Panon, 2026-12-18; rule kind 10, `CUP_RULE_TAG_FINAL`, in the rival list `253, 10, 13`; the partner entry is still kind 8, bit 31, a Champion or higher of the Beetle type): six rivals drawn at random from every Beetle-type partner species of Rookie, Champion and Ultimate (cup-tag bit 13, 20 species: Kunemon, Dokunemon, Tentomon, Wormmon, Kokuwamon; ten Champions; Kimeramon, MegaKabuterimon, Okuwamon, Scorpiomon, Arukenimon), recruited or not (the recruit mark does not apply), and a seventh, the final, HerculesKabuterimon or GranKuwagamon at random (bit 14, never the partner itself). The final fights with +15 % on every stat, the same step the Grade cups give the recruitable originals (`STD_initializeOpponent`, before the caps), is placed in the half of the bracket the player is not in and wins its simulated pairings (`STD_setupParticipants`), so it is the rival of the third match. A recruitable original drawn in the six (Kabuterimon, Kuwagamon, Yanmamon, Kunemon, Dokunemon, Tentomon) keeps the +15 % that every such original has, recruited or not. The prize script cannot see who the final was (the arena returns only the number of matches won), so Giant Meat stands in for both items; when Mega Horn and Gran Jaw exist the arena has to hand the final's species back (a PStat or a trigger) for script 102 section 82 to choose.
-- Only first place of the Beetle Cup pays (8000 Bits and a Giant Meat as placeholder, which also sets `insect_contest_horn_helmet_won`; see the placeholder table below); second place hears the
+- Beetle Cup rivals (Council, Panon, 2026-12-18; rule kind 10, `CUP_RULE_TAG_FINAL`, in the rival list `253, 10, 13`; the partner entry is still kind 8, bit 31, a Champion or higher of the Beetle type): six rivals drawn at random from every Beetle-type partner species of Rookie, Champion and Ultimate (cup-tag bit 13, 20 species: Kunemon, Dokunemon, Tentomon, Wormmon, Kokuwamon; ten Champions; Kimeramon, MegaKabuterimon, Okuwamon, Scorpiomon, Arukenimon), recruited or not (the recruit mark does not apply), and a seventh, the final, HerculesKabuterimon or GranKuwagamon at random (bit 14, never the partner itself). The final fights with +15 % on every stat, the same step the Grade cups give the recruitable originals (`STD_initializeOpponent`, before the caps), is placed in the half of the bracket the player is not in and wins its simulated pairings (`STD_setupParticipants`), so it is the rival of the third match. A recruitable original drawn in the six (Kabuterimon, Kuwagamon, Yanmamon, Kunemon, Dokunemon, Tentomon) keeps the +15 % that every such original has, recruited or not. `STD_pickOpponents` hands the final's species to the prize script in the unsaved pstat 128 (`engine.cup_final`, written on every draw, 0 in a cup without a final): script 102 section 82 pays Gran Jaw when it is 210 (GranKuwagamon) and Mega Horn otherwise (HerculesKabuterimon, 60).
+- Only first place of the Beetle Cup pays (8000 Bits and Mega Horn or Gran Jaw by the final, which also sets `insect_contest_horn_helmet_won`; see the table below); second place hears the
   "too bad" line and gets nothing; the rest keep the Giant Meat (script 102 section 82; Council, 2026-12-18).
 - The per-cup lists (text, requirements, eligible, overlevel, rivals) live in section 10 of the arena script in
   `DG.SCN`, not in the executable; so does the meaning of each `TOURNAMENT_SCHEDULE` day.
@@ -970,8 +970,7 @@ reserved bytes and header bits are described in
 
 Prizes are in the library scripts 214 (cups 0 to 21; cup 22 pays in Beetle Land, script 102 section 82) and 220 (cups 23 to 44); the cup card shows the same item in
 `CUP_PRIZE`. Since 2026-12-18 seven cups pay the council's evolution item (items 132 to 138) instead of the Meat that stood in
-for it; only the Beetle Cup still waits (Giant Meat, below). Amounts are 8000 Bits for the specialty cups and 5000 for V-H.
-When the Beetle prize is made, change the item in script 102 and the stand-in row of `tools/test_cup_prizes.py`.
+for it, and the Beetle Cup pays Mega Horn or Gran Jaw by its final (below). Amounts are 8000 Bits for the specialty cups and 5000 for V-H.
 
 | Cup | Bits | Item it pays | Evolution it serves |
 |---|---|---|---|
@@ -983,7 +982,7 @@ When the Beetle prize is made, change the item in script 102 and the stand-in ro
 | 41 Blade (Weapon specialty) | 8000 Bits | Longsword (138) | Knightmon |
 | 42 Rock (Earth specialty) | 8000 Bits | Ancient Horn (137) | Triceramon |
 | 44 V-H | 5000 Bits | Longsword (138) | Knightmon |
-| 22 Beetle (script 102 section 82, Beetle Land) | 8000 Bits | Mega Horn (if the final rival is HerculesKabuterimon) or Gran Jaw (if GranKuwagamon) | HerculesKabuterimon / GranKuwagamon |
+| 22 Beetle (script 102 section 82, Beetle Land) | 8000 Bits | Mega Horn (139) if the final rival is HerculesKabuterimon, Gran Jaw (140) if GranKuwagamon (`engine.cup_final`) | MegaKabuterimon / Okuwamon |
 
 Longsword is the prize of two cups (Blade and V-H). Noble Mane (GrapLeomon) already exists and is the Grapple Cup's prize.
 Electro Ring (item 83), the Aberration Cup's prize, evolves a Rookie into Thundermon (252) like any native evolution

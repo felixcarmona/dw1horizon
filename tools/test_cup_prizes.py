@@ -118,6 +118,32 @@ class CupPrizes(unittest.TestCase):
         for cup in list(range(11, 17)) + [17] + list(range(38, 43)):
             self.assertIn(want[cup][2][0], items, cup)
 
+    def test_beetle_cup_pays_8000_bits_and_the_item_of_its_final(self):
+        # 2026-12-18 (Panon, council): Mega Horn (139) if the final is HerculesKabuterimon (60), Gran Jaw (140) if GranKuwagamon
+        # (210); C leaves the final's species in unsaved pstat 128 (engine.cup_final) when the rivals are drawn
+        script = (ROOT / 'story/base/zones/beetle-land/s102-106/script.py').read_text()
+        win = script.split('if tournament.cup == 22:', 1)[1].split('jump_to_script', 1)[0]
+        self.assertIn('give(bits=8000)', win)
+        self.assertIn('engine.cup_final == 210', win)
+        self.assertEqual(win.count('give(Item.GranJaw)'), 2)
+        self.assertEqual(win.count('give(Item.MegaHorn)'), 2)
+        self.assertNotIn('GiantMeat', win)
+        types = (ROOT / 'typings/dw/__init__.pyi').read_text()
+        self.assertIn('MegaHorn = 139', types)
+        self.assertIn('GranJaw = 140', types)
+        self.assertIn('cup_final: Var    # var 128', types)
+        species = {p.name.split('-', 1)[1]: int(p.name.split('-', 1)[0]) for p in (ROOT / 'content/species').glob('*.json')}
+        self.assertEqual((species['herculeskabuterimon.json'], species['grankuwagamon.json']), (60, 210))
+        c = (ROOT / 'mods/patches/Beetle-Cup-six-rivals-from-every-Beetle-type-Rookie-.patch').read_text()
+        self.assertIn('#define PSTAT_CUP_FINAL 128', c)
+        self.assertIn('writePStat(PSTAT_CUP_FINAL, (uint8_t)STD_CUP_FINALIST);', c)
+        for path in sorted(ROOT.glob('text/*/dialogue/beetle-land.json')):
+            d = json.loads(path.read_text())
+            names = json.loads((path.parents[1] / 'names.json').read_text())
+            for key, item in (('s102.sec82.u3', 139), ('s102.sec82.u5', 140)):
+                self.assertIn(names[f'main.ITEM_NAMES.{item}'], json.dumps(d[key], ensure_ascii=False), (path, key))
+                self.assertIn('8000', json.dumps(d[key]), (path, key))
+
     def test_the_row_the_card_leaves_out_is_blank(self):
         """The card draws the script's cup text without its fifth row: no language may put words there."""
         files = sorted(Path(__file__).resolve().parents[1].glob('text/*/dialogue/*.json'))

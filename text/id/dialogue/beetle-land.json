@@ -526,10 +526,18 @@
    "",
    "Hadiah juara: 8000 Bit!",
    "",
-   "Dapat {color 6}Daging Raksasa{color 1}!"
+   "Dapat {color 6}Mega Tanduk{color 1}!"
   ]
  ],
  "s102.sec82.u4": "Item penuh!",
+ "s102.sec82.u5": [
+  [
+   "",
+   "Hadiah juara: 8000 Bit!",
+   "",
+   "Dapat {color 6}Rahang Besar{color 1}!"
+  ]
+ ],
  "s103.sec5.m0.o0": "Tempat latihan, mungkin",
  "s103.sec5.m0.o1": "Arena, mungkin",
  "s103.sec5.u0": "Aku bosan latihan di sini. Enaknya ke mana?",

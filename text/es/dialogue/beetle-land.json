@@ -528,10 +528,18 @@
    "",
    "Premio: ¡8000 Bits!",
    "",
-   "¡Has ganado {color 6}Carne gigante{color 1}!"
+   "¡Has ganado {color 6}Mega cuerno{color 1}!"
   ]
  ],
  "s102.sec82.u4": "¡Objetos llenos!",
+ "s102.sec82.u5": [
+  [
+   "",
+   "Premio: ¡8000 Bits!",
+   "",
+   "¡Has ganado {color 6}Gran mandíbula{color 1}!"
+  ]
+ ],
  "s103.sec5.m0.o0": "En un gimnasio, supongo",
  "s103.sec5.m0.o1": "En el Coliseo, quizá",
  "s103.sec5.u0": "Yo aburrido entrenar aquí. ¿Qué hacer?",

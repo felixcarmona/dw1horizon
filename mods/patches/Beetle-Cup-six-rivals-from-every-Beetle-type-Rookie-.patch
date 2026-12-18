@@ -9,8 +9,8 @@ Subject: [PATCH] Beetle Cup: six rivals from every Beetle-type Rookie,
 ---
  include/dw/cup_rules.h |  4 ++++
  src/std/std_main.c     | 39 ++++++++++++++++++++++++++++++++++-----
- src/std/std_setup.c    | 40 +++++++++++++++++++++++++++++++---------
- 3 files changed, 69 insertions(+), 14 deletions(-)
+ src/std/std_setup.c    | 43 +++++++++++++++++++++++++++++++-------------
+ 3 files changed, 72 insertions(+), 14 deletions(-)
 
 diff --git a/include/dw/cup_rules.h b/include/dw/cup_rules.h
 index 73a5fef0..42e2df9c 100644
@@ -138,15 +138,17 @@ index 2a03b486..9d69975b 100644
  void STD_initializeCamera(void);
  void STD_renderArena1(void);
  void STD_freeArenaModel(void);
-@@ -173,6 +173,7 @@ static char STD_PATH_NEW_CUPS[] = "\\STDDAT\\GRADE\\NEWCUPS.BIN";
+@@ -173,6 +173,9 @@ static char STD_PATH_NEW_CUPS[] = "\\STDDAT\\GRADE\\NEWCUPS.BIN";
  #define STD_ARENA_TMD_SECTORS	13
  #define STD_ARENA_FIRST_SECTOR	(MOD_LANGS * STD_NEW_CUPS * STD_NEW_CUP_SECTORS)
  static int16_t STD_ARENA_CUP;
 +static uint16_t STD_CUP_FINALIST; /* MOD (cup rules): the species of the final of a CUP_RULE_TAG_FINAL cup (the Beetle Cup), else 0; set by STD_pickOpponents */
++#define PSTAT_CUP_FINAL 128 /* MOD (cup rules): unsaved pstat 128 (engine.cup_final in the story): the final of the Beetle Cup, for its prize script; 0 in the other cups */
++void writePStat(uint8_t index, uint8_t value);
  
  char STD_PATH_GRADE_STDDAT_GRADE_GRADED_TIM[] = "\\STDDAT\\GRADE\\GRADED.TIM";
  
-@@ -333,8 +334,8 @@ void STD_initializeOpponent(int16_t type, int16_t slot, uint8_t tier)
+@@ -333,8 +336,8 @@ void STD_initializeOpponent(int16_t type, int16_t slot, uint8_t tier)
  		break;
  	}
  	/* MOD: a recruitable original (id < NUM_RECRUITABLE_DIGIMON) fights with +15 % on every stat; the STD_pickOpponents
@@ -157,7 +159,7 @@ index 2a03b486..9d69975b 100644
  		mul *= 115;
  		div *= 100;
  	}
-@@ -598,6 +599,9 @@ static void STD_pickOpponents(uint16_t *arg)
+@@ -598,6 +601,9 @@ static void STD_pickOpponents(uint16_t *arg)
  	int32_t k;
  	int32_t n;
  	uint16_t t;
@@ -167,7 +169,7 @@ index 2a03b486..9d69975b 100644
  
  	partner = PARTNER_ENTITY.digimonEntity.entity.type;
  	own = DIGI_PARA(partner).level;
-@@ -621,6 +625,8 @@ static void STD_pickOpponents(uint16_t *arg)
+@@ -621,6 +627,8 @@ static void STD_pickOpponents(uint16_t *arg)
  	pool = (uint16_t *)allocateArray(STD_POOL_MAX * 2);
  	tags = (uint32_t *)allocateArray(0x800);
  	count = 0;
@@ -176,7 +178,7 @@ index 2a03b486..9d69975b 100644
  	lo = MOD_TOURNAMENT[MOD_TR_POOL_LOW];
  	hi = MOD_TOURNAMENT[MOD_TR_POOL_HIGH];
  	if (*p < 0xfe && *p != CUP_RULE_MARK) {
-@@ -686,6 +692,13 @@ static void STD_pickOpponents(uint16_t *arg)
+@@ -686,6 +694,13 @@ static void STD_pickOpponents(uint16_t *arg)
  							continue;
  						}
  					} else {
@@ -190,7 +192,7 @@ index 2a03b486..9d69975b 100644
  						if (!cupRuleHolds(kind, value, tag, level) || level < LEVEL_ROOKIE) {
  							continue;
  						}
-@@ -695,10 +708,10 @@ static void STD_pickOpponents(uint16_t *arg)
+@@ -695,10 +710,10 @@ static void STD_pickOpponents(uint16_t *arg)
  						if ((kind == CUP_RULE_LEVELS || kind == CUP_RULE_ATTRIBUTE) && id < NUM_RECRUITABLE_DIGIMON && !isDigimonRecruited(id)) {
  							continue; /* a species the player recruits is a Grade rival only once recruited */
  						}
@@ -203,7 +205,7 @@ index 2a03b486..9d69975b 100644
  							continue;
  						}
  						if (pass == 0 && (kind == CUP_RULE_ATTRIBUTE ? level != own : (level < own - 1 || level > own + 1))) {
-@@ -743,12 +756,18 @@ static void STD_pickOpponents(uint16_t *arg)
+@@ -743,12 +758,19 @@ static void STD_pickOpponents(uint16_t *arg)
  	if (count == 0) {
  		pool[count++] = partner;
  	}
@@ -213,6 +215,7 @@ index 2a03b486..9d69975b 100644
 +		STD_CUP_FINALIST = finals[randomLimit(nfinal)];
 +		want = 6;
 +	}
++	writePStat(PSTAT_CUP_FINAL, (uint8_t)STD_CUP_FINALIST);
  	arg++;
 -	if (count <= 7) {
 +	if (count <= want) {
@@ -224,7 +227,7 @@ index 2a03b486..9d69975b 100644
  			*arg++ = pool[randomLimit(count)];
  		}
  	} else {
-@@ -758,12 +777,15 @@ static void STD_pickOpponents(uint16_t *arg)
+@@ -758,12 +780,15 @@ static void STD_pickOpponents(uint16_t *arg)
  				break;
  			}
  		}
@@ -241,7 +244,7 @@ index 2a03b486..9d69975b 100644
  	freeArray(pool);
  }
  
-@@ -796,7 +818,7 @@ int16_t STD_tournamentMain(uint16_t *arg)
+@@ -796,7 +821,7 @@ int16_t STD_tournamentMain(uint16_t *arg)
  	}
  	STD_initializeTournament(arena, arg);
  	STD_initializeBracket();

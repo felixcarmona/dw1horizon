@@ -637,13 +637,20 @@
  "s102.sec82.u3": [
   [
    "Premio del vincitore: 8000",
-   "Bits! {color 6}Carne gigante{color 1}",
+   "Bits! {color 6}Mega corno{color 1}",
    "ottenuta!"
   ]
  ],
  "s102.sec82.u4": [
   [
    "Inventario pieno!"
+  ]
+ ],
+ "s102.sec82.u5": [
+  [
+   "Premio del vincitore: 8000",
+   "Bits! {color 6}Grande mascella{color 1}",
+   "ottenuta!"
   ]
  ],
  "s103.sec5.m0.o0": "In palestra, credo",
