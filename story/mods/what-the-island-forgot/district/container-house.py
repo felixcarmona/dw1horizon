@@ -21,7 +21,9 @@ def challenger_out():
 
 @starmon.on_talk
 def talk():
-    say("We painted the round window ourselves. From it I can almost see where I fell from.", "A box is a house once somebody waits for you in it.")
+    if w2 == 0:                                           # the first talk only: w2 is a saved wide register (STARMON_GREETED), 1 once he has said it
+        say("We painted the round window ourselves. From it I can almost see where I fell from.", "A box is a house once somebody waits for you in it.")
+        raw.set_wreg(w2, 1)
     say("I know a thing or two about names. Stars get theirs from whoever looks up. Shall I give your partner a new one?")
     if ask(yes="A new name", no="Not now"):
         call(Routine.naming_and_intro, arg=3)             # the name box of Jijimon's rename (arg 3: the partner's name; an empty one is allowed)

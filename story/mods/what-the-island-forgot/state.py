@@ -122,6 +122,12 @@ CHAOS_DOOR_OPEN = 4
 # A scratch pstat set by the first win over NeoCrimson: the ending goes on at Jijimon's house, which clears it.
 NEO_THANKS = 238
 
+# Saved wide registers (u16, save tag WREGS, w0-w15; a new game plus clears w2 and up). A story script reaches one only by name, `w2 == 0`
+# and `raw.set_wreg(w2, 1)`: there is no bit operation, so each register holds one flag or one small count.
+# w0-w1 card rivals (the triggers 0x9000+), w10-w14 the challenge bag, w15 the Sukamon backup; the story's own:
+#   w2 = Starmon (Container House) has said his first greeting (0 until then, 1 after). Free: w3-w9. Keep this list and
+#   test_wide_registers.py in step.
+
 # Resident challenges (postgame, content/tables/resident-challenges.json): two pools, each with its own challenger var
 # (its row + 1, 0 = nobody) and tried flag: `challenger` for the original game's residents, `new_challenger` for Horizon's
 # new ones (closed until every one of them is recruited). At midnight the executable writes each open pool's challenger
