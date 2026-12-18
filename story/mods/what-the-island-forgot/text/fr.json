@@ -563,7 +563,7 @@
  "monzaemon.challenge.intro2": "Je me suis entraîné chaque jour chez Jijimon. Je suis bien plus fort. Jouons, de tout notre coeur !",
  "monzaemon.challenge.retry": "Tu reviens jouer ? Je suis là toute la journée. Prêt cette fois ?",
  "monzaemon.challenge.won": "Quel grand coeur ! Je vais continuer à m'entraîner. Prends ça, ça brille comme un sourire.",
- "monzaemon.challenge.reward": "{item Item.GoldBanana} et 4000 bits reçus.",
+ "monzaemon.challenge.reward": "{item Item.XBandage} et 4000 bits reçus.",
  "agumon.challenge.intro1": "La Forêt natale ! Je ne suis plus le petit Agumon qui t'a rencontré ici.",
  "agumon.challenge.intro2": "Je me suis entraîné chaque jour au comptoir du Gardien d'objets. Je suis bien plus fort. Battons-nous !",
  "agumon.challenge.retry": "Tu es revenu ! J'attendrai ici toute la journée. Prêt cette fois ?",

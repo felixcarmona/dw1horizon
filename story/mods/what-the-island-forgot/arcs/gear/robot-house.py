@@ -55,7 +55,7 @@ def challenge_monzaemon():
             pstat(CHALLENGE_ARMED).set(1)
             if fight(monzaemon, escape=False) == "won":       # a lost one wakes the tamer at Jijimon's: it waits here all day
                 say(t("monzaemon.challenge.won"))
-                give(Item.GoldBanana)
+                give(Item.XBandage)
                 give(bits=4000)
                 narrator.say(t("monzaemon.challenge.reward"))
                 challenger.add(CHALLENGE_BEATEN)
