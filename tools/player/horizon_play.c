@@ -613,6 +613,19 @@ static void present(bool last) {
       gl.BlitFramebuffer(sx0, (int)frame_h - sy1, sx1, (int)frame_h - sy0, dx, dy, dx + dw, dy + dh, GL_COLOR_BUFFER_BIT, GL_LINEAR);
     else   /* top-left origin: flip */
       gl.BlitFramebuffer(sx0, sy0, sx1, sy1, dx, dy + dh, dx + dw, dy, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+    if (tap_on && tap_zoom_cur > 1.001f) {   /* the game's own clock and care bars keep their size and place: shown as the picture has them, not zoomed with the ground */
+      static const float hud[2][4] = { { 0, 0, 78, 82 }, { -66, 168, 0, 238 } };   /* game pixels from the picture's corner: left, top, right, bottom (a negative left is from the right edge) */
+      float pw = 240 * aspect;
+      for (int i = 0; i < 2; i++) {
+        float u0 = (hud[i][0] < 0 ? pw + hud[i][0] : hud[i][0]) / pw, u1 = (hud[i][2] <= 0 && i ? pw : hud[i][2]) / pw, v0 = hud[i][1] / 240, v1 = hud[i][3] / 240;
+        int fx0 = sx + (int)(sw * u0), fx1 = sx + (int)(sw * u1), fy0 = (int)(frame_h * v0), fy1 = (int)(frame_h * v1);
+        int ax0 = dx + (int)(dw * u0), ax1 = dx + (int)(dw * u1), gt0 = dy + dh - (int)(dh * v0), gt1 = dy + dh - (int)(dh * v1);   /* (the window's origin is its bottom left) */
+        if (frame_is_hw && hw.bottom_left_origin)
+          gl.BlitFramebuffer(fx0, (int)frame_h - fy1, fx1, (int)frame_h - fy0, ax0, gt1, ax1, gt0, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+        else
+          gl.BlitFramebuffer(fx0, fy0, fx1, fy1, ax0, gt0, ax1, gt1, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+      }
+    }
     gl.BindFramebuffer(GL_READ_FRAMEBUFFER, screen_fbo);
     static int checked;
     if (!checked++) { GLenum e = gl.GetError(); if (e) SDL_Log("first frame: GL error 0x%x", e); }

@@ -1,4 +1,4 @@
-From 78cdd019351fa4b4bd59614feb962a4f2cc022f9 Mon Sep 17 00:00:00 2001
+From 3682e5815a51c4262200362ce3d3a11c488517e8 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -12,7 +12,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/fish/fish.c           |  43 +-
  src/main/battle_tick.c    |  36 +-
  src/main/bubble.c         |   5 +-
- src/main/game_menu.c      | 403 +++++++++++++++--
+ src/main/game_menu.c      | 403 ++++++++++++++--
  src/main/inventory.c      | 103 ++++-
  src/main/main.c           |  19 +-
  src/main/main_menu.c      |  74 +++
@@ -23,14 +23,15 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/new_game.c       |   5 +-
  src/main/script_common.c  |  72 ++-
  src/main/script_textbox.c |  41 +-
- src/main/tamer.c          | 930 ++++++++++++++++++++++++++++++++++++++
+ src/main/tamer.c          | 950 ++++++++++++++++++++++++++++++++++++++
  src/main/ui.c             |   5 +
  src/main/utils2.c         |  13 +
+ src/main/world_object.c   |   3 +
  src/shop/script_menu.c    |  92 +++-
  src/std/std_hud.c         |  37 +-
  src/std/std_main.c        |   2 +
  src/vs/vs_combat.c        |   2 +
- 25 files changed, 2054 insertions(+), 76 deletions(-)
+ 26 files changed, 2077 insertions(+), 76 deletions(-)
 
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
 index e965e328e..d88fec93c 100644
@@ -1379,7 +1380,7 @@ index ac1ee1f4d..4ae628a83 100644
  	modFpsBeginFrame();
  	processInput();
 diff --git a/src/main/main_menu.c b/src/main/main_menu.c
-index 9ca2d852f..2ac1c2a6e 100644
+index 9ca2d852f..2ce5d18ba 100644
 --- a/src/main/main_menu.c
 +++ b/src/main/main_menu.c
 @@ -267,6 +267,9 @@ int32_t MEMORY_CARD_ERROR;
@@ -1419,7 +1420,7 @@ index 9ca2d852f..2ac1c2a6e 100644
 + * box: x, y, row pitch, width, height in screen pixels) */
 +void modTapTitleTick(void);
 +int32_t modTapTitlePress(int16_t *x, int16_t *y);
-+void modTapDrawClose(RECT *r, int32_t layer, int32_t color);
++void modTapCloseKeep(RECT *r, int32_t layer, int32_t color);
 +int32_t modTapOnClose(RECT *r, int32_t x, int32_t y);
 +static int32_t modTapRow(MenuCursor *c)
 +{
@@ -1434,7 +1435,7 @@ index 9ca2d852f..2ac1c2a6e 100644
 +		RECT box;
 +
 +		setRECT(&box, h->x - 0xA0, h->y - 0x78, h->w, 1);
-+		modTapDrawClose(&box, 0, 1);
++		modTapCloseKeep(&box, 0, 1);
 +		if (!modTapTitlePress(&tx, &ty)) {
 +			return -1;
 +		}
@@ -2003,7 +2004,7 @@ index 219514678..15716e6d3 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 8c34d8016..99abcb8b8 100644
+index 8c34d8016..5224cac79 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -3,6 +3,7 @@
@@ -2014,7 +2015,7 @@ index 8c34d8016..99abcb8b8 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -498,7 +499,936 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -498,7 +499,956 @@ void tamerTickOverworld(int16_t instanceId)
  	tickAnimation(&TAMER_ENTITY.entity);
  }
  
@@ -2713,6 +2714,26 @@ index 8c34d8016..99abcb8b8 100644
 +	}
 +	renderUIBoxPlain(&btn, color, layer == 0 ? 0 : 1);
 +}
++/* MOD (tap mode): a menu's tick asks for the back button; the game draws more passes than it ticks (the smoothed ones), so the
++ * button is kept and drawn by every render pass, or it would show only on the pass that follows a tick */
++static RECT tapKeepBox;
++static int32_t tapKeepLayer;
++static int32_t tapKeepColor;
++static int32_t tapKeepTtl;
++void modTapCloseKeep(RECT *r, int32_t layer, int32_t color)
++{
++	tapKeepBox = *r;
++	tapKeepLayer = layer;
++	tapKeepColor = color;
++	tapKeepTtl = 6;
++}
++void modTapClosePending(void) /* renderObjects: once per render pass */
++{
++	if (tapKeepTtl > 0) {
++		tapKeepTtl--;
++		modTapDrawClose(&tapKeepBox, tapKeepLayer, tapKeepColor);
++	}
++}
 +/* 1 when a tap (menu point) is on the close button of a popup whose rectangle this is */
 +int32_t modTapOnClose(RECT *r, int32_t x, int32_t y)
 +{
@@ -3005,6 +3026,27 @@ index ef26d8cfc..a32505b59 100644
  		if (MOD_OPT_CHEATS && IS_SCRIPT_PAUSED == 1 && (PAUSE_INPUT & 0x100) && !(PAUSE_INPUT_PREVIOUS & 0x100)) {
  			PAUSE_INPUT_PREVIOUS = PAUSE_INPUT;
  			modPauseHintHide(hintPixels);
+diff --git a/src/main/world_object.c b/src/main/world_object.c
+index 6cea72320..32f4130bf 100644
+--- a/src/main/world_object.c
++++ b/src/main/world_object.c
+@@ -219,6 +219,8 @@ void tickObjects(void)
+ 	modLateTickPending = 1;
+ }
+ 
++void modTapClosePending(void); /* tamer.c */
++
+ void renderObjects(void)
+ {
+ 	int32_t i;
+@@ -242,6 +244,7 @@ void renderObjects(void)
+ 			}
+ 		}
+ 	}
++	modTapClosePending(); /* MOD (tap mode): a menu's back button, every pass */
+ 	/* Another renderer can remove/reuse a slot; only call a surviving banner. */
+ 	if (banner != NULL && banner->objectId == OBJECT_ID_BATTLE_START_TEXT && banner->render != NULL) {
+ 		banner->render(banner->instanceId);
 diff --git a/src/shop/script_menu.c b/src/shop/script_menu.c
 index 4f505a1d7..64e80b39f 100644
 --- a/src/shop/script_menu.c
