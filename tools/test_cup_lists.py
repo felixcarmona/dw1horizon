@@ -383,7 +383,11 @@ class CupLists(unittest.TestCase):
         # Panon's lists (2026-12-17): a species named in a list has the type; no list names a Rookie or a species of no list
         self.assertIn('beetle', S.TYPES)
         counts = {k: sum(1 for t, s in self.species.items() if 'partner' in s and k in s['types']) for k in S.TYPES}
-        self.assertEqual(counts, {'dino': 43, 'wing': 59, 'animal': 58, 'human': 77, 'aberration': 55, 'beetle': 17})
+        self.assertEqual({k: v for k, v in counts.items() if k != 'baby'}, {'dino': 43, 'wing': 59, 'animal': 58, 'human': 77, 'aberration': 55, 'beetle': 17})
+        # Panon 2026-12-18: every Fresh and In-Training species is the type Baby, and only they; Baby is no cup type (no tag bit)
+        self.assertEqual({t for t, s in self.species.items() if 'baby' in s['types']},
+                         {t for t, s in self.species.items() if s['level'] in ('fresh', 'in-training')})
+        self.assertNotIn('baby', S.TYPE_BITS)
 
     def test_every_species_grades_are_the_cups_it_can_enter(self):
         # Panon 2026-12-17: "grades" lists every Grade cup the species can enter, by the level windows of the cups' rule

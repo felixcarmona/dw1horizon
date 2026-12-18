@@ -153,7 +153,7 @@ FIELDS = ['nature-spirits', 'deep-savers', 'nightmare-soldiers', 'wind-guardians
 GRADES = ['E', 'D', 'C', 'B', 'A', 'S']                          # the Grade cups a species can enter ("grades"), by its level window (see GRADE_LEVELS)
 GRADE_LEVELS = {'E': ('rookie',), 'D': ('rookie', 'champion'), 'C': ('rookie', 'champion'), 'B': ('champion', 'ultimate'),
                 'A': ('ultimate', 'mega'), 'S': ('mega',)}       # the level masks of the Grade cups' rule kind 6 (E: the Rookie level rule)
-TYPES = ['dino', 'wing', 'animal', 'human', 'aberration', 'beetle']   # the kind(s) of a species ("types", the council's lists of 2026-12-17); a Type cup takes the Champions and up with its type
+TYPES = ['dino', 'wing', 'animal', 'human', 'aberration', 'beetle', 'baby']   # the kind(s) of a species ("types", the council's lists of 2026-12-17); a Type cup takes the Champions and up with its type; 'baby' (every Fresh and In-Training) is no cup type
 SLEEP_CYCLES = ['16:00-01:00', '19:00-04:00', '22:00-07:00', '02:00-11:00', '07:00-16:00', '10:00-19:00',
                 'fresh', 'in-training']                             # SLEEP_PATTERN rows (partner_impl.c)
 TRAINING_TYPES = ['even', 'offense-speed', 'mp-brains', 'hp-defense', 'all-low']   # TRN_calculateTrainingMultiplier
@@ -876,7 +876,7 @@ TYPE_BITS = {'aberration': 23, 'dino': 27, 'wing': 28, 'animal': 29, 'human': 30
 
 
 def cup_type_bits(s):
-    return sum(1 << TYPE_BITS[x] for x in s.get('types', []) if LEVELS.index(s['level']) >= 4)
+    return sum(1 << TYPE_BITS[x] for x in s.get('types', []) if x in TYPE_BITS and LEVELS.index(s['level']) >= 4)
 
 
 def cup_tag(s, listed=False):
