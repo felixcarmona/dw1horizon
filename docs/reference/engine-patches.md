@@ -238,7 +238,7 @@ one synchronous sector read), `getSpeciesPartnersByLevel`.
   stat in `STD_NEW_CUP_BASE_STATS` (`newCupStats` in `content/tables/tournament-rules.json`) and their banners in one
   file, `STDDAT/GRADE/NEWCUPS.BIN`: nine languages of eighteen 17-sector TIMs (`tools/cup_banners.py`), read with
   `loadStackedTIMEntry`. They set no won-cup trigger and have no medal.
-  **Cup arenas**: `STD_loadArenaAssets` (STD overlay) loads the cup's own arena from a slot after the banners in `NEWCUPS.BIN` (`tools/cup_arenas.py`, themes in `content/arenas/arenas.json`) for cups 23 to 23 + `STD_NEW_CUPS`, slot = cup - 23. Grade E (cup 23) and the Aberration cup (43) take the slot -1 fallback instead and fight in the File City arena (the original's own textures and model); their slots stay in the file, unused.
+  **Cup arenas**: `STD_loadArenaAssets` (STD overlay) loads the cup's own arena from a slot after the banners in `NEWCUPS.BIN` (`tools/cup_arenas.py`, themes in `content/arenas/arenas.json`) for cups 23 to 23 + `STD_NEW_CUPS`, slot = cup - 23. Grade E (cup 23) and the Aberration cup (43) take the slot -1 fallback instead and fight in the File City arena (the original's own textures and model); their slots stay in the file, unused. V-H (cup 44, slot 21) has its own art in `content/arenas/v-h/`.
   On the calendar a new cup's mark is one character (`NEW_CUP_GRADES`): `1` to `4` for the level cups from Rookie
   to Mega, `V` Vaccine, `E` Data, `U` Virus, and a small letter for a Field (`n`, `d`, `s`, `g`, `e`,
   `b`, `r`, `j`) and for the Dark, Holy and Aqua cups (`k`, `h`, `a`). The calendar places every mark and every date with `TEXT_COLUMN` instead of trusting each glyph's advance, so
