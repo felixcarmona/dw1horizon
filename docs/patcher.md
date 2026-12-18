@@ -329,7 +329,8 @@ The web engine ships the same module built for its Pyodide (WebAssembly; web/REA
 
 Apply's derive build runs with `--release-verified` (`dwpatch.RELEASE_VERIFIED`, set only around the player's builds):
 it leaves out what checks and makes no byte, namely the `storyheap` step, the story's `city_residents.verify` and
-`check_named_pages` (about 50 CPU-s, the tail of the long chain). Every disc file is compared with the SHA-1 of the
+`check_named_pages` (about 50 CPU-s, the tail of the long chain), and the checks of the maps and retouch steps (the
+spawn and pickup audits at their end, the arrival checks inside the map recipes). Every disc file is compared with the SHA-1 of the
 release's own run, which had those checks on, so the bytes cannot differ unnoticed; the build log says what was skipped
 (`derived/logs/release-verified.log`). Developer builds, make-release and CI never pass it. If files still come out
 different after the fallbacks above, apply builds once more in Python with every check on, so the error is the check's

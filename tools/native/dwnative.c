@@ -1515,10 +1515,12 @@ bm_get(Trig *t, PyObject *skel, PyObject *pose, BoneM *out, Py_ssize_t nb, Py_ss
     PyObject **vv = PySequence_Fast_ITEMS(v);
     Num n[9];
     for (int k = 0; k < 9; k++) if (!get_num(vv[k], &n[k])) return 0;
-    PyObject *sk = PyList_GET_ITEM(skel, b);
-    if (!PyTuple_CheckExact(sk) || PyTuple_GET_SIZE(sk) < 2) return 0;
+    PyObject *sk = PyList_GET_ITEM(skel, b), *po;       /* (oi, parent): a tuple, or a list (new species' skeletons) */
+    if (PyTuple_CheckExact(sk) && PyTuple_GET_SIZE(sk) >= 2) po = PyTuple_GET_ITEM(sk, 1);
+    else if (PyList_CheckExact(sk) && PyList_GET_SIZE(sk) >= 2) po = PyList_GET_ITEM(sk, 1);
+    else return 0;
     int64_t par;
-    if (!get_i64(PyTuple_GET_ITEM(sk, 1), &par) || par >= nb) return 0;
+    if (!get_i64(po, &par) || par >= nb) return 0;
     double R[9];
     if (rot3(t, dbl(n[3]), dbl(n[4]), dbl(n[5]), R) < 0) return -1;
     Num L[16];

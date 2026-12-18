@@ -62,7 +62,7 @@ listings and writes finds the missing ones.
 
 `--release-verified` (the patcher's apply, never a developer build, make-release or CI) drops the steps that only
 check (`__main__.VERIFIED_STEPS`: storyheap) and the checks inside others (the story's resident check and
-`check_named_pages`), since the release's SHA-1 of every disc file vouches for them. A story pass still writes its
+`check_named_pages`, the maps steps' spawn and pickup audits and the map recipes' arrival checks), since the release's SHA-1 of every disc file vouches for them. A story pass still writes its
 `heap-later.json`, so every output is the one the release's step table has. `derived/logs/release-verified.log`
 records it.
 
