@@ -234,7 +234,7 @@ RAN = []
 def make(out, rel, data):
     """A unit: writes data to out/rel (and says it ran)."""
     RAN.append(rel)
-    write(os.path.join(out, rel), data)
+    write(os.path.join(out, rel), data.encode())
     return f'{rel}\n'
 
 
@@ -251,9 +251,9 @@ class Units(unittest.TestCase):
     def ctx(self, keeper=None, jobs=1):
         return types.SimpleNamespace(out=self.out, root=self.tmp.name, jobs=jobs, record=False, unit_keep=keeper)
 
-    def units(self, data=b'', **kw):
+    def units(self, data='', **kw):
         from tools.derive import runner
-        return [runner.Unit(n, make, (self.out, f'parts/{n}.bin', n.encode() + data), (), [f'parts/{n}.bin'], **kw)
+        return [runner.Unit(n, make, (self.out, f'parts/{n}.bin', n + data), (), [f'parts/{n}.bin'], **kw)
                 for n in ('a', 'b', 'c')]
 
     def run_with(self, table=None, store=True, jobs=1, **kw):
@@ -297,7 +297,7 @@ class Units(unittest.TestCase):
         self.assertFalse(os.path.isfile(S.object_path(self.store, '0' * 40)))
 
     def test_with_a_table_only_the_release_files_are_kept(self):
-        k, _ = self.run_with({'a': {'parts/a.bin': '1' * 40}}, data=b'new')
+        k, _ = self.run_with({'a': {'parts/a.bin': '1' * 40}}, data='new')
         self.assertEqual(sorted(RAN), ['parts/a.bin', 'parts/b.bin', 'parts/c.bin'])
         self.assertFalse(os.path.isdir(os.path.join(self.store, 'objects')))
 
@@ -327,7 +327,7 @@ class Units(unittest.TestCase):
         from tools.derive import runner
         ctx = self.ctx()
         ctx.unit_keep = S.Units(ctx, 'step', {'a': {'../../elsewhere.bin': sha}}, self.store)
-        unit = runner.Unit('a', make, (self.out, '../../elsewhere.bin', b'y'), (), ['../../elsewhere.bin'])
+        unit = runner.Unit('a', make, (self.out, '../../elsewhere.bin', 'y'), (), ['../../elsewhere.bin'])
         runner.run_units(ctx, [unit])
         self.assertEqual(RAN, ['../../elsewhere.bin'])
 
@@ -364,9 +364,21 @@ class Units(unittest.TestCase):
         self.assertIsNone(schedule.unit_keeper(a, ctx, units))
         a.record, a.keep = False, None
         self.assertIsNone(schedule.unit_keeper(a, ctx, units))     # (neither --hashes nor --keep)
-        with mock.patch.dict(os.environ, {'DW_BUILD_CACHE': '1'}):
+        with mock.patch.dict(os.environ, {'DW_BUILD_CACHE': '1'}):     # (make-release's cached runs: tables too)
             a.hashes = True
-            self.assertIsNone(schedule.unit_keeper(a, ctx, units))
+            self.assertIsNotNone(schedule.unit_keeper(a, ctx, units))
+
+    def test_build_cache_units_are_hashed(self):
+        # make-release's runs with its build cache: cache.run_units wraps the units, runner.run_units hashes them
+        from tools.derive import cache, runner
+        for run in ('miss', 'hit'):
+            ctx = self.ctx()
+            ctx.cache_step, ctx.env, ctx.facts, ctx.locks_read_only = 'step', {}, None, True
+            ctx.unit_keep = S.Units(ctx, 'step', None, None)
+            with mock.patch.dict(os.environ, {'DW_BUILD_CACHE': os.path.join(self.tmp.name, 'cache')}):
+                done = runner.run_units(ctx, cache.units(ctx, self.units()))
+            self.assertTrue(all(d.out.startswith(f'cache {run}') for d in done))
+            self.assertEqual(set(ctx.unit_keep.units()), {'a', 'b', 'c'})
 
     def test_keep_units_steps_declare_every_file(self):
         # the steps that keep their units; localize's units write a part list beside their outputs (not kept)

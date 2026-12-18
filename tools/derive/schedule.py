@@ -96,12 +96,13 @@ def step(a, ctx, mod, usa=(), record_cached=False):
 
 
 def unit_keeper(a, ctx, mod, record_cached=False):
-    """The stepstore.Units of a step that keeps its units (KEEP_UNITS), with --hashes or --keep; None otherwise, and
-    with what keeps whole steps instead (--record, the developer's build caches). With --reuse (the patcher's), units
-    are kept only when the release has their table (--reuse-units): a store without one would hold files nothing
-    reuses."""
+    """The stepstore.Units of a step that keeps its units (KEEP_UNITS), with --hashes or --keep; None otherwise and with
+    --record (the recorder sees one process; no table comes from it). With --reuse (the patcher's), units are kept only
+    when the release has their table (--reuse-units): a store without one would hold files nothing reuses.
+    (make-release's runs with its build cache, DW_BUILD_CACHE, keep the hook: cache.run_units hands its wrapped units,
+    same names and outputs, to runner.run_units; a step the cache gives back whole runs no unit and gets no table.)"""
     if not getattr(mod, 'KEEP_UNITS', False) or not (getattr(a, 'hashes', False) or getattr(a, 'keep', None)) \
-            or a.record or record_cached or os.environ.get('DW_BUILD_CACHE'):
+            or a.record or record_cached:
         return None
     from . import stepstore
     table = None
