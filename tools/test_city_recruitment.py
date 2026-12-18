@@ -59,8 +59,8 @@ class Recruitment(unittest.TestCase):
     def test_silent_conversation_has_no_stale_battle_guard(self):
         source = """from dw import *
 area = screen(3)
-fighter = area.npc(Species.BlueMeramon, slot=5, at=(0, 0))
-visitor = area.npc(Species.BlueMeramon, slot=6, at=(500, 0))
+fighter = area.npc(Species.BlueMeramon, at=(0, 0))
+visitor = area.npc(Species.BlueMeramon, at=(500, 0))
 @fighter.on_talk
 def fight_talk():
     recruitable(fighter, line="Fight.")
@@ -89,7 +89,7 @@ def visit_talk():
     def test_walk_alone_does_not_hide_a_join(self):
         source = """from dw import *
 area = screen(3)
-visitor = area.npc(Species.BlueMeramon, slot=5, at=(0, 0))
+visitor = area.npc(Species.BlueMeramon, at=(0, 0))
 @visitor.on_talk
 def talk():
     walk_away(500, 0, looks=3)
@@ -199,7 +199,7 @@ def talk():
     def test_high_species_through_python_and_roster_gate(self):
         source = """from dw import *
 area = screen(3)
-resident = area.npc(Species.Wizardmon, slot=5, at=(0, 0), when=recruited(Species.Wizardmon))
+resident = area.npc(Species.Wizardmon, at=(0, 0), when=recruited(Species.Wizardmon))
 @resident.on_talk
 def talk():
     recruit(Species.Wizardmon)
@@ -250,7 +250,7 @@ def talk():
     def test_high_send_to_city_and_recruit_tests(self):
         source = """from dw import *
 area = screen(3)
-resident = area.npc(Species.Datamon, slot=5, at=(0, 0), when=not recruited(Species.Datamon))
+resident = area.npc(Species.Datamon, at=(0, 0), when=not recruited(Species.Datamon))
 @resident.on_talk
 def talk():
     send_to_city(species=Species.Datamon, line="Going.")
