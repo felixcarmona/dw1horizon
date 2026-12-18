@@ -5,17 +5,11 @@ from dw import *
 from ...state import new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALLENGE_BEATEN, CH_TRICERAMON
 
 region = screen(Screen.ancient_speedy_region_85)
-triceramon = region.npc(Species.Triceramon, at=(-600, 800), hp=3100, mp=2800, offense=420, defense=240, speed=200, brain=200, bits=1200,
-                        range=0, still=True, when=not recruited(Species.Triceramon) or new_challenger == CH_TRICERAMON, alone=not recruited(Species.Triceramon) or new_challenger == CH_TRICERAMON)
-
-
 # It stands to the lower right of the screen (the same spot is the recruit's and the challenge's).
-# Measured on both screens by turning the model through 0..3584 and looking: 0 faces the bottom of the screen, 1024 the left, 2048 the
-# top, 3072 the right, 512 steps between.
-@region.on_enter(when=not recruited(Species.Triceramon) or new_challenger == CH_TRICERAMON)
-def triceramon_faces():
-    triceramon.turn(3584)
-    wait(300)
+# Placed already facing that way (facing=, the .MAP's own heading), so it never turns in view. Measured on both screens by turning
+# the model through 0..3584 and looking: 0 faces the bottom of the screen, 1024 the left, 2048 the top, 3072 the right.
+triceramon = region.npc(Species.Triceramon, at=(-600, 800), hp=3100, mp=2800, offense=420, defense=240, speed=200, brain=200, bits=1200,
+                        range=0, still=True, facing=3584, when=not recruited(Species.Triceramon) or new_challenger == CH_TRICERAMON, alone=not recruited(Species.Triceramon) or new_challenger == CH_TRICERAMON)
 
 # Resident challenges (content/tables/resident-challenges.json): once the game is beaten, the day Triceramon is the challenger
 # and has not been beaten yet it waits here, stronger; any other day it is home.

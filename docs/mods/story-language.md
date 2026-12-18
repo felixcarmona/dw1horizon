@@ -158,7 +158,7 @@ an `IF`'s clauses left to right: `flowcmp` compares one node per clause.)
 - **Screens and NPCs.** `screen(Screen.x)` is a game screen; `new_screen(N, map=...)` is a screen of the mod's own.
   The base's screens and NPCs are imported from the screen's module, named like its `Screen` member:
   `from dw.base.jijimons_house import house, jijimon` (the stub lists each NPC with its slot, and the screen it stands on
-  when the script serves several). `house.npc(Species, at=, behaves_like=, when=)` declares a new NPC, once, with its
+  when the script serves several). `house.npc(Species, at=, behaves_like=, facing=, when=)` declares a new NPC (`facing=` is the heading it spawns with, 0-4095), once, with its
   species, position (`at=(x, z)` is required), the NPC whose behaviour (range, stats, path) it copies and the condition
   under which it is there. It copies the path of the NPC it behaves like, so it patrols there; `still=True` keeps it where
   `at=` puts it. It talks when touched (`autotalk=False`: only with ✕); `flees=True` keeps the touch talk, but a wild
