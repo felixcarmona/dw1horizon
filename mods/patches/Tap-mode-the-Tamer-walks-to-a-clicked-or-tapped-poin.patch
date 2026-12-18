@@ -1,4 +1,4 @@
-From 61e885da8c99548ee1a58d06b09f9bc8986f8491 Mon Sep 17 00:00:00 2001
+From b82aac617897b8748681bb23f727cbf911ad5a13 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -8,7 +8,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/btl/battle_main.c     |    2 +
  src/dget/dget.c           |   30 +-
  src/doo2/doo2.c           |   35 +-
- src/duel/duel.c           |   90 +++-
+ src/duel/duel.c           |   90 ++-
  src/fish/fish.c           |   43 +-
  src/main/battle_tick.c    |   36 +-
  src/main/bubble.c         |    5 +-
@@ -23,7 +23,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/new_game.c       |    5 +-
  src/main/script_common.c  |   72 ++-
  src/main/script_textbox.c |   41 +-
- src/main/tamer.c          | 1039 +++++++++++++++++++++++++++++++++++++
+ src/main/tamer.c          | 1083 +++++++++++++++++++++++++++++++++++++
  src/main/ui.c             |    5 +
  src/main/utils2.c         |   13 +
  src/main/world_object.c   |    3 +
@@ -31,7 +31,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/std/std_hud.c         |   37 +-
  src/std/std_main.c        |    2 +
  src/vs/vs_combat.c        |    2 +
- 26 files changed, 2173 insertions(+), 76 deletions(-)
+ 26 files changed, 2217 insertions(+), 76 deletions(-)
 
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
 index e965e328e..d88fec93c 100644
@@ -2011,7 +2011,7 @@ index 219514678..15716e6d3 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 8c34d8016..553032249 100644
+index 8c34d8016..ad690ec79 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -3,6 +3,7 @@
@@ -2022,7 +2022,7 @@ index 8c34d8016..553032249 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -498,7 +499,1045 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -498,7 +499,1089 @@ void tamerTickOverworld(int16_t instanceId)
  	tickAnimation(&TAMER_ENTITY.entity);
  }
  
@@ -2112,6 +2112,14 @@ index 8c34d8016..553032249 100644
 +extern int32_t MOD_RING_BADGE;
 +uint32_t MOD_TAP_STEER = 0; /* the directions the tap walk pressed this tick: the camera follow (map.c) reads them like the pad's */
 +
++/* a script tile that waits for Confirm (a sign, a training machine's ground): walking over it does nothing */
++static int32_t tapAsks(int32_t idx)
++{
++	int8_t v = MAP_COLLISION_DATA[idx];
++
++	return v >= 80 && v < 110;
++}
++
 +/* 0 free, 1 a trigger (walked onto only as the goal), 2 blocked */
 +static int32_t tapKind(int32_t idx)
 +{
@@ -2120,7 +2128,7 @@ index 8c34d8016..553032249 100644
 +	if (v < 0) {
 +		return 2;
 +	}
-+	return v >= 51 ? 1 : 0;
++	return v >= 51 && !tapAsks(idx) ? 1 : 0;
 +}
 +
 +static int32_t tapTileOf(int32_t wx, int32_t wz);
@@ -2333,6 +2341,42 @@ index 8c34d8016..553032249 100644
 +	}
 +}
 +
++/* the ground point of a tap. A tap on a solid thing with a Confirm area beside it (a training machine, a sign) means that
++ * area: the ground under the finger is looked at, then a little further down the screen (the thing stands up from its foot) */
++static void tapAim(int16_t sx, int16_t sy)
++{
++	int32_t k, i, t, idx, dx, dy, dd, best, bestd;
++
++	for (k = 0; k <= 4; k++) {
++		tapSolve(sx, sy + k * 8);
++		t = tapTileOf(tapWX, tapWZ);
++		if (k == 0 && tapAsks(t)) {
++			return;
++		}
++		if (tapKind(t) != 2) {
++			continue;
++		}
++		best = -1;
++		bestd = 99;
++		for (i = 0; i < 49; i++) {
++			dx = i % 7 - 3;
++			dy = i / 7 - 3;
++			idx = t + dy * 100 + dx;
++			dd = dx * dx + dy * dy;
++			if (dd < bestd && idx >= 0 && idx < 10000 && tapAsks(idx)) {
++				bestd = dd;
++				best = idx;
++			}
++		}
++		if (best >= 0) {
++			tapWX = tapCenterX(best);
++			tapWZ = tapCenterZ(best);
++			return;
++		}
++	}
++	tapSolve(sx, sy);
++}
++
 +/* a tap on a Digimon (an NPC) walks to it and talks: the NPC whose body the point lands on, or -1 */
 +static int32_t tapPickNpc(int16_t sx, int16_t sy)
 +{
@@ -2419,7 +2463,7 @@ index 8c34d8016..553032249 100644
 +	if (tapNpc >= 0) {
 +		return 1;
 +	}
-+	if (tapKind(tapGoalTile) == 0) {
++	if (tapKind(tapGoalTile) == 0 && !tapAsks(tapGoalTile)) {
 +		return 0;
 +	}
 +	for (i = 0; i < 8; i++) {
@@ -2510,11 +2554,11 @@ index 8c34d8016..553032249 100644
 +			tapWX = (int16_t)ENTITY_TABLE[tapNpc + 2]->posData->location.vx;
 +			tapWZ = (int16_t)ENTITY_TABLE[tapNpc + 2]->posData->location.vz;
 +		} else {
-+			tapSolve(b->x, b->y);
++			tapAim(b->x, b->y);
 +		}
 +		tapPlan();
 +	} else if (b->down && tapActive && tapNpc < 0) {
-+		tapSolve(b->x, b->y); /* a held finger or button: the Tamer follows it */
++		tapAim(b->x, b->y); /* a held finger or button: the Tamer follows it */
 +		newGoal = tapTileOf(tapWX, tapWZ);
 +		if (newGoal != tapGoalTile) {
 +			tapPlan();
