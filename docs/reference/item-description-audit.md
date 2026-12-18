@@ -24,6 +24,7 @@ An absent `effect` does not mean that an item does nothing.
 | 115–120 | Story and fishing uses: flute, rods, tablet, mansion key and Gear |
 | 121–124 | Rain Plant's MP restoration and story use, Steak's food/healing/sickness effects, fridge key and decoder |
 | 125–127 | `evolutionItemRules`: Gigadramon, Panjyamon and MetalEtemon, with the handler's partner-level checks |
+| 132–140 | `evolutionItemRules` rows (partner level 4): V-Wing AeroVeedramon, Norse Hammer Zudomon, Spring Flower Blossomon, Marble Bow Angewomon, Ebony Chain LadyDevimon, Ancient Horn Triceramon, Longsword Knightmon, Mega Horn MegaKabuterimon, Gran Jaw Okuwamon; each description names its species in all eleven language folders (`tools/test_evo_champion_items.py`) |
 
 Corrections and clarifications:
 

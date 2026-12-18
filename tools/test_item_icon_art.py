@@ -63,6 +63,10 @@ class ItemIconArt(unittest.TestCase):
             for y in range(16):
                 start = pixels + (item // 16 * 16 + y) * 128 + item % 16 * 8
                 allowed.update(range(start, start + 8))
+        # the drawn items 132..143 sit in the chart sheet's empty row (their cells are new, not the 128-cell sheet's)
+        sboy = art.entries(before)[art.SBOY_ENTRY][1]
+        for cell in range(12):
+            allowed.update(art.chart_cell(sboy, cell, r) + k for r in range(16) for k in range(8))
         changed = {i for i, (a, b) in enumerate(zip(before, after[:len(before)])) if a != b}
         self.assertTrue(changed)
         self.assertLessEqual(changed, allowed)

@@ -19,7 +19,7 @@ class ElectroRing(unittest.TestCase):
     def test_no_rule_row_needed(self):
         rules = json.loads((ROOT / 'content/tables/evolution-rules.json').read_text())['evolutionItemRules']
         self.assertNotIn(83, [r['item'] for r in rules])
-        self.assertLessEqual(len(rules), 5)               # MOD_EVO_ITEM_MAX
+        self.assertLessEqual(len(rules), 14)              # MOD_EVO_ITEM_MAX
 
     def test_description_names_thundermon_in_every_language(self):
         zh = {'zh-hans': '雷电球兽', 'zh-hant': '雷電球獸'}
