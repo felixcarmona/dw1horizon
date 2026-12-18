@@ -875,7 +875,16 @@ def cup_recruit_bit(t):
 TYPE_BITS = {'aberration': 23, 'dino': 27, 'wing': 28, 'animal': 29, 'human': 30, 'beetle': 31}
 
 
+_TYPE_EXCLUDED = None
+
+
 def cup_type_bits(s):
+    global _TYPE_EXCLUDED
+    if _TYPE_EXCLUDED is None:
+        with open(os.path.join(ROOT, 'content/tables/cup-types.json')) as f:
+            _TYPE_EXCLUDED = set(json.load(f)['_excludedFromTypeCups'])
+    if s['id'] in _TYPE_EXCLUDED:
+        return 0
     return sum(1 << TYPE_BITS[x] for x in s.get('types', []) if x in TYPE_BITS and LEVELS.index(s['level']) >= 4)
 
 

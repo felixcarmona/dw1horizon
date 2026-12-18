@@ -36,6 +36,9 @@ CUPS = ('D C B A S R Version1 Version2 Version3 Version4 Version0 Fire Grapple T
 RULE_MARK = 253
 SPECIALTY_UPPER = {'Fire': 'fire', 'Grapple': 'battle', 'ThunderWind': 'air', 'Cool': 'ice', 'Nature': 'nature', 'Metalic': 'mech',
                    'Dark': 'dark', 'Holy': 'light', 'Aqua': 'water', 'Blade': 'weapon', 'Gaia': 'earth'}
+# 2026-12-18 (council): FeralGreymon, WereGururumon, MetalGururumon, ZwartOmnimon, Citramon, Magemon and Kogamon keep their types
+# in their species files but are in no type cup (content/tables/cup-types.json `_excludedFromTypeCups`)
+TYPE_CUP_EXCLUDED = {483, 484, 485, 486, 487, 488, 489}
 VERSION_CUPS = {'Version1': [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], 'Version2': range(17, 29), 'Version3': range(31, 43), 'Version4': range(45, 57)}
 
 
@@ -114,7 +117,8 @@ class CupLists(unittest.TestCase):
 
     def test_aberration_cup_takes_exactly_its_listed_partners(self):
         # 2026-12-17 (Panon's list): the Aberration cup takes the partner species with the type, Champion and up
-        listed = {t for t, s in self.species.items() if 'partner' in s and 'aberration' in s['types'] and self.level(t) >= 4}
+        listed = {t for t, s in self.species.items() if 'partner' in s and 'aberration' in s['types'] and self.level(t) >= 4
+                  and t not in TYPE_CUP_EXCLUDED}
         self.assertGreaterEqual(len(listed), 50)
         self.assertEqual(set(self.entrants('Aberration')), listed)
         self.assertEqual(self.lists[CUPS.index('Aberration')][1], [RULE_MARK, 8, 23])
@@ -127,14 +131,15 @@ class CupLists(unittest.TestCase):
                 'Beetle': ('beetle', 31), 'Aberration': ('aberration', 23)}
         self.assertEqual(S.TYPE_BITS, {k: b for k, b in bits.values()})
         for cup, (kind, bit) in bits.items():
-            want = {t for t, s in self.species.items() if 'partner' in s and kind in s['types'] and self.level(t) >= 4}
+            want = {t for t, s in self.species.items() if 'partner' in s and kind in s['types'] and self.level(t) >= 4
+                    and t not in TYPE_CUP_EXCLUDED}
             self.assertGreaterEqual(len(want), 15, cup)
             self.assertEqual(set(self.entrants(cup)), want, cup)
             for view in [SCRIPT] + COPIES:
                 lists = cup_lists(view.with_suffix('.py').read_text(), (2, 3))
                 self.assertEqual(lists[CUPS.index(cup)], ([RULE_MARK, 8, bit], [RULE_MARK, 10, 13] if cup == 'Beetle' else []), (view, cup))
             for t, s in self.species.items():
-                self.assertEqual(S.cup_tag(s) >> bit & 1, int(kind in s['types'] and self.level(t) >= 4), (cup, s['name']))
+                self.assertEqual(S.cup_tag(s) >> bit & 1, int(kind in s['types'] and self.level(t) >= 4 and t not in TYPE_CUP_EXCLUDED), (cup, s['name']))
         # a Rookie never has a type bit; the wiki's lists are the council's (a few names the lists spell differently are checked below)
         self.assertEqual([t for t, s in self.species.items() if self.level(t) < 4 and S.cup_type_bits(s)], [])
         by = {s['name']: s for s in self.species.values() if 'partner' in s}
@@ -143,6 +148,23 @@ class CupLists(unittest.TestCase):
                             ('Suijinmon', ['aberration']), ('Lighdramon', ['animal'])):
             if name in by:
                 self.assertEqual(sorted(by[name]['types']), sorted(kinds), name)
+
+    def test_the_seven_new_species_keep_their_types_but_are_in_no_type_cup(self):
+        # 2026-12-18 (council): they are partner species whose types stay in the species data (wiki, tags) but they neither
+        # enter nor are drawn in the Dino, Beast, Humanoid and Aberration cups: their type-cup bits are unset
+        names = {483: 'FeralGreymon', 484: 'WereGururumon', 485: 'MetalGururumon', 486: 'ZwartOmnimon', 487: 'Citramon',
+                 488: 'Magemon', 489: 'Kogamon'}
+        self.assertEqual(TYPE_CUP_EXCLUDED, set(names))
+        doc = json.load(open(ROOT / 'content/tables/cup-types.json'))
+        self.assertEqual(set(doc['_excludedFromTypeCups']), set(names))
+        for t, name in names.items():
+            s = self.species[t]
+            self.assertEqual(s['name'], name)
+            self.assertTrue(s['types'], name)   # the types stay
+            self.assertEqual(S.cup_tag(s) >> 23 & 1, 0, name)
+            self.assertEqual(S.cup_tag(s) >> 27 & 0x1f, 0, name)
+            for cup in ('Dino', 'Animal', 'Human', 'Aberration', 'Wing', 'Beetle'):
+                self.assertNotIn(t, self.entrants(cup), (name, cup))
 
     def test_beetle_cup_rivals_are_every_beetle_rookie_to_ultimate_and_a_final_of_two(self):
         # 2026-12-18 (Panon): six rivals at random from all Beetle-type species of Rookie, Champion and Ultimate (not Mega, not
