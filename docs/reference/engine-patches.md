@@ -103,7 +103,7 @@ Analogman (116) and Jijimon (117). Their data now lives in their species files
   Gigadramon and MetalEtemon, which the original reaches only by items, also get a natural path. An Ultimate evolving
   again (Megadramon or Gigadramon into Machinedramon, 48 hours after the evolution) is asked by `tickConditions` through
   an Ultimate-target hook; since patches 0117-0119 every such rule is data (`MOD_EVO_TIMING`, `MOD_EVO_RULES`,
-  `MOD_EVO_ITEMS`, from `content/tables/evolution-rules.json`). `tickConditions` no longer reads `EVOLUTION_PATHS` past
+  `MOD_EVO_ITEMS` (14 rows since the nine Champion items 132..140), from `content/tables/evolution-rules.json`). `tickConditions` no longer reads `EVOLUTION_PATHS` past
   its end for a Champion without a row.
 - **Partner-only model files** (`PARTNER_MODEL_FILES` in `model.c`). For Machinedramon, Analogman and Jijimon the NPC's
   own MMD stays byte for byte (their screens have little heap), and a second file (`MUGP.MMD`, `ANLP.MMD`, `JIJP.MMD`,
