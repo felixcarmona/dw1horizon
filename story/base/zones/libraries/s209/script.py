@@ -60,11 +60,9 @@ def talk():    # section 5
                         shop_stock.flamingmane = true;
                         shop_stock.rooster = true;
                         shop_stock.mysty_egg = true;
-                        shop_stock.red_ruby = true;
                         shop_stock.red_shell = true;
                         shop_stock.horn_helmet = true;
                         shop_stock.scissor_jaw = true;
-                        shop_stock.beetlepearl = true;
                         shop_stock.rainbowhorn = true;
                         shop_stock.koga_laws = true;
                         shop_stock.hard_scale = true;

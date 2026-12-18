@@ -27,7 +27,7 @@ def challenge_kabuterimon():
             pstat(CHALLENGE_ARMED).set(1)
             if fight(kabuterimon, escape=False) == "won":       # a lost one wakes the tamer at Jijimon's: it waits here all day
                 say(t("kabuterimon.challenge.won"))
-                give(Item.Beetlepearl)
+                give(Item.HornHelmet)
                 give(bits=2500)
                 narrator.say(t("kabuterimon.challenge.reward"))
                 challenger.add(CHALLENGE_BEATEN)
