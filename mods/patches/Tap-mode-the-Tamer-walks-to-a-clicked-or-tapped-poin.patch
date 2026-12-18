@@ -1,4 +1,4 @@
-From 4a2df3be44d2bb9e48795ecd221058b423f95654 Mon Sep 17 00:00:00 2001
+From f1c881097e2948ee358c1f77e08a150b821d76b0 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -22,7 +22,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/model.c          |   2 +
  src/main/new_game.c       |   5 +-
  src/main/script_common.c  |  72 ++-
- src/main/script_textbox.c |  32 +-
+ src/main/script_textbox.c |  41 +-
  src/main/tamer.c          | 925 ++++++++++++++++++++++++++++++++++++++
  src/main/ui.c             |   5 +
  src/main/utils2.c         |  13 +
@@ -30,7 +30,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/std/std_hud.c         |  37 +-
  src/std/std_main.c        |   2 +
  src/vs/vs_combat.c        |   2 +
- 25 files changed, 2041 insertions(+), 75 deletions(-)
+ 25 files changed, 2049 insertions(+), 76 deletions(-)
 
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
 index e965e328e..d88fec93c 100644
@@ -1917,7 +1917,7 @@ index ed96cede4..572935b6e 100644
  			if (ITEM_MENU_TYPE == 1) {
  				MONEY += SHOP_AMOUNT * SHOP_ITEM_PRICE;
 diff --git a/src/main/script_textbox.c b/src/main/script_textbox.c
-index 219514678..e9b875f2c 100644
+index 219514678..15716e6d3 100644
 --- a/src/main/script_textbox.c
 +++ b/src/main/script_textbox.c
 @@ -24,6 +24,7 @@ extern int32_t ACTIVE_SCRIPT;
@@ -1976,7 +1976,23 @@ index 219514678..e9b875f2c 100644
  							if ((flags & 0x80) == 0) {
  								createStaticUIBox((int16_t)i, color, features, &box->rect, box->tick, box->render);
  							} else {
-@@ -1643,3 +1667,9 @@ uint16_t showTextboxReady(uint8_t boxId, uint8_t speakerId)
+@@ -995,7 +1019,14 @@ int32_t drawString2(uint8_t *str, int16_t x, int16_t y, int32_t flag)
+ 			if (!FONT_PROPORTIONAL) {
+ 				/* the original font: below */
+ 			} else if (DRAW_STRING2_IS_FIXED_WIDTH != 0) {
+-				drawGlyph(glyph, x + pos + (0xc - glyphWidth(glyph)) / 2, y);
++				if (glyph == 0x4081) {
++					/* a blank is centred in its cell like a letter, so a letter it replaces (a deleted one in the
++					 * name box) kept its columns outside the blank's own: clear the whole cell */
++					setRECT(&rect, x + pos, y, 0xc, 0xc);
++					clearTextSubArea(&rect);
++				} else {
++					drawGlyph(glyph, x + pos + (0xc - glyphWidth(glyph)) / 2, y);
++				}
+ 				adv = 0xc;
+ 			} else {
+ 				adv = drawGlyph(glyph, x + pos, y);
+@@ -1643,3 +1674,9 @@ uint16_t showTextboxReady(uint8_t boxId, uint8_t speakerId)
  
  	return showTextbox(boxId, speakerId);
  }
