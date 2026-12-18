@@ -987,5 +987,5 @@ stand-in rows of `tools/test_cup_prizes.py`.
 | 22 Beetle (script 102 section 82, Beetle Land) | 8000 Bits | Mega Horn (if the final rival is HerculesKabuterimon) or Gran Jaw (if GranKuwagamon) | HerculesKabuterimon / GranKuwagamon |
 
 Longsword is the prize of two cups (Blade and V-H). Noble Mane (GrapLeomon) already exists and is the Grapple Cup's prize.
-Electro Ring (item 83), the Aberration Cup's prize, has no evolution target yet: the council wants it to evolve
-Thundermon; this is to be solved later and the item stays as it is.
+Electro Ring (item 83), the Aberration Cup's prize, evolves a Rookie into Thundermon (252) like any native evolution
+item (2026-12-18); it is no longer a placeholder.

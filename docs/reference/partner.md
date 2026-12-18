@@ -480,7 +480,12 @@ Gigadramon (0x40), Noble Mane (0x7E, Rookie only) → Panjyamon (0x3F) on the di
 North Star (92) targets Whamon (24). With NEW DIGIMON on Whamon is an Ultimate, so North Star requires a
 Champion; with off Whamon is a Champion and the item requires a Rookie. The native-item stage helper uses the
 current target stage, retaining the established legacy exception for native items whose targets became Mega.
-Both eligibility and application use that same helper. The USA refusal path reads `EVOLUTION_ITEM_TARGET`
+Both eligibility and application use that same helper.
+
+Electro Ring (83, the Aberration Cup prize) is a native item whose `evolution_target` is Thundermon (252, a Champion; the
+disc had species 0 and the item did nothing). It needs no rule row: `EVOLUTION_ITEM_TARGET[12]` is written from the item
+file, only a Rookie accepts it (a partner of any other stage refuses it and keeps the item), and with NEW DIGIMON off
+`modSpeciesAllowed(252)` refuses it without consuming it. Its description names Thundermon in every language. The USA refusal path reads `EVOLUTION_ITEM_TARGET`
 directly rather than a palette-relative alias. The arena cup-14 reward and all nine North Star descriptions
 remain Whamon's.
 
