@@ -28,9 +28,11 @@ class Layout(unittest.TestCase):
         return {n: Path(folder, n).read_text().replace(f'build/{name}/', 'build/NAME/') for n in os.listdir(folder)}
 
     def test_same_layout_for_short_and_long_names(self):
-        short, long = self.made('a'), self.made('a-build-folder-with-a-very-long-name')
+        short, long, usual = self.made('a'), self.made('a-build-folder-with-a-very-long-name'), self.made('everything')
         self.assertEqual(short, long)
+        self.assertEqual(short, usual)
         self.assertIn('"partner_file": "build/NAME/models/MUGP.MMD"', short['115-machinedramon.json'])
+        self.assertIn('"model": {\n    "name": "MUGE"', short['115-machinedramon.json'])    # (laid out as under build/everything)
 
 
 if __name__ == '__main__':
