@@ -15,6 +15,9 @@ MOD = 'what-the-island-forgot'
 LINE = 'city.join'
 KEY = f'{MOD}:{LINE}'
 ACTIVE = ContextVar('extended_recruitment', default=False)
+# Bosses that are never residents but whose recruited bit the original scripts read (WaruMonzaemon: Toy Mansion 142-144,
+# the screen 151 enter hook, the Robot House gear talk). Their `recruit` stays a silent flag write: no join line, no city row.
+FLAG_ONLY = frozenset({70})
 
 
 @contextmanager

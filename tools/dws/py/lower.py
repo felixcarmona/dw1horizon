@@ -2136,7 +2136,8 @@ class Body:
             from .. import recruitment
             if recruitment.ACTIVE.get():
                 sid = int(sp[8:-1])
-                if sid in recruitment.roster() and not self.recruit_visible:
+                if sid in recruitment.FLAG_ONLY: pass
+                elif sid in recruitment.roster() and not self.recruit_visible:
                     out = recruitment.announcement(sp, I, won=self.recruit_battle, sound=self.jingle(c))
                 elif 0 <= sid < 112 and sid not in recruitment.roster():
                     if int(BE.DIGI_DATA[sid]['level']) >= 3:
