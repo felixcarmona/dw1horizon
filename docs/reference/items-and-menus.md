@@ -247,7 +247,7 @@ happiness +2 (`item.c:2894`). Stat caps are 9999 HP/MP and 999 for the rest.
 | 106 | Small spear | 4 | F | 9999 | Piximon (55) | |
 | 107 | X Bandage | 4 | F | 9999 | Monzaemon (14) | |
 | 108 | Ray Gun | 4 | F | 9999 | Vademon (28) | |
-| 109 | Gold banana | 4 | F | 9999 | Etemon (42) | |
+| 109 | Gold banana | 4 | F | 10000 | Etemon (42) | |
 | 110 | Mysty Egg | 4 | F | 9999 | Digitamamon (56) | |
 | 111 | Red Ruby | 4 | F | 9999 | Phoenixmon (59) | |
 | 112 | Beetlepearl | 4 | F | 9999 | H-Kabuterimon (60) | |
