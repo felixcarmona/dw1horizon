@@ -929,6 +929,8 @@ the start (`INITIAL_COMBAT_STATS`) and restores it at the end.
   lists too (a Version cup opens only with every recruitable Digimon of its list recruited: 12 for Version 1 to 4, 3 for Version 0, which are Penguinmon, Ninjamon and Myotismon). It draws its rivals from the twelve: the recruited ones, or the whole list when fewer than eight are recruited, as in Version 0 (`STD_pickOpponents`).
 - Winning the Beetle Cup (22) sets trigger 15 + 22 = 37, which is also `TRIGGER_TOURNAMENT_REGISTERED`
   (`utils2.c:653-663` clears it just before).
+- Only first place of the Beetle Cup pays (5000 Bits and Horn Helmet, which also sets `insect_contest_horn_helmet_won`); second place hears the
+  "too bad" line and gets nothing; the rest keep the Giant Meat (script 102 section 82; Council, 2026-12-18).
 - The per-cup lists (text, requirements, eligible, overlevel, rivals) live in section 10 of the arena script in
   `DG.SCN`, not in the executable; so does the meaning of each `TOURNAMENT_SCHEDULE` day.
 - The ×1.2 in the hit chance against a standing defender (anim 0x21/0x22) is applied to `x`, so it **reduces** the

@@ -127,27 +127,7 @@ def use2():    # section 82
             take_picked(all=True)
             give(Item.GiantMeat)
         return
-    roll = random.roll(1)
-    if tournament.cup == 22 and roll == 0:
-        give(bits=2000)
-        narrator.say(t82.u5)
-        give(Item.RedShell)
-        if engine.item_did_not_fit:
-            tentomon.say(t82.u6)
-            pick_item()
-            take_picked(all=True)
-            give(Item.RedShell)
-        return
-    if tournament.cup != 22 or roll != 1:
-        return
-    give(bits=2000)
-    narrator.say(t82.u7)
-    give(Item.ScissorJaw)
-    if engine.item_did_not_fit:
-        tentomon.say(t82.u8)
-        pick_item()
-        take_picked(all=True)
-        give(Item.ScissorJaw)
+    tentomon.say(t82.u0)    # runner-up: no prize (Council, 2026-12-18)
 
 @slot5.on_talk
 def talk():    # section 10
