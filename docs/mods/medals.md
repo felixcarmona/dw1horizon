@@ -9,18 +9,18 @@ medal of the rink's hardest cup ([curling](curling.md)). The rules are data:
 |---|---|---|
 | 0 | Grade Cups | the Grade E, D, C, B, A and S cups |
 | 1 | Version Cups | the V1, V2, V3, V4, V0 and VH cups |
-| 2 | Classic Specialties | the original game's seven specialty cups, Fire to Filth |
+| 2 | Classic Specialties Cups | the original game's seven specialty cups, Fire to Filth |
 | 3 | Type Cups | the Dino, Wing, Beast, Humanoid, Beetle and Aberration cups (a save that has the medal keeps it) |
-| 4 | 100 Wins | 100 matches won in tournaments (not cups won); awarded as soon as the count is reached |
+| 4 | Arena Champion | 100 matches won in tournaments (not cups won); awarded as soon as the count is reached |
 | 5 | Classic Techniques | the 57 techniques of the original game learned |
 | 6 | Classic Master | raising the 61 original Digimon |
 | 7 | Classic Peak | HP and MP 9999, the other four stats 999, on one Digimon |
 | 8 | Perfect Curling | a perfect curling score |
-| 9 | 100 Fish | 100 fish caught |
-| 10 | Game Clear | beating the last boss |
+| 9 | Fisherman | 100 fish caught |
+| 10 | Ending | beating Analogman, the last boss |
 | 11 | Classic City | the 50 residents of the original game all recruited |
 | 12 | Classic Collection | every card of the original game (card ids below 66) |
-| 13 | Bits Maxed | 999999 bits |
+| 13 | Rich | 999999 bits |
 | 14 | 10th Anniversary | year 10 |
 | 15 | Curling Legend | winning the Legend Cup at the rink |
 | 16 | Horizon Master | raising every Digimon of the partner list (NEW DIGIMON on) |
@@ -32,7 +32,7 @@ medal of the rink's hardest cup ([curling](curling.md)). The rules are data:
 | 22 | Second Journey | saving the island again in a New Game+ run (the story gives it, no row) |
 | 23 | Master Tamer | tamer level 10 (kind `tamerLevel`; a save already there earns it at once) |
 | 24 | Field Cups | winning all eight Field cups (kind `allCups`) |
-| 25 | Horizon Specialties | winning the seven original specialty cups and the Unholy, Holy, Aqua, Blade and Rock cups (kind `allCups`) |
+| 25 | Horizon Specialties Cups | winning the seven original specialty cups and the Unholy, Holy, Aqua, Blade and Rock cups (kind `allCups`) |
 | 26 | (retired) | was Hard Clear: no medal asks for a difficulty. Never awarded and never shown; a save that has it keeps the bit |
 | 27 | Chaos Breaker | beating NeoCrimson on the summit (the story gives it; its row only hides it: NEW DIGIMON and EXTENDED STORY on) |
 | 28 | Last Farewell | beating the spirit of a [departed partner](departed-partner.md) in Overdell Cemetery (the story gives it, no row) |
@@ -65,7 +65,9 @@ A medal past 30 needs another free trigger. New Game+ keeps every medal trigger 
 
 ## The Medals view
 
-Five medals a row, three rows on screen, scrolling by rows; the classic medals first. The panel under the grid shows the
+Five medals a row, three rows on screen, scrolling by rows, in the order of `MEDAL_ORDER` (`game_menu.c`), not of
+the ids. By id: 11, 7, 5, 6, 12, 13, 9, 4, 0, 1, 3, 2, 8, 10, 14, 28, 23, 15, 18, 16, 20, 17, 29, 19, 30, 24, 25,
+27, 21, 22. A new medal needs a place in that list (the retired 26 has none). The panel under the grid shows the
 selected medal's name, two lines of description and its state: earned, a count such as `37 / 61`, or not earned yet.
 
 Each medal is a drawn picture, one file in `content/medals/` (`00.txt`, `01.txt`, ...) holding its fifteen colours, a 24x24 grid (`small`, the list) and a

@@ -1,0 +1,65 @@
+From 13aba4adc01760f56c090af8652995168ad079a4 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Fri, 18 Dec 2026 21:59:15 +0000
+Subject: [PATCH] Medals: the view lists them in the community's order
+
+---
+ src/main/game_menu.c     | 11 +++++++++--
+ text/main/game_menu.yaml |  3 +++
+ 2 files changed, 12 insertions(+), 2 deletions(-)
+
+diff --git a/src/main/game_menu.c b/src/main/game_menu.c
+index 953f6c2b..2510a3f1 100644
+--- a/src/main/game_menu.c
++++ b/src/main/game_menu.c
+@@ -1988,7 +1988,7 @@ char *MEDAL_DESCRIPTIONS[MOD_MEDAL_COUNT * 2] = {
+ 	STR_MEDAL_DESCRIPTION_COLLECTED_999999_BITS,
+ 	STR_OVERWORLD_EMPTY,
+ 	STR_MEDAL_DESCRIPTION_SURVIVED_FOR_300_DAYS,
+-	STR_OVERWORLD_EMPTY,
++	STR_MEDAL_DESCRIPTION_10_YEARS_2,
+ 	STR_MEDAL_DESCRIPTION_CURLING_LEGEND, /* MOD (curling cups) */
+ 	STR_MEDAL_DESCRIPTION_CURLING_LEGEND_MODES,
+ 	STR_MEDAL_DESCRIPTION_HORIZON_MASTER_1,
+@@ -2155,6 +2155,11 @@ int8_t MEDAL_SELECTOR_INDEX;
+ /* MOD (medal view): the medals the view shows, in order (one hidden by its OPTIONS switch is left out); the cursor
+  * (MEDAL_SELECTOR_INDEX) is a place in this list, and the grid shows three rows of five from MEDAL_TOP_ROW */
+ static uint8_t MEDAL_SHOWN[MOD_MEDAL_COUNT];
++/* MOD (medal order): the medal ids in the order the view lists them; the retired 26 is not in it. A new medal
++ * needs a place here */
++static const uint8_t MEDAL_ORDER[MOD_MEDAL_COUNT - 1] = {
++	11, 7, 5, 6, 12, 13, 9, 4, 0, 1, 3, 2, 8, 10, 14, 28, 23, 15, 18, 16, 20, 17, 29, 19, 30, 24, 25, 27, 21, 22,
++};
+ static int8_t MEDAL_SHOWN_COUNT;
+ static int8_t MEDAL_TOP_ROW;
+ static int8_t MEDAL_LOADED_ROW; /* the top row whose small pictures are in video memory (-1: none yet) */
+@@ -6890,9 +6895,11 @@ void renderEvoChartDetail(void)
+ static __attribute__((noinline)) void medalViewOpen(void)
+ {
+ 	int32_t i;
++	int32_t n;
+ 
+ 	MEDAL_SHOWN_COUNT = 0;
+-	for (i = 0; i < MOD_MEDAL_COUNT; i++) {
++	for (n = 0; n < (int32_t)sizeof(MEDAL_ORDER); n++) { /* MOD (medal order) */
++		i = MEDAL_ORDER[n];
+ 		if (!modMedalHidden(i)) {
+ 			MEDAL_SHOWN[MEDAL_SHOWN_COUNT++] = i;
+ 		}
+diff --git a/text/main/game_menu.yaml b/text/main/game_menu.yaml
+index fc9f933f..729de254 100644
+--- a/text/main/game_menu.yaml
++++ b/text/main/game_menu.yaml
+@@ -159,6 +159,9 @@ MENU_LABELS:
+     STR_MEDAL_DESCRIPTION_DINO_WING_ANIMAL_HUMAN_CUP:
+       ja: ダイノ、ウイング、アニマル、ヒューマン杯
+       en_us: Dino Wing Animal Human Cup
++    STR_MEDAL_DESCRIPTION_10_YEARS_2:
++      en_us: "your journey"
++      ja: "your journey"
+     STR_MEDAL_DESCRIPTION_VERSION_CUPS_2:
+       en_us: "V4 V0 VH"
+       ja: "V4 V0 VH"
+-- 
+2.55.0
+
