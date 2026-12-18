@@ -325,6 +325,7 @@ the tree's mirrored sources (`crmath.MIRRORED`, always in the bundle) hash to th
 hotfixed package runs in Python. If a file then comes out different from the release, apply builds again in Python
 (`DW_NATIVE=0`, which also turns the module off anywhere). The self-test loads it, and with `--expect-native` (CI, a
 tag's own package) asserts that the package's sources take it. PRs that touch those sources run this workflow.
+The web engine ships the same module built for its Pyodide (WebAssembly; web/README.md, "The engine").
 
 Apply's derive build runs with `--release-verified` (`dwpatch.RELEASE_VERIFIED`, set only around the player's builds):
 it leaves out what checks and makes no byte, namely the `storyheap` step, the story's `city_residents.verify` and

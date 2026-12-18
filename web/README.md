@@ -347,6 +347,20 @@ range; `code.pack` holds every Python file, tools/, the release's patcher files 
 side of the worker) and Pyodide 314.0.7 with no third-party packages, vendored (no third-party host at build time; the `.mjs`
 files renamed `.js`, as nginx serves `.mjs` without a JavaScript type). NumPy and Pillow are not used.
 
+The engine also ships derive's optional C module (tools/native, docs/patcher.md) built for that Pyodide: a WebAssembly
+side module, `tools/dwnative.cpython-314-wasm32-emscripten.so` in `code.pack`, which each worker imports from its memory
+file system like the desktop app's (`tools/derive/crmath.py` loads it only when the bundle's mirrored sources are the
+ones it was built from; otherwise, or with `ENGINE_NATIVE=0`, Python runs everything). `web/enginebuild/native.py`
+fetches the toolchain the first time (the Pyodide version's cross-build environment, its SHA-256 pinned, and the
+Emscripten SDK of that Pyodide, into `build/wasm-toolchain/`), builds the module (`tools/native/build.py --pyodide`) and
+stops the engine build unless `enginebuild/native_check.mjs` finds the same bits as Python for every function on random
+inputs in that Pyodide (node). `build_engine.py --native` leaves out a module built from other sources than the
+release's. `node web/test/native-browser.mjs PYODIDE MODULE [N]` runs the same check in Chromium (or Firefox with
+`FIREFOX`) in a module worker. WebAssembly has no fused multiply-add instruction and strict IEEE doubles: CORE-MATH's
+`fma` is musl's software one (exact), so the module gives the bits it gives natively. The browser's last check, every
+built file against the release's SHA-1, stays: a different file stops the build (the desktop app instead builds again in
+Python).
+
 The page's progress: one bar for the whole build (getting the builder, reading the discs, building, checking, writing)
 and a plain line of what is being done now in the player's words (`now.*` in `i18n/`; while building, the steps most
 workers are on), above the per-step and per-worker detail. The bar is the time spent over the time spent and left:

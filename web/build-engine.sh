@@ -8,6 +8,9 @@
 # are recorded on the USA and the Japanese (Rev 1) discs of ISOS: two derive
 # builds with bounded unit workers in private trees. RECORDS=DIR keeps verified graph records
 # for identical inputs; private per-worker logs remain under ENGINE_WORK/record-logs.
+# The C speed-up module (tools/native) is built for that Pyodide and checked against Python in it
+# (web/enginebuild/native.py; its toolchain, Emscripten included, is fetched into WASM_TOOLCHAIN, default
+# <main>/build/wasm-toolchain, the first time); ENGINE_NATIVE=0 leaves it out (the engine then runs Python only).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 main=$(dirname "$(git -C "$here" rev-parse --path-format=absolute --git-common-dir)")
@@ -21,6 +24,12 @@ if [ ! -f "$PYO/pyodide.asm.wasm" ]; then
 fi
 work=${ENGINE_WORK:-$main/build}
 mkdir -p "$work"
+native=()
+if [ "${ENGINE_NATIVE:-1}" != 0 ]; then
+  module=$(python3 "$here/enginebuild/native.py" --pyodide "$PYO" --cache "${WASM_TOOLCHAIN:-$main/build/wasm-toolchain}" \
+    --out "$work/native-wasm" | tail -n 1)
+  native=(--native "$module")
+fi
 # the three source games (a release whose manifest lists source_discs: the imported species' models are made from
 # them): recorded with them, never packaged. DCB_IMAGE, DW2_IMAGE, DW3_IMAGE (default: SOURCE_ISOS, SOURCE_ISOS)
 SRC=${SOURCE_ISOS:-$here/../build/isos}
@@ -32,6 +41,6 @@ if python3 -c 'import json,sys; sys.exit(not bool(json.load(open(sys.argv[1])).g
 fi
 python3 "$here/enginebuild/build_engine.py" --release "$REL" --pyodide "$PYO" --out "$OUT" --work "$work" \
   --disc us="$ISOS/Digimon World (USA).bin" --disc jp1="$ISOS/DigimonWorld (Japan) (Rev 1).bin" \
-  "${sources[@]}" \
+  "${sources[@]}" "${native[@]}" \
   --jobs "${ENGINE_JOBS:-2}" --record-jobs "${ENGINE_RECORD_JOBS:-8}" --worker-memory-mib "${WORKER_MEMORY_MIB:-6144}" \
   ${RECORDS:+--records "$RECORDS"}
