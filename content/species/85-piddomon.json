@@ -7,6 +7,8 @@
   "attribute": "vaccine",
   "specialties": ["light", "air", "battle"],
   "fields": ["wind-guardians", "virus-busters"],
+  "types": ["wing", "human"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Dynamite Kick (44)", "Counter", "Megalo Spark", "Spinning Shot", "Confused Storm", "Hurricane",
                  "Grand Cross", "Judgment Ray", "War Cry", "Heaven's Ring", "Hand of Fate",
                  "Holy Spark", "Shining Arrow", "Sacred Shield", "Blessing", "Flash Burst"],

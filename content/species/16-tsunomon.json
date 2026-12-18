@@ -9,6 +9,7 @@
   },
   "attribute": "data",
   "specialties": ["air", "ice", null],
+  "types": ["baby"],
   "techniques": ["Bubble (118)"],
   "drop": {"item": "sm.recovery", "percent": 10},
   "model": {"name": "TUNO", "bones": 3, "radius": 100, "height": 220},

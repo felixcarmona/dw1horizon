@@ -7,6 +7,8 @@
   "attribute": "vaccine",
   "specialties": ["light", "air", "battle"],
   "fields": ["nature-spirits", "wind-guardians", "virus-busters"],
+  "types": ["wing", "human"],
+  "grades": ["B", "A"],
   "techniques": ["Megalo Spark", "Thunder Justice", "Spinning Shot", "Hurricane", "Confused Storm", "Wind Cutter",
                  "Sacred Shield", "Static Elect", "Dynamite Kick (44)", "Buster Dive",
                  "Megaton Punch", "Counter", "Flash Burst", "Death Claw", "Blessing",

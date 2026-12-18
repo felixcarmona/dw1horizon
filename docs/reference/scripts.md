@@ -101,7 +101,7 @@ are saved. `trigger.h` names about 30; the rest is deduced from where scripts an
 | 3 | | routine 8/0xE in sell mode (recycling) or selling cards; also set before routine 0 (choose an item), cleared by the routine if something was chosen | l. 355-371 |
 | 4 | | card shop: buy instead of opening packs | l. 361-366 |
 | 5-13 | | item row already traded with Mojyamon; 14 = all traded | `script_menu.c:1727-1740` |
-| 15-36 | `TRIGGER_D_RANK_CUP_WON` ... `HUMAN_CUP_WON` | cup won = 15 + tournament id (15 D, 16 C, 17 B, 18 A, 19 S, 20 R, 21-25 Version 1/2/3/4/0, 26 Fire, 27 Grapple, 28 Thunder Wind, 29 Cool, 30 Nature, 31 Metalic, 32 Filth, 33 Dino, 34 Wing, 35 Animal, 36 Human); medals 364-367 need complete groups | `utils2.c:663`, `tournament.c:174-204` |
+| 15-36 | `TRIGGER_D_RANK_CUP_WON` ... `HUMAN_CUP_WON` | cup won = 15 + tournament id (15 D, 16 C, 17 B, 18 A, 19 S, 20 R, 21-25 V-1/2/3/4/0, 26 Fire, 27 Grapple, 28 Thunder, 29 Cool, 30 Gaia (Nature specialty), 31 Metalic, 32 Filth, 33 Dino, 34 Wing, 35 Animal, 36 Human); medals 364-367 need complete groups | `utils2.c:663`, `tournament.c:174-204` |
 | 37 | `TRIGGER_TOURNAMENT_REGISTERED` | registered in a tournament (with pstats 2, 3, 4) | `dget.c:684` |
 | 38, 39 | | pending tournament reminders (morning / afternoon) → MH 0x4D9 | `tournament.c:103-116` |
 | 40 | `TRIGGER_TOURNAMENT_OVERLEVELED` | level too high for the cup | `dget.c:666` |

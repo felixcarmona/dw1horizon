@@ -7,6 +7,8 @@
   "attribute": "data",
   "specialties": ["water", "ice", "battle"],
   "fields": ["deep-savers"],
+  "types": ["animal"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Water Blit", "Giga Freeze", "Aqua Magic", "Tear Drop", "Winter Blast", "Ice Needle",
                  "Dynamite Kick (44)", "Muscle Charge", "War Cry", "Sonic Jab", "Scissor Claw",
                  "Bubble Shot", "Aqua Jet", "Rain Dance", "Whirlpool", "Hydro Cannon"],

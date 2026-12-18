@@ -1,0 +1,36 @@
+From d14c848acdd59b161ffaa6ba1e809ee614974696 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 17 Dec 2026 21:40:32 +0000
+Subject: [PATCH] Field cups: a Mega is never drawn as a rival (the partner may
+ still be one); a Mega partner meets the Ultimates of the Field
+
+---
+ src/std/std_setup.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/src/std/std_setup.c b/src/std/std_setup.c
+index eebb68de..7dc7bba9 100644
+--- a/src/std/std_setup.c
++++ b/src/std/std_setup.c
+@@ -567,6 +567,8 @@ int16_t STD_ARENA_SCREEN = -1;
+  * recruited and a species of DIGI.DAT always (the specialty cups, CUP_RULE_SPECIALTY_UPPER, and the type cups, CUP_RULE_TAG_BIT, and the Version H cup, CUP_RULE_TAG_LIST (the whole list at any stage): exactly the partner species of the
+  * rule, recruited or not, the pool that may enter). The cups that mix levels (attribute, Field) keep to the partner's level and
+  * the ones next to it while seven such rivals exist.
++ * The Field cups draw no Mega as a rival, though a Mega may enter as the partner: the window and the count are taken after
++ * that, so a Mega partner meets the Ultimates of the Field, and any non-Mega of it when fewer than seven are Ultimates.
+  */
+ #define STD_POOL_MAX	640
+ /* The rivals of a Grade cup: 1 every partner species of the stages (the ones the arena draws without being recruited), 0 every species of DIGI.DAT of those stages, bosses and NPC forms included */
+@@ -687,6 +689,9 @@ static void STD_pickOpponents(uint16_t *arg)
+ 						if (!cupRuleHolds(kind, value, tag, level) || level < LEVEL_ROOKIE) {
+ 							continue;
+ 						}
++						if (kind == CUP_RULE_FIELD && level >= LEVEL_MEGA) {
++							continue; /* the Field cups never draw a Mega as a rival (one may still enter as the partner); a Mega partner then meets Ultimates, or any non-Mega of the Field when fewer than seven */
++						}
+ 						if ((kind == CUP_RULE_LEVELS || kind == CUP_RULE_ATTRIBUTE) && id < NUM_RECRUITABLE_DIGIMON && !isDigimonRecruited(id)) {
+ 							continue; /* a species the player recruits is a Grade rival only once recruited */
+ 						}
+-- 
+2.55.0
+

@@ -5,6 +5,8 @@
   "attribute": "virus",
   "specialties": ["water", "ice", "air"],
   "fields": ["nature-spirits"],
+  "types": ["dino"],
+  "grades": ["E", "D", "C"],
   "techniques": ["Static Elect", "Electric Cloud", "Water Blit", "Aqua Magic", "Electric Shock", "Bubble Shot",
                  "Aqua Jet", "Rain Dance"],
   "drop": {"item": "sm.recovery", "percent": 0},

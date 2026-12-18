@@ -6,6 +6,8 @@
   "vanilla_as": 26,
   "attribute": "virus",
   "specialties": ["dark", "fire", "battle"],
+  "types": ["dino"],
+  "grades": ["A", "S"],
   "techniques": ["Heat Laser", "Inifinity Burn", "Meltdown", "Megaton Punch", "Buster Dive", "Tremar", "Dark Bolt",
                  "Black Gate", "Prominence Beam", "Magma Bomb", "Venom Mist", "Red Inferno",
                  "Abyss Requiem", "War Cry", "Giga Scissor Claw"],

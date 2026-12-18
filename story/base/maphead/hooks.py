@@ -914,9 +914,9 @@ def setup():    # section 12
         spawn(Species.Muchomon, slot=1, autotalk=True)
         spawn(Species.Muchomon, slot=2, autotalk=True)
     else:
-        load(Species.JMojyamon)
-        spawn(Species.JMojyamon, slot=4, autotalk=True)
-        spawn(Species.JMojyamon, slot=3, autotalk=True)
+        load(Species.JungleMojyamon)
+        spawn(Species.JungleMojyamon, slot=4, autotalk=True)
+        spawn(Species.JungleMojyamon, slot=3, autotalk=True)
     if recruited(Species.Piximon):
         return
     raw.store_random(random_roll_screen, 99)
@@ -936,10 +936,10 @@ def setup():    # section 13
         spawn(Species.Yanmamon, slot=2, autotalk=True)
     else:
         load(Species.Tsukaimon)
-        load(Species.JMojyamon)
+        load(Species.JungleMojyamon)
         spawn(Species.Tsukaimon, slot=3, autotalk=True)
-        spawn(Species.JMojyamon, slot=4, autotalk=True)
-        spawn(Species.JMojyamon, slot=5, autotalk=True)
+        spawn(Species.JungleMojyamon, slot=4, autotalk=True)
+        spawn(Species.JungleMojyamon, slot=5, autotalk=True)
 
 @screen(Screen.tropical_jungle_14).on_load
 def setup():    # section 14
@@ -952,9 +952,9 @@ def setup():    # section 14
         spawn(Species.RedVegiemon, slot=2, autotalk=True)
     else:
         load(Species.Tsukaimon)
-        load(Species.JMojyamon)
+        load(Species.JungleMojyamon)
         spawn(Species.Tsukaimon, slot=3, autotalk=True)
-        spawn(Species.JMojyamon, slot=4, autotalk=True)
+        spawn(Species.JungleMojyamon, slot=4, autotalk=True)
 
 @screen(Screen.mangrove_region_15).on_load
 def setup():    # section 15
@@ -969,8 +969,8 @@ def setup():    # section 15
         spawn(Species.ModokiBetamon, slot=1, autotalk=True)
     else:
         load(Species.Tsukaimon)
-        load(Species.JMojyamon)
-        spawn(Species.JMojyamon, slot=2, autotalk=True)
+        load(Species.JungleMojyamon)
+        spawn(Species.JungleMojyamon, slot=2, autotalk=True)
 
 @screen(Screen.mangrove_region_16).on_load
 def setup():    # section 16
@@ -984,10 +984,10 @@ def setup():    # section 16
         load(Species.Muchomon)
         spawn(Species.Muchomon, slot=2, autotalk=True)
     else:
-        load(Species.JMojyamon)
-        spawn(Species.JMojyamon, slot=3, autotalk=True)
-        spawn(Species.JMojyamon, slot=4, autotalk=True)
-        spawn(Species.JMojyamon, slot=5, autotalk=True)
+        load(Species.JungleMojyamon)
+        spawn(Species.JungleMojyamon, slot=3, autotalk=True)
+        spawn(Species.JungleMojyamon, slot=4, autotalk=True)
+        spawn(Species.JungleMojyamon, slot=5, autotalk=True)
 
 @screen(Screen.amida_forest).on_load
 def setup():    # section 17

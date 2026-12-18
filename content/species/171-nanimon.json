@@ -5,6 +5,8 @@
   "attribute": "virus",
   "specialties": ["filth", "battle", null],
   "fields": ["nightmare-soldiers", "unknown"],
+  "types": ["aberration"],
+  "grades": ["D", "C", "B"],
   "techniques": [],
   "drop": {"item": "sm.recovery", "percent": 0},
   "effects_like": 53,

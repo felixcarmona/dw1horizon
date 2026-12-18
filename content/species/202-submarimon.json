@@ -7,6 +7,8 @@
   "attribute": "vaccine",
   "specialties": ["water", "ice", "battle"],
   "fields": ["deep-savers"],
+  "types": ["animal"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Water Blit", "Tear Drop", "Giga Freeze", "Aqua Magic", "Winter Blast", "Ice Needle",
                  "Buster Dive", "Muscle Charge", "War Cry", "Sonic Jab", "Blasting Spout",
                  "Bubble Shot", "Aqua Jet", "Rain Dance", "Whirlpool", "Hydro Cannon"],

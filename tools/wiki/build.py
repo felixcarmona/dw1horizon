@@ -143,6 +143,14 @@ class Pages:
     def specs(self, species):
         return ' / '.join(self.t('data.' + x) for x in species['specialties'])
 
+    def tags(self, species):
+        rows=''
+        for key,label in (('fields','data.fields'),('types','data.types'),('grades','data.grades')):
+            names=species.get(key) or []
+            if names:
+                rows+=f'<dt>{self.t(label)}</dt><dd>{" / ".join(self.t("data."+key[:-1]+"."+x) for x in names)}</dd>'
+        return f'<dl class="species-tags">{rows}</dl>' if rows else ''
+
     def label(self, species):
         return f'{self.t("digimon.level." + species["level"])} · {self.t("digimon.attr." + species["attribute"])}'
 
@@ -264,7 +272,7 @@ class Pages:
             special = ''
             if species['special']:
                 special = self.spoiler('<p>'+translate(escape(species['special']),self.english,self.strings).strip()+'</p>')
-            body = f'<div class="page-title partner-title">{self.image(species,144)}<div><span class="eyebrow">#{species["id"]:03d}</span><h1>{escape(name)}</h1>{self.badges(species)}<p class="specialties">{self.specs(species)}</p></div></div><nav class="anchor-nav"><a href="#evolutions">{self.t("data.evolutions")}</a><a href="#techniques">{self.t("data.techniques")}</a><a href="#care">{self.t("wiki.care")}</a></nav><section class="surface" id="evolutions"><h2>{self.t("data.evolutions")}</h2>{tree}<details><summary>{self.t("wiki.requirements")}</summary><p>{self.req(species)}</p>{special}</details><p><a class="text-link" href="{self.base}guides/evolution-requirements/">{self.t("wiki.readGuide")} →</a></p></section><div class="detail-layout"><section class="surface" id="techniques"><h2>{self.t("data.techniques")}</h2>{move_table}<p class="muted">{self.t("wiki.slots")}</p><p class="muted">{self.t("data.costRule")}</p><a class="text-link" href="{self.base}guides/learning-techniques/">{self.t("wiki.readGuide")} →</a></section><aside>{care}{"".join(records)}</aside></div>'
+            body = f'<div class="page-title partner-title">{self.image(species,144)}<div><span class="eyebrow">#{species["id"]:03d}</span><h1>{escape(name)}</h1>{self.badges(species)}<p class="specialties">{self.specs(species)}</p>{self.tags(species)}</div></div><nav class="anchor-nav"><a href="#evolutions">{self.t("data.evolutions")}</a><a href="#techniques">{self.t("data.techniques")}</a><a href="#care">{self.t("wiki.care")}</a></nav><section class="surface" id="evolutions"><h2>{self.t("data.evolutions")}</h2>{tree}<details><summary>{self.t("wiki.requirements")}</summary><p>{self.req(species)}</p>{special}</details><p><a class="text-link" href="{self.base}guides/evolution-requirements/">{self.t("wiki.readGuide")} →</a></p></section><div class="detail-layout"><section class="surface" id="techniques"><h2>{self.t("data.techniques")}</h2>{move_table}<p class="muted">{self.t("wiki.slots")}</p><p class="muted">{self.t("data.costRule")}</p><a class="text-link" href="{self.base}guides/learning-techniques/">{self.t("wiki.readGuide")} →</a></section><aside>{care}{"".join(records)}</aside></div>'
             record=dict(type='digimon',text=plain(self.label(species)+' '+self.specs(species)),aliases=species['name'],**self.metadata(species))
             if species['spoiler']:
                 # Native fragment navigation opens closed details ancestors. Keep public targets outside.

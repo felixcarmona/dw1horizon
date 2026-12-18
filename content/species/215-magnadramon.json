@@ -7,6 +7,8 @@
   "attribute": "vaccine",
   "specialties": ["light", "fire", "air"],
   "fields": ["nature-spirits", "wind-guardians", "virus-busters", "dragons-roar", "unknown"],
+  "types": ["wing"],
+  "grades": ["A", "S"],
   "techniques": ["Inifinity Burn", "Prominence Beam", "Meltdown", "Magma Bomb", "Flash Burst", "Fire Tower",
                  "Heaven's Ring", "Judgment Ray", "Thunder Justice", "Spinning Shot",
                  "Megalo Spark", "Hurricane", "Confused Storm", "Wind Cutter", "Crimson Flare",

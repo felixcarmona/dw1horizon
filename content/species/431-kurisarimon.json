@@ -7,6 +7,8 @@
   "attribute": "virus",
   "specialties": ["mech", "nature", "dark"],
   "fields": ["nightmare-soldiers", "dark-area"],
+  "types": ["aberration"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Power Crane", "Full Potential", "Metal Sprinter", "Reverse Prog", "Pulse Laser", "Delete Program",
                  "Poison Claw", "Mass Morph", "Insect Plague", "Poison Powder", "Bit Bomb",
                  "Shadow Claw", "Dark Bolt", "Evil Whisper", "Nightmare", "Death Grip"],

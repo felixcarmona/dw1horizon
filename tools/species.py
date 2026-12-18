@@ -150,6 +150,10 @@ ELEMENTS = ['fire', 'battle', 'air', 'nature', 'ice', 'mech', 'filth', 'dark', '
 # the canon Fields of a species ("fields"); a cup can ask for one (the bit of its index in the cup tags)
 FIELDS = ['nature-spirits', 'deep-savers', 'nightmare-soldiers', 'wind-guardians', 'metal-empire', 'virus-busters',
           'dragons-roar', 'jungle-troopers', 'dark-area', 'unknown']
+GRADES = ['E', 'D', 'C', 'B', 'A', 'S']                          # the Grade cups a species can enter ("grades"), by its level window (see GRADE_LEVELS)
+GRADE_LEVELS = {'E': ('rookie',), 'D': ('rookie', 'champion'), 'C': ('rookie', 'champion'), 'B': ('champion', 'ultimate'),
+                'A': ('ultimate', 'mega'), 'S': ('mega',)}       # the level masks of the Grade cups' rule kind 6 (E: the Rookie level rule)
+TYPES = ['dino', 'wing', 'animal', 'human', 'aberration', 'beetle', 'baby']   # the kind(s) of a species ("types", the council's lists of 2026-12-17); a Type cup takes the Champions and up with its type; 'baby' (every Fresh and In-Training) is no cup type
 SLEEP_CYCLES = ['16:00-01:00', '19:00-04:00', '22:00-07:00', '02:00-11:00', '07:00-16:00', '10:00-19:00',
                 'fresh', 'in-training']                             # SLEEP_PATTERN rows (partner_impl.c)
 TRAINING_TYPES = ['even', 'offense-speed', 'mp-brains', 'hp-defense', 'all-low']   # TRN_calculateTrainingMultiplier
@@ -603,7 +607,7 @@ def stats_json(v):
 
 
 # ------------------------------------------------------------------ the file format: dict <-> JSON
-KEY_ORDER = ['id', 'name', '_source', 'level', 'vanilla', 'vanilla_as', 'off', 'attribute', 'specialties', 'fields', 'techniques', 'finisher', 'drop', 'effects_like', 'own_effect', 'model',
+KEY_ORDER = ['id', 'name', '_source', 'level', 'vanilla', 'vanilla_as', 'off', 'attribute', 'specialties', 'fields', 'types', 'grades', 'techniques', 'finisher', 'drop', 'effects_like', 'own_effect', 'model',
              'texture', 'voice', 'battle_music', 'reincarnation_stats', 'new_game_technique', 'boosted_technique', 'trait', 'status_screen_position',
              'partner_voice', 'item_distance', 'training', 'condition_bubble', 'effect_origins', 'effect_origin_fallback', 'effect_origin_fallback_always', 'wild', 'sizing', 'size', 'needs_ram_mb',
              'off_chart', 'partner', 'care', 'evolution']
@@ -838,14 +842,63 @@ def _content_files(content):
                   key=lambda p: (int(re.match(r'\d+', os.path.basename(p)).group()) if re.match(r'\d+', os.path.basename(p)) else 1 << 30, p))
 
 
+_CUP_TYPES = None
+
+
+def cup_type_bit(t):
+    """The cup-type bits of species t (content/tables/cup-types.json: a list of ids a type cup takes, in the table's order,
+    bit 23 for the first), already shifted into the cup tag."""
+    global _CUP_TYPES
+    if _CUP_TYPES is None:
+        with open(os.path.join(ROOT, 'content/tables/cup-types.json')) as f:
+            doc = json.load(f)
+        _CUP_TYPES = [(23 + i, set(ids)) for i, (name, ids) in enumerate(
+            (k, v) for k, v in doc.items() if not k.startswith('_'))]
+    return sum(1 << bit for bit, ids in _CUP_TYPES if t in ids)
+
+
+_RESIDENTS = None
+
+
+def cup_recruit_bit(t):
+    """Bit 12 of the cup tag: the species is obtained by recruiting an NPC (a city resident, content/tables/city-residents.json,
+    the disc's and Horizon's alike). The specialty cups (and the Filth Cup) draw it as a rival only once it is recruited."""
+    global _RESIDENTS
+    if _RESIDENTS is None:
+        with open(os.path.join(ROOT, 'content/tables/city-residents.json')) as f:
+            _RESIDENTS = {r['id'] for r in json.load(f)}
+    return (t in _RESIDENTS) << 12
+
+
+# the Type cups' tag bits (rule kind 8): a species of that type, a Champion or higher; the other type-cup bits (24 and up to 26)
+# come from content/tables/cup-types.json
+TYPE_BITS = {'aberration': 23, 'dino': 27, 'wing': 28, 'animal': 29, 'human': 30, 'beetle': 31}
+
+
+def cup_type_bits(s):
+    return sum(1 << TYPE_BITS[x] for x in s.get('types', []) if x in TYPE_BITS and LEVELS.index(s['level']) >= 4)
+
+
+# the Beetle Cup (22): its six rivals are the Beetle-type species of Rookie, Champion and Ultimate (cup-tag bit 13,
+# CUP_TAG_BEETLE_RIVAL), its final one of these two Megas (bit 14, CUP_TAG_FINALIST); neither follows the recruiting rule
+BEETLE_FINALISTS = ('HerculesKabuterimon', 'GranKuwagamon')
+
+
+def cup_beetle_bits(s):
+    beetle = 'beetle' in s.get('types', [])
+    return ((beetle and 3 <= LEVELS.index(s['level']) <= 5) << 13) | ((beetle and s['name'] in BEETLE_FINALISTS) << 14)
+
+
 def cup_tag(s, listed=False):
     """The cup tag of a species (CUP_TAG_* of include/dw/cup_rules.h): bits 0-9 its Fields, 10-11 the attribute,
     15-17 the level, 18 set for a species of the archive's partner list (`listed`) that is a Rookie or higher: the ones
-    the arena draws as rivals without being recruited; 19-22 the first specialty + 1 (0: none)."""
+    the arena draws as rivals without being recruited; 19-22 the first specialty + 1 (0: none); 23 and up the type cups'
+    lists (content/tables/cup-types.json, one bit per cup: 23 the Aberration Cup); 27-31 the Dino, Wing, Animal, Human and Beetle cups, from the species' types; 12 a species obtained by recruiting an NPC; 13 a Beetle-type Rookie, Champion or Ultimate (the Beetle Cup's rivals), 14 HerculesKabuterimon and GranKuwagamon (its final)."""
     first = s['specialties'][0]
     level = LEVELS.index(s['level'])
     return (sum(1 << FIELDS.index(f) for f in s.get('fields', [])) | ATTRIBUTES.index(s['attribute']) << 10
-            | level << 15 | (listed and level >= 3) << 18 | (ELEMENTS.index(first) + 1 if first else 0) << 19)
+            | level << 15 | (listed and level >= 3) << 18 | (ELEMENTS.index(first) + 1 if first else 0) << 19
+            | cup_type_bit(s['id']) | cup_type_bits(s) | cup_beetle_bits(s) | cup_recruit_bit(s['id']))
 
 
 def validate(s):
@@ -859,6 +912,12 @@ def validate(s):
     bad = [f for f in s.get('fields', []) if f not in FIELDS]
     if bad or len(set(s.get('fields', []))) != len(s.get('fields', [])):
         raise SystemExit(f'{p}: fields: {", ".join(bad) or "a repeated Field"} (Fields: {", ".join(FIELDS)})')
+    bad = [x for x in s.get('types', []) if x not in TYPES]
+    if bad or len(set(s.get('types', []))) != len(s.get('types', [])):
+        raise SystemExit(f'{p}: types: {", ".join(bad) or "a repeated Type"} (Types: {", ".join(TYPES)})')
+    bad = [x for x in s.get('grades', []) if x not in GRADES]
+    if bad or len(set(s.get('grades', []))) != len(s.get('grades', [])):
+        raise SystemExit(f'{p}: grades: {", ".join(bad) or "a repeated Grade"} (Grades: {", ".join(GRADES)})')
     t = s['id']
     if not 0 <= t < NUM_DIGIMON: raise SystemExit(f'{p}: id {t} must be 0..{NUM_DIGIMON - 1} (the executable\'s capacity)')
     m = s['model']

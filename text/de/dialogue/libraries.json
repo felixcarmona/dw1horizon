@@ -3571,8 +3571,8 @@
  "s209.sec10.u0": [
   [
    "- Kategorie D -",
-   "Ein Turnier vor allem für",
-   "Rookie-Digimon.",
+   "Ein Turnier für Rookie- und",
+   "Champion-Digimon.",
    "",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
@@ -3582,8 +3582,8 @@
  "s209.sec10.u1": [
   [
    "- Kategorie C -",
-   "Ein Turnier vor allem für",
-   "Champion-Digimon.",
+   "Rookie- und Champion-Digimon.",
+   "Die Gegner sind Champions.",
    "",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
@@ -3593,8 +3593,8 @@
  "s209.sec10.u2": [
   [
    "- Kategorie B -",
-   "Für Champion-Digimon, die",
-   "sich ihrer Stärke sicher sind.",
+   "Für Champion- und Ultra-",
+   "Digimon, die sich stark fühlen.",
    "",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
@@ -3604,8 +3604,8 @@
  "s209.sec10.u3": [
   [
    "- Kategorie A -",
-   "Ein Turnier vor allem für",
-   "Ultra-Digimon.",
+   "Ultra- und Mega-Digimon.",
+   "Alle Gegner sind Ultras.",
    "",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
@@ -3615,28 +3615,27 @@
  "s209.sec10.u4": [
   [
    "- Kategorie S -",
-   "Hier treffen sich die",
-   "stärksten Digimon von allen.",
+   "Nur Mega-Digimon dürfen mit.",
+   "Die Stärksten von allen.",
    "",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: Sieger Kategorie A"
+   "Teilnahme: offen für alle"
   ]
  ],
  "s209.sec10.u5": [
   [
-   "- Kategorie R -",
-   "Ein Battle Royale, gewonnen",
-   "mit List und Taktik.",
+   "- Kategorie E -",
+   "Nur Rookie-Digimon dürfen",
+   "in diesen Ring steigen.",
+   "Kämpfe mit Zeitlimit.",
    "",
-   "",
-   "Vierer, 2 Runden, 8 Teilnehmer",
-   "Teilnahme: offen für alle"
+   "Einzel, 3 Runden, 8 Teilnehmer"
   ]
  ],
  "s209.sec10.u6": [
   [
-   "- Version-1-Pokal -",
+   "- V-1-Pokal -",
    "Krönt die besten",
    "Digimon der Version 1.",
    "Kämpfe mit Zeitlimit.",
@@ -3647,7 +3646,7 @@
  ],
  "s209.sec10.u7": [
   [
-   "- Version-2-Pokal -",
+   "- V-2-Pokal -",
    "Krönt die besten",
    "Digimon der Version 2.",
    "Kämpfe mit Zeitlimit.",
@@ -3658,7 +3657,7 @@
  ],
  "s209.sec10.u8": [
   [
-   "- Version-3-Pokal -",
+   "- V-3-Pokal -",
    "Krönt die besten",
    "Digimon der Version 3.",
    "Kämpfe mit Zeitlimit.",
@@ -3669,7 +3668,7 @@
  ],
  "s209.sec10.u9": [
   [
-   "- Version-4-Pokal -",
+   "- V-4-Pokal -",
    "Krönt die besten",
    "Digimon der Version 4.",
    "Kämpfe mit Zeitlimit.",
@@ -3680,13 +3679,13 @@
  ],
  "s209.sec10.u10": [
   [
-   "- Version-O-Pokal -",
-   "Teilnahme: jedes Mega-Digimon",
-   "und aus Version O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "- V-0-Pokal -",
+   "Zutritt: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon und Gigadramon.",
-   "Einzel, 3 Runden, 8 Teilnehmer"
+   "Panjyamon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s209.sec10.u11": [
@@ -3697,7 +3696,7 @@
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: Feuer-Digimon"
+   "Teilnahme: Ultra/Mega Feuer-Digimon"
   ]
  ],
  "s209.sec10.u12": [
@@ -3708,18 +3707,18 @@
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: Kampf-Digimon"
+   "Teilnahme: Ultra/Mega Kampf-Digimon"
   ]
  ],
  "s209.sec10.u13": [
   [
-   "- Donner-und-Wind-Pokal -",
+   "- Donner-Pokal -",
    "Krönt den König der",
    "Himmels- und Sturm-Digimon.",
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: Luft-Digimon"
+   "Teilnahme: Ultra/Mega Luft-Digimon"
   ]
  ],
  "s209.sec10.u14": [
@@ -3730,18 +3729,18 @@
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: Eis-Digimon"
+   "Teilnahme: Ultra/Mega Eis-Digimon"
   ]
  ],
  "s209.sec10.u15": [
   [
-   "- Natur-Pokal -",
+   "- Gaia-Pokal -",
    "Krönt den König der",
    "naturliebenden Digimon.",
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: Natur-Digimon"
+   "Teilnahme: Ultra/Mega Natur-Digimon"
   ]
  ],
  "s209.sec10.u16": [
@@ -3752,7 +3751,7 @@
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: Maschinen-Digimon"
+   "Teilnahme: Ultra/Mega Maschinen-Digimon"
   ]
  ],
  "s209.sec10.u17": [
@@ -3812,7 +3811,7 @@
  ],
  "s209.sec10.u22": [
   [
-   "- Rookie-Pokal -",
+   "- Kategorie E -",
    "Nur Rookie-Digimon dürfen",
    "in diesen Ring steigen.",
    "Kämpfe mit Zeitlimit.",
@@ -3962,13 +3961,13 @@
  ],
  "s209.sec10.u37": [
   [
-   "- Finsternis-Pokal -",
+   "- Unheilig-Pokal -",
    "Kürt das beste Digimon",
    "mit Spezialität Finsternis.",
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: Finsternis-Digimon"
+   "Teilnahme: Ultra/Mega Finsternis-Digimon"
   ]
  ],
  "s209.sec10.u38": [
@@ -3979,7 +3978,7 @@
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: Licht-Digimon"
+   "Teilnahme: Ultra/Mega Licht-Digimon"
   ]
  ],
  "s209.sec10.u39": [
@@ -3990,7 +3989,7 @@
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: Wasser-Digimon"
+   "Teilnahme: Ultra/Mega Wasser-Digimon"
   ]
  ],
  "s209.sec10.u40": [
@@ -4001,18 +4000,40 @@
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: Waffe-Digimon"
+   "Teilnahme: Ultra/Mega Waffe-Digimon"
   ]
  ],
  "s209.sec10.u41": [
   [
-   "- Gaia-Pokal -",
+   "- Fels-Pokal -",
    "Kürt das beste Digimon",
    "mit Spezialität Erde.",
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: Erde-Digimon"
+   "Teilnahme: Ultra/Mega Erde-Digimon"
+  ]
+ ],
+ "s209.sec10.u42": [
+  [
+   "- Aberration-Pokal -",
+   "Unnatürliche Digimon",
+   "messen ihre Kräfte.",
+   "Kämpfe mit Zeitlimit.",
+   "",
+   "Einzel, 3 Runden, 8 Teilnehmer",
+   "Teilnahme: feste Liste"
+  ]
+ ],
+ "s209.sec10.u43": [
+  [
+   "- V-H-Pokal -",
+   "Krönt die besten",
+   "Digimon der Version H.",
+   "Kämpfe mit Zeitlimit.",
+   "",
+   "Einzel, 3 Runden, 8 Teilnehmer",
+   "Teilnahme: Version-H-Digimon"
   ]
  ],
  "s210.sec51.u0": [
@@ -4708,8 +4729,8 @@
  "s213.sec10.u0": [
   [
    "- Kategorie D -",
-   "Ein Turnier vor allem für",
-   "Rookie-Digimon.",
+   "Ein Turnier für Rookie- und",
+   "Champion-Digimon.",
    "",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
@@ -4719,8 +4740,8 @@
  "s213.sec10.u1": [
   [
    "- Kategorie C -",
-   "Ein Turnier vor allem für",
-   "Champion-Digimon.",
+   "Rookie- und Champion-Digimon.",
+   "Die Gegner sind Champions.",
    "",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
@@ -4730,8 +4751,8 @@
  "s213.sec10.u2": [
   [
    "- Kategorie B -",
-   "Für Champion-Digimon, die",
-   "sich ihrer Stärke sicher sind.",
+   "Für Champion- und Ultra-",
+   "Digimon, die sich stark fühlen.",
    "",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
@@ -4741,8 +4762,8 @@
  "s213.sec10.u3": [
   [
    "- Kategorie A -",
-   "Ein Turnier vor allem für",
-   "Ultra-Digimon.",
+   "Ultra- und Mega-Digimon.",
+   "Alle Gegner sind Ultras.",
    "",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
@@ -4752,28 +4773,27 @@
  "s213.sec10.u4": [
   [
    "- Kategorie S -",
-   "Hier treffen sich die",
-   "stärksten Digimon von allen.",
+   "Nur Mega-Digimon dürfen mit.",
+   "Die Stärksten von allen.",
    "",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: Sieger Kategorie A"
+   "Teilnahme: offen für alle"
   ]
  ],
  "s213.sec10.u5": [
   [
-   "- Kategorie R -",
-   "Ein Battle Royale, gewonnen",
-   "mit List und Taktik.",
+   "- Kategorie E -",
+   "Nur Rookie-Digimon dürfen",
+   "in diesen Ring steigen.",
+   "Kämpfe mit Zeitlimit.",
    "",
-   "",
-   "Vierer, 2 Runden, 8 Teilnehmer",
-   "Teilnahme: offen für alle"
+   "Einzel, 3 Runden, 8 Teilnehmer"
   ]
  ],
  "s213.sec10.u6": [
   [
-   "- Version-1-Pokal -",
+   "- V-1-Pokal -",
    "Krönt die besten",
    "Digimon der Version 1.",
    "Kämpfe mit Zeitlimit.",
@@ -4784,7 +4804,7 @@
  ],
  "s213.sec10.u7": [
   [
-   "- Version-2-Pokal -",
+   "- V-2-Pokal -",
    "Krönt die besten",
    "Digimon der Version 2.",
    "Kämpfe mit Zeitlimit.",
@@ -4795,7 +4815,7 @@
  ],
  "s213.sec10.u8": [
   [
-   "- Version-3-Pokal -",
+   "- V-3-Pokal -",
    "Krönt die besten",
    "Digimon der Version 3.",
    "Kämpfe mit Zeitlimit.",
@@ -4806,7 +4826,7 @@
  ],
  "s213.sec10.u9": [
   [
-   "- Version-4-Pokal -",
+   "- V-4-Pokal -",
    "Krönt die besten",
    "Digimon der Version 4.",
    "Kämpfe mit Zeitlimit.",
@@ -4817,13 +4837,13 @@
  ],
  "s213.sec10.u10": [
   [
-   "- Version-O-Pokal -",
-   "Teilnahme: jedes Mega-Digimon",
-   "und aus Version O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "- V-0-Pokal -",
+   "Zutritt: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon und Gigadramon.",
-   "Einzel, 3 Runden, 8 Teilnehmer"
+   "Panjyamon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s213.sec10.u11": [
@@ -4834,7 +4854,7 @@
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: Feuer-Digimon"
+   "Teilnahme: Ultra/Mega Feuer-Digimon"
   ]
  ],
  "s213.sec10.u12": [
@@ -4845,18 +4865,18 @@
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: Kampf-Digimon"
+   "Teilnahme: Ultra/Mega Kampf-Digimon"
   ]
  ],
  "s213.sec10.u13": [
   [
-   "- Donner-und-Wind-Pokal -",
+   "- Donner-Pokal -",
    "Krönt den König der",
    "Himmels- und Sturm-Digimon.",
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: Luft-Digimon"
+   "Teilnahme: Ultra/Mega Luft-Digimon"
   ]
  ],
  "s213.sec10.u14": [
@@ -4867,18 +4887,18 @@
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: Eis-Digimon"
+   "Teilnahme: Ultra/Mega Eis-Digimon"
   ]
  ],
  "s213.sec10.u15": [
   [
-   "- Natur-Pokal -",
+   "- Gaia-Pokal -",
    "Krönt den König der",
    "naturliebenden Digimon.",
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: Natur-Digimon"
+   "Teilnahme: Ultra/Mega Natur-Digimon"
   ]
  ],
  "s213.sec10.u16": [
@@ -4889,7 +4909,7 @@
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: Maschinen-Digimon"
+   "Teilnahme: Ultra/Mega Maschinen-Digimon"
   ]
  ],
  "s213.sec10.u17": [
@@ -4949,7 +4969,7 @@
  ],
  "s213.sec10.u22": [
   [
-   "- Rookie-Pokal -",
+   "- Kategorie E -",
    "Nur Rookie-Digimon dürfen",
    "in diesen Ring steigen.",
    "Kämpfe mit Zeitlimit.",
@@ -5099,13 +5119,13 @@
  ],
  "s213.sec10.u37": [
   [
-   "- Finsternis-Pokal -",
+   "- Unheilig-Pokal -",
    "Kürt das beste Digimon",
    "mit Spezialität Finsternis.",
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: Finsternis-Digimon"
+   "Teilnahme: Ultra/Mega Finsternis-Digimon"
   ]
  ],
  "s213.sec10.u38": [
@@ -5116,7 +5136,7 @@
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: Licht-Digimon"
+   "Teilnahme: Ultra/Mega Licht-Digimon"
   ]
  ],
  "s213.sec10.u39": [
@@ -5127,7 +5147,7 @@
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: Wasser-Digimon"
+   "Teilnahme: Ultra/Mega Wasser-Digimon"
   ]
  ],
  "s213.sec10.u40": [
@@ -5138,18 +5158,40 @@
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: Waffe-Digimon"
+   "Teilnahme: Ultra/Mega Waffe-Digimon"
   ]
  ],
  "s213.sec10.u41": [
   [
-   "- Gaia-Pokal -",
+   "- Fels-Pokal -",
    "Kürt das beste Digimon",
    "mit Spezialität Erde.",
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: Erde-Digimon"
+   "Teilnahme: Ultra/Mega Erde-Digimon"
+  ]
+ ],
+ "s213.sec10.u42": [
+  [
+   "- Aberration-Pokal -",
+   "Unnatürliche Digimon",
+   "messen ihre Kräfte.",
+   "Kämpfe mit Zeitlimit.",
+   "",
+   "Einzel, 3 Runden, 8 Teilnehmer",
+   "Teilnahme: feste Liste"
+  ]
+ ],
+ "s213.sec10.u43": [
+  [
+   "- V-H-Pokal -",
+   "Krönt die besten",
+   "Digimon der Version H.",
+   "Kämpfe mit Zeitlimit.",
+   "",
+   "Einzel, 3 Runden, 8 Teilnehmer",
+   "Teilnahme: Version-H-Digimon"
   ]
  ],
  "s213.sec54.u0": [
@@ -5351,8 +5393,8 @@
  ],
  "s214.sec51.u10": [
   [
-   "Siegprämie: 8000 Bits!",
-   "Gewonnen: {color 6}Flammenmähne{color 1}!"
+   "Siegprämie: 10000 Bits!",
+   "Gewonnen: {color 6}Reife Melone{color 1}!"
   ]
  ],
  "s214.sec51.u11": [
@@ -5368,8 +5410,8 @@
  ],
  "s214.sec51.u13": [
   [
-   "Siegprämie: 10000 Bits!",
-   "Gewonnen: {color 6}Metallteil{color 1}!"
+   "Siegprämie: 8000 Bits!",
+   "Gewonnen: {color 6}DV-Chip A{color 1}!"
   ]
  ],
  "s214.sec51.u14": [
@@ -5379,8 +5421,8 @@
  ],
  "s214.sec51.u15": [
   [
-   "Siegprämie: 10000 Bits!",
-   "Gewonnen: {color 6}Todesknochen{color 1}!"
+   "Siegprämie: 8000 Bits!",
+   "Gewonnen: {color 6}DV-Chip D{color 1}!"
   ]
  ],
  "s214.sec51.u16": [
@@ -5390,8 +5432,8 @@
  ],
  "s214.sec51.u17": [
   [
-   "Siegprämie: 10000 Bits!",
-   "Gewonnen: {color 6}Megahand{color 1}!"
+   "Siegprämie: 8000 Bits!",
+   "Gewonnen: {color 6}DV-Chip E{color 1}!"
   ]
  ],
  "s214.sec51.u18": [
@@ -5408,7 +5450,7 @@
  "s214.sec51.u20": [
   [
    "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Weißer Fangzahn{color 1}!"
+   "Gewonnen: {color 6}Regenbogenhorn{color 1}!"
   ]
  ],
  "s214.sec51.u21": [
@@ -5452,7 +5494,7 @@
  "s214.sec51.u28": [
   [
    "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Roter Rubin{color 1}!"
+   "Gewonnen: {color 6}Koga-Gesetze{color 1}!"
   ]
  ],
  "s214.sec51.u29": [
@@ -5463,7 +5505,7 @@
  "s214.sec51.u30": [
   [
    "Siegprämie: 8000 Bits!",
-   "Gewonnen: {color 6}Feuerball{color 1}!"
+   "Gewonnen: {color 6}Metallteil{color 1}!"
   ]
  ],
  "s214.sec51.u31": [
@@ -5474,7 +5516,7 @@
  "s214.sec51.u32": [
   [
    "Siegprämie: 8000 Bits!",
-   "Gewonnen: {color 6}Stachelkeule{color 1}!"
+   "Gewonnen: {color 6}Edle Mähne{color 1}!"
   ]
  ],
  "s214.sec51.u33": [
@@ -5485,7 +5527,7 @@
  "s214.sec51.u34": [
   [
    "Siegprämie: 8000 Bits!",
-   "Gewonnen: {color 6}Einhorn{color 1}!"
+   "Gewonnen: {color 6}Fleisch{color 1}!"
   ]
  ],
  "s214.sec51.u35": [
@@ -5496,7 +5538,7 @@
  "s214.sec51.u36": [
   [
    "Siegprämie: 8000 Bits!",
-   "Gewonnen: {color 6}Polarstern{color 1}!"
+   "Gewonnen: {color 6}Fleisch{color 1}!"
   ]
  ],
  "s214.sec51.u37": [
@@ -5507,7 +5549,7 @@
  "s214.sec51.u38": [
   [
    "Siegprämie: 8000 Bits!",
-   "Gewonnen: {color 6}Dünger{color 1}!"
+   "Gewonnen: {color 6}Fleisch{color 1}!"
   ]
  ],
  "s214.sec51.u39": [
@@ -5518,7 +5560,7 @@
  "s214.sec51.u40": [
   [
    "Siegprämie: 8000 Bits!",
-   "Gewonnen: {color 6}Cyberteil{color 1}!"
+   "Gewonnen: {color 6}Gigahand{color 1}!"
   ]
  ],
  "s214.sec51.u41": [
@@ -5528,7 +5570,7 @@
  ],
  "s214.sec51.u42": [
   [
-   "Siegprämie: 8000 Bits!",
+   "Siegprämie: 5000 Bits!",
    "Gewonnen: {color 6}Sonnenbrille{color 1}!"
   ]
  ],
@@ -5551,7 +5593,7 @@
  "s214.sec51.u46": [
   [
    "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Weißer Flügel{color 1}!"
+   "Gewonnen: {color 6}Einhorn{color 1}!"
   ]
  ],
  "s214.sec51.u47": [
@@ -5573,7 +5615,7 @@
  "s214.sec51.u50": [
   [
    "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Schwarzflügel{color 1}!"
+   "Gewonnen: {color 6}Stachelkeule{color 1}!"
   ]
  ],
  "s214.sec51.u51": [
@@ -7077,8 +7119,8 @@
  "s219.sec51.u101": "Monzaemon: Ach, sei nicht traurig. Hier, eine Umarmung, und nochmal!",
  "s220.sec51.u0": [
   [
-   "Siegprämie: 3000 Bits!",
-   "Gewonnen: {color 6}Tempo-Chip{color 1}!"
+   "Siegprämie: 1000 Bits!",
+   "Gewonnen: {color 6}Autopilot{color 1}!"
   ]
  ],
  "s220.sec51.u1": [
@@ -7149,56 +7191,53 @@
  ],
  "s220.sec51.u4": [
   [
-   "Siegprämie: 5000 Bits!",
    "Gewonnen: {color 6}HP-Chip{color 1}!"
   ]
  ],
  "s220.sec51.u5": [
   [
-   "Siegprämie: 5000 Bits!",
    "Gewonnen: {color 6}Klugheits-Chip{color 1}!"
   ]
  ],
  "s220.sec51.u6": [
   [
-   "Siegprämie: 5000 Bits!",
    "Gewonnen: {color 6}Angriffs-Chip{color 1}!"
   ]
  ],
  "s220.sec51.u7": [
   [
-   "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Supergemüse{color 1}!"
+   "Siegprämie: 3000 Bits!",
+   "Gewonnen: {color 6}Flammenmähne{color 1}!"
   ]
  ],
  "s220.sec51.u8": [
   [
-   "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Digibarsch{color 1}!"
+   "Siegprämie: 3000 Bits!",
+   "Gewonnen: {color 6}Dolphflosse{color 1}!"
   ]
  ],
  "s220.sec51.u9": [
   [
-   "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Schwarzforelle{color 1}!"
+   "Siegprämie: 3000 Bits!",
+   "Gewonnen: {color 6}Schwarzflügel{color 1}!"
   ]
  ],
  "s220.sec51.u10": [
   [
-   "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Tempoblatt{color 1}!"
+   "Siegprämie: 3000 Bits!",
+   "Gewonnen: {color 6}Flammenflügel{color 1}!"
   ]
  ],
  "s220.sec51.u11": [
   [
-   "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Abwehr-Chip{color 1}!"
+   "Siegprämie: 3000 Bits!",
+   "Gewonnen: {color 6}Cyberteil{color 1}!"
   ]
  ],
  "s220.sec51.u12": [
   [
-   "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}MP-Chip{color 1}!"
+   "Siegprämie: 3000 Bits!",
+   "Gewonnen: {color 6}Weißer Flügel{color 1}!"
   ]
  ],
  "s220.sec51.u13": [
@@ -7252,38 +7291,44 @@
  ],
  "s220.sec51.u22": [
   [
-   "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Kraftfrucht{color 1}!"
+   "Siegprämie: 3000 Bits!",
+   "Gewonnen: {color 6}Weißer Fangzahn{color 1}!"
   ]
  ],
  "s220.sec51.u23": [
   [
-   "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Weisheitsfrucht{color 1}!"
+   "Siegprämie: 8000 Bits!",
+   "Gewonnen: {color 6}Fleisch{color 1}!"
   ]
  ],
  "s220.sec51.u24": [
   [
-   "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Muskelknolle{color 1}!"
+   "Siegprämie: 8000 Bits!",
+   "Gewonnen: {color 6}Fleisch{color 1}!"
   ]
  ],
  "s220.sec51.u25": [
   [
-   "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Krafteis{color 1}!"
+   "Siegprämie: 8000 Bits!",
+   "Gewonnen: {color 6}Korallenamulett{color 1}!"
   ]
  ],
  "s220.sec51.u26": [
   [
-   "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Angriffs-Chip{color 1}!"
+   "Siegprämie: 8000 Bits!",
+   "Gewonnen: {color 6}Fleisch{color 1}!"
   ]
  ],
  "s220.sec51.u27": [
   [
-   "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Abwehr-Chip{color 1}!"
+   "Siegprämie: 8000 Bits!",
+   "Gewonnen: {color 6}Fleisch{color 1}!"
+  ]
+ ],
+ "s220.sec51.u28": [
+  [
+   "Siegprämie: 3000 Bits!",
+   "Gewonnen: {color 6}Dünger{color 1}!"
   ]
  ],
  "s220.sec83.u0": [
@@ -7829,6 +7874,53 @@
   [
    "er kann wohl nicht dauerhaft",
    "bleiben."
+  ]
+ ],
+ "s220.sec51.u29": [
+  [
+   "Gewonnen: {color 6}Abwehr-Chip{color 1}!"
+  ]
+ ],
+ "s220.sec51.u30": [
+  [
+   "Gewonnen: {color 6}Tempo-Chip{color 1}!"
+  ]
+ ],
+ "s220.sec51.u31": [
+  [
+   "Gewonnen: {color 6}MP-Chip{color 1}!"
+  ]
+ ],
+ "s220.sec51.u32": [
+  [
+   "Siegprämie: 5000 Bits!",
+   "Gewonnen: {color 6}Elektro-Ring{color 1}!"
+  ]
+ ],
+ "s220.sec51.u33": [
+  [
+   "Siegprämie: 3000 Bits!"
+  ]
+ ],
+ "s220.sec51.u34": [
+  [
+   "Siegprämie: 3500 Bits!"
+  ]
+ ],
+ "s220.sec51.u35": [
+  [
+   "Siegprämie: 4000 Bits!"
+  ]
+ ],
+ "s220.sec51.u36": [
+  [
+   "Siegprämie: 5000 Bits!"
+  ]
+ ],
+ "s220.sec51.u37": [
+  [
+   "Siegprämie: 5000 Bits!",
+   "Gewonnen: {color 6}Kleine Lanze{color 1}!"
   ]
  ]
 }

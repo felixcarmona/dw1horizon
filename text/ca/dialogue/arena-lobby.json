@@ -2,8 +2,8 @@
  "s168.sec10.u0": [
   [
    "- Grau D -",
-   "Torneig per a Digimon Novells.",
-   "",
+   "Torneig per a Digimon Novells",
+   "i Campions.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -13,8 +13,8 @@
  "s168.sec10.u1": [
   [
    "- Grau C -",
-   "Torneig per a Digimon Campions.",
-   "",
+   "Digimon Novells i Campions.",
+   "Els rivals són Campions.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -24,8 +24,8 @@
  "s168.sec10.u2": [
   [
    "- Grau B -",
-   "Per a Campions que confien en",
-   "la seva força.",
+   "Per a Campions i Perfectes que",
+   "confien en la seva força.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -35,8 +35,8 @@
  "s168.sec10.u3": [
   [
    "- Grau A -",
-   "Torneig per a Digimon",
-   "Perfectes.",
+   "Digimon Perfectes i Mega.",
+   "Els rivals són Perfectes.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -46,28 +46,27 @@
  "s168.sec10.u4": [
   [
    "- Grau S -",
-   "Reuneix els Digimon més forts.",
-   "",
+   "Només Digimon Mega.",
+   "Els més forts de tots.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: guanyar el Grau A"
+   "Entrada lliure"
   ]
  ],
  "s168.sec10.u5": [
   [
-   "- Grau R -",
-   "Batalla campal d'astúcia i",
-   "tàctica.",
+   "- Grau E -",
+   "Només els Digimon Novells",
+   "poden pujar a aquest ring.",
+   "Combats amb límit de temps.",
    "",
-   "",
-   "A quatre, 2 rondes, 8 places",
-   "Entrada lliure"
+   "Individual, 3 rondes, 8 places"
   ]
  ],
  "s168.sec10.u6": [
   [
-   "- Copa Versió 1 -",
+   "- Copa V-1 -",
    "Tria el millor de la Versió 1.",
    "",
    "Combats amb límit de temps.",
@@ -78,7 +77,7 @@
  ],
  "s168.sec10.u7": [
   [
-   "- Copa Versió 2 -",
+   "- Copa V-2 -",
    "Tria el millor de la Versió 2.",
    "",
    "Combats amb límit de temps.",
@@ -89,7 +88,7 @@
  ],
  "s168.sec10.u8": [
   [
-   "- Copa Versió 3 -",
+   "- Copa V-3 -",
    "Tria el millor de la Versió 3.",
    "",
    "Combats amb límit de temps.",
@@ -100,7 +99,7 @@
  ],
  "s168.sec10.u9": [
   [
-   "- Copa Versió 4 -",
+   "- Copa V-4 -",
    "Tria el millor de la Versió 4.",
    "",
    "Combats amb límit de temps.",
@@ -111,13 +110,13 @@
  ],
  "s168.sec10.u10": [
   [
-   "- Copa Versió O -",
-   "Entrada: tot Digimon Mega,",
-   "i de la Versió O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "- Copa V-0 -",
+   "Entrada: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon i Gigadramon.",
-   "Individual, 3 rondes, 8 places"
+   "Panjyamon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s168.sec10.u11": [
@@ -128,7 +127,7 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Foc"
+   "Entrada: Perfecte/Mega Digimon de Foc"
   ]
  ],
  "s168.sec10.u12": [
@@ -139,18 +138,18 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Combat"
+   "Entrada: Perfecte/Mega Digimon de Combat"
   ]
  ],
  "s168.sec10.u13": [
   [
-   "- Copa Tro i Vent -",
+   "- Copa Tro -",
    "Tria el rei dels Digimon",
    "d'Aire.",
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon d'Aire"
+   "Entrada: Perfecte/Mega Digimon d'Aire"
   ]
  ],
  "s168.sec10.u14": [
@@ -161,18 +160,18 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Gel"
+   "Entrada: Perfecte/Mega Digimon de Gel"
   ]
  ],
  "s168.sec10.u15": [
   [
-   "- Copa Naturalesa -",
+   "- Copa Gaia -",
    "Tria el rei dels Digimon de",
    "Natura.",
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Natura"
+   "Entrada: Perfecte/Mega Digimon de Natura"
   ]
  ],
  "s168.sec10.u16": [
@@ -183,7 +182,7 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Màquina"
+   "Entrada: Perfecte/Mega Digimon de Màquina"
   ]
  ],
  "s168.sec10.u17": [
@@ -243,7 +242,7 @@
  ],
  "s168.sec10.u22": [
   [
-   "- Copa Novell -",
+   "- Grau E -",
    "Només els Digimon Novells",
    "poden pujar a aquest ring.",
    "Combats amb límit de temps.",
@@ -393,13 +392,13 @@
  ],
  "s168.sec10.u37": [
   [
-   "- Copa Foscor -",
+   "- Copa Impia -",
    "Tria el millor Digimon",
    "d'especialitat Foscor.",
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Foscor"
+   "Entrada: Perfecte/Mega Digimon de Foscor"
   ]
  ],
  "s168.sec10.u38": [
@@ -410,7 +409,7 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Llum"
+   "Entrada: Perfecte/Mega Digimon de Llum"
   ]
  ],
  "s168.sec10.u39": [
@@ -421,7 +420,7 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Aigua"
+   "Entrada: Perfecte/Mega Digimon de Aigua"
   ]
  ],
  "s168.sec10.u40": [
@@ -432,18 +431,40 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Arma"
+   "Entrada: Perfecte/Mega Digimon de Arma"
   ]
  ],
  "s168.sec10.u41": [
   [
-   "- Copa Gaia -",
+   "- Copa Roca -",
    "Tria el millor Digimon",
    "d'especialitat Terra.",
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Terra"
+   "Entrada: Perfecte/Mega Digimon de Terra"
+  ]
+ ],
+ "s168.sec10.u42": [
+  [
+   "- Copa Aberració -",
+   "Competeixen Digimon estranys",
+   "i antinaturals.",
+   "Combats amb límit de temps.",
+   "",
+   "Individual, 3 rondes, 8 places",
+   "Entrada: llista fixa"
+  ]
+ ],
+ "s168.sec10.u43": [
+  [
+   "- Copa V-H -",
+   "Tria el millor de la Versió H.",
+   "",
+   "Combats amb límit de temps.",
+   "",
+   "Individual, 3 rondes, 8 places",
+   "Entrada: Digimon de Versió H"
   ]
  ],
  "s168.sec53.u0": [

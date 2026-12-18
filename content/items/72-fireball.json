@@ -2,7 +2,7 @@
   "id": 72,
   "name": "Fireball",
   "value": 5000,
-  "meritValue": 0,
+  "meritValue": 500,
   "sortingValue": 4,
   "itemColor": 0,
   "droppable": 1,

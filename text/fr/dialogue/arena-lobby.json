@@ -2,8 +2,8 @@
  "s168.sec10.u0": [
   [
    "- Catégorie D -",
-   "Un tournoi surtout pour",
-   "les Digimon Disciples.",
+   "Un tournoi pour les Digimon",
+   "Disciples et Champions.",
    "",
    "",
    "Duels, 3 tours, 8 inscrits",
@@ -13,8 +13,8 @@
  "s168.sec10.u1": [
   [
    "- Catégorie C -",
-   "Un tournoi surtout pour",
-   "les Digimon Champions.",
+   "Digimon Disciples et Champions.",
+   "Rivaux : tous Champions.",
    "",
    "",
    "Duels, 3 tours, 8 inscrits",
@@ -24,8 +24,8 @@
  "s168.sec10.u2": [
   [
    "- Catégorie B -",
-   "Pour les Digimon Champions",
-   "sûrs de leur force.",
+   "Pour les Digimon Champions et",
+   "Ultimes sûrs de leur force.",
    "",
    "",
    "Duels, 3 tours, 8 inscrits",
@@ -35,8 +35,8 @@
  "s168.sec10.u3": [
   [
    "- Catégorie A -",
-   "Un tournoi surtout pour",
-   "les Digimon Ultimes.",
+   "Digimon Ultimes et Méga.",
+   "Rivaux : tous Ultimes.",
    "",
    "",
    "Duels, 3 tours, 8 inscrits",
@@ -46,28 +46,27 @@
  "s168.sec10.u4": [
   [
    "- Catégorie S -",
-   "Là où se réunissent",
-   "les Digimon les plus forts.",
+   "Seuls les Digimon Méga.",
+   "Les plus forts de tous.",
    "",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : vainqueurs Catégorie A"
+   "Accès : ouvert à tous"
   ]
  ],
  "s168.sec10.u5": [
   [
-   "- Catégorie R -",
-   "Une bataille royale gagnée",
-   "par la ruse et la tactique.",
+   "- Catégorie E -",
+   "Seuls les Digimon Disciples",
+   "peuvent monter sur ce ring.",
+   "Combats à durée limitée.",
    "",
-   "",
-   "À quatre, 2 tours, 8 inscrits",
-   "Accès : ouvert à tous"
+   "Duels, 3 tours, 8 inscrits"
   ]
  ],
  "s168.sec10.u6": [
   [
-   "- Coupe Version 1 -",
+   "- Coupe V-1 -",
    "Couronne le meilleur des",
    "Digimon de la Version 1.",
    "Combats à durée limitée.",
@@ -78,7 +77,7 @@
  ],
  "s168.sec10.u7": [
   [
-   "- Coupe Version 2 -",
+   "- Coupe V-2 -",
    "Couronne le meilleur des",
    "Digimon de la Version 2.",
    "Combats à durée limitée.",
@@ -89,7 +88,7 @@
  ],
  "s168.sec10.u8": [
   [
-   "- Coupe Version 3 -",
+   "- Coupe V-3 -",
    "Couronne le meilleur des",
    "Digimon de la Version 3.",
    "Combats à durée limitée.",
@@ -100,7 +99,7 @@
  ],
  "s168.sec10.u9": [
   [
-   "- Coupe Version 4 -",
+   "- Coupe V-4 -",
    "Couronne le meilleur des",
    "Digimon de la Version 4.",
    "Combats à durée limitée.",
@@ -111,13 +110,13 @@
  ],
  "s168.sec10.u10": [
   [
-   "- Coupe Version O -",
-   "Accès : tout Digimon Méga, et",
-   "de la Version O : Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "- Coupe V-0 -",
+   "Accès : Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon et Gigadramon.",
-   "Duels, 3 tours, 8 inscrits"
+   "Panjyamon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s168.sec10.u11": [
@@ -128,7 +127,7 @@
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : Digimon Feu"
+   "Accès : Ultime/Méga Digimon Feu"
   ]
  ],
  "s168.sec10.u12": [
@@ -139,18 +138,18 @@
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : Digimon Combat"
+   "Accès : Ultime/Méga Digimon Combat"
   ]
  ],
  "s168.sec10.u13": [
   [
-   "- Coupe Tonnerre et Vent -",
+   "- Coupe Tonnerre -",
    "Couronne le roi des Digimon",
    "du ciel et de la tempête.",
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : Digimon Air"
+   "Accès : Ultime/Méga Digimon Air"
   ]
  ],
  "s168.sec10.u14": [
@@ -161,18 +160,18 @@
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : Digimon Glace"
+   "Accès : Ultime/Méga Digimon Glace"
   ]
  ],
  "s168.sec10.u15": [
   [
-   "- Coupe Nature -",
+   "- Coupe Gaïa -",
    "Couronne le roi des Digimon",
    "amoureux de la nature.",
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : Digimon Nature"
+   "Accès : Ultime/Méga Digimon Nature"
   ]
  ],
  "s168.sec10.u16": [
@@ -183,7 +182,7 @@
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : Digimon Méca"
+   "Accès : Ultime/Méga Digimon Méca"
   ]
  ],
  "s168.sec10.u17": [
@@ -243,7 +242,7 @@
  ],
  "s168.sec10.u22": [
   [
-   "- Coupe Disciple -",
+   "- Catégorie E -",
    "Seuls les Digimon Disciples",
    "peuvent monter sur ce ring.",
    "Combats à durée limitée.",
@@ -393,13 +392,13 @@
  ],
  "s168.sec10.u37": [
   [
-   "- Coupe Ténèbres -",
+   "- Coupe Impie -",
    "Couronne le meilleur Digimon",
    "de spécialité Ténèbres.",
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : Digimon Ténèbres"
+   "Accès : Ultime/Méga Digimon Ténèbres"
   ]
  ],
  "s168.sec10.u38": [
@@ -410,7 +409,7 @@
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : Digimon Lumière"
+   "Accès : Ultime/Méga Digimon Lumière"
   ]
  ],
  "s168.sec10.u39": [
@@ -421,7 +420,7 @@
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : Digimon Eau"
+   "Accès : Ultime/Méga Digimon Eau"
   ]
  ],
  "s168.sec10.u40": [
@@ -432,18 +431,40 @@
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : Digimon Arme"
+   "Accès : Ultime/Méga Digimon Arme"
   ]
  ],
  "s168.sec10.u41": [
   [
-   "- Coupe Gaïa -",
+   "- Coupe Roche -",
    "Couronne le meilleur Digimon",
    "de spécialité Terre.",
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : Digimon Terre"
+   "Accès : Ultime/Méga Digimon Terre"
+  ]
+ ],
+ "s168.sec10.u42": [
+  [
+   "- Coupe Aberration -",
+   "Les Digimon contre nature",
+   "mesurent leur force.",
+   "Combats à durée limitée.",
+   "",
+   "Duels, 3 tours, 8 inscrits",
+   "Accès : liste fixe"
+  ]
+ ],
+ "s168.sec10.u43": [
+  [
+   "- Coupe V-H -",
+   "Couronne le meilleur des",
+   "Digimon de la Version H.",
+   "Combats à durée limitée.",
+   "",
+   "Duels, 3 tours, 8 inscrits",
+   "Accès : Digimon Version H"
   ]
  ],
  "s168.sec53.u0": [

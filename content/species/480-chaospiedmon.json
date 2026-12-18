@@ -6,6 +6,8 @@
   "vanilla_as": 42,
   "attribute": "virus",
   "specialties": ["dark", "weapon", "ice"],
+  "types": ["human"],
+  "grades": ["A", "S"],
   "techniques": ["Quick Slash", "Cross Cutter", "Giant Cleave", "Final Edge", "War Stance", "Whirling Edge",
                  "Ice Statue", "Ice Needle", "Giga Freeze", "Aurora Freeze", "Nightmare",
                  "Black Gate", "Death Claw"],

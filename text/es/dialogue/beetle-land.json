@@ -13,8 +13,8 @@
  "s102.sec10.u0": [
   [
    "- Categoría D -",
-   "Torneo pensado sobre todo",
-   "para Digimon Novato.",
+   "Torneo para Digimon Novato",
+   "y Campeón.",
    "",
    "",
    "Individual, 3 rondas, 8 plazas",
@@ -24,8 +24,8 @@
  "s102.sec10.u1": [
   [
    "- Categoría C -",
-   "Torneo pensado sobre todo",
-   "para Digimon Campeón.",
+   "Digimon Novato y Campeón.",
+   "Los rivales son Campeón.",
    "",
    "",
    "Individual, 3 rondas, 8 plazas",
@@ -35,8 +35,8 @@
  "s102.sec10.u2": [
   [
    "- Categoría B -",
-   "Para Digimon Campeón que",
-   "confían en su fuerza.",
+   "Para Digimon Campeón y Perfecto",
+   "que confían en su fuerza.",
    "",
    "",
    "Individual, 3 rondas, 8 plazas",
@@ -46,8 +46,8 @@
  "s102.sec10.u3": [
   [
    "- Categoría A -",
-   "Torneo pensado sobre todo",
-   "para Digimon Perfecto.",
+   "Digimon Perfecto y Mega.",
+   "Los rivales son Perfecto.",
    "",
    "",
    "Individual, 3 rondas, 8 plazas",
@@ -57,28 +57,27 @@
  "s102.sec10.u4": [
   [
    "- Categoría S -",
-   "Aquí se reúnen los Digimon",
-   "más fuertes de todos.",
+   "Solo Digimon Mega.",
+   "Los más fuertes de todos.",
    "",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: ganar la Categoría A"
+   "Entrada: libre"
   ]
  ],
  "s102.sec10.u5": [
   [
-   "- Categoría R -",
-   "Batalla campal que se gana",
-   "con astucia y táctica.",
+   "- Categoría E -",
+   "Solo los Digimon Novato",
+   "pueden subir a este ring.",
+   "Con tiempo límite.",
    "",
-   "",
-   "A cuatro, 2 rondas, 8 plazas",
-   "Entrada: libre"
+   "Individual, 3 rondas, 8 plazas"
   ]
  ],
  "s102.sec10.u6": [
   [
-   "- Copa Versión 1 -",
+   "- Copa V-1 -",
    "Corona al mejor de los",
    "Digimon de la Versión 1.",
    "Combates con tiempo límite.",
@@ -89,7 +88,7 @@
  ],
  "s102.sec10.u7": [
   [
-   "- Copa Versión 2 -",
+   "- Copa V-2 -",
    "Corona al mejor de los",
    "Digimon de la Versión 2.",
    "Combates con tiempo límite.",
@@ -100,7 +99,7 @@
  ],
  "s102.sec10.u8": [
   [
-   "- Copa Versión 3 -",
+   "- Copa V-3 -",
    "Corona al mejor de los",
    "Digimon de la Versión 3.",
    "Combates con tiempo límite.",
@@ -111,7 +110,7 @@
  ],
  "s102.sec10.u9": [
   [
-   "- Copa Versión 4 -",
+   "- Copa V-4 -",
    "Corona al mejor de los",
    "Digimon de la Versión 4.",
    "Combates con tiempo límite.",
@@ -122,13 +121,13 @@
  ],
  "s102.sec10.u10": [
   [
-   "- Copa Versión O -",
-   "Entrada: todo Digimon Mega,",
-   "y de la Versión O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "- Copa V-0 -",
+   "Entrada: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon y Gigadramon.",
-   "Individual, 3 rondas, 8 plazas"
+   "Panjyamon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s102.sec10.u11": [
@@ -139,7 +138,7 @@
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Fuego"
+   "Entrada: Perfecto/Mega Digimon de Fuego"
   ]
  ],
  "s102.sec10.u12": [
@@ -150,18 +149,18 @@
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Combate"
+   "Entrada: Perfecto/Mega Digimon de Combate"
   ]
  ],
  "s102.sec10.u13": [
   [
-   "- Copa Trueno y Viento -",
+   "- Copa Trueno -",
    "Corona al rey de los Digimon",
    "del cielo y la tormenta.",
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Aire"
+   "Entrada: Perfecto/Mega Digimon de Aire"
   ]
  ],
  "s102.sec10.u14": [
@@ -172,18 +171,18 @@
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Hielo"
+   "Entrada: Perfecto/Mega Digimon de Hielo"
   ]
  ],
  "s102.sec10.u15": [
   [
-   "- Copa Naturaleza -",
+   "- Copa Gaia -",
    "Corona al rey de los",
    "Digimon amantes de la tierra.",
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Tierra"
+   "Entrada: Perfecto/Mega Digimon de Tierra"
   ]
  ],
  "s102.sec10.u16": [
@@ -194,7 +193,7 @@
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon Meca"
+   "Entrada: Perfecto/Mega Digimon Meca"
   ]
  ],
  "s102.sec10.u17": [
@@ -254,7 +253,7 @@
  ],
  "s102.sec10.u22": [
   [
-   "- Copa Novato -",
+   "- Categoría E -",
    "Solo los Digimon Novato",
    "pueden subir a este ring.",
    "Con tiempo límite.",
@@ -404,13 +403,13 @@
  ],
  "s102.sec10.u37": [
   [
-   "- Copa Oscuridad -",
+   "- Copa Impía -",
    "Corona al mejor Digimon",
    "de especialidad Oscuridad.",
    "Con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Oscuridad"
+   "Entrada: Perfecto/Mega Digimon de Oscuridad"
   ]
  ],
  "s102.sec10.u38": [
@@ -421,7 +420,7 @@
    "Con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Luz"
+   "Entrada: Perfecto/Mega Digimon de Luz"
   ]
  ],
  "s102.sec10.u39": [
@@ -432,7 +431,7 @@
    "Con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Agua"
+   "Entrada: Perfecto/Mega Digimon de Agua"
   ]
  ],
  "s102.sec10.u40": [
@@ -443,38 +442,60 @@
    "Con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Arma"
+   "Entrada: Perfecto/Mega Digimon de Arma"
   ]
  ],
  "s102.sec10.u41": [
   [
-   "- Copa Gaia -",
+   "- Copa Roca -",
    "Corona al mejor Digimon",
    "de especialidad Tierra.",
    "Con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Tierra"
+   "Entrada: Perfecto/Mega Digimon de Tierra"
+  ]
+ ],
+ "s102.sec10.u42": [
+  [
+   "- Copa Aberración -",
+   "Digimon extraños y contra",
+   "natura miden sus fuerzas.",
+   "Combates con tiempo límite.",
+   "",
+   "Individual, 3 rondas, 8 plazas",
+   "Entrada: lista fija"
+  ]
+ ],
+ "s102.sec10.u43": [
+  [
+   "- Copa V-H -",
+   "Corona al mejor de los",
+   "Digimon de la Versión H.",
+   "Combates con tiempo límite.",
+   "",
+   "Individual, 3 rondas, 8 plazas",
+   "Entrada: Digimon Versión H"
   ]
  ],
  "s102.sec51.u0": "Hoy no torneo.",
  "s102.sec51.u1": "Quien no inscrito, no entrar.",
- "s102.sec51.u2": "Todavía preparar. Venir día 22, de 10:00 de mañana a 23:00 de noche.",
- "s102.sec51.u3": "Lástima. Torneo ya terminar. Volver año que viene.",
+ "s102.sec51.u2": "Todavía preparar. Venir día 6 o 21, de 10:00 de mañana a 23:00 de noche.",
+ "s102.sec51.u3": "Lástima. Torneo ya terminar. Volver la próxima vez.",
  "s102.sec81.m0.o0": "Explícamelo",
  "s102.sec81.m0.o1": "No hace falta",
  "s102.sec81.m1.o0": "Inscribirme",
  "s102.sec81.m1.o1": "No inscribirme",
  "s102.sec81.m2.o0": "No cancelar",
  "s102.sec81.m2.o1": "Cancelar",
- "s102.sec81.u0": "Lástima. Inscripción ya cerrar. Esperar otro año.",
+ "s102.sec81.u0": "Lástima. Inscripción ya cerrar. Esperar a la próxima.",
  "s102.sec81.u1": "Ahora no época de torneo. Yo aburrido.",
- "s102.sec81.u2": "Torneo acabar ahora mismo. Esperar otro año.",
+ "s102.sec81.u2": "Torneo acabar ahora mismo. Esperar a la próxima.",
  "s102.sec81.u3": "Tú no insecto. No entrar torneo.",
  "s102.sec81.u4": "¿Tú inscribirte en torneo?",
  "s102.sec81.u5": [
   [
-   "Día 22, torneo de lucha solo",
+   "Días 6 y 21, torneo de lucha solo",
    "para Digimon insecto. Ahora tú",
    "poder inscribirte."
   ],
@@ -488,7 +509,7 @@
   ]
  ],
  "s102.sec81.u6": "Ahora no época de torneo. Yo aburrido.",
- "s102.sec81.u7": "Torneo acabar ahora mismo. Esperar otro año.",
+ "s102.sec81.u7": "Torneo acabar ahora mismo. Esperar a la próxima.",
  "s102.sec81.u8": "Tú apuntar en «{cup 3}». ¿Tú cancelar?",
  "s102.sec81.u9": "Cancelado.",
  "s102.sec81.u10": "¿Qué? ¿De verdad?",
@@ -505,30 +526,12 @@
  "s102.sec82.u3": [
   [
    "",
-   "Premio: ¡5000 Bits!",
+   "Premio: ¡8000 Bits!",
    "",
-   "¡Has ganado {color 6}Perla escarabajo{color 1}!"
+   "¡Has ganado {color 6}Carne gigante{color 1}!"
   ]
  ],
  "s102.sec82.u4": "¡Objetos llenos!",
- "s102.sec82.u5": [
-  [
-   "",
-   "Premio al segundo: ¡2000 Bits!",
-   "",
-   "¡Has ganado {color 6}Casco cornudo{color 1}!"
-  ]
- ],
- "s102.sec82.u6": "¡Objetos llenos!",
- "s102.sec82.u7": [
-  [
-   "",
-   "Premio al segundo: ¡2000 Bits!",
-   "",
-   "¡Has ganado {color 6}Mandíbula tijera{color 1}!"
-  ]
- ],
- "s102.sec82.u8": "¡Objetos llenos!",
  "s103.sec5.m0.o0": "En un gimnasio, supongo",
  "s103.sec5.m0.o1": "En el Coliseo, quizá",
  "s103.sec5.u0": "Yo aburrido entrenar aquí. ¿Qué hacer?",
@@ -694,7 +697,7 @@
  ],
  "s104.sec6.u2": "¿Tú entrar en torneo de lucha de insectos?",
  "s104.sec6.u3": "¿Y eso qué es?",
- "s104.sec6.u4": "Apuntarse antes de 10 en punto de día 22, o no entrar.",
+ "s104.sec6.u4": "Apuntarse antes de 10 en punto de día 6 o 21, o no entrar.",
  "s104.sec6.u5": "¿¿¿???",
  "s104.sec6.u6": "Detalles el mismo día.",
  "s104.sec6.u7": "No tengo ni idea de qué habla.",

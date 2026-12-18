@@ -7,6 +7,8 @@
   "attribute": "virus",
   "specialties": ["nature", "air", null],
   "fields": ["wind-guardians", "unknown"],
+  "types": ["wing", "beetle"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Poison Powder", "Danger Sting", "Mass Morph", "Insect Plague", "Poison Claw", "Charm Perfume",
                  "Electric Cloud", "Static Elect", "Wind Cutter", "Confused Storm",
                  "Spnning Needle", "Bug", "Spinning Shot"],

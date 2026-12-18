@@ -474,7 +474,7 @@ for the scene.
 ### Items (`handleEvoItems`, `item.c:2179`)
 
 Items 0x47..0x72 → `EVOLUTION_ITEM_TARGET[item-0x47]` only if `level(target) - 1 == current level`; Giga Hand (0x7D) →
-Gigadramon (0x40), Noble Mane (0x7E, Rookie only) → Panjyamon (0x3F), Metalbanana (0x7F) → MetalEtemon (0x41); 0x7D and
+Gigadramon (0x40), Noble Mane (0x7E, Rookie only) → Panjyamon (0x3F) on the disc, GrapLeomon (306) in the mod, Metalbanana (0x7F) → MetalEtemon (0x41); 0x7D and
 0x7F are only accepted by a Champion. Patch 0323: an item evolves like any other evolution, with the stat gains, the lifetime and the tamer level chance.
 
 North Star (92) targets Whamon (24). With NEW DIGIMON on Whamon is an Ultimate, so North Star requires a
@@ -523,7 +523,7 @@ The species added by the mod join the same pickers; the disc's own routes are un
 - **The disc's routes are kept**: `tools/evo_check.py` models the game's pickers and checks, for every disc route whose
   parent gained new children, that the disc child's own requirements met exactly still choose the disc child; it also
   checks that every link is reachable from some partner state. `tools/evo_graph.py` checks that every partner species has
-  a natural route. Original story transformations remain. Items require the adjacent stage: Mega items require an Ultimate, and Noble Mane requires a Champion before Ultimate IceLeomon.
+  a natural route. Original story transformations remain. Items require the adjacent stage: Mega items require an Ultimate, and Noble Mane requires a Champion before Ultimate GrapLeomon.
 
 `tools/evo_tree.py --write` applies the committed topology and tier changes, using frozen peer balance only when a level actually changes. Canon main lines come first, then family and shared specialty. Six carried children also replace a removed-parent bonus with their first surviving parent (ShellNumemon, BomberNanimon, Shadramon, Dragomon, Kurisarimon and Bastemon). Record children carry their parents; a disc child without its own paths is linked through the record parent's `evolution.to`. Devimon now also has ordinary Rookie parents: its previously disabled requirement row is replaced with a normal Champion row. Its original special transformation remains, so the route is ordinary and the special one coexists.
 
@@ -533,7 +533,7 @@ The picker model uses attainable unupgraded File City training states: at most 8
 
 KingEtemon (303, Mega, Virus) evolves from Etemon, Monzaemon, Digitamamon and the timed WaruMonzaemon/KingSukamon rules. Etemon keeps the primary-parent bonus; Monzaemon shares battle and air, and Digitamamon shares air. These [canon parents](https://wikimon.net/King_Etemon) leave Monzaemon and Digitamamon with two Mega targets each. ShogunGekomon and Vademon are also canon candidates, but share none of KingEtemon's specialties and are excluded. KingEtemon keeps its Mega stat thresholds and weight: 5000 HP, 500 speed, 400 brains and weight 40. Its care band is at most 10 mistakes, with raw happiness 80 (90 on the status screen) as an alternative bonus, so the added parents have practical chains (the normal scoring and weight tolerance apply). Practical chain checks cover every included parent.
 
-IceLeomon (63) keeps Battle/Air and adds Ice in its third specialty slot. Ice Needle and Winter Blast are learnable with NEW DIGIMON on; its existing moves, Fist of the Beast King and all evolution links remain. The added attacks reuse the Static Elect and Megalo Spark clips, leaving every existing attack slot intact.
+Panjyamon (63) keeps Battle/Air and adds Ice in its third specialty slot. Ice Needle and Winter Blast are learnable with NEW DIGIMON on; its existing moves, Fist of the Beast King and all evolution links remain. The added attacks reuse the Static Elect and Megalo Spark clips, leaving every existing attack slot intact.
 
 `tools/test_evo_tree.py` guards topology, specialties, special-only roots and wild-only recolours in the self-test. `tools/evo_check.py` checks the built graph and exits with failure for an unreachable picker route or a lost disc canonical state.
 

@@ -5,6 +5,8 @@
   "attribute": "vaccine",
   "specialties": ["battle", "light", "air"],
   "fields": ["nature-spirits", "virus-busters"],
+  "types": ["animal", "human"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Sonic Jab", "Dynamite Kick (44)", "Holy Spark", "Shining Arrow", "Sacred Shield", "Blessing",
                  "Flash Burst"],
   "drop": {"item": "sm.recovery", "percent": 0},

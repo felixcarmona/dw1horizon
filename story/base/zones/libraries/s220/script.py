@@ -35,48 +35,31 @@ def use3():    # section 83
 @lib.on_step(0)
 def step0():    # section 51: the prizes of the cups after the original's (23 to 42); script 214 jumps here
     if engine.result == 3:
+        roll = random.roll(1)
+        if tournament.cup >= 27 and tournament.cup <= 29:    # the attribute cups: the purse follows the partner's stage
+            if partner.level >= Level.mega:
+                give(bits=5000)
+                narrator.say(t51.u36)
+            elif partner.level >= Level.ultimate:
+                give(bits=4000)
+                narrator.say(t51.u35)
+            elif partner.level >= Level.champion:
+                give(bits=3500)
+                narrator.say(t51.u34)
+            else:
+                give(bits=3000)
+                narrator.say(t51.u33)
         if tournament.cup == 23:
-            give(bits=3000)
+            give(bits=1000)
             narrator.say(t51.u0)
-            give(Item.QuickChip)
+            give(Item.AutoPilot)
             if engine.item_did_not_fit:
                 slot0.say(t51.u13)
                 pick_item()
                 take_picked(all=True)
-                give(Item.QuickChip)
+                give(Item.AutoPilot)
             jump_to_script(204, 51)
-        elif tournament.cup == 24:
-            give(bits=5000)
-            narrator.say(t51.u1)
-            give(Item.DVChipA)
-            if engine.item_did_not_fit:
-                slot0.say(t51.u13)
-                pick_item()
-                take_picked(all=True)
-                give(Item.DVChipA)
-            jump_to_script(204, 51)
-        elif tournament.cup == 25:
-            give(bits=7000)
-            narrator.say(t51.u2)
-            give(Item.DVChipD)
-            if engine.item_did_not_fit:
-                slot0.say(t51.u13)
-                pick_item()
-                take_picked(all=True)
-                give(Item.DVChipD)
-            jump_to_script(204, 51)
-        elif tournament.cup == 26:
-            give(bits=10000)
-            narrator.say(t51.u3)
-            give(Item.DVChipE)
-            if engine.item_did_not_fit:
-                slot0.say(t51.u13)
-                pick_item()
-                take_picked(all=True)
-                give(Item.DVChipE)
-            jump_to_script(204, 51)
-        elif tournament.cup == 27:
-            give(bits=5000)
+        elif tournament.cup == 27 and roll == 0:
             narrator.say(t51.u4)
             give(Item.HPChip)
             if engine.item_did_not_fit:
@@ -85,8 +68,16 @@ def step0():    # section 51: the prizes of the cups after the original's (23 to
                 take_picked(all=True)
                 give(Item.HPChip)
             jump_to_script(204, 51)
-        elif tournament.cup == 28:
-            give(bits=5000)
+        elif tournament.cup == 27 and roll == 1:
+            narrator.say(t51.u29)
+            give(Item.DefChip)
+            if engine.item_did_not_fit:
+                slot0.say(t51.u13)
+                pick_item()
+                take_picked(all=True)
+                give(Item.DefChip)
+            jump_to_script(204, 51)
+        elif tournament.cup == 28 and roll == 0:
             narrator.say(t51.u5)
             give(Item.BrainChip)
             if engine.item_did_not_fit:
@@ -95,8 +86,16 @@ def step0():    # section 51: the prizes of the cups after the original's (23 to
                 take_picked(all=True)
                 give(Item.BrainChip)
             jump_to_script(204, 51)
-        elif tournament.cup == 29:
-            give(bits=5000)
+        elif tournament.cup == 28 and roll == 1:
+            narrator.say(t51.u30)
+            give(Item.QuickChip)
+            if engine.item_did_not_fit:
+                slot0.say(t51.u13)
+                pick_item()
+                take_picked(all=True)
+                give(Item.QuickChip)
+            jump_to_script(204, 51)
+        elif tournament.cup == 29 and roll == 0:
             narrator.say(t51.u6)
             give(Item.OffChip)
             if engine.item_did_not_fit:
@@ -105,59 +104,8 @@ def step0():    # section 51: the prizes of the cups after the original's (23 to
                 take_picked(all=True)
                 give(Item.OffChip)
             jump_to_script(204, 51)
-        elif tournament.cup == 30:
-            give(bits=5000)
-            narrator.say(t51.u7)
-            give(Item.SuperVeggy)
-            if engine.item_did_not_fit:
-                slot0.say(t51.u13)
-                pick_item()
-                take_picked(all=True)
-                give(Item.SuperVeggy)
-            jump_to_script(204, 51)
-        elif tournament.cup == 31:
-            give(bits=5000)
-            narrator.say(t51.u8)
-            give(Item.Digiseabass)
-            if engine.item_did_not_fit:
-                slot0.say(t51.u13)
-                pick_item()
-                take_picked(all=True)
-                give(Item.Digiseabass)
-            jump_to_script(204, 51)
-        elif tournament.cup == 32:
-            give(bits=5000)
-            narrator.say(t51.u9)
-            give(Item.BlackTrout)
-            if engine.item_did_not_fit:
-                slot0.say(t51.u13)
-                pick_item()
-                take_picked(all=True)
-                give(Item.BlackTrout)
-            jump_to_script(204, 51)
-        elif tournament.cup == 33:
-            give(bits=5000)
-            narrator.say(t51.u10)
-            give(Item.SpeedLeaf)
-            if engine.item_did_not_fit:
-                slot0.say(t51.u13)
-                pick_item()
-                take_picked(all=True)
-                give(Item.SpeedLeaf)
-            jump_to_script(204, 51)
-        elif tournament.cup == 34:
-            give(bits=5000)
-            narrator.say(t51.u11)
-            give(Item.DefChip)
-            if engine.item_did_not_fit:
-                slot0.say(t51.u13)
-                pick_item()
-                take_picked(all=True)
-                give(Item.DefChip)
-            jump_to_script(204, 51)
-        elif tournament.cup == 35:
-            give(bits=5000)
-            narrator.say(t51.u12)
+        elif tournament.cup == 29 and roll == 1:
+            narrator.say(t51.u31)
             give(Item.MPChip)
             if engine.item_did_not_fit:
                 slot0.say(t51.u13)
@@ -165,75 +113,160 @@ def step0():    # section 51: the prizes of the cups after the original's (23 to
                 take_picked(all=True)
                 give(Item.MPChip)
             jump_to_script(204, 51)
-        elif tournament.cup == 36:
-            give(bits=5000)
-            narrator.say(t51.u22)
-            give(Item.PowerFruit)
+        elif tournament.cup == 30:
+            give(bits=3000)
+            narrator.say(t51.u7)
+            give(Item.Flamingmane)
             if engine.item_did_not_fit:
                 slot0.say(t51.u13)
                 pick_item()
                 take_picked(all=True)
-                give(Item.PowerFruit)
+                give(Item.Flamingmane)
+            jump_to_script(204, 51)
+        elif tournament.cup == 31:
+            give(bits=3000)
+            narrator.say(t51.u8)
+            give(Item.ASDecoder)
+            if engine.item_did_not_fit:
+                slot0.say(t51.u13)
+                pick_item()
+                take_picked(all=True)
+                give(Item.ASDecoder)
+            jump_to_script(204, 51)
+        elif tournament.cup == 32:
+            give(bits=3000)
+            narrator.say(t51.u9)
+            give(Item.BlackWing)
+            if engine.item_did_not_fit:
+                slot0.say(t51.u13)
+                pick_item()
+                take_picked(all=True)
+                give(Item.BlackWing)
+            jump_to_script(204, 51)
+        elif tournament.cup == 33:
+            give(bits=3000)
+            narrator.say(t51.u10)
+            give(Item.Flamingwing)
+            if engine.item_did_not_fit:
+                slot0.say(t51.u13)
+                pick_item()
+                take_picked(all=True)
+                give(Item.Flamingwing)
+            jump_to_script(204, 51)
+        elif tournament.cup == 34:
+            give(bits=3000)
+            narrator.say(t51.u11)
+            give(Item.CyberPart)
+            if engine.item_did_not_fit:
+                slot0.say(t51.u13)
+                pick_item()
+                take_picked(all=True)
+                give(Item.CyberPart)
+            jump_to_script(204, 51)
+        elif tournament.cup == 35:
+            give(bits=3000)
+            narrator.say(t51.u12)
+            give(Item.WhiteWing)
+            if engine.item_did_not_fit:
+                slot0.say(t51.u13)
+                pick_item()
+                take_picked(all=True)
+                give(Item.WhiteWing)
+            jump_to_script(204, 51)
+        elif tournament.cup == 36:
+            give(bits=3000)
+            narrator.say(t51.u22)
+            give(Item.WhiteFang)
+            if engine.item_did_not_fit:
+                slot0.say(t51.u13)
+                pick_item()
+                take_picked(all=True)
+                give(Item.WhiteFang)
             jump_to_script(204, 51)
         elif tournament.cup == 37:
-            give(bits=5000)
-            narrator.say(t51.u23)
-            give(Item.SageFruit)
+            give(bits=3000)
+            narrator.say(t51.u28)
+            give(Item.Fertilizer)
             if engine.item_did_not_fit:
                 slot0.say(t51.u13)
                 pick_item()
                 take_picked(all=True)
-                give(Item.SageFruit)
+                give(Item.Fertilizer)
             jump_to_script(204, 51)
+        # Meat stands in until the item exists: it should be Ebony Chain (docs/reference/combat.md, "Cup prizes that wait for an item").
         elif tournament.cup == 38:
-            give(bits=5000)
+            give(bits=8000)
             narrator.say(t51.u24)
-            give(Item.MuscleYam)
+            give(Item.Meat)
             if engine.item_did_not_fit:
                 slot0.say(t51.u13)
                 pick_item()
                 take_picked(all=True)
-                give(Item.MuscleYam)
+                give(Item.Meat)
             jump_to_script(204, 51)
+        # Meat stands in until the item exists: it should be Marble Bow (docs/reference/combat.md, "Cup prizes that wait for an item").
         elif tournament.cup == 39:
-            give(bits=5000)
+            give(bits=8000)
             narrator.say(t51.u23)
-            give(Item.SageFruit)
+            give(Item.Meat)
             if engine.item_did_not_fit:
                 slot0.say(t51.u13)
                 pick_item()
                 take_picked(all=True)
-                give(Item.SageFruit)
+                give(Item.Meat)
             jump_to_script(204, 51)
         elif tournament.cup == 40:
-            give(bits=5000)
+            give(bits=8000)
             narrator.say(t51.u25)
-            give(Item.PowerIce)
+            give(Item.CoralCharm)
             if engine.item_did_not_fit:
                 slot0.say(t51.u13)
                 pick_item()
                 take_picked(all=True)
-                give(Item.PowerIce)
+                give(Item.CoralCharm)
             jump_to_script(204, 51)
+        # Meat stands in until the item exists: it should be Longsword (docs/reference/combat.md, "Cup prizes that wait for an item").
         elif tournament.cup == 41:
-            give(bits=5000)
+            give(bits=8000)
             narrator.say(t51.u26)
-            give(Item.OffChip)
+            give(Item.Meat)
             if engine.item_did_not_fit:
                 slot0.say(t51.u13)
                 pick_item()
                 take_picked(all=True)
-                give(Item.OffChip)
+                give(Item.Meat)
             jump_to_script(204, 51)
+        # Meat stands in until the item exists: it should be Ancient Horn (docs/reference/combat.md, "Cup prizes that wait for an item").
         elif tournament.cup == 42:
-            give(bits=5000)
+            give(bits=8000)
             narrator.say(t51.u27)
-            give(Item.DefChip)
+            give(Item.Meat)
             if engine.item_did_not_fit:
                 slot0.say(t51.u13)
                 pick_item()
                 take_picked(all=True)
-                give(Item.DefChip)
+                give(Item.Meat)
+            jump_to_script(204, 51)
+        elif tournament.cup == 43:
+            give(bits=5000)
+            narrator.say(t51.u32)
+            give(Item.ElectoRing)
+            if engine.item_did_not_fit:
+                slot0.say(t51.u13)
+                pick_item()
+                take_picked(all=True)
+                give(Item.ElectoRing)
+            jump_to_script(204, 51)
+        # Meat stands in until the item exists: it should be Longsword (docs/reference/combat.md, "Cup prizes that wait for an item").
+        elif tournament.cup == 44:
+            give(bits=5000)
+            narrator.say(t51.u37)
+            give(Item.Meat)
+            if engine.item_did_not_fit:
+                slot0.say(t51.u13)
+                pick_item()
+                take_picked(all=True)
+                give(Item.Meat)
             jump_to_script(204, 51)
     if tournament.cup == 23:
         give(bits=1000)

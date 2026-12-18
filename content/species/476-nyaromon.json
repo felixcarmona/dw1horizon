@@ -7,6 +7,7 @@
   "attribute": "data",
   "specialties": ["light", "battle", "air"],
   "fields": ["virus-busters"],
+  "types": ["baby"],
   "techniques": ["Bubble (119)"],
   "drop": {"item": "sm.recovery", "percent": 10},
   "effects_like": 30,

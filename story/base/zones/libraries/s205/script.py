@@ -122,14 +122,14 @@ def talk():    # section 6
                                 give_item(item("Restore"), 1);
                                 random_roll = 11;
                             } else if (treasure_hunt.pricey_roll <= 19) {
-                                give_item(item("Flamingwing"), 1);
-                                random_roll = 73;
+                                give_item(item("Cyber part"), 1);
+                                random_roll = 101;
                             } else if (treasure_hunt.pricey_roll <= 29) {
-                                give_item(item("Torn tatter"), 1);
-                                random_roll = 82;
+                                give_item(item("Mega Hand"), 1);
+                                random_roll = 102;
                             } else if (treasure_hunt.pricey_roll <= 39) {
-                                give_item(item("Koga laws"), 1);
-                                random_roll = 90;
+                                give_item(item("Fatal Bone"), 1);
+                                random_roll = 100;
                             } else if (treasure_hunt.pricey_roll <= 49) {
                                 give_item(item("HP Chip"), 1);
                                 random_roll = 27;
@@ -154,14 +154,14 @@ def talk():    # section 6
                                 give_item(item("Restore"), 1);
                                 random_roll = 11;
                             } else if (treasure_hunt.pricey_roll <= 29) {
-                                give_item(item("Flamingwing"), 1);
-                                random_roll = 73;
+                                give_item(item("Cyber part"), 1);
+                                random_roll = 101;
                             } else if (treasure_hunt.pricey_roll <= 49) {
-                                give_item(item("Torn tatter"), 1);
-                                random_roll = 82;
+                                give_item(item("Mega Hand"), 1);
+                                random_roll = 102;
                             } else if (treasure_hunt.pricey_roll <= 69) {
-                                give_item(item("Koga laws"), 1);
-                                random_roll = 90;
+                                give_item(item("Fatal Bone"), 1);
+                                random_roll = 100;
                             } else if (treasure_hunt.pricey_roll <= 74) {
                                 give_item(item("HP Chip"), 1);
                                 random_roll = 27;
@@ -205,14 +205,14 @@ def talk():    # section 6
                             give_item(item("Restore"), 1);
                             random_roll = 11;
                         } else if (treasure_hunt.cheap_roll <= 89) {
-                            give_item(item("Flamingwing"), 1);
-                            random_roll = 73;
+                            give_item(item("Cyber part"), 1);
+                            random_roll = 101;
                         } else if (treasure_hunt.cheap_roll <= 94) {
-                            give_item(item("Torn tatter"), 1);
-                            random_roll = 82;
+                            give_item(item("Mega Hand"), 1);
+                            random_roll = 102;
                         } else if (treasure_hunt.cheap_roll <= 99) {
-                            give_item(item("Koga laws"), 1);
-                            random_roll = 90;
+                            give_item(item("Fatal Bone"), 1);
+                            random_roll = 100;
                         }
                     } else {
                         if (treasure_hunt.cheap_roll <= 19) {
@@ -237,14 +237,14 @@ def talk():    # section 6
                             give_item(item("Restore"), 1);
                             random_roll = 11;
                         } else if (treasure_hunt.cheap_roll <= 89) {
-                            give_item(item("Flamingwing"), 1);
-                            random_roll = 73;
+                            give_item(item("Cyber part"), 1);
+                            random_roll = 101;
                         } else if (treasure_hunt.cheap_roll <= 94) {
-                            give_item(item("Torn tatter"), 1);
-                            random_roll = 82;
+                            give_item(item("Mega Hand"), 1);
+                            random_roll = 102;
                         } else if (treasure_hunt.cheap_roll <= 99) {
-                            give_item(item("Koga laws"), 1);
-                            random_roll = 90;
+                            give_item(item("Fatal Bone"), 1);
+                            random_roll = 100;
                         }
                     }
                     if (engine.item_did_not_fit) {

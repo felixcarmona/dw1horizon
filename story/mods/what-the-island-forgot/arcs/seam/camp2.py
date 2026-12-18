@@ -1,11 +1,11 @@
-# 326, CAMP 2 (design/arc-seam.md §2): the Seam's roster (IceLeomon always, Sorcermon by day, IceDevimon by night), the
+# 326, CAMP 2 (design/arc-seam.md §2): the Seam's roster (Panjyamon always, Sorcermon by day, IceDevimon by night), the
 # camp's latrine (maps/toilets.py) and its broken notebook in the human hand of the page the Market Manager sells (§3.1c).
 # Not a memory fragment: three lines of the human crossing, read the first time the tamer comes by.
 from dw import *
 
 seam3 = new_screen(326, map="build/what-the-island-forgot-maps/screens/SEAM04.MAP")
 chest_camp2 = flag()
-seam3_iceleomon = seam3.npc(Species.IceLeomon, at=(650, 250), hp=4200, mp=4000, offense=600, defense=360, speed=300, brain=280, bits=2000)
+seam3_iceleomon = seam3.npc(Species.Panjyamon, at=(650, 250), hp=4200, mp=4000, offense=600, defense=360, speed=300, brain=280, bits=2000)
 seam3_sorcermon = seam3.npc(Species.Sorcermon, at=(-750, -950), hp=3200, mp=4800, offense=560, defense=280, speed=280, brain=300, bits=1500,
                             autotalk=True, when=clock.hour >= 5 and clock.hour < 20)
 seam3_icedevimon = seam3.npc(Species.IceDevimon, at=(-750, -550), hp=3900, mp=4600, offense=620, defense=360, speed=200, brain=150, bits=1500,

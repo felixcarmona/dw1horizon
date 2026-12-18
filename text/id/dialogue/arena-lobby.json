@@ -2,8 +2,8 @@
  "s168.sec10.u0": [
   [
    "- Grade D -",
-   "Turnamen terutama untuk",
-   "Digimon Rookie.",
+   "Turnamen untuk Digimon",
+   "Rookie dan Champion.",
    "",
    "",
    "Tunggal, 3 babak, 8 peserta",
@@ -13,8 +13,8 @@
  "s168.sec10.u1": [
   [
    "- Grade C -",
-   "Turnamen terutama untuk",
-   "Digimon Champion.",
+   "Digimon Rookie dan Champion.",
+   "Semua lawan adalah Champion.",
    "",
    "",
    "Tunggal, 3 babak, 8 peserta",
@@ -24,8 +24,8 @@
  "s168.sec10.u2": [
   [
    "- Grade B -",
-   "Untuk Digimon Champion yang",
-   "yakin akan kekuatannya.",
+   "Untuk Digimon Champion dan",
+   "Ultimate yang yakin kuat.",
    "",
    "",
    "Tunggal, 3 babak, 8 peserta",
@@ -35,8 +35,8 @@
  "s168.sec10.u3": [
   [
    "- Grade A -",
-   "Turnamen terutama untuk",
-   "Digimon Ultimate.",
+   "Digimon Ultimate dan Mega.",
+   "Semua lawan adalah Ultimate.",
    "",
    "",
    "Tunggal, 3 babak, 8 peserta",
@@ -46,28 +46,27 @@
  "s168.sec10.u4": [
   [
    "- Grade S -",
-   "Tempat berkumpulnya Digimon",
-   "terkuat dari semuanya.",
+   "Hanya Digimon Mega.",
+   "Yang terkuat dari semuanya.",
    "",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: juara Grade A"
+   "Syarat: terbuka untuk semua"
   ]
  ],
  "s168.sec10.u5": [
   [
-   "- Grade R -",
-   "Pertarungan battle royal",
-   "yang dimenangkan lewat siasat.",
+   "- Grade E -",
+   "Hanya Digimon Rookie boleh",
+   "masuk ke ring ini.",
+   "Pertandingan dibatasi waktu.",
    "",
-   "",
-   "4 arah, 2 babak, 8 peserta",
-   "Syarat: terbuka untuk semua"
+   "Tunggal, 3 babak, 8 peserta"
   ]
  ],
  "s168.sec10.u6": [
   [
-   "- Piala Versi 1 -",
+   "- Piala V-1 -",
    "Menobatkan yang terbaik dari",
    "Digimon Versi 1.",
    "Pertandingan dibatasi waktu.",
@@ -78,7 +77,7 @@
  ],
  "s168.sec10.u7": [
   [
-   "- Piala Versi 2 -",
+   "- Piala V-2 -",
    "Menobatkan yang terbaik dari",
    "Digimon Versi 2.",
    "Pertandingan dibatasi waktu.",
@@ -89,7 +88,7 @@
  ],
  "s168.sec10.u8": [
   [
-   "- Piala Versi 3 -",
+   "- Piala V-3 -",
    "Menobatkan yang terbaik dari",
    "Digimon Versi 3.",
    "Pertandingan dibatasi waktu.",
@@ -100,7 +99,7 @@
  ],
  "s168.sec10.u9": [
   [
-   "- Piala Versi 4 -",
+   "- Piala V-4 -",
    "Menobatkan yang terbaik dari",
    "Digimon Versi 4.",
    "Pertandingan dibatasi waktu.",
@@ -111,13 +110,13 @@
  ],
  "s168.sec10.u10": [
   [
-   "- Piala Versi O -",
-   "Syarat: semua Digimon Mega,",
-   "dan dari Versi O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "- Piala V-0 -",
+   "Syarat: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon dan Gigadramon.",
-   "Tunggal, 3 babak, 8 peserta"
+   "Panjyamon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s168.sec10.u11": [
@@ -128,7 +127,7 @@
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Api"
+   "Syarat: Ultimate/Mega Digimon Api"
   ]
  ],
  "s168.sec10.u12": [
@@ -139,18 +138,18 @@
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Petarung"
+   "Syarat: Ultimate/Mega Digimon Petarung"
   ]
  ],
  "s168.sec10.u13": [
   [
-   "- Piala Thunder Wind -",
+   "- Piala Thunder -",
    "Menobatkan raja dari",
    "Digimon langit dan badai.",
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Udara"
+   "Syarat: Ultimate/Mega Digimon Udara"
   ]
  ],
  "s168.sec10.u14": [
@@ -161,18 +160,18 @@
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Es"
+   "Syarat: Ultimate/Mega Digimon Es"
   ]
  ],
  "s168.sec10.u15": [
   [
-   "- Piala Nature -",
+   "- Piala Gaia -",
    "Menobatkan raja dari",
    "Digimon pencinta alam.",
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Alam"
+   "Syarat: Ultimate/Mega Digimon Alam"
   ]
  ],
  "s168.sec10.u16": [
@@ -183,7 +182,7 @@
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Mesin"
+   "Syarat: Ultimate/Mega Digimon Mesin"
   ]
  ],
  "s168.sec10.u17": [
@@ -243,7 +242,7 @@
  ],
  "s168.sec10.u22": [
   [
-   "- Piala Rookie -",
+   "- Grade E -",
    "Hanya Digimon Rookie boleh",
    "masuk ke ring ini.",
    "Pertandingan dibatasi waktu.",
@@ -393,13 +392,13 @@
  ],
  "s168.sec10.u37": [
   [
-   "- Piala Dark -",
+   "- Piala Unholy -",
    "Menobatkan Digimon terbaik",
    "dengan spesialisasi Kegelapan.",
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Kegelapan"
+   "Syarat: Ultimate/Mega Digimon Kegelapan"
   ]
  ],
  "s168.sec10.u38": [
@@ -410,7 +409,7 @@
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Suci"
+   "Syarat: Ultimate/Mega Digimon Suci"
   ]
  ],
  "s168.sec10.u39": [
@@ -421,7 +420,7 @@
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Air"
+   "Syarat: Ultimate/Mega Digimon Air"
   ]
  ],
  "s168.sec10.u40": [
@@ -432,18 +431,40 @@
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Senjata"
+   "Syarat: Ultimate/Mega Digimon Senjata"
   ]
  ],
  "s168.sec10.u41": [
   [
-   "- Piala Gaia -",
+   "- Piala Rock -",
    "Menobatkan Digimon terbaik",
    "dengan spesialisasi Tanah.",
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Tanah"
+   "Syarat: Ultimate/Mega Digimon Tanah"
+  ]
+ ],
+ "s168.sec10.u42": [
+  [
+   "- Piala Aberration -",
+   "Digimon aneh dan tidak wajar",
+   "menguji kekuatan.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: daftar tetap"
+  ]
+ ],
+ "s168.sec10.u43": [
+  [
+   "- Piala V-H -",
+   "Menobatkan yang terbaik dari",
+   "Digimon Versi H.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Versi H"
   ]
  ],
  "s168.sec53.u0": "Eits, itu kursi penonton.",

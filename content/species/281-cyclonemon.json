@@ -7,6 +7,8 @@
   "attribute": "virus",
   "specialties": ["fire", "battle", "earth"],
   "fields": ["nature-spirits", "unknown"],
+  "types": ["aberration"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Prominence Beam", "Heat Laser", "Spit Fire", "Fire Tower", "Red Inferno", "Magma Bomb",
                  "Megaton Punch", "Muscle Charge", "War Cry", "Sonic Jab", "Fireball", "Rock Throw",
                  "Sand Blast", "Stone Skin", "Boulder Crash", "Fissure"],

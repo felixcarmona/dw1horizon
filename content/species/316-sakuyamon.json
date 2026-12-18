@@ -7,6 +7,8 @@
   "attribute": "data",
   "specialties": ["air", "fire", "battle"],
   "fields": ["nature-spirits", "nightmare-soldiers", "wind-guardians", "virus-busters"],
+  "types": ["human"],
+  "grades": ["A", "S"],
   "techniques": ["Thunder Justice", "Spinning Shot", "Megalo Spark", "Hurricane", "Confused Storm", "Wind Cutter",
                  "Inifinity Burn", "Prominence Beam", "Meltdown", "Magma Bomb",
                  "Dynamite Kick (44)", "Megaton Punch", "Counter", "Sonic Jab", "Mega Flame"],

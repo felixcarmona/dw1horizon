@@ -7,6 +7,8 @@
   "attribute": "data",
   "specialties": ["water", "mech", "ice"],
   "fields": ["deep-savers", "metal-empire"],
+  "types": ["dino"],
+  "grades": ["A", "S"],
   "techniques": ["Aurora Freeze", "Giga Freeze", "Ice Statue", "Water Blit", "Hydro Cannon", "Tidal Wave",
                  "Sea Crush", "Aqua Magic", "All Range Beam", "Pulse Laser", "DG Dimension",
                  "Delete Program", "Reverse Prog", "Power Crane", "Mail Strome", "Ocean Fury"],

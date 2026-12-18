@@ -281,8 +281,8 @@
       "zh": "黑暗迪路兽",
       "source": "https://digimon.net/reference_zh-CHS/detail.php?directory_name=blacktailmon"
     },
-    "BlackKingNumemon": {
-      "zh": "黑国王鼻涕兽",
+    "KingNumemon": {
+      "zh": "国王鼻涕兽",
       "source": "https://digimon.net/reference_zh-CHS/detail.php?directory_name=blackkingnumemon"
     },
     "BlackWarGreymon": {
@@ -573,7 +573,7 @@
       "zh": "冰恶魔兽",
       "source": "https://digimon.net/reference_zh-CHS/detail.php?directory_name=icedevimon"
     },
-    "IceLeomon": {
+    "Panjyamon": {
       "zh": "白狮兽",
       "source": "https://digimon.net/reference_zh-CHS/detail.php?directory_name=panjyamon"
     },
@@ -593,7 +593,7 @@
       "zh": "地狱使者兽",
       "source": "https://digimon.net/reference_zh-CHS/detail.php?directory_name=infermon"
     },
-    "J-Mojyamon": {
+    "JungleMojyamon": {
       "zh": "丛林毛人兽",
       "source": "https://digimon.net/reference_zh-CHS/detail.php?directory_name=junglemojamon"
     },
@@ -1216,12 +1216,12 @@
       "source": "provisional",
       "note": "provisional authored translation (recoloured Greymon, species 483); native review required"
     },
-    "WereGurumon": {
+    "WereGururumon": {
       "zh": "黑狼人加鲁鲁兽",
       "source": "provisional",
       "note": "provisional authored translation (recoloured WereGarurumon, species 484); native review required"
     },
-    "MetalGurumon": {
+    "MetalGururumon": {
       "zh": "黑钢铁加鲁鲁兽",
       "source": "provisional",
       "note": "provisional authored translation (recoloured MetalGarurumon, species 485); native review required"

@@ -404,8 +404,8 @@ class Species(IntEnum):
     """Formerly HKabuterimon (renamed; content/species)."""
     MegaSeadramon = 61
     WereGarurumon = 62
-    IceLeomon = 63
-    """Formerly Panjyamon (renamed; content/species)."""
+    Panjyamon = 63
+    """Formerly IceLeomon (renamed; content/species)."""
     Gigadramon = 64
     MetalEtemon = 65
     Myotismon = 66
@@ -420,7 +420,7 @@ class Species(IntEnum):
     ShimaUnimon = 75
     Tankmon = 76
     RedVegiemon = 77
-    JMojyamon = 78
+    JungleMojyamon = 78
     NiseDrimogemon = 79
     Goblimon = 80
     """Formerly Goburimon (renamed; content/species)."""
@@ -720,7 +720,7 @@ class Species(IntEnum):
     """Formerly Hangyomon (renamed; content/species)."""
     Ebidramon = 305
     GrapLeomon = 306
-    BlackKingNumemon = 307
+    KingNumemon = 307
     """Formerly BKKingNumemon (renamed; content/species)."""
     Dinohyumon = 308
     """Formerly Dinohumon (renamed; content/species)."""
@@ -792,8 +792,8 @@ class Species(IntEnum):
     Chicomon = 481
     BlackAgumon = 482
     FeralGreymon = 483
-    WereGurumon = 484
-    MetalGurumon = 485
+    WereGururumon = 484
+    MetalGururumon = 485
     ZwartOmnimon = 486
     Citramon = 487
     Magemon = 488

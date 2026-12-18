@@ -10,6 +10,8 @@
   "attribute": "vaccine",
   "specialties": ["nature", null, "ice"],
   "fields": ["nature-spirits", "wind-guardians", "jungle-troopers"],
+  "types": ["aberration"],
+  "grades": ["E", "D", "C"],
   "techniques": ["Poison Claw", "Charm Perfume", "Poison Powder", "Mass Morph", "Tear Drop", "Water Blit",
                  "Aqua Magic", "Poison Ivy"],
   "drop": {"item": "sm.recovery", "percent": 10},

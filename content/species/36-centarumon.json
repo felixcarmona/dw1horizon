@@ -6,6 +6,8 @@
   "attribute": "data",
   "specialties": ["weapon", "fire", "battle"],
   "fields": ["nature-spirits", "virus-busters"],
+  "types": ["animal", "human"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Spit Fire", "Fire Tower", "Magma Bomb", "Prominence Beam", "Heat Laser", "Red Inferno",
                  "Meltdown", "Dynamite Kick (48)", "Counter", "Muscle Charge", "Solar Ray",
                  "Quick Slash", "Blade Throw", "Armor Break", "War Stance", "Cross Cutter"],

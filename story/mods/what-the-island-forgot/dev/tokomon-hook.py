@@ -15,7 +15,7 @@ def talk():
     recruit(Species.MoriShellmon)
     recruit(Species.Saberdramon)
     recruit(Species.NiseDrimogemon)
-    recruit(Species.JMojyamon)
+    recruit(Species.JungleMojyamon)
     recruit(Species.Guardromon)
     recruit(Species.Tankmon)
     recruit(Species.SandYanmamon)

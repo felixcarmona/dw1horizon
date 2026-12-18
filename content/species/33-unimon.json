@@ -10,6 +10,8 @@
   "attribute": "vaccine",
   "specialties": ["air", "battle", "light"],
   "fields": ["nature-spirits", "wind-guardians", "virus-busters"],
+  "types": ["wing", "animal"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Dynamite Kick (48)", "Counter", "War Cry", "Static Elect", "Megalo Spark", "Electric Cloud",
                  "Wind Cutter", "Spinning Shot", "Confused Storm", "Hurricane", "Aerial Attack",
                  "Holy Spark", "Shining Arrow", "Sacred Shield", "Blessing", "Flash Burst"],

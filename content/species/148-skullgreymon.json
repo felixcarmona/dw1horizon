@@ -5,6 +5,8 @@
   "attribute": "virus",
   "specialties": ["dark", "battle", "mech"],
   "fields": ["nightmare-soldiers", "dragons-roar"],
+  "types": ["dino"],
+  "grades": ["B", "A"],
   "techniques": ["Dynamite Kick (48)", "Megaton Punch", "Buster Dive", "War Cry", "All Range Beam", "Dark Shot",
                  "Dark Bolt", "Evil Whisper", "Nightmare", "Death Grip", "Venom Mist", "Black Gate"],
   "drop": {"item": "Off. Chip", "percent": 100},

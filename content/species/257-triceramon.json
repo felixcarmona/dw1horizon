@@ -7,6 +7,8 @@
   "attribute": "data",
   "specialties": ["earth", "battle", "fire"],
   "fields": ["nature-spirits", "nightmare-soldiers"],
+  "types": ["dino"],
+  "grades": ["B", "A"],
   "techniques": ["Megaton Punch", "Buster Dive", "Tremar", "Counter", "Dynamite Kick (44)", "Sonic Jab",
                  "Muscle Charge", "War Cry", null, null, null, null, null, "Bit Bomb",
                  "Boulder Crash", "Landslide"],

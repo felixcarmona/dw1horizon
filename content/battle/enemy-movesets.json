@@ -1,5 +1,5 @@
 {
-  "_comment": "DWS enemy defaults: specialty attacks and a weighted four-second idle choice. IceLeomon keeps three physical choices shared with NEW DIGIMON off. Animation slots and move timing stay unchanged. Native encounter rows are authored explicitly in content/maps.",
+  "_comment": "DWS enemy defaults: specialty attacks and a weighted four-second idle choice. Panjyamon keeps three physical choices shared with NEW DIGIMON off. Animation slots and move timing stay unchanged. Native encounter rows are authored explicitly in content/maps.",
   "6": {
     "moves": ["Megaton Punch", "Dark Bolt", "Giga Freeze", null],
     "weights": [40, 25, 15, 20]

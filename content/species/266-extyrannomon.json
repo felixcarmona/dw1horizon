@@ -7,6 +7,8 @@
   "attribute": "vaccine",
   "specialties": ["battle", "fire", "earth"],
   "fields": ["nature-spirits", "nightmare-soldiers", "unknown"],
+  "types": ["dino"],
+  "grades": ["B", "A"],
   "techniques": ["Megaton Punch", "War Cry", "Buster Dive", "Counter", "Dynamite Kick (44)", "Fissure", "Sonic Jab",
                  "Muscle Charge", "Prominence Beam", "Inifinity Burn", "Meltdown", "Magma Bomb",
                  "Red Inferno", "Lovely Attack", "Boulder Crash", "Stone Skin"],

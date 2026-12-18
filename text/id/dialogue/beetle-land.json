@@ -14,7 +14,7 @@
   [
    "- Grade D -",
    "Turnamen untuk Digimon",
-   "Rookie.",
+   "Rookie dan Champion.",
    "",
    "",
    "Tunggal, 3 babak, 8 peserta",
@@ -24,8 +24,8 @@
  "s102.sec10.u1": [
   [
    "- Grade C -",
-   "Turnamen untuk Digimon",
-   "Champion.",
+   "Digimon Rookie dan Champion.",
+   "Semua lawan adalah Champion.",
    "",
    "",
    "Tunggal, 3 babak, 8 peserta",
@@ -35,8 +35,8 @@
  "s102.sec10.u2": [
   [
    "- Grade B -",
-   "Untuk Digimon Champion",
-   "yang yakin akan kekuatannya.",
+   "Untuk Digimon Champion dan",
+   "Ultimate yang yakin kuat.",
    "",
    "",
    "Tunggal, 3 babak, 8 peserta",
@@ -46,8 +46,8 @@
  "s102.sec10.u3": [
   [
    "- Grade A -",
-   "Turnamen untuk Digimon",
-   "Ultimate.",
+   "Digimon Ultimate dan Mega.",
+   "Semua lawan adalah Ultimate.",
    "",
    "",
    "Tunggal, 3 babak, 8 peserta",
@@ -57,23 +57,22 @@
  "s102.sec10.u4": [
   [
    "- Grade S -",
-   "Tempat berkumpulnya Digimon",
-   "terkuat dari semuanya.",
+   "Hanya Digimon Mega.",
+   "Yang terkuat dari semuanya.",
    "",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: juara Grade A"
+   "Syarat: terbuka untuk semua"
   ]
  ],
  "s102.sec10.u5": [
   [
-   "- Grade R -",
-   "Pertarungan bebas yang",
-   "dimenangkan dengan siasat.",
+   "- Grade E -",
+   "Hanya Digimon Rookie yang",
+   "boleh masuk ring ini.",
+   "Pertandingan dibatasi waktu.",
    "",
-   "",
-   "4 arah, 2 babak, 8 peserta",
-   "Syarat: terbuka untuk semua"
+   "Tunggal, 3 babak, 8 peserta"
   ]
  ],
  "s102.sec10.u6": [
@@ -122,13 +121,13 @@
  ],
  "s102.sec10.u10": [
   [
-   "- Piala Versi O -",
-   "Syarat: semua Digimon Mega,",
-   "dan dari Versi O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "- Piala V-0 -",
+   "Syarat: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon dan Gigadramon.",
-   "Tunggal, 3 babak, 8 peserta"
+   "Panjyamon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s102.sec10.u11": [
@@ -139,7 +138,7 @@
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Fire"
+   "Syarat: Ultimate/Mega Digimon Fire"
   ]
  ],
  "s102.sec10.u12": [
@@ -150,18 +149,18 @@
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Fighter"
+   "Syarat: Ultimate/Mega Digimon Fighter"
   ]
  ],
  "s102.sec10.u13": [
   [
-   "- Piala Thunder Wind -",
+   "- Piala Thunder -",
    "Menobatkan raja Digimon",
    "langit dan badai.",
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Air"
+   "Syarat: Ultimate/Mega Digimon Air"
   ]
  ],
  "s102.sec10.u14": [
@@ -172,18 +171,18 @@
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Ice"
+   "Syarat: Ultimate/Mega Digimon Ice"
   ]
  ],
  "s102.sec10.u15": [
   [
-   "- Piala Nature -",
+   "- Piala Gaia -",
    "Menobatkan raja Digimon",
    "pecinta alam.",
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Nature"
+   "Syarat: Ultimate/Mega Digimon Nature"
   ]
  ],
  "s102.sec10.u16": [
@@ -194,7 +193,7 @@
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Mech"
+   "Syarat: Ultimate/Mega Digimon Mech"
   ]
  ],
  "s102.sec10.u17": [
@@ -254,7 +253,7 @@
  ],
  "s102.sec10.u22": [
   [
-   "- Piala Rookie -",
+   "- Grade E -",
    "Hanya Digimon Rookie yang",
    "boleh masuk ring ini.",
    "Pertandingan dibatasi waktu.",
@@ -404,13 +403,13 @@
  ],
  "s102.sec10.u37": [
   [
-   "- Piala Dark -",
+   "- Piala Unholy -",
    "Menobatkan Digimon terbaik",
    "dengan spesialisasi Dark.",
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Dark"
+   "Syarat: Ultimate/Mega Digimon Dark"
   ]
  ],
  "s102.sec10.u38": [
@@ -421,7 +420,7 @@
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Holy"
+   "Syarat: Ultimate/Mega Digimon Holy"
   ]
  ],
  "s102.sec10.u39": [
@@ -432,7 +431,7 @@
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Aqua"
+   "Syarat: Ultimate/Mega Digimon Aqua"
   ]
  ],
  "s102.sec10.u40": [
@@ -443,38 +442,60 @@
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Weapon"
+   "Syarat: Ultimate/Mega Digimon Weapon"
   ]
  ],
  "s102.sec10.u41": [
   [
-   "- Piala Gaia -",
+   "- Piala Rock -",
    "Menobatkan Digimon terbaik",
    "dengan spesialisasi Earth.",
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Earth"
+   "Syarat: Ultimate/Mega Digimon Earth"
+  ]
+ ],
+ "s102.sec10.u42": [
+  [
+   "- Piala Aberration -",
+   "Digimon aneh dan tidak wajar",
+   "menguji kekuatan.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: daftar tetap"
+  ]
+ ],
+ "s102.sec10.u43": [
+  [
+   "- Piala V-H -",
+   "Menobatkan yang terbaik dari",
+   "Digimon Versi H.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Versi H"
   ]
  ],
  "s102.sec51.u0": "Hari ini tidak ada turnamen.",
  "s102.sec51.u1": "Yang tidak daftar, jangan masuk.",
- "s102.sec51.u2": "Masih bersiap-siap. Datang tanggal 22, dari jam 10:00 pagi sampai jam 23:00 malam.",
- "s102.sec51.u3": "Sayang sekali. Turnamen sudah selesai. Datang lagi tahun depan.",
+ "s102.sec51.u2": "Masih bersiap-siap. Datang tanggal 6 atau 21, dari jam 10:00 pagi sampai jam 23:00 malam.",
+ "s102.sec51.u3": "Sayang sekali. Turnamen sudah selesai. Datang lagi lain kali.",
  "s102.sec81.m0.o0": "Tolong jelaskan",
  "s102.sec81.m0.o1": "Tidak perlu dijelaskan",
  "s102.sec81.m1.o0": "Ikut",
  "s102.sec81.m1.o1": "Tidak ikut",
  "s102.sec81.m2.o0": "Jangan batalkan",
  "s102.sec81.m2.o1": "Batalkan",
- "s102.sec81.u0": "Sayang sekali. Pendaftaran sudah tutup. Tunggu setahun lagi.",
+ "s102.sec81.u0": "Sayang sekali. Pendaftaran sudah tutup. Tunggu lain kali.",
  "s102.sec81.u1": "Sekarang bukan waktunya turnamen. Aku bosan.",
- "s102.sec81.u2": "Turnamen baru saja selesai. Tunggu setahun lagi.",
+ "s102.sec81.u2": "Turnamen baru saja selesai. Tunggu lain kali.",
  "s102.sec81.u3": "Kamu bukan serangga. Tidak boleh ikut turnamen.",
  "s102.sec81.u4": "Kamu mau ikut turnamen?",
  "s102.sec81.u5": [
   [
-   "Tanggal 22, ada turnamen bertarung khusus",
+   "Tanggal 6 dan 21, ada turnamen bertarung khusus",
    "Digimon serangga. Sekarang kamu boleh ikut."
   ],
   [
@@ -486,7 +507,7 @@
   ]
  ],
  "s102.sec81.u6": "Sekarang bukan waktunya turnamen. Aku bosan.",
- "s102.sec81.u7": "Turnamen baru saja selesai. Tunggu setahun lagi.",
+ "s102.sec81.u7": "Turnamen baru saja selesai. Tunggu lain kali.",
  "s102.sec81.u8": "Kamu terdaftar di \"{cup 3}\". Mau dibatalkan?",
  "s102.sec81.u9": "Sudah dibatalkan.",
  "s102.sec81.u10": "Apa, kamu yakin?",
@@ -503,30 +524,12 @@
  "s102.sec82.u3": [
   [
    "",
-   "Hadiah juara: 5000 Bit!",
+   "Hadiah juara: 8000 Bit!",
    "",
-   "Dapat {color 6}Mutiara Kumbang{color 1}!"
+   "Dapat {color 6}Daging Raksasa{color 1}!"
   ]
  ],
  "s102.sec82.u4": "Item penuh!",
- "s102.sec82.u5": [
-  [
-   "",
-   "Hadiah juara dua: 2000 Bit!",
-   "",
-   "Dapat {color 6}Helm Tanduk{color 1}!"
-  ]
- ],
- "s102.sec82.u6": "Item penuh!",
- "s102.sec82.u7": [
-  [
-   "",
-   "Hadiah juara dua: 2000 Bit!",
-   "",
-   "Dapat {color 6}Rahang Gunting{color 1}!"
-  ]
- ],
- "s102.sec82.u8": "Item penuh!",
  "s103.sec5.m0.o0": "Tempat latihan, mungkin",
  "s103.sec5.m0.o1": "Arena, mungkin",
  "s103.sec5.u0": "Aku bosan latihan di sini. Enaknya ke mana?",
@@ -679,7 +682,7 @@
  ],
  "s104.sec6.u2": "Kamu ikut turnamen bertarung serangga?",
  "s104.sec6.u3": "Apa itu?",
- "s104.sec6.u4": "Daftar sebelum jam 10 tanggal 22, kalau tidak, tidak boleh ikut.",
+ "s104.sec6.u4": "Daftar sebelum jam 10 tanggal 6 atau 21, kalau tidak, tidak boleh ikut.",
  "s104.sec6.u5": "???",
  "s104.sec6.u6": "Rinciannya di hari-H.",
  "s104.sec6.u7": "Tidak tahu apa maksudnya.",

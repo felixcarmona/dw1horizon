@@ -7,7 +7,7 @@ opens a box of seventeen switches (sixteen in a `FONT=original` build, which has
 |---|---|---|---|
 | JAPANESE CONTROLS | OFF / ON | OFF; ON on a Japanese base disc (patch 0241) | the Japanese disc's buttons (below) |
 | EVOLUTION GUIDE | OFF / ON | ON | the evolution chart's green lines and Square requirements popup (patches 0176, 0299); OFF hides the prompt and popup and draws the original detail view |
-| NEW DIGIMON | OFF / ON | ON | OFF: the partner evolves only into the species the original game raises (the species files' `"vanilla": true`, ids 1-65: the chart's 61 and WereGarurumon, IceLeomon, Gigadramon, MetalEtemon by items), so no Megas; the chart is the original sheet and its trees show the original rows (below); the death's egg box shows only the original four eggs (patch 0334; ON adds the hand-made babies' four) |
+| NEW DIGIMON | OFF / ON | ON | OFF: the partner evolves only into the species the original game raises (the species files' `"vanilla": true`, ids 1-65: the chart's 61 and WereGarurumon, Panjyamon, Gigadramon, MetalEtemon by items), so no Megas; the chart is the original sheet and its trees show the original rows (below); the death's egg box shows only the original four eggs (patch 0334; ON adds the hand-made babies' four) |
 | NEW CARDS | OFF / ON | ON | OFF: only original card numbers 1–64 are available; hides new cards in packs/machines, daily stock, merit trades, the album and Card Complete. Saved counts are retained. The 64 original cards show their original artwork either way. |
 | EXTENDED STORY | OFF / ON | ON | patch 0199: the story with the story mods built onto the disc (What the Island Forgot: its new places, the city's new residents), or OFF the original story; changing it on a save moves the tamer to Jijimon's house (below) |
 | DIFFICULTY | EASY / NORMAL / HARD | NORMAL | EASY doubles partner damage and halves damage taken; HARD scales enemies and adds a damage floor (below) |
@@ -347,7 +347,7 @@ and the vanilla one); loaded with the row on and the partner still that vanilla 
 recruited flags are never cleared: with the row off the chart only hides the new species. A New Game with the row off gets one of
 the nine original rookies from Jijimon's quiz (`quiz.vanillaCells`, [balance.md](balance.md)), so no swap is needed.
 
-Levels follow the row too (patch 0335): an original whose species file gives it another level than the disc (the canon Megas Phoenixmon, HerculesKabuterimon, MetalEtemon, Machinedramon, Analogman, Jijimon; the tier pass's IceLeomon, Yanmamon, Flarerizamon, Vermilimon, Icemon, BlueMeramon, Meteormon, KingSukamon) has its disc level with the row off, so the original game has no Mega; `vanilla_as` and the evolution guard count a vanilla species at that level.
+Levels follow the row too (patch 0335): an original whose species file gives it another level than the disc (the canon Megas Phoenixmon, HerculesKabuterimon, MetalEtemon, Machinedramon, Analogman, Jijimon; the tier pass's Panjyamon, Yanmamon, Flarerizamon, Vermilimon, Icemon, BlueMeramon, Meteormon, KingSukamon) has its disc level with the row off, so the original game has no Mega; `vanilla_as` and the evolution guard count a vanilla species at that level.
 
 After changing a species’ tier, clear its old `vanilla_as` and regenerate with `tools/vanilla_as.py --write`.
 The evolution guard rejects a fallback of another level, except Mega → Ultimate because the original game has no Mega.

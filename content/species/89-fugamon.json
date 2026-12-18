@@ -7,6 +7,8 @@
   "attribute": "virus",
   "specialties": ["weapon", "air", "battle"],
   "fields": ["nightmare-soldiers"],
+  "types": ["human"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Whirling Edge", "Magma Bomb", "Final Edge", "Static Elect", "Wind Cutter", "Hurricane",
                  "Confused Storm", "War Cry", "Sonic Jab", "Giant Cleave", "Pummel Whack",
                  "Quick Slash", "Blade Throw", "Armor Break", "War Stance", "Cross Cutter"],

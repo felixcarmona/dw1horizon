@@ -7,6 +7,8 @@
   "attribute": "vaccine",
   "specialties": ["water", "ice", "battle"],
   "fields": ["deep-savers"],
+  "types": ["animal"],
+  "grades": ["E", "D", "C"],
   "techniques": ["Ice Needle", "Winter Blast", "Giga Freeze", "Tear Drop", "Sonic Jab", "Muscle Charge", "War Cry",
                  "Super Slap", "Bubble Shot", "Aqua Jet", "Rain Dance"],
   "drop": {"item": "sm.recovery", "percent": 10},

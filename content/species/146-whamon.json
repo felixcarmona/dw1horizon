@@ -5,6 +5,8 @@
   "attribute": "vaccine",
   "specialties": ["ice", null, "nature"],
   "fields": ["deep-savers"],
+  "types": ["animal"],
+  "grades": ["D", "C", "B"],
   "techniques": [],
   "drop": {"item": "sm.recovery", "percent": 0},
   "effects_like": 24,

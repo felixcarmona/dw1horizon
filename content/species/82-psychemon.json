@@ -7,6 +7,8 @@
   "attribute": "vaccine",
   "specialties": ["battle", null, null],
   "fields": ["nature-spirits"],
+  "types": ["dino"],
+  "grades": ["E", "D", "C"],
   "techniques": ["Sonic Jab", "Dynamite Kick (44)", "Megaton Punch", "Tremar", "War Cry", "Muscle Charge",
                  "Counter", "Drill Spin"],
   "drop": {"item": "Bandage", "percent": 10},

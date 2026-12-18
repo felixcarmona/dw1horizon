@@ -7,6 +7,8 @@
   "attribute": "vaccine",
   "specialties": ["light", "battle", "air"],
   "fields": ["nature-spirits", "nightmare-soldiers", "virus-busters"],
+  "types": ["animal"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Sonic Jab", "Dynamite Kick (44)", "Muscle Charge", "War Cry", "Tremar", "Counter", "Megalo Spark",
                  "Static Elect", "Electric Cloud", "Wind Cutter", "Dark Claw", "Holy Spark",
                  "Shining Arrow", "Sacred Shield", "Blessing", "Flash Burst"],

@@ -196,7 +196,7 @@ TABLES = [
     ('daytime', 'SLUS_010.32', 'MOD_DAYTIME', 18),
     ('tournamentRemap', 'STD_REL.BIN', 'STD_REMAP', 16),
     ('stdArena', 'SLUS_010.32', 'STD_ARENA_SCREEN', 2),
-    ('newCupStats', 'STD_REL.BIN', 'STD_NEW_CUP_BASE_STATS', 40),      # the cups after the original's (23..42)
+    ('newCupStats', 'STD_REL.BIN', 'STD_NEW_CUP_BASE_STATS', 44),      # the cups after the original's (23..44)
     ('vsUnlock', 'SLUS_010.32', 'MOD_VS_UNLOCK', 10),
     ('wildEvolution', 'BTL_REL.BIN', 'BTL_WILD_EVOLUTION', 26),         # wild Digimon evolve mid-battle (mod_rules.h BTL_WE_*)
     ('wildEvolve', 'BTL_REL.BIN', 'BTL_WILD_EVOLVE', 224 * 6),         # ... into: tools/wild_evolve.py (BTL_WE_ROWS)
@@ -443,7 +443,7 @@ NAMED_RULES = {
                      for perk, value in (('recovery', 'percentPerHour'), ('fishingLine', 'tension'), ('battleBits', 'percent'),
                                          ('learnChance', 'points'), ('birthLifetime', 'hours'))
                      for step in (0, 1) for field in ('level', value)],
-    'tournamentRules': ['registration.remindFromMinute', 'registration.eveningFromMinute', 'registration.missedFromMinute', 'registration.remindSection', 'registration.missedSection', 'beetleCup.cup', 'beetleCup.day', 'beetleCup.otherDay', 'pool.levelLow', 'pool.levelHigh', 'pool.extraMin', 'pool.extraDivisor', 'win.result', 'win.specialCup', 'win.specialCupResult'],
+    'tournamentRules': ['registration.remindFromMinute', 'registration.eveningFromMinute', 'registration.missedFromMinute', 'registration.remindSection', 'registration.missedSection', 'beetleCup.cup', 'beetleCup.day', 'beetleCup.period', 'pool.levelLow', 'pool.levelHigh', 'pool.extraMin', 'pool.extraDivisor', 'win.result', 'win.specialCup', 'win.specialCupResult'],
     'dailyRules': ['cardShop.cards', 'cardShop.pool', 'cardShop.excluded', 'counters.firstPstat', 'counters.count',
                    'clearEachDay.pstat', 'clearEachDay.mask'],
     'daytime': ['hours.dusk', 'hours.night', 'hours.dawn', 'tint.dusk', 'tint.night', 'music.dayFrom', 'music.dayTo',
@@ -451,7 +451,7 @@ NAMED_RULES = {
     'stdArena': ['screen'],
     'newCupStats': ['rookie', 'champion', 'ultimate', 'mega', 'vaccine', 'data', 'virus', 'natureSpirits', 'deepSavers',
                     'nightmareSoldiers', 'windGuardians', 'metalEmpire', 'virusBusters', 'dragonsRoar', 'jungleTroopers',
-                    'dark', 'holy', 'aqua', 'blade', 'gaia'],
+                    'dark', 'holy', 'aqua', 'blade', 'gaia', 'aberration', 'versionH'],
     'vsUnlock': ['species', 'techniques[0]', 'techniques[1]', 'techniques[2]', 'slot'],
     'evolutionSpecial': ['virus.threshold', 'virus.target', 'virus.notFor[0]', 'virus.notFor[1]', 'championCheck.level',
                          'championCheck.hours', 'scold.level', 'scold.discipline', 'scold.happiness'],
@@ -690,8 +690,8 @@ def encode_medals(rows):
         if k not in MEDAL_KINDS or (MEDAL_KINDS[k][1] is not None and len(args) != MEDAL_KINDS[k][1]):
             raise SystemExit(f'{w}: when is [kind, numbers...]: ' + '; '.join(f'{n} {"a list of" if c is None else c} number(s)' for n, (_, c) in MEDAL_KINDS.items()))
         if k == 'allCups':                                   # the C reads the ids as a 64-bit mask in a, b
-            if not args or any(not (0 <= c < 23 or 30 <= c <= 42) for c in args):
-                raise SystemExit(f'{w}: allCups lists cups with a win trigger: 0-22 and 30-42')
+            if not args or any(not (0 <= c <= 23 or 30 <= c <= 42) for c in args):
+                raise SystemExit(f'{w}: allCups lists cups with a win trigger: 0-23 and 30-42')
             mask = sum(1 << c for c in set(args))
             args = [struct.unpack('<i', struct.pack('<I', mask >> s & 0xffffffff))[0] for s in (0, 32)]
         by = r.get('checkedBy', [])

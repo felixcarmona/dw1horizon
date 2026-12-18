@@ -7,6 +7,8 @@
   "attribute": "data",
   "specialties": ["fire", "battle", "water"],
   "fields": ["nature-spirits", "deep-savers"],
+  "types": ["animal"],
+  "grades": ["E", "D", "C"],
   "techniques": ["Spit Fire", "Heat Laser", "Fire Tower", "Red Inferno", "Sonic Jab", "Muscle Charge", "War Cry",
                  "Fireball", "Bubble Shot", "Aqua Jet", "Rain Dance"],
   "drop": {"item": "Enemy repel", "percent": 10},

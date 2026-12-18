@@ -133,6 +133,7 @@ def load(ref):
             moves.append(dict(id=move['id'], chance=guide.chance(s, move)))
         rows.append(dict(id=i, name=s['name'], level=s['level'], attribute=s['attribute'],
                          specialties=[x for x in s['specialties'] if x], slots=s['specialties'],
+                         fields=list(s.get('fields',[])), types=list(s.get('types',[])), grades=list(s.get('grades',[])),
                          moves=moves, finisher=s.get('finisher', {}), partner=s['partner'],
                          boosted=guide.resolve_move(s['boosted_technique'], techniques)['id'] if s.get('boosted_technique') else None,
                          to=to[i], parents=frm[i], requirements=guide.requirements(s, partners, tree),

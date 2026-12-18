@@ -2,8 +2,8 @@
  "s168.sec10.u0": [
   [
    "- Categoria D -",
-   "Un torneo pensato per i",
-   "Digimon Intermedi.",
+   "Un torneo per i Digimon",
+   "Intermedi e Campioni.",
    "",
    "",
    "Singoli, 3 turni, 8 iscritti",
@@ -13,8 +13,8 @@
  "s168.sec10.u1": [
   [
    "- Categoria C -",
-   "Un torneo pensato per i",
-   "Digimon Campioni.",
+   "Digimon Intermedi e Campioni.",
+   "Rivali: tutti Campioni.",
    "",
    "",
    "Singoli, 3 turni, 8 iscritti",
@@ -24,8 +24,8 @@
  "s168.sec10.u2": [
   [
    "- Categoria B -",
-   "Per i Digimon Campioni",
-   "sicuri della loro forza.",
+   "Per i Digimon Campioni ed",
+   "Evoluti sicuri della forza.",
    "",
    "",
    "Singoli, 3 turni, 8 iscritti",
@@ -35,8 +35,8 @@
  "s168.sec10.u3": [
   [
    "- Categoria A -",
-   "Un torneo pensato per i",
-   "Digimon Evoluti.",
+   "Digimon Evoluti e Mega.",
+   "Rivali: tutti Evoluti.",
    "",
    "",
    "Singoli, 3 turni, 8 iscritti",
@@ -46,28 +46,27 @@
  "s168.sec10.u4": [
   [
    "- Categoria S -",
-   "Dove si riuniscono i",
-   "Digimon più forti di tutti.",
+   "Solo i Digimon Mega.",
+   "I più forti di tutti.",
    "",
    "",
    "Singoli, 3 turni, 8 iscritti",
-   "Accesso: vincitori Categoria A"
+   "Accesso: aperto a tutti"
   ]
  ],
  "s168.sec10.u5": [
   [
-   "- Categoria R -",
-   "Una battaglia reale vinta",
-   "con astuzia e tattica.",
+   "- Categoria E -",
+   "Solo i Digimon Intermedi",
+   "possono salire sul ring.",
+   "Incontri a tempo limitato.",
    "",
-   "",
-   "A quattro, 2 turni, 8 iscritti",
-   "Accesso: aperto a tutti"
+   "Singoli, 3 turni, 8 iscritti"
   ]
  ],
  "s168.sec10.u6": [
   [
-   "- Coppa Versione 1 -",
+   "- Coppa V-1 -",
    "Incorona il migliore dei",
    "Digimon della Versione 1.",
    "Incontri a tempo limitato.",
@@ -78,7 +77,7 @@
  ],
  "s168.sec10.u7": [
   [
-   "- Coppa Versione 2 -",
+   "- Coppa V-2 -",
    "Incorona il migliore dei",
    "Digimon della Versione 2.",
    "Incontri a tempo limitato.",
@@ -89,7 +88,7 @@
  ],
  "s168.sec10.u8": [
   [
-   "- Coppa Versione 3 -",
+   "- Coppa V-3 -",
    "Incorona il migliore dei",
    "Digimon della Versione 3.",
    "Incontri a tempo limitato.",
@@ -100,7 +99,7 @@
  ],
  "s168.sec10.u9": [
   [
-   "- Coppa Versione 4 -",
+   "- Coppa V-4 -",
    "Incorona il migliore dei",
    "Digimon della Versione 4.",
    "Incontri a tempo limitato.",
@@ -111,13 +110,13 @@
  ],
  "s168.sec10.u10": [
   [
-   "- Coppa Versione O -",
-   "Accesso: ogni Digimon Mega,",
-   "e dalla Versione O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "- Coppa V-0 -",
+   "Accesso: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon e Gigadramon.",
-   "Singoli, 3 turni, 8 iscritti"
+   "Panjyamon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s168.sec10.u11": [
@@ -128,7 +127,7 @@
    "Incontri a tempo limitato.",
    "",
    "Singoli, 3 turni, 8 iscritti",
-   "Accesso: Digimon Fuoco"
+   "Accesso: Evoluto/Mega Digimon Fuoco"
   ]
  ],
  "s168.sec10.u12": [
@@ -139,18 +138,18 @@
    "Incontri a tempo limitato.",
    "",
    "Singoli, 3 turni, 8 iscritti",
-   "Accesso: Digimon Lotta"
+   "Accesso: Evoluto/Mega Digimon Lotta"
   ]
  ],
  "s168.sec10.u13": [
   [
-   "- Coppa Tuono e Vento -",
+   "- Coppa Tuono -",
    "Incorona il re dei Digimon",
    "del cielo e della tempesta.",
    "Incontri a tempo limitato.",
    "",
    "Singoli, 3 turni, 8 iscritti",
-   "Accesso: Digimon Aria"
+   "Accesso: Evoluto/Mega Digimon Aria"
   ]
  ],
  "s168.sec10.u14": [
@@ -161,18 +160,18 @@
    "Incontri a tempo limitato.",
    "",
    "Singoli, 3 turni, 8 iscritti",
-   "Accesso: Digimon Gelo"
+   "Accesso: Evoluto/Mega Digimon Gelo"
   ]
  ],
  "s168.sec10.u15": [
   [
-   "- Coppa Natura -",
+   "- Coppa Gaia -",
    "Incorona il re dei Digimon",
    "amanti della natura.",
    "Incontri a tempo limitato.",
    "",
    "Singoli, 3 turni, 8 iscritti",
-   "Accesso: Digimon Natura"
+   "Accesso: Evoluto/Mega Digimon Natura"
   ]
  ],
  "s168.sec10.u16": [
@@ -183,7 +182,7 @@
    "Incontri a tempo limitato.",
    "",
    "Singoli, 3 turni, 8 iscritti",
-   "Accesso: Digimon Macchina"
+   "Accesso: Evoluto/Mega Digimon Macchina"
   ]
  ],
  "s168.sec10.u17": [
@@ -243,7 +242,7 @@
  ],
  "s168.sec10.u22": [
   [
-   "- Coppa Intermedio -",
+   "- Categoria E -",
    "Solo i Digimon Intermedi",
    "possono salire sul ring.",
    "Incontri a tempo limitato.",
@@ -393,13 +392,13 @@
  ],
  "s168.sec10.u37": [
   [
-   "- Coppa Tenebre -",
+   "- Coppa Empia -",
    "Incorona il miglior Digimon",
    "di specialità Tenebre.",
    "Incontri a tempo limitato.",
    "",
    "Singoli, 3 turni, 8 iscritti",
-   "Accesso: Digimon Tenebre"
+   "Accesso: Evoluto/Mega Digimon Tenebre"
   ]
  ],
  "s168.sec10.u38": [
@@ -410,7 +409,7 @@
    "Incontri a tempo limitato.",
    "",
    "Singoli, 3 turni, 8 iscritti",
-   "Accesso: Digimon Luce"
+   "Accesso: Evoluto/Mega Digimon Luce"
   ]
  ],
  "s168.sec10.u39": [
@@ -421,7 +420,7 @@
    "Incontri a tempo limitato.",
    "",
    "Singoli, 3 turni, 8 iscritti",
-   "Accesso: Digimon Acqua"
+   "Accesso: Evoluto/Mega Digimon Acqua"
   ]
  ],
  "s168.sec10.u40": [
@@ -432,18 +431,40 @@
    "Incontri a tempo limitato.",
    "",
    "Singoli, 3 turni, 8 iscritti",
-   "Accesso: Digimon Arma"
+   "Accesso: Evoluto/Mega Digimon Arma"
   ]
  ],
  "s168.sec10.u41": [
   [
-   "- Coppa Gaia -",
+   "- Coppa Roccia -",
    "Incorona il miglior Digimon",
    "di specialità Terra.",
    "Incontri a tempo limitato.",
    "",
    "Singoli, 3 turni, 8 iscritti",
-   "Accesso: Digimon Terra"
+   "Accesso: Evoluto/Mega Digimon Terra"
+  ]
+ ],
+ "s168.sec10.u42": [
+  [
+   "- Coppa Aberrazione -",
+   "I Digimon innaturali",
+   "misurano la loro forza.",
+   "Incontri a tempo limitato.",
+   "",
+   "Singoli, 3 turni, 8 iscritti",
+   "Accesso: elenco fisso"
+  ]
+ ],
+ "s168.sec10.u43": [
+  [
+   "- Coppa V-H -",
+   "Incorona il migliore dei",
+   "Digimon della Versione H.",
+   "Incontri a tempo limitato.",
+   "",
+   "Singoli, 3 turni, 8 iscritti",
+   "Accesso: Digimon Versione H"
   ]
  ],
  "s168.sec53.u0": [
