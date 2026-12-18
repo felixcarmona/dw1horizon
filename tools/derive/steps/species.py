@@ -25,6 +25,7 @@ Also left for the bash after it: $O/species (the lints, missing_refs, the disc's
 $O/derived/species.env (PARTNER_MMD_MAX for make, the value its own lines would have worked out).
 """
 import contextlib
+import copy
 import hashlib
 import importlib.util
 import io
@@ -210,6 +211,7 @@ class ImportedModels:
                                  [rel, rel + '-models'])
                      for k, piece in enumerate(pieces) if piece]
             made = {}
+            runner.warm_species()
             for d in runner.run_units(ctx, units):
                 with open(d.unit.args[3]) as f:
                     made.update((int(t), tuple(files)) for t, files in json.load(f).items())
@@ -475,16 +477,30 @@ def build(ctx):
 
 def portable_files(ctx, S, out):
     """rule: the species' model and texture files by paths.portable (relative to the tree, '/'), once DIGI.DAT is made:
-    the definitions are then the same bytes in every tree (S.resolve_path reads them from the tree's root)."""
+    the definitions are then the same bytes in every tree (S.resolve_path reads them from the tree's root).
+    A file's line breaks are those of its paths under build/ (the folder name of the build left out), so no file's layout
+    depends on how long the --out folder's name is: only the name itself is in the bytes."""
+    folder = paths.portable(ctx.root, ctx.out) + '/'
     for t, s in S.load_content(out).items():
-        changed = False
+        changed, plain = False, {}
         for part, key in (('model', 'file'), ('model', 'partner_file'), ('texture', 'file')):
             x = (s.get(part) or {}).get(key)
             if isinstance(x, str) and paths.portable(ctx.root, x) != x:
-                s[part][key] = paths.portable(ctx.root, x)
+                s[part][key] = x = paths.portable(ctx.root, x)
                 changed = True
+            if isinstance(x, str) and x.startswith(folder) and folder != 'build/':
+                plain[json.dumps(x)] = json.dumps('build/' + x[len(folder):])
         if changed:
-            S.write_file(os.path.join(out, S.file_name(s)), s)
+            layout = copy.deepcopy(s)
+            for part, key in (('model', 'file'), ('model', 'partner_file'), ('texture', 'file')):
+                x = (layout.get(part) or {}).get(key)
+                if isinstance(x, str) and x.startswith(folder) and folder != 'build/':
+                    layout[part][key] = 'build/' + x[len(folder):]
+            text = S.dumps(layout)
+            for real, canonical in plain.items():
+                text = text.replace(canonical, real)
+            with open(os.path.join(out, S.file_name(s)), 'w') as f:
+                f.write(text)
 
 
 def check(ctx):

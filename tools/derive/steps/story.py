@@ -385,6 +385,8 @@ def units(ctx):
 
 
 def build(ctx):
+    runner.warm_species()       # (read once: every pass's unit worker inherits them)
+    runner.warm_maps()
     prepare(ctx)
     ctx.run_units(units(ctx))
     finish(ctx)

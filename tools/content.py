@@ -633,12 +633,35 @@ def build_map(name, data, maps=None):
     return m.build()
 
 
+def _map_inputs():
+    """What build_map reads besides the disc's .MAP, as a comparable value: (mtime, size) of every file of content/maps,
+    of the species folders and of map-regions.json. Inside frozen_content() it is read once for the run."""
+    if S.FROZEN is not None and 'map-inputs' in S.FROZEN: return S.FROZEN['map-inputs']
+    stat = lambda p: (lambda st: (p, st.st_mtime_ns, st.st_size))(os.stat(p))
+    files = sorted(glob.glob(os.path.join(MAPS_DIR, '*.json'))) + S.content_files() + [os.path.join(CONTENT, 'map-regions.json')]
+    got = (S.CONTENT, MAPS_DIR, tuple(stat(p) for p in files))
+    if S.FROZEN is not None: S.FROZEN['map-inputs'] = got
+    return got
+
+
 def built_map_path(rel):
     """A .MAP as the game gets it before the story's own edits (content/maps over the disc's): the path the story
-    compiler reads (tools/dws/backend.py), written under build/content-maps/ when it differs from the disc's."""
+    compiler reads (tools/dws/backend.py), written under build/content-maps/ when it differs from the disc's.
+    Made once per version of its inputs for the whole build (derive/shared.py: the story passes and their forked workers
+    ask for every map again and again)."""
     src = os.path.join(ROOT, 'extracted', rel)
+    st = os.stat(src)
+    key = (rel, ROOT, st.st_mtime_ns, st.st_size, _map_inputs())
+    try:
+        from tools.derive.shared import BUILT_MAPS
+    except ImportError:
+        BUILT_MAPS = {}
+    hit = BUILT_MAPS.get(rel)
+    if hit is not None and hit[0] == key and os.path.exists(hit[1]): return hit[1]
     data = open(src, 'rb').read(); new = build_map(os.path.basename(rel)[:-4], data)
-    if new == data: return src
+    if new == data:
+        BUILT_MAPS[rel] = (key, src)
+        return src
     dst = os.path.join(ROOT, 'build', 'content-maps', rel)
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     if not os.path.exists(dst) or open(dst, 'rb').read() != new:
@@ -646,6 +669,7 @@ def built_map_path(rel):
         tmp = f'{dst}.{os.getpid()}.part'
         with open(tmp, 'wb') as f: f.write(new)
         os.replace(tmp, dst)
+    BUILT_MAPS[rel] = (key, dst)
     return dst
 
 

@@ -257,12 +257,14 @@ def _sendable(e):
         return StepError(f'{type(e).__name__}: {e}')
 
 
-def _worker(conn, once, spawned):
+def _worker(conn, once, spawned, warm=False):
     """A unit worker: runs (fn, args) it receives and sends back ('ok', out, seconds, maxrss) or ('fail', exception,
     traceback text), whatever the unit raises (SystemExit too: a unit's sys.exit is its failure, not the worker's end).
     once: one unit and out (forked workers: a fresh process per unit); else until it receives None."""
     if spawned:
         _spawned()
+        if warm:
+            _read_species()
     if os.name == 'posix':           # (a step's process stops its workers with SIGTERM: they end there, schedule.py)
         import signal
         signal.signal(signal.SIGTERM, signal.SIG_DFL)
@@ -290,6 +292,51 @@ def _worker(conn, once, spawned):
             conn.send(('fail', StepError(f'its result could not be sent back: {e}'), ''))
         if once:
             return
+
+
+_warm_species = False
+
+
+def _read_species():
+    """The species files of the content folder, read and validated into derive.shared (what tools/species.py keeps there),
+    with the module itself forgotten again as a unit's modules are (species_tools): nothing but the files stays."""
+    saved_path, saved = sys.path[:], set(sys.modules)
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    try:
+        import species
+        species.load_content(species.CONTENT_DEFAULT, shared=True)
+    finally:
+        sys.path[:] = saved_path
+        for n in [n for n in sys.modules if n not in saved]:
+            if _repo_module(sys.modules[n]):
+                del sys.modules[n]
+
+
+def warm_species():
+    """A step whose units read the species content (story, overlays, screens, storyheap, species) calls this before
+    run_units: the files are read once here, so the units that start from this process (forked) inherit them, and the
+    spawned workers read them as they start; each unit used to read them again (a second of CPU each). The
+    result is the same files: the cache is checked against each file's mtime and size."""
+    global _warm_species
+    _warm_species = True
+    _read_species()
+
+
+def warm_maps():
+    """Every .MAP as the story compiler starts from it (tools/content.py built_map_path), made once into derive.shared and
+    build/content-maps before the passes' workers fork: each pass asked for all of them again."""
+    saved_path, saved = sys.path[:], set(sys.modules)
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    try:
+        import content
+        with content.S.frozen_content():        # (the content folders are read once, not at every map)
+            for rel in content.map_files().values():
+                content.built_map_path(rel)
+    finally:
+        sys.path[:] = saved_path
+        for n in [n for n in sys.modules if n not in saved]:
+            if _repo_module(sys.modules[n]):
+                del sys.modules[n]
 
 
 def _spawned():
@@ -429,7 +476,7 @@ def run_units(ctx, units):
                     p, c = idle.pop()
                 else:
                     c, theirs = mp.Pipe()
-                    p = mp.Process(target=_worker, args=(theirs, once, not once), daemon=True)
+                    p = mp.Process(target=_worker, args=(theirs, once, not once, _warm_species), daemon=True)
                     p.start()
                     theirs.close()
                     procs.append(p)
