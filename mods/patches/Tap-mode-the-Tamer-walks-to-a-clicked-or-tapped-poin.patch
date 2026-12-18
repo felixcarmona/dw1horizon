@@ -1,4 +1,4 @@
-From 724511d5cd69006e3de65bb13c2a5783083a9c6d Mon Sep 17 00:00:00 2001
+From 61e885da8c99548ee1a58d06b09f9bc8986f8491 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -12,7 +12,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/fish/fish.c           |   43 +-
  src/main/battle_tick.c    |   36 +-
  src/main/bubble.c         |    5 +-
- src/main/game_menu.c      |  403 +++++++++++++--
+ src/main/game_menu.c      |  403 ++++++++++++--
  src/main/inventory.c      |  103 +++-
  src/main/main.c           |   19 +-
  src/main/main_menu.c      |   74 +++
@@ -23,7 +23,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/new_game.c       |    5 +-
  src/main/script_common.c  |   72 ++-
  src/main/script_textbox.c |   41 +-
- src/main/tamer.c          | 1000 +++++++++++++++++++++++++++++++++++++
+ src/main/tamer.c          | 1039 +++++++++++++++++++++++++++++++++++++
  src/main/ui.c             |    5 +
  src/main/utils2.c         |   13 +
  src/main/world_object.c   |    3 +
@@ -31,7 +31,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/std/std_hud.c         |   37 +-
  src/std/std_main.c        |    2 +
  src/vs/vs_combat.c        |    2 +
- 26 files changed, 2134 insertions(+), 76 deletions(-)
+ 26 files changed, 2173 insertions(+), 76 deletions(-)
 
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
 index e965e328e..d88fec93c 100644
@@ -2011,7 +2011,7 @@ index 219514678..15716e6d3 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 8c34d8016..c3ba3fd46 100644
+index 8c34d8016..553032249 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -3,6 +3,7 @@
@@ -2022,7 +2022,7 @@ index 8c34d8016..c3ba3fd46 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -498,7 +499,1006 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -498,7 +499,1045 @@ void tamerTickOverworld(int16_t instanceId)
  	tickAnimation(&TAMER_ENTITY.entity);
  }
  
@@ -2045,6 +2045,7 @@ index 8c34d8016..c3ba3fd46 100644
 +	int32_t panX, panY; /* host: the camera's drag so far, in picture pixels (the finger's move, reversed) */
 +	int16_t footX, footY; /* game: where the Tamer's feet are in the picture, from its centre (the host's zoom centres near it) */
 +	uint32_t scroll; /* host: a count of the menu swipe's steps (down counts up), for a list that scrolls apart from its cursor */
++	int32_t seenX, seenY; /* game: the drag taken into the view so far (the host shows the rest at once) */
 +} TapBlock;
 +extern int16_t MOD_PAN_X, MOD_PAN_Y; /* map.c: the camera's drag from its follow framing */
 +#define TAP_BLOCK ((volatile TapBlock *)0x807F0000)
@@ -2213,14 +2214,29 @@ index 8c34d8016..c3ba3fd46 100644
 +	return 1;
 +}
 +
-+/* the way from the Tamer to the tapped ground point (tapWX, tapWZ): TAP_PATH, tapPathN tiles */
-+static void tapPlan(void)
++/* a tile with a wall in any of the 8 around it: the Tamer's body is wider than a tile's middle, so a first search keeps off these */
++static int32_t tapTight(int32_t idx, int32_t start)
 +{
-+	int32_t start = tapTileOf(TAMER_ENTITY.entity.posData->location.vx, TAMER_ENTITY.entity.posData->location.vz);
-+	int32_t goal = tapTileOf(tapWX, tapWZ);
-+	int32_t head = 0, tail = 0, best = start, bestd, cur, idx, d, cx, cy, nx, ny, dd, i, n;
++	int32_t d, nx, ny;
++
++	if (abs(idx % 100 - start % 100) <= 2 && abs(idx / 100 - start / 100) <= 2) {
++		return 0;
++	}
++	for (d = 0; d < 8; d++) {
++		nx = idx % 100 + tapDX[d];
++		ny = idx / 100 + tapDY[d];
++		if (nx >= 0 && nx <= 99 && ny >= 0 && ny <= 99 && tapKind(ny * 100 + nx) == 2) {
++			return 1;
++		}
++	}
++	return 0;
++}
++
++/* a breadth-first search from start: the reached tile nearest the goal (the goal itself when it is reached), its distance in *bestdOut */
++static int32_t tapSearch(int32_t start, int32_t goal, int32_t wide, int32_t *bestdOut)
++{
++	int32_t head = 0, tail = 0, best = start, bestd, cur, idx, d, cx, cy, nx, ny, dd, i;
 +	int32_t gx = goal % 100, gy = goal / 100;
-+	int16_t t;
 +
 +	for (i = 0; i < 10000; i++) {
 +		TAP_MAP[i] = 0;
@@ -2232,6 +2248,7 @@ index 8c34d8016..c3ba3fd46 100644
 +		cur = TAP_QUEUE[head++];
 +		if (cur == goal) {
 +			best = cur;
++			bestd = 0;
 +			break;
 +		}
 +		if (cur != start && tapKind(cur) == 1) {
@@ -2246,7 +2263,7 @@ index 8c34d8016..c3ba3fd46 100644
 +				continue;
 +			}
 +			idx = ny * 100 + nx;
-+			if (TAP_MAP[idx] != 0 || tapKind(idx) == 2 || tapNearNpc(idx, start)) {
++			if (TAP_MAP[idx] != 0 || tapKind(idx) == 2 || tapNearNpc(idx, start) || (wide && idx != goal && tapTight(idx, start))) {
 +				continue;
 +			}
 +			if ((d & 1) && (tapKind(cy * 100 + nx) == 2 || tapKind(ny * 100 + cx) == 2)) {
@@ -2254,13 +2271,33 @@ index 8c34d8016..c3ba3fd46 100644
 +			}
 +			TAP_MAP[idx] = d + 1;
 +			TAP_QUEUE[tail++] = idx;
-+			{ /* a trigger counts too: a tap past a map exit walks onto it (it was left out, so exits never fired) */
-+				dd = (nx - gx) * (nx - gx) + (ny - gy) * (ny - gy);
-+				if (dd < bestd && (tapKind(idx) == 0 || dd <= 2)) { /* a trigger only when it is what was tapped, or touches it */
-+					bestd = dd;
-+					best = idx;
-+				}
++			dd = (nx - gx) * (nx - gx) + (ny - gy) * (ny - gy);
++			if (dd < bestd && (tapKind(idx) == 0 || dd <= 2)) { /* a trigger only when it is what was tapped, or touches it */
++				bestd = dd;
++				best = idx;
 +			}
++		}
++	}
++	*bestdOut = bestd;
++	return best;
++}
++
++/* the way from the Tamer to the tapped ground point (tapWX, tapWZ): TAP_PATH, tapPathN tiles. The roomy way (off the walls) is
++ * taken when it gets as near as the tightest one does */
++static void tapPlan(void)
++{
++	int32_t start = tapTileOf(TAMER_ENTITY.entity.posData->location.vx, TAMER_ENTITY.entity.posData->location.vz);
++	int32_t goal = tapTileOf(tapWX, tapWZ);
++	int32_t best, bestd, thinBest, thinD, idx, d, i, n;
++	int16_t t;
++
++	best = tapSearch(start, goal, 1, &bestd);
++	if (bestd > 0) {
++		thinBest = tapSearch(start, goal, 0, &thinD);
++		if (thinD + 2 < bestd) {
++			best = thinBest;
++		} else {
++			best = tapSearch(start, goal, 1, &bestd);
 +		}
 +	}
 +	n = 0;
@@ -2443,6 +2480,8 @@ index 8c34d8016..c3ba3fd46 100644
 +		MOD_PAN_DRAG = (b->panX != seenX || b->panY != seenY) ? 6 : (MOD_PAN_DRAG > 0 ? MOD_PAN_DRAG - 1 : 0); /* a finger moving the view: it follows at once */
 +		seenX = b->panX;
 +		seenY = b->panY;
++		b->seenX = seenX;
++		b->seenY = seenY;
 +		MOD_PAN_X = px > 900 ? 900 : px < -900 ? -900 : px; /* free: only far enough that the numbers cannot wrap */
 +		MOD_PAN_Y = py > 700 ? 700 : py < -700 ? -700 : py;
 +	}
