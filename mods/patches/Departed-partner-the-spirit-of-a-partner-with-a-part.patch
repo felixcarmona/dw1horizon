@@ -1,0 +1,70 @@
+From 862b0e26bbc7c04b251305f57cf1e3cbb2dfabbd Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Fri, 18 Dec 2026 08:11:32 +0000
+Subject: [PATCH] Departed partner: the spirit of a partner with a partner-only
+ model file fights on it
+
+The cemetery's NPC loads as the species that waits through loadMMD class 0, which reads the NPC file. For Jijimon that file (JIJI) holds only the animations his scenes play, so the spirit stood still in its fight and took no hits. The NPC load, and the size check wild evolution makes, now take the partner file (JIJP) for the waiting species on that screen.
+---
+ src/btl/battle_main.c |  4 +++-
+ src/main/model.c      | 15 ++++++++++++++-
+ 2 files changed, 17 insertions(+), 2 deletions(-)
+
+diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
+index 6c1b36d..8f23257 100644
+--- a/src/btl/battle_main.c
++++ b/src/btl/battle_main.c
+@@ -3077,6 +3077,8 @@ static int32_t weMoves(int32_t t, uint8_t *moves, uint8_t *weights)
+ 	return n;
+ }
+ 
++char *modNpcModelName(int32_t type); /* model.c */
++
+ /* species t's model file size, as loadMMD finds it */
+ static int32_t weModelSize(int32_t t)
+ {
+@@ -3085,7 +3087,7 @@ static int32_t weModelSize(int32_t t)
+ 
+ 	getDigimonModelRef(t, &file, &sector, &size);
+ 	if (file != NULL) return size;
+-	concatStrings(path, MAIN_D_8011D484, getDigimonModelName(t));
++	concatStrings(path, MAIN_D_8011D484, modNpcModelName(t));
+ 	concatStrings(path, path, MAIN_D_801340E4);
+ 	path[9] = t / 30 + '0';
+ 	return lookupFileSize(path);
+diff --git a/src/main/model.c b/src/main/model.c
+index 9445628..db0ce33 100644
+--- a/src/main/model.c
++++ b/src/main/model.c
+@@ -3639,6 +3639,19 @@ static char *getPartnerModelName(int32_t type)
+ 	return getDigimonModelName(type); /* MOD (integration): species names */
+ }
+ 
++/* MOD (departed partner): the model file an NPC of this type is read from. The spirit of a partner that has a
++ * partner-only file (Jijimon, JIJP) takes it: the NPC file holds only the animations the character's scenes play, and
++ * the fight would stand still on it. */
++char *modNpcModelName(int32_t type)
++{
++	RegisteredDigimon *r;
++
++	if (CURRENT_SCREEN == DEPARTED_SCREEN && (r = departedWaiting()) != NULL && registeredSpecies(r) == type) {
++		return getPartnerModelName(type);
++	}
++	return getDigimonModelName(type);
++}
++
+ /* The same partner setup for a direct load and an asynchronous apply. */
+ static __attribute__((noinline)) ModelComponent *initializePartnerModel(void)
+ {
+@@ -3703,7 +3716,7 @@ ModelComponent *loadMMD(int32_t digiType, int32_t modelType)
+ 		m->pixelOffsetX = 0;
+ 		m->pixelOffsetY = (k % 2) << 7;
+ 		m->modelId = k;
+-		name = getDigimonModelName(digiType);
++		name = modNpcModelName(digiType);
+ 		loadDigimonTexture(digiType, name, m);
+ 		concatStrings(path, MAIN_D_8011D484, name);
+ 		concatStrings(path, path, MAIN_D_801340E4);
+-- 
+2.55.0
+

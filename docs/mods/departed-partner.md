@@ -71,6 +71,9 @@ where the game counts a won battle and a won cup), which starts again at each re
   usual ones); NORMAL's late-game step is off for this battle, as in a challenge. If the NPC is not in its form (it
   was loaded before the night began), wild evolution's machinery changes it at the first calm moment, as a wild
   Digimon evolves. With no waiting record (the player registered over it) it is a plain fight.
+- A species with a partner-only model file (Jijimon, `JIJP`; Machinedramon and Analogman too) is read from it for the
+  spirit (`modNpcModelName`, `src/main/model.c`): the NPC file holds only the animations its scenes play, and the fight
+  stood still on it, taking no hits.
 - The name over the bar is written to row 0x30 of the text area (`departedNameTick`) and drawn by the enemy bar
   (`ENEMY_BAR_NAME` in `include/dw/enemy_bars.h`).
 - The book is `story/mods/what-the-island-forgot/arcs/departed/book.py`, in script 210, the library Jijimon's talk
