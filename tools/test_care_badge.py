@@ -85,7 +85,7 @@ class CareBadge(unittest.TestCase):
         from tools.field_hud_art import PATH as HUD_PATH, build as field_hud_art
         from tools import care_bubble_art
         from tools.battle_icon_art import build as battle_icon_art
-        from tools.item_icon_art import build as item_icon_art
+        from tools.item_icon_art import build as item_icon_art, SBOY_PATH, sboy as item_icon_sboy
         from tools.localize.status_art import stamp as status_stamp
         from tools.localize.tech_rows_art import stamp as tech_rows_stamp
         with tempfile.TemporaryDirectory() as folder:
@@ -97,11 +97,15 @@ class CareBadge(unittest.TestCase):
                 source.write_bytes(Path('extracted', path).read_bytes())
             source = root / 'extracted' / care_bubble_art.FEEL
             source.write_bytes(Path('extracted', care_bubble_art.FEEL).read_bytes())
+            source = root / 'extracted' / SBOY_PATH
+            source.write_bytes(Path('extracted', SBOY_PATH).read_bytes())
             out = root / 'out'
             ctx = SimpleNamespace(root=str(root), env={}, jobs=1, record=False,
                                   path=lambda *parts: str(out.joinpath(*parts)), log=lambda line: None)
             localize.build(ctx)
-            self.assertEqual({disc for _, disc in localize.outputs(ctx) if disc}, {p for p, _ in FILES} | {care_bubble_art.FEEL})
+            self.assertEqual({disc for _, disc in localize.outputs(ctx) if disc}, {p for p, _ in FILES} | {care_bubble_art.FEEL, SBOY_PATH})
+            self.assertEqual((out / 'lang-tex/en' / SBOY_PATH).read_bytes(),
+                             item_icon_sboy((root / 'extracted' / SBOY_PATH).read_bytes()))
             for path, entry in FILES:
                 data = bytearray((out / 'lang-tex/en' / path).read_bytes())
                 expected = bytearray((root / 'extracted' / path).read_bytes())

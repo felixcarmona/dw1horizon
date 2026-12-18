@@ -63,7 +63,7 @@ In our builds (GCC, [compiler.md](compiler.md)) the executable still starts at 0
 | Mode | What occupies it |
 |---|---|
 | intro, movies | `MOV_REL` with its MDEC buffers, from 0x80010000 (to 0x80085C54 since patch 0098; below `OVL_TRN_BASE`) |
-| title | the title's TIMs (`ETCTIM.BIN`, 0x80010000–0x8002F000) |
+| title | the title's TIMs (`ETCTIM.BIN`, 0x80010000–0x8002F800) |
 | world | the map background (`.TFS`; the `.MAP` is read there first and processed). Original: the whole TFS stays resident, up to 0x78800 bytes, ending at 0x80088800. With the series: a 4 KB header and an 8-tile ring, 0x80010000–0x80035000, and the rest is world scratch (below) |
 | training | `TRN_REL`/`TRN2_REL` at 0x80088000–0x8008F800 |
 | menus, fishing, death | `DOO2` and `FISH` at 0x80070000, `MURD` at 0x8007C000, `DOOA` at 0x80080000, `DGET` at 0x80080800; the map is reread on return |
@@ -629,7 +629,7 @@ copy into the game state, and a write is prepared from RAM in the tick that writ
 **`SAVE_EXT_ADDR` 0x8004E000–0x80052000**, in the world scratch:
 
 - in the world (the save machine, the sleep save) only the TFS ring sits below `WORLD_SCRATCH_START`;
-- at the title (continue, new game's file, the VS mode's card read) the title's TIMs end at 0x8002F000 and the movie
+- at the title (continue, new game's file, the VS mode's card read) the title's TIMs end at 0x8002F800 at most and the movie
   overlay is dead once `playMovie` returns;
 - it is above every sound bank staged at `GENERAL_BUFFER` (the largest, an ESALL chunk of 124 sectors, ends exactly at
   0x8004E000; `SB.VHB` at 0x8004D000), the evolution model area and `DOOA_SHARD` (to 0x8004A5C0), and below the menu
@@ -782,7 +782,7 @@ must keep `SYSTEM.CNF`), read at `OVL_MENU_BASE` (0x80052000, 0x80052AE0 before 
 
 | Where | Why the slot is free |
 |---|---|
-| `runMainMenu` (title) | nothing of the world is loaded; the title's TIMs end at 0x8002F000 |
+| `runMainMenu` (title) | nothing of the world is loaded; the title's TIMs end at 0x8002F800 at most |
 | the sleep save | the world keeps only the TFS ring and `SAVE_EXT` below it; on the curling screen KAR shares the slot and `closeMenuOverlay` reads it again |
 | `openSaveMachine` (script routine 0x30) | the same |
 | `gameClearSave` (routine 0x36) | the same, after waiting for the ending's sound bank; ENDI loads at `OVL_EVL_BASE`, above the overlay's end (link assert) |
@@ -916,14 +916,14 @@ arena model (26 KB) sits in the heap next to the opponent, and `STD_REL` is 181 
 | x | y | Use |
 |---|---|---|
 | 0–319 | 0–479 | two 320×240 frame buffers |
-| 0–319 | 480–511 | CLUTs (map, items, models, font, effects); at 240–255 × 488–503 the icons of items past 127 |
+| 0–319 | 480–511 | CLUTs (map, items, models, font, effects); at 240–255 × 488–503 the icons of items 128..131 |
 | 320–383 | 0–511 | item icons, `SYSTEM_W`, tamer and partner textures |
 | 384–767 | 0–255 | map sprites and objects (TIMs inside the `.MAP`; 64 to 384 wide depending on the map) |
-| 384–575 | 256–511 | 5 NPC/wild Digimon texture slots (64×128 each), `SBOY.TIM` at 512 |
+| 384–575 | 256–511 | 5 NPC/wild Digimon texture slots (64×128 each), `SBOY.TIM` at 512 (528–575 × 416–431: the icons of items 132..143) |
 | 576–703 | 256–511 | 16 battle effect (EFE) texture slots |
 | 704–767 | 256–511 | rendered text |
 | 768–1023 | 0–383 | the 4×3 window of map background tiles (and the title) |
-| 768–1023 | 384–511 | `DEFEFF`, `EX`, `SPOT256`, `BI_IN`, `FI_INFO`, `FEEL_EF`, `BTLCOMND` |
+| 768–1023 | 384–511 | `DEFEFF`, `EX`, `SPOT256`, `BI_IN`, `FI_INFO`, `FEEL_EF`, `BTLCOMND`; 768–799 × 432–447 the icons of items 144..151 |
 
 Unowned VRAM per screen is 103–343 KB (median 135 KB), almost all of it the EFE slots, which battles take, and unused
 NPC slots; none of it is guaranteed free. The truly unowned space is part of the CLUT strip and, per map, whatever its

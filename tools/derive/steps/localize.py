@@ -69,7 +69,7 @@ def build(ctx):
     from tools.field_hud_art import PATH as HUD_PATH, build as field_hud_art
     from tools import care_bubble_art
     from tools.battle_icon_art import build as battle_icon_art
-    from tools.item_icon_art import build as item_icon_art
+    from tools.item_icon_art import build as item_icon_art, SBOY_PATH, sboy as item_icon_sboy
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):      # (its notes go in the step's log)
         all_lines = []
@@ -98,6 +98,12 @@ def build(ctx):
         with open(dest, 'wb') as f:
             f.write(data)
         all_lines.append(f'en {path}')
+        # the arena's own copy of the chart sheet carries the item icons ETCTIM.BIN's has (tools/item_icon_art.py)
+        with open(os.path.join(ctx.root, 'extracted', SBOY_PATH), 'rb') as f:
+            data = item_icon_sboy(f.read())
+        with open(ctx.path(OUT, 'en', SBOY_PATH), 'wb') as f:
+            f.write(data)
+        all_lines.append(f'en {SBOY_PATH}')
         langs = list(translations(ctx.env))
         made = {}
         if ctx.jobs > 1 and not runner.strict() and not ctx.record and len(langs) > 1:
