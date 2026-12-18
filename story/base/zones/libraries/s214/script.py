@@ -179,6 +179,7 @@ def step0():    # section 51
                 take_picked(all=True)
                 give(Item.NobleMane)
             jump_to_script(204, 51)
+        # Meat stands in until the item exists: it should be V-Wing (docs/reference/combat.md, "Cup prizes that wait for an item").
         elif tournament.cup == 13:
             give(bits=8000)
             narrator.say(t51.u34)
@@ -189,6 +190,7 @@ def step0():    # section 51
                 take_picked(all=True)
                 give(Item.Meat)
             jump_to_script(204, 51)
+        # Meat stands in until the item exists: it should be Norse Hammer (docs/reference/combat.md, "Cup prizes that wait for an item").
         elif tournament.cup == 14:
             give(bits=8000)
             narrator.say(t51.u36)
@@ -199,6 +201,7 @@ def step0():    # section 51
                 take_picked(all=True)
                 give(Item.Meat)
             jump_to_script(204, 51)
+        # Meat stands in until the item exists: it should be Spring Flower (docs/reference/combat.md, "Cup prizes that wait for an item").
         elif tournament.cup == 15:
             give(bits=8000)
             narrator.say(t51.u38)

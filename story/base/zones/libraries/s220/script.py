@@ -193,6 +193,7 @@ def step0():    # section 51: the prizes of the cups after the original's (23 to
                 take_picked(all=True)
                 give(Item.Fertilizer)
             jump_to_script(204, 51)
+        # Meat stands in until the item exists: it should be Ebony Chain (docs/reference/combat.md, "Cup prizes that wait for an item").
         elif tournament.cup == 38:
             give(bits=8000)
             narrator.say(t51.u24)
@@ -203,6 +204,7 @@ def step0():    # section 51: the prizes of the cups after the original's (23 to
                 take_picked(all=True)
                 give(Item.Meat)
             jump_to_script(204, 51)
+        # Meat stands in until the item exists: it should be Marble Bow (docs/reference/combat.md, "Cup prizes that wait for an item").
         elif tournament.cup == 39:
             give(bits=8000)
             narrator.say(t51.u23)
@@ -223,6 +225,7 @@ def step0():    # section 51: the prizes of the cups after the original's (23 to
                 take_picked(all=True)
                 give(Item.CoralCharm)
             jump_to_script(204, 51)
+        # Meat stands in until the item exists: it should be Longsword (docs/reference/combat.md, "Cup prizes that wait for an item").
         elif tournament.cup == 41:
             give(bits=8000)
             narrator.say(t51.u26)
@@ -233,6 +236,7 @@ def step0():    # section 51: the prizes of the cups after the original's (23 to
                 take_picked(all=True)
                 give(Item.Meat)
             jump_to_script(204, 51)
+        # Meat stands in until the item exists: it should be Ancient Horn (docs/reference/combat.md, "Cup prizes that wait for an item").
         elif tournament.cup == 42:
             give(bits=8000)
             narrator.say(t51.u27)
@@ -253,6 +257,7 @@ def step0():    # section 51: the prizes of the cups after the original's (23 to
                 take_picked(all=True)
                 give(Item.ElectoRing)
             jump_to_script(204, 51)
+        # Meat stands in until the item exists: it should be Longsword (docs/reference/combat.md, "Cup prizes that wait for an item").
         elif tournament.cup == 44:
             give(bits=5000)
             narrator.say(t51.u37)

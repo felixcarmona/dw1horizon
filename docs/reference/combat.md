@@ -961,3 +961,26 @@ Select does not toggle the permanent bars. HP animation continues through the
 existing cinematic suppression. Old saved display flags are ignored; their
 reserved bytes and header bits are described in
 [options](../mods/options.md#enemy-life-bars).
+
+## Cup prizes that wait for an item
+
+Prizes are in the library scripts 214 (cups 0 to 22) and 220 (cups 23 to 44); the cup card shows the same item in
+`CUP_PRIZE`. Eight cups pay a Meat (item 38) as a stand-in because the evolution item the council gave them does not
+exist yet (derived from the council's Arena proposal, `Arena.docx`). Amounts stay as they are (8000 Bits for the
+specialty cups, 5000 for V-H). When an item is created, change the item in the script and in `CUP_PRIZE`, and the
+stand-in rows of `tools/test_cup_prizes.py`.
+
+| Cup | Meat today | Item it should pay | Evolution it serves |
+|---|---|---|---|
+| 13 Thunder | 8000 Bits | V-Wing | AeroVeedramon |
+| 14 Cool | 8000 Bits | Norse Hammer | Zudomon |
+| 15 Gaia (Nature specialty) | 8000 Bits | Spring Flower | Blossomon |
+| 38 Unholy (Dark specialty) | 8000 Bits | Ebony Chain | LadyDevimon |
+| 39 Holy (Light specialty) | 8000 Bits | Marble Bow | Angewomon |
+| 41 Blade (Weapon specialty) | 8000 Bits | Longsword | Knightmon |
+| 42 Rock (Earth specialty) | 8000 Bits | Ancient Horn | Triceramon |
+| 44 V-H | 5000 Bits | Longsword | Knightmon |
+
+Longsword is the prize of two cups (Blade and V-H). Noble Mane (GrapLeomon) already exists and is the Grapple Cup's prize.
+Electro Ring (item 83), the Aberration Cup's prize, has no evolution target yet: the council wants it to evolve
+Thundermon; this is to be solved later and the item stays as it is.
