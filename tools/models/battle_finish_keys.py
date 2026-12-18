@@ -26,7 +26,7 @@ def author_keys(data, sk, sid, raw, slots, factor=1.4, mix=0.12):
         for pose in animsheet.slot_frames(m, nb, 0)[0]:
             world = mmd.bone_matrices(m, pose)
             levels.append(max(sum(world[b][1][j] * v[j] for j in range(3)) + world[b][1][3]
-                              for b in local for v in local[b]))
+                              for b in local if not 6 <= b <= 11 for v in local[b]))   # the feet, not a wing on its downstroke
         target_floor = sum(levels) / len(levels)
     end = None
     for slot in slots:
