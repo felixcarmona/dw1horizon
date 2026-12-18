@@ -2215,7 +2215,13 @@ int main(int argc, char **argv) {
 #endif
 
   SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");   /* a pad's B must not close the game */
+#ifdef HORIZON_IOS
+  /* iOS opens in the way the phone is held and SDL only turns the screen to what these allow, so a phone held upright
+   * stayed upright (0.0.14): sideways only, like Info.plist (the upright layout stays for Android's auto-rotate) */
+  SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
+#else
   SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight Portrait");   /* turned upright: the picture on top, the controls below */
+#endif
   SDL_SetHint(SDL_HINT_ACCELEROMETER_AS_JOYSTICK, "0");   /* a phone's tilt would move the menu and the game */
   SDL_SetHint(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0");   /* buttons by position: the bottom one is Cross on a Nintendo-layout pad too */
   if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMECONTROLLER) != 0) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }

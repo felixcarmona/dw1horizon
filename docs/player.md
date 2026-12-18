@@ -34,6 +34,7 @@ The program carries no game data. It plays the disc that the patcher builds from
   (`swanstation-ios.patch`, and `CPUExecutionMode=CachedInterpreter` set by the host): iOS lets no program run code it
   wrote, so there is no recompiler; with the 250 % CPU setting the first measure on that phone, just after the start, was 60 fps (5.5 ms of core time a frame).
   Built with the 27 SDK, the program is marked as 26 (`build_ipa.py`): without it iOS kills an app with no UIScene life
+  The app is sideways only (Info.plist and the SDL hint list the two landscape orientations): iOS opens a phone held upright in portrait, and with portrait allowed 0.0.14 stayed there.
   cycle at launch, and SDL 2 has none. The card lives in the app's
   Documents folder, shown by the Files app (`UIFileSharingEnabled`): EXPORT has it written there, IMPORT takes an
   `import.mcd` put there. The disc can also stay out of the IPA (small, quick to refresh): copy `Digimon World Horizon.cue` and
