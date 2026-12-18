@@ -345,6 +345,34 @@ static void screen_find(void) {
   screen_window = (id)wm.info.uikit.window;
   SDL_Log("screen: framebuffer %u, renderbuffer %u", screen_fbo, screen_rbo);
 }
+/* The orientation, as Android's HorizonActivity: the game starts sideways, even on a phone held upright, and only
+ * then may be turned upright. SDL reads its hint each time UIKit asks what the app supports. */
+#define ORIENT_SIDEWAYS "LandscapeLeft LandscapeRight"
+#define ORIENT_ANY "LandscapeLeft LandscapeRight Portrait"   /* upright: the picture on top, the controls below */
+#define SIDEWAYS_MS 1500
+static bool obj_has(id obj, const char *name) { return obj && class_respondsToSelector(object_getClass(obj), sel_registerName(name)); }
+/* UIKit may have shown the window upright already: tell it to ask again, and on iOS 16 and later ask the scene to turn */
+static void turn_sideways(void) {
+  if (!obj_has(screen_window, "rootViewController")) return;
+  id vc = ((id (*)(id, SEL))objc_msgSend)(screen_window, sel_registerName("rootViewController"));
+  if (!obj_has(vc, "setNeedsUpdateOfSupportedInterfaceOrientations")) {   /* iOS 14 and 15 */
+    id cls = (id)objc_getClass("UIViewController");
+    if (obj_has(cls, "attemptRotationToDeviceOrientation"))
+      ((void (*)(id, SEL))objc_msgSend)(cls, sel_registerName("attemptRotationToDeviceOrientation"));
+    return;
+  }
+  ((void (*)(id, SEL))objc_msgSend)(vc, sel_registerName("setNeedsUpdateOfSupportedInterfaceOrientations"));
+  if (!obj_has(screen_window, "windowScene")) return;
+  id scene = ((id (*)(id, SEL))objc_msgSend)(screen_window, sel_registerName("windowScene"));
+  id prefs = (id)objc_getClass("UIWindowSceneGeometryPreferencesIOS");
+  if (!prefs || !obj_has(scene, "requestGeometryUpdateWithPreferences:errorHandler:")) return;
+  prefs = ((id (*)(id, SEL))objc_msgSend)(prefs, sel_registerName("alloc"));
+  unsigned long landscape = 1ul << 3 | 1ul << 4;   /* UIInterfaceOrientationMaskLandscape */
+  prefs = ((id (*)(id, SEL, unsigned long))objc_msgSend)(prefs, sel_registerName("initWithInterfaceOrientations:"), landscape);
+  if (!prefs) return;
+  ((void (*)(id, SEL, id, void *))objc_msgSend)(scene, sel_registerName("requestGeometryUpdateWithPreferences:errorHandler:"), prefs, NULL);
+  ((void (*)(id, SEL))objc_msgSend)(prefs, sel_registerName("release"));
+}
 #endif
 
 static uintptr_t get_current_framebuffer(void) { return fbo; }
@@ -2215,7 +2243,11 @@ int main(int argc, char **argv) {
 #endif
 
   SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");   /* a pad's B must not close the game */
+#ifdef HORIZON_IOS
+  SDL_SetHint(SDL_HINT_ORIENTATIONS, ORIENT_SIDEWAYS);   /* (Portrait joins once the game is up, in the main loop) */
+#else
   SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight Portrait");   /* turned upright: the picture on top, the controls below */
+#endif
   SDL_SetHint(SDL_HINT_ACCELEROMETER_AS_JOYSTICK, "0");   /* a phone's tilt would move the menu and the game */
   SDL_SetHint(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0");   /* buttons by position: the bottom one is Cross on a Nintendo-layout pad too */
   if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMECONTROLLER) != 0) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
@@ -2349,6 +2381,7 @@ int main(int argc, char **argv) {
   if (!glctx || !load_gl()) { SDL_Log("no OpenGL context: %s", SDL_GetError()); fail(tr(MB_TITLE), tr(MB_NO_GL)); return 1; }
 #ifdef HORIZON_IOS
   screen_find();
+  turn_sideways();
 #endif
   if (!overlay_init()) SDL_Log("no touch pad: its drawing could not be set up");
   SDL_GL_SetSwapInterval(1);
@@ -2537,6 +2570,12 @@ int main(int argc, char **argv) {
     Uint32 loop_ms = SDL_GetTicks();
     if (test_focus_lost_ms >= 0) test_focus_events(SDL_GetTicks() - loop_start_ms);
     handle_events();
+#ifdef HORIZON_IOS
+    /* UIKit is not told: it asks again when the phone is next turned, so one held upright stays sideways until then
+     * (telling it would flip the game upright at once, and no app can read iOS's rotation lock) */
+    static bool may_turn;
+    if (!may_turn && SDL_GetTicks() - loop_start_ms >= SIDEWAYS_MS) { may_turn = true; SDL_SetHint(SDL_HINT_ORIENTATIONS, ORIENT_ANY); }
+#endif
     if (focus_paused && !paused) {
       /* AUTO PAUSE: no game frames, no sound, a PAUSED line; the update's thread goes on by itself */
       static Uint32 last_draw, last_ui;
