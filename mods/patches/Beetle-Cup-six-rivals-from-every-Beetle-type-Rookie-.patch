@@ -217,7 +217,7 @@ index 2a03b486..9d69975b 100644
  						if (!cupRuleHolds(kind, value, tag, level) || level < LEVEL_ROOKIE) {
  							continue;
  						}
-@@ -695,10 +735,10 @@ static void STD_pickOpponents(uint16_t *arg)
+@@ -695,13 +735,13 @@ static void STD_pickOpponents(uint16_t *arg)
  						if ((kind == CUP_RULE_LEVELS || kind == CUP_RULE_ATTRIBUTE) && id < NUM_RECRUITABLE_DIGIMON && !isDigimonRecruited(id)) {
  							continue; /* a species the player recruits is a Grade rival only once recruited */
  						}
@@ -229,7 +229,11 @@ index 2a03b486..9d69975b 100644
 +						if (!(tag & CUP_TAG_RIVAL) && !(kind == CUP_RULE_LEVELS && !STD_GRADE_RIVALS_PARTNERS_ONLY) && (kind == CUP_RULE_SPECIALTY_UPPER || kind == CUP_RULE_TAG_BIT || kind == CUP_RULE_TAG_LIST || kind == CUP_RULE_TAG_FINAL || kind == CUP_RULE_LEVELS || kind == CUP_RULE_ATTRIBUTE || !(id < NUM_RECRUITABLE_DIGIMON && isDigimonRecruited(id)))) {
  							continue;
  						}
- 						if (pass == 0 && (kind == CUP_RULE_ATTRIBUTE ? level != own : (level < own - 1 || level > own + 1))) {
+-						if (pass == 0 && (kind == CUP_RULE_ATTRIBUTE ? level != own : (level < own - 1 || level > own + 1))) {
++						if (pass == 0 && kind != CUP_RULE_FIELD && (kind == CUP_RULE_ATTRIBUTE ? level != own : (level < own - 1 || level > own + 1))) { /* the Field cups take every Rookie, Champion and Ultimate of the Field, whatever the partner's stage */
+ 							continue;
+ 						}
+ 						for (n = 0; n < listed && pool[n] != id; n++) {
 @@ -743,12 +783,19 @@ static void STD_pickOpponents(uint16_t *arg)
  	if (count == 0) {
  		pool[count++] = partner;

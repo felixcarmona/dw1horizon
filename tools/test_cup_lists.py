@@ -323,6 +323,25 @@ class CupLists(unittest.TestCase):
             for f in self.species[t]['fields']:
                 self.assertIn(t, self.entrants(field_cups[S.FIELDS.index(f)]) if S.FIELDS.index(f) < 8 else [t], (t, f))
 
+    def test_field_cups_rivals_are_every_rookie_champion_and_ultimate_of_the_field_whatever_the_partner(self):
+        # 2026-12-18 (council): the eight Field cups use one rule (kind 4 of the Field's bit, no ids and no rival list of their
+        # own); their rivals are all the Rookie, Champion and Ultimate species tagged with the Field, no Mega, in no window of
+        # the partner's stage (the partner may be of any stage, a Mega too). STD_pickOpponents skips the stage window for kind 4
+        field_cups = CUPS[30:38]
+        for view in [SCRIPT] + COPIES:
+            lists = cup_lists(view.with_suffix('.py').read_text(), (2, 3))
+            for i, cup in enumerate(field_cups):
+                self.assertEqual(lists[CUPS.index(cup)], ([RULE_MARK, 4, i], []), (view, cup))
+        for i, cup in enumerate(field_cups):
+            rivals = [t for t, s in self.species.items() if 'partner' in s and 3 <= self.level(t) <= 5
+                      and S.cup_tag(s) >> i & 1]
+            self.assertGreaterEqual(len(rivals), 7, cup)
+            self.assertEqual(set(rivals), {t for t in self.entrants(cup) if 3 <= self.level(t) <= 5}, cup)
+        patch = (ROOT / 'mods/patches/Beetle-Cup-six-rivals-from-every-Beetle-type-Rookie-.patch').read_text()
+        self.assertIn('if (pass == 0 && kind != CUP_RULE_FIELD && (kind == CUP_RULE_ATTRIBUTE ?', patch)
+        self.assertIn('if (kind == CUP_RULE_FIELD && level >= LEVEL_MEGA) {',
+                      (ROOT / 'mods/patches/Field-cups-a-Mega-is-never-drawn-as-a-rival-the-part.patch').read_text())
+
     def test_version_0_takes_exactly_its_twelve(self):
         # 2026-12-17: the twelve of the card, by id; every other Mega has Grade S and A
         names = ('Penguinmon Hagurumon ToyAgumon Gotsumon Ninjamon Tankmon MegaSeadramon Panjyamon Gigadramon Otamamon '
