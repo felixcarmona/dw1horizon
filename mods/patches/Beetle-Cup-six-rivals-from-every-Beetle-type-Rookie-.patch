@@ -209,7 +209,7 @@ index 2a03b486..9d69975b 100644
  					} else {
 +						if (kind == CUP_RULE_TAG_FINAL && (tag & CUP_TAG_FINALIST)) {
 +							/* the Beetle Cup's final is drawn apart from the six (whatever its stage, recruited or not) */
-+							if ((tag & CUP_TAG_RIVAL) && nfinal < 8) {
++							if (nfinal < 8) {
 +								finals[nfinal++] = id;
 +							}
 +							continue;
