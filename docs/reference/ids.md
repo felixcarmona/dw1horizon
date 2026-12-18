@@ -331,14 +331,23 @@ item. `NUM_ORIGINAL_ITEMS` (128) bounds what keeps the disc's layout:
 - **Item Keeper**: ids below 128 count in `smth[0x54 + id]`; ids from 128 count in `MOD_KEEPER_NEW` (three bytes,
   saved at payload 0x4E1, see [save-format.md](save-format.md)). `keeperCount(id)` picks the place; the deposit
   list, the moves and the load-time scrub go through it.
-- **Icons**: the 128-cell sheet (320,0) is full, so ids past 127 have a page of their own: four 16×16 cells in a
-  row at VRAM 240..255 × 488..503, the corner of the CLUT strip that nothing claims (map palettes stop at row 487,
-  the item palettes at x 239; tournament and VS portraits use x 288..319). `tools/item_icon_art.py` appends it to
-  `ETCTIM.BIN` as one more pixel-only 4 bpp TIM, drawn from `content/item-icons/<id>.txt`, so
-  `loadStackedTIMFile` uploads it with the sheet wherever the sheet goes (boot, title, VS). `setItemTexture` sets
-  texture page (192,256), u = 192 + 16·(id − 128), v = 232; the palette row is still `ITEM_CLUT_DATA`. The page
-  costs no RAM; `ETCTIM.BIN` grows 532 bytes (125,632 to 126,164), still the 62 sectors the title reads it into.
-  A fifth new icon needs other room (rows 504..511 are only 8 high); the C asserts at most four new items.
+- **Icons**: the 128-cell sheet (320,0) is full, so ids past 127 draw from three pages of 16×16 cells in a row
+  elsewhere in VRAM (`MOD_ITEM_PAGE0..2` in `setItemTexture`; `tools/item_icon_art.py` holds the same numbers and
+  draws `content/item-icons/<id>.txt` into them; the palette row is still `ITEM_CLUT_DATA`):
+  - ids 128..131: VRAM 240..255 × 488..503, the corner of the CLUT strip that nothing claims (map palettes stop at
+    row 487, the item palettes at x 239; tournament and VS portraits use x 288..319), one more pixel-only 4 bpp TIM
+    appended to `ETCTIM.BIN`; texture page (192,256), u = 192 + 16·(id − 128), v = 232;
+  - ids 132..143: VRAM 528..575 × 416..431, the empty last row of the evolution chart sheet `SBOY` (512,256; all
+    texels 0 on all eight base discs; the chart boxes read u 0..63 of rows 160..175, the medals 432 and below),
+    written into `ETCTIM.BIN` #5 and into the loose `ETCDAT/SBOY.TIM` the arena reloads; no byte added; texture
+    page (512,256), u = 64 + 16·(id − 132), v = 160;
+  - ids 144..151: VRAM 768..799 × 432..447, between `DEFEFF` (rows 384..431) and `EX` (from row 448), one more
+    TIM appended to `ETCTIM.BIN` (1,044 bytes) once one of them has a drawing; texture page (768,256),
+    u = 16·(id − 144), v = 176.
+
+  The pages cost no RAM. `ETCTIM.BIN` is 126,164 bytes with the first page and 127,208 with all three, 63 sectors:
+  the title reads it into 0x80010000..0x8002F800, where nothing else lives at any of its readers. Every cell is
+  checked empty before it is drawn on; the C asserts at most 24 new items.
 - **Save**: the v2 save keeps i16 ids; an id past 127 in the inventory makes the save refuse the original executable
   (`needsNewExecutable`).
 

@@ -186,18 +186,18 @@ w×4 pixels wide, an 8 bpp one w×2). Data from the TIM headers and from the cod
 | 320 | 256 | 64 | 128 | tamer texture (`ALLTIM` 0, page 0x15), CLUT (0,488) | `model.c:3411-3416` |
 | 320 | 384 | 64 | 128 | partner texture (page 0x15, offset 0x80), CLUT (16,488) | `model.c:3419-3425` |
 | 384+64·(k/2) | 256+128·(k%2) | 64 | 128 | NPC/wild *slot* k=0..4, CLUT ((k+2)·16, 488) | `model.c:3385-3390` |
-| 512 | 256 | 64 | 256 | `SBOY.TIM` (= #5), CLUT (112,488); medals: `MoveImage` to (512,432) | `map_object.c:1136-1142` |
+| 512 | 256 | 64 | 256 | `SBOY.TIM` (= #5), CLUT (112,488); medals: `MoveImage` to (512,432); (528..575,416..431): the icons of items 132..143 | `map_object.c:1136-1142` |
 | 576+64·(i/8) | 256+32·(i%8) | 64 | 32 | EFE effect textures *slot* i=0..15, CLUT (128+16·(i/4), 488+6·(i%4)) | `battle_effect.c:1495-1500` |
 | 576 | 256 | 30 / 28 / 64 / 75 | 224 / 24 / 32 / 180 | `OP.TIM` (ending), `LIFE.TIM` (death), `SLOT.TIM`, `CARD.ALL` entry (8 bpp, CLUT (448,511)) — same slot as the EFEs | TIM headers, `game_menu.c:2180` |
 | 640 | 0 | 8 | 32 | `IWA1.TIM` (rock); Monochromon bubble at (672,0), CLUT (0,486) | `script_common.c:262` |
 | 704 | 256 | 64 | 256 | rendered text (4 bpp, 256×256 px), font CLUT (208,488) | `font.c:16-30`, `utils.c:202` |
 | 768 | 0 | 160 | 256 | `TITLE256.TIM`/`TITLE2.TIM` 8 bpp (320 px): title and menu background, CLUT (0,480); in the wide core also `TITLEW1.TIM`/`TITLEW2.TIM` (image (64,0) 112 hw wide, CLUT (0,255): the console's frame buffer area, free there) | `main.c:4074-4083`, `modTitleSidesLoad` |
 | 768+64·(x%4) | 128·(y%3) | 64 | 128 | 4×3 window of map background tiles (8 bpp, 128×128 px), active CLUT (0,480); day/evening/night at (0,481+i) | `map.c:4379-4390`, `4525-4570`, `4360-4366` |
-| 768 / 768 | 384 / 448 | 64 / 34 | 48 / 48 | `DEFEFF.TIM` (= #2, CLUT (192,488)); `EX.TIM` (CLUT (192,500)) | TIM headers |
+| 768 / 768 | 384 / 448 | 64 / 34 | 48 / 48 | `DEFEFF.TIM` (= #2, CLUT (192,488)); `EX.TIM` (CLUT (192,500)); between them (768..799,432..447) the icons of items 144..151 | TIM headers |
 | 832 | 384 | 64 | 128 | `SPOT256.TIM` (= #7, 8 bpp): round shadow, CLUT (0,487) | `drop_shadow.c:60-62` |
 | 896 | 384 / 448 | 64 | 64 | `BI_IN.TIM` (= #0, CLUT (256,480)); `FI_INFO.TIM` (= #4): clock/HUD, CLUT (256,496..502) | `clock.c:215-275`, `fade.c:152-155` |
 | 960 | 384 / 448 | 64 | 64 | `FEEL_EF.TIM` (= #3): status icons, butterfly at (960,432), CLUT (272,480); `BTLCOMND.TIM` (= #1): combat commands, CLUT (272,496) | `butterfly.c:28-47` |
-| 0–320 | 480–511 | | | CLUTs: (0,480) active map; (0,481..) map; (i·16,486) 4 bpp map objects; (0,487) shadow; (0..304,488..511) `ETCTIM`, models, font, effects, except (240..255,488..503): the icons of items past 127 (4 bpp, `ETCTIM` last entry, ids.md "Items past 128") | `map.c:5920-5937` |
+| 0–320 | 480–511 | | | CLUTs: (0,480) active map; (0,481..) map; (i·16,486) 4 bpp map objects; (0,487) shadow; (0..304,488..511) `ETCTIM`, models, font, effects, except (240..255,488..503): the icons of items 128..131 (4 bpp, `ETCTIM` #9, ids.md "Items past 128") | `map.c:5920-5937` |
 | 0 | 32 / 272 | 480 | 176 | video frames (24 bpp, width·3/2) | `mov.c:204`, `182` |
 
 **Fades** (`fade.c`): `fadeToBlack(n)` (`73-85`) creates object 4005 with
