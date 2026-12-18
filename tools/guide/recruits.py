@@ -121,6 +121,10 @@ def screen_names(files, lang):
     result[325] = {'en': 'Kennel', 'es': 'Perrera', 'pt-br': 'Canil', 'fr': 'Chenil',
                    'de': 'Zwinger', 'it': 'Canile', 'ja': '犬舎', 'ca': 'Gossera', 'zh-hans': '犬舍',
                    'id': 'Kandang'}[lang]
+    # The Infinity Engine room (312, 313) are the mod's own screens, inside Mt. Infinity: they take its name.
+    for ident in (312, 313):
+        if 222 in result:
+            result.setdefault(ident, result[222])
     # The Galleries (337-356) are the mod's own screens: their caption is the mod's, in each language's names.json.
     galleries = own.get('screen.caption.the_galleries') or english.get('screen.caption.the_galleries', 'The Galleries')
     for ident in range(337, 357):
