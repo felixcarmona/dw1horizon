@@ -12,7 +12,8 @@ FILES = {'mushroomon': MOD / 'city/centar-clinic.py', 'pumpkinmon': MOD / 'distr
          'solarmon73': MOD / 'arcs/weather/savanna-heat.py', 'solarmon164': MOD / 'arcs/weather/trash-heat.py',
          'sorcermon135': MOD / 'arcs/weather/freezeland-blizzard-135.py',
          'crabmon15': MOD / 'arcs/weather/mangrove-rain.py',
-         'thundermon18': MOD / 'arcs/weather/panorama-18-storm.py'}
+         'thundermon18': MOD / 'arcs/weather/panorama-18-storm.py',
+         'ankylomon39': MOD / 'arcs/weather/canyon-bridge-sandstorm.py'}
 # roll -> (item, count): the agreed tables, as cumulative thresholds out of 100
 TABLES = {
     'mushroomon': [(40, ('Digimushrm', 3)), (70, ('Digimushrm', 5)), (85, ('Happymushrm', 2)), (95, ('IceMushrm', 2)),
@@ -26,8 +27,9 @@ TABLES = {
     'sorcermon135': [(25, ('PowerIce', 1))],
     'crabmon15': [(25, ('PowerFruit', 1))],
     'thundermon18': [(25, ('SpeedLeaf', 1))],
+    'ankylomon39': [(25, ('MuscleYam', 1))],
 }
-MARKS = {'mushroomon': 1, 'pumpkinmon': 2, 'weather': 4, 'kyukimon': 4, 'solarmon73': 4, 'solarmon164': 4, 'sorcermon135': 4, 'crabmon15': 4, 'thundermon18': 4}
+MARKS = {'mushroomon': 1, 'pumpkinmon': 2, 'weather': 4, 'kyukimon': 4, 'solarmon73': 4, 'solarmon164': 4, 'sorcermon135': 4, 'crabmon15': 4, 'thundermon18': 4, 'ankylomon39': 4}
 
 
 class Var:
