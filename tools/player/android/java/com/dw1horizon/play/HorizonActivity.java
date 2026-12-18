@@ -32,21 +32,40 @@ public class HorizonActivity extends SDLActivity {
         return new String[] {"SDL2", "main"};
     }
 
-    // The screen's orientation: the phone's window is full screen, not resizable, so SDL would fix the orientation
-    // from the screen's shape when the window is made: a game opened with the phone upright stayed upright for good
-    // (0.0.14), whatever the phone's auto-rotate. This replaces SDL's choice. With auto-rotate off the game is sideways (either way up, as before portrait play existed);
-    // with it on, it follows how the phone is held (upright: the picture on top, the controls below).
-    @Override
-    public void setOrientationBis(int w, int h, boolean resizable, String hint) {
-        boolean autoRotate = true;
+    // The screen's orientation. SDL fixes it from the shape of the window it makes (and the window is full screen, not
+    // resizable), so a phone opened upright could stay upright (0.0.14). Here the game always starts sideways, whatever
+    // the window's shape, in onCreate (before SDL runs) and again whenever SDL asks (setOrientationBis, after its window
+    // exists). Only then, with auto-rotate on, is the sensor given the say (upright: the picture on top, the controls
+    // below; turned sideways: the usual picture); with auto-rotate off the game stays sideways, either way up.
+    private final Handler orientationTimer = new Handler(Looper.getMainLooper());
+
+    private boolean autoRotate() {
         try {
-            autoRotate = android.provider.Settings.System.getInt(getContentResolver(),
-                                                                 android.provider.Settings.System.ACCELEROMETER_ROTATION) != 0;
+            return android.provider.Settings.System.getInt(getContentResolver(),
+                                                           android.provider.Settings.System.ACCELEROMETER_ROTATION) != 0;
         } catch (Exception e) {
-            // no such setting: follow the sensor
+            return true;   // no such setting: follow the sensor
         }
-        setRequestedOrientation(autoRotate ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER
-                                           : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+    }
+
+    private void sideways() {
+        setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+    }
+
+    @Override
+    public void setOrientationBis(final int w, final int h, boolean resizable, String hint) {
+        runOnUiThread(new Runnable() {
+            public void run() {
+                sideways();
+                if (!autoRotate()) return;
+                orientationTimer.removeCallbacksAndMessages(null);
+                orientationTimer.postDelayed(new Runnable() {
+                    public void run() {
+                        if (autoRotate()) setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER);
+                    }
+                }, 1500);
+            }
+        });
     }
 
     @Override
@@ -174,6 +193,7 @@ public class HorizonActivity extends SDLActivity {
 
     @Override
     protected void onCreate(Bundle saved) {
+        sideways();   // before SDL starts: never upright at the start, whatever the window's shape
         super.onCreate(saved);
         checkTimer.post(checkAgain);
         BackgroundUpdate.start(this);
