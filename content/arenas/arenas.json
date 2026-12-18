@@ -211,13 +211,13 @@
   {
    "name": "v-h",
    "cup": "VERSION_H_CUP",
-   "setting": "a worn stone fighting pit in the spirit of the File City arena, marked with the letter H",
-   "floor": "worn dark grey-brown stone slabs with faint scuffs and a few small chips, divided into large squares by shallow straight grooves",
-   "corner": "dark grey-brown worn stone",
-   "medallion": "a round medallion: a ring of pale grey worn stone set flush in the dark stone floor, with one big plain bold capital letter H in the centre, thick plain rectangular block strokes with no serifs (a sans-serif H) in pale grey stone, the H upright, exactly centred in the circle and filling about half of its width",
-   "wall": "a low solid barrier of dark riveted iron plates with a flat rail of pale worn stone on top",
-   "backdrop": "a tall arena wall of dark worn stone blocks with heavy dark iron bars set in tall panels and plain stone buttresses, the crowd in deep shadow behind the bars, grey-brown earth at its foot",
-   "pillar": "the surface of a thick square pillar of dark riveted iron plates seen close up, with a few pale worn stone bands"
+   "setting": "a round iron-floored fighting pit in the exact spirit of the File City arena: riveted grey iron plates, olive-grey and rust-brown, ringed by a low steel barrier and tall steel-framed viewing bays; the only change is the letter H on the central plate",
+   "floor": "large rectangular plates of dull olive-grey iron (mid grey, slightly green, with faint rust-brown stains and scratches), each plate edged by thin dark seam lines and studded with round domed rivets near the edges, plates of different sizes meeting at straight dark seams",
+   "corner": "dull olive-grey riveted iron with rust-brown stains",
+   "medallion": "a round central plate seen from above: a flat disc of fine-grained plain mid grey metal, with a thin dark engraved ring just inside its rim and a ring of twelve small domed rivets around it, set flush in the same olive-grey iron floor; one big plain bold capital letter H (a plain sans-serif H, two thick upright bars joined by a thick crossbar, flat dark charcoal grey, no outline, no shading) in the exact centre, upright, about half the width of the plate, entirely inside the rivet ring",
+   "wall": "a low steel barrier, a horizontal strip: dull olive-grey riveted iron panels with dark seams and a slightly lighter flat top rail, rust-brown stains",
+   "backdrop": "a tall wall of steel-framed viewing bays seen straight on: thick dull grey riveted steel frames with corner bolts; each bay a very dark, almost black, opening with a thin grey horizontal rail across its lower third and a dim silhouetted crowd of many small creatures standing behind the rail; below the bays a wide band of dull grey riveted iron plate with a few pale vertical metal bars; dull olive-grey, dark and muted, matte",
+   "pillar": "the surface of a thick square pillar of dull olive-grey riveted iron plate with dark seams, round domed rivets and rust-brown stains"
   }
  ]
 }
