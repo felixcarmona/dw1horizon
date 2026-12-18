@@ -4,8 +4,9 @@ from dw import *
 from ...state import new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALLENGE_BEATEN, CH_PHANTOMON
 
 gallery = screen(Screen.grey_lords_mansion_56)
+# No Soulmon either while Phantomon waits at night (alone=): the Council's rule for every Horizon recruit.
 phantomon = gallery.npc(Species.Phantomon, at=(-500, -400), hp=3400, mp=3600, offense=620, defense=330, speed=130, brain=250, bits=700,
-                        range=0, still=True, when=clock.hour >= 20 or recruited(Species.Phantomon), alone=new_challenger == CH_PHANTOMON)
+                        range=0, still=True, when=clock.hour >= 20 or recruited(Species.Phantomon), alone=(clock.hour >= 20 and not recruited(Species.Phantomon)) or new_challenger == CH_PHANTOMON)
 
 
 # Resident challenges (content/tables/resident-challenges.json): once the game is beaten, the day Phantomon is the challenger
