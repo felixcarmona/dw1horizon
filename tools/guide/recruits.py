@@ -124,6 +124,13 @@ def screen_names(files, lang):
     galleries = own.get('screen.caption.the_galleries') or english.get('screen.caption.the_galleries', 'The Galleries')
     for ident in range(337, 357):
         result.setdefault(ident, galleries)
+    # The mod's other new screens in a native place (the Infinity Engine room in Mt. Infinity): caption = map name.
+    for path, raw in files.items():
+        if path.startswith('story/mods/what-the-island-forgot/screens/') and path.endswith('.json'):
+            data = json.loads(raw)
+            caption = str(data.get('caption', '')).casefold()
+            if caption in translated:
+                result.setdefault(data['id'], translated[caption])
     return result
 
 
