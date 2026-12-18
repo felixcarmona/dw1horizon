@@ -233,8 +233,8 @@ class CupLists(unittest.TestCase):
                  'Version2': 'Gabumon Elecmon Garurumon Kabuterimon Angemon Frigimon Birdramon Whamon Vegiemon SkullGreymon MetalMamemon Vademon',
                  'Version3': 'Patamon Kunemon Unimon Centarumon Ogremon Bakemon Shellmon Drimogemon Sukamon Andromon Giromon Etemon',
                  'Version4': 'Biyomon Palmon Monochromon Kokatorimon Leomon Kuwagamon Coelamon Mojyamon Nanimon Megadramon Piximon Digitamamon',
-                 'Version0': 'Penguinmon Hagurumon ToyAgumon Gotsumon Ninjamon Tankmon MegaSeadramon IceLeomon Gigadramon Otamamon Gekomon Myotismon'}
-        # IceLeomon is the disc's Panjyamon (63)
+                 'Version0': 'Penguinmon Hagurumon ToyAgumon Gotsumon Ninjamon Tankmon MegaSeadramon Panjyamon Gigadramon Otamamon Gekomon Myotismon'}
+        # species 63 is Panjyamon (named IceLeomon until 2026-12-18)
         by_name = {s['name']: t for t, s in self.species.items() if 'partner' in s and t < 224}
         for view in [SCRIPT] + COPIES:
             lists = cup_lists(view.with_suffix('.py').read_text(), (2, 3))
@@ -299,8 +299,8 @@ class CupLists(unittest.TestCase):
                 self.assertIn(t, self.entrants(field_cups[S.FIELDS.index(f)]) if S.FIELDS.index(f) < 8 else [t], (t, f))
 
     def test_version_0_takes_exactly_its_twelve(self):
-        # 2026-12-17: the twelve of the card, by id; Panjyamon is IceLeomon (63); every other Mega has Grade S and A
-        names = ('Penguinmon Hagurumon ToyAgumon Gotsumon Ninjamon Tankmon MegaSeadramon IceLeomon Gigadramon Otamamon '
+        # 2026-12-17: the twelve of the card, by id; every other Mega has Grade S and A
+        names = ('Penguinmon Hagurumon ToyAgumon Gotsumon Ninjamon Tankmon MegaSeadramon Panjyamon Gigadramon Otamamon '
                  'Gekomon Myotismon').split()
         want = sorted(t for t, s in self.species.items() if 'partner' in s and s['name'] in names)
         self.assertEqual(len(want), 12)

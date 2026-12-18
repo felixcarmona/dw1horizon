@@ -3,7 +3,7 @@
 The smallest whole mod, to read in ten minutes and copy: one retouched map, one recruit, one quest in stages. It stands
 alone: nothing here imports from `what-the-island-forgot`, and it builds on the original executable.
 
-In the game: IceLeomon stands in Kunemon's Bed (screen 1) and has lost its medal. Say yes, step on the round stone at the
+In the game: Panjyamon stands in Kunemon's Bed (screen 1) and has lost its medal. Say yes, step on the round stone at the
 west of the clearing, go back to it: it pays 500 bits and leaves for File City.
 
 | file | shows |
@@ -59,5 +59,5 @@ test saves using 790-791 must be recreated; shipped story save identities are un
 ## On the Horizon disc
 
 This mod is not in `tools/derive/recipes/everything.json`, so it changes no shipped disc. Adding it means listing the
-recipe and the source there, and giving IceLeomon a row in `content/tables/city-residents.json` and a home
+recipe and the source there, and giving Panjyamon a row in `content/tables/city-residents.json` and a home
 (`docs/mods/city-rules.md`): on that disc only roster species count as residents.

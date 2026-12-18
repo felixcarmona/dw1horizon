@@ -110,13 +110,13 @@ Four screens retain donor responses: the Shaft (302) is neutral to every region;
 
 ## Original game reference: ids 1–65
 
-These are the original disc values from `content/tables/disc-species.json` through `tools/species.py:files_from_exe`, using current project names. The row for 62 is a placeholder in the original game; Horizon already gives the restored WereGarurumon region **1** instead of that placeholder’s **0**. Panjyamon is named IceLeomon (63) in the project. All other current original partner regions match the disc.
+These are the original disc values from `content/tables/disc-species.json` through `tools/species.py:files_from_exe`, using current project names. The row for 62 is a placeholder in the original game; Horizon already gives the restored WereGarurumon region **1** instead of that placeholder’s **0**. All other current original partner regions match the disc.
 
 | Original region | Species (id) | Original design pattern |
 | --- | --- | --- |
 | 0 | Agumon (3), Greymon (5), Tyrannomon (8), Meramon (9), Birdramon (21), Centarumon (36), Monochromon (47), Phoenixmon (59), WereGarurumon (62) [unused original row] | Heat, lava, underground and prehistoric terrain; rejects cold. |
 | 1 | Garurumon (22), Frigimon (23), Mojyamon (52), Penguinmon (57) | Cold and snow; rejects lava, warm tunnels and tropical jungle. |
-| 2 | Airdramon (7), Monzaemon (14), Angemon (20), Unimon (33), Piximon (55), IceLeomon (63) | Holy and sacred; rejects haunted, dark and filthy places. Not the general cold region. |
+| 2 | Airdramon (7), Monzaemon (14), Angemon (20), Unimon (33), Piximon (55), Panjyamon (63) | Holy and sacred; rejects haunted, dark and filthy places. Not the general cold region. |
 | 3 | MetalGreymonVirus (12), Mamemon (13), MetalMamemon (27), Vademon (28), Andromon (40), Giromon (41), Megadramon (54), Gigadramon (64), MetalEtemon (65) | Machines and industry; rejects misty woods and swamps. Not all city screens. |
 | 4 | Betamon (4), Seadramon (10), Whamon (24), Shellmon (35), Coelamon (49), MegaSeadramon (61) | Water, humidity, tropical jungle and swamps; rejects dry canyon terrain. Not every coastline. |
 | 5 | Gabumon (17), Elecmon (18), Vegiemon (25), Patamon (31), Ogremon (34), Drimogemon (38), Etemon (42), Biyomon (45), Palmon (46), Leomon (48), Kokatorimon (50), Ninjamon (58) | Open natural wilderness, plains and savanna; rejects industry and sewers. Not every forest. |
@@ -124,7 +124,7 @@ These are the original disc values from `content/tables/disc-species.json` throu
 | 7 | Kabuterimon (19), Kunemon (32), Kuwagamon (51), HerculesKabuterimon (60) | Insects and Beetle Land; rejects cold. Not the general plant or forest region. |
 | 8 | Botamon (1), Koromon (2), Punimon (15), Tsunomon (16), Poyomon (29), Tokomon (30), Yuramon (43), Tanemon (44) | Safe starting places and baby care; rejects many harsh or dangerous places. |
 
-The original design groups all eight babies in region 8, most organic Rookies and woodland fighters in 5, insects in 7, machines and metal mutants in 3, sea creatures in 4, snow creatures in 1, angels and benign magical creatures in 2, ghosts/Filth in 6, and Fire/dinosaurs in 0. These are affinities, not strict taxonomic rules: IceLeomon uses holy 2, Monzaemon and Piximon use 2, Digitamamon uses 6, and Whamon uses water 4. Preserving such reasonable variation is preferable to deriving regions mechanically from the first specialty.
+The original design groups all eight babies in region 8, most organic Rookies and woodland fighters in 5, insects in 7, machines and metal mutants in 3, sea creatures in 4, snow creatures in 1, angels and benign magical creatures in 2, ghosts/Filth in 6, and Fire/dinosaurs in 0. These are affinities, not strict taxonomic rules: Panjyamon uses holy 2, Monzaemon and Piximon use 2, Digitamamon uses 6, and Whamon uses water 4. Preserving such reasonable variation is preferable to deriving regions mechanically from the first specialty.
 
 ## Review policy and line continuity
 
@@ -142,7 +142,7 @@ Primary canon checks include the official profiles for [SnowAgumon](https://digi
 | --- | --- | --- | --- | --- |
 | 70 | WaruMonzaemon | Battle/Air | 2 → 6 | Malicious possessed toy belongs with the mansion and ghosts, not the holy sanctuary. |
 | 71 | SnowAgumon | Ice/Battle | 0 → 1 | Snow and Ice identity requires Freezeland and aversion to lava. |
-| 72 | Hyogamon | Ice/Battle | 5 → 1 | Snow-country ogre should share the cold region with Icemon and IceLeomon's icy relatives. |
+| 72 | Hyogamon | Ice/Battle | 5 → 1 | Snow-country ogre should share the cold region with Icemon and Panjyamon's icy relatives. |
 | 76 | Tankmon | Fire/Mech | 0 → 3 | Mechanical tank belongs in Factorial Town rather than a lava habitat. |
 | 92 | Guardromon | Mech/Battle/Fire | 5 → 3 | Mechanical guard should share Andromon and Hagurumon's factory region. |
 | 93 | Muchomon | Ice/Air | 1 → 4 | Tropical bird should favor jungle wetlands rather than freezing country. |

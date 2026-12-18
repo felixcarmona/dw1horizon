@@ -686,7 +686,7 @@ Phoenixmon keeps speed/brains and HerculesKabuterimon keeps physical strength. E
 
 | Other moved species | Levels on / off | Off targets (HP/MP/Off/Def/Speed/Brains) | Finisher power on / off; element |
 | --- | --- | --- | --- |
-| IceLeomon | Ultimate / Champion | 2500/1500/250/200/200/150 | 230 / 170; battle |
+| Panjyamon | Ultimate / Champion | 2500/1500/250/200/200/150 | 230 / 170; battle |
 | Yanmamon | Champion / Rookie | 750/750/75/75/100/75 | 167 / 92; air |
 | Flarerizamon | Champion / Rookie | 1000/750/100/75/75/75 | 155 / 90; fire |
 | Vermilimon | Ultimate / Champion | 2500/2000/200/250/100/150 | 225 / 160; fire |
@@ -832,7 +832,7 @@ story placement uses only its first three animation slots. That old DWS default
 gave IceDevimon Sonic Jab, Counter and War Cry: one ordinary damaging technique
 after support choices become unavailable. Counter has damage power but
 `BTL_isMoveUsable` excludes it from the selection lottery; it is reactive.
-IceLeomon (the Panjyamon model) got
+Panjyamon (renamed from IceLeomon on 2026-12-18) got
 only physical attacks. Current story Devimon, species 130, has Megaton Punch
 rather than Sonic Jab in slot 46; its first three slots nevertheless repeat the
 same attack/support/support pattern. The native Mt. Infinity encounter also
@@ -853,7 +853,7 @@ is changed by this pass.
 | Devimon, species 6 | Megaton Punch, Spinning Shot, Giga Freeze, idle | 40 / 25 / 15 / 20 |
 | Story Devimon, species 130 | Megaton Punch, Giga Freeze, Megalo Spark, idle | 40 / 25 / 15 / 20 |
 | IceDevimon | Giga Freeze, Ice Statue, Megaton Punch, idle | 40 / 15 / 25 / 20 |
-| IceLeomon | Megaton Punch, Buster Dive, Winter Blast, Dynamite Kick (44) | 30 / 20 / 30 / 20 |
+| Panjyamon | Megaton Punch, Buster Dive, Winter Blast, Dynamite Kick (44) | 30 / 20 / 30 / 20 |
 | Sorcermon | Giga Freeze, Ice Statue, Wind Cutter, idle | 35 / 15 / 30 / 20 |
 | ShimaUnimon | Dynamite Kick (48), Megalo Spark, Electric Cloud, idle | 30 / 30 / 30 / 10 |
 | NiseDrimogemon | Dynamite Kick (44), Buster Dive, Tremar, idle | 35 / 25 / 30 / 10 |
@@ -880,11 +880,11 @@ has only 15% base weight in the IceDevimon/Sorcermon/Golemon sets because its
 38% stun chance could otherwise replace interruption with repeated long stuns.
 Devimon uses lower-stun alternatives: Spinning Shot has no status, Giga Freeze
 has a 10% stun chance, and story Devimon's Megalo Spark has only 15% base weight.
-IceLeomon uses Winter Blast (15% stun), whose existing global-effect lock
+Panjyamon uses Winter Blast (15% stun), whose existing global-effect lock
 prevents another globally locked move from starting for 5500 ms. An initial
 Ice Statue-heavy trial produced 23.1- and 30.35-second action gaps against
-IceLeomon and story Devimon; those measurements prompted these selections.
-IceLeomon keeps three physical attacks available with NEW DIGIMON off, when
+Panjyamon and story Devimon; those measurements prompted these selections.
+Panjyamon keeps three physical attacks available with NEW DIGIMON off, when
 its ice slots are disabled; its fourth slot therefore carries an attack rather
 than an idle choice.
 
@@ -953,10 +953,10 @@ Matched 2 MB measurements (one completed unforced trial per cell):
 
 | Encounter / partner | Outcome and battle seconds, before → after | HP lost | Partner starts / hits | Longest start gap (s) |
 | --- | --- | --- | --- | --- |
-| IceLeomon / Agumon / Red Inferno | win 190.35 → win 175.05 | 3826 → 4717 | 33/23 → 33/23 | 20.45 → 10.85 |
+| Panjyamon / Agumon / Red Inferno | win 190.35 → win 175.05 | 3826 → 4717 | 33/23 → 33/23 | 20.45 → 10.85 |
 | IceDevimon / Agumon / Red Inferno | win 113.25 → win 101.65 | 821 → 2064 | 17/14 → 15/14 | 13.65 → 15.75 |
 | Sorcermon / Agumon / Red Inferno | KO 150.90 → win 129.25 | 9999 → 3656 | 22/13 → 26/16 | 14.80 → 9.95 |
-| IceLeomon / Leomon / Megaton Punch | win 74.40 → win 76.40 | 2229 → 2205 | 11/10 → 12/10 | 12.00 → 17.15 |
+| Panjyamon / Leomon / Megaton Punch | win 74.40 → win 76.40 | 2229 → 2205 | 11/10 → 12/10 | 12.00 → 17.15 |
 | IceDevimon / Leomon / Megaton Punch | win 270.20 → win 33.90 | 5153 → 403 | 49/7 → 8/8 | 13.65 → 4.60 |
 | Story Devimon / Leomon / Megaton Punch | KO 117.95 → win 172.55 | 9999 → 7904 | 17/15 → 22/19 | 14.55 → 17.50 |
 
@@ -975,7 +975,7 @@ eight attacks instead of seven of 49; that close-melee fixture is substantially
 easier after removing the jab loop. Keep encounter stats fixed and accept
 this shorter close-melee fight as a consequence of removing interruption
 pressure. The ranged Seam
-fixtures still cost 2,064–4,717 HP, and story Devimon costs 7,904 HP. IceLeomon's
+fixtures still cost 2,064–4,717 HP, and story Devimon costs 7,904 HP. Panjyamon's
 physical comparison stays close in time and HP loss. Sorcermon's reduced Ice
 Statue weighting makes the previous knockout winnable. Thus challenge remains,
 but it is not equal in every matchup and action gaps do not universally shrink.

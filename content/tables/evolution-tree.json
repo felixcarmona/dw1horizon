@@ -173,7 +173,7 @@
       "parents": ["Garurumon", "Apemon", "Gururumon"],
       "reason": "Canon main line, then family and shared specialty."
     },
-    "IceLeomon": {
+    "Panjyamon": {
       "parents": ["Lynxmon", "Leomon", "Grizzlymon"],
       "reason": "Canon main line, then family and shared specialty."
     },
@@ -416,7 +416,7 @@
       "parents": ["Monochromon", "Ankylomon", "Digmon", "Minotarumon", "Tortomon"],
       "reason": "Canon main line, then family and shared specialty."
     },
-    "SaberLeomon": {"parents": ["GrapLeomon", "IceLeomon", "WereGarurumon"], "reason": "Canon main line, then family and shared specialty.", "chain": true, "parent_reasons": {"WereGarurumon": "Melee beast family; battle. Second Mega choice."}},
+    "SaberLeomon": {"parents": ["GrapLeomon", "Panjyamon", "WereGarurumon"], "reason": "Canon main line, then family and shared specialty.", "chain": true, "parent_reasons": {"WereGarurumon": "Melee beast family; battle. Second Mega choice."}},
     "Okuwamon": {
       "parents": ["Kuwagamon", "Digmon", "Flymon", "Stingmon", "Yanmamon"],
       "reason": "Canon main line, then family and shared specialty."
@@ -467,7 +467,7 @@
       "reason": "Canon main line, then family and shared specialty."
     },
     "Baihumon": {
-      "parents": ["GrapLeomon", "IceLeomon", "Antylamon"],
+      "parents": ["GrapLeomon", "Panjyamon", "Antylamon"],
       "reason": "Canon main line, then family and shared specialty.",
       "chain": true,
       "parent_reasons": {
@@ -719,7 +719,7 @@
     "Jijimon": {"parents": ["Monzaemon", "Mamemon"], "reason": "Canon main line, then shared specialty; Ultimate parents only.", "disc": true, "parent_reasons": {"Monzaemon": "Canon: Wikimon lists Monzaemon -> Jijimon (Anode/Cathode Tamer); both vaccine. Shares battle.", "Mamemon": "No second canon Ultimate is a partner (Piximon is an NPC). A small veteran fighter to the old master; shares battle."}}
   },
   "record_parents": {
-    "IceLeomon": "Native partner had no path row; carries Leomon's matching mesh with IceLeomon's texture and unchanged raise data.",
+    "Panjyamon": "Native partner had no path row; carries Leomon's matching mesh with Panjyamon's texture and unchanged raise data.",
     "Myotismon": "Carries its existing partner model and requirements so its Perfect-to-Mega path has a cached row.",
     "Cherrymon": "Carries its existing partner model and requirements so its Perfect-to-Mega path has a cached row.",
     "MasterTyrannomon": "Carries its existing partner model and requirements so its Perfect-to-Mega path has a cached row.",
@@ -1298,7 +1298,7 @@
     "431": ["mech", "nature", null],
     "280": ["battle", "fire", "dark"]
   },
-  "specialty_reason": "Kurisarimon follows the identity sheet. Original battle specialties are preserved; IceLeomon additionally has Ice in its third slot, and Pumpkinmon Dark in its empty third slot so it keeps a shared specialty with Piedmon (Dark/Weapon/Air). Original-disc links are exempt from shared-specialty checks.",
+  "specialty_reason": "Kurisarimon follows the identity sheet. Original battle specialties are preserved; Panjyamon additionally has Ice in its third slot, and Pumpkinmon Dark in its empty third slot so it keeps a shared specialty with Piedmon (Dark/Weapon/Air). Original-disc links are exempt from shared-specialty checks.",
   "resident_target_order": [4, 46, 57],
   "resident_target_reason": "Dolphmon occupies former Champion Whamon target positions so equal requirement rows retain their baseline winning states. Selected builds remove absent imports before packing.",
   "requirement_overrides": {
@@ -1563,7 +1563,7 @@
     "111": "Red Ruby requires an Ultimate before Mega Phoenixmon; explicit off levels preserve the original Champion stage.",
     "112": "Beetlepearl requires an Ultimate before Mega HerculesKabuterimon; explicit off levels preserve the original Champion stage.",
     "127": "Metalbanana requires an Ultimate before Mega MetalEtemon.",
-    "126": "Noble Mane requires a Champion before Ultimate IceLeomon, removing the Rookie-to-Ultimate item skip."
+    "126": "Noble Mane requires a Champion before Ultimate Panjyamon, removing the Rookie-to-Ultimate item skip."
   },
   "removed_routes": [
     {"from": "Datamon", "to": "Chaosdramon", "reason": "Chaosdramon comes only from its evolution item (post-game reward)."},

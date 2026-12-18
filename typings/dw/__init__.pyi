@@ -404,8 +404,8 @@ class Species(IntEnum):
     """Formerly HKabuterimon (renamed; content/species)."""
     MegaSeadramon = 61
     WereGarurumon = 62
-    IceLeomon = 63
-    """Formerly Panjyamon (renamed; content/species)."""
+    Panjyamon = 63
+    """Formerly IceLeomon (renamed; content/species)."""
     Gigadramon = 64
     MetalEtemon = 65
     Myotismon = 66

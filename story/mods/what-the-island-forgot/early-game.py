@@ -62,11 +62,11 @@ brink_tankmon = brink.npc(Species.Tankmon, at=(350, -1150), hp=4000, mp=2300, of
 brink_guardromon = brink.npc(Species.Guardromon, at=(750, -1650), hp=3200, mp=3800, offense=600, defense=340, speed=120, brain=80, bits=1300,
                              autotalk=True, when=clock.hour >= 20 or clock.hour < 5)
 
-# Zone 2, the Seam: Analogman's hunters use it as their road, through the cold of the old weld: IceLeomon always,
+# Zone 2, the Seam: Analogman's hunters use it as their road, through the cold of the old weld: Panjyamon always,
 # Sorcermon by day, IceDevimon by night. (A fourth species per screen put the heap at 253 of 192 KB: three models per
 # screen is the limit.)
 seam1 = new_screen(323, map="build/what-the-island-forgot-maps/screens/SEAM01.MAP")
-seam1_iceleomon = seam1.npc(Species.IceLeomon, at=(-50, 250), hp=4200, mp=4000, offense=600, defense=360, speed=300, brain=280, bits=2000)
+seam1_iceleomon = seam1.npc(Species.Panjyamon, at=(-50, 250), hp=4200, mp=4000, offense=600, defense=360, speed=300, brain=280, bits=2000)
 seam1_sorcermon = seam1.npc(Species.Sorcermon, at=(1090, -1138), hp=3200, mp=4800, offense=560, defense=280, speed=280, brain=300, bits=1500,
                             autotalk=True, when=clock.hour >= 5 and clock.hour < 20)
 seam1_icedevimon = seam1.npc(Species.IceDevimon, at=(750, -1350), hp=3900, mp=4600, offense=620, defense=360, speed=200, brain=150, bits=1500,
@@ -74,7 +74,7 @@ seam1_icedevimon = seam1.npc(Species.IceDevimon, at=(750, -1350), hp=3900, mp=46
 
 # 324, the ice shelf: the same roster as 323.
 seam2 = new_screen(324, map="build/what-the-island-forgot-maps/screens/SEAM02.MAP")
-seam2_iceleomon = seam2.npc(Species.IceLeomon, at=(-550, 450), hp=4200, mp=4000, offense=600, defense=360, speed=300, brain=280, bits=2000)
+seam2_iceleomon = seam2.npc(Species.Panjyamon, at=(-550, 450), hp=4200, mp=4000, offense=600, defense=360, speed=300, brain=280, bits=2000)
 seam2_sorcermon = seam2.npc(Species.Sorcermon, at=(1050, -1150), hp=3200, mp=4800, offense=560, defense=280, speed=280, brain=300, bits=1500,
                             autotalk=True, when=clock.hour >= 5 and clock.hour < 20)
 seam2_icedevimon = seam2.npc(Species.IceDevimon, at=(650, -550), hp=3900, mp=4600, offense=620, defense=360, speed=200, brain=150, bits=1500,
@@ -86,7 +86,7 @@ seam2_icedevimon = seam2.npc(Species.IceDevimon, at=(650, -550), hp=3900, mp=460
 
 # 327, the gallery: the Seam's roster.
 seam4 = new_screen(327, map="build/what-the-island-forgot-maps/screens/SEAM05.MAP")
-seam4_iceleomon = seam4.npc(Species.IceLeomon, at=(50, 650), hp=4200, mp=4000, offense=600, defense=360, speed=300, brain=280, bits=2000)
+seam4_iceleomon = seam4.npc(Species.Panjyamon, at=(50, 650), hp=4200, mp=4000, offense=600, defense=360, speed=300, brain=280, bits=2000)
 seam4_sorcermon = seam4.npc(Species.Sorcermon, at=(-950, -1150), hp=3200, mp=4800, offense=560, defense=280, speed=280, brain=300, bits=1500,
                             autotalk=True, when=clock.hour >= 5 and clock.hour < 20)
 seam4_icedevimon = seam4.npc(Species.IceDevimon, at=(-950, -750), hp=3900, mp=4600, offense=620, defense=360, speed=200, brain=150, bits=1500,
@@ -94,7 +94,7 @@ seam4_icedevimon = seam4.npc(Species.IceDevimon, at=(-950, -750), hp=3900, mp=46
 
 # 329, the great weld: the Seam's roster, the IceDevimon by night on the orange side.
 seam5 = new_screen(329, map="build/what-the-island-forgot-maps/screens/SEAM07.MAP")
-seam5_iceleomon = seam5.npc(Species.IceLeomon, at=(-650, -650), hp=4200, mp=4000, offense=600, defense=360, speed=300, brain=280, bits=2000)
+seam5_iceleomon = seam5.npc(Species.Panjyamon, at=(-650, -650), hp=4200, mp=4000, offense=600, defense=360, speed=300, brain=280, bits=2000)
 seam5_sorcermon = seam5.npc(Species.Sorcermon, at=(1090, 202), hp=3200, mp=4800, offense=560, defense=280, speed=280, brain=300, bits=1500,
                             autotalk=True, when=clock.hour >= 5 and clock.hour < 20)
 seam5_icedevimon = seam5.npc(Species.IceDevimon, at=(750, 450), hp=3900, mp=4600, offense=620, defense=360, speed=200, brain=150, bits=1500,

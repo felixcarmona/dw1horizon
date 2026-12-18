@@ -116,7 +116,7 @@ def main():
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--card', default='tools/dev/saves/corpus/20261027-d2796814.mcd')
     ap.add_argument('--port', type=int, default=44367)
-    ap.add_argument('--cases', help='comma-separated cases; defaults to the three Seam foes, or IceLeomon/IceDevimon/Devimon with --neutral')
+    ap.add_argument('--cases', help='comma-separated cases; defaults to the three Seam foes, or Panjyamon/IceDevimon/Devimon with --neutral')
     ap.add_argument('--neutral', action='store_true', help='Leomon with Megaton Punch; same stats, a physical comparison')
     ap.add_argument('--resume', action='store_true', help='reuse this output folder\'s field checkpoint with an identical executable')
     ap.add_argument('--seconds', type=int, default=360)

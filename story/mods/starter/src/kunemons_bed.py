@@ -1,6 +1,6 @@
-# Kunemon's Bed (screen 1): IceLeomon, on no other map of the island, has lost its medal. It asks, the tamer steps on the
+# Kunemon's Bed (screen 1): Panjyamon, on no other map of the island, has lost its medal. It asks, the tamer steps on the
 # round stone (the trigger that maps/mayo02-stone.py adds), and it joins the city when it has its medal back. Its lines
-# say "the white lion": the name the game shows is Panjyamon on the original disc and IceLeomon on Horizon.
+# say "the white lion": the name the game shows is Panjyamon, as on the original disc.
 #   README.md has the commands: the recipe runs first, because the trigger exists only in the recipe's map.
 from dw import *
 
@@ -14,7 +14,7 @@ bed = screen(Screen.kunemons_bed)
 
 # A new NPC takes the screen's next free slot (`dws slots 1`). range=0 and still=True: it stands there and does not chase
 # or patrol. It is there until it is recruited: `when=` is checked each time the screen loads.
-iceleomon = bed.npc(Species.IceLeomon, at=(-750, -350), range=0, still=True, when=not recruited(Species.IceLeomon))
+iceleomon = bed.npc(Species.Panjyamon, at=(-750, -350), range=0, still=True, when=not recruited(Species.Panjyamon))
 
 @iceleomon.on_talk(when=LostMedal.NONE)
 def asks():
@@ -42,4 +42,4 @@ def joins():
     narrator.say("Received 500 bits.")
     walk(-750, -50)
     advance(LostMedal.DONE)
-    send_to_city(line="The white lion joined the city!", species=Species.IceLeomon)
+    send_to_city(line="The white lion joined the city!", species=Species.Panjyamon)
