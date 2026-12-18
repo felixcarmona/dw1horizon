@@ -608,7 +608,7 @@ KEY_ORDER = ['id', 'name', '_source', 'level', 'vanilla', 'vanilla_as', 'off', '
              'partner_voice', 'item_distance', 'training', 'condition_bubble', 'effect_origins', 'effect_origin_fallback', 'effect_origin_fallback_always', 'wild', 'sizing', 'size', 'needs_ram_mb',
              'off_chart', 'partner', 'care', 'evolution']
 REQUIRED = ['id', 'name', 'level', 'attribute', 'specialties', 'techniques', 'model', 'voice', 'battle_music']
-MODEL_KEYS = ['name', 'bones', 'file', 'partner_file', 'from', 'radius', 'height', 'skeleton', 'slot_aliases']
+MODEL_KEYS = ['name', 'bones', 'file', 'partner_file', 'from', 'radius', 'height', 'skeleton', 'slot_aliases', 'buster_dive']
 
 
 def ordered_file(s):
@@ -1282,7 +1282,15 @@ def species_model(s):
     if not path or not os.path.exists(path): raise SystemExit(f'{s["_path"]}: no model file ({dict(m)})')
     data = open(path, 'rb').read()
     if m.get('slot_aliases'): data = apply_slot_aliases(data, s)
+    if m.get('buster_dive'): data = buster_dive_dash(data, s)
     return data, path
+
+
+def buster_dive_dash(data, s):
+    """The model with a Buster Dive that covers ground, for a record original whose slot plays a shared punch: the
+    species' own clip when it already reaches, else the native Patamon dash (tools/models/buster_dive.py)."""
+    from tools.models import buster_dive
+    return buster_dive.apply(data, s)[0]
 
 
 def apply_slot_aliases(data, s):
