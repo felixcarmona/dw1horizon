@@ -119,6 +119,8 @@ typedef void(APIENTRY *p_ClearColor)(GLfloat, GLfloat, GLfloat, GLfloat);
 typedef void(APIENTRY *p_Clear)(GLbitfield);
 typedef void(APIENTRY *p_ReadPixels)(GLint, GLint, GLsizei, GLsizei, GLenum, GLenum, void *);
 typedef void(APIENTRY *p_Disable)(GLenum);
+typedef p_Disable p_Enable;
+typedef void(APIENTRY *p_Scissor)(GLint, GLint, GLsizei, GLsizei);
 typedef void(APIENTRY *p_ColorMask)(GLboolean, GLboolean, GLboolean, GLboolean);
 typedef GLenum(APIENTRY *p_GetError)(void);
 
@@ -130,7 +132,7 @@ static struct {
   p_BlitFramebuffer BlitFramebuffer; p_GenTextures GenTextures; p_DeleteTextures DeleteTextures;
   p_BindTexture BindTexture; p_TexImage2D TexImage2D; p_TexSubImage2D TexSubImage2D; p_TexParameteri TexParameteri;
   p_PixelStorei PixelStorei; p_Viewport Viewport; p_ClearColor ClearColor; p_Clear Clear; p_ReadPixels ReadPixels;
-  p_Disable Disable; p_ColorMask ColorMask; p_GetError GetError;
+  p_Disable Disable; p_Enable Enable; p_Scissor Scissor; p_ColorMask ColorMask; p_GetError GetError;
 } gl;
 
 static bool load_gl(void) {
@@ -138,7 +140,7 @@ static bool load_gl(void) {
   L(GenFramebuffers) L(DeleteFramebuffers) L(BindFramebuffer) L(FramebufferTexture2D) L(GenRenderbuffers)
   L(DeleteRenderbuffers) L(BindRenderbuffer) L(RenderbufferStorage) L(FramebufferRenderbuffer) L(BlitFramebuffer)
   L(GenTextures) L(DeleteTextures) L(BindTexture) L(TexImage2D) L(TexSubImage2D) L(TexParameteri) L(PixelStorei)
-  L(Viewport) L(ClearColor) L(Clear) L(ReadPixels) L(Disable) L(ColorMask) L(GetError)
+  L(Viewport) L(ClearColor) L(Clear) L(ReadPixels) L(Disable) L(Enable) L(Scissor) L(ColorMask) L(GetError)
 #undef L
   return true;
 }
@@ -645,6 +647,23 @@ static void present(bool last) {
       gl.BlitFramebuffer(sx0, (int)frame_h - sy1, sx1, (int)frame_h - sy0, dx, dy, dx + dw, dy + dh, GL_COLOR_BUFFER_BIT, GL_LINEAR);
     else   /* top-left origin: flip */
       gl.BlitFramebuffer(sx0, sy0, sx1, sy1, dx, dy + dh, dx + dw, dy, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+    if (tap_on && tap_mark_on && tap_state.pic_w) {   /* the walk's goal: two rings on the ground that swell and fade, gone on arrival */
+      float fx = (tap_mark_x + tap_state.pic_w / 2.0f) / tap_state.pic_w, fy = (tap_mark_y + 120.0f) / 240.0f;
+      if (tap_zoom_cur > 1.001f) { fx = (fx - tap_z0x) * tap_zoom_cur; fy = (fy - tap_z0y) * tap_zoom_cur; }
+      float mx = dx + fx * dw, my = dy + dh - fy * dh, u = dh / 240.0f;
+      Uint32 t = SDL_GetTicks();
+      gl.Enable(GL_SCISSOR_TEST);
+      for (int k = 0; k < 2; k++) {
+        float ph = ((t + k * 450) % 900) / 900.0f, r = (6 + 18 * ph) * u, a = 1.0f - ph;
+        gl.ClearColor(1.0f * a + 0.2f * (1 - a), 0.9f * a + 0.2f * (1 - a), 0.3f * a, 1);
+        for (int i = 0; i < 90; i++) {
+          float th = i * 6.2831853f / 90;
+          gl.Scissor((int)(mx + r * cosf(th)) - 2, (int)(my + r * 0.5f * sinf(th)) - 2, 4, 4);
+          gl.Clear(GL_COLOR_BUFFER_BIT);
+        }
+      }
+      gl.Disable(GL_SCISSOR_TEST);
+    }
     gl.BindFramebuffer(GL_READ_FRAMEBUFFER, screen_fbo);
     static int checked;
     if (!checked++) { GLenum e = gl.GetError(); if (e) SDL_Log("first frame: GL error 0x%x", e); }
