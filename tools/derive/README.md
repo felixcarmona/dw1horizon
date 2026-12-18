@@ -81,9 +81,29 @@ Steps also write files they do not list in `outputs()` that a later step reads
 folders), so DIR alone cannot bring a step back: `--reuse` keeps a step only
 when its last run in this same `OUT` made the table's files
 (`derived/kept/STEP.json`, removed when the step starts and written when it has
-kept its files). Those other files are then that run's, where it left them. A
-step whose listed files carry the build's own absolute path (species, balance,
-storycopies, plan) never matches a release table and always runs.
+kept its files). Those other files are then that run's, where it left them.
+
+### Units kept between runs
+
+A step whose module says `KEEP_UNITS = True` (imports, overlays, cards) is also
+kept unit by unit (`stepstore.Units`, called by `runner.run_units`). With
+`--hashes` or `--keep`, each unit's outputs are hashed in the step's process as
+the unit ends, and copied into DIR with `--keep`. The manifest gets them as
+`steps.NAME.units`, `{unit name: {file: SHA-1}}`, when every unit was hashed.
+`--reuse-units TABLE` (the release's `{step: {unit: {file: SHA-1}}}`) puts
+back, before the step's other units run, each unit whose entry names exactly its
+outputs, with every file in DIR and given back whole. The rest run as usual. A
+missing or damaged object runs the unit; it never stops the build. With
+`--reuse` and no unit table (an older package), units are hashed but not kept.
+
+The flag promises that a unit writes nothing besides its outputs that the step
+or a later step reads, which is why no `derived/kept` record is needed per unit.
+imports' scratch folder `import-work/<id>` is only the provider's own cache.
+Units in an `order_group`, or with a name used twice, are never kept. Steps
+whose units leave undeclared files stay whole steps. localize's units each
+write `derived/localize-parts/<lang>.json`, which the step reads, and one of
+them names the step's whole `lang-tex/` folder. The story, maps and species
+share files between units or passes.
 
 ## Facts, recipes and manifests
 

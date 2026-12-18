@@ -158,8 +158,16 @@ a stopped or failed one makes only the steps that had not finished; an update ma
   a step writes files it does not name that a later step reads, so derive keeps a step only when its last run in this
   tree made the release's files (`derived/kept/STEP.json`). The bundle and the disc's files are written again each
   run and removed after a good one; a disc with another pin starts the tree empty.
-- Every hole is still checked. When one comes out different, or derive stops, with kept steps, apply builds every
-  step again without them before it reports an error.
+- Units: the steps made of many independent pieces that write only the files they name (imports, overlays, cards:
+  `KEEP_UNITS` in `tools/derive/steps`) are kept piece by piece too. make-release's runs put each unit's files and
+  SHA-1 in the manifest (`steps.NAME.units`), and `derive-steps.json` gets `"units"` and `"unit_pins"` beside
+  `"tables"` and `"pins"` (same format number, so an older patcher reads it as before). apply passes them as
+  `--reuse-units` (only when the package has them). Each unit's files go into the store as the unit ends, when they
+  are the release's. A step that is not kept whole puts its kept units in place and makes only the others: after a
+  stopped run, the units it had finished; after an update, the units whose files changed. A unit whose files are
+  missing or damaged in the store is simply made. A package without unit tables keeps whole steps only.
+- Every hole is still checked. When one comes out different, or derive stops, with kept steps or units, apply builds
+  every step again without them before it reports an error.
 - The folder: `%LOCALAPPDATA%\Horizon Patcher\derive-steps` on Windows, `~/Library/Caches/Horizon Patcher/derive-steps`
   on macOS, `$XDG_CACHE_HOME/horizon-patcher/derive-steps` (`~/.cache`) on Linux, `$HORIZON_PATCHER_HOME/cache/
   derive-steps` when that is set. It holds one release's build (about 0.6 GB of step files and a 2.3 GB tree):

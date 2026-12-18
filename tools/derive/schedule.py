@@ -41,6 +41,7 @@ def step(a, ctx, mod, usa=(), record_cached=False):
     if getattr(a, 'keep', None):
         from . import stepstore
         stepstore.forget_run(ctx.out, mod.NAME)      # (a step stopped half way: none of what it left is used)
+    ctx.unit_keep = unit_keeper(a, ctx, mod, record_cached)
     t0 = time.perf_counter()
     try:
         with ctx.calling(), progress.section(mod.NAME):   # (with --record: what the step's own code opens, besides its scripts and units)
@@ -58,6 +59,7 @@ def step(a, ctx, mod, usa=(), record_cached=False):
     except runner.StepError as e:
         raise SystemExit(f'derive: step {mod.NAME} failed: {e}')
     finally:
+        keeper, ctx.unit_keep = ctx.unit_keep, None
         with open(ctx.path('derived', 'logs', f'{mod.NAME}.log'), 'w') as f:
             f.write('\n'.join(ctx.lines) + '\n')
     secs = time.perf_counter() - t0
@@ -86,7 +88,30 @@ def step(a, ctx, mod, usa=(), record_cached=False):
             except OSError as err:
                 print(f'note: step {mod.NAME}: its files were not kept for a later run ({err})', flush=True)
     e = manifest.entry(ctx.out, mod, outputs, secs, inputs, hashed)
+    if keeper is not None and keeper.units() is not None:
+        e[2]['units'] = keeper.units()
+        if keeper.kept:
+            e[2]['units_kept'] = len(keeper.kept)
     return e, ((mod.manifest_plan(ctx),) if hasattr(mod, 'manifest_plan') else ())
+
+
+def unit_keeper(a, ctx, mod, record_cached=False):
+    """The stepstore.Units of a step that keeps its units (KEEP_UNITS), with --hashes or --keep; None otherwise, and
+    with what keeps whole steps instead (--record, the developer's build caches). With --reuse (the patcher's), units
+    are kept only when the release has their table (--reuse-units): a store without one would hold files nothing
+    reuses."""
+    if not getattr(mod, 'KEEP_UNITS', False) or not (getattr(a, 'hashes', False) or getattr(a, 'keep', None)) \
+            or a.record or record_cached or os.environ.get('DW_BUILD_CACHE'):
+        return None
+    from . import stepstore
+    table = None
+    if getattr(a, 'reuse_units', None):
+        import json
+        with open(a.reuse_units) as f:
+            table = json.load(f).get(mod.NAME)
+        table = table if isinstance(table, dict) else {}
+    store = getattr(a, 'keep', None) if (table is not None or not getattr(a, 'reuse', None)) else None
+    return stepstore.Units(ctx, mod.NAME, table, store)
 
 
 def concurrent(a, ctx, mods):

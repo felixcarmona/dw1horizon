@@ -496,7 +496,10 @@ def run_units(ctx, units):
     rule: the first unit that fails stops the step: the other workers are stopped and the unit's error is raised here
     as it was raised there (a SystemExit with its message, a StepError, any exception with the worker's traceback as its
     cause), as soon as it comes, whatever the units before it in the list are doing; a worker that dies without a word
-    (killed, out of memory, a crash in C) is a StepError naming the unit. No worker outlives the call."""
+    (killed, out of memory, a crash in C) is a StepError naming the unit. No worker outlives the call.
+
+    ctx.unit_keep (schedule.step sets it for a step that says KEEP_UNITS, stepstore.Units): a unit it puts in place
+    from the store is not run (its Done says so); every unit run is hashed, and kept, here as it ends."""
     todo = list(range(len(units)))
     # Test hook: reverse the scheduling priority, never the recorded order or a group's dependencies.
     order = os.environ.get('DERIVE_UNIT_ORDER', '')
@@ -506,6 +509,18 @@ def run_units(ctx, units):
         raise StepError(f'DERIVE_UNIT_ORDER={order}: reverse or unset')
     waits = group_waits(units)
     results = [None] * len(units)
+    # (a step that keeps its units, stepstore.Units: those the store has as the release made them are put in place, not
+    # run; each other unit's files are hashed, and kept, as it ends)
+    keeper = getattr(ctx, 'unit_keep', None)
+    if keeper is not None and not keeper.usable(units):
+        keeper = None
+    if keeper is not None:
+        for i, u in enumerate(units):
+            if keeper.restore(u):
+                results[i] = Done(u, 'kept from an earlier run: every file the SHA-1 the release has', 0)
+                todo.remove(i)
+        if not todo:
+            return results
 
     def ready(pop=True):
         for k, i in enumerate(todo):
@@ -513,7 +528,7 @@ def run_units(ctx, units):
                 return todo.pop(k) if pop else i
         return None
 
-    if ctx.jobs <= 1 or strict() or ctx.record or len(units) <= 1:
+    if ctx.jobs <= 1 or strict() or ctx.record or len(todo) <= 1:
         global _recording
         while todo:
             i = ready()
@@ -530,6 +545,8 @@ def run_units(ctx, units):
                     ctx.note_inputs(*_recording)
                     _recording = outer
             results[i] = Done(u, out, time.perf_counter() - t0)
+            if keeper is not None:
+                keeper.done(u)
         return results
     import multiprocessing
     from multiprocessing.connection import wait
@@ -600,6 +617,8 @@ def run_units(ctx, units):
                         raise e
                     raise e from WorkerTraceback(f'unit {units[i].name}, in its worker:\n{tb}')
                 results[i] = Done(units[i], *res[1:])
+                if keeper is not None:
+                    keeper.done(units[i])
                 if once:
                     c.close(); p.join()
                 else:

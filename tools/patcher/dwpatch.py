@@ -1393,6 +1393,10 @@ def check_holes(v, base, files):
 # The build itself runs in the store's tree/ (not apply's temporary folder) and keeps its build/ between runs: a kept
 # step's other files, the ones it writes for a later step without naming them, are there as its last run left them
 # (derive keeps a step only when that run made the release's files: derived/kept/STEP.json).
+# A step that keeps its units (imports, overlays, cards: tools/derive/stepstore.py Units) is kept piece by piece too:
+# derive-steps.json's "units" has each such unit's files and SHA-1, and a unit whose files the store has with them is
+# put in place while the step makes its other units (a stopped run's finished units, an update's unchanged ones). A
+# package without "units" (an older one), or a patcher that does not read them, keeps whole steps only.
 STEP_TABLES = 'derive-steps.json'
 STORE_FREE = 4 * 1024 ** 3        # free space the store's disk must keep (the tree about 2.3 GB, the files 0.6 GB)
 
@@ -1421,9 +1425,15 @@ def step_table(manifest):
     return {name: dict(st['sha1']) for name, st in steps.items()}
 
 
-def write_step_tables(out, tables):
-    """derive-steps.json in the package: {"format": 1, "tables": [table...], "pins": {pin key: index}}, each distinct
-    table once (the bases whose build reads the USA bytes share the USA one)."""
+def unit_table(manifest):
+    """{step: {unit: {output: SHA-1}}} of a derive build with --hashes (the steps that keep their units: their
+    manifest entry's "units"), or None when no step has one."""
+    steps = manifest.get('steps') or {}
+    units = {name: st['units'] for name, st in steps.items() if isinstance(st.get('units'), dict) and st['units']}
+    return units or None
+
+
+def _distinct(tables):
     distinct, pins = [], {}
     for pin, table in sorted(tables.items()):
         if table is None:
@@ -1431,19 +1441,34 @@ def write_step_tables(out, tables):
         if table not in distinct:
             distinct.append(table)
         pins[pin] = distinct.index(table)
+    return distinct, pins
+
+
+def write_step_tables(out, tables, units=None):
+    """derive-steps.json in the package: {"format": 1, "tables": [table...], "pins": {pin key: index}}, each distinct
+    table once (the bases whose build reads the USA bytes share the USA one); with units ({pin key: unit_table or
+    None}), "units": [unit table...] and "unit_pins": {pin key: index} beside them (a patcher that knows only the steps
+    reads the same "tables" and "pins")."""
+    distinct, pins = _distinct(tables)
+    data = dict(format=1, tables=distinct, pins=pins)
+    if units:
+        unit_tables, unit_pins = _distinct({k: u for k, u in units.items() if k in pins})
+        if unit_pins:
+            data.update(units=unit_tables, unit_pins=unit_pins)
     with open(os.path.join(out, STEP_TABLES), 'w') as f:
-        json.dump(dict(format=1, tables=distinct, pins=pins), f, separators=(',', ':'), sort_keys=True)
+        json.dump(data, f, separators=(',', ':'), sort_keys=True)
     return pins
 
 
-def collect_step_tables(work, recipe, keys, regional, vids):
+def collect_step_tables(work, recipe, keys, regional, vids, read=step_table):
     """{pin key: step table or None} of make-release's derive runs (derive build --hashes): the isolated verification
     for the bases that read the USA bytes, each regional base's own run, and the same per source variant (a regional
-    base whose variant files variantreuse made without a run of its own gets none)."""
+    base whose variant files variantreuse made without a run of its own gets none). read=unit_table: the unit
+    tables."""
     def table(root):
         try:
             with open(derived_manifest(root, recipe)) as f:
-                return step_table(json.load(f))
+                return read(json.load(f))
         except (OSError, ValueError):
             return None
     us = table(os.path.join(work, 'verify'))
@@ -1455,15 +1480,18 @@ def collect_step_tables(work, recipe, keys, regional, vids):
     return tables
 
 
-def load_step_table(rel, pin):
-    """The package's {step: {output: SHA-1}} for the pin key, or None (a package without them, a pin without one)."""
+def load_step_table(rel, pin, units=False):
+    """The package's {step: {output: SHA-1}} for the pin key, or None (a package without them, a pin without one).
+    units: its {step: {unit: {output: SHA-1}}} instead (None in a package made before units were kept)."""
     try:
         with open(os.path.join(rel, STEP_TABLES)) as f:
             data = json.load(f)
         if data.get('format') != 1:
             return None
-        index = data['pins'].get(pin)
-        return data['tables'][index] if index is not None else None
+        tables, pins = (data['units'], data['unit_pins']) if units else (data['tables'], data['pins'])
+        index = pins.get(pin)
+        table = tables[index] if index is not None else None
+        return table if isinstance(table, dict) else None
     except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError):
         return None
 
@@ -1472,9 +1500,11 @@ class StepStore:
     """The player's kept steps for one apply: the folder (objects/<2>/<SHA-1>, tools/derive/stepstore.py) and the
     release's table for the disc's pin. arguments(): derive build's --keep and --reuse; kept: the steps derive put in
     place (None before the run); forget(): the next run makes every step; tidy(): after a good run, every file the
-    release does not name goes (the store holds one release's build)."""
-    def __init__(self, folder, table, pin=''):
+    release does not name goes (the store holds one release's build). units: the release's unit table for the pin
+    (load_step_table units=True), or None; units_kept: {step: how many of its units derive put in place}."""
+    def __init__(self, folder, table, pin='', units=None):
         self.folder, self.table, self.pin, self.kept, self.use = folder, table, pin, None, True
+        self.units, self.units_kept = units, {}
         self.tree, self.lock = os.path.join(folder, 'tree'), None
         objects = os.path.join(folder, 'objects')
         self.had_files = any(fs for _, _, fs in os.walk(objects))     # (an empty store: nothing to blame on it)
@@ -1505,7 +1535,7 @@ class StepStore:
             clear_step_store(folder)
             lock.close()
             return None
-        store = cls(folder, table, pin)
+        store = cls(folder, table, pin, load_step_table(rel, pin, units=True))
         store.lock = lock
         return store
 
@@ -1543,20 +1573,27 @@ class StepStore:
             with open(path, 'w') as f:
                 json.dump(self.table, f)
             args += ['--reuse', path]
+            if self.units:                    # (only then: a bundle older than units does not know the option)
+                path = os.path.join(work, 'derive-reuse-units.json')
+                with open(path, 'w') as f:
+                    json.dump(self.units, f)
+                args += ['--reuse-units', path]
         return args
 
     def reused(self):
-        return bool(self.use and self.kept)
+        return bool(self.use and (self.kept or self.units_kept))
 
     def forget(self):
         """The next run makes every step, in an empty tree."""
-        self.use, self.kept = False, None
+        self.use, self.kept, self.units_kept = False, None, {}
         shutil.rmtree(self.tree, ignore_errors=True)
 
     def tidy(self):
         """Removes every file of the store the table does not name (an earlier release's, a stopped copy's) and the
         tree's files but build/."""
         want = {sha for files in self.table.values() for sha in files.values()}
+        want |= {sha for units in (self.units or {}).values() if isinstance(units, dict)
+                 for files in units.values() if isinstance(files, dict) for sha in files.values()}
         objects = os.path.join(self.folder, 'objects')
         removed = 0
         for dp, _, fs in os.walk(objects):
@@ -1570,6 +1607,8 @@ class StepStore:
             self.root()                                      # (the bundle and the disc's files: written again next run)
         if self.kept:
             say(f'   steps kept from an earlier run: {", ".join(self.kept)}')
+        if self.units_kept:
+            say('   units kept from an earlier run: ' + ', '.join(f'{n} {k}' for n, k in self.units_kept.items()))
         say(f'   the steps\' files are kept for the next run in {self.folder}' + (f' ({removed} old files removed)' if removed else ''))
 
 
@@ -2138,6 +2177,7 @@ def derive_holes(rel, m, v, base, work, jobs=None, source_discs=None, cache=None
                               extra=list(extra) + (['--release-verified'] if RELEASE_VERIFIED else []) + (store.arguments(work) if store else []))
         if store is not None:
             store.kept = [n for n, st in man['steps'].items() if st.get('kept')]
+            store.units_kept = {n: st['units_kept'] for n, st in man['steps'].items() if st.get('units_kept')}
     return derive_files(man, out)
 
 
@@ -3162,8 +3202,9 @@ def cmd_make_release3(a):
         if errors:
             raise SystemExit('make-release refused (see audit.txt):\n  ' + '\n  '.join(errors))
         regional = {k for k in base_paths if k != 'us' and regional_derive(mappings.get(k), m['extract'])}
-        pins = write_step_tables(out, collect_step_tables(work, a.recipe, list(base_paths), regional,
-                                                          list(m.get('source_variants') or {})))
+        vids = list(m.get('source_variants') or {})
+        pins = write_step_tables(out, collect_step_tables(work, a.recipe, list(base_paths), regional, vids),
+                                 collect_step_tables(work, a.recipe, list(base_paths), regional, vids, read=unit_table))
         say(f'  {STEP_TABLES}: the steps\' checksums for {len(pins)} pins (steps kept between the player\'s runs)')
         json.dump(m, open(os.path.join(out, 'manifest.json'), 'w', encoding='utf-8'), indent=2)
     finally:

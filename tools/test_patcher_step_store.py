@@ -2,6 +2,8 @@
 """Tests of the patcher's steps kept between runs (tools/patcher/dwpatch.py StepStore): the folder per system, the
 package's step checksums per pin, the store left out without a table, with --no-cache or on a full disk, the old files
 removed after a good run, clear-cache, and a hole that comes out different with kept steps building everything again.
+Units: the unit tables beside the step tables (an older package has none and keeps whole steps), passed to derive only
+when the package has them, their files kept by tidy, a bad hole with kept units building everything again.
 """
 import argparse
 import hashlib
@@ -90,6 +92,34 @@ class Tables(unittest.TestCase):
         self.assertEqual(t['eu+dw3'], {'a': {'x': 'us3'}})
         self.assertIsNone(t['jp1+dw3'])                 # no run of its own (variantreuse): no table
 
+    def test_unit_table_from_the_manifest(self):
+        m = {'steps': {'a': {'sha1': {'x': '1'}, 'units': {'u': {'x': '1'}}}, 'b': {'sha1': {}}}}
+        self.assertEqual(dw.unit_table(m), {'a': {'u': {'x': '1'}}})
+        self.assertIsNone(dw.unit_table({'steps': {'a': {'sha1': {'x': '1'}}}}))
+
+    def test_unit_tables_beside_the_step_tables(self):
+        us, jp = {'a': {'x': '1'}}, {'a': {'x': '2'}}
+        units = {'a': {'u': {'x': '1'}}}
+        dw.write_step_tables(self.tmp.name, {'us': us, 'eu': us, 'jp1': jp, 'kr': None},
+                             {'us': units, 'eu': units, 'jp1': None, 'kr': units})
+        with open(os.path.join(self.tmp.name, dw.STEP_TABLES)) as f:
+            data = json.load(f)
+        self.assertEqual((data['format'], len(data['units']), set(data['unit_pins'])), (1, 1, {'us', 'eu'}))
+        self.assertEqual(dw.load_step_table(self.tmp.name, 'eu'), us)
+        self.assertEqual(dw.load_step_table(self.tmp.name, 'eu', units=True), units)
+        self.assertIsNone(dw.load_step_table(self.tmp.name, 'jp1', units=True))
+
+    def test_a_table_without_units_loads_as_before(self):
+        us = {'a': {'x': '1'}}
+        dw.write_step_tables(self.tmp.name, {'us': us})
+        with open(os.path.join(self.tmp.name, dw.STEP_TABLES)) as f:
+            self.assertEqual(set(json.load(f)), {'format', 'tables', 'pins'})
+        dw.write_step_tables(self.tmp.name, {'us': us}, {'us': None})
+        with open(os.path.join(self.tmp.name, dw.STEP_TABLES)) as f:
+            self.assertEqual(set(json.load(f)), {'format', 'tables', 'pins'})
+        self.assertEqual(dw.load_step_table(self.tmp.name, 'us'), us)
+        self.assertIsNone(dw.load_step_table(self.tmp.name, 'us', units=True))
+
 
 class Store(unittest.TestCase):
     def setUp(self):
@@ -131,6 +161,29 @@ class Store(unittest.TestCase):
             self.assertEqual(json.load(f), {'a': {'x': 'aa11'}})
         s.forget()
         self.assertEqual(s.arguments(work), ['--keep', s.folder])
+
+    def test_arguments_without_units_have_no_unit_option(self):
+        s = dw.StepStore.for_apply(self.args(), self.rel, 'us')
+        self.assertIsNone(s.units)
+        self.assertNotIn('--reuse-units', s.arguments(self.tmp.name))
+
+    def test_arguments_with_units(self):
+        units = {'a': {'u': {'y': 'cc33'}}}
+        dw.write_step_tables(self.rel, {'us': {'a': {'x': 'aa11'}}}, {'us': units})
+        s = dw.StepStore.for_apply(self.args(), self.rel, 'us')
+        args = s.arguments(self.tmp.name)
+        with open(args[args.index('--reuse-units') + 1]) as f:
+            self.assertEqual(json.load(f), units)
+        s.forget()
+        self.assertEqual(s.arguments(self.tmp.name), ['--keep', s.folder])
+
+    def test_tidy_keeps_the_units_files(self):
+        dw.write_step_tables(self.rel, {'us': {'a': {'x': 'aa11'}}}, {'us': {'a': {'u': {'y': 'cc33'}}}})
+        for sha in ('aa11', 'bb22', 'cc33'):
+            write(os.path.join(self.folder, 'objects', sha[:2], sha), b'x')
+        dw.StepStore.for_apply(self.args(), self.rel, 'us').tidy()
+        left = sorted(f for _, _, fs in os.walk(os.path.join(self.folder, 'objects')) for f in fs)
+        self.assertEqual(left, ['aa11', 'cc33'])
 
     def test_tidy_keeps_only_the_release_files(self):
         write(os.path.join(self.folder, 'objects', 'aa', 'aa11'), b'x')
@@ -211,6 +264,8 @@ class Fallback(unittest.TestCase):
         self.say.stop()
         self.tmp.cleanup()
 
+    units_only = False
+
     def run_with(self, results):
         calls = []
         self.verified = []
@@ -222,7 +277,8 @@ class Fallback(unittest.TestCase):
             if isinstance(r, Exception):
                 raise r
             if store:
-                store.kept = ['a'] if store.use else []
+                store.kept = ['a'] if store.use and not self.units_only else []
+                store.units_kept = {'a': 2} if store.use and self.units_only else {}
             return self.files[r]
         with mock.patch.object(dw, 'derive_holes', derive_holes):
             holes = dw.local_holes3({}, self.v, self.base, self.rel, self.work, self.a)
@@ -240,6 +296,13 @@ class Fallback(unittest.TestCase):
         self.assertIn('--reuse', calls[0])
         self.assertNotIn('--reuse', calls[1])
         self.assertIn('--keep', calls[1])
+
+    def test_bad_hole_with_kept_units_builds_again_without_them(self):
+        self.units_only = True
+        holes, calls = self.run_with(['bad', 'good'])
+        self.assertEqual(holes, {0: b'good'})
+        self.assertIn('--reuse', calls[0])
+        self.assertNotIn('--reuse', calls[1])
 
     def test_derive_failing_with_kept_steps_builds_again(self):
         holes, calls = self.run_with([dw.PatchError('boom'), 'good'])

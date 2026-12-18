@@ -85,6 +85,7 @@ class Ctx:
         self.inputs, self.lines = set(), []
         self.steps = None     # the names of the steps this build makes (build()); None: every owned step
         self.verified = False  # --release-verified: the checks that make no byte are skipped (VERIFIED_SKIPS)
+        self.unit_keep = None  # the running step's stepstore.Units (schedule.step), when it keeps its units
 
     def path(self, *p):
         return os.path.join(self.out, *p)
@@ -212,6 +213,8 @@ def build(a, out=None, quiet=False):
             table = json.load(f)
         mods = _mods(a, ctx)
         kept = stepstore.choose(mods, table, a.keep, out)
+    if getattr(a, 'reuse_units', None) and not getattr(a, 'keep', None):
+        raise SystemExit('derive: --reuse-units takes the files from the --keep folder: give both')
     if getattr(a, 'source_disc', None) and not (kept and set(stepstore.SOURCE_READERS) <= set(kept)):
         from .importers.discs import extract_to
         with S.load('species').species_tools():
@@ -429,6 +432,8 @@ def main():
     b.add_argument('--keep', metavar='DIR', help='--hashes, and each step\'s files copied into DIR for a later run')
     b.add_argument('--reuse', metavar='FILE', help='{step: {output: SHA-1}} (the release\'s): a step whose files --keep '
                    'has with those SHA-1 is put in place instead of made')
+    b.add_argument('--reuse-units', metavar='FILE', help='{step: {unit: {output: SHA-1}}} (the release\'s): a unit of '
+                   'a step that keeps its units, whose files --keep has with those SHA-1, is put in place instead of made')
     x = sub.add_parser('sources', help='extract and check the source games, without building models')
     x.add_argument('--out', required=True)
     x.add_argument('--source-disc', action='append', required=True, metavar='GAME=IMAGE')
