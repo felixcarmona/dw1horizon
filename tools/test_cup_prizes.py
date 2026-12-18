@@ -160,3 +160,19 @@ class CupPrizes(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+def test_the_purse_line_names_the_item_given():
+    """Every language: the dialogue of a specialty cup's purse names the item its script gives."""
+    import json, pathlib
+    root = pathlib.Path(__file__).resolve().parent.parent / 'text'
+    given = {'s214.sec51.u34': 132, 's214.sec51.u36': 133, 's214.sec51.u38': 134, 's220.sec51.u23': 135,
+             's220.sec51.u24': 136, 's220.sec51.u26': 138, 's220.sec51.u27': 137, 's220.sec51.u37': 138}
+    files = sorted(root.glob('*/dialogue/libraries.json'))
+    assert files
+    for f in files:
+        lines = json.loads(f.read_text(encoding='utf-8'))
+        names = json.loads((f.parent.parent / 'names.json').read_text(encoding='utf-8'))
+        for key, item in given.items():
+            said = ''.join(str(x) for x in lines[key])
+            assert names[f'main.ITEM_NAMES.{item}'] in said, (f.parent.parent.name, key)
