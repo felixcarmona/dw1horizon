@@ -179,7 +179,7 @@ def step0():    # section 51
                 take_picked(all=True)
                 give(Item.NobleMane)
             jump_to_script(204, 51)
-        # Meat stands in until the item exists: it should be V-Wing (docs/reference/combat.md, "Cup prizes that wait for an item").
+        # Meat stands in until the item exists: it should be V-Wings (docs/reference/combat.md, "Cup prizes that wait for an item").
         elif tournament.cup == 13:
             give(bits=8000)
             narrator.say(t51.u34)

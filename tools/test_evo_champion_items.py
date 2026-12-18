@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LANGS = ('ours', 'ca', 'de', 'es', 'fr', 'id', 'it', 'ja', 'pt-br', 'zh-hans', 'zh-hant')
 # item id, item name, species id, species name
 ITEMS = [
-    (132, 'V-Wing', 213, 'AeroVeedramon'), (133, 'Norse Hammer', 219, 'Zudomon'),
+    (132, 'V-Wings', 213, 'AeroVeedramon'), (133, 'Norse Hammer', 219, 'Zudomon'),
     (134, 'Spring Flower', 274, 'Blossomon'), (135, 'Marble Bow', 190, 'Angewomon'),
     (136, 'Ebony Chain', 223, 'LadyDevimon'), (137, 'Ancient Horn', 257, 'Triceramon'),
     (138, 'Longsword', 321, 'Knightmon'), (139, 'Mega Horn', 205, 'MegaKabuterimon'),

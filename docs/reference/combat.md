@@ -976,7 +976,7 @@ stand-in rows of `tools/test_cup_prizes.py`.
 
 | Cup | Meat today | Item it should pay | Evolution it serves |
 |---|---|---|---|
-| 13 Thunder | 8000 Bits | V-Wing | AeroVeedramon |
+| 13 Thunder | 8000 Bits | V-Wings | AeroVeedramon |
 | 14 Cool | 8000 Bits | Norse Hammer | Zudomon |
 | 15 Gaia (Nature specialty) | 8000 Bits | Spring Flower | Blossomon |
 | 38 Unholy (Dark specialty) | 8000 Bits | Ebony Chain | LadyDevimon |

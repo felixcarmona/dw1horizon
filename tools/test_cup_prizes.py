@@ -101,7 +101,7 @@ class CupPrizes(unittest.TestCase):
 
     def test_specialty_cups_pay_8000_bits_and_the_councils_items(self):
         # 2026-12-17 (Panon): every specialty cup 8000 Bits and an item (the Filth Cup 5000 and Sunglasses). The council's
-        # V-Wing, Norse Hammer, Spring Flower, Marble Bow, Ebony Chain, Longsword and Ancient Horn are not in the item table
+        # V-Wings, Norse Hammer, Spring Flower, Marble Bow, Ebony Chain, Longsword and Ancient Horn are not in the item table
         # yet: Meat (38) stands in (docs/decisions.md lists what each should become); the Coral Charm (113) and the Metal
         # Part, Noble Mane and Giga Hand exist
         ids = dict((n, int(v)) for n, v in re.findall(r'^    (\w+) = (\d+)$', (ROOT / 'typings/dw/__init__.pyi').read_text()
