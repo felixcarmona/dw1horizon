@@ -330,6 +330,11 @@ def _read_species():
     try:
         import species
         species.load_content(species.CONTENT_DEFAULT, shared=True)
+        import mmd
+        try:
+            mmd.Exe(), mmd.Exe(include_imports=False)       # (the executable tables the models' units start from: derive.shared)
+        except Exception:
+            pass                                         # (no executable yet: the units say so themselves)
     finally:
         sys.path[:] = saved_path
         for n in [n for n in sys.modules if n not in saved]:
