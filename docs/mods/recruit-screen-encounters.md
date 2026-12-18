@@ -19,6 +19,10 @@ its unrecruited flag. Existing wild time, random and story conditions remain in
 force. With multiple waiting recruits, all must be absent before ordinary wilds
 return. Original-story builds are unchanged.
 
+The rule (no other Digimon, wild or NPC, on a screen while a recruit waits there) is for the recruits added in Horizon only.
+A recruit of the original game (Shellmon, Numemon and every species below ID 59) keeps the screen's other Digimon as the
+original places them; Shellmon's Goblimon on Great Canyon 127 stay (Council decision, Panon, 2026-12-18).
+
 On screen 56, the original USA game always places the three Soulmon; its MAPHEAD
 has no time or flag test for them. In the extended story, Phantomon takes their
 place only from 20:00 through 23:59 while unrecruited. The Soulmon appear on entry
