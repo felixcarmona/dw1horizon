@@ -929,7 +929,7 @@ the start (`INITIAL_COMBAT_STATS`) and restores it at the end.
   lists too (a Version cup opens only with every recruitable Digimon of its list recruited: 12 for Version 1 to 4, 3 for Version 0, which are Penguinmon, Ninjamon and Myotismon). It draws its rivals from the twelve: the recruited ones, or the whole list when fewer than eight are recruited, as in Version 0 (`STD_pickOpponents`).
 - Winning the Beetle Cup (22) sets trigger 15 + 22 = 37, which is also `TRIGGER_TOURNAMENT_REGISTERED`
   (`utils2.c:653-663` clears it just before).
-- Only first place of the Beetle Cup pays (5000 Bits and Horn Helmet, which also sets `insect_contest_horn_helmet_won`); second place hears the
+- Only first place of the Beetle Cup pays (8000 Bits and a Giant Meat as placeholder, which also sets `insect_contest_horn_helmet_won`; see the placeholder table below); second place hears the
   "too bad" line and gets nothing; the rest keep the Giant Meat (script 102 section 82; Council, 2026-12-18).
 - The per-cup lists (text, requirements, eligible, overlevel, rivals) live in section 10 of the arena script in
   `DG.SCN`, not in the executable; so does the meaning of each `TOURNAMENT_SCHEDULE` day.
@@ -966,7 +966,7 @@ reserved bytes and header bits are described in
 
 ## Cup prizes that wait for an item
 
-Prizes are in the library scripts 214 (cups 0 to 22) and 220 (cups 23 to 44); the cup card shows the same item in
+Prizes are in the library scripts 214 (cups 0 to 21; cup 22 pays in Beetle Land, script 102 section 82) and 220 (cups 23 to 44); the cup card shows the same item in
 `CUP_PRIZE`. Eight cups pay a Meat (item 38) as a stand-in because the evolution item the council gave them does not
 exist yet (derived from the council's Arena proposal, `Arena.docx`). Amounts stay as they are (8000 Bits for the
 specialty cups, 5000 for V-H). When an item is created, change the item in the script and in `CUP_PRIZE`, and the
@@ -982,6 +982,7 @@ stand-in rows of `tools/test_cup_prizes.py`.
 | 41 Blade (Weapon specialty) | 8000 Bits | Longsword | Knightmon |
 | 42 Rock (Earth specialty) | 8000 Bits | Ancient Horn | Triceramon |
 | 44 V-H | 5000 Bits | Longsword | Knightmon |
+| 22 Beetle (script 102 section 82, Beetle Land) | 8000 Bits | Mega Horn (if the 11th rival is HerculesKabuterimon) or Gran Jaw (if GranKuwagamon) | HerculesKabuterimon / GranKuwagamon |
 
 Longsword is the prize of two cups (Blade and V-H). Noble Mane (GrapLeomon) already exists and is the Grapple Cup's prize.
 Electro Ring (item 83), the Aberration Cup's prize, has no evolution target yet: the council wants it to evolve

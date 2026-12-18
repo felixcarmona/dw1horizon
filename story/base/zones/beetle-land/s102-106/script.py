@@ -107,15 +107,17 @@ def use2():    # section 82
     tournament_registered.clear()
     if engine.result == 3:
         if tournament.cup == 22:
-            give(bits=5000)
+            give(bits=8000)
             narrator.say(t82.u3)
-            give(Item.HornHelmet)
+            # Placeholder (Panon, 2026-12-18): the prize is Mega Horn (HerculesKabuterimon) or Gran Jaw (GranKuwagamon), by the
+            # 11th rival; neither item exists yet, so Giant Meat stands in for both (docs/reference/combat.md, placeholder table)
+            give(Item.GiantMeat)
             insect_contest_horn_helmet_won.set()
             if engine.item_did_not_fit:
                 tentomon.say(t82.u4)
                 pick_item()
                 take_picked(all=True)
-                give(Item.HornHelmet)
+                give(Item.GiantMeat)
             jump_to_script(204, 51)
     elif engine.result != 2:
         tentomon.say(t82.u0)
