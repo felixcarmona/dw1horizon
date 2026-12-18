@@ -1,8 +1,9 @@
 """The Motor must wait for Shellmon's plea without closing either quest route; breaking it does not recruit him, it lets him appear on 127."""
 from types import SimpleNamespace
+from unittest.mock import patch
 import unittest
 
-from test_factory import Dummy, handler
+from test_factory import ROOT, Dummy, handler
 from test_story import Counter
 
 
@@ -115,6 +116,40 @@ class Shellmon(unittest.TestCase):
                 choice()
                 self.assertTrue(env['recruited'](35))
                 self.assertEqual(joins, [])
+
+class WaitingShellmonHasNoGoblimon(unittest.TestCase):
+    """Council (Panon, 2026-12-18): no Goblimon on 127 while Shellmon waits (the Motor broken, he is not in the city yet)."""
+
+    # 127's setup as the base MAPHEAD places it: the screen's only wild Goblimon is slot 1 (slot 0 is Shellmon)
+    BASE_127 = ('.section 127 sec127\nsec127:\n    SET_SCRIPT 122, 127\n'
+                '    LOAD_DIGIMON 80\n    LOAD_DIGIMON 155\n    SET_DIGIMON 80, 1, 1\n    END_SECTION\n')
+    ROOT1, SHELLMON = 719, 235          # the story flag root1 and Shellmon's recruited flag in the compiled MAPHEAD
+
+    def test_goblimon_is_the_only_ordinary_wild_of_127(self):
+        from tools.dws.recruit_screens import ordinary_slots
+        ordinary_slots.cache_clear()
+        self.assertEqual(ordinary_slots(127), {1}, 'a Goblimon the guard does not cover would stand beside the waiting Shellmon')
+
+    def test_shellmon_site_keeps_the_wilds_away_exactly_while_he_waits(self):
+        src = (ROOT / WAITS).read_text()
+        self.assertIn('alone=(root1 and not recruited(Species.Shellmon)) or challenger == CH_SHELLMON', src)
+        from tools.dws import presence, recruitment
+        from tools.dws.recruit_screens import guard_wilds
+        waiting = ('and', [('trig', self.ROOT1), ('not', ('trig', self.SHELLMON))])
+        challenge = ('cmp', 'p15', '==', 34)
+        comp = SimpleNamespace(placements=[(127, 2, 35)], city={'presence': {127: {
+            'npcs': [(2, 35, 0, challenge)], 'alone': [(2, ('or', [waiting, challenge]))]}}})
+        for story in (False, True):
+            with recruitment.story(story):
+                text = guard_wilds(comp, self.BASE_127, [])
+            with patch.dict(presence._CACHE, {'prog': presence.Program(text)}):
+                for root1 in (False, True):
+                    for recruited in (False, True):
+                        triggers = ([self.ROOT1] if root1 else []) + ([self.SHELLMON] if recruited else [])
+                        placed = presence.run_original(127, presence.Concrete(triggers=triggers, pstats={15: 0}))[0]
+                        goblimon = [slot for slot, (species, _) in placed.items() if species == 80]
+                        waits = root1 and not recruited
+                        self.assertEqual(goblimon, [] if waits else [1], (story, root1, recruited))
 
 
 if __name__ == '__main__':
