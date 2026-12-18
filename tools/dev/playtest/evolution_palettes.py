@@ -125,7 +125,7 @@ def main():
     p.add_argument('--looks', default='all')
     p.add_argument('--cases', default='item,cancel,zeroed,zeroed-cancel')
     p.add_argument('--case-looks', default=','.join(CASE_LOOKS))
-    p.add_argument('--language', default='en', help='the save\'s language (ETCTIM.BIN has a copy in each): en es pt-br fr de it ja ca')
+    p.add_argument('--language', default='en', help='the save\'s language (ETCTIM.BIN has a copy in each): en es pt-br fr de it ja ca zh-hans id zh-hant')
     p.add_argument('--port', type=int, default=int(os.environ.get('EMU_PORT', 39264)))
     a = p.parse_args(); out = Path(a.out).resolve(); out.mkdir(parents=True, exist_ok=True)
     e = EggEmu(a.disc, a.exe, a.port, str(out / 'emu'))
@@ -137,7 +137,7 @@ def main():
     looks = list(LOOKS) if a.looks == 'all' else a.looks.split(',')
     results, ok = [], True
     try:
-        language = ('en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca').index(a.language)
+        language = ('en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id', 'zh-hant').index(a.language)
         e.start(test_card(out, language=language))
         assert e.continue_game() == 0
         e.wait(5); assert e.in_control()

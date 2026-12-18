@@ -9,18 +9,18 @@ copies back at its end. An emulator that returns zeros on a VRAM readback left t
 own black for good: the tamer's (from his load), the item icons', the poop's and the row at (272, 480) (ETCTIM.BIN,
 loaded after the title), and after a cancel the partner's. At its end the scene now writes those rows from the game's
 own data into its copies before uploading them: the tamer's from a copy his texture upload keeps (uploadModelTexture,
-look colours included, 8 rows), the others from ETCTIM.BIN at the offsets its loader saw them at (loadStackedTIMFile,
-the field's load only; every language's copy has them at the same place), and a cancel reads the partner's from its
+look colours included, 8 rows), the others from ETCTIM.BIN, one sector each at fixed offsets, taken only when the
+palette block header there is the expected one (every language's copy has them at the same place; the full build
+checks it with tools/etctim_rows.py), and a cancel reads the partner's from its
 texture before brightening it back. The fade itself is unchanged. The map's rows and the NPCs' still come from the
 readback: the next screen uploads them again.
 ---
- src/evl/evl.c     | 68 +++++++++++++++++++++++++++++++++++++++++++++--
- src/main/model.c  |  9 +++++++
- src/main/utils2.c | 22 +++++++++++++++
- 3 files changed, 97 insertions(+), 2 deletions(-)
+ src/evl/evl.c    | 67 ++++++++++++++++++++++++++++++++++++++++++++++--
+ src/main/model.c |  8 ++++++
+ 2 files changed, 73 insertions(+), 2 deletions(-)
 
 diff --git a/src/evl/evl.c b/src/evl/evl.c
-index 1daa12e..b622a30 100644
+index 1daa12e5..61b38d42 100644
 --- a/src/evl/evl.c
 +++ b/src/evl/evl.c
 @@ -28,6 +28,8 @@
@@ -66,7 +66,7 @@ index 1daa12e..b622a30 100644
  	PARTNER_WIREFRAME_TOTAL = 0x10;
  	EVL_brightenDigimonClut((int16_t *)EVL_D_80065094, entity, EVL_D_800679E4, 0x70, 0x9a, 0x70);
  	data->state = 3; /* state 3 gives back the camera, the palettes, the map, the music and the map's sounds */
-@@ -430,6 +452,47 @@ static void EVL_cancelRender(void)
+@@ -430,6 +452,46 @@ static void EVL_cancelRender(void)
  	modEvoCancelDraw(EVL_cancelHold, EVL_CANCEL_TICKS, EVL_cancelW, EVL_CANCEL_ROW);
  }
  
@@ -76,36 +76,35 @@ index 1daa12e..b622a30 100644
 + * that nothing uploads again on its own stayed black for good: the tamer's (bank 0, from his load) and the items', the
 + * poop's and (272, 480) (ETCTIM.BIN, from the title). Those are now written into their snapshots from the game's own
 + * data before the snapshots are uploaded: the tamer's rows from the copy his texture upload keeps (MOD_TAMER_CLUT,
-+ * look colours included), the others from ETCTIM.BIN where its loader saw them (MOD_ETC_CLUT_AT). The fade itself
-+ * still runs on the readback. The rest keeps its snapshot: the map's rows (CLUT1) and the NPCs' (bank 1) are uploaded
-+ * again with the next screen, the partner's with its new model. EVL_D_800679E4 (only a brightened partner palette
-+ * by now) is the sector buffer.
++ * look colours included), the others from ETCTIM.BIN, read from the disc. The fade itself still runs on the readback.
++ * The rest keeps its snapshot: the map's rows (CLUT1) and the NPCs' (bank 1) are uploaded again with the next screen,
++ * the partner's with its new model. EVL_D_800679E4 (only a brightened partner palette by now) is the sector buffer.
++ *
++ * Where ETCTIM.BIN has those rows: each with the header of its TIM's palette block in one sector, so one read. A row
++ * is taken only when that header names the palette block expected there (x, y, width, height); otherwise the scene
++ * keeps the readback. tools/etctim_rows.py checks these offsets in every language's copy at build time.
 + */
-+extern uint32_t MOD_ETC_CLUT_AT[3];
 +extern uint16_t MOD_TAMER_CLUT[];
 +extern char MAIN_D_8012CE8C[]; /* "\\ETCDAT\\ETCTIM.BIN" */
 +
 +static void EVL_restorePalettes(void)
 +{
-+	static const uint16_t parts[3][2] = { { 0, 32 }, { 32, 32 }, { 64, 768 } }; /* downloadCLUT2's layout */
-+	uint8_t *sector = (uint8_t *)EVL_D_800679E4;
-+	uint8_t *dst;
-+	int32_t at;
-+	int32_t n;
++	/* the palette block header's offset in the file, its (x, y) and (width, height), the row's offset after it; then
++	 * where in downloadCLUT2's snapshot and how many bytes */
++	static const uint32_t rows[3][6] = {
++		{ 23816, 272 | 480 << 16, 16 | 16 << 16, 12, 0, 32 },		/* (272, 480) */
++		{ 108712, 96 | 488 << 16, 16 | 16 << 16, 12 + 13 * 32, 32, 32 },	/* the poop's (96, 501) */
++		{ 74600, 224 | 488 << 16, 16 | 24 << 16, 12, 64, 768 },		/* the items' (224, 488), 24 rows */
++	};
++	uint32_t *p;
 +	int32_t i;
-+	int32_t s;
 +
 +	DrawSync(0); /* the sector buffer's last upload (the partner's palette after a cancel) */
 +	for (i = 0; i < 3; i++) {
-+		at = MOD_ETC_CLUT_AT[i];
-+		dst = (uint8_t *)EVL_D_80064D50 + parts[i][0];
-+		for (n = at != 0 ? parts[i][1] : 0; n > 0; n -= s, at += s, dst += s) {
-+			s = 0x800 - (at & 0x7FF);
-+			if (s > n) {
-+				s = n;
-+			}
-+			readFileSectors(MAIN_D_8012CE8C, sector, at >> 11, 1);
-+			memcpy(dst, sector + (at & 0x7FF), s);
++		readFileSectors(MAIN_D_8012CE8C, EVL_D_800679E4, rows[i][0] >> 11, 1);
++		p = (uint32_t *)((uint8_t *)EVL_D_800679E4 + (rows[i][0] & 0x7FF));
++		if (p[1] == rows[i][1] && p[2] == rows[i][2]) {
++			memcpy((uint8_t *)EVL_D_80064D50 + rows[i][4], (uint8_t *)p + rows[i][3], rows[i][5]);
 +		}
 +	}
 +	memcpy(EVL_D_80065398, MOD_TAMER_CLUT, MOD_TAMER_CLUT[128] * 32);
@@ -114,7 +113,7 @@ index 1daa12e..b622a30 100644
  void EVL_tickEvoSequence(int32_t instanceId)
  {
  	int32_t i;
-@@ -656,13 +719,14 @@ shards:
+@@ -656,13 +718,14 @@ shards:
  		DRAWING_OFFSET_Y = MAIN_D_801351E8;
  		VIEWPORT_DISTANCE = MAIN_D_801351EC;
  		fadeoutCLUT1(0, EVL_D_80063F3C, 0);
@@ -132,72 +131,31 @@ index 1daa12e..b622a30 100644
  		setMapLayerEnabled(1);
  		forceUpdateBGM();
 diff --git a/src/main/model.c b/src/main/model.c
-index db0ce33..1e188a4 100644
+index db0ce33c..18bf0dc4 100644
 --- a/src/main/model.c
 +++ b/src/main/model.c
-@@ -4843,6 +4843,11 @@ int32_t getEntityType(Entity *entity)
+@@ -4843,6 +4843,10 @@ int32_t getEntityType(Entity *entity)
  	}
  }
  
 +/* MOD (evolution palettes): the tamer's palette rows as his last texture upload wrote them (his look's colours
 + * included), then how many (at most 8): the evolution scene gives them back from here, not from a VRAM readback */
 +uint16_t MOD_TAMER_CLUT[8 * 16 + 1];
-+uint32_t MOD_ETC_CLUT_AT[3]; /* the scene's other rows: where ETCTIM.BIN has them (utils2.c, loadStackedTIMFile) */
 +
  void uploadModelTexture(void *textureData, ModelComponent *component)
  {
  	GsIMAGE img;
-@@ -4861,6 +4866,10 @@ void uploadModelTexture(void *textureData, ModelComponent *component)
+@@ -4861,6 +4865,10 @@ void uploadModelTexture(void *textureData, ModelComponent *component)
  	if ((img.pmode >> 3) & 1) {
  		setRECT(&rect, img.cx, img.cy, img.cw, img.ch);
  		LoadImage(&rect, img.clut);
-+		if (img.cx == 0 && img.cy == 488 && img.cw == 16) { /* MOD (evolution palettes): the tamer's */
++		if (component->clutPage == 0x7A00) { /* MOD (evolution palettes): the tamer's */
 +			MOD_TAMER_CLUT[128] = img.ch < 8 ? img.ch : 8;
 +			memcpy(MOD_TAMER_CLUT, img.clut, MOD_TAMER_CLUT[128] * 32);
 +		}
  	}
  	loadFlatSprite(textureData, component); /* MOD (flat sprites) */
  
-diff --git a/src/main/utils2.c b/src/main/utils2.c
-index ef26d8c..7bfe43e 100644
---- a/src/main/utils2.c
-+++ b/src/main/utils2.c
-@@ -711,6 +711,25 @@ void setMapLayerEnabled(uint8_t enabled)
- 	MAP_LAYER_ENABLED = enabled;
- }
- 
-+/* MOD (evolution palettes): where in the stacked file the palette rows the evolution scene fades (downloadCLUT2: the
-+ * row at (272, 480), the poop's at (96, 501), the items' 24 at (224, 488)) were read from, as byte offsets (0: not
-+ * seen). The scene gives them back from the disc with these, not from a VRAM readback (evl.c EVL_restorePalettes). */
-+extern uint32_t MOD_ETC_CLUT_AT[3]; /* model.c, beside the tamer's copy */
-+extern char MAIN_D_8012CE8C[]; /* "\\ETCDAT\\ETCTIM.BIN" */
-+static const uint16_t MOD_ETC_CLUT_RECT[3][3] = { { 272, 480, 1 }, { 96, 501, 1 }, { 224, 488, 24 } };
-+
-+static void modEtcClutSeen(GsIMAGE *img, uint32_t at)
-+{
-+	const uint16_t *r;
-+	int32_t i;
-+
-+	for (i = 0, r = MOD_ETC_CLUT_RECT[0]; i < 3; i++, r += 3) {
-+		if (img->cw == 16 && img->cx == r[0] && r[1] >= img->cy && r[1] + r[2] <= img->cy + img->ch) {
-+			MOD_ETC_CLUT_AT[i] = at + (r[1] - img->cy) * 32;
-+		}
-+	}
-+}
-+
- void loadStackedTIMFile(char *path)
- {
- 	GsIMAGE img;
-@@ -726,6 +745,9 @@ void loadStackedTIMFile(char *path)
- 		modButtonsTimLoaded(&img); /* MOD (options): the dialogue box's button follows the layout */
- 		if ((img.pmode >> 3) & 1) {
- 			LoadImage((RECT *)&img.cx, img.clut);
-+			if (path == MAIN_D_8012CE8C) { /* MOD (evolution palettes): the field's own load only */
-+				modEtcClutSeen(&img, (uint8_t *)img.clut - GENERAL_BUFFER);
-+			}
- 			p += ((img.cw * img.ch) / 2 + 3) * 4;
- 		}
- 	}
 -- 
 2.55.0
 

@@ -422,6 +422,11 @@ fi
 if [ "${NO_MOVIES:-0}" = 1 ]; then   # no movies (tools/skip-intro-movie.py); not needed for DuckStation since patch 0171
   python3 tools/skip-intro-movie.py "$O/exe/SLUS_010.32" "$O/exe/SLUS_010.32.elf.map"
 fi
+# the evolution scene reads its palette rows from ETCTIM.BIN at fixed offsets (decomp src/evl/evl.c EVL_restorePalettes):
+# every copy, each language's included, must still have them there
+mapfile -t ETCTIMS < <(find "$O" -path "$O/exe" -prune -o -name ETCTIM.BIN -print)
+$PY tools/etctim_rows.py "$W/src/evl/evl.c" "${ETCTIMS[@]}" || exit 1
+
 step "disc build/$NAME.cue"
 # the executable and the overlays from $O/exe, every other file of the plan of step 4b (derive's: the gate --derived
 # stops the disc when a file is neither in its manifest with the same bytes nor authored)
