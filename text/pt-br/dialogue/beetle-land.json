@@ -501,10 +501,10 @@
  "s102.sec51.u2": [
   [
    "Ainda preparando. Venha no dia",
-   "22, das 10h da manhã às 23h."
+   "6 ou 21, das 10h da manhã às 23h."
   ]
  ],
- "s102.sec51.u3": "Que pena. O torneio já terminou. Volte no ano que vem.",
+ "s102.sec51.u3": "Que pena. O torneio já terminou. Volte da próxima vez.",
  "s102.sec81.m0.o0": "Explique, por favor",
  "s102.sec81.m0.o1": "Não precisa explicar",
  "s102.sec81.m1.o0": "Inscrever-se",
@@ -514,8 +514,8 @@
  "s102.sec81.u0": [
   [
    "Que pena. Inscrições",
-   "encerradas. Espere mais um",
-   "ano."
+   "encerradas. Espere a",
+   "próxima vez."
   ]
  ],
  "s102.sec81.u1": [
@@ -524,7 +524,7 @@
    "Eu entediado."
   ]
  ],
- "s102.sec81.u2": "O torneio acabou. Espere mais um ano.",
+ "s102.sec81.u2": "O torneio acabou. Espere a próxima vez.",
  "s102.sec81.u3": [
   [
    "Você não é inseto. Não pode",
@@ -534,7 +534,7 @@
  "s102.sec81.u4": "Você entra no torneio?",
  "s102.sec81.u5": [
   [
-   "Dia 22, torneio de luta só para Digimon",
+   "Dias 6 e 21, torneio de luta só para Digimon",
    "insetos. Já pode se inscrever. Quem não é",
    "inseto, não entra. Vencedor ganha prêmio"
   ],
@@ -548,7 +548,7 @@
    "Eu entediado."
   ]
  ],
- "s102.sec81.u7": "O torneio acabou. Espere mais um ano.",
+ "s102.sec81.u7": "O torneio acabou. Espere a próxima vez.",
  "s102.sec81.u8": [
   [
    "Você se inscreveu na",
@@ -748,7 +748,7 @@
  "s104.sec6.u4": [
   [
    "Inscreva-se até as 10 horas",
-   "do dia 22, ou não poderá",
+   "do dia 6 ou 21, ou não poderá",
    "entrar."
   ]
  ],

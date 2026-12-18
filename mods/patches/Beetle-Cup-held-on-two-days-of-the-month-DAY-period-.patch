@@ -1,0 +1,49 @@
+From a744289a3f858a7ba4971eeec711b7e5b2f4f245 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Fri, 18 Dec 2026 05:45:11 +0000
+Subject: [PATCH] Beetle Cup: held on two days of the month, DAY % period ==
+ day (rule beetleCup.period replaces otherDay); registered the day before it
+ is stored as tomorrow with bit 7
+
+---
+ include/dw/mod_rules.h   | 4 ++--
+ src/main/script_interp.c | 7 ++++---
+ 2 files changed, 6 insertions(+), 5 deletions(-)
+
+diff --git a/include/dw/mod_rules.h b/include/dw/mod_rules.h
+index c0627016..4be4f020 100644
+--- a/include/dw/mod_rules.h
++++ b/include/dw/mod_rules.h
+@@ -16,8 +16,8 @@
+ #define MOD_TR_REMIND_SECTION	3 /* MAPHEAD section of the reminder */
+ #define MOD_TR_MISSED_SECTION	4 /* MAPHEAD section of "you missed it" */
+ #define MOD_TR_BEETLE_CUP	5 /* routine 0x21 registers this cup (-1: the routine does nothing) */
+-#define MOD_TR_BEETLE_DAY	6 /* the day that cup is held */
+-#define MOD_TR_BEETLE_OTHER	7 /* the day stored when it is registered on any other day */
++#define MOD_TR_BEETLE_DAY	6 /* that cup is held when DAY % period == this day (0-based: the player sees day + 1) */
++#define MOD_TR_BEETLE_PERIOD	7 /* the days between two of its dates (15: held on days 6 and 21) */
+ #define MOD_TR_POOL_LOW	8
+ #define MOD_TR_POOL_HIGH	9
+ #define MOD_TR_POOL_EXTRA_MIN	10
+diff --git a/src/main/script_interp.c b/src/main/script_interp.c
+index d9d5d135..5012d661 100644
+--- a/src/main/script_interp.c
++++ b/src/main/script_interp.c
+@@ -1799,10 +1799,11 @@ void scriptInstruction64to7E(op)
+ 			setTrigger(0x25);
+ 			setTrigger(0x26);
+ 			setTrigger(0x27);
+-			if (DAY != MOD_TOURNAMENT[MOD_TR_BEETLE_DAY]) {
+-				byteArg1 = MOD_TOURNAMENT[MOD_TR_BEETLE_OTHER];
++			/* held when DAY % period == day (two days a month); registered the day before, it is stored as tomorrow with bit 7, which the daily reroll clears */
++			if (DAY % MOD_TOURNAMENT[MOD_TR_BEETLE_PERIOD] == MOD_TOURNAMENT[MOD_TR_BEETLE_DAY]) {
++				byteArg1 = DAY;
+ 			} else {
+-				byteArg1 = MOD_TOURNAMENT[MOD_TR_BEETLE_DAY];
++				byteArg1 = (DAY + 1) | 0x80;
+ 			}
+ 			writePStat(2, byteArg1);
+ 			writePStat(3, MOD_TOURNAMENT[MOD_TR_BEETLE_CUP]);
+-- 
+2.55.0
+

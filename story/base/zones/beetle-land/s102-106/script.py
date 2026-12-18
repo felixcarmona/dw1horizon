@@ -24,11 +24,11 @@ def use1():    # section 81
     tentomon.face(tamer)
     wait(250)
     if not tournament_registered:
-        if date_day == 21 and date_hour >= 10:
+        if (date_day == 5 or date_day == 20) and date_hour >= 10:
             tentomon.say(t81.u0)
             return
-        elif date_day >= 20 and date_day <= 21:
-            if date_day == 21 and date_hour >= 23:
+        elif date_day == 4 or date_day == 5 or date_day == 19 or date_day == 20:
+            if (date_day == 5 or date_day == 20) and date_hour >= 23:
                 tentomon.say(t81.u2)
             if partner.species in (Species.Kabuterimon, Species.Kunemon, Species.Kuwagamon, Species.HerculesKabuterimon):
                 if not tournament_registered:
@@ -50,8 +50,8 @@ def use1():    # section 81
         else:
             tentomon.say(t81.u1)
             return
-    elif date_day >= 20 and date_day <= 21:
-        if date_day == 21 and date_hour >= 23:
+    elif date_day == 4 or date_day == 5 or date_day == 19 or date_day == 20:
+        if (date_day == 5 or date_day == 20) and date_hour >= 23:
             tentomon.say(t81.u7)
         tentomon.say(t81.u8)
         match choose(a=t81.m2.o0, b=t81.m2.o1):
@@ -68,7 +68,7 @@ def use1():    # section 81
 
 @land.on_step(0)
 def step0():    # section 51
-    if clock.day != 21:
+    if clock.day != 5 and clock.day != 20:
         tentomon.face(tamer)
         tamer.face(tentomon)
         wait(250)

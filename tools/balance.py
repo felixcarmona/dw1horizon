@@ -443,7 +443,7 @@ NAMED_RULES = {
                      for perk, value in (('recovery', 'percentPerHour'), ('fishingLine', 'tension'), ('battleBits', 'percent'),
                                          ('learnChance', 'points'), ('birthLifetime', 'hours'))
                      for step in (0, 1) for field in ('level', value)],
-    'tournamentRules': ['registration.remindFromMinute', 'registration.eveningFromMinute', 'registration.missedFromMinute', 'registration.remindSection', 'registration.missedSection', 'beetleCup.cup', 'beetleCup.day', 'beetleCup.otherDay', 'pool.levelLow', 'pool.levelHigh', 'pool.extraMin', 'pool.extraDivisor', 'win.result', 'win.specialCup', 'win.specialCupResult'],
+    'tournamentRules': ['registration.remindFromMinute', 'registration.eveningFromMinute', 'registration.missedFromMinute', 'registration.remindSection', 'registration.missedSection', 'beetleCup.cup', 'beetleCup.day', 'beetleCup.period', 'pool.levelLow', 'pool.levelHigh', 'pool.extraMin', 'pool.extraDivisor', 'win.result', 'win.specialCup', 'win.specialCupResult'],
     'dailyRules': ['cardShop.cards', 'cardShop.pool', 'cardShop.excluded', 'counters.firstPstat', 'counters.count',
                    'clearEachDay.pstat', 'clearEachDay.mask'],
     'daytime': ['hours.dusk', 'hours.night', 'hours.dawn', 'tint.dusk', 'tint.night', 'music.dayFrom', 'music.dayTo',

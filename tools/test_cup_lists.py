@@ -448,6 +448,33 @@ class GradeE(unittest.TestCase):
             held = [c for c in row if c != 255]
             self.assertEqual(len(held), len(set(held)), day)
 
+    def test_calendar_v3_every_cup_but_grade_e_is_held_on_days_n_and_n_plus_15(self):
+        # Arena calendar v3 (Panon, 2026-12-18): row = DAY % 30 (player day N = row N - 1); days 16-30 repeat 1-15; every cup but
+        # Grade E is held exactly on days N and N + 15; at most 5 cups a day; the Beetle Cup (22, held in Beetle Land), 24-26 and 5 are not in it
+        root = Path(__file__).resolve().parents[1]
+        days = json.loads((root / 'content/tables/tournaments.json').read_text())['tournaments']['schedule']
+        self.assertEqual(days[15:], days[:15])
+        expected = set(range(0, 5)) | set(range(6, 22)) | {23} | set(range(27, 45))
+        seen = set()
+        for n, row in enumerate(days):
+            self.assertEqual(len(row), 6, n)
+            held = [c for c in row if c != 255]
+            self.assertEqual(row[:len(held)], held, n)             # 255 pads the tail only (the game stops reading at 0xff)
+            self.assertLessEqual(len(held), 5, n)
+            self.assertEqual(held[0], 23, n)
+            seen |= set(held)
+            for c in held[1:]:
+                self.assertIn(c, days[(n + 15) % 30], (n, c))
+                if c != 0:
+                    self.assertNotIn(c, days[(n + 1) % 30], (n, c))      # no cup on consecutive days (Grade D apart)
+        self.assertEqual(seen, expected)
+        self.assertTrue(seen.isdisjoint({5, 22, 24, 25, 26}))
+        for c in expected - {23, 0, 1, 2, 3, 4}:         # the Grade cups D to S come several times a cycle, the others once
+            self.assertEqual(sum(c in row for row in days), 2, c)
+        for c, per_cycle in ((0, 9), (1, 5), (2, 4), (3, 4), (4, 2)):
+            self.assertEqual(sum(c in row for row in days[:15]), per_cycle, c)
+        self.assertEqual(sum(23 in row for row in days), 30)
+
     def test_no_language_names_a_grade_r(self):
         root = Path(__file__).resolve().parents[1]
         for path in sorted((root / 'text').glob('*/names.json')):

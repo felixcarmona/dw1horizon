@@ -480,23 +480,23 @@
  ],
  "s102.sec51.u0": "Today no tournament.",
  "s102.sec51.u1": "Who not entered, no come in.",
- "s102.sec51.u2": "Still getting ready. Come in on the 22nd, from 10:00 in morning to 23:00 at night.",
- "s102.sec51.u3": "Too bad. Tournament over already. Come again next year.",
+ "s102.sec51.u2": "Still getting ready. Come in on the 6th or the 21st, from 10:00 in morning to 23:00 at night.",
+ "s102.sec51.u3": "Too bad. Tournament over already. Come again next time.",
  "s102.sec81.m0.o0": "Explain, please",
  "s102.sec81.m0.o1": "No need to explain",
  "s102.sec81.m1.o0": "Enter",
  "s102.sec81.m1.o1": "Don't enter",
  "s102.sec81.m2.o0": "Don't cancel",
  "s102.sec81.m2.o1": "Cancel",
- "s102.sec81.u0": "Too bad. Entry over already. Wait one more year.",
+ "s102.sec81.u0": "Too bad. Entry over already. Wait for next time.",
  "s102.sec81.u1": "Now not tournament time. Me bored.",
- "s102.sec81.u2": "Tournament just ended. Wait one more year.",
+ "s102.sec81.u2": "Tournament just ended. Wait for next time.",
  "s102.sec81.u3": "You not insect. No entering tournament.",
  "s102.sec81.u4": "You enter tournament?",
  "s102.sec81.u5": [
   [
-   "On the 22nd, fighting tournament for insect",
-   "Digimon only. Now you can enter it."
+   "On the 6th and the 21st, fighting tournament",
+   "for insect Digimon only. Now you can enter it."
   ],
   [
    "Not insect Digimon, no entering."
@@ -507,7 +507,7 @@
   ]
  ],
  "s102.sec81.u6": "Now not tournament time. Me bored.",
- "s102.sec81.u7": "Tournament just ended. Wait one more year.",
+ "s102.sec81.u7": "Tournament just ended. Wait for next time.",
  "s102.sec81.u8": "You entered for \"{cup 3}\". You cancel?",
  "s102.sec81.u9": "Canceled.",
  "s102.sec81.u10": "What, you sure?",
@@ -684,7 +684,7 @@
  ],
  "s104.sec6.u2": "You enter insect fighting tournament?",
  "s104.sec6.u3": "What's that?",
- "s104.sec6.u4": "Sign up by 10 o'clock on the 22nd, or no entering.",
+ "s104.sec6.u4": "Sign up by 10 o'clock on the 6th or the 21st, or no entering.",
  "s104.sec6.u5": "???",
  "s104.sec6.u6": "Details on the day.",
  "s104.sec6.u7": "No idea what he means.",

@@ -527,14 +527,14 @@
  ],
  "s102.sec51.u2": [
   [
-   "Encore préparer. Entrer le 22,",
+   "Encore préparer. Entrer le 6 ou le 21,",
    "entre 10 h et 23 h."
   ]
  ],
  "s102.sec51.u3": [
   [
    "Dommage. Tournoi déjà fini.",
-   "Revenir l'an prochain."
+   "Revenir la prochaine fois."
   ]
  ],
  "s102.sec81.m0.o0": "Explique-moi",
@@ -546,7 +546,7 @@
  "s102.sec81.u0": [
   [
    "Dommage. Inscriptions finies.",
-   "Attendre encore un an."
+   "Attendre la prochaine fois."
   ]
  ],
  "s102.sec81.u1": [
@@ -558,7 +558,7 @@
  "s102.sec81.u2": [
   [
    "Tournoi juste fini. Attendre",
-   "encore un an."
+   "la prochaine fois."
   ]
  ],
  "s102.sec81.u3": [
@@ -574,7 +574,7 @@
  ],
  "s102.sec81.u5": [
   [
-   "Le 22, tournoi réservé aux",
+   "Les 6 et 21, tournoi réservé aux",
    "Digimon insectes. Pouvoir",
    "s'inscrire maintenant. Pas"
   ],
@@ -593,7 +593,7 @@
  "s102.sec81.u7": [
   [
    "Tournoi juste fini. Attendre",
-   "encore un an."
+   "la prochaine fois."
   ]
  ],
  "s102.sec81.u8": [
@@ -902,7 +902,7 @@
  ],
  "s104.sec6.u4": [
   [
-   "S'inscrire avant 10 h le 22,",
+   "S'inscrire avant 10 h le 6 ou le 21,",
    "sinon pas entrer."
   ]
  ],

@@ -527,13 +527,13 @@
  "s102.sec51.u2": [
   [
    "Ancora preparativi. Entrare il",
-   "22, dalle 10 alle 23."
+   "6 o il 21, dalle 10 alle 23."
   ]
  ],
  "s102.sec51.u3": [
   [
    "Peccato. Torneo già finito.",
-   "Tornare l'anno prossimo."
+   "Tornare la prossima volta."
   ]
  ],
  "s102.sec81.m0.o0": "Spiega, per favore",
@@ -545,7 +545,7 @@
  "s102.sec81.u0": [
   [
    "Peccato. Iscrizioni già chiuse.",
-   "Aspettare un altro anno."
+   "Aspettare la prossima volta."
   ]
  ],
  "s102.sec81.u1": [
@@ -557,7 +557,7 @@
  "s102.sec81.u2": [
   [
    "Torneo appena finito.",
-   "Aspettare un altro anno."
+   "Aspettare la prossima volta."
   ]
  ],
  "s102.sec81.u3": [
@@ -573,7 +573,7 @@
  ],
  "s102.sec81.u5": [
   [
-   "Il 22, torneo solo per Digimon",
+   "Il 6 e il 21, torneo solo per Digimon",
    "insetto. Ora possibile",
    "iscriversi. Non Digimon"
   ],
@@ -592,7 +592,7 @@
  "s102.sec81.u7": [
   [
    "Torneo appena finito.",
-   "Aspettare un altro anno."
+   "Aspettare la prossima volta."
   ]
  ],
  "s102.sec81.u8": [
@@ -895,7 +895,7 @@
  ],
  "s104.sec6.u4": [
   [
-   "Iscriverti entro le 10 del 22,",
+   "Iscriverti entro le 10 del 6 o 21,",
    "o non entrare."
   ]
  ],

@@ -526,7 +526,7 @@
  ],
  "s102.sec51.u2": [
   [
-   "Encara preparar. Venir dia 22,",
+   "Encara preparar. Venir dia 6 o 21,",
    "de 10:00 del matí a 23:00 de la",
    "nit."
   ]
@@ -534,7 +534,7 @@
  "s102.sec51.u3": [
   [
    "Llàstima. Torneig ja acabar.",
-   "Tornar any que ve."
+   "Tornar la propera vegada."
   ]
  ],
  "s102.sec81.m0.o0": "Explica-m'ho",
@@ -546,7 +546,7 @@
  "s102.sec81.u0": [
   [
    "Llàstima. Inscripció ja tancar.",
-   "Esperar un altre any."
+   "Esperar la propera vegada."
   ]
  ],
  "s102.sec81.u1": [
@@ -558,7 +558,7 @@
  "s102.sec81.u2": [
   [
    "Torneig acabar ara mateix.",
-   "Esperar un altre any."
+   "Esperar la propera vegada."
   ]
  ],
  "s102.sec81.u3": [
@@ -574,12 +574,13 @@
  ],
  "s102.sec81.u5": [
   [
-   "Dia 22, torneig de lluita només per a Digimon",
-   "insecte. Ara tu poder inscriure't. Si no Digimon",
-   "insecte, no entrar. Si guanyar, tu rebre"
+   "Dies 6 i 21, torneig de lluita només",
+   "per a Digimon insecte. Ara tu poder",
+   "inscriure't. Si no Digimon insecte, no"
   ],
   [
-   "premi molt bo. Provar no fer mal."
+   "entrar. Si guanyar, tu rebre premi molt",
+   "bo. Provar no fer mal."
   ]
  ],
  "s102.sec81.u6": [
@@ -591,7 +592,7 @@
  "s102.sec81.u7": [
   [
    "Torneig acabar ara mateix.",
-   "Esperar un altre any."
+   "Esperar la propera vegada."
   ]
  ],
  "s102.sec81.u8": [
@@ -885,7 +886,7 @@
  "s104.sec6.u4": [
   [
    "Apuntar-se abans de 10 en",
-   "punt de dia 22, o no entrar."
+   "punt de dia 6 o 21, o no entrar."
   ]
  ],
  "s104.sec6.u5": [
