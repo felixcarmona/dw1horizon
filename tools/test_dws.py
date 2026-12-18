@@ -1814,7 +1814,9 @@ class PythonMods(unittest.TestCase):
         self.assertIn('warp_to(239, 2, 255);', t)
         t = self.lowered(arena)
         self.assertIn('script new for screen 239 empty {', t)
-        self.assertRegex(t, r'battle\(foes: \[opponent\]\);\s+if \(!won\) \{')
+        # (a won fight first brings the camera back to the tamer, then the outcome is tested)
+        self.assertRegex(t, r'battle\(foes: \[opponent\]\);\s+if \(won\) \{\s+camera_on\(tamer, speed: 10\);\s+'
+                            r'await camera;\s+\}\s+if \(!won\) \{')
         self.assertIn('pub flag Visit_b0 = 12000;', self.lowered(quest))
 
     def test_npc_flees(self):
