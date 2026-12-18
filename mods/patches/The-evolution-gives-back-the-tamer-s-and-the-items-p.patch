@@ -1,0 +1,168 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Fri, 18 Dec 2026 21:53:47 +0000
+Subject: [PATCH] The evolution gives back the tamer's and the items' palettes
+ from the game's data
+
+The evolution scene fades the field's palettes from VRAM copies it takes when it starts (StoreImage) and wrote those
+copies back at its end. An emulator that returns zeros on a VRAM readback left the rows nothing uploads again on its
+own black for good: the tamer's (from his load) and the item icons', the poop's and the row at (272, 480) (ETCTIM.BIN,
+loaded after the title). At its end the scene now writes those rows from the game's own data into its copies before
+uploading them: the tamer's from a copy his texture upload keeps (uploadModelTexture, look colours included, 8 rows),
+the others from ETCTIM.BIN at the offsets its loader saw them at (loadStackedTIMFile, the field's load only). The fade
+itself is unchanged. The map's rows, the NPCs' and the partner's still come from the readback: the next screen and
+the new model upload them again.
+---
+ src/evl/evl.c     | 48 +++++++++++++++++++++++++++++++++++++++++++++--
+ src/main/model.c  |  9 +++++++++
+ src/main/utils2.c | 22 ++++++++++++++++++++++
+ 3 files changed, 77 insertions(+), 2 deletions(-)
+
+diff --git a/src/evl/evl.c b/src/evl/evl.c
+index 1daa12e..9e00afa 100644
+--- a/src/evl/evl.c
++++ b/src/evl/evl.c
+@@ -28,6 +28,8 @@
+ #include <dw/sound.h>
+ #include <dw/sound_async.h>
+ #include <dw/species.h>
++#include <dw/file.h> /* MOD (evolution palettes) */
++#include <string.h>
+ #include <dw/types.h>
+ #include <dw/version.h>
+ #include <dw/world_object.h>
+@@ -430,6 +432,47 @@ static void EVL_cancelRender(void)
+ 	modEvoCancelDraw(EVL_cancelHold, EVL_CANCEL_TICKS, EVL_cancelW, EVL_CANCEL_ROW);
+ }
+ 
++/*
++ * MOD (evolution palettes): the scene fades the field's palettes to black from VRAM snapshots taken when it starts
++ * (StoreImage) and wrote those snapshots back at its end. Where a VRAM readback gives zeros (an emulator's), the rows
++ * that nothing uploads again on its own stayed black for good: the tamer's (bank 0, from his load) and the items', the
++ * poop's and (272, 480) (ETCTIM.BIN, from the title). Those are now written into their snapshots from the game's own
++ * data before the snapshots are uploaded: the tamer's rows from the copy his texture upload keeps (MOD_TAMER_CLUT,
++ * look colours included), the others from ETCTIM.BIN where its loader saw them (MOD_ETC_CLUT_AT). The fade itself
++ * still runs on the readback. The rest keeps its snapshot: the map's rows (CLUT1) and the NPCs' (bank 1) are uploaded
++ * again with the next screen, the partner's with its new model. EVL_D_800679E4 (only a brightened partner palette
++ * by now) is the sector buffer.
++ */
++extern uint32_t MOD_ETC_CLUT_AT[3];
++extern uint16_t MOD_TAMER_CLUT[];
++extern char MAIN_D_8012CE8C[]; /* "\\ETCDAT\\ETCTIM.BIN" */
++
++static void EVL_restorePalettes(void)
++{
++	static const uint16_t parts[3][2] = { { 0, 32 }, { 32, 32 }, { 64, 768 } }; /* downloadCLUT2's layout */
++	uint8_t *sector = (uint8_t *)EVL_D_800679E4;
++	uint8_t *dst;
++	int32_t at;
++	int32_t n;
++	int32_t i;
++	int32_t s;
++
++	DrawSync(0); /* the sector buffer's last upload (the partner's palette after a cancel) */
++	for (i = 0; i < 3; i++) {
++		at = MOD_ETC_CLUT_AT[i];
++		dst = (uint8_t *)EVL_D_80064D50 + parts[i][0];
++		for (n = at != 0 ? parts[i][1] : 0; n > 0; n -= s, at += s, dst += s) {
++			s = 0x800 - (at & 0x7FF);
++			if (s > n) {
++				s = n;
++			}
++			readFileSectors(MAIN_D_8012CE8C, sector, at >> 11, 1);
++			memcpy(dst, sector + (at & 0x7FF), s);
++		}
++	}
++	memcpy(EVL_D_80065398, MOD_TAMER_CLUT, MOD_TAMER_CLUT[128] * 32);
++}
++
+ void EVL_tickEvoSequence(int32_t instanceId)
+ {
+ 	int32_t i;
+@@ -656,13 +699,14 @@ shards:
+ 		DRAWING_OFFSET_Y = MAIN_D_801351E8;
+ 		VIEWPORT_DISTANCE = MAIN_D_801351EC;
+ 		fadeoutCLUT1(0, EVL_D_80063F3C, 0);
+-		fadeoutCLUT2(0, EVL_D_80064D50, 0);
+ 		/* MOD: restored in place from each snapshot (frame 0 writes back the same values), not through EVL_D_800679E4:
+ 		 * LoadImage only queues its address while the GPU still draws the last frame, so bank 1's values overwrote the
+ 		 * shared buffer before bank 0's upload read it (the tamer took bank 1's first rows, zeros where no NPC is loaded:
+ 		 * invisible until a reset), and after a cancel bank 0's overwrote the partner's brightened palette */
+-		EVL_fadeClutBank0((int16_t *)EVL_D_80065398, partner, (int16_t *)EVL_D_80065398, 0, 1, 0);
+ 		EVL_fadeClutBank1((int16_t *)EVL_D_8006569C, partner, (int16_t *)EVL_D_8006569C, 0, 1, 0);
++		EVL_restorePalettes(); /* MOD (evolution palettes): the items' and the tamer's rows from the game's data */
++		fadeoutCLUT2(0, EVL_D_80064D50, 0);
++		EVL_fadeClutBank0((int16_t *)EVL_D_80065398, partner, (int16_t *)EVL_D_80065398, 0, 1, 0);
+ 		EVL_setOtherEntitiesVisible(1);
+ 		setMapLayerEnabled(1);
+ 		forceUpdateBGM();
+diff --git a/src/main/model.c b/src/main/model.c
+index db0ce33..1e188a4 100644
+--- a/src/main/model.c
++++ b/src/main/model.c
+@@ -4843,6 +4843,11 @@ int32_t getEntityType(Entity *entity)
+ 	}
+ }
+ 
++/* MOD (evolution palettes): the tamer's palette rows as his last texture upload wrote them (his look's colours
++ * included), then how many (at most 8): the evolution scene gives them back from here, not from a VRAM readback */
++uint16_t MOD_TAMER_CLUT[8 * 16 + 1];
++uint32_t MOD_ETC_CLUT_AT[3]; /* the scene's other rows: where ETCTIM.BIN has them (utils2.c, loadStackedTIMFile) */
++
+ void uploadModelTexture(void *textureData, ModelComponent *component)
+ {
+ 	GsIMAGE img;
+@@ -4861,6 +4866,10 @@ void uploadModelTexture(void *textureData, ModelComponent *component)
+ 	if ((img.pmode >> 3) & 1) {
+ 		setRECT(&rect, img.cx, img.cy, img.cw, img.ch);
+ 		LoadImage(&rect, img.clut);
++		if (img.cx == 0 && img.cy == 488 && img.cw == 16) { /* MOD (evolution palettes): the tamer's */
++			MOD_TAMER_CLUT[128] = img.ch < 8 ? img.ch : 8;
++			memcpy(MOD_TAMER_CLUT, img.clut, MOD_TAMER_CLUT[128] * 32);
++		}
+ 	}
+ 	loadFlatSprite(textureData, component); /* MOD (flat sprites) */
+ 
+diff --git a/src/main/utils2.c b/src/main/utils2.c
+index ef26d8c..7bfe43e 100644
+--- a/src/main/utils2.c
++++ b/src/main/utils2.c
+@@ -711,6 +711,25 @@ void setMapLayerEnabled(uint8_t enabled)
+ 	MAP_LAYER_ENABLED = enabled;
+ }
+ 
++/* MOD (evolution palettes): where in the stacked file the palette rows the evolution scene fades (downloadCLUT2: the
++ * row at (272, 480), the poop's at (96, 501), the items' 24 at (224, 488)) were read from, as byte offsets (0: not
++ * seen). The scene gives them back from the disc with these, not from a VRAM readback (evl.c EVL_restorePalettes). */
++extern uint32_t MOD_ETC_CLUT_AT[3]; /* model.c, beside the tamer's copy */
++extern char MAIN_D_8012CE8C[]; /* "\\ETCDAT\\ETCTIM.BIN" */
++static const uint16_t MOD_ETC_CLUT_RECT[3][3] = { { 272, 480, 1 }, { 96, 501, 1 }, { 224, 488, 24 } };
++
++static void modEtcClutSeen(GsIMAGE *img, uint32_t at)
++{
++	const uint16_t *r;
++	int32_t i;
++
++	for (i = 0, r = MOD_ETC_CLUT_RECT[0]; i < 3; i++, r += 3) {
++		if (img->cw == 16 && img->cx == r[0] && r[1] >= img->cy && r[1] + r[2] <= img->cy + img->ch) {
++			MOD_ETC_CLUT_AT[i] = at + (r[1] - img->cy) * 32;
++		}
++	}
++}
++
+ void loadStackedTIMFile(char *path)
+ {
+ 	GsIMAGE img;
+@@ -726,6 +745,9 @@ void loadStackedTIMFile(char *path)
+ 		modButtonsTimLoaded(&img); /* MOD (options): the dialogue box's button follows the layout */
+ 		if ((img.pmode >> 3) & 1) {
+ 			LoadImage((RECT *)&img.cx, img.clut);
++			if (path == MAIN_D_8012CE8C) { /* MOD (evolution palettes): the field's own load only */
++				modEtcClutSeen(&img, (uint8_t *)img.clut - GENERAL_BUFFER);
++			}
+ 			p += ((img.cw * img.ch) / 2 + 3) * 4;
+ 		}
+ 	}
+-- 
+2.55.0
+
