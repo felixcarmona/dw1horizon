@@ -107,16 +107,17 @@ class GuardromonRemodel(unittest.TestCase):
         self.assertEqual(spoken[0], 'remodel.fee3000')
         self.assertEqual(run('Nanimon', 0, greeted=False)[0].count('greeting'), 1)
 
-    def test_a_partner_with_no_remodel_hears_the_greeting_once_per_talk(self):
+    def test_a_partner_with_no_remodel_hears_the_greeting_on_the_first_talk_only(self):
         bitset = set()
-        for _ in range(2):
-            self.assertEqual(run('Agumon', 0, greeted=False, bitset=bitset)[0], ['greeting'])
+        self.assertEqual(run('Agumon', 0, greeted=False, bitset=bitset)[0], ['greeting', 'u1'])
         self.assertIn(0x9021, bitset)
+        for _ in range(2):
+            self.assertEqual(run('Agumon', 0, bitset=bitset)[0], ['u1'])
 
     def test_other_partners_are_turned_away(self):
         for name in sorted(set(SP) - set(ROWS)):
             spoken, charges, started = run(name, 0)
-            self.assertEqual((spoken, charges, started), (['greeting'], [], []), name)
+            self.assertEqual((spoken, charges, started), (['u1'], [], []), name)
 
     def test_one_remodel_per_life(self):
         for name in ROWS:

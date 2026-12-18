@@ -275,7 +275,7 @@ The thirteen who are no recruits were chosen because their talk is only words: n
 choice that matters. Their offers live in `story/mods/what-the-island-forgot/arcs/card-rivals/` (one file per script)
 and in the city files of their screens. The Glacial pair are the hardest decks and wait for the ending.
 
-Myotismon offers after his own lines, at the end of every talk; there "Not now" just ends it. Andromon offers before the remodel (after his first-talk greeting, once): "Not now" goes on into his talk, and with a partner he cannot remodel the offer comes before his greeting. A rival
+Myotismon offers after his own lines, at the end of every talk; there "Not now" just ends it. Andromon says his greeting (the first talk only), then offers the duel, then the remodel: "Not now" goes on into his talk, and with a partner he cannot remodel he says that he cannot. A rival
 that is not there (not recruited yet, out as a resident challenger for the day, not its hour or its day, and every
 rival while EXTENDED STORY is off, since the offers are part of the extended story) waits: nothing is lost, and it
 offers the next time it stands in its place. The Card Master medal therefore needs every rival met (the Glacial pair

@@ -97,21 +97,27 @@ class Andromon(unittest.TestCase):
         dispatch()
         return spoken, charges, evolutions
 
-    def test_other_partners_finish_the_original_greeting(self):
+    def test_other_partners_hear_the_greeting_once_then_no_remodel(self):
         for species in (3, 318):  # Agumon and Gallantmon
             with self.subTest(species=species):
-                self.assertEqual(self.conversation(species), (['original city greeting'], [], []))
+                bitset = set()
+                self.assertEqual(self.conversation(species, greeted=False, bitset=bitset), (['original city greeting', 'remodel 1'], [], []))
+                self.assertEqual(self.conversation(species, bitset=bitset), (['remodel 1'], [], []))
 
-    def test_card_rival_offers_its_duel_before_his_talk_until_beaten(self):
-        # no remodel: the offer comes first (the jump ends the talk), the greeting after "Not now"
+    def test_card_rival_greets_then_offers_its_duel_until_beaten(self):
+        # no remodel: the greeting (first talk), the offer (the jump ends the talk), "can't remodel" after "Not now"
         for progress, beaten, offered in ((1, False, True), (1, True, False), (0, False, False)):
             with self.subTest(progress=progress, beaten=beaten):
+                jumps, bitset = [], set()
+                spoken = self.conversation(3, progress=progress, beaten=beaten, jumps=jumps, greeted=False, bitset=bitset)
+                self.assertEqual(spoken, (['original city greeting'] + ([] if offered else ['remodel 1']), [], []))
+                self.assertEqual(jumps, [(219, 53, 22)] if offered else [])
                 jumps = []
-                spoken = self.conversation(3, progress=progress, beaten=beaten, jumps=jumps)
-                self.assertEqual(spoken, ([] if offered else ['original city greeting'], [], []))
+                spoken = self.conversation(3, progress=progress, beaten=beaten, jumps=jumps, bitset=bitset)
+                self.assertEqual(spoken, ([] if offered else ['remodel 1'], [], []))
                 self.assertEqual(jumps, [(219, 53, 22)] if offered else [])
         jumps = []
-        self.assertEqual(self.conversation(3, progress=1, not_now=True, jumps=jumps), (['original city greeting'], [], []))
+        self.assertEqual(self.conversation(3, progress=1, not_now=True, jumps=jumps), (['remodel 1'], [], []))
         self.assertEqual(jumps, [])     # no double offer
 
     def test_remodelable_partner_is_offered_the_duel_before_the_remodel(self):

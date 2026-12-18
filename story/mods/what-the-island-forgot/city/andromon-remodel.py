@@ -94,7 +94,7 @@ def change_form():
 def remodel_partner():
     engine.arg.set(0)
     usual_form()
-    if engine.arg != 3 and not trigger(ANDROMON_GREETED):       # the first talk only (a story bit): the greeting, then the rest
+    if not trigger(ANDROMON_GREETED):       # the first talk only, whoever the partner is (a story bit): the greeting first
         andromon.say(text.s162.sec7.u0)
         trigger(ANDROMON_GREETED).set()
     # card rival 6 (deck 22) offers before his own talk, until it is beaten (section 53, city/card-duel-offer.py: script 162 has
@@ -103,9 +103,8 @@ def remodel_partner():
         pstat(138).set(22)
         jump_to_script(219, 53)
         return
-    if engine.arg == 3:     # no remodel for this partner: the city greeting, every talk, as the original city did
-        andromon.say(text.s162.sec7.u0)
-        trigger(ANDROMON_GREETED).set()
+    if engine.arg == 3:     # no remodel for this partner: the Factorial Town words for it
+        andromon.say(t5.u1)
         return
     raw.call_digimon_routine(DigimonRoutine.remodel)        # only asks
     if engine.arg == 2:
