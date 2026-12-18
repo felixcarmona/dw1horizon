@@ -38,7 +38,7 @@ These routes were exercised on an origin/main English disc at the original
 2 MB limit before adding the reminder. No route logic or existing dialogue was
 changed.
 Breaking the Motor leaves the nest fallen on screen 366, including after Birdramon
-joins. Until recruited, Birdramon waits at Great Canyon Bridge (39), even on old
+joins. Until recruited, Birdramon waits at Great Canyon Top Area (37), on the rock slab right of the tower doorway, with no other Digimon on that screen meanwhile, even on old
 saves with `birdramon_gone` set. Losing leaves it there for another attempt.
 Winning keeps its anger in the dialogue but recruits species 21 with the usual
 extended join announcement and two prosperity points. The player arrives in the

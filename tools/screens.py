@@ -27,7 +27,9 @@ A screen file (tools/dev/playtest/screens/300-test-hollow.json is one; the keys 
              text/<language>/names.json supplies its translation (up to 35 encoded bytes)
   "concave", "mist", "shop", "arena": true for what the original does by screen id (default false)
   "climate": the weather an outdoor screen ("day_night": true) can get: temperate, jungle, mountain, desert, savanna,
-             cold, misty, wasteland (the original areas' are in overworld.c, MOD_AREA_CLIMATE); absent = never any
+             cold, misty, wasteland, volcanic, shore (Drowned Shore), beetle (Beetle Land), swamp (Geko Swamp) (the original areas' are in tools/weather.py, AREA_GROUP); absent = never any
+  "weather_group": with "climate", the weather group of the screen (tools/weather.py GROUPS, `weather.py groups`): the
+             screens of a group have the same weather at the same time. Its climate is the screen's "climate".
   "maphead": {"like": N, "script": S}: when the story gives the screen no MAPHEAD section, the section of
              screen N (its music, its spawns) with SET_SCRIPT S, <this screen>; without "like" the section
              is SET_SCRIPT S, <id>; SET_PSTAT p245, 0; END_SECTION
@@ -36,6 +38,7 @@ import argparse, glob, json, os, re, struct, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dws import bytecode as bytecode  # noqa: E402
+import weather  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCREEN_DIR = os.path.join(ROOT, 'content', 'screens')
@@ -47,9 +50,9 @@ SCRIPT_MAX = RECORD_SIZE - SCRIPT_OFFSET
 CAPTION_MAX = 36
 OWN = -1
 FLAGS = {'concave': 0x1, 'mist': 0x2, 'shop': 0x4, 'arena': 0x8}
-CLIMATES = ('temperate', 'jungle', 'mountain', 'desert', 'savanna', 'cold', 'misty', 'wasteland')   # flags bits 4-7, from 1
+CLIMATES = ('temperate', 'jungle', 'mountain', 'desert', 'savanna', 'cold', 'misty', 'wasteland', 'volcanic', 'shore', 'beetle', 'swamp')   # flags bits 4-7, from 1
 KEYS = {'id', 'file', 'fileBytes', 'tims8', 'tims4', 'sound_bank', 'day_night', 'reads_digimon', 'flag20', 'doors', 'toilet',
-        'caption', 'maphead', 'climate'} | set(FLAGS)
+        'caption', 'maphead', 'climate', 'weather_group'} | set(FLAGS)
 
 
 class ScreenError(Exception):
@@ -104,6 +107,12 @@ def head(x, script):
         if x['climate'] not in CLIMATES: raise ScreenError(f'{p}: "climate" is one of {", ".join(CLIMATES)}')
         if not x.get('day_night'): raise ScreenError(f'{p}: "climate" needs "day_night": true (weather falls outdoors only)')
         flags |= (CLIMATES.index(x['climate']) + 1) << 4
+        g = x.get('weather_group')
+        if g not in weather.GROUP_NAMES: raise ScreenError(f'{p}: "climate" needs "weather_group": one of {", ".join(weather.GROUP_NAMES)}')
+        if weather.GROUPS[weather.GROUP_NAMES.index(g)][1] != x['climate']:
+            raise ScreenError(f'{p}: the weather group {g} has the climate {weather.GROUPS[weather.GROUP_NAMES.index(g)][1]}, not {x["climate"]}')
+        flags |= (weather.GROUP_NAMES.index(g) + 1) << 8
+    elif x.get('weather_group') is not None: raise ScreenError(f'{p}: "weather_group" needs "climate"')
     entry = name.ljust(10, b'\0') + struct.pack('<bbBbbb', x.get('tims8', 0), x.get('tims4', 0), fl, dr, t, c)
     h = b'SCR1' + struct.pack('<hH', x['id'], len(script)) + entry + struct.pack('<I', flags) + toilet + door + bytes(2) + \
         caption.ljust(CAPTION_MAX, b'\0')

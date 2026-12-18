@@ -6,6 +6,7 @@
   "sound_bank": 6,
   "day_night": true,
   "climate": "desert",
+  "weather_group": "great-canyon",
   "reads_digimon": true,
   "doors": 0,
   "toilet": 0,
