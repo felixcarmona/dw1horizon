@@ -1,4 +1,4 @@
-From f1c881097e2948ee358c1f77e08a150b821d76b0 Mon Sep 17 00:00:00 2001
+From 78cdd019351fa4b4bd59614feb962a4f2cc022f9 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -23,14 +23,14 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/new_game.c       |   5 +-
  src/main/script_common.c  |  72 ++-
  src/main/script_textbox.c |  41 +-
- src/main/tamer.c          | 925 ++++++++++++++++++++++++++++++++++++++
+ src/main/tamer.c          | 930 ++++++++++++++++++++++++++++++++++++++
  src/main/ui.c             |   5 +
  src/main/utils2.c         |  13 +
  src/shop/script_menu.c    |  92 +++-
  src/std/std_hud.c         |  37 +-
  src/std/std_main.c        |   2 +
  src/vs/vs_combat.c        |   2 +
- 25 files changed, 2049 insertions(+), 76 deletions(-)
+ 25 files changed, 2054 insertions(+), 76 deletions(-)
 
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
 index e965e328e..d88fec93c 100644
@@ -2003,7 +2003,7 @@ index 219514678..15716e6d3 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 8c34d8016..bdd818f99 100644
+index 8c34d8016..99abcb8b8 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -3,6 +3,7 @@
@@ -2014,7 +2014,7 @@ index 8c34d8016..bdd818f99 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -498,7 +499,931 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -498,7 +499,936 @@ void tamerTickOverworld(int16_t instanceId)
  	tickAnimation(&TAMER_ENTITY.entity);
  }
  
@@ -2391,6 +2391,11 @@ index 8c34d8016..bdd818f99 100644
 +		return 0;
 +	}
 +	b->game |= 1;
++	if (IS_SCRIPT_PAUSED != 1) { /* a scene has the Tamer (the opening's fall, a walk-in): a tap is no walk, and no ring */
++		tapSeq = b->seq;
++		tapActive = 0;
++		return 0;
++	}
 +	{ /* a drag pans the camera: its move since last tick, held within what the screen can show */
 +		static int32_t seenX, seenY;
 +		static int8_t seen;
