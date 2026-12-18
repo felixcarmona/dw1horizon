@@ -1,4 +1,4 @@
-From 578d38c21cb89402772939b4c147d92a4605f1ab Mon Sep 17 00:00:00 2001
+From 29965106b23ce332ee247d7e40b98198063365d4 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -8,27 +8,28 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/btl/battle_main.c     |   2 +
  src/dget/dget.c           |  30 +-
  src/doo2/doo2.c           |  35 +-
- src/duel/duel.c           |  90 ++++-
+ src/duel/duel.c           |  90 +++-
  src/fish/fish.c           |  43 +-
  src/main/battle_tick.c    |  36 +-
  src/main/bubble.c         |   5 +-
- src/main/game_menu.c      | 404 +++++++++++++++++--
+ src/main/game_menu.c      | 404 ++++++++++++++++--
  src/main/inventory.c      | 103 ++++-
  src/main/main.c           |  19 +-
  src/main/main_menu.c      |  73 ++++
  src/main/map.c            |  24 +-
  src/main/mod_feed.c       |  24 +-
  src/main/mod_lab_menu.inc |  40 +-
+ src/main/model.c          |   2 +
  src/main/script_common.c  |  72 +++-
  src/main/script_textbox.c |  32 +-
- src/main/tamer.c          | 822 ++++++++++++++++++++++++++++++++++++++
+ src/main/tamer.c          | 853 ++++++++++++++++++++++++++++++++++++++
  src/main/ui.c             |   5 +
  src/main/utils2.c         |  13 +
  src/shop/script_menu.c    |  88 +++-
  src/std/std_hud.c         |  37 +-
  src/std/std_main.c        |   2 +
  src/vs/vs_combat.c        |   2 +
- 23 files changed, 1930 insertions(+), 71 deletions(-)
+ 24 files changed, 1963 insertions(+), 71 deletions(-)
 
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
 index 6c1b36da0..f96c55e2e 100644
@@ -1718,6 +1719,26 @@ index 3478dc6a0..a7d9a6f6c 100644
          if (!pressed) { VSync(0); continue; }
          modLabMessage = NULL;
          if (pressed & PAD_SELECT) break;
+diff --git a/src/main/model.c b/src/main/model.c
+index f8e22686c..26dd53e58 100644
+--- a/src/main/model.c
++++ b/src/main/model.c
+@@ -32,6 +32,7 @@ extern uint8_t TAMER_MODEL_BUFFER[];
+ 
+ extern GsOT *ACTIVE_ORDERING_TABLE;
+ void renderDropShadow(Entity *entity);
++void modTapMarkDraw(void); /* tamer.c: the tap walk's goal ring */
+ void setRotTransMatrix(MATRIX *m);
+ int32_t addScreenPolyFT4(POLY_FT4 *poly, SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3);
+ void updateTMDTextureData(char *tmd, int32_t clutX, int32_t x, int32_t y, int32_t tpage);
+@@ -3077,6 +3078,7 @@ void renderDigimon(instanceId)
+ 		renderFlatDigimon(ENTITY_TABLE[instanceId]);
+ 	}
+ 	if (instanceId == 0) {
++		modTapMarkDraw();
+ 		if (PLAYER_SHADOW_ENABLED == 0) {
+ 			return;
+ 		}
 diff --git a/src/main/script_common.c b/src/main/script_common.c
 index 59333a21b..4ea870085 100644
 --- a/src/main/script_common.c
@@ -1941,7 +1962,7 @@ index 219514678..e9b875f2c 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 8c34d8016..8b88c9de2 100644
+index 8c34d8016..20a113389 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -3,6 +3,7 @@
@@ -1952,7 +1973,7 @@ index 8c34d8016..8b88c9de2 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -498,7 +499,828 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -498,7 +499,859 @@ void tamerTickOverworld(int16_t instanceId)
  	tickAnimation(&TAMER_ENTITY.entity);
  }
  
@@ -1975,8 +1996,6 @@ index 8c34d8016..8b88c9de2 100644
 +	int32_t panX, panY; /* host: the camera's drag so far, in picture pixels (the finger's move, reversed) */
 +	int16_t footX, footY; /* game: where the Tamer's feet are in the picture, from its centre (the host's zoom centres near it) */
 +	uint32_t scroll; /* host: a count of the menu swipe's steps (down counts up), for a list that scrolls apart from its cursor */
-+	int16_t markX, markY; /* game: the tapped ground point, from the picture's centre */
-+	uint32_t markOn; /* game: 1 while the Tamer walks there */
 +} TapBlock;
 +extern int16_t MOD_PAN_X, MOD_PAN_Y; /* map.c: the camera's drag from its follow framing */
 +#define TAP_BLOCK ((volatile TapBlock *)0x807F0000)
@@ -2220,6 +2239,47 @@ index 8c34d8016..8b88c9de2 100644
 +		}
 +	}
 +	return best;
++}
++
++/* the walk's goal: a round ring on the ground that swells and shrinks, sorted like a drop shadow (behind the scenery's front
++ * layers, so the trees cover it), gone when the Tamer has arrived */
++void modTapMarkDraw(void)
++{
++	static const int16_t c[16] = { 256, 237, 181, 98, 0, -98, -181, -237, -256, -237, -181, -98, 0, 98, 181, 237 };
++	static int16_t t = 0;
++	SVECTOR v[4];
++	long xy[4];
++	long depth, flag;
++	POLY_F4 *p;
++	int32_t i, j, r, w;
++
++	if (!tapActive) {
++		t = 0;
++		return;
++	}
++	t++;
++	r = 80 + ((t & 31) < 16 ? t & 15 : 31 - (t & 31)) * 3;
++	setRotTransMatrix(&GsWSMATRIX);
++	for (i = 0; i < 16; i++) {
++		for (j = 0; j < 4; j++) {
++			w = (i + (j & 1)) & 15;
++			v[j].vx = tapFinX + (c[w] * (j < 2 ? r : r - 18) >> 8);
++			v[j].vy = ENTITY_TABLE[0]->posData->location.vy;
++			v[j].vz = tapFinZ + (c[(w + 12) & 15] * (j < 2 ? r : r - 18) >> 8);
++		}
++		RotTransPers4(&v[0], &v[1], &v[2], &v[3], &xy[0], &xy[1], &xy[2], &xy[3], &depth, &flag);
++		p = (POLY_F4 *)GsGetWorkBase();
++		SetPolyF4(p);
++		p->r0 = 255;
++		p->g0 = 230;
++		p->b0 = 80;
++		*(long *)&p->x0 = xy[0];
++		*(long *)&p->x1 = xy[1];
++		*(long *)&p->x2 = xy[2];
++		*(long *)&p->x3 = xy[3];
++		AddPrim(ACTIVE_ORDERING_TABLE->org + 0xFFD, p);
++		GsSetWorkBase((PACKET *)(p + 1));
++	}
 +}
 +
 +static uint32_t tapSteer(void)
@@ -2756,14 +2816,6 @@ index 8c34d8016..8b88c9de2 100644
 +	uint32_t savedChanged = CHANGED_INPUT;
 +
 +	POLLED_INPUT |= tapSteer();
-+	if (TAP_BLOCK->magic == TAP_MAGIC) {
-+		int16_t mx = tapFinX, my = (int16_t)TAMER_ENTITY.entity.posData->location.vy, mz = tapFinZ;
-+
-+		worldPosToScreenPos2(&mx, &my, &mz);
-+		TAP_BLOCK->markX = mx;
-+		TAP_BLOCK->markY = my;
-+		TAP_BLOCK->markOn = tapActive;
-+	}
 +	if (tapSquare) {
 +		CHANGED_INPUT |= 0x80;
 +		tapSquare = 0;
