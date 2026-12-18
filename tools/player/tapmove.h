@@ -90,7 +90,8 @@ static void tap_press(int wx, int wy, int dx, int dy, int dw, int dh, int pic_w,
   if (is_new) { tap_ox = wx; tap_oy = wy; }
   if (!is_new && tap_drag_mode() && (fabsf(wx - tap_ox) > dh * 0.06f || fabsf(wy - tap_oy) > dh * 0.06f)) tap_swiped = true;
   if (!is_new && tap_defer) {   /* a drag in a menu scrolls: Up or Down once for each step of the finger */
-    if (fabsf(wx - tap_ox) > dh * 0.03f || fabsf(wy - tap_oy) > dh * 0.03f) tap_swiped = true;
+    float slop = (tap_ctx & TAP_CTX_WALK) ? dh * 0.06f : dh * 0.03f;   /* a finger on the field wobbles: a tap on a map exit must not turn into a camera drag */
+    if (hypotf(wx - tap_ox, wy - tap_oy) > slop) tap_swiped = true;
     if (tap_swiped && !(tap_ctx & TAP_CTX_WALK) && fabsf(wy - tap_ay) >= dh * 0.07f) { bool dn = wy < tap_ay; tap_dir_id = dn ? 5 : 4; tap_dir_hold = 2; tap_ay = wy; tap_state.scroll += dn ? 1u : (uint32_t)-1; }
   }
   if (!is_new && (tap_ctx & TAP_CTX_WALK) && tap_swiped && !tap_pinch) {   /* on the field a drag pans the camera: the world follows the finger */
