@@ -118,6 +118,9 @@ heap check knows the two presence tests exclude each other). Thundermon likewise
 on the days the resident challenger Vademon waits there: the screen's heap has no room for Vademon, its two wild
 Digimon and Thundermon together.
 
+On Freezeland 89 the blizzard Sorcermon stands at (850, -2150), a tile centre on the right side of the corridor south of the
+z = -1400 band, the spot Council marked (it was at (-150, -150)); it is inside the reachable area and leaves the corridor open.
+
 Solarmon also basks on Trash Mountain (164) in a heat wave (Panon's request; the Gear Savannah group rolls it, 3 of 32): the same visitor,
 stats, fight and Sage Fruit, standing on the slab in the middle of the path at (650, -750). The screen has no free slot either, so it takes
 the second Geremon's (`take_over(geremon2, ..., when=weather.heat)`); the first Geremon stays and the other Digimon come as ever. It stays away on the day the resident challenger Sukamon waits there (the screen's heap has no room for both models).
