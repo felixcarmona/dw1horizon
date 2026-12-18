@@ -474,7 +474,7 @@ for the scene.
 ### Items (`handleEvoItems`, `item.c:2179`)
 
 Items 0x47..0x72 → `EVOLUTION_ITEM_TARGET[item-0x47]` only if `level(target) - 1 == current level`; Giga Hand (0x7D) →
-Gigadramon (0x40), Noble Mane (0x7E, Rookie only) → Panjyamon (0x3F), Metalbanana (0x7F) → MetalEtemon (0x41); 0x7D and
+Gigadramon (0x40), Noble Mane (0x7E, Rookie only) → Panjyamon (0x3F) on the disc, GrapLeomon (306) in the mod, Metalbanana (0x7F) → MetalEtemon (0x41); 0x7D and
 0x7F are only accepted by a Champion. Patch 0323: an item evolves like any other evolution, with the stat gains, the lifetime and the tamer level chance.
 
 North Star (92) targets Whamon (24). With NEW DIGIMON on Whamon is an Ultimate, so North Star requires a

@@ -1563,7 +1563,7 @@
     "111": "Red Ruby requires an Ultimate before Mega Phoenixmon; explicit off levels preserve the original Champion stage.",
     "112": "Beetlepearl requires an Ultimate before Mega HerculesKabuterimon; explicit off levels preserve the original Champion stage.",
     "127": "Metalbanana requires an Ultimate before Mega MetalEtemon.",
-    "126": "Noble Mane requires a Champion before Ultimate Panjyamon, removing the Rookie-to-Ultimate item skip."
+    "126": "Noble Mane requires a Champion before Ultimate GrapLeomon, removing the Rookie-to-Ultimate item skip."
   },
   "removed_routes": [
     {"from": "Datamon", "to": "Chaosdramon", "reason": "Chaosdramon comes only from its evolution item (post-game reward)."},
