@@ -1,6 +1,6 @@
 # R1's price (§3.2): with the Motor broken the high ground sinks and Birdramon's nest falls in. Birdramon comes down to the
 # Great Canyon Top Area (37), on the flat rock slab right of the dark tower doorway (Panon's red circle), looking for whoever did it.
-# The screen's three Goblimon never stand there and its three Weedmon step away while she waits (only Birdramon stays on it). After the fight it joins the city, still angry.
+# The screen's three Goblimon and three Weedmon step away while she waits there (only Birdramon stays on it). After the fight it joins the city, still angry.
 # Keep the original recruitment reward and city arrival (s124 section 51), including the prosperity-50 boundary.
 from dw import *
 from dw.base.great_canyon_top_area_37 import area, goblimon0, goblimon1, goblimon2, weedmon3, weedmon4, weedmon5
@@ -11,18 +11,13 @@ birdramon = area.npc(Species.Birdramon, at=(-418, 310), range=0, autotalk=True, 
                      when=root1 and not recruited(Species.Birdramon))
 
 
-# No Goblimon on this screen at all, whatever the story (Council, Panon, 2026-12-18): the three of the base map step away every
-# time the screen is entered (the condition is always true: a base screen's on_enter needs a when=).
-@area.on_enter(when=root1 or not root1)
-def no_goblimon():
+# Only Birdramon on the screen while she waits there (Panon): the three Goblimon and three Weedmon step away as the screen is
+# entered, under the very condition of her presence (root1 and not recruited), and are back once she has joined.
+@area.on_enter(when=root1 and not recruited(Species.Birdramon))
+def no_wilds():
     goblimon0.leave()
     goblimon1.leave()
     goblimon2.leave()
-
-
-# Only Birdramon on the screen while she waits there (Panon): the three Weedmon step away too until she is recruited.
-@area.on_enter(when=root1 and not recruited(Species.Birdramon))
-def no_weedmon():
     weedmon3.leave()
     weedmon4.leave()
     weedmon5.leave()

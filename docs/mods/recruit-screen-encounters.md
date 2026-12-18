@@ -22,7 +22,7 @@ return. Original-story builds are unchanged.
 The rule (no other Digimon, wild or NPC, on a screen while a recruit waits there) is for the recruits added in Horizon, with
 one exception by the Council's word (Panon, 2026-12-18): Shellmon, a base-game recruit, keeps it on Great Canyon 127 (no
 Goblimon while he waits). Every other recruit of the original game keeps the screen's other Digimon as the original places
-them; Numemon (220), the second Numemon and Nanimon stay original. Great Canyon Top Area 37 never has Goblimon.
+them; Numemon (220), the second Numemon and Nanimon stay original. On Great Canyon Top Area 37 the three Goblimon and three Weedmon are away only while Birdramon waits there (Motor broken, unrecruited) and return after her recruit.
 
 On screen 56, the original USA game always places the three Soulmon; its MAPHEAD
 has no time or flag test for them. In the extended story, Phantomon takes their
