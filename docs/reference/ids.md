@@ -430,10 +430,10 @@ The save copies the first 0x17C bytes: 212 + 33 + 100 + the first **35 pstats**.
 
   A won cup sets 15 + cup for the cups 0–22. The Field cups (30–37) set 57, 62, 63, 85, 99, 102, 119 and 138, and the
   Dark, Holy, Aqua, Blade and Gaia cups (38–42) set 314–318 the Aberration cup (43) sets 327 and the V-H cup (44) 328 (`modCupWonTrigger`); cups 23–29 set 145, 146, 156, 157, 177,
-  183 and 184. All are kept by New Game+. Cups 24–26 are removed, so 156, 157 and 177 are never set now.
+  183 and 184. All are kept by New Game+. Cups 24–26 are removed, so 146, 156 and 157 are never set now.
 
-  The medals: 0x16C + medal for 0-19, 641 for 20, 643-648 for 21-26 and 637-639 for 27-29 (`MEDAL_TRIGGER`; a medal
-  past 29 needs another free block). 642 is New Game+, 649 Myotismon's raised flag. All are kept by New Game+.
+  The medals: 0x16C + medal for 0-19, 641 for 20, 643-648 for 21-26, 637-639 for 27-29 and 585 for 30 (`MEDAL_TRIGGER`; a medal
+  past 30 needs another free trigger). 642 is New Game+, 649 Myotismon's raised flag. All are kept by New Game+.
   648 is also the story flag `machine_new_explained` (Jijimon explaining the save machine), set since before medal 26 existed: that
   is how 0.0.13 gave Hard Clear to saves that never played HARD. Medal 26 is retired and hidden, so the shared bit does nothing.
 

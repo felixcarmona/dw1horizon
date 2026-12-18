@@ -7,7 +7,10 @@ medal of the rink's hardest cup ([curling](curling.md)). The rules are data:
 
 | Id | Medal | Earned by |
 |---|---|---|
-| 0-3 | Grade, Version, Type, Special Cups | winning every cup of the group |
+| 0 | Grade Cups | the Grade E, D, C, B, A and S cups |
+| 1 | Version Cups | the V-1, V-2, V-3, V-4, V-0 and V-H cups |
+| 2 | Classic Specialties | the original game's seven specialty cups, Fire to Filth |
+| 3 | Type Cups | the Dino, Wing, Beast, Humanoid, Beetle and Aberration cups (a save that has the medal keeps it) |
 | 4 | 100 Wins | 100 matches won in tournaments (not cups won); awarded as soon as the count is reached |
 | 5 | Classic Techniques | the 57 techniques of the original game learned |
 | 6 | Classic Master | raising the 61 original Digimon |
@@ -29,11 +32,12 @@ medal of the rink's hardest cup ([curling](curling.md)). The rules are data:
 | 22 | Second Journey | saving the island again in a New Game+ run (the story gives it, no row) |
 | 23 | Master Tamer | tamer level 10 (kind `tamerLevel`; a save already there earns it at once) |
 | 24 | Field Cups | winning all eight Field cups (kind `allCups`) |
-| 25 | Specialty Cups | winning the seven attribute cups and the Unholy, Holy, Aqua, Blade and Rock cups (kind `allCups`) |
+| 25 | Horizon Specialties | winning the seven original specialty cups and the Unholy, Holy, Aqua, Blade and Rock cups (kind `allCups`) |
 | 26 | (retired) | was Hard Clear: no medal asks for a difficulty. Never awarded and never shown; a save that has it keeps the bit |
 | 27 | Chaos Breaker | beating NeoCrimson on the summit (the story gives it; its row only hides it: NEW DIGIMON and EXTENDED STORY on) |
 | 28 | Last Farewell | beating the spirit of a [departed partner](departed-partner.md) in Overdell Cemetery (the story gives it, no row) |
 | 29 | Card Master | beating every [card duel](card-duels.md) rival, in any order, each by talking to it where it stands (the story gives it, no row; the rivals offer only with EXTENDED STORY on) |
+| 30 | Attribute Cups | the Data, Vaccine and Virus cups (kind `allCups`; checked every tick, so a save that already won them gets it) |
 
 - A classic medal does not change with the options: Classic Collection counts only the original cards even with NEW CARDS on.
 - Horizon Master, Horizon City, Full Collection and Chaos Breaker wait for their option (Chaos Breaker for two: the
@@ -55,9 +59,9 @@ medal of the rink's hardest cup ([curling](curling.md)). The rules are data:
   level and brings Tsunomon, and no longer gives the medal.
 
 Medals 0-19 are the triggers `0x16C + medal`; medal 20 is trigger 641, medals 21-26 are triggers 643-648 and medals 27 to
-29 are triggers 637 to 639 (`MEDAL_TRIGGER`, ids.h), because `0x180` is the shop stock, 642 is New Game+ and 649 Myotismon's raised flag.
-637-639 are `0x200 +` 125-127, species with no raised flag of their own. They are all taken: a
-medal past 29 needs another free block of triggers. New Game+ keeps every medal trigger (`NG_PLUS_KEPT`).
+29 are triggers 637 to 639 and medal 30 is trigger 585 (`MEDAL_TRIGGER`, ids.h), because `0x180` is the shop stock, 642 is New Game+ and 649 Myotismon's raised flag.
+637-639 are `0x200 +` 125-127 and 585 is `0x200 +` 73, species with no raised flag of their own.
+A medal past 30 needs another free trigger. New Game+ keeps every medal trigger (`NG_PLUS_KEPT`).
 
 ## The Medals view
 
