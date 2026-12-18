@@ -18,7 +18,8 @@ def shellmon_waits_for_the_motor():
 
 # Resident challenges (content/tables/resident-challenges.json): once the game is beaten, the day Shellmon is the challenger
 # and has not been beaten yet it waits here, stronger; any other day it is home.
-shellmon = site.npc(Species.Shellmon, at=(2150, -1400), hp=2500, mp=2500, offense=250, defense=250, speed=250, brain=250, bits=300, range=0, still=True, when=challenger == CH_SHELLMON, alone=challenger == CH_SHELLMON)
+# No wild Goblimon either while the recruit Shellmon waits (the Motor broken, himself not yet in the city): `alone=` keeps the screen's wilds away.
+shellmon = site.npc(Species.Shellmon, at=(2150, -1400), hp=2500, mp=2500, offense=250, defense=250, speed=250, brain=250, bits=300, range=0, still=True, when=challenger == CH_SHELLMON, alone=(root1 and not recruited(Species.Shellmon)) or challenger == CH_SHELLMON)
 
 
 
