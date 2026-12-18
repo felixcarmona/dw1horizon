@@ -22,7 +22,8 @@ class FinisherProof(unittest.TestCase):
         data = load()
         missing = []
         for t, s in sorted(species.load_content().items()):
-            if 'partner' not in s: continue
+            # off_chart: partner data, but the player cannot raise it (not on the chart, not in Cheats' Evolve list)
+            if 'partner' not in s or s.get('off_chart'): continue
             ids = [species.id_of('techs', n, 'test') for n in (s.get('techniques') or []) if n is not None]
             fin = [m for m in ids if m in FINISHERS]
             if not fin: continue
