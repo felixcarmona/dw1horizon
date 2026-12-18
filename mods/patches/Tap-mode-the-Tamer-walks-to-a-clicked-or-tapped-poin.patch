@@ -1,4 +1,4 @@
-From cc941d2b067c16db8e280a09fee979533da2f606 Mon Sep 17 00:00:00 2001
+From 578d38c21cb89402772939b4c147d92a4605f1ab Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -21,17 +21,17 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/mod_lab_menu.inc |  40 +-
  src/main/script_common.c  |  72 +++-
  src/main/script_textbox.c |  32 +-
- src/main/tamer.c          | 812 ++++++++++++++++++++++++++++++++++++++
+ src/main/tamer.c          | 822 ++++++++++++++++++++++++++++++++++++++
  src/main/ui.c             |   5 +
  src/main/utils2.c         |  13 +
- src/shop/script_menu.c    |  88 ++++-
+ src/shop/script_menu.c    |  88 +++-
  src/std/std_hud.c         |  37 +-
  src/std/std_main.c        |   2 +
  src/vs/vs_combat.c        |   2 +
- 23 files changed, 1920 insertions(+), 71 deletions(-)
+ 23 files changed, 1930 insertions(+), 71 deletions(-)
 
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
-index 6c1b36da..f96c55e2 100644
+index 6c1b36da0..f96c55e2e 100644
 --- a/src/btl/battle_main.c
 +++ b/src/btl/battle_main.c
 @@ -74,6 +74,7 @@ void startBattleIdleAnimation(DigimonEntity *entity, Stats *stats, int32_t flags
@@ -51,7 +51,7 @@ index 6c1b36da..f96c55e2 100644
  		}
  		BATTLE_FRAME_COUNT++;
 diff --git a/src/dget/dget.c b/src/dget/dget.c
-index fe150060..dfeba8a9 100644
+index fe1500607..dfeba8a98 100644
 --- a/src/dget/dget.c
 +++ b/src/dget/dget.c
 @@ -719,10 +719,15 @@ void renderTournamentTextbox(void)
@@ -108,7 +108,7 @@ index fe150060..dfeba8a9 100644
  			writePStat(PSTAT_TOURNAMENT_ID, entry & 0x3f);
  			SCRIPT_STATE_2 = 3;
 diff --git a/src/doo2/doo2.c b/src/doo2/doo2.c
-index ccb97352..3f87d872 100644
+index ccb973524..3f87d8728 100644
 --- a/src/doo2/doo2.c
 +++ b/src/doo2/doo2.c
 @@ -48,6 +48,9 @@ void DOO2_renderTriShard(Doo2Shard *drift, int32_t unused1, int16_t speed, int16
@@ -179,7 +179,7 @@ index ccb97352..3f87d872 100644
  		playSound(0, 3);
  	}
 diff --git a/src/duel/duel.c b/src/duel/duel.c
-index 57ac3423..c78337a6 100644
+index 57ac34232..c78337a63 100644
 --- a/src/duel/duel.c
 +++ b/src/duel/duel.c
 @@ -1520,10 +1520,65 @@ static void duelCursorStep(int32_t step)
@@ -312,7 +312,7 @@ index 57ac3423..c78337a6 100644
  			duelFinish();
  			return;
 diff --git a/src/fish/fish.c b/src/fish/fish.c
-index 23f7b33b..9851816b 100644
+index 23f7b33b3..9851816bc 100644
 --- a/src/fish/fish.c
 +++ b/src/fish/fish.c
 @@ -135,6 +135,9 @@ int32_t FISH_isWithinCastRange(VECTOR *pos, int32_t extra);
@@ -381,7 +381,7 @@ index 23f7b33b..9851816b 100644
  
  	createAnimatedUIBox(menu->boxId, 0, features, &menu->finalPos, &menu->startPos,
 diff --git a/src/main/battle_tick.c b/src/main/battle_tick.c
-index 1412aa43..e0b70d40 100644
+index 1412aa431..e0b70d401 100644
 --- a/src/main/battle_tick.c
 +++ b/src/main/battle_tick.c
 @@ -1,3 +1,4 @@
@@ -460,7 +460,7 @@ index 1412aa43..e0b70d40 100644
  		    COMBAT_DATA_PTR->fighter[0].finisherGoal) {
  			COMBAT_DATA_PTR->player.bufferedCommand[0] = 0xb;
 diff --git a/src/main/bubble.c b/src/main/bubble.c
-index 5ee39112..d09a598d 100644
+index 5ee391129..d09a598d1 100644
 --- a/src/main/bubble.c
 +++ b/src/main/bubble.c
 @@ -762,6 +762,7 @@ static void drawRingBubble(int32_t j, int32_t cx, int32_t cy, int32_t depth,
@@ -483,7 +483,7 @@ index 5ee39112..d09a598d 100644
  	}
  	MOD_RING_SHOWN[2] = big < 0 ? 0 :
 diff --git a/src/main/game_menu.c b/src/main/game_menu.c
-index 75e765b2..d5ca6288 100644
+index 75e765b25..d5ca6288d 100644
 --- a/src/main/game_menu.c
 +++ b/src/main/game_menu.c
 @@ -193,7 +193,11 @@ void renderMedalView(void);
@@ -1145,7 +1145,7 @@ index 75e765b2..d5ca6288 100644
  			fadeToBlack(0x14);
  			SCRIPT_STATE_2 = 0x39;
 diff --git a/src/main/inventory.c b/src/main/inventory.c
-index 5f6ac9e1..ada70b47 100644
+index 5f6ac9e17..ada70b474 100644
 --- a/src/main/inventory.c
 +++ b/src/main/inventory.c
 @@ -254,7 +254,7 @@ void createItemOption(void)
@@ -1310,7 +1310,7 @@ index 5f6ac9e1..ada70b47 100644
  		                    (RenderFunction)renderSortOption);
  	}
 diff --git a/src/main/main.c b/src/main/main.c
-index ac1ee1f4..4ae628a8 100644
+index ac1ee1f4d..4ae628a83 100644
 --- a/src/main/main.c
 +++ b/src/main/main.c
 @@ -118,6 +118,7 @@ void tickTextboxHandling(void);
@@ -1378,7 +1378,7 @@ index ac1ee1f4..4ae628a8 100644
  	modFpsBeginFrame();
  	processInput();
 diff --git a/src/main/main_menu.c b/src/main/main_menu.c
-index aa9d30c3..3235b543 100644
+index aa9d30c31..3235b5430 100644
 --- a/src/main/main_menu.c
 +++ b/src/main/main_menu.c
 @@ -267,6 +267,8 @@ int32_t MEMORY_CARD_ERROR;
@@ -1496,7 +1496,7 @@ index aa9d30c3..3235b543 100644
  	hi = (uint32_t)(CHANGED_INPUT & 0xFFFF0000) >> 0x10;
  	input = 0;
 diff --git a/src/main/map.c b/src/main/map.c
-index abcf8936..c2a68138 100644
+index abcf89366..c2a68138d 100644
 --- a/src/main/map.c
 +++ b/src/main/map.c
 @@ -215,6 +215,7 @@ extern int8_t PARTNER_WAYPOINT_CURRENT;
@@ -1587,7 +1587,7 @@ index abcf8936..c2a68138 100644
  	SetTransMatrix(&GsWSMATRIX);
  	copyVector(&target, worldTarget);
 diff --git a/src/main/mod_feed.c b/src/main/mod_feed.c
-index 08638ccf..227d3a00 100644
+index 08638ccf3..227d3a001 100644
 --- a/src/main/mod_feed.c
 +++ b/src/main/mod_feed.c
 @@ -362,7 +362,7 @@ static void feedOpenBoxes(void)
@@ -1640,7 +1640,7 @@ index 08638ccf..227d3a00 100644
  			feedMoveCursor(feedCursor - 2);
  		} else if (pressed & 0x4000) {
 diff --git a/src/main/mod_lab_menu.inc b/src/main/mod_lab_menu.inc
-index 3478dc6a..a7d9a6f6 100644
+index 3478dc6a0..a7d9a6f6c 100644
 --- a/src/main/mod_lab_menu.inc
 +++ b/src/main/mod_lab_menu.inc
 @@ -6,6 +6,14 @@
@@ -1719,7 +1719,7 @@ index 3478dc6a..a7d9a6f6 100644
          modLabMessage = NULL;
          if (pressed & PAD_SELECT) break;
 diff --git a/src/main/script_common.c b/src/main/script_common.c
-index 59333a21..4ea87008 100644
+index 59333a21b..4ea870085 100644
 --- a/src/main/script_common.c
 +++ b/src/main/script_common.c
 @@ -808,11 +808,21 @@ static void updateShopItemDescription(ItemMenuBox *box)
@@ -1871,7 +1871,7 @@ index 59333a21..4ea87008 100644
  			if (ITEM_MENU_TYPE == 1) {
  				MONEY += SHOP_AMOUNT * SHOP_ITEM_PRICE;
 diff --git a/src/main/script_textbox.c b/src/main/script_textbox.c
-index 21951467..e9b875f2 100644
+index 219514678..e9b875f2c 100644
 --- a/src/main/script_textbox.c
 +++ b/src/main/script_textbox.c
 @@ -24,6 +24,7 @@ extern int32_t ACTIVE_SCRIPT;
@@ -1941,7 +1941,7 @@ index 21951467..e9b875f2 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 8c34d801..657ac9a6 100644
+index 8c34d8016..8b88c9de2 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -3,6 +3,7 @@
@@ -1952,7 +1952,7 @@ index 8c34d801..657ac9a6 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -498,7 +499,818 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -498,7 +499,828 @@ void tamerTickOverworld(int16_t instanceId)
  	tickAnimation(&TAMER_ENTITY.entity);
  }
  
@@ -1975,6 +1975,8 @@ index 8c34d801..657ac9a6 100644
 +	int32_t panX, panY; /* host: the camera's drag so far, in picture pixels (the finger's move, reversed) */
 +	int16_t footX, footY; /* game: where the Tamer's feet are in the picture, from its centre (the host's zoom centres near it) */
 +	uint32_t scroll; /* host: a count of the menu swipe's steps (down counts up), for a list that scrolls apart from its cursor */
++	int16_t markX, markY; /* game: the tapped ground point, from the picture's centre */
++	uint32_t markOn; /* game: 1 while the Tamer walks there */
 +} TapBlock;
 +extern int16_t MOD_PAN_X, MOD_PAN_Y; /* map.c: the camera's drag from its follow framing */
 +#define TAP_BLOCK ((volatile TapBlock *)0x807F0000)
@@ -2150,7 +2152,7 @@ index 8c34d801..657ac9a6 100644
 +			}
 +			TAP_MAP[idx] = d + 1;
 +			TAP_QUEUE[tail++] = idx;
-+			if (tapKind(idx) == 0 || idx == goal) {
++			{ /* a trigger counts too: a tap past a map exit walks onto it (it was left out, so exits never fired) */
 +				dd = (nx - gx) * (nx - gx) + (ny - gy) * (ny - gy);
 +				if (dd < bestd) {
 +					bestd = dd;
@@ -2754,6 +2756,14 @@ index 8c34d801..657ac9a6 100644
 +	uint32_t savedChanged = CHANGED_INPUT;
 +
 +	POLLED_INPUT |= tapSteer();
++	if (TAP_BLOCK->magic == TAP_MAGIC) {
++		int16_t mx = tapFinX, my = (int16_t)TAMER_ENTITY.entity.posData->location.vy, mz = tapFinZ;
++
++		worldPosToScreenPos2(&mx, &my, &mz);
++		TAP_BLOCK->markX = mx;
++		TAP_BLOCK->markY = my;
++		TAP_BLOCK->markOn = tapActive;
++	}
 +	if (tapSquare) {
 +		CHANGED_INPUT |= 0x80;
 +		tapSquare = 0;
@@ -2772,7 +2782,7 @@ index 8c34d801..657ac9a6 100644
  	int16_t rotation;
  	int16_t quadrant;
 diff --git a/src/main/ui.c b/src/main/ui.c
-index 6f789b13..cde12511 100644
+index 6f789b137..cde12511d 100644
 --- a/src/main/ui.c
 +++ b/src/main/ui.c
 @@ -104,6 +104,8 @@ void tickUIBox(int32_t instanceId)
@@ -2795,7 +2805,7 @@ index 6f789b13..cde12511 100644
  	drawLine2P(color1, rect->x + 3, rect->y + 3, rect->x + 3, rect->y + rect->h - 3, 6 - instanceId, 0);
  	drawLine2P(color1, rect->x + rect->w - 4, rect->y + 3, rect->x + rect->w - 4,
 diff --git a/src/main/utils2.c b/src/main/utils2.c
-index 56fb2e71..c8b2eafb 100644
+index 56fb2e71d..c8b2eafbe 100644
 --- a/src/main/utils2.c
 +++ b/src/main/utils2.c
 @@ -592,6 +592,9 @@ static void modPauseHintHide(u_long *saved)
@@ -2826,7 +2836,7 @@ index 56fb2e71..c8b2eafb 100644
  			PAUSE_INPUT_PREVIOUS = PAUSE_INPUT;
  			modPauseHintHide(hintPixels);
 diff --git a/src/shop/script_menu.c b/src/shop/script_menu.c
-index 4f505a1d..a8928fd5 100644
+index 4f505a1d7..a8928fd5f 100644
 --- a/src/shop/script_menu.c
 +++ b/src/shop/script_menu.c
 @@ -50,6 +50,7 @@ extern uint8_t MAIN_D_80134F90;
@@ -2993,7 +3003,7 @@ index 4f505a1d..a8928fd5 100644
  
  void openAmountBox(int32_t kind)
 diff --git a/src/std/std_hud.c b/src/std/std_hud.c
-index ad272034..c57b0011 100644
+index ad2720341..c57b00119 100644
 --- a/src/std/std_hud.c
 +++ b/src/std/std_hud.c
 @@ -1735,8 +1735,41 @@ void STD_removeFinisherChargeup(void)
@@ -3057,7 +3067,7 @@ index ad272034..c57b0011 100644
  			COMBAT_DATA_PTR->player.bufferedCommand[0] = 0xb;
  			playSound(0, 3);
 diff --git a/src/std/std_main.c b/src/std/std_main.c
-index ee7213da..52ecddda 100644
+index ee7213daf..52ecddda7 100644
 --- a/src/std/std_main.c
 +++ b/src/std/std_main.c
 @@ -304,6 +304,7 @@ void STD_tickFighterCounter(void);
@@ -3077,7 +3087,7 @@ index ee7213da..52ecddda 100644
  	}
  
 diff --git a/src/vs/vs_combat.c b/src/vs/vs_combat.c
-index dad4ffd4..97aef9d5 100644
+index dad4ffd4c..97aef9d52 100644
 --- a/src/vs/vs_combat.c
 +++ b/src/vs/vs_combat.c
 @@ -76,6 +76,7 @@ int16_t VS__checkEndCondition(void);

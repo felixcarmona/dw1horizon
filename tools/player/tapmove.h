@@ -27,6 +27,8 @@ typedef struct {
   int32_t pan_x, pan_y;  /* host: how far a drag has moved the camera, in picture pixels (the finger's move, reversed) */
   int16_t foot_x, foot_y;/* game: where the Tamer's feet are in the picture, from its centre */
   uint32_t scroll;         /* host: a count of the menu swipe's steps (down counts up) */
+  int16_t mark_x, mark_y;  /* game: the tapped ground point, from the picture's centre */
+  uint32_t mark_on;        /* game: the Tamer walks there: the host draws the marker */
 } TapBlock;
 
 static bool tap_on;                 /* --tap, or the setting */
@@ -38,6 +40,7 @@ static float tap_zcx = 0.5f, tap_zcy = 0.5f;   /* the crop's centre, as fraction
 static float tap_z0x, tap_z0y;      /* the crop's top left, as fractions of the picture */
 static float tap_panf_x, tap_panf_y, tap_lx, tap_ly;   /* the pan so far (picture pixels), where the finger was last */
 static bool tap_free_cam;           /* the player panned and has not walked since: the zoom does not hold the Tamer in view */
+static bool tap_mark_on; static int16_t tap_mark_x, tap_mark_y;   /* the walk's goal marker (the game says where) */
 static bool tap_pinch;              /* a second finger is down: this touch is a zoom */
 static TapBlock tap_state;          /* what the host knows */
 static bool tap_dirty;
@@ -163,7 +166,8 @@ static void tap_publish(uint8_t *ram, size_t size) {
   }
   b->scroll = tap_state.scroll; b->pan_x = tap_state.pan_x; b->pan_y = tap_state.pan_y;
   b->x = tap_state.x; b->y = tap_state.y; b->down = (tap_ctx & TAP_CTX_WALK) ? 0 : tap_state.down; b->pic_w = tap_state.pic_w;
-  b->seq = tap_state.seq; b->game = 0; b->magic = TAP_MAGIC;
+  tap_mark_on = b->magic == TAP_MAGIC && b->mark_on && (tap_ctx & TAP_CTX_WALK); tap_mark_x = b->mark_x; tap_mark_y = b->mark_y;
+    b->seq = tap_state.seq; b->game = 0; b->magic = TAP_MAGIC;
   tap_dirty = false;
 }
 #endif
