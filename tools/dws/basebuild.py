@@ -615,9 +615,10 @@ def build(sources, out, exe='original', lang='en', text=(), lock=None, update_lo
                       mods, refresh, log, mods_root, text_source, strict)
 
 
-def write_views(sources, folder, exe='original', base=BASE, mods=None, text_source='us', target=None):
+def write_views(sources, folder, exe='original', base=BASE, mods=None, text_source='us', target=None, profile='original'):
     """The base views lowered as a build() of these arguments lowers them (both targets it asks: the text keys' 'original'
-    and compile_base_story's, or only `target`) into `folder` -> [its files]; the story passes of tools/derive share them (lower.write_views)."""
+    and compile_base_story's, or only `target`) into `folder` -> [its files]; the story passes of tools/derive share them (lower.write_views).
+    With 'original' among them, the mods of `sources` too, as its compile_sources lowers them (lower.write_mods)."""
     from . import recruitment
     from .py import lower as PL, naming as N
     owner = os.path.join(ROOT, 'story', 'mods', recruitment.MOD)
@@ -632,6 +633,16 @@ def write_views(sources, folder, exe='original', base=BASE, mods=None, text_sour
             PL.TARGET['exe'] = t
             try: files.append(PL.write_views(base, folder))
             finally: PL.TARGET['exe'] = 'original'
+        if extended and target in (None, 'original'):
+            level = {'original': 0, 'mods': 1, 'species': 1, 'story-state': 2}[exe]     # (build.compile_sources's)
+            files += [p for p in [PL.write_mods(list(sources), folder, level, exe, profile)] if p]
+    from . import parser as P                  # the story files the passes parse besides the views (parser.stored_tree)
+    for p in sorted(set(glob.glob(os.path.join(ROOT, 'story', 'core', '**', '*.dws'), recursive=True) +
+                        glob.glob(os.path.join(MODS, '**', '*.dws'), recursive=True) +
+                        glob.glob(os.path.join(base, '**', '*.dws'), recursive=True) +
+                        glob.glob(os.path.join(ROOT, 'story', '*.dws')) +
+                        [os.path.abspath(f) for f in sources if f.endswith('.dws')])):
+        with open(p, encoding='utf-8') as f: P.store_tree(P.trees_folder(folder), f.read())
     return files
 
 

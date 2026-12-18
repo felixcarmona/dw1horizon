@@ -275,7 +275,9 @@ def run_views(root, folder, argv, target, facts=None):
     """One producer of the shared base views (a unit of prepare): the story/base views lowered for target as the passes
     of this command line lower them, into folder (dws.py story-build --write-base-views: lower.write_views)."""
     argv = argv + ['--write-base-views', folder, '--views-target', target]
-    r = runner.run_script('tools/dws.py', argv, env=pass_env(facts), check=False)
+    env = pass_env(facts)
+    env['DWS_LOWERED'] = os.path.join(folder, 'lowered')     # (named in the mods' lowering it keeps, never written: lower.write_mods)
+    r = runner.run_script('tools/dws.py', argv, env=env, check=False)
     if r.code:
         raise runner.StepError(f'$ tools/dws.py {" ".join(argv)}\nexit {r.code}\n{r.out[-3000:]}')
     return r.out
@@ -326,6 +328,7 @@ def run_pass(root, d, argv, lowered, scrn, archive=None, facts=None, later=False
     env['DW_HEAP_LATER'] = side if later else None
     env['DWS_BASE_VIEWS'] = views
     env['DW_RELEASE_VERIFIED'] = '1' if verified else None     # (__main__.py --release-verified: never from the caller's environment)
+    env['DWS_PARSE_TREES'] = views and os.path.join(views, 'trees')      # (dws/parser.py trees_folder: prepare's)
     r = runner.run_script('tools/dws.py', argv + ['-o', os.path.join(d, 'DG.SCN')], env=env, check=False)
     with open(os.path.join(d, 'dws.log'), 'w') as f:
         f.write(r.out)
