@@ -2711,6 +2711,9 @@ int main(int argc, char **argv) {
       static int shown_kind, shown_key; OnStatus ost; char nt[160]; int nkey;
       on_status(online, &ost);
       int nk = on_notice(&ost, nt, sizeof nt, &nkey);
+      /* a development build (0.0.14-dev.56+..., or DEV) is refused by the public server on purpose, and "update to 0.0.14" cannot
+       * help it (it is already past that release): no banner, online simply stays off for it */
+      if ((nk == ON_N_VERSION || nk == ON_N_MISMATCH) && (strstr(HORIZON_VERSION, "-dev") || !strcmp(HORIZON_VERSION, "DEV"))) nk = 0;
       if (nk && (nk != shown_kind || nkey != shown_key)) {
         overlay_set_notice(nt, SDL_GetTicks() + 15000); SDL_Log("online notice: %s", nt);
       }
