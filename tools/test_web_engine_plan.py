@@ -139,6 +139,25 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(jobs[1]['deps'], [])
         self.assertEqual(jobs[2]['bundle'], [])
 
+    def test_native_module_ships_only_for_its_python_and_the_bundles_sources(self):
+        sys.path.insert(0, str(Path(engine.REPO) / 'tools'))
+        from derive.crmath import MIRRORED, source_hash
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = Path(tmp, 'bundle')
+            for rel in MIRRORED:
+                (bundle / 'tools' / rel).parent.mkdir(parents=True, exist_ok=True)
+                (bundle / 'tools' / rel).write_text(f'# {rel}\n')
+            name = 'dwnative.cpython-314-wasm32-emscripten.so'
+            module = Path(tmp, name)
+            module.write_bytes(b'\0asm' + source_hash(str(bundle / 'tools')).encode() + b'\0')
+            self.assertEqual(engine.native_module(str(module), str(bundle), '3.14.2'), 'tools/' + name)
+            with self.assertRaises(SystemExit):              # another Python's module
+                engine.native_module(str(module), str(bundle), '3.13.1')
+            (bundle / 'tools' / MIRRORED[0]).write_text('# edited\n')
+            self.assertIsNone(engine.native_module(str(module), str(bundle), '3.14.2'))   # built from other sources
+            (bundle / 'tools' / MIRRORED[0]).unlink()
+            self.assertIsNone(engine.native_module(str(module), str(bundle), '3.14.2'))   # an older release's bundle
+
 
 if __name__ == '__main__':
     unittest.main()

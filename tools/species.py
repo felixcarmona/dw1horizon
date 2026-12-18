@@ -1066,7 +1066,10 @@ def load_file(path):
     return validate(s)
 
 
-_LOADED = {}      # path -> ((mtime_ns, size), validated file dict): what load_content already read
+try:      # (held by tools/derive, which outlives the unit that imported this module: tools/derive/shared.py)
+    from tools.derive.shared import SPECIES_FILES as _LOADED
+except ImportError:
+    _LOADED = {}      # path -> ((mtime_ns, size), validated file dict): what load_content already read
 
 
 def _load_cached(path):

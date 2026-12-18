@@ -115,6 +115,7 @@ def py_sources(files, prog):
 def lower_py(files, prog, PL):
     out = []; os.makedirs(PL.LOWERED, exist_ok=True); mods = {}; owners = {}; texts = {}
     claims = PL.Claims(); prog.notes = []     # the run's new NPCs: slots in load order, talk sections (lower.Claims)
+    lower = PL.shared_mods(files, prog.max_opcode_level, getattr(prog, 'exe', 'original'), getattr(prog, 'profile', 'original'))
     given = {os.path.abspath(str(f)): f for f in files}
     failed = set(); said = set(); lowered = set()     # files whose lowering failed / succeeded; errors already reported (once)
     def report(e):
@@ -129,7 +130,7 @@ def lower_py(files, prog, PL):
         if d in failed: return False
         if d not in lowered:                      # (lowered again in every run: a declarations file left by an earlier run may be stale)
             try:
-                m2, _, _ = PL.lower_file(given.get(d, d), claims=claims)      # (as the writer spelled it, when it was given too)
+                m2, _, _ = lower(given.get(d, d), claims)      # (as the writer spelled it, when it was given too)
                 if m2.decl_text:
                     open(PL.lowered_path(d, 'decl'), 'w', encoding='utf-8').write(m2.decl_text)
                     PL.py_linemap(PL.lowered_path(d, 'decl'), os.path.relpath(d, ROOT), m2.decl_text, str(given.get(d, d)))
@@ -140,7 +141,7 @@ def lower_py(files, prog, PL):
     for f in progress.items(files, 'lowering', name=lambda f: os.path.basename(str(f))):
         if not str(f).endswith('.py'): out.append(f); continue
         try:
-            m, sc, mh = PL.lower_file(f, claims=claims)
+            m, sc, mh = lower(f, claims)
         except DwsError as e:
             failed.add(os.path.abspath(f)); report(e); continue
         lowered.add(os.path.abspath(f))

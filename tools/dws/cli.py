@@ -393,7 +393,8 @@ def cmd_story(a):
     if a.profile is None: a.profile = 'extended-save' if a.exe == 'story-state' else 'original'
     if a.write_base_views:
         for p in BB.write_views(mod_files(a.files), a.write_base_views, a.exe, base=os.path.abspath(a.base) if a.base else BB.BASE,
-                                mods=BB.parse_mods(a.mods), text_source=a.text_source, target=a.views_target): print(f'views: {p}')
+                                mods=BB.parse_mods(a.mods), text_source=a.text_source, target=a.views_target,
+                                profile=a.profile): print(f'views: {p}')
         return
     try:
         prog, report, run, maphead = BB.build(mod_files(a.files), a.o, a.exe, a.lang, a.text, a.lock, a.update_lock, a.profile,

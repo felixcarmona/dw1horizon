@@ -41,6 +41,7 @@ def step(a, ctx, mod, usa=(), record_cached=False):
     if getattr(a, 'keep', None):
         from . import stepstore
         stepstore.forget_run(ctx.out, mod.NAME)      # (a step stopped half way: none of what it left is used)
+    ctx.unit_keep = unit_keeper(a, ctx, mod, record_cached)
     t0 = time.perf_counter()
     try:
         with ctx.calling(), progress.section(mod.NAME):   # (with --record: what the step's own code opens, besides its scripts and units)
@@ -58,6 +59,7 @@ def step(a, ctx, mod, usa=(), record_cached=False):
     except runner.StepError as e:
         raise SystemExit(f'derive: step {mod.NAME} failed: {e}')
     finally:
+        keeper, ctx.unit_keep = ctx.unit_keep, None
         with open(ctx.path('derived', 'logs', f'{mod.NAME}.log'), 'w') as f:
             f.write('\n'.join(ctx.lines) + '\n')
     secs = time.perf_counter() - t0
@@ -86,7 +88,31 @@ def step(a, ctx, mod, usa=(), record_cached=False):
             except OSError as err:
                 print(f'note: step {mod.NAME}: its files were not kept for a later run ({err})', flush=True)
     e = manifest.entry(ctx.out, mod, outputs, secs, inputs, hashed)
+    if keeper is not None and keeper.units() is not None:
+        e[2]['units'] = keeper.units()
+        if keeper.kept:
+            e[2]['units_kept'] = len(keeper.kept)
     return e, ((mod.manifest_plan(ctx),) if hasattr(mod, 'manifest_plan') else ())
+
+
+def unit_keeper(a, ctx, mod, record_cached=False):
+    """The stepstore.Units of a step that keeps its units (KEEP_UNITS), with --hashes or --keep; None otherwise and with
+    --record (the recorder sees one process; no table comes from it). With --reuse (the patcher's), units are kept only
+    when the release has their table (--reuse-units): a store without one would hold files nothing reuses.
+    (make-release's runs with its build cache, DW_BUILD_CACHE, keep the hook: cache.run_units hands its wrapped units,
+    same names and outputs, to runner.run_units; a step the cache gives back whole runs no unit and gets no table.)"""
+    if not getattr(mod, 'KEEP_UNITS', False) or not (getattr(a, 'hashes', False) or getattr(a, 'keep', None)) \
+            or a.record or record_cached:
+        return None
+    from . import stepstore
+    table = None
+    if getattr(a, 'reuse_units', None):
+        import json
+        with open(a.reuse_units) as f:
+            table = json.load(f).get(mod.NAME)
+        table = table if isinstance(table, dict) else {}
+    store = getattr(a, 'keep', None) if (table is not None or not getattr(a, 'reuse', None)) else None
+    return stepstore.Units(ctx, mod.NAME, table, store)
 
 
 def concurrent(a, ctx, mods):
@@ -97,7 +123,7 @@ def concurrent(a, ctx, mods):
             and os.environ.get('DERIVE_STEPS', '') != 'serial')
 
 
-def _child(conn, a, ctx, module, budget, want, rank, me, spawned):
+def _child(conn, a, ctx, module, budget, want, rank, me, spawned, mem=None):
     """A step's process: makes the step of `module` (step()) and sends ('ok', entry, plan) or ('fail', message,
     traceback); its progress lines go to the build through the same pipe, before the result."""
     if spawned:
@@ -105,6 +131,7 @@ def _child(conn, a, ctx, module, budget, want, rank, me, spawned):
     if os.name == 'posix':           # (stopped after another step failed: its unit workers are stopped too, run_units)
         signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     runner._budget, runner._want, runner._rank, runner._me = budget, want, rank, me
+    runner._mem, runner._step = mem, module.rsplit('.', 1)[-1]
     if progress.enabled():
         progress.set_sink(lambda text: conn.send(('progress', text)))
     import importlib
@@ -143,6 +170,7 @@ def run(a, ctx, mods, m, quiet=False):
     after = {mod.NAME: [x for x in tuple(mod.AFTER) + tuple(graph.waits(mod)) if x in names] for mod in mods}
     entries, plans = {}, {}
     rank = [_depth(n, after) for n in names]
+    mem = runner.MemPool(ctx.mem_mib, mp, len(names)) if ctx.mem_mib else None   # (the budget of the workers' MiB)
     want = mp.RawArray('b', len(names))   # (runner.take_token: a step that waits for a token, steps not started too)
     todo = sorted(names, key=lambda n: -rank[names.index(n)])     # (stable: build order among the same rank)
     running = {}                      # connection -> (process, name)
@@ -157,7 +185,7 @@ def run(a, ctx, mods, m, quiet=False):
                 sys.stdout.flush(); sys.stderr.flush()     # (a forked step would print this process's buffer again)
                 c, theirs = mp.Pipe(duplex=False)
                 p = mp.Process(target=_child, args=(theirs, a, ctx, module[name], budget, want, rank,
-                                                       names.index(name), method != 'fork'),
+                                                       names.index(name), method != 'fork', mem),
                                name=f'derive {name}')
                 p.start()
                 theirs.close()

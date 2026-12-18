@@ -8,6 +8,9 @@ copies them into DIR.
                              temporary name, then renamed: a file there is complete); one already there is not copied
   restore(store, out, rel, sha)  the object back to out/rel, its SHA-1 checked while it is copied; False when the store
                              does not have it or it is not that SHA-1 (nothing is left at out/rel then)
+  Units                      the same for the units of a step that says KEEP_UNITS (README "Steps kept between runs"):
+                             each unit's files hashed (and kept) as it ends, and a unit whose files the store has as
+                             the release made them put in place before the step's other units run
 
 rule: a step's files are hashed and kept in the step's own process as it ends, before a step after it can edit one in
 place (plan's partner headroom on the models, retouch and the story on the maps): the store holds each step's files
@@ -162,6 +165,77 @@ def restore(store, out, rel, sha):
     return True
 
 
+def roots(ctx):
+    """The folders a kept file may go to: the build folder, its maps, and build/partner-headroom (the partner models
+    species writes there, named by their checksum, which plan puts on the disc: tools/models/partner_headroom.py)."""
+    return tuple(os.path.join(os.path.abspath(p), '') for p in (ctx.out, ctx.out.rstrip(os.sep) + '-maps',
+                                                                os.path.join(ctx.root, 'build', 'partner-headroom')))
+
+
+def inside(ctx, rel, where=None):
+    return os.path.abspath(os.path.join(ctx.out, *rel.split('/'))).startswith(where or roots(ctx))
+
+
+class Units:
+    """The units of one step (runner.run_units calls it): a step whose module says KEEP_UNITS = True, which promises
+    that each of its units writes only the files it names as its outputs, and that nothing besides them, made by a
+    unit, is read later (by the step's own code after its units or by a later step).
+
+      table   {unit name: {output: SHA-1}}, the release's for this step (derive build --reuse-units), or None
+      store   the --keep folder, or None (derive build --hashes alone: the units' SHA-1 go in the manifest)
+
+    restore(unit) before the step's units run: True when the unit's files are in place as the release made them (it
+    is not run then). done(unit) as a unit ends: its files hashed, and with a store, kept (with a table, only when
+    they are the release's). units() at the step's end: {unit name: {output: SHA-1}} for the manifest, or None when a
+    unit could not be hashed whole.
+
+    rule: a unit is taken from the store only when the release names its very files (the same names as its outputs,
+    plain files under the build folders) with SHA-1 the store has; a unit in an order_group (shared files, an order
+    between units) or whose name another unit of the step has is never kept, and makes no table. A file the store
+    does not give back whole runs the unit: nothing here stops the build."""
+
+    def __init__(self, ctx, step, table=None, store=None):
+        self.ctx, self.step, self.table, self.store = ctx, step, table, store
+        self.hashed, self.kept, self.whole = {}, [], True
+        self.where = roots(ctx)
+
+    def usable(self, units):
+        """Whether these units (a call of run_units) can be kept one by one: no order group, no name twice."""
+        names = [u.name for u in units]
+        ok = len(set(names)) == len(names) and all(u.order_group is None for u in units)
+        if not ok:
+            self.whole = False
+        return ok
+
+    def restore(self, unit):
+        files = (self.table or {}).get(unit.name)
+        if not isinstance(files, dict) or not files or set(files) != {o.replace(os.sep, '/') for o in unit.outputs} \
+                or not self.store or not all(inside(self.ctx, rel, self.where) for rel in files) \
+                or not all(os.path.isfile(object_path(self.store, sha)) for sha in files.values()):
+            return False
+        for rel, sha in sorted(files.items()):
+            if not restore(self.store, self.ctx.out, rel, sha):
+                return False
+        self.kept.append(unit.name)
+        self.hashed[unit.name] = dict(files)
+        return True
+
+    def done(self, unit):
+        h = hashes(self.ctx.out, unit.outputs)
+        if set(h) != {o.replace(os.sep, '/') for o in unit.outputs}:   # (a folder, or a file it did not make)
+            self.whole = False
+            return
+        self.hashed[unit.name] = h
+        if self.store and (self.table is None or self.table.get(unit.name) == h):
+            try:
+                keep(self.store, self.ctx.out, h)
+            except OSError as err:
+                print(f'note: unit {unit.name}: its files were not kept for a later run ({err})', flush=True)
+
+    def units(self):
+        return dict(sorted(self.hashed.items())) if self.whole and self.hashed else None
+
+
 def ancestors(mods):
     """{step: every step it reads, through AFTER, transitively} of mods (graph.order's)."""
     after = {m.NAME: tuple(m.AFTER) for m in mods}
@@ -217,13 +291,10 @@ def reuse(ctx, mods, table, store, kept=None):
     from . import manifest
     kept = choose(mods, table, store, ctx.out) if kept is None else kept
     by = {m.NAME: m for m in mods}
-    # (the build folder, its maps, and build/partner-headroom: the partner models species writes there, named by
-    # their checksum, which plan puts on the disc: tools/models/partner_headroom.py)
-    roots = tuple(os.path.join(os.path.abspath(p), '') for p in (ctx.out, ctx.out.rstrip(os.sep) + '-maps',
-                                                                 os.path.join(ctx.root, 'build', 'partner-headroom')))
+    where = roots(ctx)
     for n in kept:
         for rel, sha in table[n].items():
-            if not os.path.abspath(os.path.join(ctx.out, *rel.split('/'))).startswith(roots):
+            if not inside(ctx, rel, where):
                 raise SystemExit(f'derive: step {n}: a kept file outside the build folders: {rel}')
             if not restore(store, ctx.out, rel, sha):
                 raise SystemExit(f'derive: step {n}: the kept file {rel} is missing or damaged')

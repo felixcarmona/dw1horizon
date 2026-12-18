@@ -28,6 +28,8 @@ The player patcher and source replay require Python 3.10+ and use only its stand
 | Piece | How | Licence |
 |---|---|---|
 | [Pyodide](https://pyodide.org) 314.0.7 | fetched by `web/build-engine.sh` and served with the engine (not committed) | MPL-2.0 |
+| [CORE-MATH](https://core-math.gitlabpages.inria.fr) sin, cos, atan2 (`tools/native/coremath/`, its `LICENSE`) | compiled into derive's C module, served with the engine as WebAssembly | MIT |
+| [Emscripten](https://emscripten.org) 5.0.3 and the Pyodide cross-build environment | fetched by `web/enginebuild/native.py` to build that module (not committed, not served) | MIT / University of Illinois NCSA; MPL-2.0 |
 | [7z-wasm](https://github.com/use-strict/7z-wasm) 1.2.0 (7-Zip as WebAssembly) | loaded from jsDelivr when the visitor gives an archive | LGPL-2.1-or-later, with the unRAR licence restriction for RAR decoding |
 | Plus Jakarta Sans | Google Fonts | SIL Open Font License 1.1 |
 | ECM decoding (`web/js/ecm.js`) | our own, written from the format's description and ECMA-130 | MIT (this project) |

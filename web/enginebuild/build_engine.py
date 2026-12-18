@@ -2,7 +2,7 @@
 "Build" (web/js/engine/). docs: web/README.md "The engine".
 
   python3 web/enginebuild/build_engine.py --release REL --disc us=USA.bin [--disc jp1=JP1.bin ...] --pyodide DIR
-                                          --out OUT [--work DIR] [--keep-work]
+                                          --out OUT [--work DIR] [--keep-work] [--native MODULE]
 
 OUT/<version>/ gets
   plan.json            the jobs (derive's steps as the workers run them: prepare / units / finish, build / finish), each
@@ -11,7 +11,9 @@ OUT/<version>/ gets
                        bases and holes
   packs/*.pack         the bundle files the jobs read, each deflated on its own (random access by range); code.pack
                        holds every Python file, tools/, the release's patcher files and web/enginebuild/glue.py (a
-                       worker loads it whole when it starts)
+                       worker loads it whole when it starts), and with --native the C speed-up module built for this
+                       Pyodide (web/enginebuild/native.py) as tools/dwnative.<suffix>: tools/derive/crmath.py loads it
+                       only when the bundle's mirrored sources are the ones it was built from, else Python runs
   pyodide/             Pyodide (the .mjs files renamed .js: the server has no type for .mjs)
 OUT/current.json       {"version": the engine's, "release_version", "release_date": the release's}: the page reads it first
 Older versions in OUT are removed.
@@ -49,6 +51,26 @@ WRITE_EST = 45                                       # the holes' check and the 
 
 def say(*a):
     print(*a, flush=True)
+
+
+def native_module(path, bundle, python):
+    """The code pack's path of the C speed-up module (web/enginebuild/native.py), or None (with the reason said) when
+    it is not for this Pyodide's Python or not built from the bundle's mirrored sources (crmath would not load it)."""
+    major, minor = python.split('.')[:2]
+    name = os.path.basename(path)
+    if name != f'dwnative.cpython-{major}{minor}-wasm32-emscripten.so':
+        raise SystemExit(f'--native {name}: not a module for Pyodide\'s Python {python}')
+    sys.path.insert(0, os.path.join(REPO, 'tools'))
+    from derive.crmath import source_hash
+    try:
+        mirrored = source_hash(os.path.join(bundle, 'tools'))
+    except OSError:
+        say(f'native: the release bundle lacks the module\'s mirrored sources: the engine runs Python only')
+        return None
+    if mirrored.encode() not in open(path, 'rb').read():
+        say(f'native: {name} was built from other sources than the release\'s: the engine runs Python only')
+        return None
+    return 'tools/' + name
 
 
 def sha1_file(p):
@@ -478,6 +500,7 @@ def main():
     ap.add_argument('--record-jobs', type=int, default=8, help='total unit workers across all base recordings')
     ap.add_argument('--record-logs', help='retained per-base/per-worker logs and timings (private)')
     ap.add_argument('--sequential', action='store_true', help='debugging reference; never an automatic fallback')
+    ap.add_argument('--native', help='the C speed-up module built and checked for this Pyodide (web/enginebuild/native.py)')
     ap.add_argument('--records', help='(developers) reuse the records of an earlier run in this folder')
     a = ap.parse_args()
     rel = os.path.abspath(a.release)
@@ -563,6 +586,14 @@ def main():
         for f in sorted(rel_files):
             files[f'.release/{f}'] = os.path.join(rel, f); code.add(f'.release/{f}')
         files['.engine/glue.py'] = os.path.join(HERE, 'glue.py'); code.add('.engine/glue.py')
+        native = None
+        if a.native:
+            python = json.load(open(os.path.join(a.pyodide, 'pyodide-lock.json')))['info']['python']
+            native = native_module(os.path.abspath(a.native), bundle, python)
+            if native:
+                if native in bundle_files:
+                    raise SystemExit(f'the release bundle already has {native}')
+                files[native] = os.path.abspath(a.native); code.add(native)
 
         stage = os.path.join(work, 'stage')
         index, packs = make_packs(bundle, files, code, stage)
@@ -626,7 +657,8 @@ def main():
         json.dump(dict(version=version, release=m['version'], commit=m['commit'], release_version=m['version'],
                        release_date=m.get('date')), open(os.path.join(out, 'current.json'), 'w'))
         size = lambda d: sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(d) for f in fs)
-        say(f'engine {version}: {len(jobs)} jobs, {len(index)} bundle files in {len(packs)} packs '
+        say(f'engine {version}: {len(jobs)} jobs, {len(index)} bundle files in {len(packs)} packs, '
+            f'{"with the C module" if native else "Python only"} '
             f'({sum(p["size"] for p in packs) / 2**20:.1f} MB; code {packs[0]["size"] / 2**20:.1f} MB), '
             f'pyodide {size(os.path.join(dst, "pyodide")) / 2**20:.1f} MB, plan {len(text) / 2**20:.2f} MB, '
             f'{time.time() - t0:.0f} s -> {dst}')

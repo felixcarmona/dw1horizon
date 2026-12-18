@@ -25,6 +25,7 @@ Also left for the bash after it: $O/species (the lints, missing_refs, the disc's
 $O/derived/species.env (PARTNER_MMD_MAX for make, the value its own lines would have worked out).
 """
 import contextlib
+import copy
 import hashlib
 import importlib.util
 import io
@@ -210,6 +211,7 @@ class ImportedModels:
                                  [rel, rel + '-models'])
                      for k, piece in enumerate(pieces) if piece]
             made = {}
+            runner.warm_species()
             for d in runner.run_units(ctx, units):
                 with open(d.unit.args[3]) as f:
                     made.update((int(t), tuple(files)) for t, files in json.load(f).items())
@@ -473,18 +475,37 @@ def build(ctx):
         f.write(f'PARTNER_MMD_MAX={pmm:#X}\n'.replace('0X', '0x'))
 
 
+LAYOUT_FOLDER = 'build/everything/'      # the recipe's own folder (everything.json NAME): the one every shipped species file is laid out for
+
+
 def portable_files(ctx, S, out):
     """rule: the species' model and texture files by paths.portable (relative to the tree, '/'), once DIGI.DAT is made:
-    the definitions are then the same bytes in every tree (S.resolve_path reads them from the tree's root)."""
+    the definitions are then the same bytes in every tree (S.resolve_path reads them from the tree's root).
+    A file's line breaks are those of its paths under the recipe's folder (LAYOUT_FOLDER), whatever the --out folder is
+    called: only the folder's name is different in the bytes, never the layout (a long name wrapped four files, a short
+    one unwrapped others)."""
+    folder = paths.portable(ctx.root, ctx.out) + '/'
+    keys = (('model', 'file'), ('model', 'partner_file'), ('texture', 'file'))
     for t, s in S.load_content(out).items():
-        changed = False
-        for part, key in (('model', 'file'), ('model', 'partner_file'), ('texture', 'file')):
+        changed, plain = False, {}
+        for part, key in keys:
             x = (s.get(part) or {}).get(key)
             if isinstance(x, str) and paths.portable(ctx.root, x) != x:
-                s[part][key] = paths.portable(ctx.root, x)
+                s[part][key] = x = paths.portable(ctx.root, x)
                 changed = True
-        if changed:
-            S.write_file(os.path.join(out, S.file_name(s)), s)
+            if isinstance(x, str) and x.startswith(folder) and folder != LAYOUT_FOLDER:
+                plain[json.dumps(LAYOUT_FOLDER + x[len(folder):])] = json.dumps(x)
+        if changed or plain:          # (a file written earlier with the folder's name in its paths is laid out again)
+            layout = copy.deepcopy(s)
+            for part, key in keys:
+                x = (layout.get(part) or {}).get(key)
+                if isinstance(x, str) and x.startswith(folder) and folder != LAYOUT_FOLDER:
+                    layout[part][key] = LAYOUT_FOLDER + x[len(folder):]
+            text = S.dumps(layout)
+            for canonical, real in plain.items():
+                text = text.replace(canonical, real)
+            with open(os.path.join(out, S.file_name(s)), 'w') as f:
+                f.write(text)
 
 
 def check(ctx):

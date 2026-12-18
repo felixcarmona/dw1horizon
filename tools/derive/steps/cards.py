@@ -7,6 +7,8 @@ from tools.derive import progress
 NAME = 'cards'
 DESCRIPTION = 'Card metadata and additional card archive'
 AFTER = ()
+# (stepstore.Units) each unit writes only its part file, which the step reads after its units and then removes
+KEEP_UNITS = True
 
 PARTS = ('cards', 'parts')
 UNITS = 16      # the cards are drawn in this many pieces, side by side where the build has the processes

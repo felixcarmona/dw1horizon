@@ -13,7 +13,7 @@ write when they run, so the journal shows how many processes worked at once.
 import argparse, json, multiprocessing, os, re, sys, tempfile, textwrap, time  # noqa: E401
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from tools.derive import manifest, runner, schedule  # noqa: E402
+from tools.derive import manifest, memclass, runner, schedule  # noqa: E402
 from tools.derive.__main__ import Ctx  # noqa: E402
 
 STEP = '''
@@ -131,9 +131,12 @@ def group():
     return out
 
 
-def most_at_once(journal):
+def most_at_once(journal, only=None):
+    """The most journal entries open at once (only: the steps' names to count, None all)."""
     n = top = 0
     for line in sorted(open(journal), key=lambda l: float(l.split()[0])):
+        if only is not None and line.split()[2].split('/')[0] not in only:
+            continue
         n += 1 if line.split()[1] == '+' else -1
         top = max(top, n)
     return top
@@ -157,6 +160,23 @@ def run(method):
             ok = same and logs and top <= jobs and not multiprocessing.active_children()
             print(f'  {"ok  " if ok else "FAIL"}  --jobs {jobs}: manifest {"same" if same else "DIFFERS"}, logs '
                   f'{"same" if logs else "DIFFER"}, at most {top} at once, {secs:.1f} s')
+            good &= ok
+        # a memory budget (DERIVE_MEM_MIB): the units of a, c and e (the fake steps are of the default class) hold
+        # the budget together, whatever the jobs: room for two at a time, for one, nothing in the logs or manifest changes
+        one = memclass.mib('nosuchstep', 'x', method == 'spawn')
+        for mem, most in ((2 * one + 10, 2), (one + 10, 1), (100, 1)):
+            os.environ['DERIVE_MEM_MIB'] = str(mem)
+            try:
+                out = os.path.join(t, f'mem{mem}')
+                got = build(out, mods, 8, True)
+            finally:
+                del os.environ['DERIVE_MEM_MIB']
+            same = json.dumps(got) == json.dumps(ref)
+            logs = all(log(os.path.join(t, 'one'), n) == log(out, n) for n in STEPS)
+            top = most_at_once(os.path.join(out, 'journal'), ('a', 'c', 'e'))
+            ok = same and logs and top <= most and not multiprocessing.active_children()
+            print(f'  {"ok  " if ok else "FAIL"}  {mem} MiB: manifest {"same" if same else "DIFFERS"}, logs '
+                  f'{"same" if logs else "DIFFER"}, at most {top} units at once (allowed {most})')
             good &= ok
         # a failing step: its message, nothing left running
         broken = os.path.join(t, 'broken')

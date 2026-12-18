@@ -2,6 +2,8 @@
 """Tests of the steps kept between runs (tools/derive/stepstore.py): a file in the store is whole and has the SHA-1 it
 is named by, a damaged one is not put back (and goes), choose() keeps a step only with every file and sends back a later
 writer of a shared file whose earlier step is made again, and reuse() puts the files back with the step's manifest entry.
+Units: a unit of a step that keeps its units is put in place instead of run only when the release names its very files
+and the store gives them back whole; a damaged object, a unit in an order group or a table without the unit runs it.
 """
 import os
 import sys
@@ -206,6 +208,184 @@ class Store(unittest.TestCase):
         readers = {f[:-3] for f in os.listdir(steps) if f.endswith('.py')
                    and 'source-games' in open(os.path.join(steps, f), encoding='utf-8').read()}
         self.assertLessEqual(readers, set(S.SOURCE_READERS))
+
+
+class ReleaseVerified(unittest.TestCase):
+    """derive build --release-verified (the patcher's apply): the step that only checks is left out, by default nothing is."""
+    def test_storyheap_is_left_out_only_when_verified(self):
+        from tools.derive import __main__ as D
+        for verified in (False, True):
+            a = types.SimpleNamespace(steps=None, only=None, recipe='everything', release_verified=verified)
+            names = [m.NAME for m in D._mods(a, D.Ctx('/nonexistent', None))]
+            self.assertEqual('storyheap' in names, not verified)
+            self.assertIn('story', names)
+            self.assertIn('species', names)
+        self.assertIn('storyheap', [m.NAME for m in D._mods(types.SimpleNamespace(steps=None, only=None, recipe='everything'),
+                                                           D.Ctx('/nonexistent', None))])
+
+    def test_the_flag_is_off_by_default(self):
+        from tools.derive import __main__ as D
+        self.assertFalse(D.Ctx('/nonexistent', None).verified)
+
+
+RAN = []
+
+
+def make(out, rel, data):
+    """A unit: writes data to out/rel (and says it ran)."""
+    RAN.append(rel)
+    write(os.path.join(out, rel), data.encode())
+    return f'{rel}\n'
+
+
+class Units(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.out = os.path.join(self.tmp.name, 'build', 'all')
+        self.store = os.path.join(self.tmp.name, 'store')
+        RAN.clear()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def ctx(self, keeper=None, jobs=1):
+        return types.SimpleNamespace(out=self.out, root=self.tmp.name, jobs=jobs, record=False, unit_keep=keeper)
+
+    def units(self, data='', **kw):
+        from tools.derive import runner
+        return [runner.Unit(n, make, (self.out, f'parts/{n}.bin', n + data), (), [f'parts/{n}.bin'], **kw)
+                for n in ('a', 'b', 'c')]
+
+    def run_with(self, table=None, store=True, jobs=1, **kw):
+        from tools.derive import runner
+        RAN.clear()
+        ctx = self.ctx(jobs=jobs)
+        ctx.unit_keep = S.Units(ctx, 'step', table, self.store if store else None)
+        done = runner.run_units(ctx, self.units(**kw))
+        return ctx.unit_keep, done
+
+    def test_units_hashed_and_kept_as_they_end(self):
+        for jobs in (1, 2):
+            k, done = self.run_with(jobs=jobs)
+            self.assertEqual(sorted(RAN) if jobs == 1 else [d.out for d in done],
+                             ['parts/a.bin', 'parts/b.bin', 'parts/c.bin'] if jobs == 1 else
+                             ['parts/a.bin\n', 'parts/b.bin\n', 'parts/c.bin\n'])
+            self.assertEqual(set(k.units()), {'a', 'b', 'c'})
+            self.assertEqual(k.units()['b'], {'parts/b.bin': S.sha1(os.path.join(self.out, 'parts', 'b.bin'))})
+            for files in k.units().values():
+                for sha in files.values():
+                    self.assertTrue(os.path.isfile(S.object_path(self.store, sha)))
+
+    def test_kept_unit_is_put_in_place_not_run(self):
+        table = self.run_with()[0].units()
+        import shutil
+        shutil.rmtree(os.path.join(self.out, 'parts'))
+        k, done = self.run_with(table)
+        self.assertEqual(RAN, [])
+        self.assertEqual(sorted(k.kept), ['a', 'b', 'c'])
+        self.assertEqual(k.units(), table)
+        self.assertTrue(all(d.out.startswith('kept from an earlier run') for d in done))
+        self.assertEqual(open(os.path.join(self.out, 'parts', 'a.bin'), 'rb').read(), b'a')
+
+    def test_changed_unit_runs_the_rest_are_kept(self):
+        table = self.run_with()[0].units()
+        table['b'] = {'parts/b.bin': '0' * 40}           # (the release made b otherwise)
+        k, _ = self.run_with(table)
+        self.assertEqual(RAN, ['parts/b.bin'])
+        self.assertEqual(sorted(k.kept), ['a', 'c'])
+        # (b's files are not the release's: not kept in the store)
+        self.assertFalse(os.path.isfile(S.object_path(self.store, '0' * 40)))
+
+    def test_with_a_table_only_the_release_files_are_kept(self):
+        k, _ = self.run_with({'a': {'parts/a.bin': '1' * 40}}, data='new')
+        self.assertEqual(sorted(RAN), ['parts/a.bin', 'parts/b.bin', 'parts/c.bin'])
+        self.assertFalse(os.path.isdir(os.path.join(self.store, 'objects')))
+
+    def test_damaged_object_runs_the_unit(self):
+        table = self.run_with()[0].units()
+        sha = table['a']['parts/a.bin']
+        with open(S.object_path(self.store, sha), 'wb') as f:
+            f.write(b'damaged')
+        k, _ = self.run_with(table)
+        self.assertEqual(RAN, ['parts/a.bin'])
+        self.assertEqual(sorted(k.kept), ['b', 'c'])
+        self.assertEqual(S.sha1(os.path.join(self.out, 'parts', 'a.bin')), sha)
+        self.assertEqual(S.sha1(S.object_path(self.store, sha)), sha)   # (the damaged object went; the unit's is kept)
+
+    def test_unit_whose_files_are_not_its_outputs_runs(self):
+        table = self.run_with()[0].units()
+        table['a'] = dict(table['a'], **{'parts/extra.bin': table['b']['parts/b.bin']})
+        table['b'] = {}
+        k, _ = self.run_with(table)
+        self.assertEqual(sorted(RAN), ['parts/a.bin', 'parts/b.bin'])
+        self.assertEqual(k.kept, ['c'])
+
+    def test_unit_outside_the_build_runs(self):
+        write(os.path.join(self.tmp.name, 'elsewhere.bin'), b'x')
+        sha = S.hashes(self.tmp.name, ['elsewhere.bin'])['elsewhere.bin']
+        S.keep(self.store, self.tmp.name, {'elsewhere.bin': sha})
+        from tools.derive import runner
+        ctx = self.ctx()
+        ctx.unit_keep = S.Units(ctx, 'step', {'a': {'../../elsewhere.bin': sha}}, self.store)
+        unit = runner.Unit('a', make, (self.out, '../../elsewhere.bin', 'y'), (), ['../../elsewhere.bin'])
+        runner.run_units(ctx, [unit])
+        self.assertEqual(RAN, ['../../elsewhere.bin'])
+
+    def test_order_group_units_are_never_kept(self):
+        table = self.run_with()[0].units()
+        k, _ = self.run_with(table, order_group='shared')
+        self.assertEqual(len(RAN), 3)
+        self.assertEqual(k.kept, [])
+        self.assertIsNone(k.units())
+
+    def test_no_table_for_the_step_runs_every_unit(self):
+        self.run_with()
+        k, _ = self.run_with({})
+        self.assertEqual(len(RAN), 3)
+        self.assertEqual(k.kept, [])
+
+    def test_unit_keeper_only_for_steps_that_say_so(self):
+        from tools.derive import schedule
+        ctx = self.ctx()
+        a = types.SimpleNamespace(hashes=False, keep=self.store, reuse=None, reuse_units=None, record=False)
+        plain = types.SimpleNamespace(NAME='plain')
+        units = types.SimpleNamespace(NAME='units', KEEP_UNITS=True)
+        self.assertIsNone(schedule.unit_keeper(a, ctx, plain))
+        self.assertEqual(schedule.unit_keeper(a, ctx, units).store, self.store)
+        a.reuse = os.path.join(self.tmp.name, 'reuse.json')       # (the patcher's, a package without units)
+        k = schedule.unit_keeper(a, ctx, units)
+        self.assertIsNone(k.store)                                 # hashed for the manifest, nothing kept
+        a.reuse_units = os.path.join(self.tmp.name, 'units.json')
+        write(a.reuse_units, b'{"units": {"a": {"parts/a.bin": "11"}}}')
+        k = schedule.unit_keeper(a, ctx, units)
+        self.assertEqual((k.store, k.table), (self.store, {'a': {'parts/a.bin': '11'}}))
+        self.assertEqual(schedule.unit_keeper(a, ctx, types.SimpleNamespace(NAME='other', KEEP_UNITS=True)).table, {})
+        a.record = True
+        self.assertIsNone(schedule.unit_keeper(a, ctx, units))
+        a.record, a.keep = False, None
+        self.assertIsNone(schedule.unit_keeper(a, ctx, units))     # (neither --hashes nor --keep)
+        with mock.patch.dict(os.environ, {'DW_BUILD_CACHE': '1'}):     # (make-release's cached runs: tables too)
+            a.hashes = True
+            self.assertIsNotNone(schedule.unit_keeper(a, ctx, units))
+
+    def test_build_cache_units_are_hashed(self):
+        # make-release's runs with its build cache: cache.run_units wraps the units, runner.run_units hashes them
+        from tools.derive import cache, runner
+        for run in ('miss', 'hit'):
+            ctx = self.ctx()
+            ctx.cache_step, ctx.env, ctx.facts, ctx.locks_read_only = 'step', {}, None, True
+            ctx.unit_keep = S.Units(ctx, 'step', None, None)
+            with mock.patch.dict(os.environ, {'DW_BUILD_CACHE': os.path.join(self.tmp.name, 'cache')}):
+                done = runner.run_units(ctx, cache.units(ctx, self.units()))
+            self.assertTrue(all(d.out.startswith(f'cache {run}') for d in done))
+            self.assertEqual(set(ctx.unit_keep.units()), {'a', 'b', 'c'})
+
+    def test_keep_units_steps_declare_every_file(self):
+        # the steps that keep their units; localize's units write a part list beside their outputs (not kept)
+        steps = os.path.join(ROOT, 'tools', 'derive', 'steps')
+        flagged = {f[:-3] for f in os.listdir(steps) if f.endswith('.py')
+                   and '\nKEEP_UNITS = True' in open(os.path.join(steps, f), encoding='utf-8').read()}
+        self.assertEqual(flagged, {'imports', 'overlays', 'cards'})
 
 
 if __name__ == '__main__':
