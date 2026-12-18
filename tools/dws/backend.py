@@ -363,6 +363,42 @@ def dis(src, outdir):
     if r.returncode: raise BackendError(f'bytecode dis {os.path.relpath(src, ROOT)}: {r.stderr.strip()}')
 
 
+def _maphead_dis_folder(folder):
+    """The folder of the shared disassembly of the disc's MAPHEAD.SCN for what this run is now (its bytes, the codec's
+    sources and the reading of one-byte letters), inside `folder`."""
+    import hashlib
+    h = hashlib.sha1(open(MAPHEAD_SCN, 'rb').read())
+    h.update(bytecode.source_digest().encode()); h.update(repr(bytecode.READ_PACKED).encode())
+    return os.path.join(folder, 'maphead-dis-' + h.hexdigest()[:20])
+
+
+def cache_maphead_dis(folder):
+    """The disc's MAPHEAD.SCN disassembled into `folder` (build_maphead takes it from there): once for the passes of a
+    build, which each disassembled the same file. Written beside, then renamed: a reader sees all of it or none."""
+    d = _maphead_dis_folder(folder)
+    if os.path.isdir(d): return d
+    tmp = f'{d}.{os.getpid()}.part'
+    shutil.rmtree(tmp, ignore_errors=True)
+    dis(MAPHEAD_SCN, tmp)
+    try: os.rename(tmp, d)
+    except OSError: shutil.rmtree(tmp, ignore_errors=True)       # (another run's, the same files)
+    return d
+
+
+def dis_maphead(outdir):
+    """dis(MAPHEAD_SCN, outdir), taken from the shared disassembly of the build ($DWS_BASE_VIEWS) when it has one."""
+    folder = os.environ.get('DWS_BASE_VIEWS')
+    if folder and os.path.isdir(folder):
+        try:
+            d = cache_maphead_dis(folder)
+            os.makedirs(outdir, exist_ok=True)
+            for f in os.listdir(d): shutil.copyfile(os.path.join(d, f), os.path.join(outdir, f))
+            return
+        except OSError:
+            pass
+    dis(MAPHEAD_SCN, outdir)
+
+
 def has_section(mh, scr):
     """Whether the MAPHEAD text has a line starting `sec<scr>:` (a plain search, not a regex over the whole text)."""
     lab = f'sec{scr}:'
@@ -979,7 +1015,7 @@ def build_maphead(comp, workdir, report):
     if not comp.new_scripts and not comp.placements and comp.city is None:
         return None
     mh_dir = os.path.join(workdir, 'maphead')
-    dis(MAPHEAD_SCN, mh_dir)
+    dis_maphead(mh_dir)
     mh_path = os.path.join(mh_dir, 'maphead.scn.txt')
     mh = open(mh_path, encoding='utf-8').read()
     mh = new_scripts(comp, workdir, mh)

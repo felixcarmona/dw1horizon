@@ -7,3 +7,5 @@ them. An entry is keyed by file and checked against the file's mtime and size by
 again."""
 SPECIES_FILES = {}      # path -> ((mtime_ns, size), validated species file dict)
 BUILT_MAPS = {}        # .MAP name under extracted/ -> (what it was made from, the path built_map_path returned: tools/content.py)
+FITTED = {}          # (source file, its SHA-1, source, characters, font) -> (its values, {key: fitted value}): tools/dws/textbank.py
+EXE_TABLES = {}      # (include imports?, the species files by size and time) -> mmd.Exe's tables: tools/mmd.py
