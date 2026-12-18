@@ -129,7 +129,8 @@ NEO_THANKS = 238
 # (w0-w1 are the card rivals' bits, the triggers 0x9000-0x901F; w10-w14 the challenge bag, w15 the Sukamon backup: not for the story.
 # A whole register is reachable too, `w3 == 0` and `raw.set_wreg(w3, n)`, for a small count; that takes the register's 16 bits.)
 STARMON_GREETED = 0x9020  # Starmon (Container House) has said his first greeting (bit 0 of w2; it was the whole of w2 = 1: old saves agree)
-# Next free: 0x9021 (up to 0x909F).
+ANDROMON_GREETED = 0x9021  # Andromon (File City) has said his first greeting after being recruited (bit 1 of w2)
+# Next free: 0x9022 (up to 0x909F).
 
 # Resident challenges (postgame, content/tables/resident-challenges.json): two pools, each with its own challenger var
 # (its row + 1, 0 = nobody) and tried flag: `challenger` for the original game's residents, `new_challenger` for Horizon's

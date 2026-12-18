@@ -5,7 +5,7 @@ from pathlib import Path
 from types import SimpleNamespace as NS
 import unittest
 
-from test_guardromon_remodel import SP
+from test_guardromon_remodel import SP, Bit
 
 ROOT = Path(__file__).resolve().parents[4]
 MOD = ROOT / 'story/mods/what-the-island-forgot/city/file-city-services.py'
@@ -19,7 +19,10 @@ def function(path, name, decorator=None):
 
 
 class Andromon(unittest.TestCase):
-    def conversation(self, species, answer='b', bits=3000, roll=99, recruited=True, spent=False, progress=1, beaten=False, jumps=None):
+    def conversation(self, species, answer='b', bits=3000, roll=99, recruited=True, spent=False, progress=1, beaten=False, jumps=None, greeted=True, bitset=None):
+        bitset = ({0x9021} if greeted else set()) if bitset is None else bitset
+        if beaten:
+            bitset.add(0x9006)
         service = function(MOD, 'remodel')
         guard = next(k.value for k in service.decorator_list[0].keywords if k.arg == 'when')
         library = function(LIB, 'remodel_partner')
@@ -63,7 +66,7 @@ class Andromon(unittest.TestCase):
                    engine=NS(arg=arg),
                    raw=NS(call_digimon_routine=routine, set_wreg=lambda reg, n: target.append(n)),
                    DigimonRoutine=NS(remodel=18), tamer=NS(say=spoken.append), w61=61,
-                   pstat=Pstat, CARD_RIVAL_ANDROMON=0x9006, trigger=lambda n: beaten and n == 0x9006,
+                   pstat=Pstat, CARD_RIVAL_ANDROMON=0x9006, ANDROMON_GREETED=0x9021, trigger=lambda n: Bit(n, bitset),
                    andromon_lib=NS(say=spoken.append))
 
         def jump(script, section):
@@ -107,6 +110,12 @@ class Andromon(unittest.TestCase):
                                  (['original city greeting'], [], []))
                 # the offer in the dispenser's library, deck 22
                 self.assertEqual(jumps, [(219, 53, 22)] if offered else [])
+
+    def test_first_talk_greets_once_then_the_remodel_every_time(self):
+        bitset = set()
+        self.assertEqual(self.conversation(13, greeted=False, bitset=bitset)[0], ['original city greeting', 'remodel.fee3000'])
+        self.assertIn(0x9021, bitset)
+        self.assertEqual(self.conversation(13, bitset=bitset)[0], ['remodel.fee3000'])
 
     def test_mamemon_can_decline_without_payment(self):
         self.assertEqual(self.conversation(13), (['remodel.fee3000'], [], []))

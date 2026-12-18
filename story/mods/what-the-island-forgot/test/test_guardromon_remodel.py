@@ -31,13 +31,20 @@ ROWS = {
 }
 
 
-def run(species, roll, bits=20000, answer=True, spent=False, refused=(), want_jumps=False):
+class Bit:     # the game's trigger form over a set of the bits that are on: truthy when on, .set() turns it on
+    def __init__(self, n, on): self.n, self.on = n, on
+    def __bool__(self): return self.n in self.on
+    def set(self): self.on.add(self.n)
+
+
+def run(species, roll, bits=20000, answer=True, spent=False, refused=(), want_jumps=False, greeted=True, bitset=None):
     """the conversation with the engine's routine played: -> what was said, charged and started"""
     tree = ast.parse(MOD.read_text())
     funcs = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ('usual_form', 'special_form', 'change_form', 'no_remodel', 'remodel_partner')]
     for func in funcs:
         func.decorator_list = []
     jumps = []
+    bitset = {0x9021} if greeted and bitset is None else (set() if bitset is None else bitset)
     spoken, charges, started, target = [], [], [], [None]
 
     class Arg:      # engine.arg: 0 asks, anything else starts; back 2 this egg had its remodel, 1 it can, 0 refused
@@ -59,7 +66,7 @@ def run(species, roll, bits=20000, answer=True, spent=False, refused=(), want_ju
                 started.append(target[0])
     env = dict(partner=NS(species=SP[species]), Species=NS(**SP), t5=NS(**{f'u{i}': f'u{i}' for i in range(11)}, m0=NS(o0='yes', o1='no')),
                andromon=NS(say=spoken.append), text=NS(s162=NS(sec7=NS(u0='greeting'))), pstat=lambda n: 0,
-               trigger=lambda n: False, CARD_RIVAL_ANDROMON=0x9006, jump_to_script=lambda *a: jumps.append(a),
+               trigger=lambda n: Bit(n, bitset), CARD_RIVAL_ANDROMON=0x9006, ANDROMON_GREETED=0x9021, jump_to_script=lambda *a: jumps.append(a),
                t=lambda name: name, bits=bits, say=spoken.append, w61=61,
                tamer=NS(arrived=lambda: None, say=spoken.append),
                raw=NS(entity_walk_to_entity=lambda *_: None, call_digimon_routine=routine,
@@ -91,6 +98,20 @@ class GuardromonRemodel(unittest.TestCase):
             self.assertEqual(run(name, 0, answer=False)[1:], ([], []), name)
             spoken, charges, started = run(name, 0, bits=fee - 1)
             self.assertEqual((charges, started, spoken[-1]), ([], [], 'u2'), name)
+
+    def test_first_talk_greets_once_then_goes_straight_to_the_remodel(self):
+        bitset = set()
+        spoken, charges, started = run('Nanimon', 0, greeted=False, bitset=bitset)
+        self.assertEqual((spoken[:2], 0x9021 in bitset), (['greeting', 'remodel.fee3000'], True))
+        spoken, *_ = run('Nanimon', 0, bitset=bitset)
+        self.assertEqual(spoken[0], 'remodel.fee3000')
+        self.assertEqual(run('Nanimon', 0, greeted=False)[0].count('greeting'), 1)
+
+    def test_a_partner_with_no_remodel_hears_the_greeting_once_per_talk(self):
+        bitset = set()
+        for _ in range(2):
+            self.assertEqual(run('Agumon', 0, greeted=False, bitset=bitset)[0], ['greeting'])
+        self.assertIn(0x9021, bitset)
 
     def test_other_partners_are_turned_away(self):
         for name in sorted(set(SP) - set(ROWS)):

@@ -19,7 +19,7 @@
 # test_guardromon_remodel.py holds the same table and plays every row. The words are the base game's, but for the fees.
 from dw import *
 from dw.text import text
-from ..state import CARD_RIVAL_ANDROMON
+from ..state import CARD_RIVAL_ANDROMON, ANDROMON_GREETED
 
 lib = script(219)
 andromon = entity(7)        # Andromon's slot on screens 168, 169 and 170 (dw.base.file_city_168)
@@ -94,6 +94,7 @@ def no_remodel():
     # a partner with no remodel: the city greeting, then card rival 6 (deck 22) until it is beaten, in the dispenser's library
     # (section 53, city/card-duel-offer.py: script 162 has no room for its words)
     andromon.say(text.s162.sec7.u0)
+    trigger(ANDROMON_GREETED).set()
     if pstat(162) != 0 and not trigger(CARD_RIVAL_ANDROMON):
         pstat(138).set(22)
         jump_to_script(219, 53)
@@ -104,8 +105,11 @@ def remodel_partner():
     engine.arg.set(0)
     usual_form()
     if engine.arg == 3:
-        no_remodel()
+        no_remodel()        # says the greeting every talk, as the original city did, and marks it said
         return
+    if not trigger(ANDROMON_GREETED):       # the first talk only (a story bit): the greeting, then the remodel as ever
+        andromon.say(text.s162.sec7.u0)
+        trigger(ANDROMON_GREETED).set()
     raw.call_digimon_routine(DigimonRoutine.remodel)        # only asks
     if engine.arg == 2:
         andromon.say(t("remodel.once"))
