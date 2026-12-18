@@ -276,7 +276,7 @@ happiness +2 (`item.c:2894`). Stat caps are 9999 HP/MP and 999 for the rest.
 | 137 | Ancient Horn | 4 | – | 0 | `handleEvoItems` (`MOD_EVO_ITEMS`) | evolution item: a Champion partner becomes Triceramon; `ITEM_FLAG_KEPT`, cannot be dropped or sold; icon `content/item-icons/137.txt`, palette row 11; obtaining undecided (no shop, no drop) |
 | 138 | Longsword | 4 | – | 0 | `handleEvoItems` (`MOD_EVO_ITEMS`) | evolution item: a Champion partner becomes Knightmon; `ITEM_FLAG_KEPT`, cannot be dropped or sold; icon `content/item-icons/138.txt`, palette row 8; obtaining undecided (no shop, no drop) |
 | 139 | Mega Horn | 4 | – | 0 | `handleEvoItems` (`MOD_EVO_ITEMS`) | evolution item: a Champion partner becomes MegaKabuterimon; `ITEM_FLAG_KEPT`, cannot be dropped or sold; icon `content/item-icons/139.txt`, palette row 12; obtaining undecided (no shop, no drop) |
-| 140 | Gran Jaw | 4 | – | 0 | `handleEvoItems` (`MOD_EVO_ITEMS`) | evolution item: a Champion partner becomes Okuwamon; `ITEM_FLAG_KEPT`, cannot be dropped or sold; icon `content/item-icons/140.txt`, palette row 1; obtaining undecided (no shop, no drop) |
+| 140 | Gran Jaw | 4 | – | 0 | `handleEvoItems` (`MOD_EVO_ITEMS`) | evolution item: a Champion partner becomes Okuwamon; `ITEM_FLAG_KEPT`, cannot be dropped or sold; icon `content/item-icons/140.txt`, palette row 4; obtaining undecided (no shop, no drop) |
 
 Evolution items 71–114 (`handleEvoItems`, `item.c:2179`): the target is
 `EVOLUTION_ITEM_TARGET[id-71]` and its level must be exactly the partner's

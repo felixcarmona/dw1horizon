@@ -151,7 +151,7 @@ index 8c44ef12..f29dfb13 100644
 +	/* MOD: the evolution items of a Champion (132..140): V-Wings, Norse Hammer, Spring Flower, Marble Bow, Ebony Chain,
 +	 * Ancient Horn, Longsword, Mega Horn, Gran Jaw */
 +	0x0e, 0x04, 0x13, 0x02, 0x04,
-+	0x0b, 0x08, 0x0c, 0x01,
++	0x0b, 0x08, 0x0c, 0x04,
  };
  
  /* MOD: the Item Keeper's counts of the items past the disc's 128 (item.h keeperCount) */
