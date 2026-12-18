@@ -3,11 +3,11 @@
 DemiDevimon (236) is bound onto Birdramon's rig (`native-bindings.json`), so its field idle, walks and run played
 Birdramon's stroke: the wings swung straight up over the head and back behind it, and the body bobbed 80 units. Its
 own game flaps the other way (its battle idle, slot 0x21): the wings stay out at the sides, beat down and forward, and
-come back up. These clips are written again on the bound rig in that manner, as the binding's `gait` stage (after
+come back up, with the sheet facing forward. These clips are written again on the bound rig in that manner, as the binding's `gait` stage (after
 `demidevimon_wings.py` has held the seams, before the source game's battle clips are added):
 
 - The wing beat: each wing turns at the shoulder (bones 6 and 9), down and a little forward on a quick power stroke,
-  up and slightly back on a slower recovery; the middle and tip pieces (7, 8 and 10, 11) hinge on their seams a little
+  up and slightly back on a slower recovery, the whole sheet stood up at the shoulder (`PITCH`); the middle and tip pieces (7, 8 and 10, 11) hinge on their seams a little
   later than the shoulder, so the wing bends like a sheet of skin, and they cup down at the bottom of the stroke. The
   body rises with each downstroke and settles on the recovery, leans into the flight and rolls a little; the legs hang
   and trail, the feet a beat later than the thighs.
@@ -39,6 +39,10 @@ WINGS = ((1, (6, 7, 8)), (-1, (9, 10, 11)))     # (side: +1 is x > 0, shoulder /
 LEGS = ((16, 18), (20, 22))                      # (thigh piece, foot piece)
 SLOTS = (0, 1, 2, 3, 4, 9, 11)
 TOLERANCE = 1                                    # encoding tolerance (1/4096 turn, units)
+# The bound rest holds the wing sheet flat like a bird's, which shows edge-on in game (the wings looked bent); the source's
+# own wings face forward. PITCH stands the sheet up at the shoulder; the elevation is remapped so the tips keep to the
+# source's range instead of meeting over the head.
+PITCH, UP_GAIN, UP_OFFSET = 65, .65, -38
 
 # Field clips. n: ticks (None: the bound clip's), beats per loop, down: share of the beat the downstroke takes,
 # up / amp: wing elevation centre and swing (degrees, + raises the wing), fwd: forward sweep at the bottom of the stroke,
@@ -88,13 +92,15 @@ def keyed(keys, t):
 
 
 def wing(rig, pose, side, bones, up, fwd, bend, tip):
-    """Turn one wing: the shoulder `up` degrees (elevation) and `fwd` forward, the middle and tip pieces `bend` and
-    `tip` degrees up about the front-back axis (the seams lie close to it; `hold` keeps them on the seam)."""
+    """Turn one wing: the middle and tip pieces `bend` and `tip` degrees about the front-back axis (the seams lie close
+    to it; `hold` keeps them on the seam), then the whole wing from the shoulder: the sheet stood up to face forward,
+    `up` degrees (elevation) and `fwd` forward."""
     shoulder, middle, end = bones
-    rig.turn(pose, shoulder, z=-side * up)
-    rig.turn(pose, shoulder, y=side * fwd)
     rig.turn(pose, middle, z=-side * bend)
     rig.turn(pose, end, z=-side * tip)
+    rig.turn(pose, shoulder, x=PITCH)
+    rig.turn(pose, shoulder, z=-side * (UP_GAIN * up + UP_OFFSET))
+    rig.turn(pose, shoulder, y=side * fwd)
 
 
 class Pose:
