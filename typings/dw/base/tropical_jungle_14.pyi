@@ -6,4 +6,4 @@ jungle: ScreenRef    # screen 14, Tropical Jungle
 redvegiemon0: NPC    # slot 0, RedVegiemon
 redvegiemon2: NPC    # slot 2, RedVegiemon
 tsukaimon: NPC    # slot 3, Tsukaimon
-j_mojyamon: NPC    # slot 4, JungleMojyamon
+junglemojyamon: NPC    # slot 4, JungleMojyamon

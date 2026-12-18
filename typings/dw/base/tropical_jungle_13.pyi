@@ -7,5 +7,5 @@ yanmamon0: NPC    # slot 0, Yanmamon
 yanmamon1: NPC    # slot 1, Yanmamon
 yanmamon2: NPC    # slot 2, Yanmamon
 tsukaimon: NPC    # slot 3, Tsukaimon
-j_mojyamon4: NPC    # slot 4, JungleMojyamon
-j_mojyamon5: NPC    # slot 5, JungleMojyamon
+junglemojyamon4: NPC    # slot 4, JungleMojyamon
+junglemojyamon5: NPC    # slot 5, JungleMojyamon

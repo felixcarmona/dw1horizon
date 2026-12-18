@@ -421,7 +421,6 @@ class Species(IntEnum):
     Tankmon = 76
     RedVegiemon = 77
     JungleMojyamon = 78
-    """Formerly J-Mojyamon (renamed; content/species)."""
     NiseDrimogemon = 79
     Goblimon = 80
     """Formerly Goburimon (renamed; content/species)."""
@@ -794,9 +793,7 @@ class Species(IntEnum):
     BlackAgumon = 482
     FeralGreymon = 483
     WereGururumon = 484
-    """Formerly WereGurumon (renamed; content/species)."""
     MetalGururumon = 485
-    """Formerly MetalGurumon (renamed; content/species)."""
     ZwartOmnimon = 486
     Citramon = 487
     Magemon = 488
