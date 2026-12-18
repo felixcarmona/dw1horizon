@@ -11,7 +11,11 @@ kennel = new_screen(325, map="build/what-the-island-forgot-maps/screens/SEAM03.M
 chest_kennel = flag()
 keeper = kennel.npc(Species.MetalTyrannomon, at=(0, -500), hp=4400, mp=4400, offense=720, defense=400, speed=140, brain=250,
                     bits=800, range=0, when=not hunter_beaten)
-caged = kennel.npc(Species.Bearmon, at=(-600, 300), hp=590, mp=600, offense=115, defense=95, speed=110, brain=80, range=0, still=True, when=not recruited(Species.Bearmon) or new_challenger == CH_BEARMON, alone=new_challenger == CH_BEARMON)
+# Bearmon stands inside the left cage (a spot found by inverting the picture's projection at floor level) while the
+# keeper lives: `trapped`. Beaten, the screen reloads (the game's own fade to black) and he is placed at (-600, 300) in
+# front of the cages, `caged`, where the recruit talk and the challenge day happen.
+trapped = kennel.npc(Species.Bearmon, at=(-1353, 1100), hp=590, mp=600, offense=115, defense=95, speed=110, brain=80, range=0, still=True, when=not hunter_beaten and not recruited(Species.Bearmon))
+caged = kennel.npc(Species.Bearmon, at=(-600, 300), hp=590, mp=600, offense=115, defense=95, speed=110, brain=80, range=0, still=True, when=hunter_beaten and not recruited(Species.Bearmon) or new_challenger == CH_BEARMON, alone=new_challenger == CH_BEARMON)
 
 @keeper.on_talk(scene=True)
 def the_named_hunter():
@@ -26,7 +30,11 @@ def the_named_hunter():
     sound(8, 13)
     wait(1000)
     leave()                       # (walk_away after its battle never ended: the scene hung there, twice)
-    warp(325, entry=0)            # the screen again: Bearmon walked out of its cage for the battle (every bystander does)
+    warp(325, entry=0)            # the screen again (the fade to black): Bearmon is now placed in front of the cages
+
+@trapped.on_talk
+def trapped_orders():
+    say("Orders. Important. Orders. Important...")
 
 @caged.on_talk(when=hunter_beaten and not recruited(Species.Bearmon), scene=True)
 def remembers_itself():
