@@ -109,12 +109,13 @@ def use2():    # section 82
         if tournament.cup == 22:
             give(bits=5000)
             narrator.say(t82.u3)
-            give(Item.Beetlepearl)
+            give(Item.HornHelmet)
+            insect_contest_horn_helmet_won.set()
             if engine.item_did_not_fit:
                 tentomon.say(t82.u4)
                 pick_item()
                 take_picked(all=True)
-                give(Item.Beetlepearl)
+                give(Item.HornHelmet)
             jump_to_script(204, 51)
     elif engine.result != 2:
         tentomon.say(t82.u0)
@@ -130,13 +131,12 @@ def use2():    # section 82
     if tournament.cup == 22 and roll == 0:
         give(bits=2000)
         narrator.say(t82.u5)
-        give(Item.HornHelmet)
-        insect_contest_horn_helmet_won.set()
+        give(Item.RedShell)
         if engine.item_did_not_fit:
             tentomon.say(t82.u6)
             pick_item()
             take_picked(all=True)
-            give(Item.HornHelmet)
+            give(Item.RedShell)
         return
     if tournament.cup != 22 or roll != 1:
         return
