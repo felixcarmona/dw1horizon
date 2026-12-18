@@ -2,12 +2,12 @@
 # the same visitor as on Gear Savanna (savanna-heat.py): same stats, same fight, same Sage Fruit. It takes the place of the second
 # Geremon (the first one stays and is recruited as ever) while the heat lasts; in any other weather that Geremon is there as in the game.
 # It stays away on the day the resident challenger Sukamon waits here (arcs/challenges/sukamon.py): the screen's heap has no room for both models.
-# It stands on open walkable ground away from both arrivals and the other Digimon's spots.
+# It stands on the upper platform on the right of the path (the spot Panon marked), on open walkable ground far from both arrivals and the other Digimon's spots.
 from dw import *
 from dw.base.trash_mountain_164 import geremon2
 from ...state import daily_gifts, challenger, CH_SUKAMON
 
-trash_solarmon = take_over(geremon2, species=Species.Solarmon, at=(650, -750), hp=1300, mp=2300, offense=400, defense=200, speed=140, brain=150, bits=400,
+trash_solarmon = take_over(geremon2, species=Species.Solarmon, at=(926, 1465), hp=1300, mp=2300, offense=400, defense=200, speed=140, brain=150, bits=400,
                            autotalk=True, flees=True, still=True, when=weather.heat and challenger != CH_SUKAMON)
 
 # The visitor fights as any wild Digimon (the open battle, fight()); a win has a 25 % chance of a stat item, one a game day,
