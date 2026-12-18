@@ -1,0 +1,17 @@
+# Gran Jaw: see tools/test_evo_champion_items.py; each character is a palette index (hex) of the item's own palette row 1; '.' is transparent.
+....ee....ee....
+...e44e..e44e...
+...e44e..e44e...
+..e44e....e44e..
+.e444e....e444e.
+.eb4e......e4ce.
+e4b46e....e6444e
+e444e......e444e
+e444e......e444e
+e4446e....e6444e
+e44466e..e66444e
+e4b4ee....ee4c4e
+.eb4e......e4ce.
+.eb44eeeeee44ce.
+.e4cccccccccc4e.
+..ecccccccccce..
