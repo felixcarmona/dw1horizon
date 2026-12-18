@@ -59,8 +59,8 @@ class Recruitment(unittest.TestCase):
     def test_silent_conversation_has_no_stale_battle_guard(self):
         source = """from dw import *
 area = screen(3)
-fighter = area.npc(Species.BlueMeramon, slot=5, at=(0, 0))
-visitor = area.npc(Species.BlueMeramon, slot=6, at=(500, 0))
+fighter = area.npc(Species.BlueMeramon, at=(0, 0))
+visitor = area.npc(Species.BlueMeramon, at=(500, 0))
 @fighter.on_talk
 def fight_talk():
     recruitable(fighter, line="Fight.")
@@ -89,7 +89,7 @@ def visit_talk():
     def test_walk_alone_does_not_hide_a_join(self):
         source = """from dw import *
 area = screen(3)
-visitor = area.npc(Species.BlueMeramon, slot=5, at=(0, 0))
+visitor = area.npc(Species.BlueMeramon, at=(0, 0))
 @visitor.on_talk
 def talk():
     walk_away(500, 0, looks=3)
@@ -154,7 +154,8 @@ def talk():
         path = ROOT / 'story/base/zones/toy-mansion/s145-151/script.py'
         with recruitment.story(True):
             source = lower.lower_file(str(path))[1]
-        self.assertIn(f'text("{recruitment.KEY}", species(70))', source)
+        self.assertNotIn(f'text("{recruitment.KEY}", species(70))', source)  # WaruMonzaemon left the roster: no join line
+        self.assertIn('recruit(species(70));', source)  # but the boss flag the original scripts read is still written
 
     def test_ending_narration_does_not_hide_three_recruits(self):
         path = ROOT / 'story/base/zones/mt-infinity/s184-225/script.py'
@@ -198,7 +199,7 @@ def talk():
     def test_high_species_through_python_and_roster_gate(self):
         source = """from dw import *
 area = screen(3)
-resident = area.npc(Species.Wizardmon, slot=5, at=(0, 0), when=recruited(Species.Wizardmon))
+resident = area.npc(Species.Wizardmon, at=(0, 0), when=recruited(Species.Wizardmon))
 @resident.on_talk
 def talk():
     recruit(Species.Wizardmon)
@@ -249,7 +250,7 @@ def talk():
     def test_high_send_to_city_and_recruit_tests(self):
         source = """from dw import *
 area = screen(3)
-resident = area.npc(Species.Datamon, slot=5, at=(0, 0), when=not recruited(Species.Datamon))
+resident = area.npc(Species.Datamon, at=(0, 0), when=not recruited(Species.Datamon))
 @resident.on_talk
 def talk():
     send_to_city(species=Species.Datamon, line="Going.")

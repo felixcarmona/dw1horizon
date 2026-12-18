@@ -1,0 +1,128 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 17 Dec 2026 14:33:02 +0000
+Subject: [PATCH] Show what a recruited resident does in the City tab
+
+Beside the prosperity points the City tab draws one short line for the recruited resident under the cursor: what it does in the city. The text is not in the executable. DIGI.DAT carries it in every language, 32 bytes a species, read one sector at a time when the cursor rests on the resident (header word 0x7FC, species.<id>.role in text/<language>/names.json). The line is fitted to the room between the name and the points.
+---
+ include/dw/species.h   |  2 ++
+ src/main/game_menu.c   | 12 ++++++++++++
+ src/main/mod_species.c | 17 +++++++++++++++++
+ 3 files changed, 31 insertions(+)
+
+diff --git a/include/dw/species.h b/include/dw/species.h
+index da81367..2f4c7c0 100644
+--- a/include/dw/species.h
++++ b/include/dw/species.h
+@@ -97,6 +97,7 @@ typedef struct {
+  * readSpeciesChart(k, 2): five medals a sector as {16 colours, 16 colours of the medal not earned, 24x24 at 4 bits},
+  * then a sector per medal with its 48x48 picture */
+ #define SPECIES_HEADER_MEDALS	0x7F8
++#define SPECIES_HEADER_CITY_ROLES	0x7FC /* sector | sectors per language << 24: a City resident's role text, 32 bytes, species id / 64 */
+ #define SPECIES_MEDALS_PER_SECTOR	5
+ #define SPECIES_MEDAL_SMALL_SIZE	352
+ #define SPECIES_HEADER_BALANCE_OFF 0x4fc
+@@ -310,6 +311,7 @@ void loadSpeciesPortrait(int32_t type, int32_t x, int32_t y, int32_t rows, int32
+  * the next read of DIGI.DAT reuses; NULL when the file has no chart block */
+ /* City sector pointer at header byte 0x38; zero in archives without City. */
+ uint8_t *readSpeciesChart(int32_t k, int32_t city);
++char *readSpeciesCityRole(int32_t type);
+ /* the icon sectors k..k+count-1 of the chart (city 0) or City block in one read into `buffer`; 0 when there is no block */
+ int32_t readSpeciesChartSectors(int32_t k, int32_t count, void *buffer, int32_t city);
+ 
+diff --git a/src/main/game_menu.c b/src/main/game_menu.c
+index 75e765b..bfd2cf0 100644
+--- a/src/main/game_menu.c
++++ b/src/main/game_menu.c
+@@ -5395,6 +5395,8 @@ _Static_assert((CHART_PAGE_SIZE / SPECIES_CHART_ICONS_PER_SECTOR + 1) * 0x800 <=
+ #define CHART_NAME_ROW		0x6c
+ #define CHART_COUNT_ROW		0x78
+ #define CHART_KEYS_ROW		0x84
++#define CHART_ROLE_ROW		0x90	/* the City tab: what the resident does */
++#define CHART_ROLE_X		22
+ 
+ static char *CHART_TAB_NAMES[SPECIES_CHART_TABS] = { CHART_STR_BABY, CHART_STR_ROOKIE, CHART_STR_CHAMPION, CHART_STR_ULTIMATE,
+ 						      CHART_STR_MEGA };
+@@ -5418,6 +5420,7 @@ static int16_t CHART_KEY_W[2];		/* "L1" and "R1" */
+ static int8_t CHART_CHIP_PAD;		/* a chip's width past its name */
+ static int16_t CHART_TEXT_ID;		/* the species whose name is in the text area (-2: none drawn yet) */
+ static int16_t CHART_SHOWN_NAME_W;
++static int16_t CHART_ROLE_W;
+ static int16_t CHART_COUNT_W;
+ 
+ /* the tab's rows of boxes */
+@@ -5717,6 +5720,14 @@ static void chartDrawStatus(void)
+ 		buf[0] = '+';
+ 		chartDigits(buf + 1, id == 11 || id == 39 || id == 53 ? 1 : id > 0 ? DIGI_PARA(id).level - 2 : 0);
+ 		CHART_KEY_W[1] = drawStringMode(buf, 80, CHART_KEYS_ROW, FIT_VANILLA);
++		/* what a resident of the city does, between its name and its points */
++		setRECT(&rect, 0, CHART_ROLE_ROW, 256, 12);
++		clearTextSubArea(&rect);
++		CHART_ROLE_W = 0;
++		p = id > 0 && isDigimonRecruited(id) ? readSpeciesCityRole(id) : NULL;
++		if (p != NULL) {
++			CHART_ROLE_W = drawStringMode(p, 0, CHART_ROLE_ROW, fitStringMode(p, 297 - CHART_KEY_W[1] - 8 - (CHART_ROLE_X + CHART_SHOWN_NAME_W + 8)));
++		}
+ 	}
+ 	CHART_TEXT_ID = id;
+ }
+@@ -5999,6 +6010,7 @@ void renderEvoChartView(void)
+ 				id = CHART_SELECTED_DIGIMON;
+ 				renderString(isDigimonRecruited(id) ? 0 : 9, 22 - 160, 0x52, CHART_SHOWN_NAME_W, 12, 0, CHART_NAME_ROW, 5, 1);
+ 				if (isDigimonRecruited(id)) renderString(7, 297 - CHART_KEY_W[1] - 160, 0x52, CHART_KEY_W[1], 12, 80, CHART_KEYS_ROW, 5, 1);
++				if (CHART_ROLE_W > 0) renderString(0, 297 - CHART_KEY_W[1] - 8 - CHART_ROLE_W - 160, 0x52, CHART_ROLE_W, 12, 0, CHART_ROLE_ROW, 5, 1);
+ 			}
+ 		} else {
+ 		/* the texts: the tab names on their chips, the keys, the name and the counters on the bottom row */
+diff --git a/src/main/mod_species.c b/src/main/mod_species.c
+index f129e96..ae454cc 100644
+--- a/src/main/mod_species.c
++++ b/src/main/mod_species.c
+@@ -57,6 +57,7 @@ static uint32_t SPECIES_SECTOR[0x800 / 4];
+ static SVECTOR CONDITION_FX_COPY __attribute__((aligned(4)));
+ static uint32_t SPECIES_FALLBACK_PORTRAIT;
+ static uint32_t SPECIES_CITY_SECTOR; /* optional header extension at 0x38 */
++static uint32_t SPECIES_ROLES_REF; /* MOD (City roles): optional, SPECIES_HEADER_CITY_ROLES */
+ static uint32_t SPECIES_MEDALS_SECTOR; /* MOD (medal view): optional, SPECIES_HEADER_MEDALS */
+ static uint32_t SPECIES_CHART_SECTOR; /* MOD (chart) */
+ static uint8_t SPECIES_PORTRAIT_BUFFER[SPECIES_PORTRAIT_SIZE] __attribute__((aligned(4)));
+@@ -528,6 +529,7 @@ void initializeSpecies(void)
+ 	SPECIES_CHART_SECTOR = 0;
+ 	SPECIES_CITY_SECTOR = 0;
+ 	SPECIES_MEDALS_SECTOR = 0;
++	SPECIES_ROLES_REF = 0;
+ 	SPECIES_PARTNER_COUNT = 0;
+ 	SPECIES_FIRST_MEGA = 0;
+ 	SPECIES_LEVEL_SWAPS = 0;
+@@ -591,6 +593,7 @@ void initializeSpecies(void)
+ 	SPECIES_CHART_SECTOR = header->chartSector;
+ 	SPECIES_CITY_SECTOR = ((uint32_t *)header)[14];
+ 	SPECIES_MEDALS_SECTOR = ((uint32_t *)header)[SPECIES_HEADER_MEDALS / 4];
++	SPECIES_ROLES_REF = ((uint32_t *)header)[SPECIES_HEADER_CITY_ROLES / 4];
+ 	SPECIES_RECORDS_SECTOR = header->recordsSector;
+ 	SPECIES_INDEX_SECTOR = header->indexSector;
+ 	SPECIES_COUNT = count;
+@@ -945,6 +948,20 @@ uint8_t *readSpeciesChart(int32_t k, int32_t city)
+ 	return (uint8_t *)SPECIES_SECTOR;
+ }
+ 
++/* MOD (City roles): what the resident does, in the current language; the sector buffer holds it until the next read.
++ * NULL when the disc has no roles or none for the species */
++char *readSpeciesCityRole(int32_t type)
++{
++	char *text;
++
++	if (SPECIES_INDEX_SECTOR == 0 || SPECIES_ROLES_REF == 0 || type < 0 || type / 64 >= (int32_t)(SPECIES_ROLES_REF >> 24)) {
++		return NULL;
++	}
++	readSpeciesSector((SPECIES_ROLES_REF & 0xFFFFFF) + MOD_LANG * (SPECIES_ROLES_REF >> 24) + type / 64);
++	text = (char *)SPECIES_SECTOR + type % 64 * 32;
++	return text[0] != 0 ? text : NULL;
++}
++
+ /* MOD (chart page in one read): every CD read pays a seek, about 60 ms, whatever its length */
+ int32_t readSpeciesChartSectors(int32_t k, int32_t count, void *buffer, int32_t city)
+ {
+-- 
+2.55.0
+

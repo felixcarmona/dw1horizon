@@ -9,8 +9,9 @@ from dw.names import myotismon_freed
 
 flooded = new_screen(342, map="build/what-the-island-forgot-maps/screens/MINE03.MAP")
 # Few and slow wilds (early-game.py's Galleries plan): one Goblimon, one Psychemon.
-flooded_goblin = flooded.npc(Species.Goblimon, at=(-350, -850), hp=400, mp=800, offense=160, defense=70, speed=50, brain=50, bits=300)
-flooded_psychemon = flooded.npc(Species.Psychemon, at=(250, 50), hp=900, mp=2300, offense=340, defense=200, speed=240, brain=200, bits=300)
+# (None of them is on the screen while Kiwimon waits: Myotismon freed and Kiwimon not yet in the city.)
+flooded_goblin = flooded.npc(Species.Goblimon, at=(-350, -850), hp=400, mp=800, offense=160, defense=70, speed=50, brain=50, bits=300, when=not myotismon_freed or recruited(Species.Kiwimon))
+flooded_psychemon = flooded.npc(Species.Psychemon, at=(250, 50), hp=900, mp=2300, offense=340, defense=200, speed=240, brain=200, bits=300, when=not myotismon_freed or recruited(Species.Kiwimon))
 kiwimon = flooded.npc(Species.Kiwimon, at=(1700, 250), range=0, still=True, when=myotismon_freed and not recruited(Species.Kiwimon))
 
 

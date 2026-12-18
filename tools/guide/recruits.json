@@ -529,8 +529,8 @@
       127,
       40
     ],
-    "method": "Free Shellmon by lowering the Ogre Fortress lift; meet it outside. The Motor route also frees it.",
-    "when": "Clear Ogre Fortress and hear Shellmon’s plea.",
+    "method": "Break the Motor in the Engine Room under the Ogre Fortress, then talk to Shellmon on Great Canyon.",
+    "when": "Clear Ogre Fortress, hear Shellmon’s plea, ride the fortress lift down and break the Motor (choosing Leave it lets you try again).",
     "service": "Newspaper",
     "evidence": {
       "story/base/zones/great-canyon/s122-127/script.py": [
@@ -538,9 +538,6 @@
           "send_to_city(line=t5.u11, species=Species.Shellmon, sound=(8, 10), prosperity=2, camera=False)",
           "recruit(Species.Shellmon, prosperity=2)"
         ]
-      ],
-      "story/mods/what-the-island-forgot/arcs/canyon/engine-room.py": [
-        "recruit(Species.Shellmon, prosperity=2)"
       ]
     }
   },
@@ -992,6 +989,24 @@
     }
   },
   {
+    "id": 219,
+    "screens": [
+      94
+    ],
+    "method": "Talk and win the fight.",
+    "when": "Any time.",
+    "service": "Cold Store",
+    "npc_source": [
+      "story/mods/what-the-island-forgot/arcs/residents/zudomon.py",
+      "Zudomon"
+    ],
+    "evidence": {
+      "story/mods/what-the-island-forgot/arcs/residents/zudomon.py": [
+        "species=Species.Zudomon"
+      ]
+    }
+  },
+  {
     "id": 229,
     "screens": [
       56
@@ -1275,11 +1290,36 @@
       "story/mods/what-the-island-forgot/arcs/residents/knightmon.py",
       "Knightmon"
     ],
+    "npc_source_alt": [
+      [
+        "story/mods/what-the-island-forgot/arcs/infinity/infinity-engine.py",
+        "Knightmon"
+      ]
+    ],
     "evidence": {
+      "story/mods/what-the-island-forgot/arcs/infinity/infinity-engine.py": [
+        "engine_room.npc(Species.Knightmon"
+      ],
       "story/mods/what-the-island-forgot/arcs/residents/knightmon.py": [
         "species=Species.Knightmon"
       ]
-    }
+    },
+    "location_variants": [
+      {
+        "source": "Screen.mt_infinity_222",
+        "screens": [
+          222
+        ]
+      },
+      {
+        "source": "312",
+        "screens": [
+          312,
+          313
+        ],
+        "text_suffix": ".engine"
+      }
+    ]
   },
   {
     "id": 351,
@@ -1311,7 +1351,7 @@
     "service": "Container House",
     "npc_source": [
       "story/mods/what-the-island-forgot/arcs/seam/kennel.py",
-      "MetalTyrannomon"
+      ["MetalTyrannomon", "DarkLizardmon"]
     ],
     "evidence": {
       "story/mods/what-the-island-forgot/arcs/seam/kennel.py": [

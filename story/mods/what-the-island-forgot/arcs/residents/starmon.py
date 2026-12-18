@@ -6,7 +6,7 @@ from ...state import new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALL
 
 ledge = screen(Screen.dragon_eye_lake_8)
 starmon = ledge.npc(Species.Starmon, at=(0, 300), hp=1200, mp=2000, offense=300, defense=150, speed=130, brain=100, bits=300,
-                    range=0, still=True, when=not recruited(Species.Starmon) or new_challenger == CH_STARMON, alone=new_challenger == CH_STARMON)
+                    range=0, still=True, when=not recruited(Species.Starmon) or new_challenger == CH_STARMON, alone=not recruited(Species.Starmon) or new_challenger == CH_STARMON)
 
 
 # Resident challenges (content/tables/resident-challenges.json): once the game is beaten, the day Starmon is the challenger

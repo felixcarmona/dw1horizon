@@ -1005,6 +1005,7 @@ class Module:
             if not d.get('taken') and d['entity'] != 5 + d['slot']: args.append(f'section: {d["entity"]}')    # (Claims.talk_section)
             if 'like_slot' in kw: args.append(f'like: {self.int_const(kw["like_slot"])}')
             if isinstance(kw.get('still'), ast.Constant) and kw['still'].value is True: args.append('still: true')
+            if 'facing' in kw: args.append(f'facing: {self.int_const(kw["facing"])}')
             for k, dk in (('hp', 'hp'), ('mp', 'mp'), ('offense', 'off'), ('defense', 'def'), ('speed', 'speed'), ('brain', 'brain'), ('bits', 'bits'), ('range', 'range')):
                 if k in kw: args.append(f'{dk}: {self.int_const(kw[k])}')
             if scr.get('map'): args.append(f'map: "{scr["map"]}"')
@@ -2136,7 +2137,8 @@ class Body:
             from .. import recruitment
             if recruitment.ACTIVE.get():
                 sid = int(sp[8:-1])
-                if sid in recruitment.roster() and not self.recruit_visible:
+                if sid in recruitment.FLAG_ONLY: pass
+                elif sid in recruitment.roster() and not self.recruit_visible:
                     out = recruitment.announcement(sp, I, won=self.recruit_battle, sound=self.jingle(c))
                 elif 0 <= sid < 112 and sid not in recruitment.roster():
                     if int(BE.DIGI_DATA[sid]['level']) >= 3:

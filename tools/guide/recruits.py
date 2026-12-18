@@ -17,8 +17,9 @@ def load(files, species):
     by_id = {s['id']: s for s in species}
     annotations = {r['id']: r for r in data}
     ids = {r['id'] for r in roster}
-    if ids != annotations.keys():
-        raise ValueError(f'Recruit annotations differ from roster: {ids ^ annotations.keys()}')
+    # A species that left the roster keeps its annotation: the older tagged snapshots the guide also reads still list it.
+    if not ids <= annotations.keys():
+        raise ValueError(f'Recruit annotations missing for the roster: {ids - annotations.keys()}')
     city = files['story/base/city/city.dws'].decode()
     special = {m[0]: int(m[1]) for m in re.findall(r'species (\w+): (\d+) when level >= 3;', city)}
     if 'level - 2 when level >= 3' not in city:
@@ -30,6 +31,8 @@ def load(files, species):
         row['name'] = by_id[ident]['name']
         row['points'] = special.get(row['name'], levels[by_id[ident]['level']] - 2)
         for path, needles in row['evidence'].items():
+            if row.get('npc_source_alt') and path != next(s[0] for s in [row['npc_source'], *row['npc_source_alt']] if s[0] in files):
+                continue            # the placement moved between snapshots: only the file it stands in here is checked
             source = files[path].decode()
             for needle in needles:
                 if not any(part in source for part in (needle if isinstance(needle, list) else [needle])):
@@ -57,26 +60,28 @@ def load(files, species):
                 rematch = next(n for n in slots if n['slot'] == row['rematch_slot'])
                 row['rematch_hp'] = rematch.get('currentHP', row['hp'])
         if 'npc_source' in row:
-            source, member = row['npc_source']
+            # npc_source_alt: where the placement stands in a snapshot from before it moved
+            source, member = next((s for s in [row['npc_source'], *row.get('npc_source_alt', [])] if s[0] in files))
+            members = member if isinstance(member, list) else [member]   # a list: the species it had in older snapshots too
             tree = ast.parse(files[source].decode())
             if 'location_variants' in row:
                 screens = {ast.unparse(n.args[0]) for n in ast.walk(tree)
                            if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
-                           and n.func.id == 'screen' and n.args}
+                           and n.func.id in ('screen', 'new_screen') and n.args}
                 variants = [v for v in row['location_variants'] if v['source'] in screens]
                 if len(variants) != 1:
                     raise ValueError(f'Review recruit {ident}: expected one known location variant')
                 row.update({k: v for k, v in variants[0].items() if k != 'source'})
             calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call)
                      and isinstance(n.func, ast.Attribute) and n.func.attr == 'npc'
-                     and n.args and isinstance(n.args[0], ast.Attribute) and n.args[0].attr == member]
+                     and n.args and isinstance(n.args[0], ast.Attribute) and n.args[0].attr in members]
             # A resident's own post-game challenger copy (only when=new_challenger == CH_...) is a
             # fight at the same spot, not a second recruit placement.
             calls = [n for n in calls if not any(
                 k.arg == 'when' and re.fullmatch(r'new_challenger == CH_\w+', ast.unparse(k.value))
                 for k in n.keywords)]
             if len(calls) != 1:
-                raise ValueError(f'Recruit {ident}: expected one {member} placement')
+                raise ValueError(f'Recruit {ident}: expected one {"/".join(members)} placement')
             attrs = {k.arg: k.value for k in calls[0].keywords}
             row['hp'] = ast.literal_eval(attrs['hp']) if 'hp' in attrs else None
         result.append(row)

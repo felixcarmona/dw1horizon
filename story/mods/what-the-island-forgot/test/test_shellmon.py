@@ -1,4 +1,4 @@
-"""The Motor must wait for Shellmon's plea without closing either quest route."""
+"""The Motor must wait for Shellmon's plea without closing either quest route; breaking it does not recruit him, it lets him appear on 127."""
 from types import SimpleNamespace
 import unittest
 
@@ -8,6 +8,7 @@ from test_story import Counter
 
 ENGINE = 'story/mods/what-the-island-forgot/arcs/canyon/engine-room.py'
 BRIDGE = 'story/base/zones/great-canyon-bridge/s039-39/script.py'
+WAITS = 'story/mods/what-the-island-forgot/arcs/challenges/shellmon.py'
 CANYON = 'story/base/zones/great-canyon/s122-127/script.py'
 
 
@@ -62,24 +63,42 @@ class Shellmon(unittest.TestCase):
         self.assertEqual(len(prompts), 1)
         self.assertTrue(env['root1'])
         self.assertTrue(env['invisible_bridge_crossed'])
-        self.assertEqual(joins, [(35, 2)])
+        self.assertEqual(joins, [], 'breaking the Motor does not recruit him on the spot')
 
     def test_plea_first_can_break_motor(self):
         env, choice, prompts, joins, stages = self.scene(plea=True)
         choice()
         self.assertTrue(env['root1'])
-        self.assertEqual(joins, [(35, 2)])
+        self.assertEqual(joins, [])
         self.assertEqual(len(prompts), 1)
 
-    def test_declining_keeps_original_recruitment(self):
+    def test_declining_changes_nothing_and_he_stays_away(self):
         env, choice, prompts, joins, stages = self.scene(plea=True, answer=False)
         choice()
         self.assertFalse(env['root1'])
         self.assertEqual(joins, [])
+        self.assertEqual(self.on_screen_127(env, ridden=True), ['left'])
+
+    def test_shellmon_appears_on_127_only_after_the_motor(self):
+        env, choice, prompts, joins, stages = self.scene(plea=True)
+        self.assertEqual(self.on_screen_127(env, ridden=True), ['left'])
+        choice()
+        self.assertEqual(self.on_screen_127(env, ridden=True), [])
+        # his original talk recruits him
         dummy = Dummy()
         env.update(shellmon=dummy, t5=dummy, anim=dummy, say=dummy, walk_away=dummy)
         handler(CANYON, 'talk', env, 'shellmon.')()
         self.assertEqual(joins, [(35, 2)])
+
+    def on_screen_127(self, env, ridden):
+        """What the 127 entry handler does: the guard is the handler's own `when`, evaluated here by hand."""
+        out = []
+        env.update(home_shellmon=SimpleNamespace(leave=lambda: out.append('left')), ogre_fortress_elevator_ridden=ridden)
+        waits = (env['ogre_fortress_elevator_ridden'] and env['shellmon_plea_heard']
+                 and not env['root1'] and not env['recruited'](35))
+        if waits:
+            handler(WAITS, 'shellmon_waits_for_the_motor', env)()
+        return out
 
     def test_declining_can_be_reversed_on_revisit(self):
         env, choice, prompts, joins, stages = self.scene(plea=True, answer=False)
@@ -87,7 +106,7 @@ class Shellmon(unittest.TestCase):
         env['ask'] = lambda **options: True
         handler(ENGINE, 'the_motor_again', env)()
         self.assertTrue(env['root1'])
-        self.assertEqual(joins, [(35, 2)])
+        self.assertEqual(joins, [])
 
     def test_existing_recruit_is_preserved_without_duplicate_reward(self):
         for plea in (False, True):

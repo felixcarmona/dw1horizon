@@ -11,9 +11,10 @@ birdramon = area.npc(Species.Birdramon, at=(-418, 310), range=0, autotalk=True, 
                      when=root1 and not recruited(Species.Birdramon))
 
 
-# Only Birdramon on the screen while she waits there (Panon): every wild Digimon steps away as the screen is entered.
+# Only Birdramon on the screen while she waits there (Panon): the three Goblimon and three Weedmon step away as the screen is
+# entered, under the very condition of her presence (root1 and not recruited), and are back once she has joined.
 @area.on_enter(when=root1 and not recruited(Species.Birdramon))
-def no_goblimon():
+def no_wilds():
     goblimon0.leave()
     goblimon1.leave()
     goblimon2.leave()

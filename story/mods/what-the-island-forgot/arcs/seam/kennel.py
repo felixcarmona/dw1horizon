@@ -15,7 +15,7 @@ keeper = kennel.npc(Species.MetalTyrannomon, at=(0, -500), hp=4400, mp=4400, off
 # keeper lives: `trapped`. Beaten, the screen reloads (the game's own fade to black) and he is placed at (-600, 300) in
 # front of the cages, `caged`, where the recruit talk and the challenge day happen.
 trapped = kennel.npc(Species.Bearmon, at=(-1353, 1100), hp=590, mp=600, offense=115, defense=95, speed=110, brain=80, range=0, still=True, when=not hunter_beaten and not recruited(Species.Bearmon))
-caged = kennel.npc(Species.Bearmon, at=(-600, 300), hp=590, mp=600, offense=115, defense=95, speed=110, brain=80, range=0, still=True, when=hunter_beaten and not recruited(Species.Bearmon) or new_challenger == CH_BEARMON, alone=new_challenger == CH_BEARMON)
+caged = kennel.npc(Species.Bearmon, at=(-600, 300), hp=590, mp=600, offense=115, defense=95, speed=110, brain=80, range=0, still=True, when=hunter_beaten and not recruited(Species.Bearmon) or new_challenger == CH_BEARMON, alone=not recruited(Species.Bearmon) or new_challenger == CH_BEARMON)
 
 @keeper.on_talk(scene=True)
 def the_named_hunter():

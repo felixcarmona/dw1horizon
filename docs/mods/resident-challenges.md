@@ -59,7 +59,7 @@ Its own stats are the ones the site NPC declares, the challenge's floor: the spe
 where the numbers come from: its fight in the original game, else the sheets of the rows of its stage), times
 (100 + `sheetPercent`) / 100 (`sheetPercent` is 0 by default and may not be negative). The residents fought by the very
 NPC of their recruit fight (`CHALLENGE_RECRUIT_STATS` in `tools/city_residents.py`: Armadillomon, Candlemon, Datamon,
-Digmon, Knightmon, Kotemon, Mammothmon, Mushroomon, Phantomon, Pumpkinmon, Starmon, Triceramon) keep that fight's stats
+Digmon, Knightmon, Kotemon, Zudomon, Mushroomon, Phantomon, Pumpkinmon, Starmon, Triceramon) keep that fight's stats
 as their floor. `tools/city_residents.py` refuses a row with both or neither of `wild` and `base`, and
 `tools/test_resident_challenges.py` checks every site NPC against `challenge_site_stats`. The executable's table
 (`MOD_CHALLENGE`, 154 bytes) holds only the save numbers and each row's species with its level in the high bits (0 for
@@ -90,12 +90,16 @@ story agree.
 flags start empty, so nobody goes out until the new run's ending, and the new pool stays closed until every new
 resident is recruited again.
 
+A resident that leaves the roster (Solarmon, WaruMonzaemon, December 2026) keeps its row so the rows after it keep their
+numbers in saves: the row is marked `"retired"` with no species, the table writes 0 for it (the executable skips it) and its
+`CH_*` constant stays reserved in `state.py`.
+
 ## Yuramon's rumours
 
 Many challengers' absence shows on a walk through the city: their home is empty. The rows marked `"hint": true` are
 the ones it does not show: residents out at that hour or by chance anyway (the Restaurant, the item shop, the secret
 shop, the lower city, the top map), under a story condition (Coelamon, Myotismon), or with no city home after the ending
-(Seadramon, SkullGreymon, MetalMamemon, Etemon, Penguinmon, WaruMonzaemon, Kotemon). After the ending, Yuramon on
+(Seadramon, SkullGreymon, MetalMamemon, Etemon, Penguinmon, Kotemon). After the ending, Yuramon on
 File City's top map (`arcs/rumours/yuramon.py`) tells the day:
 
 - a hinted challenger out today and not beaten: its riddle, `<name>.rumour.who` (who, by trade, habit or character,

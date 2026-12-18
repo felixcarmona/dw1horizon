@@ -27,9 +27,9 @@ a changed city fits; validate the actual final build at the original 2 MB.
 `content/tables/city-residents.json` owns the City page's species IDs and hidden
 flags. Species must be defined IDs below 1024 and Rookie or higher. A resident above ID 58 is one
 of a kind: the only one of its species on the island, with its own recruit site
-(`arcs/residents/README.md`). Myotismon and WaruMonzaemon are the two story
-exceptions, and `tools/test_city_residents.py` enforces the rule. The current
-roster has 18 Rookies, 34 Champions and 20 Ultimates, worth 143 points. The 50 IDs
+(`arcs/residents/README.md`). Myotismon is the story
+exception (WaruMonzaemon, once the other, left the roster in December 2026), and `tools/test_city_residents.py` enforces the rule. The current
+roster has 17 Rookies, 33 Champions and 20 Ultimates, worth 140 points. The 50 IDs
 below 59 are worth 100 points. Baby flags are deliberately excluded: several
 represent story state, including the city medal.
 
