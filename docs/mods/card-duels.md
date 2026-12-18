@@ -233,7 +233,7 @@ the last of them, whichever it is, gives medal 29, Card Master ([medals.md](meda
 
 Which rivals are beaten is one bit each in the saved wide registers w0-w1 (32 bits), read and written by the scripts
 as trigger 0x9000 + bit (`TRIGGER_CARD_RIVAL_BASE` in `include/dw/ids.h`: `getTriggerOffset` maps those numbers onto
-the registers). The wide registers' record is saved whole whatever they hold, so the bits cost the save nothing, and
+the registers; the same triggers go on to w2-w9, the story's own bits, [ids](../reference/ids.md)). The wide registers' record is saved whole whatever they hold, so the bits cost the save nothing, and
 a save from before holds 0 there: no rival beaten. A new game plus keeps them (and the deck). Variable 162
 (`card_duel_progress`, payload byte 0x4FB) is now only whether the dispenser's duels were ever opened: 0 never, 1
 or more opened (a save from the unreleased chain may hold 2-9, which reads the same).

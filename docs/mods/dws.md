@@ -125,7 +125,7 @@ refuse a story variable with a hint (copy it into a raw pstat: `p110 = story_var
 A pool error names the pool, its range and what is left.
 The names the engine already uses (p254 argument, p255 result, trigger 44 cutscene...) are in `story/core/engine.dws`:
 `import "story/core/engine.dws";` then `engine.arg = 5; call_routine(routine("choose_item"));`. Raw numbers also work anywhere:
-`p110`, `w3` (a wide register), `trigger(232)`.
+`p110`, `w3` (a wide register), `trigger(232)`; `trigger(0x9020)` to `trigger(0x909F)` are single bits of w2-w9 (128 saved bits for a story).
 
 ### `city { }`: the city's rules
 

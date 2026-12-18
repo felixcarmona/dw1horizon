@@ -1,7 +1,7 @@
 # 365, the Container House: the one real home of the Works. Starmon, fallen from Mt. Panorama's sky, and Bearmon, freed from the
 # hunters' Kennel in the Seam (arcs/seam/kennel.py), share it.
 from dw import *
-from ..state import new_challenger, CH_STARMON, CH_BEARMON
+from ..state import new_challenger, CH_STARMON, CH_BEARMON, STARMON_GREETED
 
 container_house = new_screen(365, map="build/what-the-island-forgot-maps/screens/BARR09.MAP")
 starmon = container_house.npc(Species.Starmon, at=(-250, -450), range=0, when=recruited(Species.Starmon))
@@ -21,9 +21,9 @@ def challenger_out():
 
 @starmon.on_talk
 def talk():
-    if w2 == 0:                                           # the first talk only: w2 is a saved wide register (STARMON_GREETED), 1 once he has said it
+    if not trigger(STARMON_GREETED):                      # the first talk only: a story bit (bit 0 of the saved wide register w2)
         say("We painted the round window ourselves. From it I can almost see where I fell from.", "A box is a house once somebody waits for you in it.")
-        raw.set_wreg(w2, 1)
+        trigger(STARMON_GREETED).set()
     say("I know a thing or two about names. Stars get theirs from whoever looks up. Shall I give your partner a new one?")
     if ask(yes="A new name", no="Not now"):
         call(Routine.naming_and_intro, arg=3)             # the name box of Jijimon's rename (arg 3: the partner's name; an empty one is allowed)

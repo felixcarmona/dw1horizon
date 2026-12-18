@@ -1,36 +1,57 @@
-"""The story's saved wide registers (w0-w15) are named in one place: a script that tests or sets a saved wide register must use
-one of the registers state.py lists as the story's own, and no register of the executable's (w0-w1, w10-w15)."""
+"""The story's saved bits (the triggers 0x9020-0x909F, bits of the saved wide registers w2-w9) are named in one place, state.py: a
+script that tests or sets one uses a constant declared there, each number is in range and taken once, and no script reaches the
+executable's wide registers (w0-w1, w10-w15)."""
+import ast
 import re
 import unittest
 from pathlib import Path
 
 MOD = Path(__file__).resolve().parents[1]
-STORY_OWN = {2}           # state.py, "Saved wide registers"; free: w3-w9
+FIRST, LAST = 0x9020, 0x909F
 EXECUTABLE_OWN = {0, 1, 10, 11, 12, 13, 14, 15}
 
 
-def used():
+def declared():
+    tree = ast.parse((MOD / 'state.py').read_text())
     found = {}
-    for path in MOD.rglob('*.py'):
-        if 'test' in path.parts or 'maps' in path.parts:
-            continue
-        for m in re.finditer(r'\braw\.set_wreg\(w(\d+)|\bif w(\d+) *[=<>!]', path.read_text()):
-            n = int(m.group(1) or m.group(2))
-            if n < 16:
-                found.setdefault(n, set()).add(path.name)
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, int):
+            n = node.value.value
+            if 0x9000 <= n <= 0x909F and isinstance(node.targets[0], ast.Name) and node.targets[0].id.isupper() \
+                    and not node.targets[0].id.startswith('CARD_RIVAL_'):
+                found[node.targets[0].id] = n
     return found
 
 
-class WideRegisters(unittest.TestCase):
-    def test_only_the_story_own_saved_registers_are_used(self):
-        found = used()
-        self.assertEqual(set(found), STORY_OWN, found)
-        self.assertFalse(set(found) & EXECUTABLE_OWN)
+def scripts():
+    for path in MOD.rglob('*.py'):
+        if 'test' in path.parts or 'maps' in path.parts or path.name == 'state.py':
+            continue
+        yield path
 
-    def test_state_lists_them(self):
-        text = (MOD / 'state.py').read_text()
-        for n in STORY_OWN:
-            self.assertRegex(text, rf'#\s+w{n} = ')
+
+class StoryBits(unittest.TestCase):
+    def test_declared_bits_are_in_range_and_distinct(self):
+        bits = declared()
+        self.assertIn('STARMON_GREETED', bits)
+        for name, n in bits.items():
+            self.assertTrue(FIRST <= n <= LAST, name)
+        self.assertEqual(len(set(bits.values())), len(bits), bits)
+
+    def test_scripts_use_only_declared_bits(self):
+        bits = declared()
+        for path in scripts():
+            for m in re.finditer(r'trigger\((0x90[0-9A-Fa-f]{2}|[A-Z_]+)\)', path.read_text()):
+                token = m.group(1)
+                if token.startswith('CARD_RIVAL_'):
+                    continue
+                self.assertIn(token, bits, f'{path.name}: {token} is not a story bit of state.py')
+
+    def test_no_script_touches_the_executables_wide_registers(self):
+        for path in scripts():
+            for m in re.finditer(r'\braw\.set_wreg\(w(\d+)|\bif w(\d+) *[=<>!]', path.read_text()):
+                n = int(m.group(1) or m.group(2))
+                self.assertNotIn(n, EXECUTABLE_OWN, f'{path.name}: w{n}')
 
 
 if __name__ == '__main__':

@@ -119,7 +119,7 @@ part is pinned by compile-time `SAVE_LAYOUT_CHECK`s, so the original executable 
   value that is not a deck the player may use plays the starter deck.
 - **Card duels opened.** Payload byte 0x4FB, the last byte of that range, is variable 162 (`card_duel_progress`): 0 the
   dispenser's duels never opened, 1 or more opened. The range has no unused byte left. Which card rivals are beaten is
-  one bit each in the saved script registers w0-w1 (record 0x0004 below), trigger 0x9000 + bit to the scripts.
+  one bit each in the saved script registers w0-w1 (record 0x0004 below), trigger 0x9000 + bit to the scripts. The same triggers reach w2-w9 (0x9020-0x909F), the story's 128 single bits.
 - **Version word.** Payload bytes 0x4E4..0x4E7 hold `"DW2\0"` and 0x4E8 the layout version of the extension, inside the
   range the checksum skips. Zero (an original save) is version 0. 2 is the older fixed-struct extension (still read),
   4 is the legacy tagged list; 5 is the inline tagged list written today. A version the build does not know gives "Data Error" (card menu error 2) rather

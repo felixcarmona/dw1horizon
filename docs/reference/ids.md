@@ -432,7 +432,7 @@ The save copies the first 0x17C bytes: 212 + 33 + 100 + the first **35 pstats**.
   these ranges use the bitsets described under Species. Original usage and compiler reservations are described in
   [usage diagnostics and reservations](../mods/scripts.md#free-triggers-and-pstats).
 - **Pstats** are u8 values with a u8 index and stay so: widening them would change every `SET_PSTAT`/`IF pN` and the
-  saved bytes. Wide ids go through the **wide registers** instead: w0–w15 are saved (save tag `WREGS`; w0–w1 are the card rivals' bits, w2 is the story's (Starmon's first greeting), w3–w9 are free, w10–w14 are the resident challenges' bag, w15 is the Sukamon backup; a story script reaches a wide register only whole, `w2 == 0` and `raw.set_wreg(w2, 1)`, since bits are reachable only through the triggers 0x9000+ of w0–w1), w16–w63 are
+  saved bytes. Wide ids go through the **wide registers** instead: w0–w15 are saved (save tag `WREGS`; w0–w1 are the card rivals' bits, w2–w9 are the story's 128 single bits (trigger 0x9020 + n is bit n of w2.., up to 0x909F; bit 0 is Starmon's first greeting; `STARMON_GREETED` in the story's `state.py` lists them), w10–w14 are the resident challenges' bag, w15 is the Sukamon backup; `getTriggerOffset` maps the triggers 0x9000–0x909F onto w0–w9 bit by bit (`TRIGGER_WBIT_WREGS`), and a script may also reach a whole register, `w3 == 0` and `raw.set_wreg(w3, n)`; a new game plus clears w2 and up, an older save holds 0 in the registers it never wrote), w16–w63 are
   scratch, zeroed at boot. `CALL_ROUTINE 0` (choose an item) also leaves the item in w62 (0xFFFF = none) next to p254.
 
 ## Script ids

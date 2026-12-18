@@ -1,0 +1,42 @@
+From 89ae790a5b26df8f320c029025a9a98637ba0b9f Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Fri, 18 Dec 2026 15:33:30 +0000
+Subject: [PATCH] Story bits: triggers 0x9020-0x909F are single bits of the
+ saved wide registers w2-w9 (128 bits, cleared by a new game plus)
+
+---
+ include/dw/ids.h         | 2 ++
+ src/main/script_interp.c | 4 ++--
+ 2 files changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/include/dw/ids.h b/include/dw/ids.h
+index 150dff95..e6e57a43 100644
+--- a/include/dw/ids.h
++++ b/include/dw/ids.h
+@@ -199,6 +199,8 @@ typedef uint16_t CardId;
+  * New Game Plus keeps them */
+ #define TRIGGER_CARD_RIVAL_BASE	0x9000
+ #define CARD_RIVAL_WREGS	2
++/* MOD (wide bits): the same triggers reach w2-w9 too, 0x9020 + n is bit n of w2.. (128 story bits; docs/reference/ids.md); w10-w15 are not bits */
++#define TRIGGER_WBIT_WREGS	10
+ #define TRIGGER_RECRUITED_BASE	200	/* + Digimon type */
+ #define TRIGGER_SHOP_STOCK_BASE	0x180	/* + item id */
+ #define TRIGGER_RAISED_BASE	0x200	/* + Digimon type */
+diff --git a/src/main/script_interp.c b/src/main/script_interp.c
+index 5012d661..21bf9820 100644
+--- a/src/main/script_interp.c
++++ b/src/main/script_interp.c
+@@ -2781,8 +2781,8 @@ void getTriggerOffset(trigger, outPtr, outMask)
+ 	if ((uint16_t)(trigger - (TRIGGER_SPECIES_RECRUITED_BASE + NUM_RECRUITABLE_DIGIMON)) <
+ 	    NUM_DIGIMON - NUM_RECRUITABLE_DIGIMON) {
+ 		*outPtr = &SPECIES_RECRUITED_BITS[(trigger - TRIGGER_SPECIES_RECRUITED_BASE) / 8];
+-	} else if ((uint16_t)(trigger - TRIGGER_CARD_RIVAL_BASE) < CARD_RIVAL_WREGS * 16) {
+-		*outPtr = (uint8_t *)SCRIPT_STATE_PTR->wregs + (trigger - TRIGGER_CARD_RIVAL_BASE) / 8; /* MOD (card rivals) */
++	} else if ((uint16_t)(trigger - TRIGGER_CARD_RIVAL_BASE) < TRIGGER_WBIT_WREGS * 16) {
++		*outPtr = (uint8_t *)SCRIPT_STATE_PTR->wregs + (trigger - TRIGGER_CARD_RIVAL_BASE) / 8; /* MOD (card rivals w0-w1, story bits w2-w9) */
+ 	} else {
+ 		*outPtr = &SCRIPT_STATE_PTR->triggers[trigger / 8];
+ 	}
+-- 
+2.55.0
+

@@ -443,6 +443,7 @@ Techniques are ready within about a second of contact when `BTL_REL` was read ah
 |---|---|---|
 | 0005-0012, 0048, 0063, 0070, 0085, 0148-0149, 0157, 0165 | lab menu (pause screen, a development tool), roster switch, screen jump | [../developing.md](../developing.md) |
 | 0013-0019, 0065, 0082, 0146-0147, 0209-0210 | ids widened | [ids.md](ids.md) |
+| `Story-bits-triggers-0x9020-0x909F-are-single-bits-of` (unnumbered) | 128 story bits: `getTriggerOffset` maps the triggers 0x9000-0x909F onto the saved wide registers w0-w9 bit by bit (the card rivals keep w0-w1); no executable cost | [ids.md](ids.md) |
 | 0014, 0112, 0138, 0145, 0231 | script engine | [scripts.md](scripts.md), [../mods/scripts.md](../mods/scripts.md) |
 | 0024-0025, 0086-0089, 0094-0095, 0097, 0099-0105, 0108-0109, 0175, 0177 | fonts, long names, layout | [../mods/font.md](../mods/font.md) |
 | 0026-0049, 0074, 0080, 0173-0174 | 60 fps | [frame-rate.md](frame-rate.md) |

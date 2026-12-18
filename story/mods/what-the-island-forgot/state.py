@@ -122,11 +122,14 @@ CHAOS_DOOR_OPEN = 4
 # A scratch pstat set by the first win over NeoCrimson: the ending goes on at Jijimon's house, which clears it.
 NEO_THANKS = 238
 
-# Saved wide registers (u16, save tag WREGS, w0-w15; a new game plus clears w2 and up). A story script reaches one only by name, `w2 == 0`
-# and `raw.set_wreg(w2, 1)`: there is no bit operation, so each register holds one flag or one small count.
-# w0-w1 card rivals (the triggers 0x9000+), w10-w14 the challenge bag, w15 the Sukamon backup; the story's own:
-#   w2 = Starmon (Container House) has said his first greeting (0 until then, 1 after). Free: w3-w9. Keep this list and
-#   test_wide_registers.py in step.
+# Story bits: the engine reads the triggers 0x9020-0x909F as single bits of the saved wide registers w2-w9 (trigger 0x9020 + n is bit n of
+# w2, 16 to a register; 128 bits, the old saves' unwritten registers read 0, a new game plus clears them). A bit is a number here and
+# the script uses it with the game's own trigger form: `trigger(STARMON_GREETED)`, `.set()`, `.clear()`, `not trigger(...)`, in a `when=`
+# too. One constant per bit, numbers handed out in order, none twice: test_wide_registers.py keeps this list and the scripts in step.
+# (w0-w1 are the card rivals' bits, the triggers 0x9000-0x901F; w10-w14 the challenge bag, w15 the Sukamon backup: not for the story.
+# A whole register is reachable too, `w3 == 0` and `raw.set_wreg(w3, n)`, for a small count; that takes the register's 16 bits.)
+STARMON_GREETED = 0x9020  # Starmon (Container House) has said his first greeting (bit 0 of w2; it was the whole of w2 = 1: old saves agree)
+# Next free: 0x9021 (up to 0x909F).
 
 # Resident challenges (postgame, content/tables/resident-challenges.json): two pools, each with its own challenger var
 # (its row + 1, 0 = nobody) and tried flag: `challenger` for the original game's residents, `new_challenger` for Horizon's
