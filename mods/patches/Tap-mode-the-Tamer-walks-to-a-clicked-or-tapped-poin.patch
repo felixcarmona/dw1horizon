@@ -1,37 +1,37 @@
-From 3682e5815a51c4262200362ce3d3a11c488517e8 Mon Sep 17 00:00:00 2001
+From 724511d5cd69006e3de65bb13c2a5783083a9c6d Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  (Horizon Play, 8 MB)
 
 ---
- src/btl/battle_main.c     |   2 +
- src/dget/dget.c           |  30 +-
- src/doo2/doo2.c           |  35 +-
- src/duel/duel.c           |  90 +++-
- src/fish/fish.c           |  43 +-
- src/main/battle_tick.c    |  36 +-
- src/main/bubble.c         |   5 +-
- src/main/game_menu.c      | 403 ++++++++++++++--
- src/main/inventory.c      | 103 ++++-
- src/main/main.c           |  19 +-
- src/main/main_menu.c      |  74 +++
- src/main/map.c            |  25 +-
- src/main/mod_feed.c       |  24 +-
- src/main/mod_lab_menu.inc |  40 +-
- src/main/model.c          |   2 +
- src/main/new_game.c       |   5 +-
- src/main/script_common.c  |  72 ++-
- src/main/script_textbox.c |  41 +-
- src/main/tamer.c          | 950 ++++++++++++++++++++++++++++++++++++++
- src/main/ui.c             |   5 +
- src/main/utils2.c         |  13 +
- src/main/world_object.c   |   3 +
- src/shop/script_menu.c    |  92 +++-
- src/std/std_hud.c         |  37 +-
- src/std/std_main.c        |   2 +
- src/vs/vs_combat.c        |   2 +
- 26 files changed, 2077 insertions(+), 76 deletions(-)
+ src/btl/battle_main.c     |    2 +
+ src/dget/dget.c           |   30 +-
+ src/doo2/doo2.c           |   35 +-
+ src/duel/duel.c           |   90 +++-
+ src/fish/fish.c           |   43 +-
+ src/main/battle_tick.c    |   36 +-
+ src/main/bubble.c         |    5 +-
+ src/main/game_menu.c      |  403 +++++++++++++--
+ src/main/inventory.c      |  103 +++-
+ src/main/main.c           |   19 +-
+ src/main/main_menu.c      |   74 +++
+ src/main/map.c            |   32 +-
+ src/main/mod_feed.c       |   24 +-
+ src/main/mod_lab_menu.inc |   40 +-
+ src/main/model.c          |    2 +
+ src/main/new_game.c       |    5 +-
+ src/main/script_common.c  |   72 ++-
+ src/main/script_textbox.c |   41 +-
+ src/main/tamer.c          | 1000 +++++++++++++++++++++++++++++++++++++
+ src/main/ui.c             |    5 +
+ src/main/utils2.c         |   13 +
+ src/main/world_object.c   |    3 +
+ src/shop/script_menu.c    |   92 +++-
+ src/std/std_hud.c         |   37 +-
+ src/std/std_main.c        |    2 +
+ src/vs/vs_combat.c        |    2 +
+ 26 files changed, 2134 insertions(+), 76 deletions(-)
 
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
 index e965e328e..d88fec93c 100644
@@ -1499,7 +1499,7 @@ index 9ca2d852f..2ce5d18ba 100644
  	hi = (uint32_t)(CHANGED_INPUT & 0xFFFF0000) >> 0x10;
  	input = 0;
 diff --git a/src/main/map.c b/src/main/map.c
-index abcf89366..9f31ec031 100644
+index abcf89366..811a73056 100644
 --- a/src/main/map.c
 +++ b/src/main/map.c
 @@ -215,6 +215,7 @@ extern int8_t PARTNER_WAYPOINT_CURRENT;
@@ -1538,20 +1538,27 @@ index abcf89366..9f31ec031 100644
  	tamerScreen.vx += MOD_CAM_SHIFT.vx;
  	tamerScreen.vy += MOD_CAM_SHIFT.vy;
  	MAP_TILE_DATA.cameraX += tamerScreen.vx - viewScreen.vx;
-@@ -5039,6 +5047,12 @@ void tickCameraFollowPlayer(void)
+@@ -5039,6 +5047,19 @@ void tickCameraFollowPlayer(void)
  	int16_t oldCameraY;
  	int16_t debtX = modCamStep(modCamDebtX);
  	int16_t debtY = modCamStep(modCamDebtY);
 +	int16_t panX = MOD_PAN_X - modPanAX;
 +	int16_t panY = MOD_PAN_Y - modPanAY;
-+	int16_t panLim = MOD_PAN_DRAG ? 240 : MOD_TAP_STEER ? 6 : 14; /* px per tick: a drag follows the finger at once, the way back eases */
++	int16_t limX = 240;
++	int16_t limY = 240;
 +
-+	panX = panX > panLim ? panLim : panX < -panLim ? -panLim : panX;
-+	panY = panY > panLim ? panLim : panY < -panLim ? -panLim : panY;
++	if (!MOD_PAN_DRAG) { /* a drag follows the finger at once; the way back eases out: quick while far, gentle on arrival */
++		limX = 2 + (panX < 0 ? -panX : panX) / 10;
++		limY = 2 + (panY < 0 ? -panY : panY) / 10;
++		if (limX > 16) limX = 16;
++		if (limY > 16) limY = 16;
++	}
++	panX = panX > limX ? limX : panX < -limX ? -limX : panX;
++	panY = panY > limY ? limY : panY < -limY ? -limY : panY;
  
  	if ((GAME_STATE == 0) &&
  	    (CAMERA_FOLLOW_PLAYER == 1) &&
-@@ -5046,7 +5060,7 @@ void tickCameraFollowPlayer(void)
+@@ -5046,7 +5067,7 @@ void tickCameraFollowPlayer(void)
  	    (((POLLED_INPUT & 0x1000) != 0) ||
  	     ((POLLED_INPUT & 0x4000) != 0) ||
  	     ((POLLED_INPUT & 0x8000) != 0) ||
@@ -1560,7 +1567,7 @@ index abcf89366..9f31ec031 100644
  	     (CAMERA_HAS_TARGET == 0 && IS_SCRIPT_PAUSED == 1 && IS_IN_MENU == 0 &&
  	      DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type).height > MOD_CAM_CFG.liftFrom))) {
  		SetRotMatrix(&GsWSMATRIX);
-@@ -5054,7 +5068,7 @@ void tickCameraFollowPlayer(void)
+@@ -5054,7 +5075,7 @@ void tickCameraFollowPlayer(void)
  		/* Without directional input there is no tamer delta. STORED_TAMER_POS
  		 * can still contain the last walking step: never replay it while idle.
  		 * Small partners keep the original pad-gated path byte for byte. */
@@ -1569,7 +1576,7 @@ index abcf89366..9f31ec031 100644
  			   &TAMER_ENTITY.entity.posData->location);
  		gte_ldv0(&worldPos);
  		gte_rtps();
-@@ -5076,8 +5090,10 @@ void tickCameraFollowPlayer(void)
+@@ -5076,8 +5097,10 @@ void tickCameraFollowPlayer(void)
  			screenEnd.vx += dx;
  			screenEnd.vy += dy;
  		}
@@ -1582,7 +1589,7 @@ index abcf89366..9f31ec031 100644
  		modCamDebtX -= debtX;
  		modCamDebtY -= debtY;
  		oldCameraX = MAP_TILE_DATA.cameraX;
-@@ -5438,6 +5454,7 @@ static __attribute__((noinline)) void modCameraTargetOffsets(VECTOR *worldTarget
+@@ -5438,6 +5461,7 @@ static __attribute__((noinline)) void modCameraTargetOffsets(VECTOR *worldTarget
  	SVECTOR screenView;
  
  	modCamDebtX = modCamDebtY = 0; /* MOD (camera): an absolute endpoint */
@@ -2004,7 +2011,7 @@ index 219514678..15716e6d3 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 8c34d8016..5224cac79 100644
+index 8c34d8016..c3ba3fd46 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -3,6 +3,7 @@
@@ -2015,7 +2022,7 @@ index 8c34d8016..5224cac79 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -498,7 +499,956 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -498,7 +499,1006 @@ void tamerTickOverworld(int16_t instanceId)
  	tickAnimation(&TAMER_ENTITY.entity);
  }
  
@@ -2099,7 +2106,7 @@ index 8c34d8016..5224cac79 100644
 +static const int8_t tapDY[8] = { 0, 1, 1, 1, 0, -1, -1, -1 };
 +static int16_t tapPathN, tapPathI, tapGoalTile, tapFinX, tapFinZ;
 +static uint32_t tapPrevBits;
-+static int8_t tapNpc, tapWantConfirm, tapLost, tapRun, tapSquare;
++static int8_t tapNpc, tapWantConfirm, tapLost, tapRun, tapSquare, tapFace;
 +extern int16_t MOD_BADGE_X, MOD_BADGE_Y;
 +extern int32_t MOD_RING_BADGE;
 +uint32_t MOD_TAP_STEER = 0; /* the directions the tap walk pressed this tick: the camera follow (map.c) reads them like the pad's */
@@ -2172,6 +2179,17 @@ index 8c34d8016..5224cac79 100644
 +	return (50 - tile / 100) * 100 - 50;
 +}
 +
++/* beside a line: a wall, or a trigger (a warp or a script tile: a body brushing it fires it) unless the line ends there */
++static int32_t tapSideBad(int32_t idx, int32_t to)
++{
++	int32_t k = tapKind(idx);
++
++	if (k == 2) {
++		return 1;
++	}
++	return k == 1 && (abs(idx % 100 - to % 100) > 1 || abs(idx / 100 - to / 100) > 1);
++}
++
 +/* the straight line between two tiles crosses only free tiles, with no wall beside them (the Tamer is not a point) */
 +static int32_t tapClear(int32_t from, int32_t to)
 +{
@@ -2187,8 +2205,8 @@ index 8c34d8016..5224cac79 100644
 +			return 0;
 +		}
 +		if (x > 0 && x < 99 && y > 0 && y < 99 &&
-+		    (tapKind(y * 100 + x - 1) == 2 || tapKind(y * 100 + x + 1) == 2 || tapKind((y - 1) * 100 + x) == 2 ||
-+		     tapKind((y + 1) * 100 + x) == 2)) {
++		    (tapSideBad(y * 100 + x - 1, to) || tapSideBad(y * 100 + x + 1, to) || tapSideBad((y - 1) * 100 + x, to) ||
++		     tapSideBad((y + 1) * 100 + x, to))) {
 +			return 0;
 +		}
 +	}
@@ -2238,7 +2256,7 @@ index 8c34d8016..5224cac79 100644
 +			TAP_QUEUE[tail++] = idx;
 +			{ /* a trigger counts too: a tap past a map exit walks onto it (it was left out, so exits never fired) */
 +				dd = (nx - gx) * (nx - gx) + (ny - gy) * (ny - gy);
-+				if (dd < bestd) {
++				if (dd < bestd && (tapKind(idx) == 0 || dd <= 2)) { /* a trigger only when it is what was tapped, or touches it */
 +					bestd = dd;
 +					best = idx;
 +				}
@@ -2380,6 +2398,19 @@ index 8c34d8016..5224cac79 100644
 +	return 1;
 +}
 +
++/* the walk is over: Confirm if it was meant. A blocked thing (a sign, a machine) is faced first, the Tamer faces the way he walked */
++static void tapArrive(int32_t cur, int32_t down)
++{
++	if (down || !tapMeant(cur)) {
++		return;
++	}
++	if (tapNpc < 0 && tapKind(tapGoalTile) == 2) {
++		tapFace = 14;
++	} else {
++		tapWantConfirm = 1;
++	}
++}
++
 +static uint32_t tapSteer(void)
 +{
 +	volatile TapBlock *b = TAP_BLOCK;
@@ -2395,6 +2426,7 @@ index 8c34d8016..5224cac79 100644
 +	if (IS_SCRIPT_PAUSED != 1) { /* a scene has the Tamer (the opening's fall, a walk-in): a tap is no walk, and no ring */
 +		tapSeq = b->seq;
 +		tapActive = 0;
++		tapFace = 0;
 +		return 0;
 +	}
 +	{ /* a drag pans the camera: its move since last tick, held within what the screen can show */
@@ -2420,6 +2452,7 @@ index 8c34d8016..5224cac79 100644
 +
 +		tapSeq = b->seq;
 +		tapActive = 1;
++		tapFace = 0;
 +		tapPrevBits = 0;
 +		tapStuck = 0;
 +		tapLastX = tapLastY = 0x7fff;
@@ -2452,6 +2485,30 @@ index 8c34d8016..5224cac79 100644
 +		tapActive = 0; /* the pad wins */
 +		MOD_PAN_X = MOD_PAN_Y = 0;
 +		return 0;
++	}
++	if (tapFace > 0) { /* arrived beside a thing that is walked up to (a sign, a machine): turn to it, then Confirm */
++		x = (int16_t)TAMER_ENTITY.entity.posData->location.vx;
++		y = (int16_t)TAMER_ENTITY.entity.posData->location.vy;
++		z = (int16_t)TAMER_ENTITY.entity.posData->location.vz;
++		tapX = tapCenterX(tapGoalTile);
++		tapY = y;
++		tz = tapCenterZ(tapGoalTile);
++		worldPosToScreenPos2(&x, &y, &z);
++		worldPosToScreenPos2(&tapX, &tapY, &tz);
++		dx = tapX - x;
++		dy = (tapY - y) * 2;
++		ax = dx < 0 ? -dx : dx;
++		ay = dy < 0 ? -dy : dy;
++		if (ax * 5 >= ay * 2) {
++			bits |= dx < 0 ? 0x8000 : 0x2000;
++		}
++		if (ay * 5 >= ax * 2) {
++			bits |= dy < 0 ? 0x1000 : 0x4000;
++		}
++		tapFace--;
++		tapWantConfirm = tapFace < 8;
++		MOD_TAP_STEER = 0;
++		return bits;
 +	}
 +	if (!tapActive) {
 +		return 0;
@@ -2530,13 +2587,13 @@ index 8c34d8016..5224cac79 100644
 +	}
 +	if (last && ax <= 9 && ay <= 7) {
 +		tapActive = 0;
-+		tapWantConfirm = !b->down && tapMeant(cur); /* arrived: a sign, a chest, a door asks for Confirm */
++		tapArrive(cur, b->down); /* arrived: a sign, a chest, a door asks for Confirm */
 +		return 0;
 +	}
 +	if (abs(ox - tapLastX) + abs(wz - tapLastY) < 2) { /* the ground the Tamer covers, not the screen: the camera follows it */
 +		if (++tapStuck >= (tapNpc >= 0 ? 12 : 30)) {
 +			tapActive = 0;
-+			tapWantConfirm = !b->down && tapMeant(cur);
++			tapArrive(cur, b->down);
 +			return 0;
 +		}
 +	} else {
