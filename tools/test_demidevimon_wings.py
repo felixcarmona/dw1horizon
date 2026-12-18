@@ -43,6 +43,7 @@ class DemiDevimonWings(unittest.TestCase):
             self.skipTest('needs a build with DemiDevimon (236)')
         import math
         import mmd
+        import numpy as np
         import preview
         from tools.models.field_animations import demidevimon_flight as F
         _, model, sk, _ = preview.Build(str(folder), 'extracted').load(236)
@@ -64,6 +65,12 @@ class DemiDevimonWings(unittest.TestCase):
         top, bottom = max(angles), min(angles)
         self.assertGreater(top[0] - bottom[0], 35)        # a full stroke, not a shiver
         self.assertLess(bottom[1], top[1] - 30)           # the downstroke sweeps forward (Birdramon's swept back)
+        verts = np.array([v[:3] for v in model.tmd.obj_verts(sk[6][0])], float)
+        normal = np.linalg.svd(verts - verts.mean(0))[2][2]   # the shoulder sheet's plane
+        for slot in (0, 2, 4):                            # it faces forward, not held flat (edge-on in game)
+            facing = [abs((n := np.array(mmd.bone_matrices(model, [list(v) for v in p]))[6][:3, :3] @ normal)[2])
+                      / np.linalg.norm(n) for p in clip(slot)[0]]
+            self.assertGreater(sum(facing) / len(facing), .5, slot)
         for slot in (9, 11):                              # praise and sleep begin on the idle's first pose
             first = clip(slot)[0][0]
             for b in range(1, len(sk)):

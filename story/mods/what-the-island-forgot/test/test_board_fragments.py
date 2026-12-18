@@ -196,7 +196,10 @@ class BoardFragments(unittest.TestCase):
                 self.assertEqual(section[0], f'if (back_dimension_portal == {portal}) {{')   # the only way in
                 body = section[1:-1]
                 won = body.index('if (engine.result == 1) {')                   # the battle was won
-                self.assertTrue(body[won - 1].startswith('battle(foes: ['), body[won - 1])  # at once
+                camera = ['if (won) {', 'camera_on(tamer, speed: 10);', 'await camera;', '}']    # fight() adds it
+                self.assertEqual(body[won - len(camera):won], camera)
+                fought = body[won - len(camera) - 1]
+                self.assertTrue(fought.startswith('battle(foes: ['), fought)     # at once
                 given = block(body[won:], 'if (engine.result == 1) {')
                 moves = body[won + len(given) + 2]                  # the General walks and falls only afterwards
                 self.assertTrue(moves.startswith('walk(chaos'), moves)

@@ -602,6 +602,9 @@ def run_units(ctx, units):
                 _want[_me] = 0
             if pool is not None and not starved:
                 pool.clear(me)
+            if starved and not busy:    # nothing to wait for: sleep (wait([]) returns at once on Windows)
+                time.sleep(BUDGET_POLL)
+                continue
             for c in wait(list(busy), BUDGET_POLL if starved else None):
                 p, i = busy[c]
                 try:
