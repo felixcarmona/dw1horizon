@@ -51,6 +51,7 @@ import tempfile
 import time
 
 from . import facts as F
+from . import memclass
 from . import graph, manifest, recipe, runner, schedule
 from . import steps as S
 from . import crmath, pysum, progress, stepstore
@@ -76,6 +77,7 @@ class Ctx:
     def __init__(self, out, facts, record=False, verbose=False, jobs=1, locks_read_only=True):
         self.root, self.out, self.facts = ROOT, os.path.abspath(out), facts
         self.jobs = jobs
+        self.mem_mib = memclass.from_env()        # DERIVE_MEM_MIB: the MiB the unit workers may hold together; None: no limit
         self.locks_read_only = locks_read_only   # (steps/story.py: the player's build never writes a mod's save.lock)
         self.developer = not locks_read_only      # a developer build (build-full.sh --write-locks): caches in build/
         self.env = dict(os.environ)

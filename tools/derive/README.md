@@ -39,7 +39,14 @@ process of the build shares one budget of `--jobs` tokens: a step's process hold
 one and each further unit worker takes another, so the build never has more than
 `--jobs` processes working. The steps with the longest chain of steps waiting on
 them come first: they start first, and a free token goes to such a step when it
-waits for one (`runner.take_token`). One step at a time stays the
+waits for one (`runner.take_token`). With `DERIVE_MEM_MIB=N` (the
+patcher sets it from the free memory; 0 or off: no limit; unset: none) the
+workers also share a pool of N MiB (`runner.MemPool`): each unit holds its memory
+class (`memclass.py`: light, medium, heavy, from measured peaks, doubled where
+workers are spawned; `Unit(mib=)` overrides) while it runs, so light units run up
+to `--jobs` and heavy ones wait until they fit. Which units run together never
+changes a byte. `python -m tools.derive.memclass BUILD` checks the table against a
+build's logged peaks. One step at a time stays the
 reference and is used with `--jobs 1`, `--strict`, `--record`, the build caches
 and `DERIVE_STEPS=serial`.
 

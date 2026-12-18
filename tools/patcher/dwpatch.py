@@ -1777,22 +1777,46 @@ def available_memory_mib():
     return None
 
 
-# What one derive worker can need. Measured on a full build with 16 jobs: the whole process tree (steps, idle step processes
-# and workers, 82 processes under fork, 91 under spawn) peaked at 9.0 GB resident (7.9 GB shared pages counted once) with fork
-# and 9.6 GB (8.5 GB) with spawn, about 600 MiB per job, the largest single process 275 MiB; per-unit peaks 100-335 MiB.
-# 768 MiB per job leaves 28 % over the worst measured (older measure: 3 GB at 16 workers was killed, 5 GB passed).
-DERIVE_WORKER_MIB = 768
+# What derive's workers can need. A worker's memory class (tools/derive/memclass.py: light 256, medium 384, heavy 640 MiB, the
+# story passes and the signs heavy, most of the rest light) is what the build counts, not one figure for every job. Measured
+# on a full build with 16 jobs: the whole process tree (steps, idle step processes and workers, 82 processes under fork, 91
+# under spawn) peaked at 9.0 GB resident (7.9 GB shared pages counted once) with fork and 9.6 GB (8.5 GB) with spawn; a
+# forked worker's peak was 225 MiB at most (spawned: about 340), the light units' 80; a later build with 8 forked jobs peaked
+# at 1.1 GB in all (proportional set size). The classes (forked) are 1.4 to 1.6 times the peaks, spawned ones twice that.
+# (older measure: 3 GB at 16 workers of 768 MiB each was killed, 5 GB passed.)
+DERIVE_SPAWN_FACTOR = 1 if sys.platform.startswith('linux') else 2     # (memclass.SPAWN_FACTOR where workers are spawned)
+DERIVE_WORKER_MIB = 128 * DERIVE_SPAWN_FACTOR    # the light class: the most workers the memory allows (memclass.light_mib())
+DERIVE_HEAVY_MIB = 320 * DERIVE_SPAWN_FACTOR     # the heavy class: the floor of the budget, one heavy unit alone always runs
+DERIVE_BASE_MIB = 512          # the build's own processes (memclass.BASE_MIB)
+DERIVE_MEM_SHARE = 0.85        # of the free memory the build plans for (memclass.MARGIN)
+
+
+def derive_mem_mib():
+    """The MiB the units of derive's workers may hold together: DERIVE_MEM_MIB when the player or a test sets it (0 or off: no
+    limit -> None), else from the free memory (None when the system does not say)."""
+    v = (os.environ.get('DERIVE_MEM_MIB') or '').strip().lower()
+    if v:
+        return int(v) if v.isdigit() and int(v) > 0 else None
+    free = available_memory_mib()
+    if free is None:
+        return None
+    return max(DERIVE_HEAVY_MIB, int(free * DERIVE_MEM_SHARE) - DERIVE_BASE_MIB)      # (one heavy unit alone always runs)
 
 
 def derive_jobs(jobs=None):
-    """How many derive worker processes to run: the CPU count (or `jobs`), lowered so that DERIVE_WORKER_MIB each fits the free memory.
-    Fewer workers only make the build slower; too many on a small computer make the system end it with no message."""
+    """How many derive worker processes to run: the CPU count (or `jobs`), lowered so that the light class (the most any
+    worker takes at least) of each fits the memory budget. Which units run together is derive's (its memory classes keep
+    the heavy ones within the budget). Fewer workers only make the build slower; too many on a small computer make the
+    system end it with no message."""
     n = jobs or os.cpu_count() or 1
     free = available_memory_mib()
-    if free is not None:
-        n = min(n, max(1, free // DERIVE_WORKER_MIB))
+    if os.environ.get('DERIVE_MEM_MIB', '').strip():
+        mem = derive_mem_mib()
+    else:
+        mem = None if free is None else int(free * DERIVE_MEM_SHARE) - DERIVE_BASE_MIB
+    if mem is not None:
+        n = min(n, max(1, mem // DERIVE_WORKER_MIB))
     return n
-
 
 
 def derive_run(root, recipe, facts, record=False, jobs=None, log=None, source_discs=None, release_env=None, measure_worker=False, worker_label='derive', extra=()):
@@ -1810,6 +1834,10 @@ def derive_run(root, recipe, facts, record=False, jobs=None, log=None, source_di
     argv += list(extra)
     # (unbuffered: its lines as they come; UTF-8 mode: the logs' Spanish text on a console whose code page is not UTF-8)
     env = dict(os.environ if release_env is None else release_env, PYTHONUNBUFFERED='1', PYTHONUTF8='1')
+    if not record and release_env is None and not env.get('DERIVE_MEM_MIB'):
+        mem = derive_mem_mib()
+        if mem is not None:
+            env['DERIVE_MEM_MIB'] = str(mem)             # (derive keeps its running workers' memory classes under it)
     if record:
         # The record sees every module's source being opened: a cached .pyc would hide it, so nothing is cached.
         env['PYTHONDONTWRITEBYTECODE'] = '1'

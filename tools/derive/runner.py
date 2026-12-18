@@ -203,6 +203,8 @@ class Unit:
       order_group  optional name of a sequence within this step (shared maps, for example)
       record_snapshot  recording may compute this group from private prepared snapshots, then merge in order;
                        runtime ordering still applies. Only use when earlier group outputs are not inputs.
+      mib       the memory its worker may need, in MiB (memclass.py): a build with a memory budget (DERIVE_MEM_MIB) keeps
+                       the sum of what its running workers declare under it; None: the class of its step and name
       independent_start  the unit never depends on what another unit of its group wrote: it starts from the preimages of
                        the shared files, so its own outputs are the same whichever units ran before it. Only the version
                        a shared path ends with depends on the order (the last writer of the recorded order). A runner
@@ -212,8 +214,9 @@ class Unit:
                        --record keep the sequence. The units of a group must write the same shared paths.
     """
     def __init__(self, name, fn, args=(), inputs=(), outputs=(), order_group=None, record_snapshot=False,
-                 independent_start=False):
+                 independent_start=False, mib=None):
         self.name, self.fn, self.args = name, fn, tuple(args)
+        self.mib = mib             # what its worker may need (MiB), None: memclass.table's class for its step and name
         self.inputs, self.outputs = list(inputs), list(outputs)
         self.order_group = order_group
         self.record_snapshot = record_snapshot
@@ -227,14 +230,36 @@ class Done:
         self.unit, self.out, self.seconds, self.maxrss = unit, out, seconds, maxrss
 
 
+def peak_kib():
+    """The peak memory of this process so far, in KiB, None where the system does not say (resource is missing on Windows:
+    its peak working set; macOS counts ru_maxrss in bytes)."""
+    try:
+        import resource
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        return peak // 1024 if sys.platform == 'darwin' else peak
+    except ImportError:
+        pass
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class Counters(ctypes.Structure):
+            _fields_ = [('cb', wintypes.DWORD), ('faults', wintypes.DWORD), ('peak', ctypes.c_size_t)] + \
+                       [(n, ctypes.c_size_t) for n in ('ws', 'pp', 'pnp', 'qp', 'qnp', 'pf', 'ppf')]
+        c = Counters(); c.cb = ctypes.sizeof(c)
+        k32 = ctypes.windll.kernel32
+        k32.GetCurrentProcess.restype = wintypes.HANDLE
+        if ctypes.windll.psapi.GetProcessMemoryInfo(k32.GetCurrentProcess(), ctypes.byref(c), c.cb):
+            return c.peak // 1024
+    except Exception:
+        pass
+    return None
+
+
 def _in_worker(fn, args):
     t0 = time.perf_counter()
     out = fn(*args)
-    try:
-        import resource
-    except ImportError:            # (Windows: no peak memory in the log)
-        return out, time.perf_counter() - t0, None
-    return out, time.perf_counter() - t0, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return out, time.perf_counter() - t0, peak_kib()
 
 
 class WorkerTraceback(Exception):
@@ -398,6 +423,61 @@ def take_token(want, rank, me, budget):
     return True
 
 
+class MemPool:
+    """The build's memory budget (DERIVE_MEM_MIB, memclass.py): MiB that running unit workers hold, so that the sum of what
+    they declare stays under `total`. Shared by all the steps' processes (mp: the multiprocessing context; None: this process
+    alone). A request above the whole pool is taken as the whole pool, so a heavy unit alone always runs. need[j]: what step j
+    waits for (MiB, 0 none): a unit of a step ranking lower does not take what a waiting step of higher rank needs, so the
+    heavy units of the steps whose chain ends the build are not starved by light ones (take_token does the same for tokens)."""
+    def __init__(self, total, mp=None, steps=1):
+        self.total = total
+        self.free = mp.Value('q', total) if mp else _Plain(total)
+        self.need = mp.RawArray('q', steps) if mp else [0] * steps
+
+    def take(self, mib, rank, me):
+        """Takes mib MiB for step `me` if the pool has them (and no step of higher rank waits for what would be left)
+        -> the MiB taken (>0), or 0 (and `me` waits)."""
+        mib = max(1, min(mib, self.total))
+        with self.free.get_lock():
+            left = self.free.value - mib
+            if left >= 0 and not any(self.need[j] and rank[j] > rank[me] and left < self.need[j] for j in range(len(rank))):
+                self.free.value = left
+                self.need[me] = 0
+                return mib
+            self.need[me] = mib
+            return 0
+
+    def give(self, mib):
+        with self.free.get_lock():
+            self.free.value += mib
+
+    def clear(self, me):
+        self.need[me] = 0
+
+
+class _Plain:
+    """A counter with Value's interface, for one process."""
+    def __init__(self, value):
+        self.value = value
+
+    def get_lock(self):
+        import contextlib
+        return contextlib.nullcontext()
+
+
+_mem = None                # the build's MemPool when steps run side by side (schedule.run sets it in each step's process)
+
+
+def unit_mib(ctx, unit):
+    """What a unit's worker may need, in MiB: its own mib, else the class of its step and name (memclass.py)."""
+    from . import memclass
+    return (unit.mib * (memclass.SPAWN_FACTOR if memclass.spawned() else 1) if unit.mib
+            else memclass.mib(_step or getattr(ctx, 'step', None), unit.name))
+
+
+_step = None               # the name of the step this process makes (schedule._child)
+
+
 def run_units(ctx, units):
     """Runs a step's units -> [Done] in the units' order, whatever order they finished in.
 
@@ -456,6 +536,10 @@ def run_units(ctx, units):
     method = start_method()
     mp = multiprocessing.get_context(method)
     once = method == 'fork'
+    pool, rank, me = _mem, _rank, _me
+    if pool is None and getattr(ctx, 'mem_mib', None):     # (a step alone: its workers keep to the budget too)
+        pool, rank, me = MemPool(ctx.mem_mib), [0], 0
+    held = {}                  # connection -> the MiB of the pool its worker holds
     busy = {}                  # connection -> (process, unit index)
     idle = []                  # spawned workers waiting for a unit: (process, connection)
     procs = []
@@ -466,12 +550,21 @@ def run_units(ctx, units):
             while todo and len(busy) < ctx.jobs:
                 if ready(pop=False) is None:   # all remaining units wait for a writer still running
                     break
+                i = ready(pop=False)
+                mib = 0
+                if pool is not None:
+                    mib = pool.take(unit_mib(ctx, units[i]), rank, me)
+                    if not mib:
+                        starved = True
+                        break
                 if _budget is not None and len(busy) >= 1 + extra:
                     if not take_token(_want, _rank, _me, _budget):
+                        if mib:
+                            pool.give(mib)
                         starved = True
                         break
                     extra += 1
-                i = ready()
+                todo.remove(i)
                 if idle:
                     p, c = idle.pop()
                 else:
@@ -482,8 +575,11 @@ def run_units(ctx, units):
                     procs.append(p)
                 c.send((units[i].fn, units[i].args, _label(units[i], i, len(units))))
                 busy[c] = (p, i)
+                held[c] = mib
             if _want is not None and not starved:   # (it waits for no token)
                 _want[_me] = 0
+            if pool is not None and not starved:
+                pool.clear(me)
             for c in wait(list(busy), BUDGET_POLL if starved else None):
                 p, i = busy[c]
                 try:
@@ -496,6 +592,8 @@ def run_units(ctx, units):
                     progress.say(res[1])
                     continue
                 del busy[c]
+                if held.get(c):
+                    pool.give(held.pop(c))
                 if res[0] == 'fail':
                     e, tb = res[1], res[2]
                     if isinstance(e, (SystemExit, StepError)) or not tb:
@@ -518,6 +616,9 @@ def run_units(ctx, units):
             _budget.release()
         if _want is not None:
             _want[_me] = 0
+        if pool is not None:
+            pool.give(sum(held.values()))
+            pool.clear(me)
         for p in procs:                 # (after a failure, the units still running are stopped)
             if p.is_alive():
                 p.terminate()
