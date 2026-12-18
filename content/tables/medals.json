@@ -27,7 +27,7 @@
       "when": ["allTriggers", 33, 4],
       "checkedBy": ["script"],
       "text": 3,
-      "note": "Dino, Wing, Animal, Human cups (triggers 33-36)"
+      "note": "Dino, Wing, Beast, Humanoid cups (triggers 33-36)"
     },
     {"medal": 4, "when": ["wins", 100], "checkedBy": ["tick", "script"], "text": 4, "note": "100 tournament match wins (the count the medal card shows); the arena's own script 204:51 counts cups won, so it alone left the card at 100/100"},
     {
