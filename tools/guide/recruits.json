@@ -303,9 +303,9 @@
     "id": 21,
     "screens": [
       129,
-      39
+      37
     ],
-    "method": "Defeat Birdramon at its nest; if the Motor is broken, fight it at Great Canyon Bridge instead.",
+    "method": "Defeat Birdramon at its nest; if the Motor is broken, fight it on the Great Canyon Top Area instead.",
     "when": "Nest route, or after breaking the Motor.",
     "service": "Birdra Transport",
     "evidence": {
