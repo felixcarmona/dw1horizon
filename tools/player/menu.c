@@ -12,7 +12,7 @@
  *                   picker, or a file dropped on the window); the card in use is backed up first
  *   gear            settings: resolution (the core's internal resolution scale, settings.txt) and aspect ratio
  *                   (AUTO, 4:3, 16:9, 16:10, 18:9, 20:9: the game's picture width, used from the next start)
- *   power           quit
+ *   round arrow     restart: the game starts again from its title screen
  *
  * When a newer release is out, a screen says so once at start (NEW VERSION V0.0.11 AT DW1HORIZON.COM) with two
  * cards: download (the website opens) and later (back to the game).
@@ -56,7 +56,7 @@ enum { A_CONTINUE = 100, A_CONTROLS, A_CARD, A_CHECK, A_NEW, A_SETTINGS, A_RESOL
 enum { YN_PAUSE, YN_RES, YN_PGXP };
 static const Card main_cards[] = {{I_PLAY, -1, A_CONTINUE, T_RESUME}, {I_GAMEPAD, I_KEYBOARD, A_CONTROLS, T_CONTROLS},
                                   {I_CARD, -1, A_CARD, T_CARD}, {I_GEAR, -1, A_SETTINGS, T_SETTINGS},
-                                  {I_POWER, -1, MENU_QUIT, T_QUIT}};
+                                  {I_RESTART, -1, MENU_RESTART, T_RESTART}};
 /* the touch pad's cards only where there is a touch screen */
 static const Card settings_cards[] = {{I_SCREEN, -1, A_RESOLUTION, T_RESOLUTION}, {T_R16_9, -1, A_ASPECT, T_ASPECT},
                                       {I_PLAY, -1, A_SPEED, T_GAME_SPEED}, {I_CROSS, -1, A_TSIZE, T_BUTTON_SIZE}, {I_CROSS, -1, A_TALPHA, T_OPACITY},
@@ -652,7 +652,7 @@ static int act(int i) {
   case A_AUTO_NO: menu_auto_update = 0; return MENU_AUTOUPDATE;
   case MENU_TOUCH: close_menu(); return MENU_TOUCH;
   case MENU_SETUP: menu_setup_button = -1; close_menu(); return MENU_SETUP;
-  case MENU_QUIT: close_menu(); return MENU_QUIT;
+  case MENU_RESTART: close_menu(); return MENU_RESTART;
   case MENU_WEBSITE: close_menu(); return MENU_WEBSITE;
   case MENU_UPDATE_START:
     update_banner[0] = 0;
