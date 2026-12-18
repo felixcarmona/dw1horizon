@@ -1,25 +1,26 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Fri, 18 Dec 2026 21:53:47 +0000
-Subject: [PATCH] The evolution gives back the tamer's and the items' palettes
- from the game's data
+Subject: [PATCH] The evolution gives back the tamer's, the partner's and the
+ items' palettes from the game's data
 
 The evolution scene fades the field's palettes from VRAM copies it takes when it starts (StoreImage) and wrote those
 copies back at its end. An emulator that returns zeros on a VRAM readback left the rows nothing uploads again on its
-own black for good: the tamer's (from his load) and the item icons', the poop's and the row at (272, 480) (ETCTIM.BIN,
-loaded after the title). At its end the scene now writes those rows from the game's own data into its copies before
-uploading them: the tamer's from a copy his texture upload keeps (uploadModelTexture, look colours included, 8 rows),
-the others from ETCTIM.BIN at the offsets its loader saw them at (loadStackedTIMFile, the field's load only). The fade
-itself is unchanged. The map's rows, the NPCs' and the partner's still come from the readback: the next screen and
-the new model upload them again.
+own black for good: the tamer's (from his load), the item icons', the poop's and the row at (272, 480) (ETCTIM.BIN,
+loaded after the title), and after a cancel the partner's. At its end the scene now writes those rows from the game's
+own data into its copies before uploading them: the tamer's from a copy his texture upload keeps (uploadModelTexture,
+look colours included, 8 rows), the others from ETCTIM.BIN at the offsets its loader saw them at (loadStackedTIMFile,
+the field's load only; every language's copy has them at the same place), and a cancel reads the partner's from its
+texture before brightening it back. The fade itself is unchanged. The map's rows and the NPCs' still come from the
+readback: the next screen uploads them again.
 ---
- src/evl/evl.c     | 48 +++++++++++++++++++++++++++++++++++++++++++++--
- src/main/model.c  |  9 +++++++++
- src/main/utils2.c | 22 ++++++++++++++++++++++
- 3 files changed, 77 insertions(+), 2 deletions(-)
+ src/evl/evl.c     | 68 +++++++++++++++++++++++++++++++++++++++++++++--
+ src/main/model.c  |  9 +++++++
+ src/main/utils2.c | 22 +++++++++++++++
+ 3 files changed, 97 insertions(+), 2 deletions(-)
 
 diff --git a/src/evl/evl.c b/src/evl/evl.c
-index 1daa12e..9e00afa 100644
+index 1daa12e..b622a30 100644
 --- a/src/evl/evl.c
 +++ b/src/evl/evl.c
 @@ -28,6 +28,8 @@
@@ -31,7 +32,41 @@ index 1daa12e..9e00afa 100644
  #include <dw/types.h>
  #include <dw/version.h>
  #include <dw/world_object.h>
-@@ -430,6 +432,47 @@ static void EVL_cancelRender(void)
+@@ -357,6 +359,25 @@ static void EVL_solidAndLoaded(EvoSequenceData *data)
+ 	}
+ }
+ 
++/* MOD (evolution palettes): a cancelled scene brightens the partner back to the palette it took from VRAM at its start
++ * (EVL_D_80065094): written first from the partner's own texture, as the tamer's and the items' rows are at state 3.
++ * The scene's load is done (EVL_solidAndLoaded) and the map no longer streams; EVL_D_800679E4 is the sector buffer. */
++static void EVL_partnerClut(Entity *entity)
++{
++	uint16_t *tim = (uint16_t *)EVL_D_800679E4;
++	char *file;
++	int32_t at;
++	int32_t n;
++
++	DrawSync(0);
++	getDigimonTextureRef(entity->type, &file, &at, &n);
++	readFileSectors(file, tim, at, 1);
++	/* a TIM: its flags, then the palette's block (its size, x, y, width, height) and the palette */
++	if ((tim[2] & 8) && tim[8] == 16 && tim[9] <= 24) {
++		memcpy(EVL_D_80065094, tim + 10, tim[9] * 32);
++	}
++}
++
+ /* 1: the scene is held (fading out) or over */
+ static int32_t EVL_cancelTick(EvoSequenceData *data)
+ {
+@@ -402,6 +423,7 @@ static int32_t EVL_cancelTick(EvoSequenceData *data)
+ 	}
+ 	EVL_resetSparks();
+ 	EVL_solidAndLoaded(data);
++	EVL_partnerClut(entity); /* MOD (evolution palettes) */
+ 	PARTNER_WIREFRAME_TOTAL = 0x10;
+ 	EVL_brightenDigimonClut((int16_t *)EVL_D_80065094, entity, EVL_D_800679E4, 0x70, 0x9a, 0x70);
+ 	data->state = 3; /* state 3 gives back the camera, the palettes, the map, the music and the map's sounds */
+@@ -430,6 +452,47 @@ static void EVL_cancelRender(void)
  	modEvoCancelDraw(EVL_cancelHold, EVL_CANCEL_TICKS, EVL_cancelW, EVL_CANCEL_ROW);
  }
  
@@ -79,7 +114,7 @@ index 1daa12e..9e00afa 100644
  void EVL_tickEvoSequence(int32_t instanceId)
  {
  	int32_t i;
-@@ -656,13 +699,14 @@ shards:
+@@ -656,13 +719,14 @@ shards:
  		DRAWING_OFFSET_Y = MAIN_D_801351E8;
  		VIEWPORT_DISTANCE = MAIN_D_801351EC;
  		fadeoutCLUT1(0, EVL_D_80063F3C, 0);

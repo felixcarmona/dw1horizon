@@ -12,8 +12,9 @@ Two parts:
            upload keeps (MOD_TAMER_CLUT, what the scene restores his rows from) is compared with VRAM. Quick, so every
            look that changes the palette is tried.
   cases    whole evolutions with some of the looks: item (the scene to the end), cancel (held before the new form
-           shows), zeroed (the scene's copies of the tamer's rows and of the item rows are overwritten with zeros once
-           it has taken them). The rows are compared with what they were before the scene.
+           shows: the partner's rows too), zeroed (the scene's copies of the tamer's rows and of the item rows are
+           overwritten with zeros once it has taken them), zeroed-cancel (those and the partner's, then a cancel).
+           The rows are compared with what they were before the scene.
 """
 import argparse
 import json
@@ -122,7 +123,7 @@ def main():
     p.add_argument('disc'); p.add_argument('--exe', required=True); p.add_argument('--out', required=True)
     p.add_argument('--target', type=int, default=26)
     p.add_argument('--looks', default='all')
-    p.add_argument('--cases', default='item,cancel,zeroed')
+    p.add_argument('--cases', default='item,cancel,zeroed,zeroed-cancel')
     p.add_argument('--case-looks', default=','.join(CASE_LOOKS))
     p.add_argument('--language', default='en', help='the save\'s language (ETCTIM.BIN has a copy in each): en es pt-br fr de it ja ca')
     p.add_argument('--port', type=int, default=int(os.environ.get('EMU_PORT', 39264)))
@@ -160,18 +161,24 @@ def main():
                 put_look(e, LOOKS[look])
                 e.wait(1)
                 before = rows(vram(e))
-                start(e, a.target, case == 'cancel')
-                if case == 'cancel':
-                    scene_tick(e, 60)
-                    pad(e, name, True)
-                    for _ in range(8): e.wait(.25)
-                    pad(e, name, False)
-                elif case == 'zeroed':
+                cancel = case in ('cancel', 'zeroed-cancel')
+                start(e, a.target, cancel)
+                if case.startswith('zeroed'):
                     scene_tick(e, 40)             # state 0 has its copies (taken at the overlay's start)
                     e.run('pause')
                     e.poke('EVL_D_80065398', b'\0' * 772)
                     e.poke('EVL_D_80064D50', b'\0' * 836)
+                    if cancel:
+                        e.poke('EVL_D_80065094', b'\0' * 772)   # the partner's, which a cancel gives back
                     e.run('resume')
+                if cancel:
+                    scene_tick(e, 60, falls=2 if case == 'zeroed-cancel' else 0)
+                    pad(e, name, True)              # held until the scene takes it (a slow emulator needs longer)
+                    for _ in range(40):
+                        e.wait(.25)
+                        if e.peek('EVL_cancelPhase', 'b') != 0:
+                            break
+                    pad(e, name, False)
                 done = over(e)
                 e.wait(2)
                 after = rows(vram(e))
@@ -182,7 +189,7 @@ def main():
                         diff = [i // 2 for i in range(0, len(before[k]), 2) if before[k][i:i + 2] != after[k][i:i + 2]]
                         row[k + '-diff'] = f'{len(diff)} colours, first {diff[:6]}'
                 row['bank0-rest-nonzero'] = any(before['bank0-rest'])
-                need = ['tamer', 'etc0', 'etc1', 'etc2'] + ([] if row['bank0-rest-nonzero'] else [])
+                need = ['tamer', 'etc0', 'etc1', 'etc2'] + (['partner'] if cancel else [])
                 row['ok'] = done and all(row[k] for k in need) and (row['bank0-rest'] or not row['bank0-rest-nonzero'])
                 e.run('shot', str(out / f'{look}-{case}.png'))
                 ok &= row['ok']; results.append(row); print(json.dumps(row), flush=True)
