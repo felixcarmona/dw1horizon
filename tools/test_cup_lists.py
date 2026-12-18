@@ -172,8 +172,7 @@ class CupLists(unittest.TestCase):
 
     def test_version_h_cup_takes_exactly_its_twenty_and_opens_with_the_recruitable_ones(self):
         # 2026-12-17 (Panon): entrants and rivals are the same twenty species (rule kind 9, bit 24); the cup opens once every
-        # one of them the player recruits (a city resident: bit 25, 18 of the 20) is recruited, and once the recruit changes
-        # add Zudomon to the roster 219 joins bit 25 (this test then asks for it)
+        # one of them the player recruits (a city resident: bit 25, 19 of the 20, all but Veemon) is recruited
         import json
         types = json.load(open(ROOT / 'content/tables/cup-types.json'))
         names = ('Veemon Hawkmon Armadillomon Candlemon Mushroomon Floramon Tapirmon Kotemon Bearmon Digmon Wizardmon Starmon '
@@ -185,7 +184,7 @@ class CupLists(unittest.TestCase):
         self.assertEqual(self.lists[CUPS.index('VersionH')][1], [RULE_MARK, 9, 24])
         residents = {r['id'] for r in json.load(open(ROOT / 'content/tables/city-residents.json'))}
         self.assertEqual(sorted(types['versionHRecruit']), sorted(set(want) & residents))
-        self.assertEqual(len(types['versionHRecruit']), 18)
+        self.assertEqual(len(types['versionHRecruit']), 19)
         for view in [SCRIPT] + COPIES:
             lists = cup_lists(view.with_suffix('.py').read_text(), (0, 3))
             self.assertEqual(lists[CUPS.index('VersionH')][0], [1, 0, 100], view)
