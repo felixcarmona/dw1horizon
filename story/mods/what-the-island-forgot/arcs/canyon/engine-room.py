@@ -1,6 +1,6 @@
 # 300, the Engine Room under the Ogre Fortress (§3.2, §5.2): what is left of Ogremon's band guards the pit he fled by.
 # Beaten, they run; on the crate by the fire is Analogman's first notebook (M5), which only the tamer can read; then the
-# choice, once Shellmon's plea is heard: break the Motor (R1: the canyon sinks, Shellmon's rock lets go of him) or leave
+# choice, once Shellmon's plea is heard: break the Motor (R1: the canyon sinks; Shellmon then shows up on Great Canyon 127, see arcs/challenges/shellmon.py) or leave
 # it. Left, the choice is there again each time the tamer comes back down the lift (fortress-elevator.py).
 from dw import *
 from dw.names import *
@@ -82,8 +82,6 @@ def the_choice():
         root1.set()
         invisible_bridge_rumor_heard.set()   # the bridge is stone now: the canyon entrance's step scripts let anyone across
         invisible_bridge_crossed.set()
-        if not recruited(Species.Shellmon):
-            recruit(Species.Shellmon, prosperity=2)
         fade_from_white(1500)
         narrator.say("With a scream of metal, the Motor stops.", "Far above, the ground groans and begins to settle.")
         tamer.say("Whoa... It's so quiet.", "The way we came is caved in. We'll have to go out through the tunnel.")

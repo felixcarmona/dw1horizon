@@ -6,10 +6,13 @@ every time: if the chase was given up, the band and the notebook are still there
 asked again on arriving in the Engine Room. The bridge rumour and elevator routes still work on every branch; the two
 Gabumon who leave Ogremon's cave scene with R1 are extras of that scene, with no recruit or item attached.
 
-After the Ogre Fortress chase, leaving the Motor intact keeps Shellmon's original
-route open. The tamer adds one short reminder, in all eight languages, that the
-fortress's other lift still reaches the canyon top. The chase cable belongs to
-the Shaft route; it does not disable that other lift.
+Shellmon is recruited on Great Canyon 127, by his original talk, but only once the Motor is broken: he does not appear
+there before. The route is: beat Ogremon, ride the canyon lift up, hear the plea on bridge 39, ride the fortress lift
+down, break the Motor, then talk to Shellmon on 127. Breaking the Motor does not recruit him on the spot. Choosing
+"Leave it" changes nothing: the choice is offered again every time the tamer comes down the lift, until the Motor
+breaks. The base's maphead still spawns him once the plea is heard and the lift ridden back; `arcs/challenges/shellmon.py` takes
+him away as 127 opens while `root1` is not set. The tamer adds one short reminder, in all eight languages, that the
+fortress's other lift still reaches the canyon top.
 
 Leave through the tunnel, Rift and Descent to screen 42, then return through
 41, 40 and fortress rooms 45–48. On room 48's step tile 0, the base ride-up menu
@@ -20,11 +23,10 @@ ride the lower canyon lift up to 38 and return through 43 and 37 to Shellmon on
 on bridge 39 (`shellmon_plea_heard`, original saved flag 182). Visiting the Engine
 Room first leaves the Motor intact and still settles the chase, preserving the
 notebook and tunnel route. After hearing the plea, return by the mended cable;
-the Engine Room offers the choice again. Breaking the Motor then recruits
-Shellmon with the shared join announcement. Declining still permits the original
-rescue or a later change of mind. No new save allocation is needed: existing
-plea/recruitment flags and `save.lock` retain their meanings, and already broken
-Motor/recruited saves are left intact. This is script-only, with no main-executable
+the Engine Room offers the choice again. Declining permits a later change of
+mind. No new save allocation is needed: the Motor flag `root1` gates his
+appearance, and already broken Motor/recruited saves are left intact (a save
+that broke the Motor with him not yet recruited finds him on 127). This is script-only, with no main-executable
 or heap growth. Run the offline regression with:
 
 ```sh

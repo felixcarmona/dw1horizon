@@ -6,7 +6,14 @@ from ...state import new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALL
 
 cave = screen(Screen.lava_cave_125)
 candlemon = cave.npc(Species.Candlemon, at=(2500, -650), hp=700, mp=1200, offense=200, defense=90, speed=80, brain=80, bits=200,
-                     range=0, still=True, when=not recruited(Species.Candlemon) or new_challenger == CH_CANDLEMON, alone=new_challenger == CH_CANDLEMON)
+                     range=0, still=True, when=not recruited(Species.Candlemon) or new_challenger == CH_CANDLEMON, alone=not recruited(Species.Candlemon) or new_challenger == CH_CANDLEMON)
+
+
+# Nobody else stands in the cave while Candlemon waits (the Council's rule for every Horizon recruit): the cave's own DemiMeramon
+# (it trades card 30 for bits) leaves as the screen opens and is back once Candlemon has joined, except on his challenge day.
+@cave.on_enter(when=not recruited(Species.Candlemon) or new_challenger == CH_CANDLEMON)
+def demimeramon_away():
+    demimeramon.leave()
 
 
 # Resident challenges (content/tables/resident-challenges.json): once the game is beaten, the day Candlemon is the challenger

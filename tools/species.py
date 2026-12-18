@@ -1707,6 +1707,31 @@ def finisher_name_sectors(names):
     return bytes(data), stride
 
 
+def city_roles(rows):
+    """-> (the role sectors, sectors per language): the text of text/<language>/names.json key species.<id>.role, in
+    MOD_LANG order, language L's species id at sector L * stride + id // 64, byte id % 64 * CITY_ROLE_SLOT. Read one
+    sector at a time when the cursor rests on a recruited resident (readSpeciesCityRole)."""
+    if ROOT not in sys.path: sys.path.insert(0, ROOT)
+    from tools.languages import CODES
+    from tools.localize.executable.bank import exe_bank
+    per = SECTOR // CITY_ROLE_SLOT
+    stride = max(r['id'] for r in rows) // per + 1
+    data = bytearray()
+    for code in CODES:
+        bank, _ = exe_bank('ours' if code == 'en' else code)
+        block = bytearray(stride * SECTOR)
+        for r in rows:
+            key = f'species.{r["id"]}.role'
+            if key not in bank['text']: raise SystemExit(f'text/{code}/names.json: {key} is missing')
+            raw = exe_text_bytes(bank['text'][key], bank['font'])
+            if len(raw) > CITY_ROLE_MAX:
+                raise SystemExit(f'text/{code}/names.json: {key} takes {len(raw)} bytes; at most {CITY_ROLE_MAX}')
+            o = (r['id'] // per) * SECTOR + r['id'] % per * CITY_ROLE_SLOT
+            block[o:o + len(raw)] = raw
+        data += block
+    return bytes(data), stride
+
+
 # ------------------------------------------------------------------ DIGI.DAT records
 def pack_record(r):
     para = dict(r['para']); para.setdefault('padding', 0)
@@ -1843,6 +1868,9 @@ def medal_block():
 
 HEADER_CUP_TAGS = 0x4f8        # optional pointer (sector, sectors << 24): one cup tag per id (cup_tag; include/dw/cup_rules.h)
 HEADER_CITY = 0x38             # optional sector pointer; record format and existing header offsets stay v2
+HEADER_CITY_ROLES = 0x7fc      # optional (sector, sectors per language << 24): what each City resident does (city_roles)
+CITY_ROLE_SLOT = 32            # bytes per text in a role sector, with its terminator; 64 species a sector, by species id
+CITY_ROLE_MAX = 31
 INDEX_SECTORS = 2                # the partner list and the evolution links (include/dw/species.h)
 MAX_PARTNERS, MAX_LINKS = 1022, 510
 EXTRA_PARENTS, EXTRA_TARGETS = 4, 12   # a Baby II's Rookies past its 6 "to" slots (species.h SPECIES_EXTRA_*)
@@ -2137,6 +2165,10 @@ def build(out=OUT, content=None, quiet=False, select=None, prepared=None):
         struct.pack_into('<H', cb, 2 + k * 2, city_cell(row, allsp))
     blobs.append(bytes(cb))
     sector += len(cb) // SECTOR
+    roles, role_stride = city_roles(city)
+    roles_ref = sector | role_stride << 24             # sectors a language above the sector
+    blobs.append(roles)
+    sector += len(roles) // SECTOR
     medals_ref = 0
     mb = medal_block()
     if mb:
@@ -2229,6 +2261,7 @@ def build(out=OUT, content=None, quiet=False, select=None, prepared=None):
     struct.pack_into(HEADER, hdr, 0, b'DIGI', VERSION, RECORD_SIZE, count, 0, first_records, sector, 1, fallback_ref, chart_ref)
     struct.pack_into('<I', hdr, HEADER_CITY, city_ref)
     struct.pack_into('<I', hdr, HEADER_MEDALS, medals_ref)
+    struct.pack_into('<I', hdr, HEADER_CITY_ROLES, roles_ref)
     struct.pack_into('<I', hdr, HEADER_CUP_TAGS, cup_ref)
     struct.pack_into('<I', hdr, HEADER_EVOLUTION_OFF, evolution_ref)
     for i, t in enumerate(partners): hdr[HEADER_LEVELS + i] = recs[t]['para']['level']

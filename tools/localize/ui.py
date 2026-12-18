@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FONTS = ('b', 'original', 'classic')
 MOVE_LIMIT = 120
 FINISHER_LIMIT = 136
+ROLE_LIMIT = 136  # the City tab's line between the name and the prosperity points (fitted further at run time)
 ITEM_LIMIT = 93  # Shop lists: 0x69 - 12; inventory and bank allow 96.
 BGM_LIMIT = 0xca - 4 - 22  # the music list (script_common.c): the title before the scrollbar
 YES_NO_LIMIT = 48
@@ -154,6 +155,8 @@ def tab_problems(key, value, font, language):
 def name_problems(key, value, font, language):
     if key.startswith('species.') and key.endswith('.finisher'):
         limit = FINISHER_LIMIT          # an import's own finisher name (docs/mods/unique-finishers.md)
+    elif key.startswith('species.') and key.endswith('.role'):
+        limit = ROLE_LIMIT              # what a City resident does, beside its prosperity points
     elif not key.startswith('main.MOVE_NAMES.'):
         return []
     else:
@@ -362,7 +365,7 @@ def _audit(region):
         for font in FONTS:
             count = 0
             for key,value in names.items():
-                if key in ('main.MAIN_D_801238A0', 'main.MAIN_D_80123A18', 'main.STR_YES_NO_SPACED', 'main.MAIN_D_801346AC', 'main.MAIN_D_801346B0') or key.startswith(('main.MOVE_NAMES.', 'main.ITEM_NAMES.', 'main.MOD_NOTICE_STR_', 'main.STR_BGM_TRACK_')) or (key.startswith('species.') and key.endswith('.finisher')):
+                if key in ('main.MAIN_D_801238A0', 'main.MAIN_D_80123A18', 'main.STR_YES_NO_SPACED', 'main.MAIN_D_801346AC', 'main.MAIN_D_801346B0') or key.startswith(('main.MOVE_NAMES.', 'main.ITEM_NAMES.', 'main.MOD_NOTICE_STR_', 'main.STR_BGM_TRACK_')) or (key.startswith('species.') and key.endswith(('.finisher', '.role'))):
                     if language in ('zh-hans', 'zh-hant'):
                         from tools.localize.executable.chinese_layout import align
                         value = align(key,value)

@@ -9,7 +9,8 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 ROSTER = ROOT / 'content/tables/city-residents.json'
 # Geko Swamp sets Otamamon's defeat flag for Misty Trees; it never moves to File City.
-STORY_SPECIES = {109}
+# WaruMonzaemon (70) is a boss whose flag the original Toy Mansion and Robot House scripts read: written, never a resident.
+STORY_SPECIES = {109, 70}
 LEVELS = {'rookie': 3, 'champion': 4, 'ultimate': 5, 'mega': 6}
 
 
@@ -100,19 +101,28 @@ CHALLENGE_LEVEL_SHIFT = 12
 
 
 def challenge_rows(doc=None):
-    """The rows of content/tables/resident-challenges.json, checked."""
+    """The active rows of content/tables/resident-challenges.json, checked, each with its `row` number. A retired row
+    (`"retired": "why"`) keeps its number and pool: rows are numbered in the save and never move, so it is not a resident
+    any more, and `challenge_table` writes it as an empty row (the executable skips those)."""
     doc = doc or json.loads(CHALLENGES.read_text())
     rows = doc['residents']
     if len(rows) > CHALLENGE_MAX:
         raise ValueError(f'resident-challenges.json: {len(rows)} residents, at most {CHALLENGE_MAX}')
     roster = {r['id'] for r in residents()}
-    for r in rows:
+    active = []
+    for n, r in enumerate(rows, 1):
+        r['row'] = n
+        if r.get('retired'):
+            if r.get('pool') not in CHALLENGE_POOLS or 'species' in r:
+                raise ValueError(f"resident-challenges.json: {r['name']}: a retired row keeps its pool and has no species")
+            continue
         if r['species'] not in roster:
             raise ValueError(f"resident-challenges.json: {r['name']} ({r['species']}) is not a city resident")
         pool = 'new' if r['species'] >= CHALLENGE_NEW_FIRST else 'original'
         if r.get('pool') != pool:
             raise ValueError(f"resident-challenges.json: {r['name']} ({r['species']}): pool must be {pool!r}")
-    return rows
+        active.append(r)
+    return active
 
 
 def challenge_sheet(row, species):
@@ -154,7 +164,11 @@ def challenge_table(doc=None):
         raise ValueError(f'{CHALLENGES.name}: the two pools need their own challenger var and tried flag')
     any_level = CHALLENGE_STAGES[rule['stages']]
     levels = {d['id']: d['level'] for p in (ROOT / 'content/species').glob('*.json') for d in [json.loads(p.read_text())]}
-    for i, r in enumerate(challenge_rows(doc)):
+    challenge_rows(doc)
+    for i, r in enumerate(doc['residents']):
+        if r.get('retired'):
+            v[CHALLENGE_HEAD + i] = 0           # type <= 0: modChallengeDaily skips it, and it does not hold the new pool shut
+            continue
         if not 0 < r['species'] <= CHALLENGE_SPECIES:
             raise ValueError(f"{CHALLENGES.name}: {r['name']}: a row's species must be 1..{CHALLENGE_SPECIES}")
         level = 0 if any_level else LEVELS[levels[r['species']]]
@@ -173,7 +187,7 @@ def challenge_fight_table(doc=None):
 
 # The residents whose challenge is fought by the very NPC of their recruit fight, with that fight's own stats: those
 # stats are the challenge's floor too (writing the sheet there would change the recruit fight).
-CHALLENGE_RECRUIT_STATS = ('Armadillomon', 'Candlemon', 'Datamon', 'Digmon', 'Knightmon', 'Kotemon', 'Mammothmon',
+CHALLENGE_RECRUIT_STATS = ('Armadillomon', 'Candlemon', 'Datamon', 'Digmon', 'Knightmon', 'Kotemon', 'Zudomon',
                            'Mushroomon', 'Phantomon', 'Pumpkinmon', 'Starmon', 'Triceramon')
 NPC_STATS = (('hp', 'hp'), ('mp', 'mp'), ('offense', 'off'), ('defense', 'def'), ('speed', 'speed'), ('brain', 'brain'))
 

@@ -8,7 +8,7 @@ from dw import *
 from ...state import news_hawkmon, new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALLENGE_BEATEN, CH_HAWKMON
 
 ledge = screen(Screen.great_canyon_entrance)
-hawkmon = ledge.npc(Species.Hawkmon, at=(1200, -450), hp=580, mp=660, offense=115, defense=80, speed=110, brain=90, range=0, still=True, when=news_hawkmon and clock.hour >= 5 and clock.hour < 8, alone=news_hawkmon)
+hawkmon = ledge.npc(Species.Hawkmon, at=(1200, -450), hp=580, mp=660, offense=115, defense=80, speed=110, brain=90, range=0, still=True, when=news_hawkmon and clock.hour >= 5 and clock.hour < 8, alone=news_hawkmon and clock.hour >= 5 and clock.hour < 8)
 # The post-game challenger is a second copy, on the ledge all day (a mixed and/or does not fit one MAPHEAD IF).
 challenger = ledge.npc(Species.Hawkmon, at=(1200, -450), hp=580, mp=660, offense=115, defense=80, speed=110, brain=90, range=0, still=True, when=new_challenger == CH_HAWKMON, alone=new_challenger == CH_HAWKMON)
 

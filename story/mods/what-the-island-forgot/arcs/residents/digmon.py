@@ -6,7 +6,7 @@ from ...state import new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALL
 
 tunnel = screen(Screen.drill_tunnel_24)
 digmon = tunnel.npc(Species.Digmon, at=(-2250, 1100), hp=1000, mp=1800, offense=250, defense=130, speed=80, brain=100, bits=300,
-                    range=0, still=True, when=not recruited(Species.Digmon) or new_challenger == CH_DIGMON, alone=new_challenger == CH_DIGMON)
+                    range=0, still=True, when=not recruited(Species.Digmon) or new_challenger == CH_DIGMON, alone=not recruited(Species.Digmon) or new_challenger == CH_DIGMON)
 
 
 # Resident challenges (content/tables/resident-challenges.json): once the game is beaten, the day Digmon is the challenger
