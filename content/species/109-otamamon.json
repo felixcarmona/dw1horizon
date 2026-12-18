@@ -7,7 +7,7 @@
   "attribute": "data",
   "specialties": ["water", "ice", null],
   "fields": ["nature-spirits", "deep-savers"],
-  "types": [],
+  "types": ["animal"],
   "grades": ["E", "D", "C"],
   "techniques": ["Tear Drop", "Water Blit", "Aqua Magic", "Winter Blast", "Ice Needle", "Giga Freeze", "Ice Statue",
                  "Super Slap", "Bubble Shot", "Aqua Jet", "Rain Dance"],

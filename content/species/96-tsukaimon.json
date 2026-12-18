@@ -7,7 +7,7 @@
   "attribute": "virus",
   "specialties": ["dark", "battle", "air"],
   "fields": ["nature-spirits", "nightmare-soldiers", "wind-guardians"],
-  "types": [],
+  "types": ["animal", "wing"],
   "grades": ["E", "D", "C"],
   "techniques": ["Sonic Jab", "Dynamite Kick (44)", "Buster Dive", "War Cry", "Wind Cutter", "Spinning Shot",
                  "Confused Storm", "Boom Bubble", "Shadow Claw", "Dark Bolt", "Evil Whisper"],

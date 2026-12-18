@@ -7,7 +7,7 @@
   "attribute": "data",
   "specialties": ["battle", "fire", null],
   "fields": ["nature-spirits", "nightmare-soldiers"],
-  "types": [],
+  "types": ["animal"],
   "grades": ["E", "D", "C"],
   "techniques": ["Sonic Jab", "Dynamite Kick (44)", "Muscle Charge", "War Cry", "Spit Fire", "Heat Laser",
                  "Fire Tower", "Spiral Twister"],

@@ -6,7 +6,7 @@
   "vanilla_as": 3,
   "attribute": "vaccine",
   "specialties": ["battle", "mech", null],
-  "types": [],
+  "types": ["aberration"],
   "grades": ["E", "D", "C"],
   "techniques": ["Sonic Jab", "Dynamite Kick (44)", "Muscle Charge", "War Cry", "Power Crane", "Full Potential",
                  "Metal Sprinter", "Scissor Claw"],

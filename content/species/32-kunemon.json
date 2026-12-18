@@ -6,7 +6,7 @@
   "attribute": "virus",
   "specialties": ["nature", null, "air"],
   "fields": ["nature-spirits", "jungle-troopers"],
-  "types": [],
+  "types": ["beetle"],
   "grades": ["E", "D", "C"],
   "techniques": ["Static Elect", "Megalo Spark", "Electric Cloud", "Poison Claw", "Danger Sting", "Poison Powder",
                  "Mass Morph", "Electric Thread"],

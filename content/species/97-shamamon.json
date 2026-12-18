@@ -5,7 +5,7 @@
   "attribute": "virus",
   "specialties": ["fire", "battle", "dark"],
   "fields": ["nightmare-soldiers"],
-  "types": [],
+  "types": ["human"],
   "grades": ["E", "D", "C"],
   "techniques": ["Spit Fire", "Magma Bomb", "Sonic Jab", "Megaton Punch", "War Cry", "Shadow Claw", "Dark Bolt",
                  "Evil Whisper"],

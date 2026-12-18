@@ -7,7 +7,7 @@
   "attribute": "virus",
   "specialties": ["air", "battle", null],
   "fields": ["nature-spirits"],
-  "types": [],
+  "types": ["animal"],
   "grades": ["E", "D", "C"],
   "techniques": ["Static Elect", "Megalo Spark", "Electric Cloud", "Wind Cutter", "Sonic Jab", "Muscle Charge",
                  "War Cry", "Super Thunder Strike"],

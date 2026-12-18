@@ -7,7 +7,7 @@
   "attribute": "vaccine",
   "specialties": ["battle", null, null],
   "fields": ["nature-spirits"],
-  "types": [],
+  "types": ["animal"],
   "grades": ["E", "D", "C"],
   "techniques": ["Sonic Jab", "Muscle Charge", "War Cry", "Tremar", "Dynamite Kick (44)", "Counter", null,
                  "Super Slap"],

@@ -7,7 +7,7 @@
   "attribute": "virus",
   "specialties": ["nature", "battle", null],
   "fields": ["nature-spirits", "wind-guardians", "jungle-troopers"],
-  "types": [],
+  "types": ["aberration"],
   "grades": ["E", "D", "C"],
   "techniques": ["Poison Powder", "Mass Morph", "Insect Plague", "Poison Claw", "Sonic Jab", "Muscle Charge",
                  "War Cry", "Drill Spin", "Charm Perfume"],

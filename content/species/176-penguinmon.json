@@ -5,7 +5,7 @@
   "attribute": "data",
   "specialties": ["ice", null, "nature"],
   "fields": ["deep-savers", "wind-guardians"],
-  "types": [],
+  "types": ["wing"],
   "grades": ["E", "D", "C"],
   "techniques": [],
   "drop": {"item": "sm.recovery", "percent": 0},

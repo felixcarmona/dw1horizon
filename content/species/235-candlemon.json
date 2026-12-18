@@ -7,7 +7,7 @@
   "attribute": "data",
   "specialties": ["fire", "battle", null],
   "fields": ["nightmare-soldiers"],
-  "types": [],
+  "types": ["aberration"],
   "grades": ["E", "D", "C"],
   "techniques": ["Spit Fire", "Heat Laser", "Fire Tower", "Red Inferno", "Muscle Charge", "War Cry", "Sonic Jab",
                  "Blue Blaster"],

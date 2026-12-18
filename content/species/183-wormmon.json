@@ -7,7 +7,7 @@
   "attribute": "virus",
   "specialties": ["nature", "battle", null],
   "fields": ["nature-spirits", "nightmare-soldiers", "jungle-troopers", "unknown"],
-  "types": [],
+  "types": ["beetle"],
   "grades": ["E", "D", "C"],
   "techniques": ["Poison Claw", "Mass Morph", "Insect Plague", "Poison Powder", "Sonic Jab", "Muscle Charge",
                  "War Cry", "Poison Ivy", "Danger Sting"],

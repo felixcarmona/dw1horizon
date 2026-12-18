@@ -7,7 +7,7 @@
   "attribute": "virus",
   "specialties": ["nature", "fire", "battle"],
   "fields": ["unknown"],
-  "types": [],
+  "types": ["aberration"],
   "grades": ["D", "C", "B"],
   "techniques": ["Megaton Punch", "Dynamite Kick (44)", "Muscle Charge", "War Cry", "Sonic Jab", "Tremar",
                  "Power Crane", "Full Potential", "Metal Sprinter", "Reverse Prog",

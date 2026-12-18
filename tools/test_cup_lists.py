@@ -380,10 +380,17 @@ class CupLists(unittest.TestCase):
     def test_species_types_are_valid_and_follow_the_council_lists(self):
         for t, s in self.species.items():
             self.assertEqual(sorted(set(s.get('types', [])) - set(S.TYPES)), [], s['name'])
-        # Panon's lists (2026-12-17): a species named in a list has the type; no list names a Rookie or a species of no list
+        # Panon's lists (2026-12-17): a species named in a list has the type; Champion and up are what the Type cups take.
+        # 2026-12-18: the Rookies have types too (Panon's Rookie list; no cup takes them), and the NPC species 483 to 489 copy
+        # the type of the species they are (FeralGreymon Greymon, Citramon Nanimon, Magemon Wizardmon, Kogamon Ninjamon,
+        # WereGururumon, MetalGururumon, ZwartOmnimon)
         self.assertIn('beetle', S.TYPES)
-        counts = {k: sum(1 for t, s in self.species.items() if 'partner' in s and k in s['types']) for k in S.TYPES}
-        self.assertEqual({k: v for k, v in counts.items() if k != 'baby'}, {'dino': 43, 'wing': 59, 'animal': 58, 'human': 77, 'aberration': 55, 'beetle': 17})
+        counts = {k: sum(1 for t, s in self.species.items() if 'partner' in s and k in s['types'] and S.LEVELS.index(s['level']) >= 4) for k in S.TYPES}
+        self.assertEqual({k: v for k, v in counts.items() if k != 'baby'}, {'dino': 44, 'wing': 59, 'animal': 60, 'human': 80, 'aberration': 57, 'beetle': 17})
+        rookies = {k: sum(1 for t, s in self.species.items() if 'partner' in s and k in s['types'] and s['level'] == 'rookie') for k in S.TYPES}
+        self.assertEqual({k: v for k, v in rookies.items() if k != 'baby'}, {'dino': 10, 'wing': 7, 'animal': 17, 'human': 1, 'aberration': 8, 'beetle': 5})
+        for t, a in ((465, 122), (483, 129), (487, 53), (488, 241), (489, 175), (484, 62), (485, 191), (486, 461)):
+            self.assertEqual(self.species[t]['types'], self.species[a]['types'], t)
         # Panon 2026-12-18: every Fresh and In-Training species is the type Baby, and only they; Baby is no cup type (no tag bit)
         self.assertEqual({t for t, s in self.species.items() if 'baby' in s['types']},
                          {t for t, s in self.species.items() if s['level'] in ('fresh', 'in-training')})
