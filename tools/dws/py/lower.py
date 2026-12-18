@@ -2723,6 +2723,9 @@ def write_views(base, folder):
     os.replace(tmp, p)
     from .. import parser as P
     for t in texts.values(): P.store_tree(P.trees_folder(folder), t)    # (the passes parse them: parser.stored_tree)
+    from .. import textbank
+    textbank.write_single_keys(texts, base, folder)
+    BE.cache_maphead_dis(folder)           # (the disc's MAPHEAD, disassembled once for the passes: backend.build_maphead)
     return p
 
 
