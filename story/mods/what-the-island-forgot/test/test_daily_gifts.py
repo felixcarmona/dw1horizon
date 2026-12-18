@@ -9,7 +9,8 @@ ROOT = Path(__file__).resolve().parents[4]
 MOD = ROOT / 'story/mods/what-the-island-forgot'
 FILES = {'mushroomon': MOD / 'city/centar-clinic.py', 'pumpkinmon': MOD / 'district/scrap-office.py',
          'weather': MOD / 'arcs/weather/jungle-rain.py', 'kyukimon': MOD / 'arcs/weather/cemetery-mist.py',
-         'solarmon73': MOD / 'arcs/weather/savanna-heat.py', 'solarmon164': MOD / 'arcs/weather/trash-heat.py'}
+         'solarmon73': MOD / 'arcs/weather/savanna-heat.py', 'solarmon164': MOD / 'arcs/weather/trash-heat.py',
+         'sorcermon135': MOD / 'arcs/weather/freezeland-blizzard-135.py'}
 # roll -> (item, count): the agreed tables, as cumulative thresholds out of 100
 TABLES = {
     'mushroomon': [(40, ('Digimushrm', 3)), (70, ('Digimushrm', 5)), (85, ('Happymushrm', 2)), (95, ('IceMushrm', 2)),
@@ -20,8 +21,9 @@ TABLES = {
     'kyukimon': [(25, ('CalmBerry', 1))],
     'solarmon73': [(25, ('SageFruit', 1))],
     'solarmon164': [(25, ('SageFruit', 1))],
+    'sorcermon135': [(25, ('PowerIce', 1))],
 }
-MARKS = {'mushroomon': 1, 'pumpkinmon': 2, 'weather': 4, 'kyukimon': 4, 'solarmon73': 4, 'solarmon164': 4}
+MARKS = {'mushroomon': 1, 'pumpkinmon': 2, 'weather': 4, 'kyukimon': 4, 'solarmon73': 4, 'solarmon164': 4, 'sorcermon135': 4}
 
 
 class Var:
