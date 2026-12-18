@@ -40,7 +40,7 @@ class Bit:     # the game's trigger form over a set of the bits that are on: tru
 def run(species, roll, bits=20000, answer=True, spent=False, refused=(), want_jumps=False, greeted=True, bitset=None):
     """the conversation with the engine's routine played: -> what was said, charged and started"""
     tree = ast.parse(MOD.read_text())
-    funcs = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ('usual_form', 'special_form', 'change_form', 'no_remodel', 'remodel_partner')]
+    funcs = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ('usual_form', 'special_form', 'change_form', 'remodel_partner')]
     for func in funcs:
         func.decorator_list = []
     jumps = []

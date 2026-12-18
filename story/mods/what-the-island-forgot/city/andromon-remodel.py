@@ -90,26 +90,23 @@ def change_form():
     tamer.say("Whoa, it changed form!")
 
 
-def no_remodel():
-    # a partner with no remodel: the city greeting, then card rival 6 (deck 22) until it is beaten, in the dispenser's library
-    # (section 53, city/card-duel-offer.py: script 162 has no room for its words)
-    andromon.say(text.s162.sec7.u0)
-    trigger(ANDROMON_GREETED).set()
-    if pstat(162) != 0 and not trigger(CARD_RIVAL_ANDROMON):
-        pstat(138).set(22)
-        jump_to_script(219, 53)
-
-
 @lib.section(54, when=pstat(254) == 13)    # the library's argument (engine.arg), set by Andromon's talk (13)
 def remodel_partner():
     engine.arg.set(0)
     usual_form()
-    if engine.arg == 3:
-        no_remodel()        # says the greeting every talk, as the original city did, and marks it said
-        return
-    if not trigger(ANDROMON_GREETED):       # the first talk only (a story bit): the greeting, then the remodel as ever
+    if engine.arg != 3 and not trigger(ANDROMON_GREETED):       # the first talk only (a story bit): the greeting, then the rest
         andromon.say(text.s162.sec7.u0)
         trigger(ANDROMON_GREETED).set()
+    # card rival 6 (deck 22) offers before his own talk, until it is beaten (section 53, city/card-duel-offer.py: script 162 has
+    # no room for its words); "Not now" (pstat 139 = 4) comes back to this section and the talk goes on
+    if pstat(162) != 0 and not trigger(CARD_RIVAL_ANDROMON) and pstat(139) != 4:
+        pstat(138).set(22)
+        jump_to_script(219, 53)
+        return
+    if engine.arg == 3:     # no remodel for this partner: the city greeting, every talk, as the original city did
+        andromon.say(text.s162.sec7.u0)
+        trigger(ANDROMON_GREETED).set()
+        return
     raw.call_digimon_routine(DigimonRoutine.remodel)        # only asks
     if engine.arg == 2:
         andromon.say(t("remodel.once"))

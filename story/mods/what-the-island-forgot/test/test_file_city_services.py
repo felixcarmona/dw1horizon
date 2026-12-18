@@ -19,14 +19,14 @@ def function(path, name, decorator=None):
 
 
 class Andromon(unittest.TestCase):
-    def conversation(self, species, answer='b', bits=3000, roll=99, recruited=True, spent=False, progress=1, beaten=False, jumps=None, greeted=True, bitset=None):
+    def conversation(self, species, answer='b', bits=3000, roll=99, recruited=True, spent=False, progress=0, beaten=False, jumps=None, greeted=True, bitset=None, not_now=False):
         bitset = ({0x9021} if greeted else set()) if bitset is None else bitset
         if beaten:
             bitset.add(0x9006)
         service = function(MOD, 'remodel')
         guard = next(k.value for k in service.decorator_list[0].keywords if k.arg == 'when')
         library = function(LIB, 'remodel_partner')
-        helpers = [function(LIB, n) for n in ('usual_form', 'special_form', 'change_form', 'no_remodel')]
+        helpers = [function(LIB, n) for n in ('usual_form', 'special_form', 'change_form')]
         lib_guard = next(k.value for k in library.decorator_list[0].keywords if k.arg == 'when')
         self.assertEqual(ast.unparse(library.decorator_list[0].func), 'lib.section')
         self.assertEqual(library.decorator_list[0].args[0].value, 54)
@@ -40,7 +40,7 @@ class Andromon(unittest.TestCase):
             def __eq__(self, n): return self.value == n
 
         arg = Arg()
-        pstats = {162: progress}       # card_duel_progress: 0 never opened the dispenser, 1 opened
+        pstats = {162: progress, 139: 4 if not_now else 0}       # card_duel_progress: 0 never opened the dispenser, 1 opened
 
         class Pstat:
             def __init__(self, n): self.n = n
@@ -102,14 +102,29 @@ class Andromon(unittest.TestCase):
             with self.subTest(species=species):
                 self.assertEqual(self.conversation(species), (['original city greeting'], [], []))
 
-    def test_card_rival_offers_its_duel_after_the_greeting_until_beaten(self):
+    def test_card_rival_offers_its_duel_before_his_talk_until_beaten(self):
+        # no remodel: the offer comes first (the jump ends the talk), the greeting after "Not now"
         for progress, beaten, offered in ((1, False, True), (1, True, False), (0, False, False)):
             with self.subTest(progress=progress, beaten=beaten):
                 jumps = []
-                self.assertEqual(self.conversation(3, progress=progress, beaten=beaten, jumps=jumps),
-                                 (['original city greeting'], [], []))
-                # the offer in the dispenser's library, deck 22
+                spoken = self.conversation(3, progress=progress, beaten=beaten, jumps=jumps)
+                self.assertEqual(spoken, ([] if offered else ['original city greeting'], [], []))
                 self.assertEqual(jumps, [(219, 53, 22)] if offered else [])
+        jumps = []
+        self.assertEqual(self.conversation(3, progress=1, not_now=True, jumps=jumps), (['original city greeting'], [], []))
+        self.assertEqual(jumps, [])     # no double offer
+
+    def test_remodelable_partner_is_offered_the_duel_before_the_remodel(self):
+        for beaten, not_now, offered in ((False, False, True), (True, False, False), (False, True, False)):
+            with self.subTest(beaten=beaten, not_now=not_now):
+                jumps = []
+                spoken, charges, _ = self.conversation(13, progress=1, beaten=beaten, not_now=not_now, jumps=jumps)
+                self.assertEqual(jumps, [(219, 53, 22)] if offered else [])
+                self.assertEqual(spoken, [] if offered else ['remodel.fee3000'])
+        jumps, bitset = [], set()    # first talk: greeting, then the offer, then (after "Not now") the remodel alone
+        self.assertEqual(self.conversation(13, progress=1, greeted=False, bitset=bitset, jumps=jumps)[0], ['original city greeting'])
+        self.assertEqual(jumps, [(219, 53, 22)])
+        self.assertEqual(self.conversation(13, progress=1, bitset=bitset, not_now=True)[0], ['remodel.fee3000'])
 
     def test_first_talk_greets_once_then_the_remodel_every_time(self):
         bitset = set()
