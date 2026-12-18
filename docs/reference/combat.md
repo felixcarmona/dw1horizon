@@ -895,7 +895,7 @@ stats. There are no bits, items, stat gains or learning in the arena
 (PStat 0xFF, cup triggers).
 
 **Medals** (`checkTournamentMedalConditions`, `tournament.c:168`; opcode
-`CALL_ROUTINE 22`): the 6 grade cups → medal 0 (in this mod D, C, B, A, S and E, the Rookie cup 23); the 5 Version cups → 1; the
+`CALL_ROUTINE 22`): the 6 grade cups → medal 0 (in this mod E, the Rookie cup 23, and D, C, B, A, S); the 5 Version cups → 1; the
 7 element cups → 2; Dino/Wing/Beast/Humanoid → 3; `TOURNAMENT_WINS ≥ 100` → 4;
 the 66 cards and having finished the game → medal 12.
 
@@ -922,7 +922,7 @@ the start (`INITIAL_COMBAT_STATS`) and restores it at the end.
 - Cup 5 (once "Grade R"): `STD_OPPONENT_BASE_STATS[5] = 0` (rivals would have 0 HP) and `startTournament` counts it won
   with 2 wins. It is never scheduled and no script starts it; the game has no Grade R. The lowest grade is Grade E, the
   Rookie cup (cup 23), held every day (`tournaments.schedule`), and the Grade Cups medal counts it.
-- Cup lists of 2026-12-17: Grade D, C, B, A, S and E take levels (rule kind 6 masks; E is the Rookie level rule), the
+- Cup lists of 2026-12-17: Grade E, D, C, B, A, S take levels (rule kind 6 masks; E is the Rookie level rule), the
   specialty cups take Ultimate and Mega only (kind 7; Filth keeps every level, Holy, Blade and Gaia fill their bracket
   by repeats), the Vaccine, Data and Virus cups pay 5000 Bits and one of two chips drawn at random (HP or Defense,
   Brain or Quick, Offense or MP), and the Version 1 to 4 and 0 cups hold exactly the twelve of their card, in the rival

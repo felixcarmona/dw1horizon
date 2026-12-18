@@ -6,7 +6,7 @@
       "when": ["allCups", 0, 1, 2, 3, 4, 23],
       "checkedBy": ["script"],
       "text": 0,
-      "note": "all six Grade cups won: D, C, B, A, S (triggers 15-19) and E, the Rookie cup 23 (trigger 145). Grade R (cup 5) is never held, so its trigger 20 was never set"
+      "note": "all six Grade cups won: E, the Rookie cup 23 (trigger 145), then D, C, B, A, S (triggers 15-19). Grade R (cup 5) is never held, so its trigger 20 was never set"
     },
     {
       "medal": 1,
