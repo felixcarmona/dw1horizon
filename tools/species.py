@@ -878,12 +878,18 @@ TYPE_BITS = {'aberration': 23, 'dino': 27, 'wing': 28, 'animal': 29, 'human': 30
 _TYPE_EXCLUDED = None
 
 
-def cup_type_bits(s):
+def cup_excluded(t):
+    """The species of content/tables/cup-types.json `_excludedFromCups` (2026-12-18, council): they keep their data and their
+    types, may still be a partner, but are no cup's rival and in no type cup's tag bits."""
     global _TYPE_EXCLUDED
     if _TYPE_EXCLUDED is None:
         with open(os.path.join(ROOT, 'content/tables/cup-types.json')) as f:
-            _TYPE_EXCLUDED = set(json.load(f)['_excludedFromTypeCups'])
-    if s['id'] in _TYPE_EXCLUDED:
+            _TYPE_EXCLUDED = set(json.load(f)['_excludedFromCups'])
+    return t in _TYPE_EXCLUDED
+
+
+def cup_type_bits(s):
+    if cup_excluded(s['id']):
         return 0
     return sum(1 << TYPE_BITS[x] for x in s.get('types', []) if x in TYPE_BITS and LEVELS.index(s['level']) >= 4)
 
@@ -901,12 +907,12 @@ def cup_beetle_bits(s):
 def cup_tag(s, listed=False):
     """The cup tag of a species (CUP_TAG_* of include/dw/cup_rules.h): bits 0-9 its Fields, 10-11 the attribute,
     15-17 the level, 18 set for a species of the archive's partner list (`listed`) that is a Rookie or higher: the ones
-    the arena draws as rivals without being recruited; 19-22 the first specialty + 1 (0: none); 23 and up the type cups'
+    the arena draws as rivals without being recruited (never set for the species of cup-types.json `_excludedFromCups`: STD_pickOpponents draws no rival without it, in any cup rule); 19-22 the first specialty + 1 (0: none); 23 and up the type cups'
     lists (content/tables/cup-types.json, one bit per cup: 23 the Aberration Cup); 27-31 the Dino, Wing, Animal, Human and Beetle cups, from the species' types; 12 a species obtained by recruiting an NPC; 13 a Beetle-type Rookie, Champion or Ultimate (the Beetle Cup's rivals), 14 HerculesKabuterimon and GranKuwagamon (its final)."""
     first = s['specialties'][0]
     level = LEVELS.index(s['level'])
     return (sum(1 << FIELDS.index(f) for f in s.get('fields', [])) | ATTRIBUTES.index(s['attribute']) << 10
-            | level << 15 | (listed and level >= 3) << 18 | (ELEMENTS.index(first) + 1 if first else 0) << 19
+            | level << 15 | (listed and level >= 3 and not cup_excluded(s['id'])) << 18 | (ELEMENTS.index(first) + 1 if first else 0) << 19
             | cup_type_bit(s['id']) | cup_type_bits(s) | cup_beetle_bits(s) | cup_recruit_bit(s['id']))
 
 

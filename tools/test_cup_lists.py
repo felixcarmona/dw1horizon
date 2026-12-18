@@ -37,7 +37,7 @@ RULE_MARK = 253
 SPECIALTY_UPPER = {'Fire': 'fire', 'Grapple': 'battle', 'ThunderWind': 'air', 'Cool': 'ice', 'Nature': 'nature', 'Metalic': 'mech',
                    'Dark': 'dark', 'Holy': 'light', 'Aqua': 'water', 'Blade': 'weapon', 'Gaia': 'earth'}
 # 2026-12-18 (council): FeralGreymon, WereGururumon, MetalGururumon, ZwartOmnimon, Citramon, Magemon and Kogamon keep their types
-# in their species files but are in no type cup (content/tables/cup-types.json `_excludedFromTypeCups`)
+# in their species files but are in no type cup and no cup's rival (content/tables/cup-types.json `_excludedFromCups`)
 TYPE_CUP_EXCLUDED = {483, 484, 485, 486, 487, 488, 489}
 VERSION_CUPS = {'Version1': [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], 'Version2': range(17, 29), 'Version3': range(31, 43), 'Version4': range(45, 57)}
 
@@ -156,7 +156,7 @@ class CupLists(unittest.TestCase):
                  488: 'Magemon', 489: 'Kogamon'}
         self.assertEqual(TYPE_CUP_EXCLUDED, set(names))
         doc = json.load(open(ROOT / 'content/tables/cup-types.json'))
-        self.assertEqual(set(doc['_excludedFromTypeCups']), set(names))
+        self.assertEqual(set(doc['_excludedFromCups']), set(names))
         for t, name in names.items():
             s = self.species[t]
             self.assertEqual(s['name'], name)
@@ -165,6 +165,30 @@ class CupLists(unittest.TestCase):
             self.assertEqual(S.cup_tag(s) >> 27 & 0x1f, 0, name)
             for cup in ('Dino', 'Animal', 'Human', 'Aberration', 'Wing', 'Beetle'):
                 self.assertNotIn(t, self.entrants(cup), (name, cup))
+
+    def test_the_seven_new_species_are_a_rival_of_no_cup_for_any_partner_stage(self):
+        # 2026-12-18 (council): rivals come from the cup tag's rival bit 18 (every rule kind of STD_pickOpponents asks it: the
+        # tag pool, the Beetle Cup's six and its final) or from an id the cup's own lists name. The seven have the bit unset
+        # even when they are in the archive's partner list, and no list of any cup names them: no partner stage draws them
+        seven = TYPE_CUP_EXCLUDED
+        for t in seven:
+            s = self.species[t]
+            self.assertIn('partner', s, t)   # still partner species: they may be raised and enter
+            self.assertEqual(S.cup_tag(s, True) >> 18 & 1, 0, t)
+            self.assertEqual(S.cup_tag(s, True) >> 23 & 1, 0, t)
+            self.assertEqual(S.cup_tag(s, True) >> 27 & 0x1f, 0, t)
+            self.assertEqual(S.cup_tag(s, True) >> 14 & 1, 0, t)   # not a Beetle final
+        others = [t for t, s in self.species.items() if 'partner' in s and self.level(t) >= 3 and t not in seven]
+        self.assertTrue(all(S.cup_tag(self.species[t], True) >> 18 & 1 for t in others))   # nobody else lost the bit
+        for view in [SCRIPT] + COPIES:
+            for c, lists in zip(CUPS, cup_lists(view.with_suffix('.py').read_text(), (0, 1, 2, 3))):
+                for lst in lists:
+                    self.assertFalse(seven & set(lst), (view, c))
+        patch = (ROOT / 'mods/patches/Rule-cups-a-species-obtained-by-recruiting-an-NPC-is.patch').read_text()
+        beetle = (ROOT / 'mods/patches/Beetle-Cup-six-rivals-from-every-Beetle-type-Rookie-.patch').read_text()
+        grade = (ROOT / 'mods/patches/Grade-cups-the-rivals-are-every-partner-species-of-t.patch').read_text()
+        self.assertIn('CUP_TAG_RIVAL', patch + beetle + grade)
+        self.assertIn('STD_GRADE_RIVALS_PARTNERS_ONLY\t1', grade)   # the Grade cups need the rival bit too
 
     def test_beetle_cup_rivals_are_every_beetle_rookie_to_ultimate_and_a_final_of_two(self):
         # 2026-12-18 (Panon): six rivals at random from all Beetle-type species of Rookie, Champion and Ultimate (not Mega, not
