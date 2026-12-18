@@ -121,6 +121,10 @@ Digimon and Thundermon together.
 On Freezeland 89 the blizzard Sorcermon stands at (850, -2150), a tile centre on the right side of the corridor south of the
 z = -1400 band, the spot Council marked (it was at (-150, -150)); it is inside the reachable area and leaves the corridor open.
 
+Kyukimon also drifts on Misty Trees (115, MIST01) in the mist (Panon's request; the Misty Forest group rolls it, 4 of 32): the same visitor, stats, fight and Calm Berry, standing
+on the dirt path at (-372, -3115), lower right, left of the pipe. The screen has a free NPC slot (6) and heap to spare, so he is a new NPC present only in the mist
+(`trees.npc(..., range=0, still=True, when=weather.mist)`); in any other weather nothing changes. He never chases: the nearest arrival is 1167 away.
+
 Solarmon also basks on Trash Mountain (164) in a heat wave (Panon's request; the Gear Savannah group rolls it, 3 of 32): the same visitor,
 stats, fight and Sage Fruit, standing on the slab in the middle of the path at (650, -750). The screen has no free slot either, so it takes
 the second Geremon's (`take_over(geremon2, ..., when=weather.heat)`); the first Geremon stays and the other Digimon come as ever. It stays away on the day the resident challenger Sukamon waits there (the screen's heap has no room for both models).
