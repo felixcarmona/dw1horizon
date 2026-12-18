@@ -317,7 +317,7 @@ class CupLists(unittest.TestCase):
                 self.assertEqual(sorted(rivals), want, (view, cup))
 
     def test_a_version_cup_opens_only_with_every_recruitable_digimon_of_its_list(self):
-        # 2026-12-17 (Panon): V-1 to V-4 need all twelve recruited; V-0 needs Penguinmon, Ninjamon and Myotismon (the only
+        # 2026-12-17 (Panon): V1 to V4 need all twelve recruited; V0 needs Penguinmon, Ninjamon and Myotismon (the only
         # three of its list a player can recruit); the requirement counts the set flags of the rival list's ids
         from dws import recruitment
         roster = recruitment.roster()

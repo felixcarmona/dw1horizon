@@ -13,7 +13,7 @@ Historical prompt helpers are authoring aids, not release build steps.
 ## The twenty-two new cups
 
 `new-cups/<language>/<CUP>.png` are the banners of the cups after the original's (Rookie Cup to Gaia
-Cup, then the Aberration and V-H cups; the Champion, Ultimate, Mega, Aberration and V-H cups have no picture: their slots are blank, and the Aberration and V-H cups play in the Rookie arena): whole pictures, ours, 256x128 with 256 colours, colour 0 the transparent background.
+Cup, then the Aberration and VH cups; the Champion, Ultimate, Mega, Aberration and VH cups have no picture: their slots are blank, and the Aberration and VH cups play in the Rookie arena): whole pictures, ours, 256x128 with 256 colours, colour 0 the transparent background.
 `tools/cup_banners.py` packs them into `STDDAT/GRADE/NEWCUPS.BIN`. `new-cups/prompts.py` keeps the prompts they
 were generated from: the English one first, with three of the translated original banners as style references,
 and each language from the English one. A name that reads like the English one (Data, Vaccine) came out right

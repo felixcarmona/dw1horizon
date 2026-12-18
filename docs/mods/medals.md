@@ -8,7 +8,7 @@ medal of the rink's hardest cup ([curling](curling.md)). The rules are data:
 | Id | Medal | Earned by |
 |---|---|---|
 | 0 | Grade Cups | the Grade E, D, C, B, A and S cups |
-| 1 | Version Cups | the V-1, V-2, V-3, V-4, V-0 and V-H cups |
+| 1 | Version Cups | the V1, V2, V3, V4, V0 and VH cups |
 | 2 | Classic Specialties | the original game's seven specialty cups, Fire to Filth |
 | 3 | Type Cups | the Dino, Wing, Beast, Humanoid, Beetle and Aberration cups (a save that has the medal keeps it) |
 | 4 | 100 Wins | 100 matches won in tournaments (not cups won); awarded as soon as the count is reached |

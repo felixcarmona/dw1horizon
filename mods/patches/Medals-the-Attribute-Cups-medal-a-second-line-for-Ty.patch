@@ -121,8 +121,8 @@ index 130f4478..013ff34f 100644
        ja: ダイノ、ウイング、アニマル、ヒューマン杯
        en_us: Dino Wing Animal Human Cup
 +    STR_MEDAL_DESCRIPTION_VERSION_CUPS_2:
-+      en_us: "V-4 V-0 V-H"
-+      ja: "V-4 V-0 V-H"
++      en_us: "V4 V0 VH"
++      ja: "V4 V0 VH"
 +    STR_MEDAL_DESCRIPTION_TYPE_CUPS_2:
 +      en_us: "Aberration, Beetle"
 +      ja: "Aberration, Beetle"

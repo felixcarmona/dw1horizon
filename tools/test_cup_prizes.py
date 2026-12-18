@@ -92,7 +92,7 @@ class CupPrizes(unittest.TestCase):
             self.assertEqual(items[1:], more.get(cup, []), cup)
 
     def test_version_cups_pay_5000_bits_and_their_item(self):
-        # 2026-12-17 (Panon): V-1 Rainbowhorn, V-2 Blue Crystal, V-3 Iron Hoof, V-4 Mono Stone, V-0 the Koga laws
+        # 2026-12-17 (Panon): V1 Rainbowhorn, V2 Blue Crystal, V3 Iron Hoof, V4 Mono Stone, V0 the Koga laws
         ids = dict((n, int(v)) for n, v in re.findall(r'^    (\w+) = (\d+)$', (ROOT / 'typings/dw/__init__.pyi').read_text()
                                                       .split('class Item(')[1].split('\nclass ')[0], re.M))
         want = script_prizes()
@@ -113,7 +113,7 @@ class CupPrizes(unittest.TestCase):
         self.assertEqual((ids['VWings'], ids['NorseHammer'], ids['SpringFlower'], ids['MarbleBow'], ids['EbonyChain'],
                           ids['AncientHorn'], ids['Longsword']), (132, 133, 134, 135, 136, 137, 138))
         self.assertEqual(want[17], (5, 1, [ids['Sunglasses']]))
-        self.assertEqual(want[44], (5, 1, [ids['Longsword']]))   # the V-H Cup pays the Blade Cup's item
+        self.assertEqual(want[44], (5, 1, [ids['Longsword']]))   # the VH Cup pays the Blade Cup's item
         items = {json.loads(p.read_text())['id'] for p in (ROOT / 'content/items').glob('*.json')}
         for cup in list(range(11, 17)) + [17] + list(range(38, 43)):
             self.assertIn(want[cup][2][0], items, cup)
