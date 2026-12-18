@@ -143,6 +143,7 @@ static void tap_publish(uint8_t *ram, size_t size) {
     if (c) { tap_ctx = c; ttl = (c & TAP_CTX_OWNED) ? 40 : 5; }   /* a page that owns its taps keeps the context through a slow load: a gap must not turn a tap into Start + Confirm */ else if (ttl > 0 && --ttl == 0) tap_ctx = 0;
     if (tap_ctx != last && getenv("HZ_TAP_DEBUG")) fprintf(stderr, "tap: game context %u\n", tap_ctx), last = tap_ctx;
   }
+  if (getenv("HZ_TAP_DEBUG") && b->magic == TAP_MAGIC) { static unsigned n; if ((n++ % 10) == 0) fprintf(stderr, "foot %d %d pan %d %d ctx %u\n", b->foot_x, b->foot_y, b->pan_x, b->pan_y, tap_ctx); }
   {   /* the zoom: only on the field (a text box, a menu or a battle shows the whole picture), eased; the crop keeps the Tamer in view unless the player panned away */
     static float env = -1; if (env < 0) env = getenv("HZ_TAP_ZOOM") ? (float)atof(getenv("HZ_TAP_ZOOM")) : 0;
     if (env >= 1.0f) tap_zoom = env;
