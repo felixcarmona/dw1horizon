@@ -74,7 +74,7 @@ recruits announce their arrival with a jingle and a narrator line, using the
 `city.join` template in each language. Repeated victories, fleeing and losing
 recruit nobody. Above the original 50, a resident is one of a kind, with its own
 scene (`arcs/residents/README.md`). Wild species such as ModokiBetamon, Goblimon
-or Gururumon remain enemies; the Kennel keeper and hunters keep their roles.
+or Gururumon remain enemies; the Kennel keeper (a MetalTyrannomon) and hunters keep their roles.
 Older saves may retain their flags, but those flags add no prosperity. Otamamon
 stays in Geko Swamp: its defeat flag serves the Misty Trees story and contributes
 no City entry or prosperity.

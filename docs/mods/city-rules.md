@@ -121,8 +121,8 @@ existing join narration and departures keep their own scene. Reward and ending
 narration alone do not hide a recruitment.
 
 ModokiBetamon, Dokunemon, Vermilimon, IceDevimon, DarkLizardmon and Gururumon
-are ordinary wild enemies. DarkLizardmon still keeps the Kennel and Gururumon
-still hunt. They have no City page entry and never contribute prosperity. The
+are ordinary wild enemies. Gururumon still hunts, and
+the Kennel keeper is a MetalTyrannomon. They have no City page entry and never contribute prosperity. The
 100-point prosperity medal remains reachable (the roster totals 143).
 
 DIGI.DAT stores each roster cell as id, `level << 12` and 0x8000 when hidden
