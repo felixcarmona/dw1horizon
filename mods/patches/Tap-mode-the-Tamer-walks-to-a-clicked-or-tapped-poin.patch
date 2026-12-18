@@ -1,4 +1,4 @@
-From 72a9f4aa9aa136c929f489c0185f87d7ae214d4b Mon Sep 17 00:00:00 2001
+From 4a2df3be44d2bb9e48795ecd221058b423f95654 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -14,23 +14,23 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/bubble.c         |   5 +-
  src/main/game_menu.c      | 403 +++++++++++++++--
  src/main/inventory.c      | 103 ++++-
- src/main/main.c           |  20 +-
- src/main/main_menu.c      |  73 +++
+ src/main/main.c           |  19 +-
+ src/main/main_menu.c      |  74 +++
  src/main/map.c            |  25 +-
  src/main/mod_feed.c       |  24 +-
  src/main/mod_lab_menu.inc |  40 +-
  src/main/model.c          |   2 +
- src/main/new_game.c       |   3 +-
+ src/main/new_game.c       |   5 +-
  src/main/script_common.c  |  72 ++-
  src/main/script_textbox.c |  32 +-
- src/main/tamer.c          | 914 ++++++++++++++++++++++++++++++++++++++
+ src/main/tamer.c          | 925 ++++++++++++++++++++++++++++++++++++++
  src/main/ui.c             |   5 +
  src/main/utils2.c         |  13 +
- src/shop/script_menu.c    |  88 +++-
+ src/shop/script_menu.c    |  92 +++-
  src/std/std_hud.c         |  37 +-
  src/std/std_main.c        |   2 +
  src/vs/vs_combat.c        |   2 +
- 25 files changed, 2027 insertions(+), 72 deletions(-)
+ 25 files changed, 2041 insertions(+), 75 deletions(-)
 
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
 index e965e328e..d88fec93c 100644
@@ -53,10 +53,10 @@ index e965e328e..d88fec93c 100644
  		}
  		BATTLE_FRAME_COUNT++;
 diff --git a/src/dget/dget.c b/src/dget/dget.c
-index fe1500607..dfeba8a98 100644
+index d14055b5c..b5debf2a4 100644
 --- a/src/dget/dget.c
 +++ b/src/dget/dget.c
-@@ -719,10 +719,15 @@ void renderTournamentTextbox(void)
+@@ -771,10 +771,15 @@ void renderTournamentTextbox(void)
  	renderString(0, posX + CAL_TITLE_W - 20, posY, 16, 0xc, CAL_R1_U, CAL_GLYPH_Y, 5, 1);
  }
  
@@ -72,7 +72,7 @@ index fe1500607..dfeba8a98 100644
  
  	if ((UI_BOX_DATA[3].state != 0) ||
  	    (UI_BOX_DATA[2].state != 1) ||
-@@ -744,13 +749,34 @@ void tickTournamentSchedule(void)
+@@ -796,13 +801,34 @@ void tickTournamentSchedule(void)
  
  	index = TOURNAMENT_SELECTED_ROW;
  	count = CAL_COUNT;
@@ -1311,7 +1311,7 @@ index 5f6ac9e17..ada70b474 100644
  		                    (RenderFunction)renderSortOption);
  	}
 diff --git a/src/main/main.c b/src/main/main.c
-index ac1ee1f4d..198d565c4 100644
+index ac1ee1f4d..4ae628a83 100644
 --- a/src/main/main.c
 +++ b/src/main/main.c
 @@ -118,6 +118,7 @@ void tickTextboxHandling(void);
@@ -1345,13 +1345,12 @@ index ac1ee1f4d..198d565c4 100644
  #endif
  			initializeMusic();
  			runLandingScreen();
-@@ -3518,6 +3526,13 @@ int32_t main(void)
+@@ -3518,6 +3526,12 @@ int32_t main(void)
  		loadStackedTIMFile(MAIN_D_8012CE8C);
  		initializeMusic();
  		runMainMenu();
 +		if (MOD_TITLE_BACK) { /* MOD (tap mode): the root menu's back button returns to Press Start */
 +			MOD_TITLE_BACK = 0;
-+			SetDispMask(0); /* dark while the title picture loads from the disc */
 +			tapSkipMovie = 1;
 +			finalizeMusic();
 +			continue;
@@ -1359,7 +1358,7 @@ index ac1ee1f4d..198d565c4 100644
  
  	cheats_loaded:
  		switch (MAIN_STATE) {
-@@ -3897,6 +3912,7 @@ void newGameScene(void)
+@@ -3897,6 +3911,7 @@ void newGameScene(void)
  	do {
  		/* MOD (fps): rendered by the shared tick / present helper */
  		modTickStart(MOD_PRESENT_BATTLE);
@@ -1367,7 +1366,7 @@ index ac1ee1f4d..198d565c4 100644
  		pollInputGame();
  		ACTIVE_FRAMEBUFFER = GsGetActiveBuff();
  		ACTIVE_ORDERING_TABLE = &GS_ORDERING_TABLE[ACTIVE_FRAMEBUFFER];
-@@ -5993,9 +6009,11 @@ void modPresent(int32_t flags, ModRollbackSet *extra)
+@@ -5993,9 +6008,11 @@ void modPresent(int32_t flags, ModRollbackSet *extra)
  #endif
  }
  
@@ -1380,19 +1379,20 @@ index ac1ee1f4d..198d565c4 100644
  	modFpsBeginFrame();
  	processInput();
 diff --git a/src/main/main_menu.c b/src/main/main_menu.c
-index aa9d30c31..3235b5430 100644
+index 9ca2d852f..2ac1c2a6e 100644
 --- a/src/main/main_menu.c
 +++ b/src/main/main_menu.c
-@@ -267,6 +267,8 @@ int32_t MEMORY_CARD_ERROR;
+@@ -267,6 +267,9 @@ int32_t MEMORY_CARD_ERROR;
  int32_t MEMORY_CARD_ID;
  int32_t MAIN_MENU_TICKS;
  static int32_t MOD_BOOT_LANGUAGE;
 +int32_t modTapTitleBackOn(void); /* tamer.c */
++int32_t modTapTitleBackGo(void); /* tamer.c: modTapTitleBackOn, and the screen goes dark when it is yes */
 +int8_t MOD_TITLE_BACK = 0; /* read by main.c after runMainMenu: back to Press Start */
  static int32_t MOD_BOOT_LANGUAGE_CURSOR;
  static int32_t MOD_LANGUAGE_ERROR;
  static int32_t MOD_LANGUAGE_SKIP; /* a refused Chinese row: the next press moves past it */
-@@ -2689,6 +2691,7 @@ void updateMemoryCardState(void)
+@@ -2689,6 +2692,7 @@ void updateMemoryCardState(void)
  
  void tickMainMenu(void)
  {
@@ -1400,18 +1400,18 @@ index aa9d30c31..3235b5430 100644
  	int32_t view;
  	MemCardSyncWord command;
  	MemCardSyncWord result;
-@@ -2765,6 +2768,10 @@ void tickMainMenu(void)
+@@ -2765,6 +2769,10 @@ void tickMainMenu(void)
  			}
  			break;
  		case 2:
-+			if (modTapTitleBackOn()) { /* MOD (tap mode): the back button of the root menu goes to Press Start */
++			if (modTapTitleBackGo()) { /* MOD (tap mode): the back button of the root menu goes to Press Start */
 +				MOD_TITLE_BACK = 1;
 +				TARGET_MENU = -1;
 +			}
  			break;
  		}
  		break;
-@@ -4020,12 +4027,73 @@ void tickMainMenu(void)
+@@ -4020,12 +4028,73 @@ void tickMainMenu(void)
  	}
  }
  
@@ -1485,7 +1485,7 @@ index aa9d30c31..3235b5430 100644
  	lo = CHANGED_INPUT & 0xFFFF;
  	hi = (uint32_t)(CHANGED_INPUT & 0xFFFF0000) >> 0x10;
  	input = 0;
-@@ -4242,6 +4310,11 @@ int32_t tickSelectSlotInput(MenuCursor *cursor, int32_t which)
+@@ -4242,6 +4311,11 @@ int32_t tickSelectSlotInput(MenuCursor *cursor, int32_t which)
  	int32_t lo;
  	int32_t hi;
  
@@ -1742,7 +1742,7 @@ index db0ce33cc..0f789cedd 100644
  			return;
  		}
 diff --git a/src/main/new_game.c b/src/main/new_game.c
-index 983dad10b..3f3516b0e 100644
+index 983dad10b..e34f730d3 100644
 --- a/src/main/new_game.c
 +++ b/src/main/new_game.c
 @@ -5,6 +5,7 @@
@@ -1753,20 +1753,22 @@ index 983dad10b..3f3516b0e 100644
  #include <dw/model.h>
  #include <dw/script.h>
  
-@@ -66,7 +67,7 @@ void loadNewGameScene(void)
+@@ -66,8 +67,8 @@ void loadNewGameScene(void)
  	view.rz = 0;
  	view.super = NULL;
  	result = GsSetRefView2(&view);
 -	DRAWING_OFFSET_X = 0xa0;
+-	DRAWING_OFFSET_Y = 0xb9;
 +	DRAWING_OFFSET_X = MOD_SCREEN_HALF; /* MOD (wide view): the picture's centre, 0xa0 in 4:3 */
- 	DRAWING_OFFSET_Y = 0xb9;
++	DRAWING_OFFSET_Y = 0xad; /* MOD: 12 lines higher than 0xb9, so the carousel's hint row fits under the models */
  	LIGHT_DATA.light[0].vx = 0x1e;
  	LIGHT_DATA.light[0].vy = 0x64;
+ 	LIGHT_DATA.light[0].vz = 0x1e;
 diff --git a/src/main/script_common.c b/src/main/script_common.c
-index 59333a21b..4ea870085 100644
+index ed96cede4..572935b6e 100644
 --- a/src/main/script_common.c
 +++ b/src/main/script_common.c
-@@ -808,11 +808,21 @@ static void updateShopItemDescription(ItemMenuBox *box)
+@@ -810,11 +810,21 @@ static void updateShopItemDescription(ItemMenuBox *box)
  	DrawSync(0);
  }
  
@@ -1788,7 +1790,7 @@ index 59333a21b..4ea870085 100644
  
  	box = getItemMenuFromType();
  
-@@ -842,7 +852,28 @@ void tickItemMenu(void)
+@@ -844,7 +854,28 @@ void tickItemMenu(void)
  
  	updateShopItemDescription(box);
  
@@ -1818,7 +1820,7 @@ index 59333a21b..4ea870085 100644
  		src = &ITEM_MENU_DESCRIPTION_RECTS[ITEM_MENU_TYPE * 4];
  		setRECT(&rect, src[0], src[1], src[2], src[3]);
  
-@@ -855,7 +886,7 @@ void tickItemMenu(void)
+@@ -857,7 +888,7 @@ void tickItemMenu(void)
  		} else {
  			createSingleCardShopMenu(&rect);
  		}
@@ -1827,7 +1829,7 @@ index 59333a21b..4ea870085 100644
  		if (ITEM_MENU_TYPE == 7) {
  			SCRIPT_STATE_2 = 0xa;
  		} else if (ITEM_MENU_TYPE == 5) {
-@@ -967,6 +998,11 @@ void renderItemMenuAmountBox(void)
+@@ -969,6 +1000,11 @@ void renderItemMenuAmountBox(void)
  	int16_t srcCol;
  
  	layout = AMOUNT_BOX_LAYOUT;
@@ -1839,7 +1841,7 @@ index 59333a21b..4ea870085 100644
  	rowPx = TEXTBOX_DATA.box[3].vramRow * 12;
  	x = UI_BOX_DATA[3].finalPos.x;
  	y = UI_BOX_DATA[3].finalPos.y;
-@@ -1563,6 +1599,7 @@ int32_t isPartnerBaby(void)
+@@ -1565,6 +1601,7 @@ int32_t isPartnerBaby(void)
   * down from 1 is the most, up from the most is 1 (a ten-step stops at either end). The shop's amount box, Mojyamon's
   * trades and the card packs (script_menu.c). 1 when it changed.
   */
@@ -1847,7 +1849,7 @@ index 59333a21b..4ea870085 100644
  int32_t modAmountStep(void)
  {
  	int32_t n;
-@@ -1570,12 +1607,12 @@ int32_t modAmountStep(void)
+@@ -1572,12 +1609,12 @@ int32_t modAmountStep(void)
  
  	n = SHOP_AMOUNT;
  	step = (POLLED_INPUT & ALT_BUTTON) ? 10 : 1;
@@ -1862,7 +1864,7 @@ index 59333a21b..4ea870085 100644
  		n = n <= 1 ? MAX_SHOP_AMOUNT : n - step;
  		if (n < 1) {
  			n = 1;
-@@ -1593,6 +1630,8 @@ int32_t modAmountStep(void)
+@@ -1595,6 +1632,8 @@ int32_t modAmountStep(void)
  
  void tickItemMenuAmountBox(void)
  {
@@ -1871,7 +1873,7 @@ index 59333a21b..4ea870085 100644
  	RECT origin;
  	uint8_t owner;
  	int32_t unitPrice;
-@@ -1605,19 +1644,40 @@ void tickItemMenuAmountBox(void)
+@@ -1607,19 +1646,40 @@ void tickItemMenuAmountBox(void)
  		return;
  	}
  
@@ -1985,7 +1987,7 @@ index 219514678..e9b875f2c 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 8c34d8016..da1c7a711 100644
+index 8c34d8016..bdd818f99 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -3,6 +3,7 @@
@@ -1996,7 +1998,7 @@ index 8c34d8016..da1c7a711 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -498,7 +499,920 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -498,7 +499,931 @@ void tamerTickOverworld(int16_t instanceId)
  	tickAnimation(&TAMER_ENTITY.entity);
  }
  
@@ -2616,6 +2618,17 @@ index 8c34d8016..da1c7a711 100644
 +	return TAP_BLOCK->magic == TAP_MAGIC;
 +}
 +
++/* the root menu's back button was pressed: the screen goes dark at once, before the menu's exit resets the display to 4:3 (a
++ * squeezed picture showed for a moment); the title picture loads from the disc next */
++int32_t modTapTitleBackGo(void)
++{
++	if (!modTapTitleBackOn()) {
++		return 0;
++	}
++	SetDispMask(0);
++	return 1;
++}
++
 +/* MOD (tap mode): the back button every popup shows, drawn by the game itself and always at the picture's top left corner: a framed
 + * box with a gold arrow. */
 +#define TAP_CLOSE_R 13
@@ -2941,7 +2954,7 @@ index 6f789b137..cde12511d 100644
  	drawLine2P(color1, rect->x + 3, rect->y + 3, rect->x + 3, rect->y + rect->h - 3, 6 - instanceId, 0);
  	drawLine2P(color1, rect->x + rect->w - 4, rect->y + 3, rect->x + rect->w - 4,
 diff --git a/src/main/utils2.c b/src/main/utils2.c
-index 56fb2e71d..c8b2eafbe 100644
+index ef26d8cfc..a32505b59 100644
 --- a/src/main/utils2.c
 +++ b/src/main/utils2.c
 @@ -592,6 +592,9 @@ static void modPauseHintHide(u_long *saved)
@@ -2972,7 +2985,7 @@ index 56fb2e71d..c8b2eafbe 100644
  			PAUSE_INPUT_PREVIOUS = PAUSE_INPUT;
  			modPauseHintHide(hintPixels);
 diff --git a/src/shop/script_menu.c b/src/shop/script_menu.c
-index 4f505a1d7..a8928fd5f 100644
+index 4f505a1d7..64e80b39f 100644
 --- a/src/shop/script_menu.c
 +++ b/src/shop/script_menu.c
 @@ -50,6 +50,7 @@ extern uint8_t MAIN_D_80134F90;
@@ -2992,6 +3005,17 @@ index 4f505a1d7..a8928fd5f 100644
  int32_t isKeyDown(int32_t mask);
  int32_t createItemMenuAmountBox(RECT *origin);
  int32_t createSingleCardShopMenu(RECT *origin);
+@@ -1338,8 +1341,8 @@ int32_t lookPageQuiz(void);
+ #define STARTER_SCREEN_X	(-0x41)	/* where it stands on screen, from the centre */
+ #define STARTER_ARROW_DX	0x3e
+ #define STARTER_ARROW_Y	0x40
+-#define STARTER_NAME_Y	(-0x10)	/* close above the models, clear of the tallest (Kotemon) */
+-#define STARTER_HINT_Y	0x68
++#define STARTER_NAME_Y	(-0x1c)	/* close above the models, clear of the tallest (Kotemon) */
++#define STARTER_HINT_Y	0x58 /* the row sat on the picture's last lines: a phone shows them all, a TV's overscan hid them */
+ #define STARTER_TEXT_V	0x40	/* the name's row of the text area; the hint's is the next */
+ #define STARTER_HINT_V	0x4c
+ #define STARTER_OBJECT	0x19c	/* lookPageQuiz's page uses it the same way; the battle's bars never run here */
 @@ -1376,7 +1379,7 @@ static struct {
  	int32_t type;
  	/* Found on opening: a species' name and where its files lie come from its record in DIGI.DAT, and reading a
@@ -3203,7 +3227,7 @@ index ad2720341..c57b00119 100644
  			COMBAT_DATA_PTR->player.bufferedCommand[0] = 0xb;
  			playSound(0, 3);
 diff --git a/src/std/std_main.c b/src/std/std_main.c
-index ee7213daf..52ecddda7 100644
+index fe61ea3ef..71e98770d 100644
 --- a/src/std/std_main.c
 +++ b/src/std/std_main.c
 @@ -304,6 +304,7 @@ void STD_tickFighterCounter(void);
@@ -3214,7 +3238,7 @@ index ee7213daf..52ecddda7 100644
  void removePauseBox(void);
  int16_t STD_deinitializeCombat(int16_t a, int16_t b);
  int16_t STD_checkEndCondition(void);
-@@ -5490,6 +5491,7 @@ int16_t STD_combatMain(Entity *entity, Entity *other)
+@@ -5519,6 +5520,7 @@ int16_t STD_combatMain(Entity *entity, Entity *other)
  		STD_tickEnemyAI();
  		STD_tickBattle();
  		STD_battleTickFrame();
