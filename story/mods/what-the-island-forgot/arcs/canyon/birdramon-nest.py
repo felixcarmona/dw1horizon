@@ -1,5 +1,5 @@
 # 129, Birdramon's nest at the top of the Great Canyon: with the Motor broken (R1) the rock under it has sunk and the
-# nest has fallen in; Birdramon waits at the bridge until recruited (birdramon.py). The canyon's elevators arrive
+# nest has fallen in; Birdramon waits on the Top Area (37) until recruited (birdramon.py). The canyon's elevators arrive
 # here with section 52 (the elevator's sound): with R1 the tamer goes on at once to the fallen nest, screen 366 (maps/nest-fallen.py: our picture
 # over the player's GCAN10, the same elevator and arrival). The step on the nest, where the game's scene would recruit
 # Birdramon, turns the tamer back on 366 too.

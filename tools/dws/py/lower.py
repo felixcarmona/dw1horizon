@@ -17,7 +17,7 @@ from ..news import progress
 ROOT = BE.ROOT
 # weather.rain ...: the weather of the screen when it was loaded (engine.weather, MOD_WEATHER_* in dw/map.h)
 WEATHER_PSTAT = 127                    # story/core/engine.dws `weather`, PSTAT_WEATHER in dw/pstat.h
-WEATHERS = {'clear': 0, 'rain': 1, 'storm': 2, 'blizzard': 3, 'mist': 4, 'sandstorm': 5}
+WEATHERS = {'clear': 0, 'rain': 1, 'storm': 2, 'blizzard': 3, 'mist': 4, 'sandstorm': 5, 'heat': 6}
 CORE = [os.path.join(ROOT, 'story', 'core', f) for f in ('engine.dws', 'scene.dws', 'recruit.dws')]
 
 

@@ -93,6 +93,12 @@ resident clips, at the smallest tolerance that fits (`fit_storage`, at most
 units of translation per channel). It needs 5 and ends at 99868 bytes. The
 build requires the result to fit, so a model that cannot fit stops it.
 
+WereGarurumon (62) is a record original, not an import: its disc-side model plays the shared punch (slot 51)
+as Buster Dive, 39 units of forward travel in the hit window, so the technique covered no ground and missed at the
+AI launch band. Its species file sets `model.buster_dive`, which makes `species_model` run this same pass after the
+slot aliases (Patamon's native dash, every body sample kept; the model has 26 KB of resident room to spare).
+Other record originals that alias Buster Dive to a shared clip are not changed by this flag.
+
 The table records the base-model audit before field scaling and measures forward travel from animation sample 23 through sample 34;
 runtime effect timing can differ by one tick from the animation counter.
 

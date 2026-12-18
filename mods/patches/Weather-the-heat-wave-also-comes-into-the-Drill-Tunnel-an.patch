@@ -1,0 +1,70 @@
+From c2b266420ddc111bdc4ba3d1f9d360b3815af765 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 17 Dec 2026 14:45:31 +0000
+Subject: [PATCH] Weather: the heat wave also comes into the Drill Tunnel and
+ the Lava Cave
+
+The caves have no day and night, so modWeatherAt answered clear for them. Areas 12-15 (Drill Tunnel, 2nd and 3rd floor, Residential Area) and 17 (Lava Cave) now have the volcanic climate in the area table (Overdell, area 18, and Great Canyon Entrance, area 20, take the wasteland climate of the cemetery), and the indoors test lets exactly those areas (and the cemetery) through; of what the climate draws, an indoor screen keeps only the heat wave (same draw as Overdell and TUNN09: it comes into the caves at the same time as it lies over the open screens, by day and night). Screen 32 (TUNN09, the open Drill Tunnel screen, area 12), which has a day and night cycle, is treated as the caves are: only the heat wave, day and night (before: every weather of the volcanic climate, the heat wave daytime only). The Underground Pond stays without weather. No new table and no new code path: the early return grows by a bit test.
+---
+ src/main/overworld.c | 21 +++++++++++++--------
+ 1 file changed, 13 insertions(+), 8 deletions(-)
+
+diff --git a/src/main/overworld.c b/src/main/overworld.c
+index 9ff02262..e9c28c7b 100644
+--- a/src/main/overworld.c
++++ b/src/main/overworld.c
+@@ -602,9 +602,9 @@ void renderMapOverlays(LocalMapObjectInstance *instances, int16_t screenX,
+ #define SCREEN_FLAG_CLIMATE_SHIFT 4 /* ScreenRecordHead.flags bits 4-7: the climate of a new screen */
+ 
+ /* the climate of each original area, two per byte (low nibble first): 0 none, 1 temperate, 2 jungle, 3 mountain,
+- * 4 desert, 5 savanna, 6 cold, 7 misty woods, 8 wasteland, 9 volcanic (Overdell, the Drill Tunnel) */
++ * 4 desert, 5 savanna, 6 cold, 7 misty woods, 8 wasteland, 9 volcanic (the Drill Tunnel and the Lava Cave), 8 wasteland also covers Overdell and Great Canyon Entrance */
+ static const uint8_t MOD_AREA_CLIMATE[35] = {
+-	0x11, 0x11, 0x21, 0x32, 0x30, 0x33, 0x09, 0x00, 0x00, 0x89, /* 0-19 */
++	0x11, 0x11, 0x21, 0x32, 0x30, 0x33, 0x99, 0x99, 0x90, 0x88, /* 0-19 */
+-	0x44, 0x44, 0x04, 0x00, 0x00, 0x25, 0x31, 0x06, 0x01, 0x47, /* 20-39 */
++	0x48, 0x44, 0x04, 0x00, 0x00, 0x25, 0x31, 0x06, 0x01, 0x47, /* 20-39 */
+ 	0x26, 0x11, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x08, 0x02, /* 40-59 */
+ 	0x00, 0x00, 0x00, 0x00, 0x11,                               /* 60-69 */
+@@ -708,19 +708,23 @@ int32_t modWeatherAt(int32_t screen)
+ 	MapEntry *entry = getScreenEntry(screen);
+ 	uint32_t climate;
+ 	uint32_t draw;
++	uint32_t area;
++	uint32_t indoors;
+ 
+ 	/* switched off in OPTIONS; no day and night: indoors. Overdell Cemetery (area 19, screen 35) is outdoors without
+-	 * day and night: it has its climate all the same */
+-	if (!MOD_OPT_WEATHER || ((entry->flags & 0x40) && (uint8_t)entry->loadingName != 19)) {
++	 * day and night: it has its climate all the same. The Drill Tunnel (areas 12-15) and the Lava Cave (17) are
++	 * indoors with the volcanic climate: only its heat wave comes in (see below) */
++	area = (uint8_t)entry->loadingName;
++	indoors = (entry->flags & 0x40) || screen == 32; /* screen 32 (TUNN09) is outdoors but has the caves' weather, to match its neighbours */
++	if (!MOD_OPT_WEATHER) {
+ 		return 0;
+ 	}
+ 	if (isNewScreen(screen)) {
+ 		climate = (getScreenFlags(screen) >> SCREEN_FLAG_CLIMATE_SHIFT) & 15;
+ 	} else {
+-		climate = (uint8_t)entry->loadingName;
+-		climate = climate < 70 ? (MOD_AREA_CLIMATE[climate >> 1] >> ((climate & 1) * 4)) & 15 : 0;
++		climate = area < 70 ? (MOD_AREA_CLIMATE[area >> 1] >> ((area & 1) * 4)) & 15 : 0;
+ 	}
+-	if (climate == 0 || climate > 9) {
++	if (climate == 0 || climate > 9 || (indoors && climate != 9 && area != 19)) {
+ 		return 0;
+ 	}
+ 	draw = (((YEAR * 30 + DAY) * 6 + HOUR / 4) * 16 + climate) * 0x9E3779B1u;
+@@ -729,7 +733,8 @@ int32_t modWeatherAt(int32_t screen)
+ 		return 0;
+ 	}
+ 	draw = (MOD_CLIMATE_DRAWS[climate - 1] >> (draw * 4)) & 15;
+-	if (draw == MOD_WEATHER_HEAT && modTimeOfDay(HOUR) != 2) { /* the heat wave is a daytime weather: dusk (16 h) ends it, dawn (6 h) lets it come */
++	if (draw == MOD_WEATHER_HEAT ? !indoors && modTimeOfDay(HOUR) != 2 /* a daytime weather outdoors: dusk (16 h) ends it, dawn (6 h) lets it come; the caves have it day and night */
++	    : indoors && climate == 9) { /* the caves have the heat wave and nothing else */
+ 		return 0;
+ 	}
+ 	return draw;
+-- 
+2.55.0
+

@@ -301,8 +301,8 @@ clock: _Clock
 class _Weather:
     """The weather of the screen when it was loaded (docs/mods/weather.md): `when=weather.rain` puts a new NPC there only
     with rain (its presence, as with the clock; `weather.mist or weather.storm`, `weather.rain and clock.hour >= 20`,
-    `not weather.clear`). Indoors, and with WEATHER off in OPTIONS, it is always `weather.clear`."""
-    clear: ClockTest; rain: ClockTest; storm: ClockTest; blizzard: ClockTest; mist: ClockTest; sandstorm: ClockTest
+    `not weather.clear`). Indoors, and with WEATHER off in OPTIONS, it is always `weather.clear`. `weather.heat` (the heat wave) is a daytime weather: never at dusk or night."""
+    clear: ClockTest; rain: ClockTest; storm: ClockTest; blizzard: ClockTest; mist: ClockTest; sandstorm: ClockTest; heat: ClockTest
 weather: _Weather
 class _Random:
     def chance(self, percent: int) -> Test: """True `percent` times in 100 (in an `if`, never in `when=`)."""
