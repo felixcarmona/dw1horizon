@@ -84,7 +84,7 @@ class CupLists(unittest.TestCase):
                                 3: (tag >> 19 & 15) == value, 4: bool(tag >> value & 1),
                             6: bool(value >> (tag >> 15 & 7) & 1),
                             7: (tag >> 19 & 15) == value and (tag >> 15 & 7) >= 5,
-                            8: bool(tag >> value & 1), 9: bool(tag >> value & 1)}[kind]
+                            8: bool(tag >> value & 1), 9: bool(tag >> value & 1), 10: bool(tag >> value & 1)}[kind]
         if t < S.NUM_ORIGINAL and not S.is_record_original(s):
             return t in lst
         level = min(self.level(t), 5)
@@ -132,7 +132,7 @@ class CupLists(unittest.TestCase):
             self.assertEqual(set(self.entrants(cup)), want, cup)
             for view in [SCRIPT] + COPIES:
                 lists = cup_lists(view.with_suffix('.py').read_text(), (2, 3))
-                self.assertEqual(lists[CUPS.index(cup)], ([RULE_MARK, 8, bit], [] if cup != 'Aberration' else []), (view, cup))
+                self.assertEqual(lists[CUPS.index(cup)], ([RULE_MARK, 8, bit], [RULE_MARK, 10, 13] if cup == 'Beetle' else []), (view, cup))
             for t, s in self.species.items():
                 self.assertEqual(S.cup_tag(s) >> bit & 1, int(kind in s['types'] and self.level(t) >= 4), (cup, s['name']))
         # a Rookie never has a type bit; the wiki's lists are the council's (a few names the lists spell differently are checked below)
@@ -143,6 +143,32 @@ class CupLists(unittest.TestCase):
                             ('Suijinmon', ['aberration']), ('Lighdramon', ['animal'])):
             if name in by:
                 self.assertEqual(sorted(by[name]['types']), sorted(kinds), name)
+
+    def test_beetle_cup_rivals_are_every_beetle_rookie_to_ultimate_and_a_final_of_two(self):
+        # 2026-12-18 (Panon): six rivals at random from all Beetle-type species of Rookie, Champion and Ultimate (not Mega, not
+        # Baby), recruited or not, and the final is HerculesKabuterimon or GranKuwagamon (+15 % on every stat); the partner entry
+        # (kind 8, bit 31: Champion and up) does not change. The rival rule is kind 10 (CUP_RULE_TAG_FINAL) on bit 13 in the
+        # rival list; bit 14 marks the two finalists; the pool needs the arena's rival mark (bit 18), a partner species
+        pool = {t for t, s in self.species.items() if 'partner' in s and 'beetle' in s['types'] and 3 <= S.LEVELS.index(s['level']) <= 5}
+        finalists = {t for t, s in self.species.items() if 'partner' in s and s['name'] in ('HerculesKabuterimon', 'GranKuwagamon')}
+        self.assertEqual(len(finalists), 2)
+        self.assertEqual({self.species[t]['level'] for t in finalists}, {'mega'})
+        self.assertEqual(len(pool), 20)
+        self.assertEqual({s['level'] for t, s in self.species.items() if t in pool}, {'rookie', 'champion', 'ultimate'})
+        self.assertTrue(finalists <= {t for t, s in self.species.items() if 'beetle' in s['types']})
+        for t, s in self.species.items():
+            tag = S.cup_tag(s, 'partner' in s)
+            self.assertEqual(tag >> 13 & 1, int('beetle' in s['types'] and s['level'] in ('rookie', 'champion', 'ultimate')), s['name'])
+            self.assertEqual(tag >> 14 & 1, int('beetle' in s['types'] and s['name'] in ('HerculesKabuterimon', 'GranKuwagamon')), s['name'])
+            if tag >> 13 & 3:
+                self.assertEqual(tag >> 18 & 1, int('partner' in s), s['name'])      # the rival mark: a partner species, Rookie or higher
+            self.assertFalse(tag >> 13 & 1 and tag >> 14 & 1)
+        # a rival of the pool may be any recruitment state: none of them is bound to the recruit mark by the rule (the C filter skips it for kind 10)
+        for view in [SCRIPT] + COPIES:
+            lists = cup_lists(view.with_suffix('.py').read_text(), (2, 3))
+            self.assertEqual(lists[CUPS.index('Beetle')], ([RULE_MARK, 8, 31], [RULE_MARK, 10, 13]), view)
+        # the entrants stay the Champion-and-up partner species of the type (the type-cup test above); the rival list never lets one in
+        self.assertEqual(self.holds([RULE_MARK, 8, 31], next(iter(finalists))), True)
 
     def test_version_h_cup_takes_exactly_its_twenty_and_opens_with_the_recruitable_ones(self):
         # 2026-12-17 (Panon): entrants and rivals are the same twenty species (rule kind 9, bit 24); the cup opens once every

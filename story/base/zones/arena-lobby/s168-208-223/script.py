@@ -729,7 +729,7 @@ def talk():    # section 11
         shared L190:
         data(254);
         shared L191:
-        data(254);
+        data(253, 10, 13, 254, 254);
         shared L192:
         data(10, 0, 0);
         shared L193:

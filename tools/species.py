@@ -879,16 +879,26 @@ def cup_type_bits(s):
     return sum(1 << TYPE_BITS[x] for x in s.get('types', []) if x in TYPE_BITS and LEVELS.index(s['level']) >= 4)
 
 
+# the Beetle Cup (22): its six rivals are the Beetle-type species of Rookie, Champion and Ultimate (cup-tag bit 13,
+# CUP_TAG_BEETLE_RIVAL), its final one of these two Megas (bit 14, CUP_TAG_FINALIST); neither follows the recruiting rule
+BEETLE_FINALISTS = ('HerculesKabuterimon', 'GranKuwagamon')
+
+
+def cup_beetle_bits(s):
+    beetle = 'beetle' in s.get('types', [])
+    return ((beetle and 3 <= LEVELS.index(s['level']) <= 5) << 13) | ((beetle and s['name'] in BEETLE_FINALISTS) << 14)
+
+
 def cup_tag(s, listed=False):
     """The cup tag of a species (CUP_TAG_* of include/dw/cup_rules.h): bits 0-9 its Fields, 10-11 the attribute,
     15-17 the level, 18 set for a species of the archive's partner list (`listed`) that is a Rookie or higher: the ones
     the arena draws as rivals without being recruited; 19-22 the first specialty + 1 (0: none); 23 and up the type cups'
-    lists (content/tables/cup-types.json, one bit per cup: 23 the Aberration Cup); 27-31 the Dino, Wing, Animal, Human and Beetle cups, from the species' types; 12 a species obtained by recruiting an NPC."""
+    lists (content/tables/cup-types.json, one bit per cup: 23 the Aberration Cup); 27-31 the Dino, Wing, Animal, Human and Beetle cups, from the species' types; 12 a species obtained by recruiting an NPC; 13 a Beetle-type Rookie, Champion or Ultimate (the Beetle Cup's rivals), 14 HerculesKabuterimon and GranKuwagamon (its final)."""
     first = s['specialties'][0]
     level = LEVELS.index(s['level'])
     return (sum(1 << FIELDS.index(f) for f in s.get('fields', [])) | ATTRIBUTES.index(s['attribute']) << 10
             | level << 15 | (listed and level >= 3) << 18 | (ELEMENTS.index(first) + 1 if first else 0) << 19
-            | cup_type_bit(s['id']) | cup_type_bits(s) | cup_recruit_bit(s['id']))
+            | cup_type_bit(s['id']) | cup_type_bits(s) | cup_beetle_bits(s) | cup_recruit_bit(s['id']))
 
 
 def validate(s):

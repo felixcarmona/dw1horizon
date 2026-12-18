@@ -848,8 +848,7 @@ see [engine-patches.md](engine-patches.md), Tournaments.
 The eight Field cups (30 to 37) never draw a Mega as a rival (Council, 2026-12-17); a Mega may still enter as the partner. The rival rule is kept (the partner's stage and the ones next to it while at least seven such species exist, else any of the Field) but taken after the Megas are left out: a Mega partner (stage 6) has the window Ultimate and Mega, so its rivals are the Ultimates of the Field, or any non-Mega of it (Rookie and up) when fewer than seven. No other cup rule changes: `STD_pickOpponents` skips a Mega only for kind 4.
 
 **Startup** (`startTournament`, `utils2.c:566`; opcode `CALL_ROUTINE 6`):
-rivals = the cup's list 4 filtered by recruited ones (the Beetle Cup, 22, uses
-the whole list; an empty list → all species 0–111 recruited). Exactly 7
+rivals = the cup's list 4 filtered by recruited ones (the Beetle Cup, 22, has its own rule: below; an empty list → all species 0–111 recruited). Exactly 7
 are used as is; fewer, it is filled with random repeats; more, the
 partner's species is removed and 7 distinct ones are drawn. `STD_tournamentMain`
 (`std_setup.c:504`) remaps 64→54, 63→48, 65→42 (Gigadramon→Megadramon,
@@ -929,6 +928,7 @@ the start (`INITIAL_COMBAT_STATS`) and restores it at the end.
   lists too (a Version cup opens only with every recruitable Digimon of its list recruited: 12 for Version 1 to 4, 3 for Version 0, which are Penguinmon, Ninjamon and Myotismon). It draws its rivals from the twelve: the recruited ones, or the whole list when fewer than eight are recruited, as in Version 0 (`STD_pickOpponents`).
 - Winning the Beetle Cup (22) sets trigger 15 + 22 = 37, which is also `TRIGGER_TOURNAMENT_REGISTERED`
   (`utils2.c:653-663` clears it just before).
+- Beetle Cup rivals (Council, Panon, 2026-12-18; rule kind 10, `CUP_RULE_TAG_FINAL`, in the rival list `253, 10, 13`; the partner entry is still kind 8, bit 31, a Champion or higher of the Beetle type): six rivals drawn at random from every Beetle-type partner species of Rookie, Champion and Ultimate (cup-tag bit 13, 20 species: Kunemon, Dokunemon, Tentomon, Wormmon, Kokuwamon; ten Champions; Kimeramon, MegaKabuterimon, Okuwamon, Scorpiomon, Arukenimon), recruited or not (the recruit mark does not apply), and a seventh, the final, HerculesKabuterimon or GranKuwagamon at random (bit 14, never the partner itself). The final fights with +15 % on every stat, the same step the Grade cups give the recruitable originals (`STD_initializeOpponent`, before the caps), is placed in the half of the bracket the player is not in and wins its simulated pairings (`STD_setupParticipants`), so it is the rival of the third match. A recruitable original drawn in the six (Kabuterimon, Kuwagamon, Yanmamon, Kunemon, Dokunemon, Tentomon) keeps the +15 % that every such original has, recruited or not. The prize script cannot see who the final was (the arena returns only the number of matches won), so Giant Meat stands in for both items; when Mega Horn and Gran Jaw exist the arena has to hand the final's species back (a PStat or a trigger) for script 102 section 82 to choose.
 - Only first place of the Beetle Cup pays (8000 Bits and a Giant Meat as placeholder, which also sets `insect_contest_horn_helmet_won`; see the placeholder table below); second place hears the
   "too bad" line and gets nothing; the rest keep the Giant Meat (script 102 section 82; Council, 2026-12-18).
 - The per-cup lists (text, requirements, eligible, overlevel, rivals) live in section 10 of the arena script in
@@ -982,7 +982,7 @@ stand-in rows of `tools/test_cup_prizes.py`.
 | 41 Blade (Weapon specialty) | 8000 Bits | Longsword | Knightmon |
 | 42 Rock (Earth specialty) | 8000 Bits | Ancient Horn | Triceramon |
 | 44 V-H | 5000 Bits | Longsword | Knightmon |
-| 22 Beetle (script 102 section 82, Beetle Land) | 8000 Bits | Mega Horn (if the 11th rival is HerculesKabuterimon) or Gran Jaw (if GranKuwagamon) | HerculesKabuterimon / GranKuwagamon |
+| 22 Beetle (script 102 section 82, Beetle Land) | 8000 Bits | Mega Horn (if the final rival is HerculesKabuterimon) or Gran Jaw (if GranKuwagamon) | HerculesKabuterimon / GranKuwagamon |
 
 Longsword is the prize of two cups (Blade and V-H). Noble Mane (GrapLeomon) already exists and is the Grapple Cup's prize.
 Electro Ring (item 83), the Aberration Cup's prize, has no evolution target yet: the council wants it to evolve
