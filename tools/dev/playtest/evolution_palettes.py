@@ -130,8 +130,9 @@ def main():
     a = p.parse_args(); out = Path(a.out).resolve(); out.mkdir(parents=True, exist_ok=True)
     e = EggEmu(a.disc, a.exe, a.port, str(out / 'emu'))
     os.makedirs(e.work, exist_ok=True)
-    e.ram_mb = 2
-    e.env['EMU_ARGS'] = '-interpreter -debugger'      # breakpoints (the calls)
+    chinese = a.language.startswith('zh')               # Chinese runs only with 8 MB
+    e.ram_mb = 8 if chinese else 2
+    e.env['EMU_ARGS'] = '-interpreter -debugger' + (' -8mb' if chinese else '')  # breakpoints (the calls)
     for name, (address, _, _) in elf_symbols(a.exe + '.elf').items():
         e.table.setdefault(name, address)
     looks = list(LOOKS) if a.looks == 'all' else a.looks.split(',')
