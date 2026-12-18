@@ -118,7 +118,7 @@ heap check knows the two presence tests exclude each other). Thundermon likewise
 on the days the resident challenger Vademon waits there: the screen's heap has no room for Vademon, its two wild
 Digimon and Thundermon together.
 
-On Freezeland 89 the blizzard Sorcermon stands at (850, -2150), a tile centre on the right side of the corridor south of the
+On Freezeland 89 the blizzard Sorcermon stands at (850, -2126), 1001 units from the bottom arrival (324, -2978) as Council asked, on the right side of the corridor south of the
 z = -1400 band, the spot Council marked (it was at (-150, -150)); it is inside the reachable area and leaves the corridor open.
 
 Kyukimon also drifts on Misty Trees (115, MIST01) in the mist (Panon's request; the Misty Forest group rolls it, 4 of 32): the same visitor, stats, fight and Calm Berry, standing
