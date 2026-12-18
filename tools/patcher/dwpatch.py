@@ -1270,16 +1270,34 @@ def local_holes3(m, v, base, rel, work, a):
             store.release()
 
 
+# apply's derive build leaves out the checks that make no byte (tools/derive --release-verified: the storyheap step, the
+# story's resident and page-height checks): every file of the disc is compared with the SHA-1 the release's own run made
+# with those checks on. It is set by _local_holes3 around the player's builds only; make-release, the developer builds
+# and CI never set it, so they run every check. Files that still come out different are rebuilt once more with them on.
+RELEASE_VERIFIED = False
+
+
 def _local_holes3(m, v, base, rel, work, a, store):
+    global RELEASE_VERIFIED
     discs = getattr(a, 'source_disc', None)
     tree = os.path.join(store.tree, 'root') if store else os.path.join(work, 'root')
+    RELEASE_VERIFIED = True
+    try:
+        return _local_holes3_verified(m, v, base, rel, work, discs, store, tree)
+    finally:
+        RELEASE_VERIFIED = False
+
+
+def _local_holes3_verified(m, v, base, rel, work, discs, store, tree):
     try:
         files = derive_holes(rel, m, v, base, work, source_discs=discs, store=store)
         holes, bad = check_holes(v, base, files)
         again = bad and store and store.reused()
+    except Stopped:
+        raise
     except PatchError as e:
         if not (store and store.use and store.had_files) and not has_native(tree):
-            raise
+            return _checked_holes(m, v, base, rel, work, discs, store, [str(e)])
         holes, bad = {}, [str(e)]
         again = bool(store and store.use and store.had_files)   # (derive stopped with the kept steps: once more without them)
     if again:
@@ -1288,9 +1306,11 @@ def _local_holes3(m, v, base, rel, work, a, store):
         try:
             files = derive_holes(rel, m, v, base, work, source_discs=discs, store=store)
             holes, bad = check_holes(v, base, files)
+        except Stopped:
+            raise
         except PatchError as e:
             if not has_native(tree):
-                raise
+                return _checked_holes(m, v, base, rel, work, discs, store, [str(e)])
             holes, bad = {}, [str(e)]
     python = bool(bad) and has_native(tree)
     if python:
@@ -1304,14 +1324,47 @@ def _local_holes3(m, v, base, rel, work, a, store):
         os.environ['DW_NATIVE'] = '0'
         try:
             files = derive_holes(rel, m, v, base, os.path.join(work, 'python'), source_discs=discs)
+            holes, bad = check_holes(v, base, files)
+        except Stopped:
+            raise
+        except PatchError as e:
+            holes, bad = {}, [str(e)]
         finally:
             if saved is None: os.environ.pop('DW_NATIVE', None)
             else: os.environ['DW_NATIVE'] = saved
-        holes, bad = check_holes(v, base, files)
     if bad:
-        raise PatchError('these files came out different from the release: ' + ', '.join(bad) + '. Nothing was written.')
+        return _checked_holes(m, v, base, rel, work, discs, store, bad)
     if store and not python:
         store.tidy()
+    return holes
+
+
+def _checked_holes(m, v, base, rel, work, discs, store, bad):
+    """The last resort: files came out different from the release's although the build left out the checks that make
+    no byte. Build once more in Python with every check on, in a folder of its own: the error then names the check a
+    file broke, or the files are right after all."""
+    global RELEASE_VERIFIED
+    say('   files came out different from the release: building once more in Python with every check on, to find out why.')
+    if store:
+        store.forget()
+    RELEASE_VERIFIED = False
+    saved = os.environ.get('DW_NATIVE')
+    os.environ['DW_NATIVE'] = '0'
+    try:
+        files = derive_holes(rel, m, v, base, os.path.join(work, 'checked'), source_discs=discs)
+    except Stopped:
+        raise
+    except PatchError as e:
+        raise PatchError(f'{e}\n(the build before it, which left out the checks that make no byte, had: {"; ".join(bad)[:600]})')
+    finally:
+        RELEASE_VERIFIED = True
+        if saved is None: os.environ.pop('DW_NATIVE', None)
+        else: os.environ['DW_NATIVE'] = saved
+    holes, bad = check_holes(v, base, files)
+    if bad:
+        raise PatchError('these files came out different from the release: ' + ', '.join(bad) + '. Nothing was written. '
+                         'Every check was on in the last build (tools/derive build without --release-verified); '
+                         'rebuild a copy of the release with it to see the checks\' own diagnosis.')
     return holes
 
 
@@ -2081,7 +2134,8 @@ def derive_holes(rel, m, v, base, work, jobs=None, source_discs=None, cache=None
     else:
         # The shipped reader has no release-only helpers or caches (the player's step store is its own: StepStore).
         man, out = derive_run(root, v['local']['recipe'], os.path.join(root, 'exe-facts.json'),
-                              jobs=jobs, source_discs=source_discs, extra=list(extra) + (store.arguments(work) if store else []))
+                              jobs=jobs, source_discs=source_discs,
+                              extra=list(extra) + (['--release-verified'] if RELEASE_VERIFIED else []) + (store.arguments(work) if store else []))
         if store is not None:
             store.kept = [n for n, st in man['steps'].items() if st.get('kept')]
     return derive_files(man, out)

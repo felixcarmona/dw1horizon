@@ -29,7 +29,7 @@ script_value.c); the reference is docs/mods/dws.md.
 
 Directives: `.section ID LABEL`, `.tail FILE`, `.byte`, `.align`, `.script`.
 """
-import argparse, csv, os, re, struct, sys, tempfile, unicodedata
+import argparse, copy, csv, os, re, struct, sys, tempfile, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 def source_digest():
@@ -1101,9 +1101,52 @@ def parse_script_text(text, fname):
     return secs, items, meta
 
 
+# assemble_script's results, by what they depend on: the text, the file name (its script number, the messages), the
+# options that reach the bytes or the warnings, and the Chinese table in force. compile_base_story assembles every
+# story/base script to measure it, and cmd_asm assembles the same text again for the disc: when the options are the same
+# too (compile_base_story is given cmd_asm's), the second is the first's answer, byte for byte, warnings included
+# (kept with the entry, so a non-quiet caller still prints them). A pass is one process (the runner drops this module's
+# state between passes); the cap keeps a long-lived one (the browser) bounded.
+_ASSEMBLED = {}
+_ASSEMBLED_MAX = 600
+_CHINESE_SIG = [None, None]      # [the CHINESE_CODES dict last summed, its signature]: the table is rebound by every set_font
+
+
+def _chinese_signature():
+    codes = CHINESE_CODES
+    if _CHINESE_SIG[0] is not codes:
+        _CHINESE_SIG[0], _CHINESE_SIG[1] = codes, (CHINESE_LANGUAGE, hash(frozenset(codes.items()))) if codes else None
+    return _CHINESE_SIG[1]
+
+
+def _assembly_key(text, fname, opts):
+    # (quiet, srcmap, grow, compact, with_tail and maphead_max belong to cmd_asm: they never reach assemble_script)
+    return (text, fname, bool(opts.get('strip_accents')), opts.get('font') == 'original', repr(opts.get('font_glyphs')),
+            opts.get('font_name') if opts.get('font_name') in ('a', 'b') else None, bool(opts.get('pack_ascii')),
+            bool(opts.get('wide')), bool(opts.get('empty_ok', True)), _chinese_signature())
+
+
 def assemble_script(text, fname, opts=None, warn=None):
     """Assembles the text of a script. Returns (bytes, meta)."""
     opts = opts or {}
+    if warn is not None or '_ctx' in opts:        # (a caller that handles the warnings itself, or starts from a text context)
+        return _assemble_script(text, fname, opts, warn)
+    key = _assembly_key(text, fname, opts)
+    hit = _ASSEMBLED.get(key)
+    if hit is None:
+        warns = []
+        data, meta = _assemble_script(text, fname, dict(opts, quiet=True), warns.append)
+        if len(_ASSEMBLED) >= _ASSEMBLED_MAX:
+            _ASSEMBLED.clear()
+        hit = _ASSEMBLED[key] = (data, meta, warns)
+    data, meta, warns = hit
+    if not opts.get('quiet'):
+        for w in warns:
+            print('warning:', w, file=sys.stderr)
+    return data, copy.deepcopy(meta)
+
+
+def _assemble_script(text, fname, opts, warn=None):
     warns = []
     warn = warn or warns.append
     secs, items, meta = parse_script_text(text, fname)

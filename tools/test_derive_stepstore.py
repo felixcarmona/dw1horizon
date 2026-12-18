@@ -208,5 +208,23 @@ class Store(unittest.TestCase):
         self.assertLessEqual(readers, set(S.SOURCE_READERS))
 
 
+class ReleaseVerified(unittest.TestCase):
+    """derive build --release-verified (the patcher's apply): the step that only checks is left out, by default nothing is."""
+    def test_storyheap_is_left_out_only_when_verified(self):
+        from tools.derive import __main__ as D
+        for verified in (False, True):
+            a = types.SimpleNamespace(steps=None, only=None, recipe='everything', release_verified=verified)
+            names = [m.NAME for m in D._mods(a, D.Ctx('/nonexistent', None))]
+            self.assertEqual('storyheap' in names, not verified)
+            self.assertIn('story', names)
+            self.assertIn('species', names)
+        self.assertIn('storyheap', [m.NAME for m in D._mods(types.SimpleNamespace(steps=None, only=None, recipe='everything'),
+                                                           D.Ctx('/nonexistent', None))])
+
+    def test_the_flag_is_off_by_default(self):
+        from tools.derive import __main__ as D
+        self.assertFalse(D.Ctx('/nonexistent', None).verified)
+
+
 if __name__ == '__main__':
     unittest.main()

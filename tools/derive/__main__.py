@@ -84,6 +84,7 @@ class Ctx:
         self.record, self.verbose = record, verbose
         self.inputs, self.lines = set(), []
         self.steps = None     # the names of the steps this build makes (build()); None: every owned step
+        self.verified = False  # --release-verified: the checks that make no byte are skipped (VERIFIED_SKIPS)
 
     def path(self, *p):
         return os.path.join(self.out, *p)
@@ -158,6 +159,16 @@ def _facts(a, out, need=True):
     return None
 
 
+# What --release-verified (the patcher's apply) leaves out: work that checks and makes no byte. It is safe there because
+# every disc-bound file is then compared with the SHA-1 the release made, by a run that passed these checks on the same
+# bytes. Every other caller (developer builds, make-release, CI) runs them; the patcher reruns with them on when a file
+# comes out different (dwpatch.py _local_holes3).
+VERIFIED_SKIPS = ('storyheap step (the story passes\' heap check against DIGI.DAT)',
+                  'story finish: city_residents.verify of every pass',
+                  'story passes: check_named_pages (pages taller than their box)')
+VERIFIED_STEPS = ('storyheap',)
+
+
 def _mods(a, ctx):
     mods = S.owned()
     if a.steps:
@@ -170,6 +181,8 @@ def _mods(a, ctx):
         mods = [m for m in mods if not getattr(m, 'MOD_BUILD', False)]   # rule: the story mod's build.sh makes those
     if getattr(a, 'only', None):
         mods = graph.targets(ctx, a.only, mods)
+    if getattr(a, 'release_verified', False):
+        mods = [m for m in mods if m.NAME not in VERIFIED_STEPS]
     return graph.order(mods)
 
 
@@ -181,6 +194,14 @@ def build(a, out=None, quiet=False):
     _recipe_env(a, out)
     ctx = Ctx(out, None, record=a.record, verbose=a.verbose, jobs=1 if a.strict else jobs,
               locks_read_only=bool(a.strict or not getattr(a, 'write_locks', False)))
+    ctx.verified = bool(getattr(a, 'release_verified', False))
+    if ctx.verified:
+        note = 'derive: --release-verified: skipped, as the release\'s SHA-1 table vouches for the files: ' + '; '.join(VERIFIED_SKIPS)
+        os.makedirs(ctx.path('derived', 'logs'), exist_ok=True)
+        with open(ctx.path('derived', 'logs', 'release-verified.log'), 'w') as f:
+            f.write(note + '\n')
+        if not quiet:
+            print(note, flush=True)
     # --reuse (the patcher's, with --keep: stepstore.py): the steps whose files the store has as the release made them
     # are put in place, not made; their steps known first, so the source discs are not read when nothing reads them
     table = kept = None
@@ -303,6 +324,7 @@ def unit(a):
     out = os.path.abspath(a.out)
     _recipe_env(a, out)
     ctx = Ctx(out, None)
+    ctx.verified = bool(getattr(a, 'release_verified', False))
     mod = S.load(a.step)
     ctx.facts = _facts(a, out, need=getattr(mod, 'FACTS', False))
     if a.strict:
@@ -394,6 +416,9 @@ def main():
     b.add_argument('--steps')
     b.add_argument('--only', nargs='+', metavar='DISC_PATH')
     b.add_argument('--checks', action='store_true')
+    b.add_argument('--release-verified', action='store_true',
+                   help='the patcher\'s apply: skip the checks that make no byte (the storyheap step, the story\'s resident '
+                        'and page-height checks): the release\'s SHA-1 of every disc file vouches for them. Default off.')
     b.add_argument('--strict', action='store_true')
     b.add_argument('--record', action='store_true')
     b.add_argument('-v', '--verbose', action='store_true')
@@ -429,6 +454,7 @@ def main():
     g.add_argument('--finish', action='store_true')
     g.add_argument('--build', action='store_true')
     n.add_argument('--strict', action='store_true')
+    n.add_argument('--release-verified', action='store_true', help='as derive build --release-verified')
     n.add_argument('-v', '--verbose', action='store_true')
     r = sub.add_parser('recipe-env')
     r.add_argument('name')

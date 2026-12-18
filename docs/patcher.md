@@ -318,6 +318,14 @@ hotfixed package runs in Python. If a file then comes out different from the rel
 (`DW_NATIVE=0`, which also turns the module off anywhere). The self-test loads it, and with `--expect-native` (CI, a
 tag's own package) asserts that the package's sources take it. PRs that touch those sources run this workflow.
 
+Apply's derive build runs with `--release-verified` (`dwpatch.RELEASE_VERIFIED`, set only around the player's builds):
+it leaves out what checks and makes no byte, namely the `storyheap` step, the story's `city_residents.verify` and
+`check_named_pages` (about 50 CPU-s, the tail of the long chain). Every disc file is compared with the SHA-1 of the
+release's own run, which had those checks on, so the bytes cannot differ unnoticed; the build log says what was skipped
+(`derived/logs/release-verified.log`). Developer builds, make-release and CI never pass it. If files still come out
+different after the fallbacks above, apply builds once more in Python with every check on, so the error is the check's
+own diagnosis.
+
 Package extraction rejects case-colliding file and directory names on every platform.
 The package self-test also loads its real story declarations through several path
 spellings, including drive and directory case changes and 8.3 directory aliases

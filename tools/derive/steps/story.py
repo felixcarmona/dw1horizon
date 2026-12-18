@@ -312,7 +312,7 @@ def prepare(ctx):
     runner.run_units(ctx, view_units(ctx))
 
 
-def run_pass(root, d, argv, lowered, scrn, archive=None, facts=None, later=False, views=None):
+def run_pass(root, d, argv, lowered, scrn, archive=None, facts=None, later=False, views=None, verified=False):
     """One pass (a unit; in this process or a worker): dws.py story-build into folder d, its log in d/dws.log, the music
     set in its MAPHEAD (and the copy the screens step reads). -> its output; StepError if the story did not build.
     later: its heap check left in d/HEAP_LATER (none there: it placed no Digimon) for the storyheap step."""
@@ -325,6 +325,7 @@ def run_pass(root, d, argv, lowered, scrn, archive=None, facts=None, later=False
     env['DW_MODEL_ARCHIVE'] = None if later else archive
     env['DW_HEAP_LATER'] = side if later else None
     env['DWS_BASE_VIEWS'] = views
+    env['DW_RELEASE_VERIFIED'] = '1' if verified else None     # (__main__.py --release-verified: never from the caller's environment)
     r = runner.run_script('tools/dws.py', argv + ['-o', os.path.join(d, 'DG.SCN')], env=env, check=False)
     with open(os.path.join(d, 'dws.log'), 'w') as f:
         f.write(r.out)
@@ -355,7 +356,7 @@ def units(ctx):
         executable_facts.save(ctx.facts, ctx.path('derived/exe-facts.json'))
     s = Settings(ctx)
     from . import OWNED
-    later = 'storyheap' in (getattr(ctx, 'steps', None) or OWNED)     # (derive unit and units: the browser makes them all)
+    later = getattr(ctx, 'verified', False) or 'storyheap' in (getattr(ctx, 'steps', None) or OWNED)     # (derive unit and units: the browser makes them all; a verified build leaves the check out)
     out, first = [], True
     for lang, root, text, story_lang, zones, pack in s.langs(ctx):
         for v in s.variants(text, ctx.facts):
@@ -375,7 +376,7 @@ def units(ctx):
             out.append(runner.Unit(pass_name(lang, v), run_pass, (ctx.root, d, argv, lowered, s.scrn,
                         None if later else ctx.path('DIGI.DAT') if os.path.isfile(ctx.path('DIGI.DAT')) else None,
                         ctx.path('derived/exe-facts.json') if os.path.isfile(ctx.path('derived/exe-facts.json')) else None,
-                        later, ctx.path(VIEWS)),
+                        later, ctx.path(VIEWS), getattr(ctx, 'verified', False)),
                         inputs, outs, order_group='story maps and locks' if ordered else None,
                         record_snapshot=False,
                         # (a pass that only reads the locks starts each new map from its .orig, backend.keep_orig: what
@@ -396,13 +397,14 @@ def finish(ctx):
     """After the passes: their FILE: maps copied by disc path, the Spanish passes' log (build-full.sh's step 4b reads
     it: bash's second run's log)."""
     s = Settings(ctx)
-    from tools.city_residents import verify
-    # Enumerate the build's passes, not one hand-picked mod or language. This
-    # runs after cache restores too, on the actual compiled stories on the disc.
-    for unit in units(ctx):
-        path = os.path.join(ctx.out, unit.outputs[0])
-        original = unit.name.split(' ', 1)[1].startswith('base') or s.mods == 'none'
-        verify([path, os.path.join(os.path.dirname(path), 'MAPHEAD.SCN')], original=original)
+    if not getattr(ctx, 'verified', False):        # (--release-verified: the release's SHA-1 of these very files vouches for the roster)
+        from tools.city_residents import verify
+        # Enumerate the build's passes, not one hand-picked mod or language. This
+        # runs after cache restores too, on the actual compiled stories on the disc.
+        for unit in units(ctx):
+            path = os.path.join(ctx.out, unit.outputs[0])
+            original = unit.name.split(' ', 1)[1].startswith('base') or s.mods == 'none'
+            verify([path, os.path.join(os.path.dirname(path), 'MAPHEAD.SCN')], original=original)
     copy_maps(ctx, s)
     if os.path.isdir(ctx.path(VIEWS)):    # (prepare's, for these passes only: a later pass alone lowers its own)
         shutil.rmtree(ctx.path(VIEWS))

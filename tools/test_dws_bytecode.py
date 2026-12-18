@@ -20,6 +20,23 @@ class Bytecode(unittest.TestCase):
             self.assertTrue(all(target in addresses for target in targets))
         self.assertEqual(B.u16(data, sections[1][1] + 4), 314)
 
+    def test_assembling_the_same_text_again_is_memoised_and_identical(self):
+        source = '.section 17 start\nstart:\n SET_SCRIPT 18, 17\n END_SECTION\n'
+        B._ASSEMBLED.clear()
+        first = B.assemble_script(source, 'script_001.scn.txt', {'quiet': True, 'pack_ascii': False})
+        self.assertEqual(len(B._ASSEMBLED), 1)
+        # (cmd_asm's options carry the defaults and no `quiet`: the same answer)
+        again = B.assemble_script(source, 'script_001.scn.txt', dict(B.ASM_DEFAULTS))
+        self.assertEqual(len(B._ASSEMBLED), 1)
+        self.assertEqual(first[0], again[0])
+        self.assertEqual(first[1], again[1])
+        again[1]['mutated'] = True                      # (a caller's changes to the meta never reach the memo)
+        self.assertNotIn('mutated', B.assemble_script(source, 'script_001.scn.txt', {'quiet': True})[1])
+        # an option that reaches the bytes is another entry, and so is another name or text
+        B.assemble_script(source, 'script_001.scn.txt', {'quiet': True, 'wide': True})
+        B.assemble_script(source, 'script_002.scn.txt', {'quiet': True})
+        self.assertEqual(len(B._ASSEMBLED), 3)
+
     def test_cached_disassembly_rebuilds_when_codec_identity_changes(self):
         import tempfile
         from dws import backend

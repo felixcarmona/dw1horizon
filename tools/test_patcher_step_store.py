@@ -213,9 +213,11 @@ class Fallback(unittest.TestCase):
 
     def run_with(self, results):
         calls = []
+        self.verified = []
 
         def derive_holes(rel, m, v, base, work, source_discs=None, store=None):
             calls.append(list(store.arguments(work)) if store else None)
+            self.verified.append(dw.RELEASE_VERIFIED)
             r = results[len(calls) - 1]
             if isinstance(r, Exception):
                 raise r
@@ -245,13 +247,30 @@ class Fallback(unittest.TestCase):
         self.assertEqual(len(calls), 2)
 
     def test_bad_twice_is_the_error(self):
+        # (then once more with every check on: the last resort, which is the error when it is bad too)
         with self.assertRaises(dw.PatchError):
-            self.run_with(['bad', 'bad'])
+            self.run_with(['bad', 'bad', 'bad'])
+        self.assertEqual(self.verified, [True, True, False])
+        self.assertFalse(dw.RELEASE_VERIFIED)
 
-    def test_no_cache_is_one_plain_run(self):
+    def test_last_resort_builds_with_every_check_on(self):
+        holes, calls = self.run_with(['bad', 'bad', 'good'])
+        self.assertEqual(holes, {0: b'good'})
+        self.assertEqual(self.verified, [True, True, False])
+        self.assertFalse(dw.RELEASE_VERIFIED)
+
+    def test_a_stop_is_not_rebuilt(self):
+        with self.assertRaises(dw.Stopped):
+            self.run_with([dw.Stopped('stopped.')])
+        self.assertEqual(self.verified, [True])
+
+    def test_no_cache_is_one_plain_run_then_the_checked_one(self):
         self.a.no_cache = True
         with self.assertRaises(dw.PatchError):
-            self.run_with(['bad', 'good'])
+            self.run_with(['bad', 'bad'])
+        self.assertEqual(self.verified, [True, False])
+        holes, _ = self.run_with(['bad', 'good'])
+        self.assertEqual(holes, {0: b'good'})
 
 
 class Applies(unittest.TestCase):
