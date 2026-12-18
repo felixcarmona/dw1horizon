@@ -562,7 +562,7 @@
       "parents": ["Leomon", "Grizzlymon", "Lynxmon", "Gururumon", "Dinohyumon"],
       "reason": "Canon main line, then family and shared specialty."
     },
-    "BlackKingNumemon": {
+    "KingNumemon": {
       "parents": ["Garbagemon", "Etemon"],
       "reason": "Canon main line, then family and shared specialty.",
       "chain": true
@@ -756,7 +756,7 @@
     "SlashAngemon",
     "HiAndromon",
     "KingEtemon",
-    "BlackKingNumemon",
+    "KingNumemon",
     "Creepymon",
     "Sakuyamon",
     "Fujinmon",
@@ -827,7 +827,7 @@
     },
     {
       "from": "KingSukamon",
-      "to": "BlackKingNumemon",
+      "to": "KingNumemon",
       "reason": "Family: the Numemon/Sukamon filth line's Mega (KingSukamon comes from Numemon and Sukamon). Shares filth. Wikimon's KingEtemon asks for 10+ care mistakes, which the practical check refuses, and MetalEtemon is an original species the rule would also give with NEW DIGIMON off. Its id has no path row (an original 63..179 without a record), so the route is an evolutionUltimate pair; an imported Mega waits the Mega hours."
     },
     {

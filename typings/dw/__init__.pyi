@@ -720,7 +720,7 @@ class Species(IntEnum):
     """Formerly Hangyomon (renamed; content/species)."""
     Ebidramon = 305
     GrapLeomon = 306
-    BlackKingNumemon = 307
+    KingNumemon = 307
     """Formerly BKKingNumemon (renamed; content/species)."""
     Dinohyumon = 308
     """Formerly Dinohumon (renamed; content/species)."""
