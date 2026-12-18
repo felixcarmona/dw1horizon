@@ -376,6 +376,20 @@ class CupLists(unittest.TestCase):
             if cup in CUPS:
                 self.assertGreaterEqual(len(set(self.entrants(cup)) - residents), 7, cup)
 
+    def test_every_recruit_fights_with_15_percent_by_the_same_tag_bit_that_keeps_it_out_until_recruited(self):
+        # 2026-12-18 (council): the +15 % of STD_initializeOpponent used to be for ids below NUM_RECRUITABLE_DIGIMON (112) only, so
+        # Horizon's 19 recruits fought without it. It is now also given by cup-tag bit 12 (the bit of the recruit-only rule): the
+        # two rules cannot disagree
+        horizon = [184, 185, 193, 219, 229, 235, 241, 243, 257, 263, 273, 280, 282, 287, 290, 294, 321, 351, 353]
+        residents = {r['id'] for r in json.load(open(ROOT / 'content/tables/city-residents.json'))}
+        self.assertEqual(sorted(t for t in residents if t >= 112), horizon)
+        for t in horizon:
+            self.assertEqual(S.cup_tag(self.species[t]) >> 12 & 1, 1, t)
+        patch = (ROOT / 'mods/patches/Beetle-Cup-six-rivals-from-every-Beetle-type-Rookie-.patch').read_text()
+        self.assertIn('STD_isRecruitSpecies(type)', patch)
+        self.assertIn('return (tag & CUP_TAG_RECRUIT) != 0;', patch)
+        self.assertIn('type < NUM_RECRUITABLE_DIGIMON || (STD_CUP_FINALIST != 0 && type == STD_CUP_FINALIST) || STD_isRecruitSpecies(type)', patch)
+
     def pool(self, element):
         """2026-12-17 (Panon): every partner species, the disc's and Horizon's, that is an Ultimate or a Mega with that first specialty."""
         return {t for t, s in self.species.items() if 'partner' in s and s['specialties'][0] == element and self.level(t) >= 5}
