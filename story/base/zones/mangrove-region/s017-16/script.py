@@ -8,9 +8,9 @@ region = screen(Screen.mangrove_region_16)
 yanmamon0 = region.npc(Species.Yanmamon, slot=0)
 yanmamon1 = region.npc(Species.Yanmamon, slot=1)
 muchomon = region.npc(Species.Muchomon, slot=2)
-j_mojyamon3 = region.npc(Species.JMojyamon, slot=3)
-j_mojyamon4 = region.npc(Species.JMojyamon, slot=4)
-j_mojyamon5 = region.npc(Species.JMojyamon, slot=5)
+j_mojyamon3 = region.npc(Species.JungleMojyamon, slot=3)
+j_mojyamon4 = region.npc(Species.JungleMojyamon, slot=4)
+j_mojyamon5 = region.npc(Species.JungleMojyamon, slot=5)
 t10 = text.s017.sec10
 t5 = text.s017.sec5
 t6 = text.s017.sec6

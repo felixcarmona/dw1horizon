@@ -5,5 +5,5 @@ from dw import ScreenRef, NPC
 region: ScreenRef    # screen 15, Mangrove Region
 betamon: NPC    # slot 0, Betamon128
 modokibetamon: NPC    # slot 1, ModokiBetamon
-j_mojyamon: NPC    # slot 2, JMojyamon
+j_mojyamon: NPC    # slot 2, JungleMojyamon
 slot3: NPC    # slot 3 (the .MAP has Tsukaimon here; the script spawns what stands here)

@@ -420,7 +420,8 @@ class Species(IntEnum):
     ShimaUnimon = 75
     Tankmon = 76
     RedVegiemon = 77
-    JMojyamon = 78
+    JungleMojyamon = 78
+    """Formerly J-Mojyamon (renamed; content/species)."""
     NiseDrimogemon = 79
     Goblimon = 80
     """Formerly Goburimon (renamed; content/species)."""

@@ -6,6 +6,6 @@ region: ScreenRef    # screen 16, Mangrove Region
 yanmamon0: NPC    # slot 0, Yanmamon
 yanmamon1: NPC    # slot 1, Yanmamon
 muchomon: NPC    # slot 2, Muchomon
-j_mojyamon3: NPC    # slot 3, JMojyamon
-j_mojyamon4: NPC    # slot 4, JMojyamon
-j_mojyamon5: NPC    # slot 5, JMojyamon
+j_mojyamon3: NPC    # slot 3, JungleMojyamon
+j_mojyamon4: NPC    # slot 4, JungleMojyamon
+j_mojyamon5: NPC    # slot 5, JungleMojyamon

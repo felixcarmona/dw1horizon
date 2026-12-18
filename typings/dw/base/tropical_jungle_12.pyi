@@ -6,5 +6,5 @@ jungle: ScreenRef    # screen 12, Tropical Jungle
 piximon: NPC    # slot 0, Piximon173
 muchomon1: NPC    # slot 1, Muchomon
 muchomon2: NPC    # slot 2, Muchomon
-j_mojyamon3: NPC    # slot 3, JMojyamon
-j_mojyamon4: NPC    # slot 4, JMojyamon
+j_mojyamon3: NPC    # slot 3, JungleMojyamon
+j_mojyamon4: NPC    # slot 4, JungleMojyamon

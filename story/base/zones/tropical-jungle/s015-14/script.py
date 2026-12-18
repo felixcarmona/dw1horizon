@@ -10,7 +10,7 @@ redvegiemon0 = jungle.npc(Species.RedVegiemon, slot=0)
 slot1 = jungle.npc(None, slot=1)    # the .MAP has Vegiemon147 here; the script spawns what stands here
 redvegiemon2 = jungle.npc(Species.RedVegiemon, slot=2)
 tsukaimon = jungle.npc(Species.Tsukaimon, slot=3)
-j_mojyamon = jungle.npc(Species.JMojyamon, slot=4)
+j_mojyamon = jungle.npc(Species.JungleMojyamon, slot=4)
 t5 = text.s015.sec5
 t51 = text.s015.sec51
 t7 = text.s015.sec7
