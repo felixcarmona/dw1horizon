@@ -793,8 +793,10 @@ class Species(IntEnum):
     Chicomon = 481
     BlackAgumon = 482
     FeralGreymon = 483
-    WereGurumon = 484
-    MetalGurumon = 485
+    WereGururumon = 484
+    """Formerly WereGurumon (renamed; content/species)."""
+    MetalGururumon = 485
+    """Formerly MetalGurumon (renamed; content/species)."""
     ZwartOmnimon = 486
     Citramon = 487
     Magemon = 488
