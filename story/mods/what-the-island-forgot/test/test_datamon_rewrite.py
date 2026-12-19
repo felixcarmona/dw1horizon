@@ -6,7 +6,7 @@ from types import SimpleNamespace as NS
 import unittest
 
 ROOT = Path(__file__).resolve().parents[4]
-MOD = ROOT / 'story/mods/what-the-island-forgot/city/datamon-rewrite.py'
+MOD = ROOT / 'story/mods/what-the-island-forgot/district/power-station.py'
 SPECIES = {int(p.name.split('-')[0]): json.loads(p.read_text()) for p in (ROOT / 'content/species').glob('*.json')}
 ROWS = {  # partner: the versions, in the order of the choice
     3: (71, 482), 17: (82,), 31: (96,), 32: (74,), 57: (93,), 122: (251,), 18: (256,), 109: (233,), 5: (483,), 6: (100,),
@@ -28,7 +28,7 @@ class NamedSpecies:     # Species.X in the source -> the id of the partner speci
 def run(species, pick=0, bits=5000, answer=True, spent=False, refused=()):
     """the conversation with the engine's routine played: -> what was said, charged and started"""
     tree = ast.parse(MOD.read_text())
-    funcs = [n for n in tree.body if isinstance(n, ast.FunctionDef)]
+    funcs = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ('version', 'rewrite_partner')]
     for func in funcs:
         func.decorator_list = []
     spoken, charges, started, target = [], [], [], [None]
