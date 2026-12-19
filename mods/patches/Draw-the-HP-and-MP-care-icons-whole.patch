@@ -1,0 +1,30 @@
+From 53e28a6ed2c5e65429e287cb5941a970bcb127f8 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 19 Dec 2026 12:46:38 +0000
+Subject: [PATCH] Draw the HP and MP care icons whole
+
+The scaled sprite dropped the right outline and the tip of the 11x11 art.
+---
+ src/main/bubble.c | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/src/main/bubble.c b/src/main/bubble.c
+index 5ee3911..2a48553 100644
+--- a/src/main/bubble.c
++++ b/src/main/bubble.c
+@@ -498,8 +498,10 @@ static void drawConditionIcon(int32_t icon, int32_t fc, int32_t x, int32_t y,
+ 		GsSPRITE gauge = CONDITION_SPRITES[0];
+ 		gauge.u = 224;
+ 		gauge.v = 192 + (icon - 13) * 16;
+-		gauge.w = 11;
+-		gauge.h = 11;
++		/* The art is 11x11; a scaled sprite never samples its last texels, so
++		 * take two of the cell's transparent ones with it. */
++		gauge.w = 13;
++		gauge.h = 13;
+ 		gauge.mx = 5;
+ 		gauge.my = 16;
+ 		gauge.tpage = 0x1f;
+-- 
+2.55.0
+
