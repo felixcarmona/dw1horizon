@@ -1,4 +1,4 @@
-From 50b480bcfa7468cff9102100271ab798c4c157af Mon Sep 17 00:00:00 2001
+From 9ab7b510a995f9a5807305d09192de929abc9487 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -25,13 +25,13 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/mod_feed.c             |   24 +-
  src/main/mod_lab_menu.inc       |   40 +-
  src/main/mod_tapexits.inc       |  329 +++++++++
- src/main/mod_tapmod.c           |  677 ++++++++++++++++++
- src/main/mod_tapnav.inc         |  632 +++++++++++++++++
+ src/main/mod_tapmod.c           |  677 +++++++++++++++++
+ src/main/mod_tapnav.inc         |  632 ++++++++++++++++
  src/main/model.c                |    2 +
  src/main/new_game.c             |    5 +-
  src/main/script_common.c        |   72 +-
  src/main/script_textbox.c       |   41 +-
- src/main/tamer.c                | 1158 ++++++++++++++++++++++++++++++-
+ src/main/tamer.c                | 1229 ++++++++++++++++++++++++++++++-
  src/main/ui.c                   |    5 +
  src/main/utils2.c               |   13 +
  src/main/world_object.c         |    3 +
@@ -39,7 +39,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/std/std_hud.c               |   44 +-
  src/std/std_main.c              |    2 +
  src/vs/vs_combat.c              |    2 +
- 34 files changed, 4065 insertions(+), 84 deletions(-)
+ 34 files changed, 4136 insertions(+), 84 deletions(-)
  create mode 100644 src/main/mod_tapexits.inc
  create mode 100644 src/main/mod_tapmod.c
  create mode 100644 src/main/mod_tapnav.inc
@@ -3989,7 +3989,7 @@ index 21951467..15716e6d 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 8c34d801..00b5a4b7 100644
+index 8c34d801..fbf2238b 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -1,8 +1,10 @@
@@ -4003,7 +4003,7 @@ index 8c34d801..00b5a4b7 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -498,7 +500,1149 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -498,7 +500,1220 @@ void tamerTickOverworld(int16_t instanceId)
  	tickAnimation(&TAMER_ENTITY.entity);
  }
  
@@ -4041,6 +4041,7 @@ index 8c34d801..00b5a4b7 100644
 +static int8_t tapActive;
 +static int16_t tapX, tapY, tapLastX, tapLastY; /* the point in picture pixels; tapWX/tapWZ: the same ground point in the world */
 +static int16_t tapWX, tapWZ;
++static int16_t tapPX, tapPY; /* the tapped picture point, moved to its feet for one behind a counter */
 +static uint8_t tapStuck;
 +static int16_t tapDir = -1; /* the exact heading of this tick's walk step, -1 none: while it holds, nothing blocks him */
 +
@@ -4278,9 +4279,51 @@ index 8c34d801..00b5a4b7 100644
 +	tapSolve(sx, sy);
 +}
 +
-+/* a tap on a Digimon (an NPC) walks to it and talks: the NPC whose body the point lands on, or -1 */
-+static int32_t tapPickNpc(int16_t sx, int16_t sy)
++/* the walk goes straight at a Digimon it is close to, and no wall stops a tap walk: only when nothing lies between */
++static __attribute__((noinline)) int32_t tapPickNpcLine(int32_t x, int32_t z, int32_t ex, int32_t ez)
 +{
++	int32_t i;
++
++	for (i = 1; i <= 8; i++) {
++		if (navWallAt(x + ex * i / 8, z + ez * i / 8)) {
++			return 0;
++		}
++	}
++	return 1;
++}
++
++/* a Tamer standing inside a wall (a tap walk took him through a counter before; a state kept then) has no way out by the
++ * game's own test or by the planner's: the nearest open ground, 1 when there is one */
++static __attribute__((noinline)) int32_t tapPickNpcOut(int32_t x, int32_t z, int32_t *ox, int32_t *oz)
++{
++	int32_t i, t = tapTileOf(x, z), best = -1, bestd = 0x7fffffff, dx, dz, idx, col;
++
++	for (i = 0; i < 17 * 17; i++) {
++		col = t % 100 + i % 17 - 8;
++		idx = t + (i / 17 - 8) * 100 + i % 17 - 8;
++		if (col < 0 || col > 99 || idx < 0 || idx >= 10000 || tapKind(idx) != 0) {
++			continue;
++		}
++		dx = tapCenterX(idx) - x;
++		dz = tapCenterZ(idx) - z;
++		if (dx * dx + dz * dz < bestd) {
++			bestd = dx * dx + dz * dz;
++			best = idx;
++		}
++	}
++	if (best < 0) {
++		return 0;
++	}
++	*ox = tapCenterX(best);
++	*oz = tapCenterZ(best);
++	return 1;
++}
++
++/* a tap on a Digimon (an NPC) walks to it and talks: the NPC whose body the point lands on, or -1 */
++static int32_t tapPickNpc(int16_t *px, int16_t *py)
++{
++	int16_t sx = *px, sy = *py, fx = 0, fy = 0;
++	int32_t behind = 0;
 +	int32_t i, best = -1, bestd = 0x7fffffff, dx, dy, dd;
 +	int16_t x, y, z;
 +
@@ -4291,6 +4334,7 @@ index 8c34d801..00b5a4b7 100644
 +		x = (int16_t)ENTITY_TABLE[i + 2]->posData->location.vx;
 +		y = (int16_t)ENTITY_TABLE[i + 2]->posData->location.vy;
 +		z = (int16_t)ENTITY_TABLE[i + 2]->posData->location.vz;
++		behind = navWallAt(x, z) ? behind | (1 << i) : behind;
 +		worldPosToScreenPos2(&x, &y, &z);
 +		dx = sx - x;
 +		dy = sy - y;
@@ -4301,7 +4345,14 @@ index 8c34d801..00b5a4b7 100644
 +		if (dd < bestd) {
 +			bestd = dd;
 +			best = i;
++			fx = x;
++			fy = y;
 +		}
++	}
++	if (best >= 0 && (behind & (1 << best))) { /* behind a counter: the tap means the ground before it, where Confirm */
++		*px = fx; /* speaks to it (tapAim looks round its feet) */
++		*py = fy;
++		return -1;
 +	}
 +	return best;
 +}
@@ -4496,14 +4547,20 @@ index 8c34d801..00b5a4b7 100644
 +			tapActive = 0;
 +			return 0;
 +		}
-+		tapNpc = tapPickNpc(b->x, b->y);
++		{
++			int16_t px = b->x, py = b->y;
++
++			tapNpc = tapPickNpc(&px, &py);
++			tapPX = px;
++			tapPY = py;
++		}
 +		if (tapNpc >= 0) {
 +			tapWX = (int16_t)ENTITY_TABLE[tapNpc + 2]->posData->location.vx;
 +			tapWZ = (int16_t)ENTITY_TABLE[tapNpc + 2]->posData->location.vz;
 +		} else {
-+			tapAim(b->x, b->y);
++			tapAim(tapPX, tapPY);
 +			if (tapModule > 0) {
-+				modPortalAim(b->x, b->y, &tapWX, &tapWZ);
++				modPortalAim(tapPX, tapPY, &tapWX, &tapWZ);
 +			}
 +		}
 +		tapPlan();
@@ -4550,6 +4607,20 @@ index 8c34d801..00b5a4b7 100644
 +	x = (int16_t)TAMER_ENTITY.entity.posData->location.vx;
 +	z = (int16_t)TAMER_ENTITY.entity.posData->location.vz;
 +	cur = tapTileOf(x, z);
++	if (MAP_COLLISION_DATA[cur] < 0 && tapPickNpcOut(x, z, &aimX, &aimZ)) { /* inside a wall: out first, then the way */
++		navPathN = 0;
++		navBusy = 0;
++		tapGoalTile = -1;
++		tapDir = _atan(aimZ - z, aimX - x) & 0xfff;
++		bits = tapPad(tapToward(aimX - x, aimZ - z)) | 8;
++		MOD_TAP_STEER = bits & 0xf000;
++		return bits;
++	}
++	if (tapGoalTile == -1) { /* out: the way to the tapped point from here */
++		tapPlan();
++		MOD_TAP_STEER = 0;
++		return 0;
++	}
 +	if (tapLastX != 0x7fff) { /* the step the run takes a tick (it changes with the animation): the longer of the last two */
 +		int32_t ax = abs(x - tapLastX), az = abs(z - tapLastY);
 +
@@ -4600,7 +4671,7 @@ index 8c34d801..00b5a4b7 100644
 +		if (ex * ex + ez * ez < 220 * 220) {
 +			tapWantConfirm = 1;
 +		}
-+		if (abs(ex) <= reach && abs(ez) <= reach) { /* a step from its square: the way is done */
++		if (abs(ex) <= reach && abs(ez) <= reach && tapPickNpcLine(x, z, ex, ez)) { /* a step from its square: the way is done */
 +			tapWantConfirm = 1;
 +			{ /* turned to it and stepped at it: the step into it with Confirm is the game's own talk test */
 +				if (++tapStuck >= 12) {
@@ -5153,7 +5224,7 @@ index 8c34d801..00b5a4b7 100644
  {
  	int16_t rotation;
  	int16_t quadrant;
-@@ -575,6 +1719,10 @@ void tamerTickWalkingState(void)
+@@ -575,6 +1790,10 @@ void tamerTickWalkingState(void)
  		setTamerDirection((int16_t)(rotation + 0xc00));
  	}
  
@@ -5164,7 +5235,7 @@ index 8c34d801..00b5a4b7 100644
  	checkItemPickup();
  	checkMapInteraction();
  	if (modFeedTick()) { /* Square care is available only while ordinary field control remains. */
-@@ -651,6 +1799,8 @@ next:
+@@ -651,6 +1870,8 @@ next:
  	}
  }
  
@@ -5173,7 +5244,7 @@ index 8c34d801..00b5a4b7 100644
  void checkMapInteraction(void)
  {
  	int16_t collision;
-@@ -658,6 +1808,12 @@ void checkMapInteraction(void)
+@@ -658,6 +1879,12 @@ void checkMapInteraction(void)
  
  	collision = entityCheckCollision(&PARTNER_ENTITY.digimonEntity.entity,
  	                                 &TAMER_ENTITY.entity, 0, 0);
@@ -5186,7 +5257,7 @@ index 8c34d801..00b5a4b7 100644
  	if ((collision >= 2) && (collision < 10)) {
  		TAMER_ENTITY.entity.anim.animFlag |= 2;
  		/* MOD: autotalk 2 (touch talk, runs from other fights, btl.c) talks on touch like 1 */
-@@ -679,7 +1835,7 @@ void checkMapInteraction(void)
+@@ -679,7 +1906,7 @@ void checkMapInteraction(void)
  		return;
  	}
  
