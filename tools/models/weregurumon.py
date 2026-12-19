@@ -137,14 +137,15 @@ def camouflage(model, tim):
 # that reach behind the bone's origin (mane, ears, crest) fade: the stripes of the muzzle and forehead stay sharp.
 HEAD_OBJECT = 1
 FUR_ROW = 1
-TIP = {1: 216, 4: 176}                   # palette entry -> grey level of the tip
+TIP = {1: 240, 4: 208}                   # palette entry -> silver level of the tip
 FUR = (7, 8, 10, 12, 13, 14, 15)         # the entries of the fur beside it
-FADE = ((3, 136), (9, 104), (11, 72))    # (entry, grey), one pixel of fade each
+FADE = ((3, 168), (9, 128), (11, 80))    # (entry, level), one pixel of fade each
 SAME = {3: 7, 9: 7, 11: 10}              # what their pixels use instead
 
 
-def _grey(level):
-    return pack(0, level / 255, level / 255, level / 255)
+def _silver(level):
+    """A bright grey with a faint cool cast, which reads as metal rather than as white fur or blue."""
+    return pack(0, (level - 8) / 255, level / 255, min(248, level + 8) / 255)
 
 
 def _pixels(uv):
@@ -189,9 +190,9 @@ def fade_tips(model, tim):
             tim.idx[i] = entry
         free -= near
         edge = near
-        tim.pal[FUR_ROW][entry] = tim.pal[FUR_ROW][entry] & 0x8000 | _grey(level)
+        tim.pal[FUR_ROW][entry] = tim.pal[FUR_ROW][entry] & 0x8000 | _silver(level)
     for entry, level in TIP.items():
-        tim.pal[FUR_ROW][entry] = tim.pal[FUR_ROW][entry] & 0x8000 | _grey(level)
+        tim.pal[FUR_ROW][entry] = tim.pal[FUR_ROW][entry] & 0x8000 | _silver(level)
 
 
 # The fur tufts of the shoulders and lower back: double-sided sheets on the torso's object (bone 21), laid over its
