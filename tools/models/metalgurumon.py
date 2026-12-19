@@ -3,7 +3,8 @@
 The model is MetalGarurumon's imported base (content/models/imports/models.json, entry "twin"), its two wings folded
 to nothing by `make`. The texture: `finish` rewrites palette entries of MetalGarurumon's sized texture, so nothing of the game is stored here.
 The blue turns black, the metal grey (rows 11 to 15) turns dark steel, the orange turns tan, the red of palette
-row 6 turns yellow, and a hand-made 22x31 emblem (the drawing below, 15 colours) is painted on the belly.
+row 6 turns yellow, the wing
+sockets on the back are painted over, and a hand-made 22x31 emblem (the drawing below, 15 colours) is painted on the belly.
 The number of polygons and the clip programs are untouched.
 """
 import colorsys
@@ -82,6 +83,12 @@ WING_OBJECTS = (12, 13)                 # the objects of bones 13 and 14, one wi
 WING_VERTICES = 21
 
 
+# the two wing sockets painted on the torso's back plate (grey slots): each band of texture rows takes the plain plate
+# of the row beside it. (first row, past the last row, row copied), over SOCKET_COLUMNS
+SOCKETS = ((21, 26, 20), (38, 43, 43))
+SOCKET_COLUMNS = (32, 56)
+
+
 def clip_wings(model):
     """`model` (MMD bytes) with every vertex of the wings on its bone's origin: faces with no area are not drawn, and
     the rig, the clips and the file's layout stay as they are."""
@@ -115,6 +122,10 @@ def finish(texture):
             if colour:
                 row[i] = _entry(r, colour)
     tim.pal[EMBLEM_ROW] = list(EMBLEM_PAL)
+    u0, u1 = SOCKET_COLUMNS
+    for first, past, plain in SOCKETS:
+        for v in range(first, past):
+            tim.idx[v * 256 + u0:v * 256 + u1] = tim.idx[plain * 256 + u0:plain * 256 + u1]
     x0, y0 = EMBLEM_AT
     for dy, line in enumerate(EMBLEM):
         for dx, c in enumerate(line):
