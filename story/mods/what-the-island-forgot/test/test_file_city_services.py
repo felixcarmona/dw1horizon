@@ -1,5 +1,5 @@
-"""Andromon's service must finish ordinary conversations and remodel the partner as the Guardromon did (the remodel itself in the
-dispenser's library, script 219 section 54: script 162 has no room for it)."""
+"""Andromon's service, in the Power Station at night, must finish ordinary conversations and remodel the partner as the
+Guardromon did (the remodel itself in the dispenser's library, script 219 section 54)."""
 import ast
 from pathlib import Path
 from types import SimpleNamespace as NS
@@ -8,9 +8,9 @@ import unittest
 from test_guardromon_remodel import SP, Bit
 
 ROOT = Path(__file__).resolve().parents[4]
-MOD = ROOT / 'story/mods/what-the-island-forgot/city/file-city-services.py'
+MOD = ROOT / 'story/mods/what-the-island-forgot/district/power-station.py'
+AWAY = ROOT / 'story/mods/what-the-island-forgot/arcs/factory/andromon-power.py'
 LIB = ROOT / 'story/mods/what-the-island-forgot/city/andromon-remodel.py'
-BASE = ROOT / 'story/base/zones/file-city/s162-168-169-170/script.py'
 
 
 def function(path, name, decorator=None):
@@ -24,13 +24,12 @@ class Andromon(unittest.TestCase):
         if beaten:
             bitset.add(0x9006)
         service = function(MOD, 'remodel')
-        guard = next(k.value for k in service.decorator_list[0].keywords if k.arg == 'when')
+        self.assertEqual(ast.unparse(service.decorator_list[0]), 'andromon.on_talk')
         library = function(LIB, 'remodel_partner')
         helpers = [function(LIB, n) for n in ('usual_form', 'special_form', 'change_form')]
         lib_guard = next(k.value for k in library.decorator_list[0].keywords if k.arg == 'when')
         self.assertEqual(ast.unparse(library.decorator_list[0].func), 'lib.section')
         self.assertEqual(library.decorator_list[0].args[0].value, 54)
-        original = function(BASE, 'talk', 'andromon.on_talk')
         spoken, charges, evolutions = [], [], []
         target = []
 
@@ -76,25 +75,14 @@ class Andromon(unittest.TestCase):
                 return
             (jumps if jumps is not None else []).append((script, section, pstats.get(138)))
         env['jump_to_script'] = jump
-        service.decorator_list = original.decorator_list = library.decorator_list = []
-        exec(compile(ast.Module(body=[service, original], type_ignores=[]), str(MOD), 'exec'), env)
+        service.decorator_list = library.decorator_list = []
+        exec(compile(ast.Module(body=[service], type_ignores=[]), str(MOD), 'exec'), env)
         lib_env = dict(env, andromon=env['andromon_lib'])
         for helper in helpers:
             helper.decorator_list = []
         exec(compile(ast.Module(body=helpers + [library], type_ignores=[]), str(LIB), 'exec'), lib_env)
         env['remodel_partner'] = lib_env['remodel_partner']
-        calls = 0
-
-        def dispatch():
-            nonlocal calls
-            calls += 1
-            if calls > 3:
-                self.fail('talk re-entered its own service hook without yielding')
-            selected = eval(compile(ast.Expression(guard), str(MOD), 'eval'), env)
-            return env['remodel' if selected else 'talk']()
-
-        env['andromon'] = NS(talk=dispatch)
-        dispatch()
+        env['remodel']()
         return spoken, charges, evolutions
 
     def test_other_partners_hear_the_greeting_once_then_no_remodel(self):
@@ -156,8 +144,36 @@ class Andromon(unittest.TestCase):
         self.assertEqual(self.conversation(13, answer='a', roll=0, spent=True), (['remodel.once'], [], []))
 
 
-class VisitSchedule(unittest.TestCase):
-    def test_daylight_visit_roll_and_resident_capacity(self):
+class Whereabouts(unittest.TestCase):
+    """Recruited: Factorial Town 157 by day, the Power Station at night, neither on his challenge day, never the top map."""
+    def test_day_and_night(self):
+        station = next(n for n in ast.parse(MOD.read_text()).body if isinstance(n, ast.Assign) and n.targets[0].id == 'andromon')
+        kw = {k.arg: k.value for k in station.value.keywords}
+        self.assertEqual(ast.literal_eval(kw['section']), 7)        # the entity the remodel library speaks as
+        away = function(AWAY, 'andromon_away')
+        self.assertEqual(ast.unparse(away.decorator_list[0]), 'town.on_enter(when=recruited(Species.Andromon))')
+        away.decorator_list = []
+        for recruited in (False, True):
+            for hour in range(24):
+                for challenger in (0, 39):
+                    left = []
+                    env = dict(clock=NS(hour=hour), challenger=challenger, CH_ANDROMON=39, Species=NS(Andromon=40),
+                               recruited=lambda _: recruited, andromon=NS(leave=lambda: left.append(1)))
+                    exec(compile(ast.Module(body=[away], type_ignores=[]), str(AWAY), 'exec'), env)
+                    if recruited:        # the decorator's `when=`
+                        env['andromon_away']()
+                    at_157 = not left
+                    at_360 = eval(compile(ast.Expression(kw['when']), str(MOD), 'eval'), env)
+                    with self.subTest(recruited=recruited, hour=hour, challenger=challenger):
+                        if not recruited:
+                            self.assertEqual((at_157, at_360), (True, False))
+                        elif challenger:
+                            self.assertEqual((at_157, at_360), (False, False))
+                        else:
+                            day = 7 <= hour < 19
+                            self.assertEqual((at_157, at_360), (day, not day))
+
+    def test_the_top_map_never_places_him(self):
         from test_story import Counter
 
         class Residents(Counter):
@@ -166,23 +182,22 @@ class VisitSchedule(unittest.TestCase):
         visit = function(ROOT / 'story/base/maphead/hooks.py', 'L231')
         visit.decorator_list = []
         code = compile(ast.Module(body=[visit], type_ignores=[]), 'city visits', 'exec')
-        ids = NS(Whamon=24, Whamon146=146, Greymon=5, Kokatorimon=50,
-                 Kokatorimon168=168, Andromon=40, Andromon160=160,
-                 Yuramon=43, Sukamon=39, Sukamon159=159)
-        for recruited in (False, True):
-            for hour in range(24):
-                for roll in range(4):
-                    for residents in (1, 2, 3):
-                        spawned = []
-                        env = dict(Species=ids, clock=NS(hour=hour), date_hour=hour,
-                                   recruited=lambda species: recruited and species == ids.Andromon,
-                                   greymon_challenge_ready=False, mt_infinity_entrance_found=False,
-                                   city_resident_met=NS(kokatorimon=True),
-                                   top_map_residents_placed=Residents(residents),
-                                   random=NS(roll=lambda _: roll), load=lambda _: None,
-                                   spawn=lambda species, **_: spawned.append(species))
-                        exec(code, env)
-                        env['L231']()
-                        with self.subTest(hour=hour, roll=roll, residents=residents, recruited=recruited):
-                            self.assertEqual(ids.Andromon160 in spawned,
-                                             recruited and 7 <= hour < 19 and roll == 0 and residents <= 2)
+        class Ids(NS):
+            def __getattr__(self, name): return name    # any other species the hour places
+        ids = Ids(Andromon=40, Andromon160=160, Yuramon=43)
+        for hour in range(24):
+            spawned = []
+            env = dict(Species=ids, clock=NS(hour=hour), date_hour=hour, recruited=lambda species: species == ids.Andromon,
+                       greymon_challenge_ready=False, mt_infinity_entrance_found=False,
+                       city_resident_met=NS(kokatorimon=True), top_map_residents_placed=Residents(1),
+                       random=NS(roll=lambda _: 0), load=lambda _: None,
+                       spawn=lambda species, **_: spawned.append(species))
+            exec(code, env)
+            env['L231']()
+            with self.subTest(hour=hour):
+                self.assertNotIn(ids.Andromon160, spawned)
+                self.assertEqual(ids.Yuramon in spawned, 7 <= hour < 19)
+
+
+if __name__ == '__main__':
+    unittest.main()

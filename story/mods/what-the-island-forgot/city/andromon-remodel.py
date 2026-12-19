@@ -1,7 +1,6 @@
-# Andromon's remodel of the partner on File City's top map (city/file-city-services.py): the list the Guardromon of Factorial
-# Town kept until it was taken away (the Council, 2026-12), now Andromon's: a change of form, one per life. Script 162
-# holds File City's twelve screens and has no room left (MAP_SCRIPT_BUFFER, 0x3800 bytes in every language and font), so
-# Andromon's talk jumps here, to the dispenser's library (script 219). A library costs no memory while the screen runs.
+# Andromon's remodel of the partner, in the Power Station at night (district/power-station.py): the list the Guardromon of
+# Factorial Town kept until it was taken away (the Council, 2026-12), now Andromon's: a change of form, one per life. It
+# lives in the dispenser's library (script 219); a library costs no memory while the screen runs.
 #
 # The remodelling list (Discord, 2026-12). A remodel is a change of form and nothing more: digimon routine `remodel` gives no
 # stats, no lifetime and no tamer level, and each partner gets one for its whole life (the engine keeps that with the egg:
@@ -22,7 +21,7 @@ from dw.text import text
 from ..state import CARD_RIVAL_ANDROMON, ANDROMON_GREETED
 
 lib = script(219)
-andromon = entity(7)        # Andromon's slot on screens 168, 169 and 170 (dw.base.file_city_168)
+andromon = entity(7)        # Andromon's number on screen 360 (district/power-station.py: section=7)
 t5 = text.s156.sec5
 
 
@@ -103,7 +102,7 @@ def remodel_partner():
         pstat(138).set(22)
         jump_to_script(219, 53)
         return
-    if engine.arg == 3:     # no remodel for this partner: the Factorial Town words for it
+    if engine.arg == 3:     # no remodel for this partner
         andromon.say(t5.u1)
         return
     raw.call_digimon_routine(DigimonRoutine.remodel)        # only asks

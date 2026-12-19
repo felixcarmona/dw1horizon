@@ -4013,13 +4013,6 @@ def L231():    # shared code (the disc's label L231)
     if top_map_residents_placed == 3:
         return
     if clock.hour >= 7 and clock.hour < 19:
-        roll = random.roll(3)
-        if recruited(Species.Andromon) and roll <= 0 and top_map_residents_placed <= 2:
-            load(Species.Andromon160)
-            spawn(Species.Andromon160, slot=2)
-            top_map_residents_placed.add(1)
-        if top_map_residents_placed == 3:
-            return
         load(Species.Yuramon)
         spawn(Species.Yuramon, slot=0)
         return

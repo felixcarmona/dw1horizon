@@ -1,5 +1,5 @@
 # A card rival's offer of its duel (docs/mods/card-duels.md), for the rivals of File City's top map (the farm seat, Palmon
-# or Vegiemon, and Andromon):
+# or Vegiemon) and for Andromon in the Power Station:
 # script 162 has no room for the words in every language, so their talks set pstat 138 (card_duel_rival) and jump here, to
 # the dispenser's library (script 219, its duel in section 52). A library costs no memory while the screen runs.
 from dw import *

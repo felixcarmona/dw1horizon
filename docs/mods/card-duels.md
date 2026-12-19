@@ -254,7 +254,7 @@ mod's `state.py`). "Not now" goes on into the resident's own talk and the offer 
 | Bakemon | lower File City | recruited and met (its first talk stays the game's own); after that it stands there at night |
 | Leomon | Birdra Transport | recruited |
 | Myotismon | the arena lobby (208, 223 after the ending) | at night (20:00 on) once the Grey Lord's circle is closed (R2): "Let him rest" in the lab, or later at the mansion when SkullGreymon was kept |
-| Andromon | File City's top map | recruited, by day, one day in four |
+| Andromon | the Power Station (360) | recruited, at night (19:00-07:00; by day it is at Factorial Town and offers nothing) |
 | Monzaemon | Jijimon's house (206) | recruited |
 | Vegiemon | the meat farm, File City's top map | recruited (it keeps the farm then) |
 | Botamon | Jijimon's house (206) | always |
@@ -290,7 +290,8 @@ loads its Vegiemon screens, 170/173/176/179, instead of the Palmon ones, 169/172
 after that, so the farm's talk offers Vegiemon's duel (deck 25) instead. Beating either one counts for the seat, and
 its prize is the card of whoever was beaten. No order of recruits can lose a rival.
 
-File City's top map (script 162) has no room for the offer's words in every language: the farmer's and Andromon's talks set
+File City's top map (script 162) has no room for the offer's words in every language: the farmer's talk there, and
+Andromon's talk in the Power Station (section 54 of the library), set
 variable 138 and jump to section 53 of the library (`city/card-duel-offer.py`), which swaps in Vegiemon's deck when
 Vegiemon keeps the farm, offers, goes on to section 52, and on "Not now" jumps back to the farmer's talk (script 162
 section 11) or to Andromon's (section 54, with the argument 13 set again). That script is the tightest of the game: Spanish

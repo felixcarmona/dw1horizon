@@ -1,4 +1,4 @@
-"""Andromon, in File City, remodels the listed species, and only those: each at its price and odds, once per life."""
+"""Andromon, in the Power Station, remodels the listed species, and only those: each at its price and odds, once per life."""
 import ast
 from pathlib import Path
 from types import SimpleNamespace as NS

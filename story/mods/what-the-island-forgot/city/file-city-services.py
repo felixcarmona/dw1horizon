@@ -1,10 +1,9 @@
-# File City's top map (script 162): two residents who had nothing to do. Sukamon, at night, sweeps the island's poop for
-# 1000 bits; Andromon, on the days it comes by, remodels the partner as the Guardromon of Factorial Town did, in their words.
-# Palmon and Andromon are card rivals too (docs/mods/card-duels.md): each offers its duel here until it is beaten.
+# File City's top map (script 162): Sukamon, a resident who had nothing to do, sweeps the island's poop at night for 1000
+# bits. Palmon is a card rival too (docs/mods/card-duels.md): it offers its duel here until it is beaten.
 from dw import *
 from dw.names import *
 from dw.text import text
-from dw.base.file_city_168 import andromon, sukamon, city_168, kokatorimon, slot6
+from dw.base.file_city_168 import sukamon, city_168, kokatorimon, slot6
 from ..state import challenger, CH_KOKATORIMON, CARD_RIVAL_PALMON
 
 t5 = text.s156.sec5
@@ -20,15 +19,6 @@ def sweep():
     take(bits=1000)
     raw.call_digimon_routine(DigimonRoutine.clear_poop)
     say("All gone! Not a single pile left on the island.")
-
-@andromon.on_talk(when=recruited(Species.Andromon))
-def remodel():
-    # the list of forms the Guardromon of Factorial Town kept, now Andromon's: a change of form, one per life, 3000, 5000 or
-    # 10000 bits; the remodel itself (and, for a partner with none, the greeting and the card rival's offer) is in the
-    # dispenser's library (script 219 section 54, city/andromon-remodel.py: script 162 has no room for it)
-    engine.arg.set(13)      # the library's argument
-    jump_to_script(219, 54)
-
 
 # Resident challenges (content/tables/resident-challenges.json): the day Kokatorimon is out waiting at its old
 # spot, it is not here.
