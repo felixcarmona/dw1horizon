@@ -1,14 +1,14 @@
-"""The story's saved bits (the triggers 0x9020-0x909F, bits of the saved wide registers w2-w9) are named in one place, state.py: a
+"""The story's saved bits (the triggers 0x9020-0x908F, bits of the saved wide registers w2-w8) are named in one place, state.py: a
 script that tests or sets one uses a constant declared there, each number is in range and taken once, and no script reaches the
-executable's wide registers (w0-w1, w10-w15)."""
+executable's wide registers (w0-w1, w9-w15)."""
 import ast
 import re
 import unittest
 from pathlib import Path
 
 MOD = Path(__file__).resolve().parents[1]
-FIRST, LAST = 0x9020, 0x909F
-EXECUTABLE_OWN = {0, 1, 10, 11, 12, 13, 14, 15}
+FIRST, LAST = 0x9020, 0x908F
+EXECUTABLE_OWN = {0, 1, 9, 10, 11, 12, 13, 14, 15}
 
 
 def declared():
@@ -17,7 +17,7 @@ def declared():
     for node in tree.body:
         if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, int):
             n = node.value.value
-            if 0x9000 <= n <= 0x909F and isinstance(node.targets[0], ast.Name) and node.targets[0].id.isupper() \
+            if 0x9000 <= n <= LAST and isinstance(node.targets[0], ast.Name) and node.targets[0].id.isupper() \
                     and not node.targets[0].id.startswith('CARD_RIVAL_'):
                 found[node.targets[0].id] = n
     return found

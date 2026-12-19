@@ -93,6 +93,12 @@ class DatamonRewrite(unittest.TestCase):
         for species, versions in ROWS.items():
             self.assertEqual(run(species, refused=set(versions)), (['intro', 'none'], [], []), species)
 
+    def test_a_refused_second_version_costs_nothing(self):
+        for species, versions in ROWS.items():
+            if len(versions) > 1:
+                spoken, charges, started = run(species, 1, refused={versions[1]})
+                self.assertEqual((spoken[-1], charges, started), ('none', [], []), species)
+
     def test_every_version_is_a_partner_of_the_same_level(self):
         for species, versions in ROWS.items():
             for version in versions:

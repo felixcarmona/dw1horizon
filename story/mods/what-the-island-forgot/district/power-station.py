@@ -149,6 +149,11 @@ def rewrite_partner():
             case _:
                 datamon.say(t("datamon.rewrite.decline"))
                 return
+    engine.arg.set(0)
+    raw.call_digimon_routine(DigimonRoutine.rewrite)        # asks again: the second version may be refused
+    if engine.arg == 0:
+        datamon.say(t("datamon.rewrite.none"))
+        return
     take(bits=1000)
     datamon.say(t("datamon.rewrite.processing"))
     hide_hud()
