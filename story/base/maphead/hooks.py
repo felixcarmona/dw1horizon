@@ -4012,6 +4012,9 @@ def L231():    # shared code (the disc's label L231)
         top_map_residents_placed.add(1)
     if top_map_residents_placed == 3:
         return
+    if recruited(Species.Sukamon) and clock.hour >= 16 and clock.hour < 20:
+        load(Species.Sukamon159)
+        spawn(Species.Sukamon159, slot=1)
     if clock.hour >= 7 and clock.hour < 19:
         load(Species.Yuramon)
         spawn(Species.Yuramon, slot=0)
@@ -4022,11 +4025,6 @@ def L231():    # shared code (the disc's label L231)
         load(Species.Kokatorimon168)
         spawn(Species.Kokatorimon168, slot=3)
         top_map_residents_placed.add(1)
-    if top_map_residents_placed == 3:
-        return
-    if recruited(Species.Sukamon):
-        load(Species.Sukamon159)
-        spawn(Species.Sukamon159, slot=1)
     return
 
 def L247():    # shared code (the disc's label L247)

@@ -1,5 +1,5 @@
-# File City's top map (script 162): Sukamon, a resident who had nothing to do, sweeps the island's poop at night for 1000
-# bits. Palmon is a card rival too (docs/mods/card-duels.md): it offers its duel here until it is beaten.
+# File City's top map (script 162): Sukamon, a resident who had nothing to do, sweeps the island's poop for 1000 bits (from
+# 16:00 to 20:00: story/base/maphead/hooks.py). Palmon is a card rival too (docs/mods/card-duels.md): it offers its duel here until it is beaten.
 from dw import *
 from dw.names import *
 from dw.text import text
