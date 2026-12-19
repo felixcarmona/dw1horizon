@@ -21,6 +21,9 @@ motion on all six bones) on the output before encoding:
   python3 -m tools.models.babies encode 473 build/babies-authoring/Nyokimon.MMD build/babies-authoring/Nyokimon.TIM
 
 Then set 473 in tools/derive/recipes/species-pins.json to the SHA-1s of edit.provider_output(473, ...).
+
+Rule: the black body ends in a pointed tip and nothing on the model may cover it. Every white piece near it is turned
+inside out (only its far side draws); tools/test_nyokimon_calm.py fails if anything is drawn over the point.
 """
 from lib import *
 import math
@@ -310,6 +313,16 @@ def stem_point(k, j):
     return np.array((rx * math.sin(th), y + STEM_DY, -rz * math.cos(th)))
 
 
+# a sleeve from the stem's foot down into the neck, so a leaning stem opens no gap; turned inside out like the neck, so
+# only its far side draws and it never covers the pointed tip
+for k in range(SIDES):
+    a, bb = stem_point(k, 0), stem_point(k + 1, 0)
+    c, d = (np.array((q[0] * .75, q[1] + SLEEVE, q[2] * .75)) for q in (a, bb))
+    out = np.array((a[0] + bb[0], 0, a[2] + bb[2]))
+    for P in ((a, bb, d), (a, d, c)):
+        mesh.tri(P, [WHITE_UV] * 3, [UP] * 3, ROW_FLAT, -out)
+
+
 def stem_uv(y):
     """y: ground height."""
     u, v, w, h = STEM_RECT
@@ -333,14 +346,6 @@ for k in range(SIDES):
 for k in range(SIDES):
     mesh.tri((stem_point(k, 0), stem_point(k + 1, 0), np.array((0, STEM[0][0] + STEM_DY, 0))), [WHITE_UV] * 3, [UP] * 3,
              ROW_FLAT, (0, 1, 0))
-
-# a sleeve from the stem's foot down into the neck, so a leaning stem opens no gap
-for k in range(SIDES):
-    a, bb = stem_point(k, 0), stem_point(k + 1, 0)
-    c, d = (np.array((q[0] * .75, q[1] + SLEEVE, q[2] * .75)) for q in (a, bb))
-    out = np.array((a[0] + bb[0], 0, a[2] + bb[2]))
-    for P in ((a, bb, d), (a, d, c)):
-        mesh.tri(P, [WHITE_UV] * 3, [UP] * 3, ROW_FLAT, out)
 
 # the rounded notch between the two leaf roots
 TY, TX, TZ = STEM[-1][0] + STEM_DY, STEM[-1][1], STEM[-1][2]

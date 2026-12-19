@@ -109,6 +109,45 @@ class NyokimonClips(unittest.TestCase):
                         sizes.add(tuple(event['size']))
         self.assertEqual(sizes, {(6, 26)})
 
+    def test_nothing_is_drawn_over_the_black_point(self):
+        # the model's rule (tools/models/babies/authoring/nyokimon.py): the black body ends in a point and no other face
+        # covers it. Idle and the other clips that keep the head still, seen from all round; in livelier clips the
+        # leaves and a leaning stem do swing in front of it
+        def check(mod, fast, tick, pitch):
+            pose, _ = mod.pose(tick)
+            world = fast.world(mmd.bone_matrices(mod.m, pose))
+            fur = (fast.bone == 2) & (fast.row == 1)
+            point = fur & (fast.V[fast.tri][:, :, 1].max(1) <= -25)          # the top of the body
+            n = 8
+            w = np.array([((i + 1 / 3) / n, (j + 1 / 3) / n) for i in range(n) for j in range(n - i)])
+            w = np.column_stack([1 - w.sum(1), w])                           # sample points inside a triangle
+            for yaw in range(0, 360, 45):
+                view = np.array([animstudio.cam_xform(yaw, pitch)(v) for v in world])
+                tri = view[fast.tri]
+                u, v = tri[:, 1, :2] - tri[:, 0, :2], tri[:, 2, :2] - tri[:, 0, :2]
+                front = u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0] > 0
+                seen = (w @ tri[point & front]).reshape(-1, 3)
+                self.assertGreater(len(seen), 0, (mod.slot, tick, yaw))
+                other = tri[front & ~fur]
+                a, e, f = other[:, 0], other[:, 1] - other[:, 0], other[:, 2] - other[:, 0]
+                den = e[:, 0] * f[:, 1] - e[:, 1] * f[:, 0]
+                a, e, f, den = [q[np.abs(den) > 1e-6] for q in (a, e, f, den)]
+                dx, dy = seen[:, None, 0] - a[:, 0], seen[:, None, 1] - a[:, 1]
+                s, t = (dx * f[:, 1] - dy * f[:, 0]) / den, (e[:, 0] * dy - e[:, 1] * dx) / den
+                over = (s >= 0) & (t >= 0) & (s + t <= 1) & (a[:, 2] + s * e[:, 2] + t * f[:, 2] < seen[:, None, 2] - .5)
+                self.assertEqual(int(over.any(1).sum()), 0, f'slot {mod.slot} tick {tick} yaw {yaw} pitch {pitch}')
+
+        for slot in (0, 7, 28, 33):
+            mod = self.clip(slot)
+            mod.slot = slot
+            fast = animstudio.FastMesh(mod)
+            top = fast.V[fast.tri[(fast.bone == 2) & (fast.row == 1)]][:, :, 1].min()
+            self.assertLessEqual(top, -50, 'the point is gone')
+            for tick in range(len(mod.frames)):
+                check(mod, fast, tick, 8)
+            if slot == 0:
+                check(mod, fast, 0, 20)
+
     def test_the_mesh_never_sinks_under_the_floor(self):
         for slot in (0, 2, 3, 4):
             m = self.clip(slot)
