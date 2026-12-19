@@ -1,5 +1,5 @@
-# 360, the Power Station: the battery that lights the Works. Datamon, from Factorial Town, buys and sells what the island
-# throws away (the game's buy/sell menu).
+# 360, the Power Station: the battery that lights the Works. Datamon, from Factorial Town, reads the code Digimon are written
+# in; his service, "Rewrite", waits for its list of species (the Council, 2026-12), so for now he only introduces himself.
 # Once recruited, Andromon stands by the battery at night (19:00-07:00; its `when=` below; by day it is at Factorial Town 157,
 # arcs/factory/andromon-power.py): the once-only greeting, the card duel offer and the remodel are here.
 from dw import *
@@ -15,8 +15,8 @@ andromon = power_station.npc(Species.Andromon160, at=(-300, -450), range=0, sect
 
 @datamon.on_talk
 def talk():
-    say("Everything lost ends up in a file. Sell me what you have two of, buy what somebody else had two of.")
-    shop(Item.PortPotty, Item.EnemyRepel, Item.EnemyBell, Item.RestPillow, Item.Bandage)
+    say(t("datamon.rewrite.intro"))
+
 
 @andromon.on_talk
 def remodel():
