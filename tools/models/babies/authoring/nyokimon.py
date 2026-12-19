@@ -4,7 +4,7 @@ The design (a picture mock-up built on Botamon) turned into a model:
 
   body    Botamon's own mesh, fur and eyes below y = -68 (ears cut off), a lathed drop tip above it
   rim     an inverted shell (only its far side survives the engine's back-face culling), so it shows as a band around the
-          silhouette from every yaw; it narrows into the white neck over the tip
+          silhouette from every yaw: the body and tip pushed out (one width all round, under the body too), and the white neck
   stem    a lathed tube, white at the foot fading to leaf green, a rounded notch between the leaf roots
   leaves  two bent leaves in a V, textured with Tanemon's leaf (torn edge filled, recoloured brighter)
   face    Botamon's eyes moved two texels inward in every eye frame; a wide smile with a small lower lip painted into the
@@ -26,7 +26,7 @@ LEAF_DONOR = 44                 # Tanemon: only its ALLTIM page (a second source
 SIZE = 0.8                      # of the mock-up
 BONE_Y = -45.0                  # bone 2's rest translation: local = ground - (0, BONE_Y, 0)
 CUT = -68.0                     # Botamon's mesh is kept below this height
-RIM = 6.5                       # rim width, mock-up units
+RIM = 5.0                       # rim width, mock-up units
 # drop tip above the cut: (ground y, radius as a fraction of the ring at the cut)
 TIP = [(-68, 1.0), (-78, 0.80), (-88, 0.50), (-99, 0.22), (-108, 0.10)]
 APEX = -120.0
@@ -241,7 +241,7 @@ def neck_radius(y):
 
 
 SIDES = 14
-LEVELS = [RIM, 0.0, -7.0, -22.0, -40.0, -55.0, -68.0, -80.0, -90.0, -101.9, -112.6, STEM[0][0] + STEM_DY]
+LEVELS = [-90.0, -101.9, -112.6, STEM[0][0] + STEM_DY]
 
 
 def shell_point(k, j):
@@ -249,29 +249,47 @@ def shell_point(k, j):
     th = 2 * math.pi * (k % SIDES) / SIDES
     r = radius(th, min(-2.0, max(APEX + 1, y)))
     r = max((r + RIM) / math.cos(math.pi / SIDES) if y > APEX else 0.0, neck_radius(y))     # chords outside the rim
-    if y == RIM:
-        r -= RIM                                    # the rim's foot, under the body: a chamfer like the body's own
     return np.array((r * math.sin(th), y, -r * math.cos(th)))
 
 
+# the outline: the body and its tip pushed out by RIM and turned inside out, so only the far side draws and the white
+# keeps one width all round, under the body too
+def ground(i):
+    x, y, z, _ = mesh.v[i]
+    return np.array((x, y + BONE_Y, z), float) / SIZE
+
+
+solid = [[ground(c[0]) for c in t[:3]] for t in mesh.tris]
+planes = {}
+for P in solid:
+    n = -np.cross(P[1] - P[0], P[2] - P[0])            # front faces wind clockwise
+    n = n / (np.linalg.norm(n) or 1)
+    for q in P:
+        here = planes.setdefault(tuple(q), [])
+        if all(n @ m < 0.99 for m in here):
+            here.append(n)
+
+
+def pushed(q):
+    N = np.array(planes[tuple(q)])
+    o = np.linalg.lstsq(N.T @ N + 0.05 * np.eye(3), N.T @ np.ones(len(N)) * RIM, rcond=None)[0]
+    o *= RIM / max(1e-6, float(np.median(N @ o)))
+    length = np.linalg.norm(o)
+    return q + o * min(1.0, 1.7 * RIM / (length or 1))
+
+
+for P in solid:
+    n = -np.cross(P[1] - P[0], P[2] - P[0])
+    mesh.tri([pushed(q) for q in P], [WHITE_UV] * 3, [UP] * 3, ROW_FLAT, -n)
+
+# the neck: the white flaring from the tip into the stem's foot
 shell = [[shell_point(k, j) for j in range(len(LEVELS))] for k in range(SIDES)]
 for k in range(SIDES):
     for j in range(len(LEVELS) - 1):
         a0, b0, a1, b1 = shell[k][j], shell[(k + 1) % SIDES][j], shell[k][j + 1], shell[(k + 1) % SIDES][j + 1]
-        inward = -((a0 + b0 + a1 + b1) / 4 * (1, 0, 1))              # only the far side is drawn
+        inward = -((a0 + b0 + a1 + b1) / 4 * (1, 0, 1))
         for P in ((a0, b0, b1), (a0, b1, a1)):
-            # only the far side shows, so outward normals would light it from behind: one normal, facing up
             mesh.tri(P, [WHITE_UV] * 3, [UP] * 3, ROW_FLAT, inward)
-
-
-# the rim under the body: a floor inside the foot, facing up, seen only where it passes the body's own edge (two rings
-# of small faces, so each sorts behind the body)
-foot = np.array((0, RIM, 0.0))
-for k in range(SIDES):
-    a0, b0 = shell[k][0], shell[(k + 1) % SIDES][0]
-    a1, b1 = (a0 + foot) / 2, (b0 + foot) / 2
-    for P in ((a0, b0, b1), (a0, b1, a1), (a1, b1, foot)):
-        mesh.tri(P, [WHITE_UV] * 3, [UP] * 3, ROW_FLAT, (0, -1, 0))
 
 # ------------------------------------------------------------------ the stem
 def stem_point(k, j):

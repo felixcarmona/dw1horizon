@@ -129,8 +129,8 @@ class NyokimonClips(unittest.TestCase):
         self.assertLessEqual(motionstorage.require(self.model, 3)['resident_bytes'], 33000)   # other babies use 14k to 47k
         parsed = mmd.MMD.parse(self.model, 3)
         primitives = [p.decode() for o in parsed.tmd.objects for p in o.prims]
-        self.assertEqual(len(primitives), 434)
-        self.assertEqual(sum(len(p['verts']) - 2 for p in primitives), 834)
+        self.assertEqual(len(primitives), 417)
+        self.assertEqual(sum(len(p['verts']) - 2 for p in primitives), 790)
 
     def test_every_other_program_is_koromons(self):
         record = babies.records()[473]
