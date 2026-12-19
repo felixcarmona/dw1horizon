@@ -1,4 +1,4 @@
-From ae725079f84d7626663fadb1d324d541873262fd Mon Sep 17 00:00:00 2001
+From 2eece17c4b682f5c736552d5e81c87f9c8dfb67b Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -17,29 +17,30 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/bubble.c               |   35 +-
  src/main/city_residents_extra.h |    4 +-
  src/main/clock.c                |    3 +
- src/main/game_menu.c            |  411 ++++++++++-
+ src/main/game_menu.c            |  411 +++++++++-
  src/main/inventory.c            |  103 ++-
- src/main/main.c                 |   30 +-
+ src/main/main.c                 |   37 +-
  src/main/main_menu.c            |   74 ++
  src/main/map.c                  |   85 ++-
  src/main/mod_feed.c             |   24 +-
  src/main/mod_lab_menu.inc       |   40 +-
- src/main/mod_tapexits.inc       |  329 +++++++++
+ src/main/mod_tapexits.inc       |  329 ++++++++
  src/main/mod_tapmod.c           |  734 ++++++++++++++++++
  src/main/mod_tapnav.inc         |  632 ++++++++++++++++
  src/main/model.c                |    2 +
  src/main/new_game.c             |    5 +-
  src/main/script_common.c        |   72 +-
  src/main/script_textbox.c       |   41 +-
- src/main/tamer.c                | 1229 ++++++++++++++++++++++++++++++-
+ src/main/tamer.c                | 1249 ++++++++++++++++++++++++++++++-
  src/main/ui.c                   |    5 +
  src/main/utils2.c               |   13 +
  src/main/world_object.c         |    3 +
  src/shop/script_menu.c          |   96 ++-
  src/std/std_hud.c               |   44 +-
  src/std/std_main.c              |    2 +
+ src/trn/trn_block.h             |   11 +-
  src/vs/vs_combat.c              |    2 +
- 34 files changed, 4193 insertions(+), 84 deletions(-)
+ 35 files changed, 4229 insertions(+), 86 deletions(-)
  create mode 100644 src/main/mod_tapexits.inc
  create mode 100644 src/main/mod_tapmod.c
  create mode 100644 src/main/mod_tapnav.inc
@@ -1516,7 +1517,7 @@ index 5f6ac9e1..ada70b47 100644
  		                    (RenderFunction)renderSortOption);
  	}
 diff --git a/src/main/main.c b/src/main/main.c
-index ac1ee1f4..8363fd9d 100644
+index ac1ee1f4..ecf2ffc1 100644
 --- a/src/main/main.c
 +++ b/src/main/main.c
 @@ -118,6 +118,7 @@ void tickTextboxHandling(void);
@@ -1627,6 +1628,27 @@ index ac1ee1f4..8363fd9d 100644
  	pollInputGame();
  	modFpsBeginFrame();
  	processInput();
+@@ -6086,6 +6108,9 @@ void applyDrawOffset(int32_t offset)
+ 		&DR_OFFSETS[offset]);
+ }
+ 
++extern uint8_t MOD_TRAIN_STOP_POLLS; /* tamer.c */
++#include <dw/input.h> /* CANCEL_BUTTON */
++
+ /* Share the polling path so the entropy pool costs no additional heap budget. */
+ static __attribute__((noinline)) void pollInput(int32_t *timer, int32_t delay, int32_t repeat)
+ {
+@@ -6093,6 +6118,10 @@ static __attribute__((noinline)) void pollInput(int32_t *timer, int32_t delay, i
+ 
+ 	POLLED_INPUT_PREVIOUS = POLLED_INPUT;
+ 	POLLED_INPUT = PadRead(0);
++	if (MOD_TRAIN_STOP_POLLS != 0) { /* MOD (tap mode): the gym's stop button presses Cancel */
++		MOD_TRAIN_STOP_POLLS--;
++		POLLED_INPUT |= CANCEL_BUTTON;
++	}
+ 	CHANGED_INPUT = POLLED_INPUT & ~POLLED_INPUT_PREVIOUS;
+ 	held = POLLED_INPUT & POLLED_INPUT_PREVIOUS;
+ 	held &= 0xf000f000;
 diff --git a/src/main/main_menu.c b/src/main/main_menu.c
 index feee74bd..ad18ce28 100644
 --- a/src/main/main_menu.c
@@ -4046,7 +4068,7 @@ index 21951467..15716e6d 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 8c34d801..fbf2238b 100644
+index 8c34d801..438d7f27 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -1,8 +1,10 @@
@@ -4060,7 +4082,7 @@ index 8c34d801..fbf2238b 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -498,7 +500,1220 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -498,7 +500,1240 @@ void tamerTickOverworld(int16_t instanceId)
  	tickAnimation(&TAMER_ENTITY.entity);
  }
  
@@ -4978,6 +5000,26 @@ index 8c34d801..fbf2238b 100644
 +}
 +
 +extern uint8_t MAIN_D_80134F90; /* the storage screen's side */
++uint8_t MOD_TRAIN_STOP, MOD_TRAIN_STOP_POLLS;
++void renderStatusBars(int32_t x);
++
++/* MOD: what a gym's session draws over the field, every render pass (trn_block.h): the care bars at the picture's right
++ * edge (95 is their place in the 4:3 picture), and in tap mode a tap anywhere stops the training (not the Bonus Try's
++ * reels) */
++void modTrainHud(void)
++{
++	int16_t x;
++	int16_t y;
++
++	renderStatusBars(95 + (MOD_SCREEN_HALF - 160));
++	if (TAP_BLOCK->magic != TAP_MAGIC || readPStat(0xf6) == 1) {
++		return;
++	}
++	if (modTapPressRaw(&x, &y)) {
++		MOD_TRAIN_STOP = 1;
++		MOD_TRAIN_STOP_POLLS = 3;
++	}
++}
 +typedef struct { /* the head of dw/script.h's ItemMenuBox, which this file cannot include */
 +	uint8_t *buf;
 +	int32_t isOpen;
@@ -5281,7 +5323,7 @@ index 8c34d801..fbf2238b 100644
  {
  	int16_t rotation;
  	int16_t quadrant;
-@@ -575,6 +1790,10 @@ void tamerTickWalkingState(void)
+@@ -575,6 +1810,10 @@ void tamerTickWalkingState(void)
  		setTamerDirection((int16_t)(rotation + 0xc00));
  	}
  
@@ -5292,7 +5334,7 @@ index 8c34d801..fbf2238b 100644
  	checkItemPickup();
  	checkMapInteraction();
  	if (modFeedTick()) { /* Square care is available only while ordinary field control remains. */
-@@ -651,6 +1870,8 @@ next:
+@@ -651,6 +1890,8 @@ next:
  	}
  }
  
@@ -5301,7 +5343,7 @@ index 8c34d801..fbf2238b 100644
  void checkMapInteraction(void)
  {
  	int16_t collision;
-@@ -658,6 +1879,12 @@ void checkMapInteraction(void)
+@@ -658,6 +1899,12 @@ void checkMapInteraction(void)
  
  	collision = entityCheckCollision(&PARTNER_ENTITY.digimonEntity.entity,
  	                                 &TAMER_ENTITY.entity, 0, 0);
@@ -5314,7 +5356,7 @@ index 8c34d801..fbf2238b 100644
  	if ((collision >= 2) && (collision < 10)) {
  		TAMER_ENTITY.entity.anim.animFlag |= 2;
  		/* MOD: autotalk 2 (touch talk, runs from other fights, btl.c) talks on touch like 1 */
-@@ -679,7 +1906,7 @@ void checkMapInteraction(void)
+@@ -679,7 +1926,7 @@ void checkMapInteraction(void)
  		return;
  	}
  
@@ -5701,6 +5743,45 @@ index fe61ea3e..71e98770 100644
  		handlePause();
  	}
  
+diff --git a/src/trn/trn_block.h b/src/trn/trn_block.h
+index 37c3d708..612ec20d 100644
+--- a/src/trn/trn_block.h
++++ b/src/trn/trn_block.h
+@@ -75,11 +75,12 @@ static int32_t TB_box2Y(void)
+ /* The clock slides the field gauges away while training pauses game time.
+    Render the existing live HUD from the gym object without changing that clock state. */
+ extern int16_t STATUS_UI_OFFSET_X;
+-void renderStatusBars(int32_t x); /* x: the bars' left edge (smooth motion) */
++extern uint8_t MOD_TRAIN_STOP; /* tamer.c: the screen was tapped */
++void modTrainHud(void);
+ void TB(renderCareHUD)(int32_t instanceId)
+ {
+ 	if (!IS_GAMETIME_RUNNING) {
+-		renderStatusBars(95);
++		modTrainHud(); /* MOD: the bars at the picture's edge, and tap mode's tap to stop */
+ 	}
+ }
+ 
+@@ -97,6 +98,7 @@ void TB(modBlockArm)(void)
+ 	if (!TB(MOD_QUIET)) {
+ 		/* Avoid a second, partially slid field copy on the first gym frames. */
+ 		STATUS_UI_OFFSET_X = 240;
++		MOD_TRAIN_STOP = 0;
+ 		TB_x5 = TB_SLOT == 2;
+ 		if (TB_x5) {
+ 			TB_SLOT = 0;
+@@ -199,6 +201,11 @@ static void TB_finishBlock(void)
+ #define TB_STOP_HELD	10   /* half a second */
+ int32_t TB(modBlockWait)(void)
+ {
++	if (MOD_TRAIN_STOP) { /* tap mode: one tap stops the block */
++		TB_reason = TB_STOPPED;
++		TB_finishBlock();
++		return 1;
++	}
+ 	if (!(POLLED_INPUT & CANCEL_BUTTON)) {
+ 		TB_x5 = 0;
+ 	} else if (TB_x5 || (CHANGED_INPUT & CANCEL_BUTTON)) {
 diff --git a/src/vs/vs_combat.c b/src/vs/vs_combat.c
 index dad4ffd4..97aef9d5 100644
 --- a/src/vs/vs_combat.c
