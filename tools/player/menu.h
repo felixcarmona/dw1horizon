@@ -5,7 +5,7 @@
 #include <stdint.h>
 
 /* what the menu asks the program to do */
-enum { MENU_NONE, MENU_QUIT, MENU_EXPORT, MENU_IMPORT, MENU_SETUP, MENU_TOUCH, MENU_PAD, MENU_SCALE, MENU_TOUCHPAD, MENU_WEBSITE,
+enum { MENU_NONE, MENU_RESTART, MENU_EXPORT, MENU_IMPORT, MENU_SETUP, MENU_TOUCH, MENU_PAD, MENU_SCALE, MENU_TOUCHPAD, MENU_WEBSITE,
        MENU_UPDATE_START, MENU_UPDATE_CANCEL, MENU_UPDATE_INSTALL, MENU_WIDE,
        MENU_QS_OPEN, MENU_QS_SAVE, MENU_QS_LOAD, MENU_QS_DELETE, MENU_SPEED, MENU_AUTOUPDATE,
        MENU_VOLUME, MENU_AUTOPAUSE, MENU_AUTORES, MENU_SCREENSHOT, MENU_DIAG, MENU_LANGUAGE, MENU_EDIT, MENU_GRAPHICS };
@@ -27,7 +27,7 @@ enum { WIDE_AUTO, WIDE_OFF, WIDE_16_9, WIDE_16_10, WIDE_18_9, WIDE_20_9, WIDE_CH
 extern int menu_wide;                 /* MENU_WIDE: the shape chosen (kept for the next start) */
 void menu_set_wide(int chosen);       /* the shape in settings.txt */
 void menu_show_first(bool ask_card);  /* the first start: (a memory card from before?) touch, or controller? */
-void menu_show(void);                 /* the menu: continue, controls, memory card, quit */
+void menu_show(void);                 /* the menu: continue, controls, memory card, restart */
 void menu_show_pad(void);             /* the controller screen: choose a button to set again, nothing lit */
 extern int menu_setup_button;         /* MENU_SETUP: that button alone, or -1 for every button in turn */
 void menu_show_update(void);          /* a newer release (overlay_set_new_version): update (MENU_UPDATE_START), the website

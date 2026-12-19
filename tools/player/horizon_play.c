@@ -988,7 +988,7 @@ static void card_write(bool always) {
 static void card_save(void) { card_write(false); }
 
 /* ---- the menu's memory card export and import ---- */
-static bool restart_asked;   /* an imported card: the game starts again to read it */
+static bool restart_asked;   /* RESTART, or an imported card to read: the game starts again */
 
 /* a card or a save from another file (card_import.c: the formats). The card in use is copied next to it first
  * (duckstation_shared_card_1.backup-DATE.mcd), then the game starts again to read the new one. */
@@ -1037,7 +1037,7 @@ static void card_import(const char *path) {
  * Android may end an app it has sent to the background (another app opened, the screen locked a while) and the
  * game would lose everything since its last save. So when the app goes to the background the whole machine is
  * written to resume.state in the saves folder, and a start that finds it goes on from there. The file only lives
- * while the app is away: it is deleted when the app comes back by itself, as soon as it has been loaded, on QUIT and
+ * while the app is away: it is deleted when the app comes back by itself, as soon as it has been loaded, on RESTART and
  * when a memory card is imported, so an old moment never comes back over a newer save. It is tied to this program
  * and this disc (its header), and the memory card stays the one on file: the snapshot's copy of it is not used. */
 #ifndef HORIZON_VERSION
@@ -2638,7 +2638,7 @@ int main(int argc, char **argv) {
         if (frame % 30 == 0) bg_ui(!booting);
         int a = menu_frame(menu_bits);
         if (a != MENU_NONE) SDL_Log("menu: action %d", a);
-        if (a == MENU_QUIT) quit = true;
+        if (a == MENU_RESTART) { card_save(); restart_asked = true; }
         else if (a == MENU_TOUCH) { controls_set_mode(MODE_TOUCH); touch_shown = true; }
         else if (a == MENU_PAD) { controls_set_mode(MODE_PAD); touch_shown = false; }
         else if (a == MENU_SETUP) {
@@ -2716,7 +2716,7 @@ int main(int argc, char **argv) {
       boot_ms += SDL_GetTicks() - loop_ms;   /* the start's time leaves out the time in the menu */
       continue;
     }
-    if (restart_asked) {   /* a new memory card: the game starts again, fast, to read it */
+    if (restart_asked) {   /* RESTART or a new memory card: the game starts again, fast */
       restart_asked = false;
       resume_drop();
       core.reset();

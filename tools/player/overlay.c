@@ -99,7 +99,7 @@ static Cell cells[I_COUNT] = {
   [I_DOT] = {832, 0, 32, 32}, [I_WHITE] = {872, 8, 16, 16}, [I_MENU] = {768, 96, 128, 128},
   /* the menu's pictures, 160 x 160 */
   [I_PLAY] = {0, 416, 160, 160}, [I_GAMEPAD] = {160, 416, 160, 160}, [I_CARD] = {320, 416, 160, 160},
-  [I_POWER] = {480, 416, 160, 160}, [I_TOUCH] = {640, 416, 160, 160}, [I_KEYBOARD] = {800, 416, 160, 160},
+  [I_RESTART] = {480, 416, 160, 160}, [I_TOUCH] = {640, 416, 160, 160}, [I_KEYBOARD] = {800, 416, 160, 160},
   [I_CHECK] = {0, 576, 160, 160}, [I_FAIL] = {160, 576, 160, 160}, [I_PENCIL] = {320, 576, 160, 160},
   [I_EXPORT] = {480, 576, 160, 160}, [I_IMPORT] = {640, 576, 160, 160}, [I_BACK] = {800, 576, 160, 160},
   [I_DROP] = {0, 736, 160, 160}, [I_GEAR] = {160, 736, 160, 160}, [I_SCREEN] = {320, 736, 160, 160},
@@ -230,8 +230,8 @@ static void draw_menu_pictures(void) {
   { Cell c = cells[I_CARD]; float o[] = {80, 80, 44, 60, 9, 9}; paint(c, sd_rbox_line, o, L, L, L, 1);
     float lab[] = {80, 62, 26, 20, 4, 5}; paint(c, sd_rbox_line, lab, L, L, L, 1);
     for (int i = 0; i < 5; i++) { float s[] = {58 + i * 11.0f, 108, 58 + i * 11.0f, 124, 5}; paint(c, sd_seg, s, L, L, L, 1); } }
-  { Cell c = cells[I_POWER]; float a[] = {80, 88, 42, 11, -1.5707963f, 0.62f}; paint(c, sd_arc, a, L, L, L, 1);
-    float s[] = {80, 28, 80, 80, 11}; paint(c, sd_seg, s, L, L, L, 1); }
+  { Cell c = cells[I_RESTART]; float a[] = {80, 80, 44, 11, -0.75f, 0.6f}; paint(c, sd_arc, a, L, L, L, 1);
+    float head[] = {3, 94, 17, 114, 42, 85, 58, 0}; paint(c, sd_poly_fill, head, L, L, L, 1); }
   { Cell c = cells[I_TOUCH]; float o[] = {80, 80, 38, 64, 11, 9}; paint(c, sd_rbox_line, o, L, L, L, 1);
     float sp[] = {70, 30, 90, 30, 5}; paint(c, sd_seg, sp, L, L, L, 1);
     float d[] = {80, 82, 10}, r[] = {80, 82, 22, 4}; paint(c, sd_disc, d, L, L, L, 1); paint(c, sd_ring, r, L, L, L, 0.7f); }

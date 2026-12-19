@@ -171,7 +171,7 @@ or the pad's arrows with Cross, Circle or START choose, Triangle (or Escape) goe
   `swanstation_GPU_HorizonWideWidth` in `options.txt` or `--set` win over it. With the wide picture on, the scale is
   kept within the GPU's largest texture / 1024 and the resume snapshot records the width (a snapshot made with
   another width is left out).
-- ⏻ quit.
+- ↻ restart: the game starts again from its title screen (to leave, close the window or the app).
 
 Under the cards the main screen shows the program's version (`tools/version.py`, given to CMake as
 `HORIZON_VERSION` by `build.py` and `build_apk.py`; `DEV` when built by hand).
@@ -279,7 +279,7 @@ restart are written but have only been run on Linux for the shared parts.
 was played since its last save. So when the app goes to the background the whole machine is written to `resume.state`
 in the saves folder (about 11 MB, through a `.new` file), and a start that finds it goes on from that moment, without
 the start's black screens. The file lives only while the app is away: it is deleted when the app comes back by itself,
-as soon as it has been loaded, on QUIT and when a memory card is imported, so an old moment never comes back over a
+as soon as it has been loaded, on RESTART and when a memory card is imported, so an old moment never comes back over a
 newer save. Its header ties it to this program's version and this disc's size, and the memory card stays the one on
 file (the snapshot's copy of the card is not used). `--suspend-at N` keeps it at frame N and ends, as Android would.
 
