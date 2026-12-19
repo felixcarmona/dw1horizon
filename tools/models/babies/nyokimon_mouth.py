@@ -1,10 +1,12 @@
 """Tsunomon's mouth on Nyokimon, composed at build time from the player's own disc (no pixel of it is committed).
 
 Nyokimon's stored texture has bare fur in Botamon's mouth windows. Here Tsunomon's three mouth frames (24 x 24, ALLTIM
-entry 16) are applied to it texel for texel: the lines and the red keep their colours; where Tsunomon's skin is shaded,
-the fur texel under it goes down one or two tones of the fur's own ramp (darker where his shade is darker), so the grain
-runs on through the shading; his plain skin leaves the fur as it is. The wide open frame is two rows longer below the upper lip, its red three rows taller and rounder. The window grows from 16 to 26 rows (nyokimon_leaves
-widens the programs' texture copies to match). Standard library only: the browser patcher runs it too.
+entry 16) are applied to it texel for texel: the lines keep their colour and the red turns mauve pink, step for step;
+where Tsunomon's skin is shaded, the fur texel under it goes down one or two tones of the fur's own ramp (darker where
+his shade is darker), so the grain runs on through the shading; his plain skin leaves the fur as it is. The wide open
+frame is two rows longer below the upper lip, its red three rows taller and rounder. The window grows from 16 to 26
+rows (nyokimon_leaves widens the programs' texture copies to match). Standard library only: the browser patcher runs
+it too.
 """
 import mmd
 
@@ -12,6 +14,8 @@ DONOR = 16
 FUR_ROW, SKIN_ROW = 1, 2                    # Botamon's mouth palette, Tsunomon's face palette
 # Tsunomon's line and red -> fur palette entries that only Botamon's old open mouths used
 COLOURS = {7: 11, 8: 12, 9: 13, 10: 0, 15: 15}
+# the mauve pinks drawn in place of Tsunomon's red: highlight, main, shade, edge
+PINK = {7: (205, 143, 171), 8: (184, 96, 136), 9: (150, 78, 111), 10: (101, 52, 74)}
 # Tsunomon's skin shades -> how many tones the fur goes down; 1 and 2 are the plain skin and its faintest tint
 SHADE = {3: 1, 4: 1, 5: 2, 6: 2, 11: 3}
 FUR = (6, 7, 8, 9)                          # Botamon's fur, light to dark, 8 apart
@@ -67,7 +71,11 @@ def compose(texture, tsunomon):
     tim, face = mmd.Tim4(texture), mmd.Tim4(tsunomon)
     pal = list(tim.pal[FUR_ROW])
     for theirs, ours in COLOURS.items():
-        pal[ours] = face.pal[SKIN_ROW][theirs]
+        colour = face.pal[SKIN_ROW][theirs]
+        if theirs in PINK:                                        # its semi-transparency bit stays
+            r, g, b = PINK[theirs]
+            colour = colour & 0x8000 | r >> 3 | (g >> 3) << 5 | (b >> 3) << 10
+        pal[ours] = colour
     r, g, b = [(pal[FUR[-1]] >> s) & 31 for s in (0, 5, 10)]      # one tone down = 1 less in each 5-bit channel
     for n, at in enumerate(DARKER, 1):
         pal[at] = (pal[FUR[-1]] & 0x8000) | (r - n) | (g - n) << 5 | (b - n) << 10

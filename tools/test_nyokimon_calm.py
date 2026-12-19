@@ -90,6 +90,13 @@ class NyokimonClips(unittest.TestCase):
         face = mmd.Tim4(mmd.load_tim(str(ROOT / 'extracted/CHDAT/ALLTIM.TIM'), mouth.DONOR).to_bytes())
         ramp = mouth.FUR + mouth.DARKER
         windows = [(48 + 24 * i, 16, frame) for i, frame in enumerate((96, 48, 72, 72))] + [(0, 24, 96)]
+        def want(theirs):
+            colour = face.pal[mouth.SKIN_ROW][theirs]
+            if theirs not in mouth.PINK:
+                return colour
+            r, g, b = (c >> 3 for c in mouth.PINK[theirs])
+            return colour & 0x8000 | r | g << 5 | b << 10
+
         for x, y, frame in windows:                       # closed, half, wide, wide, and the resting window
             patch = mouth.mouth_patch(face, frame, mouth.TALL[(x - 48) // 24] if x else 0,
                                       mouth.RED[(x - 48) // 24] if x else 0)
@@ -100,11 +107,11 @@ class NyokimonClips(unittest.TestCase):
                     if u < half + 2:                      # the red redrawn rounder, checked below
                         continue
                 ours = tim.idx[(y + v) * tim.w + x + u]
-                if theirs in mouth.COLOURS:               # lines and red: Tsunomon's own colours
-                    self.assertEqual(tim.pal[mouth.FUR_ROW][ours], face.pal[mouth.SKIN_ROW][theirs], (x, u, v))
+                if theirs in mouth.COLOURS:               # the lines: Tsunomon's colour; the red: its pinks
+                    self.assertEqual(tim.pal[mouth.FUR_ROW][ours], want(theirs), (x, u, v))
                 else:                                     # shaded skin: the fur's own tones, never Tsunomon's
                     self.assertIn(ours, ramp, (x, u, v))
-        red = [face.pal[mouth.SKIN_ROW][i] for i in (7, 8, 9, 10)]
+        red = [want(i) for i in (7, 8, 9, 10)]
         for v, half in enumerate(mouth.ROUND, mouth.ROUND_AT):              # the wide open red: a rounder outline
             row = [tim.pal[mouth.FUR_ROW][tim.idx[(16 + v) * tim.w + 120 + u]] for u in range(half + 1)]
             self.assertTrue(all(c in red for c in row[:half]) and row[half] not in red, v)
