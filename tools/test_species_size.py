@@ -1,3 +1,4 @@
+import os
 import json
 import struct
 import unittest
@@ -106,6 +107,9 @@ class SpeciesSize(unittest.TestCase):
                 if 'copy' in part:
                     (x0, y0, x1, y1), (x, y) = part['copy'], part['to']
                     self.assertTrue(0 <= x0 < x1 and 0 <= y0 < y1 and 0 <= x <= 256 - (x1 - x0) and 0 <= y, sid)
+                    continue
+                if 'finish' in part:
+                    self.assertTrue(os.path.isfile(os.path.join(species_size.ROOT, *part['finish'].split('.')) + '.py'), sid)
                     continue
                 self.assertTrue(part.get('set') or 'scale' in part or 'add' in part, sid)
                 self.assertTrue(all(0 <= int(i) < 16 for i in list(part.get('entries', [])) + list(part.get('set', {}))), sid)
