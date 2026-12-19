@@ -91,7 +91,8 @@ class NyokimonClips(unittest.TestCase):
         ramp = mouth.FUR + mouth.DARKER
         windows = [(48 + 24 * i, 16, frame) for i, frame in enumerate((96, 48, 72, 72))] + [(0, 24, 96)]
         for x, y, frame in windows:                       # closed, half, wide, wide, and the resting window
-            patch = mouth.mouth_patch(face, frame, mouth.TALL[(x - 48) // 24] if x else 0)
+            patch = mouth.mouth_patch(face, frame, mouth.TALL[(x - 48) // 24] if x else 0,
+                                      mouth.RED[(x - 48) // 24] if x else 0)
             self.assertGreater(len(patch), 150, frame)
             for (u, v), theirs in patch.items():
                 ours = tim.idx[(y + v) * tim.w + x + u]

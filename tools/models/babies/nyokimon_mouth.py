@@ -3,7 +3,7 @@
 Nyokimon's stored texture has bare fur in Botamon's mouth windows. Here Tsunomon's three mouth frames (24 x 24, ALLTIM
 entry 16) are applied to it texel for texel: the lines and the red keep their colours; where Tsunomon's skin is shaded,
 the fur texel under it goes down one or two tones of the fur's own ramp (darker where his shade is darker), so the grain
-runs on through the shading; his plain skin leaves the fur as it is. The wide open frame is two rows longer below the upper lip. The window grows from 16 to 26 rows (nyokimon_leaves
+runs on through the shading; his plain skin leaves the fur as it is. The wide open frame is two rows longer below the upper lip, its red three rows taller. The window grows from 16 to 26 rows (nyokimon_leaves
 widens the programs' texture copies to match). Standard library only: the browser patcher runs it too.
 """
 import mmd
@@ -21,13 +21,14 @@ CLOSED, HALF, WIDE = 96, 48, 72             # u of Tsunomon's frames, at v 32
 FRAMES = (CLOSED, HALF, WIDE, WIDE)
 W, H = 24, 24
 TALL = (0, 0, 0, 2)                         # rows each frame is stretched downward: only the wide open one
+RED = (0, 0, 0, 3)                          # rows the red grows downward, into the skin over the lower line
 LIP = 11                                    # rows above (the W of the upper lip) are never stretched
 ROWS = H + max(TALL)                        # of a window; the programs copy this many
 
 
-def mouth_patch(face, frame, tall=0):
+def mouth_patch(face, frame, tall=0, red=0):
     """{(u, v): Tsunomon's index} of one frame: its lines, red and shaded skin, the part under the
-    upper lip `tall` rows longer."""
+    upper lip `tall` rows longer and the red `red` rows taller."""
     patch = {}
     for v in range(H + tall):
         src = v if v < LIP else LIP + int((v - LIP + .5) * (H - LIP) / (H - LIP + tall))
@@ -35,6 +36,12 @@ def mouth_patch(face, frame, tall=0):
             got = face.idx[(32 + src) * face.w + frame + u]
             if got in COLOURS or got in SHADE:
                 patch[u, v] = got
+    if red:                                  # the rows with the red grow, the skin under them gives way
+        def take(a, b, n):
+            return [a + int((i + .5) * (b - a) / n) for i in range(n)]
+
+        rows = [*range(12), *take(12, 19, 7 + red), *take(19, 23, 4 - red), *range(23, H + tall)]
+        patch = {(u, v): patch[u, r] for v, r in enumerate(rows) for u in range(W) if (u, r) in patch}
     return patch
 
 
@@ -59,7 +66,7 @@ def compose(texture, tsunomon):
     bare = [bytes(idx[v * tim.w + 48:v * tim.w + 72]) for v in range(16, 32)]
     bare += [bytes(idx[v * tim.w:v * tim.w + W]) for v in range(40, 24 + ROWS)]
     for i, frame in enumerate(FRAMES):
-        patch = mouth_patch(face, frame, TALL[i])
+        patch = mouth_patch(face, frame, TALL[i], RED[i])
         for v in range(ROWS):
             for u in range(W):
                 at = (16 + v) * tim.w + 48 + 24 * i + u
