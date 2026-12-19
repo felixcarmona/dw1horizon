@@ -765,3 +765,4 @@ at 2 MB. Physical hardware validation remains outstanding.
 | `Cup-won-flags-the-Beetle-and-Version-H-cups-get-flag.patch` |  | Cup won flags: `modCupWonTrigger` is one table of `NUM_CUPS` triggers; the Beetle cup sets 361 (its 37 was the tournament registration) and the VH cup 586 (328 was the story's factorial_town_reopened); New Game+ keeps both and no longer keeps 37 |  |
 | `The-V-H-Cup-fights-in-the-File-City-arena-as-the-oth.patch` |  | Cup arenas: the V-H cup (44) fights in the File City arena, as the other Version cups; its slot in `NEWCUPS.BIN` stays, unused |
 | `The-Cool-Cup-fights-in-the-Aqua-Cup-s-arena.patch` |  | Cup arenas: the Cool Cup (14) fights in the Aqua Cup's arena (slot 17 of `NEWCUPS.BIN`), the first of the original cups with a slot |
+| `The-Metallic-Cup-fights-in-the-arena-of-slot-21.patch` |  | Cup arenas: the Metallic Cup (16) fights in the arena of slot 21 of `NEWCUPS.BIN` (content/arenas/metallic) |
