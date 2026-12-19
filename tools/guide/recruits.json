@@ -604,7 +604,7 @@
     ],
     "method": "Investigate Giromon and the sewer, report to Andromon, then return to hear the island’s history.",
     "when": "Resolve the factory shutdown; revisit after Numemon joins.",
-    "service": "City resident",
+    "service": "Power Station",
     "evidence": {
       "story/base/zones/factorial-town/s151-157/script.py": [
         "recruit(Species.Andromon)"
