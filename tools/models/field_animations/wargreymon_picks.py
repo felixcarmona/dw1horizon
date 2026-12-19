@@ -1,7 +1,7 @@
 """WarGreymon's poor-condition idle (slots 1, 14 and 18), run (slot 4) and battle walk (slot 35), made while the
 game is built from the clips of three native Digimon on the player's disc; ChaosGreymon (478) wears the same rig and
-takes them too. The repository holds only the parameters and our own corrections (content/models/imports/
-wargreymon-picks.json), no poses.
+takes them too. The repository holds only the parameters (content/models/imports/wargreymon-picks.json), no
+poses.
 
 - The poor-condition idle is Leomon's, retargeted onto this rig: chest and head turn in the world as Leomon's do, the
   pelvis moves as his (scaled to this rig's height), the arms hang where his hang and both feet stay planted (two-bone
@@ -9,8 +9,8 @@ wargreymon-picks.json), no poses.
 - The run and the battle walk are Myotismon's gait on this rig's longer legs: its upper body turns as his, each foot
   is planted on its own stance ticks and swings on his foot's path in between. They are written after the size pass
   (sizes.json "clips"), which would otherwise retime them.
-- `trim` holds what was then corrected by hand-tuned passes, as offsets from the retargeted pose in 4096ths of a turn:
-  the shin plates turned to face along the legs, and the loincloth and side plates kept out of them.
+- The run and the idle are then cleaned up on this rig's own geometry (wargreymon_polish.py): the shin plates turned to face
+  along the legs, and the loincloth and side plates kept out of them.
 - In the run the feet then take the pitch curve of Agumon's run, limited so that the claws stay on the floor.
 """
 import copy
@@ -24,6 +24,7 @@ import legik
 import mmd
 import motionstorage
 import retarget
+from tools.models.field_animations import wargreymon_polish
 
 ROOT = Path(__file__).resolve().parents[3]
 RECIPE = ROOT / 'content/models/imports/wargreymon-picks.json'
@@ -409,32 +410,21 @@ def gait(rig, name):
         lean = (clip[t][8][3] - shield) * par['back_plates'] * 360 / 4096
         for bone in PLATES:
             ps.set(bone, retarget.m3mul(ps.world(CHEST), retarget.m3mul(_pitch(lean), mmd.rot_matrix(*rest[bone][3:6]))))
-    springs(poses, rest, travel, par['springs'])
+    springs(poses, rest, travel, dict(par['springs'], **cfg.get('springs', {})))
     out = [ps.pose for ps in poses]
     out.append([list(v) for v in out[0]])
     out[-1][0][8] = -travel * ticks
     return out
 
 
-# ------------------------------------------------------------------ corrections
-def trimmed(rig, frames, trim):
-    """The retargeted frames with the recipe's offsets added to the rounded poses: `turns` per bone in 4096ths of a
-    turn, `pelvis` in model units. A foot with no offsets of its own keeps its rotation in the world when its shin
-    turns."""
-    out = [[[round(x) for x in v] if b else list(v) for b, v in enumerate(f)] for f in frames]
-    turns = trim.get('turns', {})
-    for t, pose in enumerate(out):
-        before = rig.rots(pose)
-        for bone, rows in turns.items():
-            pose[int(bone)][3:6] = [x + d for x, d in zip(pose[int(bone)][3:6], rows[t % len(rows)])]
-        if 'pelvis' in trim:
-            pose[PELVIS][6:9] = [x + d for x, d in zip(pose[PELVIS][6:9], trim['pelvis'][t % len(trim['pelvis'])])]
-        for _thigh, shin, foot in LEGS:
-            if str(foot) not in turns and str(shin) in turns:
-                local = retarget.m3mul(retarget.m3t(rig.rots(pose)[shin]), before[foot])
-                hint = out[t - 1][foot][3:6] if t else pose[foot][3:6]
-                pose[foot][3:6] = [round(x) for x in mmd.matrix_euler(local, hint)]
-    return out
+# ------------------------------------------------------------------ clean-up passes
+def polished(rig, frames):
+    """A cycle's ticks (no closing one) after wargreymon_polish (waist, shins, waist), rounded."""
+    out = [[list(v) for v in f] for f in frames]
+    rest = rig.clip(0)[0]
+    rest[0] = [4096] * 3 + [0] * 6
+    wargreymon_polish.polish(rig, out, rest, recipe()['polish'])
+    return [[[round(x) for x in v] if b else list(v) for b, v in enumerate(f)] for f in out]
 
 
 # ------------------------------------------------------------------ the run's feet
@@ -599,10 +589,14 @@ def feet(rig, frames):
 
 def authored(rig, name):
     """The finished ticks (without the closing one) of gait `name`."""
-    frames = trimmed(rig, gait(rig, name), recipe()[name].get('trim', {}))
-    if name == 'run':
-        frames = feet(rig, frames)
-    return frames[:-1]
+    closed = gait(rig, name)
+    frames = polished(rig, closed[:-1]) if recipe()[name]['clean'] else \
+        [[[round(x) for x in v] if b else list(v) for b, v in enumerate(f)] for f in closed[:-1]]
+    if name == 'run':                                   # the feet pass wants the closing tick, at its own root
+        frames.append([list(v) for v in frames[0]])
+        frames[-1][0] = list(closed[-1][0])
+        return feet(rig, frames)[:-1]
+    return frames
 
 
 def apply(data, skeleton, sid):
@@ -641,7 +635,7 @@ def write_poor_idle(data, skeleton, sid):
     rig = Rig(data, skeleton, sid)
     nb = rig.nb
     cfg = recipe()['poor_idle']
-    ticks = trimmed(rig, poor_idle(rig), cfg.get('trim', {}))
+    ticks = polished(rig, poor_idle(rig))
     model = mmd.MMD.parse(data, nb)
     model.type = sid
     rest, loop, _events = animsheet.slot_frames(model, nb, POOR_SLOTS[0])

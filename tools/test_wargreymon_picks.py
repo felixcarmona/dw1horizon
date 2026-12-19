@@ -1,5 +1,5 @@
 """WarGreymon's and ChaosGreymon's clips retargeted at build time (tools/models/field_animations/wargreymon_picks.py):
-the recipe, and the clips of a finished build (build/everything; WARGREYMON_BUILD names another one, skipped without
+its parameters, and the clips of a finished build (build/everything; WARGREYMON_BUILD names another one, skipped without
 it)."""
 import glob
 import json
@@ -18,14 +18,17 @@ BUILD = Path(os.environ.get('WARGREYMON_BUILD', ROOT / 'build/everything'))
 
 
 class Recipe(unittest.TestCase):
-    def test_holds_only_parameters_and_corrections(self):
-        recipe = picks.recipe()
-        for name in ('run', 'battle_walk', 'poor_idle'):
-            ticks = recipe[name]['ticks']
-            trim = recipe[name]['trim']
-            self.assertEqual(len(trim['pelvis']), ticks)
-            for rows in trim['turns'].values():
-                self.assertEqual(len(rows), ticks)
+    def test_holds_only_parameters(self):
+        """No list per tick and per bone: no pose or correction tables."""
+        def check(value, where):
+            if isinstance(value, dict):
+                for key, item in value.items():
+                    check(item, f'{where}.{key}')
+            elif isinstance(value, list):
+                self.assertFalse(any(isinstance(x, list) for x in value), where)
+                for i, item in enumerate(value):
+                    check(item, f'{where}[{i}]')
+        check(picks.recipe(), 'recipe')
 
     def test_both_species_take_the_clips(self):
         rows = json.loads((ROOT / 'content/models/imports/sizes.json').read_text())
