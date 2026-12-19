@@ -84,17 +84,21 @@ class NyokimonClips(unittest.TestCase):
                     self.assertGreaterEqual(eyes[i + 1][0] - tick, 2, slot)         # closed for two ticks or more
             self.assertEqual(sum(1 for _, src in eyes if src == (24, 0)), blinks, slot)
 
-    def test_the_mouth_windows_hold_tsunomons_mouth_texel_for_texel(self):
+    def test_the_mouth_windows_hold_tsunomons_mouth_shaded_in_fur(self):
         from tools.models.babies import nyokimon_mouth as mouth
         tim = mmd.Tim4(self.tim)
         face = mmd.Tim4(mmd.load_tim(str(ROOT / 'extracted/CHDAT/ALLTIM.TIM'), mouth.DONOR).to_bytes())
+        ramp = mouth.FUR + mouth.DARKER
         windows = [(48 + 24 * i, 16, frame) for i, frame in enumerate((96, 48, 72, 72))] + [(0, 24, 96)]
         for x, y, frame in windows:                       # closed, half, wide, wide, and the resting window
             patch = mouth.mouth_patch(face, frame)
             self.assertGreater(len(patch), 150, frame)
             for (u, v), theirs in patch.items():
-                self.assertEqual(tim.pal[mouth.FUR_ROW][tim.idx[(y + v) * tim.w + x + u]],
-                                 face.pal[mouth.SKIN_ROW][theirs], (x, u, v))
+                ours = tim.idx[(y + v) * tim.w + x + u]
+                if theirs in mouth.COLOURS:               # lines and red: Tsunomon's own colours
+                    self.assertEqual(tim.pal[mouth.FUR_ROW][ours], face.pal[mouth.SKIN_ROW][theirs], (x, u, v))
+                else:                                     # shaded skin: the fur's own tones, never Tsunomon's
+                    self.assertIn(ours, ramp, (x, u, v))
         # the programs copy all 24 rows of a frame onto the resting window
         sizes = set()
         model = mmd.MMD.parse(self.model, 6)
