@@ -1,0 +1,151 @@
+From 00854a6f78aa2657063ea8e5d519b8411f1a09fd Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 19 Dec 2026 09:05:02 +0000
+Subject: [PATCH] Add a script routine for a rewrite: the partner becomes its
+ recolour once per egg, keeping its line and care counts
+
+---
+ include/dw/mod_qol.h   |  3 ++-
+ include/dw/save_tags.h |  2 +-
+ include/dw/script.h    |  2 +-
+ src/main/mod_qol.c     | 17 +++++++++++++++++
+ src/main/partner.c     | 19 +++++++++++++------
+ 5 files changed, 34 insertions(+), 9 deletions(-)
+
+diff --git a/include/dw/mod_qol.h b/include/dw/mod_qol.h
+index 46ea7d12..cc48699d 100644
+--- a/include/dw/mod_qol.h
++++ b/include/dw/mod_qol.h
+@@ -47,7 +47,7 @@ typedef struct {
+ typedef struct {
+ 	uint8_t count;   /* entries in use */
+ 	uint8_t used;    /* rewinds this egg has made */
+-	uint8_t rewound; /* bit n: the partner was rewound out of level n (its tamer-level roll is not given again); bit 7: this egg had its remodel (digimon routine 18) */
++	uint8_t rewound; /* bit n: the partner was rewound out of level n (its tamer-level roll is not given again); bit 7: this egg had its remodel (digimon routine 18); bit 0: its rewrite (22) */
+ 	uint8_t pending; /* a rewind the script started, or an evolution item used (no tamer-level roll), for EVL_applyEvolution (always 0 when saved) */
+ 	ModLineEntry entry[MOD_LINE_MAX];
+ } ModPartnerLine;
+@@ -56,6 +56,7 @@ typedef struct {
+ extern ModPartnerLine MOD_PARTNER_LINE;
+ void modPartnerLineRecord(uint8_t *rec, int32_t load);
+ void modPartnerLinePush(int32_t oldType);
++void modPartnerRewriteKeep(void); /* routine 22 */
+ #define modPartnerLineStart() modPartnerLinePush(-1) /* a new egg */
+ void modPartnerLineQuery(int32_t start);
+ 
+diff --git a/include/dw/save_tags.h b/include/dw/save_tags.h
+index 11016df9..ab9c2d74 100644
+--- a/include/dw/save_tags.h
++++ b/include/dw/save_tags.h
+@@ -36,7 +36,7 @@
+ #define SAVE_TAG_CARD_COUNTS		0x000D /* nibbles for card ids 66..511, low nibble first (no longer written: SAVE_TAG_CARD_COPIES; read from older saves) */
+ #define SAVE_TAG_CARD_STOCK		0x000E /* u16[6] daily shop cards, 0xffff sold */
+ #define SAVE_TAG_TAMER_LOOK		0x000F /* MOD_TAMER_STATE: u8 look (0 = the original tamer), hair colour, face, shirt (0 = the original), shirt colour, trousers, their colour, shoes, their colour, backpack (0 = the original, 1 = none), its colour, hands (1 = small); older saves end earlier */
+-#define SAVE_TAG_PARTNER_LINE		0x0010 /* MOD_LINE_RECORD (83) bytes: u8 forms in use (0..5), u8 rewinds this egg used, u8 levels rewound out of (bit n; bit 7: this egg had its remodel), then 5 x 16 bytes, each the fields {species, hp, mp, off, def, speed, brain, lifetime, age, weight} packed low bit first in 10, 15, 15, 14, 14, 14, 14, 15, 8, 8 bits: the state each form of the line arrived with, newest (the current form) first (mod_qol.h, modPartnerLineRecord) */
++#define SAVE_TAG_PARTNER_LINE		0x0010 /* MOD_LINE_RECORD (83) bytes: u8 forms in use (0..5), u8 rewinds this egg used, u8 levels rewound out of (bit n; bit 7: this egg had its remodel; bit 0: its rewrite), then 5 x 16 bytes, each the fields {species, hp, mp, off, def, speed, brain, lifetime, age, weight} packed low bit first in 10, 15, 15, 14, 14, 14, 14, 15, 8, 8 bits: the state each form of the line arrived with, newest (the current form) first (mod_qol.h, modPartnerLineRecord) */
+ #define SAVE_TAG_CARD_COPIES		0x0011 /* u8[CARD_EXTRA_BYTES] MOD_CARD_EXTRA (cards.h): the high three bits of the counts of cards 1..64, then cards 66.. three to 20 bits (c0 + 100 c1 + 10000 c2); supersedes SAVE_TAG_CARD_COUNTS, which is still read */
+ #define SAVE_TAG_REQUIRED		0x8000
+ #define SAVE_TAG_TECHNIQUE_LAYOUT	0x8003 /* u8: 1 = option A animation slots, 2 = and the learned bits 64..87 are the new rows' techniques, 3 = and 88..103; required to prevent silent downgrade substitution */
+diff --git a/include/dw/script.h b/include/dw/script.h
+index 1bc45ed8..89a28d96 100644
+--- a/include/dw/script.h
++++ b/include/dw/script.h
+@@ -196,7 +196,7 @@ typedef struct {
+  */
+ #define SCRIPT_NUM_WREGS		64
+ #define SCRIPT_WREG_CHOSEN_ITEM		62
+-#define SCRIPT_WREG_EVOLUTION_TARGET	61 /* MOD: the species CALL_DIGIMON_ROUTINE 12, 15 and 18 evolve the partner into */
++#define SCRIPT_WREG_EVOLUTION_TARGET	61 /* MOD: the species CALL_DIGIMON_ROUTINE 12, 15, 18 and 22 evolve the partner into */
+ 
+ typedef struct {
+ 	uint8_t smth[212];
+diff --git a/src/main/mod_qol.c b/src/main/mod_qol.c
+index 5ab4f320..914669cb 100644
+--- a/src/main/mod_qol.c
++++ b/src/main/mod_qol.c
+@@ -394,6 +394,15 @@ int32_t modTrainStopReason(int32_t t0, int32_t tiredAt)
+  */
+ extern int16_t EVOLUTION_TARGET;
+ ModPartnerLine MOD_PARTNER_LINE;
++extern uint8_t HAS_USED_EVOITEM;
++static int16_t rewriteKeep[3]; /* MOD (rewrite): weight, care mistakes and battles from before the scene */
++
++void modPartnerRewriteKeep(void)
++{
++	rewriteKeep[0] = PARTNER_PARA.weight;
++	rewriteKeep[1] = PARTNER_PARA.careMistakes;
++	rewriteKeep[2] = PARTNER_PARA.battles;
++}
+ 
+ static void modPartnerLineFill(ModLineEntry *e)
+ {
+@@ -424,6 +433,14 @@ void modPartnerLinePush(int32_t oldType)
+ 	} else if (PARTNER_ENTITY.digimonEntity.entity.type == DIGIMON_SUKAMON
+ 	           || (oldType == DIGIMON_SUKAMON && l->count != 0 && l->entry[0].species == PARTNER_ENTITY.digimonEntity.entity.type)) {
+ 		goto traits;
++	} else if (HAS_USED_EVOITEM == 2) { /* MOD (rewrite): the same form in new code, not one more form */
++		if (l->count != 0 && l->entry[0].species == oldType) {
++			l->entry[0].species = PARTNER_ENTITY.digimonEntity.entity.type;
++		}
++		PARTNER_PARA.weight = rewriteKeep[0];
++		PARTNER_PARA.careMistakes = rewriteKeep[1];
++		PARTNER_PARA.battles = rewriteKeep[2];
++		goto traits;
+ 	}
+ 	if (l->count >= MOD_LINE_MAX) {
+ 		l->count = MOD_LINE_MAX - 1;
+diff --git a/src/main/partner.c b/src/main/partner.c
+index a5e0d286..dcc98bb8 100644
+--- a/src/main/partner.c
++++ b/src/main/partner.c
+@@ -1267,6 +1267,7 @@ uint8_t routine;
+ {
+ 	int32_t i;
+ 	int32_t state; /* MOD (remodel) */
++	int32_t once; /* MOD (rewrite) */
+ 
+ 	switch (routine) {
+ 	case 0:
+@@ -1347,6 +1348,7 @@ uint8_t routine;
+ 	case 12:
+ 	case 15:
+ 	case 18:
++	case 22:
+ 		/* MOD: an evolution the partner has to have earned. The target (any id) comes in a wide register; it starts
+ 		   only when the options allow the species, its model fits and the partner has the stats the target asks for.
+ 		   p254 tells the script: 1 started, 0 refused. Routine 15 is routine 10 for any id: forced, so it does not
+@@ -1354,20 +1356,25 @@ uint8_t routine;
+ 		   Routine 18 is a remodel: forced as 15, a change of form and nothing more (EVL_applyEvolution gives no
+ 		   stats, no lifetime and no tamer level while HAS_USED_EVOITEM is set), once per egg (bit 7 of the line's
+ 		   rewound). It reads p254: 0 only asks, anything else starts it; it answers 2 when this egg had its
+-		   remodel, 1 it can (or it started), 0 refused. */
++		   remodel, 1 it can (or it started), 0 refused.
++		   Routine 22 is a rewrite: a remodel into a recolour, asked and answered the same way, once per egg on its own
++		   (bit 0 of rewound: levels start at 1). The weight, care mistakes and battles stay, and the line keeps one
++		   form, now the new species (mod_qol.c, modPartnerLinePush; HAS_USED_EVOITEM 2). */
+ 		i = scriptEvolutionTarget();
+-		state = routine == 18 ? readPStat(PSTAT_254) : 1;
++		once = routine == 18 ? 0x80 : routine == 22 ? 1 : 0;
++		state = once ? readPStat(PSTAT_254) : 1;
+ 		writePStat(PSTAT_254, 0);
+-		if (routine == 18 && (MOD_PARTNER_LINE.rewound & 0x80)) {
++		if (MOD_PARTNER_LINE.rewound & once) {
+ 			writePStat(PSTAT_254, 2);
+ 		} else if (modSpeciesAllowed(i) && isPartnerModelFit(i) &&
+ 		    (routine != 12 ||
+ 		     (evoRequirementsMet(PARTNER_ENTITY.digimonEntity.entity.type, i, 0, 0) & EVO_MET_STATS))) {
+ 			writePStat(PSTAT_254, 1);
+ 			if (state != 0) {
+-				if (routine == 18) {
+-					HAS_USED_EVOITEM = 1;
+-					MOD_PARTNER_LINE.rewound |= 0x80;
++				if (once) {
++					HAS_USED_EVOITEM = routine == 22 ? 2 : 1;
++					MOD_PARTNER_LINE.rewound |= once;
++					modPartnerRewriteKeep(); /* read back by a rewrite only */
+ 				}
+ 				EVOLUTION_TARGET = i;
+ 				partnerSetState(13);
+-- 
+2.55.0
+

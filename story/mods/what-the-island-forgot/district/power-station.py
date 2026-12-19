@@ -1,5 +1,5 @@
 # 360, the Power Station: the battery that lights the Works. Datamon, from Factorial Town, reads the code Digimon are written
-# in; his service, "Rewrite", waits for its list of species (the Council, 2026-12), so for now he only introduces himself.
+# in: his service, "Rewrite", is in city/datamon-rewrite.py.
 # Once recruited, Andromon stands by the battery at night (19:00-07:00; its `when=` below; by day it is at Factorial Town 157,
 # arcs/factory/andromon-power.py): the once-only greeting, the card duel offer and the remodel are here.
 from dw import *
@@ -15,7 +15,9 @@ andromon = power_station.npc(Species.Andromon160, at=(-300, -450), range=0, sect
 
 @datamon.on_talk
 def talk():
-    say(t("datamon.rewrite.intro"))
+    # in the dispenser's library (city/datamon-rewrite.py)
+    engine.arg.set(15)      # the library's argument
+    jump_to_script(219, 56)
 
 
 @andromon.on_talk
