@@ -100,8 +100,8 @@ class CupPrizes(unittest.TestCase):
             self.assertEqual(want[cup], (5, 1, [ids[item]]), cup)
 
     def test_specialty_cups_pay_8000_bits_and_the_councils_items(self):
-        # 2026-12-17 (Panon): every specialty cup 8000 Bits and an item (the Filth Cup 5000 and Sunglasses). The council's
-        # evolution items (132 to 138, content/items) pay Thunder, Cool, Gaia, Unholy, Holy, Blade and Rock; the Coral Charm
+        # 2026-12-17 (Panon): every specialty cup 8000 Bits and an item (the Dirty Cup 5000 and Sunglasses). The council's
+        # evolution items (132 to 138, content/items) pay Thunder, Cool, Gaia, Dark, Holy, Blade and Rock; the Coral Charm
         # (113) and the Metal Part, Noble Mane and Giga Hand exist
         ids = dict((n, int(v)) for n, v in re.findall(r'^    (\w+) = (\d+)$', (ROOT / 'typings/dw/__init__.pyi').read_text()
                                                       .split('class Item(')[1].split('\nclass ')[0], re.M))

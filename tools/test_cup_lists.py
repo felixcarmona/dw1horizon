@@ -151,7 +151,7 @@ class CupLists(unittest.TestCase):
 
     def test_the_seven_new_species_keep_their_types_but_are_in_no_type_cup(self):
         # 2026-12-18 (council): they are partner species whose types stay in the species data (wiki, tags) but they neither
-        # enter nor are drawn in the Dino, Beast, Humanoid and Aberration cups: their type-cup bits are unset
+        # enter nor are drawn in the Dino, Beast, Human and Aberration cups: their type-cup bits are unset
         names = {483: 'FeralGreymon', 484: 'WereGururumon', 485: 'MetalGururumon', 486: 'ZwartOmnimon', 487: 'Citramon',
                  488: 'Magemon', 489: 'Kogamon'}
         self.assertEqual(TYPE_CUP_EXCLUDED, set(names))
@@ -472,7 +472,7 @@ class CupLists(unittest.TestCase):
                 self.assertEqual(rivals, [], (view, cup))
 
     def test_specialty_cups_have_no_entry_requirement(self):
-        # 2026-12-17 (Panon, the council's proposal): the specialty cups and the Filth Cup ask for nothing to enter: whoever
+        # 2026-12-17 (Panon, the council's proposal): the specialty cups and the Dirty Cup ask for nothing to enter: whoever
         # meets the rule (a partner species, the disc's or Horizon's) may enter; the pool that may enter is also the pool of
         # rivals (std_setup.c STD_pickOpponents)
         for view in [SCRIPT] + COPIES:

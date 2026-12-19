@@ -862,7 +862,7 @@ _RESIDENTS = None
 
 def cup_recruit_bit(t):
     """Bit 12 of the cup tag: the species is obtained by recruiting an NPC (a city resident, content/tables/city-residents.json,
-    the disc's and Horizon's alike). The specialty cups (and the Filth Cup) draw it as a rival only once it is recruited."""
+    the disc's and Horizon's alike). The specialty cups (and the Dirty Cup) draw it as a rival only once it is recruited."""
     global _RESIDENTS
     if _RESIDENTS is None:
         with open(os.path.join(ROOT, 'content/tables/city-residents.json')) as f:
