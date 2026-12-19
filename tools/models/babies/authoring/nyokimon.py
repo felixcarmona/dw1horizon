@@ -303,6 +303,19 @@ for k in range(SIDES):
         for P in ((a0, b0, b1), (a0, b1, a1)):
             mesh.tri(P, [WHITE_UV] * 3, [UP] * 3, ROW_FLAT, inward)
 
+# ------------------------------------------------------------------ the front slope
+# The idle pose leans forward and Botamon's body sits behind the tip's axis, so from the side the upper front slope
+# looked thinner than the back one. Its front half (body, tip, rim and neck) is filled out by this much to match.
+FILL = [(-116.0, 0.0), (-108.0, 0.3), (-99.0, 2.0), (-88.0, 3.5), (-78.0, 4.0), (-68.0, 2.8), (-60.0, 2.0), (-36.0, 0.0)]
+MIDDLE = -2.0                   # z of the body's middle
+for i, (x, y, z, pad) in enumerate(mesh.v):
+    gx, gy, gz = ground(i)
+    r = math.hypot(gx, gz - MIDDLE)
+    if gz < MIDDLE and r:
+        dz = float(np.interp(gy, [p[0] for p in FILL], [p[1] for p in FILL])) * (MIDDLE - gz) / r
+        mesh.v[i] = (x, y, int(round(z - SIZE * dz)), pad)
+mesh.vi = {v[:3]: i for i, v in enumerate(mesh.v)}
+
 # ------------------------------------------------------------------ the stem
 mesh.part = 1
 
