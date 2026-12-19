@@ -110,6 +110,7 @@ bone_field_visited = flag()
 # Shared first sighting of either rumour hunter in Native Forest or Gear Savanna.
 hunter_noticed = flag()
 HUNTER_PRESENT_PSTAT = 120  # unsaved night-model witness, reset on either hunter screen
+MACHINEDRAMON_HERE = 120    # the same scratch pstat on screen 160 (arcs/factory/machinedramon.py): the room was entered with Machinedramon in it
 
 # After the ending (arcs/postgame/blackwargreymon.py): the first win in the Back Dimension pays once; the fight itself stays.
 rift_duel_won = flag()

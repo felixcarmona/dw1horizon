@@ -142,6 +142,37 @@ def most_at_once(journal, only=None):
     return top
 
 
+def starved_sleeps():
+    """A step whose first unit gets no memory sleeps between looks: wait([]) returns at once on Windows (a busy loop)."""
+    class Empty:                    # a pool with nothing free for the first looks
+        looks = 0
+
+        def take(self, mib, rank, me):
+            self.looks += 1
+            return 0 if self.looks < 4 else mib
+
+        def give(self, mib):
+            pass
+
+        def clear(self, me):
+            pass
+
+    waited, slept = [], []
+    from multiprocessing import connection
+    real = connection.wait, runner.time.sleep, runner._mem
+    connection.wait = lambda conns, timeout=None: waited.append(len(conns)) or real[0](conns, timeout)
+    runner.time.sleep = lambda s: slept.append(s) or real[1](s)
+    runner._mem = Empty()
+    try:
+        with tempfile.TemporaryDirectory() as t:
+            got = runner.run_units(Ctx(t, None, jobs=2), [runner.Unit(n, os.getpid, ()) for n in ('one', 'two')])
+    finally:
+        connection.wait, runner.time.sleep, runner._mem = real
+    ok = len(got) == 2 and 0 not in waited and slept.count(runner.BUDGET_POLL) == 3
+    print(f'  {"ok  " if ok else "FAIL"}  no memory free: {slept.count(runner.BUDGET_POLL)} sleeps, waits on {waited}')
+    return ok
+
+
 def run(method):
     os.environ['DERIVE_START'] = method
     print(f'{method}:')
@@ -197,6 +228,7 @@ def run(method):
         print(f'  {"ok  " if ok else "FAIL"}  a failing step: "{got}" in {secs:.1f} s, {len(left)} processes left')
         good &= ok
         sys.path.remove(t); sys.path.remove(broken)
+        good &= starved_sleeps()
     return good
 
 

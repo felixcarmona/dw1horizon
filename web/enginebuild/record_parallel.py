@@ -16,17 +16,20 @@ import record_groups
 
 # Stable estimates, independent of scheduling and machine load. Actual durations
 # belong in the private timings sidecar, never in the recorded dependency graph.
-ESTIMATES = {'imports': 6, 'maps': 12, 'models': 8, 'retouch': 5,
-             'story': 70, 'signs': 510, 'screens': 75, 'localize': 100}
+# Rounded from native recordings (a job's step and part); the scheduler starts the
+# longest remaining path first, so a long single job (species, localize, screens,
+# plan) must not read as a short one.
+ESTIMATES = {'imports': 6, 'maps': 3, 'models': 3, 'retouch': 2, 'overlays': 6,
+             'story': 20, 'signs': 25, 'species': 300, 'localize': 150,
+             'screens': 90, 'plan': 45, 'sound': 35, 'cards': 25}
+FINISHES = {'story': 30}
 
 
 def estimate(spec):
-    if spec['part'] in ('prepare', 'units', 'finish'):
+    if spec['part'] == 'finish':
+        return FINISHES.get(spec['step'], 1)
+    if spec['part'] in ('prepare', 'units'):
         return 1
-    if spec['step'] == 'signs' and '/' in spec['name']:
-        return 64
-    if spec['step'] == 'story' and 'base' in spec['name']:
-        return 20
     return ESTIMATES.get(spec['step'], 5)
 
 

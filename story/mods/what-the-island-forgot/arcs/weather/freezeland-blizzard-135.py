@@ -1,10 +1,10 @@
-# Freezeland (screen 135, FRZL16): a second Sorcermon is out in the blizzard (Panon's request), on the upper-left ice floe, the spot Council marked.
+# Freezeland (screen 135, FRZL16): a second Sorcermon is out in the blizzard (Panon's request), on the big ice floe on the right, the spot Council marked.
 # The same visitor as on screen 89 (freezeland-blizzard.py): same stats, same fight, same Power Ice.
 from dw import *
 from dw.base.freezeland_135 import freezeland
 from ...state import daily_gifts
 
-blizzard_sorcermon_135 = freezeland.npc(Species.Sorcermon, at=(-920, 4277), hp=2600, mp=3600, offense=600, defense=300, speed=205, brain=180, bits=700,
+blizzard_sorcermon_135 = freezeland.npc(Species.Sorcermon, at=(-1123, 2564), hp=2600, mp=3600, offense=600, defense=300, speed=205, brain=180, bits=700,
                                     autotalk=True, flees=True, still=True, when=weather.blizzard)
 
 

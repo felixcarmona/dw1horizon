@@ -62,6 +62,26 @@ def cup_lists(text, parts=(1, 2)):
     return [tuple(read(entries[4 * c + p]) for p in parts) for c in range(len(CUPS))]
 
 
+def cup_opens(requirement, last, set_):
+    """isTournamentEnabled (dget.c) for the resident triggers `set_` (ids), `last` being the cup's last list."""
+    least, wins, kind = requirement
+    if least == 0 or kind == 100:
+        return True
+    # the first count: the list's own ids, or every flag when it is empty
+    if sum(t in set_ for t in last) < least if last else len(set_) < least:
+        return False
+    if kind < 3:
+        return True
+    if not last:                        # empty: every id up to the kind
+        return sum(t <= kind for t in set_) >= wins
+    count = 0
+    for t in last:                      # the C stops at the first id past the kind, not at the list's end
+        if t > kind:
+            break
+        count += t in set_
+    return count >= wins
+
+
 class CupLists(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -172,8 +192,7 @@ class CupLists(unittest.TestCase):
 
     def test_version_h_cup_takes_exactly_its_twenty_and_opens_with_the_recruitable_ones(self):
         # 2026-12-17 (Panon): entrants and rivals are the same twenty species (rule kind 9, bit 24); the cup opens once every
-        # one of them the player recruits (a city resident: bit 25, 18 of the 20) is recruited, and once the recruit changes
-        # add Zudomon to the roster 219 joins bit 25 (this test then asks for it)
+        # one of them the player recruits (a city resident: bit 25, 19 of the 20, all but Veemon) is recruited
         import json
         types = json.load(open(ROOT / 'content/tables/cup-types.json'))
         names = ('Veemon Hawkmon Armadillomon Candlemon Mushroomon Floramon Tapirmon Kotemon Bearmon Digmon Wizardmon Starmon '
@@ -185,7 +204,7 @@ class CupLists(unittest.TestCase):
         self.assertEqual(self.lists[CUPS.index('VersionH')][1], [RULE_MARK, 9, 24])
         residents = {r['id'] for r in json.load(open(ROOT / 'content/tables/city-residents.json'))}
         self.assertEqual(sorted(types['versionHRecruit']), sorted(set(want) & residents))
-        self.assertEqual(len(types['versionHRecruit']), 18)
+        self.assertEqual(len(types['versionHRecruit']), 19)
         for view in [SCRIPT] + COPIES:
             lists = cup_lists(view.with_suffix('.py').read_text(), (0, 3))
             self.assertEqual(lists[CUPS.index('VersionH')][0], [1, 0, 100], view)
@@ -229,25 +248,22 @@ class CupLists(unittest.TestCase):
                 self.assertTrue(any(self.holds(self.lists[CUPS.index(c)][1], t) for c in 'DCBAS'), s['name'])
 
     def test_every_cup_opens_with_the_flags_the_build_can_set(self):
-        # A cup is listed only when its requirement (minimum, wins, kind) holds (isTournamentEnabled, dget.c): at least
-        # `minimum` of the triggers 200 + id of the cup's last list are set (an empty list counts them all), and for a kind
-        # of 3 or more, `wins` of those up to id `kind`. The build sets 200 + id below 112 only for city residents (lower.py,
-        # recruit and recruitable), so every requirement must be met by the residents alone. (Kind 2 also counts the
-        # screen's own list; that part is the original's and is not checked here.)
+        # A cup is listed only when its requirement (minimum, wins, kind) holds: isTournamentEnabled (dget.c, as patched),
+        # modelled by cup_opens below. The build sets the triggers 200 + id below 112 only for city residents (lower.py,
+        # recruit and recruitable), so every requirement must be met by the residents alone. Not modelled: kind 2 also
+        # counts the screen's own list (the original's), and kind 100 (the V-H cup) reads the cup tags of DIGI.DAT.
         from dws import recruitment
         set_ = {t for t in recruitment.roster() if t < 112}
         for view in [SCRIPT] + COPIES:
-            for cup, ((least, wins, kind), last) in zip(CUPS, cup_lists(view.with_suffix('.py').read_text(), (0, 3))):
-                if least == 0:
-                    continue
-                self.assertGreaterEqual(len(set_.intersection(last) if last else set_), least, (view, cup))
-                if kind >= 3:
-                    upto = []
-                    for t in (last or sorted(set_)):
-                        if t > kind:
-                            break
-                        upto.append(t)
-                    self.assertGreaterEqual(len(set_.intersection(upto)), wins, (view, cup))
+            for cup, (requirement, last) in zip(CUPS, cup_lists(view.with_suffix('.py').read_text(), (0, 3))):
+                self.assertTrue(cup_opens(requirement, last, set_), (view.parent.name, cup, requirement))
+
+    def test_an_empty_requirement_list_counts_the_residents_up_to_the_kind(self):
+        self.assertTrue(cup_opens([8, 4, 61], [], {1, 2, 3, 61, 100, 101, 102, 103}))
+        self.assertFalse(cup_opens([8, 4, 61], [], {1, 2, 3, 62, 100, 101, 102, 103}))    # three up to id 61
+        self.assertFalse(cup_opens([8, 4, 61], [], {1, 2, 3, 4, 5, 6, 7}))               # seven residents
+        patch = (ROOT / 'mods/patches/Type-cups-open-again-an-empty-requirement-list-count.patch').read_text()
+        self.assertIn('for (trigIdx = 0; trigIdx <= reqType; trigIdx++)', patch)
 
     def test_a_version_cup_takes_only_its_v_pet(self):
         for cup, ids in VERSION_CUPS.items():

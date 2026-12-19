@@ -1,9 +1,9 @@
-# Freezeland (screen 89): a Sorcermon is out in the blizzard.
+# Freezeland (screen 89): a Sorcermon is out in the blizzard, on the spot Council marked on the right of the corridor, south of the trigger band.
 from dw import *
 from dw.base.freezeland_89 import freezeland
 from ...state import daily_gifts
 
-blizzard_sorcermon = freezeland.npc(Species.Sorcermon, at=(-150, -150), hp=2600, mp=3600, offense=600, defense=300, speed=205, brain=180, bits=700,
+blizzard_sorcermon = freezeland.npc(Species.Sorcermon, at=(850, -2126), hp=2600, mp=3600, offense=600, defense=300, speed=205, brain=180, bits=700,
                                     autotalk=True, flees=True, still=True, when=weather.blizzard)
 
 

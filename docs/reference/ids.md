@@ -419,8 +419,10 @@ The save copies the first 0x17C bytes: 212 + 33 + 100 + the first **35 pstats**.
   | 0x200 + species | raised (species < 63) |
   | 650–716 | chests |
 
-  A won cup sets 15 + cup for the cups 0–22. The Field cups (30–37) set 57, 62, 63, 85, 99, 102, 119 and 138, and the
-  Dark, Holy, Aqua, Blade and Gaia cups (38–42) set 314–318 the Aberration cup (43) sets 327 and the V-H cup (44) 328 (`modCupWonTrigger`); cups 23–29 set 145, 146, 156, 157, 177,
+  A won cup sets 15 + cup for the cups 0–21. The Beetle cup (22) sets 361 (its 15 + cup, 37, is the tournament
+  registration). The Field cups (30–37) set 57, 62, 63, 85, 99, 102, 119 and 138, and the
+  Dark, Holy, Aqua, Blade and Gaia cups (38–42) set 314–318, the Aberration cup (43) sets 327 and the V-H cup (44) 586
+  (0x200 + 74, a species with no raised flag; `modCupWonTrigger`); cups 23–29 set 145, 146, 156, 157, 177,
   183 and 184. All are kept by New Game+. Cups 24–26 are removed, so 156, 157 and 177 are never set now.
 
   The medals: 0x16C + medal for 0-19, 641 for 20, 643-648 for 21-26 and 637-639 for 27-29 (`MEDAL_TRIGGER`; a medal
