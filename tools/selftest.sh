@@ -96,6 +96,7 @@ run buster-dive-tests $PY -m unittest tools.test_buster_dive
 run finisher-balance-tests $PY -m unittest tools.test_finisher_balance
 run unique-finisher-tests $PY -m unittest tools.test_unique_finishers
 run patch-series-tests $PY tools/test_patch_series.py
+run weather-tests $PY tools/test_weather.py                     # the draw is keyed by the weather group; the tables agree with the patch
 run map-script-max-tests $PY -m unittest tools.test_map_script_max   # the tools' DG.SCN entry limit is the executable's
 run script-buffers-tests $PY -m unittest tools.test_script_buffers   # the audit fails an oversize DG.SCN/MAPHEAD, passes a fitting one
 # the finished build's own DG.SCN / MAPHEAD.SCN of every language (a derived build, as in the release selftest)

@@ -50,8 +50,8 @@
  "s102.sec10.u0": [
   [
    "- Catégorie D -",
-   "Un tournoi surtout pour",
-   "les Digimon Disciples.",
+   "Un tournoi pour les Digimon",
+   "Disciples et Champions.",
    "",
    "",
    "Duels, 3 tours, 8 inscrits",
@@ -61,8 +61,8 @@
  "s102.sec10.u1": [
   [
    "- Catégorie C -",
-   "Un tournoi surtout pour",
-   "les Digimon Champions.",
+   "Digimon Disciples et Champions.",
+   "Rivaux : tous Champions.",
    "",
    "",
    "Duels, 3 tours, 8 inscrits",
@@ -72,8 +72,8 @@
  "s102.sec10.u2": [
   [
    "- Catégorie B -",
-   "Pour les Digimon Champions",
-   "sûrs de leur force.",
+   "Pour les Digimon Champions et",
+   "Ultimes sûrs de leur force.",
    "",
    "",
    "Duels, 3 tours, 8 inscrits",
@@ -83,8 +83,8 @@
  "s102.sec10.u3": [
   [
    "- Catégorie A -",
-   "Un tournoi surtout pour",
-   "les Digimon Ultimes.",
+   "Digimon Ultimes et Méga.",
+   "Rivaux : tous Ultimes.",
    "",
    "",
    "Duels, 3 tours, 8 inscrits",
@@ -94,28 +94,27 @@
  "s102.sec10.u4": [
   [
    "- Catégorie S -",
-   "Là où se réunissent",
-   "les Digimon les plus forts.",
+   "Seuls les Digimon Méga.",
+   "Les plus forts de tous.",
    "",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : vainqueurs Catégorie A"
+   "Accès : ouvert à tous"
   ]
  ],
  "s102.sec10.u5": [
   [
-   "- Catégorie R -",
-   "Une bataille royale gagnée",
-   "par la ruse et la tactique.",
+   "- Catégorie E -",
+   "Seuls les Digimon Disciples",
+   "peuvent monter sur ce ring.",
+   "Combats à durée limitée.",
    "",
-   "",
-   "À quatre, 2 tours, 8 inscrits",
-   "Accès : ouvert à tous"
+   "Duels, 3 tours, 8 inscrits"
   ]
  ],
  "s102.sec10.u6": [
   [
-   "- Coupe Version 1 -",
+   "- Coupe V-1 -",
    "Couronne le meilleur des",
    "Digimon de la Version 1.",
    "Combats à durée limitée.",
@@ -126,7 +125,7 @@
  ],
  "s102.sec10.u7": [
   [
-   "- Coupe Version 2 -",
+   "- Coupe V-2 -",
    "Couronne le meilleur des",
    "Digimon de la Version 2.",
    "Combats à durée limitée.",
@@ -137,7 +136,7 @@
  ],
  "s102.sec10.u8": [
   [
-   "- Coupe Version 3 -",
+   "- Coupe V-3 -",
    "Couronne le meilleur des",
    "Digimon de la Version 3.",
    "Combats à durée limitée.",
@@ -148,7 +147,7 @@
  ],
  "s102.sec10.u9": [
   [
-   "- Coupe Version 4 -",
+   "- Coupe V-4 -",
    "Couronne le meilleur des",
    "Digimon de la Version 4.",
    "Combats à durée limitée.",
@@ -159,13 +158,13 @@
  ],
  "s102.sec10.u10": [
   [
-   "- Coupe Version O -",
-   "Accès : tout Digimon Méga, et",
-   "de la Version O : Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "- Coupe V-0 -",
+   "Accès : Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon et Gigadramon.",
-   "Duels, 3 tours, 8 inscrits"
+   "Panjyamon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s102.sec10.u11": [
@@ -176,7 +175,7 @@
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : Digimon Feu"
+   "Accès : Ultime/Méga Digimon Feu"
   ]
  ],
  "s102.sec10.u12": [
@@ -187,18 +186,18 @@
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : Digimon Combat"
+   "Accès : Ultime/Méga Digimon Combat"
   ]
  ],
  "s102.sec10.u13": [
   [
-   "- Coupe Tonnerre et Vent -",
+   "- Coupe Tonnerre -",
    "Couronne le roi des Digimon",
    "du ciel et de la tempête.",
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : Digimon Air"
+   "Accès : Ultime/Méga Digimon Air"
   ]
  ],
  "s102.sec10.u14": [
@@ -209,18 +208,18 @@
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : Digimon Glace"
+   "Accès : Ultime/Méga Digimon Glace"
   ]
  ],
  "s102.sec10.u15": [
   [
-   "- Coupe Nature -",
+   "- Coupe Gaïa -",
    "Couronne le roi des Digimon",
    "amoureux de la nature.",
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : Digimon Nature"
+   "Accès : Ultime/Méga Digimon Nature"
   ]
  ],
  "s102.sec10.u16": [
@@ -231,7 +230,7 @@
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : Digimon Méca"
+   "Accès : Ultime/Méga Digimon Méca"
   ]
  ],
  "s102.sec10.u17": [
@@ -291,7 +290,7 @@
  ],
  "s102.sec10.u22": [
   [
-   "- Coupe Disciple -",
+   "- Catégorie E -",
    "Seuls les Digimon Disciples",
    "peuvent monter sur ce ring.",
    "Combats à durée limitée.",
@@ -441,13 +440,13 @@
  ],
  "s102.sec10.u37": [
   [
-   "- Coupe Ténèbres -",
+   "- Coupe Impie -",
    "Couronne le meilleur Digimon",
    "de spécialité Ténèbres.",
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : Digimon Ténèbres"
+   "Accès : Ultime/Méga Digimon Ténèbres"
   ]
  ],
  "s102.sec10.u38": [
@@ -458,7 +457,7 @@
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : Digimon Lumière"
+   "Accès : Ultime/Méga Digimon Lumière"
   ]
  ],
  "s102.sec10.u39": [
@@ -469,7 +468,7 @@
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : Digimon Eau"
+   "Accès : Ultime/Méga Digimon Eau"
   ]
  ],
  "s102.sec10.u40": [
@@ -480,18 +479,40 @@
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : Digimon Arme"
+   "Accès : Ultime/Méga Digimon Arme"
   ]
  ],
  "s102.sec10.u41": [
   [
-   "- Coupe Gaïa -",
+   "- Coupe Roche -",
    "Couronne le meilleur Digimon",
    "de spécialité Terre.",
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : Digimon Terre"
+   "Accès : Ultime/Méga Digimon Terre"
+  ]
+ ],
+ "s102.sec10.u42": [
+  [
+   "- Coupe Aberration -",
+   "Les Digimon contre nature",
+   "mesurent leur force.",
+   "Combats à durée limitée.",
+   "",
+   "Duels, 3 tours, 8 inscrits",
+   "Accès : liste fixe"
+  ]
+ ],
+ "s102.sec10.u43": [
+  [
+   "- Coupe V-H -",
+   "Couronne le meilleur des",
+   "Digimon de la Version H.",
+   "Combats à durée limitée.",
+   "",
+   "Duels, 3 tours, 8 inscrits",
+   "Accès : Digimon Version H"
   ]
  ],
  "s102.sec51.u0": [
@@ -506,14 +527,14 @@
  ],
  "s102.sec51.u2": [
   [
-   "Encore préparer. Entrer le 22,",
+   "Encore préparer. Entrer le 6 ou le 21,",
    "entre 10 h et 23 h."
   ]
  ],
  "s102.sec51.u3": [
   [
    "Dommage. Tournoi déjà fini.",
-   "Revenir l'an prochain."
+   "Revenir la prochaine fois."
   ]
  ],
  "s102.sec81.m0.o0": "Explique-moi",
@@ -525,7 +546,7 @@
  "s102.sec81.u0": [
   [
    "Dommage. Inscriptions finies.",
-   "Attendre encore un an."
+   "Attendre la prochaine fois."
   ]
  ],
  "s102.sec81.u1": [
@@ -537,7 +558,7 @@
  "s102.sec81.u2": [
   [
    "Tournoi juste fini. Attendre",
-   "encore un an."
+   "la prochaine fois."
   ]
  ],
  "s102.sec81.u3": [
@@ -553,7 +574,7 @@
  ],
  "s102.sec81.u5": [
   [
-   "Le 22, tournoi réservé aux",
+   "Les 6 et 21, tournoi réservé aux",
    "Digimon insectes. Pouvoir",
    "s'inscrire maintenant. Pas"
   ],
@@ -572,7 +593,7 @@
  "s102.sec81.u7": [
   [
    "Tournoi juste fini. Attendre",
-   "encore un an."
+   "la prochaine fois."
   ]
  ],
  "s102.sec81.u8": [
@@ -616,33 +637,11 @@
  ],
  "s102.sec82.u3": [
   [
-   "Prix du vainqueur : 5000 Bits !",
-   "{color 6}Perle scarabée{color 1} obtenue !"
+   "Prix du vainqueur : 8000 Bits !",
+   "{color 6}Viande géante{color 1} obtenue !"
   ]
  ],
  "s102.sec82.u4": [
-  [
-   "Inventaire plein !"
-  ]
- ],
- "s102.sec82.u5": [
-  [
-   "Deuxième prix : 2000 Bits !",
-   "{color 6}Casque à cornes{color 1} obtenu !"
-  ]
- ],
- "s102.sec82.u6": [
-  [
-   "Inventaire plein !"
-  ]
- ],
- "s102.sec82.u7": [
-  [
-   "Deuxième prix : 2000 Bits !",
-   "{color 6}Mâchoire ciseaux{color 1} obtenue !"
-  ]
- ],
- "s102.sec82.u8": [
   [
    "Inventaire plein !"
   ]
@@ -903,7 +902,7 @@
  ],
  "s104.sec6.u4": [
   [
-   "S'inscrire avant 10 h le 22,",
+   "S'inscrire avant 10 h le 6 ou le 21,",
    "sinon pas entrer."
   ]
  ],

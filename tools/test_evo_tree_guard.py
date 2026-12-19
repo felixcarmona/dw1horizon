@@ -63,7 +63,7 @@ class GuardTests(unittest.TestCase):
         _, reqs, levels = T.model(self.sp)
         p = self.names['KingSukamon']
         c = self.names['KingEtemon']
-        first = self.names['BlackKingNumemon']
+        first = self.names['KingNumemon']
         reqs[first] = dict(reqs[c])
         stats = dict(zip(T.ALL, (5000, 5000, 500, 500, 500, 500)))
         self.assertEqual(T.E.pick(p, [first, c], reqs, levels, stats, 0,
@@ -181,7 +181,7 @@ class GuardTests(unittest.TestCase):
 
     def test_chain_does_not_assume_normal_gains_when_leaving_sukamon(self):
         _, reqs, levels = T.model(self.sp)
-        p, c = self.names['Garbagemon'], self.names['BlackKingNumemon']
+        p, c = self.names['Garbagemon'], self.names['KingNumemon']
         witness = T.chain_witness(p, c, self.kids, reqs, levels, self.sp)
         self.assertIsNotNone(witness)
         self.assertNotIn(self.names['Sukamon'], witness['path'])

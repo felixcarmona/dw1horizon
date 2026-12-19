@@ -12,6 +12,8 @@
   },
   "attribute": "virus",
   "specialties": ["mech", "air", null],
+  "types": [],
+  "grades": ["A", "S"],
   "techniques": ["Static Elect", "Megalo Spark", "Delete Program", "Pulse Laser", "Reverse Prog", "DG Dimension",
                  "Full Potential", "Spiral Sword"],
   "finisher": {"power": 250, "mpCost": 40, "element": "mech"},

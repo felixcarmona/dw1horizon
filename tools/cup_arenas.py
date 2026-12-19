@@ -36,7 +36,7 @@ SECTOR = 2048
 TIM_SECTORS = 54                # STD_ARENA_TIM_SECTORS: T_TOGI.TIM is 109376 bytes
 TMD_SECTORS = 13                # STD_ARENA_TMD_SECTORS: the heap block T_TOGI.TMD takes (26264 bytes, rounded)
 SLOT_SECTORS = TIM_SECTORS + TMD_SECTORS
-ARENAS = [a['name'] for a in json.load(open(os.path.join(ART, 'arenas.json')))['arenas']]   # cup order
+ARENAS = [a.get('same_as', a['name']) for a in json.load(open(os.path.join(ART, 'arenas.json')))['arenas']]   # cup order
 
 # Video memory: the rectangles T_TOGI.TIM fills (x in 16-bit units), all 8-bit textures on one palette.
 PAGES = {'a': ((512, 0), (256, 240)), 'b': ((640, 0), (256, 120)), 'c': ((640, 120), (128, 120))}

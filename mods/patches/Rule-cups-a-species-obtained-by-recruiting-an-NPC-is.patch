@@ -1,0 +1,41 @@
+From 86b17150df9965b125913fcd78e8e0d68ed61d53 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 17 Dec 2026 23:23:11 +0000
+Subject: [PATCH] Rule cups: a species obtained by recruiting an NPC is a rival
+ only once recruited (cup-tag bit 31, every rule cup; the partner entry is not
+ asked)
+
+---
+ include/dw/cup_rules.h | 1 +
+ src/std/std_setup.c    | 3 +++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/include/dw/cup_rules.h b/include/dw/cup_rules.h
+index 8ab88719..899e045f 100644
+--- a/include/dw/cup_rules.h
++++ b/include/dw/cup_rules.h
+@@ -40,6 +40,7 @@ enum {
+ #define CUP_TAG_LEVEL(tag)	((tag) >> 15 & 7)
+ #define CUP_TAG_V_H_LIST	(1 << 24) /* the Version H Cup's twenty species (content/tables/cup-types.json) */
+ #define CUP_TAG_V_H_RECRUIT	(1 << 25) /* of them, the ones the player recruits (a city resident): the cup opens once all are recruited */
++#define CUP_TAG_RECRUIT		(1u << 31) /* a species obtained by recruiting an NPC (city-residents.json): a rival of the rule cups (Grade, attribute, Field, specialty, type) only once recruited */
+ #define CUP_TAG_RIVAL		(1 << 18) /* a species of DIGI.DAT the arena can draw: raised by players, Rookie or higher */
+ 
+ /* does a species with this tag and level meet the rule? (the level is passed apart: the original species' may be swapped) */
+diff --git a/src/std/std_setup.c b/src/std/std_setup.c
+index 7dc7bba9..9131da40 100644
+--- a/src/std/std_setup.c
++++ b/src/std/std_setup.c
+@@ -695,6 +695,9 @@ static void STD_pickOpponents(uint16_t *arg)
+ 						if ((kind == CUP_RULE_LEVELS || kind == CUP_RULE_ATTRIBUTE) && id < NUM_RECRUITABLE_DIGIMON && !isDigimonRecruited(id)) {
+ 							continue; /* a species the player recruits is a Grade rival only once recruited */
+ 						}
++						if ((tag & CUP_TAG_RECRUIT) && !isDigimonRecruited(id)) {
++							continue; /* a species the player recruits is a rival of every rule cup only once recruited (the partner entry is not asked) */
++						}
+ 						if (!(tag & CUP_TAG_RIVAL) && !(kind == CUP_RULE_LEVELS && !STD_GRADE_RIVALS_PARTNERS_ONLY) && (kind == CUP_RULE_SPECIALTY_UPPER || kind == CUP_RULE_TAG_BIT || kind == CUP_RULE_TAG_LIST || kind == CUP_RULE_LEVELS || kind == CUP_RULE_ATTRIBUTE || !(id < NUM_RECRUITABLE_DIGIMON && isDigimonRecruited(id)))) {
+ 							continue;
+ 						}
+-- 
+2.55.0
+

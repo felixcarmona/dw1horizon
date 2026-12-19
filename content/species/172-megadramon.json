@@ -5,6 +5,8 @@
   "attribute": "virus",
   "specialties": ["mech", "ice", "battle"],
   "fields": ["wind-guardians", "metal-empire", "dragons-roar"],
+  "types": ["dino", "wing"],
+  "grades": ["B", "A"],
   "techniques": ["Megaton Punch", "Giga Freeze", "DG Dimension", "Genoside Attack"],
   "drop": {"item": "Off. Chip", "percent": 100},
   "effects_like": 54,

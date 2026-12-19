@@ -8,8 +8,8 @@ jungle = screen(Screen.tropical_jungle_12)
 piximon = jungle.npc(Species.Piximon173, slot=0)
 muchomon1 = jungle.npc(Species.Muchomon, slot=1)
 muchomon2 = jungle.npc(Species.Muchomon, slot=2)
-j_mojyamon3 = jungle.npc(Species.JMojyamon, slot=3)
-j_mojyamon4 = jungle.npc(Species.JMojyamon, slot=4)
+j_mojyamon3 = jungle.npc(Species.JungleMojyamon, slot=3)
+j_mojyamon4 = jungle.npc(Species.JungleMojyamon, slot=4)
 t5 = text.s013.sec5
 t6 = text.s013.sec6
 t7 = text.s013.sec7

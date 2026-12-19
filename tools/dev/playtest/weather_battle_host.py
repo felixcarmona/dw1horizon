@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import content
 
 # docs/mods/weather.md "In battle": weather id -> (favoured, hindered)
-EXPECT = {1: (('water',), ('fire',)), 2: (('air',), ('mech',)), 3: (('ice',), ('nature',)), 4: (('dark', 'light'), ()), 5: (('earth',), ('air',))}
+EXPECT = {1: (('water',), ('fire',)), 2: (('air',), ('mech',)), 3: (('ice',), ('nature',)), 4: (('dark', 'light'), ()), 5: (('earth',), ('air',)), 6: (('fire',), ('ice',))}
 
 
 def main():

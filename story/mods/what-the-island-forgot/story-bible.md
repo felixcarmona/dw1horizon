@@ -193,7 +193,7 @@ old.
 The Motor can be broken once Shellmon's plea has been heard.
 
 - *Break it*: **R1**. The high ground sinks, the invisible bridge becomes a stone crossing, Shellmon is freed and goes
-  to the city, and Birdramon's nest falls. Birdramon comes down to the bridge looking for whoever did it; beaten, it
+  to the city, and Birdramon's nest falls. Birdramon comes down to the Great Canyon Top Area looking for whoever did it; beaten, it
   joins anyway, still angry.
 - *Leave it*: the way down stays open and the choice is asked again.
 

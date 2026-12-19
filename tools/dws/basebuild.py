@@ -466,7 +466,7 @@ def generate_text(title, info, order, genf):
     return out + ['']
 
 
-def compile_base_story(base, work, lang, text, exclude, mh_overrides, mh_gen, report, text_source='us', exe='original'):
+def compile_base_story(base, work, lang, text, exclude, mh_overrides, mh_gen, report, text_source='us', exe='original', asm_opts=None):
     """story/base -> work/dis (the 222 scripts as assembly text, the container index, a header) and work/MAPHEAD.SCN, made from
     the sources alone (see docs/mods/dws.md): every script, its section table and every section come
     from story/base; the container's size is the USA DG.SCN's (BE.DG_SCN_SIZE, its FILE_OFFSET_TABLE entry; build-disc.py pads
@@ -513,7 +513,9 @@ def compile_base_story(base, work, lang, text, exclude, mh_overrides, mh_gen, re
         lines = generate_text(f'script {sid}', info, orders.get(sid), prog.b.gen_event)
         fn = f'script_{sid:03d}.scn.txt'
         open(os.path.join(dis, fn), 'w', encoding='utf-8').write('\n'.join(lines))
-        try: size = len(bytecode.assemble_script('\n'.join(lines), fn, {'quiet': True, 'pack_ascii': BE.PACK_ASCII})[0])   # as the disc stores it
+        # (asm_opts: the options build.assemble gives the assembler for the disc, so that it takes this answer for the unchanged scripts
+        # instead of assembling them again: bytecode.assemble_script's memo)
+        try: size = len(bytecode.assemble_script('\n'.join(lines), fn, dict(asm_opts or {}, quiet=True, pack_ascii=BE.PACK_ASCII))[0])   # as the disc stores it
         except bytecode.BytecodeError as e: raise DwsError(f'story/base script {sid} does not assemble: {e}', None)
         if sid and size > bytecode.MAP_SCRIPT_MAX:
             raise DwsError(f'story/base script {sid} takes {size} bytes; the engine\'s script buffer holds {bytecode.MAP_SCRIPT_MAX} '
@@ -613,9 +615,10 @@ def build(sources, out, exe='original', lang='en', text=(), lock=None, update_lo
                       mods, refresh, log, mods_root, text_source, strict)
 
 
-def write_views(sources, folder, exe='original', base=BASE, mods=None, text_source='us', target=None):
+def write_views(sources, folder, exe='original', base=BASE, mods=None, text_source='us', target=None, profile='original'):
     """The base views lowered as a build() of these arguments lowers them (both targets it asks: the text keys' 'original'
-    and compile_base_story's, or only `target`) into `folder` -> [its files]; the story passes of tools/derive share them (lower.write_views)."""
+    and compile_base_story's, or only `target`) into `folder` -> [its files]; the story passes of tools/derive share them (lower.write_views).
+    With 'original' among them, the mods of `sources` too, as its compile_sources lowers them (lower.write_mods)."""
     from . import recruitment
     from .py import lower as PL, naming as N
     owner = os.path.join(ROOT, 'story', 'mods', recruitment.MOD)
@@ -630,6 +633,16 @@ def write_views(sources, folder, exe='original', base=BASE, mods=None, text_sour
             PL.TARGET['exe'] = t
             try: files.append(PL.write_views(base, folder))
             finally: PL.TARGET['exe'] = 'original'
+        if extended and target in (None, 'original'):
+            level = {'original': 0, 'mods': 1, 'species': 1, 'story-state': 2}[exe]     # (build.compile_sources's)
+            files += [p for p in [PL.write_mods(list(sources), folder, level, exe, profile)] if p]
+    from . import parser as P                  # the story files the passes parse besides the views (parser.stored_tree)
+    for p in sorted(set(glob.glob(os.path.join(ROOT, 'story', 'core', '**', '*.dws'), recursive=True) +
+                        glob.glob(os.path.join(MODS, '**', '*.dws'), recursive=True) +
+                        glob.glob(os.path.join(base, '**', '*.dws'), recursive=True) +
+                        glob.glob(os.path.join(ROOT, 'story', '*.dws')) +
+                        [os.path.abspath(f) for f in sources if f.endswith('.dws')])):
+        with open(p, encoding='utf-8') as f: P.store_tree(P.trees_folder(folder), f.read())
     return files
 
 
@@ -701,7 +714,10 @@ def _build(sources, out, exe='original', lang='en', text=(), lock=None, update_l
         if o.sid == 'maphead' and not any(e[0] == o.sec for e in mh_over): raise DwsError(f'{o}: no `maphead {{ section({o.sec}) replace }}` in it', None)
     comp.mh_events = []
     font = dict(BE.FONT); stripped = set(BE.FONT['stripped']); limit = BE.MAPHEAD_LIMIT; slots = dict(BE.NPC_SLOTS)
-    dis, mh = compile_base_story(base, work, lang, text, exclude, mh_over, comp.gen_event, report, text_source=text_source, exe=exe)
+    asm_opts = ({'font': 'mods', 'font_glyphs': font['glyphs']} if font['extra'] else {'font': 'original'})   # (build.assemble's)
+    asm_opts['font_name'] = font['name']
+    dis, mh = compile_base_story(base, work, lang, text, exclude, mh_over, comp.gen_event, report, text_source=text_source, exe=exe,
+                                 asm_opts=asm_opts)
     if text_source != 'us':
         fb = os.path.join(os.path.dirname(os.path.abspath(out)), 'text-fallback.txt')
         open(fb, 'w', encoding='utf-8').write(''.join(k + '\n' for k in compile_base_story.fallback))
@@ -723,8 +739,9 @@ def _build(sources, out, exe='original', lang='en', text=(), lock=None, update_l
         rep, run = B.assemble(prog, out, exe, compact=True)
     finally:
         BE.DIS_CACHE, BE.MAPHEAD_SCN = saved
-    progress.say('checking the pages')
-    check_named_pages(run, text_source)
+    if os.environ.get('DW_RELEASE_VERIFIED') != '1':     # (tools/derive --release-verified: no byte comes from this check)
+        progress.say('checking the pages')
+        check_named_pages(run, text_source)
     if comp.maphead is None:
         comp.maphead = os.path.join(run, 'MAPHEAD.SCN'); shutil.copyfile(mh, comp.maphead)
     if overrides:

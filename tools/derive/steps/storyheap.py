@@ -53,4 +53,5 @@ def units(ctx):
 
 
 def build(ctx):
+    runner.warm_species()       # (read once: every unit worker inherits them)
     ctx.run_units(units(ctx))

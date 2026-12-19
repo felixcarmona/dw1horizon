@@ -5,6 +5,8 @@
   "attribute": "virus",
   "specialties": ["fire", "battle", "air"],
   "fields": ["nature-spirits", "deep-savers", "nightmare-soldiers", "metal-empire", "virus-busters", "dragons-roar"],
+  "types": ["dino"],
+  "grades": ["D", "C", "B"],
   "techniques": null,
   "drop": {"item": "sm.recovery", "percent": 0},
   "effects_like": 5,

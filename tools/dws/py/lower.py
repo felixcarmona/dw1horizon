@@ -17,7 +17,7 @@ from ..news import progress
 ROOT = BE.ROOT
 # weather.rain ...: the weather of the screen when it was loaded (engine.weather, MOD_WEATHER_* in dw/map.h)
 WEATHER_PSTAT = 127                    # story/core/engine.dws `weather`, PSTAT_WEATHER in dw/pstat.h
-WEATHERS = {'clear': 0, 'rain': 1, 'storm': 2, 'blizzard': 3, 'mist': 4, 'sandstorm': 5}
+WEATHERS = {'clear': 0, 'rain': 1, 'storm': 2, 'blizzard': 3, 'mist': 4, 'sandstorm': 5, 'heat': 6}
 CORE = [os.path.join(ROOT, 'story', 'core', f) for f in ('engine.dws', 'scene.dws', 'recruit.dws')]
 
 
@@ -1005,6 +1005,7 @@ class Module:
             if not d.get('taken') and d['entity'] != 5 + d['slot']: args.append(f'section: {d["entity"]}')    # (Claims.talk_section)
             if 'like_slot' in kw: args.append(f'like: {self.int_const(kw["like_slot"])}')
             if isinstance(kw.get('still'), ast.Constant) and kw['still'].value is True: args.append('still: true')
+            if 'facing' in kw: args.append(f'facing: {self.int_const(kw["facing"])}')
             for k, dk in (('hp', 'hp'), ('mp', 'mp'), ('offense', 'off'), ('defense', 'def'), ('speed', 'speed'), ('brain', 'brain'), ('bits', 'bits'), ('range', 'range')):
                 if k in kw: args.append(f'{dk}: {self.int_const(kw[k])}')
             if scr.get('map'): args.append(f'map: "{scr["map"]}"')
@@ -1252,6 +1253,7 @@ class Body:
         """Every character of a new line has a glyph in the target's font (`font_problems`): one it lacks is an error here, at
         the .py line, not at the assembler's; one with a plain form (an accent, … as ..., – — as -) is a note (drawn plain)."""
         errs, plain = font_problems(a.value)
+        if _FONT_SEEN is not None: _FONT_SEEN.append([a.value, bool(errs), plain_note(plain) if plain else None])
         for msg, hint in errs: self.m.errors.append(self.err(a, msg, hint))
         if plain:
             note = f'{self.m.path}:{a.lineno}: note: {plain_note(plain)}'
@@ -2135,7 +2137,8 @@ class Body:
             from .. import recruitment
             if recruitment.ACTIVE.get():
                 sid = int(sp[8:-1])
-                if sid in recruitment.roster() and not self.recruit_visible:
+                if sid in recruitment.FLAG_ONLY: pass
+                elif sid in recruitment.roster() and not self.recruit_visible:
                     out = recruitment.announcement(sp, I, won=self.recruit_battle, sound=self.jingle(c))
                 elif 0 <= sid < 112 and sid not in recruitment.roster():
                     if int(BE.DIGI_DATA[sid]['level']) >= 3:
@@ -2577,6 +2580,8 @@ def text_key(mod, words):
 
 # (DWS_LOWERED: another folder, for a build that runs several story passes at once: tools/derive's story step)
 LOWERED = os.environ.get('DWS_LOWERED') or os.path.join(ROOT, 'build', 'py-lowered')
+from .. import parser as _parser
+_parser.ROOTS['lowered'] = LOWERED.replace(os.sep, '/')     # (its imports name it: a stored parse tree leaves it out)
 
 
 def lowered_path(path, part):
@@ -2718,7 +2723,144 @@ def write_views(base, folder):
     with open(tmp, 'w', encoding='utf-8') as f:
         json.dump({'key': key, 'reads': _view_reads(_VIEW_READS), 'texts': texts}, f, sort_keys=True)
     os.replace(tmp, p)
+    from .. import parser as P
+    for t in texts.values(): P.store_tree(P.trees_folder(folder), t)    # (the passes parse them: parser.stored_tree)
+    from .. import textbank
+    textbank.write_single_keys(texts, base, folder)
+    BE.cache_maphead_dis(folder)           # (the disc's MAPHEAD, disassembled once for the passes: backend.build_maphead)
     return p
+
+
+# The mods' .py files lowered once for a whole build too (tools/derive's story step: the prepare run that lowers the views
+# of the passes with the mods lowers them as their lower_py does, write_mods; the 22 passes with the mods replay it,
+# shared_mods): a file of $DWS_BASE_VIEWS named by the key below, which holds every lower_file call of build.lower_py in
+# order with what lower_py reads of its result. What their lowering reads besides what the views' does (_views_key):
+#   the files lower_py is given, as given          in the key
+#   story/mods                                     in the key, by size and time (_mods_stamp)
+#   the opcode level, executable and profile       engine_errors: in the key
+#   BE.FONT                                        a new line's characters (font_check): this run's font is asked again
+#                                                  about every line the lowering asked about, and must answer the same
+#   LOWERED                                        the `import` of a sibling's declarations: put back as this run's
+# A lowering with an error or a save number new to a save.lock is not kept (it is the run's own to report or write).
+_FONT_SEEN = None                      # [[line, an error?, its note or None]] while a lowering is recorded (write_mods)
+_MODS_FORMAT = 1
+
+
+def _mods_stamp():
+    out = []
+    for d, sub, fs in os.walk(os.path.join(ROOT, 'story', 'mods')):
+        sub.sort()
+        for f in sorted(fs):
+            p = os.path.join(d, f); st = os.stat(p)
+            out.append([os.path.relpath(p, ROOT).replace(os.sep, '/'), st.st_size, st.st_mtime_ns])
+    return out
+
+
+def _mods_key(files, level, exe, profile):
+    key = _views_key(N.BASE)
+    key.update(format=_MODS_FORMAT, files=[str(f) for f in files], engine=[level, exe, profile], mods=_mods_stamp())
+    return json.loads(json.dumps(key))
+
+
+def _mods_file(folder, key):
+    import hashlib
+    named = {k: v for k, v in key.items() if k not in ('stamp', 'mods')}
+    return os.path.join(folder, 'mods-' + hashlib.sha1(json.dumps(named, sort_keys=True).encode()).hexdigest()[:20] + '.pickle')
+
+
+class Lowered:
+    """What build.lower_py reads of a lowered Module (lower_file's first value), as write_mods kept it."""
+    FIELDS = ('notes', 'texts', 'named', 'mod', 'mod_dir', 'text_info', 'named_used', 'decl_text', 'deps')
+
+    def __init__(self, fields, owns):
+        self.__dict__.update(fields); self._owns = owns
+
+    def ownership(self):
+        return list(self._owns)
+
+    def engine_errors(self, *args):
+        return []          # (kept only when the key's level, executable and profile gave none)
+
+
+def write_mods(files, folder, level, exe, profile):
+    """The mods of `files` lowered as build.lower_py lowers them in a run of this state, into `folder` for the passes
+    that share them (shared_mods) -> its file, or None (an error, a new save number: not kept)."""
+    import pickle
+    from ..diag import SOURCES
+    global _FONT_SEEN
+    calls = []
+    claims = Claims()
+    def lower(path):
+        m, s, h = lower_file(path, claims=claims)
+        if m.engine_errors(level, exe, profile): calls.append(None)
+        calls.append([str(path), {k: getattr(m, k) for k in Lowered.FIELDS}, m.ownership(), s, h, SOURCES.get(path)])
+        return m
+    saved = TARGET['exe']; TARGET['exe'] = exe
+    key = _mods_key(files, level, exe, profile); _FONT_SEEN = []
+    try:       # (the calls of lower_py when nothing fails: each file, then the siblings it imports not lowered yet)
+        given = {os.path.abspath(str(f)): f for f in files}; lowered = set()
+        for f in files:
+            if not str(f).endswith('.py'): continue
+            m = lower(f); lowered.add(os.path.abspath(f))
+            for d in m.deps:
+                d = os.path.abspath(d)
+                if d not in lowered: lower(given.get(d, d)); lowered.add(d)
+    except DwsError:
+        return None
+    finally:
+        TARGET['exe'] = saved; seen = _FONT_SEEN; _FONT_SEEN = None
+    if None in calls or any(l.dirty for l in _LOCKS.values()) or any(e for _, e, _ in seen): return None
+    from .. import parser as P
+    for c in calls:          # (the passes parse them: parser.stored_tree)
+        for t in (c[1]['decl_text'], c[3], c[4]):
+            if t: P.store_tree(P.trees_folder(folder), t)
+    low = LOWERED.replace(os.sep, '/')
+    for c in calls:
+        c[1]['decl_text'], c[3], c[4] = [t if t is None else t.replace(low, '\0lowered\0') for t in (c[1]['decl_text'], c[3], c[4])]
+    blob = pickle.dumps({'key': key, 'font': seen, 'calls': calls}, protocol=4)
+    if low.encode('utf-8', 'surrogatepass') in blob: return None       # (LOWERED elsewhere than in a lowered text)
+    os.makedirs(folder, exist_ok=True)
+    p = _mods_file(folder, key); tmp = f'{p}.{os.getpid()}.part'
+    with open(tmp, 'wb') as f: f.write(blob)
+    os.replace(tmp, p)
+    return p
+
+
+def shared_mods(files, level, exe, profile):
+    """build.lower_py's lower_file for this run: the record of write_mods when one has this run's key and this run's font
+    answers its lines the same (a fresh Lowered per call, in the recorded order), else lower_file itself."""
+    import pickle
+    class _Plain(pickle.Unpickler):
+        def find_class(self, module, name):
+            raise pickle.UnpicklingError(f'{module}.{name}: a lowering record holds plain values only')
+    folder = os.environ.get('DWS_BASE_VIEWS')
+    real = lambda path, claims: lower_file(path, claims=claims)
+    if not folder: return real
+    key = _mods_key(files, level, exe, profile)
+    try:
+        with open(_mods_file(folder, key), 'rb') as f: have = _Plain(f).load()
+    except OSError:
+        return real
+    if have['key'] != key: return real
+    for line, _, note in have['font']:
+        errs, plain = font_problems(line)
+        if errs or (plain_note(plain) if plain else None) != note: return real
+    low = LOWERED.replace(os.sep, '/')
+    calls = iter(have['calls'])
+    from ..diag import SOURCES
+    def replay(path, claims):
+        given, fields, owns, s, h, src = next(calls)
+        if given != str(path): raise RuntimeError(f'{path}: the shared lowering of the mods has {given} here')
+        fields = dict(fields)
+        fields['decl_text'], s, h = [t if t is None else t.replace('\0lowered\0', low) for t in (fields['decl_text'], s, h)]
+        if src is not None: SOURCES[path] = src
+        if os.environ.get('DWS_SHARED_MODS_CHECK'):         # (a test: the record is the lowering)
+            m2, s2, h2 = lower_file(path, claims=claims)
+            if (({k: getattr(m2, k) for k in Lowered.FIELDS}, m2.ownership(), s2, h2, SOURCES.get(path)) != (fields, owns, s, h, src)
+                    or m2.engine_errors(level, exe, profile)):
+                raise AssertionError(f'{path}: the shared lowering of the mods is not its lowering')
+        return Lowered(fields, owns), s, h
+    return replay
 
 
 def base_texts(base=None):

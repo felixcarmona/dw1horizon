@@ -9,8 +9,8 @@ yanmamon0 = jungle.npc(Species.Yanmamon, slot=0)
 yanmamon1 = jungle.npc(Species.Yanmamon, slot=1)
 yanmamon2 = jungle.npc(Species.Yanmamon, slot=2)
 tsukaimon = jungle.npc(Species.Tsukaimon, slot=3)
-j_mojyamon4 = jungle.npc(Species.JMojyamon, slot=4)
-j_mojyamon5 = jungle.npc(Species.JMojyamon, slot=5)
+j_mojyamon4 = jungle.npc(Species.JungleMojyamon, slot=4)
+j_mojyamon5 = jungle.npc(Species.JungleMojyamon, slot=5)
 t10 = text.s014.sec10
 t5 = text.s014.sec5
 t6 = text.s014.sec6

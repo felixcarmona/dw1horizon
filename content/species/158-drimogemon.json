@@ -5,6 +5,8 @@
   "attribute": "data",
   "specialties": ["earth", "battle", "nature"],
   "fields": ["nature-spirits"],
+  "types": ["animal"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Sonic Jab", "Dynamite Kick (44)", "Megaton Punch", "Tremar", "Drill Spin", "Rock Throw",
                  "Sand Blast", "Stone Skin", "Boulder Crash", "Fissure"],
   "drop": {"item": "sm.recovery", "percent": 0},

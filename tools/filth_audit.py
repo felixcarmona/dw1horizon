@@ -47,7 +47,7 @@ def report():
     byname = {t['name']: t for t in techniques.values()}
     lines += ['', '### Applied learning chances', '',
               'Unknown observed moves only; the runtime also checks the current arsenal. '
-              'Buster Dive remains equipable at 500 power on BlackKingNumemon but must be learned '
+              'Buster Dive remains equipable at 500 power on KingNumemon but must be learned '
               'before evolving (for example as Etemon): Filth/Ice has no Battle learning slot.', '']
     learning = []
     for sid, moves in ADDED.items():

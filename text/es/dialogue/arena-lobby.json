@@ -2,8 +2,8 @@
  "s168.sec10.u0": [
   [
    "- Categoría D -",
-   "Torneo pensado sobre todo",
-   "para Digimon Novato.",
+   "Torneo para Digimon Novato",
+   "y Campeón.",
    "",
    "",
    "Individual, 3 rondas, 8 plazas",
@@ -13,8 +13,8 @@
  "s168.sec10.u1": [
   [
    "- Categoría C -",
-   "Torneo pensado sobre todo",
-   "para Digimon Campeón.",
+   "Digimon Novato y Campeón.",
+   "Los rivales son Campeón.",
    "",
    "",
    "Individual, 3 rondas, 8 plazas",
@@ -24,8 +24,8 @@
  "s168.sec10.u2": [
   [
    "- Categoría B -",
-   "Para Digimon Campeón que",
-   "confían en su fuerza.",
+   "Para Digimon Campeón y Perfecto",
+   "que confían en su fuerza.",
    "",
    "",
    "Individual, 3 rondas, 8 plazas",
@@ -35,8 +35,8 @@
  "s168.sec10.u3": [
   [
    "- Categoría A -",
-   "Torneo pensado sobre todo",
-   "para Digimon Perfecto.",
+   "Digimon Perfecto y Mega.",
+   "Los rivales son Perfecto.",
    "",
    "",
    "Individual, 3 rondas, 8 plazas",
@@ -46,28 +46,27 @@
  "s168.sec10.u4": [
   [
    "- Categoría S -",
-   "Aquí se reúnen los Digimon",
-   "más fuertes de todos.",
+   "Solo Digimon Mega.",
+   "Los más fuertes de todos.",
    "",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: ganar la Categoría A"
+   "Entrada: libre"
   ]
  ],
  "s168.sec10.u5": [
   [
-   "- Categoría R -",
-   "Batalla campal que se gana",
-   "con astucia y táctica.",
+   "- Categoría E -",
+   "Solo los Digimon Novato",
+   "pueden subir a este ring.",
+   "Con tiempo límite.",
    "",
-   "",
-   "A cuatro, 2 rondas, 8 plazas",
-   "Entrada: libre"
+   "Individual, 3 rondas, 8 plazas"
   ]
  ],
  "s168.sec10.u6": [
   [
-   "- Copa Versión 1 -",
+   "- Copa V-1 -",
    "Corona al mejor de los",
    "Digimon de la Versión 1.",
    "Combates con tiempo límite.",
@@ -78,7 +77,7 @@
  ],
  "s168.sec10.u7": [
   [
-   "- Copa Versión 2 -",
+   "- Copa V-2 -",
    "Corona al mejor de los",
    "Digimon de la Versión 2.",
    "Combates con tiempo límite.",
@@ -89,7 +88,7 @@
  ],
  "s168.sec10.u8": [
   [
-   "- Copa Versión 3 -",
+   "- Copa V-3 -",
    "Corona al mejor de los",
    "Digimon de la Versión 3.",
    "Combates con tiempo límite.",
@@ -100,7 +99,7 @@
  ],
  "s168.sec10.u9": [
   [
-   "- Copa Versión 4 -",
+   "- Copa V-4 -",
    "Corona al mejor de los",
    "Digimon de la Versión 4.",
    "Combates con tiempo límite.",
@@ -111,13 +110,13 @@
  ],
  "s168.sec10.u10": [
   [
-   "- Copa Versión O -",
-   "Entrada: todo Digimon Mega,",
-   "y de la Versión O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "- Copa V-0 -",
+   "Entrada: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon y Gigadramon.",
-   "Individual, 3 rondas, 8 plazas"
+   "Panjyamon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s168.sec10.u11": [
@@ -128,7 +127,7 @@
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Fuego"
+   "Entrada: Perfecto/Mega Digimon de Fuego"
   ]
  ],
  "s168.sec10.u12": [
@@ -139,18 +138,18 @@
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Combate"
+   "Entrada: Perfecto/Mega Digimon de Combate"
   ]
  ],
  "s168.sec10.u13": [
   [
-   "- Copa Trueno y Viento -",
+   "- Copa Trueno -",
    "Corona al rey de los Digimon",
    "del cielo y la tormenta.",
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Aire"
+   "Entrada: Perfecto/Mega Digimon de Aire"
   ]
  ],
  "s168.sec10.u14": [
@@ -161,18 +160,18 @@
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Hielo"
+   "Entrada: Perfecto/Mega Digimon de Hielo"
   ]
  ],
  "s168.sec10.u15": [
   [
-   "- Copa Naturaleza -",
+   "- Copa Gaia -",
    "Corona al rey de los",
    "Digimon amantes de la tierra.",
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Tierra"
+   "Entrada: Perfecto/Mega Digimon de Tierra"
   ]
  ],
  "s168.sec10.u16": [
@@ -183,7 +182,7 @@
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon Meca"
+   "Entrada: Perfecto/Mega Digimon Meca"
   ]
  ],
  "s168.sec10.u17": [
@@ -243,7 +242,7 @@
  ],
  "s168.sec10.u22": [
   [
-   "- Copa Novato -",
+   "- Categoría E -",
    "Solo los Digimon Novato",
    "pueden subir a este ring.",
    "Con tiempo límite.",
@@ -393,13 +392,13 @@
  ],
  "s168.sec10.u37": [
   [
-   "- Copa Oscuridad -",
+   "- Copa Impía -",
    "Corona al mejor Digimon",
    "de especialidad Oscuridad.",
    "Con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Oscuridad"
+   "Entrada: Perfecto/Mega Digimon de Oscuridad"
   ]
  ],
  "s168.sec10.u38": [
@@ -410,7 +409,7 @@
    "Con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Luz"
+   "Entrada: Perfecto/Mega Digimon de Luz"
   ]
  ],
  "s168.sec10.u39": [
@@ -421,7 +420,7 @@
    "Con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Agua"
+   "Entrada: Perfecto/Mega Digimon de Agua"
   ]
  ],
  "s168.sec10.u40": [
@@ -432,18 +431,40 @@
    "Con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Arma"
+   "Entrada: Perfecto/Mega Digimon de Arma"
   ]
  ],
  "s168.sec10.u41": [
   [
-   "- Copa Gaia -",
+   "- Copa Roca -",
    "Corona al mejor Digimon",
    "de especialidad Tierra.",
    "Con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: Digimon de Tierra"
+   "Entrada: Perfecto/Mega Digimon de Tierra"
+  ]
+ ],
+ "s168.sec10.u42": [
+  [
+   "- Copa Aberración -",
+   "Digimon extraños y contra",
+   "natura miden sus fuerzas.",
+   "Combates con tiempo límite.",
+   "",
+   "Individual, 3 rondas, 8 plazas",
+   "Entrada: lista fija"
+  ]
+ ],
+ "s168.sec10.u43": [
+  [
+   "- Copa V-H -",
+   "Corona al mejor de los",
+   "Digimon de la Versión H.",
+   "Combates con tiempo límite.",
+   "",
+   "Individual, 3 rondas, 8 plazas",
+   "Entrada: Digimon Versión H"
   ]
  ],
  "s168.sec53.u0": "Eh, eh, que esos son los asientos del público.",

@@ -192,8 +192,64 @@ def test_group_waits():
     return True
 
 
+def test_memory_classes():
+    """memclass: classes by step and unit name, the default for what the table does not know; the pool: heavy units wait,
+    a request above the whole pool is the whole pool, a waiting higher-ranked step is not starved by lighter requests."""
+    from tools.derive import memclass
+    c = memclass.table()['classes']
+    good = (memclass.mib('story', 'es orig', False) == c['heavy'] and memclass.mib('imports', '12', False) == c['light']
+            and memclass.mib('imports', '486', False) == c['heavy'] and memclass.mib('maps', 'maps/stone-bridge.py', False) == c['medium']
+            and memclass.mib('nosuchstep', 'x', False) == c[memclass.table()['default']] == c['medium']
+            and memclass.mib(None, 'x', False) == c['medium']
+            and memclass.from_env({}) is None and memclass.from_env({'DERIVE_MEM_MIB': 'off'}) is None
+            and memclass.from_env({'DERIVE_MEM_MIB': '0'}) is None and memclass.from_env({'DERIVE_MEM_MIB': '4096'}) == 4096
+            and memclass.budget(100, False) == c['heavy'] and memclass.budget(100, True) == 2 * c['heavy']
+            and memclass.budget(8192, False) > memclass.budget(4096, False) > c['heavy']
+            and all(v in c for v in list(memclass.table()['steps'].values()) + list(memclass.table()['units'].values())))
+    pool = runner.MemPool(1000, None, 2)
+    rank = [1, 2]
+    a = pool.take(600, rank, 0)                  # step 0 (lower rank) takes 600
+    good &= a == 600 and pool.take(600, rank, 1) == 0 and pool.need[1] == 600   # step 1 waits for 600
+    good &= pool.take(100, rank, 0) == 0         # step 0 may not take what would leave step 1 less than it needs
+    pool.give(a)
+    good &= pool.take(5000, rank, 1) == 1000 and pool.free.value == 0     # above the pool: the whole pool
+    print('memory classes:', 'ok' if good else 'FAIL')
+    return good
+
+
+def test_budgeted_units(jobs=4):
+    """A step alone with a memory budget runs its workers within it: 4 units of 300 MiB with room for two: two at once."""
+    from tools.derive import memclass
+    one = 300 * (memclass.SPAWN_FACTOR if memclass.spawned() else 1)
+
+    class C(Ctx):
+        mem_mib = 2 * one + 100
+    marks = tempfile.mkdtemp()
+    units = [runner.Unit(f'u{i}', hold, (marks, i), mib=300) for i in range(4)]
+    done = runner.run_units(C(jobs), units)
+    best = peak(marks)
+    good = [d.out for d in done] == [f'held {i}' for i in range(4)] and best == 2
+    print(f'budgeted units: at most {best} at once (allowed 2)', 'ok' if good else 'FAIL')
+    return good
+
+
+def hold(folder, i):
+    open(os.path.join(folder, f'{time.monotonic():.4f}+{i}'), 'w').close()
+    time.sleep(0.4)
+    open(os.path.join(folder, f'{time.monotonic():.4f}-{i}'), 'w').close()
+    return f'held {i}'
+
+
+def peak(folder):
+    n = top = 0
+    for name in sorted(os.listdir(folder)):
+        n += 1 if '+' in name else -1
+        top = max(top, n)
+    return top
+
+
 def main():
-    if not test_group_waits():
+    if not (test_group_waits() and test_memory_classes() and test_budgeted_units()):
         sys.exit(1)
     methods = sys.argv[1:] or ['fork', 'spawn']
     results = [run(m) for m in methods]

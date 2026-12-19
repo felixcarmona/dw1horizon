@@ -162,7 +162,7 @@ class ScreenRef:
     def npc(self, species: 'Species | None', *, at: tuple[int, int] | None = None, behaves_like: NPC | None = None,
             when: Cond | ClockTest = ..., autotalk: bool = False, hp: int | None = None, mp: int | None = None,
             offense: int | None = None, defense: int | None = None, speed: int | None = None, brain: int | None = None,
-            bits: int | None = None, range: int | None = None, still: bool = False, slot: int | None = None,
+            bits: int | None = None, range: int | None = None, still: bool = False, facing: int | None = None, slot: int | None = None,
             section: int | None = None, alone: Cond = ..., flees: bool = False) -> NPC:
         """A new NPC of this mod. It takes the screen's next free slot: the new NPCs of a screen fill its free slots in the
         order the files and mods compiled together declare them (`slot=` may say it, and must be that one; `python3
@@ -171,6 +171,7 @@ class ScreenRef:
         slots SCREEN` prints the walkable box and the overlay that draws it). `behaves_like=tokomon`: it copies that NPC's
         behaviour, range, stats and path (moved to `at`); without it, the screen's first NPC that walks a path (none: its
         last slot, which `check` names).
+        `facing=N`: the heading it is placed with (0-4095; 0 faces +Z, 1024 +X, 2048 -Z, 3072 -X), so it appears already turned.
         `section=N`: on a new screen, use script speaker/talk id N (5-50) instead of 5 + slot, for shared dialogue.
         `when=`: it is there only while this holds (saved state: quest stages, flags, `recruited(...)`, a saved counter
         against a number, `challenger == 3`; on every engine); `alone=`: while this holds (same tests), the screen's ordinary
@@ -301,8 +302,8 @@ clock: _Clock
 class _Weather:
     """The weather of the screen when it was loaded (docs/mods/weather.md): `when=weather.rain` puts a new NPC there only
     with rain (its presence, as with the clock; `weather.mist or weather.storm`, `weather.rain and clock.hour >= 20`,
-    `not weather.clear`). Indoors, and with WEATHER off in OPTIONS, it is always `weather.clear`."""
-    clear: ClockTest; rain: ClockTest; storm: ClockTest; blizzard: ClockTest; mist: ClockTest; sandstorm: ClockTest
+    `not weather.clear`). Indoors, and with WEATHER off in OPTIONS, it is always `weather.clear`. `weather.heat` (the heat wave) is a daytime weather: never at dusk or night."""
+    clear: ClockTest; rain: ClockTest; storm: ClockTest; blizzard: ClockTest; mist: ClockTest; sandstorm: ClockTest; heat: ClockTest
 weather: _Weather
 class _Random:
     def chance(self, percent: int) -> Test: """True `percent` times in 100 (in an `if`, never in `when=`)."""

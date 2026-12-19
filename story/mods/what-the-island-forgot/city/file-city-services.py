@@ -1,11 +1,11 @@
 # File City's top map (script 162): two residents who had nothing to do. Sukamon, at night, sweeps the island's poop for
-# 1000 bits; Andromon, on the days it comes by, remodels a Mamemon as the Guardromon of Factorial Town do, in their words.
+# 1000 bits; Andromon, on the days it comes by, remodels the partner as the Guardromon of Factorial Town did, in their words.
 # Palmon and Andromon are card rivals too (docs/mods/card-duels.md): each offers its duel here until it is beaten.
 from dw import *
 from dw.names import *
 from dw.text import text
 from dw.base.file_city_168 import andromon, sukamon, city_168, kokatorimon, slot6
-from ..state import challenger, CH_KOKATORIMON, CARD_RIVAL_PALMON, CARD_RIVAL_ANDROMON
+from ..state import challenger, CH_KOKATORIMON, CARD_RIVAL_PALMON
 
 t5 = text.s156.sec5
 
@@ -23,18 +23,10 @@ def sweep():
 
 @andromon.on_talk(when=recruited(Species.Andromon))
 def remodel():
-    # as the Guardromon's (arcs/factory/remodelling.py): a change of form, one per life, 3000 bits, 40 in 100 MetalMamemon
-    # and 10 in 100 Giromon; the remodel itself is in the dispenser's library (script 219 section 54,
-    # city/andromon-remodel.py: script 162 has no room for it)
-    if partner.species != Species.Mamemon:
-        say(text.s162.sec7.u0)
-        # card rival 6 (deck 22), until it is beaten: the offer, in the dispenser's library (script 219 section 53,
-        # city/card-duel-offer.py: script 162 has no room for its words)
-        if pstat(162) != 0 and not trigger(CARD_RIVAL_ANDROMON):
-            pstat(138).set(22)
-            jump_to_script(219, 53)
-        return
-    engine.arg.set(13)      # the library's argument: a Mamemon partner
+    # the list of forms the Guardromon of Factorial Town kept, now Andromon's: a change of form, one per life, 3000, 5000 or
+    # 10000 bits; the remodel itself (and, for a partner with none, the greeting and the card rival's offer) is in the
+    # dispenser's library (script 219 section 54, city/andromon-remodel.py: script 162 has no room for it)
+    engine.arg.set(13)      # the library's argument
     jump_to_script(219, 54)
 
 

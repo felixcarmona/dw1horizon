@@ -7,6 +7,8 @@
   "attribute": "data",
   "specialties": ["mech", "ice", null],
   "fields": ["metal-empire"],
+  "types": ["aberration"],
+  "grades": ["B", "A"],
   "techniques": ["Pulse Laser", "All Range Beam", "DG Dimension", "Delete Program", "Reverse Prog", "Power Crane",
                  "Metal Sprinter", "Full Potential", "Water Blit", "Aurora Freeze", "Ice Statue",
                  "Giga Freeze", "Ice Needle", "Dark Shot"],

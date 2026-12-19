@@ -1,0 +1,137 @@
+From cbf3d420a25ae58c824648fe38e5bfcabc95c82f Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 17 Dec 2026 16:16:13 +0000
+Subject: [PATCH] Grade cups: the rivals are every partner species of the enemy
+ stages (a rule in the rival list); the Champion, Ultimate and Mega cups are
+ gone
+
+---
+ src/dget/dget.c              |  2 +-
+ src/main/script_common.c     |  6 +++---
+ src/std/std_setup.c          | 24 ++++++++++++++++++++----
+ text/main/script_common.yaml |  9 ---------
+ 4 files changed, 24 insertions(+), 17 deletions(-)
+
+diff --git a/src/dget/dget.c b/src/dget/dget.c
+index 01da9775..daaf19c2 100644
+--- a/src/dget/dget.c
++++ b/src/dget/dget.c
+@@ -144,7 +144,7 @@ static const uint8_t CUP_PRIZE[NUM_CUPS][3] = {
+ 	{ 5, 1, 84 }, { 5, 1, 95 }, { 5, 1, 74 }, { 5, 1, 75 }, { 5, 1, 90 }, { 8, 1, 99 },
+ 	{ 8, 1, 126 }, { 8, 1, 86 }, { 8, 1, 92 }, { 8, 1, 89 }, { 8, 1, 125 }, { 5, 1, 98 },
+ 	{ 5, 1, 71 }, { 5, 1, 86 }, { 5, 1, 76 }, { 5, 1, 79 }, { 0, 0, 0 }, { 1, 1, 22 },
+-	{ 5, 1, 29 }, { 7, 1, 30 }, { 10, 1, 31 }, { 5, 1, 27 }, { 5, 1, 25 }, { 5, 1, 23 },
++	{ 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 5, 1, 27 }, { 5, 1, 25 }, { 5, 1, 23 },
+ 	{ 3, 1, 80 }, { 3, 1, 124 }, { 3, 1, 78 }, { 3, 1, 73 }, { 3, 1, 101 }, { 3, 1, 81 },
+ 	{ 3, 1, 77 }, { 3, 1, 89 }, { 5, 1, 60 }, { 5, 1, 59 }, { 5, 1, 57 }, { 5, 1, 23 },
+ 	{ 5, 1, 24 }, { 5, 1, 83 },
+diff --git a/src/main/script_common.c b/src/main/script_common.c
+index d42960b4..2d3819dc 100644
+--- a/src/main/script_common.c
++++ b/src/main/script_common.c
+@@ -499,9 +499,9 @@ char *TOURNAMENT_NAMES[NUM_CUPS] = {
+ 	STR_TOURNAMENT_NAME_HUMAN_CUP,
+ 	STR_TOURNAMENT_NAME_BEETLE_CUP,
+ 	STR_TOURNAMENT_NAME_ROOKIE_CUP,
+-	STR_TOURNAMENT_NAME_CHAMPION_CUP,
+-	STR_TOURNAMENT_NAME_ULTIMATE_CUP,
+-	STR_TOURNAMENT_NAME_MEGA_CUP,
++	STR_TOURNAMENT_NAME_ROOKIE_CUP, /* cups 24 to 26 (Champion, Ultimate, Mega) no longer exist: never scheduled, never started */
++	STR_TOURNAMENT_NAME_ROOKIE_CUP,
++	STR_TOURNAMENT_NAME_ROOKIE_CUP,
+ 	STR_TOURNAMENT_NAME_VACCINE_CUP,
+ 	STR_TOURNAMENT_NAME_DATA_CUP,
+ 	STR_TOURNAMENT_NAME_VIRUS_CUP,
+diff --git a/src/std/std_setup.c b/src/std/std_setup.c
+index c524fc36..403c29a7 100644
+--- a/src/std/std_setup.c
++++ b/src/std/std_setup.c
+@@ -332,6 +332,12 @@ void STD_initializeOpponent(int16_t type, int16_t slot, uint8_t tier)
+ 		mul = 35;
+ 		break;
+ 	}
++	/* MOD: a recruitable original (id < NUM_RECRUITABLE_DIGIMON) fights with +15 % on every stat; the STD_pickOpponents
++	 * filter lets it in only once recruited. Applied to the formula below, before the 999 / 9999 caps. */
++	if (type < NUM_RECRUITABLE_DIGIMON) {
++		mul *= 115;
++		div *= 100;
++	}
+ 	stats = &NPC_ENTITIES[slot].digimonEntity.stats;
+ 	stats->base.off = mul * (base + base * (0x1e - randomLimit(0x3d)) / 100) / div;
+ 	stats->base.def = mul * (base + base * (0x1e - randomLimit(0x3d)) / 100) / div;
+@@ -563,6 +569,8 @@ int16_t STD_ARENA_SCREEN = -1;
+  * the ones next to it while seven such rivals exist.
+  */
+ #define STD_POOL_MAX	640
++/* The rivals of a Grade cup: 1 every partner species of the stages (the ones the arena draws without being recruited), 0 every species of DIGI.DAT of those stages, bosses and NPC forms included */
++#define STD_GRADE_RIVALS_PARTNERS_ONLY	1
+ 
+ static void STD_pickOpponents(uint16_t *arg)
+ {
+@@ -603,12 +611,17 @@ static void STD_pickOpponents(uint16_t *arg)
+ 			kind = -1; /* the Grade cups: the rival list says who is drawn, as for a cup of the original's lists */
+ 		}
+ 	}
++	if (*p == CUP_RULE_MARK) {
++		/* a rule in the rival list: who is drawn as a rival, apart from who may enter (the Grade cups: the stages of the enemies) */
++		kind = p[1];
++		value = p[2];
++	}
+ 	pool = (uint16_t *)allocateArray(STD_POOL_MAX * 2);
+ 	tags = (uint32_t *)allocateArray(0x800);
+ 	count = 0;
+ 	lo = MOD_TOURNAMENT[MOD_TR_POOL_LOW];
+ 	hi = MOD_TOURNAMENT[MOD_TR_POOL_HIGH];
+-	if (*p < 0xfe) {
++	if (*p < 0xfe && *p != CUP_RULE_MARK) {
+ 		lo = 9;
+ 		hi = 0;
+ 		while ((i = *p++) < 0xfe) {
+@@ -652,7 +665,7 @@ static void STD_pickOpponents(uint16_t *arg)
+ 		if (tags[0] != 0x49474944) {
+ 			ref = 0;
+ 		}
+-		/* pass 0: the mixed cups keep near the partner's level; pass 1: anyone, when that left fewer than seven */
++		/* pass 0: the mixed cups keep near the partner's level, the attribute cups at exactly its stage (their rivals take that stage's multiplier); pass 1: anyone, when that left fewer than seven */
+ 		for (pass = kind == CUP_RULE_ATTRIBUTE || kind == CUP_RULE_FIELD || kind == CUP_RULE_TAG_BIT ? 0 : 1; pass < 2; pass++) {
+ 			count = listed;
+ 			for (k = 0; k < (int32_t)(ref >> 24); k++) {
+@@ -672,10 +685,13 @@ static void STD_pickOpponents(uint16_t *arg)
+ 						if (!cupRuleHolds(kind, value, tag, level) || level < LEVEL_ROOKIE) {
+ 							continue;
+ 						}
+-						if (!(tag & CUP_TAG_RIVAL) && (kind == CUP_RULE_SPECIALTY_UPPER || kind == CUP_RULE_TAG_BIT || !(id < NUM_RECRUITABLE_DIGIMON && isDigimonRecruited(id)))) {
++						if ((kind == CUP_RULE_LEVELS || kind == CUP_RULE_ATTRIBUTE) && id < NUM_RECRUITABLE_DIGIMON && !isDigimonRecruited(id)) {
++							continue; /* a species the player recruits is a Grade rival only once recruited */
++						}
++						if (!(tag & CUP_TAG_RIVAL) && !(kind == CUP_RULE_LEVELS && !STD_GRADE_RIVALS_PARTNERS_ONLY) && (kind == CUP_RULE_SPECIALTY_UPPER || kind == CUP_RULE_TAG_BIT || kind == CUP_RULE_LEVELS || kind == CUP_RULE_ATTRIBUTE || !(id < NUM_RECRUITABLE_DIGIMON && isDigimonRecruited(id)))) {
+ 							continue;
+ 						}
+-						if (pass == 0 && (level < own - 1 || level > own + 1)) {
++						if (pass == 0 && (kind == CUP_RULE_ATTRIBUTE ? level != own : (level < own - 1 || level > own + 1))) {
+ 							continue;
+ 						}
+ 						for (n = 0; n < listed && pool[n] != id; n++) {
+diff --git a/text/main/script_common.yaml b/text/main/script_common.yaml
+index 3b0200fb..17356656 100644
+--- a/text/main/script_common.yaml
++++ b/text/main/script_common.yaml
+@@ -337,15 +337,6 @@ TOURNAMENT_NAMES:
+     STR_TOURNAMENT_NAME_ROOKIE_CUP:
+       ja: ルーキーカップ
+       en_us: Rookie Cup
+-    STR_TOURNAMENT_NAME_CHAMPION_CUP:
+-      ja: チャンピオンカップ
+-      en_us: Champion Cup
+-    STR_TOURNAMENT_NAME_ULTIMATE_CUP:
+-      ja: アルティメットカップ
+-      en_us: Ultimate Cup
+-    STR_TOURNAMENT_NAME_MEGA_CUP:
+-      ja: メガカップ
+-      en_us: Mega Cup
+     STR_TOURNAMENT_NAME_VACCINE_CUP:
+       ja: ワクチンカップ
+       en_us: Vaccine Cup
+-- 
+2.55.0
+

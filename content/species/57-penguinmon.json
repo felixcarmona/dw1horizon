@@ -10,6 +10,8 @@
   "attribute": "data",
   "specialties": ["ice", "water", "nature"],
   "fields": ["deep-savers", "wind-guardians"],
+  "types": ["wing"],
+  "grades": ["E", "D", "C"],
   "techniques": ["Poison Claw", "Charm Perfume", "Giga Freeze", "Ice Needle", "Water Blit", "Winter Blast",
                  "Aqua Magic", "Super Slap", "Bubble Shot", "Aqua Jet", "Rain Dance"],
   "drop": {"item": "sm.recovery", "percent": 10},

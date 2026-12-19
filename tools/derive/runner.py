@@ -203,6 +203,8 @@ class Unit:
       order_group  optional name of a sequence within this step (shared maps, for example)
       record_snapshot  recording may compute this group from private prepared snapshots, then merge in order;
                        runtime ordering still applies. Only use when earlier group outputs are not inputs.
+      mib       the memory its worker may need, in MiB (memclass.py): a build with a memory budget (DERIVE_MEM_MIB) keeps
+                       the sum of what its running workers declare under it; None: the class of its step and name
       independent_start  the unit never depends on what another unit of its group wrote: it starts from the preimages of
                        the shared files, so its own outputs are the same whichever units ran before it. Only the version
                        a shared path ends with depends on the order (the last writer of the recorded order). A runner
@@ -212,8 +214,9 @@ class Unit:
                        --record keep the sequence. The units of a group must write the same shared paths.
     """
     def __init__(self, name, fn, args=(), inputs=(), outputs=(), order_group=None, record_snapshot=False,
-                 independent_start=False):
+                 independent_start=False, mib=None):
         self.name, self.fn, self.args = name, fn, tuple(args)
+        self.mib = mib             # what its worker may need (MiB), None: memclass.table's class for its step and name
         self.inputs, self.outputs = list(inputs), list(outputs)
         self.order_group = order_group
         self.record_snapshot = record_snapshot
@@ -227,14 +230,36 @@ class Done:
         self.unit, self.out, self.seconds, self.maxrss = unit, out, seconds, maxrss
 
 
+def peak_kib():
+    """The peak memory of this process so far, in KiB, None where the system does not say (resource is missing on Windows:
+    its peak working set; macOS counts ru_maxrss in bytes)."""
+    try:
+        import resource
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        return peak // 1024 if sys.platform == 'darwin' else peak
+    except ImportError:
+        pass
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class Counters(ctypes.Structure):
+            _fields_ = [('cb', wintypes.DWORD), ('faults', wintypes.DWORD), ('peak', ctypes.c_size_t)] + \
+                       [(n, ctypes.c_size_t) for n in ('ws', 'pp', 'pnp', 'qp', 'qnp', 'pf', 'ppf')]
+        c = Counters(); c.cb = ctypes.sizeof(c)
+        k32 = ctypes.windll.kernel32
+        k32.GetCurrentProcess.restype = wintypes.HANDLE
+        if ctypes.windll.psapi.GetProcessMemoryInfo(k32.GetCurrentProcess(), ctypes.byref(c), c.cb):
+            return c.peak // 1024
+    except Exception:
+        pass
+    return None
+
+
 def _in_worker(fn, args):
     t0 = time.perf_counter()
     out = fn(*args)
-    try:
-        import resource
-    except ImportError:            # (Windows: no peak memory in the log)
-        return out, time.perf_counter() - t0, None
-    return out, time.perf_counter() - t0, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return out, time.perf_counter() - t0, peak_kib()
 
 
 class WorkerTraceback(Exception):
@@ -257,12 +282,14 @@ def _sendable(e):
         return StepError(f'{type(e).__name__}: {e}')
 
 
-def _worker(conn, once, spawned):
+def _worker(conn, once, spawned, warm=False):
     """A unit worker: runs (fn, args) it receives and sends back ('ok', out, seconds, maxrss) or ('fail', exception,
     traceback text), whatever the unit raises (SystemExit too: a unit's sys.exit is its failure, not the worker's end).
     once: one unit and out (forked workers: a fresh process per unit); else until it receives None."""
     if spawned:
         _spawned()
+        if warm:
+            _read_species()
     if os.name == 'posix':           # (a step's process stops its workers with SIGTERM: they end there, schedule.py)
         import signal
         signal.signal(signal.SIGTERM, signal.SIG_DFL)
@@ -290,6 +317,56 @@ def _worker(conn, once, spawned):
             conn.send(('fail', StepError(f'its result could not be sent back: {e}'), ''))
         if once:
             return
+
+
+_warm_species = False
+
+
+def _read_species():
+    """The species files of the content folder, read and validated into derive.shared (what tools/species.py keeps there),
+    with the module itself forgotten again as a unit's modules are (species_tools): nothing but the files stays."""
+    saved_path, saved = sys.path[:], set(sys.modules)
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    try:
+        import species
+        species.load_content(species.CONTENT_DEFAULT, shared=True)
+        import mmd
+        try:
+            mmd.Exe(), mmd.Exe(include_imports=False)       # (the executable tables the models' units start from: derive.shared)
+        except Exception:
+            pass                                         # (no executable yet: the units say so themselves)
+    finally:
+        sys.path[:] = saved_path
+        for n in [n for n in sys.modules if n not in saved]:
+            if _repo_module(sys.modules[n]):
+                del sys.modules[n]
+
+
+def warm_species():
+    """A step whose units read the species content (story, overlays, screens, storyheap, species) calls this before
+    run_units: the files are read once here, so the units that start from this process (forked) inherit them, and the
+    spawned workers read them as they start; each unit used to read them again (a second of CPU each). The
+    result is the same files: the cache is checked against each file's mtime and size."""
+    global _warm_species
+    _warm_species = True
+    _read_species()
+
+
+def warm_maps():
+    """Every .MAP as the story compiler starts from it (tools/content.py built_map_path), made once into derive.shared and
+    build/content-maps before the passes' workers fork: each pass asked for all of them again."""
+    saved_path, saved = sys.path[:], set(sys.modules)
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    try:
+        import content
+        with content.S.frozen_content():        # (the content folders are read once, not at every map)
+            for rel in content.map_files().values():
+                content.built_map_path(rel)
+    finally:
+        sys.path[:] = saved_path
+        for n in [n for n in sys.modules if n not in saved]:
+            if _repo_module(sys.modules[n]):
+                del sys.modules[n]
 
 
 def _spawned():
@@ -351,6 +428,61 @@ def take_token(want, rank, me, budget):
     return True
 
 
+class MemPool:
+    """The build's memory budget (DERIVE_MEM_MIB, memclass.py): MiB that running unit workers hold, so that the sum of what
+    they declare stays under `total`. Shared by all the steps' processes (mp: the multiprocessing context; None: this process
+    alone). A request above the whole pool is taken as the whole pool, so a heavy unit alone always runs. need[j]: what step j
+    waits for (MiB, 0 none): a unit of a step ranking lower does not take what a waiting step of higher rank needs, so the
+    heavy units of the steps whose chain ends the build are not starved by light ones (take_token does the same for tokens)."""
+    def __init__(self, total, mp=None, steps=1):
+        self.total = total
+        self.free = mp.Value('q', total) if mp else _Plain(total)
+        self.need = mp.RawArray('q', steps) if mp else [0] * steps
+
+    def take(self, mib, rank, me):
+        """Takes mib MiB for step `me` if the pool has them (and no step of higher rank waits for what would be left)
+        -> the MiB taken (>0), or 0 (and `me` waits)."""
+        mib = max(1, min(mib, self.total))
+        with self.free.get_lock():
+            left = self.free.value - mib
+            if left >= 0 and not any(self.need[j] and rank[j] > rank[me] and left < self.need[j] for j in range(len(rank))):
+                self.free.value = left
+                self.need[me] = 0
+                return mib
+            self.need[me] = mib
+            return 0
+
+    def give(self, mib):
+        with self.free.get_lock():
+            self.free.value += mib
+
+    def clear(self, me):
+        self.need[me] = 0
+
+
+class _Plain:
+    """A counter with Value's interface, for one process."""
+    def __init__(self, value):
+        self.value = value
+
+    def get_lock(self):
+        import contextlib
+        return contextlib.nullcontext()
+
+
+_mem = None                # the build's MemPool when steps run side by side (schedule.run sets it in each step's process)
+
+
+def unit_mib(ctx, unit):
+    """What a unit's worker may need, in MiB: its own mib, else the class of its step and name (memclass.py)."""
+    from . import memclass
+    return (unit.mib * (memclass.SPAWN_FACTOR if memclass.spawned() else 1) if unit.mib
+            else memclass.mib(_step or getattr(ctx, 'step', None), unit.name))
+
+
+_step = None               # the name of the step this process makes (schedule._child)
+
+
 def run_units(ctx, units):
     """Runs a step's units -> [Done] in the units' order, whatever order they finished in.
 
@@ -369,7 +501,10 @@ def run_units(ctx, units):
     rule: the first unit that fails stops the step: the other workers are stopped and the unit's error is raised here
     as it was raised there (a SystemExit with its message, a StepError, any exception with the worker's traceback as its
     cause), as soon as it comes, whatever the units before it in the list are doing; a worker that dies without a word
-    (killed, out of memory, a crash in C) is a StepError naming the unit. No worker outlives the call."""
+    (killed, out of memory, a crash in C) is a StepError naming the unit. No worker outlives the call.
+
+    ctx.unit_keep (schedule.step sets it for a step that says KEEP_UNITS, stepstore.Units): a unit it puts in place
+    from the store is not run (its Done says so); every unit run is hashed, and kept, here as it ends."""
     todo = list(range(len(units)))
     # Test hook: reverse the scheduling priority, never the recorded order or a group's dependencies.
     order = os.environ.get('DERIVE_UNIT_ORDER', '')
@@ -379,6 +514,18 @@ def run_units(ctx, units):
         raise StepError(f'DERIVE_UNIT_ORDER={order}: reverse or unset')
     waits = group_waits(units)
     results = [None] * len(units)
+    # (a step that keeps its units, stepstore.Units: those the store has as the release made them are put in place, not
+    # run; each other unit's files are hashed, and kept, as it ends)
+    keeper = getattr(ctx, 'unit_keep', None)
+    if keeper is not None and not keeper.usable(units):
+        keeper = None
+    if keeper is not None:
+        for i, u in enumerate(units):
+            if keeper.restore(u):
+                results[i] = Done(u, 'kept from an earlier run: every file the SHA-1 the release has', 0)
+                todo.remove(i)
+        if not todo:
+            return results
 
     def ready(pop=True):
         for k, i in enumerate(todo):
@@ -386,7 +533,7 @@ def run_units(ctx, units):
                 return todo.pop(k) if pop else i
         return None
 
-    if ctx.jobs <= 1 or strict() or ctx.record or len(units) <= 1:
+    if ctx.jobs <= 1 or strict() or ctx.record or len(todo) <= 1:
         global _recording
         while todo:
             i = ready()
@@ -403,12 +550,18 @@ def run_units(ctx, units):
                     ctx.note_inputs(*_recording)
                     _recording = outer
             results[i] = Done(u, out, time.perf_counter() - t0)
+            if keeper is not None:
+                keeper.done(u)
         return results
     import multiprocessing
     from multiprocessing.connection import wait
     method = start_method()
     mp = multiprocessing.get_context(method)
     once = method == 'fork'
+    pool, rank, me = _mem, _rank, _me
+    if pool is None and getattr(ctx, 'mem_mib', None):     # (a step alone: its workers keep to the budget too)
+        pool, rank, me = MemPool(ctx.mem_mib), [0], 0
+    held = {}                  # connection -> the MiB of the pool its worker holds
     busy = {}                  # connection -> (process, unit index)
     idle = []                  # spawned workers waiting for a unit: (process, connection)
     procs = []
@@ -419,24 +572,39 @@ def run_units(ctx, units):
             while todo and len(busy) < ctx.jobs:
                 if ready(pop=False) is None:   # all remaining units wait for a writer still running
                     break
+                i = ready(pop=False)
+                mib = 0
+                if pool is not None:
+                    mib = pool.take(unit_mib(ctx, units[i]), rank, me)
+                    if not mib:
+                        starved = True
+                        break
                 if _budget is not None and len(busy) >= 1 + extra:
                     if not take_token(_want, _rank, _me, _budget):
+                        if mib:
+                            pool.give(mib)
                         starved = True
                         break
                     extra += 1
-                i = ready()
+                todo.remove(i)
                 if idle:
                     p, c = idle.pop()
                 else:
                     c, theirs = mp.Pipe()
-                    p = mp.Process(target=_worker, args=(theirs, once, not once), daemon=True)
+                    p = mp.Process(target=_worker, args=(theirs, once, not once, _warm_species), daemon=True)
                     p.start()
                     theirs.close()
                     procs.append(p)
                 c.send((units[i].fn, units[i].args, _label(units[i], i, len(units))))
                 busy[c] = (p, i)
+                held[c] = mib
             if _want is not None and not starved:   # (it waits for no token)
                 _want[_me] = 0
+            if pool is not None and not starved:
+                pool.clear(me)
+            if starved and not busy:    # nothing to wait for: sleep (wait([]) returns at once on Windows)
+                time.sleep(BUDGET_POLL)
+                continue
             for c in wait(list(busy), BUDGET_POLL if starved else None):
                 p, i = busy[c]
                 try:
@@ -449,12 +617,16 @@ def run_units(ctx, units):
                     progress.say(res[1])
                     continue
                 del busy[c]
+                if held.get(c):
+                    pool.give(held.pop(c))
                 if res[0] == 'fail':
                     e, tb = res[1], res[2]
                     if isinstance(e, (SystemExit, StepError)) or not tb:
                         raise e
                     raise e from WorkerTraceback(f'unit {units[i].name}, in its worker:\n{tb}')
                 results[i] = Done(units[i], *res[1:])
+                if keeper is not None:
+                    keeper.done(units[i])
                 if once:
                     c.close(); p.join()
                 else:
@@ -471,6 +643,9 @@ def run_units(ctx, units):
             _budget.release()
         if _want is not None:
             _want[_me] = 0
+        if pool is not None:
+            pool.give(sum(held.values()))
+            pool.clear(me)
         for p in procs:                 # (after a failure, the units still running are stopped)
             if p.is_alive():
                 p.terminate()

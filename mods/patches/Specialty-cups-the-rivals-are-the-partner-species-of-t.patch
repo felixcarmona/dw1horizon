@@ -1,0 +1,36 @@
+From 311921ba7e2c9c69dda8b415bd7a0c911337cc93 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 17 Dec 2026 12:55:07 +0000
+Subject: [PATCH] Specialty cups: the rivals are every partner species of the
+ rule, recruited or not (the cups have no entry requirement)
+
+---
+ src/std/std_setup.c | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/src/std/std_setup.c b/src/std/std_setup.c
+index 87747e13..ae6c474f 100644
+--- a/src/std/std_setup.c
++++ b/src/std/std_setup.c
+@@ -558,7 +558,8 @@ int16_t STD_ARENA_SCREEN = -1;
+  *
+  * A cup with a rule (CUP_RULE_MARK in its entry list): CUP_RULE_EXACT draws only the recruited species of its rival list
+  * (the whole list while none is recruited). Any other rule adds every species that meets it, an original once it is
+- * recruited and a species of DIGI.DAT always. The cups that mix levels (attribute, Field) keep to the partner's level and
++ * recruited and a species of DIGI.DAT always (the specialty cups, CUP_RULE_SPECIALTY_UPPER: exactly the partner species of the
++ * rule, recruited or not, the pool that may enter). The cups that mix levels (attribute, Field) keep to the partner's level and
+  * the ones next to it while seven such rivals exist.
+  */
+ #define STD_POOL_MAX	640
+@@ -671,7 +672,7 @@ static void STD_pickOpponents(uint16_t *arg)
+ 						if (!cupRuleHolds(kind, value, tag, level) || level < LEVEL_ROOKIE) {
+ 							continue;
+ 						}
+-						if (!(tag & CUP_TAG_RIVAL) && !(id < NUM_RECRUITABLE_DIGIMON && isDigimonRecruited(id))) {
++						if (!(tag & CUP_TAG_RIVAL) && (kind == CUP_RULE_SPECIALTY_UPPER || !(id < NUM_RECRUITABLE_DIGIMON && isDigimonRecruited(id)))) {
+ 							continue;
+ 						}
+ 						if (pass == 0 && (level < own - 1 || level > own + 1)) {
+-- 
+2.55.0
+

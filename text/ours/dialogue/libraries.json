@@ -1507,8 +1507,8 @@
  "s209.sec10.u0": [
   [
    "- Grade D -",
-   "A tournament mainly for",
-   "Rookie Digimon.",
+   "A tournament for Rookie and",
+   "Champion Digimon.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -1518,8 +1518,8 @@
  "s209.sec10.u1": [
   [
    "- Grade C -",
-   "A tournament mainly for",
-   "Champion Digimon.",
+   "Rookie and Champion Digimon.",
+   "Rivals are all Champions.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -1529,8 +1529,8 @@
  "s209.sec10.u2": [
   [
    "- Grade B -",
-   "For Champion Digimon who",
-   "are sure of their strength.",
+   "For Champion and Ultimate",
+   "Digimon sure of their might.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -1540,8 +1540,8 @@
  "s209.sec10.u3": [
   [
    "- Grade A -",
-   "A tournament mainly for",
-   "Ultimate Digimon.",
+   "Ultimate and Mega Digimon.",
+   "Rivals are all Ultimates.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -1551,28 +1551,27 @@
  "s209.sec10.u4": [
   [
    "- Grade S -",
-   "Where the strongest",
-   "Digimon of all gather.",
+   "Only Mega Digimon may enter.",
+   "The strongest of all gather.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Grade A winners"
+   "Entry: open to all"
   ]
  ],
  "s209.sec10.u5": [
   [
-   "- Grade R -",
-   "A battle royal won by",
-   "cunning and tactics.",
+   "- Grade E -",
+   "Only Rookie Digimon may",
+   "step into this ring.",
+   "Time-limited matches.",
    "",
-   "",
-   "4-way, 2 rounds, 8 entrants",
-   "Entry: open to all"
+   "Singles, 3 rounds, 8 entrants"
   ]
  ],
  "s209.sec10.u6": [
   [
-   "- Version 1 Cup -",
+   "- V-1 Cup -",
    "Crowns the best of the",
    "Version 1 Digimon.",
    "Time-limited matches.",
@@ -1583,7 +1582,7 @@
  ],
  "s209.sec10.u7": [
   [
-   "- Version 2 Cup -",
+   "- V-2 Cup -",
    "Crowns the best of the",
    "Version 2 Digimon.",
    "Time-limited matches.",
@@ -1594,7 +1593,7 @@
  ],
  "s209.sec10.u8": [
   [
-   "- Version 3 Cup -",
+   "- V-3 Cup -",
    "Crowns the best of the",
    "Version 3 Digimon.",
    "Time-limited matches.",
@@ -1605,7 +1604,7 @@
  ],
  "s209.sec10.u9": [
   [
-   "- Version 4 Cup -",
+   "- V-4 Cup -",
    "Crowns the best of the",
    "Version 4 Digimon.",
    "Time-limited matches.",
@@ -1616,13 +1615,13 @@
  ],
  "s209.sec10.u10": [
   [
-   "- Version O Cup -",
-   "Entry: any Mega Digimon, and",
-   "from Version O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "- V-0 Cup -",
+   "Entry: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon and Gigadramon.",
-   "Singles, 3 rounds, 8 entrants"
+   "Panjyamon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s209.sec10.u11": [
@@ -1633,7 +1632,7 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Fire Digimon"
+   "Entry: Ultimate/Mega Fire Digimon"
   ]
  ],
  "s209.sec10.u12": [
@@ -1644,18 +1643,18 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Fighter Digimon"
+   "Entry: Ultimate/Mega Fighter Digimon"
   ]
  ],
  "s209.sec10.u13": [
   [
-   "- Thunder Wind Cup -",
+   "- Thunder Cup -",
    "Crowns the king of the",
    "sky and storm Digimon.",
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Air Digimon"
+   "Entry: Ultimate/Mega Air Digimon"
   ]
  ],
  "s209.sec10.u14": [
@@ -1666,18 +1665,18 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Ice Digimon"
+   "Entry: Ultimate/Mega Ice Digimon"
   ]
  ],
  "s209.sec10.u15": [
   [
-   "- Nature Cup -",
+   "- Gaia Cup -",
    "Crowns the king of the",
    "nature-loving Digimon.",
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Nature Digimon"
+   "Entry: Ultimate/Mega Nature Digimon"
   ]
  ],
  "s209.sec10.u16": [
@@ -1688,7 +1687,7 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Mech Digimon"
+   "Entry: Ultimate/Mega Mech Digimon"
   ]
  ],
  "s209.sec10.u17": [
@@ -1726,7 +1725,7 @@
  ],
  "s209.sec10.u20": [
   [
-   "- Animal Cup -",
+   "- Beast Cup -",
    "Digimon of beastly blood",
    "test their strength.",
    "Time-limited matches.",
@@ -1737,8 +1736,8 @@
  ],
  "s209.sec10.u21": [
   [
-   "- Human Cup -",
-   "Humanlike Digimon test",
+   "- Humanoid Cup -",
+   "Humanoid Digimon test",
    "their strength.",
    "Time-limited matches.",
    "",
@@ -1748,7 +1747,7 @@
  ],
  "s209.sec10.u22": [
   [
-   "- Rookie Cup -",
+   "- Grade E -",
    "Only Rookie Digimon may",
    "step into this ring.",
    "Time-limited matches.",
@@ -1898,13 +1897,13 @@
  ],
  "s209.sec10.u37": [
   [
-   "- Dark Cup -",
+   "- Unholy Cup -",
    "Crowns the best Digimon",
    "of the Dark specialty.",
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Dark Digimon"
+   "Entry: Ultimate/Mega Dark Digimon"
   ]
  ],
  "s209.sec10.u38": [
@@ -1915,7 +1914,7 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Holy Digimon"
+   "Entry: Ultimate/Mega Holy Digimon"
   ]
  ],
  "s209.sec10.u39": [
@@ -1926,7 +1925,7 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Aqua Digimon"
+   "Entry: Ultimate/Mega Aqua Digimon"
   ]
  ],
  "s209.sec10.u40": [
@@ -1937,18 +1936,40 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Weapon Digimon"
+   "Entry: Ultimate/Mega Weapon Digimon"
   ]
  ],
  "s209.sec10.u41": [
   [
-   "- Gaia Cup -",
+   "- Rock Cup -",
    "Crowns the best Digimon",
    "of the Earth specialty.",
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Earth Digimon"
+   "Entry: Ultimate/Mega Earth Digimon"
+  ]
+ ],
+ "s209.sec10.u42": [
+  [
+   "- Aberration Cup -",
+   "Strange, unnatural Digimon",
+   "test their strength.",
+   "Time-limited matches.",
+   "",
+   "Singles, 3 rounds, 8 entrants",
+   "Entry: fixed list"
+  ]
+ ],
+ "s209.sec10.u43": [
+  [
+   "- V-H Cup -",
+   "Crowns the best of the",
+   "Version H Digimon.",
+   "Time-limited matches.",
+   "",
+   "Singles, 3 rounds, 8 entrants",
+   "Entry: Version H Digimon"
   ]
  ],
  "s210.sec51.u0": "I've been waiting for you, {color 6}{player}{color 1}. At last, the day has come.",
@@ -2226,8 +2247,8 @@
  "s213.sec10.u0": [
   [
    "- Grade D -",
-   "A tournament mainly for",
-   "Rookie Digimon.",
+   "A tournament for Rookie and",
+   "Champion Digimon.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -2237,8 +2258,8 @@
  "s213.sec10.u1": [
   [
    "- Grade C -",
-   "A tournament mainly for",
-   "Champion Digimon.",
+   "Rookie and Champion Digimon.",
+   "Rivals are all Champions.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -2248,8 +2269,8 @@
  "s213.sec10.u2": [
   [
    "- Grade B -",
-   "For Champion Digimon who",
-   "are sure of their strength.",
+   "For Champion and Ultimate",
+   "Digimon sure of their might.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -2259,8 +2280,8 @@
  "s213.sec10.u3": [
   [
    "- Grade A -",
-   "A tournament mainly for",
-   "Ultimate Digimon.",
+   "Ultimate and Mega Digimon.",
+   "Rivals are all Ultimates.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -2270,28 +2291,27 @@
  "s213.sec10.u4": [
   [
    "- Grade S -",
-   "Where the strongest",
-   "Digimon of all gather.",
+   "Only Mega Digimon may enter.",
+   "The strongest of all gather.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Grade A winners"
+   "Entry: open to all"
   ]
  ],
  "s213.sec10.u5": [
   [
-   "- Grade R -",
-   "A battle royal won by",
-   "cunning and tactics.",
+   "- Grade E -",
+   "Only Rookie Digimon may",
+   "step into this ring.",
+   "Time-limited matches.",
    "",
-   "",
-   "4-way, 2 rounds, 8 entrants",
-   "Entry: open to all"
+   "Singles, 3 rounds, 8 entrants"
   ]
  ],
  "s213.sec10.u6": [
   [
-   "- Version 1 Cup -",
+   "- V-1 Cup -",
    "Crowns the best of the",
    "Version 1 Digimon.",
    "Time-limited matches.",
@@ -2302,7 +2322,7 @@
  ],
  "s213.sec10.u7": [
   [
-   "- Version 2 Cup -",
+   "- V-2 Cup -",
    "Crowns the best of the",
    "Version 2 Digimon.",
    "Time-limited matches.",
@@ -2313,7 +2333,7 @@
  ],
  "s213.sec10.u8": [
   [
-   "- Version 3 Cup -",
+   "- V-3 Cup -",
    "Crowns the best of the",
    "Version 3 Digimon.",
    "Time-limited matches.",
@@ -2324,7 +2344,7 @@
  ],
  "s213.sec10.u9": [
   [
-   "- Version 4 Cup -",
+   "- V-4 Cup -",
    "Crowns the best of the",
    "Version 4 Digimon.",
    "Time-limited matches.",
@@ -2335,13 +2355,13 @@
  ],
  "s213.sec10.u10": [
   [
-   "- Version O Cup -",
-   "Entry: any Mega Digimon, and",
-   "from Version O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "- V-0 Cup -",
+   "Entry: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon and Gigadramon.",
-   "Singles, 3 rounds, 8 entrants"
+   "Panjyamon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s213.sec10.u11": [
@@ -2352,7 +2372,7 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Fire Digimon"
+   "Entry: Ultimate/Mega Fire Digimon"
   ]
  ],
  "s213.sec10.u12": [
@@ -2363,18 +2383,18 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Fighter Digimon"
+   "Entry: Ultimate/Mega Fighter Digimon"
   ]
  ],
  "s213.sec10.u13": [
   [
-   "- Thunder Wind Cup -",
+   "- Thunder Cup -",
    "Crowns the king of the",
    "sky and storm Digimon.",
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Air Digimon"
+   "Entry: Ultimate/Mega Air Digimon"
   ]
  ],
  "s213.sec10.u14": [
@@ -2385,18 +2405,18 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Ice Digimon"
+   "Entry: Ultimate/Mega Ice Digimon"
   ]
  ],
  "s213.sec10.u15": [
   [
-   "- Nature Cup -",
+   "- Gaia Cup -",
    "Crowns the king of the",
    "nature-loving Digimon.",
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Nature Digimon"
+   "Entry: Ultimate/Mega Nature Digimon"
   ]
  ],
  "s213.sec10.u16": [
@@ -2407,7 +2427,7 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Mech Digimon"
+   "Entry: Ultimate/Mega Mech Digimon"
   ]
  ],
  "s213.sec10.u17": [
@@ -2445,7 +2465,7 @@
  ],
  "s213.sec10.u20": [
   [
-   "- Animal Cup -",
+   "- Beast Cup -",
    "Digimon of beastly blood",
    "test their strength.",
    "Time-limited matches.",
@@ -2456,8 +2476,8 @@
  ],
  "s213.sec10.u21": [
   [
-   "- Human Cup -",
-   "Humanlike Digimon test",
+   "- Humanoid Cup -",
+   "Humanoid Digimon test",
    "their strength.",
    "Time-limited matches.",
    "",
@@ -2467,7 +2487,7 @@
  ],
  "s213.sec10.u22": [
   [
-   "- Rookie Cup -",
+   "- Grade E -",
    "Only Rookie Digimon may",
    "step into this ring.",
    "Time-limited matches.",
@@ -2617,13 +2637,13 @@
  ],
  "s213.sec10.u37": [
   [
-   "- Dark Cup -",
+   "- Unholy Cup -",
    "Crowns the best Digimon",
    "of the Dark specialty.",
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Dark Digimon"
+   "Entry: Ultimate/Mega Dark Digimon"
   ]
  ],
  "s213.sec10.u38": [
@@ -2634,7 +2654,7 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Holy Digimon"
+   "Entry: Ultimate/Mega Holy Digimon"
   ]
  ],
  "s213.sec10.u39": [
@@ -2645,7 +2665,7 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Aqua Digimon"
+   "Entry: Ultimate/Mega Aqua Digimon"
   ]
  ],
  "s213.sec10.u40": [
@@ -2656,18 +2676,40 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Weapon Digimon"
+   "Entry: Ultimate/Mega Weapon Digimon"
   ]
  ],
  "s213.sec10.u41": [
   [
-   "- Gaia Cup -",
+   "- Rock Cup -",
    "Crowns the best Digimon",
    "of the Earth specialty.",
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Earth Digimon"
+   "Entry: Ultimate/Mega Earth Digimon"
+  ]
+ ],
+ "s213.sec10.u42": [
+  [
+   "- Aberration Cup -",
+   "Strange, unnatural Digimon",
+   "test their strength.",
+   "Time-limited matches.",
+   "",
+   "Singles, 3 rounds, 8 entrants",
+   "Entry: fixed list"
+  ]
+ ],
+ "s213.sec10.u43": [
+  [
+   "- V-H Cup -",
+   "Crowns the best of the",
+   "Version H Digimon.",
+   "Time-limited matches.",
+   "",
+   "Singles, 3 rounds, 8 entrants",
+   "Entry: Version H Digimon"
   ]
  ],
  "s213.sec54.u0": "Hey, you haven't entered the tournament.",
@@ -2791,9 +2833,9 @@
  "s214.sec51.u10": [
   [
    "",
-   "Winner's purse: 8000 Bits!",
+   "Winner's purse: 10000 Bits!",
    "",
-   "Won {color 6}Flaming Mane{color 1}!"
+   "Won {color 6}Chain Melon{color 1}!"
   ]
  ],
  "s214.sec51.u11": "You can't carry any more!",
@@ -2806,27 +2848,27 @@
  "s214.sec51.u13": [
   [
    "",
-   "Winner's purse: 10000 Bits!",
+   "Winner's purse: 8000 Bits!",
    "",
-   "Won {color 6}Metal Part{color 1}!"
+   "Won {color 6}DV Chip A{color 1}!"
   ]
  ],
  "s214.sec51.u14": "You can't carry any more!",
  "s214.sec51.u15": [
   [
    "",
-   "Winner's purse: 10000 Bits!",
+   "Winner's purse: 8000 Bits!",
    "",
-   "Won {color 6}Fatal Bone{color 1}!"
+   "Won {color 6}DV Chip D{color 1}!"
   ]
  ],
  "s214.sec51.u16": "You can't carry any more!",
  "s214.sec51.u17": [
   [
    "",
-   "Winner's purse: 10000 Bits!",
+   "Winner's purse: 8000 Bits!",
    "",
-   "Won {color 6}Mega Hand{color 1}!"
+   "Won {color 6}DV Chip E{color 1}!"
   ]
  ],
  "s214.sec51.u18": "You can't carry any more!",
@@ -2841,7 +2883,7 @@
    "",
    "Winner's purse: 5000 Bits!",
    "",
-   "Won {color 6}White Fang{color 1}!"
+   "Won {color 6}Rainbow Horn{color 1}!"
   ]
  ],
  "s214.sec51.u21": "You can't carry any more!",
@@ -2877,7 +2919,7 @@
    "",
    "Winner's purse: 5000 Bits!",
    "",
-   "Won {color 6}Red Ruby{color 1}!"
+   "Won {color 6}Koga Laws{color 1}!"
   ]
  ],
  "s214.sec51.u29": "You can't carry any more!",
@@ -2886,7 +2928,7 @@
    "",
    "Winner's purse: 8000 Bits!",
    "",
-   "Won {color 6}Fireball{color 1}!"
+   "Won {color 6}Metal Part{color 1}!"
   ]
  ],
  "s214.sec51.u31": "You can't carry any more!",
@@ -2895,7 +2937,7 @@
    "",
    "Winner's purse: 8000 Bits!",
    "",
-   "Won {color 6}Spike Club{color 1}!"
+   "Won {color 6}Noble Mane{color 1}!"
   ]
  ],
  "s214.sec51.u33": "You can't carry any more!",
@@ -2904,7 +2946,7 @@
    "",
    "Winner's purse: 8000 Bits!",
    "",
-   "Won {color 6}Unihorn{color 1}!"
+   "Won {color 6}Meat{color 1}!"
   ]
  ],
  "s214.sec51.u35": "You can't carry any more!",
@@ -2913,7 +2955,7 @@
    "",
    "Winner's purse: 8000 Bits!",
    "",
-   "Won {color 6}North Star{color 1}!"
+   "Won {color 6}Meat{color 1}!"
   ]
  ],
  "s214.sec51.u37": "You can't carry any more!",
@@ -2922,7 +2964,7 @@
    "",
    "Winner's purse: 8000 Bits!",
    "",
-   "Won {color 6}Fertilizer{color 1}!"
+   "Won {color 6}Meat{color 1}!"
   ]
  ],
  "s214.sec51.u39": "You can't carry any more!",
@@ -2931,14 +2973,14 @@
    "",
    "Winner's purse: 8000 Bits!",
    "",
-   "Won {color 6}Cyber Part{color 1}!"
+   "Won {color 6}Giga Hand{color 1}!"
   ]
  ],
  "s214.sec51.u41": "You can't carry any more!",
  "s214.sec51.u42": [
   [
    "",
-   "Winner's purse: 8000 Bits!",
+   "Winner's purse: 5000 Bits!",
    "",
    "Won {color 6}Sunglasses{color 1}!"
   ]
@@ -2958,7 +3000,7 @@
    "",
    "Winner's purse: 5000 Bits!",
    "",
-   "Won {color 6}White Wing{color 1}!"
+   "Won {color 6}Unihorn{color 1}!"
   ]
  ],
  "s214.sec51.u47": "You can't carry any more!",
@@ -2976,7 +3018,7 @@
    "",
    "Winner's purse: 5000 Bits!",
    "",
-   "Won {color 6}Black Wing{color 1}!"
+   "Won {color 6}Spike Club{color 1}!"
   ]
  ],
  "s214.sec51.u51": "You can't carry any more!",
@@ -3862,9 +3904,9 @@
  "s220.sec51.u0": [
   [
    "",
-   "Winner's purse: 3000 Bits!",
+   "Winner's purse: 1000 Bits!",
    "",
-   "Won {color 6}Quick Chip{color 1}!"
+   "Won {color 6}Auto Pilot{color 1}!"
   ]
  ],
  "s220.sec51.u1": [
@@ -3942,15 +3984,11 @@
  "s220.sec51.u4": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
-   "",
    "Won {color 6}HP Chip{color 1}!"
   ]
  ],
  "s220.sec51.u5": [
   [
-   "",
-   "Winner's purse: 5000 Bits!",
    "",
    "Won {color 6}Brain Chip{color 1}!"
   ]
@@ -3958,57 +3996,55 @@
  "s220.sec51.u6": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
-   "",
    "Won {color 6}Offense Chip{color 1}!"
   ]
  ],
  "s220.sec51.u7": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
+   "Winner's purse: 3000 Bits!",
    "",
-   "Won {color 6}Super Veggy{color 1}!"
+   "Won {color 6}Flaming Mane{color 1}!"
   ]
  ],
  "s220.sec51.u8": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
+   "Winner's purse: 3000 Bits!",
    "",
-   "Won {color 6}Digiseabass{color 1}!"
+   "Won {color 6}Dolph Fin{color 1}!"
   ]
  ],
  "s220.sec51.u9": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
+   "Winner's purse: 3000 Bits!",
    "",
-   "Won {color 6}Black Trout{color 1}!"
+   "Won {color 6}Black Wing{color 1}!"
   ]
  ],
  "s220.sec51.u10": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
+   "Winner's purse: 3000 Bits!",
    "",
-   "Won {color 6}Speed Leaf{color 1}!"
+   "Won {color 6}Flaming Wing{color 1}!"
   ]
  ],
  "s220.sec51.u11": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
+   "Winner's purse: 3000 Bits!",
    "",
-   "Won {color 6}Defense Chip{color 1}!"
+   "Won {color 6}Cyber Part{color 1}!"
   ]
  ],
  "s220.sec51.u12": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
+   "Winner's purse: 3000 Bits!",
    "",
-   "Won {color 6}MP Chip{color 1}!"
+   "Won {color 6}White Wing{color 1}!"
   ]
  ],
  "s220.sec51.u13": "You can't carry any more!",
@@ -4051,49 +4087,57 @@
  "s220.sec51.u22": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
+   "Winner's purse: 3000 Bits!",
    "",
-   "Won {color 6}Power Fruit{color 1}!"
+   "Won {color 6}White Fang{color 1}!"
   ]
  ],
  "s220.sec51.u23": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
+   "Winner's purse: 8000 Bits!",
    "",
-   "Won {color 6}Sage Fruit{color 1}!"
+   "Won {color 6}Meat{color 1}!"
   ]
  ],
  "s220.sec51.u24": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
+   "Winner's purse: 8000 Bits!",
    "",
-   "Won {color 6}Muscle Yam{color 1}!"
+   "Won {color 6}Meat{color 1}!"
   ]
  ],
  "s220.sec51.u25": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
+   "Winner's purse: 8000 Bits!",
    "",
-   "Won {color 6}Power Ice{color 1}!"
+   "Won {color 6}Coral Charm{color 1}!"
   ]
  ],
  "s220.sec51.u26": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
+   "Winner's purse: 8000 Bits!",
    "",
-   "Won {color 6}Offense Chip{color 1}!"
+   "Won {color 6}Meat{color 1}!"
   ]
  ],
  "s220.sec51.u27": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
+   "Winner's purse: 8000 Bits!",
    "",
-   "Won {color 6}Defense Chip{color 1}!"
+   "Won {color 6}Meat{color 1}!"
+  ]
+ ],
+ "s220.sec51.u28": [
+  [
+   "",
+   "Winner's purse: 3000 Bits!",
+   "",
+   "Won {color 6}Fertilizer{color 1}!"
   ]
  ],
  "s220.sec83.u0": [
@@ -4645,6 +4689,64 @@
   [
    "Mm, mm, but it seems he can't stay here for",
    "good."
+  ]
+ ],
+ "s220.sec51.u29": [
+  [
+   "",
+   "Won {color 6}Defense Chip{color 1}!"
+  ]
+ ],
+ "s220.sec51.u30": [
+  [
+   "",
+   "Won {color 6}Quick Chip{color 1}!"
+  ]
+ ],
+ "s220.sec51.u31": [
+  [
+   "",
+   "Won {color 6}MP Chip{color 1}!"
+  ]
+ ],
+ "s220.sec51.u32": [
+  [
+   "",
+   "Winner's purse: 5000 Bits!",
+   "",
+   "Won {color 6}Electro Ring{color 1}!"
+  ]
+ ],
+ "s220.sec51.u33": [
+  [
+   "",
+   "Winner's purse: 3000 Bits!"
+  ]
+ ],
+ "s220.sec51.u34": [
+  [
+   "",
+   "Winner's purse: 3500 Bits!"
+  ]
+ ],
+ "s220.sec51.u35": [
+  [
+   "",
+   "Winner's purse: 4000 Bits!"
+  ]
+ ],
+ "s220.sec51.u36": [
+  [
+   "",
+   "Winner's purse: 5000 Bits!"
+  ]
+ ],
+ "s220.sec51.u37": [
+  [
+   "",
+   "Winner's purse: 5000 Bits!",
+   "",
+   "Won {color 6}Small Spear{color 1}!"
   ]
  ]
 }

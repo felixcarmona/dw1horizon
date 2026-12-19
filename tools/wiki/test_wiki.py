@@ -61,6 +61,29 @@ class WikiTests(unittest.TestCase):
         self.assertEqual(next(m['chance'] for m in species[3]['moves'] if m['id']==43),14)
         self.assertEqual(next(m['baseMP'] for m in self.data['techniques'] if m['id']==59),0)
 
+    def test_fields_and_types_render_localized_and_vanish_when_empty(self):
+        spec=importlib.util.spec_from_file_location('wiki_tags',Path(__file__).with_name('build.py'))
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        working={s['id']:s for s in model.load('working')['species']}
+        agumon=working[5]   # Greymon: Agumon (a Rookie) is in no council type list
+        self.assertIn('nature-spirits',agumon['fields'])
+        self.assertEqual(agumon['types'],['dino'])
+        for lang in TAGGED_LANGS:
+            articles=json.loads((model.ROOT/f'web/wiki/articles/{lang}.json').read_text())
+            pages=module.Pages(Path('unused'),self.data,lang,articles)
+            html=pages.tags(agumon)
+            for key in agumon['fields']:self.assertIn(pages.t('data.field.'+key),html)
+            self.assertIn(pages.t('data.type.dino'),html)
+            # The species data carries Grade cups, but the wiki does not list them.
+            self.assertEqual(html.count('<dt>'),2)
+            self.assertEqual(pages.tags(dict(agumon,grades=['D','C','B'])),html)
+            self.assertIn(pages.t('data.fields'),html)
+            self.assertNotIn('data.field',html)
+            only_types=pages.tags(dict(agumon,fields=[]))
+            self.assertNotIn(pages.t('data.fields')+'</dt>',only_types)
+            self.assertIn(pages.t('data.types')+'</dt>',only_types)
+            self.assertEqual(pages.tags(dict(agumon,fields=[],types=[])),'')
+
     def test_later_single_block_article_uses_the_new_fact(self):
         spec=importlib.util.spec_from_file_location('wiki_articles',Path(__file__).with_name('build.py'))
         module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)

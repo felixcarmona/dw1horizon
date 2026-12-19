@@ -1,6 +1,7 @@
 """Parser: tokens -> AST (plain Node objects with .kind and .pos)."""
-from .diag import DwsError
-from .lexer import lex
+import hashlib, io, os, pickle
+from .diag import DwsError, SOURCES
+from .lexer import lex, Tok
 
 
 class Node:
@@ -508,4 +509,127 @@ class Parser:
 
 
 def parse(src, fname):
+    folder = os.environ.get('DWS_PARSE_TREES')
+    if folder:
+        tree = stored_tree(folder, src, fname)
+        if tree is not None: return tree
     return Parser(src, fname).parse_file()
+
+
+# Parse trees kept for the story passes of a build (tools/derive's story step: its prepare parses the texts the passes
+# parse, the story/base views lowered, the files they import and the mods lowered; 44 passes, each in a folder of its
+# own): $DWS_PARSE_TREES, a folder of pickles named by the text alone. A tree depends on its text and on the file's name,
+# which every position carries (a Tok's file, a Node's pos, the same string): the pickle leaves the name out
+# (persistent_id) and a load puts in the name it is asked with, so the positions are those of a parse. A text that names
+# a folder of its run (ROOTS: the `import` of the mods' lowered declarations, DWS_LOWERED) is kept under the root's name,
+# and only when the root's length moves no position. Not kept: a file with an `include` (it reads another file) or a
+# `city { }` block (its parse reads the game's names). Any other text is parsed.
+ROOTS = {}             # name -> a folder this run's texts name, as their `import` lines spell it ('lowered': lower.py)
+_FORMAT = b'dws-tree 1\n'
+_TREES = {}            # key -> its pickle, or None (none kept): read once per process
+
+
+def _key(src):
+    for name, v in sorted(ROOTS.items()):
+        if v: src = src.replace(v, f'\0{name}\0')
+    return hashlib.sha1(_FORMAT + src.encode('utf-8', 'surrogatepass')).hexdigest()
+
+
+class _Dump(pickle.Pickler):
+    def __init__(self, f, fname, roots):
+        super().__init__(f, protocol=5)
+        self.fname, self.roots = fname, roots
+
+    def persistent_id(self, obj):
+        if obj is self.fname: return 'F'
+        if type(obj) is str:
+            for name, v in self.roots:
+                if obj.startswith(v): return ('R', name, obj[len(v):])
+        return None
+
+
+class _Load(pickle.Unpickler):
+    def __init__(self, f, fname):
+        super().__init__(f)
+        self.fname = fname
+
+    def persistent_load(self, pid):
+        return self.fname if pid == 'F' else ROOTS[pid[1]] + pid[2]
+
+    def find_class(self, module, name):
+        if name == 'Node' and module.endswith('parser'): return Node
+        if name == 'Tok' and module.endswith('lexer'): return Tok
+        raise pickle.UnpicklingError(f'{module}.{name} is not part of a parse tree')
+
+
+def _dump(tree, fname, roots, fast=False):
+    f = io.BytesIO(); d = _Dump(f, fname, roots)
+    d.fast = fast           # (no memo: the structure alone, whichever strings are one object)
+    d.dump(tree)
+    return f.getvalue()
+
+
+def _tree_blob(src, fname, roots):
+    """The pickle of src's tree with fname and roots ([(name, value)]) left out, or None when it is not kept."""
+    n = len(INCLUDED)
+    try:
+        tree = Parser(src, fname).parse_file()
+    except DwsError:
+        return None
+    finally:
+        SOURCES.pop(fname, None)
+    if len(INCLUDED) != n:
+        del INCLUDED[n:]; return None
+    if any(it.kind == 'city' for it in tree): return None
+    blob = _dump(tree, fname, roots)
+    # (the name and the roots only where the pickle leaves them out, never inside another string)
+    if fname.encode('utf-8', 'surrogatepass') in blob or any(v.encode('utf-8', 'surrogatepass') in blob for _, v in roots):
+        return None
+    return blob
+
+
+def trees_folder(views):
+    """The folder of the parse trees beside the shared base views (lower.write_views; tools/derive's story step)."""
+    return os.path.join(views, 'trees')
+
+
+def store_tree(folder, src):
+    """Parses src (a text of this run, with ROOTS as this run has them) and keeps its tree in folder (stored_tree)."""
+    key = _key(src)
+    path = os.path.join(folder, key + '.pickle')
+    if os.path.exists(path): return path
+    roots = [(n, v) for n, v in sorted(ROOTS.items()) if v and v in src]
+    blob = _tree_blob(src, f'\0tree {key}', roots)
+    if blob is None: return None
+    if roots:       # the text with roots of another length: the same pickle, or a position depends on them
+        longer = [(n, f'{v}/{n}-of-another-length') for n, v in roots]
+        other = src
+        for (_, v), (_, w) in zip(roots, longer): other = other.replace(v, w)
+        if _tree_blob(other, f'\0tree {key} again', longer) != blob: return None
+    try: _Load(io.BytesIO(blob), 'x').load()     # (only parse-tree classes in it)
+    except pickle.UnpicklingError: return None
+    os.makedirs(folder, exist_ok=True)
+    tmp = f'{path}.{os.getpid()}.part'
+    with open(tmp, 'wb') as f: f.write(blob)
+    os.replace(tmp, path)
+    return path
+
+
+def stored_tree(folder, src, fname):
+    """The tree of src parsed as file fname, from folder (store_tree): a fresh one each call (the compiler edits its
+    nodes); None when the folder has none."""
+    key = _key(src)
+    if key not in _TREES:
+        try:
+            with open(os.path.join(folder, key + '.pickle'), 'rb') as f: _TREES[key] = f.read()
+        except OSError:
+            _TREES[key] = None
+    blob = _TREES[key]
+    if blob is None: return None
+    tree = _Load(io.BytesIO(blob), fname).load()
+    SOURCES[fname] = src.split('\n')              # (as the lexer leaves it)
+    if os.environ.get('DWS_PARSE_TREES_CHECK'):    # (a test: the stored tree is the parse's)
+        roots = [(n, v) for n, v in sorted(ROOTS.items()) if v]
+        if _dump(tree, fname, roots, True) != _dump(Parser(src, fname).parse_file(), fname, roots, True):
+            raise AssertionError(f'{fname}: the stored parse tree is not the parse')
+    return tree

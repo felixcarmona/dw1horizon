@@ -7,7 +7,7 @@ from dw.text import text
 region = screen(Screen.mangrove_region_15)
 betamon = region.npc(Species.Betamon128, slot=0)
 modokibetamon = region.npc(Species.ModokiBetamon, slot=1)
-j_mojyamon = region.npc(Species.JMojyamon, slot=2)
+j_mojyamon = region.npc(Species.JungleMojyamon, slot=2)
 slot3 = region.npc(None, slot=3)    # the .MAP has Tsukaimon here; the script spawns what stands here
 t5 = text.s016.sec5
 t6 = text.s016.sec6

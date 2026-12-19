@@ -5,6 +5,8 @@
   "attribute": "data",
   "specialties": ["air", null, "battle"],
   "fields": ["wind-guardians"],
+  "types": ["wing"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Dynamite Kick (44)", "War Cry", "Megalo Spark", "Confused Storm", "Frozen Fire Shot"],
   "drop": {"item": "Def. Chip", "percent": 100},
   "effects_like": 50,

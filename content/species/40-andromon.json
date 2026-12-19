@@ -6,6 +6,8 @@
   "attribute": "vaccine",
   "specialties": ["mech", "battle", "air"],
   "fields": ["metal-empire", "virus-busters"],
+  "types": ["human", "aberration"],
+  "grades": ["B", "A"],
   "techniques": ["Megaton Punch", "Counter", "Buster Dive", "Tremar", "Static Elect", "Megalo Spark", "Power Crane",
                  "Delete Program", "Pulse Laser", "Reverse Prog", "Metal Sprinter",
                  "All Range Beam", "DG Dimension", "Full Potential", "Spiral Sword"],

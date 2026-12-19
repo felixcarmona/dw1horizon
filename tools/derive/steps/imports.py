@@ -12,6 +12,9 @@ NAME = 'imports'
 DESCRIPTION = 'Imported model and delta replay'
 AFTER = ()
 FACTS = False
+# (stepstore.Units) each unit writes only its species' files in imported-models, and its scratch folder
+# import-work/<id>, which no step reads (the provider's own cache, made again when it is not there)
+KEEP_UNITS = True
 
 
 def ids(ctx):

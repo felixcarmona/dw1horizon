@@ -93,6 +93,15 @@ resident clips, at the smallest tolerance that fits (`fit_storage`, at most
 units of translation per channel). It needs 5 and ends at 99868 bytes. The
 build requires the result to fit, so a model that cannot fit stops it.
 
+WereGarurumon (62) is a record original, not an import: its disc-side model plays the shared punch (slot 51)
+as Buster Dive, 39 units of forward travel in the hit window, so the technique covered no ground and missed at the
+AI launch band. Its species file sets `model.buster_dive`, which makes `species_model` run this same pass after the
+slot aliases (Patamon's native dash, every body sample kept; the model has 26 KB of resident room to spare).
+Brachiomon (126) is the second: slot 54 is aliased to slot 47, a clip with no forward travel in the window (0 units),
+and it landed 0 hits in the playtest. The other record originals with Buster Dive (Gururumon 105, IceLeomon 63, Hyogamon 72,
+Tekkamon 90, Tsukaimon 96, MasterTyrannomon 124, Gotsumon 68, Icemon 94) already travel 550-875 units in the window with
+root steps of at most 259, land in the playtest, and are left unchanged.
+
 The table records the base-model audit before field scaling and measures forward travel from animation sample 23 through sample 34;
 runtime effect timing can differ by one tick from the animation counter.
 

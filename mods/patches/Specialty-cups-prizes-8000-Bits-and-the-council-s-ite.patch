@@ -1,0 +1,41 @@
+From 95c49e0750054af559fce26fbe08f3ac0b6d1672 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 17 Dec 2026 23:10:24 +0000
+Subject: [PATCH] Specialty cups: prizes of Panon's list, 8000 Bits each; Meat
+ stands in for the evolution items that do not exist yet, the Coral Charm pays
+ the Aqua Cup
+
+---
+ src/dget/dget.c | 9 +++++----
+ 1 file changed, 5 insertions(+), 4 deletions(-)
+
+diff --git a/src/dget/dget.c b/src/dget/dget.c
+index 55def727..d14055b5 100644
+--- a/src/dget/dget.c
++++ b/src/dget/dget.c
+@@ -137,17 +137,18 @@ static const uint8_t CAL_WORD[2][CAL_WORDS] = { { 0, 60, 124, 180, 140, 196 }, {
+ #define CAL_WORD_U	CAL_WORD[0]
+ #define CAL_WORD_CELL	CAL_WORD[1]
+ 
+-/* MOD (cup card): what the winner gets: thousands of Bits, how many, the item (scripts 214 and 220;
++/* MOD (cup card): what the winner gets: thousands of Bits, how many, the item (scripts 214 and 220; Meat (38) stands in for the
++ * specialty cups' evolution items that do not exist yet, docs/decisions.md;
+  * tools/test_cup_prizes.py keeps them equal) */
+ static const uint8_t CUP_PRIZE[NUM_CUPS][3] = {
+ 	{ 2, 1, 7 }, { 4, 3, 40 }, { 6, 1, 11 }, { 8, 1, 29 }, { 10, 1, 70 }, { 0, 0, 0 },
+ 	{ 5, 1, 84 }, { 5, 1, 95 }, { 5, 1, 74 }, { 5, 1, 75 }, { 5, 1, 90 }, { 8, 1, 99 },
+-	{ 8, 1, 126 }, { 8, 1, 86 }, { 8, 1, 92 }, { 8, 1, 89 }, { 8, 1, 125 }, { 5, 1, 98 },
++	{ 8, 1, 126 }, { 8, 1, 38 }, { 8, 1, 38 }, { 8, 1, 38 }, { 8, 1, 125 }, { 5, 1, 98 },
+ 	{ 5, 1, 71 }, { 5, 1, 86 }, { 5, 1, 76 }, { 5, 1, 79 }, { 0, 0, 0 }, { 1, 1, 22 },
+ 	{ 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 5, 1, 27 }, { 5, 1, 25 }, { 5, 1, 23 },
+ 	{ 3, 1, 80 }, { 3, 1, 124 }, { 3, 1, 78 }, { 3, 1, 73 }, { 3, 1, 101 }, { 3, 1, 81 },
+-	{ 3, 1, 77 }, { 3, 1, 89 }, { 5, 1, 60 }, { 5, 1, 59 }, { 5, 1, 57 }, { 5, 1, 23 },
+-	{ 5, 1, 24 }, { 5, 1, 83 }, { 5, 1, 38 },
++	{ 3, 1, 77 }, { 3, 1, 89 }, { 8, 1, 38 }, { 8, 1, 38 }, { 8, 1, 113 }, { 8, 1, 38 },
++	{ 8, 1, 38 }, { 5, 1, 83 }, { 5, 1, 38 },
+ };
+ 
+ /* MOD (cup card): the items a cup gives instead of the one in its row (the winner gets one of them at random, scripts 214
+-- 
+2.55.0
+

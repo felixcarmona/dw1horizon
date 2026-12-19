@@ -7,6 +7,8 @@
   "attribute": "virus",
   "specialties": ["dark", "weapon", "air"],
   "fields": ["nightmare-soldiers"],
+  "types": ["human"],
+  "grades": ["A", "S"],
   "techniques": ["Cross Cutter", "Giant Cleave", "Counter", "Quick Slash", "Venom Mist", "Death Grip",
                  "Whirling Edge", "War Stance", "Hurricane", "Thunder Justice", "Spinning Shot",
                  "Megalo Spark", "Confused Storm", "Black Gate", "Death Claw", "Abyss Requiem"],

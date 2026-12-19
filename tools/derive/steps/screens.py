@@ -55,6 +55,7 @@ def build(ctx):
                                 ['tools', 'content/screens', 'content/localized', 'step:story'] + list(content),
                                 [os.path.relpath(os.path.join(d, f), ctx.out) for f in ('MAPHEAD.SCN', 'SCRN.DAT')])
                  for lang, d, content, pack in todo]
+        ST.runner.warm_species()
         for done in ST.runner.run_units(ctx, units):
             for line in done.out.splitlines():
                 ctx.log(line)

@@ -6,6 +6,8 @@
   "vanilla_as": 61,
   "attribute": "virus",
   "specialties": ["dark", "water", "mech"],
+  "types": ["dino"],
+  "grades": ["A", "S"],
   "techniques": ["Bubble Shot", "Hydro Cannon", "Aqua Jet", "Pulse Laser", "Delete Program", "Whirlpool",
                  "Tidal Wave", "Rain Dance", "Dark Bolt", "Venom Mist", "Abyss Requiem",
                  "Mail Strome"],

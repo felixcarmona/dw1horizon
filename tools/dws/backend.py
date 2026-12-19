@@ -363,6 +363,42 @@ def dis(src, outdir):
     if r.returncode: raise BackendError(f'bytecode dis {os.path.relpath(src, ROOT)}: {r.stderr.strip()}')
 
 
+def _maphead_dis_folder(folder):
+    """The folder of the shared disassembly of the disc's MAPHEAD.SCN for what this run is now (its bytes, the codec's
+    sources and the reading of one-byte letters), inside `folder`."""
+    import hashlib
+    h = hashlib.sha1(open(MAPHEAD_SCN, 'rb').read())
+    h.update(bytecode.source_digest().encode()); h.update(repr(bytecode.READ_PACKED).encode())
+    return os.path.join(folder, 'maphead-dis-' + h.hexdigest()[:20])
+
+
+def cache_maphead_dis(folder):
+    """The disc's MAPHEAD.SCN disassembled into `folder` (build_maphead takes it from there): once for the passes of a
+    build, which each disassembled the same file. Written beside, then renamed: a reader sees all of it or none."""
+    d = _maphead_dis_folder(folder)
+    if os.path.isdir(d): return d
+    tmp = f'{d}.{os.getpid()}.part'
+    shutil.rmtree(tmp, ignore_errors=True)
+    dis(MAPHEAD_SCN, tmp)
+    try: os.rename(tmp, d)
+    except OSError: shutil.rmtree(tmp, ignore_errors=True)       # (another run's, the same files)
+    return d
+
+
+def dis_maphead(outdir):
+    """dis(MAPHEAD_SCN, outdir), taken from the shared disassembly of the build ($DWS_BASE_VIEWS) when it has one."""
+    folder = os.environ.get('DWS_BASE_VIEWS')
+    if folder and os.path.isdir(folder):
+        try:
+            d = cache_maphead_dis(folder)
+            os.makedirs(outdir, exist_ok=True)
+            for f in os.listdir(d): shutil.copyfile(os.path.join(d, f), os.path.join(outdir, f))
+            return
+        except OSError:
+            pass
+    dis(MAPHEAD_SCN, outdir)
+
+
 def has_section(mh, scr):
     """Whether the MAPHEAD text has a line starting `sec<scr>:` (a plain search, not a regex over the whole text)."""
     lab = f'sec{scr}:'
@@ -975,11 +1011,40 @@ def end_jumps(mh):
     return '\n'.join(lines), n
 
 
+def dead_ends(mh):
+    """A screen's setup section without the `END_SECTION` that directly follows another one: with no label between them
+    nothing reaches it, and MAPHEAD has no byte to spare. Only sections that start with `SET_SCRIPT`: the jump tables are
+    read by position."""
+    out = []; setup = first = ended = False
+    for line in mh.splitlines(keepends=True):
+        code = line.split(';')[0].strip()
+        if re.match(r'\.section\s|sec\d+:', code):
+            setup = ended = False; first = True
+            code = re.sub(r'^sec\d+:\s*', '', code)
+            if code.startswith('.section'): out.append(line); continue
+        if code:
+            if first: setup = code.startswith('SET_SCRIPT '); first = False
+            if setup and ended and code == 'END_SECTION': continue
+            ended = code == 'END_SECTION'
+        out.append(line)
+    return ''.join(out)
+
+
+def merge_presence(mh):
+    """Presence blocks next to each other under the same condition share one `IF` (MAPHEAD again). Only when the first
+    block places Digimon and nothing else, so the condition cannot change between the two tests."""
+    pat = re.compile(r'^([^\S\n]*IF [^\n;]+, else )(dws_presence_\d+_\d+)\n((?:[^\S\n]*(?:LOAD_DIGIMON|SET_DIGIMON) [^\n]*\n)+)'
+                     r'\2:\n\1(dws_presence_\d+_\d+)\n', re.M)
+    n = 1
+    while n: mh, n = pat.subn(lambda m: f'{m.group(1)}{m.group(4)}\n{m.group(3)}', mh)
+    return mh
+
+
 def build_maphead(comp, workdir, report):
     if not comp.new_scripts and not comp.placements and comp.city is None:
         return None
     mh_dir = os.path.join(workdir, 'maphead')
-    dis(MAPHEAD_SCN, mh_dir)
+    dis_maphead(mh_dir)
     mh_path = os.path.join(mh_dir, 'maphead.scn.txt')
     mh = open(mh_path, encoding='utf-8').read()
     mh = new_scripts(comp, workdir, mh)
@@ -992,16 +1057,21 @@ def build_maphead(comp, workdir, report):
         mh = mh[:last.end()] + '\n' + sec + mh[last.end():] + '\n'.join(body) + '\n'
         report.append(f'city table: MAPHEAD section {city.SECTION}, {len(blob)} bytes')
     mh, _ = end_jumps(mh)
-    open(mh_path, 'w', encoding='utf-8').write(mh)
     out = os.path.join(os.path.dirname(workdir), 'MAPHEAD.SCN')
-    r = bytecode.asm(mh_path, out, maphead_max=0xFFFF, pack_ascii=PACK_ASCII)
-    if r.returncode:
-        raise BackendError('MAPHEAD: ' + (r.stderr.strip() or r.stdout.strip()))
-    size = os.path.getsize(out)
     new = [i for i in NEW_SCREENS if has_section(mh, i)]
-    if new:                                                # their sections go to SCRN.DAT (tools/screens.py build): not resident
-        rest, _ = SCR.split(mh, new)
-        size = len(bytecode.assemble_script(rest, 'maphead.scn.txt', SCR.asm_opts(PACK_ASCII))[0])
+    def assemble(text):                                    # -> the resident bytes
+        open(mh_path, 'w', encoding='utf-8').write(text)
+        r = bytecode.asm(mh_path, out, maphead_max=0xFFFF, pack_ascii=PACK_ASCII)
+        if r.returncode:
+            raise BackendError('MAPHEAD: ' + (r.stderr.strip() or r.stdout.strip()))
+        if not new: return os.path.getsize(out)
+        rest, _ = SCR.split(text, new)                     # their sections go to SCRN.DAT (tools/screens.py build): not resident
+        return len(bytecode.assemble_script(rest, 'maphead.scn.txt', SCR.asm_opts(PACK_ASCII))[0])
+    size = assemble(mh)
+    if size > MAPHEAD_LIMIT:                               # only then: a MAPHEAD that fits keeps its bytes
+        mh = merge_presence(dead_ends(mh))
+        size = assemble(mh)
+    if new:
         report.append(f'MAPHEAD: sections of the new screens {new} (SCRN.DAT, tools/screens.py build); {size} bytes resident')
     if size > MAPHEAD_LIMIT:
         raise BackendError(f'MAPHEAD.SCN is {size} bytes; the game buffer holds {MAPHEAD_LIMIT}')

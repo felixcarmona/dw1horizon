@@ -456,7 +456,7 @@ ALIASES = {
     'hkabuterimon': 'HerculesKabuterimon', 'herculeskabuterimon': 'HerculesKabuterimon', 'dokunemmon': 'Dokunemon', 'zassomon': 'Weedmon',
     'mastertyrannomon': 'MasterTyrannomon', 'kingofsukamon': 'KingSukamon', 'kingsukamon': 'KingSukamon', 'chimeramon': 'Kimeramon',
     'metalgreymon': 'VirusGreymon', 'metalgreymonvirus': 'VirusGreymon', 'metalgreymonvaccine': 'MetalGreymon', 'goburimon': 'Goblimon', 'snowgoburimon': 'SnowGoblimon',
-    'sharmamon': 'Shamamon', 'darkrizamon': 'DarkLizardmon', 'panjyamon': 'IceLeomon', 'rockmon': 'Golemon',
+    'sharmamon': 'Shamamon', 'darkrizamon': 'DarkLizardmon', 'panjyamon': 'Panjyamon', 'rockmon': 'Golemon',
     'pinocchimon': 'Puppetmon', 'ltoyagumon': 'ToyAgumon', 'holydramon': 'Magnadramon',
     'holyangemon': 'MagnaAngemon', 'tailmon': 'Gatomon', 'vamdemon': 'Myotismon', 'omegamon': 'Omnimon',
     'hanumon': 'Apemon', 'rukamon': 'Dolphmon', 'thunderballmon': 'Thundermon', 'picodevimon': 'DemiDevimon',

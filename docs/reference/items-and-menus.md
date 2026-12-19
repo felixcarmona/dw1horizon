@@ -247,7 +247,7 @@ happiness +2 (`item.c:2894`). Stat caps are 9999 HP/MP and 999 for the rest.
 | 106 | Small spear | 4 | F | 9999 | Piximon (55) | |
 | 107 | X Bandage | 4 | F | 9999 | Monzaemon (14) | |
 | 108 | Ray Gun | 4 | F | 9999 | Vademon (28) | |
-| 109 | Gold banana | 4 | F | 9999 | Etemon (42) | |
+| 109 | Gold banana | 4 | F | 10000 | Etemon (42) | |
 | 110 | Mysty Egg | 4 | F | 9999 | Digitamamon (56) | |
 | 111 | Red Ruby | 4 | F | 9999 | Phoenixmon (59) | |
 | 112 | Beetlepearl | 4 | F | 9999 | H-Kabuterimon (60) | |
@@ -264,7 +264,7 @@ happiness +2 (`item.c:2894`). Stat caps are 9999 HP/MP and 999 for the rest.
 | 123 | Frig Key | 5 | – | 100 | no handler; `itemColor 0xFF`: "Use" is never enabled | cannot be dropped |
 | 124 | Dolph Fin | 4 | F | 5000 | Dolphmon (238); Rookie required, NEW DIGIMON on | unused AS Decoder slot; group 3 once/save; our own fin icon (`content/item-icons/124.txt`); meritValue 0 |
 | 125 | Giga Hand | 4 | F | 0 | Gigadramon (64); accepted only at level 4 (`partner_impl.c:1426`) | no price; kit ×50 |
-| 126 | Noble Mane | 4 | F | 0 | Panjyamon (63); only at level 3 | kit ×50 |
+| 126 | Noble Mane | 4 | F | 0 | GrapLeomon (306); only at level 3 | kit ×50 |
 | 127 | Metalbanana | 4 | F | 0 | MetalEtemon (65); only at level 4 | kit ×80 |
 | 128–130 | Board Fragment1–3 | 5 | – | 0 | no handler; `itemColor 0xFF` | quest items: `ITEM_FLAG_KEPT`, cannot be dropped, sold or lost in battle, only stored at the Item Keeper (`MOD_KEEPER_NEW`, saved at payload 0x4E1); own icons on the page of new items (VRAM 240,488; `content/item-icons/128.txt`, `129.txt`, `130.txt`), palette row 11; no shop stock |
 | 131 | Chaotic Claw | 4 | – | 0 | `handleEvoItems` (`MOD_EVO_ITEMS`) | evolution item for an Ultimate partner; `ITEM_FLAG_KEPT`, cannot be dropped or sold; icon `content/item-icons/131.txt`, palette row 10; post-game reward |

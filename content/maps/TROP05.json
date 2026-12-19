@@ -59,7 +59,7 @@
     },
     {
       "slot": 3,
-      "species": "JMojyamon",
+      "species": "JungleMojyamon",
       "at": [-277, -2776],
       "facing": 0,
       "follow": 2,
@@ -73,7 +73,7 @@
     },
     {
       "slot": 4,
-      "species": "JMojyamon",
+      "species": "JungleMojyamon",
       "at": [-491, 822],
       "facing": 0,
       "follow": 12,
@@ -87,7 +87,7 @@
     },
     {
       "slot": 5,
-      "species": "JMojyamon",
+      "species": "JungleMojyamon",
       "at": [-489, -1272],
       "facing": 0,
       "follow": 12,

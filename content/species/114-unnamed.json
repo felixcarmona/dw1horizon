@@ -4,6 +4,7 @@
   "level": "none",
   "attribute": "virus",
   "specialties": [null, null, null],
+  "types": [],
   "techniques": null,
   "drop": {"item": "sm.recovery", "percent": 10},
   "model": {"name": "tAKA", "bones": 0, "radius": 0, "height": 0},

@@ -23,7 +23,7 @@ An absent `effect` does not mean that an item does nothing.
 | 71–114 | Every `evolution_target` and the corresponding species; Electo Ring's zero target supplies no usable evolution |
 | 115–120 | Story and fishing uses: flute, rods, tablet, mansion key and Gear |
 | 121–124 | Rain Plant's MP restoration and story use, Steak's food/healing/sickness effects, fridge key and decoder |
-| 125–127 | `evolutionItemRules`: Gigadramon, IceLeomon and MetalEtemon, with the handler's partner-level checks |
+| 125–127 | `evolutionItemRules`: Gigadramon, Panjyamon and MetalEtemon, with the handler's partner-level checks |
 
 Corrections and clarifications:
 

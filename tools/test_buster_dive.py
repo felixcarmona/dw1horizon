@@ -184,6 +184,19 @@ class DashEdit(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'does not fit'):
                 fit_storage(data, 2)
 
+    def test_record_original_flag_routes_the_model_through_the_dash_repair(self):
+        # WereGarurumon (62) plays a shared punch (slot 51) as Buster Dive: 39 units of travel in the hit window.
+        import json
+        import species
+        spec = json.loads(Path('content/species/62-weregarurumon.json').read_text())
+        self.assertTrue(spec['model']['buster_dive'])
+        # Brachiomon (126): slot 54 aliases slot 47, 0 units of travel, 0 hits before the flag.
+        self.assertTrue(json.loads(Path('content/species/126-brachiomon.json').read_text())['model']['buster_dive'])
+        self.assertIn('buster_dive', species.MODEL_KEYS)
+        with patch('tools.models.buster_dive.apply', return_value=(b'dash', None)) as repair_call:
+            self.assertEqual(species.buster_dive_dash(b'model', spec), b'dash')
+        repair_call.assert_called_once_with(b'model', spec)
+
 
 if __name__ == '__main__':
     unittest.main()

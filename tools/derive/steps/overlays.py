@@ -24,6 +24,8 @@ NAME = 'overlays'
 DESCRIPTION = 'Imported model field animations'
 AFTER = ('imports', 'record_originals')
 FACTS = False
+# (stepstore.Units) each unit writes only its model and its report, both among its outputs
+KEEP_UNITS = True
 
 
 def imported_models(base=None):
@@ -91,5 +93,6 @@ def finish(ctx):
 
 def build(ctx):
     prepare(ctx)
+    runner.warm_species()       # (read once: every unit worker inherits them)
     ctx.run_units(units(ctx))
     finish(ctx)

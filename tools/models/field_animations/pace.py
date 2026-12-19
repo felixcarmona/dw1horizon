@@ -269,9 +269,19 @@ def _retimed_events(events, n, ticks):
     return [(min(ticks - 1, k * ticks // n), kind, c) for k, kind, c in events]
 
 
+def _lowest(rows, matrix):
+    """The largest y of the points `rows` ([(x, y, z)]) under a bone's world matrix (a 4 x 4 nested list): the y column of
+    `v @ matrix[:3, :3].T + matrix[:3, 3]` alone, in the order arraymath.matmul sums it (((0.0 + x*m10) + y*m11) + z*m12,
+    then the translation), so the number is the same to the last bit."""
+    m = matrix[1]
+    c0, c1, c2, ty = float(m[0]), float(m[1]), float(m[2]), float(m[3])
+    return max([(((0.0 + x * c0) + y * c1) + z * c2) + ty for x, y, z in rows])
+
+
 def _floors(model, skeleton, frames):
     """Lowest mesh point of each tick of a clip, its 60 fps thirds included (y grows downwards)."""
-    verts = {b: np.array(model.tmd.obj_verts(o))[:, :3] for b, (o, _) in enumerate(skeleton) if o >= 0}
+    verts = {b: [tuple(r) for r in np.array(model.tmd.obj_verts(o))[:, :3].tolist()]
+             for b, (o, _) in enumerate(skeleton) if o >= 0}
     floors = []
     for t in range(len(frames) - 1):
         worst = -1e9
@@ -279,9 +289,9 @@ def _floors(model, skeleton, frames):
             pose = interpolate_pose(frames[t], frames[t + 1], alpha)
             height = pose[0][7]
             pose[0] = pose[0][:6] + [0, 0, 0]
-            world = np.array(mmd.bone_matrices(model, pose))
-            for b, v in verts.items():
-                worst = max(worst, float((v @ world[b, :3, :3].T + world[b, :3, 3])[:, 1].max()) + height)
+            world = mmd.bone_matrices(model, pose)
+            for b, rows in verts.items():
+                worst = max(worst, _lowest(rows, world[b]) + height)
         floors.append(worst)
     return floors
 

@@ -5,14 +5,13 @@
 #include <stdint.h>
 
 /* what the menu asks the program to do */
-enum { MENU_NONE, MENU_QUIT, MENU_EXPORT, MENU_IMPORT, MENU_SETUP, MENU_TOUCH, MENU_PAD, MENU_SCALE, MENU_TOUCHPAD, MENU_WEBSITE,
+enum { MENU_NONE, MENU_RESTART, MENU_EXPORT, MENU_IMPORT, MENU_SETUP, MENU_TOUCH, MENU_PAD, MENU_SCALE, MENU_TOUCHPAD, MENU_WEBSITE,
        MENU_UPDATE_START, MENU_UPDATE_CANCEL, MENU_UPDATE_INSTALL, MENU_WIDE,
        MENU_QS_OPEN, MENU_QS_SAVE, MENU_QS_LOAD, MENU_QS_DELETE, MENU_SPEED, MENU_AUTOUPDATE,
-       MENU_VOLUME, MENU_FFSOUND, MENU_AUTOPAUSE, MENU_AUTORES, MENU_SCREENSHOT, MENU_DIAG, MENU_LANGUAGE, MENU_EDIT, MENU_GRAPHICS };
+       MENU_VOLUME, MENU_AUTOPAUSE, MENU_AUTORES, MENU_SCREENSHOT, MENU_DIAG, MENU_LANGUAGE, MENU_EDIT, MENU_GRAPHICS };
 
 extern bool menu_open;
 extern int menu_volume;               /* MENU_VOLUME: the sound's level in percent (0 is muted) */
-extern int menu_ff_sound;             /* MENU_FFSOUND: smooth resampled sound during fast-forward: 1 yes, 0 muted */
 extern int menu_auto_pause;           /* MENU_AUTOPAUSE: pause when the window loses focus (or the app goes away): 1 yes, 0 no */
 extern int menu_auto_res;             /* MENU_AUTORES: lower the internal resolution when the game runs slow: 1 yes, 0 no */
 extern int menu_pgxp;                /* MENU_GRAPHICS: PGXP geometry correction (steadier 3D): 1 yes, 0 no (default) */
@@ -24,11 +23,11 @@ extern int menu_scale;                /* MENU_SCALE: the resolution scale chosen
 void menu_set_scales(const int *scales, int n, int now);   /* the resolution's choices, and the one in use */
 /* the picture's shape: WIDE_AUTO (the screen's), WIDE_OFF (4:3, the original) or a fixed ratio; the game reads it at
  * its start, so a new choice is used from the next start (the screen says so) */
-enum { WIDE_AUTO, WIDE_OFF, WIDE_16_9, WIDE_16_10, WIDE_18_9, WIDE_20_9, WIDE_CHOICES };
+enum { WIDE_AUTO, WIDE_OFF, WIDE_16_9, WIDE_16_10, WIDE_18_9, WIDE_195_9, WIDE_20_9, WIDE_CHOICES };
 extern int menu_wide;                 /* MENU_WIDE: the shape chosen (kept for the next start) */
 void menu_set_wide(int chosen);       /* the shape in settings.txt */
 void menu_show_first(bool ask_card);  /* the first start: (a memory card from before?) touch, or controller? */
-void menu_show(void);                 /* the menu: continue, controls, memory card, quit */
+void menu_show(void);                 /* the menu: continue, controls, memory card, restart */
 void menu_show_pad(void);             /* the controller screen: choose a button to set again, nothing lit */
 extern int menu_setup_button;         /* MENU_SETUP: that button alone, or -1 for every button in turn */
 void menu_show_update(void);          /* a newer release (overlay_set_new_version): update (MENU_UPDATE_START), the website

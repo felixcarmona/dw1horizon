@@ -1509,8 +1509,8 @@
  "s209.sec10.u0": [
   [
    "- Grade D -",
-   "Turnamen terutama untuk",
-   "Digimon Rookie.",
+   "Turnamen untuk Digimon",
+   "Rookie dan Champion.",
    "",
    "",
    "Tunggal, 3 babak, 8 peserta",
@@ -1520,8 +1520,8 @@
  "s209.sec10.u1": [
   [
    "- Grade C -",
-   "Turnamen terutama untuk",
-   "Digimon Champion.",
+   "Digimon Rookie dan Champion.",
+   "Semua lawan adalah Champion.",
    "",
    "",
    "Tunggal, 3 babak, 8 peserta",
@@ -1531,8 +1531,8 @@
  "s209.sec10.u2": [
   [
    "- Grade B -",
-   "Untuk Digimon Champion yang",
-   "yakin akan kekuatannya.",
+   "Untuk Digimon Champion dan",
+   "Ultimate yang yakin kuat.",
    "",
    "",
    "Tunggal, 3 babak, 8 peserta",
@@ -1542,8 +1542,8 @@
  "s209.sec10.u3": [
   [
    "- Grade A -",
-   "Turnamen terutama untuk",
-   "Digimon Ultimate.",
+   "Digimon Ultimate dan Mega.",
+   "Semua lawan adalah Ultimate.",
    "",
    "",
    "Tunggal, 3 babak, 8 peserta",
@@ -1553,28 +1553,27 @@
  "s209.sec10.u4": [
   [
    "- Grade S -",
-   "Tempat berkumpulnya Digimon",
-   "terkuat dari semuanya.",
+   "Hanya Digimon Mega.",
+   "Yang terkuat dari semuanya.",
    "",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: juara Grade A"
+   "Syarat: terbuka untuk semua"
   ]
  ],
  "s209.sec10.u5": [
   [
-   "- Grade R -",
-   "Pertarungan bebas yang",
-   "dimenangkan dengan siasat.",
+   "- Grade E -",
+   "Hanya Digimon Rookie yang",
+   "boleh masuk ke ring ini.",
+   "Pertandingan berbatas waktu.",
    "",
-   "",
-   "4 arah, 2 babak, 8 peserta",
-   "Syarat: terbuka untuk semua"
+   "Tunggal, 3 babak, 8 peserta"
   ]
  ],
  "s209.sec10.u6": [
   [
-   "- Piala Versi 1 -",
+   "- Piala V-1 -",
    "Menobatkan yang terbaik dari",
    "Digimon Versi 1.",
    "Pertandingan berbatas waktu.",
@@ -1585,7 +1584,7 @@
  ],
  "s209.sec10.u7": [
   [
-   "- Piala Versi 2 -",
+   "- Piala V-2 -",
    "Menobatkan yang terbaik dari",
    "Digimon Versi 2.",
    "Pertandingan berbatas waktu.",
@@ -1596,7 +1595,7 @@
  ],
  "s209.sec10.u8": [
   [
-   "- Piala Versi 3 -",
+   "- Piala V-3 -",
    "Menobatkan yang terbaik dari",
    "Digimon Versi 3.",
    "Pertandingan berbatas waktu.",
@@ -1607,7 +1606,7 @@
  ],
  "s209.sec10.u9": [
   [
-   "- Piala Versi 4 -",
+   "- Piala V-4 -",
    "Menobatkan yang terbaik dari",
    "Digimon Versi 4.",
    "Pertandingan berbatas waktu.",
@@ -1618,13 +1617,13 @@
  ],
  "s209.sec10.u10": [
   [
-   "- Piala Versi O -",
-   "Syarat: semua Digimon Mega,",
-   "dan dari Versi O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "- Piala V-0 -",
+   "Syarat: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon dan Gigadramon.",
-   "Tunggal, 3 babak, 8 peserta"
+   "Panjyamon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s209.sec10.u11": [
@@ -1635,7 +1634,7 @@
    "Pertandingan berbatas waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Api"
+   "Syarat: Ultimate/Mega Digimon Api"
   ]
  ],
  "s209.sec10.u12": [
@@ -1646,18 +1645,18 @@
    "Pertandingan berbatas waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Petarung"
+   "Syarat: Ultimate/Mega Digimon Petarung"
   ]
  ],
  "s209.sec10.u13": [
   [
-   "- Piala Thunder Wind -",
+   "- Piala Thunder -",
    "Menobatkan raja dari",
    "Digimon langit dan badai.",
    "Pertandingan berbatas waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Udara"
+   "Syarat: Ultimate/Mega Digimon Udara"
   ]
  ],
  "s209.sec10.u14": [
@@ -1668,18 +1667,18 @@
    "Pertandingan berbatas waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Es"
+   "Syarat: Ultimate/Mega Digimon Es"
   ]
  ],
  "s209.sec10.u15": [
   [
-   "- Piala Nature -",
+   "- Piala Gaia -",
    "Menobatkan raja dari",
    "Digimon pencinta alam.",
    "Pertandingan berbatas waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Alam"
+   "Syarat: Ultimate/Mega Digimon Alam"
   ]
  ],
  "s209.sec10.u16": [
@@ -1690,7 +1689,7 @@
    "Pertandingan berbatas waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Mesin"
+   "Syarat: Ultimate/Mega Digimon Mesin"
   ]
  ],
  "s209.sec10.u17": [
@@ -1750,7 +1749,7 @@
  ],
  "s209.sec10.u22": [
   [
-   "- Piala Rookie -",
+   "- Grade E -",
    "Hanya Digimon Rookie yang",
    "boleh masuk ke ring ini.",
    "Pertandingan berbatas waktu.",
@@ -1900,13 +1899,13 @@
  ],
  "s209.sec10.u37": [
   [
-   "- Piala Dark -",
+   "- Piala Unholy -",
    "Menobatkan Digimon terbaik",
    "dari spesialisasi Gelap.",
    "Pertandingan berbatas waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Gelap"
+   "Syarat: Ultimate/Mega Digimon Gelap"
   ]
  ],
  "s209.sec10.u38": [
@@ -1917,7 +1916,7 @@
    "Pertandingan berbatas waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Suci"
+   "Syarat: Ultimate/Mega Digimon Suci"
   ]
  ],
  "s209.sec10.u39": [
@@ -1928,7 +1927,7 @@
    "Pertandingan berbatas waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Aqua"
+   "Syarat: Ultimate/Mega Digimon Aqua"
   ]
  ],
  "s209.sec10.u40": [
@@ -1939,18 +1938,40 @@
    "Pertandingan berbatas waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Senjata"
+   "Syarat: Ultimate/Mega Digimon Senjata"
   ]
  ],
  "s209.sec10.u41": [
   [
-   "- Piala Gaia -",
+   "- Piala Rock -",
    "Menobatkan Digimon terbaik",
    "dari spesialisasi Bumi.",
    "Pertandingan berbatas waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Bumi"
+   "Syarat: Ultimate/Mega Digimon Bumi"
+  ]
+ ],
+ "s209.sec10.u42": [
+  [
+   "- Piala Aberration -",
+   "Digimon aneh dan tidak wajar",
+   "menguji kekuatan.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: daftar tetap"
+  ]
+ ],
+ "s209.sec10.u43": [
+  [
+   "- Piala V-H -",
+   "Menobatkan yang terbaik dari",
+   "Digimon Versi H.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Versi H"
   ]
  ],
  "s210.sec51.u0": "Aku sudah menunggumu, {color 6}{player}{color 1}. Akhirnya hari itu tiba.",
@@ -2229,8 +2250,8 @@
  "s213.sec10.u0": [
   [
    "- Grade D -",
-   "Turnamen terutama untuk",
-   "Digimon Rookie.",
+   "Turnamen untuk Digimon",
+   "Rookie dan Champion.",
    "",
    "",
    "Tunggal, 3 babak, 8 peserta",
@@ -2240,8 +2261,8 @@
  "s213.sec10.u1": [
   [
    "- Grade C -",
-   "Turnamen terutama untuk",
-   "Digimon Champion.",
+   "Digimon Rookie dan Champion.",
+   "Semua lawan adalah Champion.",
    "",
    "",
    "Tunggal, 3 babak, 8 peserta",
@@ -2251,8 +2272,8 @@
  "s213.sec10.u2": [
   [
    "- Grade B -",
-   "Untuk Digimon Champion yang",
-   "yakin akan kekuatannya.",
+   "Untuk Digimon Champion dan",
+   "Ultimate yang yakin kuat.",
    "",
    "",
    "Tunggal, 3 babak, 8 peserta",
@@ -2262,8 +2283,8 @@
  "s213.sec10.u3": [
   [
    "- Grade A -",
-   "Turnamen terutama untuk",
-   "Digimon Ultimate.",
+   "Digimon Ultimate dan Mega.",
+   "Semua lawan adalah Ultimate.",
    "",
    "",
    "Tunggal, 3 babak, 8 peserta",
@@ -2273,28 +2294,27 @@
  "s213.sec10.u4": [
   [
    "- Grade S -",
-   "Tempat berkumpulnya Digimon",
-   "terkuat dari semuanya.",
+   "Hanya Digimon Mega.",
+   "Yang terkuat dari semuanya.",
    "",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: juara Grade A"
+   "Syarat: terbuka untuk semua"
   ]
  ],
  "s213.sec10.u5": [
   [
-   "- Grade R -",
-   "Pertarungan bebas yang",
-   "dimenangkan dengan siasat.",
+   "- Grade E -",
+   "Hanya Digimon Rookie yang",
+   "boleh masuk ke ring ini.",
+   "Pertandingan berbatas waktu.",
    "",
-   "",
-   "4 arah, 2 babak, 8 peserta",
-   "Syarat: terbuka untuk semua"
+   "Tunggal, 3 babak, 8 peserta"
   ]
  ],
  "s213.sec10.u6": [
   [
-   "- Piala Versi 1 -",
+   "- Piala V-1 -",
    "Menobatkan yang terbaik dari",
    "Digimon Versi 1.",
    "Pertandingan berbatas waktu.",
@@ -2305,7 +2325,7 @@
  ],
  "s213.sec10.u7": [
   [
-   "- Piala Versi 2 -",
+   "- Piala V-2 -",
    "Menobatkan yang terbaik dari",
    "Digimon Versi 2.",
    "Pertandingan berbatas waktu.",
@@ -2316,7 +2336,7 @@
  ],
  "s213.sec10.u8": [
   [
-   "- Piala Versi 3 -",
+   "- Piala V-3 -",
    "Menobatkan yang terbaik dari",
    "Digimon Versi 3.",
    "Pertandingan berbatas waktu.",
@@ -2327,7 +2347,7 @@
  ],
  "s213.sec10.u9": [
   [
-   "- Piala Versi 4 -",
+   "- Piala V-4 -",
    "Menobatkan yang terbaik dari",
    "Digimon Versi 4.",
    "Pertandingan berbatas waktu.",
@@ -2338,13 +2358,13 @@
  ],
  "s213.sec10.u10": [
   [
-   "- Piala Versi O -",
-   "Syarat: semua Digimon Mega,",
-   "dan dari Versi O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "- Piala V-0 -",
+   "Syarat: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon dan Gigadramon.",
-   "Tunggal, 3 babak, 8 peserta"
+   "Panjyamon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s213.sec10.u11": [
@@ -2355,7 +2375,7 @@
    "Pertandingan berbatas waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Api"
+   "Syarat: Ultimate/Mega Digimon Api"
   ]
  ],
  "s213.sec10.u12": [
@@ -2366,18 +2386,18 @@
    "Pertandingan berbatas waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Petarung"
+   "Syarat: Ultimate/Mega Digimon Petarung"
   ]
  ],
  "s213.sec10.u13": [
   [
-   "- Piala Thunder Wind -",
+   "- Piala Thunder -",
    "Menobatkan raja dari",
    "Digimon langit dan badai.",
    "Pertandingan berbatas waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Udara"
+   "Syarat: Ultimate/Mega Digimon Udara"
   ]
  ],
  "s213.sec10.u14": [
@@ -2388,18 +2408,18 @@
    "Pertandingan berbatas waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Es"
+   "Syarat: Ultimate/Mega Digimon Es"
   ]
  ],
  "s213.sec10.u15": [
   [
-   "- Piala Nature -",
+   "- Piala Gaia -",
    "Menobatkan raja dari",
    "Digimon pencinta alam.",
    "Pertandingan berbatas waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Alam"
+   "Syarat: Ultimate/Mega Digimon Alam"
   ]
  ],
  "s213.sec10.u16": [
@@ -2410,7 +2430,7 @@
    "Pertandingan berbatas waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Mesin"
+   "Syarat: Ultimate/Mega Digimon Mesin"
   ]
  ],
  "s213.sec10.u17": [
@@ -2470,7 +2490,7 @@
  ],
  "s213.sec10.u22": [
   [
-   "- Piala Rookie -",
+   "- Grade E -",
    "Hanya Digimon Rookie yang",
    "boleh masuk ke ring ini.",
    "Pertandingan berbatas waktu.",
@@ -2620,13 +2640,13 @@
  ],
  "s213.sec10.u37": [
   [
-   "- Piala Dark -",
+   "- Piala Unholy -",
    "Menobatkan Digimon terbaik",
    "dari spesialisasi Gelap.",
    "Pertandingan berbatas waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Gelap"
+   "Syarat: Ultimate/Mega Digimon Gelap"
   ]
  ],
  "s213.sec10.u38": [
@@ -2637,7 +2657,7 @@
    "Pertandingan berbatas waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Suci"
+   "Syarat: Ultimate/Mega Digimon Suci"
   ]
  ],
  "s213.sec10.u39": [
@@ -2648,7 +2668,7 @@
    "Pertandingan berbatas waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Aqua"
+   "Syarat: Ultimate/Mega Digimon Aqua"
   ]
  ],
  "s213.sec10.u40": [
@@ -2659,18 +2679,40 @@
    "Pertandingan berbatas waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Senjata"
+   "Syarat: Ultimate/Mega Digimon Senjata"
   ]
  ],
  "s213.sec10.u41": [
   [
-   "- Piala Gaia -",
+   "- Piala Rock -",
    "Menobatkan Digimon terbaik",
    "dari spesialisasi Bumi.",
    "Pertandingan berbatas waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: Digimon Bumi"
+   "Syarat: Ultimate/Mega Digimon Bumi"
+  ]
+ ],
+ "s213.sec10.u42": [
+  [
+   "- Piala Aberration -",
+   "Digimon aneh dan tidak wajar",
+   "menguji kekuatan.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: daftar tetap"
+  ]
+ ],
+ "s213.sec10.u43": [
+  [
+   "- Piala V-H -",
+   "Menobatkan yang terbaik dari",
+   "Digimon Versi H.",
+   "Pertandingan berbatas waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: Digimon Versi H"
   ]
  ],
  "s213.sec54.u0": "Hei, kamu belum mendaftar turnamen.",
@@ -2793,9 +2835,9 @@
  "s214.sec51.u10": [
   [
    "",
-   "Uang hadiah juara: 8000 Bit!",
+   "Uang hadiah juara: 10000 Bit!",
    "",
-   "Menang {color 6}Surai Api{color 1}!"
+   "Menang {color 6}Melon Matang{color 1}!"
   ]
  ],
  "s214.sec51.u11": "Kamu tak bisa membawa lagi!",
@@ -2808,27 +2850,27 @@
  "s214.sec51.u13": [
   [
    "",
-   "Uang hadiah juara: 10000 Bit!",
+   "Uang hadiah juara: 8000 Bit!",
    "",
-   "Menang {color 6}Komponen Logam{color 1}!"
+   "Menang {color 6}Chip DV A{color 1}!"
   ]
  ],
  "s214.sec51.u14": "Kamu tak bisa membawa lagi!",
  "s214.sec51.u15": [
   [
    "",
-   "Uang hadiah juara: 10000 Bit!",
+   "Uang hadiah juara: 8000 Bit!",
    "",
-   "Menang {color 6}Tulang Maut{color 1}!"
+   "Menang {color 6}Chip DV D{color 1}!"
   ]
  ],
  "s214.sec51.u16": "Kamu tak bisa membawa lagi!",
  "s214.sec51.u17": [
   [
    "",
-   "Uang hadiah juara: 10000 Bit!",
+   "Uang hadiah juara: 8000 Bit!",
    "",
-   "Menang {color 6}Tangan Mega{color 1}!"
+   "Menang {color 6}Chip DV E{color 1}!"
   ]
  ],
  "s214.sec51.u18": "Kamu tak bisa membawa lagi!",
@@ -2843,7 +2885,7 @@
    "",
    "Uang hadiah juara: 5000 Bit!",
    "",
-   "Menang {color 6}Taring Putih{color 1}!"
+   "Menang {color 6}Tanduk Pelangi{color 1}!"
   ]
  ],
  "s214.sec51.u21": "Kamu tak bisa membawa lagi!",
@@ -2879,7 +2921,7 @@
    "",
    "Uang hadiah juara: 5000 Bit!",
    "",
-   "Menang {color 6}Rubi Merah{color 1}!"
+   "Menang {color 6}Hukum Koga{color 1}!"
   ]
  ],
  "s214.sec51.u29": "Kamu tak bisa membawa lagi!",
@@ -2888,7 +2930,7 @@
    "",
    "Uang hadiah juara: 8000 Bit!",
    "",
-   "Menang {color 6}Bola Api{color 1}!"
+   "Menang {color 6}Komponen Logam{color 1}!"
   ]
  ],
  "s214.sec51.u31": "Kamu tak bisa membawa lagi!",
@@ -2897,7 +2939,7 @@
    "",
    "Uang hadiah juara: 8000 Bit!",
    "",
-   "Menang {color 6}Gada Duri{color 1}!"
+   "Menang {color 6}Surai Mulia{color 1}!"
   ]
  ],
  "s214.sec51.u33": "Kamu tak bisa membawa lagi!",
@@ -2906,7 +2948,7 @@
    "",
    "Uang hadiah juara: 8000 Bit!",
    "",
-   "Menang {color 6}Tanduk Uni{color 1}!"
+   "Menang {color 6}Daging{color 1}!"
   ]
  ],
  "s214.sec51.u35": "Kamu tak bisa membawa lagi!",
@@ -2915,7 +2957,7 @@
    "",
    "Uang hadiah juara: 8000 Bit!",
    "",
-   "Menang {color 6}Bintang Utara{color 1}!"
+   "Menang {color 6}Daging{color 1}!"
   ]
  ],
  "s214.sec51.u37": "Kamu tak bisa membawa lagi!",
@@ -2924,7 +2966,7 @@
    "",
    "Uang hadiah juara: 8000 Bit!",
    "",
-   "Menang {color 6}Pupuk{color 1}!"
+   "Menang {color 6}Daging{color 1}!"
   ]
  ],
  "s214.sec51.u39": "Kamu tak bisa membawa lagi!",
@@ -2933,14 +2975,14 @@
    "",
    "Uang hadiah juara: 8000 Bit!",
    "",
-   "Menang {color 6}Komponen Cyber{color 1}!"
+   "Menang {color 6}Tangan Giga{color 1}!"
   ]
  ],
  "s214.sec51.u41": "Kamu tak bisa membawa lagi!",
  "s214.sec51.u42": [
   [
    "",
-   "Uang hadiah juara: 8000 Bit!",
+   "Uang hadiah juara: 5000 Bit!",
    "",
    "Menang {color 6}Kacamata Hitam{color 1}!"
   ]
@@ -2960,7 +3002,7 @@
    "",
    "Uang hadiah juara: 5000 Bit!",
    "",
-   "Menang {color 6}Sayap Putih{color 1}!"
+   "Menang {color 6}Tanduk Uni{color 1}!"
   ]
  ],
  "s214.sec51.u47": "Kamu tak bisa membawa lagi!",
@@ -2978,7 +3020,7 @@
    "",
    "Uang hadiah juara: 5000 Bit!",
    "",
-   "Menang {color 6}Sayap Hitam{color 1}!"
+   "Menang {color 6}Gada Duri{color 1}!"
   ]
  ],
  "s214.sec51.u51": "Kamu tak bisa membawa lagi!",
@@ -3865,9 +3907,9 @@
  "s220.sec51.u0": [
   [
    "",
-   "Uang hadiah juara: 3000 Bit!",
+   "Uang hadiah juara: 1000 Bit!",
    "",
-   "Menang {color 6}Chip Cepat{color 1}!"
+   "Menang {color 6}Auto Pilot{color 1}!"
   ]
  ],
  "s220.sec51.u1": [
@@ -3945,15 +3987,11 @@
  "s220.sec51.u4": [
   [
    "",
-   "Uang hadiah juara: 5000 Bit!",
-   "",
    "Menang {color 6}Chip HP{color 1}!"
   ]
  ],
  "s220.sec51.u5": [
   [
-   "",
-   "Uang hadiah juara: 5000 Bit!",
    "",
    "Menang {color 6}Chip Otak{color 1}!"
   ]
@@ -3961,57 +3999,55 @@
  "s220.sec51.u6": [
   [
    "",
-   "Uang hadiah juara: 5000 Bit!",
-   "",
    "Menang {color 6}Chip Serangan{color 1}!"
   ]
  ],
  "s220.sec51.u7": [
   [
    "",
-   "Uang hadiah juara: 5000 Bit!",
+   "Uang hadiah juara: 3000 Bit!",
    "",
-   "Menang {color 6}Sayur Super{color 1}!"
+   "Menang {color 6}Surai Api{color 1}!"
   ]
  ],
  "s220.sec51.u8": [
   [
    "",
-   "Uang hadiah juara: 5000 Bit!",
+   "Uang hadiah juara: 3000 Bit!",
    "",
-   "Menang {color 6}Digibass{color 1}!"
+   "Menang {color 6}Sirip Dolph{color 1}!"
   ]
  ],
  "s220.sec51.u9": [
   [
    "",
-   "Uang hadiah juara: 5000 Bit!",
+   "Uang hadiah juara: 3000 Bit!",
    "",
-   "Menang {color 6}Trout Hitam{color 1}!"
+   "Menang {color 6}Sayap Hitam{color 1}!"
   ]
  ],
  "s220.sec51.u10": [
   [
    "",
-   "Uang hadiah juara: 5000 Bit!",
+   "Uang hadiah juara: 3000 Bit!",
    "",
-   "Menang {color 6}Daun Cepat{color 1}!"
+   "Menang {color 6}Sayap Api{color 1}!"
   ]
  ],
  "s220.sec51.u11": [
   [
    "",
-   "Uang hadiah juara: 5000 Bit!",
+   "Uang hadiah juara: 3000 Bit!",
    "",
-   "Menang {color 6}Chip Pertahanan{color 1}!"
+   "Menang {color 6}Komponen Cyber{color 1}!"
   ]
  ],
  "s220.sec51.u12": [
   [
    "",
-   "Uang hadiah juara: 5000 Bit!",
+   "Uang hadiah juara: 3000 Bit!",
    "",
-   "Menang {color 6}Chip MP{color 1}!"
+   "Menang {color 6}Sayap Putih{color 1}!"
   ]
  ],
  "s220.sec51.u13": "Kamu tak bisa membawa lagi!",
@@ -4054,49 +4090,57 @@
  "s220.sec51.u22": [
   [
    "",
-   "Uang hadiah juara: 5000 Bit!",
+   "Uang hadiah juara: 3000 Bit!",
    "",
-   "Menang {color 6}Buah Tenaga{color 1}!"
+   "Menang {color 6}Taring Putih{color 1}!"
   ]
  ],
  "s220.sec51.u23": [
   [
    "",
-   "Uang hadiah juara: 5000 Bit!",
+   "Uang hadiah juara: 8000 Bit!",
    "",
-   "Menang {color 6}Buah Bijak{color 1}!"
+   "Menang {color 6}Daging{color 1}!"
   ]
  ],
  "s220.sec51.u24": [
   [
    "",
-   "Uang hadiah juara: 5000 Bit!",
+   "Uang hadiah juara: 8000 Bit!",
    "",
-   "Menang {color 6}Ubi Otot{color 1}!"
+   "Menang {color 6}Daging{color 1}!"
   ]
  ],
  "s220.sec51.u25": [
   [
    "",
-   "Uang hadiah juara: 5000 Bit!",
+   "Uang hadiah juara: 8000 Bit!",
    "",
-   "Menang {color 6}Es Tenaga{color 1}!"
+   "Menang {color 6}Jimat Karang{color 1}!"
   ]
  ],
  "s220.sec51.u26": [
   [
    "",
-   "Uang hadiah juara: 5000 Bit!",
+   "Uang hadiah juara: 8000 Bit!",
    "",
-   "Menang {color 6}Chip Serangan{color 1}!"
+   "Menang {color 6}Daging{color 1}!"
   ]
  ],
  "s220.sec51.u27": [
   [
    "",
-   "Uang hadiah juara: 5000 Bit!",
+   "Uang hadiah juara: 8000 Bit!",
    "",
-   "Menang {color 6}Chip Pertahanan{color 1}!"
+   "Menang {color 6}Daging{color 1}!"
+  ]
+ ],
+ "s220.sec51.u28": [
+  [
+   "",
+   "Uang hadiah juara: 3000 Bit!",
+   "",
+   "Menang {color 6}Pupuk{color 1}!"
   ]
  ],
  "s220.sec83.u0": [
@@ -4648,6 +4692,64 @@
   [
    "Mm, mm, tapi sepertinya dia tak bisa",
    "tinggal di sini selamanya."
+  ]
+ ],
+ "s220.sec51.u29": [
+  [
+   "",
+   "Menang {color 6}Chip Pertahanan{color 1}!"
+  ]
+ ],
+ "s220.sec51.u30": [
+  [
+   "",
+   "Menang {color 6}Chip Cepat{color 1}!"
+  ]
+ ],
+ "s220.sec51.u31": [
+  [
+   "",
+   "Menang {color 6}Chip MP{color 1}!"
+  ]
+ ],
+ "s220.sec51.u32": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Cincin Listrik{color 1}!"
+  ]
+ ],
+ "s220.sec51.u33": [
+  [
+   "",
+   "Uang hadiah juara: 3000 Bit!"
+  ]
+ ],
+ "s220.sec51.u34": [
+  [
+   "",
+   "Uang hadiah juara: 3500 Bit!"
+  ]
+ ],
+ "s220.sec51.u35": [
+  [
+   "",
+   "Uang hadiah juara: 4000 Bit!"
+  ]
+ ],
+ "s220.sec51.u36": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!"
+  ]
+ ],
+ "s220.sec51.u37": [
+  [
+   "",
+   "Uang hadiah juara: 5000 Bit!",
+   "",
+   "Menang {color 6}Tombak Kecil{color 1}!"
   ]
  ]
 }

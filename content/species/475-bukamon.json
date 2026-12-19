@@ -7,6 +7,7 @@
   "attribute": "data",
   "specialties": ["water", "ice", "battle"],
   "fields": ["deep-savers"],
+  "types": ["baby"],
   "techniques": ["Bubble (117)"],
   "drop": {"item": "sm.recovery", "percent": 0},
   "effects_like": 2,

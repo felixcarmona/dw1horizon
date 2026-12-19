@@ -1,16 +1,16 @@
 {
   "_about": "Authored Simplified Chinese translations; reviewed against the English story sources.",
   "_where": {
-    "starter.dbd06646": "kunemons_bed.py:21 asks: iceleomon (IceLeomon) says, page 1 of 2",
-    "starter.86ff3291": "kunemons_bed.py:22 asks: iceleomon (IceLeomon) says, page 2 of 2",
+    "starter.dbd06646": "kunemons_bed.py:21 asks: iceleomon (Panjyamon) says, page 1 of 2",
+    "starter.86ff3291": "kunemons_bed.py:22 asks: iceleomon (Panjyamon) says, page 2 of 2",
     "starter.0b3d7158": "kunemons_bed.py:23 asks: option yes of the tamer's menu",
     "starter.e4571490": "kunemons_bed.py:23 asks: option no of the tamer's menu",
-    "starter.1666fe2e": "kunemons_bed.py:24 asks: iceleomon (IceLeomon) says",
-    "starter.50aac8a2": "kunemons_bed.py:27 asks: iceleomon (IceLeomon) says",
-    "starter.047b2421": "kunemons_bed.py:31 waits: iceleomon (IceLeomon) says",
+    "starter.1666fe2e": "kunemons_bed.py:24 asks: iceleomon (Panjyamon) says",
+    "starter.50aac8a2": "kunemons_bed.py:27 asks: iceleomon (Panjyamon) says",
+    "starter.047b2421": "kunemons_bed.py:31 waits: iceleomon (Panjyamon) says",
     "starter.de56502c": "kunemons_bed.py:35 finds_the_medal: the narrator says",
-    "starter.5b5de3e9": "kunemons_bed.py:40 joins: iceleomon (IceLeomon) says, page 1 of 2",
-    "starter.5af8aa15": "kunemons_bed.py:40 joins: iceleomon (IceLeomon) says, page 2 of 2",
+    "starter.5b5de3e9": "kunemons_bed.py:40 joins: iceleomon (Panjyamon) says, page 1 of 2",
+    "starter.5af8aa15": "kunemons_bed.py:40 joins: iceleomon (Panjyamon) says, page 2 of 2",
     "starter.f7014153": "kunemons_bed.py:42 joins: the narrator says",
     "starter.bdb93f26": "kunemons_bed.py:45 joins: ? says"
   },

@@ -3376,8 +3376,8 @@
  "s209.sec10.u0": [
   [
    "- Grau D -",
-   "Torneig per a Digimon Novells.",
-   "",
+   "Torneig per a Digimon Novells",
+   "i Campions.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -3387,8 +3387,8 @@
  "s209.sec10.u1": [
   [
    "- Grau C -",
-   "Torneig per a Digimon Campions.",
-   "",
+   "Digimon Novells i Campions.",
+   "Els rivals són Campions.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -3398,8 +3398,8 @@
  "s209.sec10.u2": [
   [
    "- Grau B -",
-   "Per a Campions que confien en",
-   "la seva força.",
+   "Per a Campions i Perfectes que",
+   "confien en la seva força.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -3409,8 +3409,8 @@
  "s209.sec10.u3": [
   [
    "- Grau A -",
-   "Torneig per a Digimon",
-   "Perfectes.",
+   "Digimon Perfectes i Mega.",
+   "Els rivals són Perfectes.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -3420,28 +3420,27 @@
  "s209.sec10.u4": [
   [
    "- Grau S -",
-   "Reuneix els Digimon més forts.",
-   "",
+   "Només Digimon Mega.",
+   "Els més forts de tots.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: guanyar el Grau A"
+   "Entrada lliure"
   ]
  ],
  "s209.sec10.u5": [
   [
-   "- Grau R -",
-   "Batalla campal d'astúcia i",
-   "tàctica.",
+   "- Grau E -",
+   "Només els Digimon Novells",
+   "poden pujar a aquest ring.",
+   "Combats amb límit de temps.",
    "",
-   "",
-   "A quatre, 2 rondes, 8 places",
-   "Entrada lliure"
+   "Individual, 3 rondes, 8 places"
   ]
  ],
  "s209.sec10.u6": [
   [
-   "- Copa Versió 1 -",
+   "- Copa V-1 -",
    "Tria el millor de la Versió 1.",
    "",
    "Combats amb límit de temps.",
@@ -3452,7 +3451,7 @@
  ],
  "s209.sec10.u7": [
   [
-   "- Copa Versió 2 -",
+   "- Copa V-2 -",
    "Tria el millor de la Versió 2.",
    "",
    "Combats amb límit de temps.",
@@ -3463,7 +3462,7 @@
  ],
  "s209.sec10.u8": [
   [
-   "- Copa Versió 3 -",
+   "- Copa V-3 -",
    "Tria el millor de la Versió 3.",
    "",
    "Combats amb límit de temps.",
@@ -3474,7 +3473,7 @@
  ],
  "s209.sec10.u9": [
   [
-   "- Copa Versió 4 -",
+   "- Copa V-4 -",
    "Tria el millor de la Versió 4.",
    "",
    "Combats amb límit de temps.",
@@ -3485,13 +3484,13 @@
  ],
  "s209.sec10.u10": [
   [
-   "- Copa Versió O -",
-   "Entrada: tot Digimon Mega,",
-   "i de la Versió O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "- Copa V-0 -",
+   "Entrada: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon i Gigadramon.",
-   "Individual, 3 rondes, 8 places"
+   "Panjyamon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s209.sec10.u11": [
@@ -3502,7 +3501,7 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Foc"
+   "Entrada: Perfecte/Mega Digimon de Foc"
   ]
  ],
  "s209.sec10.u12": [
@@ -3513,18 +3512,18 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Combat"
+   "Entrada: Perfecte/Mega Digimon de Combat"
   ]
  ],
  "s209.sec10.u13": [
   [
-   "- Copa Tro i Vent -",
+   "- Copa Tro -",
    "Tria el rei dels Digimon",
    "d'Aire.",
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon d'Aire"
+   "Entrada: Perfecte/Mega Digimon d'Aire"
   ]
  ],
  "s209.sec10.u14": [
@@ -3535,18 +3534,18 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Gel"
+   "Entrada: Perfecte/Mega Digimon de Gel"
   ]
  ],
  "s209.sec10.u15": [
   [
-   "- Copa Naturalesa -",
+   "- Copa Gaia -",
    "Tria el rei dels Digimon de",
    "Natura.",
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Natura"
+   "Entrada: Perfecte/Mega Digimon de Natura"
   ]
  ],
  "s209.sec10.u16": [
@@ -3557,7 +3556,7 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Màquina"
+   "Entrada: Perfecte/Mega Digimon de Màquina"
   ]
  ],
  "s209.sec10.u17": [
@@ -3617,7 +3616,7 @@
  ],
  "s209.sec10.u22": [
   [
-   "- Copa Novell -",
+   "- Grau E -",
    "Només els Digimon Novells",
    "poden pujar a aquest ring.",
    "Combats amb límit de temps.",
@@ -3767,13 +3766,13 @@
  ],
  "s209.sec10.u37": [
   [
-   "- Copa Foscor -",
+   "- Copa Impia -",
    "Tria el millor Digimon",
    "d'especialitat Foscor.",
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Foscor"
+   "Entrada: Perfecte/Mega Digimon de Foscor"
   ]
  ],
  "s209.sec10.u38": [
@@ -3784,7 +3783,7 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Llum"
+   "Entrada: Perfecte/Mega Digimon de Llum"
   ]
  ],
  "s209.sec10.u39": [
@@ -3795,7 +3794,7 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Aigua"
+   "Entrada: Perfecte/Mega Digimon de Aigua"
   ]
  ],
  "s209.sec10.u40": [
@@ -3806,18 +3805,40 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Arma"
+   "Entrada: Perfecte/Mega Digimon de Arma"
   ]
  ],
  "s209.sec10.u41": [
   [
-   "- Copa Gaia -",
+   "- Copa Roca -",
    "Tria el millor Digimon",
    "d'especialitat Terra.",
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Terra"
+   "Entrada: Perfecte/Mega Digimon de Terra"
+  ]
+ ],
+ "s209.sec10.u42": [
+  [
+   "- Copa Aberració -",
+   "Competeixen Digimon estranys",
+   "i antinaturals.",
+   "Combats amb límit de temps.",
+   "",
+   "Individual, 3 rondes, 8 places",
+   "Entrada: llista fixa"
+  ]
+ ],
+ "s209.sec10.u43": [
+  [
+   "- Copa V-H -",
+   "Tria el millor de la Versió H.",
+   "",
+   "Combats amb límit de temps.",
+   "",
+   "Individual, 3 rondes, 8 places",
+   "Entrada: Digimon de Versió H"
   ]
  ],
  "s210.sec51.u0": [
@@ -4426,8 +4447,8 @@
  "s213.sec10.u0": [
   [
    "- Grau D -",
-   "Torneig per a Digimon Novells.",
-   "",
+   "Torneig per a Digimon Novells",
+   "i Campions.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -4437,8 +4458,8 @@
  "s213.sec10.u1": [
   [
    "- Grau C -",
-   "Torneig per a Digimon Campions.",
-   "",
+   "Digimon Novells i Campions.",
+   "Els rivals són Campions.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -4448,8 +4469,8 @@
  "s213.sec10.u2": [
   [
    "- Grau B -",
-   "Per a Campions que confien en",
-   "la seva força.",
+   "Per a Campions i Perfectes que",
+   "confien en la seva força.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -4459,8 +4480,8 @@
  "s213.sec10.u3": [
   [
    "- Grau A -",
-   "Torneig per a Digimon",
-   "Perfectes.",
+   "Digimon Perfectes i Mega.",
+   "Els rivals són Perfectes.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
@@ -4470,28 +4491,27 @@
  "s213.sec10.u4": [
   [
    "- Grau S -",
-   "Reuneix els Digimon més forts.",
-   "",
+   "Només Digimon Mega.",
+   "Els més forts de tots.",
    "",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: guanyar el Grau A"
+   "Entrada lliure"
   ]
  ],
  "s213.sec10.u5": [
   [
-   "- Grau R -",
-   "Batalla campal d'astúcia i",
-   "tàctica.",
+   "- Grau E -",
+   "Només els Digimon Novells",
+   "poden pujar a aquest ring.",
+   "Combats amb límit de temps.",
    "",
-   "",
-   "A quatre, 2 rondes, 8 places",
-   "Entrada lliure"
+   "Individual, 3 rondes, 8 places"
   ]
  ],
  "s213.sec10.u6": [
   [
-   "- Copa Versió 1 -",
+   "- Copa V-1 -",
    "Tria el millor de la Versió 1.",
    "",
    "Combats amb límit de temps.",
@@ -4502,7 +4522,7 @@
  ],
  "s213.sec10.u7": [
   [
-   "- Copa Versió 2 -",
+   "- Copa V-2 -",
    "Tria el millor de la Versió 2.",
    "",
    "Combats amb límit de temps.",
@@ -4513,7 +4533,7 @@
  ],
  "s213.sec10.u8": [
   [
-   "- Copa Versió 3 -",
+   "- Copa V-3 -",
    "Tria el millor de la Versió 3.",
    "",
    "Combats amb límit de temps.",
@@ -4524,7 +4544,7 @@
  ],
  "s213.sec10.u9": [
   [
-   "- Copa Versió 4 -",
+   "- Copa V-4 -",
    "Tria el millor de la Versió 4.",
    "",
    "Combats amb límit de temps.",
@@ -4535,13 +4555,13 @@
  ],
  "s213.sec10.u10": [
   [
-   "- Copa Versió O -",
-   "Entrada: tot Digimon Mega,",
-   "i de la Versió O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "- Copa V-0 -",
+   "Entrada: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon i Gigadramon.",
-   "Individual, 3 rondes, 8 places"
+   "Panjyamon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s213.sec10.u11": [
@@ -4552,7 +4572,7 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Foc"
+   "Entrada: Perfecte/Mega Digimon de Foc"
   ]
  ],
  "s213.sec10.u12": [
@@ -4563,18 +4583,18 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Combat"
+   "Entrada: Perfecte/Mega Digimon de Combat"
   ]
  ],
  "s213.sec10.u13": [
   [
-   "- Copa Tro i Vent -",
+   "- Copa Tro -",
    "Tria el rei dels Digimon",
    "d'Aire.",
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon d'Aire"
+   "Entrada: Perfecte/Mega Digimon d'Aire"
   ]
  ],
  "s213.sec10.u14": [
@@ -4585,18 +4605,18 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Gel"
+   "Entrada: Perfecte/Mega Digimon de Gel"
   ]
  ],
  "s213.sec10.u15": [
   [
-   "- Copa Naturalesa -",
+   "- Copa Gaia -",
    "Tria el rei dels Digimon de",
    "Natura.",
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Natura"
+   "Entrada: Perfecte/Mega Digimon de Natura"
   ]
  ],
  "s213.sec10.u16": [
@@ -4607,7 +4627,7 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Màquina"
+   "Entrada: Perfecte/Mega Digimon de Màquina"
   ]
  ],
  "s213.sec10.u17": [
@@ -4667,7 +4687,7 @@
  ],
  "s213.sec10.u22": [
   [
-   "- Copa Novell -",
+   "- Grau E -",
    "Només els Digimon Novells",
    "poden pujar a aquest ring.",
    "Combats amb límit de temps.",
@@ -4817,13 +4837,13 @@
  ],
  "s213.sec10.u37": [
   [
-   "- Copa Foscor -",
+   "- Copa Impia -",
    "Tria el millor Digimon",
    "d'especialitat Foscor.",
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Foscor"
+   "Entrada: Perfecte/Mega Digimon de Foscor"
   ]
  ],
  "s213.sec10.u38": [
@@ -4834,7 +4854,7 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Llum"
+   "Entrada: Perfecte/Mega Digimon de Llum"
   ]
  ],
  "s213.sec10.u39": [
@@ -4845,7 +4865,7 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Aigua"
+   "Entrada: Perfecte/Mega Digimon de Aigua"
   ]
  ],
  "s213.sec10.u40": [
@@ -4856,18 +4876,40 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Arma"
+   "Entrada: Perfecte/Mega Digimon de Arma"
   ]
  ],
  "s213.sec10.u41": [
   [
-   "- Copa Gaia -",
+   "- Copa Roca -",
    "Tria el millor Digimon",
    "d'especialitat Terra.",
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: Digimon de Terra"
+   "Entrada: Perfecte/Mega Digimon de Terra"
+  ]
+ ],
+ "s213.sec10.u42": [
+  [
+   "- Copa Aberració -",
+   "Competeixen Digimon estranys",
+   "i antinaturals.",
+   "Combats amb límit de temps.",
+   "",
+   "Individual, 3 rondes, 8 places",
+   "Entrada: llista fixa"
+  ]
+ ],
+ "s213.sec10.u43": [
+  [
+   "- Copa V-H -",
+   "Tria el millor de la Versió H.",
+   "",
+   "Combats amb límit de temps.",
+   "",
+   "Individual, 3 rondes, 8 places",
+   "Entrada: Digimon de Versió H"
   ]
  ],
  "s213.sec54.u0": [
@@ -5067,8 +5109,8 @@
  ],
  "s214.sec51.u10": [
   [
-   "Premi al campió: 8000 Bits! Has",
-   "rebut 1 x {color 6}Crinera de foc{color 1}!"
+   "Premi al campió: 10000 Bits!",
+   "Has rebut 1 x {color 6}Meló passat{color 1}!"
   ]
  ],
  "s214.sec51.u11": [
@@ -5084,9 +5126,8 @@
  ],
  "s214.sec51.u13": [
   [
-   "Premi al campió: 10000 Bits!",
-   "Has rebut 1 x {color 6}Peça",
-   "metàl·lica{color 1}!"
+   "Premi al campió: 8000 Bits!",
+   "Has rebut 1 x {color 6}Xip DV A{color 1}!"
   ]
  ],
  "s214.sec51.u14": [
@@ -5096,8 +5137,8 @@
  ],
  "s214.sec51.u15": [
   [
-   "Premi al campió: 10000 Bits!",
-   "Has rebut 1 x {color 6}Os fatal{color 1}!"
+   "Premi al campió: 8000 Bits!",
+   "Has rebut 1 x {color 6}Xip DV D{color 1}!"
   ]
  ],
  "s214.sec51.u16": [
@@ -5107,8 +5148,8 @@
  ],
  "s214.sec51.u17": [
   [
-   "Premi al campió: 10000 Bits!",
-   "Has rebut 1 x {color 6}Mà mega{color 1}!"
+   "Premi al campió: 8000 Bits!",
+   "Has rebut 1 x {color 6}Xip DV E{color 1}!"
   ]
  ],
  "s214.sec51.u18": [
@@ -5125,7 +5166,7 @@
  "s214.sec51.u20": [
   [
    "Premi al campió: 5000 Bits! Has",
-   "rebut 1 x {color 6}Ullal blanc{color 1}!"
+   "rebut 1 x {color 6}Banya irisada{color 1}!"
   ]
  ],
  "s214.sec51.u21": [
@@ -5169,7 +5210,7 @@
  "s214.sec51.u28": [
   [
    "Premi al campió: 5000 Bits! Has",
-   "rebut 1 x {color 6}Rubí vermell{color 1}!"
+   "rebut 1 x {color 6}Lleis Koga{color 1}!"
   ]
  ],
  "s214.sec51.u29": [
@@ -5180,7 +5221,7 @@
  "s214.sec51.u30": [
   [
    "Premi al campió: 8000 Bits! Has",
-   "rebut 1 x {color 6}Bola de foc{color 1}!"
+   "rebut 1 x {color 6}Peça metàl·lica{color 1}!"
   ]
  ],
  "s214.sec51.u31": [
@@ -5191,7 +5232,7 @@
  "s214.sec51.u32": [
   [
    "Premi al campió: 8000 Bits! Has",
-   "rebut 1 x {color 6}Maça de punxes{color 1}!"
+   "rebut 1 x {color 6}Cabellera noble{color 1}!"
   ]
  ],
  "s214.sec51.u33": [
@@ -5202,7 +5243,7 @@
  "s214.sec51.u34": [
   [
    "Premi al campió: 8000 Bits! Has",
-   "rebut 1 x {color 6}Banya única{color 1}!"
+   "rebut 1 x {color 6}Carn{color 1}!"
   ]
  ],
  "s214.sec51.u35": [
@@ -5213,7 +5254,7 @@
  "s214.sec51.u36": [
   [
    "Premi al campió: 8000 Bits! Has",
-   "rebut 1 x {color 6}Estrella Polar{color 1}!"
+   "rebut 1 x {color 6}Carn{color 1}!"
   ]
  ],
  "s214.sec51.u37": [
@@ -5224,7 +5265,7 @@
  "s214.sec51.u38": [
   [
    "Premi al campió: 8000 Bits! Has",
-   "rebut 1 x {color 6}Adob{color 1}!"
+   "rebut 1 x {color 6}Carn{color 1}!"
   ]
  ],
  "s214.sec51.u39": [
@@ -5235,7 +5276,7 @@
  "s214.sec51.u40": [
   [
    "Premi al campió: 8000 Bits! Has",
-   "rebut 1 x {color 6}Peça cíber{color 1}!"
+   "rebut 1 x {color 6}Mà giga{color 1}!"
   ]
  ],
  "s214.sec51.u41": [
@@ -5245,7 +5286,7 @@
  ],
  "s214.sec51.u42": [
   [
-   "Premi al campió: 8000 Bits! Has",
+   "Premi al campió: 5000 Bits! Has",
    "rebut 1 x {color 6}Ulleres de sol{color 1}!"
   ]
  ],
@@ -5268,7 +5309,7 @@
  "s214.sec51.u46": [
   [
    "Premi al campió: 5000 Bits! Has",
-   "rebut 1 x {color 6}Ala blanca{color 1}!"
+   "rebut 1 x {color 6}Banya única{color 1}!"
   ]
  ],
  "s214.sec51.u47": [
@@ -5290,7 +5331,7 @@
  "s214.sec51.u50": [
   [
    "Premi al campió: 5000 Bits! Has",
-   "rebut 1 x {color 6}Ala negra{color 1}!"
+   "rebut 1 x {color 6}Maça de punxes{color 1}!"
   ]
  ],
  "s214.sec51.u51": [
@@ -6791,8 +6832,8 @@
  "s219.sec51.u101": "Monzaemon: Oh, no estiguis trist. Té una abraçada i torna-ho a provar!",
  "s220.sec51.u0": [
   [
-   "Premi al campió: 3000 Bits!",
-   "Has rebut 1 x {color 6}Xip Velocitat{color 1}!"
+   "Premi al campió: 1000 Bits!",
+   "Has rebut 1 x {color 6}Pilot automàtic{color 1}!"
   ]
  ],
  "s220.sec51.u1": [
@@ -6863,56 +6904,53 @@
  ],
  "s220.sec51.u4": [
   [
-   "Premi al campió: 5000 Bits!",
    "Has rebut 1 x {color 6}Xip HP{color 1}!"
   ]
  ],
  "s220.sec51.u5": [
   [
-   "Premi al campió: 5000 Bits!",
    "Has rebut 1 x {color 6}Xip Intel·lecte{color 1}!"
   ]
  ],
  "s220.sec51.u6": [
   [
-   "Premi al campió: 5000 Bits!",
    "Has rebut 1 x {color 6}Xip Atac{color 1}!"
   ]
  ],
  "s220.sec51.u7": [
   [
-   "Premi al campió: 5000 Bits!",
-   "Has rebut 1 x {color 6}Superverdura{color 1}!"
+   "Premi al campió: 3000 Bits!",
+   "Has rebut 1 x {color 6}Crinera de foc{color 1}!"
   ]
  ],
  "s220.sec51.u8": [
   [
-   "Premi al campió: 5000 Bits!",
-   "Has rebut 1 x {color 6}Digillobarro{color 1}!"
+   "Premi al campió: 3000 Bits!",
+   "Has rebut 1 x {color 6}Aleta Dolph{color 1}!"
   ]
  ],
  "s220.sec51.u9": [
   [
-   "Premi al campió: 5000 Bits!",
-   "Has rebut 1 x {color 6}Truita negra{color 1}!"
+   "Premi al campió: 3000 Bits!",
+   "Has rebut 1 x {color 6}Ala negra{color 1}!"
   ]
  ],
  "s220.sec51.u10": [
   [
-   "Premi al campió: 5000 Bits!",
-   "Has rebut 1 x {color 6}Fulla veloç{color 1}!"
+   "Premi al campió: 3000 Bits!",
+   "Has rebut 1 x {color 6}Ala flamejant{color 1}!"
   ]
  ],
  "s220.sec51.u11": [
   [
-   "Premi al campió: 5000 Bits!",
-   "Has rebut 1 x {color 6}Xip Defensa{color 1}!"
+   "Premi al campió: 3000 Bits!",
+   "Has rebut 1 x {color 6}Peça cíber{color 1}!"
   ]
  ],
  "s220.sec51.u12": [
   [
-   "Premi al campió: 5000 Bits!",
-   "Has rebut 1 x {color 6}Xip MP{color 1}!"
+   "Premi al campió: 3000 Bits!",
+   "Has rebut 1 x {color 6}Ala blanca{color 1}!"
   ]
  ],
  "s220.sec51.u13": [
@@ -6966,38 +7004,44 @@
  ],
  "s220.sec51.u22": [
   [
-   "Premi al campió: 5000 Bits!",
-   "Has rebut 1 x {color 6}Fruita poder{color 1}!"
+   "Premi al campió: 3000 Bits!",
+   "Has rebut 1 x {color 6}Ullal blanc{color 1}!"
   ]
  ],
  "s220.sec51.u23": [
   [
-   "Premi al campió: 5000 Bits!",
-   "Has rebut 1 x {color 6}Fruita sàvia{color 1}!"
+   "Premi al campió: 8000 Bits!",
+   "Has rebut 1 x {color 6}Carn{color 1}!"
   ]
  ],
  "s220.sec51.u24": [
   [
-   "Premi al campió: 5000 Bits!",
-   "Has rebut 1 x {color 6}Moniato forçut{color 1}!"
+   "Premi al campió: 8000 Bits!",
+   "Has rebut 1 x {color 6}Carn{color 1}!"
   ]
  ],
  "s220.sec51.u25": [
   [
-   "Premi al campió: 5000 Bits!",
-   "Has rebut 1 x {color 6}Gel poder{color 1}!"
+   "Premi al campió: 8000 Bits!",
+   "Has rebut 1 x {color 6}Amulet de coral{color 1}!"
   ]
  ],
  "s220.sec51.u26": [
   [
-   "Premi al campió: 5000 Bits!",
-   "Has rebut 1 x {color 6}Xip Atac{color 1}!"
+   "Premi al campió: 8000 Bits!",
+   "Has rebut 1 x {color 6}Carn{color 1}!"
   ]
  ],
  "s220.sec51.u27": [
   [
-   "Premi al campió: 5000 Bits!",
-   "Has rebut 1 x {color 6}Xip Defensa{color 1}!"
+   "Premi al campió: 8000 Bits!",
+   "Has rebut 1 x {color 6}Carn{color 1}!"
+  ]
+ ],
+ "s220.sec51.u28": [
+  [
+   "Premi al campió: 3000 Bits!",
+   "Has rebut 1 x {color 6}Adob{color 1}!"
   ]
  ],
  "s220.sec83.u0": [
@@ -7582,6 +7626,53 @@
   [
    "Bé, bé, però sembla que no es",
    "podrà quedar aquí per sempre."
+  ]
+ ],
+ "s220.sec51.u29": [
+  [
+   "Has rebut 1 x {color 6}Xip Defensa{color 1}!"
+  ]
+ ],
+ "s220.sec51.u30": [
+  [
+   "Has rebut 1 x {color 6}Xip Velocitat{color 1}!"
+  ]
+ ],
+ "s220.sec51.u31": [
+  [
+   "Has rebut 1 x {color 6}Xip MP{color 1}!"
+  ]
+ ],
+ "s220.sec51.u32": [
+  [
+   "Premi al campió: 5000 Bits!",
+   "Has rebut 1 x {color 6}Anell elèctric{color 1}!"
+  ]
+ ],
+ "s220.sec51.u33": [
+  [
+   "Premi al campió: 3000 Bits!"
+  ]
+ ],
+ "s220.sec51.u34": [
+  [
+   "Premi al campió: 3500 Bits!"
+  ]
+ ],
+ "s220.sec51.u35": [
+  [
+   "Premi al campió: 4000 Bits!"
+  ]
+ ],
+ "s220.sec51.u36": [
+  [
+   "Premi al campió: 5000 Bits!"
+  ]
+ ],
+ "s220.sec51.u37": [
+  [
+   "Premi al campió: 5000 Bits!",
+   "Has rebut 1 x {color 6}Llança petita{color 1}!"
   ]
  ]
 }

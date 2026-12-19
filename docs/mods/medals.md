@@ -22,14 +22,14 @@ medal of the rink's hardest cup ([curling](curling.md)). The rules are data:
 | 15 | Curling Legend | winning the Legend Cup at the rink |
 | 16 | Horizon Master | raising every Digimon of the partner list (NEW DIGIMON on) |
 | 17 | Limit Breaker | HP and MP 12000, the other four stats 1200 (a Mega at the [partner's ceiling](../reference/partner.md#the-partners-ceiling)), on one Digimon |
-| 18 | Horizon City | every resident recruited (EXTENDED STORY on) |
+| 18 | Horizon City | every resident recruited, the 70 of `city-residents.json` (EXTENDED STORY on); counted from the roster, so a retired resident does not count |
 | 19 | Full Collection | every card (NEW CARDS on) |
 | 20 | Technique Master | the 57 original techniques and every technique of the new rows (kind `everyMove`) |
 | 21 | New Beginning | starting a [New Game+](new-game-plus.md) (set by the reset, no row) |
 | 22 | Second Journey | saving the island again in a New Game+ run (the story gives it, no row) |
 | 23 | Master Tamer | tamer level 10 (kind `tamerLevel`; a save already there earns it at once) |
 | 24 | Field Cups | winning all eight Field cups (kind `allCups`) |
-| 25 | Specialty Cups | winning the seven attribute cups and the Dark, Holy, Aqua, Blade and Gaia cups (kind `allCups`) |
+| 25 | Specialty Cups | winning the seven attribute cups and the Unholy, Holy, Aqua, Blade and Rock cups (kind `allCups`) |
 | 26 | (retired) | was Hard Clear: no medal asks for a difficulty. Never awarded and never shown; a save that has it keeps the bit |
 | 27 | Chaos Breaker | beating NeoCrimson on the summit (the story gives it; its row only hides it: NEW DIGIMON and EXTENDED STORY on) |
 | 28 | Last Farewell | beating the spirit of a [departed partner](departed-partner.md) in Overdell Cemetery (the story gives it, no row) |

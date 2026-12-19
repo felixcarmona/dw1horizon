@@ -13,8 +13,8 @@
  "s102.sec10.u0": [
   [
    "- Grade D -",
-   "A tournament mainly for",
-   "Rookie Digimon.",
+   "A tournament for Rookie and",
+   "Champion Digimon.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -24,8 +24,8 @@
  "s102.sec10.u1": [
   [
    "- Grade C -",
-   "A tournament mainly for",
-   "Champion Digimon.",
+   "Rookie and Champion Digimon.",
+   "Rivals are all Champions.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -35,8 +35,8 @@
  "s102.sec10.u2": [
   [
    "- Grade B -",
-   "For Champion Digimon who",
-   "are sure of their strength.",
+   "For Champion and Ultimate",
+   "Digimon sure of their might.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -46,8 +46,8 @@
  "s102.sec10.u3": [
   [
    "- Grade A -",
-   "A tournament mainly for",
-   "Ultimate Digimon.",
+   "Ultimate and Mega Digimon.",
+   "Rivals are all Ultimates.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -57,28 +57,27 @@
  "s102.sec10.u4": [
   [
    "- Grade S -",
-   "Where the strongest",
-   "Digimon of all gather.",
+   "Only Mega Digimon may enter.",
+   "The strongest of all gather.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Grade A winners"
+   "Entry: open to all"
   ]
  ],
  "s102.sec10.u5": [
   [
-   "- Grade R -",
-   "A battle royal won by",
-   "cunning and tactics.",
+   "- Grade E -",
+   "Only Rookie Digimon may",
+   "step into this ring.",
+   "Time-limited matches.",
    "",
-   "",
-   "4-way, 2 rounds, 8 entrants",
-   "Entry: open to all"
+   "Singles, 3 rounds, 8 entrants"
   ]
  ],
  "s102.sec10.u6": [
   [
-   "- Version 1 Cup -",
+   "- V-1 Cup -",
    "Crowns the best of the",
    "Version 1 Digimon.",
    "Time-limited matches.",
@@ -89,7 +88,7 @@
  ],
  "s102.sec10.u7": [
   [
-   "- Version 2 Cup -",
+   "- V-2 Cup -",
    "Crowns the best of the",
    "Version 2 Digimon.",
    "Time-limited matches.",
@@ -100,7 +99,7 @@
  ],
  "s102.sec10.u8": [
   [
-   "- Version 3 Cup -",
+   "- V-3 Cup -",
    "Crowns the best of the",
    "Version 3 Digimon.",
    "Time-limited matches.",
@@ -111,7 +110,7 @@
  ],
  "s102.sec10.u9": [
   [
-   "- Version 4 Cup -",
+   "- V-4 Cup -",
    "Crowns the best of the",
    "Version 4 Digimon.",
    "Time-limited matches.",
@@ -122,13 +121,13 @@
  ],
  "s102.sec10.u10": [
   [
-   "- Version O Cup -",
-   "Entry: any Mega Digimon, and",
-   "from Version O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "- V-0 Cup -",
+   "Entry: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon and Gigadramon.",
-   "Singles, 3 rounds, 8 entrants"
+   "Panjyamon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s102.sec10.u11": [
@@ -139,7 +138,7 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Fire Digimon"
+   "Entry: Ultimate/Mega Fire Digimon"
   ]
  ],
  "s102.sec10.u12": [
@@ -150,18 +149,18 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Fighter Digimon"
+   "Entry: Ultimate/Mega Fighter Digimon"
   ]
  ],
  "s102.sec10.u13": [
   [
-   "- Thunder Wind Cup -",
+   "- Thunder Cup -",
    "Crowns the king of the",
    "sky and storm Digimon.",
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Air Digimon"
+   "Entry: Ultimate/Mega Air Digimon"
   ]
  ],
  "s102.sec10.u14": [
@@ -172,18 +171,18 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Ice Digimon"
+   "Entry: Ultimate/Mega Ice Digimon"
   ]
  ],
  "s102.sec10.u15": [
   [
-   "- Nature Cup -",
+   "- Gaia Cup -",
    "Crowns the king of the",
    "nature-loving Digimon.",
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Nature Digimon"
+   "Entry: Ultimate/Mega Nature Digimon"
   ]
  ],
  "s102.sec10.u16": [
@@ -194,7 +193,7 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Mech Digimon"
+   "Entry: Ultimate/Mega Mech Digimon"
   ]
  ],
  "s102.sec10.u17": [
@@ -232,7 +231,7 @@
  ],
  "s102.sec10.u20": [
   [
-   "- Animal Cup -",
+   "- Beast Cup -",
    "Digimon of beastly blood",
    "test their strength.",
    "Time-limited matches.",
@@ -243,8 +242,8 @@
  ],
  "s102.sec10.u21": [
   [
-   "- Human Cup -",
-   "Humanlike Digimon test",
+   "- Humanoid Cup -",
+   "Humanoid Digimon test",
    "their strength.",
    "Time-limited matches.",
    "",
@@ -254,7 +253,7 @@
  ],
  "s102.sec10.u22": [
   [
-   "- Rookie Cup -",
+   "- Grade E -",
    "Only Rookie Digimon may",
    "step into this ring.",
    "Time-limited matches.",
@@ -404,13 +403,13 @@
  ],
  "s102.sec10.u37": [
   [
-   "- Dark Cup -",
+   "- Unholy Cup -",
    "Crowns the best Digimon",
    "of the Dark specialty.",
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Dark Digimon"
+   "Entry: Ultimate/Mega Dark Digimon"
   ]
  ],
  "s102.sec10.u38": [
@@ -421,7 +420,7 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Holy Digimon"
+   "Entry: Ultimate/Mega Holy Digimon"
   ]
  ],
  "s102.sec10.u39": [
@@ -432,7 +431,7 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Aqua Digimon"
+   "Entry: Ultimate/Mega Aqua Digimon"
   ]
  ],
  "s102.sec10.u40": [
@@ -443,39 +442,61 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Weapon Digimon"
+   "Entry: Ultimate/Mega Weapon Digimon"
   ]
  ],
  "s102.sec10.u41": [
   [
-   "- Gaia Cup -",
+   "- Rock Cup -",
    "Crowns the best Digimon",
    "of the Earth specialty.",
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Earth Digimon"
+   "Entry: Ultimate/Mega Earth Digimon"
+  ]
+ ],
+ "s102.sec10.u42": [
+  [
+   "- Aberration Cup -",
+   "Strange, unnatural Digimon",
+   "test their strength.",
+   "Time-limited matches.",
+   "",
+   "Singles, 3 rounds, 8 entrants",
+   "Entry: fixed list"
+  ]
+ ],
+ "s102.sec10.u43": [
+  [
+   "- V-H Cup -",
+   "Crowns the best of the",
+   "Version H Digimon.",
+   "Time-limited matches.",
+   "",
+   "Singles, 3 rounds, 8 entrants",
+   "Entry: Version H Digimon"
   ]
  ],
  "s102.sec51.u0": "Today no tournament.",
  "s102.sec51.u1": "Who not entered, no come in.",
- "s102.sec51.u2": "Still getting ready. Come in on the 22nd, from 10:00 in morning to 23:00 at night.",
- "s102.sec51.u3": "Too bad. Tournament over already. Come again next year.",
+ "s102.sec51.u2": "Still getting ready. Come in on the 6th or the 21st, from 10:00 in morning to 23:00 at night.",
+ "s102.sec51.u3": "Too bad. Tournament over already. Come again next time.",
  "s102.sec81.m0.o0": "Explain, please",
  "s102.sec81.m0.o1": "No need to explain",
  "s102.sec81.m1.o0": "Enter",
  "s102.sec81.m1.o1": "Don't enter",
  "s102.sec81.m2.o0": "Don't cancel",
  "s102.sec81.m2.o1": "Cancel",
- "s102.sec81.u0": "Too bad. Entry over already. Wait one more year.",
+ "s102.sec81.u0": "Too bad. Entry over already. Wait for next time.",
  "s102.sec81.u1": "Now not tournament time. Me bored.",
- "s102.sec81.u2": "Tournament just ended. Wait one more year.",
+ "s102.sec81.u2": "Tournament just ended. Wait for next time.",
  "s102.sec81.u3": "You not insect. No entering tournament.",
  "s102.sec81.u4": "You enter tournament?",
  "s102.sec81.u5": [
   [
-   "On the 22nd, fighting tournament for insect",
-   "Digimon only. Now you can enter it."
+   "On the 6th and the 21st, fighting tournament",
+   "for insect Digimon only. Now you can enter it."
   ],
   [
    "Not insect Digimon, no entering."
@@ -486,7 +507,7 @@
   ]
  ],
  "s102.sec81.u6": "Now not tournament time. Me bored.",
- "s102.sec81.u7": "Tournament just ended. Wait one more year.",
+ "s102.sec81.u7": "Tournament just ended. Wait for next time.",
  "s102.sec81.u8": "You entered for \"{cup 3}\". You cancel?",
  "s102.sec81.u9": "Canceled.",
  "s102.sec81.u10": "What, you sure?",
@@ -503,30 +524,12 @@
  "s102.sec82.u3": [
   [
    "",
-   "Winner's purse: 5000 Bits!",
+   "Winner's purse: 8000 Bits!",
    "",
-   "Won {color 6}Beetle Pearl{color 1}!"
+   "Won {color 6}Giant Meat{color 1}!"
   ]
  ],
  "s102.sec82.u4": "Items full!",
- "s102.sec82.u5": [
-  [
-   "",
-   "Runner-up purse: 2000 Bits!",
-   "",
-   "Won {color 6}Horn Helmet{color 1}!"
-  ]
- ],
- "s102.sec82.u6": "Items full!",
- "s102.sec82.u7": [
-  [
-   "",
-   "Runner-up purse: 2000 Bits!",
-   "",
-   "Won {color 6}Scissor Jaw{color 1}!"
-  ]
- ],
- "s102.sec82.u8": "Items full!",
  "s103.sec5.m0.o0": "A training ground, I guess",
  "s103.sec5.m0.o1": "The Arena, maybe",
  "s103.sec5.u0": "Me bored of training here. What to do?",
@@ -681,7 +684,7 @@
  ],
  "s104.sec6.u2": "You enter insect fighting tournament?",
  "s104.sec6.u3": "What's that?",
- "s104.sec6.u4": "Sign up by 10 o'clock on the 22nd, or no entering.",
+ "s104.sec6.u4": "Sign up by 10 o'clock on the 6th or the 21st, or no entering.",
  "s104.sec6.u5": "???",
  "s104.sec6.u6": "Details on the day.",
  "s104.sec6.u7": "No idea what he means.",

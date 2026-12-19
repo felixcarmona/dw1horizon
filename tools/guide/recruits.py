@@ -17,8 +17,9 @@ def load(files, species):
     by_id = {s['id']: s for s in species}
     annotations = {r['id']: r for r in data}
     ids = {r['id'] for r in roster}
-    if ids != annotations.keys():
-        raise ValueError(f'Recruit annotations differ from roster: {ids ^ annotations.keys()}')
+    # A species that left the roster keeps its annotation: the older tagged snapshots the guide also reads still list it.
+    if not ids <= annotations.keys():
+        raise ValueError(f'Recruit annotations missing for the roster: {ids - annotations.keys()}')
     city = files['story/base/city/city.dws'].decode()
     special = {m[0]: int(m[1]) for m in re.findall(r'species (\w+): (\d+) when level >= 3;', city)}
     if 'level - 2 when level >= 3' not in city:
@@ -30,6 +31,8 @@ def load(files, species):
         row['name'] = by_id[ident]['name']
         row['points'] = special.get(row['name'], levels[by_id[ident]['level']] - 2)
         for path, needles in row['evidence'].items():
+            if row.get('npc_source_alt') and path != next(s[0] for s in [row['npc_source'], *row['npc_source_alt']] if s[0] in files):
+                continue            # the placement moved between snapshots: only the file it stands in here is checked
             source = files[path].decode()
             for needle in needles:
                 if not any(part in source for part in (needle if isinstance(needle, list) else [needle])):
@@ -57,12 +60,13 @@ def load(files, species):
                 rematch = next(n for n in slots if n['slot'] == row['rematch_slot'])
                 row['rematch_hp'] = rematch.get('currentHP', row['hp'])
         if 'npc_source' in row:
-            source, member = row['npc_source']
+            # npc_source_alt: where the placement stands in a snapshot from before it moved
+            source, member = next((s for s in [row['npc_source'], *row.get('npc_source_alt', [])] if s[0] in files))
             tree = ast.parse(files[source].decode())
             if 'location_variants' in row:
                 screens = {ast.unparse(n.args[0]) for n in ast.walk(tree)
                            if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
-                           and n.func.id == 'screen' and n.args}
+                           and n.func.id in ('screen', 'new_screen') and n.args}
                 variants = [v for v in row['location_variants'] if v['source'] in screens]
                 if len(variants) != 1:
                     raise ValueError(f'Review recruit {ident}: expected one known location variant')
@@ -120,6 +124,13 @@ def screen_names(files, lang):
     galleries = own.get('screen.caption.the_galleries') or english.get('screen.caption.the_galleries', 'The Galleries')
     for ident in range(337, 357):
         result.setdefault(ident, galleries)
+    # The mod's other new screens in a native place (the Infinity Engine room in Mt. Infinity): caption = map name.
+    for path, raw in files.items():
+        if path.startswith('story/mods/what-the-island-forgot/screens/') and path.endswith('.json'):
+            data = json.loads(raw)
+            caption = str(data.get('caption', '')).casefold()
+            if caption in translated:
+                result.setdefault(data['id'], translated[caption])
     return result
 
 

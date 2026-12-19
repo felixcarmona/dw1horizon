@@ -80,14 +80,16 @@ def outputs(ctx):
     return step_outputs(ctx, NAME)
 
 
-def run_recipe(script, args):
-    """One recipe (a unit; in this process or a worker) -> its output; StepError if it failed."""
-    return runner.run_script(script, args).out
+def run_recipe(script, args, verified=False):
+    """One recipe (a unit; in this process or a worker) -> its output; StepError if it failed. Under --release-verified
+    the recipe's own arrival checks (reach.check_recipe_arrivals) are left out: they make no byte."""
+    return runner.run_script(script, args, env={'DW_RELEASE_VERIFIED': '1'} if verified else None).out
 
 
 def step_units(ctx, step):
     """The step's recipes as runner.Unit, in the recipe file's order (a SPLIT recipe: one per screen it writes)."""
     mod = recipe(ctx)['mod']
+    verified = bool(getattr(ctx, 'verified', False))
     out = []
     for e in entries(ctx, step):
         if 'check' in e:
@@ -101,10 +103,10 @@ def step_units(ctx, step):
             for w in e['writes']:
                 if w.endswith('.MAP'):
                     f = os.path.basename(w)[:-4]
-                    out.append(runner.Unit(f'{e["script"]} {f}', run_recipe, (script, argv(ctx, e) + fill + [f]), inputs,
+                    out.append(runner.Unit(f'{e["script"]} {f}', run_recipe, (script, argv(ctx, e) + fill + [f], verified), inputs,
                                            [x for x in e['writes'] if os.path.basename(x)[:-4] == f]))
         else:
-            out.append(runner.Unit(e['script'], run_recipe, (script, argv(ctx, e)), inputs, e.get('writes', [])))
+            out.append(runner.Unit(e['script'], run_recipe, (script, argv(ctx, e), verified), inputs, e.get('writes', [])))
     return out
 
 
@@ -129,6 +131,8 @@ def finish_step(ctx, step):
     if missing:
         raise runner.StepError(f'{step}: the recipes did not write {", ".join(missing[:5])} (recipes/everything.json "writes")')
     for entry in entries(ctx, step):
+        if entry.get('check') and getattr(ctx, 'verified', False):
+            continue        # (--release-verified: a check makes no byte; the release's SHA-1 of every file vouches for them)
         if entry.get('check') == 'story-spawns':
             with open(os.path.join(ctx.root, RECIPE)) as file:
                 sources = json.load(file)['story']['sources']

@@ -7,6 +7,8 @@
   "attribute": "virus",
   "specialties": ["earth", "ice", "battle"],
   "fields": ["nature-spirits", "metal-empire", "unknown"],
+  "types": ["aberration"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Sonic Jab", "Muscle Charge", "Ice Needle", "Ice Statue", "Winter Blast", "Aurora Freeze",
                  "Stalagmite", "Landslide", "Gaia Quake", "Giga Freeze", "Pummel Whack",
                  "Rock Throw", "Sand Blast", "Stone Skin", "Boulder Crash", "Fissure"],

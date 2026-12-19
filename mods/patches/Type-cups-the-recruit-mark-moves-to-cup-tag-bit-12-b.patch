@@ -1,0 +1,41 @@
+From 03ce4d91eb3b482dbffbdfcd77f13d5b9a6d25e7 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 17 Dec 2026 23:46:00 +0000
+Subject: [PATCH] Type cups: the recruit mark moves to cup-tag bit 12 (bits 23
+ to 31 are the type cups'); the Beetle cup (0x16) draws by its rule when it
+ has one
+
+---
+ include/dw/cup_rules.h | 2 +-
+ src/std/std_setup.c    | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/include/dw/cup_rules.h b/include/dw/cup_rules.h
+index 899e045f..73a5fef0 100644
+--- a/include/dw/cup_rules.h
++++ b/include/dw/cup_rules.h
+@@ -40,7 +40,7 @@ enum {
+ #define CUP_TAG_LEVEL(tag)	((tag) >> 15 & 7)
+ #define CUP_TAG_V_H_LIST	(1 << 24) /* the Version H Cup's twenty species (content/tables/cup-types.json) */
+ #define CUP_TAG_V_H_RECRUIT	(1 << 25) /* of them, the ones the player recruits (a city resident): the cup opens once all are recruited */
+-#define CUP_TAG_RECRUIT		(1u << 31) /* a species obtained by recruiting an NPC (city-residents.json): a rival of the rule cups (Grade, attribute, Field, specialty, type) only once recruited */
++#define CUP_TAG_RECRUIT		(1 << 12) /* a species obtained by recruiting an NPC (city-residents.json): a rival of the rule cups (Grade, attribute, Field, specialty, type) only once recruited */
+ #define CUP_TAG_RIVAL		(1 << 18) /* a species of DIGI.DAT the arena can draw: raised by players, Rookie or higher */
+ 
+ /* does a species with this tag and level meet the rule? (the level is passed apart: the original species' may be swapped) */
+diff --git a/src/std/std_setup.c b/src/std/std_setup.c
+index 9131da40..2a03b486 100644
+--- a/src/std/std_setup.c
++++ b/src/std/std_setup.c
+@@ -660,7 +660,7 @@ static void STD_pickOpponents(uint16_t *arg)
+ 		hi = MOD_TOURNAMENT[MOD_TR_POOL_HIGH];
+ 	}
+ 	listed = count;
+-	if (arg[0] != 0x16 && kind != CUP_RULE_EXACT) {
++	if ((arg[0] != 0x16 || kind >= 0) && kind != CUP_RULE_EXACT) { /* the Beetle cup (0x16) fields its own list unless it holds a rule: its type bit */
+ 		while (isFileReadQueueBusy()) {
+ 			tickFileReadQueue(0);
+ 		}
+-- 
+2.55.0
+

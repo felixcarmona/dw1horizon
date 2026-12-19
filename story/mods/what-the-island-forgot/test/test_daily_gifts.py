@@ -8,16 +8,30 @@ import unittest
 ROOT = Path(__file__).resolve().parents[4]
 MOD = ROOT / 'story/mods/what-the-island-forgot'
 FILES = {'mushroomon': MOD / 'city/centar-clinic.py', 'pumpkinmon': MOD / 'district/scrap-office.py',
-         'weather': MOD / 'arcs/weather/jungle-rain.py'}
+         'weather': MOD / 'arcs/weather/jungle-rain.py', 'kyukimon': MOD / 'arcs/weather/cemetery-mist.py',
+         'solarmon73': MOD / 'arcs/weather/savanna-heat.py', 'solarmon164': MOD / 'arcs/weather/trash-heat.py',
+         'sorcermon135': MOD / 'arcs/weather/freezeland-blizzard-135.py',
+         'crabmon15': MOD / 'arcs/weather/mangrove-rain.py',
+         'thundermon18': MOD / 'arcs/weather/panorama-18-storm.py',
+         'ankylomon39': MOD / 'arcs/weather/canyon-bridge-sandstorm.py',
+         'kyukimon115': MOD / 'arcs/weather/misty-trees-mist.py'}
 # roll -> (item, count): the agreed tables, as cumulative thresholds out of 100
 TABLES = {
     'mushroomon': [(40, ('Digimushrm', 3)), (70, ('Digimushrm', 5)), (85, ('Happymushrm', 2)), (95, ('IceMushrm', 2)),
                    (100, ('Deluxmushrm', 1))],
     'pumpkinmon': [(16, ('MuscleYam', 1)), (32, ('CalmBerry', 1)), (48, ('PowerFruit', 1)), (64, ('PowerIce', 1)),
                    (80, ('SpeedLeaf', 1)), (96, ('SageFruit', 1)), (100, ('Deluxmushrm', 1))],
-    'weather': [(15, ('PowerFruit', 1))],       # Crabmon's; the other visitors differ only in the item; rolls 15-99 give nothing
+    'weather': [(25, ('PowerFruit', 1))],       # Crabmon's; the other visitors differ only in the item; rolls 25-99 give nothing
+    'kyukimon': [(25, ('CalmBerry', 1))],
+    'solarmon73': [(25, ('SageFruit', 1))],
+    'solarmon164': [(25, ('SageFruit', 1))],
+    'sorcermon135': [(25, ('PowerIce', 1))],
+    'crabmon15': [(25, ('PowerFruit', 1))],
+    'kyukimon115': [(25, ('CalmBerry', 1))],
+    'thundermon18': [(25, ('SpeedLeaf', 1))],
+    'ankylomon39': [(25, ('MuscleYam', 1))],
 }
-MARKS = {'mushroomon': 1, 'pumpkinmon': 2, 'weather': 4}
+MARKS = {'mushroomon': 1, 'pumpkinmon': 2, 'weather': 4, 'kyukimon': 4, 'solarmon73': 4, 'solarmon164': 4, 'sorcermon135': 4, 'crabmon15': 4, 'thundermon18': 4, 'ankylomon39': 4, 'kyukimon115': 4}
 
 
 class Var:
@@ -78,7 +92,7 @@ class DailyGifts(unittest.TestCase):
             self.assertEqual(counts, expected, who)
 
     def test_weather_miss_leaves_the_day_open(self):
-        for roll in (15, 50, 99):
+        for roll in (25, 50, 99):
             given, _, saved = visit('weather', roll, 7, 0)
             self.assertEqual((given, saved), ([], 0), roll)             # no item, day not marked
         _, _, saved = visit('weather', 0, 7, 0)                         # a later roll the same day can still win

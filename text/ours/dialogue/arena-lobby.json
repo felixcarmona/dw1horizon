@@ -2,8 +2,8 @@
  "s168.sec10.u0": [
   [
    "- Grade D -",
-   "A tournament mainly for",
-   "Rookie Digimon.",
+   "A tournament for Rookie and",
+   "Champion Digimon.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -13,8 +13,8 @@
  "s168.sec10.u1": [
   [
    "- Grade C -",
-   "A tournament mainly for",
-   "Champion Digimon.",
+   "Rookie and Champion Digimon.",
+   "Rivals are all Champions.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -24,8 +24,8 @@
  "s168.sec10.u2": [
   [
    "- Grade B -",
-   "For Champion Digimon who",
-   "are sure of their strength.",
+   "For Champion and Ultimate",
+   "Digimon sure of their might.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -35,8 +35,8 @@
  "s168.sec10.u3": [
   [
    "- Grade A -",
-   "A tournament mainly for",
-   "Ultimate Digimon.",
+   "Ultimate and Mega Digimon.",
+   "Rivals are all Ultimates.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
@@ -46,28 +46,27 @@
  "s168.sec10.u4": [
   [
    "- Grade S -",
-   "Where the strongest",
-   "Digimon of all gather.",
+   "Only Mega Digimon may enter.",
+   "The strongest of all gather.",
    "",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Grade A winners"
+   "Entry: open to all"
   ]
  ],
  "s168.sec10.u5": [
   [
-   "- Grade R -",
-   "A battle royal won by",
-   "cunning and tactics.",
+   "- Grade E -",
+   "Only Rookie Digimon may",
+   "step into this ring.",
+   "Time-limited matches.",
    "",
-   "",
-   "4-way, 2 rounds, 8 entrants",
-   "Entry: open to all"
+   "Singles, 3 rounds, 8 entrants"
   ]
  ],
  "s168.sec10.u6": [
   [
-   "- Version 1 Cup -",
+   "- V-1 Cup -",
    "Crowns the best of the",
    "Version 1 Digimon.",
    "Time-limited matches.",
@@ -78,7 +77,7 @@
  ],
  "s168.sec10.u7": [
   [
-   "- Version 2 Cup -",
+   "- V-2 Cup -",
    "Crowns the best of the",
    "Version 2 Digimon.",
    "Time-limited matches.",
@@ -89,7 +88,7 @@
  ],
  "s168.sec10.u8": [
   [
-   "- Version 3 Cup -",
+   "- V-3 Cup -",
    "Crowns the best of the",
    "Version 3 Digimon.",
    "Time-limited matches.",
@@ -100,7 +99,7 @@
  ],
  "s168.sec10.u9": [
   [
-   "- Version 4 Cup -",
+   "- V-4 Cup -",
    "Crowns the best of the",
    "Version 4 Digimon.",
    "Time-limited matches.",
@@ -111,13 +110,13 @@
  ],
  "s168.sec10.u10": [
   [
-   "- Version O Cup -",
-   "Entry: any Mega Digimon, and",
-   "from Version O: Penguinmon,",
-   "Ninjamon, MegaSeadramon,",
+   "- V-0 Cup -",
+   "Entry: Penguinmon, Hagurumon,",
+   "ToyAgumon, Gotsumon, Ninjamon,",
+   "Tankmon, MegaSeadramon,",
    "",
-   "IceLeomon and Gigadramon.",
-   "Singles, 3 rounds, 8 entrants"
+   "Panjyamon, Gigadramon,",
+   "Otamamon, Gekomon, Myotismon."
   ]
  ],
  "s168.sec10.u11": [
@@ -128,7 +127,7 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Fire Digimon"
+   "Entry: Ultimate/Mega Fire Digimon"
   ]
  ],
  "s168.sec10.u12": [
@@ -139,18 +138,18 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Fighter Digimon"
+   "Entry: Ultimate/Mega Fighter Digimon"
   ]
  ],
  "s168.sec10.u13": [
   [
-   "- Thunder Wind Cup -",
+   "- Thunder Cup -",
    "Crowns the king of the",
    "sky and storm Digimon.",
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Air Digimon"
+   "Entry: Ultimate/Mega Air Digimon"
   ]
  ],
  "s168.sec10.u14": [
@@ -161,18 +160,18 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Ice Digimon"
+   "Entry: Ultimate/Mega Ice Digimon"
   ]
  ],
  "s168.sec10.u15": [
   [
-   "- Nature Cup -",
+   "- Gaia Cup -",
    "Crowns the king of the",
    "nature-loving Digimon.",
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Nature Digimon"
+   "Entry: Ultimate/Mega Nature Digimon"
   ]
  ],
  "s168.sec10.u16": [
@@ -183,7 +182,7 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Mech Digimon"
+   "Entry: Ultimate/Mega Mech Digimon"
   ]
  ],
  "s168.sec10.u17": [
@@ -221,7 +220,7 @@
  ],
  "s168.sec10.u20": [
   [
-   "- Animal Cup -",
+   "- Beast Cup -",
    "Digimon of beastly blood",
    "test their strength.",
    "Time-limited matches.",
@@ -232,8 +231,8 @@
  ],
  "s168.sec10.u21": [
   [
-   "- Human Cup -",
-   "Humanlike Digimon test",
+   "- Humanoid Cup -",
+   "Humanoid Digimon test",
    "their strength.",
    "Time-limited matches.",
    "",
@@ -243,7 +242,7 @@
  ],
  "s168.sec10.u22": [
   [
-   "- Rookie Cup -",
+   "- Grade E -",
    "Only Rookie Digimon may",
    "step into this ring.",
    "Time-limited matches.",
@@ -393,13 +392,13 @@
  ],
  "s168.sec10.u37": [
   [
-   "- Dark Cup -",
+   "- Unholy Cup -",
    "Crowns the best Digimon",
    "of the Dark specialty.",
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Dark Digimon"
+   "Entry: Ultimate/Mega Dark Digimon"
   ]
  ],
  "s168.sec10.u38": [
@@ -410,7 +409,7 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Holy Digimon"
+   "Entry: Ultimate/Mega Holy Digimon"
   ]
  ],
  "s168.sec10.u39": [
@@ -421,7 +420,7 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Aqua Digimon"
+   "Entry: Ultimate/Mega Aqua Digimon"
   ]
  ],
  "s168.sec10.u40": [
@@ -432,18 +431,40 @@
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Weapon Digimon"
+   "Entry: Ultimate/Mega Weapon Digimon"
   ]
  ],
  "s168.sec10.u41": [
   [
-   "- Gaia Cup -",
+   "- Rock Cup -",
    "Crowns the best Digimon",
    "of the Earth specialty.",
    "Time-limited matches.",
    "",
    "Singles, 3 rounds, 8 entrants",
-   "Entry: Earth Digimon"
+   "Entry: Ultimate/Mega Earth Digimon"
+  ]
+ ],
+ "s168.sec10.u42": [
+  [
+   "- Aberration Cup -",
+   "Strange, unnatural Digimon",
+   "test their strength.",
+   "Time-limited matches.",
+   "",
+   "Singles, 3 rounds, 8 entrants",
+   "Entry: fixed list"
+  ]
+ ],
+ "s168.sec10.u43": [
+  [
+   "- V-H Cup -",
+   "Crowns the best of the",
+   "Version H Digimon.",
+   "Time-limited matches.",
+   "",
+   "Singles, 3 rounds, 8 entrants",
+   "Entry: Version H Digimon"
   ]
  ],
  "s168.sec53.u0": "Whoa there, those are the audience seats.",

@@ -284,6 +284,7 @@ static int wide_width_for(int choice, int w, int h) {
   case WIDE_16_9: ratio = 16.0 / 9; break;
   case WIDE_16_10: ratio = 16.0 / 10; break;
   case WIDE_18_9: ratio = 18.0 / 9; break;
+  case WIDE_195_9: ratio = 19.5 / 9; break;
   case WIDE_20_9: ratio = 20.0 / 9; break;
   default: {   /* the screen's own shape, in landscape */
     int lo = w < h ? w : h, hi = w < h ? h : w;
@@ -344,6 +345,34 @@ static void screen_find(void) {
   screen_fbo = wm.info.uikit.framebuffer; screen_rbo = wm.info.uikit.colorbuffer;
   screen_window = (id)wm.info.uikit.window;
   SDL_Log("screen: framebuffer %u, renderbuffer %u", screen_fbo, screen_rbo);
+}
+/* The orientation, as Android's HorizonActivity: the game starts sideways, even on a phone held upright, and only
+ * then may be turned upright. SDL reads its hint each time UIKit asks what the app supports. */
+#define ORIENT_SIDEWAYS "LandscapeLeft LandscapeRight"
+#define ORIENT_ANY "LandscapeLeft LandscapeRight Portrait"   /* upright: the picture on top, the controls below */
+#define SIDEWAYS_MS 1500
+static bool obj_has(id obj, const char *name) { return obj && class_respondsToSelector(object_getClass(obj), sel_registerName(name)); }
+/* UIKit may have shown the window upright already: tell it to ask again, and on iOS 16 and later ask the scene to turn */
+static void turn_sideways(void) {
+  if (!obj_has(screen_window, "rootViewController")) return;
+  id vc = ((id (*)(id, SEL))objc_msgSend)(screen_window, sel_registerName("rootViewController"));
+  if (!obj_has(vc, "setNeedsUpdateOfSupportedInterfaceOrientations")) {   /* iOS 14 and 15 */
+    id cls = (id)objc_getClass("UIViewController");
+    if (obj_has(cls, "attemptRotationToDeviceOrientation"))
+      ((void (*)(id, SEL))objc_msgSend)(cls, sel_registerName("attemptRotationToDeviceOrientation"));
+    return;
+  }
+  ((void (*)(id, SEL))objc_msgSend)(vc, sel_registerName("setNeedsUpdateOfSupportedInterfaceOrientations"));
+  if (!obj_has(screen_window, "windowScene")) return;
+  id scene = ((id (*)(id, SEL))objc_msgSend)(screen_window, sel_registerName("windowScene"));
+  id prefs = (id)objc_getClass("UIWindowSceneGeometryPreferencesIOS");
+  if (!prefs || !obj_has(scene, "requestGeometryUpdateWithPreferences:errorHandler:")) return;
+  prefs = ((id (*)(id, SEL))objc_msgSend)(prefs, sel_registerName("alloc"));
+  unsigned long landscape = 1ul << 3 | 1ul << 4;   /* UIInterfaceOrientationMaskLandscape */
+  prefs = ((id (*)(id, SEL, unsigned long))objc_msgSend)(prefs, sel_registerName("initWithInterfaceOrientations:"), landscape);
+  if (!prefs) return;
+  ((void (*)(id, SEL, id, void *))objc_msgSend)(scene, sel_registerName("requestGeometryUpdateWithPreferences:errorHandler:"), prefs, NULL);
+  ((void (*)(id, SEL))objc_msgSend)(prefs, sel_registerName("release"));
 }
 #endif
 
@@ -709,74 +738,23 @@ static void do_screenshot(void) {
  * the pace, see the main loop). */
 static double audio_ratio = 1, audio_pos = -1;   /* audio_pos: the read position, -1 = the previous batch's last */
 static int16_t audio_last[2];
-static bool audio_muted;       /* GAME SPEED x2/x3/x4 when menu_ff_sound == 0 */
-static float audio_lp[2];      /* 1-pole low-pass filter state for anti-aliasing fast-forward audio */
-static double audio_ds_pos;    /* fractional downsampler phase during fast-forward (step > 1.05) */
-static int audio_fade_rem;     /* remaining 64-sample (~1.45 ms) fade-in samples after speed/queue transitions */
-static Uint32 audio_max_queue; /* byte cap (~166 ms) used during fast-forward to prevent latency buildup */
-static long long core_frames;  /* the console's frames run (a presented frame is 1, 2, 3 or 4 of them) */
-static void audio_apply_fade(int16_t *buf, size_t frames) {
-  if (audio_fade_rem <= 0) return;
-  for (size_t i = 0; i < frames && audio_fade_rem > 0; i++) {
-    float g = (64.0f - (float)audio_fade_rem) / 64.0f;
-    buf[i * 2] = (int16_t)(buf[i * 2] * g);
-    buf[i * 2 + 1] = (int16_t)(buf[i * 2 + 1] * g);
-    audio_fade_rem--;
-  }
-}
+static bool audio_muted;   /* GAME SPEED x2 and x4 */
+static long long core_frames;   /* the console's frames run (a presented frame is 1, 2 or 4 of them) */
 static void audio_push_raw(const int16_t *d, size_t frames) {
   if (!audio_dev || booting || !frames || audio_muted) return;
+  if (audio_ratio == 1) { SDL_QueueAudio(audio_dev, d, (Uint32)(frames * 4)); return; }
   static int16_t out[2048 * 2];
-  double step = audio_ratio > 0.05 ? 1.0 / audio_ratio : 1.0;
-  if (step > 1.05) {
-    /* Fast-forward anti-aliased downsampler: 1-pole low-pass filter + fractional decimation */
-    if (audio_max_queue && SDL_GetQueuedAudioSize(audio_dev) > audio_max_queue) {
-      audio_lp[0] = (float)d[frames * 2 - 2]; audio_lp[1] = (float)d[frames * 2 - 1];
-      audio_fade_rem = 64;
-      return;
-    }
-    float alpha = (float)(1.0 / (step * 1.1));
-    if (alpha > 1.0f) alpha = 1.0f;
-    size_t n = 0;
-    for (size_t j = 0; j < frames; j++) {
-      audio_lp[0] += alpha * ((float)d[j * 2] - audio_lp[0]);
-      audio_lp[1] += alpha * ((float)d[j * 2 + 1] - audio_lp[1]);
-      if (audio_ds_pos <= 0.0) {
-        int l = (int)audio_lp[0], r = (int)audio_lp[1];
-        out[n * 2] = (int16_t)(l < -32768 ? -32768 : l > 32767 ? 32767 : l);
-        out[n * 2 + 1] = (int16_t)(r < -32768 ? -32768 : r > 32767 ? 32767 : r);
-        audio_ds_pos += step;
-        if (++n == 2048) { audio_apply_fade(out, n); SDL_QueueAudio(audio_dev, out, (Uint32)(n * 4)); n = 0; }
-      }
-      audio_ds_pos -= 1.0;
-    }
-    if (n) { audio_apply_fade(out, n); SDL_QueueAudio(audio_dev, out, (Uint32)(n * 4)); }
-    audio_last[0] = d[frames * 2 - 2]; audio_last[1] = d[frames * 2 - 1];
-    return;
-  }
-  audio_lp[0] = (float)d[frames * 2 - 2]; audio_lp[1] = (float)d[frames * 2 - 1];
-  audio_ds_pos = 0.0;
-  if (audio_ratio == 1 && audio_fade_rem <= 0) { SDL_QueueAudio(audio_dev, d, (Uint32)(frames * 4)); return; }
-  if (audio_ratio == 1) {
-    while (frames) {
-      size_t n = frames > 2048 ? 2048 : frames;
-      memcpy(out, d, n * 4);
-      audio_apply_fade(out, n);
-      SDL_QueueAudio(audio_dev, out, (Uint32)(n * 4));
-      d += n * 2; frames -= n;
-    }
-    return;
-  }
   size_t n = 0;
+  double step = 1 / audio_ratio;
   for (; audio_pos < (double)frames - 1; audio_pos += step) {
     int i = (int)SDL_floor(audio_pos);
     float f = (float)(audio_pos - i);
     const int16_t *a = i < 0 ? audio_last : d + i * 2, *b = d + (i + 1) * 2;
     out[n * 2] = (int16_t)(a[0] + (b[0] - a[0]) * f);
     out[n * 2 + 1] = (int16_t)(a[1] + (b[1] - a[1]) * f);
-    if (++n == 2048) { audio_apply_fade(out, n); SDL_QueueAudio(audio_dev, out, (Uint32)(n * 4)); n = 0; }
+    if (++n == 2048) { SDL_QueueAudio(audio_dev, out, (Uint32)(n * 4)); n = 0; }
   }
-  if (n) { audio_apply_fade(out, n); SDL_QueueAudio(audio_dev, out, (Uint32)(n * 4)); }
+  if (n) SDL_QueueAudio(audio_dev, out, (Uint32)(n * 4));
   audio_pos -= (double)frames;
   audio_last[0] = d[frames * 2 - 2]; audio_last[1] = d[frames * 2 - 1];
 }
@@ -828,7 +806,6 @@ static int scripted_bits(int frame) {
 /* settings.txt in the saves folder: the menu's settings ("scale N", "wide auto|off|16:9|16:10|18:9|20:9",
  * "touch_size P", "touch_opacity P", "stick 0|1"), kept apart from options.txt (troubleshooting). Each save writes them all. */
 static int settings_scale;   /* 0: none chosen, the screen decides */
-static int qs_active_slot = 0;   /* touch Save/Load popout slot (0..7; follows last menu slot, default Slot 1) */
 static int settings_wide = WIDE_AUTO;
 /* "wide_auto N": what AUTO came to on this install's first start (0: 4:3), -1 none yet. A snapshot only fits the width
  * the game was started with, and the screen size an Android or a desktop reports can differ from one start to the next
@@ -836,7 +813,7 @@ static int settings_wide = WIDE_AUTO;
 static int settings_auto_width = -1;
 /* menu_speed (menu.c): "speed 1|2|4" */
 static int settings_autoupdate = 1;   /* AUTO UPDATE: a newer release downloads while the game runs (default yes) */
-static const char *const wide_names[WIDE_CHOICES] = {"auto", "off", "16:9", "16:10", "18:9", "20:9"};
+static const char *const wide_names[WIDE_CHOICES] = {"auto", "off", "16:9", "16:10", "18:9", "19.5:9", "20:9"};
 
 static void settings_load(void) {
   char path[1200]; snprintf(path, sizeof path, "%s/settings.txt", save_dir);
@@ -850,7 +827,6 @@ static void settings_load(void) {
       for (int i = 0; i < WIDE_CHOICES; i++) if (!strcmp(word, wide_names[i])) settings_wide = i;
     if (sscanf(line, "wide_auto %d", &v) == 1 && v >= 0 && v <= 544) settings_auto_width = v;
     if (sscanf(line, "speed %d", &v) == 1 && (v == 1 || v == 2 || v == 4)) menu_speed = v;
-    if (sscanf(line, "ff_sound %d", &v) == 1 && (v == 0 || v == 1)) menu_ff_sound = v;
     if (sscanf(line, "auto_pause %d", &v) == 1 && (v == 0 || v == 1)) menu_auto_pause = v;
     if (sscanf(line, "auto_res %d", &v) == 1 && (v == 0 || v == 1)) menu_auto_res = v;
     if (sscanf(line, "pgxp %d", &v) == 1 && (v == 0 || v == 1)) menu_pgxp = v;
@@ -862,8 +838,7 @@ static void settings_load(void) {
     if (sscanf(line, "language %15s", word) == 1) lang_set_choice(!strcmp(word, "auto") ? -1 : lang_from_code(word));
     if (sscanf(line, "touch_size %d", &v) == 1 && v >= 50 && v <= 150) overlay_touch_size = v;
     if (sscanf(line, "touch_opacity %d", &v) == 1 && v >= 10 && v <= 100) overlay_touch_alpha = v;
-    if (sscanf(line, "stick %d", &v) == 1 && v >= 0 && v <= 2) overlay_touch_stick = v;
-    if (sscanf(line, "qs_slot %d", &v) == 1 && v >= 0 && v < QS_SLOTS) qs_active_slot = v;
+    if (sscanf(line, "stick %d", &v) == 1 && (v == 0 || v == 1)) overlay_touch_stick = v;
     overlay_layout_load(line);
   }
   fclose(f);
@@ -878,11 +853,10 @@ static void settings_save(void) {
   if (settings_auto_width >= 0) fprintf(f, "wide_auto %d\n", settings_auto_width);
   fprintf(f, "speed %d\n", menu_speed);
   fprintf(f, "volume %d\n", menu_volume);
-  fprintf(f, "ff_sound %d\n", menu_ff_sound);
   fprintf(f, "auto_pause %d\n", menu_auto_pause);
   fprintf(f, "auto_res %d\n", menu_auto_res);
   fprintf(f, "pgxp %d\nfilter %s\n", menu_pgxp, filter_words[menu_filter >= FILTER_OFF && menu_filter <= FILTER_XBR ? menu_filter : FILTER_OFF]);
-  fprintf(f, "touch_size %d\ntouch_opacity %d\nstick %d\nqs_slot %d\n", overlay_touch_size, overlay_touch_alpha, overlay_touch_stick, qs_active_slot);
+  fprintf(f, "touch_size %d\ntouch_opacity %d\nstick %d\n", overlay_touch_size, overlay_touch_alpha, overlay_touch_stick);
   overlay_layout_save(f);
   fprintf(f, "auto_update %d\n", settings_autoupdate);
   fprintf(f, "language %s\n", lang_choice() < 0 ? "auto" : lang_code(lang_choice()));
@@ -1015,7 +989,7 @@ static void card_write(bool always) {
 static void card_save(void) { card_write(false); }
 
 /* ---- the menu's memory card export and import ---- */
-static bool restart_asked;   /* an imported card: the game starts again to read it */
+static bool restart_asked;   /* RESTART, or an imported card to read: the game starts again */
 
 /* a card or a save from another file (card_import.c: the formats). The card in use is copied next to it first
  * (duckstation_shared_card_1.backup-DATE.mcd), then the game starts again to read the new one. */
@@ -1064,7 +1038,7 @@ static void card_import(const char *path) {
  * Android may end an app it has sent to the background (another app opened, the screen locked a while) and the
  * game would lose everything since its last save. So when the app goes to the background the whole machine is
  * written to resume.state in the saves folder, and a start that finds it goes on from there. The file only lives
- * while the app is away: it is deleted when the app comes back by itself, as soon as it has been loaded, on QUIT and
+ * while the app is away: it is deleted when the app comes back by itself, as soon as it has been loaded, on RESTART and
  * when a memory card is imported, so an old moment never comes back over a newer save. It is tied to this program
  * and this disc (its header), and the memory card stays the one on file: the snapshot's copy of it is not used. */
 #ifndef HORIZON_VERSION
@@ -1961,30 +1935,6 @@ static void speed_note(Uint64 spent) {
 }
 #endif
 
-static uint16_t apply_turbo(uint16_t raw) {
-  static int turbo_hold[16];
-  uint16_t tb = raw & overlay_turbo_mask;
-  if (!tb) {
-    memset(turbo_hold, 0, sizeof turbo_hold);
-    overlay_turbo_fired = 0;
-    return raw;
-  }
-  int p = overlay_turbo_frames > 0 ? overlay_turbo_frames : 3;
-  uint16_t out = (uint16_t)(raw & ~tb);
-  uint16_t fired = 0;
-  for (int i = 0; i < 16; i++) {
-    uint16_t bit = (uint16_t)(1u << i);
-    if (tb & bit) {
-      if ((turbo_hold[i] / p) % 2 == 0) { out |= bit; fired |= bit; }
-      turbo_hold[i]++;
-    } else {
-      turbo_hold[i] = 0;
-    }
-  }
-  overlay_turbo_fired = fired;
-  return out;
-}
-
 static void core_step(void) {
 #ifdef HORIZON_IOS
   Uint64 began = SDL_GetPerformanceCounter();
@@ -2294,7 +2244,11 @@ int main(int argc, char **argv) {
 #endif
 
   SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");   /* a pad's B must not close the game */
+#ifdef HORIZON_IOS
+  SDL_SetHint(SDL_HINT_ORIENTATIONS, ORIENT_SIDEWAYS);   /* (Portrait joins once the game is up, in the main loop) */
+#else
   SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight Portrait");   /* turned upright: the picture on top, the controls below */
+#endif
   SDL_SetHint(SDL_HINT_ACCELEROMETER_AS_JOYSTICK, "0");   /* a phone's tilt would move the menu and the game */
   SDL_SetHint(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0");   /* buttons by position: the bottom one is Cross on a Nintendo-layout pad too */
   if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMECONTROLLER) != 0) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
@@ -2334,7 +2288,6 @@ int main(int argc, char **argv) {
       if (eq && line[0] != '#') {
         *eq = 0;
         if (!strcmp(line, "stream")) { if (!stream_port) stream_port = atoi(eq + 1); }
-        else if (!strcmp(line, "turbo_frames")) { int tf = atoi(eq + 1); if (tf >= 1 && tf <= 30) overlay_turbo_frames = tf; }
         else if (!strncmp(line, "online", 6)) { if (strcmp(line, "online") || !online_url[0]) online_option(line, eq + 1); }   /* (--online wins) */
         else set_option(SDL_strdup(line), SDL_strdup(eq + 1));
       }
@@ -2429,6 +2382,7 @@ int main(int argc, char **argv) {
   if (!glctx || !load_gl()) { SDL_Log("no OpenGL context: %s", SDL_GetError()); fail(tr(MB_TITLE), tr(MB_NO_GL)); return 1; }
 #ifdef HORIZON_IOS
   screen_find();
+  turn_sideways();
 #endif
   if (!overlay_init()) SDL_Log("no touch pad: its drawing could not be set up");
   SDL_GL_SetSwapInterval(1);
@@ -2594,7 +2548,6 @@ int main(int argc, char **argv) {
 #endif
 
   const Uint32 bytes_per_sec = (Uint32)want.freq * 4;
-  audio_max_queue = bytes_per_sec / 6;   /* ~166 ms cap for smooth fast-forward audio */
   /* the screen's refresh near the console's: the sound is stretched to it (audio_push) */
   double audio_base = 0;
   { SDL_DisplayMode m; double fps = av.timing.fps > 0 ? av.timing.fps : 59.82;
@@ -2618,6 +2571,12 @@ int main(int argc, char **argv) {
     Uint32 loop_ms = SDL_GetTicks();
     if (test_focus_lost_ms >= 0) test_focus_events(SDL_GetTicks() - loop_start_ms);
     handle_events();
+#ifdef HORIZON_IOS
+    /* UIKit is not told: it asks again when the phone is next turned, so one held upright stays sideways until then
+     * (telling it would flip the game upright at once, and no app can read iOS's rotation lock) */
+    static bool may_turn;
+    if (!may_turn && SDL_GetTicks() - loop_start_ms >= SIDEWAYS_MS) { may_turn = true; SDL_SetHint(SDL_HINT_ORIENTATIONS, ORIENT_ANY); }
+#endif
     if (focus_paused && !paused) {
       /* AUTO PAUSE: no game frames, no sound, a PAUSED line; the update's thread goes on by itself */
       static Uint32 last_draw, last_ui;
@@ -2680,7 +2639,7 @@ int main(int argc, char **argv) {
         if (frame % 30 == 0) bg_ui(!booting);
         int a = menu_frame(menu_bits);
         if (a != MENU_NONE) SDL_Log("menu: action %d", a);
-        if (a == MENU_QUIT) quit = true;
+        if (a == MENU_RESTART) { card_save(); restart_asked = true; }
         else if (a == MENU_TOUCH) { controls_set_mode(MODE_TOUCH); touch_shown = true; }
         else if (a == MENU_PAD) { controls_set_mode(MODE_PAD); touch_shown = false; }
         else if (a == MENU_SETUP) {
@@ -2695,8 +2654,7 @@ int main(int argc, char **argv) {
         }
         else if (a == MENU_SCREENSHOT) do_screenshot();
         else if (a == MENU_DIAG) do_diagnostics();
-        else if (a == MENU_TOUCHPAD || a == MENU_SPEED || a == MENU_VOLUME || a == MENU_FFSOUND || a == MENU_AUTOPAUSE || a == MENU_AUTORES) {
-          if (a == MENU_SPEED) { overlay_ff_locked = false; overlay_ff_active = false; }
+        else if (a == MENU_TOUCHPAD || a == MENU_SPEED || a == MENU_VOLUME || a == MENU_AUTOPAUSE || a == MENU_AUTORES) {
           if (a == MENU_AUTORES && !menu_auto_res && ar_now != ar_cap) ar_apply(ar_cap);   /* NO: back to the chosen scale */
           settings_save();
         }
@@ -2718,8 +2676,8 @@ int main(int argc, char **argv) {
         }
         else if (a == MENU_EXPORT || a == MENU_IMPORT) card_action(a);
         else if (a == MENU_QS_OPEN) qs_refresh_menu();
-        else if (a == MENU_QS_SAVE) { qs_active_slot = menu_qs_slot; settings_save(); int r = qs_do_save(menu_qs_slot); qs_refresh_menu(); menu_qs_result(r); }
-        else if (a == MENU_QS_LOAD) { qs_active_slot = menu_qs_slot; settings_save(); int r = qs_do_load(menu_qs_slot); qs_refresh_menu(); menu_qs_result(r); }
+        else if (a == MENU_QS_SAVE) { int r = qs_do_save(menu_qs_slot); qs_refresh_menu(); menu_qs_result(r); }
+        else if (a == MENU_QS_LOAD) { int r = qs_do_load(menu_qs_slot); qs_refresh_menu(); menu_qs_result(r); }
         else if (a == MENU_QS_DELETE) { qs_delete(menu_qs_slot); qs_refresh_menu(); menu_qs_result(QR_DELETED); }
 #ifdef __ANDROID__
         else if (a == MENU_UPDATE_START) {   /* the game is put away, the update screen starts, this process ends */
@@ -2759,28 +2717,7 @@ int main(int argc, char **argv) {
       boot_ms += SDL_GetTicks() - loop_ms;   /* the start's time leaves out the time in the menu */
       continue;
     }
-    if (overlay_qs_action && !menu_open && remap_step < 0 && !overlay_edit) {
-      int act = overlay_qs_action;
-      overlay_qs_action = 0;
-      char slot_buf[32], msg[96];
-      snprintf(slot_buf, sizeof slot_buf, tr(T_QS_SLOT), qs_active_slot + 1);
-      if (act == 1) {
-        int r = qs_do_save(qs_active_slot);
-        if (r == QR_SAVED) snprintf(msg, sizeof msg, "%s - %s", tr(T_QR_SAVED), slot_buf);
-        else snprintf(msg, sizeof msg, "%s", tr(r == QR_BUSY ? T_QR_BUSY : r == QR_NOT_NOW ? T_QR_NOT_NOW : T_QR_SAVE_FAILED));
-      } else {
-        int r = qs_do_load(qs_active_slot);
-        if (r == QR_LOADED) {
-          if (audio_dev) SDL_ClearQueuedAudio(audio_dev);
-          snprintf(msg, sizeof msg, "%s - %s", tr(T_LOAD), slot_buf);
-        } else if (r == QR_OLD) snprintf(msg, sizeof msg, "%s", tr(T_QR_OLD));
-        else if (r == QR_NOT_NOW) snprintf(msg, sizeof msg, "%s", tr(T_QR_NOT_NOW));
-        else if (r == QR_BUSY) snprintf(msg, sizeof msg, "%s", tr(T_QR_BUSY));
-        else snprintf(msg, sizeof msg, "%s - %s", tr(T_QS_EMPTY), slot_buf);
-      }
-      overlay_set_notice(msg, SDL_GetTicks() + 1500);
-    }
-    if (restart_asked) {   /* a new memory card: the game starts again, fast, to read it */
+    if (restart_asked) {   /* RESTART or a new memory card: the game starts again, fast */
       restart_asked = false;
       resume_drop();
       core.reset();
@@ -2789,34 +2726,16 @@ int main(int argc, char **argv) {
       if (booting) SDL_GL_SetSwapInterval(0);
     }
     { int ww, wh; SDL_GL_GetDrawableSize(window, &ww, &wh); bits |= overlay_touch_bits(ww, wh); }
-    pad2_bits = bits2;
-    /* GAME SPEED: x2, x4 or the touch 3X FF button run that many of the console's frames for each one shown.
-     * Hold-Turbo modulates locked buttons per core frame so 1X and 3X produce identical clean pulse widths. */
-    int eff_speed = overlay_ff_active ? 3 : menu_speed;
-    { int extra = !booting && game_started && eff_speed > 1 ? eff_speed - 1 : 0;
-      static int was_speed = 1;
-      int cur_speed = extra + 1;
-      if (cur_speed != was_speed) {
-        was_speed = cur_speed;
-        audio_fade_rem = 64;
-        audio_ds_pos = 0.0;
-        audio_pos = 0.0;
-        if (audio_dev && (!menu_ff_sound || SDL_GetQueuedAudioSize(audio_dev) > bytes_per_sec / 7))
-          SDL_ClearQueuedAudio(audio_dev);
-        if (cur_speed == 1) audio_ratio = audio_base ? audio_base : 1.0;
-      }
-      audio_muted = extra > 0 && !menu_ff_sound;
-      if (extra > 0 && menu_ff_sound && audio_dev) {
-        double base_r = 1.0 / (double)cur_speed;
-        double target = (double)bytes_per_sec * 6 / 100;
-        double err = (target - (double)SDL_GetQueuedAudioSize(audio_dev)) / target;
-        if (err > 1.0) err = 1.0; else if (err < -1.0) err = -1.0;
-        audio_ratio = base_r * (1.0 + 0.08 * err);
-      }
-      for (int i = 0; i < extra; i++) { pad_bits = apply_turbo(bits); core_step(); }
+    pad_bits = bits; pad2_bits = bits2;
+    /* GAME SPEED: x2 and x4 run that many of the console's frames for each one shown (the input stays what it was at the
+     * start of the batch). The sound is muted then: playing every other frame's sound, or all of it faster, glitches; the
+     * pitch and the pace of the music stay right at x1 */
+    { int extra = !booting && game_started && menu_speed > 1 ? menu_speed - 1 : 0;
+      static int was_fast; if (!!extra != was_fast) { was_fast = !!extra; if (audio_dev) SDL_ClearQueuedAudio(audio_dev); }
+      audio_muted = extra > 0;
+      for (int i = 0; i < extra; i++) core_step();
     }
     if (ar_test_ms_per_scale > 0 && frame < ar_test_slow_until) SDL_Delay((Uint32)(ar_test_ms_per_scale * ar_scales[ar_now]));   /* (tests) a slow machine */
-    pad_bits = apply_turbo(bits);
     core_step();
     frame++;
     qs_script_tick(frame);
@@ -2832,6 +2751,9 @@ int main(int argc, char **argv) {
       static int shown_kind, shown_key; OnStatus ost; char nt[160]; int nkey;
       on_status(online, &ost);
       int nk = on_notice(&ost, nt, sizeof nt, &nkey);
+      /* a development build (0.0.14-dev.56+..., or DEV) is refused by the public server on purpose, and "update to 0.0.14" cannot
+       * help it (it is already past that release): no banner, online simply stays off for it */
+      if ((nk == ON_N_VERSION || nk == ON_N_MISMATCH) && (strstr(HORIZON_VERSION, "-dev") || !strcmp(HORIZON_VERSION, "DEV"))) nk = 0;
       if (nk && (nk != shown_kind || nkey != shown_key)) {
         overlay_set_notice(nt, SDL_GetTicks() + 15000); SDL_Log("online notice: %s", nt);
       }
@@ -2858,7 +2780,7 @@ int main(int argc, char **argv) {
       else if (now - ar_last >= 1000) {
         double fps = ar_frames_since * 1000.0 / (now - ar_last);
         double want = av.timing.fps > 0 ? av.timing.fps : 59.82;
-        bool active = menu_auto_res && !booting && game_started && eff_speed == 1 && !menu_open && !paused && !overlay_paused
+        bool active = menu_auto_res && !booting && game_started && menu_speed == 1 && !menu_open && !paused && !overlay_paused
                       && now >= ar_settle_until && ar_n > 1;
         if (!active) { ar_bad = 0; ar_clean_ms = 0; }
         else if (fps < want * 0.88) { ar_bad++; ar_clean_ms = 0; }
@@ -2910,7 +2832,7 @@ int main(int argc, char **argv) {
      * by a frame; then the next frame runs without being shown, so the game and its music keep their pace and the
      * screen holds its picture one refresh longer. The queue counts at its highest over the last three frames: the
      * sound device takes it in bites of about 23 ms, so a single reading swings that much. */
-    if (audio_dev && run_frames < 0 && eff_speed == 1) {
+    if (audio_dev && run_frames < 0 && menu_speed == 1) {
       static Uint32 q_seen[3]; static int q_at; static bool skipped;
       q_seen[q_at++ % 3] = SDL_GetQueuedAudioSize(audio_dev);
       Uint32 top = SDL_max(q_seen[0], SDL_max(q_seen[1], q_seen[2]));
@@ -2925,7 +2847,7 @@ int main(int argc, char **argv) {
       Sint64 due = (Sint64)((frame - f0) * 1000.0 / 59.82) - (Sint64)(SDL_GetTicks() - t0);
       if (due > 0) SDL_Delay((Uint32)due);
     }
-    if (audio_dev && run_frames < 0 && eff_speed == 1) {
+    if (audio_dev && run_frames < 0) {
       if (audio_base) {   /* stretched: the queue steered towards 60 ms, at most 0.5 % either way */
         double target = (double)bytes_per_sec * 6 / 100, err = (target - (double)SDL_GetQueuedAudioSize(audio_dev)) / target;
         audio_ratio = audio_base * (1 + 0.005 * (err > 1 ? 1 : err < -1 ? -1 : err));

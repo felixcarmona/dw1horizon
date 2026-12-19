@@ -72,13 +72,13 @@ def main():
     check('Champion Greymon, line [Agumon, Greymon]', refresh(GR, [GR, AG]), want(GR, [GR, AG]))
     check('Ultimate BlueMeramon, line [BlueMeramon, Greymon, Agumon]: Hardy kept',
           refresh(BM, [BM, GR, AG]), want(BM, [BM, GR, AG]))
-    # the longest road: Elecmon (Quick Learner), Leomon (Guts), IceLeomon (Steady), SaberLeomon (Sharp Eye)
+    # the longest road: Elecmon (Quick Learner), Leomon (Guts), Panjyamon (Steady), SaberLeomon (Sharp Eye)
     EL, LE, IL, SL = 18, 48, 63, 258
-    check('Mega SaberLeomon, line [SaberLeomon, IceLeomon, Leomon, Elecmon]: four traits, Quick Learner kept',
+    check('Mega SaberLeomon, line [SaberLeomon, Panjyamon, Leomon, Elecmon]: four traits, Quick Learner kept',
           refresh(SL, [SL, IL, LE, EL]), want(SL, [SL, IL, LE, EL]))
-    check('EVOLUTION IceLeomon -> SaberLeomon: modPartnerLinePush(IceLeomon)',
+    check('EVOLUTION Panjyamon -> SaberLeomon: modPartnerLinePush(Panjyamon)',
           refresh(SL, [IL, LE, EL], 'modPartnerLinePush', [IL]), want(SL, [IL, LE, EL, SL]))
-    check('REWIND SaberLeomon -> IceLeomon: the Mega\'s Sharp Eye goes, Quick Learner stays',
+    check('REWIND SaberLeomon -> Panjyamon: the Mega\'s Sharp Eye goes, Quick Learner stays',
           refresh(IL, [IL, LE, EL]), want(IL, [IL, LE, EL]))
     # a new egg: line restarts with the form it hatched as (Botamon, no trait)
     check('NEW EGG: modPartnerLinePush(-1) as Botamon', refresh(1, [AG, GR], 'modPartnerLinePush', [0xffffffff]), 0)

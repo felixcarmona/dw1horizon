@@ -150,6 +150,10 @@ ELEMENTS = ['fire', 'battle', 'air', 'nature', 'ice', 'mech', 'filth', 'dark', '
 # the canon Fields of a species ("fields"); a cup can ask for one (the bit of its index in the cup tags)
 FIELDS = ['nature-spirits', 'deep-savers', 'nightmare-soldiers', 'wind-guardians', 'metal-empire', 'virus-busters',
           'dragons-roar', 'jungle-troopers', 'dark-area', 'unknown']
+GRADES = ['E', 'D', 'C', 'B', 'A', 'S']                          # the Grade cups a species can enter ("grades"), by its level window (see GRADE_LEVELS)
+GRADE_LEVELS = {'E': ('rookie',), 'D': ('rookie', 'champion'), 'C': ('rookie', 'champion'), 'B': ('champion', 'ultimate'),
+                'A': ('ultimate', 'mega'), 'S': ('mega',)}       # the level masks of the Grade cups' rule kind 6 (E: the Rookie level rule)
+TYPES = ['dino', 'wing', 'animal', 'human', 'aberration', 'beetle', 'baby']   # the kind(s) of a species ("types", the council's lists of 2026-12-17); a Type cup takes the Champions and up with its type; 'baby' (every Fresh and In-Training) is no cup type
 SLEEP_CYCLES = ['16:00-01:00', '19:00-04:00', '22:00-07:00', '02:00-11:00', '07:00-16:00', '10:00-19:00',
                 'fresh', 'in-training']                             # SLEEP_PATTERN rows (partner_impl.c)
 TRAINING_TYPES = ['even', 'offense-speed', 'mp-brains', 'hp-defense', 'all-low']   # TRN_calculateTrainingMultiplier
@@ -603,12 +607,12 @@ def stats_json(v):
 
 
 # ------------------------------------------------------------------ the file format: dict <-> JSON
-KEY_ORDER = ['id', 'name', '_source', 'level', 'vanilla', 'vanilla_as', 'off', 'attribute', 'specialties', 'fields', 'techniques', 'finisher', 'drop', 'effects_like', 'own_effect', 'model',
+KEY_ORDER = ['id', 'name', '_source', 'level', 'vanilla', 'vanilla_as', 'off', 'attribute', 'specialties', 'fields', 'types', 'grades', 'techniques', 'finisher', 'drop', 'effects_like', 'own_effect', 'model',
              'texture', 'voice', 'battle_music', 'reincarnation_stats', 'new_game_technique', 'boosted_technique', 'trait', 'status_screen_position',
              'partner_voice', 'item_distance', 'training', 'condition_bubble', 'effect_origins', 'effect_origin_fallback', 'effect_origin_fallback_always', 'wild', 'sizing', 'size', 'needs_ram_mb',
              'off_chart', 'partner', 'care', 'evolution']
 REQUIRED = ['id', 'name', 'level', 'attribute', 'specialties', 'techniques', 'model', 'voice', 'battle_music']
-MODEL_KEYS = ['name', 'bones', 'file', 'partner_file', 'from', 'radius', 'height', 'skeleton', 'slot_aliases']
+MODEL_KEYS = ['name', 'bones', 'file', 'partner_file', 'from', 'radius', 'height', 'skeleton', 'slot_aliases', 'buster_dive']
 
 
 def ordered_file(s):
@@ -838,14 +842,63 @@ def _content_files(content):
                   key=lambda p: (int(re.match(r'\d+', os.path.basename(p)).group()) if re.match(r'\d+', os.path.basename(p)) else 1 << 30, p))
 
 
+_CUP_TYPES = None
+
+
+def cup_type_bit(t):
+    """The cup-type bits of species t (content/tables/cup-types.json: a list of ids a type cup takes, in the table's order,
+    bit 23 for the first), already shifted into the cup tag."""
+    global _CUP_TYPES
+    if _CUP_TYPES is None:
+        with open(os.path.join(ROOT, 'content/tables/cup-types.json')) as f:
+            doc = json.load(f)
+        _CUP_TYPES = [(23 + i, set(ids)) for i, (name, ids) in enumerate(
+            (k, v) for k, v in doc.items() if not k.startswith('_'))]
+    return sum(1 << bit for bit, ids in _CUP_TYPES if t in ids)
+
+
+_RESIDENTS = None
+
+
+def cup_recruit_bit(t):
+    """Bit 12 of the cup tag: the species is obtained by recruiting an NPC (a city resident, content/tables/city-residents.json,
+    the disc's and Horizon's alike). The specialty cups (and the Filth Cup) draw it as a rival only once it is recruited."""
+    global _RESIDENTS
+    if _RESIDENTS is None:
+        with open(os.path.join(ROOT, 'content/tables/city-residents.json')) as f:
+            _RESIDENTS = {r['id'] for r in json.load(f)}
+    return (t in _RESIDENTS) << 12
+
+
+# the Type cups' tag bits (rule kind 8): a species of that type, a Champion or higher; the other type-cup bits (24 and up to 26)
+# come from content/tables/cup-types.json
+TYPE_BITS = {'aberration': 23, 'dino': 27, 'wing': 28, 'animal': 29, 'human': 30, 'beetle': 31}
+
+
+def cup_type_bits(s):
+    return sum(1 << TYPE_BITS[x] for x in s.get('types', []) if x in TYPE_BITS and LEVELS.index(s['level']) >= 4)
+
+
+# the Beetle Cup (22): its six rivals are the Beetle-type species of Rookie, Champion and Ultimate (cup-tag bit 13,
+# CUP_TAG_BEETLE_RIVAL), its final one of these two Megas (bit 14, CUP_TAG_FINALIST); neither follows the recruiting rule
+BEETLE_FINALISTS = ('HerculesKabuterimon', 'GranKuwagamon')
+
+
+def cup_beetle_bits(s):
+    beetle = 'beetle' in s.get('types', [])
+    return ((beetle and 3 <= LEVELS.index(s['level']) <= 5) << 13) | ((beetle and s['name'] in BEETLE_FINALISTS) << 14)
+
+
 def cup_tag(s, listed=False):
     """The cup tag of a species (CUP_TAG_* of include/dw/cup_rules.h): bits 0-9 its Fields, 10-11 the attribute,
     15-17 the level, 18 set for a species of the archive's partner list (`listed`) that is a Rookie or higher: the ones
-    the arena draws as rivals without being recruited; 19-22 the first specialty + 1 (0: none)."""
+    the arena draws as rivals without being recruited; 19-22 the first specialty + 1 (0: none); 23 and up the type cups'
+    lists (content/tables/cup-types.json, one bit per cup: 23 the Aberration Cup); 27-31 the Dino, Wing, Animal, Human and Beetle cups, from the species' types; 12 a species obtained by recruiting an NPC; 13 a Beetle-type Rookie, Champion or Ultimate (the Beetle Cup's rivals), 14 HerculesKabuterimon and GranKuwagamon (its final)."""
     first = s['specialties'][0]
     level = LEVELS.index(s['level'])
     return (sum(1 << FIELDS.index(f) for f in s.get('fields', [])) | ATTRIBUTES.index(s['attribute']) << 10
-            | level << 15 | (listed and level >= 3) << 18 | (ELEMENTS.index(first) + 1 if first else 0) << 19)
+            | level << 15 | (listed and level >= 3) << 18 | (ELEMENTS.index(first) + 1 if first else 0) << 19
+            | cup_type_bit(s['id']) | cup_type_bits(s) | cup_beetle_bits(s) | cup_recruit_bit(s['id']))
 
 
 def validate(s):
@@ -859,6 +912,12 @@ def validate(s):
     bad = [f for f in s.get('fields', []) if f not in FIELDS]
     if bad or len(set(s.get('fields', []))) != len(s.get('fields', [])):
         raise SystemExit(f'{p}: fields: {", ".join(bad) or "a repeated Field"} (Fields: {", ".join(FIELDS)})')
+    bad = [x for x in s.get('types', []) if x not in TYPES]
+    if bad or len(set(s.get('types', []))) != len(s.get('types', [])):
+        raise SystemExit(f'{p}: types: {", ".join(bad) or "a repeated Type"} (Types: {", ".join(TYPES)})')
+    bad = [x for x in s.get('grades', []) if x not in GRADES]
+    if bad or len(set(s.get('grades', []))) != len(s.get('grades', [])):
+        raise SystemExit(f'{p}: grades: {", ".join(bad) or "a repeated Grade"} (Grades: {", ".join(GRADES)})')
     t = s['id']
     if not 0 <= t < NUM_DIGIMON: raise SystemExit(f'{p}: id {t} must be 0..{NUM_DIGIMON - 1} (the executable\'s capacity)')
     m = s['model']
@@ -1007,7 +1066,10 @@ def load_file(path):
     return validate(s)
 
 
-_LOADED = {}      # path -> ((mtime_ns, size), validated file dict): what load_content already read
+try:      # (held by tools/derive, which outlives the unit that imported this module: tools/derive/shared.py)
+    from tools.derive.shared import SPECIES_FILES as _LOADED
+except ImportError:
+    _LOADED = {}      # path -> ((mtime_ns, size), validated file dict): what load_content already read
 
 
 def _load_cached(path):
@@ -1282,7 +1344,15 @@ def species_model(s):
     if not path or not os.path.exists(path): raise SystemExit(f'{s["_path"]}: no model file ({dict(m)})')
     data = open(path, 'rb').read()
     if m.get('slot_aliases'): data = apply_slot_aliases(data, s)
+    if m.get('buster_dive'): data = buster_dive_dash(data, s)
     return data, path
+
+
+def buster_dive_dash(data, s):
+    """The model with a Buster Dive that covers ground, for a record original whose slot plays a shared punch: the
+    species' own clip when it already reaches, else the native Patamon dash (tools/models/buster_dive.py)."""
+    from tools.models import buster_dive
+    return buster_dive.apply(data, s)[0]
 
 
 def apply_slot_aliases(data, s):
@@ -1637,6 +1707,31 @@ def finisher_name_sectors(names):
     return bytes(data), stride
 
 
+def city_roles(rows):
+    """-> (the role sectors, sectors per language): the text of text/<language>/names.json key species.<id>.role, in
+    MOD_LANG order, language L's species id at sector L * stride + id // 64, byte id % 64 * CITY_ROLE_SLOT. Read one
+    sector at a time when the cursor rests on a recruited resident (readSpeciesCityRole)."""
+    if ROOT not in sys.path: sys.path.insert(0, ROOT)
+    from tools.languages import CODES
+    from tools.localize.executable.bank import exe_bank
+    per = SECTOR // CITY_ROLE_SLOT
+    stride = max(r['id'] for r in rows) // per + 1
+    data = bytearray()
+    for code in CODES:
+        bank, _ = exe_bank('ours' if code == 'en' else code)
+        block = bytearray(stride * SECTOR)
+        for r in rows:
+            key = f'species.{r["id"]}.role'
+            if key not in bank['text']: raise SystemExit(f'text/{code}/names.json: {key} is missing')
+            raw = exe_text_bytes(bank['text'][key], bank['font'])
+            if len(raw) > CITY_ROLE_MAX:
+                raise SystemExit(f'text/{code}/names.json: {key} takes {len(raw)} bytes; at most {CITY_ROLE_MAX}')
+            o = (r['id'] // per) * SECTOR + r['id'] % per * CITY_ROLE_SLOT
+            block[o:o + len(raw)] = raw
+        data += block
+    return bytes(data), stride
+
+
 # ------------------------------------------------------------------ DIGI.DAT records
 def pack_record(r):
     para = dict(r['para']); para.setdefault('padding', 0)
@@ -1773,6 +1868,9 @@ def medal_block():
 
 HEADER_CUP_TAGS = 0x4f8        # optional pointer (sector, sectors << 24): one cup tag per id (cup_tag; include/dw/cup_rules.h)
 HEADER_CITY = 0x38             # optional sector pointer; record format and existing header offsets stay v2
+HEADER_CITY_ROLES = 0x7fc      # optional (sector, sectors per language << 24): what each City resident does (city_roles)
+CITY_ROLE_SLOT = 32            # bytes per text in a role sector, with its terminator; 64 species a sector, by species id
+CITY_ROLE_MAX = 31
 INDEX_SECTORS = 2                # the partner list and the evolution links (include/dw/species.h)
 MAX_PARTNERS, MAX_LINKS = 1022, 510
 EXTRA_PARENTS, EXTRA_TARGETS = 4, 12   # a Baby II's Rookies past its 6 "to" slots (species.h SPECIES_EXTRA_*)
@@ -2067,6 +2165,10 @@ def build(out=OUT, content=None, quiet=False, select=None, prepared=None):
         struct.pack_into('<H', cb, 2 + k * 2, city_cell(row, allsp))
     blobs.append(bytes(cb))
     sector += len(cb) // SECTOR
+    roles, role_stride = city_roles(city)
+    roles_ref = sector | role_stride << 24             # sectors a language above the sector
+    blobs.append(roles)
+    sector += len(roles) // SECTOR
     medals_ref = 0
     mb = medal_block()
     if mb:
@@ -2159,6 +2261,7 @@ def build(out=OUT, content=None, quiet=False, select=None, prepared=None):
     struct.pack_into(HEADER, hdr, 0, b'DIGI', VERSION, RECORD_SIZE, count, 0, first_records, sector, 1, fallback_ref, chart_ref)
     struct.pack_into('<I', hdr, HEADER_CITY, city_ref)
     struct.pack_into('<I', hdr, HEADER_MEDALS, medals_ref)
+    struct.pack_into('<I', hdr, HEADER_CITY_ROLES, roles_ref)
     struct.pack_into('<I', hdr, HEADER_CUP_TAGS, cup_ref)
     struct.pack_into('<I', hdr, HEADER_EVOLUTION_OFF, evolution_ref)
     for i, t in enumerate(partners): hdr[HEADER_LEVELS + i] = recs[t]['para']['level']

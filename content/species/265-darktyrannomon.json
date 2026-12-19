@@ -7,6 +7,8 @@
   "attribute": "virus",
   "specialties": ["fire", "battle", "dark"],
   "fields": ["nightmare-soldiers", "unknown"],
+  "types": ["dino"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Spit Fire", "Prominence Beam", "Heat Laser", "Fire Tower", "Red Inferno", "Magma Bomb",
                  "Megaton Punch", "Muscle Charge", "War Cry", "Sonic Jab", "Nightmare Syndromer",
                  "Shadow Claw", "Dark Bolt", "Evil Whisper", "Nightmare", "Death Grip"],

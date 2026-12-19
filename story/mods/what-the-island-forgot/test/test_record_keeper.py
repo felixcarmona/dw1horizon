@@ -14,8 +14,8 @@ SOURCES = (SOURCE, MOD / 'arcs/residents/record-keeper-new.py')      # section 6
 LANGUAGES = ('en', 'ca', 'de', 'es', 'fr', 'id', 'it', 'ja', 'pt-br', 'zh-hans', 'zh-hant')
 # City residents (content/tables/city-residents.json, not hidden) the new clues are for; the game's own Record Keeper has none
 # for them (Myotismon has the game's clue u47, "Myotismon is missing", and no new one).
-NEW = ('WaruMonzaemon', 'Hawkmon', 'Armadillomon', 'Digmon', 'Phantomon', 'Candlemon', 'Wizardmon', 'Starmon', 'Solarmon',
-       'Triceramon', 'Mushroomon', 'Mammothmon', 'Floramon', 'Pumpkinmon', 'Kiwimon', 'Tapirmon', 'Clockmon', 'Datamon',
+NEW = ('Hawkmon', 'Armadillomon', 'Digmon', 'Phantomon', 'Candlemon', 'Wizardmon', 'Starmon',
+       'Triceramon', 'Mushroomon', 'Zudomon', 'Floramon', 'Pumpkinmon', 'Kiwimon', 'Tapirmon', 'Clockmon', 'Datamon',
        'Knightmon', 'Kotemon', 'Bearmon')
 GAME_FLAGS = ('canyon_bandits_beaten', 'new_ogre_fortress_cleared', 'leomon_stone_taken', 'myotismon_joined_city',
               'record_keeper_intro_seen', 'news_hawkmon', 'myotismon_freed', 'ogre_fortress_cleared')
@@ -102,8 +102,8 @@ class RecordKeeper(unittest.TestCase):
         # Every game clue is spent (all species of its list, the story flags up, the game beaten): the first new clues.
         spent = [n for n in EVERYONE if n not in NEW]
         said, env = run(recruited=spent, flags=ALL_FLAGS, game_beaten=True, key_chains=2)
-        self.assertEqual(said, ['k8.u5', 't:record.warumonzaemon', 'k8.u6', 't:record.hawkmon',
-                                'k8.u7', 't:record.armadillomon'])
+        self.assertEqual(said, ['k8.u5', 't:record.hawkmon', 'k8.u6', 't:record.armadillomon',
+                                'k8.u7', 't:record.digmon'])
         self.assertEqual(env['hints_told'], 0)
 
     def test_game_clues_come_first_in_the_game_s_rhythm(self):

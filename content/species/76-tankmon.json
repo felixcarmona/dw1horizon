@@ -7,6 +7,8 @@
   "attribute": "data",
   "specialties": ["fire", "mech", null],
   "fields": ["metal-empire"],
+  "types": ["aberration"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Spit Fire", "Fire Tower", "Magma Bomb", "Heat Laser", "Red Inferno", "Prominence Beam",
                  "Pulse Laser", "Delete Program", "Fireball"],
   "drop": {"item": "lrg.recovery", "percent": 20},

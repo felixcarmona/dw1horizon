@@ -1,9 +1,11 @@
-"""Andromon's service must finish ordinary conversations and remodel a Mamemon as the Guardromon do (the remodel itself in the
+"""Andromon's service must finish ordinary conversations and remodel the partner as the Guardromon did (the remodel itself in the
 dispenser's library, script 219 section 54: script 162 has no room for it)."""
 import ast
 from pathlib import Path
 from types import SimpleNamespace as NS
 import unittest
+
+from test_guardromon_remodel import SP
 
 ROOT = Path(__file__).resolve().parents[4]
 MOD = ROOT / 'story/mods/what-the-island-forgot/city/file-city-services.py'
@@ -20,7 +22,8 @@ class Andromon(unittest.TestCase):
     def conversation(self, species, answer='b', bits=3000, roll=99, recruited=True, spent=False, progress=1, beaten=False, jumps=None):
         service = function(MOD, 'remodel')
         guard = next(k.value for k in service.decorator_list[0].keywords if k.arg == 'when')
-        library = function(LIB, 'remodel_mamemon')
+        library = function(LIB, 'remodel_partner')
+        helpers = [function(LIB, n) for n in ('usual_form', 'special_form', 'change_form', 'no_remodel')]
         lib_guard = next(k.value for k in library.decorator_list[0].keywords if k.arg == 'when')
         self.assertEqual(ast.unparse(library.decorator_list[0].func), 'lib.section')
         self.assertEqual(library.decorator_list[0].args[0].value, 54)
@@ -50,12 +53,12 @@ class Andromon(unittest.TestCase):
                 if arg.value:
                     evolutions.append(target[-1])
                 arg.value = 1
-        env = dict(partner=NS(species=species), Species=NS(Mamemon=13, Andromon=40, MetalMamemon=27, Giromon=41),
+        env = dict(partner=NS(species=species), Species=NS(**SP),
                    recruited=lambda _: recruited, bits=bits, say=spoken.append,
                    t7=NS(u0='original city greeting'), t=lambda name: name,
                    text=NS(s162=NS(sec7=NS(u0='original city greeting'))),
                    t5=NS(**{f'u{i}': f'remodel {i}' for i in range(11)}, m0=NS(o0='yes', o1='no')),
-                   choose=lambda **_: answer, take=lambda **kw: charges.append(kw['bits']),
+                   choose=lambda **_: answer, ask=lambda **_: answer == 'a', take=lambda **kw: charges.append(kw['bits']),
                    random=NS(roll=lambda _: roll), hide_hud=lambda: None, wait=lambda _: None,
                    engine=NS(arg=arg),
                    raw=NS(call_digimon_routine=routine, set_wreg=lambda reg, n: target.append(n)),
@@ -66,15 +69,17 @@ class Andromon(unittest.TestCase):
         def jump(script, section):
             if (script, section) == (219, 54):      # the remodel, in the library: its own guard, then its talk
                 if eval(compile(ast.Expression(lib_guard), str(LIB), 'eval'), env):
-                    env['remodel_mamemon']()
+                    env['remodel_partner']()
                 return
             (jumps if jumps is not None else []).append((script, section, pstats.get(138)))
         env['jump_to_script'] = jump
         service.decorator_list = original.decorator_list = library.decorator_list = []
         exec(compile(ast.Module(body=[service, original], type_ignores=[]), str(MOD), 'exec'), env)
         lib_env = dict(env, andromon=env['andromon_lib'])
-        exec(compile(ast.Module(body=[library], type_ignores=[]), str(LIB), 'exec'), lib_env)
-        env['remodel_mamemon'] = lib_env['remodel_mamemon']
+        for helper in helpers:
+            helper.decorator_list = []
+        exec(compile(ast.Module(body=helpers + [library], type_ignores=[]), str(LIB), 'exec'), lib_env)
+        env['remodel_partner'] = lib_env['remodel_partner']
         calls = 0
 
         def dispatch():

@@ -59,7 +59,10 @@ def _named():
 _SINGLE = []
 # a source file's values and those fitted so far (TextBank._fitted), by its path, its bytes and what fitting reads: a build
 # makes a bank several times (once a compile_sources) from the same files
-_FITTED = {}
+try:      # (held by tools/derive, which outlives the story pass that imported this module: tools/derive/shared.py)
+    from tools.derive.shared import FITTED as _FITTED
+except ImportError:
+    _FITTED = {}
 PAGES = os.path.join(ROOT, 'text', 'ours', 'pages.json')     # the US pages of the single-page keys (numbers only, committed)
 _PAGES = {}
 # TEXT_ZONES=zone,...: a test build of only those zones of a source (backend.configure sets it for a build; the environment's
@@ -67,20 +70,56 @@ _PAGES = {}
 TEXT_ZONES = os.environ.get('TEXT_ZONES', '').replace(',', ' ').split()
 
 
+def _single_keys_of(src):
+    """The keys of the single-page lines of a MAPHEAD text (see single_page_keys)."""
+    keys = set()
+    for m in re.finditer(r'^    section\((\d+)\)[^\n]*\n(.*?)\n    \}', src, re.S | re.M):
+        body = [l.strip() for l in m.group(2).split('\n') if l.strip() and not l.strip().startswith('//')]
+        if int(m.group(1)) > 254 and len(body) > 1 and body[0].startswith('goto ') and body[1].startswith('goto '):
+            keys |= set(re.findall(r'text\("(m\d+\.[^"]+)"\)', m.group(2)))
+    return keys
+
+
+def _single_file(folder, base):
+    """(the file beside the shared base views that holds the keys for what this run is now, its key), or (None, None)."""
+    try:
+        from .py import lower as L
+        key = L._views_key(base)
+        return L._views_file(folder, key)[:-len('.json')] + '.single.json', key
+    except Exception:        # noqa: B902 (a state the views' key cannot be made of: the keys are read from the text)
+        return None, None
+
+
+def write_single_keys(texts, base, folder):
+    """The single-page keys of the views just lowered (lower.write_views), beside them: the passes of a build read them
+    instead of lowering MAPHEAD's view again (single_page_keys)."""
+    path, key = _single_file(folder, base)
+    if path is None: return
+    tmp = f'{path}.{os.getpid()}.part'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump({'key': key, 'keys': sorted(_single_keys_of(texts.get('maphead/hooks.dws', '')))}, f)
+    os.replace(tmp, path)
+
+
 def single_page_keys():
     """The keys of the lines the game's C code shows as one box each, never a second page: the texts of MAPHEAD's table
     sections (1220-1253 that start with a table of jumps: the shopkeepers' lines, the item keeper's...), which the code reads by
     entry (script_common.c getShopkeeperLine, resolveMapHeadEntry) and shows with one showTextbox. From story/base
-    (maphead/hooks.py, lowered)."""
+    (maphead/hooks.py, lowered; a build's shared lowering has them already: $DWS_BASE_VIEWS)."""
     if not _SINGLE:
+        base = os.path.abspath(os.path.join(ROOT, 'story', 'base'))
+        folder = os.environ.get('DWS_BASE_VIEWS')
+        if folder:
+            path, key = _single_file(folder, base)
+            try:
+                with open(path, encoding='utf-8') as f: have = json.load(f)
+                if have['key'] == key:
+                    _SINGLE.append(frozenset(have['keys']))
+                    return _SINGLE[0]
+            except (OSError, ValueError, KeyError, TypeError):
+                pass
         from .py.lower import maphead_dws
-        keys = set()
-        src = maphead_dws(os.path.join(ROOT, 'story', 'base'))
-        for m in re.finditer(r'^    section\((\d+)\)[^\n]*\n(.*?)\n    \}', src, re.S | re.M):
-            body = [l.strip() for l in m.group(2).split('\n') if l.strip() and not l.strip().startswith('//')]
-            if int(m.group(1)) > 254 and len(body) > 1 and body[0].startswith('goto ') and body[1].startswith('goto '):
-                keys |= set(re.findall(r'text\("(m\d+\.[^"]+)"\)', m.group(2)))
-        _SINGLE.append(frozenset(keys))
+        _SINGLE.append(frozenset(_single_keys_of(maphead_dws(base))))
     return _SINGLE[0]
 
 

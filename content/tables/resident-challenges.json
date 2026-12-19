@@ -28,16 +28,16 @@
       "story": "arcs/residents/armadillomon.py",
       "home": "district/the-courtyard.py",
       "site": {
-        "screen": 85,
+        "screen": 87,
         "at": [
-          -600,
-          800
+          400,
+          -1200
         ]
       },
       "exit": [
         [
-          -150,
-          -950
+          1050,
+          -1150
         ]
       ],
       "item": 50,
@@ -220,16 +220,16 @@
       "story": "arcs/residents/triceramon.py",
       "home": "district/forge-workshop.py",
       "site": {
-        "screen": 87,
+        "screen": 85,
         "at": [
-          400,
-          -1200
+          -600,
+          800
         ]
       },
       "exit": [
         [
-          1050,
-          -1150
+          -150,
+          -950
         ]
       ],
       "item": 87,
@@ -328,7 +328,7 @@
           -2350
         ]
       ],
-      "item": 111,
+      "item": 107,
       "bits": 4000,
       "base": {
         "hp": 2890,
@@ -706,7 +706,7 @@
           -450
         ]
       ],
-      "item": 112,
+      "item": 87,
       "bits": 2500,
       "base": {
         "hp": 3750,
@@ -2015,34 +2015,9 @@
       }
     },
     {
-      "species": 70,
       "name": "WaruMonzaemon",
       "pool": "original",
-      "hint": true,
-      "story": "arcs/challenges/warumonzaemon.py",
-      "home": null,
-      "site": {
-        "screen": 149,
-        "at": [
-          0,
-          -250
-        ]
-      },
-      "exit": [
-        [
-          1450,
-          800
-        ]
-      ],
-      "item": 107,
-      "bits": 4000,
-      "text": {
-        "intro1": "warumonzaemon.challenge.intro1",
-        "intro2": "warumonzaemon.challenge.intro2",
-        "retry": "warumonzaemon.challenge.retry",
-        "won": "warumonzaemon.challenge.won",
-        "reward": "warumonzaemon.challenge.reward"
-      }
+      "retired": "2026-12-17: a boss, not a recruit (Council); its row keeps its number"
     },
     {
       "species": 184,
@@ -2132,33 +2107,9 @@
       }
     },
     {
-      "species": 251,
       "name": "Solarmon",
       "pool": "new",
-      "story": "arcs/vault/statue-room.py",
-      "home": "district/power-station.py",
-      "site": {
-        "screen": 97,
-        "at": [
-          800,
-          -600
-        ]
-      },
-      "exit": [
-        [
-          -700,
-          1400
-        ]
-      ],
-      "item": 28,
-      "bits": 1500,
-      "text": {
-        "intro1": "solarmon.challenge.intro1",
-        "intro2": "solarmon.challenge.intro2",
-        "retry": "solarmon.challenge.retry",
-        "won": "solarmon.challenge.won",
-        "reward": "solarmon.challenge.reward"
-      }
+      "retired": "2026-12-17: now a wild enemy, not a recruit (Council); its row keeps its number"
     },
     {
       "species": 263,
@@ -2190,10 +2141,10 @@
       }
     },
     {
-      "species": 267,
-      "name": "Mammothmon",
+      "species": 219,
+      "name": "Zudomon",
       "pool": "new",
-      "story": "arcs/residents/mammothmon.py",
+      "story": "arcs/residents/zudomon.py",
       "home": "district/cold-store.py",
       "site": {
         "screen": 94,
@@ -2211,11 +2162,11 @@
       "item": 57,
       "bits": 4000,
       "text": {
-        "intro1": "mammothmon.challenge.intro1",
-        "intro2": "mammothmon.challenge.intro2",
-        "retry": "mammothmon.challenge.retry",
-        "won": "mammothmon.challenge.won",
-        "reward": "mammothmon.challenge.reward"
+        "intro1": "zudomon.challenge.intro1",
+        "intro2": "zudomon.challenge.intro2",
+        "retry": "zudomon.challenge.retry",
+        "won": "zudomon.challenge.won",
+        "reward": "zudomon.challenge.reward"
       }
     },
     {
@@ -2367,13 +2318,13 @@
       "species": 321,
       "name": "Knightmon",
       "pool": "new",
-      "story": "arcs/residents/knightmon.py",
+      "story": "arcs/infinity/infinity-engine.py",
       "home": "district/guard-house.py",
       "site": {
-        "screen": 222,
+        "screen": 312,
         "at": [
-          -900,
-          100
+          0,
+          1600
         ]
       },
       "exit": [
@@ -2400,16 +2351,16 @@
       "story": "arcs/residents/kotemon.py",
       "home": null,
       "site": {
-        "screen": 45,
+        "screen": 130,
         "at": [
-          1000,
-          850
+          -650,
+          -2250
         ]
       },
       "exit": [
         [
-          700,
-          3300
+          -100,
+          -3350
         ]
       ],
       "item": 60,

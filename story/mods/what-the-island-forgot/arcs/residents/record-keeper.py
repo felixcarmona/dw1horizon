@@ -49,10 +49,10 @@ def clues():
         recruited(Species.Kuwagamon) and recruited(Species.Mojyamon) and recruited(Species.Nanimon) and
         recruited(Species.Megadramon) and recruited(Species.Piximon) and recruited(Species.Digitamamon) and
         recruited(Species.Penguinmon) and recruited(Species.Ninjamon) and recruited(Species.Myotismon) and
-        recruited(Species.WaruMonzaemon) and recruited(Species.Hawkmon) and recruited(Species.Armadillomon) and
+        recruited(Species.Hawkmon) and recruited(Species.Armadillomon) and
         recruited(Species.Digmon) and recruited(Species.Phantomon) and recruited(Species.Candlemon) and
-        recruited(Species.Wizardmon) and recruited(Species.Starmon) and recruited(Species.Solarmon) and
-        recruited(Species.Triceramon) and recruited(Species.Mushroomon) and recruited(Species.Mammothmon) and
+        recruited(Species.Wizardmon) and recruited(Species.Starmon) and
+        recruited(Species.Triceramon) and recruited(Species.Mushroomon) and recruited(Species.Zudomon) and
         recruited(Species.Floramon) and recruited(Species.Pumpkinmon) and recruited(Species.Kiwimon) and
         recruited(Species.Tapirmon) and recruited(Species.Clockmon) and recruited(Species.Datamon) and
         recruited(Species.Knightmon) and recruited(Species.Kotemon) and recruited(Species.Bearmon)):

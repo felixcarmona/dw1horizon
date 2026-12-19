@@ -822,7 +822,7 @@
  "m1238.u20": [
   [
    "{color 7}Jijimon {color 1}",
-   "Question suivante. Tu préfères",
+   "Autre question. Tu préfères",
    "le jour ou la nuit ?"
   ]
  ],
@@ -842,7 +842,7 @@
  "m1238.u23": [
   [
    "{color 7}Jijimon {color 1}",
-   "Question suivante. Tu as",
+   "Autre question. Tu as",
    "beaucoup d'amis ?"
   ]
  ],

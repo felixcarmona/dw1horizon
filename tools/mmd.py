@@ -51,6 +51,12 @@ ALLTIM = os.path.join(EXTRACTED, 'CHDAT', 'ALLTIM.TIM')
 ALLTIM_STRIDE = 0x4800           # 9 sectors per entry (model.c:3285, readFileSectors(type*9, 9))
 
 
+try:      # (held by tools/derive, which outlives the unit that imported this module: tools/derive/shared.py)
+    from tools.derive.shared import EXE_TABLES as _TABLES
+except ImportError:
+    _TABLES = {}
+
+
 class Exe:
     """Executable tables a model needs: name, bones, skeleton. The disc's 180 types come from the committed tables
     (tools/species.py originals(): content/tables/disc-species.json, skeletons.json), not from the disc's executable
@@ -60,6 +66,12 @@ class Exe:
 
     def __init__(self, include_imports=True):
         import species
+        key = self._tables_key(species, include_imports)
+        have = _TABLES.get(key) if key else None
+        if have is not None:
+            self.names, self.bone_count, self.skel_ptr, self.para = (list(x) for x in have[:4])
+            self.skeleton = [list(b) for b in have[4]]
+            return
         O = species.originals()
         self.names, self.bone_count, self.skel_ptr, self.skeleton, self.para = [], [], [], [], []
         for t in range(species.NUM_ORIGINAL):
@@ -71,6 +83,21 @@ class Exe:
             self.skeleton.append([tuple(b) for b in r['bones']])
         if include_imports:
             self._add_new_species()
+        if key:
+            _TABLES[key] = (list(self.names), list(self.bone_count), list(self.skel_ptr), list(self.para),
+                            [list(b) for b in self.skeleton])
+
+    @staticmethod
+    def _tables_key(species, include_imports):
+        """What the tables are made from (the species files and the committed disc tables, by size and time), or None:
+        a build's units each made them again, with the species files they had read already."""
+        try:
+            out = [include_imports]
+            for p in [*species.content_files(None), species.DISC_SPECIES, species.DISC_SKELETONS]:
+                st = os.stat(p); out.append((p, st.st_mtime_ns, st.st_size))
+            return tuple(out)
+        except (OSError, SystemExit, AttributeError):
+            return None
 
     def _add_new_species(self):
         """Species 180.. of content/species/*.json (tools/species.py): name, bone count and

@@ -839,16 +839,16 @@ PStat 4 (species) and triggers 37, 38, 39. `updateTournamentRegistration`
 (triggers 38/39, once each); if the day changes or it passes 23:01 it calls
 0x4DA and clears the registration; with bit 7 (for tomorrow) it does nothing
 until something clears that bit (not seen here). Cups: 0–5 Grade D, C, B, A,
-S, R; 6–10 Version 1–4 and 0; 11–17 Fire, Grapple, Thunder Wind, Cool, Nature,
-Metalic, Filth; 18–22 Dino, Wing, Animal, Human, Beetle (`TOURNAMENT_NAMES`).
-Horizon adds cups 23–37 (Rookie, Champion, Ultimate, Mega; Vaccine, Data, Virus; Nature Spirits, Deep Savers,
+S, R; 6–10 V-1 to V-4 and V-0; 11–17 Fire, Grapple, Thunder, Cool, Gaia (the Nature specialty),
+Metalic, Filth; 18–22 Dino, Wing, Beast, Humanoid, Beetle (`TOURNAMENT_NAMES`); the Horizon cups 23–43 are listed below, cup 43 being the Aberration cup (2026-12-17: a Type cup of 55 partner species, kind 8 of the cup rule) and cup 44 the V-H cup (twenty species, kind 9: the rivals are the whole list at any stage; it opens once the 18 it recruits are recruited, requirement kind 100 of `isTournamentEnabled`).
+Horizon makes the Grade cups level rules (2026-12-17: D and C Rookie and Champion, B Champion and Ultimate, A Ultimate and Mega, S Mega; kind 6, a mask of levels; prizes S 10000 Bits and a Chain Melon, A 8000 Bits and one of DV Chip A, D or E; no Grade cup has an entry requirement, and the rivals are every partner species of the enemy stages, a recruitable original only once recruited, who then fight with +15 % on every stat (`STD_initializeOpponent`, before the caps): the rival list is the rule `253, 6, mask`, and `STD_GRADE_RIVALS_PARTNERS_ONLY` 0 in `std_setup.c` draws every species of DIGI.DAT of those stages instead) and adds cups 23–37 (Rookie, which is Grade E; cups 24–26, once Champion, Ultimate and Mega, are removed and keep only their ids; Vaccine, Data, Virus; Nature Spirits, Deep Savers,
 Nightmare Soldiers, Wind Guardians, Metal Empire, Virus Busters, Dragon's Roar, Jungle Troopers) and lets list 3 state a rule in its first three bytes
 (`253, kind, value`); the rivals are then chosen in the arena overlay (`STD_pickOpponents`), not in `startTournament`:
 see [engine-patches.md](engine-patches.md), Tournaments.
+The eight Field cups (30 to 37) never draw a Mega as a rival (Council, 2026-12-17); a Mega may still enter as the partner. The rival rule is kept (the partner's stage and the ones next to it while at least seven such species exist, else any of the Field) but taken after the Megas are left out: a Mega partner (stage 6) has the window Ultimate and Mega, so its rivals are the Ultimates of the Field, or any non-Mega of it (Rookie and up) when fewer than seven. No other cup rule changes: `STD_pickOpponents` skips a Mega only for kind 4.
 
 **Startup** (`startTournament`, `utils2.c:566`; opcode `CALL_ROUTINE 6`):
-rivals = the cup's list 4 filtered by recruited ones (the Beetle Cup, 22, uses
-the whole list; an empty list → all species 0–111 recruited). Exactly 7
+rivals = the cup's list 4 filtered by recruited ones (the Beetle Cup, 22, has its own rule: below; an empty list → all species 0–111 recruited). Exactly 7
 are used as is; fewer, it is filled with random repeats; more, the
 partner's species is removed and 7 distinct ones are drawn. `STD_tournamentMain`
 (`std_setup.c:504`) remaps 64→54, 63→48, 65→42 (Gigadramon→Megadramon,
@@ -894,8 +894,8 @@ stats. There are no bits, items, stat gains or learning in the arena
 (PStat 0xFF, cup triggers).
 
 **Medals** (`checkTournamentMedalConditions`, `tournament.c:168`; opcode
-`CALL_ROUTINE 22`): the 6 grade cups → medal 0; the 5 Version cups → 1; the
-7 element cups → 2; Dino/Wing/Animal/Human → 3; `TOURNAMENT_WINS ≥ 100` → 4;
+`CALL_ROUTINE 22`): the 6 grade cups → medal 0 (in this mod E, the Rookie cup 23, and D, C, B, A, S); the 5 Version cups → 1; the
+7 element cups → 2; Dino/Wing/Beast/Humanoid → 3; `TOURNAMENT_WINS ≥ 100` → 4;
 the 66 cards and having finished the game → medal 12.
 
 ## Useful writes
@@ -918,10 +918,21 @@ the start (`INITIAL_COMBAT_STATS`) and restores it at the end.
 
 ## Notes
 
-- Grade R (cup 5): `STD_OPPONENT_BASE_STATS[5] = 0` (rivals would have 0 HP) and `startTournament` counts it won
-  with 2 wins. It looks unused.
+- Cup 5 (once "Grade R"): `STD_OPPONENT_BASE_STATS[5] = 0` (rivals would have 0 HP) and `startTournament` counts it won
+  with 2 wins. It is never scheduled and no script starts it; the game has no Grade R. The lowest grade is Grade E, the
+  Rookie cup (cup 23), held every day (`tournaments.schedule`), and the Grade Cups medal counts it.
+- Cup lists of 2026-12-17: Grade E, D, C, B, A, S take levels (rule kind 6 masks; E is the Rookie level rule), the
+  specialty cups take Ultimate and Mega only (kind 7; Filth keeps every level, Holy, Blade and Gaia fill their bracket
+  by repeats), the Vaccine, Data and Virus cups pay 5000 Bits and one of two chips drawn at random (HP or Defense,
+  Brain or Quick, Offense or MP), and the Version 1 to 4 and 0 cups hold exactly the twelve of their card, in the rival
+  lists too (a Version cup opens only with every recruitable Digimon of its list recruited: 12 for Version 1 to 4, 3 for Version 0, which are Penguinmon, Ninjamon and Myotismon). It draws its rivals from the twelve: the recruited ones, or the whole list when fewer than eight are recruited, as in Version 0 (`STD_pickOpponents`).
+- Arena calendar v3 (Panon, 2026-12-18): `tournaments.schedule` row = `DAY % 30` (the day the player sees is row + 1), days 16 to 30 repeat 1 to 15; every cup except the Grade cups is held exactly on days N and N + 15; Grade E every day, Grade D 9, C 5, B 4, A 4 and S 2 times a cycle; at most five cups a day (255 pads the tail of a row, `fillEnabledTournamentTable` stops at it), at most one strong cup (Grade S, V-H, Aberration, Dino, Wing, Beast, Humanoid), days 6, 7, 21 and 22 light, cups 5, 22 and 24 to 26 absent; `tools/test_cup_lists.py` checks it.
+- The Beetle Cup (22) is not in the table: Tentomon in Beetle Land registers it on the player's days 6 and 21 (`DAY` 5 and 20; entry the day before, 10:00 to 23:00 on the day). Script 102 (sections 81, 51), `tournament-rules.json` `beetleCup` (`day` 5, `period` 15: held when `DAY % period == day`) and routine 0x21 agree; a registration the day before is stored as tomorrow (`(DAY + 1) | 0x80`).
 - Winning the Beetle Cup (22) sets trigger 15 + 22 = 37, which is also `TRIGGER_TOURNAMENT_REGISTERED`
   (`utils2.c:653-663` clears it just before).
+- Beetle Cup rivals (Council, Panon, 2026-12-18; rule kind 10, `CUP_RULE_TAG_FINAL`, in the rival list `253, 10, 13`; the partner entry is still kind 8, bit 31, a Champion or higher of the Beetle type): six rivals drawn at random from every Beetle-type partner species of Rookie, Champion and Ultimate (cup-tag bit 13, 20 species: Kunemon, Dokunemon, Tentomon, Wormmon, Kokuwamon; ten Champions; Kimeramon, MegaKabuterimon, Okuwamon, Scorpiomon, Arukenimon), recruited or not (the recruit mark does not apply), and a seventh, the final, HerculesKabuterimon or GranKuwagamon at random (bit 14, never the partner itself). The final fights with +15 % on every stat, the same step the Grade cups give the recruitable originals (`STD_initializeOpponent`, before the caps), is placed in the half of the bracket the player is not in and wins its simulated pairings (`STD_setupParticipants`), so it is the rival of the third match. A recruitable original drawn in the six (Kabuterimon, Kuwagamon, Yanmamon, Kunemon, Dokunemon, Tentomon) keeps the +15 % that every such original has, recruited or not. The prize script cannot see who the final was (the arena returns only the number of matches won), so Giant Meat stands in for both items; when Mega Horn and Gran Jaw exist the arena has to hand the final's species back (a PStat or a trigger) for script 102 section 82 to choose.
+- Only first place of the Beetle Cup pays (8000 Bits and a Giant Meat as placeholder, which also sets `insect_contest_horn_helmet_won`; see the placeholder table below); second place hears the
+  "too bad" line and gets nothing; the rest keep the Giant Meat (script 102 section 82; Council, 2026-12-18).
 - The per-cup lists (text, requirements, eligible, overlevel, rivals) live in section 10 of the arena script in
   `DG.SCN`, not in the executable; so does the meaning of each `TOURNAMENT_SCHEDULE` day.
 - The ×1.2 in the hit chance against a standing defender (anim 0x21/0x22) is applied to `x`, so it **reduces** the
@@ -954,3 +965,27 @@ Select does not toggle the permanent bars. HP animation continues through the
 existing cinematic suppression. Old saved display flags are ignored; their
 reserved bytes and header bits are described in
 [options](../mods/options.md#enemy-life-bars).
+
+## Cup prizes that wait for an item
+
+Prizes are in the library scripts 214 (cups 0 to 21; cup 22 pays in Beetle Land, script 102 section 82) and 220 (cups 23 to 44); the cup card shows the same item in
+`CUP_PRIZE`. Eight cups pay a Meat (item 38) as a stand-in because the evolution item the council gave them does not
+exist yet (derived from the council's Arena proposal, `Arena.docx`). Amounts stay as they are (8000 Bits for the
+specialty cups, 5000 for V-H). When an item is created, change the item in the script and in `CUP_PRIZE`, and the
+stand-in rows of `tools/test_cup_prizes.py`.
+
+| Cup | Meat today | Item it should pay | Evolution it serves |
+|---|---|---|---|
+| 13 Thunder | 8000 Bits | V-Wing | AeroVeedramon |
+| 14 Cool | 8000 Bits | Norse Hammer | Zudomon |
+| 15 Gaia (Nature specialty) | 8000 Bits | Spring Flower | Blossomon |
+| 38 Unholy (Dark specialty) | 8000 Bits | Ebony Chain | LadyDevimon |
+| 39 Holy (Light specialty) | 8000 Bits | Marble Bow | Angewomon |
+| 41 Blade (Weapon specialty) | 8000 Bits | Longsword | Knightmon |
+| 42 Rock (Earth specialty) | 8000 Bits | Ancient Horn | Triceramon |
+| 44 V-H | 5000 Bits | Longsword | Knightmon |
+| 22 Beetle (script 102 section 82, Beetle Land) | 8000 Bits | Mega Horn (if the final rival is HerculesKabuterimon) or Gran Jaw (if GranKuwagamon) | HerculesKabuterimon / GranKuwagamon |
+
+Longsword is the prize of two cups (Blade and V-H). Noble Mane (GrapLeomon) already exists and is the Grapple Cup's prize.
+Electro Ring (item 83), the Aberration Cup's prize, has no evolution target yet: the council wants it to evolve
+Thundermon; this is to be solved later and the item stays as it is.

@@ -6,6 +6,8 @@
   "attribute": "virus",
   "specialties": ["dark", "battle", "air"],
   "fields": ["nightmare-soldiers", "dark-area"],
+  "types": ["wing", "human"],
+  "grades": ["D", "C", "B"],
   "techniques": ["Sonic Jab", "Dynamite Kick (44)", "Megaton Punch", "Counter", "War Cry", "Muscle Charge",
                  "Megalo Spark", "Electric Cloud", "Spinning Shot", "Thunder Justice",
                  "Giga Freeze", "Ice Statue", "Death Claw", "Shadow Claw", "Dark Bolt",
@@ -14,8 +16,8 @@
   "model": {
     "name": "DEVI",
     "bones": 28,
-    "radius": 167,
-    "height": 418,
+    "radius": 160,
+    "height": 401,
     "slot_aliases": [[59, 46], [60, 53], [61, 50]]
   },
   "voice": 6,
@@ -61,5 +63,5 @@
     },
     "gains": {"hp": 0, "mp": 0, "offense": 0, "defense": 0, "speed": 0, "brains": 10}
   },
-  "_npc_size_review": "Council-reviewed size (2026-12): 1.32 times the tamer; the field NPC shares the model, so height and radius follow the sizes.json row."
+  "_npc_size_review": "Council-reviewed size (2026-12): 1.27 times the tamer; the field NPC shares the model, so height and radius follow the sizes.json row."
 }

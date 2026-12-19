@@ -6,6 +6,38 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PATCH = ROOT / 'mods/patches/Arena-cup-list.patch'
+LATER = ROOT / 'mods/patches/Grade-cups-by-level-a-cup-rule-that-takes-a-mask-of-.patch'   # moved Grade A's three items to cup 3
+
+CUP43 = ROOT / 'mods/patches/Aberration-Cup-cup-43-a-type-cup-by-a-cup-tag-bit-ru.patch'   # adds the row of cup 43
+
+
+CUPH = ROOT / 'mods/patches/V-H-Cup-cup-44-the-twenty-species-of-one-list-by-a-c.patch'   # the row of cup 44
+SPECIALTY = ROOT / 'mods/patches/Specialty-cups-prizes-8000-Bits-and-the-council-s-ite.patch'   # 8000 Bits and the council's items
+GRADE2 = ROOT / 'mods/patches/Grade-cups-the-rivals-are-every-partner-species-of-t.patch'   # empties the rows of cups 24 to 26
+
+
+def effective_patch():
+    """The card's source: the Arena cup list patch with the table rows the later patch changes."""
+    text = PATCH.read_text()
+    row = re.compile(r'\{\s*\d+,\s*\d+,\s*\d+\s*\}')
+    for patch in (LATER, CUP43, GRADE2, CUPH, SPECIALTY):
+        later = patch.read_text().split('diff --git a/src/dget/dget.c', 1)[1].split('\ndiff --git', 1)[0].splitlines()
+        gone = [l[1:].strip() for l in later if l.startswith('-') and not l.startswith('---') and row.search(l)]
+        came = [l[1:].strip() for l in later if l.startswith('+') and not l.startswith('+++') and row.search(l)]
+        for old, new in zip(gone, came):
+            if old in text:
+                text = text.replace(old, new)
+    return text
+
+
+def extras():
+    """{cup: [item ids]} of cupAlt() in the later patch: the other prizes a cup's card shows after the first."""
+    text = LATER.read_text().split('diff --git a/src/dget/dget.c', 1)[1].split('\ndiff --git', 1)[0]
+    body = text.split('static int32_t cupAlt', 1)[1].split('\n+}', 1)[0].replace('\n+', '\n')
+    out = {}
+    for cup, expr in re.findall(r'case (\d+):\s+return (.*?);', body):
+        out[int(cup)] = [int(n) for n in re.findall(r'\? (\d+) :', expr)]
+    return out
 
 
 def script_prizes():
@@ -13,6 +45,7 @@ def script_prizes():
     ids = dict((n, int(v)) for n, v in re.findall(r'^    (\w+) = (\d+)$', (ROOT / 'typings/dw/__init__.pyi').read_text()
                                                   .split('class Item(')[1].split('\nclass ')[0], re.M))
     prizes = {}
+    staged = []
     for script in (214, 220):
         text = (ROOT / f'story/base/zones/libraries/s{script}/script.py').read_text()
         win = text.split('if engine.result == 3:', 1)[1]
@@ -24,31 +57,65 @@ def script_prizes():
                 cup = int(m.group(1))
             bits = re.search(r'give\(bits=(\d+)\)', line)
             item = re.match(r'\s+give\(Item\.(\w+)(?:, (\d+))?\)', line)
-            if bits:
+            if bits and cup is None:
+                staged.append(int(bits.group(1)))   # the attribute cups' purse by the partner's stage, before the cups' branches
+            elif bits:
                 prizes.setdefault(cup, [int(bits.group(1)) // 1000, 1, []])
             if item and cup is not None:
-                row = prizes[cup]
+                row = prizes.setdefault(cup, [0, 1, []])
                 row[1] = int(item.group(2) or 1)
                 if ids[item.group(1)] not in row[2]:
                     row[2].append(ids[item.group(1)])
+    # 2026-12-17 (Panon): the attribute cups (27-29) pay 3000 / 3500 / 4000 / 5000 Bits by the partner's stage (Rookie ..
+    # Mega); the card shows the top amount
+    assert sorted(staged) == [3000, 3500, 4000, 5000], staged
+    for cup in (27, 28, 29):
+        prizes[cup][0] = max(staged) // 1000
     return {c: (b, n, i) for c, (b, n, i) in prizes.items()}
 
 
 class CupPrizes(unittest.TestCase):
     def test_card_matches_scripts(self):
-        patch = PATCH.read_text()
+        patch = effective_patch()
         table = patch.split('CUP_PRIZE[NUM_CUPS][3] = {', 1)[1].split('};', 1)[0]
         rows = [tuple(int(n) for n in r.split(',')) for r in re.findall(r'\{\s*(\d+, \d+, \d+)\s*\}', table)]
-        more = [int(n) for n in re.search(r"CUP_S_ITEM\(i\)\s+\(\(i\) == 0 \? (\d+) : (\d+)\)", patch).groups()]
+        more = extras()
+        self.assertEqual(sorted(more), [3, 27, 28, 29])
         want = script_prizes()
-        self.assertEqual(len(rows), 43)
+        self.assertEqual(len(rows), 45)
         for cup, row in enumerate(rows):
             if cup not in want:
                 self.assertEqual(row, (0, 0, 0), cup)
                 continue
             bits, count, items = want[cup]
             self.assertEqual(row, (bits, count, items[0]), cup)
-            self.assertEqual(items[1:], more if cup == 4 else [], cup)
+            self.assertEqual(items[1:], more.get(cup, []), cup)
+
+    def test_version_cups_pay_5000_bits_and_their_item(self):
+        # 2026-12-17 (Panon): V-1 Rainbowhorn, V-2 Blue Crystal, V-3 Iron Hoof, V-4 Mono Stone, V-0 the Koga laws
+        ids = dict((n, int(v)) for n, v in re.findall(r'^    (\w+) = (\d+)$', (ROOT / 'typings/dw/__init__.pyi').read_text()
+                                                      .split('class Item(')[1].split('\nclass ')[0], re.M))
+        want = script_prizes()
+        for cup, item in ((6, 'Rainbowhorn'), (7, 'Bluecrystal'), (8, 'IronHoof'), (9, 'MonoStone'), (10, 'KogaLaws')):
+            self.assertEqual(want[cup], (5, 1, [ids[item]]), cup)
+
+    def test_specialty_cups_pay_8000_bits_and_the_councils_items(self):
+        # 2026-12-17 (Panon): every specialty cup 8000 Bits and an item (the Filth Cup 5000 and Sunglasses). The council's
+        # V-Wing, Norse Hammer, Spring Flower, Marble Bow, Ebony Chain, Longsword and Ancient Horn are not in the item table
+        # yet: Meat (38) stands in (docs/decisions.md lists what each should become); the Coral Charm (113) and the Metal
+        # Part, Noble Mane and Giga Hand exist
+        ids = dict((n, int(v)) for n, v in re.findall(r'^    (\w+) = (\d+)$', (ROOT / 'typings/dw/__init__.pyi').read_text()
+                                                      .split('class Item(')[1].split('\nclass ')[0], re.M))
+        want = script_prizes()
+        stand_in = ids['Meat']
+        for cup, item in ((11, ids['MetalPart']), (12, ids['NobleMane']), (13, stand_in), (14, stand_in), (15, stand_in),
+                          (16, ids['GigaHand']), (38, stand_in), (39, stand_in), (40, ids['CoralCharm']), (41, stand_in),
+                          (42, stand_in)):
+            self.assertEqual(want[cup], (8, 1, [item]), cup)
+        self.assertEqual(want[17], (5, 1, [ids['Sunglasses']]))
+        items = {json.loads(p.read_text())['id'] for p in (ROOT / 'content/items').glob('*.json')}
+        for cup in list(range(11, 17)) + [17] + list(range(38, 43)):
+            self.assertIn(want[cup][2][0], items, cup)
 
     def test_the_row_the_card_leaves_out_is_blank(self):
         """The card draws the script's cup text without its fifth row: no language may put words there."""

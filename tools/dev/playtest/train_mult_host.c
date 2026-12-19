@@ -29,8 +29,8 @@ int getItemCount(int i){ return i==0x21?items:0; }
 #define MOD_TR_REMIND_SECTION	3 /* MAPHEAD section of the reminder */
 #define MOD_TR_MISSED_SECTION	4 /* MAPHEAD section of "you missed it" */
 #define MOD_TR_BEETLE_CUP	5 /* routine 0x21 registers this cup (-1: the routine does nothing) */
-#define MOD_TR_BEETLE_DAY	6 /* the day that cup is held */
-#define MOD_TR_BEETLE_OTHER	7 /* the day stored when it is registered on any other day */
+#define MOD_TR_BEETLE_DAY	6 /* that cup is held when DAY % period == this day (0-based: the player sees day + 1) */
+#define MOD_TR_BEETLE_PERIOD	7 /* the days between two of its dates (15: held on days 6 and 21) */
 extern int16_t MOD_TOURNAMENT[MOD_TOURNAMENT_SIZE];
 
 /* the daily reroll (dailyPStatTrigger): the card shop's stock and the counters */

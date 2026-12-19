@@ -39,7 +39,14 @@ process of the build shares one budget of `--jobs` tokens: a step's process hold
 one and each further unit worker takes another, so the build never has more than
 `--jobs` processes working. The steps with the longest chain of steps waiting on
 them come first: they start first, and a free token goes to such a step when it
-waits for one (`runner.take_token`). One step at a time stays the
+waits for one (`runner.take_token`). With `DERIVE_MEM_MIB=N` (the
+patcher sets it from the free memory; 0 or off: no limit; unset: none) the
+workers also share a pool of N MiB (`runner.MemPool`): each unit holds its memory
+class (`memclass.py`: light, medium, heavy, from measured peaks, doubled where
+workers are spawned; `Unit(mib=)` overrides) while it runs, so light units run up
+to `--jobs` and heavy ones wait until they fit. Which units run together never
+changes a byte. `python -m tools.derive.memclass BUILD` checks the table against a
+build's logged peaks. One step at a time stays the
 reference and is used with `--jobs 1`, `--strict`, `--record`, the build caches
 and `DERIVE_STEPS=serial`.
 
@@ -52,6 +59,12 @@ which `tools/patcher/variantreuse.py` reads from `AFTER`. Only the
 `derive STEP:` lines come in the order the steps end. A new read of another
 step's file needs its `AFTER` entry; an audit hook that logs each step's opens,
 listings and writes finds the missing ones.
+
+`--release-verified` (the patcher's apply, never a developer build, make-release or CI) drops the steps that only
+check (`__main__.VERIFIED_STEPS`: storyheap) and the checks inside others (the story's resident check and
+`check_named_pages`, the maps steps' spawn and pickup audits and the map recipes' arrival checks), since the release's SHA-1 of every disc file vouches for them. A story pass still writes its
+`heap-later.json`, so every output is the one the release's step table has. `derived/logs/release-verified.log`
+records it.
 
 ## Steps kept between runs
 
@@ -68,9 +81,29 @@ Steps also write files they do not list in `outputs()` that a later step reads
 folders), so DIR alone cannot bring a step back: `--reuse` keeps a step only
 when its last run in this same `OUT` made the table's files
 (`derived/kept/STEP.json`, removed when the step starts and written when it has
-kept its files). Those other files are then that run's, where it left them. A
-step whose listed files carry the build's own absolute path (species, balance,
-storycopies, plan) never matches a release table and always runs.
+kept its files). Those other files are then that run's, where it left them.
+
+### Units kept between runs
+
+A step whose module says `KEEP_UNITS = True` (imports, overlays, cards) is also
+kept unit by unit (`stepstore.Units`, called by `runner.run_units`). With
+`--hashes` or `--keep`, each unit's outputs are hashed in the step's process as
+the unit ends, and copied into DIR with `--keep`. The manifest gets them as
+`steps.NAME.units`, `{unit name: {file: SHA-1}}`, when every unit was hashed.
+`--reuse-units TABLE` (the release's `{step: {unit: {file: SHA-1}}}`) puts
+back, before the step's other units run, each unit whose entry names exactly its
+outputs, with every file in DIR and given back whole. The rest run as usual. A
+missing or damaged object runs the unit; it never stops the build. With
+`--reuse` and no unit table (an older package), units are hashed but not kept.
+
+The flag promises that a unit writes nothing besides its outputs that the step
+or a later step reads, which is why no `derived/kept` record is needed per unit.
+imports' scratch folder `import-work/<id>` is only the provider's own cache.
+Units in an `order_group`, or with a name used twice, are never kept. Steps
+whose units leave undeclared files stay whole steps. localize's units each
+write `derived/localize-parts/<lang>.json`, which the step reads, and one of
+them names the step's whole `lang-tex/` folder. The story, maps and species
+share files between units or passes.
 
 ## Facts, recipes and manifests
 

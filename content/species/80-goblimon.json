@@ -7,6 +7,8 @@
   "attribute": "virus",
   "specialties": ["battle", "fire", "dark"],
   "fields": ["nightmare-soldiers"],
+  "types": ["human"],
+  "grades": ["E", "D", "C"],
   "techniques": ["Spit Fire", "Magma Bomb", "Sonic Jab", "Megaton Punch", "War Cry", "Heat Laser", "Muscle Charge",
                  "Pummel Whack", "Shadow Claw", "Dark Bolt", "Evil Whisper"],
   "drop": {"item": "Meat", "percent": 30},
