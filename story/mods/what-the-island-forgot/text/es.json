@@ -730,7 +730,7 @@
  "sukamon.challenge.won": "¡Uf, ganaste! Seguiré entrenando. Toma, un orinal portátil. Muy útil.",
  "sukamon.challenge.reward": "{item Item.PortPotty} y 2500 bits recibidos.",
  "andromon.challenge.intro1": "Ciudad Factorial. Datos de memoria restaurados. No soy el Andromon que conociste entonces.",
- "andromon.challenge.intro2": "Entrené cada día en el servicio de mejoras, mejorando cada pieza. Mucho más fuerte.",
+ "andromon.challenge.intro2": "Me mejoré cada día, pieza a pieza. Ahora soy mucho más fuerte.",
  "andromon.challenge.retry": "Has vuelto. Permaneceré aquí todo el día. ¿Listo ahora?",
  "andromon.challenge.won": "Análisis: ganas. Seguiré entrenando. Toma este chip de Defensa.",
  "andromon.challenge.reward": "{item Item.DefChip} y 4000 bits recibidos.",

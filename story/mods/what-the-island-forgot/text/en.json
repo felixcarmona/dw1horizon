@@ -1393,7 +1393,7 @@
  "sukamon.challenge.won": "Ugh, you won! I'll keep training. Here, a portable potty. Very useful.",
  "sukamon.challenge.reward": "Received a {item Item.PortPotty} and 2500 bits.",
  "andromon.challenge.intro1": "Factorial Town. Memory data restored. I am not the Andromon you met back then.",
- "andromon.challenge.intro2": "I trained every day at the upgrade service, improving every part. Much stronger now.",
+ "andromon.challenge.intro2": "I upgraded myself every day, improving every part. Much stronger now.",
  "andromon.challenge.retry": "You returned. I will remain here all day. Ready now?",
  "andromon.challenge.won": "Analysis: you win. I will keep training. Take this Defense chip.",
  "andromon.challenge.reward": "Received a {item Item.DefChip} and 4000 bits.",

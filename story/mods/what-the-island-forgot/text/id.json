@@ -752,7 +752,7 @@
  "sukamon.challenge.won": "Ugh, kamu menang! Aku akan terus berlatih. Nih, toilet portabel. Berguna banget.",
  "sukamon.challenge.reward": "Kamu dapat {item Item.PortPotty}, ditambah 2500 Bit.",
  "andromon.challenge.intro1": "Kota Factorial. Data memori dipulihkan. Saya bukan Andromon yang dulu kamu temui.",
- "andromon.challenge.intro2": "Saya berlatih tiap hari di layanan peningkatan, memperbaiki setiap bagian. Jauh lebih kuat sekarang.",
+ "andromon.challenge.intro2": "Saya meningkatkan diri tiap hari, memperbaiki setiap bagian. Jauh lebih kuat sekarang.",
  "andromon.challenge.retry": "Kamu kembali. Saya akan tetap di sini seharian. Sudah siap?",
  "andromon.challenge.won": "Analisis: kamu menang. Saya akan terus berlatih. Ambil Chip Pertahanan ini.",
  "andromon.challenge.reward": "Kamu dapat {item Item.DefChip}, ditambah 4000 Bit.",

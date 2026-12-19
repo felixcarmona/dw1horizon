@@ -730,7 +730,7 @@
  "sukamon.challenge.won": "Pfui, du hast gewonnen! Ich trainiere weiter. Hier, ein tragbares Klo. Sehr nützlich.",
  "sukamon.challenge.reward": "Erhalten: {item Item.PortPotty} und 2500 Bits.",
  "andromon.challenge.intro1": "Fabrikstadt. Speicherdaten wiederhergestellt. Ich bin nicht das Andromon von damals.",
- "andromon.challenge.intro2": "Ich habe jeden Tag im Upgrade-Dienst trainiert und jedes Teil verbessert. Viel stärker.",
+ "andromon.challenge.intro2": "Ich habe mich jeden Tag aufgerüstet und jedes Teil verbessert. Viel stärker.",
  "andromon.challenge.retry": "Du bist zurück. Ich bleibe ganztags hier. Bereit?",
  "andromon.challenge.won": "Analyse: du gewinnst. Ich trainiere weiter. Nimm diesen Abwehrchip.",
  "andromon.challenge.reward": "Erhalten: {item Item.DefChip} und 4000 Bits.",

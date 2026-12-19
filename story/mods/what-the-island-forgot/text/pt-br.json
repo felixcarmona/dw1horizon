@@ -730,7 +730,7 @@
  "sukamon.challenge.won": "Ugh, você venceu! Vou continuar treinando. Tome, um peniquinho portátil. Muito útil.",
  "sukamon.challenge.reward": "{item Item.PortPotty} e 2500 bits recebidos.",
  "andromon.challenge.intro1": "Cidade das Fábricas. Dados de memória restaurados. Não sou o Andromon que você conheceu então.",
- "andromon.challenge.intro2": "Treinei todo dia no serviço de aprimoramento, melhorando cada peça. Bem mais forte agora.",
+ "andromon.challenge.intro2": "Eu me aprimorei todo dia, melhorando cada peça. Bem mais forte agora.",
  "andromon.challenge.retry": "Você voltou. Permanecerei aqui o dia todo. Pronto agora?",
  "andromon.challenge.won": "Análise: você venceu. Vou continuar treinando. Pegue este chip de Defesa.",
  "andromon.challenge.reward": "{item Item.DefChip} e 4000 bits recebidos.",

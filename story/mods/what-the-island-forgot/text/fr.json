@@ -730,7 +730,7 @@
  "sukamon.challenge.won": "Pouah, tu as gagné ! Je m'entraînerai encore. Tiens, des toilettes portables. Très utiles.",
  "sukamon.challenge.reward": "{item Item.PortPotty} et 2500 bits reçus.",
  "andromon.challenge.intro1": "La Ville des usines. Données mémoire restaurées. Je ne suis plus l'Andromon que tu as vu alors.",
- "andromon.challenge.intro2": "Je me suis entraîné chaque jour au service d'amélioration, en améliorant chaque pièce. Bien plus fort.",
+ "andromon.challenge.intro2": "Je me suis amélioré chaque jour, pièce par pièce. Bien plus fort.",
  "andromon.challenge.retry": "Tu es revenu. Je resterai ici toute la journée. Prêt maintenant ?",
  "andromon.challenge.won": "Analyse : tu gagnes. Je m'entraînerai encore. Prends cette puce de Défense.",
  "andromon.challenge.reward": "{item Item.DefChip} et 4000 bits reçus.",
