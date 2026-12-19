@@ -4002,6 +4002,11 @@ def L231():    # shared code (the disc's label L231)
         load(Species.Whamon146)
         spawn(Species.Whamon146, slot=7)
         top_map_residents_placed.add(1)
+    # Myotismon, from 00:00 to 05:00 once Root has been met a second time (trigger 727), except on the day it waits
+    # somewhere else as a challenger (p15 = 54). Before the two returns below: nothing else takes it away.
+    if trigger(727) and clock.hour < 5 and pstat(15) != 54:
+        load(Species.Myotismon)
+        spawn(Species.Myotismon, slot=2)
     if greymon_challenge_ready and not recruited(Species.Greymon):
         return
     if mt_infinity_entrance_found and not trigger(355):

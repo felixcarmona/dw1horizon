@@ -17,7 +17,7 @@ city_178: ScreenRef    # screen 178, File City
 city_179: ScreenRef    # screen 179, File City
 yuramon: NPC    # slot 0 of screen 176, Yuramon
 sukamon: NPC    # slot 1 of screen 176, Sukamon159
-andromon: NPC    # slot 2 of screen 176, Andromon160
+myotismon: NPC    # slot 2 of screen 176, Myotismon
 kokatorimon: NPC    # slot 3 of screen 176, Kokatorimon168
 slot6: NPC    # slot 6 of screen 176 (the .MAP has Vegiemon147 here; the script spawns what stands here)
 whamon: NPC    # slot 7 of screen 176, Whamon146

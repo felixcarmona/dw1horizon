@@ -190,7 +190,7 @@ class Whereabouts(unittest.TestCase):
             env = dict(Species=ids, clock=NS(hour=hour), date_hour=hour, recruited=lambda species: species == ids.Andromon,
                        greymon_challenge_ready=False, mt_infinity_entrance_found=False,
                        city_resident_met=NS(kokatorimon=True), top_map_residents_placed=Residents(1),
-                       random=NS(roll=lambda _: 0), load=lambda _: None,
+                       random=NS(roll=lambda _: 0), load=lambda _: None, trigger=lambda _: False, pstat=lambda _: 0,
                        spawn=lambda species, **_: spawned.append(species))
             exec(code, env)
             env['L231']()

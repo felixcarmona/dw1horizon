@@ -253,7 +253,7 @@ mod's `state.py`). "Not now" goes on into the resident's own talk and the offer 
 | Meramon | the restaurant counter (214, 215) | recruited, on the days it is the cook, after its first-meeting line |
 | Bakemon | lower File City | recruited and met (its first talk stays the game's own); after that it stands there at night |
 | Leomon | Birdra Transport | recruited |
-| Myotismon | the arena lobby (208, 223 after the ending) | at night (20:00 on) once the Grey Lord's circle is closed (R2): "Let him rest" in the lab, or later at the mansion when SkullGreymon was kept |
+| Myotismon | File City's top map | at night (00:00-05:00) once the Grey Lord's circle is closed (R2): "Let him rest" in the lab, or later at the mansion when SkullGreymon was kept |
 | Andromon | the Power Station (360) | recruited, at night (19:00-07:00; by day it is at Factorial Town and offers nothing) |
 | Monzaemon | Jijimon's house (206) | recruited |
 | Vegiemon | the meat farm, File City's top map | recruited (it keeps the farm then) |
