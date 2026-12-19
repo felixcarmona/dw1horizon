@@ -408,7 +408,7 @@ class CupLists(unittest.TestCase):
         # Panon's lists (2026-12-17): a species named in a list has the type; Champion and up are what the Type cups take.
         # 2026-12-18: the Rookies have types too (Panon's Rookie list; no cup takes them), and the NPC species 483 to 489 copy
         # the type of the species they are (FeralGreymon Greymon, Citramon Nanimon, Magemon Wizardmon, Kogamon Ninjamon,
-        # WereGururumon, MetalGururumon, ZwartOmnimon)
+        # WaruGururumon, MetalGururumon, ZwartOmnimon)
         self.assertIn('beetle', S.TYPES)
         counts = {k: sum(1 for t, s in self.species.items() if 'partner' in s and k in s['types'] and S.LEVELS.index(s['level']) >= 4) for k in S.TYPES}
         self.assertEqual({k: v for k, v in counts.items() if k != 'baby'}, {'dino': 44, 'wing': 59, 'animal': 60, 'human': 80, 'aberration': 57, 'beetle': 17})

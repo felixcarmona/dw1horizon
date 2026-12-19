@@ -793,7 +793,7 @@ class Species(IntEnum):
     Chicomon = 481
     BlackAgumon = 482
     FeralGreymon = 483
-    WereGururumon = 484
+    WaruGururumon = 484
     MetalGururumon = 485
     ZwartOmnimon = 486
     Citramon = 487
