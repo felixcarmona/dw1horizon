@@ -60,6 +60,10 @@
     "moves": ["Giga Freeze", "Aurora Freeze", "Whirlpool", "Tidal Wave"],
     "weights": [30, 25, 20, 25]
   },
+  "115": {
+    "moves": ["Megaton Punch", "Megalo Spark", "Thunder Justice", "Infinity Cannon"],
+    "weights": [40, 30, 30, 0]
+  },
   "130": {
     "moves": ["Megaton Punch", "Giga Freeze", "Dark Bolt", null],
     "weights": [40, 15, 25, 20]
@@ -72,6 +76,10 @@
     "moves": ["Giga Freeze", "Ice Statue", "Wind Cutter", null],
     "weights": [35, 15, 30, 20]
   },
+  "289": {
+    "moves": ["All Range Beam", "DG Dimension", "Delete Program", "Energy Bomb"],
+    "weights": [40, 30, 30, 0]
+  },
   "314": {
     "moves": ["Megaton Punch", "Buster Dive", "Black Gate", null],
     "weights": [30, 30, 30, 10]
@@ -79,6 +87,10 @@
   "327": {
     "moves": ["Megaton Punch", "Tremar", "Wind Cutter", null],
     "weights": [30, 30, 30, 10]
+  },
+  "402": {
+    "moves": ["Inifinity Burn", "Prominence Beam", "Meltdown", "Crimson Flare"],
+    "weights": [40, 30, 30, 0]
   },
   "404": {
     "moves": ["Inifinity Burn", "Megaton Punch", "Abyss Requiem", "Nightmare Syndromer"],
