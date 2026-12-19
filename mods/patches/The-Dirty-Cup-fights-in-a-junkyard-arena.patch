@@ -1,0 +1,27 @@
+From ecbdc5fa538d77fe467941c995aba5b7d72733a6 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 19 Dec 2026 08:29:52 +0000
+Subject: [PATCH] The Dirty Cup fights in a junkyard arena
+
+---
+ src/std/std_setup.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/src/std/std_setup.c b/src/std/std_setup.c
+index 0ebfc0fa..0bde5314 100644
+--- a/src/std/std_setup.c
++++ b/src/std/std_setup.c
+@@ -965,6 +965,10 @@ void STD_loadArenaAssets(id)
+ 	if (id == 0 && STD_ARENA_CUP == 15) {
+ 		slot = 43 - 23;
+ 	}
++	/* MOD (cup arenas): the Dirty Cup (17) fights in the junkyard, in the slot of cup 23, which fights in File City */
++	if (id == 0 && STD_ARENA_CUP == 17) {
++		slot = 23 - 23;
++	}
+ 	/* MOD (cup arenas): the Metallic Cup (16) fights in the arena of slot 21, the one the V-H Cup had */
+ 	if (id == 0 && STD_ARENA_CUP == 16) {
+ 		slot = 44 - 23;
+-- 
+2.55.0
+

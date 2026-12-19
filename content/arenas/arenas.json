@@ -1,16 +1,24 @@
 {
- "_comment": "The new cups' arenas, in cup order (cup 23 onwards). Each entry describes the five pictures the image generator makes for it (tools/cup_arenas.py prompts): floor tile, round medallion at the centre of the floor, low wall round the floor, the tall backdrop round the arena (its top rows also make the dark vault above), pillar face. The generated pictures are static and matte: no fire, water, smoke, glow, cloth or lettering (the script-drawn Fire arena, an exception, has painted lava and smoke) (the H of the old VH medallion was taken out when its arena passed to the Metallic Cup). The Champion, Ultimate and Mega cups no longer exist, and the Aberration cup has no arena of its own (it fights in File City): their slots keep their places (ids stay stable). Entry 1 (the Champion cup's, not held) keeps the glacier cavern, which the Cool Cup is held in; the Aqua Cup has the coral reef. \"split_medallion\": the medallion is stored in two halves (tools/cup_arenas.py). Entry 2 (the Ultimate cup's, not held) has the Fire Cup's volcano. Entry 3 (the Mega cup's, not held) has the Thunder Cup's storm terrace. Entry 20 (the Aberration cup's, never loaded for it) has the Gaia Cup's garden (the Gaia Cup is NATURE_CUP, 15; the entry named \"gaia\" is the Rock Cup's).",
+ "_comment": "The new cups' arenas, in cup order (cup 23 onwards). Each entry describes the five pictures the image generator makes for it (tools/cup_arenas.py prompts): floor tile, round medallion at the centre of the floor, low wall round the floor, the tall backdrop round the arena (its top rows also make the dark vault above), pillar face. The generated pictures are static and matte: no fire, water, smoke, glow, cloth or lettering (the script-drawn Fire arena, an exception, has painted lava and smoke) (the H of the old VH medallion was taken out when its arena passed to the Metallic Cup). The Champion, Ultimate and Mega cups no longer exist, and the Aberration cup has no arena of its own (it fights in File City): their slots keep their places (ids stay stable). Entry 1 (the Champion cup's, not held) keeps the glacier cavern, which the Cool Cup is held in; the Aqua Cup has the coral reef. \"split_medallion\": the medallion is stored in two halves (tools/cup_arenas.py). Entry 2 (the Ultimate cup's, not held) has the Fire Cup's volcano. Entry 3 (the Mega cup's, not held) has the Thunder Cup's storm terrace. Entry 20 (the Aberration cup's, never loaded for it) has the Gaia Cup's garden (the Gaia Cup is NATURE_CUP, 15; the entry named \"gaia\" is the Rock Cup's). Entry 0 (the Grade E cup's, never loaded for it: it fights in File City) has the Dirty Cup's junkyard (FILTH_CUP, 17).",
  "arenas": [
   {
-   "name": "rookie",
-   "cup": "ROOKIE_CUP",
-   "setting": "a simple village training yard",
-   "floor": "packed light tan earth, smoothed and trodden, with a few small pebbles and faint scuffs, divided into large squares by shallow straight grooves",
-   "corner": "light tan packed earth",
-   "medallion": "a ring of pale chalky limestone set flush in the earth, with a simple bold five-pointed star of raw pale wooden planks in the centre",
-   "wall": "a low solid barrier of raw pale wooden planks laid horizontally and nailed to thick posts, with a flat rail on top",
-   "backdrop": "a tall stockade of raw pale timber logs standing side by side, with simple wooden walkways and ladders across it, pale tan earth at its foot, the top of the logs cut to points",
-   "pillar": "the surface of a thick post of raw pale wood seen close up, its vertical grain and knots clear, with simple rope bands"
+   "name": "junkyard",
+   "cup": "FILTH_CUP",
+   "split_medallion": true,
+   "backdrop_rows": [
+    119,
+    52,
+    8,
+    4,
+    0
+   ],
+   "setting": "a scrapyard (drawn by script, our own art)",
+   "floor": "stained and cracked concrete slabs",
+   "corner": "rust brown",
+   "medallion": "a dented trash can lid lying in an old tyre, in two halves",
+   "wall": "patched corrugated scrap metal topped with old tyres",
+   "backdrop": "scrap heaps with wrecked cars, tyres, barrels, old fridges and televisions under a yard crane and a smoggy sky",
+   "pillar": "none: its place holds the medallion's left half"
   },
   {
    "name": "glacier",
