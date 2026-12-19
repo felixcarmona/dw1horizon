@@ -30,18 +30,23 @@ RIM = 6.5                       # rim width, mock-up units
 # drop tip above the cut: (ground y, radius as a fraction of the ring at the cut)
 TIP = [(-68, 1.0), (-78, 0.80), (-88, 0.50), (-99, 0.22), (-108, 0.10)]
 APEX = -120.0
-# the white neck: (ground y, radius); the rim shell never gets thinner than this
-NECK = [(-124.6, 7.7), (-112.6, 11.1), (-101.9, 21.1), (-93.8, 34.7)]
+# the white neck: (ground y, radius); the rim shell never gets thinner than this. As on Tanemon the stem flares into
+# the body: the profile only widens on the way down, and the stem's foot ring IS the shell's top ring
+NECK = [(-124.0, 9.6), (-112.6, 12.6), (-101.9, 21.1), (-93.8, 34.7)]
 STEM_DY = -111.4                # the sprout's own coordinates -> ground
-STEM = [(-12.6, 7.6, 9.1), (-20, 7.5, 8.8), (-44, 6.9, 7.9), (-52, 9.2, 9.7), (-59.6, 11.3, 11.4)]   # y, x radius, z radius
+STEM = [(-12.6, 9.6, 9.6), (-20, 8.0, 9.0), (-44, 6.9, 7.9), (-52, 9.2, 9.7), (-59.6, 11.3, 11.4)]   # y, x radius, z radius
 # one leaf in sprout coordinates: (distance from the axis, y, half width)
 LEAF = [(11.3, -59.6, 11.4), (20.1, -68.7, 20.3), (32.2, -72.6, 29.7), (48.5, -77.3, 42.6), (70.1, -82.7, 39.0),
         (91.9, -87.3, 35.5), (107.6, -90.1, 26.1), (119.5, -91.8, 17.1), (131.5, -92.8, 0.0)]
 LEAF_GREEN = (143, 168, 45)
 
 ROW_EYE, ROW_FUR, ROW_LEAF, ROW_FLAT = 0, 1, 2, 3
+BAND = 11.0                       # the rim along the bottom: painted on the body's own surface, up to this height
 LEAF_RECT = (0, 72, 32, 48)     # u, v, w, h: the leaf texture (Tanemon's page holds it at v 48)
 STEM_RECT = (40, 72, 4, 48)     # white (bottom of the strip) to green
+# the rim is the stem's white: the same texel and the same normal as the stem's foot, so the light treats them alike
+WHITE_UV = (STEM_RECT[0] + 1, STEM_RECT[1] + STEM_RECT[3] - 2)
+UP = (0, -1, 0)
 
 b = Baby('Nyokimon', DONOR)
 m = b.m
@@ -127,6 +132,22 @@ for d in donor_prims:
         source.append(([(donor_verts[ids[k]] + DOWN, np.array(d['uv'][k], float),
                          donor_norms[d['norms'][k if len(d['norms']) > 1 else 0]]) for k in c], (d['cba'] >> 6) - 488))
 body = []                         # the clipped triangles, for the rim's radii
+
+
+def clip(T, level, below):
+    """The part of triangle T of (point, uv, normal) below the height `level` (above it when not `below`)."""
+    inside = lambda q: (q[0][1] > level) == below
+    poly = []
+    for k in range(3):
+        a, bb = T[k], T[(k + 1) % 3]
+        if inside(a):
+            poly.append(a)
+        if inside(a) != inside(bb):
+            s = (level - a[0][1]) / (bb[0][1] - a[0][1])
+            poly.append(tuple(a[j] + (bb[j] - a[j]) * s for j in range(3)))
+    return poly
+
+
 for i in list(range(0, 91)) + [146, 147, 152, 208, 209, 214]:
     V, row = source[i]
     poly = []
@@ -141,7 +162,14 @@ for i in list(range(0, 91)) + [146, 147, 152, 208, 209, 214]:
     for j in range(1, len(poly) - 1):
         T = [poly[0], poly[j], poly[j + 1]]
         body.append([v[0] for v in T])
-        mesh.tri([v[0] for v in T], [v[1] for v in T], [v[2] for v in T], row)
+        flat = min(v[0][1] for v in T) > -0.5          # the underside keeps its fur: only a fallen pose shows it
+        for low, part in (((False, T),) if flat else ((False, clip(T, -BAND, False)), (True, clip(T, -BAND, True)))):
+            for i2 in range(1, len(part) - 1):
+                Q = [part[0], part[i2], part[i2 + 1]]
+                if low:                  # the rim under the body: the stem's white, lit like it
+                    mesh.tri([v[0] for v in Q], [WHITE_UV] * 3, [UP] * 3, ROW_FLAT)
+                else:
+                    mesh.tri([v[0] for v in Q], [v[1] for v in Q], [v[2] for v in Q], row)
 # the two triangles that close the sides where the ears were
 for k in (1, -1):
     P = [np.array(p, float) for p in ((63 * k, -62, 11), (50 * k, -73, 33), (59 * k, -73, -14))]
@@ -235,7 +263,7 @@ def neck_radius(y):
 
 
 SIDES = 14
-LEVELS = [0.0, -7.0, -22.0, -40.0, -55.0, -68.0, -80.0, -90.0, -101.9, -112.6, -124.6]
+LEVELS = [0.0, -7.0, -22.0, -40.0, -55.0, -68.0, -80.0, -90.0, -101.9, -112.6, STEM[0][0] + STEM_DY]
 
 
 def shell_point(k, j):
@@ -244,13 +272,8 @@ def shell_point(k, j):
     r = radius(th, min(-2.0, max(APEX + 1, y)))
     r = max((r + RIM) / math.cos(math.pi / SIDES) if y > APEX else 0.0, neck_radius(y))     # chords outside the rim
     if y == 0:
-        r -= 2 * RIM
+        r -= 2 * RIM                                # rounds the bottom corners into the rim on the body
     return np.array((r * math.sin(th), y, -r * math.cos(th)))
-
-
-# the rim is the stem's white: the same texel and the same normal as the stem's foot, so the light treats them alike
-WHITE_UV = (STEM_RECT[0] + 1, STEM_RECT[1] + STEM_RECT[3] - 2)
-UP = (0, -1, 0)
 
 
 shell = [[shell_point(k, j) for j in range(len(LEVELS))] for k in range(SIDES)]
@@ -266,7 +289,7 @@ for k in range(SIDES):
 # ------------------------------------------------------------------ the stem
 def stem_point(k, j):
     y, rx, rz = STEM[j]
-    th = 2 * math.pi * (k % 8) / 8
+    th = 2 * math.pi * (k % SIDES) / SIDES                     # the shell's sides, so the ring is shared
     return np.array((rx * math.sin(th), y + STEM_DY, -rz * math.cos(th)))
 
 
@@ -282,12 +305,17 @@ def around(p):
 
 
 STEM_WHITE = -20 + STEM_DY         # from here down the stem is plain white
-for k in range(8):
+for k in range(SIDES):
     for j in range(len(STEM) - 1):
         a0, b0, a1, b1 = stem_point(k, j), stem_point(k + 1, j), stem_point(k, j + 1), stem_point(k + 1, j + 1)
         outward = (a0 + b0 + a1 + b1) / 4 * (1, 0, 1)
         for P in ((a0, b0, b1), (a0, b1, a1)):
             mesh.tri(P, [stem_uv(p[1]) for p in P], [UP if p[1] >= STEM_WHITE else around(p) for p in P], ROW_FLAT, outward)
+
+# the stem's foot is closed from below: a fallen pose would otherwise look up into the tube
+for k in range(SIDES):
+    mesh.tri((stem_point(k, 0), stem_point(k + 1, 0), np.array((0, STEM[0][0] + STEM_DY, 0))), [WHITE_UV] * 3, [UP] * 3,
+             ROW_FLAT, (0, 1, 0))
 
 # the rounded notch between the two leaf roots
 TY, TX, TZ = STEM[-1][0] + STEM_DY, STEM[-1][1], STEM[-1][2]

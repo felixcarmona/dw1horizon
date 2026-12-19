@@ -70,9 +70,9 @@
    "donor_texture_sha256": "b0ad57afaae2242db397e88cf1027cf04210038101977803985621d3bb322a87",
    "mmd": {
     "delta": "content/modeldelta/babies/473-Nyokimon.MMD.mdelta",
-    "delta_sha256": "96a63954c303b6cb6d1a321bf633ee029b3e080e97fe333cd816d4c3037eb3be",
-    "sha256": "bdb77986ac55a4e0ac002f52ce74d39a5ffb00d2937945141327d584b2b34879",
-    "size": 38162
+    "delta_sha256": "2b2a7599b8a6f6e0157e5433422a89fc099863d2c82ba9963af7791d3aee9a7f",
+    "sha256": "fd6f135bc79248cc803ab2733dff96410f4035e19af688634d12b1ace78c1737",
+    "size": 40432
    },
    "tim": {
     "delta": "content/modeldelta/babies/473-Nyokimon.TIM.mdelta",
