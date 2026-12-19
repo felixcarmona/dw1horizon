@@ -362,11 +362,15 @@ static id screen_window;
  * UIWindow's safeAreaInsets (UIEdgeInsets: top, left, bottom, right, in points) */
 static void screen_insets(int wh) {
   typedef struct { double top, left, bottom, right; } Insets;   /* (CGFloat is a double on arm64) */
-  overlay_safe_top = overlay_safe_bottom = 0;
+  overlay_safe_top = overlay_safe_bottom = overlay_safe_corner = 0;
   int pw, ph; SDL_GetWindowSize(window, &pw, &ph);
-  if (!screen_window || pw <= 0 || ph <= pw) return;   /* (landscape: nothing moves) */
+  if (!screen_window || pw <= 0 || ph <= 0) return;
   Insets in = ((Insets (*)(id, SEL))objc_msgSend)(screen_window, sel_registerName("safeAreaInsets"));
   double scale = (double)wh / ph;
+  if (ph <= pw) {   /* (landscape: only the frame rate moves, in from the corner) */
+    overlay_safe_corner = (float)((in.left > in.right ? in.left : in.right) * 0.75 * scale);
+    return;
+  }
   overlay_safe_top = (float)(in.top * scale); overlay_safe_bottom = (float)(in.bottom * scale);
 }
 static void screen_find(void) {
@@ -607,6 +611,7 @@ static void picture_rect(int ww, int wh, int *dx, int *dy, int *dw, int *dh, int
 }
 
 static void tap_hud_draw(int ww, int wh);
+
 static void present(bool last) {
 #ifdef HORIZON_IOS
   Uint64 began = SDL_GetPerformanceCounter();
@@ -636,50 +641,11 @@ static void present(bool last) {
     overlay_pic_bottom = ww < wh ? overlay_safe_top + (float)dh : 0;
     gl.BindFramebuffer(GL_READ_FRAMEBUFFER, frame_is_hw ? fbo : sw_fbo);
     int sy0 = 0, sy1 = (int)frame_h, sx0 = sx, sx1 = sx + sw;
-    if (tap_on && tap_zoom_cur > 1.001f) {   /* tap mode's zoom: a part of the picture fills the rectangle */
-      float zz = tap_zoom_cur;
-      sx0 = sx + (int)(sw * tap_z0x); sx1 = sx0 + (int)(sw / zz);
-      sy0 = (int)(frame_h * tap_z0y); sy1 = sy0 + (int)(frame_h / zz);
-    }
     int pdx = dx, pdw = dw, ybot = dy, ytop = dy + dh;   /* where the picture's blit lands (the window's y goes up) */
-    bool pan_ahead = false;
-    if (tap_on && (tap_ctx & TAP_CTX_WALK) && have_tap_seen) {   /* a drag shows at once: the finger's move the game has not scrolled yet is shifted here, at the display's rate */
-      float pw = 240.0f * aspect, kx = (float)sw / pw, ky = (float)frame_h / 240.0f;
-      float rx = (float)(tap_state.pan_x - tap_seen_x), ry = (float)(tap_state.pan_y - tap_seen_y);
-      if (rx > 120) rx = 120; if (rx < -120) rx = -120; if (ry > 90) ry = 90; if (ry < -90) ry = -90;
-      if (rx != 0 || ry != 0) {
-        pan_ahead = true;
-        float w0 = (float)(sx1 - sx0), h0 = (float)(sy1 - sy0);
-        float nx0 = sx0 + rx * kx, nx1 = sx1 + rx * kx, ny0 = sy0 + ry * ky, ny1 = sy1 + ry * ky;
-        float cl = 0, cr = 0, ct = 0, cb = 0;   /* the part that would come from outside the frame: left black */
-        if (nx0 < sx) { cl = (sx - nx0) / w0; nx0 = (float)sx; }
-        if (nx1 > sx + sw) { cr = (nx1 - (sx + sw)) / w0; nx1 = (float)(sx + sw); }
-        if (ny0 < 0) { ct = -ny0 / h0; ny0 = 0; }
-        if (ny1 > (int)frame_h) { cb = (ny1 - (int)frame_h) / h0; ny1 = (float)frame_h; }
-        if (nx1 - nx0 > 1 && ny1 - ny0 > 1) {
-          sx0 = (int)nx0; sx1 = (int)nx1; sy0 = (int)ny0; sy1 = (int)ny1;
-          pdx = dx + (int)(dw * cl); pdw = dw - (int)(dw * (cl + cr));
-          ytop = dy + dh - (int)(dh * ct); ybot = dy + (int)(dh * cb);
-        }
-      }
-    }
     if (frame_is_hw && hw.bottom_left_origin)
       gl.BlitFramebuffer(sx0, (int)frame_h - sy1, sx1, (int)frame_h - sy0, pdx, ybot, pdx + pdw, ytop, GL_COLOR_BUFFER_BIT, GL_LINEAR);
     else   /* top-left origin: flip */
       gl.BlitFramebuffer(sx0, sy0, sx1, sy1, pdx, ytop, pdx + pdw, ybot, GL_COLOR_BUFFER_BIT, GL_LINEAR);
-    if (tap_on && tap_zoom_cur > 1.001f && !pan_ahead) {   /* the game's own clock and care bars keep their size and place: shown as the picture has them, not zoomed with the ground */
-      static const float hud[2][4] = { { 0, 0, 78, 82 }, { -66, 168, 0, 238 } };   /* game pixels from the picture's corner: left, top, right, bottom (a negative left is from the right edge) */
-      float pw = 240 * aspect;
-      for (int i = 0; i < 2; i++) {
-        float u0 = (hud[i][0] < 0 ? pw + hud[i][0] : hud[i][0]) / pw, u1 = (hud[i][2] <= 0 && i ? pw : hud[i][2]) / pw, v0 = hud[i][1] / 240, v1 = hud[i][3] / 240;
-        int fx0 = sx + (int)(sw * u0), fx1 = sx + (int)(sw * u1), fy0 = (int)(frame_h * v0), fy1 = (int)(frame_h * v1);
-        int ax0 = dx + (int)(dw * u0), ax1 = dx + (int)(dw * u1), gt0 = dy + dh - (int)(dh * v0), gt1 = dy + dh - (int)(dh * v1);   /* (the window's origin is its bottom left) */
-        if (frame_is_hw && hw.bottom_left_origin)
-          gl.BlitFramebuffer(fx0, (int)frame_h - fy1, fx1, (int)frame_h - fy0, ax0, gt1, ax1, gt0, GL_COLOR_BUFFER_BIT, GL_LINEAR);
-        else
-          gl.BlitFramebuffer(fx0, fy0, fx1, fy1, ax0, gt0, ax1, gt1, GL_COLOR_BUFFER_BIT, GL_LINEAR);
-      }
-    }
     gl.BindFramebuffer(GL_READ_FRAMEBUFFER, screen_fbo);
     static int checked;
     if (!checked++) { GLenum e = gl.GetError(); if (e) SDL_Log("first frame: GL error 0x%x", e); }
@@ -3125,6 +3091,7 @@ int main(int argc, char **argv) {
     { int ww, wh; SDL_GL_GetDrawableSize(window, &ww, &wh); touch = overlay_touch_bits(ww, wh); }
     if (tap_on) bits |= tap_pad_dirs();
     /* Start first, then Confirm: both at once is read as Start only by some loops (the new game's text) */
+    if (tap_on && tap_r2 > 0) { tap_r2--; bits |= 1 << 13; }
     if (tap_on && tap_start > 0) { tap_start--; bits |= 1 << 3; }
     else if (tap_on && tap_confirm > 0) { tap_confirm--; bits |= ((tap_ctx & 256u) ? 1 << 8 : 1 << 0); }   /* Confirm: Circle with JAPANESE CONTROLS, else Cross */
     if (tap_on && tap_cancel > 0) { tap_cancel--; bits |= 1 << 0; }

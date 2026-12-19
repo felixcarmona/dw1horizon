@@ -263,7 +263,7 @@ def make(ctx):
     disc += [('--file', *x.split('=', 1)) for x in ST.map_files(ctx, '') + BAL.files(ctx, '')]
     authored = ['SLUS_010.32'] + sorted({f'{o}_REL.BIN' for o in f['overlays']} | {'SHOP_REL.BIN'}) + \
         (['SCN/MENU_REL.BIN'] if f.get('overlay_menu') else []) + \
-        (['SCN/DUEL_REL.BIN'] if f.get('overlay_duel') else []) + lang_ovl_files
+        (['SCN/DUEL_REL.BIN'] if f.get('overlay_duel') else []) + lang_ovl_files + ['SCN/TAPMOD.BIN']  # (tap mode's module: written by build-full.sh)
     return P, disc, new, authored
 
 

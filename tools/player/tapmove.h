@@ -24,26 +24,30 @@ typedef struct {
   uint32_t pic_w;        /* host: the picture's width in game pixels (320, or the wide picture's) */
   uint32_t game;         /* game, rewritten every frame (the host clears it after reading, so a silent game reads 0):
                           bit 0 alive, bit 1 a text box waits, bit 2 a list menu is open */
-  int32_t pan_x, pan_y;  /* host: how far a drag has moved the camera, in picture pixels (the finger's move, reversed) */
+  int32_t pan_x, pan_y;  /* host: every drag's move added up, in picture pixels (the finger's move, reversed). Only its change
+                          since the game last looked means anything: the game owns the view, the host never moves it back */
   int16_t foot_x, foot_y;/* game: where the Tamer's feet are in the picture, from its centre */
   uint32_t scroll;         /* host: a count of the menu swipe's steps (down counts up) */
-  int32_t seen_x, seen_y;  /* game: the drag (pan_x/pan_y) it has taken into the view so far: what is above it is still to show */
+  int32_t seen_x, seen_y;  /* game: how far the view is from its place on the Tamer now (0, 0: at home) */
+  uint32_t held;           /* host: a finger is down on the field (the game does not take the view home under it) */
+  uint32_t zoom;           /* host: how much larger the game draws the field, in 1/256 */
+  int16_t zoom_x, zoom_y;  /* host: the point of the picture, from its centre, that the larger view is centred on */
 } TapBlock;
 
 static bool tap_on;                 /* --tap, or the setting */
 /* the field's view: a drag pans the camera (the game does it, from pan_x/pan_y), a pinch or the wheel zooms (the host crops the picture) */
-#define TAP_ZOOM_MAX 2.5f
+#define TAP_ZOOM_MAX 1.9f   /* (the GPU draws no shape over 511 lines: the game's tallest, 256, stays under it) */
 static float tap_zoom = 1.0f;       /* what the player asked for, 1 .. TAP_ZOOM_MAX */
 static float tap_zoom_cur = 1.0f;   /* what is shown: eased, and 1 off the field */
 static float tap_zcx = 0.5f, tap_zcy = 0.5f;   /* the crop's centre, as fractions of the picture */
 static float tap_z0x, tap_z0y;      /* the crop's top left, as fractions of the picture */
-static float tap_panf_x, tap_panf_y, tap_lx, tap_ly;   /* the pan so far (picture pixels), where the finger was last */
-static bool tap_free_cam;           /* the player panned and has not walked since: the zoom does not hold the Tamer in view */
+static float tap_panf_x, tap_panf_y, tap_lx, tap_ly;   /* every drag added up (picture pixels), where the finger was last */
+static bool tap_free_cam;           /* the player panned and the view is not back on the Tamer: the zoom does not hold the Tamer in view */
 static bool tap_pinch;              /* a second finger is down: this touch is a zoom */
 static TapBlock tap_state;          /* what the host knows */
 static bool tap_dirty;
-static int32_t tap_seen_x, tap_seen_y;   /* what the game has scrolled of the drag */
-static bool have_tap_seen;
+static uint32_t tap_wrote_seq;      /* what the block was last given: anything else found there came with a loaded state */
+static int32_t tap_wrote_x, tap_wrote_y;
 static uint32_t tap_drag_ms, tap_frame_n;   /* the frame the view was last dragged at, and the frame now */
 static uint32_t tap_ctx;            /* what the game said last frame */
 static float tap_ax, tap_ay;        /* where the finger last made a step, in window pixels */
@@ -59,6 +63,7 @@ static bool tap_pad_mode(void) { return (tap_ctx & 1) && !(tap_ctx & (2u | 4u | 
 /* the pad's directions are also a drag's in a battle (the fighters take them) */
 static bool tap_drag_mode(void) { return tap_pad_mode() || ((tap_ctx & 32u) && !(tap_ctx & (2u | 4u | 16u))); }
 static int tap_start;               /* frames left of a Start press: a tap where the game is not running yet (the intro, the title) */
+static int tap_r2;                  /* frames left of an R2 press: a tap on a battle's speed button */
 static int tap_confirm;             /* frames left of a Confirm press the host adds (a tap on a text box or a menu) */
 #define TAP_CTX_TEXT 2u
 #define TAP_CTX_MENU 4u
@@ -109,6 +114,13 @@ static void tap_press(int wx, int wy, int dx, int dy, int dw, int dh, int pic_w,
   if (is_new) {
     tap_ax = wx; tap_ay = wy; tap_swiped = false; tap_held = 0; tap_pinch = false;
     tap_defer = ((tap_ctx & (TAP_CTX_MENU | TAP_CTX_UI)) && !(tap_ctx & (TAP_CTX_BATTLE | TAP_CTX_WALK))) || (tap_ctx & TAP_CTX_WALK);   /* on the field the walk starts when the finger lifts: a drag pans */
+    /* a battle's speed button (the game draws it 126 right of the console's left edge, 96 under the middle, for a pad's
+       R2; mod_qol.c): a finger on it presses R2, and is no tap of the fight's */
+    int bx = tap_state.x - (pic_w / 2 - 160 + 126), by = tap_state.y;
+    if ((tap_ctx & TAP_CTX_BATTLE) && !(tap_ctx & TAP_CTX_TEXT) && bx >= -10 && bx <= 34 && by >= 84 && by <= 119) {
+      tap_r2 = 6; tap_swiped = true; tap_defer = false; tap_dirty = true;
+      return;
+    }
     if (tap_defer) { tap_sx = tap_state.x; tap_sy = tap_state.y; }   /* the tap happens when the finger lifts, if it did not drag */
     else tap_state.seq++;
     if (getenv("HZ_TAP_DEBUG")) fprintf(stderr, "tap: ctx=%u seq=%u\n", tap_ctx, tap_state.seq);
@@ -141,7 +153,10 @@ static void tap_publish(uint8_t *ram, size_t size) {
   was_on = true;
   TapBlock *b = (TapBlock *)(ram + TAP_OFFSET);
   tap_frame_n++;
-  have_tap_seen = b->magic == TAP_MAGIC; tap_seen_x = b->seen_x; tap_seen_y = b->seen_y;
+  if (b->magic == TAP_MAGIC && (b->seq != tap_wrote_seq || b->pan_x != tap_wrote_x || b->pan_y != tap_wrote_y)) {   /* a state was loaded (resume, quick load): its counts go on, or the game takes them for a new tap and a drag */
+    tap_state.seq = b->seq + (tap_state.seq - tap_wrote_seq);
+    tap_state.pan_x = b->pan_x; tap_state.pan_y = b->pan_y; tap_panf_x = (float)b->pan_x; tap_panf_y = (float)b->pan_y;
+  }
   {   /* the game runs its field loop every second or third frame, so what it said lives a few frames */
     static uint32_t last = 0xffff; static int ttl;
     uint32_t c = b->magic == TAP_MAGIC ? b->game : 0;
@@ -150,20 +165,19 @@ static void tap_publish(uint8_t *ram, size_t size) {
     if (tap_ctx != last && getenv("HZ_TAP_DEBUG")) fprintf(stderr, "tap: game context %u\n", tap_ctx), last = tap_ctx;
   }
   if (getenv("HZ_TAP_DEBUG") && b->magic == TAP_MAGIC) { static unsigned n; if ((n++ % 10) == 0) fprintf(stderr, "foot %d %d pan %d %d ctx %u\n", b->foot_x, b->foot_y, b->pan_x, b->pan_y, tap_ctx); }
-  if (tap_free_cam && (tap_ctx & TAP_CTX_WALK) && !tap_state.down && tap_frame_n - tap_drag_ms > 240) {   /* the view was left away from the Tamer: it comes back by itself */
-    tap_panf_x *= 0.92f; tap_panf_y *= 0.92f;
-    if (fabsf(tap_panf_x) < 1 && fabsf(tap_panf_y) < 1) { tap_panf_x = tap_panf_y = 0; tap_free_cam = false; }
-    tap_state.pan_x = (int32_t)lroundf(tap_panf_x); tap_state.pan_y = (int32_t)lroundf(tap_panf_y);
-  }
+  /* the game takes the view home (a walk, or left alone a while) and says where it is: at home again, the zoom holds the Tamer */
+  if (tap_free_cam && !(tap_state.down && tap_swiped) && tap_frame_n - tap_drag_ms > 12 && b->magic == TAP_MAGIC && !b->seen_x && !b->seen_y) tap_free_cam = false;
   {   /* the zoom: only on the field (a text box, a menu or a battle shows the whole picture), eased; the crop keeps the Tamer in view unless the player panned away */
     static float env = -1; if (env < 0) env = getenv("HZ_TAP_ZOOM") ? (float)atof(getenv("HZ_TAP_ZOOM")) : 0;
     if (env >= 1.0f) tap_zoom = env;
     float target = (tap_ctx & TAP_CTX_WALK) ? tap_zoom : 1.0f;
     tap_zoom_cur += (target - tap_zoom_cur) * 0.25f;
     if (fabsf(target - tap_zoom_cur) < 0.01f) tap_zoom_cur = target;
-    float z = tap_zoom_cur, hw = 0.5f / z, cx = 0.5f, cy = 0.5f;
-    if (z > 1.001f && b->magic == TAP_MAGIC && tap_state.pic_w) {
-      float tx = (b->foot_x + tap_state.pic_w / 2.0f) / tap_state.pic_w, ty = (b->foot_y + 120.0f) / 240.0f, m = hw * 0.35f;
+    float z = tap_zoom_cur, hw = 0.5f / z, cx = 0.5f, cy = 0.5f, tx = 0.5f, ty = 0.5f;
+    bool tamer = z > 1.001f && b->magic == TAP_MAGIC && tap_state.pic_w;
+    if (tamer) {
+      tx = (b->foot_x + tap_state.pic_w / 2.0f) / tap_state.pic_w; ty = (b->foot_y + 120.0f) / 240.0f;
+      float m = hw * 0.35f;
       if (!tap_free_cam) {
         if (tx < cx - hw + m) cx = tx + hw - m; else if (tx > cx + hw - m) cx = tx - hw + m;
         if (ty < cy - hw + m) cy = ty + hw - m; else if (ty > cy + hw - m) cy = ty - hw + m;
@@ -174,9 +188,17 @@ static void tap_publish(uint8_t *ram, size_t size) {
     if (tap_zcy < hw) tap_zcy = hw; if (tap_zcy > 1 - hw) tap_zcy = 1 - hw;
     tap_z0x = tap_zcx - hw; tap_z0y = tap_zcy - hw;
   }
+  {   /* the game draws the zoom itself: it is told how much, and about which point */
+    float pw = tap_state.pic_w ? tap_state.pic_w : 320.0f;
+    b->zoom = (uint32_t)(tap_zoom_cur * 256 + 0.5f);
+    b->zoom_x = (int16_t)lrintf((tap_z0x + 0.5f / tap_zoom_cur - 0.5f) * pw);
+    b->zoom_y = (int16_t)lrintf((tap_z0y + 0.5f / tap_zoom_cur - 0.5f) * 240);
+  }
   b->scroll = tap_state.scroll; b->pan_x = tap_state.pan_x; b->pan_y = tap_state.pan_y;
+  b->held = tap_state.down && (tap_ctx & TAP_CTX_WALK);
   b->x = tap_state.x; b->y = tap_state.y; b->down = (tap_ctx & TAP_CTX_WALK) ? 0 : tap_state.down; b->pic_w = tap_state.pic_w;
     b->seq = tap_state.seq; b->game = 0; b->magic = TAP_MAGIC;
+  tap_wrote_seq = b->seq; tap_wrote_x = b->pan_x; tap_wrote_y = b->pan_y;
   tap_dirty = false;
 }
 #endif

@@ -1,40 +1,139 @@
-From b82aac617897b8748681bb23f727cbf911ad5a13 Mon Sep 17 00:00:00 2001
+From 50b480bcfa7468cff9102100271ab798c4c157af Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  (Horizon Play, 8 MB)
 
 ---
- src/btl/battle_main.c     |    2 +
- src/dget/dget.c           |   30 +-
- src/doo2/doo2.c           |   35 +-
- src/duel/duel.c           |   90 ++-
- src/fish/fish.c           |   43 +-
- src/main/battle_tick.c    |   36 +-
- src/main/bubble.c         |    5 +-
- src/main/game_menu.c      |  403 ++++++++++++--
- src/main/inventory.c      |  103 +++-
- src/main/main.c           |   19 +-
- src/main/main_menu.c      |   74 +++
- src/main/map.c            |   32 +-
- src/main/mod_feed.c       |   24 +-
- src/main/mod_lab_menu.inc |   40 +-
- src/main/model.c          |    2 +
- src/main/new_game.c       |    5 +-
- src/main/script_common.c  |   72 ++-
- src/main/script_textbox.c |   41 +-
- src/main/tamer.c          | 1083 +++++++++++++++++++++++++++++++++++++
- src/main/ui.c             |    5 +
- src/main/utils2.c         |   13 +
- src/main/world_object.c   |    3 +
- src/shop/script_menu.c    |   92 +++-
- src/std/std_hud.c         |   37 +-
- src/std/std_main.c        |    2 +
- src/vs/vs_combat.c        |    2 +
- 26 files changed, 2217 insertions(+), 76 deletions(-)
+ config/us/overlay.ld            |   10 +
+ mk/version/us.mk                |    4 +
+ src/btl/battle_hud.c            |    9 +
+ src/btl/battle_main.c           |    2 +
+ src/dget/dget.c                 |   30 +-
+ src/doo2/doo2.c                 |   35 +-
+ src/duel/duel.c                 |   90 ++-
+ src/fish/fish.c                 |   43 +-
+ src/main/battle_tick.c          |   36 +-
+ src/main/bubble.c               |   35 +-
+ src/main/city_residents_extra.h |    4 +-
+ src/main/clock.c                |    3 +
+ src/main/game_menu.c            |  411 ++++++++++-
+ src/main/inventory.c            |  103 ++-
+ src/main/main.c                 |   30 +-
+ src/main/main_menu.c            |   74 ++
+ src/main/map.c                  |   85 ++-
+ src/main/mod_feed.c             |   24 +-
+ src/main/mod_lab_menu.inc       |   40 +-
+ src/main/mod_tapexits.inc       |  329 +++++++++
+ src/main/mod_tapmod.c           |  677 ++++++++++++++++++
+ src/main/mod_tapnav.inc         |  632 +++++++++++++++++
+ src/main/model.c                |    2 +
+ src/main/new_game.c             |    5 +-
+ src/main/script_common.c        |   72 +-
+ src/main/script_textbox.c       |   41 +-
+ src/main/tamer.c                | 1158 ++++++++++++++++++++++++++++++-
+ src/main/ui.c                   |    5 +
+ src/main/utils2.c               |   13 +
+ src/main/world_object.c         |    3 +
+ src/shop/script_menu.c          |   96 ++-
+ src/std/std_hud.c               |   44 +-
+ src/std/std_main.c              |    2 +
+ src/vs/vs_combat.c              |    2 +
+ 34 files changed, 4065 insertions(+), 84 deletions(-)
+ create mode 100644 src/main/mod_tapexits.inc
+ create mode 100644 src/main/mod_tapmod.c
+ create mode 100644 src/main/mod_tapnav.inc
 
+diff --git a/config/us/overlay.ld b/config/us/overlay.ld
+index a49c92a4..56e35d05 100644
+--- a/config/us/overlay.ld
++++ b/config/us/overlay.ld
+@@ -8,6 +8,16 @@ SECTIONS
+     }
+     ASSERT(SIZEOF(.ZH) <= 0xF800, "Chinese runtime exceeds its extra-RAM module slot")
+ 
++    .TAP 0x80680000 : AT(0) {
++        BUILD_DIR/src/main/mod_tapmod.c.o(.text.* .rodata .rodata.* .data.* .bss.* .sdata.* .sbss.* .bss COMMON);
++        /* tamer.c's way finding and tap aiming too (the executable has no room): all reached only from tapSteer, after the module
++         * is read */
++        BUILD_DIR/src/main/tamer.c.o(.text.nav* .text.tapSolve* .text.tapPlan* .text.tapAim* .text.tapArrive* .text.tapPickNpc*
++            .text.tapTileOf* .text.tapNpcAt*);
++        . = ALIGN(., 4);
++    }
++    ASSERT(SIZEOF(.TAP) <= 0x8000, "the tap module exceeds its extra-RAM slot")
++
+ 	OVERLAY OVL_BTL_BASE : NOCROSSREFS
+ 	{
+ 		.BTL {
+diff --git a/mk/version/us.mk b/mk/version/us.mk
+index 134916b4..efb707f8 100644
+--- a/mk/version/us.mk
++++ b/mk/version/us.mk
+@@ -77,6 +77,7 @@ MAIN_C_SRC := \
+ 	src/main/mod_screen.c \
+ 	src/main/mod_options.c \
+ 	src/main/chinese.c \
++	src/main/mod_tapmod.c \
+ 	src/main/mod_feed.c \
+ 	src/main/mod_qol.c \
+ 	src/main/tfs_stream.c \
+@@ -138,6 +139,8 @@ $(eval $(call unit,MAIN,main))
+ # MOD (menu overlay, docs/mods/memory.md "The menu overlay"): most of main_menu.c's code is linked into .MENU
+ # (config/us/overlay.ld), read where a card menu opens; the file stays a MAIN source
+ OVERLAY += MENU ZH
++# MOD (tap mode): the portals, linked into extra RAM (config/us/overlay.ld) and read from TAPMOD.BIN
++OVERLAY += TAP
+ 
+ # MOD (card duels, docs/mods/card-duels.md): the duel's rules and screen, an overlay read by script routine 20.
+ # No small data: an overlay's is out of the executable's GP window
+@@ -279,5 +282,6 @@ $(eval $(call overlay,VS,vs))
+ 
+ # Extra-RAM globals are outside the resident GP window.
+ $(BUILD_DIR)/src/main/chinese.c.o: GCC_FLAGS += -G0
++$(BUILD_DIR)/src/main/mod_tapmod.c.o: GCC_FLAGS += -G0
+ # MOD (online battles): run from a copy above 2 MB, so no data of its own (no jump tables)
+ $(BUILD_DIR)/src/dget/online_dress.c.o: GCC_FLAGS += -fno-jump-tables
+diff --git a/src/btl/battle_hud.c b/src/btl/battle_hud.c
+index fd138b96..644b89b5 100644
+--- a/src/btl/battle_hud.c
++++ b/src/btl/battle_hud.c
+@@ -293,11 +293,14 @@ void BTL_drawHoveredCommandName(void)
+ 	renderString(0, -0x8c - MOD_EDGE, -0x42, 0x90, 0xc, 0, 0xd8, 7, 1);
+ }
+ 
++int32_t modTapMash(void); /* tamer.c */
++
+ void BTL_initializeFinisherChargeup(void)
+ {
+ 	SVECTOR v;
+ 	VECTOR *loc;
+ 
++	modTapMash(); /* MOD (tap mode): the tap that sent the finisher does not count */
+ 	COMBAT_DATA_PTR->player.finisherChargeup[0] = 0;
+ 	COMBAT_DATA_PTR->player.remainingChargeupTime[0] = BMS(CHG_WINDOW);
+ 	COMBAT_DATA_PTR->fighter[0].finisherProgress = 0;
+@@ -335,6 +338,8 @@ void BTL_initializeFinisherChargeup(void)
+ 	addObject(0x19a, 0, (TickFunction)BTL_tickFinisherChargeup, (RenderFunction)BTL_renderFinisherChargeup);
+ }
+ 
++int32_t modTapMash(void); /* tamer.c */
++
+ void BTL_tickFinisherChargeup(void)
+ {
+ 	int32_t up;
+@@ -349,6 +354,10 @@ void BTL_tickFinisherChargeup(void)
+ 		up = 1;
+ 	}
+ 
++	if (modTapMash()) { /* MOD (tap mode) */
++		up = 1;
++	}
++
+ 	if ((COMBAT_DATA_PTR->player.finisherChargeup[0] < BM(CHG_MAX)) && (up != 0)) {
+ 		/* MOD (battle speed): at x2 the window lasts half the real time, so a press counts twice */
+ 		COMBAT_DATA_PTR->player.finisherChargeup[0] += MOD_TICK_FAST ? 2 * BM(CHG_PRESS) : BM(CHG_PRESS);
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
-index e965e328e..d88fec93c 100644
+index e965e328..d88fec93 100644
 --- a/src/btl/battle_main.c
 +++ b/src/btl/battle_main.c
 @@ -74,6 +74,7 @@ void startBattleIdleAnimation(DigimonEntity *entity, Stats *stats, int32_t flags
@@ -54,10 +153,10 @@ index e965e328e..d88fec93c 100644
  		}
  		BATTLE_FRAME_COUNT++;
 diff --git a/src/dget/dget.c b/src/dget/dget.c
-index d14055b5c..b5debf2a4 100644
+index b5448d04..670856b7 100644
 --- a/src/dget/dget.c
 +++ b/src/dget/dget.c
-@@ -771,10 +771,15 @@ void renderTournamentTextbox(void)
+@@ -781,10 +781,15 @@ void renderTournamentTextbox(void)
  	renderString(0, posX + CAL_TITLE_W - 20, posY, 16, 0xc, CAL_R1_U, CAL_GLYPH_Y, 5, 1);
  }
  
@@ -73,7 +172,7 @@ index d14055b5c..b5debf2a4 100644
  
  	if ((UI_BOX_DATA[3].state != 0) ||
  	    (UI_BOX_DATA[2].state != 1) ||
-@@ -796,13 +801,34 @@ void tickTournamentSchedule(void)
+@@ -806,13 +811,34 @@ void tickTournamentSchedule(void)
  
  	index = TOURNAMENT_SELECTED_ROW;
  	count = CAL_COUNT;
@@ -111,7 +210,7 @@ index d14055b5c..b5debf2a4 100644
  			writePStat(PSTAT_TOURNAMENT_ID, entry & 0x3f);
  			SCRIPT_STATE_2 = 3;
 diff --git a/src/doo2/doo2.c b/src/doo2/doo2.c
-index ccb973524..3f87d8728 100644
+index ccb97352..3f87d872 100644
 --- a/src/doo2/doo2.c
 +++ b/src/doo2/doo2.c
 @@ -48,6 +48,9 @@ void DOO2_renderTriShard(Doo2Shard *drift, int32_t unused1, int16_t speed, int16
@@ -182,7 +281,7 @@ index ccb973524..3f87d8728 100644
  		playSound(0, 3);
  	}
 diff --git a/src/duel/duel.c b/src/duel/duel.c
-index 57ac34232..c78337a63 100644
+index 57ac3423..c78337a6 100644
 --- a/src/duel/duel.c
 +++ b/src/duel/duel.c
 @@ -1520,10 +1520,65 @@ static void duelCursorStep(int32_t step)
@@ -315,7 +414,7 @@ index 57ac34232..c78337a63 100644
  			duelFinish();
  			return;
 diff --git a/src/fish/fish.c b/src/fish/fish.c
-index 23f7b33b3..9851816bc 100644
+index 23f7b33b..9851816b 100644
 --- a/src/fish/fish.c
 +++ b/src/fish/fish.c
 @@ -135,6 +135,9 @@ int32_t FISH_isWithinCastRange(VECTOR *pos, int32_t extra);
@@ -384,7 +483,7 @@ index 23f7b33b3..9851816bc 100644
  
  	createAnimatedUIBox(menu->boxId, 0, features, &menu->finalPos, &menu->startPos,
 diff --git a/src/main/battle_tick.c b/src/main/battle_tick.c
-index 1412aa431..e0b70d401 100644
+index 1412aa43..e0b70d40 100644
 --- a/src/main/battle_tick.c
 +++ b/src/main/battle_tick.c
 @@ -1,3 +1,4 @@
@@ -463,10 +562,10 @@ index 1412aa431..e0b70d401 100644
  		    COMBAT_DATA_PTR->fighter[0].finisherGoal) {
  			COMBAT_DATA_PTR->player.bufferedCommand[0] = 0xb;
 diff --git a/src/main/bubble.c b/src/main/bubble.c
-index 5ee391129..d09a598d1 100644
+index 2a485539..a915e04e 100644
 --- a/src/main/bubble.c
 +++ b/src/main/bubble.c
-@@ -762,6 +762,7 @@ static void drawRingBubble(int32_t j, int32_t cx, int32_t cy, int32_t depth,
+@@ -764,6 +764,7 @@ static void drawRingBubble(int32_t j, int32_t cx, int32_t cy, int32_t depth,
  #define RING_BADGE_H	12
  
  extern int32_t MOD_FEED_HINT;
@@ -474,7 +573,7 @@ index 5ee391129..d09a598d1 100644
  int32_t MOD_RING_BADGE = 0; /* the badge's size in ticks, 0..RING_BADGE_TICKS */
  
  /* the badge centred on (x, y); k as renderConditionRing's, size 0..256 */
-@@ -890,7 +891,9 @@ static void renderConditionRing(int32_t x, int32_t y, int32_t depth,
+@@ -892,7 +893,9 @@ static void renderConditionRing(int32_t x, int32_t y, int32_t depth,
  			bx0 = right + RING_BADGE_W * 16 / 3;
  			by0 = bottom + 96;
  		}
@@ -485,8 +584,104 @@ index 5ee391129..d09a598d1 100644
  			    (MOD_RING_BADGE * 256) / RING_BADGE_TICKS);
  	}
  	MOD_RING_SHOWN[2] = big < 0 ? 0 :
+@@ -933,6 +936,30 @@ static int32_t ringAnyBubble(void)
+ #define FARM_PSTAT_DAYS		31
+ #define FARM_SCALE		((0x6000 * RING_SIZE) >> 8)	/* the size of the partner's bubbles */
+ 
++int32_t modTapTitleBackOn(void); /* tamer.c: the host is in tap mode */
++
++/* MOD (tap mode): the view can be dragged off the partner. Its bubbles are then not drawn: the clamps that keep them inside the
++ * picture would stand them far from it. */
++static int32_t bubbleOffView(Entity *entity)
++{
++	SVECTOR pos;
++	DVECTOR feet;
++	DVECTOR head;
++	int32_t x;
++
++	if (!modTapTitleBackOn()) {
++		return 0;
++	}
++	pos.vx = entity->posData->location.vx;
++	pos.vy = entity->posData->location.vy;
++	pos.vz = entity->posData->location.vz;
++	worldPosToScreenPos(&pos, &feet);
++	pos.vy -= DIGI_PARA(entity->type).height;
++	worldPosToScreenPos(&pos, &head);
++	x = feet.vx + DRAWING_OFFSET_X;
++	return x < 0 || x > MOD_SCREEN_W || feet.vy + DRAWING_OFFSET_Y < 8 || head.vy + DRAWING_OFFSET_Y > 232;
++}
++
+ static void renderFarmBubble(void)
+ {
+ 	Entity *entity = ENTITY_TABLE[FARM_ENTITY];
+@@ -954,7 +981,7 @@ static void renderFarmBubble(void)
+ 	pos.vy = -DIGI_PARA(entity->type).height + 20 - 65 + entity->posData->location.vy +
+ 		 ((_sin((((MOD_RING_CLOCK % 20) * 4096 + MOD_RENDER_ALPHA) * 512) / 81920) * 12) >> 12);
+ 	depth = worldPosToScreenPos(&pos, &screen);
+-	if ((depth <= 0x200) || (depth >= 0x10000)) {
++	if ((depth <= 0x200) || (depth >= 0x10000) || bubbleOffView(entity)) {
+ 		return;
+ 	}
+ 	/* the partner's hungry icon on its first frame and the whole bubble, tail included. Nearer in the ordering
+@@ -984,7 +1011,7 @@ void renderConditionRingObject(int32_t instanceId)
+ 	}
+ 	if ((MOD_STATUS_BUBBLES == 0) || (IS_IN_MENU == 1) || (GAME_STATE != 0) ||
+ 	    ((PARTNER_STATE != 1) && (PARTNER_STATE != 0xa)) ||
+-	    (entity == NULL) || (ringAnyBubble() == 0 && MOD_RING_BADGE == 0)) {
++	    (entity == NULL) || (ringAnyBubble() == 0 && MOD_RING_BADGE == 0) || bubbleOffView(entity)) {
+ 		MOD_RING_SHOWN[2] = 0;
+ 		return;
+ 	}
+@@ -1118,7 +1145,7 @@ void renderConditionBubble(int32_t instanceId)
+ 
+ 	bubble = &CONDITION_BUBBLES[instanceId];
+ 
+-	if ((IS_IN_MENU == 1) || (MOD_STATUS_BUBBLES != 0)) {
++	if ((IS_IN_MENU == 1) || (MOD_STATUS_BUBBLES != 0) || bubbleOffView(bubble->entity)) {
+ 		return;
+ 	}
+ 
+diff --git a/src/main/city_residents_extra.h b/src/main/city_residents_extra.h
+index 49b8a53a..5405832a 100644
+--- a/src/main/city_residents_extra.h
++++ b/src/main/city_residents_extra.h
+@@ -1,3 +1,3 @@
+ /* Generated from content/tables/city-residents.json. */
+-#define CITY_RESIDENTS_EXTRA_COUNT 20
+-static const uint16_t CITY_RESIDENTS_EXTRA[] = {184, 185, 193, 229, 235, 241, 243, 251, 257, 263, 267, 273, 280, 282, 287, 290, 294, 321, 351, 353};
++#define CITY_RESIDENTS_EXTRA_COUNT 19
++static const uint16_t CITY_RESIDENTS_EXTRA[] = {184, 185, 193, 219, 229, 235, 241, 243, 257, 263, 273, 280, 282, 287, 290, 294, 321, 351, 353};
+diff --git a/src/main/clock.c b/src/main/clock.c
+index 19ef4b89..9a9d78ca 100644
+--- a/src/main/clock.c
++++ b/src/main/clock.c
+@@ -24,6 +24,7 @@ void addTamerLevel(int32_t chance, int32_t amount);
+ void updateBGM();
+ void renderStatusBars(int32_t x); /* x: the bars' left edge */
+ void modStrengthMarks(void); /* btl.c: MOD (danger mark) */
++void modTapFixed(int32_t slot, int32_t end); /* tamer.c: MOD (tap mode) */
+ void tickStatusBarsSlide(int32_t isGameTimeRunning);
+ 
+ extern uint16_t LAST_HANDLED_FRAME;
+@@ -353,6 +354,7 @@ void renderGameClock(int32_t instanceId)
+ 	uint8_t frame;
+ 	int32_t x = modClockX();
+ 
++	modTapFixed(0, 0);
+ 	if (MOD_DAYTIME[MOD_DT_CLOCK_TO] < 0 || (HOUR >= MOD_DAYTIME[MOD_DT_CLOCK_FROM] && HOUR < MOD_DAYTIME[MOD_DT_CLOCK_TO])) {
+ 		isNight = 0;
+ 	} else {
+@@ -386,6 +388,7 @@ void renderGameClock(int32_t instanceId)
+ 	renderDigitalClock(x + 6, -46);
+ 
+ 	renderStatusBars(modTickLerp(modSlidePrev[1], STATUS_UI_OFFSET_X) + 20 + (MOD_SCREEN_HALF - 160));
++	modTapFixed(0, 1);
+ 	modStrengthMarks();
+ }
+ 
 diff --git a/src/main/game_menu.c b/src/main/game_menu.c
-index 75e765b25..4d7068889 100644
+index bfd2cf0a..74a6e88f 100644
 --- a/src/main/game_menu.c
 +++ b/src/main/game_menu.c
 @@ -193,7 +193,11 @@ void renderMedalView(void);
@@ -654,21 +849,15 @@ index 75e765b25..4d7068889 100644
  		}
  		if ((DIGIMON_MENU_STATE == 1) && (isKeyDown(CONFIRM_BUTTON) != 0)) {
  			if (MENU_STATE == 1) {
-@@ -3408,13 +3472,65 @@ void lookPageClose(void)
+@@ -3408,13 +3472,75 @@ void lookPageClose(void)
  	drawString(buf, 0, 0xe4);
  }
  
 +static int32_t lookTapSave; /* MOD (tap mode): the new game's page was confirmed by its button (lookPageQuiz ends the page) */
 +
- void lookPageInput(void)
- {
- 	int32_t step = 0;
- 	int32_t row;
- 	int32_t n;
--
--	if (isKeyDown(CONFIRM_BUTTON) != 0) { /* save: the page closes with the look as it is */
-+	int32_t tapStep = 0;
-+	int32_t tapSave = 0;
++/* MOD (tap mode): the Look page's touch, apart from lookPageInput: that one is linked into EVL, which has no room. 1: Exit */
++__attribute__((noinline)) int32_t tapLookHit(int32_t *tapStep, int32_t *tapSave)
++{
 +	int16_t tapX;
 +	int16_t tapY;
 +
@@ -692,14 +881,10 @@ index 75e765b25..4d7068889 100644
 +		}
 +		if (tapY >= by - (ask ? 4 : 0) && tapY < by + (ask ? 16 : 24)) {
 +			if (!ask && tapX >= 80) {
-+				lookPageClose();
-+				playSound(0, 4);
-+				MENU_STATE = 1;
-+				CHART_SELECTED_DIGIMON = -1;
-+				return;
++				return 1;
 +			}
 +			if (tapX >= (ask ? vx : 10)) {
-+				tapSave = 1;
++				*tapSave = 1;
 +			}
 +		} else if (tapY >= y0 - 3 + (ask ? 2 : 0) && tapY < y0 + (ask ? LOOK_PLACES * st : LOOK_SHOWN * st) - (ask ? 1 : 0) && (ask || (tapX >= -0x2c && tapX < LOOK_VALUE_X + LOOK_VALUE_W + 14))) {
 +			k = first + (tapY - y0 + 3 - (ask ? 2 : 0)) / st;
@@ -709,10 +894,29 @@ index 75e765b25..4d7068889 100644
 +					playSound(0, 2);
 +				}
 +				if (tapX >= vx - 10) {
-+					tapStep = tapX < vx + LOOK_VALUE_W / 2 ? -1 : 1;
++					*tapStep = tapX < vx + LOOK_VALUE_W / 2 ? -1 : 1;
 +				}
 +			}
 +		}
++	}
++	return 0;
++}
++
+ void lookPageInput(void)
+ {
+ 	int32_t step = 0;
+ 	int32_t row;
+ 	int32_t n;
++	int32_t tapStep = 0;
++	int32_t tapSave = 0;
+ 
+-	if (isKeyDown(CONFIRM_BUTTON) != 0) { /* save: the page closes with the look as it is */
++	if (tapLookHit(&tapStep, &tapSave)) {
++		lookPageClose();
++		playSound(0, 4);
++		MENU_STATE = 1;
++		CHART_SELECTED_DIGIMON = -1;
++		return;
 +	}
 +	if (tapSave && lookPageState.ask) {
 +		lookTapSave = 1;
@@ -722,7 +926,7 @@ index 75e765b25..4d7068889 100644
  		lookPageKeep();
  		lookPageClose();
  		playSound(0, 3);
-@@ -3438,9 +3554,9 @@ void lookPageInput(void)
+@@ -3438,9 +3564,9 @@ void lookPageInput(void)
  		}
  		step = 0;
  	}
@@ -734,7 +938,7 @@ index 75e765b25..4d7068889 100644
  		step = -1;
  	}
  	if (step == 0) {
-@@ -3669,7 +3785,26 @@ void playerPerksOpen(void)
+@@ -3669,7 +3795,26 @@ void playerPerksOpen(void)
  
  void playerPerksInput(void)
  {
@@ -762,7 +966,7 @@ index 75e765b25..4d7068889 100644
  		MENU_STATE = 0;
  		MENU_SUB_STATE = 0;
  		playSound(0, 4);
-@@ -3747,8 +3882,38 @@ void tickPlayerMenu(void)
+@@ -3747,8 +3892,38 @@ void tickPlayerMenu(void)
  	int16_t boxX; /* MOD (chart): the selected box (chartBoxXY) */
  	int16_t boxY;
  	uint16_t previousCard;
@@ -801,7 +1005,7 @@ index 75e765b25..4d7068889 100644
  		/* MOD (chart): L1/R1 turn the chart's tab with the focus on the menu's tab too, before the grid is entered */
  		if (PLAYER_MENU_STATE == 1 && MENU_STATE == 1 && MOD_OPT_NEW_DIGIMON && (CHANGED_INPUT & 0xC)) {
  			chartOverviewInput(0);
-@@ -3775,19 +3940,19 @@ void tickPlayerMenu(void)
+@@ -3775,19 +3950,19 @@ void tickPlayerMenu(void)
  				playSound(0, 2);
  			}
  		}
@@ -824,7 +1028,7 @@ index 75e765b25..4d7068889 100644
  		    (PLAYER_MENU_STATE != 0 || playerLookEnter())) {
  			MENU_STATE = 2;
  			playSound(0, 3);
-@@ -3796,6 +3961,52 @@ void tickPlayerMenu(void)
+@@ -3796,6 +3971,52 @@ void tickPlayerMenu(void)
  			CARD_TOP_ROW = 0;
  		}
  	} else {
@@ -877,7 +1081,7 @@ index 75e765b25..4d7068889 100644
  		if (PLAYER_MENU_STATE == 0 && MENU_STATE == 3) { /* MOD (tamer perks) */
  			playerPerksInput();
  		}
-@@ -3823,7 +4034,7 @@ void tickPlayerMenu(void)
+@@ -3823,7 +4044,7 @@ void tickPlayerMenu(void)
  				} else {
  					chartVanillaInput(); /* MOD (options): NEW DIGIMON off, the original sheet */
  				}
@@ -886,7 +1090,7 @@ index 75e765b25..4d7068889 100644
  					if (CHART_SELECTED_DIGIMON > 0 &&
  					    hasDigimonRaised((uint16_t)CHART_SELECTED_DIGIMON) != 0) {
  						chartBoxXY(CHART_SELECTED_COLUMN, CHART_SELECTED_ROW, &boxX, &boxY);
-@@ -3835,7 +4046,7 @@ void tickPlayerMenu(void)
+@@ -3835,7 +4056,7 @@ void tickPlayerMenu(void)
  							MAIN_D_80134D46 = 0;
  							chartDetailOpen(CHART_SELECTED_DIGIMON); /* MOD (portraits) */
  							createAnimatedUIBox(
@@ -895,7 +1099,7 @@ index 75e765b25..4d7068889 100644
  								NULL,
  								(RenderFunction)renderEvoChartDetail);
  							playSound(0, 3);
-@@ -3848,7 +4059,7 @@ void tickPlayerMenu(void)
+@@ -3848,7 +4069,7 @@ void tickPlayerMenu(void)
  			} else if ((MENU_STATE == 3) && chartDetailInput()) {
  				/* MOD (portraits): moved the cursor, or went to another species of the tree */
  			} else if ((MENU_STATE == 3) &&
@@ -904,7 +1108,7 @@ index 75e765b25..4d7068889 100644
  				if (MENU_STATE == 3) {
  					chartBoxXY(CHART_SELECTED_COLUMN, CHART_SELECTED_ROW, &boxX, &boxY);
  					setRECT(&finalPos, boxX - 0x9b, boxY - 0x70, 10, 10);
-@@ -3862,6 +4073,15 @@ void tickPlayerMenu(void)
+@@ -3862,6 +4083,15 @@ void tickPlayerMenu(void)
  
  		/* MOD (medal view): the cursor walks the medals shown, and the grid follows it */
  		if (PLAYER_MENU_STATE == 2 && MENU_STATE == 2) {
@@ -920,7 +1124,7 @@ index 75e765b25..4d7068889 100644
  			if ((CHANGED_INPUT & 0x8000) && ((MEDAL_SELECTOR_INDEX % 5) != 0)) {
  				MEDAL_SELECTOR_INDEX--;
  			}
-@@ -3893,7 +4113,7 @@ void tickPlayerMenu(void)
+@@ -3893,7 +4123,7 @@ void tickPlayerMenu(void)
  		if (PLAYER_MENU_STATE == 3) {
  			previousCard = SELECTED_CARD;
  			if (MENU_STATE == 2) {
@@ -929,7 +1133,7 @@ index 75e765b25..4d7068889 100644
  				    (getCardAmount(SELECTED_CARD) != 0)) {
  					playSound(0, 3);
  					MENU_STATE = 3;
-@@ -3910,6 +4130,10 @@ void tickPlayerMenu(void)
+@@ -3910,6 +4140,10 @@ void tickPlayerMenu(void)
  						NULL, (RenderFunction)renderCardCount);
  				}
  				if (MENU_STATE == 2) {
@@ -940,7 +1144,7 @@ index 75e765b25..4d7068889 100644
  					SELECTED_CARD = modCardMove(SELECTED_CARD, CHANGED_INPUT);
  					CARD_TOP_ROW = modCardTop(SELECTED_CARD, CARD_TOP_ROW);
  					if (previousCard != SELECTED_CARD) {
-@@ -3917,7 +4141,7 @@ void tickPlayerMenu(void)
+@@ -3917,7 +4151,7 @@ void tickPlayerMenu(void)
  					}
  				}
  			}
@@ -949,7 +1153,7 @@ index 75e765b25..4d7068889 100644
  				playSound(0, 4);
  				MENU_STATE = 2;
  				setRECT(&startPos, (SELECTED_CARD % 11) * 0x18 - 0x79, (SELECTED_CARD / 11 - CARD_TOP_ROW) * 0x18 - 0x36, 1, 1);
-@@ -5260,6 +5484,11 @@ static void chartDetailGoto(int32_t id)
+@@ -5260,6 +5494,11 @@ static void chartDetailGoto(int32_t id)
  }
  
  /* the input of the detail view; 1 when it took the key (the caller then does not close the view) */
@@ -961,7 +1165,7 @@ index 75e765b25..4d7068889 100644
  static int32_t chartDetailInput(void)
  {
  	int16_t x;
-@@ -5272,10 +5501,24 @@ static int32_t chartDetailInput(void)
+@@ -5272,10 +5511,24 @@ static int32_t chartDetailInput(void)
  	int32_t bestd;
  	int32_t id;
  	int32_t side;
@@ -987,7 +1191,7 @@ index 75e765b25..4d7068889 100644
  			CHART_CARD_LAST_ID = CHART_CARD_ID;
  			CHART_CARD_LAST_SCROLL = CHART_CARD_SCROLL;
  			CHART_POPUP = 0;
-@@ -5286,7 +5529,36 @@ static int32_t chartDetailInput(void)
+@@ -5286,7 +5539,36 @@ static int32_t chartDetailInput(void)
  		else if ((CHANGED_INPUT & 0x4000) && CHART_CARD_SCROLL + CHART_CARD_VISIBLE < CHART_CARD_COUNT - 1) CHART_CARD_SCROLL++;
  		return 1;
  	}
@@ -1025,7 +1229,7 @@ index 75e765b25..4d7068889 100644
  	    chartDetailBox(1, CHART_CURSOR_J, &x, &y) > 0) {
  		CHART_POPUP = 1;
  		CHART_CARD_SCROLL = 0;
-@@ -5339,7 +5611,7 @@ static int32_t chartDetailInput(void)
+@@ -5339,7 +5621,7 @@ static int32_t chartDetailInput(void)
  		}
  		return 1;
  	}
@@ -1034,7 +1238,7 @@ index 75e765b25..4d7068889 100644
  		id = chartDetailBox(side, CHART_CURSOR_J, &x, &y);
  		if (id > 0 && id < NUM_DIGIMON && hasDigimonRaised(id & 0xffff) == 1 &&
  		    CHART_DETAIL_DEPTH < CHART_DETAIL_DEPTH_MAX) {
-@@ -5735,6 +6007,66 @@ static void chartSelect(void)
+@@ -5746,6 +6028,66 @@ static void chartSelect(void)
  	CHART_SELECTED_DIGIMON = k < CHART_PAGE_COUNT ? CHART_CELL_ID(CHART_PAGE_IDS[k]) : -1;
  }
  
@@ -1101,7 +1305,7 @@ index 75e765b25..4d7068889 100644
  static void chartOverviewInput(int32_t grid)
  {
  	int32_t tab;
-@@ -5746,6 +6078,14 @@ static void chartOverviewInput(int32_t grid)
+@@ -5757,6 +6099,14 @@ static void chartOverviewInput(int32_t grid)
  	top = CHART_TOP;
  	row = CHART_SELECTED_ROW;
  	col = CHART_SELECTED_COLUMN;
@@ -1116,7 +1320,7 @@ index 75e765b25..4d7068889 100644
  	if (!CITY_VIEW && (CHANGED_INPUT & 0x4)) { /* L1, R1: the tab before or after, wrapping */
  		CHART_TAB = (CHART_TAB + SPECIES_CHART_TABS - 1) % SPECIES_CHART_TABS;
  	} else if (!CITY_VIEW && (CHANGED_INPUT & 0x8)) {
-@@ -5778,7 +6118,7 @@ static void chartOverviewInput(int32_t grid)
+@@ -5789,7 +6139,7 @@ static void chartOverviewInput(int32_t grid)
  		CHART_SELECTED_ROW = CHART_SELECTED_COLUMN = 0;
  		chartLoadPage(-1);
  	} else if (CHART_TOP != top) {
@@ -1125,7 +1329,7 @@ index 75e765b25..4d7068889 100644
  	}
  	chartSelect();
  	if (CHART_TAB != tab || CHART_TOP != top || CHART_SELECTED_ROW != row || CHART_SELECTED_COLUMN != col) {
-@@ -6074,10 +6414,6 @@ void renderEvoChartView(void)
+@@ -6086,10 +6436,6 @@ void renderEvoChartView(void)
  #define CHART_CARD_VERDICT_ROW (CHART_CARD_TITLE_ROW + 12)
  #define CHART_CARD_FOOTER_ROW (CHART_CARD_VERDICT_ROW + 12)
  #define CHART_CARD_HEADER_ROW (CHART_CARD_FOOTER_ROW + 12)
@@ -1136,7 +1340,7 @@ index 75e765b25..4d7068889 100644
  #define CHART_LIT_EDGE		0x50be28 /* the lines of a met evolution, BGR */
  #define CHART_LIT_CORE		0xb4ffaa
  #define CHART_DIM_LINE		0x6a5c48
-@@ -7467,7 +7803,8 @@ int32_t lookPageQuiz(void)
+@@ -7479,7 +7825,8 @@ int32_t lookPageQuiz(void)
  			SCRIPT_STATE_2 = 0x39;
  		} else if (lookPageState.ask < 40) {
  			lookPageState.ask++;
@@ -1147,7 +1351,7 @@ index 75e765b25..4d7068889 100644
  			fadeToBlack(0x14);
  			SCRIPT_STATE_2 = 0x39;
 diff --git a/src/main/inventory.c b/src/main/inventory.c
-index 5f6ac9e17..ada70b474 100644
+index 5f6ac9e1..ada70b47 100644
 --- a/src/main/inventory.c
 +++ b/src/main/inventory.c
 @@ -254,7 +254,7 @@ void createItemOption(void)
@@ -1312,7 +1516,7 @@ index 5f6ac9e17..ada70b474 100644
  		                    (RenderFunction)renderSortOption);
  	}
 diff --git a/src/main/main.c b/src/main/main.c
-index ac1ee1f4d..4ae628a83 100644
+index ac1ee1f4..8363fd9d 100644
 --- a/src/main/main.c
 +++ b/src/main/main.c
 @@ -118,6 +118,7 @@ void tickTextboxHandling(void);
@@ -1359,7 +1563,15 @@ index ac1ee1f4d..4ae628a83 100644
  
  	cheats_loaded:
  		switch (MAIN_STATE) {
-@@ -3897,6 +3911,7 @@ void newGameScene(void)
+@@ -3733,6 +3747,7 @@ void initializeFramebuffer(void)
+ 	SetDispMask(1);
+ }
+ 
++void modTapZoomFrame(GsOT *ot); /* tamer.c */
+ void runLandingScreen(void)
+ {
+ 	int32_t done;
+@@ -3897,6 +3912,7 @@ void newGameScene(void)
  	do {
  		/* MOD (fps): rendered by the shared tick / present helper */
  		modTickStart(MOD_PRESENT_BATTLE);
@@ -1367,7 +1579,43 @@ index ac1ee1f4d..4ae628a83 100644
  		pollInputGame();
  		ACTIVE_FRAMEBUFFER = GsGetActiveBuff();
  		ACTIVE_ORDERING_TABLE = &GS_ORDERING_TABLE[ACTIVE_FRAMEBUFFER];
-@@ -5993,9 +6008,11 @@ void modPresent(int32_t flags, ModRollbackSet *extra)
+@@ -4929,10 +4945,12 @@ static int32_t modWsSmallStep(void)
+ }
+ 
+ /* after the tick (and late tick), before the first pass */
++extern int8_t MOD_PAN_DRAG; /* map.c */
+ static void modInterpSnapshot(void)
+ {
+ 	int32_t i;
+ 	int32_t snap;
++	int32_t cut;
+ 	int32_t changed;
+ 	Entity *e;
+ 	PositionData *pd;
+@@ -5000,10 +5018,11 @@ static void modInterpSnapshot(void)
+ 	modCamCur.cy = MAP_TILE_DATA.cameraY;
+ 	modCamCur.dx = DRAWING_OFFSET_X;
+ 	modCamCur.dy = DRAWING_OFFSET_Y;
++	cut = MOD_PAN_DRAG ? 256 : 64; /* MOD (tap mode): a finger's drag is no cut, however fast: the entities stand where they stood */
+ 	if (!snap &&
+-	    (modAbs(modCamCur.ox - modCamPrev.ox) > 64 || modAbs(modCamCur.oy - modCamPrev.oy) > 64 ||
+-	     modAbs(modCamCur.cx - modCamPrev.cx) > 64 || modAbs(modCamCur.cy - modCamPrev.cy) > 64 ||
+-	     modAbs(modCamCur.dx - modCamPrev.dx) > 64 || modAbs(modCamCur.dy - modCamPrev.dy) > 64)) {
++	    (modAbs(modCamCur.ox - modCamPrev.ox) > cut || modAbs(modCamCur.oy - modCamPrev.oy) > cut ||
++	     modAbs(modCamCur.cx - modCamPrev.cx) > cut || modAbs(modCamCur.cy - modCamPrev.cy) > cut ||
++	     modAbs(modCamCur.dx - modCamPrev.dx) > cut || modAbs(modCamCur.dy - modCamPrev.dy) > cut)) {
+ 		snap = 1; /* a camera cut: the entities would not match it either */
+ 	}
+ 	modCamLerp = !snap &&
+@@ -5961,6 +5980,7 @@ void modPresent(int32_t flags, ModRollbackSet *extra)
+ 		vLast = VSync(-1);
+ 		GsSwapDispBuff();
+ 		shown++;
++		modTapZoomFrame(&GS_ORDERING_TABLE[ACTIVE_FRAMEBUFFER]); /* MOD (tap mode) */
+ 		GsSortClear(0, 0, 0, &GS_ORDERING_TABLE[ACTIVE_FRAMEBUFFER]);
+ 		GsDrawOt(&GS_ORDERING_TABLE[ACTIVE_FRAMEBUFFER]);
+ 		MOD_FPS_RENDERS++;
+@@ -5993,9 +6013,11 @@ void modPresent(int32_t flags, ModRollbackSet *extra)
  #endif
  }
  
@@ -1380,7 +1628,7 @@ index ac1ee1f4d..4ae628a83 100644
  	modFpsBeginFrame();
  	processInput();
 diff --git a/src/main/main_menu.c b/src/main/main_menu.c
-index 9ca2d852f..2ce5d18ba 100644
+index feee74bd..ad18ce28 100644
 --- a/src/main/main_menu.c
 +++ b/src/main/main_menu.c
 @@ -267,6 +267,9 @@ int32_t MEMORY_CARD_ERROR;
@@ -1499,7 +1747,7 @@ index 9ca2d852f..2ce5d18ba 100644
  	hi = (uint32_t)(CHANGED_INPUT & 0xFFFF0000) >> 0x10;
  	input = 0;
 diff --git a/src/main/map.c b/src/main/map.c
-index abcf89366..811a73056 100644
+index abcf8936..f5729259 100644
 --- a/src/main/map.c
 +++ b/src/main/map.c
 @@ -215,6 +215,7 @@ extern int8_t PARTNER_WAYPOINT_CURRENT;
@@ -1518,19 +1766,37 @@ index abcf89366..811a73056 100644
  
  	skipTimeOfDay = SCREEN_ENTRY(CURRENT_SCREEN).flags & 0x40;
  	if ((skipTimeOfDay == 0) && (clockCrossed(1200))) {
-@@ -4682,6 +4684,11 @@ static int32_t modCamFromTamer; /* createCameraMovement aims at the tamer */
+@@ -4682,6 +4684,29 @@ static int32_t modCamFromTamer; /* createCameraMovement aims at the tamer */
   * clears it. */
  static int16_t modCamDebtX;
  static int16_t modCamDebtY;
-+/* MOD (tap mode): a drag pans the camera. MOD_PAN_X/Y is how far the player has dragged it from its follow framing (tamer.c
-+ * sets it from the host), modPanAX/AY how far it has really gone. A walk clears the target and the follow brings it back. */
++/* MOD (tap mode): a drag pans the camera. MOD_PAN_X/Y is how far the player wants it from its follow framing (tamer.c
++ * adds the finger's moves), modPanAX/AY how far it IS from it: exactly what was added to the scroll, after the map's
++ * edges. The follow never sees the pan: each tick it is taken off the scroll, the follow does its own step with its own
++ * edge rules (PLAYER_OFFSET against DRAWING_OFFSET), and the pan goes back on as far as the map lets it. So a target of
++ * 0 is the follow's own framing whatever happened before, and a walk or a wait only has to clear the target. */
 +int16_t MOD_PAN_X = 0, MOD_PAN_Y = 0;
 +int8_t MOD_PAN_DRAG = 0; /* tamer.c: a finger is moving the view just now */
 +static int16_t modPanAX = 0, modPanAY = 0;
++
++void modPanApplied(int16_t *x, int16_t *y)
++{
++	*x = modPanAX;
++	*y = modPanAY;
++}
++
++/* the pan the map lets a scroll at cam take: span is the scroll's largest value (the map's size less the screen's) */
++static __attribute__((noinline)) int16_t modPanFit(int32_t want, int32_t cam, int32_t span)
++{
++	if (span <= 0) {
++		return 0; /* a map no larger than the picture does not scroll */
++	}
++	return want < -cam ? -cam : want > span - cam ? span - cam : want;
++}
  
  /* where the scroll point should be, relative to the tamer's feet (px): for a partner taller
   * than liftFrom, part of the way (liftPct % at liftFrom + liftMax and above) to the middle
-@@ -4823,6 +4830,7 @@ void initializeDrawingOffsets(MapTileData *tiles)
+@@ -4823,6 +4848,7 @@ void initializeDrawingOffsets(MapTileData *tiles)
  	gte_stsxy(&tamerScreen);
  	modCamTarget(&MOD_CAM_SHIFT); /* MOD (camera): the scroll point, not the feet */
  	modCamDebtX = modCamDebtY = 0;
@@ -1538,7 +1804,7 @@ index abcf89366..811a73056 100644
  	tamerScreen.vx += MOD_CAM_SHIFT.vx;
  	tamerScreen.vy += MOD_CAM_SHIFT.vy;
  	MAP_TILE_DATA.cameraX += tamerScreen.vx - viewScreen.vx;
-@@ -5039,6 +5047,19 @@ void tickCameraFollowPlayer(void)
+@@ -5039,6 +5065,21 @@ void tickCameraFollowPlayer(void)
  	int16_t oldCameraY;
  	int16_t debtX = modCamStep(modCamDebtX);
  	int16_t debtY = modCamStep(modCamDebtY);
@@ -1546,19 +1812,21 @@ index abcf89366..811a73056 100644
 +	int16_t panY = MOD_PAN_Y - modPanAY;
 +	int16_t limX = 240;
 +	int16_t limY = 240;
++	int16_t fitX, fitY;
++	uint32_t pad;
 +
 +	if (!MOD_PAN_DRAG) { /* a drag follows the finger at once; the way back eases out: quick while far, gentle on arrival */
-+		limX = 2 + (panX < 0 ? -panX : panX) / 10;
-+		limY = 2 + (panY < 0 ? -panY : panY) / 10;
-+		if (limX > 16) limX = 16;
-+		if (limY > 16) limY = 16;
++		limX = 2 + (panX < 0 ? -panX : panX) / 8;
++		limY = 2 + (panY < 0 ? -panY : panY) / 8;
++		if (limX > 48) limX = 48; /* (under the 64 px of a camera cut: the 60 fps passes keep interpolating it) */
++		if (limY > 48) limY = 48;
 +	}
 +	panX = panX > limX ? limX : panX < -limX ? -limX : panX;
 +	panY = panY > limY ? limY : panY < -limY ? -limY : panY;
  
  	if ((GAME_STATE == 0) &&
  	    (CAMERA_FOLLOW_PLAYER == 1) &&
-@@ -5046,7 +5067,7 @@ void tickCameraFollowPlayer(void)
+@@ -5046,7 +5087,7 @@ void tickCameraFollowPlayer(void)
  	    (((POLLED_INPUT & 0x1000) != 0) ||
  	     ((POLLED_INPUT & 0x4000) != 0) ||
  	     ((POLLED_INPUT & 0x8000) != 0) ||
@@ -1567,7 +1835,7 @@ index abcf89366..811a73056 100644
  	     (CAMERA_HAS_TARGET == 0 && IS_SCRIPT_PAUSED == 1 && IS_IN_MENU == 0 &&
  	      DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type).height > MOD_CAM_CFG.liftFrom))) {
  		SetRotMatrix(&GsWSMATRIX);
-@@ -5054,7 +5075,7 @@ void tickCameraFollowPlayer(void)
+@@ -5054,7 +5095,7 @@ void tickCameraFollowPlayer(void)
  		/* Without directional input there is no tamer delta. STORED_TAMER_POS
  		 * can still contain the last walking step: never replay it while idle.
  		 * Small partners keep the original pad-gated path byte for byte. */
@@ -1576,20 +1844,46 @@ index abcf89366..811a73056 100644
  			   &TAMER_ENTITY.entity.posData->location);
  		gte_ldv0(&worldPos);
  		gte_rtps();
-@@ -5076,8 +5097,10 @@ void tickCameraFollowPlayer(void)
- 			screenEnd.vx += dx;
- 			screenEnd.vy += dy;
- 		}
--		screenEnd.vx += debtX;
--		screenEnd.vy += debtY;
-+		screenEnd.vx += debtX + panX;
-+		screenEnd.vy += debtY + panY;
-+		modPanAX += panX;
-+		modPanAY += panY;
+@@ -5080,14 +5121,37 @@ void tickCameraFollowPlayer(void)
+ 		screenEnd.vy += debtY;
  		modCamDebtX -= debtX;
  		modCamDebtY -= debtY;
- 		oldCameraX = MAP_TILE_DATA.cameraX;
-@@ -5438,6 +5461,7 @@ static __attribute__((noinline)) void modCameraTargetOffsets(VECTOR *worldTarget
+-		oldCameraX = MAP_TILE_DATA.cameraX;
++		oldCameraX = MAP_TILE_DATA.cameraX; /* (with the pan on: the tiles are streamed for where the picture really moved) */
+ 		oldCameraY = MAP_TILE_DATA.cameraY;
++		/* MOD (tap mode): the pan comes off, so the follow steps its own scroll as if there were no pan */
++		MAP_TILE_DATA.cameraX -= modPanAX;
++		MAP_TILE_DATA.cameraY -= modPanAY;
++		DRAWING_OFFSET_X += modPanAX;
++		DRAWING_OFFSET_Y += modPanAY;
+ 		MAP_TILE_DATA.cameraX += screenEnd.vx - screenStart.vx;
+ 		MAP_TILE_DATA.cameraY += screenEnd.vy - screenStart.vy;
++		pad = POLLED_INPUT;
++		POLLED_INPUT |= MOD_TAP_STEER; /* a tap walk leaves a map edge as the pad's does: the scroll waits for the Tamer to reach his place */
+ 		updateDrawingOffsets((DVECTOR *)&screenStart,
+ 				   (DVECTOR *)&screenEnd);
++		POLLED_INPUT = pad;
+ 		PLAYER_OFFSET_X += debtX;
+ 		PLAYER_OFFSET_Y += debtY;
++		/* and goes back on, with this tick's step, as far as the map lets it: what is counted is what was added */
++		fitX = modPanFit(modPanAX + panX, MAP_TILE_DATA.cameraX, MAP_TILE_DATA.width * 128 - MOD_SCREEN_W);
++		fitY = modPanFit(modPanAY + panY, MAP_TILE_DATA.cameraY, MAP_TILE_DATA.height * 128 - 240);
++		if (fitX != modPanAX + panX) {
++			MOD_PAN_X = fitX; /* the map's edge: the rest of the drag is dropped, so the way back starts at once */
++		}
++		if (fitY != modPanAY + panY) {
++			MOD_PAN_Y = fitY;
++		}
++		modPanAX = fitX;
++		modPanAY = fitY;
++		MAP_TILE_DATA.cameraX += fitX;
++		MAP_TILE_DATA.cameraY += fitY;
++		DRAWING_OFFSET_X -= fitX;
++		DRAWING_OFFSET_Y -= fitY;
+ 		{
+ 			int32_t wx = MAP_TILE_X, wy = MAP_TILE_Y;
+ 			int32_t x, y;
+@@ -5438,6 +5502,7 @@ static __attribute__((noinline)) void modCameraTargetOffsets(VECTOR *worldTarget
  	SVECTOR screenView;
  
  	modCamDebtX = modCamDebtY = 0; /* MOD (camera): an absolute endpoint */
@@ -1597,8 +1891,36 @@ index abcf89366..811a73056 100644
  	SetRotMatrix(&GsWSMATRIX);
  	SetTransMatrix(&GsWSMATRIX);
  	copyVector(&target, worldTarget);
+@@ -6115,7 +6180,7 @@ void changeToDeathMap(void)
+ }
+ 
+ // clang-format off
+-void renderMapName(mapId)
++static void modMapNameDraw(mapId)
+ 	int16_t mapId;
+ // clang-format on
+ {
+@@ -6140,6 +6205,18 @@ void renderMapName(mapId)
+ #endif
+ }
+ 
++/* MOD (tap mode): the name belongs to the screen, the zoom leaves it */
++void modTapFixed(int32_t slot, int32_t end); /* tamer.c */
++// clang-format off
++void renderMapName(mapId)
++	int16_t mapId;
++// clang-format on
++{
++	modTapFixed(1, 0);
++	modMapNameDraw(mapId);
++	modTapFixed(1, 1);
++}
++
+ void reinitializeAfterTournament(void)
+ {
+ 	addObjectLate(0xfa2, 0, tickGameClock, lateTickGameClock, renderGameClock);
 diff --git a/src/main/mod_feed.c b/src/main/mod_feed.c
-index 08638ccf3..227d3a001 100644
+index 08638ccf..227d3a00 100644
 --- a/src/main/mod_feed.c
 +++ b/src/main/mod_feed.c
 @@ -362,7 +362,7 @@ static void feedOpenBoxes(void)
@@ -1651,7 +1973,7 @@ index 08638ccf3..227d3a001 100644
  			feedMoveCursor(feedCursor - 2);
  		} else if (pressed & 0x4000) {
 diff --git a/src/main/mod_lab_menu.inc b/src/main/mod_lab_menu.inc
-index 3478dc6a0..a7d9a6f6c 100644
+index 3478dc6a..a7d9a6f6 100644
 --- a/src/main/mod_lab_menu.inc
 +++ b/src/main/mod_lab_menu.inc
 @@ -6,6 +6,14 @@
@@ -1729,8 +2051,1664 @@ index 3478dc6a0..a7d9a6f6c 100644
          if (!pressed) { VSync(0); continue; }
          modLabMessage = NULL;
          if (pressed & PAD_SELECT) break;
+diff --git a/src/main/mod_tapexits.inc b/src/main/mod_tapexits.inc
+new file mode 100644
+index 00000000..a96933d9
+--- /dev/null
++++ b/src/main/mod_tapexits.inc
+@@ -0,0 +1,329 @@
++/* the exits that are script sections: {screen, trigger value, condition}, from the game's scripts (`dws.py
++ * decompile-all`). A condition is a tree of tests on the game's state: node t if it holds, else f, down to EXIT_YES
++ * (the section warps) or EXIT_NO (it does not, so no portal for now) */
++enum { EXIT_TRIG, EXIT_PEQ, EXIT_PNE, EXIT_PLT, EXIT_PLE, EXIT_PGE, EXIT_HAS, EXIT_ANY };
++#define EXIT_NO (-1)
++#define EXIT_YES (-2)
++static const struct { uint8_t op, val; uint16_t arg; int16_t t, f; } EXIT_NODES[] = {
++	{ EXIT_TRIG, 0, 249, -1, -2 },
++	{ EXIT_PLE, 19, 107, 0, -1 },
++	{ EXIT_PGE, 15, 107, 1, -1 },
++	{ EXIT_TRIG, 0, 249, 2, -1 },
++	{ EXIT_TRIG, 0, 185, 3, 2 },
++	{ EXIT_ANY, 0, 0, -1, -2 },
++	{ EXIT_ANY, 0, 0, 5, -1 },
++	{ EXIT_HAS, 1, 115, 6, -1 },
++	{ EXIT_TRIG, 0, 210, -1, 6 },
++	{ EXIT_ANY, 0, 0, 8, -1 },
++	{ EXIT_ANY, 0, 0, 9, -1 },
++	{ EXIT_ANY, 0, 0, 6, -1 },
++	{ EXIT_ANY, 0, 0, 11, -1 },
++	{ EXIT_TRIG, 0, 339, 10, 12 },
++	{ EXIT_TRIG, 0, 234, -2, -1 },
++	{ EXIT_TRIG, 0, 150, 14, -2 },
++	{ EXIT_TRIG, 0, 238, 15, -1 },
++	{ EXIT_PLT, 4, 101, -1, -2 },
++	{ EXIT_PEQ, 0, 116, 17, -2 },
++	{ EXIT_TRIG, 0, 236, -1, 18 },
++	{ EXIT_PEQ, 1, 116, 17, -2 },
++	{ EXIT_TRIG, 0, 236, -1, 20 },
++	{ EXIT_PEQ, 2, 116, 17, -2 },
++	{ EXIT_TRIG, 0, 236, -1, 22 },
++	{ EXIT_TRIG, 0, 234, 16, -1 },
++	{ EXIT_TRIG, 0, 150, 24, 16 },
++	{ EXIT_PEQ, 4, 17, -1, -2 },
++	{ EXIT_PEQ, 3, 17, -1, 26 },
++	{ EXIT_PEQ, 3, 109, -2, -1 },
++	{ EXIT_PEQ, 2, 16, -2, 28 },
++	{ EXIT_TRIG, 0, 176, -2, -1 },
++	{ EXIT_ANY, 0, 0, -1, 30 },
++	{ EXIT_ANY, 0, 0, 31, -1 },
++	{ EXIT_TRIG, 0, 155, -2, -1 },
++	{ EXIT_ANY, 0, 0, 5, 33 },
++	{ EXIT_ANY, 0, 0, 34, -1 },
++	{ EXIT_TRIG, 0, 200, -2, -1 },
++	{ EXIT_PEQ, 3, 16, -2, 36 },
++	{ EXIT_ANY, 0, 0, -1, 33 },
++	{ EXIT_ANY, 0, 0, 38, 33 },
++	{ EXIT_ANY, 0, 0, 39, -1 },
++	{ EXIT_TRIG, 0, 141, -2, -1 },
++	{ EXIT_TRIG, 0, 143, -1, 41 },
++	{ EXIT_TRIG, 0, 103, -2, -1 },
++	{ EXIT_TRIG, 0, 175, -2, -1 },
++	{ EXIT_TRIG, 0, 175, 6, -1 },
++	{ EXIT_PGE, 20, 123, -2, -1 },
++	{ EXIT_TRIG, 0, 360, -2, -1 },
++	{ EXIT_TRIG, 0, 123, -2, -1 },
++	{ EXIT_HAS, 1, 119, -2, 48 },
++	{ EXIT_TRIG, 0, 123, 49, -2 },
++	{ EXIT_HAS, 1, 119, 50, 49 },
++	{ EXIT_TRIG, 0, 111, -2, -1 },
++	{ EXIT_HAS, 1, 119, -2, 52 },
++	{ EXIT_TRIG, 0, 111, 53, -2 },
++	{ EXIT_HAS, 1, 119, 54, 53 },
++	{ EXIT_TRIG, 0, 113, -2, -1 },
++	{ EXIT_HAS, 1, 119, -2, 56 },
++	{ EXIT_TRIG, 0, 113, 57, -2 },
++	{ EXIT_HAS, 1, 119, 58, 57 },
++	{ EXIT_TRIG, 0, 127, -2, -1 },
++	{ EXIT_HAS, 1, 119, -2, 60 },
++	{ EXIT_TRIG, 0, 127, 61, -2 },
++	{ EXIT_HAS, 1, 119, 62, 61 },
++	{ EXIT_TRIG, 0, 125, -2, -1 },
++	{ EXIT_HAS, 1, 119, -2, 64 },
++	{ EXIT_TRIG, 0, 125, 65, -2 },
++	{ EXIT_HAS, 1, 119, 66, 65 },
++	{ EXIT_TRIG, 0, 117, -2, -1 },
++	{ EXIT_TRIG, 0, 115, -2, -1 },
++	{ EXIT_HAS, 1, 119, -2, 69 },
++	{ EXIT_TRIG, 0, 115, 70, -2 },
++	{ EXIT_HAS, 1, 119, 71, 70 },
++	{ EXIT_TRIG, 0, 131, -1, 6 },
++	{ EXIT_TRIG, 0, 328, -2, -1 },
++	{ EXIT_PEQ, 1, 16, -2, -1 },
++	{ EXIT_TRIG, 0, 133, -2, -1 },
++	{ EXIT_TRIG, 0, 323, -2, -1 },
++	{ EXIT_PGE, 23, 107, -1, -2 },
++	{ EXIT_PLT, 10, 107, -1, 78 },
++	{ EXIT_TRIG, 0, 37, 79, -1 },
++	{ EXIT_PNE, 21, 106, -1, 80 },
++	{ EXIT_TRIG, 0, 203, -2, -1 },
++	{ EXIT_ANY, 0, 0, 6, -2 },
++	{ EXIT_ANY, 0, 0, 83, -1 },
++	{ EXIT_TRIG, 0, 352, 84, 6 },
++	{ EXIT_TRIG, 0, 175, 85, -1 },
++	{ EXIT_TRIG, 0, 224, -1, 86 },
++	{ EXIT_PEQ, 0, 113, -1, -2 },
++	{ EXIT_TRIG, 0, 349, -2, -1 },
++	{ EXIT_PEQ, 3, 110, -2, -1 },
++	{ EXIT_PEQ, 0, 110, -2, 90 },
++	{ EXIT_PEQ, 1, 110, -2, 90 },
++	{ EXIT_PEQ, 2, 110, -2, 90 },
++	{ EXIT_TRIG, 0, 238, -2, -1 },
++	{ EXIT_TRIG, 0, 232, -2, -1 },
++	{ EXIT_TRIG, 0, 54, -1, -2 },
++	{ EXIT_TRIG, 0, 75, -1, 96 },
++	{ EXIT_TRIG, 0, 55, -1, 97 },
++	{ EXIT_TRIG, 0, 257, -2, -1 },
++	{ EXIT_PEQ, 3, 16, -2, -1 },
++	{ EXIT_PEQ, 2, 16, -2, 100 },
++	{ EXIT_PEQ, 1, 16, -2, 101 },
++};
++static const struct { uint16_t screen; uint8_t value; int16_t cond; } SCRIPT_EXITS[] = {
++	{ 0, 51, -2 },
++	{ 1, 51, -2 },
++	{ 5, 51, 4 },
++	{ 6, 81, 7 },
++	{ 6, 82, 13 },
++	{ 7, 52, -2 },
++	{ 7, 53, 16 },
++	{ 9, 52, -2 },
++	{ 10, 52, -2 },
++	{ 17, 68, 19 },
++	{ 17, 69, 21 },
++	{ 17, 70, 23 },
++	{ 17, 71, -2 },
++	{ 17, 72, -2 },
++	{ 17, 73, -2 },
++	{ 18, 51, -2 },
++	{ 20, 51, -2 },
++	{ 21, 61, -2 },
++	{ 23, 51, 25 },
++	{ 25, 52, 27 },
++	{ 29, 51, -2 },
++	{ 31, 52, -2 },
++	{ 32, 51, -2 },
++	{ 35, 51, 29 },
++	{ 37, 51, -2 },
++	{ 37, 52, -2 },
++	{ 37, 81, 32 },
++	{ 38, 51, -2 },
++	{ 38, 82, 35 },
++	{ 40, 51, 37 },
++	{ 41, 81, 40 },
++	{ 43, 53, 42 },
++	{ 44, 51, 43 },
++	{ 44, 52, -2 },
++	{ 46, 51, 44 },
++	{ 48, 51, 45 },
++	{ 49, 82, 46 },
++	{ 51, 51, -2 },
++	{ 52, 58, -2 },
++	{ 52, 81, 47 },
++	{ 52, 82, 51 },
++	{ 52, 83, -2 },
++	{ 52, 84, 55 },
++	{ 52, 85, 59 },
++	{ 53, 81, 63 },
++	{ 53, 82, 67 },
++	{ 53, 83, 68 },
++	{ 54, 81, -2 },
++	{ 54, 82, -2 },
++	{ 55, 82, 55 },
++	{ 55, 83, 59 },
++	{ 55, 84, -2 },
++	{ 56, 81, -2 },
++	{ 56, 82, -2 },
++	{ 57, 81, 72 },
++	{ 57, 82, -2 },
++	{ 57, 83, -2 },
++	{ 58, 81, -2 },
++	{ 59, 81, -2 },
++	{ 60, 81, -2 },
++	{ 60, 82, -2 },
++	{ 62, 81, -2 },
++	{ 62, 82, -2 },
++	{ 63, 81, -2 },
++	{ 63, 82, -2 },
++	{ 64, 81, 73 },
++	{ 64, 82, -2 },
++	{ 69, 51, -2 },
++	{ 70, 51, -2 },
++	{ 71, 51, 74 },
++	{ 88, 51, -2 },
++	{ 92, 51, 75 },
++	{ 94, 52, 76 },
++	{ 97, 51, 77 },
++	{ 98, 51, -2 },
++	{ 98, 52, -2 },
++	{ 98, 53, -2 },
++	{ 99, 51, -2 },
++	{ 100, 51, -2 },
++	{ 100, 52, -2 },
++	{ 101, 51, -2 },
++	{ 101, 52, -2 },
++	{ 101, 53, -2 },
++	{ 101, 54, -2 },
++	{ 101, 55, -2 },
++	{ 102, 51, -2 },
++	{ 103, 51, -2 },
++	{ 103, 52, -2 },
++	{ 103, 53, -2 },
++	{ 105, 51, -2 },
++	{ 105, 81, 7 },
++	{ 106, 51, 81 },
++	{ 109, 51, -2 },
++	{ 109, 52, 82 },
++	{ 112, 51, -2 },
++	{ 116, 51, -2 },
++	{ 116, 52, -2 },
++	{ 117, 51, -2 },
++	{ 117, 53, -2 },
++	{ 118, 51, -2 },
++	{ 118, 52, -2 },
++	{ 121, 51, -2 },
++	{ 121, 52, -2 },
++	{ 123, 51, -2 },
++	{ 129, 81, 35 },
++	{ 135, 81, 87 },
++	{ 136, 51, 88 },
++	{ 137, 51, -2 },
++	{ 147, 81, 89 },
++	{ 148, 51, -2 },
++	{ 148, 81, 91 },
++	{ 148, 82, 92 },
++	{ 148, 83, 93 },
++	{ 149, 51, -2 },
++	{ 149, 81, 91 },
++	{ 149, 82, 92 },
++	{ 149, 83, 93 },
++	{ 150, 51, -2 },
++	{ 150, 81, 91 },
++	{ 150, 82, 92 },
++	{ 150, 83, 93 },
++	{ 151, 51, -2 },
++	{ 153, 51, -2 },
++	{ 154, 51, -2 },
++	{ 154, 52, -2 },
++	{ 154, 53, -2 },
++	{ 154, 54, -2 },
++	{ 155, 51, -2 },
++	{ 155, 52, -2 },
++	{ 157, 51, -2 },
++	{ 158, 81, -2 },
++	{ 158, 82, -2 },
++	{ 163, 51, -2 },
++	{ 163, 52, -2 },
++	{ 166, 51, -2 },
++	{ 166, 52, -2 },
++	{ 167, 51, -2 },
++	{ 167, 52, -2 },
++	{ 168, 51, -2 },
++	{ 168, 52, -2 },
++	{ 168, 53, -2 },
++	{ 168, 54, 94 },
++	{ 168, 56, -2 },
++	{ 169, 51, -2 },
++	{ 169, 52, -2 },
++	{ 169, 53, -2 },
++	{ 169, 54, 94 },
++	{ 169, 56, -2 },
++	{ 170, 51, -2 },
++	{ 170, 52, -2 },
++	{ 170, 53, -2 },
++	{ 170, 54, 94 },
++	{ 170, 56, -2 },
++	{ 180, 51, -2 },
++	{ 180, 52, -2 },
++	{ 180, 53, 95 },
++	{ 180, 54, -2 },
++	{ 180, 55, -2 },
++	{ 180, 56, -2 },
++	{ 180, 57, -2 },
++	{ 181, 51, -2 },
++	{ 181, 52, -2 },
++	{ 181, 53, 95 },
++	{ 181, 54, -2 },
++	{ 181, 55, -2 },
++	{ 181, 56, -2 },
++	{ 181, 57, -2 },
++	{ 182, 51, -2 },
++	{ 182, 52, -2 },
++	{ 182, 53, 95 },
++	{ 182, 54, -2 },
++	{ 182, 55, -2 },
++	{ 182, 56, -2 },
++	{ 182, 57, -2 },
++	{ 204, 51, -2 },
++	{ 204, 52, -2 },
++	{ 204, 53, -2 },
++	{ 204, 54, 98 },
++	{ 205, 51, -2 },
++	{ 206, 60, -2 },
++	{ 207, 51, -2 },
++	{ 208, 51, 99 },
++	{ 208, 52, -2 },
++	{ 209, 51, -2 },
++	{ 210, 51, -2 },
++	{ 210, 52, -2 },
++	{ 211, 51, -2 },
++	{ 212, 51, -2 },
++	{ 212, 52, -2 },
++	{ 213, 51, -2 },
++	{ 214, 51, -2 },
++	{ 215, 51, -2 },
++	{ 216, 51, -2 },
++	{ 216, 52, -2 },
++	{ 217, 51, -2 },
++	{ 218, 51, -2 },
++	{ 219, 51, -2 },
++	{ 219, 52, -2 },
++	{ 220, 51, -2 },
++	{ 222, 51, -2 },
++	{ 222, 52, -2 },
++	{ 223, 51, 99 },
++	{ 223, 52, -2 },
++	{ 224, 60, -2 },
++	{ 226, 51, 102 },
++	{ 226, 52, -2 },
++	{ 227, 51, -2 },
++	{ 227, 52, -2 },
++	{ 228, 51, -2 },
++	{ 228, 52, 102 },
++	{ 229, 51, -2 },
++	{ 230, 51, -2 },
++	{ 232, 81, -2 },
++	{ 235, 51, -2 },
++	{ 238, 54, -2 },
++	{ 238, 55, -2 },
++};
+diff --git a/src/main/mod_tapmod.c b/src/main/mod_tapmod.c
+new file mode 100644
+index 00000000..333aab62
+--- /dev/null
++++ b/src/main/mod_tapmod.c
+@@ -0,0 +1,677 @@
++/* PORTALS (tap mode): a map's exits lie on its outermost tiles, where a finger hardly lands, so each gets a portal a
++ * little way in; touching it takes that exit. The battle heap has no room for this code, and tap mode needs the 8 MB
++ * machine anyway: it is linked into extra RAM (.TAP, config/us/overlay.ld) and read from TAPMOD.BIN (tamer.c). */
++#include <stdio.h>
++#include <dw/cards.h>
++#include <inline_n.h>
++#include <libetc.h>
++#include <libgpu.h>
++#include <dw/line.h>
++#include <libgs.h>
++#include <libgte.h>
++#include <dw/caps.h> /* MOD (caps) */
++#include <dw/anim.h>
++#include <dw/butterfly.h>
++#include <dw/clock.h>
++#include <dw/dooa.h>
++#include <dw/eab.h>
++#include <dw/endi.h>
++#include <dw/entity.h>
++#include <dw/fade.h>
++#include <dw/font.h>
++#include <dw/ids.h>
++#include <dw/level.h>
++#include <dw/mod_options.h>
++#include <dw/mod_rules.h>
++#include <dw/tournament.h>
++#include <dw/input.h>
++#include <dw/item.h>
++#include <dw/kar.h>
++#include <dw/main.h>
++#include <dw/map.h>
++#include <dw/tfs_stream.h>
++#include <dw/math.h>
++#include <dw/model.h>
++#include <dw/murd.h>
++#include <dw/params.h>
++#include <dw/partner.h>
++#include <dw/pstat.h>
++#include <dw/script.h>
++#include <dw/species.h>
++#include <dw/std.h>
++#include <dw/tamer.h>
++#include <dw/types.h>
++#include <dw/ui.h>
++#include <dw/utils.h>
++#include <dw/version.h>
++#include <dw/screen.h>
++#include <text/main/tamer.h>
++#include <dw/mod_wide.h>
++#include <dw/vs.h> /* MOD (departed partner) */
++
++typedef struct {
++	int16_t spawnX[10];
++	int16_t spawnY[10];
++	int16_t spawnZ[10];
++	int16_t rotation[10];
++	int16_t targetMap[10];
++	int16_t targetExit[10];
++} MapWarps;
++
++extern MapWarps MAP_WARPS;
++extern int8_t MAP_COLLISION_DATA[];
++extern int8_t GAME_STATE;
++extern int32_t IS_SCRIPT_PAUSED;
++extern uint32_t CHANGED_INPUT;
++int abs(int j);
++extern GsOT *ACTIVE_ORDERING_TABLE;
++extern MATRIX GsWSMATRIX;
++void setRotTransMatrix(MATRIX *m);
++void worldPosToScreenPos2(int16_t *x, int16_t *y, int16_t *z);
++
++#include "mod_tapexits.inc"
++
++#define PORTAL_R 90
++#define PORTAL_MAX 24
++#define PORTAL_SEEN ((uint8_t *)0x80690000)   /* 10000 bytes of scratch in extra RAM */
++#define PORTAL_QUEUE ((uint16_t *)0x80694000) /* 20000 bytes */
++static int16_t portalX[PORTAL_MAX], portalZ[PORTAL_MAX], portalT[PORTAL_MAX]; /* its place; a tile of its exit */
++static uint8_t portalV[PORTAL_MAX]; /* the exit's trigger value */
++static int32_t portalN;
++static int16_t portalMap = -1;
++static uint32_t portalSum;
++static int32_t portalGoal = -1; /* the portal the last tap chose: only that one takes him */
++
++static int32_t tileX(int32_t i)
++{
++	return (i % 100 - 50) * 100 + 50;
++}
++
++static int32_t tileZ(int32_t i)
++{
++	return (50 - i / 100) * 100 - 50;
++}
++
++/* whether a script exit's section would warp as the game stands now */
++static int32_t portalOpen(int32_t n)
++{
++	int32_t a, v, yes;
++
++	while (n >= 0) {
++		a = EXIT_NODES[n].arg;
++		v = EXIT_NODES[n].val;
++		switch (EXIT_NODES[n].op) {
++		case EXIT_TRIG: yes = isTriggerSet(a) != 0; break;
++		case EXIT_PEQ: yes = readPStat(a) == v; break;
++		case EXIT_PNE: yes = readPStat(a) != v; break;
++		case EXIT_PLT: yes = readPStat(a) < v; break;
++		case EXIT_PLE: yes = readPStat(a) <= v; break;
++		case EXIT_PGE: yes = readPStat(a) >= v; break;
++		case EXIT_HAS: yes = getItemCount((ItemId)a) >= v; break;
++		default: /* not known here (a choice, another test): open if either way is */
++			if (portalOpen(EXIT_NODES[n].t)) {
++				return 1;
++			}
++			n = EXIT_NODES[n].f;
++			continue;
++		}
++		n = yes ? EXIT_NODES[n].t : EXIT_NODES[n].f;
++	}
++	return n == EXIT_YES;
++}
++
++/* does the trigger value v leave this map: a warp of its table, or a script section that warps */
++static int32_t portalExit(int32_t v)
++{
++	uint32_t i;
++
++	if (v >= 110 && v < 120) {
++		return MAP_WARPS.targetMap[v - 110] >= 0;
++	}
++	for (i = 0; i < sizeof(SCRIPT_EXITS) / sizeof(SCRIPT_EXITS[0]); i++) {
++		if (SCRIPT_EXITS[i].screen == CURRENT_SCREEN && SCRIPT_EXITS[i].value == v) {
++			return portalOpen(SCRIPT_EXITS[i].cond);
++		}
++	}
++	return 0;
++}
++
++/* a tile a portal may stand on: plain ground or its own exit, not another trigger */
++static int32_t portalFree(int32_t idx, int32_t v)
++{
++	return MAP_COLLISION_DATA[idx] == v || (MAP_COLLISION_DATA[idx] >= 0 && MAP_COLLISION_DATA[idx] < 51);
++}
++
++static int32_t portalWall(int32_t idx)
++{
++	int32_t i, j, x = idx % 100, y = idx / 100;
++
++	if (x < 1 || x > 98 || y < 1 || y > 98) {
++		return 1;
++	}
++	for (j = -1; j <= 1; j++) {
++		for (i = -1; i <= 1; i++) {
++			if (MAP_COLLISION_DATA[idx + j * 100 + i] < 0) {
++				return 1;
++			}
++		}
++	}
++	return 0;
++}
++
++/* whether the camera, held inside the map's picture, can show the ground of a tile with room for the column above it */
++static int32_t portalShows(int32_t idx)
++{
++	int16_t x = tileX(idx), y = TAMER_ENTITY.entity.posData->location.vy, z = tileZ(idx);
++	int32_t px, py;
++
++	worldPosToScreenPos2(&x, &y, &z);
++	px = MAP_TILE_DATA.cameraX + MOD_SCREEN_HALF + x;
++	py = MAP_TILE_DATA.cameraY + 120 + y;
++	return px >= 40 && px <= MAP_TILE_DATA.width * 128 - 40 && py >= 56 && py <= MAP_TILE_DATA.height * 128 - 28;
++}
++
++/* one portal for one patch of an exit's tiles: the nearest tile to it, on foot, that can be seen */
++static void portalPlace(int32_t start)
++{
++	static const int8_t step[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
++	int32_t v = MAP_COLLISION_DATA[start], head = 0, tail = 0, patch, i, k, x, y, n, a, at = -1, seen = -1;
++	int32_t sx = 0, sy = 0, bd = 0x7fffffff, d;
++
++	PORTAL_QUEUE[tail++] = start;
++	PORTAL_SEEN[start] = 1;
++	while (head < tail) { /* the patch */
++		i = PORTAL_QUEUE[head++];
++		sx += i % 100;
++		sy += i / 100;
++		for (k = 0; k < 4; k++) {
++			x = i % 100 + step[k][0];
++			y = i / 100 + step[k][1];
++			n = y * 100 + x;
++			if (x >= 0 && x < 100 && y >= 0 && y < 100 && !PORTAL_SEEN[n] && MAP_COLLISION_DATA[n] == v) {
++				PORTAL_SEEN[n] = 1;
++				PORTAL_QUEUE[tail++] = n;
++			}
++		}
++	}
++	patch = tail;
++	sx /= patch;
++	sy /= patch;
++	a = start;
++	for (i = 0; i < patch; i++) {
++		x = PORTAL_QUEUE[i] % 100 - sx;
++		y = PORTAL_QUEUE[i] / 100 - sy;
++		if (x * x + y * y < bd) {
++			bd = x * x + y * y;
++			a = PORTAL_QUEUE[i];
++		}
++	}
++	if (portalShows(a)) {
++		at = a; /* the exit itself is in the picture */
++	}
++	/* else out from its middle over ground short of any other trigger, ring by ring */
++	PORTAL_QUEUE[patch] = a;
++	for (head = patch, tail = patch + 1, d = 0; at < 0 && d < 30 && head < tail; d++) {
++		for (n = tail; head < n && at < 0; head++) {
++			i = PORTAL_QUEUE[head];
++			if (portalShows(i) && portalFree(i, v)) {
++				if (!portalWall(i)) {
++					at = i;
++				} else if (seen < 0) {
++					seen = i;
++				}
++			}
++			for (k = 0; k < 4; k++) {
++				x = i % 100 + step[k][0];
++				y = i / 100 + step[k][1];
++				if (x < 0 || x >= 100 || y < 0 || y >= 100) {
++					continue;
++				}
++				a = y * 100 + x;
++				if (PORTAL_SEEN[a] != 2 && tail < 10000 && MAP_COLLISION_DATA[a] >= 0 &&
++				    (MAP_COLLISION_DATA[a] == v || MAP_COLLISION_DATA[a] < 51)) {
++					PORTAL_SEEN[a] = 2;
++					PORTAL_QUEUE[tail++] = a;
++				}
++			}
++		}
++	}
++	for (i = patch; i < tail; i++) { /* the next patch searches afresh */
++		n = PORTAL_QUEUE[i];
++		PORTAL_SEEN[n] = MAP_COLLISION_DATA[n] == v;
++	}
++	a = PORTAL_QUEUE[patch]; /* (its middle) */
++	if (at < 0) {
++		at = seen >= 0 ? seen : a;
++	}
++	/* two exits one behind the other get one portal: a script's, which the Tamer meets first */
++	for (i = 0; i < portalN; i++) {
++		x = tileX(at) - portalX[i];
++		y = tileZ(at) - portalZ[i];
++		if (x * x + y * y < 350 * 350) {
++			if (v < 110 && portalV[i] >= 110) {
++				portalT[i] = start;
++				portalV[i] = v;
++				portalX[i] = tileX(at);
++				portalZ[i] = tileZ(at);
++			}
++			return;
++		}
++	}
++	if (portalN < PORTAL_MAX) {
++		portalT[portalN] = start;
++		portalV[portalN] = v;
++		portalX[portalN] = tileX(at);
++		portalZ[portalN] = tileZ(at);
++		portalN++;
++	}
++}
++
++/* the portals of the map, again when the map or its collision changes (a script opens or shuts a way) */
++static void portalUpdate(void)
++{
++	static int32_t tick = 0;
++	const uint32_t *col = (const uint32_t *)(const void *)MAP_COLLISION_DATA;
++	uint32_t sum = 0;
++	int32_t i;
++
++	if (portalMap == CURRENT_SCREEN && ++tick < 30) {
++		return;
++	}
++	tick = 0;
++	for (i = 0; i < 2500; i++) {
++		sum = sum * 31 + col[i];
++	}
++	for (i = 0; i < (int32_t)(sizeof(SCRIPT_EXITS) / sizeof(SCRIPT_EXITS[0])); i++) { /* and which exits are open */
++		if (SCRIPT_EXITS[i].screen == CURRENT_SCREEN) {
++			sum = sum * 31 + portalOpen(SCRIPT_EXITS[i].cond);
++		}
++	}
++	if (portalMap == CURRENT_SCREEN && sum == portalSum) {
++		return;
++	}
++	portalMap = CURRENT_SCREEN;
++	portalSum = sum;
++	portalGoal = -1;
++	portalN = 0;
++	for (i = 0; i < 10000; i++) {
++		PORTAL_SEEN[i] = 0;
++	}
++	for (i = 0; i < 10000; i++) {
++		if (MAP_COLLISION_DATA[i] >= 51 && MAP_COLLISION_DATA[i] < 120 && !PORTAL_SEEN[i] && portalExit(MAP_COLLISION_DATA[i])) {
++			portalPlace(i);
++		}
++	}
++}
++
++static int32_t portalFind(int32_t x, int32_t z, int32_t r)
++{
++	int32_t k, dx, dz;
++
++	if (portalMap != CURRENT_SCREEN) {
++		return -1;
++	}
++	for (k = 0; k < portalN; k++) {
++		dx = x - portalX[k];
++		dz = z - portalZ[k];
++		if (abs(dx) <= r && abs(dz) <= r && dx * dx + dz * dz <= r * r) {
++			return k;
++		}
++	}
++	return -1;
++}
++
++/* the exit's trigger value for the chosen portal if a point lies in it (r wide), else 0: the path goes into that one
++ * and straight over the others */
++int32_t modPortalAt(int32_t x, int32_t z, int32_t r)
++{
++	int32_t k = portalFind(x, z, r);
++
++	return k < 0 || k != portalGoal ? 0 : portalV[k];
++}
++
++/* the way may cross a trigger that leads nowhere else (a story scene's strip across a hall or in front of a door, which
++ * would otherwise shut off all the ground behind it): the pad walks over them, so does a tap */
++int32_t modPortalThrough(int32_t v)
++{
++	return !portalExit(v);
++}
++
++/* what the planner's cached triggers depend on besides the collision map: the open exits and the chosen portal */
++uint32_t modPortalSum(void)
++{
++	return portalMap == CURRENT_SCREEN ? portalSum * 31 + portalGoal + 2 : 0;
++}
++
++/* every tick of checkMapInteraction: the trigger under the Tamer, or that of the chosen portal once he touches it (a
++ * script may decline: another tap chooses it again) */
++uint8_t modPortalTouch(uint8_t trigger)
++{
++	int32_t k;
++
++	if (IS_SCRIPT_PAUSED != 1) {
++		return trigger;
++	}
++	portalUpdate();
++	k = portalFind(TAMER_ENTITY.entity.posData->location.vx, TAMER_ENTITY.entity.posData->location.vz, PORTAL_R);
++	if (trigger != 0 || k < 0 || k != portalGoal) {
++		return trigger;
++	}
++	portalGoal = -1;
++	if (portalV[k] >= 80 && portalV[k] < 110) {
++		CHANGED_INPUT |= CONFIRM_BUTTON; /* (a door that opens on Confirm) */
++	}
++	return portalV[k];
++}
++
++/* a tap (sx, sy on the picture, wx, wz on the ground) on a portal or on its exit, or close to one and nearer to it than
++ * to the Tamer, is a walk into that portal */
++void modPortalAim(int32_t sx, int32_t sy, int16_t *wx, int16_t *wz)
++{
++	int32_t x = TAMER_ENTITY.entity.posData->location.vx, z = TAMER_ENTITY.entity.posData->location.vz;
++	int32_t own = (*wx - x) * (*wx - x) + (*wz - z) * (*wz - z);
++	int32_t k, dx, dz, dd, best = -1, bestd = 300 * 300;
++	int32_t tx = (*wx + 5000) / 100, ty = (5000 - *wz) / 100;
++	int16_t px, py, pz;
++
++	portalUpdate();
++	for (k = 0; k < portalN; k++) {
++		px = portalX[k];
++		py = (int16_t)TAMER_ENTITY.entity.posData->location.vy;
++		pz = portalZ[k];
++		worldPosToScreenPos2(&px, &py, &pz);
++		if (abs(sx - px) <= 22 && sy - py >= -44 && sy - py <= 18) { /* the column as it stands */
++			best = k;
++			break;
++		}
++		dx = portalX[k] - *wx;
++		dz = portalZ[k] - *wz;
++		dd = dx * dx + dz * dz;
++		if (tx >= 0 && tx < 100 && ty >= 0 && ty < 100 && MAP_COLLISION_DATA[ty * 100 + tx] == portalV[k] && dd < 600 * 600) {
++			dd = 0; /* the exit's own ground */
++		}
++		if (dd < bestd && (dd == 0 || dd < own)) {
++			bestd = dd;
++			best = k;
++		}
++	}
++	portalGoal = best;
++	if (best >= 0) {
++		*wx = portalX[best];
++		*wz = portalZ[best];
++	}
++}
++
++/* ---- the picture: a pool of light on the ground, a column rising from it, rings and sparks climbing in it (additive) ---- */
++static void portalQuad(SVECTOR *v, int32_t r0, int32_t g0, int32_t b0, int32_t r1, int32_t g1, int32_t b1)
++{
++	POLY_G4 *p = (POLY_G4 *)GsGetWorkBase();
++	long xy[4], depth, flag;
++
++	RotTransPers4(&v[0], &v[1], &v[2], &v[3], &xy[0], &xy[1], &xy[2], &xy[3], &depth, &flag);
++	SetPolyG4(p);
++	SetSemiTrans(p, 1);
++	setRGB0(p, r0, g0, b0);
++	setRGB1(p, r0, g0, b0);
++	setRGB2(p, r1, g1, b1);
++	setRGB3(p, r1, g1, b1);
++	*(long *)&p->x0 = xy[0];
++	*(long *)&p->x1 = xy[1];
++	*(long *)&p->x2 = xy[2];
++	*(long *)&p->x3 = xy[3];
++	AddPrim(ACTIVE_ORDERING_TABLE->org + 0xFFD, p);
++	GsSetWorkBase((PACKET *)(p + 1));
++}
++
++static const int16_t CIRCLE[16] = { 256, 237, 181, 98, 0, -98, -181, -237, -256, -237, -181, -98, 0, 98, 181, 237 };
++
++/* one segment of a band round (x, z): the first edge of radius ra at height ya, the second of rb at yb */
++static void portalBand(SVECTOR *v, int32_t x, int32_t z, int32_t i, int32_t ra, int32_t ya, int32_t rb, int32_t yb)
++{
++	int32_t j, w;
++
++	for (j = 0; j < 4; j++) {
++		w = (i + (j & 1)) & 15;
++		v[j].vx = x + (CIRCLE[w] * (j < 2 ? ra : rb) >> 8);
++		v[j].vy = j < 2 ? ya : yb;
++		v[j].vz = z + (CIRCLE[(w + 12) & 15] * (j < 2 ? ra : rb) >> 8);
++	}
++}
++
++void modPortalDraw(void)
++{
++	static int16_t t = 0;
++	SVECTOR v[4];
++	DR_TPAGE *mode;
++	int32_t k, i, n, y, x, z, h, f, r, drawn = 0;
++
++	if (GAME_STATE != 0 || portalMap != CURRENT_SCREEN) {
++		return;
++	}
++	t++;
++	setRotTransMatrix(&GsWSMATRIX);
++	y = ENTITY_TABLE[0]->posData->location.vy;
++	for (k = 0; k < portalN; k++) {
++		x = portalX[k];
++		z = portalZ[k];
++		{ /* only those in the picture: each is a few KB of primitives */
++			int16_t sx = x, sy = y, sz = z;
++
++			worldPosToScreenPos2(&sx, &sy, &sz);
++			if (abs(sx) > MOD_SCREEN_HALF + 60 || sy < -160 || sy > 190) {
++				continue;
++			}
++		}
++		for (i = 0; i < 16; i++) {
++			portalBand(v, x, z, i, 0, y, 110, y); /* the pool */
++			portalQuad(v, 90, 170, 255, 40, 90, 200);
++			portalBand(v, x, z, i, 110, y, 190, y);
++			portalQuad(v, 40, 90, 200, 0, 0, 0);
++			portalBand(v, x, z, i, 104, y, 124, y); /* its bright rim */
++			portalQuad(v, 0, 0, 0, 150, 220, 255);
++			portalBand(v, x, z, i, 124, y, 142, y);
++			portalQuad(v, 150, 220, 255, 0, 0, 0);
++			f = 10 - ((i + (t >> 3)) & 3); /* the column, its brightness turning slowly */
++			portalBand(v, x, z, i, 112, y, 136, y - 420);
++			portalQuad(v, 5 * f, 12 * f, 22 * f, 0, 0, 0);
++			for (n = 0; n < 3; n++) { /* rings climbing and fading */
++				h = (t + n * 27) % 81;
++				f = 81 - h;
++				r = 126 - h / 2;
++				portalBand(v, x, z, i, r, y - h * 4 - 26, r, y - h * 4);
++				portalQuad(v, 0, 0, 0, 140 * f / 81, 215 * f / 81, 255 * f / 81);
++			}
++		}
++		for (n = 0; n < 10; n++) { /* sparks */
++			h = (t * 2 + n * 41) % 110;
++			f = 110 - h;
++			r = 40 + (n * 29) % 80;
++			portalBand(v, x, z, (n * 5 + (t >> 4)) & 15, r, y - h * 4 - 22, r, y - h * 4);
++			v[1] = v[0];
++			v[1].vx += 12;
++			v[3] = v[2];
++			v[3].vx += 12;
++			portalQuad(v, 220 * f / 110, 240 * f / 110, 255 * f / 110, 60 * f / 110, 120 * f / 110, 200 * f / 110);
++		}
++		drawn = 1;
++	}
++	if (drawn) { /* (added last to its slot, so it is set before the quads are drawn) */
++		mode = (DR_TPAGE *)GsGetWorkBase();
++		setDrawTPage(mode, 1, 1, getTPage(0, 1, 0, 0));
++		AddPrim(ACTIVE_ORDERING_TABLE->org + 0xFFD, mode);
++		GsSetWorkBase((PACKET *)(mode + 1));
++	}
++}
++
++
++/* ZOOM (tap mode): the world is drawn larger by the game itself. Just before a field frame goes to the GPU, every
++ * primitive of its table is scaled about the point the view is centred on; what belongs to the screen (the clock, the
++ * care bars, the map's name) was written down as it was drawn and is left as it is, so it never moves or grows.
++ * Polygons, lines and tiles are changed in place; a textured sprite cannot be scaled by the GPU, so it is written again as
++ * a textured quad. Coordinates are those of the picture from its centre, z is in 1/256. */
++static int32_t zoomZ, zoomCX, zoomCY;
++
++static int32_t zoomX(int32_t x)
++{
++	return ((x - zoomCX) * zoomZ + 128) >> 8;
++}
++
++static int32_t zoomY(int32_t y)
++{
++	return ((y - zoomCY) * zoomZ + 128) >> 8;
++}
++
++static int32_t zoomS11(uint32_t v)
++{
++	return (int32_t)((v & 0x7ff) ^ 0x400) - 0x400;
++}
++
++static uint32_t zoomPack(int32_t x, int32_t y)
++{
++	return ((uint32_t)x & 0xffff) | ((uint32_t)y << 16);
++}
++
++/* the vertices at w[at[0..n)], scaled. 0: the shape cannot be drawn so large (the GPU's reach), and is wholly or nearly
++ * off the picture anyway */
++static int32_t zoomVerts(uint32_t *w, const uint8_t *at, int32_t n)
++{
++	int32_t i, x, y, x0 = 0x7fff, x1 = -0x7fff, y0 = 0x7fff, y1 = -0x7fff;
++
++	for (i = 0; i < n; i++) {
++		x = zoomX(zoomS11(w[at[i]]));
++		y = zoomY(zoomS11(w[at[i]] >> 16));
++		if (x < x0) x0 = x;
++		if (x > x1) x1 = x;
++		if (y < y0) y0 = y;
++		if (y > y1) y1 = y;
++		w[at[i]] = zoomPack(x, y);
++	}
++	return x1 - x0 < 1024 && y1 - y0 < 512 && x0 > -1024 && x1 < 1024 && y0 > -1024 && y1 < 1024;
++}
++
++void modZoomOt(uint32_t *first, int32_t z, int32_t cx, int32_t cy, const uint32_t *fixed)
++{
++	uint32_t *p = first, *prev = 0;
++	uint32_t page = 0, guard;
++
++	zoomZ = z;
++	zoomCX = cx;
++	zoomCY = cy;
++	for (guard = 0; guard < 20000; guard++) {
++		uint32_t len = p[0] >> 24, next = p[0] & 0xffffff, addr = (uint32_t)p, i = 1;
++
++		if (!((addr >= fixed[0] && addr < fixed[1]) || (addr >= fixed[2] && addr < fixed[3]))) {
++			while (i <= len) {
++				uint32_t *w = p + i;
++				uint32_t cmd = w[0] >> 24, n, k;
++				uint8_t at[4];
++
++				if (cmd == 0xe1) {
++					page = w[0] & 0x1ff;
++					i++;
++					continue;
++				}
++				if (cmd == 0 || cmd == 1 || (cmd >= 0xe2 && cmd <= 0xe6)) {
++					i++;
++					continue;
++				}
++				if (cmd >= 0x20 && cmd < 0x40) { /* polygons */
++					uint32_t verts = (cmd & 8) ? 4 : 3, tex = (cmd >> 2) & 1, shade = (cmd >> 4) & 1;
++					uint32_t o = 1;
++
++					for (k = 0; k < verts; k++) {
++						if (shade && k) {
++							o++;
++						}
++						at[k] = o++;
++						o += tex;
++					}
++					n = o;
++					if (tex) {
++						page = (w[at[1] + 1] >> 16) & 0x1ff;
++					}
++					if (!zoomVerts(w, at, verts)) {
++						for (k = 0; k < n; k++) {
++							w[k] = 0;
++						}
++					}
++				} else if (cmd >= 0x40 && cmd < 0x60) { /* lines */
++					uint32_t shade = (cmd >> 4) & 1;
++
++					at[0] = 1;
++					at[1] = 2 + shade;
++					if (cmd & 8) { /* a polyline, to its end mark */
++						for (n = 1; i + n <= len && (w[n] & 0xf000f000) != 0x50005000; n += 1 + shade) {
++							zoomVerts(w, (at[2] = n, at + 2), 1);
++						}
++						n++;
++					} else {
++						n = 3 + shade;
++						zoomVerts(w, at, 2);
++					}
++				} else if (cmd >= 0x60 && cmd < 0x80) { /* rectangles */
++					uint32_t tex = (cmd >> 2) & 1, size = (cmd >> 3) & 3;
++					int32_t x, y, wd, ht, xa, ya, xb, yb;
++
++					n = 2 + tex + (size == 0);
++					x = zoomS11(w[1]);
++					y = zoomS11(w[1] >> 16);
++					wd = size == 0 ? (int32_t)(w[2 + tex] & 0x3ff) : size == 1 ? 1 : size == 2 ? 8 : 16;
++					ht = size == 0 ? (int32_t)((w[2 + tex] >> 16) & 0x1ff) : wd;
++					xa = zoomX(x);
++					ya = zoomY(y);
++					xb = zoomX(x + wd);
++					yb = zoomY(y + ht);
++					if (!tex && size == 0) {
++						w[1] = zoomPack(xa, ya);
++						w[2] = zoomPack(xb - xa, yb - ya);
++					} else if (len - i + 1 >= n && prev != 0 && (i == 1 || (i == 2 && (p[1] >> 24) == 0xe1))) {
++						/* written again as a quad in a packet of its own, linked in the old one's place */
++						uint32_t *q = (uint32_t *)GsGetWorkBase();
++						uint32_t u = tex ? w[2] & 0xff : 0, v = tex ? (w[2] >> 8) & 0xff : 0;
++						uint32_t u1 = u + wd > 255 ? 255 : u + wd, v1 = v + ht > 255 ? 255 : v + ht;
++						uint32_t m;
++
++						if (tex) {
++							q[1] = (w[0] & 0x03ffffff) | 0x2c000000;
++							q[2] = zoomPack(xa, ya);
++							q[3] = u | (v << 8) | (w[2] & 0xffff0000);
++							q[4] = zoomPack(xb, ya);
++							q[5] = u1 | (v << 8) | (page << 16);
++							q[6] = zoomPack(xa, yb);
++							q[7] = u | (v1 << 8);
++							q[8] = zoomPack(xb, yb);
++							q[9] = u1 | (v1 << 8);
++							m = 9;
++						} else {
++							q[1] = (w[0] & 0x03ffffff) | 0x28000000;
++							q[2] = zoomPack(xa, ya);
++							q[3] = zoomPack(xb, ya);
++							q[4] = zoomPack(xa, yb);
++							q[5] = zoomPack(xb, yb);
++							m = 5;
++						}
++						q[0] = (m << 24) | next;
++						GsSetWorkBase((PACKET *)(q + m + 1));
++						prev[0] = (prev[0] & 0xff000000) | ((uint32_t)q & 0xffffff);
++						p = q;
++						break;
++					} else {
++						w[1] = zoomPack(xa, ya);
++						if (size == 0) {
++							w[2 + tex] = zoomPack(wd, ht);
++						}
++					}
++				} else {
++					break; /* a copy or a fill: the screen's own */
++				}
++				i += n;
++			}
++		}
++		if (next == 0xffffff) {
++			break;
++		}
++		prev = p;
++		p = (uint32_t *)(0x80000000 | next);
++	}
++}
+diff --git a/src/main/mod_tapnav.inc b/src/main/mod_tapnav.inc
+new file mode 100644
+index 00000000..5b123160
+--- /dev/null
++++ b/src/main/mod_tapnav.inc
+@@ -0,0 +1,632 @@
++/* MOD (tap mode): the tap walk's navigation. Included by tamer.c, and, unchanged, by the offline test that walks the real
++ * maps with it.
++ *
++ * A tap walk cannot be blocked: while it lasts the game neither stops the Tamer at a wall nor slides him round a corner
++ * (tamer.c checkMapInteraction), and he is turned to the exact angle of the way, not to one of the pad's eight. So the way
++ * alone keeps him out of walls, and any opening the planner's narrow body (NAV_WALL_R) fits is one he walks through.
++ *  - Walls. A lattice step is refused when the edge ahead, NAV_WALL_R away, meets a blocked tile. A point with a wall within
++ *    NAV_NEAR_R costs more, so the way keeps to the middle where there is room.
++ *  - Digimon. Their squares are ground the way goes round.
++ *  - Triggers. A warp or script tile under his feet fires: only the one that was tapped is walked onto.
++ * The lattice: a point every 50 units, 25 off the tiles' lines (200 x 200 points), so that no probe of a point falls on a
++ * tile's edge, a way two tiles wide holds two rows of points, and the points of a corridor's bend are those of both arms.
++ * The search is A* by cost (5 straight, 7 diagonal) with the eight-heading distance as its guide, its waiting points in
++ * buckets by cost (no heap); NAV_SLICE points are opened a tick, the walls round a point are read once and kept for the
++ * map. A search stopped at NAV_LIMIT gives the way to the nearest point reached, and is taken up again from there.
++ * Following: each tick he is turned to a point a little ahead on the way (the next point, beside walls).
++ *
++ * The includer gives: NAV_MEM (scratch, NAV_MEM_SIZE bytes, word aligned), NAV_COL(i) (the collision byte of tile i, signed),
++ * NAV_COL_PTR (the 10,000 bytes themselves),
++ * NAV_NPCS (how many Digimon slots), NAV_NPC_AT(i, &x, &z, &r) (1 when slot i is a body in the way), NAV_TAMER_R. */
++
++#define NAV_ABS(v) ((v) < 0 ? -(v) : (v))
++#ifdef NAV_STATS
++static long navStatCost; /* the offline test's count of the work done, in estimated R3000 instructions (weights read off the compiled code) */
++#define NAV_COST(n) (navStatCost += (n))
++#else
++#define NAV_COST(n)
++#endif
++#define NAV_N 200
++#define NAV_NODES (NAV_N * NAV_N)
++#define NAV_UNIT 50
++#define NAV_SLACK 20
++#define NAV_WALL_R 40     /* the half width the way is planned for */
++#define NAV_NEAR_R 110    /* a wall this near makes a point dearer */
++#define NAV_NEAR_COST 4
++#define NAV_NPC_SLACK 20
++#ifndef NAV_SLICE
++#define NAV_SLICE 150     /* lattice points opened a tick */
++#endif
++#ifndef NAV_LIMIT
++#define NAV_LIMIT 3000    /* and in one search: then the way goes to the nearest point reached, and is searched on from there */
++#endif
++#define NAV_POOL 30000
++#define NAV_PATH_MAX 1000
++#define NAV_AHEAD 3       /* the follower aims this many lattice points ahead */
++
++#define NAV_G ((uint16_t *)(NAV_MEM))                          /* cost so far */
++#define NAV_FROM ((uint8_t *)(NAV_MEM) + NAV_NODES * 2)         /* 0 unseen, 1..8 the heading that reached it (+1), 9 the start; bit 7 closed */
++#define NAV_WALLS ((uint8_t *)(NAV_MEM) + NAV_NODES * 3)        /* navWalls of the point: bit d set = heading d refused */
++#define NAV_TRIG ((int8_t *)(NAV_MEM) + NAV_NODES * 4)          /* 0: not read yet; 1: NAV_WALLS holds the point, no trigger; else the trigger under the feet there */
++#define NAV_NPCMAP ((uint8_t *)(NAV_MEM) + NAV_NODES * 5)       /* 1: inside a Digimon's square (as the plan saw them) */
++#define NAV_POOLP ((uint16_t *)((uint8_t *)(NAV_MEM) + NAV_NODES * 6))   /* bucket entries: point, next */
++#define NAV_PATH ((uint16_t *)((uint8_t *)(NAV_MEM) + NAV_NODES * 6 + NAV_POOL * 4))
++#define NAV_NEAR ((uint8_t *)(NAV_MEM) + NAV_NODES * 6 + NAV_POOL * 4 + NAV_PATH_MAX * 2) /* 1: a wall near; read with the walls */
++#define NAV_MEM_SIZE (NAV_NODES * 7 + NAV_POOL * 4 + NAV_PATH_MAX * 2)
++
++static const int8_t navDX[8] = { 1, 1, 0, -1, -1, -1, 0, 1 };
++static const int8_t navDZ[8] = { 0, 1, 1, 1, 0, -1, -1, -1 };
++
++static uint32_t navSum;             /* of the collision map the cached walls were read from */
++#define NAV_BUCKETS 64               /* a power of two over the spread of f among the waiting points: 14 between a point and the ones it
++                                      * opens, for the guide never overrates, and up to about 40 among the starting points
++                                      * (a weighted guide would open fewer points, but the spread has no bound then: it needs a heap) */
++static uint16_t navBucket[NAV_BUCKETS]; /* heads into the pool, by f (0: empty; entries start at 1) */
++static uint16_t navPoolN, navPathN, navPathI;
++static int32_t navF, navLive, navOpened, navGoal, navStart, navBest, navBestH, navBusy;
++static int16_t navGNX, navGNZ;             /* the goal's lattice column and row */
++static int16_t navGX, navGZ, navNpcSkip;   /* the goal in the world; the Digimon that was tapped (its square is walked up to) */
++static int16_t navStartX, navStartZ;       /* where the Tamer stood when the search began */
++static int16_t navEndX, navEndZ;           /* where the way in NAV_PATH ends: the spot tapped when it is reached, else its last point */
++static int8_t navCut;                      /* the way was longer than the list: its end is not the goal */
++static int16_t navNpcX[8], navNpcZ[8], navNpcR[8], navNpcI[8], navNpcN; /* the Digimon in the way, as the plan saw them */
++static int8_t navGoalTrig;                  /* the trigger value that may be walked onto (0 none) */
++#ifdef NAV_STATS
++static long navStatOpened, navStatWalls, navStatPlans;
++#endif
++
++/* v / 100 as C divides (towards zero), without the machine's slow divide: exact while |v| < 43000 */
++static int32_t navDiv100(int32_t v)
++{
++	return v >= 0 ? (v * 5243) >> 19 : -((-v * 5243) >> 19);
++}
++
++/* blocked tile at a world point (off the map counts as a wall); the tile as checkMapCollisionX/Z count it */
++static int32_t navWallAt(int32_t x, int32_t z)
++{
++	int32_t tx = navDiv100(x) + 50 - (x < 0), tz = 49 - navDiv100(z) + (z < 0);
++
++	if (tx < 0 || tx > 99 || tz < 0 || tz > 99) {
++		return 1;
++	}
++	return NAV_COL(tz * 100 + tx) < 0;
++}
++
++/* the collision value under a world point when it is a trigger that fires under the feet (a warp, a script tile), else 0 */
++static int32_t navTrigAt(int32_t x, int32_t z)
++{
++	int32_t tx = navDiv100(x) + 50 - (x < 0), tz = 50 - navDiv100(z) - (z > 0), v; /* (getModelTile) */
++
++	v = NAV_PORTAL_AT(x, z);
++	if (v) {
++		return v;
++	}
++	if (tx < 0 || tx > 99 || tz < 0 || tz > 99) {
++		return 0;
++	}
++	v = NAV_COL(tz * 100 + tx);
++	return (v >= 51 && !(v >= 80 && v < 110) && !NAV_THROUGH(v)) ? v : 0;
++}
++
++static int32_t navX(int32_t node)
++{
++	return (node - ((node * 5243) >> 20) * NAV_N - NAV_N / 2) * NAV_UNIT + NAV_UNIT / 2; /* (node * 5243) >> 20: node / 200 */
++}
++
++static int32_t navZ(int32_t node)
++{
++	return (((node * 5243) >> 20) - NAV_N / 2) * NAV_UNIT + NAV_UNIT / 2;
++}
++
++static int32_t navNodeOf(int32_t x, int32_t z)
++{
++	int32_t nx = (x + NAV_N / 2 * NAV_UNIT) / NAV_UNIT, nz = (z + NAV_N / 2 * NAV_UNIT) / NAV_UNIT;
++
++	if (nx < 0) nx = 0;
++	if (nx > NAV_N - 1) nx = NAV_N - 1;
++	if (nz < 0) nz = 0;
++	if (nz > NAV_N - 1) nz = NAV_N - 1;
++	return nz * NAV_N + nx;
++}
++
++/* the walls round a lattice point, read once and kept until the collision map changes: for the eight headings, from the twelve tiles the probes fall on (three across each of the four edges) */
++static int32_t navWalls(int32_t node)
++{
++	static const uint8_t side[8] = { 1, 5, 4, 6, 2, 10, 8, 9 }; /* per heading: which edges lead (1 +x, 2 -x, 4 +z, 8 -z) */
++	int32_t x, z, d, m, t, i, v, e, cx[5], cz[5];
++
++	if (NAV_TRIG[node]) {
++		return NAV_WALLS[node];
++	}
++#ifdef NAV_STATS
++	navStatWalls++;
++#endif
++	NAV_COST(610);
++	x = navX(node);
++	z = navZ(node);
++	for (i = 0; i < 5; i++) {
++		static const int8_t off[5] = { -NAV_WALL_R, -(NAV_WALL_R / 2), 0, NAV_WALL_R / 2, NAV_WALL_R };
++
++		v = x + off[i];
++		t = navDiv100(v) + 50 - (v < 0);
++		cx[i] = (t < 0 || t > 99) ? -1 : t;
++		v = z + off[i];
++		t = 49 - navDiv100(v) + (v < 0);
++		cz[i] = (t < 0 || t > 99) ? -1 : t * 100;
++	}
++#define NAV_W(i, j) (cx[i] < 0 || cz[j] < 0 || NAV_COL(cz[j] + cx[i]) < 0)
++	e = 0;
++	if (NAV_W(4, 1) || NAV_W(4, 2) || NAV_W(4, 3)) {
++		e |= 1;
++	}
++	if (NAV_W(0, 1) || NAV_W(0, 2) || NAV_W(0, 3)) {
++		e |= 2;
++	}
++	if (NAV_W(1, 4) || NAV_W(2, 4) || NAV_W(3, 4)) {
++		e |= 4;
++	}
++	if (NAV_W(1, 0) || NAV_W(2, 0) || NAV_W(3, 0)) {
++		e |= 8;
++	}
++#undef NAV_W
++	m = 0;
++	for (d = 0; d < 8; d++) {
++		if (e & side[d]) {
++			m |= 1 << d;
++		}
++	}
++	t = 0;
++	for (i = 0; i < 4 && t == 0; i++) { /* a trigger anywhere the feet may be when the Tamer is "at" this point */
++		t = navTrigAt(x + ((i & 1) ? NAV_SLACK : -NAV_SLACK), z + ((i & 2) ? NAV_SLACK : -NAV_SLACK));
++	}
++	NAV_NEAR[node] = navWallAt(x - NAV_NEAR_R, z) || navWallAt(x + NAV_NEAR_R, z) || navWallAt(x, z - NAV_NEAR_R) ||
++	                 navWallAt(x, z + NAV_NEAR_R);
++	NAV_WALLS[node] = m;
++	NAV_TRIG[node] = t ? t : 1;
++	return m;
++}
++
++/* a Digimon's square refuses the spot (x, z), come to from (fx, fz): inside it, and not a step away from one already stood in.
++ * where the plan saw them, the tapped one left out */
++static int32_t navNpcStops(int32_t x, int32_t z, int32_t fx, int32_t fz, int32_t slack)
++{
++	int32_t i, ex, ez, er, reach, x0, z0, x1, z1;
++
++	NAV_COST(30 + 25 * navNpcN);
++	for (i = 0; i < navNpcN; i++) {
++		if (navNpcI[i] == navNpcSkip) {
++			continue;
++		}
++		ex = navNpcX[i];
++		ez = navNpcZ[i];
++		er = navNpcR[i];
++		reach = NAV_TAMER_R + er + slack;
++		x1 = x - ex;
++		z1 = z - ez;
++		if (x1 > reach || x1 < -reach || z1 > reach || z1 < -reach) {
++			continue;
++		}
++		x0 = fx - ex;
++		z0 = fz - ez;
++		if (NAV_ABS(x0) <= reach && NAV_ABS(z0) <= reach && x1 * x1 + z1 * z1 > x0 * x0 + z0 * z0) {
++			continue; /* already inside: any step away is let through (modTamerStepsOut) */
++		}
++		return 1;
++	}
++	return 0;
++}
++
++/* the eight-heading distance between two lattice points, in the search's cost (5 a straight step, 7 a diagonal one) */
++static int32_t navHAt(int32_t nx, int32_t nz)
++{
++	int32_t dx = NAV_ABS(nx - navGNX), dz = NAV_ABS(nz - navGNZ);
++
++	return dx > dz ? 5 * dx + 2 * dz : 5 * dz + 2 * dx;
++}
++
++static int32_t navH(int32_t a, int32_t b)
++{
++	int32_t dx = NAV_ABS(a % NAV_N - b % NAV_N), dz = NAV_ABS(a / NAV_N - b / NAV_N);
++
++	return dx > dz ? 5 * dx + 2 * dz : 5 * dz + 2 * dx;
++}
++
++static void navPush(int32_t node, int32_t f)
++{
++	if (navPoolN >= NAV_POOL - 1) {
++		navOpened = NAV_LIMIT; /* out of entries: the search ends with what it has */
++		return;
++	}
++	navPoolN++;
++	NAV_POOLP[navPoolN * 2] = node;
++	NAV_POOLP[navPoolN * 2 + 1] = navBucket[f & (NAV_BUCKETS - 1)];
++	navBucket[f & (NAV_BUCKETS - 1)] = navPoolN;
++	navLive++;
++	if (f < navF) {
++		navF = f;
++	}
++}
++
++/* the Digimon's squares, as the plan saw them, written onto the lattice (v: 1), or taken off it again (0) */
++static void navStamp(int32_t v)
++{
++	int32_t i, reach, x0, x1, z0, z1, x, z;
++
++	for (i = 0; i < navNpcN; i++) {
++		if (navNpcI[i] == navNpcSkip) {
++			continue;
++		}
++		reach = NAV_TAMER_R + navNpcR[i] + NAV_NPC_SLACK;
++		/* the columns whose x (50 * column - 4975) lies within reach of the Digimon's, and the rows likewise */
++		x0 = navNpcX[i] - reach + (NAV_N / 2 * NAV_UNIT - NAV_UNIT / 2);
++		x1 = navNpcX[i] + reach + (NAV_N / 2 * NAV_UNIT - NAV_UNIT / 2);
++		z0 = navNpcZ[i] - reach + (NAV_N / 2 * NAV_UNIT - NAV_UNIT / 2);
++		z1 = navNpcZ[i] + reach + (NAV_N / 2 * NAV_UNIT - NAV_UNIT / 2);
++		x0 = x0 <= 0 ? 0 : (x0 + NAV_UNIT - 1) / NAV_UNIT;
++		z0 = z0 <= 0 ? 0 : (z0 + NAV_UNIT - 1) / NAV_UNIT;
++		x1 = x1 < 0 ? -1 : x1 / NAV_UNIT;
++		z1 = z1 < 0 ? -1 : z1 / NAV_UNIT;
++		if (x1 > NAV_N - 1) {
++			x1 = NAV_N - 1;
++		}
++		if (z1 > NAV_N - 1) {
++			z1 = NAV_N - 1;
++		}
++		NAV_COST(80);
++		for (z = z0; z <= z1; z++) {
++			for (x = x0; x <= x1; x++) {
++				NAV_NPCMAP[z * NAV_N + x] = v;
++			}
++			NAV_COST(8 + 5 * (x1 - x0 + 1));
++		}
++	}
++}
++
++/* ground the body can stand on at a lattice point: no wall under it, some step that could have brought it there, no Digimon's
++ * square, no trigger but the tapped one */
++static int32_t navStands(int32_t node)
++{
++	int32_t x = navX(node), z = navZ(node);
++
++	NAV_COST(90);
++	if (navWallAt(x, z) || navWalls(node) == 0xff) {
++		return 0;
++	}
++	if (NAV_TRIG[node] != 1 && NAV_TRIG[node] != navGoalTrig) {
++		return 0;
++	}
++	return !NAV_NPCMAP[node];
++}
++
++/* a tap on a wall, a roof, the water: the nearest ground to it, within NAV_SNAP points, is what is walked to */
++#define NAV_SNAP 8
++static int32_t navSnap(int32_t node)
++{
++	int32_t r, i, k, nx, nz, n, best = -1, bestd = 0x7fffffff, dd, cx = node % NAV_N, cz = node / NAV_N;
++
++	if (navStands(node)) {
++		return node;
++	}
++	for (r = 1; r <= NAV_SNAP && (best < 0 || r * r <= bestd); r++) { /* (a ring further out may still hold a nearer point: its corners are far) */
++		for (i = -r; i <= r; i++) {
++			for (k = 0; k < 4; k++) {
++				nx = cx + (k == 0 ? i : k == 1 ? i : k == 2 ? -r : r);
++				nz = cz + (k == 0 ? -r : k == 1 ? r : i);
++				if (nx < 0 || nx >= NAV_N || nz < 0 || nz >= NAV_N) {
++					continue;
++				}
++				n = nz * NAV_N + nx;
++				dd = (nx - cx) * (nx - cx) + (nz - cz) * (nz - cz);
++				if (dd < bestd && navStands(n)) {
++					bestd = dd;
++					best = n;
++				}
++			}
++		}
++	}
++	return best < 0 ? node : best;
++}
++
++/* a new search from the Tamer's spot to the world point (gx, gz) */
++static void navBegin(int32_t sx, int32_t sz, int32_t gx, int32_t gz, int32_t npcSkip)
++{
++	uint32_t sum = 0, *w;
++	int32_t i, n, ex, ez, er;
++
++	if (((uint32_t)(unsigned long)NAV_COL_PTR & 3) == 0) { /* the collision map as it is now, summed (by words where it lies on one) */
++		const uint32_t *c = (const uint32_t *)(const void *)NAV_COL_PTR;
++
++		for (i = 0; i < 2500; i++) {
++			sum = sum * 31 + c[i];
++		}
++		NAV_COST(2500 * 6);
++	} else {
++		for (i = 0; i < 10000; i++) {
++			sum = sum * 31 + (uint8_t)NAV_COL(i);
++		}
++		NAV_COST(10000 * 7);
++	}
++#ifdef NAV_STATE_SUM
++	sum += NAV_STATE_SUM;
++#endif
++	NAV_COST(10000 * 4 + 8 * 120 + 16 * 350); /* (the clearing below, the Digimon read, the starting points) */
++	if (sum != navSum || !navSum) { /* another map, or a script moved a wall: the walls are read again as they are met */
++		w = (uint32_t *)NAV_TRIG;
++		for (i = 0; i < NAV_NODES / 2; i++) { /* (and the Digimon's squares, which lie right after) */
++			w[i] = 0;
++		}
++		navSum = sum ? sum : 1;
++		navNpcN = 0;
++		NAV_COST(20000 * 4);
++	}
++	navStamp(0);
++	w = (uint32_t *)NAV_FROM;
++	for (i = 0; i < NAV_NODES / 4; i++) {
++		w[i] = 0;
++	}
++	for (i = 0; i < NAV_BUCKETS; i++) {
++		navBucket[i] = 0;
++	}
++	navPoolN = 0;
++	navLive = 0;
++	navOpened = 0;
++	navNpcN = 0;
++	for (i = 0; i < NAV_NPCS; i++) {
++		if (NAV_NPC_AT(i, &ex, &ez, &er)) {
++			navNpcX[navNpcN] = ex;
++			navNpcZ[navNpcN] = ez;
++			navNpcR[navNpcN] = er;
++			navNpcI[navNpcN++] = i;
++		}
++	}
++	navNpcSkip = npcSkip;
++	navStamp(1);
++	navStartX = sx;
++	navStartZ = sz;
++	navGX = gx;
++	navGZ = gz;
++	navGoalTrig = navTrigAt(gx, gz);
++	navGoal = navSnap(navNodeOf(gx, gz));
++	if (navGoal != navNodeOf(gx, gz)) {
++		navGX = navX(navGoal);
++		navGZ = navZ(navGoal);
++	}
++	navGNX = navGoal % NAV_N;
++	navGNZ = navGoal / NAV_N;
++	/* the start: the lattice points round the Tamer that one straight move from his real spot leads to, by the game's test
++	 * there (and half way, for the farther ones); each starts with what that move costs */
++	navStart = navNodeOf(sx, sz);
++	navBest = navStart;
++	navBestH = 0x7fffffff;
++	navF = 0x7fffffff;
++	for (i = 0; i < 16; i++) {
++		int32_t nx = navStart % NAV_N + i % 4 - 1 - (sx < navX(navStart)), nz = navStart / NAV_N + i / 4 - 1 - (sz < navZ(navStart));
++		int32_t dx, dz, ax, az;
++
++		if (nx < 0 || nx >= NAV_N || nz < 0 || nz >= NAV_N) {
++			continue;
++		}
++		n = nz * NAV_N + nx;
++		dx = navX(n) - sx;
++		dz = navZ(n) - sz;
++		ax = NAV_ABS(dx);
++		az = NAV_ABS(dz);
++		if (navWallAt(navX(n), navZ(n)) || navWallAt(sx + dx / 2, sz + dz / 2) || navWalls(n) == 0xff ||
++		    navNpcStops(navX(n), navZ(n), sx, sz, 0) || navNpcStops(sx + dx / 2, sz + dz / 2, sx, sz, 0)) {
++			continue;
++		}
++		if (NAV_TRIG[n] != 1 && NAV_TRIG[n] != navGoalTrig && NAV_TRIG[n] != navTrigAt(sx, sz)) {
++			continue;
++		}
++		NAV_FROM[n] = 9;
++		NAV_G[n] = (ax > az ? ax + az / 2 : az + ax / 2) / 10;
++		navPush(n, NAV_G[n] + navH(n, navGoal));
++	}
++	if (navLive == 0) { /* shut in: the way is the spot itself */
++		NAV_FROM[navStart] = 9;
++		NAV_G[navStart] = 0;
++		navPush(navStart, navH(navStart, navGoal));
++	}
++	navBusy = 1;
++#ifdef NAV_STATS
++	navStatPlans++;
++#endif
++}
++
++/* the way found, written from the start's end: NAV_PATH[0..navPathN). One longer than the list keeps its first part:
++ * the rest is planned when the Tamer gets there */
++static void navTrace(int32_t node)
++{
++	int32_t n = 0, len = 0, i, d, at = node;
++	uint16_t t;
++
++	while ((NAV_FROM[at] & 15) != 9) {
++		len++;
++		d = (NAV_FROM[at] & 15) - 1;
++		at -= navDZ[d] * NAV_N + navDX[d];
++	}
++	navCut = len > NAV_PATH_MAX - 1;
++	for (i = len - (NAV_PATH_MAX - 1); i > 0; i--) {
++		d = (NAV_FROM[node] & 15) - 1;
++		node -= navDZ[d] * NAV_N + navDX[d];
++	}
++	if (!navCut && node == navGoal && NAV_ABS(navGX - navX(node)) <= NAV_UNIT && NAV_ABS(navGZ - navZ(node)) <= NAV_UNIT) {
++		navEndX = navGX; /* the very spot tapped */
++		navEndZ = navGZ;
++	} else {
++		navEndX = navX(node);
++		navEndZ = navZ(node);
++	}
++	while ((NAV_FROM[node] & 15) != 9) {
++		NAV_PATH[n++] = node;
++		d = (NAV_FROM[node] & 15) - 1;
++		node -= navDZ[d] * NAV_N + navDX[d];
++	}
++	NAV_PATH[n++] = node; /* the start point itself */
++	for (i = 0; i < n / 2; i++) {
++		t = NAV_PATH[i];
++		NAV_PATH[i] = NAV_PATH[n - 1 - i];
++		NAV_PATH[n - 1 - i] = t;
++	}
++	navPathN = n;
++	navPathI = 0;
++	NAV_COST(60 + 40 * n);
++}
++
++/* the Tamer's place on the way in NAV_PATH: its point nearest him becomes the one he is at; how far that is, squared */
++static int32_t navLocate(int32_t x, int32_t z)
++{
++	int32_t i, dx, dz, dd, bestd = 0x7fffffff;
++
++	for (i = 0; i < navPathN; i++) {
++		dx = navX(NAV_PATH[i]) - x;
++		dz = navZ(NAV_PATH[i]) - z;
++		dd = dx * dx + dz * dz;
++		if (dd < bestd) {
++			bestd = dd;
++			navPathI = i;
++		}
++	}
++	NAV_COST(22 * navPathN);
++	return bestd;
++}
++
++/* while the search runs: the way to the point nearest the goal it has reached so far, to set off on */
++static void navEarly(int32_t x, int32_t z)
++{
++	if (navBusy && navBestH != 0x7fffffff) {
++		navTrace(navBest);
++		navLocate(x, z);
++	}
++}
++
++/* a slice of the search: 1 when it is over (the way is in NAV_PATH) */
++static int32_t navStep(int32_t budget)
++{
++	int32_t node, e, d, n, x, z, nx, nz, g, h, m, k, cx, cz;
++
++	if (!navBusy) {
++		return 1;
++	}
++	while (navLive > 0 && budget > 0 && navOpened < NAV_LIMIT) {
++		e = navBucket[navF & (NAV_BUCKETS - 1)];
++		if (e == 0) {
++			navF++;
++			continue;
++		}
++		node = NAV_POOLP[e * 2];
++		navBucket[navF & (NAV_BUCKETS - 1)] = NAV_POOLP[e * 2 + 1];
++		navLive--;
++		NAV_COST(25);
++		if (NAV_FROM[node] & 0x80) {
++			continue; /* reached before by a cheaper way */
++		}
++		g = NAV_G[node];
++		cz = (node * 5243) >> 20; /* node / NAV_N */
++		cx = node - cz * NAV_N;
++		h = navHAt(cx, cz);
++		if (g + h != navF) {
++			continue; /* an older, dearer entry of the same point */
++		}
++		NAV_FROM[node] |= 0x80;
++		navOpened++;
++		budget--;
++		NAV_COST(70 + 8 * 12);
++#ifdef NAV_STATS
++		navStatOpened++;
++#endif
++		if (h < navBestH) {
++			navBestH = h;
++			navBest = node;
++		}
++		if (node == navGoal) {
++			break;
++		}
++		x = navX(node);
++		z = navZ(node);
++		m = navWalls(node);
++		for (d = 0; d < 8; d++) {
++			if (m & (1 << d)) {
++				continue;
++			}
++			nx = cx + navDX[d];
++			nz = cz + navDZ[d];
++			if (nx < 0 || nx >= NAV_N || nz < 0 || nz >= NAV_N) {
++				continue;
++			}
++			n = nz * NAV_N + nx;
++			NAV_COST(45);
++			if (NAV_FROM[n] & 0x80) {
++				continue;
++			}
++			if (navWalls(n) & (1 << d)) {
++				continue;
++			}
++			if (NAV_TRIG[n] != 1 && NAV_TRIG[n] != navGoalTrig && NAV_TRIG[n] != NAV_TRIG[node]) {
++				continue; /* a warp or a script tile that was not the one tapped (nor one already stood on) */
++			}
++			k = g + ((d & 1) ? 7 : 5) + (NAV_NEAR[n] ? NAV_NEAR_COST : 0);
++			if (NAV_FROM[n] != 0 && NAV_G[n] <= k) {
++				continue;
++			}
++			if (NAV_NPCMAP[n] && (!NAV_NPCMAP[node] || navNpcStops(navX(n), navZ(n), x, z, NAV_NPC_SLACK))) {
++				continue; /* into a Digimon's square (out of one already stood in is let through) */
++			}
++			NAV_FROM[n] = d + 1;
++			NAV_G[n] = k;
++			NAV_COST(75);
++			navPush(n, k + navHAt(nx, nz));
++		}
++	}
++	if (navLive > 0 && navOpened < NAV_LIMIT && !(NAV_FROM[navGoal] & 0x80)) {
++		return 0; /* more next tick */
++	}
++	navBusy = 0;
++	navTrace((NAV_FROM[navGoal] & 0x80) ? navGoal : navBest);
++	if (!(NAV_FROM[navGoal] & 0x80) && navLive > 0) {
++		navCut = 1; /* the search was stopped, not at its end: more of the way from where this part ends */
++	}
++	return 1;
++}
++
++/* the follower: where the Tamer at (x, z), stepping `step` units, is to head this tick. *done is set when the walk is
++ * over: 1 at the way's end, 2 there is no way */
++static void navAim(int32_t x, int32_t z, int32_t step, int32_t *aimX, int32_t *aimZ, int32_t *done)
++{
++	int32_t i, j, best, bestd, dd, dx, dz, ahead;
++
++	*done = 0;
++	if (navPathN == 0) {
++		*done = 2;
++		return;
++	}
++	best = navPathI; /* how far along: the nearest of the next few points */
++	bestd = 0x7fffffff;
++	for (i = navPathI; i < navPathN && i < navPathI + 6; i++) {
++		dx = navX(NAV_PATH[i]) - x;
++		dz = navZ(NAV_PATH[i]) - z;
++		dd = dx * dx + dz * dz;
++		if (dd <= bestd) {
++			bestd = dd;
++			best = i;
++		}
++	}
++	navPathI = best;
++	/* a point a little ahead only in the open: beside a wall the way is walked point by point */
++	for (ahead = 1; ahead < NAV_AHEAD && navPathI + ahead < navPathN - 1 && !NAV_NEAR[NAV_PATH[navPathI + ahead]] &&
++	     !NAV_NEAR[NAV_PATH[navPathI + ahead + 1]]; ahead++) {
++	}
++	j = navPathI + ahead;
++	if (j >= navPathN - 1) {
++		*aimX = navEndX;
++		*aimZ = navEndZ;
++		dx = navEndX - x;
++		dz = navEndZ - z;
++		if (dx * dx + dz * dz <= (step * step * 9) / 25 + 16) {
++			*done = 1; /* within a little over half a step */
++		}
++	} else {
++		*aimX = navX(NAV_PATH[j]);
++		*aimZ = navZ(NAV_PATH[j]);
++	}
++}
 diff --git a/src/main/model.c b/src/main/model.c
-index db0ce33cc..0f789cedd 100644
+index 18bf0dc4..7d7a7a3c 100644
 --- a/src/main/model.c
 +++ b/src/main/model.c
 @@ -32,6 +32,7 @@ extern uint8_t TAMER_MODEL_BUFFER[];
@@ -1750,7 +3728,7 @@ index db0ce33cc..0f789cedd 100644
  			return;
  		}
 diff --git a/src/main/new_game.c b/src/main/new_game.c
-index 983dad10b..e34f730d3 100644
+index 983dad10..e34f730d 100644
 --- a/src/main/new_game.c
 +++ b/src/main/new_game.c
 @@ -5,6 +5,7 @@
@@ -1773,7 +3751,7 @@ index 983dad10b..e34f730d3 100644
  	LIGHT_DATA.light[0].vy = 0x64;
  	LIGHT_DATA.light[0].vz = 0x1e;
 diff --git a/src/main/script_common.c b/src/main/script_common.c
-index ed96cede4..572935b6e 100644
+index ed96cede..572935b6 100644
 --- a/src/main/script_common.c
 +++ b/src/main/script_common.c
 @@ -810,11 +810,21 @@ static void updateShopItemDescription(ItemMenuBox *box)
@@ -1925,7 +3903,7 @@ index ed96cede4..572935b6e 100644
  			if (ITEM_MENU_TYPE == 1) {
  				MONEY += SHOP_AMOUNT * SHOP_ITEM_PRICE;
 diff --git a/src/main/script_textbox.c b/src/main/script_textbox.c
-index 219514678..15716e6d3 100644
+index 21951467..15716e6d 100644
 --- a/src/main/script_textbox.c
 +++ b/src/main/script_textbox.c
 @@ -24,6 +24,7 @@ extern int32_t ACTIVE_SCRIPT;
@@ -2011,10 +3989,13 @@ index 219514678..15716e6d3 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 8c34d8016..ad690ec79 100644
+index 8c34d801..00b5a4b7 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
-@@ -3,6 +3,7 @@
+@@ -1,8 +1,10 @@
+ #include <stdio.h>
++#include <dw/file.h>
+ #include <dw/cards.h>
  #include <inline_n.h>
  #include <libetc.h>
  #include <libgpu.h>
@@ -2022,7 +4003,7 @@ index 8c34d8016..ad690ec79 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -498,7 +499,1089 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -498,7 +500,1149 @@ void tamerTickOverworld(int16_t instanceId)
  	tickAnimation(&TAMER_ENTITY.entity);
  }
  
@@ -2042,11 +4023,16 @@ index 8c34d8016..ad690ec79 100644
 +	uint32_t down;
 +	uint32_t picW;
 +	uint32_t game;
-+	int32_t panX, panY; /* host: the camera's drag so far, in picture pixels (the finger's move, reversed) */
++	int32_t panX, panY; /* host: every drag's move added up, in picture pixels (the finger's move, reversed): only its change counts */
 +	int16_t footX, footY; /* game: where the Tamer's feet are in the picture, from its centre (the host's zoom centres near it) */
 +	uint32_t scroll; /* host: a count of the menu swipe's steps (down counts up), for a list that scrolls apart from its cursor */
-+	int32_t seenX, seenY; /* game: the drag taken into the view so far (the host shows the rest at once) */
++	int32_t seenX, seenY; /* game: how far the view is from its place on the Tamer now (0, 0: at home) */
++	uint32_t held; /* host: a finger is down on the field (a drag, or a tap not lifted yet) */
++	uint32_t zoom; /* host: how much larger the field is drawn, in 1/256 */
++	int16_t zoomX, zoomY; /* host: the point of the picture, from its centre, that the larger view is centred on */
 +} TapBlock;
++void modPanApplied(int16_t *x, int16_t *y); /* map.c */
++#define TAP_PAN_HOME 80 /* ticks (4 s) a view left away from the Tamer waits before it goes home */
 +extern int16_t MOD_PAN_X, MOD_PAN_Y; /* map.c: the camera's drag from its follow framing */
 +#define TAP_BLOCK ((volatile TapBlock *)0x807F0000)
 +
@@ -2056,6 +4042,7 @@ index 8c34d8016..ad690ec79 100644
 +static int16_t tapX, tapY, tapLastX, tapLastY; /* the point in picture pixels; tapWX/tapWZ: the same ground point in the world */
 +static int16_t tapWX, tapWZ;
 +static uint8_t tapStuck;
++static int16_t tapDir = -1; /* the exact heading of this tick's walk step, -1 none: while it holds, nothing blocks him */
 +
 +
 +/* the ground point (at the Tamer's height) that the picture shows at (sx, sy): the camera scrolls with the Tamer, so a trip
@@ -2093,21 +4080,15 @@ index 8c34d8016..ad690ec79 100644
 +	tapWZ = wz;
 +}
 +
-+/* PATHFINDING: the map is a 100 x 100 grid of tiles, 100 units a side, a tile blocked when bit 7 of its byte is set, and a
-+ * trigger (warp, script, sign) from 51 up. A breadth-first search from the Tamer's tile finds the way round walls to the tile
-+ * nearest the tapped one; the search's scratch lives in the 8 MB machine's tap block, not in the executable's memory. */
-+#define TAP_MAP ((volatile uint8_t *)0x807F2000)    /* per tile: 0 unseen, 1..8 the step that reached it (+1), 9 the start */
-+#define TAP_QUEUE ((volatile uint16_t *)0x807F5000)
-+#define TAP_PATH ((volatile uint16_t *)0x807FA000)
-+#define TAP_PATH_MAX 400
++/* PATHFINDING (mod_tapnav.inc): the way is planned for the body the game moves, on a lattice of half tiles, with the game's
++ * own wall test, the Digimon's real squares and the trigger tiles; its scratch lives in the 8 MB machine's extra RAM. */
 +extern int8_t MAP_COLLISION_DATA[];
 +void getModelTile(VECTOR *pos, int16_t *outTileX, int16_t *outTileY);
++int32_t isInvisible(Entity *entity);
 +
-+static const int8_t tapDX[8] = { 1, 1, 0, -1, -1, -1, 0, 1 };
-+static const int8_t tapDY[8] = { 0, 1, 1, 1, 0, -1, -1, -1 };
-+static int16_t tapPathN, tapPathI, tapGoalTile, tapFinX, tapFinZ;
-+static uint32_t tapPrevBits;
-+static int8_t tapNpc, tapWantConfirm, tapLost, tapRun, tapSquare, tapFace;
++static int16_t tapGoalTile, tapFinX, tapFinZ, tapStep, tapStepWas, tapAt;
++static int32_t tapBestH; /* how near the goal the last part of a long way ended (the search's own measure) */
++static int8_t tapNpc, tapWantConfirm, tapSquare, tapFace, tapReplans, tapGood, tapParts, tapEarly;
 +extern int16_t MOD_BADGE_X, MOD_BADGE_Y;
 +extern int32_t MOD_RING_BADGE;
 +uint32_t MOD_TAP_STEER = 0; /* the directions the tap walk pressed this tick: the camera follow (map.c) reads them like the pad's */
@@ -2129,29 +4110,6 @@ index 8c34d8016..ad690ec79 100644
 +		return 2;
 +	}
 +	return v >= 51 && !tapAsks(idx) ? 1 : 0;
-+}
-+
-+static int32_t tapTileOf(int32_t wx, int32_t wz);
-+
-+/* a Digimon standing in the way (they are not in the map's grid): its tile and the ring round it are walked round, except the
-+ * one tapped and the ground right beside the walker (who may already stand next to one) */
-+static int32_t tapNearNpc(int32_t idx, int32_t from)
-+{
-+	int32_t i, t;
-+
-+	if (abs(idx % 100 - from % 100) <= 1 && abs(idx / 100 - from / 100) <= 1) {
-+		return 0;
-+	}
-+	for (i = 0; i < 8; i++) {
-+		if (i == tapNpc || ENTITY_TABLE[i + 2] == NULL || ENTITY_TABLE[i + 2]->posData == NULL) {
-+			continue;
-+		}
-+		t = tapTileOf(ENTITY_TABLE[i + 2]->posData->location.vx, ENTITY_TABLE[i + 2]->posData->location.vz);
-+		if (abs(idx % 100 - t % 100) <= 1 && abs(idx / 100 - t / 100) <= 1) {
-+			return 1;
-+		}
-+	}
-+	return 0;
 +}
 +
 +static int32_t tapTileOf(int32_t wx, int32_t wz)
@@ -2188,157 +4146,100 @@ index 8c34d8016..ad690ec79 100644
 +	return (50 - tile / 100) * 100 - 50;
 +}
 +
-+/* beside a line: a wall, or a trigger (a warp or a script tile: a body brushing it fires it) unless the line ends there */
-+static int32_t tapSideBad(int32_t idx, int32_t to)
++/* a Digimon that stops the Tamer (entityCheckCollision's own choice: seen, and not fainted): where it stands, its radius */
++static int32_t tapNpcAt(int32_t i, int32_t *x, int32_t *z, int32_t *r)
 +{
-+	int32_t k = tapKind(idx);
++	Entity *e = ENTITY_TABLE[i + 2];
 +
-+	if (k == 2) {
-+		return 1;
++	if (e == NULL || e->posData == NULL || isInvisible(e) != 0 || ((DigimonEntity *)e)->stats.current.currentHP == 0) {
++		return 0;
 +	}
-+	return k == 1 && (abs(idx % 100 - to % 100) > 1 || abs(idx / 100 - to / 100) > 1);
-+}
-+
-+/* the straight line between two tiles crosses only free tiles, with no wall beside them (the Tamer is not a point) */
-+static int32_t tapClear(int32_t from, int32_t to)
-+{
-+	int32_t cx = from % 100, cy = from / 100, tx = to % 100, ty = to / 100;
-+	int32_t dx = tx - cx, dy = ty - cy;
-+	int32_t n = abs(dx) > abs(dy) ? abs(dx) : abs(dy);
-+	int32_t i, x, y;
-+
-+	for (i = 1; i <= n; i++) {
-+		x = cx + (dx * i + (dx >= 0 ? n / 2 : -(n / 2))) / n;
-+		y = cy + (dy * i + (dy >= 0 ? n / 2 : -(n / 2))) / n;
-+		if (i < n && (tapKind(y * 100 + x) != 0 || tapNearNpc(y * 100 + x, from))) {
-+			return 0;
-+		}
-+		if (x > 0 && x < 99 && y > 0 && y < 99 &&
-+		    (tapSideBad(y * 100 + x - 1, to) || tapSideBad(y * 100 + x + 1, to) || tapSideBad((y - 1) * 100 + x, to) ||
-+		     tapSideBad((y + 1) * 100 + x, to))) {
-+			return 0;
-+		}
-+	}
++	*x = e->posData->location.vx;
++	*z = e->posData->location.vz;
++	*r = DIGI_PARA(e->type).radius;
 +	return 1;
 +}
 +
-+/* a tile with a wall in any of the 8 around it: the Tamer's body is wider than a tile's middle, so a first search keeps off these */
-+static int32_t tapTight(int32_t idx, int32_t start)
-+{
-+	int32_t d, nx, ny;
++/* PORTALS (tap mode, mod_tapmod.c): their code and data live in extra RAM, read once from the disc when tap mode is on */
++#define TAP_MODULE ((void *)0x80680000)
++#define TAP_MODULE_SECTORS 16
++static int8_t tapModule;
++uint8_t modPortalTouch(uint8_t trigger);
++int32_t modPortalAt(int32_t x, int32_t z, int32_t r);
++int32_t modPortalThrough(int32_t v);
++uint32_t modPortalSum(void);
++void modPortalAim(int32_t sx, int32_t sy, int16_t *wx, int16_t *wz);
++void modPortalDraw(void);
++int32_t isFileReadQueueBusy(void);
++void tickFileReadQueue(int32_t unused);
 +
-+	if (abs(idx % 100 - start % 100) <= 2 && abs(idx / 100 - start / 100) <= 2) {
-+		return 0;
++static void tapLoadModule(void)
++{
++	if (tapModule) {
++		return;
 +	}
-+	for (d = 0; d < 8; d++) {
-+		nx = idx % 100 + tapDX[d];
-+		ny = idx / 100 + tapDY[d];
-+		if (nx >= 0 && nx <= 99 && ny >= 0 && ny <= 99 && tapKind(ny * 100 + nx) == 2) {
-+			return 1;
-+		}
++	while (isFileReadQueueBusy()) {
++		tickFileReadQueue(0);
 +	}
-+	return 0;
++	tapModule = findFileEntry("TAPMOD.BIN") != NULL ? 1 : -1; /* (readFileSectors returns nothing) */
++	if (tapModule > 0) {
++		readFileSectors("TAPMOD.BIN", TAP_MODULE, 0, TAP_MODULE_SECTORS);
++	}
 +}
 +
-+/* a breadth-first search from start: the reached tile nearest the goal (the goal itself when it is reached), its distance in *bestdOut */
-+static int32_t tapSearch(int32_t start, int32_t goal, int32_t wide, int32_t *bestdOut)
++/* checkMapInteraction's trigger, with the portals */
++static uint8_t tapTrigger(uint8_t trigger)
 +{
-+	int32_t head = 0, tail = 0, best = start, bestd, cur, idx, d, cx, cy, nx, ny, dd, i;
-+	int32_t gx = goal % 100, gy = goal / 100;
-+
-+	for (i = 0; i < 10000; i++) {
-+		TAP_MAP[i] = 0;
-+	}
-+	TAP_QUEUE[tail++] = start;
-+	TAP_MAP[start] = 9;
-+	bestd = (start % 100 - gx) * (start % 100 - gx) + (start / 100 - gy) * (start / 100 - gy);
-+	while (head < tail) {
-+		cur = TAP_QUEUE[head++];
-+		if (cur == goal) {
-+			best = cur;
-+			bestd = 0;
-+			break;
-+		}
-+		if (cur != start && tapKind(cur) == 1) {
-+			continue;
-+		}
-+		cx = cur % 100;
-+		cy = cur / 100;
-+		for (d = 0; d < 8; d++) {
-+			nx = cx + tapDX[d];
-+			ny = cy + tapDY[d];
-+			if (nx < 0 || nx > 99 || ny < 0 || ny > 99) {
-+				continue;
-+			}
-+			idx = ny * 100 + nx;
-+			if (TAP_MAP[idx] != 0 || tapKind(idx) == 2 || tapNearNpc(idx, start) || (wide && idx != goal && tapTight(idx, start))) {
-+				continue;
-+			}
-+			if ((d & 1) && (tapKind(cy * 100 + nx) == 2 || tapKind(ny * 100 + cx) == 2)) {
-+				continue; /* no cutting a corner */
-+			}
-+			TAP_MAP[idx] = d + 1;
-+			TAP_QUEUE[tail++] = idx;
-+			dd = (nx - gx) * (nx - gx) + (ny - gy) * (ny - gy);
-+			if (dd < bestd && (tapKind(idx) == 0 || dd <= 2)) { /* a trigger only when it is what was tapped, or touches it */
-+				bestd = dd;
-+				best = idx;
-+			}
-+		}
-+	}
-+	*bestdOut = bestd;
-+	return best;
++	return tapModule > 0 && TAP_BLOCK->magic == TAP_MAGIC ? modPortalTouch(trigger) : trigger;
 +}
 +
-+/* the way from the Tamer to the tapped ground point (tapWX, tapWZ): TAP_PATH, tapPathN tiles. The roomy way (off the walls) is
-+ * taken when it gets as near as the tightest one does */
++#define NAV_MEM ((uint8_t *)0x80780000) /* 362 KB; the tap block is at 0x807F0000, the online battle's code and pictures end below 0x80770000 */
++#define NAV_COL(i) (MAP_COLLISION_DATA[i])
++#define NAV_COL_PTR ((const uint8_t *)MAP_COLLISION_DATA)
++#define NAV_NPCS 8
++#define NAV_NPC_AT(i, x, z, r) tapNpcAt(i, x, z, r)
++#define NAV_PORTAL_AT(x, z) (tapModule > 0 ? modPortalAt(x, z, 110) : 0)
++#define NAV_THROUGH(v) (tapModule > 0 && modPortalThrough(v))
++#define NAV_STATE_SUM (tapModule > 0 ? modPortalSum() : 0)
++#define NAV_TAMER_R 100 /* the Tamer's radius (DIGI_PARA(0).radius) */
++#include "mod_tapnav.inc"
++
++/* the way from the Tamer to the tapped ground point (tapWX, tapWZ) is asked for: tapSteer runs the search, a slice a tick */
 +static void tapPlan(void)
 +{
-+	int32_t start = tapTileOf(TAMER_ENTITY.entity.posData->location.vx, TAMER_ENTITY.entity.posData->location.vz);
-+	int32_t goal = tapTileOf(tapWX, tapWZ);
-+	int32_t best, bestd, thinBest, thinD, idx, d, i, n;
-+	int16_t t;
++	navBegin(TAMER_ENTITY.entity.posData->location.vx, TAMER_ENTITY.entity.posData->location.vz, tapWX, tapWZ, tapNpc);
++	tapGoalTile = tapTileOf(tapWX, tapWZ);
++	tapFinX = tapWX;
++	tapFinZ = tapWZ;
++	tapEarly = 0;
++}
 +
-+	best = tapSearch(start, goal, 1, &bestd);
-+	if (bestd > 0) {
-+		thinBest = tapSearch(start, goal, 0, &thinD);
-+		if (thinD + 2 < bestd) {
-+			best = thinBest;
-+		} else {
-+			best = tapSearch(start, goal, 1, &bestd);
-+		}
++/* the pad's directions for a heading of the walk (0..7: +x, +x+z, +z, ... as navDX/navDZ). A heading h of the Tamer moves him
++ * by (-sin h, -cos h), and Down is the camera's own heading, rounded to an eighth (tamerTickWalkingInner) */
++static uint32_t tapPad(int32_t hd)
++{
++	static const uint16_t pad[8] = { 0x4000, 0xc000, 0x8000, 0x9000, 0x1000, 0x3000, 0x2000, 0x6000 };
++	int16_t rotation = getMapRotation();
++	int16_t quadrant = (int16_t)(rotation / 0x200);
++
++	if ((rotation % 0x200) >= 0x100) {
++		quadrant++;
 +	}
-+	n = 0;
-+	idx = best;
-+	while (TAP_MAP[idx] != 9 && n < TAP_PATH_MAX) {
-+		TAP_PATH[n++] = idx;
-+		d = TAP_MAP[idx] - 1;
-+		idx = (idx / 100 - tapDY[d]) * 100 + (idx % 100 - tapDX[d]);
++	return pad[((0xc00 - hd * 0x200 - quadrant * 0x200) & 0xfff) / 0x200];
++}
++
++/* the heading (0..7) nearest the way from the Tamer to a world point */
++static int32_t tapToward(int32_t dx, int32_t dz)
++{
++	int32_t ax = abs(dx), az = abs(dz), hx = dx > 0 ? 0 : 4, hz = dz > 0 ? 2 : 6;
++
++	if (ax * 5 < az * 2) {
++		return hz;
 +	}
-+	for (i = 0; i < n / 2; i++) {
-+		t = TAP_PATH[i];
-+		TAP_PATH[i] = TAP_PATH[n - 1 - i];
-+		TAP_PATH[n - 1 - i] = t;
++	if (az * 5 < ax * 2) {
++		return hx;
 +	}
-+	tapPathN = n;
-+	tapPathI = 0;
-+	tapLost = 0;
-+	if (n > 10) {
-+		tapRun = 1; /* a long way is run from end to end, not walk and run by turns */
-+	} else if (n < 4) {
-+		tapRun = 0;
-+	}
-+	tapGoalTile = goal;
-+	if (n > 0 && TAP_PATH[n - 1] == goal) {
-+		tapFinX = tapWX; /* the very spot tapped */
-+		tapFinZ = tapWZ;
-+	} else if (n > 0) {
-+		tapFinX = tapCenterX(TAP_PATH[n - 1]);
-+		tapFinZ = tapCenterZ(TAP_PATH[n - 1]);
-+	} else {
-+		tapFinX = tapWX;
-+		tapFinZ = tapWZ;
-+	}
++	return dx > 0 ? (dz > 0 ? 1 : 7) : (dz > 0 ? 3 : 5);
 +}
 +
 +/* the ground point of a tap. A tap on a solid thing with a Confirm area beside it (a training machine, a sign) means that
@@ -2417,6 +4318,9 @@ index 8c34d8016..ad690ec79 100644
 +	POLY_F4 *p;
 +	int32_t i, j, r, w;
 +
++	if (tapModule > 0 && TAP_BLOCK->magic == TAP_MAGIC) {
++		modPortalDraw();
++	}
 +	if (!tapActive) {
 +		t = 0;
 +		return;
@@ -2482,8 +4386,14 @@ index 8c34d8016..ad690ec79 100644
 +/* the walk is over: Confirm if it was meant. A blocked thing (a sign, a machine) is faced first, the Tamer faces the way he walked */
 +static void tapArrive(int32_t cur, int32_t down)
 +{
++	int32_t dx = tapCenterX(tapGoalTile) - TAMER_ENTITY.entity.posData->location.vx;
++	int32_t dz = tapCenterZ(tapGoalTile) - TAMER_ENTITY.entity.posData->location.vz;
++
 +	if (down || !tapMeant(cur)) {
 +		return;
++	}
++	if (tapNpc < 0 && (abs(dx) > 250 || abs(dz) > 250)) {
++		return; /* the thing tapped was not reached (a wall far off, a door behind a fence): nothing is faced or confirmed from here */
 +	}
 +	if (tapNpc < 0 && tapKind(tapGoalTile) == 2) {
 +		tapFace = 14;
@@ -2492,42 +4402,73 @@ index 8c34d8016..ad690ec79 100644
 +	}
 +}
 +
++static int32_t tapPanSeenX, tapPanSeenY; /* the host's drag count at the last look */
++
 +static uint32_t tapSteer(void)
 +{
 +	volatile TapBlock *b = TAP_BLOCK;
-+	int16_t x, y, z, tz, dx, dy, ax, ay, ox, oy, wz;
-+	int32_t cur, j, aimX, aimZ, last, newGoal;
++	int16_t x, y, z, tz, dx, dy, ax, ay;
++	int32_t cur, j, done, newGoal, aimX, aimZ;
 +	uint32_t bits = 0;
 +
 +	tapWantConfirm = 0;
++	tapDir = -1;
 +	if (b->magic != TAP_MAGIC) {
 +		return 0;
 +	}
 +	b->game |= 1;
++	tapLoadModule();
++	if (tapModule <= 0) {
++		return 0; /* the walk's code is in the module (config/us/overlay.ld) */
++	}
 +	if (IS_SCRIPT_PAUSED != 1) { /* a scene has the Tamer (the opening's fall, a walk-in): a tap is no walk, and no ring */
 +		tapSeq = b->seq;
 +		tapActive = 0;
 +		tapFace = 0;
++		tapPanSeenX = b->panX; /* nor is a drag a pan */
++		tapPanSeenY = b->panY;
 +		return 0;
 +	}
-+	{ /* a drag pans the camera: its move since last tick, held within what the screen can show */
-+		static int32_t seenX, seenY;
++	{ /* a drag pans the camera: the finger's move since last tick goes onto the target. The view is the game's alone: map.c
++	   * holds it inside the map and brings it home; the host only counts the finger */
 +		static int8_t seen;
-+		int32_t px = MOD_PAN_X + (b->panX - seenX);
-+		int32_t py = MOD_PAN_Y + (b->panY - seenY);
++		static int16_t idle;
++		int32_t dx = b->panX - tapPanSeenX;
++		int32_t dy = b->panY - tapPanSeenY;
++		int16_t ax, ay;
 +
-+		if (!seen) {
-+			px = MOD_PAN_X;
-+			py = MOD_PAN_Y;
++		if (!seen || dx > 600 || dx < -600 || dy > 600 || dy < -600) { /* the first look, or a host that began again: no move */
++			dx = dy = 0;
 +			seen = 2;
 +		}
-+		MOD_PAN_DRAG = (b->panX != seenX || b->panY != seenY) ? 6 : (MOD_PAN_DRAG > 0 ? MOD_PAN_DRAG - 1 : 0); /* a finger moving the view: it follows at once */
-+		seenX = b->panX;
-+		seenY = b->panY;
-+		b->seenX = seenX;
-+		b->seenY = seenY;
-+		MOD_PAN_X = px > 900 ? 900 : px < -900 ? -900 : px; /* free: only far enough that the numbers cannot wrap */
-+		MOD_PAN_Y = py > 700 ? 700 : py < -700 ? -700 : py;
++		tapPanSeenX = b->panX;
++		tapPanSeenY = b->panY;
++		MOD_PAN_DRAG = (dx || dy) ? 6 : (MOD_PAN_DRAG > 0 ? MOD_PAN_DRAG - 1 : 0); /* a finger moving the view: it follows at once */
++		dx += MOD_PAN_X; /* (map.c cuts the target back to what the map lets the view reach, each tick the follow runs) */
++		dy += MOD_PAN_Y;
++		MOD_PAN_X = dx > 900 ? 900 : dx < -900 ? -900 : dx; /* (and here only so far that the numbers cannot wrap) */
++		MOD_PAN_Y = dy > 700 ? 700 : dy < -700 ? -700 : dy;
++		if (MOD_PAN_DRAG || b->held) {
++			idle = 0;
++		} else if ((MOD_PAN_X || MOD_PAN_Y) && ++idle > TAP_PAN_HOME) {
++			MOD_PAN_X = MOD_PAN_Y = 0; /* left away from the Tamer: the view comes back by itself, eased by map.c */
++		}
++		modPanApplied(&ax, &ay);
++		b->seenX = ax;
++		b->seenY = ay;
++	}
++	{ /* a walk belongs to the map it was tapped on: an exit, or the game setting the Tamer down elsewhere, ends it */
++		static int16_t screen = -1, lx, lz;
++		int16_t px = (int16_t)TAMER_ENTITY.entity.posData->location.vx, pz = (int16_t)TAMER_ENTITY.entity.posData->location.vz;
++
++		if (screen != CURRENT_SCREEN || abs(px - lx) > 600 || abs(pz - lz) > 600) {
++			tapSeq = b->seq; /* (nor is a tap made while it changed) */
++			tapActive = 0;
++			tapFace = 0;
++		}
++		screen = CURRENT_SCREEN;
++		lx = px;
++		lz = pz;
 +	}
 +	if (b->seq != tapSeq) {
 +		int32_t bdx;
@@ -2536,11 +4477,17 @@ index 8c34d8016..ad690ec79 100644
 +		tapSeq = b->seq;
 +		tapActive = 1;
 +		tapFace = 0;
-+		tapPrevBits = 0;
++		tapAt = -1;
++		tapParts = 0;
++		tapBestH = 0x7fffffff;
++		tapReplans = 0;
++		tapGood = 0;
++		tapStep = tapStepWas = 40;
 +		tapStuck = 0;
 +		tapLastX = tapLastY = 0x7fff;
-+		tapRun = 0;
++		navPathN = 0; /* (a fresh tap: the Tamer waits for its way; a held finger's new ways are found on the walk) */
 +		MOD_PAN_X = MOD_PAN_Y = 0; /* a walk starts: the camera comes back to the Tamer and follows */
++		MOD_PAN_DRAG = 0; /* (eased, though the finger dragged a moment ago) */
 +		/* the badge's position is the draw one: the picture's top left is its origin, a tap's is the centre */
 +		bdx = b->x - (MOD_BADGE_X + DRAWING_OFFSET_X - MOD_SCREEN_HALF);
 +		bdy = b->y - (MOD_BADGE_Y + DRAWING_OFFSET_Y - 0x78);
@@ -2555,6 +4502,9 @@ index 8c34d8016..ad690ec79 100644
 +			tapWZ = (int16_t)ENTITY_TABLE[tapNpc + 2]->posData->location.vz;
 +		} else {
 +			tapAim(b->x, b->y);
++			if (tapModule > 0) {
++				modPortalAim(b->x, b->y, &tapWX, &tapWZ);
++			}
 +		}
 +		tapPlan();
 +	} else if (b->down && tapActive && tapNpc < 0) {
@@ -2567,6 +4517,7 @@ index 8c34d8016..ad690ec79 100644
 +	if ((POLLED_INPUT & 0xf000) != 0) {
 +		tapActive = 0; /* the pad wins */
 +		MOD_PAN_X = MOD_PAN_Y = 0;
++		MOD_PAN_DRAG = 0;
 +		return 0;
 +	}
 +	if (tapFace > 0) { /* arrived beside a thing that is walked up to (a sign, a machine): turn to it, then Confirm */
@@ -2597,105 +4548,106 @@ index 8c34d8016..ad690ec79 100644
 +		return 0;
 +	}
 +	x = (int16_t)TAMER_ENTITY.entity.posData->location.vx;
-+	y = (int16_t)TAMER_ENTITY.entity.posData->location.vy;
 +	z = (int16_t)TAMER_ENTITY.entity.posData->location.vz;
 +	cur = tapTileOf(x, z);
++	if (tapLastX != 0x7fff) { /* the step the run takes a tick (it changes with the animation): the longer of the last two */
++		int32_t ax = abs(x - tapLastX), az = abs(z - tapLastY);
 +
-+	/* where to aim: the farthest bend of the way that can be walked to in a straight line */
-+	last = 0;
-+	if (tapPathN > 0) {
-+		for (j = tapPathN - 1; j >= tapPathI; j--) {
-+			if (TAP_PATH[j] == cur) {
-+				tapPathI = j + 1;
-+				tapLost = 0;
-+				break;
-+			}
++		j = ax > az ? ax + az * 3 / 8 : az + ax * 3 / 8;
++		if (j >= 8) {
++			j = j > 120 ? 120 : j;
++			tapStep = j > tapStepWas ? j : tapStepWas;
++			tapStepWas = j;
 +		}
-+		if (tapPathI < tapPathN) {
-+			j = TAP_PATH[tapPathI];
-+			if (abs(j % 100 - cur % 100) > 2 || abs(j / 100 - cur / 100) > 2) {
-+				if (++tapLost > 20) {
-+					tapPlan(); /* pushed off the way: find it again */
++	}
++	if (navBusy) {
++		if (navStep(NAV_SLICE)) {
++			tapFinX = navEndX; /* the ring goes where the walk will end */
++			tapFinZ = navEndZ;
++			if (tapEarly > 0) { /* he set off before the way was whole: he is on it, or the search runs once more from where he is */
++				tapEarly = 0;
++				if (navLocate(x, z) > 120 * 120) {
++					navPathN = 0;
++					tapPlan();
++					tapEarly = -1; /* (and this time he waits for it) */
++					MOD_TAP_STEER = 0;
++					return 0;
 +				}
 +			}
++		} else if (tapEarly >= 0 && (navPathN == 0 || tapEarly) && (++tapEarly & 3) == 2) {
++			navEarly(x, z); /* a long search: he sets off towards the nearest point found so far, and the way is drawn again every 4 ticks */
 +		}
-+		if (tapPathI >= tapPathN) {
-+			last = 1;
-+		} else {
-+			j = tapPathN - 1;
-+			if (j > tapPathI + 11) {
-+				j = tapPathI + 11;
-+			}
-+			for (; j > tapPathI; j--) {
-+				if (tapClear(cur, TAP_PATH[j])) {
-+					break;
-+				}
-+			}
-+			last = j == tapPathN - 1;
-+		}
-+	} else {
-+		last = 1;
 +	}
-+	if (last) {
-+		aimX = tapFinX;
-+		aimZ = tapFinZ;
-+	} else {
-+		aimX = tapCenterX(TAP_PATH[j]);
-+		aimZ = tapCenterZ(TAP_PATH[j]);
++	if (navBusy && navPathN == 0) {
++		MOD_TAP_STEER = 0;
++		return 0; /* the first way is still being found */
 +	}
-+
-+	ox = x;
-+	oy = y;
-+	wz = z;
-+	tapX = aimX;
-+	tapY = y;
-+	tz = aimZ;
-+	worldPosToScreenPos2(&x, &y, &z);
-+	worldPosToScreenPos2(&tapX, &tapY, &tz);
-+	dx = tapX - x;
-+	dy = tapY - y;
-+	ax = dx < 0 ? -dx : dx;
-+	ay = dy < 0 ? -dy : dy;
-+	(void)ox;
-+	(void)oy;
++	navAim(x, z, tapStep, &aimX, &aimZ, &done);
++	if (done == 1 && navCut && tapParts < 8 && navBestH + 10 <= tapBestH) {
++		tapParts++;
++		tapBestH = navBestH;
++		tapPlan(); /* a way longer than one search or one list: its next part, while each part brings him on */
++		MOD_TAP_STEER = 0;
++		return 0;
++	}
 +
 +	/* a Digimon tapped: close enough, press Confirm every tick until it answers */
 +	if (tapNpc >= 0 && ENTITY_TABLE[tapNpc + 2] != NULL) {
-+		int32_t ex = ENTITY_TABLE[tapNpc + 2]->posData->location.vx - TAMER_ENTITY.entity.posData->location.vx;
-+		int32_t ez = ENTITY_TABLE[tapNpc + 2]->posData->location.vz - TAMER_ENTITY.entity.posData->location.vz;
++		int32_t ex = ENTITY_TABLE[tapNpc + 2]->posData->location.vx - x;
++		int32_t ez = ENTITY_TABLE[tapNpc + 2]->posData->location.vz - z;
++		int32_t reach = NAV_TAMER_R + DIGI_PARA(ENTITY_TABLE[tapNpc + 2]->type).radius + tapStep + 12;
 +
 +		if (ex * ex + ez * ez < 220 * 220) {
 +			tapWantConfirm = 1;
 +		}
++		if (abs(ex) <= reach && abs(ez) <= reach) { /* a step from its square: the way is done */
++			tapWantConfirm = 1;
++			{ /* turned to it and stepped at it: the step into it with Confirm is the game's own talk test */
++				if (++tapStuck >= 12) {
++					tapActive = 0;
++					tapArrive(cur, b->down);
++					return 0;
++				}
++				tapDir = _atan(ez, ex) & 0xfff;
++				bits = tapPad(tapToward(ex, ez)) | 8;
++				MOD_TAP_STEER = bits & 0xf000;
++				return bits;
++			}
++		}
 +	}
-+	if (last && ax <= 9 && ay <= 7) {
++	if (done == 1) {
 +		tapActive = 0;
 +		tapArrive(cur, b->down); /* arrived: a sign, a chest, a door asks for Confirm */
 +		return 0;
 +	}
-+	if (abs(ox - tapLastX) + abs(wz - tapLastY) < 2) { /* the ground the Tamer covers, not the screen: the camera follows it */
-+		if (++tapStuck >= (tapNpc >= 0 ? 12 : 30)) {
++	tapLastX = x;
++	tapLastY = z;
++	if (navPathI != tapAt) { /* the walk gets on along its way */
++		tapAt = navPathI;
++		tapGood = 0;
++	} else if (!navBusy && tapGood < 100) {
++		tapGood++;
++	}
++	if (done == 2 || tapGood >= 90) { /* the way is shut (a Digimon walked into it, a script moved a wall): another one, a few times */
++		tapGood = 0;
++		if (navBusy == 0 && ++tapReplans > 6) {
 +			tapActive = 0;
 +			tapArrive(cur, b->down);
 +			return 0;
 +		}
-+	} else {
-+		tapStuck = 0;
++		if (!navBusy) {
++			navPathN = 0;
++			tapPlan();
++		}
++		MOD_TAP_STEER = 0;
++		return 0;
 +	}
-+	tapLastX = ox;
-+	tapLastY = wz;
-+	/* the ground is foreshortened: the same walk is about half as many pixels up as across */
-+	ay *= 2;
-+	/* hysteresis: a direction already pressed stays until its share falls well below the start share, so the walk
-+	 * does not flicker between a diagonal and a straight line near the threshold */
-+	if (ax * (tapPrevBits & 0xa000 ? 10 : 5) >= ay * (tapPrevBits & 0xa000 ? 3 : 2)) {
-+		bits |= dx < 0 ? 0x8000 : 0x2000;
++	if (aimX == x && aimZ == z) {
++		MOD_TAP_STEER = 0;
++		return 0;
 +	}
-+	if (ay * (tapPrevBits & 0x5000 ? 10 : 5) >= ax * (tapPrevBits & 0x5000 ? 3 : 2)) {
-+		bits |= dy < 0 ? 0x1000 : 0x4000;
-+	}
-+	tapPrevBits = bits;
-+	bits |= 8; /* always run (R1, which runs since the run button mod; R2 would walk): a tap never walks */
++	tapDir = _atan(aimZ - z, aimX - x) & 0xfff; /* (entityLookAtLocation's own angle) */
++	bits = tapPad(tapToward(aimX - x, aimZ - z)) | 8; /* the pad is pressed too: the run's animation and the camera go by it */
 +	MOD_TAP_STEER = bits & 0xf000;
 +	return bits;
 +}
@@ -2708,11 +4660,24 @@ index 8c34d8016..ad690ec79 100644
 +static uint32_t tapMenuSeq;
 +static int8_t tapOwned;
 +
++/* MOD (tap mode): a finisher charges by tapping too: modTapMash is 1 once for each fresh tap, whoever else read it */
 +/* a menu that reads the taps itself says so each tick, so the host adds no Confirm to them */
 +void modTapOwn(void)
 +{
 +	tapOwned = 1;
 +}
++int32_t modTapMash(void)
++{
++	static uint32_t seen;
++	volatile TapBlock *b = TAP_BLOCK;
++
++	if (b->magic != TAP_MAGIC || b->seq == seen) {
++		return 0;
++	}
++	seen = b->seq;
++	return 1;
++}
++
 +int32_t modTapPress(int16_t *x, int16_t *y)
 +{
 +	volatile TapBlock *b = TAP_BLOCK;
@@ -2884,6 +4849,61 @@ index 8c34d8016..ad690ec79 100644
 +	return x >= cx - TAP_CLOSE_R - 3 && x <= cx + TAP_CLOSE_R + 3 && y >= cy - TAP_CLOSE_R - 3 && y <= cy + TAP_CLOSE_R + 3;
 +}
 +
++extern uint8_t MAIN_D_80134F90; /* the storage screen's side */
++typedef struct { /* the head of dw/script.h's ItemMenuBox, which this file cannot include */
++	uint8_t *buf;
++	int32_t isOpen;
++	uint16_t itemCount;
++	uint16_t topRow;
++	uint8_t cursor;
++	uint8_t visibleRows;
++} TapListBox;
++extern TapListBox *ITEM_MENU_LEFT;
++extern TapListBox *ITEM_MENU_RIGHT;
++extern int32_t INPUT_PENDING_MASK;
++void modTapCloseKeep(RECT *r, int32_t layer, int32_t color);
++int32_t modTapOnClose(RECT *r, int32_t x, int32_t y);
++
++/* MOD (tap mode): the storage screen (shop/script_menu.c, tickItemKeeperWindow) read by touch: a tap on an item sends one across, on its
++ * count the whole stack, on the back arrow leaves. It only moves the cursor and presses the pad's buttons; a swipe is the pad's up
++ * and down (the host). */
++void modTapKeeper(void)
++{
++	RECT arrow;
++	int16_t x;
++	int16_t y;
++	int32_t side;
++
++	modTapOwn();
++	setRECT(&arrow, 0, 0, 1, 1); /* the arrow has one place on every screen */
++	modTapCloseKeep(&arrow, 0, 1);
++	if (!modTapPressRaw(&x, &y)) {
++		return;
++	}
++	if (modTapOnClose(&arrow, x, y)) {
++		INPUT_PENDING_MASK |= CANCEL_BUTTON;
++		return;
++	}
++	for (side = 0; side < 2; side++) {
++		RECT *r = &UI_BOX_DATA[side + 1].finalPos;
++		TapListBox *box = side == 0 ? ITEM_MENU_LEFT : ITEM_MENU_RIGHT;
++		int32_t row = (y - r->y - 0x21) / 0x12;
++
++		if (x < r->x || x >= r->x + r->w || y < r->y || y >= r->y + r->h) {
++			continue;
++		}
++		if (y < r->y + 0x21 || row >= box->visibleRows || box->topRow + row >= box->itemCount) {
++			/* the box off its rows: only its side is taken, so that a swipe scrolls it and nothing moves */
++			MAIN_D_80134F90 = side;
++			playSound(0, 2);
++			continue;
++		}
++		MAIN_D_80134F90 = side;
++		box->cursor = row;
++		INPUT_PENDING_MASK |= x >= r->x + 0x6b ? 0x80 : CONFIRM_BUTTON; /* the count's column: the whole stack */
++	}
++}
++
 +/* MOD (tap mode): a row of small buttons under a popup (count of 1..4: minus, plus, cross, check), drawn like the close X */
 +#define TAP_BTN_W 28
 +#define TAP_BTN_H 24
@@ -3032,6 +5052,27 @@ index 8c34d8016..ad690ec79 100644
 +	}
 +}
 +
++void modZoomOt(uint32_t *first, int32_t z, int32_t cx, int32_t cy, const uint32_t *fixed); /* mod_tapmod.c */
++static uint32_t tapFixed[4]; /* the clock-and-bars and the map name packets of this frame: from, to */
++
++/* something that belongs to the screen is about to be drawn (end 0), or has been (end 1): the zoom leaves it */
++void modTapFixed(int32_t slot, int32_t end)
++{
++	tapFixed[slot * 2 + end] = (uint32_t)GsGetWorkBase();
++}
++
++/* a field frame's table, before it is drawn */
++void modTapZoomFrame(GsOT *ot)
++{
++	volatile TapBlock *b = TAP_BLOCK;
++
++	if (tapModule > 0 && b->magic == TAP_MAGIC && b->zoom > 256 && b->zoom <= 512 && IS_SCRIPT_PAUSED == 1 && GAME_STATE == 0 &&
++	    IS_IN_MENU != 1 && TEXTBOX_DATA.usedRows == 0 && !modTapMenuOpen()) {
++		modZoomOt((uint32_t *)ot->tag, (int32_t)b->zoom, b->zoomX, b->zoomY, tapFixed);
++	}
++	tapFixed[0] = tapFixed[1] = tapFixed[2] = tapFixed[3] = 0;
++}
++
 +void modTapContext(void)
 +{
 +	volatile TapBlock *b = TAP_BLOCK;
@@ -3112,8 +5153,50 @@ index 8c34d8016..ad690ec79 100644
  {
  	int16_t rotation;
  	int16_t quadrant;
+@@ -575,6 +1719,10 @@ void tamerTickWalkingState(void)
+ 		setTamerDirection((int16_t)(rotation + 0xc00));
+ 	}
+ 
++	if (tapDir >= 0) {
++		setTamerDirection(tapDir); /* tap walk: the way's exact angle */
++	}
++
+ 	checkItemPickup();
+ 	checkMapInteraction();
+ 	if (modFeedTick()) { /* Square care is available only while ordinary field control remains. */
+@@ -651,6 +1799,8 @@ next:
+ 	}
+ }
+ 
++static uint8_t tapTrigger(uint8_t trigger); /* tap mode's portals, below */
++
+ void checkMapInteraction(void)
+ {
+ 	int16_t collision;
+@@ -658,6 +1808,12 @@ void checkMapInteraction(void)
+ 
+ 	collision = entityCheckCollision(&PARTNER_ENTITY.digimonEntity.entity,
+ 	                                 &TAMER_ENTITY.entity, 0, 0);
++	/* MOD (tap mode): a tap walk is never stopped or slid: the way keeps off the walls by itself. A Digimon stops him only
++	 * to talk */
++	if ((tapDir >= 0) && ((collision == 10) || ((collision >= 2) && (collision < 10) &&
++	    (NPC_ENTITIES[collision - 2].autotalk == 0) && ((CHANGED_INPUT & CONFIRM_BUTTON) == 0)))) {
++		collision = -1;
++	}
+ 	if ((collision >= 2) && (collision < 10)) {
+ 		TAMER_ENTITY.entity.anim.animFlag |= 2;
+ 		/* MOD: autotalk 2 (touch talk, runs from other fights, btl.c) talks on touch like 1 */
+@@ -679,7 +1835,7 @@ void checkMapInteraction(void)
+ 		return;
+ 	}
+ 
+-	trigger = getTileTrigger(&ENTITY_TABLE[0]->posData->location);
++	trigger = tapTrigger(getTileTrigger(&ENTITY_TABLE[0]->posData->location));
+ 	if (trigger == 120) {
+ 		if (((PARTNER_PARA.condition & 8) != 0) &&
+ 		    (IS_SCRIPT_PAUSED == 1)) {
 diff --git a/src/main/ui.c b/src/main/ui.c
-index 6f789b137..cde12511d 100644
+index 6f789b13..cde12511 100644
 --- a/src/main/ui.c
 +++ b/src/main/ui.c
 @@ -104,6 +104,8 @@ void tickUIBox(int32_t instanceId)
@@ -3136,7 +5219,7 @@ index 6f789b137..cde12511d 100644
  	drawLine2P(color1, rect->x + 3, rect->y + 3, rect->x + 3, rect->y + rect->h - 3, 6 - instanceId, 0);
  	drawLine2P(color1, rect->x + rect->w - 4, rect->y + 3, rect->x + rect->w - 4,
 diff --git a/src/main/utils2.c b/src/main/utils2.c
-index ef26d8cfc..a32505b59 100644
+index 1de99a50..5f1345ca 100644
 --- a/src/main/utils2.c
 +++ b/src/main/utils2.c
 @@ -592,6 +592,9 @@ static void modPauseHintHide(u_long *saved)
@@ -3167,7 +5250,7 @@ index ef26d8cfc..a32505b59 100644
  			PAUSE_INPUT_PREVIOUS = PAUSE_INPUT;
  			modPauseHintHide(hintPixels);
 diff --git a/src/main/world_object.c b/src/main/world_object.c
-index 6cea72320..32f4130bf 100644
+index 6cea7232..32f4130b 100644
 --- a/src/main/world_object.c
 +++ b/src/main/world_object.c
 @@ -219,6 +219,8 @@ void tickObjects(void)
@@ -3188,7 +5271,7 @@ index 6cea72320..32f4130bf 100644
  	if (banner != NULL && banner->objectId == OBJECT_ID_BATTLE_START_TEXT && banner->render != NULL) {
  		banner->render(banner->instanceId);
 diff --git a/src/shop/script_menu.c b/src/shop/script_menu.c
-index 4f505a1d7..64e80b39f 100644
+index 4f505a1d..51c5666a 100644
 --- a/src/shop/script_menu.c
 +++ b/src/shop/script_menu.c
 @@ -50,6 +50,7 @@ extern uint8_t MAIN_D_80134F90;
@@ -3199,16 +5282,17 @@ index 4f505a1d7..64e80b39f 100644
  extern int16_t ITEM_MENU_DESCRIPTION_RECTS[];
  extern int16_t SELECTION_CURSOR_WIDTHS[];
  extern uint8_t *ACTIVE_SCRIPT;
-@@ -66,6 +67,8 @@ uint8_t *padWithSpaces(uint8_t *str, int32_t width, int32_t used);
+@@ -66,6 +67,9 @@ uint8_t *padWithSpaces(uint8_t *str, int32_t width, int32_t used);
  void terminateString(uint8_t *str, int32_t flag);
  void itemMenuCursorMoveToTop(ItemMenuBox *box);
  int32_t isXPressedAfterDialogue(void);
 +void modTapOwn(void);
 +int32_t modTapPressRaw(int16_t *x, int16_t *y);
++void modTapKeeper(void);
  int32_t isKeyDown(int32_t mask);
  int32_t createItemMenuAmountBox(RECT *origin);
  int32_t createSingleCardShopMenu(RECT *origin);
-@@ -1338,8 +1341,8 @@ int32_t lookPageQuiz(void);
+@@ -1338,8 +1342,8 @@ int32_t lookPageQuiz(void);
  #define STARTER_SCREEN_X	(-0x41)	/* where it stands on screen, from the centre */
  #define STARTER_ARROW_DX	0x3e
  #define STARTER_ARROW_Y	0x40
@@ -3219,7 +5303,7 @@ index 4f505a1d7..64e80b39f 100644
  #define STARTER_TEXT_V	0x40	/* the name's row of the text area; the hint's is the next */
  #define STARTER_HINT_V	0x4c
  #define STARTER_OBJECT	0x19c	/* lookPageQuiz's page uses it the same way; the battle's bars never run here */
-@@ -1376,7 +1379,7 @@ static struct {
+@@ -1376,7 +1380,7 @@ static struct {
  	int32_t type;
  	/* Found on opening: a species' name and where its files lie come from its record in DIGI.DAT, and reading a
  	 * record waits for the read in flight, a stall of the whole scene at each press */
@@ -3228,7 +5312,7 @@ index 4f505a1d7..64e80b39f 100644
  	int32_t texAt[MOD_QUIZ_COUNT];    /* disc sectors */
  	int32_t modelAt[MOD_QUIZ_COUNT];
  	uint8_t texN[MOD_QUIZ_COUNT];     /* sectors */
-@@ -1600,8 +1603,8 @@ static void starterPageOpen(void)
+@@ -1600,8 +1604,8 @@ static void starterPageOpen(void)
  	memset(&starterPageState, 0, sizeof starterPageState); /* it lies outside the overlay's file (overlay.ld) */
  	starterPageState.n = starterPageList(starterPageState.list);
  	for (x = 0; x < starterPageState.n; x++) {
@@ -3239,7 +5323,7 @@ index 4f505a1d7..64e80b39f 100644
  		starterPageFind(x, MOD_QUIZ_STARTERS[starterPageState.list[x]]);
  	}
  	starterPageState.sel = 0;
-@@ -1642,6 +1645,19 @@ static int32_t starterPageTick(void)
+@@ -1642,6 +1646,19 @@ static int32_t starterPageTick(void)
  		starterPageState.wait++;
  		return 0;
  	}
@@ -3259,7 +5343,24 @@ index 4f505a1d7..64e80b39f 100644
  	if (isKeyDown(CONFIRM_BUTTON)) {
  		playSound(0, 3);
  		return 1;
-@@ -3442,6 +3458,38 @@ void tickNamingBox(void)
+@@ -2530,6 +2547,7 @@ void tickItemKeeperWindow(void)
+ 	int32_t a;
+ 	int32_t b;
+ 
++	modTapOwn(); /* MOD (tap mode): on every tick, or a tap while a box is busy is a Confirm from the host */
+ 	a = isItemMenuBoxBusy(ITEM_MENU_LEFT);
+ 	b = isItemMenuBoxBusy(ITEM_MENU_RIGHT);
+ 	if (a == 1) {
+@@ -2560,6 +2578,8 @@ void tickItemKeeperWindow(void)
+ 		return;
+ 	}
+ 
++	modTapKeeper(); /* MOD (tap mode): the storage screen read by touch (tamer.c: this overlay has no room) */
++
+ 	if (MAIN_D_80134F90 == 0) {
+ 		box = ITEM_MENU_LEFT;
+ 	} else {
+@@ -3442,6 +3462,38 @@ void tickNamingBox(void)
  	if (isXPressedAfterDialogue() == 0) {
  		return;
  	}
@@ -3298,7 +5399,7 @@ index 4f505a1d7..64e80b39f 100644
  	row = NAMING_SELECTOR / 5;
  	col = NAMING_SELECTOR % 5;
  	special = NAMING_SELECTOR & 0x7fff;
-@@ -4018,8 +4066,18 @@ static void amountBoxString(void)
+@@ -4018,8 +4070,18 @@ static void amountBoxString(void)
  	TEXTBOX_DATA.box[3].writeCount++;
  }
  
@@ -3317,7 +5418,7 @@ index 4f505a1d7..64e80b39f 100644
  	if (UI_BOX_DATA[3].state != 1) {
  		return;
  	}
-@@ -4028,7 +4086,26 @@ static void tickAmountBox(void)
+@@ -4028,7 +4090,26 @@ static void tickAmountBox(void)
  		return;
  	}
  
@@ -3344,7 +5445,7 @@ index 4f505a1d7..64e80b39f 100644
  		amountBoxString();
  		return;
  	}
-@@ -4040,10 +4117,10 @@ static void tickAmountBox(void)
+@@ -4040,10 +4121,10 @@ static void tickAmountBox(void)
  		return;
  	}
  
@@ -3357,7 +5458,7 @@ index 4f505a1d7..64e80b39f 100644
  		SCRIPT_STATE_2 = AMOUNT_CANCEL_STATE[AMOUNT_KIND];
  		playSound(0, 4);
  	} else {
-@@ -4075,6 +4152,7 @@ static void renderAmountBox(void)
+@@ -4075,6 +4156,7 @@ static void renderAmountBox(void)
  	renderString(0, x + 0x4a, y + 0x1b, 0x3c, 0xc, 0x60, v, 3, 1);
  	renderString(0, x + 0x59, y + 0x2b, 0x18, 0xc, 0x9c, v, 3, 1);
  	renderString(0, x + 0x40, y + 0x41, 0x48, 0xc, 0xb4, v, 3, 1);
@@ -3366,10 +5467,33 @@ index 4f505a1d7..64e80b39f 100644
  
  void openAmountBox(int32_t kind)
 diff --git a/src/std/std_hud.c b/src/std/std_hud.c
-index ad2720341..c57b00119 100644
+index ad272034..aa75fd68 100644
 --- a/src/std/std_hud.c
 +++ b/src/std/std_hud.c
-@@ -1735,8 +1735,41 @@ void STD_removeFinisherChargeup(void)
+@@ -1658,8 +1658,11 @@ char STD_PATH_STDDAT_B_DAI_TMD[] = "\\STDDAT\\B_DAI.TMD";
+ char STD_PATH_STDDAT_T_DAI_TMD[] = "\\STDDAT\\T_DAI.TMD";
+ // clang-format on
+ 
++int32_t modTapMash(void); /* tamer.c */
++
+ void STD_initializeFinisherChargeup(int16_t tech)
+ {
++	modTapMash(); /* MOD (tap mode): the tap that sent the finisher does not count */
+ 	COMBAT_DATA_PTR->player.finisherChargeup[0] = 0;
+ 	COMBAT_DATA_PTR->player.remainingChargeupTime[0] = BMS(CHG_WINDOW);
+ 	COMBAT_DATA_PTR->fighter[0].finisherProgress = 0;
+@@ -1687,6 +1690,10 @@ void STD_tickFinisherChargeup(void)
+ 		up = 1;
+ 	}
+ 
++	if (modTapMash()) { /* MOD (tap mode) */
++		up = 1;
++	}
++
+ 	if ((COMBAT_DATA_PTR->player.finisherChargeup[0] < BM(CHG_MAX)) && (up != 0)) {
+ 		/* MOD (battle speed): at x2 the window lasts half the real time, so a press counts twice */
+ 		COMBAT_DATA_PTR->player.finisherChargeup[0] += MOD_TICK_FAST ? 2 * BM(CHG_PRESS) : BM(CHG_PRESS);
+@@ -1735,8 +1742,41 @@ void STD_removeFinisherChargeup(void)
  	}
  }
  
@@ -3411,7 +5535,7 @@ index ad2720341..c57b00119 100644
  	if ((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS) & 0x8000) {
  		playSound(0, 2);
  		COMBAT_DATA_PTR->player.hoveredCommand[0]++;
-@@ -1751,7 +1784,7 @@ void STD_handleCommands(void)
+@@ -1751,7 +1791,7 @@ void STD_handleCommands(void)
  			COMBAT_DATA_PTR->player.hoveredCommand[0] = COMBAT_DATA_PTR->player.numCommands[0] - 1;
  		}
  	}
@@ -3420,7 +5544,7 @@ index ad2720341..c57b00119 100644
  		playSound(0, 3);
  		COMBAT_DATA_PTR->player.bufferedCommand[0] = COMBAT_DATA_PTR->player.availableCommands[0][COMBAT_DATA_PTR->player.hoveredCommand[0]];
  		if (PARTNER_PARA.discipline < 0x46) {
-@@ -1761,7 +1794,7 @@ void STD_handleCommands(void)
+@@ -1761,7 +1801,7 @@ void STD_handleCommands(void)
  		}
  		COMBAT_DATA_PTR->player.commandDelay[0] = 0;
  	}
@@ -3430,7 +5554,7 @@ index ad2720341..c57b00119 100644
  			COMBAT_DATA_PTR->player.bufferedCommand[0] = 0xb;
  			playSound(0, 3);
 diff --git a/src/std/std_main.c b/src/std/std_main.c
-index fe61ea3ef..71e98770d 100644
+index fe61ea3e..71e98770 100644
 --- a/src/std/std_main.c
 +++ b/src/std/std_main.c
 @@ -304,6 +304,7 @@ void STD_tickFighterCounter(void);
@@ -3450,7 +5574,7 @@ index fe61ea3ef..71e98770d 100644
  	}
  
 diff --git a/src/vs/vs_combat.c b/src/vs/vs_combat.c
-index dad4ffd4c..97aef9d52 100644
+index dad4ffd4..97aef9d5 100644
 --- a/src/vs/vs_combat.c
 +++ b/src/vs/vs_combat.c
 @@ -76,6 +76,7 @@ int16_t VS__checkEndCondition(void);
@@ -3470,5 +5594,5 @@ index dad4ffd4c..97aef9d52 100644
  	}
  
 -- 
-2.55.0
+2.56.0
 

@@ -635,7 +635,7 @@ static int item_control(int i) { return i < 10 ? i : i == 11 ? 10 : i == 12 ? 11
 static bool item_hidden(int i) { return (i == 13 && overlay_touch_stick != 2) || ((i == 12 || i == 14) && !overlay_touch_extra); }
 typedef struct { bool set; float x, y, scale; } Item;
 static Item items[2][NITEMS];
-float overlay_pic_bottom, overlay_safe_top, overlay_safe_bottom;
+float overlay_pic_bottom, overlay_safe_top, overlay_safe_bottom, overlay_safe_corner;
 bool overlay_edit, overlay_edit_ended;
 static int sel = -1;
 static float item_scale(const Item *it) { return it->scale > 0 ? it->scale : 1; }
@@ -1455,7 +1455,7 @@ static void draw_fps(int ww, int wh) {
   snprintf(buf, sizeof buf, "%d %s", overlay_fps > 999 ? 999 : overlay_fps, tr(T_FPS));
   float gh = (ww < wh ? ww : wh) * 0.022f;
   if (gh < 8) gh = 8;
-  float pad = gh * 0.5f, x = pad * 1.5f, y = pad * 1.5f + gh / 2, tw = overlay_string_width(buf, gh);
+  float pad = gh * 0.5f, x = pad * 1.5f + overlay_safe_corner, y = pad * 1.5f + gh / 2, tw = overlay_string_width(buf, gh);
   quad(I_WHITE, x + tw / 2, y, tw + pad * 2, gh + pad * 1.4f, 0, 0.45f, ww, wh);   /* a dark backing */
   overlay_string(buf, x + tw / 2, y, gh, tw * 1.01f, 1, 0.95f);
 }
