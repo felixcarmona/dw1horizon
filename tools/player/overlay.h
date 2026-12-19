@@ -17,6 +17,14 @@ void overlay_edit_stop(void);
 void overlay_layout_save(FILE *f);
 void overlay_layout_load(const char *line);
 extern int overlay_touch_stick;   /* the touch pad's movement control: 0 the D-pad, 1 a joystick */
+extern int overlay_touch_extra;   /* EXTRA BUTTONS: the touch pad's Turbo and quick save buttons (1) or not (0) */
+extern int overlay_qs_action;     /* a quick save button was touched: OVERLAY_QS_SAVE or _LOAD, else 0 */
+enum { OVERLAY_QS_SAVE = 1, OVERLAY_QS_LOAD };
+bool overlay_fast(void);          /* the fast-forward button is held or locked on */
+void overlay_fast_off(void);
+uint16_t overlay_turbo(uint16_t touch);   /* the touch pad's buttons for one console frame, Turbo's pulses applied */
+void overlay_touch_release(void);         /* every finger is forgotten (focus lost, background) */
+int overlay_touch_selftest(void);         /* --touch-selftest: the number of failures */
 extern float overlay_safe_top, overlay_safe_bottom;   /* a portrait iPhone: the pixels its island and home bar cover (else 0) */
 extern float overlay_pic_bottom;   /* a portrait window: where the game's picture ends, in pixels from the top (0: not known yet) */
 extern int overlay_touch_size, overlay_touch_alpha;   /* the touch pad: size and opacity in percent */
@@ -36,7 +44,7 @@ enum { I_TRI, I_CIRCLE, I_CROSS, I_SQUARE, I_UP, I_DOWN, I_LEFT, I_RIGHT, I_DPAD
        I_L1, I_L2, I_R1, I_R2, I_SELECT, I_START, I_PANEL, I_DOT, I_WHITE, I_MENU,
        I_PLAY, I_GAMEPAD, I_CARD, I_RESTART, I_TOUCH, I_KEYBOARD, I_CHECK, I_FAIL, I_PENCIL, I_EXPORT, I_IMPORT,
        I_BACK, I_DROP, I_GEAR, I_SCREEN, I_SAVE, I_VOLUME, I_CAMERA, I_PAUSE, I_DIAG,
-       I_GLOW, I_STICK, I_KNOB, I_COUNT };
+       I_GLOW, I_STICK, I_KNOB, I_FF, I_TURBO, I_DISK, I_QSAVE, I_QLOAD, I_COUNT };
 
 bool overlay_init(void);
 void overlay_event(const SDL_Event *e, int ww, int wh);
