@@ -156,9 +156,9 @@ def build(data, extracted=ROOT / 'extracted'):
         full = [[[int(round(x)) for x in b] for b in pose] + [[4096, 4096, 4096, *r, *p] for r, p in zip(turn[t], offsets)]
                 for t, pose in enumerate(frames)]
         full = keep_above(model, full, floor, loop)
-        # Tsunomon's mouth is 24 rows tall and Botamon's window 16: copy the taller rect (the 8 rows under the window
-        # are the fur of the quads right below it, tools/models/babies/nyokimon_mouth.py)
-        events = [(tick, kind, dict(c, size=(c['size'][0], 24)) if kind == 'tex' and tuple(c['dst']) == (0, 24) else c)
+        # the mouth windows are 26 rows (Tsunomon's 24, two more for the longer wide open one) and Botamon's 16: copy the
+        # taller rect (the rows under the window are the fur of the quads right below it, tools/models/babies/nyokimon_mouth.py)
+        events = [(tick, kind, dict(c, size=(c['size'][0], 26)) if kind == 'tex' and tuple(c['dst']) == (0, 24) else c)
                   for tick, kind, c in events]
         anims[index] = mmd.encode_anim(full, len(SKELETON), loop, events, tol={0: 0, 1: 0, 2: 0, None: 12})
     model.anims.anims, model.anims.table = motioncyclelayer.share_identical_streams(anims, model.anims.table)

@@ -70,8 +70,8 @@
    "donor_texture_sha256": "b0ad57afaae2242db397e88cf1027cf04210038101977803985621d3bb322a87",
    "mmd": {
     "delta": "content/modeldelta/babies/473-Nyokimon.MMD.mdelta",
-    "delta_sha256": "b847479edfd5f1a2dbf7b698e340b588198296e460cdd03351311f42bec266b3",
-    "sha256": "9739e934537736968ba084b7f1a745d7887c1acd244938617ce9f41baddbd2a6",
+    "delta_sha256": "c504caee545692877489fe82c55636575c927ea2c72dfd3042746edff7a6e192",
+    "sha256": "4f87d96f776a1e4d0267e5526b0570795d39e2bae07bd355b1b7c70b73cad27d",
     "size": 48752
    },
    "tim": {
@@ -89,7 +89,7 @@
    "mouth": {
     "donor": 16,
     "sha256": "4eb2b8a931ec7355f492ec320fabc1b5891d2483800b4eb8c5d56d8f877dc32c",
-    "result_sha256": "2919879e889f26df71fdacc6e84b1ab356f6fea92b902cddcb8224ffe64ce585"
+    "result_sha256": "46291d88a4b441d119e068758012ad165e1eb373ad5e95b87d57a522b67ae9f2"
    }
   },
   "474": {

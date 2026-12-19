@@ -91,7 +91,7 @@ class NyokimonClips(unittest.TestCase):
         ramp = mouth.FUR + mouth.DARKER
         windows = [(48 + 24 * i, 16, frame) for i, frame in enumerate((96, 48, 72, 72))] + [(0, 24, 96)]
         for x, y, frame in windows:                       # closed, half, wide, wide, and the resting window
-            patch = mouth.mouth_patch(face, frame)
+            patch = mouth.mouth_patch(face, frame, mouth.TALL[(x - 48) // 24] if x else 0)
             self.assertGreater(len(patch), 150, frame)
             for (u, v), theirs in patch.items():
                 ours = tim.idx[(y + v) * tim.w + x + u]
@@ -99,7 +99,7 @@ class NyokimonClips(unittest.TestCase):
                     self.assertEqual(tim.pal[mouth.FUR_ROW][ours], face.pal[mouth.SKIN_ROW][theirs], (x, u, v))
                 else:                                     # shaded skin: the fur's own tones, never Tsunomon's
                     self.assertIn(ours, ramp, (x, u, v))
-        # the programs copy all 24 rows of a frame onto the resting window
+        # the programs copy all 26 rows of a frame onto the resting window
         sizes = set()
         model = mmd.MMD.parse(self.model, 6)
         for slot, offset in enumerate(model.anims.table):
@@ -107,7 +107,7 @@ class NyokimonClips(unittest.TestCase):
                 for _, kind, event in animsheet.slot_frames(model, 6, slot)[2]:
                     if kind == 'tex' and tuple(event['dst']) == (0, 24):
                         sizes.add(tuple(event['size']))
-        self.assertEqual(sizes, {(6, 24)})
+        self.assertEqual(sizes, {(6, 26)})
 
     def test_the_mesh_never_sinks_under_the_floor(self):
         for slot in (0, 2, 3, 4):
@@ -162,8 +162,8 @@ class NyokimonClips(unittest.TestCase):
             theirs, their_loop, their_events = animsheet.slot_frames(donor, 3, slot)
             self.assertEqual([pose[:3] for pose in ours], theirs, slot)
             self.assertEqual(loop, their_loop, slot)
-            # only the mouth's texture copy grows, to Tsunomon's 24 rows
-            their_events = [(tick, kind, dict(c, size=(6, 24)) if kind == 'tex' and tuple(c['dst']) == (0, 24) else c)
+            # only the mouth's texture copy grows, to 26 rows
+            their_events = [(tick, kind, dict(c, size=(6, 26)) if kind == 'tex' and tuple(c['dst']) == (0, 24) else c)
                             for tick, kind, c in their_events]
             self.assertEqual(sorted(map(str, events)), sorted(map(str, their_events)), slot)
 
