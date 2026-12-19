@@ -573,6 +573,10 @@ def apply(data, skeleton, sid, row, pace=True):
     closed = []
     if row.get('close_loops'):
         data, closed = close_loops(data, skeleton, row['close_loops'])
+    if row.get('clips'):
+        # authored clips in the sized model's own units: a module's apply(data, skeleton, sid)
+        import importlib
+        data = importlib.import_module(row['clips']).apply(data, skeleton, int(sid))
     after = sizes_tools.extent(sizes_tools.posed_points(mmd.MMD.parse(data, nb), skeleton))
     proof = dict(applied=True, factor=factor, bones={str(b): k for b, k in sorted(bones.items())}, width={str(b): k for b, k in sorted(width.items())},
                  paced=paced, ground_lift=lift, **({'reshaped': reshaped} if reshaped else {}),
