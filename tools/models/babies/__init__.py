@@ -95,7 +95,9 @@ def encode(species, mmd_bytes, tim_bytes, extracted, root=ROOT):
     model, *textures = donor_sources(record, extracted)
     for kind, data, sources in (('mmd', mmd_bytes, [model]), ('tim', tim_bytes, textures)):
         row = record[kind]
-        delta = modeldelta.encode(data, sources)
+        # Short matches: animation streams interleave the donor's key values with ours, and runs shorter than the default
+        # would pile up in the literals as long stretches of donor bytes.
+        delta = modeldelta.encode(data, sources, minlen=10)
         if modeldelta.decode(delta, sources) != data:
             raise ValueError(f'{record["name"]}: {kind}: delta does not reproduce the authored file')
         (Path(root) / row['delta']).parent.mkdir(parents=True, exist_ok=True)

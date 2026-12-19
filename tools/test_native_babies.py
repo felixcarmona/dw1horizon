@@ -62,7 +62,11 @@ class Registry(unittest.TestCase):
         for sid in BABY_IDS:
             s, record = content[sid], records[sid]
             self.assertEqual(s['name'], record['name'])
-            self.assertEqual(s['model']['skeleton'], species.originals().rec[record['donor']]['bones'])
+            donor = species.originals().rec[record['donor']]['bones']
+            # Nyokimon adds a stem and two leaves to its donor's rig.
+            self.assertEqual(s['model']['skeleton'][:len(donor)], donor)
+            if sid != 473:
+                self.assertEqual(s['model']['skeleton'], donor)
             self.assertEqual(len(s['model']['skeleton']), record['bones'])
             self.assertEqual(s['effects_like'], record['donor'])
             self.assertEqual(s['level'], 'fresh' if sid < 474 else 'in-training')
@@ -170,12 +174,14 @@ class Replay(unittest.TestCase):
         import animsheet
         for sid, (data, _) in self.built.items():
             record = self.records[sid]
+            bones = 3 if sid == 473 else record['bones']          # Nyokimon's sprout has no donor bone
             donor = mmd.MMD.load(str(ROOT / 'extracted/CHDAT' / record['donor_model']), record['donor'])
             mine = mmd.MMD.parse(data, record['bones'])
-            f, g = [np.asarray(animsheet.slot_frames(m, record['bones'], 1)[0]) for m in (mine, donor)]
+            f = np.asarray(animsheet.slot_frames(mine, record['bones'], 1)[0])
+            g = np.asarray(animsheet.slot_frames(donor, bones, 1)[0])
             with self.subTest(species=sid):
                 # Nyaromon's pre-existing split holds its ears/tail at rest in inherited clips.
-                keep = [b for b in range(record['bones']) if sid != 476 or b not in (3, 4, 7, 8)]
+                keep = [b for b in range(bones) if sid != 476 or b not in (3, 4, 7, 8)]
                 np.testing.assert_array_equal(f[:, keep, :6], g[:, keep, :6])
                 np.testing.assert_array_equal(f[:, [b for b in keep if b], 7], g[:, [b for b in keep if b], 7])
                 for axis in (6, 8):

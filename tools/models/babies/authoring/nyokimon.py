@@ -11,15 +11,21 @@ The design (a picture mock-up built on Botamon) turned into a model:
           mouth window's closed frame (Botamon's open mouths stay for the clips that open it)
 
 Everything is designed in GROUND space (world units, y negative = up) at the mock-up's size, scaled by SIZE and written
-into bone 2's local space. Botamon's animation programs are untouched; run tools/models/field_animations/nyokimon_calm
-on the output before encoding:
+into bone 2's local space. The mesh is four objects (body, stem, two leaves). The programs written here are Botamon's
+three-bone ones: run tools/models/field_animations/nyokimon_calm and then nyokimon_leaves (which adds the sprout's
+motion on all six bones) on the output before encoding:
 
   .venv/bin/python tools/models/babies/authoring/nyokimon.py
   .venv/bin/python -m tools.models.field_animations.nyokimon_calm build/babies-authoring/Nyokimon.MMD build/babies-authoring/Nyokimon.MMD
+  .venv/bin/python -m tools.models.field_animations.nyokimon_leaves build/babies-authoring/Nyokimon.MMD build/babies-authoring/Nyokimon.MMD
   python3 -m tools.models.babies encode 473 build/babies-authoring/Nyokimon.MMD build/babies-authoring/Nyokimon.TIM
+
+Then set 473 in tools/derive/recipes/species-pins.json to the SHA-1s of edit.provider_output(473, ...).
 """
 from lib import *
 import math
+sys.path.insert(0, REPO)
+from tools.models.field_animations.nyokimon_leaves import STEM_PIVOT, LEAF_PIVOTS
 
 DONOR = 1                       # Botamon (MMD0/BOTA): one object on bone 2
 LEAF_DONOR = 44                 # Tanemon: only its ALLTIM page (a second source of the texture delta)
@@ -33,6 +39,7 @@ APEX = -120.0
 # the white neck: (ground y, radius); the rim shell never gets thinner than this. As on Tanemon the stem flares into
 # the body: the profile only widens on the way down, and the stem's foot ring IS the shell's top ring
 NECK = [(-124.0, 9.6), (-112.6, 12.6), (-101.9, 21.1), (-93.8, 34.7)]
+SLEEVE = 9.0                    # design units the stem reaches into the neck
 STEM_DY = -111.4                # the sprout's own coordinates -> ground
 STEM = [(-12.6, 9.6, 9.6), (-20, 8.0, 9.0), (-44, 6.9, 7.9), (-52, 9.2, 9.7), (-59.6, 11.3, 11.4)]   # y, x radius, z radius
 # one leaf in sprout coordinates: (distance from the axis, y, half width)
@@ -61,6 +68,7 @@ class Mesh:
     def __init__(self):
         self.v, self.n, self.tris = [], [], []
         self.vi, self.ni = {}, {}
+        self.part, self.parts = 0, []     # 0 body, 1 stem, 2 and 3 the leaves: one TMD object and bone each
 
     def vert(self, p):
         """p in ground space at mock-up size."""
@@ -88,6 +96,7 @@ class Mesh:
             if np.cross(bb - a, c - a) @ np.asarray(out, float) > 0:      # front = clockwise on screen
                 ids, uv, nids = [ids[0], ids[2], ids[1]], [uv[0], uv[2], uv[1]], [nids[0], nids[2], nids[1]]
         self.tris.append(list(zip(ids, nids, uv)) + [row])
+        self.parts.append(self.part)
 
     def prims(self):
         """Triangle pairs that share an edge (same vertices, normals, UVs and palette) become one PS1 quad."""
@@ -95,14 +104,14 @@ class Mesh:
         edges = {}
         for i, t in enumerate(self.tris):
             for k in range(3):
-                edges.setdefault((t[3], t[k], t[(k + 1) % 3]), []).append((i, k))
+                edges.setdefault((self.parts[i], t[3], t[k], t[(k + 1) % 3]), []).append((i, k))
         for i, t in enumerate(self.tris):
             if i in used:
                 continue
             used.add(i)
             mate = None
             for k in range(3):
-                for j, l in edges.get((t[3], t[(k + 1) % 3], t[k]), []):
+                for j, l in edges.get((self.parts[i], t[3], t[(k + 1) % 3], t[k]), []):
                     if j not in used:
                         mate = (k, self.tris[j][(l + 2) % 3]); used.add(j); break
                 if mate:
@@ -116,7 +125,7 @@ class Mesh:
                 q = t[:3]
                 head.update(mode=0x34, olen=9, uvpad=[0])
             head.update(verts=[c[0] for c in q], norms=[c[1] for c in q], uv=[c[2] for c in q])
-            out.append(mmd.Prim.encode(head))
+            out.append((self.parts[i], head))
         return out
 
 
@@ -292,6 +301,9 @@ for k in range(SIDES):
             mesh.tri(P, [WHITE_UV] * 3, [UP] * 3, ROW_FLAT, inward)
 
 # ------------------------------------------------------------------ the stem
+mesh.part = 1
+
+
 def stem_point(k, j):
     y, rx, rz = STEM[j]
     th = 2 * math.pi * (k % SIDES) / SIDES                     # the shell's sides, so the ring is shared
@@ -321,6 +333,14 @@ for k in range(SIDES):
 for k in range(SIDES):
     mesh.tri((stem_point(k, 0), stem_point(k + 1, 0), np.array((0, STEM[0][0] + STEM_DY, 0))), [WHITE_UV] * 3, [UP] * 3,
              ROW_FLAT, (0, 1, 0))
+
+# a sleeve from the stem's foot down into the neck, so a leaning stem opens no gap
+for k in range(SIDES):
+    a, bb = stem_point(k, 0), stem_point(k + 1, 0)
+    c, d = (np.array((q[0] * .75, q[1] + SLEEVE, q[2] * .75)) for q in (a, bb))
+    out = np.array((a[0] + bb[0], 0, a[2] + bb[2]))
+    for P in ((a, bb, d), (a, d, c)):
+        mesh.tri(P, [WHITE_UV] * 3, [UP] * 3, ROW_FLAT, out)
 
 # the rounded notch between the two leaf roots
 TY, TX, TZ = STEM[-1][0] + STEM_DY, STEM[-1][1], STEM[-1][2]
@@ -355,6 +375,7 @@ def leaf_vert(sign, i, side):
 
 
 for sign in (1, -1):
+    mesh.part = 2 if sign > 0 else 3
     for i in range(len(LEAF) - 1):
         for c in (-1, 0):
             q = [leaf_vert(sign, i, c), leaf_vert(sign, i + 1, c), leaf_vert(sign, i + 1, c + 1), leaf_vert(sign, i, c + 1)]
@@ -367,17 +388,28 @@ for sign in (1, -1):
                 mesh.tri(P, uv, [up] * 3, ROW_LEAF, up)
                 mesh.tri(P, uv, [(0, -1, 0)] * 3, ROW_LEAF, -up)
 
-# ------------------------------------------------------------------ write the object
+# ------------------------------------------------------------------ write the objects
+# each part's vertices are stored about its bone's pivot (tools/models/field_animations/nyokimon_leaves)
 prims = mesh.prims()
 tmd = m.tmd
-tmd.verts, tmd.norms = list(mesh.v), list(mesh.n)
-ob0.vert_start, ob0.nvert, ob0.norm_start, ob0.nnorm, ob0.prims = 0, len(mesh.v), 0, len(mesh.n), prims
-for oi in range(1, len(tmd.objects)):
-    ob = tmd.objects[oi]
-    ob.vert_start, ob.nvert, ob.norm_start, ob.nnorm = len(tmd.verts), 3, len(tmd.norms), 1
-    tmd.verts += [(0, 0, 0, 0)] * 3; tmd.norms += [(0, -4096, 0, 0)]
-    ob.prims = [mmd.Prim.encode(dict(mode=0x34, flag=0, olen=9, uv=[(96, 100)] * 3, cba=0x7A00 + (ROW_FUR << 6), tsb=5,
-                                     uvpad=[0], colors=[], norms=[0, 0, 0], verts=[0, 1, 2], pad=[]))]
+while len(tmd.objects) < 4:
+    tmd.objects.append(mmd.TMDObject())
+tmd.verts, tmd.norms = [], []
+stem_at = np.array(STEM_PIVOT)
+foot, root = (np.array(mesh.v[mesh.vert(p)][:3]) for p in (np.array((0, STEM[0][0] + STEM_DY, 0)),
+                                                          np.array((LEAF[0][0], LEAF[0][1] + STEM_DY, 0))))
+assert tuple(foot) == STEM_PIVOT and tuple(root - foot) == LEAF_PIVOTS[0], (foot, root - foot)
+ORIGIN = [(0, 0, 0), STEM_PIVOT] + [tuple(int(c) for c in stem_at + p) for p in LEAF_PIVOTS]
+for oi, ob in enumerate(tmd.objects):
+    vi, ni, encoded = {}, {}, []
+    for part, head in prims:
+        if part == oi:
+            head = dict(head, verts=[vi.setdefault(v, len(vi)) for v in head['verts']],
+                        norms=[ni.setdefault(n, len(ni)) for n in head['norms']])
+            encoded.append(mmd.Prim.encode(head))
+    ob.vert_start, ob.nvert, ob.norm_start, ob.nnorm, ob.prims = len(tmd.verts), len(vi), len(tmd.norms), len(ni), encoded
+    tmd.verts += [tuple(c - o for c, o in zip(mesh.v[v][:3], ORIGIN[oi])) + (0,) for v in vi]
+    tmd.norms += [mesh.n[n] for n in ni]
 V = np.array([v[:3] for v in mesh.v], float)
 print(f'{len(mesh.tris)} triangles in {len(prims)} primitives, {len(mesh.v)} verts, {len(mesh.n)} normals; '
       f'height {-(V[:, 1].min() + BONE_Y):.0f}, width {np.ptp(V[:, 0]):.0f}, depth {np.ptp(V[:, 2]):.0f}', file=sys.stderr)

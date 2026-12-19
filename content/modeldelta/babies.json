@@ -64,19 +64,19 @@
   "473": {
    "name": "Nyokimon",
    "donor": 1,
-   "bones": 3,
+   "bones": 6,
    "donor_model": "MMD0/BOTA.MMD",
    "donor_model_sha256": "30517faf54fcd0fab64ce20ef6d9f79c5043d9eecf634edf57388a52994287c2",
    "donor_texture_sha256": "b0ad57afaae2242db397e88cf1027cf04210038101977803985621d3bb322a87",
    "mmd": {
     "delta": "content/modeldelta/babies/473-Nyokimon.MMD.mdelta",
-    "delta_sha256": "ffd3930b187ef6cee6d88923866bcc00b7558db606169b1e6cdafe218007818a",
-    "sha256": "61d2bab635dce1de4ee784780b49a5df9e008118882917c55cb4e1426bf81cfd",
-    "size": 40264
+    "delta_sha256": "fb23655b1b2dfbb39457501b98642d360b146a3e736cb92e2a057e0eba5c4ce2",
+    "sha256": "213cf1c088d978c7e0e7e3c12a5e0f77d8b9e480e26a92c5638cddd0ed8bb036",
+    "size": 48752
    },
    "tim": {
     "delta": "content/modeldelta/babies/473-Nyokimon.TIM.mdelta",
-    "delta_sha256": "234ec43594eac4d6d2776435b9277f6a4f25470764fd218c2ab6a10248bd4e65",
+    "delta_sha256": "159ea8c09a562f04f206aee5c883f1d6d690a3bf6f37478b90288fc64b9ca54e",
     "sha256": "c82bec727da9533a1d623ef8bfcfb5ed0fe7a071bf3144247923ddda9ee7f113",
     "size": 18432
    },

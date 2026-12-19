@@ -98,10 +98,10 @@ def _gen_encode(target, pool, idx=None, minlen=MINLEN):
     return bytes(body), ops
 
 
-def encode(target, sources):
+def encode(target, sources, minlen=MINLEN):
     """Encode only the plain copy/add format; never use the structured transform."""
     sources = list(sources)
-    body, _ = _gen_encode(target, b''.join(sources))
+    body, _ = _gen_encode(target, b''.join(sources), minlen=minlen)
     header = bytearray(MAGIC)
     header.append(0)
     _wv(header, len(sources))

@@ -31,7 +31,7 @@ class NyokimonClips(unittest.TestCase):
         cls.tmp.cleanup()
 
     def clip(self, slot):
-        return animstudio.Model(f'{self.tmp.name}/473.MMD:1:{self.tmp.name}/473.TIM', slot)
+        return animstudio.Model(f'{self.tmp.name}/473.MMD:473:{self.tmp.name}/473.TIM', slot)
 
     def test_speeds_are_native_and_ordered(self):
         speed = {s: abs(animstudio.metrics(self.clip(s))[0]) for s in (2, 3, 4)}
@@ -123,16 +123,17 @@ class NyokimonClips(unittest.TestCase):
             for tick in range(len(clip.frames)):
                 pose, _ = clip.pose(tick)
                 pts = np.array([v for tri in animsheet.world_tris(clip.m, pose, clip.skel) for v in tri[0]])
-                self.assertLess(np.ptp(pts[:, 1]), 200, (slot, tick))
+                self.assertLess(np.ptp(pts[:, 1]), 245, (slot, tick))       # the leaves lift as they flap, like Tanemon's
 
     def test_size_and_shadow_fix_do_not_grow_resident_data(self):
-        self.assertLessEqual(motionstorage.require(self.model, 3)['resident_bytes'], 33000)   # other babies use 14k to 47k
-        parsed = mmd.MMD.parse(self.model, 3)
+        self.assertLessEqual(motionstorage.require(self.model, 6)['resident_bytes'], 39000)   # other babies use 14k to 47k
+        parsed = mmd.MMD.parse(self.model, 6)
         primitives = [p.decode() for o in parsed.tmd.objects for p in o.prims]
-        self.assertEqual(len(primitives), 417)
-        self.assertEqual(sum(len(p['verts']) - 2 for p in primitives), 790)
+        self.assertEqual(len(primitives), 431)
+        self.assertEqual(sum(len(p['verts']) - 2 for p in primitives), 818)
 
-    def test_every_other_program_is_koromons(self):
+    def test_every_other_program_keeps_koromons_body(self):
+        # tools/models/field_animations/nyokimon_leaves adds the stem and leaf bones: root, lift and body do not change
         record = babies.records()[473]
         parsed = mmd.MMD.parse(self.model, record['bones'])
         donor = mmd.MMD.load(str(ROOT / 'extracted/CHDAT' / record['donor_model']), record['donor'])
@@ -140,8 +141,34 @@ class NyokimonClips(unittest.TestCase):
         field_programs = {donor.anims.table[s] for s in range(5)}
         for slot, (a, b) in enumerate(zip(parsed.anims.table, donor.anims.table)):
             self.assertEqual(a is None, b is None)
-            if a is not None and slot not in (0, 2, 3, 4) and b not in field_programs:
-                self.assertEqual(vars(parsed.anims.anims[a]), vars(donor.anims.anims[b]), slot)
+            if a is None or slot in (0, 2, 3, 4) or b in field_programs:
+                continue
+            ours, loop, events = animsheet.slot_frames(parsed, record['bones'], slot)
+            theirs, their_loop, their_events = animsheet.slot_frames(donor, 3, slot)
+            self.assertEqual([pose[:3] for pose in ours], theirs, slot)
+            self.assertEqual(loop, their_loop, slot)
+            self.assertEqual(sorted(map(str, events)), sorted(map(str, their_events)), slot)
+
+    def test_the_sprout_moves_and_never_dips_under_the_floor(self):
+        parsed = mmd.MMD.parse(self.model, 6)
+        parsed.type = 473
+
+        def lowest(pose, bone):
+            oi = mmd.exe().skeleton[473][bone][0]
+            m = np.array(mmd.bone_matrices(parsed, pose)[bone], float)
+            v = np.array([p[:3] for p in parsed.tmd.obj_verts(oi)], float)
+            return (v @ m[1, :3] + m[1, 3]).max()
+        floor = lowest(animsheet.slot_frames(parsed, 6, 0)[0][0], 2)
+        for slot, index in enumerate(parsed.anims.table):
+            if index is None:
+                continue
+            frames = animsheet.slot_frames(parsed, 6, slot)[0]
+            for t, pose in enumerate(frames):
+                sprout = max(lowest(pose, bone) for bone in (3, 4, 5))
+                self.assertLessEqual(sprout, max(floor, lowest(pose, 2)) + 4, (slot, t))
+        for slot in (0, 2, 3, 4):
+            turns = {tuple(tuple(pose[b][3:6]) for b in (3, 4, 5)) for pose in animsheet.slot_frames(parsed, 6, slot)[0]}
+            self.assertGreater(len(turns), 8, slot)
 
 
 if __name__ == '__main__':
