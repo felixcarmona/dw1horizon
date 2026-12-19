@@ -432,7 +432,7 @@ def eye_weight(u, v):
     return max(min(1.0, max(0.0, (14 - r) / 5)), min(1.0, max(0.0, (10 - r2) / 3)))
 
 
-for v in range(32):
+for v in range(24):                          # nothing below the eye window: the mouth's fur stays Botamon's
     for u in range(44):
         k = int(round(SHIFT * eye_weight(u, v)))
         if k:
