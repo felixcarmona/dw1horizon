@@ -4,13 +4,15 @@ The model is WereGarurumon's record original (content/models/imports/models.json
 differs: `recolour` rewrites palette entries of WereGarurumon's own texture, so nothing of the game is stored here.
 The pants are camouflage (a seeded pattern painted over the jeans pixels). The body turns black, the stripes and claw tips silver, the pants green and the sleeves (row 4) tan; the eye rows keep
 their whites and turn orange and red to yellow; the teeth (row 3) and the skull on the pants stay as they are.
-Pixels, polygons and clip programs are untouched.
+The fur tufts on the torso (shoulders and lower back) are removed; the head, the vertices and the clip programs are
+untouched.
 """
 import colorsys
 import math
 import random
+import struct
 
-from mmd import Tim4
+from mmd import TMD, Tim4
 
 from tools.models.nativecopy import hsv, pack
 
@@ -108,8 +110,6 @@ def _pattern(tim):
 
 def camouflage(model, tim):
     """Repaint the jeans pixels under the leg faces of `model` (MMD bytes) in `tim` (a Tim4)."""
-    import struct
-    from mmd import TMD
     tmd = TMD.parse(model, struct.unpack_from('<I', model, 0)[0])
     pick = _pattern(tim)
     for pal, colour in CAMO.items():
@@ -130,8 +130,35 @@ def camouflage(model, tim):
                             tim.idx[y * 256 + x] = pick[y][x]
 
 
+# The fur tufts of the shoulders and lower back: double-sided sheets on the torso's object (bone 21), laid over its
+# closed body, so dropping their faces leaves no hole.
+TORSO_OBJECT = 20
+TUFT_ROW = 1
+TUFT_U, TUFT_V = (108, 131), (8, 39)     # the tufts' block of the texture
+TUFT_FACES = 8
+
+
+def shave(model, tim):
+    """`model` (MMD bytes) without the torso's fur tufts; `tim` (a Tim4) places the palette rows."""
+    off_anim = struct.unpack_from('<I', model, 4)[0]
+    tmd = TMD.parse(model, 8)
+
+    def tuft(prim):
+        d = prim.decode()
+        return (bool(d['uv']) and (d['cba'] >> 6) - tim.cy == TUFT_ROW
+                and all(TUFT_U[0] <= u <= TUFT_U[1] and TUFT_V[0] <= v <= TUFT_V[1] for u, v in d['uv']))
+
+    torso = tmd.objects[TORSO_OBJECT]
+    keep = [p for p in torso.prims if not tuft(p)]
+    if len(torso.prims) - len(keep) != TUFT_FACES:
+        raise ValueError(f'WereGurumon: {len(torso.prims) - len(keep)} tuft faces on the torso, not {TUFT_FACES}')
+    torso.prims = keep
+    body = tmd.build()
+    return struct.pack('<II', 8, 8 + len(body)) + body + model[off_anim:]
+
+
 def make(model, texture):
-    """WereGarurumon's (MMD, TIM) -> WereGurumon's: the palette recolour, then the camouflage pants."""
+    """WereGarurumon's (MMD, TIM) -> WereGurumon's: the palette recolour, then the camouflage pants, and no torso tufts."""
     tim = Tim4(recolour(texture))
     camouflage(model, tim)
-    return model, tim.to_bytes()
+    return shave(model, tim), tim.to_bytes()

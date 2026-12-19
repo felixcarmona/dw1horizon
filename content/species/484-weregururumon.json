@@ -1,7 +1,7 @@
 {
   "id": 484,
   "name": "WereGururumon",
-  "_source": "WereGarurumon (62) in other colours: the donor's model, rig, clips and data, a recoloured palette (tools/models/weregurumon.py); outside the evolution chart",
+  "_source": "WereGarurumon (62) in other colours: the donor's model, rig, clips and data, a recoloured palette, no torso fur tufts (tools/models/weregurumon.py); outside the evolution chart",
   "level": "ultimate",
   "vanilla_as": 62,
   "attribute": "vaccine",
