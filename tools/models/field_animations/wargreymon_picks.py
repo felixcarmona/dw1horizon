@@ -235,6 +235,7 @@ def poor_idle(rig):
         pose = [list(v) for v in rest]
         for k in range(3):
             pose[PELVIS][6 + k] = rest[PELVIS][6 + k] + ratio * (frames[t][1][6 + k] - reference[1][6 + k])
+        pose[PELVIS][7] -= cfg.get('raise', 0)
         ps = Poser(rig, rest, pose, hints)
         for bone, source_bone, weight in ((CHEST, 2, 1.0), (NECK, 3, 1.0), (HEAD, 4, 0.5), (HELMET, 4, 1.0)):
             turn = delta(t, source_bone)
@@ -244,14 +245,16 @@ def poor_idle(rig):
         for bone, (a, b) in arms.items():
             axis = axes[bone]
             z = axis[2] + direction(frames[t], a, b)[2] - direction(reference, a, b)[2]
-            goal = [axis[0], math.sqrt(max(1e-6, 1 - axis[0] * axis[0] - z * z)), z]
+            x = axis[0] * cfg.get('arm_splay', 1)
+            goal = [x, math.sqrt(max(1e-6, 1 - x * x - z * z)), z]
             ps.set(bone, retarget.m3mul(retarget.swing(axis, goal), rest_rots[bone]))
         for bone in PLATES:
             turn = retarget.scale_rot(delta(t, 2), cfg['back_plates'])
             ps.set(bone, retarget.m3mul(turn, rest_rots[bone]))
         for leg in LEGS[::-1]:
             thigh, shin, foot = leg
-            ps.leg(leg, rest, rest_pos[foot], _sub(rest_pos[shin], rest_pos[thigh]),
+            ankle = _sub(rest_pos[foot], [0, 0, cfg.get('foot_forward', 0)])
+            ps.leg(leg, rest, ankle, _sub(rest_pos[shin], rest_pos[thigh]),
                    (rest_rots[thigh], rest_rots[shin]))
             ps.set(foot, rest_rots[foot])
         poses.append(ps)
@@ -418,12 +421,15 @@ def gait(rig, name):
 
 
 # ------------------------------------------------------------------ clean-up passes
-def polished(rig, frames):
-    """A cycle's ticks (no closing one) after wargreymon_polish (waist, shins, waist), rounded."""
+def polished(rig, frames, plates=None):
+    """A cycle's ticks (no closing one) after wargreymon_polish, rounded. `plates`: what the clip's own waist plates
+    change in the recipe's, by bone."""
     out = [[list(v) for v in f] for f in frames]
     rest = rig.clip(0)[0]
     rest[0] = [4096] * 3 + [0] * 6
-    wargreymon_polish.polish(rig, out, rest, recipe()['polish'])
+    par = recipe()['polish']
+    par = dict(par, waist=dict(par['waist'], bones=plates or {}))
+    wargreymon_polish.polish(rig, out, rest, par)
     return [[[round(x) for x in v] if b else list(v) for b, v in enumerate(f)] for f in out]
 
 
@@ -590,7 +596,7 @@ def feet(rig, frames):
 def authored(rig, name):
     """The finished ticks (without the closing one) of gait `name`."""
     closed = gait(rig, name)
-    frames = polished(rig, closed[:-1]) if recipe()[name]['clean'] else \
+    frames = polished(rig, closed[:-1], recipe()[name].get('plates')) if recipe()[name]['clean'] else \
         [[[round(x) for x in v] if b else list(v) for b, v in enumerate(f)] for f in closed[:-1]]
     if name == 'run':                                   # the feet pass wants the closing tick, at its own root
         frames.append([list(v) for v in frames[0]])

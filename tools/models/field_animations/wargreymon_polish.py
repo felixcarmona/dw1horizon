@@ -249,92 +249,101 @@ def _turned(frames, bone, offsets):
     return out
 
 
-def waist(rig, frames, rest, par):
+def waist(rig, frames, rest, par, only=WAIST):
     body = _Body(rig)
     ticks = len(frames)
     posed = [body.posed(rig, pose) for pose in frames]
     pelvis = [_world(rig, pose, PELVIS)[0] for pose in frames]
-    tolerance = par['tolerance']
     at_rest, R1 = body.posed(rig, rest), _world(rig, rest, PELVIS)[0]
-    for bone in WAIST:
-        R = m3mul(R1, mmd.rot_matrix(*rest[bone][3:6]))
-        origin = _world(rig, rest, bone)[1]
-        allowed = [max(body.depth(h, at_rest, bone, R, origin, -99.0), tolerance) for h in range(len(HULLS))]
-        margins = par['margins']
-        pitches = _grid(par['flap_pitch'] if bone == 16 else par['plate_turn'], par['step'])
-        rolls = _grid(par['flap_roll'] if bone == 16 else par['plate_turn'], par['step'])
-        turns = [[m3mul(_rot(2, c), _rot(0, a)) for c in rolls] for a in pitches]
-        # per tick and turn: how far beyond what is allowed it reaches, and how far the loincloth swings forward
-        excess, forward = [], []
-        for t in range(ticks):
-            local = mmd.rot_matrix(*frames[t][bone][3:6])
-            origin = _world(rig, frames[t], bone)[1]
-            excess.append([])
-            forward.append([])
-            for row in turns:
-                for turn in row:
-                    R = m3mul(pelvis[t], m3mul(turn, local))
-                    worst = -max(margins)
-                    for h in range(len(HULLS)):
-                        floor = allowed[h] + worst
-                        worst = max(worst, body.depth(h, posed[t], bone, R, origin, floor) - allowed[h])
-                    excess[t].append(worst)
-                    v = _apply(R, TAG)
-                    swing = 180 - math.degrees(math.atan2(-v[2], -v[1]))
-                    forward[t].append(max(0.0, swing - par['flap_forward']) if bone == 16 else 0.0)
-        roll_cost = 25 if bone == 16 else 1
-        effort = [par['effort'] * (a * a + roll_cost * c * c) for a in pitches for c in rolls]
-        width = len(rolls)
-        step_a = [[par['smoothness'] * (a - b) ** 2 for b in pitches] for a in pitches]
-        step_c = [[par['smoothness'] * (a - b) ** 2 for b in rolls] for a in rolls]
-        for margin in margins:
-            cost = [[e + 1e4 * max(0.0, x + margin) + 2e3 * f for e, x, f in zip(effort, excess[t], forward[t])]
-                    for t in range(ticks)]
-            total, back = cost[0], []
-            for i in range(1, 3 * ticks):
-                # the cheapest way into every turn: along the rolls first, then along the pitches
-                half, arg_c = [], []
-                for a in range(len(pitches)):
-                    row = total[a * width:(a + 1) * width]
-                    for c in range(width):
-                        values = [x + y for x, y in zip(row, step_c[c])]
-                        low = min(values)
-                        half.append(low)
-                        arg_c.append(values.index(low))
-                columns = [half[c::width] for c in range(width)]
-                new, came = [], []
-                for a in range(len(pitches)):
-                    for c in range(width):
-                        values = [x + y for x, y in zip(columns[c], step_a[a])]
-                        low = min(values)
-                        pa = values.index(low)
-                        new.append(low + cost[i % ticks][a * width + c])
-                        came.append(pa * width + arg_c[pa * width + c])
-                total = new
-                back.append(came)
-            state = total.index(min(total))
-            path = [state]
-            for came in reversed(back):
-                state = came[state]
-                path.append(state)
-            path = path[::-1][ticks:2 * ticks]
-            pitch = _smooth_loop([pitches[s // width] for s in path], par['sigma'])
-            roll = _smooth_loop([rolls[s % width] for s in path], par['sigma'])
-            turned = _turned(frames, bone, list(zip(pitch, roll)))
-            worst = -99.0
-            for t in range(ticks):
-                R = m3mul(pelvis[t], mmd.rot_matrix(*turned[t]))
-                origin = _world(rig, frames[t], bone)[1]
+    for bone in only:
+        own = dict(par, **par.get('bones', {}).get(str(bone), {}))     # (each plate hangs its own way)
+        for _ in range(own.get('passes', 1)):
+            _plate(rig, frames, rest, own, bone, body, posed, pelvis, at_rest, R1)
+
+
+def _plate(rig, frames, rest, par, bone, body, posed, pelvis, at_rest, R1):
+    ticks, tolerance = len(frames), par['tolerance']
+    R = m3mul(R1, mmd.rot_matrix(*rest[bone][3:6]))
+    origin = _world(rig, rest, bone)[1]
+    allowed = [max(body.depth(h, at_rest, bone, R, origin, -99.0), tolerance) for h in range(len(HULLS))]
+    margins = par['margins']
+    pitches = _grid(par['flap_pitch'] if bone == 16 else par['plate_turn'], par['step'])
+    rolls = _grid(par['flap_roll'] if bone == 16 else par['plate_turn'], par['step'])
+    turns = [[m3mul(_rot(2, c), _rot(0, a)) for c in rolls] for a in pitches]
+    # per tick and turn: how far beyond what is allowed it reaches, and how far the loincloth swings forward
+    excess, forward = [], []
+    for t in range(ticks):
+        local = mmd.rot_matrix(*frames[t][bone][3:6])
+        origin = _world(rig, frames[t], bone)[1]
+        excess.append([])
+        forward.append([])
+        for row in turns:
+            for turn in row:
+                R = m3mul(pelvis[t], m3mul(turn, local))
+                worst = -max(margins)
                 for h in range(len(HULLS)):
-                    worst = max(worst, body.depth(h, posed[t], bone, R, origin, allowed[h] + worst) - allowed[h])
-            if worst <= 0.3:
-                break
-        for pose, angles in zip(frames, turned):
-            pose[bone][3:6] = angles
+                    floor = allowed[h] + worst
+                    worst = max(worst, body.depth(h, posed[t], bone, R, origin, floor) - allowed[h])
+                excess[t].append(worst)
+                v = _apply(R, TAG)
+                swing = 180 - math.degrees(math.atan2(-v[2], -v[1]))
+                forward[t].append(max(0.0, swing - par['flap_forward']) if bone == 16 else 0.0)
+    roll_cost = 25 if bone == 16 else 1
+    effort = [par['effort'] * (a * a + roll_cost * c * c) for a in pitches for c in rolls]
+    width = len(rolls)
+    step_a = [[par['smoothness'] * (a - b) ** 2 for b in pitches] for a in pitches]
+    step_c = [[par['smoothness'] * (a - b) ** 2 for b in rolls] for a in rolls]
+    for margin in margins:
+        cost = [[e + 1e4 * max(0.0, x + margin) + 2e3 * f for e, x, f in zip(effort, excess[t], forward[t])]
+                for t in range(ticks)]
+        total, back = cost[0], []
+        for i in range(1, 3 * ticks):
+            # the cheapest way into every turn: along the rolls first, then along the pitches
+            half, arg_c = [], []
+            for a in range(len(pitches)):
+                row = total[a * width:(a + 1) * width]
+                for c in range(width):
+                    values = [x + y for x, y in zip(row, step_c[c])]
+                    low = min(values)
+                    half.append(low)
+                    arg_c.append(values.index(low))
+            columns = [half[c::width] for c in range(width)]
+            new, came = [], []
+            for a in range(len(pitches)):
+                for c in range(width):
+                    values = [x + y for x, y in zip(columns[c], step_a[a])]
+                    low = min(values)
+                    pa = values.index(low)
+                    new.append(low + cost[i % ticks][a * width + c])
+                    came.append(pa * width + arg_c[pa * width + c])
+            total = new
+            back.append(came)
+        state = total.index(min(total))
+        path = [state]
+        for came in reversed(back):
+            state = came[state]
+            path.append(state)
+        path = path[::-1][ticks:2 * ticks]
+        pitch = _smooth_loop([pitches[s // width] for s in path], par['sigma'])
+        roll = _smooth_loop([rolls[s % width] for s in path], par['sigma'])
+        turned = _turned(frames, bone, list(zip(pitch, roll)))
+        worst = -99.0
+        for t in range(ticks):
+            R = m3mul(pelvis[t], mmd.rot_matrix(*turned[t]))
+            origin = _world(rig, frames[t], bone)[1]
+            for h in range(len(HULLS)):
+                worst = max(worst, body.depth(h, posed[t], bone, R, origin, allowed[h] + worst) - allowed[h])
+        if worst <= 0.3:
+            break
+    for pose, angles in zip(frames, turned):
+        pose[bone][3:6] = angles
 
 
 def polish(rig, frames, rest, par):
-    """waist, shins, waist again: in place."""
-    waist(rig, frames, rest, par['waist'])
+    """The shins, then the waist plates around them: in place. A plate marked `before_shins` is also turned first, so
+    that the shins make room for it."""
+    plates = par['waist']
+    first = [b for b in WAIST if dict(plates, **plates.get('bones', {}).get(str(b), {})).get('before_shins')]
+    waist(rig, frames, rest, plates, first)
     shins(rig, frames, rest, par['shins'])
     waist(rig, frames, rest, par['waist'])
