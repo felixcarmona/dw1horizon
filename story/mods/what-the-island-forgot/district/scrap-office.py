@@ -1,12 +1,12 @@
-# 361, the Scrap Office: Datamon, from Factorial Town, buys and sells what the island throws away (the game's buy/sell menu).
+# 361, the Scrap Office: Wizardmon, from the Grey Lord's Mansion, reads Datamon's files aloud.
 # Pumpkinmon, from the Toy Mansion's nights, gives one hot vegetable once per game day (a roll of 100: 16 each Muscle Yam,
 # Calm Berry, Power Fruit, Power Ice, Speed Leaf and Sage Fruit, 4 Deluxe Mushroom); a missed day is lost. A full bag
 # takes nothing and does not use the day.
 from dw import *
-from ..state import new_challenger, CH_DATAMON, CH_PUMPKINMON, daily_gifts
+from ..state import new_challenger, CH_WIZARDMON, CH_PUMPKINMON, daily_gifts
 
 scrap_office = new_screen(361, map="build/what-the-island-forgot-maps/screens/BARR05.MAP")
-datamon = scrap_office.npc(Species.Datamon, at=(0, -250), range=0, when=recruited(Species.Datamon))
+wizardmon = scrap_office.npc(Species.Wizardmon, at=(0, -250), range=0, when=recruited(Species.Wizardmon))
 pumpkinmon = scrap_office.npc(Species.Pumpkinmon, at=(450, -650), range=0, when=recruited(Species.Pumpkinmon))
 
 
@@ -15,16 +15,15 @@ pumpkinmon = scrap_office.npc(Species.Pumpkinmon, at=(450, -650), range=0, when=
 def challenger_out():
     engine.music_mode.set(0)
     music(28)                     # File City's, as on the city's own screens
-    if new_challenger == CH_DATAMON:
-        datamon.leave()
+    if new_challenger == CH_WIZARDMON:
+        wizardmon.leave()
     if new_challenger == CH_PUMPKINMON:
         pumpkinmon.leave()
 
 
-@datamon.on_talk
+@wizardmon.on_talk
 def talk():
-    say("Everything lost ends up in a file. Sell me what you have two of, buy what somebody else had two of.")
-    shop(Item.PortPotty, Item.EnemyRepel, Item.EnemyBell, Item.RestPillow, Item.Bandage)
+    say("Datamon files what is lost, and I read the files aloud.", "In the Mansion the pages went blank. Here the words stay.")
 
 
 TODAY = 88            # scratch: 1 when Pumpkinmon has given today

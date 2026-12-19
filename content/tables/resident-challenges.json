@@ -247,7 +247,7 @@
       "name": "Datamon",
       "pool": "new",
       "story": "arcs/factory/remodelling.py",
-      "home": "district/scrap-office.py",
+      "home": "district/power-station.py",
       "site": {
         "screen": 162,
         "at": [
@@ -2082,7 +2082,7 @@
       "name": "Wizardmon",
       "pool": "new",
       "story": "arcs/residents/wizardmon.py",
-      "home": "district/power-station.py",
+      "home": "district/scrap-office.py",
       "site": {
         "screen": 59,
         "at": [

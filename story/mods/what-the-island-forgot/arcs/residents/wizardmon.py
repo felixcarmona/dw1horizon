@@ -1,6 +1,6 @@
 # Grey Lord's Mansion 59, the dead-end room off the hall (the brief's 54 reads no NPC list): Wizardmon reads a book whose
 # pages have gone blank. It joins once the city has grown (prosperity 20: recruits only add to it, so it is no dead end).
-# Its home is the Power Station (district/power-station.py).
+# Its home is the Scrap Office (district/scrap-office.py).
 from dw import *
 from ...state import new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALLENGE_BEATEN, CH_WIZARDMON
 
@@ -9,7 +9,7 @@ wizardmon = room.npc(Species.Wizardmon, at=(0, 300), hp=1380, mp=1460, offense=2
 
 
 # Resident challenges (content/tables/resident-challenges.json): once the game is beaten, the day Wizardmon is the challenger
-# and has not been beaten yet it waits here, stronger; any other day it is home (district/power-station.py).
+# and has not been beaten yet it waits here, stronger; any other day it is home (district/scrap-office.py).
 
 def challenge_wizardmon():
     if new_challenger != CH_WIZARDMON:

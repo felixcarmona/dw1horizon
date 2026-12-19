@@ -56,7 +56,7 @@ def visit(who, roll, day, saved, fits=True):
     env = dict(pstat=lambda n: scratch.setdefault(n, Var()), clock=NS(day=day), random=NS(roll=lambda _: roll, chance=lambda p: roll < p),
                give=lambda what, n=1: given.append((what, n)), fight=lambda *a, **k: 'won', rain_crabmon=None, say=spoken.append, narrator=NS(say=spoken.append),
                engine=NS(item_did_not_fit=not fits), Item=item, daily_gifts=saved_var)
-    # Scrap Office has Datamon's `talk` first: the gift is the last one
+    # Scrap Office has Wizardmon's `talk` first: the gift is the last one
     helpers = [f for f in funcs if f.name in ('gift_was_today', 'mark_given')]
     consts = [n for n in tree.body if isinstance(n, ast.Assign) and isinstance(n.value, ast.Constant)]
     body = ast.Module(body=consts + helpers + [talk], type_ignores=[])
