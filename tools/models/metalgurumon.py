@@ -1,14 +1,15 @@
-"""MetalGurumon (485) is MetalGarurumon (191) in other colours: the same model, rig and clips, a recoloured palette.
+"""MetalGurumon (485) is MetalGarurumon (191) in other colours and without the wings: the same model, rig and clips.
 
-The model is MetalGarurumon's imported base (content/models/imports/models.json, entry "twin"). Only the texture
-differs: `finish` rewrites palette entries of MetalGarurumon's sized texture, so nothing of the game is stored here.
+The model is MetalGarurumon's imported base (content/models/imports/models.json, entry "twin"), its two wings folded
+to nothing by `make`. The texture: `finish` rewrites palette entries of MetalGarurumon's sized texture, so nothing of the game is stored here.
 The blue turns black, the metal grey (rows 11 to 15) turns dark steel, the orange turns tan, the red of palette
 row 6 turns yellow, and a hand-made 22x31 emblem (the drawing below, 15 colours) is painted on the belly.
-Polygons and clip programs are untouched.
+The number of polygons and the clip programs are untouched.
 """
 import colorsys
+import struct
 
-from mmd import Tim4
+from mmd import TMD, Tim4
 
 STEEL_ROWS = (11, 12, 13, 14, 15)
 DARK_ROWS = (14, 15)
@@ -75,6 +76,29 @@ def _entry(row, colour):
     if 0.1 <= h < 0.2 and s > 0.3:
         return stp | _make(0.075, min(1, 0.35 + s * 0.5), v * 0.88)
     return colour
+
+
+WING_OBJECTS = (12, 13)                 # the objects of bones 13 and 14, one wing each
+WING_VERTICES = 21
+
+
+def clip_wings(model):
+    """`model` (MMD bytes) with every vertex of the wings on its bone's origin: faces with no area are not drawn, and
+    the rig, the clips and the file's layout stay as they are."""
+    off_anim = struct.unpack_from('<I', model, 4)[0]
+    tmd = TMD.parse(model, 8)
+    for oi in WING_OBJECTS:
+        obj = tmd.objects[oi]
+        if obj.nvert != WING_VERTICES:
+            raise ValueError(f'MetalGurumon: object {oi} has {obj.nvert} vertices, not a wing\'s {WING_VERTICES}')
+        for i in range(obj.vert_start, obj.vert_start + obj.nvert):
+            tmd.verts[i] = (0, 0, 0, tmd.verts[i][3])
+    return model[:8] + tmd.build() + model[off_anim:]
+
+
+def make(model, texture):
+    """MetalGarurumon's (MMD, TIM) -> MetalGurumon's before the size row: no wings, the texture as it is."""
+    return clip_wings(model), recolour(texture)
 
 
 def recolour(texture):
