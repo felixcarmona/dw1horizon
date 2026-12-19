@@ -17,7 +17,8 @@ The textures are the generator's art (content/arenas/<name>/), kept as three pic
 colours, the size of the places the File City arena's textures take in video memory:
     a.png 256x240  floor tile (0,0)-(127,127), medallion (128,0)-(255,127), wall (0,128)-(255,239)
     b.png 256x120  cliff
-    c.png 128x120  pillar
+    c.png 128x120  pillar; with "split_medallion" in arenas.json, the medallion's left half instead (no pillar is drawn),
+                   and the medallion's place in a.png holds its right half
 `import` makes them from the generator's five pictures (floor.png, medallion.png, wall.png, cliff.png, pillar.png).
 No Pillow, no downloads to pack them: the player's build packs them too.
 """
@@ -36,7 +37,10 @@ SECTOR = 2048
 TIM_SECTORS = 54                # STD_ARENA_TIM_SECTORS: T_TOGI.TIM is 109376 bytes
 TMD_SECTORS = 13                # STD_ARENA_TMD_SECTORS: the heap block T_TOGI.TMD takes (26264 bytes, rounded)
 SLOT_SECTORS = TIM_SECTORS + TMD_SECTORS
-ARENAS = [a.get('same_as', a['name']) for a in json.load(open(os.path.join(ART, 'arenas.json')))['arenas']]   # cup order
+_ENTRIES = json.load(open(os.path.join(ART, 'arenas.json')))['arenas']
+ARENAS = [a.get('same_as', a['name']) for a in _ENTRIES]   # cup order
+# arenas whose medallion is stored in two halves, for twice the texels across (see floor_object)
+SPLIT_MEDALLION = {a['name'] for a in _ENTRIES if a.get('split_medallion')}
 
 # Video memory: the rectangles T_TOGI.TIM fills (x in 16-bit units), all 8-bit textures on one palette.
 PAGES = {'a': ((512, 0), (256, 240)), 'b': ((640, 0), (256, 120)), 'c': ((640, 120), (128, 120))}
@@ -140,7 +144,7 @@ def piece(region, i, n, j, m):
     return [(ua, va), (ua + w - 1, va), (ua, va + h - 1), (ua + w - 1, va + h - 1)]
 
 
-def floor_object():
+def floor_object(split=False):
     m = Mesh()
     _, u0, v0, u1, v1 = MEDALLION
     cu, cv, ru, rv = (u0 + u1) / 2, (v0 + v1) / 2, (u1 - u0) / 2, (v1 - v0) / 2
@@ -151,6 +155,15 @@ def floor_object():
         m.tri([(0, 0, 0), b, a], [uv((0, 0, 0)), uv(b), uv(a)], MEDALLION, toward=ABOVE)
         c, d = ring(MEDALLION_R, k, SEGMENTS), ring(MEDALLION_R, k + 1, SEGMENTS)
         m.quad([b, a, d, c], [uv(b), uv(a), uv(d), uv(c)], MEDALLION, toward=ABOVE)
+    if split:
+        # each half of the disc takes a whole picture, the right one from the medallion's place and the left one from
+        # the pillar's. SEGMENTS / 2 polygons of the ring fall on each side: none crosses x = 0.
+        for i, p in enumerate(m.prims):
+            right = i // 2 < SEGMENTS // 2
+            u0, v0, rv = (128, MEDALLION[2], 127) if right else (PILLAR[1], PILLAR[2], PILLAR[4] - PILLAR[2])
+            p['uv'] = [(int(round(u0 + (m.verts[j][0] + (0 if right else MEDALLION_R)) / MEDALLION_R * 127)),
+                        int(round(v0 + (m.verts[j][2] / MEDALLION_R + 1) / 2 * rv))) for j in p['verts']]
+            p['tsb'] = TSB[MEDALLION[0] if right else PILLAR[0]]
     # The picture spans two segments and two of the inner rings, about 9 units a texel: finer, its lines shimmer as
     # the camera moves (no mipmaps on the PlayStation). The outer ring is as long as two and takes the picture whole.
     for i, (r0, r1) in enumerate(zip(FLOOR_RINGS, FLOOR_RINGS[1:])):
@@ -257,10 +270,10 @@ def bracket_check(meshes):
 
 
 # Every polygon is unlit (flag 1) and textured: the kinds the File City arena uses, which GsSortObject4 draws.
-def tmd():
+def tmd(split=False):
     import mmd
     t = mmd.TMD()
-    meshes = (floor_object(), pillar_object(), surround_object())
+    meshes = (floor_object(split), pillar_object(), surround_object())
     bracket_check(meshes)
     for mesh in meshes:
         ob = mmd.TMDObject()
@@ -329,7 +342,7 @@ def import_pictures(name, src):
 
 def slots():
     """Every arena's slot, in ARENAS order."""
-    return b''.join(tim(n).ljust(TIM_SECTORS * SECTOR, b'\0') + tmd().ljust(TMD_SECTORS * SECTOR, b'\0')
+    return b''.join(tim(n).ljust(TIM_SECTORS * SECTOR, b'\0') + tmd(n in SPLIT_MEDALLION).ljust(TMD_SECTORS * SECTOR, b'\0')
                     for n in ARENAS)
 
 

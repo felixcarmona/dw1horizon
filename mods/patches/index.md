@@ -766,3 +766,4 @@ at 2 MB. Physical hardware validation remains outstanding.
 | `The-V-H-Cup-fights-in-the-File-City-arena-as-the-oth.patch` |  | Cup arenas: the V-H cup (44) fights in the File City arena, as the other Version cups; its slot in `NEWCUPS.BIN` stays, unused |
 | `The-Cool-Cup-fights-in-the-Aqua-Cup-s-arena.patch` |  | Cup arenas: the Cool Cup (14) fights in the Aqua Cup's arena (slot 17 of `NEWCUPS.BIN`), the first of the original cups with a slot |
 | `The-Metallic-Cup-fights-in-the-arena-of-slot-21.patch` |  | Cup arenas: the Metallic Cup (16) fights in the arena of slot 21 of `NEWCUPS.BIN` (content/arenas/metallic) |
+| `The-Cool-Cup-s-glacier-arena-moves-to-the-Champion-cup-s-slot.patch` |  | Cup arenas: the Cool Cup (14) loads slot 1 of `NEWCUPS.BIN` (the glacier cavern; slot 17 is now the Aqua Cup's coral reef) |

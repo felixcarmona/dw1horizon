@@ -1,5 +1,5 @@
 {
- "_comment": "The new cups' arenas, in cup order (cup 23 onwards). Each entry describes the five pictures the image generator makes for it (tools/cup_arenas.py prompts): floor tile, round medallion at the centre of the floor, low wall round the floor, the tall backdrop round the arena (its top rows also make the dark vault above), pillar face. Everything static and matte: no fire, water, smoke, glow, cloth or lettering (the H of the old VH medallion was taken out when its arena passed to the Metallic Cup). The Champion, Ultimate and Mega cups no longer exist, and the Aberration cup has no arena of its own: their entries (\"same_as\") keep the slot of the cup (ids stay stable) and show the Rookie arena.",
+ "_comment": "The new cups' arenas, in cup order (cup 23 onwards). Each entry describes the five pictures the image generator makes for it (tools/cup_arenas.py prompts): floor tile, round medallion at the centre of the floor, low wall round the floor, the tall backdrop round the arena (its top rows also make the dark vault above), pillar face. Everything static and matte: no fire, water, smoke, glow, cloth or lettering (the H of the old VH medallion was taken out when its arena passed to the Metallic Cup). The Champion, Ultimate and Mega cups no longer exist, and the Aberration cup has no arena of its own: their entries (\"same_as\") keep the slot of the cup (ids stay stable) and show the Rookie arena. Entry 1 (the Champion cup's, not held) keeps the glacier cavern, which the Cool Cup is held in; the Aqua Cup has the coral reef. \"split_medallion\": the medallion is stored in two halves (tools/cup_arenas.py).",
  "arenas": [
   {
    "name": "rookie",
@@ -13,9 +13,15 @@
    "pillar": "the surface of a thick post of raw pale wood seen close up, its vertical grain and knots clear, with simple rope bands"
   },
   {
-   "name": "champion",
-   "cup": "CHAMPION_CUP",
-   "same_as": "rookie"
+   "name": "glacier",
+   "cup": "COOL_CUP",
+   "setting": "a matte glacier cavern",
+   "floor": "matte cyan-white glacier ice blocks dusted with snow, not reflective",
+   "corner": "snow-dusted ice",
+   "medallion": "a matte cyan ice disc with a bold simple snowflake carved in relief, white snow in the grooves",
+   "wall": "matte cyan-white blocks of ice with snow on top",
+   "backdrop": "the tall walls of a glacier cavern of matte cyan and white ice with large icicles hanging down, snow on the ledges",
+   "pillar": "a thick matte column of cyan ice with icicles"
   },
   {
    "name": "ultimate",
@@ -171,15 +177,16 @@
    "pillar": "a clustered gothic column of pale grey stone"
   },
   {
-   "name": "aqua",
+   "name": "coral",
    "cup": "AQUA_CUP",
-   "setting": "a matte glacier cavern",
-   "floor": "matte cyan-white glacier ice blocks dusted with snow, not reflective",
-   "corner": "snow-dusted ice",
-   "medallion": "a matte cyan ice disc with a bold simple snowflake carved in relief, white snow in the grooves",
-   "wall": "matte cyan-white blocks of ice with snow on top",
-   "backdrop": "the tall walls of a glacier cavern of matte cyan and white ice with large icicles hanging down, snow on the ledges",
-   "pillar": "a thick matte column of cyan ice with icicles"
+   "split_medallion": true,
+   "setting": "a coral reef under the sea (drawn by script, our own art)",
+   "floor": "sea sand under rippled light",
+   "corner": "sea sand",
+   "medallion": "an orange starfish on deep water inside a ring of shell stone with pearls, in two halves",
+   "wall": "reef rock with branching, fan, tube and brain corals and a shell-stone coping",
+   "backdrop": "deep water with light shafts, a far reef, kelp, fish and a front of corals",
+   "pillar": "none: its place holds the medallion's left half"
   },
   {
    "name": "blade",
