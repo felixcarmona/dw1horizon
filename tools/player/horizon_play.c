@@ -1101,14 +1101,8 @@ static void handle_events(void) {
         }
       }
       break;
-    case SDL_MOUSEWHEEL:   /* tap mode on a computer: the wheel zooms the field */
-      if (tap_on && !menu_open && e.wheel.y != 0) tap_zoom_by(e.wheel.y > 0 ? 1.15f : 1.0f / 1.15f);
-      break;
-    case SDL_MULTIGESTURE:   /* two fingers: a pinch zooms, and the touch in progress is no tap */
-      if (tap_on && !menu_open && e.mgesture.numFingers == 2) {
-        tap_pinch = true; tap_swiped = true;
-        if (fabsf(e.mgesture.dDist) > 0.0005f) tap_zoom_by(expf(e.mgesture.dDist * 3.5f));
-      }
+    case SDL_MULTIGESTURE:   /* two fingers: the touch in progress is no tap */
+      if (tap_on && !menu_open && e.mgesture.numFingers == 2) { tap_multi = true; tap_swiped = true; }
       break;
     case SDL_MOUSEBUTTONDOWN:   /* so does a right click: a computer always has a way in, whatever its pad */
       if (e.button.button == SDL_BUTTON_RIGHT && !menu_open && remap_step < 0 && !overlay_edit) controls_menu_asked = true;
