@@ -36,7 +36,7 @@ def picture(exe, work, name, buttons):
 
 def main():
     exe = os.path.abspath(sys.argv[1])
-    # the card before the last one (QUIT) is SETTINGS, however many cards the main menu has
+    # the card before the last one (RESTART) is SETTINGS, however many cards the main menu has
     to_settings = [RIGHT] * 8 + [LEFT]
     with tempfile.TemporaryDirectory() as work:
         lit = picture(exe, work, 'lit', to_settings)
