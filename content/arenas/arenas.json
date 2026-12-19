@@ -1,5 +1,5 @@
 {
- "_comment": "The new cups' arenas, in cup order (cup 23 onwards). Each entry describes the five pictures the image generator makes for it (tools/cup_arenas.py prompts): floor tile, round medallion at the centre of the floor, low wall round the floor, the tall backdrop round the arena (its top rows also make the dark vault above), pillar face. The generated pictures are static and matte: no fire, water, smoke, glow, cloth or lettering (the script-drawn Fire arena, an exception, has painted lava and smoke) (the H of the old VH medallion was taken out when its arena passed to the Metallic Cup). The Champion, Ultimate and Mega cups no longer exist, and the Aberration cup has no arena of its own (it fights in File City): their slots keep their places (ids stay stable). Entry 1 (the Champion cup's, not held) keeps the glacier cavern, which the Cool Cup is held in; the Aqua Cup has the coral reef. \"split_medallion\": the medallion is stored in two halves (tools/cup_arenas.py). Entry 2 (the Ultimate cup's, not held) has the Fire Cup's volcano. Entry 3 (the Mega cup's, not held) has the Thunder Cup's storm terrace. Entry 20 (the Aberration cup's, never loaded for it) has the Gaia Cup's garden (the Gaia Cup is NATURE_CUP, 15; the entry named \"gaia\" is the Rock Cup's). Entry 0 (the Grade E cup's, never loaded for it: it fights in File City) has the Dirty Cup's junkyard (FILTH_CUP, 17).",
+ "_comment": "The new cups' arenas, in cup order (cup 23 onwards). Each entry describes the five pictures the image generator makes for it (tools/cup_arenas.py prompts): floor tile, round medallion at the centre of the floor, low wall round the floor, the tall backdrop round the arena (its top rows also make the dark vault above), pillar face. The generated pictures are static and matte: no fire, water, smoke, glow, cloth or lettering (the script-drawn Fire arena, an exception, has painted lava and smoke) (the H of the old VH medallion was taken out when its arena passed to the Metallic Cup). The Champion, Ultimate and Mega cups no longer exist, and the Aberration cup has no arena of its own (it fights in File City): their slots keep their places (ids stay stable). Entry 1 (the Champion cup's, not held) keeps the glacier cavern, which the Cool Cup is held in; the Aqua Cup has the coral reef. \"split_medallion\": the medallion is stored in two halves (tools/cup_arenas.py). Entry 2 (the Ultimate cup's, not held) has the Fire Cup's volcano. Entry 3 (the Mega cup's, not held) has the Thunder Cup's storm terrace. Entry 20 (the Aberration cup's, never loaded for it) has the Gaia Cup's garden (the Gaia Cup is NATURE_CUP, 15; the entry named \"gaia\" is the Rock Cup's). Entry 0 (the Grade E cup's, never loaded for it: it fights in File City) has the Dirty Cup's junkyard (FILTH_CUP, 17). Entry 22, after the cups' own, has the Grapple Cup's dojo (GRAPPLE_CUP, 12): every earlier slot is taken.",
  "arenas": [
   {
    "name": "junkyard",
@@ -275,6 +275,25 @@
    "wall": "a low solid barrier of dark riveted iron plates with a flat rail of pale worn stone on top",
    "backdrop": "a tall arena wall of dark worn stone blocks with heavy dark iron bars set in tall panels and plain stone buttresses, the crowd in deep shadow behind the bars, grey-brown earth at its foot",
    "pillar": "the surface of a thick square pillar of dark riveted iron plates seen close up, with a few pale worn stone bands"
+  },
+  {
+   "name": "dojo",
+   "cup": "GRAPPLE_CUP",
+   "split_medallion": true,
+   "backdrop_rows": [
+    119,
+    52,
+    8,
+    4,
+    0
+   ],
+   "setting": "a traditional Japanese dojo (drawn by script, our own art)",
+   "floor": "tatami mats with dark cloth edges",
+   "corner": "straw green",
+   "medallion": "a lacquered wooden crest with a three-comma tomoe, in two halves",
+   "wall": "a timber wainscot under a red lacquered beam",
+   "backdrop": "paper screens, hanging scrolls with an ink circle, lanterns, a rack of wooden swords and a drum under dark rafters",
+   "pillar": "none: its place holds the medallion's left half"
   }
  ]
 }
