@@ -28,6 +28,7 @@ TALL = (0, 0, 0, 2)                         # rows each frame is stretched downw
 RED = (0, 0, 0, 3)                          # rows the red grows downward, into the skin over the lower line
 ROUND = (7, 7, 7, 7, 6, 6, 6, 4, 3)         # the wide open red's half width from ROUND_AT down: rounder than Tsunomon's
 ROUND_AT = 12
+STEM = (2, 5)                               # columns, rows: the upright stroke over the lip, on the closed frame only
 LIP = 11                                    # rows above (the W of the upper lip) are never stretched
 ROWS = H + max(TALL)                        # of a window; the programs copy this many
 
@@ -92,6 +93,8 @@ def compose(texture, tsunomon):
     bare += [bytes(idx[v * tim.w:v * tim.w + W]) for v in range(40, 24 + ROWS)]
     for i, frame in enumerate(FRAMES):
         patch = mouth_patch(face, frame, TALL[i], RED[i])
+        if i:                                  # open: no upright stroke, the upper lip is a clean W
+            patch = {(u, v): got for (u, v), got in patch.items() if u >= STEM[0] or v >= STEM[1]}
         for v in range(ROWS):
             for u in range(W):
                 at = (16 + v) * tim.w + 48 + 24 * i + u

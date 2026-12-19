@@ -102,6 +102,9 @@ class NyokimonClips(unittest.TestCase):
                                       mouth.RED[(x - 48) // 24] if x else 0)
             self.assertGreater(len(patch), 150, frame)
             for (u, v), theirs in patch.items():
+                if x > 48 and u < mouth.STEM[0] and v < mouth.STEM[1]:     # open: no upright stroke over the lip
+                    self.assertNotEqual(tim.pal[mouth.FUR_ROW][tim.idx[(y + v) * tim.w + x + u]], want(15), (x, u, v))
+                    continue
                 if x == 120 and 0 <= v - mouth.ROUND_AT <= len(mouth.ROUND):
                     half = (*mouth.ROUND, mouth.ROUND[-1] - 1)[v - mouth.ROUND_AT]
                     if u < half + 2:                      # the red redrawn rounder, checked below
