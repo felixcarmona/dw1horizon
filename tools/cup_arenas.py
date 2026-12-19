@@ -41,6 +41,8 @@ _ENTRIES = json.load(open(os.path.join(ART, 'arenas.json')))['arenas']
 ARENAS = [a.get('same_as', a['name']) for a in _ENTRIES]   # cup order
 # arenas whose medallion is stored in two halves, for twice the texels across (see floor_object)
 SPLIT_MEDALLION = {a['name'] for a in _ENTRIES if a.get('split_medallion')}
+# arenas that give the cliff's lower levels, the ones on screen, more of its picture (see surround_object)
+BACKDROP_ROWS = {a['name']: a['backdrop_rows'] for a in _ENTRIES if a.get('backdrop_rows')}
 
 # Video memory: the rectangles T_TOGI.TIM fills (x in 16-bit units), all 8-bit textures on one palette.
 PAGES = {'a': ((512, 0), (256, 240)), 'b': ((640, 0), (256, 120)), 'c': ((640, 120), (128, 120))}
@@ -213,7 +215,8 @@ def pillar_object():
     return m
 
 
-def surround_object():
+def surround_object(rows=None):
+    """rows: the cliff picture's row at each of its CLIFF_TIERS + 1 levels, foot first; None, evenly spread."""
     m = Mesh()
     n = CLIFF_SEGMENTS
     radii = [FLOOR_RINGS[-1] - 10 + (TERRACE_R + 70 - FLOOR_RINGS[-1]) * i // TERRACE_RINGS for i in range(TERRACE_RINGS + 1)]
@@ -222,6 +225,7 @@ def surround_object():
             p = [ring(r0, k, n), ring(r0, k + 1, n), ring(r1, k, n), ring(r1, k + 1, n)]
             m.quad([p[1], p[0], p[3], p[2]], piece(FLOOR, k % 2, 2, 0, 1), FLOOR, (96, 96, 96), toward=ABOVE)
     _, u0, v0, u1, v1 = CLIFF
+    rows = rows or [v1 - (v1 - v0) * t // CLIFF_TIERS for t in range(CLIFF_TIERS + 1)]
     for k in range(n):
         for t in range(CLIFF_TIERS):
             ya, yb = -CLIFF_H * (t + 1) / CLIFF_TIERS, -CLIFF_H * t / CLIFF_TIERS + (60 if t == 0 else 0)
@@ -229,7 +233,7 @@ def surround_object():
             q0, q1 = ring(TERRACE_R, k, n, yb), ring(TERRACE_R, k + 1, n, yb)
             # the picture once from the foot to the top of the cliff, half its width per segment
             ua, ub = u0 + (u1 + 1 - u0) * (k % 2) // 2, u0 + (u1 + 1 - u0) * (k % 2 + 1) // 2 - 1
-            va, vb = v1 - (v1 - v0) * (t + 1) // CLIFF_TIERS, v1 - (v1 - v0) * t // CLIFF_TIERS
+            va, vb = rows[t + 1], rows[t]
             m.quad([p0, p1, q0, q1], [(ua, va), (ub, va), (ua, vb), (ub, vb)], CLIFF, toward=CENTRE)
     # The dark vault above the cliff: the rough top of the cliff picture, darker towards the top. Textured like
     # everything else: of the untextured kinds the game's GsSortObject4 has no working handler.
@@ -270,10 +274,10 @@ def bracket_check(meshes):
 
 
 # Every polygon is unlit (flag 1) and textured: the kinds the File City arena uses, which GsSortObject4 draws.
-def tmd(split=False):
+def tmd(split=False, rows=None):
     import mmd
     t = mmd.TMD()
-    meshes = (floor_object(split), pillar_object(), surround_object())
+    meshes = (floor_object(split), pillar_object(), surround_object(rows))
     bracket_check(meshes)
     for mesh in meshes:
         ob = mmd.TMDObject()
@@ -342,7 +346,7 @@ def import_pictures(name, src):
 
 def slots():
     """Every arena's slot, in ARENAS order."""
-    return b''.join(tim(n).ljust(TIM_SECTORS * SECTOR, b'\0') + tmd(n in SPLIT_MEDALLION).ljust(TMD_SECTORS * SECTOR, b'\0')
+    return b''.join(tim(n).ljust(TIM_SECTORS * SECTOR, b'\0') + tmd(n in SPLIT_MEDALLION, BACKDROP_ROWS.get(n)).ljust(TMD_SECTORS * SECTOR, b'\0')
                     for n in ARENAS)
 
 

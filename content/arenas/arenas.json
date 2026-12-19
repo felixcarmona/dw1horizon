@@ -1,5 +1,5 @@
 {
- "_comment": "The new cups' arenas, in cup order (cup 23 onwards). Each entry describes the five pictures the image generator makes for it (tools/cup_arenas.py prompts): floor tile, round medallion at the centre of the floor, low wall round the floor, the tall backdrop round the arena (its top rows also make the dark vault above), pillar face. Everything static and matte: no fire, water, smoke, glow, cloth or lettering (the H of the old VH medallion was taken out when its arena passed to the Metallic Cup). The Champion, Ultimate and Mega cups no longer exist, and the Aberration cup has no arena of its own: their entries (\"same_as\") keep the slot of the cup (ids stay stable) and show the Rookie arena. Entry 1 (the Champion cup's, not held) keeps the glacier cavern, which the Cool Cup is held in; the Aqua Cup has the coral reef. \"split_medallion\": the medallion is stored in two halves (tools/cup_arenas.py).",
+ "_comment": "The new cups' arenas, in cup order (cup 23 onwards). Each entry describes the five pictures the image generator makes for it (tools/cup_arenas.py prompts): floor tile, round medallion at the centre of the floor, low wall round the floor, the tall backdrop round the arena (its top rows also make the dark vault above), pillar face. The generated pictures are static and matte: no fire, water, smoke, glow, cloth or lettering (the script-drawn Fire arena, an exception, has painted lava and smoke) (the H of the old VH medallion was taken out when its arena passed to the Metallic Cup). The Champion, Ultimate and Mega cups no longer exist, and the Aberration cup has no arena of its own: their entries (\"same_as\") keep the slot of the cup (ids stay stable) and show the Rookie arena. Entry 1 (the Champion cup's, not held) keeps the glacier cavern, which the Cool Cup is held in; the Aqua Cup has the coral reef. \"split_medallion\": the medallion is stored in two halves (tools/cup_arenas.py). Entry 2 (the Ultimate cup's, not held) has the Fire Cup's volcano.",
  "arenas": [
   {
    "name": "rookie",
@@ -24,9 +24,23 @@
    "pillar": "a thick matte column of cyan ice with icicles"
   },
   {
-   "name": "ultimate",
-   "cup": "ULTIMATE_CUP",
-   "same_as": "rookie"
+   "name": "fire",
+   "cup": "FIRE_CUP",
+   "split_medallion": true,
+   "backdrop_rows": [
+    119,
+    72,
+    24,
+    12,
+    0
+   ],
+   "setting": "a volcano crater (drawn by script, our own art)",
+   "floor": "dark basalt plates with lava in the cracks",
+   "corner": "dark basalt",
+   "medallion": "a flame on black stone in a bronze-gold ring, in two halves",
+   "wall": "basalt columns with lava falls and a stone coping",
+   "backdrop": "erupting volcanoes with lava streams and smoke under a red sky; the lower half of the cliff takes 96 of the rows",
+   "pillar": "none: its place holds the medallion's left half"
   },
   {
    "name": "mega",
