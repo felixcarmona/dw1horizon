@@ -9,17 +9,14 @@ ROOT = Path(__file__).resolve().parents[4]
 MOD = ROOT / 'story/mods/what-the-island-forgot/district/power-station.py'
 SPECIES = {int(p.name.split('-')[0]): json.loads(p.read_text()) for p in (ROOT / 'content/species').glob('*.json')}
 ROWS = {  # partner: the versions, in the order of the choice
-    3: (71, 482), 17: (82,), 31: (96,), 32: (74,), 57: (93,), 122: (251,), 18: (256,), 109: (233,), 5: (483,), 6: (100,),
-    11: (87,), 20: (85,), 21: (106,), 22: (105,), 34: (89, 72), 35: (91,), 37: (107,), 53: (232, 487), 234: (222,),
-    241: (242,), 58: (489,), 224: (12,), 14: (70,), 41: (90,), 54: (64,), 61: (112,), 62: (484,), 373: (478,),
-    191: (485,), 461: (486,),
+    3: (71,), 17: (82,), 31: (96,), 32: (74,), 57: (93,), 122: (251,), 18: (256,), 109: (233,), 6: (100,), 11: (87,),
+    20: (85,), 21: (106,), 22: (105,), 34: (89, 72), 35: (91,), 37: (107,), 53: (232,), 234: (222,), 241: (242,),
+    41: (90,), 61: (112,),
 }
 
 
 class NamedSpecies:     # Species.X in the source -> the id of the partner species of that name (84 of the others: none)
     def __getattr__(self, name):
-        if name == 'WereGarurumon':
-            return 62
         found = [i for i, d in SPECIES.items() if d['name'] == name and 'partner' in d]
         assert len(found) == 1, (name, found)
         return found[0]
@@ -99,16 +96,17 @@ class DatamonRewrite(unittest.TestCase):
                 spoken, charges, started = run(species, 1, refused={versions[1]})
                 self.assertEqual((spoken[-1], charges, started), ('none', [], []), species)
 
-    def test_every_version_is_a_partner_of_the_same_level(self):
+    def test_every_version_is_a_partner_of_the_same_level_that_can_evolve(self):
         for species, versions in ROWS.items():
             for version in versions:
                 self.assertIn('partner', SPECIES[version], version)
                 self.assertEqual(SPECIES[version]['level'], SPECIES[species]['level'], version)
+                self.assertTrue([n for n in SPECIES[version]['evolution']['to'] if n not in (-1, None)], version)
 
     def test_every_language_has_the_lines(self):
         english = json.loads((MOD.parents[1] / 'text/en.json').read_text())
         keys = {k for k in english if k.startswith('datamon.rewrite.')}
-        self.assertEqual(len(keys), 18)
+        self.assertEqual(len(keys), 14)
         for path in (MOD.parents[1] / 'text').glob('*.json'):
             self.assertLessEqual(keys, set(json.loads(path.read_text())), path.name)
 
