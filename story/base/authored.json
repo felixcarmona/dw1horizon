@@ -657,9 +657,9 @@
       "reason": "the prizes of the thirteen cups after the original's (23 to 35); the prizes of the Dragon's Roar and Jungle Troopers cups (36, 37); the prizes of the Dark, Holy and Aqua cups (38 to 40); the prizes of the Blade and Gaia cups (41 and 42); the prize of the Aberration Cup (43); the Champion, Ultimate and Mega cups (24 to 26) have no prizes; the purse of the attribute cups follows the partner's stage (3000, 3500, 4000, 5000 Bits)"
     },
     "names.dws": {
-      "original_sha256": "283b9357628e26e5eae55091c1697dca7d2792083382de71bed295c0f003761f",
-      "authored_sha256": "af53a7ce3718644cb2aac01deb475a6d2bf3cae9414c92ac2a8922c815c0f7d2",
-      "reason": "Names of the curling cup variables (the match format and the chips kept for the player) and of the card duel's (the rival, the result and the rivals beaten)"
+      "original_sha256": "b84f2eb09874f330179bdba574344ccc1c16b9b55e8676e37a6842c0dc7e493f",
+      "authored_sha256": "5f480000cca41ed35a008be1048ef6524afe0b2895bd5e6f9ec58d4f2d2cb9fd",
+      "reason": "Names of the curling cup variables (the match format and the chips kept for the player) and of the card duel's (the rival, the result and the rivals beaten); the won flags of the Grade E, Aberration, Beetle and Version H cups"
     },
     "zones/libraries/s206/script.py": {
       "original_sha256": "b18476adbf1d1e5ceb728eb9c591591790f3374d6fe4a9cee268515a756d1b7c",

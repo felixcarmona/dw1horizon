@@ -2,6 +2,7 @@
 import json
 import re
 import struct
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -22,6 +23,52 @@ def patched(macro):
         for n in re.findall(r'^\+#define %s\s+(\d+)' % macro, (ROOT / 'mods/patches' / name).read_text(), re.M):
             value = int(n)
     return value
+
+
+def series_text():
+    return [(ROOT / 'mods/patches' / n).read_text() for n in (ROOT / 'mods/patches/series').read_text().split()]
+
+
+def won_triggers():
+    """modCupWonTrigger's table as the last patch of the series leaves it: cup id -> the trigger it sets."""
+    table = None
+    for text in series_text():
+        for body in re.findall(r'^\+\s*static const uint16_t MOD_CUP_WON_TRIGGER\[NUM_CUPS\] = \{\n((?:\+.*\n)*?)\+\s*\};', text, re.M):
+            table = [int(n) for n in re.findall(r'\d+', re.sub(r'/\*.*?\*/', '', body))]
+    return table
+
+
+def story_flags():
+    return {int(n): v if isinstance(v, str) else v['name']
+            for n, v in tomllib.loads((ROOT / 'story/names.toml').read_text())['flags'].items()}
+
+
+class CupWonFlags(unittest.TestCase):
+    def test_one_flag_a_cup_and_none_of_the_story(self):
+        """A won flag shared with a story flag or another cup marks the cup won, or the story advanced, for free."""
+        won = won_triggers()
+        self.assertEqual(len(won), patched('NUM_CUPS'))
+        self.assertEqual(len(set(won)), len(won))
+        flags = story_flags()
+        for cup, trigger in enumerate(won):
+            self.assertTrue(flags.get(trigger, 'cup_won.').startswith('cup_won.'), (cup, trigger, flags.get(trigger)))
+            self.assertLess(trigger, 717, cup)          # 717.. are the story mods' and the engine's daily flags
+        medal_flags = {*range(364, 384), 585, 637, 638, 639, 641, *range(643, 649)}
+        self.assertFalse(medal_flags & set(won))
+        for type_ in (t - 512 for t in won if 512 <= t < 512 + 256):
+            self.assertGreaterEqual(type_, 63, 'a raised flag')
+
+    def test_new_game_plus_keeps_the_won_flags(self):
+        # the new side of every hunk: a later patch may change one line of a macro and leave its #define as context
+        text = '\n'.join(line[1:] for patch in series_text() for line in patch.splitlines() if line[:1] in ('+', ' '))
+        low, high = re.findall(r'^#define NG_PLUS_KEPT\(t\) \(\(\(t\) >= (\d+) && \(t\) <= (\d+)\)', text, re.M)[-1]
+        new = re.findall(r'^#define NG_PLUS_NEW_CUP\(t\)((?:.*\\\n)*.*)', text, re.M)[-1]
+        kept = set(range(int(low), int(high) + 1))
+        kept |= {int(n) for n in re.findall(r'\(t\) == (\d+)', new)}
+        for a, b in re.findall(r'\(t\) >= (\d+) && \(t\) <= (\d+)', new):
+            kept |= set(range(int(a), int(b) + 1))
+        self.assertFalse(set(won_triggers()) - kept)
+        self.assertNotIn(37, kept)                      # tournament_registered starts clear
 
 
 class CupMedals(unittest.TestCase):
