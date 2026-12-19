@@ -3,7 +3,7 @@
 Nyokimon's stored texture has bare fur in Botamon's mouth windows. Here Tsunomon's three mouth frames (24 x 24, ALLTIM
 entry 16) are applied to it texel for texel: the lines and the red keep their colours; where Tsunomon's skin is shaded,
 the fur texel under it goes down one or two tones of the fur's own ramp (darker where his shade is darker), so the grain
-runs on through the shading; his plain skin leaves the fur as it is. The wide open frame is two rows longer below the upper lip, its red three rows taller. The window grows from 16 to 26 rows (nyokimon_leaves
+runs on through the shading; his plain skin leaves the fur as it is. The wide open frame is two rows longer below the upper lip, its red three rows taller and rounder. The window grows from 16 to 26 rows (nyokimon_leaves
 widens the programs' texture copies to match). Standard library only: the browser patcher runs it too.
 """
 import mmd
@@ -22,6 +22,8 @@ FRAMES = (CLOSED, HALF, WIDE, WIDE)
 W, H = 24, 24
 TALL = (0, 0, 0, 2)                         # rows each frame is stretched downward: only the wide open one
 RED = (0, 0, 0, 3)                          # rows the red grows downward, into the skin over the lower line
+ROUND = (7, 7, 7, 7, 6, 6, 6, 4, 3)         # the wide open red's half width from ROUND_AT down: rounder than Tsunomon's
+ROUND_AT = 12
 LIP = 11                                    # rows above (the W of the upper lip) are never stretched
 ROWS = H + max(TALL)                        # of a window; the programs copy this many
 
@@ -43,6 +45,21 @@ def mouth_patch(face, frame, tall=0, red=0):
         rows = [*range(12), *take(12, 19, 7 + red), *take(19, 23, 4 - red), *range(23, H + tall)]
         patch = {(u, v): patch[u, r] for v, r in enumerate(rows) for u in range(W) if (u, r) in patch}
     return patch
+
+
+def round_red(idx, stride, at):
+    """Widens the red of the window that starts at `at` to ROUND, the lower lip's inner line following it."""
+    high, body, shade, rim, line = (COLOURS[i] for i in (7, 8, 9, 10, 15))
+    for v, half in enumerate(ROUND, ROUND_AT):
+        row = at + v * stride
+        for u in range(half):
+            if u >= half - 2:
+                idx[row + u] = rim if u == half - 1 else shade
+            elif idx[row + u] != high:
+                idx[row + u] = body
+        idx[row + half:row + half + 2] = bytes([line, line])
+    row = at + (ROUND_AT + len(ROUND)) * stride                     # and under it
+    idx[row:row + ROUND[-1] + 1] = bytes([line]) * (ROUND[-1] + 1)
 
 
 def compose(texture, tsunomon):
@@ -71,6 +88,7 @@ def compose(texture, tsunomon):
             for u in range(W):
                 at = (16 + v) * tim.w + 48 + 24 * i + u
                 idx[at] = texel(patch[u, v], bare[v][u]) if (u, v) in patch else bare[v][u]
+    round_red(idx, tim.w, 16 * tim.w + 48 + 24 * 3)
     for v in range(ROWS):                      # the resting window is the closed frame
         at = (16 + v) * tim.w + 48
         idx[(24 + v) * tim.w:(24 + v) * tim.w + W] = idx[at:at + W]

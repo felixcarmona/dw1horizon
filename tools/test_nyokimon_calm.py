@@ -95,11 +95,19 @@ class NyokimonClips(unittest.TestCase):
                                       mouth.RED[(x - 48) // 24] if x else 0)
             self.assertGreater(len(patch), 150, frame)
             for (u, v), theirs in patch.items():
+                if x == 120 and 0 <= v - mouth.ROUND_AT <= len(mouth.ROUND):
+                    half = (*mouth.ROUND, mouth.ROUND[-1] - 1)[v - mouth.ROUND_AT]
+                    if u < half + 2:                      # the red redrawn rounder, checked below
+                        continue
                 ours = tim.idx[(y + v) * tim.w + x + u]
                 if theirs in mouth.COLOURS:               # lines and red: Tsunomon's own colours
                     self.assertEqual(tim.pal[mouth.FUR_ROW][ours], face.pal[mouth.SKIN_ROW][theirs], (x, u, v))
                 else:                                     # shaded skin: the fur's own tones, never Tsunomon's
                     self.assertIn(ours, ramp, (x, u, v))
+        red = [face.pal[mouth.SKIN_ROW][i] for i in (7, 8, 9, 10)]
+        for v, half in enumerate(mouth.ROUND, mouth.ROUND_AT):              # the wide open red: a rounder outline
+            row = [tim.pal[mouth.FUR_ROW][tim.idx[(16 + v) * tim.w + 120 + u]] for u in range(half + 1)]
+            self.assertTrue(all(c in red for c in row[:half]) and row[half] not in red, v)
         # the programs copy all 26 rows of a frame onto the resting window
         sizes = set()
         model = mmd.MMD.parse(self.model, 6)
