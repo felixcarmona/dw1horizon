@@ -76,8 +76,8 @@
    },
    "tim": {
     "delta": "content/modeldelta/babies/473-Nyokimon.TIM.mdelta",
-    "delta_sha256": "4c62139ca3c0012541674d775b161dbc8fb8ba12734e391a0a78f558733036df",
-    "sha256": "ffe7ffd346f59e869025b8b76f2bb62dc659df5ee00ff56fdf1602d5b87acdbd",
+    "delta_sha256": "8747c70488447523c9bb7b3f0e96bd276a4d62cab4fdc6f4e4faad27f6430b53",
+    "sha256": "4d96c22b4c2aeaa288e96e292ca805ddcb0f3be9eb941cf1cfeb4886aadeb8f1",
     "size": 18432
    },
    "extra_textures": [
@@ -85,7 +85,12 @@
      "donor": 44,
      "sha256": "872098f3af8238facbb0de7b79aafb4ce6c98f6a456331295ebddcb5de6be9dd"
     }
-   ]
+   ],
+   "mouth": {
+    "donor": 16,
+    "sha256": "4eb2b8a931ec7355f492ec320fabc1b5891d2483800b4eb8c5d56d8f877dc32c",
+    "result_sha256": "08a62655addb802940e540838f674ddd7d2679b819a65370297b367489ef8e59"
+   }
   },
   "474": {
    "name": "Motimon",

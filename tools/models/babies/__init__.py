@@ -8,7 +8,8 @@ a plain MD3 delta per file against the donor's model and ALLTIM entry (Nyokimon'
 texture also against Tanemon's entry), read from
 the player's own extraction: the standard library only, so the browser patcher
 runs it too. `content/modeldelta/babies.json` pins every source, delta and
-result by SHA-256. How the models were made, as a recipe for the next ones: docs/mods/hand-made-species.md.
+result by SHA-256. Nyokimon's mouth is drawn after its delta, from Tsunomon's entry (nyokimon_mouth.py): no pixel of it is
+stored. How the models were made, as a recipe for the next ones: docs/mods/hand-made-species.md.
 
   python3 -m tools.models.babies check                 # replay all eight from extracted/
   python3 -m tools.models.babies encode ID MMD TIM     # store a new authored pair as deltas + pins
@@ -61,6 +62,16 @@ def donor_sources(record, extracted):
     return tuple(data for data, _, _ in checks)
 
 
+def compose_mouth(record, texture, extracted):
+    """`texture` with the mouth of the record's "mouth" donor, read from the player's extraction."""
+    import mmd
+    from tools.models.babies import nyokimon_mouth
+    face = mmd.load_tim(str(Path(extracted) / ALLTIM), record['mouth']['donor']).to_bytes()
+    if _sha256(face) != record['mouth']['sha256']:
+        raise ValueError(f'{record["name"]}: mouth donor SHA-256 mismatch (not the USA DW1 extraction)')
+    return nyokimon_mouth.compose(texture, face)
+
+
 def build_species(species, extracted, root=ROOT):
     """(MMD, TIM) of one baby: donor sources, deltas and results all checked by SHA-256."""
     record = records(root)[int(species)]
@@ -75,6 +86,10 @@ def build_species(species, extracted, root=ROOT):
         if len(data) != row['size'] or _sha256(data) != row['sha256']:
             raise ValueError(f'{record["name"]}: {kind}: target SHA-256 mismatch')
         result.append(data)
+    if 'mouth' in record:                      # Nyokimon: Tsunomon's mouth, never stored
+        result[1] = compose_mouth(record, result[1], extracted)
+        if _sha256(result[1]) != record['mouth']['result_sha256']:
+            raise ValueError(f'{record["name"]}: composed mouth SHA-256 mismatch')
     import motionstorage
     motionstorage.require(result[0], record['bones'])
     return tuple(result)
@@ -103,6 +118,8 @@ def encode(species, mmd_bytes, tim_bytes, extracted, root=ROOT):
         (Path(root) / row['delta']).parent.mkdir(parents=True, exist_ok=True)
         (Path(root) / row['delta']).write_bytes(delta)
         row.update(delta_sha256=_sha256(delta), sha256=_sha256(data), size=len(data))
+    if 'mouth' in record:
+        record['mouth']['result_sha256'] = _sha256(compose_mouth(record, tim_bytes, extracted))
     path.write_text(json.dumps(table, indent=1) + '\n')
     return record
 
