@@ -1,4 +1,4 @@
-"""Botamon (type 1) + Tanemon's leaf texture -> Nyokimon: a furry drop with a pale rim, a white neck and stem, two leaves.
+"""Botamon (type 1) + Tanemon's leaf texture -> Nyokimon: a furry drop with a white rim, neck and stem, two leaves.
 
 The design (a picture mock-up built on Botamon) turned into a model:
 
@@ -42,7 +42,6 @@ LEAF_GREEN = (143, 168, 45)
 ROW_EYE, ROW_FUR, ROW_LEAF, ROW_FLAT = 0, 1, 2, 3
 LEAF_RECT = (0, 72, 32, 48)     # u, v, w, h: the leaf texture (Tanemon's page holds it at v 48)
 STEM_RECT = (40, 72, 4, 48)     # white (bottom of the strip) to green
-RIM_RECT = (48, 72, 4, 48)      # pale (top of the strip) to grey
 
 b = Baby('Nyokimon', DONOR)
 m = b.m
@@ -249,9 +248,9 @@ def shell_point(k, j):
     return np.array((r * math.sin(th), y, -r * math.cos(th)))
 
 
-def rim_uv(y):
-    u, v, w, h = RIM_RECT
-    return (u + 1, v + 1 + (h - 3) * min(1.0, max(0.0, 1 - (y - LEVELS[-1]) / -LEVELS[-1])))
+# the rim is the stem's white: the same texel and the same normal as the stem's foot, so the light treats them alike
+WHITE_UV = (STEM_RECT[0] + 1, STEM_RECT[1] + STEM_RECT[3] - 2)
+UP = (0, -1, 0)
 
 
 shell = [[shell_point(k, j) for j in range(len(LEVELS))] for k in range(SIDES)]
@@ -261,7 +260,7 @@ for k in range(SIDES):
         inward = -((a0 + b0 + a1 + b1) / 4 * (1, 0, 1))              # only the far side is drawn
         for P in ((a0, b0, b1), (a0, b1, a1)):
             # only the far side shows, so outward normals would light it from behind: one normal, facing up
-            mesh.tri(P, [rim_uv(p[1]) for p in P], [(0, -1, 0)] * 3, ROW_FLAT, inward)
+            mesh.tri(P, [WHITE_UV] * 3, [UP] * 3, ROW_FLAT, inward)
 
 
 # ------------------------------------------------------------------ the stem
@@ -282,12 +281,13 @@ def around(p):
     return (p[0], -1.5 * math.hypot(p[0], p[2]), p[2])
 
 
+STEM_WHITE = -20 + STEM_DY         # from here down the stem is plain white
 for k in range(8):
     for j in range(len(STEM) - 1):
         a0, b0, a1, b1 = stem_point(k, j), stem_point(k + 1, j), stem_point(k, j + 1), stem_point(k + 1, j + 1)
         outward = (a0 + b0 + a1 + b1) / 4 * (1, 0, 1)
         for P in ((a0, b0, b1), (a0, b1, a1)):
-            mesh.tri(P, [stem_uv(p[1]) for p in P], [around(p) for p in P], ROW_FLAT, outward)
+            mesh.tri(P, [stem_uv(p[1]) for p in P], [UP if p[1] >= STEM_WHITE else around(p) for p in P], ROW_FLAT, outward)
 
 # the rounded notch between the two leaf roots
 TY, TX, TZ = STEM[-1][0] + STEM_DY, STEM[-1][1], STEM[-1][2]
@@ -458,7 +458,7 @@ for i in set(used):
     row[i] = (row[i] & 0x8000) | r | (g << 5) | (bl << 10)
 tim.pal[ROW_LEAF] = row
 
-# flat row: entries 1..7 the stem (green to white), 8..15 the rim (white to grey)
+# flat row: entries 1..7 the stem (green to white), (the last one is also the rim's)
 WHITE = (228, 232, 238)
 
 
@@ -467,18 +467,13 @@ def mix(a, bb, t):
 
 
 stem_colours = [mix(LEAF_GREEN, WHITE, i / 6) for i in range(7)]
-rim_colours = [mix((226, 230, 238), (136, 141, 150), i / 7) for i in range(8)]
-tim.pal[ROW_FLAT] = [0] + [c15(c) for c in stem_colours + rim_colours]
+tim.pal[ROW_FLAT] = [0] + [c15(c) for c in stem_colours + [WHITE] * 8]
 u0, v0, uw, vh = STEM_RECT
 for v in range(vh):
     # sprout height of this texel row, from the stem's top (green) to its foot (white)
     y = STEM[-1][0] + (STEM[0][0] - STEM[-1][0]) * (v - 1) / (vh - 3)
     w = min(1.0, max(0.0, (y - -44) / 24))
     idx[v0 + v, u0:u0 + uw] = 1 + int(round(6 * w * w * (3 - 2 * w)))
-u0, v0, uw, vh = RIM_RECT
-for v in range(vh):
-    f = min(1.0, max(0.0, (v - 1) / (vh - 3)))                       # 0 = the neck, 1 = the ground
-    idx[v0 + v, u0:u0 + uw] = 8 + int(round(7 * min(1.0, max(0.0, (f - 0.25) / 0.75))))
 
 # the tournament's flat sprite (renderFlatDigimon): CLUT row 15, four 15x15 frames at u 224/240, v 96/112
 ICON = ['.LL.........LL.',
