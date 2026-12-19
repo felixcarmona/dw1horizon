@@ -1,0 +1,28 @@
+From 7014d09f5fb4fb82d8fb73f5f7389d9d73ae83b1 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 19 Dec 2026 06:07:56 +0000
+Subject: [PATCH] The Cool Cup fights in the Aqua Cup's arena
+
+Cup 14 loads the slot of cup 40 in NEWCUPS.BIN (textures and model). The Aqua Cup keeps it too.
+---
+ src/std/std_setup.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/src/std/std_setup.c b/src/std/std_setup.c
+index 1cadd32e..4cbb112f 100644
+--- a/src/std/std_setup.c
++++ b/src/std/std_setup.c
+@@ -948,6 +948,10 @@ void STD_loadArenaAssets(id)
+ 	if (id == 0 && STD_ARENA_CUP > 23 && STD_ARENA_CUP < 43) {
+ 		slot = STD_ARENA_CUP - 23;
+ 	}
++	/* MOD (cup arenas): the Cool Cup (14), one of the original's, fights in the Aqua Cup's arena (cup 40's slot) */
++	if (id == 0 && STD_ARENA_CUP == 14) {
++		slot = 40 - 23;
++	}
+ 	if (slot >= 0) {
+ 		/* MOD (cup arenas): its textures (TIMs one after another, up to a word that is not a TIM's), then its model */
+ 		slot = STD_ARENA_FIRST_SECTOR + slot * (STD_ARENA_TIM_SECTORS + STD_ARENA_TMD_SECTORS);
+-- 
+2.55.0
+
