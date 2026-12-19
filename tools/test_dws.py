@@ -1814,7 +1814,9 @@ class PythonMods(unittest.TestCase):
         self.assertIn('warp_to(239, 2, 255);', t)
         t = self.lowered(arena)
         self.assertIn('script new for screen 239 empty {', t)
-        self.assertRegex(t, r'battle\(foes: \[opponent\]\);\s+if \(!won\) \{')
+        # (a won fight first brings the camera back to the tamer, then the outcome is tested)
+        self.assertRegex(t, r'battle\(foes: \[opponent\]\);\s+if \(won\) \{\s+camera_on\(tamer, speed: 10\);\s+'
+                            r'await camera;\s+\}\s+if \(!won\) \{')
         self.assertIn('pub flag Visit_b0 = 12000;', self.lowered(quest))
 
     def test_npc_flees(self):
@@ -2898,6 +2900,26 @@ class PythonMods(unittest.TestCase):
         out, n = B.BE.end_jumps(mh)
         self.assertEqual(n, 1)
         self.assertIn('    LOAD_DIGIMON 3\n    END_SECTION\n', out); self.assertIn('    JUMP_TO L3\n', out)
+
+    def test_maphead_dead_ends(self):
+        """An END_SECTION right after another one is dropped from a screen's setup section; after a label, or in a jump table, it stays."""
+        mh = ('.section 12 sec12\nsec12:                  ; 0x10\n    SET_SCRIPT 13, 12\nL23:\n    END_SECTION                 ; 0x20\n'
+              '    END_SECTION\n\nsec13:\n    SET_SCRIPT 14, 13\n    END_SECTION\nL1:\n    END_SECTION\n'
+              'sec1220:\n    JUMP_TO L1\n    END_SECTION\n    END_SECTION\n')
+        out = B.BE.dead_ends(mh)
+        self.assertEqual(out, mh.replace('; 0x20\n    END_SECTION\n', '; 0x20\n'))
+
+    def test_maphead_merge_presence(self):
+        """Adjacent presence blocks under one condition share the IF; a different condition, or a first block that does more than
+        place Digimon, stays."""
+        def block(cond, slot, body=''):
+            return f'    IF {cond}, else dws_presence_9_{slot}\n{body}    SET_DIGIMON 5, {slot}, 0\ndws_presence_9_{slot}:\n'
+        out = B.BE.merge_presence(block('trigger 50', 5) + block('trigger 50', 4) + block('trigger 50', 3))
+        self.assertEqual(out, '    IF trigger 50, else dws_presence_9_3\n    SET_DIGIMON 5, 5, 0\n    SET_DIGIMON 5, 4, 0\n'
+                              '    SET_DIGIMON 5, 3, 0\ndws_presence_9_3:\n')
+        for mh in (block('trigger 50', 5) + block('trigger 51', 4),
+                   block('p109 == 0', 5, '    SET_PSTAT p109, 1\n') + block('p109 == 0', 4)):
+            self.assertEqual(B.BE.merge_presence(mh), mh)
 
     def test_sixth_review_escapes(self):
         """dws-python-intuitiveness-6.md 8: {item Item.X} is the item's name as the game shows it; an escape the game does not

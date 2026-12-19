@@ -1,0 +1,57 @@
+From 84b305e35cdee9812c73632fd674ace132963fe8 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 19 Dec 2026 03:57:14 +0000
+Subject: [PATCH] Chaos Generals with NEW DIGIMON off: the rematch
+ Machinedramon keeps its own finisher
+
+---
+ src/main/overworld.c | 24 +++++++++++++-----------
+ 1 file changed, 13 insertions(+), 11 deletions(-)
+
+diff --git a/src/main/overworld.c b/src/main/overworld.c
+index 75cc17c..42e2ace 100644
+--- a/src/main/overworld.c
++++ b/src/main/overworld.c
+@@ -1425,8 +1425,19 @@ void loadMapDigimon(int16_t *data, int16_t mapId)
+ 			stats->base.speed = *data++;
+ 			stats->base.brain = *data++;
+ 			NPC_ENTITIES[i].bits = *data++;
++			stats->current.chargeMode = *data++;
++			NPC_ENTITIES[i].unk1 = *data++;
++			stats->base.moves[0] = *data++;
++			stats->base.moves[1] = *data++;
++			stats->base.moves[2] = *data++;
++			stats->base.moves[3] = *data++;
++			stats->base.movesPrio[0] = *data++;
++			stats->base.movesPrio[1] = *data++;
++			stats->base.movesPrio[2] = *data++;
++			stats->base.movesPrio[3] = *data++;
+ 			if (!MOD_OPT_NEW_DIGIMON && MAP_DIGIMON_TABLE[i].typeId >= 478 && MAP_DIGIMON_TABLE[i].typeId <= 480) {
+-				/* MOD (Chaos Generals): with NEW DIGIMON off the rematch slot is the original Machinedramon, sheet and bits included */
++				/* MOD (Chaos Generals): with NEW DIGIMON off the rematch slot is the original Machinedramon, sheet, bits and finisher (Infinity Cannon;
++				 * the slot holds the General's own) included; after the moves, which it changes */
+ 				stats->base.hp = 9999;
+ 				stats->base.mp = 9999;
+ 				stats->current.currentHP = 9999;
+@@ -1436,17 +1447,8 @@ void loadMapDigimon(int16_t *data, int16_t mapId)
+ 				stats->base.speed = 800;
+ 				stats->base.brain = 800;
+ 				NPC_ENTITIES[i].bits = 9999;
++				stats->base.moves[3] = 0x2e + 6;
+ 			}
+-			stats->current.chargeMode = *data++;
+-			NPC_ENTITIES[i].unk1 = *data++;
+-			stats->base.moves[0] = *data++;
+-			stats->base.moves[1] = *data++;
+-			stats->base.moves[2] = *data++;
+-			stats->base.moves[3] = *data++;
+-			stats->base.movesPrio[0] = *data++;
+-			stats->base.movesPrio[1] = *data++;
+-			stats->base.movesPrio[2] = *data++;
+-			stats->base.movesPrio[3] = *data++;
+ 			NPC_ENTITIES[i].flee.vx = *data++;
+ 			NPC_ENTITIES[i].flee.vy = *data++;
+ 			NPC_ENTITIES[i].flee.vz = *data++;
+-- 
+2.55.0
+

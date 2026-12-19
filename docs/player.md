@@ -154,24 +154,24 @@ or the pad's arrows with Cross, Circle or START choose, Triangle (or Escape) goe
   the game loads: one tested drops to 41 fps there, 59 at 3X). `--scale N` and `options.txt` still win
   at start. Where there is a touch screen, two more cards set the touch pad: **Button size** (SMALL 75 %, MEDIUM 100 %,
   LARGE 115 %, HUGE 130 %; sizes change, no control moves) and **Opacity** (FAINT 25 %, LIGHT 50 %, SOLID 75 %, FULL
-  100 %). They go to `settings.txt` too (`touch_size P`, `touch_opacity P`). **Movement** chooses the touch pad's direction control: D-PAD (the cross, the default) or JOYSTICK (a round base and a knob that follows the finger, which keeps it wherever it slides; a push past a third of the radius is a direction, diagonals included), kept as `stick 0|1`; both sit in the same place and move and grow with EDIT LAYOUT. A third card, **Edit layout**, dims the
+  100 %). They go to `settings.txt` too (`touch_size P`, `touch_opacity P`). **Movement** chooses the touch pad's direction control: D-PAD (the cross, the default) JOYSTICK (a round base and a knob that follows the finger, which keeps it wherever it slides; a push past a third of the radius is a direction, diagonals included) or BOTH (the joystick above, a smaller cross below it, each moved and grown on its own), kept as `stick 0|1|2`; the single ones sit in the same place and move and grow with EDIT LAYOUT. **Extra buttons** (YES/NO, NO by default, `touch_extra 0|1`) adds two buttons beside fast forward, described under Controls below. A third card, **Edit layout**, dims the
   game and lets controls be dragged anywhere, made smaller or bigger (50 % to 200 %, `-` / `+`). The four
   face buttons, L2 with L1 and R2 with R1 move and grow together; SPLIT frees each one of a group (JOIN groups
   it again). RESET
   puts the chosen window shape's controls back, DONE (or Escape) returns to the menu. Landscape and portrait keep
-  separate layouts (turn the phone upright with auto-rotate on and the picture goes on top with the controls below it; the shoulder buttons and the menu button sit under the picture; a wide picture shows its 4:3 middle there; an iPhone keeps clear of the island and the home bar; with auto-rotate off an Android phone keeps the game sideways) (`touch_item SHAPE CONTROL SET X Y SCALE`, one line per changed control, `touch_split SHAPE GROUP` per split group; `--edit-layout`
+  separate layouts (turn the phone upright with auto-rotate on and the picture goes on top with the controls below it; the shoulder buttons and the menu button sit under the picture; a wide picture shows its 4:3 middle there; an iPhone keeps clear of the island and the home bar; with auto-rotate off an Android phone keeps the game sideways; an iPhone or iPad also starts sideways, and goes upright when it is next turned that way) (`touch_item SHAPE CONTROL SET X Y SCALE`, one line per changed control, `touch_split SHAPE GROUP` per split group; `--edit-layout`
   opens it at start, for tests). The menu button never moves.
   **Auto update** (where the update is offered, last card): YES (the default) or NO, kept as `auto_update 0|1` in
   `settings.txt`; see "Auto update" below.
   **Aspect ratio**: AUTO (the default: the screen's own shape, in landscape; with `--window WxH` the window's), 4:3
-  (the original picture), 16:9, 16:10, 18:9 or 20:9. The game asks the core at its start how wide it may draw, so a
+  (the original picture), 16:9, 16:10, 18:9, 19.5:9 or 20:9. The game asks the core at its start how wide it may draw, so a
   new choice needs a start: on a computer the screen says so (RESTARTING TO APPLY IT...) and the program starts again by itself after 2.5 seconds, with the same arguments (the memory card is saved first; progress since the last in-game save is not kept); on Android it says FROM THE NEXT START. It goes to `settings.txt`
-  (`wide auto|off|16:9|16:10|18:9|20:9`). The width is round(240 x ratio), even, kept within 320-544; 328 or less is
+  (`wide auto|off|16:9|16:10|18:9|19.5:9|20:9`). The width is round(240 x ratio), even, kept within 320-544; 328 or less is
   4:3, so AUTO on a 4:3 screen is the original picture. `swanstation_GPU_HorizonWide` and
   `swanstation_GPU_HorizonWideWidth` in `options.txt` or `--set` win over it. With the wide picture on, the scale is
   kept within the GPU's largest texture / 1024 and the resume snapshot records the width (a snapshot made with
   another width is left out).
-- ⏻ quit.
+- ↻ restart: the game starts again from its title screen (to leave, close the window or the app).
 
 Under the cards the main screen shows the program's version (`tools/version.py`, given to CMake as
 `HORIZON_VERSION` by `build.py` and `build_apk.py`; `DEV` when built by hand).
@@ -279,7 +279,7 @@ restart are written but have only been run on Linux for the shared parts.
 was played since its last save. So when the app goes to the background the whole machine is written to `resume.state`
 in the saves folder (about 11 MB, through a `.new` file), and a start that finds it goes on from that moment, without
 the start's black screens. The file lives only while the app is away: it is deleted when the app comes back by itself,
-as soon as it has been loaded, on QUIT and when a memory card is imported, so an old moment never comes back over a
+as soon as it has been loaded, on RESTART and when a memory card is imported, so an old moment never comes back over a
 newer save. Its header ties it to this program's version and this disc's size, and the memory card stays the one on
 file (the snapshot's copy of the card is not used). `--suspend-at N` keeps it at frame N and ends, as Android would.
 
@@ -302,7 +302,18 @@ key names, a raw button, hat direction or axis side), which can also be edited b
 
 **Touch:** with touch chosen, a touch pad is drawn over the picture (a D-pad, the four face buttons, L1/L2/R1/R2,
 SELECT, START and the menu button; several fingers at once, the D-pad in eight directions). It steps aside when a
-controller button or a key is pressed and comes back at the next touch. `--touch` shows it from the start on any
+controller button or a key is pressed and comes back at the next touch.
+
+The pad also has a **fast forward** button (>>): held, the game runs at x3 (or at GAME SPEED when that is higher);
+tapped twice it stays on until the next tap. Opening the menu, using a key or a controller and leaving the program turn
+it off. With EXTRA BUTTONS on there are two more:
+
+- **Turbo** (the bolt): hold it and tap a game button to make that button repeat (3 frames pressed, 3 released) while
+  held, and the same way again to stop. It repeats only presses from the touch pad.
+- **Quick save** (the disk): opens SV and LD, which save to and load from the last quick save slot used (`qs_slot`).
+  A second tap within 3 seconds confirms overwriting a used slot, or loading a slot made by another build.
+
+`--touch` shows the pad from the start on any
 system. (`tools/player/overlay.c`: drawn at start into one texture, no image files.)
 
 ## A setup wizard
@@ -492,10 +503,14 @@ it was made, the date and time, and the version.
 SETTINGS has a GAME SPEED card (the name is the one constant `LABEL_GAME_SPEED` in `overlay.c`) with X1 (NORMAL, the
 default), X2 (FAST) and X4 (FASTER), kept in `settings.txt` as `speed 1|2|4`. It is separate from the CPU speed
 setting. At X2 and X4 the main loop runs that many of the game's frames for each one shown, with the input read once per
-shown frame, on desktop and Android alike. The sound is muted then: playing every other frame's sound, or all of it
-faster, makes cracks and a wrong pitch, so it is off until X1 comes back. `--speed N` sets it for one run (tests); at the
+shown frame, on desktop and Android alike. The sound plays faster too: every frame's samples are filtered and thinned
+to the normal rate, so the pitch rises with the speed, the queue is kept short (a sixth of a second) and each cut is
+faded to avoid cracks. FAST-FORWARD SOUND (YES by default, `ff_sound 0|1`) silences it instead. The touch pad's fast
+forward button (Controls, above) goes through the same path without changing this setting. `--speed N` sets it for one run (tests); at the
 end of a run the log says `core frames: A for B shown`. Test: A is 1, 2 or 4 times B, and the memory after 750 shown
 frames at X2 (375 at X4) is byte-equal to the memory after the same number of game frames at X1.
+`--audio-selftest` checks the sound's length and queue at x2, x3 and x4; `--touch-selftest` drives fast forward, turbo,
+the quick save buttons and BOTH with made-up fingers on three window shapes.
 
 ## Volume, auto pause, auto resolution
 

@@ -74,17 +74,15 @@ class WikiTests(unittest.TestCase):
             html=pages.tags(agumon)
             for key in agumon['fields']:self.assertIn(pages.t('data.field.'+key),html)
             self.assertIn(pages.t('data.type.dino'),html)
-            self.assertEqual(agumon['grades'],['D','C','B'])
-            for g in 'DCB':self.assertIn(pages.t('data.grade.'+g),html)
-            self.assertNotIn(pages.t('data.grade.S'),html)
-            self.assertNotIn(pages.t('data.grade.E'),html)
-            self.assertIn(pages.t('data.grades')+'</dt>',html)
+            # The species data carries Grade cups, but the wiki does not list them.
+            self.assertEqual(html.count('<dt>'),2)
+            self.assertEqual(pages.tags(dict(agumon,grades=['D','C','B'])),html)
             self.assertIn(pages.t('data.fields'),html)
             self.assertNotIn('data.field',html)
             only_types=pages.tags(dict(agumon,fields=[]))
             self.assertNotIn(pages.t('data.fields')+'</dt>',only_types)
             self.assertIn(pages.t('data.types')+'</dt>',only_types)
-            self.assertEqual(pages.tags(dict(agumon,fields=[],types=[],grades=[])),'')
+            self.assertEqual(pages.tags(dict(agumon,fields=[],types=[])),'')
 
     def test_later_single_block_article_uses_the_new_fact(self):
         spec=importlib.util.spec_from_file_location('wiki_articles',Path(__file__).with_name('build.py'))

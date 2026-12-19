@@ -365,7 +365,8 @@ seam back on its parent's, plus the offset onto the same spot); every clip it wr
 do. Its walk and run play Piximon's wing flap (bank 1 note 15, `movement_sound` in `models.json`).
 The same stage then runs `field_animations/demidevimon_flight.py`, which replaces Birdramon's idles, walks, run,
 praise (0x0B) and sleep (0x09) with DemiDevimon's own hand-keyed flight: a quick downstroke forward and down, a slower
-recovery up and back, the body bobbing after each beat, the wing tips lagging the shoulders; praise is a hop on three
+recovery up and back, the wing sheets facing forward as in the source (the bound rest holds them flat, which showed
+edge-on), the body bobbing after each beat, the wing tips lagging the shoulders; praise is a hop on three
 bigger flaps and sleep two slowing beats, a landing on tucked feet and the wings folded down around the body. Praise
 and sleep start on the idle's first pose, every flap of the walks and run has its sound, and 0x09 and 0x0B are no
 longer among the recipe's battle originals.
