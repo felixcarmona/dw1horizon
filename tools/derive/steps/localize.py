@@ -22,6 +22,7 @@ DESCRIPTION = 'Localized textures'
 AFTER = ()
 FACTS = False
 OUT = 'lang-tex'
+GRADE_E = 'STDDAT/GRADE/GRADEE.TIM'    # cup_banners' (the title step): no disc file, so not in files.txt
 
 
 def lang_on(ctx):
@@ -38,6 +39,7 @@ def outputs(ctx):
         if line:
             lang, p = line.split(' ', 1)
             out.append((f'{OUT}/{lang}/{p}', p if lang == 'en' else None))
+    out += [(f'{OUT}/{lang}/{GRADE_E}', None) for lang in ('en', *translations(ctx.env)) if translations(ctx.env)]
     return out + [(f'{OUT}/files.txt', None)] + [(f'{OUT}/battle-banner-{lang}.json', None) for lang in translations(ctx.env)]
 
 
@@ -134,6 +136,10 @@ def build(ctx):
                     dest = ctx.path(OUT, code, path)
                     os.makedirs(os.path.dirname(dest), exist_ok=True)
                     shutil.copyfile(os.path.join(folder, code, path), dest)
+                for code in ('en', lang):
+                    dest = ctx.path(OUT, code, GRADE_E)
+                    os.makedirs(os.path.dirname(dest), exist_ok=True)
+                    shutil.copyfile(os.path.join(folder, code, GRADE_E), dest)
             if folder != ctx.path(OUT):
                 shutil.copyfile(os.path.join(folder, f'battle-banner-{lang}.json'),
                                 ctx.path(OUT, f'battle-banner-{lang}.json'))

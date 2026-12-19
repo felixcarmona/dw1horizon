@@ -589,7 +589,7 @@ def apply(files, language, work):
 
     # The four open-tournament captions sit below the AI-generated logo band.
     from tools.localize.build import tim_rgb
-    for letter in 'ABCD':
+    for letter in 'ABCDE':
         path = 'STDDAT/GRADE/GRADE' + letter + '.TIM'
         _, _, _, _, palette = tim_rgb(bytes(files[language,path]))
         def nearest(value):
@@ -634,7 +634,7 @@ def apply(files, language, work):
         CUPS, CAPTIONS = chinese_catalog(language).CUPS, chinese_catalog(language).CAPTIONS
         from tools.chinese import wrap, read_json, variant
         caption_font = read_json(os.path.join(ROOT, variant(language)['font']))['glyphs']
-        for name in [*CUPS, *('GRADE'+rank for rank in 'ABCDRS')]:
+        for name in [*CUPS, *('GRADE'+rank for rank in 'ABCDERS')]:
             path = 'STDDAT/GRADE/'+name+'.TIM'
             w,h,px = grid(path)
             _,_,_,_,palette = tim_rgb(bytes(files[language,path]))

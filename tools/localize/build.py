@@ -126,6 +126,20 @@ def banner_art(name, lang, disc):
             for a, b in zip(disc_rgb(base, aw * ah), d)]
 
 
+def grade_banner(extracted, letter, lang='en'):
+    """the Grade banner of letter with lang's logo (the player's own + our delta) over its own lines"""
+    data = bytearray(open(os.path.join(extracted, f'STDDAT/GRADE/GRADE{letter}.TIM'), 'rb').read())
+    w, h, base, _, _ = tim_rgb(bytes(data))
+    art = banner_art(f'GRADE{letter}', lang, bytes(data))
+    put_rgb(data, art[:w * min(64, h)] + [p[:3] if p[3] else (0, 0, 40) for p in base[w * 64:]], banner_bg)
+    return data
+
+
+def grade_e_source(extracted):
+    """the English Grade A banner: its GRADE gives every language's Grade E its big E"""
+    return grade_banner(extracted, 'A')
+
+
 def make_deltas(extracted, src=None):
     """The developer's (through tools/localize/sized.py): every banner art of src/<lang>/ (the generator's
     redrawn banners, read at their size from src/sized/<lang>/, a new one's copy written once and then kept) as its
@@ -279,9 +293,30 @@ def build(out, extracted, run_with=None, scratch=None, language="es"):
                 put_rgb(data, px, banner_bg)
                 files[(lang, path)] = data
 
+        # Grade E (cup 23) has no banner of the disc's: it starts as a copy of the Grade A one, the captions below are
+        # written on it for E, and tools/grade_e.py swaps its logo's letter. It is no disc file (not in files.txt):
+        # tools/cup_banners.py puts it with our cups' banners (the title step).
+        grade = 'STDDAT/GRADE/GRADE{}.TIM'
+        for lang in ('en', language):
+            a = files.get((lang, grade.format('A'))) or open(os.path.join(ext, grade.format('A')), 'rb').read()
+            files[(lang, grade.format('E'))] = bytearray(a)
+
         from tools.localize import labels
         progress.say('labels')
         labels.apply(files, language, work)
+
+        from tools import grade_e
+        progress.say('the Grade E banner')
+        source = grade_e_source(ext)
+        for lang in ('en', language):
+            banners = {g: files.get((lang, grade.format(g))) or open(os.path.join(ext, grade.format(g)), 'rb').read()
+                       for g in 'DCBASRE'}
+            p = os.path.join(out, lang, grade.format('E'))
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, 'wb') as f:
+                f.write(grade_e.compose(banners, source, notice=lang in ('zh-hans', 'zh-hant')))
+        for lang in ('en', language):
+            files.pop((lang, grade.format('E')), None)
 
         from tools.care_badge import FILES, stamp
         from tools.localize.status_art import stamp as status_stamp
