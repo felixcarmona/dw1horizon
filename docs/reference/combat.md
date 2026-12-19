@@ -830,7 +830,7 @@ Each cup is filtered with `isTournamentEnabled` (`:326`): section 10
 of the map script (`getCupDataJumpTable(10, cup)`, five entries per
 cup: 0 text, 1 requirements `{minimum recruited species, minimum cups,
 type}`, 2 «overlevel» list, 3 eligible list, 4 rivals list);
-«recruited» = trigger 200 + id. Bit 7 (eligible) if the partner's species
+«recruited» = trigger 200 + id. The minimum counts the flags of list 4 (all of them when it is empty); a type of 3 or more also asks for «minimum cups» flags among the ids of list 4 up to that number, and with an empty list (the Type cups: `8, 4, 61`, Wing `8, 4, 60`) among all ids up to it. Bit 7 (eligible) if the partner's species
 is in list 3, bit 6 («fair»/overlevel, `TRIGGER_40`) if it is in list 2.
 Confirming writes PStat 3 (cup), PStat 2 (day; `| 0x80` if it is for tomorrow),
 PStat 4 (species) and triggers 37, 38, 39. `updateTournamentRegistration`

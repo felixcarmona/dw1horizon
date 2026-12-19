@@ -1,0 +1,40 @@
+From c79cfc2ee34bd4b274cffb5d9963763138ebb90a Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 19 Dec 2026 06:01:50 +0000
+Subject: [PATCH] Type cups: open again, an empty requirement list counts every
+ resident
+
+---
+ src/dget/dget.c | 16 +++++++++++++---
+ 1 file changed, 13 insertions(+), 3 deletions(-)
+
+diff --git a/src/dget/dget.c b/src/dget/dget.c
+index d14055b..b5448d0 100644
+--- a/src/dget/dget.c
++++ b/src/dget/dget.c
+@@ -711,9 +711,19 @@ int32_t isTournamentEnabled(uint8_t tournament)
+ 	default:
+ 		triggerPtr = getCupDataJumpTableEntry(scriptEntry, 4) + 2;
+ 		triggerCount = 0;
+-		while ((trigger = *triggerPtr++) <= reqType) {
+-			if (isTriggerSet(trigger + TRIGGER_OGRE_FORTRESS_OPENED)) {
+-				triggerCount++;
++		/* MOD (Type cups): their lists are empty since the cups take a type by rule; as in the count above, an empty
++		 * list stands for every resident, here those with an id up to the requirement kind */
++		if (*triggerPtr >= 0xfe) {
++			for (trigIdx = 0; trigIdx <= reqType; trigIdx++) {
++				if (isTriggerSet(trigIdx + TRIGGER_OGRE_FORTRESS_OPENED)) {
++					triggerCount++;
++				}
++			}
++		} else {
++			while ((trigger = *triggerPtr++) <= reqType) {
++				if (isTriggerSet(trigger + TRIGGER_OGRE_FORTRESS_OPENED)) {
++					triggerCount++;
++				}
+ 			}
+ 		}
+ 		if (minWins <= triggerCount) {
+-- 
+2.55.0
+
