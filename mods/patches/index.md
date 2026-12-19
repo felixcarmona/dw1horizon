@@ -769,3 +769,4 @@ at 2 MB. Physical hardware validation remains outstanding.
 | `The-Cool-Cup-s-glacier-arena-moves-to-the-Champion-cup-s-slot.patch` |  | Cup arenas: the Cool Cup (14) loads slot 1 of `NEWCUPS.BIN` (the glacier cavern; slot 17 is now the Aqua Cup's coral reef) |
 | `The-Fire-Cup-fights-in-a-volcano-arena.patch` |  | Cup arenas: the Fire Cup (11) loads slot 2 of `NEWCUPS.BIN` (content/arenas/fire) |
 | `The-Thunder-Cup-fights-in-a-storm-arena.patch` |  | Cup arenas: the Thunder Cup (13) loads slot 3 of `NEWCUPS.BIN` (content/arenas/thunder) |
+| `The-Gaia-Cup-fights-in-a-garden-arena.patch` |  | Cup arenas: the Gaia Cup (15) loads slot 20 of `NEWCUPS.BIN` (content/arenas/garden) |

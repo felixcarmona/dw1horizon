@@ -1,5 +1,5 @@
 {
- "_comment": "The new cups' arenas, in cup order (cup 23 onwards). Each entry describes the five pictures the image generator makes for it (tools/cup_arenas.py prompts): floor tile, round medallion at the centre of the floor, low wall round the floor, the tall backdrop round the arena (its top rows also make the dark vault above), pillar face. The generated pictures are static and matte: no fire, water, smoke, glow, cloth or lettering (the script-drawn Fire arena, an exception, has painted lava and smoke) (the H of the old VH medallion was taken out when its arena passed to the Metallic Cup). The Champion, Ultimate and Mega cups no longer exist, and the Aberration cup has no arena of its own: their entries (\"same_as\") keep the slot of the cup (ids stay stable) and show the Rookie arena. Entry 1 (the Champion cup's, not held) keeps the glacier cavern, which the Cool Cup is held in; the Aqua Cup has the coral reef. \"split_medallion\": the medallion is stored in two halves (tools/cup_arenas.py). Entry 2 (the Ultimate cup's, not held) has the Fire Cup's volcano. Entry 3 (the Mega cup's, not held) has the Thunder Cup's storm terrace.",
+ "_comment": "The new cups' arenas, in cup order (cup 23 onwards). Each entry describes the five pictures the image generator makes for it (tools/cup_arenas.py prompts): floor tile, round medallion at the centre of the floor, low wall round the floor, the tall backdrop round the arena (its top rows also make the dark vault above), pillar face. The generated pictures are static and matte: no fire, water, smoke, glow, cloth or lettering (the script-drawn Fire arena, an exception, has painted lava and smoke) (the H of the old VH medallion was taken out when its arena passed to the Metallic Cup). The Champion, Ultimate and Mega cups no longer exist, and the Aberration cup has no arena of its own (it fights in File City): their slots keep their places (ids stay stable). Entry 1 (the Champion cup's, not held) keeps the glacier cavern, which the Cool Cup is held in; the Aqua Cup has the coral reef. \"split_medallion\": the medallion is stored in two halves (tools/cup_arenas.py). Entry 2 (the Ultimate cup's, not held) has the Fire Cup's volcano. Entry 3 (the Mega cup's, not held) has the Thunder Cup's storm terrace. Entry 20 (the Aberration cup's, never loaded for it) has the Gaia Cup's garden (the Gaia Cup is NATURE_CUP, 15; the entry named \"gaia\" is the Rock Cup's).",
  "arenas": [
   {
    "name": "rookie",
@@ -239,9 +239,23 @@
    "pillar": "a tall rough standing stone of red-brown rock with lichen spots and carved spirals"
   },
   {
-   "name": "aberration",
-   "cup": "ABERRATION_CUP",
-   "same_as": "rookie"
+   "name": "garden",
+   "cup": "NATURE_CUP",
+   "split_medallion": true,
+   "backdrop_rows": [
+    119,
+    52,
+    8,
+    4,
+    0
+   ],
+   "setting": "a walled flower garden (drawn by script, our own art)",
+   "floor": "pale flagstones with grass joints",
+   "corner": "leaf green",
+   "medallion": "a carved flower rosette ringed with small blossoms, in two halves",
+   "wall": "a brick wall with ivy on its coping",
+   "backdrop": "flower beds and blossoming shrubs before a clipped hedge, a fountain, a gazebo and topiaries under a soft sky",
+   "pillar": "none: its place holds the medallion's left half"
   },
   {
    "name": "metallic",
