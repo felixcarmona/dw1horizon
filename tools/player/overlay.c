@@ -107,6 +107,8 @@ static Cell cells[I_COUNT] = {
   [I_VOLUME] = {0, 896, 128, 128}, [I_CAMERA] = {128, 896, 128, 128}, [I_PAUSE] = {256, 896, 128, 128}, [I_DIAG] = {384, 896, 128, 128},
   [I_STICK] = {768, 256, 160, 160}, [I_KNOB] = {928, 256, 96, 96},   /* the joystick: its base and its knob */
   [I_GLOW] = {480, 736, 128, 128},   /* a soft white glow, fading to nothing at its edge */
+  [I_FF] = {512, 896, 128, 128}, [I_TURBO] = {640, 896, 128, 128}, [I_DISK] = {896, 96, 128, 128},   /* fast-forward, */
+  [I_QSAVE] = {768, 736, 128, 128}, [I_QLOAD] = {896, 736, 128, 128},   /* Turbo, the disk button and its two */
   /* the characters of the texts (Latin from y = 1024, then Japanese and Chinese), then the controller's body: draw_glyphs */
 };
 
@@ -511,6 +513,25 @@ static void draw_atlas(void) {
   { Cell c = cells[I_WHITE]; float b[] = {8, 8, 8, 8, 0}; paint(c, sd_rbox, b, 1, 1, 1, 1); }
   { Cell c = cells[I_MENU]; button_base(c);
     for (int i = 0; i < 3; i++) { float s[] = {44, 46 + i * 18.0f, 84, 46 + i * 18.0f, 7}; paint(c, sd_seg, s, 0.92f, 0.92f, 0.95f, 0.95f); } }
+  { Cell c = cells[I_FF]; button_base(c);
+    float t1[] = {3, 34, 40, 34, 88, 66, 64}, t2[] = {3, 62, 40, 62, 88, 94, 64};
+    paint(c, sd_poly_fill, t1, 0.98f, 0.84f, 0.32f, 0.96f);
+    paint(c, sd_poly_fill, t2, 0.98f, 0.84f, 0.32f, 0.96f); }
+  { Cell c = cells[I_TURBO]; button_base(c);
+    float b1[] = {3, 72, 26, 42, 68, 66, 68}, b2[] = {3, 56, 102, 86, 60, 62, 60};
+    paint(c, sd_poly_fill, b1, 1.0f, 0.45f, 0.62f, 0.98f);
+    paint(c, sd_poly_fill, b2, 1.0f, 0.45f, 0.62f, 0.98f); }
+  { Cell c = cells[I_DISK]; button_base(c);
+    float body[] = {64, 64, 24, 24, 4, 5}, shut[] = {68, 50, 12, 7, 1.5f}, lab[] = {64, 78, 15, 9, 2, 4};
+    paint(c, sd_rbox_line, body, 0.48f, 0.88f, 1.0f, 0.96f);
+    paint(c, sd_rbox, shut, 0.48f, 0.88f, 1.0f, 0.96f);
+    paint(c, sd_rbox_line, lab, 0.48f, 0.88f, 1.0f, 0.96f); }
+  { Cell c = cells[I_QSAVE]; button_base(c);
+    float ring[] = {64, 64, 57, 5}; paint(c, sd_ring, ring, 0.35f, 0.92f, 0.58f, 0.95f);
+    text(c, "SV"); }
+  { Cell c = cells[I_QLOAD]; button_base(c);
+    float ring[] = {64, 64, 57, 5}; paint(c, sd_ring, ring, 0.48f, 0.78f, 1.0f, 0.95f);
+    text(c, "LD"); }
   draw_menu_pictures();
   draw_glyphs();
 }
@@ -584,17 +605,34 @@ static uint16_t touch_now;
 typedef struct { int icon, id; float x, y, w, h; } Control;   /* centre and size, in pixels */
 static Control controls[16];
 static int ncontrols;
-static float dpad_x, dpad_y, dpad_r, unit;
+static float dpad_x, dpad_y, dpad_r, stick_x, stick_y, stick_r, unit;   /* (the stick is the D-pad's place but in BOTH) */
 
 int overlay_touch_size = 100, overlay_touch_alpha = 75;
-int overlay_touch_stick;   /* 0 the D-pad, 1 a joystick (settings.txt "stick") */
+int overlay_touch_stick;   /* 0 the D-pad, 1 a joystick, 2 both (settings.txt "stick") */
+int overlay_touch_extra, overlay_qs_action;
+static Control popout[2];   /* SV and LD, shown while the disk button is open */
+static bool disk_open;
+static uint16_t touch_prev_turbo, turbo_mask, turbo_fired;
+static SDL_FingerID ff_finger, turbo_finger;
+static bool ff_held, ff_locked, turbo_held;
+static Uint32 ff_down_at, ff_tap_at;
+#define FF_TAP_MS 280      /* a press this short is a tap */
+#define FF_DOUBLE_MS 350   /* two taps this close lock fast-forward on */
+#define TURBO_ELIGIBLE ((1u << RETRO_DEVICE_ID_JOYPAD_X) | (1u << RETRO_DEVICE_ID_JOYPAD_B) | \
+                        (1u << RETRO_DEVICE_ID_JOYPAD_Y) | (1u << RETRO_DEVICE_ID_JOYPAD_A) | \
+                        (1u << RETRO_DEVICE_ID_JOYPAD_L) | (1u << RETRO_DEVICE_ID_JOYPAD_R) | \
+                        (1u << RETRO_DEVICE_ID_JOYPAD_L2) | (1u << RETRO_DEVICE_ID_JOYPAD_R2))
 static int stick_finger = -1;   /* the finger that holds the joystick: it keeps it wherever it slides */
 static float stick_dx, stick_dy;   /* the knob's place from the base, in fractions of its radius (-1..1) */
 
 /* the layout the player chose (EDIT LAYOUT): for each shape of window (landscape, portrait) and each control (0..9 the
- * buttons in controls[] order, 10 the D-pad) where it sits (a fraction of the window, once moved), its own size
+ * buttons in controls[] order, 10 the D-pad or stick, 11 fast-forward, 12 Turbo, 13 BOTH's lower D-pad, 14 the disk
+ * button; new ones go at the end, saved layouts keep their numbers) where it sits (a fraction of the window, once moved), its own size
  * (a multiplier; 0 is 1). BUTTON SIZE scales every size and moves nothing. */
-#define NITEMS 11
+#define NITEMS 15
+/* item i's place in controls[] (-1: a direction pad, not in it) */
+static int item_control(int i) { return i < 10 ? i : i == 11 ? 10 : i == 12 ? 11 : i == 14 ? 12 : -1; }
+static bool item_hidden(int i) { return (i == 13 && overlay_touch_stick != 2) || ((i == 12 || i == 14) && !overlay_touch_extra); }
 typedef struct { bool set; float x, y, scale; } Item;
 static Item items[2][NITEMS];
 float overlay_pic_bottom, overlay_safe_top, overlay_safe_bottom;
@@ -621,10 +659,24 @@ static void layout(int ww, int wh) {
     fy = zone + (wh - overlay_safe_bottom - zone) * 0.45f;
     if (fy < sh_y + 0.18f * s + 0.04f * s0 + half) fy = sh_y + 0.18f * s + 0.04f * s0 + half;   /* under L1 and R1 */
     if (fy > low - half - 0.08f * s0) fy = low - half - 0.08f * s0;
-    if (low > fy + half + 0.2f * s0) low = fy + half + 0.2f * s0;   /* SELECT and START near the pad, not at the foot */
+    if (overlay_touch_stick != 2 && low > fy + half + 0.2f * s0) low = fy + half + 0.2f * s0;   /* SELECT and START near the pad, not at the foot */
   }
   dpad_x = dx; dpad_y = fy; dpad_r = 0.17f * s;
   float pw = 0.19f * s, ph = 0.08f * s, row2 = sh_y + ph + 0.02f * s0;
+  const bool both = overlay_touch_stick == 2;
+  /* fast-forward, Turbo and the disk button: a short row in the room the other controls leave, so none of them moves.
+   * Landscape: at the right, between R1 and the triangle. Upright: between the two pairs of shoulder buttons */
+  float u = 0.1f * s, ux[3], uy;
+  if (ww < wh && overlay_touch_extra) u = fminf(u, (W - 2 * (0.03f * s0 + pw)) / 3.3f);   /* a big pad: the row still fits */
+  float step = fmaxf(0.125f * s0, 1.1f * u);
+  if (ww < wh) {
+    uy = sh_y + 0.155f * s;
+    ux[0] = overlay_touch_extra ? W / 2 + step : W / 2; ux[1] = W / 2; ux[2] = W / 2 - step;
+  } else {
+    uy = (row2 + ph + fy - off - b / 2) / 2;
+    ux[0] = W - 0.03f * s0 - u / 2; ux[1] = ux[0] - step; ux[2] = ux[1] - step;
+  }
+  float uw = overlay_touch_extra ? u : 0;
   Control c[] = {
     {I_TRI, RETRO_DEVICE_ID_JOYPAD_X, fx, fy - off, b, b}, {I_CROSS, RETRO_DEVICE_ID_JOYPAD_B, fx, fy + off, b, b},
     {I_SQUARE, RETRO_DEVICE_ID_JOYPAD_Y, fx - off, fy, b, b}, {I_CIRCLE, RETRO_DEVICE_ID_JOYPAD_A, fx + off, fy, b, b},
@@ -634,24 +686,44 @@ static void layout(int ww, int wh) {
     {I_R1, RETRO_DEVICE_ID_JOYPAD_R, W - 0.03f * s0 - pw / 2, row2 + ph / 2, pw, ph},
     {I_SELECT, RETRO_DEVICE_ID_JOYPAD_SELECT, W / 2 - 0.12f * s0, low, pw * 0.85f, ph * 0.85f},
     {I_START, RETRO_DEVICE_ID_JOYPAD_START, W / 2 + 0.12f * s0, low, pw * 0.85f, ph * 0.85f},
+    {I_FF, -2, ux[0], uy, u, u}, {I_TURBO, -3, ux[1], uy, uw, uw}, {I_DISK, -4, ux[2], uy, uw, uw},
     {I_MENU, -1, W / 2, menu_y, 0.1f * s, 0.1f * s},   /* Horizon Play's menu: always last, never moved */
   };
   ncontrols = (int)(sizeof c / sizeof *c);
   memcpy(controls, c, sizeof c);
   Item *it = items[ww < wh];
-  for (int i = 0; i < NITEMS - 1; i++) {
+  for (int i = 0; i < NITEMS; i++) {
+    int n = item_control(i);
+    if (n < 0) continue;
     float k = item_scale(&it[i]);
-    controls[i].w *= k; controls[i].h *= k;
-    if (it[i].set) { controls[i].x = it[i].x * ww; controls[i].y = it[i].y * wh; }
+    controls[n].w *= k; controls[n].h *= k;
+    if (it[i].set) { controls[n].x = it[i].x * ww; controls[n].y = it[i].y * wh; }
   }
-  dpad_r *= item_scale(&it[10]);
-  if (it[10].set) { dpad_x = it[10].x * ww; dpad_y = it[10].y * wh; }
+  if (both) {   /* the joystick above, the D-pad below, both under L1 and clear of SELECT */
+    float top = row2 + ph + 0.02f * s0, bot = ww < wh ? low - 0.07f * s0 : wh - 0.03f * s0;
+    float r = fminf(0.15f * s, (bot - top - 0.02f * s0) / 4);
+    r = fminf(r, (fx - off - b / 2 - 0.04f * s0) / 2);   /* (upright, a big pad: clear of the square button) */
+    dpad_x = stick_x = fmaxf(fminf(dx, fx - off - b / 2 - r - 0.02f * s0), r + 0.02f * s0);
+    stick_y = top + r; dpad_y = bot - r; stick_r = dpad_r = r;
+    stick_r *= item_scale(&it[10]);
+    if (it[10].set) { stick_x = it[10].x * ww; stick_y = it[10].y * wh; }
+    dpad_r *= item_scale(&it[13]);
+    if (it[13].set) { dpad_x = it[13].x * ww; dpad_y = it[13].y * wh; }
+  } else {
+    dpad_r *= item_scale(&it[10]);
+    if (it[10].set) { dpad_x = it[10].x * ww; dpad_y = it[10].y * wh; }
+    stick_x = dpad_x; stick_y = dpad_y; stick_r = dpad_r;
+  }
+  /* SV above and to the left of the disk button, LD beside it: below the row, clear of the buttons beside it */
+  float pd = controls[12].w, px = controls[12].x, py = controls[12].y;
+  popout[0] = (Control){I_QSAVE, -5, fmaxf(px - pd * 0.65f, pd / 2), py + pd * 1.25f, pd, pd};
+  popout[1] = (Control){I_QLOAD, -6, fminf(px + pd * 0.65f, W - pd / 2), py + pd * 1.25f, pd, pd};
 }
 
 static uint16_t bits_at(float x, float y) {
   uint16_t bits = 0;
   float dx = x - dpad_x, dy = y - dpad_y, d = hypotf(dx, dy);
-  if (!overlay_touch_stick && d < dpad_r * 1.5f && d > dpad_r * 0.15f) {   /* eight ways: 45-degree sectors around each axis */
+  if (overlay_touch_stick != 1 && d < dpad_r * (overlay_touch_stick == 2 ? 1.25f : 1.5f) && d > dpad_r * 0.15f) {   /* eight ways: 45-degree sectors around each axis */
     float a = atan2f(dy, dx) * 180 / 3.1415927f;
     if (a > -67.5f && a < 67.5f) bits |= 1u << RETRO_DEVICE_ID_JOYPAD_RIGHT;
     if (a > 112.5f || a < -112.5f) bits |= 1u << RETRO_DEVICE_ID_JOYPAD_LEFT;
@@ -708,7 +780,9 @@ static void toolbar_box(int k, int ww, int wh, float *cx, float *cy, float *w, f
 }
 
 static void item_box(int i, float *x, float *y, float *w, float *h) {   /* item i's centre and size now */
-  if (i < NITEMS - 1) { *x = controls[i].x; *y = controls[i].y; *w = controls[i].w; *h = controls[i].h; }
+  int n = item_control(i);
+  if (n >= 0) { *x = controls[n].x; *y = controls[n].y; *w = controls[n].w; *h = controls[n].h; }
+  else if (i == 10) { *x = stick_x; *y = stick_y; *w = *h = stick_r * 2; }
   else { *x = dpad_x; *y = dpad_y; *w = *h = dpad_r * 2; }
 }
 
@@ -721,7 +795,7 @@ static void pin(int i, int ww, int wh) {
 
 void overlay_edit_start(void) {
   overlay_edit = true; overlay_edit_ended = false; sel = -1; dragging = false;
-  memset(fingers, 0, sizeof fingers);
+  overlay_touch_release();
 }
 void overlay_edit_stop(void) {
   if (!overlay_edit) return;
@@ -753,6 +827,7 @@ static void edit_event(const SDL_Event *e, int ww, int wh) {
     }
     int best = -1; float best_d = 1e9f;   /* the control whose centre is nearest, among those the finger is on */
     for (int i = 0; i < NITEMS; i++) {
+      if (item_hidden(i)) continue;
       float cx, cy, w, h; item_box(i, &cx, &cy, &w, &h);
       float m = 0.02f * unit;
       if (fabsf(x - cx) > w / 2 + m || fabsf(y - cy) > h / 2 + m) continue;
@@ -801,6 +876,48 @@ void overlay_layout_load(const char *line) {
 
 #define MOUSE_FINGER ((SDL_FingerID)-0x4d4f5553)   /* the left mouse button, played as one more finger */
 
+bool overlay_fast(void) { return ff_held || ff_locked; }
+void overlay_fast_off(void) { ff_held = ff_locked = false; ff_tap_at = 0; }
+void overlay_touch_release(void) {
+  ff_held = turbo_held = disk_open = false; touch_prev_turbo = 0;
+  memset(fingers, 0, sizeof fingers);
+}
+
+static bool on_button(const Control *c, float x, float y) { return c->w > 0 && fabsf(x - c->x) < c->w * 0.6f && fabsf(y - c->y) < c->h * 0.6f; }
+
+/* a finger on the buttons that are not the console's (they keep it until it lifts): true when the event is theirs */
+static bool extra_event(const SDL_Event *e, int ww, int wh) {
+  SDL_FingerID id = e->tfinger.fingerId;
+  if (ff_held && id == ff_finger) {
+    if (e->type == SDL_FINGERUP) {
+      Uint32 now = SDL_GetTicks();
+      ff_held = false;
+      ff_tap_at = !ff_locked && now - ff_down_at < FF_TAP_MS ? now : 0;
+    }
+    return true;
+  }
+  if (turbo_held && id == turbo_finger) {
+    if (e->type == SDL_FINGERUP) { turbo_held = false; touch_prev_turbo = 0; }
+    return true;
+  }
+  if (e->type != SDL_FINGERDOWN || menu_open || remap_step >= 0 || !touch_shown) return false;
+  layout(ww, wh);
+  float x = e->tfinger.x * ww, y = e->tfinger.y * wh;
+  if (disk_open)
+    for (int i = 0; i < 2; i++)
+      if (on_button(&popout[i], x, y)) { overlay_qs_action = OVERLAY_QS_SAVE + i; disk_open = false; return true; }
+  if (on_button(&controls[12], x, y)) { disk_open = !disk_open; return true; }
+  if (!ff_held && on_button(&controls[10], x, y)) {
+    Uint32 now = SDL_GetTicks();
+    if (ff_locked) { ff_locked = false; ff_tap_at = 0; return true; }   /* one tap unlocks */
+    if (ff_tap_at && now - ff_tap_at <= FF_DOUBLE_MS) { ff_locked = true; ff_tap_at = 0; return true; }
+    ff_held = true; ff_finger = id; ff_down_at = now;
+    return true;
+  }
+  if (!turbo_held && on_button(&controls[11], x, y)) { turbo_held = true; turbo_finger = id; touch_prev_turbo = 0; return true; }
+  return false;
+}
+
 void overlay_event(const SDL_Event *e, int ww, int wh) {
   SDL_Event as_touch;
   if ((e->type == SDL_MOUSEBUTTONDOWN || e->type == SDL_MOUSEBUTTONUP || e->type == SDL_MOUSEMOTION)
@@ -827,6 +944,7 @@ void overlay_event(const SDL_Event *e, int ww, int wh) {
     if (e != &as_touch && SDL_GetTouchDeviceType(e->tfinger.touchId) == SDL_TOUCH_DEVICE_INDIRECT_RELATIVE) break;
     if (overlay_edit) { edit_event(e, ww, wh); break; }
     if (!menu_open && remap_step < 0) touch_shown = true;
+    if (extra_event(e, ww, wh)) break;
     int free_slot = -1, slot = -1;
     for (int i = 0; i < 10; i++) {
       if (fingers[i].down && fingers[i].id == e->tfinger.fingerId) slot = i;
@@ -844,7 +962,7 @@ void overlay_event(const SDL_Event *e, int ww, int wh) {
       layout(ww, wh);
       Control *m = &controls[ncontrols - 1];
       if (fabsf(e->tfinger.x * ww - m->x) < m->w * 0.7f && fabsf(e->tfinger.y * wh - m->y) < m->h * 0.7f && touch_shown) {
-        overlay_menu_tapped = true; break;
+        overlay_touch_release(); overlay_menu_tapped = true; break;
       }
     }
     fingers[slot].id = e->tfinger.fingerId;
@@ -860,7 +978,7 @@ void overlay_event(const SDL_Event *e, int ww, int wh) {
       default: break;
       }
     touch_shown = false;
-    memset(fingers, 0, sizeof fingers);
+    overlay_touch_release(); overlay_fast_off();   /* (its button is gone with the pad) */
     break;
   }
 }
@@ -868,15 +986,17 @@ void overlay_event(const SDL_Event *e, int ww, int wh) {
 uint16_t overlay_touch_bits(int ww, int wh) {
   layout(ww, wh);
   touch_now = 0;
+  if (!overlay_touch_extra) { turbo_mask = 0; disk_open = turbo_held = false; }
+  if (menu_open) disk_open = false;
   if (stick_finger >= 0 && (!touch_shown || !overlay_touch_stick || !fingers[stick_finger].down)) stick_finger = -1;
   if (stick_finger < 0) stick_dx = stick_dy = 0;
   if (touch_shown)
     for (int i = 0; i < 10; i++) {
       if (!fingers[i].down) continue;
       if (overlay_touch_stick && stick_finger < 0 && !overlay_edit
-          && hypotf(fingers[i].x - dpad_x, fingers[i].y - dpad_y) < dpad_r * 1.5f) stick_finger = i;   /* a touch on the base takes it */
+          && hypotf(fingers[i].x - stick_x, fingers[i].y - stick_y) < stick_r * (overlay_touch_stick == 2 ? 1.25f : 1.5f)) stick_finger = i;   /* a touch on the base takes it */
       if (i == stick_finger) {   /* the joystick: the knob follows the finger, up to the base's edge; a push past 0.35 is a direction */
-        float dx = (fingers[i].x - dpad_x) / dpad_r, dy = (fingers[i].y - dpad_y) / dpad_r, d = hypotf(dx, dy);
+        float dx = (fingers[i].x - stick_x) / stick_r, dy = (fingers[i].y - stick_y) / stick_r, d = hypotf(dx, dy);
         if (d > 1) { dx /= d; dy /= d; }
         stick_dx = dx; stick_dy = dy;
         if (dx > 0.35f) touch_now |= 1u << RETRO_DEVICE_ID_JOYPAD_RIGHT;
@@ -885,7 +1005,27 @@ uint16_t overlay_touch_bits(int ww, int wh) {
         if (dy < -0.35f) touch_now |= 1u << RETRO_DEVICE_ID_JOYPAD_UP;
       } else touch_now |= bits_at(fingers[i].x, fingers[i].y);
     }
+  if (turbo_held) {   /* while Turbo is held a button's touch turns its turbo on or off and presses nothing */
+    uint16_t now = touch_now & TURBO_ELIGIBLE;
+    turbo_mask ^= now & ~touch_prev_turbo;
+    touch_prev_turbo = now;
+    touch_now &= ~TURBO_ELIGIBLE;
+  }
   return touch_now;
+}
+
+#define TURBO_FRAMES 3   /* console frames on, and off: about 10 presses a second */
+uint16_t overlay_turbo(uint16_t touch) {
+  static int held[16];
+  uint16_t out = touch;
+  turbo_fired = 0;
+  for (int i = 0; i < 16; i++) {
+    uint16_t bit = (uint16_t)(1u << i);
+    if (!(touch & turbo_mask & bit)) { held[i] = 0; continue; }
+    if ((held[i]++ / TURBO_FRAMES) % 2) out &= (uint16_t)~bit;
+    else turbo_fired |= bit;
+  }
+  return out;
 }
 
 /* ---- drawing ---- */
@@ -1349,7 +1489,7 @@ void overlay_draw(int ww, int wh) {
     if (overlay_edit) quad(I_WHITE, ww / 2.0f, wh / 2.0f, (float)ww, (float)wh, 0, 0.4f, ww, wh);
     const float a = overlay_edit ? fmaxf(overlay_touch_alpha / 100.0f, 0.8f) : overlay_touch_alpha / 100.0f;
     uint16_t on = overlay_edit ? 0 : touch_now;
-    float d = dpad_r * 2;
+    float d = dpad_r * 2, sd = stick_r * 2;
     static const int dirs[4] = {RETRO_DEVICE_ID_JOYPAD_RIGHT, RETRO_DEVICE_ID_JOYPAD_DOWN, RETRO_DEVICE_ID_JOYPAD_LEFT,
                                 RETRO_DEVICE_ID_JOYPAD_UP};
     if (overlay_edit && sel >= 0) {   /* the chosen control: a glow behind it */
@@ -1360,23 +1500,36 @@ void overlay_draw(int ww, int wh) {
       }
     }
     if (overlay_touch_stick) {   /* the joystick: its base, and the knob where the finger holds it */
-      quad(I_STICK, dpad_x, dpad_y, d, d, 1, a, ww, wh);
-      quad(I_KNOB, dpad_x + stick_dx * dpad_r * 0.6f, dpad_y + stick_dy * dpad_r * 0.6f, d * 0.42f, d * 0.42f,
+      quad(I_STICK, stick_x, stick_y, sd, sd, 1, a, ww, wh);
+      quad(I_KNOB, stick_x + stick_dx * stick_r * 0.6f, stick_y + stick_dy * stick_r * 0.6f, sd * 0.42f, sd * 0.42f,
            (stick_dx || stick_dy) ? 1.4f : 1, (stick_dx || stick_dy) ? 1 : a, ww, wh);
     }
-    else
-    for (int k = 0; k < 4; k++)   /* a lit dot on a pressed arm */
-      if (on & (1u << dirs[k])) {
-        float ang = k * 1.5707963f;
-        quad(I_DOT, dpad_x + cosf(ang) * d * 0.31f, dpad_y + sinf(ang) * d * 0.31f, d * 0.3f, d * 0.3f, 1, 0.6f, ww, wh);
-      }
-    if (!overlay_touch_stick) quad(I_DPAD, dpad_x, dpad_y, d, d, 1, a, ww, wh);   /* over the lit arms */
+    if (overlay_touch_stick != 1) {
+      for (int k = 0; k < 4; k++)   /* a lit dot on a pressed arm */
+        if (on & (1u << dirs[k])) {
+          float ang = k * 1.5707963f;
+          quad(I_DOT, dpad_x + cosf(ang) * d * 0.31f, dpad_y + sinf(ang) * d * 0.31f, d * 0.3f, d * 0.3f, 1, 0.6f, ww, wh);
+        }
+      quad(I_DPAD, dpad_x, dpad_y, d, d, 1, a, ww, wh);   /* over the lit arms */
+    }
     for (int i = 0; i < ncontrols; i++) {
       Control *c = &controls[i];
-      bool pressed = on & (1u << c->id);
+      if (c->w <= 0) continue;
+      bool pressed = c->id >= 0 && (on & (1u << c->id));
+      if (!overlay_edit) {
+        if (c->icon == I_FF) pressed = overlay_fast();
+        if (c->icon == I_TURBO) pressed = turbo_held;
+        if (c->icon == I_DISK) pressed = disk_open;
+        /* a glow: a button with turbo on (it blinks as it fires), and fast-forward, Turbo or the disk while active */
+        bool turbo = c->id >= 0 && (turbo_mask & (1u << c->id));
+        if (turbo || (c->id < -1 && (pressed || (c->icon == I_TURBO && turbo_mask))))
+          quad(I_GLOW, c->x, c->y, c->w * 1.5f, c->h * 1.5f, 1, turbo && pressed && !(turbo_fired & (1u << c->id)) ? 0.28f : 0.65f, ww, wh);
+      }
       float grow = pressed ? 0.92f : 1;
       quad(c->icon, c->x, c->y, c->w * grow, c->h * grow, pressed ? 1.6f : 1, pressed ? 1 : a, ww, wh);
     }
+    if (disk_open && !overlay_edit)
+      for (int k = 0; k < 2; k++) quad(popout[k].icon, popout[k].x, popout[k].y, popout[k].w, popout[k].h, 1.15f, fmaxf(a, 0.85f), ww, wh);
     if (overlay_edit) {
       float x0, y0, w0, h0;
       toolbar_box(TB_BIGGER, ww, wh, &x0, &y0, &w0, &h0);
@@ -1424,4 +1577,94 @@ void overlay_draw(int ww, int wh) {
     }
   }
   flush(ww, wh);
+}
+
+/* ---- --touch-selftest: fingers on the pad, several at once, in both window shapes (no window, no drawing) ---- */
+static int test_w, test_h, test_fails;
+static void test_touch(Uint32 type, int finger, float x, float y) {
+  SDL_Event e;
+  memset(&e, 0, sizeof e);
+  e.type = type; e.tfinger.fingerId = finger; e.tfinger.x = x / test_w; e.tfinger.y = y / test_h;
+  overlay_event(&e, test_w, test_h);
+}
+static void test_down(int finger, const Control *c) { test_touch(SDL_FINGERDOWN, finger, c->x, c->y); }
+static void test_up(int finger) { test_touch(SDL_FINGERUP, finger, 0, 0); }
+static uint16_t test_bits(void) { return overlay_touch_bits(test_w, test_h); }
+static void test_is(bool ok, const char *what) {
+  if (!ok) { printf("FAIL %dx%d: %s\n", test_w, test_h, what); test_fails++; }
+}
+int overlay_touch_selftest(void) {
+  const uint16_t cross = 1u << RETRO_DEVICE_ID_JOYPAD_B, up = 1u << RETRO_DEVICE_ID_JOYPAD_UP;
+  static const int shapes[3][2] = {{1280, 590}, {590, 1278}, {1024, 768}};
+  SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
+  if (SDL_InitSubSystem(SDL_INIT_VIDEO)) { printf("touch-selftest: FAILED, no SDL video\n"); return 1; }
+  test_fails = 0;
+  for (int k = 0; k < 3; k++) {
+    test_w = shapes[k][0]; test_h = shapes[k][1];
+    overlay_touch_extra = 1; overlay_touch_stick = 2; menu_open = false;
+    overlay_touch_release(); overlay_fast_off(); turbo_mask = 0;
+    layout(test_w, test_h);
+    Control *x = &controls[1], *ff = &controls[10], *tb = &controls[11], *disk = &controls[12];
+
+    test_down(1, ff);
+    test_down(2, x);
+    test_is(overlay_fast() && test_bits() == cross, "fast-forward held while another finger presses Cross");
+    test_up(2); SDL_Delay(300); test_up(1);
+    test_is(!overlay_fast(), "a held fast-forward ends with the finger");
+    test_down(1, ff); test_up(1); test_down(1, ff); test_up(1);
+    test_is(overlay_fast(), "two taps lock fast-forward");
+    test_down(1, ff); test_up(1);
+    test_is(!overlay_fast(), "one tap unlocks it");
+    test_down(1, ff);
+    overlay_touch_release();
+    test_is(!overlay_fast(), "a lost finger (focus, background) does not keep fast-forward on");
+
+    test_down(1, tb); test_down(2, x);
+    test_is(test_bits() == 0, "Turbo held: the touch of Cross presses nothing");
+    test_is(turbo_mask == cross, "and turns Cross's turbo on");
+    test_up(2); test_bits(); test_up(1);
+    test_down(2, x);
+    int on = 0, changes = 0;
+    uint16_t last = 0, held = test_bits();
+    for (int i = 0; i < 60; i++) {
+      uint16_t o = overlay_turbo(held);
+      if (o & cross) on++;
+      if (i && (o ^ last) & cross) changes++;
+      last = o;
+    }
+    test_is(on == 30 && changes == 19, "a held Cross with turbo pulses 3 frames on, 3 off");
+    test_is(overlay_turbo(up) == up, "a button without turbo is untouched");
+    test_up(2);
+    test_down(1, tb); test_down(2, x); test_bits(); test_up(2); test_bits(); test_up(1);
+    test_is(turbo_mask == 0, "the same again turns it off");
+
+    test_down(1, disk); test_up(1);
+    test_is(disk_open, "the disk button opens SV and LD");
+    test_down(1, &popout[0]); test_up(1);
+    test_is(overlay_qs_action == OVERLAY_QS_SAVE && !disk_open, "SV asks for a quick save");
+    overlay_qs_action = 0;
+    test_down(1, disk); test_up(1); test_down(1, &popout[1]); test_up(1);
+    test_is(overlay_qs_action == OVERLAY_QS_LOAD, "LD asks for a quick load");
+    overlay_qs_action = 0;
+
+    test_touch(SDL_FINGERDOWN, 1, stick_x, stick_y);
+    test_bits();
+    test_touch(SDL_FINGERMOTION, 1, stick_x, stick_y - stick_r * 0.8f);
+    test_is(test_bits() == up, "BOTH: the joystick gives Up");
+    test_up(1); test_bits();
+    test_touch(SDL_FINGERDOWN, 1, dpad_x, dpad_y - dpad_r * 0.7f);
+    test_is(test_bits() == up, "BOTH: the D-pad below gives Up too");
+    test_up(1);
+    for (int i = 0; i < 2; i++)   /* nothing sits on top of the two buttons beside SV and LD, or off the window */
+      test_is(popout[i].x >= popout[i].w / 2 && popout[i].x <= test_w - popout[i].w / 2
+              && popout[i].y + popout[i].h / 2 <= test_h, "SV and LD are inside the window");
+
+    overlay_touch_extra = 0;
+    test_bits();
+    test_down(1, disk); test_up(1); test_down(1, tb);
+    test_is(!disk_open && !turbo_held, "EXTRA BUTTONS off: no Turbo, no disk button");
+    test_up(1);
+  }
+  printf(test_fails ? "touch-selftest: FAILED\n" : "touch-selftest: all ok\n");
+  return test_fails;
 }
