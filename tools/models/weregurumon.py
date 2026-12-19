@@ -4,6 +4,7 @@ The model is WereGarurumon's record original (content/models/imports/models.json
 differs: `recolour` rewrites palette entries of WereGarurumon's own texture, so nothing of the game is stored here.
 The pants are camouflage (a seeded pattern painted over the jeans pixels). The body turns black, the stripes and claw tips silver, the pants green and the sleeves (row 4) tan; the eye rows keep
 their whites and turn orange and red to yellow; the teeth (row 3) and the skull on the pants stay as they are.
+The silver tips of the head fur fade into the black, as the blue tips of WereGarurumon fade into its fur.
 The fur tufts on the torso (shoulders and lower back) are removed; the head, the vertices and the clip programs are
 untouched.
 """
@@ -130,6 +131,69 @@ def camouflage(model, tim):
                             tim.idx[y * 256 + x] = pick[y][x]
 
 
+# The head fur (palette row 1 on the head's object, bone 2): WereGarurumon's tips are its palette entries 1 and 4 and
+# fade into the blue ramp beside them. Here the tips run from silver to grey and three more greys continue the fade into
+# the black fur. Those three take entries of the row whose recoloured colour another entry already has. Only the faces
+# that reach behind the bone's origin (mane, ears, crest) fade: the stripes of the muzzle and forehead stay sharp.
+HEAD_OBJECT = 1
+FUR_ROW = 1
+TIP = {1: 216, 4: 176}                   # palette entry -> grey level of the tip
+FUR = (7, 8, 10, 12, 13, 14, 15)         # the entries of the fur beside it
+FADE = ((3, 136), (9, 104), (11, 72))    # (entry, grey), one pixel of fade each
+SAME = {3: 7, 9: 7, 11: 10}              # what their pixels use instead
+
+
+def _grey(level):
+    return pack(0, level / 255, level / 255, level / 255)
+
+
+def _pixels(uv):
+    """The texture pixels (y * 256 + x) inside a face's UVs, edges included."""
+    out = set()
+    for a, b, c in [uv[:3]] + ([(uv[1], uv[3], uv[2])] if len(uv) == 4 else []):
+        area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+        if not area:
+            continue
+        for y in range(min(a[1], b[1], c[1]), max(a[1], b[1], c[1]) + 1):
+            for x in range(min(a[0], b[0], c[0]), max(a[0], b[0], c[0]) + 1):
+                if all(((q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0])) * area >= 0
+                       for p, q in ((a, b), (b, c), (c, a))):
+                    out.add(y * 256 + x)
+    return out
+
+
+def fade_tips(model, tim):
+    """Shade the edge of the head's silver tips into the black fur, in `tim` (a recoloured Tim4)."""
+    tmd = TMD.parse(model, 8)
+    head, fur, others = set(), set(), set()
+    for oi, obj in enumerate(tmd.objects):
+        for prim in obj.prims:
+            d = prim.decode()
+            if not d['uv']:
+                continue
+            pixels = _pixels(d['uv'])
+            if (d['cba'] >> 6) - tim.cy != FUR_ROW:
+                others |= pixels
+                continue
+            fur |= pixels
+            if oi == HEAD_OBJECT and any(tmd.obj_verts(oi)[v][2] >= 0 for v in d['verts']):
+                head |= pixels
+    for i in fur - others:
+        tim.idx[i] = SAME.get(tim.idx[i], tim.idx[i])
+    head -= others
+    edge = {i for i in head if tim.idx[i] in TIP}
+    free = {i for i in head if tim.idx[i] in FUR}
+    for entry, level in FADE:
+        near = {i + step for i in edge for step in (-256, -1, 1, 256)} & free
+        for i in near:
+            tim.idx[i] = entry
+        free -= near
+        edge = near
+        tim.pal[FUR_ROW][entry] = tim.pal[FUR_ROW][entry] & 0x8000 | _grey(level)
+    for entry, level in TIP.items():
+        tim.pal[FUR_ROW][entry] = tim.pal[FUR_ROW][entry] & 0x8000 | _grey(level)
+
+
 # The fur tufts of the shoulders and lower back: double-sided sheets on the torso's object (bone 21), laid over its
 # closed body, so dropping their faces leaves no hole.
 TORSO_OBJECT = 20
@@ -158,7 +222,8 @@ def shave(model, tim):
 
 
 def make(model, texture):
-    """WereGarurumon's (MMD, TIM) -> WereGurumon's: the palette recolour, then the camouflage pants, and no torso tufts."""
+    """WereGarurumon's (MMD, TIM) -> WereGurumon's: the palette recolour, then the camouflage pants and the faded tips, and no torso tufts."""
     tim = Tim4(recolour(texture))
     camouflage(model, tim)
+    fade_tips(model, tim)
     return shave(model, tim), tim.to_bytes()
