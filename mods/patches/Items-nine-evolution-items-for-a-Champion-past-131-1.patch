@@ -271,9 +271,9 @@ index ab9081bc..fe424e91 100644
 +        - NULL
 +    - name: STR_ITEM_DESC_MEGA_HORN
 +      ja: メガカブテリモンにしんか！
-+      en_us: Digivolves into MegaKabuterimon!
++      en_us: Evolves into MegaKabuterimon!
 +      en_eu:
-+        - Digivolves into MegaKabuterimon!
++        - Evolves into MegaKabuterimon!
 +        - NULL
 +    - name: STR_ITEM_DESC_GRAN_JAW
 +      ja: オクワモンにしんか！
