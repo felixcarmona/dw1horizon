@@ -695,6 +695,11 @@
       "original_sha256": "7dbe8971f23e157cab9c03c1e7521721115e234b0b0d3acbf7116664010b885b",
       "authored_sha256": "8339464dc81fdc21d20ae3db010e92ed03507248fdbe8768cca5f3b594277988",
       "reason": "The post-game rematch stations hold the Chaos Generals (ChaosGreymon in the fortress room, ChaosPiedmon in the mansion basement, ChaosSeadramon in the ice hall); with NEW DIGIMON off the engine turns them back into Machinedramon; after the Chaos General falls, the Digimon it had taken over is Penguinmon"
+    },
+    "zones/libraries/s204/script.py": {
+      "original_sha256": "983eef45612f98ec9b5657cf6ef7b6bec6f1d7987dd4bf42d9536d4ba3839538",
+      "authored_sha256": "459a8c270840111ecf0b2f0bf0d5ea76f23871e6e99237e0a8e145307dea8509",
+      "reason": "The arena's cup medals ask for the same cups as content/tables/medals.json: Grade E, Version H, Beetle and Aberration too"
     }
   }
 }

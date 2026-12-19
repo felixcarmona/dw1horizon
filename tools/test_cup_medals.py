@@ -43,6 +43,17 @@ def story_flags():
             for n, v in tomllib.loads((ROOT / 'story/names.toml').read_text())['flags'].items()}
 
 
+def arena_prize_medals():
+    """Section 51 of script 204 (after a cup is won): medal name -> the flag names its condition asks for."""
+    script = (ROOT / 'story/base/zones/libraries/s204/script.py').read_text()
+    body = script.split('def step0():', 1)[1].split('sections(', 1)[0]
+    found = {}
+    for chunk in re.split(r'^    (?=if )', body, flags=re.M)[1:]:
+        medal = re.search(r'medal\.(\w+)\.set\(\)', chunk).group(1)
+        found[medal] = re.findall(r'\bcup_won\.\w+', chunk)
+    return found
+
+
 class CupWonFlags(unittest.TestCase):
     def test_one_flag_a_cup_and_none_of_the_story(self):
         """A won flag shared with a story flag or another cup marks the cup won, or the story advanced, for free."""
@@ -69,6 +80,17 @@ class CupWonFlags(unittest.TestCase):
             kept |= set(range(int(a), int(b) + 1))
         self.assertFalse(set(won_triggers()) - kept)
         self.assertNotIn(37, kept)                      # tournament_registered starts clear
+
+    def test_arena_script_awards_on_the_medals_lists(self):
+        won, flags = won_triggers(), story_flags()
+        number = {name: n for n, name in flags.items()}
+        script = arena_prize_medals()
+        table = {r['medal']: r['when'] for r in rows()}
+        for medal, name in ((0, 'grade_cup'), (1, 'version_cup'), (3, 'special_cup')):
+            self.assertEqual(table[medal][0], 'allCups')
+            self.assertEqual({number[f] for f in script[name]}, {won[c] for c in table[medal][1:]}, name)
+        first, count = table[2][1:]
+        self.assertEqual({number[f] for f in script['type_cup']}, set(range(first, first + count)))
 
 
 class CupMedals(unittest.TestCase):
