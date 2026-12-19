@@ -1,0 +1,95 @@
+From 42543425e7a424468ec1cecac07f5600469a82b4 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 19 Dec 2026 09:48:40 +0000
+Subject: [PATCH] Cup won flags: the Beetle and Version H cups get flags of
+ their own
+
+The Beetle cup's 37 was tournament_registered and the Version H cup's 328 factorial_town_reopened.
+---
+ include/dw/ids.h     |  2 +-
+ src/main/main_menu.c |  4 ++--
+ src/main/utils2.c    | 37 +++++++++++++++----------------------
+ 3 files changed, 18 insertions(+), 25 deletions(-)
+
+diff --git a/include/dw/ids.h b/include/dw/ids.h
+index 150dff9..687d27c 100644
+--- a/include/dw/ids.h
++++ b/include/dw/ids.h
+@@ -189,7 +189,7 @@ typedef uint16_t CardId;
+ #define NUM_CARDS		512	/* CARD_DATA, CARD_SPRITE_CLUT, CARD.ALL */
+ 
+ /* Cups (tournaments): the registered one is pstat 3 (PSTAT_TOURNAMENT_ID), 255 = none */
+-#define NUM_ORIGINAL_CUPS	23	/* 0..22, 22 the Beetle cup; each has its won trigger, 15 + id */
++#define NUM_ORIGINAL_CUPS	23	/* 0..22, 22 the Beetle cup; their won triggers: modCupWonTrigger */
+ #define NUM_CUPS		45	/* MOD (cup rules): TOURNAMENT_NAMES; the cups 23..44 are the new ones */
+ 
+ /* Trigger ranges used as per-id bitsets (scripts.md, "Free triggers") */
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index 9ca2d85..feee74b 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -4400,9 +4400,9 @@ extern int32_t MOD_CHEATS_TRANSITION;
+ 			 (t) == 582 || ((t) >= 641 && (t) <= 648) || (t) == TRIGGER_RAISED_MYOTISMON || NG_PLUS_NEW_CUP(t) || \
+ 			 (t) == MEDAL_TRIGGER(27) /* Chaos Breaker */ || (t) == MEDAL_TRIGGER(28) /* Last Farewell */ || \
+ 			 (t) == MEDAL_TRIGGER(29) /* Card Master */)
+-/* MOD (cup win triggers): the Field cups and the new specialty cups (utils2.c) */
++/* MOD (cup win triggers): the won flags outside 15..36 (utils2.c modCupWonTrigger) */
+ #define NG_PLUS_NEW_CUP(t) ((t) == 57 || (t) == 62 || (t) == 63 || (t) == 85 || (t) == 99 || (t) == 102 || \
+-			    (t) == 119 || (t) == 138 || ((t) >= 314 && (t) <= 318) || (t) == 327 || (t) == 328 || \
++			    (t) == 119 || (t) == 138 || ((t) >= 314 && (t) <= 318) || (t) == 327 || (t) == 361 || (t) == 586 || \
+ 			    (t) == 145 || (t) == 146 || (t) == 156 || (t) == 157 || (t) == 177 || (t) == 183 || (t) == 184)
+ 
+ void modNewGamePlusReset(void)
+diff --git a/src/main/utils2.c b/src/main/utils2.c
+index ef26d8c..1de99a5 100644
+--- a/src/main/utils2.c
++++ b/src/main/utils2.c
+@@ -806,30 +806,23 @@ void updateMapLightState(void)
+  * MOD (cup rules): the rivals are drawn by the arena itself (STD_pickOpponents, in the STD overlay): the pool that was
+  * built here cost the field its memory all the time. `t` is the cup and room for the seven species.
+  */
+-/* MOD (cup win triggers): the trigger a won cup sets, or -1. The original cups are 15..37 (id + 15); the eight Field
+- * cups (30..37) and the Dark, Holy, Aqua, Blade and Gaia cups (38..42) took free ids, the Aberration Cup (43) 327, and so did cups 23..29. */
++/* MOD (cup win triggers): the trigger a won cup sets, or -1. Each cup has its own, shared with no story flag: the original
++ * cups keep 15..36 (id + 15), except the Beetle cup, whose 37 is TRIGGER_TOURNAMENT_REGISTERED; the others took free ids.
++ * New Game Plus keeps them all (main_menu.c NG_PLUS_KEPT). */
+ int32_t modCupWonTrigger(int32_t cup)
+ {
+-	static const uint8_t field[8] = { 57, 62, 63, 85, 99, 102, 119, 138 };
+-
+-	static const uint8_t early[7] = { 145, 146, 156, 157, 177, 183, 184 }; /* cups 23..29 */
+-
+-	if (cup < 23) {
+-		return cup + 15;
+-	}
+-	if (cup >= 38 && cup <= 42) {
+-		return cup - 38 + 314;
+-	}
+-	if (cup == 43) { /* the Aberration Cup */
+-		return 327;
+-	}
+-	if (cup == 44) { /* the Version H Cup */
+-		return 328;
+-	}
+-	if (cup >= 30 && cup <= 37) {
+-		return field[cup - 30];
+-	}
+-	return cup >= 23 && cup <= 29 ? early[cup - 23] : -1;
++	static const uint16_t MOD_CUP_WON_TRIGGER[NUM_CUPS] = {
++		15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25,     /* 0..10: grade and version cups */
++		26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36,     /* 11..21: specialty and type cups */
++		361,                                            /* 22: Beetle */
++		145, 146, 156, 157, 177, 183, 184,              /* 23..29 */
++		57, 62, 63, 85, 99, 102, 119, 138,              /* 30..37: Field cups */
++		314, 315, 316, 317, 318,                        /* 38..42: Dark, Holy, Aqua, Blade, Gaia */
++		327,                                            /* 43: Aberration */
++		586,                                            /* 44: Version H (0x200 + 74, a type with no raised flag) */
++	};
++
++	return (uint32_t)cup < NUM_CUPS ? MOD_CUP_WON_TRIGGER[cup] : -1;
+ }
+ 
+ void startTournament(void)
+-- 
+2.55.0
+
