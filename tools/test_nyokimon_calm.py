@@ -113,7 +113,7 @@ class NyokimonClips(unittest.TestCase):
         pose, _ = model.pose(0)
         pts = np.array([v for tri in animsheet.world_tris(model.m, pose, model.skel) for v in tri[0]])
         width, height, _ = np.ptp(pts, axis=0)
-        self.assertTrue(163 <= height <= 172, height)         # 0.8 x the approved mock-up, half the Tamer
+        self.assertTrue(163 <= height <= 175, height)         # 0.8 x the approved mock-up, plus the rim under it
         self.assertTrue(200 <= width <= 220, width)          # the two leaves
         # Botamon's rest silhouette is 106 high x 144 wide; Bukamon's idle
         # is 185-194 high. The sprout must not disguise an undersized body.
@@ -129,8 +129,8 @@ class NyokimonClips(unittest.TestCase):
         self.assertLessEqual(motionstorage.require(self.model, 3)['resident_bytes'], 33000)   # other babies use 14k to 47k
         parsed = mmd.MMD.parse(self.model, 3)
         primitives = [p.decode() for o in parsed.tmd.objects for p in o.prims]
-        self.assertEqual(len(primitives), 427)
-        self.assertEqual(sum(len(p['verts']) - 2 for p in primitives), 800)
+        self.assertEqual(len(primitives), 434)
+        self.assertEqual(sum(len(p['verts']) - 2 for p in primitives), 834)
 
     def test_every_other_program_is_koromons(self):
         record = babies.records()[473]

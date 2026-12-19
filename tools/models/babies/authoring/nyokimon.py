@@ -41,7 +41,6 @@ LEAF = [(11.3, -59.6, 11.4), (20.1, -68.7, 20.3), (32.2, -72.6, 29.7), (48.5, -7
 LEAF_GREEN = (143, 168, 45)
 
 ROW_EYE, ROW_FUR, ROW_LEAF, ROW_FLAT = 0, 1, 2, 3
-BAND = 11.0                       # the rim along the bottom: painted on the body's own surface, up to this height
 LEAF_RECT = (0, 72, 32, 48)     # u, v, w, h: the leaf texture (Tanemon's page holds it at v 48)
 STEM_RECT = (40, 72, 4, 48)     # white (bottom of the strip) to green
 # the rim is the stem's white: the same texel and the same normal as the stem's foot, so the light treats them alike
@@ -134,20 +133,6 @@ for d in donor_prims:
 body = []                         # the clipped triangles, for the rim's radii
 
 
-def clip(T, level, below):
-    """The part of triangle T of (point, uv, normal) below the height `level` (above it when not `below`)."""
-    inside = lambda q: (q[0][1] > level) == below
-    poly = []
-    for k in range(3):
-        a, bb = T[k], T[(k + 1) % 3]
-        if inside(a):
-            poly.append(a)
-        if inside(a) != inside(bb):
-            s = (level - a[0][1]) / (bb[0][1] - a[0][1])
-            poly.append(tuple(a[j] + (bb[j] - a[j]) * s for j in range(3)))
-    return poly
-
-
 for i in list(range(0, 91)) + [146, 147, 152, 208, 209, 214]:
     V, row = source[i]
     poly = []
@@ -162,14 +147,7 @@ for i in list(range(0, 91)) + [146, 147, 152, 208, 209, 214]:
     for j in range(1, len(poly) - 1):
         T = [poly[0], poly[j], poly[j + 1]]
         body.append([v[0] for v in T])
-        flat = min(v[0][1] for v in T) > -0.5          # the underside keeps its fur: only a fallen pose shows it
-        for low, part in (((False, T),) if flat else ((False, clip(T, -BAND, False)), (True, clip(T, -BAND, True)))):
-            for i2 in range(1, len(part) - 1):
-                Q = [part[0], part[i2], part[i2 + 1]]
-                if low:                  # the rim under the body: the stem's white, lit like it
-                    mesh.tri([v[0] for v in Q], [WHITE_UV] * 3, [UP] * 3, ROW_FLAT)
-                else:
-                    mesh.tri([v[0] for v in Q], [v[1] for v in Q], [v[2] for v in Q], row)
+        mesh.tri([v[0] for v in T], [v[1] for v in T], [v[2] for v in T], row)
 # the two triangles that close the sides where the ears were
 for k in (1, -1):
     P = [np.array(p, float) for p in ((63 * k, -62, 11), (50 * k, -73, 33), (59 * k, -73, -14))]
@@ -263,7 +241,7 @@ def neck_radius(y):
 
 
 SIDES = 14
-LEVELS = [0.0, -7.0, -22.0, -40.0, -55.0, -68.0, -80.0, -90.0, -101.9, -112.6, STEM[0][0] + STEM_DY]
+LEVELS = [RIM, 0.0, -7.0, -22.0, -40.0, -55.0, -68.0, -80.0, -90.0, -101.9, -112.6, STEM[0][0] + STEM_DY]
 
 
 def shell_point(k, j):
@@ -271,8 +249,8 @@ def shell_point(k, j):
     th = 2 * math.pi * (k % SIDES) / SIDES
     r = radius(th, min(-2.0, max(APEX + 1, y)))
     r = max((r + RIM) / math.cos(math.pi / SIDES) if y > APEX else 0.0, neck_radius(y))     # chords outside the rim
-    if y == 0:
-        r -= 2 * RIM                                # rounds the bottom corners into the rim on the body
+    if y == RIM:
+        r -= RIM                                    # the rim's foot, under the body: a chamfer like the body's own
     return np.array((r * math.sin(th), y, -r * math.cos(th)))
 
 
@@ -285,6 +263,15 @@ for k in range(SIDES):
             # only the far side shows, so outward normals would light it from behind: one normal, facing up
             mesh.tri(P, [WHITE_UV] * 3, [UP] * 3, ROW_FLAT, inward)
 
+
+# the rim under the body: a floor inside the foot, facing up, seen only where it passes the body's own edge (two rings
+# of small faces, so each sorts behind the body)
+foot = np.array((0, RIM, 0.0))
+for k in range(SIDES):
+    a0, b0 = shell[k][0], shell[(k + 1) % SIDES][0]
+    a1, b1 = (a0 + foot) / 2, (b0 + foot) / 2
+    for P in ((a0, b0, b1), (a0, b1, a1), (a1, b1, foot)):
+        mesh.tri(P, [WHITE_UV] * 3, [UP] * 3, ROW_FLAT, (0, -1, 0))
 
 # ------------------------------------------------------------------ the stem
 def stem_point(k, j):
@@ -421,9 +408,11 @@ def bez(p0, p1, p2, p3, n=200):
     return (1 - t) ** 3 * P[0] + 3 * (1 - t) ** 2 * t * P[1] + 3 * (1 - t) * t ** 2 * P[2] + t ** 3 * P[3]
 
 
+MOUTH_UP = 4                      # texels the whole mouth sits above Botamon's, in every mouth state
+LIFT = (0, -MOUTH_UP * 27 / 15)
 # half a smile in (|x|, ground y): corner, dip and middle of the W, then the small lower lip
-UPPER = np.vstack([bez((45.5, -37), (44, -31.5), (37, -28.8), (28, -28.8)), bez((28, -28.8), (19, -28.8), (10, -31.8), (0, -31.8))])
-LOWER = bez((12, -28.5), (11, -25), (6, -23.8), (0, -23.8))
+UPPER = np.vstack([bez((45.5, -37), (44, -31.5), (37, -28.8), (28, -28.8)), bez((28, -28.8), (19, -28.8), (10, -31.8), (0, -31.8))]) + LIFT
+LOWER = bez((12, -28.5), (11, -25), (6, -23.8), (0, -23.8)) + LIFT
 
 
 def near(pts, x, y):
@@ -456,6 +445,23 @@ for v in range(24, 40):
         got = mouth_texel(u, v, int(idx[v, u]))
         idx[v, u] = got
         idx[v - 8, 48 + u] = got if got >= 13 else donor_idx[v - 8, 48 + u]
+
+# Botamon's open mouths (down, open, happy) rise with the smile. They reach the window's top, which stays put (the eyes
+# are right above), so their top edge stops there and they get flatter.
+for fu in (72, 96, 120):
+    was = donor_idx[16:32, fu:fu + 24]
+    mouth = ~np.isin(was, (6, 7, 8, 9))                 # everything that is not fur
+    now = was.copy()
+    for y, x in zip(*np.nonzero(mouth)):
+        column = was[~mouth[:, x], x]
+        now[y, x] = column[y % len(column)]
+    rows = np.nonzero(mouth.any(1))[0]
+    top, foot = rows.min(), rows.max() + 1
+    high, low = max(0, top - MOUTH_UP), foot - MOUTH_UP
+    for y in range(high, low):
+        sy = top + int((y - high + 0.5) * (foot - top) / (low - high))
+        now[y, mouth[sy]] = was[sy, mouth[sy]]
+    idx[16:32, fu:fu + 24] = now
 
 # the leaf: Tanemon's, torn edge and bite filled, in Nyokimon's greens
 leaf_tim = mmd.load_tim(os.path.join(CH, 'ALLTIM.TIM'), LEAF_DONOR)
