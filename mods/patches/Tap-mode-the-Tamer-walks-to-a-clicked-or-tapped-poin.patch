@@ -1,4 +1,4 @@
-From 9ab7b510a995f9a5807305d09192de929abc9487 Mon Sep 17 00:00:00 2001
+From ae725079f84d7626663fadb1d324d541873262fd Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -25,7 +25,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/mod_feed.c             |   24 +-
  src/main/mod_lab_menu.inc       |   40 +-
  src/main/mod_tapexits.inc       |  329 +++++++++
- src/main/mod_tapmod.c           |  677 +++++++++++++++++
+ src/main/mod_tapmod.c           |  734 ++++++++++++++++++
  src/main/mod_tapnav.inc         |  632 ++++++++++++++++
  src/main/model.c                |    2 +
  src/main/new_game.c             |    5 +-
@@ -39,7 +39,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/std/std_hud.c               |   44 +-
  src/std/std_main.c              |    2 +
  src/vs/vs_combat.c              |    2 +
- 34 files changed, 4136 insertions(+), 84 deletions(-)
+ 34 files changed, 4193 insertions(+), 84 deletions(-)
  create mode 100644 src/main/mod_tapexits.inc
  create mode 100644 src/main/mod_tapmod.c
  create mode 100644 src/main/mod_tapnav.inc
@@ -2388,10 +2388,10 @@ index 00000000..a96933d9
 +};
 diff --git a/src/main/mod_tapmod.c b/src/main/mod_tapmod.c
 new file mode 100644
-index 00000000..333aab62
+index 00000000..f4be6a35
 --- /dev/null
 +++ b/src/main/mod_tapmod.c
-@@ -0,0 +1,677 @@
+@@ -0,0 +1,734 @@
 +/* PORTALS (tap mode): a map's exits lie on its outermost tiles, where a finger hardly lands, so each gets a portal a
 + * little way in; touching it takes that exit. The battle heap has no room for this code, and tap mode needs the 8 MB
 + * machine anyway: it is linked into extra RAM (.TAP, config/us/overlay.ld) and read from TAPMOD.BIN (tamer.c). */
@@ -2471,6 +2471,13 @@ index 00000000..333aab62
 +#define PORTAL_QUEUE ((uint16_t *)0x80694000) /* 20000 bytes */
 +static int16_t portalX[PORTAL_MAX], portalZ[PORTAL_MAX], portalT[PORTAL_MAX]; /* its place; a tile of its exit */
 +static uint8_t portalV[PORTAL_MAX]; /* the exit's trigger value */
++static uint8_t portalGym[PORTAL_MAX]; /* 1: not an exit but a gym's training spot: its own colour, and it waits for Confirm */
++/* the gyms' training spots: the screen, and its Confirm areas (81..86) whose script section trains */
++static const struct { uint8_t screen, value; } GYM_SPOTS[] = {
++	{ 112, 81 }, { 112, 82 }, { 112, 83 }, { 112, 84 }, { 112, 85 }, { 112, 86 }, { 78, 83 }, { 78, 85 }, { 165, 82 },
++	{ 107, 81 }, { 107, 83 }, { 108, 84 }, { 108, 85 }, { 99, 81 }, { 99, 84 },
++};
++static int32_t portalWarm; /* portalQuad: draw in the gym's colour (orange) */
 +static int32_t portalN;
 +static int16_t portalMap = -1;
 +static uint32_t portalSum;
@@ -2655,10 +2662,44 @@ index 00000000..333aab62
 +	if (portalN < PORTAL_MAX) {
 +		portalT[portalN] = start;
 +		portalV[portalN] = v;
++		portalGym[portalN] = 0;
 +		portalX[portalN] = tileX(at);
 +		portalZ[portalN] = tileZ(at);
 +		portalN++;
 +	}
++}
++
++/* a training spot's column: on the tile of its area nearest the area's middle */
++static void gymPlace(int32_t v)
++{
++	int32_t i, n = 0, sx = 0, sy = 0, at = -1, bd = 0x7fffffff, dx, dy;
++
++	for (i = 0; i < 10000; i++) {
++		if (MAP_COLLISION_DATA[i] == v) {
++			sx += i % 100;
++			sy += i / 100;
++			n++;
++		}
++	}
++	if (n == 0 || portalN >= PORTAL_MAX) {
++		return;
++	}
++	sx /= n;
++	sy /= n;
++	for (i = 0; i < 10000; i++) {
++		dx = i % 100 - sx;
++		dy = i / 100 - sy;
++		if (MAP_COLLISION_DATA[i] == v && dx * dx + dy * dy < bd) {
++			bd = dx * dx + dy * dy;
++			at = i;
++		}
++	}
++	portalT[portalN] = at;
++	portalV[portalN] = v;
++	portalGym[portalN] = 1;
++	portalX[portalN] = tileX(at);
++	portalZ[portalN] = tileZ(at);
++	portalN++;
 +}
 +
 +/* the portals of the map, again when the map or its collision changes (a script opens or shuts a way) */
@@ -2696,6 +2737,11 @@ index 00000000..333aab62
 +			portalPlace(i);
 +		}
 +	}
++	for (i = 0; i < (int32_t)(sizeof(GYM_SPOTS) / sizeof(GYM_SPOTS[0])); i++) {
++		if (GYM_SPOTS[i].screen == CURRENT_SCREEN) {
++			gymPlace(GYM_SPOTS[i].value);
++		}
++	}
 +}
 +
 +static int32_t portalFind(int32_t x, int32_t z, int32_t r)
@@ -2721,7 +2767,7 @@ index 00000000..333aab62
 +{
 +	int32_t k = portalFind(x, z, r);
 +
-+	return k < 0 || k != portalGoal ? 0 : portalV[k];
++	return k < 0 || k != portalGoal || portalGym[k] ? 0 : portalV[k];
 +}
 +
 +/* the way may cross a trigger that leads nowhere else (a story scene's strip across a hall or in front of a door, which
@@ -2748,7 +2794,7 @@ index 00000000..333aab62
 +	}
 +	portalUpdate();
 +	k = portalFind(TAMER_ENTITY.entity.posData->location.vx, TAMER_ENTITY.entity.posData->location.vz, PORTAL_R);
-+	if (trigger != 0 || k < 0 || k != portalGoal) {
++	if (trigger != 0 || k < 0 || k != portalGoal || portalGym[k]) {
 +		return trigger;
 +	}
 +	portalGoal = -1;
@@ -2784,7 +2830,7 @@ index 00000000..333aab62
 +		if (tx >= 0 && tx < 100 && ty >= 0 && ty < 100 && MAP_COLLISION_DATA[ty * 100 + tx] == portalV[k] && dd < 600 * 600) {
 +			dd = 0; /* the exit's own ground */
 +		}
-+		if (dd < bestd && (dd == 0 || dd < own)) {
++		if (dd < bestd && (dd == 0 || (dd < own && (!portalGym[k] || dd < 150 * 150)))) {
 +			bestd = dd;
 +			best = k;
 +		}
@@ -2805,6 +2851,13 @@ index 00000000..333aab62
 +	RotTransPers4(&v[0], &v[1], &v[2], &v[3], &xy[0], &xy[1], &xy[2], &xy[3], &depth, &flag);
 +	SetPolyG4(p);
 +	SetSemiTrans(p, 1);
++	if (portalWarm) { /* blue turned orange */
++		int32_t c = r0;
++
++		r0 = b0; g0 = g0 * 2 / 3; b0 = c / 4;
++		c = r1;
++		r1 = b1; g1 = g1 * 2 / 3; b1 = c / 4;
++	}
 +	setRGB0(p, r0, g0, b0);
 +	setRGB1(p, r0, g0, b0);
 +	setRGB2(p, r1, g1, b1);
@@ -2848,6 +2901,10 @@ index 00000000..333aab62
 +	for (k = 0; k < portalN; k++) {
 +		x = portalX[k];
 +		z = portalZ[k];
++		if (portalGym[k] && IS_SCRIPT_PAUSED != 1) {
++			continue; /* not over a training under way, or a scene */
++		}
++		portalWarm = portalGym[k];
 +		{ /* only those in the picture: each is a few KB of primitives */
 +			int16_t sx = x, sy = y, sz = z;
 +

@@ -608,6 +608,12 @@ static void picture_rect(int ww, int wh, int *dx, int *dy, int *dw, int *dh, int
   if (*dh > wh) { *dh = wh; *dw = (int)(wh * aspect + 0.5f); }
   *dx = (ww - *dw) / 2; *dy = (wh - *dh) / 2;
   *pic_w = (int)(240 * aspect + 0.5f);
+#ifdef TAP_CTX_WALK
+  if (have_frame && frame_w) {   /* the frame's lines at its own width's scale: 224 of the console's 240 */
+    int lines = (int)((float)frame_h * *pic_w / frame_w + 0.5f);
+    if (lines >= 200 && lines <= 240) tap_lines = lines;
+  }
+#endif
 }
 
 static void tap_hud_draw(int ww, int wh);

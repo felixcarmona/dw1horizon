@@ -85,6 +85,8 @@ static void tap_release(void) {
   if (tap_state.down && !tap_swiped && (tap_ctx & TAP_CTX_UI) && !(tap_ctx & (TAP_CTX_OWNED | TAP_CTX_TEXT))) tap_confirm = 10;
 }
 
+static int tap_lines = 224;   /* the game lines the picture's height shows: the console's edge lines are cut off (of 240) */
+
 /* window point -> picture point (picture rect dx,dy,dw,dh in window pixels; pic_w game pixels wide, 240 high) */
 static void tap_press(int wx, int wy, int dx, int dy, int dw, int dh, int pic_w, bool down, bool is_new) {
   if (dw <= 0 || dh <= 0) return;
@@ -92,7 +94,7 @@ static void tap_press(int wx, int wy, int dx, int dy, int dw, int dh, int pic_w,
   if (fx < 0) fx = 0; if (fx > 1) fx = 1; if (fy < 0) fy = 0; if (fy > 1) fy = 1;
   if (tap_zoom_cur > 1.001f) { fx = tap_z0x + fx / tap_zoom_cur; fy = tap_z0y + fy / tap_zoom_cur; }   /* a zoomed picture shows only a part of it */
   tap_state.x = (int16_t)(fx * pic_w - pic_w / 2.0f);
-  tap_state.y = (int16_t)(fy * 240 - 120);
+  tap_state.y = (int16_t)(fy * tap_lines - tap_lines / 2);
   tap_state.pic_w = (uint32_t)pic_w;
   tap_state.down = down;
   tap_cx = wx; tap_cy = wy; tap_dh = dh;
@@ -106,7 +108,7 @@ static void tap_press(int wx, int wy, int dx, int dy, int dw, int dh, int pic_w,
   if (!is_new && (tap_ctx & TAP_CTX_WALK) && tap_swiped && !tap_pinch) {   /* on the field a drag pans the camera: the world follows the finger */
     float z = tap_zoom_cur > 1.0f ? tap_zoom_cur : 1.0f;
     tap_panf_x -= (wx - tap_lx) / dw * pic_w / z;
-    tap_panf_y -= (wy - tap_ly) / dh * 240.0f / z;
+    tap_panf_y -= (wy - tap_ly) / dh * tap_lines / z;
     tap_state.pan_x = (int32_t)lroundf(tap_panf_x); tap_state.pan_y = (int32_t)lroundf(tap_panf_y);
     tap_free_cam = true; tap_drag_ms = tap_frame_n;
   }
@@ -117,7 +119,7 @@ static void tap_press(int wx, int wy, int dx, int dy, int dw, int dh, int pic_w,
     /* a battle's speed button (the game draws it 126 right of the console's left edge, 96 under the middle, for a pad's
        R2; mod_qol.c): a finger on it presses R2, and is no tap of the fight's */
     int bx = tap_state.x - (pic_w / 2 - 160 + 126), by = tap_state.y;
-    if ((tap_ctx & TAP_CTX_BATTLE) && !(tap_ctx & TAP_CTX_TEXT) && bx >= -10 && bx <= 34 && by >= 84 && by <= 119) {
+    if ((tap_ctx & TAP_CTX_BATTLE) && !(tap_ctx & TAP_CTX_TEXT) && bx >= -10 && bx <= 34 && by >= 78 && by <= 111) {
       tap_r2 = 6; tap_swiped = true; tap_defer = false; tap_dirty = true;
       return;
     }
@@ -176,7 +178,7 @@ static void tap_publish(uint8_t *ram, size_t size) {
     float z = tap_zoom_cur, hw = 0.5f / z, cx = 0.5f, cy = 0.5f, tx = 0.5f, ty = 0.5f;
     bool tamer = z > 1.001f && b->magic == TAP_MAGIC && tap_state.pic_w;
     if (tamer) {
-      tx = (b->foot_x + tap_state.pic_w / 2.0f) / tap_state.pic_w; ty = (b->foot_y + 120.0f) / 240.0f;
+      tx = (b->foot_x + tap_state.pic_w / 2.0f) / tap_state.pic_w; ty = (b->foot_y + tap_lines / 2.0f) / tap_lines;
       float m = hw * 0.35f;
       if (!tap_free_cam) {
         if (tx < cx - hw + m) cx = tx + hw - m; else if (tx > cx + hw - m) cx = tx - hw + m;
@@ -192,7 +194,7 @@ static void tap_publish(uint8_t *ram, size_t size) {
     float pw = tap_state.pic_w ? tap_state.pic_w : 320.0f;
     b->zoom = (uint32_t)(tap_zoom_cur * 256 + 0.5f);
     b->zoom_x = (int16_t)lrintf((tap_z0x + 0.5f / tap_zoom_cur - 0.5f) * pw);
-    b->zoom_y = (int16_t)lrintf((tap_z0y + 0.5f / tap_zoom_cur - 0.5f) * 240);
+    b->zoom_y = (int16_t)lrintf((tap_z0y + 0.5f / tap_zoom_cur - 0.5f) * tap_lines);
   }
   b->scroll = tap_state.scroll; b->pan_x = tap_state.pan_x; b->pan_y = tap_state.pan_y;
   b->held = tap_state.down && (tap_ctx & TAP_CTX_WALK);
