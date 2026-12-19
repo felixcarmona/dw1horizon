@@ -3,8 +3,8 @@
   "files": {
     "maphead/hooks.py": {
       "original_sha256": "2d1fc044397c01f82b53687ecabaaeecbf629b934a2e2ccfa33dddbf4b3605f1",
-      "authored_sha256": "7103e90b2bef6c62a06aa7b54192930efdb10a3349d31a58a0863f286b541e2f",
-      "reason": "Optional partner naming prompts and canyon bandit battle music only while the encounter remains unbeaten; curling cups: a cup match brings its own rivals to the rink, and chips that do not fit in the inventory are kept and handed back; The post-game rematch stations hold the Chaos Generals (ChaosGreymon in the fortress room, ChaosPiedmon in the mansion basement, ChaosSeadramon in the ice hall); with NEW DIGIMON off the engine turns them back into Machinedramon; Piximon, Mamemon and MetalMamemon visit one time in ten, not one in thirty; Sukamon is on File City's top map from 16:00 to 20:00, no longer at night"
+      "authored_sha256": "f439d6e5bbeec2e493bc3a2188cc64a5630b04b12cdfb60c5795b5519d88f30c",
+      "reason": "Optional partner naming prompts and canyon bandit battle music only while the encounter remains unbeaten; curling cups: a cup match brings its own rivals to the rink, and chips that do not fit in the inventory are kept and handed back; The post-game rematch stations hold the Chaos Generals (ChaosGreymon in the fortress room, ChaosPiedmon in the mansion basement, ChaosSeadramon in the ice hall); with NEW DIGIMON off the engine turns them back into Machinedramon; Piximon, Mamemon and MetalMamemon visit one time in ten, not one in thirty; Sukamon is on File City's top map from 16:00 to 20:00, no longer at night; Kokatorimon is there from 06:00 to 16:00 until first talked to (all day before) and from 06:00 to 08:00 afterwards (04:00 to 07:00 before)"
     },
     "zones/beetle-land/s103-107/script.py": {
       "original_sha256": "4b5406983586f8b5d9328e63b1c6b3b9cc41b6da32a69d1b0c73d0d9e7d5f6e4",

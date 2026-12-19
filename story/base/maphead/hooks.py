@@ -4006,25 +4006,22 @@ def L231():    # shared code (the disc's label L231)
         return
     if mt_infinity_entrance_found and not trigger(355):
         return
-    if not city_resident_met.kokatorimon and recruited(Species.Kokatorimon):
+    if not city_resident_met.kokatorimon and recruited(Species.Kokatorimon) and clock.hour >= 6 and clock.hour < 16:
         load(Species.Kokatorimon168)
         spawn(Species.Kokatorimon168, slot=3)
         top_map_residents_placed.add(1)
     if top_map_residents_placed == 3:
         return
+    if recruited(Species.Kokatorimon) and city_resident_met.kokatorimon and clock.hour >= 6 and clock.hour < 8:
+        load(Species.Kokatorimon168)
+        spawn(Species.Kokatorimon168, slot=3)
+        top_map_residents_placed.add(1)
     if recruited(Species.Sukamon) and clock.hour >= 16 and clock.hour < 20:
         load(Species.Sukamon159)
         spawn(Species.Sukamon159, slot=1)
     if clock.hour >= 7 and clock.hour < 19:
         load(Species.Yuramon)
         spawn(Species.Yuramon, slot=0)
-        return
-    if top_map_residents_placed > 2:
-        return
-    if recruited(Species.Kokatorimon) and city_resident_met.kokatorimon and date_hour >= 4 and date_hour < 8:
-        load(Species.Kokatorimon168)
-        spawn(Species.Kokatorimon168, slot=3)
-        top_map_residents_placed.add(1)
     return
 
 def L247():    # shared code (the disc's label L247)
