@@ -85,15 +85,14 @@ class NyokimonClips(unittest.TestCase):
             self.assertEqual(sum(1 for _, src in eyes if src == (24, 0)), blinks, slot)
 
     def test_an_open_mouth_replaces_the_closed_one(self):
-        # every mouth frame is the whole window: the grey lip line of the closed mouth is in no open/happy/down frame
+        # every mouth frame is the whole window: the smile (fur palette entries 13-15, painted by the authoring script)
+        # is in the closed frame and in no open/happy/down frame
         tim = mmd.Tim4(self.tim)
-        pal = [mmd.c15_to_rgba(c)[:3] for c in tim.pal[0]]
-        light = [i for i, c in enumerate(pal) if sum(c) > 450 and abs(c[0] - c[2]) < 40]       # the grey of the line
-        def grey(x, y):
-            return sum(1 for r in range(y, y + 16) for c in range(x, x + 24) if tim.idx[r * tim.w + c] in light)
-        self.assertGreater(grey(48, 16), 4)                         # the closed frame has the line
+        def line(x, y):
+            return sum(1 for r in range(y, y + 16) for c in range(x, x + 24) if tim.idx[r * tim.w + c] >= 13)
+        self.assertGreater(line(48, 16), 30)
         for x in (72, 96, 120):                                      # down, open, happy
-            self.assertEqual(grey(x, 16), 0, x)
+            self.assertEqual(line(x, 16), 0, x)
 
     def test_the_mesh_never_sinks_under_the_floor(self):
         for slot in (0, 2, 3, 4):
@@ -114,8 +113,8 @@ class NyokimonClips(unittest.TestCase):
         pose, _ = model.pose(0)
         pts = np.array([v for tri in animsheet.world_tris(model.m, pose, model.skel) for v in tri[0]])
         width, height, _ = np.ptp(pts, axis=0)
-        self.assertTrue(170 <= height <= 180, height)
-        self.assertTrue(160 <= width <= 175, width)
+        self.assertTrue(163 <= height <= 172, height)         # 0.8 x the approved mock-up, half the Tamer
+        self.assertTrue(200 <= width <= 220, width)          # the two leaves
         # Botamon's rest silhouette is 106 high x 144 wide; Bukamon's idle
         # is 185-194 high. The sprout must not disguise an undersized body.
         self.assertGreater(width, 144)
@@ -127,11 +126,11 @@ class NyokimonClips(unittest.TestCase):
                 self.assertLess(np.ptp(pts[:, 1]), 200, (slot, tick))
 
     def test_size_and_shadow_fix_do_not_grow_resident_data(self):
-        self.assertLessEqual(motionstorage.require(self.model, 3)['resident_bytes'], 26190)
+        self.assertLessEqual(motionstorage.require(self.model, 3)['resident_bytes'], 30400)   # below Bukamon's 31168
         parsed = mmd.MMD.parse(self.model, 3)
         primitives = [p.decode() for o in parsed.tmd.objects for p in o.prims]
-        self.assertEqual(len(primitives), 208)
-        self.assertEqual(sum(len(p['verts']) - 2 for p in primitives), 384)
+        self.assertEqual(len(primitives), 377)
+        self.assertEqual(sum(len(p['verts']) - 2 for p in primitives), 702)
 
     def test_every_other_program_is_koromons(self):
         record = babies.records()[473]
