@@ -109,15 +109,15 @@ class GuardromonRemodel(unittest.TestCase):
 
     def test_a_partner_with_no_remodel_hears_the_greeting_on_the_first_talk_only(self):
         bitset = set()
-        self.assertEqual(run('Agumon', 0, greeted=False, bitset=bitset)[0], ['greeting', 'u1'])
+        self.assertEqual(run('Agumon', 0, greeted=False, bitset=bitset)[0], ['greeting', 'remodel.incompatible'])
         self.assertIn(0x9021, bitset)
         for _ in range(2):
-            self.assertEqual(run('Agumon', 0, bitset=bitset)[0], ['u1'])
+            self.assertEqual(run('Agumon', 0, bitset=bitset)[0], ['remodel.incompatible'])
 
     def test_other_partners_are_turned_away(self):
         for name in sorted(set(SP) - set(ROWS)):
             spoken, charges, started = run(name, 0)
-            self.assertEqual((spoken, charges, started), (['u1'], [], []), name)
+            self.assertEqual((spoken, charges, started), (['remodel.incompatible'], [], []), name)
 
     def test_one_remodel_per_life(self):
         for name in ROWS:
@@ -125,7 +125,7 @@ class GuardromonRemodel(unittest.TestCase):
 
     def test_a_result_the_game_refuses_costs_nothing(self):
         for name, (fee, usual, chance, special) in ROWS.items():
-            self.assertEqual(run(name, 0, refused={SP[usual]}), (['u1'], [], []), name)
+            self.assertEqual(run(name, 0, refused={SP[usual]}), (['remodel.incompatible'], [], []), name)
 
     def test_a_refused_special_form_gives_the_usual_one(self):
         for name, (fee, usual, chance, special) in ROWS.items():

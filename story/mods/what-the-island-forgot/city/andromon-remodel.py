@@ -15,7 +15,8 @@
 #          Growlmon -> WarGrowlmon 30   Leomon -> GrapLeomon 30   Centarumon -> Assaultmon 30   Angemon, Devimon -> Andromon 30
 #          Andromon -> HiAndromon 30    Etemon -> MetalEtemon 30  Airdramon -> Megadramon 20, Gigadramon 10
 #
-# test_guardromon_remodel.py holds the same table and plays every row. The words are the base game's, but for the fees.
+# test_guardromon_remodel.py holds the same table and plays every row. The words are the base game's, but for the fees and the
+# refusals, which say "upgrade".
 from dw import *
 from dw.text import text
 from ..state import CARD_RIVAL_ANDROMON, ANDROMON_GREETED
@@ -103,14 +104,14 @@ def remodel_partner():
         jump_to_script(219, 53)
         return
     if engine.arg == 3:     # no remodel for this partner
-        andromon.say(t5.u1)
+        andromon.say(t("remodel.incompatible"))
         return
     raw.call_digimon_routine(DigimonRoutine.remodel)        # only asks
     if engine.arg == 2:
         andromon.say(t("remodel.once"))
         return
     if engine.arg == 0:
-        andromon.say(t5.u1)
+        andromon.say(t("remodel.incompatible"))
         return
     if partner.species in (Species.Nanimon, Species.Numemon, Species.Geremon, Species.Sukamon, Species.Mamemon, Species.ExVeemon,
                            Species.Dolphmon, Species.MasterTyrannomon, Species.MagnaAngemon, Species.Datamon):

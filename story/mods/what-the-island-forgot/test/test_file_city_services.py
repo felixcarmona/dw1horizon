@@ -89,8 +89,8 @@ class Andromon(unittest.TestCase):
         for species in (3, 318):  # Agumon and Gallantmon
             with self.subTest(species=species):
                 bitset = set()
-                self.assertEqual(self.conversation(species, greeted=False, bitset=bitset), (['original city greeting', 'remodel 1'], [], []))
-                self.assertEqual(self.conversation(species, bitset=bitset), (['remodel 1'], [], []))
+                self.assertEqual(self.conversation(species, greeted=False, bitset=bitset), (['original city greeting', 'remodel.incompatible'], [], []))
+                self.assertEqual(self.conversation(species, bitset=bitset), (['remodel.incompatible'], [], []))
 
     def test_card_rival_greets_then_offers_its_duel_until_beaten(self):
         # no remodel: the greeting (first talk), the offer (the jump ends the talk), "can't remodel" after "Not now"
@@ -98,14 +98,14 @@ class Andromon(unittest.TestCase):
             with self.subTest(progress=progress, beaten=beaten):
                 jumps, bitset = [], set()
                 spoken = self.conversation(3, progress=progress, beaten=beaten, jumps=jumps, greeted=False, bitset=bitset)
-                self.assertEqual(spoken, (['original city greeting'] + ([] if offered else ['remodel 1']), [], []))
+                self.assertEqual(spoken, (['original city greeting'] + ([] if offered else ['remodel.incompatible']), [], []))
                 self.assertEqual(jumps, [(219, 53, 22)] if offered else [])
                 jumps = []
                 spoken = self.conversation(3, progress=progress, beaten=beaten, jumps=jumps, bitset=bitset)
-                self.assertEqual(spoken, ([] if offered else ['remodel 1'], [], []))
+                self.assertEqual(spoken, ([] if offered else ['remodel.incompatible'], [], []))
                 self.assertEqual(jumps, [(219, 53, 22)] if offered else [])
         jumps = []
-        self.assertEqual(self.conversation(3, progress=1, not_now=True, jumps=jumps), (['remodel 1'], [], []))
+        self.assertEqual(self.conversation(3, progress=1, not_now=True, jumps=jumps), (['remodel.incompatible'], [], []))
         self.assertEqual(jumps, [])     # no double offer
 
     def test_remodelable_partner_is_offered_the_duel_before_the_remodel(self):
