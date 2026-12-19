@@ -120,7 +120,7 @@ class CupPrizes(unittest.TestCase):
 
     def test_beetle_cup_pays_8000_bits_and_the_item_of_its_final(self):
         # 2026-12-18 (Panon, council): Mega Horn (139) if the final is HerculesKabuterimon (60), Gran Jaw (140) if GranKuwagamon
-        # (210); C leaves the final's species in unsaved pstat 128 (engine.cup_final) when the rivals are drawn
+        # (210); C leaves the final's species in unsaved pstat 135 (engine.cup_final) when the rivals are drawn
         script = (ROOT / 'story/base/zones/beetle-land/s102-106/script.py').read_text()
         win = script.split('if tournament.cup == 22:', 1)[1].split('jump_to_script', 1)[0]
         self.assertIn('give(bits=8000)', win)
@@ -131,11 +131,11 @@ class CupPrizes(unittest.TestCase):
         types = (ROOT / 'typings/dw/__init__.pyi').read_text()
         self.assertIn('MegaHorn = 139', types)
         self.assertIn('GranJaw = 140', types)
-        self.assertIn('cup_final: Var    # var 128', types)
+        self.assertIn('cup_final: Var    # var 135', types)
         species = {p.name.split('-', 1)[1]: int(p.name.split('-', 1)[0]) for p in (ROOT / 'content/species').glob('*.json')}
         self.assertEqual((species['herculeskabuterimon.json'], species['grankuwagamon.json']), (60, 210))
         c = (ROOT / 'mods/patches/Beetle-Cup-six-rivals-from-every-Beetle-type-Rookie-.patch').read_text()
-        self.assertIn('#define PSTAT_CUP_FINAL 128', c)
+        self.assertIn('#define PSTAT_CUP_FINAL 135', c)
         self.assertIn('writePStat(PSTAT_CUP_FINAL, (uint8_t)STD_CUP_FINALIST);', c)
         for path in sorted(ROOT.glob('text/*/dialogue/beetle-land.json')):
             d = json.loads(path.read_text())

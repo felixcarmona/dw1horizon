@@ -1834,7 +1834,7 @@ class _engine:
     rite_keepsake: Var    # var 125: 1 from the rite of return to the rebirth after it: the baby keeps the happy farewell (unsaved)
     new_game_plus: Var    # var 126: 1 makes routine save_machine start a New Game Plus instead of opening the menu (unsaved)
     weather: Var    # var 127: the weather of the screen when it was loaded: 0 clear, 1 rain, 2 storm, 3 blizzard, 4 mist, 5 sandstorm, 6 heat (C, not saved)
-    cup_final: Var    # var 128: the species of the final of the Beetle Cup (HerculesKabuterimon or GranKuwagamon), written by C when the rivals are drawn; 0 in other cups (C, not saved)
+    cup_final: Var    # var 135: the species of the final of the Beetle Cup (HerculesKabuterimon or GranKuwagamon), written by C when the rivals are drawn; 0 in other cups (C, not saved)
     rewind_left: Var    # var 253: after digimon routine rewind_check: rewinds this egg has left (C, up to 255)
     music_mode: Var    # var 245
     object: Var    # var 247: CALL_ROUTINE argument: map object / script entity

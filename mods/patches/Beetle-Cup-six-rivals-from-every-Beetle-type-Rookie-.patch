@@ -143,7 +143,7 @@ index 2a03b486..9d69975b 100644
  #define STD_ARENA_FIRST_SECTOR	(MOD_LANGS * STD_NEW_CUPS * STD_NEW_CUP_SECTORS)
  static int16_t STD_ARENA_CUP;
 +static uint16_t STD_CUP_FINALIST; /* MOD (cup rules): the species of the final of a CUP_RULE_TAG_FINAL cup (the Beetle Cup), else 0; set by STD_pickOpponents */
-+#define PSTAT_CUP_FINAL 128 /* MOD (cup rules): unsaved pstat 128 (engine.cup_final in the story): the final of the Beetle Cup, for its prize script; 0 in the other cups */
++#define PSTAT_CUP_FINAL 135 /* MOD (cup rules): unsaved pstat 135 (engine.cup_final in the story): the final of the Beetle Cup, for its prize script; 0 in the other cups */
 +void writePStat(uint8_t index, uint8_t value);
 +
 +/* MOD (cup rules): is the species obtained by recruiting an NPC (CUP_TAG_RECRUIT: the bit that also keeps it out of the rule
