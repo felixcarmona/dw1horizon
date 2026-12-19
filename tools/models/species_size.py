@@ -18,6 +18,7 @@ The species record follows the model: height, radius, the condition bubble and
 the effect points attached to a bone.
 """
 import copy
+import importlib
 import os
 import sys
 
@@ -476,10 +477,17 @@ def palette(texture, parts):
     the red one; `set` (colour number -> rgb) replaces colours outright. Transparent colours (0) and the
     semi-transparency bit stay. The faces keep their rows, so every part of the model drawn with a row changes.
     A part with `copy` ([x0, y0, x1, y1], end excluded) and `to` ([x, y]) copies that block of the texture's pixels
-    instead."""
+    instead. A part with `finish` (a module, as in a row's `finish`) hands the texture to its `finish`, for what colours and
+    blocks cannot say."""
     tim = mmd.Tim4(texture)
     changed = 0
     for part in parts:
+        if 'finish' in part:
+            done = mmd.Tim4(importlib.import_module(part['finish']).finish(tim.to_bytes()))
+            changed += sum(a != b for a, b in zip(done.idx, tim.idx))
+            changed += sum(a != b for old, new in zip(tim.pal, done.pal) for a, b in zip(old, new))
+            tim = done
+            continue
         if 'copy' in part:
             (x0, y0, x1, y1), (x, y) = part['copy'], part['to']
             block = [list(tim.idx[v * tim.w + x0:v * tim.w + x1]) for v in range(y0, y1)]

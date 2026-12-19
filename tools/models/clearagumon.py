@@ -1,23 +1,25 @@
-"""PREVIEW ONLY: a black ClearAgumon (a possible future "BlackClearAgumon"). Nothing imports this and species 98 is
-unchanged; no build or release reads it.
+"""ClearAgumon (98) in black with green eyes, still see-through: the recolour of its own disc texture that its size
+row asks for (content/models/imports/sizes.json, a palette part {"finish": "tools.models.clearagumon"}).
 
-The colours are computed from ClearAgumon's own texture: each brick colour turns into a grey (yellow light, blue mid,
-red dark, green charcoal, as on the black ToyAgumon of Digital Card Battle), every entry keeping its semi-transparency
-bit, so the model is as see-through as ClearAgumon. The black of the eyes turns green with a black pupil: the four
-eye faces move to two spare palette rows.
+Each brick colour turns into a grey (yellow light, blue mid, red dark, green charcoal, as on the black ToyAgumon of
+Digital Card Battle), every palette entry keeping its semi-transparency bit. The black of the eyes turns green with a
+black pupil, in three indices of the eye's own palette rows that are freed first: each held a brick shade next to
+another one. The model is not touched.
 """
 import colorsys
-import struct
 
-from mmd import MMD, TMD, Tim4
+from mmd import Tim4
 
 BRICK_ROWS = (0, 1, 2, 3)
+# the texels of the white and grey bricks (palette row 4, their own indices): left alone. x0, y0, x1, y1, end excluded
+GREY_BRICKS = ((24, 24, 48, 40), (80, 40, 96, 48), (96, 24, 128, 40))
+MERGE = {2: 3, 4: 3, 5: 6}              # brick shade index -> the neighbouring shade that replaces it
 EYE_RECT = (96, 160, 0, 24)             # texels u0, u1, v0, v1 of the eye faces
 EYE_HALVES = ((128, 0), (96, 24))       # (first texel column, row in the whole eye) of the upper and lower half
-EYE_FACE_ROWS = {0: 5, 3: 6}            # palette row of an eye face -> the spare row it moves to
+EYE_ROWS = (0, 3)                       # palette rows of the eye's two halves
 EYE_BLACK = 11                          # the index of the eye's black
 GREY_INDICES = (11, 12, 13, 14, 15)     # the eye's black, greys and white
-PUPIL, IRIS_DARK, IRIS_LIGHT = 2, 4, 5  # indices the eye faces leave free
+PUPIL, IRIS_DARK, IRIS_LIGHT = 2, 4, 5  # the indices MERGE frees
 EYE_COLOURS = {PUPIL: (1, 1, 1), IRIS_DARK: (2, 13, 5), IRIS_LIGHT: (9, 24, 9)}
 
 
@@ -54,26 +56,17 @@ def _paint_eyes(tim):
         tim.idx[v * tim.w + u] = PUPIL if inner else IRIS_DARK if y < cy else IRIS_LIGHT
 
 
-def make(model, texture):
-    """ClearAgumon's (MMD, TIM) -> the black preview's."""
+def finish(texture):
+    """ClearAgumon's TIM bytes (its disc ALLTIM.TIM entry) -> the black one's."""
     tim = Tim4(texture)
+    for v in range(tim.h):
+        for u in range(tim.w):
+            if not any(x0 <= u < x1 and y0 <= v < y1 for x0, y0, x1, y1 in GREY_BRICKS):
+                tim.idx[v * tim.w + u] = MERGE.get(tim.idx[v * tim.w + u], tim.idx[v * tim.w + u])
     for r in BRICK_ROWS:
         tim.pal[r] = [_grey(c) for c in tim.pal[r]]
-    for row, spare in EYE_FACE_ROWS.items():
-        tim.pal[spare] = list(tim.pal[row])
+    for row in EYE_ROWS:
         for i, (r, g, b) in EYE_COLOURS.items():
-            tim.pal[spare][i] = b << 10 | g << 5 | r
+            tim.pal[row][i] = b << 10 | g << 5 | r
     _paint_eyes(tim)
-
-    off_anim = struct.unpack_from('<I', model, 4)[0]
-    tmd = TMD.parse(model, 8)
-    u0, u1, v0, v1 = EYE_RECT
-    for obj in tmd.objects:
-        for prim in obj.prims:
-            d = prim.decode()
-            row = (d['cba'] >> 6) - tim.cy
-            if row in EYE_FACE_ROWS and all(u0 <= u < u1 and v0 <= v < v1 for u, v in d['uv']):
-                raw = bytearray(prim.raw)
-                struct.pack_into('<H', raw, 6, d['cba'] & 63 | (tim.cy + EYE_FACE_ROWS[row]) << 6)
-                prim.raw = bytes(raw)
-    return model[:8] + tmd.build() + model[off_anim:], tim.to_bytes()
+    return tim.to_bytes()
