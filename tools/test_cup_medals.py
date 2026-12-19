@@ -102,6 +102,11 @@ class CupMedals(unittest.TestCase):
     def test_type_cups_ask_for_beetle_and_aberration(self):
         self.assertEqual(self.cups(3)[1], {18, 19, 20, 21, 22, 43})
 
+    def test_horizon_specialties_asks_for_every_specialty_cup(self):
+        """The original seven specialty cups (11 to 17) and Horizon's five (38 to 42), not Horizon's alone."""
+        row = next(r for r in rows() if r['medal'] == 25)
+        self.assertEqual(row['when'], ['allCups', *range(11, 18), *range(38, 43)])
+
     def test_attribute_cups(self):
         row, cups = self.cups(30)
         self.assertEqual(cups, {27, 28, 29})            # Vaccine, Data, Virus

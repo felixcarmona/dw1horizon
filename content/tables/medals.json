@@ -119,7 +119,7 @@
     },
     {"medal": 23, "when": ["tamerLevel", 10], "checkedBy": ["tick"], "note": "Master Tamer: tamer level 10"},
     {"medal": 24, "when": ["allCups", 30, 31, 32, 33, 34, 35, 36, 37], "checkedBy": ["tick"], "note": "the eight Field cups"},
-    {"medal": 25, "when": ["allCups", 11, 12, 13, 14, 15, 16, 17, 38, 39, 40, 41, 42], "checkedBy": ["tick"], "note": "the twelve specialty cups: Fire to Filth, Dark, Holy, Aqua, Blade, Gaia"},
+    {"medal": 25, "when": ["allCups", 11, 12, 13, 14, 15, 16, 17, 38, 39, 40, 41, 42], "checkedBy": ["tick"], "note": "the twelve specialty cups: the original seven (cups 11 to 17) and Dark, Holy, Aqua, Blade, Rock"},
     {"medal": 30, "when": ["allCups", 27, 28, 29], "checkedBy": ["tick"], "note": "Attribute Cups: the Vaccine (27), Data (28) and Virus (29) cups"},
     {
       "medal": 27,

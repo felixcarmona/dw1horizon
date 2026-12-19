@@ -9,7 +9,7 @@ medal of the rink's hardest cup ([curling](curling.md)). The rules are data:
 |---|---|---|
 | 0 | Grade Cups | the Grade E, D, C, B, A and S cups |
 | 1 | Version Cups | the V1, V2, V3, V4, V0 and VH cups |
-| 2 | Classic Specialties Cups | the original game's seven specialty cups, Fire to Filth |
+| 2 | Classic Specialties Cups | the original game's seven specialty cups, Fire to Dirty |
 | 3 | Type Cups | the Dino, Wing, Beast, Human, Beetle and Aberration cups (a save that has the medal keeps it) |
 | 4 | Arena Champion | 100 matches won in tournaments (not cups won); awarded as soon as the count is reached |
 | 5 | Classic Techniques | the 57 techniques of the original game learned |
@@ -43,7 +43,7 @@ medal of the rink's hardest cup ([curling](curling.md)). The rules are data:
 - Horizon Master, Horizon City, Full Collection and Chaos Breaker wait for their option (Chaos Breaker for two: the
   fight needs NEW DIGIMON and EXTENDED STORY, so its row lists both in `needs`). While it is off the medal is not shown in the
   Medals view, is not counted on the Player page and cannot be earned. A medal already earned is kept.
-- The Field cups and the Dark, Holy, Aqua, Blade and Gaia cups count from the version that added their win triggers
+- The Field cups and the Dark, Holy, Aqua, Blade and Rock cups count from the version that added their win triggers
   (`modCupWonTrigger`, [ids](../reference/ids.md)): a win from before left no record.
 - Chaos Breaker is given by the summit's scene (`arcs/postgame/chaos-lord.py`) after the NeoCrimson fight is won, on
   any difficulty, with the base's medal line; the scene can be played again in the Analogman cycle and gives it once.
