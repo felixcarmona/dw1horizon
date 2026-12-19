@@ -7,8 +7,8 @@ The design (a picture mock-up built on Botamon) turned into a model:
           silhouette from every yaw: the body and tip pushed out (one width all round, under the body too), and the white neck
   stem    a lathed tube, white at the foot fading to leaf green, a rounded notch between the leaf roots
   leaves  two bent leaves in a V, textured with Tanemon's leaf (torn edge filled, recoloured brighter)
-  face    Botamon's eyes moved two texels inward in every eye frame; a wide smile with a small lower lip painted into the
-          mouth window's closed frame (Botamon's open mouths stay for the clips that open it)
+  face    Botamon's eyes moved two texels inward in every eye frame; Tsunomon's mouth (closed, half open, wide open)
+          redrawn on the fur in place of Botamon's four mouth frames
 
 Everything is designed in GROUND space (world units, y negative = up) at the mock-up's size, scaled by SIZE and written
 into bone 2's local space. The mesh is four objects (body, stem, two leaves). The programs written here are Botamon's
@@ -23,6 +23,7 @@ motion on all six bones) on the output before encoding:
 Then set 473 in tools/derive/recipes/species-pins.json to the SHA-1s of edit.provider_output(473, ...).
 """
 from lib import *
+import collections
 import math
 sys.path.insert(0, REPO)
 from tools.models.field_animations.nyokimon_leaves import STEM_PIVOT, LEAF_PIVOTS
@@ -445,73 +446,73 @@ for frame in range(6):                       # 24 x 16 frames at u 48 + 24 i, dr
             if k:
                 idx[v, fu + u] = donor_idx[v, fu + min(23, u + k)]
 
-# mouth: the resting window (half a face, mirrored: |x| 0..47 at u 0..23, ground y -49..-22 at v 24..39) and the closed
-# frame at (48, 16). Three spare entries of the fur palette hold the line and its pale lip.
+# mouth: Tsunomon's three states (closed, half open, wide open), redrawn as our own lines on the fur. The window is half
+# a face, mirrored (|x| 0..47 at u 0..23, ground y -49..-22 at v 24..39); Botamon's four frames at (48 + 24 i, 16) keep
+# their places, so its programs open this mouth where they opened theirs. Spare entries of the fur palette hold the line,
+# the pale inner lip and the line's soft edge; the red is Botamon's.
 row = list(tim.pal[ROW_FUR])
-row[13], row[14], row[15] = c15((132, 132, 121)), c15((112, 112, 101)), c15((52, 52, 46))
+row[13], row[14], row[15] = c15((28, 28, 24)), c15((150, 150, 128)), c15((48, 48, 40))
 tim.pal[ROW_FUR] = row
+RED, DEEP = 1, 4                  # Botamon's own reds
+
+# half a mouth in (across from the middle, down) units
+UPPER = [(0, 1.5), (0.5, 4.5), (1.5, 6.3), (3, 7.3), (5, 8.6), (8, 9.1), (11.5, 9), (14, 7.9), (16, 6.4), (17.3, 4.6), (17.8, 2)]
+CHIN = {'closed': [(10, 9.1), (8, 10.5), (6.5, 11.5), (5, 12.6), (3, 13.8), (0, 14.2)],
+        'half': [(11.3, 9.1), (10, 11), (8, 13), (6, 15), (4, 16.6), (0, 17.3)],
+        'wide': [(12.2, 9.1), (11.5, 13), (10, 16), (8, 18.5), (6, 20.6), (3.5, 22), (0, 22.6)]}
+INNER = {'half': [(0, 6), (1.6, 6.6), (4, 8.6), (5.2, 10.5), (3, 12), (0, 12.3)],
+         'wide': [(0, 6), (3, 8), (6.6, 10), (7, 13), (5.6, 15.6), (3, 17), (0, 17.2)]}
+MOUTH_X, MOUTH_Y, MOUTH_TOP = 2.0, 1.08, -48.0         # ground units per mouth unit, ground y of unit 0
+LINE = 0.75
 
 
-def bez(p0, p1, p2, p3, n=200):
-    t = np.linspace(0, 1, n)[:, None]
-    P = np.array([p0, p1, p2, p3], float)
-    return (1 - t) ** 3 * P[0] + 3 * (1 - t) ** 2 * t * P[1] + 3 * (1 - t) * t ** 2 * P[2] + t ** 3 * P[3]
+def segment_distance(p, line):
+    best = 1e9
+    for a, b_ in zip(line, line[1:]):
+        a, d = np.array(a, float), np.subtract(b_, a)
+        s = min(1.0, max(0.0, float((p - a) @ d / (d @ d))))
+        best = min(best, float(np.linalg.norm(p - a - s * d)))
+    return best
 
 
-MOUTH_UP = 4                      # texels the whole mouth sits above Botamon's, in every mouth state
-LIFT = (0, -MOUTH_UP * 27 / 15)
-# half a smile in (|x|, ground y): corner, dip and middle of the W, then the small lower lip
-UPPER = np.vstack([bez((45.5, -37), (44, -31.5), (37, -28.8), (28, -28.8)), bez((28, -28.8), (19, -28.8), (10, -31.8), (0, -31.8))]) + LIFT
-LOWER = bez((12, -28.5), (11, -25), (6, -23.8), (0, -23.8)) + LIFT
+def inside(p, poly):
+    x, y, hit = p[0], p[1], False
+    for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]):
+        if (y0 > y) != (y1 > y) and x < x0 + (x1 - x0) * (y - y0) / (y1 - y0):
+            hit = not hit
+    return hit
 
 
-def near(pts, x, y):
-    return float(np.sqrt(((pts - (x, y)) ** 2).sum(1)).min())
-
-
-def mouth_texel(u, v, under):
-    """The palette index of window texel (u, v) with the smile drawn over `under`."""
-    cover = {13: 0, 14: 0, 15: 0}
-    n = 4
+def mouth_texel(u, v, state, under):
+    """The palette index of window texel (u, v) with that state's mouth drawn over `under`."""
+    n = 6
+    cover = collections.Counter()
+    # inside the lips: under the upper line's middle and over the chin's
+    mouth = [q for q in UPPER if q[0] <= CHIN[state][0][0]] + CHIN[state]
     for sy in range(n):
         for sx in range(n):
             x = abs((u + (sx + 0.5) / n - 0.5) * 47 / 23)
             y = -49 + (v - 24 + (sy + 0.5) / n - 0.5) * 27 / 15
-            up, low = near(UPPER, x, y), near(LOWER, x, y)
-            if up < 1.5:
-                cover[13] += 1
-            elif up < 3.0 and y > UPPER[np.abs(UPPER[:, 0] - x).argmin(), 1]:     # its shadow, under the line
-                cover[15] += 1
-            elif low < 1.5:
-                cover[14] += 1
-    total = sum(cover.values())
-    if total < n * n * 0.4:
-        return under
-    return max(cover, key=cover.get)
+            p = np.array((x / MOUTH_X, (y - MOUTH_TOP) / MOUTH_Y))
+            if segment_distance(p, UPPER) < LINE or segment_distance(p, CHIN[state]) < LINE:
+                cover['line'] += 1
+            elif state in INNER and inside(p, INNER[state]):
+                cover['red' if p[1] > 9.5 else 'deep'] += 1
+            elif state in INNER and inside(p, mouth):
+                cover['lip'] += 1
+    if cover['line'] >= n * n * 0.34:
+        return 13
+    if sum(cover.values()) >= n * n * 0.5:
+        return {'line': 13, 'red': RED, 'deep': DEEP, 'lip': 14}[cover.most_common(1)[0][0]]
+    return 15 if cover['line'] >= n * n * 0.18 else under
 
 
-for v in range(24, 40):
-    for u in range(24):
-        got = mouth_texel(u, v, int(idx[v, u]))
-        idx[v, u] = got
-        idx[v - 8, 48 + u] = got if got >= 13 else donor_idx[v - 8, 48 + u]
-
-# Botamon's open mouths (down, open, happy) rise with the smile. They reach the window's top, which stays put (the eyes
-# are right above), so their top edge stops there and they get flatter.
-for fu in (72, 96, 120):
-    was = donor_idx[16:32, fu:fu + 24]
-    mouth = ~np.isin(was, (6, 7, 8, 9))                 # everything that is not fur
-    now = was.copy()
-    for y, x in zip(*np.nonzero(mouth)):
-        column = was[~mouth[:, x], x]
-        now[y, x] = column[y % len(column)]
-    rows = np.nonzero(mouth.any(1))[0]
-    top, foot = rows.min(), rows.max() + 1
-    high, low = max(0, top - MOUTH_UP), foot - MOUTH_UP
-    for y in range(high, low):
-        sy = top + int((y - high + 0.5) * (foot - top) / (low - high))
-        now[y, mouth[sy]] = was[sy, mouth[sy]]
-    idx[16:32, fu:fu + 24] = now
+fur = donor_idx[16:32, 48:72]                    # Botamon's closed frame: the bare fur of the window
+for frame, state in enumerate(('closed', 'half', 'wide', 'wide')):
+    for v in range(16):
+        for u in range(24):
+            idx[16 + v, 48 + 24 * frame + u] = mouth_texel(u, v + 24, state, int(fur[v, u]))
+idx[24:40, 0:24] = idx[16:32, 48:72]             # the resting window
 
 # the leaf: Tanemon's, torn edge and bite filled, in Nyokimon's greens
 leaf_tim = mmd.load_tim(os.path.join(CH, 'ALLTIM.TIM'), LEAF_DONOR)

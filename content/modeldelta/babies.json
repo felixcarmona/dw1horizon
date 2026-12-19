@@ -76,8 +76,8 @@
    },
    "tim": {
     "delta": "content/modeldelta/babies/473-Nyokimon.TIM.mdelta",
-    "delta_sha256": "159ea8c09a562f04f206aee5c883f1d6d690a3bf6f37478b90288fc64b9ca54e",
-    "sha256": "c82bec727da9533a1d623ef8bfcfb5ed0fe7a071bf3144247923ddda9ee7f113",
+    "delta_sha256": "4c62139ca3c0012541674d775b161dbc8fb8ba12734e391a0a78f558733036df",
+    "sha256": "ffe7ffd346f59e869025b8b76f2bb62dc659df5ee00ff56fdf1602d5b87acdbd",
     "size": 18432
    },
    "extra_textures": [

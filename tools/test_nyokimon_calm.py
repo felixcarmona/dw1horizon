@@ -84,15 +84,15 @@ class NyokimonClips(unittest.TestCase):
                     self.assertGreaterEqual(eyes[i + 1][0] - tick, 2, slot)         # closed for two ticks or more
             self.assertEqual(sum(1 for _, src in eyes if src == (24, 0)), blinks, slot)
 
-    def test_an_open_mouth_replaces_the_closed_one(self):
-        # every mouth frame is the whole window: the smile (fur palette entries 13-15, painted by the authoring script)
-        # is in the closed frame and in no open/happy/down frame
+    def test_every_mouth_frame_holds_its_state_of_the_new_mouth(self):
+        # each mouth frame is the whole window: the line is fur palette entry 13, the red entries 1 and 4
         tim = mmd.Tim4(self.tim)
-        def line(x, y):
-            return sum(1 for r in range(y, y + 16) for c in range(x, x + 24) if tim.idx[r * tim.w + c] >= 13)
-        self.assertGreater(line(48, 16), 30)
-        for x in (72, 96, 120):                                      # down, open, happy
-            self.assertEqual(line(x, 16), 0, x)
+        def count(x, y, *entries):
+            return sum(1 for r in range(y, y + 16) for c in range(x, x + 24) if tim.idx[r * tim.w + c] in entries)
+        for x in (48, 72, 96, 120):                                  # closed, half open, wide open twice
+            self.assertGreater(count(x, 16, 13), 20, x)
+        self.assertEqual(count(48, 16, 1, 4), 0)
+        self.assertTrue(0 < count(72, 16, 1, 4) < count(96, 16, 1, 4))
 
     def test_the_mesh_never_sinks_under_the_floor(self):
         for slot in (0, 2, 3, 4):
