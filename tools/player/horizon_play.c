@@ -3095,6 +3095,8 @@ int main(int argc, char **argv) {
     if (tap_on && tap_start > 0) { tap_start--; bits |= 1 << 3; }
     else if (tap_on && tap_confirm > 0) { tap_confirm--; bits |= ((tap_ctx & 256u) ? 1 << 8 : 1 << 0); }   /* Confirm: Circle with JAPANESE CONTROLS, else Cross */
     if (tap_on && tap_cancel > 0) { tap_cancel--; bits |= 1 << 0; }
+    if (tap_on && tap_hint_frames > 0) { tap_hint_frames--; bits |= tap_hint_bit; }
+  if (tap_on && tap_holding) bits |= tap_hold_box.jp ? 1u << 0 : 1u << 9;   /* the cancel button, for as long as the finger is on it */
     if (tap_on && tap_dir_hold > 0 && tap_dir_id >= 0) { tap_dir_hold--; bits |= 1 << tap_dir_id; }
     if (tap_on && tap_hud_bit >= 0 && tap_hud_hold > 0) { tap_hud_hold--; bits |= 1 << tap_hud_bit; }
     pad2_bits = bits2;
