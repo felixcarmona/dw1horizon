@@ -183,7 +183,7 @@ TABLES = [
     ('evolutionFormula', 'SLUS_010.32', 'MOD_EVO_FORMULA', 62),
     ('newGame', 'SLUS_010.32', 'MOD_NEWGAME', 80),
     ('itemEffects', 'SLUS_010.32', 'MOD_ITEM_FX', 2816),
-    ('careRules', 'SLUS_010.32', 'MOD_CARE', 300),
+    ('careRules', 'SLUS_010.32', 'MOD_CARE', 302),
     ('modelScale', 'SLUS_010.32', 'MOD_MODEL_SCALE', 32),
     ('animatedTexture', 'SLUS_010.32', 'MOD_ANIM_TEXTURE', 64),
     ('careOverrides', 'SLUS_010.32', 'MOD_CARE_SPECIES', 1152),
@@ -435,7 +435,7 @@ NAMED_RULES = {
                'battle.timeCost', 'food.favouritePercent', 'food.favouriteHappiness', 'food.boostHour',
                'food.sicknessDie', 'medicine.injuryDie', 'medicine.sicknessDie',
                'sulk.recoverGain', 'tired.subTirednessGain', 'poop.eat.reachNear', 'poop.eat.reachFar', 'poop.eat.farFrom',
-               'poop.eat.species[0]', 'poop.eat.species[1]'],
+               'poop.eat.species[0]', 'poop.eat.species[1]', 'firstDay.graceTime'],
     'tamerLevel': ['yearHappy.chance', 'yearHappy.happiness', 'yearUnhappy.chance', 'yearUnhappy.happinessBelow', 'eatsPoop.chance',
                    'sleepsLate.chance', 'chip.chance', 'evolvesToChampion.chance', 'evolvesToUltimate.chance',
                    'evolvesToMega.chance', 'rebirth.percentPerLevel', 'lostLife.forgetBase', 'lostLife.forgetPerLevel']
@@ -463,7 +463,7 @@ TIME_SLOTS = {'careRules': {'sleep.tiredness.period', 'sleep.sleepyPeriod', 'sle
                             'area.period', 'tired.exhaustedPeriod', 'hunger.foodPeriod', 'hunger.starvePeriod',
                             'hunger.emptyWeightPeriod', 'hunger.emptyStomachPeriod', 'hunger.tiredAfter', 'hunger.tiredPeriod',
                             'hunger.energyPeriod', 'poop.period', 'poop.holdScale', 'sickness.period', 'sickness.areaAfter',
-                            'lifetime.period', 'battle.timeCost', 'food.boostHour'}}
+                            'lifetime.period', 'battle.timeCost', 'food.boostHour', 'firstDay.graceTime'}}
 FRAME_SECONDS = 3
 # the fight runs in real time, one logic tick every 50 ms (20 Hz at any presented frame rate): its durations are written in milliseconds
 # and become ticks in the table; a key in EXTRA_MS is the longest extra wait of a die (the slot holds its number of faces: ms / tick + 1)

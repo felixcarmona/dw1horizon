@@ -233,6 +233,7 @@ def step4():    # section 55
     take(bits=50000)
     raw.set_inventory_size(10)
     give(Item.Meat, 20)    # Horizon: a start kit (the original leaves 0 bits and no items)
+    give(Item.Bandage, 5)
     give(bits=1000)
     partner.face(tamer)
     wait(250)

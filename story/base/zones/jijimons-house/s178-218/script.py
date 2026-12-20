@@ -172,69 +172,109 @@ def use5():    # section 85
         jijimon.say(text.ngplus.intro_2)
         tamer.turn(0)
         wait(250)
-    narrator.say(t85.u2)
-    if engine.game_beaten and engine.new_game_plus_unlocked:   # a New Game Plus run that saved the island again
-        match narrator.choose(a=t85.m0.o0, p=text.rewind.partner, e=text.ngplus.menu, b=t85.m0.o1):
-            case "a":
+    narrator.say(text.machine.ask)
+    if engine.game_beaten or engine.new_game_plus_unlocked:   # more than the rite behind its row
+        match narrator.choose(s=text.machine.save, c=text.machine.record, d=text.rite.menu, b=text.machine.exit):
+            case "s":
                 hide_hud()
+                engine.new_game_plus.set(2)   # the machine's save screen
                 call(Routine.save_machine)
                 return
-            case "p":
-                match narrator.choose(d=text.rite.menu, r=text.rewind.menu, b=t85.m0.o1):   # the box shows 4 rows
-                    case "d":
-                        jump_to_script(212, 74)
-                    case "r":
-                        jump_to_script(212, 76)
-                    case _:
-                        return
-            case "e":
-                jump_to_script(212, 75)
-            case "b":
+            case "c":
+                hide_hud()
+                engine.new_game_plus.set(3)   # the machine's battle registration
+                call(Routine.save_machine)
                 return
+            case "d":
+                if engine.game_beaten and engine.new_game_plus_unlocked:   # a New Game Plus run that saved the island again
+                    if partner.level < Level.champion:
+                        match narrator.choose(d=text.rite.menu_locked, r=text.rewind.menu, e=text.ngplus.menu, b=text.machine.exit):
+                            case "d":
+                                jump_to_script(212, 74)
+                            case "r":
+                                jump_to_script(212, 76)
+                            case "e":
+                                jump_to_script(212, 75)
+                            case _:
+                                return
+                    else:
+                        match narrator.choose(d=text.rite.menu, r=text.rewind.menu, e=text.ngplus.menu, b=text.machine.exit):
+                            case "d":
+                                jump_to_script(212, 74)
+                            case "r":
+                                jump_to_script(212, 76)
+                            case "e":
+                                jump_to_script(212, 75)
+                            case _:
+                                return
+                elif engine.new_game_plus_unlocked:   # a New Game Plus run: the partner can be rewound
+                    if partner.level < Level.champion:
+                        match narrator.choose(d=text.rite.menu_locked, r=text.rewind.menu, b=text.machine.exit):
+                            case "d":
+                                jump_to_script(212, 74)
+                            case "r":
+                                jump_to_script(212, 76)
+                            case _:
+                                return
+                    else:
+                        match narrator.choose(d=text.rite.menu, r=text.rewind.menu, b=text.machine.exit):
+                            case "d":
+                                jump_to_script(212, 74)
+                            case "r":
+                                jump_to_script(212, 76)
+                            case _:
+                                return
+                else:   # every run must save the island before it can restart
+                    if partner.level < Level.champion:
+                        match narrator.choose(d=text.rite.menu_locked, e=text.ngplus.menu, b=text.machine.exit):
+                            case "d":
+                                jump_to_script(212, 74)
+                            case "e":
+                                jump_to_script(212, 75)
+                            case _:
+                                return
+                    else:
+                        match narrator.choose(d=text.rite.menu, e=text.ngplus.menu, b=text.machine.exit):
+                            case "d":
+                                jump_to_script(212, 74)
+                            case "e":
+                                jump_to_script(212, 75)
+                            case _:
+                                return
             case _:
                 return
-        return
-    if engine.new_game_plus_unlocked:   # a New Game Plus run: the partner can be rewound
-        match narrator.choose(a=t85.m0.o0, d=text.rite.menu, r=text.rewind.menu, b=t85.m0.o1):
-            case "a":
+    elif partner.level < Level.champion:   # greyed: choosing it, Jijimon says why not yet
+        match narrator.choose(s=text.machine.save, c=text.machine.record, d=text.rite.menu_locked, b=text.machine.exit):
+            case "s":
                 hide_hud()
+                engine.new_game_plus.set(2)   # the machine's save screen
+                call(Routine.save_machine)
+                return
+            case "c":
+                hide_hud()
+                engine.new_game_plus.set(3)   # the machine's battle registration
                 call(Routine.save_machine)
                 return
             case "d":
                 jump_to_script(212, 74)
-            case "r":
-                jump_to_script(212, 76)
-            case "b":
-                return
             case _:
                 return
-        return
-    if engine.game_beaten:   # every run must save the island before it can restart
-        match narrator.choose(a=t85.m0.o0, d=text.rite.menu, e=text.ngplus.menu, b=t85.m0.o1):
-            case "a":
+    else:
+        match narrator.choose(s=text.machine.save, c=text.machine.record, d=text.rite.menu, b=text.machine.exit):
+            case "s":
                 hide_hud()
+                engine.new_game_plus.set(2)   # the machine's save screen
+                call(Routine.save_machine)
+                return
+            case "c":
+                hide_hud()
+                engine.new_game_plus.set(3)   # the machine's battle registration
                 call(Routine.save_machine)
                 return
             case "d":
                 jump_to_script(212, 74)
-            case "e":
-                jump_to_script(212, 75)
-            case "b":
-                return
             case _:
                 return
-        return
-    match narrator.choose(a=t85.m0.o0, d=text.rite.menu, b=t85.m0.o1):
-        case "a":
-            hide_hud()
-            call(Routine.save_machine)
-            return
-        case "d":
-            jump_to_script(212, 74)
-        case "b":
-            return
-        case _:
-            return
 
 @house.on_use(2)
 def use2():    # section 82

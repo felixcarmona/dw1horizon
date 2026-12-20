@@ -1,0 +1,89 @@
+From 15b81b6cd3a47c86b4d9ddfdfa7fdbdb4123ea54 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 20 Dec 2026 10:46:05 +0100
+Subject: [PATCH] Start a new game's partner fed, settled and awake
+
+---
+ include/dw/level.h      |  4 +++-
+ src/main/main.c         |  1 +
+ src/main/partner_impl.c | 23 ++++++++++++++++++++++-
+ 3 files changed, 26 insertions(+), 2 deletions(-)
+
+diff --git a/include/dw/level.h b/include/dw/level.h
+index 23ac6762..4f8f63b8 100644
+--- a/include/dw/level.h
++++ b/include/dw/level.h
+@@ -124,7 +124,8 @@ int32_t modTamerPerk(int32_t slot);
+  * A period or a threshold left out (-1) switches its rule off; an amount left out counts as 0. Periods are logic frames: 20 = one game minute,
+  * 1200 = one game hour. The direction of each amount (a loss, a gain) is its name and stays in the code.
+  */
+-#define MOD_CARE_SIZE		150
++#define MOD_CARE_SIZE		151
++#define MOD_CARE_FIRST_GRACE	150 /* frames of game time a new game's first partner has before it can be hungry or need to go */
+ #define MOD_CARE_SLEEP_TIRED_PERIOD	0
+ #define MOD_CARE_SLEEP_TIRED_PERCENT	1
+ #define MOD_CARE_SLEEP_SLEEPY_AT	2
+@@ -312,6 +313,7 @@ int32_t careHas(int32_t slot);
+ int32_t careAmt(int32_t slot);
+ int32_t carePercent(int32_t slot);
+ int32_t careDie(int32_t slot);
++void modFirstPartnerGrace(void);
+ void careClamp(int16_t *value, int32_t minSlot, int32_t maxSlot);
+ /* a species' own values: {species, slot, value} rows, ended by species -1 (the rest of the table is filled with -1 at build) */
+ #define MOD_CARE_OVERRIDE_MAX	192
+diff --git a/src/main/main.c b/src/main/main.c
+index ac1ee1f4..64be3b17 100644
+--- a/src/main/main.c
++++ b/src/main/main.c
+@@ -3535,6 +3535,7 @@ int32_t main(void)
+ 			partnerId = modNewGameStarter();
+ 			initializePartner(partnerId, 0, 0, 0, 0, 0, 0);
+ 			modInitializeStarterTechniques(partnerId);
++			modFirstPartnerGrace(); /* MOD (first day) */
+ 			setDigimonRaised(partnerId);
+ 			modPartnerLineStart(); /* MOD (partner rewind): the starter's line */
+ 			initializeMap();
+diff --git a/src/main/partner_impl.c b/src/main/partner_impl.c
+index 43452d0e..833465d3 100644
+--- a/src/main/partner_impl.c
++++ b/src/main/partner_impl.c
+@@ -1090,6 +1090,22 @@ static const uint8_t CHEERFUL_SLOTS[] = {
+ 	MOD_CARE_SLEEP_INJ_HAPPY, MOD_CARE_FEED_FULL_HAPPY, MOD_CARE_WILD_HAPPY, MOD_CARE_LOST_HAPPY, MOD_CARE_FLED_HAPPY,
+ };
+ 
++/* MOD (first day): the partner a new game starts with has a full stomach, is not hungry and does not need to go for
++ * MOD_CARE_FIRST_GRACE (tickSleepMechanics keeps it awake that first morning too) */
++void modFirstPartnerGrace(void)
++{
++	int32_t type = PARTNER_ENTITY.digimonEntity.entity.type;
++	int32_t grace = careAmt(MOD_CARE_FIRST_GRACE);
++
++	if (grace == 0) {
++		return;
++	}
++	PARTNER_PARA.energyLevel = RAISE_ROW(type).energyCap;
++	PARTNER_PARA.foodLevel = grace / 20;
++	PARTNER_PARA.nextHungerHour = (modNewGame(MOD_NG_START_HOUR) + grace / 1200) % 24;
++	PARTNER_PARA.poopLevel = grace / 200;
++}
++
+ int32_t careAmt(int32_t slot)
+ {
+ 	int32_t v = careGet(slot);
+@@ -1264,7 +1280,12 @@ void tickSleepMechanics(void)
+ 			}
+ 		} else if (PARTNER_PARA.wakeupHour >
+ 			   PARTNER_PARA.sleepyHour) {
+-			if ((HOUR >= PARTNER_PARA.sleepyHour) &&
++			/* MOD (first day): a night owl does not start the game asleep on its feet */
++			int32_t start = modNewGame(MOD_NG_START_HOUR);
++			int32_t firstMorning = careAmt(MOD_CARE_FIRST_GRACE) != 0 && YEAR == 0 && DAY == 0 &&
++					       PARTNER_PARA.sleepyHour <= start && start < PARTNER_PARA.wakeupHour;
++
++			if (!firstMorning && (HOUR >= PARTNER_PARA.sleepyHour) &&
+ 			    (HOUR < PARTNER_PARA.wakeupHour)) {
+ 				PARTNER_PARA.condition |= 1;
+ 			}
+-- 
+2.56.0
+

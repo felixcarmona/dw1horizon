@@ -1,7 +1,7 @@
 # New Game Plus
 
-Once the island is saved, the save machine in Jijimon's house (screens 218 and 205) offers **New Game+** next to saving
-and the rite of return. Jijimon explains it and asks twice; then the adventure starts again from the questions of the
+Once the island is saved, the save machine in Jijimon's house (screens 218 and 205) offers **New Game+** behind its
+**Rebirth** row, with the rite of return. Jijimon explains it and asks twice; then the adventure starts again from the questions of the
 first day. Jijimon does not ask boy or girl, the tamer's name or the Look page: the tamer keeps the name and the look of
 the run before. As in a new game, he first asks whether the player already has a Digimon: No runs the seven questions
 about the partner, Yes opens the carousel of starters ([balance.md](balance.md#jijimons-starter-quiz)); either way the
