@@ -1,0 +1,77 @@
+From 2fd579c24640471e23ed3cc0a3ef00a9bb35b2a8 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 20 Dec 2026 10:58:26 +0100
+Subject: [PATCH] Open the save machine on the screen its menu asked for
+
+---
+ src/main/main_menu.c | 19 +++++++++++++++----
+ 1 file changed, 15 insertions(+), 4 deletions(-)
+
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index feee74bd..b8b82fce 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -421,6 +421,8 @@ static void modDrawSlotName(char *name, int32_t y);
+ static void modDrawSlot2(char *str, int32_t x, int32_t y, int32_t slot2);
+ static int32_t MOD_REG_LIST_LONG;
+ static int32_t MOD_SAVE_SLOTS_LONG;
++/* MOD (save machine menu): the script's menu asked for the save (2) or the battle registration (3) screen */
++static int32_t MOD_SAVE_MACHINE_ASKED;
+ /* MOD (sleep menu): its rows as wide as the longer option measures, never narrower than the original's 0x54 */
+ #define SLEEP_TEXT_W		0x54
+ static int32_t MOD_SLEEP_W = SLEEP_TEXT_W;
+@@ -3610,7 +3612,7 @@ void tickMainMenu(void)
+ 				TARGET_MENU = 0x3E;
+ 			}
+ 		} else {
+-			TARGET_MENU = 0x3C;
++			TARGET_MENU = MOD_SAVE_MACHINE_ASKED == 3 ? 9 : 0x3C;
+ 		}
+ 		break;
+ 
+@@ -3628,7 +3630,7 @@ void tickMainMenu(void)
+ 			}
+ 			break;
+ 		case 2:
+-			TARGET_MENU = 0x3C;
++			TARGET_MENU = MOD_SAVE_MACHINE_ASKED == 3 ? 0x3D : 0x3C;
+ 			break;
+ 		}
+ 		break;
+@@ -3806,7 +3808,7 @@ void tickMainMenu(void)
+ 	case 0x46:
+ 		if ((CHANGED_INPUT == CANCEL_BUTTON) || (CHANGED_INPUT == CONFIRM_BUTTON)) {
+ 			playSound(0, 3);
+-			TARGET_MENU = 0x45;
++			TARGET_MENU = MOD_SAVE_MACHINE_ASKED == 3 ? 9 : 0x45;
+ 		}
+ 		break;
+ #if VERSION_IS(JP_TRIAL) || VERSION_IS(JP_BOMBOM)
+@@ -6137,7 +6139,8 @@ void modMenuVsBattle(int32_t trial)
+ void openSaveMachine(void)
+ {
+ 	loadMenuOverlay();
+-	if (readPStat(126)) { /* MOD (New Game Plus): asked by the save machine's script */
++	MOD_SAVE_MACHINE_ASKED = readPStat(126);
++	if (MOD_SAVE_MACHINE_ASKED == 1) { /* MOD (New Game Plus): asked by the save machine's script */
+ 		modNewGamePlusReset();
+ 		MOD_CHEATS_TRANSITION = 3;
+ 		return;
+@@ -6149,6 +6152,14 @@ void openSaveMachine(void)
+ 	if (DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type).level < 3) {
+ 		TARGET_MENU = 0x46;
+ 	}
++	if (MOD_SAVE_MACHINE_ASKED == 2) {
++		TARGET_MENU = 0x45;
++	} else if (MOD_SAVE_MACHINE_ASKED == 3 && TARGET_MENU == 0x3C) {
++		TARGET_MENU = 0x3D;
++		SAVE_FILE.saves[0] = SAVE_FILE.saves[1];
++		SAVE_RETRY_RETURN_MENU = 0x3D;
++	}
++	writePStat(126, 0);
+ 
+ 	if ((MEMORY_CARD_ID == -1) || (MEMORY_CARD_SLOT == -1)) {
+ 		TARGET_MENU = 0x44;
+-- 
+2.56.0
+

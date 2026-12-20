@@ -23,7 +23,7 @@
     },
     "zones/file-city/s193-238/script.py": {
       "original_sha256": "0fa1b9ec8a34ae01c6b91f1aa627b027cf5593f1240097dd3e382bca58c47598",
-      "authored_sha256": "2ec4987b81a84c57237d14eeb21275a65a15a84e551646c5be8cd8c178bf3ba2",
+      "authored_sha256": "152bf6366e82ebdf3082743994da8ee88d4dc94d4b2cf9223cc579f7a72f7589",
       "reason": "Horizon starter kit after inventory reset"
     },
     "zones/gear-savanna/s075-78/script.py": {
@@ -668,12 +668,12 @@
     },
     "zones/jijimons-house/s165-205/script.py": {
       "original_sha256": "a0cd906aa9a9ec8491609766ce69ed713d222a9aa97292d3bc6af32628279139",
-      "authored_sha256": "2132af0af29127b7fa0a2dd2d83f926eba2787016f90841a40ea1e1eaede065f",
+      "authored_sha256": "b121a32f547daf7042feef979b1464da20981b7a4eda310727cb1dedc6136314",
       "reason": "The rite of return: a third option on the save machine menu sends a grown partner back to the egg (script 212 section 74), and the reborn baby keeps a happy farewell; The rite of return: a third option on the save machine menu sends a grown partner back to the egg (script 212 section 74), and the reborn baby keeps a happy farewell; The rite of return: a third option on the save machine menu sends a grown partner back to the egg (script 212 section 74), and the reborn baby keeps a happy farewell; New Game Plus: the save machine of Jijimon's house starts the adventure again, and in a New Game Plus run gives the partner its earlier form back"
     },
     "zones/jijimons-house/s178-218/script.py": {
       "original_sha256": "d6f7b28ea5c0c58f57b68b4ee846073f6e921316c846c8efad9078e03d17f7be",
-      "authored_sha256": "adb90cfa01e98269b3c68df1e2a8964b61df026ffc588d3e954ae864de13d812",
+      "authored_sha256": "4270a4e2e9274d367befd2a0457530f10beac34c5760dbd55aec9b8776fcf0ed",
       "reason": "The rite of return: a third option on the save machine menu sends a grown partner back to the egg (script 212 section 74), and the reborn baby keeps a happy farewell; The rite of return: a third option on the save machine menu sends a grown partner back to the egg (script 212 section 74), and the reborn baby keeps a happy farewell; The rite of return: a third option on the save machine menu sends a grown partner back to the egg (script 212 section 74), and the reborn baby keeps a happy farewell; New Game Plus: the save machine of Jijimon's house starts the adventure again, and in a New Game Plus run gives the partner its earlier form back"
     },
     "zones/ogre-fortress/s047-47/script.py": {
