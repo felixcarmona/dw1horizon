@@ -1,0 +1,177 @@
+From 3446989a9f6ddba074914b6c80b0c0adbbf8e9d6 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 20 Dec 2026 11:09:50 +0100
+Subject: [PATCH] Status tree: a button on the partner's Status tab opens its
+ evolution tree
+
+Top right of the Status tab, CONFIRM or a tap: the chart's detail view of the partner's species in the status window. Back returns to the Status tab.
+---
+ src/main/game_menu.c     | 92 +++++++++++++++++++++++++++++++++++++++-
+ text/main/game_menu.yaml |  6 +++
+ 2 files changed, 96 insertions(+), 2 deletions(-)
+
+diff --git a/src/main/game_menu.c b/src/main/game_menu.c
+index bfd2cf0a..06c3cefd 100644
+--- a/src/main/game_menu.c
++++ b/src/main/game_menu.c
+@@ -2768,6 +2768,74 @@ static void renderDigimonTraitsView(void)
+ 	traitsView();
+ }
+ 
++/*
++ * MOD (status tree): a button on the Status tab's top right (CONFIRM, or a tap on it) shows the partner's evolution
++ * tree, the chart's detail view, in the status window: MENU_STATE 2 waits for MENU, 3 is the tree. Back leaves it
++ * for the Status tab, whose text is drawn again (the tree wrote over it).
++ */
++#define STATUS_TREE_X	0x4e
++#define STATUS_TREE_Y	(-0x50)
++#define STATUS_TREE_W	60
++#define STATUS_TREE_V	0x60 /* a row of the text area the Status tab leaves free */
++static const char statusTreeKey[] = STATUS_STR_TREE_KEY;
++static const char statusTreeText[] = STATUS_STR_TREE;
++static void chartTextForget(void);
++
++static __attribute__((noinline)) void statusTreeLabel(void)
++{
++	char *btn = (char *)statusTreeKey;
++	char *str = (char *)statusTreeText;
++	int32_t gap = measureStringMode(btn, FIT_TIGHT) + 6;
++	int32_t mode = fitStringMode(str, STATUS_TREE_W - 4 - gap);
++	int32_t x = (STATUS_TREE_W - gap - measureStringMode(str, mode)) / 2;
++
++	setTextColor(MOD_OPT_BUTTONS ? 10 : 6);
++	drawStringMode(btn, x, STATUS_TREE_V, FIT_TIGHT);
++	setTextColor(1);
++	drawStringMode(str, x + gap, STATUS_TREE_V, mode);
++}
++
++static void statusTreeRender(void)
++{
++	if (MENU_STATE == 3) {
++		renderEvoChartDetail();
++	}
++}
++
++/* the Status tab's button, and the tree while it is open; 1 while the tree has the input */
++static __attribute__((noinline)) int32_t statusTreeTick(void)
++{
++	if (MENU_STATE == 1) {
++		if (isKeyDown(CONFIRM_BUTTON) != 0) {
++			playerMenuQueued = 0;
++			MENU_STATE = 2;
++			MENU_SUB_STATE = 0;
++			playSound(0, 3);
++			return 1;
++		}
++		return 0;
++	}
++	if (MENU_STATE == 2) {
++		if (playerMenuRead() && drawEvoChartStrings(0) == 1) {
++			chartDetailOpen(PARTNER_ENTITY.digimonEntity.entity.type);
++			UI_BOX_DATA[2].finalPos = UI_BOX_DATA[1].finalPos; /* the detail view's X is its box's */
++			MENU_STATE = 3;
++		}
++		return 1;
++	}
++	if (chartDetailInput()) {
++		return 1;
++	}
++	if (isKeyDown(CANCEL_BUTTON) != 0) {
++		chartTextForget();
++		closeMenuOverlay();
++		MENU_STATE = 0;
++		MENU_SUB_STATE = 0;
++		playSound(0, 4);
++	}
++	return 1;
++}
++
+ void tickDigimonMenu(void)
+ {
+ 	int8_t equippedSlot;
+@@ -2775,7 +2843,9 @@ void tickDigimonMenu(void)
+ 	int16_t previousY;
+ 	int32_t i;
+ 
+-	if ((DIGIMON_MENU_STATE != 1) ||
++	if (DIGIMON_MENU_STATE == 0 && MENU_STATE >= 2) { /* MOD (status tree) */
++		statusTreeTick();
++	} else if ((DIGIMON_MENU_STATE != 1) ||
+ 	    ((DIGIMON_MENU_STATE == 1) && (MENU_STATE == 1))) {
+ 		if ((CHANGED_INPUT & 0x2000) && (MENU_STATE != 0)) {
+ 			DIGIMON_MENU_STATE++;
+@@ -2809,6 +2879,10 @@ void tickDigimonMenu(void)
+ 			}
+ 			playSound(0, 3);
+ 		}
++		/* MOD (status tree): not on the press that leaves or changes the tab */
++		if (DIGIMON_MENU_STATE == 0 && MENU_STATE == 1 && isKeyDown(CANCEL_BUTTON) == 0) {
++			statusTreeTick();
++		}
+ 	} else if (MENU_STATE == 6) {
+ 		if (isKeyDown(CANCEL_BUTTON) != 0) {
+ 			for (i = 0; i < 3; i++) {
+@@ -2907,7 +2981,11 @@ void renderDigimonMenu(void)
+ 	tabs = DIGIMON_MENU_VIEWS;
+ 	switch (DIGIMON_MENU_STATE) {
+ 	case 0:
+-		renderDigimonStatsView();
++		if (MENU_STATE >= 2) {
++			statusTreeRender(); /* MOD (status tree) */
++		} else {
++			renderDigimonStatsView();
++		}
+ 		break;
+ 	case 1:
+ 		renderDigimonMovesView();
+@@ -4356,6 +4434,8 @@ void renderDigimonStatsView(void)
+ 		break;
+ 	case 1:
+ 		renderSeparatorLines(STATS_VIEW_LINES, 6, 5);
++		renderString(0, STATUS_TREE_X, STATUS_TREE_Y, STATUS_TREE_W, 0xc, 0, STATUS_TREE_V, 5, 1); /* MOD (status tree) */
++		renderInsetBox(160 + STATUS_TREE_X, 118 + STATUS_TREE_Y, STATUS_TREE_W, 14, 5);
+ 		for (j = 0; j < 9; j++) {
+ 			sr = &STATS_VIEW_TEXT[j];
+ 			renderString(3, statsPanelX(sr->posX, sr->posY), sr->posY + 1, sr->uvWidth, 0xc, sr->uvX, sr->uvY, 5, 1);
+@@ -6635,6 +6715,13 @@ static __attribute__((noinline)) void chartCardRender(int32_t target)
+ }
+ 
+ /* the detail closed: the overview's rows of the text area are drawn again */
++static void chartTextForget(void)
++{
++	CHART_POPUP = 0;
++	CHART_CARD_ID = -1;
++	CHART_TEXT_TAKEN = 0;
++}
++
+ static void chartCardRelease(void)
+ {
+ 	RECT rect;
+@@ -7298,6 +7385,7 @@ int32_t drawDigimonStatsStrings(void)
+ 			STATS_CARE_LABEL_W[i] = drawStringMode(STATS_CARE_LABELS[i], i << 6, STATS_CARE_TEXT_V,
+ 			                                       fitStringMode(STATS_CARE_LABELS[i], 0x24));
+ 		}
++		statusTreeLabel(); /* MOD (status tree) */
+ 
+ 		return 1;
+ 	}
+diff --git a/text/main/game_menu.yaml b/text/main/game_menu.yaml
+index 130f4478..ca639315 100644
+--- a/text/main/game_menu.yaml
++++ b/text/main/game_menu.yaml
+@@ -262,6 +262,12 @@ CHART_TEXT:
+     CHART_STR_MEGA:
+       ja: "Mega"
+       en_us: "Mega"
++    STATUS_STR_TREE_KEY:
++      ja: "△"
++      en_us: "△"
++    STATUS_STR_TREE:
++      ja: "Tree"
++      en_us: "Tree"
+     CHART_STR_STAT_HP:
+       ja: "HP"
+       en_us: "HP"
+-- 
+2.56.0
+
