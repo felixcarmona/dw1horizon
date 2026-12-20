@@ -71,7 +71,7 @@ def use1():    # section 81
                         return
                     case "back":
                         pass
-                    case _:
+                    case "leave" | _:
                         return
             case _:
                 return

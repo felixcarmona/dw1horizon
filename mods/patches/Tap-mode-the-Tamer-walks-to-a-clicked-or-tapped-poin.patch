@@ -1,4 +1,4 @@
-From c7dfa5e6cc19c3d6d7f815e0d2f59378165f39f3 Mon Sep 17 00:00:00 2001
+From aa44eb9f31088befea2b82964c5d7fbd7fbedae1 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -11,13 +11,13 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/btl/battle_main.c           |    2 +
  src/dget/dget.c                 |   30 +-
  src/doo2/doo2.c                 |   35 +-
- src/duel/duel.c                 |   90 ++-
+ src/duel/duel.c                 |   90 +-
  src/fish/fish.c                 |   43 +-
  src/main/battle_tick.c          |   42 +-
  src/main/bubble.c               |   35 +-
  src/main/city_residents_extra.h |    4 +-
  src/main/clock.c                |    3 +
- src/main/game_menu.c            |  411 +++++++++-
+ src/main/game_menu.c            |  411 ++++++++-
  src/main/inventory.c            |  103 ++-
  src/main/main.c                 |   37 +-
  src/main/main_menu.c            |   74 ++
@@ -25,13 +25,14 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/mod_feed.c             |   24 +-
  src/main/mod_lab_menu.inc       |   40 +-
  src/main/mod_tapexits.inc       |  329 ++++++++
- src/main/mod_tapmod.c           |  734 ++++++++++++++++++
- src/main/mod_tapnav.inc         |  632 +++++++++++++++
+ src/main/mod_tapmod.c           |  759 +++++++++++++++++
+ src/main/mod_tapnav.inc         |  632 ++++++++++++++
  src/main/model.c                |    2 +
  src/main/new_game.c             |    5 +-
+ src/main/overworld.c            |    6 +-
  src/main/script_common.c        |   72 +-
  src/main/script_textbox.c       |   41 +-
- src/main/tamer.c                | 1291 ++++++++++++++++++++++++++++++-
+ src/main/tamer.c                | 1374 ++++++++++++++++++++++++++++++-
  src/main/ui.c                   |    5 +
  src/main/utils2.c               |   13 +
  src/main/world_object.c         |    3 +
@@ -40,7 +41,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/std/std_main.c              |    2 +
  src/trn/trn_block.h             |   12 +-
  src/vs/vs_combat.c              |    2 +
- 35 files changed, 4278 insertions(+), 86 deletions(-)
+ 36 files changed, 4390 insertions(+), 88 deletions(-)
  create mode 100644 src/main/mod_tapexits.inc
  create mode 100644 src/main/mod_tapmod.c
  create mode 100644 src/main/mod_tapnav.inc
@@ -2416,10 +2417,10 @@ index 00000000..a96933d9
 +};
 diff --git a/src/main/mod_tapmod.c b/src/main/mod_tapmod.c
 new file mode 100644
-index 00000000..f4be6a35
+index 00000000..337973f7
 --- /dev/null
 +++ b/src/main/mod_tapmod.c
-@@ -0,0 +1,734 @@
+@@ -0,0 +1,759 @@
 +/* PORTALS (tap mode): a map's exits lie on its outermost tiles, where a finger hardly lands, so each gets a portal a
 + * little way in; touching it takes that exit. The battle heap has no room for this code, and tap mode needs the 8 MB
 + * machine anyway: it is linked into extra RAM (.TAP, config/us/overlay.ld) and read from TAPMOD.BIN (tamer.c). */
@@ -2871,6 +2872,12 @@ index 00000000..f4be6a35
 +}
 +
 +/* ---- the picture: a pool of light on the ground, a column rising from it, rings and sparks climbing in it (additive) ---- */
++/* The portal lies under everything that stands on the map (the Tamer walks into it). A cliff or a tree in the foreground
++ * would hide it, so its pool, rim and column are drawn again, fainter, in front of the scenery: the first slot behind the
++ * screen's own things (the world's shapes start at 33). */
++#define PORTAL_UNDER 0xFFD
++#define PORTAL_GHOST 40 /* not 32 or later in the list: the game moves the draw offset there */
++static int32_t portalSlot = PORTAL_UNDER;
 +static void portalQuad(SVECTOR *v, int32_t r0, int32_t g0, int32_t b0, int32_t r1, int32_t g1, int32_t b1)
 +{
 +	POLY_G4 *p = (POLY_G4 *)GsGetWorkBase();
@@ -2886,6 +2893,10 @@ index 00000000..f4be6a35
 +		c = r1;
 +		r1 = b1; g1 = g1 * 2 / 3; b1 = c / 4;
 +	}
++	if (portalSlot == PORTAL_GHOST) {
++		r0 = r0 * 5 / 8; g0 = g0 * 5 / 8; b0 = b0 * 5 / 8;
++		r1 = r1 * 5 / 8; g1 = g1 * 5 / 8; b1 = b1 * 5 / 8;
++	}
 +	setRGB0(p, r0, g0, b0);
 +	setRGB1(p, r0, g0, b0);
 +	setRGB2(p, r1, g1, b1);
@@ -2894,7 +2905,7 @@ index 00000000..f4be6a35
 +	*(long *)&p->x1 = xy[1];
 +	*(long *)&p->x2 = xy[2];
 +	*(long *)&p->x3 = xy[3];
-+	AddPrim(ACTIVE_ORDERING_TABLE->org + 0xFFD, p);
++	AddPrim(ACTIVE_ORDERING_TABLE->org + portalSlot, p);
 +	GsSetWorkBase((PACKET *)(p + 1));
 +}
 +
@@ -2972,12 +2983,27 @@ index 00000000..f4be6a35
 +			v[3].vx += 12;
 +			portalQuad(v, 220 * f / 110, 240 * f / 110, 255 * f / 110, 60 * f / 110, 120 * f / 110, 200 * f / 110);
 +		}
++		portalSlot = PORTAL_GHOST;
++		for (i = 0; i < 16; i++) {
++			portalBand(v, x, z, i, 0, y, 110, y);
++			portalQuad(v, 90, 170, 255, 40, 90, 200);
++			portalBand(v, x, z, i, 124, y, 142, y);
++			portalQuad(v, 150, 220, 255, 0, 0, 0);
++			f = 10 - ((i + (t >> 3)) & 3);
++			portalBand(v, x, z, i, 112, y, 136, y - 420);
++			portalQuad(v, 5 * f, 12 * f, 22 * f, 0, 0, 0);
++		}
++		portalSlot = PORTAL_UNDER;
 +		drawn = 1;
 +	}
 +	if (drawn) { /* (added last to its slot, so it is set before the quads are drawn) */
 +		mode = (DR_TPAGE *)GsGetWorkBase();
 +		setDrawTPage(mode, 1, 1, getTPage(0, 1, 0, 0));
-+		AddPrim(ACTIVE_ORDERING_TABLE->org + 0xFFD, mode);
++		AddPrim(ACTIVE_ORDERING_TABLE->org + PORTAL_UNDER, mode);
++		GsSetWorkBase((PACKET *)(mode + 1));
++		mode = (DR_TPAGE *)GsGetWorkBase(); /* the ghosts' blend */
++		setDrawTPage(mode, 1, 1, getTPage(0, 1, 0, 0));
++		AddPrim(ACTIVE_ORDERING_TABLE->org + PORTAL_GHOST, mode);
 +		GsSetWorkBase((PACKET *)(mode + 1));
 +	}
 +}
@@ -3835,6 +3861,37 @@ index 983dad10..e34f730d 100644
  	LIGHT_DATA.light[0].vx = 0x1e;
  	LIGHT_DATA.light[0].vy = 0x64;
  	LIGHT_DATA.light[0].vz = 0x1e;
+diff --git a/src/main/overworld.c b/src/main/overworld.c
+index 42e2acec..521577cb 100644
+--- a/src/main/overworld.c
++++ b/src/main/overworld.c
+@@ -143,6 +143,8 @@ void NPCEntityTickTrackingTamer2(MapDigimonEntity *mapDigimon, Entity *entity,
+                                  TamerEntity *tamer, int32_t instanceId, int32_t animId);
+ void NPCEntityTickTrackingTamer4(MapDigimonEntity *mapDigimon, Entity *entity,
+                                  TamerEntity *tamer, int16_t instanceId);
++extern int16_t tapDir; /* tamer.c */
++int32_t tapAimPass(int32_t id);
+ int32_t entityCheckCollision(Entity *a, Entity *entity, int32_t c, int32_t d);
+ void removeTriangleMenu(void);
+ void closeInventoryBoxes(void);
+@@ -1734,7 +1736,7 @@ void NPCEntityTickOverworld(int32_t instanceId, MapDigimonEntity *mapDigimon)
+ 			if (NPC_COLLISION_STATE[instanceId - 2] == 0 &&
+ 			    tamerGetState() == 0) {
+ 				entity->anim.animFlag |= 2;
+-				if (NPC_ENTITIES[instanceId - 2].autotalk != 0 /* MOD: 2 too (btl.c) */ &&
++				if (NPC_ENTITIES[instanceId - 2].autotalk != 0 /* MOD: 2 too (btl.c) */ && !(tapDir >= 0 && tapAimPass(instanceId)) /* MOD (tap mode) */ &&
+ 				    IS_SCRIPT_PAUSED == 1) {
+ 					removeTriangleMenu();
+ 					closeInventoryBoxes();
+@@ -1748,7 +1750,7 @@ void NPCEntityTickOverworld(int32_t instanceId, MapDigimonEntity *mapDigimon)
+ #else
+ 			if (NPC_COLLISION_STATE[instanceId - 2] == 0 &&
+ 			    tamerGetState() == 0 &&
+-			    NPC_ENTITIES[instanceId - 2].autotalk != 0 /* MOD: 2 too (btl.c) */) {
++			    NPC_ENTITIES[instanceId - 2].autotalk != 0 /* MOD: 2 too (btl.c) */ && !(tapDir >= 0 && tapAimPass(instanceId)) /* MOD (tap mode) */) {
+ 				entity->anim.animFlag |= 2;
+ 				if (IS_SCRIPT_PAUSED == 1) {
+ 					removeTriangleMenu();
 diff --git a/src/main/script_common.c b/src/main/script_common.c
 index ed96cede..572935b6 100644
 --- a/src/main/script_common.c
@@ -4074,7 +4131,7 @@ index 21951467..15716e6d 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 8c34d801..a02655ca 100644
+index 8c34d801..f9101c21 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -1,8 +1,10 @@
@@ -4088,7 +4145,7 @@ index 8c34d801..a02655ca 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -498,7 +500,1282 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -498,7 +500,1363 @@ void tamerTickOverworld(int16_t instanceId)
  	tickAnimation(&TAMER_ENTITY.entity);
  }
  
@@ -4128,7 +4185,7 @@ index 8c34d801..a02655ca 100644
 +static int16_t tapWX, tapWZ;
 +static int16_t tapPX, tapPY; /* the tapped picture point, moved to its feet for one behind a counter */
 +static uint8_t tapStuck;
-+static int16_t tapDir = -1; /* the exact heading of this tick's walk step, -1 none: while it holds, nothing blocks him */
++int16_t tapDir = -1; /* the exact heading of this tick's walk step, -1 none: while it holds, nothing blocks him */
 +
 +
 +/* the ground point (at the Tamer's height) that the picture shows at (sx, sy): the camera scrolls with the Tamer, so a trip
@@ -4302,7 +4359,7 @@ index 8c34d801..a02655ca 100644
 +
 +/* the pad's directions for a heading of the walk (0..7: +x, +x+z, +z, ... as navDX/navDZ). A heading h of the Tamer moves him
 + * by (-sin h, -cos h), and Down is the camera's own heading, rounded to an eighth (tamerTickWalkingInner) */
-+static uint32_t tapPad(int32_t hd)
++static uint32_t tapPlanPad(int32_t hd)
 +{
 +	static const uint16_t pad[8] = { 0x4000, 0xc000, 0x8000, 0x9000, 0x1000, 0x3000, 0x2000, 0x6000 };
 +	int16_t rotation = getMapRotation();
@@ -4315,7 +4372,7 @@ index 8c34d801..a02655ca 100644
 +}
 +
 +/* the heading (0..7) nearest the way from the Tamer to a world point */
-+static int32_t tapToward(int32_t dx, int32_t dz)
++static int32_t tapPlanToward(int32_t dx, int32_t dz)
 +{
 +	int32_t ax = abs(dx), az = abs(dz), hx = dx > 0 ? 0 : 4, hz = dz > 0 ? 2 : 6;
 +
@@ -4328,6 +4385,83 @@ index 8c34d801..a02655ca 100644
 +	return dx > 0 ? (dz > 0 ? 1 : 7) : (dz > 0 ? 3 : 5);
 +}
 +
++/* walking by tap, a Digimon that fights on touch is walked past: a fight is for a Tamer standing still (the one tapped is
++ * still met). Its number is entityCheckCollision's own */
++__attribute__((noinline)) int32_t tapAimPass(int32_t id)
++{
++	NPCEntity *n = &NPC_ENTITIES[id - 2];
++
++	return tapNpc != id - 2 && n->autotalk != 0 && n->digimonEntity.stats.base.moves[0] != 0xff;
++}
++
++/* a chest within reach of this tile (checkChestCollision's own square) */
++static __attribute__((noinline)) int32_t tapAimChest(int32_t idx)
++{
++	int32_t i;
++
++	for (i = 0; i < 8; i++) {
++		if (CHEST_ARRAY[i].item != ITEM_NONE && abs(idx % 100 - CHEST_ARRAY[i].tileX) <= 1 && abs(idx / 100 - CHEST_ARRAY[i].tileY) <= 1) {
++			return 1;
++		}
++	}
++	return 0;
++}
++
++/* a tap on the drawing of a thing that is used with Confirm: a chest, or a solid thing standing up behind its Confirm area
++ * (a machine, a shop). The ground under such a finger is behind the thing, so the thing is found by where it is drawn:
++ * above its foot, on the screen. 1 when tapWX, tapWZ are set to it */
++static __attribute__((noinline)) int32_t tapAimThing(int16_t sx, int16_t sy)
++{
++	int32_t i, k, dx, dy, dd, best = -1, bestd = 0x7fffffff;
++	int16_t x, y, z;
++
++	for (i = 0; i < 10000 + 8; i++) {
++		int32_t chest = i >= 10000;
++		int32_t idx = i;
++
++		if (chest) {
++			if (CHEST_ARRAY[i - 10000].item == ITEM_NONE) {
++				continue;
++			}
++			idx = CHEST_ARRAY[i - 10000].tileY * 100 + CHEST_ARRAY[i - 10000].tileX;
++		} else if (!tapAsks(idx)) {
++			continue;
++		}
++		x = tapCenterX(idx);
++		y = TAMER_ENTITY.entity.posData->location.vy;
++		z = tapCenterZ(idx);
++		worldPosToScreenPos2(&x, &y, &z);
++		dx = sx - x;
++		dy = sy - y;
++		if (dx < -18 || dx > 18 || dy > 10 || dy < (chest ? -36 : -72)) {
++			continue;
++		}
++		dd = dx * dx + dy * dy;
++		if (dd >= bestd) {
++			continue;
++		}
++		if (!chest) { /* something solid must stand behind the area: open ground above one is just ground */
++			for (k = 1; k <= 4; k++) {
++				tapSolve(x, y - k * 8);
++				if (tapKind(tapTileOf(tapWX, tapWZ)) == 2) {
++					break;
++				}
++			}
++			if (k > 4) {
++				continue;
++			}
++		}
++		bestd = dd;
++		best = idx;
++	}
++	if (best < 0) {
++		return 0;
++	}
++	tapWX = tapCenterX(best);
++	tapWZ = tapCenterZ(best);
++	return 1;
++}
++
 +/* the ground point of a tap. A tap on a solid thing with a Confirm area beside it (a training machine, a sign) means that
 + * area: the ground under the finger is looked at, then a little further down the screen (the thing stands up from its foot) */
 +static void tapAim(int16_t sx, int16_t sy)
@@ -4337,8 +4471,12 @@ index 8c34d801..a02655ca 100644
 +	for (k = 0; k <= 4; k++) {
 +		tapSolve(sx, sy + k * 8);
 +		t = tapTileOf(tapWX, tapWZ);
-+		if (k == 0 && tapAsks(t)) {
-+			return;
++		if (k == 0) {
++			if (tapAsks(t) || tapAimThing(sx, sy)) {
++				return;
++			}
++			tapSolve(sx, sy); /* (tapAimThing looked at other points) */
++			t = tapTileOf(tapWX, tapWZ);
 +		}
 +		if (tapKind(t) != 2) {
 +			continue;
@@ -4503,7 +4641,7 @@ index 8c34d801..a02655ca 100644
 +	if (tapNpc >= 0) {
 +		return 1;
 +	}
-+	if (tapKind(tapGoalTile) == 0 && !tapAsks(tapGoalTile)) {
++	if (tapKind(tapGoalTile) == 0 && !tapAsks(tapGoalTile) && !tapAimChest(tapGoalTile)) {
 +		return 0;
 +	}
 +	for (i = 0; i < 8; i++) {
@@ -4697,7 +4835,7 @@ index 8c34d801..a02655ca 100644
 +		navBusy = 0;
 +		tapGoalTile = -1;
 +		tapDir = _atan(aimZ - z, aimX - x) & 0xfff;
-+		bits = tapPad(tapToward(aimX - x, aimZ - z)) | 8;
++		bits = tapPlanPad(tapPlanToward(aimX - x, aimZ - z)) | 8;
 +		MOD_TAP_STEER = bits & 0xf000;
 +		return bits;
 +	}
@@ -4765,7 +4903,7 @@ index 8c34d801..a02655ca 100644
 +					return 0;
 +				}
 +				tapDir = _atan(ez, ex) & 0xfff;
-+				bits = tapPad(tapToward(ex, ez)) | 8;
++				bits = tapPlanPad(tapPlanToward(ex, ez)) | 8;
 +				MOD_TAP_STEER = bits & 0xf000;
 +				return bits;
 +			}
@@ -4803,7 +4941,7 @@ index 8c34d801..a02655ca 100644
 +		return 0;
 +	}
 +	tapDir = _atan(aimZ - z, aimX - x) & 0xfff; /* (entityLookAtLocation's own angle) */
-+	bits = tapPad(tapToward(aimX - x, aimZ - z)) | 8; /* the pad is pressed too: the run's animation and the camera go by it */
++	bits = tapPlanPad(tapPlanToward(aimX - x, aimZ - z)) | 8; /* the pad is pressed too: the run's animation and the camera go by it */
 +	MOD_TAP_STEER = bits & 0xf000;
 +	return bits;
 +}
@@ -5371,7 +5509,7 @@ index 8c34d801..a02655ca 100644
  {
  	int16_t rotation;
  	int16_t quadrant;
-@@ -575,6 +1852,10 @@ void tamerTickWalkingState(void)
+@@ -575,6 +1933,10 @@ void tamerTickWalkingState(void)
  		setTamerDirection((int16_t)(rotation + 0xc00));
  	}
  
@@ -5382,29 +5520,31 @@ index 8c34d801..a02655ca 100644
  	checkItemPickup();
  	checkMapInteraction();
  	if (modFeedTick()) { /* Square care is available only while ordinary field control remains. */
-@@ -651,6 +1932,8 @@ next:
+@@ -651,6 +2013,10 @@ next:
  	}
  }
  
 +static uint8_t tapTrigger(uint8_t trigger); /* tap mode's portals, below */
 +
++int32_t tapAimPass(int32_t id);
++
  void checkMapInteraction(void)
  {
  	int16_t collision;
-@@ -658,6 +1941,12 @@ void checkMapInteraction(void)
+@@ -658,6 +2024,12 @@ void checkMapInteraction(void)
  
  	collision = entityCheckCollision(&PARTNER_ENTITY.digimonEntity.entity,
  	                                 &TAMER_ENTITY.entity, 0, 0);
 +	/* MOD (tap mode): a tap walk is never stopped or slid: the way keeps off the walls by itself. A Digimon stops him only
 +	 * to talk */
 +	if ((tapDir >= 0) && ((collision == 10) || ((collision >= 2) && (collision < 10) &&
-+	    (NPC_ENTITIES[collision - 2].autotalk == 0) && ((CHANGED_INPUT & CONFIRM_BUTTON) == 0)))) {
++	    (((NPC_ENTITIES[collision - 2].autotalk == 0) && ((CHANGED_INPUT & CONFIRM_BUTTON) == 0)) || tapAimPass(collision))))) {
 +		collision = -1;
 +	}
  	if ((collision >= 2) && (collision < 10)) {
  		TAMER_ENTITY.entity.anim.animFlag |= 2;
  		/* MOD: autotalk 2 (touch talk, runs from other fights, btl.c) talks on touch like 1 */
-@@ -679,7 +1968,7 @@ void checkMapInteraction(void)
+@@ -679,7 +2051,7 @@ void checkMapInteraction(void)
  		return;
  	}
  
