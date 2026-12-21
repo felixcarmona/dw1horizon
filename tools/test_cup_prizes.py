@@ -40,7 +40,10 @@ def extras():
     return out
 
 
-def script_prizes():
+OFF = ROOT / 'mods/patches/NEW-DIGIMON-off-the-cup-medals-and-prizes-that-still.patch'   # the card with NEW DIGIMON off
+
+
+def script_prizes(new_digimon=True):
     """{cup: (bits / 1000, count, [item ids])} of the winner's branch of scripts 214 and 220."""
     ids = dict((n, int(v)) for n, v in re.findall(r'^    (\w+) = (\d+)$', (ROOT / 'typings/dw/__init__.pyi').read_text()
                                                   .split('class Item(')[1].split('\nclass ')[0], re.M))
@@ -51,7 +54,16 @@ def script_prizes():
         win = text.split('if engine.result == 3:', 1)[1]
         win = re.split(r'\n    (?:elif engine\.result|if tournament\.cup)', win)[0]
         cup = None
+        skip = None
         for line in win.splitlines():
+            # a prize that asks engine.arg (digimon routine new_digimon_check) has one branch per value of NEW DIGIMON
+            depth = len(line) - len(line.lstrip())
+            if skip is not None and (not line.strip() or depth > skip):
+                continue
+            skip = None
+            if line.strip().startswith('if engine.arg != 0:' if not new_digimon else 'else:    # off:'):
+                skip = depth
+                continue
             m = re.search(r'tournament\.cup == (\d+)(?: and roll == \d+)?:', line)
             if m:
                 cup = int(m.group(1))
@@ -91,6 +103,17 @@ class CupPrizes(unittest.TestCase):
             self.assertEqual(row, (bits, count, items[0]), cup)
             self.assertEqual(items[1:], more.get(cup, []), cup)
 
+    def test_new_digimon_off_pays_an_item_that_works(self):
+        """Items 132 to 140 ask for species that are off: those cups pay the item they paid before, on the card too."""
+        card = {int(c): int(i) for c, i in re.findall(r'^\+\s+case (\d+): return (\d+);', OFF.read_text(), re.M)}
+        on, off = script_prizes(), script_prizes(False)
+        changed = {c: i for c, (_, _, i) in off.items() if i != on[c][2]}
+        self.assertEqual(changed, {c: [i] for c, i in card.items() if c != 22})
+        self.assertEqual(sorted(card), [13, 14, 15, 22, 38, 39, 41, 42])   # 22: the Beetle Cup, by its final (cupAlt)
+        for cup in set(card) - {22}:
+            self.assertEqual(off[cup][:2], on[cup][:2], cup)
+            self.assertLess(off[cup][2][0], 132, cup)
+
     def test_version_cups_pay_5000_bits_and_their_item(self):
         # 2026-12-17 (Panon): V1 Rainbowhorn, V2 Blue Crystal, V3 Iron Hoof, V4 Mono Stone, V0 the Koga laws
         ids = dict((n, int(v)) for n, v in re.findall(r'^    (\w+) = (\d+)$', (ROOT / 'typings/dw/__init__.pyi').read_text()
@@ -128,6 +151,9 @@ class CupPrizes(unittest.TestCase):
         self.assertEqual(win.count('give(Item.GranJaw)'), 2)
         self.assertEqual(win.count('give(Item.MegaHorn)'), 2)
         self.assertNotIn('GiantMeat', win)
+        # with NEW DIGIMON off (engine.arg 0) the two finals pay the disc's Beetle items instead
+        self.assertEqual(win.count('give(Item.ScissorJaw)'), 2)
+        self.assertEqual(win.count('give(Item.HornHelmet)'), 2)
         types = (ROOT / 'typings/dw/__init__.pyi').read_text()
         self.assertIn('MegaHorn = 139', types)
         self.assertIn('GranJaw = 140', types)

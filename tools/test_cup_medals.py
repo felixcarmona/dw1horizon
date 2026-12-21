@@ -91,6 +91,11 @@ class CupWonFlags(unittest.TestCase):
             self.assertEqual({number[f] for f in script[name]}, {won[c] for c in table[medal][1:]}, name)
         first, count = table[2][1:]
         self.assertEqual({number[f] for f in script['type_cup']}, set(range(first, first + count)))
+        # the V-H Cup takes no original Digimon: with NEW DIGIMON off neither the script nor the desk's count asks for it
+        arena = (ROOT / 'story/base/zones/libraries/s204/script.py').read_text()
+        self.assertIn('if cup_won.version_h or engine.arg == 0:', arena)
+        patch = (ROOT / 'mods/patches/NEW-DIGIMON-off-the-cup-medals-and-prizes-that-still.patch').read_text()
+        self.assertIn('if (i == 44 && !end && !MOD_OPT_NEW_DIGIMON) {', patch)
 
 
 class CupMedals(unittest.TestCase):
