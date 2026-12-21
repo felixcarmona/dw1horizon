@@ -607,10 +607,17 @@ static void picture_rect(int ww, int wh, int *dx, int *dy, int *dw, int *dh, int
   *dw = ww; *dh = (int)(ww / aspect + 0.5f);
   if (*dh > wh) { *dh = wh; *dw = (int)(wh * aspect + 0.5f); }
   *dx = (ww - *dw) / 2; *dy = (wh - *dh) / 2;
+  float shown_w = (float)frame_w;   /* the part of the frame's width that is on screen */
+  if (ww < wh) {   /* a portrait window, as present() lays it out: the picture on top (below the notch), a wide one cut to its 4:3 middle */
+#ifdef HORIZON_PHONE
+    if (aspect > 4.0f / 3) { shown_w = frame_w * (4.0f / 3) / aspect; aspect = 4.0f / 3; }
+#endif
+    *dw = ww; *dh = (int)(ww / aspect + 0.5f); *dx = 0; *dy = tap_on ? (wh - *dh) / 2 : (int)overlay_safe_top;
+  }
   *pic_w = (int)(240 * aspect + 0.5f);
 #ifdef TAP_CTX_WALK
   if (have_frame && frame_w) {   /* the frame's lines at its own width's scale: 224 of the console's 240 */
-    int lines = (int)((float)frame_h * *pic_w / frame_w + 0.5f);
+    int lines = (int)((float)frame_h * *pic_w / shown_w + 0.5f);
     if (lines >= 200 && lines <= 240) tap_lines = lines;
   }
 #endif
@@ -643,7 +650,7 @@ static void present(bool last) {
 #ifdef HORIZON_IOS
     screen_insets(wh);
 #endif
-    if (ww < wh) dy = wh - dh - (int)overlay_safe_top;   /* a portrait window: the picture on top, the controls below it */
+    if (ww < wh) dy = tap_on ? (wh - dh) / 2 : wh - dh - (int)overlay_safe_top;   /* a portrait window: the picture on top, the controls below it (touch has none: the picture in the middle) */
     overlay_pic_bottom = ww < wh ? overlay_safe_top + (float)dh : 0;
     gl.BindFramebuffer(GL_READ_FRAMEBUFFER, frame_is_hw ? fbo : sw_fbo);
     int sy0 = 0, sy1 = (int)frame_h, sx0 = sx, sx1 = sx + sw;
@@ -2702,6 +2709,10 @@ int main(int argc, char **argv) {
 #endif
     wide_width = wide_width_for(settings_wide, sw, sh);
     if (settings_wide == WIDE_AUTO) {
+#ifdef HORIZON_PHONE
+      if (menu_orient == ORIENT_PORTRAIT) wide_width = 0;   /* locked upright: the screen shows the picture's 4:3 middle, so the game draws just that (its camera, HUD and taps then agree with what is seen) */
+      else
+#endif
       if (settings_auto_width >= 0) wide_width = settings_auto_width;
       else { settings_auto_width = wide_width; settings_save(); }
     }

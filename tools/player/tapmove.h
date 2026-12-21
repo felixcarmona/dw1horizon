@@ -119,9 +119,15 @@ static void tap_press(int wx, int wy, int dx, int dy, int dw, int dh, int pic_w,
     return;
   }
   if (is_new && down) {   /* a button named on screen: that button, and no tap */
+    int best = -1, bd = 0x7fffffff;   /* rows of prompts are closer together than a rectangle is tall: the one whose middle is nearest the touch */
     for (int k = 0; k < TAP_HINTS; k++) {
       const TapHint *t = &tap_hints[k];
       if (!t->ttl || tap_state.x < t->x || tap_state.x >= t->x + t->w || tap_state.y < t->y || tap_state.y >= t->y + t->h) continue;
+      int d = abs(tap_state.y - (t->y + t->h / 2)) * 4 + abs(tap_state.x - t->x) / 8;
+      if (d < bd) { bd = d; best = k; }
+    }
+    if (best >= 0) {
+      const TapHint *t = &tap_hints[best];
       tap_hint_bit = t->bit == 1 ? 1u << 0 : t->bit == 2 ? 1u << 9 : t->bit == 4 ? 1u << 8 : 1u << 1;   /* cross, triangle, circle, square */
       tap_hint_frames = 6; tap_over_ui = true; tap_ox = wx; tap_oy = wy; tap_lx = wx; tap_ly = wy; tap_swiped = true; tap_multi = false; tap_held = 0; tap_defer = false; tap_state.down = 0; tap_dirty = true;
       return;

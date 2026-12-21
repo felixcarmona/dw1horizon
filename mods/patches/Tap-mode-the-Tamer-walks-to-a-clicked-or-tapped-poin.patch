@@ -1,4 +1,4 @@
-From e99b3cac7bda7ad034cc5a6a4e95f8733c88830a Mon Sep 17 00:00:00 2001
+From 21e6825ab95dae31e463cbc3c8e63032752a8e1b Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -16,7 +16,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/battle_tick.c          |   42 +-
  src/main/bubble.c               |   35 +-
  src/main/city_residents_extra.h |    4 +-
- src/main/clock.c                |    3 +
+ src/main/clock.c                |    8 +-
  src/main/font.c                 |   14 +
  src/main/game_menu.c            |  462 ++++++++-
  src/main/inventory.c            |  103 +-
@@ -26,15 +26,15 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/mod_feed.c             |   26 +-
  src/main/mod_lab_menu.inc       |   40 +-
  src/main/mod_qol.c              |   11 +
- src/main/mod_tapexits.inc       |  329 +++++++
- src/main/mod_tapmod.c           |  835 ++++++++++++++++
- src/main/mod_tapnav.inc         |  632 +++++++++++++
+ src/main/mod_tapexits.inc       |  329 ++++++
+ src/main/mod_tapmod.c           |  838 ++++++++++++++++
+ src/main/mod_tapnav.inc         |  632 ++++++++++++
  src/main/model.c                |    2 +
  src/main/new_game.c             |    5 +-
  src/main/overworld.c            |    9 +-
  src/main/script_common.c        |   72 +-
  src/main/script_textbox.c       |   41 +-
- src/main/tamer.c                | 1580 ++++++++++++++++++++++++++++++-
+ src/main/tamer.c                | 1657 ++++++++++++++++++++++++++++++-
  src/main/ui.c                   |    5 +
  src/main/utils2.c               |   19 +
  src/main/world_object.c         |    3 +
@@ -43,7 +43,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/std/std_main.c              |    2 +
  src/trn/trn_block.h             |   12 +-
  src/vs/vs_combat.c              |    2 +
- 38 files changed, 4752 insertions(+), 94 deletions(-)
+ 38 files changed, 4835 insertions(+), 96 deletions(-)
  create mode 100644 src/main/mod_tapexits.inc
  create mode 100644 src/main/mod_tapmod.c
  create mode 100644 src/main/mod_tapnav.inc
@@ -664,7 +664,7 @@ index 49b8a53ab..5405832ac 100644
 +#define CITY_RESIDENTS_EXTRA_COUNT 19
 +static const uint16_t CITY_RESIDENTS_EXTRA[] = {184, 185, 193, 219, 229, 235, 241, 243, 257, 263, 273, 280, 282, 287, 290, 294, 321, 351, 353};
 diff --git a/src/main/clock.c b/src/main/clock.c
-index 19ef4b898..9a9d78ca2 100644
+index 19ef4b898..15abaaa14 100644
 --- a/src/main/clock.c
 +++ b/src/main/clock.c
 @@ -24,6 +24,7 @@ void addTamerLevel(int32_t chance, int32_t amount);
@@ -675,7 +675,19 @@ index 19ef4b898..9a9d78ca2 100644
  void tickStatusBarsSlide(int32_t isGameTimeRunning);
  
  extern uint16_t LAST_HANDLED_FRAME;
-@@ -353,6 +354,7 @@ void renderGameClock(int32_t instanceId)
+@@ -342,9 +343,10 @@ static void renderDigitalClock(int32_t x, int32_t y)
+ }
+ 
+ /* MOD (smooth motion): the clock's x this render pass shows (the ring keeps clear of it too) */
++int32_t modViewPad(void); /* tamer.c */
+ int32_t modClockX(void)
+ {
+-	return modTickLerp(modSlidePrev[0], CLOCK_OFFSET_X) - (MOD_SCREEN_HALF - 160); /* MOD (wide view): at the left edge */
++	return modTickLerp(modSlidePrev[0], CLOCK_OFFSET_X) - (MOD_SCREEN_HALF - 160) + modViewPad(); /* MOD (wide view): at the left edge */
+ }
+ 
+ void renderGameClock(int32_t instanceId)
+@@ -353,6 +355,7 @@ void renderGameClock(int32_t instanceId)
  	uint8_t frame;
  	int32_t x = modClockX();
  
@@ -683,10 +695,12 @@ index 19ef4b898..9a9d78ca2 100644
  	if (MOD_DAYTIME[MOD_DT_CLOCK_TO] < 0 || (HOUR >= MOD_DAYTIME[MOD_DT_CLOCK_FROM] && HOUR < MOD_DAYTIME[MOD_DT_CLOCK_TO])) {
  		isNight = 0;
  	} else {
-@@ -386,6 +388,7 @@ void renderGameClock(int32_t instanceId)
+@@ -385,7 +388,8 @@ void renderGameClock(int32_t instanceId)
+ 
  	renderDigitalClock(x + 6, -46);
  
- 	renderStatusBars(modTickLerp(modSlidePrev[1], STATUS_UI_OFFSET_X) + 20 + (MOD_SCREEN_HALF - 160));
+-	renderStatusBars(modTickLerp(modSlidePrev[1], STATUS_UI_OFFSET_X) + 20 + (MOD_SCREEN_HALF - 160));
++	renderStatusBars(modTickLerp(modSlidePrev[1], STATUS_UI_OFFSET_X) + 20 + (MOD_SCREEN_HALF - 160) - modViewPad());
 +	modTapFixed(0, 1);
  	modStrengthMarks();
  }
@@ -738,7 +752,7 @@ index 121f583fa..e1ae02da8 100644
  		if (colors != NULL) {
  			setTextColor(*colors++);
 diff --git a/src/main/game_menu.c b/src/main/game_menu.c
-index 06c3cefd4..7bfdef5a1 100644
+index 06c3cefd4..4b0300f03 100644
 --- a/src/main/game_menu.c
 +++ b/src/main/game_menu.c
 @@ -193,7 +193,11 @@ void renderMedalView(void);
@@ -891,7 +905,7 @@ index 06c3cefd4..7bfdef5a1 100644
 +/* MOD (tap mode): the tab of the partner's window under a tap, -1 none */
 +static __attribute__((noinline)) int32_t digimonTabAt(int32_t x, int32_t y)
 +{
-+	return y >= -114 && y < -92 ? (x < -70 ? 0 : x < -7 ? 1 : 2) : -1;
++	return y >= -114 && y < -92 ? (x < -70 ? 0 : x < -7 ? 1 : x < 55 ? 2 : -1) : -1;
 +}
 +
  /* the Status tab's button, and the tree while it is open; 1 while the tree has the input */
@@ -951,7 +965,7 @@ index 06c3cefd4..7bfdef5a1 100644
 +
 +			modTapOwn();
 +			if (modTapPress(&tx, &ty)) {
-+				if (modTapOnClose(&UI_BOX_DATA[1].finalPos, tx, ty)) { /* MOD (tap mode): the X leaves */
++				if (modTapOnClose(&UI_BOX_DATA[1].finalPos, tx, ty) || tx < -160 || tx > 160) { /* MOD (tap mode): the X leaves, and so does a tap beside the page */
 +					tapX_ = 1;
 +				} else if (MENU_STATE != 0 && (i = digimonTabAt(tx, ty)) >= 0) { /* a tab: Status, Techniques, Traits */
 +					if (i != DIGIMON_MENU_STATE) {
@@ -1113,7 +1127,7 @@ index 06c3cefd4..7bfdef5a1 100644
 +		/* MOD (tap mode): a tap on a tab shows it, on the Look and Perks buttons presses them, in a page's body enters it */
 +		modTapOwn();
 +		if (modTapPress(&tapX, &tapY)) {
-+			if (modTapOnClose(&UI_BOX_DATA[1].finalPos, tapX, tapY)) {
++			if (modTapOnClose(&UI_BOX_DATA[1].finalPos, tapX, tapY) || tapX < -160 || tapX > 160) {
 +				tapExit = 1;
 +			} else if (tapY < -92) {
 +				int32_t tab = tapX < -73 ? 0 : tapX < -16 ? 1 : tapX < 27 ? 2 : tapX < 94 ? 3 : 4;
@@ -1183,7 +1197,7 @@ index 06c3cefd4..7bfdef5a1 100644
 +			 * a tap while a card is open closes it */
 +			modTapOwn();
 +			if (modTapPress(&tapX, &tapY)) {
-+				if (modTapOnClose(&UI_BOX_DATA[1].finalPos, tapX, tapY)) { /* the arrow: out of the menu, or the card shut */
++				if (modTapOnClose(&UI_BOX_DATA[1].finalPos, tapX, tapY) || tapX < -160 || tapX > 160) { /* the arrow (or a tap beside the page): out of the menu, or the card shut */
 +					if (PLAYER_MENU_STATE == 3 && MENU_STATE == 3) {
 +						tapNo = 1;
 +					} else {
@@ -2568,10 +2582,10 @@ index 000000000..a96933d91
 +};
 diff --git a/src/main/mod_tapmod.c b/src/main/mod_tapmod.c
 new file mode 100644
-index 000000000..dd59f2f09
+index 000000000..87983368c
 --- /dev/null
 +++ b/src/main/mod_tapmod.c
-@@ -0,0 +1,835 @@
+@@ -0,0 +1,838 @@
 +/* PORTALS (tap mode): a map's exits lie on its outermost tiles, where a finger hardly lands, so each gets a portal a
 + * little way in; touching it takes that exit. The battle heap has no room for this code, and tap mode needs the 8 MB
 + * machine anyway: it is linked into extra RAM (.TAP, config/us/overlay.ld) and read from TAPMOD.BIN (tamer.c). */
@@ -2953,6 +2967,9 @@ index 000000000..dd59f2f09
 +		if (MAP_COLLISION_DATA[i] == v) {
 +			n = portalCover(i);
 +			n = (n > PORTAL_CLEAR ? n * 10000 : 0) + dx * dx + dy * dy;
++			if (CURRENT_SCREEN == DIRT_SCREEN) {
++				n += (99 - i / 100) * 1000000; /* the dirt pile is a model the ring would hide under: the edge of its area nearest the camera */
++			}
 +			if (n < bd) {
 +				bd = n;
 +				at = i;
@@ -4366,7 +4383,7 @@ index 219514678..15716e6d3 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 8c34d8016..dd35757ea 100644
+index 8c34d8016..208c533c2 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -1,8 +1,10 @@
@@ -4380,7 +4397,7 @@ index 8c34d8016..dd35757ea 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -498,7 +500,1568 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -498,7 +500,1645 @@ void tamerTickOverworld(int16_t instanceId)
  	tickAnimation(&TAMER_ENTITY.entity);
  }
  
@@ -5314,18 +5331,32 @@ index 8c34d8016..dd35757ea 100644
 +static void tapClosePos(RECT *r, int32_t *cx, int32_t *cy)
 +{
 +	(void)r; /* the same place on every screen: the picture's top left corner, like a phone's back arrow */
-+	*cx = -MOD_SCREEN_HALF + TAP_CLOSE_R + 4; /* the picture's own corner: on a wide screen, outside the 4:3 panels... */
-+	if (*cx < -(160 + TAP_CLOSE_R + 5)) {
-+		*cx = -(160 + TAP_CLOSE_R + 5); /* ...but no farther than just beside them, near the menu */
++	if (TAP_BLOCK->picW <= 330) { /* a 4:3 picture (a phone upright): the picture's own corner */
++		*cx = 15 - (int32_t)TAP_BLOCK->picW / 2;
++		*cy = -99; /* the picture shows 224 of the 240 lines: 112 above its middle */
++	} else { /* a wide one: beside the 4:3 panels, under the player menu's button */
++		*cx = -178;
++		*cy = -69;
 +	}
-+	*cy = -120 + TAP_CLOSE_R + 4 + 34; /* under the player menu's button, which sits in the corner of a 4:3 window */
++}
++/* MOD (tap mode): how many pixels of the wide picture each side the screen does not show (a phone upright shows its 4:3 middle) */
++int32_t modViewPad(void)
++{
++	volatile TapBlock *b = TAP_BLOCK;
++	int32_t p;
++
++	if (b->magic != TAP_MAGIC || b->picW == 0) {
++		return 0;
++	}
++	p = MOD_SCREEN_HALF - (int32_t)b->picW / 2;
++	return p > 0 ? p : 0;
 +}
 +void renderUIBoxPlain(RECT *rect, int32_t color, int32_t layer); /* ui.c */
 +/* the back arrow: x, row, width of each run, a 14x12 cell with a 3 px stroke */
 +static const uint8_t tapXRects[12][3] = {
 +	{8, 0, 3}, {7, 1, 3}, {6, 2, 3}, {5, 3, 3}, {4, 4, 3}, {3, 5, 3}, {3, 6, 3}, {4, 7, 3}, {5, 8, 3}, {6, 9, 3}, {7, 10, 3}, {8, 11, 3},
 +};
-+void modTapDrawClose(RECT *r, int32_t layer, int32_t color)
++__attribute__((noinline)) void tapAimDrawClose(RECT *r, int32_t layer, int32_t color) /* (extra RAM: the executable has no room) */
 +{
 +	volatile TapBlock *b = TAP_BLOCK;
 +	int32_t cx;
@@ -5370,6 +5401,12 @@ index 8c34d8016..dd35757ea 100644
 +		}
 +	}
 +	renderUIBoxPlain(&btn, color, layer == 0 ? 0 : 1);
++}
++void modTapDrawClose(RECT *r, int32_t layer, int32_t color)
++{
++	if (tapModule > 0) {
++		tapAimDrawClose(r, layer, color);
++	}
 +}
 +/* MOD (tap mode): a menu's tick asks for the back button; the game draws more passes than it ticks (the smoothed ones), so the
 + * button is kept and drawn by every render pass, or it would show only on the pass that follows a tick */
@@ -5608,7 +5645,9 @@ index 8c34d8016..dd35757ea 100644
 +	}
 +	if (tapKeepTtl > 0) {
 +		tapKeepTtl--;
-+		modTapDrawClose(&tapKeepBox, tapKeepLayer, tapKeepColor);
++		if (tapModule > 0) {
++			tapAimDrawClose(&tapKeepBox, tapKeepLayer, tapKeepColor);
++		}
 +	}
 +}
 +/* 1 when a tap (menu point) is on the close button of a popup whose rectangle this is */
@@ -5633,7 +5672,7 @@ index 8c34d8016..dd35757ea 100644
 +	int16_t x;
 +	int16_t y;
 +
-+	renderStatusBars(95 + (MOD_SCREEN_HALF - 160));
++	renderStatusBars(95 + (MOD_SCREEN_HALF - 160) - modViewPad());
 +	if (TAP_BLOCK->magic != TAP_MAGIC || readPStat(0xf6) == 1) {
 +		return;
 +	}
@@ -5650,6 +5689,9 @@ index 8c34d8016..dd35757ea 100644
 +	uint8_t cursor;
 +	uint8_t visibleRows;
 +} TapListBox;
++void itemMenuCursorDown(TapListBox *box, int32_t style); /* script_common.c */
++void itemMenuCursorUp(TapListBox *box, int32_t style);
++int32_t modTapScrollTake(void);
 +extern TapListBox *ITEM_MENU_LEFT;
 +extern TapListBox *ITEM_MENU_RIGHT;
 +extern int32_t INPUT_PENDING_MASK;
@@ -5669,12 +5711,64 @@ index 8c34d8016..dd35757ea 100644
 +	modTapOwn();
 +	setRECT(&arrow, 0, 0, 1, 1); /* the arrow has one place on every screen */
 +	modTapCloseKeep(&arrow, 0, 1);
++	{ /* a swipe scrolls the list under the finger, whichever side, and keeps the chosen item chosen (the pad's own steps are dropped) */
++		static int8_t guard;
++		volatile TapBlock *tb = TAP_BLOCK;
++		int32_t d = modTapScrollTake(), n, c;
++		TapListBox *box;
++
++		if (d != 0) {
++			guard = 6;
++			for (side = 0; side < 2; side++) {
++				RECT *r = &UI_BOX_DATA[side + 1].finalPos;
++
++				if (tb->x >= r->x && tb->x < r->x + r->w && tb->y >= r->y && tb->y < r->y + r->h) {
++					break;
++				}
++			}
++			box = side == 0 ? ITEM_MENU_LEFT : side == 1 ? ITEM_MENU_RIGHT : MAIN_D_80134F90 == 0 ? ITEM_MENU_LEFT : ITEM_MENU_RIGHT;
++			for (n = d < 0 ? -d : d; n > 0; n--) {
++				c = box->cursor;
++				if (d > 0) {
++					if (box->topRow + box->visibleRows >= box->itemCount) {
++						break;
++					}
++					box->cursor = box->visibleRows - 1;
++					itemMenuCursorDown(box, 0);
++					box->cursor = c > 0 ? c - 1 : 0;
++				} else {
++					if (box->topRow == 0) {
++						break;
++					}
++					box->cursor = 0;
++					itemMenuCursorUp(box, 0);
++					box->cursor = c + 1 < box->visibleRows ? c + 1 : c;
++				}
++			}
++		}
++		if (guard != 0) {
++			guard--;
++			INPUT_PENDING_MASK &= ~0x5000; /* the pad's own Up and Down (what isKeyDown reads) would move the chosen side too */
++			CHANGED_INPUT &= ~0x5000;
++		}
++	}
 +	if (!modTapPressRaw(&x, &y)) {
 +		return;
 +	}
 +	if (modTapOnClose(&arrow, x, y)) {
 +		INPUT_PENDING_MASK |= CANCEL_BUTTON;
 +		return;
++	}
++	{ /* the help box under the lists names the buttons in its last lines (one across, then ten or all): a tap on those words presses them */
++		RECT *h = &UI_BOX_DATA[0].finalPos;
++
++		if (x >= h->x && x < h->x + h->w && y >= h->y && y < h->y + h->h) {
++			int32_t rel = y - h->y;
++			int32_t col = (x - h->x) * 100 / h->w;
++
++			INPUT_PENDING_MASK |= rel >= 41 ? (col < 27 ? ALT_BUTTON : col < 50 ? 0x80 : 0) : rel >= 28 && col < 50 ? CONFIRM_BUTTON : 0;
++			return;
++		}
 +	}
 +	for (side = 0; side < 2; side++) {
 +		RECT *r = &UI_BOX_DATA[side + 1].finalPos;
@@ -5949,7 +6043,7 @@ index 8c34d8016..dd35757ea 100644
  {
  	int16_t rotation;
  	int16_t quadrant;
-@@ -575,6 +2138,10 @@ void tamerTickWalkingState(void)
+@@ -575,6 +2215,10 @@ void tamerTickWalkingState(void)
  		setTamerDirection((int16_t)(rotation + 0xc00));
  	}
  
@@ -5960,7 +6054,7 @@ index 8c34d8016..dd35757ea 100644
  	checkItemPickup();
  	checkMapInteraction();
  	if (modFeedTick()) { /* Square care is available only while ordinary field control remains. */
-@@ -651,6 +2218,10 @@ next:
+@@ -651,6 +2295,10 @@ next:
  	}
  }
  
@@ -5971,7 +6065,7 @@ index 8c34d8016..dd35757ea 100644
  void checkMapInteraction(void)
  {
  	int16_t collision;
-@@ -658,12 +2229,17 @@ void checkMapInteraction(void)
+@@ -658,12 +2306,17 @@ void checkMapInteraction(void)
  
  	collision = entityCheckCollision(&PARTNER_ENTITY.digimonEntity.entity,
  	                                 &TAMER_ENTITY.entity, 0, 0);
@@ -5990,7 +6084,7 @@ index 8c34d8016..dd35757ea 100644
  			TALKED_TO_ENTITY = collision;
  			removeTriangleMenu();
  			closeInventoryBoxes();
-@@ -679,7 +2255,7 @@ void checkMapInteraction(void)
+@@ -679,7 +2332,7 @@ void checkMapInteraction(void)
  		return;
  	}
  
