@@ -752,6 +752,8 @@
  "main.CHART_STR_FROM": "来自%s",
  "main.CHART_STR_HAPPINESS": "心情",
  "main.CHART_STR_MEGA": "究极体",
+ "main.STATUS_STR_TREE": "进化树",
+ "main.STATUS_STR_TREE_KEY": "×",
  "main.CHART_STR_MISTAKES": "照顾失误",
  "main.CHART_STR_MISTAKES_ANY": "失误不限",
  "main.CHART_STR_NO": "否",

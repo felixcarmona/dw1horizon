@@ -752,6 +752,8 @@
   "main.CHART_STR_FROM": "來自%s",
   "main.CHART_STR_HAPPINESS": "心情",
   "main.CHART_STR_MEGA": "究極體",
+  "main.STATUS_STR_TREE": "進化樹",
+  "main.STATUS_STR_TREE_KEY": "×",
   "main.CHART_STR_MISTAKES": "照顧失誤",
   "main.CHART_STR_MISTAKES_ANY": "失誤不限",
   "main.CHART_STR_NO": "否",

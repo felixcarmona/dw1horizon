@@ -1824,7 +1824,7 @@ class _engine:
     shop_lo: Var    # var 244: SHOP_VARIABLE, low byte
     death_map_entry: Var    # var 124: 1 while Jijimon's house was loaded by the partner's death or lost life (C, not saved)
     rite_keepsake: Var    # var 125: 1 from the rite of return to the rebirth after it: the baby keeps the happy farewell (unsaved)
-    new_game_plus: Var    # var 126: 1 makes routine save_machine start a New Game Plus instead of opening the menu (unsaved)
+    new_game_plus: Var    # var 126: what routine save_machine does: 1 a New Game Plus, 2 the save screen, 3 the battle registration (unsaved)
     weather: Var    # var 127: the weather of the screen when it was loaded: 0 clear, 1 rain, 2 storm, 3 blizzard, 4 mist, 5 sandstorm, 6 heat (C, not saved)
     rewind_left: Var    # var 253: after digimon routine rewind_check: rewinds this egg has left (C, up to 255)
     music_mode: Var    # var 245
