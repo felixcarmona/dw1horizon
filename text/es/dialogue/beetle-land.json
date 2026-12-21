@@ -540,6 +540,22 @@
    "¡Has ganado {color 6}Gran mandíbula{color 1}!"
   ]
  ],
+ "s102.sec82.horn_helmet": [
+  [
+   "",
+   "Premio: ¡8000 Bits!",
+   "",
+   "¡Has ganado {color 6}Casco cornudo{color 1}!"
+  ]
+ ],
+ "s102.sec82.scissor_jaw": [
+  [
+   "",
+   "Premio: ¡8000 Bits!",
+   "",
+   "¡Has ganado {color 6}Mandíbula tijera{color 1}!"
+  ]
+ ],
  "s103.sec5.m0.o0": "En un gimnasio, supongo",
  "s103.sec5.m0.o1": "En el Coliseo, quizá",
  "s103.sec5.u0": "Yo aburrido entrenar aquí. ¿Qué hacer?",

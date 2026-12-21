@@ -3213,6 +3213,30 @@
   ]
  ],
  "s214.sec51.u93": "Kamu tak bisa membawa lagi!",
+ "s214.sec51.unihorn": [
+  [
+   "",
+   "Uang hadiah juara: 8000 Bit!",
+   "",
+   "Menang {color 6}Tanduk Uni{color 1}!"
+  ]
+ ],
+ "s214.sec51.north_star": [
+  [
+   "",
+   "Uang hadiah juara: 8000 Bit!",
+   "",
+   "Menang {color 6}Bintang Utara{color 1}!"
+  ]
+ ],
+ "s214.sec51.fertilizer": [
+  [
+   "",
+   "Uang hadiah juara: 8000 Bit!",
+   "",
+   "Menang {color 6}Pupuk{color 1}!"
+  ]
+ ],
  "s215.sec6.u0": [
   [
    "{color 6}{player}{color 1}, lukaku sudah sembuh, jadi",
@@ -4750,6 +4774,38 @@
    "Uang hadiah juara: 5000 Bit!",
    "",
    "Menang {color 6}Pedang Panjang{color 1}!"
+  ]
+ ],
+ "s220.sec51.muscle_yam": [
+  [
+   "",
+   "Uang hadiah juara: 8000 Bit!",
+   "",
+   "Menang {color 6}Ubi Otot{color 1}!"
+  ]
+ ],
+ "s220.sec51.sage_fruit": [
+  [
+   "",
+   "Uang hadiah juara: 8000 Bit!",
+   "",
+   "Menang {color 6}Buah Bijak{color 1}!"
+  ]
+ ],
+ "s220.sec51.off_chip": [
+  [
+   "",
+   "Uang hadiah juara: 8000 Bit!",
+   "",
+   "Menang {color 6}Chip Serangan{color 1}!"
+  ]
+ ],
+ "s220.sec51.def_chip": [
+  [
+   "",
+   "Uang hadiah juara: 8000 Bit!",
+   "",
+   "Menang {color 6}Chip Pertahanan{color 1}!"
   ]
  ]
 }

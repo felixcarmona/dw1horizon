@@ -5737,6 +5737,25 @@
    "Tu ne peux plus rien porter !"
   ]
  ],
+ "s214.sec51.unihorn": [
+  [
+   "Prix du vainqueur : 8000 Bits !",
+   "Objet gagné : {color 6}Corne unique{color 1} !"
+  ]
+ ],
+ "s214.sec51.north_star": [
+  [
+   "Prix du vainqueur : 8000 Bits !",
+   "Objet gagné : {color 6}Étoile polaire{color 1}",
+   "!"
+  ]
+ ],
+ "s214.sec51.fertilizer": [
+  [
+   "Prix du vainqueur : 8000 Bits !",
+   "Objet gagné : {color 6}Engrais{color 1} !"
+  ]
+ ],
  "s215.sec6.u0": [
   [
    "{color 6}{player}{color 1}, mes blessures",
@@ -7843,6 +7862,30 @@
   [
    "Prix du vainqueur : 5000 Bits !",
    "Objet gagné : {color 6}Épée longue{color 1} !"
+  ]
+ ],
+ "s220.sec51.muscle_yam": [
+  [
+   "Prix du vainqueur : 8000 Bits !",
+   "Objet gagné : {color 6}Patate musclée{color 1} !"
+  ]
+ ],
+ "s220.sec51.sage_fruit": [
+  [
+   "Prix du vainqueur : 8000 Bits !",
+   "Objet gagné : {color 6}Fruit sage{color 1} !"
+  ]
+ ],
+ "s220.sec51.off_chip": [
+  [
+   "Prix du vainqueur : 8000 Bits !",
+   "Objet gagné : {color 6}Puce Attaque{color 1} !"
+  ]
+ ],
+ "s220.sec51.def_chip": [
+  [
+   "Prix du vainqueur : 8000 Bits !",
+   "Objet gagné : {color 6}Puce Défense{color 1} !"
   ]
  ]
 }

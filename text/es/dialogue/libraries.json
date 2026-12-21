@@ -3571,6 +3571,30 @@
   ]
  ],
  "s214.sec51.u93": "¡No puedes llevar nada más!",
+ "s214.sec51.unihorn": [
+  [
+   "",
+   "Premio: ¡8000 Bits!",
+   "",
+   "¡Has ganado {color 6}Unicuerno{color 1}!"
+  ]
+ ],
+ "s214.sec51.north_star": [
+  [
+   "",
+   "Premio: ¡8000 Bits!",
+   "",
+   "¡Has ganado {color 6}Estrella Polar{color 1}!"
+  ]
+ ],
+ "s214.sec51.fertilizer": [
+  [
+   "",
+   "Premio: ¡8000 Bits!",
+   "",
+   "¡Has ganado {color 6}Abono{color 1}!"
+  ]
+ ],
  "s215.sec6.u0": [
   [
    "{color 6}{player}{color 1}, mis heridas ya se",
@@ -5204,6 +5228,38 @@
    "Premio: ¡5000 Bits!",
    "",
    "¡Has ganado {color 6}Espada larga{color 1}!"
+  ]
+ ],
+ "s220.sec51.muscle_yam": [
+  [
+   "",
+   "Premio: ¡8000 Bits!",
+   "",
+   "¡Has ganado {color 6}Boniato forzudo{color 1}!"
+  ]
+ ],
+ "s220.sec51.sage_fruit": [
+  [
+   "",
+   "Premio: ¡8000 Bits!",
+   "",
+   "¡Has ganado {color 6}Fruta sabia{color 1}!"
+  ]
+ ],
+ "s220.sec51.off_chip": [
+  [
+   "",
+   "Premio: ¡8000 Bits!",
+   "",
+   "¡Has ganado {color 6}Chip Ataque{color 1}!"
+  ]
+ ],
+ "s220.sec51.def_chip": [
+  [
+   "",
+   "Premio: ¡8000 Bits!",
+   "",
+   "¡Has ganado {color 6}Chip Defensa{color 1}!"
   ]
  ]
 }

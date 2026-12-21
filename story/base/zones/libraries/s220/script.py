@@ -195,23 +195,43 @@ def step0():    # section 51: the prizes of the cups after the original's (23 to
             jump_to_script(204, 51)
         elif tournament.cup == 38:
             give(bits=8000)
-            narrator.say(t51.u24)
-            give(Item.EbonyChain)
-            if engine.item_did_not_fit:
-                slot0.say(t51.u13)
-                pick_item()
-                take_picked(all=True)
+            raw.call_digimon_routine(DigimonRoutine.new_digimon_check)
+            if engine.arg != 0:    # NEW DIGIMON on
+                narrator.say(t51.u24)
                 give(Item.EbonyChain)
+                if engine.item_did_not_fit:
+                    slot0.say(t51.u13)
+                    pick_item()
+                    take_picked(all=True)
+                    give(Item.EbonyChain)
+            else:    # off: EbonyChain would do nothing, so the prize this cup paid before
+                narrator.say(t51.muscle_yam)
+                give(Item.MuscleYam)
+                if engine.item_did_not_fit:
+                    slot0.say(t51.u13)
+                    pick_item()
+                    take_picked(all=True)
+                    give(Item.MuscleYam)
             jump_to_script(204, 51)
         elif tournament.cup == 39:
             give(bits=8000)
-            narrator.say(t51.u23)
-            give(Item.MarbleBow)
-            if engine.item_did_not_fit:
-                slot0.say(t51.u13)
-                pick_item()
-                take_picked(all=True)
+            raw.call_digimon_routine(DigimonRoutine.new_digimon_check)
+            if engine.arg != 0:    # NEW DIGIMON on
+                narrator.say(t51.u23)
                 give(Item.MarbleBow)
+                if engine.item_did_not_fit:
+                    slot0.say(t51.u13)
+                    pick_item()
+                    take_picked(all=True)
+                    give(Item.MarbleBow)
+            else:    # off: MarbleBow would do nothing, so the prize this cup paid before
+                narrator.say(t51.sage_fruit)
+                give(Item.SageFruit)
+                if engine.item_did_not_fit:
+                    slot0.say(t51.u13)
+                    pick_item()
+                    take_picked(all=True)
+                    give(Item.SageFruit)
             jump_to_script(204, 51)
         elif tournament.cup == 40:
             give(bits=8000)
@@ -225,23 +245,43 @@ def step0():    # section 51: the prizes of the cups after the original's (23 to
             jump_to_script(204, 51)
         elif tournament.cup == 41:
             give(bits=8000)
-            narrator.say(t51.u26)
-            give(Item.Longsword)
-            if engine.item_did_not_fit:
-                slot0.say(t51.u13)
-                pick_item()
-                take_picked(all=True)
+            raw.call_digimon_routine(DigimonRoutine.new_digimon_check)
+            if engine.arg != 0:    # NEW DIGIMON on
+                narrator.say(t51.u26)
                 give(Item.Longsword)
+                if engine.item_did_not_fit:
+                    slot0.say(t51.u13)
+                    pick_item()
+                    take_picked(all=True)
+                    give(Item.Longsword)
+            else:    # off: Longsword would do nothing, so the prize this cup paid before
+                narrator.say(t51.off_chip)
+                give(Item.OffChip)
+                if engine.item_did_not_fit:
+                    slot0.say(t51.u13)
+                    pick_item()
+                    take_picked(all=True)
+                    give(Item.OffChip)
             jump_to_script(204, 51)
         elif tournament.cup == 42:
             give(bits=8000)
-            narrator.say(t51.u27)
-            give(Item.AncientHorn)
-            if engine.item_did_not_fit:
-                slot0.say(t51.u13)
-                pick_item()
-                take_picked(all=True)
+            raw.call_digimon_routine(DigimonRoutine.new_digimon_check)
+            if engine.arg != 0:    # NEW DIGIMON on
+                narrator.say(t51.u27)
                 give(Item.AncientHorn)
+                if engine.item_did_not_fit:
+                    slot0.say(t51.u13)
+                    pick_item()
+                    take_picked(all=True)
+                    give(Item.AncientHorn)
+            else:    # off: AncientHorn would do nothing, so the prize this cup paid before
+                narrator.say(t51.def_chip)
+                give(Item.DefChip)
+                if engine.item_did_not_fit:
+                    slot0.say(t51.u13)
+                    pick_item()
+                    take_picked(all=True)
+                    give(Item.DefChip)
             jump_to_script(204, 51)
         elif tournament.cup == 43:
             give(bits=5000)

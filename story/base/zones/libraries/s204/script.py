@@ -21,11 +21,14 @@ def step0():    # section 51
                 sound(0, 7)
                 narrator.say(t51.u0)
     if cup_won.version_1 and cup_won.version_2 and cup_won.version_3 and cup_won.version_4:
-        if cup_won.version_0 and cup_won.version_h:
-            if not medal.version_cup:
-                medal.version_cup.set()
-                sound(0, 7)
-                narrator.say(t51.u1)
+        if cup_won.version_0:
+            # the V-H Cup takes no original Digimon: with NEW DIGIMON off it is not asked for
+            raw.call_digimon_routine(DigimonRoutine.new_digimon_check)
+            if cup_won.version_h or engine.arg == 0:
+                if not medal.version_cup:
+                    medal.version_cup.set()
+                    sound(0, 7)
+                    narrator.say(t51.u1)
     if cup_won.fire and cup_won.battle and cup_won.air and cup_won.ice:
         if cup_won.earth and cup_won.mech and cup_won.filth:
             if not medal.type_cup:

@@ -5570,6 +5570,24 @@
    "No pots portar res més!"
   ]
  ],
+ "s214.sec51.unihorn": [
+  [
+   "Premi al campió: 8000 Bits! Has",
+   "rebut 1 x {color 6}Banya única{color 1}!"
+  ]
+ ],
+ "s214.sec51.north_star": [
+  [
+   "Premi al campió: 8000 Bits! Has",
+   "rebut 1 x {color 6}Estrella Polar{color 1}!"
+  ]
+ ],
+ "s214.sec51.fertilizer": [
+  [
+   "Premi al campió: 8000 Bits! Has",
+   "rebut 1 x {color 6}Adob{color 1}!"
+  ]
+ ],
  "s215.sec6.u0": [
   [
    "{color 6}{player}{color 1}, les ferides ja s'han curat, i jo",
@@ -7673,6 +7691,30 @@
   [
    "Premi al campió: 5000 Bits!",
    "Has rebut 1 x {color 6}Espasa llarga{color 1}!"
+  ]
+ ],
+ "s220.sec51.muscle_yam": [
+  [
+   "Premi al campió: 8000 Bits!",
+   "Has rebut 1 x {color 6}Moniato forçut{color 1}!"
+  ]
+ ],
+ "s220.sec51.sage_fruit": [
+  [
+   "Premi al campió: 8000 Bits!",
+   "Has rebut 1 x {color 6}Fruita sàvia{color 1}!"
+  ]
+ ],
+ "s220.sec51.off_chip": [
+  [
+   "Premi al campió: 8000 Bits!",
+   "Has rebut 1 x {color 6}Xip Atac{color 1}!"
+  ]
+ ],
+ "s220.sec51.def_chip": [
+  [
+   "Premi al campió: 8000 Bits!",
+   "Has rebut 1 x {color 6}Xip Defensa{color 1}!"
   ]
  ]
 }

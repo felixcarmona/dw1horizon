@@ -3211,6 +3211,30 @@
   ]
  ],
  "s214.sec51.u93": "You can't carry any more!",
+ "s214.sec51.unihorn": [
+  [
+   "",
+   "Winner's purse: 8000 Bits!",
+   "",
+   "Won {color 6}Unihorn{color 1}!"
+  ]
+ ],
+ "s214.sec51.north_star": [
+  [
+   "",
+   "Winner's purse: 8000 Bits!",
+   "",
+   "Won {color 6}North Star{color 1}!"
+  ]
+ ],
+ "s214.sec51.fertilizer": [
+  [
+   "",
+   "Winner's purse: 8000 Bits!",
+   "",
+   "Won {color 6}Fertilizer{color 1}!"
+  ]
+ ],
  "s215.sec6.u0": [
   [
    "{color 6}{player}{color 1}, my wounds have healed, so",
@@ -4747,6 +4771,38 @@
    "Winner's purse: 5000 Bits!",
    "",
    "Won {color 6}Longsword{color 1}!"
+  ]
+ ],
+ "s220.sec51.muscle_yam": [
+  [
+   "",
+   "Winner's purse: 8000 Bits!",
+   "",
+   "Won {color 6}Muscle Yam{color 1}!"
+  ]
+ ],
+ "s220.sec51.sage_fruit": [
+  [
+   "",
+   "Winner's purse: 8000 Bits!",
+   "",
+   "Won {color 6}Sage Fruit{color 1}!"
+  ]
+ ],
+ "s220.sec51.off_chip": [
+  [
+   "",
+   "Winner's purse: 8000 Bits!",
+   "",
+   "Won {color 6}Offense Chip{color 1}!"
+  ]
+ ],
+ "s220.sec51.def_chip": [
+  [
+   "",
+   "Winner's purse: 8000 Bits!",
+   "",
+   "Won {color 6}Defense Chip{color 1}!"
   ]
  ]
 }

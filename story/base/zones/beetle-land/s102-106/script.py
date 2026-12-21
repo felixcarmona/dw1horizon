@@ -110,21 +110,37 @@ def use2():    # section 82
             give(bits=8000)
             # The 11th rival, the final, is HerculesKabuterimon or GranKuwagamon (C leaves it in engine.cup_final): the winner takes
             # Mega Horn (139) for HerculesKabuterimon, Gran Jaw (140) for GranKuwagamon
+            raw.call_digimon_routine(DigimonRoutine.new_digimon_check)
+            # NEW DIGIMON off: the two new horns would do nothing, so the disc's own Beetle Cup items, by the same finals
             if engine.cup_final == 210:    # GranKuwagamon (60 is HerculesKabuterimon)
-                narrator.say(t82.u5)
-                give(Item.GranJaw)
+                if engine.arg != 0:
+                    narrator.say(t82.u5)
+                    give(Item.GranJaw)
+                else:
+                    narrator.say(t82.scissor_jaw)
+                    give(Item.ScissorJaw)
             else:
-                narrator.say(t82.u3)
-                give(Item.MegaHorn)
+                if engine.arg != 0:
+                    narrator.say(t82.u3)
+                    give(Item.MegaHorn)
+                else:
+                    narrator.say(t82.horn_helmet)
+                    give(Item.HornHelmet)
             insect_contest_horn_helmet_won.set()
             if engine.item_did_not_fit:
                 tentomon.say(t82.u4)
                 pick_item()
                 take_picked(all=True)
-                if engine.cup_final == 210:    # GranKuwagamon (60 is HerculesKabuterimon)
-                    give(Item.GranJaw)
+                if engine.cup_final == 210:
+                    if engine.arg != 0:
+                        give(Item.GranJaw)
+                    else:
+                        give(Item.ScissorJaw)
                 else:
-                    give(Item.MegaHorn)
+                    if engine.arg != 0:
+                        give(Item.MegaHorn)
+                    else:
+                        give(Item.HornHelmet)
             jump_to_script(204, 51)
     elif engine.result != 2:
         tentomon.say(t82.u0)

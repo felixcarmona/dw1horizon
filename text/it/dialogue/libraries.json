@@ -5698,6 +5698,24 @@
    "Non puoi portare altro!"
   ]
  ],
+ "s214.sec51.unihorn": [
+  [
+   "Premio vittoria: 8000 Bits!",
+   "Ottenuto: {color 6}Unicorno{color 1}!"
+  ]
+ ],
+ "s214.sec51.north_star": [
+  [
+   "Premio vittoria: 8000 Bits!",
+   "Ottenuto: {color 6}Stella polare{color 1}!"
+  ]
+ ],
+ "s214.sec51.fertilizer": [
+  [
+   "Premio vittoria: 8000 Bits!",
+   "Ottenuto: {color 6}Fertilizzante{color 1}!"
+  ]
+ ],
  "s215.sec6.u0": [
   [
    "{color 6}{player}{color 1}, le mie ferite sono",
@@ -7783,6 +7801,30 @@
   [
    "Premio vittoria: 5000 Bits!",
    "Ottenuto: {color 6}Spada lunga{color 1}!"
+  ]
+ ],
+ "s220.sec51.muscle_yam": [
+  [
+   "Premio vittoria: 8000 Bits!",
+   "Ottenuto: {color 6}Patata forzuta{color 1}!"
+  ]
+ ],
+ "s220.sec51.sage_fruit": [
+  [
+   "Premio vittoria: 8000 Bits!",
+   "Ottenuto: {color 6}Frutto saggio{color 1}!"
+  ]
+ ],
+ "s220.sec51.off_chip": [
+  [
+   "Premio vittoria: 8000 Bits!",
+   "Ottenuto: {color 6}Chip Attacco{color 1}!"
+  ]
+ ],
+ "s220.sec51.def_chip": [
+  [
+   "Premio vittoria: 8000 Bits!",
+   "Ottenuto: {color 6}Chip Difesa{color 1}!"
   ]
  ]
 }

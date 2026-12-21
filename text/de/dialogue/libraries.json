@@ -5854,6 +5854,24 @@
    "Du kannst nicht mehr tragen!"
   ]
  ],
+ "s214.sec51.unihorn": [
+  [
+   "Siegprämie: 8000 Bits!",
+   "Gewonnen: {color 6}Einhorn{color 1}!"
+  ]
+ ],
+ "s214.sec51.north_star": [
+  [
+   "Siegprämie: 8000 Bits!",
+   "Gewonnen: {color 6}Polarstern{color 1}!"
+  ]
+ ],
+ "s214.sec51.fertilizer": [
+  [
+   "Siegprämie: 8000 Bits!",
+   "Gewonnen: {color 6}Dünger{color 1}!"
+  ]
+ ],
  "s215.sec6.u0": [
   [
    "{color 6}{player}{color 1}, meine Wunden",
@@ -7921,6 +7939,30 @@
   [
    "Siegprämie: 5000 Bits!",
    "Gewonnen: {color 6}Langschwert{color 1}!"
+  ]
+ ],
+ "s220.sec51.muscle_yam": [
+  [
+   "Siegprämie: 8000 Bits!",
+   "Gewonnen: {color 6}Muskelknolle{color 1}!"
+  ]
+ ],
+ "s220.sec51.sage_fruit": [
+  [
+   "Siegprämie: 8000 Bits!",
+   "Gewonnen: {color 6}Weisheitsfrucht{color 1}!"
+  ]
+ ],
+ "s220.sec51.off_chip": [
+  [
+   "Siegprämie: 8000 Bits!",
+   "Gewonnen: {color 6}Angriffs-Chip{color 1}!"
+  ]
+ ],
+ "s220.sec51.def_chip": [
+  [
+   "Siegprämie: 8000 Bits!",
+   "Gewonnen: {color 6}Abwehr-Chip{color 1}!"
   ]
  ]
 }

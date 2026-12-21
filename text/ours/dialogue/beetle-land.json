@@ -538,6 +538,22 @@
    "Won {color 6}Gran Jaw{color 1}!"
   ]
  ],
+ "s102.sec82.horn_helmet": [
+  [
+   "",
+   "Winner's purse: 8000 Bits!",
+   "",
+   "Won {color 6}Horn Helmet{color 1}!"
+  ]
+ ],
+ "s102.sec82.scissor_jaw": [
+  [
+   "",
+   "Winner's purse: 8000 Bits!",
+   "",
+   "Won {color 6}Scissor Jaw{color 1}!"
+  ]
+ ],
  "s103.sec5.m0.o0": "A training ground, I guess",
  "s103.sec5.m0.o1": "The Arena, maybe",
  "s103.sec5.u0": "Me bored of training here. What to do?",

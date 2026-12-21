@@ -653,6 +653,18 @@
    "{color 6}Großkiefer{color 1} erhalten!"
   ]
  ],
+ "s102.sec82.horn_helmet": [
+  [
+   "Siegerpreis: 8000 Bits!",
+   "{color 6}Hörnerhelm{color 1} erhalten!"
+  ]
+ ],
+ "s102.sec82.scissor_jaw": [
+  [
+   "Siegerpreis: 8000 Bits!",
+   "{color 6}Scherenkiefer{color 1} erhalten!"
+  ]
+ ],
  "s103.sec5.m0.o0": "Auf einem Trainingsplatz",
  "s103.sec5.m0.o1": "In der Arena vielleicht",
  "s103.sec5.u0": [

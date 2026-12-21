@@ -4118,6 +4118,24 @@
   ]
  ],
  "s214.sec51.u93": "Você não pode mais carregar!",
+ "s214.sec51.unihorn": [
+  [
+   "Prêmio do campeão: 8000 Bits!",
+   "Recebeu 1 x {color 6}Chifre único{color 1}!"
+  ]
+ ],
+ "s214.sec51.north_star": [
+  [
+   "Prêmio do campeão: 8000 Bits!",
+   "Recebeu 1 x {color 6}Estrela do norte{color 1}!"
+  ]
+ ],
+ "s214.sec51.fertilizer": [
+  [
+   "Prêmio do campeão: 8000 Bits!",
+   "Recebeu 1 x {color 6}Fertilizante{color 1}!"
+  ]
+ ],
  "s215.sec6.u0": [
   [
    "{color 6}{player}{color 1}",
@@ -5795,6 +5813,30 @@
   [
    "Prêmio do campeão: 5000 Bits!",
    "Recebeu 1 x {color 6}Espada longa{color 1}!"
+  ]
+ ],
+ "s220.sec51.muscle_yam": [
+  [
+   "Prêmio do campeão: 8000 Bits!",
+   "Recebeu 1 x {color 6}Inhame muscular{color 1}!"
+  ]
+ ],
+ "s220.sec51.sage_fruit": [
+  [
+   "Prêmio do campeão: 8000 Bits!",
+   "Recebeu 1 x {color 6}Fruta sábia{color 1}!"
+  ]
+ ],
+ "s220.sec51.off_chip": [
+  [
+   "Prêmio do campeão: 8000 Bits!",
+   "Recebeu 1 x {color 6}Chip de ataque{color 1}!"
+  ]
+ ],
+ "s220.sec51.def_chip": [
+  [
+   "Prêmio do campeão: 8000 Bits!",
+   "Recebeu 1 x {color 6}Chip de defesa{color 1}!"
   ]
  ]
 }
