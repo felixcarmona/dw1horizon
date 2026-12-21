@@ -26,7 +26,7 @@ Rule: the black body ends in a pointed tip and nothing on the model may cover it
 inside out (only its far side draws); tools/test_nyokimon_calm.py fails if anything is drawn over the point.
 """
 from lib import *
-import math
+import math, os
 sys.path.insert(0, REPO)
 from tools.models.field_animations.nyokimon_leaves import STEM_PIVOT, LEAF_PIVOTS
 
@@ -293,6 +293,35 @@ def pushed(q):
 for P in solid:
     n = -np.cross(P[1] - P[0], P[2] - P[0])
     mesh.tri([pushed(q) for q in P], [WHITE_UV] * 3, [UP] * 3, ROW_FLAT, -n)
+GLOW = os.environ.get('GLOW')
+if GLOW:                        # preview only: width inward, shells, brightest
+    GW, GN, GT = (float(x) for x in GLOW.split(','))
+    n_black = len(solid)
+
+    def taper(q):
+        return float(np.interp(q[1], [-120.0, -104.0, -76.0], [0.0, 0.1, 1.0]))
+
+    def inward(q, d):
+        return q - (pushed(q) - q) * (d * taper(q) / RIM)
+
+    for k in range(1, int(GN) + 1):              # outermost first
+        for P in solid:
+            n = -np.cross(P[1] - P[0], P[2] - P[0])
+            mesh.tri([inward(q, GW * k / (GN + 1)) for q in P], [(45, 74 + 4 * (k - 1))] * 3, [UP] * 3, ROW_FLAT, -n)
+    moved = {}
+    for i in range(len(mesh.tris)):
+        if i >= n_black:
+            break
+        t = mesh.tris[i]
+        for c in range(3):
+            vi = t[c][0]
+            if vi not in moved:
+                q = np.array((mesh.v[vi][0], mesh.v[vi][1] + BONE_Y, mesh.v[vi][2]), float) / SIZE
+                near = min((p for P in solid for p in P), key=lambda p: np.linalg.norm(p - q))
+                r = inward(near, GW)
+                moved[vi] = len(mesh.v)
+                mesh.v.append(tuple(int(round(x)) for x in (SIZE * r[0], SIZE * r[1] - BONE_Y, SIZE * r[2])) + (0,))
+            t[c] = (moved[vi],) + tuple(t[c][1:])
 
 # the neck: the white flaring from the tip into the stem's foot
 shell = [[shell_point(k, j) for j in range(len(LEVELS))] for k in range(SIDES)]
@@ -315,6 +344,14 @@ for i, (x, y, z, pad) in enumerate(mesh.v):
         dz = float(np.interp(gy, [p[0] for p in FILL], [p[1] for p in FILL])) * (MIDDLE - gz) / r
         mesh.v[i] = (x, y, int(round(z - SIZE * dz)), pad)
 mesh.vi = {v[:3]: i for i, v in enumerate(mesh.v)}
+if GLOW:                        # drop the vertices nothing uses any more
+    used_v = sorted({c[0] for t in mesh.tris for c in t[:3]})
+    re_v = {o: i for i, o in enumerate(used_v)}
+    mesh.v = [mesh.v[o] for o in used_v]
+    for t in mesh.tris:
+        for c in range(3):
+            t[c] = (re_v[t[c][0]],) + tuple(t[c][1:])
+    mesh.vi = {v[:3]: i for i, v in enumerate(mesh.v)}
 
 # ------------------------------------------------------------------ the stem
 mesh.part = 1
@@ -507,6 +544,12 @@ def mix(a, bb, t):
 
 stem_colours = [mix(LEAF_GREEN, WHITE, i / 6) for i in range(7)]
 tim.pal[ROW_FLAT] = [0] + [c15(c) for c in stem_colours + [WHITE] * 8]
+if os.environ.get('GLOW'):
+    GW, GN, GT = (float(x) for x in os.environ['GLOW'].split(','))
+    for k in range(int(GN)):                     # 9.. greys from GT of the rim's white down toward the fur
+        f = GT * (1 - k / GN)
+        tim.pal[ROW_FLAT][9 + k] = c15(mix((66, 66, 60), WHITE, f))
+        idx[72 + 4 * k:76 + 4 * k, 44:48] = 9 + k
 u0, v0, uw, vh = STEM_RECT
 for v in range(vh):
     # sprout height of this texel row, from the stem's top (green) to its foot (white)
