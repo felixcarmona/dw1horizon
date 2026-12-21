@@ -1,4 +1,4 @@
-From a6628733c8262b85893bb7658f6ebcecaac22bff Mon Sep 17 00:00:00 2001
+From 12d8756070af66c72757f9b376ae6869bffd1a27 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -34,7 +34,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/overworld.c            |    9 +-
  src/main/script_common.c        |   72 +-
  src/main/script_textbox.c       |   41 +-
- src/main/tamer.c                | 1710 ++++++++++++++++++++++++++++++-
+ src/main/tamer.c                | 1722 ++++++++++++++++++++++++++++++-
  src/main/ui.c                   |    5 +
  src/main/utils2.c               |   19 +
  src/main/world_object.c         |    3 +
@@ -43,7 +43,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/std/std_main.c              |    2 +
  src/trn/trn_block.h             |   12 +-
  src/vs/vs_combat.c              |    2 +
- 38 files changed, 4888 insertions(+), 96 deletions(-)
+ 38 files changed, 4900 insertions(+), 96 deletions(-)
  create mode 100644 src/main/mod_tapexits.inc
  create mode 100644 src/main/mod_tapmod.c
  create mode 100644 src/main/mod_tapnav.inc
@@ -4383,7 +4383,7 @@ index 219514678..15716e6d3 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 8c34d8016..75da2235e 100644
+index 8c34d8016..8b7330e1d 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -1,8 +1,10 @@
@@ -4397,7 +4397,7 @@ index 8c34d8016..75da2235e 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -498,7 +500,1698 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -498,7 +500,1710 @@ void tamerTickOverworld(int16_t instanceId)
  	tickAnimation(&TAMER_ENTITY.entity);
  }
  
@@ -4424,6 +4424,7 @@ index 8c34d8016..75da2235e 100644
 +	uint32_t held; /* host: a finger is down on the field (a drag, or a tap not lifted yet) */
 +	uint32_t zoom; /* host: how much larger the field is drawn, in 1/256 */
 +	int16_t zoomX, zoomY; /* host: the point of the picture, from its centre, that the larger view is centred on */
++	int16_t safe, safePad; /* host: how far in from the picture's side the screen's corners and notch let a button sit */
 +} TapBlock;
 +void modPanApplied(int16_t *x, int16_t *y); /* map.c */
 +#define TAP_PAN_HOME 80 /* ticks (4 s) a view left away from the Tamer waits before it goes home */
@@ -4483,6 +4484,7 @@ index 8c34d8016..75da2235e 100644
 +
 +static int16_t tapGoalTile, tapFinX, tapFinZ, tapStep, tapStepWas, tapAt;
 +static int32_t tapBestH; /* how near the goal the last part of a long way ended (the search's own measure) */
++void tapAimSquare(void);
 +static int8_t tapMenuTtl; /* ticks the menu button of the field is still drawn */
 +int32_t tapAimMenuHit(int32_t x, int32_t y);
 +static int8_t tapNpc, tapWantConfirm, tapSquare, tapFace, tapReplans, tapGood, tapParts, tapEarly;
@@ -5408,6 +5410,18 @@ index 8c34d8016..75da2235e 100644
 +	}
 +	renderUIBoxPlain(&btn, color, layer == 0 ? 0 : 1);
 +}
++extern int32_t INPUT_PENDING_MASK;
++/* the tap on the menu button or on the badge: the key it stands for (isKeyDown reads the pending mask, the care menu the changed one) */
++__attribute__((noinline)) void tapAimSquare(void)
++{
++	if (tapSquare == 2) {
++		INPUT_PENDING_MASK |= ALT_BUTTON;
++	} else {
++		CHANGED_INPUT |= 0x80;
++	}
++	tapSquare = 0;
++	tapMenuSeq = TAP_BLOCK->seq; /* the tap that opened the menu is not a tap inside it: it would close it at once */
++}
 +/* MOD (tap mode): the menu button of the field, in the corner opposite the back arrow: the frame of the game and a gold menu glyph */
 +#define TAP_MENU_W 32
 +#define TAP_MENU_H 24
@@ -5415,7 +5429,7 @@ index 8c34d8016..75da2235e 100644
 +{
 +	int32_t half = TAP_BLOCK->picW != 0 ? (int32_t)TAP_BLOCK->picW / 2 : MOD_SCREEN_HALF;
 +
-+	*cx = half - 8 - TAP_MENU_W / 2;
++	*cx = half - 10 - (int32_t)TAP_BLOCK->safe - TAP_MENU_W / 2;
 +	*cy = -99;
 +}
 +__attribute__((noinline)) int32_t tapAimMenuHit(int32_t x, int32_t y)
@@ -6079,9 +6093,7 @@ index 8c34d8016..75da2235e 100644
 +
 +	POLLED_INPUT |= tapSteer();
 +	if (tapSquare) {
-+		CHANGED_INPUT |= tapSquare == 2 ? ALT_BUTTON : 0x80;
-+		tapSquare = 0;
-+		tapMenuSeq = TAP_BLOCK->seq; /* the tap that opened the menu is not a tap inside it: it would close it at once */
++		tapAimSquare();
 +	}
 +	if (tapWantConfirm) {
 +		POLLED_INPUT |= CONFIRM_BUTTON;
@@ -6096,7 +6108,7 @@ index 8c34d8016..75da2235e 100644
  {
  	int16_t rotation;
  	int16_t quadrant;
-@@ -575,6 +2268,10 @@ void tamerTickWalkingState(void)
+@@ -575,6 +2280,10 @@ void tamerTickWalkingState(void)
  		setTamerDirection((int16_t)(rotation + 0xc00));
  	}
  
@@ -6107,7 +6119,7 @@ index 8c34d8016..75da2235e 100644
  	checkItemPickup();
  	checkMapInteraction();
  	if (modFeedTick()) { /* Square care is available only while ordinary field control remains. */
-@@ -651,6 +2348,10 @@ next:
+@@ -651,6 +2360,10 @@ next:
  	}
  }
  
@@ -6118,7 +6130,7 @@ index 8c34d8016..75da2235e 100644
  void checkMapInteraction(void)
  {
  	int16_t collision;
-@@ -658,12 +2359,17 @@ void checkMapInteraction(void)
+@@ -658,12 +2371,17 @@ void checkMapInteraction(void)
  
  	collision = entityCheckCollision(&PARTNER_ENTITY.digimonEntity.entity,
  	                                 &TAMER_ENTITY.entity, 0, 0);
@@ -6137,7 +6149,7 @@ index 8c34d8016..75da2235e 100644
  			TALKED_TO_ENTITY = collision;
  			removeTriangleMenu();
  			closeInventoryBoxes();
-@@ -679,7 +2385,7 @@ void checkMapInteraction(void)
+@@ -679,7 +2397,7 @@ void checkMapInteraction(void)
  		return;
  	}
  

@@ -616,6 +616,9 @@ static void picture_rect(int ww, int wh, int *dx, int *dy, int *dw, int *dh, int
   }
   *pic_w = (int)(240 * aspect + 0.5f);
 #ifdef TAP_CTX_WALK
+  tap_state.safe = (int16_t)(*dw > 0 ? overlay_safe_corner * *pic_w / *dw : 0);   /* the notch side of a sideways phone: the game keeps its buttons clear of it */
+#endif
+#ifdef TAP_CTX_WALK
   if (have_frame && frame_w) {   /* the frame's lines at its own width's scale: 224 of the console's 240 */
     int lines = (int)((float)frame_h * *pic_w / shown_w + 0.5f);
     if (lines >= 200 && lines <= 240) tap_lines = lines;

@@ -32,6 +32,7 @@ typedef struct {
   uint32_t held;           /* host: a finger is down on the field (the game does not take the view home under it) */
   uint32_t zoom;           /* how much larger the game draws the field, in 1/256: the host leaves it 0, the normal view */
   int16_t zoom_x, zoom_y;  /* the point that larger view is centred on (unused with it) */
+  int16_t safe, safe_pad;  /* host: how far in from the picture's side the screen's corners and notch let a button sit (picture pixels) */
 } TapBlock;
 
 /* the buttons the game shows on screen (a glyph and its word), written beside the block: a touch there presses that one */
@@ -204,7 +205,7 @@ static void tap_publish(uint8_t *ram, size_t size) {
   if (getenv("HZ_TAP_DEBUG") && b->magic == TAP_MAGIC) { static unsigned n; if ((n++ % 10) == 0) fprintf(stderr, "foot %d %d pan %d %d ctx %u\n", b->foot_x, b->foot_y, b->pan_x, b->pan_y, tap_ctx); }
   b->scroll = tap_state.scroll; b->pan_x = tap_state.pan_x; b->pan_y = tap_state.pan_y;
   b->held = tap_state.down && !tap_over_ui && (tap_ctx & TAP_CTX_WALK);
-  b->x = tap_state.x; b->y = tap_state.y; b->down = (tap_ctx & TAP_CTX_WALK) ? 0 : tap_state.down; b->pic_w = tap_state.pic_w;
+  b->x = tap_state.x; b->y = tap_state.y; b->down = (tap_ctx & TAP_CTX_WALK) ? 0 : tap_state.down; b->pic_w = tap_state.pic_w; b->safe = tap_state.safe;
     b->seq = tap_state.seq; b->game = 0; b->magic = TAP_MAGIC;
   tap_wrote_seq = b->seq; tap_wrote_x = b->pan_x; tap_wrote_y = b->pan_y;
   tap_dirty = false;
