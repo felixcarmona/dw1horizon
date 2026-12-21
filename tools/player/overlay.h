@@ -45,8 +45,12 @@ enum { I_TRI, I_CIRCLE, I_CROSS, I_SQUARE, I_UP, I_DOWN, I_LEFT, I_RIGHT, I_DPAD
        I_L1, I_L2, I_R1, I_R2, I_SELECT, I_START, I_PANEL, I_DOT, I_WHITE, I_MENU,
        I_PLAY, I_GAMEPAD, I_CARD, I_RESTART, I_TOUCH, I_KEYBOARD, I_CHECK, I_FAIL, I_PENCIL, I_EXPORT, I_IMPORT,
        I_BACK, I_DROP, I_GEAR, I_SCREEN, I_SAVE, I_VOLUME, I_CAMERA, I_PAUSE, I_DIAG,
-       I_GLOW, I_STICK, I_KNOB, I_FF, I_TURBO, I_DISK, I_QSAVE, I_QLOAD, I_COUNT };
+       I_GLOW, I_STICK, I_KNOB, I_FF, I_TURBO, I_DISK, I_QSAVE, I_QLOAD, I_SWAPP, I_SWAPT, I_MENUPILL, I_COUNT };
 
+/* the menu button's place (and the one beside it that swaps touch mode and this overlay): the same in both modes. overlay_menu_pair
+ * moves the menu button left of the middle to make room; the geometry is the button's centre, its size and the other one's x */
+extern bool overlay_menu_pair;
+void overlay_menu_geom(int ww, int wh, float *cx, float *cy, float *size, float *swap_cx);
 bool overlay_init(void);
 void overlay_event(const SDL_Event *e, int ww, int wh);
 uint16_t overlay_touch_bits(int ww, int wh);

@@ -1023,19 +1023,19 @@ static const struct { int icon, id; } tap_hud[3] = { { I_TRI, 9 }, { I_CROSS, 0 
    menu button in the top right; in menus, pages and text boxes nothing at all (a tap, a swipe and a finger held still do it all) */
 static int tap_hud_count(void) {
   if (tap_ctx & TAP_CTX_BATTLE) return 0; /* no drawn buttons: the menu button only: orders and the finisher are tapped in the game itself */
-  if ((tap_ctx & 1) && !(tap_ctx & (TAP_CTX_TEXT | TAP_CTX_MENU | TAP_CTX_UI | TAP_CTX_OWNED))) return tap_pad_mode() ? 0 : 1;
+  /* (the menu button of the field is the game's own now) */
   return 0;
 }
 static void tap_hud_geom(int ww, int wh, int i, float *cx, float *cy, float *r) {
-  if (tap_hud_count() == 1) { *r = wh * 0.045f; *cx = ww - *r * 1.6f; *cy = *r * 1.6f; return; }
+  if (tap_hud_count() == 1) { *r = wh * 0.04f; *cx = ww - *r * 2.4f * 1.1f - wh * 0.02f; *cy = *r * 1.3f; return; }   /* (a pill: half its height; it is 2.4 times as wide as high) */
   *r = wh * 0.055f; *cx = *r * 1.4f + i * *r * 2.6f; *cy = wh - *r * 1.6f;
 }
 /* the player's own menu (saves, controls, speed): a small button always in the top left, since a touch screen has no Escape or right click */
-static void tap_menu_geom(int wh, float *cx, float *cy, float *r) { *r = wh * 0.04f; *cx = *r * 1.6f; *cy = *r * 1.6f; }
+static void tap_menu_geom(int ww, int wh, float *cx, float *cy, float *r) { float sx, sz; overlay_menu_geom(ww, wh, cx, cy, &sz, &sx); *r = sz / 2; }   /* the same place as the pad overlay's */
 /* a button that swaps touch mode and the classic pad overlay at once (for a session that began in touch mode), at the top beside the middle:
  * the same place in both, so it can be found again. In touch mode it shows a pad, on the pad overlay a hand */
 static bool layout_toggle;
-static void tap_swap_geom(int ww, int wh, float *cx, float *cy, float *r) { *r = wh * 0.04f; *cx = ww / 2.0f + *r * 4.5f; *cy = *r * 1.6f; }
+static void tap_swap_geom(int ww, int wh, float *cx, float *cy, float *r) { float mx, sz; overlay_menu_geom(ww, wh, &mx, cy, &sz, cx); *r = sz / 2; }
 static bool tap_swap_shown(void) { return layout_toggle && (tap_on || touch_shown) && !menu_open && remap_step < 0 && !overlay_edit; }
 static bool tap_swap_hit(float wx, float wy, int ww, int wh) {
   float cx, cy, r; tap_swap_geom(ww, wh, &cx, &cy, &r);
@@ -1048,21 +1048,23 @@ static void tap_swap_modes(void) {
   orientation_apply();
 }
 static bool tap_hud_try(float wx, float wy, int ww, int wh) {
-  { float cx, cy, r; tap_menu_geom(wh, &cx, &cy, &r);
+  { float cx, cy, r; tap_menu_geom(ww, wh, &cx, &cy, &r);
     if (tap_on && !menu_open && (wx - cx) * (wx - cx) + (wy - cy) * (wy - cy) <= r * r * 2.0f) { controls_menu_asked = true; tap_hud_touch = true; return true; } }
   for (int i = 0; i < tap_hud_count(); i++) {
     float cx, cy, r; tap_hud_geom(ww, wh, i, &cx, &cy, &r);
-    if ((wx - cx) * (wx - cx) + (wy - cy) * (wy - cy) <= r * r * 1.5f) { tap_hud_bit = tap_hud[i].id; tap_hud_hold = 6; tap_hud_touch = true; return true; }
+    bool hit = tap_hud_count() == 1 ? fabsf(wx - cx) < r * 2.4f * 1.15f && fabsf(wy - cy) < r * 1.5f : (wx - cx) * (wx - cx) + (wy - cy) * (wy - cy) <= r * r * 1.5f;
+    if (hit) { tap_hud_bit = tap_hud[i].id; tap_hud_hold = 6; tap_hud_touch = true; return true; }
   }
   return false;
 }
 static void tap_hud_draw(int ww, int wh) {
-  if (tap_swap_shown()) { float cx, cy, r; tap_swap_geom(ww, wh, &cx, &cy, &r); overlay_quad(tap_on ? I_GAMEPAD : I_TOUCH, cx, cy, r * 2, r * 2, 1.0f, 0.85f); }
+  if (tap_swap_shown()) { float cx, cy, r; tap_swap_geom(ww, wh, &cx, &cy, &r); overlay_quad(tap_on ? I_SWAPP : I_SWAPT, cx, cy, r * 2, r * 2, 1.0f, 0.85f); }
   if (!tap_on) return;
-  if (!menu_open) { float cx, cy, r; tap_menu_geom(wh, &cx, &cy, &r); overlay_quad(I_MENU, cx, cy, r * 2, r * 2, 1.0f, 0.85f); }
+  if (!menu_open) { float cx, cy, r; tap_menu_geom(ww, wh, &cx, &cy, &r); overlay_quad(I_MENU, cx, cy, r * 2, r * 2, 1.0f, 0.85f); }
   for (int i = 0; i < tap_hud_count(); i++) {
     float cx, cy, r; tap_hud_geom(ww, wh, i, &cx, &cy, &r);
-    overlay_quad(tap_hud[i].icon, cx, cy, r * 2, r * 2, tap_hud_bit == tap_hud[i].id && tap_hud_hold > 0 ? 1.4f : 1.0f, 0.5f);
+    if (tap_hud_count() == 1) overlay_quad(I_MENUPILL, cx, cy, r * 2 * 2.4f, r * 2, tap_hud_bit == tap_hud[i].id && tap_hud_hold > 0 ? 1.4f : 1.0f, 0.85f);
+    else overlay_quad(tap_hud[i].icon, cx, cy, r * 2, r * 2, tap_hud_bit == tap_hud[i].id && tap_hud_hold > 0 ? 1.4f : 1.0f, 0.5f);
   }
 }
 
@@ -2930,7 +2932,7 @@ int main(int argc, char **argv) {
   /* no question about the controls: the keyboard, every controller and the touch pad all work at once. The touch pad
    * shows from the start on Android when no controller is connected; anywhere else a tap or a click shows it */
   menu_tap = tap_on;
-  layout_toggle = tap_on;
+  layout_toggle = overlay_menu_pair = tap_on;
   touch_shown = !tap_on && (force_touch || controls_mode == MODE_TOUCH);
   if (force_edit) overlay_edit_start();
 #ifdef HORIZON_PHONE
@@ -3049,7 +3051,7 @@ int main(int argc, char **argv) {
         else if (a == MENU_TOUCHPAD || a == MENU_SPEED || a == MENU_VOLUME || a == MENU_FFSOUND || a == MENU_AUTOPAUSE || a == MENU_AUTORES) {
           if (a == MENU_SPEED) overlay_fast_off();
           if (a == MENU_AUTORES && !menu_auto_res && ar_now != ar_cap) ar_apply(ar_cap);   /* NO: back to the chosen scale */
-          if ((bool)menu_tap != tap_on) { tap_on = menu_tap; if (tap_on) layout_toggle = true; touch_shown = !tap_on && (force_touch || controls_mode == MODE_TOUCH); orientation_apply(); }   /* (touch mode is always sideways) */   /* TAP MODE */
+          if ((bool)menu_tap != tap_on) { tap_on = menu_tap; if (tap_on) layout_toggle = overlay_menu_pair = true; touch_shown = !tap_on && (force_touch || controls_mode == MODE_TOUCH); orientation_apply(); }   /* (touch mode is always sideways) */   /* TAP MODE */
           settings_save();
         }
         else if (a == MENU_ORIENT) { orientation_apply(); settings_save(); }

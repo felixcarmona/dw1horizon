@@ -108,7 +108,7 @@ static Cell cells[I_COUNT] = {
   [I_STICK] = {768, 256, 160, 160}, [I_KNOB] = {928, 256, 96, 96},   /* the joystick: its base and its knob */
   [I_GLOW] = {480, 736, 128, 128},   /* a soft white glow, fading to nothing at its edge */
   [I_FF] = {512, 896, 128, 128}, [I_TURBO] = {640, 896, 128, 128}, [I_DISK] = {896, 96, 128, 128},   /* fast-forward, */
-  [I_QSAVE] = {768, 736, 128, 128}, [I_QLOAD] = {896, 736, 128, 128},   /* Turbo, the disk button and its two */
+  [I_QSAVE] = {768, 736, 128, 128}, [I_QLOAD] = {896, 736, 128, 128}, [I_SWAPP] = {768, 896, 128, 128}, [I_SWAPT] = {896, 896, 128, 128}, [I_MENUPILL] = {384, 336, 192, 80},   /* Turbo, the disk button and its two */
   /* the characters of the texts (Latin from y = 1024, then Japanese and Chinese), then the controller's body: draw_glyphs */
 };
 
@@ -532,6 +532,15 @@ static void draw_atlas(void) {
   { Cell c = cells[I_QLOAD]; button_base(c);
     float ring[] = {64, 64, 57, 5}; paint(c, sd_ring, ring, 0.48f, 0.78f, 1.0f, 0.95f);
     text(c, "LD"); }
+  { Cell c = cells[I_SWAPP]; button_base(c);   /* touch mode's button: to the pad */
+    float x[] = {44, 64, 13, 5, 2}; paint(c, sd_cross, x, 0.92f, 0.92f, 0.95f, 0.95f);
+    float b[][3] = {{86, 53, 5}, {86, 75, 5}, {75, 64, 5}, {97, 64, 5}};
+    for (int i = 0; i < 4; i++) paint(c, sd_disc, b[i], 0.92f, 0.92f, 0.95f, 0.95f); }
+  { Cell c = cells[I_SWAPT]; button_base(c);   /* the pad's button: to touch (a fingertip and the ripples of its tap) */
+    float r1[] = {64, 44, 15, 4}, r2[] = {64, 44, 27, 3.5f};
+    paint(c, sd_ring, r1, 0.92f, 0.92f, 0.95f, 0.9f); paint(c, sd_ring, r2, 0.92f, 0.92f, 0.95f, 0.5f);
+    float f[] = {64, 52, 64, 88, 15}; paint(c, sd_seg, f, 0.92f, 0.92f, 0.95f, 0.95f); }
+  pill(cells[I_MENUPILL], "MENU");   /* touch mode's button for the player menu */
   draw_menu_pictures();
   draw_glyphs();
 }
@@ -615,9 +624,8 @@ static bool disk_open;
 static uint16_t touch_prev_turbo, turbo_mask, turbo_fired;
 static SDL_FingerID ff_finger, turbo_finger;
 static bool ff_held, ff_locked, turbo_held;
-static Uint32 ff_down_at, ff_tap_at;
+static Uint32 ff_down_at;
 #define FF_TAP_MS 280      /* a press this short is a tap */
-#define FF_DOUBLE_MS 350   /* two taps this close lock fast-forward on */
 #define TURBO_ELIGIBLE ((1u << RETRO_DEVICE_ID_JOYPAD_X) | (1u << RETRO_DEVICE_ID_JOYPAD_B) | \
                         (1u << RETRO_DEVICE_ID_JOYPAD_Y) | (1u << RETRO_DEVICE_ID_JOYPAD_A) | \
                         (1u << RETRO_DEVICE_ID_JOYPAD_L) | (1u << RETRO_DEVICE_ID_JOYPAD_R) | \
@@ -640,6 +648,7 @@ bool overlay_edit, overlay_edit_ended;
 static int sel = -1;
 static float item_scale(const Item *it) { return it->scale > 0 ? it->scale : 1; }
 
+bool overlay_menu_pair;
 static void layout(int ww, int wh) {
   float s0 = (float)wh, W = (float)ww;
   if (W < s0) s0 = W;      /* (a portrait window: size by the narrower side) */
@@ -650,7 +659,7 @@ static void layout(int ww, int wh) {
   /* a portrait window: the picture is on top (overlay_pic_bottom), every control sits in the space below it, the
    * shoulder buttons at its top corners and the cross and the buttons lower, clear of SELECT and START at the bottom */
   float zone = ww < wh ? (overlay_pic_bottom > 0 ? overlay_pic_bottom : overlay_safe_top + W * 0.75f) : 0, sh_y = 0.04f * s0;
-  float dx = 0.21f * s0, menu_y = 0.07f * s0, low = wh - overlay_safe_bottom - 0.06f * s0;   /* low: SELECT and START */
+  float dx = 0.21f * s0, menu_y = 0.04f * s0, low = wh - overlay_safe_bottom - 0.06f * s0;   /* low: SELECT and START */
   if (ww < wh) {
     float half = off + b / 2;   /* from the four buttons' centre to their edge */
     sh_y = zone + 0.06f * s0;   /* (a margin under the picture) */
@@ -687,7 +696,7 @@ static void layout(int ww, int wh) {
     {I_SELECT, RETRO_DEVICE_ID_JOYPAD_SELECT, W / 2 - 0.12f * s0, low, pw * 0.85f, ph * 0.85f},
     {I_START, RETRO_DEVICE_ID_JOYPAD_START, W / 2 + 0.12f * s0, low, pw * 0.85f, ph * 0.85f},
     {I_FF, -2, ux[0], uy, u, u}, {I_TURBO, -3, ux[1], uy, uw, uw}, {I_DISK, -4, ux[2], uy, uw, uw},
-    {I_MENU, -1, W / 2, menu_y, 0.1f * s, 0.1f * s},   /* Horizon Play's menu: always last, never moved */
+    {I_MENU, -1, W / 2 - (overlay_menu_pair ? 0.62f * 0.058f * s : 0), menu_y, 0.058f * s, 0.058f * s},   /* Horizon Play's menu: always last, never moved */
   };
   ncontrols = (int)(sizeof c / sizeof *c);
   memcpy(controls, c, sizeof c);
@@ -877,7 +886,7 @@ void overlay_layout_load(const char *line) {
 #define MOUSE_FINGER ((SDL_FingerID)-0x4d4f5553)   /* the left mouse button, played as one more finger */
 
 bool overlay_fast(void) { return ff_held || ff_locked; }
-void overlay_fast_off(void) { ff_held = ff_locked = false; ff_tap_at = 0; }
+void overlay_fast_off(void) { ff_held = ff_locked = false; }
 void overlay_touch_release(void) {
   ff_held = turbo_held = disk_open = false; touch_prev_turbo = 0;
   memset(fingers, 0, sizeof fingers);
@@ -892,7 +901,7 @@ static bool extra_event(const SDL_Event *e, int ww, int wh) {
     if (e->type == SDL_FINGERUP) {
       Uint32 now = SDL_GetTicks();
       ff_held = false;
-      ff_tap_at = !ff_locked && now - ff_down_at < FF_TAP_MS ? now : 0;
+      if (now - ff_down_at < FF_TAP_MS) ff_locked = true;   /* a tap switches it on (and stays); a longer press is fast-forward while it lasts */
     }
     return true;
   }
@@ -909,8 +918,7 @@ static bool extra_event(const SDL_Event *e, int ww, int wh) {
   if (on_button(&controls[12], x, y)) { disk_open = !disk_open; return true; }
   if (!ff_held && on_button(&controls[10], x, y)) {
     Uint32 now = SDL_GetTicks();
-    if (ff_locked) { ff_locked = false; ff_tap_at = 0; return true; }   /* one tap unlocks */
-    if (ff_tap_at && now - ff_tap_at <= FF_DOUBLE_MS) { ff_locked = true; ff_tap_at = 0; return true; }
+    if (ff_locked) { ff_locked = false; return true; }   /* a tap while it is on switches it off */
     ff_held = true; ff_finger = id; ff_down_at = now;
     return true;
   }
@@ -1479,6 +1487,12 @@ void overlay_draw_new_version(float cx, float cy, float gh, float alpha) {
   overlay_string(line, cx, cy, gh, tw * 1.01f, 1.2f, alpha);
 }
 
+void overlay_menu_geom(int ww, int wh, float *cx, float *cy, float *size, float *swap_cx) {
+  layout(ww, wh);
+  const Control *m = &controls[ncontrols - 1];   /* the menu: always last */
+  *cx = m->x; *cy = m->y; *size = m->w;
+  *swap_cx = ww / 2.0f + 0.62f * m->w;
+}
 void overlay_draw(int ww, int wh) {
   if (!ready) return;
   cur_w = ww; cur_h = wh;
@@ -1611,10 +1625,10 @@ int overlay_touch_selftest(void) {
     test_is(overlay_fast() && test_bits() == cross, "fast-forward held while another finger presses Cross");
     test_up(2); SDL_Delay(300); test_up(1);
     test_is(!overlay_fast(), "a held fast-forward ends with the finger");
-    test_down(1, ff); test_up(1); test_down(1, ff); test_up(1);
-    test_is(overlay_fast(), "two taps lock fast-forward");
     test_down(1, ff); test_up(1);
-    test_is(!overlay_fast(), "one tap unlocks it");
+    test_is(overlay_fast(), "one tap switches fast-forward on");
+    test_down(1, ff); test_up(1);
+    test_is(!overlay_fast(), "another tap switches it off");
     test_down(1, ff);
     overlay_touch_release();
     test_is(!overlay_fast(), "a lost finger (focus, background) does not keep fast-forward on");
