@@ -1,4 +1,4 @@
-From 21e6825ab95dae31e463cbc3c8e63032752a8e1b Mon Sep 17 00:00:00 2001
+From 97917f8284a9bf999f1504f17b7038c99035f662 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -34,7 +34,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/overworld.c            |    9 +-
  src/main/script_common.c        |   72 +-
  src/main/script_textbox.c       |   41 +-
- src/main/tamer.c                | 1657 ++++++++++++++++++++++++++++++-
+ src/main/tamer.c                | 1659 ++++++++++++++++++++++++++++++-
  src/main/ui.c                   |    5 +
  src/main/utils2.c               |   19 +
  src/main/world_object.c         |    3 +
@@ -43,7 +43,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/std/std_main.c              |    2 +
  src/trn/trn_block.h             |   12 +-
  src/vs/vs_combat.c              |    2 +
- 38 files changed, 4835 insertions(+), 96 deletions(-)
+ 38 files changed, 4837 insertions(+), 96 deletions(-)
  create mode 100644 src/main/mod_tapexits.inc
  create mode 100644 src/main/mod_tapmod.c
  create mode 100644 src/main/mod_tapnav.inc
@@ -4383,7 +4383,7 @@ index 219514678..15716e6d3 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 8c34d8016..208c533c2 100644
+index 8c34d8016..b8553f211 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -1,8 +1,10 @@
@@ -4397,7 +4397,7 @@ index 8c34d8016..208c533c2 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -498,7 +500,1645 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -498,7 +500,1647 @@ void tamerTickOverworld(int16_t instanceId)
  	tickAnimation(&TAMER_ENTITY.entity);
  }
  
@@ -4958,6 +4958,8 @@ index 8c34d8016..208c533c2 100644
 +	tapWantConfirm = 0;
 +	tapDir = -1;
 +	if (b->magic != TAP_MAGIC) {
++		tapActive = 0; /* touch mode switched off while playing: no ring, no view dragged away, and the pad has the Tamer */
++		MOD_PAN_X = MOD_PAN_Y = 0;
 +		return 0;
 +	}
 +	b->game |= 1;
@@ -6043,7 +6045,7 @@ index 8c34d8016..208c533c2 100644
  {
  	int16_t rotation;
  	int16_t quadrant;
-@@ -575,6 +2215,10 @@ void tamerTickWalkingState(void)
+@@ -575,6 +2217,10 @@ void tamerTickWalkingState(void)
  		setTamerDirection((int16_t)(rotation + 0xc00));
  	}
  
@@ -6054,7 +6056,7 @@ index 8c34d8016..208c533c2 100644
  	checkItemPickup();
  	checkMapInteraction();
  	if (modFeedTick()) { /* Square care is available only while ordinary field control remains. */
-@@ -651,6 +2295,10 @@ next:
+@@ -651,6 +2297,10 @@ next:
  	}
  }
  
@@ -6065,7 +6067,7 @@ index 8c34d8016..208c533c2 100644
  void checkMapInteraction(void)
  {
  	int16_t collision;
-@@ -658,12 +2306,17 @@ void checkMapInteraction(void)
+@@ -658,12 +2308,17 @@ void checkMapInteraction(void)
  
  	collision = entityCheckCollision(&PARTNER_ENTITY.digimonEntity.entity,
  	                                 &TAMER_ENTITY.entity, 0, 0);
@@ -6084,7 +6086,7 @@ index 8c34d8016..208c533c2 100644
  			TALKED_TO_ENTITY = collision;
  			removeTriangleMenu();
  			closeInventoryBoxes();
-@@ -679,7 +2332,7 @@ void checkMapInteraction(void)
+@@ -679,7 +2334,7 @@ void checkMapInteraction(void)
  		return;
  	}
  

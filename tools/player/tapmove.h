@@ -177,7 +177,7 @@ static uint32_t tap_pad_dirs(void) {
 static void tap_publish(uint8_t *ram, size_t size) {
   static bool was_on;
   if (!ram || size < (size_t)TAP_OFFSET + sizeof(TapBlock)) return;
-  if (!tap_on) { if (was_on) memset(ram + TAP_OFFSET, 0, sizeof(TapBlock)); was_on = false; return; }   /* tap mode switched off: the game stops drawing and reading it */
+  if (!tap_on) { if (was_on) { memset(ram + TAP_OFFSET, 0, sizeof(TapBlock)); memset(ram + TAP_HINTS_OFFSET, 0, 4); tap_hint_frames = 0; tap_hint_bit = 0; } was_on = false; return; }   /* tap mode switched off: the game stops drawing and reading it */
   was_on = true;
   TapBlock *b = (TapBlock *)(ram + TAP_OFFSET);
   {

@@ -267,7 +267,7 @@ static const char *filter_name(int f) { return filter_names[f >= FILTER_OFF && f
 static void orientation_apply(void) {
 #ifdef HORIZON_PHONE
   static const char *const hints[3] = {"LandscapeLeft LandscapeRight Portrait", "Portrait", "LandscapeLeft LandscapeRight"};
-  int o = menu_orient >= ORIENT_AUTO && menu_orient <= ORIENT_LANDSCAPE ? menu_orient : ORIENT_AUTO;
+  int o = tap_on ? ORIENT_LANDSCAPE : menu_orient >= ORIENT_AUTO && menu_orient <= ORIENT_LANDSCAPE ? menu_orient : ORIENT_AUTO;   /* touch mode is always sideways */
   SDL_SetHint(SDL_HINT_ORIENTATIONS, hints[o]);
 #ifdef __ANDROID__
   static const int modes[3] = {10, 1, 6};
@@ -1032,6 +1032,21 @@ static void tap_hud_geom(int ww, int wh, int i, float *cx, float *cy, float *r) 
 }
 /* the player's own menu (saves, controls, speed): a small button always in the top left, since a touch screen has no Escape or right click */
 static void tap_menu_geom(int wh, float *cx, float *cy, float *r) { *r = wh * 0.04f; *cx = *r * 1.6f; *cy = *r * 1.6f; }
+/* a button that swaps touch mode and the classic pad overlay at once (for a session that began in touch mode), at the top beside the middle:
+ * the same place in both, so it can be found again. In touch mode it shows a pad, on the pad overlay a hand */
+static bool layout_toggle;
+static void tap_swap_geom(int ww, int wh, float *cx, float *cy, float *r) { *r = wh * 0.04f; *cx = ww / 2.0f + *r * 4.5f; *cy = *r * 1.6f; }
+static bool tap_swap_shown(void) { return layout_toggle && (tap_on || touch_shown) && !menu_open && remap_step < 0 && !overlay_edit; }
+static bool tap_swap_hit(float wx, float wy, int ww, int wh) {
+  float cx, cy, r; tap_swap_geom(ww, wh, &cx, &cy, &r);
+  return tap_swap_shown() && (wx - cx) * (wx - cx) + (wy - cy) * (wy - cy) <= r * r * 2.0f;
+}
+static void tap_swap_modes(void) {
+  tap_state.down = 0; tap_dirty = true; tap_hud_touch = false;
+  if (tap_on) { tap_on = false; menu_tap = 0; touch_shown = true; }
+  else { tap_on = true; menu_tap = 1; touch_shown = false; overlay_touch_release(); }
+  orientation_apply();
+}
 static bool tap_hud_try(float wx, float wy, int ww, int wh) {
   { float cx, cy, r; tap_menu_geom(wh, &cx, &cy, &r);
     if (tap_on && !menu_open && (wx - cx) * (wx - cx) + (wy - cy) * (wy - cy) <= r * r * 2.0f) { controls_menu_asked = true; tap_hud_touch = true; return true; } }
@@ -1042,6 +1057,7 @@ static bool tap_hud_try(float wx, float wy, int ww, int wh) {
   return false;
 }
 static void tap_hud_draw(int ww, int wh) {
+  if (tap_swap_shown()) { float cx, cy, r; tap_swap_geom(ww, wh, &cx, &cy, &r); overlay_quad(tap_on ? I_GAMEPAD : I_TOUCH, cx, cy, r * 2, r * 2, 1.0f, 0.85f); }
   if (!tap_on) return;
   if (!menu_open) { float cx, cy, r; tap_menu_geom(wh, &cx, &cy, &r); overlay_quad(I_MENU, cx, cy, r * 2, r * 2, 1.0f, 0.85f); }
   for (int i = 0; i < tap_hud_count(); i++) {
@@ -1074,6 +1090,12 @@ static void handle_events(void) {
   SDL_Event e;
   while (SDL_PollEvent(&e)) {
     int ww, wh; SDL_GL_GetDrawableSize(window, &ww, &wh);
+    if ((e.type == SDL_FINGERDOWN && tap_swap_hit(e.tfinger.x * ww, e.tfinger.y * wh, ww, wh)) ||
+        (e.type == SDL_MOUSEBUTTONDOWN && e.button.which != SDL_TOUCH_MOUSEID && e.button.button == SDL_BUTTON_LEFT &&
+         tap_swap_hit(e.button.x * ww / (float)(window_w() ? window_w() : ww), e.button.y * wh / (float)(window_h() ? window_h() : wh), ww, wh))) {
+      tap_swap_modes();   /* touch mode <-> the classic overlay */
+      continue;
+    }
     if (!tap_on) overlay_event(&e, ww, wh);   /* (tap mode: no pad to press) */
     if (menu_open) menu_event(&e, ww, wh);
     controls_event(&e);
@@ -2600,9 +2622,9 @@ int main(int argc, char **argv) {
   SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");   /* a pad's B must not close the game */
   /* turned upright: the picture on top, the controls below (the hint: "orientation" in settings.txt, set again once the window exists) */
 #ifdef HORIZON_IOS
-  SDL_SetHint(SDL_HINT_ORIENTATIONS, menu_orient == ORIENT_PORTRAIT ? "Portrait" : ORIENT_SIDEWAYS);   /* (Portrait joins once the game is up, in the main loop) */
+  SDL_SetHint(SDL_HINT_ORIENTATIONS, (tap_on ? ORIENT_LANDSCAPE : menu_orient) == ORIENT_PORTRAIT ? "Portrait" : ORIENT_SIDEWAYS);   /* (Portrait joins once the game is up, in the main loop) */
 #else
-  SDL_SetHint(SDL_HINT_ORIENTATIONS, menu_orient == ORIENT_PORTRAIT ? "Portrait" : menu_orient == ORIENT_LANDSCAPE ? "LandscapeLeft LandscapeRight" : "LandscapeLeft LandscapeRight Portrait");
+  SDL_SetHint(SDL_HINT_ORIENTATIONS, (tap_on ? ORIENT_LANDSCAPE : menu_orient) == ORIENT_PORTRAIT ? "Portrait" : (tap_on ? ORIENT_LANDSCAPE : menu_orient) == ORIENT_LANDSCAPE ? "LandscapeLeft LandscapeRight" : "LandscapeLeft LandscapeRight Portrait");
 #endif
   SDL_SetHint(SDL_HINT_ACCELEROMETER_AS_JOYSTICK, "0");   /* a phone's tilt would move the menu and the game */
   SDL_SetHint(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0");   /* buttons by position: the bottom one is Cross on a Nintendo-layout pad too */
@@ -2710,7 +2732,7 @@ int main(int argc, char **argv) {
     wide_width = wide_width_for(settings_wide, sw, sh);
     if (settings_wide == WIDE_AUTO) {
 #ifdef HORIZON_PHONE
-      if (menu_orient == ORIENT_PORTRAIT) wide_width = 0;   /* locked upright: the screen shows the picture's 4:3 middle, so the game draws just that (its camera, HUD and taps then agree with what is seen) */
+      if ((tap_on ? ORIENT_LANDSCAPE : menu_orient) == ORIENT_PORTRAIT) wide_width = 0;   /* locked upright: the screen shows the picture's 4:3 middle, so the game draws just that (its camera, HUD and taps then agree with what is seen) */
       else
 #endif
       if (settings_auto_width >= 0) wide_width = settings_auto_width;
@@ -2738,7 +2760,7 @@ int main(int argc, char **argv) {
 #endif
   window = SDL_CreateWindow("Digimon World: Horizon", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, win_w, win_h, flags);
   if (!window) { fail(tr(MB_TITLE), SDL_GetError()); return 1; }
-  if (menu_orient != ORIENT_AUTO) orientation_apply();   /* SDL made the window from the hint; the activity's own request again, now it is up */
+  if ((tap_on ? ORIENT_LANDSCAPE : menu_orient) != ORIENT_AUTO) orientation_apply();   /* SDL made the window from the hint; the activity's own request again, now it is up */
   glctx = SDL_GL_CreateContext(window);
   if (!glctx || !load_gl()) { SDL_Log("no OpenGL context: %s", SDL_GetError()); fail(tr(MB_TITLE), tr(MB_NO_GL)); return 1; }
 #ifdef HORIZON_IOS
@@ -2908,6 +2930,7 @@ int main(int argc, char **argv) {
   /* no question about the controls: the keyboard, every controller and the touch pad all work at once. The touch pad
    * shows from the start on Android when no controller is connected; anywhere else a tap or a click shows it */
   menu_tap = tap_on;
+  layout_toggle = tap_on;
   touch_shown = !tap_on && (force_touch || controls_mode == MODE_TOUCH);
   if (force_edit) overlay_edit_start();
 #ifdef HORIZON_PHONE
@@ -2943,7 +2966,7 @@ int main(int argc, char **argv) {
     /* UIKit is not told: it asks again when the phone is next turned, so one held upright stays sideways until then
      * (telling it would flip the game upright at once, and no app can read iOS's rotation lock) */
     static bool may_turn;
-    if (!may_turn && menu_orient == ORIENT_AUTO && SDL_GetTicks() - loop_start_ms >= SIDEWAYS_MS) { may_turn = true; SDL_SetHint(SDL_HINT_ORIENTATIONS, ORIENT_ANY); }
+    if (!may_turn && (tap_on ? ORIENT_LANDSCAPE : menu_orient) == ORIENT_AUTO && SDL_GetTicks() - loop_start_ms >= SIDEWAYS_MS) { may_turn = true; SDL_SetHint(SDL_HINT_ORIENTATIONS, ORIENT_ANY); }
 #endif
     if (focus_paused && !paused) {
       /* AUTO PAUSE: no game frames, no sound, a PAUSED line; the update's thread goes on by itself */
@@ -3026,7 +3049,7 @@ int main(int argc, char **argv) {
         else if (a == MENU_TOUCHPAD || a == MENU_SPEED || a == MENU_VOLUME || a == MENU_FFSOUND || a == MENU_AUTOPAUSE || a == MENU_AUTORES) {
           if (a == MENU_SPEED) overlay_fast_off();
           if (a == MENU_AUTORES && !menu_auto_res && ar_now != ar_cap) ar_apply(ar_cap);   /* NO: back to the chosen scale */
-          if ((bool)menu_tap != tap_on) { tap_on = menu_tap; touch_shown = !tap_on && (force_touch || controls_mode == MODE_TOUCH); }   /* TAP MODE */
+          if ((bool)menu_tap != tap_on) { tap_on = menu_tap; if (tap_on) layout_toggle = true; touch_shown = !tap_on && (force_touch || controls_mode == MODE_TOUCH); orientation_apply(); }   /* (touch mode is always sideways) */   /* TAP MODE */
           settings_save();
         }
         else if (a == MENU_ORIENT) { orientation_apply(); settings_save(); }
