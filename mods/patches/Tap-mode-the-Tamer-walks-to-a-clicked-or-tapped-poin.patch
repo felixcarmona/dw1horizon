@@ -1,4 +1,4 @@
-From b3096f1f3938fc45dd5bde9da75db2d817834f30 Mon Sep 17 00:00:00 2001
+From 0f74ff973fb26c6b3343f22ee5b48b4115d32d42 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -18,7 +18,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/city_residents_extra.h |    4 +-
  src/main/clock.c                |    3 +
  src/main/font.c                 |   14 +
- src/main/game_menu.c            |  442 ++++++++-
+ src/main/game_menu.c            |  471 +++++++++-
  src/main/inventory.c            |  103 +-
  src/main/main.c                 |   35 +-
  src/main/main_menu.c            |   74 ++
@@ -34,7 +34,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/overworld.c            |    9 +-
  src/main/script_common.c        |   72 +-
  src/main/script_textbox.c       |   41 +-
- src/main/tamer.c                | 1559 ++++++++++++++++++++++++++++++-
+ src/main/tamer.c                | 1562 ++++++++++++++++++++++++++++++-
  src/main/ui.c                   |    5 +
  src/main/utils2.c               |   19 +
  src/main/world_object.c         |    3 +
@@ -43,7 +43,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/std/std_main.c              |    2 +
  src/trn/trn_block.h             |   12 +-
  src/vs/vs_combat.c              |    2 +
- 38 files changed, 4715 insertions(+), 90 deletions(-)
+ 38 files changed, 4743 insertions(+), 94 deletions(-)
  create mode 100644 src/main/mod_tapexits.inc
  create mode 100644 src/main/mod_tapmod.c
  create mode 100644 src/main/mod_tapnav.inc
@@ -738,7 +738,7 @@ index 121f583fa..e1ae02da8 100644
  		if (colors != NULL) {
  			setTextColor(*colors++);
 diff --git a/src/main/game_menu.c b/src/main/game_menu.c
-index 06c3cefd4..1d95e4d8d 100644
+index 06c3cefd4..1a8d07ebd 100644
 --- a/src/main/game_menu.c
 +++ b/src/main/game_menu.c
 @@ -193,7 +193,11 @@ void renderMedalView(void);
@@ -753,20 +753,23 @@ index 06c3cefd4..1d95e4d8d 100644
  static void chartBoxXY(int32_t col, int32_t row, int16_t *x, int16_t *y);
  void closeMenuOverlay(void);
  
-@@ -255,6 +259,12 @@ void setUVDataPolyFT4(POLY_FT4 *prim, int32_t uPos, int32_t vPos,
+@@ -255,6 +259,15 @@ void setUVDataPolyFT4(POLY_FT4 *prim, int32_t uPos, int32_t vPos,
  void removeTriangleMenu(void);
  void removeUIBox1(void);
  void addGameMenu(void);
 +int32_t modTapPress(int16_t *x, int16_t *y); /* tamer.c */
 +void modTapDrawClose(RECT *r, int32_t layer, int32_t color);
 +static int32_t CHART_TAP_EXIT; /* MOD (tap mode): the X of the detail page was tapped */
++static int16_t chartTapX, chartTapY; /* a tap the status window read first and hands to the detail view */
++static int8_t chartTapStash;
++static int8_t CHART_POPUP; /* (defined below) */
 +void modTapSync(void);
 +void modTapOwn(void);
 +int32_t modTapOnClose(RECT *r, int32_t x, int32_t y);
  void renderDateDigits(void);
  void renderTriangleCursor(int8_t selection, int16_t yOffset);
  int32_t isUIBoxAvailable(int32_t id);
-@@ -2211,6 +2221,7 @@ void addGameMenu(void)
+@@ -2211,6 +2224,7 @@ void addGameMenu(void)
  	/* MOD (care-free partner): Praise and Scold greyed out */
  	MENU_OPTIONS[4].disabled = MENU_OPTIONS[5].disabled = PARTNER_ENTITY.digimonEntity.entity.type == MOD_CARE_FREE_SPECIES;
  	TRIANGLE_MENU_STATE = 0;
@@ -774,7 +777,7 @@ index 06c3cefd4..1d95e4d8d 100644
  	addObject(0xfa4, 0, (void (*)(int32_t))tickTriangleMenu, NULL);
  }
  
-@@ -2230,10 +2241,10 @@ void tickTriangleMenu(void)
+@@ -2230,10 +2244,10 @@ void tickTriangleMenu(void)
  	switch (TRIANGLE_MENU_STATE) {
  	case 0:
  		if (HAS_FISHING_ROD != 0) {
@@ -787,7 +790,7 @@ index 06c3cefd4..1d95e4d8d 100644
  			              tickGameMenu, renderGameMenu);
  		}
  		if (UI_BOX_DATA[0].frame == 4) {
-@@ -2257,7 +2268,7 @@ void tickTriangleMenu(void)
+@@ -2257,7 +2271,7 @@ void tickTriangleMenu(void)
  		closeUIBoxIfOpen(0);
  		if (UI_BOX_DATA[0].frame == 0) {
  			modWalkReal(0); /* MOD (walk form): the status page shows the partner's own form */
@@ -796,7 +799,7 @@ index 06c3cefd4..1d95e4d8d 100644
  			              tickDigimonMenu, renderDigimonMenu);
  			clearTextArea();
  			DRAW_STRING_PIECES(STATUS_VIEW_LABELS[0], 0, 0, 0 | PIECE_CENTRE, 0x3c | PIECE_CENTRE);
-@@ -2279,7 +2290,7 @@ void tickTriangleMenu(void)
+@@ -2279,7 +2293,7 @@ void tickTriangleMenu(void)
  	case 5:
  		closeUIBoxIfOpen(0);
  		if (UI_BOX_DATA[0].frame == 0 && playerMenuRead()) { /* MOD (frame pacing) */
@@ -805,7 +808,7 @@ index 06c3cefd4..1d95e4d8d 100644
  			              tickPlayerMenu, renderPlayerMenu);
  			clearTextArea();
  			DRAW_STRING_PIECES_AT(PLAYER_VIEW_LABELS[0], 0, 0, PLAYER_TAB_PIECES); /* MOD (language) */
-@@ -2587,12 +2598,46 @@ void renderTriangleCursor(int8_t selection, int16_t yOffset)
+@@ -2587,12 +2601,46 @@ void renderTriangleCursor(int8_t selection, int16_t yOffset)
  void tickGameMenu(void)
  {
  	int32_t selection;
@@ -853,7 +856,7 @@ index 06c3cefd4..1d95e4d8d 100644
  		if ((selection -= 3) <= 0) {
  			selection += ((MENU_OPTION_COUNT + 1) / 3) * 3;
  		}
-@@ -2620,7 +2665,7 @@ void tickGameMenu(void)
+@@ -2620,7 +2668,7 @@ void tickGameMenu(void)
  		playSound(0, 2);
  	}
  	if (TRIANGLE_MENU_STATE == -1) {
@@ -862,7 +865,7 @@ index 06c3cefd4..1d95e4d8d 100644
  			if (MENU_OPTIONS[MENU_OPTIONS[0].unknown].disabled & 1) {
  				playSound(0, 4);
  			} else {
-@@ -2628,7 +2673,7 @@ void tickGameMenu(void)
+@@ -2628,7 +2676,7 @@ void tickGameMenu(void)
  			}
  			handleGameMenuSelection(MENU_OPTIONS[0].unknown);
  		}
@@ -871,7 +874,7 @@ index 06c3cefd4..1d95e4d8d 100644
  		    ((UI_BOX_DATA[0].state == 1) ||
  		     (UI_BOX_DATA[0].frame == 0))) {
  			playSound(0, 4);
-@@ -2768,6 +2813,8 @@ static void renderDigimonTraitsView(void)
+@@ -2768,6 +2816,8 @@ static void renderDigimonTraitsView(void)
  	traitsView();
  }
  
@@ -880,24 +883,51 @@ index 06c3cefd4..1d95e4d8d 100644
  /*
   * MOD (status tree): a button on the Status tab's top right (CONFIRM, or a tap on it) shows the partner's evolution
   * tree, the chart's detail view, in the status window: MENU_STATE 2 waits for MENU, 3 is the tree. Back leaves it
-@@ -2823,10 +2870,15 @@ static __attribute__((noinline)) int32_t statusTreeTick(void)
+@@ -2802,6 +2852,12 @@ static void statusTreeRender(void)
+ 	}
+ }
+ 
++/* MOD (tap mode): the tab of the partner's window under a tap, -1 none */
++static __attribute__((noinline)) int32_t digimonTabAt(int32_t x, int32_t y)
++{
++	return y >= -114 && y < -92 ? (x < -70 ? 0 : x < -7 ? 1 : 2) : -1;
++}
++
+ /* the Status tab's button, and the tree while it is open; 1 while the tree has the input */
+ static __attribute__((noinline)) int32_t statusTreeTick(void)
+ {
+@@ -2823,14 +2879,28 @@ static __attribute__((noinline)) int32_t statusTreeTick(void)
  		}
  		return 1;
  	}
+-	if (chartDetailInput()) {
 +	int16_t tx, ty;
-+	int32_t tapX_;
++	int32_t tab = 0;
 +
-+	modTapOwn(); /* MOD (tap mode): the X leaves the tree too */
-+	tapX_ = modTapPress(&tx, &ty) && modTapOnClose(&UI_BOX_DATA[1].finalPos, tx, ty);
- 	if (chartDetailInput()) {
++	modTapOwn(); /* MOD (tap mode): a tab on top leaves the tree for it; any other tap is the detail view's: its boxes, its X, its prompt */
++	if (!CHART_POPUP && modTapPress(&tx, &ty)) {
++		tab = digimonTabAt(tx, ty);
++		if (tab < 0) {
++			tab = 0;
++			chartTapX = tx;
++			chartTapY = ty;
++			chartTapStash = 1;
++		}
++	}
++	if (tab == 0 && chartDetailInput()) {
  		return 1;
  	}
 -	if (isKeyDown(CANCEL_BUTTON) != 0) {
-+	if (isKeyDown(CANCEL_BUTTON) != 0 || tapX_) {
++	if (tab != 0 || isKeyDown(CANCEL_BUTTON) != 0 || CHART_TAP_EXIT) {
  		chartTextForget();
  		closeMenuOverlay();
  		MENU_STATE = 0;
-@@ -2843,6 +2895,9 @@ void tickDigimonMenu(void)
+ 		MENU_SUB_STATE = 0;
++		DIGIMON_MENU_STATE = tab;
+ 		playSound(0, 4);
+ 	}
+ 	return 1;
+@@ -2843,6 +2913,9 @@ void tickDigimonMenu(void)
  	int16_t previousY;
  	int32_t i;
  
@@ -907,7 +937,7 @@ index 06c3cefd4..1d95e4d8d 100644
  	if (DIGIMON_MENU_STATE == 0 && MENU_STATE >= 2) { /* MOD (status tree) */
  		statusTreeTick();
  	} else if ((DIGIMON_MENU_STATE != 1) ||
-@@ -2867,11 +2922,30 @@ void tickDigimonMenu(void)
+@@ -2867,11 +2940,29 @@ void tickDigimonMenu(void)
  				playSound(0, 2);
  			}
  		}
@@ -922,8 +952,7 @@ index 06c3cefd4..1d95e4d8d 100644
 +			if (modTapPress(&tx, &ty)) {
 +				if (modTapOnClose(&UI_BOX_DATA[1].finalPos, tx, ty)) { /* MOD (tap mode): the X leaves */
 +					tapX_ = 1;
-+				} else if (ty >= -114 && ty < -92 && MENU_STATE != 0) { /* a tab: Status, Techniques, Traits */
-+					i = tx < -70 ? 0 : tx < -7 ? 1 : 2;
++				} else if (MENU_STATE != 0 && (i = digimonTabAt(tx, ty)) >= 0) { /* a tab: Status, Techniques, Traits */
 +					if (i != DIGIMON_MENU_STATE) {
 +						DIGIMON_MENU_STATE = i;
 +						MENU_STATE = 0;
@@ -942,7 +971,7 @@ index 06c3cefd4..1d95e4d8d 100644
  		}
  		if ((DIGIMON_MENU_STATE == 1) && (isKeyDown(CONFIRM_BUTTON) != 0)) {
  			if (MENU_STATE == 1) {
-@@ -3486,13 +3560,84 @@ void lookPageClose(void)
+@@ -3486,13 +3577,84 @@ void lookPageClose(void)
  	drawString(buf, 0, 0xe4);
  }
  
@@ -1028,7 +1057,7 @@ index 06c3cefd4..1d95e4d8d 100644
  		lookPageKeep();
  		lookPageClose();
  		playSound(0, 3);
-@@ -3516,9 +3661,9 @@ void lookPageInput(void)
+@@ -3516,9 +3678,9 @@ void lookPageInput(void)
  		}
  		step = 0;
  	}
@@ -1040,7 +1069,7 @@ index 06c3cefd4..1d95e4d8d 100644
  		step = -1;
  	}
  	if (step == 0) {
-@@ -3747,7 +3892,26 @@ void playerPerksOpen(void)
+@@ -3747,7 +3909,26 @@ void playerPerksOpen(void)
  
  void playerPerksInput(void)
  {
@@ -1068,7 +1097,7 @@ index 06c3cefd4..1d95e4d8d 100644
  		MENU_STATE = 0;
  		MENU_SUB_STATE = 0;
  		playSound(0, 4);
-@@ -3825,8 +3989,38 @@ void tickPlayerMenu(void)
+@@ -3825,12 +4006,47 @@ void tickPlayerMenu(void)
  	int16_t boxX; /* MOD (chart): the selected box (chartBoxXY) */
  	int16_t boxY;
  	uint16_t previousCard;
@@ -1105,9 +1134,19 @@ index 06c3cefd4..1d95e4d8d 100644
 +			}
 +		}
  		/* MOD (chart): L1/R1 turn the chart's tab with the focus on the menu's tab too, before the grid is entered */
- 		if (PLAYER_MENU_STATE == 1 && MENU_STATE == 1 && MOD_OPT_NEW_DIGIMON && (CHANGED_INPUT & 0xC)) {
+-		if (PLAYER_MENU_STATE == 1 && MENU_STATE == 1 && MOD_OPT_NEW_DIGIMON && (CHANGED_INPUT & 0xC)) {
++		if (PLAYER_MENU_STATE == 1 && MENU_STATE == 1 && MOD_OPT_NEW_DIGIMON) { /* and a swipe scrolls the rows before it is entered */
  			chartOverviewInput(0);
-@@ -3853,19 +4047,19 @@ void tickPlayerMenu(void)
+ 		}
++		if (PLAYER_MENU_STATE == 2 && MENU_STATE == 1) { /* MOD (tap mode): the medals and cards scroll by swipe before they are entered too */
++			MEDAL_TOP_ROW = swipeTop(MEDAL_TOP_ROW, (MEDAL_SHOWN_COUNT + 4) / 5 - 3);
++		} else if (PLAYER_MENU_STATE == 3 && MENU_STATE == 1) {
++			CARD_TOP_ROW = swipeTop(CARD_TOP_ROW, (cardAlbumLimit() + 10) / 11 - 6);
++		}
+ 		if (CHANGED_INPUT & 0x2000) {
+ 			if (PLAYER_MENU_STATE == 3) loadMenuOverlay(); /* CARDTAB occupied MENU's first sector. */
+ 			PLAYER_MENU_STATE++;
+@@ -3853,27 +4069,81 @@ void tickPlayerMenu(void)
  				playSound(0, 2);
  			}
  		}
@@ -1130,8 +1169,10 @@ index 06c3cefd4..1d95e4d8d 100644
  		    (PLAYER_MENU_STATE != 0 || playerLookEnter())) {
  			MENU_STATE = 2;
  			playSound(0, 3);
-@@ -3874,6 +4068,61 @@ void tickPlayerMenu(void)
- 			CARD_TOP_ROW = 0;
+ 			/* MOD (medal view): the cursor stays on the medal the page is already showing */
+-			SELECTED_CARD = 0;
+-			CARD_TOP_ROW = 0;
++			SELECTED_CARD = CARD_TOP_ROW * 11; /* (the first card in view: a swipe may have scrolled it) */
  		}
  	} else {
 +		if (PLAYER_MENU_STATE >= 1 && PLAYER_MENU_STATE <= 4 && (MOD_OPT_NEW_DIGIMON || PLAYER_MENU_STATE == 2 || PLAYER_MENU_STATE == 3) &&
@@ -1192,7 +1233,7 @@ index 06c3cefd4..1d95e4d8d 100644
  		if (PLAYER_MENU_STATE == 0 && MENU_STATE == 3) { /* MOD (tamer perks) */
  			playerPerksInput();
  		}
-@@ -3901,7 +4150,7 @@ void tickPlayerMenu(void)
+@@ -3901,7 +4171,7 @@ void tickPlayerMenu(void)
  				} else {
  					chartVanillaInput(); /* MOD (options): NEW DIGIMON off, the original sheet */
  				}
@@ -1201,7 +1242,7 @@ index 06c3cefd4..1d95e4d8d 100644
  					if (CHART_SELECTED_DIGIMON > 0 &&
  					    hasDigimonRaised((uint16_t)CHART_SELECTED_DIGIMON) != 0) {
  						chartBoxXY(CHART_SELECTED_COLUMN, CHART_SELECTED_ROW, &boxX, &boxY);
-@@ -3913,7 +4162,7 @@ void tickPlayerMenu(void)
+@@ -3913,7 +4183,7 @@ void tickPlayerMenu(void)
  							MAIN_D_80134D46 = 0;
  							chartDetailOpen(CHART_SELECTED_DIGIMON); /* MOD (portraits) */
  							createAnimatedUIBox(
@@ -1210,7 +1251,7 @@ index 06c3cefd4..1d95e4d8d 100644
  								NULL,
  								(RenderFunction)renderEvoChartDetail);
  							playSound(0, 3);
-@@ -3926,7 +4175,7 @@ void tickPlayerMenu(void)
+@@ -3926,7 +4196,7 @@ void tickPlayerMenu(void)
  			} else if ((MENU_STATE == 3) && chartDetailInput()) {
  				/* MOD (portraits): moved the cursor, or went to another species of the tree */
  			} else if ((MENU_STATE == 3) &&
@@ -1219,7 +1260,7 @@ index 06c3cefd4..1d95e4d8d 100644
  				if (MENU_STATE == 3) {
  					chartBoxXY(CHART_SELECTED_COLUMN, CHART_SELECTED_ROW, &boxX, &boxY);
  					setRECT(&finalPos, boxX - 0x9b, boxY - 0x70, 10, 10);
-@@ -3940,6 +4189,15 @@ void tickPlayerMenu(void)
+@@ -3940,6 +4210,15 @@ void tickPlayerMenu(void)
  
  		/* MOD (medal view): the cursor walks the medals shown, and the grid follows it */
  		if (PLAYER_MENU_STATE == 2 && MENU_STATE == 2) {
@@ -1235,7 +1276,7 @@ index 06c3cefd4..1d95e4d8d 100644
  			if ((CHANGED_INPUT & 0x8000) && ((MEDAL_SELECTOR_INDEX % 5) != 0)) {
  				MEDAL_SELECTOR_INDEX--;
  			}
-@@ -3971,7 +4229,7 @@ void tickPlayerMenu(void)
+@@ -3971,7 +4250,7 @@ void tickPlayerMenu(void)
  		if (PLAYER_MENU_STATE == 3) {
  			previousCard = SELECTED_CARD;
  			if (MENU_STATE == 2) {
@@ -1244,7 +1285,7 @@ index 06c3cefd4..1d95e4d8d 100644
  				    (getCardAmount(SELECTED_CARD) != 0)) {
  					playSound(0, 3);
  					MENU_STATE = 3;
-@@ -3988,6 +4246,10 @@ void tickPlayerMenu(void)
+@@ -3988,6 +4267,10 @@ void tickPlayerMenu(void)
  						NULL, (RenderFunction)renderCardCount);
  				}
  				if (MENU_STATE == 2) {
@@ -1255,7 +1296,7 @@ index 06c3cefd4..1d95e4d8d 100644
  					SELECTED_CARD = modCardMove(SELECTED_CARD, CHANGED_INPUT);
  					CARD_TOP_ROW = modCardTop(SELECTED_CARD, CARD_TOP_ROW);
  					if (previousCard != SELECTED_CARD) {
-@@ -3995,7 +4257,7 @@ void tickPlayerMenu(void)
+@@ -3995,7 +4278,7 @@ void tickPlayerMenu(void)
  					}
  				}
  			}
@@ -1264,7 +1305,7 @@ index 06c3cefd4..1d95e4d8d 100644
  				playSound(0, 4);
  				MENU_STATE = 2;
  				setRECT(&startPos, (SELECTED_CARD % 11) * 0x18 - 0x79, (SELECTED_CARD / 11 - CARD_TOP_ROW) * 0x18 - 0x36, 1, 1);
-@@ -5340,6 +5602,11 @@ static void chartDetailGoto(int32_t id)
+@@ -5340,6 +5623,11 @@ static void chartDetailGoto(int32_t id)
  }
  
  /* the input of the detail view; 1 when it took the key (the caller then does not close the view) */
@@ -1276,7 +1317,7 @@ index 06c3cefd4..1d95e4d8d 100644
  static int32_t chartDetailInput(void)
  {
  	int16_t x;
-@@ -5352,10 +5619,24 @@ static int32_t chartDetailInput(void)
+@@ -5352,10 +5640,24 @@ static int32_t chartDetailInput(void)
  	int32_t bestd;
  	int32_t id;
  	int32_t side;
@@ -1302,7 +1343,7 @@ index 06c3cefd4..1d95e4d8d 100644
  			CHART_CARD_LAST_ID = CHART_CARD_ID;
  			CHART_CARD_LAST_SCROLL = CHART_CARD_SCROLL;
  			CHART_POPUP = 0;
-@@ -5366,7 +5647,36 @@ static int32_t chartDetailInput(void)
+@@ -5366,7 +5668,36 @@ static int32_t chartDetailInput(void)
  		else if ((CHANGED_INPUT & 0x4000) && CHART_CARD_SCROLL + CHART_CARD_VISIBLE < CHART_CARD_COUNT - 1) CHART_CARD_SCROLL++;
  		return 1;
  	}
@@ -1314,7 +1355,7 @@ index 06c3cefd4..1d95e4d8d 100644
 +		/* MOD (tap mode): a tap on a box chooses it, on the chosen one goes into it; the prompt under the boxes opens the card */
 +		modTapOwn();
 +		CHART_TAP_EXIT = 0;
-+		if (modTapPress(&tapX, &tapY)) {
++		if (chartTapStash ? (tapX = chartTapX, tapY = chartTapY, chartTapStash = 0, 1) : modTapPress(&tapX, &tapY)) {
 +			if (modTapOnClose(&UI_BOX_DATA[2].finalPos, tapX, tapY)) {
 +				CHART_TAP_EXIT = 1;
 +			} else if (tapY >= 198 - 120 && tapX >= 294 - CHART_PROMPT_W - 20 - 160) {
@@ -1340,7 +1381,7 @@ index 06c3cefd4..1d95e4d8d 100644
  	    chartDetailBox(1, CHART_CURSOR_J, &x, &y) > 0) {
  		CHART_POPUP = 1;
  		CHART_CARD_SCROLL = 0;
-@@ -5419,7 +5729,7 @@ static int32_t chartDetailInput(void)
+@@ -5419,7 +5750,7 @@ static int32_t chartDetailInput(void)
  		}
  		return 1;
  	}
@@ -1349,7 +1390,7 @@ index 06c3cefd4..1d95e4d8d 100644
  		id = chartDetailBox(side, CHART_CURSOR_J, &x, &y);
  		if (id > 0 && id < NUM_DIGIMON && hasDigimonRaised(id & 0xffff) == 1 &&
  		    CHART_DETAIL_DEPTH < CHART_DETAIL_DEPTH_MAX) {
-@@ -5826,6 +6136,67 @@ static void chartSelect(void)
+@@ -5826,6 +6157,67 @@ static void chartSelect(void)
  	CHART_SELECTED_DIGIMON = k < CHART_PAGE_COUNT ? CHART_CELL_ID(CHART_PAGE_IDS[k]) : -1;
  }
  
@@ -1417,7 +1458,7 @@ index 06c3cefd4..1d95e4d8d 100644
  static void chartOverviewInput(int32_t grid)
  {
  	int32_t tab;
-@@ -5837,6 +6208,14 @@ static void chartOverviewInput(int32_t grid)
+@@ -5837,6 +6229,14 @@ static void chartOverviewInput(int32_t grid)
  	top = CHART_TOP;
  	row = CHART_SELECTED_ROW;
  	col = CHART_SELECTED_COLUMN;
@@ -1432,7 +1473,7 @@ index 06c3cefd4..1d95e4d8d 100644
  	if (!CITY_VIEW && (CHANGED_INPUT & 0x4)) { /* L1, R1: the tab before or after, wrapping */
  		CHART_TAB = (CHART_TAB + SPECIES_CHART_TABS - 1) % SPECIES_CHART_TABS;
  	} else if (!CITY_VIEW && (CHANGED_INPUT & 0x8)) {
-@@ -5869,7 +6248,7 @@ static void chartOverviewInput(int32_t grid)
+@@ -5869,7 +6269,7 @@ static void chartOverviewInput(int32_t grid)
  		CHART_SELECTED_ROW = CHART_SELECTED_COLUMN = 0;
  		chartLoadPage(-1);
  	} else if (CHART_TOP != top) {
@@ -1441,7 +1482,7 @@ index 06c3cefd4..1d95e4d8d 100644
  	}
  	chartSelect();
  	if (CHART_TAB != tab || CHART_TOP != top || CHART_SELECTED_ROW != row || CHART_SELECTED_COLUMN != col) {
-@@ -6166,10 +6545,6 @@ void renderEvoChartView(void)
+@@ -6166,10 +6566,6 @@ void renderEvoChartView(void)
  #define CHART_CARD_VERDICT_ROW (CHART_CARD_TITLE_ROW + 12)
  #define CHART_CARD_FOOTER_ROW (CHART_CARD_VERDICT_ROW + 12)
  #define CHART_CARD_HEADER_ROW (CHART_CARD_FOOTER_ROW + 12)
@@ -1452,7 +1493,7 @@ index 06c3cefd4..1d95e4d8d 100644
  #define CHART_LIT_EDGE		0x50be28 /* the lines of a met evolution, BGR */
  #define CHART_LIT_CORE		0xb4ffaa
  #define CHART_DIM_LINE		0x6a5c48
-@@ -7567,7 +7942,8 @@ int32_t lookPageQuiz(void)
+@@ -7567,7 +7963,8 @@ int32_t lookPageQuiz(void)
  			SCRIPT_STATE_2 = 0x39;
  		} else if (lookPageState.ask < 40) {
  			lookPageState.ask++;
@@ -4334,7 +4375,7 @@ index 219514678..15716e6d3 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 8c34d8016..9fda4cb7a 100644
+index 8c34d8016..89bbf4a8b 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -1,8 +1,10 @@
@@ -4348,7 +4389,7 @@ index 8c34d8016..9fda4cb7a 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -498,7 +500,1547 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -498,7 +500,1550 @@ void tamerTickOverworld(int16_t instanceId)
  	tickAnimation(&TAMER_ENTITY.entity);
  }
  
@@ -5497,6 +5538,9 @@ index 8c34d8016..9fda4cb7a 100644
 +				rw = t->g[k].x - gx + 2;
 +			}
 +		}
++		if (MENU_STATE == 6 && rx < -45 && rx + rw > -45 && ry + 18 > -9 && ry < 96) { /* the technique page: its grid is not part of a button's word */
++			rw = -45 - rx < 24 ? 24 : -45 - rx;
++		}
 +		if (l->magic != 0x524E5448u) {
 +			for (k = 0; k < HINT_RECTS; k++) {
 +				l->r[k].ttl = 0;
@@ -5896,7 +5940,7 @@ index 8c34d8016..9fda4cb7a 100644
  {
  	int16_t rotation;
  	int16_t quadrant;
-@@ -575,6 +2117,10 @@ void tamerTickWalkingState(void)
+@@ -575,6 +2120,10 @@ void tamerTickWalkingState(void)
  		setTamerDirection((int16_t)(rotation + 0xc00));
  	}
  
@@ -5907,7 +5951,7 @@ index 8c34d8016..9fda4cb7a 100644
  	checkItemPickup();
  	checkMapInteraction();
  	if (modFeedTick()) { /* Square care is available only while ordinary field control remains. */
-@@ -651,6 +2197,10 @@ next:
+@@ -651,6 +2200,10 @@ next:
  	}
  }
  
@@ -5918,7 +5962,7 @@ index 8c34d8016..9fda4cb7a 100644
  void checkMapInteraction(void)
  {
  	int16_t collision;
-@@ -658,12 +2208,17 @@ void checkMapInteraction(void)
+@@ -658,12 +2211,17 @@ void checkMapInteraction(void)
  
  	collision = entityCheckCollision(&PARTNER_ENTITY.digimonEntity.entity,
  	                                 &TAMER_ENTITY.entity, 0, 0);
@@ -5937,7 +5981,7 @@ index 8c34d8016..9fda4cb7a 100644
  			TALKED_TO_ENTITY = collision;
  			removeTriangleMenu();
  			closeInventoryBoxes();
-@@ -679,7 +2234,7 @@ void checkMapInteraction(void)
+@@ -679,7 +2237,7 @@ void checkMapInteraction(void)
  		return;
  	}
  
