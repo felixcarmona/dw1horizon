@@ -176,7 +176,7 @@ emulator and records it.
 ## The cups
 
 Three specialty cups join the arena's calendar, twice in the 30 days each: the **Dark Cup** (internally `DARK_CUP`), the **Holy Cup** and
-the **Aqua Cup**, for the species whose first specialty is that row (the rule cups of
+the **Aqua Cup**, for the Ultimate and Mega species with that row among their specialties, in any slot (the rule cups of
 [the engine patches](../reference/engine-patches.md)). The winner gets 5000 bits and a Muscle Yam, a Sage Fruit or
 a Power Ice. The **Blade Cup** and the **Rock Cup** (internally `GAIA_CUP`) do the same for Weapon and Earth, with an Offense Chip and a
 Defense Chip. Their banners are `content/localized/tournament/new-cups/<language>/`.
