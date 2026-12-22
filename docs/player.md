@@ -570,10 +570,11 @@ SETTINGS has these cards after AUTO UPDATE (names are constants in `overlay.c`);
   `https://HOST/diag`; `online_diag=URL` in `options.txt` or `--diag-url URL` names another, `online_diag=off` none; it
   does not depend on the online battles being on). A thread posts it (`ows_http`, the certificate checked as for the
   battles) while the screen says UPLOADING DIAGNOSTICS; the server answers a 6-character id (`K7M2QX`: no 0 O 1 I L) and
-  the result screen reads DIAGNOSTICS UPLOADED, `ID: K7M2QX`, for the player to quote in the report. The id also goes
-  to the log and to `Diagnostics/uploaded.txt`. A press while it uploads leaves the wait (the upload goes on, its id
-  then shows over the game for 15 s); with no server, no network or a refusal the screen says the file was not
-  uploaded and names the saved zip, as before. The zip is the scrubbed one, and it never holds `online.key`. Server
+  the result screen reads DIAGNOSTICS UPLOADED, `ID: K7M2QX`, for the player to quote in the report; the zip is
+  then deleted from the data folder (the player has nothing to send) and the id goes to the log and to
+  `Diagnostics/uploaded.txt`. A press while it uploads goes back to the menu (the upload goes on, its id then shows
+  over the game for 15 s). Only with no server, no network or a refusal is the zip kept (and exported on Android):
+  the screen says it was not uploaded and names it, to be sent by hand. The zip is the scrubbed one, and it never holds `online.key`. Server
   side: `server/online/server/diag.go`, `server/online/DEPLOY.md` ("Diagnostics uploads").
 - `report.txt` also has `options.txt`, the sizes of the data folder's known files (cards, resume state, quick saves)
   and whether online and the upload are on; `state.bin` is always there once the game runs.

@@ -1694,7 +1694,7 @@ static uint8_t *qs_ram_ptr(size_t *n) {
  * in the data folder whatever happens. diag_url: "diag=URL" in options.txt or --diag-url ("off": never), else from the
  * build's server. */
 static SDL_atomic_t diag_up_state;   /* 0 none, 1 going, 2 sent (diag_up_id), 3 failed */
-static char diag_up_id[16], diag_up_l2[200], diag_up_l3[200];
+static char diag_up_id[16], diag_up_path[1500], diag_up_name[96];
 static uint8_t *diag_up_body; static size_t diag_up_n;
 static bool diag_up_shown;           /* the menu's wait screen is up */
 static int diag_upload_thread(void *arg) {
@@ -1789,6 +1789,18 @@ static long long free_disk_mb(void) {
   if (statvfs(save_dir, &sv) == 0) return (long long)((unsigned long long)sv.f_bavail * sv.f_frsize >> 20);
   return -1;
 #endif
+}
+
+/* the zip stays in the data folder (no server, or the upload failed): the player is told where, to send it by hand */
+static void diag_kept(bool failed, bool in_menu) {
+  char l2[200], l3[200] = "";
+  snprintf(l2, sizeof l2, "Diagnostics/%s", diag_up_name);
+  if (export_outside(diag_up_path, false, diag_up_name, "application/zip")) snprintf(l3, sizeof l3, tr(T_ALSO_IN), "DOCUMENTS/Digimon World Horizon");
+#ifdef __ANDROID__
+  else snprintf(l3, sizeof l3, tr(T_NOT_COPIED), "DOCUMENTS");
+#endif
+  if (in_menu) menu_file_result(true, tr(T_DG_SAVED), tr(failed ? T_DG_NOT_UPLOADED : T_DG_SEND), l2, l3);
+  else { char nt[300]; snprintf(nt, sizeof nt, "%s\n%s", tr(T_DG_SAVED), tr(T_DG_NOT_UPLOADED)); overlay_set_notice(nt, SDL_GetTicks() + 15000); }
 }
 
 static void do_diagnostics(void) {
@@ -1892,46 +1904,38 @@ static void do_diagnostics(void) {
   free(rep_s);
   if (!ok) { remove(path); SDL_Log("diagnostics: cannot write %s", path); menu_file_result(false, tr(T_QR_SAVE_FAILED), tr(T_DG_NOT_WRITTEN), "", ""); return; }
   SDL_Log("diagnostics: %s (%lld KB)", path, (long long)upd_file_size(path) / 1024);
-  char l2[200], l3[200] = "";
-  snprintf(l2, sizeof l2, "Diagnostics/%s", name);
-  if (export_outside(path, false, name, "application/zip")) snprintf(l3, sizeof l3, tr(T_ALSO_IN), "DOCUMENTS/Digimon World Horizon");
-#ifdef __ANDROID__
-  else snprintf(l3, sizeof l3, tr(T_NOT_COPIED), "DOCUMENTS");
-#endif
-  snprintf(diag_up_l2, sizeof diag_up_l2, "%s", l2); snprintf(diag_up_l3, sizeof diag_up_l3, "%s", l3);
+  snprintf(diag_up_path, sizeof diag_up_path, "%s", path); snprintf(diag_up_name, sizeof diag_up_name, "%s", name);
   if (diag_url[0] && SDL_AtomicGet(&diag_up_state) != 1) {   /* to the server: a thread sends it, the menu waits (diag_upload_poll) */
     diag_up_body = NULL; diag_up_n = read_whole(path, &diag_up_body, 64u << 20);
     if (diag_up_n && diag_up_n == (size_t)upd_file_size(path)) {
       SDL_AtomicSet(&diag_up_state, 1);
       SDL_Thread *t = SDL_CreateThread(diag_upload_thread, "diagnostics-upload", NULL);
-      if (t) { SDL_DetachThread(t); diag_up_shown = true; menu_file_busy(tr(T_DG_UPLOADING), tr(T_DG_UPLOAD_WAIT), l2); return; }
+      if (t) { SDL_DetachThread(t); diag_up_shown = true; menu_file_busy(tr(T_DG_UPLOADING), tr(T_DG_UPLOAD_WAIT), ""); return; }
       SDL_AtomicSet(&diag_up_state, 0);
     }
     free(diag_up_body); diag_up_body = NULL;
-    menu_file_result(true, tr(T_DG_SAVED), tr(T_DG_NOT_UPLOADED), l2, l3);
+    diag_kept(true, true);
     return;
   }
-  menu_file_result(true, tr(T_DG_SAVED), tr(T_DG_SEND), l2, l3);
+  diag_kept(false, true);
 }
 
 /* each frame: the upload's end goes to the menu's screen, or over the game when the player left that screen */
 static void diag_upload_poll(void) {
   int st = SDL_AtomicGet(&diag_up_state);
-  if (st == 1 && diag_up_shown && menu_file_busy_stop()) {   /* a press while it goes: the file is saved anyway, the upload goes on */
-    diag_up_shown = false;
-    menu_file_result(true, tr(T_DG_SAVED), tr(T_DG_SEND), diag_up_l2, diag_up_l3);
-  }
+  if (st == 1 && diag_up_shown && menu_file_busy_stop()) diag_up_shown = false;   /* a press while it goes: the menu is back, the upload goes on */
   if (st < 2) return;
   SDL_AtomicSet(&diag_up_state, 0);
-  char line[200];
-  if (st == 2) {
-    snprintf(line, sizeof line, tr(T_DG_ID), diag_up_id);
-    char up[1300]; snprintf(up, sizeof up, "%s/Diagnostics/uploaded.txt", save_dir);   /* the ids sent, to find one later */
-    FILE *f = open_utf8(up, "ab"); if (f) { fprintf(f, "%s %s\n", diag_up_id, diag_up_l2); fclose(f); }
-    if (diag_up_shown && menu_open) menu_file_result(true, tr(T_DG_UPLOADED), line, tr(T_DG_QUOTE), diag_up_l2);
-    else { char nt[240]; snprintf(nt, sizeof nt, "%s\n%s", tr(T_DG_UPLOADED), line); overlay_set_notice(nt, SDL_GetTicks() + 15000); }
-  } else if (diag_up_shown && menu_open) menu_file_result(true, tr(T_DG_SAVED), tr(T_DG_NOT_UPLOADED), diag_up_l2, diag_up_l3);
+  bool shown = diag_up_shown && menu_open;
   diag_up_shown = false;
+  if (st == 2) {   /* sent: the id is what the player needs, the file is not kept */
+    char line[200]; snprintf(line, sizeof line, tr(T_DG_ID), diag_up_id);
+    remove(diag_up_path);
+    char up[1300]; snprintf(up, sizeof up, "%s/Diagnostics/uploaded.txt", save_dir);   /* the ids sent, to find one later */
+    FILE *f = open_utf8(up, "ab"); if (f) { fprintf(f, "%s %s\n", diag_up_id, diag_up_name); fclose(f); }
+    if (shown) menu_file_result(true, tr(T_DG_UPLOADED), line, tr(T_DG_QUOTE), "");
+    else { char nt[240]; snprintf(nt, sizeof nt, "%s\n%s", tr(T_DG_UPLOADED), line); overlay_set_notice(nt, SDL_GetTicks() + 15000); }
+  } else diag_kept(true, shown);
 }
 
 

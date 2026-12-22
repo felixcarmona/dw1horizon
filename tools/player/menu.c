@@ -425,7 +425,7 @@ void menu_back(void) {
   case S_QSACT: go(S_QS); break;
   case S_QSASK: go(S_QSACT); break;
   case S_QSMSG: qs_msg_at = 0; break;   /* menu_frame goes on from here */
-  case S_FILEMSG: if (file_busy) busy_stop = true; else file_done(); break;
+  case S_FILEMSG: busy_stop = file_busy; file_done(); break;
   }
 }
 
@@ -837,7 +837,7 @@ int menu_frame(uint16_t bits) {
     if (fire_back) { fire_back = false; leave = true; }
     if (fire) { fire = false; leave = true; }
     if (edge) leave = true;
-    if (leave && t > 300) { if (file_busy) busy_stop = true; else file_done(); }
+    if (leave && t > 300) { busy_stop = file_busy; file_done(); }
     return MENU_NONE;
   }
   if (screen == S_QSMSG) {   /* a good outcome shows a moment; a bad one waits for a press or a tap */
