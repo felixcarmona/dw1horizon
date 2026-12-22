@@ -1,7 +1,7 @@
 # The clues for the City residents the game's Record Keeper does not know: section 60 of the library 216, where the chain of
-# record-keeper.py (section 60 of the library 204) goes on while it has told fewer than three. One oblique clue for each
+# record-keeper.py (section 60 of the library 204) goes on while it has told fewer than three, with the council order. One oblique clue for each
 # resident, a place or a habit, never a name; the same rhythm ("And then...", "And also...", three and done). Two libraries
-# because the chain with the game's 42 clues and these 19 is about 17 KB and a script holds 14 KB with the text in it.
+# because the chain with the game's 42 clues and these 21 is about 17 KB and a script holds 14 KB with the text in it.
 from dw import *
 from dw.names import *
 from dw.text import text
@@ -24,43 +24,47 @@ def tell(line):         # the library's rhythm: "And then..." after the first, "
 
 @lib.section(60, when=record_keeper_intro_seen)
 def new_clues():
-    if hints_told < 3 and not recruited(Species.Hawkmon) and news_hawkmon:
-        tell(t("record.hawkmon"))
-    if hints_told < 3 and not recruited(Species.Armadillomon):
-        tell(t("record.armadillomon"))
-    if hints_told < 3 and not recruited(Species.Digmon):
-        tell(t("record.digmon"))
-    if hints_told < 3 and not recruited(Species.Phantomon):
-        tell(t("record.phantomon"))
-    if hints_told < 3 and not recruited(Species.Candlemon):
-        tell(t("record.candlemon"))
+    if hints_told < 3 and not recruited(Species.Vademon):
+        tell(k8.u44)
+    if hints_told < 3 and not recruited(Species.Etemon):
+        tell(k8.u42)
     if hints_told < 3 and not recruited(Species.Wizardmon):
         tell(t("record.wizardmon"))
-    if hints_told < 3 and not recruited(Species.Starmon):
-        tell(t("record.starmon"))
-    if hints_told < 3 and not recruited(Species.Triceramon):
-        tell(t("record.triceramon"))
-    if hints_told < 3 and not recruited(Species.Mushroomon):
-        tell(t("record.mushroomon"))
-    if hints_told < 3 and not recruited(Species.Zudomon):
-        tell(t("record.zudomon"))
-    if hints_told < 3 and not recruited(Species.Floramon):
-        tell(t("record.floramon"))
-    if hints_told < 3 and not recruited(Species.Pumpkinmon):
-        tell(t("record.pumpkinmon"))
+    if hints_told < 3 and key_chains == 0:
+        tell(k8.u45)
+    if hints_told < 3 and key_chains == 1:
+        tell(k8.u46)
+    if hints_told < 3 and not myotismon_joined_city:
+        tell(k8.u47)
+    if hints_told < 3 and not recruited(Species.Phantomon):
+        tell(t("record.phantomon"))
     if hints_told < 3 and not recruited(Species.Kiwimon) and myotismon_freed:
         tell(t("record.kiwimon"))
-    if hints_told < 3 and not recruited(Species.Tapirmon):
-        tell(t("record.tapirmon"))
+    if hints_told < 3 and not recruited(Species.Giromon):
+        tell(k8.u36)
     if hints_told < 3 and not recruited(Species.Clockmon):
         tell(t("record.clockmon"))
+    if hints_told < 3 and not recruited(Species.Numemon):
+        tell(k8.u34)
     if hints_told < 3 and not recruited(Species.Datamon):
         tell(t("record.datamon"))
+    if hints_told < 3 and not recruited(Species.Monzaemon):
+        tell(t("record.monzaemon"))
+    if hints_told < 3 and not recruited(Species.Pumpkinmon):
+        tell(t("record.pumpkinmon"))
+    if hints_told < 3 and not recruited(Species.Mamemon):
+        tell(k8.u33)
+    if hints_told < 3 and not recruited(Species.MetalMamemon):
+        tell(k8.u43)
+    if hints_told < 3 and not recruited(Species.Piximon):
+        tell(k8.u41)
     if hints_told < 3 and not recruited(Species.Knightmon):
         tell(t("record.knightmon"))
-    if hints_told < 3 and not recruited(Species.Kotemon) and ogre_fortress_cleared:
-        tell(t("record.kotemon"))
-    if hints_told < 3 and not recruited(Species.Bearmon):
-        tell(t("record.bearmon"))
+    if hints_told < 3 and not recruited(Species.Digitamamon) and engine.game_beaten:
+        tell(k8.u49)
+    if hints_told < 3 and not recruited(Species.Nanimon) and key_chains == 4:
+        tell(t("record.nanimon"))
+    if hints_told < 3 and not engine.game_beaten:
+        tell(k8.u48)
     hints_told.set(0)
     hint_index.set(0)
