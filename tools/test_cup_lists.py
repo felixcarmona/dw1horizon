@@ -106,7 +106,7 @@ class CupLists(unittest.TestCase):
             return t in ids or {0: False, 1: (tag >> 15 & 7) == value, 2: (tag >> 10 & 3) == value,
                                 3: (tag >> 19 & 15) == value, 4: bool(tag >> value & 1),
                             6: bool(value >> (tag >> 15 & 7) & 1),
-                            7: (tag >> 19 & 15) == value and (tag >> 15 & 7) >= 5,
+                            7: bool(S.cup_specialty_tag(s) >> 18 + value & 1) and (tag >> 15 & 7) >= 5,
                             8: bool(tag >> value & 1), 9: bool(tag >> value & 1), 10: bool(tag >> value & 1)}[kind]
         if t < S.NUM_ORIGINAL and not S.is_record_original(s):
             return t in lst
@@ -364,8 +364,8 @@ class CupLists(unittest.TestCase):
 
     def test_every_new_cup_fills_its_bracket(self):
         # the arena draws seven rivals from the species the rule takes; a level cup has only its own level to draw from
-        # (the Ultimate-and-Mega specialty cups: Holy, Blade and Gaia have only 6 or 7 entrants, the arena pads the rest)
-        short = {'Holy', 'Blade', 'Gaia'}
+        # (the Ultimate-and-Mega specialty cups, any slot since 2026-12-22: Holy has 9 entrants, the rest 10 or more)
+        short = set()
         for cup in CUPS[23:]:
             self.assertGreaterEqual(len(self.entrants(cup)), 5 if cup in short else 8, cup)
 
@@ -414,15 +414,32 @@ class CupLists(unittest.TestCase):
         self.assertEqual(sorted(self.entrants('Version0')), want)
         self.assertEqual(self.lists[CUPS.index('Version0')][1][:3], [RULE_MARK, 0, 0])
 
-    def test_a_specialty_cup_takes_every_species_of_that_first_specialty(self):
+    def test_a_specialty_cup_takes_every_ultimate_and_mega_with_that_specialty_in_any_slot(self):
         for cup, element in (('Fire', 'fire'), ('Grapple', 'battle'), ('ThunderWind', 'air'), ('Cool', 'ice'),
                              ('Nature', 'nature'), ('Metalic', 'mech'), ('Dark', 'dark'),
                              ('Holy', 'light'), ('Aqua', 'water'), ('Blade', 'weapon'), ('Gaia', 'earth')):
             entrants = set(self.entrants(cup))
-            # 2026-12-17: Ultimate and Mega only
+            # 2026-12-17: Ultimate and Mega only; 2026-12-22 (Panon): the specialty in any of the three slots
             for t, s in self.species.items():
-                if 'partner' in s and self.level(t) >= 3 and s['specialties'][0] == element:
+                if 'partner' in s and self.level(t) >= 3 and element in s['specialties']:
                     self.assertEqual(t in entrants, self.level(t) >= 5, (cup, s['name']))
+
+    def test_the_specialty_tag_table_follows_the_cup_tags_and_marks_every_slot(self):
+        # 2026-12-22 (Panon): rule kind 7 reads a second table of DIGI.DAT, right after the cup tags (same sector count): bits 12,
+        # 15-17 and 18 as in the cup tag, bit 18 + n for the specialty n (1..12) in any slot
+        for t, s in self.species.items():
+            if 'partner' not in s:
+                continue
+            tag, spec = S.cup_tag(s, True), S.cup_specialty_tag(s, True)
+            self.assertEqual(spec & (1 << 12 | 7 << 15 | 1 << 18), tag & (1 << 12 | 7 << 15 | 1 << 18), t)
+            self.assertEqual({S.ELEMENTS[n - 1] for n in range(1, 13) if spec >> 18 + n & 1}, {x for x in s['specialties'] if x}, t)
+        bumps = [t for t, s in self.species.items() if 'partner' in s and self.level(t) >= 5 and 'fire' in s['specialties'][1:]
+                 and s['specialties'][0] != 'fire']
+        self.assertTrue(bumps)                                  # a later slot now counts
+        self.assertTrue(set(bumps) <= set(self.entrants('Fire')))
+        patch = (ROOT / 'mods/patches/Specialty-cups-every-Ultimate-and-Mega-with-the-spec.patch').read_text()
+        self.assertIn('CUP_SPECIALTY_ANY(tag, value)', patch)
+        self.assertIn('kind == CUP_RULE_SPECIALTY_UPPER ? (int32_t)(ref >> 24) : 0', patch)
 
     def test_the_filth_cup_takes_filth_in_any_position_from_champion_up(self):
         # 2026-12-17 (Panon): "Champions, Ultimates and Megas: Digimon with the Filth specialty in any position"; a cup-tag bit
@@ -473,8 +490,8 @@ class CupLists(unittest.TestCase):
         self.assertIn('type < NUM_RECRUITABLE_DIGIMON || (STD_CUP_FINALIST != 0 && type == STD_CUP_FINALIST) || STD_isRecruitSpecies(type)', patch)
 
     def pool(self, element):
-        """2026-12-17 (Panon): every partner species, the disc's and Horizon's, that is an Ultimate or a Mega with that first specialty."""
-        return {t for t, s in self.species.items() if 'partner' in s and s['specialties'][0] == element and self.level(t) >= 5}
+        """2026-12-22 (Panon): every partner species, the disc's and Horizon's, that is an Ultimate or a Mega with that specialty in any slot."""
+        return {t for t, s in self.species.items() if 'partner' in s and element in s['specialties'] and self.level(t) >= 5}
 
     def test_a_specialty_cup_has_no_ids_of_its_own_and_no_rival_list(self):
         # the rule alone says who enters and who is drawn: no id beyond the rule (it used to carry the Ultimates and Megas

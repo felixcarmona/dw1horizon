@@ -916,6 +916,17 @@ def cup_tag(s, listed=False):
             | cup_type_bit(s['id']) | cup_type_bits(s) | cup_beetle_bits(s) | cup_recruit_bit(s['id']))
 
 
+def cup_specialty_tag(s, listed=False):
+    """The specialty cups' tag (2026-12-22, Panon): the second table after the cup tags in DIGI.DAT, read instead of `cup_tag`
+    by rule kind 7 (CUP_RULE_SPECIALTY_UPPER). Bit 12 recruited species, 15-17 the level and 18 the rival bit as in `cup_tag`;
+    bit 18 + n the species has specialty ELEMENTS[n - 1] in ANY of its slots (n 1..12, bits 19 to 30)."""
+    tag = cup_tag(s, listed) & (1 << 12 | 7 << 15 | 1 << 18)
+    for x in s['specialties']:
+        if x:
+            tag |= 1 << 19 + ELEMENTS.index(x)
+    return tag
+
+
 def validate(s):
     p = s['_path']
     if 'base' in s or 'para' in s:
@@ -2249,6 +2260,10 @@ def build(out=OUT, content=None, quiet=False, select=None, prepared=None):
     tags = b''.join(struct.pack('<I', cup_tag(allsp[t], t in listed) if t in allsp else 0) for t in range(count))
     blobs.append(tags.ljust(-(-len(tags) // SECTOR) * SECTOR, b'\0'))
     cup_ref |= len(blobs[-1]) // SECTOR << 24             # how many sectors, above the sector
+    sector += len(blobs[-1]) // SECTOR
+    # the specialty cups' table, right after the tags (the same number of sectors; the specialty in any slot, cup_specialty_tag)
+    stags = b''.join(struct.pack('<I', cup_specialty_tag(allsp[t], t in listed) if t in allsp else 0) for t in range(count))
+    blobs.append(stags.ljust(len(blobs[-1]), b'\0'))
     sector += len(blobs[-1]) // SECTOR
     fins, order = finisher_moves()
     fins = {t: f for t, f in fins.items() if t in species and recs[t] is not None}
