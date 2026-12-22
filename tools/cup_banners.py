@@ -1,5 +1,5 @@
 """The banners of the twenty-two cups after the original's (cups 23..44): STDDAT/GRADE/NEWCUPS.BIN. Cups 24..26 have no art: a blank banner keeps their slot.
-The V-H cup's (cup 44) is composed from the player's Version cup banners (tools/vh_cup.py).
+The VH cup's (cup 44) is composed from the player's Version cup banners (tools/vh_cup.py).
 
     python3 -m tools.cup_banners build OUT.BIN [TEXTURES]     # the disc file
 
@@ -105,7 +105,7 @@ def english_grade_e(textures, extracted=None):
 
 
 def vh_banner(extracted=None):
-    """the V-H cup's banner as its 17 sectors, one for every language (the Version cups' are not translated)"""
+    """the VH cup's banner as its 17 sectors, one for every language (the Version cups' are not translated)"""
     from tools import vh_cup
     folder = os.path.join(extracted or os.path.join(ROOT, 'extracted'), 'STDDAT', 'GRADE')
     with open(os.path.join(folder, 'CAPVO.TIM'), 'rb') as v0, open(os.path.join(folder, 'CAPV1.TIM'), 'rb') as v1:

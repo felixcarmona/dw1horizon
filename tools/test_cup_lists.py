@@ -297,7 +297,7 @@ class CupLists(unittest.TestCase):
         # A cup is listed only when its requirement (minimum, wins, kind) holds: isTournamentEnabled (dget.c, as patched),
         # modelled by cup_opens below. The build sets the triggers 200 + id below 112 only for city residents (lower.py,
         # recruit and recruitable), so every requirement must be met by the residents alone. Not modelled: kind 2 also
-        # counts the screen's own list (the original's), and kind 100 (the V-H cup) reads the cup tags of DIGI.DAT.
+        # counts the screen's own list (the original's), and kind 100 (the VH cup) reads the cup tags of DIGI.DAT.
         from dws import recruitment
         set_ = {t for t in recruitment.roster() if t < 112}
         for view in [SCRIPT] + COPIES:

@@ -29,7 +29,14 @@
    "medallion": "a matte cyan ice disc with a bold simple snowflake carved in relief, white snow in the grooves",
    "wall": "matte cyan-white blocks of ice with snow on top",
    "backdrop": "the tall walls of a glacier cavern of matte cyan and white ice with large icicles hanging down, snow on the ledges",
-   "pillar": "a thick matte column of cyan ice with icicles"
+   "pillar": "a thick matte column of cyan ice with icicles",
+   "backdrop_rows": [
+    119,
+    52,
+    8,
+    4,
+    0
+   ]
   },
   {
    "name": "fire",
@@ -78,7 +85,14 @@
    "medallion": "a round ceramic mosaic: a bold plain heraldic shield shape in white on a pale mint green field, with a white ring at the edge",
    "wall": "white glazed ceramic blocks with a band of pale mint green tiles",
    "backdrop": "the tall walls of a sanctuary: white ceramic panels with tall pale mint green geometric tile bands and plain arched recesses",
-   "pillar": "a square pillar clad in white and pale mint green glazed tiles in vertical stripes"
+   "pillar": "a square pillar clad in white and pale mint green glazed tiles in vertical stripes",
+   "backdrop_rows": [
+    119,
+    52,
+    8,
+    4,
+    0
+   ]
   },
   {
    "name": "data",
@@ -89,7 +103,14 @@
    "medallion": "a teal-grey stone disc with a bold square inside a circle, outlined by thick carved channels of flat dark green stone",
    "wall": "teal-grey stone blocks with thick horizontal and vertical carved channels of flat dark green stone",
    "backdrop": "tall walls of teal-grey stone blocks with bold rectangular carved channels of flat dark green stone in a stepped geometric pattern",
-   "pillar": "a square teal-grey stone pillar with thick vertical carved channels of flat dark green stone"
+   "pillar": "a square teal-grey stone pillar with thick vertical carved channels of flat dark green stone",
+   "backdrop_rows": [
+    119,
+    52,
+    8,
+    4,
+    0
+   ]
   },
   {
    "name": "virus",
@@ -100,7 +121,14 @@
    "medallion": "a magenta-purple rock disc with a bold jagged black crack pattern spreading from the centre like a star",
    "wall": "rough blocks of magenta-purple rock with short matte black thorns along the top",
    "backdrop": "a tall wall of cracked magenta-purple rock bristling with large matte black stone spikes and thorns",
-   "pillar": "a pillar of magenta-purple rock wrapped in matte black stone thorns"
+   "pillar": "a pillar of magenta-purple rock wrapped in matte black stone thorns",
+   "backdrop_rows": [
+    119,
+    52,
+    8,
+    4,
+    0
+   ]
   },
   {
    "name": "nature-spirits",
@@ -111,7 +139,14 @@
    "medallion": "a round stone carved with a bold simple leaf shape, deep green moss filling the grooves, a ring of moss at the edge",
    "wall": "a low wall of rounded mossy stones overgrown with deep green moss and ferns",
    "backdrop": "a ring of giant ancient tree trunks with deep brown bark standing close together, thick deep green moss and leaves above them",
-   "pillar": "the trunk of a giant tree with deep brown furrowed bark and patches of moss"
+   "pillar": "the trunk of a giant tree with deep brown furrowed bark and patches of moss",
+   "backdrop_rows": [
+    119,
+    52,
+    8,
+    4,
+    0
+   ]
   },
   {
    "name": "deep-savers",
@@ -122,7 +157,14 @@
    "medallion": "a round slab with a bold spiral seashell carved in relief, in coral pink and pale sand tones",
    "wall": "a low wall of dry coral pink coral stone blocks with shell patterns",
    "backdrop": "a tall dry ruined wall of branching coral pink and salmon coral formations and pale sand stone, completely dry, bleached by the sun",
-   "pillar": "a pillar of stacked coral pink coral stone with spiral shells set into it"
+   "pillar": "a pillar of stacked coral pink coral stone with spiral shells set into it",
+   "backdrop_rows": [
+    119,
+    52,
+    8,
+    4,
+    0
+   ]
   },
   {
    "name": "nightmare-soldiers",
@@ -133,7 +175,14 @@
    "medallion": "a grey-green stone disc with a bold simple bat with spread wings carved in relief, bone-white stone in the grooves",
    "wall": "grey-green crypt stone blocks with a row of small bone-white skull shapes carved along the top",
    "backdrop": "a tall wall of grey-green crypt stone with rows of plain weathered tombstones in front of it and stone gargoyle statues on top, no moon",
-   "pillar": "a square grey-green stone pillar carved with stacked bone-white skull shapes"
+   "pillar": "a square grey-green stone pillar carved with stacked bone-white skull shapes",
+   "backdrop_rows": [
+    119,
+    52,
+    8,
+    4,
+    0
+   ]
   },
   {
    "name": "wind-guardians",
@@ -144,7 +193,14 @@
    "medallion": "a pale blue-grey stone disc with a bold pair of spread feathered wings carved in relief",
    "wall": "a low parapet of pale blue-grey weathered stone blocks",
    "backdrop": "a wide view of distant pale blue mountain peaks with simple flat shapes, under a plain clear sky that goes from pale blue at the horizon to deep blue at the top, no clouds",
-   "pillar": "a square pale blue-grey stone pillar with a carved feather pattern"
+   "pillar": "a square pale blue-grey stone pillar with a carved feather pattern",
+   "backdrop_rows": [
+    119,
+    52,
+    8,
+    4,
+    0
+   ]
   },
   {
    "name": "metal-empire",
@@ -155,7 +211,14 @@
    "medallion": "a round gunmetal steel plate with a bold rust-orange gear wheel in relief and a riveted ring at the edge",
    "wall": "riveted rust-orange and gunmetal armour plates with a heavy steel rail on top",
    "backdrop": "tall walls of riveted rust-orange and gunmetal armour plates with large cold steel girders and big still gear wheels, no fire, no machines running",
-   "pillar": "a square steel girder pillar of gunmetal with rust-orange riveted plates"
+   "pillar": "a square steel girder pillar of gunmetal with rust-orange riveted plates",
+   "backdrop_rows": [
+    119,
+    52,
+    8,
+    4,
+    0
+   ]
   },
   {
    "name": "virus-busters",
@@ -166,7 +229,14 @@
    "medallion": "a cream sandstone disc with a bold plain shield shape of cobalt blue inlay and a cobalt ring at the edge",
    "wall": "cream sandstone blocks with a cobalt blue inlay band and plain battlements on top",
    "backdrop": "the tall walls of a fortress of cream sandstone with cobalt blue inlay bands, plain shield shapes and tall narrow window openings",
-   "pillar": "a square cream sandstone pillar with cobalt blue inlay rings"
+   "pillar": "a square cream sandstone pillar with cobalt blue inlay rings",
+   "backdrop_rows": [
+    119,
+    52,
+    8,
+    4,
+    0
+   ]
   },
   {
    "name": "dragons-roar",
@@ -177,7 +247,14 @@
    "medallion": "dark charcoal basalt carved in low relief with a coiled eastern-style dragon seen from above, its body curling once around the centre, head and claws as simple bold shapes, grey volcanic ash in the grooves",
    "wall": "courses of large dressed blocks of dark charcoal basalt with rusty reddish-brown mineral tones, joints filled with pale grey ash, a plain projecting capstone course on top",
    "backdrop": "the towering inner wall of the crater: tall vertical hexagonal columns of dark grey columnar basalt side by side, weathered rusty-brown streaks, pale grey ash on small ledges",
-   "pillar": "large stacked blocks of black obsidian and dark basalt with subtle dark grey banding, matte, chipped edges"
+   "pillar": "large stacked blocks of black obsidian and dark basalt with subtle dark grey banding, matte, chipped edges",
+   "backdrop_rows": [
+    119,
+    52,
+    8,
+    4,
+    0
+   ]
   },
   {
    "name": "jungle-troopers",
@@ -188,7 +265,14 @@
    "medallion": "a yellow-ochre stone disc with a bold carved beast mask with big round eyes and fangs, in Mesoamerican style",
    "wall": "carved yellow-ochre stone blocks with a stepped key pattern and dark green vines",
    "backdrop": "the stepped terraces of a yellow-ochre stone pyramid ruin with carved friezes, overgrown with dark green jungle vines and leaves",
-   "pillar": "a square yellow-ochre stone pillar carved with stacked stylised beast faces, dark vines climbing it"
+   "pillar": "a square yellow-ochre stone pillar carved with stacked stylised beast faces, dark vines climbing it",
+   "backdrop_rows": [
+    119,
+    52,
+    8,
+    4,
+    0
+   ]
   },
   {
    "name": "dark",
@@ -199,7 +283,14 @@
    "medallion": "a deep indigo-blue slate disc with bold concentric bone-white inlay rings",
    "wall": "deep indigo-blue slate blocks with a bone-white inlay band",
    "backdrop": "the tall sheer walls of a deep pit of layered deep indigo-blue slate with thin bone-white inlay rings running round it, the top fading to near black",
-   "pillar": "a square deep indigo-blue slate pillar with bone-white inlay rings"
+   "pillar": "a square deep indigo-blue slate pillar with bone-white inlay rings",
+   "backdrop_rows": [
+    119,
+    52,
+    8,
+    4,
+    0
+   ]
   },
   {
    "name": "holy",
@@ -210,7 +301,14 @@
    "medallion": "a round rose window design laid flat as a floor mosaic: bold flat panes of saturated red, blue, yellow and green glass in a radial geometric pattern with pale grey stone tracery",
    "wall": "pale grey stone blocks with a plain carved trefoil arch frieze",
    "backdrop": "tall pale grey stone cathedral walls with tall pointed windows filled with flat saturated multicoloured glass panes in abstract geometric patterns, seen as flat colour, no light rays",
-   "pillar": "a clustered gothic column of pale grey stone"
+   "pillar": "a clustered gothic column of pale grey stone",
+   "backdrop_rows": [
+    119,
+    52,
+    8,
+    4,
+    0
+   ]
   },
   {
    "name": "coral",
@@ -222,7 +320,14 @@
    "medallion": "an orange starfish on deep water inside a ring of shell stone with pearls, in two halves",
    "wall": "reef rock with branching, fan, tube and brain corals and a shell-stone coping",
    "backdrop": "deep water with light shafts, a far reef, kelp, fish and a front of corals",
-   "pillar": "none: its place holds the medallion's left half"
+   "pillar": "none: its place holds the medallion's left half",
+   "backdrop_rows": [
+    119,
+    52,
+    8,
+    4,
+    0
+   ]
   },
   {
    "name": "blade",
@@ -233,7 +338,14 @@
    "medallion": "a round red-lacquered wooden disc with two bold crossed katana blades in dark steel and a black lacquer ring at the edge",
    "wall": "a low barrier of red-lacquered wooden posts and pale wooden panels",
    "backdrop": "the walls of a dojo: red-lacquered wooden posts and beams framing plain pale paper sliding screens, with bare wooden sword racks holding wooden swords, no scrolls, no writing",
-   "pillar": "a square red-lacquered wooden post with black metal fittings"
+   "pillar": "a square red-lacquered wooden post with black metal fittings",
+   "backdrop_rows": [
+    119,
+    52,
+    8,
+    4,
+    0
+   ]
   },
   {
    "name": "gaia",
@@ -244,7 +356,14 @@
    "medallion": "a flat round stone in red earth with a bold triple spiral carved deep in it",
    "wall": "a low ring of rough red-brown field stones with dry golden grass",
    "backdrop": "a wide autumn steppe of dry golden grass and red earth with a ring of tall rough standing stones and low distant hills, a plain clear pale sky",
-   "pillar": "a tall rough standing stone of red-brown rock with lichen spots and carved spirals"
+   "pillar": "a tall rough standing stone of red-brown rock with lichen spots and carved spirals",
+   "backdrop_rows": [
+    119,
+    52,
+    8,
+    4,
+    0
+   ]
   },
   {
    "name": "garden",
@@ -274,7 +393,14 @@
    "medallion": "a round medallion: a ring of pale grey worn stone set flush in the dark stone floor, plain dark stone inside it",
    "wall": "a low solid barrier of dark riveted iron plates with a flat rail of pale worn stone on top",
    "backdrop": "a tall arena wall of dark worn stone blocks with heavy dark iron bars set in tall panels and plain stone buttresses, the crowd in deep shadow behind the bars, grey-brown earth at its foot",
-   "pillar": "the surface of a thick square pillar of dark riveted iron plates seen close up, with a few pale worn stone bands"
+   "pillar": "the surface of a thick square pillar of dark riveted iron plates seen close up, with a few pale worn stone bands",
+   "backdrop_rows": [
+    119,
+    52,
+    8,
+    4,
+    0
+   ]
   },
   {
    "name": "dojo",

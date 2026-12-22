@@ -1,4 +1,4 @@
-"""The V-H cup's banner (cup 44), composed from the player's own Version cup banners (nothing of them is in the
+"""The VH cup's banner (cup 44), composed from the player's own Version cup banners (nothing of them is in the
 repository).
 
     compose(v0, v1) -> a 256x128 8-bit TIM, from the TIM bytes of STDDAT/GRADE/CAPVO.TIM and CAPV1.TIM

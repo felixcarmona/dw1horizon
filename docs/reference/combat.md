@@ -998,7 +998,7 @@ for it, and the Beetle Cup pays Mega Horn or Gran Jaw by its final (below). Amou
 With NEW DIGIMON off (digimon routine 19 in the scripts, `cupPrizeNewDigimonOff` on the card) the items 132 to 140 would
 evolve into nothing, so these cups pay what they paid before: Thunder Unihorn, Cool North Star, Nature Fertilizer, Dark
 Muscle Yam, Holy Sage Fruit, Blade Offense Chip, Rock Defense Chip, and Beetle Horn Helmet (HerculesKabuterimon final) or
-Scissor Jaw (GranKuwagamon final); the Beetle Cup card (cup 22, an empty row before) shows its 8000 Bits and the two finals' items (`cupAlt`). The amounts do not change; the V-H Cup cannot be entered then.
+Scissor Jaw (GranKuwagamon final); the Beetle Cup card (cup 22, an empty row before) shows its 8000 Bits and the two finals' items (`cupAlt`). The amounts do not change; the VH Cup cannot be entered then.
 
 Longsword is the prize of two cups (Blade and VH). Noble Mane (GrapLeomon) already exists and is the Grapple Cup's prize.
 Electro Ring (item 83), the Aberration Cup's prize, evolves a Rookie into Thundermon (252) like any native evolution

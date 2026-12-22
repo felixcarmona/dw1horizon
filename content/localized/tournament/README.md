@@ -13,7 +13,7 @@ Historical prompt helpers are authoring aids, not release build steps.
 ## The twenty-two new cups
 
 `new-cups/<language>/<CUP>.png` are the banners of the cups after the original's (the Attribute, Field and
-new Specialty cups; the Grade E and V-H banners are composed, below; the Champion, Ultimate and Mega
+new Specialty cups; the Grade E and VH banners are composed, below; the Champion, Ultimate and Mega
 cups have no picture: their slots are blank): whole pictures, ours, 256x128 with 256 colours, colour 0 the transparent background.
 `tools/cup_banners.py` packs them into `STDDAT/GRADE/NEWCUPS.BIN`. `new-cups/prompts.py` keeps the prompts they
 were generated from: the English one first, with three of the translated original banners as style references,
@@ -30,5 +30,5 @@ Two banners have no picture here: the build composes them from the player's own.
   orange over the board of the other Grade banners. The `localize` step leaves it in
   `lang-tex/<language>/STDDAT/GRADE/GRADEE.TIM` (no disc file of its own) and `tools/cup_banners.py` puts it in
   `NEWCUPS.BIN`. A disc without translations shows the English one.
-- **V-H** (`VERSION_H_CUP`, cup 44, `tools/vh_cup.py`): the V0 banner with an H built from the V1 banner's
+- **VH** (`VERSION_H_CUP`, cup 44, `tools/vh_cup.py`): the V0 banner with an H built from the V1 banner's
   pipe and bolts. One picture for every language: the Version cup banners are not translated.
