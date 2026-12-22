@@ -1065,6 +1065,7 @@ void menu_draw(int ww, int wh) {
     overlay_string(file_title, ww / 2.0f, wh * 0.3f + 0.22f * s, 0.045f * s, ww * 0.94f, 1.1f, 1);
     for (int i = 0; i < 3; i++)
       overlay_string(file_line[i], ww / 2.0f, wh * 0.3f + (0.31f + 0.06f * i) * s, 0.03f * s, ww * 0.94f, 0.9f, 1);
+    { float cx, cy, size; back_rect(ww, wh, &cx, &cy, &size); overlay_quad(I_BACK, cx, cy, size, size, 1, 0.8f); }   /* the way out, in sight (any press leaves too) */
     return;
   }
   if (screen == S_QSACT || screen == S_QSASK) draw_qs_slot(ww, wh);
