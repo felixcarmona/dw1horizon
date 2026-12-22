@@ -47,13 +47,13 @@ def talk():    # section 5
         say(t5.u7)
         jijimon_news_told.vegiemon.set()
         return
-    if recruited(Species.Tyrannomon) and not trigger(580):
+    if recruited(Species.Tyrannomon) and not jijimon_news_told.tyrannomon:
         say(t5.u8)
-        trigger(580).set()
+        jijimon_news_told.tyrannomon.set()
         return
-    if recruited(Species.Meramon) and not trigger(581):
+    if recruited(Species.Meramon) and not jijimon_news_told.meramon:
         say(t5.u9)
-        trigger(581).set()
+        jijimon_news_told.meramon.set()
         return
     if recruited(Species.Frigimon) and not jijimon_news_told.frigimon:
         say(t5.u10)
@@ -71,9 +71,9 @@ def talk():    # section 5
         say(t5.u13)
         jijimon_news_told.shellmon.set()
         return
-    if recruited(Species.Elecmon) and not trigger(580):
+    if recruited(Species.Elecmon) and not jijimon_news_told.elecmon:
         say(t5.u14)
-        trigger(580).set()
+        jijimon_news_told.elecmon.set()
         return
     if recruited(Species.Kokatorimon) and not jijimon_news_told.kokatorimon:
         say(t5.u15)
@@ -135,9 +135,9 @@ def talk():    # section 5
         say(t5.u29)
         jijimon_news_told.numemon.set()
         return
-    if recruited(Species.Kabuterimon) and not trigger(581):
+    if recruited(Species.Kabuterimon) and not jijimon_news_told.kabuterimon:
         say(t5.u30)
-        trigger(581).set()
+        jijimon_news_told.kabuterimon.set()
         return
     if recruited(Species.Kuwagamon) and not jijimon_news_told.kuwagamon:
         say(t5.u31)

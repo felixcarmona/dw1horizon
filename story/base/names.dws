@@ -341,11 +341,15 @@ pub group jijimon_news_told {
     pub alias flag greymon = 577;
     pub alias flag devimon = 578;
     pub alias flag airdramon = 579;
+    pub alias flag tyrannomon = 580;
+    pub alias flag meramon = 581;
     pub alias flag numemon = 583;
+    pub alias flag elecmon = 585;
     pub alias flag metalgreymon_virus = 584;
     pub alias flag mamemon = 587;
     pub alias flag monochromon = 588;
     pub alias flag gabumon = 589;
+    pub alias flag kabuterimon = 590;
     pub alias flag angemon = 592;
     pub alias flag birdramon = 593;
     pub alias flag garurumon = 594;
