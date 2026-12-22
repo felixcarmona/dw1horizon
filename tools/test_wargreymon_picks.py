@@ -61,7 +61,9 @@ class Finished(unittest.TestCase):
                 rig = self.rig(sid)
                 for slot, ticks in ((4, 16), (35, 20), (1, 20)):
                     self.assertEqual(len(rig.clip(slot)) - 1, ticks, slot)
-                    self.assertLess(self.lowest(rig, slot), 8, slot)
+                    # The run's claws dip below the floor line while the foot swings toe-down, as Agumon's, Greymon's and
+                    # MetalGreymon's do (the approved clip reaches 39).
+                    self.assertLess(self.lowest(rig, slot), 45 if slot == 4 else 8, slot)
 
 
 if __name__ == '__main__':
