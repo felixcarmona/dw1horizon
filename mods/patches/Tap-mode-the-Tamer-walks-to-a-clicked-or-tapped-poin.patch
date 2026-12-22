@@ -1,4 +1,4 @@
-From ed5ce02ecd0f3e527b408b38b14d1061bc0a231f Mon Sep 17 00:00:00 2001
+From 0c382aaeec5277c59d8aee353e4dfe396b611c63 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -34,7 +34,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/overworld.c            |    9 +-
  src/main/script_common.c        |   72 +-
  src/main/script_textbox.c       |   41 +-
- src/main/tamer.c                | 2038 ++++++++++++++++++++++++++++++-
+ src/main/tamer.c                | 2046 ++++++++++++++++++++++++++++++-
  src/main/ui.c                   |    5 +
  src/main/utils2.c               |   19 +
  src/main/world_object.c         |    3 +
@@ -43,7 +43,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/std/std_main.c              |    2 +
  src/trn/trn_block.h             |   12 +-
  src/vs/vs_combat.c              |    2 +
- 38 files changed, 5414 insertions(+), 98 deletions(-)
+ 38 files changed, 5422 insertions(+), 98 deletions(-)
  create mode 100644 src/main/mod_tapexits.inc
  create mode 100644 src/main/mod_tapmod.c
  create mode 100644 src/main/mod_tapnav.inc
@@ -1983,7 +1983,7 @@ index b8b82fce5..cca63ffb9 100644
  	hi = (uint32_t)(CHANGED_INPUT & 0xFFFF0000) >> 0x10;
  	input = 0;
 diff --git a/src/main/map.c b/src/main/map.c
-index abcf89366..f5729259d 100644
+index a5d3b0161..9d2c01731 100644
 --- a/src/main/map.c
 +++ b/src/main/map.c
 @@ -215,6 +215,7 @@ extern int8_t PARTNER_WAYPOINT_CURRENT;
@@ -1994,7 +1994,7 @@ index abcf89366..f5729259d 100644
  extern int32_t POLLED_INPUT_PREVIOUS;
  extern VECTOR STORED_TAMER_POS;
  extern TamerEntity TAMER_ENTITY;
-@@ -4212,6 +4213,7 @@ void lateTickMap(int32_t arg0)
+@@ -4213,6 +4214,7 @@ void lateTickMap(int32_t arg0)
  	int8_t skipTimeOfDay;
  
  	tickCameraFollowPlayer();
@@ -2002,7 +2002,7 @@ index abcf89366..f5729259d 100644
  
  	skipTimeOfDay = SCREEN_ENTRY(CURRENT_SCREEN).flags & 0x40;
  	if ((skipTimeOfDay == 0) && (clockCrossed(1200))) {
-@@ -4682,6 +4684,29 @@ static int32_t modCamFromTamer; /* createCameraMovement aims at the tamer */
+@@ -4683,6 +4685,29 @@ static int32_t modCamFromTamer; /* createCameraMovement aims at the tamer */
   * clears it. */
  static int16_t modCamDebtX;
  static int16_t modCamDebtY;
@@ -2032,7 +2032,7 @@ index abcf89366..f5729259d 100644
  
  /* where the scroll point should be, relative to the tamer's feet (px): for a partner taller
   * than liftFrom, part of the way (liftPct % at liftFrom + liftMax and above) to the middle
-@@ -4823,6 +4848,7 @@ void initializeDrawingOffsets(MapTileData *tiles)
+@@ -4824,6 +4849,7 @@ void initializeDrawingOffsets(MapTileData *tiles)
  	gte_stsxy(&tamerScreen);
  	modCamTarget(&MOD_CAM_SHIFT); /* MOD (camera): the scroll point, not the feet */
  	modCamDebtX = modCamDebtY = 0;
@@ -2040,7 +2040,7 @@ index abcf89366..f5729259d 100644
  	tamerScreen.vx += MOD_CAM_SHIFT.vx;
  	tamerScreen.vy += MOD_CAM_SHIFT.vy;
  	MAP_TILE_DATA.cameraX += tamerScreen.vx - viewScreen.vx;
-@@ -5039,6 +5065,21 @@ void tickCameraFollowPlayer(void)
+@@ -5040,6 +5066,21 @@ void tickCameraFollowPlayer(void)
  	int16_t oldCameraY;
  	int16_t debtX = modCamStep(modCamDebtX);
  	int16_t debtY = modCamStep(modCamDebtY);
@@ -2062,7 +2062,7 @@ index abcf89366..f5729259d 100644
  
  	if ((GAME_STATE == 0) &&
  	    (CAMERA_FOLLOW_PLAYER == 1) &&
-@@ -5046,7 +5087,7 @@ void tickCameraFollowPlayer(void)
+@@ -5047,7 +5088,7 @@ void tickCameraFollowPlayer(void)
  	    (((POLLED_INPUT & 0x1000) != 0) ||
  	     ((POLLED_INPUT & 0x4000) != 0) ||
  	     ((POLLED_INPUT & 0x8000) != 0) ||
@@ -2071,7 +2071,7 @@ index abcf89366..f5729259d 100644
  	     (CAMERA_HAS_TARGET == 0 && IS_SCRIPT_PAUSED == 1 && IS_IN_MENU == 0 &&
  	      DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type).height > MOD_CAM_CFG.liftFrom))) {
  		SetRotMatrix(&GsWSMATRIX);
-@@ -5054,7 +5095,7 @@ void tickCameraFollowPlayer(void)
+@@ -5055,7 +5096,7 @@ void tickCameraFollowPlayer(void)
  		/* Without directional input there is no tamer delta. STORED_TAMER_POS
  		 * can still contain the last walking step: never replay it while idle.
  		 * Small partners keep the original pad-gated path byte for byte. */
@@ -2080,7 +2080,7 @@ index abcf89366..f5729259d 100644
  			   &TAMER_ENTITY.entity.posData->location);
  		gte_ldv0(&worldPos);
  		gte_rtps();
-@@ -5080,14 +5121,37 @@ void tickCameraFollowPlayer(void)
+@@ -5081,14 +5122,37 @@ void tickCameraFollowPlayer(void)
  		screenEnd.vy += debtY;
  		modCamDebtX -= debtX;
  		modCamDebtY -= debtY;
@@ -2119,7 +2119,7 @@ index abcf89366..f5729259d 100644
  		{
  			int32_t wx = MAP_TILE_X, wy = MAP_TILE_Y;
  			int32_t x, y;
-@@ -5438,6 +5502,7 @@ static __attribute__((noinline)) void modCameraTargetOffsets(VECTOR *worldTarget
+@@ -5439,6 +5503,7 @@ static __attribute__((noinline)) void modCameraTargetOffsets(VECTOR *worldTarget
  	SVECTOR screenView;
  
  	modCamDebtX = modCamDebtY = 0; /* MOD (camera): an absolute endpoint */
@@ -2127,7 +2127,7 @@ index abcf89366..f5729259d 100644
  	SetRotMatrix(&GsWSMATRIX);
  	SetTransMatrix(&GsWSMATRIX);
  	copyVector(&target, worldTarget);
-@@ -6115,7 +6180,7 @@ void changeToDeathMap(void)
+@@ -6116,7 +6181,7 @@ void changeToDeathMap(void)
  }
  
  // clang-format off
@@ -2136,7 +2136,7 @@ index abcf89366..f5729259d 100644
  	int16_t mapId;
  // clang-format on
  {
-@@ -6140,6 +6205,18 @@ void renderMapName(mapId)
+@@ -6141,6 +6206,18 @@ void renderMapName(mapId)
  #endif
  }
  
@@ -4310,7 +4310,7 @@ index 000000000..5b1231605
 +	}
 +}
 diff --git a/src/main/model.c b/src/main/model.c
-index 18bf0dc4f..7d7a7a3c6 100644
+index 585eb820d..bf2e032b1 100644
 --- a/src/main/model.c
 +++ b/src/main/model.c
 @@ -32,6 +32,7 @@ extern uint8_t TAMER_MODEL_BUFFER[];
@@ -4630,7 +4630,7 @@ index 219514678..15716e6d3 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 8c34d8016..85b3bc481 100644
+index 25d94914b..bf253dd41 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -1,8 +1,10 @@
@@ -4644,10 +4644,10 @@ index 8c34d8016..85b3bc481 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -498,7 +500,2026 @@ void tamerTickOverworld(int16_t instanceId)
- 	tickAnimation(&TAMER_ENTITY.entity);
- }
+@@ -501,8 +503,2035 @@ void tamerTickOverworld(int16_t instanceId)
  
+ int8_t MOD_RUN_TOGGLE;  /* MOD (run button): R1 pressed once = run 40% faster until pressed again (map.c) */
+ int8_t MOD_WALK_TOGGLE; /* MOD (run button): R2 pressed once = walk until pressed again */
 +void tamerTickWalkingInner(void);
 +
 +/* MOD (tap mode): Horizon Play's touch-native mode walks the Tamer to a clicked or tapped point. The host (tools/player/
@@ -6584,14 +6584,12 @@ index 8c34d8016..85b3bc481 100644
 +	tapFixed[slot * 2 + end] = (uint32_t)GsGetWorkBase();
 +}
 +
-+void modTapContext(void)
++/* what the screen is, for the host (in the module: the main program has no room for it) */
++__attribute__((noinline)) void tapAimContext(void)
 +{
 +	volatile TapBlock *b = TAP_BLOCK;
 +	uint32_t ctx = 1;
 +
-+	if (b->magic != TAP_MAGIC) {
-+		return;
-+	}
 +	if (!tapRawWanted) {
 +		tapRawSeq = b->seq; /* nobody reads raw taps now: the ones that pass are not theirs */
 +	} else {
@@ -6640,6 +6638,17 @@ index 8c34d8016..85b3bc481 100644
 +	b->game = ctx;
 +}
 +
++void modTapContext(void)
++{
++	if (TAP_BLOCK->magic != TAP_MAGIC) {
++		return;
++	}
++	tapLoadModule();
++	if (tapModule > 0) {
++		tapAimContext();
++	}
++}
+ 
  void tamerTickWalkingState(void)
 +{
 +	tapWalked = 1;
@@ -6671,7 +6680,7 @@ index 8c34d8016..85b3bc481 100644
  {
  	int16_t rotation;
  	int16_t quadrant;
-@@ -575,6 +2596,10 @@ void tamerTickWalkingState(void)
+@@ -590,6 +2619,10 @@ void tamerTickWalkingState(void)
  		setTamerDirection((int16_t)(rotation + 0xc00));
  	}
  
@@ -6682,7 +6691,7 @@ index 8c34d8016..85b3bc481 100644
  	checkItemPickup();
  	checkMapInteraction();
  	if (modFeedTick()) { /* Square care is available only while ordinary field control remains. */
-@@ -651,6 +2676,10 @@ next:
+@@ -666,6 +2699,10 @@ next:
  	}
  }
  
@@ -6693,7 +6702,7 @@ index 8c34d8016..85b3bc481 100644
  void checkMapInteraction(void)
  {
  	int16_t collision;
-@@ -658,12 +2687,17 @@ void checkMapInteraction(void)
+@@ -673,12 +2710,17 @@ void checkMapInteraction(void)
  
  	collision = entityCheckCollision(&PARTNER_ENTITY.digimonEntity.entity,
  	                                 &TAMER_ENTITY.entity, 0, 0);
@@ -6712,7 +6721,7 @@ index 8c34d8016..85b3bc481 100644
  			TALKED_TO_ENTITY = collision;
  			removeTriangleMenu();
  			closeInventoryBoxes();
-@@ -679,7 +2713,7 @@ void checkMapInteraction(void)
+@@ -694,7 +2736,7 @@ void checkMapInteraction(void)
  		return;
  	}
  
@@ -6745,7 +6754,7 @@ index 6f789b137..cde12511d 100644
  	drawLine2P(color1, rect->x + 3, rect->y + 3, rect->x + 3, rect->y + rect->h - 3, 6 - instanceId, 0);
  	drawLine2P(color1, rect->x + rect->w - 4, rect->y + 3, rect->x + rect->w - 4,
 diff --git a/src/main/utils2.c b/src/main/utils2.c
-index 1de99a50e..f55d8a88f 100644
+index 37d51e12b..becaa41f9 100644
 --- a/src/main/utils2.c
 +++ b/src/main/utils2.c
 @@ -288,11 +288,17 @@ void renderSelectionCursor(int32_t x, int32_t y, int16_t w, int16_t h,
@@ -6766,7 +6775,7 @@ index 1de99a50e..f55d8a88f 100644
      if (MOD_LANG_IS_ZH(MOD_LANG)) { if (h == 11) h = 12; shadow = 0; }
  
  	prim = (POLY_FT4 *)GsGetWorkBase();
-@@ -592,6 +598,9 @@ static void modPauseHintHide(u_long *saved)
+@@ -594,6 +600,9 @@ static void modPauseHintHide(u_long *saved)
  	}
  }
  
@@ -6776,7 +6785,7 @@ index 1de99a50e..f55d8a88f 100644
  void handlePause(void)
  {
  	u_long hintPixels[PAUSE_HINT_WORDS + PAUSE_VERSION_WORDS];
-@@ -624,6 +633,16 @@ void handlePause(void)
+@@ -626,6 +635,16 @@ void handlePause(void)
  			PAUSE_STATE = (PAUSE_STATE + 1) & 1;
  		}
  		/* MOD: SELECT while paused opens the lab menu (mod_lab.c) */
