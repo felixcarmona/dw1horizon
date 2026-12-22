@@ -1,0 +1,30 @@
+From 7e5142012b955af5761b786bf059fdd5c964d27d Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 19 Dec 2026 16:24:53 +0000
+Subject: [PATCH] Draw the injured bubble's bandage whole
+
+The scaled sprite dropped the right outline of its first two frames.
+---
+ src/main/bubble.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/src/main/bubble.c b/src/main/bubble.c
+index 2a485539..e40cf9d2 100644
+--- a/src/main/bubble.c
++++ b/src/main/bubble.c
+@@ -562,6 +562,12 @@ static void drawConditionIcon(int32_t icon, int32_t fc, int32_t x, int32_t y,
+ 		ConditionFramesInjured frames = CONDITION_INJURED_FRAMES;
+ 
+ 		CONDITION_SPRITES[8].u = (frames.frame[injuredIndex] << 4) + 0xd0;
++		/* The first two frames reach the right edge of their cell, and a
++		 * scaled sprite never samples its last column: take one more. At
++		 * scale ONE that column, the next frame's, would be drawn. */
++		CONDITION_SPRITES[8].w =
++			frames.frame[injuredIndex] < 2 &&
++			(scale * VIEWPORT_DISTANCE) / depth != ONE ? 17 : 16;
+ 		renderSprite(&CONDITION_SPRITES[8], x, y,
+ 			     depth, scale, scale);
+ 		break;
+-- 
+2.55.0
+

@@ -501,6 +501,14 @@ and selector with the authored data, checks all positive signed-16-bit Defense
 values and HP percentages across all 49 matchups, and preserves old-range
 results, tie ordering and candidate exclusions.
 
+**Basic attack** (Horizon, `include/dw/basic_attack.h`, BTL and STD): a fighter that can use none of its
+techniques (too little MP, usually) charges its target instead of waiting. It walks up to contact, steps back
+4 ticks, lunges 8 and returns 4, with the walking animation. The hit lands at the end of the lunge: no MP, element,
+status, block or learning; damage is `battleFormulas.basic.power` on the normal Offense/Defense curve with the
+90–110 % roll. It fills the finisher meter like an attack and is followed by `cooldown.noTargetMs`. Regaining MP
+cancels it before the lunge starts. Partner and enemies alike; the versus keeps the wait. Type factors and the
+difficulty scaling do not apply to it.
+
 **Enemy AI** (`BTL_tickEnemyAI`, `:515`; `BTL_selectEnemyMove`, `:3804`):
 on each decision `chargeMode` = 2 if it is off screen, otherwise 0 or 1 at
 random; if its slot 3 is a finisher and the meter is full it launches it at the
@@ -509,8 +517,8 @@ area ones if another enemy is alive and `unk1 == 0`; buffs +
 `buffPrioTimer`); target is the partner unless it is «locked» (bit 0x400)
 after being hit by another enemy (area): with `unk1 == 0` 71 % of the
 time it turns against that enemy and 29 % it goes back to the partner (`:3700`,
-`rand ≥ 71` → partner). No MP for anything: `chargeMode = 2` and 80 ticks
-of cooldown.
+`rand ≥ 71` → partner). No MP for anything: the basic attack below (in the
+versus, `chargeMode = 2` and 80 ticks of cooldown).
 
 **Distances** (`:1250-1376`, `:1601-1637`): positions in map units;
 everything is compared squared. Melee: attacks when `d² ≤ (r_a +

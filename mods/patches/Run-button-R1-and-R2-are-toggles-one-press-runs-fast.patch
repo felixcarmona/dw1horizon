@@ -1,0 +1,87 @@
+From fda398e493dbcaed12451b93ec13f637d7190a94 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Mon, 21 Dec 2026 18:07:44 +0000
+Subject: [PATCH] Run button: R1 and R2 are toggles, one press runs fast or
+ walks until pressed again
+
+---
+ src/main/map.c   |  5 +++--
+ src/main/tamer.c | 17 ++++++++++++++++-
+ 2 files changed, 19 insertions(+), 3 deletions(-)
+
+diff --git a/src/main/map.c b/src/main/map.c
+index abcf8936..a5d3b016 100644
+--- a/src/main/map.c
++++ b/src/main/map.c
+@@ -3900,11 +3900,12 @@ int32_t isTileOffScreen(int8_t tileX, int8_t tileZ)
+ 	return 0;
+ }
+ 
+-/* MOD (run button): while R1 is held in free field control the tamer's run, and the partner's follow
++/* MOD (run button): while the R1 toggle is on in free field control the tamer's run, and the partner's follow
+    locomotion while it follows, cover 1.4 times their animation's root step. Scripts, menus, battles,
+    walking (R2, which takes R1's original role, or the cancel button) and the lab's SELECT combos are untouched. */
+ extern int8_t TAMER_STATE;
+ extern int32_t IS_IN_MENU;
++extern int8_t MOD_RUN_TOGGLE;
+ #define MOD_RUN_SCALE 358 /* the run's step in 256ths: 358 = 1.4 (anim.c has the same value) */
+ 
+ int32_t modRunBoost(Entity *entity)
+@@ -3912,7 +3913,7 @@ int32_t modRunBoost(Entity *entity)
+ 	int32_t id;
+ 
+ 	if ((GAME_STATE != 0) || (TAMER_STATE != 0) || (IS_IN_MENU != 0) ||
+-	    (IS_SCRIPT_PAUSED != 1) || ((POLLED_INPUT & 0x108) != 8) ||
++	    (IS_SCRIPT_PAUSED != 1) || (MOD_RUN_TOGGLE == 0) ||
+ 	    (TAMER_ENTITY.entity.anim.animId != 3)) {
+ 		return 0;
+ 	}
+diff --git a/src/main/tamer.c b/src/main/tamer.c
+index 8c34d801..25d94914 100644
+--- a/src/main/tamer.c
++++ b/src/main/tamer.c
+@@ -111,6 +111,7 @@ extern int32_t IS_IN_MENU;
+ extern int8_t MAIN_D_80134DF9;
+ extern int16_t MAIN_D_801386A4[16];
+ extern uint32_t POLLED_INPUT;
++extern uint32_t POLLED_INPUT_PREVIOUS;
+ extern uint32_t CHANGED_INPUT;
+ extern int32_t IS_SCRIPT_PAUSED;
+ extern int8_t ITEM_SCOLD_FLAG;
+@@ -498,6 +499,9 @@ void tamerTickOverworld(int16_t instanceId)
+ 	tickAnimation(&TAMER_ENTITY.entity);
+ }
+ 
++int8_t MOD_RUN_TOGGLE;  /* MOD (run button): R1 pressed once = run 40% faster until pressed again (map.c) */
++int8_t MOD_WALK_TOGGLE; /* MOD (run button): R2 pressed once = walk until pressed again */
++
+ void tamerTickWalkingState(void)
+ {
+ 	int16_t rotation;
+@@ -505,6 +509,17 @@ void tamerTickWalkingState(void)
+ 
+ 	tickTamerWaypoints();
+ 
++	if ((POLLED_INPUT & 0x100) == 0) { /* MOD (run button): toggles; SELECT combos are the lab's */
++		if ((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS) & 8) {
++			MOD_RUN_TOGGLE ^= 1;
++			MOD_WALK_TOGGLE = 0;
++		}
++		if ((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS) & 2) {
++			MOD_WALK_TOGGLE ^= 1;
++			MOD_RUN_TOGGLE = 0;
++		}
++	}
++
+ 	if (modRosterTick()) { /* MOD (roster switch): SELECT + L1/R1; screen jump: SELECT + L2/R2, mod_lab.c */
+ 		return;
+ 	}
+@@ -533,7 +548,7 @@ void tamerTickWalkingState(void)
+ 	    ((POLLED_INPUT & 0x4000) != 0) ||
+ 	    ((POLLED_INPUT & 0x8000) != 0) ||
+ 	    ((POLLED_INPUT & 0x2000) != 0)) {
+-		if (((POLLED_INPUT & 2) != 0) || /* MOD (run button): walking moves from R1 to R2, R1 runs (map.c) */
++		if ((MOD_WALK_TOGGLE != 0) || /* MOD (run button): R2 toggles walking, R1 toggles the fast run (map.c) */
+ 		    ((POLLED_INPUT & CANCEL_BUTTON) != 0)) {
+ 			if (TAMER_ENTITY.entity.anim.animId != 2) {
+ 				startAnimation(&TAMER_ENTITY.entity, 2);

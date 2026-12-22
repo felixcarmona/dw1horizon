@@ -1,0 +1,364 @@
+From de10a8e3ea673d7b6e30cd6808e173841b338e68 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 20 Dec 2026 12:26:18 +0100
+Subject: [PATCH] Basic attack: a fighter with no usable technique charges its
+ target
+
+A fighter that can pay none of its techniques only waited. It now walks up to its target and charges it: a step back, a lunge and back, using the walking animation, so every species has it. No MP cost, element or status; damage is battleFormulas.basic.power with the usual Offense/Defense curve, then the no-target pause. Partner and enemies, wild battles and tournament; the versus is unchanged.
+---
+ include/dw/basic_attack.h | 158 ++++++++++++++++++++++++++++++++++++++
+ include/dw/combat.h       |   2 +-
+ include/dw/mod_battle.h   |   1 +
+ src/btl/battle_main.c     |  27 +++++--
+ src/std/std_main.c        |  23 ++++--
+ 5 files changed, 197 insertions(+), 14 deletions(-)
+ create mode 100644 include/dw/basic_attack.h
+
+diff --git a/include/dw/basic_attack.h b/include/dw/basic_attack.h
+new file mode 100644
+index 0000000..64327f5
+--- /dev/null
++++ b/include/dw/basic_attack.h
+@@ -0,0 +1,158 @@
++/* MOD (basic attack): a fighter that can use none of its techniques charges its target: a step back, a
++ * lunge and the way home. It costs no MP, has no element or status and is followed by the long no-target
++ * pause. battleFormulas.basic.power is its strength (left out or 0: no basic attack, the fighter waits).
++ *
++ * Shared by BTL_REL and STD_REL: define BASIC(name) as the engine's own function prefix and include it
++ * after the engine's prototypes. BASIC_GUARD(i) runs after fighter i takes the damage; BASIC_OFF, when
++ * true, keeps the old wait; BASIC_HITS_IGNORED is when no hit lands; BASIC_RETARGET(digimon, fighter, attack) is what a hit does to the victim's
++ * choice of target. */
++
++#define BASIC_STEPS		4	/* ticks of the step back; the lunge takes twice as many and the return as many again */
++#define BASIC_STEP		20	/* map units a tick */
++#define BASIC_IMPACT		(3 * BASIC_STEPS)
++#define BASIC_END		(4 * BASIC_STEPS)
++#define BASIC_INVULNERABLE	15
++#define BASIC_SLACK		(BASIC_STEPS * BASIC_STEP + 50)	/* past contact, the lunge has lost its target */
++
++static int32_t basicTargetAlive(FighterData *fighter)
++{
++	return fighter->targetId != 0xff && BASIC(isFighterDefeated)(fighter->targetId) == 0;
++}
++
++/* a fighter with nothing usable: the charge when it has someone to hit, the old wait otherwise */
++static void basicOrWait(DigimonEntity *digimon, FighterData *fighter)
++{
++	fighter->flags &= ~FIGHTER_FLAG_BASIC;
++	if (BASIC_OFF || BM(BASIC_POWER) == 0 || !basicTargetAlive(fighter)) {
++		BASIC(setFighterCooldown)(digimon, fighter);
++		return;
++	}
++	fighter->unk15 = 0;
++	fighter->moveRange = 1;
++	fighter->flags |= FIGHTER_FLAG_BASIC | FIGHTER_FLAG_TRANSFORMING;
++}
++
++static void basicStop(FighterData *fighter)
++{
++	fighter->unk15 = 0;
++	fighter->flags &= ~(FIGHTER_FLAG_BASIC | FIGHTER_FLAG_TRANSFORMING);
++}
++
++/* `length` map units toward `to` (negative: away from it); a wall stops it */
++static void basicMove(Entity *entity, VECTOR *to, int32_t length)
++{
++	VECTOR *at = &entity->posData->location;
++	int32_t x = to->vx - at->vx, z = to->vz - at->vz;
++	int32_t distance = SquareRoot0(x * x + z * z);
++	VECTOR before = *at;
++
++	if (distance == 0) {
++		return;
++	}
++	at->vx += x * length / distance;
++	at->vz += z * length / distance;
++	if (checkMapCollision(entity, at->vx - before.vx, at->vz - before.vz) != 0) {
++		*at = before;
++	}
++}
++
++static void basicHit(DigimonEntity *digimon, DigimonEntity *target, FighterData *fighter, int32_t index)
++{
++	int32_t victim = fighter->targetId;
++	FighterData *hurt = &COMBAT_DATA_PTR->fighter[victim];
++	AttackObject attack;
++	int32_t damage;
++
++	if (BASIC_HITS_IGNORED) {
++		return; /* the partner is running away */
++	}
++	if (hurt->flags & (FIGHTER_FLAG_DEAD | FIGHTER_FLAG_BLOCKING | FIGHTER_FLAG_KNOCKED_BACK)) {
++		return;
++	}
++	damage = modBtStatPower(BM(BASIC_POWER), digimon->stats.base.off - target->stats.base.def);
++	damage = damage * (randomLimit(BMS(RAND_SPAN)) + BM(RAND_MIN)) / 100;
++	if (damage < 1) {
++		damage = 1;
++	}
++
++	attack.victimId = COMBAT_DATA_PTR->player.entityIds[victim];
++	attack.active = 1;
++	attack.effectId = -1; /* no effect file: only the caster is read from this */
++	attack.subEffectIndex = 0;
++	attack.casterId = COMBAT_DATA_PTR->player.entityIds[index];
++	attack.position.vx = digimon->entity.posData->location.vx;
++	attack.position.vy = digimon->entity.posData->location.vy;
++	attack.position.vz = digimon->entity.posData->location.vz;
++
++	BASIC(removeMoveEffect)(target, hurt);
++	basicStop(hurt);
++	hurt->flags &= ~FIGHTER_FLAG_ATTACKING;
++	BASIC_RETARGET(target, hurt, attack);
++	hurt->hpDamageBuffer = CAPS_ADD_DAMAGE(hurt->hpDamageBuffer, damage);
++	BASIC_GUARD(victim);
++	hurt->flags |= FIGHTER_FLAG_KNOCKED_BACK;
++	hurt->invulnerableTimer = BASIC_INVULNERABLE;
++	entityLookAtLocation(&target->entity, &digimon->entity.posData->location);
++	startAnimation(&target->entity, 0x28);
++	target->entity.anim.animFlag &= 0xfe;
++	createParticleFX(0, 2, &attack.position, &target->entity, 0x11);
++	addEntityText(&target->entity, victim, 0, damage, 0);
++}
++
++/* a tick of a fighter whose queued move is the charge; fighter->unk15 counts the ticks of the lunge */
++static void basicTick(DigimonEntity *digimon, DigimonEntity *target, FighterData *fighter, int32_t index)
++{
++	int16_t flags[4];
++	int32_t reach, tick;
++
++	if (target == NULL || !basicTargetAlive(fighter)) {
++		basicStop(fighter);
++		return;
++	}
++	reach = DIGI_PARA(digimon->entity.type).radius + DIGI_PARA(target->entity.type).radius;
++
++	/* an order or a hit broke the lunge off and the two are apart now: walk up again */
++	if (fighter->unk15 != 0 && BASIC(getDistanceSquared)(&digimon->entity, &target->entity) > (reach + BASIC_SLACK) * (reach + BASIC_SLACK)) {
++		fighter->unk15 = 0;
++	}
++
++	if (fighter->unk15 == 0) {
++		/* MP came back (an item): choose again */
++		if (BASIC(getUsableMoves)(flags, index) != 0) {
++			basicStop(fighter);
++			return;
++		}
++		entityLookAtLocation(&digimon->entity, &target->entity.posData->location);
++		if (BASIC(getDistanceSquared)(&digimon->entity, &target->entity) > reach * reach) {
++			BASIC(setWalking)(&digimon->entity, &digimon->stats, fighter->flags);
++			collisionGrace(&target->entity, &digimon->entity, 0x118, 0xc8);
++			return;
++		}
++		if (target->entity.anim.animId == 0x28 || target->entity.anim.animId == 0x29) {
++			handleBattleIdle(digimon, &digimon->stats, fighter->flags);
++			return;
++		}
++		BASIC(setWalking)(&digimon->entity, &digimon->stats, fighter->flags);
++	}
++	entityLookAtLocation(&digimon->entity, &target->entity.posData->location);
++	digimon->entity.anim.animFlag |= 2; /* the lunge moves it, not the walk's own steps */
++
++	tick = ++fighter->unk15;
++	if (tick <= BASIC_STEPS) {
++		basicMove(&digimon->entity, &target->entity.posData->location, -BASIC_STEP);
++	} else if (tick <= BASIC_IMPACT) {
++		basicMove(&digimon->entity, &target->entity.posData->location, BASIC_STEP);
++	} else {
++		basicMove(&digimon->entity, &target->entity.posData->location, -BASIC_STEP);
++	}
++	if (tick == BASIC_IMPACT) {
++		basicHit(digimon, target, fighter, index);
++	}
++	if (tick >= BASIC_END) {
++		basicStop(fighter);
++		handleBattleIdle(digimon, &digimon->stats, fighter->flags);
++		BASIC(addFinisherProgress)(fighter, fighter->finisherGoal * BM(FIN_ATTACK_PCT) / 100);
++		fighter->cooldown = BM(CD_IDLE);
++		fighter->flags |= FIGHTER_FLAG_ON_COOLDOWN;
++	}
++}
+diff --git a/include/dw/combat.h b/include/dw/combat.h
+index 4289002..df69a30 100644
+--- a/include/dw/combat.h
++++ b/include/dw/combat.h
+@@ -19,7 +19,7 @@
+ #define FIGHTER_FLAG_ON_CHARGEUP	(1 << 11)
+ #define FIGHTER_FLAG_ON_COOLDOWN	(1 << 12)
+ #define FIGHTER_FLAG_SENILE		(1 << 13)
+-#define FIGHTER_FLAG_14			(1 << 14)
++#define FIGHTER_FLAG_BASIC		(1 << 14) /* MOD (basic attack): the queued move is the charge */
+ #define FIGHTER_FLAG_DEAD		(1 << 15)
+ 
+ typedef struct {
+diff --git a/include/dw/mod_battle.h b/include/dw/mod_battle.h
+index 7262b03..3817c14 100644
+--- a/include/dw/mod_battle.h
++++ b/include/dw/mod_battle.h
+@@ -188,6 +188,7 @@ enum {
+ 	MOD_BT_NORMAL_FLOOR,	/* NORMAL: the least an enemy hit does, in percent of the same hit against Defense zero (0: none) */
+ 	MOD_BT_NORMAL_FULL_HP,	/* NORMAL: the maximum HP from which the three numbers above apply in full; between FROM_HP and this they grow in a straight line (0 or not above FROM_HP: in full from FROM_HP on) */
+ 	MOD_BT_STRENGTH_STRONGER,	/* the field skull: the partner's strength is at most this percent of a wild Digimon's, it is stronger */
++	MOD_BT_BASIC_POWER,	/* MOD (basic attack): the strength of the charge of a fighter that can use no technique (0: none) */
+ 	MOD_BT_SIZE
+ };
+ 
+diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
+index e965e32..0264004 100644
+--- a/src/btl/battle_main.c
++++ b/src/btl/battle_main.c
+@@ -1093,6 +1093,16 @@ int BTL_onlineDecoRand(void)
+ }
+ #endif
+ 
++static void weGuard(int32_t i);
++
++/* MOD (basic attack): the charge of a fighter with no usable technique */
++#define BASIC(name)	BTL_##name
++#define BASIC_RETARGET(d, f, a)	BTL_retargetAfterHit((d), (f), (a))
++#define BASIC_OFF	BTL_OL.active
++#define BASIC_HITS_IGNORED	(FLEE_TIMER >= BM(FLEE_IGNORE))
++#define BASIC_GUARD(i)	do { HAS_TAKEN_DAMAGE = 1; weGuard(i); } while (0)
++#include <dw/basic_attack.h>
++
+ void BTL_tickPartnerAI(void)
+ {
+ 	int32_t i;
+@@ -1282,8 +1292,7 @@ void BTL_tickPartnerAI(void)
+ 	switch (COMBAT_DATA_PTR->player.currentCommand[0]) {
+ 	case 2:
+ 		if (BTL_hasAffordableMoves(moveFlags, 0) == 0) {
+-			fighter->cooldown = BM(CD_IDLE);
+-			fighter->flags |= FIGHTER_FLAG_ON_CHARGEUP;
++			basicOrWait((DigimonEntity *)partner, fighter);
+ 			return;
+ 		}
+ 		result = BTL_selectMoveByPower(0, moveFlags);
+@@ -1291,8 +1300,7 @@ void BTL_tickPartnerAI(void)
+ 		break;
+ 	case 4:
+ 		if (BTL_hasAffordableMoves(moveFlags, 0) == 0) {
+-			fighter->cooldown = BM(CD_IDLE);
+-			fighter->flags |= FIGHTER_FLAG_ON_CHARGEUP;
++			basicOrWait((DigimonEntity *)partner, fighter);
+ 			return;
+ 		}
+ 		result = BTL_selectMoveByMpCost(0, moveFlags);
+@@ -1979,6 +1987,10 @@ void BTL_tickQueuedMove(DigimonEntity *digimon, DigimonEntity *target, FighterDa
+ 	}
+ 
+ 	if (BTL_handlePartnerMoveCommand(digimon, target, fighter) == 0) {
++		if (fighter->flags & FIGHTER_FLAG_BASIC) { /* MOD (basic attack) */
++			basicTick(digimon, target, fighter, arg3);
++			return;
++		}
+ 		switch (fighter->moveRange) {
+ 		case 1:
+ 			if (BTL_tickMeleeAttack(digimon, target, fighter, arg3) != 0) {
+@@ -4514,6 +4526,7 @@ void BTL_setupQueuedMove(DigimonEntity *digimon, FighterData *fighter, int16_t a
+ 	Stats *stats;
+ 
+ 	fighter->unk15 = 0;
++	fighter->flags &= ~FIGHTER_FLAG_BASIC; /* MOD (basic attack) */
+ 	stats = &digimon->stats;
+ 	fighter->queuedAnim = stats->base.moves[moveIndex];
+ 	tech = entityGetTechFromAnim(&digimon->entity, fighter->queuedAnim);
+@@ -5629,7 +5642,7 @@ void BTL_selectPartnerMove(DigimonEntity *digimon, FighterData *fighter, int16_t
+ 	int32_t i;
+ 
+ 	if (BTL_getUsableMoves(flags, index) == 0) {
+-		BTL_setFighterCooldown(digimon, fighter);
++		basicOrWait(digimon, fighter);
+ 		return;
+ 	}
+ 
+@@ -6015,8 +6028,8 @@ void BTL_selectEnemyMove(DigimonEntity *digimon, FighterData *fighter, int16_t i
+ 	int32_t i;
+ 
+ 	if (BTL_getUsableMoves(flags, index) == 0) {
+-		digimon->stats.current.chargeMode = 2;
+-		BTL_setFighterCooldown(digimon, fighter);
++		digimon->stats.current.chargeMode = BM(BASIC_POWER) ? 0 : 2; /* MOD (basic attack): it walks up, not away */
++		basicOrWait(digimon, fighter);
+ 		return;
+ 	}
+ 
+diff --git a/src/std/std_main.c b/src/std/std_main.c
+index fe61ea3..bcec293 100644
+--- a/src/std/std_main.c
++++ b/src/std/std_main.c
+@@ -3647,6 +3647,14 @@ void STD_removeBracketIntro(void)
+ 	removeObject(0x1a1, 0);
+ }
+ 
++/* MOD (basic attack): the charge of a fighter with no usable technique */
++#define BASIC(name)	STD_##name
++#define BASIC_RETARGET(d, f, a)	((void)(a)) /* one against one: there is no other target */
++#define BASIC_OFF	0
++#define BASIC_HITS_IGNORED	0
++#define BASIC_GUARD(i)	((void)(i))
++#include <dw/basic_attack.h>
++
+ void STD_tickPartnerAI(void)
+ {
+ 	int32_t i;
+@@ -3825,8 +3833,7 @@ void STD_tickPartnerAI(void)
+ 	switch (COMBAT_DATA_PTR->player.currentCommand[0]) {
+ 	case 2:
+ 		if (STD_hasAffordableMoves(moveFlags, 0) == 0) {
+-			fighter->cooldown = BM(CD_IDLE);
+-			fighter->flags |= FIGHTER_FLAG_ON_CHARGEUP;
++			basicOrWait((DigimonEntity *)partner, fighter);
+ 			return;
+ 		}
+ 		result = STD_selectMoveByPower(0, moveFlags);
+@@ -3834,8 +3841,7 @@ void STD_tickPartnerAI(void)
+ 		break;
+ 	case 4:
+ 		if (STD_hasAffordableMoves(moveFlags, 0) == 0) {
+-			fighter->cooldown = BM(CD_IDLE);
+-			fighter->flags |= FIGHTER_FLAG_ON_CHARGEUP;
++			basicOrWait((DigimonEntity *)partner, fighter);
+ 			return;
+ 		}
+ 		result = STD_selectMoveByMpCost(0, moveFlags);
+@@ -4884,6 +4890,10 @@ void STD_tickQueuedMove(DigimonEntity *digimon, DigimonEntity *target, FighterDa
+ 	}
+ 
+ 	if (STD_handlePartnerMoveCommand(digimon, target, fighter) == 0) {
++		if (fighter->flags & FIGHTER_FLAG_BASIC) { /* MOD (basic attack) */
++			basicTick(digimon, target, fighter, arg3);
++			return;
++		}
+ 		switch (fighter->moveRange) {
+ 		case 1:
+ 			if (STD_tickMeleeAttack(digimon, target, fighter, arg3) != 0) {
+@@ -6478,7 +6488,7 @@ void STD_selectEnemyMove(DigimonEntity *digimon, FighterData *fighter, int16_t i
+ 	int32_t i;
+ 
+ 	if (STD_getUsableMoves(flags, index) == 0) {
+-		STD_setFighterCooldown(digimon, fighter);
++		basicOrWait(digimon, fighter);
+ 		return;
+ 	}
+ 
+@@ -6559,7 +6569,7 @@ void STD_selectPartnerMove(DigimonEntity *digimon, FighterData *fighter, int16_t
+ 	int32_t i;
+ 
+ 	if (STD_getUsableMoves(flags, index) == 0) {
+-		STD_setFighterCooldown(digimon, fighter);
++		basicOrWait(digimon, fighter);
+ 		return;
+ 	}
+ 
+@@ -6705,6 +6715,7 @@ void STD_setupQueuedMove(DigimonEntity *digimon, FighterData *fighter, int16_t a
+ 	Stats *stats;
+ 
+ 	fighter->unk15 = 0;
++	fighter->flags &= ~FIGHTER_FLAG_BASIC; /* MOD (basic attack) */
+ 	stats = &digimon->stats;
+ 	fighter->queuedAnim = stats->base.moves[moveIndex];
+ 	tech = entityGetTechFromAnim(&digimon->entity, fighter->queuedAnim);
+-- 
+2.56.0
+

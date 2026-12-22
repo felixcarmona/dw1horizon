@@ -276,6 +276,8 @@
  "main.CHART_STR_FROM": "Von %s",
  "main.CHART_STR_HAPPINESS": "Zufriedenheit",
  "main.CHART_STR_MEGA": "Mega",
+ "main.STATUS_STR_TREE": "Baum",
+ "main.STATUS_STR_TREE_KEY": "×",
  "main.CHART_STR_MISTAKES": "Fehler",
  "main.CHART_STR_MISTAKES_ANY": "Fehler: beliebig",
  "main.CHART_STR_NO": "nein",

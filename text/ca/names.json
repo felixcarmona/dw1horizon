@@ -276,6 +276,8 @@
  "main.CHART_STR_FROM": "Venir de %s",
  "main.CHART_STR_HAPPINESS": "Felicitat",
  "main.CHART_STR_MEGA": "Mega",
+ "main.STATUS_STR_TREE": "Arbre",
+ "main.STATUS_STR_TREE_KEY": "×",
  "main.CHART_STR_MISTAKES": "Errors",
  "main.CHART_STR_MISTAKES_ANY": "Errors: qualsevol",
  "main.CHART_STR_NO": "no",

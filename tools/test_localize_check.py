@@ -260,6 +260,16 @@ on talk(b) replace {
         self.assertTrue(player_strip_problems(key, 'Itens         Medalhas'))
         self.assertFalse(player_strip_problems(key, 'Itens          Medalhas'))
 
+    def test_year_day_header_keeps_each_word_in_its_crop(self):
+        import json
+        from tools.localize.check import ROOT, year_day_problems
+        key = 'main.STR_YEAR_DAY'
+        self.assertTrue(year_day_problems(key, 'An   Jour', 'fr'))      # J fell in the year's crop
+        self.assertTrue(year_day_problems(key, 'Anno Giorno', 'it'))    # wider than the day's crop
+        for language in ('es', 'fr', 'de', 'it', 'pt-br', 'ca', 'id'):
+            value = json.loads((ROOT / 'text' / language / 'names.json').read_text())[key]
+            self.assertEqual(year_day_problems(key, value, language), [], language)
+
     def test_battle_obedience_message_fits_the_result_box(self):
         import json, re
         from tools.localize.check import ROOT, LANGUAGES
