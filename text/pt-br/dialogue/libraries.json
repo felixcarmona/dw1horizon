@@ -2633,6 +2633,17 @@
    "Entrada: lista fixa"
   ]
  ],
+ "s209.sec10.beetle_cup": [
+  [
+   "- Copa Besouro -",
+   "Digimon do tipo besouro",
+   "competem.",
+   "Combates com limite de tempo.",
+   "",
+   "Individual, 3 rodadas, 8 vagas",
+   "Entrada: lista fixa"
+  ]
+ ],
  "s209.sec10.u22": [
   [
    "- Classe E -",
@@ -3454,6 +3465,17 @@
   [
    "- Copa Humana -",
    "Digimon de forma humana",
+   "competem.",
+   "Combates com limite de tempo.",
+   "",
+   "Individual, 3 rodadas, 8 vagas",
+   "Entrada: lista fixa"
+  ]
+ ],
+ "s213.sec10.beetle_cup": [
+  [
+   "- Copa Besouro -",
+   "Digimon do tipo besouro",
    "competem.",
    "Combates com limite de tempo.",
    "",
