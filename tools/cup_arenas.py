@@ -2,6 +2,7 @@
 
     python3 -m tools.cup_arenas size                        # the model's size
     python3 -m tools.cup_arenas import NAME DIR             # DIR's generated pictures to content/arenas/NAME (Pillow)
+    python3 -m tools.cup_arenas fine NAME [CLIFF.png|"" [DITHER [SHARPEN]]]   # b.png as the fine picture, a.png and c.png for its palette
 
 One slot per new cup, in cup order (content/arenas/arenas.json, which also describes each arena's pictures for the
 generator). A slot is TIM_SECTORS of textures then TMD_SECTORS of model, read by STD_loadArenaAssets in place of the
@@ -16,7 +17,7 @@ arena's renderer: object 0 the floor and the wall (drawn finer in the champion s
 The textures are the generator's art (content/arenas/<name>/), kept as three pictures that share one palette of 256
 colours, the size of the places the File City arena's textures take in video memory:
     a.png 256x240  floor tile (0,0)-(127,127), medallion (128,0)-(255,127), wall (0,128)-(255,239)
-    b.png 256x120  cliff
+    b.png 256x120  cliff; the fine kind ("backdrop_fine" in arenas.json, see fine_backdrop) is 256x240, 4 bits a texel
     c.png 128x120  pillar; with "split_medallion" in arenas.json, the medallion's left half instead (no pillar is drawn),
                    and the medallion's place in a.png holds its right half
 `import` makes them from the generator's five pictures (floor.png, medallion.png, wall.png, cliff.png, pillar.png).
@@ -43,12 +44,26 @@ ARENAS = [a.get('same_as', a['name']) for a in _ENTRIES]   # cup order
 SPLIT_MEDALLION = {a['name'] for a in _ENTRIES if a.get('split_medallion')}
 # arenas that give the cliff's lower levels, the ones on screen, more of its picture (see surround_object)
 BACKDROP_ROWS = {a['name']: a['backdrop_rows'] for a in _ENTRIES if a.get('backdrop_rows')}
+# arenas whose cliff picture is the fine kind (see fine_backdrop): 256x240 texels of 4 bits instead of 256x120 of 8
+FINE = {a['name'] for a in _ENTRIES if a.get('backdrop_fine')}
+# The fine picture's texture rows, top of the cliff first: how many go to each of the cliff's levels (top level first),
+# and the rows where the picture changes to the next 16-colour palette (a band takes one). 120 must be a cut: the
+# picture's upper 120 rows are in one texture page and the lower 120 in the next.
+FINE_TIERS = [24, 56, 96, 64]
+FINE_BANDS = [0, 24, 80, 120, 176, 208, 240]
 
 # Video memory: the rectangles T_TOGI.TIM fills (x in 16-bit units), all 8-bit textures on one palette.
 PAGES = {'a': ((512, 0), (256, 240)), 'b': ((640, 0), (256, 120)), 'c': ((640, 120), (128, 120))}
 CLUT_XY = (512, 254)
 TSB = {'a': 8 | 0x80, 'b': 10 | 0x80, 'c': 10 | 0x80}       # texture page, 8-bit
 CBA = (CLUT_XY[1] << 6) | (CLUT_XY[0] >> 4)
+FINE_TSB = (10, 11)                                          # the fine picture's two pages, 4-bit: x = 640 and 704
+FINE_ROWS_PER_PAGE = 120
+
+
+def band_cba(group):
+    """The 4-bit palette of the fine picture: entries 16 * group .. 16 * group + 15 of the shared palette."""
+    return (CLUT_XY[1] << 6) | ((CLUT_XY[0] >> 4) + group)
 # Regions (page, u0, v0, u1, v1), inclusive texel bounds.
 FLOOR = ('a', 0, 0, 127, 127)
 MEDALLION = ('a', 128, 0, 255, 127)
@@ -89,7 +104,7 @@ class Mesh:
             self.verts.append(key)
         return self.index[key]
 
-    def quad(self, p, uv, region, color=(128, 128, 128), toward=None):
+    def quad(self, p, uv, region, color=(128, 128, 128), toward=None, cba=None, tsb=None):
         """p: four points in the PlayStation quad order (0 1 / 2 3); the side facing the point `toward` is drawn.
         color: one colour, or one per corner (the texture is multiplied by it, 128 = as drawn)."""
         page = region[0]
@@ -98,16 +113,18 @@ class Mesh:
         uv, colors = [t[0] for t in both], [t[1] for t in both]
         flat = all(c == colors[0] for c in colors)       # one colour: the flat kind, 12 bytes smaller
         colors = colors[:1] if flat else colors
-        self.prims.append(dict(mode=0x2D if flat else 0x3D, flag=1, uv=[tuple(int(round(c)) for c in t) for t in uv], cba=CBA,
-                               tsb=TSB[page], colors=[tuple(c) + (0,) for c in colors], verts=[self.v(*q) for q in p]))
+        self.prims.append(dict(mode=0x2D if flat else 0x3D, flag=1, uv=[tuple(int(round(c)) for c in t) for t in uv],
+                               cba=CBA if cba is None else cba, tsb=TSB[page] if tsb is None else tsb,
+                               colors=[tuple(c) + (0,) for c in colors], verts=[self.v(*q) for q in p]))
 
-    def tri(self, p, uv, region, color=(128, 128, 128), toward=None):
+    def tri(self, p, uv, region, color=(128, 128, 128), toward=None, cba=None, tsb=None):
         page = region[0]
         colors = list(color) if isinstance(color[0], (tuple, list)) else [color] * 3
         p, both = facing(p, list(zip(uv, colors)), toward)
         uv, colors = [t[0] for t in both], [t[1] for t in both]
-        self.prims.append(dict(mode=0x35, flag=1, uv=[tuple(int(round(c)) for c in t) for t in uv], cba=CBA,
-                               tsb=TSB[page], colors=[tuple(c) + (0,) for c in colors], verts=[self.v(*q) for q in p]))
+        self.prims.append(dict(mode=0x35, flag=1, uv=[tuple(int(round(c)) for c in t) for t in uv],
+                               cba=CBA if cba is None else cba, tsb=TSB[page] if tsb is None else tsb,
+                               colors=[tuple(c) + (0,) for c in colors], verts=[self.v(*q) for q in p]))
 
 
 def facing(p, extra, toward):
@@ -215,8 +232,26 @@ def pillar_object():
     return m
 
 
-def surround_object(rows=None):
-    """rows: the cliff picture's row at each of its CLIFF_TIERS + 1 levels, foot first; None, evenly spread."""
+def fine_pieces(tiers=None, bands=None):
+    """The fine picture cut into the pieces one polygon takes: (tier counted from the foot, first row, end row, group,
+    page, v of the first row), rows counted from the top of the picture. A piece lies in one tier, one band (one
+    16-colour palette) and one texture page."""
+    tiers, bands = tiers or FINE_TIERS, bands or FINE_BANDS
+    assert sum(tiers) == bands[-1] == 2 * FINE_ROWS_PER_PAGE and len(tiers) == CLIFF_TIERS
+    tier_cuts = [sum(tiers[:i]) for i in range(len(tiers) + 1)]
+    cuts = sorted(set(tier_cuts) | set(bands) | {FINE_ROWS_PER_PAGE})
+    out = []
+    for r0, r1 in zip(cuts, cuts[1:]):
+        tier = CLIFF_TIERS - 1 - max(i for i, c in enumerate(tier_cuts[:-1]) if c <= r0)
+        group = max(i for i, c in enumerate(bands[:-1]) if c <= r0)
+        page = r0 // FINE_ROWS_PER_PAGE
+        out.append((tier, r0, r1, group, page, r0 - page * FINE_ROWS_PER_PAGE))
+    return out
+
+
+def surround_object(rows=None, fine=False):
+    """rows: the cliff picture's row at each of its CLIFF_TIERS + 1 levels, foot first; None, evenly spread.
+    fine: the cliff picture is the 4-bit one (fine_backdrop): its rows go to the levels as FINE_TIERS says, not rows."""
     m = Mesh()
     n = CLIFF_SEGMENTS
     radii = [FLOOR_RINGS[-1] - 10 + (TERRACE_R + 70 - FLOOR_RINGS[-1]) * i // TERRACE_RINGS for i in range(TERRACE_RINGS + 1)]
@@ -227,23 +262,35 @@ def surround_object(rows=None):
     _, u0, v0, u1, v1 = CLIFF
     rows = rows or [v1 - (v1 - v0) * t // CLIFF_TIERS for t in range(CLIFF_TIERS + 1)]
     for k in range(n):
+        # the picture once from the foot to the top of the cliff, half its width per segment
+        ua, ub = u0 + (u1 + 1 - u0) * (k % 2) // 2, u0 + (u1 + 1 - u0) * (k % 2 + 1) // 2 - 1
+        if fine:
+            cuts = [sum(FINE_TIERS[:i]) for i in range(CLIFF_TIERS + 1)]
+            for tier, r0, r1, group, page, v in fine_pieces():
+                a, b = cuts[CLIFF_TIERS - 1 - tier], cuts[CLIFF_TIERS - tier]
+                ytop, ybot = -CLIFF_H * (tier + 1) / CLIFF_TIERS, -CLIFF_H * tier / CLIFF_TIERS + (60 if tier == 0 else 0)
+                ya, yb = (ytop + (ybot - ytop) * (r - a) / (b - a) for r in (r0, r1))
+                p0, p1 = ring(TERRACE_R, k, n, ya), ring(TERRACE_R, k + 1, n, ya)
+                q0, q1 = ring(TERRACE_R, k, n, yb), ring(TERRACE_R, k + 1, n, yb)
+                m.quad([p0, p1, q0, q1], [(ua, v), (ub, v), (ua, v + r1 - r0 - 1), (ub, v + r1 - r0 - 1)], CLIFF, toward=CENTRE,
+                       cba=band_cba(group), tsb=FINE_TSB[page])
+            continue
         for t in range(CLIFF_TIERS):
             ya, yb = -CLIFF_H * (t + 1) / CLIFF_TIERS, -CLIFF_H * t / CLIFF_TIERS + (60 if t == 0 else 0)
             p0, p1 = ring(TERRACE_R, k, n, ya), ring(TERRACE_R, k + 1, n, ya)
             q0, q1 = ring(TERRACE_R, k, n, yb), ring(TERRACE_R, k + 1, n, yb)
-            # the picture once from the foot to the top of the cliff, half its width per segment
-            ua, ub = u0 + (u1 + 1 - u0) * (k % 2) // 2, u0 + (u1 + 1 - u0) * (k % 2 + 1) // 2 - 1
             va, vb = rows[t + 1], rows[t]
             m.quad([p0, p1, q0, q1], [(ua, va), (ub, va), (ua, vb), (ub, vb)], CLIFF, toward=CENTRE)
     # The dark vault above the cliff: the rough top of the cliff picture, darker towards the top. Textured like
     # everything else: of the untextured kinds the game's GsSortObject4 has no working handler.
     mid_r, mid_y = TERRACE_R * .8, (-CLIFF_H + SKY_TOP) / 2 - 300
     one = [(u0 + 4, v0 + 2)] * 4      # one texel of the cliff's top for every corner: a plain shade, nothing to stretch
+    sky = dict(cba=band_cba(0), tsb=FINE_TSB[0]) if fine else {}
     for k in range(n):
         a0, a1 = ring(TERRACE_R, k, n, -CLIFF_H), ring(TERRACE_R, k + 1, n, -CLIFF_H)
         b0, b1 = ring(mid_r, k, n, mid_y), ring(mid_r, k + 1, n, mid_y)
-        m.quad([b0, b1, a0, a1], one, CLIFF, [SKY[1], SKY[1], SKY[0], SKY[0]], toward=CENTRE)
-        m.tri([b0, b1, (0, SKY_TOP, 0)], one[:3], CLIFF, [SKY[1], SKY[1], SKY[2]], toward=CENTRE)
+        m.quad([b0, b1, a0, a1], one, CLIFF, [SKY[1], SKY[1], SKY[0], SKY[0]], toward=CENTRE, **sky)
+        m.tri([b0, b1, (0, SKY_TOP, 0)], one[:3], CLIFF, [SKY[1], SKY[1], SKY[2]], toward=CENTRE, **sky)
     return m
 
 
@@ -274,10 +321,10 @@ def bracket_check(meshes):
 
 
 # Every polygon is unlit (flag 1) and textured: the kinds the File City arena uses, which GsSortObject4 draws.
-def tmd(split=False, rows=None):
+def tmd(split=False, rows=None, fine=False):
     import mmd
     t = mmd.TMD()
-    meshes = (floor_object(split), pillar_object(), surround_object(rows))
+    meshes = (floor_object(split), pillar_object(), surround_object(rows, fine))
     bracket_check(meshes)
     for mesh in meshes:
         ob = mmd.TMDObject()
@@ -306,8 +353,10 @@ def tim(name):
     out, palette = b'', None
     for i, page in enumerate('abc'):
         w, h, mode, rows, colours = dwmap.png_read(os.path.join(ART, name, page + '.png'))
-        if (w, h, mode) != (PAGES[page][1][0], PAGES[page][1][1], 'P'):
-            raise ValueError(f'{name}/{page}.png: a {w}x{h} {mode} picture, it must be {PAGES[page][1]} with a palette')
+        fine = page == 'b' and name in FINE
+        want = (PAGES[page][1][0], 2 * FINE_ROWS_PER_PAGE) if fine else PAGES[page][1]
+        if (w, h, mode) != (want[0], want[1], 'P'):
+            raise ValueError(f'{name}/{page}.png: a {w}x{h} {mode} picture, it must be {want} with a palette')
         colours = (list(colours) + [(0, 0, 0)] * 256)[:256]
         if palette is None:
             palette = colours
@@ -319,8 +368,19 @@ def tim(name):
             out += struct.pack('<II', 0x10, 9) + struct.pack('<IHHHH', 12 + 512, *CLUT_XY, 256, 1)
             out += struct.pack('<256H', *clut)
         else:
-            out += struct.pack('<II', 0x10, 1)
-        out += struct.pack('<IHHHH', 12 + w * h, x, y, w // 2, h) + b''.join(bytes(row) for row in rows)
+            out += struct.pack('<II', 0x10, 0 if fine else 1)      # no palette block; 4 or 8 bits a texel
+        if fine:
+            # 4 bits a texel, the picture's upper 120 rows in the texture page at x = 640 and the lower 120 in the one at
+            # 704 (both the rectangle the File City arena's cliff takes); the left texel of a pair in the low nibble.
+            # A row's palette is the high nibble of its indices (band_cba), which must be one per band.
+            for r0, r1, group in ((a, b, g) for g, (a, b) in enumerate(zip(FINE_BANDS, FINE_BANDS[1:]))):
+                if any(px >> 4 != group for row in rows[r0:r1] for px in row):
+                    raise ValueError(f'{name}/b.png: rows {r0}-{r1 - 1} must use the palette entries {16 * group}-{16 * group + 15}')
+            pack = lambda row: bytes(row[i] & 15 | (row[i + 1] & 15) << 4 for i in range(0, w, 2))
+            data = b''.join(pack(rows[r]) + pack(rows[r + FINE_ROWS_PER_PAGE]) for r in range(FINE_ROWS_PER_PAGE))
+            out += struct.pack('<IHHHH', 12 + len(data), x, y, len(data) // FINE_ROWS_PER_PAGE // 2, FINE_ROWS_PER_PAGE) + data
+        else:
+            out += struct.pack('<IHHHH', 12 + w * h, x, y, w // 2, h) + b''.join(bytes(row) for row in rows)
     if len(out) > TIM_SECTORS * SECTOR:
         raise ValueError(f'the arena textures are {len(out)} bytes, more than the {TIM_SECTORS * SECTOR} they may take')
     return out
@@ -344,16 +404,104 @@ def import_pictures(name, src):
         q.crop(box).save(os.path.join(ART, name, page + '.png'))
 
 
+def _kmeans(points, weights, centres, free, iters=12):
+    """Lloyd's algorithm on weighted rgb points; only the centres from index `free` on move."""
+    import numpy as np
+    for _ in range(iters):
+        near = ((points[:, None, :] - centres[None]) ** 2).sum(2).argmin(1)
+        for i in range(free, len(centres)):
+            m = near == i
+            if m.any():
+                centres[i] = (points[m] * weights[m, None]).sum(0) / weights[m].sum()
+    return centres
+
+
+def _seed(points, weights, centres, n):
+    """n more centres at the points the present ones fit worst (weighted by how many pixels have them)."""
+    import numpy as np
+    centres = [c for c in centres]
+    for _ in range(n):
+        err = ((points[:, None, :] - np.array(centres)[None]) ** 2).sum(2).min(1) * weights if centres else weights.astype(float)
+        centres.append(points[err.argmax()].astype(float))
+    return np.array(centres)
+
+
+def fine_backdrop(name, cliff=None, dither=0.0, sharpen=0.0):
+    """Remakes content/arenas/NAME's b.png as the fine picture, 256x240 texels of 4 bits, and a.png and c.png for the
+    palette it leaves (Pillow and numpy, which the player's build does not need). The picture goes to the cliff's levels as FINE_TIERS says, each level showing the
+    rows of the whole backdrop that BACKDROP_ROWS gives it; every band (FINE_BANDS) has a palette of its own of 16 of
+    the 256 colours, entries 16 * band on. a.png and c.png use the colours the bands leave plus those, and may use all.
+    cliff: a picture of the whole backdrop, as tall as it comes (None: the 256x120 b.png now in place).
+    sharpen: an unsharp mask of that strength on the levels, to give the rows made up between those of a picture that
+    has no more detail the edges the blocks had."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+    folder = os.path.join(ART, name)
+    rgb = lambda page: Image.open(os.path.join(folder, page + '.png')).convert('RGB')
+    src = Image.open(cliff).convert('RGB') if cliff else rgb('b')
+    if src.size[1] == 2 * FINE_ROWS_PER_PAGE and not cliff:
+        raise ValueError(f'{name}/b.png is the fine picture already: give the whole backdrop to make it from')
+    rows = BACKDROP_ROWS.get(name) or [119 - (119 * t) // CLIFF_TIERS for t in range(CLIFF_TIERS + 1)]
+    sh = src.size[1] / 120
+    levels = []
+    for t in range(CLIFF_TIERS - 1, -1, -1):       # the top level first, as the picture goes
+        n = FINE_TIERS[CLIFF_TIERS - 1 - t]
+        box = (0, rows[t + 1] * sh, src.size[0], (rows[t] + 1) * sh)
+        level = src.resize((256, n), Image.LANCZOS, box=box)
+        levels.append(level.filter(ImageFilter.UnsharpMask(1.2, int(100 * sharpen), 2)) if sharpen else level)
+    pic = np.concatenate([np.asarray(x) for x in levels]).astype(np.float64)       # 240 x 256 x 3
+    colours = np.zeros((256, 3))
+    index = np.zeros((2 * FINE_ROWS_PER_PAGE, 256), np.uint8)
+    for g, (r0, r1) in enumerate(zip(FINE_BANDS, FINE_BANDS[1:])):
+        band = pic[r0:r1].reshape(-1, 3)
+        pts, inv, cnt = np.unique(band.round(), axis=0, return_inverse=True, return_counts=True)
+        centres = _kmeans(pts, cnt.astype(float), _seed(pts, cnt, [], 16), 0)
+        colours[16 * g:16 * g + 16] = centres
+        err = pic[r0:r1].copy()
+        for y in range(r1 - r0):                    # nearest colour, with the error carried on when `dither` is not 0
+            for x in range(256):
+                i = ((centres - err[y, x]) ** 2).sum(1).argmin()
+                index[r0 + y, x] = 16 * g + i
+                e = (err[y, x] - centres[i]) * dither
+                if x < 255: err[y, x + 1] += e * 7 / 16
+                if y + 1 < r1 - r0:
+                    if x: err[y + 1, x - 1] += e * 3 / 16
+                    err[y + 1, x] += e * 5 / 16
+                    if x < 255: err[y + 1, x + 1] += e / 16
+    fixed = 16 * (len(FINE_BANDS) - 1)
+    ac = {p: np.asarray(rgb(p)).reshape(-1, 3) for p in 'ac'}
+    pts, inv, cnt = np.unique(np.concatenate(list(ac.values())), axis=0, return_inverse=True, return_counts=True)
+    pts, cnt = pts.astype(float), cnt.astype(float)
+    centres = _seed(pts, cnt, list(colours[:fixed]), 256 - fixed)
+    centres = _kmeans(pts, cnt, centres, fixed)
+    palette = np.clip(centres.round(), 0, 255).astype(np.uint8)
+    flat = [int(c) for c in palette.reshape(-1)]
+    def save(page, idx):
+        im = Image.new('P', (idx.shape[1], idx.shape[0]))
+        im.putpalette(flat)
+        im.putdata(idx.reshape(-1).tolist())
+        im.save(os.path.join(folder, page + '.png'))
+    save('b', index)
+    for p, a in ac.items():
+        near = ((a.reshape(-1, 1, 3).astype(float) - palette[None].astype(float)) ** 2).sum(2).argmin(1)
+        w, h = Image.open(os.path.join(folder, p + '.png')).size
+        save(p, near.astype(np.uint8).reshape(h, w))
+
+
 def slots():
     """Every arena's slot, in ARENAS order."""
-    return b''.join(tim(n).ljust(TIM_SECTORS * SECTOR, b'\0') + tmd(n in SPLIT_MEDALLION, BACKDROP_ROWS.get(n)).ljust(TMD_SECTORS * SECTOR, b'\0')
+    return b''.join(tim(n).ljust(TIM_SECTORS * SECTOR, b'\0') + tmd(n in SPLIT_MEDALLION, BACKDROP_ROWS.get(n), n in FINE).ljust(TMD_SECTORS * SECTOR, b'\0')
                     for n in ARENAS)
 
 
 if __name__ == '__main__':
     if len(sys.argv) == 2 and sys.argv[1] == 'size':
-        print(len(tmd()), 'bytes of model')
+        print(max(len(tmd(n in SPLIT_MEDALLION, BACKDROP_ROWS.get(n), n in FINE)) for n in ARENAS), 'bytes of model at most,',
+              max(len(tim(n)) for n in ARENAS), 'of textures')
     elif len(sys.argv) == 4 and sys.argv[1] == 'import':
         import_pictures(sys.argv[2], sys.argv[3])
+    elif len(sys.argv) in (3, 4, 5, 6) and sys.argv[1] == 'fine':
+        fine_backdrop(sys.argv[2], (sys.argv[3:4] or [''])[0] or None, float((sys.argv[4:5] or ['0'])[0]),
+                      float((sys.argv[5:6] or ['0'])[0]))
     else:
         sys.exit(__doc__)

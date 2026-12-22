@@ -1,8 +1,8 @@
 {
- "_comment": "The new cups' arenas, in cup order (cup 23 onwards). Each entry describes the five pictures the image generator makes for it (tools/cup_arenas.py prompts): floor tile, round medallion at the centre of the floor, low wall round the floor, the tall backdrop round the arena (its top rows also make the dark vault above), pillar face. The generated pictures are static and matte: no fire, water, smoke, glow, cloth or lettering (the script-drawn Fire arena, an exception, has painted lava and smoke) (the H of the old VH medallion was taken out when its arena passed to the Metallic Cup). The Champion, Ultimate and Mega cups no longer exist, and the Aberration cup has no arena of its own (it fights in File City): their slots keep their places (ids stay stable). Entry 1 (the Champion cup's, not held) keeps the glacier cavern, which the Cool Cup is held in; the Aqua Cup has the coral reef. \"split_medallion\": the medallion is stored in two halves (tools/cup_arenas.py). Entry 2 (the Ultimate cup's, not held) has the Fire Cup's volcano. Entry 3 (the Mega cup's, not held) has the Thunder Cup's storm terrace. Entry 20 (the Aberration cup's, never loaded for it) has the Gaia Cup's garden (the Gaia Cup is NATURE_CUP, 15; the entry named \"gaia\" is the Rock Cup's). Entry 0 (the Grade E cup's, never loaded for it: it fights in File City) has the Dirty Cup's junkyard (FILTH_CUP, 17). Entry 22, after the cups' own, has the Grapple Cup's dojo (GRAPPLE_CUP, 12): every earlier slot is taken.",
+ "_comment": "The new cups' arenas, in cup order (cup 23 onwards). Each entry describes the five pictures the image generator makes for it (tools/cup_arenas.py prompts): floor tile, round medallion at the centre of the floor, low wall round the floor, the tall backdrop round the arena (its top rows also make the dark vault above), pillar face. The generated pictures are static and matte: no fire, water, smoke, glow, cloth or lettering (the script-drawn Fire arena, an exception, has painted lava and smoke) (the H of the old VH medallion was taken out when its arena passed to the Metallic Cup). The Champion, Ultimate and Mega cups no longer exist, and the Aberration cup has no arena of its own (it fights in File City): their slots keep their places (ids stay stable). Entry 1 (the Champion cup's, not held) keeps the glacier cavern, which the Cool Cup is held in; the Aqua Cup has the coral reef. \"split_medallion\": the medallion is stored in two halves (tools/cup_arenas.py). Entry 2 (the Ultimate cup's, not held) has the Fire Cup's volcano. Entry 3 (the Mega cup's, not held) has the Thunder Cup's storm terrace. Entry 20 (the Aberration cup's, never loaded for it) has the Gaia Cup's garden (the Gaia Cup is NATURE_CUP, 15; the entry named \"gaia\" is the Rock Cup's). Entry 0 (the Grade E cup's, never loaded for it: it fights in File City) has the Dirty Cup's junkyard (FILTH_CUP, 17). Entry 22, after the cups' own, has the Grapple Cup's dojo (GRAPPLE_CUP, 12): every earlier slot is taken. \"backdrop_fine\": the cliff picture b.png is the fine kind, 256x240 texels of 4 bits in sixteen-colour bands (tools/cup_arenas.py, fine_backdrop), twice the picture rows in the same video memory.",
  "arenas": [
   {
-   "name": "junkyard",
+   "name": "junkyard", "backdrop_fine": true,
    "cup": "FILTH_CUP",
    "split_medallion": true,
    "backdrop_rows": [
@@ -21,7 +21,7 @@
    "pillar": "none: its place holds the medallion's left half"
   },
   {
-   "name": "glacier",
+   "name": "glacier", "backdrop_fine": true,
    "cup": "COOL_CUP",
    "setting": "a matte glacier cavern",
    "floor": "matte cyan-white glacier ice blocks dusted with snow, not reflective",
@@ -39,7 +39,7 @@
    ]
   },
   {
-   "name": "fire",
+   "name": "fire", "backdrop_fine": true,
    "cup": "FIRE_CUP",
    "split_medallion": true,
    "backdrop_rows": [
@@ -58,7 +58,7 @@
    "pillar": "none: its place holds the medallion's left half"
   },
   {
-   "name": "thunder",
+   "name": "thunder", "backdrop_fine": true,
    "cup": "THUNDER_CUP",
    "split_medallion": true,
    "backdrop_rows": [
@@ -77,7 +77,7 @@
    "pillar": "none: its place holds the medallion's left half"
   },
   {
-   "name": "vaccine",
+   "name": "vaccine", "backdrop_fine": true,
    "cup": "VACCINE_CUP",
    "setting": "a clean ceramic sanctuary",
    "floor": "glazed ceramic tiles in pale mint green and white in a simple geometric checker and diamond pattern",
@@ -95,7 +95,7 @@
    ]
   },
   {
-   "name": "data",
+   "name": "data", "backdrop_fine": true,
    "cup": "DATA_CUP",
    "setting": "a platform of carved teal-grey stone",
    "floor": "flat teal-grey stone slabs crossed by a bold grid of thick carved channels filled with flat dark green stone",
@@ -113,7 +113,7 @@
    ]
   },
   {
-   "name": "virus",
+   "name": "virus", "backdrop_fine": true,
    "cup": "VIRUS_CUP",
    "setting": "a hollow of cracked magenta-purple rock",
    "floor": "rough flagstones of magenta-purple rock with bold jagged black cracks",
@@ -131,7 +131,7 @@
    ]
   },
   {
-   "name": "nature-spirits",
+   "name": "nature-spirits", "backdrop_fine": true,
    "cup": "NATURE_SPIRITS_CUP",
    "setting": "a clearing in an ancient forest",
    "floor": "old mossy flagstones with deep green moss in the joints, among short grass",
@@ -149,7 +149,7 @@
    ]
   },
   {
-   "name": "deep-savers",
+   "name": "deep-savers", "backdrop_fine": true,
    "cup": "DEEP_SAVERS_CUP",
    "setting": "a long-drained coral reef ruin, completely dry and bleached",
    "floor": "dry pale sand-coloured stone slabs with small bleached coral and shell fragments set into them",
@@ -167,7 +167,7 @@
    ]
   },
   {
-   "name": "nightmare-soldiers",
+   "name": "nightmare-soldiers", "backdrop_fine": true,
    "cup": "NIGHTMARE_SOLDIERS_CUP",
    "setting": "an old graveyard crypt",
    "floor": "worn grey-green crypt flagstones with sickly lichen stains",
@@ -185,7 +185,7 @@
    ]
   },
   {
-   "name": "wind-guardians",
+   "name": "wind-guardians", "backdrop_fine": true,
    "cup": "WIND_GUARDIANS_CUP",
    "setting": "a stone eyrie on a high mountain peak",
    "floor": "pale blue-grey weathered stone slabs, wind-polished",
@@ -203,7 +203,7 @@
    ]
   },
   {
-   "name": "metal-empire",
+   "name": "metal-empire", "backdrop_fine": true,
    "cup": "METAL_EMPIRE_CUP",
    "setting": "a cold armoured hall of riveted metal",
    "floor": "heavy gunmetal steel floor plates with bold rows of rivets and rust-orange worn edges",
@@ -221,7 +221,7 @@
    ]
   },
   {
-   "name": "virus-busters",
+   "name": "virus-busters", "backdrop_fine": true,
    "cup": "VIRUS_BUSTERS_CUP",
    "setting": "a fortress of cream sandstone",
    "floor": "cream sandstone flagstones with narrow cobalt blue inlay bands along some joints",
@@ -239,7 +239,7 @@
    ]
   },
   {
-   "name": "dragons-roar",
+   "name": "dragons-roar", "backdrop_fine": true,
    "cup": "DRAGONS_ROAR_CUP",
    "setting": "a long-dormant, cold volcano",
    "floor": "large square flagstones of dark charcoal-grey basalt with subtle rusty reddish-brown mineral tones, joints filled with pale grey volcanic ash, worn smooth with chipped corners and hairline cracks",
@@ -257,7 +257,7 @@
    ]
   },
   {
-   "name": "jungle-troopers",
+   "name": "jungle-troopers", "backdrop_fine": true,
    "cup": "JUNGLE_TROOPERS_CUP",
    "setting": "a stepped ruin of yellow-ochre stone deep in a jungle",
    "floor": "worn yellow-ochre stone slabs with dark green creeping vines in the joints",
@@ -275,7 +275,7 @@
    ]
   },
   {
-   "name": "dark",
+   "name": "dark", "backdrop_fine": true,
    "cup": "DARK_CUP",
    "setting": "a starless pit of deep indigo slate",
    "floor": "deep indigo-blue slate slabs with thin bone-white inlay lines",
@@ -293,7 +293,7 @@
    ]
   },
   {
-   "name": "holy",
+   "name": "holy", "backdrop_fine": true,
    "cup": "HOLY_CUP",
    "setting": "a cathedral of pale grey stone",
    "floor": "pale grey stone slabs with a simple geometric pattern of darker grey stone",
@@ -311,7 +311,7 @@
    ]
   },
   {
-   "name": "coral",
+   "name": "coral", "backdrop_fine": true,
    "cup": "AQUA_CUP",
    "split_medallion": true,
    "setting": "a coral reef under the sea (drawn by script, our own art)",
@@ -330,7 +330,7 @@
    ]
   },
   {
-   "name": "blade",
+   "name": "blade", "backdrop_fine": true,
    "cup": "BLADE_CUP",
    "setting": "a samurai dojo",
    "floor": "pale straw-yellow tatami mats with dark cloth borders, laid in the traditional pattern",
@@ -348,7 +348,7 @@
    ]
   },
   {
-   "name": "gaia",
+   "name": "gaia", "backdrop_fine": true,
    "cup": "GAIA_CUP",
    "setting": "an ancient menhir circle on an autumn steppe",
    "floor": "red earth with patches of short dry golden grass and flat embedded stones",
@@ -366,7 +366,7 @@
    ]
   },
   {
-   "name": "garden",
+   "name": "garden", "backdrop_fine": true,
    "cup": "NATURE_CUP",
    "split_medallion": true,
    "backdrop_rows": [
@@ -385,7 +385,7 @@
    "pillar": "none: its place holds the medallion's left half"
   },
   {
-   "name": "metallic",
+   "name": "metallic", "backdrop_fine": true,
    "cup": "VERSION_H_CUP",
    "setting": "the Metallic Cup's arena (cup 16, in slot 21, the V-H Cup's until it moved to the File City arena): a worn stone fighting pit in the spirit of the File City arena",
    "floor": "worn dark grey-brown stone slabs with faint scuffs and a few small chips, divided into large squares by shallow straight grooves",
@@ -403,7 +403,7 @@
    ]
   },
   {
-   "name": "dojo",
+   "name": "dojo", "backdrop_fine": true,
    "cup": "GRAPPLE_CUP",
    "split_medallion": true,
    "backdrop_rows": [
