@@ -53,18 +53,16 @@
  },
  "run": {
   "slot": 4,
+  "fit": 4,
+  "gait": {"bounce": 0.85, "extension": 0.865, "knee_forward": 30, "toe_off": 32, "foot_turn": 0.46, "foot_turn_max": 39.7, "clearance": 11},
+  "springs": {"rate": 0.89, "damping": 0.34, "push": 0.0101, "sway": 0.0158, "plate": 0.3035, "cloth": 0.205, "cloth_rest": 6.4},
   "donor_ticks": 16,
   "ticks": 16,
   "travel": 646.1538461538462,
   "sounds": [6, 15],
   "roll_ticks": [0, 0, 0, 0.35, 1.0],
   "legs": [{"donor": [19, 20, 21], "stance": [6, 7, 8, 9, 10], "middle": 8}, {"donor": [22, 23, 24], "stance": [14, 15, 0, 1, 2], "middle": 0}],
-  "clean": true,
-  "plates": {
-   "16": {"effort": 0.05, "smoothness": 1.08, "tolerance": 0, "sigma": 1.05, "margins": [0], "flap_forward": 25, "flap_roll": 10},
-   "17": {"effort": 0.03, "smoothness": 0.075, "tolerance": -1, "sigma": 1.05, "margins": [0], "plate_turn": 10, "step": 4, "passes": 2, "before_shins": false},
-   "18": {"effort": 0.027, "smoothness": 1, "tolerance": -3, "sigma": 0.8, "margins": [0], "plate_turn": 15, "step": 2.5, "before_shins": false}
-  }
+  "clean": true
  },
  "battle_walk": {
   "slot": 35,
@@ -78,7 +76,7 @@
    "cloth_rest": 31.4
   }
  },
- "feet": {
+ "feet": {"plant": {"12": [15, 0], "15": [6, 7]}, 
   "donor": "agumon",
   "donor_feet": [21, 17],
   "flat_slots": [3, 2, 4]
@@ -90,7 +88,7 @@
    "knee_weight": 0.02
   },
   "waist": {
-   "step": 5,
+   "step": 2.5,
    "flap_pitch": 75,
    "flap_roll": 20,
    "plate_turn": 40,
@@ -100,7 +98,7 @@
    "tolerance": 2,
    "margins": [0, 1, 2, 3],
    "sigma": 1.2,
-   "before_shins": true
+   "before_shins": false
   }
  }
 }

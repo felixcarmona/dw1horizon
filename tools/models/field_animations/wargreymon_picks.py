@@ -11,7 +11,7 @@ poses.
   (sizes.json "clips"), which would otherwise retime them.
 - The run and the idle are then cleaned up on this rig's own geometry (wargreymon_polish.py): the shin plates turned to face
   along the legs, and the loincloth and side plates kept out of them.
-- In the run the feet then take the pitch curve of Agumon's run, limited so that the claws stay on the floor.
+- In the run the feet then take the pitch curve of Agumon's run, the claws may dip below the ground line as his do.
 """
 import copy
 import functools
@@ -83,6 +83,7 @@ class Rig:
     def __init__(self, data, skeleton, sid):
         if sid > 255:                                   # an imported species is not in the executable
             mmd.exe().add_type(sid, skeleton)
+        self.data = data
         self.skeleton, self.nb = skeleton, len(skeleton)
         self.model = mmd.MMD.parse(data, self.nb)
         self.model.type = sid
@@ -287,7 +288,7 @@ def resample(frames, ticks):
 def gait(rig, name):
     """[pose of every bone per tick] of a gait retargeted from the donor's clip of the same slot."""
     cfg = recipe()[name]
-    par = recipe()['gait']
+    par = dict(recipe()['gait'], **cfg.get('gait', {}))
     source = donor(par['donor'])
     original = source.clip(cfg['slot'])[:cfg['donor_ticks'] + 1]
     donor_ticks, ticks = cfg['donor_ticks'], cfg['ticks']
@@ -508,7 +509,8 @@ def _donor_flat(source, cfg):
 
 def feet(rig, frames):
     """The run's foot bones pitched along the donor's own run curve, its four landmarks (start and end of the flat
-    plant, deepest toe-down, heel strike) warped onto this rig's planted ticks; the sole never crosses the floor."""
+    plant, deepest toe-down, heel strike) warped onto this rig's planted ticks. No floor limit: like Agumon's, the claw tips dip below the ground
+    line while the foot swings toe-down; only the flat-planted ticks keep the clip's own pitch."""
     cfg = recipe()['feet']
     source = donor(cfg['donor'])
     clip = source.clip(RUN)
@@ -530,7 +532,7 @@ def feet(rig, frames):
         d = max(swing, key=lambda i: curve[i])
 
         pitch, low, mats, forward, verts = _foot_curve(rig, frames, ticks, bone)
-        resting = sorted(pitch[t] for t in range(ticks) if low[t] <= 1.5 and abs(pitch[(t + 1) % ticks] - pitch[t]) < 1
+        resting = sorted(pitch[t] for t in range(ticks) if low[t] <= 2.0 and abs(pitch[(t + 1) % ticks] - pitch[t]) < 1
                          and abs(pitch[t] - pitch[(t - 1) % ticks]) < 1) or sorted(pitch)
         level = (resting[(len(resting) - 1) // 2] + resting[len(resting) // 2]) / 2
         lowest_tick = max(range(ticks), key=lambda t: rig.matrices(frames[t])[bone][1][3])
@@ -546,7 +548,12 @@ def feet(rig, frames):
             R = retarget.m3mul(mats[t], _axis(lateral, sign * (angle - pitch[t])))
             origin = rig.matrices(frames[t])[bone][1][3]
             return -(max(_dot(R[1], v) for v in verts) + origin)
-        start, end = _longest([planted[t] and -0.5 <= height(t, level) <= 3.0 for t in range(ticks)])
+        on_floor = [planted[t] and -0.5 <= height(t, level) <= 3.0 for t in range(ticks)]
+        if str(bone) in cfg['plant']:                                       # the ticks the sole lies flat, as set
+            start, end = cfg['plant'][str(bone)]
+            on_floor = [(t - start) % ticks <= (end - start) % ticks for t in range(ticks)]
+        else:
+            start, end = _longest(on_floor)
         span = (a - b) % n or n                                             # the donor's swing
         fc, fd = ((c - b) % n) / span, ((d - b) % n) / span
         air = (start - end) % ticks or ticks
@@ -562,27 +569,8 @@ def feet(rig, frames):
                     position = (source_marks[i] + u * (source_marks[i + 1] - source_marks[i])) % n
                     break
             angle = level + (_cycle(curve, position) - flat)
-            toward = 1.0 if level > angle else -1.0
-            if planted[t]:
-                upper = max(3.0, low[t] + 0.5)
-
-                def fits(x):
-                    return -0.1 <= height(t, x) <= upper
-            else:
-                need = min(low[t], 8.0)
-
-                def fits(x):
-                    return height(t, x) >= need
-            if not fits(angle):
-                for step in range(1, 140):
-                    g = step * 0.5
-                    tries = (angle + toward * g, angle - toward * g) if planted[t] else (angle + toward * g,)
-                    hit = [x for x in tries if fits(x)]
-                    if hit:
-                        angle = hit[0]
-                        break
-                else:
-                    angle = pitch[t]
+            if on_floor[t]:
+                angle = pitch[t]                                            # the sole lies on the floor: its own pitch
             turned = retarget.m3mul(mats[t], _axis(lateral, sign * (angle - pitch[t])))
             parent = rig.matrices(frames[t])[rig.skeleton[bone][1]]
             local = retarget.m3mul(retarget.m3t([row[:3] for row in parent[:3]]), turned)
@@ -593,9 +581,25 @@ def feet(rig, frames):
     return out
 
 
+def fitted(rig, closed, slot, tolerance):
+    """A gait's ticks (closing one included) as the game stores them: encoded within `tolerance` and read back, which
+    drops the tiny motions (a pelvis sway of a few units) and straightens what is nearly straight."""
+    model = mmd.MMD.parse(rig.data, rig.nb)
+    model.type = rig.model.type
+    rest, loop, _events = animsheet.slot_frames(model, rig.nb, slot)
+    frames = [[[round(x) for x in v] for v in f] for f in closed]
+    mmd.close_loop(frames, 0)
+    program = model.anims.table[slot]
+    model.anims.anims[program] = mmd.encode_anim(frames, rig.nb, loop, [], tol=tolerance, repeats=False)
+    out = animsheet.slot_frames(model, rig.nb, slot)[0]
+    return [[list(v) for v in f] for f in out]
+
+
 def authored(rig, name):
     """The finished ticks (without the closing one) of gait `name`."""
     closed = gait(rig, name)
+    if recipe()[name].get('fit'):
+        closed = fitted(rig, closed, recipe()[name]['slot'], recipe()[name]['fit'])
     frames = polished(rig, closed[:-1], recipe()[name].get('plates')) if recipe()[name]['clean'] else \
         [[[round(x) for x in v] if b else list(v) for b, v in enumerate(f)] for f in closed[:-1]]
     if name == 'run':                                   # the feet pass wants the closing tick, at its own root
