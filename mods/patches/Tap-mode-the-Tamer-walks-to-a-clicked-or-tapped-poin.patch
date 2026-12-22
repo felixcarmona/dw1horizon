@@ -1,4 +1,4 @@
-From 0c382aaeec5277c59d8aee353e4dfe396b611c63 Mon Sep 17 00:00:00 2001
+From d7baa9cf059f873c5b05a2ff63e4da438c58e90f Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -4630,7 +4630,7 @@ index 219514678..15716e6d3 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 25d94914b..bf253dd41 100644
+index 25d94914b..bd5bf579e 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -1,8 +1,10 @@
@@ -6626,8 +6626,8 @@ index 25d94914b..bf253dd41 100644
 +		ctx |= 64; /* the Tamer is free on the field: a tap walks. Without this and without text, menus or a battle: a mini-game or a scene, read like a pad */
 +		tapWalked = 0;
 +	}
-+	if (ctx & (2 | 4 | 8 | 16)) {
-+		tapSeq = b->seq; /* a tap made over text or a menu never walks, the one that closes it included */
++	if ((ctx & (2 | 4 | 8 | 16)) || !(ctx & 64)) {
++		tapSeq = b->seq; /* a tap made over text or a menu, or while the Tamer was not free (a result box, a scene), never walks: the one that closes it included */
 +	}
 +	if ((ctx & 6) && !(ctx & 16)) { /* a scene that owns its taps keeps them, text box or not */
 +		tapActive = 0;
