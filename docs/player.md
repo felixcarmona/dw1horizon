@@ -558,7 +558,7 @@ SETTINGS has these cards after AUTO UPDATE (names are constants in `overlay.c`);
   `Screenshots` folder in the data folder (`horizon-STAMP.png`); on Android it is exported to Pictures/Digimon World Horizon. PNG, deflate with
   fixed Huffman codes and a zip writer are in `zipw.c` (no zlib is linked): a 2987 x 2240 picture is about 1 percent of
   its raw size and is pixel-identical to the picture. A short result screen names the file.
-- DIAGNOSTICS writes one zip (`Diagnostics/horizon-diagnostics-STAMP.zip`, `diag.c`, `zipw.c`) that a player can send: `report.txt` (versions, machine, graphics, free
+- DIAGNOSTICS makes one zip (`diag.c`, `zipw.c`) and uploads it: `report.txt` (versions, machine, graphics, free
   space, the disc's checksum and size, a few game values read at the American disc's addresses, `settings.txt`, the last
   log lines), `log.txt`, `screenshot.png`, `memory-card-1.mcd`, `main-ram.bin` (the whole 8 MB) and `state.bin`
   (a serialized snapshot of the machine, video memory included, which the library does not expose in any other way).
@@ -566,16 +566,16 @@ SETTINGS has these cards after AUTO UPDATE (names are constants in `overlay.c`);
   labels such as `<data>`, `<disc>` and `<home>`, IP addresses are blanked, in the texts and in the binaries (the
   scrubber works on bytes and keeps lengths). `--diag-selftest` checks the scrubber; the test plants a user name, a home
   folder and a computer name and finds none of them in any entry.
-- The same tap **uploads** the zip when the build has a server (a release's online battles host: `wss://HOST/ws` gives
-  `https://HOST/diag`; `online_diag=URL` in `options.txt` or `--diag-url URL` names another, `online_diag=off` none; it
-  does not depend on the online battles being on). A thread posts it (`ows_http`, the certificate checked as for the
-  battles) while the screen says UPLOADING DIAGNOSTICS; the server answers a 6-character id (`K7M2QX`: no 0 O 1 I L) and
-  the result screen reads DIAGNOSTICS UPLOADED, `ID: K7M2QX`, for the player to quote in the report; the zip is
-  then deleted from the data folder (the player has nothing to send) and the id goes to the log and to
-  `Diagnostics/uploaded.txt`. A press while it uploads goes back to the menu (the upload goes on, its id then shows
-  over the game for 15 s). Only with no server, no network or a refusal is the zip kept (and exported on Android):
-  the screen says it was not uploaded and names it, to be sent by hand. The zip is the scrubbed one, and it never holds `online.key`. Server
-  side: `server/online/server/diag.go`, `server/online/DEPLOY.md` ("Diagnostics uploads").
+- The zip goes to the build's server (a release's online battles host: `wss://HOST/ws` gives `https://HOST/diag`;
+  `online_diag=URL` in `options.txt` or `--diag-url URL` names another; it does not depend on the online battles
+  being on). A thread posts it (`ows_http`, the certificate checked as for the battles) while the screen says
+  UPLOADING DIAGNOSTICS; the server answers a 6-character id (`K7M2QX`: no 0 O 1 I L) and the result screen reads
+  DIAGNOSTICS UPLOADED, `ID: K7M2QX`, for the player to quote in the report. The id also goes to the log and to
+  `Diagnostics/uploaded.txt`. A press while it uploads goes back to the menu (the upload goes on, its end then shows
+  over the game for 15 s). The zip is never kept: it is written to `Diagnostics/` only to be sent and deleted after.
+  With no server, no network or a refusal the result is an error, DIAGNOSTICS NOT UPLOADED. `--diag-keep` keeps the
+  zip (the test reads it, with `--diag-url off` so that nothing is sent). The zip is scrubbed and never holds
+  `online.key`. Server side: `server/online/server/diag.go`, `server/online/DEPLOY.md` ("Diagnostics uploads").
 - `report.txt` also has `options.txt`, the sizes of the data folder's known files (cards, resume state, quick saves)
   and whether online and the upload are on; `state.bin` is always there once the game runs.
 - Video recording was left out: nothing the program links encodes video, and writing an encoder is a different project.

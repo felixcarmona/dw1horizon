@@ -1695,6 +1695,7 @@ static uint8_t *qs_ram_ptr(size_t *n) {
  * build's server. */
 static SDL_atomic_t diag_up_state;   /* 0 none, 1 going, 2 sent (diag_up_id), 3 failed */
 static char diag_up_id[16], diag_up_path[1500], diag_up_name[96];
+static bool diag_keep;               /* --diag-keep: the zip stays in Diagnostics/ (tests read it) */
 static uint8_t *diag_up_body; static size_t diag_up_n;
 static bool diag_up_shown;           /* the menu's wait screen is up */
 static int diag_upload_thread(void *arg) {
@@ -1791,16 +1792,11 @@ static long long free_disk_mb(void) {
 #endif
 }
 
-/* the zip stays in the data folder (no server, or the upload failed): the player is told where, to send it by hand */
-static void diag_kept(bool failed, bool in_menu) {
-  char l2[200], l3[200] = "";
-  snprintf(l2, sizeof l2, "Diagnostics/%s", diag_up_name);
-  if (export_outside(diag_up_path, false, diag_up_name, "application/zip")) snprintf(l3, sizeof l3, tr(T_ALSO_IN), "DOCUMENTS/Digimon World Horizon");
-#ifdef __ANDROID__
-  else snprintf(l3, sizeof l3, tr(T_NOT_COPIED), "DOCUMENTS");
-#endif
-  if (in_menu) menu_file_result(true, tr(T_DG_SAVED), tr(failed ? T_DG_NOT_UPLOADED : T_DG_SEND), l2, l3);
-  else { char nt[300]; snprintf(nt, sizeof nt, "%s\n%s", tr(T_DG_SAVED), tr(T_DG_NOT_UPLOADED)); overlay_set_notice(nt, SDL_GetTicks() + 15000); }
+/* not uploaded (no server, no network, a refusal): an error, and the zip is not kept (--diag-keep keeps it, for tests) */
+static void diag_failed(bool in_menu) {
+  if (!diag_keep) remove(diag_up_path);
+  if (in_menu) menu_file_result(false, tr(T_DG_NOT_UPLOADED), tr(T_DG_RETRY), "", "");
+  else overlay_set_notice(tr(T_DG_NOT_UPLOADED), SDL_GetTicks() + 15000);
 }
 
 static void do_diagnostics(void) {
@@ -1914,10 +1910,11 @@ static void do_diagnostics(void) {
       SDL_AtomicSet(&diag_up_state, 0);
     }
     free(diag_up_body); diag_up_body = NULL;
-    diag_kept(true, true);
+    diag_failed(true);
     return;
   }
-  diag_kept(false, true);
+  SDL_Log("diagnostics: not uploaded (this build has no server)");
+  diag_failed(true);
 }
 
 /* each frame: the upload's end goes to the menu's screen, or over the game when the player left that screen */
@@ -1930,12 +1927,12 @@ static void diag_upload_poll(void) {
   diag_up_shown = false;
   if (st == 2) {   /* sent: the id is what the player needs, the file is not kept */
     char line[200]; snprintf(line, sizeof line, tr(T_DG_ID), diag_up_id);
-    remove(diag_up_path);
+    if (!diag_keep) remove(diag_up_path);
     char up[1300]; snprintf(up, sizeof up, "%s/Diagnostics/uploaded.txt", save_dir);   /* the ids sent, to find one later */
     FILE *f = open_utf8(up, "ab"); if (f) { fprintf(f, "%s %s\n", diag_up_id, diag_up_name); fclose(f); }
     if (shown) menu_file_result(true, tr(T_DG_UPLOADED), line, tr(T_DG_QUOTE), "");
     else { char nt[240]; snprintf(nt, sizeof nt, "%s\n%s", tr(T_DG_UPLOADED), line); overlay_set_notice(nt, SDL_GetTicks() + 15000); }
-  } else diag_kept(true, shown);
+  } else diag_failed(shown);
 }
 
 
@@ -2396,6 +2393,7 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--online-room") && i + 1 < argc) online_option("online_room", argv[++i]);
     else if (!strcmp(argv[i], "--online-ca") && i + 1 < argc) online_option("online_ca", argv[++i]);
     else if (!strcmp(argv[i], "--diag-url") && i + 1 < argc) online_option("online_diag", argv[++i]);
+    else if (!strcmp(argv[i], "--diag-keep")) diag_keep = true;
     else if (!strcmp(argv[i], "--online-arena") && i + 1 < argc) online_option("online_arena", argv[++i]);
     else if (!strcmp(argv[i], "--online-previews") && i + 1 < argc) online_option("online_previews", argv[++i]);
     else if (!strcmp(argv[i], "--screenshot") && i + 1 < argc) screenshot_path = argv[++i];
