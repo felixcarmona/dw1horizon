@@ -2727,7 +2727,8 @@ def write_views(base, folder):
     for t in texts.values(): P.store_tree(P.trees_folder(folder), t)    # (the passes parse them: parser.stored_tree)
     from .. import textbank
     textbank.write_single_keys(texts, base, folder)
-    BE.cache_maphead_dis(folder)           # (the disc's MAPHEAD, disassembled once for the passes: backend.build_maphead)
+    if os.path.isfile(BE.MAPHEAD_SCN):     # (the disc's MAPHEAD, disassembled once for the passes: backend.build_maphead;
+        BE.cache_maphead_dis(folder)       # a release tree has none, and no pass of it reads one)
     return p
 
 
