@@ -8,7 +8,7 @@
 # by how far the form goes; the odds are out of 100 and a failed try keeps the fee. The result goes in w61 (any id).
 #
 #   3000   Nanimon -> BomberNanimon 40, Thundermon 10       Numemon, Geremon, Sukamon -> Raremon 40, Garbagemon 10
-#          Mamemon -> MetalMamemon 40, Giromon 10           ExVeemon -> Lighdramon 50    Dolphmon -> Submarimon 50
+#          Mamemon -> MetalMamemon 40, Giromon 10           ExVeemon, Garurumon, Gururumon -> Lighdramon 50    Dolphmon -> Submarimon 50
 #          MasterTyrannomon -> MetalTyrannomon 50           MagnaAngemon -> Andromon 50  Datamon -> Bulbmon 50
 #   5000   Ninjamon -> Starmon 30, Tekkamon 10              MegaSeadramon, WaruSeadramon -> Gigadramon 30, MetalSeadramon 10
 #   10000  Tyrannomon -> MetalTyrannomon 30   Greymon -> MetalGreymon 30   Veedramon -> VirusGreymon 30
@@ -33,7 +33,7 @@ def usual_form():
         raw.set_wreg(w61, 264)   # Raremon
     elif partner.species == Species.Mamemon:
         raw.set_wreg(w61, 27)    # MetalMamemon
-    elif partner.species == Species.ExVeemon:
+    elif partner.species in (Species.ExVeemon, Species.Garurumon, Species.Gururumon):
         raw.set_wreg(w61, 201)   # Lighdramon
     elif partner.species == Species.Dolphmon:
         raw.set_wreg(w61, 202)   # Submarimon
@@ -113,7 +113,7 @@ def remodel_partner():
     if engine.arg == 0:
         andromon.say(t("remodel.incompatible"))
         return
-    if partner.species in (Species.Nanimon, Species.Numemon, Species.Geremon, Species.Sukamon, Species.Mamemon, Species.ExVeemon,
+    if partner.species in (Species.Nanimon, Species.Numemon, Species.Geremon, Species.Sukamon, Species.Mamemon, Species.ExVeemon, Species.Garurumon, Species.Gururumon,
                            Species.Dolphmon, Species.MasterTyrannomon, Species.MagnaAngemon, Species.Datamon):
         andromon.say(t("remodel.fee3000"))
         if not ask(yes=t5.m0.o0, no=t5.m0.o1):
@@ -151,7 +151,7 @@ def remodel_partner():
                 change_form()
                 return
             usual_form()        # the special form does not fit: the usual one
-    if partner.species in (Species.Nanimon, Species.Numemon, Species.Geremon, Species.Sukamon, Species.Mamemon, Species.ExVeemon,
+    if partner.species in (Species.Nanimon, Species.Numemon, Species.Geremon, Species.Sukamon, Species.Mamemon, Species.ExVeemon, Species.Garurumon, Species.Gururumon,
                            Species.Dolphmon, Species.MasterTyrannomon, Species.MagnaAngemon, Species.Datamon):
         if roll <= 49:
             andromon.say(t5.u6)

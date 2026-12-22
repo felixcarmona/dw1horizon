@@ -7,7 +7,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[4]
 MOD = ROOT / 'story/mods/what-the-island-forgot/city/andromon-remodel.py'
 SP = dict(Nanimon=53, BomberNanimon=232, Thundermon=252, Numemon=11, Geremon=87, Sukamon=39, Raremon=264, Garbagemon=269,
-          ExVeemon=194, Lighdramon=201, Dolphmon=238, Submarimon=202, Mamemon=13, MetalMamemon=27, Giromon=41,
+          ExVeemon=194, Garurumon=22, Gururumon=105, Lighdramon=201, Dolphmon=238, Submarimon=202, Mamemon=13, MetalMamemon=27, Giromon=41,
           MasterTyrannomon=124, MetalTyrannomon=260, Etemon=42, MetalEtemon=65, MagnaAngemon=206, Andromon=40, Datamon=294,
           Bulbmon=313, Ninjamon=58, Starmon=243, Tekkamon=90, MegaSeadramon=61, WaruSeadramon=112, Gigadramon=64,
           MetalSeadramon=211, Machinedramon=115, Chaosdramon=289, Tyrannomon=8, Greymon=5, MetalGreymon=224,
@@ -17,7 +17,7 @@ SP = dict(Nanimon=53, BomberNanimon=232, Thundermon=252, Numemon=11, Geremon=87,
 ROWS = {
     'Nanimon': (3000, 'BomberNanimon', 40, 'Thundermon'), 'Numemon': (3000, 'Raremon', 40, 'Garbagemon'),
     'Geremon': (3000, 'Raremon', 40, 'Garbagemon'), 'Sukamon': (3000, 'Raremon', 40, 'Garbagemon'),
-    'Mamemon': (3000, 'MetalMamemon', 40, 'Giromon'), 'ExVeemon': (3000, 'Lighdramon', 50, None),
+    'Mamemon': (3000, 'MetalMamemon', 40, 'Giromon'), 'ExVeemon': (3000, 'Lighdramon', 50, None), 'Garurumon': (3000, 'Lighdramon', 50, None), 'Gururumon': (3000, 'Lighdramon', 50, None),
     'Dolphmon': (3000, 'Submarimon', 50, None), 'MasterTyrannomon': (3000, 'MetalTyrannomon', 50, None),
     'MagnaAngemon': (3000, 'Andromon', 50, None), 'Datamon': (3000, 'Bulbmon', 50, None),
     'Ninjamon': (5000, 'Starmon', 30, 'Tekkamon'), 'MegaSeadramon': (5000, 'Gigadramon', 30, 'MetalSeadramon'),
