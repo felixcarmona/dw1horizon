@@ -34,7 +34,7 @@ FONTS = ('b', 'original')
 REFERENCE = re.compile(r'\{[^{}]+\}|[○□△×]')
 HEADER = re.compile(r'^(?:\{color [67]\}.*?|\{color 3\}[^{}]* )\{color 1\}[.!?]*$')
 # These entries are arrays consumed by the trade/tournament UI, not box-0 pages.
-TABLE = re.compile(r'^(?:s(?:102|168|209|213)\.sec10\.u\d+|(?:s000\.sec|m)1238\.u(?:7|12))$')
+TABLE = re.compile(r'^(?:s(?:102|168|209|213)\.sec10\.(?:u\d+|beetle_cup)|(?:s000\.sec|m)1238\.u(?:7|12))$')
 CHOICE = re.compile(r'\.m\d+\.o\d+$')
 
 

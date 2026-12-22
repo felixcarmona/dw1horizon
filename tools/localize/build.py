@@ -47,6 +47,19 @@ def tim_entries(data):
     return out
 
 
+def pad_rows(data, rows=128):
+    """data (bytearray of a one-image 8-bit TIM) with the picture grown to rows rows of the transparent colour 0, at the end of the
+    file. The Beetle Cup's banner is 125 rows high but the arena draws 128: the three rows under it showed whatever the video
+    memory held there (a line of speckle under the title)."""
+    pos, bpp, w, h = tim_entries(data)[0]
+    if bpp != 1 or h >= rows or pos + w * h != len(data):
+        sys.exit('pad_rows: not a one-image 8-bit TIM that ends with its picture')
+    data += bytes(w * (rows - h))
+    struct.pack_into('<I', data, pos - 12, struct.unpack_from('<I', data, pos - 12)[0] + w * (rows - h))
+    struct.pack_into('<H', data, pos - 2, rows)
+    return data
+
+
 def put_indices(data, entry, idx):
     """data (bytearray of the file) with entry's pixels replaced by idx (one index per pixel, row-major)"""
     pos, bpp, w, h = tim_entries(data)[entry]
@@ -291,6 +304,8 @@ def build(out, extracted, run_with=None, scratch=None, language="es"):
                 else:
                     px = art
                 put_rgb(data, px, banner_bg)
+                if name == 'BT':
+                    pad_rows(data)
                 files[(lang, path)] = data
 
         # Grade E (cup 23) has no banner of the disc's: it starts as a copy of the Grade A one, the captions below are
