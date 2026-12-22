@@ -12,7 +12,7 @@ medal of the rink's hardest cup ([curling](curling.md)). The rules are data:
 | 5 | Classic Techniques | the 57 techniques of the original game learned |
 | 6 | Classic Master | raising the 61 original Digimon |
 | 7 | Classic Peak | HP and MP 9999, the other four stats 999, on one Digimon |
-| 8 | Perfect Curling | a perfect curling score |
+| 8 | Perfect Curling | a perfect curling score (10 points with the five stones), against Penguinmon, in a singles quick match or in a cup |
 | 9 | 100 Fish | 100 fish caught |
 | 10 | Game Clear | beating the last boss |
 | 11 | Classic City | the 50 residents of the original game all recruited |
