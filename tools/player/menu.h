@@ -44,6 +44,10 @@ void menu_event(const SDL_Event *e, int ww, int wh);
 int menu_frame(uint16_t bits);        /* once a frame while open, with the buttons held: a MENU_ action */
 void menu_file_result(bool ok, const char *title, const char *l1, const char *l2, const char *l3);   /* a screenshot or a diagnostics
                                          file was made (or not): this screen says where, until a press */
+/* the same screen while a job goes on (the diagnostics upload): no tick, it stays until menu_file_result; a press there
+ * is told once by menu_file_busy_stop */
+void menu_file_busy(const char *title, const char *l1, const char *l2);
+bool menu_file_busy_stop(void);
 void menu_card_result(bool ok, const char *title, const char *l1, const char *l2);   /* the import's message */
 void menu_result(int r);              /* an export or import ended: 1 done, 0 failed, -1 cancelled */
 bool menu_waiting_drop(void);         /* (desktop) waiting for a memory card file dropped on the window */

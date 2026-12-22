@@ -566,6 +566,17 @@ SETTINGS has these cards after AUTO UPDATE (names are constants in `overlay.c`);
   labels such as `<data>`, `<disc>` and `<home>`, IP addresses are blanked, in the texts and in the binaries (the
   scrubber works on bytes and keeps lengths). `--diag-selftest` checks the scrubber; the test plants a user name, a home
   folder and a computer name and finds none of them in any entry.
+- The same tap **uploads** the zip when the build has a server (a release's online battles host: `wss://HOST/ws` gives
+  `https://HOST/diag`; `online_diag=URL` in `options.txt` or `--diag-url URL` names another, `online_diag=off` none; it
+  does not depend on the online battles being on). A thread posts it (`ows_http`, the certificate checked as for the
+  battles) while the screen says UPLOADING DIAGNOSTICS; the server answers a 6-character id (`K7M2QX`: no 0 O 1 I L) and
+  the result screen reads DIAGNOSTICS UPLOADED, `ID: K7M2QX`, for the player to quote in the report. The id also goes
+  to the log and to `Diagnostics/uploaded.txt`. A press while it uploads leaves the wait (the upload goes on, its id
+  then shows over the game for 15 s); with no server, no network or a refusal the screen says the file was not
+  uploaded and names the saved zip, as before. The zip is the scrubbed one, and it never holds `online.key`. Server
+  side: `server/online/server/diag.go`, `server/online/DEPLOY.md` ("Diagnostics uploads").
+- `report.txt` also has `options.txt`, the sizes of the data folder's known files (cards, resume state, quick saves)
+  and whether online and the upload are on; `state.bin` is always there once the game runs.
 - Video recording was left out: nothing the program links encodes video, and writing an encoder is a different project.
 
 ## Updates
