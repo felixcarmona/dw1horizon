@@ -111,6 +111,7 @@ static void lang_cards_init(void) {
   for (int i = 0; i < LANG_COUNT; i++) lang_cards[i + 1] = (Card){T_LN_EN + i, -1, A_LANGX + i, -1};
 }
 static bool file_ok;
+static bool file_id;   /* the first line is an id: digits in another colour */
 static bool file_busy, busy_stop;   /* a job goes on behind the message; a press on it, for the host */
 static bool file_card;   /* the message is the memory card import's */
 static void file_done(void);
@@ -467,7 +468,7 @@ void menu_file_result(bool ok, const char *title, const char *l1, const char *l2
     for (const char *c = src[i]; c && *c && k + 1 < n; c++) d[k++] = *c;
     d[k] = 0;
   }
-  file_ok = ok; file_card = false; file_busy = busy_stop = false; file_at = SDL_GetTicks();
+  file_ok = ok; file_card = false; file_busy = busy_stop = file_id = false; file_at = SDL_GetTicks();
   go(S_FILEMSG);
 }
 
@@ -475,6 +476,7 @@ void menu_file_busy(const char *title, const char *l1, const char *l2) {
   menu_file_result(true, title, l1, l2, "");
   file_busy = true;
 }
+void menu_file_id(void) { file_id = true; }
 bool menu_file_busy_stop(void) { bool r = busy_stop; busy_stop = false; return r; }
 
 void menu_card_result(bool ok, const char *title, const char *l1, const char *l2) {
@@ -1095,8 +1097,12 @@ void menu_draw(int ww, int wh) {
   if (screen == S_FILEMSG) {
     overlay_quad(file_busy ? I_DIAG : file_ok ? I_CHECK : I_FAIL, ww / 2.0f, wh * 0.3f, 0.28f * s, 0.28f * s, 1, 1);
     overlay_string(file_title, ww / 2.0f, wh * 0.3f + 0.22f * s, 0.045f * s, ww * 0.94f, 1.1f, 1);
-    for (int i = 0; i < 3; i++)
-      overlay_string(file_line[i], ww / 2.0f, wh * 0.3f + (0.31f + 0.06f * i) * s, 0.03f * s, ww * 0.94f, 0.9f, 1);
+    for (int i = 0; i < 3; i++) {
+      bool id = file_id && i == 0;   /* the id: larger, its digits in yellow so that 5 and S, 2 and Z, 8 and B read apart */
+      if (id) overlay_digit_tint(1.0f, 0.82f, 0.25f);
+      overlay_string(file_line[i], ww / 2.0f, wh * 0.3f + (0.31f + 0.06f * i) * s, (id ? 0.04f : 0.03f) * s, ww * 0.94f, id ? 1.1f : 0.9f, 1);
+      if (id) overlay_digit_tint(1, 1, 1);
+    }
     { float cx, cy, size; back_rect(ww, wh, &cx, &cy, &size); overlay_quad(I_BACK, cx, cy, size, size, 1, 0.8f); }   /* the way out, in sight (any press leaves too) */
     return;
   }

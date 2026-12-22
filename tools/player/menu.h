@@ -51,6 +51,7 @@ void menu_file_result(bool ok, const char *title, const char *l1, const char *l2
  * leaves it and is told once by menu_file_busy_stop */
 void menu_file_busy(const char *title, const char *l1, const char *l2);
 bool menu_file_busy_stop(void);
+void menu_file_id(void);   /* the message's first line is an id: its digits are shown in another colour, apart from the letters */
 void menu_card_result(bool ok, const char *title, const char *l1, const char *l2);   /* the import's message */
 void menu_result(int r);              /* an export or import ended: 1 done, 0 failed, -1 cancelled */
 bool menu_waiting_drop(void);         /* (desktop) waiting for a memory card file dropped on the window */

@@ -64,6 +64,7 @@ void overlay_text(int key, float cx, float cy, float glyph_h, float max_w, float
 /* any text in UTF-8 (shown in capitals), the same way */
 float overlay_string_width(const char *s, float glyph_h);
 void overlay_string(const char *s, float cx, float cy, float glyph_h, float max_w, float bright, float alpha);
+void overlay_digit_tint(float r, float g, float b);   /* the colour of the digits 0-9 in the texts drawn next (1, 1, 1: as the letters) */
 /* a PlayStation controller, centred at (cx, cy), w pixels wide and w * PAD_RATIO high. lit: the button (controls.h's
  * order) shown lit, or -1; labels: up to two lines of text beside each button (NULL or "" for none) */
 #define PAD_RATIO 0.533f

@@ -1041,6 +1041,8 @@ uint16_t overlay_turbo(uint16_t touch) {
 static float verts[MAX_QUADS * 6 * 8];
 static int nverts, cur_w = 1, cur_h = 1;
 
+static float tint_now[3] = {1, 1, 1}, digit_tint[3] = {1, 1, 1};   /* this quad's colour; the digits' in a text */
+void overlay_digit_tint(float r, float g, float b) { digit_tint[0] = r; digit_tint[1] = g; digit_tint[2] = b; }
 static void quad_cell(Cell c, float cx, float cy, float w, float h, float bright, float alpha, int ww, int wh) {
   if (nverts + 6 > MAX_QUADS * 6) return;
   if (c.w <= 0) return;
@@ -1051,7 +1053,7 @@ static void quad_cell(Cell c, float cx, float cy, float w, float h, float bright
   float q[6][4] = {{x0, y0, u0, v0}, {x1, y0, u1, v0}, {x1, y1, u1, v1}, {x0, y0, u0, v0}, {x1, y1, u1, v1}, {x0, y1, u0, v1}};
   for (int i = 0; i < 6; i++) {
     float *v = verts + nverts++ * 8;
-    v[0] = q[i][0]; v[1] = q[i][1]; v[2] = q[i][2]; v[3] = q[i][3]; v[4] = k; v[5] = k; v[6] = k; v[7] = alpha;
+    v[0] = q[i][0]; v[1] = q[i][1]; v[2] = q[i][2]; v[3] = q[i][3]; v[4] = k * tint_now[0]; v[5] = k * tint_now[1]; v[6] = k * tint_now[2]; v[7] = alpha;
   }
 }
 
@@ -1265,7 +1267,10 @@ static void run_line(const Run *r, int a, int b, float cx, float cy, float gh, f
         quad_cell(r->c[i], x + CJK_EM * gh / 2, cy, r->c[i].w * k, r->c[i].h * k, bright, alpha, cur_w, cur_h);
       } else {
         float k = gh / (7.0f * WORD_SCALE);
+        bool digit = r->cp[i] >= '0' && r->cp[i] <= '9';
+        if (digit) memcpy(tint_now, digit_tint, sizeof tint_now);
         quad_cell(r->c[i], x + 2.5f * gh / 7, cy, r->c[i].w * k, r->c[i].h * k, bright, alpha, cur_w, cur_h);
+        if (digit) tint_now[0] = tint_now[1] = tint_now[2] = 1;
       }
     }
     x += adv;

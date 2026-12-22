@@ -185,6 +185,9 @@ static char online_previews[1024];    /* --online-previews DIR: the map menu's p
 static int preview_screen = -1;       /* the screen whose picture quick-save thumbnail slot 7 holds now, -1 none */
 static void online_log(const char *line) { SDL_Log("%s", line); }   /* (SDL_Log is safe from another thread) */
 static char diag_url[512];   /* where the DIAGNOSTICS card uploads its zip (https://HOST/diag); empty: nowhere */
+/* TAP MODE is the default on a phone while no controller is connected; tap_chosen: the player chose in the menu (settings.txt
+ * then has "tap_mode 0|1") or --tap was given, and the choice holds whatever is connected */
+static bool tap_chosen;
 static void online_option(const char *k, const char *v) {
   if (!strcmp(k, "online")) snprintf(online_url, sizeof online_url, "%s", v);
   else if (!strcmp(k, "online_room")) snprintf(online_room, sizeof online_room, "%s", v);
@@ -954,7 +957,7 @@ static void settings_load(void) {
     if (sscanf(line, "speed %d", &v) == 1 && (v == 1 || v == 2 || v == 4)) menu_speed = v;
     if (sscanf(line, "ff_sound %d", &v) == 1 && (v == 0 || v == 1)) menu_ff_sound = v;
     if (sscanf(line, "auto_pause %d", &v) == 1 && (v == 0 || v == 1)) menu_auto_pause = v;
-    if (sscanf(line, "tap_mode %d", &v) == 1 && v == 1) tap_on = true;   /* (no menu row yet: the line, or --tap) */
+    if (sscanf(line, "tap_mode %d", &v) == 1 && (v == 0 || v == 1)) { tap_on = v == 1; tap_chosen = true; }
     if (sscanf(line, "auto_res %d", &v) == 1 && (v == 0 || v == 1)) menu_auto_res = v;
     if (sscanf(line, "pgxp %d", &v) == 1 && (v == 0 || v == 1)) menu_pgxp = v;
     if (sscanf(line, "xbr %d", &v) == 1 && (v == 0 || v == 1) && !filter_seen) menu_filter = v ? FILTER_XBR : FILTER_OFF;   /* settings of 0.0.12 and before */
@@ -985,7 +988,7 @@ static void settings_save(void) {
   fprintf(f, "volume %d\n", menu_volume);
   fprintf(f, "ff_sound %d\n", menu_ff_sound);
   fprintf(f, "auto_pause %d\n", menu_auto_pause);
-  if (tap_on) fprintf(f, "tap_mode 1\n");
+  if (tap_chosen) fprintf(f, "tap_mode %d\n", tap_on ? 1 : 0);
   fprintf(f, "auto_res %d\n", menu_auto_res);
   fprintf(f, "pgxp %d\nfilter %s\n", menu_pgxp, filter_words[menu_filter >= FILTER_OFF && menu_filter <= FILTER_XBR ? menu_filter : FILTER_OFF]);
   fprintf(f, "orientation %d\n", menu_orient);
@@ -1043,6 +1046,17 @@ static bool tap_swap_shown(void) { return layout_toggle && (tap_on || touch_show
 static bool tap_swap_hit(float wx, float wy, int ww, int wh) {
   float cx, cy, r; tap_swap_geom(ww, wh, &cx, &cy, &r);
   return tap_swap_shown() && (wx - cx) * (wx - cx) + (wy - cy) * (wy - cy) <= r * r * 2.0f;
+}
+/* no choice made: touch mode while no controller is connected, the pad's ways once one is (a phone only) */
+static void tap_auto(void) {
+#ifdef HORIZON_PHONE
+  bool want = SDL_NumJoysticks() == 0;
+  if (tap_chosen || want == tap_on) return;
+  tap_state.down = 0; tap_dirty = true; tap_hud_touch = false;
+  tap_on = want; menu_tap = want ? 1 : 0; touch_shown = false;
+  if (want) { layout_toggle = overlay_menu_pair = true; overlay_touch_release(); }
+  orientation_apply();
+#endif
 }
 static void tap_swap_modes(void) {
   tap_state.down = 0; tap_dirty = true; tap_hud_touch = false;
@@ -1104,6 +1118,7 @@ static void handle_events(void) {
     if (!tap_on) overlay_event(&e, ww, wh);   /* (tap mode: no pad to press) */
     if (menu_open) menu_event(&e, ww, wh);
     controls_event(&e);
+    if (e.type == SDL_CONTROLLERDEVICEADDED || e.type == SDL_JOYDEVICEADDED || e.type == SDL_JOYDEVICEREMOVED) tap_auto();   /* a controller came or went */
     switch (e.type) {
     case SDL_QUIT: quit = true; break;
     case SDL_KEYDOWN:
@@ -2105,7 +2120,7 @@ static void diag_upload_poll(void) {
     if (!diag_keep) remove(diag_up_path);
     char up[1300]; snprintf(up, sizeof up, "%s/Diagnostics/uploaded.txt", save_dir);   /* the ids sent, to find one later */
     FILE *f = open_utf8(up, "ab"); if (f) { fprintf(f, "%s %s\n", diag_up_id, diag_up_name); fclose(f); }
-    if (shown) menu_file_result(true, tr(T_DG_UPLOADED), line, tr(T_DG_QUOTE), "");
+    if (shown) { menu_file_result(true, tr(T_DG_UPLOADED), line, tr(T_DG_QUOTE), ""); menu_file_id(); }
     else { char nt[240]; snprintf(nt, sizeof nt, "%s\n%s", tr(T_DG_UPLOADED), line); overlay_set_notice(nt, SDL_GetTicks() + 15000); }
   } else diag_failed(shown);
 }
@@ -2561,7 +2576,7 @@ int main(int argc, char **argv) {
     }
     else if (!strcmp(argv[i], "--no-disc")) no_disc = true;               /* the BIOS alone (a smoke test) */
     else if (!strcmp(argv[i], "--edit-layout")) force_edit = true;
-    else if (!strcmp(argv[i], "--tap")) tap_on = true;                  /* touch-native mode: clicks and taps, no pad */
+    else if (!strcmp(argv[i], "--tap")) tap_on = tap_chosen = true;                  /* touch-native mode: clicks and taps, no pad */
     else if (!strcmp(argv[i], "--touch")) force_touch = true;            /* the touch pad from the start */
     else if (!strcmp(argv[i], "--ask-card")) ask_card = true;           /* (tests) the new install's card question */
     else if (!strcmp(argv[i], "--new-version") && i + 1 < argc)   /* (tests) */
@@ -2626,6 +2641,9 @@ int main(int argc, char **argv) {
 
   SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");   /* a pad's B must not close the game */
   /* turned upright: the picture on top, the controls below (the hint: "orientation" in settings.txt, set again once the window exists) */
+#ifdef HORIZON_PHONE
+  if (!tap_chosen) tap_on = true;   /* the default, until a controller is seen (tap_auto) */
+#endif
 #ifdef HORIZON_IOS
   SDL_SetHint(SDL_HINT_ORIENTATIONS, (tap_on ? ORIENT_LANDSCAPE : menu_orient) == ORIENT_PORTRAIT ? "Portrait" : ORIENT_SIDEWAYS);   /* (Portrait joins once the game is up, in the main loop) */
 #else
@@ -2934,6 +2952,7 @@ int main(int argc, char **argv) {
   if (ask_card) menu_show_first(true);
   /* no question about the controls: the keyboard, every controller and the touch pad all work at once. The touch pad
    * shows from the start on Android when no controller is connected; anywhere else a tap or a click shows it */
+  tap_auto();   /* (SDL is up: a controller already connected turns the default off) */
   menu_tap = tap_on;
   layout_toggle = overlay_menu_pair = tap_on;
   touch_shown = !tap_on && (force_touch || controls_mode == MODE_TOUCH);
@@ -3054,7 +3073,7 @@ int main(int argc, char **argv) {
         else if (a == MENU_TOUCHPAD || a == MENU_SPEED || a == MENU_VOLUME || a == MENU_FFSOUND || a == MENU_AUTOPAUSE || a == MENU_AUTORES) {
           if (a == MENU_SPEED) overlay_fast_off();
           if (a == MENU_AUTORES && !menu_auto_res && ar_now != ar_cap) ar_apply(ar_cap);   /* NO: back to the chosen scale */
-          if ((bool)menu_tap != tap_on) { tap_on = menu_tap; if (tap_on) layout_toggle = overlay_menu_pair = true; touch_shown = !tap_on && (force_touch || controls_mode == MODE_TOUCH); orientation_apply(); }   /* (touch mode is always sideways) */   /* TAP MODE */
+          if ((bool)menu_tap != tap_on) { tap_chosen = true; tap_on = menu_tap; if (tap_on) layout_toggle = overlay_menu_pair = true; touch_shown = !tap_on && (force_touch || controls_mode == MODE_TOUCH); orientation_apply(); }   /* (touch mode is always sideways) */   /* TAP MODE */
           settings_save();
         }
         else if (a == MENU_ORIENT) { orientation_apply(); settings_save(); }
