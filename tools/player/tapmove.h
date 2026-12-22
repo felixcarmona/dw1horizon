@@ -53,6 +53,7 @@ static bool tap_holding;            /* the touch in progress is on it */
 
 static bool tap_on;                 /* --tap, or the setting */
 /* the field's view: a drag pans the camera (the game does it, from pan_x/pan_y); there is no zoom */
+static float tap_vx, tap_vy; static uint32_t tap_pan_t; static bool tap_pan_on;   /* a drag's speed (picture pixels a millisecond) and when it was last measured; a drag is on */
 static float tap_panf_x, tap_panf_y, tap_lx, tap_ly;   /* every drag added up (picture pixels), where the finger was last */
 static bool tap_multi;              /* a second finger is down: this touch is neither a tap nor a drag */
 static TapBlock tap_state;          /* what the host knows */
@@ -88,7 +89,17 @@ static int tap_confirm;             /* frames left of a Confirm press the host a
 #define TAP_CTX_OWNED 16u  /* the game reads the taps itself (a menu with rows to touch) */
 
 /* the touch ended: a tap in a menu page or a battle is Confirm (the game's own rows read their taps themselves) */
+/* The camera is the game's: it reads the drag every pass it draws and puts the view under the finger (tamer.c, tapAimPanAlpha),
+ * so the drag told is the finger's own, with nothing added. */
+#define TAP_PAN_LEAD 0.0f
+static void tap_pan_out(void) {
+  tap_state.pan_x = (int32_t)lroundf(tap_panf_x + tap_vx * TAP_PAN_LEAD); tap_state.pan_y = (int32_t)lroundf(tap_panf_y + tap_vy * TAP_PAN_LEAD);
+}
+
 static void tap_release(void) {
+  if (tap_pan_on) {   /* let go: the view stays where it is shown, with no glide */
+    tap_pan_on = false; tap_panf_x += tap_vx * TAP_PAN_LEAD; tap_panf_y += tap_vy * TAP_PAN_LEAD; tap_vx = tap_vy = 0; tap_pan_out();
+  }
   if (tap_holding) { tap_holding = false; return; }
   if (tap_defer) {
     tap_defer = false;
@@ -141,10 +152,19 @@ static void tap_press(int wx, int wy, int dx, int dy, int dw, int dh, int pic_w,
     if (hypotf(wx - tap_ox, wy - tap_oy) > slop) tap_swiped = true;
     if (tap_swiped && !(tap_ctx & TAP_CTX_WALK) && fabsf(wy - tap_ay) >= dh * 0.07f) { bool dn = wy < tap_ay; if (tap_ctx & (TAP_CTX_MENU | TAP_CTX_LIST)) { tap_dir_id = dn ? 5 : 4; tap_dir_hold = 2; } tap_ay = wy; tap_state.scroll += dn ? 1u : (uint32_t)-1; }
   }
+  if (is_new) tap_pan_on = false;
   if (!is_new && (tap_ctx & TAP_CTX_WALK) && tap_swiped && !tap_multi) {   /* on the field a drag pans the camera: the world follows the finger */
-    tap_panf_x -= (wx - tap_lx) / dw * pic_w;
-    tap_panf_y -= (wy - tap_ly) / dh * tap_lines;
-    tap_state.pan_x = (int32_t)lroundf(tap_panf_x); tap_state.pan_y = (int32_t)lroundf(tap_panf_y);
+    /* (the first move counts from where the finger came down: what it travelled before it read as a drag is not lost, so the ground stays under it) */
+    float mx = -(wx - (tap_pan_on ? tap_lx : tap_ox)) / dw * pic_w, my = -(wy - (tap_pan_on ? tap_ly : tap_oy)) / dh * tap_lines;
+    uint32_t now = SDL_GetTicks();
+    if (!tap_pan_on) { tap_pan_on = true; tap_vx = tap_vy = 0; }
+    else if (now > tap_pan_t) {   /* the finger's speed, smoothed: what the view keeps when it lets go */
+      float dt = (float)(now - tap_pan_t);
+      tap_vx = tap_vx * 0.5f + mx / dt * 0.5f; tap_vy = tap_vy * 0.5f + my / dt * 0.5f;
+    }
+    if (now > tap_pan_t || mx != 0 || my != 0) tap_pan_t = now;
+    tap_panf_x += mx; tap_panf_y += my;
+    tap_pan_out();
   }
   tap_lx = wx; tap_ly = wy;
   if (is_new) {
@@ -159,7 +179,7 @@ static void tap_press(int wx, int wy, int dx, int dy, int dw, int dh, int pic_w,
     }
     if (tap_defer) { tap_sx = tap_state.x; tap_sy = tap_state.y; }   /* the tap happens when the finger lifts, if it did not drag */
     else tap_state.seq++;
-    if (getenv("HZ_TAP_DEBUG")) fprintf(stderr, "tap: ctx=%u seq=%u\n", tap_ctx, tap_state.seq);
+    if (getenv("HZ_TAP_DEBUG")) fprintf(stderr, "tap: ctx=%u seq=%u at %d,%d pic %u\n", tap_ctx, tap_state.seq, tap_state.x, tap_state.y, tap_state.pic_w);
     if ((tap_ctx & TAP_CTX_TEXT) && !(tap_ctx & TAP_CTX_OWNED)) tap_confirm = 10;
   }
   tap_dirty = true;
@@ -194,6 +214,10 @@ static void tap_publish(uint8_t *ram, size_t size) {
   if (b->magic == TAP_MAGIC && (b->seq != tap_wrote_seq || b->pan_x != tap_wrote_x || b->pan_y != tap_wrote_y)) {   /* a state was loaded (resume, quick load): its counts go on, or the game takes them for a new tap and a drag */
     tap_state.seq = b->seq + (tap_state.seq - tap_wrote_seq);
     tap_state.pan_x = b->pan_x; tap_state.pan_y = b->pan_y; tap_panf_x = (float)b->pan_x; tap_panf_y = (float)b->pan_y;
+  }
+  if (tap_pan_on && SDL_GetTicks() - tap_pan_t > 35) {   /* the finger rests on the screen: no speed, the view is where it is */
+    tap_vx *= 0.5f; tap_vy *= 0.5f; if (hypotf(tap_vx, tap_vy) < 0.01f) tap_vx = tap_vy = 0;
+    tap_pan_out();
   }
   {   /* the game runs its field loop every second or third frame, so what it said lives a few frames */
     static uint32_t last = 0xffff; static int ttl;
