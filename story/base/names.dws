@@ -383,6 +383,26 @@ pub group jijimon_news_told {
     pub alias flag digitamamon = 624;
     pub alias flag penguinmon = 625;
     pub alias flag ninjamon = 626;
+    pub alias flag armadillomon = 0x9022;
+    pub alias flag bearmon = 0x9023;
+    pub alias flag candlemon = 0x9024;
+    pub alias flag clockmon = 0x9025;
+    pub alias flag datamon = 0x9026;
+    pub alias flag digmon = 0x9027;
+    pub alias flag floramon = 0x9028;
+    pub alias flag hawkmon = 0x9029;
+    pub alias flag kiwimon = 0x902a;
+    pub alias flag knightmon = 0x902b;
+    pub alias flag kotemon = 0x902c;
+    pub alias flag mushroomon = 0x902d;
+    pub alias flag myotismon = 0x902e;
+    pub alias flag phantomon = 0x902f;
+    pub alias flag pumpkinmon = 0x9030;
+    pub alias flag starmon = 0x9031;
+    pub alias flag tapirmon = 0x9032;
+    pub alias flag triceramon = 0x9033;
+    pub alias flag wizardmon = 0x9034;
+    pub alias flag zudomon = 0x9035;
 }
 pub group key_chain_found {
     pub alias flag leomon_cave = 333;

@@ -355,11 +355,15 @@ class _jijimon_news_told:
     greymon: Flag    # trigger 577
     devimon: Flag    # trigger 578
     airdramon: Flag    # trigger 579
+    tyrannomon: Flag    # trigger 580
+    meramon: Flag    # trigger 581
     numemon: Flag    # trigger 583
     metalgreymon_virus: Flag    # trigger 584
+    elecmon: Flag    # trigger 585
     mamemon: Flag    # trigger 587
     monochromon: Flag    # trigger 588
     gabumon: Flag    # trigger 589
+    kabuterimon: Flag    # trigger 590
     angemon: Flag    # trigger 592
     birdramon: Flag    # trigger 593
     garurumon: Flag    # trigger 594
@@ -393,6 +397,26 @@ class _jijimon_news_told:
     digitamamon: Flag    # trigger 624
     penguinmon: Flag    # trigger 625
     ninjamon: Flag    # trigger 626
+    armadillomon: Flag    # trigger 36898
+    bearmon: Flag    # trigger 36899
+    candlemon: Flag    # trigger 36900
+    clockmon: Flag    # trigger 36901
+    datamon: Flag    # trigger 36902
+    digmon: Flag    # trigger 36903
+    floramon: Flag    # trigger 36904
+    hawkmon: Flag    # trigger 36905
+    kiwimon: Flag    # trigger 36906
+    knightmon: Flag    # trigger 36907
+    kotemon: Flag    # trigger 36908
+    mushroomon: Flag    # trigger 36909
+    myotismon: Flag    # trigger 36910
+    phantomon: Flag    # trigger 36911
+    pumpkinmon: Flag    # trigger 36912
+    starmon: Flag    # trigger 36913
+    tapirmon: Flag    # trigger 36914
+    triceramon: Flag    # trigger 36915
+    wizardmon: Flag    # trigger 36916
+    zudomon: Flag    # trigger 36917
 jijimon_news_told: _jijimon_news_told
 
 class _key_chain_found:

@@ -131,7 +131,9 @@ NEO_THANKS = 238
 # A whole register is reachable too, `w3 == 0` and `raw.set_wreg(w3, n)`, for a small count; that takes the register's 16 bits.)
 STARMON_GREETED = 0x9020  # Starmon (Container House) has said his first greeting (bit 0 of w2; it was the whole of w2 = 1: old saves agree)
 ANDROMON_GREETED = 0x9021  # Andromon (File City) has said his first greeting after being recruited (bit 1 of w2)
-# Next free: 0x9022 (up to 0x908F).
+# 0x9022-0x9035: Jijimon's newcomer news for 20 recruits (story/base/names.dws, group jijimon_news_told: armadillomon .. zudomon). The base script
+# (221:5) tests them, so they are declared there, not here: this note keeps the numbers from being handed out twice.
+# Next free: 0x9036 (up to 0x908F).
 
 # Resident challenges (postgame, content/tables/resident-challenges.json): two pools, each with its own challenger var
 # (its row + 1, 0 = nobody) and tried flag: `challenger` for the original game's residents, `new_challenger` for Horizon's
