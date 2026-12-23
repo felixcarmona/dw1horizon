@@ -128,13 +128,13 @@
     },
     "zones/treasure-hunt/s169-209/script.py": {
       "original_sha256": "e29ef8223c6302b57ba28d3bd79fdf64b1a3d9144fc4e5b84ded559fea072a7e",
-      "authored_sha256": "48567415cd7d8078189572776e7e75971b6d3a3ba791f2e6d30964f0d7b4c6e4",
-      "reason": "Treasure hunts of one and three days, with their own prize tables, and another table with Gabumon"
+      "authored_sha256": "7d1051083c604cc4172b5bf0765af94b55225593c4a381ad7ee9f30ffe2fc457",
+      "reason": "Treasure hunts of one and three days, with their own prize tables, another table with Gabumon and Armadillomon's chance of a different second item"
     },
     "zones/libraries/s205/script.py": {
       "original_sha256": "3525be44cb3387ce1f173d83a75df22ab47720e7b3ac22fb7a19e00ed623c696",
-      "authored_sha256": "ebf047d91134b131f0f114843d4958133c6adb4bd683e24201870d057be639eb",
-      "reason": "Treasure hunts of one and three days, with their own prize tables, and another table with Gabumon"
+      "authored_sha256": "b52d1f9906d8f883ccd75089164d0f0c074864e6e181101af383f348e38f871a",
+      "reason": "Treasure hunts of one and three days, with their own prize tables, another table with Gabumon and Armadillomon's chance of a different second item"
     },
     "zones/libraries/s212/script.py": {
       "original_sha256": "157f9981486d5958fd0bbda3cc7e2f33627059042419edc3998013616b7c498f",
