@@ -198,7 +198,7 @@
     },
     "zones/ancient-glacial-region/s078-81/script.py": {
       "original_sha256": "c3871d1df946ed46a7db308acbe02304d328770848f3a6ba23fa6f45127a0ba1",
-      "authored_sha256": "02385a8e20f23cbe90e91a87080fc06cc36b063e0761c22a1da2163bae039796",
+      "authored_sha256": "c4476e72ac5995b8f3cdb793136af347c3ee6272973e7064a7d8f0062b48eb86",
       "reason": "Horizon vending machine on screen 81; synchronized Python and DWS; Daily ground finds: ordinary food and utility floor 8%, single-stat food 3%; preserve permanent reward exceptions and Amida companion odds"
     },
     "zones/toy-mansion/s144-150/script.py": {
@@ -208,12 +208,12 @@
     },
     "zones/dragon-eye-lake/s009-8/script.py": {
       "original_sha256": "f66c9707dbacda153fdd56797212a1a8ec3d37c3720f2811c47a4d924305af6b",
-      "authored_sha256": "7e4e32ad6d77aad94eae52f7d4f94a65c750628b33808409acaef8d2a1a8ad92",
+      "authored_sha256": "586552afb18c014d00700e6f592b08a4cab8018f77a173c2c2ed24709333d70d",
       "reason": "Horizon vending machine on screen 8; synchronized Python and DWS"
     },
     "zones/gear-savanna/s071-74/script.py": {
       "original_sha256": "7a5cc89f78f0153b7756da7698f6aaa3e3d7299b54253dc2ca9015e15c7163c7",
-      "authored_sha256": "f576116391570d904c3d6740b322abb722d499f7ceed5408e797c9e45f47b78e",
+      "authored_sha256": "68c5cb7fcf68b50459cfae96ee80efe1c7efbdf31d95431653aa42531ff4f7de",
       "reason": "Horizon vending machine on screen 74; synchronized Python and DWS; Daily ground finds: ordinary food and utility floor 8%, single-stat food 3%; preserve permanent reward exceptions and Amida companion odds"
     },
     "zones/tropical-jungle/s012-11/script.py": {
