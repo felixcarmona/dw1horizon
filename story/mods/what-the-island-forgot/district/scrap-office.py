@@ -119,34 +119,34 @@ def talk():
             pass
         case _:                                  # the cancel button leaves: the day is not used
             return
-    if not random.chance(50):
+    if random.chance(50):
+        roll = random.roll(100)
+        give_treat(roll)
+        if engine.item_did_not_fit:                  # a full bag: he says so and the talk ends, the day is not used
+            say("Your bag is full, come try again when you have the space")
+            return
+        if pstat(CHOSE) == 1:
+            say("It was a Trick! Here is your Treat")
+        else:
+            say("Here is your Treat")
+        mark_given()
+        if roll < 16:
+            narrator.say("Received a {item Item.MuscleYam}.")
+        elif roll < 32:
+            narrator.say("Received a {item Item.CalmBerry}.")
+        elif roll < 48:
+            narrator.say("Received a {item Item.PowerFruit}.")
+        elif roll < 64:
+            narrator.say("Received a {item Item.PowerIce}.")
+        elif roll < 80:
+            narrator.say("Received a {item Item.SpeedLeaf}.")
+        elif roll < 96:
+            narrator.say("Received a {item Item.SageFruit}.")
+        else:
+            narrator.say("Received a {item Item.Deluxmushrm}.")
+    else:
         mark_given()
         if pstat(CHOSE) == 1:
             say("Too bad you don't want a Treat")
         else:
             say("Trick! No item for you today")
-        return
-    roll = random.roll(100)
-    give_treat(roll)
-    if engine.item_did_not_fit:                  # a full bag: he says so and the talk ends, the day is not used
-        say("Your bag is full, come try again when you have the space")
-        return
-    if pstat(CHOSE) == 1:
-        say("It was a Trick! Here is your Treat")
-    else:
-        say("Here is your Treat")
-    mark_given()
-    if roll < 16:
-        narrator.say("Received a {item Item.MuscleYam}.")
-    elif roll < 32:
-        narrator.say("Received a {item Item.CalmBerry}.")
-    elif roll < 48:
-        narrator.say("Received a {item Item.PowerFruit}.")
-    elif roll < 64:
-        narrator.say("Received a {item Item.PowerIce}.")
-    elif roll < 80:
-        narrator.say("Received a {item Item.SpeedLeaf}.")
-    elif roll < 96:
-        narrator.say("Received a {item Item.SageFruit}.")
-    else:
-        narrator.say("Received a {item Item.Deluxmushrm}.")
