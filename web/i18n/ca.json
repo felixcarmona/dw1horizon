@@ -235,6 +235,7 @@
  "why.stillChecking": "{other} ({game}) encara s'estava comprovant. Si prefereixes aquest, torna'l a afegir quan acabi.",
  "why.badDump": "Sembla {game}, però no és el bolcat original: una imatge modificada, malmesa o extreta d'una altra manera (el checksum no coincideix).",
  "why.isoDw1": "Una .iso de 2048 bytes de Digimon World perd els vídeos i les veus, i el joc apedaçat es trencaria.",
+ "why.alreadyPatched": "Aquest disc ja és Digimon World: Horizon: està apedaçat i hi pots jugar tal com està. Per crear-ne un altre (una versió més nova o per a un altre dispositiu), afegeix el teu disc original de Digimon World.",
  "why.unreadable": "No s'ha pogut llegir el fitxer ({error}).",
  "why.unsupported": "Aquesta versió no serveix: {release}.",
  "why.notYet": "{release} encara no és compatible. Fes servir {instead} en lloc seu. Serà compatible en una versió futura.",
