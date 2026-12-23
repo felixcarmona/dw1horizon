@@ -1357,7 +1357,7 @@
     ],
     "method": "Talk and win the fight; escape is disabled.",
     "when": "After Ogre Fortress is cleared.",
-    "service": "Arena sparring",
+    "service": "Green Gym sparring",
     "npc_source": [
       "story/mods/what-the-island-forgot/arcs/residents/kotemon.py",
       "Kotemon"

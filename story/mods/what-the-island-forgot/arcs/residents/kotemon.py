@@ -1,9 +1,8 @@
 # Ogre Fortress 130, the secret room behind the fortress (the Council moved Kotemon here from the gate yard, 2026-12): Kotemon
 # trains alone. The room is only reached once the fortress has fallen (the way in, script 46's step 0, needs ogre_fortress_cleared),
 # has no wild Digimon of its own, and its MAP_ENTRIES flag reads its NPC list (content/screens/130-ogre04.json, reads_digimon).
-# A fight at the fortress's strength, with no running away. Its home is the Arena lobby (city/arena-lobby.py).
-# Kotemon's home is the Arena lobby by day until the ending (city/arena-lobby.py); the lobby after the ending (screen 223) has
-# no heap for it, so from then on it trains here in the secret room every day, and on a tournament day it is the challenger.
+# A fight at the fortress's strength, with no running away. Once recruited its home is the Green Gym (city/green-gym.py); it is
+# here again only on the day it is the tournament challenger, after the ending.
 from dw import *
 from ...state import new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALLENGE_BEATEN, CH_KOTEMON
 
@@ -14,16 +13,17 @@ kotemon = yard.npc(Species.Kotemon, at=(-650, -2250), hp=2400, mp=1600, offense=
 
 # Resident challenges (content/tables/resident-challenges.json): once the game is beaten, the day Kotemon is the challenger
 # and has not been beaten yet it waits here, stronger; any other day it only trains here (no fight: a spar here would pay the
-# challenge's bits every time). Before the ending its home is the lobby, so it is not here.
+# challenge's bits every time). Any other day, and before the ending, its home is the Green Gym, so it is not here.
 @yard.on_enter(when=recruited(Species.Kotemon))
 def challenge_away_kotemon():
-    if not engine.game_beaten:
+    if not engine.game_beaten or new_challenger != CH_KOTEMON:
         kotemon.leave()
 
 
 def challenge_kotemon():
     if new_challenger != CH_KOTEMON:
-        say("The Arena lobby is too crowded now, so I train here in the secret room.", "Come back on a tournament day for a real fight.")
+        say(t("challenge.home"))
+        leave()
     else:
         if new_challenge_tried:
             say(t("kotemon.challenge.retry"))
@@ -51,6 +51,6 @@ def talk():
         say("One more thousand swings.")
         if fight(kotemon, escape=False) != "won":
             return                    # a lost battle wakes the tamer in Jijimon's house: Kotemon goes on swinging
-        say("Teach me? No, I'll teach you. Where's the Arena?")
+        say("Teach me? No, I'll teach you. Where's the Green Gym?")
         walk_away(-100, -3350, looks=3)
         send_to_city(line="Kotemon joined the city!", species=Species.Kotemon, camera=False)
