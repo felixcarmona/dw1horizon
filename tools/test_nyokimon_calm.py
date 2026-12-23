@@ -73,7 +73,7 @@ class NyokimonClips(unittest.TestCase):
     def test_it_blinks_with_half_lids(self):
         record = babies.records()[473]
         parsed = mmd.MMD.parse(self.model, record['bones'])
-        want = {0: 2, 2: 1, 3: 1}                                  # blinks in the idle, walk and tired clips
+        want = {0: 2, 2: 1}                                        # blinks in the idle and walk clips (the tired clip keeps Botamon's static face)
         for slot, blinks in want.items():
             events = animsheet.slot_frames(parsed, record['bones'], slot)[2]
             eyes = [(e[0], e[2]['src']) for e in events if e[1] == 'tex' and e[2]['dst'] == (2, 8)]
@@ -83,6 +83,17 @@ class NyokimonClips(unittest.TestCase):
                     self.assertEqual(eyes[i + 1][1], (30, 0), slot)
                     self.assertGreaterEqual(eyes[i + 1][0] - tick, 2, slot)         # closed for two ticks or more
             self.assertEqual(sum(1 for _, src in eyes if src == (24, 0)), blinks, slot)
+
+    def test_the_tired_walk_has_botamons_face_events_exactly(self):
+        botamon = mmd.MMD.parse((ROOT / 'extracted/CHDAT/MMD0/BOTA.MMD').read_bytes(), 3)
+        mine = mmd.MMD.parse(self.model, babies.records()[473]['bones'])
+
+        def face(m, nb):
+            p = mmd.AnimPlayer(m.anims.anims[m.anims.table[3]], nb, 3)
+            while p.tick(stop_at_infinite_loop=True):
+                pass
+            return [(s, c['src'], c['dst'], c['size'][0]) for s, k, c in p.events if k == 'tex']   # (the mouth window is taller: nyokimon_mouth)
+        self.assertEqual(face(mine, babies.records()[473]['bones']), face(botamon, 3))
 
     def test_the_mouth_windows_hold_tsunomons_mouth_shaded_in_fur(self):
         from tools.models.babies import nyokimon_mouth as mouth
