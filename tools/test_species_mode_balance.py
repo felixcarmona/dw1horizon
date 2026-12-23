@@ -12,6 +12,13 @@ from unittest.mock import patch
 import species as S
 
 
+# modSpeciesMove first asks the per-species finisher records; these tests have none, so the lookup finds nothing.
+FINISHER_STUB = '''#define SPECIES_FINISHER_PRESENT 1
+typedef struct { Move finisherMove; } SpeciesRecord;
+static SpeciesRecord *modFinisherRecord(int32_t type, int32_t move, int32_t flag) { return NULL; }
+'''
+
+
 class ModeBalance(unittest.TestCase):
     def test_sector_rows_keep_animation_slots_and_both_scalar_blocks(self):
         s = dict(level='ultimate', techniques=['Water Blit', None, 'Blasting Spout'],
@@ -105,7 +112,7 @@ class ModeBalance(unittest.TestCase):
                     checks.append(f'if(modSpeciesMove({t},{fin})->{key}!={value}) return 2;')
         with tempfile.TemporaryDirectory() as directory:
             code = Path(directory, 'reader.c')
-            code.write_text('#include <stdint.h>\n#include <string.h>\n' + move +
+            code.write_text('#include <stdint.h>\n#include <stddef.h>\n#include <string.h>\n' + move + FINISHER_STUB +
                 '#define SPECIES_BALANCE_SWAP_MAX 19\n#define NUM_ORIGINAL_DIGIMON 180\n' +
                 'typedef struct {uint16_t type,move,power;uint8_t cost,element;} SpeciesMoveBalance;\n' +
                 'static SpeciesMoveBalance SPECIES_MOVE_BALANCE[19];\n' +
@@ -132,7 +139,7 @@ class ModeBalance(unittest.TestCase):
         move = move[move.index('typedef struct'):move.index('extern Move')]
         with tempfile.TemporaryDirectory() as directory:
             code = Path(directory, 'check.c')
-            code.write_text('#include <stdint.h>\n' + move + '''
+            code.write_text('#include <stdint.h>\n#include <stddef.h>\n' + move + FINISHER_STUB + '''
 Move MOVE_DATA[122];
 typedef struct { uint16_t type, move, power; uint8_t cost, element; } SpeciesMoveBalance;
 static SpeciesMoveBalance SPECIES_MOVE_BALANCE[19];
