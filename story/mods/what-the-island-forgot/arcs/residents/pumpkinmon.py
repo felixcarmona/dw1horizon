@@ -4,7 +4,7 @@ from dw import *
 from ...state import new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALLENGE_BEATEN, CH_PUMPKINMON
 
 hall = screen(Screen.toy_mansion_147)
-pumpkinmon = hall.npc(Species.Pumpkinmon, at=(-1300, 700), hp=1400, mp=2000, offense=260, defense=130, speed=120, brain=100, bits=300,
+pumpkinmon = hall.npc(Species.Pumpkinmon, at=(1350, -750), hp=1400, mp=2000, offense=260, defense=130, speed=120, brain=100, bits=300,
                       range=0, still=True, when=clock.hour >= 20 or recruited(Species.Pumpkinmon), alone=new_challenger == CH_PUMPKINMON)
 
 
@@ -35,7 +35,7 @@ def challenge_pumpkinmon():
                 give(bits=4000)
                 narrator.say(t("pumpkinmon.challenge.reward"))
                 new_challenger.add(CHALLENGE_BEATEN)
-                run(1200, 700)
+                run(0, -1200)
                 leave()
 
 
