@@ -16,7 +16,11 @@ class NpcRoutes(unittest.TestCase):
         self.assertEqual(geometry.collision[50], 128)
 
     def test_day_and_night_enemies_never_overlap(self):
-        for number in (319, 329):
+        # 319 now has two enemies that are both always there (Panon, 2026-12-23): only the two-present and beaten states.
+        states = routes.visible_states(self.screen(319))
+        self.assertIn((0, 1), states)
+        self.assertIn((), states)
+        for number in (329,):
             states = routes.visible_states(self.screen(number))
             self.assertIn((0, 1), states)
             self.assertIn((0, 2), states)
