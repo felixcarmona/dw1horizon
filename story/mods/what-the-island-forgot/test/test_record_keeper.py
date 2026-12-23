@@ -16,9 +16,9 @@ LANGUAGES = ('en', 'ca', 'de', 'es', 'fr', 'id', 'it', 'ja', 'pt-br', 'zh-hans',
 # for them (Myotismon has the game's clue u47, "Myotismon is missing", and no new one).
 NEW = ('Hawkmon', 'Armadillomon', 'Digmon', 'Phantomon', 'Candlemon', 'Wizardmon', 'Starmon',
        'Triceramon', 'Mushroomon', 'Zudomon', 'Floramon', 'Pumpkinmon', 'Kiwimon', 'Tapirmon', 'Clockmon', 'Datamon',
-       'Knightmon', 'Kotemon', 'Bearmon', 'Monzaemon', 'Nanimon')
+       'Knightmon', 'Kotemon', 'Bearmon', 'Monzaemon', 'Nanimon', 'Kabuterimon', 'Andromon')
 GAME_FLAGS = ('canyon_bandits_beaten', 'new_ogre_fortress_cleared', 'leomon_stone_taken', 'myotismon_joined_city',
-              'record_keeper_intro_seen', 'news_hawkmon', 'myotismon_freed', 'ogre_fortress_cleared')
+              'record_keeper_intro_seen', 'news_hawkmon', 'myotismon_freed', 'ogre_fortress_cleared', 'factorial_town_reopened')
 
 
 def species_names():
@@ -52,7 +52,7 @@ def run(recruited=(), flags=(), game_beaten=False, key_chains=0):
 
 EVERYONE = [n for n, hidden in species_names() if not hidden]
 ALL_FLAGS = ('canyon_cave_in', 'canyon_bandits_beaten', 'new_ogre_fortress_cleared', 'leomon_stone_taken', 'myotismon_joined_city',
-             'news_hawkmon', 'myotismon_freed', 'ogre_fortress_cleared')
+             'news_hawkmon', 'myotismon_freed', 'ogre_fortress_cleared', 'factorial_town_reopened')
 
 
 class RecordKeeper(unittest.TestCase):
@@ -66,7 +66,7 @@ class RecordKeeper(unittest.TestCase):
     def test_every_visible_resident_is_the_game_s_or_new_here(self):
         # A resident added to or taken from the roster needs its clue (or its removal) here, and in all 11 text files.
         original = set(EVERYONE) - set(NEW)         # the game's 47 and Myotismon, told by the game's clue u47
-        self.assertEqual(len(original), 46)
+        self.assertEqual(len(original), 44)
         self.assertIn('Myotismon', original)
         self.assertEqual(set(NEW) - {n for n in EVERYONE}, set(), 'a new resident left the roster: drop its record.* lines')
 
@@ -117,6 +117,18 @@ class RecordKeeper(unittest.TestCase):
         self.assertEqual([x for x in said if x not in skip], ['k8.u8', 'k8.u9', 't:record.tapirmon'])
         said, _ = run(recruited=['Palmon', 'Kunemon', 'Tapirmon'])
         self.assertEqual([x for x in said if x not in skip], ['t:record.floramon', 't:record.starmon', 'k8.u12'])
+
+    def test_one_clue_for_the_two_beetles(self):
+        # Kabuterimon and Kuwagamon share a clue, told until both are in (like Patamon and Biyomon's).
+        rest = [n for n in EVERYONE if n not in ('Kabuterimon', 'Kuwagamon')]
+        for left in (('Kabuterimon', 'Kuwagamon'), ('Kabuterimon',), ('Kuwagamon',)):
+            said, _ = run(recruited=[n for n in EVERYONE if n not in left], flags=ALL_FLAGS, game_beaten=True, key_chains=2)
+            self.assertIn('t:record.kabuterimon', said, left)
+        said, _ = run(recruited=[n for n in EVERYONE if n != 'Andromon'], flags=ALL_FLAGS, game_beaten=True, key_chains=2)
+        self.assertNotIn('t:record.kabuterimon', said)
+        self.assertIn('t:record.andromon', said)
+        said, _ = run(recruited=[n for n in EVERYONE if n != 'Andromon'], flags=(), game_beaten=True, key_chains=2)
+        self.assertNotIn('t:record.andromon', said)      # waits for Factorial Town to be reopened
 
     def test_the_last_ones_are_all_that_is_left(self):
         said, env = run(recruited=[n for n in EVERYONE if n != 'Bearmon'], flags=ALL_FLAGS, game_beaten=True, key_chains=2)

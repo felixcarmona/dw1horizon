@@ -1,6 +1,6 @@
 # Record Keeper's clues, with a clue for each City resident the game's list does not know. The game's own list is section 8 of
 # the library script 211 (Angemon's talk jumps to it); this is the same chain again as section 60 of the library 204: the 42 clues
-# it has, interleaved with the 21 new residents' clues in the council order (the first 42 entries here, the rest in section 60 of the library 216), three a talk with its "And then..." rhythm: one oblique clue for each resident
+# it has, interleaved with the 23 new residents' clues in the council order (the first 42 entries here, the rest in section 60 of the library 216), three a talk with its "And then..." rhythm: one oblique clue for each resident
 # below: a place or a habit, never a name. Clues are named lines keyed by species (record.<species>), so a resident that leaves
 # the roster (content/tables/city-residents.json) takes its clue out here and in the 11 text files; test_record_keeper checks
 # both. They are sections of two libraries, not of Jijimon's house or of 211: each script holds 14 KB with the text in it and
@@ -137,12 +137,12 @@ def clues():
         tell(k8.u22)
     if hints_told < 3 and not recruited(Species.Seadramon):
         tell(k8.u35)
+    if hints_told < 3 and (not recruited(Species.Kabuterimon) or not recruited(Species.Kuwagamon)):
+        tell(t("record.kabuterimon"))
     if hints_told < 3 and not recruited(Species.Vegiemon):
         tell(k8.u14)
     if hints_told < 3 and not recruited(Species.Ninjamon):
         tell(k8.u30)
-    if hints_told < 3 and not recruited(Species.Greymon):
-        tell(k8.u26)
     if hints_told < 3:
         jump_to_script(216, 60)    # the clues for the new residents, in their own library
     else:

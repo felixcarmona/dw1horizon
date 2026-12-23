@@ -1,7 +1,7 @@
 # The clues for the City residents the game's Record Keeper does not know: section 60 of the library 216, where the chain of
 # record-keeper.py (section 60 of the library 204) goes on while it has told fewer than three, with the council order. One oblique clue for each
 # resident, a place or a habit, never a name; the same rhythm ("And then...", "And also...", three and done). Two libraries
-# because the chain with the game's 42 clues and these 21 is about 17 KB and a script holds 14 KB with the text in it.
+# because the chain with the game's 42 clues and these 23 is about 17 KB and a script holds 14 KB with the text in it.
 from dw import *
 from dw.names import *
 from dw.text import text
@@ -24,6 +24,8 @@ def tell(line):         # the library's rhythm: "And then..." after the first, "
 
 @lib.section(60, when=record_keeper_intro_seen)
 def new_clues():
+    if hints_told < 3 and not recruited(Species.Greymon):
+        tell(k8.u26)
     if hints_told < 3 and not recruited(Species.Vademon):
         tell(k8.u44)
     if hints_told < 3 and not recruited(Species.Etemon):
@@ -46,6 +48,8 @@ def new_clues():
         tell(t("record.clockmon"))
     if hints_told < 3 and not recruited(Species.Numemon):
         tell(k8.u34)
+    if hints_told < 3 and not recruited(Species.Andromon) and factorial_town_reopened:
+        tell(t("record.andromon"))
     if hints_told < 3 and not recruited(Species.Datamon):
         tell(t("record.datamon"))
     if hints_told < 3 and not recruited(Species.Monzaemon):
