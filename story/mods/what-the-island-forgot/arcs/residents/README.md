@@ -30,7 +30,7 @@ screen (3584). The recruit and the challenge are the same NPC, so both show it.
 | `record-keeper.py` | none | Angemon's Record Keeper talk once the intro is told (Jijimon's house 205 jumps to section 60 of library 204, then 216; the Sanctuary keeper too) | The game's clues first, then one oblique clue for each resident below that has none, three a talk. "All the Digimon have gathered" only with the whole visible roster. |
 | `record-keeper-new.py` | none | The new residents' clues, section 60 of library 216 | See record-keeper.py: the chain goes on there while fewer than three clues have been told. |
 | `record-keeper-talk.py` | Angemon (205) | His talk jumps to the clue chain once the game's intro has been told | See record-keeper.py. |
-| `starmon.py` | Starmon | Dragon Eye Lake 8, the upper shore | Fight. |
+| `../clearing/root-clearing.py` | Starmon | Root Clearing 314, the lower left (the Council's circle) | Fight. |
 | `tapirmon.py` | Tapirmon | Dragon Eye Lake 6 | Wakes on the second talk. |
 | `triceramon.py` | Triceramon | Ancient Speedy Region 85 | Hard fight. |
 | `zudomon.py` | Zudomon | Freezeland 94 | End-game fight. |

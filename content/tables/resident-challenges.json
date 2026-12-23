@@ -150,19 +150,19 @@
       "species": 243,
       "name": "Starmon",
       "pool": "new",
-      "story": "arcs/residents/starmon.py",
+      "story": "arcs/clearing/root-clearing.py",
       "home": "district/container-house.py",
       "site": {
-        "screen": 8,
+        "screen": 314,
         "at": [
-          0,
-          300
+          -1250,
+          -1150
         ]
       },
       "exit": [
         [
-          2000,
-          400
+          -950,
+          -1150
         ]
       ],
       "item": 92,
