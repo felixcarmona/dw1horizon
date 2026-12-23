@@ -261,4 +261,4 @@ against, leave this list.
 | Lighdramon asks for Speed 100 instead of Brains 100 | ⚖️ | Player suggestion (2026-12-18). Flamedramon, the other Armor route from Veemon, already asks for Offense and Speed 100, so the change would bring the two routes closer together. |
 | Smoother picture while the game is sped up in Horizon Play | ✨ | Player suggestion (2026-12-19). At x2 to x4 several frames of the game pass for each one shown; a 120 Hz screen could show more of them. |
 | A x5 gym block that lets the player choose to train with mistakes (ignoring hunger, toilet or sleep), for evolutions that ask for care mistakes | 🛠️ ⚖️ | Player suggestion (2026-12-23, issue #1286); today the block stops at those needs. |
-| Pumpkinmon sells again the item the shop offered before the daily Trick or Treat | 🎭 | Players' wish (2026-12-23, issue #1286); confirm which item they mean. |
+| Pumpkinmon sells again the Spiny Green (lowers tiredness; "erba spinosa"), offered before the daily Trick or Treat | 🎭 | Players' wish (2026-12-23, issue #1286); item confirmed by the reporter. |
