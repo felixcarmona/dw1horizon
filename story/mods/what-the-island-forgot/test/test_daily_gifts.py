@@ -75,7 +75,7 @@ def visit(who, roll, day, saved, fits=True, other=None, chance=0, answer='b', fu
     if who in BITS:
         for i in range(5):
             bits[BITS[who] + i] = (saved + 0) >> i & 1
-    rolls = itertools.cycle([chance, roll]) if who == 'pumpkinmon' else itertools.repeat(roll)
+    rolls = itertools.repeat(roll)
     asked = list(answers or [answer])
     state = dict(full=not fits, left=full_first)
     eng = NS(item_did_not_fit=False)
@@ -87,7 +87,7 @@ def visit(who, roll, day, saved, fits=True, other=None, chance=0, answer='b', fu
 
     def choose(**kw): return asked.pop(0) if asked else 'c'
     item = NS(**{n: n for names_ in TABLES.values() for _, (n, _) in names_})
-    env = dict(pstat=lambda n: scratch.setdefault(n, Var()), clock=NS(day=day), random=NS(roll=lambda _: next(rolls), chance=lambda p: roll < p),
+    env = dict(pstat=lambda n: scratch.setdefault(n, Var()), clock=NS(day=day), random=NS(roll=lambda _: next(rolls), chance=lambda p: (chance if who == 'pumpkinmon' else roll) < p),
                give=give, fight=lambda *a, **k: 'won', rain_crabmon=None, say=spoken.append, narrator=NS(say=spoken.append),
                engine=eng, Item=item, choose=choose, daily_gifts=saved_var, trigger=lambda n: Trig(bits, n), **names)
     # Scrap Office has Wizardmon's `talk` first: the gift is the last one

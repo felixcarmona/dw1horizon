@@ -119,7 +119,7 @@ def talk():
             pass
         case _:                                  # the cancel button leaves: the day is not used
             return
-    if random.roll(100) >= 50:
+    if not random.chance(50):
         mark_given()
         if pstat(CHOSE) == 1:
             say("Too bad you don't want a Treat")
