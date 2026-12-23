@@ -1,0 +1,286 @@
+From bb87429ca1c103f9139f992ff59868584acb1883 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Fri, 18 Dec 2026 15:57:56 +0000
+Subject: [PATCH] Items: nine evolution items for a Champion past 131
+ (132..140)
+
+---
+ include/dw/ids.h        |  2 +-
+ include/dw/level.h      |  2 +-
+ src/main/evolution.c    |  2 +-
+ src/main/item.c         | 95 +++++++++++++++++++++++++++++++++++++++++
+ src/main/partner_impl.c |  2 +-
+ text/main/item.yaml     | 81 +++++++++++++++++++++++++++++++++++
+ 6 files changed, 180 insertions(+), 4 deletions(-)
+
+diff --git a/include/dw/ids.h b/include/dw/ids.h
+index 150dff95..5eb2c0ff 100644
+--- a/include/dw/ids.h
++++ b/include/dw/ids.h
+@@ -162,7 +162,7 @@ typedef uint16_t CardId;
+ 
+ /* Items */
+ #define NUM_ORIGINAL_ITEMS	128	/* the disc's items: the icon sheet (16x8 grid), shop stock flags 0x180 + id, Item Keeper counts */
+-#define NUM_ITEMS		132	/* MOD: ITEM_PARA, ITEM_FUNCTIONS, ITEM_CLUT_DATA rows (ids.md "Items") */
++#define NUM_ITEMS		141	/* MOD: ITEM_PARA, ITEM_FUNCTIONS, ITEM_CLUT_DATA rows (ids.md "Items") */
+ #define ITEM_ID_LIMIT		255	/* MOD: ids 0..254 fit the u8 carriers (menus, scripts, pstats, the v1 save), 0xFF = none */
+ 
+ /* Techniques */
+diff --git a/include/dw/level.h b/include/dw/level.h
+index 23ac6762..9282eff8 100644
+--- a/include/dw/level.h
++++ b/include/dw/level.h
+@@ -369,7 +369,7 @@ int32_t evoRequirementPoints(int32_t met);
+ int32_t evoPartnerTopStat(void);
+ 
+ /* items past the original evolution items (0x47-0x72) that force an evolution: {item, target, level the partner must have}, -1 = unused */
+-#define MOD_EVO_ITEM_MAX	5
++#define MOD_EVO_ITEM_MAX	14
+ typedef struct {
+ 	int16_t item;
+ 	int16_t target;
+diff --git a/src/main/evolution.c b/src/main/evolution.c
+index 1ee5b090..285d3907 100644
+--- a/src/main/evolution.c
++++ b/src/main/evolution.c
+@@ -896,7 +896,7 @@ int32_t evoPassPoints(void)
+ 	{                                                                                                      \
+ 		-1, { -1, -1, -1, -1 }, 0, 0, -1, 0, { { -1, 0, 0 }, { -1, 0, 0 }, { -1, 0, 0 }, { -1, 0, 0 } } \
+ 	}
+-ModEvoItem MOD_EVO_ITEMS[MOD_EVO_ITEM_MAX] = { { -1, -1, -1 }, { -1, -1, -1 }, { -1, -1, -1 }, { -1, -1, -1 }, { -1, -1, -1 } };
++ModEvoItem MOD_EVO_ITEMS[MOD_EVO_ITEM_MAX] = { [0 ... MOD_EVO_ITEM_MAX - 1] = { -1, -1, -1 } };
+ 
+ ModEvoItem *getModEvoItem(int32_t item)
+ {
+diff --git a/src/main/item.c b/src/main/item.c
+index 8c44ef12..f29dfb13 100644
+--- a/src/main/item.c
++++ b/src/main/item.c
+@@ -1943,6 +1943,87 @@ Item ITEM_PARA[NUM_ITEMS] = {
+ 		0x00,
+ 		ITEM_FLAG_KEPT,
+ 	},
++	{
++		ITEM_PARA_NAME(V_WING)
++		0x00000000,
++		0x0000,
++		0x0004,
++		0x00,
++		0x00,
++		ITEM_FLAG_KEPT,
++	},
++	{
++		ITEM_PARA_NAME(NORSE_HAMMER)
++		0x00000000,
++		0x0000,
++		0x0004,
++		0x00,
++		0x00,
++		ITEM_FLAG_KEPT,
++	},
++	{
++		ITEM_PARA_NAME(SPRING_FLOWER)
++		0x00000000,
++		0x0000,
++		0x0004,
++		0x00,
++		0x00,
++		ITEM_FLAG_KEPT,
++	},
++	{
++		ITEM_PARA_NAME(MARBLE_BOW)
++		0x00000000,
++		0x0000,
++		0x0004,
++		0x00,
++		0x00,
++		ITEM_FLAG_KEPT,
++	},
++	{
++		ITEM_PARA_NAME(EBONY_CHAIN)
++		0x00000000,
++		0x0000,
++		0x0004,
++		0x00,
++		0x00,
++		ITEM_FLAG_KEPT,
++	},
++	{
++		ITEM_PARA_NAME(ANCIENT_HORN)
++		0x00000000,
++		0x0000,
++		0x0004,
++		0x00,
++		0x00,
++		ITEM_FLAG_KEPT,
++	},
++	{
++		ITEM_PARA_NAME(LONGSWORD)
++		0x00000000,
++		0x0000,
++		0x0004,
++		0x00,
++		0x00,
++		ITEM_FLAG_KEPT,
++	},
++	{
++		ITEM_PARA_NAME(MEGA_HORN)
++		0x00000000,
++		0x0000,
++		0x0004,
++		0x00,
++		0x00,
++		ITEM_FLAG_KEPT,
++	},
++	{
++		ITEM_PARA_NAME(GRAN_JAW)
++		0x00000000,
++		0x0000,
++		0x0004,
++		0x00,
++		0x00,
++		ITEM_FLAG_KEPT,
++	},
+ };
+ 
+ ITEM_NAMES_TEXT
+@@ -1969,6 +2050,10 @@ uint8_t ITEM_CLUT_DATA[NUM_ITEMS] = {
+ 	/* MOD: the new items (128..) */
+ 	0x0b, 0x0b, 0x0b,
+ 	0x0a,
++	/* MOD: the evolution items of a Champion (132..140): V-Wings, Norse Hammer, Spring Flower, Marble Bow, Ebony Chain,
++	 * Ancient Horn, Longsword, Mega Horn, Gran Jaw */
++	0x0e, 0x04, 0x13, 0x02, 0x04,
++	0x0b, 0x08, 0x0c, 0x04,
+ };
+ 
+ /* MOD: the Item Keeper's counts of the items past the disc's 128 (item.h keeperCount) */
+@@ -2126,6 +2211,16 @@ ItemFunction ITEM_FUNCTIONS[NUM_ITEMS] = {
+ 	NULL,
+ 	/* MOD: Chaotic Claw, an evolution item (MOD_EVO_ITEMS) */
+ 	(ItemFunction)handleEvoItems,
++	/* MOD: V-Wings, Norse Hammer, Spring Flower, Marble Bow, Ebony Chain, Ancient Horn, Longsword, Mega Horn, Gran Jaw (MOD_EVO_ITEMS) */
++	(ItemFunction)handleEvoItems,
++	(ItemFunction)handleEvoItems,
++	(ItemFunction)handleEvoItems,
++	(ItemFunction)handleEvoItems,
++	(ItemFunction)handleEvoItems,
++	(ItemFunction)handleEvoItems,
++	(ItemFunction)handleEvoItems,
++	(ItemFunction)handleEvoItems,
++	(ItemFunction)handleEvoItems,
+ };
+ // clang-format on
+ 
+diff --git a/src/main/partner_impl.c b/src/main/partner_impl.c
+index 43452d0e..5fe2faee 100644
+--- a/src/main/partner_impl.c
++++ b/src/main/partner_impl.c
+@@ -1688,7 +1688,7 @@ int32_t partnerWillRefuseItem(void)
+ 		return 1;
+ 
+ 	if (((item >= 0x47) && (item < 0x73)) ||
+-	    ((item >= 0x7C) && (item < 0x80)) || (item == 0x83)) {
++	    ((item >= 0x7C) && (item < 0x80)) || (item >= 0x83 && item < NUM_ITEMS)) {
+ 		if (item >= 0x7C) {
+ 			/* MOD (evolution rules as data): the level the partner must have is MOD_EVO_ITEMS'; an item without a row does nothing */
+ 			ModEvoItem *modItem = getModEvoItem(item);
+diff --git a/text/main/item.yaml b/text/main/item.yaml
+index ab9081bc..fe424e91 100644
+--- a/text/main/item.yaml
++++ b/text/main/item.yaml
+@@ -938,6 +938,33 @@ ITEM_NAMES:
+     - name: CHAOTIC_CLAW
+       ja: カオスクロー
+       en_us: Chaotic Claw
++    - name: V_WING
++      ja: Vウイング
++      en_us: V-Wings
++    - name: NORSE_HAMMER
++      ja: ノルスハンマー
++      en_us: Norse Hammer
++    - name: SPRING_FLOWER
++      ja: はるのはな
++      en_us: Spring Flower
++    - name: MARBLE_BOW
++      ja: だいりせきのゆみ
++      en_us: Marble Bow
++    - name: EBONY_CHAIN
++      ja: こくたんのくさり
++      en_us: Ebony Chain
++    - name: ANCIENT_HORN
++      ja: いにしえのつの
++      en_us: Ancient Horn
++    - name: LONGSWORD
++      ja: ロングソード
++      en_us: Longsword
++    - name: MEGA_HORN
++      ja: メガホーン
++      en_us: Mega Horn
++    - name: GRAN_JAW
++      ja: グランジョー
++      en_us: Gran Jaw
+ 
+ ITEM_DESCS:
+   storage: {eu: literal}
+@@ -1441,3 +1468,57 @@ ITEM_DESCS:
+       en_eu:
+         - Digivolves into Chaosdramon!
+         - NULL
++    - name: STR_ITEM_DESC_V_WING
++      ja: エアロブイドラモンにしんか！
++      en_us: Digivolves into AeroVeedramon!
++      en_eu:
++        - Digivolves into AeroVeedramon!
++        - NULL
++    - name: STR_ITEM_DESC_NORSE_HAMMER
++      ja: ズドモンにしんか！
++      en_us: Digivolves into Zudomon!
++      en_eu:
++        - Digivolves into Zudomon!
++        - NULL
++    - name: STR_ITEM_DESC_SPRING_FLOWER
++      ja: ブロッサモンにしんか！
++      en_us: Digivolves into Blossomon!
++      en_eu:
++        - Digivolves into Blossomon!
++        - NULL
++    - name: STR_ITEM_DESC_MARBLE_BOW
++      ja: エンジェウーモンにしんか！
++      en_us: Digivolves into Angewomon!
++      en_eu:
++        - Digivolves into Angewomon!
++        - NULL
++    - name: STR_ITEM_DESC_EBONY_CHAIN
++      ja: レディーデビモンにしんか！
++      en_us: Digivolves into LadyDevimon!
++      en_eu:
++        - Digivolves into LadyDevimon!
++        - NULL
++    - name: STR_ITEM_DESC_ANCIENT_HORN
++      ja: トリケラモンにしんか！
++      en_us: Digivolves into Triceramon!
++      en_eu:
++        - Digivolves into Triceramon!
++        - NULL
++    - name: STR_ITEM_DESC_LONGSWORD
++      ja: ナイトモンにしんか！
++      en_us: Digivolves into Knightmon!
++      en_eu:
++        - Digivolves into Knightmon!
++        - NULL
++    - name: STR_ITEM_DESC_MEGA_HORN
++      ja: メガカブテリモンにしんか！
++      en_us: Evolves into MegaKabuterimon!
++      en_eu:
++        - Evolves into MegaKabuterimon!
++        - NULL
++    - name: STR_ITEM_DESC_GRAN_JAW
++      ja: オクワモンにしんか！
++      en_us: Digivolves into Okuwamon!
++      en_eu:
++        - Digivolves into Okuwamon!
++        - NULL
+-- 
+2.55.0
+

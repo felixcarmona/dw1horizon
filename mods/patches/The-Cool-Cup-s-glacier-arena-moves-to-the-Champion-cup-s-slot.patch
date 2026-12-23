@@ -1,0 +1,29 @@
+From c4ff919eda0a96ba5133c0decdd6523624de7a29 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 19 Dec 2026 06:48:03 +0000
+Subject: [PATCH] The Cool Cup's glacier arena moves to the Champion cup's slot
+
+---
+ src/std/std_setup.c | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/src/std/std_setup.c b/src/std/std_setup.c
+index 489d358e..93682f25 100644
+--- a/src/std/std_setup.c
++++ b/src/std/std_setup.c
+@@ -948,9 +948,10 @@ void STD_loadArenaAssets(id)
+ 	if (id == 0 && STD_ARENA_CUP > 23 && STD_ARENA_CUP < 43) {
+ 		slot = STD_ARENA_CUP - 23;
+ 	}
+-	/* MOD (cup arenas): the Cool Cup (14), one of the original's, fights in the Aqua Cup's arena (cup 40's slot) */
++	/* MOD (cup arenas): the Cool Cup (14), one of the original's, fights in the glacier cavern, in the slot of the
++	 * Champion cup (24), which is no longer held */
+ 	if (id == 0 && STD_ARENA_CUP == 14) {
+-		slot = 40 - 23;
++		slot = 24 - 23;
+ 	}
+ 	/* MOD (cup arenas): the Metallic Cup (16) fights in the arena of slot 21, the one the V-H Cup had */
+ 	if (id == 0 && STD_ARENA_CUP == 16) {
+-- 
+2.55.0
+

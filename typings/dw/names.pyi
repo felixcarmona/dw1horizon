@@ -330,6 +330,10 @@ class _cup_won:
     wing: Flag    # trigger 34
     animal: Flag    # trigger 35
     human: Flag    # trigger 36
+    grade_e: Flag    # trigger 145
+    aberration: Flag    # trigger 327
+    beetle: Flag    # trigger 361
+    version_h: Flag    # trigger 586
 cup_won: _cup_won
 
 class _gear_savanna:

@@ -657,9 +657,9 @@
       "reason": "the prizes of the thirteen cups after the original's (23 to 35); the prizes of the Dragon's Roar and Jungle Troopers cups (36, 37); the prizes of the Dark, Holy and Aqua cups (38 to 40); the prizes of the Blade and Gaia cups (41 and 42); the prize of the Aberration Cup (43); the Champion, Ultimate and Mega cups (24 to 26) have no prizes; the purse of the attribute cups follows the partner's stage (3000, 3500, 4000, 5000 Bits)"
     },
     "names.dws": {
-      "original_sha256": "283b9357628e26e5eae55091c1697dca7d2792083382de71bed295c0f003761f",
-      "authored_sha256": "af53a7ce3718644cb2aac01deb475a6d2bf3cae9414c92ac2a8922c815c0f7d2",
-      "reason": "Names of the curling cup variables (the match format and the chips kept for the player) and of the card duel's (the rival, the result and the rivals beaten)"
+      "original_sha256": "b84f2eb09874f330179bdba574344ccc1c16b9b55e8676e37a6842c0dc7e493f",
+      "authored_sha256": "5f480000cca41ed35a008be1048ef6524afe0b2895bd5e6f9ec58d4f2d2cb9fd",
+      "reason": "Names of the curling cup variables (the match format and the chips kept for the player) and of the card duel's (the rival, the result and the rivals beaten); the won flags of the Grade E, Aberration, Beetle and Version H cups"
     },
     "zones/libraries/s206/script.py": {
       "original_sha256": "b18476adbf1d1e5ceb728eb9c591591790f3374d6fe4a9cee268515a756d1b7c",
@@ -695,6 +695,11 @@
       "original_sha256": "7dbe8971f23e157cab9c03c1e7521721115e234b0b0d3acbf7116664010b885b",
       "authored_sha256": "8339464dc81fdc21d20ae3db010e92ed03507248fdbe8768cca5f3b594277988",
       "reason": "The post-game rematch stations hold the Chaos Generals (ChaosGreymon in the fortress room, ChaosPiedmon in the mansion basement, ChaosSeadramon in the ice hall); with NEW DIGIMON off the engine turns them back into Machinedramon; after the Chaos General falls, the Digimon it had taken over is Penguinmon"
+    },
+    "zones/libraries/s204/script.py": {
+      "original_sha256": "983eef45612f98ec9b5657cf6ef7b6bec6f1d7987dd4bf42d9536d4ba3839538",
+      "authored_sha256": "459a8c270840111ecf0b2f0bf0d5ea76f23871e6e99237e0a8e145307dea8509",
+      "reason": "The arena's cup medals ask for the same cups as content/tables/medals.json: Grade E, Version H, Beetle and Aberration too"
     }
   }
 }

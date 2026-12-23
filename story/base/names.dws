@@ -320,6 +320,10 @@ pub group cup_won {
     pub alias flag wing = 34;
     pub alias flag animal = 35;
     pub alias flag human = 36;
+    pub alias flag grade_e = 145;
+    pub alias flag aberration = 327;
+    pub alias flag beetle = 361;
+    pub alias flag version_h = 586;
 }
 pub group gear_savanna {
     pub alias var chase_stage = 111;

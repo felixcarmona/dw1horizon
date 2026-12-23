@@ -221,7 +221,7 @@ happiness +2 (`item.c:2894`). Stat caps are 9999 HP/MP and 999 for the rest.
 | 80 | Flamingmane | 4 | F | 5000 | Leomon (48) | |
 | 81 | White Wing | 4 | F | 5000 | Angemon (20) | |
 | 82 | Torn tatter | 4 | F | 5000 | Bakemon (37) | |
-| 83 | Electo ring | 4 | F | 5000 | target 0 ("main character", Kaminarimon does not exist): never evolves `[inferred]` | |
+| 83 | Electo ring | 4 | F | 5000 | Thundermon (252), a Champion: a Rookie evolves (since 2026-12-18; the disc target was 0, "main character") | |
 | 84 | Rainbowhorn | 4 | F | 5000 | Airdramon (7) | merit 500 |
 | 85 | Rooster | 4 | F | 5000 | Kokatorimon (50) | |
 | 86 | Unihorn | 4 | F | 5000 | Unimon (33) | |
@@ -268,6 +268,15 @@ happiness +2 (`item.c:2894`). Stat caps are 9999 HP/MP and 999 for the rest.
 | 127 | Metalbanana | 4 | F | 0 | MetalEtemon (65); only at level 4 | kit ×80 |
 | 128–130 | Board Fragment1–3 | 5 | – | 0 | no handler; `itemColor 0xFF` | quest items: `ITEM_FLAG_KEPT`, cannot be dropped, sold or lost in battle, only stored at the Item Keeper (`MOD_KEEPER_NEW`, saved at payload 0x4E1); own icons on the page of new items (VRAM 240,488; `content/item-icons/128.txt`, `129.txt`, `130.txt`), palette row 11; no shop stock |
 | 131 | Chaotic Claw | 4 | – | 0 | `handleEvoItems` (`MOD_EVO_ITEMS`) | evolution item for an Ultimate partner; `ITEM_FLAG_KEPT`, cannot be dropped or sold; icon `content/item-icons/131.txt`, palette row 10; post-game reward |
+| 132 | V-Wings | 4 | – | 0 | `handleEvoItems` (`MOD_EVO_ITEMS`) | evolution item: a Champion partner becomes AeroVeedramon; `ITEM_FLAG_KEPT`, cannot be dropped or sold; icon `content/item-icons/132.txt`, palette row 14; obtaining undecided (no shop, no drop) |
+| 133 | Norse Hammer | 4 | – | 0 | `handleEvoItems` (`MOD_EVO_ITEMS`) | evolution item: a Champion partner becomes Zudomon; `ITEM_FLAG_KEPT`, cannot be dropped or sold; icon `content/item-icons/133.txt`, palette row 4; obtaining undecided (no shop, no drop) |
+| 134 | Spring Flower | 4 | – | 0 | `handleEvoItems` (`MOD_EVO_ITEMS`) | evolution item: a Champion partner becomes Blossomon; `ITEM_FLAG_KEPT`, cannot be dropped or sold; icon `content/item-icons/134.txt`, palette row 19; obtaining undecided (no shop, no drop) |
+| 135 | Marble Bow | 4 | – | 0 | `handleEvoItems` (`MOD_EVO_ITEMS`) | evolution item: a Champion partner becomes Angewomon; `ITEM_FLAG_KEPT`, cannot be dropped or sold; icon `content/item-icons/135.txt`, palette row 2; obtaining undecided (no shop, no drop) |
+| 136 | Ebony Chain | 4 | – | 0 | `handleEvoItems` (`MOD_EVO_ITEMS`) | evolution item: a Champion partner becomes LadyDevimon; `ITEM_FLAG_KEPT`, cannot be dropped or sold; icon `content/item-icons/136.txt`, palette row 4; obtaining undecided (no shop, no drop) |
+| 137 | Ancient Horn | 4 | – | 0 | `handleEvoItems` (`MOD_EVO_ITEMS`) | evolution item: a Champion partner becomes Triceramon; `ITEM_FLAG_KEPT`, cannot be dropped or sold; icon `content/item-icons/137.txt`, palette row 11; obtaining undecided (no shop, no drop) |
+| 138 | Longsword | 4 | – | 0 | `handleEvoItems` (`MOD_EVO_ITEMS`) | evolution item: a Champion partner becomes Knightmon; `ITEM_FLAG_KEPT`, cannot be dropped or sold; icon `content/item-icons/138.txt`, palette row 8; obtaining undecided (no shop, no drop) |
+| 139 | Mega Horn | 4 | – | 0 | `handleEvoItems` (`MOD_EVO_ITEMS`) | evolution item: a Champion partner becomes MegaKabuterimon; `ITEM_FLAG_KEPT`, cannot be dropped or sold; icon `content/item-icons/139.txt`, palette row 12; obtaining undecided (no shop, no drop) |
+| 140 | Gran Jaw | 4 | – | 0 | `handleEvoItems` (`MOD_EVO_ITEMS`) | evolution item: a Champion partner becomes Okuwamon; `ITEM_FLAG_KEPT`, cannot be dropped or sold; icon `content/item-icons/140.txt`, palette row 4; obtaining undecided (no shop, no drop) |
 
 Evolution items 71–114 (`handleEvoItems`, `item.c:2179`): the target is
 `EVOLUTION_ITEM_TARGET[id-71]` and its level must be exactly the partner's
@@ -496,8 +505,8 @@ text is only drawn when the box opens (`drawInventoryText`, `game_menu.c:1967`).
   overlay again (sealed, [executable.md](executable.md) "SHOP_REL.BIN").
 - Which trigger each shop sets for `0x180+id` (and whether talking to the shopkeeper rewrites it) is in the map
   scripts.
-- `Electo ring` points to species 0 (`EVOLUTION_ITEM_TARGET[12]`): depending on that entry's level it is refused or
-  consumed with no effect.
+- `Electo ring` pointed to species 0 (`EVOLUTION_ITEM_TARGET[12]`) on the disc, so it did nothing; Horizon sets its
+  `evolution_target` to Thundermon (252), see [partner](partner.md#items-handleevoitems-itemc2179).
 - The training bonus flags of Supercarrot, Hawk radish and Digipine (`0x29`, `0x16`, `0x3F`) are read by the training
   code ([minigames.md](minigames.md#training-trn-and-trn2)).
 - The jukebox table `MAIN_D_801303B8` gives (bank, variant) per track ([engine.md](engine.md#sound)); the 11

@@ -1,0 +1,28 @@
+From 37736e479f6966689d0dd19cc6b4b65b58646660 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 19 Dec 2026 06:20:09 +0000
+Subject: [PATCH] The Metallic Cup fights in the arena of slot 21
+
+Cup 16 loads cup 44's slot in NEWCUPS.BIN, which now holds the Metallic arena: the V-H Cup's old one with the H taken out of the medallion.
+---
+ src/std/std_setup.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/src/std/std_setup.c b/src/std/std_setup.c
+index 4cbb112f..489d358e 100644
+--- a/src/std/std_setup.c
++++ b/src/std/std_setup.c
+@@ -952,6 +952,10 @@ void STD_loadArenaAssets(id)
+ 	if (id == 0 && STD_ARENA_CUP == 14) {
+ 		slot = 40 - 23;
+ 	}
++	/* MOD (cup arenas): the Metallic Cup (16) fights in the arena of slot 21, the one the V-H Cup had */
++	if (id == 0 && STD_ARENA_CUP == 16) {
++		slot = 44 - 23;
++	}
+ 	if (slot >= 0) {
+ 		/* MOD (cup arenas): its textures (TIMs one after another, up to a word that is not a TIM's), then its model */
+ 		slot = STD_ARENA_FIRST_SECTOR + slot * (STD_ARENA_TIM_SECTORS + STD_ARENA_TMD_SECTORS);
+-- 
+2.55.0
+

@@ -479,7 +479,7 @@ def talk():    # section 10
         l44:
         show_textbox(text("s209.sec10.u21"));
         l45:
-        goto l44;
+        goto l900;
         goto L92;
         goto L105;
         goto L127;
@@ -660,6 +660,9 @@ def talk():    # section 10
         goto L105;
         goto L302;
         goto L105;
+        l900:
+        show_textbox(text("s209.sec10.beetle_cup"));
+        goto l900;
     """)
 
 @slot6.on_talk

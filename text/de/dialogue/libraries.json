@@ -3635,7 +3635,7 @@
  ],
  "s209.sec10.u6": [
   [
-   "- V-1-Pokal -",
+   "- V1-Pokal -",
    "Krönt die besten",
    "Digimon der Version 1.",
    "Kämpfe mit Zeitlimit.",
@@ -3646,7 +3646,7 @@
  ],
  "s209.sec10.u7": [
   [
-   "- V-2-Pokal -",
+   "- V2-Pokal -",
    "Krönt die besten",
    "Digimon der Version 2.",
    "Kämpfe mit Zeitlimit.",
@@ -3657,7 +3657,7 @@
  ],
  "s209.sec10.u8": [
   [
-   "- V-3-Pokal -",
+   "- V3-Pokal -",
    "Krönt die besten",
    "Digimon der Version 3.",
    "Kämpfe mit Zeitlimit.",
@@ -3668,7 +3668,7 @@
  ],
  "s209.sec10.u9": [
   [
-   "- V-4-Pokal -",
+   "- V4-Pokal -",
    "Krönt die besten",
    "Digimon der Version 4.",
    "Kämpfe mit Zeitlimit.",
@@ -3679,7 +3679,7 @@
  ],
  "s209.sec10.u10": [
   [
-   "- V-0-Pokal -",
+   "- V0-Pokal -",
    "Zutritt: Penguinmon, Hagurumon,",
    "ToyAgumon, Gotsumon, Ninjamon,",
    "Tankmon, MegaSeadramon,",
@@ -3802,6 +3802,17 @@
   [
    "- Menschen-Pokal -",
    "Menschenähnliche Digimon",
+   "messen ihre Kräfte.",
+   "Kämpfe mit Zeitlimit.",
+   "",
+   "Einzel, 3 Runden, 8 Teilnehmer",
+   "Teilnahme: feste Liste"
+  ]
+ ],
+ "s209.sec10.beetle_cup": [
+  [
+   "- Käfer-Pokal -",
+   "Käfer-Digimon",
    "messen ihre Kräfte.",
    "Kämpfe mit Zeitlimit.",
    "",
@@ -3961,7 +3972,7 @@
  ],
  "s209.sec10.u37": [
   [
-   "- Unheilig-Pokal -",
+   "- Finsternis-Pokal -",
    "Kürt das beste Digimon",
    "mit Spezialität Finsternis.",
    "Kämpfe mit Zeitlimit.",
@@ -4027,7 +4038,7 @@
  ],
  "s209.sec10.u43": [
   [
-   "- V-H-Pokal -",
+   "- VH-Pokal -",
    "Krönt die besten",
    "Digimon der Version H.",
    "Kämpfe mit Zeitlimit.",
@@ -4793,7 +4804,7 @@
  ],
  "s213.sec10.u6": [
   [
-   "- V-1-Pokal -",
+   "- V1-Pokal -",
    "Krönt die besten",
    "Digimon der Version 1.",
    "Kämpfe mit Zeitlimit.",
@@ -4804,7 +4815,7 @@
  ],
  "s213.sec10.u7": [
   [
-   "- V-2-Pokal -",
+   "- V2-Pokal -",
    "Krönt die besten",
    "Digimon der Version 2.",
    "Kämpfe mit Zeitlimit.",
@@ -4815,7 +4826,7 @@
  ],
  "s213.sec10.u8": [
   [
-   "- V-3-Pokal -",
+   "- V3-Pokal -",
    "Krönt die besten",
    "Digimon der Version 3.",
    "Kämpfe mit Zeitlimit.",
@@ -4826,7 +4837,7 @@
  ],
  "s213.sec10.u9": [
   [
-   "- V-4-Pokal -",
+   "- V4-Pokal -",
    "Krönt die besten",
    "Digimon der Version 4.",
    "Kämpfe mit Zeitlimit.",
@@ -4837,7 +4848,7 @@
  ],
  "s213.sec10.u10": [
   [
-   "- V-0-Pokal -",
+   "- V0-Pokal -",
    "Zutritt: Penguinmon, Hagurumon,",
    "ToyAgumon, Gotsumon, Ninjamon,",
    "Tankmon, MegaSeadramon,",
@@ -4960,6 +4971,17 @@
   [
    "- Menschen-Pokal -",
    "Menschenähnliche Digimon",
+   "messen ihre Kräfte.",
+   "Kämpfe mit Zeitlimit.",
+   "",
+   "Einzel, 3 Runden, 8 Teilnehmer",
+   "Teilnahme: feste Liste"
+  ]
+ ],
+ "s213.sec10.beetle_cup": [
+  [
+   "- Käfer-Pokal -",
+   "Käfer-Digimon",
    "messen ihre Kräfte.",
    "Kämpfe mit Zeitlimit.",
    "",
@@ -5119,7 +5141,7 @@
  ],
  "s213.sec10.u37": [
   [
-   "- Unheilig-Pokal -",
+   "- Finsternis-Pokal -",
    "Kürt das beste Digimon",
    "mit Spezialität Finsternis.",
    "Kämpfe mit Zeitlimit.",
@@ -5185,7 +5207,7 @@
  ],
  "s213.sec10.u43": [
   [
-   "- V-H-Pokal -",
+   "- VH-Pokal -",
    "Krönt die besten",
    "Digimon der Version H.",
    "Kämpfe mit Zeitlimit.",
@@ -5527,7 +5549,7 @@
  "s214.sec51.u34": [
   [
    "Siegprämie: 8000 Bits!",
-   "Gewonnen: {color 6}Fleisch{color 1}!"
+   "Gewonnen: {color 6}V-Flügel{color 1}!"
   ]
  ],
  "s214.sec51.u35": [
@@ -5538,7 +5560,7 @@
  "s214.sec51.u36": [
   [
    "Siegprämie: 8000 Bits!",
-   "Gewonnen: {color 6}Fleisch{color 1}!"
+   "Gewonnen: {color 6}Nordhammer{color 1}!"
   ]
  ],
  "s214.sec51.u37": [
@@ -5549,7 +5571,7 @@
  "s214.sec51.u38": [
   [
    "Siegprämie: 8000 Bits!",
-   "Gewonnen: {color 6}Fleisch{color 1}!"
+   "Gewonnen: {color 6}Frühlingsblume{color 1}!"
   ]
  ],
  "s214.sec51.u39": [
@@ -5852,6 +5874,24 @@
  "s214.sec51.u93": [
   [
    "Du kannst nicht mehr tragen!"
+  ]
+ ],
+ "s214.sec51.unihorn": [
+  [
+   "Siegprämie: 8000 Bits!",
+   "Gewonnen: {color 6}Einhorn{color 1}!"
+  ]
+ ],
+ "s214.sec51.north_star": [
+  [
+   "Siegprämie: 8000 Bits!",
+   "Gewonnen: {color 6}Polarstern{color 1}!"
+  ]
+ ],
+ "s214.sec51.fertilizer": [
+  [
+   "Siegprämie: 8000 Bits!",
+   "Gewonnen: {color 6}Dünger{color 1}!"
   ]
  ],
  "s215.sec6.u0": [
@@ -7298,13 +7338,13 @@
  "s220.sec51.u23": [
   [
    "Siegprämie: 8000 Bits!",
-   "Gewonnen: {color 6}Fleisch{color 1}!"
+   "Gewonnen: {color 6}Marmorbogen{color 1}!"
   ]
  ],
  "s220.sec51.u24": [
   [
    "Siegprämie: 8000 Bits!",
-   "Gewonnen: {color 6}Fleisch{color 1}!"
+   "Gewonnen: {color 6}Ebenholzkette{color 1}!"
   ]
  ],
  "s220.sec51.u25": [
@@ -7316,13 +7356,13 @@
  "s220.sec51.u26": [
   [
    "Siegprämie: 8000 Bits!",
-   "Gewonnen: {color 6}Fleisch{color 1}!"
+   "Gewonnen: {color 6}Langschwert{color 1}!"
   ]
  ],
  "s220.sec51.u27": [
   [
    "Siegprämie: 8000 Bits!",
-   "Gewonnen: {color 6}Fleisch{color 1}!"
+   "Gewonnen: {color 6}Urhorn{color 1}!"
   ]
  ],
  "s220.sec51.u28": [
@@ -7920,7 +7960,31 @@
  "s220.sec51.u37": [
   [
    "Siegprämie: 5000 Bits!",
-   "Gewonnen: {color 6}Kleine Lanze{color 1}!"
+   "Gewonnen: {color 6}Langschwert{color 1}!"
+  ]
+ ],
+ "s220.sec51.muscle_yam": [
+  [
+   "Siegprämie: 8000 Bits!",
+   "Gewonnen: {color 6}Muskelknolle{color 1}!"
+  ]
+ ],
+ "s220.sec51.sage_fruit": [
+  [
+   "Siegprämie: 8000 Bits!",
+   "Gewonnen: {color 6}Weisheitsfrucht{color 1}!"
+  ]
+ ],
+ "s220.sec51.off_chip": [
+  [
+   "Siegprämie: 8000 Bits!",
+   "Gewonnen: {color 6}Angriffs-Chip{color 1}!"
+  ]
+ ],
+ "s220.sec51.def_chip": [
+  [
+   "Siegprämie: 8000 Bits!",
+   "Gewonnen: {color 6}Abwehr-Chip{color 1}!"
   ]
  ]
 }

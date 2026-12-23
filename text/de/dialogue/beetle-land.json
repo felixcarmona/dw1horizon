@@ -113,7 +113,7 @@
  ],
  "s102.sec10.u6": [
   [
-   "- V-1-Pokal -",
+   "- V1-Pokal -",
    "Krönt die besten",
    "Digimon der Version 1.",
    "Kämpfe mit Zeitlimit.",
@@ -124,7 +124,7 @@
  ],
  "s102.sec10.u7": [
   [
-   "- V-2-Pokal -",
+   "- V2-Pokal -",
    "Krönt die besten",
    "Digimon der Version 2.",
    "Kämpfe mit Zeitlimit.",
@@ -135,7 +135,7 @@
  ],
  "s102.sec10.u8": [
   [
-   "- V-3-Pokal -",
+   "- V3-Pokal -",
    "Krönt die besten",
    "Digimon der Version 3.",
    "Kämpfe mit Zeitlimit.",
@@ -146,7 +146,7 @@
  ],
  "s102.sec10.u9": [
   [
-   "- V-4-Pokal -",
+   "- V4-Pokal -",
    "Krönt die besten",
    "Digimon der Version 4.",
    "Kämpfe mit Zeitlimit.",
@@ -157,7 +157,7 @@
  ],
  "s102.sec10.u10": [
   [
-   "- V-0-Pokal -",
+   "- V0-Pokal -",
    "Zutritt: Penguinmon, Hagurumon,",
    "ToyAgumon, Gotsumon, Ninjamon,",
    "Tankmon, MegaSeadramon,",
@@ -280,6 +280,17 @@
   [
    "- Menschen-Pokal -",
    "Menschenähnliche Digimon",
+   "messen ihre Kräfte.",
+   "Kämpfe mit Zeitlimit.",
+   "",
+   "Einzel, 3 Runden, 8 Teilnehmer",
+   "Teilnahme: feste Liste"
+  ]
+ ],
+ "s102.sec10.beetle_cup": [
+  [
+   "- Käfer-Pokal -",
+   "Käfer-Digimon",
    "messen ihre Kräfte.",
    "Kämpfe mit Zeitlimit.",
    "",
@@ -439,7 +450,7 @@
  ],
  "s102.sec10.u37": [
   [
-   "- Unheilig-Pokal -",
+   "- Finsternis-Pokal -",
    "Kürt das beste Digimon",
    "mit Spezialität Finsternis.",
    "Kämpfe mit Zeitlimit.",
@@ -505,7 +516,7 @@
  ],
  "s102.sec10.u43": [
   [
-   "- V-H-Pokal -",
+   "- VH-Pokal -",
    "Krönt die besten",
    "Digimon der Version H.",
    "Kämpfe mit Zeitlimit.",
@@ -639,12 +650,30 @@
  "s102.sec82.u3": [
   [
    "Siegerpreis: 8000 Bits!",
-   "{color 6}Riesenfleisch{color 1} erhalten!"
+   "{color 6}Mega-Horn{color 1} erhalten!"
   ]
  ],
  "s102.sec82.u4": [
   [
    "Items voll!"
+  ]
+ ],
+ "s102.sec82.u5": [
+  [
+   "Siegerpreis: 8000 Bits!",
+   "{color 6}Großkiefer{color 1} erhalten!"
+  ]
+ ],
+ "s102.sec82.horn_helmet": [
+  [
+   "Siegerpreis: 8000 Bits!",
+   "{color 6}Hörnerhelm{color 1} erhalten!"
+  ]
+ ],
+ "s102.sec82.scissor_jaw": [
+  [
+   "Siegerpreis: 8000 Bits!",
+   "{color 6}Scherenkiefer{color 1} erhalten!"
   ]
  ],
  "s103.sec5.m0.o0": "Auf einem Trainingsplatz",

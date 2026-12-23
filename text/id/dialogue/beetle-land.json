@@ -77,7 +77,7 @@
  ],
  "s102.sec10.u6": [
   [
-   "- Versi 1 Cup -",
+   "- Piala V1 -",
    "Menobatkan yang terbaik",
    "di antara Digimon Versi 1.",
    "Pertandingan dibatasi waktu.",
@@ -88,7 +88,7 @@
  ],
  "s102.sec10.u7": [
   [
-   "- Versi 2 Cup -",
+   "- Piala V2 -",
    "Menobatkan yang terbaik",
    "di antara Digimon Versi 2.",
    "Pertandingan dibatasi waktu.",
@@ -99,7 +99,7 @@
  ],
  "s102.sec10.u8": [
   [
-   "- Versi 3 Cup -",
+   "- Piala V3 -",
    "Menobatkan yang terbaik",
    "di antara Digimon Versi 3.",
    "Pertandingan dibatasi waktu.",
@@ -110,7 +110,7 @@
  ],
  "s102.sec10.u9": [
   [
-   "- Versi 4 Cup -",
+   "- Piala V4 -",
    "Menobatkan yang terbaik",
    "di antara Digimon Versi 4.",
    "Pertandingan dibatasi waktu.",
@@ -121,7 +121,7 @@
  ],
  "s102.sec10.u10": [
   [
-   "- Piala V-0 -",
+   "- Piala V0 -",
    "Syarat: Penguinmon, Hagurumon,",
    "ToyAgumon, Gotsumon, Ninjamon,",
    "Tankmon, MegaSeadramon,",
@@ -198,7 +198,7 @@
  ],
  "s102.sec10.u17": [
   [
-   "- Piala Filth -",
+   "- Piala Dirty -",
    "Menobatkan raja Digimon",
    "yang joorok banget.",
    "Pertandingan dibatasi waktu.",
@@ -231,7 +231,7 @@
  ],
  "s102.sec10.u20": [
   [
-   "- Piala Animal -",
+   "- Piala Buas -",
    "Digimon berdarah binatang",
    "menguji kekuatannya.",
    "Pertandingan dibatasi waktu.",
@@ -245,6 +245,17 @@
    "- Piala Human -",
    "Digimon berwujud manusia",
    "menguji kekuatannya.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: daftar tetap"
+  ]
+ ],
+ "s102.sec10.beetle_cup": [
+  [
+   "- Piala Beetle -",
+   "Digimon tipe beetle menguji",
+   "kekuatannya.",
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
@@ -403,7 +414,7 @@
  ],
  "s102.sec10.u37": [
   [
-   "- Piala Unholy -",
+   "- Piala Dark -",
    "Menobatkan Digimon terbaik",
    "dengan spesialisasi Dark.",
    "Pertandingan dibatasi waktu.",
@@ -469,7 +480,7 @@
  ],
  "s102.sec10.u43": [
   [
-   "- Piala V-H -",
+   "- Piala VH -",
    "Menobatkan yang terbaik dari",
    "Digimon Versi H.",
    "Pertandingan berbatas waktu.",
@@ -526,10 +537,34 @@
    "",
    "Hadiah juara: 8000 Bit!",
    "",
-   "Dapat {color 6}Daging Raksasa{color 1}!"
+   "Dapat {color 6}Mega Tanduk{color 1}!"
   ]
  ],
  "s102.sec82.u4": "Item penuh!",
+ "s102.sec82.u5": [
+  [
+   "",
+   "Hadiah juara: 8000 Bit!",
+   "",
+   "Dapat {color 6}Rahang Besar{color 1}!"
+  ]
+ ],
+ "s102.sec82.horn_helmet": [
+  [
+   "",
+   "Hadiah juara: 8000 Bit!",
+   "",
+   "Dapat {color 6}Helm Tanduk{color 1}!"
+  ]
+ ],
+ "s102.sec82.scissor_jaw": [
+  [
+   "",
+   "Hadiah juara: 8000 Bit!",
+   "",
+   "Dapat {color 6}Rahang Gunting{color 1}!"
+  ]
+ ],
  "s103.sec5.m0.o0": "Tempat latihan, mungkin",
  "s103.sec5.m0.o1": "Arena, mungkin",
  "s103.sec5.u0": "Aku bosan latihan di sini. Enaknya ke mana?",
