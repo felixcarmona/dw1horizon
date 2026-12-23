@@ -142,6 +142,32 @@ class RegistryTests(unittest.TestCase):
                 rewritten = rewrite_text(f'SPAWN_ITEM 69, {key[0]}, {key[1]}\n', [screen], spots, placements(data))
                 self.assertEqual(rewritten, f'SPAWN_ITEM_DAILY 69, {x}, {z}, {ident}, {screen}\n')
 
+    def test_spore_area_variant_extra_spots_match_the_council_request(self):
+        """Screen 21's ground spots: 20% DigiMushroom x4, 10% HappyMushroom, and Panon's red circle 5% DeluxeMushroom only one tile of its own, registered as 501."""
+        import ast
+        import dwmap
+        data, _ = load_registry()
+        root = Path(__file__).resolve().parents[1]
+        rows = {r['id']: r for r in data['spots']}
+        tree = ast.parse((root / 'story/base/zones/mt-panorama-spore-area/s022-21/script.py').read_text())
+        enter = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == 'enter')
+        found = []                                      # (limit of "if roll <= N", item, tile) in the order of the script
+        for node in enter.body:
+            if isinstance(node, ast.If):
+                call = node.body[0].value
+                at = ast.literal_eval(next(k.value for k in call.keywords if k.arg == 'at'))
+                found.append((node.test.comparators[0].value, call.args[0].attr, dwmap.world_to_tile(*at)))
+        expected = [(4, 'Deluxmushrm', (29, 69))]
+        self.assertEqual(found[-1:], expected)
+        self.assertEqual([f[:2] for f in found[:-1]], [(9, 'IceMushrm')] + [(19, 'Digimushrm')] * 3 + [(9, 'Happymushrm')])
+        for ident, (_, _, tile) in zip(range(501, 502), expected):
+            self.assertEqual((rows[ident]['screen'], *rows[ident]['tile']), (21, *tile))
+            self.assertNotIn('at', rows[ident])
+        spots = {(r['screen'], *r['tile']): r['id'] for r in data['spots']}
+        for ident, (_, _, tile) in zip(range(501, 502), expected):
+            got = rewrite_text(f'SPAWN_ITEM 1, {tile[0]}, {tile[1]}\n', [21], spots)
+            self.assertEqual(got, f'SPAWN_ITEM_DAILY 1, {tile[0]}, {tile[1]}, {ident}, 21\n')
+
     def test_duplicate_registry_entries_fail(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / 'bad.json'
