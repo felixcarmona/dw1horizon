@@ -1,14 +1,15 @@
-# Dragon Eye Lake 6: Tapirmon sleeps and talks about the dreams it has eaten; the second talk wakes it. No fight. Its home
-# is the Market Shed (district/market-shed.py).
+# Dragon Eye Lake 6: Tapirmon sleeps by night and talks about the dreams it has eaten; every night talk repeats the sleeping
+# line and stirs it. Only once stirred does it stand here in the day, and a day talk is the recruitment. No fight. Its home
+# is the Market Shed (district/market-shed.py). Night is 20:00 to 04:59 (as Bakemon).
 from dw import *
 from ...state import new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALLENGE_BEATEN, CH_TAPIRMON
 
 lake = screen(Screen.dragon_eye_lake_6)
-tapirmon = lake.npc(Species.Tapirmon, at=(650, -2000), hp=1100, mp=2300, offense=390, defense=190, speed=80, brain=150, range=0, still=True, when=not recruited(Species.Tapirmon) or new_challenger == CH_TAPIRMON, alone=not recruited(Species.Tapirmon) or new_challenger == CH_TAPIRMON)
 tapirmon_stirred = flag()
+tapirmon = lake.npc(Species.Tapirmon, at=(650, -2000), hp=1100, mp=2300, offense=390, defense=190, speed=80, brain=150, range=0, still=True, when=(not recruited(Species.Tapirmon) and (clock.hour >= 20 or clock.hour < 5 or tapirmon_stirred)) or new_challenger == CH_TAPIRMON, alone=not recruited(Species.Tapirmon) or new_challenger == CH_TAPIRMON)
 
 
-@tapirmon.on_talk(when=not tapirmon_stirred)
+@tapirmon.on_talk(when=not tapirmon_stirred or (not recruited(Species.Tapirmon) and (clock.hour >= 20 or clock.hour < 5)))
 def asleep():
     say("Zzz... a dream of flying... crunchy... a dream of home... sweet... zzz...")
     tapirmon_stirred.set()
