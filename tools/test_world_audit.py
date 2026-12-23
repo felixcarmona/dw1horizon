@@ -24,8 +24,9 @@ class WorldGates(unittest.TestCase):
         placement = next(n for n in ast.walk(tree) if isinstance(n, ast.Call)
                          and isinstance(n.func, ast.Name) and n.func.id == 'screen')
         screen = self.world.members[placement.args[0].attr]
-        # MIHA03 (21) is an unused original variant: exits out, none in.
-        self.assertFalse(any(e.target == 21 for e in self.horizon))
+        # MIHA03 (21) is an unused original variant (exits out, none in); spore-area-link.py puts it between 233 and 19.
+        self.assertEqual({(e.source, e.slot) for e in self.horizon if e.target == 21 and e.kind == 'map'}, {(233, 2), (19, 2)})
+        self.assertFalse(any(e.target == 21 and e.kind != 'map' for e in self.horizon))
         state = self.profile('before-regional-unlocks')
         state.update({'native_forest_rockslide_cleared': True,
                       'recruited(Species.Agumon)': True})

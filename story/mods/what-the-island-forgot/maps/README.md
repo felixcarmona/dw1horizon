@@ -110,6 +110,7 @@ Contents:
 - `second-chamber-data.json`
 - `second-chamber.py`
 - `shaft.py`
+- `spore-area-link.py`
 - `stone-bridge.py`
 - `sunken-gallery-data.json`
 - `the-bridge-data.json`

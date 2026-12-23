@@ -1035,6 +1035,18 @@
     "writes": [
      "retouch/OGRE02.MAP"
     ]
+   },
+   {
+    "script": "maps/spore-area-link.py",
+    "args": [
+     "{retouch}"
+    ],
+    "step": "retouch",
+    "writes": [
+     "retouch/MIHA05.MAP",
+     "retouch/MIHA03.MAP",
+     "retouch/MIHA01.MAP"
+    ]
    }
   ],
   "steps_note": "Ordered map recipes; step: the derive step that runs each recipe; {screens} = OUT/screens, {retouch} = OUT/retouch (OUT = build/NAME-maps); writes: the files it makes under OUT (derive checks them); the check runs where it stands"
