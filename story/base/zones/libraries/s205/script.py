@@ -490,6 +490,14 @@ def talk():    # section 6
                     }
                     if (engine.item_did_not_fit) {
                         say(slot1, text("s205.sec6.u38"));
+                        engine.picker_mode = true;
+                        call_routine(routine("choose_item"));
+                        if (!engine.picker_mode && engine.arg != 255) {
+                            call_routine(routine("remove_all_chosen_item"));
+                            prize_roll = 0;
+                            goto l60;
+                        }
+                        engine.picker_mode = false;
                         if (random_roll_screen == 100) {
                             treasure_hunt.cheap_ordered = false;
                             treasure_hunt.pricey_ordered = false;
