@@ -14,7 +14,11 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from dws.pickups import load_registry, rewrite, rewrite_text
+from dws.pickups import load_registry, placements, rewrite, rewrite_text
+
+
+def spots_by_key(data):
+    return {(r['screen'], *r['tile']): r['id'] for r in data['spots']}
 
 
 class RegistryTests(unittest.TestCase):
@@ -160,6 +164,12 @@ class RegistryTests(unittest.TestCase):
         expected = [(4, 'Deluxmushrm', (29, 69))]
         self.assertEqual(found[-1:], expected)
         self.assertEqual([f[:2] for f in found[:-1]], [(9, 'IceMushrm')] + [(19, 'Digimushrm')] * 3 + [(9, 'Happymushrm')])
+        # The IceMushroom (10%): its script tile (15, 41) has rock in the three rows above it, so the spot lies two rows lower, on
+        # (15, 43) (comfortable floor, 4 free rows behind); the ID stays the original spot's (57)
+        self.assertEqual(found[0][2], (15, 43))
+        self.assertEqual(rows[57], dict(id=57, screen=21, tile=[15, 41], at=[15, 43]))
+        self.assertEqual(rewrite_text('SPAWN_ITEM 69, 15, 43\n', [21], spots_by_key(data), placements(data)),
+                         'SPAWN_ITEM_DAILY 69, 15, 43, 57, 21\n')
         for ident, (_, _, tile) in zip(range(501, 502), expected):
             self.assertEqual((rows[ident]['screen'], *rows[ident]['tile']), (21, *tile))
             self.assertNotIn('at', rows[ident])

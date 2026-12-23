@@ -11,7 +11,7 @@ area = screen(Screen.mt_panorama_spore_area_21)
 def enter():    # section 254
     roll = random.roll(99)
     if roll <= 9:
-        spawn_item(Item.IceMushrm, at=(-3450, 850))
+        spawn_item(Item.IceMushrm, at=(-3450, 650))
     roll = random.roll(99)
     if roll <= 19:
         spawn_item(Item.Digimushrm, at=(-50, 2150))
