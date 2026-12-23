@@ -3,7 +3,7 @@ From: Horizon authors <>
 Date: Wed, 23 Dec 2026 04:04:59 +0000
 Subject: [PATCH] Weather: more sandstorms in the Ancient Speedy Region
 
-The Ancient Speedy Region (group 7) draws its sandstorm 8 chances of 32 by day instead of 2 (a quarter of the day blocks instead of one in sixteen); the mist and blizzard slots stay where they were, so only the sandstorm grows (the extra slots were clear).
+The Ancient Speedy Region (group 7) draws its sandstorm 8 chances of 32, day and night, instead of 2 by day (a quarter of the blocks instead of one in sixteen by day); the mist and blizzard slots stay where they were, so only the sandstorm grows (the extra slots were clear).
 ---
  src/main/overworld.c | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
@@ -17,7 +17,7 @@ index 42e2acec..13c8fa8e 100644
  	{ 0x00e44211, 0x00000000 }, /* 5 geko-swamp */
  	{ 0x00444421, 0x00000000 }, /* 6 misty-forest */
 -	{ 0x00ddbb44, 0x00000000 }, /* 7 ancient-speedy */
-+	{ 0xddddbb44, 0x0000dddd }, /* 7 ancient-speedy */
++	{ 0x5555bb44, 0x00005555 }, /* 7 ancient-speedy */
  	{ 0x00422211, 0x00000000 }, /* 8 mt-panorama */
  	{ 0x00ee5552, 0x00000000 }, /* 9 great-canyon */
  	{ 0x00eee541, 0x00000000 }, /* 10 gear-savannah */
