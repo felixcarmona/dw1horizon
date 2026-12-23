@@ -26,7 +26,7 @@
       "name": "Armadillomon",
       "pool": "new",
       "story": "arcs/residents/armadillomon.py",
-      "home": "district/the-courtyard.py",
+      "home": "city/treasure-hunt.py",
       "site": {
         "screen": 87,
         "at": [
