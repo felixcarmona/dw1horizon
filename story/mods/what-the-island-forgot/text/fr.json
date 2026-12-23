@@ -550,6 +550,8 @@
  "triceramon.challenge.retry": "Tu es revenu. Je reste ici toute la journée. Prêt maintenant ?",
  "triceramon.challenge.won": "Toujours de bonnes épaules. Je vais continuer à m'entraîner. Prends mon vieux casque.",
  "triceramon.challenge.reward": "{item Item.HornHelmet} et 4000 bits reçus.",
+ "triceramon.before1": "Je cherche des rochers spéciaux. Pas celui-ci.",
+ "triceramon.win": "Il y a d'autres rochers de l'espace en ville ?",
  "datamon.challenge.intro1": "Ton dossier dit que nous nous sommes rencontrés ici il y a longtemps. Ce dossier est périmé.",
  "datamon.challenge.intro2": "Je me suis entraîné à la centrale électrique chaque jour. Je suis bien plus fort. Mettons la fiche à jour.",
  "datamon.challenge.retry": "Encore toi. Je classerai ici toute la journée. Prêt cette fois ?",

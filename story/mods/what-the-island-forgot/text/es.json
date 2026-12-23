@@ -550,6 +550,8 @@
  "triceramon.challenge.retry": "Has vuelto. Me quedo aquí todo el día. ¿Listo ahora?",
  "triceramon.challenge.won": "Buenos hombros, todavía. Seguiré entrenando. Toma mi viejo casco.",
  "triceramon.challenge.reward": "{item Item.HornHelmet} y 4000 bits recibidos.",
+ "triceramon.before1": "Busco rocas especiales. Esta no.",
+ "triceramon.win": "¿Hay más rocas espaciales en la ciudad?",
  "datamon.challenge.intro1": "Tu archivo dice que nos conocimos aquí hace tiempo. Ese archivo está desactualizado.",
  "datamon.challenge.intro2": "Entrené en la central eléctrica cada día. Soy mucho más fuerte. Actualicemos el registro.",
  "datamon.challenge.retry": "Otra vez aquí. Estaré archivando todo el día. ¿Listo esta vez?",

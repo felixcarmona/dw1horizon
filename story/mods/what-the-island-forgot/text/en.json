@@ -1212,6 +1212,8 @@
  "triceramon.challenge.retry": "You came back. I stay here all day. Ready now?",
  "triceramon.challenge.won": "Good shoulders, still. I will keep training. Take my old helmet.",
  "triceramon.challenge.reward": "Received a {item Item.HornHelmet} and 4000 bits.",
+ "triceramon.before1": "I look for special rocks. Not this one.",
+ "triceramon.win": "There are more space rocks in the city?",
  "datamon.challenge.intro1": "Your file says we met here long ago. That file is out of date.",
  "datamon.challenge.intro2": "At the power station I trained every day. I am much stronger now. Let us update the record.",
  "datamon.challenge.retry": "Back again. I will be filing here all day. Ready this time?",
