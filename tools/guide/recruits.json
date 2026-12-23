@@ -959,7 +959,7 @@
     ],
     "method": "Talk and win the fight.",
     "when": "During a sandstorm only; it is gone once recruited.",
-    "service": "Courtyard",
+    "service": "Treasure hunt",
     "npc_source": [
       "story/mods/what-the-island-forgot/arcs/residents/armadillomon.py",
       "Armadillomon"

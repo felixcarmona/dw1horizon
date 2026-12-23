@@ -1,7 +1,17 @@
-# Treasure Hunt (209): Gabumon's home in the city.
+# Treasure Hunt (209): Gabumon's home in the city, and Armadillomon's once it is recruited.
 from dw import *
 from dw.base.treasure_hunt import hunt, gabumon
-from ..state import challenger, CH_GABUMON
+from ..state import challenger, new_challenger, CH_GABUMON, CH_ARMADILLOMON
+
+
+# Armadillomon stands on the purple circle left of the counter, facing the bottom of the screen (heading 1424 = away from the
+# camera's side: the eye is at +X -Z of the target, 0 = +Z, 1024 = +X). Its wild spot is the Ancient Speedy Region 87.
+armadillomon = hunt.npc(Species.Armadillomon, at=(-450, 150), range=0, still=True, facing=1424, when=recruited(Species.Armadillomon))
+
+
+@armadillomon.on_talk
+def talk():
+    say("Treasure! I swear there's treasure somewhere under this city!", "Drimogemon's tunnels go down a long way. I'm only checking.")
 
 
 # Resident challenges (content/tables/resident-challenges.json): the day Gabumon is out waiting at its old spot,
@@ -10,3 +20,5 @@ from ..state import challenger, CH_GABUMON
 def challenger_out_gabumon():
     if challenger == CH_GABUMON:
         gabumon.leave()
+    if new_challenger == CH_ARMADILLOMON:
+        armadillomon.leave()

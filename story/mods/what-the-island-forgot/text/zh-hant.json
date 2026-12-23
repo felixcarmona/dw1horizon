@@ -503,8 +503,8 @@
     "what-the-island-forgot.7cf4ea35": "the-courtyard.py:13 talk: clockmon (Clockmon) says",
     "what-the-island-forgot.65ced7d6": "the-courtyard.py:15 talk: clockmon (Clockmon) says, page 1 of 2",
     "what-the-island-forgot.ac9f3a13": "the-courtyard.py:15 talk: clockmon (Clockmon) says, page 2 of 2",
-    "what-the-island-forgot.98e85238": "the-courtyard.py:20 talk: armadillomon (Armadillomon) says, page 1 of 2",
-    "what-the-island-forgot.2af647ac": "the-courtyard.py:20 talk: armadillomon (Armadillomon) says, page 2 of 2"
+    "what-the-island-forgot.98e85238": "treasure-hunt.py:14 talk: armadillomon (Armadillomon) says, page 1 of 2",
+    "what-the-island-forgot.e7406cb3": "treasure-hunt.py:14 talk: armadillomon (Armadillomon) says, page 2 of 2"
   },
   "city.join": "{species}加入了檔案城！",
   "what-the-island-forgot.bbe10652": "{color 7}公公獸 {color 1}",
@@ -1011,7 +1011,7 @@
   "what-the-island-forgot.65ced7d6": "滴答。滴答。終於不再一直是十二點了。我真高興。",
   "what-the-island-forgot.ac9f3a13": "城裏，需要一座真正的鐘。",
   "what-the-island-forgot.98e85238": "寶藏！我敢保證，這座城下面，某處藏着寶藏！",
-  "what-the-island-forgot.2af647ac": "這口老井，可深啦。我只是看看。",
+  "what-the-island-forgot.e7406cb3": "鑽頭鼴鼠獸的隧道可深啦。我只是看看。",
   "what-the-island-forgot.a301a087": "哇，它變了樣子！",
   "kiwimon.refuse": "讓它餓着",
   "challenge.home": "該回城裏了。城裏見！",

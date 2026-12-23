@@ -1,7 +1,7 @@
 # Ancient Speedy Region 87, next door to the Ancient Dino Region (it swapped places with Triceramon, whose bigger model asked
 # for the Council's spot on 85): Armadillomon, half buried, is
 # sure of its treasure and will not share the spot without a tussle. It is there only in a sandstorm (Panon's request), alone: the
-# screen's wild Digimon are back in any other weather, and once it is recruited. Its home is the Courtyard (district/the-courtyard.py).
+# screen's wild Digimon are back in any other weather, and once it is recruited. Its home is the Treasure Hunt 209 (city/treasure-hunt.py).
 from dw import *
 from ...state import new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALLENGE_BEATEN, CH_ARMADILLOMON
 
