@@ -132,10 +132,13 @@ class RegistryTests(unittest.TestCase):
                         continue
                     at = next(k.value for k in node.keywords if k.arg == 'at')
                     chests.append(dwmap.world_to_tile(*ast.literal_eval(at)))
-                # spawnChest blocks [tile - 2, tile + 2) after the item has spawned.
-                self.assertTrue(any(x - 2 <= key[0] < x + 2 and z - 2 <= key[1] < z + 2 for x, z in chests))
                 x, z = row['at']
-                self.assertTrue(all(max(abs(x - cx), abs(z - cz)) > 4 for cx, cz in chests))
+                if screen == 21:                       # the variant on the main route keeps no chests (flags 696-698 stay 234's)
+                    self.assertEqual(chests, [])
+                else:
+                    # spawnChest blocks [tile - 2, tile + 2) after the item has spawned.
+                    self.assertTrue(any(x2 - 2 <= key[0] < x2 + 2 and z2 - 2 <= key[1] < z2 + 2 for x2, z2 in chests))
+                    self.assertTrue(all(max(abs(x - cx), abs(z - cz)) > 4 for cx, cz in chests))
                 rewritten = rewrite_text(f'SPAWN_ITEM 69, {key[0]}, {key[1]}\n', [screen], spots, placements(data))
                 self.assertEqual(rewritten, f'SPAWN_ITEM_DAILY 69, {x}, {z}, {ident}, {screen}\n')
 

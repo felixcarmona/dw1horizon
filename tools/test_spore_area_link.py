@@ -1,5 +1,7 @@
 """Screen 21 (MIHA03) sits between the Spore Area (233) and the Plains (19); only exit targets change."""
 import importlib.util
+import json
+import re
 from pathlib import Path
 import sys
 import unittest
@@ -46,6 +48,40 @@ class SporeAreaLink(unittest.TestCase):
         _, m = load('MIHA03')
         self.assertTrue(recipe.joins(m, 0, 2))
         self.assertTrue(recipe.joins(m, 2, 0))
+
+
+class VariantHoldsNothing(unittest.TestCase):
+    """Screen 21 is on the main route now: its Centarumon, Unimon recruit, Vademon circles and chests are gone, 234's stay."""
+    ZONE = ROOT / 'story/base/zones/mt-panorama-spore-area'
+
+    def script(self, folder):
+        return (self.ZONE / folder / 'script.py').read_text()
+
+    def test_no_placed_digimon(self):
+        self.assertEqual(json.loads((ROOT / 'content/maps/MIHA03.json').read_text())['digimon'], [])
+
+    def test_script_of_21_has_no_recruit_circles_or_chests(self):
+        s = self.script('s022-21')
+        for gone in ('spawn_chest', 'recruit(', 'send_to_city', 'Species.Unimon', 'Species.Vademon', 'area.npc', 'on_talk',
+                     'mystery_circles', 'vademon_encounter_ready', '696', '697', '698', 'text.s022.sec5'):
+            self.assertNotIn(gone, s)
+        self.assertIn('spawn_item(', s)                     # the ground mushrooms stay
+        self.assertIn('sections(254, 61)', s)
+
+    def test_the_other_maps_keep_what_21_lost(self):
+        s234, s233 = self.script('s190-234'), self.script('s189-233')
+        self.assertEqual(len(re.findall(r'spawn_chest\(', s234)), 3)
+        for flag in (696, 697, 698):
+            self.assertIn(f'trigger({flag})', s234)
+        self.assertIn('recruit(Species.Vademon)', s234)
+        self.assertIn('mystery_circles_first_seen.set()', s234)
+        self.assertIn('send_to_city(line=t5.u15, species=Species.Unimon', s233)
+        self.assertIn('area.npc(Species.Unimon153, slot=0)', s233)
+
+    def test_the_three_doors_stay(self):
+        for name, slot, target in (('MIHA03', 0, (233, 2)), ('MIHA03', 1, (19, 1)), ('MIHA03', 2, (19, 2))):
+            m, new = load(name)
+            self.assertEqual((new.warps[slot]['targetMap'], new.warps[slot]['targetExit']), target)
 
 
 if __name__ == '__main__':

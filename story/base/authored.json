@@ -422,9 +422,9 @@
       "authored_sha256": "7e0a1aac4bf659755760df774cdfe68e263f47d4bdc5ef1050557721715f7227"
     },
     "zones/mt-panorama-spore-area/s022-21/script.py": {
-      "original_sha256": "1b265e95bec45cbb490c2746ea48a89dc975bde80a4ca13b6c4467cf9db105cc",
-      "reason": "Daily ground finds: ordinary food and utility floor 8%, single-stat food 3%; preserve permanent reward exceptions and Amida companion odds",
-      "authored_sha256": "d9ba1d6d3222db28892f4ab616d16cf069a3979ace95b7c8d79dabf6ae6f1074"
+      "original_sha256": "0f0d11ee1a059b38b330ace44bf715d696d07aabab9d5e5ba0b717b232f70506",
+      "reason": "Daily ground finds: ordinary food and utility floor 8%, single-stat food 3%; preserve permanent reward exceptions and Amida companion odds; the variant on the main route (screen 21) has no Centarumon, Unimon recruit, Vademon circles or chests (flags 696-698 stay with screen 234)",
+      "authored_sha256": "140be45a64c24719797503b67c4cffa3b145fcc9d9de3956e772b3010c960760"
     },
     "zones/mt-panorama-spore-area/s189-233/script.py": {
       "original_sha256": "010e6de53b54f1aea4bbdad8527520535c90ca45b313f82082f019153b2c49ad",
