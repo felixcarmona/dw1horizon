@@ -33,18 +33,14 @@ def talk():
     say("Every stone of this yard I set myself.", "In the tunnels nobody came back to thank me. Here you all walk on it.")
 
 
-@koromon.on_talk(when=pstat(162) != 0 and not trigger(CARD_RIVAL_KOROMON) and pstat(139) != 4)
-def card_duel_koromon():
-    tamer.say(t("card_duel.offer"))
-    if ask(yes=text.s219.sec51.m2.o0, no=text.s219.sec51.m0.o1):
-        pstat(138).set(29)
-        jump_to_script(219, 52)
-    pstat(139).set(4)
-    return koromon.talk()
-
-
 @koromon.on_talk
-def talk():    # the gym's own Koromon talk (base s108 section 5)
+def talk():    # the card rival's offer first, then the gym's own Koromon talk (base s108 section 5)
+    if pstat(162) != 0 and not trigger(CARD_RIVAL_KOROMON) and pstat(139) != 4:
+        tamer.say(t("card_duel.offer"))
+        if ask(yes=text.s219.sec51.m2.o0, no=text.s219.sec51.m0.o1):
+            pstat(138).set(29)
+            jump_to_script(219, 52)
+        pstat(139).set(4)
     if engine.prosperity >= 40:
         say(t5.u0)
         return
