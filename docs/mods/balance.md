@@ -619,6 +619,7 @@ The extended City roster has 18 Rookies, 34 Champions and 20 Ultimates, worth 14
 
 ## 6.3 Vending machines
 
+Each machine shows its whole stock in one four-row menu (the narrator's, without a name row); Cancel leaves.
 All listed prices are in bits. Item values use the best repeatable conversion exit, including Mojyamon chains.
 
 | Machine | Stock | Rule |
