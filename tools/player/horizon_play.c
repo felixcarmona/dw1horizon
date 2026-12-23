@@ -183,10 +183,12 @@ static int online_arena_pick = -1;   /* --online-arena NAME found in online_aren
 static char online_previews[1024];    /* --online-previews DIR: the map menu's pictures (online_preview_draw) */
 static int preview_screen = -1;       /* the screen whose picture quick-save thumbnail slot 7 holds now, -1 none */
 static void online_log(const char *line) { SDL_Log("%s", line); }   /* (SDL_Log is safe from another thread) */
+static char diag_url[512];   /* where the DIAGNOSTICS card uploads its zip (https://HOST/diag); empty: nowhere */
 static void online_option(const char *k, const char *v) {
   if (!strcmp(k, "online")) snprintf(online_url, sizeof online_url, "%s", v);
   else if (!strcmp(k, "online_room")) snprintf(online_room, sizeof online_room, "%s", v);
   else if (!strcmp(k, "online_ca")) snprintf(online_ca, sizeof online_ca, "%s", v);
+  else if (!strcmp(k, "online_diag")) snprintf(diag_url, sizeof diag_url, "%s", v);
   else if (!strcmp(k, "online_arena")) snprintf(online_arena_name, sizeof online_arena_name, "%s", v);
   else if (!strcmp(k, "online_previews")) snprintf(online_previews, sizeof online_previews, "%s", v);
 }
@@ -874,6 +876,7 @@ static void settings_load(void) {
     if (sscanf(line, "ff_sound %d", &v) == 1 && (v == 0 || v == 1)) menu_ff_sound = v;
     if (sscanf(line, "auto_pause %d", &v) == 1 && (v == 0 || v == 1)) menu_auto_pause = v;
     if (sscanf(line, "auto_res %d", &v) == 1 && (v == 0 || v == 1)) menu_auto_res = v;
+    if (sscanf(line, "show_fps %d", &v) == 1 && (v == 0 || v == 1)) menu_show_fps = v;
     if (sscanf(line, "pgxp %d", &v) == 1 && (v == 0 || v == 1)) menu_pgxp = v;
     if (sscanf(line, "xbr %d", &v) == 1 && (v == 0 || v == 1) && !filter_seen) menu_filter = v ? FILTER_XBR : FILTER_OFF;   /* settings of 0.0.12 and before */
     if (sscanf(line, "filter %15s", word) == 1)
@@ -903,6 +906,7 @@ static void settings_save(void) {
   fprintf(f, "ff_sound %d\n", menu_ff_sound);
   fprintf(f, "auto_pause %d\n", menu_auto_pause);
   fprintf(f, "auto_res %d\n", menu_auto_res);
+  fprintf(f, "show_fps %d\n", menu_show_fps);
   fprintf(f, "pgxp %d\nfilter %s\n", menu_pgxp, filter_words[menu_filter >= FILTER_OFF && menu_filter <= FILTER_XBR ? menu_filter : FILTER_OFF]);
   fprintf(f, "touch_size %d\ntouch_opacity %d\nstick %d\n", overlay_touch_size, overlay_touch_alpha, overlay_touch_stick);
   fprintf(f, "touch_extra %d\nqs_slot %d\n", overlay_touch_extra, qs_touch_slot);
@@ -1687,6 +1691,38 @@ static uint8_t *qs_ram_ptr(size_t *n) {
   return core.get_memory_data(RETRO_MEMORY_SYSTEM_RAM);
 }
 
+/* ---- DIAGNOSTICS UPLOAD: the zip below also goes to the server this build was made for (POST https://HOST/diag, the
+ * online battles' host: server/online/server/diag.go), which answers a short id for the player to quote. The file stays
+ * in the data folder whatever happens. diag_url: "diag=URL" in options.txt or --diag-url ("off": never), else from the
+ * build's server. */
+static SDL_atomic_t diag_up_state;   /* 0 none, 1 going, 2 sent (diag_up_id), 3 failed */
+static char diag_up_id[16], diag_up_path[1500], diag_up_name[96];
+static bool diag_keep;               /* --diag-keep: the zip stays in Diagnostics/ (tests read it) */
+static uint8_t *diag_up_body; static size_t diag_up_n;
+static bool diag_up_shown;           /* the menu's wait screen is up */
+static int diag_upload_thread(void *arg) {
+  (void)arg;
+  char out[256] = "", err[160] = "", hdr[200]; int status = 0;
+  snprintf(hdr, sizeof hdr, "Content-Type: application/zip\r\nX-Horizon-Version: %s\r\n", HORIZON_VERSION);
+  int n = ows_http("POST", diag_url, hdr, (const char *)diag_up_body, diag_up_n, online_ca[0] ? online_ca : NULL, 60000, &status, out, sizeof out, err, sizeof err);
+  free(diag_up_body); diag_up_body = NULL;
+  size_t k = 0;
+  if (n > 0 && status == 200) for (const char *c = out; k + 1 < sizeof diag_up_id && ((*c >= 'A' && *c <= 'Z') || (*c >= '0' && *c <= '9')); c++) diag_up_id[k++] = *c;
+  diag_up_id[k] = 0;
+  bool ok = k >= 4;
+  if (ok) SDL_Log("diagnostics: uploaded (%lld KB), id %s", (long long)(diag_up_n / 1024), diag_up_id);
+  else SDL_Log("diagnostics: not uploaded (status %d%s%s)", status, err[0] ? ", " : "", err);
+  SDL_AtomicSet(&diag_up_state, ok ? 2 : 3);
+  return 0;
+}
+/* the upload's address from the online server's: wss://HOST/ws -> https://HOST/diag */
+static void diag_url_from(const char *ws) {
+  const char *h = !strncmp(ws, "wss://", 6) ? ws + 6 : !strncmp(ws, "ws://", 5) ? ws + 5 : NULL;
+  if (!h) return;
+  size_t hn = strcspn(h, "/");
+  if (hn) snprintf(diag_url, sizeof diag_url, "%s://%.*s/diag", ws[2] == 's' ? "https" : "http", (int)hn, h);
+}
+
 /* ---- DIAGNOSTICS: one zip with what a bug report needs, and nothing personal ----
  * report.txt (versions, the machine, the settings, the disc's checksum, where the game stands, the last log lines), the
  * whole log, the console's main memory and video memory, the picture, and the memory card files. Every text goes through
@@ -1758,6 +1794,13 @@ static long long free_disk_mb(void) {
 #endif
 }
 
+/* not uploaded (no server, no network, a refusal): an error, and the zip is not kept (--diag-keep keeps it, for tests) */
+static void diag_failed(bool in_menu) {
+  if (!diag_keep) remove(diag_up_path);
+  if (in_menu) menu_file_result(false, tr(T_DG_NOT_UPLOADED), tr(T_DG_RETRY), "", "");
+  else overlay_set_notice(tr(T_DG_NOT_UPLOADED), SDL_GetTicks() + 15000);
+}
+
 static void do_diagnostics(void) {
   char *rep = malloc(400 * 1024);
   if (!rep) { menu_file_result(false, tr(T_QR_SAVE_FAILED), tr(T_NO_MEMORY), "", ""); return; }
@@ -1806,7 +1849,15 @@ static void do_diagnostics(void) {
   R("\n[settings.txt]\n");
   { char sp[1300]; snprintf(sp, sizeof sp, "%s/settings.txt", save_dir); uint8_t *b = NULL; size_t n = read_whole(sp, &b, 4096);
     if (n) { b[n] = 0; R("%s", (char *)b); } else R("(none: the defaults)\n"); free(b); }
-  R("\n[in use]\nresolution scale %d, game speed %d, volume %d, auto pause %d, auto resolution %d (scale in use %d), auto update %d\n", menu_scale, menu_speed, menu_volume, menu_auto_pause, menu_auto_res, ar_scales[ar_now], menu_auto_update);
+  R("\n[options.txt]\n");
+  { char sp[1300]; snprintf(sp, sizeof sp, "%s/options.txt", save_dir); uint8_t *b = NULL; size_t n = read_whole(sp, &b, 4096);
+    if (n) { b[n] = 0; R("%s%s", (char *)b, b[n - 1] == '\n' ? "" : "\n"); } else R("(none)\n"); free(b); }
+  R("\n[files in the data folder] (bytes; -1: not there)\n");
+  { const char *fs[] = {"settings.txt", "options.txt", "horizon-play.log", "duckstation_shared_card_1.mcd", "duckstation_shared_card_2.mcd", "resume.state", "last-disc.txt", "quicksaves/disc-id.txt"};
+    for (size_t i = 0; i < sizeof fs / sizeof fs[0]; i++) { char fp[1300]; snprintf(fp, sizeof fp, "%s/%s", save_dir, fs[i]); R("%s: %lld\n", fs[i], (long long)upd_file_size(fp)); }
+    for (int q = 0; q < 8; q++) { char fp[1300]; long long z = upd_file_size(qs_slot_path(q, fp, sizeof fp)); if (z > 0) R("quicksaves/slot%d.hqs: %lld\n", q + 1, z); } }
+  R("\n[online]\nserver: %s\ndiagnostics upload: %s\n", online_url[0] ? "set" : "off", diag_url[0] ? "on" : "off");
+  R("\n[in use]\nresolution scale %d, game speed %d, volume %d, auto pause %d, auto resolution %d (scale in use %d), show fps %d, auto update %d\n", menu_scale, menu_speed, menu_volume, menu_auto_pause, menu_auto_res, ar_scales[ar_now], menu_show_fps, menu_auto_update);
   R("\n[last log lines]\n");
   { char *tail = malloc(160 * 1024); if (tail) { diag_log_tail(tail, 160 * 1024, 400); R("%s", tail); free(tail); } }
 #undef R
@@ -1832,7 +1883,7 @@ static void do_diagnostics(void) {
     size_t vn = core.get_memory_size ? core.get_memory_size(RETRO_MEMORY_VIDEO_RAM) : 0;
     uint8_t *vram = vn ? core.get_memory_data(RETRO_MEMORY_VIDEO_RAM) : NULL;
     if (vram && vn) zw_add(z, "video-ram.bin", vram, vn, 1, when);
-    else if (core.serialize && core.serialize_size) {   /* no direct view of the video memory: the whole snapshot holds it */
+    if (game_started && core.serialize && core.serialize_size) {   /* the whole machine as it stands (video and sound memory, the disc drive, the processor) */
       size_t sn = core.serialize_size(); void *sb = sn ? malloc(sn) : NULL;
       if (sb && core.serialize(sb, sn)) { diag_scrub_binary(sb, sn); zw_add(z, "state.bin", sb, sn, 1, when); }
       free(sb);
@@ -1851,13 +1902,39 @@ static void do_diagnostics(void) {
   free(rep_s);
   if (!ok) { remove(path); SDL_Log("diagnostics: cannot write %s", path); menu_file_result(false, tr(T_QR_SAVE_FAILED), tr(T_DG_NOT_WRITTEN), "", ""); return; }
   SDL_Log("diagnostics: %s (%lld KB)", path, (long long)upd_file_size(path) / 1024);
-  char l2[200], l3[200] = "";
-  snprintf(l2, sizeof l2, "Diagnostics/%s", name);
-  if (export_outside(path, false, name, "application/zip")) snprintf(l3, sizeof l3, tr(T_ALSO_IN), "DOCUMENTS/Digimon World Horizon");
-#ifdef __ANDROID__
-  else snprintf(l3, sizeof l3, tr(T_NOT_COPIED), "DOCUMENTS");
-#endif
-  menu_file_result(true, tr(T_DG_SAVED), tr(T_DG_SEND), l2, l3);
+  snprintf(diag_up_path, sizeof diag_up_path, "%s", path); snprintf(diag_up_name, sizeof diag_up_name, "%s", name);
+  if (diag_url[0] && SDL_AtomicGet(&diag_up_state) != 1) {   /* to the server: a thread sends it, the menu waits (diag_upload_poll) */
+    diag_up_body = NULL; diag_up_n = read_whole(path, &diag_up_body, 64u << 20);
+    if (diag_up_n && diag_up_n == (size_t)upd_file_size(path)) {
+      SDL_AtomicSet(&diag_up_state, 1);
+      SDL_Thread *t = SDL_CreateThread(diag_upload_thread, "diagnostics-upload", NULL);
+      if (t) { SDL_DetachThread(t); diag_up_shown = true; menu_file_busy(tr(T_DG_UPLOADING), tr(T_DG_UPLOAD_WAIT), ""); return; }
+      SDL_AtomicSet(&diag_up_state, 0);
+    }
+    free(diag_up_body); diag_up_body = NULL;
+    diag_failed(true);
+    return;
+  }
+  SDL_Log("diagnostics: not uploaded (this build has no server)");
+  diag_failed(true);
+}
+
+/* each frame: the upload's end goes to the menu's screen, or over the game when the player left that screen */
+static void diag_upload_poll(void) {
+  int st = SDL_AtomicGet(&diag_up_state);
+  if (st == 1 && diag_up_shown && menu_file_busy_stop()) diag_up_shown = false;   /* a press while it goes: the menu is back, the upload goes on */
+  if (st < 2) return;
+  SDL_AtomicSet(&diag_up_state, 0);
+  bool shown = diag_up_shown && menu_open;
+  diag_up_shown = false;
+  if (st == 2) {   /* sent: the id is what the player needs, the file is not kept */
+    char line[200]; snprintf(line, sizeof line, tr(T_DG_ID), diag_up_id);
+    if (!diag_keep) remove(diag_up_path);
+    char up[1300]; snprintf(up, sizeof up, "%s/Diagnostics/uploaded.txt", save_dir);   /* the ids sent, to find one later */
+    FILE *f = open_utf8(up, "ab"); if (f) { fprintf(f, "%s %s\n", diag_up_id, diag_up_name); fclose(f); }
+    if (shown) menu_file_result(true, tr(T_DG_UPLOADED), line, tr(T_DG_QUOTE), "");
+    else { char nt[240]; snprintf(nt, sizeof nt, "%s\n%s", tr(T_DG_UPLOADED), line); overlay_set_notice(nt, SDL_GetTicks() + 15000); }
+  } else diag_failed(shown);
 }
 
 
@@ -2317,6 +2394,8 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--online") && i + 1 < argc) online_option("online", argv[++i]);
     else if (!strcmp(argv[i], "--online-room") && i + 1 < argc) online_option("online_room", argv[++i]);
     else if (!strcmp(argv[i], "--online-ca") && i + 1 < argc) online_option("online_ca", argv[++i]);
+    else if (!strcmp(argv[i], "--diag-url") && i + 1 < argc) online_option("online_diag", argv[++i]);
+    else if (!strcmp(argv[i], "--diag-keep")) diag_keep = true;
     else if (!strcmp(argv[i], "--online-arena") && i + 1 < argc) online_option("online_arena", argv[++i]);
     else if (!strcmp(argv[i], "--online-previews") && i + 1 < argc) online_option("online_previews", argv[++i]);
     else if (!strcmp(argv[i], "--screenshot") && i + 1 < argc) screenshot_path = argv[++i];
@@ -2599,6 +2678,11 @@ int main(int argc, char **argv) {
   }
   snprintf(resume_path, sizeof resume_path, "%s/resume.state", save_dir);
   bool resumed = resume_load();   /* (after the context: the snapshot's video memory goes into it) */
+  if (!strcmp(diag_url, "off")) diag_url[0] = 0;   /* (online_diag=off: the zip stays in the data folder) */
+#ifdef HORIZON_ONLINE_URL
+  else if (!diag_url[0]) diag_url_from(HORIZON_ONLINE_URL);   /* a release's own server, whatever the online battles are set to */
+#endif
+  if (!strncmp(diag_url, "https:", 6) && !ows_has_tls()) diag_url[0] = 0;
   if (!strcmp(online_url, "off")) { online_url[0] = 0; online_off = 1; }   /* (online=off / --online off: the player's own choice) */
 #ifdef HORIZON_ONLINE_URL
   if (!online_url[0] && !online_off) snprintf(online_url, sizeof online_url, "default");   /* a release build is made for a server: on unless asked off */
@@ -2747,6 +2831,7 @@ int main(int argc, char **argv) {
         if (k[SDL_SCANCODE_LEFT]) menu_bits |= 1u << RETRO_DEVICE_ID_JOYPAD_LEFT;
         if (k[SDL_SCANCODE_RIGHT]) menu_bits |= 1u << RETRO_DEVICE_ID_JOYPAD_RIGHT;
         if (frame % 30 == 0) bg_ui(!booting);
+        diag_upload_poll();
         int a = menu_frame(menu_bits);
         if (a != MENU_NONE) SDL_Log("menu: action %d", a);
         if (a == MENU_RESTART) { card_save(); restart_asked = true; }
@@ -2764,7 +2849,7 @@ int main(int argc, char **argv) {
         }
         else if (a == MENU_SCREENSHOT) do_screenshot();
         else if (a == MENU_DIAG) do_diagnostics();
-        else if (a == MENU_TOUCHPAD || a == MENU_SPEED || a == MENU_VOLUME || a == MENU_FFSOUND || a == MENU_AUTOPAUSE || a == MENU_AUTORES) {
+        else if (a == MENU_TOUCHPAD || a == MENU_SPEED || a == MENU_VOLUME || a == MENU_FFSOUND || a == MENU_AUTOPAUSE || a == MENU_AUTORES || a == MENU_SHOWFPS) {
           if (a == MENU_SPEED) overlay_fast_off();
           if (a == MENU_AUTORES && !menu_auto_res && ar_now != ar_cap) ar_apply(ar_cap);   /* NO: back to the chosen scale */
           settings_save();
@@ -2872,6 +2957,7 @@ int main(int argc, char **argv) {
         overlay_set_new_version(tag); SDL_Log("a newer release: %s", tag); menu_show_update();
       }
     }
+    diag_upload_poll();
     if (online && frame % 20 == 3) {   /* online: tell the player what the server's answers mean (version, closed, unreachable) */
       static int shown_kind, shown_key; OnStatus ost; char nt[160]; int nkey;
       on_status(online, &ost);

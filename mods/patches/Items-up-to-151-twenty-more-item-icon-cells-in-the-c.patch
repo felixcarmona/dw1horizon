@@ -1,0 +1,78 @@
+From ddae7692ff725c9d37b343bba5764001d174bdb3 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Fri, 18 Dec 2026 13:41:17 +0000
+Subject: [PATCH] Items up to 151: twenty more item icon cells, in the chart
+ sheet and beside EX
+
+---
+ src/main/utils2.c | 47 ++++++++++++++++++++++++++++++++++++-----------
+ 1 file changed, 36 insertions(+), 11 deletions(-)
+
+diff --git a/src/main/utils2.c b/src/main/utils2.c
+index ef26d8c..1c519f8 100644
+--- a/src/main/utils2.c
++++ b/src/main/utils2.c
+@@ -331,14 +331,25 @@ void renderItemSprite(ItemId type, int16_t x, int16_t y, int32_t layer) /* MOD:
+ 	GsSetWorkBase((PACKET *)prim);
+ }
+ 
+-/* MOD: the 128-cell sheet (320,0) has no free cell, so items past the disc's 128 have a page of their own: one more
+- * 4 bpp TIM at the end of ETCTIM.BIN (tools/item_icon_art.py) puts their icons in the free corner of the CLUT strip,
+- * VRAM 240..255 x 488..503, four 16x16 cells in a row; loadStackedTIMFile uploads it with the sheet. Same palette
+- * rows (ITEM_CLUT_DATA). Callers set the sheet's tpage first; it is replaced here for those items (fishing's bait
+- * sprites draw the sheet on their own, but bait is never a new item). */
+-#define MOD_ITEM_ICONS_X	240
+-#define MOD_ITEM_ICONS_Y	488
+-_Static_assert(NUM_ITEMS - NUM_ORIGINAL_ITEMS <= 4, "the page of new item icons holds four cells");
++/* MOD: the 128-cell sheet (320,0) has no free cell, so items past the disc's 128 take their icons from three pages
++ * elsewhere in VRAM, 4 bpp 16x16 cells in a row, same palette rows (ITEM_CLUT_DATA); tools/item_icon_art.py writes
++ * them. Page 0: one more TIM at the end of ETCTIM.BIN, the free corner of the CLUT strip, 240..255 x 488..503, ids
++ * 128..131. Page 1: an empty band of the chart sheet SBOY (512,256), 528..575 x 416..431, stamped into that TIM in
++ * ETCTIM.BIN and in ETCDAT/SBOY.TIM (the arena reloads it), ids 132..143. Page 2: the effects page's free band beside
++ * EX, 768..799 x 432..447, one more TIM in ETCTIM.BIN, ids 144..151. loadStackedTIMFile uploads them with the sheet.
++ * Callers set the sheet's tpage first; it is replaced here for those items (fishing's bait sprites draw the sheet on
++ * their own, but bait is never a new item). */
++#define MOD_ITEM_PAGE0_X	240
++#define MOD_ITEM_PAGE0_Y	488
++#define MOD_ITEM_PAGE0_CELLS	4
++#define MOD_ITEM_PAGE1_X	528
++#define MOD_ITEM_PAGE1_Y	416
++#define MOD_ITEM_PAGE1_CELLS	12
++#define MOD_ITEM_PAGE2_X	768
++#define MOD_ITEM_PAGE2_Y	432
++#define MOD_ITEM_PAGE2_CELLS	8
++_Static_assert(NUM_ITEMS - NUM_ORIGINAL_ITEMS <= MOD_ITEM_PAGE0_CELLS + MOD_ITEM_PAGE1_CELLS + MOD_ITEM_PAGE2_CELLS,
++	       "the pages of new item icons hold 24 cells");
+ 
+ void setItemTexture(POLY_FT4 *prim, ItemId type) /* MOD: was u8 */
+ {
+@@ -348,9 +359,23 @@ void setItemTexture(POLY_FT4 *prim, ItemId type) /* MOD: was u8 */
+ 	uint8_t h;
+ 
+ 	if (type >= NUM_ORIGINAL_ITEMS) {
+-		prim->tpage = getTPage(0, 0, MOD_ITEM_ICONS_X & ~63, MOD_ITEM_ICONS_Y & ~255);
+-		u = (MOD_ITEM_ICONS_X & 63) * 4 + (type - NUM_ORIGINAL_ITEMS) * 16;
+-		v = MOD_ITEM_ICONS_Y & 255;
++		int32_t cell = type - NUM_ORIGINAL_ITEMS;
++
++		if (cell < MOD_ITEM_PAGE0_CELLS) {
++			prim->tpage = getTPage(0, 0, MOD_ITEM_PAGE0_X & ~63, MOD_ITEM_PAGE0_Y & ~255);
++			u = (MOD_ITEM_PAGE0_X & 63) * 4;
++			v = MOD_ITEM_PAGE0_Y & 255;
++		} else if ((cell -= MOD_ITEM_PAGE0_CELLS) < MOD_ITEM_PAGE1_CELLS) {
++			prim->tpage = getTPage(0, 0, MOD_ITEM_PAGE1_X & ~63, MOD_ITEM_PAGE1_Y & ~255);
++			u = (MOD_ITEM_PAGE1_X & 63) * 4;
++			v = MOD_ITEM_PAGE1_Y & 255;
++		} else {
++			cell -= MOD_ITEM_PAGE1_CELLS;
++			prim->tpage = getTPage(0, 0, MOD_ITEM_PAGE2_X & ~63, MOD_ITEM_PAGE2_Y & ~255);
++			u = (MOD_ITEM_PAGE2_X & 63) * 4;
++			v = MOD_ITEM_PAGE2_Y & 255;
++		}
++		u += cell * 16;
+ 	} else {
+ 		u = (type % 16) * 16;
+ 		v = (type / 16) * 16;
+-- 
+2.55.0
+

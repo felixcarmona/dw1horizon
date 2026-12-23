@@ -165,6 +165,7 @@ class Rig:
         self.meshed = sorted(self.local)
         self.tris = {b: np.array([t for bb, t in tris if bb == b], int).reshape(-1, 3) for b in self.meshed}
         self._clips = clips              # {slot: (frames (F, nb, 9), loop)} or a callable slot -> that or None
+        self.sid = None
 
     @classmethod
     def from_mmd(cls, data, bones, sid=None):
@@ -190,6 +191,7 @@ class Rig:
                     sid = os.path.basename(path).split('-')[0]
                     break
         result.proportion_groups = groups_for(sid, bones) or {}
+        result.sid = None if sid is None else int(sid)
         return result
 
     def frames(self, slot):
@@ -292,6 +294,10 @@ def check_sizes(data, bones):
             for s, idx in enumerate(model.anims.table) if idx is not None}
 
 
+# bones a species' field centring leaves out: a sprout swaying over the body must not push the body off its shadow
+FIELD_LOOSE = {473: (3, 4, 5)}
+
+
 def horizontal_centroids(clip):
     """Per-tick centroid of distinct referenced points per rigid piece (x, z).
 
@@ -302,7 +308,7 @@ def horizontal_centroids(clip):
     pieces = []
     for bone, vertices in clip.V.items():
         used = np.unique(clip.rig.tris[bone])
-        if not len(used):
+        if not len(used) or bone in FIELD_LOOSE.get(clip.rig.sid, ()):
             continue
         _, first = np.unique(clip.rig.local[bone][used], axis=0, return_index=True)
         pieces.append(vertices[:, used[first], :])

@@ -1,12 +1,13 @@
-# 361, the Scrap Office: Datamon, from Factorial Town, buys and sells what the island throws away (the game's buy/sell menu).
+# 361, the Scrap Office: Wizardmon, from the Grey Lord's Mansion, reads Datamon's files aloud.
 # Pumpkinmon, from the Toy Mansion's nights, gives one hot vegetable once per game day (a roll of 100: 16 each Muscle Yam,
 # Calm Berry, Power Fruit, Power Ice, Speed Leaf and Sage Fruit, 4 Deluxe Mushroom); a missed day is lost. A full bag
-# takes nothing and does not use the day.
+# takes nothing and does not use the day: he says so and the day stays open. Trick or Treat: either
+# answer, then half of the days there is no treat (that uses the day).
 from dw import *
-from ..state import new_challenger, CH_DATAMON, CH_PUMPKINMON, daily_gifts
+from ..state import new_challenger, CH_WIZARDMON, CH_PUMPKINMON, PUMPKINMON_GIFT_DAY_0, PUMPKINMON_GIFT_DAY_1, PUMPKINMON_GIFT_DAY_2, PUMPKINMON_GIFT_DAY_3, PUMPKINMON_GIFT_DAY_4
 
 scrap_office = new_screen(361, map="build/what-the-island-forgot-maps/screens/BARR05.MAP")
-datamon = scrap_office.npc(Species.Datamon, at=(0, -250), range=0, when=recruited(Species.Datamon))
+wizardmon = scrap_office.npc(Species.Wizardmon, at=(0, -250), range=0, when=recruited(Species.Wizardmon))
 pumpkinmon = scrap_office.npc(Species.Pumpkinmon, at=(450, -650), range=0, when=recruited(Species.Pumpkinmon))
 
 
@@ -15,95 +16,137 @@ pumpkinmon = scrap_office.npc(Species.Pumpkinmon, at=(450, -650), range=0, when=
 def challenger_out():
     engine.music_mode.set(0)
     music(28)                     # File City's, as on the city's own screens
-    if new_challenger == CH_DATAMON:
-        datamon.leave()
+    if new_challenger == CH_WIZARDMON:
+        wizardmon.leave()
     if new_challenger == CH_PUMPKINMON:
         pumpkinmon.leave()
 
 
-@datamon.on_talk
+@wizardmon.on_talk
 def talk():
-    say("Everything lost ends up in a file. Sell me what you have two of, buy what somebody else had two of.")
-    shop(Item.PortPotty, Item.EnemyRepel, Item.EnemyBell, Item.RestPillow, Item.Bandage)
+    say("Datamon files what is lost, and I read the files aloud.", "In the Mansion the pages went blank. Here the words stay.")
 
 
 TODAY = 88            # scratch: 1 when Pumpkinmon has given today
 LEFT = 89             # scratch: the countdown
-SAVED = 87            # scratch: daily_gifts counted down; then today's givers (0-7)
-ME = 2                # Pumpkinmon's mark in daily_gifts (1 Mushroomon, 2 Pumpkinmon, 4 a weather visitor)
+CHOSE = 86            # scratch: 1 when the tamer answered Trick
+SAVED = 87            # scratch: the saved day read back, then counted down with LEFT
 
 
 def gift_was_today():
     pstat(TODAY).set(0)
     pstat(LEFT).set(clock.day)
     pstat(LEFT).add(1)
-    pstat(SAVED).set(daily_gifts)
-    while pstat(SAVED) >= 8:
-        if pstat(LEFT) == 0:
+    pstat(SAVED).set(0)
+    if trigger(PUMPKINMON_GIFT_DAY_0):
+        pstat(SAVED).add(1)
+    if trigger(PUMPKINMON_GIFT_DAY_1):
+        pstat(SAVED).add(2)
+    if trigger(PUMPKINMON_GIFT_DAY_2):
+        pstat(SAVED).add(4)
+    if trigger(PUMPKINMON_GIFT_DAY_3):
+        pstat(SAVED).add(8)
+    if trigger(PUMPKINMON_GIFT_DAY_4):
+        pstat(SAVED).add(16)
+    while pstat(LEFT) >= 1:
+        if pstat(SAVED) == 0:
             break
         pstat(LEFT).sub(1)
-        pstat(SAVED).sub(8)
-    if pstat(LEFT) == 0 and pstat(SAVED) < 8:
-        if pstat(SAVED) == 2 or pstat(SAVED) == 3 or pstat(SAVED) == 6 or pstat(SAVED) == 7:
-            pstat(TODAY).set(1)
-    else:
-        pstat(SAVED).set(0)       # another day: nobody has given yet
+        pstat(SAVED).sub(1)
+    if pstat(LEFT) == 0 and pstat(SAVED) == 0:
+        pstat(TODAY).set(1)
 
 
 def mark_given():
-    gift_was_today()
-    daily_gifts.set(0)
     pstat(LEFT).set(clock.day)
     pstat(LEFT).add(1)
-    while pstat(LEFT) >= 1:
-        daily_gifts.add(8)
+    if pstat(LEFT) >= 16:
+        pstat(LEFT).sub(16)
+        trigger(PUMPKINMON_GIFT_DAY_4).set()
+    else:
+        trigger(PUMPKINMON_GIFT_DAY_4).clear()
+    if pstat(LEFT) >= 8:
+        pstat(LEFT).sub(8)
+        trigger(PUMPKINMON_GIFT_DAY_3).set()
+    else:
+        trigger(PUMPKINMON_GIFT_DAY_3).clear()
+    if pstat(LEFT) >= 4:
+        pstat(LEFT).sub(4)
+        trigger(PUMPKINMON_GIFT_DAY_2).set()
+    else:
+        trigger(PUMPKINMON_GIFT_DAY_2).clear()
+    if pstat(LEFT) >= 2:
+        pstat(LEFT).sub(2)
+        trigger(PUMPKINMON_GIFT_DAY_1).set()
+    else:
+        trigger(PUMPKINMON_GIFT_DAY_1).clear()
+    if pstat(LEFT) >= 1:
         pstat(LEFT).sub(1)
-    if pstat(SAVED) == 1 or pstat(SAVED) == 3 or pstat(SAVED) == 5 or pstat(SAVED) == 7:
-        daily_gifts.add(1)
-    if pstat(SAVED) == 2 or pstat(SAVED) == 3 or pstat(SAVED) == 6 or pstat(SAVED) == 7:
-        daily_gifts.add(2)
-    if pstat(SAVED) == 4 or pstat(SAVED) == 5 or pstat(SAVED) == 6 or pstat(SAVED) == 7:
-        daily_gifts.add(4)
-    daily_gifts.add(ME)
+        trigger(PUMPKINMON_GIFT_DAY_0).set()
+    else:
+        trigger(PUMPKINMON_GIFT_DAY_0).clear()
+
+
+def give_treat(roll: int):
+    if roll < 16:
+        give(Item.MuscleYam)
+    elif roll < 32:
+        give(Item.CalmBerry)
+    elif roll < 48:
+        give(Item.PowerFruit)
+    elif roll < 64:
+        give(Item.PowerIce)
+    elif roll < 80:
+        give(Item.SpeedLeaf)
+    elif roll < 96:
+        give(Item.SageFruit)
+    else:
+        give(Item.Deluxmushrm)
 
 
 @pumpkinmon.on_talk
 def talk():
     gift_was_today()
     if pstat(TODAY) == 1:
-        say("One treat a day, or it is not a treat. Come back tomorrow.")
-    else:
-        say("Trick or treat! Here is today's treat.")
+        say("One Trick or Treat a day, or it's not fair. Try again tomorrow.")
+        return
+    say("Trick or Treat?")
+    pstat(CHOSE).set(0)
+    match choose(a="Trick", b="Treat"):          # the odds are the same for both: half of the days there is a treat
+        case "a":
+            pstat(CHOSE).set(1)
+        case "b":
+            pass
+        case _:                                  # the cancel button leaves: the day is not used
+            return
+    if random.chance(50):
         roll = random.roll(100)
+        give_treat(roll)
+        if engine.item_did_not_fit:                  # a full bag: he says so and the talk ends, the day is not used
+            say("Your bag is full, come try again when you have the space")
+            return
+        if pstat(CHOSE) == 1:
+            say("It was a Trick! Here is your Treat")
+        else:
+            say("Here is your Treat")
+        mark_given()
         if roll < 16:
-            give(Item.MuscleYam)
+            narrator.say("Received a {item Item.MuscleYam}.")
         elif roll < 32:
-            give(Item.CalmBerry)
+            narrator.say("Received a {item Item.CalmBerry}.")
         elif roll < 48:
-            give(Item.PowerFruit)
+            narrator.say("Received a {item Item.PowerFruit}.")
         elif roll < 64:
-            give(Item.PowerIce)
+            narrator.say("Received a {item Item.PowerIce}.")
         elif roll < 80:
-            give(Item.SpeedLeaf)
+            narrator.say("Received a {item Item.SpeedLeaf}.")
         elif roll < 96:
-            give(Item.SageFruit)
+            narrator.say("Received a {item Item.SageFruit}.")
         else:
-            give(Item.Deluxmushrm)
-        if engine.item_did_not_fit:
-            say("Your bag is full. Make some room first.")
+            narrator.say("Received a {item Item.Deluxmushrm}.")
+    else:
+        mark_given()
+        if pstat(CHOSE) == 1:
+            say("Too bad you don't want a Treat")
         else:
-            mark_given()
-            if roll < 16:
-                narrator.say("Received a {item Item.MuscleYam}.")
-            elif roll < 32:
-                narrator.say("Received a {item Item.CalmBerry}.")
-            elif roll < 48:
-                narrator.say("Received a {item Item.PowerFruit}.")
-            elif roll < 64:
-                narrator.say("Received a {item Item.PowerIce}.")
-            elif roll < 80:
-                narrator.say("Received a {item Item.SpeedLeaf}.")
-            elif roll < 96:
-                narrator.say("Received a {item Item.SageFruit}.")
-            else:
-                narrator.say("Received a {item Item.Deluxmushrm}.")
+            say("Trick! No item for you today")

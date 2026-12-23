@@ -3511,7 +3511,7 @@
  ],
  "s209.sec10.u6": [
   [
-   "- Coppa V-1 -",
+   "- Coppa V1 -",
    "Incorona il migliore dei",
    "Digimon della Versione 1.",
    "Incontri a tempo limitato.",
@@ -3522,7 +3522,7 @@
  ],
  "s209.sec10.u7": [
   [
-   "- Coppa V-2 -",
+   "- Coppa V2 -",
    "Incorona il migliore dei",
    "Digimon della Versione 2.",
    "Incontri a tempo limitato.",
@@ -3533,7 +3533,7 @@
  ],
  "s209.sec10.u8": [
   [
-   "- Coppa V-3 -",
+   "- Coppa V3 -",
    "Incorona il migliore dei",
    "Digimon della Versione 3.",
    "Incontri a tempo limitato.",
@@ -3544,7 +3544,7 @@
  ],
  "s209.sec10.u9": [
   [
-   "- Coppa V-4 -",
+   "- Coppa V4 -",
    "Incorona il migliore dei",
    "Digimon della Versione 4.",
    "Incontri a tempo limitato.",
@@ -3555,7 +3555,7 @@
  ],
  "s209.sec10.u10": [
   [
-   "- Coppa V-0 -",
+   "- Coppa V0 -",
    "Accesso: Penguinmon, Hagurumon,",
    "ToyAgumon, Gotsumon, Ninjamon,",
    "Tankmon, MegaSeadramon,",
@@ -3665,7 +3665,7 @@
  ],
  "s209.sec10.u20": [
   [
-   "- Coppa Animale -",
+   "- Coppa Bestia -",
    "I Digimon di sangue bestiale",
    "misurano la loro forza.",
    "Incontri a tempo limitato.",
@@ -3678,6 +3678,17 @@
   [
    "- Coppa Umana -",
    "I Digimon simili agli umani",
+   "misurano la loro forza.",
+   "Incontri a tempo limitato.",
+   "",
+   "Singoli, 3 turni, 8 iscritti",
+   "Accesso: elenco fisso"
+  ]
+ ],
+ "s209.sec10.beetle_cup": [
+  [
+   "- Coppa Scarabeo -",
+   "I Digimon scarabeo",
    "misurano la loro forza.",
    "Incontri a tempo limitato.",
    "",
@@ -3837,7 +3848,7 @@
  ],
  "s209.sec10.u37": [
   [
-   "- Coppa Empia -",
+   "- Coppa Tenebre -",
    "Incorona il miglior Digimon",
    "di specialità Tenebre.",
    "Incontri a tempo limitato.",
@@ -3903,7 +3914,7 @@
  ],
  "s209.sec10.u43": [
   [
-   "- Coppa V-H -",
+   "- Coppa VH -",
    "Incorona il migliore dei",
    "Digimon della Versione H.",
    "Incontri a tempo limitato.",
@@ -4645,7 +4656,7 @@
  ],
  "s213.sec10.u6": [
   [
-   "- Coppa V-1 -",
+   "- Coppa V1 -",
    "Incorona il migliore dei",
    "Digimon della Versione 1.",
    "Incontri a tempo limitato.",
@@ -4656,7 +4667,7 @@
  ],
  "s213.sec10.u7": [
   [
-   "- Coppa V-2 -",
+   "- Coppa V2 -",
    "Incorona il migliore dei",
    "Digimon della Versione 2.",
    "Incontri a tempo limitato.",
@@ -4667,7 +4678,7 @@
  ],
  "s213.sec10.u8": [
   [
-   "- Coppa V-3 -",
+   "- Coppa V3 -",
    "Incorona il migliore dei",
    "Digimon della Versione 3.",
    "Incontri a tempo limitato.",
@@ -4678,7 +4689,7 @@
  ],
  "s213.sec10.u9": [
   [
-   "- Coppa V-4 -",
+   "- Coppa V4 -",
    "Incorona il migliore dei",
    "Digimon della Versione 4.",
    "Incontri a tempo limitato.",
@@ -4689,7 +4700,7 @@
  ],
  "s213.sec10.u10": [
   [
-   "- Coppa V-0 -",
+   "- Coppa V0 -",
    "Accesso: Penguinmon, Hagurumon,",
    "ToyAgumon, Gotsumon, Ninjamon,",
    "Tankmon, MegaSeadramon,",
@@ -4799,7 +4810,7 @@
  ],
  "s213.sec10.u20": [
   [
-   "- Coppa Animale -",
+   "- Coppa Bestia -",
    "I Digimon di sangue bestiale",
    "misurano la loro forza.",
    "Incontri a tempo limitato.",
@@ -4812,6 +4823,17 @@
   [
    "- Coppa Umana -",
    "I Digimon simili agli umani",
+   "misurano la loro forza.",
+   "Incontri a tempo limitato.",
+   "",
+   "Singoli, 3 turni, 8 iscritti",
+   "Accesso: elenco fisso"
+  ]
+ ],
+ "s213.sec10.beetle_cup": [
+  [
+   "- Coppa Scarabeo -",
+   "I Digimon scarabeo",
    "misurano la loro forza.",
    "Incontri a tempo limitato.",
    "",
@@ -4971,7 +4993,7 @@
  ],
  "s213.sec10.u37": [
   [
-   "- Coppa Empia -",
+   "- Coppa Tenebre -",
    "Incorona il miglior Digimon",
    "di specialità Tenebre.",
    "Incontri a tempo limitato.",
@@ -5037,7 +5059,7 @@
  ],
  "s213.sec10.u43": [
   [
-   "- Coppa V-H -",
+   "- Coppa VH -",
    "Incorona il migliore dei",
    "Digimon della Versione H.",
    "Incontri a tempo limitato.",
@@ -5368,7 +5390,7 @@
  "s214.sec51.u34": [
   [
    "Premio vittoria: 8000 Bits!",
-   "Ottenuto: {color 6}Carne{color 1}!"
+   "Ottenuto: {color 6}Ali V{color 1}!"
   ]
  ],
  "s214.sec51.u35": [
@@ -5379,7 +5401,7 @@
  "s214.sec51.u36": [
   [
    "Premio vittoria: 8000 Bits!",
-   "Ottenuto: {color 6}Carne{color 1}!"
+   "Ottenuto: {color 6}Martello norreno{color 1}!"
   ]
  ],
  "s214.sec51.u37": [
@@ -5390,7 +5412,7 @@
  "s214.sec51.u38": [
   [
    "Premio vittoria: 8000 Bits!",
-   "Ottenuto: {color 6}Carne{color 1}!"
+   "Ottenuto: {color 6}Fiore primaverile{color 1}!"
   ]
  ],
  "s214.sec51.u39": [
@@ -5696,6 +5718,24 @@
  "s214.sec51.u93": [
   [
    "Non puoi portare altro!"
+  ]
+ ],
+ "s214.sec51.unihorn": [
+  [
+   "Premio vittoria: 8000 Bits!",
+   "Ottenuto: {color 6}Unicorno{color 1}!"
+  ]
+ ],
+ "s214.sec51.north_star": [
+  [
+   "Premio vittoria: 8000 Bits!",
+   "Ottenuto: {color 6}Stella polare{color 1}!"
+  ]
+ ],
+ "s214.sec51.fertilizer": [
+  [
+   "Premio vittoria: 8000 Bits!",
+   "Ottenuto: {color 6}Fertilizzante{color 1}!"
   ]
  ],
  "s215.sec6.u0": [
@@ -7153,13 +7193,13 @@
  "s220.sec51.u23": [
   [
    "Premio vittoria: 8000 Bits!",
-   "Ottenuto: {color 6}Carne{color 1}!"
+   "Ottenuto: {color 6}Arco di marmo{color 1}!"
   ]
  ],
  "s220.sec51.u24": [
   [
    "Premio vittoria: 8000 Bits!",
-   "Ottenuto: {color 6}Carne{color 1}!"
+   "Ottenuto: {color 6}Catena d'ebano{color 1}!"
   ]
  ],
  "s220.sec51.u25": [
@@ -7171,13 +7211,13 @@
  "s220.sec51.u26": [
   [
    "Premio vittoria: 8000 Bits!",
-   "Ottenuto: {color 6}Carne{color 1}!"
+   "Ottenuto: {color 6}Spada lunga{color 1}!"
   ]
  ],
  "s220.sec51.u27": [
   [
    "Premio vittoria: 8000 Bits!",
-   "Ottenuto: {color 6}Carne{color 1}!"
+   "Ottenuto: {color 6}Corno antico{color 1}!"
   ]
  ],
  "s220.sec51.u28": [
@@ -7738,6 +7778,26 @@
    "restare per sempre."
   ]
  ],
+ "s221.sec5.u47": "Armadillomon è venuto e ha detto che c'è un tesoro sotto la città.",
+ "s221.sec5.u48": "Bearmon è venuto e ha parlato di aprire un negozio di vestiti.",
+ "s221.sec5.u49": "Candlemon è venuto e vuole custodire il fuoco. Pensa di forgiare dischi.",
+ "s221.sec5.u50": "Clockmon è venuto: la città ha bisogno di un vero orologio. Tic, tac. Ha ragione.",
+ "s221.sec5.u51": "Datamon è venuto e ha parlato di hackerare il codice Digimon. Non ho capito una parola.",
+ "s221.sec5.u52": "Digmon è venuto e ha detto che costruirà un nuovo quartiere. Non si ferma mai!",
+ "s221.sec5.u53": "Floramon è venuta con semi nuovi. Si è unita alla bottega di verdure.",
+ "s221.sec5.u54": "Hawkmon è venuto e ha detto che terrà un diario di volo. Osserva tutto.",
+ "s221.sec5.u55": "Kiwimon è venuto e vuole cucinare per noi. Ma io non rischierei con il suo cibo.",
+ "s221.sec5.u56": "Knightmon è venuto e si è offerto di allenare i digimon.",
+ "s221.sec5.u57": "Kotemon è venuto e ha detto che vuole fare sparring con un partner in palestra.",
+ "s221.sec5.u58": "Mushroomon è venuto e ha detto che si siederà nella Clinica.",
+ "s221.sec5.u59": "Myotismon è venuto e ha detto che passerà per la città di notte.",
+ "s221.sec5.u60": "Phantomon è venuto e ha detto che aspetta di portare via le anime dei vivi.",
+ "s221.sec5.u61": "Pumpkinmon è venuto e ha chiesto un gioco. «Dolcetto o scherzetto», ha detto.",
+ "s221.sec5.u62": "Starmon è venuto e ha detto che per una volta vuole dare lui i nomi.",
+ "s221.sec5.u63": "Tapirmon è venuto sbadigliando e ha detto che vende sogni. Ha aperto una bottega di verdure.",
+ "s221.sec5.u64": "Triceramon è venuto e ha detto che porterà rocce spaziali alla fucina.",
+ "s221.sec5.u65": "Wizardmon è venuto e ha detto che farà le previsioni del tempo.",
+ "s221.sec5.u66": "Zudomon è venuto e ha detto che venderà pesce fresco. Tutto nel vecchio congelatore.",
  "s220.sec51.u29": [
   [
    "Ottenuto: {color 6}Chip Difesa{color 1}!"
@@ -7782,7 +7842,31 @@
  "s220.sec51.u37": [
   [
    "Premio vittoria: 5000 Bits!",
-   "Ottenuto: {color 6}Lancia piccola{color 1}!"
+   "Ottenuto: {color 6}Spada lunga{color 1}!"
+  ]
+ ],
+ "s220.sec51.muscle_yam": [
+  [
+   "Premio vittoria: 8000 Bits!",
+   "Ottenuto: {color 6}Patata forzuta{color 1}!"
+  ]
+ ],
+ "s220.sec51.sage_fruit": [
+  [
+   "Premio vittoria: 8000 Bits!",
+   "Ottenuto: {color 6}Frutto saggio{color 1}!"
+  ]
+ ],
+ "s220.sec51.off_chip": [
+  [
+   "Premio vittoria: 8000 Bits!",
+   "Ottenuto: {color 6}Chip Attacco{color 1}!"
+  ]
+ ],
+ "s220.sec51.def_chip": [
+  [
+   "Premio vittoria: 8000 Bits!",
+   "Ottenuto: {color 6}Chip Difesa{color 1}!"
   ]
  ]
 }

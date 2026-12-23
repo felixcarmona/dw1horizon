@@ -281,6 +281,7 @@ function startCheck(g, file, cands, info, batch, from = {}) {
     if (res.bad.length + res.missing.length) return reject('why.badDump', { game: lookalike() });
     accept('files');
   };
+  if (g.id === 'us' && info.horizon) return reject('why.alreadyPatched');
   if (!info.raw) {
     if (g.id === 'us') return reject('why.isoDw1');
     return byFiles('why.badDump');

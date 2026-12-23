@@ -215,7 +215,7 @@ index 17356656..ee2b2b20 100644
        en_us: Aberration Cup
 +    STR_TOURNAMENT_NAME_VERSION_H_CUP:
 +      ja: Vエイチカップ
-+      en_us: V-H Cup
++      en_us: VH Cup
  
  TOURNAMENT_GRADES:
    strings:

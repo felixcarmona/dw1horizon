@@ -465,6 +465,7 @@ int ows_http(const char *method, const char *url, const char *headers, const cha
     int w = io_write(c, (const uint8_t *)req, (size_t)rl + body_n);
     free(req);
     if (w) { snprintf(err, errn, "the request could not be sent"); goto done; }
+    t0 = ows_now_ms();   /* the answer has timeout_ms of its own: a long body (a diagnostics upload) took its time to go */
   }
   {
     size_t rcap = 8192; raw = malloc(rcap + 1);

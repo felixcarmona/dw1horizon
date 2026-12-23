@@ -34,7 +34,7 @@ try {
       }
       return false;
     };
-    const iso = (boot, badDirectory = false) => {
+    const iso = (boot, badDirectory = false, more = []) => {
       const b = new Uint8Array(24 * 2048), v = new DataView(b.buffer);
       const text = (p, s) => b.set(new TextEncoder().encode(s), p);
       const record = (p, name, lba, size) => {
@@ -53,6 +53,8 @@ try {
       v.setUint32(16 * 2048 + 132, p - 18 * 2048, true);
       record(20 * 2048, '\0', 20, 2048);
       record(20 * 2048 + 35, 'SYSTEM.CNF;1', 21, cnf.length);
+      let q = 20 * 2048 + 35 + 34 + 'SYSTEM.CNF;1'.length;
+      for (const name of more) { record(q, name, 21, cnf.length); q += 34 + name.length; }
       text(21 * 2048, cnf);
       return b;
     };
@@ -62,6 +64,14 @@ try {
     let problems = [...document.querySelectorAll('#problems-list li')];
     results.push({ ok: problems.length === 1 && problems[0].textContent.includes('Mixed.BIN'),
       name: 'case-different CUE filename pairs with its image; other game refused once' });
+    document.querySelector('#problems').close();
+    await new Promise((r) => setTimeout(r, 30));
+    // a disc this page already made (even as a 2048-byte .iso): said so, not called a damaged dump
+    drop([new File([iso('SLUS_010.32', false, ['DGORIG.SCN;1'])], 'Horizon.iso')]);
+    await idle();
+    problems = [...document.querySelectorAll('#problems-list li')];
+    results.push({ ok: problems.length === 1 && /already is Digimon World: Horizon/.test(problems[0].textContent),
+      name: 'an already patched disc is explained' });
     document.querySelector('#problems').close();
     await new Promise((r) => setTimeout(r, 30));
     drop([new File([iso('SLUS_011.93', true)], 'broken.iso')]);

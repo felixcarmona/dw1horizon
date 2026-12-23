@@ -66,7 +66,7 @@
  ],
  "s168.sec10.u6": [
   [
-   "- Piala V-1 -",
+   "- Piala V1 -",
    "Menobatkan yang terbaik dari",
    "Digimon Versi 1.",
    "Pertandingan dibatasi waktu.",
@@ -77,7 +77,7 @@
  ],
  "s168.sec10.u7": [
   [
-   "- Piala V-2 -",
+   "- Piala V2 -",
    "Menobatkan yang terbaik dari",
    "Digimon Versi 2.",
    "Pertandingan dibatasi waktu.",
@@ -88,7 +88,7 @@
  ],
  "s168.sec10.u8": [
   [
-   "- Piala V-3 -",
+   "- Piala V3 -",
    "Menobatkan yang terbaik dari",
    "Digimon Versi 3.",
    "Pertandingan dibatasi waktu.",
@@ -99,7 +99,7 @@
  ],
  "s168.sec10.u9": [
   [
-   "- Piala V-4 -",
+   "- Piala V4 -",
    "Menobatkan yang terbaik dari",
    "Digimon Versi 4.",
    "Pertandingan dibatasi waktu.",
@@ -110,7 +110,7 @@
  ],
  "s168.sec10.u10": [
   [
-   "- Piala V-0 -",
+   "- Piala V0 -",
    "Syarat: Penguinmon, Hagurumon,",
    "ToyAgumon, Gotsumon, Ninjamon,",
    "Tankmon, MegaSeadramon,",
@@ -187,7 +187,7 @@
  ],
  "s168.sec10.u17": [
   [
-   "- Piala Filth -",
+   "- Piala Dirty -",
    "Menobatkan raja dari",
    "Digimon yang kootor.",
    "Pertandingan dibatasi waktu.",
@@ -220,7 +220,7 @@
  ],
  "s168.sec10.u20": [
   [
-   "- Piala Animal -",
+   "- Piala Buas -",
    "Digimon berdarah buas",
    "menguji kekuatannya.",
    "Pertandingan dibatasi waktu.",
@@ -233,6 +233,17 @@
   [
    "- Piala Human -",
    "Digimon mirip manusia menguji",
+   "kekuatannya.",
+   "Pertandingan dibatasi waktu.",
+   "",
+   "Tunggal, 3 babak, 8 peserta",
+   "Syarat: daftar tetap"
+  ]
+ ],
+ "s168.sec10.beetle_cup": [
+  [
+   "- Piala Beetle -",
+   "Digimon tipe beetle menguji",
    "kekuatannya.",
    "Pertandingan dibatasi waktu.",
    "",
@@ -392,7 +403,7 @@
  ],
  "s168.sec10.u37": [
   [
-   "- Piala Unholy -",
+   "- Piala Dark -",
    "Menobatkan Digimon terbaik",
    "dengan spesialisasi Kegelapan.",
    "Pertandingan dibatasi waktu.",
@@ -458,7 +469,7 @@
  ],
  "s168.sec10.u43": [
   [
-   "- Piala V-H -",
+   "- Piala VH -",
    "Menobatkan yang terbaik dari",
    "Digimon Versi H.",
    "Pertandingan berbatas waktu.",

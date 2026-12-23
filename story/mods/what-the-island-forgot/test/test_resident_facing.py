@@ -12,7 +12,7 @@ SCREEN = dict(down=0, down_left=512, left=1024, up_left=1536, up=2048, up_right=
 class ResidentFacing(unittest.TestCase):
     def source(self, name, var, expected):
         text = (RESIDENTS / f'{name}.py').read_text()
-        npc = re.search(rf'^{var} = \w+\.npc\((.*?)when=(.*?), alone=', text, re.S | re.M)
+        npc = re.search(rf'^{var} = \w+\.npc\((.*?)when=(.*?),\s+alone=', text, re.S | re.M)
         self.assertIsNotNone(npc, name)
         self.assertEqual(int(re.search(r'facing=(\d+)', npc.group(1)).group(1)), expected)   # placed already facing its spot
         self.assertNotIn(f'{var}.turn(', text)                                               # no arrival turn is seen

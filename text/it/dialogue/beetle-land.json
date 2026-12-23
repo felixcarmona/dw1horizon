@@ -113,7 +113,7 @@
  ],
  "s102.sec10.u6": [
   [
-   "- Coppa V-1 -",
+   "- Coppa V1 -",
    "Incorona il migliore dei",
    "Digimon della Versione 1.",
    "Incontri a tempo limitato.",
@@ -124,7 +124,7 @@
  ],
  "s102.sec10.u7": [
   [
-   "- Coppa V-2 -",
+   "- Coppa V2 -",
    "Incorona il migliore dei",
    "Digimon della Versione 2.",
    "Incontri a tempo limitato.",
@@ -135,7 +135,7 @@
  ],
  "s102.sec10.u8": [
   [
-   "- Coppa V-3 -",
+   "- Coppa V3 -",
    "Incorona il migliore dei",
    "Digimon della Versione 3.",
    "Incontri a tempo limitato.",
@@ -146,7 +146,7 @@
  ],
  "s102.sec10.u9": [
   [
-   "- Coppa V-4 -",
+   "- Coppa V4 -",
    "Incorona il migliore dei",
    "Digimon della Versione 4.",
    "Incontri a tempo limitato.",
@@ -157,7 +157,7 @@
  ],
  "s102.sec10.u10": [
   [
-   "- Coppa V-0 -",
+   "- Coppa V0 -",
    "Accesso: Penguinmon, Hagurumon,",
    "ToyAgumon, Gotsumon, Ninjamon,",
    "Tankmon, MegaSeadramon,",
@@ -267,7 +267,7 @@
  ],
  "s102.sec10.u20": [
   [
-   "- Coppa Animale -",
+   "- Coppa Bestia -",
    "I Digimon di sangue bestiale",
    "misurano la loro forza.",
    "Incontri a tempo limitato.",
@@ -280,6 +280,17 @@
   [
    "- Coppa Umana -",
    "I Digimon simili agli umani",
+   "misurano la loro forza.",
+   "Incontri a tempo limitato.",
+   "",
+   "Singoli, 3 turni, 8 iscritti",
+   "Accesso: elenco fisso"
+  ]
+ ],
+ "s102.sec10.beetle_cup": [
+  [
+   "- Coppa Scarabeo -",
+   "I Digimon scarabeo",
    "misurano la loro forza.",
    "Incontri a tempo limitato.",
    "",
@@ -439,7 +450,7 @@
  ],
  "s102.sec10.u37": [
   [
-   "- Coppa Empia -",
+   "- Coppa Tenebre -",
    "Incorona il miglior Digimon",
    "di specialità Tenebre.",
    "Incontri a tempo limitato.",
@@ -505,7 +516,7 @@
  ],
  "s102.sec10.u43": [
   [
-   "- Coppa V-H -",
+   "- Coppa VH -",
    "Incorona il migliore dei",
    "Digimon della Versione H.",
    "Incontri a tempo limitato.",
@@ -637,13 +648,34 @@
  "s102.sec82.u3": [
   [
    "Premio del vincitore: 8000",
-   "Bits! {color 6}Carne gigante{color 1}",
+   "Bits! {color 6}Mega corno{color 1}",
    "ottenuta!"
   ]
  ],
  "s102.sec82.u4": [
   [
    "Inventario pieno!"
+  ]
+ ],
+ "s102.sec82.u5": [
+  [
+   "Premio del vincitore: 8000",
+   "Bits! {color 6}Grande mascella{color 1}",
+   "ottenuta!"
+  ]
+ ],
+ "s102.sec82.horn_helmet": [
+  [
+   "Premio del vincitore: 8000",
+   "Bits! {color 6}Elmo cornuto{color 1}",
+   "ottenuto!"
+  ]
+ ],
+ "s102.sec82.scissor_jaw": [
+  [
+   "Premio del vincitore: 8000",
+   "Bits! {color 6}Mandibola forbice{color 1}",
+   "ottenuta!"
   ]
  ],
  "s103.sec5.m0.o0": "In palestra, credo",

@@ -108,7 +108,7 @@ File City's top map (`arcs/rumours/yuramon.py`) tells the day:
 - otherwise, someone out or beaten today: `rumour.unheard` ("take a walk around the city").
 - nobody out (both vars 0): `rumour.quiet`.
 
-Before the ending the talk is the game's own. On the days Andromon stands in Yuramon's place there is no rumour. A new
+Before the ending the talk is the game's own. A new
 hinted row needs its two lines in every language and its branch in `yuramon-riddles.py` (`tools/test_resident_challenges.py`
 checks that the riddles are exactly the hinted rows).
 

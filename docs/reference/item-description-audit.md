@@ -20,10 +20,11 @@ An absent `effect` does not mean that an item does nothing.
 | 22–31 | Auto Pilot dispatch; permanent chip gains and Devil Chips' six game hours of lifetime loss |
 | 32–37 | Portable toilet effect; carried training/rest/encounter modifiers; walking HP/MP recovery |
 | 38–70 | Every food's JSON energy, happiness, weight, tiredness, discipline, lifetime, recovery, stat gain, training boost and sickness fields |
-| 71–114 | Every `evolution_target` and the corresponding species; Electo Ring's zero target supplies no usable evolution |
+| 71–114 | Every `evolution_target` and the corresponding species; Electo Ring now targets Thundermon (252), a Champion, and its description names it in nine languages (the two Chinese ones always did) |
 | 115–120 | Story and fishing uses: flute, rods, tablet, mansion key and Gear |
 | 121–124 | Rain Plant's MP restoration and story use, Steak's food/healing/sickness effects, fridge key and decoder |
 | 125–127 | `evolutionItemRules`: Gigadramon, Panjyamon and MetalEtemon, with the handler's partner-level checks |
+| 132–140 | `evolutionItemRules` rows (partner level 4): V-Wings AeroVeedramon, Norse Hammer Zudomon, Spring Flower Blossomon, Marble Bow Angewomon, Ebony Chain LadyDevimon, Ancient Horn Triceramon, Longsword Knightmon, Mega Horn MegaKabuterimon, Gran Jaw Okuwamon; each description names its species in all eleven language folders (`tools/test_evo_champion_items.py`) |
 
 Corrections and clarifications:
 

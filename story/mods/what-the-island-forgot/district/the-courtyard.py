@@ -1,11 +1,10 @@
-# 358, the Courtyard: Clockmon, out of the Sewer, stands by the old well and keeps the Works' real time. Armadillomon, from the
-# Ancient Speedy Region, looks for better things down the well (the Treasure Hunt 209 has no heap for its model).
+# 358, the Courtyard: Clockmon, out of the Sewer, stands by the old well and keeps the Works' real time. (Armadillomon, once
+# recruited, lives in the Treasure Hunt 209: city/treasure-hunt.py.)
 from dw import *
-from ..state import new_challenger, CH_ARMADILLOMON, CH_CLOCKMON
+from ..state import new_challenger, CH_CLOCKMON
 
 courtyard = new_screen(358, map="build/what-the-island-forgot-maps/screens/BARR02.MAP")
 clockmon = courtyard.npc(Species.Clockmon, at=(-1700, 1000), range=0, when=recruited(Species.Clockmon))
-armadillomon = courtyard.npc(Species.Armadillomon, at=(-1700, -2100), range=0, when=recruited(Species.Armadillomon))
 
 
 # Resident challenges (content/tables/resident-challenges.json): the day it is out waiting at its old spot, it is not here.
@@ -13,8 +12,6 @@ armadillomon = courtyard.npc(Species.Armadillomon, at=(-1700, -2100), range=0, w
 def challenger_out():
     engine.music_mode.set(0)
     music(28)                     # File City's, as on the city's own screens
-    if new_challenger == CH_ARMADILLOMON:
-        armadillomon.leave()
     if new_challenger == CH_CLOCKMON:
         clockmon.leave()
 
@@ -44,8 +41,3 @@ def talk():
         say("No. Those hours would use up the life it has left.")
     else:
         say("No hour of change lies ahead of your partner now.")
-
-
-@armadillomon.on_talk
-def talk():
-    say("Treasure! I swear there's treasure somewhere under this city!", "This old well goes down a long way. I'm only checking.")

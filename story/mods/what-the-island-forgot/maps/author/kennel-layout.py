@@ -33,6 +33,8 @@ BLOCKED = {
     'gate-left': [(200, 520), (310, 520), (310, 640), (200, 640)],
     'gate-right': [(460, 520), (570, 520), (570, 640), (460, 640)],
 }
+POCKET_TILE = 1                                         # a value with no use, not a wall (bit 7): the NPC placement accepts it, trap_tiles ignores it
+POCKET = [(-1353, 1100)]                                # one free tile inside the left cage (walled in, nobody can walk there): where Bearmon is placed before the keeper falls
 EXIT_S = (320, 616, 450, 640)                           # box: between the gate's leaves, back to the ice shelf (324)
 EXITS = [
     {'warp': 0, 'target': (324, 2), 'spawn_px': (385, 580), 'face_px': (385, 300)},     # from the shelf: inside the gate, facing the cages
@@ -54,6 +56,7 @@ def main(out):
             col[tz * 100 + tx] = 0
             bx0, by0, bx1, by1 = EXIT_S
             if bx0 <= u <= bx1 and by0 <= v <= by1: col[tz * 100 + tx] = 110
+    for x, z in POCKET: col[(49 - int(z // 100)) * 100 + 50 + int(x // 100)] = POCKET_TILE
     m.collision = col
     for e in EXITS:
         x, z = cam.world(*e['spawn_px']); e['spawn_world'] = (x, z)

@@ -56,6 +56,7 @@ FORCED = {                                              # traced on the art: alw
     'top-path': [(360, 0), (452, 0), (452, 140), (360, 140)],                  # the whole dirt path and its mouth (a fern tip at its right side)
     'east-corridor': [(560, 270), (700, 270), (700, 560), (640, 560), (640, 520), (560, 520)],   # the grass and moss between the slabs and the ferns at the right, down to the lower path
 }
+OPEN_TILES = [(40, 57), (42, 59), (46, 61), (47, 60), (47, 61), (47, 62), (49, 57), (50, 59), (50, 60), (51, 59), (51, 60), (52, 59), (52, 60), (52, 64), (53, 59), (53, 60), (53, 61), (54, 60), (54, 61), (59, 32), (60, 41), (61, 52), (61, 53), (61, 54), (61, 55), (62, 52), (62, 53), (62, 54), (62, 55), (62, 56), (63, 52), (63, 53), (63, 54), (63, 55), (63, 56), (64, 53), (64, 54), (64, 55), (64, 56), (65, 54), (65, 55), (65, 56)]                                      # (tx, tz) small islands of blocked tiles inside the clearing that players marked: walkable (2026-12-23)
 EXIT_N = (360, 0, 445, 24)                              # box: the top edge, the dirt path to the field (MAYO03)
 EXIT_SE = (630, 616, 768, 640)                          # box: the bottom edge at the right, the dirt path down to Coela Point (MAYO05)
 EXITS = [
@@ -112,6 +113,7 @@ def main(out):
             col[tz * 100 + tx] = 0
             for k, (bx0, by0, bx1, by1) in enumerate((EXIT_N, EXIT_SE)):
                 if bx0 <= u <= bx1 and by0 <= v <= by1: col[tz * 100 + tx] = 110 + k
+    for tx, tz in OPEN_TILES: col[tz * 100 + tx] = 0
     m.collision = col
     for e in EXITS:
         x, z = cam.world(*e['spawn_px']); e['spawn_world'] = (x, z)

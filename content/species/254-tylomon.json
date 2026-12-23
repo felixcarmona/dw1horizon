@@ -7,7 +7,7 @@
   "attribute": "vaccine",
   "specialties": ["water", "ice", "battle"],
   "fields": ["deep-savers"],
-  "types": ["dino", "animal"],
+  "types": ["dino"],
   "grades": ["D", "C", "B"],
   "techniques": ["Water Blit", "Tear Drop", "Giga Freeze", "Aqua Magic", "Winter Blast", "Ice Needle",
                  "Muscle Charge", "War Cry", "Sonic Jab", "Tremar", "Hydro Pressure", "Bubble Shot",

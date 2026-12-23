@@ -934,8 +934,7 @@ Cost: main heap 0 B (`main_BSS_END` unchanged); battle overlay +1152 B over 2.7.
 
 ### 2.9 the room menu in the game, the player's room screens removed (2026-12-02)
 
-Rooms are made, joined and started from the game: Hagurumon in the Arena lobby (screen 208, and 223 after the ending by
-day: 223's heap holds Hagurumon or the night's Myotismon, not both) runs the online link. Horizon Play only carries the
+Rooms are made, joined and started from the game: Hagurumon in the Arena lobby (screen 208, and 223 after the ending) runs the online link. Horizon Play only carries the
 network and the fight.
 
 **The lobby block.** 52 bytes at 0x80700C00, beside the mailbox (`OnlineLobby` in `tools/player/online_queue.h` and the

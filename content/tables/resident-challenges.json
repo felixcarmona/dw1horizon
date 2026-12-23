@@ -26,7 +26,7 @@
       "name": "Armadillomon",
       "pool": "new",
       "story": "arcs/residents/armadillomon.py",
-      "home": "district/the-courtyard.py",
+      "home": "city/treasure-hunt.py",
       "site": {
         "screen": 87,
         "at": [
@@ -150,19 +150,19 @@
       "species": 243,
       "name": "Starmon",
       "pool": "new",
-      "story": "arcs/residents/starmon.py",
+      "story": "arcs/clearing/root-clearing.py",
       "home": "district/container-house.py",
       "site": {
-        "screen": 8,
+        "screen": 314,
         "at": [
-          0,
-          300
+          -1250,
+          -1150
         ]
       },
       "exit": [
         [
-          2000,
-          400
+          -950,
+          -1150
         ]
       ],
       "item": 92,
@@ -247,7 +247,7 @@
       "name": "Datamon",
       "pool": "new",
       "story": "arcs/factory/remodelling.py",
-      "home": "district/scrap-office.py",
+      "home": "district/power-station.py",
       "site": {
         "screen": 162,
         "at": [
@@ -2082,7 +2082,7 @@
       "name": "Wizardmon",
       "pool": "new",
       "story": "arcs/residents/wizardmon.py",
-      "home": "district/power-station.py",
+      "home": "district/scrap-office.py",
       "site": {
         "screen": 59,
         "at": [
@@ -2207,14 +2207,14 @@
       "site": {
         "screen": 147,
         "at": [
-          -1300,
-          700
+          1350,
+          -750
         ]
       },
       "exit": [
         [
-          1200,
-          700
+          0,
+          -1200
         ]
       ],
       "item": 53,

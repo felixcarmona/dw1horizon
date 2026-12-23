@@ -51,7 +51,7 @@ static int asked;   /* the button whose key was asked for last */   /* S_KEYS: a
 
 typedef struct { int icon, icon2, action, word; } Card;
 enum { A_CONTINUE = 100, A_CONTROLS, A_CARD, A_CHECK, A_NEW, A_SETTINGS, A_RESOLUTION, A_TSIZE, A_TALPHA, A_ASPECT, A_STICK,
-       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_SPEED, A_AUTOUPD, A_AUTO_YES, A_AUTO_NO, A_VOLUME, A_AUTOPAUSE, A_AUTORES, A_FFSOUND, A_EXTRA, A_PGXP, A_XBR, A_SHOT, A_DIAG, A_LANGUAGE, A_EDIT, A_SEC_DISPLAY, A_SEC_GAME, A_SEC_TOUCH, A_SEC_SYSTEM, A_PRESET /* + KEYS_ */,
+       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_SPEED, A_AUTOUPD, A_AUTO_YES, A_AUTO_NO, A_VOLUME, A_AUTOPAUSE, A_AUTORES, A_FFSOUND, A_EXTRA, A_SHOWFPS, A_PGXP, A_XBR, A_SHOT, A_DIAG, A_LANGUAGE, A_EDIT, A_SEC_DISPLAY, A_SEC_GAME, A_SEC_TOUCH, A_SEC_SYSTEM, A_PRESET /* + KEYS_ */,
        A_SCALE = 200 /* + N */, A_WIDE = 250 /* + WIDE_ */, A_SIZE = 300 /* + percent */, A_ALPHA = 500 /* + percent */, A_SPEEDX = 700 /* + 1, 2 or 4 */, A_VOLX = 900 /* + percent */, A_YN = 1100 /* + 2 * YN_ setting + 0 yes, 1 no */, A_FILTERX = 1200 /* + FILTER_ */, A_LANGX = 1300 /* + LANG_, or + 99 for AUTO */, A_STICKX = 1400 /* + 0 D-pad, + 1 joystick, + 2 both */ };
 enum { YN_PAUSE, YN_RES, YN_PGXP };
 static const Card main_cards[] = {{I_PLAY, -1, A_CONTINUE, T_RESUME}, {I_GAMEPAD, I_KEYBOARD, A_CONTROLS, T_CONTROLS},
@@ -81,6 +81,8 @@ int menu_auto_pause = 1;
 static const Card autores_card = {I_SCREEN, -1, A_AUTORES, T_AUTO_RESOLUTION};
 static const Card autores_cards[] = {{I_CHECK, -1, A_YN + 2 * YN_RES, T_YES}, {I_FAIL, -1, A_YN + 2 * YN_RES + 1, T_NO}};
 int menu_auto_res = 1;
+static const Card showfps_card = {I_SCREEN, -1, A_SHOWFPS, T_SHOW_FPS};
+int menu_show_fps = 1;
 /* PGXP (a graphics option of the emulator DuckStation): off by default, a yes/no; TEXTURE FILTER: off, JINC2 or xBR */
 static const Card pgxp_card = {I_SCREEN, -1, A_PGXP, T_PGXP};
 static const Card pgxp_cards[] = {{I_CHECK, -1, A_YN + 2 * YN_PGXP, T_YES}, {I_FAIL, -1, A_YN + 2 * YN_PGXP + 1, T_NO}};
@@ -98,6 +100,7 @@ static void lang_cards_init(void) {
   for (int i = 0; i < LANG_COUNT; i++) lang_cards[i + 1] = (Card){T_LN_EN + i, -1, A_LANGX + i, -1};
 }
 static bool file_ok;
+static bool file_busy, busy_stop;   /* a job goes on behind the message; a press on it, for the host */
 static bool file_card;   /* the message is the memory card import's */
 static void file_done(void);
 static char file_title[48], file_line[3][96];
@@ -202,9 +205,9 @@ static const Card *cards(int *n) {
     *n = k; return sc;
   }
   case S_SEC_DISPLAY: {
-    static Card sc[5];
-    sc[0] = settings_cards[0]; sc[1] = settings_cards[1]; sc[2] = autores_card; sc[3] = pgxp_card; sc[4] = xbr_card;
-    *n = 5; return sc;
+    static Card sc[6];
+    sc[0] = settings_cards[0]; sc[1] = settings_cards[1]; sc[2] = autores_card; sc[3] = pgxp_card; sc[4] = xbr_card; sc[5] = showfps_card;
+    *n = 6; return sc;
   }
   case S_SEC_GAME: {
     static Card sc[4];
@@ -277,9 +280,9 @@ static int list_title(void) {
   }
   return -1;
 }
-static bool is_toggle(int action) { return action == A_FFSOUND || action == A_EXTRA || action == A_AUTOPAUSE || action == A_AUTORES || action == A_PGXP || action == A_AUTOUPD; }
+static bool is_toggle(int action) { return action == A_FFSOUND || action == A_EXTRA || action == A_AUTOPAUSE || action == A_AUTORES || action == A_SHOWFPS || action == A_PGXP || action == A_AUTOUPD; }
 static int toggle_value(int action) {
-  return action == A_FFSOUND ? menu_ff_sound : action == A_EXTRA ? overlay_touch_extra : action == A_AUTOPAUSE ? menu_auto_pause : action == A_AUTORES ? menu_auto_res : action == A_PGXP ? menu_pgxp : menu_auto_update;
+  return action == A_FFSOUND ? menu_ff_sound : action == A_EXTRA ? overlay_touch_extra : action == A_AUTOPAUSE ? menu_auto_pause : action == A_AUTORES ? menu_auto_res : action == A_SHOWFPS ? menu_show_fps : action == A_PGXP ? menu_pgxp : menu_auto_update;
 }
 /* the word that says what a row is set to now (-1: none) */
 static int row_value(int action) {
@@ -290,7 +293,7 @@ static int row_value(int action) {
   case A_ASPECT: return wide_cards[menu_wide].icon;
   case A_SPEED: return menu_speed == 4 ? T_X4 : menu_speed == 2 ? T_X2 : T_X1;
   case A_VOLUME: return menu_volume <= 0 ? T_MUTE : menu_volume < 38 ? T_V25 : menu_volume < 63 ? T_V50 : menu_volume < 88 ? T_V75 : T_V100;
-  case A_FFSOUND: case A_EXTRA: case A_AUTOPAUSE: case A_AUTORES: case A_PGXP: case A_AUTOUPD: return toggle_value(action) ? T_YES : T_NO;
+  case A_FFSOUND: case A_EXTRA: case A_AUTOPAUSE: case A_AUTORES: case A_SHOWFPS: case A_PGXP: case A_AUTOUPD: return toggle_value(action) ? T_YES : T_NO;
   case A_XBR: return xbr_cards[menu_filter].word;
   case A_TSIZE:
     for (size_t i = 0; i < sizeof tsize_cards / sizeof *tsize_cards; i++) if (tsize_cards[i].action == A_SIZE + overlay_touch_size) return tsize_cards[i].word;
@@ -424,7 +427,7 @@ void menu_back(void) {
   case S_QSACT: go(S_QS); break;
   case S_QSASK: go(S_QSACT); break;
   case S_QSMSG: qs_msg_at = 0; break;   /* menu_frame goes on from here */
-  case S_FILEMSG: file_done(); break;
+  case S_FILEMSG: busy_stop = file_busy; file_done(); break;
   }
 }
 
@@ -440,9 +443,15 @@ void menu_file_result(bool ok, const char *title, const char *l1, const char *l2
     for (const char *c = src[i]; c && *c && k + 1 < n; c++) d[k++] = *c;
     d[k] = 0;
   }
-  file_ok = ok; file_card = false; file_at = SDL_GetTicks();
+  file_ok = ok; file_card = false; file_busy = busy_stop = false; file_at = SDL_GetTicks();
   go(S_FILEMSG);
 }
+
+void menu_file_busy(const char *title, const char *l1, const char *l2) {
+  menu_file_result(true, title, l1, l2, "");
+  file_busy = true;
+}
+bool menu_file_busy_stop(void) { bool r = busy_stop; busy_stop = false; return r; }
 
 void menu_card_result(bool ok, const char *title, const char *l1, const char *l2) {
   menu_file_result(ok, title, l1, l2, "");
@@ -651,6 +660,7 @@ static int act(int i) {
   case A_EXTRA: overlay_touch_extra = !overlay_touch_extra; return MENU_TOUCHPAD;
   case A_AUTOPAUSE: menu_auto_pause = !menu_auto_pause; return MENU_AUTOPAUSE;   /* a yes/no: it switches where it is */
   case A_AUTORES: menu_auto_res = !menu_auto_res; return MENU_AUTORES;
+  case A_SHOWFPS: menu_show_fps = !menu_show_fps; return MENU_SHOWFPS;
   case A_PGXP: menu_pgxp = !menu_pgxp; return MENU_GRAPHICS;
   case A_XBR: go(S_XBR); return MENU_NONE;
   case A_LANGUAGE: go(S_LANG); return MENU_NONE;
@@ -826,9 +836,11 @@ int menu_frame(uint16_t bits) {
   if (screen == S_WAIT) return MENU_NONE;
   if (screen == S_FILEMSG) {   /* waits for a press or a tap (the player reads where the file is) */
     Uint32 t = SDL_GetTicks() - file_at;
-    if (fire_back) { fire_back = false; if (t > 300) file_done(); }
-    if (fire) { fire = false; if (t > 300) file_done(); }
-    if (edge && t > 300) file_done();
+    bool leave = false;
+    if (fire_back) { fire_back = false; leave = true; }
+    if (fire) { fire = false; leave = true; }
+    if (edge) leave = true;
+    if (leave && t > 300) { busy_stop = file_busy; file_done(); }
     return MENU_NONE;
   }
   if (screen == S_QSMSG) {   /* a good outcome shows a moment; a bad one waits for a press or a tap */
@@ -1052,10 +1064,11 @@ void menu_draw(int ww, int wh) {
   if (screen == S_QS) { draw_qs(ww, wh); return; }
   if (screen == S_QSMSG) { draw_qs_msg(ww, wh); return; }
   if (screen == S_FILEMSG) {
-    overlay_quad(file_ok ? I_CHECK : I_FAIL, ww / 2.0f, wh * 0.3f, 0.28f * s, 0.28f * s, 1, 1);
+    overlay_quad(file_busy ? I_DIAG : file_ok ? I_CHECK : I_FAIL, ww / 2.0f, wh * 0.3f, 0.28f * s, 0.28f * s, 1, 1);
     overlay_string(file_title, ww / 2.0f, wh * 0.3f + 0.22f * s, 0.045f * s, ww * 0.94f, 1.1f, 1);
     for (int i = 0; i < 3; i++)
       overlay_string(file_line[i], ww / 2.0f, wh * 0.3f + (0.31f + 0.06f * i) * s, 0.03f * s, ww * 0.94f, 0.9f, 1);
+    { float cx, cy, size; back_rect(ww, wh, &cx, &cy, &size); overlay_quad(I_BACK, cx, cy, size, size, 1, 0.8f); }   /* the way out, in sight (any press leaves too) */
     return;
   }
   if (screen == S_QSACT || screen == S_QSASK) draw_qs_slot(ww, wh);

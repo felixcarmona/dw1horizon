@@ -25,7 +25,7 @@ def forget_old_challenge():
 
 
 # After the ending: the riddles of the day, in the library script 210 (yuramon-riddles.py); script 162 has no room for
-# them in every language. The days Andromon stands in Yuramon's place there is no rumour.
+# them in every language.
 @yuramon.on_talk(when=rumours_asked and engine.game_beaten)
 def the_day_rumours():
     jump_to_script(210, 1)

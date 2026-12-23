@@ -27,7 +27,7 @@ OPTIONS has a **WEATHER** switch (ON by default); OFF, no screen has weather ([o
 | beetle-land | rain 2, storm 1, mist 2, heat wave 1 (day only) |
 | geko-swamp | rain 2, storm 1, mist 2, heat wave 1 (day only) |
 | misty-forest | rain 1, storm 1, mist 4 |
-| ancient-speedy | mist 2, blizzard 2 (night only), sandstorm 2 (day only) |
+| ancient-speedy | mist 2, blizzard 2 (night only), sandstorm 8 |
 | mt-panorama | rain 2, storm 3, mist 1 |
 | great-canyon | storm 1, sandstorm 3, heat wave 2 (day only) |
 | gear-savannah | rain 1, mist 1, sandstorm 1, heat wave 3 (day only) |
@@ -37,6 +37,8 @@ OPTIONS has a **WEATHER** switch (ON by default); OFF, no screen has weather ([o
 | tunnels | heat wave 3 |
 
 Every group has a table of its own (`GROUPS` in `tools/weather.py`; `MOD_GROUP_DRAWS` in the patch): of 32 equal slots it fills the ones listed, and the rest are clear. An entry marked **day only** or **night only** counts only in that half of the day: the slot drawn in the other half is clear, so the number is the chance of that weather in the half it can come in (not of every draw). Day is the game's own (6:00 to 16:00, `content/tables/daytime.json`), night is every other hour; the heat wave listed as day only is the daytime rule it had before, now written in the table, and the Tunnels' heat wave is day and night. A table holds up to 16 slots (two words), as Drowned Shore needs nine.
+
+**The Ancient Speedy Region's sandstorm (Panon, 2026-12-23).** Armadillomon waits at the Ancient Speedy Region (screen 87) only in a sandstorm, so the group's sandstorm has 8 of the 32 slots, **day and night** (not marked day only), a quarter of the blocks at any hour instead of one in sixteen by day. The odds: by day sandstorm 8/32 (25 %), mist 2/32, no blizzard (its two slots are clear by day), the other 20 clear; at night sandstorm 8/32 (25 %), mist 2/32, blizzard 2/32, the other 20 clear. The extra six slots were clear; the mist and blizzard slots do not move, so those fall in the same blocks as before, and the sandstorm's old two slots, day only, are now day and night. It is the group's normal table, the same whether or not he has been recruited (his own appearance condition, a sandstorm and not recruited, is unchanged); the sandstorm visitors (Ankylomon, screens 39 and 40) are of the Great Canyon group and untouched.
 
 The 14 groups (`python3 tools/weather.py groups`; the screen ids are those of [world](../reference/world.md) and the story's screen files):
 
@@ -69,7 +71,7 @@ areas' groups `AREA_GROUP` of `tools/weather.py`; the patch has them as `MOD_ARE
 
 **Heat wave.** Outdoors a daytime weather (underground it also comes at night, below): nothing falls: 64 small orange sparks rise slowly over the picture (flakes like the blizzard's, drifting up and to the right), a faint orange glow lies over it and a quiet hiss plays. It
 follows the game's own time of day (`content/tables/daytime.json`): outdoors it is cleared whenever it is not day, so it fades out
-when dusk starts at 16:00, never comes at night and, when drawn for the 4-8 h block, starts at dawn (6:00). Native Forest, Beetle Land, Geko Swamp, Great Canyon, Ancient Speedy (its sandstorm), Gear Savannah and Overdell draw it or the sandstorm by day. The Tunnels group (the Drill Tunnel and the Lava Cave) draws only the heat wave. Their screens have no day and night cycle (but one), and an indoor screen of any other group has no weather: the Tunnels' heat wave is drawn for the group (one draw for all of them, so the heat comes into the caves while it lies over
+when dusk starts at 16:00, never comes at night and, when drawn for the 4-8 h block, starts at dawn (6:00). Native Forest, Beetle Land, Geko Swamp, Great Canyon, Ancient Speedy (its sandstorm, which is not day only any more), Gear Savannah and Overdell draw it or the sandstorm by day. The Tunnels group (the Drill Tunnel and the Lava Cave) draws only the heat wave. Their screens have no day and night cycle (but one), and an indoor screen of any other group has no weather: the Tunnels' heat wave is drawn for the group (one draw for all of them, so the heat comes into the caves while it lies over
 the open screen TUNN09) day and night: its entries are not marked day only, so a cave's heat wave is not cleared at dusk and is there from the start of its block at night too, and is clear for the rest. The areas are the original's zones 12 to 15 (Drill Tunnel,
 2nd and 3rd floor and Residential Area: screens 24-27, 29, 126) and 17 (Lava Cave: 30, 31, 33, 122-125); the one Drill Tunnel screen with a day and night cycle, TUNN09 (screen 32, area 12), is treated as the caves are (only the heat wave, day and night); the Underground
 Pond (28) stays without weather. Rain, storm and mist never fall inside a cave (the Tunnels table has none). A field battle in a cave under the heat wave
@@ -109,6 +111,7 @@ The story has six, one per weather, each a wild Digimon a little stronger than i
 | blizzard | Freezeland (89) | Sorcermon |
 | mist | Overdell Cemetery (35) | Kyukimon |
 | heat wave | Gear Savanna (73) and Trash Mountain (164) | Solarmon |
+| sandstorm | Ancient Speedy Region (87) | Armadillomon (the recruit itself, alone, until it joins the city; its resident-challenge day is unchanged) |
 
 Overdell Cemetery has no free NPC slot, so Kyukimon takes the third Soulmon's (`take_over(soulmon6, ..., when=weather.mist)`):
 in the mist Kyukimon stands there, in any other weather nobody does. The other two Soulmon come and go as in the original
@@ -148,10 +151,10 @@ day is unmarked, and the day is marked only when an item is actually given, so a
 day open for a later win. A full bag gives nothing and keeps the day too. Once an item was given, further wins give
 bits as any fight does but no item until the next game day. The script is the visitor's `on_talk`
 (`if fight() == "won":`, the open battle every wild Digimon fights, then `random.chance(25)`), not the species'
-drop. The day is kept in `daily_gifts`,
-the saved number Mushroomon and Pumpkinmon use: `(day + 1) * 8 + marks` (1 Mushroomon, 2 Pumpkinmon, 4 a weather
-visitor), because the eight saved counters of the original engine are all taken. Saves from before this change misread
-the number for at most one day. The visitors keep the stats the story first gave them.
+drop. The day is kept in the saved counter `daily_gifts`, which only the weather visitors use: the game day + 1 of the last
+gift (0 never). Mushroomon and Pumpkinmon keep their own records, five story bits each (`MUSHROOMON_GIFT_DAY_0-4`,
+`PUMPKINMON_GIFT_DAY_0-4` in `state.py`), so no giver shares a number with another. Saves from before this change misread
+the old number (`(day + 1) * 8 + marks`) for at most one day. The visitors keep the stats the story first gave them.
 
 **Touch.** Each visitor is met on its own: touching it starts its talk and its fight, but a wild battle started by touching another
 Digimon of the screen does not pull it in. It gets the flee bubble and runs off, like a Digimon left out of a full

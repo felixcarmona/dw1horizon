@@ -47,13 +47,13 @@ def talk():    # section 5
         say(t5.u7)
         jijimon_news_told.vegiemon.set()
         return
-    if recruited(Species.Tyrannomon) and not trigger(580):
+    if recruited(Species.Tyrannomon) and not jijimon_news_told.tyrannomon:
         say(t5.u8)
-        trigger(580).set()
+        jijimon_news_told.tyrannomon.set()
         return
-    if recruited(Species.Meramon) and not trigger(581):
+    if recruited(Species.Meramon) and not jijimon_news_told.meramon:
         say(t5.u9)
-        trigger(581).set()
+        jijimon_news_told.meramon.set()
         return
     if recruited(Species.Frigimon) and not jijimon_news_told.frigimon:
         say(t5.u10)
@@ -71,9 +71,9 @@ def talk():    # section 5
         say(t5.u13)
         jijimon_news_told.shellmon.set()
         return
-    if recruited(Species.Elecmon) and not trigger(580):
+    if recruited(Species.Elecmon) and not jijimon_news_told.elecmon:
         say(t5.u14)
-        trigger(580).set()
+        jijimon_news_told.elecmon.set()
         return
     if recruited(Species.Kokatorimon) and not jijimon_news_told.kokatorimon:
         say(t5.u15)
@@ -135,9 +135,9 @@ def talk():    # section 5
         say(t5.u29)
         jijimon_news_told.numemon.set()
         return
-    if recruited(Species.Kabuterimon) and not trigger(581):
+    if recruited(Species.Kabuterimon) and not jijimon_news_told.kabuterimon:
         say(t5.u30)
-        trigger(581).set()
+        jijimon_news_told.kabuterimon.set()
         return
     if recruited(Species.Kuwagamon) and not jijimon_news_told.kuwagamon:
         say(t5.u31)
@@ -202,6 +202,86 @@ def talk():    # section 5
     if recruited(Species.Andromon) and not jijimon_news_told.andromon:
         say(t5.u46)
         jijimon_news_told.andromon.set()
+        return
+    if recruited(Species.Armadillomon) and not jijimon_news_told.armadillomon:
+        say(t5.u47)
+        jijimon_news_told.armadillomon.set()
+        return
+    if recruited(Species.Bearmon) and not jijimon_news_told.bearmon:
+        say(t5.u48)
+        jijimon_news_told.bearmon.set()
+        return
+    if recruited(Species.Candlemon) and not jijimon_news_told.candlemon:
+        say(t5.u49)
+        jijimon_news_told.candlemon.set()
+        return
+    if recruited(Species.Clockmon) and not jijimon_news_told.clockmon:
+        say(t5.u50)
+        jijimon_news_told.clockmon.set()
+        return
+    if recruited(Species.Datamon) and not jijimon_news_told.datamon:
+        say(t5.u51)
+        jijimon_news_told.datamon.set()
+        return
+    if recruited(Species.Digmon) and not jijimon_news_told.digmon:
+        say(t5.u52)
+        jijimon_news_told.digmon.set()
+        return
+    if recruited(Species.Floramon) and not jijimon_news_told.floramon:
+        say(t5.u53)
+        jijimon_news_told.floramon.set()
+        return
+    if recruited(Species.Hawkmon) and not jijimon_news_told.hawkmon:
+        say(t5.u54)
+        jijimon_news_told.hawkmon.set()
+        return
+    if recruited(Species.Kiwimon) and not jijimon_news_told.kiwimon:
+        say(t5.u55)
+        jijimon_news_told.kiwimon.set()
+        return
+    if recruited(Species.Knightmon) and not jijimon_news_told.knightmon:
+        say(t5.u56)
+        jijimon_news_told.knightmon.set()
+        return
+    if recruited(Species.Kotemon) and not jijimon_news_told.kotemon:
+        say(t5.u57)
+        jijimon_news_told.kotemon.set()
+        return
+    if recruited(Species.Mushroomon) and not jijimon_news_told.mushroomon:
+        say(t5.u58)
+        jijimon_news_told.mushroomon.set()
+        return
+    if recruited(Species.Myotismon) and not jijimon_news_told.myotismon:
+        say(t5.u59)
+        jijimon_news_told.myotismon.set()
+        return
+    if recruited(Species.Phantomon) and not jijimon_news_told.phantomon:
+        say(t5.u60)
+        jijimon_news_told.phantomon.set()
+        return
+    if recruited(Species.Pumpkinmon) and not jijimon_news_told.pumpkinmon:
+        say(t5.u61)
+        jijimon_news_told.pumpkinmon.set()
+        return
+    if recruited(Species.Starmon) and not jijimon_news_told.starmon:
+        say(t5.u62)
+        jijimon_news_told.starmon.set()
+        return
+    if recruited(Species.Tapirmon) and not jijimon_news_told.tapirmon:
+        say(t5.u63)
+        jijimon_news_told.tapirmon.set()
+        return
+    if recruited(Species.Triceramon) and not jijimon_news_told.triceramon:
+        say(t5.u64)
+        jijimon_news_told.triceramon.set()
+        return
+    if recruited(Species.Wizardmon) and not jijimon_news_told.wizardmon:
+        say(t5.u65)
+        jijimon_news_told.wizardmon.set()
+        return
+    if recruited(Species.Zudomon) and not jijimon_news_told.zudomon:
+        say(t5.u66)
+        jijimon_news_told.zudomon.set()
         return
     jump_to_script(210, 77)
 
