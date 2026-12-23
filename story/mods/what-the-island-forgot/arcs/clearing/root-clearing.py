@@ -1,5 +1,5 @@
 # 314, the Root Clearing: no wild Digimon (a map with a Horizon recruit has no wild enemies).
-# Ground items: two spots, each rolled on its own on every visit: 15 % Digimushroom, 5 % Deluxe Mushroom.
+# Ground items: two spots, each rolled on its own on every visit: 15 % Digimushroom, 10 % Deluxe Mushroom.
 # Starmon, the Container House's recruit (district/container-house.py), waits at the lower left, by the spot the Council
 # circled in the picture (circle centre (-1303, -1196); this tile, 37,61, is 70 units off with a free 3x3: tile 36,61 would
 # cut off the pocket west of it in the route check). Far from both arrivals, (104, 3503) and (1697, -1858).
@@ -55,10 +55,10 @@ def talk():
 def ground_items():
     if random.chance(15):
         spawn_item(Item.Digimushrm, at=(1350, 2750))
-    if random.chance(5):
+    if random.chance(10):
         spawn_item(Item.Deluxmushrm, at=(1350, 2750))
     if random.chance(15):
         spawn_item(Item.Digimushrm, at=(-1450, -1050))
-    if random.chance(5):
+    if random.chance(10):
         spawn_item(Item.Deluxmushrm, at=(-1450, -1050))
 
