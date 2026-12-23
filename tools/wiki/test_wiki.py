@@ -187,7 +187,7 @@ class WikiTests(unittest.TestCase):
             source=(root/f'{lang}.json').read_bytes()
             self.assertEqual(review['locales'][lang],hashlib.sha256(source).hexdigest())
             articles=json.loads(source)
-            self.assertEqual(len(articles),36)
+            self.assertEqual(len(articles),37)
             self.assertEqual(sorted(articles),sorted(i for _,ids in build.SECTIONS for i in ids))
             self.assertTrue(all(len(a['paragraphs'])>=3 for a in articles.values()))
             self.assertIn('{save_blocks}',articles['memory-cards']['paragraphs'][0])
