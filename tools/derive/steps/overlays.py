@@ -70,7 +70,10 @@ def units(ctx):
     rel = os.path.relpath(out, ctx.out)
     imported_models_in = [IMPORTED_MODELS_SCRIPT, os.path.join(os.path.dirname(IMPORTED_MODELS_SCRIPT), 'models.json'),
               ctx.path('imported-models'), 'tools', 'content/species', 'content/models/imports']
-    return [runner.Unit(f'{t} {ov} ({gen})', make_overlay, (out, t), imported_models_in + [f'{gen.replace(".", "/")}.py'],
+    # WarGreymon's gaits also retarget clips of native Digimon from the disc (wargreymon_picks.py)
+    disc = {'tools.models.field_animations.wargreymon_gait': ['extracted']}
+    return [runner.Unit(f'{t} {ov} ({gen})', make_overlay, (out, t),
+                        imported_models_in + [f'{gen.replace(".", "/")}.py'] + disc.get(gen, []),
                         [f'{rel}-models/{name}.MMD', f'{rel}-models/{name}-report.json'])
             for t, ov, gen, name in wanted(ctx)]
 

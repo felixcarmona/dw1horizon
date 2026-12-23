@@ -127,6 +127,43 @@ def player_strip_problems(key, value, language="en"):
     return errors
 
 
+# The triangle menu's Year/Day header (game_menu.c, STR_YEAR_DAY): the row is cut at original cell 36, and each word is
+# copied by its own crop, 36 and 28 pixels wide.
+YEAR_DAY_CROPS = (36, 28)
+
+
+@functools.lru_cache(None)
+def new_c_glyphs():
+    from tools.fontgen import committed_glyphs, font_tables, by_char
+    codes, base = committed_glyphs()
+    return by_char(codes, *font_tables('b', (codes, base)))
+
+
+def year_day_problems(key, value, language="en"):
+    if key != 'main.STR_YEAR_DAY' or language in ('ja', 'zh-hans', 'zh-hant'):
+        return []
+    words = list(re.finditer(r'\S+', value))
+    if len(words) != 2:
+        return ['the Year/Day header needs two words']
+    cells, glyphs = c_cells(language), new_c_glyphs()
+    width = lambda text: sum(cells.get(c, cells['?']) for c in text)
+    errors = []
+    for slot, (match, crop) in enumerate(zip(words, YEAR_DAY_CROPS)):
+        first = width(value[:match.start()])
+        last = width(value[:match.end() - 1])
+        if int((first & ~3) >= 36) != slot or int((last & ~3) >= 36) != slot:
+            errors.append(f'Year/Day label {match[0]!r} is split by the cut at cell 36 (cells {first} to {last})')
+            continue
+        # drawGlyphPieces: the first glyph centred in its original cell, the rest with the NEW font's own advances
+        advances = [glyphs.get(c, glyphs['?'])[0] & 255 for c in match[0]]
+        rows = glyphs.get(match[0][-1], glyphs['?'])[1]
+        inset = first - 36 * slot + (cells.get(match[0][0], cells['?']) - advances[0] + 1) // 2
+        right = inset + sum(advances[:-1]) + max(r.rfind('#') for r in rows) + 1
+        if right > crop:
+            errors.append(f'Year/Day label {match[0]!r} ends at pixel {right} of its {crop}-px crop')
+    return errors
+
+
 # The name keyboard's label row (script_menu.c layoutNamingLabels): the title and Back's word, each at most as wide in
 # original cells as the column left of the keys; Back's word is followed by OK.
 NAMING_LABELS = {'shop.MAIN_D_801345F8': False, 'shop.MAIN_D_80134600': True}
@@ -533,6 +570,8 @@ def audit(languages=LANGUAGES, fonts=FONTS, root=ROOT):
                                 for why in packed_ui_problems(key, value, language):
                                     issue(language, font, path, key, why)
                                 for why in player_strip_problems(key, value, language):
+                                    issue(language, font, path, key, why)
+                                for why in year_day_problems(key, value, language):
                                     issue(language, font, path, key, why)
                                 for why in naming_label_problems(key, value, language):
                                     issue(language, font, path, key, why)

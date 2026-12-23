@@ -216,7 +216,7 @@ against, leave this list.
 | A Digimon in the Arena that tells which cups are open, which ones the player has won and when the next ones are | 🛠️ | Player suggestion (2026-12-03). Another player prefers improving the existing device. |
 | Speed up/slow down and save/load state in the standalone builds, like an emulator | 🛠️ | Player suggestion (2026-12-03). Platform-dependent. |
 | A level above Mega (Ultra) reached under hard conditions: WarGreymon + MetalGarurumon to Omegamon, Diaboromon to Armageddemon, Imperialdramon Fighter/Paladin modes, Beelzemon Blast Mode | 🆕 ⚖️ | Player suggestion (2026-12-02). Needs stronger enemies to be worth it. |
-| A tamer talent tree: perks unlocked as the tamer level rises, as in Digimon World Next Order | 🆕 ⚖️ | Player suggestion (2026-12-02), from a playtest report. A first set is in: one perk per tamer level (2026-12-11, [decisions](decisions.md)). A list of the perks in the Player menu and a tree to choose from are still open. |
+| A tamer talent tree: perks unlocked as the tamer level rises, as in Digimon World Next Order | 🆕 ⚖️ | Player suggestion (2026-12-02), from a playtest report. A first set is in: one perk per tamer level (2026-12-11, [decisions](decisions.md)). A list of the perks in the Player menu and a tree to choose from are still open. A second player (2026-12-20) asked for a higher level cap and specialized skills or personalities, for example training perks per Digimon type. |
 | After selling an item, stay on the sell list instead of returning to the buy/sell/cancel window | 🛠️ | Player suggestion (2026-11-30). |
 | The partner also lying down in the mountain-fall scene | ✨ | Player suggestion (2026-11-30). |
 | Docks on the city bridge | 🆕 | Player suggestion (2026-11-30). |
@@ -247,3 +247,4 @@ against, leave this list.
 | In the City menu, show what each resident does beside its prosperity number (for example Centaurmon opens a clinic, Biyomon improves the shop, Elecmon turns on the lights) | 🛠️ | Player suggestion (2026-12-14). Needs a short text per resident in every language and menu room. |
 | Shops keep the Buy or Sell list open after each purchase or sale, instead of going back to the Buy / Sell / Exit menu | 🛠️ | Player suggestion (2026-12-17). |
 | Hagurumon as a starter: its first technique costs a lot of MP, the early Native Forest bosses (Agumon) interrupt it, MP is hard to restore at the start, and it eats three pieces of meat | ⚖️ | Player suggestion (2026-12-17); needs a look at its starting technique and hunger. |
+| A better deck editing screen for the card battles, and a central place to play them (a card arena or hub) | 🛠️ 🆕 | Player suggestion (2026-12-20). |

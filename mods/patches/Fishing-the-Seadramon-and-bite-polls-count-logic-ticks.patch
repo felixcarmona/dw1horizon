@@ -1,0 +1,43 @@
+From 26ef9d54d84a03fef73569626e856c39d26fadf5 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 19 Dec 2026 18:45:38 +0000
+Subject: [PATCH] Fishing: the Seadramon and bite polls count logic ticks
+
+---
+ src/fish/fish.c | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/src/fish/fish.c b/src/fish/fish.c
+index 23f7b33b..6037990b 100644
+--- a/src/fish/fish.c
++++ b/src/fish/fish.c
+@@ -2966,7 +2966,9 @@ void FISH_tickFishPopulation(void)
+ 				FISH_spawnFish(f, bestIdx);
+ 			}
+ 		}
+-		if ((VSync(-1) / 3 % 20) == 0) {
++		/* MOD (fishing polls): counted in logic ticks. The original's VSync(-1) / 3 is one step a tick only at 20 FPS;
++		 * at 30 FPS the ticks fall 4 and 2 vblanks apart and in one phase it is never a multiple of 20. */
++		if ((pool->frameCount % 20) == 0) {
+ 			if ((FISHING_DATA_PTR->mapData->seadramonTime1 != 0x270f) ||
+ 			    (FISHING_DATA_PTR->mapData->seadramonTime2 != 0x270f)) {
+ 				now = MINUTE + HOUR * 100;
+@@ -3058,13 +3060,13 @@ Fish *FISH_findFishToBite(Fish *pool, VECTOR *loc, int32_t depth)
+ 			continue;
+ 		}
+ 		if (f->kind == 6) {
+-			if (((VSync(-1) / 3) % BFS(SEA_POLL)) != 0) {
++			if ((FISHING_DATA_PTR->fishPool.frameCount % BFS(SEA_POLL)) != 0) {
+ 				continue;
+ 			} else {
+ 			}
+ 			chance = BF(SEA_CHANCE);
+ 		} else {
+-			if (((VSync(-1) / 3) % BFS(BITE_POLL)) != 0) {
++			if ((FISHING_DATA_PTR->fishPool.frameCount % BFS(BITE_POLL)) != 0) {
+ 				continue;
+ 			}
+ 			if ((f->state != 0xa) && (f->state != 0x14)) {
+-- 
+2.55.0
+
