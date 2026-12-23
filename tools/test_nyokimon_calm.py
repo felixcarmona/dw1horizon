@@ -133,6 +133,7 @@ class NyokimonClips(unittest.TestCase):
         # covers it. Idle and the other clips that keep the head still, seen from all round; in livelier clips the
         # leaves and a leaning stem do swing in front of it
         def check(mod, fast, tick, pitch):
+            glow = (fast.uv[:, 0::2] == 45).all(1) & (fast.uv[:, 1::2] >= 74).all(1) & (fast.uv[:, 1::2] < 98).all(1)
             pose, _ = mod.pose(tick)
             world = fast.world(mmd.bone_matrices(mod.m, pose))
             fur = (fast.bone == 2) & (fast.row == 1)
@@ -147,7 +148,7 @@ class NyokimonClips(unittest.TestCase):
                 front = u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0] > 0
                 seen = (w @ tri[point & front]).reshape(-1, 3)
                 self.assertGreater(len(seen), 0, (mod.slot, tick, yaw))
-                other = tri[front & ~fur]
+                other = tri[front & ~fur & ~glow]           # the soft glow lies inside the rim, over the upper body by design
                 a, e, f = other[:, 0], other[:, 1] - other[:, 0], other[:, 2] - other[:, 0]
                 den = e[:, 0] * f[:, 1] - e[:, 1] * f[:, 0]
                 a, e, f, den = [q[np.abs(den) > 1e-6] for q in (a, e, f, den)]
@@ -199,11 +200,11 @@ class NyokimonClips(unittest.TestCase):
                 self.assertLess(np.ptp(pts[:, 1]), 245, (slot, tick))       # the leaves lift as they flap, like Tanemon's
 
     def test_size_and_shadow_fix_do_not_grow_resident_data(self):
-        self.assertLessEqual(motionstorage.require(self.model, 6)['resident_bytes'], 39000)   # other babies use 14k to 47k
+        self.assertLessEqual(motionstorage.require(self.model, 6)['resident_bytes'], 52500)   # other babies use 14k to 47k; the soft glow's three shells add 12k
         parsed = mmd.MMD.parse(self.model, 6)
         primitives = [p.decode() for o in parsed.tmd.objects for p in o.prims]
-        self.assertEqual(len(primitives), 431)
-        self.assertEqual(sum(len(p['verts']) - 2 for p in primitives), 818)
+        self.assertEqual(len(primitives), 773)
+        self.assertEqual(sum(len(p['verts']) - 2 for p in primitives), 1484)
 
     def test_every_other_program_keeps_koromons_body(self):
         # tools/models/field_animations/nyokimon_leaves adds the stem and leaf bones: root, lift and body do not change

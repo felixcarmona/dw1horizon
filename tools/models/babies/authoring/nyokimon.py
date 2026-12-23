@@ -293,8 +293,11 @@ def pushed(q):
 for P in solid:
     n = -np.cross(P[1] - P[0], P[2] - P[0])
     mesh.tri([pushed(q) for q in P], [WHITE_UV] * 3, [UP] * 3, ROW_FLAT, -n)
-GLOW = os.environ.get('GLOW')
-if GLOW:                        # preview only: width inward, shells, brightest
+GLOW_DEFAULT = '8,3,.5'           # option 1 of the five Wolf was shown (GLOW=off turns it off)
+GLOW = os.environ.get('GLOW', GLOW_DEFAULT)
+if GLOW == 'off':
+    GLOW = ''
+if GLOW:                        # the soft white glow inside the rim: width inward, shells, brightest
     GW, GN, GT = (float(x) for x in GLOW.split(','))
     n_black = len(solid)
 
@@ -544,8 +547,8 @@ def mix(a, bb, t):
 
 stem_colours = [mix(LEAF_GREEN, WHITE, i / 6) for i in range(7)]
 tim.pal[ROW_FLAT] = [0] + [c15(c) for c in stem_colours + [WHITE] * 8]
-if os.environ.get('GLOW'):
-    GW, GN, GT = (float(x) for x in os.environ['GLOW'].split(','))
+if GLOW:
+    GW, GN, GT = (float(x) for x in GLOW.split(','))
     for k in range(int(GN)):                     # 9.. greys from GT of the rim's white down toward the fur
         f = GT * (1 - k / GN)
         tim.pal[ROW_FLAT][9 + k] = c15(mix((66, 66, 60), WHITE, f))

@@ -70,14 +70,14 @@
    "donor_texture_sha256": "b0ad57afaae2242db397e88cf1027cf04210038101977803985621d3bb322a87",
    "mmd": {
     "delta": "content/modeldelta/babies/473-Nyokimon.MMD.mdelta",
-    "delta_sha256": "f1406e7b365405d7aa5d5db49722c8b3d2f19e580b1fbe3fe166ab0ea4348452",
-    "sha256": "ceff02eb4d34ca5be40fc63c3ad6f5a77428076e146a806fc3af32b3cab03449",
-    "size": 48792
+    "delta_sha256": "6ebebf3d6db1339b36951cf1f34e24f51be301375f46f7cf9fa8cf11d15f0a02",
+    "sha256": "478505e3e4751cf7b07697a983d1b2bd794d907e42aae9764302aaba9bea6c4b",
+    "size": 63012
    },
    "tim": {
     "delta": "content/modeldelta/babies/473-Nyokimon.TIM.mdelta",
-    "delta_sha256": "6bd4ae40bb7e457d8a9ff18a0f9cce8865a31d73aa4a21744da71a55b7aca818",
-    "sha256": "a458f74bda54f6f730a1b5ee3dfdc24a2c3a611f26bbbe5ac774c0a6e9b3a6ce",
+    "delta_sha256": "dd119ac862e9f01e4be7c2eb85bac6ea7cf69a4f21318393e7249f8cc528353a",
+    "sha256": "ff10cdc8be88fe380ded1ec9a1c192e1a8cec5d3dfaa8fe935fdf77199fa6cba",
     "size": 18432
    },
    "extra_textures": [
@@ -89,7 +89,7 @@
    "mouth": {
     "donor": 16,
     "sha256": "4eb2b8a931ec7355f492ec320fabc1b5891d2483800b4eb8c5d56d8f877dc32c",
-    "result_sha256": "6f88aa567dfa9fff1bdbad791933c588e0b6090f977bcc60a90dabe24e027113"
+    "result_sha256": "6bf6c5ec4579bd6bb9d7dfd5983382f0a8289c7ab090c9261dbdd2de8ed7f2be"
    }
   },
   "474": {
