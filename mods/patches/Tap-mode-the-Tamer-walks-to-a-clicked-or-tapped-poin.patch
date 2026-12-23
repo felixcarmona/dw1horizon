@@ -1,4 +1,4 @@
-From 373411d049b92ecd07f2ed97fd173353eab7e70e Mon Sep 17 00:00:00 2001
+From fa0605169c5407a2df0bf39aa938b02e7aba32fe Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -27,7 +27,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/mod_lab_menu.inc       |   40 +-
  src/main/mod_qol.c              |   11 +
  src/main/mod_tapexits.inc       |  337 +++++
- src/main/mod_tapmod.c           | 1076 ++++++++++++++++
+ src/main/mod_tapmod.c           | 1106 +++++++++++++++++
  src/main/mod_tapnav.inc         |  632 ++++++++++
  src/main/model.c                |    2 +
  src/main/new_game.c             |    5 +-
@@ -43,7 +43,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/std/std_main.c              |    2 +
  src/trn/trn_block.h             |   12 +-
  src/vs/vs_combat.c              |    2 +
- 38 files changed, 5495 insertions(+), 98 deletions(-)
+ 38 files changed, 5525 insertions(+), 98 deletions(-)
  create mode 100644 src/main/mod_tapexits.inc
  create mode 100644 src/main/mod_tapmod.c
  create mode 100644 src/main/mod_tapnav.inc
@@ -2664,10 +2664,10 @@ index 000000000..d54e06be5
 +};
 diff --git a/src/main/mod_tapmod.c b/src/main/mod_tapmod.c
 new file mode 100644
-index 000000000..077ecaac9
+index 000000000..f4cf53225
 --- /dev/null
 +++ b/src/main/mod_tapmod.c
-@@ -0,0 +1,1076 @@
+@@ -0,0 +1,1106 @@
 +/* PORTALS (tap mode): a map's exits lie on its outermost tiles, where a finger hardly lands, so each gets a portal a
 + * little way in; touching it takes that exit. The battle heap has no room for this code, and tap mode needs the 8 MB
 + * machine anyway: it is linked into extra RAM (.TAP, config/us/overlay.ld) and read from TAPMOD.BIN (tamer.c). */
@@ -2806,6 +2806,15 @@ index 000000000..077ecaac9
 +#define DIG_EXIT 51
 +#define DIG_OPENED 126 /* drill_tunnel_opened */
 +
++/* the screen SCRIPT_EXITS lists for this one: a script is listed under its first screens only, and File City's two
++ * (12 and 24 screens: the city as it grows, by the hour) and the house of screens 220 to 231 serve more */
++static int32_t exitScreen(void)
++{
++	int32_t s = CURRENT_SCREEN;
++
++	return s >= 171 && s <= 179 ? 168 : s >= 183 && s <= 203 ? 180 : s == 231 ? 220 : s;
++}
++
 +/* does the trigger value v leave this map: a warp of its table, or a script section that warps */
 +static int32_t portalExit(int32_t v)
 +{
@@ -2821,7 +2830,7 @@ index 000000000..077ecaac9
 +		return 0;
 +	}
 +	for (i = 0; i < sizeof(SCRIPT_EXITS) / sizeof(SCRIPT_EXITS[0]); i++) {
-+		if (SCRIPT_EXITS[i].screen == CURRENT_SCREEN && SCRIPT_EXITS[i].value == v) {
++		if (SCRIPT_EXITS[i].screen == exitScreen() && SCRIPT_EXITS[i].value == v) {
 +			return portalOpen(SCRIPT_EXITS[i].cond);
 +		}
 +	}
@@ -3016,6 +3025,27 @@ index 000000000..077ecaac9
 +		}
 +	}
 +	patch = tail;
++	/* an exit no ground leads to gets no portal: tiles walled in, or lying behind another exit's (the Ancient Dino
++	 * Region keeps a line of its south exit's tiles behind the north one's, where nobody can step) */
++	for (i = 0; i < patch; i++) {
++		for (k = 0; k < 8; k++) {
++			x = PORTAL_QUEUE[i] % 100 + step[k][0];
++			y = PORTAL_QUEUE[i] / 100 + step[k][1];
++			if (x < 0 || x >= 100 || y < 0 || y >= 100) {
++				continue;
++			}
++			n = MAP_COLLISION_DATA[y * 100 + x];
++			if (n >= 0 && n != v && (n < 51 || !portalExit(n))) {
++				break;
++			}
++		}
++		if (k < 8) {
++			break;
++		}
++	}
++	if (i == patch) {
++		return;
++	}
 +	sx /= patch;
 +	sy /= patch;
 +	a = start;
@@ -3217,7 +3247,7 @@ index 000000000..077ecaac9
 +		sum = sum * 31 + col[i];
 +	}
 +	for (i = 0; i < (int32_t)(sizeof(SCRIPT_EXITS) / sizeof(SCRIPT_EXITS[0])); i++) { /* and which exits are open */
-+		if (SCRIPT_EXITS[i].screen == CURRENT_SCREEN) {
++		if (SCRIPT_EXITS[i].screen == exitScreen()) {
 +			sum = sum * 31 + portalOpen(SCRIPT_EXITS[i].cond);
 +		}
 +	}
