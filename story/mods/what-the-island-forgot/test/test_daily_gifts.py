@@ -2,6 +2,7 @@
 the roll tables, each giver's own day record (Mushroomon five story bits, Pumpkinmon five other bits, the weather visitors
 the counter daily_gifts; nothing shared) and the full bag."""
 import ast
+import itertools
 from pathlib import Path
 from types import SimpleNamespace as NS
 import unittest
@@ -55,9 +56,11 @@ class Trig:
     def clear(self): self.bits[self.n] = 0
 
 
-def visit(who, roll, day, saved, fits=True, other=None):
+def visit(who, roll, day, saved, fits=True, other=None, chance=0, answer='b', full_first=0, answers=None):
     """Talk once; returns (given items, said lines, the giver's record afterwards: (day + 1) of its last gift, 0 never).
-    `saved` is the record before; `other` is the other record: it must stay as it was."""
+    `saved` is the record before; `other` is the other record: it must stay as it was. Pumpkinmon rolls twice: `chance`
+    (under 50: a treat) and then `roll`; `answer` is his menu ('a' Trick, 'b' Treat, 'c' the cancel button); with a full bag he
+    asks again: `answers` are the answers in turn (then the cancel button) and `full_first` the gives that find no room."""
     tree = ast.parse(FILES[who].read_text())
     funcs = [n for n in tree.body if isinstance(n, ast.FunctionDef)]
     for f in funcs: f.decorator_list = []
@@ -72,12 +75,23 @@ def visit(who, roll, day, saved, fits=True, other=None):
     if who in BITS:
         for i in range(5):
             bits[BITS[who] + i] = (saved + 0) >> i & 1
+    rolls = itertools.cycle([chance, roll]) if who == 'pumpkinmon' else itertools.repeat(roll)
+    asked = list(answers or [answer])
+    state = dict(full=not fits, left=full_first)
+    eng = NS(item_did_not_fit=False)
+
+    def give(what, n=1):
+        eng.item_did_not_fit = state['full'] or state['left'] > 0
+        if state['left'] > 0: state['left'] -= 1
+        if not eng.item_did_not_fit: given.append((what, n))
+
+    def choose(**kw): return asked.pop(0) if asked else 'c'
     item = NS(**{n: n for names_ in TABLES.values() for _, (n, _) in names_})
-    env = dict(pstat=lambda n: scratch.setdefault(n, Var()), clock=NS(day=day), random=NS(roll=lambda _: roll, chance=lambda p: roll < p),
-               give=lambda what, n=1: given.append((what, n)), fight=lambda *a, **k: 'won', rain_crabmon=None, say=spoken.append, narrator=NS(say=spoken.append),
-               engine=NS(item_did_not_fit=not fits), Item=item, daily_gifts=saved_var, trigger=lambda n: Trig(bits, n), **names)
+    env = dict(pstat=lambda n: scratch.setdefault(n, Var()), clock=NS(day=day), random=NS(roll=lambda _: next(rolls), chance=lambda p: roll < p),
+               give=give, fight=lambda *a, **k: 'won', rain_crabmon=None, say=spoken.append, narrator=NS(say=spoken.append),
+               engine=eng, Item=item, choose=choose, daily_gifts=saved_var, trigger=lambda n: Trig(bits, n), **names)
     # Scrap Office has Wizardmon's `talk` first: the gift is the last one
-    helpers = [f for f in funcs if f.name in ('gift_was_today', 'mark_given')]
+    helpers = [f for f in funcs if f.name in ('gift_was_today', 'mark_given', 'give_treat')]
     consts = [n for n in tree.body if isinstance(n, ast.Assign) and isinstance(n.value, ast.Constant)]
     body = ast.Module(body=consts + helpers + [talk], type_ignores=[])
     exec(compile(body, str(FILES[who]), 'exec'), env)
@@ -160,7 +174,37 @@ class DailyGifts(unittest.TestCase):
     def test_full_bag_keeps_the_day(self):
         for who in TABLES:
             given, spoken, saved = visit(who, 0, 7, 0, fits=False)
-            self.assertEqual((saved, spoken[-1]), (0, 'Your bag is full. Make some room first.'))
+            self.assertEqual((saved, spoken[-1]), (0, 'Trick or Treat?' if who == 'pumpkinmon' else 'Your bag is full. Make some room first.'))
+
+    def test_pumpkinmon_trick_or_treat(self):
+        """Either answer, then a 50 % chance: a treat (the table above) or no item, which uses the day."""
+        lines = {('a', True): 'It was a Trick! Here is your Treat', ('b', True): 'Here is your Treat',
+                 ('a', False): "Too bad you don't want a Treat", ('b', False): 'Trick! No item for you today'}
+        for answer in 'ab':
+            for chance in (0, 49):
+                given, spoken, saved = visit('pumpkinmon', 0, 7, 0, chance=chance, answer=answer)
+                self.assertEqual((given, saved), ([('MuscleYam', 1)], 8))
+                self.assertEqual(spoken[:2], ['Trick or Treat?', lines[(answer, True)]])
+            for chance in (50, 99):
+                given, spoken, saved = visit('pumpkinmon', 0, 7, 0, chance=chance, answer=answer)
+                self.assertEqual((given, saved), ([], 8))               # nothing, and the day is used
+                self.assertEqual(spoken, ['Trick or Treat?', lines[(answer, False)]])
+            self.assertEqual(sum(1 for c in range(100) if visit('pumpkinmon', 0, 7, 0, chance=c, answer=answer)[0]), 50)
+        given, spoken, _ = visit('pumpkinmon', 0, 7, 8)                 # already rolled today
+        self.assertEqual((given, spoken), ([], ["One Trick or Treat a day, or it's not fair. Try again tomorrow."]))
+
+    def test_pumpkinmon_full_bag_asks_again(self):
+        bag = 'Your bag is full, come try again when you have the space'
+        # no room: his line, the question again, and the cancel button leaves; the day stays open
+        given, spoken, saved = visit('pumpkinmon', 0, 7, 0, fits=False, answers=['b'])
+        self.assertEqual((given, saved), ([], 0))
+        self.assertEqual(spoken, ['Trick or Treat?', bag, 'Trick or Treat?'])
+        # room after the first try: the treat is given and the day used
+        given, spoken, saved = visit('pumpkinmon', 20, 7, 0, full_first=1, answers=['a', 'b'])
+        self.assertEqual((given, saved), ([('CalmBerry', 1)], 8))
+        self.assertEqual(spoken[:4], ['Trick or Treat?', bag, 'Trick or Treat?', 'Here is your Treat'])
+        # the cancel button on the first question: nothing, the day stays open
+        self.assertEqual(visit('pumpkinmon', 0, 7, 0, answers=['c'])[0::2], ([], 0))
 
 
 if __name__ == '__main__':
