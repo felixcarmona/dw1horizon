@@ -24,7 +24,7 @@ class WorldGates(unittest.TestCase):
         placement = next(n for n in ast.walk(tree) if isinstance(n, ast.Call)
                          and isinstance(n.func, ast.Name) and n.func.id == 'screen')
         screen = self.world.members[placement.args[0].attr]
-        # MIHA03 (21) is an unused original variant (exits out, none in); spore-area-link.py puts it between 233 and 19.
+        # MIHA03 (21) was an unused original variant (exits out, none in); spore-area-link.py puts it between 233 and 19.
         self.assertEqual({(e.source, e.slot) for e in self.horizon if e.target == 21 and e.kind == 'map'}, {(233, 2), (19, 2)})
         # the only other way in is Birdramon's landing (exit 9) once Hawkmon is recruited
         self.assertEqual([(e.source, e.kind, e.entry) for e in self.horizon if e.target == 21 and e.kind != 'map'],
@@ -34,7 +34,7 @@ class WorldGates(unittest.TestCase):
                       'recruited(Species.Agumon)': True})
         paths = reachable(self.horizon, state)
         self.assertIn(screen, paths, 'recruit is stranded in an unused screen')
-        self.assertEqual([109] + [e.target for e in paths[screen]], [109, 111, 18, 233, 234])
+        self.assertEqual([109] + [e.target for e in paths[screen]], [109, 111, 18, 233, 21])  # screen 21 is on the main route now; Mushroomon stands there
         self.assertTrue(all(e.kind in ('map', 'step') for e in paths[screen]))
 
     def test_birdramon_lands_on_three_more_screens_once_hawkmon_is_recruited(self):
