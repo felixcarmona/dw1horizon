@@ -51,8 +51,12 @@ def talk():
             walk_away(-950, -1150, looks=3)      # a tile centre of open ground three tiles east (an edge can leave him short and the scene waiting)
             send_to_city(line="Starmon joined the city!", species=Species.Starmon, camera=False)
 
-woodmon_north = clearing.npc(Species.Woodmon, at=(1271, 2235), hp=1200, mp=2000, offense=300, defense=150, speed=120, brain=100, bits=300)
-woodmon_west = clearing.npc(Species.Woodmon, at=(336, -266), hp=1200, mp=2000, offense=300, defense=150, speed=120, brain=100, bits=300)
+
+# Panon: no Woodmon while Starmon is still here; they appear once Starmon is recruited.
+woodmon_north = clearing.npc(Species.Woodmon, at=(1271, 2235), hp=700, mp=1500, offense=220, defense=160, speed=50, brain=100, bits=300,
+                             when=recruited(Species.Starmon) and new_challenger != CH_STARMON)
+woodmon_west = clearing.npc(Species.Woodmon, at=(336, -266), hp=700, mp=1500, offense=220, defense=160, speed=50, brain=100, bits=300,
+                             when=recruited(Species.Starmon) and new_challenger != CH_STARMON)
 
 
 @clearing.on_enter
