@@ -46,7 +46,6 @@ def use1():    # section 81
             return;
             l61:
             say(drimogemon, text("s169.sec81.u9"));
-            l60:
             if (treasure_hunt.pricey_ordered) {
                 if (is_recruited(species("Gabumon"))) {
                     if (treasure_hunt.pricey_roll <= 9) {
@@ -185,12 +184,6 @@ def use1():    # section 81
                 return;
             }
             say(narrator, text("s169.sec81.u11"));
-            store_random(random_roll, 99);
-            if (random_roll <= 4 && is_recruited(species("Gabumon"))) {
-                store_random(treasure_hunt.cheap_roll, 99);
-                store_random(treasure_hunt.pricey_roll, 99);
-                goto l60;
-            }
             treasure_hunt.cheap_ordered = false;
             treasure_hunt.pricey_ordered = false;
             say(drimogemon, text("s169.sec81.u12"));

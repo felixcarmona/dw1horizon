@@ -115,7 +115,6 @@ def talk():    # section 6
                     return;
                     l61:
                     say(slot1, text("s205.sec6.u37"));
-                    l60:
                     if (treasure_hunt.pricey_ordered) {
                         if (is_recruited(species("Gabumon"))) {
                             if (treasure_hunt.pricey_roll <= 9) {
@@ -252,12 +251,6 @@ def talk():    # section 6
                         return;
                     }
                     show_textbox(text("s205.sec6.u39"));
-                    store_random(random_roll, 99);
-                    if (random_roll <= 4 && is_recruited(species("Gabumon"))) {
-                        store_random(treasure_hunt.cheap_roll, 99);
-                        store_random(treasure_hunt.pricey_roll, 99);
-                        goto l60;
-                    }
                     treasure_hunt.cheap_ordered = false;
                     treasure_hunt.pricey_ordered = false;
                     say(slot1, text("s205.sec6.u40"));
