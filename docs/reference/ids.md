@@ -53,7 +53,7 @@ The constants of `ids.h` as the series leaves them:
 | `NUM_ORIGINAL_SCREENS` | 255 | screens with a resident `MAP_ENTRIES` row and MAPHEAD section; what a v1 save byte can name |
 | `NUM_SCREENS` | 1024 | screen id capacity (overridable at build time) |
 | `SCREEN_LEGACY_NONE` | 0xCC | boot value of the current screen (see Screens) |
-| `NUM_ITEMS` | 132 | `ITEM_PARA`, `ITEM_FUNCTIONS`, `ITEM_CLUT_DATA` ([Items past 128](#items-past-128)) |
+| `NUM_ITEMS` | 141 | `ITEM_PARA`, `ITEM_FUNCTIONS`, `ITEM_CLUT_DATA` ([Items past 128](#items-past-128)) |
 | `NUM_ORIGINAL_ITEMS` | 128 | the 16×8 icon grid, shop stock triggers, Item Keeper counts |
 | `NUM_MOVES` | 122 | `MOVE_DATA` rows (row 121 is the flattened Digimon's projectile) |
 | `NUM_MOVE_NAMES` | 121 | `MOVE_NAMES`; `drawMoveName` checks this bound |
@@ -324,21 +324,30 @@ The recipe (screen JSON, `tools/screens.py`, file names) is in [../mods/maps.md]
 
 ### Items past 128
 
-`NUM_ITEMS` is 132: `ITEM_PARA`, `ITEM_DESCS`, `ITEM_NAMES`, `ITEM_CLUT_DATA` and `ITEM_FUNCTIONS` have one row per
+`NUM_ITEMS` is 141: `ITEM_PARA`, `ITEM_DESCS`, `ITEM_NAMES`, `ITEM_CLUT_DATA` and `ITEM_FUNCTIONS` have one row per
 item. `NUM_ORIGINAL_ITEMS` (128) bounds what keeps the disc's layout:
 
 - **Shop stock** loops stop at 128 (trigger 0x180 + id), so items past 127 are never stocked.
 - **Item Keeper**: ids below 128 count in `smth[0x54 + id]`; ids from 128 count in `MOD_KEEPER_NEW` (three bytes,
   saved at payload 0x4E1, see [save-format.md](save-format.md)). `keeperCount(id)` picks the place; the deposit
   list, the moves and the load-time scrub go through it.
-- **Icons**: the 128-cell sheet (320,0) is full, so ids past 127 have a page of their own: four 16×16 cells in a
-  row at VRAM 240..255 × 488..503, the corner of the CLUT strip that nothing claims (map palettes stop at row 487,
-  the item palettes at x 239; tournament and VS portraits use x 288..319). `tools/item_icon_art.py` appends it to
-  `ETCTIM.BIN` as one more pixel-only 4 bpp TIM, drawn from `content/item-icons/<id>.txt`, so
-  `loadStackedTIMFile` uploads it with the sheet wherever the sheet goes (boot, title, VS). `setItemTexture` sets
-  texture page (192,256), u = 192 + 16·(id − 128), v = 232; the palette row is still `ITEM_CLUT_DATA`. The page
-  costs no RAM; `ETCTIM.BIN` grows 532 bytes (125,632 to 126,164), still the 62 sectors the title reads it into.
-  A fifth new icon needs other room (rows 504..511 are only 8 high); the C asserts at most four new items.
+- **Icons**: the 128-cell sheet (320,0) is full, so ids past 127 draw from three pages of 16×16 cells in a row
+  elsewhere in VRAM (`MOD_ITEM_PAGE0..2` in `setItemTexture`; `tools/item_icon_art.py` holds the same numbers and
+  draws `content/item-icons/<id>.txt` into them; the palette row is still `ITEM_CLUT_DATA`):
+  - ids 128..131: VRAM 240..255 × 488..503, the corner of the CLUT strip that nothing claims (map palettes stop at
+    row 487, the item palettes at x 239; tournament and VS portraits use x 288..319), one more pixel-only 4 bpp TIM
+    appended to `ETCTIM.BIN`; texture page (192,256), u = 192 + 16·(id − 128), v = 232;
+  - ids 132..143: VRAM 528..575 × 416..431, the empty last row of the evolution chart sheet `SBOY` (512,256; all
+    texels 0 on all eight base discs; the chart boxes read u 0..63 of rows 160..175, the medals 432 and below),
+    written into `ETCTIM.BIN` #5 and into the loose `ETCDAT/SBOY.TIM` the arena reloads; no byte added; texture
+    page (512,256), u = 64 + 16·(id − 132), v = 160;
+  - ids 144..151: VRAM 768..799 × 432..447, between `DEFEFF` (rows 384..431) and `EX` (from row 448), one more
+    TIM appended to `ETCTIM.BIN` (1,044 bytes) once one of them has a drawing; texture page (768,256),
+    u = 16·(id − 144), v = 176.
+
+  The pages cost no RAM. `ETCTIM.BIN` is 126,164 bytes with the first page and 127,208 with all three, 63 sectors:
+  the title reads it into 0x80010000..0x8002F800, where nothing else lives at any of its readers. Every cell is
+  checked empty before it is drawn on; the C asserts at most 24 new items.
 - **Save**: the v2 save keeps i16 ids; an id past 127 in the inventory makes the save refuse the original executable
   (`needsNewExecutable`).
 
@@ -421,12 +430,12 @@ The save copies the first 0x17C bytes: 212 + 33 + 100 + the first **35 pstats**.
 
   A won cup sets 15 + cup for the cups 0–21. The Beetle cup (22) sets 361 (its 15 + cup, 37, is the tournament
   registration). The Field cups (30–37) set 57, 62, 63, 85, 99, 102, 119 and 138, and the
-  Dark, Holy, Aqua, Blade and Gaia cups (38–42) set 314–318, the Aberration cup (43) sets 327 and the V-H cup (44) 586
-  (0x200 + 74, a species with no raised flag; `modCupWonTrigger`); cups 23–29 set 145, 146, 156, 157, 177,
-  183 and 184. All are kept by New Game+. Cups 24–26 are removed, so 156, 157 and 177 are never set now.
+  Dark, Holy, Aqua, Blade and Gaia cups (38–42) set 314–318, the Aberration cup (43) sets 327 and the VH cup (44) 586 (0x200 + 74, a species with no raised flag;
+  `modCupWonTrigger`); cups 23–29 set 145, 146, 156, 157, 177,
+  183 and 184. All are kept by New Game+. Cups 24–26 are removed, so 146, 156 and 157 are never set now.
 
-  The medals: 0x16C + medal for 0-19, 641 for 20, 643-648 for 21-26 and 637-639 for 27-29 (`MEDAL_TRIGGER`; a medal
-  past 29 needs another free block). 642 is New Game+, 649 Myotismon's raised flag. All are kept by New Game+.
+  The medals: 0x16C + medal for 0-19, 641 for 20, 643-648 for 21-26, 637-639 for 27-29 and 585 for 30 (`MEDAL_TRIGGER`; a medal
+  past 30 needs another free trigger). 642 is New Game+, 649 Myotismon's raised flag. All are kept by New Game+.
   648 is also the story flag `machine_new_explained` (Jijimon explaining the save machine), set since before medal 26 existed: that
   is how 0.0.13 gave Hard Clear to saves that never played HARD. Medal 26 is retired and hidden, so the shared bit does nothing.
 
@@ -434,7 +443,7 @@ The save copies the first 0x17C bytes: 212 + 33 + 100 + the first **35 pstats**.
   these ranges use the bitsets described under Species. Original usage and compiler reservations are described in
   [usage diagnostics and reservations](../mods/scripts.md#free-triggers-and-pstats).
 - **Pstats** are u8 values with a u8 index and stay so: widening them would change every `SET_PSTAT`/`IF pN` and the
-  saved bytes. Wide ids go through the **wide registers** instead: w0–w15 are saved (save tag `WREGS`; w10–w14 are the resident challenges' bag, w15 is the Sukamon backup), w16–w63 are
+  saved bytes. Wide ids go through the **wide registers** instead: w0–w15 are saved (save tag `WREGS`; w0–w1 are the card rivals' bits, w2–w8 are the story's 112 single bits (trigger 0x9020 + n is bit n of w2.., up to 0x908F; bit 0 is Starmon's first greeting; `STARMON_GREETED` in the story's `state.py` lists them), w9 is the departed partner's battles and cups, w10–w14 are the resident challenges' bag, w15 is the Sukamon backup; `getTriggerOffset` maps the triggers 0x9000–0x908F onto w0–w8 bit by bit (`TRIGGER_WBIT_WREGS`), and a script may also reach a whole register, `w3 == 0` and `raw.set_wreg(w3, n)`; a new game plus clears w2 and up, an older save holds 0 in the registers it never wrote), w16–w63 are
   scratch, zeroed at boot. `CALL_ROUTINE 0` (choose an item) also leaves the item in w62 (0xFFFF = none) next to p254.
 
 ## Script ids

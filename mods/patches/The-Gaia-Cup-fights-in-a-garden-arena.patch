@@ -1,0 +1,27 @@
+From 0295afa05697bce6eac53e49b889626282ca17e1 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 19 Dec 2026 08:09:33 +0000
+Subject: [PATCH] The Gaia Cup fights in a garden arena
+
+---
+ src/std/std_setup.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/src/std/std_setup.c b/src/std/std_setup.c
+index 7151cb48..0ebfc0fa 100644
+--- a/src/std/std_setup.c
++++ b/src/std/std_setup.c
+@@ -961,6 +961,10 @@ void STD_loadArenaAssets(id)
+ 	if (id == 0 && STD_ARENA_CUP == 13) {
+ 		slot = 26 - 23;
+ 	}
++	/* MOD (cup arenas): the Gaia Cup (15) fights in the garden, in the slot of the Aberration cup (43), which has no arena of its own */
++	if (id == 0 && STD_ARENA_CUP == 15) {
++		slot = 43 - 23;
++	}
+ 	/* MOD (cup arenas): the Metallic Cup (16) fights in the arena of slot 21, the one the V-H Cup had */
+ 	if (id == 0 && STD_ARENA_CUP == 16) {
+ 		slot = 44 - 23;
+-- 
+2.55.0
+

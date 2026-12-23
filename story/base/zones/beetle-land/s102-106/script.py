@@ -108,16 +108,39 @@ def use2():    # section 82
     if engine.result == 3:
         if tournament.cup == 22:
             give(bits=8000)
-            narrator.say(t82.u3)
-            # Placeholder (Panon, 2026-12-18): the prize is Mega Horn (HerculesKabuterimon) or Gran Jaw (GranKuwagamon), by the
-            # 11th rival; neither item exists yet, so Giant Meat stands in for both (docs/reference/combat.md, placeholder table)
-            give(Item.GiantMeat)
+            # The 11th rival, the final, is HerculesKabuterimon or GranKuwagamon (C leaves it in engine.cup_final): the winner takes
+            # Mega Horn (139) for HerculesKabuterimon, Gran Jaw (140) for GranKuwagamon
+            raw.call_digimon_routine(DigimonRoutine.new_digimon_check)
+            # NEW DIGIMON off: the two new horns would do nothing, so the disc's own Beetle Cup items, by the same finals
+            if engine.cup_final == 210:    # GranKuwagamon (60 is HerculesKabuterimon)
+                if engine.arg != 0:
+                    narrator.say(t82.u5)
+                    give(Item.GranJaw)
+                else:
+                    narrator.say(t82.scissor_jaw)
+                    give(Item.ScissorJaw)
+            else:
+                if engine.arg != 0:
+                    narrator.say(t82.u3)
+                    give(Item.MegaHorn)
+                else:
+                    narrator.say(t82.horn_helmet)
+                    give(Item.HornHelmet)
             insect_contest_horn_helmet_won.set()
             if engine.item_did_not_fit:
                 tentomon.say(t82.u4)
                 pick_item()
                 take_picked(all=True)
-                give(Item.GiantMeat)
+                if engine.cup_final == 210:
+                    if engine.arg != 0:
+                        give(Item.GranJaw)
+                    else:
+                        give(Item.ScissorJaw)
+                else:
+                    if engine.arg != 0:
+                        give(Item.MegaHorn)
+                    else:
+                        give(Item.HornHelmet)
             jump_to_script(204, 51)
     elif engine.result != 2:
         tentomon.say(t82.u0)
@@ -356,7 +379,7 @@ def talk():    # section 10
         l44:
         show_textbox(text("s102.sec10.u21"));
         l45:
-        goto l44;
+        goto l900;
         goto L77;
         goto L90;
         goto L112;
@@ -537,6 +560,9 @@ def talk():    # section 10
         goto L90;
         goto L302;
         goto L90;
+        l900:
+        show_textbox(text("s102.sec10.beetle_cup"));
+        goto l900;
     """)
 
 @slot6.on_talk

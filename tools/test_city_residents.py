@@ -44,7 +44,9 @@ class CityResidents(unittest.TestCase):
             if folder not in ('city', 'district', 'maps', 'test') and path.relative_to(mod).parts[:2] != ('arcs', 'challenges') \
                     and path.name != 'infinity-engine-dark.py':
                 # a resident's own post-game challenger copy (when=new_challenger == CH_...) is that spot too
-                text = '\n'.join(l for l in path.read_text().splitlines() if 'when=new_challenger ==' not in l)
+                # (the Kennel's `trapped` Bearmon is the same one before its keeper is beaten: never both at once)
+                text = '\n'.join(l for l in path.read_text().splitlines()
+                                 if 'when=new_challenger ==' not in l and not l.startswith('trapped = '))
                 placed.update(re.findall(r'\.npc\(Species\.(\w+)', text))
                 placed.update(re.findall(r'take_over\(.*species=Species\.(\w+)', text))
         for maps in (city.ROOT / 'content/maps').glob('*.json'):

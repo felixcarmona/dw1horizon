@@ -29,6 +29,15 @@ share slot 1's donor stream and receive the same wing correction. The original a
 The final model uses 90,754 resident bytes (before: 90,662; limit: 100,352).
 The provider pin was refreshed through `edit.py repin` (input unchanged) and `edit.py put --force` (delta byte-identical).
 
+## The care and condition clips
+
+The other clips Garudamon keeps from Angemon (0x05, 0x07-0x0D, 0x13, 0x15, 0x16, 0x18, 0x19, 0x1B, 0x25, 0x3E) had the same
+fold, with the feathers 104 to 207 units through each other. `WING_SLOTS` lists them and they get the same opening of bones
+10 and 12. Thirteen of the sixteen no longer cross at all. In 0x09, 0x0B and 0x15 the donor beats its wings and they
+still brush: 17, 16 and 42 units at the deepest, before 147, 164 and 207. Clips that play once or hold their last pose are
+encoded again whole (tolerance 1); every other bone keeps its pose within 0.15 degrees and one unit, and lengths, loops and
+sounds are the same. The battle clips are the source game's own and are not touched. Resident size: 90,670 bytes.
+
 ## Measurements
 
 World-space distances use the body's moving mid-plane through the wings' shared chest bone 2. Its normal is the

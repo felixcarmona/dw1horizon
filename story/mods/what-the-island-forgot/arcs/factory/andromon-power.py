@@ -2,10 +2,17 @@
 # the main entrance), Andromon asks where the power should go. "Restart it": the game's own factory. "Keep it shut":
 # all of it to the archive, which then tells where the three stations of the north-east are (fragment M3+). On each later
 # visit Andromon offers the power back: its first talk asks again until the factory runs.
+# Once recruited it is here by day only (07:00-19:00): at night it is in the Power Station (district/power-station.py), and
+# on its challenge day at Factorial Town 161.
 from dw import *
 from dw.names import *
 from dw.base.factorial_town_157 import town, andromon
-from ...state import factory_asked, factory_kept_shut, m3_stations, memories, memory_news
+from ...state import factory_asked, factory_kept_shut, m3_stations, memories, memory_news, challenger, CH_ANDROMON
+
+@town.on_enter(when=recruited(Species.Andromon))
+def andromon_away():
+    if challenger == CH_ANDROMON or clock.hour >= 19 or clock.hour < 7:
+        andromon.leave()
 
 @town.on_enter(when=factory_kept_shut)
 def ask_again_this_visit():

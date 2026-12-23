@@ -6,8 +6,7 @@
 # neighbours.
 from dw import *
 
-# 314, the Root Clearing: two Goblimon from the field next door (MAYO03's), in arcs/clearing/root-clearing.py (they
-# have a rare drop of their own).
+# 314, the Root Clearing: two ground-item spots, arcs/clearing/root-clearing.py.
 
 # The three long areas of the north-east (the Iron Hills, the Seam, the Overdell Pass) are late ground: their wild
 # Digimon are Ultimates and strong Champions, with stats between Factorial Town's and Mount Infinity's and the pay of the
@@ -28,15 +27,18 @@ hills2_tankmon = hills2.npc(Species.Tankmon, at=(350, -450), hp=4000, mp=2300, o
 hills2_guardromon = hills2.npc(Species.Guardromon, at=(950, -550), hp=3200, mp=3800, offense=600, defense=340, speed=120, brain=80, bits=1300,
                                autotalk=True, when=clock.hour >= 20 or clock.hour < 5)
 
-# 319, the third Iron Hills screen (the zigzag climb): the same roster, one per leg, with a short chase range (400): the
-# legs lie one above the other and a chase across the terrace face starts a battle the two cannot fight (2026-10-21).
-# Stand beside the turns rather than sealing either leg with the starting body footprint.
+# 319, the third Iron Hills screen (the zigzag climb): two enemies only, both always there (Panon, 2026-12-23): a Tankmon on
+# the lower leg (right) and an Assaultmon on the upper leg (left), on the tiles nearest the spots the Council marked (the
+# Tankmon's own tile, 100 units east, would seal the strip beside the east wall: tools/check_npc_routes.py). They move only
+# when the player is REALLY close: range=350 is a square of half-width 350 around the Digimon, just outside the touch distance
+# (tamer 100 + Tankmon 200 = 300, Assaultmon 233 = 333), so they make a short charge right before contact (Panon chose 350,
+# 2026-12-23). They lie 3536 world units apart (2500 on X, 2500 on Z); the screen shows 320x240 art pixels (about 920 x 950
+# units each way from the player), so the other one only comes into view from 1360 units away or more, never from where a
+# fight starts.
 hills3 = new_screen(319, map="build/what-the-island-forgot-maps/screens/IRON03.MAP")
-hills3_assaultmon = hills3.npc(Species.Assaultmon, at=(-1050, 1000), hp=3800, mp=3600, offense=560, defense=330, speed=260, brain=250, bits=1800, range=400)
-hills3_tankmon = hills3.npc(Species.Tankmon, at=(850, -650), hp=4000, mp=2300, offense=530, defense=280, speed=120, brain=50, bits=1400, range=400,
-                            autotalk=True, when=clock.hour >= 5 and clock.hour < 20)
-hills3_guardromon = hills3.npc(Species.Guardromon, at=(200, 2450), hp=3200, mp=3800, offense=600, defense=340, speed=120, brain=80, bits=1300, range=400,
-                               autotalk=True, when=clock.hour >= 20 or clock.hour < 5)
+hills3_assaultmon = hills3.npc(Species.Assaultmon, at=(-1350, 2350), hp=3800, mp=3600, offense=560, defense=330, speed=260, brain=250, bits=1800, range=350)
+hills3_tankmon = hills3.npc(Species.Tankmon, at=(1150, -150), hp=4000, mp=2300, offense=530, defense=280, speed=120, brain=50, bits=1400, range=350,
+                            autotalk=True)
 
 # 320, the fourth Iron Hills screen (the ridge): the same roster, spread over the plateau.
 hills4 = new_screen(320, map="build/what-the-island-forgot-maps/screens/IRON04.MAP")

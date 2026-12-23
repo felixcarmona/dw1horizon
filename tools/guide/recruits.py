@@ -62,6 +62,7 @@ def load(files, species):
         if 'npc_source' in row:
             # npc_source_alt: where the placement stands in a snapshot from before it moved
             source, member = next((s for s in [row['npc_source'], *row.get('npc_source_alt', [])] if s[0] in files))
+            members = member if isinstance(member, list) else [member]   # a list: the species it had in older snapshots too
             tree = ast.parse(files[source].decode())
             if 'location_variants' in row:
                 screens = {ast.unparse(n.args[0]) for n in ast.walk(tree)
@@ -73,14 +74,14 @@ def load(files, species):
                 row.update({k: v for k, v in variants[0].items() if k != 'source'})
             calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call)
                      and isinstance(n.func, ast.Attribute) and n.func.attr == 'npc'
-                     and n.args and isinstance(n.args[0], ast.Attribute) and n.args[0].attr == member]
+                     and n.args and isinstance(n.args[0], ast.Attribute) and n.args[0].attr in members]
             # A resident's own post-game challenger copy (only when=new_challenger == CH_...) is a
             # fight at the same spot, not a second recruit placement.
             calls = [n for n in calls if not any(
                 k.arg == 'when' and re.fullmatch(r'new_challenger == CH_\w+', ast.unparse(k.value))
                 for k in n.keywords)]
             if len(calls) != 1:
-                raise ValueError(f'Recruit {ident}: expected one {member} placement')
+                raise ValueError(f'Recruit {ident}: expected one {"/".join(members)} placement')
             attrs = {k.arg: k.value for k in calls[0].keywords}
             row['hp'] = ast.literal_eval(attrs['hp']) if 'hp' in attrs else None
         result.append(row)
@@ -120,6 +121,10 @@ def screen_names(files, lang):
     result[325] = {'en': 'Kennel', 'es': 'Perrera', 'pt-br': 'Canil', 'fr': 'Chenil',
                    'de': 'Zwinger', 'it': 'Canile', 'ja': '犬舎', 'ca': 'Gossera', 'zh-hans': '犬舍',
                    'id': 'Kandang'}[lang]
+    # The Infinity Engine room (312, 313) are the mod's own screens, inside Mt. Infinity: they take its name.
+    for ident in (312, 313):
+        if 222 in result:
+            result.setdefault(ident, result[222])
     # The Galleries (337-356) are the mod's own screens: their caption is the mod's, in each language's names.json.
     galleries = own.get('screen.caption.the_galleries') or english.get('screen.caption.the_galleries', 'The Galleries')
     for ident in range(337, 357):

@@ -1,4 +1,4 @@
-# Grey Lord's Mansion 55: Myotismon, near where it was recruited in the original game; it haunts the arena lobby at night.
+# Grey Lord's Mansion 55: Myotismon, near where it was recruited in the original game; at night (00:00-05:00) it haunts File City's top map (city/myotismon.py).
 from dw import *
 from dw.names import *
 from ...state import challenger, challenge_tried, CHALLENGE_ARMED, CHALLENGE_BEATEN, CH_MYOTISMON

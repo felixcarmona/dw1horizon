@@ -22,59 +22,51 @@ def enter():    # section 254
 def use1():    # section 81
     tamer.turn(2048)
     narrator.say(t81.vend_daily)
-    while True:
-        narrator.say(t81.vend_prompt)
-        match choose(a=t81.vend_buy0, b=t81.vend_buy1, more=t81.vend_more):
-            case "a":
-                if bits < 51:
-                    narrator.say(t81.vend_poor)
-                    return
-                give(Item.Digimushrm)
-                if engine.item_did_not_fit:
-                    narrator.say(t81.vend_full)
-                    return
-                take(bits=51)
-                narrator.say(t81.vend_getDigimushrm)
+    narrator.say(t81.vend_prompt)
+    match narrator.choose(a=t81.vend_buy0, b=t81.vend_buy1, c=t81.vend_buy2, leave=t81.vend_leave):
+        case "a":
+            if bits < 51:
+                narrator.say(t81.vend_poor)
                 return
-            case "b":
-                if engine.vending_happy_sold:
-                    narrator.say(t81.vend_sold)
-                    return
-                if bits < 1500:
-                    narrator.say(t81.vend_poor)
-                    return
-                give(Item.Happymushrm)
-                if engine.item_did_not_fit:
-                    narrator.say(t81.vend_full)
-                    return
-                take(bits=1500)
-                engine.vending_happy_sold.set()
-                narrator.say(t81.vend_getHappymushrm)
+            give(Item.Digimushrm)
+            if engine.item_did_not_fit:
+                narrator.say(t81.vend_full)
                 return
-            case "more":
-                narrator.say(t81.vend_prompt)
-                match choose(a=t81.vend_buy2, back=t81.vend_back, leave=t81.vend_leave):
-                    case "a":
-                        if engine.vending_ice_sold:
-                            narrator.say(t81.vend_sold)
-                            return
-                        if bits < 1000:
-                            narrator.say(t81.vend_poor)
-                            return
-                        give(Item.IceMushrm)
-                        if engine.item_did_not_fit:
-                            narrator.say(t81.vend_full)
-                            return
-                        take(bits=1000)
-                        engine.vending_ice_sold.set()
-                        narrator.say(t81.vend_getIceMushrm)
-                        return
-                    case "back":
-                        pass
-                    case "leave" | _:
-                        return
-            case _:
+            take(bits=51)
+            narrator.say(t81.vend_getDigimushrm)
+            return
+        case "b":
+            if engine.vending_happy_sold:
+                narrator.say(t81.vend_sold)
                 return
+            if bits < 1500:
+                narrator.say(t81.vend_poor)
+                return
+            give(Item.Happymushrm)
+            if engine.item_did_not_fit:
+                narrator.say(t81.vend_full)
+                return
+            take(bits=1500)
+            engine.vending_happy_sold.set()
+            narrator.say(t81.vend_getHappymushrm)
+            return
+        case "c":
+            if engine.vending_ice_sold:
+                narrator.say(t81.vend_sold)
+                return
+            if bits < 1000:
+                narrator.say(t81.vend_poor)
+                return
+            give(Item.IceMushrm)
+            if engine.item_did_not_fit:
+                narrator.say(t81.vend_full)
+                return
+            take(bits=1000)
+            engine.vending_ice_sold.set()
+            narrator.say(t81.vend_getIceMushrm)
+            return
+        case _:
+            return
 
 @lake.on_use(2)
 def use2():    # section 82

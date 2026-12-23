@@ -33,7 +33,7 @@ class WeatherTest(unittest.TestCase):
         'geko-swamp': {'rain': 2, 'storm': 1, 'mist': 2, 'heat': 1},
         'misty-forest': {'rain': 1, 'storm': 1, 'mist': 4},
         'mt-panorama': {'rain': 2, 'storm': 3, 'mist': 1},
-        'ancient-speedy': {'mist': 2, 'blizzard': 2, 'sandstorm': 2},
+        'ancient-speedy': {'mist': 2, 'blizzard': 2, 'sandstorm': 8},
         'great-canyon': {'storm': 1, 'sandstorm': 3, 'heat': 2},
         'gear-savannah': {'rain': 1, 'mist': 1, 'sandstorm': 1, 'heat': 3},
         'freezeland': {'rain': 2, 'storm': 1, 'blizzard': 3},
@@ -42,7 +42,7 @@ class WeatherTest(unittest.TestCase):
         'tunnels': {'heat': 3},
     }
     HALF = {('native-forest', 'heat'): 'day', ('beetle-land', 'heat'): 'day', ('geko-swamp', 'heat'): 'day',
-            ('ancient-speedy', 'blizzard'): 'night', ('ancient-speedy', 'sandstorm'): 'day', ('great-canyon', 'heat'): 'day',
+            ('ancient-speedy', 'blizzard'): 'night', ('great-canyon', 'heat'): 'day',
             ('gear-savannah', 'heat'): 'day', ('overdell', 'heat'): 'day'}
 
     def test_chances_of_every_group(self):
@@ -56,6 +56,18 @@ class WeatherTest(unittest.TestCase):
             for n in slots[0]:
                 half = self.HALF.get((g, W.WEATHERS[n & 7]))
                 self.assertEqual(bool(n & W.ONLY), half is not None, (g, n))
+
+    def test_ancient_speedy_sandstorm_day_and_night(self):
+        g = W.group_id('ancient-speedy')
+        for hour, want in ((12, {'mist': 2, 'sandstorm': 8}), (22, {'mist': 2, 'blizzard': 2, 'sandstorm': 8})):
+            got = {}
+            for h in range(32):
+                n = W.group_slots(g)[h] if h < len(W.group_slots(g)) else 0
+                w = n & 7
+                if n & W.ONLY and not W.only_ok(w, hour): w = 0
+                if w: got[W.WEATHERS[w]] = got.get(W.WEATHERS[w], 0) + 1
+            self.assertEqual(got, want, hour)
+        self.assertEqual(W.group_draws_table()[14:16], [0x5555bb44, 0x00005555])
 
     def test_a_half_of_the_day_only_weather_comes_only_in_it(self):
         for (g, name), half in self.HALF.items():

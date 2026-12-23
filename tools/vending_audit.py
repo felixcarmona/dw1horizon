@@ -59,8 +59,9 @@ def run_handler(source, choices, roll, money=999999, full=False, flags=()):
     for name, ident in DAILY_FLAGS.items():
         setattr(engine, name, Flag(stock, ident))
 
-    def choose(**options):
-        sizes.append(len(options))
+    def choose(rows=3, **options):
+        # A named speaker takes the box's first row; the narrator's menu has all four.
+        sizes.append((len(options), rows))
         try:
             return next(queue)
         except StopIteration:
@@ -79,10 +80,11 @@ def run_handler(source, choices, roll, money=999999, full=False, flags=()):
         env['bits'] -= bits
 
     null = SimpleNamespace(say=lambda *a: None, turn=lambda *a: None)
+    narrator = SimpleNamespace(say=null.say, choose=lambda **kw: choose(rows=4, **kw))
     keys = SimpleNamespace(**{name: name for name in attrs})
     env = dict(Item=SimpleNamespace(**item_ids()), engine=engine, bits=money, give=give,
                take=take, choose=choose, ask=lambda **kw: choose(**kw) == 'yes',
-               narrator=null, tamer=null, t81=keys,
+               narrator=narrator, tamer=null, t81=keys,
                random=SimpleNamespace(roll=lambda bound: roll),
                trigger=lambda ident: Flag(stock, ident))
     exec(program, env)
@@ -98,8 +100,7 @@ def menu_paths(source):
             run_handler(source, path, 99)
             done.append(path)
         except NeedChoice as choice:
-            # Each machine has at most two pages. A Back revisits the same first page;
-            # test a purchase after Back as well, then stop expanding that cycle.
+            # Every machine has one page today; the bound stops a menu that loops back to itself.
             if len(path) < 4:
                 pending.extend(path + (key,) for key in (*choice.options, 'cancel'))
     return done
@@ -154,8 +155,8 @@ def check_vending(worth, names, sources=None, log=print):
                             or failure[1] or failure[2]):
                         fails.append(f'{caption}: unsafe refused purchase (roll {roll}, full bag {full})')
                         break
-            if any(size > 3 for o in outcomes for size in o[3]):
-                fails.append(f'{caption}: choice box exceeds three rows')
+            if any(size > rows for o in outcomes for size, rows in o[3]):
+                fails.append(f'{caption}: choice box exceeds its rows')
         if not unique:
             fails.append(f'{caption}: no purchasable menu path')
     return fails, sold

@@ -19,6 +19,10 @@ import mmd  # noqa: E402
 from tools.models.field_animations import quadruped  # noqa: E402
 
 SPECIES = 9460
+# Angemon's clips that Garudamon still plays: the field gaits and the poor-condition idle, the care and condition clips, the
+# block taught in the gyms (37) and the care clip 62. The rest of the battle slots get the source game's own clips later
+# (native-bindings.json `battle_originals`), whose wings never cross.
+WING_SLOTS = (0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 19, 21, 22, 24, 25, 27, 37, 62)
 TAU = 2 * math.pi
 DEG = 4096 / 360
 # Angemon's rig (26 bones). pelvis (the trunk's root), hips (legs and loin), chest, head, tail: the trunk; legs: thigh, shin, foot, side; arms: shoulder, elbow, hand, side;
@@ -281,8 +285,8 @@ def build(data, rig, tweak=None):
     output, proof = quadruped.build(data, rig, profile)
     # Angemon's folded rest wings put Garudamon's broad feathers through
     # their opposite chain. Open the shoulders in the rest body's axes,
-    # retaining every spring-driven turn of both joints. The poor-condition
-    # idle is still the donor's clip, and needs the same clearance.
+    # retaining every spring-driven turn of both joints. The donor's own
+    # clips (poor-condition idle, care, condition) need the same clearance.
     from tools.models.field_animations import channels
     model = mmd.MMD.parse(output, n)
     basis = rest_world(old, rig)
@@ -291,8 +295,12 @@ def build(data, rig, tweak=None):
         P = [list(row[:3]) for row in basis[rig[bone][1]][:3]]
         turn = quadruped.mul(about(Y, side * 45), about(Z, -side * 45))
         opening[bone] = quadruped.mul(quadruped.mul(quadruped.tr(P), turn), P)
-    for slot in range(5):
-        frames, loop, _ = animsheet.slot_frames(model, n, slot)
+    opened = set()
+    for slot in WING_SLOTS:
+        if model.anims.table[slot] is None or model.anims.table[slot] in opened:
+            continue            # a stream two slots share is opened once
+        opened.add(model.anims.table[slot])
+        frames, loop, events = animsheet.slot_frames(model, n, slot)
         previous = {}
         for pose in frames:
             for bone, local in opening.items():
@@ -300,8 +308,12 @@ def build(data, rig, tweak=None):
                 quadruped.set_rot(pose, bone, rotation, previous)
         index = model.anims.table[slot]
         original = model.anims.anims[index]
-        animation = channels.replace_channels(
-            original, frames, loop, n, {(b, c) for b in (10, 12) for c in (3, 4, 5)})
+        if loop == 0:
+            animation = channels.replace_channels(
+                original, frames, loop, n, {(b, c) for b in (10, 12) for c in (3, 4, 5)})
+        else:       # a gesture played once, or a pose reached and then held: written again whole
+            whole = [[[int(round(v)) for v in bone] for bone in pose] for pose in frames]
+            animation = mmd.encode_anim(whole, n, loop, events, tol=1)
         # Keep the donor's condition-idle aliases on the same repaired stream.
         model.anims.anims[index] = animation
     output = model.build()

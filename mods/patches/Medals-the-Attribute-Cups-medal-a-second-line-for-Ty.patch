@@ -1,0 +1,150 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Fri, 18 Dec 2026 20:50:56 +0000
+Subject: [PATCH] Medals: the Attribute Cups medal, a second line for Type
+ Cups, and New Game Plus keeps the Beetle cup win
+
+---
+ include/dw/ids.h         |  5 +++--
+ include/dw/tournament.h  |  4 ++--
+ src/main/game_menu.c     |  7 +++++--
+ src/main/main_menu.c     |  7 ++++---
+ text/main/game_menu.yaml | 15 +++++++++++++++
+ 5 files changed, 29 insertions(+), 9 deletions(-)
+
+diff --git a/include/dw/ids.h b/include/dw/ids.h
+index 5eb2c0ff..1f71f159 100644
+--- a/include/dw/ids.h
++++ b/include/dw/ids.h
+@@ -204,8 +204,9 @@ typedef uint16_t CardId;
+ #define TRIGGER_RAISED_BASE	0x200	/* + Digimon type */
+ /* MOD (technique medals): medal m is trigger 0x16C + m up to medal 19 (0x180 is the shop stock); medal 20 is trigger 641;
+  * medals 21..26 are 643..648 (642 is New Game Plus, 649 Myotismon raised); medal 27 is 637 (0x200 + 125, a type with no
+- * raised flag), medal 28 is 638 and medal 29 is 639: a medal past 29 needs another free block */
+-#define MEDAL_TRIGGER(m)	((m) < 20 ? (m) + 0x16c : (m) == 20 ? 641 : (m) < 27 ? (m) - 21 + 643 : (m) - 27 + 637)
++ * raised flag), medal 28 is 638, medal 29 is 639 and medal 30 is 585 (0x200 + 73, a type with no raised flag): a medal past 30 needs another
++ * free trigger */
++#define MEDAL_TRIGGER(m)	((m) < 20 ? (m) + 0x16c : (m) == 20 ? 641 : (m) < 27 ? (m) - 21 + 643 : (m) < 30 ? (m) - 27 + 637 : 585)
+ 
+ /*
+  * The current and previous screen, 16-bit since step 3 of ids.md § 10.
+diff --git a/include/dw/tournament.h b/include/dw/tournament.h
+index 9ff233ec..3cfb5e33 100644
+--- a/include/dw/tournament.h
++++ b/include/dw/tournament.h
+@@ -26,7 +26,7 @@ int32_t checkTournamentMedalConditions(void);
+  * content/tables/medals.json. A row is checked every tamer tick (MOD_MEDAL_TICK), by the script routine 0x16 (MOD_MEDAL_SCRIPT, `text`
+  * is the textbox shown), or both, and may raise the tamer level (MOD_MEDAL_LEVEL_UP).
+  */
+-#define MOD_MEDAL_MAX		23
++#define MOD_MEDAL_MAX		24
+ #define MOD_MEDAL_TICK		1
+ #define MOD_MEDAL_SCRIPT	2
+ #define MOD_MEDAL_LEVEL_UP	4
+@@ -41,7 +41,7 @@ int32_t checkTournamentMedalConditions(void);
+ #define MOD_MEDAL_CHAOS_BREAKER	27 /* the story gives it (NeoCrimson beaten, trigger 637); its MOD_MEDALS row only hides it */
+ #define MOD_MEDAL_LAST_FAREWELL	28 /* the story gives it (a departed partner's spirit beaten, trigger 638); it has no MOD_MEDALS row */
+ #define MOD_MEDAL_CARD_MASTER	29 /* the story gives it (every card duel rival beaten, trigger 639); no MOD_MEDALS row */
+-#define MOD_MEDAL_COUNT		30 /* medals 0..19 are the triggers 0x16C.., medal 20 is trigger 641, 21..26 are 643.., 27..29 are 637..639 (MEDAL_TRIGGER) */
++#define MOD_MEDAL_COUNT		31 /* medals 0..19 are the triggers 0x16C.., medal 20 is trigger 641, 21..26 are 643.., 27..29 are 637..639, 30 (Attribute Cups) is 585 (MEDAL_TRIGGER) */
+ enum {
+ 	MOD_MEDAL_ALL_TRIGGERS = 1, /* a = first trigger, b = how many: all set */
+ 	MOD_MEDAL_WINS,             /* tournament wins >= a */
+diff --git a/src/main/game_menu.c b/src/main/game_menu.c
+index bfd2cf0a..953f6c2b 100644
+--- a/src/main/game_menu.c
++++ b/src/main/game_menu.c
+@@ -1905,6 +1905,7 @@ char *MEDAL_NAMES[MOD_MEDAL_COUNT] = {
+ 	STR_MEDAL_NAME_CHAOS_BREAKER, /* MOD (Chaos Breaker medal) */
+ 	STR_MEDAL_NAME_LAST_FAREWELL, /* MOD (Last Farewell medal) */
+ 	STR_MEDAL_NAME_CARD_MASTER, /* MOD (Card Master medal) */
++	STR_MEDAL_NAME_ATTRIBUTE_CUPS, /* MOD (Attribute Cups medal) */
+ };
+ 
+ #if !VERSION_IS(US)
+@@ -1961,11 +1962,11 @@ char *MEDAL_DESCRIPTIONS[MOD_MEDAL_COUNT * 2] = {
+ 	STR_MEDAL_DESCRIPTION_CUP_D_C_B_A_S,
+ 	STR_MEDAL_DESCRIPTION_WIN_IN_ALL,
+ 	STR_MEDAL_DESCRIPTION_WIN_IN_ALL_VER_1_2,
+-	STR_OVERWORLD_EMPTY,
++	STR_MEDAL_DESCRIPTION_VERSION_CUPS_2,
+ 	STR_MEDAL_DESCRIPTION_FIRE_GRAPPLE_THUNDER_WIND,
+ 	STR_MEDAL_DESCRIPTION_NATURE_COOL_METALLIC_FILTH_CUP,
+ 	STR_MEDAL_DESCRIPTION_DINO_WING_ANIMAL_HUMAN_CUP,
+-	STR_OVERWORLD_EMPTY,
++	STR_MEDAL_DESCRIPTION_TYPE_CUPS_2,
+ 	STR_MEDAL_DESCRIPTION_WON_CHAMPIONSHIP_100_TIMES,
+ 	STR_OVERWORLD_EMPTY,
+ 	STR_MEDAL_DESCRIPTION_MASTERED_56_SWITCH_TECHNIQUES,
+@@ -2018,6 +2019,8 @@ char *MEDAL_DESCRIPTIONS[MOD_MEDAL_COUNT * 2] = {
+ 	STR_MEDAL_DESCRIPTION_LAST_FAREWELL_2,
+ 	STR_MEDAL_DESCRIPTION_CARD_MASTER_1, /* MOD (Card Master medal) */
+ 	STR_MEDAL_DESCRIPTION_CARD_MASTER_2,
++	STR_MEDAL_DESCRIPTION_ATTRIBUTE_CUPS_1, /* MOD (Attribute Cups medal) */
++	STR_MEDAL_DESCRIPTION_ATTRIBUTE_CUPS_2,
+ };
+ #endif
+ 
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index 9ca2d852..5b7ce4e8 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -4387,7 +4387,7 @@ void initializeDefaultSavegame(void)
+  * room left; MENU is loaded while it runs. The game being played becomes a new game in RAM: story, city, partner,
+  * bag and bits as a new game has them. The chart, the medals, the cups, the cards, the techniques learned, the tamer
+  * (name, look, level, play time), the fish count and the battle registrations stay. The triggers that carry over: the
+- * cups won (15-36), the medals (364-383 and 641) and the Digimon ever raised (512-574, 582 and 649). The game beaten
++ * cups won (15-37), the medals (364-383, 585 and 641) and the Digimon ever raised (512-574, 582 and 649). The game beaten
+  * (50) starts clear, so the story runs whole again; trigger 642 takes its place for the save machine, which keeps the
+  * option from then on. Nothing is written to the card: the next save does that, and the backup copy it rewrites
+  * (saves[1]) holds the registrations meanwhile.
+@@ -4396,10 +4396,11 @@ extern int32_t MOD_CHEATS_TRANSITION;
+ #define NG_PLUS_MEDAL 21 /* New Beginning; 22, Second Journey, is the story's */
+ #define NG_PLUS_COUNT 20 /* saved pstat: how many New Game Plus runs this save has started */
+ #define NG_PLUS_UNLOCKED 642 /* the island was saved in an earlier run: the save machine keeps the option */
+-#define NG_PLUS_KEPT(t) (((t) >= 15 && (t) <= 36) || ((t) >= 364 && (t) <= 383) || ((t) >= 512 && (t) <= 574) || \
++#define NG_PLUS_KEPT(t) (((t) >= 15 && (t) <= 37) || ((t) >= 364 && (t) <= 383) || ((t) >= 512 && (t) <= 574) || \
+ 			 (t) == 582 || ((t) >= 641 && (t) <= 648) || (t) == TRIGGER_RAISED_MYOTISMON || NG_PLUS_NEW_CUP(t) || \
+ 			 (t) == MEDAL_TRIGGER(27) /* Chaos Breaker */ || (t) == MEDAL_TRIGGER(28) /* Last Farewell */ || \
+-			 (t) == MEDAL_TRIGGER(29) /* Card Master */)
++			 (t) == MEDAL_TRIGGER(29) /* Card Master */ || \
++			 (t) == MEDAL_TRIGGER(30) /* Attribute Cups */)
+ /* MOD (cup win triggers): the Field cups and the new specialty cups (utils2.c) */
+ #define NG_PLUS_NEW_CUP(t) ((t) == 57 || (t) == 62 || (t) == 63 || (t) == 85 || (t) == 99 || (t) == 102 || \
+ 			    (t) == 119 || (t) == 138 || ((t) >= 314 && (t) <= 318) || (t) == 327 || (t) == 328 || \
+diff --git a/text/main/game_menu.yaml b/text/main/game_menu.yaml
+index 130f4478..013ff34f 100644
+--- a/text/main/game_menu.yaml
++++ b/text/main/game_menu.yaml
+@@ -159,6 +159,12 @@ MENU_LABELS:
+     STR_MEDAL_DESCRIPTION_DINO_WING_ANIMAL_HUMAN_CUP:
+       ja: ダイノ、ウイング、アニマル、ヒューマン杯
+       en_us: Dino Wing Animal Human Cup
++    STR_MEDAL_DESCRIPTION_VERSION_CUPS_2:
++      en_us: "V4 V0 VH"
++      ja: "V4 V0 VH"
++    STR_MEDAL_DESCRIPTION_TYPE_CUPS_2:
++      en_us: "Aberration, Beetle"
++      ja: "Aberration, Beetle"
+     STR_MEDAL_DESCRIPTION_WON_CHAMPIONSHIP_100_TIMES:
+       ja: 大会（何でもよい）で１００回優勝する
+       en_us: Won Championship 100 times
+@@ -472,6 +478,15 @@ CHART_TEXT:
+     STR_MEDAL_DESCRIPTION_CARD_MASTER_2:
+       en_us: "rival on the island"
+       ja: "rival on the island"
++    STR_MEDAL_NAME_ATTRIBUTE_CUPS:
++      en_us: "Attribute Cups"
++      ja: "Attribute Cups"
++    STR_MEDAL_DESCRIPTION_ATTRIBUTE_CUPS_1:
++      en_us: "Won the Data, Vaccine"
++      ja: "Won the Data, Vaccine"
++    STR_MEDAL_DESCRIPTION_ATTRIBUTE_CUPS_2:
++      en_us: "and Virus cups"
++      ja: "and Virus cups"
+     STR_MEDAL_EARNED:
+       en_us: "Earned"
+       ja: "Earned"
+-- 
+2.55.0
+

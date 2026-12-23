@@ -1,5 +1,5 @@
 # 162, Factorial Town, the remodelling machine (§3.5): its Guardromon is gone, Andromon remodels in the city. And Datamon sorts
-# the scrap behind the machine into piles only it understands (arcs/residents/README.md; its home: district/scrap-office.py),
+# the scrap behind the machine into piles only it understands (arcs/residents/README.md; its home: district/power-station.py),
 # a fight at the town's strength.
 from dw import *
 from dw.base.factorial_town_162 import guardromon0

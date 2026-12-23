@@ -6,7 +6,7 @@ and smaller:
 
   idle   120 ticks: two slow breaths, curious looks with a head tilt, two blinks, a happy bounce-wiggle at the end
   walk   2 hops of 22 ticks (a higher and a lower one, 17 units a tick), 11 high: a crouch and wiggle before take-off, a tilt in the air, a landing wobble, one blink
-  tired  2 hops of 34 ticks, 11 units a tick, 4 high: a sleepy waddle, lids half shut, one slow blink
+  tired  2 hops of 34 ticks, 11 units a tick, 4 high: a sleepy waddle, Botamon's own static face (look-down eyes, medium mouth)
   run    3 hops of 16 ticks, 38 units a tick, 18 high: a determined bouncy trot leaning forward
 
 The body lands and stays where it landed until it takes off (no slide while it is down); the root, which the game
@@ -54,8 +54,8 @@ GAITS = {
             squash={0: .55, 2: .9, 5: .6, 9: .45, 13: .6, 17: .8, 19: .85, 20: .3, 21: .05, 25: .15, 30: .3, 32: .45},
             pitch={0: 0, 3: -3, 8: -1, 13: -2, 18: 2, 21: 4, 26: 3, 30: 1, 33: 0}, roll=4, yaw=3,
             wiggle=0, land=2, air=2, lag=2,
-            eyes=[(0, 'lid'), (13, 'down'), (28, 'lid'), (48, 'closed'), (53, 'lid')],
-            mouth=[(0, 'down')]),
+            eyes=[(0, 'down')],                                    # exactly Botamon's slot 3 face: look-down eyes, medium mouth, static
+            mouth=[(0, 'open')]),
     4: dict(name='run', period=16, hops=3, contact=5, speed=38, height=18, side_height=(1.0, .9), base_pitch=8,
             squash={0: .5, 1: .85, 3: .3, 4: .6, 5: .1, 6: -.4, 7: -.5, 10: -.3, 13: -.25, 15: -.1},
             pitch={0: -2, 2: -2, 5: -2, 6: 1, 8: 5, 12: 3, 15: 0}, roll=2.5, yaw=2,

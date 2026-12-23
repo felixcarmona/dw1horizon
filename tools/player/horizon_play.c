@@ -959,6 +959,7 @@ static void settings_load(void) {
     if (sscanf(line, "auto_pause %d", &v) == 1 && (v == 0 || v == 1)) menu_auto_pause = v;
     if (sscanf(line, "tap_mode %d", &v) == 1 && (v == 0 || v == 1)) { tap_on = v == 1; tap_chosen = true; }
     if (sscanf(line, "auto_res %d", &v) == 1 && (v == 0 || v == 1)) menu_auto_res = v;
+    if (sscanf(line, "show_fps %d", &v) == 1 && (v == 0 || v == 1)) menu_show_fps = v;
     if (sscanf(line, "pgxp %d", &v) == 1 && (v == 0 || v == 1)) menu_pgxp = v;
     if (sscanf(line, "xbr %d", &v) == 1 && (v == 0 || v == 1) && !filter_seen) menu_filter = v ? FILTER_XBR : FILTER_OFF;   /* settings of 0.0.12 and before */
     if (sscanf(line, "filter %15s", word) == 1)
@@ -990,6 +991,7 @@ static void settings_save(void) {
   fprintf(f, "auto_pause %d\n", menu_auto_pause);
   if (tap_chosen) fprintf(f, "tap_mode %d\n", tap_on ? 1 : 0);
   fprintf(f, "auto_res %d\n", menu_auto_res);
+  fprintf(f, "show_fps %d\n", menu_show_fps);
   fprintf(f, "pgxp %d\nfilter %s\n", menu_pgxp, filter_words[menu_filter >= FILTER_OFF && menu_filter <= FILTER_XBR ? menu_filter : FILTER_OFF]);
   fprintf(f, "orientation %d\n", menu_orient);
   fprintf(f, "touch_size %d\ntouch_opacity %d\nstick %d\n", overlay_touch_size, overlay_touch_alpha, overlay_touch_stick);
@@ -2045,7 +2047,7 @@ static void do_diagnostics(void) {
     for (size_t i = 0; i < sizeof fs / sizeof fs[0]; i++) { char fp[1300]; snprintf(fp, sizeof fp, "%s/%s", save_dir, fs[i]); R("%s: %lld\n", fs[i], (long long)upd_file_size(fp)); }
     for (int q = 0; q < 8; q++) { char fp[1300]; long long z = upd_file_size(qs_slot_path(q, fp, sizeof fp)); if (z > 0) R("quicksaves/slot%d.hqs: %lld\n", q + 1, z); } }
   R("\n[online]\nserver: %s\ndiagnostics upload: %s\n", online_url[0] ? "set" : "off", diag_url[0] ? "on" : "off");
-  R("\n[in use]\nresolution scale %d, game speed %d, volume %d, auto pause %d, auto resolution %d (scale in use %d), auto update %d\n", menu_scale, menu_speed, menu_volume, menu_auto_pause, menu_auto_res, ar_scales[ar_now], menu_auto_update);
+  R("\n[in use]\nresolution scale %d, game speed %d, volume %d, auto pause %d, auto resolution %d (scale in use %d), show fps %d, auto update %d\n", menu_scale, menu_speed, menu_volume, menu_auto_pause, menu_auto_res, ar_scales[ar_now], menu_show_fps, menu_auto_update);
   R("\n[last log lines]\n");
   { char *tail = malloc(160 * 1024); if (tail) { diag_log_tail(tail, 160 * 1024, 400); R("%s", tail); free(tail); } }
 #undef R
@@ -3070,7 +3072,7 @@ int main(int argc, char **argv) {
         }
         else if (a == MENU_SCREENSHOT) do_screenshot();
         else if (a == MENU_DIAG) do_diagnostics();
-        else if (a == MENU_TOUCHPAD || a == MENU_SPEED || a == MENU_VOLUME || a == MENU_FFSOUND || a == MENU_AUTOPAUSE || a == MENU_AUTORES) {
+        else if (a == MENU_TOUCHPAD || a == MENU_SPEED || a == MENU_VOLUME || a == MENU_FFSOUND || a == MENU_AUTOPAUSE || a == MENU_AUTORES || a == MENU_SHOWFPS) {
           if (a == MENU_SPEED) overlay_fast_off();
           if (a == MENU_AUTORES && !menu_auto_res && ar_now != ar_cap) ar_apply(ar_cap);   /* NO: back to the chosen scale */
           if ((bool)menu_tap != tap_on) { tap_chosen = true; tap_on = menu_tap; if (tap_on) layout_toggle = overlay_menu_pair = true; touch_shown = !tap_on && (force_touch || controls_mode == MODE_TOUCH); orientation_apply(); }   /* (touch mode is always sideways) */   /* TAP MODE */

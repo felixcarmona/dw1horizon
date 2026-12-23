@@ -23,7 +23,7 @@ UNPACKED_SCRIPTS = (102, 168, 209, 213)
 UNPACKED_KEYS = re.compile(r'^(?:' + '|'.join(
     rf'm{section}\.u(?:' + '|'.join(map(str, entries)) + ')'
     for section, entries in UNPACKED_ENTRIES.items()) +
-    r'|s(?:' + '|'.join(map(str, UNPACKED_SCRIPTS)) + r')\.sec10\.u\d+)$')
+    r'|s(?:' + '|'.join(map(str, UNPACKED_SCRIPTS)) + r')\.sec10\.(?:u\d+|beetle_cup))$')
 
 
 def unpacked_entry(script, section, entry):

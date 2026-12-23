@@ -1,34 +1,83 @@
 {
- "_comment": "The new cups' arenas, in cup order (cup 23 onwards). Each entry describes the five pictures the image generator makes for it (tools/cup_arenas.py prompts): floor tile, round medallion at the centre of the floor, low wall round the floor, the tall backdrop round the arena (its top rows also make the dark vault above), pillar face. Everything static and matte: no fire, water, smoke, glow, cloth or lettering. The Champion, Ultimate and Mega cups no longer exist, and the Aberration cup has no arena of its own: their entries (\"same_as\") keep the slot of the cup (ids stay stable) and show the Rookie arena.",
+ "_comment": "The new cups' arenas, in cup order (cup 23 onwards). Each entry describes the five pictures the image generator makes for it (tools/cup_arenas.py prompts): floor tile, round medallion at the centre of the floor, low wall round the floor, the tall backdrop round the arena (its top rows also make the dark vault above), pillar face. The generated pictures are static and matte: no fire, water, smoke, glow, cloth or lettering (the script-drawn Fire arena, an exception, has painted lava and smoke) (the H of the old VH medallion was taken out when its arena passed to the Metallic Cup). The Champion, Ultimate and Mega cups no longer exist, and the Aberration cup has no arena of its own (it fights in File City): their slots keep their places (ids stay stable). Entry 1 (the Champion cup's, not held) keeps the glacier cavern, which the Cool Cup is held in; the Aqua Cup has the coral reef. \"split_medallion\": the medallion is stored in two halves (tools/cup_arenas.py). Entry 2 (the Ultimate cup's, not held) has the Fire Cup's volcano. Entry 3 (the Mega cup's, not held) has the Thunder Cup's storm terrace. Entry 20 (the Aberration cup's, never loaded for it) has the Gaia Cup's garden (the Gaia Cup is NATURE_CUP, 15; the entry named \"gaia\" is the Rock Cup's). Entry 0 (the Grade E cup's, never loaded for it: it fights in File City) has the Dirty Cup's junkyard (FILTH_CUP, 17). Entry 22, after the cups' own, has the Grapple Cup's dojo (GRAPPLE_CUP, 12): every earlier slot is taken. \"backdrop_fine\": the cliff picture b.png is the fine kind, 256x240 texels of 4 bits in sixteen-colour bands (tools/cup_arenas.py, fine_backdrop), twice the picture rows in the same video memory.",
  "arenas": [
   {
-   "name": "rookie",
-   "cup": "ROOKIE_CUP",
-   "setting": "a simple village training yard",
-   "floor": "packed light tan earth, smoothed and trodden, with a few small pebbles and faint scuffs, divided into large squares by shallow straight grooves",
-   "corner": "light tan packed earth",
-   "medallion": "a ring of pale chalky limestone set flush in the earth, with a simple bold five-pointed star of raw pale wooden planks in the centre",
-   "wall": "a low solid barrier of raw pale wooden planks laid horizontally and nailed to thick posts, with a flat rail on top",
-   "backdrop": "a tall stockade of raw pale timber logs standing side by side, with simple wooden walkways and ladders across it, pale tan earth at its foot, the top of the logs cut to points",
-   "pillar": "the surface of a thick post of raw pale wood seen close up, its vertical grain and knots clear, with simple rope bands"
+   "name": "junkyard", "backdrop_fine": true,
+   "cup": "FILTH_CUP",
+   "split_medallion": true,
+   "backdrop_rows": [
+    119,
+    98,
+    36,
+    8,
+    0
+   ],
+   "setting": "a scrapyard (drawn by script, our own art)",
+   "floor": "stained and cracked concrete slabs",
+   "corner": "rust brown",
+   "medallion": "a dented trash can lid lying in an old tyre, in two halves",
+   "wall": "patched corrugated scrap metal topped with old tyres",
+   "backdrop": "scrap heaps with wrecked cars, tyres, barrels, old fridges and televisions under a yard crane and a smoggy sky",
+   "pillar": "none: its place holds the medallion's left half"
   },
   {
-   "name": "champion",
-   "cup": "CHAMPION_CUP",
-   "same_as": "rookie"
+   "name": "glacier", "backdrop_fine": true,
+   "cup": "COOL_CUP",
+   "setting": "a matte glacier cavern",
+   "floor": "matte cyan-white glacier ice blocks dusted with snow, not reflective",
+   "corner": "snow-dusted ice",
+   "medallion": "a matte cyan ice disc with a bold simple snowflake carved in relief, white snow in the grooves",
+   "wall": "matte cyan-white blocks of ice with snow on top",
+   "backdrop": "the tall walls of a glacier cavern of matte cyan and white ice with large icicles hanging down, snow on the ledges",
+   "pillar": "a thick matte column of cyan ice with icicles",
+   "backdrop_rows": [
+    119,
+    98,
+    36,
+    8,
+    0
+   ]
   },
   {
-   "name": "ultimate",
-   "cup": "ULTIMATE_CUP",
-   "same_as": "rookie"
+   "name": "fire", "backdrop_fine": true,
+   "cup": "FIRE_CUP",
+   "split_medallion": true,
+   "backdrop_rows": [
+    119,
+    72,
+    24,
+    12,
+    0
+   ],
+   "setting": "a volcano crater (drawn by script, our own art)",
+   "floor": "dark basalt plates with lava in the cracks",
+   "corner": "dark basalt",
+   "medallion": "a flame on black stone in a bronze-gold ring, in two halves",
+   "wall": "basalt columns with lava falls and a stone coping",
+   "backdrop": "erupting volcanoes with lava streams and smoke under a red sky; the lower half of the cliff takes 96 of the rows",
+   "pillar": "none: its place holds the medallion's left half"
   },
   {
-   "name": "mega",
-   "cup": "MEGA_CUP",
-   "same_as": "rookie"
+   "name": "thunder", "backdrop_fine": true,
+   "cup": "THUNDER_CUP",
+   "split_medallion": true,
+   "backdrop_rows": [
+    119,
+    72,
+    24,
+    12,
+    0
+   ],
+   "setting": "a storm terrace of carved stone, lightning and wind (drawn by script, our own art)",
+   "floor": "weathered slate slabs with a carved gust in each",
+   "corner": "dark slate",
+   "medallion": "a worn bronze bolt riveted on a stone disc carved with a gale, in two halves",
+   "wall": "dressed stone with carved gusts, iron lightning rods with copper coils",
+   "backdrop": "peaks with windmills under a dark storm sky with forked lightning; the lower half of the cliff takes 96 of the rows",
+   "pillar": "none: its place holds the medallion's left half"
   },
   {
-   "name": "vaccine",
+   "name": "vaccine", "backdrop_fine": true,
    "cup": "VACCINE_CUP",
    "setting": "a clean ceramic sanctuary",
    "floor": "glazed ceramic tiles in pale mint green and white in a simple geometric checker and diamond pattern",
@@ -36,10 +85,17 @@
    "medallion": "a round ceramic mosaic: a bold plain heraldic shield shape in white on a pale mint green field, with a white ring at the edge",
    "wall": "white glazed ceramic blocks with a band of pale mint green tiles",
    "backdrop": "the tall walls of a sanctuary: white ceramic panels with tall pale mint green geometric tile bands and plain arched recesses",
-   "pillar": "a square pillar clad in white and pale mint green glazed tiles in vertical stripes"
+   "pillar": "a square pillar clad in white and pale mint green glazed tiles in vertical stripes",
+   "backdrop_rows": [
+    119,
+    98,
+    36,
+    8,
+    0
+   ]
   },
   {
-   "name": "data",
+   "name": "data", "backdrop_fine": true,
    "cup": "DATA_CUP",
    "setting": "a platform of carved teal-grey stone",
    "floor": "flat teal-grey stone slabs crossed by a bold grid of thick carved channels filled with flat dark green stone",
@@ -47,10 +103,17 @@
    "medallion": "a teal-grey stone disc with a bold square inside a circle, outlined by thick carved channels of flat dark green stone",
    "wall": "teal-grey stone blocks with thick horizontal and vertical carved channels of flat dark green stone",
    "backdrop": "tall walls of teal-grey stone blocks with bold rectangular carved channels of flat dark green stone in a stepped geometric pattern",
-   "pillar": "a square teal-grey stone pillar with thick vertical carved channels of flat dark green stone"
+   "pillar": "a square teal-grey stone pillar with thick vertical carved channels of flat dark green stone",
+   "backdrop_rows": [
+    119,
+    98,
+    36,
+    8,
+    0
+   ]
   },
   {
-   "name": "virus",
+   "name": "virus", "backdrop_fine": true,
    "cup": "VIRUS_CUP",
    "setting": "a hollow of cracked magenta-purple rock",
    "floor": "rough flagstones of magenta-purple rock with bold jagged black cracks",
@@ -58,10 +121,17 @@
    "medallion": "a magenta-purple rock disc with a bold jagged black crack pattern spreading from the centre like a star",
    "wall": "rough blocks of magenta-purple rock with short matte black thorns along the top",
    "backdrop": "a tall wall of cracked magenta-purple rock bristling with large matte black stone spikes and thorns",
-   "pillar": "a pillar of magenta-purple rock wrapped in matte black stone thorns"
+   "pillar": "a pillar of magenta-purple rock wrapped in matte black stone thorns",
+   "backdrop_rows": [
+    119,
+    98,
+    36,
+    8,
+    0
+   ]
   },
   {
-   "name": "nature-spirits",
+   "name": "nature-spirits", "backdrop_fine": true,
    "cup": "NATURE_SPIRITS_CUP",
    "setting": "a clearing in an ancient forest",
    "floor": "old mossy flagstones with deep green moss in the joints, among short grass",
@@ -69,10 +139,17 @@
    "medallion": "a round stone carved with a bold simple leaf shape, deep green moss filling the grooves, a ring of moss at the edge",
    "wall": "a low wall of rounded mossy stones overgrown with deep green moss and ferns",
    "backdrop": "a ring of giant ancient tree trunks with deep brown bark standing close together, thick deep green moss and leaves above them",
-   "pillar": "the trunk of a giant tree with deep brown furrowed bark and patches of moss"
+   "pillar": "the trunk of a giant tree with deep brown furrowed bark and patches of moss",
+   "backdrop_rows": [
+    119,
+    72,
+    26,
+    8,
+    0
+   ]
   },
   {
-   "name": "deep-savers",
+   "name": "deep-savers", "backdrop_fine": true,
    "cup": "DEEP_SAVERS_CUP",
    "setting": "a long-drained coral reef ruin, completely dry and bleached",
    "floor": "dry pale sand-coloured stone slabs with small bleached coral and shell fragments set into them",
@@ -80,10 +157,17 @@
    "medallion": "a round slab with a bold spiral seashell carved in relief, in coral pink and pale sand tones",
    "wall": "a low wall of dry coral pink coral stone blocks with shell patterns",
    "backdrop": "a tall dry ruined wall of branching coral pink and salmon coral formations and pale sand stone, completely dry, bleached by the sun",
-   "pillar": "a pillar of stacked coral pink coral stone with spiral shells set into it"
+   "pillar": "a pillar of stacked coral pink coral stone with spiral shells set into it",
+   "backdrop_rows": [
+    119,
+    98,
+    36,
+    8,
+    0
+   ]
   },
   {
-   "name": "nightmare-soldiers",
+   "name": "nightmare-soldiers", "backdrop_fine": true,
    "cup": "NIGHTMARE_SOLDIERS_CUP",
    "setting": "an old graveyard crypt",
    "floor": "worn grey-green crypt flagstones with sickly lichen stains",
@@ -91,10 +175,17 @@
    "medallion": "a grey-green stone disc with a bold simple bat with spread wings carved in relief, bone-white stone in the grooves",
    "wall": "grey-green crypt stone blocks with a row of small bone-white skull shapes carved along the top",
    "backdrop": "a tall wall of grey-green crypt stone with rows of plain weathered tombstones in front of it and stone gargoyle statues on top, no moon",
-   "pillar": "a square grey-green stone pillar carved with stacked bone-white skull shapes"
+   "pillar": "a square grey-green stone pillar carved with stacked bone-white skull shapes",
+   "backdrop_rows": [
+    119,
+    98,
+    36,
+    8,
+    0
+   ]
   },
   {
-   "name": "wind-guardians",
+   "name": "wind-guardians", "backdrop_fine": true,
    "cup": "WIND_GUARDIANS_CUP",
    "setting": "a stone eyrie on a high mountain peak",
    "floor": "pale blue-grey weathered stone slabs, wind-polished",
@@ -102,10 +193,17 @@
    "medallion": "a pale blue-grey stone disc with a bold pair of spread feathered wings carved in relief",
    "wall": "a low parapet of pale blue-grey weathered stone blocks",
    "backdrop": "a wide view of distant pale blue mountain peaks with simple flat shapes, under a plain clear sky that goes from pale blue at the horizon to deep blue at the top, no clouds",
-   "pillar": "a square pale blue-grey stone pillar with a carved feather pattern"
+   "pillar": "a square pale blue-grey stone pillar with a carved feather pattern",
+   "backdrop_rows": [
+    119,
+    72,
+    26,
+    8,
+    0
+   ]
   },
   {
-   "name": "metal-empire",
+   "name": "metal-empire", "backdrop_fine": true,
    "cup": "METAL_EMPIRE_CUP",
    "setting": "a cold armoured hall of riveted metal",
    "floor": "heavy gunmetal steel floor plates with bold rows of rivets and rust-orange worn edges",
@@ -113,10 +211,17 @@
    "medallion": "a round gunmetal steel plate with a bold rust-orange gear wheel in relief and a riveted ring at the edge",
    "wall": "riveted rust-orange and gunmetal armour plates with a heavy steel rail on top",
    "backdrop": "tall walls of riveted rust-orange and gunmetal armour plates with large cold steel girders and big still gear wheels, no fire, no machines running",
-   "pillar": "a square steel girder pillar of gunmetal with rust-orange riveted plates"
+   "pillar": "a square steel girder pillar of gunmetal with rust-orange riveted plates",
+   "backdrop_rows": [
+    119,
+    98,
+    36,
+    8,
+    0
+   ]
   },
   {
-   "name": "virus-busters",
+   "name": "virus-busters", "backdrop_fine": true,
    "cup": "VIRUS_BUSTERS_CUP",
    "setting": "a fortress of cream sandstone",
    "floor": "cream sandstone flagstones with narrow cobalt blue inlay bands along some joints",
@@ -124,10 +229,17 @@
    "medallion": "a cream sandstone disc with a bold plain shield shape of cobalt blue inlay and a cobalt ring at the edge",
    "wall": "cream sandstone blocks with a cobalt blue inlay band and plain battlements on top",
    "backdrop": "the tall walls of a fortress of cream sandstone with cobalt blue inlay bands, plain shield shapes and tall narrow window openings",
-   "pillar": "a square cream sandstone pillar with cobalt blue inlay rings"
+   "pillar": "a square cream sandstone pillar with cobalt blue inlay rings",
+   "backdrop_rows": [
+    119,
+    98,
+    36,
+    8,
+    0
+   ]
   },
   {
-   "name": "dragons-roar",
+   "name": "dragons-roar", "backdrop_fine": true,
    "cup": "DRAGONS_ROAR_CUP",
    "setting": "a long-dormant, cold volcano",
    "floor": "large square flagstones of dark charcoal-grey basalt with subtle rusty reddish-brown mineral tones, joints filled with pale grey volcanic ash, worn smooth with chipped corners and hairline cracks",
@@ -135,10 +247,17 @@
    "medallion": "dark charcoal basalt carved in low relief with a coiled eastern-style dragon seen from above, its body curling once around the centre, head and claws as simple bold shapes, grey volcanic ash in the grooves",
    "wall": "courses of large dressed blocks of dark charcoal basalt with rusty reddish-brown mineral tones, joints filled with pale grey ash, a plain projecting capstone course on top",
    "backdrop": "the towering inner wall of the crater: tall vertical hexagonal columns of dark grey columnar basalt side by side, weathered rusty-brown streaks, pale grey ash on small ledges",
-   "pillar": "large stacked blocks of black obsidian and dark basalt with subtle dark grey banding, matte, chipped edges"
+   "pillar": "large stacked blocks of black obsidian and dark basalt with subtle dark grey banding, matte, chipped edges",
+   "backdrop_rows": [
+    119,
+    72,
+    26,
+    8,
+    0
+   ]
   },
   {
-   "name": "jungle-troopers",
+   "name": "jungle-troopers", "backdrop_fine": true,
    "cup": "JUNGLE_TROOPERS_CUP",
    "setting": "a stepped ruin of yellow-ochre stone deep in a jungle",
    "floor": "worn yellow-ochre stone slabs with dark green creeping vines in the joints",
@@ -146,10 +265,17 @@
    "medallion": "a yellow-ochre stone disc with a bold carved beast mask with big round eyes and fangs, in Mesoamerican style",
    "wall": "carved yellow-ochre stone blocks with a stepped key pattern and dark green vines",
    "backdrop": "the stepped terraces of a yellow-ochre stone pyramid ruin with carved friezes, overgrown with dark green jungle vines and leaves",
-   "pillar": "a square yellow-ochre stone pillar carved with stacked stylised beast faces, dark vines climbing it"
+   "pillar": "a square yellow-ochre stone pillar carved with stacked stylised beast faces, dark vines climbing it",
+   "backdrop_rows": [
+    119,
+    98,
+    36,
+    8,
+    0
+   ]
   },
   {
-   "name": "dark",
+   "name": "dark", "backdrop_fine": true,
    "cup": "DARK_CUP",
    "setting": "a starless pit of deep indigo slate",
    "floor": "deep indigo-blue slate slabs with thin bone-white inlay lines",
@@ -157,10 +283,17 @@
    "medallion": "a deep indigo-blue slate disc with bold concentric bone-white inlay rings",
    "wall": "deep indigo-blue slate blocks with a bone-white inlay band",
    "backdrop": "the tall sheer walls of a deep pit of layered deep indigo-blue slate with thin bone-white inlay rings running round it, the top fading to near black",
-   "pillar": "a square deep indigo-blue slate pillar with bone-white inlay rings"
+   "pillar": "a square deep indigo-blue slate pillar with bone-white inlay rings",
+   "backdrop_rows": [
+    119,
+    98,
+    36,
+    8,
+    0
+   ]
   },
   {
-   "name": "holy",
+   "name": "holy", "backdrop_fine": true,
    "cup": "HOLY_CUP",
    "setting": "a cathedral of pale grey stone",
    "floor": "pale grey stone slabs with a simple geometric pattern of darker grey stone",
@@ -168,21 +301,36 @@
    "medallion": "a round rose window design laid flat as a floor mosaic: bold flat panes of saturated red, blue, yellow and green glass in a radial geometric pattern with pale grey stone tracery",
    "wall": "pale grey stone blocks with a plain carved trefoil arch frieze",
    "backdrop": "tall pale grey stone cathedral walls with tall pointed windows filled with flat saturated multicoloured glass panes in abstract geometric patterns, seen as flat colour, no light rays",
-   "pillar": "a clustered gothic column of pale grey stone"
+   "pillar": "a clustered gothic column of pale grey stone",
+   "backdrop_rows": [
+    119,
+    72,
+    26,
+    8,
+    0
+   ]
   },
   {
-   "name": "aqua",
+   "name": "coral", "backdrop_fine": true,
    "cup": "AQUA_CUP",
-   "setting": "a matte glacier cavern",
-   "floor": "matte cyan-white glacier ice blocks dusted with snow, not reflective",
-   "corner": "snow-dusted ice",
-   "medallion": "a matte cyan ice disc with a bold simple snowflake carved in relief, white snow in the grooves",
-   "wall": "matte cyan-white blocks of ice with snow on top",
-   "backdrop": "the tall walls of a glacier cavern of matte cyan and white ice with large icicles hanging down, snow on the ledges",
-   "pillar": "a thick matte column of cyan ice with icicles"
+   "split_medallion": true,
+   "setting": "a coral reef under the sea (drawn by script, our own art)",
+   "floor": "sea sand under rippled light",
+   "corner": "sea sand",
+   "medallion": "an orange starfish on deep water inside a ring of shell stone with pearls, in two halves",
+   "wall": "reef rock with branching, fan, tube and brain corals and a shell-stone coping",
+   "backdrop": "deep water with light shafts, a far reef, kelp, fish and a front of corals",
+   "pillar": "none: its place holds the medallion's left half",
+   "backdrop_rows": [
+    119,
+    72,
+    26,
+    8,
+    0
+   ]
   },
   {
-   "name": "blade",
+   "name": "blade", "backdrop_fine": true,
    "cup": "BLADE_CUP",
    "setting": "a samurai dojo",
    "floor": "pale straw-yellow tatami mats with dark cloth borders, laid in the traditional pattern",
@@ -190,10 +338,17 @@
    "medallion": "a round red-lacquered wooden disc with two bold crossed katana blades in dark steel and a black lacquer ring at the edge",
    "wall": "a low barrier of red-lacquered wooden posts and pale wooden panels",
    "backdrop": "the walls of a dojo: red-lacquered wooden posts and beams framing plain pale paper sliding screens, with bare wooden sword racks holding wooden swords, no scrolls, no writing",
-   "pillar": "a square red-lacquered wooden post with black metal fittings"
+   "pillar": "a square red-lacquered wooden post with black metal fittings",
+   "backdrop_rows": [
+    119,
+    72,
+    26,
+    8,
+    0
+   ]
   },
   {
-   "name": "gaia",
+   "name": "gaia", "backdrop_fine": true,
    "cup": "GAIA_CUP",
    "setting": "an ancient menhir circle on an autumn steppe",
    "floor": "red earth with patches of short dry golden grass and flat embedded stones",
@@ -201,17 +356,70 @@
    "medallion": "a flat round stone in red earth with a bold triple spiral carved deep in it",
    "wall": "a low ring of rough red-brown field stones with dry golden grass",
    "backdrop": "a wide autumn steppe of dry golden grass and red earth with a ring of tall rough standing stones and low distant hills, a plain clear pale sky",
-   "pillar": "a tall rough standing stone of red-brown rock with lichen spots and carved spirals"
+   "pillar": "a tall rough standing stone of red-brown rock with lichen spots and carved spirals",
+   "backdrop_rows": [
+    119,
+    72,
+    26,
+    8,
+    0
+   ]
   },
   {
-   "name": "aberration",
-   "cup": "ABERRATION_CUP",
-   "same_as": "rookie"
+   "name": "garden", "backdrop_fine": true,
+   "cup": "NATURE_CUP",
+   "split_medallion": true,
+   "backdrop_rows": [
+    119,
+    72,
+    26,
+    8,
+    0
+   ],
+   "setting": "a walled flower garden (drawn by script, our own art)",
+   "floor": "pale flagstones with grass joints",
+   "corner": "leaf green",
+   "medallion": "a carved flower rosette ringed with small blossoms, in two halves",
+   "wall": "a brick wall with ivy on its coping",
+   "backdrop": "flower beds and blossoming shrubs before a clipped hedge, a fountain, a gazebo and topiaries under a soft sky",
+   "pillar": "none: its place holds the medallion's left half"
   },
   {
-   "name": "version-h",
+   "name": "metallic", "backdrop_fine": true,
    "cup": "VERSION_H_CUP",
-   "same_as": "rookie"
+   "setting": "the Metallic Cup's arena (cup 16, in slot 21, the V-H Cup's until it moved to the File City arena): a worn stone fighting pit in the spirit of the File City arena",
+   "floor": "worn dark grey-brown stone slabs with faint scuffs and a few small chips, divided into large squares by shallow straight grooves",
+   "corner": "dark grey-brown worn stone",
+   "medallion": "a round medallion: a ring of pale grey worn stone set flush in the dark stone floor, with a clear eight-toothed iron gear in its centre (worn mid-grey iron, dark outline, a round hub with a dark axle hole), lit from the upper left",
+   "wall": "a low solid barrier of dark riveted iron plates with a flat rail of pale worn stone on top",
+   "backdrop": "a tall arena wall of dark worn stone blocks with heavy dark iron bars set in tall panels and plain stone buttresses, the crowd in deep shadow behind the bars, grey-brown earth at its foot",
+   "pillar": "the surface of a thick square pillar of dark riveted iron plates seen close up, with a few pale worn stone bands",
+   "backdrop_rows": [
+    119,
+    98,
+    36,
+    8,
+    0
+   ]
+  },
+  {
+   "name": "dojo", "backdrop_fine": true,
+   "cup": "GRAPPLE_CUP",
+   "split_medallion": true,
+   "backdrop_rows": [
+    119,
+    98,
+    36,
+    8,
+    0
+   ],
+   "setting": "a traditional Japanese dojo (drawn by script, our own art)",
+   "floor": "tatami mats with dark cloth edges",
+   "corner": "straw green",
+   "medallion": "a lacquered wooden crest with a three-comma tomoe, in two halves",
+   "wall": "a timber wainscot under a red lacquered beam",
+   "backdrop": "paper screens, hanging scrolls with an ink circle, lanterns, a rack of wooden swords and a drum under dark rafters",
+   "pillar": "none: its place holds the medallion's left half"
   }
  ]
 }

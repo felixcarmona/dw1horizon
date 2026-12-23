@@ -66,7 +66,7 @@
  ],
  "s168.sec10.u6": [
   [
-   "- Copa V-1 -",
+   "- Copa V1 -",
    "Decide o melhor da Versão 1.",
    "",
    "Combates com limite de tempo.",
@@ -77,7 +77,7 @@
  ],
  "s168.sec10.u7": [
   [
-   "- Copa V-2 -",
+   "- Copa V2 -",
    "Decide o melhor da Versão 2.",
    "",
    "Combates com limite de tempo.",
@@ -88,7 +88,7 @@
  ],
  "s168.sec10.u8": [
   [
-   "- Copa V-3 -",
+   "- Copa V3 -",
    "Decide o melhor da Versão 3.",
    "",
    "Combates com limite de tempo.",
@@ -99,7 +99,7 @@
  ],
  "s168.sec10.u9": [
   [
-   "- Copa V-4 -",
+   "- Copa V4 -",
    "Decide o melhor da Versão 4.",
    "",
    "Combates com limite de tempo.",
@@ -110,7 +110,7 @@
  ],
  "s168.sec10.u10": [
   [
-   "- Copa V-0 -",
+   "- Copa V0 -",
    "Entrada: Penguinmon, Hagurumon,",
    "ToyAgumon, Gotsumon, Ninjamon,",
    "Tankmon, MegaSeadramon,",
@@ -187,7 +187,7 @@
  ],
  "s168.sec10.u17": [
   [
-   "- Copa Sujeira -",
+   "- Copa Suja -",
    "Decide o rei dos Digimon de",
    "Sujeira.",
    "Combates com limite de tempo.",
@@ -220,7 +220,7 @@
  ],
  "s168.sec10.u20": [
   [
-   "- Copa Animal -",
+   "- Copa Fera -",
    "Digimon de sangue animal",
    "competem.",
    "Combates com limite de tempo.",
@@ -233,6 +233,17 @@
   [
    "- Copa Humana -",
    "Digimon de forma humana",
+   "competem.",
+   "Combates com limite de tempo.",
+   "",
+   "Individual, 3 rodadas, 8 vagas",
+   "Entrada: lista fixa"
+  ]
+ ],
+ "s168.sec10.beetle_cup": [
+  [
+   "- Copa Besouro -",
+   "Digimon do tipo besouro",
    "competem.",
    "Combates com limite de tempo.",
    "",
@@ -392,7 +403,7 @@
  ],
  "s168.sec10.u37": [
   [
-   "- Copa Ímpia -",
+   "- Copa Trevas -",
    "Decide o melhor Digimon",
    "de especialidade Trevas.",
    "Combates com limite de tempo.",
@@ -458,7 +469,7 @@
  ],
  "s168.sec10.u43": [
   [
-   "- Copa V-H -",
+   "- Copa VH -",
    "Decide o melhor da Versão H.",
    "",
    "Combates com limite de tempo.",

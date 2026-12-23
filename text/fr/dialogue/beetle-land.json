@@ -114,7 +114,7 @@
  ],
  "s102.sec10.u6": [
   [
-   "- Coupe V-1 -",
+   "- Coupe V1 -",
    "Couronne le meilleur des",
    "Digimon de la Version 1.",
    "Combats à durée limitée.",
@@ -125,7 +125,7 @@
  ],
  "s102.sec10.u7": [
   [
-   "- Coupe V-2 -",
+   "- Coupe V2 -",
    "Couronne le meilleur des",
    "Digimon de la Version 2.",
    "Combats à durée limitée.",
@@ -136,7 +136,7 @@
  ],
  "s102.sec10.u8": [
   [
-   "- Coupe V-3 -",
+   "- Coupe V3 -",
    "Couronne le meilleur des",
    "Digimon de la Version 3.",
    "Combats à durée limitée.",
@@ -147,7 +147,7 @@
  ],
  "s102.sec10.u9": [
   [
-   "- Coupe V-4 -",
+   "- Coupe V4 -",
    "Couronne le meilleur des",
    "Digimon de la Version 4.",
    "Combats à durée limitée.",
@@ -158,7 +158,7 @@
  ],
  "s102.sec10.u10": [
   [
-   "- Coupe V-0 -",
+   "- Coupe V0 -",
    "Accès : Penguinmon, Hagurumon,",
    "ToyAgumon, Gotsumon, Ninjamon,",
    "Tankmon, MegaSeadramon,",
@@ -235,7 +235,7 @@
  ],
  "s102.sec10.u17": [
   [
-   "- Coupe Crasse -",
+   "- Coupe Sale -",
    "Couronne le roi des Digimon",
    "les plus crassseux.",
    "Combats à durée limitée.",
@@ -268,7 +268,7 @@
  ],
  "s102.sec10.u20": [
   [
-   "- Coupe Animaux -",
+   "- Coupe Bêtes -",
    "Les Digimon au sang de bête",
    "mesurent leur force.",
    "Combats à durée limitée.",
@@ -280,7 +280,18 @@
  "s102.sec10.u21": [
   [
    "- Coupe Humaine -",
-   "Les Digimon humanoïdes",
+   "Les Digimon humains",
+   "mesurent leur force.",
+   "Combats à durée limitée.",
+   "",
+   "Duels, 3 tours, 8 inscrits",
+   "Accès : liste fixe"
+  ]
+ ],
+ "s102.sec10.beetle_cup": [
+  [
+   "- Coupe Scarabée -",
+   "Les Digimon scarabées",
    "mesurent leur force.",
    "Combats à durée limitée.",
    "",
@@ -440,7 +451,7 @@
  ],
  "s102.sec10.u37": [
   [
-   "- Coupe Impie -",
+   "- Coupe Ténèbres -",
    "Couronne le meilleur Digimon",
    "de spécialité Ténèbres.",
    "Combats à durée limitée.",
@@ -506,7 +517,7 @@
  ],
  "s102.sec10.u43": [
   [
-   "- Coupe V-H -",
+   "- Coupe VH -",
    "Couronne le meilleur des",
    "Digimon de la Version H.",
    "Combats à durée limitée.",
@@ -638,12 +649,30 @@
  "s102.sec82.u3": [
   [
    "Prix du vainqueur : 8000 Bits !",
-   "{color 6}Viande géante{color 1} obtenue !"
+   "{color 6}Méga corne{color 1} obtenue !"
   ]
  ],
  "s102.sec82.u4": [
   [
    "Inventaire plein !"
+  ]
+ ],
+ "s102.sec82.u5": [
+  [
+   "Prix du vainqueur : 8000 Bits !",
+   "{color 6}Grande mâchoire{color 1} obtenue !"
+  ]
+ ],
+ "s102.sec82.horn_helmet": [
+  [
+   "Prix du vainqueur : 8000 Bits !",
+   "{color 6}Casque à cornes{color 1} obtenu !"
+  ]
+ ],
+ "s102.sec82.scissor_jaw": [
+  [
+   "Prix du vainqueur : 8000 Bits !",
+   "{color 6}Mâchoire ciseaux{color 1} obtenue !"
   ]
  ],
  "s103.sec5.m0.o0": "Dans un gymnase",

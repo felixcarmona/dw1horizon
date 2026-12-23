@@ -90,7 +90,7 @@
  ],
  "s102.sec10.u6": [
   [
-   "- Copa V-1 -",
+   "- Copa V1 -",
    "Decide o melhor da Versão 1.",
    "",
    "Combates com limite de tempo.",
@@ -101,7 +101,7 @@
  ],
  "s102.sec10.u7": [
   [
-   "- Copa V-2 -",
+   "- Copa V2 -",
    "Decide o melhor da Versão 2.",
    "",
    "Combates com limite de tempo.",
@@ -112,7 +112,7 @@
  ],
  "s102.sec10.u8": [
   [
-   "- Copa V-3 -",
+   "- Copa V3 -",
    "Decide o melhor da Versão 3.",
    "",
    "Combates com limite de tempo.",
@@ -123,7 +123,7 @@
  ],
  "s102.sec10.u9": [
   [
-   "- Copa V-4 -",
+   "- Copa V4 -",
    "Decide o melhor da Versão 4.",
    "",
    "Combates com limite de tempo.",
@@ -134,7 +134,7 @@
  ],
  "s102.sec10.u10": [
   [
-   "- Copa V-0 -",
+   "- Copa V0 -",
    "Entrada: Penguinmon, Hagurumon,",
    "ToyAgumon, Gotsumon, Ninjamon,",
    "Tankmon, MegaSeadramon,",
@@ -211,7 +211,7 @@
  ],
  "s102.sec10.u17": [
   [
-   "- Copa Sujeira -",
+   "- Copa Suja -",
    "Decide o rei dos Digimon de",
    "Sujeira.",
    "Combates com limite de tempo.",
@@ -244,7 +244,7 @@
  ],
  "s102.sec10.u20": [
   [
-   "- Copa Animal -",
+   "- Copa Fera -",
    "Digimon de sangue animal",
    "competem.",
    "Combates com limite de tempo.",
@@ -257,6 +257,17 @@
   [
    "- Copa Humana -",
    "Digimon de forma humana",
+   "competem.",
+   "Combates com limite de tempo.",
+   "",
+   "Individual, 3 rodadas, 8 vagas",
+   "Entrada: lista fixa"
+  ]
+ ],
+ "s102.sec10.beetle_cup": [
+  [
+   "- Copa Besouro -",
+   "Digimon do tipo besouro",
    "competem.",
    "Combates com limite de tempo.",
    "",
@@ -416,7 +427,7 @@
  ],
  "s102.sec10.u37": [
   [
-   "- Copa Ímpia -",
+   "- Copa Trevas -",
    "Decide o melhor Digimon",
    "de especialidade Trevas.",
    "Combates com limite de tempo.",
@@ -482,7 +493,7 @@
  ],
  "s102.sec10.u43": [
   [
-   "- Copa V-H -",
+   "- Copa VH -",
    "Decide o melhor da Versão H.",
    "",
    "Combates com limite de tempo.",
@@ -577,10 +588,28 @@
  "s102.sec82.u3": [
   [
    "Prêmio do vencedor: 8000 Bits!",
-   "Ganhei {color 6}Carne gigante{color 1}!"
+   "Ganhei {color 6}Mega chifre{color 1}!"
   ]
  ],
  "s102.sec82.u4": "Itens cheios!",
+ "s102.sec82.u5": [
+  [
+   "Prêmio do vencedor: 8000 Bits!",
+   "Ganhei {color 6}Grande mandíbula{color 1}!"
+  ]
+ ],
+ "s102.sec82.horn_helmet": [
+  [
+   "Prêmio do vencedor: 8000 Bits!",
+   "Ganhei {color 6}Elmo de chifre{color 1}!"
+  ]
+ ],
+ "s102.sec82.scissor_jaw": [
+  [
+   "Prêmio do vencedor: 8000 Bits!",
+   "Ganhei {color 6}Mandíbula dupla{color 1}!"
+  ]
+ ],
  "s103.sec5.m0.o0": "Num ginásio, talvez",
  "s103.sec5.m0.o1": "Na Arena, talvez",
  "s103.sec5.u0": "Eu cansei de treinar aqui. O que fazer?",

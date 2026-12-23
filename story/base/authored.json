@@ -3,8 +3,8 @@
   "files": {
     "maphead/hooks.py": {
       "original_sha256": "2d1fc044397c01f82b53687ecabaaeecbf629b934a2e2ccfa33dddbf4b3605f1",
-      "authored_sha256": "8de21ab8e0396eadf66e83bb5e96bb3c325fecff28c36b57be05eb91179cf7e2",
-      "reason": "Optional partner naming prompts and canyon bandit battle music only while the encounter remains unbeaten; curling cups: a cup match brings its own rivals to the rink, and chips that do not fit in the inventory are kept and handed back; The post-game rematch stations hold the Chaos Generals (ChaosGreymon in the fortress room, ChaosPiedmon in the mansion basement, ChaosSeadramon in the ice hall); with NEW DIGIMON off the engine turns them back into Machinedramon; Piximon, Mamemon and MetalMamemon visit one time in ten, not one in thirty"
+      "authored_sha256": "e7d0e5224509eb1fdadd8425bf887b997667a02078d42a530dd5506e7634fd44",
+      "reason": "Optional partner naming prompts and canyon bandit battle music only while the encounter remains unbeaten; curling cups: a cup match brings its own rivals to the rink, and chips that do not fit in the inventory are kept and handed back; The post-game rematch stations hold the Chaos Generals (ChaosGreymon in the fortress room, ChaosPiedmon in the mansion basement, ChaosSeadramon in the ice hall); with NEW DIGIMON off the engine turns them back into Machinedramon; Piximon, Mamemon and MetalMamemon visit one time in ten, not one in thirty; Sukamon is on File City's top map from 16:00 to 20:00, no longer at night; Kokatorimon is there from 06:00 to 16:00 until first talked to (all day before) and from 06:00 to 08:00 afterwards (04:00 to 07:00 before); Koromon at the Green Gym only until Kotemon is recruited (it takes his place)"
     },
     "zones/beetle-land/s103-107/script.py": {
       "original_sha256": "4b5406983586f8b5d9328e63b1c6b3b9cc41b6da32a69d1b0c73d0d9e7d5f6e4",
@@ -128,13 +128,13 @@
     },
     "zones/treasure-hunt/s169-209/script.py": {
       "original_sha256": "e29ef8223c6302b57ba28d3bd79fdf64b1a3d9144fc4e5b84ded559fea072a7e",
-      "authored_sha256": "9565e2fb0a7dfa022752cf4ea2f00ce3aa4fbc5a4e255dc5de968fbddbc3e414",
-      "reason": "Treasure hunts of one and three days, with their own prize tables and Gabumon's extra item"
+      "authored_sha256": "5ccaad24a34843aecd7b98ff98cf006ccf42890a69f6567cdc2a4a0a77fc1fd4",
+      "reason": "Treasure hunts of one and three days, with their own prize tables, another table with Gabumon and Armadillomon's chance of a different second item; a full bag opens the item menu to make room (a cancel keeps the order)"
     },
     "zones/libraries/s205/script.py": {
       "original_sha256": "3525be44cb3387ce1f173d83a75df22ab47720e7b3ac22fb7a19e00ed623c696",
-      "authored_sha256": "56770b4e1c04210446b9bef08211035825192b3ff645a8600651ea0ea466c595",
-      "reason": "Treasure hunts of one and three days, with their own prize tables and Gabumon's extra item"
+      "authored_sha256": "775e1cd7f91e21390282c0c55dfbc148715539d2e049463fbb4d89ddf100be3e",
+      "reason": "Treasure hunts of one and three days, with their own prize tables, another table with Gabumon and Armadillomon's chance of a different second item; a full bag opens the item menu to make room (a cancel keeps the order)"
     },
     "zones/libraries/s212/script.py": {
       "original_sha256": "157f9981486d5958fd0bbda3cc7e2f33627059042419edc3998013616b7c498f",
@@ -198,7 +198,7 @@
     },
     "zones/ancient-glacial-region/s078-81/script.py": {
       "original_sha256": "c3871d1df946ed46a7db308acbe02304d328770848f3a6ba23fa6f45127a0ba1",
-      "authored_sha256": "02385a8e20f23cbe90e91a87080fc06cc36b063e0761c22a1da2163bae039796",
+      "authored_sha256": "c4476e72ac5995b8f3cdb793136af347c3ee6272973e7064a7d8f0062b48eb86",
       "reason": "Horizon vending machine on screen 81; synchronized Python and DWS; Daily ground finds: ordinary food and utility floor 8%, single-stat food 3%; preserve permanent reward exceptions and Amida companion odds"
     },
     "zones/toy-mansion/s144-150/script.py": {
@@ -208,12 +208,12 @@
     },
     "zones/dragon-eye-lake/s009-8/script.py": {
       "original_sha256": "f66c9707dbacda153fdd56797212a1a8ec3d37c3720f2811c47a4d924305af6b",
-      "authored_sha256": "7e4e32ad6d77aad94eae52f7d4f94a65c750628b33808409acaef8d2a1a8ad92",
+      "authored_sha256": "586552afb18c014d00700e6f592b08a4cab8018f77a173c2c2ed24709333d70d",
       "reason": "Horizon vending machine on screen 8; synchronized Python and DWS"
     },
     "zones/gear-savanna/s071-74/script.py": {
       "original_sha256": "7a5cc89f78f0153b7756da7698f6aaa3e3d7299b54253dc2ca9015e15c7163c7",
-      "authored_sha256": "f576116391570d904c3d6740b322abb722d499f7ceed5408e797c9e45f47b78e",
+      "authored_sha256": "68c5cb7fcf68b50459cfae96ee80efe1c7efbdf31d95431653aa42531ff4f7de",
       "reason": "Horizon vending machine on screen 74; synchronized Python and DWS; Daily ground finds: ordinary food and utility floor 8%, single-stat food 3%; preserve permanent reward exceptions and Amida companion odds"
     },
     "zones/tropical-jungle/s012-11/script.py": {
@@ -657,9 +657,9 @@
       "reason": "the prizes of the thirteen cups after the original's (23 to 35); the prizes of the Dragon's Roar and Jungle Troopers cups (36, 37); the prizes of the Dark, Holy and Aqua cups (38 to 40); the prizes of the Blade and Gaia cups (41 and 42); the prize of the Aberration Cup (43); the Champion, Ultimate and Mega cups (24 to 26) have no prizes; the purse of the attribute cups follows the partner's stage (3000, 3500, 4000, 5000 Bits)"
     },
     "names.dws": {
-      "original_sha256": "283b9357628e26e5eae55091c1697dca7d2792083382de71bed295c0f003761f",
-      "authored_sha256": "af53a7ce3718644cb2aac01deb475a6d2bf3cae9414c92ac2a8922c815c0f7d2",
-      "reason": "Names of the curling cup variables (the match format and the chips kept for the player) and of the card duel's (the rival, the result and the rivals beaten)"
+      "original_sha256": "b84f2eb09874f330179bdba574344ccc1c16b9b55e8676e37a6842c0dc7e493f",
+      "authored_sha256": "5f480000cca41ed35a008be1048ef6524afe0b2895bd5e6f9ec58d4f2d2cb9fd",
+      "reason": "Names of the curling cup variables (the match format and the chips kept for the player) and of the card duel's (the rival, the result and the rivals beaten); the won flags of the Grade E, Aberration, Beetle and Version H cups"
     },
     "zones/libraries/s206/script.py": {
       "original_sha256": "b18476adbf1d1e5ceb728eb9c591591790f3374d6fe4a9cee268515a756d1b7c",
@@ -695,6 +695,11 @@
       "original_sha256": "7dbe8971f23e157cab9c03c1e7521721115e234b0b0d3acbf7116664010b885b",
       "authored_sha256": "8339464dc81fdc21d20ae3db010e92ed03507248fdbe8768cca5f3b594277988",
       "reason": "The post-game rematch stations hold the Chaos Generals (ChaosGreymon in the fortress room, ChaosPiedmon in the mansion basement, ChaosSeadramon in the ice hall); with NEW DIGIMON off the engine turns them back into Machinedramon; after the Chaos General falls, the Digimon it had taken over is Penguinmon"
+    },
+    "zones/libraries/s204/script.py": {
+      "original_sha256": "983eef45612f98ec9b5657cf6ef7b6bec6f1d7987dd4bf42d9536d4ba3839538",
+      "authored_sha256": "459a8c270840111ecf0b2f0bf0d5ea76f23871e6e99237e0a8e145307dea8509",
+      "reason": "The arena's cup medals ask for the same cups as content/tables/medals.json: Grade E, Version H, Beetle and Aberration too"
     }
   }
 }

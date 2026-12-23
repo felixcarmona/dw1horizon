@@ -1,18 +1,35 @@
-# Green Gym 112: the game's residents here who go out as challengers after the ending.
+# Green Gym 112: the game's residents here who go out as challengers after the ending, and Kotemon's home once recruited.
 from dw import *
 from dw.text import text
 from dw.base.green_gym import gym, kabuterimon, kuwagamon, koromon
-from ..state import challenger, CH_KABUTERIMON, CH_KUWAGAMON, CARD_RIVAL_KOROMON
+from ..state import challenger, new_challenger, CH_KABUTERIMON, CH_KUWAGAMON, CH_KOTEMON, CARD_RIVAL_KOROMON
+
+
+# Kotemon (Ogre Fortress 130) trains on the grass above the path, under the big dojo sign (the purple circle Panon marked; world
+# -1500, 450 = tile 34,45, open ground). It faces the bottom of the screen. It offers a spar as often as asked (100 bits a win).
+kotemon = gym.npc(Species.Kotemon, at=(-1500, 450), range=0, still=True, facing=0, bits=100, when=recruited(Species.Kotemon))
+
+
+@kotemon.on_talk
+def talk():
+    say("A thousand swings at the Ogre Fortress, and you still beat me.", "So I teach here now, and I wait for a tournament day.")
+    if ask(yes="Let's spar", no="Not now"):
+        if fight(kotemon) == "won":
+            say("Good! Now back to my thousand swings. Come back whenever you want another round.")
+        else:
+            say("Your guard dropped. Come back stronger.")
 
 
 # Resident challenges (content/tables/resident-challenges.json): the day one of them is out waiting at its old
 # spot, it is not here.
 @gym.on_enter(when=engine.game_beaten)
-def challenger_out_kabuterimon_kuwagamon():
+def challenger_out_kabuterimon_kuwagamon_kotemon():
     if challenger == CH_KABUTERIMON:
         kabuterimon.leave()
     if challenger == CH_KUWAGAMON:
         kuwagamon.leave()
+    if new_challenger == CH_KOTEMON:
+        kotemon.leave()
 
 
 # Card rival (deck 29, docs/mods/card-duels.md): Koromon, at the Green Gym. Until it is beaten it offers its duel first; "Not now" goes

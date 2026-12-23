@@ -100,62 +100,54 @@ def talk():    # section 8
 @region.on_use(1)
 def use1():    # section 81
     tamer.turn(2048)
-    while True:
-        narrator.say(t81.vend_prompt)
-        match choose(a=t81.vend_buy0, b=t81.vend_buy1, more=t81.vend_more):
-            case "a":
-                if bits < 26:
-                    narrator.say(t81.vend_poor)
-                    return
-                give(Item.MoldyMeat)
-                if engine.item_did_not_fit:
-                    narrator.say(t81.vend_full)
-                    return
-                take(bits=26)
-                narrator.say(t81.vend_getMoldyMeat)
+    narrator.say(t81.vend_prompt)
+    match narrator.choose(a=t81.vend_buy0, b=t81.vend_buy1, c=t81.vend_buy2, d=t81.vend_buy3):
+        case "a":
+            if bits < 26:
+                narrator.say(t81.vend_poor)
                 return
-            case "b":
-                if bits < 20:
-                    narrator.say(t81.vend_poor)
-                    return
-                give(Item.Meat)
-                if engine.item_did_not_fit:
-                    narrator.say(t81.vend_full)
-                    return
-                take(bits=20)
-                narrator.say(t81.vend_getMeat)
+            give(Item.MoldyMeat)
+            if engine.item_did_not_fit:
+                narrator.say(t81.vend_full)
                 return
-            case "more":
-                narrator.say(t81.vend_prompt)
-                match choose(a=t81.vend_buy2, b=t81.vend_buy3, back=t81.vend_back):
-                    case "a":
-                        if bits < 300:
-                            narrator.say(t81.vend_poor)
-                            return
-                        give(Item.GiantMeat)
-                        if engine.item_did_not_fit:
-                            narrator.say(t81.vend_full)
-                            return
-                        take(bits=300)
-                        narrator.say(t81.vend_getGiantMeat)
-                        return
-                    case "b":
-                        if bits < 1000:
-                            narrator.say(t81.vend_poor)
-                            return
-                        give(Item.Sirloin)
-                        if engine.item_did_not_fit:
-                            narrator.say(t81.vend_full)
-                            return
-                        take(bits=1000)
-                        narrator.say(t81.vend_getSirloin)
-                        return
-                    case "back":
-                        pass
-                    case _:
-                        return
-            case _:
+            take(bits=26)
+            narrator.say(t81.vend_getMoldyMeat)
+            return
+        case "b":
+            if bits < 20:
+                narrator.say(t81.vend_poor)
                 return
+            give(Item.Meat)
+            if engine.item_did_not_fit:
+                narrator.say(t81.vend_full)
+                return
+            take(bits=20)
+            narrator.say(t81.vend_getMeat)
+            return
+        case "c":
+            if bits < 300:
+                narrator.say(t81.vend_poor)
+                return
+            give(Item.GiantMeat)
+            if engine.item_did_not_fit:
+                narrator.say(t81.vend_full)
+                return
+            take(bits=300)
+            narrator.say(t81.vend_getGiantMeat)
+            return
+        case "d":
+            if bits < 1000:
+                narrator.say(t81.vend_poor)
+                return
+            give(Item.Sirloin)
+            if engine.item_did_not_fit:
+                narrator.say(t81.vend_full)
+                return
+            take(bits=1000)
+            narrator.say(t81.vend_getSirloin)
+            return
+        case _:
+            return
 
 # the section table, in the order of the original header
 sections(254, 5, 6, 82, 7, 8, 81)

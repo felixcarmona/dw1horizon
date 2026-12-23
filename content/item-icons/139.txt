@@ -1,0 +1,17 @@
+# Mega Horn: see tools/test_evo_champion_items.py; each character is a palette index (hex) of the item's own palette row 12; '.' is transparent.
+.a............a.
+a58..........85a
+a5a8........8a58
+85a9........8a58
+55a9........8a58
+e5a9.a8..8a.8a58
+5aa7a5a88a5a7aa8
+eaaa7aaaaaa7aaa8
+5aaaaaaaaaaaaaa8
+8aaaaaaaaaaaaaa9
+8a888888888888a9
+.8aa727aa727aa9.
+.8aa9.9882.8aa9.
+..89..9882..89..
+......9882......
+......8889......
