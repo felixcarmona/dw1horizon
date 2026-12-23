@@ -58,7 +58,10 @@ class NpcRoutes(unittest.TestCase):
 
     def test_accepted_pocket_does_not_exempt_an_interaction(self):
         s = self.screen(314)
-        # The pocket behind the Goblimon is accepted only while it is empty.
+        # The pocket east of (1642, 935), where a Goblimon once stood, is accepted only while it is empty. The
+        # screen's wild Digimon now waits elsewhere, so put it back at that spot to close the pocket.
+        kind, _, _, radius = s['npcs'][0]
+        s['npcs'][0] = kind, 1642, 935, radius
         s['targets'].append(('spawn_chest', 1900, 1200, 0))
         errors = routes.check_screen(s, routes.authored_geometry(s))
         self.assertTrue(any('spawn_chest' in error and 'cut off' in error for error in errors), errors)
