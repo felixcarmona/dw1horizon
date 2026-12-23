@@ -6,7 +6,7 @@ The design (a picture mock-up built on Botamon) turned into a model:
   rim     an inverted shell (only its far side survives the engine's back-face culling), so it shows as a band around the
           silhouette from every yaw: the body and tip pushed out (one width all round, under the body too), and the white neck
   stem    a lathed tube, white at the foot fading to leaf green, a rounded notch between the leaf roots
-  leaves  two bent leaves in a V, textured with Tanemon's leaf (torn edge filled, recoloured brighter)
+  leaves  two bent leaves in a V, each a thin lens with a raised midrib and curled edges, textured with Tanemon's leaf (torn edge filled, recoloured brighter)
   face    Botamon's eyes moved two texels inward in every eye frame; bare fur in the mouth windows, where the build puts
           Tsunomon's mouth from the player's disc (tools/models/babies/nyokimon_mouth.py)
 
@@ -113,10 +113,14 @@ class Mesh:
                 continue
             used.add(i)
             mate = None
-            for k in range(3):
-                for j, l in edges.get((self.parts[i], t[3], t[(k + 1) % 3], t[k]), []):
-                    if j not in used:
-                        mate = (k, self.tris[j][(l + 2) % 3]); used.add(j); break
+            # on the leaves the next triangle goes first: a quad's own two halves, not the neighbouring quad's (their normals match)
+            for first in ((True, False) if self.parts[i] >= 2 else (None,)):
+                for k in range(3):
+                    for j, l in edges.get((self.parts[i], t[3], t[(k + 1) % 3], t[k]), []):
+                        if j not in used and (first is None or (j == i + 1) == first):
+                            mate = (k, self.tris[j][(l + 2) % 3]); used.add(j); break
+                    if mate:
+                        break
                 if mate:
                     break
             head = dict(flag=0, cba=0x7A00 + (t[3] << 6), tsb=5, colors=[], pad=[])
@@ -425,26 +429,41 @@ for (x0, y0, _), (x1, y1, _) in zip(LEAF, LEAF[1:]):
     along.append(along[-1] + math.hypot(x1 - x0, y1 - y0))
 
 
-def leaf_vert(sign, i, side):
+LEAF_THICK = 6.0                # a leaf is a lens: the midrib stands this far above and below the mid surface (mock-up units)
+LEAF_CUP = 8.0                  # the edges curl up this far above the midrib's mid surface (a shallow gutter)
+LEAF_WIDEST = max(w for _, _, w in LEAF)
+
+
+def leaf_vert(sign, i, side, face):
+    """face +1 the upper surface, -1 the lower one; both meet on the edges and at the tip."""
     x, y, w = LEAF[i]
     u0, v0, uw, vh = LEAF_RECT
     u = u0 + 15 + (13 * side if w > 0.1 else 0)
-    return (np.array((sign * x, y + STEM_DY, side * w)), (u, v0 + (vh - 1) * along[i] / along[-1]))
+    k = min(1.0, w / LEAF_WIDEST)                       # 0 at the tip, 1 where the leaf is widest
+    dy = -LEAF_CUP * k * abs(side)                       # edges curl up
+    if side == 0:
+        dy -= face * LEAF_THICK * k                      # the midrib is the ridge of both surfaces
+    return (np.array((sign * x, y + STEM_DY + dy, side * w)), (u, v0 + (vh - 1) * along[i] / along[-1]))
 
 
 for sign in (1, -1):
     mesh.part = 2 if sign > 0 else 3
     for i in range(len(LEAF) - 1):
         for c in (-1, 0):
-            q = [leaf_vert(sign, i, c), leaf_vert(sign, i + 1, c), leaf_vert(sign, i + 1, c + 1), leaf_vert(sign, i, c + 1)]
-            for tri in ((q[0], q[1], q[2]), (q[0], q[2], q[3])):
-                P, uv = [v[0] for v in tri], [v[1] for v in tri]
-                up = np.cross(P[1] - P[0], P[2] - P[0])
-                up = up / (np.linalg.norm(up) or 1)
-                if up[1] > 0:
-                    up = -up
-                mesh.tri(P, uv, [up] * 3, ROW_LEAF, up)
-                mesh.tri(P, uv, [(0, -1, 0)] * 3, ROW_LEAF, -up)
+            for face in (1, -1):
+                q = [leaf_vert(sign, i, c, face), leaf_vert(sign, i + 1, c, face),
+                     leaf_vert(sign, i + 1, c + 1, face), leaf_vert(sign, i, c + 1, face)]
+                n = np.cross(q[2][0] - q[0][0], q[3][0] - q[1][0])     # one normal for the quad: its two triangles pack as one primitive
+                n = n / (np.linalg.norm(n) or 1)
+                if n[1] * face > 0:                      # outward: up for the upper surface, down for the lower one
+                    n = -n
+                # the underside is lit like the top (as the flat leaf was), keeping a lateral lean so the lens reads round
+                N = n if face > 0 else np.array((n[0] * 0.6, -1.0, n[2] * 0.6))
+                N = np.round(N * 4) / 4                  # a coarse grid: neighbours share normals, which are resident bytes
+                if np.cross(q[1][0] - q[0][0], q[2][0] - q[0][0]) @ n > 0 or np.cross(q[2][0] - q[0][0], q[3][0] - q[0][0]) @ n > 0:
+                    q = [q[0], q[3], q[2], q[1]]         # the quad's winding is decided once, so its triangles stay a pair
+                for tri in ((q[0], q[1], q[2]), (q[0], q[2], q[3])):
+                    mesh.tri([v[0] for v in tri], [v[1] for v in tri], [N] * 3, ROW_LEAF)
 
 # ------------------------------------------------------------------ write the objects
 # each part's vertices are stored about its bone's pivot (tools/models/field_animations/nyokimon_leaves)
