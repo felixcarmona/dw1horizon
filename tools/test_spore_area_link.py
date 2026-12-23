@@ -88,6 +88,20 @@ class VariantHoldsNothing(unittest.TestCase):
             m, new = load(name)
             self.assertEqual((new.warps[slot]['targetMap'], new.warps[slot]['targetExit']), target)
 
+    def test_the_variant_has_day_evening_and_night_palettes(self):
+        # the disc's MIHA03.TFS has one palette and the engine reads three (flags 0x82): from 16:00 to 06:00 the background was noise
+        base = ROOT / 'extracted/MAP'
+        paths = [base / 'MAP2/MIHA03.TFS', base / 'MAP16/MIHA05.TFS', base / 'MAP16/MIHA05.MAP']
+        if not all(p.is_file() for p in paths):
+            raise unittest.SkipTest('requires the original disc extraction')
+        old = dwmap.TfsFile(paths[0].read_bytes())
+        self.assertEqual(len(old.cluts), 1)
+        new = dwmap.TfsFile(recipe.night_palettes(*(p.read_bytes() for p in paths)))
+        self.assertEqual(len(new.cluts), 3)
+        self.assertEqual(new.cluts[0], old.cluts[0])
+        self.assertEqual([px for _, px in new.tiles], [px for _, px in old.tiles])
+        self.assertTrue(sum(new.palette_rgb(2)[i][0] for i in range(1, 256)) < sum(new.palette_rgb(0)[i][0] for i in range(1, 256)))
+
 
 if __name__ == '__main__':
     unittest.main()

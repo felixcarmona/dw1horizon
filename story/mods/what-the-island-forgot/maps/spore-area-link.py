@@ -9,7 +9,12 @@ enters 21's north-west door instead of 233. 21's north-east door (exit 1 -> 19 e
 Only the target fields change; spawns, headings, collision and Digimon stay the player's own. The exit slots of
 content/maps (MIHA03: exit 9, Birdramon's landing) are applied as the maps without a recipe get them (content.build_map).
 
-    python3 spore-area-link.py OUT_DIR       writes OUT_DIR/MIHA05.MAP, MIHA03.MAP and MIHA01.MAP (they replace the disc's)
+The disc's MIHA03.TFS has a single palette (its MAP_ENTRIES flags say day/night, 3 CLUTs), because nothing ever entered the
+screen: from 16:00 to 06:00 the engine reads the evening and night palettes past the end of the palette block, and the
+background turns into colour noise. The file is rewritten with three palettes; the evening and night ones follow the
+Spore Area's own (MIHA05, same tileset) day -> evening/night colour maps (tools/dwmap.py time_of_day_model).
+
+    python3 spore-area-link.py OUT_DIR       writes OUT_DIR/MIHA05.MAP, MIHA03.MAP, MIHA03.TFS and MIHA01.MAP (they replace the disc's)
 """
 import os
 import sys
@@ -38,6 +43,24 @@ def repair(name, data):
     return m.build()
 
 
+def night_palettes(tfs, donor_tfs, donor_map):
+    """MIHA03's TFS with day, evening and night palettes: its own day one, the other two made from the donor's colour maps."""
+    t, d = dwmap.TfsFile(tfs), dwmap.TfsFile(donor_tfs)
+    if len(t.cluts) != 1 or len(d.cluts) != 3:
+        raise ValueError(f'MIHA03.TFS has {len(t.cluts)} palettes and the donor {len(d.cluts)}: expected 1 and 3')
+    model = dwmap.time_of_day_model(d, dwmap.MapFile(donor_map))
+    day = t.palette_rgb(0)
+    out = [t.cluts[0]]
+    for k in (1, 2):
+        pal = []
+        for i, c in enumerate(day):
+            v = dwmap.rgb_to_bgr555(*dwmap.apply_model(model[k], c))
+            pal.append(0 if i == 0 else v or 0x8000)       # index 0 stays transparent, other black is opaque (0x0000 is not)
+        out.append(pal)
+    t.cluts = out
+    return t.build()
+
+
 def joins(m, a, b):
     """Can the tamer walk from the arrival of exit a to a tile that triggers exit b?"""
     R = reach.from_spawn_coordinates(m, starts=[(m.warps[a]['x'], m.warps[a]['z'])])
@@ -57,6 +80,12 @@ def main(out):
             if not (joins(m, 0, 2) and joins(m, 2, 0)):
                 sys.exit('MIHA03: the south and north-west doors are not joined')
         print(f'{name}: {LINKS[name]}')
+    with open(extracted('MIHA03') + '.TFS', 'rb') as f, open(extracted('MIHA05') + '.TFS', 'rb') as g, \
+            open(extracted('MIHA05') + '.MAP', 'rb') as h:
+        tfs = night_palettes(f.read(), g.read(), h.read())
+    with open(os.path.join(out, 'MIHA03.TFS'), 'wb') as f:
+        f.write(tfs)
+    print('MIHA03.TFS: day, evening and night palettes')
 
 
 if __name__ == '__main__':
