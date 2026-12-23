@@ -372,6 +372,25 @@ rule.
   half size, its picture read from `CARD.ALL` into the end of `TEXTURE_BUFFER` (the start holds the list's arrays) and
   VRAM (576, 256). Cards are added up to `cards.maxCopies`.
 
+## Rest and time skips
+
+Every hour a script skips (`ADVANCE_TO_DATE_AT`, `skipHours`) is run by `skipHoursG` (`partner_impl.c`) one hour at a time
+with `clockHourPassed` (`clock.c`, also what `tickGameClock` calls when a game hour is full): evoTimer +1, lifetime -1 and, at
+midnight, age +1, `DAY++`, `dailyPStatTrigger` and at day 30 the year roll with its tamer-level roll, so a 7-day skip is seven real
+midnights. The lifetime lost to unhappiness (`lifetime` in `care-rules.json`) is charged at each skipped hour that is a multiple of
+its period (4 h). A skip never causes a care mistake: food and poop (`skip.foodPerHour`, `skip.poopPerHour`) drop at most to 0,
+the point where the next tick makes the partner hungry / needing to go, and nothing runs while it already is; no sickness,
+injury or missed-sleep counter advances (`skip.starvationPerHour` is unused); a sleepy partner whose wake hour was skipped is
+reset by `sleepReset` (the helper `tickSleepMechanics` shares) without `sleep.late.careMistakes` or the tamer-level event. The
+energy drain stays once per skip.
+
+Punimon's rest (`restRoutine`, routine 0x39 `rest`, SHOP overlay; `jijimons-house/s178-218` section 82): p254 = 1 (an hour),
+2 (until an hour: amount box kind 6, 0-23, starting on the next whole hour) or 3 (days: kind 7, 1-7, the same clock time); a
+cancelled box returns p249 = 3. It calls `skipHoursG(hours, 1)`, which stops before the hour that would leave under 1 hour of lifetime
+and as soon as `modTrainStopReason` reports a due evolution, then gives `rest.hpPerHour` / `rest.mpPerHour` / `rest.tirednessPerHour`
+(`care-rules.json`, slots `MOD_CARE_REST_*`) per hour rested. Results: p254 = hours rested, p249 = 0 as asked, 1 evolution, 2 lifetime,
+3 cancelled; the script's wake message prints the time with `{resttime 254}`.
+
 ## Quick battle start (0233-0234, 0236, 0238-0239, 0337)
 
 With OPTIONS' QUICK BATTLE START on (`MOD_OPT_QUICK_BATTLE`, `mod_options.c`), a wild or scripted field battle starts in the

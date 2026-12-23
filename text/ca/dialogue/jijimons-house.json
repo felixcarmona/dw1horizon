@@ -510,8 +510,12 @@
    "sento moltíssim, jove."
   ]
  ],
- "s178.sec82.m0.o0": "Descansar una estona",
- "s178.sec82.m0.o1": "No descansar",
+ "s178.sec82.m1.o0": "Descansar 1 hora",
+ "s178.sec82.m1.o1": "Descansar fins a una hora",
+ "s178.sec82.m1.o2": "Descansar uns quants dies",
+ "s178.sec82.m1.o3": "No descansar",
+ "s178.sec82.m2.o0": "Sí",
+ "s178.sec82.m2.o1": "No",
  "s178.sec82.u0": [
   [
    "Punimon no està, però suposo",
@@ -533,6 +537,43 @@
    "recupera una mica de HP i MP",
    "i redueix una mica el",
    "Cansament."
+  ]
+ ],
+ "s178.sec82.u2": [
+  [
+   "Els dies passaran per a tothom",
+   "a l'illa. Potser faltes a",
+   "alguna cosa que t'esperava."
+  ],
+  [
+   "Descansar igualment?"
+  ]
+ ],
+ "s178.sec82.u3": [
+  [
+   "Has descansat",
+   "{resttime 254}."
+  ]
+ ],
+ "s178.sec82.u4": [
+  [
+   "{partner} s'ha despertat",
+   "abans d'hora, després de",
+   "{resttime 254}."
+  ],
+  [
+   "Alguna cosa li està passant..."
+  ]
+ ],
+ "s178.sec82.u5": [
+  [
+   "{partner} s'ha despertat",
+   "abans d'hora, després de",
+   "{resttime 254}."
+  ],
+  [
+   "Es veu molt feble... no li",
+   "queda gaire temps."
   ]
  ],
  "s178.sec85.m0.o0": "Fer-lo servir",

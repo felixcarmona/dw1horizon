@@ -298,8 +298,12 @@
    "muito, minha criança."
   ]
  ],
- "s178.sec82.m0.o0": "Descansar um pouco",
- "s178.sec82.m0.o1": "Não descansar",
+ "s178.sec82.m1.o0": "Descansar 1 hora",
+ "s178.sec82.m1.o1": "Descansar até uma hora",
+ "s178.sec82.m1.o2": "Descansar vários dias",
+ "s178.sec82.m1.o3": "Não descansar",
+ "s178.sec82.m2.o0": "Sim",
+ "s178.sec82.m2.o1": "Não",
  "s178.sec82.u0": "Punimon não está aqui, mas acho que posso descansar de qualquer jeito.",
  "s178.sec82.u1": [
   [
@@ -311,6 +315,44 @@
    "{color 7}Punimon {color 1}",
    "Uma hora de descanso restaura alguns HP e",
    "MP, e tira um pouco de Cansaço."
+  ]
+ ],
+ "s178.sec82.u2": [
+  [
+   "Os dias vão passar para todos",
+   "na ilha. Você pode faltar a",
+   "algo para o qual era esperado."
+  ],
+  [
+   "Descansar mesmo assim?"
+  ]
+ ],
+ "s178.sec82.u3": [
+  [
+   "Você descansou",
+   "{resttime 254}."
+  ]
+ ],
+ "s178.sec82.u4": [
+  [
+   "{partner} acordou",
+   "mais cedo, depois de",
+   "{resttime 254}."
+  ],
+  [
+   "Algo está acontecendo",
+   "com ele..."
+  ]
+ ],
+ "s178.sec82.u5": [
+  [
+   "{partner} acordou",
+   "mais cedo, depois de",
+   "{resttime 254}."
+  ],
+  [
+   "Ele parece muito fraco...",
+   "não lhe resta muito tempo."
   ]
  ],
  "s178.sec85.m0.o0": "Usar",

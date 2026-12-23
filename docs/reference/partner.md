@@ -194,7 +194,10 @@ id; `sleepCycle` row of `SLEEP_PATTERN`; `favoredRegion`; `trainingType` 0..4; `
 `tickGameClock` adds 1 to `CURRENT_FRAME` per frame (2 at double speed, half at half speed): `% 20` = every game minute,
 `% 200` = 10 min, `% 1200` = 1 h, `% 4800` = at 0/4/8/... h. A battle adds 20 min (`advanceBattleTime`), a training
 session 1 h (`TRN_advanceTrainingTime`), sleeping jumps to the wake-up time (`advanceToTime`), and `skipHours`
-(`partner_impl.c:1960`, used by scripts) applies the same rules in one go.
+(`skipHoursG` in `partner_impl.c`, used by scripts) runs the clock hour by hour (`clockHourPassed`, the same code as the real
+clock's full hour, midnight and year roll included) and never causes a care mistake: food and poop stop at hungry / needing to
+go, the starving and holding timers and the sickness, injury and missed-sleep counters do not advance, and a sleepy partner
+whose night was skipped wakes rested without the late-to-bed mistake.
 
 `tickConditions` (`partner_impl.c:2029`) only runs with `GAME_STATE == 0`, `PARTNER_STATE == 1`, the clock running, a
 new frame and no `FADE_PROTECTION`: in menus, battles, fishing and cutscenes nothing advances.
@@ -310,7 +313,7 @@ frames. At 100 every training gain becomes 1.
 ## Lifetime, age and care mistakes
 
 - `remainingLifetime` starts at 408 h (17 days; 15 on the disc) and drops 1 per game hour, slept or skipped. Every 4 h
-  (`CURRENT_FRAME % 4800`, also after training and in `skipHours`) with happiness < 80 it loses an extra
+  (`CURRENT_FRAME % 4800`, also after training; `skipHours` charges it at each skipped hour that is a multiple of the period) with happiness < 80 it loses an extra
   `(happiness-80)/-50 + 1` (truncating): 1 h with 31..79, 2 with -19..30, 3 with -69..-20, 4 below. It rises +96 h on
   reaching Ultimate, +6 with Digiseabass, +24 with Chain melon, and by script; each DV chip takes 6 h.
 - `tickDeathCondition`: lifetime 0, outside the immortal hour, no script running (`IS_SCRIPT_PAUSED == 1`), tamer free

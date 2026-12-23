@@ -285,22 +285,37 @@ def use2():    # section 82
         tamer.say(t82.u0)
     else:
         narrator.say(t82.u1)
-    match choose(a=t82.m0.o0, b=t82.m0.o1):
-        case "a":
-            raw.store_date(date_year)
-            raw.add_minutes_to_date_at(date_year, 60)
-            raw.advance_to_date_at(date_year)
-            partner.add(hp=300)
-            partner.add(mp=300)
-            partner.sub(tiredness=10)
-            warp(Screen.jijimons_house, entry=2)
-            return
-        case "b":
-            sound(0, 1)
-            return
-        case _:
-            sound(0, 1)
-            return
+    # Horizon: Punimon's rest asks how long (routine 0x39 runs the skip: care-rules "rest", skipHoursG)
+    while True:
+        match narrator.choose(a=t82.m1.o0, b=t82.m1.o1, c=t82.m1.o2, d=t82.m1.o3):
+            case "a":
+                engine.arg.set(1)
+                call(Routine.rest)
+                break
+            case "b":
+                engine.arg.set(2)
+                call(Routine.rest)
+                if engine.menu_result != 3:    # 3: the hour box was cancelled: back to the menu
+                    break
+            case "c":
+                narrator.say(t82.u2)
+                match narrator.choose(a=t82.m2.o0, b=t82.m2.o1):
+                    case "a":
+                        engine.arg.set(3)
+                        call(Routine.rest)
+                        if engine.menu_result != 3:
+                            break
+            case "d" | _:
+                sound(0, 1)
+                return
+    if engine.menu_result == 1:    # woke early: an evolution is due
+        narrator.say(t82.u4)
+    elif engine.menu_result == 2:    # woke early: the lifetime is nearly over
+        narrator.say(t82.u5)
+    else:
+        narrator.say(t82.u3)
+    warp(Screen.jijimons_house, entry=2)
+    return
 
 @house.on_use(3)
 def use3():    # section 83

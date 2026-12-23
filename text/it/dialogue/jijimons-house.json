@@ -555,8 +555,12 @@
    "tanto, creatura mia."
   ]
  ],
- "s178.sec82.m0.o0": "Riposa un po'",
- "s178.sec82.m0.o1": "Non riposare",
+ "s178.sec82.m1.o0": "Riposa 1 ora",
+ "s178.sec82.m1.o1": "Riposa fino a un'ora",
+ "s178.sec82.m1.o2": "Riposa per più giorni",
+ "s178.sec82.m1.o3": "Non riposare",
+ "s178.sec82.m2.o0": "Sì",
+ "s178.sec82.m2.o1": "No",
  "s178.sec82.u0": [
   [
    "Punimon non c'è, ma posso",
@@ -574,6 +578,43 @@
    "Un'ora di riposo recupera un",
    "po' di HP e MP e riduce un",
    "po' la stanchezza."
+  ]
+ ],
+ "s178.sec82.u2": [
+  [
+   "I giorni passeranno per tutti",
+   "sull'isola. Potresti mancare",
+   "a un appuntamento."
+  ],
+  [
+   "Riposare comunque?"
+  ]
+ ],
+ "s178.sec82.u3": [
+  [
+   "Hai riposato per",
+   "{resttime 254}."
+  ]
+ ],
+ "s178.sec82.u4": [
+  [
+   "{partner} si è svegliato",
+   "prima, dopo",
+   "{resttime 254}."
+  ],
+  [
+   "Sta succedendo qualcosa..."
+  ]
+ ],
+ "s178.sec82.u5": [
+  [
+   "{partner} si è svegliato",
+   "prima, dopo",
+   "{resttime 254}."
+  ],
+  [
+   "Sembra molto debole...",
+   "non gli resta molto tempo."
   ]
  ],
  "s178.sec85.m0.o0": "Usalo",

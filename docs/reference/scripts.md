@@ -260,7 +260,7 @@ player, 0xFC partner, 5-12 NPC slots, 0xC8+ special. Lines refer to `script_inte
 | `2F` / `30` | GIVE / TAKE_CARD | |
 | `31` / `32` / `33` | SET / ADD / REDUCE_MERIT | capped at 9999; in the original **`33` sets `MERIT = -value`**, which then clamps to 0 (patch 0124 makes it subtract) |
 | `34` / `35` / `36` | SET / ADD / REDUCE_STAT | `SCRIPT_STAT_*` 0-22 (`getStatsPointer`), caps in `STATS_LIMIT_ARRAY` (see [partner.md](partner.md)) |
-| `37` | ADVANCE_TO_DATE_AT | advances the clock to the stored date (`skipHours`) |
+| `37` | ADVANCE_TO_DATE_AT | advances the clock to the stored date (`skipHours`: hour by hour, a day crossed is a real day, no care mistakes) |
 | `38` / `39` | ADD / SUB_MINUTES_TO_DATE_AT | on the stored date |
 | `3F` | STORE_DIGIMON_VALUE | `DIGIMON_DATA[type].type`; 0306 reads a partner past 254 back whole, see [ids](ids.md) |
 | `46` / `79` | LOAD / UNLOAD_DIGIMON | NPC models (8 slots). A second `46` inside a talk hangs the game; load models in MAPHEAD |

@@ -287,8 +287,12 @@
   ]
  ],
  "s178.sec20.u0": "So you've come to... I'm so sorry, my child.",
- "s178.sec82.m0.o0": "Rest a while",
- "s178.sec82.m0.o1": "Don't rest",
+ "s178.sec82.m1.o0": "Rest 1 hour",
+ "s178.sec82.m1.o1": "Rest until an hour",
+ "s178.sec82.m1.o2": "Rest several days",
+ "s178.sec82.m1.o3": "Don't rest",
+ "s178.sec82.m2.o0": "Yes",
+ "s178.sec82.m2.o1": "No",
  "s178.sec82.u0": "Punimon isn't here, but I guess I could just rest anyway.",
  "s178.sec82.u1": [
   [
@@ -301,6 +305,43 @@
    "An hour's rest restores some",
    "HP and MP, and takes away a",
    "bit of Tiredness."
+  ]
+ ],
+ "s178.sec82.u2": [
+  [
+   "The days will pass for",
+   "everyone on the island.",
+   "Anything you were expected",
+   "for may be missed."
+  ],
+  [
+   "Rest anyway?"
+  ]
+ ],
+ "s178.sec82.u3": [
+  [
+   "You rested",
+   "{resttime 254}."
+  ]
+ ],
+ "s178.sec82.u4": [
+  [
+   "{partner} woke up early,",
+   "after {resttime 254}."
+  ],
+  [
+   "Something is happening",
+   "to it..."
+  ]
+ ],
+ "s178.sec82.u5": [
+  [
+   "{partner} woke up early,",
+   "after {resttime 254}."
+  ],
+  [
+   "It looks very weak...",
+   "it doesn't have much time left."
   ]
  ],
  "s178.sec85.m0.o0": "Use it",

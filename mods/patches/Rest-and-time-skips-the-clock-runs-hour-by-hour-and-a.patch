@@ -1,0 +1,725 @@
+From e51020f48a2c71043318677712b5b942cc8cd444 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Wed, 23 Dec 2026 16:30:36 +0000
+Subject: [PATCH] Rest and time skips: the clock runs hour by hour and a skip
+ causes no care mistake
+
+Every hour a script skips runs the real clock (day, year and their rolls included); food and poop stop at hungry / needing to go, no counters advance, no care mistake. Punimon's rest (routine 0x39) asks an hour or days, stops for a due evolution or the last lifetime hour, and the wake message says the time rested ({resttime}).
+---
+ include/dw/clock.h            |   1 +
+ include/dw/level.h            |   5 +-
+ include/dw/mod_qol.h          |   1 +
+ include/dw/script.h           |   1 +
+ src/main/clock.c              |  63 ++++++----
+ src/main/partner_impl.c       | 223 +++++++++++++++-------------------
+ src/main/script_interp.c      |   8 +-
+ src/main/script_textbox.c     |  35 ++++++
+ src/shop/script_menu.c        | 114 ++++++++++++++++-
+ text/main/script_textbox.yaml |  19 +++
+ text/shop/script_menu.yaml    |   6 +
+ 11 files changed, 318 insertions(+), 158 deletions(-)
+ create mode 100644 text/main/script_textbox.yaml
+
+diff --git a/include/dw/clock.h b/include/dw/clock.h
+index 0afe4fd8..c734ba1f 100644
+--- a/include/dw/clock.h
++++ b/include/dw/clock.h
+@@ -19,6 +19,7 @@ int32_t modClockX(void); /* MOD (smooth motion): the x a render pass draws the c
+ void initializeClockData(void);
+ void addClock(void);
+ void tickGameClock(int32_t instanceId);
++void clockHourPassed(void);
+ void renderGameClock(int32_t instanceId);
+ void lateTickGameClock(int32_t instanceId);
+ void tickPlaytime(int32_t instanceId);
+diff --git a/include/dw/level.h b/include/dw/level.h
+index e79e3518..35539807 100644
+--- a/include/dw/level.h
++++ b/include/dw/level.h
+@@ -124,8 +124,11 @@ int32_t modTamerPerk(int32_t slot);
+  * A period or a threshold left out (-1) switches its rule off; an amount left out counts as 0. Periods are logic frames: 20 = one game minute,
+  * 1200 = one game hour. The direction of each amount (a loss, a gain) is its name and stays in the code.
+  */
+-#define MOD_CARE_SIZE		151
++#define MOD_CARE_SIZE		154
+ #define MOD_CARE_FIRST_GRACE	150 /* frames of game time a new game's first partner has before it can be hungry or need to go */
++#define MOD_CARE_REST_HP	151 /* Punimon's rest: what each hour rested gives (HP, MP) and takes away (tiredness) */
++#define MOD_CARE_REST_MP	152
++#define MOD_CARE_REST_TIRED	153
+ #define MOD_CARE_SLEEP_TIRED_PERIOD	0
+ #define MOD_CARE_SLEEP_TIRED_PERCENT	1
+ #define MOD_CARE_SLEEP_SLEEPY_AT	2
+diff --git a/include/dw/mod_qol.h b/include/dw/mod_qol.h
+index cc48699d..790c51f4 100644
+--- a/include/dw/mod_qol.h
++++ b/include/dw/mod_qol.h
+@@ -27,6 +27,7 @@ void modCountHintRow(int32_t x, int32_t w, int32_t y, int32_t show, int32_t laye
+ enum { MOD_TB_GO, MOD_TB_HUNGRY, MOD_TB_TOILET, MOD_TB_SLEEPY, MOD_TB_TIRED, MOD_TB_UNWELL, MOD_TB_EVOLVE, MOD_TB_LIFE,
+        MOD_TB_LEARNED };
+ int32_t modTrainStopReason(int32_t t0, int32_t tiredAt);
++int32_t skipHoursG(int32_t hours, int32_t guard); /* partner_impl.c: the clock and the care of hours a script skips; guard = stop for a due evolution or the last lifetime hour */
+ 
+ /* the evolution's cancel (mod_qol.c): bit 0 this evolution may be cancelled, bit 1 one was cancelled and none is
+    offered until the partner has slept */
+diff --git a/include/dw/script.h b/include/dw/script.h
+index 89a28d96..fb80f710 100644
+--- a/include/dw/script.h
++++ b/include/dw/script.h
+@@ -463,6 +463,7 @@ void setupNameDisplayBox(void);
+ void openRecycleShop(void);
+ void rollCardPack(void);
+ void buyFarmFood(void);
++void restRoutine(void); /* MOD (rest): Punimon's rest */
+ void openBuyCardMenu(void);
+ void openSellCardMenu(void);
+ void openMeritShop(void);
+diff --git a/src/main/clock.c b/src/main/clock.c
+index 19ef4b89..1b13e02d 100644
+--- a/src/main/clock.c
++++ b/src/main/clock.c
+@@ -93,6 +93,41 @@ void addClock(void)
+ 	addObject(0xfb9, 0, tickPlaytime, 0);
+ }
+ 
++/*
++ * MOD (script time skips): what the clock does when an hour is full, shared with skipHours so that a skipped hour, day and year
++ * are exactly the real ones (midnight: age, day, the daily trigger, and the year's tamer level roll).
++ */
++void clockHourPassed(void)
++{
++	HOUR++;
++	MINUTE = 0;
++	PARTNER_PARA.evoTimer++;
++	PARTNER_PARA.remainingLifetime--;
++	SUBFRAME_COUNT = 0;
++	if (HOUR == 24) {
++		PARTNER_PARA.age++;
++		DAY++;
++		HOUR = 0;
++		CURRENT_FRAME = 0;
++		dailyPStatTrigger();
++		if (PARTNER_PARA.remainingLifetime < 0) {
++			PARTNER_PARA.remainingLifetime = 0;
++		}
++		if (DAY >= 30) {
++			DAY = 0;
++			YEAR++;
++			/* MOD (tamer level as data): MOD_TAMER_LEVEL's chances and happiness marks */
++			if (MOD_TAMER_LEVEL[MOD_TL_YEAR_HAPPY_AT] >= 0 &&
++			    PARTNER_PARA.happiness == MOD_TAMER_LEVEL[MOD_TL_YEAR_HAPPY_AT]) {
++				modTamerLevelEvent(MOD_TL_YEAR_HAPPY_CHANCE, 1);
++			} else if (MOD_TAMER_LEVEL[MOD_TL_YEAR_UNHAPPY_BELOW] >= 0 &&
++				   PARTNER_PARA.happiness < MOD_TAMER_LEVEL[MOD_TL_YEAR_UNHAPPY_BELOW]) {
++				modTamerLevelEvent(MOD_TL_YEAR_UNHAPPY_CHANCE, -1);
++			}
++		}
++	}
++}
++
+ void tickGameClock(int32_t instanceId)
+ {
+ 	uint8_t timeSpeed;
+@@ -136,33 +171,7 @@ void tickGameClock(int32_t instanceId)
+ 		}
+ 		MINUTE++;
+ 		if (MINUTE == 60) {
+-			HOUR++;
+-			MINUTE = 0;
+-			PARTNER_PARA.evoTimer++;
+-			PARTNER_PARA.remainingLifetime--;
+-			SUBFRAME_COUNT = 0;
+-			if (HOUR == 24) {
+-				PARTNER_PARA.age++;
+-				DAY++;
+-				HOUR = 0;
+-				CURRENT_FRAME = 0;
+-				dailyPStatTrigger();
+-				if (PARTNER_PARA.remainingLifetime < 0) {
+-					PARTNER_PARA.remainingLifetime = 0;
+-				}
+-				if (DAY >= 30) {
+-					DAY = 0;
+-					YEAR++;
+-					/* MOD (tamer level as data): MOD_TAMER_LEVEL's chances and happiness marks */
+-					if (MOD_TAMER_LEVEL[MOD_TL_YEAR_HAPPY_AT] >= 0 &&
+-					    PARTNER_PARA.happiness == MOD_TAMER_LEVEL[MOD_TL_YEAR_HAPPY_AT]) {
+-						modTamerLevelEvent(MOD_TL_YEAR_HAPPY_CHANCE, 1);
+-					} else if (MOD_TAMER_LEVEL[MOD_TL_YEAR_UNHAPPY_BELOW] >= 0 &&
+-						   PARTNER_PARA.happiness < MOD_TAMER_LEVEL[MOD_TL_YEAR_UNHAPPY_BELOW]) {
+-						modTamerLevelEvent(MOD_TL_YEAR_UNHAPPY_CHANCE, -1);
+-					}
+-				}
+-			}
++			clockHourPassed();
+ 		}
+ 	}
+ 
+diff --git a/src/main/partner_impl.c b/src/main/partner_impl.c
+index 49247078..096efb3a 100644
+--- a/src/main/partner_impl.c
++++ b/src/main/partner_impl.c
+@@ -473,11 +473,7 @@ void handleWildPoop(void);
+ void handleEatingPoop(void);
+ void tickSicknessMechanics(void);
+ void tickDeathCondition(void);
+-#if !VERSION_IS(US)
+-void skipHours(int16_t hours);
+-#else
+ void skipHours(int32_t hours);
+-#endif
+ void handlePostBattleTiredness(void);
+ void tickConditions(void);
+ void renderStatusBars(int32_t x);
+@@ -1170,6 +1166,52 @@ void tickConditionBoundaries(void)
+ 	careClamp(&PARTNER_PARA.weight, MOD_CARE_LIM_WEIGHT_MIN, MOD_CARE_LIM_WEIGHT_MAX);
+ }
+ 
++/* the partner is still up past its wake hour (the night has gone by without sleep) */
++static int32_t sleepIsLate(void)
++{
++	return (PARTNER_PARA.condition & 1) &&
++		(((PARTNER_PARA.sleepyHour < PARTNER_PARA.wakeupHour) &&
++		  (PARTNER_PARA.sleepyHour < HOUR) &&
++		  (PARTNER_PARA.wakeupHour <= HOUR)) ||
++		 ((PARTNER_PARA.wakeupHour < PARTNER_PARA.sleepyHour) &&
++		  (HOUR < PARTNER_PARA.sleepyHour) &&
++		  (PARTNER_PARA.wakeupHour <= HOUR)));
++}
++
++/* the night is over: the next sleep and wake hours, and a rested partner (also what a skipped night does, without a mistake) */
++static void sleepReset(int32_t type, int16_t level)
++{
++	if (level < 3) {
++		PARTNER_PARA.sleepyHour =
++			PARTNER_PARA.wakeupHour +
++			PARTNER_PARA.hoursAwakeDefault;
++		if (PARTNER_PARA.sleepyHour >= 24)
++			PARTNER_PARA.sleepyHour -= 24;
++		PARTNER_PARA.sleepyMinute = 0;
++
++		PARTNER_PARA.wakeupHour =
++			PARTNER_PARA.sleepyHour +
++			PARTNER_PARA.hoursAsleepDefault;
++		if (PARTNER_PARA.wakeupHour >= 24)
++			PARTNER_PARA.wakeupHour -= 24;
++		PARTNER_PARA.wakeupMinute = 0;
++	} else {
++		PARTNER_PARA.sleepyHour =
++			sleepyHourOf(type);
++		PARTNER_PARA.sleepyMinute =
++			SLEEP_PATTERN[RAISE_ROW(type).sleepCycle].sleepyMinute;
++		PARTNER_PARA.wakeupHour =
++			SLEEP_PATTERN[RAISE_ROW(type).sleepCycle].wakeupHour;
++		PARTNER_PARA.wakeupMinute =
++			SLEEP_PATTERN[RAISE_ROW(type).sleepCycle].wakeupMinute;
++	}
++
++	PARTNER_PARA.timeAwakeToday =
++		PARTNER_PARA.hoursAwakeDefault * 6;
++	PARTNER_PARA.tirednessSleepTimer = 0;
++	PARTNER_PARA.condition &= ~1;
++}
++
+ void tickSleepMechanics(void)
+ {
+ 	int32_t wasSleepy;
+@@ -1231,42 +1273,8 @@ void tickSleepMechanics(void)
+ 		}
+ 	}
+ 
+-	if ((PARTNER_PARA.condition & 1) &&
+-	    (((PARTNER_PARA.sleepyHour < PARTNER_PARA.wakeupHour) &&
+-	      (PARTNER_PARA.sleepyHour < HOUR) &&
+-	      (PARTNER_PARA.wakeupHour <= HOUR)) ||
+-	     ((PARTNER_PARA.wakeupHour < PARTNER_PARA.sleepyHour) &&
+-	      (HOUR < PARTNER_PARA.sleepyHour) &&
+-	      (PARTNER_PARA.wakeupHour <= HOUR)))) {
+-		if (level < 3) {
+-			PARTNER_PARA.sleepyHour =
+-				PARTNER_PARA.wakeupHour +
+-				PARTNER_PARA.hoursAwakeDefault;
+-			if (PARTNER_PARA.sleepyHour >= 24)
+-				PARTNER_PARA.sleepyHour -= 24;
+-			PARTNER_PARA.sleepyMinute = 0;
+-
+-			PARTNER_PARA.wakeupHour =
+-				PARTNER_PARA.sleepyHour +
+-				PARTNER_PARA.hoursAsleepDefault;
+-			if (PARTNER_PARA.wakeupHour >= 24)
+-				PARTNER_PARA.wakeupHour -= 24;
+-			PARTNER_PARA.wakeupMinute = 0;
+-		} else {
+-			PARTNER_PARA.sleepyHour =
+-				sleepyHourOf(type);
+-			PARTNER_PARA.sleepyMinute =
+-				SLEEP_PATTERN[RAISE_ROW(type).sleepCycle].sleepyMinute;
+-			PARTNER_PARA.wakeupHour =
+-				SLEEP_PATTERN[RAISE_ROW(type).sleepCycle].wakeupHour;
+-			PARTNER_PARA.wakeupMinute =
+-				SLEEP_PATTERN[RAISE_ROW(type).sleepCycle].wakeupMinute;
+-		}
+-
+-		PARTNER_PARA.timeAwakeToday =
+-			PARTNER_PARA.hoursAwakeDefault * 6;
+-		PARTNER_PARA.tirednessSleepTimer = 0;
+-		PARTNER_PARA.condition &= ~1;
++	if (sleepIsLate()) {
++		sleepReset(type, level);
+ 		PARTNER_PARA.careMistakes += careAmt(MOD_CARE_SLEEP_LATE_MISTAKES);
+ 		updateConditionAnimation();
+ 		modTamerLevelEvent(MOD_TL_SLEEPS_LATE_CHANCE, -1); /* MOD (tamer level as data) */
+@@ -2194,101 +2202,64 @@ void tickDeathCondition(void)
+ 	callScriptSection(0, 0x4de, 0);
+ }
+ 
+-#if !VERSION_IS(US)
+-void skipHours(int16_t hours)
++/* the lifetime the unhappy partner loses at this hour of the day (the lifetime rule of tickConditions), 0 when none is due */
++static int32_t skipLifeLoss(int32_t hour)
+ {
+-	PARTNER_PARA.evoTimer += hours;
+-	PARTNER_PARA.remainingLifetime -= hours;
+-	if (HOUR + hours >= 24) {
+-		PARTNER_PARA.age += (HOUR + hours) / 24;
+-	}
+-	updateTimeOfDay();
++	int32_t period = careGet(MOD_CARE_LIFE_PERIOD);
+ 
+-	if ((HOUR + (hours % 4) == 0) && careHas(MOD_CARE_LIFE_BELOW) && careGet(MOD_CARE_LIFE_PER_POINTS) > 0 &&
+-	    (PARTNER_PARA.happiness < careGet(MOD_CARE_LIFE_BELOW)))
+-		PARTNER_PARA.remainingLifetime = PARTNER_PARA.remainingLifetime -
+-			((PARTNER_PARA.happiness - careGet(MOD_CARE_LIFE_BELOW)) / -careGet(MOD_CARE_LIFE_PER_POINTS) + 1);
+-	if (PARTNER_PARA.remainingLifetime < 0)
+-		PARTNER_PARA.remainingLifetime = 0;
++	if (period <= 0 || !careHas(MOD_CARE_LIFE_BELOW) || careGet(MOD_CARE_LIFE_PER_POINTS) <= 0 ||
++	    PARTNER_PARA.happiness >= careGet(MOD_CARE_LIFE_BELOW) || (hour * 1200) % period != 0)
++		return 0;
++	return (PARTNER_PARA.happiness - careGet(MOD_CARE_LIFE_BELOW)) / -careGet(MOD_CARE_LIFE_PER_POINTS) + 1;
++}
+ 
+-	if ((PARTNER_PARA.condition & 1) != 0) {
+-		PARTNER_PARA.sicknessCounter += hours;
+-		PARTNER_PARA.missedSleepHours += hours;
++/*
++ * MOD (script time skips): the game time a script skips (sleeping, resting, a trip, waiting for an event) runs the clock hour
++ * by hour like the real one: a day crossed is a day (age, daily trigger, the year's roll), the lifetime and the evolution timer
++ * move one hour per hour, and the lifetime lost to unhappiness is charged each lifetime.period of the skipped time. A skip
++ * never causes a care mistake: food and poop drop at most down to hungry / needing to go and then wait for the partner (the
++ * starving and holding timers do not run), sickness, injury and missed-sleep counters do not advance, and a night skipped
++ * while sleepy is not penalised. guard (Punimon's rest) stops before the hour that would leave the lifetime under 1 and once an
++ * evolution is due. Returns the hours skipped; the caller sets the minute and the final date.
++ */
++int32_t skipHoursG(int32_t hours, int32_t guard)
++{
++	int32_t n;
++
++	for (n = 0; n < hours; n++) {
++		if (guard && (PARTNER_PARA.remainingLifetime - 1 - skipLifeLoss((HOUR + 1) % 24) < 1 ||
++			      modTrainStopReason(0, -1) == MOD_TB_EVOLVE))
++			break;
++		clockHourPassed();
++		PARTNER_PARA.remainingLifetime -= skipLifeLoss(HOUR);
++		if (PARTNER_PARA.remainingLifetime < 0)
++			PARTNER_PARA.remainingLifetime = 0;
++		if (!(PARTNER_PARA.condition & 4) && PARTNER_PARA.foodLevel > 0) {
++			PARTNER_PARA.foodLevel -= careAmt(MOD_CARE_SKIP_FOOD);
++			if (PARTNER_PARA.foodLevel < 0)
++				PARTNER_PARA.foodLevel = 0;
++		}
++		if (!(PARTNER_PARA.condition & 8) && PARTNER_PARA.poopLevel > 0) {
++			PARTNER_PARA.poopLevel -= careAmt(MOD_CARE_SKIP_POOP);
++			if (PARTNER_PARA.poopLevel < 0)
++				PARTNER_PARA.poopLevel = 0;
++		}
+ 	}
+-	if ((PARTNER_PARA.condition & 4) != 0) {
+-		PARTNER_PARA.starvationTimer -= (int16_t)(hours * careAmt(MOD_CARE_SKIP_STARVE));
+-		if ((PARTNER_PARA.starvationTimer <= 0) &&
+-		    (PARTNER_PARA.energyLevel <
+-		     RAISE_ROW(PARTNER_ENTITY.digimonEntity.entity.type).energyThreshold))
+-			PARTNER_PARA.careMistakes++;
+-	} else {
+-		PARTNER_PARA.foodLevel -= (int16_t)(hours * careAmt(MOD_CARE_SKIP_FOOD));
++	if (n > 0) {
++		PARTNER_PARA.energyLevel -=
++			RAISE_ROW(PARTNER_ENTITY.digimonEntity.entity.type).energyUsage;
++		if (sleepIsLate())
++			sleepReset(PARTNER_ENTITY.digimonEntity.entity.type,
++				   DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type).level);
++		updateTimeOfDay();
+ 	}
+-	PARTNER_PARA.energyLevel -=
+-		RAISE_ROW(PARTNER_ENTITY.digimonEntity.entity.type).energyUsage;
+-	if ((PARTNER_PARA.condition & 8) != 0)
+-		PARTNER_PARA.poopingTimer -= 1200;
+-	else
+-		PARTNER_PARA.poopLevel -= (int16_t)(hours * careAmt(MOD_CARE_SKIP_POOP));
+-
+-	if ((PARTNER_PARA.condition & 0x40) != 0)
+-		PARTNER_PARA.sicknessTries += hours;
+-	if ((PARTNER_PARA.condition & 0x20) != 0)
+-		PARTNER_PARA.injuryTimer += hours;
+-	if ((PARTNER_PARA.condition & 0x40) != 0)
+-		PARTNER_PARA.sicknessTimer += hours;
++	return n;
+ }
+-#else
++
+ void skipHours(int32_t hours)
+ {
+-	int16_t shortHours;
+-	int32_t rawHours;
+-
+-	PARTNER_PARA.evoTimer += (int16_t)hours;
+-	shortHours = hours;
+-	PARTNER_PARA.remainingLifetime -= shortHours;
+-	rawHours = hours;
+-	if (HOUR + hours >= 24) {
+-		hours = HOUR + hours;
+-		PARTNER_PARA.age += (int16_t)(hours / 24);
+-	}
+-	updateTimeOfDay();
+-
+-	if ((HOUR + (rawHours % 4) == 0) && careHas(MOD_CARE_LIFE_BELOW) && careGet(MOD_CARE_LIFE_PER_POINTS) > 0 &&
+-	    (PARTNER_PARA.happiness < careGet(MOD_CARE_LIFE_BELOW)))
+-		PARTNER_PARA.remainingLifetime = PARTNER_PARA.remainingLifetime -
+-			((PARTNER_PARA.happiness - careGet(MOD_CARE_LIFE_BELOW)) / -careGet(MOD_CARE_LIFE_PER_POINTS) + 1);
+-	if (PARTNER_PARA.remainingLifetime < 0)
+-		PARTNER_PARA.remainingLifetime = 0;
+-
+-	if ((PARTNER_PARA.condition & 1) != 0) {
+-		PARTNER_PARA.sicknessCounter += shortHours;
+-		PARTNER_PARA.missedSleepHours += shortHours;
+-	}
+-	if ((PARTNER_PARA.condition & 4) != 0) {
+-		PARTNER_PARA.starvationTimer -= (int16_t)(rawHours * careAmt(MOD_CARE_SKIP_STARVE));
+-		if ((PARTNER_PARA.starvationTimer <= 0) &&
+-		    (PARTNER_PARA.energyLevel <
+-		     RAISE_ROW(PARTNER_ENTITY.digimonEntity.entity.type).energyThreshold))
+-			PARTNER_PARA.careMistakes++;
+-	} else {
+-		PARTNER_PARA.foodLevel -= (int16_t)(rawHours * careAmt(MOD_CARE_SKIP_FOOD));
+-	}
+-	PARTNER_PARA.energyLevel -=
+-		RAISE_ROW(PARTNER_ENTITY.digimonEntity.entity.type).energyUsage;
+-	if ((PARTNER_PARA.condition & 8) != 0)
+-		PARTNER_PARA.poopingTimer -= 1200;
+-	else
+-		PARTNER_PARA.poopLevel -= (int16_t)(rawHours * careAmt(MOD_CARE_SKIP_POOP));
+-
+-	if ((PARTNER_PARA.condition & 0x40) != 0)
+-		PARTNER_PARA.sicknessTries += shortHours;
+-	if ((PARTNER_PARA.condition & 0x20) != 0)
+-		PARTNER_PARA.injuryTimer += shortHours;
+-	if ((PARTNER_PARA.condition & 0x40) != 0)
+-		PARTNER_PARA.sicknessTimer += shortHours;
++	skipHoursG(hours, 0);
+ }
+-#endif
+ 
+ void handlePostBattleTiredness(void)
+ {
+diff --git a/src/main/script_interp.c b/src/main/script_interp.c
+index a4fd082c..4304e305 100644
+--- a/src/main/script_interp.c
++++ b/src/main/script_interp.c
+@@ -404,6 +404,9 @@ int32_t tickScript(void)
+ 		case 3:
+ 			buyFarmFood(); /* MOD (amounts): the meat farm's counter */
+ 			break;
++		case 0x39:
++			restRoutine(); /* MOD (rest): Punimon's rest */
++			break;
+ 		case 11:
+ 			tickItemKeeper();
+ 			break;
+@@ -1223,7 +1226,7 @@ void scriptInstruction28to3F(op)
+ 			uint32_t cur_sec = dateToSeconds(YEAR, DAY & 0xff,
+ 			                                 HOUR & 0xff, MINUTE & 0xff);
+ 			if (cur_sec < sec) {
+-				skipHours((sec - cur_sec) / 60);
++				skipHours((MINUTE + (sec - cur_sec)) / 60); /* MOD (script time skips): the hours the real clock would count */
+ 			}
+ 		}
+ 		{
+@@ -1662,9 +1665,10 @@ void scriptInstruction64to7E(op)
+ 		case 0x0e:
+ 		case 0x12:
+ 		case 0x2f:
++		case 0x39: /* MOD (rest): Punimon's rest */
+ 			/* MOD (shop overlay): these routines run code from the SHOP slot (script_common.c) */
+ 			if (byteArg1 == 0x01 || byteArg1 == 0x02 || byteArg1 == 0x03 || byteArg1 == 0x09 || byteArg1 == 0x0a || byteArg1 == 0x0b ||
+-			    byteArg1 == 0x0e || (byteArg1 == 0x08 && isTriggerSet(TRIGGER_3))) {
++			    byteArg1 == 0x0e || byteArg1 == 0x39 || (byteArg1 == 0x08 && isTriggerSet(TRIGGER_3))) {
+ 				modShopOverlayEnsure();
+ 			}
+ 			ACTIVE_INSTRUCTION = SCRIPT_OP_CALL_ROUTINE;
+diff --git a/src/main/script_textbox.c b/src/main/script_textbox.c
+index 21951467..76b4e365 100644
+--- a/src/main/script_textbox.c
++++ b/src/main/script_textbox.c
+@@ -16,6 +16,7 @@
+ #include <dw/ui.h>
+ #include <dw/version.h>
+ #include <dw/vs.h> /* MOD (departed partner) */
++#include <text/main/script_textbox.h> /* MOD (rest): the time words */
+ 
+ extern uint8_t TEXTBOX_OPEN_TIMER;
+ extern GsOT *ACTIVE_ORDERING_TABLE;
+@@ -1357,6 +1358,24 @@ static uint32_t scriptAsciiCode(uint32_t c)
+ }
+ #endif
+ 
++/* MOD (rest): the words are arrays, not literals: two languages whose day and days are the same word would merge them into one
++ * literal and move the rest of the executable (every language must lay out the same) */
++char MOD_REST_DAY[] = QOL_STR_REST_DAY;
++char MOD_REST_DAYS[] = QOL_STR_REST_DAYS;
++char MOD_REST_HOUR[] = QOL_STR_REST_HOUR;
++char MOD_REST_HOURS[] = QOL_STR_REST_HOURS;
++char MOD_REST_AND[] = QOL_STR_REST_AND;
++
++/* MOD (rest): {resttime N}, the hours in pstat N as "2 days and 3 hours" (a part that is zero left out). noinline: the unit words are
++ * different in every language, and the same code must be built for all of them (a short word would be inlined as stores, equal words merged) */
++static __attribute__((noinline)) uint8_t *restUnit(uint8_t *out, int32_t count, const char *one, const char *many)
++{
++	const char *unit = count == 1 ? one : many;
++
++	strcpy((char *)out, unit);
++	return out + strlen(unit);
++}
++
+ uint16_t showTextbox(uint8_t boxId, uint8_t speakerId)
+ {
+ 	TextBoxData *entry;
+@@ -1499,6 +1518,22 @@ top: {
+ 			SCRIPT_POINTER++;
+ 			out = intToStringSJIS(out, SHOP_VARIABLE, 5, 1);
+ 			goto top;
++		case 29:
++			ctrl = readPStat(*SCRIPT_POINTER++);
++			lines = ctrl / 24;
++			ctrl %= 24;
++			if (lines != 0) {
++				out = intToStringSJIS(out, lines, 1, 0);
++				out = restUnit(out, lines, MOD_REST_DAY, MOD_REST_DAYS);
++				if (ctrl != 0) {
++					out = restUnit(out, 1, MOD_REST_AND, MOD_REST_AND);
++				}
++			}
++			if (ctrl != 0 || lines == 0) {
++				out = intToStringSJIS(out, ctrl, 2, 1);
++				out = restUnit(out, ctrl, MOD_REST_HOUR, MOD_REST_HOURS);
++			}
++			goto top;
+ 		case 19:
+ 			SCRIPT_POINTER++;
+ 			out = intToStringSJIS(out, TOURNAMENTS_WON, 3, 1);
+diff --git a/src/shop/script_menu.c b/src/shop/script_menu.c
+index 4f505a1d..7504dec1 100644
+--- a/src/shop/script_menu.c
++++ b/src/shop/script_menu.c
+@@ -1,6 +1,9 @@
+ #include <string.h>
+ 
+ #include <dw/mod_options.h>
++#include <dw/clock.h>
++#include <dw/level.h>
++#include <dw/mod_qol.h>
+ #include <dw/mod_rules.h>
+ #include <dw/mod_font.h>
+ #include <dw/main.h>
+@@ -3970,12 +3973,14 @@ void renderNamingUnderscore(uint8_t boxId, int16_t x, int16_t y, int16_t w)
+  *   3, cards for merit and 4, items for merit (openMeritShop): as 2 with the card or the item; ✕ goes to case 8 or 0xc,
+  *      △ back to the list, which stays open behind the box
+  *   5, the meat farm's food (buyFarmFood): as 4; ✕ goes to case 9, △ to 8
++ *   6 and 7, Punimon's rest (restRoutine): the hour to wake at (SHOP_AMOUNT - 1, 0 to 23) and the days (1 to 7), the name
++ *      and the amount only; ✕ goes to case 9, △ to 8
+  * The text is one row (ITEM_MENU_SUB_TEXTBOX_LINE: the dialogue box's spare page), in columns: the name at 0, the price at
+  * 0x60, the amount at 0x9c and the cost at 0xb4 (as the shop's).
+  */
+ static uint8_t AMOUNT_KIND;
+-static const uint8_t AMOUNT_CONFIRM_STATE[] = { 0, 0, 9, 8, 0xc, 9 };
+-static const uint8_t AMOUNT_CANCEL_STATE[] = { 0, 0, 8, 1, 1, 8 };
++static const uint8_t AMOUNT_CONFIRM_STATE[] = { 0, 0, 9, 8, 0xc, 9, 9, 9 };
++static const uint8_t AMOUNT_CANCEL_STATE[] = { 0, 0, 8, 1, 1, 8, 8, 8 };
+ 
+ static uint8_t *amountName(uint8_t *out, char *name)
+ {
+@@ -4000,6 +4005,16 @@ static void amountBoxString(void)
+ 		out = amountName(out, isTriggerSet(TRIGGER_CARD_MACHINE) ? STR_CARD_ONE : STR_CARD_PACK);
+ 	} else if (AMOUNT_KIND == 3) {
+ 		out = amountName(out, DIGIMON_NAME(CARD_DATA[SHOP_ITEM_TYPE].digimonId));
++	} else if (AMOUNT_KIND >= 6) {
++		out = amountName(out, AMOUNT_KIND == 6 ? STR_REST_HOUR : STR_REST_DAYS);
++		*out++ = 0x19;
++		*out++ = 0;
++		out = intToStringSJIS(out, AMOUNT_KIND == 6 ? SHOP_AMOUNT - 1 : SHOP_AMOUNT, 2, 0);
++		*out++ = 0;
++		*out = 0;
++		TEXTBOX_DATA.box[3].pageReady = 1;
++		TEXTBOX_DATA.box[3].writeCount++;
++		return;
+ 	} else {
+ 		out = amountName(out, ITEM_NAME(SHOP_ITEM_TYPE));
+ 	}
+@@ -4065,6 +4080,10 @@ static void renderAmountBox(void)
+ 	renderInsetWithoutBox(3, 0x55, 0x2a, 0x1a, 0xe);
+ 	renderString(0, x + 0x1a, y + 7, 0x60, 0xc, 0, v, 3, 1);
+ 	renderHorizontalLine(3, 0xc, 0x3c, 0x6a);
++	if (AMOUNT_KIND >= 6) {
++		renderString(0, x + 0x59, y + 0x2b, 0x18, 0xc, 0x9c, v, 3, 1);
++		return;
++	}
+ 	if (AMOUNT_KIND == 2) {
+ 		renderCardSprite(0, x + 10, y + 7, 3);
+ 	} else if (AMOUNT_KIND == 3) {
+@@ -4084,6 +4103,7 @@ void openAmountBox(int32_t kind)
+ 
+ 	AMOUNT_KIND = kind;
+ 	SHOP_AMOUNT = 1;
++	setRECT(&origin, 0, 0, 0xa, 0xa); /* where no owner stands (p254 0xff) the box opens from the middle */
+ 	NAMING_CURRENT_LETTER = 1;
+ 	setInputRepeatMask(0x5000);
+ 	/* the trade's question changes the dialogue box's page, so its row is past the list's (9..16 with both pages) */
+@@ -4096,6 +4116,96 @@ void openAmountBox(int32_t kind)
+ 	playSound(0, 3);
+ }
+ 
++/* the partner's stat plus an amount, as a script's ADD_STAT does it (limits, energy boundaries) */
++static void restStat(int32_t stat, int32_t amount)
++{
++	int16_t *p = getStatsPointer(stat);
++	int32_t sum = *p + amount;
++
++	if (sum > 0x7fff) {
++		sum = 0x7fff;
++	}
++	if (stat == SCRIPT_STAT_TIREDNESS && sum < 0) {
++		sum = 0;
++	}
++	*p = enforceStatsLimits(stat, sum);
++	scriptUpdateEnergyBoundaries(stat, *p);
++}
++
++/*
++ * MOD (rest): routine 0x39, Punimon's rest (jijimons-house/s178-218, section 82). p254 = how: 1 an hour, 2 until an hour
++ * (asks the hour in an amount box, kind 6), 3 several days (asks 1 to 7, kind 7, the same clock time). Nothing is asked
++ * for 1. The time passes through skipHoursG, hour by hour with the guard on: it stops when an evolution is due
++ * or the lifetime has one hour left. Each hour rested gives HP and MP and takes away tiredness (care-rules rest). Results:
++ * p254 = the hours rested, p249 = why it ended (0 as asked, 1 an evolution is due, 2 the lifetime, 3 not asked).
++ */
++void restRoutine(void)
++{
++	static uint8_t how;
++	int32_t minutes;
++	int32_t crossings;
++	int32_t done;
++	int32_t hours;
++
++	switch (SCRIPT_STATE_2) {
++	case 0:
++		how = readPStat(PSTAT_254);
++		writePStat(PSTAT_254, 0xff);
++		writePStat(PSTAT_249, 0);
++		if (how == 1) {
++			SCRIPT_STATE_2 = 9;
++			break;
++		}
++		MAX_SHOP_AMOUNT = how == 2 ? 24 : 7;
++		openAmountBox(how + 4);
++		if (how == 2) {
++			SHOP_AMOUNT = (HOUR + 1) % 24 + 1; /* the next whole hour */
++			amountBoxString();
++		}
++		SCRIPT_STATE_2 = 1;
++		SCRIPT_TEXTBOX_MODE = 0;
++		break;
++	case 9:
++		setInputRepeatMask(0);
++		if (how == 1) {
++			minutes = 60;
++		} else if (how == 2) {
++			minutes = ((SHOP_AMOUNT - 1) * 60 - (HOUR * 60 + MINUTE) + 1440) % 1440;
++			if (minutes == 0) {
++				minutes = 1440;
++			}
++		} else {
++			minutes = SHOP_AMOUNT * 1440;
++		}
++		crossings = (MINUTE + minutes) / 60;
++		hours = (minutes + 30) / 60;
++		if (hours < 1) {
++			hours = 1;
++		}
++		minutes = (MINUTE + minutes) % 60;
++		done = skipHoursG(crossings, 1);
++		if (done == crossings) {
++			MINUTE = minutes;
++			done = hours;
++		} else {
++			writePStat(PSTAT_249, modTrainStopReason(0, -1) == MOD_TB_EVOLVE ? 1 : 2);
++		}
++		CURRENT_FRAME = HOUR * 1200 + MINUTE * 20;
++		restStat(SCRIPT_STAT_CURRENT_HP, done * careAmt(MOD_CARE_REST_HP));
++		restStat(SCRIPT_STAT_CURRENT_MP, done * careAmt(MOD_CARE_REST_MP));
++		restStat(SCRIPT_STAT_TIREDNESS, -done * careAmt(MOD_CARE_REST_TIRED));
++		writePStat(PSTAT_254, done);
++		ACTIVE_INSTRUCTION = 0;
++		break;
++	case 8:
++		setInputRepeatMask(0);
++		writePStat(PSTAT_249, 3);
++		writePStat(PSTAT_254, 0);
++		ACTIVE_INSTRUCTION = 0;
++		break;
++	}
++}
++
+ /*
+  * MOD (amounts): what a purchase of packs gave, all at once: every card a row (the card list's: rarity, name, colour 7
+  * and NEW when it was not in the collection before the purchase, how many came), the rarest first; a head with how
+diff --git a/text/main/script_textbox.yaml b/text/main/script_textbox.yaml
+new file mode 100644
+index 00000000..df262242
+--- /dev/null
++++ b/text/main/script_textbox.yaml
+@@ -0,0 +1,19 @@
++# MOD (rest): the time words of {resttime}, keyed so a text source can translate them (key main.QOL_STR_REST_*).
++MOD_REST:
++  storage: define
++  strings:
++    QOL_STR_REST_DAY: # the time rested in the wake message of Punimon's rest ({resttime}: "2 days and 3 hours")
++      ja: " day"
++      en_us: " day"
++    QOL_STR_REST_DAYS:
++      ja: " days"
++      en_us: " days"
++    QOL_STR_REST_HOUR:
++      ja: " hour"
++      en_us: " hour"
++    QOL_STR_REST_HOURS:
++      ja: " hours"
++      en_us: " hours"
++    QOL_STR_REST_AND: # padded past 8 bytes: a smaller array lands in .sdata, which the executable does not link
++      ja: " and \0\0\0\0"
++      en_us: " and \0\0\0\0"
+diff --git a/text/shop/script_menu.yaml b/text/shop/script_menu.yaml
+index 3182093c..ddd670f7 100644
+--- a/text/shop/script_menu.yaml
++++ b/text/shop/script_menu.yaml
+@@ -82,6 +82,12 @@ MOD_PACK_TEXT:
+     STR_CARD_PACK:
+       ja: Card pack
+       en_us: Card pack
++    STR_REST_HOUR: # Punimon's rest: what the amount box asks (the hour to wake at, the days)
++      ja: "Wake up at"
++      en_us: "Wake up at"
++    STR_REST_DAYS:
++      ja: "Days to rest"
++      en_us: "Days to rest"
+     STR_CARD_ONE:
+       ja: Card
+       en_us: Card
+-- 
+2.55.0
+

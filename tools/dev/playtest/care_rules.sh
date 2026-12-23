@@ -12,7 +12,7 @@ tools/dev/emulator.py start $DISC --card build/savedrop/c.mcd >/dev/null
 tools/dev/emulator.py seq tools/dev/sequences/continue.seq >/dev/null; tools/dev/emulator.py wait 30 >/dev/null
 tools/dev/emulator.py save build/savedrop/c.state >/dev/null
 python3 - <<'PY'
-import subprocess, struct, sys
+import subprocess, struct, sys, os
 sys.path.insert(0, 'tools'); from tools.dev import symbols as dwsyms
 T = dwsyms.table(os.environ.get('DW_SYMS', 'disc-full'))
 def emu(*a): return subprocess.run([sys.executable, 'tools/dev/emulator.py', *a], capture_output=True, text=True).stdout
@@ -31,7 +31,7 @@ CARE = T['MOD_CARE']
 def fresh(wiped, frame, **fields):
     emu('load', 'build/savedrop/c.state'); emu('lua', 'PCSX.pauseEmulator() return 1')    # emulator.py pause does not stop it
     if wiped:
-        for i in range(150): poke(CARE + 2 * i, '<h', -1)
+        for i in range(154): poke(CARE + 2 * i, '<h', -1)
     poke(T['HAS_IMMORTAL_HOUR'], '<i', 0)       # a loaded game spares the partner from sickness and death for its first hour
     poke(T['CURRENT_FRAME'], '<H', frame); poke(T['LAST_HANDLED_FRAME'], '<H', frame - 1)     # the clock advanced one frame onto a multiple of every period
     base = {'partner.para.condition': 0, 'partner.para.happiness': 50, 'partner.para.discipline': 50, 'partner.para.tiredness': 10}
@@ -122,7 +122,30 @@ def skiplife(wiped):
 skiplife(0); skiplife(1)
 # patch 0130, the rest of the sleep: skipHours, handleSleeping, sleepRegen and the refusal of an item
 case('skipping 3 hours: food -3 x 60, poop -3 x 6', 'skipHours(3)', dict(foodLevel=500, poopLevel=50), F, ('foodLevel', 'poopLevel'), (320, 32), (500, 50))
-case('skipping 3 hours hungry: the starving timer -3 x 120', 'skipHours(3)', dict(condition=4, starvationTimer=500, energyLevel=900), F, ('starvationTimer',), (140,), (500,))
+case('skipping 3 hours hungry: the starving timer does not run', 'skipHours(3)', dict(condition=4, starvationTimer=500, energyLevel=900, careMistakes=2), F, ('starvationTimer', 'careMistakes'), (500, 2), (500, 2))
+# every skipped hour runs the clock and causes no care mistake (skipHoursG)
+def pstat(n, v=None): return int(subprocess.run([sys.executable, 'tools/dev/game_state.py', 'pstat', str(n), *([] if v is None else [str(v)])], capture_output=True, text=True).stdout.split('=')[-1].split()[0])
+def skcase(name, fields, setup, expr, reads, want, pst=None):
+    fresh(0, F, **fields); gs(**setup)
+    for n in (pst or {}): pstat(n, pst[n])
+    call(expr)
+    ok(name, tuple(pstat(int(r[5:])) if r.startswith('pstat') else get(r) for r in reads), want)
+skcase('food stops at 0 (not hungry yet: the tick makes it so)', dict(foodLevel=100), dict(hour=8), 'skipHours(5)', ('partner.para.foodLevel', 'partner.para.condition', 'partner.para.careMistakes'), (0, 0, 0))
+skcase('poop stops at 0', dict(poopLevel=10), dict(hour=8), 'skipHours(5)', ('partner.para.poopLevel', 'partner.para.condition', 'partner.para.careMistakes'), (0, 0, 0))
+skcase('hungry and needing to go: no timers, no mistakes', dict(condition=12, starvationTimer=300, poopingTimer=5000, energyLevel=0, careMistakes=1), dict(hour=8), 'skipHours(6)',
+       ('partner.para.starvationTimer', 'partner.para.poopingTimer', 'partner.para.careMistakes'), (300, 5000, 1))
+skcase('sick and injured: no counter advances', dict(condition=0x60, sicknessTries=3, injuryTimer=4, sicknessTimer=5, sicknessCounter=6), dict(hour=8), 'skipHours(6)',
+       ('partner.para.sicknessTries', 'partner.para.injuryTimer', 'partner.para.sicknessTimer', 'partner.para.sicknessCounter', 'partner.para.condition'), (3, 4, 5, 6, 0x60))
+skcase('sleepy: no missed sleep while skipping the evening', dict(condition=1, sleepyHour=22, wakeupHour=6, missedSleepHours=0, sicknessCounter=2, careMistakes=3), dict(hour=21), 'skipHours(3)',
+       ('partner.para.missedSleepHours', 'partner.para.sicknessCounter', 'partner.para.careMistakes', 'partner.para.condition'), (0, 2, 3, 1))
+skcase('sleepy over a whole night: wakes rested, no late-to-bed mistake', dict(condition=1, sleepyHour=22, wakeupHour=6, missedSleepHours=0, sicknessCounter=2, careMistakes=3), dict(hour=22), 'skipHours(10)',
+       ('partner.para.missedSleepHours', 'partner.para.sicknessCounter', 'partner.para.careMistakes', 'partner.para.condition'), (0, 2, 3, 0))
+skcase('1 hour: evoTimer +1, lifetime -1, hour +1', dict(evoTimer=5, remainingLifetime=1000, happiness=90), dict(hour=8), 'skipHours(1)',
+       ('partner.para.evoTimer', 'partner.para.remainingLifetime', 'hour'), (6, 999, 9))
+skcase('7 days: daily counter +7, age +7, day +7 (7 real midnights)', dict(age=10, remainingLifetime=5000, happiness=90), dict(hour=8, day=3, year=2), 'skipHours(168)',
+       ('pstat28', 'partner.para.age', 'day', 'hour', 'year'), (7, 17, 10, 8, 2), pst={28: 0})
+skcase('crossing day 30: the year rolls, the day returns to 0, once', dict(age=10, remainingLifetime=5000, happiness=90), dict(hour=8, day=27, year=2), 'skipHours(72)',
+       ('pstat28', 'day', 'year'), (3, 0, 3), pst={28: 0})
 case('sleeping while sick: happiness -20, discipline -10, tiredness +10', 'handleSleeping()',
      dict(condition=0x40, wakeupHour=6, sleepyHour=22, hoursAsleepDefault=8, hoursAwakeDefault=10, happiness=50, discipline=50, tiredness=10), F,
      ('happiness', 'discipline', 'tiredness'), (30, 40, 20), (50, 50, 10))

@@ -558,8 +558,12 @@
    "leid, mein Kind."
   ]
  ],
- "s178.sec82.m0.o0": "Etwas ausruhen",
- "s178.sec82.m0.o1": "Nicht ausruhen",
+ "s178.sec82.m1.o0": "1 Stunde ausruhen",
+ "s178.sec82.m1.o1": "Bis zu einer Uhrzeit ausruhen",
+ "s178.sec82.m1.o2": "Mehrere Tage ausruhen",
+ "s178.sec82.m1.o3": "Nicht ausruhen",
+ "s178.sec82.m2.o0": "Ja",
+ "s178.sec82.m2.o1": "Nein",
  "s178.sec82.u0": [
   [
    "Punimon ist nicht hier, aber",
@@ -582,6 +586,45 @@
   [
    "{color 7}Punimon {color 1}",
    "wenig."
+  ]
+ ],
+ "s178.sec82.u2": [
+  [
+   "Die Tage vergehen für alle",
+   "auf der Insel. Vielleicht",
+   "verpasst du einen Termin."
+  ],
+  [
+   "Trotzdem ausruhen?"
+  ]
+ ],
+ "s178.sec82.u3": [
+  [
+   "Du hast dich",
+   "{resttime 254}",
+   "lang ausgeruht."
+  ]
+ ],
+ "s178.sec82.u4": [
+  [
+   "{partner} ist früher",
+   "aufgewacht. Ruhezeit:",
+   "{resttime 254}."
+  ],
+  [
+   "Irgendetwas geschieht",
+   "mit ihm..."
+  ]
+ ],
+ "s178.sec82.u5": [
+  [
+   "{partner} ist früher",
+   "aufgewacht. Ruhezeit:",
+   "{resttime 254}."
+  ],
+  [
+   "Es sieht sehr schwach aus...",
+   "es hat nicht mehr viel Zeit."
   ]
  ],
  "s178.sec85.m0.o0": "Benutzen",
