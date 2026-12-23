@@ -43,7 +43,7 @@ def family(disc, code):
     folder = os.path.dirname(g[0])
     out = {}
     for p in sorted(glob.glob(os.path.join(folder, '?' + code[1:] + '.BIN'))):
-        out[os.path.relpath(p, os.path.join(disc, MODELS))] = p
+        out[os.path.relpath(p, os.path.join(disc, MODELS)).replace(os.sep, '/')] = p   # (the checksums' names have /, on Windows too)
     return out
 
 
