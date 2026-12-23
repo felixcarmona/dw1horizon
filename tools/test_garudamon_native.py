@@ -86,6 +86,18 @@ class GarudamonNative(unittest.TestCase):
                 swing = qa.angle(clip.local_rot[:, bone], clip.local_rot[0, bone]).max()
                 self.assertGreater(swing, 3, (slot, bone))
 
+    def test_wings_stay_apart_in_the_donors_care_clips(self):
+        # Angemon's fold put the feathers 104-207 units through each other in every one of these. Lying down to sleep
+        # (9), the leap of joy (11) and the flying clip 21 still brush for a few ticks as the donor beats its wings
+        # (bounds for this stage, before the bone sizes; the final model is at 17, 16 and 42).
+        from tools.models import battle_qa as qa, field_sides_qa as sides
+        from tools.models.field_animations import garudamon_donor_gait as gait
+        rig = qa.Rig.from_mmd(self.data, self.rig, 460)
+        brush = {9: 22, 11: 22, 21: 52}
+        for slot in set(gait.WING_SLOTS) - set(range(5)):
+            rows = sides.measure(sides.samples(rig, slot), [(a, b, 2) for a in (10, 11) for b in (12, 13)])
+            self.assertLessEqual(max(r['max_depth'] for r in rows), brush.get(slot, 0), slot)
+
     def test_rig_is_angemons_and_every_piece_is_bound_once(self):
         self.assertEqual([p for _, p in self.rig], [p for _, p in mmd.exe().skeleton[DONOR]])
         self.assertEqual(len(self.rig), BONES)
