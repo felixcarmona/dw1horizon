@@ -9,8 +9,8 @@ without one never has weather, except Overdell Cemetery (area 19), outdoors with
 A table entry marked day or night counts only in that half of the day (the draw of the other half is clear).
 
 Usage:
-  weather.py forecast GROUP [--cave] [--hunt] [--year Y] [--day D] [--days N]   the six draws of each day (GROUP: a name of `groups`)
-  weather.py find WEATHER GROUP [--cave] [--hunt] [--year Y] [--day D]          the next date and hour with that weather
+  weather.py forecast GROUP [--cave] [--year Y] [--day D] [--days N]   the six draws of each day (GROUP: a name of `groups`)
+  weather.py find WEATHER GROUP [--cave] [--year Y] [--day D]          the next date and hour with that weather
   weather.py odds                                                each group's chances
   weather.py groups                                              the groups, their climate and their areas
   weather.py check                                               the tables here against the patch's
@@ -41,7 +41,7 @@ GROUPS = (
     ('beetle-land', 'beetle', (('rain', 2), ('storm', 1), ('mist', 2), ('heat', 1, 'day'))),
     ('geko-swamp', 'swamp', (('rain', 2), ('storm', 1), ('mist', 2), ('heat', 1, 'day'))),
     ('misty-forest', 'misty', (('rain', 1), ('storm', 1), ('mist', 4))),
-    ('ancient-speedy', 'desert', (('mist', 2), ('blizzard', 2, 'night'), ('sandstorm', 2, 'day'))),
+    ('ancient-speedy', 'desert', (('mist', 2), ('blizzard', 2, 'night'), ('sandstorm', 8, 'day'))),
     ('mt-panorama', 'mountain', (('rain', 2), ('storm', 3), ('mist', 1))),
     ('great-canyon', 'desert', (('storm', 1), ('sandstorm', 3), ('heat', 2, 'day'))),
     ('gear-savannah', 'savanna', (('rain', 1), ('mist', 1), ('sandstorm', 1), ('heat', 3, 'day'))),
@@ -51,12 +51,6 @@ GROUPS = (
     ('tunnels', 'volcanic', (('heat', 3),)),
 )
 TUNNELS = 14
-# Until Armadillomon is recruited the Ancient Speedy Region draws from this table instead (row 15 of MOD_GROUP_DRAWS; the draw's
-# key is still the group's, so the blizzard and the mist fall in the same blocks as ever): the sandstorm he waits in has 10 of 32
-# chances by day (Panon, 2026-12-23), about 31 %. Species 185; once recruited the group's own table above applies again.
-HUNT_GROUP = 'ancient-speedy'
-HUNT_TABLE = (('mist', 2), ('blizzard', 2, 'night'), ('sandstorm', 10, 'day'))
-HUNT_ROW = 15
 GROUP_NAMES = tuple(g[0] for g in GROUPS)
 
 # the group of each original area (MapEntry.loadingName, the names of docs/reference/world.md)
@@ -84,19 +78,18 @@ def daytime(hour):
     return hours['dawn'] <= hour < hours['dusk']
 
 
-def group_slots(group, hunt=False):
-    """The nibbles of a group's table, slot 0 first: the weather id, plus ONLY for a one-half-of-the-day entry. hunt: the table
-    the Ancient Speedy Region has while Armadillomon is not recruited (any other group: its own)."""
+def group_slots(group):
+    """The nibbles of a group's table, slot 0 first: the weather id, plus ONLY for a one-half-of-the-day entry."""
     out = []
-    for e in (HUNT_TABLE if hunt and GROUP_NAMES[group - 1] == HUNT_GROUP else GROUPS[group - 1][2]):
+    for e in GROUPS[group - 1][2]:
         out += [WEATHERS.index(e[0]) | (ONLY if len(e) > 2 else 0)] * e[1]
     assert len(out) <= SLOTS
     return out
 
 
-def group_word(group, hunt=False):
+def group_word(group):
     """The table of a group as one number (16 nibbles)."""
-    return sum(n << (4 * k) for k, n in enumerate(group_slots(group, hunt)))
+    return sum(n << (4 * k) for k, n in enumerate(group_slots(group)))
 
 
 def only_ok(w, hour):
@@ -104,26 +97,26 @@ def only_ok(w, hour):
     return daytime(hour) != (w == BLIZZARD)
 
 
-def weather(group, year, day, hour, indoors=False, hunt=False):
+def weather(group, year, day, hour, indoors=False):
     """The weather id (index of WEATHERS) a weather group (1-14) has at that date and hour: the draw of its block of four
     hours, keyed by the group, from the group's own table; an entry that is only for one half of the day is clear in the
-    other. hunt: Armadillomon not recruited (only the Ancient Speedy group differs). Indoors (the Drill Tunnel, the Lava Cave) only the Tunnels group has weather (its heat wave, day and night)."""
+    other. Indoors (the Drill Tunnel, the Lava Cave) only the Tunnels group has weather (its heat wave, day and night)."""
     if not 1 <= group <= len(GROUPS) or (indoors and group != TUNNELS): return 0
     h = ((((year * DAYS_PER_YEAR + day) * 6 + hour // BLOCK_HOURS) * 16 + group) * 0x9E3779B1) & 0xFFFFFFFF
     h = (((h ^ (h >> 15)) * 0x85EBCA6B)  & 0xFFFFFFFF) >> 27
     if h >= SLOTS: return 0
-    w = (group_word(group, hunt) >> (h * 4)) & 15
+    w = (group_word(group) >> (h * 4)) & 15
     if w & ONLY:
         w &= 7
         if not only_ok(w, hour): return 0
     return w
 
 
-def block_weather(group, year, day, block_hour, indoors=False, hunt=False):
+def block_weather(group, year, day, block_hour, indoors=False):
     """(weather, an hour of it) for the block that starts at block_hour: a heat wave drawn for a block that starts before dawn
     shows from dawn, so that hour is the one to set the clock to."""
     for hour in range(block_hour, block_hour + BLOCK_HOURS):
-        w = weather(group, year, day, hour, indoors, hunt)
+        w = weather(group, year, day, hour, indoors)
         if w: return w, hour
     return 0, block_hour
 
@@ -142,7 +135,7 @@ def group_draws_table():
     """The tables as the patch packs them: per group id 0-15 two words, the first eight slots and the next eight."""
     out = []
     for g in range(16):
-        w = group_word(g) if 1 <= g <= len(GROUPS) else group_word(group_id(HUNT_GROUP), True) if g == HUNT_ROW else 0
+        w = group_word(g) if 1 <= g <= len(GROUPS) else 0
         out += [w & 0xFFFFFFFF, w >> 32]
     return out
 
@@ -184,7 +177,6 @@ def main():
     f.add_argument('--cave', action='store_true', help='an indoor screen of the volcanic group (Drill Tunnel, Lava Cave)')
     g = sub.add_parser('find'); g.add_argument('weather', choices=WEATHERS[1:]); g.add_argument('group'); g.add_argument('--cave', action='store_true')
     for p in (f, g):
-        p.add_argument('--hunt', action='store_true', help='Armadillomon not recruited (the Ancient Speedy Region\'s sandstorm table)')
         p.add_argument('--year', type=int, default=0); p.add_argument('--day', type=int, default=0)
     sub.add_parser('odds'); sub.add_parser('check'); sub.add_parser('groups')
     a = ap.parse_args()
@@ -195,7 +187,6 @@ def main():
     if a.cmd == 'odds':
         for k, (name, _, odds) in enumerate(GROUPS, 1):
             print(f'{name:18} ' + ', '.join(f'{e[0]} {e[1]}/32' + (f' ({e[2]} only)' if len(e) > 2 else '') for e in odds))
-        print(f'{HUNT_GROUP:18} until Armadillomon is recruited: ' + ', '.join(f'{e[0]} {e[1]}/32' + (f' ({e[2]} only)' if len(e) > 2 else '') for e in HUNT_TABLE))
         return 0
     if a.cmd == 'groups':
         for k, (name, climate, _) in enumerate(GROUPS, 1):
@@ -205,13 +196,13 @@ def main():
     if a.cmd == 'forecast':
         for d in range(a.day, a.day + a.days):
             y, dd = a.year + d // DAYS_PER_YEAR, d % DAYS_PER_YEAR
-            print(f'year {y} day {dd:2}: ' + '  '.join(f'{h:02}h {WEATHERS[block_weather(c, y, dd, h, a.cave, a.hunt)[0]]:9}' for h in range(0, 24, BLOCK_HOURS)))
+            print(f'year {y} day {dd:2}: ' + '  '.join(f'{h:02}h {WEATHERS[block_weather(c, y, dd, h, a.cave)[0]]:9}' for h in range(0, 24, BLOCK_HOURS)))
         return 0
     want = WEATHERS.index(a.weather)
     for d in range(a.day, a.day + 3000):
         y, dd = a.year + d // DAYS_PER_YEAR, d % DAYS_PER_YEAR
         for h in range(0, 24, BLOCK_HOURS):
-            w, hour = block_weather(c, y, dd, h, a.cave, a.hunt)
+            w, hour = block_weather(c, y, dd, h, a.cave)
             if w == want:
                 print(f'year {y} day {dd} hour {hour}'); return 0
     print('never: that group does not draw it'); return 1

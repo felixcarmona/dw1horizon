@@ -15,7 +15,7 @@ screen (3584). The recruit and the challenge are the same NPC, so both show it.
 
 | File | Species | Screen | Scene |
 |---|---|---|---|
-| `armadillomon.py` | Armadillomon | Ancient Speedy Region 87 | Fight over its hole; there only in a sandstorm, alone (no wild Digimon); normal wild Digimon otherwise. Until he is recruited the region's sandstorm has 10 chances of 32 by day (about 31 %, see docs/mods/weather.md). |
+| `armadillomon.py` | Armadillomon | Ancient Speedy Region 87 | Fight over its hole; there only in a sandstorm, alone (no wild Digimon); normal wild Digimon otherwise. |
 | `candlemon.py` | Candlemon | Lava Cave 125 | Friendly fight. |
 | `clockmon.py` | Clockmon | Sewer 163 | Riddle, outside hours 11 to 13, retriable. |
 | `digmon.py` | Digmon | Drill Tunnel 24 | Fight; opens the Works gate. |

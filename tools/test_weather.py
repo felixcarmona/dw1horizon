@@ -33,7 +33,7 @@ class WeatherTest(unittest.TestCase):
         'geko-swamp': {'rain': 2, 'storm': 1, 'mist': 2, 'heat': 1},
         'misty-forest': {'rain': 1, 'storm': 1, 'mist': 4},
         'mt-panorama': {'rain': 2, 'storm': 3, 'mist': 1},
-        'ancient-speedy': {'mist': 2, 'blizzard': 2, 'sandstorm': 2},
+        'ancient-speedy': {'mist': 2, 'blizzard': 2, 'sandstorm': 8},
         'great-canyon': {'storm': 1, 'sandstorm': 3, 'heat': 2},
         'gear-savannah': {'rain': 1, 'mist': 1, 'sandstorm': 1, 'heat': 3},
         'freezeland': {'rain': 2, 'storm': 1, 'blizzard': 3},
@@ -56,24 +56,6 @@ class WeatherTest(unittest.TestCase):
             for n in slots[0]:
                 half = self.HALF.get((g, W.WEATHERS[n & 7]))
                 self.assertEqual(bool(n & W.ONLY), half is not None, (g, n))
-
-    def test_armadillomon_hunt_table(self):
-        # until Armadillomon is recruited the Ancient Speedy Region has the sandstorm 10 times of 32 by day; others unchanged
-        g = W.group_id('ancient-speedy')
-        got = {}
-        for n in W.group_slots(g, True): got[W.WEATHERS[n & 7]] = got.get(W.WEATHERS[n & 7], 0) + 1
-        self.assertEqual(got, {'mist': 2, 'blizzard': 2, 'sandstorm': 10})
-        self.assertEqual(W.group_word(g, True), 0x00dddddd_ddddbb44)
-        self.assertEqual(W.group_word(g), 0x00ddbb44)
-        self.assertEqual(W.group_word(W.group_id('overdell'), True), W.group_word(W.group_id('overdell')))
-        self.assertEqual(W.group_draws_table()[30:32], [0xddddbb44, 0x00dddddd])
-        days = [(y, d, h) for y in range(20) for d in range(30) for h in (6, 8, 12)]      # an hour of each daytime block
-        sand = W.WEATHERS.index('sandstorm')
-        rate = sum(W.weather(g, y, d, h, hunt=True) == sand for y, d, h in days) / len(days)
-        self.assertTrue(0.25 < rate < 0.38, rate)
-        for y, d, h in days:      # the only change is more sandstorm: every other block is the same
-            if W.weather(g, y, d, h) not in (0, sand): self.assertEqual(W.weather(g, y, d, h), W.weather(g, y, d, h, hunt=True))
-            if W.weather(g, y, d, h) == sand: self.assertEqual(W.weather(g, y, d, h, hunt=True), sand)
 
     def test_a_half_of_the_day_only_weather_comes_only_in_it(self):
         for (g, name), half in self.HALF.items():

@@ -27,7 +27,7 @@ OPTIONS has a **WEATHER** switch (ON by default); OFF, no screen has weather ([o
 | beetle-land | rain 2, storm 1, mist 2, heat wave 1 (day only) |
 | geko-swamp | rain 2, storm 1, mist 2, heat wave 1 (day only) |
 | misty-forest | rain 1, storm 1, mist 4 |
-| ancient-speedy | mist 2, blizzard 2 (night only), sandstorm 2 (day only); until Armadillomon is recruited, sandstorm 10 (day only) |
+| ancient-speedy | mist 2, blizzard 2 (night only), sandstorm 8 (day only) |
 | mt-panorama | rain 2, storm 3, mist 1 |
 | great-canyon | storm 1, sandstorm 3, heat wave 2 (day only) |
 | gear-savannah | rain 1, mist 1, sandstorm 1, heat wave 3 (day only) |
@@ -38,7 +38,7 @@ OPTIONS has a **WEATHER** switch (ON by default); OFF, no screen has weather ([o
 
 Every group has a table of its own (`GROUPS` in `tools/weather.py`; `MOD_GROUP_DRAWS` in the patch): of 32 equal slots it fills the ones listed, and the rest are clear. An entry marked **day only** or **night only** counts only in that half of the day: the slot drawn in the other half is clear, so the number is the chance of that weather in the half it can come in (not of every draw). Day is the game's own (6:00 to 16:00, `content/tables/daytime.json`), night is every other hour; the heat wave listed as day only is the daytime rule it had before, now written in the table, and the Tunnels' heat wave is day and night. A table holds up to 16 slots (two words), as Drowned Shore needs nine.
 
-**Armadillomon's sandstorm (Panon, 2026-12-23).** Armadillomon waits at the Ancient Speedy Region (screen 87) only in a sandstorm, so until he is recruited the group draws from a second table, row 15 of `MOD_GROUP_DRAWS` (`HUNT_TABLE` in `tools/weather.py`): mist 2 and blizzard 2 (night only) as ever and **sandstorm 10 of 32 (day only)**, about 31 % of the daytime blocks (the 2 of the normal table are 6 %). `modWeatherAt` picks the row with `isDigimonRecruited(185)`; the draw's key is still the group's, so the mist and blizzard fall in the same blocks as before and only the sandstorm slots grow. The draw stays a function of the date and the group, plus that one saved flag: the weather does not change within a block of hours unless he is recruited meanwhile (then the next screen load shows the normal table). Once he is recruited the normal table applies again; the other groups, the day-only rule, the sandstorm visitors (Ankylomon, screens 39 and 40, are of the Great Canyon group) and the heat/script limits are untouched. `weather.py forecast ancient-speedy --hunt` and `find sandstorm ancient-speedy --hunt` show the dates.
+**The Ancient Speedy Region's sandstorm (Panon, 2026-12-23).** Armadillomon waits at the Ancient Speedy Region (screen 87) only in a sandstorm, so the group's sandstorm has 8 of the 32 slots (day only), a quarter of the daytime blocks instead of one in sixteen. The extra six slots were clear; the mist and blizzard slots do not move, so those fall in the same blocks as before. It is the group's normal table, the same whether or not he has been recruited (his own appearance condition, a sandstorm and not recruited, is unchanged); the sandstorm visitors (Ankylomon, screens 39 and 40) are of the Great Canyon group and untouched.
 
 The 14 groups (`python3 tools/weather.py groups`; the screen ids are those of [world](../reference/world.md) and the story's screen files):
 
