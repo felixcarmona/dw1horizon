@@ -1070,12 +1070,12 @@
     "when": "Any time.",
     "service": "Container House",
     "npc_source": [
-      "story/mods/what-the-island-forgot/arcs/clearing/root-clearing.py",
+      "story/mods/what-the-island-forgot/arcs/residents/starmon.py",
       "Starmon"
     ],
     "npc_source_alt": [
       [
-        "story/mods/what-the-island-forgot/arcs/residents/starmon.py",
+        "story/mods/what-the-island-forgot/arcs/clearing/root-clearing.py",
         "Starmon"
       ]
     ],
