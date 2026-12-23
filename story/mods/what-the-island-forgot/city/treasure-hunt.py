@@ -4,9 +4,9 @@ from dw.base.treasure_hunt import hunt, gabumon
 from ..state import challenger, new_challenger, CH_GABUMON, CH_ARMADILLOMON
 
 
-# Armadillomon stands on the purple circle left of the counter, facing the bottom of the screen (heading 1424 = away from the
-# camera's side: the eye is at +X -Z of the target, 0 = +Z, 1024 = +X). Its wild spot is the Ancient Speedy Region 87.
-armadillomon = hunt.npc(Species.Armadillomon, at=(-450, 150), range=0, still=True, facing=1424, when=recruited(Species.Armadillomon))
+# Armadillomon stands on the purple circle left of the counter, facing the bottom of the screen (heading 3472, measured in the
+# emulator by turning the model: the front of the model is at 3472, and its back, seen at 1424, is toward the camera). Its wild spot is the Ancient Speedy Region 87.
+armadillomon = hunt.npc(Species.Armadillomon, at=(-450, 150), range=0, still=True, facing=3472, when=recruited(Species.Armadillomon))
 
 
 @armadillomon.on_talk
