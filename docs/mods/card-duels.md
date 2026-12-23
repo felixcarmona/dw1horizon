@@ -233,7 +233,7 @@ the last of them, whichever it is, gives medal 29, Card Master ([medals.md](meda
 
 Which rivals are beaten is one bit each in the saved wide registers w0-w1 (32 bits), read and written by the scripts
 as trigger 0x9000 + bit (`TRIGGER_CARD_RIVAL_BASE` in `include/dw/ids.h`: `getTriggerOffset` maps those numbers onto
-the registers). The wide registers' record is saved whole whatever they hold, so the bits cost the save nothing, and
+the registers; the same triggers go on to w2-w9, the story's own bits, [ids](../reference/ids.md)). The wide registers' record is saved whole whatever they hold, so the bits cost the save nothing, and
 a save from before holds 0 there: no rival beaten. A new game plus keeps them (and the deck). Variable 162
 (`card_duel_progress`, payload byte 0x4FB) is now only whether the dispenser's duels were ever opened: 0 never, 1
 or more opened (a save from the unreleased chain may hold 2-9, which reads the same).
@@ -253,8 +253,8 @@ mod's `state.py`). "Not now" goes on into the resident's own talk and the offer 
 | Meramon | the restaurant counter (214, 215) | recruited, on the days it is the cook, after its first-meeting line |
 | Bakemon | lower File City | recruited and met (its first talk stays the game's own); after that it stands there at night |
 | Leomon | Birdra Transport | recruited |
-| Myotismon | the arena lobby (208, 223 after the ending) | at night (20:00 on) once the Grey Lord's circle is closed (R2): "Let him rest" in the lab, or later at the mansion when SkullGreymon was kept |
-| Andromon | File City's top map | recruited, by day, one day in four |
+| Myotismon | File City's top map | at night (00:00-05:00) once the Grey Lord's circle is closed (R2): "Let him rest" in the lab, or later at the mansion when SkullGreymon was kept |
+| Andromon | the Power Station (360) | recruited, at night (19:00-07:00; by day it is at Factorial Town and offers nothing) |
 | Monzaemon | Jijimon's house (206) | recruited |
 | Vegiemon | the meat farm, File City's top map | recruited (it keeps the farm then) |
 | Botamon | Jijimon's house (206) | always |
@@ -275,7 +275,7 @@ The thirteen who are no recruits were chosen because their talk is only words: n
 choice that matters. Their offers live in `story/mods/what-the-island-forgot/arcs/card-rivals/` (one file per script)
 and in the city files of their screens. The Glacial pair are the hardest decks and wait for the ending.
 
-Myotismon and Andromon offer after their own lines, at the end of every talk; there "Not now" just ends it. A rival
+Myotismon offers after his own lines, at the end of every talk; there "Not now" just ends it. Andromon says his greeting (the first talk only), then offers the duel, then the remodel: "Not now" goes on into his talk, and with a partner he cannot remodel he says that he cannot. A rival
 that is not there (not recruited yet, out as a resident challenger for the day, not its hour or its day, and every
 rival while EXTENDED STORY is off, since the offers are part of the extended story) waits: nothing is lost, and it
 offers the next time it stands in its place. The Card Master medal therefore needs every rival met (the Glacial pair
@@ -290,10 +290,11 @@ loads its Vegiemon screens, 170/173/176/179, instead of the Palmon ones, 169/172
 after that, so the farm's talk offers Vegiemon's duel (deck 25) instead. Beating either one counts for the seat, and
 its prize is the card of whoever was beaten. No order of recruits can lose a rival.
 
-File City's top map (script 162) has no room for the offer's words in every language: the farmer's and Andromon's talks set
+File City's top map (script 162) has no room for the offer's words in every language: the farmer's talk there, and
+Andromon's talk in the Power Station (section 54 of the library), set
 variable 138 and jump to section 53 of the library (`city/card-duel-offer.py`), which swaps in Vegiemon's deck when
 Vegiemon keeps the farm, offers, goes on to section 52, and on "Not now" jumps back to the farmer's talk (script 162
-section 11). That script is the tightest of the game: Spanish
+section 11) or to Andromon's (section 54, with the argument 13 set again). That script is the tightest of the game: Spanish
 leaves under 100 bytes of the 14336 a script may take.
 
 Each rival is a row of `RIVALS` in `tools/card_duel.py`: its colour, how strong its cards are (`build_deck`

@@ -15,7 +15,7 @@ screen (3584). The recruit and the challenge are the same NPC, so both show it.
 
 | File | Species | Screen | Scene |
 |---|---|---|---|
-| `armadillomon.py` | Armadillomon | Ancient Speedy Region 87 | Fight over its hole. |
+| `armadillomon.py` | Armadillomon | Ancient Speedy Region 87 | Fight over its hole; there only in a sandstorm, alone (no wild Digimon); normal wild Digimon otherwise. |
 | `candlemon.py` | Candlemon | Lava Cave 125 | Friendly fight. |
 | `clockmon.py` | Clockmon | Sewer 163 | Riddle, outside hours 11 to 13, retriable. |
 | `digmon.py` | Digmon | Drill Tunnel 24 | Fight; opens the Works gate. |
@@ -23,14 +23,14 @@ screen (3584). The recruit and the challenge are the same NPC, so both show it.
 | `hawkmon.py` | Hawkmon | Great Canyon Entrance 36 | A yes to the lookout question; there once Birdramon has joined and Shellmon's news has told of it. |
 | `kiwimon.py` | Kiwimon | Flooded Gallery 342 | Gives up a Moldy Meat; there only once Myotismon is freed. Sells Moldy Meat and Steak at the Restaurant. |
 | `../infinity/infinity-engine.py` (and `-dark.py`) | Knightmon | Infinity Engine room 312 (313 dark), in front of the empty door | The hardest fight. For 10000 Bits and one hour at the Guard House, teaches the partner the technique brains training would teach it next. |
-| `kotemon.py` | Kotemon | Ogre Fortress secret room 130 | Fight, no escape; only once the fortress has fallen. |
+| `kotemon.py` | Kotemon | Ogre Fortress secret room 130 | Fight, no escape; only once the fortress has fallen. Once recruited it lives in the Green Gym 112. |
 | `mushroomon.py` | Mushroomon | Mt. Panorama Spore Area 234 | Fight. |
 | `phantomon.py` | Phantomon | Grey Lord's Mansion 56 | Fight, from 20:00. |
 | `pumpkinmon.py` | Pumpkinmon | Toy Mansion 147 | Fight, from 20:00. |
 | `record-keeper.py` | none | Angemon's Record Keeper talk once the intro is told (Jijimon's house 205 jumps to section 60 of library 204, then 216; the Sanctuary keeper too) | The game's clues first, then one oblique clue for each resident below that has none, three a talk. "All the Digimon have gathered" only with the whole visible roster. |
 | `record-keeper-new.py` | none | The new residents' clues, section 60 of library 216 | See record-keeper.py: the chain goes on there while fewer than three clues have been told. |
 | `record-keeper-talk.py` | Angemon (205) | His talk jumps to the clue chain once the game's intro has been told | See record-keeper.py. |
-| `starmon.py` | Starmon | Dragon Eye Lake 8, the upper shore | Fight. |
+| `../clearing/root-clearing.py` | Starmon | Root Clearing 314, the lower left (the Council's circle) | Fight. |
 | `tapirmon.py` | Tapirmon | Dragon Eye Lake 6 | Wakes on the second talk. |
 | `triceramon.py` | Triceramon | Ancient Speedy Region 85 | Hard fight. |
 | `zudomon.py` | Zudomon | Freezeland 94 | End-game fight. |

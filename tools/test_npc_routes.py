@@ -16,7 +16,11 @@ class NpcRoutes(unittest.TestCase):
         self.assertEqual(geometry.collision[50], 128)
 
     def test_day_and_night_enemies_never_overlap(self):
-        for number in (319, 329):
+        # 319 now has two enemies that are both always there (Panon, 2026-12-23): only the two-present and beaten states.
+        states = routes.visible_states(self.screen(319))
+        self.assertIn((0, 1), states)
+        self.assertIn((), states)
+        for number in (329,):
             states = routes.visible_states(self.screen(number))
             self.assertIn((0, 1), states)
             self.assertIn((0, 2), states)
@@ -54,7 +58,10 @@ class NpcRoutes(unittest.TestCase):
 
     def test_accepted_pocket_does_not_exempt_an_interaction(self):
         s = self.screen(314)
-        # The pocket behind the Goblimon is accepted only while it is empty.
+        # The pocket east of (1642, 935), where a Goblimon once stood, is accepted only while it is empty. The
+        # screen's wild Digimon now waits elsewhere, so put it back at that spot to close the pocket.
+        kind, _, _, radius = s['npcs'][0]
+        s['npcs'][0] = kind, 1642, 935, radius
         s['targets'].append(('spawn_chest', 1900, 1200, 0))
         errors = routes.check_screen(s, routes.authored_geometry(s))
         self.assertTrue(any('spawn_chest' in error and 'cut off' in error for error in errors), errors)

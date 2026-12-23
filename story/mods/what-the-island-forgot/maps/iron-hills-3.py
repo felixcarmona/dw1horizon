@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """The third Iron Hills screen (screen 319, files IRON03): the climb out of the hollow, a zigzag track between red
 sandstone terraces with a great cogwheel set into the right wall and a rusted boiler on a terrace at the left; the
-track goes on over the top. A tall screen (640x768). Our art (art/iron-hills-3.png, Nano Banana Pro at the pass's eye
-and lens, 7000 and projection 1200, but 46 degrees down so the top edge stays inside the tile grid) and our map data
+track goes on over the top. A tall screen (640x768). Our art (art/iron-hills-3.png: the team's winding-track picture, by Panon, the middle 5:6 of
+art/full/iron-hills-3-1072x1467.png resampled to 640x768; its camera is the pass's eye and lens, 7000 and projection 1200,
+but 46 degrees down so the top edge stays inside the tile grid) and our map data
 (iron-hills-3-data.json, made by author/iron-hills-3-layout.py); the structure of the map (tile layout, 2 TIMs, lights,
 the day/night palettes derived at import) is GIAS07's, read from the player's own disc at build time, with the camera
 set here. Its wild Digimon are placed by the story (early-game.py).

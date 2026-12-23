@@ -31,7 +31,8 @@
     },
     {
       "slot": 2,
-      "species": "Andromon160",
+      "species": "Myotismon",
+      "hp": 500, "mp": 500, "off": 50, "def": 50, "speed": 50, "brain": 50, "bits": 100,
       "at": [1513, -3350],
       "facing": 1024,
       "follow": 1,

@@ -283,7 +283,9 @@ an `IF`'s clauses left to right: `flowcmp` compares one node per clause.)
 - **Flags.** `flag()` gives a named flag, `counter()` a small saved number, from the mod's reserved range: a mod that has
   any reserves it in its `mod.toml` (`[save] flags = "717-726"`, `vars = "9-11"` for counters), or `check` refuses it
   and prints the lines to add with a range no other mod reserves (a number that depended on the other mods installed
-  would make old saves read the wrong flag). Who sets or reads a flag of the game (`meat_farm_explained`, `from dw.names
+  would make old saves read the wrong flag). The what-the-island-forgot story also has 112 single-bit flags past those ranges,
+  the engine's triggers 0x9020-0x908F (saved wide registers w2-w8, cleared by a new game plus): a constant per bit in its
+  `state.py` (`STARMON_GREETED = 0x9020`) used as `trigger(STARMON_GREETED)`, `.set()`, `.clear()`, also in a `when=`. Who sets or reads a flag of the game (`meat_farm_explained`, `from dw.names
   import *`): `python3 tools/dws.py why meat_farm_explained` lists where `story/base` uses it.
 - **Talk and turning.** When a talk starts, the NPC and the tamer turn to face each other (most of the game's talks).
   `on_talk(scene=True)` keeps them as they are: a staged scene whose `walk`/`face` place them (14 talks of the game).

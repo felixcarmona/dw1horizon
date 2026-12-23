@@ -2187,8 +2187,9 @@ def setup():    # section 112
     use_script(108, Screen.green_gym)
     engine.music_mode.set(0)
     music(1)
-    load(Species.Koromon)
-    spawn(Species.Koromon, slot=0)
+    if not recruited(Species.Kotemon):      # Kotemon's home once recruited: it takes Koromon's place (heap room)
+        load(Species.Koromon)
+        spawn(Species.Koromon, slot=0)
     if recruited(Species.Kabuterimon):
         load(Species.Kabuterimon141)
         spawn(Species.Kabuterimon141, slot=1)
@@ -4002,38 +4003,31 @@ def L231():    # shared code (the disc's label L231)
         load(Species.Whamon146)
         spawn(Species.Whamon146, slot=7)
         top_map_residents_placed.add(1)
+    # Myotismon, from 00:00 to 05:00 once Root has been met a second time (trigger 727), except on the day it waits
+    # somewhere else as a challenger (p15 = 54). Before the two returns below: nothing else takes it away.
+    if trigger(727) and clock.hour < 5 and pstat(15) != 54:
+        load(Species.Myotismon)
+        spawn(Species.Myotismon, slot=2)
     if greymon_challenge_ready and not recruited(Species.Greymon):
         return
     if mt_infinity_entrance_found and not trigger(355):
         return
-    if not city_resident_met.kokatorimon and recruited(Species.Kokatorimon):
+    if not city_resident_met.kokatorimon and recruited(Species.Kokatorimon) and clock.hour >= 6 and clock.hour < 16:
         load(Species.Kokatorimon168)
         spawn(Species.Kokatorimon168, slot=3)
         top_map_residents_placed.add(1)
     if top_map_residents_placed == 3:
         return
-    if clock.hour >= 7 and clock.hour < 19:
-        roll = random.roll(3)
-        if recruited(Species.Andromon) and roll <= 0 and top_map_residents_placed <= 2:
-            load(Species.Andromon160)
-            spawn(Species.Andromon160, slot=2)
-            top_map_residents_placed.add(1)
-        if top_map_residents_placed == 3:
-            return
-        load(Species.Yuramon)
-        spawn(Species.Yuramon, slot=0)
-        return
-    if top_map_residents_placed > 2:
-        return
-    if recruited(Species.Kokatorimon) and city_resident_met.kokatorimon and date_hour >= 4 and date_hour < 8:
+    if recruited(Species.Kokatorimon) and city_resident_met.kokatorimon and clock.hour >= 6 and clock.hour < 8:
         load(Species.Kokatorimon168)
         spawn(Species.Kokatorimon168, slot=3)
         top_map_residents_placed.add(1)
-    if top_map_residents_placed == 3:
-        return
-    if recruited(Species.Sukamon):
+    if recruited(Species.Sukamon) and clock.hour >= 16 and clock.hour < 20:
         load(Species.Sukamon159)
         spawn(Species.Sukamon159, slot=1)
+    if clock.hour >= 7 and clock.hour < 19:
+        load(Species.Yuramon)
+        spawn(Species.Yuramon, slot=0)
     return
 
 def L247():    # shared code (the disc's label L247)

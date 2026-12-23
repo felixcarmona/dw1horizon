@@ -123,6 +123,29 @@ CHAOS_DOOR_OPEN = 4
 # A scratch pstat set by the first win over NeoCrimson: the ending goes on at Jijimon's house, which clears it.
 NEO_THANKS = 238
 
+# Story bits: the engine reads the triggers 0x9020-0x908F as single bits of the saved wide registers w2-w8 (trigger 0x9020 + n is bit n of
+# w2, 16 to a register; 112 bits, the old saves' unwritten registers read 0, a new game plus clears them). A bit is a number here and
+# the script uses it with the game's own trigger form: `trigger(STARMON_GREETED)`, `.set()`, `.clear()`, `not trigger(...)`, in a `when=`
+# too. One constant per bit, numbers handed out in order, none twice: test_wide_registers.py keeps this list and the scripts in step.
+# (w0-w1 are the card rivals' bits, the triggers 0x9000-0x901F; w9 is the departed partner's battles and cups; w10-w14 the challenge bag, w15 the Sukamon backup: not for the story.
+# A whole register is reachable too, `w3 == 0` and `raw.set_wreg(w3, n)`, for a small count; that takes the register's 16 bits.)
+STARMON_GREETED = 0x9020  # Starmon (Container House) has said his first greeting (bit 0 of w2; it was the whole of w2 = 1: old saves agree)
+ANDROMON_GREETED = 0x9021  # Andromon (File City) has said his first greeting after being recruited (bit 1 of w2)
+# 0x9022-0x9035: Jijimon's newcomer news for 20 recruits (story/base/names.dws, group jijimon_news_told: armadillomon .. zudomon). The base script
+# (221:5) tests them, so they are declared there, not here: this note keeps the numbers from being handed out twice.
+# 0x9036-0x903A: Pumpkinmon's last gift day + 1 (5 bits, bit 0 first); 0x903B-0x903F: Mushroomon's (district/scrap-office.py, city/centar-clinic.py).
+PUMPKINMON_GIFT_DAY_0 = 0x9036
+PUMPKINMON_GIFT_DAY_1 = 0x9037
+PUMPKINMON_GIFT_DAY_2 = 0x9038
+PUMPKINMON_GIFT_DAY_3 = 0x9039
+PUMPKINMON_GIFT_DAY_4 = 0x903A
+MUSHROOMON_GIFT_DAY_0 = 0x903B
+MUSHROOMON_GIFT_DAY_1 = 0x903C
+MUSHROOMON_GIFT_DAY_2 = 0x903D
+MUSHROOMON_GIFT_DAY_3 = 0x903E
+MUSHROOMON_GIFT_DAY_4 = 0x903F
+# Next free: 0x9040 (up to 0x908F).
+
 # Resident challenges (postgame, content/tables/resident-challenges.json): two pools, each with its own challenger var
 # (its row + 1, 0 = nobody) and tried flag: `challenger` for the original game's residents, `new_challenger` for Horizon's
 # new ones (closed until every one of them is recruited). At midnight the executable writes each open pool's challenger
@@ -214,12 +237,12 @@ CH_KNIGHTMON = 67
 CH_KOTEMON = 68
 CH_BEARMON = 69
 
-# Daily gifts (Mushroomon in the Clinic, Pumpkinmon in the Scrap Office, and the five weather visitors) share one number:
-# (clock.day + 1) * 8 + who has given today (1 Mushroomon, 2 Pumpkinmon, 4 a weather visitor: one stat item a day for all
-# of them together; 0 is "never"). A missed day is lost, never stacked. The original engine compares a saved number with
-# constants only, so each file counts the day down by one and the number down by eight in scratch pstats 87-89
-# (gift_was_today; no yield inside); what is left is today's givers. There is no free saved counter left (8-15), so the
-# weather mark lives here.
+# Daily gifts: each giver keeps its own record of the last game day it gave, so none shares a number with another.
+# Mushroomon (Clinic) and Pumpkinmon (Scrap Office) each store (clock.day + 1) in five story bits (below; 0 is "never"), and
+# the weather visitors, which give one stat item a day between them, store it in the counter daily_gifts. A missed day is
+# lost, never stacked. The original engine compares a saved number with constants only, so each file rebuilds the stored
+# number in the scratch pstat 87 and counts it and the day down together by one in 89 (gift_was_today; no yield inside):
+# they meet at 0 when the gift was given today. A new game plus clears the bits (and the counter): a gift is open again.
 daily_gifts = counter()
 
 # Card rivals (docs/mods/card-duels.md): a rival's talk offers its duel while the dispenser has been opened once (pstat 162,

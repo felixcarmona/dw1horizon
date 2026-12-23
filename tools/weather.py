@@ -41,7 +41,7 @@ GROUPS = (
     ('beetle-land', 'beetle', (('rain', 2), ('storm', 1), ('mist', 2), ('heat', 1, 'day'))),
     ('geko-swamp', 'swamp', (('rain', 2), ('storm', 1), ('mist', 2), ('heat', 1, 'day'))),
     ('misty-forest', 'misty', (('rain', 1), ('storm', 1), ('mist', 4))),
-    ('ancient-speedy', 'desert', (('mist', 2), ('blizzard', 2, 'night'), ('sandstorm', 2, 'day'))),
+    ('ancient-speedy', 'desert', (('mist', 2), ('blizzard', 2, 'night'), ('sandstorm', 8))),
     ('mt-panorama', 'mountain', (('rain', 2), ('storm', 3), ('mist', 1))),
     ('great-canyon', 'desert', (('storm', 1), ('sandstorm', 3), ('heat', 2, 'day'))),
     ('gear-savannah', 'savanna', (('rain', 1), ('mist', 1), ('sandstorm', 1), ('heat', 3, 'day'))),

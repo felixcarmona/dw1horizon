@@ -19,7 +19,7 @@ city_178 = screen(Screen.file_city_178)
 city_179 = screen(Screen.file_city_179)
 yuramon = city_168.npc(Species.Yuramon, slot=0)
 sukamon = city_168.npc(Species.Sukamon159, slot=1)
-andromon = city_168.npc(Species.Andromon160, slot=2)
+myotismon = city_168.npc(Species.Myotismon, slot=2)    # Andromon's slot on the disc
 kokatorimon = city_168.npc(Species.Kokatorimon168, slot=3)
 slot4 = city_168.npc(None, slot=4)    # the .MAP has Greymon129 here; the script spawns what stands here
 slot5 = city_168.npc(None, slot=5)    # the .MAP has Airdramon131 here; the script spawns what stands here
@@ -281,8 +281,8 @@ def talk():    # section 5
 def talk():    # section 6
     say(t6.u0)
 
-@andromon.on_talk
-def talk():    # section 7
+@myotismon.on_talk
+def talk():    # section 7 (the mod answers: city/myotismon.py)
     say(t7.u0)
 
 @kokatorimon.on_talk

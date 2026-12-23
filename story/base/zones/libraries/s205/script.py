@@ -115,148 +115,404 @@ def talk():    # section 6
                     return;
                     l61:
                     say(slot1, text("s205.sec6.u37"));
+                    random_roll_screen = 0;
                     l60:
                     if (treasure_hunt.pricey_ordered) {
                         if (is_recruited(species("Gabumon"))) {
                             if (treasure_hunt.pricey_roll <= 9) {
+                                if (random_roll_screen == 100 && prize_roll == 1) {
+                                    store_random(treasure_hunt.cheap_roll, 99);
+                                    store_random(treasure_hunt.pricey_roll, 99);
+                                    goto l60;
+                                }
                                 give_item(item("Restore"), 1);
+                                prize_roll = 1;
                                 random_roll = 11;
                             } else if (treasure_hunt.pricey_roll <= 19) {
+                                if (random_roll_screen == 100 && prize_roll == 2) {
+                                    store_random(treasure_hunt.cheap_roll, 99);
+                                    store_random(treasure_hunt.pricey_roll, 99);
+                                    goto l60;
+                                }
                                 give_item(item("Cyber part"), 1);
+                                prize_roll = 2;
                                 random_roll = 101;
                             } else if (treasure_hunt.pricey_roll <= 29) {
+                                if (random_roll_screen == 100 && prize_roll == 3) {
+                                    store_random(treasure_hunt.cheap_roll, 99);
+                                    store_random(treasure_hunt.pricey_roll, 99);
+                                    goto l60;
+                                }
                                 give_item(item("Mega Hand"), 1);
+                                prize_roll = 3;
                                 random_roll = 102;
                             } else if (treasure_hunt.pricey_roll <= 39) {
+                                if (random_roll_screen == 100 && prize_roll == 4) {
+                                    store_random(treasure_hunt.cheap_roll, 99);
+                                    store_random(treasure_hunt.pricey_roll, 99);
+                                    goto l60;
+                                }
                                 give_item(item("Fatal Bone"), 1);
+                                prize_roll = 4;
                                 random_roll = 100;
                             } else if (treasure_hunt.pricey_roll <= 49) {
+                                if (random_roll_screen == 100 && prize_roll == 5) {
+                                    store_random(treasure_hunt.cheap_roll, 99);
+                                    store_random(treasure_hunt.pricey_roll, 99);
+                                    goto l60;
+                                }
                                 give_item(item("HP Chip"), 1);
+                                prize_roll = 5;
                                 random_roll = 27;
                             } else if (treasure_hunt.pricey_roll <= 59) {
+                                if (random_roll_screen == 100 && prize_roll == 6) {
+                                    store_random(treasure_hunt.cheap_roll, 99);
+                                    store_random(treasure_hunt.pricey_roll, 99);
+                                    goto l60;
+                                }
                                 give_item(item("MP Chip"), 1);
+                                prize_roll = 6;
                                 random_roll = 28;
                             } else if (treasure_hunt.pricey_roll <= 69) {
+                                if (random_roll_screen == 100 && prize_roll == 7) {
+                                    store_random(treasure_hunt.cheap_roll, 99);
+                                    store_random(treasure_hunt.pricey_roll, 99);
+                                    goto l60;
+                                }
                                 give_item(item("Off. Chip"), 1);
+                                prize_roll = 7;
                                 random_roll = 23;
                             } else if (treasure_hunt.pricey_roll <= 79) {
+                                if (random_roll_screen == 100 && prize_roll == 8) {
+                                    store_random(treasure_hunt.cheap_roll, 99);
+                                    store_random(treasure_hunt.pricey_roll, 99);
+                                    goto l60;
+                                }
                                 give_item(item("Def. Chip"), 1);
+                                prize_roll = 8;
                                 random_roll = 24;
                             } else if (treasure_hunt.pricey_roll <= 89) {
+                                if (random_roll_screen == 100 && prize_roll == 9) {
+                                    store_random(treasure_hunt.cheap_roll, 99);
+                                    store_random(treasure_hunt.pricey_roll, 99);
+                                    goto l60;
+                                }
                                 give_item(item("Quick Chip"), 1);
+                                prize_roll = 9;
                                 random_roll = 26;
                             } else if (treasure_hunt.pricey_roll <= 99) {
+                                if (random_roll_screen == 100 && prize_roll == 10) {
+                                    store_random(treasure_hunt.cheap_roll, 99);
+                                    store_random(treasure_hunt.pricey_roll, 99);
+                                    goto l60;
+                                }
                                 give_item(item("Brain Chip"), 1);
+                                prize_roll = 10;
                                 random_roll = 25;
                             }
                         } else {
                             if (treasure_hunt.pricey_roll <= 9) {
+                                if (random_roll_screen == 100 && prize_roll == 1) {
+                                    store_random(treasure_hunt.cheap_roll, 99);
+                                    store_random(treasure_hunt.pricey_roll, 99);
+                                    goto l60;
+                                }
                                 give_item(item("Restore"), 1);
+                                prize_roll = 1;
                                 random_roll = 11;
                             } else if (treasure_hunt.pricey_roll <= 29) {
+                                if (random_roll_screen == 100 && prize_roll == 2) {
+                                    store_random(treasure_hunt.cheap_roll, 99);
+                                    store_random(treasure_hunt.pricey_roll, 99);
+                                    goto l60;
+                                }
                                 give_item(item("Cyber part"), 1);
+                                prize_roll = 2;
                                 random_roll = 101;
                             } else if (treasure_hunt.pricey_roll <= 49) {
+                                if (random_roll_screen == 100 && prize_roll == 3) {
+                                    store_random(treasure_hunt.cheap_roll, 99);
+                                    store_random(treasure_hunt.pricey_roll, 99);
+                                    goto l60;
+                                }
                                 give_item(item("Mega Hand"), 1);
+                                prize_roll = 3;
                                 random_roll = 102;
                             } else if (treasure_hunt.pricey_roll <= 69) {
+                                if (random_roll_screen == 100 && prize_roll == 4) {
+                                    store_random(treasure_hunt.cheap_roll, 99);
+                                    store_random(treasure_hunt.pricey_roll, 99);
+                                    goto l60;
+                                }
                                 give_item(item("Fatal Bone"), 1);
+                                prize_roll = 4;
                                 random_roll = 100;
                             } else if (treasure_hunt.pricey_roll <= 74) {
+                                if (random_roll_screen == 100 && prize_roll == 5) {
+                                    store_random(treasure_hunt.cheap_roll, 99);
+                                    store_random(treasure_hunt.pricey_roll, 99);
+                                    goto l60;
+                                }
                                 give_item(item("HP Chip"), 1);
+                                prize_roll = 5;
                                 random_roll = 27;
                             } else if (treasure_hunt.pricey_roll <= 79) {
+                                if (random_roll_screen == 100 && prize_roll == 6) {
+                                    store_random(treasure_hunt.cheap_roll, 99);
+                                    store_random(treasure_hunt.pricey_roll, 99);
+                                    goto l60;
+                                }
                                 give_item(item("MP Chip"), 1);
+                                prize_roll = 6;
                                 random_roll = 28;
                             } else if (treasure_hunt.pricey_roll <= 84) {
+                                if (random_roll_screen == 100 && prize_roll == 7) {
+                                    store_random(treasure_hunt.cheap_roll, 99);
+                                    store_random(treasure_hunt.pricey_roll, 99);
+                                    goto l60;
+                                }
                                 give_item(item("Off. Chip"), 1);
+                                prize_roll = 7;
                                 random_roll = 23;
                             } else if (treasure_hunt.pricey_roll <= 89) {
+                                if (random_roll_screen == 100 && prize_roll == 8) {
+                                    store_random(treasure_hunt.cheap_roll, 99);
+                                    store_random(treasure_hunt.pricey_roll, 99);
+                                    goto l60;
+                                }
                                 give_item(item("Def. Chip"), 1);
+                                prize_roll = 8;
                                 random_roll = 24;
                             } else if (treasure_hunt.pricey_roll <= 94) {
+                                if (random_roll_screen == 100 && prize_roll == 9) {
+                                    store_random(treasure_hunt.cheap_roll, 99);
+                                    store_random(treasure_hunt.pricey_roll, 99);
+                                    goto l60;
+                                }
                                 give_item(item("Quick Chip"), 1);
+                                prize_roll = 9;
                                 random_roll = 26;
                             } else if (treasure_hunt.pricey_roll <= 99) {
+                                if (random_roll_screen == 100 && prize_roll == 10) {
+                                    store_random(treasure_hunt.cheap_roll, 99);
+                                    store_random(treasure_hunt.pricey_roll, 99);
+                                    goto l60;
+                                }
                                 give_item(item("Brain Chip"), 1);
+                                prize_roll = 10;
                                 random_roll = 25;
                             }
                         }
                     } else if (is_recruited(species("Gabumon"))) {
                         if (treasure_hunt.cheap_roll <= 14) {
+                            if (random_roll_screen == 100 && prize_roll == 1) {
+                                store_random(treasure_hunt.cheap_roll, 99);
+                                store_random(treasure_hunt.pricey_roll, 99);
+                                goto l60;
+                            }
                             give_item(item("Omnipotent"), 1);
+                            prize_roll = 1;
                             random_roll = 9;
                         } else if (treasure_hunt.cheap_roll <= 29) {
+                            if (random_roll_screen == 100 && prize_roll == 2) {
+                                store_random(treasure_hunt.cheap_roll, 99);
+                                store_random(treasure_hunt.pricey_roll, 99);
+                                goto l60;
+                            }
                             give_item(item("Omni Disk"), 1);
+                            prize_roll = 2;
                             random_roll = 18;
                         } else if (treasure_hunt.cheap_roll <= 44) {
+                            if (random_roll_screen == 100 && prize_roll == 3) {
+                                store_random(treasure_hunt.cheap_roll, 99);
+                                store_random(treasure_hunt.pricey_roll, 99);
+                                goto l60;
+                            }
                             give_item(item("Protection"), 1);
+                            prize_roll = 3;
                             random_roll = 10;
                         } else if (treasure_hunt.cheap_roll <= 54) {
+                            if (random_roll_screen == 100 && prize_roll == 4) {
+                                store_random(treasure_hunt.cheap_roll, 99);
+                                store_random(treasure_hunt.pricey_roll, 99);
+                                goto l60;
+                            }
                             give_item(item("S.Off.disk"), 1);
+                            prize_roll = 4;
                             random_roll = 19;
                         } else if (treasure_hunt.cheap_roll <= 64) {
+                            if (random_roll_screen == 100 && prize_roll == 5) {
+                                store_random(treasure_hunt.cheap_roll, 99);
+                                store_random(treasure_hunt.pricey_roll, 99);
+                                goto l60;
+                            }
                             give_item(item("S.Def.disk"), 1);
+                            prize_roll = 5;
                             random_roll = 20;
                         } else if (treasure_hunt.cheap_roll <= 74) {
+                            if (random_roll_screen == 100 && prize_roll == 6) {
+                                store_random(treasure_hunt.cheap_roll, 99);
+                                store_random(treasure_hunt.pricey_roll, 99);
+                                goto l60;
+                            }
                             give_item(item("S.speed.disk"), 1);
+                            prize_roll = 6;
                             random_roll = 21;
                         } else if (treasure_hunt.cheap_roll <= 84) {
+                            if (random_roll_screen == 100 && prize_roll == 7) {
+                                store_random(treasure_hunt.cheap_roll, 99);
+                                store_random(treasure_hunt.pricey_roll, 99);
+                                goto l60;
+                            }
                             give_item(item("Restore"), 1);
+                            prize_roll = 7;
                             random_roll = 11;
                         } else if (treasure_hunt.cheap_roll <= 89) {
+                            if (random_roll_screen == 100 && prize_roll == 8) {
+                                store_random(treasure_hunt.cheap_roll, 99);
+                                store_random(treasure_hunt.pricey_roll, 99);
+                                goto l60;
+                            }
                             give_item(item("Cyber part"), 1);
+                            prize_roll = 8;
                             random_roll = 101;
                         } else if (treasure_hunt.cheap_roll <= 94) {
+                            if (random_roll_screen == 100 && prize_roll == 9) {
+                                store_random(treasure_hunt.cheap_roll, 99);
+                                store_random(treasure_hunt.pricey_roll, 99);
+                                goto l60;
+                            }
                             give_item(item("Mega Hand"), 1);
+                            prize_roll = 9;
                             random_roll = 102;
                         } else if (treasure_hunt.cheap_roll <= 99) {
+                            if (random_roll_screen == 100 && prize_roll == 10) {
+                                store_random(treasure_hunt.cheap_roll, 99);
+                                store_random(treasure_hunt.pricey_roll, 99);
+                                goto l60;
+                            }
                             give_item(item("Fatal Bone"), 1);
+                            prize_roll = 10;
                             random_roll = 100;
                         }
                     } else {
                         if (treasure_hunt.cheap_roll <= 19) {
+                            if (random_roll_screen == 100 && prize_roll == 1) {
+                                store_random(treasure_hunt.cheap_roll, 99);
+                                store_random(treasure_hunt.pricey_roll, 99);
+                                goto l60;
+                            }
                             give_item(item("Omnipotent"), 1);
+                            prize_roll = 1;
                             random_roll = 9;
                         } else if (treasure_hunt.cheap_roll <= 39) {
+                            if (random_roll_screen == 100 && prize_roll == 2) {
+                                store_random(treasure_hunt.cheap_roll, 99);
+                                store_random(treasure_hunt.pricey_roll, 99);
+                                goto l60;
+                            }
                             give_item(item("Protection"), 1);
+                            prize_roll = 2;
                             random_roll = 10;
                         } else if (treasure_hunt.cheap_roll <= 49) {
+                            if (random_roll_screen == 100 && prize_roll == 3) {
+                                store_random(treasure_hunt.cheap_roll, 99);
+                                store_random(treasure_hunt.pricey_roll, 99);
+                                goto l60;
+                            }
                             give_item(item("Omni Disk"), 1);
+                            prize_roll = 3;
                             random_roll = 18;
                         } else if (treasure_hunt.cheap_roll <= 59) {
+                            if (random_roll_screen == 100 && prize_roll == 4) {
+                                store_random(treasure_hunt.cheap_roll, 99);
+                                store_random(treasure_hunt.pricey_roll, 99);
+                                goto l60;
+                            }
                             give_item(item("S.Off.disk"), 1);
+                            prize_roll = 4;
                             random_roll = 19;
                         } else if (treasure_hunt.cheap_roll <= 69) {
+                            if (random_roll_screen == 100 && prize_roll == 5) {
+                                store_random(treasure_hunt.cheap_roll, 99);
+                                store_random(treasure_hunt.pricey_roll, 99);
+                                goto l60;
+                            }
                             give_item(item("S.Def.disk"), 1);
+                            prize_roll = 5;
                             random_roll = 20;
                         } else if (treasure_hunt.cheap_roll <= 79) {
+                            if (random_roll_screen == 100 && prize_roll == 6) {
+                                store_random(treasure_hunt.cheap_roll, 99);
+                                store_random(treasure_hunt.pricey_roll, 99);
+                                goto l60;
+                            }
                             give_item(item("S.speed.disk"), 1);
+                            prize_roll = 6;
                             random_roll = 21;
                         } else if (treasure_hunt.cheap_roll <= 84) {
+                            if (random_roll_screen == 100 && prize_roll == 7) {
+                                store_random(treasure_hunt.cheap_roll, 99);
+                                store_random(treasure_hunt.pricey_roll, 99);
+                                goto l60;
+                            }
                             give_item(item("Restore"), 1);
+                            prize_roll = 7;
                             random_roll = 11;
                         } else if (treasure_hunt.cheap_roll <= 89) {
+                            if (random_roll_screen == 100 && prize_roll == 8) {
+                                store_random(treasure_hunt.cheap_roll, 99);
+                                store_random(treasure_hunt.pricey_roll, 99);
+                                goto l60;
+                            }
                             give_item(item("Cyber part"), 1);
+                            prize_roll = 8;
                             random_roll = 101;
                         } else if (treasure_hunt.cheap_roll <= 94) {
+                            if (random_roll_screen == 100 && prize_roll == 9) {
+                                store_random(treasure_hunt.cheap_roll, 99);
+                                store_random(treasure_hunt.pricey_roll, 99);
+                                goto l60;
+                            }
                             give_item(item("Mega Hand"), 1);
+                            prize_roll = 9;
                             random_roll = 102;
                         } else if (treasure_hunt.cheap_roll <= 99) {
+                            if (random_roll_screen == 100 && prize_roll == 10) {
+                                store_random(treasure_hunt.cheap_roll, 99);
+                                store_random(treasure_hunt.pricey_roll, 99);
+                                goto l60;
+                            }
                             give_item(item("Fatal Bone"), 1);
+                            prize_roll = 10;
                             random_roll = 100;
                         }
                     }
                     if (engine.item_did_not_fit) {
                         say(slot1, text("s205.sec6.u38"));
+                        engine.picker_mode = true;
+                        call_routine(routine("choose_item"));
+                        if (!engine.picker_mode && engine.arg != 255) {
+                            call_routine(routine("remove_all_chosen_item"));
+                            prize_roll = 0;
+                            goto l60;
+                        }
+                        engine.picker_mode = false;
+                        if (random_roll_screen == 100) {
+                            treasure_hunt.cheap_ordered = false;
+                            treasure_hunt.pricey_ordered = false;
+                        }
                         return;
                     }
                     show_textbox(text("s205.sec6.u39"));
-                    store_random(random_roll, 99);
-                    if (random_roll <= 4 && is_recruited(species("Gabumon"))) {
-                        store_random(treasure_hunt.cheap_roll, 99);
-                        store_random(treasure_hunt.pricey_roll, 99);
-                        goto l60;
+                    if (random_roll_screen != 100 && is_recruited(species("Armadillomon"))) {
+                        store_random(random_roll_screen, 99);
+                        if (random_roll_screen <= 29) {
+                            random_roll_screen = 100;
+                            store_random(treasure_hunt.cheap_roll, 99);
+                            store_random(treasure_hunt.pricey_roll, 99);
+                            goto l60;
+                        }
                     }
                     treasure_hunt.cheap_ordered = false;
                     treasure_hunt.pricey_ordered = false;

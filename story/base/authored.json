@@ -3,8 +3,8 @@
   "files": {
     "maphead/hooks.py": {
       "original_sha256": "2d1fc044397c01f82b53687ecabaaeecbf629b934a2e2ccfa33dddbf4b3605f1",
-      "authored_sha256": "8de21ab8e0396eadf66e83bb5e96bb3c325fecff28c36b57be05eb91179cf7e2",
-      "reason": "Optional partner naming prompts and canyon bandit battle music only while the encounter remains unbeaten; curling cups: a cup match brings its own rivals to the rink, and chips that do not fit in the inventory are kept and handed back; The post-game rematch stations hold the Chaos Generals (ChaosGreymon in the fortress room, ChaosPiedmon in the mansion basement, ChaosSeadramon in the ice hall); with NEW DIGIMON off the engine turns them back into Machinedramon; Piximon, Mamemon and MetalMamemon visit one time in ten, not one in thirty"
+      "authored_sha256": "e7d0e5224509eb1fdadd8425bf887b997667a02078d42a530dd5506e7634fd44",
+      "reason": "Optional partner naming prompts and canyon bandit battle music only while the encounter remains unbeaten; curling cups: a cup match brings its own rivals to the rink, and chips that do not fit in the inventory are kept and handed back; The post-game rematch stations hold the Chaos Generals (ChaosGreymon in the fortress room, ChaosPiedmon in the mansion basement, ChaosSeadramon in the ice hall); with NEW DIGIMON off the engine turns them back into Machinedramon; Piximon, Mamemon and MetalMamemon visit one time in ten, not one in thirty; Sukamon is on File City's top map from 16:00 to 20:00, no longer at night; Kokatorimon is there from 06:00 to 16:00 until first talked to (all day before) and from 06:00 to 08:00 afterwards (04:00 to 07:00 before); Koromon at the Green Gym only until Kotemon is recruited (it takes his place)"
     },
     "zones/beetle-land/s103-107/script.py": {
       "original_sha256": "4b5406983586f8b5d9328e63b1c6b3b9cc41b6da32a69d1b0c73d0d9e7d5f6e4",
@@ -128,13 +128,13 @@
     },
     "zones/treasure-hunt/s169-209/script.py": {
       "original_sha256": "e29ef8223c6302b57ba28d3bd79fdf64b1a3d9144fc4e5b84ded559fea072a7e",
-      "authored_sha256": "9565e2fb0a7dfa022752cf4ea2f00ce3aa4fbc5a4e255dc5de968fbddbc3e414",
-      "reason": "Treasure hunts of one and three days, with their own prize tables and Gabumon's extra item"
+      "authored_sha256": "5ccaad24a34843aecd7b98ff98cf006ccf42890a69f6567cdc2a4a0a77fc1fd4",
+      "reason": "Treasure hunts of one and three days, with their own prize tables, another table with Gabumon and Armadillomon's chance of a different second item; a full bag opens the item menu to make room (a cancel keeps the order)"
     },
     "zones/libraries/s205/script.py": {
       "original_sha256": "3525be44cb3387ce1f173d83a75df22ab47720e7b3ac22fb7a19e00ed623c696",
-      "authored_sha256": "56770b4e1c04210446b9bef08211035825192b3ff645a8600651ea0ea466c595",
-      "reason": "Treasure hunts of one and three days, with their own prize tables and Gabumon's extra item"
+      "authored_sha256": "775e1cd7f91e21390282c0c55dfbc148715539d2e049463fbb4d89ddf100be3e",
+      "reason": "Treasure hunts of one and three days, with their own prize tables, another table with Gabumon and Armadillomon's chance of a different second item; a full bag opens the item menu to make room (a cancel keeps the order)"
     },
     "zones/libraries/s212/script.py": {
       "original_sha256": "157f9981486d5958fd0bbda3cc7e2f33627059042419edc3998013616b7c498f",

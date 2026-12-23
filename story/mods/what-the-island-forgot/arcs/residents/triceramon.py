@@ -50,11 +50,13 @@ def challenge():
 def talk():
     if recruited(Species.Triceramon):
         challenge()
+    elif not meteormon_checked:     # Meteormon (Ancient Speedy Region 86) not beaten yet: only a line, no fight
+        say(t("triceramon.before1"))
     else:
         say("It goes there.")
         tamer.say("Why there?")
         say("It goes there.")
         if fight(triceramon, escape=False) == "won":
-            say("You have good shoulders. There is more rock in the city?")
+            say(t("triceramon.win"))
             walk_away(-128, -1500, looks=3)
             send_to_city(line="Triceramon joined the city!", species=Species.Triceramon, camera=False)
