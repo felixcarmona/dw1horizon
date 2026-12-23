@@ -613,6 +613,9 @@ Horizon's three extra landings (patch "Birdramon spots", rows in `content/tables
   MIHA03 (123, 680) tile (51,43), DGHA02 (-2006, 3719) tile (29,12), GKYO01 (-2642, 1459) tile (23,35).
 - **Coming back**: `changeMap` sets the previous screen after 207 to a neighbour whose exit leads into the target:
   21 → (19 MIHA01, exit 2), 35 → (34 DGHA01, exit 0), 140 → (139 STIC02, exit 1).
+- **Told in the story**: Hawkmon, in Birdra Transport once recruited, tells of the new spots on his first talk
+  (story bit `HAWKMON_SPOTS_TOLD` = 0x9040, `story/mods/what-the-island-forgot/city/birdra-transport.py`); every later
+  talk is his flight log.
 
 ## Chests, doors and other objects
 

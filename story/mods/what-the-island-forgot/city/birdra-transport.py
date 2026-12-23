@@ -4,14 +4,21 @@ from dw import *
 from dw.names import *
 from dw.text import text
 from dw.base.birdra_transport import transport, leomon, birdramon
-from ..state import challenger, new_challenger, memories, m8_birdramon, memory_news, CH_LEOMON, CH_HAWKMON, CARD_RIVAL_LEOMON
+from ..state import challenger, new_challenger, memories, m8_birdramon, memory_news, CH_LEOMON, CH_HAWKMON, CARD_RIVAL_LEOMON, HAWKMON_SPOTS_TOLD
 
 hawkmon = transport.npc(Species.Hawkmon, at=(250, -350), behaves_like=leomon, when=recruited(Species.Hawkmon))
 
 
 @hawkmon.on_talk
 def talk():
-    say("Birdramon flies, I write it down. From this window I see the whole city.", "Still nobody asks, but now I keep a log.")
+    # The first talk after he is recruited tells of the three landings he found with Birdramon (shown in the menu once
+    # he is recruited, docs/reference/world.md "Birdramon"); every later talk is the log. The two say() lines swap
+    # freely (the story language wants the words in place: no string constants).
+    if not trigger(HAWKMON_SPOTS_TOLD):     # a story bit: once per save
+        say("I helped Birdramon find new secure landing spots.")
+        trigger(HAWKMON_SPOTS_TOLD).set()
+    else:
+        say("Birdramon flies, I write it down.", "Nobody asks, but I keep a log.")
 
 
 @birdramon.on_talk(when=not m8_birdramon and engine.prosperity >= 35, scene=True)
