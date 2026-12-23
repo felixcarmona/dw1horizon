@@ -1,4 +1,4 @@
-From e51020f48a2c71043318677712b5b942cc8cd444 Mon Sep 17 00:00:00 2001
+From abac9ee43d8595092c58246aeff88585199a3ff7 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Wed, 23 Dec 2026 16:30:36 +0000
 Subject: [PATCH] Rest and time skips: the clock runs hour by hour and a skip
@@ -10,14 +10,14 @@ Every hour a script skips runs the real clock (day, year and their rolls include
  include/dw/level.h            |   5 +-
  include/dw/mod_qol.h          |   1 +
  include/dw/script.h           |   1 +
- src/main/clock.c              |  63 ++++++----
- src/main/partner_impl.c       | 223 +++++++++++++++-------------------
+ src/main/clock.c              |  63 +++++-----
+ src/main/partner_impl.c       | 217 +++++++++++++++-------------------
  src/main/script_interp.c      |   8 +-
  src/main/script_textbox.c     |  35 ++++++
- src/shop/script_menu.c        | 114 ++++++++++++++++-
+ src/shop/script_menu.c        | 114 +++++++++++++++++-
  text/main/script_textbox.yaml |  19 +++
  text/shop/script_menu.yaml    |   6 +
- 11 files changed, 318 insertions(+), 158 deletions(-)
+ 11 files changed, 318 insertions(+), 152 deletions(-)
  create mode 100644 text/main/script_textbox.yaml
 
 diff --git a/include/dw/clock.h b/include/dw/clock.h
@@ -155,7 +155,7 @@ index 19ef4b89..1b13e02d 100644
  	}
  
 diff --git a/src/main/partner_impl.c b/src/main/partner_impl.c
-index 49247078..096efb3a 100644
+index 9755aeae..a2fd4d49 100644
 --- a/src/main/partner_impl.c
 +++ b/src/main/partner_impl.c
 @@ -473,11 +473,7 @@ void handleWildPoop(void);
@@ -268,7 +268,7 @@ index 49247078..096efb3a 100644
  		PARTNER_PARA.careMistakes += careAmt(MOD_CARE_SLEEP_LATE_MISTAKES);
  		updateConditionAnimation();
  		modTamerLevelEvent(MOD_TL_SLEEPS_LATE_CHANCE, -1); /* MOD (tamer level as data) */
-@@ -2194,101 +2202,64 @@ void tickDeathCondition(void)
+@@ -2201,95 +2209,64 @@ void tickDeathCondition(void)
  	callScriptSection(0, 0x4de, 0);
  }
  
@@ -334,10 +334,7 @@ index 49247078..096efb3a 100644
  	}
 -	if ((PARTNER_PARA.condition & 4) != 0) {
 -		PARTNER_PARA.starvationTimer -= (int16_t)(hours * careAmt(MOD_CARE_SKIP_STARVE));
--		if ((PARTNER_PARA.starvationTimer <= 0) &&
--		    (PARTNER_PARA.energyLevel <
--		     RAISE_ROW(PARTNER_ENTITY.digimonEntity.entity.type).energyThreshold))
--			PARTNER_PARA.careMistakes++;
+-		checkStarvation();
 -	} else {
 -		PARTNER_PARA.foodLevel -= (int16_t)(hours * careAmt(MOD_CARE_SKIP_FOOD));
 +	if (n > 0) {
@@ -393,10 +390,7 @@ index 49247078..096efb3a 100644
 -	}
 -	if ((PARTNER_PARA.condition & 4) != 0) {
 -		PARTNER_PARA.starvationTimer -= (int16_t)(rawHours * careAmt(MOD_CARE_SKIP_STARVE));
--		if ((PARTNER_PARA.starvationTimer <= 0) &&
--		    (PARTNER_PARA.energyLevel <
--		     RAISE_ROW(PARTNER_ENTITY.digimonEntity.entity.type).energyThreshold))
--			PARTNER_PARA.careMistakes++;
+-		checkStarvation();
 -	} else {
 -		PARTNER_PARA.foodLevel -= (int16_t)(rawHours * careAmt(MOD_CARE_SKIP_FOOD));
 -	}
