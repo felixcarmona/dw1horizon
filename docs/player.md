@@ -148,7 +148,7 @@ or the pad's arrows with Cross, Circle or START choose, Triangle (or Escape) goe
   - a `.zip` with any of those.
 
   Anything else is refused with a message that says why (a save state is not a memory card: save inside the game).
-- ⚙ settings, in four sections (each a screen of cards, the back arrow returns to the sections): DISPLAY (resolution, aspect ratio, auto resolution, PGXP, texture filter), GAME AND SOUND (game speed, volume, auto pause), TOUCH (only with a touch screen: button size, opacity, edit layout, movement) and SYSTEM (language, auto update, screenshot, diagnostics). **Resolution**: the 3D's internal resolution, 1X (the console's own, 240 lines) to 4X (8X on a
+- ⚙ settings, in four sections (each a screen of cards, the back arrow returns to the sections): DISPLAY (resolution, aspect ratio, auto resolution, PGXP, texture filter, show FPS), GAME AND SOUND (game speed, volume, auto pause), TOUCH (only with a touch screen: button size, opacity, edit layout, movement) and SYSTEM (language, auto update, screenshot, diagnostics). **Resolution**: the 3D's internal resolution, 1X (the console's own, 240 lines) to 4X (8X on a
   computer). It changes at once and goes to `settings.txt` in the saves folder (`scale N`); with no choice the program
   takes the screen's height / 240 (2X-3X on Android, 2X-8X on a computer: 4X is too much for some handheld GPUs while
   the game loads: one tested drops to 41 fps there, 59 at 3X). `--scale N` and `options.txt` still win
@@ -525,6 +525,8 @@ SETTINGS has these cards after AUTO UPDATE (names are constants in `overlay.c`);
   frame when the focus is back. It is its own flag, apart from the one that decides whether `resume.state` is kept. On
   Android NO cannot keep the game running in the background: SDL blocks the app's loop there, so the setting changes
   nothing. `--focus-test LOST_MS:GAINED_MS` pushes synthetic focus events for the test.
+- SHOW FPS: YES (default) or NO, key `show_fps`. The small frame rate counter in the top left corner. Test:
+  `tools/player/test_show_fps.py`.
 - PGXP: YES or NO (default), key `pgxp`. DuckStation's geometry correction: the core's `swanstation_GPU_PGXPEnable`,
   applied at once.
 - TEXTURE FILTER: OFF (default), JINC2 or XBR, key `filter` (`off`, `jinc2`, `xbr`): the core's

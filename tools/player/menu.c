@@ -51,7 +51,7 @@ static int asked;   /* the button whose key was asked for last */   /* S_KEYS: a
 
 typedef struct { int icon, icon2, action, word; } Card;
 enum { A_CONTINUE = 100, A_CONTROLS, A_CARD, A_CHECK, A_NEW, A_SETTINGS, A_RESOLUTION, A_TSIZE, A_TALPHA, A_ASPECT, A_STICK,
-       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_SPEED, A_AUTOUPD, A_AUTO_YES, A_AUTO_NO, A_VOLUME, A_AUTOPAUSE, A_AUTORES, A_FFSOUND, A_EXTRA, A_PGXP, A_XBR, A_SHOT, A_DIAG, A_LANGUAGE, A_EDIT, A_SEC_DISPLAY, A_SEC_GAME, A_SEC_TOUCH, A_SEC_SYSTEM, A_PRESET /* + KEYS_ */,
+       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_SPEED, A_AUTOUPD, A_AUTO_YES, A_AUTO_NO, A_VOLUME, A_AUTOPAUSE, A_AUTORES, A_FFSOUND, A_EXTRA, A_SHOWFPS, A_PGXP, A_XBR, A_SHOT, A_DIAG, A_LANGUAGE, A_EDIT, A_SEC_DISPLAY, A_SEC_GAME, A_SEC_TOUCH, A_SEC_SYSTEM, A_PRESET /* + KEYS_ */,
        A_SCALE = 200 /* + N */, A_WIDE = 250 /* + WIDE_ */, A_SIZE = 300 /* + percent */, A_ALPHA = 500 /* + percent */, A_SPEEDX = 700 /* + 1, 2 or 4 */, A_VOLX = 900 /* + percent */, A_YN = 1100 /* + 2 * YN_ setting + 0 yes, 1 no */, A_FILTERX = 1200 /* + FILTER_ */, A_LANGX = 1300 /* + LANG_, or + 99 for AUTO */, A_STICKX = 1400 /* + 0 D-pad, + 1 joystick, + 2 both */ };
 enum { YN_PAUSE, YN_RES, YN_PGXP };
 static const Card main_cards[] = {{I_PLAY, -1, A_CONTINUE, T_RESUME}, {I_GAMEPAD, I_KEYBOARD, A_CONTROLS, T_CONTROLS},
@@ -81,6 +81,8 @@ int menu_auto_pause = 1;
 static const Card autores_card = {I_SCREEN, -1, A_AUTORES, T_AUTO_RESOLUTION};
 static const Card autores_cards[] = {{I_CHECK, -1, A_YN + 2 * YN_RES, T_YES}, {I_FAIL, -1, A_YN + 2 * YN_RES + 1, T_NO}};
 int menu_auto_res = 1;
+static const Card showfps_card = {I_SCREEN, -1, A_SHOWFPS, T_SHOW_FPS};
+int menu_show_fps = 1;
 /* PGXP (a graphics option of the emulator DuckStation): off by default, a yes/no; TEXTURE FILTER: off, JINC2 or xBR */
 static const Card pgxp_card = {I_SCREEN, -1, A_PGXP, T_PGXP};
 static const Card pgxp_cards[] = {{I_CHECK, -1, A_YN + 2 * YN_PGXP, T_YES}, {I_FAIL, -1, A_YN + 2 * YN_PGXP + 1, T_NO}};
@@ -203,9 +205,9 @@ static const Card *cards(int *n) {
     *n = k; return sc;
   }
   case S_SEC_DISPLAY: {
-    static Card sc[5];
-    sc[0] = settings_cards[0]; sc[1] = settings_cards[1]; sc[2] = autores_card; sc[3] = pgxp_card; sc[4] = xbr_card;
-    *n = 5; return sc;
+    static Card sc[6];
+    sc[0] = settings_cards[0]; sc[1] = settings_cards[1]; sc[2] = autores_card; sc[3] = pgxp_card; sc[4] = xbr_card; sc[5] = showfps_card;
+    *n = 6; return sc;
   }
   case S_SEC_GAME: {
     static Card sc[4];
@@ -278,9 +280,9 @@ static int list_title(void) {
   }
   return -1;
 }
-static bool is_toggle(int action) { return action == A_FFSOUND || action == A_EXTRA || action == A_AUTOPAUSE || action == A_AUTORES || action == A_PGXP || action == A_AUTOUPD; }
+static bool is_toggle(int action) { return action == A_FFSOUND || action == A_EXTRA || action == A_AUTOPAUSE || action == A_AUTORES || action == A_SHOWFPS || action == A_PGXP || action == A_AUTOUPD; }
 static int toggle_value(int action) {
-  return action == A_FFSOUND ? menu_ff_sound : action == A_EXTRA ? overlay_touch_extra : action == A_AUTOPAUSE ? menu_auto_pause : action == A_AUTORES ? menu_auto_res : action == A_PGXP ? menu_pgxp : menu_auto_update;
+  return action == A_FFSOUND ? menu_ff_sound : action == A_EXTRA ? overlay_touch_extra : action == A_AUTOPAUSE ? menu_auto_pause : action == A_AUTORES ? menu_auto_res : action == A_SHOWFPS ? menu_show_fps : action == A_PGXP ? menu_pgxp : menu_auto_update;
 }
 /* the word that says what a row is set to now (-1: none) */
 static int row_value(int action) {
@@ -291,7 +293,7 @@ static int row_value(int action) {
   case A_ASPECT: return wide_cards[menu_wide].icon;
   case A_SPEED: return menu_speed == 4 ? T_X4 : menu_speed == 2 ? T_X2 : T_X1;
   case A_VOLUME: return menu_volume <= 0 ? T_MUTE : menu_volume < 38 ? T_V25 : menu_volume < 63 ? T_V50 : menu_volume < 88 ? T_V75 : T_V100;
-  case A_FFSOUND: case A_EXTRA: case A_AUTOPAUSE: case A_AUTORES: case A_PGXP: case A_AUTOUPD: return toggle_value(action) ? T_YES : T_NO;
+  case A_FFSOUND: case A_EXTRA: case A_AUTOPAUSE: case A_AUTORES: case A_SHOWFPS: case A_PGXP: case A_AUTOUPD: return toggle_value(action) ? T_YES : T_NO;
   case A_XBR: return xbr_cards[menu_filter].word;
   case A_TSIZE:
     for (size_t i = 0; i < sizeof tsize_cards / sizeof *tsize_cards; i++) if (tsize_cards[i].action == A_SIZE + overlay_touch_size) return tsize_cards[i].word;
@@ -658,6 +660,7 @@ static int act(int i) {
   case A_EXTRA: overlay_touch_extra = !overlay_touch_extra; return MENU_TOUCHPAD;
   case A_AUTOPAUSE: menu_auto_pause = !menu_auto_pause; return MENU_AUTOPAUSE;   /* a yes/no: it switches where it is */
   case A_AUTORES: menu_auto_res = !menu_auto_res; return MENU_AUTORES;
+  case A_SHOWFPS: menu_show_fps = !menu_show_fps; return MENU_SHOWFPS;
   case A_PGXP: menu_pgxp = !menu_pgxp; return MENU_GRAPHICS;
   case A_XBR: go(S_XBR); return MENU_NONE;
   case A_LANGUAGE: go(S_LANG); return MENU_NONE;

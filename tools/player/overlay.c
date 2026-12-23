@@ -1450,7 +1450,7 @@ Uint32 overlay_note_until;
 
 /* the frame rate, small, in the top left corner: "60 FPS" */
 static void draw_fps(int ww, int wh) {
-  if (overlay_fps < 0) return;
+  if (overlay_fps < 0 || !menu_show_fps) return;
   char buf[32];
   snprintf(buf, sizeof buf, "%d %s", overlay_fps > 999 ? 999 : overlay_fps, tr(T_FPS));
   float gh = (ww < wh ? ww : wh) * 0.022f;
