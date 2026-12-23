@@ -29,8 +29,9 @@ import zipfile  # noqa: E402
 RAW = 2352
 
 
-def image(boot, sector=RAW, sectors=24, extra=b''):
-    """A minimal ISO 9660 image whose SYSTEM.CNF boots `boot` (raw Mode 2 or 2048-byte sectors)."""
+def image(boot, sector=RAW, sectors=24, extra=b'', root=()):
+    """A minimal ISO 9660 image whose SYSTEM.CNF boots `boot` (raw Mode 2 or 2048-byte sectors); `root`: more file
+    names of its root directory."""
     def data_sector(payload):
         payload = payload.ljust(2048, b'\0')
         if sector == RAW:
@@ -40,6 +41,10 @@ def image(boot, sector=RAW, sectors=24, extra=b''):
     rec = bytearray(34 + 12)
     rec[0] = len(rec); rec[2:6] = (20).to_bytes(4, 'little'); rec[10:14] = len(cnf).to_bytes(4, 'little')
     rec[32] = 12; rec[33:45] = b'SYSTEM.CNF;1'
+    for name in root:
+        more = bytearray(33 + len(name) + 1 - len(name) % 2)
+        more[0] = len(more); more[32] = len(name); more[33:33 + len(name)] = name
+        rec += more
     pvd = bytearray(2048); pvd[0] = 1; pvd[1:6] = b'CD001'
     pvd[158:162] = (18).to_bytes(4, 'little'); pvd[166:170] = (2048).to_bytes(4, 'little')
     sectors_data = [b''] * sectors
@@ -124,9 +129,20 @@ class Images(unittest.TestCase):
         self.assertEqual(desktop.boot_and_layout(self.write('b.iso', image('SLES_039.36', 2048))), ('SLES_039.36', 2048))
         self.assertEqual(desktop.boot_and_layout(self.write('c.bin', b'\0' * RAW * 20)), (None, None))
 
+    def test_horizon_files_are_not_on_the_original_disc(self):
+        root = Path(__file__).resolve().parents[1]
+        layout = (root / 'tools/disc-layout.xml').read_text()
+        page = (root / 'web/js/disc.js').read_text()
+        for name in desktop.HORIZON_FILES:
+            self.assertNotIn(name.decode(), layout)
+            self.assertIn(f"'{name.decode()}'", page)
+
     def test_identify_messages(self):
         cases = [('dw1.bin', image('SLUS_010.32'), 'why.badDump'),        # Digimon World, not the redump dump
                  ('dw1.iso', image('SLUS_010.32', 2048), 'why.isoDw1'),
+                 ('horizon.bin', image('SLUS_010.32', root=[b'DGORIG.SCN;1']), 'why.alreadyPatched'),
+                 ('horizon.iso', image('SLUS_010.32', 2048, root=[b'DGORIG.SCN;1']), 'why.alreadyPatched'),
+                 ('horizon-eu.bin', image('SLES_029.14', root=[b'ABS.BIN;1', b'MHORIG.SCN;1']), 'why.alreadyPatched'),
                  ('other.bin', image('SCUS_944.26'), 'why.otherGame'),
                  ('best.bin', image('SLPS_917.12'), 'why.useInstead'),   # PlayStation the Best: no supported release
                  ('junk.bin', b'\1' * 5000, 'why.notImage')]

@@ -266,6 +266,28 @@ def boot_and_layout(image):
     return None, None
 
 
+# Files in the root directory of every Digimon World: Horizon disc since v0.0.1, and of no original release
+# (web/js/disc.js keeps the same list).
+HORIZON_FILES = (b'DGORIG.SCN', b'MHORIG.SCN')
+
+
+def is_horizon(image, sector):
+    """Whether a Digimon World image is one this patcher already made."""
+    off = 24 if sector == RAW else 0
+    with open(image, 'rb') as f:
+        def data(lba):
+            f.seek(lba * sector + off); return f.read(DATA)
+        pvd = data(16)
+        ext = int.from_bytes(pvd[158:162], 'little'); ln = int.from_bytes(pvd[166:170], 'little')
+        for k in range(min(16, -(-ln // DATA))):
+            d = data(ext + k); p = 0
+            while p < len(d) and d[p]:
+                rec = d[p:p + d[p]]; p += d[p]
+                if len(rec) > 33 and rec[33:33 + rec[32]].upper().split(b';')[0] in HORIZON_FILES:
+                    return True
+    return False
+
+
 def sha1_file(path, progress=None, cancel=None):
     h, done, size = hashlib.sha1(), 0, max(1, os.path.getsize(path))
     with open(path, 'rb') as f:
@@ -334,6 +356,8 @@ def identify(path, progress=None, cancel=None, converting=None):
         raise Problem('why.otherGame', serial=boot.replace('_', '-').replace('.', ''))
     game = cands[0][0]
     size, mtime = stamp(image)
+    if game == 'us' and is_horizon(image, sector):
+        raise Problem('why.alreadyPatched', game)
     if game == 'us' and sector == DATA:
         raise Problem('why.isoDw1', game)
     supported = [c for c in cands if c[3]]
