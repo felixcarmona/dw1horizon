@@ -214,7 +214,7 @@ TABLES = [
 ]
 
 _SMALL_COUNTS = {'cardArt': 64, 'cardReal': 64, 'cards': 66, 'cardPrices': 5, 'shopMaps': 8, 'arenaMaps': 2, 'shopkeepers': 11, 'recyclableItems': 78,
-                 'birdraTransport': 6, 'initialInventoryItems': 30, 'initialInventoryAmounts': 30, 'defaultInventoryItems': 30,
+                 'birdraTransport': 9, 'initialInventoryItems': 30, 'initialInventoryAmounts': 30, 'defaultInventoryItems': 30,
                  'defaultInventoryAmounts': 30, 'sleepPatterns': 8, 'statLimits': 22, 'targetAttackerChance': 4,
                  'statGainEnemyFactors': 4, 'healingValues': 4, 'healEffectVariant': 4, 'mojyamonGives': 12, 'mojyamonTakes': 12,
                  'babies': 8, 'reincarnationBabies': 4, 'vsBattleCounts': 4, 'concaveScreens': 18,
@@ -222,6 +222,9 @@ _SMALL_COUNTS = {'cardArt': 64, 'cardReal': 64, 'cards': 66, 'cardPrices': 5, 's
                  'slotReels': 3, 'slotReelsb': 3, 'slotAssist': 10, 'slotAssistb': 10, 'conditionFxOffsets': 177, 'auraTypes': 129, 'auraTypesStd': 129, 'auraTypesVs': 129,
                  'trainingSpots112': 7, 'trainingSpots112b': 7, 'trainingSpots78': 3, 'trainingSpots78b': 3, 'trainingSpots165': 2, 'trainingSpots165b': 2, 'trainingSpots107': 3, 'trainingSpots107b': 3, 'trainingSpots108': 3, 'trainingSpots108b': 3, 'trainingSpots99': 3, 'trainingSpots99b': 3, 'trainingSpots119': 2, 'trainingSpots119b': 2, 'curlingWeights': 4, 'curlingStartTypes': 10, 'curlingRingPoints': 4, 'curlingRings': 4, 'curlingObstacleX': 3}
 TABLES += [(k, f, sym, struct.calcsize(fmt) * _SMALL_COUNTS[k]) for k, f, sym, fmt, _ in SMALL_TABLES]
+# tables the mod grew: the original executable's rows (original_symbols reads only those; a compiled one has its ELF size)
+_ORIGINAL_COUNTS = {'birdraTransport': 6}          # Birdramon spots: 3 more landings after the original's 6
+_ORIGINAL_SIZES = {k: struct.calcsize(fmt) * _ORIGINAL_COUNTS[k] for k, _, _, fmt, _ in SMALL_TABLES if k in _ORIGINAL_COUNTS}
 ORIGINAL_NAMES = {'SPECIES_BATTLE_MUSIC': 'ENEMY_MUSIC_MAPPING'}       # a table renamed by the mod
 TABLES += [('cityResidents', 'SLUS_010.32', 'CITY_RESIDENTS', 14), ('residentChallenges', 'SLUS_010.32', 'MOD_CHALLENGE', 154),
            ('residentChallengeFight', 'BTL_REL.BIN', 'BTL_CHALLENGE_FIGHT', 8)]
@@ -240,7 +243,7 @@ def original_symbols():
         for line in open(os.path.join(ROOT, 'decomp/config/us', f)):
             m = re.match(r'(\w+)\s*=\s*(0x[0-9A-Fa-f]+);', line)
             if m: out.setdefault(m.group(1), int(m.group(2), 16))
-    return {t: (out[ORIGINAL_NAMES.get(sym, sym)], size) for t, _, sym, size in TABLES
+    return {t: (out[ORIGINAL_NAMES.get(sym, sym)], _ORIGINAL_SIZES.get(t, size)) for t, _, sym, size in TABLES
             if size is not None and ORIGINAL_NAMES.get(sym, sym) in out}
 
 

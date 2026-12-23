@@ -1,4 +1,12 @@
 {
   "file": "MAP/MAP2/MIHA03.MAP",
-  "digimon": []
+  "digimon": [],
+  "warps": [
+    {
+      "exit": 9,
+      "before": {"x": 0, "y": 0, "z": 0, "rotation": 0, "targetMap": -1, "targetExit": -1},
+      "after": {"x": 123, "y": 0, "z": 680, "rotation": 0, "targetMap": -1, "targetExit": -1},
+      "reason": "Birdramon's landing (BIRDRA_TRANSPORT_TARGETS, exit 9, docs/reference/world.md \"Birdramon\"): tile (51,43), the open middle of the Spore Area; facing south"
+    }
+  ]
 }

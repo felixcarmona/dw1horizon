@@ -35,6 +35,11 @@ class SporeAreaLink(unittest.TestCase):
                 self.assertEqual((new.warps[slot]['targetMap'], new.warps[slot]['targetExit']), now)
                 t[name, slot] = now
                 new.warps[slot]['targetMap'], new.warps[slot]['targetExit'] = was
+            if name == 'MIHA03':
+                # Birdramon's landing (content/maps/MIHA03.json "warps"): exit 9, unused on the disc, gets a position
+                self.assertEqual(old.warps[9], {'x': 0, 'y': 0, 'z': 0, 'rotation': 0, 'targetMap': -1, 'targetExit': -1})
+                self.assertEqual(new.warps[9], {'x': 123, 'y': 0, 'z': 680, 'rotation': 0, 'targetMap': -1, 'targetExit': -1})
+                new.warps[9] = dict(old.warps[9])
             self.assertEqual(new.build(), old.build())
         # 233.2 <-> 21.0 and 19.2 -> 21.2 -> 19.2: every new edge arrives at a warp that is used and leads on.
         self.assertEqual(t['MIHA05', 2], (21, 0))

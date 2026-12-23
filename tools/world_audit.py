@@ -402,6 +402,17 @@ class World:
                              'docs/reference/world.md:Birdramon transport', 'transport'))
         original = self.gates(base)
         horizon = list(original)
+        # Horizon's landings after the original six (content/tables/shops.json "birdraTransport", BIRDRA_TRANSPORT_TARGETS):
+        # a trigger 0x8000 + species is that species' recruited bit (getTriggerOffset).
+        species = naming.enum_members('species')
+        rows = json.loads((ROOT / 'content/tables/shops.json').read_text())['birdraTransport'][6:]
+        landings = []
+        for r in rows:
+            gate = (f"recruited(Species.{species[r['trigger'] - 0x8000]})" if r['trigger'] >= 0x8000
+                    else f"trigger({r['trigger']})")
+            landings.append(Edge(207, r['map'], r['unk1'], f"recruited(Species.Birdramon) and {gate} and money >= {r['cost']}",
+                                'content/tables/shops.json:birdraTransport', 'transport'))
+        horizon += self.gates(landings)
         horizon += self.new_maps() + self.script_edges(mod_paths)
         # Replacement collision tiles and variant aliases are part of the recipes.
         horizon = [e for e in horizon if not (e.kind == 'map' and (e.source, e.slot) in {(14, 0), (34, 2), (41, 1), (303, 0), (233, 2), (21, 0), (19, 2)})]
