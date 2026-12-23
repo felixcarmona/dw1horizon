@@ -45,8 +45,14 @@ void dailyPStatTrigger(void) { daily++; }
 void updateMinuteHand(int h, int m) { assert(h >= 0 && h < 24); }
 void initializeDaytimeTransition(int t) { }
 void tickConditionBoundaries(void) { }
+#define TRAIT_TIRELESS 0
+#define MOD_TRAIT(t) 0
+#define MOD_CARE_HUNGER_STARVE_MISTAKES 95
+int careAmt(int slot) { return 1; }
+void setFoodTimer(int type) { }
 '''
-    for name, path in [('TRN_advanceTrainingTime', 'src/trn/trn_reward.c'),
+    for name, path in [('checkStarvation', 'src/main/partner_impl.c'),
+                       ('TRN_advanceTrainingTime', 'src/trn/trn_reward.c'),
                        ('TRN2_advanceTrainingTime', 'src/trn2/trn2_hud.c')]:
         code += '\n' + function((work / path).read_text(), name)
     code += r'''
@@ -80,6 +86,17 @@ int main(void) {
    }
   }
  }
+ /* A missed meal is one mistake: the session that runs the deadline out ends the hunger, so neither the next
+  * session nor the hours count it again. */
+ for (int gym=0; gym<2; gym++) {
+  PARTNER_PARA.condition=4; PARTNER_PARA.starvationTimer=0; PARTNER_PARA.careMistakes=0;
+  PARTNER_PARA.energyLevel=0; raise.energyThreshold=50; raise.energyUsage=0;
+  gyms[gym](0,0,0);
+  gyms[gym](0,0,0);
+  checkStarvation();
+  assert(PARTNER_PARA.careMistakes==1 && !(PARTNER_PARA.condition & 4));
+ }
+ puts("PASS: a missed meal is one care mistake");
  puts("PASS: both gyms, every year/day/hour, minute 0/59; one daily reset and age increment at midnight");
 }
 '''

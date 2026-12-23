@@ -1,0 +1,146 @@
+From 721a3e3cde2d81b344579212f160fc47e94b8e0b Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Wed, 23 Dec 2026 18:39:52 +0000
+Subject: [PATCH] A missed meal is one care mistake
+
+---
+ include/dw/partner.h    |  1 +
+ src/main/partner_impl.c | 35 ++++++++++++++++++-----------------
+ src/main/tamer.c        |  6 +-----
+ src/trn/trn_reward.c    |  6 +-----
+ src/trn2/trn2_hud.c     |  6 +-----
+ 5 files changed, 22 insertions(+), 32 deletions(-)
+
+diff --git a/include/dw/partner.h b/include/dw/partner.h
+index 7da2905..1b63bc3 100644
+--- a/include/dw/partner.h
++++ b/include/dw/partner.h
+@@ -62,6 +62,7 @@ void partnerTick(int32_t instanceId);
+ void updateConditionAnimation(void);
+ void partnerSetState(int32_t state);
+ void setSomeDyingState(void);
++void checkStarvation(void); /* MOD (missed meal) */
+ int32_t partnerGetState(void);
+ void partnerStartAnimation(int32_t animId);
+ void callDigimonRoutine(int32_t routine);
+diff --git a/src/main/partner_impl.c b/src/main/partner_impl.c
+index 4924707..9755aea 100644
+--- a/src/main/partner_impl.c
++++ b/src/main/partner_impl.c
+@@ -1753,6 +1753,21 @@ int32_t partnerWillRefuseItem(void)
+ 	return 0;
+ }
+ 
++/* MOD (missed meal): every path that runs the hunger deadline out (the hours, training, battle, a time skip) ends the
++ * hunger here, so one missed meal is one care mistake. */
++void checkStarvation(void)
++{
++	int32_t type = PARTNER_ENTITY.digimonEntity.entity.type;
++
++	if ((PARTNER_PARA.condition & 4) == 0 || PARTNER_PARA.starvationTimer > 0)
++		return;
++	setFoodTimer(type);
++	PARTNER_PARA.starvationTimer = 0;
++	PARTNER_PARA.condition &= ~4;
++	if (PARTNER_PARA.energyLevel < RAISE_ROW(type).energyThreshold)
++		PARTNER_PARA.careMistakes += careAmt(MOD_CARE_HUNGER_STARVE_MISTAKES);
++}
++
+ void tickHungerMechanics(void)
+ {
+ 	int32_t type = PARTNER_ENTITY.digimonEntity.entity.type;
+@@ -1777,15 +1792,7 @@ void tickHungerMechanics(void)
+ 		PARTNER_PARA.condition |= 4;
+ 		handleConditionBubble();
+ 	}
+-	if (((PARTNER_PARA.condition & 4) != 0) &&
+-	    (PARTNER_PARA.starvationTimer <= 0)) {
+-		setFoodTimer(type);
+-		PARTNER_PARA.starvationTimer = 0;
+-		PARTNER_PARA.condition &= ~4;
+-		if (PARTNER_PARA.energyLevel <
+-		    RAISE_ROW(PARTNER_ENTITY.digimonEntity.entity.type).energyThreshold)
+-			PARTNER_PARA.careMistakes += careAmt(MOD_CARE_HUNGER_STARVE_MISTAKES);
+-	}
++	checkStarvation();
+ 
+ 	if (PARTNER_PARA.energyLevel <= 0) {
+ 		if (careEveryRaw(MOD_CARE_HUNGER_WEIGHT_PERIOD)) {
+@@ -2217,10 +2224,7 @@ void skipHours(int16_t hours)
+ 	}
+ 	if ((PARTNER_PARA.condition & 4) != 0) {
+ 		PARTNER_PARA.starvationTimer -= (int16_t)(hours * careAmt(MOD_CARE_SKIP_STARVE));
+-		if ((PARTNER_PARA.starvationTimer <= 0) &&
+-		    (PARTNER_PARA.energyLevel <
+-		     RAISE_ROW(PARTNER_ENTITY.digimonEntity.entity.type).energyThreshold))
+-			PARTNER_PARA.careMistakes++;
++		checkStarvation();
+ 	} else {
+ 		PARTNER_PARA.foodLevel -= (int16_t)(hours * careAmt(MOD_CARE_SKIP_FOOD));
+ 	}
+@@ -2267,10 +2271,7 @@ void skipHours(int32_t hours)
+ 	}
+ 	if ((PARTNER_PARA.condition & 4) != 0) {
+ 		PARTNER_PARA.starvationTimer -= (int16_t)(rawHours * careAmt(MOD_CARE_SKIP_STARVE));
+-		if ((PARTNER_PARA.starvationTimer <= 0) &&
+-		    (PARTNER_PARA.energyLevel <
+-		     RAISE_ROW(PARTNER_ENTITY.digimonEntity.entity.type).energyThreshold))
+-			PARTNER_PARA.careMistakes++;
++		checkStarvation();
+ 	} else {
+ 		PARTNER_PARA.foodLevel -= (int16_t)(rawHours * careAmt(MOD_CARE_SKIP_FOOD));
+ 	}
+diff --git a/src/main/tamer.c b/src/main/tamer.c
+index 85a12cc..5b2a2bb 100644
+--- a/src/main/tamer.c
++++ b/src/main/tamer.c
+@@ -1046,11 +1046,7 @@ void advanceBattleTime(result)
+ 
+ 	if ((PARTNER_PARA.condition & 4) != 0) {
+ 		PARTNER_PARA.starvationTimer -= careGet(MOD_CARE_HUNGER_STARVE_PERIOD) > 0 ? careAmt(MOD_CARE_BATTLE_TIME) / careGet(MOD_CARE_HUNGER_STARVE_PERIOD) : 0;
+-		if ((PARTNER_PARA.starvationTimer < 1) &&
+-		    (PARTNER_PARA.energyLevel <
+-		     RAISE_ROW(PARTNER_ENTITY.digimonEntity.entity.type).energyThreshold)) {
+-			++PARTNER_PARA.careMistakes;
+-		}
++		checkStarvation();
+ 	} else {
+ 		PARTNER_PARA.foodLevel -= careGet(MOD_CARE_HUNGER_FOOD_PERIOD) > 0 ? careAmt(MOD_CARE_BATTLE_TIME) / careGet(MOD_CARE_HUNGER_FOOD_PERIOD) : 0;
+ 	}
+diff --git a/src/trn/trn_reward.c b/src/trn/trn_reward.c
+index c695052..a05a77e 100644
+--- a/src/trn/trn_reward.c
++++ b/src/trn/trn_reward.c
+@@ -772,11 +772,7 @@ void TRN_advanceTrainingTime(int16_t tiredGain, int16_t energyLoss, int16_t happ
+ 
+ 	if (PARTNER_PARA.condition & 4) {
+ 		PARTNER_PARA.starvationTimer -= TRN_amt(MOD_TR_STARVE);
+-		if (PARTNER_PARA.starvationTimer <= 0) {
+-			if (PARTNER_PARA.energyLevel < RAISE_ROW(PARTNER_ENTITY.digimonEntity.entity.type).energyThreshold) {
+-				PARTNER_PARA.careMistakes++;
+-			}
+-		}
++		checkStarvation();
+ 	} else {
+ 		PARTNER_PARA.foodLevel -= TRN_amt(MOD_TR_FOOD);
+ 	}
+diff --git a/src/trn2/trn2_hud.c b/src/trn2/trn2_hud.c
+index 948d20c..85c4e4e 100644
+--- a/src/trn2/trn2_hud.c
++++ b/src/trn2/trn2_hud.c
+@@ -257,11 +257,7 @@ void TRN2_advanceTrainingTime(int16_t tiredGain, int16_t energyLoss, int16_t hap
+ 
+ 	if (PARTNER_PARA.condition & 4) {
+ 		PARTNER_PARA.starvationTimer -= MOD_TRAIN2_RULES[MOD_TR_STARVE] > 0 ? MOD_TRAIN2_RULES[MOD_TR_STARVE] : 0;
+-		if (PARTNER_PARA.starvationTimer <= 0) {
+-			if (PARTNER_PARA.energyLevel < RAISE_ROW(PARTNER_ENTITY.digimonEntity.entity.type).energyThreshold) {
+-				PARTNER_PARA.careMistakes++;
+-			}
+-		}
++		checkStarvation();
+ 	} else {
+ 		PARTNER_PARA.foodLevel -= MOD_TRAIN2_RULES[MOD_TR_FOOD] > 0 ? MOD_TRAIN2_RULES[MOD_TR_FOOD] : 0;
+ 	}
+-- 
+2.55.0
+
