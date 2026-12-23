@@ -1064,7 +1064,7 @@
   {
     "id": 243,
     "screens": [
-      314
+      8
     ],
     "method": "Talk and win the fight.",
     "when": "Any time.",
@@ -1086,7 +1086,27 @@
       "story/mods/what-the-island-forgot/arcs/residents/starmon.py": [
         "species=Species.Starmon"
       ]
-    }
+    },
+    "location_variants": [
+      {
+        "source": "Screen.mt_panorama_spore_area_233",
+        "screens": [
+          233
+        ]
+      },
+      {
+        "source": "Screen.dragon_eye_lake_8",
+        "screens": [
+          8
+        ]
+      },
+      {
+        "source": "314",
+        "screens": [
+          314
+        ]
+      }
+    ]
   },
   {
     "id": 251,
