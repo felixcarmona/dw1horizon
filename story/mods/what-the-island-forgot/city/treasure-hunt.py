@@ -11,7 +11,7 @@ armadillomon = hunt.npc(Species.Armadillomon, at=(-450, 150), range=0, still=Tru
 
 @armadillomon.on_talk
 def talk():
-    say("Treasure! I swear there's treasure somewhere under this city!", "Drimogemon's tunnels go down a long way. I'm only checking.")
+    say("Treasure! I swear there's treasure somewhere under this city!", "Drimogemon's tunnels go down a long way. I'm helping him find some buried treasures.")
 
 
 # Resident challenges (content/tables/resident-challenges.json): the day Gabumon is out waiting at its old spot,
