@@ -29,18 +29,12 @@ def scene(hour, stirred, recruited=False):
                challenge_tapirmon=lambda: spoken.append('challenge'))
     npc = next(n.value for n in ast.walk(TREE) if isinstance(n, ast.Assign) and n.targets[0].id == 'tapirmon')
     present = eval(expr(next(k.value for k in npc.keywords if k.arg == 'when')), env)
-    handlers = []
-    for fn in (n for n in TREE.body if isinstance(n, ast.FunctionDef) and n.decorator_list):
-        deco = fn.decorator_list[0]
-        if ast.unparse(deco.func if isinstance(deco, ast.Call) else deco) != 'tapirmon.on_talk': continue
-        when = next((k.value for k in getattr(deco, 'keywords', []) if k.arg == 'when'), None)
-        handlers.append((fn, True if when is None else eval(expr(when), env)))
-    fired = next((fn for fn, ok in handlers if ok), None)
-    if present and fired:
-        fn = ast.FunctionDef(name=fired.name, args=fired.args, body=fired.body, decorator_list=[], type_params=[])
+    fn = next(n for n in TREE.body if isinstance(n, ast.FunctionDef) and n.name == 'talk')
+    if present:
+        fn = ast.FunctionDef(name='talk', args=fn.args, body=fn.body, decorator_list=[], type_params=[])
         ast.fix_missing_locations(fn)
         exec(compile(ast.Module(body=[fn], type_ignores=[]), str(MOD), 'exec'), env)
-        env[fired.name]()
+        env['talk']()
     return bool(present), spoken, bool(stirred), sent
 
 

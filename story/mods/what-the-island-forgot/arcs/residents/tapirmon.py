@@ -9,12 +9,6 @@ tapirmon_stirred = flag()
 tapirmon = lake.npc(Species.Tapirmon, at=(650, -2000), hp=1100, mp=2300, offense=390, defense=190, speed=80, brain=150, range=0, still=True, when=(not recruited(Species.Tapirmon) and (clock.hour >= 20 or clock.hour < 5 or tapirmon_stirred)) or new_challenger == CH_TAPIRMON, alone=not recruited(Species.Tapirmon) or new_challenger == CH_TAPIRMON)
 
 
-@tapirmon.on_talk(when=not tapirmon_stirred or (not recruited(Species.Tapirmon) and (clock.hour >= 20 or clock.hour < 5)))
-def asleep():
-    say("Zzz... a dream of flying... crunchy... a dream of home... sweet... zzz...")
-    tapirmon_stirred.set()
-
-
 # Resident challenges (content/tables/resident-challenges.json): once the game is beaten, the day Tapirmon is the challenger
 # and has not been beaten yet it waits here, stronger; any other day it is home (district/market-shed.py).
 
@@ -42,8 +36,11 @@ def challenge_tapirmon():
 
 
 @tapirmon.on_talk
-def awake():
-    if recruited(Species.Tapirmon):
+def talk():
+    if not tapirmon_stirred or (not recruited(Species.Tapirmon) and (clock.hour >= 20 or clock.hour < 5)):
+        say("Zzz... a dream of flying... crunchy... a dream of home... sweet... zzz...")
+        tapirmon_stirred.set()
+    elif recruited(Species.Tapirmon):
         challenge_tapirmon()
     else:
         say("Mmf? Who's there? Oh. You dream of a big city. I sell those.")
