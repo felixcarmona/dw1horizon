@@ -174,7 +174,7 @@ class DailyGifts(unittest.TestCase):
     def test_full_bag_keeps_the_day(self):
         for who in TABLES:
             given, spoken, saved = visit(who, 0, 7, 0, fits=False)
-            self.assertEqual((saved, spoken[-1]), (0, 'Trick or Treat?' if who == 'pumpkinmon' else 'Your bag is full. Make some room first.'))
+            self.assertEqual((saved, spoken[-1]), (0, 'Your bag is full, come try again when you have the space' if who == 'pumpkinmon' else 'Your bag is full. Make some room first.'))
 
     def test_pumpkinmon_trick_or_treat(self):
         """Either answer, then a 50 % chance: a treat (the table above) or no item, which uses the day."""
@@ -193,17 +193,14 @@ class DailyGifts(unittest.TestCase):
         given, spoken, _ = visit('pumpkinmon', 0, 7, 8)                 # already rolled today
         self.assertEqual((given, spoken), ([], ["One Trick or Treat a day, or it's not fair. Try again tomorrow."]))
 
-    def test_pumpkinmon_full_bag_asks_again(self):
+    def test_pumpkinmon_full_bag_ends_the_talk(self):
         bag = 'Your bag is full, come try again when you have the space'
-        # no room: his line, the question again, and the cancel button leaves; the day stays open
+        # no room: his line, the talk ends, the day stays open; the next talk asks the question again
         given, spoken, saved = visit('pumpkinmon', 0, 7, 0, fits=False, answers=['b'])
-        self.assertEqual((given, saved), ([], 0))
-        self.assertEqual(spoken, ['Trick or Treat?', bag, 'Trick or Treat?'])
-        # room after the first try: the treat is given and the day used
-        given, spoken, saved = visit('pumpkinmon', 20, 7, 0, full_first=1, answers=['a', 'b'])
+        self.assertEqual((given, saved, spoken), ([], 0, ['Trick or Treat?', bag]))
+        given, spoken, saved = visit('pumpkinmon', 20, 7, 0, answers=['a'])
         self.assertEqual((given, saved), ([('CalmBerry', 1)], 8))
-        self.assertEqual(spoken[:4], ['Trick or Treat?', bag, 'Trick or Treat?', 'Here is your Treat'])
-        # the cancel button on the first question: nothing, the day stays open
+        # the cancel button on the question: nothing, the day stays open
         self.assertEqual(visit('pumpkinmon', 0, 7, 0, answers=['c'])[0::2], ([], 0))
 
 

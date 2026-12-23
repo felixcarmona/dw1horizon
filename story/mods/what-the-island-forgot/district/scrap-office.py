@@ -1,7 +1,7 @@
 # 361, the Scrap Office: Wizardmon, from the Grey Lord's Mansion, reads Datamon's files aloud.
 # Pumpkinmon, from the Toy Mansion's nights, gives one hot vegetable once per game day (a roll of 100: 16 each Muscle Yam,
 # Calm Berry, Power Fruit, Power Ice, Speed Leaf and Sage Fruit, 4 Deluxe Mushroom); a missed day is lost. A full bag
-# takes nothing and does not use the day: he asks again, and the day stays open. Trick or Treat: either
+# takes nothing and does not use the day: he says so and the day stays open. Trick or Treat: either
 # answer, then half of the days there is no treat (that uses the day).
 from dw import *
 from ..state import new_challenger, CH_WIZARDMON, CH_PUMPKINMON, PUMPKINMON_GIFT_DAY_0, PUMPKINMON_GIFT_DAY_1, PUMPKINMON_GIFT_DAY_2, PUMPKINMON_GIFT_DAY_3, PUMPKINMON_GIFT_DAY_4
@@ -110,28 +110,27 @@ def talk():
     if pstat(TODAY) == 1:
         say("One Trick or Treat a day, or it's not fair. Try again tomorrow.")
         return
-    while True:                              # a full bag: his line, then the question again, the day not used
-        say("Trick or Treat?")
-        pstat(CHOSE).set(0)
-        match choose(a="Trick", b="Treat"):      # the odds are the same for both: half of the days there is a treat
-            case "a":
-                pstat(CHOSE).set(1)
-            case "b":
-                pass
-            case _:                              # the cancel button leaves: the day is not used
-                return
-        if random.roll(100) >= 50:
-            mark_given()
-            if pstat(CHOSE) == 1:
-                say("Too bad you don't want a Treat")
-            else:
-                say("Trick! No item for you today")
+    say("Trick or Treat?")
+    pstat(CHOSE).set(0)
+    match choose(a="Trick", b="Treat"):          # the odds are the same for both: half of the days there is a treat
+        case "a":
+            pstat(CHOSE).set(1)
+        case "b":
+            pass
+        case _:                                  # the cancel button leaves: the day is not used
             return
-        roll = random.roll(100)
-        give_treat(roll)
-        if not engine.item_did_not_fit:
-            break
+    if random.roll(100) >= 50:
+        mark_given()
+        if pstat(CHOSE) == 1:
+            say("Too bad you don't want a Treat")
+        else:
+            say("Trick! No item for you today")
+        return
+    roll = random.roll(100)
+    give_treat(roll)
+    if engine.item_did_not_fit:                  # a full bag: he says so and the talk ends, the day is not used
         say("Your bag is full, come try again when you have the space")
+        return
     if pstat(CHOSE) == 1:
         say("It was a Trick! Here is your Treat")
     else:
