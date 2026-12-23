@@ -1,4 +1,4 @@
-From ca24d135aa7cc237ef82fa18f3d759d5d4b2a025 Mon Sep 17 00:00:00 2001
+From c677301266297bae907b6e408badb3d71e83f426 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Wed, 23 Dec 2026 16:30:36 +0000
 Subject: [PATCH] Rest and time skips: the clock runs hour by hour and a skip
@@ -14,10 +14,10 @@ Every hour a script skips runs the real clock (day, year and their rolls include
  src/main/partner_impl.c       | 217 +++++++++++++++-------------------
  src/main/script_interp.c      |   8 +-
  src/main/script_textbox.c     |  35 ++++++
- src/shop/script_menu.c        | 114 +++++++++++++++++-
+ src/shop/script_menu.c        | 108 ++++++++++++++++-
  text/main/script_textbox.yaml |  19 +++
  text/shop/script_menu.yaml    |   6 +
- 11 files changed, 318 insertions(+), 152 deletions(-)
+ 11 files changed, 312 insertions(+), 152 deletions(-)
  create mode 100644 text/main/script_textbox.yaml
 
 diff --git a/include/dw/clock.h b/include/dw/clock.h
@@ -509,7 +509,7 @@ index 21951467..76b4e365 100644
  			SCRIPT_POINTER++;
  			out = intToStringSJIS(out, TOURNAMENTS_WON, 3, 1);
 diff --git a/src/shop/script_menu.c b/src/shop/script_menu.c
-index 4f505a1d..7504dec1 100644
+index 4f505a1d..0cbed31f 100644
 --- a/src/shop/script_menu.c
 +++ b/src/shop/script_menu.c
 @@ -1,6 +1,9 @@
@@ -575,7 +575,7 @@ index 4f505a1d..7504dec1 100644
  	NAMING_CURRENT_LETTER = 1;
  	setInputRepeatMask(0x5000);
  	/* the trade's question changes the dialogue box's page, so its row is past the list's (9..16 with both pages) */
-@@ -4096,6 +4116,96 @@ void openAmountBox(int32_t kind)
+@@ -4096,6 +4116,90 @@ void openAmountBox(int32_t kind)
  	playSound(0, 3);
  }
  
@@ -606,7 +606,6 @@ index 4f505a1d..7504dec1 100644
 +{
 +	static uint8_t how;
 +	int32_t minutes;
-+	int32_t crossings;
 +	int32_t done;
 +	int32_t hours;
 +
@@ -619,6 +618,7 @@ index 4f505a1d..7504dec1 100644
 +			SCRIPT_STATE_2 = 9;
 +			break;
 +		}
++		closeBox(0); /* the menu's rows do not stay behind the amount box */
 +		MAX_SHOP_AMOUNT = how == 2 ? 24 : 7;
 +		openAmountBox(how + 4);
 +		if (how == 2) {
@@ -630,27 +630,21 @@ index 4f505a1d..7504dec1 100644
 +		break;
 +	case 9:
 +		setInputRepeatMask(0);
++		/* whole hours only, the minute kept: the hours reported are exactly the hours the clock moved */
 +		if (how == 1) {
-+			minutes = 60;
++			hours = 1;
 +		} else if (how == 2) {
-+			minutes = ((SHOP_AMOUNT - 1) * 60 - (HOUR * 60 + MINUTE) + 1440) % 1440;
-+			if (minutes == 0) {
-+				minutes = 1440;
++			hours = ((SHOP_AMOUNT - 1) - HOUR + 24) % 24;
++			if (hours == 0) {
++				hours = 24; /* the hour it already is: the same hour tomorrow */
 +			}
 +		} else {
-+			minutes = SHOP_AMOUNT * 1440;
++			hours = SHOP_AMOUNT * 24;
 +		}
-+		crossings = (MINUTE + minutes) / 60;
-+		hours = (minutes + 30) / 60;
-+		if (hours < 1) {
-+			hours = 1;
-+		}
-+		minutes = (MINUTE + minutes) % 60;
-+		done = skipHoursG(crossings, 1);
-+		if (done == crossings) {
-+			MINUTE = minutes;
-+			done = hours;
-+		} else {
++		minutes = MINUTE;
++		done = skipHoursG(hours, 1);
++		MINUTE = minutes;
++		if (done != hours) {
 +			writePStat(PSTAT_249, modTrainStopReason(0, -1) == MOD_TB_EVOLVE ? 1 : 2);
 +		}
 +		CURRENT_FRAME = HOUR * 1200 + MINUTE * 20;

@@ -385,11 +385,11 @@ reset by `sleepReset` (the helper `tickSleepMechanics` shares) without `sleep.la
 energy drain stays once per skip.
 
 Punimon's rest (`restRoutine`, routine 0x39 `rest`, SHOP overlay; `jijimons-house/s178-218` section 82): p254 = 1 (an hour),
-2 (until an hour: amount box kind 6, 0-23, starting on the next whole hour) or 3 (days: kind 7, 1-7, the same clock time); a
+2 (until an hour: amount box kind 6, 0-23, starting on the next whole hour; the current hour means 24 hours) or 3 (days: kind 7, 1-7, the same clock time); a
 cancelled box returns p249 = 3. It calls `skipHoursG(hours, 1)`, which stops before the hour that would leave under 1 hour of lifetime
 and as soon as `modTrainStopReason` reports a due evolution, then gives `rest.hpPerHour` / `rest.mpPerHour` / `rest.tirednessPerHour`
 (`care-rules.json`, slots `MOD_CARE_REST_*`) per hour rested. Results: p254 = hours rested, p249 = 0 as asked, 1 evolution, 2 lifetime,
-3 cancelled; the script's wake message prints the time with `{resttime 254}`.
+3 cancelled. Whole hours only and MINUTE is restored, so p254 is exactly what the clock moved; the menu box is closed before the amount box opens. The script's wake message prints the time with `{resttime 254}`.
 
 ## Quick battle start (0233-0234, 0236, 0238-0239, 0337)
 
