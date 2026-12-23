@@ -1,5 +1,5 @@
 # 314, the Root Clearing: two Woodmon (low Champions, the stats of the early Champions like Mushroomon and Starmon).
-# Each won fight has a 25 % chance to leave Meat.
+# Each won fight has a 25 % chance to leave a Happy Mushroom.
 # Ground items: two spots, each rolled on its own on every visit: 15 % Digimushroom, 5 % Deluxe Mushroom.
 # Starmon, the Container House's recruit (district/container-house.py), waits at the lower left, by the spot the Council
 # circled in the picture (circle centre (-1303, -1196); this tile, 37,61, is 70 units off with a free 3x3: tile 36,61 would
@@ -69,7 +69,7 @@ def ground_items():
 
 def beaten():
     if random.chance(25):
-        give(Item.Meat)
+        give(Item.Happymushrm)
 
 
 @woodmon_north.on_talk
