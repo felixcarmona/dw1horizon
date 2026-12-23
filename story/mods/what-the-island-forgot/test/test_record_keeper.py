@@ -130,10 +130,21 @@ class RecordKeeper(unittest.TestCase):
         said, _ = run(recruited=[n for n in EVERYONE if n != 'Andromon'], flags=(), game_beaten=True, key_chains=2)
         self.assertNotIn('t:record.andromon', said)      # waits for Factorial Town to be reopened
 
+    def test_no_dangling_connector_after_the_last_clue(self):
+        # Two clues left: "And then..." between them and nothing after; three or more left: the usual three.
+        rest = [n for n in EVERYONE if n not in ('Bearmon', 'Datamon')]
+        said, _ = run(recruited=rest, flags=ALL_FLAGS, game_beaten=True, key_chains=2)
+        self.assertEqual(said, ['k8.u5', 't:record.bearmon', 'k8.u6', 't:record.datamon'])
+        said, _ = run(recruited=[n for n in EVERYONE if n not in ('Bearmon', 'Datamon', 'Clockmon')], flags=ALL_FLAGS, game_beaten=True, key_chains=2)
+        self.assertEqual(said, ['k8.u5', 't:record.bearmon', 'k8.u6', 't:record.clockmon', 'k8.u7', 't:record.datamon'])
+        # the game's last clue (u48, the game not beaten) ends a talk too, across the hand-off from 204 to 216
+        said, _ = run(recruited=EVERYONE, flags=ALL_FLAGS[:-1], game_beaten=False, key_chains=2)
+        self.assertNotIn(said[-1], ('k8.u6', 'k8.u7'))
+
     def test_the_last_ones_are_all_that_is_left(self):
         said, env = run(recruited=[n for n in EVERYONE if n != 'Bearmon'], flags=ALL_FLAGS, game_beaten=True, key_chains=2)
-        # like the game's own last clue, the first one still says "And then..." before the chain runs out
-        self.assertEqual(said, ['k8.u5', 't:record.bearmon', 'k8.u6'])
+        # the last clue told has no "And then..." after it
+        self.assertEqual(said, ['k8.u5', 't:record.bearmon'])
         self.assertEqual(env['hints_told'], 0)
 
     def test_a_gated_clue_waits_for_its_gate(self):
@@ -143,7 +154,7 @@ class RecordKeeper(unittest.TestCase):
         self.assertEqual(said, ['k8.u5'])
         said, _ = run(recruited=spent, flags=('canyon_cave_in', 'canyon_bandits_beaten', 'new_ogre_fortress_cleared',
                                               'leomon_stone_taken', 'myotismon_joined_city', 'myotismon_freed'), game_beaten=True, key_chains=2)
-        self.assertEqual(said, ['k8.u5', 't:record.kiwimon', 'k8.u6'])
+        self.assertEqual(said, ['k8.u5', 't:record.kiwimon'])
 
 
 if __name__ == '__main__':

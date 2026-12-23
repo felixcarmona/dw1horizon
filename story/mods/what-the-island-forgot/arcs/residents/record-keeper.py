@@ -19,13 +19,13 @@ speaker = entity(6)               # the library's own speaker: the NPC of slot 1
 k8 = text.s211.sec8
 
 
-def tell(line):         # the library's rhythm: "And then..." after the first, "And also..." after the second, three and done
-    hints_told.add(1)
-    speaker.say(line)
-    if hints_told == 1:
+def tell(line):         # the library's rhythm: "And then..." before the second clue, "And also..." before the third, three and done
+    hints_told.add(1)   # the connector comes before a clue, never after the last one told: no look-ahead across the two libraries
+    if hints_told == 2:
         speaker.say(k8.u6)
-    elif hints_told == 2:
+    elif hints_told == 3:
         speaker.say(k8.u7)
+    speaker.say(line)
     # the third clue ends the talk: every later clue waits behind `hints_told < 3` (a def's `return` would end the handler)
 
 
