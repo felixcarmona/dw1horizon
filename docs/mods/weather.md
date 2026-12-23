@@ -109,6 +109,7 @@ The story has six, one per weather, each a wild Digimon a little stronger than i
 | blizzard | Freezeland (89) | Sorcermon |
 | mist | Overdell Cemetery (35) | Kyukimon |
 | heat wave | Gear Savanna (73) and Trash Mountain (164) | Solarmon |
+| sandstorm | Ancient Speedy Region (87) | Armadillomon (the recruit itself, alone, until it joins the city; its resident-challenge day is unchanged) |
 
 Overdell Cemetery has no free NPC slot, so Kyukimon takes the third Soulmon's (`take_over(soulmon6, ..., when=weather.mist)`):
 in the mist Kyukimon stands there, in any other weather nobody does. The other two Soulmon come and go as in the original
