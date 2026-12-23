@@ -6,7 +6,7 @@ from ...state import new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALL
 
 lake = screen(Screen.dragon_eye_lake_6)
 tapirmon_stirred = flag()
-tapirmon = lake.npc(Species.Tapirmon, at=(650, -2000), hp=1100, mp=2300, offense=390, defense=190, speed=80, brain=150, range=0, still=True, when=(not recruited(Species.Tapirmon) and (clock.hour >= 20 or clock.hour < 5 or tapirmon_stirred)) or new_challenger == CH_TAPIRMON, alone=not recruited(Species.Tapirmon) or new_challenger == CH_TAPIRMON)
+tapirmon = lake.npc(Species.Tapirmon, at=(650, -2000), hp=1100, mp=2300, offense=390, defense=190, speed=80, brain=150, range=0, still=True, when=((clock.hour >= 20 or clock.hour < 5 or tapirmon_stirred) and not recruited(Species.Tapirmon)) or new_challenger == CH_TAPIRMON, alone=not recruited(Species.Tapirmon) or new_challenger == CH_TAPIRMON)
 
 
 # Resident challenges (content/tables/resident-challenges.json): once the game is beaten, the day Tapirmon is the challenger
