@@ -1,0 +1,46 @@
+From dce5b5f130d3e27a41f5f059f5fdbd997c9aeabc Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Tue, 22 Dec 2026 07:29:26 +0000
+Subject: [PATCH] WALK AS ROOKIE: the partner stays its Rookie on the shop and
+ arena screens
+
+---
+ src/main/model.c  | 2 +-
+ src/main/utils2.c | 8 +++++---
+ 2 files changed, 6 insertions(+), 4 deletions(-)
+
+diff --git a/src/main/model.c b/src/main/model.c
+index 18bf0dc..585eb82 100644
+--- a/src/main/model.c
++++ b/src/main/model.c
+@@ -3779,7 +3779,7 @@ ModelComponent *loadMMD(int32_t digiType, int32_t modelType)
+  * MOD (walk form): WALK AS ROOKIE. In the field the partner's buffer holds its Rookie's model and texture; the
+  * entity keeps its own type. The swap reads the other model into the same buffer (the texture staged in it first:
+  * no heap), links the bones again without a new object, and puts the partner back where it stood, in the same
+- * motion. Anything that needs the real model (an overlay: battle, training, shops; the status page; a technique's
++ * motion. Anything that needs the real model (an overlay: battle, training, fishing; the status page; a technique's
+  * motion) asks modWalkReal first; the field takes the Rookie again when the tamer walks free (modWalkTick) or at the
+  * next screen (modWalkScreen). With the option off nothing here runs a swap: MOD_PARTNER_SHOWN stays 0.
+  */
+diff --git a/src/main/utils2.c b/src/main/utils2.c
+index 1de99a5..37d51e1 100644
+--- a/src/main/utils2.c
++++ b/src/main/utils2.c
+@@ -496,9 +496,11 @@ void loadDynamicLibrary(Overlay lib, uint8_t *isComplete, uint8_t isAsync,
+ 	modWalkDrain(); /* MOD (walk form): an overlay may be read over the walk stage */
+ 	if (lib != BTL_REL) {
+ 		modBtlPreloadDrop(); /* MOD (quick battle start), btl.c */
+-		if (lib != MENU_REL && lib != EVL_REL) {
+-			/* MOD (walk form): the overlays (gym, shop, fishing, tournaments...) see the real model. Not the menus nor
+-			 * EVL, which the tamer's looks also read (evolution asks for the model itself, evl.c) */
++		if (lib != MENU_REL && lib != EVL_REL && lib != SHOP_REL && lib != DGET_REL) {
++			/* MOD (walk form): the overlays (gym, fishing, trains...) see the real model. Not the menus nor EVL, which
++			 * the tamer's looks also read (evolution asks for the model itself, evl.c), nor the shops and the
++			 * arenas: their slot is above the walk stage, their code never walks the partner's bones, and an arena's
++			 * fight asks for the model like any other (loadBattleData) */
+ 			modWalkReal(1);
+ 		}
+ 	}
+-- 
+2.55.0
+

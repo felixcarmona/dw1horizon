@@ -103,6 +103,10 @@ async function fileSystem(img) {
     return listings.get(lba);
   }
   return {
+    async rootHas(names) {
+      const root = dirLba.has('') ? await listing(dirLba.get('')) : new Map();
+      return names.some((n) => root.has(n));
+    },
     async get(path) {
       const k = path.toUpperCase().lastIndexOf('/');
       const lba = dirLba.get(k < 0 ? '' : path.toUpperCase().slice(0, k));
@@ -131,7 +135,11 @@ export async function checkFiles(file, list, onProgress = () => {}) {
   return out;
 }
 
-// {kind: 'image', boot, raw, size} | {kind: 'cue', files} | {kind: 'archive' | 'ecm' | 'pbp' | 'chd', format}
+// Files in the root directory of every Digimon World: Horizon disc since v0.0.1, and of no original release
+// (tools/patcher/desktop.py keeps the same list).
+const HORIZON_FILES = ['DGORIG.SCN', 'MHORIG.SCN'];
+
+// {kind: 'image', boot, raw, size, horizon: an already patched disc} | {kind: 'cue', files} | {kind: 'archive' | 'ecm' | 'pbp' | 'chd', format}
 // | {kind: 'unsupported', format}
 export async function inspect(file) {
   const ext = file.name.toLowerCase().split('.').pop();
@@ -149,5 +157,6 @@ export async function inspect(file) {
   const fs = await fileSystem(img);
   const cnf = await fs.get('SYSTEM.CNF');
   const b = cnf && new TextDecoder('latin1').decode(cnf).match(/BOOT\s*=\s*cdrom:\\?([A-Z0-9_.]+)/i);
-  return { kind: 'image', boot: b ? b[1].toUpperCase() : null, raw: img.raw, size: img.size };
+  return { kind: 'image', boot: b ? b[1].toUpperCase() : null, raw: img.raw, size: img.size,
+           horizon: await fs.rootHas(HORIZON_FILES) };
 }

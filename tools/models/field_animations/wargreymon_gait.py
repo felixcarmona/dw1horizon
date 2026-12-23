@@ -18,7 +18,8 @@ stays level, and the back plates, the loincloth and the side plates trail. Each 
 leg lifts higher or lands earlier, the weight sinks deeper, the arm swings looser) and are eased into one another; arms,
 claws, head, plates and loincloth are then run through loose springs (a lag and a small overshoot each) and the chest
 rides on a spring of the pelvis' height, so it sinks a moment after every landing. The battle idle (slot 33) plays the
-source game's own clip, fitted to this rig (battle_idle).
+source game's own clip, fitted to this rig (battle_idle). The poor-condition idle, and later the run and the battle
+walk, are retargeted from native Digimon while the game is built (wargreymon_picks.py).
 
 The walk is a long, weighted stride of a warrior in no hurry, the tired walk a slumped, dragging step with the claws
 hanging and the head down, the run a leaning charge with both feet off the floor between strides and the claws trailing.
@@ -40,6 +41,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / 'tools')]
 import mmd  # noqa: E402
 import motionstorage  # noqa: E402
 from tools.models.field_animations import quadruped  # noqa: E402
+from tools.models.field_animations import wargreymon_picks  # noqa: E402
 from tools.models.field_animations.quadruped import mul, tr, rot, set_rot  # noqa: E402
 
 SPECIES = 373
@@ -342,6 +344,8 @@ def build(data, skeleton):
     # battle slots and the dash's slot are not touched.
     from tools.models import battle_restore
     result = battle_idle(result, skeleton)
+    # poor condition, sick and tired (slots 1, 14, 18): Leomon's idle, retargeted from the player's disc
+    result = wargreymon_picks.write_poor_idle(result, skeleton, SPECIES)
     result, packed = battle_restore.compact(result, len(skeleton), 0, set(range(80)) - EXACT_SLOTS)
     storage = motionstorage.audit(result, len(skeleton))
     proof = dict(proof, preceding_recipe=dict(recipe='chibi', output_sha256=proof['output_sha256']),

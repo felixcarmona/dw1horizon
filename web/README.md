@@ -24,7 +24,7 @@ The project's site: a static page with no backend. The patcher runs in the visit
   made once and updated in place (a rebuild each progress tick would restart the cover's transition and lose the
   focus). Files that cannot be used are explained together in one dialog per drop (`why.*`,
   with what works for that game, `works.<game>`): an unsupported release (the first Japanese pressing, PlayStation the
-  Best, a fan translation), a modified or bad dump (the game it looks like), another PlayStation game, not a disc
+  Best, a fan translation), a disc that already is Horizon (it can be played as it is), a modified or bad dump (the game it looks like), another PlayStation game, not a disc
   image, a .cue without its .bin, one audio track of a multi-track disc, unsupported CHD variants, an archive with nothing usable,
   a disc given while another of its game from an earlier drop is still being checked. The same disc twice is ignored.
   "Build my disc" waits for the four games; the line under it names the missing ones.
