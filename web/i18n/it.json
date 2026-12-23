@@ -235,6 +235,7 @@
  "why.stillChecking": "{other} ({game}) era ancora in controllo. Se preferisci questo, aggiungilo di nuovo quando ha finito.",
  "why.badDump": "Sembra {game}, ma non è il dump originale: un'immagine modificata, danneggiata o estratta in un altro modo (il checksum non corrisponde).",
  "why.isoDw1": "Una .iso da 2048 byte di Digimon World perde i filmati e le voci, quindi il gioco patchato non funzionerebbe.",
+ "why.alreadyPatched": "Questo disco è già Digimon World: Horizon: è già patchato e puoi giocarci così com'è. Per crearne un altro (una versione più recente o per un altro dispositivo), aggiungi il tuo disco originale di Digimon World.",
  "why.unreadable": "Impossibile leggere il file ({error}).",
  "why.unsupported": "Questa versione non si può usare: {release}.",
  "why.notYet": "{release} non è ancora supportato. Usa invece {instead}. Il supporto arriverà in una versione futura.",

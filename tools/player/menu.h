@@ -8,13 +8,14 @@
 enum { MENU_NONE, MENU_RESTART, MENU_EXPORT, MENU_IMPORT, MENU_SETUP, MENU_TOUCH, MENU_PAD, MENU_SCALE, MENU_TOUCHPAD, MENU_WEBSITE,
        MENU_UPDATE_START, MENU_UPDATE_CANCEL, MENU_UPDATE_INSTALL, MENU_WIDE,
        MENU_QS_OPEN, MENU_QS_SAVE, MENU_QS_LOAD, MENU_QS_DELETE, MENU_SPEED, MENU_AUTOUPDATE,
-       MENU_VOLUME, MENU_FFSOUND, MENU_AUTOPAUSE, MENU_AUTORES, MENU_SCREENSHOT, MENU_DIAG, MENU_LANGUAGE, MENU_EDIT, MENU_GRAPHICS };
+       MENU_VOLUME, MENU_FFSOUND, MENU_AUTOPAUSE, MENU_AUTORES, MENU_SCREENSHOT, MENU_DIAG, MENU_LANGUAGE, MENU_EDIT, MENU_GRAPHICS, MENU_SHOWFPS };
 
 extern bool menu_open;
 extern int menu_volume;               /* MENU_VOLUME: the sound's level in percent (0 is muted) */
 extern int menu_ff_sound;             /* MENU_FFSOUND: sound while the game runs fast: 1 yes, 0 muted */
 extern int menu_auto_pause;           /* MENU_AUTOPAUSE: pause when the window loses focus (or the app goes away): 1 yes, 0 no */
 extern int menu_auto_res;             /* MENU_AUTORES: lower the internal resolution when the game runs slow: 1 yes, 0 no */
+extern int menu_show_fps;             /* MENU_SHOWFPS: the frame rate in the corner: 1 yes (default), 0 no */
 extern int menu_pgxp;                /* MENU_GRAPHICS: PGXP geometry correction (steadier 3D): 1 yes, 0 no (default) */
 enum { FILTER_OFF, FILTER_JINC2, FILTER_XBR };
 extern int menu_filter;              /* MENU_GRAPHICS: the texture filter, FILTER_*: off (default, nearest), JINC2 or xBR */
@@ -44,6 +45,10 @@ void menu_event(const SDL_Event *e, int ww, int wh);
 int menu_frame(uint16_t bits);        /* once a frame while open, with the buttons held: a MENU_ action */
 void menu_file_result(bool ok, const char *title, const char *l1, const char *l2, const char *l3);   /* a screenshot or a diagnostics
                                          file was made (or not): this screen says where, until a press */
+/* the same screen while a job goes on (the diagnostics upload): no tick, it stays until menu_file_result or a press, which
+ * leaves it and is told once by menu_file_busy_stop */
+void menu_file_busy(const char *title, const char *l1, const char *l2);
+bool menu_file_busy_stop(void);
 void menu_card_result(bool ok, const char *title, const char *l1, const char *l2);   /* the import's message */
 void menu_result(int r);              /* an export or import ended: 1 done, 0 failed, -1 cancelled */
 bool menu_waiting_drop(void);         /* (desktop) waiting for a memory card file dropped on the window */

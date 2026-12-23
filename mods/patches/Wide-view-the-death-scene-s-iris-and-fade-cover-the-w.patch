@@ -1,0 +1,74 @@
+From 3d7a4ec924404650c167231ada258f4baf15e87d Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Tue, 22 Dec 2026 20:55:07 +0000
+Subject: [PATCH] Wide view: the death scene's iris and fade cover the whole
+ picture
+
+MURD_renderIris and DOOA_renderIrisWindow drew the bars around the closing circle from the 320 pixels of the picture's middle, and MURD_renderFullscreenFade a 320-wide veil: in the wide view the sides stayed uncovered. They now use MOD_SCREEN_HALF and MOD_SCREEN_W.
+---
+ src/dooa/dooa.c | 6 +++---
+ src/murd/murd.c | 8 ++++----
+ 2 files changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/src/dooa/dooa.c b/src/dooa/dooa.c
+index 52ba89efa..3f41563ca 100644
+--- a/src/dooa/dooa.c
++++ b/src/dooa/dooa.c
+@@ -912,9 +912,9 @@ int32_t DOOA_renderIrisWindow(Entity *entity, int32_t startFrame, long endFrame,
+ 	sb = bottom - (0x78 - DRAWING_OFFSET_Y);
+ 	thickness = lerp(4, 1, 0x1860, 0, radius);
+ 
+-	lx = left - (sl + 0xa0);
++	lx = left - (sl + MOD_SCREEN_HALF); /* MOD (wide view): the bars reach the picture's sides, not the 320 of its middle */
+ 	ly = top - (st + 0x78);
+-	lw = (sl + 0xa0) + thickness;
++	lw = (sl + MOD_SCREEN_HALF) + thickness;
+ 	if (lw > 0) {
+ 		lh = 0xf0;
+ 		SetPolyFT4(prim);
+@@ -929,7 +929,7 @@ int32_t DOOA_renderIrisWindow(Entity *entity, int32_t startFrame, long endFrame,
+ 
+ 	rx = right - thickness;
+ 	ry = top - (st + 0x78L);
+-	rw = (0xa0 - sr) + thickness;
++	rw = (MOD_SCREEN_HALF - sr) + thickness;
+ 	if (rw > 0) {
+ 		rh = 0xf0;
+ 		SetPolyFT4(prim);
+diff --git a/src/murd/murd.c b/src/murd/murd.c
+index 605fd705b..aa41ca379 100644
+--- a/src/murd/murd.c
++++ b/src/murd/murd.c
+@@ -465,7 +465,7 @@ void MURD_renderFullscreenFade(VECTOR *color)
+ 	SetSemiTrans(prim, 1);
+ 	prim->tpage = getTPage(1, 2, 832, 256);
+ 	prim->clut = getClut(0, 487);
+-	setXYWH(prim, -0xa0, -0x78, 320, 240);
++	setXYWH(prim, -MOD_SCREEN_HALF, -0x78, MOD_SCREEN_W, 240); /* MOD (wide view): the whole picture */
+ 	setUVWH(prim, 0, 0x80, 3, 3);
+ 	setRGB0(prim, color->vx, color->vy, color->vz);
+ 	AddPrim(ACTIVE_ORDERING_TABLE->org + layer, prim);
+@@ -615,9 +615,9 @@ int32_t MURD_renderIris(Entity *entity, int32_t start, int32_t end, int32_t t)
+ 	sb = bottom - (0x78 - DRAWING_OFFSET_Y);
+ 	thickness = lerp(4, 1, 0x1860, 0, radius);
+ 
+-	lx = left - (sl + 0xa0);
++	lx = left - (sl + MOD_SCREEN_HALF); /* MOD (wide view): the bars reach the picture's sides, not the 320 of its middle */
+ 	ly = top - (st + 0x78);
+-	lw = (sl + 0xa0) + thickness;
++	lw = (sl + MOD_SCREEN_HALF) + thickness;
+ 	if (lw > 0) {
+ 		lh = 0xf0;
+ 		SetPolyFT4(prim);
+@@ -632,7 +632,7 @@ int32_t MURD_renderIris(Entity *entity, int32_t start, int32_t end, int32_t t)
+ 
+ 	rx = right - thickness;
+ 	ry = top - (st + 0x78L);
+-	rw = (0xa0 - sr) + thickness;
++	rw = (MOD_SCREEN_HALF - sr) + thickness;
+ 	if (rw > 0) {
+ 		rh = 0xf0;
+ 		SetPolyFT4(prim);
+-- 
+2.56.0
+

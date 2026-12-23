@@ -34,6 +34,7 @@ type Options struct {
 	ExpireEvery time.Duration // how often idle rooms are closed (0: 30 s)
 	Hub         hub.Config
 	WS          ws.Options
+	Diag        DiagOptions                      // the players' diagnostics uploads (diag.go); off while Diag.Dir is empty
 	Logf        func(format string, args ...any) // nil: log.Printf
 }
 
@@ -41,6 +42,7 @@ type Server struct {
 	opt      Options
 	hub      *hub.Hub
 	ws       *ws.Server
+	diag     *diagStore
 	draining atomic.Bool
 }
 
@@ -63,6 +65,7 @@ func New(opt Options) *Server {
 	}
 	s.hub = hub.New(cfg)
 	s.ws = ws.New(s.hub, opt.WS)
+	s.diag = newDiagStore(opt.Diag, opt.WS.RealIPHeader, opt.Logf)
 	return s
 }
 
@@ -83,6 +86,7 @@ func (s *Server) Closed() bool { return s.draining.Load() || s.Maintenance() }
 func (s *Server) Mux() *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.Handle("/ws", s.ws)
+	mux.HandleFunc("/diag", s.diag.handle)
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case s.draining.Load():

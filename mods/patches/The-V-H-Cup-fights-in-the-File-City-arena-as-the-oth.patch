@@ -1,0 +1,29 @@
+From 8c2f1602d01a8d77afc0211e7189c392e3ba9bee Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 19 Dec 2026 06:07:32 +0000
+Subject: [PATCH] The V-H Cup fights in the File City arena, as the other
+ Version cups
+
+Cup 44 takes the fallback (slot -1) with cup 23 and cup 43 and loads the File City arena's own textures and model. The slots keep their numbers (cup - 23): the V-H slot stays in the file, unused.
+---
+ src/std/std_setup.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/std/std_setup.c b/src/std/std_setup.c
+index 53fa5f4a..1cadd32e 100644
+--- a/src/std/std_setup.c
++++ b/src/std/std_setup.c
+@@ -944,8 +944,8 @@ void STD_loadArenaAssets(id)
+ 	int32_t *p;
+ 
+ 	slot = -1;
+-	/* MOD (cup arenas): Grade E (cup 23) and the Aberration cup (43) fight in the File City arena (slot -1) */
+-	if (id == 0 && STD_ARENA_CUP > 23 && STD_ARENA_CUP != 43 && STD_ARENA_CUP < 23 + STD_NEW_CUPS) {
++	/* MOD (cup arenas): Grade E (cup 23), the Aberration cup (43) and the V-H cup (44) fight in the File City arena */
++	if (id == 0 && STD_ARENA_CUP > 23 && STD_ARENA_CUP < 43) {
+ 		slot = STD_ARENA_CUP - 23;
+ 	}
+ 	if (slot >= 0) {
+-- 
+2.55.0
+

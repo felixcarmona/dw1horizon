@@ -236,6 +236,33 @@ on the player.
   (`TError` 20, "closed"); running matches finish; connected players stay connected. `rm` it to open again. Checked
   on every create and start, no restart needed.
 
+## Diagnostics uploads
+
+The player's DIAGNOSTICS card posts its zip (report, log, main memory, a snapshot of the machine, screenshot, memory
+cards; scrubbed of personal data by the player) to `POST /diag` and shows the id the server answers.
+
+- `-diag-dir ~/online/diag` turns it on (empty: `/diag` answers 404). Each upload is `ID.zip` there (mode 0600, the
+  folder 0700); the id is 6 characters of the room codes' alphabet. Nothing is served back: read the files on the
+  machine (`unzip -p ~/online/diag/K7M2QX.zip report.txt`). The log line `diag: K7M2QX stored, 5120 KB, player "0.0.14"`
+  is all that is recorded; no address is written anywhere.
+- Limits: `-diag-max-bytes` (one upload, 64 MiB), `-diag-per-hour` (6 from one address; behind a proxy this needs
+  `-real-ip-header`), `-diag-max-total` (4 GiB in the folder: when full, uploads get 507 until old files are
+  deleted; the folder is counted again then, no restart). Delete what is no longer
+  needed: `find ~/online/diag -name '*.zip' -mtime +60 -delete`.
+- The proxy must pass the path and allow the body. nginx, inside the `server` block:
+
+```
+    location = /diag {
+        client_max_body_size 64m;
+        proxy_request_buffering off;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_pass http://127.0.0.1:8300;
+    }
+```
+
+  Caddy: `reverse_proxy /diag 127.0.0.1:8300 { header_up X-Real-IP {remote_host} }`.
+- Check: `curl -sS -X POST --data-binary @some.zip https://online.example.com/diag` prints an id.
+
 ## Stopping
 
 SIGTERM (or SIGINT): `/healthz` says draining, no room or match starts (as with the kill switch), running matches

@@ -1,18 +1,18 @@
-From 42543425e7a424468ec1cecac07f5600469a82b4 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
-Date: Sat, 19 Dec 2026 09:48:40 +0000
+Date: Fri, 18 Dec 2026 23:58:29 +0000
 Subject: [PATCH] Cup won flags: the Beetle and Version H cups get flags of
  their own
 
 The Beetle cup's 37 was tournament_registered and the Version H cup's 328 factorial_town_reopened.
 ---
  include/dw/ids.h     |  2 +-
- src/main/main_menu.c |  4 ++--
+ src/main/main_menu.c |  8 ++++----
  src/main/utils2.c    | 37 +++++++++++++++----------------------
- 3 files changed, 18 insertions(+), 25 deletions(-)
+ 3 files changed, 20 insertions(+), 27 deletions(-)
 
 diff --git a/include/dw/ids.h b/include/dw/ids.h
-index 150dff9..687d27c 100644
+index 1f71f159..6d5221a4 100644
 --- a/include/dw/ids.h
 +++ b/include/dw/ids.h
 @@ -189,7 +189,7 @@ typedef uint16_t CardId;
@@ -25,13 +25,28 @@ index 150dff9..687d27c 100644
  
  /* Trigger ranges used as per-id bitsets (scripts.md, "Free triggers") */
 diff --git a/src/main/main_menu.c b/src/main/main_menu.c
-index 9ca2d85..feee74b 100644
+index 5b7ce4e8..ddc3634f 100644
 --- a/src/main/main_menu.c
 +++ b/src/main/main_menu.c
-@@ -4400,9 +4400,9 @@ extern int32_t MOD_CHEATS_TRANSITION;
+@@ -4387,7 +4387,7 @@ void initializeDefaultSavegame(void)
+  * room left; MENU is loaded while it runs. The game being played becomes a new game in RAM: story, city, partner,
+  * bag and bits as a new game has them. The chart, the medals, the cups, the cards, the techniques learned, the tamer
+  * (name, look, level, play time), the fish count and the battle registrations stay. The triggers that carry over: the
+- * cups won (15-37), the medals (364-383, 585 and 641) and the Digimon ever raised (512-574, 582 and 649). The game beaten
++ * cups won (15-36 and NG_PLUS_NEW_CUP), the medals (364-383, 585 and 641) and the Digimon ever raised (512-574, 582 and 649). The game beaten
+  * (50) starts clear, so the story runs whole again; trigger 642 takes its place for the save machine, which keeps the
+  * option from then on. Nothing is written to the card: the next save does that, and the backup copy it rewrites
+  * (saves[1]) holds the registrations meanwhile.
+@@ -4396,14 +4396,14 @@ extern int32_t MOD_CHEATS_TRANSITION;
+ #define NG_PLUS_MEDAL 21 /* New Beginning; 22, Second Journey, is the story's */
+ #define NG_PLUS_COUNT 20 /* saved pstat: how many New Game Plus runs this save has started */
+ #define NG_PLUS_UNLOCKED 642 /* the island was saved in an earlier run: the save machine keeps the option */
+-#define NG_PLUS_KEPT(t) (((t) >= 15 && (t) <= 37) || ((t) >= 364 && (t) <= 383) || ((t) >= 512 && (t) <= 574) || \
++#define NG_PLUS_KEPT(t) (((t) >= 15 && (t) <= 36) || ((t) >= 364 && (t) <= 383) || ((t) >= 512 && (t) <= 574) || \
  			 (t) == 582 || ((t) >= 641 && (t) <= 648) || (t) == TRIGGER_RAISED_MYOTISMON || NG_PLUS_NEW_CUP(t) || \
  			 (t) == MEDAL_TRIGGER(27) /* Chaos Breaker */ || (t) == MEDAL_TRIGGER(28) /* Last Farewell */ || \
- 			 (t) == MEDAL_TRIGGER(29) /* Card Master */)
+ 			 (t) == MEDAL_TRIGGER(29) /* Card Master */ || \
+ 			 (t) == MEDAL_TRIGGER(30) /* Attribute Cups */)
 -/* MOD (cup win triggers): the Field cups and the new specialty cups (utils2.c) */
 +/* MOD (cup win triggers): the won flags outside 15..36 (utils2.c modCupWonTrigger) */
  #define NG_PLUS_NEW_CUP(t) ((t) == 57 || (t) == 62 || (t) == 63 || (t) == 85 || (t) == 99 || (t) == 102 || \
@@ -41,10 +56,10 @@ index 9ca2d85..feee74b 100644
  
  void modNewGamePlusReset(void)
 diff --git a/src/main/utils2.c b/src/main/utils2.c
-index ef26d8c..1de99a5 100644
+index 1c519f88..4998b600 100644
 --- a/src/main/utils2.c
 +++ b/src/main/utils2.c
-@@ -806,30 +806,23 @@ void updateMapLightState(void)
+@@ -831,30 +831,23 @@ void updateMapLightState(void)
   * MOD (cup rules): the rivals are drawn by the arena itself (STD_pickOpponents, in the STD overlay): the pool that was
   * built here cost the field its memory all the time. `t` is the cup and room for the seven species.
   */
@@ -90,6 +105,3 @@ index ef26d8c..1de99a5 100644
  }
  
  void startTournament(void)
--- 
-2.55.0
-

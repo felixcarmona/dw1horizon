@@ -1062,6 +1062,15 @@ class Item(IntEnum):
     BoardFragment2 = 129
     BoardFragment3 = 130
     ChaoticClaw = 131
+    VWings = 132
+    NorseHammer = 133
+    SpringFlower = 134
+    MarbleBow = 135
+    EbonyChain = 136
+    AncientHorn = 137
+    Longsword = 138
+    MegaHorn = 139
+    GranJaw = 140
 
 class Tech(IntEnum):
     """Techniques (docs/data/techs.csv)."""
@@ -1826,6 +1835,7 @@ class _engine:
     rite_keepsake: Var    # var 125: 1 from the rite of return to the rebirth after it: the baby keeps the happy farewell (unsaved)
     new_game_plus: Var    # var 126: what routine save_machine does: 1 a New Game Plus, 2 the save screen, 3 the battle registration (unsaved)
     weather: Var    # var 127: the weather of the screen when it was loaded: 0 clear, 1 rain, 2 storm, 3 blizzard, 4 mist, 5 sandstorm, 6 heat (C, not saved)
+    cup_final: Var    # var 135: the species of the final of the Beetle Cup (HerculesKabuterimon or GranKuwagamon), written by C when the rivals are drawn; 0 in other cups (C, not saved)
     rewind_left: Var    # var 253: after digimon routine rewind_check: rewinds this egg has left (C, up to 255)
     music_mode: Var    # var 245
     object: Var    # var 247: CALL_ROUTINE argument: map object / script entity

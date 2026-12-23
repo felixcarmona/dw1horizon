@@ -235,6 +235,7 @@
  "why.stillChecking": "{other} ({game}) masih diperiksa. Tambahkan yang ini lagi setelah selesai, jika kamu ingin memakainya.",
  "why.badDump": "Ini mirip {game}, tapi bukan dump aslinya: image yang dimodifikasi, rusak, atau di-rip dengan cara lain (checksum-nya tidak cocok).",
  "why.isoDw1": ".iso 2048-byte dari Digimon World menghilangkan film dan suaranya, sehingga game yang di-patch akan rusak.",
+ "why.alreadyPatched": "Disk ini sudah merupakan Digimon World: Horizon: sudah di-patch dan bisa langsung dimainkan. Untuk membuat yang lain (versi lebih baru atau untuk perangkat lain), tambahkan disk Digimon World aslimu.",
  "why.unreadable": "File tidak bisa dibaca ({error}).",
  "why.unsupported": "Rilis ini tidak bisa dipakai: {release}.",
  "why.notYet": "{release} belum didukung. Pakai {instead}. Dukungannya akan hadir di versi mendatang.",

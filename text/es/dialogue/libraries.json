@@ -1832,7 +1832,7 @@
  ],
  "s209.sec10.u6": [
   [
-   "- Copa V-1 -",
+   "- Copa V1 -",
    "Corona al mejor de los",
    "Digimon de la Versión 1.",
    "Combates con tiempo límite.",
@@ -1843,7 +1843,7 @@
  ],
  "s209.sec10.u7": [
   [
-   "- Copa V-2 -",
+   "- Copa V2 -",
    "Corona al mejor de los",
    "Digimon de la Versión 2.",
    "Combates con tiempo límite.",
@@ -1854,7 +1854,7 @@
  ],
  "s209.sec10.u8": [
   [
-   "- Copa V-3 -",
+   "- Copa V3 -",
    "Corona al mejor de los",
    "Digimon de la Versión 3.",
    "Combates con tiempo límite.",
@@ -1865,7 +1865,7 @@
  ],
  "s209.sec10.u9": [
   [
-   "- Copa V-4 -",
+   "- Copa V4 -",
    "Corona al mejor de los",
    "Digimon de la Versión 4.",
    "Combates con tiempo límite.",
@@ -1876,7 +1876,7 @@
  ],
  "s209.sec10.u10": [
   [
-   "- Copa V-0 -",
+   "- Copa V0 -",
    "Entrada: Penguinmon, Hagurumon,",
    "ToyAgumon, Gotsumon, Ninjamon,",
    "Tankmon, MegaSeadramon,",
@@ -1986,7 +1986,7 @@
  ],
  "s209.sec10.u20": [
   [
-   "- Copa Animal -",
+   "- Copa Bestia -",
    "Digimon de sangre salvaje",
    "miden sus fuerzas.",
    "Combates con tiempo límite.",
@@ -1999,6 +1999,17 @@
   [
    "- Copa Humana -",
    "Digimon de forma humana",
+   "miden sus fuerzas.",
+   "Combates con tiempo límite.",
+   "",
+   "Individual, 3 rondas, 8 plazas",
+   "Entrada: lista fija"
+  ]
+ ],
+ "s209.sec10.beetle_cup": [
+  [
+   "- Copa Escarabajo -",
+   "Digimon de tipo escarabajo",
    "miden sus fuerzas.",
    "Combates con tiempo límite.",
    "",
@@ -2158,7 +2169,7 @@
  ],
  "s209.sec10.u37": [
   [
-   "- Copa Impía -",
+   "- Copa Oscuridad -",
    "Corona al mejor Digimon",
    "de especialidad Oscuridad.",
    "Con tiempo límite.",
@@ -2224,7 +2235,7 @@
  ],
  "s209.sec10.u43": [
   [
-   "- Copa V-H -",
+   "- Copa VH -",
    "Corona al mejor de los",
    "Digimon de la Versión H.",
    "Combates con tiempo límite.",
@@ -2667,7 +2678,7 @@
  ],
  "s213.sec10.u6": [
   [
-   "- Copa V-1 -",
+   "- Copa V1 -",
    "Corona al mejor de los",
    "Digimon de la Versión 1.",
    "Combates con tiempo límite.",
@@ -2678,7 +2689,7 @@
  ],
  "s213.sec10.u7": [
   [
-   "- Copa V-2 -",
+   "- Copa V2 -",
    "Corona al mejor de los",
    "Digimon de la Versión 2.",
    "Combates con tiempo límite.",
@@ -2689,7 +2700,7 @@
  ],
  "s213.sec10.u8": [
   [
-   "- Copa V-3 -",
+   "- Copa V3 -",
    "Corona al mejor de los",
    "Digimon de la Versión 3.",
    "Combates con tiempo límite.",
@@ -2700,7 +2711,7 @@
  ],
  "s213.sec10.u9": [
   [
-   "- Copa V-4 -",
+   "- Copa V4 -",
    "Corona al mejor de los",
    "Digimon de la Versión 4.",
    "Combates con tiempo límite.",
@@ -2711,7 +2722,7 @@
  ],
  "s213.sec10.u10": [
   [
-   "- Copa V-0 -",
+   "- Copa V0 -",
    "Entrada: Penguinmon, Hagurumon,",
    "ToyAgumon, Gotsumon, Ninjamon,",
    "Tankmon, MegaSeadramon,",
@@ -2821,7 +2832,7 @@
  ],
  "s213.sec10.u20": [
   [
-   "- Copa Animal -",
+   "- Copa Bestia -",
    "Digimon de sangre salvaje",
    "miden sus fuerzas.",
    "Combates con tiempo límite.",
@@ -2834,6 +2845,17 @@
   [
    "- Copa Humana -",
    "Digimon de forma humana",
+   "miden sus fuerzas.",
+   "Combates con tiempo límite.",
+   "",
+   "Individual, 3 rondas, 8 plazas",
+   "Entrada: lista fija"
+  ]
+ ],
+ "s213.sec10.beetle_cup": [
+  [
+   "- Copa Escarabajo -",
+   "Digimon de tipo escarabajo",
    "miden sus fuerzas.",
    "Combates con tiempo límite.",
    "",
@@ -2993,7 +3015,7 @@
  ],
  "s213.sec10.u37": [
   [
-   "- Copa Impía -",
+   "- Copa Oscuridad -",
    "Corona al mejor Digimon",
    "de especialidad Oscuridad.",
    "Con tiempo límite.",
@@ -3059,7 +3081,7 @@
  ],
  "s213.sec10.u43": [
   [
-   "- Copa V-H -",
+   "- Copa VH -",
    "Corona al mejor de los",
    "Digimon de la Versión H.",
    "Combates con tiempo límite.",
@@ -3306,7 +3328,7 @@
    "",
    "Premio: ¡8000 Bits!",
    "",
-   "¡Has ganado {color 6}Carne{color 1}!"
+   "¡Has ganado {color 6}Alas V{color 1}!"
   ]
  ],
  "s214.sec51.u35": "¡No puedes llevar nada más!",
@@ -3315,7 +3337,7 @@
    "",
    "Premio: ¡8000 Bits!",
    "",
-   "¡Has ganado {color 6}Carne{color 1}!"
+   "¡Has ganado {color 6}Martillo nórdico{color 1}!"
   ]
  ],
  "s214.sec51.u37": "¡No puedes llevar nada más!",
@@ -3324,7 +3346,7 @@
    "",
    "Premio: ¡8000 Bits!",
    "",
-   "¡Has ganado {color 6}Carne{color 1}!"
+   "¡Has ganado {color 6}Flor de primavera{color 1}!"
   ]
  ],
  "s214.sec51.u39": "¡No puedes llevar nada más!",
@@ -3571,6 +3593,30 @@
   ]
  ],
  "s214.sec51.u93": "¡No puedes llevar nada más!",
+ "s214.sec51.unihorn": [
+  [
+   "",
+   "Premio: ¡8000 Bits!",
+   "",
+   "¡Has ganado {color 6}Unicuerno{color 1}!"
+  ]
+ ],
+ "s214.sec51.north_star": [
+  [
+   "",
+   "Premio: ¡8000 Bits!",
+   "",
+   "¡Has ganado {color 6}Estrella Polar{color 1}!"
+  ]
+ ],
+ "s214.sec51.fertilizer": [
+  [
+   "",
+   "Premio: ¡8000 Bits!",
+   "",
+   "¡Has ganado {color 6}Abono{color 1}!"
+  ]
+ ],
  "s215.sec6.u0": [
   [
    "{color 6}{player}{color 1}, mis heridas ya se",
@@ -4484,7 +4530,7 @@
    "",
    "Premio: ¡8000 Bits!",
    "",
-   "¡Has ganado {color 6}Carne{color 1}!"
+   "¡Has ganado {color 6}Arco de mármol{color 1}!"
   ]
  ],
  "s220.sec51.u24": [
@@ -4492,7 +4538,7 @@
    "",
    "Premio: ¡8000 Bits!",
    "",
-   "¡Has ganado {color 6}Carne{color 1}!"
+   "¡Has ganado {color 6}Cadena de ébano{color 1}!"
   ]
  ],
  "s220.sec51.u25": [
@@ -4508,7 +4554,7 @@
    "",
    "Premio: ¡8000 Bits!",
    "",
-   "¡Has ganado {color 6}Carne{color 1}!"
+   "¡Has ganado {color 6}Espada larga{color 1}!"
   ]
  ],
  "s220.sec51.u27": [
@@ -4516,7 +4562,7 @@
    "",
    "Premio: ¡8000 Bits!",
    "",
-   "¡Has ganado {color 6}Carne{color 1}!"
+   "¡Has ganado {color 6}Cuerno antiguo{color 1}!"
   ]
  ],
  "s220.sec51.u28": [
@@ -5223,7 +5269,39 @@
    "",
    "Premio: ¡5000 Bits!",
    "",
-   "¡Has ganado {color 6}Lanza pequeña{color 1}!"
+   "¡Has ganado {color 6}Espada larga{color 1}!"
+  ]
+ ],
+ "s220.sec51.muscle_yam": [
+  [
+   "",
+   "Premio: ¡8000 Bits!",
+   "",
+   "¡Has ganado {color 6}Boniato forzudo{color 1}!"
+  ]
+ ],
+ "s220.sec51.sage_fruit": [
+  [
+   "",
+   "Premio: ¡8000 Bits!",
+   "",
+   "¡Has ganado {color 6}Fruta sabia{color 1}!"
+  ]
+ ],
+ "s220.sec51.off_chip": [
+  [
+   "",
+   "Premio: ¡8000 Bits!",
+   "",
+   "¡Has ganado {color 6}Chip Ataque{color 1}!"
+  ]
+ ],
+ "s220.sec51.def_chip": [
+  [
+   "",
+   "Premio: ¡8000 Bits!",
+   "",
+   "¡Has ganado {color 6}Chip Defensa{color 1}!"
   ]
  ]
 }

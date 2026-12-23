@@ -278,6 +278,12 @@ def talk():    # section 8: back from the rink's menu, a quick match or a round 
         curling_cup.set(0)
         slot1.say(t11.u0)
         return
+    if curling_result == 2:    # all five stones on two points, in a cup or a quick match
+        slot1.say(t11.u1)
+        if not medal.perfect_curling:
+            medal.perfect_curling.set()
+            sound(0, 7)
+            narrator.say(t11.u2)
     if curling_cup == 0:    # a quick match: Penguinmon's own prizes
         if curling_format == 2:
             slot1.say(t13.u25)

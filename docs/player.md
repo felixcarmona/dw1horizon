@@ -148,7 +148,7 @@ or the pad's arrows with Cross, Circle or START choose, Triangle (or Escape) goe
   - a `.zip` with any of those.
 
   Anything else is refused with a message that says why (a save state is not a memory card: save inside the game).
-- ⚙ settings, in four sections (each a screen of cards, the back arrow returns to the sections): DISPLAY (resolution, aspect ratio, auto resolution, PGXP, texture filter), GAME AND SOUND (game speed, volume, auto pause), TOUCH (only with a touch screen: button size, opacity, edit layout, movement) and SYSTEM (language, auto update, screenshot, diagnostics). **Resolution**: the 3D's internal resolution, 1X (the console's own, 240 lines) to 4X (8X on a
+- ⚙ settings, in four sections (each a screen of cards, the back arrow returns to the sections): DISPLAY (resolution, aspect ratio, auto resolution, PGXP, texture filter, show FPS), GAME AND SOUND (game speed, volume, auto pause), TOUCH (only with a touch screen: button size, opacity, edit layout, movement) and SYSTEM (language, auto update, screenshot, diagnostics). **Resolution**: the 3D's internal resolution, 1X (the console's own, 240 lines) to 4X (8X on a
   computer). It changes at once and goes to `settings.txt` in the saves folder (`scale N`); with no choice the program
   takes the screen's height / 240 (2X-3X on Android, 2X-8X on a computer: 4X is too much for some handheld GPUs while
   the game loads: one tested drops to 41 fps there, 59 at 3X). `--scale N` and `options.txt` still win
@@ -525,6 +525,8 @@ SETTINGS has these cards after AUTO UPDATE (names are constants in `overlay.c`);
   frame when the focus is back. It is its own flag, apart from the one that decides whether `resume.state` is kept. On
   Android NO cannot keep the game running in the background: SDL blocks the app's loop there, so the setting changes
   nothing. `--focus-test LOST_MS:GAINED_MS` pushes synthetic focus events for the test.
+- SHOW FPS: YES (default) or NO, key `show_fps`. The small frame rate counter in the top left corner. Test:
+  `tools/player/test_show_fps.py`.
 - PGXP: YES or NO (default), key `pgxp`. DuckStation's geometry correction: the core's `swanstation_GPU_PGXPEnable`,
   applied at once.
 - TEXTURE FILTER: OFF (default), JINC2 or XBR, key `filter` (`off`, `jinc2`, `xbr`): the core's
@@ -558,7 +560,7 @@ SETTINGS has these cards after AUTO UPDATE (names are constants in `overlay.c`);
   `Screenshots` folder in the data folder (`horizon-STAMP.png`); on Android it is exported to Pictures/Digimon World Horizon. PNG, deflate with
   fixed Huffman codes and a zip writer are in `zipw.c` (no zlib is linked): a 2987 x 2240 picture is about 1 percent of
   its raw size and is pixel-identical to the picture. A short result screen names the file.
-- DIAGNOSTICS writes one zip (`Diagnostics/horizon-diagnostics-STAMP.zip`, `diag.c`, `zipw.c`) that a player can send: `report.txt` (versions, machine, graphics, free
+- DIAGNOSTICS makes one zip (`diag.c`, `zipw.c`) and uploads it: `report.txt` (versions, machine, graphics, free
   space, the disc's checksum and size, a few game values read at the American disc's addresses, `settings.txt`, the last
   log lines), `log.txt`, `screenshot.png`, `memory-card-1.mcd`, `main-ram.bin` (the whole 8 MB) and `state.bin`
   (a serialized snapshot of the machine, video memory included, which the library does not expose in any other way).
@@ -566,6 +568,18 @@ SETTINGS has these cards after AUTO UPDATE (names are constants in `overlay.c`);
   labels such as `<data>`, `<disc>` and `<home>`, IP addresses are blanked, in the texts and in the binaries (the
   scrubber works on bytes and keeps lengths). `--diag-selftest` checks the scrubber; the test plants a user name, a home
   folder and a computer name and finds none of them in any entry.
+- The zip goes to the build's server (a release's online battles host: `wss://HOST/ws` gives `https://HOST/diag`;
+  `online_diag=URL` in `options.txt` or `--diag-url URL` names another; it does not depend on the online battles
+  being on). A thread posts it (`ows_http`, the certificate checked as for the battles) while the screen says
+  UPLOADING DIAGNOSTICS; the server answers a 6-character id (`K7M2QX`: no 0 O 1 I L) and the result screen reads
+  DIAGNOSTICS UPLOADED, `ID: K7M2QX`, for the player to quote in the report. The id also goes to the log and to
+  `Diagnostics/uploaded.txt`. A press while it uploads goes back to the menu (the upload goes on, its end then shows
+  over the game for 15 s). The zip is never kept: it is written to `Diagnostics/` only to be sent and deleted after.
+  With no server, no network or a refusal the result is an error, DIAGNOSTICS NOT UPLOADED. `--diag-keep` keeps the
+  zip (the test reads it, with `--diag-url off` so that nothing is sent). The zip is scrubbed and never holds
+  `online.key`. Server side: `server/online/server/diag.go`, `server/online/DEPLOY.md` ("Diagnostics uploads").
+- `report.txt` also has `options.txt`, the sizes of the data folder's known files (cards, resume state, quick saves)
+  and whether online and the upload are on; `state.bin` is always there once the game runs.
 - Video recording was left out: nothing the program links encodes video, and writing an encoder is a different project.
 
 ## Updates

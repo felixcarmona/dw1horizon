@@ -176,7 +176,7 @@ TABLES = [
     ('evolutionUltimate', 'SLUS_010.32', 'MOD_EVO_ULTIMATE', 64),
     ('evolutionSpecial', 'SLUS_010.32', 'MOD_EVO_SPECIAL', 18),
     ('evolutionRules', 'SLUS_010.32', 'MOD_EVO_RULES', 300),
-    ('evolutionItemRules', 'SLUS_010.32', 'MOD_EVO_ITEMS', 30),
+    ('evolutionItemRules', 'SLUS_010.32', 'MOD_EVO_ITEMS', 84),
     ('medals', 'SLUS_010.32', 'MOD_MEDALS', 256),
     ('tamerLevel', 'SLUS_010.32', 'MOD_TAMER_LEVEL', 66),
     ('clock', 'SLUS_010.32', 'MOD_CLOCK', 2),
@@ -675,7 +675,7 @@ MEDAL_KINDS = {'allTriggers': (1, 2), 'wins': (2, 1), 'allCards': (3, 2), 'allMo
                'allCups': (13, None), 'tamerLevel': (14, 1)}   # kind id, how many numbers (None: a list of cup ids)
 MEDAL_CHECKED = {'tick': 1, 'script': 2}
 MEDAL_NEEDS = {'newDigimon': 8, 'newCards': 16, 'extendedStory': 32}                      # the OPTIONS switch a row waits for
-MEDAL_ROW, MEDAL_MAX = '<h4bxx2i', 23                                                     # tournament.h ModMedal: 16 bytes
+MEDAL_ROW, MEDAL_MAX = '<h4bxx2i', 24                                                     # tournament.h ModMedal: 16 bytes
 
 
 def encode_medals(rows):
@@ -690,8 +690,8 @@ def encode_medals(rows):
         if k not in MEDAL_KINDS or (MEDAL_KINDS[k][1] is not None and len(args) != MEDAL_KINDS[k][1]):
             raise SystemExit(f'{w}: when is [kind, numbers...]: ' + '; '.join(f'{n} {"a list of" if c is None else c} number(s)' for n, (_, c) in MEDAL_KINDS.items()))
         if k == 'allCups':                                   # the C reads the ids as a 64-bit mask in a, b
-            if not args or any(not (0 <= c <= 23 or 30 <= c <= 42) for c in args):
-                raise SystemExit(f'{w}: allCups lists cups with a win trigger: 0-23 and 30-42')
+            if not args or any(not (0 <= c <= 23 or 27 <= c <= 44) for c in args):
+                raise SystemExit(f'{w}: allCups lists cups with a win trigger: 0-23 and 27-44')
             mask = sum(1 << c for c in set(args))
             args = [struct.unpack('<i', struct.pack('<I', mask >> s & 0xffffffff))[0] for s in (0, 32)]
         by = r.get('checkedBy', [])
@@ -710,7 +710,7 @@ def encode_medals(rows):
 
 # lists of small rows with a fixed room, empty rows -1: key -> (struct format, JSON fields, room); content/tables/evolution-rules.json
 ROW_RULES = {'evolutionRookieWeights': ('<3h', ('from', 'to', 'weight'), 1), 'evolutionFresh': ('<2h', ('from', 'to'), 16), 'evolutionUltimate': ('<2h', ('from', 'to'), 16),
-             'evolutionItemRules': ('<3h', ('item', 'target', 'partnerLevel'), 5),
+             'evolutionItemRules': ('<3h', ('item', 'target', 'partnerLevel'), 14),
              'tournamentRemap': ('<2h', ('from', 'to'), 4),
              'modelScale': ('<2h', ('species', 'percent'), 8), 'animatedTexture': ('<2h', ('species', 'width'), 16)}
 
