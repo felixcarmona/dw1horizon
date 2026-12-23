@@ -1,0 +1,47 @@
+From 0011a425d2093031aedb6bfd67e757afbbf37bd3 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Wed, 23 Dec 2026 04:04:59 +0000
+Subject: [PATCH] Weather: until Armadillomon is recruited the Ancient Speedy
+ Region has a sandstorm 10 chances of 32 by day
+
+modWeatherAt draws the Ancient Speedy Region (group 7) from row 15 of MOD_GROUP_DRAWS while isDigimonRecruited(185) is false: the same key as ever, so the mist and blizzard blocks do not move, and the sandstorm Armadillomon waits in comes about 31 % of the day blocks instead of 6 %. Once recruited the group's own row applies again. No new code path outside the one table lookup.
+---
+ src/main/overworld.c | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/src/main/overworld.c b/src/main/overworld.c
+index 42e2acec..13c8fa8e 100644
+--- a/src/main/overworld.c
++++ b/src/main/overworld.c
+@@ -617,7 +617,8 @@ static const uint8_t MOD_AREA_GROUP[35] = {
+ /* What each group draws: of thirty-two equal chances, the weather of the first sixteen (a nibble each, the first eight in the
+  * first word, the next eight in the second); the rest are clear. A nibble is a weather (MOD_WEATHER_*), plus 8 for a weather
+  * that comes in one half of the day only: the blizzard at night (any hour that is not day), the rest by day. A chance drawn in
+- * the wrong half of the day is clear. The Tunnels' (14) heat wave is not marked: it comes day and night. */
++ * the wrong half of the day is clear. The Tunnels' (14) heat wave is not marked: it comes day and night. Row 15 is the
++ * Ancient Speedy Region's (7) table while Armadillomon (185) is not recruited; the draw's key stays the group's. */
+ static const uint32_t MOD_GROUP_DRAWS[16][2] = {
+ 	{ 0x00000000, 0x00000000 }, /* 0 none */
+ 	{ 0x00e53421, 0x00000000 }, /* 1 native-forest */
+@@ -634,7 +635,7 @@ static const uint32_t MOD_GROUP_DRAWS[16][2] = {
+ 	{ 0x00344421, 0x00000000 }, /* 12 overdell-cemetery */
+ 	{ 0x00ee5444, 0x00000000 }, /* 13 overdell */
+ 	{ 0x00000666, 0x00000000 }, /* 14 tunnels */
+-	{ 0x00000000, 0x00000000 }, /* 15 none */
++	{ 0xddddbb44, 0x00dddddd }, /* 15 Ancient Speedy until Armadillomon is recruited: sandstorm 10 of 32 by day */
+ };
+ 
+ typedef struct {
+@@ -746,7 +747,8 @@ int32_t modWeatherAt(int32_t screen)
+ 	if (draw >= 16) {
+ 		return 0;
+ 	}
+-	draw = (MOD_GROUP_DRAWS[group][draw >> 3] >> ((draw & 7) * 4)) & 15;
++	/* until Armadillomon is recruited the Ancient Speedy Region's table is row 15 (his sandstorm) */
++	draw = (MOD_GROUP_DRAWS[group == 7 && !isDigimonRecruited(185) ? 15 : group][draw >> 3] >> ((draw & 7) * 4)) & 15;
+ 	if (draw & 8) { /* one half of the day only: the blizzard at night, the rest by day (dusk at 16 h ends the day, dawn at 6 h starts it) */
+ 		draw &= 7;
+ 		if ((modTimeOfDay(HOUR) == 2) == (draw == 3)) {
+-- 
+2.55.0
+
