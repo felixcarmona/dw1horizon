@@ -504,5 +504,16 @@ def main():
             print(f'{name:16} {m.DESCRIPTION}')
 
 
+def run():
+    """main(), with a tool's own reason for stopping marked as derive's: the patcher takes a stop with no such line
+    for a process the computer ended, and blames the memory or an antivirus."""
+    try:
+        main()
+    except SystemExit as e:
+        if isinstance(e.code, str) and not e.code.startswith('derive:'):
+            raise SystemExit(f'derive: {e.code}') from None
+        raise
+
+
 if __name__ == '__main__':
-    main()
+    run()
