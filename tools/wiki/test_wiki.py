@@ -66,6 +66,9 @@ class WikiTests(unittest.TestCase):
         module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
         working={s['id']:s for s in model.load('working')['species']}
         agumon=working[5]   # Greymon: Agumon (a Rookie) is in no council type list
+        # A page-only deploy runs these tests over the released tag's content, which may predate the lists.
+        if not any(s['types'] for s in working.values()):
+            self.skipTest('this snapshot has no field and type lists')
         self.assertIn('nature-spirits',agumon['fields'])
         self.assertEqual(agumon['types'],['dino'])
         for lang in TAGGED_LANGS:
