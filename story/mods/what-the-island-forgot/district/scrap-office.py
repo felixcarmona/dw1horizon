@@ -3,7 +3,7 @@
 # Calm Berry, Power Fruit, Power Ice, Speed Leaf and Sage Fruit, 4 Deluxe Mushroom); a missed day is lost. A full bag
 # takes nothing and does not use the day.
 from dw import *
-from ..state import new_challenger, CH_WIZARDMON, CH_PUMPKINMON, daily_gifts
+from ..state import new_challenger, CH_WIZARDMON, CH_PUMPKINMON, PUMPKINMON_GIFT_DAY_0, PUMPKINMON_GIFT_DAY_1, PUMPKINMON_GIFT_DAY_2, PUMPKINMON_GIFT_DAY_3, PUMPKINMON_GIFT_DAY_4
 
 scrap_office = new_screen(361, map="build/what-the-island-forgot-maps/screens/BARR05.MAP")
 wizardmon = scrap_office.npc(Species.Wizardmon, at=(0, -250), range=0, when=recruited(Species.Wizardmon))
@@ -28,42 +28,61 @@ def talk():
 
 TODAY = 88            # scratch: 1 when Pumpkinmon has given today
 LEFT = 89             # scratch: the countdown
-SAVED = 87            # scratch: daily_gifts counted down; then today's givers (0-7)
-ME = 2                # Pumpkinmon's mark in daily_gifts (1 Mushroomon, 2 Pumpkinmon, 4 a weather visitor)
+SAVED = 87            # scratch: the saved day read back, then counted down with LEFT
 
 
 def gift_was_today():
     pstat(TODAY).set(0)
     pstat(LEFT).set(clock.day)
     pstat(LEFT).add(1)
-    pstat(SAVED).set(daily_gifts)
-    while pstat(SAVED) >= 8:
-        if pstat(LEFT) == 0:
+    pstat(SAVED).set(0)
+    if trigger(PUMPKINMON_GIFT_DAY_0):
+        pstat(SAVED).add(1)
+    if trigger(PUMPKINMON_GIFT_DAY_1):
+        pstat(SAVED).add(2)
+    if trigger(PUMPKINMON_GIFT_DAY_2):
+        pstat(SAVED).add(4)
+    if trigger(PUMPKINMON_GIFT_DAY_3):
+        pstat(SAVED).add(8)
+    if trigger(PUMPKINMON_GIFT_DAY_4):
+        pstat(SAVED).add(16)
+    while pstat(LEFT) >= 1:
+        if pstat(SAVED) == 0:
             break
         pstat(LEFT).sub(1)
-        pstat(SAVED).sub(8)
-    if pstat(LEFT) == 0 and pstat(SAVED) < 8:
-        if pstat(SAVED) == 2 or pstat(SAVED) == 3 or pstat(SAVED) == 6 or pstat(SAVED) == 7:
-            pstat(TODAY).set(1)
-    else:
-        pstat(SAVED).set(0)       # another day: nobody has given yet
+        pstat(SAVED).sub(1)
+    if pstat(LEFT) == 0 and pstat(SAVED) == 0:
+        pstat(TODAY).set(1)
 
 
 def mark_given():
-    gift_was_today()
-    daily_gifts.set(0)
     pstat(LEFT).set(clock.day)
     pstat(LEFT).add(1)
-    while pstat(LEFT) >= 1:
-        daily_gifts.add(8)
+    if pstat(LEFT) >= 16:
+        pstat(LEFT).sub(16)
+        trigger(PUMPKINMON_GIFT_DAY_4).set()
+    else:
+        trigger(PUMPKINMON_GIFT_DAY_4).clear()
+    if pstat(LEFT) >= 8:
+        pstat(LEFT).sub(8)
+        trigger(PUMPKINMON_GIFT_DAY_3).set()
+    else:
+        trigger(PUMPKINMON_GIFT_DAY_3).clear()
+    if pstat(LEFT) >= 4:
+        pstat(LEFT).sub(4)
+        trigger(PUMPKINMON_GIFT_DAY_2).set()
+    else:
+        trigger(PUMPKINMON_GIFT_DAY_2).clear()
+    if pstat(LEFT) >= 2:
+        pstat(LEFT).sub(2)
+        trigger(PUMPKINMON_GIFT_DAY_1).set()
+    else:
+        trigger(PUMPKINMON_GIFT_DAY_1).clear()
+    if pstat(LEFT) >= 1:
         pstat(LEFT).sub(1)
-    if pstat(SAVED) == 1 or pstat(SAVED) == 3 or pstat(SAVED) == 5 or pstat(SAVED) == 7:
-        daily_gifts.add(1)
-    if pstat(SAVED) == 2 or pstat(SAVED) == 3 or pstat(SAVED) == 6 or pstat(SAVED) == 7:
-        daily_gifts.add(2)
-    if pstat(SAVED) == 4 or pstat(SAVED) == 5 or pstat(SAVED) == 6 or pstat(SAVED) == 7:
-        daily_gifts.add(4)
-    daily_gifts.add(ME)
+        trigger(PUMPKINMON_GIFT_DAY_0).set()
+    else:
+        trigger(PUMPKINMON_GIFT_DAY_0).clear()
 
 
 @pumpkinmon.on_talk

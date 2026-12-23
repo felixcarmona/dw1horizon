@@ -148,10 +148,10 @@ day is unmarked, and the day is marked only when an item is actually given, so a
 day open for a later win. A full bag gives nothing and keeps the day too. Once an item was given, further wins give
 bits as any fight does but no item until the next game day. The script is the visitor's `on_talk`
 (`if fight() == "won":`, the open battle every wild Digimon fights, then `random.chance(25)`), not the species'
-drop. The day is kept in `daily_gifts`,
-the saved number Mushroomon and Pumpkinmon use: `(day + 1) * 8 + marks` (1 Mushroomon, 2 Pumpkinmon, 4 a weather
-visitor), because the eight saved counters of the original engine are all taken. Saves from before this change misread
-the number for at most one day. The visitors keep the stats the story first gave them.
+drop. The day is kept in the saved counter `daily_gifts`, which only the weather visitors use: the game day + 1 of the last
+gift (0 never). Mushroomon and Pumpkinmon keep their own records, five story bits each (`MUSHROOMON_GIFT_DAY_0-4`,
+`PUMPKINMON_GIFT_DAY_0-4` in `state.py`), so no giver shares a number with another. Saves from before this change misread
+the old number (`(day + 1) * 8 + marks`) for at most one day. The visitors keep the stats the story first gave them.
 
 **Touch.** Each visitor is met on its own: touching it starts its talk and its fight, but a wild battle started by touching another
 Digimon of the screen does not pull it in. It gets the flee bubble and runs off, like a Digimon left out of a full
