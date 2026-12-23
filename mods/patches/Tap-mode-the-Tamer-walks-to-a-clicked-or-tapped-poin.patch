@@ -1,4 +1,4 @@
-From cfd5ee70f5d03726d66895cc63664addccc526d7 Mon Sep 17 00:00:00 2001
+From 44f019b0389f89202425302280aec010b0f07d9c Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -27,7 +27,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/mod_lab_menu.inc       |   40 +-
  src/main/mod_qol.c              |   11 +
  src/main/mod_tapexits.inc       |  337 +++++
- src/main/mod_tapmod.c           | 1075 ++++++++++++++++
+ src/main/mod_tapmod.c           | 1076 ++++++++++++++++
  src/main/mod_tapnav.inc         |  632 ++++++++++
  src/main/model.c                |    2 +
  src/main/new_game.c             |    5 +-
@@ -43,7 +43,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/std/std_main.c              |    2 +
  src/trn/trn_block.h             |   12 +-
  src/vs/vs_combat.c              |    2 +
- 38 files changed, 5493 insertions(+), 98 deletions(-)
+ 38 files changed, 5494 insertions(+), 98 deletions(-)
  create mode 100644 src/main/mod_tapexits.inc
  create mode 100644 src/main/mod_tapmod.c
  create mode 100644 src/main/mod_tapnav.inc
@@ -2663,10 +2663,10 @@ index 000000000..d54e06be5
 +};
 diff --git a/src/main/mod_tapmod.c b/src/main/mod_tapmod.c
 new file mode 100644
-index 000000000..4d3c7dfeb
+index 000000000..077ecaac9
 --- /dev/null
 +++ b/src/main/mod_tapmod.c
-@@ -0,0 +1,1075 @@
+@@ -0,0 +1,1076 @@
 +/* PORTALS (tap mode): a map's exits lie on its outermost tiles, where a finger hardly lands, so each gets a portal a
 + * little way in; touching it takes that exit. The battle heap has no room for this code, and tap mode needs the 8 MB
 + * machine anyway: it is linked into extra RAM (.TAP, config/us/overlay.ld) and read from TAPMOD.BIN (tamer.c). */
@@ -3026,7 +3026,7 @@ index 000000000..4d3c7dfeb
 +			a = PORTAL_QUEUE[i];
 +		}
 +	}
-+	/* else out from its middle over ground short of any other trigger, ring by ring */
++	/* else out from its middle, ring by ring */
 +	PORTAL_QUEUE[patch] = a;
 +	for (head = patch, tail = patch + 1, d = 0; d < 30 && d < worst && head < tail; d++) {
 +		for (n = tail; head < n; head++) {
@@ -3046,9 +3046,10 @@ index 000000000..4d3c7dfeb
 +					continue;
 +				}
 +				a = y * 100 + x;
-+				if (PORTAL_SEEN[a] != 2 && tail < 10000 && MAP_COLLISION_DATA[a] >= 0 &&
-+				    (MAP_COLLISION_DATA[a] == v || MAP_COLLISION_DATA[a] < 51)) {
-+					PORTAL_SEEN[a] = 2;
++				/* over any ground he can walk, another trigger's too: a script's strip often lies across the way to an
++				 * exit, and the portal belongs on the open ground before it, not shut in behind it */
++				if (!(PORTAL_SEEN[a] & 2) && tail < 10000 && MAP_COLLISION_DATA[a] >= 0) {
++					PORTAL_SEEN[a] |= 2;
 +					PORTAL_QUEUE[tail++] = a;
 +				}
 +			}
@@ -3056,7 +3057,7 @@ index 000000000..4d3c7dfeb
 +	}
 +	for (i = patch; i < tail; i++) { /* the next patch searches afresh */
 +		n = PORTAL_QUEUE[i];
-+		PORTAL_SEEN[n] = MAP_COLLISION_DATA[n] == v;
++		PORTAL_SEEN[n] = (PORTAL_SEEN[n] & 1) | (MAP_COLLISION_DATA[n] == v); /* (another exit's patch already placed stays so) */
 +	}
 +	a = PORTAL_QUEUE[patch]; /* (its middle) */
 +	if (at < 0) {
