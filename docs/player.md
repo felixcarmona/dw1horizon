@@ -562,7 +562,9 @@ SETTINGS has these cards after AUTO UPDATE (names are constants in `overlay.c`);
   phone may need a lower resolution, and a GL driver without dual-source blending shows OFF whatever is chosen.
 - AUTO RESOLUTION: YES (default) or NO, key `auto_res`. The scale chosen in RESOLUTION is the ceiling. Once a second the
   loop counts the game's frames; three seconds in a row below 88 percent of the console's rate lower the scale by one
-  step of the RESOLUTION list (never below the first) and a RESOLUTION LOWERED line shows for three seconds. After a clean
+  step of the RESOLUTION list (never below the first) and a RESOLUTION LOWERED line shows for three seconds. Still slow
+  at the first step with a TEXTURE FILTER on: the filter is switched off, which is saved (`filter off`), and a TEXTURE
+  FILTER OFF line shows for five seconds; it never comes back on by itself. After a clean
   stretch (97 percent or more, 30 seconds) the scale goes up one step; a step up that is undone within 30 seconds doubles
   the next wait (up to 10 minutes), and one that holds for a minute resets it, so it cannot oscillate. It is inactive at GAME
   SPEED X2 and X4, while paused, while the menu is open, while the game starts (8 seconds) and for 5 seconds after any

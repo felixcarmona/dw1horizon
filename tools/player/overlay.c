@@ -1460,6 +1460,7 @@ void overlay_set_notice(const char *text, Uint32 until) { snprintf(notice, sizeo
 int overlay_fps = -1;
 bool overlay_paused;
 Uint32 overlay_note_until;
+int overlay_note_filter;
 
 /* the frame rate, small, in the top left corner: "60 FPS" */
 static void draw_fps(int ww, int wh) {
@@ -1581,7 +1582,7 @@ void overlay_draw(int ww, int wh) {
     overlay_text(T_PAUSED, ww / 2.0f, wh / 2.0f, 0.09f * s, ww * 0.9f, 1.2f, 1);
   }
   if (overlay_note_until && SDL_GetTicks() < overlay_note_until && !menu_open)   /* AUTO RESOLUTION: a short line */
-    overlay_text(T_RES_LOWERED, ww / 2.0f, wh * 0.08f, 0.035f * (float)(ww < wh ? ww : wh), ww * 0.9f, 1.1f, 1);
+    overlay_text(overlay_note_filter ? T_FILTER_LOWERED : T_RES_LOWERED, ww / 2.0f, wh * 0.08f, 0.035f * (float)(ww < wh ? ww : wh), ww * 0.9f, 1.1f, 1);
   if (notice[0] && SDL_GetTicks() < notice_until) {   /* a message for the player: a dim band, one or two lines */
     float s = (float)(ww < wh ? ww : wh), gh = 0.035f * s, y = wh * 0.14f;
     int lines = 1; for (const char *c = notice; *c; c++) lines += *c == '\n';

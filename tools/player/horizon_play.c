@@ -3236,8 +3236,13 @@ int main(int argc, char **argv) {
           if (ar_raised_at && now - ar_raised_at < 30000 && ar_up_wait_ms < 600000) ar_up_wait_ms *= 2;   /* the step up did not hold: wait longer */
           ar_apply(ar_now - 1);
           ar_settle_until = now + 5000; ar_bad = 0; ar_clean_ms = 0; ar_raised_at = 0;
-          overlay_note_until = now + 3000;
+          overlay_note_filter = 0; overlay_note_until = now + 3000;
           SDL_Log("auto resolution: lowered to %d at frame %d (%.1f fps)", ar_scales[ar_now], frame, fps);
+        } else if (active && ar_bad >= 3 && menu_filter != FILTER_OFF) {   /* still slow at the lowest scale: the texture filter goes, and stays off */
+          menu_filter = FILTER_OFF; graphics_apply(); settings_save();
+          ar_settle_until = now + 5000; ar_bad = 0; ar_clean_ms = 0;
+          overlay_note_filter = 1; overlay_note_until = now + 5000;
+          SDL_Log("auto resolution: texture filter off at frame %d (%.1f fps)", frame, fps);
         } else if (active && ar_now < ar_cap && ar_clean_ms >= ar_up_wait_ms) {   /* a long clean stretch: one step up */
           ar_apply(ar_now + 1);
           ar_settle_until = now + 5000; ar_clean_ms = 0; ar_raised_at = now;
