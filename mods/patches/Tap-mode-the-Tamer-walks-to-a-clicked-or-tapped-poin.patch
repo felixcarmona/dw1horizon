@@ -1,4 +1,4 @@
-From fa0605169c5407a2df0bf39aa938b02e7aba32fe Mon Sep 17 00:00:00 2001
+From c17cf4a651922e624a44bd70f942066e0645c249 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -26,15 +26,15 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/mod_feed.c             |   26 +-
  src/main/mod_lab_menu.inc       |   40 +-
  src/main/mod_qol.c              |   11 +
- src/main/mod_tapexits.inc       |  337 +++++
- src/main/mod_tapmod.c           | 1106 +++++++++++++++++
+ src/main/mod_tapexits.inc       |  400 ++++++
+ src/main/mod_tapmod.c           | 1109 +++++++++++++++++
  src/main/mod_tapnav.inc         |  632 ++++++++++
  src/main/model.c                |    2 +
  src/main/new_game.c             |    5 +-
  src/main/overworld.c            |    9 +-
  src/main/script_common.c        |   72 +-
  src/main/script_textbox.c       |   41 +-
- src/main/tamer.c                | 2046 ++++++++++++++++++++++++++++++-
+ src/main/tamer.c                | 2060 ++++++++++++++++++++++++++++++-
  src/main/ui.c                   |    5 +
  src/main/utils2.c               |   19 +
  src/main/world_object.c         |    3 +
@@ -43,7 +43,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/std/std_main.c              |    2 +
  src/trn/trn_block.h             |   12 +-
  src/vs/vs_combat.c              |    2 +
- 38 files changed, 5525 insertions(+), 98 deletions(-)
+ 38 files changed, 5605 insertions(+), 98 deletions(-)
  create mode 100644 src/main/mod_tapexits.inc
  create mode 100644 src/main/mod_tapmod.c
  create mode 100644 src/main/mod_tapnav.inc
@@ -2321,12 +2321,12 @@ index 914669cba..fa6896ba7 100644
  /* the tallies' skip hint (patch 0333): "Press × to skip" in a row of its own at the bottom of the box that counts (the
 diff --git a/src/main/mod_tapexits.inc b/src/main/mod_tapexits.inc
 new file mode 100644
-index 000000000..d54e06be5
+index 000000000..ed3c5a88a
 --- /dev/null
 +++ b/src/main/mod_tapexits.inc
-@@ -0,0 +1,337 @@
+@@ -0,0 +1,400 @@
 +/* the exits that are script sections: {screen, trigger value, condition}, from the game's scripts (`dws.py
-+ * decompile-all`). A condition is a tree of tests on the game's state: node t if it holds, else f, down to EXIT_YES
++ * decompile-all`) and the story's own step handlers, which run before them. A condition is a tree of tests on the game's state: node t if it holds, else f, down to EXIT_YES
 + * (the section warps) or EXIT_NO (it does not, so no portal for now) */
 +enum { EXIT_TRIG, EXIT_PEQ, EXIT_PNE, EXIT_PLT, EXIT_PLE, EXIT_PGE, EXIT_HAS, EXIT_ANY };
 +#define EXIT_NO (-1)
@@ -2443,6 +2443,43 @@ index 000000000..d54e06be5
 +	{ EXIT_TRIG, 0, 323, -2, -1 }, /* the way back through this exit is shut until then (the other side's own test): no portal before */
 +	{ EXIT_TRIG, 0, 349, -2, -1 }, /* the way back through this exit is shut until then (the other side's own test): no portal before */
 +	{ EXIT_TRIG, 0, 360, -2, -1 }, /* the way back through this exit is shut until then (the other side's own test): no portal before */
++	{ EXIT_TRIG, 0, 224, -2, -1 }, /* Whamon recruited: his ferry (File City) */
++	{ EXIT_TRIG, 0, 719, -1, -2 },
++	{ EXIT_TRIG, 0, 719, -2, 112 },
++	{ EXIT_TRIG, 0, 719, -2, -1 },
++	{ EXIT_TRIG, 0, 103, -2, 43 },
++	{ EXIT_TRIG, 0, 719, 115, 43 },
++	{ EXIT_TRIG, 0, 727, -2, -1 },
++	{ EXIT_TRIG, 0, 724, -2, -1 },
++	{ EXIT_TRIG, 0, 777, -2, -1 },
++	{ EXIT_TRIG, 0, 734, -1, -2 },
++	{ EXIT_TRIG, 0, 730, 120, -1 },
++	{ EXIT_TRIG, 0, 731, 121, -2 },
++	{ EXIT_TRIG, 0, 730, 121, 122 },
++	{ EXIT_TRIG, 0, 220, 123, 121 },
++	{ EXIT_ANY, 0, 0, -2, -1 },
++	{ EXIT_TRIG, 0, 736, 125, 111 },
++	{ EXIT_TRIG, 0, 224, 126, 111 },
++	{ EXIT_TRIG, 0, 751, 127, 111 },
++	{ EXIT_TRIG, 0, 750, 127, 128 },
++	{ EXIT_ANY, 0, 0, -2, 129 },
++	{ EXIT_TRIG, 0, 736, 129, 130 },
++	{ EXIT_TRIG, 0, 224, 131, 129 },
++	{ EXIT_TRIG, 0, 751, 132, 129 },
++	{ EXIT_TRIG, 0, 750, 132, 133 },
++	{ EXIT_TRIG, 0, 736, 125, -1 },
++	{ EXIT_TRIG, 0, 224, 135, -1 },
++	{ EXIT_TRIG, 0, 751, 136, -1 },
++	{ EXIT_TRIG, 0, 750, 136, 137 },
++	{ EXIT_ANY, 0, 0, -2, 138 },
++	{ EXIT_TRIG, 0, 736, 138, 139 },
++	{ EXIT_TRIG, 0, 224, 140, 138 },
++	{ EXIT_TRIG, 0, 751, 141, 138 },
++	{ EXIT_TRIG, 0, 750, 141, 142 },
++	{ EXIT_TRIG, 0, 308, -2, -1 },
++	{ EXIT_TRIG, 0, 393, -2, 144 },
++	{ EXIT_TRIG, 0, 321, -1, 125 },
++	{ EXIT_TRIG, 0, 727, 146, -1 },
 +};
 +static const struct { uint16_t screen; uint8_t value; int16_t cond; } SCRIPT_EXITS[] = {
 +	{ 0, 51, -2 },
@@ -2477,7 +2514,7 @@ index 000000000..d54e06be5
 +	{ 40, 51, 37 },
 +	{ 41, 81, 40 },
 +	{ 43, 53, 42 },
-+	{ 44, 51, 43 },
++	{ 44, 51, 116 },
 +	{ 44, 52, -2 },
 +	{ 46, 51, 44 },
 +	{ 48, 51, 45 },
@@ -2661,13 +2698,39 @@ index 000000000..d54e06be5
 +	{ 235, 51, 107 },
 +	{ 238, 54, -2 },
 +	{ 238, 55, -2 },
++	{ 168, 55, 134 },
++	{ 14, 52, 113 },
++	{ 34, 51, 113 },
++	{ 41, 51, 113 },
++	{ 42, 52, 114 },
++	{ 66, 52, 117 },
++	{ 82, 52, 118 },
++	{ 86, 51, 119 },
++	{ 97, 52, 124 },
++	{ 129, 51, 114 },
++	{ 169, 55, 143 },
++	{ 170, 55, 143 },
++	{ 180, 58, 145 },
++	{ 181, 58, 145 },
++	{ 182, 58, 145 },
++	{ 247, 51, -2 },
++	{ 247, 52, -2 },
++	{ 247, 53, 147 },
++	{ 248, 51, -2 },
++	{ 248, 52, -2 },
++	{ 249, 51, -2 },
++	{ 249, 52, -2 },
++	{ 253, 51, -2 },
++	{ 253, 52, -2 },
++	{ 254, 51, -2 },
++	{ 254, 52, -2 },
 +};
 diff --git a/src/main/mod_tapmod.c b/src/main/mod_tapmod.c
 new file mode 100644
-index 000000000..f4cf53225
+index 000000000..a39cf2bfc
 --- /dev/null
 +++ b/src/main/mod_tapmod.c
-@@ -0,0 +1,1106 @@
+@@ -0,0 +1,1109 @@
 +/* PORTALS (tap mode): a map's exits lie on its outermost tiles, where a finger hardly lands, so each gets a portal a
 + * little way in; touching it takes that exit. The battle heap has no room for this code, and tap mode needs the 8 MB
 + * machine anyway: it is linked into extra RAM (.TAP, config/us/overlay.ld) and read from TAPMOD.BIN (tamer.c). */
@@ -2753,6 +2816,7 @@ index 000000000..f4cf53225
 +	{ 112, 81 }, { 112, 82 }, { 112, 83 }, { 112, 84 }, { 112, 85 }, { 112, 86 }, { 78, 83 }, { 78, 85 }, { 165, 82 },
 +	{ 107, 81 }, { 107, 83 }, { 108, 84 }, { 108, 85 }, { 99, 81 }, { 99, 84 },
 +	{ 28, 81 }, /* the Underground Pond's dirt pile, only while he is sent for a load */
++	{ 142, 81 }, { 152, 81 }, /* Whamon's ferry back, from the Secret Beach Cave and Factorial Town */
 +};
 +static int32_t portalWarm; /* portalQuad: draw in the gym's colour (orange) */
 +static int32_t portalN;
@@ -2807,12 +2871,13 @@ index 000000000..f4cf53225
 +#define DIG_OPENED 126 /* drill_tunnel_opened */
 +
 +/* the screen SCRIPT_EXITS lists for this one: a script is listed under its first screens only, and File City's two
-+ * (12 and 24 screens: the city as it grows, by the hour) and the house of screens 220 to 231 serve more */
++ * (12 and 24 screens: the city as it grows, by the hour) and the one of screens 220 to 252 serve more */
 +static int32_t exitScreen(void)
 +{
 +	int32_t s = CURRENT_SCREEN;
 +
-+	return s >= 171 && s <= 179 ? 168 : s >= 183 && s <= 203 ? 180 : s == 231 ? 220 : s;
++	return s >= 169 && s <= 179 ? 168 : s >= 181 && s <= 203 ? 180 :
++	       (s >= 229 && s <= 231) || (s >= 239 && s <= 246) || (s >= 250 && s <= 252) ? 220 : s;
 +}
 +
 +/* does the trigger value v leave this map: a warp of its table, or a script section that warps */
@@ -3283,7 +3348,8 @@ index 000000000..f4cf53225
 +		}
 +	}
 +	for (i = 0; i < (int32_t)(sizeof(GYM_SPOTS) / sizeof(GYM_SPOTS[0])); i++) {
-+		if (GYM_SPOTS[i].screen == CURRENT_SCREEN && (CURRENT_SCREEN != DIRT_SCREEN || readPStat(DIRT_PSTAT) == 2)) {
++		if (GYM_SPOTS[i].screen == CURRENT_SCREEN && (CURRENT_SCREEN != DIRT_SCREEN || readPStat(DIRT_PSTAT) == 2) &&
++		    ((CURRENT_SCREEN != 142 && CURRENT_SCREEN != 152) || isTriggerSet(224))) { /* (the ferry: once Whamon has joined) */
 +			gymPlace(GYM_SPOTS[i].value);
 +		}
 +	}
@@ -3503,7 +3569,7 @@ index 000000000..f4cf53225
 +}
 +
 +/* exits that are a talk with someone who takes the Tamer away (Coelamon at Coela Point): the colour of a thing to do */
-+static const struct { uint8_t screen, value; } WARM_EXITS[] = { { 5, 51 } };
++static const struct { uint8_t screen, value; } WARM_EXITS[] = { { 5, 51 }, { 168, 55 } }; /* Coelamon; Whamon's ferry */
 +
 +void modPortalDraw(void)
 +{
@@ -3525,7 +3591,7 @@ index 000000000..f4cf53225
 +		}
 +		portalWarm = portalGym[k];
 +		for (i = 0; i < (int32_t)(sizeof(WARM_EXITS) / sizeof(WARM_EXITS[0])); i++) {
-+			if (WARM_EXITS[i].screen == CURRENT_SCREEN && WARM_EXITS[i].value == portalV[k]) {
++			if (WARM_EXITS[i].screen == exitScreen() && WARM_EXITS[i].value == portalV[k]) {
 +				portalWarm = 1;
 +			}
 +		}
@@ -4733,7 +4799,7 @@ index 219514678..15716e6d3 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 85a12cc84..ace00d3f3 100644
+index 85a12cc84..be266df75 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -1,8 +1,10 @@
@@ -4747,7 +4813,7 @@ index 85a12cc84..ace00d3f3 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -501,8 +503,2035 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -501,8 +503,2049 @@ void tamerTickOverworld(int16_t instanceId)
  
  int8_t MOD_RUN_TOGGLE;  /* MOD (run button): R1 pressed once = run 40% faster until pressed again (map.c) */
  int8_t MOD_WALK_TOGGLE; /* MOD (run button): R2 pressed once = walk until pressed again */
@@ -5638,18 +5704,32 @@ index 85a12cc84..ace00d3f3 100644
 +	return 1;
 +}
 +
-+int32_t modTapPress(int16_t *x, int16_t *y)
++/* (in the module.) A menu asks every tick while it can answer. A tap found waiting by the first ask after a pause was made
++ * before the menu could answer (its box still opening, the line before it still up): it is not a tap in it, and would
++ * land wherever the finger was (outside a shop's list: the list closed as it opened) */
++__attribute__((noinline)) int32_t tapAimPress(int16_t *x, int16_t *y)
 +{
++	static int32_t last;
 +	volatile TapBlock *b = TAP_BLOCK;
++	int32_t now = VSync(-1);
++	int32_t late = now - last > 12; /* (vblanks: a tick is two or three) */
 +
++	last = now;
 +	if (b->magic != TAP_MAGIC || b->seq == tapMenuSeq) {
 +		return 0;
 +	}
 +	tapMenuSeq = tapSeq = b->seq;
 +	tapActive = 0;
++	if (late) {
++		return 0;
++	}
 +	*x = b->x;
 +	*y = b->y;
 +	return 1;
++}
++int32_t modTapPress(int16_t *x, int16_t *y)
++{
++	return tapModule > 0 && tapAimPress(x, y);
 +}
 +
 +/* MOD (tap mode): a tap read apart from the text and menu bookkeeping, for a scene that keeps a text box up while it asks (the egg box) */
@@ -6783,7 +6863,7 @@ index 85a12cc84..ace00d3f3 100644
  {
  	int16_t rotation;
  	int16_t quadrant;
-@@ -590,6 +2619,10 @@ void tamerTickWalkingState(void)
+@@ -590,6 +2633,10 @@ void tamerTickWalkingState(void)
  		setTamerDirection((int16_t)(rotation + 0xc00));
  	}
  
@@ -6794,7 +6874,7 @@ index 85a12cc84..ace00d3f3 100644
  	checkItemPickup();
  	checkMapInteraction();
  	if (modFeedTick()) { /* Square care is available only while ordinary field control remains. */
-@@ -666,6 +2699,10 @@ next:
+@@ -666,6 +2713,10 @@ next:
  	}
  }
  
@@ -6805,7 +6885,7 @@ index 85a12cc84..ace00d3f3 100644
  void checkMapInteraction(void)
  {
  	int16_t collision;
-@@ -673,12 +2710,17 @@ void checkMapInteraction(void)
+@@ -673,12 +2724,17 @@ void checkMapInteraction(void)
  
  	collision = entityCheckCollision(&PARTNER_ENTITY.digimonEntity.entity,
  	                                 &TAMER_ENTITY.entity, 0, 0);
@@ -6824,7 +6904,7 @@ index 85a12cc84..ace00d3f3 100644
  			TALKED_TO_ENTITY = collision;
  			removeTriangleMenu();
  			closeInventoryBoxes();
-@@ -694,7 +2736,7 @@ void checkMapInteraction(void)
+@@ -694,7 +2750,7 @@ void checkMapInteraction(void)
  		return;
  	}
  
