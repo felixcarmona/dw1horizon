@@ -591,7 +591,7 @@
  "data.recruit.method.184": "街の見張り役に誘う。",
  "data.recruit.when.184": "05:00–07:59; バードラモンが街に加わり、シェルモンが峡谷の岩棚にいる見張りのニュースを伝えた後。",
  "data.recruit.method.185": "話しかけて戦闘に勝つ。",
- "data.recruit.when.185": "時間指定なし。",
+ "data.recruit.when.185": "砂あらしのときだけ。仲間にすると姿を消す。",
  "data.recruit.method.193": "話しかけて戦闘に勝つと、工房地区の門が開く。",
  "data.recruit.when.193": "時間指定なし。",
  "data.recruit.method.219": "話しかけて戦闘に勝つ。",

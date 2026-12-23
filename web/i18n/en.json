@@ -591,7 +591,7 @@
  "data.recruit.method.184": "Invite it to be the city’s lookout.",
  "data.recruit.when.184": "05:00–07:59; after Birdramon has joined the city and Shellmon has told the news of the lone lookout on the canyon ledge.",
  "data.recruit.method.185": "Talk and win the fight.",
- "data.recruit.when.185": "Any time.",
+ "data.recruit.when.185": "During a sandstorm only; it is gone once recruited.",
  "data.recruit.method.193": "Talk and win the fight; this opens the Works gate.",
  "data.recruit.when.193": "Any time.",
  "data.recruit.method.219": "Talk and win the fight.",

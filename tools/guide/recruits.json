@@ -955,10 +955,10 @@
   {
     "id": 185,
     "screens": [
-      85
+      87
     ],
     "method": "Talk and win the fight.",
-    "when": "Any time.",
+    "when": "During a sandstorm only; it is gone once recruited.",
     "service": "Courtyard",
     "npc_source": [
       "story/mods/what-the-island-forgot/arcs/residents/armadillomon.py",
@@ -1129,7 +1129,7 @@
   {
     "id": 257,
     "screens": [
-      87
+      85
     ],
     "method": "Talk and win the fight.",
     "when": "Any time.",
