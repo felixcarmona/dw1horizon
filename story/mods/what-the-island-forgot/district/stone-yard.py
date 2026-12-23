@@ -11,7 +11,7 @@ digmon = stone_yard.npc(Species.Digmon, at=(-1200, -2000), range=0, when=recruit
 
 # Koromon: its own place is the Green Gym, but once Kotemon is recruited (and moves into the gym) it stays on Digmon's map, here, a
 # few steps east of it in the open yard. Its talk and its card rival duel are the gym's own (city/green-gym.py).
-koromon = stone_yard.npc(Species.Koromon, at=(-800, -2000), range=0, when=recruited(Species.Kotemon))
+koromon = stone_yard.npc(Species.Koromon, at=(-800, -1800), range=0, when=recruited(Species.Kotemon))
 
 
 # Resident challenges (content/tables/resident-challenges.json): the day it is out waiting at its old spot, it is not here.
