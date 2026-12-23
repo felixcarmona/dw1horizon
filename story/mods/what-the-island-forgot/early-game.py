@@ -6,8 +6,7 @@
 # neighbours.
 from dw import *
 
-# 314, the Root Clearing: no enemies for now, arcs/clearing/root-clearing.py (the Goblimon and the ground food were removed;
-# new ones are coming).
+# 314, the Root Clearing: two Woodmon and two ground-item spots, arcs/clearing/root-clearing.py.
 
 # The three long areas of the north-east (the Iron Hills, the Seam, the Overdell Pass) are late ground: their wild
 # Digimon are Ultimates and strong Champions, with stats between Factorial Town's and Mount Infinity's and the pay of the

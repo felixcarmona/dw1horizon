@@ -1,4 +1,6 @@
-# 314, the Root Clearing: no Goblimon and no ground items for now (the council will send new ones).
+# 314, the Root Clearing: two Woodmon (low Champions, the stats of the early Champions like Mushroomon and Starmon).
+# Each won fight has a 25 % chance to leave Meat.
+# Ground items: two spots, each rolled on its own on every visit: 15 % Digimushroom, 5 % Deluxe Mushroom.
 # Starmon, the Container House's recruit (district/container-house.py), waits at the lower left, by the spot the Council
 # circled in the picture (circle centre (-1303, -1196); this tile, 37,61, is 70 units off with a free 3x3: tile 36,61 would
 # cut off the pocket west of it in the route check). Far from both arrivals, (104, 3503) and (1697, -1858).
@@ -48,3 +50,35 @@ def talk():
             say("A hit like that! The city must be full of stars.")
             walk_away(-950, -1150, looks=3)      # a tile centre of open ground three tiles east (an edge can leave him short and the scene waiting)
             send_to_city(line="Starmon joined the city!", species=Species.Starmon, camera=False)
+
+woodmon_north = clearing.npc(Species.Woodmon, at=(1271, 2235), hp=1200, mp=2000, offense=300, defense=150, speed=120, brain=100, bits=300)
+woodmon_west = clearing.npc(Species.Woodmon, at=(336, -266), hp=1200, mp=2000, offense=300, defense=150, speed=120, brain=100, bits=300)
+
+
+@clearing.on_enter
+def ground_items():
+    if random.chance(15):
+        spawn_item(Item.Digimushrm, at=(1367, 2828))
+    if random.chance(5):
+        spawn_item(Item.Deluxmushrm, at=(1367, 2828))
+    if random.chance(15):
+        spawn_item(Item.Digimushrm, at=(-1601, -760))
+    if random.chance(5):
+        spawn_item(Item.Deluxmushrm, at=(-1601, -760))
+
+
+def beaten():
+    if random.chance(25):
+        give(Item.Meat)
+
+
+@woodmon_north.on_talk
+def talk():
+    if fight(woodmon_north) == "won":
+        beaten()
+
+
+@woodmon_west.on_talk
+def talk():
+    if fight(woodmon_west) == "won":
+        beaten()
