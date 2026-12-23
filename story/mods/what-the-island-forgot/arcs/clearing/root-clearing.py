@@ -62,13 +62,13 @@ woodmon_west = clearing.npc(Species.Woodmon, at=(336, -266), hp=700, mp=1500, of
 @clearing.on_enter
 def ground_items():
     if random.chance(15):
-        spawn_item(Item.Digimushrm, at=(1367, 2828))
+        spawn_item(Item.Digimushrm, at=(1350, 2750))
     if random.chance(5):
-        spawn_item(Item.Deluxmushrm, at=(1367, 2828))
+        spawn_item(Item.Deluxmushrm, at=(1350, 2750))
     if random.chance(15):
-        spawn_item(Item.Digimushrm, at=(-1601, -760))
+        spawn_item(Item.Digimushrm, at=(-1450, -1050))
     if random.chance(5):
-        spawn_item(Item.Deluxmushrm, at=(-1601, -760))
+        spawn_item(Item.Deluxmushrm, at=(-1450, -1050))
 
 
 def beaten():
