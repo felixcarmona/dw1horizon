@@ -1,0 +1,42 @@
+From 49b55bc3c8f0ac398c7e1220e071948299cf7c0c Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 24 Dec 2026 18:44:30 +0100
+Subject: [PATCH 3/4] Wide view: Meramon's red circle covers the whole picture
+
+tickMeramonShake grew the red quad to 400 x 400, the console picture's corners. In the wide view it now grows sideways
+to MOD_SCREEN_HALF * 11 / 8 each way (an ellipse: the console drops a primitive taller than 511), which reaches the wide
+picture's corners; without the wide view it is as before.
+---
+ src/main/map.c | 15 ++++++++++-----
+ 1 file changed, 10 insertions(+), 5 deletions(-)
+
+diff --git a/src/main/map.c b/src/main/map.c
+index f10a2c150..4e4d811bb 100644
+--- a/src/main/map.c
++++ b/src/main/map.c
+@@ -6241,12 +6241,17 @@ void tickMeramonShake(int32_t arg0)
+ 		MERAMON_SHAKE_POS_X -= MERAMON_SHAKE_OFFSET;
+ 		MERAMON_SHAKE_POS_Y -= MERAMON_SHAKE_OFFSET;
+ 
+-		if (MERAMON_SHAKE_POS_X < -200) {
+-			MERAMON_SHAKE_POS_X = -200;
+-		}
++		{ /* MOD (wide view): the circle grows sideways until it covers the wide picture's corners too (an ellipse: the
++		   * console drops a primitive taller than 511) */
++			int32_t most = MOD_EDGE ? MOD_SCREEN_HALF * 11 / 8 : 200;
++
++			if (MERAMON_SHAKE_POS_X < -most) {
++				MERAMON_SHAKE_POS_X = -most;
++			}
+ 
+-		if (MERAMON_SHAKE_POS_Y < -200) {
+-			MERAMON_SHAKE_POS_Y = -200;
++			if (MERAMON_SHAKE_POS_Y < -200) {
++				MERAMON_SHAKE_POS_Y = -200;
++			}
+ 		}
+ 
+ 		MERAMON_SHAKE_WIDTH = -MERAMON_SHAKE_POS_X * 2;
+-- 
+2.56.0
+

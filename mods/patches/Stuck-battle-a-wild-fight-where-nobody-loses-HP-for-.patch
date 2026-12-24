@@ -1,0 +1,95 @@
+From 42ad3f46f13e73440881db476e8bd1bc1adcc201 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 24 Dec 2026 18:44:11 +0100
+Subject: [PATCH 1/4] Stuck battle: a wild fight where nobody loses HP for 25
+ seconds brings the enemy beside the partner
+
+stallTick (battle_main.c) counts the ticks of a wild fight in which no fighter has HP damage pending. At 500 it lets go a
+finisher freeze that never ended and puts the first enemy alive on the nearest spot beside the partner that a straight
+walk reaches. Not while the partner is told to keep away or come back, while something loads, an enemy evolves, or online.
+---
+ src/btl/battle_main.c | 61 +++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 61 insertions(+)
+
+diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
+index 0264004d3..2ec8fc633 100644
+--- a/src/btl/battle_main.c
++++ b/src/btl/battle_main.c
+@@ -3802,6 +3802,66 @@ static int32_t modChallengeBattle(void)
+ 	return late;
+ }
+ 
++/* MOD (stuck battle): a wild fight where nobody has lost HP for STALL_TICKS is stuck (fighters that cannot reach or
++ * hit each other, a freeze that never ended): the freeze is let go and the nearest spot beside the partner
++ * that a straight walk reaches gets the first enemy alive, so the fight goes on. Not while the partner is told to keep
++ * away or come back (the enemy may well not catch it), nor while something loads or an enemy evolves, nor online */
++#define STALL_TICKS 500 /* 25 seconds */
++void getModelTile(VECTOR *pos, int16_t *outTileX, int16_t *outTileY);
++int32_t isLinearPathBlocked(int32_t x1, int32_t y1, int32_t x2, int32_t y2);
++static int16_t BTL_STALL __attribute__((section(".data.BTL_STALL"))) = 0;
++
++static void stallTick(void)
++{
++	static const int8_t dir[8][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } };
++	FighterData *f;
++	DigimonEntity *e;
++	VECTOR *at, to;
++	int16_t px, pz, tx, tz;
++	int32_t k, i, r, cmd = COMBAT_DATA_PTR->player.currentCommand[0];
++
++	if (BATTLE_FRAME_COUNT <= 1 || BTL_OL.active || MOD_BATTLE_LOADING || BTL_WE.active || cmd == 1 || cmd == 5) {
++		BTL_STALL = 0;
++		return;
++	}
++	for (k = 0; k <= ENEMY_COUNT; k++) {
++		f = &COMBAT_DATA_PTR->fighter[k];
++		if (f->hpDamageBuffer != 0) {
++			BTL_STALL = 0;
++			return;
++		}
++	}
++	if (++BTL_STALL < STALL_TICKS) {
++		return;
++	}
++	BTL_STALL = 0;
++	if (NO_AI_FLAG != 0 && FINISHING_ENTITY != ENTITY_TABLE[0]) { /* a finisher that never came */
++		NO_AI_FLAG = 0;
++		FINISHING_ENTITY = NULL;
++		BTL_FINISHER_TIMER = 0;
++	}
++	for (i = 1; i <= ENEMY_COUNT && weHP(i) <= 0; i++) {
++	}
++	if (i > ENEMY_COUNT) {
++		return;
++	}
++	e = weEnemy(i);
++	at = &PARTNER_ENTITY.digimonEntity.entity.posData->location;
++	r = DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type).radius + DIGI_PARA(e->entity.type).radius + 20;
++	getModelTile(at, &px, &pz);
++	for (k = 0; k < 8; k++) {
++		to = *at;
++		to.vx += dir[k][0] * r;
++		to.vz += dir[k][1] * r;
++		getModelTile(&to, &tx, &tz);
++		if ((tx != px || tz != pz) && isLinearPathBlocked(px, pz, tx, tz) == 0) {
++			e->entity.posData->location.vx = to.vx;
++			e->entity.posData->location.vz = to.vz;
++			return;
++		}
++	}
++}
++
+ int32_t BTL_battleMain(void)
+ {
+ 	COMBAT_AREA_X = MOD_SCREEN_HALF - DRAWING_OFFSET_X;
+@@ -3865,6 +3925,7 @@ int32_t BTL_battleMain(void)
+ 			}
+ 		}
+ 		if (BTL_OL.active && !BTL_onlineWaitTick()) break; /* MOD (online battles): this tick's pads */
++		stallTick(); /* MOD (stuck battle) */
+ 		weTick(); /* MOD (wild evolution): before the fighters, so a freeze holds them on this tick */
+ 		departedNameTick(); /* MOD (departed partner) */
+ 		BTL_tickPartnerAI();
+-- 
+2.56.0
+

@@ -1,14 +1,14 @@
-From 89e6e972e36047b40341af90f51ba1f7127e548e Mon Sep 17 00:00:00 2001
+From 85c0caa873b246afec21c922480e7da0dcc245db Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
-Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
+Subject: [PATCH 4/4] Tap mode: the Tamer walks to a clicked or tapped point
  (Horizon Play, 8 MB)
 
 ---
  config/us/overlay.ld            |   11 +
  mk/version/us.mk                |    4 +
  src/btl/battle_hud.c            |    9 +
- src/btl/battle_main.c           |   63 +
+ src/btl/battle_main.c           |    2 +
  src/dget/dget.c                 |   30 +-
  src/doo2/doo2.c                 |   35 +-
  src/duel/duel.c                 |   90 +-
@@ -22,19 +22,19 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/inventory.c            |  103 +-
  src/main/main.c                 |   61 +-
  src/main/main_menu.c            |   74 ++
- src/main/map.c                  |  100 +-
+ src/main/map.c                  |   85 +-
  src/main/mod_feed.c             |   26 +-
  src/main/mod_lab_menu.inc       |   40 +-
  src/main/mod_qol.c              |   11 +
  src/main/mod_tapexits.inc       |  412 ++++++
- src/main/mod_tapmod.c           | 1195 +++++++++++++++++
+ src/main/mod_tapmod.c           | 1195 ++++++++++++++++++
  src/main/mod_tapnav.inc         |  632 +++++++++
  src/main/model.c                |    2 +
  src/main/new_game.c             |    5 +-
- src/main/overworld.c            |   31 +-
+ src/main/overworld.c            |    9 +-
  src/main/script_common.c        |   72 +-
  src/main/script_textbox.c       |   41 +-
- src/main/tamer.c                | 2110 ++++++++++++++++++++++++++++++-
+ src/main/tamer.c                | 2107 ++++++++++++++++++++++++++++++-
  src/main/ui.c                   |    5 +
  src/main/utils2.c               |   32 +
  src/main/world_object.c         |    3 +
@@ -43,13 +43,13 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/std/std_main.c              |    2 +
  src/trn/trn_block.h             |   12 +-
  src/vs/vs_combat.c              |    2 +
- 38 files changed, 5928 insertions(+), 105 deletions(-)
+ 38 files changed, 5834 insertions(+), 98 deletions(-)
  create mode 100644 src/main/mod_tapexits.inc
  create mode 100644 src/main/mod_tapmod.c
  create mode 100644 src/main/mod_tapnav.inc
 
 diff --git a/config/us/overlay.ld b/config/us/overlay.ld
-index a49c92a49..b6593bb18 100644
+index 7ddac5dd1..1d3c3010a 100644
 --- a/config/us/overlay.ld
 +++ b/config/us/overlay.ld
 @@ -8,6 +8,17 @@ SECTIONS
@@ -138,7 +138,7 @@ index fd138b96b..644b89b56 100644
  		/* MOD (battle speed): at x2 the window lasts half the real time, so a press counts twice */
  		COMBAT_DATA_PTR->player.finisherChargeup[0] += MOD_TICK_FAST ? 2 * BM(CHG_PRESS) : BM(CHG_PRESS);
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
-index 0264004d3..9e9133b1d 100644
+index 2ec8fc633..9e9133b1d 100644
 --- a/src/btl/battle_main.c
 +++ b/src/btl/battle_main.c
 @@ -74,6 +74,7 @@ void startBattleIdleAnimation(DigimonEntity *entity, Stats *stats, int32_t flags
@@ -149,82 +149,7 @@ index 0264004d3..9e9133b1d 100644
  void removePauseBox(void);
  void BTL_tickPartnerAI(void);
  void BTL_tickEnemyAI(void);
-@@ -3802,6 +3803,66 @@ static int32_t modChallengeBattle(void)
- 	return late;
- }
- 
-+/* MOD (stuck battle): a wild fight where nobody has lost HP for STALL_TICKS is stuck (fighters that cannot reach or
-+ * hit each other, a freeze that never ended): the freeze is let go and the nearest spot beside the partner
-+ * that a straight walk reaches gets the first enemy alive, so the fight goes on. Not while the partner is told to keep
-+ * away or come back (the enemy may well not catch it), nor while something loads or an enemy evolves, nor online */
-+#define STALL_TICKS 500 /* 25 seconds */
-+void getModelTile(VECTOR *pos, int16_t *outTileX, int16_t *outTileY);
-+int32_t isLinearPathBlocked(int32_t x1, int32_t y1, int32_t x2, int32_t y2);
-+static int16_t BTL_STALL __attribute__((section(".data.BTL_STALL"))) = 0;
-+
-+static void stallTick(void)
-+{
-+	static const int8_t dir[8][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } };
-+	FighterData *f;
-+	DigimonEntity *e;
-+	VECTOR *at, to;
-+	int16_t px, pz, tx, tz;
-+	int32_t k, i, r, cmd = COMBAT_DATA_PTR->player.currentCommand[0];
-+
-+	if (BATTLE_FRAME_COUNT <= 1 || BTL_OL.active || MOD_BATTLE_LOADING || BTL_WE.active || cmd == 1 || cmd == 5) {
-+		BTL_STALL = 0;
-+		return;
-+	}
-+	for (k = 0; k <= ENEMY_COUNT; k++) {
-+		f = &COMBAT_DATA_PTR->fighter[k];
-+		if (f->hpDamageBuffer != 0) {
-+			BTL_STALL = 0;
-+			return;
-+		}
-+	}
-+	if (++BTL_STALL < STALL_TICKS) {
-+		return;
-+	}
-+	BTL_STALL = 0;
-+	if (NO_AI_FLAG != 0 && FINISHING_ENTITY != ENTITY_TABLE[0]) { /* a finisher that never came */
-+		NO_AI_FLAG = 0;
-+		FINISHING_ENTITY = NULL;
-+		BTL_FINISHER_TIMER = 0;
-+	}
-+	for (i = 1; i <= ENEMY_COUNT && weHP(i) <= 0; i++) {
-+	}
-+	if (i > ENEMY_COUNT) {
-+		return;
-+	}
-+	e = weEnemy(i);
-+	at = &PARTNER_ENTITY.digimonEntity.entity.posData->location;
-+	r = DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type).radius + DIGI_PARA(e->entity.type).radius + 20;
-+	getModelTile(at, &px, &pz);
-+	for (k = 0; k < 8; k++) {
-+		to = *at;
-+		to.vx += dir[k][0] * r;
-+		to.vz += dir[k][1] * r;
-+		getModelTile(&to, &tx, &tz);
-+		if ((tx != px || tz != pz) && isLinearPathBlocked(px, pz, tx, tz) == 0) {
-+			e->entity.posData->location.vx = to.vx;
-+			e->entity.posData->location.vz = to.vz;
-+			return;
-+		}
-+	}
-+}
-+
- int32_t BTL_battleMain(void)
- {
- 	COMBAT_AREA_X = MOD_SCREEN_HALF - DRAWING_OFFSET_X;
-@@ -3865,6 +3926,7 @@ int32_t BTL_battleMain(void)
- 			}
- 		}
- 		if (BTL_OL.active && !BTL_onlineWaitTick()) break; /* MOD (online battles): this tick's pads */
-+		stallTick(); /* MOD (stuck battle) */
- 		weTick(); /* MOD (wild evolution): before the fighters, so a freeze holds them on this tick */
- 		departedNameTick(); /* MOD (departed partner) */
- 		BTL_tickPartnerAI();
-@@ -3877,6 +3939,7 @@ int32_t BTL_battleMain(void)
+@@ -3938,6 +3939,7 @@ int32_t BTL_battleMain(void)
  			BTL_onlineHash(BTL_OL.tick);
  			BTL_onlineJudge(BTL_OL.tick++);
  		} else {
@@ -2031,7 +1956,7 @@ index 78709773e..4edc3b405 100644
  	held = POLLED_INPUT & POLLED_INPUT_PREVIOUS;
  	held &= 0xf000f000;
 diff --git a/src/main/main_menu.c b/src/main/main_menu.c
-index b92876d33..0b8ee6c5b 100644
+index 83410a8aa..753f60112 100644
 --- a/src/main/main_menu.c
 +++ b/src/main/main_menu.c
 @@ -267,6 +267,9 @@ int32_t MEMORY_CARD_ERROR;
@@ -2044,7 +1969,7 @@ index b92876d33..0b8ee6c5b 100644
  static int32_t MOD_BOOT_LANGUAGE_CURSOR;
  static int32_t MOD_LANGUAGE_ERROR;
  static int32_t MOD_LANGUAGE_SKIP; /* a refused Chinese row: the next press moves past it */
-@@ -2691,6 +2694,7 @@ void updateMemoryCardState(void)
+@@ -2695,6 +2698,7 @@ void updateMemoryCardState(void)
  
  void tickMainMenu(void)
  {
@@ -2052,7 +1977,7 @@ index b92876d33..0b8ee6c5b 100644
  	int32_t view;
  	MemCardSyncWord command;
  	MemCardSyncWord result;
-@@ -2767,6 +2771,10 @@ void tickMainMenu(void)
+@@ -2771,6 +2775,10 @@ void tickMainMenu(void)
  			}
  			break;
  		case 2:
@@ -2063,7 +1988,7 @@ index b92876d33..0b8ee6c5b 100644
  			break;
  		}
  		break;
-@@ -4022,12 +4030,73 @@ void tickMainMenu(void)
+@@ -3998,12 +4006,73 @@ void tickMainMenu(void)
  	}
  }
  
@@ -2137,7 +2062,7 @@ index b92876d33..0b8ee6c5b 100644
  	lo = CHANGED_INPUT & 0xFFFF;
  	hi = (uint32_t)(CHANGED_INPUT & 0xFFFF0000) >> 0x10;
  	input = 0;
-@@ -4244,6 +4313,11 @@ int32_t tickSelectSlotInput(MenuCursor *cursor, int32_t which)
+@@ -4220,6 +4289,11 @@ int32_t tickSelectSlotInput(MenuCursor *cursor, int32_t which)
  	int32_t lo;
  	int32_t hi;
  
@@ -2150,7 +2075,7 @@ index b92876d33..0b8ee6c5b 100644
  	hi = (uint32_t)(CHANGED_INPUT & 0xFFFF0000) >> 0x10;
  	input = 0;
 diff --git a/src/main/map.c b/src/main/map.c
-index f10a2c150..019ef2f82 100644
+index 4e4d811bb..019ef2f82 100644
 --- a/src/main/map.c
 +++ b/src/main/map.c
 @@ -215,6 +215,7 @@ extern int8_t PARTNER_WAYPOINT_CURRENT;
@@ -2322,29 +2247,6 @@ index f10a2c150..019ef2f82 100644
  void reinitializeAfterTournament(void)
  {
  	addObjectLate(0xfa2, 0, tickGameClock, lateTickGameClock, renderGameClock);
-@@ -6241,12 +6318,17 @@ void tickMeramonShake(int32_t arg0)
- 		MERAMON_SHAKE_POS_X -= MERAMON_SHAKE_OFFSET;
- 		MERAMON_SHAKE_POS_Y -= MERAMON_SHAKE_OFFSET;
- 
--		if (MERAMON_SHAKE_POS_X < -200) {
--			MERAMON_SHAKE_POS_X = -200;
--		}
-+		{ /* MOD (wide view): the circle grows sideways until it covers the wide picture's corners too (an ellipse: the
-+		   * console drops a primitive taller than 511) */
-+			int32_t most = MOD_EDGE ? MOD_SCREEN_HALF * 11 / 8 : 200;
- 
--		if (MERAMON_SHAKE_POS_Y < -200) {
--			MERAMON_SHAKE_POS_Y = -200;
-+			if (MERAMON_SHAKE_POS_X < -most) {
-+				MERAMON_SHAKE_POS_X = -most;
-+			}
-+
-+			if (MERAMON_SHAKE_POS_Y < -200) {
-+				MERAMON_SHAKE_POS_Y = -200;
-+			}
- 		}
- 
- 		MERAMON_SHAKE_WIDTH = -MERAMON_SHAKE_POS_X * 2;
 diff --git a/src/main/mod_feed.c b/src/main/mod_feed.c
 index 08638ccf3..10f285528 100644
 --- a/src/main/mod_feed.c
@@ -4809,7 +4711,7 @@ index 983dad10b..e34f730d3 100644
  	LIGHT_DATA.light[0].vy = 0x64;
  	LIGHT_DATA.light[0].vz = 0x1e;
 diff --git a/src/main/overworld.c b/src/main/overworld.c
-index 09f692cbf..edd8130f7 100644
+index d097863e7..edd8130f7 100644
 --- a/src/main/overworld.c
 +++ b/src/main/overworld.c
 @@ -143,6 +143,9 @@ void NPCEntityTickTrackingTamer2(MapDigimonEntity *mapDigimon, Entity *entity,
@@ -4822,47 +4724,7 @@ index 09f692cbf..edd8130f7 100644
  int32_t entityCheckCollision(Entity *a, Entity *entity, int32_t c, int32_t d);
  void removeTriangleMenu(void);
  void closeInventoryBoxes(void);
-@@ -1646,10 +1649,30 @@ void clearMapAITable(int32_t index)
- 	}
- }
- 
-+/* MOD (arrival grace): for three seconds of game time after the Tamer comes onto a screen no Digimon of it turns to him,
-+ * follows him or speaks at a touch: one that stands by the way in gave no chance to walk off */
-+#define ARRIVE_GRACE_TICKS 60
-+int32_t modArriveGrace(void)
-+{
-+	static int16_t screen = -1;
-+	static int32_t last;
-+	static uint8_t left;
-+
-+	if (CURRENT_SCREEN != screen || tamerGetState() == 5) {
-+		screen = CURRENT_SCREEN;
-+		left = ARRIVE_GRACE_TICKS;
-+	} else if (left != 0 && PLAYTIME_FRAMES != last) {
-+		left--;
-+	}
-+	last = PLAYTIME_FRAMES;
-+	return left != 0;
-+}
-+
- void NPCEntityTickOverworld(int32_t instanceId, MapDigimonEntity *mapDigimon)
- {
- 	Entity *entity;
- 	int32_t inRange;
-+	int32_t grace = modArriveGrace();
- 
- 	if (ENTITY_TABLE[instanceId] == NULL) {
- 		return;
-@@ -1669,7 +1692,7 @@ void NPCEntityTickOverworld(int32_t instanceId, MapDigimonEntity *mapDigimon)
- #endif
- 			}
- 
--			switch (mapDigimon->followMode) {
-+			switch (grace && mapDigimon->lookAtTamerState == 0 ? 0 : mapDigimon->followMode) {
- 			case 2:
- 			case 11:
- 				inRange = NPCEntityIsInTrackingRect(
-@@ -1730,12 +1753,14 @@ void NPCEntityTickOverworld(int32_t instanceId, MapDigimonEntity *mapDigimon)
+@@ -1750,12 +1753,14 @@ void NPCEntityTickOverworld(int32_t instanceId, MapDigimonEntity *mapDigimon)
  
  			NPC_COLLISION_STATE[instanceId - 2] =
  				entityCheckCollision(NULL, entity, 0, 0);
@@ -4878,11 +4740,11 @@ index 09f692cbf..edd8130f7 100644
  					removeTriangleMenu();
  					closeInventoryBoxes();
  					removeUIBox1();
-@@ -1750,7 +1775,7 @@ void NPCEntityTickOverworld(int32_t instanceId, MapDigimonEntity *mapDigimon)
+@@ -1770,7 +1775,7 @@ void NPCEntityTickOverworld(int32_t instanceId, MapDigimonEntity *mapDigimon)
  			    tamerGetState() == 0 &&
  			    NPC_ENTITIES[instanceId - 2].autotalk != 0 /* MOD: 2 too (btl.c) */) {
  				entity->anim.animFlag |= 2;
--				if (IS_SCRIPT_PAUSED == 1) {
+-				if (IS_SCRIPT_PAUSED == 1 && !grace) {
 +				if (IS_SCRIPT_PAUSED == 1 && !tapHeld && !grace) {
  					removeTriangleMenu();
  					closeInventoryBoxes();
@@ -5126,7 +4988,7 @@ index 76b4e3659..0e6acbab0 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 5b2a2bb6c..7c373f050 100644
+index ae501ee30..7c373f050 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -1,8 +1,10 @@
@@ -7247,7 +7109,7 @@ index 5b2a2bb6c..7c373f050 100644
  	checkItemPickup();
  	checkMapInteraction();
  	if (modFeedTick()) { /* Square care is available only while ordinary field control remains. */
-@@ -666,6 +2759,11 @@ next:
+@@ -666,6 +2759,10 @@ next:
  	}
  }
  
@@ -7255,11 +7117,10 @@ index 5b2a2bb6c..7c373f050 100644
 +
 +int32_t tapAimPass(int32_t id, int32_t touching);
 +
-+int32_t modArriveGrace(void);
+ int32_t modArriveGrace(void);
  void checkMapInteraction(void)
  {
- 	int16_t collision;
-@@ -673,12 +2771,17 @@ void checkMapInteraction(void)
+@@ -674,12 +2771,17 @@ void checkMapInteraction(void)
  
  	collision = entityCheckCollision(&PARTNER_ENTITY.digimonEntity.entity,
  	                                 &TAMER_ENTITY.entity, 0, 0);
@@ -7270,8 +7131,7 @@ index 5b2a2bb6c..7c373f050 100644
  	if ((collision >= 2) && (collision < 10)) {
  		TAMER_ENTITY.entity.anim.animFlag |= 2;
  		/* MOD: autotalk 2 (touch talk, runs from other fights, btl.c) talks on touch like 1 */
--		if (((NPC_ENTITIES[collision - 2].autotalk != 0) ||
-+		if (((NPC_ENTITIES[collision - 2].autotalk != 0 && !modArriveGrace()) || /* MOD (arrival grace, overworld.c) */
+ 		if (((NPC_ENTITIES[collision - 2].autotalk != 0 && !modArriveGrace()) || /* MOD (arrival grace, overworld.c) */
  		     ((CHANGED_INPUT & CONFIRM_BUTTON) != 0)) &&
 -		    (IS_SCRIPT_PAUSED == 1)) {
 +		    (IS_SCRIPT_PAUSED == 1) &&
@@ -7279,7 +7139,7 @@ index 5b2a2bb6c..7c373f050 100644
  			TALKED_TO_ENTITY = collision;
  			removeTriangleMenu();
  			closeInventoryBoxes();
-@@ -694,7 +2797,7 @@ void checkMapInteraction(void)
+@@ -695,7 +2797,7 @@ void checkMapInteraction(void)
  		return;
  	}
  
@@ -7288,7 +7148,7 @@ index 5b2a2bb6c..7c373f050 100644
  	if (trigger == 120) {
  		if (((PARTNER_PARA.condition & 8) != 0) &&
  		    (IS_SCRIPT_PAUSED == 1)) {
-@@ -1699,6 +3802,7 @@ void tamerTickTakeChest(void)
+@@ -1700,6 +3802,7 @@ void tamerTickTakeChest(void)
  		unsetCameraFollowPlayer();
  		entityLookAtLocation(ENTITY_TABLE[0],
  				     &CHEST_ARRAY[INTERACTED_CHEST].location);
