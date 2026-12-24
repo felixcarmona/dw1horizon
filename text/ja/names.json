@@ -1819,6 +1819,15 @@
  "main.QOL_STR_REST_HOUR": "時間",
  "main.QOL_STR_REST_HOURS": "時間",
  "main.QOL_STR_REST_AND": "と",
+ "main.WMAP_STR_OPEN": "マップ",
+ "main.WMAP_STR_UNKNOWN": "???",
+ "main.WMAP_STR_HERE": "げんざいち",
+ "main.WMAP_STR_MOVE": "いどう",
+ "main.WMAP_STR_CLOSE": "とじる",
+ "main.WMAP_STR_ISLAND": "しま",
+ "main.WMAP_STR_AREA": "エリア",
+ "main.WMAP_STR_KEY_PAD": "D-pad",
+ "main.WMAP_STR_KEY_L1": "L1",
  "shop.STR_REST_HOUR": "起きる時刻",
  "shop.STR_REST_DAYS": "休む日数"
 }

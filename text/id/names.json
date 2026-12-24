@@ -1819,6 +1819,15 @@
  "main.QOL_STR_REST_HOUR": " jam",
  "main.QOL_STR_REST_HOURS": " jam",
  "main.QOL_STR_REST_AND": " dan ",
+ "main.WMAP_STR_OPEN": "Peta",
+ "main.WMAP_STR_UNKNOWN": "???",
+ "main.WMAP_STR_HERE": "Kamu di sini",
+ "main.WMAP_STR_MOVE": "Pindah",
+ "main.WMAP_STR_CLOSE": "Tutup",
+ "main.WMAP_STR_ISLAND": "Pulau",
+ "main.WMAP_STR_AREA": "Area",
+ "main.WMAP_STR_KEY_PAD": "D-pad",
+ "main.WMAP_STR_KEY_L1": "L1",
  "shop.STR_REST_HOUR": "Bangun jam",
  "shop.STR_REST_DAYS": "Hari istirahat"
 }

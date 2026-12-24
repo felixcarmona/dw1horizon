@@ -1819,6 +1819,15 @@
  "main.QOL_STR_REST_HOUR": " Stunde",
  "main.QOL_STR_REST_HOURS": " Stunden",
  "main.QOL_STR_REST_AND": " und ",
+ "main.WMAP_STR_OPEN": "Karte",
+ "main.WMAP_STR_UNKNOWN": "???",
+ "main.WMAP_STR_HERE": "Du bist hier",
+ "main.WMAP_STR_MOVE": "Bewegen",
+ "main.WMAP_STR_CLOSE": "Schließen",
+ "main.WMAP_STR_ISLAND": "Insel",
+ "main.WMAP_STR_AREA": "Gebiet",
+ "main.WMAP_STR_KEY_PAD": "D-pad",
+ "main.WMAP_STR_KEY_L1": "L1",
  "shop.STR_REST_HOUR": "Aufwachen um",
  "shop.STR_REST_DAYS": "Tage Ruhe"
 }

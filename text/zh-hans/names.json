@@ -1819,6 +1819,15 @@
  "main.QOL_STR_REST_HOUR": "小时",
  "main.QOL_STR_REST_HOURS": "小时",
  "main.QOL_STR_REST_AND": "零",
+ "main.WMAP_STR_OPEN": "地图",
+ "main.WMAP_STR_UNKNOWN": "???",
+ "main.WMAP_STR_HERE": "你在这里",
+ "main.WMAP_STR_MOVE": "移动",
+ "main.WMAP_STR_CLOSE": "关闭",
+ "main.WMAP_STR_ISLAND": "岛",
+ "main.WMAP_STR_AREA": "区域",
+ "main.WMAP_STR_KEY_PAD": "D-pad",
+ "main.WMAP_STR_KEY_L1": "L1",
  "shop.STR_REST_HOUR": "醒来时刻",
  "shop.STR_REST_DAYS": "休息天数"
 }

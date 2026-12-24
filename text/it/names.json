@@ -1819,6 +1819,15 @@
  "main.QOL_STR_REST_HOUR": " ora",
  "main.QOL_STR_REST_HOURS": " ore",
  "main.QOL_STR_REST_AND": " e ",
+ "main.WMAP_STR_OPEN": "Mappa",
+ "main.WMAP_STR_UNKNOWN": "???",
+ "main.WMAP_STR_HERE": "Sei qui",
+ "main.WMAP_STR_MOVE": "Muovi",
+ "main.WMAP_STR_CLOSE": "Chiudi",
+ "main.WMAP_STR_ISLAND": "Isola",
+ "main.WMAP_STR_AREA": "Zona",
+ "main.WMAP_STR_KEY_PAD": "D-pad",
+ "main.WMAP_STR_KEY_L1": "L1",
  "shop.STR_REST_HOUR": "Sveglia alle",
  "shop.STR_REST_DAYS": "Giorni di riposo"
 }

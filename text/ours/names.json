@@ -1739,5 +1739,14 @@
  "species.321.role": "Teaches you techniques.",
  "species.351.role": "Spars with you.",
  "species.353.role": "Opens the clothes store.",
- "main.STR_BIRDRA_MT_PANORAMA": "Mt. Panorama"
+ "main.STR_BIRDRA_MT_PANORAMA": "Mt. Panorama",
+ "main.WMAP_STR_OPEN": "Map",
+ "main.WMAP_STR_UNKNOWN": "???",
+ "main.WMAP_STR_HERE": "You are here",
+ "main.WMAP_STR_MOVE": "Move",
+ "main.WMAP_STR_CLOSE": "Close",
+ "main.WMAP_STR_ISLAND": "Island",
+ "main.WMAP_STR_AREA": "Area",
+ "main.WMAP_STR_KEY_PAD": "D-pad",
+ "main.WMAP_STR_KEY_L1": "L1"
 }

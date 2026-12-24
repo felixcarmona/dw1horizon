@@ -2115,7 +2115,7 @@ def make_bundle_derive(usa, work, out, recipe, facts, source_discs=None, cache=N
         bundle.add('tools/city_residents.py')  # also needed when an import came from a cached module
     if 'tools/cards.py' in files:
         bundle.add('tools/cards.py')  # the cards step imports it; plain imports are not in the opened-file trace
-    bundle |= {'tools/curling_banners.py', 'tools/dwmap.py'} & set(files)   # the curling step's, imported the same way
+    bundle |= {'tools/curling_banners.py', 'tools/dwmap.py', 'tools/world_map.py'} & set(files)   # the curling step's, imported the same way
     if 'tools/tamer_pack.py' in files:       # the tamer step imports these the same way
         bundle |= {r for r in files if r.startswith('tools/tamer_looks/') and r.endswith('.py')}
         bundle |= {'tools/tamer_pack.py', 'tools/coldsplit.py', 'tools/mmd.py', 'tools/species.py', 'tools/content.py'} & set(files)
@@ -2191,7 +2191,7 @@ STEP_WORDS = dict(models='building the Digimon models', imports='importing the D
                   storyheap='checking the story\'s memory',
                   screens='adding the new screens', localize='translating the images', signs='translating the map signs',
                   balance='placing the wild Digimon', storycopies='copying the story\'s maps',
-                  plan='listing the files', cards='drawing the cards', curling='drawing the curling banners',
+                  plan='listing the files', cards='drawing the cards', curling='drawing the curling banners', worldmap='drawing the world map',
                   effects='aiming the technique effects', tamer='dressing the Tamer')
 TIMINGS = dict(check=2, tools=1, read=1, holes=0.2, write=15, result=0.3,
                steps=[['models', 20], ['overlays', 25], ['species', 17], ['sound', 2], ['title', 0], ['maps', 37],

@@ -1819,6 +1819,15 @@
  "main.QOL_STR_REST_HOUR": " hora",
  "main.QOL_STR_REST_HOURS": " hores",
  "main.QOL_STR_REST_AND": " i ",
+ "main.WMAP_STR_OPEN": "Mapa",
+ "main.WMAP_STR_UNKNOWN": "???",
+ "main.WMAP_STR_HERE": "Ets aquí",
+ "main.WMAP_STR_MOVE": "Moure",
+ "main.WMAP_STR_CLOSE": "Tancar",
+ "main.WMAP_STR_ISLAND": "Illa",
+ "main.WMAP_STR_AREA": "Zona",
+ "main.WMAP_STR_KEY_PAD": "D-pad",
+ "main.WMAP_STR_KEY_L1": "L1",
  "shop.STR_REST_HOUR": "Despertar a les",
  "shop.STR_REST_DAYS": "Dies de repòs"
 }

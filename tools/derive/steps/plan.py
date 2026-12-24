@@ -38,7 +38,7 @@ from tools.chinese import VARIANTS as CHINESE_VARIANTS
 
 NAME = 'plan'
 DESCRIPTION = 'Disc file and language layout'
-AFTER = ('cards', 'tamer', 'curling', 'options_help', 'models', 'species', 'sound', 'effects', 'title', 'story', 'screens', 'localize', 'signs', 'balance', 'storycopies')
+AFTER = ('cards', 'tamer', 'curling', 'options_help', 'models', 'species', 'sound', 'effects', 'title', 'story', 'screens', 'localize', 'signs', 'balance', 'storycopies', 'worldmap')
 FACTS = True
 SOUND = ('FAALL', 'VBALL', 'VLALL', 'ESALL')
 PLACEHOLDER = bytes(2048)    # an overlay's Spanish copy and LANGEN/LANGES.BIN until the executable is built
@@ -147,6 +147,7 @@ def make(ctx):
         P.add('CARD/DUELTAB.BIN', O('cards', 'DUELTAB.BIN'))
     P.add('TAMER.DAT', O('TAMER.DAT'))
     P.add('ETCDAT/KARCUP.DAT', O('KARCUP.DAT'))   # in a folder: the root directory's first sector is full
+    P.add('ETCDAT/WMAP.DAT', O('WMAP.DAT'))      # the world map's thumbnails and links (tools/world_map.py)
     P.add('ETCDAT/OPTHELP.BIN', O('OPTHELP.BIN'))   # the OPTIONS box's help, a block per language (tools/options_help.py)
     if s.scrn:   # (:325-336)
         P.add('SCRN.DAT', O('SCRN.DAT'))
