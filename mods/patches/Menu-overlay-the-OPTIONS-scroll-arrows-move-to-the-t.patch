@@ -1,0 +1,44 @@
+From e4e480ad46961766c090c11e89a17157e9ad3392 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 24 Dec 2026 21:37:24 +0000
+Subject: [PATCH] Menu overlay: the OPTIONS scroll arrows move to the title's
+ EVL block and FISH/DOO2 one sector up again, so MENU's last sector stays
+ within ENDI's first
+
+After main's merges MENU read 0x84 bytes past ENDI's first sector (0xe884 of 0xe800 at most): modOptArrow, 156 bytes, only
+renderOptionsMenu draws it, and that runs from the title's EVL block. EVL grows to 0x10830 and FISH/DOO2 start at
+0x80071000 so EVL's whole sectors still end before them.
+---
+ config/us/overlay.ld | 2 ++
+ include/dw/memmap.h  | 2 +-
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/config/us/overlay.ld b/config/us/overlay.ld
+index 4cddf201..05f79259 100644
+--- a/config/us/overlay.ld
++++ b/config/us/overlay.ld
+@@ -436,6 +436,8 @@ SECTIONS
+                 .text.modOptionValue* .text.modOptionText* .text.modOptionCount*
+                 .text.modOptionV* .text.modOptionW* .rodata.MOD_OPT_TEXT
+                 .text.modOptionLanguageName*
++                /* the scroll arrows, drawn only by renderOptionsMenu: out of MENU, whose last sector may not pass ENDI's first */
++                .text.modOptArrow*
+                 .rodata.drawOptionsText* .rodata.renderOptionsMenu* .rodata.modSetOption*
+                 .rodata.modOptHelpDraw* .rodata.modOptHelpRender* .rodata.modOptionsTick*
+                 .rodata.modOptionValue* .rodata.modOptionText* .rodata.modOptionCount*
+diff --git a/include/dw/memmap.h b/include/dw/memmap.h
+index fe6a95e9..cd32609d 100644
+--- a/include/dw/memmap.h
++++ b/include/dw/memmap.h
+@@ -54,7 +54,7 @@
+ #define OVL_DUEL_TABLE		0x8006B000	/* CARD/DUELTAB.BIN, three sectors */
+ #define OVL_DUEL_CARDTAB	0x8006C800	/* CARD/CARDTAB.BIN, one sector */
+ #define OVL_EVL_BASE		0x80060000	/* EVL, ENDI, EAB */
+-#define OVL_FISH_BASE		0x80070800	/* FISH, DOO2: one sector above EVL's old limit, for the title's OPTIONS help */
++#define OVL_FISH_BASE		0x80071000	/* FISH, DOO2: two sectors above EVL's old limit, for the title's OPTIONS help and its arrows */
+ #define OVL_MURD_BASE		0x8007C000
+ #define OVL_DOOA_BASE		0x80080000
+ #define OVL_SHOP_BASE		0x80080800	/* DGET (shop_START) */
+-- 
+2.55.0
+
