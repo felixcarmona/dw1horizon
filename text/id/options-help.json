@@ -1,0 +1,123 @@
+{
+ "of": "dari",
+ "rows": {
+  "JP": {
+   "info": "Tombol game Jepang.",
+   "values": [
+    "X untuk memilih, TRIANGLE untuk batal.",
+    "CIRCLE untuk memilih, X untuk batal."
+   ]
+  },
+  "EVO": {
+   "info": "Bantuan tambahan di bagan evolusi.",
+   "values": [
+    "Bagan seperti di game asli.",
+    "Garis hijau menunjukkan jalan evolusi. SQUARE menampilkan syarat tiap bentuk."
+   ]
+  },
+  "NEWDIGI": {
+   "info": "Digimon yang bisa dicapai partnermu lewat evolusi.",
+   "values": [
+    "Hanya yang ada di game asli, tanpa Mega.",
+    "Menambah spesies baru dan telur baru."
+   ]
+  },
+  "NEWCARDS": {
+   "info": "Kartu yang bisa kamu temukan.",
+   "values": [
+    "Hanya 64 kartu asli.",
+    "Menambah kartu baru ke paket, toko, dan album."
+   ]
+  },
+  "STORY": {
+   "info": "Cerita yang kamu mainkan. Mengubahnya di game tersimpan memindahkanmu ke rumah Jijimon.",
+   "values": [
+    "Cerita asli.",
+    "Cerita asli ditambah tempat baru dan penduduk kota baru."
+   ]
+  },
+  "DIFF": {
+   "info": "Seberapa sulit pertarungan.",
+   "values": [
+    "Kamu memberi damage dua kali lipat dan menerima setengah.",
+    "Game asli.",
+    "Musuh lebih kuat, dan setiap pukulan terasa sakit."
+   ]
+  },
+  "QUICK": {
+   "info": "Cara pertarungan dengan Digimon liar dimulai.",
+   "values": [
+    "Awal yang asli.",
+    "Pertarungan langsung dimulai begitu kamu menyentuh Digimon itu."
+   ]
+  },
+  "STRENGTH": {
+   "info": "Peringatan untuk Digimon liar yang jauh lebih kuat dari partnermu.",
+   "values": [
+    "Tanpa peringatan.",
+    "Iblis ungu muncul di atas Digimon liar yang menyerang saat disentuh."
+   ]
+  },
+  "WALK": {
+   "info": "Hanya tampilan. Status dan teknik sama.",
+   "values": [
+    "partnermu selalu berbentuk asli.",
+    "berjalan sebagai Rookie, bentuk asli saat bertarung."
+   ]
+  },
+  "WILD": {
+   "info": "Digimon liar berevolusi saat bertarung.",
+   "values": [
+    "Digimon liar tidak pernah berevolusi saat bertarung.",
+    "Digimon liar bisa berevolusi di tengah pertarungan."
+   ]
+  },
+  "COLORS": {
+   "info": "Panah di samping angka damage saat bertarung.",
+   "values": [
+    "Tanpa panah.",
+    "Panah hijau naik: unggul tipe. Panah merah turun: ditahan."
+   ]
+  },
+  "WEATHER": {
+   "info": "Hujan, badai, salju, kabut, badai pasir, dan panas di layar luar ruangan.",
+   "values": [
+    "Langit selalu cerah.",
+    "Cuaca berubah saat kamu berpindah tempat."
+   ]
+  },
+  "FPS": {
+   "info": "Seberapa mulus gambar game, bukan kecepatannya.",
+   "values": [
+    "Berganti antara 60, 30, dan 20.",
+    "Selalu gambar paling mulus.",
+    "Semulus game asli."
+   ]
+  },
+  "FONT": {
+   "info": "Huruf yang dipakai untuk menulis game.",
+   "values": [
+    "Huruf buatan kami, tiap huruf berjarak sesuai lebarnya.",
+    "Huruf game asli, berjarak sama."
+   ]
+  },
+  "LANG": {
+   "info": "Bahasa teks game.",
+   "values": []
+  },
+  "SIGNS": {
+   "info": "Papan yang dilukis di peta.",
+   "values": [
+    "Seperti di disc asli.",
+    "Dalam bahasa yang kamu pilih."
+   ]
+  },
+  "CHEATS": {
+   "info": "Alat edit untuk pengujian.",
+   "values": [
+    "Game seperti seharusnya dimainkan.",
+    "Select di layar jeda lapangan membuka menu untuk mengubah uang, status, dan lainnya."
+   ]
+  }
+ }
+}

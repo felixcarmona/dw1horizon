@@ -1,0 +1,123 @@
+{
+ "of": "of",
+ "rows": {
+  "JP": {
+   "info": "The buttons of the Japanese game.",
+   "values": [
+    "X confirms, TRIANGLE cancels.",
+    "CIRCLE confirms, X cancels."
+   ]
+  },
+  "EVO": {
+   "info": "Extra help on the evolution chart.",
+   "values": [
+    "The chart as in the original game.",
+    "Green lines show the ways to evolve. Square lists what a form needs."
+   ]
+  },
+  "NEWDIGI": {
+   "info": "The Digimon your partner can evolve into.",
+   "values": [
+    "Only those of the original game, with no Megas.",
+    "Adds the new species and new eggs."
+   ]
+  },
+  "NEWCARDS": {
+   "info": "The cards you can find.",
+   "values": [
+    "Only the 64 original cards.",
+    "Adds the new cards to packs, shops and the album."
+   ]
+  },
+  "STORY": {
+   "info": "The story you play. Changing it on a saved game moves you to Jijimon's house.",
+   "values": [
+    "The original story.",
+    "The original story plus new places and new city residents."
+   ]
+  },
+  "DIFF": {
+   "info": "How hard fights are.",
+   "values": [
+    "You deal double damage and take half.",
+    "The original game.",
+    "Stronger enemies, and every hit hurts a little."
+   ]
+  },
+  "QUICK": {
+   "info": "How a fight with a wild Digimon begins.",
+   "values": [
+    "The original start.",
+    "The fight begins at once, as soon as you touch the Digimon."
+   ]
+  },
+  "STRENGTH": {
+   "info": "A warning over wild Digimon much stronger than your partner.",
+   "values": [
+    "No warning.",
+    "A purple devil shows over a wild Digimon that attacks when touched."
+   ]
+  },
+  "WALK": {
+   "info": "Looks only. Stats and techniques do not change.",
+   "values": [
+    "your partner always shows its real form.",
+    "it walks as its Rookie and takes its real form when a fight starts."
+   ]
+  },
+  "WILD": {
+   "info": "Wild Digimon evolving during a fight.",
+   "values": [
+    "Wild Digimon never evolve in a fight.",
+    "A wild Digimon can evolve in the middle of a fight."
+   ]
+  },
+  "COLORS": {
+   "info": "Arrows beside the damage numbers in battle.",
+   "values": [
+    "No arrows.",
+    "Green arrow up: type advantage. Red arrow down: it is resisted."
+   ]
+  },
+  "WEATHER": {
+   "info": "Rain, storms, snow, mist, sandstorms and heat on the outdoor screens.",
+   "values": [
+    "The sky is always clear.",
+    "The weather changes as you travel."
+   ]
+  },
+  "FPS": {
+   "info": "How smoothly the game draws, not its speed.",
+   "values": [
+    "Switches between 60, 30 and 20.",
+    "Always the smoothest picture.",
+    "As smooth as the original."
+   ]
+  },
+  "FONT": {
+   "info": "The letters the game is written in.",
+   "values": [
+    "Our own font, each letter spaced by its width.",
+    "The original game's letters, evenly spaced."
+   ]
+  },
+  "LANG": {
+   "info": "The language of the game's text.",
+   "values": []
+  },
+  "SIGNS": {
+   "info": "The signs painted on the maps.",
+   "values": [
+    "As on the original disc.",
+    "In the language you chose."
+   ]
+  },
+  "CHEATS": {
+   "info": "Editing tools for testing.",
+   "values": [
+    "The game as it is meant to be played.",
+    "Select on the field's pause screen opens a menu to edit money, stats and more."
+   ]
+  }
+ }
+}
