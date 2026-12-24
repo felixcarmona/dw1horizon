@@ -1,0 +1,123 @@
+{
+ "of": "de",
+ "rows": {
+  "JP": {
+   "info": "Os botões do jogo japonês.",
+   "values": [
+    "X confirma, TRIÂNGULO cancela.",
+    "CÍRCULO confirma, X cancela."
+   ]
+  },
+  "EVO": {
+   "info": "Ajuda extra no quadro de evolução.",
+   "values": [
+    "O quadro como no jogo original.",
+    "Linhas verdes mostram os caminhos para evoluir. QUADRADO lista o que cada forma pede."
+   ]
+  },
+  "NEWDIGI": {
+   "info": "Os Digimon em que seu parceiro pode evoluir.",
+   "values": [
+    "Só os do jogo original, sem Megas.",
+    "Adiciona as espécies novas e os ovos novos."
+   ]
+  },
+  "NEWCARDS": {
+   "info": "As cartas que você pode encontrar.",
+   "values": [
+    "Só as 64 cartas originais.",
+    "Adiciona as cartas novas aos pacotes, às lojas e ao álbum."
+   ]
+  },
+  "STORY": {
+   "info": "A história que você joga. Mudar isso num jogo salvo leva você à casa do Jijimon.",
+   "values": [
+    "A história original.",
+    "A história original com lugares novos e novos moradores na cidade."
+   ]
+  },
+  "DIFF": {
+   "info": "Quão difíceis são as lutas.",
+   "values": [
+    "Você causa o dobro de dano e recebe metade.",
+    "O jogo original.",
+    "Inimigos mais fortes, e cada golpe dói um pouco."
+   ]
+  },
+  "QUICK": {
+   "info": "Como começa uma luta com um Digimon selvagem.",
+   "values": [
+    "O início original.",
+    "A luta começa na hora, assim que você toca no Digimon."
+   ]
+  },
+  "STRENGTH": {
+   "info": "Um aviso sobre Digimon selvagens muito mais fortes que seu parceiro.",
+   "values": [
+    "Sem aviso.",
+    "Um diabinho roxo aparece sobre um Digimon selvagem que ataca ao ser tocado."
+   ]
+  },
+  "WALK": {
+   "info": "Só o visual. Atributos e técnicas não mudam.",
+   "values": [
+    "seu parceiro sempre mostra sua forma real.",
+    "ele passeia como Rookie e assume a forma real quando a luta começa."
+   ]
+  },
+  "WILD": {
+   "info": "Digimon selvagens evoluindo durante a luta.",
+   "values": [
+    "Digimon selvagens nunca evoluem na luta.",
+    "Um Digimon selvagem pode evoluir no meio da luta."
+   ]
+  },
+  "COLORS": {
+   "info": "Setas ao lado dos números de dano na luta.",
+   "values": [
+    "Sem setas.",
+    "Seta verde para cima: vantagem de tipo. Seta vermelha para baixo: resistido."
+   ]
+  },
+  "WEATHER": {
+   "info": "Chuva, tempestades, neve, névoa, tempestades de areia e calor nas telas externas.",
+   "values": [
+    "O céu está sempre limpo.",
+    "O clima muda enquanto você viaja."
+   ]
+  },
+  "FPS": {
+   "info": "Quão suave o jogo é desenhado, não sua velocidade.",
+   "values": [
+    "Alterna entre 60, 30 e 20.",
+    "Sempre a imagem mais suave.",
+    "Tão suave quanto o original."
+   ]
+  },
+  "FONT": {
+   "info": "As letras em que o jogo é escrito.",
+   "values": [
+    "Nossa própria fonte, cada letra com o espaço da sua largura.",
+    "As letras do jogo original, com espaço igual."
+   ]
+  },
+  "LANG": {
+   "info": "O idioma dos textos do jogo.",
+   "values": []
+  },
+  "SIGNS": {
+   "info": "As placas pintadas nos mapas.",
+   "values": [
+    "Como no disco original.",
+    "No idioma que você escolheu."
+   ]
+  },
+  "CHEATS": {
+   "info": "Ferramentas de edição para testes.",
+   "values": [
+    "O jogo como deve ser jogado.",
+    "SELECT na tela de pausa do campo abre um menu para editar dinheiro, atributos e mais."
+   ]
+  }
+ }
+}
