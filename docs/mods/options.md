@@ -49,8 +49,38 @@ left, right and confirm work the same.
 
 The values are packed in the text area under the labels (`MOD_OPT_VALUE_Y`, the rows' count × 12): each value at its own
 measured width, the next one beside it, 2 pixels apart and rounded to the font's 4-pixel grid, a new text row when it
-would reach 256 pixels (the drawn quad's right edge is an 8-bit u, so 256 wraps to 0 and squeezes the word); LANGUAGE reserves the widest language name. The box starts at `MOD_OPT_TOP` (0x10), so seventeen
-rows fit the screen.
+would reach 256 pixels (the drawn quad's right edge is an 8-bit u, so 256 wraps to 0 and squeezes the word); LANGUAGE reserves the widest language name. The list shows nine rows at a time (see "Help box" below), so only the visible rows' labels and values are drawn.
+
+## Help box
+
+The list scrolls: `MOD_OPT_VISIBLE` (9) rows 13 pixels apart in a box 300 pixels wide, the yellow selector frame on the cursor's row,
+a scroll bar at the right edge, a small yellow arrow above or below it when rows are hidden, and "N of M" at the top right
+beside the OPTIONS title. Up and down move and scroll (the cursor stops at the first and last row, as before); left,
+right, confirm and cancel work as they always did. The cursor is the menu cursor of view 22 (`MenuCursor`: `pos` in the
+window, `scroll`, `max` = rows - 9); the row is `pos + scroll`. The input is `modOptionsTick`, which lives in the title overlay
+with the drawing code (the menu overlay has no room).
+
+Under the list a second box explains the row: its name in yellow, one line saying what the setting is, and a line for each
+value (the value's name in yellow, then what it does in white; a wrapped line is indented). It is redrawn when the cursor
+moves and after a value changes. The texts are in `text/ours/options-help.json` and `text/<language>/options-help.json`
+(`{"of": "of", "rows": {"JP": {"info": "...", "values": [...]}, ...}}`, one text per value, after the value's name), and
+`tools/options_help.py` wraps them with the project's measurer for both fonts (250 pixels a line, six lines a row at most)
+and writes `ETCDAT/OPTHELP.BIN` (derive step `options_help`): 3 sectors for each language in `MOD_LANG` order. `check`
+tells which row of which language does not fit or has a character the font cannot draw (Chinese: only the characters of
+the existing table; French and the like: no ligatures).
+
+At run time `modOptHelpLoad` reads the language's three sectors into the free general buffer (`readFileSectors`) when OPTIONS
+opens, and again when the buffer's magic is gone (a language change loads its own files there); nothing is read as the
+cursor moves. The executable holds none of the text: its only cost is the file's name in `FILE_OFFSET_TABLE`. The text
+area holds the nine labels (rows 0-107), the values (108-155), the help (156-227), the title and the counter (228-251).
+A disc without `OPTHELP.BIN` shows the list with the row's name only. Saved options and every setting's behaviour are
+unchanged.
+
+Code room: the new code is about 2.5 KB. EVL's rounded read had 212 bytes spare below FISH, so `OVL_FISH_BASE` (FISH and
+DOO2, which share it) moved up one sector, to `0x80070800` (DOO2 still ends below MURD, `0x8007bdcc` against
+`0x8007C000`), and the helpers that only read the file or format the counter (`modOptHelpLoad`, `modOptHelpBlock`,
+`modOptHelpRow`, `modOptNumber`, `modOptCounter`, `modOptArrow`) are named in MENU's list in `overlay.ld`: MENU is read
+beside EVL on the title and had spare. The executable grows by 8 bytes (`main_BSS_END`) and the heap is unchanged.
 
 ## DIFFICULTY
 

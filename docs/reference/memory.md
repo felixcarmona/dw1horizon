@@ -66,7 +66,7 @@ In our builds (GCC, [compiler.md](compiler.md)) the executable still starts at 0
 | title | the title's TIMs (`ETCTIM.BIN`, 0x80010000–0x8002F800) |
 | world | the map background (`.TFS`; the `.MAP` is read there first and processed). Original: the whole TFS stays resident, up to 0x78800 bytes, ending at 0x80088800. With the series: a 4 KB header and an 8-tile ring, 0x80010000–0x80035000, and the rest is world scratch (below) |
 | training | `TRN_REL`/`TRN2_REL` at 0x80088000–0x8008F800 |
-| menus, fishing, death | `DOO2` and `FISH` at 0x80070000, `MURD` at 0x8007C000, `DOOA` at 0x80080000, `DGET` at 0x80080800; the map is reread on return |
+| menus, fishing, death | `DOO2` and `FISH` at 0x80070800, `MURD` at 0x8007C000, `DOOA` at 0x80080000, `DGET` at 0x80080800; the map is reread on return |
 | curling | `KAR` at 0x80053800, alongside the screen's map |
 | evolution, ending | `EVL`, `ENDI`, `EAB` at 0x80060000; the evolving model at `EVO_MMD_ADDR` 0x80020000 |
 | battle | the EFE engine from 0x80010000 (16 slots and an effects heap of 0x41000), `BTL_REL` (TIM and TMD prefix, then code) from 0x80052AE0. The background is reread on exit |
@@ -95,7 +95,7 @@ against it.
 | `OVL_MENU_BASE` | 0x80052000 | the menu overlay (`MENU_REL`) and the card metadata sector `CARD_DATA` (its first sector); `SAVE_EXT` ends exactly here (link assert) |
 | `OVL_KAR_BASE` | 0x80053800 | curling |
 | `OVL_EVL_BASE` | 0x80060000 | EVL, ENDI, EAB |
-| `OVL_FISH_BASE` | 0x80070000 | FISH, DOO2 |
+| `OVL_FISH_BASE` | 0x80070800 | FISH, DOO2 (one sector above the original, for the title's OPTIONS help in EVL) |
 | `OVL_MURD_BASE` | 0x8007C000 | death |
 | `OVL_DOOA_BASE` | 0x80080000 | DOOA |
 | `OVL_SHOP_BASE` | 0x80080800 | DGET, SHOP (the shop menus) |
@@ -580,7 +580,7 @@ survive, and some mode overwrites every byte of the load area while they are ali
 MURD, DOOA, DGET, TRN, `TEXTURE_BUFFER`). It is scratch instead (`WORLD_SCRATCH_START/END`):
 
 - 0x80035000–0x80053800 (122 KB) is free on every world screen;
-- up to 0x80088800 (334 KB) except on curling (KAR at 0x80053800), fishing (FISH at 0x80070000) and while a menu
+- up to 0x80088800 (334 KB) except on curling (KAR at 0x80053800), fishing (FISH at 0x80070800) and while a menu
   overlay is loaded.
 
 Anything stored there is lost on every battle, menu, evolution, death and map change and must be reloadable, at the

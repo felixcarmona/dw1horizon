@@ -1,0 +1,579 @@
+From daaa7ce85d7087701c34f4d81ec4f63ed2f8116e Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 24 Dec 2026 10:27:26 +0000
+Subject: [PATCH] OPTIONS scrolls and a help box explains the row under the
+ cursor
+
+---
+ config/us/overlay.ld |   6 +-
+ include/dw/memmap.h  |   2 +-
+ src/main/main_menu.c | 395 ++++++++++++++++++++++++++++++++++---------
+ 3 files changed, 317 insertions(+), 86 deletions(-)
+
+diff --git a/config/us/overlay.ld b/config/us/overlay.ld
+index a49c92a4..7ddac5dd 100644
+--- a/config/us/overlay.ld
++++ b/config/us/overlay.ld
+@@ -417,10 +417,12 @@ SECTIONS
+                  * setter, private helpers and immutable row pointers with the picker;
+                  * mutable width caches stay resident. */
+                 .text.drawOptionsText* .text.renderOptionsMenu* .text.modSetOption*
++                .text.modOptHelpDraw* .text.modOptHelpRender* .text.modOptionsTick*
+                 .text.modOptionValue* .text.modOptionText* .text.modOptionCount*
+                 .text.modOptionV* .text.modOptionW* .rodata.MOD_OPT_TEXT
+                 .text.modOptionLanguageName*
+                 .rodata.drawOptionsText* .rodata.renderOptionsMenu* .rodata.modSetOption*
++                .rodata.modOptHelpDraw* .rodata.modOptHelpRender* .rodata.modOptionsTick*
+                 .rodata.modOptionValue* .rodata.modOptionText* .rodata.modOptionCount*
+                 .rodata.modDrawLanguagePicker* .rodata.modTickLanguagePicker*
+                 .rodata.modRenderLanguagePicker*
+@@ -1002,6 +1004,7 @@ SECTIONS
+ 				.text.drawMainMenuStrings
+ 				.text.drawMoveName
+ 				.text.drawOptionsText
++				.text.modOptHelpLoad .text.modOptHelpBlock .text.modOptHelpRow .text.modOptNumber .text.modOptCounter .text.modOptArrow*
+ 				.text.drawRegisteredDigimonSlots
+ 				.text.drawSaveSlotText
+ 				.text.dropAbsentRegistered.constprop.0
+@@ -1067,7 +1070,8 @@ SECTIONS
+ 			. = ALIGN(., 4);
+ 			/* their switch tables and literals, which only they read */
+ 			BUILD_DIR/src/main/main_menu.c.o(.rodata.tickMainMenu .rodata.renderMainMenu .rodata.drawMainMenuStrings
+-				.rodata.drawMainMenuStrings.str1.4 .rodata.loadSaveCopy .rodata.old.*);
++				.rodata.drawMainMenuStrings.str1.4 .rodata.loadSaveCopy .rodata.old.*
++				.rodata.modOptHelpLoad* .rodata.modOptCounter*);
+ 			/* The title picker's and OPTIONS' flags, headings and Chinese names (language_flags.h): read by their code in
+ 			 * EVL's title tail, which is full; MENU is loaded wherever that code runs (the title) and every language's
+ 			 * copy has the same bytes. */
+diff --git a/include/dw/memmap.h b/include/dw/memmap.h
+index 503a4779..fe6a95e9 100644
+--- a/include/dw/memmap.h
++++ b/include/dw/memmap.h
+@@ -54,7 +54,7 @@
+ #define OVL_DUEL_TABLE		0x8006B000	/* CARD/DUELTAB.BIN, three sectors */
+ #define OVL_DUEL_CARDTAB	0x8006C800	/* CARD/CARDTAB.BIN, one sector */
+ #define OVL_EVL_BASE		0x80060000	/* EVL, ENDI, EAB */
+-#define OVL_FISH_BASE		0x80070000	/* FISH, DOO2 */
++#define OVL_FISH_BASE		0x80070800	/* FISH, DOO2: one sector above EVL's old limit, for the title's OPTIONS help */
+ #define OVL_MURD_BASE		0x8007C000
+ #define OVL_DOOA_BASE		0x80080000
+ #define OVL_SHOP_BASE		0x80080800	/* DGET (shop_START) */
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index b92876d3..83410a8a 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -306,7 +306,11 @@ static int32_t MOD_CARDS_READ; /* MOD (options): the card slots whose saves modC
+ #endif
+ #define MOD_OPT_ROW_SIGNS	(MOD_OPT_ROW_LANG + 1) /* MOD (language): LANGUAGE and MAP SIGNS, the last two rows */
+ static void renderOptionsMenu(void);
+-static void drawOptionsText(void);
++static void drawOptionsText(int32_t reload);
++static void modOptionsTick(void);
++static void modFlagRect(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t rgb);
++#define MOD_OPT_VISIBLE 9 /* MOD (options): the rows the list shows; it scrolls */
++#define MOD_OPT_ROW_H 13 /* and their pitch on the screen */
+ #define MOD_OPT_ROW_CHEATS (MOD_OPT_ROWS - 1)
+ static int32_t modOptionValue(int32_t row);
+ static int32_t modOptionCount(int32_t row);
+@@ -1060,12 +1064,12 @@ MenuHighlight MENU_HIGHLIGHTS[23] = { /* MOD: every frame of rows 12 apart 12 hi
+ 	},
+ 	{ /* MOD (options): the OPTIONS box (renderOptionsMenu), its rows; x and w follow the font (drawOptionsText) */
+ 		0x00,
+-		{ MOD_OPT_ROWS, 0x00, 0x00, 0x00, 0x00 },
+-		0x000c,
+-		0x0035,
+-		0x0015, /* MOD_OPT_TOP + 5: the box starts higher for its 17 rows */
+-		0x00d6,
+-		0x000a, /* the frame 12 high, in the gaps of rows 12 apart (0x0c put its bottom on the next row's letters) */
++		{ MOD_OPT_VISIBLE, 0x00, 0x00, MOD_OPT_ROWS - MOD_OPT_VISIBLE, 0x00 }, /* count, default, scroll, max */
++		MOD_OPT_ROW_H,
++		0x000e, /* drawOptionsText sets x and w */
++		0x0015, /* MOD_OPT_LIST_Y + 5: the first row's text */
++		0x0114,
++		0x000a, /* the frame 12 high, in the gaps of rows 13 apart */
+ 	},
+ };
+ 
+@@ -2151,7 +2155,7 @@ void drawMainMenuStrings(int32_t menu)
+ 		modVersionDraw(); /* MOD (version) */
+ 		break;
+ 	case 22: /* MOD (options) */
+-		drawOptionsText();
++		drawOptionsText(1);
+ 		break;
+ 	case 1:
+ 		drawString(SLOT_ACTION_TITLES[0], 0, 0);
+@@ -2772,35 +2776,7 @@ void tickMainMenu(void)
+ 		break;
+ 
+ 	case 4: /* MOD (options) */
+-		cursor = (MenuCursor *)&MENU_HIGHLIGHTS[22];
+-		input = tickMenuInput(cursor, 1);
+-		value = -1;
+-		values = modOptionCount(cursor->pos);
+-		current = modOptionValue(cursor->pos);
+-		if (cursor->pos == MOD_OPT_ROW_LANG && MOD_LANGUAGE_SKIP > 0) {
+-			current = MOD_LANGUAGE_SKIP;
+-		}
+-		if (input == 0 && CHANGED_INPUT == 0x8000) { /* left: the value before */
+-			value = current > 0 ? current - 1 : 0;
+-		} else if (input == 0 && CHANGED_INPUT == 0x2000) { /* right: the one after */
+-			value = current < 0 ? values - 1 : current < values - 1 ? current + 1 : current;
+-		} else if (input == 1) { /* confirm: the next one, round */
+-			value = (current + 1) % values;
+-		}
+-		if (value >= 0 || input == 2) {
+-			MOD_LANGUAGE_SKIP = 0;
+-		}
+-		if (value >= 0 && value != modOptionValue(cursor->pos)) {
+-			if (input == 0) {
+-				playSound(0, 2);
+-			}
+-			modSetOption(cursor->pos, value);
+-			clearTextArea();
+-			drawOptionsText();
+-		} else if (input == 2) {
+-			MOD_OPTIONS_BACK = 1;
+-			TARGET_MENU = 0;
+-		}
++		modOptionsTick();
+ 		break;
+ 
+ 	case 1:
+@@ -6300,8 +6276,7 @@ void renderInitialMenu(void)
+  * 342 pixels), each row's value ends at the box's right edge instead, so only a row's own label and values count.
+  */
+ #define MOD_OPT_VALUES	MOD_LANGS	/* the most values a row has */
+-#define MOD_OPT_VALUE_Y	(MOD_OPT_ROWS * 0xC)	/* the values' rows in the text area: under the labels, packed by width */
+-#define MOD_OPT_TOP	0x10	/* the box's top on the screen: 17 rows end at 0xE6 */
++#define MOD_OPT_VALUE_Y	(MOD_OPT_VISIBLE * 0xC)	/* the values' rows in the text area: under the visible labels, packed by width */
+ #define MOD_OPT_GAP	8	/* pixels between the labels' column and the values', and between two values */
+ #define MOD_OPT_MARGIN	8	/* the box's frame to its text */
+ 
+@@ -6506,13 +6481,175 @@ static void __attribute__((noinline)) modSetOption(int32_t row, int32_t value)
+ 	}
+ }
+ 
++/*
++ * The OPTIONS list scrolls: MOD_OPT_VISIBLE rows show at a time, the cursor (MenuCursor: pos in the window, scroll the
++ * rows above it) moves them, and a help box under the list explains the row the cursor is on (docs/mods/options.md
++ * "Help box"). The help is read from OPTHELP.BIN (tools/options_help.py) into the free general buffer, so the
++ * executable holds none of it.
++ *
++ * Text area (256 x 256): the visible labels in the first MOD_OPT_VISIBLE rows of 12, the values in bands under them
++ * (MOD_OPT_VALUE_Y, 4 rows), the help's lines from MOD_OPT_HELP_V, then the title and the "N of M" counter.
++ */
++#define MOD_OPT_HELP_FILE "OPTHELP.BIN"
++#define MOD_OPT_HELP_MAGIC 0x4C48504F
++#define MOD_OPT_HELP_SECTORS 3
++#define MOD_OPT_HELP_V (MOD_OPT_VALUE_Y + 4 * 0xC)
++#define MOD_OPT_HELP_LINES 6
++#define MOD_OPT_TITLE_V (MOD_OPT_HELP_V + MOD_OPT_HELP_LINES * 0xC)
++#define MOD_OPT_LIST_Y 0x10	/* the list's box on the screen */
++#define MOD_OPT_LIST_H (0x16 + (MOD_OPT_VISIBLE - 1) * MOD_OPT_ROW_H)
++#define MOD_OPT_HELP_Y (MOD_OPT_LIST_Y + MOD_OPT_LIST_H + 3)
++#define MOD_OPT_HELP_H (0x8 + (MOD_OPT_HELP_LINES + 1) * 0xC)
++#define MOD_OPT_HELP_X 0x12
++#define MOD_OPT_AVAIL 0x114	/* the width of the labels and values: the box less its margins and the scroll bar */
++
++extern int32_t modFileOnDisc(char *name);
++
++static void __attribute__((noinline)) modOptHelpLoad(void)
++{
++	*(uint32_t *)GENERAL_BUFFER = 0;
++	if (modFileOnDisc(MOD_OPT_HELP_FILE)) {
++		readFileSectors(MOD_OPT_HELP_FILE, GENERAL_BUFFER, MOD_LANG * MOD_OPT_HELP_SECTORS, MOD_OPT_HELP_SECTORS);
++	}
++}
++
++/* the language's block (read again when something else used the buffer), or NULL */
++static uint8_t * __attribute__((noinline)) modOptHelpBlock(void)
++{
++	if (*(uint32_t *)GENERAL_BUFFER != MOD_OPT_HELP_MAGIC) {
++		modOptHelpLoad();
++	}
++	return *(uint32_t *)GENERAL_BUFFER == MOD_OPT_HELP_MAGIC ? GENERAL_BUFFER : NULL;
++}
++
++/* a row's lines: u8 count, then per line u8 indent, the yellow head and the white tail, each ended by 0 */
++static uint8_t * __attribute__((noinline)) modOptHelpRow(int32_t row)
++{
++	uint8_t *b;
++
++	b = modOptHelpBlock();
++#if !FONT_SWITCH
++	if (row >= MOD_OPT_ROW_LANG) {
++		row++; /* the help has a row for FONT */
++	}
++#endif
++	if (b == NULL || row >= *(uint16_t *)(b + 4)) {
++		return NULL;
++	}
++	return b + *(uint16_t *)(b + 8 + row * 2);
++}
++
++static char * __attribute__((noinline)) modOptNumber(char *p, int32_t n)
++{
++	if (n >= 10) {
++		*p++ = '0' + n / 10;
++	}
++	*p++ = '0' + n % 10;
++	return p;
++}
++
++/* "3 of 17": the language's "of" is in its block */
++static void __attribute__((noinline)) modOptCounter(char *buf, int32_t row)
++{
++	uint8_t *b;
++	char *p;
++	char *of;
++
++	b = modOptHelpBlock();
++	of = b != NULL ? (char *)b + *(uint16_t *)(b + 6) : "/";
++	p = modOptNumber(buf, row + 1);
++	*p++ = ' ';
++	while (*of) {
++		*p++ = *of++;
++	}
++	*p++ = ' ';
++	p = modOptNumber(p, MOD_OPT_ROWS);
++	*p = 0;
++}
++
++/* the help lines in the text area: a head and its tail 2 pixels apart on the 4-pixel grid, as options_help.py wraps them */
++static void __attribute__((noinline)) modOptHelpDraw(int32_t row)
++{
++	uint8_t *p;
++	char *head;
++	char *tail;
++	int32_t n;
++	int32_t i;
++	int32_t x;
++
++	p = modOptHelpRow(row);
++	if (p == NULL) {
++		return;
++	}
++	n = *p++;
++	for (i = 0; i < n && i < MOD_OPT_HELP_LINES; i++) {
++		x = *p++;
++		head = (char *)p;
++		p += strlen(head) + 1;
++		tail = (char *)p;
++		p += strlen(tail) + 1;
++		if (head[0]) {
++			drawString(head, 0, MOD_OPT_HELP_V + i * 0xC);
++			DrawSync(0);
++			x = (measureStringMode(head, FIT_VANILLA) + 1 + 2 + 3) & ~3;
++		}
++		if (tail[0]) {
++			drawString(tail, x, MOD_OPT_HELP_V + i * 0xC);
++			DrawSync(0);
++		}
++	}
++}
++
++/* the setting's name (its label, yellow) and the help lines, on the screen */
++static POLY_FT4 * __attribute__((noinline)) modOptHelpRender(POLY_FT4 *cur, int32_t row, int32_t first)
++{
++	uint8_t *p;
++	char *head;
++	char *tail;
++	int32_t n;
++	int32_t i;
++	int32_t x;
++	int32_t y;
++	int32_t w;
++
++	y = MOD_OPT_HELP_Y + 4;
++	renderText(cur++, MOD_OPT_HELP_X, y, 0, (row - first) * 0xC, (*modOptionW(row, 0)), 0xC, 2);
++	p = modOptHelpRow(row);
++	if (p == NULL) {
++		return cur;
++	}
++	n = *p++;
++	for (i = 0; i < n && i < MOD_OPT_HELP_LINES; i++) {
++		y += 0xC;
++		x = *p++;
++		head = (char *)p;
++		p += strlen(head) + 1;
++		tail = (char *)p;
++		p += strlen(tail) + 1;
++		if (head[0]) {
++			w = measureStringMode(head, FIT_VANILLA) + 1;
++			renderText(cur++, MOD_OPT_HELP_X, y, 0, MOD_OPT_HELP_V + i * 0xC, w < 0xFF ? w : 0xFF, 0xC, 2);
++			x = (w + 2 + 3) & ~3;
++		}
++		if (tail[0]) {
++			w = measureStringMode(tail, FIT_VANILLA) + 1;
++			w = x + w > 0x100 ? 0x100 - x : w;
++			renderText(cur++, MOD_OPT_HELP_X + x, y, x, MOD_OPT_HELP_V + i * 0xC, w, 0xC, 0);
++		}
++	}
++	return cur;
++}
++
+ /*
+  * The labels in the text area's first rows, the values in bands under them (the original font's "JAPANESE CONTROLS"
+- * takes 200 of its 256 pixels), and the box laid out on the widest of each, centred on the screen.
++ * takes 200 of its 256 pixels), and the box laid out on the widest of each. Only the visible rows are drawn; every
++ * row is measured, so the columns do not move as the list scrolls. reload: the language or the buffer changed.
+  */
+-static void __attribute__((noinline)) drawOptionsText(void)
++static void __attribute__((noinline)) drawOptionsText(int32_t reload)
+ {
+ 	MenuHighlight *bar;
++	MenuCursor *cursor;
++	int32_t first;
+ 	int32_t r;
+ 	int32_t k;
+ 	int32_t w;
+@@ -6521,28 +6658,46 @@ static void __attribute__((noinline)) drawOptionsText(void)
+ 	int32_t y;
+ 	int32_t r2;
+ 	int32_t k2;
++	char counter[24];
+ 
++	if (reload) {
++		*(uint32_t *)GENERAL_BUFFER = 0;
++	}
++	cursor = (MenuCursor *)&MENU_HIGHLIGHTS[22];
++	first = cursor->scroll;
+ 	MOD_OPT_LABEL_W = 0;
+ 	MOD_OPT_VALUE_W = 0;
++	for (r = 0; r < MOD_OPT_ROWS; r++) { /* the widths of every label and value */
++		w = measureStringMode(modOptionText(r, 0), FIT_VANILLA) + 1; /* and the shadow */
++		(*modOptionW(r, 0)) = w < 0xFF ? w : 0xFF;
++		MOD_OPT_LABEL_W = w > MOD_OPT_LABEL_W ? w : MOD_OPT_LABEL_W;
++		if (r == MOD_OPT_ROW_LANG) { /* MOD (language): one place, as wide as the widest name */
++			w = 0;
++			for (k2 = 0; k2 < modOptionCount(r); k2++) {
++				r2 = MOD_LANG_IS_ZH(modLanguageAt(k2)) ? 25 : measureStringMode(modOptionLanguageName(k2), FIT_VANILLA) + 1;
++				MOD_OPT_LANG_W[k2 + 1] = r2 < 0xFF ? r2 : 0xFF;
++				w = r2 > w ? r2 : w;
++			}
++			MOD_OPT_VALUE_W = w > MOD_OPT_VALUE_W ? w : MOD_OPT_VALUE_W;
++			continue;
++		}
++		for (k = 1; k <= modOptionCount(r); k++) {
++			w = measureStringMode(modOptionText(r, k), FIT_VANILLA) + 1;
++			(*modOptionW(r, k)) = w < 0xFF ? w : 0xFF;
++			MOD_OPT_VALUE_W = w > MOD_OPT_VALUE_W ? w : MOD_OPT_VALUE_W;
++		}
++	}
+ 	x = 0;
+ 	y = MOD_OPT_VALUE_Y;
+-	for (r = 0; r < MOD_OPT_ROWS; r++) {
+-		for (k = 0; k <= modOptionCount(r); k++) {
+-			if (k == 0) {
+-				drawString(modOptionText(r, 0), 0, r * 0xC);
+-				DrawSync(0);
+-				w = measureStringMode(modOptionText(r, 0), FIT_VANILLA) + 1; /* and the shadow */
+-				(*modOptionW(r, 0)) = w < 0xFF ? w : 0xFF;
+-				MOD_OPT_LABEL_W = w > MOD_OPT_LABEL_W ? w : MOD_OPT_LABEL_W;
+-				continue;
+-			}
+-			if (r == MOD_OPT_ROW_LANG) { /* MOD (language): one place, as wide as the widest name, the chosen one in it */
++	for (r = first; r < first + MOD_OPT_VISIBLE && r < MOD_OPT_ROWS; r++) {
++		drawString(modOptionText(r, 0), 0, (r - first) * 0xC);
++		DrawSync(0);
++		for (k = 1; k <= modOptionCount(r); k++) {
++			if (r == MOD_OPT_ROW_LANG) { /* the chosen name, in the widest one's place */
+ 				if (k > 1) continue;
+ 				w = 0;
+-				for (k2 = 0; k2 < modOptionCount(r); k2++) {
+-					r2 = MOD_LANG_IS_ZH(modLanguageAt(k2)) ? 25 : measureStringMode(modOptionLanguageName(k2), FIT_VANILLA) + 1;
+-					MOD_OPT_LANG_W[k2 + 1] = r2 < 0xFF ? r2 : 0xFF;
+-					w = r2 > w ? r2 : w;
++				for (k2 = 1; k2 <= modOptionCount(r); k2++) {
++					w = MOD_OPT_LANG_W[k2] > w ? MOD_OPT_LANG_W[k2] : w;
+ 				}
+ 				if (x + w >= 0x100) { /* the quad's right edge u is 8 bits: 256 would wrap to 0 */
+ 					x = 0;
+@@ -6551,72 +6706,82 @@ static void __attribute__((noinline)) drawOptionsText(void)
+ 				MOD_OPT_LANG_V = y + ((x >> 2) << 8);
+ 				modDrawLanguageName(modLanguageAt(modOptionValue(r)), x, y);
+ 				DrawSync(0);
+-				goto placed;
++				x += (w + 2 + 3) & ~3;
++				continue;
+ 			}
+ 			/* MOD (language): a value an earlier row has is drawn once */
+-			for (r2 = 0; r2 <= r; r2++) {
++			for (r2 = first; r2 <= r; r2++) {
+ 				for (k2 = 1; k2 <= modOptionCount(r2) && (r2 < r || k2 < k); k2++) {
+ 					if (r2 != MOD_OPT_ROW_LANG && !strcmp(modOptionText(r2, k2), modOptionText(r, k))) {
+ 						(*modOptionV(r, k - 1)) = (*modOptionV(r2, k2 - 1));
+-						(*modOptionW(r, k)) = (*modOptionW(r2, k2));
+ 						goto next;
+ 					}
+ 				}
+ 			}
+-			w = measureStringMode(modOptionText(r, k), FIT_VANILLA) + 1; /* and the shadow */
++			w = (*modOptionW(r, k));
+ 			if (x + w >= 0x100) {
+ 				x = 0;
+ 				y += 0xC;
+ 			}
+ 			(*modOptionV(r, k - 1)) = y + ((x >> 2) << 8);
+-			(*modOptionW(r, k)) = w < 0xFF ? w : 0xFF;
+ 			drawString(modOptionText(r, k), x, y);
+ 			DrawSync(0);
+-		placed:
+ 			x += (w + 2 + 3) & ~3;
+-			MOD_OPT_VALUE_W = w > MOD_OPT_VALUE_W ? w : MOD_OPT_VALUE_W;
+ 		next:;
+ 		}
+ 	}
++	r = first + cursor->pos;
++	modOptHelpDraw(r);
++	drawString(MOD_OPT_STR_OPTIONS, 0, MOD_OPT_TITLE_V);
++	DrawSync(0);
++	modOptCounter(counter, r);
++	drawString(counter, 0, MOD_OPT_TITLE_V + 0xC);
++	DrawSync(0);
+ 	MOD_OPT_SHOWN = MOD_OPT_VALUES;
+ 	w = MOD_OPT_LABEL_W + MOD_OPT_SHOWN * (MOD_OPT_GAP + MOD_OPT_VALUE_W);
+-	if (w + 2 * MOD_OPT_MARGIN > 0x140 - 0x10) {
++	if (w > MOD_OPT_AVAIL) {
+ 		MOD_OPT_SHOWN = 1;
+ 		w = MOD_OPT_LABEL_W + MOD_OPT_GAP + MOD_OPT_VALUE_W;
+ 	}
+-	if (w + 2 * MOD_OPT_MARGIN > 0x140 - 0x10) { /* each row as wide as its own label and longest value */
++	if (w > MOD_OPT_AVAIL) { /* each row as wide as its own label and longest value: the chosen one at the right edge */
+ 		MOD_OPT_SHOWN = 0;
+-		w = 0;
+-		for (r = 0; r < MOD_OPT_ROWS; r++) {
+-			k2 = 0;
+-			for (k = 1; k <= modOptionCount(r); k++) {
+-				k2 = (*modOptionW(r, k)) > k2 ? (*modOptionW(r, k)) : k2;
+-			}
+-			k2 += (*modOptionW(r, 0)) + MOD_OPT_GAP;
+-			w = k2 > w ? k2 : w;
+-		}
+ 	}
+-	MOD_OPT_TEXT_W = w;
+-	MOD_OPT_TEXT_X = (0x140 - w) / 2;
++	MOD_OPT_TEXT_W = MOD_OPT_AVAIL;
++	MOD_OPT_TEXT_X = MOD_OPT_HELP_X;
+ 	bar = &MENU_HIGHLIGHTS[22];
+-	bar->x = MOD_OPT_TEXT_X - MOD_OPT_MARGIN + 5;
+-	bar->w = w + 2 * MOD_OPT_MARGIN - 10;
++	bar->x = MOD_OPT_HELP_X - 4;
++	bar->w = MOD_OPT_AVAIL + 4;
++}
++
++static void __attribute__((noinline)) modOptArrow(int32_t cx, int32_t y, int32_t up)
++{
++	int32_t i;
++
++	for (i = 0; i < 4; i++) {
++		modFlagRect(cx - i, up ? y + i : y + 3 - i, 2 * i + 1, 1, 0xE8E000);
++	}
+ }
+ 
+ static void __attribute__((noinline)) renderOptionsMenu(void)
+ {
+ 	POLY_FT4 *cur;
++	MenuCursor *cursor;
++	int32_t first;
+ 	int32_t r;
+ 	int32_t k;
+ 	int32_t x;
+ 	int32_t y;
+ 	int32_t value;
++	int32_t w;
++	char counter[24];
+ 
++	cursor = (MenuCursor *)&MENU_HIGHLIGHTS[22];
++	first = cursor->scroll;
+ 	cur = (POLY_FT4 *)GsGetWorkBase();
+-	for (r = 0; r < MOD_OPT_ROWS; r++) {
+-		y = MOD_OPT_TOP + 5 + r * 0xC;
++	for (r = first; r < first + MOD_OPT_VISIBLE && r < MOD_OPT_ROWS; r++) {
++		y = MOD_OPT_LIST_Y + 5 + (r - first) * MOD_OPT_ROW_H;
+ 		value = modOptionValue(r);
+-		renderText(cur++, MOD_OPT_TEXT_X, y, 0, r * 0xC, MOD_OPT_SHOWN ? MOD_OPT_LABEL_W : (*modOptionW(r, 0)), 0xC, 0);
++		renderText(cur++, MOD_OPT_TEXT_X, y, 0, (r - first) * 0xC, MOD_OPT_SHOWN ? MOD_OPT_LABEL_W : (*modOptionW(r, 0)), 0xC, 0);
+ 		x = MOD_OPT_TEXT_X + MOD_OPT_LABEL_W + MOD_OPT_GAP;
+ 		if (MOD_OPT_SHOWN == 0) { /* the chosen value at the right edge */
+ 			value = value > 0 ? value : 0;
+@@ -6636,10 +6801,72 @@ static void __attribute__((noinline)) renderOptionsMenu(void)
+ 			x += MOD_OPT_VALUE_W + MOD_OPT_GAP;
+ 		}
+ 	}
++	cur = modOptHelpRender(cur, first + cursor->pos, first);
++	w = measureStringMode(MOD_OPT_STR_OPTIONS, FIT_VANILLA) + 1;
++	renderText(cur++, (0x140 - w) / 2, 3, 0, MOD_OPT_TITLE_V, w, 0xC, 0);
++	modOptCounter(counter, first + cursor->pos);
++	w = measureStringMode(counter, FIT_VANILLA) + 1;
++	renderText(cur++, 0x132 - w, 3, 0, MOD_OPT_TITLE_V + 0xC, w, 0xC, 0);
+ 	GsSetWorkBase((PACKET *)cur);
+-	renderMenuBox(MOD_OPT_TEXT_X - MOD_OPT_MARGIN, MOD_OPT_TOP,
+-		      MOD_OPT_TEXT_W + 2 * MOD_OPT_MARGIN,
+-		      0x16 + (MOD_OPT_ROWS - 1) * 0xC);
++	if (first > 0) { /* more rows above and below: an arrow, and the bar's thumb */
++		modOptArrow(0x12E, MOD_OPT_LIST_Y + 5, 1);
++	}
++	if (first < MOD_OPT_ROWS - MOD_OPT_VISIBLE) {
++		modOptArrow(0x12E, MOD_OPT_LIST_Y + MOD_OPT_LIST_H - 9, 0);
++	}
++	y = MOD_OPT_LIST_Y + 0x10; /* the track between the arrows */
++	w = MOD_OPT_LIST_H - 0x20;
++	modFlagRect(0x12C, y + w * first / MOD_OPT_ROWS, 4, w * MOD_OPT_VISIBLE / MOD_OPT_ROWS, 0xE8E000);
++	modFlagRect(0x12C, y, 4, w, 0x404040);
++	renderMenuBox(MOD_OPT_HELP_X - 8, MOD_OPT_HELP_Y, 0x12C, MOD_OPT_HELP_H);
++	renderMenuBox(MOD_OPT_HELP_X - 8, MOD_OPT_LIST_Y, 0x12C, MOD_OPT_LIST_H);
++}
++
++/* the OPTIONS menu's input: up and down move the cursor and scroll, left, right and confirm change the row's value */
++static void __attribute__((noinline)) modOptionsTick(void)
++{
++	MenuCursor *cursor;
++	int32_t input;
++	int32_t value;
++	int32_t values;
++	int32_t current;
++	int32_t row;
++	int32_t before;
++
++	cursor = (MenuCursor *)&MENU_HIGHLIGHTS[22];
++	before = cursor->pos * 0x20 + cursor->scroll;
++	input = tickMenuInput(cursor, 1);
++	row = cursor->pos + cursor->scroll;
++	value = -1;
++	values = modOptionCount(row);
++	current = modOptionValue(row);
++	if (row == MOD_OPT_ROW_LANG && MOD_LANGUAGE_SKIP > 0) {
++		current = MOD_LANGUAGE_SKIP;
++	}
++	if (input == 0 && CHANGED_INPUT == 0x8000) { /* left: the value before */
++		value = current > 0 ? current - 1 : 0;
++	} else if (input == 0 && CHANGED_INPUT == 0x2000) { /* right: the one after */
++		value = current < 0 ? values - 1 : current < values - 1 ? current + 1 : current;
++	} else if (input == 1) { /* confirm: the next one, round */
++		value = (current + 1) % values;
++	}
++	if (value >= 0 || input == 2) {
++		MOD_LANGUAGE_SKIP = 0;
++	}
++	if (value >= 0 && value != modOptionValue(row)) {
++		if (input == 0) {
++			playSound(0, 2);
++		}
++		modSetOption(row, value);
++		clearTextArea();
++		drawOptionsText(1);
++	} else if (input == 2) {
++		MOD_OPTIONS_BACK = 1;
++		TARGET_MENU = 0;
++	} else if (cursor->pos * 0x20 + cursor->scroll != before) {
++		clearTextArea();
++		drawOptionsText(0);
++	}
+ }
+ 
+ /* First boot: native language names and small procedural flags. Preferences are
+-- 
+2.55.0
+

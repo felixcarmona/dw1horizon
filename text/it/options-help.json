@@ -1,0 +1,123 @@
+{
+ "of": "di",
+ "rows": {
+  "JP": {
+   "info": "I tasti del gioco giapponese.",
+   "values": [
+    "X conferma, TRIANGOLO annulla.",
+    "CERCHIO conferma, X annulla."
+   ]
+  },
+  "EVO": {
+   "info": "Aiuto extra sulla tabella delle evoluzioni.",
+   "values": [
+    "La tabella del gioco originale.",
+    "Linee verdi mostrano le vie per evolversi. QUADRATO elenca ciò che serve a una forma."
+   ]
+  },
+  "NEWDIGI": {
+   "info": "I Digimon in cui può evolversi il tuo partner.",
+   "values": [
+    "Solo quelli del gioco originale, senza Mega.",
+    "Aggiunge le nuove specie e le nuove uova."
+   ]
+  },
+  "NEWCARDS": {
+   "info": "Le carte che puoi trovare.",
+   "values": [
+    "Solo le 64 carte originali.",
+    "Aggiunge le nuove carte a pacchetti, negozi e album."
+   ]
+  },
+  "STORY": {
+   "info": "La storia che giochi. Cambiarla in una partita salvata ti porta a casa di Jijimon.",
+   "values": [
+    "La storia originale.",
+    "La storia originale più nuovi luoghi e nuovi abitanti in città."
+   ]
+  },
+  "DIFF": {
+   "info": "Quanto sono difficili i combattimenti.",
+   "values": [
+    "Infliggi il doppio dei danni e ne subisci la metà.",
+    "Il gioco originale.",
+    "Nemici più forti, e ogni colpo fa un po' male."
+   ]
+  },
+  "QUICK": {
+   "info": "Come inizia un combattimento con un Digimon selvaggio.",
+   "values": [
+    "L'inizio originale.",
+    "Il combattimento inizia subito, appena tocchi il Digimon."
+   ]
+  },
+  "STRENGTH": {
+   "info": "Un avviso sopra i Digimon selvaggi molto più forti del tuo partner.",
+   "values": [
+    "Nessun avviso.",
+    "Un diavolo viola appare sopra un Digimon selvaggio che attacca al contatto."
+   ]
+  },
+  "WALK": {
+   "info": "Solo aspetto. Statistiche e tecniche non cambiano.",
+   "values": [
+    "il tuo partner mostra sempre la sua vera forma.",
+    "cammina da Rookie e torna com'è davvero quando inizia un combattimento."
+   ]
+  },
+  "WILD": {
+   "info": "I Digimon selvaggi che evolvono durante un combattimento.",
+   "values": [
+    "I Digimon selvaggi non evolvono mai in combattimento.",
+    "Un Digimon selvaggio può evolvere a metà combattimento."
+   ]
+  },
+  "COLORS": {
+   "info": "Frecce accanto ai numeri del danno in battaglia.",
+   "values": [
+    "Nessuna freccia.",
+    "Freccia verde su: vantaggio di tipo. Freccia rossa giù: resistito."
+   ]
+  },
+  "WEATHER": {
+   "info": "Pioggia, temporali, neve, nebbia, tempeste di sabbia e caldo nelle schermate all'aperto.",
+   "values": [
+    "Il cielo è sempre sereno.",
+    "Il meteo cambia mentre viaggi."
+   ]
+  },
+  "FPS": {
+   "info": "Quanto è fluida l'immagine, non la velocità del gioco.",
+   "values": [
+    "Passa tra 60, 30 e 20.",
+    "Sempre l'immagine più fluida.",
+    "Fluida come l'originale."
+   ]
+  },
+  "FONT": {
+   "info": "Le lettere in cui è scritto il gioco.",
+   "values": [
+    "Il nostro carattere, con ogni lettera spaziata secondo la sua larghezza.",
+    "Le lettere del gioco originale, spaziate in modo uniforme."
+   ]
+  },
+  "LANG": {
+   "info": "La lingua del testo del gioco.",
+   "values": []
+  },
+  "SIGNS": {
+   "info": "I cartelli dipinti sulle mappe.",
+   "values": [
+    "Come sul disco originale.",
+    "Nella lingua che hai scelto."
+   ]
+  },
+  "CHEATS": {
+   "info": "Strumenti di modifica per i test.",
+   "values": [
+    "Il gioco come va giocato.",
+    "SELECT nella schermata di pausa del campo apre un menu per modificare soldi, statistiche e altro."
+   ]
+  }
+ }
+}

@@ -1,0 +1,123 @@
+{
+ "of": "sur",
+ "rows": {
+  "JP": {
+   "info": "Les boutons du jeu japonais.",
+   "values": [
+    "X confirme, TRIANGLE annule.",
+    "ROND confirme, X annule."
+   ]
+  },
+  "EVO": {
+   "info": "Aide en plus sur le tableau d'évolution.",
+   "values": [
+    "Le tableau du jeu original.",
+    "Des lignes vertes montrent les évolutions possibles. CARRÉ liste ce qu'il faut pour une forme."
+   ]
+  },
+  "NEWDIGI": {
+   "info": "Les Digimon en lesquels votre partenaire peut évoluer.",
+   "values": [
+    "Seulement ceux du jeu original, sans Mega.",
+    "Ajoute les nouvelles espèces et les nouveaux oeufs."
+   ]
+  },
+  "NEWCARDS": {
+   "info": "Les cartes que vous pouvez trouver.",
+   "values": [
+    "Seulement les 64 cartes originales.",
+    "Ajoute les nouvelles cartes aux paquets, aux boutiques et à l'album."
+   ]
+  },
+  "STORY": {
+   "info": "L'histoire jouée. La changer sur une sauvegarde vous ramène chez Jijimon.",
+   "values": [
+    "L'histoire originale.",
+    "L'histoire originale, avec de nouveaux lieux et de nouveaux habitants en ville."
+   ]
+  },
+  "DIFF": {
+   "info": "La difficulté des combats.",
+   "values": [
+    "Vous infligez le double de dégâts et en subissez la moitié.",
+    "Le jeu original.",
+    "Ennemis plus forts, et chaque coup fait un peu mal."
+   ]
+  },
+  "QUICK": {
+   "info": "Comment commence un combat contre un Digimon sauvage.",
+   "values": [
+    "Le début original.",
+    "Le combat commence aussitôt que vous touchez le Digimon."
+   ]
+  },
+  "STRENGTH": {
+   "info": "Alerte sur les Digimon sauvages bien plus forts que votre partenaire.",
+   "values": [
+    "Aucun avertissement.",
+    "Un diable violet apparaît sur un Digimon sauvage qui attaque au contact."
+   ]
+  },
+  "WALK": {
+   "info": "Apparence seulement. Stats et techniques ne changent pas.",
+   "values": [
+    "votre partenaire montre toujours sa vraie forme.",
+    "il marche en Rookie et prend sa vraie forme quand un combat commence."
+   ]
+  },
+  "WILD": {
+   "info": "Les Digimon sauvages qui évoluent pendant un combat.",
+   "values": [
+    "Les Digimon sauvages n'évoluent jamais en combat.",
+    "Un Digimon sauvage peut évoluer en plein combat."
+   ]
+  },
+  "COLORS": {
+   "info": "Des flèches à côté des dégâts en combat.",
+   "values": [
+    "Pas de flèches.",
+    "Flèche verte vers le haut : avantage de type. Flèche rouge vers le bas : résisté."
+   ]
+  },
+  "WEATHER": {
+   "info": "Pluie, orages, neige, brume, tempêtes de sable et chaleur sur les écrans en extérieur.",
+   "values": [
+    "Le ciel est toujours dégagé.",
+    "La météo change au fil de vos voyages."
+   ]
+  },
+  "FPS": {
+   "info": "La fluidité de l'image, pas la vitesse du jeu.",
+   "values": [
+    "Alterne entre 60, 30 et 20.",
+    "Toujours l'image la plus fluide.",
+    "Aussi fluide que l'original."
+   ]
+  },
+  "FONT": {
+   "info": "Les lettres du texte du jeu.",
+   "values": [
+    "Notre propre police, chaque lettre espacée selon sa largeur.",
+    "Les lettres du jeu original, espacées régulièrement."
+   ]
+  },
+  "LANG": {
+   "info": "La langue du texte du jeu.",
+   "values": []
+  },
+  "SIGNS": {
+   "info": "Les panneaux peints sur les cartes.",
+   "values": [
+    "Comme sur le disque original.",
+    "Dans la langue choisie."
+   ]
+  },
+  "CHEATS": {
+   "info": "Des outils d'édition pour tester.",
+   "values": [
+    "Le jeu tel qu'il doit être joué.",
+    "SELECT sur l'écran de pause du terrain ouvre un menu pour modifier l'argent, les stats et plus."
+   ]
+  }
+ }
+}
