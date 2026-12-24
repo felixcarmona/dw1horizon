@@ -3,6 +3,7 @@
   "name": "Chicomon",
   "_source": "hand-made mesh and texture on DW1 Botamon's skeleton and animations (tools/models/babies, content/modeldelta/babies.json)",
   "level": "fresh",
+  "off_chart": true,
   "vanilla_as": 1,
   "attribute": "data",
   "specialties": ["battle", null, null],

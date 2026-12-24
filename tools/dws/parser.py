@@ -611,7 +611,8 @@ def store_tree(folder, src):
     os.makedirs(folder, exist_ok=True)
     tmp = f'{path}.{os.getpid()}.part'
     with open(tmp, 'wb') as f: f.write(blob)
-    os.replace(tmp, path)
+    import fsutil
+    fsutil.replace(tmp, path)
     return path
 
 

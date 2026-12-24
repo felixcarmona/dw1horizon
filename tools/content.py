@@ -692,7 +692,8 @@ def built_map_path(rel):
         # (whole or not at all: story passes run side by side, and another may be reading this map)
         tmp = f'{dst}.{os.getpid()}.part'
         with open(tmp, 'wb') as f: f.write(new)
-        os.replace(tmp, dst)
+        import fsutil
+        fsutil.replace(tmp, dst)
     BUILT_MAPS[rel] = (key, dst)
     return dst
 
