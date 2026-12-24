@@ -15,13 +15,10 @@ koromon = stone_yard.npc(Species.Koromon, at=(-800, -1800), range=0, when=recrui
 
 
 # Resident challenges (content/tables/resident-challenges.json): the day it is out waiting at its old spot, it is not here.
-@stone_yard.on_enter(when=pstat(139) == 4)
-def card_duel_offer_again():
-    pstat(139).set(0)
-
-
 @stone_yard.on_enter
-def challenger_out():
+def enter():
+    if pstat(139) == 4:           # a card duel offer turned down: it comes back when the screen loads again
+        pstat(139).set(0)
     engine.music_mode.set(0)
     music(28)                     # File City's, as on the city's own screens
     if new_challenger == CH_DIGMON:
