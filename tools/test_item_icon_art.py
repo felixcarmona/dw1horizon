@@ -78,7 +78,8 @@ class ItemIconArt(unittest.TestCase):
         after = art.build(before)
         self.assertEqual(len(art.entries(after)), len(art.entries(before)) + 1)
         offset, pixels, x, y, w, h = art.entries(after)[-1]
-        self.assertEqual((offset, x, y, w, h), (len(before), art.EXTRA_X, art.EXTRA_Y, art.EXTRA_CELLS * 4, 16))
+        self.assertEqual((offset, x, y, w, h), (len(before), art.EXTRA_X, art.EXTRA_Y, art.EXTRA_CELLS * 4,
+                                                16 + len(art.palette_rows())))
         self.assertEqual(len(after), pixels + w * h * 2)
         self.assertLessEqual((len(after) + 2047) // 2048, (len(before) + 2047) // 2048)
         for path in art.ICONS.glob('*.txt'):
@@ -124,9 +125,50 @@ class ItemIconArt(unittest.TestCase):
                     start = art.chart_cell(sboy, item - first, r)
                 else:
                     tim = next(e for e in stack if (e[2], e[3]) == (x, y))
-                    self.assertEqual(tim[4:], (cells * 4, 16))
+                    self.assertEqual(tim[4:], (cells * 4, 16 + (len(art.palette_rows(folder)) if index == 0 else 0)))
                     start = tim[1] + r * cells * 8 + (item - first) * 8
                 self.assertEqual(after[start:start + 8], art.pack(line))
+
+    def test_own_palette_rows(self):
+        """The LB disks' blue rows sit under the first page's cells (VRAM 240,504..), the C side reads them from
+        MOD_ITEM_CLUT_*, and every drawn pixel of items 141..143 is a colour of its own row."""
+        text = (PATCH.parent / 'LB-disks-their-own-blue-palette-rows-at-VRAM-240-504.patch').read_text()
+        defines = dict(re.findall(r'^\+#define (MOD_ITEM_CLUT_\w+)\s+(\d+)', text, re.M))
+        self.assertEqual(int(defines['MOD_ITEM_CLUT_FIRST']), art.CLUT_FIRST_ITEM)
+        self.assertEqual((int(defines['MOD_ITEM_CLUT_X']), int(defines['MOD_ITEM_CLUT_Y'])),
+                         (art.EXTRA_X, art.EXTRA_Y + 16))
+        self.assertIn('NUM_ITEMS - MOD_ITEM_CLUT_FIRST <= 8', text)
+        rows = art.palette_rows()
+        self.assertEqual(len(rows), 3)
+        self.assertLessEqual(len(rows), art.CLUT_MAX_ROWS)
+        for halves in rows:
+            self.assertEqual(len(halves), 16)
+            self.assertEqual(halves[0], 0)
+        blue = lambda h: (h >> 10) & 31 > max(h & 31, (h >> 5) & 31)
+        for i, item in enumerate((141, 142, 143)):
+            used = {c for line in art.load(art.ICONS / f'{item}.txt') for c in line}
+            self.assertNotIn(0, used)
+            for c in used:
+                self.assertNotEqual(rows[i][c], 0, f'item {item} uses an empty entry {c:x}')
+            self.assertEqual(sum(1 for c in used if blue(rows[i][c])), 6, f'item {item}: six blue shades')
+        # the accent: red, grey, green
+        r, g, b = ([h & 31, h >> 5 & 31, h >> 10 & 31] for h in (rows[0][7], rows[1][7], rows[2][7]))
+        self.assertTrue(r[0] > 2 * max(r[1], r[2]))
+        self.assertTrue(g[0] == g[1] == g[2])
+        self.assertTrue(b[1] > 2 * max(b[0], b[2]))
+
+    def test_own_palette_rows_in_the_file(self):
+        if not ETCTIM.exists():
+            self.skipTest('needs the player DW1 extraction')
+        import struct
+        after = art.build(ETCTIM.read_bytes())
+        _, pixels, x, y, w, h = art.entries(after)[-1]
+        for i, halves in enumerate(art.palette_rows()):
+            start = pixels + (16 + i) * w * 2
+            self.assertEqual(list(struct.unpack_from('<16H', after, start)), halves)
+        self.assertEqual(w, 16)
+        self.assertLessEqual(y + h, 512)
+        self.assertLessEqual(len(after), art.MAX_BYTES)
 
     def test_an_occupied_cell_stops_the_build(self):
         if not SBOY.exists():

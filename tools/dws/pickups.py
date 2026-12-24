@@ -129,10 +129,47 @@ def rewrite_text(text, screens, spots, places=None, off=()):
     return '\n'.join(out) + '\n'
 
 
+# Digimushroom (item 44) ground spots are not limited to once a day, except on these screens (17 is Amida Forest). An
+# unlimited spot is a plain SPAWN_ITEM and holds no bit of the daily bitset; the limited ones take the bits 0.. in the
+# order of their registry ID, so the bitset only has to hold the limited spots of the story being built.
+UNLIMITED_ITEM = '44'
+LIMITED_SCREENS = frozenset({17})
+DAILY = re.compile(r'^(\s*)SPAWN_ITEM_DAILY\s+([^,]+),\s*(-?\d+),\s*(-?\d+),\s*(\d+),\s*(\d+)(\s*(?:;.*)?)$')
+
+
+def compact(texts, limit):
+    """{name: text} -> ({name: text}, free, bits): the unlimited spots become plain SPAWN_ITEM lines and the rest of the
+    daily spots' ID operand becomes its bit (rank among the limited IDs this story emits); ValueError past `limit` bits."""
+    free = set()
+    for text in texts.values():
+        for line in text.splitlines():
+            m = DAILY.fullmatch(line)
+            if m and m[2].strip() == UNLIMITED_ITEM and int(m[6]) not in LIMITED_SCREENS:
+                free.add(int(m[5]))
+    tracked = sorted({int(m[5]) for text in texts.values() for line in text.splitlines()
+                      if (m := DAILY.fullmatch(line)) and int(m[5]) not in free})
+    if len(tracked) > limit:
+        raise ValueError(f'{len(tracked)} limited ground pickups need more than the {limit} bits of the daily bitset')
+    bit = {ident: n for n, ident in enumerate(tracked)}
+    out = {}
+    for name, text in texts.items():
+        lines = []
+        for line in text.splitlines():
+            m = DAILY.fullmatch(line)
+            if m and int(m[5]) in free:
+                line = f'{m[1]}SPAWN_ITEM {m[2].strip()}, {m[3]}, {m[4]}{m[7]}'
+            elif m:
+                line = f'{m[1]}SPAWN_ITEM_DAILY {m[2].strip()}, {m[3]}, {m[4]}, {bit[int(m[5])]}, {m[6]}{m[7]}'
+            lines.append(line)
+        out[name] = '\n'.join(lines) + '\n'
+    return out, len(free), len(tracked)
+
+
 def rewrite(work, maphead, limit, registry=REGISTRY):
-    data, spots = load_registry(registry, limit)
+    data, spots = load_registry(registry)
     scripts = script_screens(maphead)
     count = 0
+    texts = {}
     for path in sorted(Path(work).glob('script_*.scn.txt')):
         text = path.read_text()
         if not re.search(r'^\s*SPAWN_ITEM(?:16|_DAILY)?\b', text, re.M):
@@ -144,6 +181,10 @@ def rewrite(work, maphead, limit, registry=REGISTRY):
         if not screens:
             screens = data['script_screens'].get(str(sid), [])
         updated = rewrite_text(text, screens, spots, placements(data), switched_off(data))
-        count += updated.count('SPAWN_ITEM_DAILY ')
-        path.write_text(updated)
-    return f'ground pickups: {count} spawns use stable IDs; {len(spots)}/{limit} locations registered'
+        texts[path] = updated
+    texts, free, bits = compact(texts, limit)
+    for path, text in texts.items():
+        path.write_text(text)
+    count = sum(text.count('SPAWN_ITEM_DAILY ') for text in texts.values())
+    return (f'ground pickups: {count} spawns use a daily bit ({bits}/{limit} bits), {free} Digimushroom spawns are not limited; '
+            f'{len(spots)} locations registered')

@@ -53,7 +53,7 @@ The constants of `ids.h` as the series leaves them:
 | `NUM_ORIGINAL_SCREENS` | 255 | screens with a resident `MAP_ENTRIES` row and MAPHEAD section; what a v1 save byte can name |
 | `NUM_SCREENS` | 1024 | screen id capacity (overridable at build time) |
 | `SCREEN_LEGACY_NONE` | 0xCC | boot value of the current screen (see Screens) |
-| `NUM_ITEMS` | 141 | `ITEM_PARA`, `ITEM_FUNCTIONS`, `ITEM_CLUT_DATA` ([Items past 128](#items-past-128)) |
+| `NUM_ITEMS` | 144 | `ITEM_PARA`, `ITEM_FUNCTIONS`, `ITEM_CLUT_DATA` ([Items past 128](#items-past-128)) |
 | `NUM_ORIGINAL_ITEMS` | 128 | the 16×8 icon grid, shop stock triggers, Item Keeper counts |
 | `NUM_MOVES` | 122 | `MOVE_DATA` rows (row 121 is the flattened Digimon's projectile) |
 | `NUM_MOVE_NAMES` | 121 | `MOVE_NAMES`; `drawMoveName` checks this bound |
@@ -324,16 +324,16 @@ The recipe (screen JSON, `tools/screens.py`, file names) is in [../mods/maps.md]
 
 ### Items past 128
 
-`NUM_ITEMS` is 141: `ITEM_PARA`, `ITEM_DESCS`, `ITEM_NAMES`, `ITEM_CLUT_DATA` and `ITEM_FUNCTIONS` have one row per
+`NUM_ITEMS` is 144: `ITEM_PARA`, `ITEM_DESCS`, `ITEM_NAMES`, `ITEM_CLUT_DATA` and `ITEM_FUNCTIONS` have one row per
 item. `NUM_ORIGINAL_ITEMS` (128) bounds what keeps the disc's layout:
 
 - **Shop stock** loops stop at 128 (trigger 0x180 + id), so items past 127 are never stocked.
-- **Item Keeper**: ids below 128 count in `smth[0x54 + id]`; ids from 128 count in `MOD_KEEPER_NEW` (three bytes,
-  saved at payload 0x4E1, see [save-format.md](save-format.md)). `keeperCount(id)` picks the place; the deposit
+- **Item Keeper**: ids below 128 count in `smth[0x54 + id]`; ids from 128 count in `MOD_KEEPER_NEW` (128..130 saved at payload 0x4E1,
+  131.. in the save record `0x0012`, see [save-format.md](save-format.md)); every item id can be stored. `keeperCount(id)` picks the place; the deposit
   list, the moves and the load-time scrub go through it.
 - **Icons**: the 128-cell sheet (320,0) is full, so ids past 127 draw from three pages of 16×16 cells in a row
   elsewhere in VRAM (`MOD_ITEM_PAGE0..2` in `setItemTexture`; `tools/item_icon_art.py` holds the same numbers and
-  draws `content/item-icons/<id>.txt` into them; the palette row is still `ITEM_CLUT_DATA`):
+  draws `content/item-icons/<id>.txt` into them; the palette row is `ITEM_CLUT_DATA`, except for the own rows below):
   - ids 128..131: VRAM 240..255 × 488..503, the corner of the CLUT strip that nothing claims (map palettes stop at
     row 487, the item palettes at x 239; tournament and VS portraits use x 288..319), one more pixel-only 4 bpp TIM
     appended to `ETCTIM.BIN`; texture page (192,256), u = 192 + 16·(id − 128), v = 232;
@@ -345,8 +345,15 @@ item. `NUM_ORIGINAL_ITEMS` (128) bounds what keeps the disc's layout:
     TIM appended to `ETCTIM.BIN` (1,044 bytes) once one of them has a drawing; texture page (768,256),
     u = 16·(id − 144), v = 176.
 
-  The pages cost no RAM. `ETCTIM.BIN` is 126,164 bytes with the first page and 127,208 with all three, 63 sectors:
-  the title reads it into 0x80010000..0x8002F800, where nothing else lives at any of its readers. Every cell is
+  Own palette rows: the disc's 24 item palette rows (VRAM 224,488, 16 colours each) are all in use and none is blue
+  with a red, grey or green accent, so the items from 141 (`MOD_ITEM_CLUT_FIRST`, the LB disks) take
+  `ITEM_CLUT_DATA[id]` as a row at VRAM 240,504 + row (`MOD_ITEM_CLUT_*` in `setItemTexture`; eight rows fit under the
+  first page's cells, three used: 0 red, 1 grey, 2 green accents on six shared blues). The colours are in
+  `content/item-icons/palettes.json`; the first page's TIM is just taller (19 rows, +96 bytes, no new header). The
+  fishing bait sprites read `ITEM_CLUT_DATA` too but only for the disc's bait (ids below 128).
+
+  The pages cost no RAM. `ETCTIM.BIN` is 126,260 bytes with the first page (its palette rows included) and 127,304
+  with all three, 63 sectors at most (2,764 bytes under the ceiling with the first page alone, 1,720 with all three): the title reads it into 0x80010000..0x8002F800, where nothing else lives at any of its readers. Every cell is
   checked empty before it is drawn on; the C asserts at most 24 new items.
 - **Save**: the v2 save keeps i16 ids; an id past 127 in the inventory makes the save refuse the original executable
   (`needsNewExecutable`).
@@ -363,7 +370,7 @@ scripted battle's item losses (`handleItemLoss`); the Item Keeper stores it like
 (no drop, no sale, no event that takes a chosen item) and `itemColor 0xFF` (no Use, no feeding) it keeps a quest item
 in the bag.
 
-Still bounded by 128: the recycle lists, Mojyamon's trades (`item & 0x7f`), p254 (the chosen item's low byte; w62
+Shops sell the new items (stock bits in w48..w55, above). Still bounded by 128: the recycle lists, Mojyamon's trades (`item & 0x7f`), p254 (the chosen item's low byte; w62
 holds the wide value), the merit shop (loops below 0x80) and the 128-cell icon grid.
 
 ## Techniques
@@ -424,7 +431,8 @@ The save copies the first 0x17C bytes: 212 + 33 + 100 + the first **35 pstats**.
   | Range | Meaning |
   |---|---|
   | 200 + species | recruited (species < 0x70) |
-  | 0x180 + item | shop stock |
+  | 0x180 + item | shop stock (items 0..127) |
+  | 0x9100 + item - 128 | shop stock of the items 128..255: bit n of w48..w55 (`getTriggerOffset`, not saved) |
   | 0x200 + species | raised (species < 63) |
   | 650–716 | chests |
 
@@ -444,7 +452,7 @@ The save copies the first 0x17C bytes: 212 + 33 + 100 + the first **35 pstats**.
   [usage diagnostics and reservations](../mods/scripts.md#free-triggers-and-pstats).
 - **Pstats** are u8 values with a u8 index and stay so: widening them would change every `SET_PSTAT`/`IF pN` and the
   saved bytes. Wide ids go through the **wide registers** instead: w0–w15 are saved (save tag `WREGS`; w0–w1 are the card rivals' bits, w2–w8 are the story's 112 single bits (trigger 0x9020 + n is bit n of w2.., up to 0x908F; bit 0 is Starmon's first greeting; `STARMON_GREETED` in the story's `state.py` lists them), w9 is the departed partner's battles and cups, w10–w14 are the resident challenges' bag, w15 is the Sukamon backup; `getTriggerOffset` maps the triggers 0x9000–0x908F onto w0–w8 bit by bit (`TRIGGER_WBIT_WREGS`), and a script may also reach a whole register, `w3 == 0` and `raw.set_wreg(w3, n)`; a new game plus clears w2 and up, an older save holds 0 in the registers it never wrote), w16–w63 are
-  scratch, zeroed at boot. `CALL_ROUTINE 0` (choose an item) also leaves the item in w62 (0xFFFF = none) next to p254.
+  scratch, zeroed at boot (w48–w55 are the shop stock of the items 128.., a shop sets and clears them; w59–w62 are taken too). `CALL_ROUTINE 0` (choose an item) also leaves the item in w62 (0xFFFF = none) next to p254.
 
 ## Script ids
 

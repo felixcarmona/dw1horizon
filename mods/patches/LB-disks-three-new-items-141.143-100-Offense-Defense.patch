@@ -1,0 +1,174 @@
+From 31753d61cc6c21e93e7ba484a87b3bb2776d26aa Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 24 Dec 2026 10:30:51 +0000
+Subject: [PATCH] LB disks: three new items (141..143), +100 Offense, Defense
+ or Speed, stopping only at 1300
+
+LB.Offense Disk, LB.Defense Disk and LB.Speed Disk: NUM_ITEMS 141 -> 144, ITEM_PARA rows (9999 bits, battle use, droppable), ITEM_FUNCTIONS handleBuffDisks, the palette rows of the Offense, Defense and Hispeed disks, names and descriptions. handleBuffDisks cases 0x8d..0x8f use lbDiskGain: +100 cut at 1300, without the battle-start x1.3 and without the 999 / 1200 level ceiling; a stat at or above 1300 is not lowered. Not sold and not given anywhere yet.
+---
+ include/dw/ids.h    |  2 +-
+ src/main/item.c     | 33 +++++++++++++++++++++++++++++++++
+ src/main/main.c     | 26 ++++++++++++++++++++++++++
+ text/main/item.yaml | 27 +++++++++++++++++++++++++++
+ 4 files changed, 87 insertions(+), 1 deletion(-)
+
+diff --git a/include/dw/ids.h b/include/dw/ids.h
+index 4c9ddfbc..a243f43c 100644
+--- a/include/dw/ids.h
++++ b/include/dw/ids.h
+@@ -162,7 +162,7 @@ typedef uint16_t CardId;
+ 
+ /* Items */
+ #define NUM_ORIGINAL_ITEMS	128	/* the disc's items: the icon sheet (16x8 grid), shop stock flags 0x180 + id, Item Keeper counts */
+-#define NUM_ITEMS		141	/* MOD: ITEM_PARA, ITEM_FUNCTIONS, ITEM_CLUT_DATA rows (ids.md "Items") */
++#define NUM_ITEMS		144	/* MOD: ITEM_PARA, ITEM_FUNCTIONS, ITEM_CLUT_DATA rows (ids.md "Items") */
+ #define ITEM_ID_LIMIT		255	/* MOD: ids 0..254 fit the u8 carriers (menus, scripts, pstats, the v1 save), 0xFF = none */
+ 
+ /* Techniques */
+diff --git a/src/main/item.c b/src/main/item.c
+index 3a01fc6e..45c23a2a 100644
+--- a/src/main/item.c
++++ b/src/main/item.c
+@@ -2024,6 +2024,33 @@ Item ITEM_PARA[NUM_ITEMS] = {
+ 		0x00,
+ 		ITEM_FLAG_KEPT,
+ 	},
++	{
++		ITEM_PARA_NAME(LB_OFFENSE_DISK)
++		0x0000270f,
++		0x0000,
++		0x0003,
++		0x01,
++		0x01,
++		0x0000,
++	},
++	{
++		ITEM_PARA_NAME(LB_DEFENSE_DISK)
++		0x0000270f,
++		0x0000,
++		0x0003,
++		0x01,
++		0x01,
++		0x0000,
++	},
++	{
++		ITEM_PARA_NAME(LB_SPEED_DISK)
++		0x0000270f,
++		0x0000,
++		0x0003,
++		0x01,
++		0x01,
++		0x0000,
++	},
+ };
+ 
+ ITEM_NAMES_TEXT
+@@ -2054,6 +2081,8 @@ uint8_t ITEM_CLUT_DATA[NUM_ITEMS] = {
+ 	 * Ancient Horn, Longsword, Mega Horn, Gran Jaw */
+ 	0x0e, 0x04, 0x13, 0x02, 0x04,
+ 	0x0b, 0x08, 0x0c, 0x04,
++	/* MOD: the LB disks (141..143), the palette rows of the Offense, Defense and Hispeed disks */
++	0x0a, 0x04, 0x0b,
+ };
+ 
+ /* MOD: the Item Keeper's counts of the items past the disc's 128 (item.h keeperCount) */
+@@ -2221,6 +2250,10 @@ ItemFunction ITEM_FUNCTIONS[NUM_ITEMS] = {
+ 	(ItemFunction)handleEvoItems,
+ 	(ItemFunction)handleEvoItems,
+ 	(ItemFunction)handleEvoItems,
++	/* MOD: LB.Off Disk, LB.Def Disk, LB.Speed Disk */
++	(ItemFunction)handleBuffDisks,
++	(ItemFunction)handleBuffDisks,
++	(ItemFunction)handleBuffDisks,
+ };
+ // clang-format on
+ 
+diff --git a/src/main/main.c b/src/main/main.c
+index 158004d5..39e26ae3 100644
+--- a/src/main/main.c
++++ b/src/main/main.c
+@@ -6477,6 +6477,22 @@ static int16_t buffDiskGain(int16_t cur, int16_t limit, int16_t amount)
+ 	return (int16_t)gain;
+ }
+ 
++/* MOD (LB disks): the gain of an LB disk: `amount` (+100), cut only so the stat stops at LB_DISK_CEILING; no battle-start
++   x1.3 and no level ceiling. A stat already at or above the ceiling is never lowered, it gains nothing (32 bits) */
++#define LB_DISK_CEILING 1300
++static int16_t lbDiskGain(int16_t cur, int16_t amount)
++{
++	int32_t gain = (int32_t)LB_DISK_CEILING - cur;
++
++	if (gain > amount) {
++		gain = amount;
++	}
++	if (gain < 0) {
++		gain = 0;
++	}
++	return (int16_t)gain;
++}
++
+ void handleBuffDisks(type)
+ 	int16_t type;
+ {
+@@ -6535,6 +6551,16 @@ void handleBuffDisks(type)
+ 	case 0x15:
+ 		BTL_buffStats(ENTITY_TABLE[1], 0, buffDiskGain(stats->speed, speedLimit, 200), &stats->speed, 0xb, 5);
+ 		break;
++	/* MOD (LB disks, items 141..143): +100 Offense / Defense / Speed, stopping at 1300 and nowhere else */
++	case 0x8d:
++		BTL_buffStats(ENTITY_TABLE[1], 0, lbDiskGain(stats->off, 100), &stats->off, 0xb, 3);
++		break;
++	case 0x8e:
++		BTL_buffStats(ENTITY_TABLE[1], 0, lbDiskGain(stats->def, 100), &stats->def, 0xb, 4);
++		break;
++	case 0x8f:
++		BTL_buffStats(ENTITY_TABLE[1], 0, lbDiskGain(stats->speed, 100), &stats->speed, 0xb, 5);
++		break;
+ 	}
+ 
+ 	BTL_addBuffDiskEffect(ENTITY_TABLE[1]);
+diff --git a/text/main/item.yaml b/text/main/item.yaml
+index b4ffe928..62bb1ea7 100644
+--- a/text/main/item.yaml
++++ b/text/main/item.yaml
+@@ -965,6 +965,15 @@ ITEM_NAMES:
+     - name: GRAN_JAW
+       ja: グランジョー
+       en_us: Gran Jaw
++    - name: LB_OFFENSE_DISK
++      ja: LBこうげき
++      en_us: LB.Off Disk
++    - name: LB_DEFENSE_DISK
++      ja: LBぼうぎょ
++      en_us: LB.Def Disk
++    - name: LB_SPEED_DISK
++      ja: LBすばやさ
++      en_us: LB.Speed Disk
+ 
+ ITEM_DESCS:
+   storage: {eu: literal}
+@@ -1522,3 +1531,21 @@ ITEM_DESCS:
+       en_eu:
+         - Digivolves into Okuwamon!
+         - NULL
++    - name: STR_ITEM_DESC_LB_OFFENSE_DISK
++      ja: 使った戦闘中、攻撃力が＋１００。１５００まで。
++      en_us: Offense +100, max 1300
++      en_eu:
++        - Offense +100, max 1300
++        - NULL
++    - name: STR_ITEM_DESC_LB_DEFENSE_DISK
++      ja: 使った戦闘中、防御力が＋１００。１５００まで。
++      en_us: Defense +100, max 1300
++      en_eu:
++        - Defense +100, max 1300
++        - NULL
++    - name: STR_ITEM_DESC_LB_SPEED_DISK
++      ja: 使った戦闘中、すばやさが＋１００。１５００まで。
++      en_us: Speed +100, max 1300
++      en_eu:
++        - Speed +100, max 1300
++        - NULL
+-- 
+2.55.0
+

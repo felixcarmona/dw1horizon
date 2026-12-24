@@ -215,6 +215,7 @@ def decode_records(recs):
             out[name] = {'used': d[1], 'rewoundLevels': [n for n in range(8) if d[2] >> n & 1], 'forms': forms}
         elif name == 'partnerType': out[name] = struct.unpack('<i', d[:4])[0]
         elif name in ('speciesRaised', 'speciesRecruited', 'groundPickupBits'): out[name] = [i * 8 + b for i, x in enumerate(d) for b in range(8) if x >> b & 1]
+        elif name == 'keeperExt': out[name] = {131 + i: x for i, x in enumerate(d) if x}   # the Item Keeper's counts of items 131..
         elif name == 'storyFlags': out['story_flags_set'] = [800 + i * 8 + b for i, x in enumerate(d) for b in range(8) if x >> b & 1]
         elif name == 'storyVars':
             vs = struct.unpack(f'<{len(d) // 4}i', d[:len(d) // 4 * 4]); out['story_vars'] = {i: v for i, v in enumerate(vs) if v}
