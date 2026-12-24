@@ -1776,6 +1776,7 @@ class Routine(IntEnum):
     game_clear_save = 54
     loop_once = 55
     shopvar_store = 56
+    rest = 57
 
 class DigimonRoutine(IntEnum):
     """CALL_DIGIMON_ROUTINE numbers: `raw.call_digimon_routine(DigimonRoutine.toilet)`"""

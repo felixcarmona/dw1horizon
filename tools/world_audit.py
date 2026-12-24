@@ -402,12 +402,27 @@ class World:
                              'docs/reference/world.md:Birdramon transport', 'transport'))
         original = self.gates(base)
         horizon = list(original)
+        # Horizon's landings after the original six (content/tables/shops.json "birdraTransport", BIRDRA_TRANSPORT_TARGETS):
+        # a trigger 0x8000 + species is that species' recruited bit (getTriggerOffset).
+        species = naming.enum_members('species')
+        rows = json.loads((ROOT / 'content/tables/shops.json').read_text())['birdraTransport'][6:]
+        landings = []
+        for r in rows:
+            gate = (f"recruited(Species.{species[r['trigger'] - 0x8000]})" if r['trigger'] >= 0x8000
+                    else f"trigger({r['trigger']})")
+            landings.append(Edge(207, r['map'], r['unk1'], f"recruited(Species.Birdramon) and {gate} and money >= {r['cost']}",
+                                'content/tables/shops.json:birdraTransport', 'transport'))
+        horizon += self.gates(landings)
         horizon += self.new_maps() + self.script_edges(mod_paths)
         # Replacement collision tiles and variant aliases are part of the recipes.
-        horizon = [e for e in horizon if not (e.kind == 'map' and (e.source, e.slot) in {(14, 0), (34, 2), (41, 1), (303, 0)})]
+        horizon = [e for e in horizon if not (e.kind == 'map' and (e.source, e.slot) in {(14, 0), (34, 2), (41, 1), (303, 0), (233, 2), (21, 0), (19, 2)})]
         horizon += [Edge(367, 14, 0, 'True', str(MOD / 'maps/stone-bridge.py'), 'map', 0),
                     Edge(367, 44, 0, 'True', str(MOD / 'maps/stone-bridge.py'), 'map', 1),
                     Edge(367, 34, 2, 'True', str(MOD / 'maps/stone-bridge.py'), 'map', 2)]
+        # spore-area-link.py: the unused Spore Area variant (21) sits between 233 and the Plains (19).
+        horizon += [Edge(233, 21, 0, 'True', str(MOD / 'maps/spore-area-link.py'), 'map', 2),
+                    Edge(21, 233, 2, 'True', str(MOD / 'maps/spore-area-link.py'), 'map', 0),
+                    Edge(19, 21, 2, 'True', str(MOD / 'maps/spore-area-link.py'), 'map', 2)]
         # New variants use the existing screen's handlers and physical exits.
         for variant, old in [(366, 129), (368, 42)]:
             horizon += [Edge(variant, e.target, e.entry, e.condition, e.evidence, e.kind, e.slot, e.effects)

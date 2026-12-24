@@ -57,7 +57,7 @@ def talk():    # section 6
 @kuwagamon2.on_talk
 def talk():    # section 7
     say(t7.u0)
-    match choose(a=t7.m0.o0, b=t7.m0.o1):
+    match narrator.choose(a=t7.m0.o0, b=t7.m0.o1):
         case "a":
             raw.store_date(date_year)
             raw.add_minutes_to_date_at(date_year, 60)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Talk to reachable Mushroomon and win through the pad on original 2 MB RAM.
 
-Attach after mushroomon_walk.py reaches screen 234 and its talking approach.
+Attach after mushroomon_walk.py reaches screen 21 and its talking approach.
 A partner boosted through the normal Cheats menu is allowed. This driver only
 reads RAM, presses buttons and saves evidence; it never writes game state.
 """
@@ -35,7 +35,7 @@ def main():
     def observe():
         ram = e.ram()
         assert len(ram) == 0x200000
-        assert e.peek('CURRENT_SCREEN', 'h', ram) == 234
+        assert e.peek('CURRENT_SCREEN', 'h', ram) == 21
         actors = []
         for address in e.peek('ENTITY_TABLE+8', '8I', ram):
             offset = address - 0x80000000

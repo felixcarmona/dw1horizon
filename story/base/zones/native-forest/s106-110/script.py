@@ -39,7 +39,7 @@ def talk():    # section 6
         choice {
             text("s106.sec6.m0.o0") => {}
             text("s106.sec6.m0.o1") => {
-                choice {
+                choice(narrator) {
                     text("s106.sec6.m2.o0") => {
                         store_date(date_year);
                         add_minutes_to_date_at(date_year, 60);

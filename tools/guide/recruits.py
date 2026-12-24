@@ -129,6 +129,8 @@ def screen_names(files, lang):
     galleries = own.get('screen.caption.the_galleries') or english.get('screen.caption.the_galleries', 'The Galleries')
     for ident in range(337, 357):
         result.setdefault(ident, galleries)
+    # The Root Clearing (314), likewise the mod's own screen with its own caption.
+    result.setdefault(314, own.get('screen.caption.root_clearing') or english.get('screen.caption.root_clearing', 'Root Clearing'))
     # The mod's other new screens in a native place (the Infinity Engine room in Mt. Infinity): caption = map name.
     for path, raw in files.items():
         if path.startswith('story/mods/what-the-island-forgot/screens/') and path.endswith('.json'):

@@ -613,6 +613,29 @@ def apply_map_sprites(m, edits, where):
         m.sprites[edit['sprite']][edit['field']] = edit['after']
 
 
+WARP_FIELDS = ('x', 'y', 'z', 'rotation', 'targetMap', 'targetExit')
+
+
+def apply_map_warps(m, edits, where):
+    """Apply reviewed exit slots of a native map ({"exit": slot, "before": {...}, "after": {...}, "reason"}: the six
+    fields of dwmap's warps), refusing a slot whose disc fields are neither: an arrival point the story or the C uses
+    (Birdramon's landings on exit 9, docs/reference/world.md "Birdramon")."""
+    seen = set()
+    for edit in edits:
+        k = edit.get('exit')
+        if type(k) is not int or not 0 <= k < len(m.warps) or k in seen:
+            raise ValueError(f'{where}: invalid or duplicate exit {k}')
+        seen.add(k)
+        if not edit.get('reason') or any(sorted(edit.get(s, {})) != sorted(WARP_FIELDS) or
+                                         any(type(v) is not int for v in edit[s].values()) for s in ('before', 'after')):
+            raise ValueError(f'{where}: exit {k} needs integer before/after fields {WARP_FIELDS} and a review reason')
+        current = {f: m.warps[k][f] for f in WARP_FIELDS}
+        if current not in (edit['before'], edit['after']):
+            raise ValueError(f'{where}: exit {k}: expected {edit["before"]}, found {current}')
+    for edit in edits:
+        m.warps[edit['exit']].update(edit['after'])
+
+
 def build_map(name, data, maps=None):
     """The .MAP NAME (its disc bytes `data`) with its Digimon list from content/maps (none without a file). -> bytes"""
     import dwmap
@@ -622,6 +645,7 @@ def build_map(name, data, maps=None):
     x = maps.get(name)
     apply_map_collision(m, x.get('collision', []) if x else [], name)
     apply_map_sprites(m, x.get('sprites', []) if x else [], name)
+    apply_map_warps(m, x.get('warps', []) if x else [], name)
     slots = x['digimon'] if x else []
     for i, o in enumerate(slots):
         if o.get('slot', i) != i: raise SystemExit(f'{x["_path"]}: slot {o.get("slot")} at position {i}: slots are positional '

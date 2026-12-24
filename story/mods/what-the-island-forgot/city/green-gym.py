@@ -32,7 +32,14 @@ def challenger_out_kabuterimon_kuwagamon_kotemon():
         kotemon.leave()
 
 
-# Card rival (deck 29, docs/mods/card-duels.md): Koromon, at the Green Gym. Until it is beaten it offers its duel first; "Not now" goes
+# Koromon keeps Digmon company once Kotemon is recruited: it leaves the gym and stands in the Stone Yard (district/stone-yard.py),
+# where its talk and its card duel go on. Before that it stays here, as in the original game.
+@gym.on_enter(when=recruited(Species.Kotemon))
+def koromon_to_the_stone_yard():
+    koromon.leave()
+
+
+# Card rival (deck 29, docs/mods/card-duels.md): Koromon, at the Green Gym (the Stone Yard once Kotemon is recruited, district/stone-yard.py). Until it is beaten it offers its duel first; "Not now" goes
 # on into its own talk, and pstat 139 (card_duel_result, unsaved) = 4 keeps the offer away until the screen loads again.
 @koromon.on_talk(when=pstat(162) != 0 and not trigger(CARD_RIVAL_KOROMON) and pstat(139) != 4)
 def card_duel_koromon():

@@ -286,8 +286,12 @@
   ]
  ],
  "s178.sec20.u0": "Jadi kamu datang untuk... Maafkan aku, Nak.",
- "s178.sec82.m0.o0": "Istirahat sebentar",
- "s178.sec82.m0.o1": "Tidak usah",
+ "s178.sec82.m1.o0": "Istirahat 1 jam",
+ "s178.sec82.m1.o1": "Istirahat sampai jam tertentu",
+ "s178.sec82.m1.o2": "Istirahat beberapa hari",
+ "s178.sec82.m1.o3": "Tidak usah",
+ "s178.sec82.m2.o0": "Ya",
+ "s178.sec82.m2.o1": "Tidak",
  "s178.sec82.u0": "Punimon tidak ada di sini, tapi kurasa aku bisa istirahat saja.",
  "s178.sec82.u1": [
   [
@@ -300,6 +304,42 @@
    "Istirahat satu jam memulihkan sedikit HP",
    "dan MP, dan mengurangi sedikit",
    "Kelelahan."
+  ]
+ ],
+ "s178.sec82.u2": [
+  [
+   "Hari-hari akan berlalu untuk",
+   "semua orang di pulau. Kamu",
+   "mungkin melewatkan janji."
+  ],
+  [
+   "Tetap istirahat?"
+  ]
+ ],
+ "s178.sec82.u3": [
+  [
+   "Kamu beristirahat selama",
+   "{resttime 254}."
+  ]
+ ],
+ "s178.sec82.u4": [
+  [
+   "{partner} bangun lebih awal,",
+   "setelah {resttime 254}."
+  ],
+  [
+   "Sesuatu sedang terjadi",
+   "padanya..."
+  ]
+ ],
+ "s178.sec82.u5": [
+  [
+   "{partner} bangun lebih awal,",
+   "setelah {resttime 254}."
+  ],
+  [
+   "Dia tampak sangat lemah...",
+   "waktunya tidak banyak lagi."
   ]
  ],
  "s178.sec85.m0.o0": "Pakai",

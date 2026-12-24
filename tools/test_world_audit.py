@@ -24,15 +24,29 @@ class WorldGates(unittest.TestCase):
         placement = next(n for n in ast.walk(tree) if isinstance(n, ast.Call)
                          and isinstance(n.func, ast.Name) and n.func.id == 'screen')
         screen = self.world.members[placement.args[0].attr]
-        # MIHA03 (21) is an unused original variant: exits out, none in.
-        self.assertFalse(any(e.target == 21 for e in self.horizon))
+        # MIHA03 (21) was an unused original variant (exits out, none in); spore-area-link.py puts it between 233 and 19.
+        self.assertEqual({(e.source, e.slot) for e in self.horizon if e.target == 21 and e.kind == 'map'}, {(233, 2), (19, 2)})
+        # the only other way in is Birdramon's landing (exit 9) once Hawkmon is recruited
+        self.assertEqual([(e.source, e.kind, e.entry) for e in self.horizon if e.target == 21 and e.kind != 'map'],
+                         [(207, 'transport', 9)])
         state = self.profile('before-regional-unlocks')
         state.update({'native_forest_rockslide_cleared': True,
                       'recruited(Species.Agumon)': True})
         paths = reachable(self.horizon, state)
         self.assertIn(screen, paths, 'recruit is stranded in an unused screen')
-        self.assertEqual([109] + [e.target for e in paths[screen]], [109, 111, 18, 233, 234])
+        self.assertEqual([109] + [e.target for e in paths[screen]], [109, 111, 18, 233, 21])  # screen 21 is on the main route now; Mushroomon stands there
         self.assertTrue(all(e.kind in ('map', 'step') for e in paths[screen]))
+
+    def test_birdramon_lands_on_three_more_screens_once_hawkmon_is_recruited(self):
+        landings = {e.target: e for e in self.horizon if e.source == 207 and e.kind == 'transport'}
+        self.assertEqual(sorted(landings), [21, 35, 38, 70, 79, 93, 105, 119, 140])
+        self.assertFalse({21, 35, 140} & {e.target for e in self.original if e.source == 207 and e.kind == 'transport'})
+        for target, cost in ((21, 1000), (35, 1000), (140, 3000)):
+            e = landings[target]
+            self.assertEqual(e.entry, 9)
+            self.assertIn('recruited(Species.Birdramon)', e.condition)
+            self.assertIn('recruited(Species.Hawkmon)', e.condition)
+            self.assertIn(f'money >= {cost}', e.condition)
 
     def test_mushroomon_floor_is_reachable_with_chests_from_both_arrivals(self):
         from dwmap import MapFile

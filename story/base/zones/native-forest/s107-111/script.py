@@ -79,7 +79,7 @@ def talk():    # section 6
                     partner.set(hp=5000)
                     partner.set(mp=5000)
         case "b":
-            match choose(a=t6.m2.o0, b=t6.m2.o1, c=t6.m2.o2):
+            match narrator.choose(a=t6.m2.o0, b=t6.m2.o1, c=t6.m2.o2):
                 case "a":
                     raw.store_date(date_year)
                     raw.add_minutes_to_date_at(date_year, 60)

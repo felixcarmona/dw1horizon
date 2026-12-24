@@ -24,7 +24,7 @@ screen (3584). The recruit and the challenge are the same NPC, so both show it.
 | `kiwimon.py` | Kiwimon | Flooded Gallery 342 | Gives up a Moldy Meat; there only once Myotismon is freed. Sells Moldy Meat and Steak at the Restaurant. |
 | `../infinity/infinity-engine.py` (and `-dark.py`) | Knightmon | Infinity Engine room 312 (313 dark), in front of the empty door | The hardest fight. For 10000 Bits and one hour at the Guard House, teaches the partner the technique brains training would teach it next. |
 | `kotemon.py` | Kotemon | Ogre Fortress secret room 130 | Fight, no escape; only once the fortress has fallen. Once recruited it lives in the Green Gym 112. |
-| `mushroomon.py` | Mushroomon | Mt. Panorama Spore Area 234 | Fight. |
+| `mushroomon.py` | Mushroomon | Mt. Panorama Spore Area 21 (the lower left, facing the upper right) | Fight. |
 | `phantomon.py` | Phantomon | Grey Lord's Mansion 56 | Fight, from 20:00. |
 | `pumpkinmon.py` | Pumpkinmon | Toy Mansion 147 | Fight, from 20:00. |
 | `record-keeper.py` | none | Angemon's Record Keeper talk once the intro is told (Jijimon's house 205 jumps to section 60 of library 204, then 216; the Sanctuary keeper too) | The game's clues first, then one oblique clue for each resident below that has none, three a talk. "All the Digimon have gathered" only with the whole visible roster. |

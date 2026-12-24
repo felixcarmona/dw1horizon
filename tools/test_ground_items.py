@@ -14,7 +14,11 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from dws.pickups import load_registry, rewrite, rewrite_text
+from dws.pickups import load_registry, placements, rewrite, rewrite_text
+
+
+def spots_by_key(data):
+    return {(r['screen'], *r['tile']): r['id'] for r in data['spots']}
 
 
 class RegistryTests(unittest.TestCase):
@@ -132,12 +136,47 @@ class RegistryTests(unittest.TestCase):
                         continue
                     at = next(k.value for k in node.keywords if k.arg == 'at')
                     chests.append(dwmap.world_to_tile(*ast.literal_eval(at)))
-                # spawnChest blocks [tile - 2, tile + 2) after the item has spawned.
-                self.assertTrue(any(x - 2 <= key[0] < x + 2 and z - 2 <= key[1] < z + 2 for x, z in chests))
                 x, z = row['at']
-                self.assertTrue(all(max(abs(x - cx), abs(z - cz)) > 4 for cx, cz in chests))
+                if screen == 21:                       # the variant on the main route keeps no chests (flags 696-698 stay 234's)
+                    self.assertEqual(chests, [])
+                else:
+                    # spawnChest blocks [tile - 2, tile + 2) after the item has spawned.
+                    self.assertTrue(any(x2 - 2 <= key[0] < x2 + 2 and z2 - 2 <= key[1] < z2 + 2 for x2, z2 in chests))
+                    self.assertTrue(all(max(abs(x - cx), abs(z - cz)) > 4 for cx, cz in chests))
                 rewritten = rewrite_text(f'SPAWN_ITEM 69, {key[0]}, {key[1]}\n', [screen], spots, placements(data))
                 self.assertEqual(rewritten, f'SPAWN_ITEM_DAILY 69, {x}, {z}, {ident}, {screen}\n')
+
+    def test_spore_area_variant_extra_spots_match_the_council_request(self):
+        """Screen 21's ground spots: 20% DigiMushroom x4, 10% HappyMushroom, and Panon's red circle 5% DeluxeMushroom only one tile of its own, registered as 501."""
+        import ast
+        import dwmap
+        data, _ = load_registry()
+        root = Path(__file__).resolve().parents[1]
+        rows = {r['id']: r for r in data['spots']}
+        tree = ast.parse((root / 'story/base/zones/mt-panorama-spore-area/s022-21/script.py').read_text())
+        enter = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == 'enter')
+        found = []                                      # (limit of "if roll <= N", item, tile) in the order of the script
+        for node in enter.body:
+            if isinstance(node, ast.If):
+                call = node.body[0].value
+                at = ast.literal_eval(next(k.value for k in call.keywords if k.arg == 'at'))
+                found.append((node.test.comparators[0].value, call.args[0].attr, dwmap.world_to_tile(*at)))
+        expected = [(4, 'Deluxmushrm', (29, 69))]
+        self.assertEqual(found[-1:], expected)
+        self.assertEqual([f[:2] for f in found[:-1]], [(9, 'IceMushrm')] + [(19, 'Digimushrm')] * 3 + [(9, 'Happymushrm')])
+        # The IceMushroom (10%): its script tile (15, 41) has rock in the three rows above it, so the spot lies two rows lower, on
+        # (15, 43) (comfortable floor, 4 free rows behind); the ID stays the original spot's (57)
+        self.assertEqual(found[0][2], (15, 43))
+        self.assertEqual(rows[57], dict(id=57, screen=21, tile=[15, 41], at=[15, 43]))
+        self.assertEqual(rewrite_text('SPAWN_ITEM 69, 15, 43\n', [21], spots_by_key(data), placements(data)),
+                         'SPAWN_ITEM_DAILY 69, 15, 43, 57, 21\n')
+        for ident, (_, _, tile) in zip(range(501, 502), expected):
+            self.assertEqual((rows[ident]['screen'], *rows[ident]['tile']), (21, *tile))
+            self.assertNotIn('at', rows[ident])
+        spots = {(r['screen'], *r['tile']): r['id'] for r in data['spots']}
+        for ident, (_, _, tile) in zip(range(501, 502), expected):
+            got = rewrite_text(f'SPAWN_ITEM 1, {tile[0]}, {tile[1]}\n', [21], spots)
+            self.assertEqual(got, f'SPAWN_ITEM_DAILY 1, {tile[0]}, {tile[1]}, {ident}, 21\n')
 
     def test_duplicate_registry_entries_fail(self):
         with tempfile.TemporaryDirectory() as tmp:

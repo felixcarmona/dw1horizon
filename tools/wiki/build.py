@@ -30,7 +30,7 @@ SECTIONS=(
     ('partner',('first-day','care','screen-indicators','training','gym-x5','rebirth','hidden-mechanics')),
     ('evolution',('evolution-requirements','evolution-timing','new-digimon','new-game-quiz')),
     ('battle',('battles','learning-techniques','darkness-light-water','weapon-earth','difficulty','arena-cups')),
-    ('world',('file-city','shops','extended-story','curling','cards','medals')),
+    ('world',('file-city','shops','extended-story','curling','cards','card-duels','medals')),
     ('extras',('tamer-looks','cheats')),
 )
 

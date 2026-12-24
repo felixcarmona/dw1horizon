@@ -98,6 +98,7 @@ def step_units(ctx, step):
             continue
         script = f'{mod}/{e["script"]}'
         inputs = [script, f'{mod}/maps', f'{mod}/art', 'tools/dwmap.py', 'content/map-regions.json', 'extracted/MAP']
+        inputs += e.get('reads', [])           # what else the recipe reads (spore-area-link.py: content/maps' exit slots)
         if e['script'] in SPLIT:
             fill = SPLIT[e['script']][len(e['args']) - 1:]
             for w in e['writes']:

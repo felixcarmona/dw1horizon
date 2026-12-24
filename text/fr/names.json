@@ -1806,5 +1806,13 @@
  "species.294.role": "Change en variante",
  "species.321.role": "Enseigne des techniques",
  "species.351.role": "S'entraîne avec toi",
- "species.353.role": "Ouvre la boutique d'habits"
+ "species.353.role": "Ouvre la boutique d'habits",
+ "main.STR_BIRDRA_MT_PANORAMA": "Mont Panorama",
+ "main.QOL_STR_REST_DAY": " jour",
+ "main.QOL_STR_REST_DAYS": " jours",
+ "main.QOL_STR_REST_HOUR": " heure",
+ "main.QOL_STR_REST_HOURS": " heures",
+ "main.QOL_STR_REST_AND": " et ",
+ "shop.STR_REST_HOUR": "Réveil à",
+ "shop.STR_REST_DAYS": "Jours de repos"
 }

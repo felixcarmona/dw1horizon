@@ -25,7 +25,7 @@ names for a rebuilt executable). `file.c:line` citations point into `decomp/src/
   the 8 NPCs (`NPC_ENTITIES`).
 - Recruitment lives in the scripts: each recruit sets a trigger and adds to pstat 1 (prosperity). The executable only
   reads 5 triggers to choose which of 12 upper File City variants loads (`getFileCityTopMap`) and 6 for Birdramon's
-  destinations (`BIRDRA_TRANSPORT_TARGETS`).
+  destinations (`BIRDRA_TRANSPORT_TARGETS`; Horizon adds 3 more, gated by Hawkmon's recruit bit, see "Birdramon").
 
 ## Source files
 
@@ -579,7 +579,8 @@ alternatives, deliberate arc changes and source/output verification.
 
 ## Birdramon
 
-`BIRDRA_TRANSPORT_TARGETS[6]` (`0x8013024C`, `{u8 mapId, u8 exit, u16 trigger, u32 bits}`); the menu
+`BIRDRA_TRANSPORT_TARGETS[6]` (`0x8013024C`, `{u8 mapId, u8 exit, u16 trigger, u32 bits}`; Horizon makes it
+`[BIRDRA_TRANSPORT_COUNT]` = 9, see below); the menu
 (`calculateBirdramonMenuStrings`) shows the zone name and the price, and offers a destination only if its trigger is
 set:
 
@@ -591,10 +592,30 @@ set:
 | 93 FRZL06 Freezeland | 9 | 351 (FRZL06) | 2000 |
 | 119 MIST05 Misty Trees | 9 | 147 (MIST05) | 2500 |
 | 105 BETL01 Beetle Land | 0 | 210 (MAYO06, Seadramon) | 2500 |
+| 21 MIHA03 Mt. Panorama *(Horizon)* | 9 | 0x80B8 (Hawkmon recruited) | 1000 |
+| 35 DGHA02 Overdell Cemetery *(Horizon)* | 9 | 0x80B8 (Hawkmon recruited) | 1000 |
+| 140 GKYO01 Volume Villa *(Horizon)* | 9 | 0x80B8 (Hawkmon recruited) | 3000 |
 
 The trip is a script `WARP_TO` from ROOM12 (207); `changeMap` then corrects `PREVIOUS_SCREEN`/`PREVIOUS_EXIT` so the
 player seems to come from the neighbouring screen. The second byte is the arrival exit `[inferred]`: it matches a
 `script` point in GCAN03, GIAS01 and BETL01, but in KODA00, FRZL06 and MIST05 that exit sits at (0,0,0).
+
+Horizon's three extra landings (patch "Birdramon spots", rows in `content/tables/shops.json` `birdraTransport`):
+
+- **Gate**: trigger 0x80B8 = `0x8000 + Species.Hawkmon` (184), the recruited bit (`TRIGGER_SPECIES_RECRUITED_BASE`),
+  so no new gating code; without Hawkmon the menu keeps the original 6 rows.
+- **Menu**: `birdraFillTargetList` and the row buffer of `tickBirdraTransport` (2 bytes a row) grow from 6 to
+  `BIRDRA_TRANSPORT_COUNT`; the box still shows 6 rows and scrolls.
+- **Label**: the row prints the zone caption, except screen 21, whose caption is "Mt. Panorama Spore Area": its row
+  prints `STR_BIRDRA_MT_PANORAMA` ("Mt. Panorama", `main.STR_BIRDRA_MT_PANORAMA` in `text/<lang>/names.json`).
+- **Arrival**: exit 9 of each map, unused on the disc, gets a position through the reviewed `warps` edits of
+  `content/maps/<MAP>.json` (`content.apply_map_warps`; MIHA03 also through the `spore-area-link` retouch recipe):
+  MIHA03 (123, 680) tile (51,43), DGHA02 (-2006, 3719) tile (29,12), GKYO01 (-2642, 1459) tile (23,35).
+- **Coming back**: `changeMap` sets the previous screen after 207 to a neighbour whose exit leads into the target:
+  21 → (19 MIHA01, exit 2), 35 → (34 DGHA01, exit 0), 140 → (139 STIC02, exit 1).
+- **Told in the story**: Hawkmon, in Birdra Transport once recruited, tells of the new spots on his first talk
+  (story bit `HAWKMON_SPOTS_TOLD` = 0x9040, `story/mods/what-the-island-forgot/city/birdra-transport.py`); every later
+  talk is his flight log.
 
 ## Chests, doors and other objects
 

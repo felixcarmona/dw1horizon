@@ -182,7 +182,10 @@ Other ways time advances:
 - `advanceBattleTime` (`tamer.c:848-884`): each battle adds 20 minutes (400 frames) and rolls hour, day and year on its
   own, **without** `dailyPStatTrigger`, `age++` or `evoTimer++`.
 - Scripts: `STORE_DATE` writes year/day/hour/minute into four consecutive pstats; `ADVANCE_TO_DATE_AT` sets the date
-  from four pstats, calls `skipHours` for the difference and `dailyPStatTrigger` if the day changed.
+  from four pstats and calls `skipHours` for the hour boundaries between now and then (`(MINUTE + minutes) / 60`); `skipHours` runs
+  `clockHourPassed` for each, which is the real clock's full-hour code (evoTimer +1, lifetime -1 and at midnight age, `DAY++`,
+  `dailyPStatTrigger`, and at day 30 the year and its tamer-level roll), so a skipped day is a real one. The op then writes the
+  exact date and calls `dailyPStatTrigger` only if the day still differs.
 - `stopGameTime`/`startGameTime` only touch `IS_GAMETIME_RUNNING`. Script cutscenes stop the clock and set pstat 0 = 3,
   and restore it when they finish.
 
