@@ -323,7 +323,7 @@ def L98():    # shared code (the disc's label L98)
     warp(Screen.file_city_238, entry=9)
 
 def L99():    # shared code (the disc's label L99)
-    match choose(a=t8.m1.o0, b=t8.m1.o1, c=t8.m1.o2):
+    match narrator.choose(a=t8.m1.o0, b=t8.m1.o1, c=t8.m1.o2):
         case "a":
             raw.store_date(date_year)
             raw.add_minutes_to_date_at(date_year, 60)

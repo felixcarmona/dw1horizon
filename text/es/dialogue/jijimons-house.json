@@ -282,8 +282,12 @@
   ]
  ],
  "s178.sec20.u0": "Así que has vuelto en ti... Lo siento muchísimo, joven.",
- "s178.sec82.m0.o0": "Descansar un rato",
- "s178.sec82.m0.o1": "No descansar",
+ "s178.sec82.m1.o0": "Descansar 1 hora",
+ "s178.sec82.m1.o1": "Descansar hasta cierta hora",
+ "s178.sec82.m1.o2": "Descansar varios días",
+ "s178.sec82.m1.o3": "No descansar",
+ "s178.sec82.m2.o0": "Sí",
+ "s178.sec82.m2.o1": "No",
  "s178.sec82.u0": "Punimon no está, pero supongo que puedo descansar igualmente.",
  "s178.sec82.u1": [
   [
@@ -296,6 +300,43 @@
    "Una hora de descanso recupera un",
    "poco de HP y MP, y quita un poco",
    "de Cansancio."
+  ]
+ ],
+ "s178.sec82.u2": [
+  [
+   "Los días pasarán para todos",
+   "en la isla. Quizá faltes a",
+   "algo para lo que te esperaban."
+  ],
+  [
+   "¿Descansar igualmente?"
+  ]
+ ],
+ "s178.sec82.u3": [
+  [
+   "Has descansado",
+   "{resttime 254}."
+  ]
+ ],
+ "s178.sec82.u4": [
+  [
+   "{partner} se despertó antes",
+   "de tiempo, tras",
+   "{resttime 254}."
+  ],
+  [
+   "Algo le está pasando..."
+  ]
+ ],
+ "s178.sec82.u5": [
+  [
+   "{partner} se despertó antes",
+   "de tiempo, tras",
+   "{resttime 254}."
+  ],
+  [
+   "Se ve muy débil... no le",
+   "queda mucho tiempo."
   ]
  ],
  "s178.sec85.m0.o0": "Usarla",

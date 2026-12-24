@@ -35,7 +35,7 @@ ROUTINES = {
     0x2A: 'toytown_select_box', 0x2B: 'spawn_toytown_boxes', 0x2C: 'open_toytown_box', 0x2D: 'fade_to_white',
     0x2E: 'fade_from_white', 0x2F: 'lost_all_lives', 0x30: 'save_machine', 0x31: 'spawn_angemon_pedestal',
     0x32: 'raise_angemon_pedestal', 0x33: 'load_ending_boss', 0x34: 'load_ending', 0x35: 'start_ending',
-    0x36: 'game_clear_save', 0x37: 'loop_once', 0x38: 'shopvar_store',
+    0x36: 'game_clear_save', 0x37: 'loop_once', 0x38: 'shopvar_store', 0x39: 'rest',
 }
 ROUTINE_BY_NAME = {n: k for k, n in ROUTINES.items() if n}
 

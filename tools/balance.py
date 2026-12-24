@@ -438,7 +438,8 @@ NAMED_RULES = {
                'battle.timeCost', 'food.favouritePercent', 'food.favouriteHappiness', 'food.boostHour',
                'food.sicknessDie', 'medicine.injuryDie', 'medicine.sicknessDie',
                'sulk.recoverGain', 'tired.subTirednessGain', 'poop.eat.reachNear', 'poop.eat.reachFar', 'poop.eat.farFrom',
-               'poop.eat.species[0]', 'poop.eat.species[1]', 'firstDay.graceTime'],
+               'poop.eat.species[0]', 'poop.eat.species[1]', 'firstDay.graceTime',
+               'rest.hpPerHour', 'rest.mpPerHour', 'rest.tirednessPerHour'],
     'tamerLevel': ['yearHappy.chance', 'yearHappy.happiness', 'yearUnhappy.chance', 'yearUnhappy.happinessBelow', 'eatsPoop.chance',
                    'sleepsLate.chance', 'chip.chance', 'evolvesToChampion.chance', 'evolvesToUltimate.chance',
                    'evolvesToMega.chance', 'rebirth.percentPerLevel', 'lostLife.forgetBase', 'lostLife.forgetPerLevel']

@@ -564,8 +564,12 @@
    "mon enfant."
   ]
  ],
- "s178.sec82.m0.o0": "Se reposer un peu",
- "s178.sec82.m0.o1": "Ne pas se reposer",
+ "s178.sec82.m1.o0": "Se reposer 1 heure",
+ "s178.sec82.m1.o1": "Repos jusqu'à l'heure choisie",
+ "s178.sec82.m1.o2": "Se reposer plusieurs jours",
+ "s178.sec82.m1.o3": "Ne pas se reposer",
+ "s178.sec82.m2.o0": "Oui",
+ "s178.sec82.m2.o1": "Non",
  "s178.sec82.u0": [
   [
    "Punimon n'est pas là, mais je",
@@ -583,6 +587,44 @@
    "Une heure de repos rend",
    "quelques HP et MP, et réduit",
    "un peu la fatigue."
+  ]
+ ],
+ "s178.sec82.u2": [
+  [
+   "Les jours passeront pour tous",
+   "sur l'île. Tu risques de",
+   "manquer un rendez-vous."
+  ],
+  [
+   "Te reposer quand même ?"
+  ]
+ ],
+ "s178.sec82.u3": [
+  [
+   "Tu t'es reposé",
+   "{resttime 254}."
+  ]
+ ],
+ "s178.sec82.u4": [
+  [
+   "{partner} s'est réveillé",
+   "plus tôt, après",
+   "{resttime 254}."
+  ],
+  [
+   "Quelque chose est en train",
+   "de lui arriver..."
+  ]
+ ],
+ "s178.sec82.u5": [
+  [
+   "{partner} s'est réveillé",
+   "plus tôt, après",
+   "{resttime 254}."
+  ],
+  [
+   "Il a l'air très faible...",
+   "il lui reste peu de temps."
   ]
  ],
  "s178.sec85.m0.o0": "L'utiliser",

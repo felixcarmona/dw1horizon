@@ -209,7 +209,7 @@ CTRL = {0x01: ('color', True), 0x04: ('pstat', True), 0x05: ('player', False), 0
         0x07: ('digimon', True), 0x08: ('move', True), 0x09: ('item', True), 0x0A: ('money', False),
         0x0B: ('merit', False), 0x0C: ('tab', True), 0x0E: ('tab11', True), 0x0F: ('half', True),
         0x10: ('shopvar', False), 0x11: ('bgm', True), 0x12: ('cup', True), 0x13: ('cupswon', False),
-        0x14: ('wins', False), 0x15: ('losses', False)}
+        0x14: ('wins', False), 0x15: ('losses', False), 0x1D: ('resttime', True)}
 for _c in range(0x16, 0x1D):
     CTRL[_c] = ('pos%02x' % _c, True)
 CTRLNAME = {n: (c, a) for c, (n, a) in CTRL.items()}
@@ -1634,7 +1634,7 @@ def scan_usage(blob):
                 c = blob[p]
                 if c == 3:
                     p += 4; continue
-                if c in (0x04, 0x07, 0x08, 0x09, 0x11, 0x12):
+                if c in (0x04, 0x07, 0x08, 0x09, 0x11, 0x12, 0x1D):
                     pst.add(blob[p + 1])
                 if c == 0x0D and blob[p + 2] == 0:
                     break

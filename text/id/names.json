@@ -1807,5 +1807,12 @@
  "species.321.role": "Mengajarkan jurus",
  "species.351.role": "Latihan bersamamu",
  "species.353.role": "Membuka toko baju",
- "main.STR_BIRDRA_MT_PANORAMA": "Gunung Panorama"
+ "main.STR_BIRDRA_MT_PANORAMA": "Gunung Panorama",
+ "main.QOL_STR_REST_DAY": " hari",
+ "main.QOL_STR_REST_DAYS": " hari",
+ "main.QOL_STR_REST_HOUR": " jam",
+ "main.QOL_STR_REST_HOURS": " jam",
+ "main.QOL_STR_REST_AND": " dan ",
+ "shop.STR_REST_HOUR": "Bangun jam",
+ "shop.STR_REST_DAYS": "Hari istirahat"
 }
