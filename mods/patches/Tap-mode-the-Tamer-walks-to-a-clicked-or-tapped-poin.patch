@@ -1,4 +1,4 @@
-From 5143511d32d31b2228914a44d8afa412000839ab Mon Sep 17 00:00:00 2001
+From 9fdf13979a6378f25dd27f06b12399f9e17f04ab Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -8,7 +8,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  config/us/overlay.ld            |   11 +
  mk/version/us.mk                |    4 +
  src/btl/battle_hud.c            |    9 +
- src/btl/battle_main.c           |    2 +
+ src/btl/battle_main.c           |   63 +
  src/dget/dget.c                 |   30 +-
  src/doo2/doo2.c                 |   35 +-
  src/duel/duel.c                 |   90 +-
@@ -43,7 +43,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/std/std_main.c              |    2 +
  src/trn/trn_block.h             |   12 +-
  src/vs/vs_combat.c              |    2 +
- 38 files changed, 5609 insertions(+), 98 deletions(-)
+ 38 files changed, 5670 insertions(+), 98 deletions(-)
  create mode 100644 src/main/mod_tapexits.inc
  create mode 100644 src/main/mod_tapmod.c
  create mode 100644 src/main/mod_tapnav.inc
@@ -138,7 +138,7 @@ index fd138b96b..644b89b56 100644
  		/* MOD (battle speed): at x2 the window lasts half the real time, so a press counts twice */
  		COMBAT_DATA_PTR->player.finisherChargeup[0] += MOD_TICK_FAST ? 2 * BM(CHG_PRESS) : BM(CHG_PRESS);
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
-index 0264004d3..8e2b92f31 100644
+index 0264004d3..9e9133b1d 100644
 --- a/src/btl/battle_main.c
 +++ b/src/btl/battle_main.c
 @@ -74,6 +74,7 @@ void startBattleIdleAnimation(DigimonEntity *entity, Stats *stats, int32_t flags
@@ -149,7 +149,82 @@ index 0264004d3..8e2b92f31 100644
  void removePauseBox(void);
  void BTL_tickPartnerAI(void);
  void BTL_tickEnemyAI(void);
-@@ -3877,6 +3878,7 @@ int32_t BTL_battleMain(void)
+@@ -3802,6 +3803,66 @@ static int32_t modChallengeBattle(void)
+ 	return late;
+ }
+ 
++/* MOD (stuck battle): a wild fight where nobody has lost HP for STALL_TICKS is stuck (fighters that cannot reach or
++ * hit each other, a freeze that never ended): the freeze is let go and the nearest spot beside the partner
++ * that a straight walk reaches gets the first enemy alive, so the fight goes on. Not while the partner is told to keep
++ * away or come back (the enemy may well not catch it), nor while something loads or an enemy evolves, nor online */
++#define STALL_TICKS 500 /* 25 seconds */
++void getModelTile(VECTOR *pos, int16_t *outTileX, int16_t *outTileY);
++int32_t isLinearPathBlocked(int32_t x1, int32_t y1, int32_t x2, int32_t y2);
++static int16_t BTL_STALL __attribute__((section(".data.BTL_STALL"))) = 0;
++
++static void stallTick(void)
++{
++	static const int8_t dir[8][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } };
++	FighterData *f;
++	DigimonEntity *e;
++	VECTOR *at, to;
++	int16_t px, pz, tx, tz;
++	int32_t k, i, r, cmd = COMBAT_DATA_PTR->player.currentCommand[0];
++
++	if (BATTLE_FRAME_COUNT <= 1 || BTL_OL.active || MOD_BATTLE_LOADING || BTL_WE.active || cmd == 1 || cmd == 5) {
++		BTL_STALL = 0;
++		return;
++	}
++	for (k = 0; k <= ENEMY_COUNT; k++) {
++		f = &COMBAT_DATA_PTR->fighter[k];
++		if (f->hpDamageBuffer != 0) {
++			BTL_STALL = 0;
++			return;
++		}
++	}
++	if (++BTL_STALL < STALL_TICKS) {
++		return;
++	}
++	BTL_STALL = 0;
++	if (NO_AI_FLAG != 0 && FINISHING_ENTITY != ENTITY_TABLE[0]) { /* a finisher that never came */
++		NO_AI_FLAG = 0;
++		FINISHING_ENTITY = NULL;
++		BTL_FINISHER_TIMER = 0;
++	}
++	for (i = 1; i <= ENEMY_COUNT && weHP(i) <= 0; i++) {
++	}
++	if (i > ENEMY_COUNT) {
++		return;
++	}
++	e = weEnemy(i);
++	at = &PARTNER_ENTITY.digimonEntity.entity.posData->location;
++	r = DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type).radius + DIGI_PARA(e->entity.type).radius + 20;
++	getModelTile(at, &px, &pz);
++	for (k = 0; k < 8; k++) {
++		to = *at;
++		to.vx += dir[k][0] * r;
++		to.vz += dir[k][1] * r;
++		getModelTile(&to, &tx, &tz);
++		if ((tx != px || tz != pz) && isLinearPathBlocked(px, pz, tx, tz) == 0) {
++			e->entity.posData->location.vx = to.vx;
++			e->entity.posData->location.vz = to.vz;
++			return;
++		}
++	}
++}
++
+ int32_t BTL_battleMain(void)
+ {
+ 	COMBAT_AREA_X = MOD_SCREEN_HALF - DRAWING_OFFSET_X;
+@@ -3865,6 +3926,7 @@ int32_t BTL_battleMain(void)
+ 			}
+ 		}
+ 		if (BTL_OL.active && !BTL_onlineWaitTick()) break; /* MOD (online battles): this tick's pads */
++		stallTick(); /* MOD (stuck battle) */
+ 		weTick(); /* MOD (wild evolution): before the fighters, so a freeze holds them on this tick */
+ 		departedNameTick(); /* MOD (departed partner) */
+ 		BTL_tickPartnerAI();
+@@ -3877,6 +3939,7 @@ int32_t BTL_battleMain(void)
  			BTL_onlineHash(BTL_OL.tick);
  			BTL_onlineJudge(BTL_OL.tick++);
  		} else {
