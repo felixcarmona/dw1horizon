@@ -305,7 +305,7 @@ SELECT, START and the menu button; several fingers at once, the D-pad in eight d
 controller button or a key is pressed and comes back at the next touch.
 
 The pad also has a **fast forward** button (>>): held, the game runs at x3 (or at GAME SPEED when that is higher);
-tapped twice it stays on until the next tap. Opening the menu, using a key or a controller and leaving the program turn
+tapped once it stays on until the next tap. Opening the menu, using a key or a controller and leaving the program turn
 it off. With EXTRA BUTTONS on there are two more:
 
 - **Turbo** (the bolt): hold it and tap a game button to make that button repeat (3 frames pressed, 3 released) while
