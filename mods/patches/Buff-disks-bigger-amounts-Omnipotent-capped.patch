@@ -1,0 +1,140 @@
+From afe518ee22b554289d7475d1cbe7f2f178ca4142 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 24 Dec 2026 04:26:17 +0000
+Subject: [PATCH] Buff disks: bigger amounts, Omnipotent capped
+
+Offense, Defense and Hispeed disks give +100, the S. disks +200 and Omnipotent +100 to each of Attack, Defense and Speed. Every gain stops at the battle-start stat x1.3 (Omnipotent now per stat) and never lowers a stat above it.
+---
+ src/main/main.c | 88 ++++++++++++++-----------------------------------
+ 1 file changed, 25 insertions(+), 63 deletions(-)
+
+diff --git a/src/main/main.c b/src/main/main.c
+index 64be3b17..78709773 100644
+--- a/src/main/main.c
++++ b/src/main/main.c
+@@ -6456,6 +6456,20 @@ void renderThrownItem(int32_t instanceId)
+ 	renderOverworldItem(&item);
+ }
+ 
++/* MOD (buff disks): the gain of a disk: `amount`, cut so the stat stops at `limit`, never negative (all in 32 bits) */
++static int16_t buffDiskGain(int16_t cur, int16_t limit, int16_t amount)
++{
++	int32_t gain = (int32_t)limit - cur;
++
++	if (gain > amount) {
++		gain = amount;
++	}
++	if (gain < 0) {
++		gain = 0;
++	}
++	return (int16_t)gain;
++}
++
+ void handleBuffDisks(type)
+ 	int16_t type;
+ {
+@@ -6463,7 +6477,6 @@ void handleBuffDisks(type)
+ 	int16_t offLimit;
+ 	int16_t defLimit;
+ 	int16_t speedLimit;
+-	int16_t gain;
+ 
+ 	if (PARTNER_ENTITY.digimonEntity.stats.current.currentHP == 0) {
+ 		return;
+@@ -6489,82 +6502,31 @@ void handleBuffDisks(type)
+ 
+ 	stats = &PARTNER_ENTITY.digimonEntity.stats.base;
+ 
++	/* MOD (buff disks): Offense/Defense/Hispeed +100, the S. disks +200, Omnipotent +100 to each of the three; every gain
++	   stops at the battle-start stat x1.3 (Omnipotent per stat, no longer uncapped) and never lowers a stat above it. */
+ 	switch(type) {
+ 	case 0xf:
+-		if (offLimit < (stats->off + 20)) {
+-			gain = offLimit - stats->off;
+-		}
+-		else {
+-			gain = 20;
+-		}
+-		BTL_buffStats(ENTITY_TABLE[1], 0, gain, &stats->off, 0xb, 3);
++		BTL_buffStats(ENTITY_TABLE[1], 0, buffDiskGain(stats->off, offLimit, 100), &stats->off, 0xb, 3);
+ 		break;
+ 	case 0x10:
+-		if ((stats->def + 20) > defLimit) {
+-			gain = defLimit - stats->def;
+-		}
+-		else {
+-			gain = 20;
+-		}
+-		BTL_buffStats(ENTITY_TABLE[1], 0, gain, &stats->def, 0xb, 4);
++		BTL_buffStats(ENTITY_TABLE[1], 0, buffDiskGain(stats->def, defLimit, 100), &stats->def, 0xb, 4);
+ 		break;
+ 	case 0x11:
+-		if ((stats->speed + 20) > speedLimit) {
+-			gain = speedLimit - stats->speed;
+-		}
+-		else {
+-			gain = 20;
+-		}
+-		BTL_buffStats(ENTITY_TABLE[1], 0, gain, &stats->speed, 0xb, 5);
++		BTL_buffStats(ENTITY_TABLE[1], 0, buffDiskGain(stats->speed, speedLimit, 100), &stats->speed, 0xb, 5);
+ 		break;
+ 	case 0x12:
+-#if !VERSION_IS(US)
+-		if (offLimit < (stats->off + 20)) {
+-			stats = stats;
+-		} else {
+-			stats = stats;
+-		}
+-		if ((stats->def + 20) > defLimit) {
+-			stats = stats;
+-		} else {
+-			stats = stats;
+-		}
+-		if ((stats->speed + 20) > speedLimit) {
+-			stats = stats;
+-		} else {
+-			stats = stats;
+-		}
+-#endif
+-		BTL_buffStats(ENTITY_TABLE[1], 0, 20, &stats->off, 0xb, 3);
+-		BTL_buffStats(ENTITY_TABLE[1], 0, 20, &stats->def, 0xb, 4);
+-		BTL_buffStats(ENTITY_TABLE[1], 0, 20, &stats->speed, 0xb, 5);
++		BTL_buffStats(ENTITY_TABLE[1], 0, buffDiskGain(stats->off, offLimit, 100), &stats->off, 0xb, 3);
++		BTL_buffStats(ENTITY_TABLE[1], 0, buffDiskGain(stats->def, defLimit, 100), &stats->def, 0xb, 4);
++		BTL_buffStats(ENTITY_TABLE[1], 0, buffDiskGain(stats->speed, speedLimit, 100), &stats->speed, 0xb, 5);
+ 		break;
+ 	case 0x13:
+-		if (offLimit < (stats->off + 50)) {
+-			gain = offLimit - stats->off;
+-		}
+-		else {
+-			gain = 50;
+-		}
+-		BTL_buffStats(ENTITY_TABLE[1], 0, gain, &stats->off, 0xb, 3);
++		BTL_buffStats(ENTITY_TABLE[1], 0, buffDiskGain(stats->off, offLimit, 200), &stats->off, 0xb, 3);
+ 		break;
+ 	case 0x14:
+-		if ((stats->def + 50) > defLimit) {
+-			gain = defLimit - stats->def;
+-		}
+-		else {
+-			gain = 50;
+-		}
+-		BTL_buffStats(ENTITY_TABLE[1], 0, gain, &stats->def, 0xb, 4);
++		BTL_buffStats(ENTITY_TABLE[1], 0, buffDiskGain(stats->def, defLimit, 200), &stats->def, 0xb, 4);
+ 		break;
+ 	case 0x15:
+-		if ((stats->speed + 50) > speedLimit) {
+-			gain = speedLimit - stats->speed;
+-		}
+-		else {
+-			gain = 50;
+-		}
+-		BTL_buffStats(ENTITY_TABLE[1], 0, gain, &stats->speed, 0xb, 5);
++		BTL_buffStats(ENTITY_TABLE[1], 0, buffDiskGain(stats->speed, speedLimit, 200), &stats->speed, 0xb, 5);
+ 		break;
+ 	}
+ 
+-- 
+2.55.0
+

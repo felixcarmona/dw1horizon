@@ -153,13 +153,13 @@ happiness +2 (`item.c:2894`). Stat caps are 9999 HP/MP and 999 for the rest.
 | 12 | Sup.restore | 1 | FB | 9500 | revives, cures status effects in battle, HP to max | merit 100; kit ×50 |
 | 13 | Bandage | 1 | F | 200 | always cures injury; sickness with 20 % (`handleMedicineHealing(3,2)`) | shops |
 | 14 | Medicine | 1 | F | 1000 | always cures injury and sickness (`(3,10)`) | shops; Mojyamon |
-| 15 | Off. Disk | 3 | B | 500 | ATK +20 in combat, cap initial ATK ×1.3 (`handleBuffDisks`, `main.c:4231`) | shops |
-| 16 | Def. Disk | 3 | B | 500 | DEF +20, same cap | shops |
-| 17 | Hispeed dsk | 3 | B | 500 | SPD +20, same cap | shops; Mojyamon asks |
-| 18 | Omni Disk | 3 | B | 3000 | ATK, DEF and SPD +20 with no cap, unlike the other six disks (`main.c:4292-4312`) | shops |
-| 19 | S.Off.disk | 3 | B | 4000 | ATK +50, cap ×1.3 | shops; Mojyamon gives |
-| 20 | S.Def.disk | 3 | B | 4000 | DEF +50 | shops; Mojyamon gives |
-| 21 | S.speed.disk | 3 | B | 4000 | SPD +50 | shops; Mojyamon gives |
+| 15 | Off. Disk | 3 | B | 500 | ATK +100 in combat, stopping at the battle-start ATK ×1.3 (`handleBuffDisks`, `main.c`; was +20) | shops |
+| 16 | Def. Disk | 3 | B | 500 | DEF +100, same cap (was +20) | shops |
+| 17 | Hispeed dsk | 3 | B | 500 | SPD +100, same cap (was +20) | shops; Mojyamon asks |
+| 18 | Omni Disk | 3 | B | 3000 | ATK, DEF and SPD +100 each, every stat stopping at its own battle-start ×1.3 like the other six disks (was +20 with no cap) | shops |
+| 19 | S.Off.disk | 3 | B | 4000 | ATK +200, cap ×1.3 (was +50) | shops; Mojyamon gives |
+| 20 | S.Def.disk | 3 | B | 4000 | DEF +200, same cap (was +50) | shops; Mojyamon gives |
+| 21 | S.speed.disk | 3 | B | 4000 | SPD +200, same cap (was +50) | shops; Mojyamon gives |
 | 22 | Auto Pilot | 5 | F | 300 | if the script is paused: jumps to section `0x4DD` of script 0 (return to town) (`handleChips` case `0x16`) | shops; Mojyamon gives |
 | 23 | Off. Chip | 4 | F | 9999 | base ATK +50 | merit 800 |
 | 24 | Def. Chip | 4 | F | 9999 | base DEF +50 | merit 800 |
