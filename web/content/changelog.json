@@ -20,12 +20,13 @@
           "Run button: R1 pressed once now runs 40 % faster until pressed again, and R2 pressed once walks until pressed again, so you no longer have to hold them.",
           "New HORIZON title screens: the Press Start and main-menu pictures show the Horizon logo and the wide picture has no black bars at the sides. The web page has the new logo too.",
           "Nyokimon has a new hand-made model with Botamon's eye states, and WarGreymon and ChaosGreymon have new idle, run and battle-walk animations for when they are in poor condition.",
-          "The wiki has a new article on card duels, with every rival, where and when to find it, how hard it is and its prize card."
+          "The wiki has a new article on card duels, with every rival, where and when to find it, how hard it is and its prize card.",
+          "Three new disks, LB.Off Disk, LB.Def Disk and LB.Speed Disk, give +100 Attack, Defense or Speed in battle, up to 1300 and without the 1.3 times limit. Mamemon sells them."
         ],
         "changed": [
           "Bosses now use their finisher moves; those fights are harder.",
           "Every Horizon recruit now stands alone on its screen: wild Digimon stay away until it has joined. Solarmon and WaruMonzaemon are no longer recruits.",
-          "Several residents have moved or have new conditions: Koromon moves to the Stone Yard once Kotemon has joined, Tapirmon only shows itself at night until you have talked to it, Armadillomon appears only in a sandstorm, and Triceramon and Armadillomon swapped places in the Ancient Speedy Regions.",
+          "Several residents have moved or have new conditions: Koromon moves to the Stone Yard once Kotemon has joined, Tapirmon only shows itself at night until you have talked to it, Armadillomon appears only in a sandstorm, and Triceramon and Armadillomon swapped places in the Ancient Speedy Regions. On Mt. Panorama the Unimon now only accepts a Bandage.",
           "Andromon now offers the partner remodel in File City in place of the Factorial Town Guardromon, Starmon renames your partner, and Etemon sells Gold Banana and Orange Banana without limit.",
           "Drimogemon's Treasure Hunt with a full bag opens the discard menu, and Angemon's Record Keeper and Jijimon give new hints.",
           "Weather visitors are easier to find: a second Kyukimon waits on Misty Trees in the mist, and the blizzard Sorcermon and the rain Crabmon stand on new marked spots.",
@@ -33,7 +34,7 @@
           "A missed meal now counts as one care mistake; training, a battle or a time skip no longer count it again.",
           "The Version 0 Cup takes exactly twelve Digimon, and the V-H Cup waits for Zudomon too. Gigadramon and MetalEtemon can enter the Grade B and A cups again.",
           "Item Shop: each keeper's exclusive item is only sold while that keeper is on shift. Mojyamon now trades Digimushroom for Hair grower and Small Recovery for North Star.",
-          "Buff disks give bigger boosts (Offense, Defense and Speed +100; the S versions +200; Omnipotent +100 to all three), and no disk can raise a stat past 1.3 times its value at the start of the battle.",
+          "Buff disks give bigger boosts (Offense, Defense and Speed +100; the S versions +200; Omnipotent +100 to all three), and no disk can raise a stat past 1.3 times its value at the start of the battle, nor past 999 (1200 for a Mega); a stat already above that is left as it is.",
           "Monochromon's shop now shows its goal: the shift plate reads 2160/2560 with the bar turning gold past the last tier mark, and he explains that a customer's face only hints at what it will pay.",
           "The vending machines at Dragon Eye Lake, Gear Savanna and the Ancient Glacial Region show their whole stock in one menu instead of two pages.",
           "Training: pressing Triangle now stops an offense rep during the windup too, so slow partners no longer have to wait it out.",
@@ -43,7 +44,8 @@
           "Patching is much faster and keeps its work between runs, so retrying after a cancel or updating a patched disc only redoes what changed. Patchers and the web page also recognise a disc that is already Horizon and say it can be played as it is.",
           "The 10th Anniversary medal now arrives when the calendar reads Year 10 (270 days) instead of Year 11.",
           "Horizon Play: the menu's QUIT card is now RESTART and starts the game again from the title screen. The DIAGNOSTICS card sends its report to the server and shows a short id to quote when you report a problem.",
-          "On Android the game starts sideways again and follows the sensor when auto-rotate is on; the same on iPhone and iPad."
+          "On Android the game starts sideways again and follows the sensor when auto-rotate is on; the same on iPhone and iPad.",
+          "The Item Keeper now stores every item, evolution items included, and the Digimushroom spots (except Amida Forest) give a Digimushroom on every visit instead of once a day."
         ],
         "fixed": [
           "Fixed the shop's buy and sell amount box being garbled on European discs.",
@@ -81,12 +83,13 @@
           "Botón de correr: R1 pulsado una vez ahora corre un 40 % más rápido hasta que lo pulsas otra vez, y R2 pulsado una vez camina hasta que lo pulsas otra vez, así que ya no hace falta mantenerlos.",
           "Pantallas de título HORIZON nuevas: las imágenes de Press Start y del menú principal muestran el logo de Horizon y la imagen ancha ya no tiene barras negras a los lados. La página web también tiene el logo nuevo.",
           "Nyokimon tiene un modelo nuevo hecho a mano con los estados de ojos de Botamon, y WarGreymon y ChaosGreymon tienen animaciones nuevas de reposo, carrera y paso de combate para cuando están en mal estado.",
-          "La wiki tiene un artículo nuevo sobre los duelos de cartas, con todos los rivales, dónde y cuándo encontrarlos, lo difíciles que son y su carta de premio."
+          "La wiki tiene un artículo nuevo sobre los duelos de cartas, con todos los rivales, dónde y cuándo encontrarlos, lo difíciles que son y su carta de premio.",
+          "Tres discos nuevos, LB.Disco Atq., LB.Disco Def. y LB.Disco Veloz, dan +100 de Ataque, Defensa o Velocidad en combate, hasta 1300 y sin el límite de 1,3 veces. Los vende Mamemon."
         ],
         "changed": [
           "Los jefes ahora usan sus movimientos finales; esos combates son más difíciles.",
           "Cada recluta de Horizon ahora está solo en su pantalla: los Digimon salvajes se mantienen lejos hasta que se une. Solarmon y WaruMonzaemon ya no son reclutas.",
-          "Varios residentes han cambiado de sitio o tienen condiciones nuevas: Koromon se traslada a Stone Yard cuando Kotemon se ha unido, Tapirmon solo se deja ver de noche hasta que hablas con él, Armadillomon aparece solo en una tormenta de arena, y Triceramon y Armadillomon intercambiaron sus sitios en la Zona Rápida Prehistórica.",
+          "Varios residentes han cambiado de sitio o tienen condiciones nuevas: Koromon se traslada a Stone Yard cuando Kotemon se ha unido, Tapirmon solo se deja ver de noche hasta que hablas con él, Armadillomon aparece solo en una tormenta de arena, y Triceramon y Armadillomon intercambiaron sus sitios en la Zona Rápida Prehistórica. En el Monte Panorama, Unimon ahora solo acepta una Tirita.",
           "Andromon ahora ofrece la remodelación del compañero en File City en lugar del Guardromon de Ciudad Factorial, Starmon cambia el nombre de tu compañero y Etemon vende Plátano de oro y Plátano naranja sin límite.",
           "La Caza del Tesoro de Drimogemon con la bolsa llena abre el menú de descarte, y el Guardián de Registros de Angemon y Jijimon dan pistas nuevas.",
           "Los visitantes del clima son más fáciles de encontrar: un segundo Kyukimon espera en el Bosque Nebuloso con niebla, y el Sorcermon de la ventisca y el Crabmon de la lluvia están en sitios nuevos marcados.",
@@ -94,7 +97,7 @@
           "Ahora una comida perdida cuenta como un solo error de cuidado; el entrenamiento, un combate o un salto de tiempo ya no lo cuentan otra vez.",
           "La Copa Versión 0 admite exactamente doce Digimon, y la Copa V-H también espera a Zudomon. Gigadramon y MetalEtemon pueden volver a entrar en las copas de categoría B y A.",
           "Tienda de Objetos: el objeto exclusivo de cada tendero solo se vende mientras está de turno. Mojyamon ahora cambia Digiseta por Crecepelo y Cura pequeña por Estrella Polar.",
-          "Los discos de mejora dan más bonificación (Ataque, Defensa y Velocidad +100; las versiones S, +200; Omnipotent, +100 a las tres), y ningún disco puede subir una estadística por encima de 1,3 veces su valor al empezar el combate.",
+          "Los discos de mejora dan más bonificación (Ataque, Defensa y Velocidad +100; las versiones S, +200; Omnipotent, +100 a las tres), y ningún disco puede subir una estadística por encima de 1,3 veces su valor al empezar el combate, ni de 999 (1200 si es Mega); una estadística que ya lo supere se queda como está.",
           "La tienda de Monochromon ahora muestra su objetivo: la placa del turno marca 2160/2560 y la barra se vuelve dorada pasada la última marca, y él explica que la cara de un cliente solo da una pista de lo que pagará.",
           "Las máquinas expendedoras del Lago del Ojo del Dragón, la Sabana Gear y la Zona Glacial Prehistórica muestran todo su surtido en un solo menú en lugar de dos páginas.",
           "Entrenamiento: pulsar Triángulo ahora también detiene una repetición de ataque durante la preparación, así que los compañeros lentos ya no tienen que esperar a que termine.",
@@ -104,7 +107,8 @@
           "Parchear es mucho más rápido y conserva su trabajo entre ejecuciones, así que reintentar tras cancelar o actualizar un disco ya parcheado solo repite lo que ha cambiado. Los parcheadores y la página web también reconocen un disco que ya es Horizon y dicen que se puede jugar tal cual.",
           "La medalla Décimo aniversario ahora llega cuando el calendario marca Año 10 (270 días) en lugar de Año 11.",
           "Horizon Play: la tarjeta QUIT del menú ahora es RESTART y vuelve a empezar el juego desde la pantalla de título. La tarjeta DIAGNOSTICS envía su informe al servidor y muestra un identificador corto para citarlo al comunicar un problema.",
-          "En Android el juego vuelve a arrancar en horizontal y sigue el sensor cuando la rotación automática está activada; lo mismo en iPhone y iPad."
+          "En Android el juego vuelve a arrancar en horizontal y sigue el sensor cuando la rotación automática está activada; lo mismo en iPhone y iPad.",
+          "La Consigna ahora guarda cualquier objeto, incluidos los objetos de evolución, y los puntos de Digiseta (salvo Amida Forest) dan una Digiseta en cada visita en lugar de una vez al día."
         ],
         "fixed": [
           "Arreglado el cuadro de cantidad de compra y venta de las tiendas, que salía confuso en los discos europeos.",
@@ -142,12 +146,13 @@
           "Botão de correr: R1 pressionado uma vez agora corre 40% mais rápido até ser pressionado de novo, e R2 pressionado uma vez anda até ser pressionado de novo, então não é mais preciso segurá-los.",
           "Novas telas de título HORIZON: as imagens de Press Start e do menu principal mostram o logo do Horizon e a imagem larga não tem mais barras pretas nas laterais. O site também tem o novo logo.",
           "Nyokimon tem um novo modelo feito à mão com os estados dos olhos do Botamon, e WarGreymon e ChaosGreymon têm novas animações de repouso, corrida e andar em batalha para quando estão em más condições.",
-          "A wiki tem um novo artigo sobre os duelos de cartas, com todos os rivais, onde e quando encontrá-los, o quanto são difíceis e a carta de prêmio de cada um."
+          "A wiki tem um novo artigo sobre os duelos de cartas, com todos os rivais, onde e quando encontrá-los, o quanto são difíceis e a carta de prêmio de cada um.",
+          "Três discos novos, LB.Disco ATQ, LB.Disco DEF e LB.Disco veloz, dão +100 de Ataque, Defesa ou Velocidade na batalha, até 1300 e sem o limite de 1,3 vez. Mamemon os vende."
         ],
         "changed": [
           "Os chefes agora usam seus golpes finais; essas lutas ficaram mais difíceis.",
           "Cada recruta do Horizon agora fica sozinho na sua tela: os Digimon selvagens ficam longe até ele se juntar. Solarmon e WaruMonzaemon não são mais recrutas.",
-          "Vários moradores mudaram de lugar ou têm novas condições: Koromon vai para o Stone Yard depois que Kotemon se junta, Tapirmon só aparece à noite até você falar com ele, Armadillomon aparece só em tempestade de areia, e Triceramon e Armadillomon trocaram de lugar na Região Veloz Antiga.",
+          "Vários moradores mudaram de lugar ou têm novas condições: Koromon vai para o Stone Yard depois que Kotemon se junta, Tapirmon só aparece à noite até você falar com ele, Armadillomon aparece só em tempestade de areia, e Triceramon e Armadillomon trocaram de lugar na Região Veloz Antiga. No Monte Panorama, o Unimon agora só aceita uma Bandagem.",
           "Andromon agora oferece a remodelação do parceiro em File City no lugar do Guardromon da Cidade das Fábricas, Starmon renomeia o seu parceiro e Etemon vende Banana dourada e Banana laranja sem limite.",
           "A Caça ao Tesouro do Drimogemon com a mochila cheia abre o menu de descarte, e o Guardião de Registros do Angemon e o Jijimon dão dicas novas.",
           "Os visitantes do clima ficaram mais fáceis de achar: um segundo Kyukimon espera no Bosque Nebuloso na neblina, e o Sorcermon da nevasca e o Crabmon da chuva ficam em novos pontos marcados.",
@@ -155,7 +160,7 @@
           "Uma refeição perdida agora conta como um erro de cuidado; treino, uma batalha ou um salto de tempo não contam de novo.",
           "A Copa Versão 0 aceita exatamente doze Digimon, e a Copa V-H também espera o Zudomon. Gigadramon e MetalEtemon podem entrar de novo nas copas de classe B e A.",
           "Loja de Itens: o item exclusivo de cada lojista só é vendido enquanto ele está de plantão. Mojyamon agora troca Digicogumelo por Loção capilar e Cura pequena por Estrela do norte.",
-          "Os discos de reforço dão aumentos maiores (Ataque, Defesa e Velocidade +100; as versões S +200; Omnipotent +100 nos três), e nenhum disco pode elevar um atributo acima de 1,3 vez o valor que ele tinha no início da batalha.",
+          "Os discos de reforço dão aumentos maiores (Ataque, Defesa e Velocidade +100; as versões S +200; Omnipotent +100 nos três), e nenhum disco pode elevar um atributo acima de 1,3 vez o valor que ele tinha no início da batalha, nem acima de 999 (1200 para um Mega); um atributo que já esteja acima disso fica como está.",
           "A loja do Monochromon agora mostra o seu objetivo: a placa do turno marca 2160/2560 e a barra fica dourada depois da última marca, e ele explica que a cara de um cliente só dá uma dica do quanto ele vai pagar.",
           "As máquinas de vendas do Lago Olho de Dragão, da Savana das Engrenagens e da Região Glacial Antiga mostram todo o estoque em um só menu em vez de duas páginas.",
           "Treino: apertar Triângulo agora também interrompe uma repetição de ataque durante a preparação, então parceiros lentos não precisam mais esperar acabar.",
@@ -165,7 +170,8 @@
           "Aplicar o patch ficou bem mais rápido e guarda o trabalho entre execuções, então tentar de novo depois de cancelar ou atualizar um disco já com patch só refaz o que mudou. Os patchers e o site também reconhecem um disco que já é Horizon e dizem que ele pode ser jogado como está.",
           "A medalha 10 Anos agora chega quando o calendário marca Ano 10 (270 dias) em vez de Ano 11.",
           "Horizon Play: o cartão QUIT do menu agora é RESTART e reinicia o jogo desde a tela de título. O cartão DIAGNOSTICS envia o relatório ao servidor e mostra um identificador curto para citar ao relatar um problema.",
-          "No Android o jogo volta a iniciar na horizontal e acompanha o sensor quando a rotação automática está ligada; o mesmo no iPhone e no iPad."
+          "No Android o jogo volta a iniciar na horizontal e acompanha o sensor quando a rotação automática está ligada; o mesmo no iPhone e no iPad.",
+          "O Depósito de Itens agora guarda qualquer item, inclusive os itens de evolução, e os pontos de Digicogumelo (exceto Amida Forest) dão um Digicogumelo a cada visita, em vez de uma vez por dia."
         ],
         "fixed": [
           "Corrigida a caixa de quantidade de compra e venda da loja, que aparecia embaralhada nos discos europeus.",
@@ -203,12 +209,13 @@
           "Bouton de course : R1 pressé une fois fait courir 40 % plus vite jusqu'à une nouvelle pression, et R2 pressé une fois fait marcher jusqu'à une nouvelle pression, sans plus avoir à les maintenir.",
           "Nouveaux écrans titre HORIZON : les images de Press Start et du menu principal montrent le logo Horizon, et l'image large n'a plus de bandes noires sur les côtés. Le site web a aussi le nouveau logo.",
           "Nyokimon a un nouveau modèle fait main avec les états des yeux de Botamon, et WarGreymon et ChaosGreymon ont de nouvelles animations d'attente, de course et de marche en combat pour quand ils sont en mauvais état.",
-          "Le wiki a un nouvel article sur les duels de cartes, avec chaque rival, où et quand le trouver, sa difficulté et sa carte en prix."
+          "Le wiki a un nouvel article sur les duels de cartes, avec chaque rival, où et quand le trouver, sa difficulté et sa carte en prix.",
+          "Trois nouveaux disques, LB.Disque Att., LB.Disque Déf. et LB.Disque Vit., donnent +100 en Attaque, Défense ou Vitesse en combat, jusqu'à 1300 et sans la limite de 1,3 fois. Mamemon les vend."
         ],
         "changed": [
           "Les boss utilisent maintenant leurs attaques finales ; ces combats sont plus difficiles.",
           "Chaque recrue de Horizon est désormais seule dans son écran : les Digimon sauvages restent à l'écart jusqu'à son arrivée. Solarmon et WaruMonzaemon ne sont plus des recrues.",
-          "Plusieurs habitants ont changé de place ou de conditions : Koromon va à la Stone Yard une fois Kotemon recruté, Tapirmon ne se montre que la nuit tant qu'on ne lui a pas parlé, Armadillomon n'apparaît que pendant une tempête de sable, et Triceramon et Armadillomon ont échangé leurs places dans les Régions rapides antiques.",
+          "Plusieurs habitants ont changé de place ou de conditions : Koromon va à la Stone Yard une fois Kotemon recruté, Tapirmon ne se montre que la nuit tant qu'on ne lui a pas parlé, Armadillomon n'apparaît que pendant une tempête de sable, et Triceramon et Armadillomon ont échangé leurs places dans les Régions rapides antiques. Au Mont Panorama, Unimon n'accepte plus qu'un Pansement.",
           "Andromon propose maintenant la transformation du partenaire à File City à la place du Guardromon de Factorial Town, Starmon rebaptise votre partenaire et Etemon vend Banane d'or et Banane orange sans limite.",
           "La Chasse au trésor de Drimogemon avec le sac plein ouvre le menu pour jeter des objets, et le Gardien des archives d'Angemon et Jijimon donnent de nouveaux indices.",
           "Les visiteurs météo sont plus faciles à trouver : un second Kyukimon attend dans les Bois brumeux quand il y a de la brume, et le Sorcermon du blizzard et le Crabmon de la pluie se tiennent sur de nouveaux emplacements signalés.",
@@ -216,7 +223,7 @@
           "Un repas manqué compte maintenant pour une seule erreur de soin ; un entraînement, un combat ou un saut dans le temps ne le recomptent plus.",
           "La Coupe Version 0 accepte exactement douze Digimon, et la Coupe V-H attend aussi Zudomon. Gigadramon et MetalEtemon peuvent de nouveau entrer dans les coupes de catégorie B et A.",
           "Boutique d'objets : l'objet exclusif de chaque vendeur n'est en vente que pendant son service. Mojyamon échange maintenant Digichampi contre Lotion capillaire et Petit soin contre Étoile polaire.",
-          "Les disques de boost donnent de plus gros bonus (Attaque, Défense et Vitesse +100 ; les versions S +200 ; Omnipotent +100 aux trois), et aucun disque ne peut pousser une stat au-delà de 1,3 fois sa valeur au début du combat.",
+          "Les disques de boost donnent de plus gros bonus (Attaque, Défense et Vitesse +100 ; les versions S +200 ; Omnipotent +100 aux trois), et aucun disque ne peut pousser une stat au-delà de 1,3 fois sa valeur au début du combat, ni au-delà de 999 (1200 pour un Mega) ; une stat déjà plus haute reste telle quelle.",
           "La boutique de Monochromon affiche maintenant son objectif : la plaque de service indique 2160/2560, la barre devenant dorée après le dernier palier, et il explique que le visage d'un client ne fait que laisser deviner ce qu'il paiera.",
           "Les distributeurs du Lac Oeil-de-dragon, de la Savane des engrenages et de la Région glaciaire antique montrent tout leur stock dans un seul menu au lieu de deux pages.",
           "Entraînement : appuyer sur Triangle arrête maintenant aussi une répétition d'attaque pendant l'élan, si bien que les partenaires lents n'ont plus à l'attendre.",
@@ -226,7 +233,8 @@
           "Le patch est bien plus rapide et garde son travail d'une exécution à l'autre : réessayer après une annulation ou mettre à jour un disque déjà patché ne refait que ce qui a changé. Les patchers et le site web reconnaissent aussi un disque déjà Horizon et indiquent qu'il se joue tel quel.",
           "La médaille 10e anniversaire arrive maintenant quand le calendrier affiche An 10 (270 jours) au lieu de l'An 11.",
           "Horizon Play : la carte QUIT du menu devient RESTART et relance le jeu depuis l'écran titre. La carte DIAGNOSTICS envoie son rapport au serveur et affiche un court identifiant à citer quand vous signalez un problème.",
-          "Sur Android, le jeu démarre de nouveau en paysage et suit le capteur quand la rotation automatique est activée ; il en va de même sur iPhone et iPad."
+          "Sur Android, le jeu démarre de nouveau en paysage et suit le capteur quand la rotation automatique est activée ; il en va de même sur iPhone et iPad.",
+          "Le Dépôt d'objets garde désormais tous les objets, évolution comprise, et les endroits à Digichampi (sauf Amida Forest) donnent un Digichampi à chaque visite au lieu d'une fois par jour."
         ],
         "fixed": [
           "Correction de la boîte de quantité d'achat et de vente de la boutique, illisible sur les disques européens.",
@@ -264,12 +272,13 @@
           "Lauftaste: Einmal R1 gedrückt lässt dich 40 % schneller rennen, bis du erneut drückst, und einmal R2 gedrückt lässt dich gehen, bis du erneut drückst; du musst sie nicht mehr halten.",
           "Neue HORIZON-Titelbildschirme: Die Bilder von Press Start und Hauptmenü zeigen das Horizon-Logo, und das Breitbild hat an den Seiten keine schwarzen Balken mehr. Auch die Webseite hat das neue Logo.",
           "Nyokimon hat ein neues handgefertigtes Modell mit Botamons Augenzuständen, und WarGreymon und ChaosGreymon haben neue Warte-, Lauf- und Kampfgang-Animationen für den Fall, dass es ihnen schlecht geht.",
-          "Das Wiki hat einen neuen Artikel über Kartenduelle, mit jedem Rivalen, wo und wann man ihn findet, wie schwer er ist und welche Karte er als Preis gibt."
+          "Das Wiki hat einen neuen Artikel über Kartenduelle, mit jedem Rivalen, wo und wann man ihn findet, wie schwer er ist und welche Karte er als Preis gibt.",
+          "Drei neue Disks, LB.Angriffsdisk, LB.Abwehrdisk und LB.Tempodisk, geben im Kampf +100 Angriff, Verteidigung oder Tempo, bis höchstens 1300 und ohne die Grenze des 1,3-Fachen. Mamemon verkauft sie."
         ],
         "changed": [
           "Bosse setzen jetzt ihre Finisher ein; diese Kämpfe sind schwerer.",
           "Jeder Horizon-Rekrut steht jetzt allein auf seinem Bildschirm: Wilde Digimon bleiben fern, bis er beigetreten ist. Solarmon und WaruMonzaemon sind keine Rekruten mehr.",
-          "Mehrere Bewohner haben den Ort gewechselt oder neue Bedingungen: Koromon zieht in den Stone Yard, sobald Kotemon beigetreten ist, Tapirmon zeigt sich nur nachts, bis du mit ihm gesprochen hast, Armadillomon erscheint nur bei Sandsturm, und Triceramon und Armadillomon haben in den Uralten Tempo-Regionen die Plätze getauscht.",
+          "Mehrere Bewohner haben den Ort gewechselt oder neue Bedingungen: Koromon zieht in den Stone Yard, sobald Kotemon beigetreten ist, Tapirmon zeigt sich nur nachts, bis du mit ihm gesprochen hast, Armadillomon erscheint nur bei Sandsturm, und Triceramon und Armadillomon haben in den Uralten Tempo-Regionen die Plätze getauscht. Auf dem Panoramaberg nimmt Unimon jetzt nur noch ein Pflaster an.",
           "Andromon bietet den Partner-Umbau jetzt in File City an, statt des Guardromon in Factorial Town, Starmon benennt deinen Partner um, und Etemon verkauft Goldbanane und Orange Banane unbegrenzt.",
           "Drimogemons Schatzsuche mit vollem Beutel öffnet das Menü zum Wegwerfen, und Angemons Chronist und Jijimon geben neue Hinweise.",
           "Wetterbesucher sind leichter zu finden: Ein zweiter Kyukimon wartet bei Nebel im Nebelwald, und der Sorcermon des Blizzards und der Crabmon des Regens stehen an neuen markierten Stellen.",
@@ -277,7 +286,7 @@
           "Eine verpasste Mahlzeit zählt jetzt als ein Pflegefehler; Training, ein Kampf oder ein Zeitsprung zählen ihn nicht mehr ein zweites Mal.",
           "Der Version-0-Pokal nimmt genau zwölf Digimon auf, und der V-H-Pokal wartet auch auf Zudomon. Gigadramon und MetalEtemon können wieder an den Pokalen der Kategorie B und A teilnehmen.",
           "Itemladen: Der exklusive Gegenstand jedes Verkäufers wird nur verkauft, solange er Dienst hat. Mojyamon tauscht jetzt Digipilz gegen Haarwuchsmittel und Kleine Heilung gegen Polarstern.",
-          "Buff-Disks geben größere Boni (Angriff, Verteidigung und Tempo +100; die S-Versionen +200; Omnipotent +100 auf alle drei), und keine Disk kann einen Wert über das 1,3-Fache seines Werts zu Kampfbeginn heben.",
+          "Buff-Disks geben größere Boni (Angriff, Verteidigung und Tempo +100; die S-Versionen +200; Omnipotent +100 auf alle drei), und keine Disk kann einen Wert über das 1,3-Fache seines Werts zu Kampfbeginn heben, auch nicht über 999 (1200 bei einem Mega); ein Wert, der schon darüber liegt, bleibt unverändert.",
           "Monochromons Laden zeigt jetzt sein Ziel: Das Schichtschild zeigt 2160/2560, und der Balken wird nach der letzten Stufenmarke golden; er erklärt außerdem, dass das Gesicht eines Kunden nur andeutet, was er zahlt.",
           "Die Automaten am Drachenaugensee, in der Zahnradsavanne und in der Uralten Eisregion zeigen ihren ganzen Bestand in einem Menü statt auf zwei Seiten.",
           "Training: Dreieck stoppt jetzt auch während des Ausholens eine Angriffswiederholung, sodass langsame Partner nicht mehr warten müssen.",
@@ -287,7 +296,8 @@
           "Das Patchen ist viel schneller und behält seine Arbeit zwischen den Läufen: Ein neuer Versuch nach einem Abbruch oder das Aktualisieren einer gepatchten Disc erledigt nur, was sich geändert hat. Patcher und Webseite erkennen außerdem eine Disc, die schon Horizon ist, und sagen, dass sie so gespielt werden kann.",
           "Die Medaille 10. Jubiläum kommt jetzt, wenn der Kalender Jahr 10 (270 Tage) zeigt, statt Jahr 11.",
           "Horizon Play: Die QUIT-Karte des Menüs heißt jetzt RESTART und startet das Spiel vom Titelbildschirm neu. Die DIAGNOSTICS-Karte sendet ihren Bericht an den Server und zeigt eine kurze ID, die du bei einer Problemmeldung nennen kannst.",
-          "Unter Android startet das Spiel wieder im Querformat und folgt dem Sensor, wenn die automatische Drehung an ist; ebenso auf iPhone und iPad."
+          "Unter Android startet das Spiel wieder im Querformat und folgt dem Sensor, wenn die automatische Drehung an ist; ebenso auf iPhone und iPad.",
+          "Das Itemlager nimmt jetzt jeden Gegenstand an, auch Entwicklungsitems, und die Digipilz-Fundstellen (außer im Amida Forest) geben bei jedem Besuch einen Digipilz statt einmal am Tag."
         ],
         "fixed": [
           "Das Feld für Kauf- und Verkaufsmengen im Laden war auf europäischen Discs verzerrt; das ist behoben.",
@@ -325,12 +335,13 @@
           "Pulsante di corsa: R1 premuto una volta fa correre il 40% più veloce finché non lo premi di nuovo, e R2 premuto una volta fa camminare finché non lo premi di nuovo, così non devi più tenerli premuti.",
           "Nuove schermate del titolo HORIZON: le immagini di Press Start e del menu principale mostrano il logo Horizon, e l'immagine larga non ha più bande nere ai lati. Anche la pagina web ha il nuovo logo.",
           "Nyokimon ha un nuovo modello fatto a mano con gli stati degli occhi di Botamon, e WarGreymon e ChaosGreymon hanno nuove animazioni di attesa, corsa e camminata in battaglia per quando sono in cattive condizioni.",
-          "La wiki ha un nuovo articolo sui duelli di carte, con ogni rivale, dove e quando trovarlo, quanto è difficile e la sua carta premio."
+          "La wiki ha un nuovo articolo sui duelli di carte, con ogni rivale, dove e quando trovarlo, quanto è difficile e la sua carta premio.",
+          "Tre nuovi dischi, LB.Disco Att., LB.Disco Difesa e LB.Disco Vel., danno +100 ad Attacco, Difesa o Velocità in combattimento, fino a 1300 e senza il limite di 1,3 volte. Li vende Mamemon."
         ],
         "changed": [
           "I boss ora usano i loro attacchi finali; questi combattimenti sono più difficili.",
           "Ogni recluta di Horizon ora sta da sola nella sua schermata: i Digimon selvatici restano lontani finché non si è unita. Solarmon e WaruMonzaemon non sono più reclute.",
-          "Diversi residenti si sono spostati o hanno nuove condizioni: Koromon va allo Stone Yard dopo che Kotemon si è unito, Tapirmon si fa vedere solo di notte finché non gli hai parlato, Armadillomon compare solo durante una tempesta di sabbia, e Triceramon e Armadillomon si sono scambiati di posto nelle Antiche zone veloci.",
+          "Diversi residenti si sono spostati o hanno nuove condizioni: Koromon va allo Stone Yard dopo che Kotemon si è unito, Tapirmon si fa vedere solo di notte finché non gli hai parlato, Armadillomon compare solo durante una tempesta di sabbia, e Triceramon e Armadillomon si sono scambiati di posto nelle Antiche zone veloci. Sul Monte Panorama, Unimon ora accetta solo un Cerotto.",
           "Andromon ora offre la trasformazione del partner a File City al posto del Guardromon di Factorial Town, Starmon rinomina il tuo partner e Etemon vende Banana d'oro e Banana arancio senza limite.",
           "La Caccia al tesoro di Drimogemon con la borsa piena apre il menu per scartare, e il Custode dei registri di Angemon e Jijimon danno nuovi indizi.",
           "I visitatori del meteo sono più facili da trovare: un secondo Kyukimon aspetta nel Bosco nebbioso quando c'è nebbia, e il Sorcermon della bufera e il Crabmon della pioggia stanno in nuovi punti segnati.",
@@ -338,7 +349,7 @@
           "Un pasto saltato ora conta come un solo errore di cura; allenamento, combattimento o salto nel tempo non lo contano più una seconda volta.",
           "La Coppa Versione 0 accetta esattamente dodici Digimon, e la Coppa V-H aspetta anche Zudomon. Gigadramon e MetalEtemon possono di nuovo entrare nelle coppe di grado B e A.",
           "Negozio di oggetti: l'oggetto esclusivo di ogni negoziante si vende solo finché è in servizio. Mojyamon ora scambia Digifungo con Lozione capelli e Cura piccola con Stella polare.",
-          "I dischi potenziamento danno bonus maggiori (Attacco, Difesa e Velocità +100; le versioni S +200; Onnipotente +100 a tutti e tre), e nessun disco può portare una statistica oltre 1,3 volte il suo valore a inizio combattimento.",
+          "I dischi potenziamento danno bonus maggiori (Attacco, Difesa e Velocità +100; le versioni S +200; Onnipotente +100 a tutti e tre), e nessun disco può portare una statistica oltre 1,3 volte il suo valore a inizio combattimento, né oltre 999 (1200 per un Mega); una statistica già più alta resta com'è.",
           "Il negozio di Monochromon ora mostra il suo obiettivo: la targa del turno segna 2160/2560 e la barra diventa dorata dopo l'ultimo segno di livello, e lui spiega che la faccia di un cliente suggerisce soltanto quanto pagherà.",
           "I distributori automatici del Lago Occhio di Drago, di Gear Savanna e dell'Antica zona glaciale mostrano tutto il loro assortimento in un solo menu invece che in due pagine.",
           "Allenamento: premere Triangolo ora ferma una ripetizione d'attacco anche durante la rincorsa, così i partner lenti non devono più aspettare.",
@@ -348,7 +359,8 @@
           "Applicare la patch è molto più veloce e conserva il lavoro tra un'esecuzione e l'altra: riprovare dopo un annullamento o aggiornare un disco già patchato rifà solo ciò che è cambiato. I patcher e la pagina web riconoscono anche un disco che è già Horizon e dicono che si può giocare così com'è.",
           "La medaglia 10 anni ora arriva quando il calendario segna Anno 10 (270 giorni) invece di Anno 11.",
           "Horizon Play: la scheda QUIT del menu ora è RESTART e riavvia il gioco dalla schermata del titolo. La scheda DIAGNOSTICS invia il suo rapporto al server e mostra un breve id da citare quando segnali un problema.",
-          "Su Android il gioco parte di nuovo in orizzontale e segue il sensore quando la rotazione automatica è attiva; lo stesso su iPhone e iPad."
+          "Su Android il gioco parte di nuovo in orizzontale e segue il sensore quando la rotazione automatica è attiva; lo stesso su iPhone e iPad.",
+          "Il Deposito oggetti ora conserva ogni oggetto, compresi quelli di evoluzione, e i punti Digifungo (tranne Amida Forest) danno un Digifungo a ogni visita invece di una volta al giorno."
         ],
         "fixed": [
           "Corretto il riquadro delle quantità di acquisto e vendita del negozio, che risultava illeggibile sui dischi europei.",
@@ -386,12 +398,13 @@
           "ダッシュボタン：R1を1回押すと、もう一度押すまで40%速く走り、R2を1回押すと、もう一度押すまで歩くようになります。押し続ける必要はありません。",
           "新しいHORIZONタイトル画面：Press Startとメインメニューの画像にHorizonのロゴが入り、ワイド画面では左右の黒い帯がなくなりました。ウェブページも新しいロゴになりました。",
           "ニョッキモンが手作りの新しいモデルになり、ボタモンの目の表情が加わりました。ウォーグレイモンとChaosGreymonには、調子が悪いときの待機、走り、バトルの歩きの新しいアニメーションが加わりました。",
-          "wikiに、カードデュエルの新しい記事が加わりました。すべてのライバルについて、見つかる場所と時間、強さ、賞品のカードがわかります。"
+          "wikiに、カードデュエルの新しい記事が加わりました。すべてのライバルについて、見つかる場所と時間、強さ、賞品のカードがわかります。",
+          "新しいディスク「LBこうげき」「LBぼうぎょ」「LBすばやさ」は、バトル中に攻撃・防御・素早さを+100し、1.3倍の制限なしで1300まで上がります。マメモンが売っています。"
         ],
         "changed": [
           "ボスが必殺技を使うようになりました。そのぶん戦闘は手ごわくなります。",
           "Horizonの仲間はすべて、画面にひとりだけで立つようになりました。仲間になるまで、野生のデジモンは近づきません。ソーラーモンとワルもんざえモンは仲間になりません。",
-          "住人の場所や条件が変わりました：コロモンはコテモンが仲間になるとストーンヤードに移り、バクモンは話しかけるまで夜にしか姿を見せず、アルマジモンは砂嵐のときだけ現れ、トリケラモンとアルマジモンは古代スピード地帯で場所を入れ替えました。",
+          "住人の場所や条件が変わりました：コロモンはコテモンが仲間になるとストーンヤードに移り、バクモンは話しかけるまで夜にしか姿を見せず、アルマジモンは砂嵐のときだけ現れ、トリケラモンとアルマジモンは古代スピード地帯で場所を入れ替えました。 ミハラシ山のユニモンは、ばんそうこうしか受け取らなくなりました。",
           "パートナーの改造は、ファクトリアルタウンのガードロモンの代わりに、ファイルシティのアンドロモンが引き受けます。スターモンはパートナーの名前を変えてくれ、エテモンは金のバナナとオレンジバナナを無制限に売ってくれます。",
           "バッグがいっぱいのときにドリモゲモンの宝探しをすると、捨てるメニューが開きます。エンジェモンの記録係とジジモンが新しいヒントをくれます。",
           "天候で現れるデジモンが見つけやすくなりました：霧の中では迷いの森に2体目のキュウキモンが待ち、吹雪のソーサリモンと雨のクラブモンは、印のついた新しい場所に立っています。",
@@ -399,7 +412,7 @@
           "食事を食べそこねると、いくせいミスが1回だけ数えられます。トレーニング、バトル、時間のスキップで重ねて数えられることはなくなりました。",
           "バージョン0カップはちょうど12体のデジモンを受け付けます。VHカップはズドモンも仲間になるまで開きません。ギガドラモンとメタルエテモンは、再びグレードBとAのカップに出られます。",
           "アイテムショップ：店主ごとの専用アイテムは、その店主が当番のときだけ売られます。モジャモンは、デジキノコをはつもうざい、小回復を北の星と交換してくれます。",
-          "能力アップのディスクの効果が大きくなりました（攻撃、防御、素早さ+100、Sタイプは+200、万能は3つとも+100）。ただし、どのディスクでも、バトル開始時の能力値の1.3倍を超えては上がりません。",
+          "能力アップのディスクの効果が大きくなりました（攻撃、防御、素早さ+100、Sタイプは+200、万能は3つとも+100）。ただし、どのディスクでも、バトル開始時の能力値の1.3倍を超えては上がらず、999（メガは1200）も超えません。すでにそれ以上の能力値は、そのままです。",
           "モノクロモンの店に目標が表示されます。当番プレートは2160/2560と表示され、最後の目盛りを超えるとバーが金色になります。お客さんの表情は払ってくれる金額のヒントでしかない、という説明も加わりました。",
           "りゅうの目の湖、ギアサバンナ、古代氷河地帯の自動販売機は、品ぞろえを2ページではなく1つのメニューで表示します。",
           "トレーニング：攻撃の反復は、振りかぶりの途中でもTriangleで止められるようになり、動きの遅いパートナーが待つ必要がなくなりました。",
@@ -409,7 +422,8 @@
           "パッチ適用がずっと速くなり、実行のあいだも作業を保持します。キャンセル後のやり直しや、パッチ済みのディスクの更新では、変わった部分だけが処理されます。パッチャーとウェブページは、すでにHorizonのディスクだと判断し、そのまま遊べると表示するようになりました。",
           "10周年のメダルは、暦が11年目ではなく10年目（270日）になったときにもらえます。",
           "Horizon Play：メニューのQUITカードはRESTARTになり、タイトル画面からゲームをやり直します。DIAGNOSTICSカードはレポートをサーバーに送り、問題を報告するときに伝える短いIDを表示します。",
-          "Androidでは、ゲームが再び横向きで始まり、自動回転がオンのときはセンサーに従います。iPhoneとiPadでも同じです。"
+          "Androidでは、ゲームが再び横向きで始まり、自動回転がオンのときはセンサーに従います。iPhoneとiPadでも同じです。",
+          "あずかり屋が、進化アイテムを含むすべてのアイテムをあずかれるようになりました。また、キノコ拾いの場所（アミダの森を除く）は、1日1回ではなく訪れるたびにデジキノコをくれます。"
         ],
         "fixed": [
           "ヨーロッパ版ディスクで、ショップの売買の数量ボックスが文字化けする問題を修正しました。",
@@ -447,12 +461,13 @@
           "Botó de córrer: R1 premut un cop ara corre un 40 % més ràpid fins que el prems de nou, i R2 premut un cop camina fins que el prems de nou, així que ja no cal mantenir-los premuts.",
           "Pantalles de títol HORIZON noves: les imatges de Press Start i del menú principal mostren el logotip d'Horizon i la imatge ampla ja no té barres negres als costats. El web també té el logotip nou.",
           "Nyokimon té un model nou fet a mà amb els estats d'ulls de Botamon, i WarGreymon i ChaosGreymon tenen animacions noves de repòs, cursa i pas de combat per a quan estan en mal estat.",
-          "La wiki té un article nou sobre els duels de cartes, amb tots els rivals, on i quan trobar-los, com de difícils són i la seva carta de premi."
+          "La wiki té un article nou sobre els duels de cartes, amb tots els rivals, on i quan trobar-los, com de difícils són i la seva carta de premi.",
+          "Tres discos nous, LB.Disc Atac, LB.Disc Def. i LB.Disc Veloç, donen +100 d'Atac, Defensa o Velocitat en combat, fins a 1300 i sense el límit d'1,3 vegades. Els ven Mamemon."
         ],
         "changed": [
           "Els caps ara fan servir els seus moviments finals; aquests combats són més difícils.",
           "Cada recluta d'Horizon ara està sol a la seva pantalla: els Digimon salvatges es mantenen lluny fins que s'hi uneix. Solarmon i WaruMonzaemon ja no són reclutes.",
-          "Diversos residents han canviat de lloc o tenen condicions noves: Koromon es trasllada a Stone Yard quan Kotemon s'hi ha unit, Tapirmon només es deixa veure de nit fins que hi parles, Armadillomon apareix només en una tempesta de sorra, i Triceramon i Armadillomon han intercanviat els llocs a la Regió ràpida antiga.",
+          "Diversos residents han canviat de lloc o tenen condicions noves: Koromon es trasllada a Stone Yard quan Kotemon s'hi ha unit, Tapirmon només es deixa veure de nit fins que hi parles, Armadillomon apareix només en una tempesta de sorra, i Triceramon i Armadillomon han intercanviat els llocs a la Regió ràpida antiga. A la Muntanya Panorama, Unimon ara només accepta una Tireta.",
           "Andromon ara ofereix la remodelació del company a File City en lloc del Guardromon de la Ciutat de les fàbriques, Starmon canvia el nom del teu company i Etemon ven Plàtan d'or i Plàtan taronja sense límit.",
           "La Cerca del tresor de Drimogemon amb la bossa plena obre el menú de descart, i el Guardià de Registres d'Angemon i Jijimon donen pistes noves.",
           "Els visitants del temps són més fàcils de trobar: un segon Kyukimon espera al Bosc boirós amb boira, i el Sorcermon de la ventisca i el Crabmon de la pluja són en llocs nous marcats.",
@@ -460,7 +475,7 @@
           "Ara un àpat perdut compta com un sol error de cura; l'entrenament, un combat o un salt de temps ja no el compten de nou.",
           "La Copa Versió 0 admet exactament dotze Digimon, i la Copa V-H també espera Zudomon. Gigadramon i MetalEtemon poden tornar a entrar a les copes de grau B i A.",
           "Botiga d'Objectes: l'objecte exclusiu de cada botiguer només es ven mentre és de torn. Mojyamon ara canvia Digibolet per Creixcabells i Cura petita per Estrella Polar.",
-          "Els discos de millora donen més bonificació (Atac, Defensa i Velocitat +100; les versions S, +200; Omnipotent, +100 a les tres), i cap disc pot pujar una estadística per sobre d'1,3 vegades el seu valor en començar el combat.",
+          "Els discos de millora donen més bonificació (Atac, Defensa i Velocitat +100; les versions S, +200; Omnipotent, +100 a les tres), i cap disc pot pujar una estadística per sobre d'1,3 vegades el seu valor en començar el combat, ni de 999 (1200 si és Mega); una estadística que ja ho superi es queda com està.",
           "La botiga de Monochromon ara mostra el seu objectiu: la placa del torn marca 2160/2560 i la barra es torna daurada passada l'última marca, i ell explica que la cara d'un client només dona una pista de què pagarà.",
           "Les màquines expenedores del Llac Ull de Drac, la Sabana dels engranatges i la Regió glacial antiga mostren tot el seu assortiment en un sol menú en lloc de dues pàgines.",
           "Entrenament: prémer Triangle ara també atura una repetició d'atac durant la preparació, així que els companys lents ja no han d'esperar que acabi.",
@@ -470,7 +485,8 @@
           "Parxejar és molt més ràpid i conserva la feina entre execucions, així que tornar-ho a provar després de cancel·lar o actualitzar un disc ja parxejat només repeteix el que ha canviat. Els parxejadors i el web també reconeixen un disc que ja és Horizon i diuen que es pot jugar tal com és.",
           "La medalla 10è aniversari ara arriba quan el calendari marca Any 10 (270 dies) en lloc d'Any 11.",
           "Horizon Play: la targeta QUIT del menú ara és RESTART i torna a començar el joc des de la pantalla de títol. La targeta DIAGNOSTICS envia l'informe al servidor i mostra un identificador curt per citar quan comuniquis un problema.",
-          "A Android el joc torna a arrencar en horitzontal i segueix el sensor quan la rotació automàtica és activada; el mateix a l'iPhone i l'iPad."
+          "A Android el joc torna a arrencar en horitzontal i segueix el sensor quan la rotació automàtica és activada; el mateix a l'iPhone i l'iPad.",
+          "La Consigna ara guarda qualsevol objecte, inclosos els objectes d'evolució, i els punts de Digibolet (tret d'Amida Forest) donen un Digibolet a cada visita en lloc d'una vegada al dia."
         ],
         "fixed": [
           "Arreglat el quadre de quantitat de compra i venda de les botigues, que sortia embolicat als discos europeus.",
@@ -508,12 +524,13 @@
           "奔跑键：按一次R1会以快40%的速度奔跑，直到再按一次；按一次R2会改为步行，直到再按一次，不再需要一直按住。",
           "全新的HORIZON标题画面：Press Start和主菜单画面显示Horizon标志，宽屏画面两侧不再有黑边。网页也换上了新标志。",
           "纽奇兽有了全新的手工模型，并带有黑球兽的眼睛状态；战斗暴龙兽和混沌暴龙兽在状态不佳时有了新的待机、奔跑和战斗行走动画。",
-          "wiki新增一篇关于卡牌对决的文章，列出每位对手、出现的地点和时间、难度以及奖励卡牌。"
+          "wiki新增一篇关于卡牌对决的文章，列出每位对手、出现的地点和时间、难度以及奖励卡牌。",
+          "新增三种软盘：LB.攻击磁盘、LB.防御磁盘和LB.高速磁盘，战斗中攻击、防御或速度+100，最高到1300，不受1.3倍限制。豆豆兽出售。"
         ],
         "changed": [
           "首领现在会使用必杀技，这些战斗更难了。",
           "每位Horizon招募对象现在单独待在自己的场景里：在它加入之前，野生数码宝贝不会靠近。日轮兽和恶霸熊仔兽不再是招募对象。",
-          "若干居民换了位置或条件：剑道兽加入后，滚球兽搬到Stone Yard；梦貘兽在你和它说话之前只在夜里现身；犰狳兽只在沙尘暴时出现；三角龙兽和犰狳兽在古代疾速区互换了位置。",
+          "若干居民换了位置或条件：剑道兽加入后，滚球兽搬到Stone Yard；梦貘兽在你和它说话之前只在夜里现身；犰狳兽只在沙尘暴时出现；三角龙兽和犰狳兽在古代疾速区互换了位置。在全景山，独角马兽现在只接受创可贴。",
           "File City的机械人兽现在代替工厂城的守卫机器人兽提供搭档改造；星星兽可以给搭档改名；猿猴兽无限量出售金香蕉和橙色香蕉。",
           "背包已满时进行钻头鼹鼠兽的寻宝，会打开丢弃菜单；天使兽的记录员和公公兽给出了新的提示。",
           "天气来访者更容易找到了：迷雾树林在雾天有第二只穷奇兽等候，暴风雪的冰巫师兽和雨天的螃蟹兽站在新的标记地点。",
@@ -521,7 +538,7 @@
           "错过一顿饭现在只计一次照顾失误；训练、战斗或时间跳跃不再重复计算。",
           "版本0杯恰好接受十二只数码宝贝，VH杯也要等祖顿兽加入后才会开放。千兆龙兽和金属猿猴兽又可以参加B级和A级杯了。",
           "道具店：每位店主的专属道具只在该店主当班时出售。毛人兽现在用数码蘑菇换生发剂，用小型恢复软盘换北极星。",
-          "强化软盘的效果更大了（攻击、防御和速度+100；S版本+200；全能+100，三项都加），并且没有哪种软盘能让能力值超过战斗开始时的1.3倍。",
+          "强化软盘的效果更大了（攻击、防御和速度+100；S版本+200；全能+100，三项都加），并且没有哪种软盘能让能力值超过战斗开始时的1.3倍，也不能超过999（巨型为1200）；已经高于这个值的能力值保持不变。",
           "角龙兽的商店现在会显示目标：当班牌显示2160/2560，超过最后一个档位标记后进度条变为金色；他还会说明，顾客的表情只是对其出价的暗示。",
           "龙眼湖、齿轮草原和古代冰川区的自动售货机，现在在一个菜单里显示全部商品，不再分成两页。",
           "训练：按三角键现在在攻击训练的蓄力阶段也能停下，动作慢的搭档不用再干等。",
@@ -531,7 +548,8 @@
           "打补丁快多了，而且会在多次运行之间保留进度，因此取消后重试或更新已打补丁的光盘时，只会重做有变化的部分。补丁工具和网页也能识别已经是Horizon的光盘，并提示可以直接游玩。",
           "十周年勋章现在在日历显示第10年（270天）时到手，而不是第11年。",
           "Horizon Play：菜单中的QUIT卡变成了RESTART，会从标题画面重新开始游戏。DIAGNOSTICS卡会把报告发送到服务器，并显示一个简短的编号，反馈问题时可以报出。",
-          "在Android上，游戏再次以横屏启动，并在自动旋转开启时跟随传感器；iPhone和iPad上也一样。"
+          "在Android上，游戏再次以横屏启动，并在自动旋转开启时跟随传感器；iPhone和iPad上也一样。",
+          "道具保管店现在可以保管所有道具，包括进化道具；蘑菇采集点（Amida Forest除外）每次到访都会给一个数码蘑菇，不再是每天一次。"
         ],
         "fixed": [
           "修复了欧洲版光盘上商店买卖数量框显示乱码的问题。",
@@ -569,12 +587,13 @@
           "Tombol lari: R1 yang ditekan sekali kini berlari 40 % lebih cepat sampai ditekan lagi, dan R2 yang ditekan sekali berjalan sampai ditekan lagi, jadi tidak perlu lagi menahannya.",
           "Layar judul HORIZON yang baru: gambar Press Start dan menu utama menampilkan logo Horizon, dan gambar lebar tidak lagi punya bilah hitam di kedua sisi. Halaman web juga memakai logo baru.",
           "Nyokimon punya model buatan tangan yang baru dengan keadaan mata Botamon, dan WarGreymon serta ChaosGreymon punya animasi diam, lari, dan jalan-bertarung yang baru saat kondisinya buruk.",
-          "Wiki punya artikel baru tentang duel kartu, berisi setiap rival, di mana dan kapan menemukannya, tingkat kesulitannya, dan kartu hadiahnya."
+          "Wiki punya artikel baru tentang duel kartu, berisi setiap rival, di mana dan kapan menemukannya, tingkat kesulitannya, dan kartu hadiahnya.",
+          "Tiga disk baru, LB.Disk Atk, LB.Disk Def, dan LB.Disk Cepat, memberi +100 Serangan, Pertahanan, atau Kecepatan dalam pertarungan, sampai 1300 dan tanpa batas 1,3 kali. Mamemon menjualnya."
         ],
         "changed": [
           "Bos kini memakai jurus pamungkasnya; pertarungan itu jadi lebih sulit.",
           "Setiap rekrutan Horizon kini berdiri sendirian di layarnya: Digimon liar menjauh sampai dia bergabung. Solarmon dan WaruMonzaemon tidak lagi bisa direkrut.",
-          "Beberapa penghuni berpindah atau punya syarat baru: Koromon pindah ke Stone Yard setelah Kotemon bergabung, Tapirmon hanya menampakkan diri pada malam hari sampai kamu berbicara dengannya, Armadillomon hanya muncul saat badai pasir, dan Triceramon serta Armadillomon bertukar tempat di Wilayah Speedy Purba.",
+          "Beberapa penghuni berpindah atau punya syarat baru: Koromon pindah ke Stone Yard setelah Kotemon bergabung, Tapirmon hanya menampakkan diri pada malam hari sampai kamu berbicara dengannya, Armadillomon hanya muncul saat badai pasir, dan Triceramon serta Armadillomon bertukar tempat di Wilayah Speedy Purba. Di Gunung Panorama, Unimon kini hanya menerima Perban.",
           "Andromon kini menawarkan modifikasi partner di File City menggantikan Guardromon di Kota Factorial, Starmon mengganti nama partnermu, dan Etemon menjual Pisang Emas dan Pisang Jingga tanpa batas.",
           "Treasure Hunt Drimogemon dengan tas penuh membuka menu buang, dan Penjaga Catatan Angemon serta Jijimon memberi petunjuk baru.",
           "Pengunjung cuaca lebih mudah ditemukan: Kyukimon kedua menunggu di Pohon Berkabut saat berkabut, dan Sorcermon badai salju serta Crabmon hujan berdiri di tempat bertanda yang baru.",
@@ -582,7 +601,7 @@
           "Melewatkan satu kali makan kini dihitung sebagai satu kesalahan perawatan; latihan, pertarungan, atau lompatan waktu tidak lagi menghitungnya lagi.",
           "Piala Versi 0 menerima tepat dua belas Digimon, dan Piala V-H juga menunggu Zudomon. Gigadramon dan MetalEtemon bisa masuk lagi ke piala Grade B dan A.",
           "Toko Item: item eksklusif tiap penjaga toko hanya dijual saat penjaga itu sedang bertugas. Mojyamon kini menukar Digijamur dengan Penumbuh Rambut dan Pemulih Kecil dengan Bintang Utara.",
-          "Disk penguat memberi dorongan lebih besar (Serangan, Pertahanan, dan Kecepatan +100; versi S +200; Omnipotent +100 untuk ketiganya), dan tidak ada disk yang bisa menaikkan statistik melebihi 1,3 kali nilainya di awal pertarungan.",
+          "Disk penguat memberi dorongan lebih besar (Serangan, Pertahanan, dan Kecepatan +100; versi S +200; Omnipotent +100 untuk ketiganya), dan tidak ada disk yang bisa menaikkan statistik melebihi 1,3 kali nilainya di awal pertarungan, dan tidak melewati 999 (1200 untuk Mega); statistik yang sudah di atas itu dibiarkan apa adanya.",
           "Toko Monochromon kini menampilkan tujuannya: pelat giliran bertuliskan 2160/2560 dengan bilah berubah emas setelah tanda tingkat terakhir, dan dia menjelaskan bahwa wajah pelanggan hanya petunjuk tentang berapa yang akan dibayarnya.",
           "Mesin penjual di Danau Mata Naga, Sabana Gear, dan Wilayah Glasial Purba menampilkan seluruh stoknya dalam satu menu, bukan dua halaman.",
           "Latihan: menekan Segitiga kini menghentikan pengulangan serangan juga saat gerakan awal, jadi partner yang lambat tidak perlu menunggu lagi.",
@@ -592,7 +611,8 @@
           "Proses patch jauh lebih cepat dan menyimpan hasil kerjanya di antara proses, sehingga mencoba lagi setelah dibatalkan atau memperbarui disk yang sudah di-patch hanya mengerjakan ulang yang berubah. Patcher dan halaman web juga mengenali disk yang sudah berupa Horizon dan memberi tahu bahwa disk itu bisa dimainkan apa adanya.",
           "Medali Ulang Tahun ke-10 kini datang saat kalender menunjukkan Tahun 10 (270 hari), bukan Tahun 11.",
           "Horizon Play: kartu QUIT di menu kini menjadi RESTART dan memulai game lagi dari layar judul. Kartu DIAGNOSTICS mengirim laporannya ke server dan menampilkan id pendek untuk disebutkan saat kamu melaporkan masalah.",
-          "Di Android, game kembali dimulai dalam posisi mendatar dan mengikuti sensor saat putar otomatis aktif; begitu juga di iPhone dan iPad."
+          "Di Android, game kembali dimulai dalam posisi mendatar dan mengikuti sensor saat putar otomatis aktif; begitu juga di iPhone dan iPad.",
+          "Penitipan Item kini menyimpan semua item, termasuk item evolusi, dan titik Digijamur (kecuali Amida Forest) memberi satu Digijamur setiap kali dikunjungi, bukan sekali sehari."
         ],
         "fixed": [
           "Memperbaiki kotak jumlah beli dan jual di toko yang kacau di disk Eropa.",
