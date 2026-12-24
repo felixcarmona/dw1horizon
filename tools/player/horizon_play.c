@@ -1343,6 +1343,21 @@ static bool resume_load(void) {
   return true;
 }
 
+/* --load-state FILE: a bare snapshot of the machine (the state.bin of a diagnostics zip, tools/player/diag_load.py) taken
+ * at the start, as resume.state is but with no header to tie it to this program and disc: whoever passes it answers for
+ * that. The snapshot's memory card is kept as it is (the zip's card goes to the saves folder beside it). */
+static const char *load_state_path;
+static size_t read_whole(const char *path, uint8_t **out, size_t max);
+static bool load_state_file(void) {
+  if (!load_state_path || !core.unserialize) return false;
+  uint8_t *buf = NULL; size_t n = read_whole(load_state_path, &buf, 64 << 20);
+  bool ok = n > 0 && core.unserialize(buf, n);
+  free(buf);
+  if (ok) SDL_Log("load-state: the game goes on from %s (%u KB)", load_state_path, (unsigned)(n / 1024));
+  else SDL_Log("load-state: %s is not a snapshot for this game, left out", load_state_path);
+  return ok;
+}
+
 #ifdef __ANDROID__
 /* HorizonActivity.pickCard opens Android's file picker; cardResult is 1 done, 2 failed, 3 cancelled */
 static void android_pick(bool export_, const char *card, const char *dest) {
@@ -2604,6 +2619,7 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--online-ca") && i + 1 < argc) online_option("online_ca", argv[++i]);
     else if (!strcmp(argv[i], "--diag-url") && i + 1 < argc) online_option("online_diag", argv[++i]);
     else if (!strcmp(argv[i], "--diag-keep")) diag_keep = true;
+    else if (!strcmp(argv[i], "--load-state") && i + 1 < argc) load_state_path = argv[++i];   /* a diagnostics zip's state.bin */
     else if (!strcmp(argv[i], "--online-arena") && i + 1 < argc) online_option("online_arena", argv[++i]);
     else if (!strcmp(argv[i], "--online-previews") && i + 1 < argc) online_option("online_previews", argv[++i]);
     else if (!strcmp(argv[i], "--screenshot") && i + 1 < argc) screenshot_path = argv[++i];
@@ -2898,6 +2914,7 @@ int main(int argc, char **argv) {
   }
   snprintf(resume_path, sizeof resume_path, "%s/resume.state", save_dir);
   bool resumed = resume_load();   /* (after the context: the snapshot's video memory goes into it) */
+  if (load_state_file()) resumed = true;
   if (!strcmp(diag_url, "off")) diag_url[0] = 0;   /* (online_diag=off: the zip stays in the data folder) */
 #ifdef HORIZON_ONLINE_URL
   else if (!diag_url[0]) diag_url_from(HORIZON_ONLINE_URL);   /* a release's own server, whatever the online battles are set to */

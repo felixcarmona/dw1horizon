@@ -606,6 +606,13 @@ SETTINGS has these cards after AUTO UPDATE (names are constants in `overlay.c`);
   `online.key`. Server side: `server/online/server/diag.go`, `server/online/DEPLOY.md` ("Diagnostics uploads").
 - `report.txt` also has `options.txt`, the sizes of the data folder's known files (cards, resume state, quick saves)
   and whether online and the upload are on; `state.bin` is always there once the game runs.
+- To see an upload on a computer: `python3 tools/player/diag_load.py K7M2QX --host SERVER --player horizon-play --disc
+  DISC.cue` copies `K7M2QX.zip` from the server's folder with scp (or takes a zip file instead of the id), unpacks it
+  to `build/diag/K7M2QX` (the report, the log, the screenshot, and a `saves` folder of its own with the upload's memory
+  card and `settings.txt`, online and uploads off) and starts the program there with `--load-state state.bin`: the
+  game goes on from the upload's snapshot (a bare snapshot, taken at the start as `resume.state` is, with no header to
+  check). It prints the report's versions, disc checksum and game values, and warns when `--disc` is another build:
+  the snapshot holds the game's memory, so it only goes on well on the disc it was made on.
 - Video recording was left out: nothing the program links encodes video, and writing an encoder is a different project.
 
 ## Updates
