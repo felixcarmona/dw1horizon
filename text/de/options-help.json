@@ -1,0 +1,123 @@
+{
+ "of": "von",
+ "rows": {
+  "JP": {
+   "info": "Die Tasten des japanischen Spiels.",
+   "values": [
+    "X bestätigt, DREIECK bricht ab.",
+    "KREIS bestätigt, X bricht ab."
+   ]
+  },
+  "EVO": {
+   "info": "Zusätzliche Hilfe auf der Entwicklungstafel.",
+   "values": [
+    "Die Tafel wie im Originalspiel.",
+    "Grüne Linien zeigen die Wege zur Entwicklung. QUADRAT listet, was eine Form braucht."
+   ]
+  },
+  "NEWDIGI": {
+   "info": "Die Digimon, in die sich dein Partner entwickeln kann.",
+   "values": [
+    "Nur die des Originalspiels, ohne Megas.",
+    "Fügt die neuen Arten und neuen Eier hinzu."
+   ]
+  },
+  "NEWCARDS": {
+   "info": "Die Karten, die du finden kannst.",
+   "values": [
+    "Nur die 64 Originalkarten.",
+    "Fügt die neuen Karten zu Päckchen, Läden und Album hinzu."
+   ]
+  },
+  "STORY": {
+   "info": "Die Story, die du spielst. Wechselst du sie in einem Spielstand, landest du in Jijimons Haus.",
+   "values": [
+    "Die Originalstory.",
+    "Die Originalstory plus neue Orte und neue Stadtbewohner."
+   ]
+  },
+  "DIFF": {
+   "info": "Wie schwer die Kämpfe sind.",
+   "values": [
+    "Du teilst doppelten Schaden aus und nimmst halb so viel.",
+    "Das Originalspiel.",
+    "Stärkere Gegner, und jeder Treffer tut ein bisschen weh."
+   ]
+  },
+  "QUICK": {
+   "info": "Wie ein Kampf gegen ein wildes Digimon beginnt.",
+   "values": [
+    "Der ursprüngliche Beginn.",
+    "Der Kampf beginnt sofort, sobald du das Digimon berührst."
+   ]
+  },
+  "STRENGTH": {
+   "info": "Eine Warnung über wilden Digimon, die viel stärker sind als dein Partner.",
+   "values": [
+    "Keine Warnung.",
+    "Ein lila Teufel erscheint über einem wilden Digimon, das bei Berührung angreift."
+   ]
+  },
+  "WALK": {
+   "info": "Nur das Aussehen. Werte und Techniken ändern sich nicht.",
+   "values": [
+    "dein Partner zeigt immer seine wahre Form.",
+    "er läuft als Rookie und nimmt seine wahre Form an, wenn ein Kampf beginnt."
+   ]
+  },
+  "WILD": {
+   "info": "Wilde Digimon, die sich im Kampf entwickeln.",
+   "values": [
+    "Wilde Digimon entwickeln sich im Kampf nie.",
+    "Ein wildes Digimon kann sich mitten im Kampf entwickeln."
+   ]
+  },
+  "COLORS": {
+   "info": "Pfeile neben den Schadenszahlen im Kampf.",
+   "values": [
+    "Keine Pfeile.",
+    "Grüner Pfeil nach oben: Typvorteil. Roter Pfeil nach unten: widerstanden."
+   ]
+  },
+  "WEATHER": {
+   "info": "Regen, Gewitter, Schnee, Nebel, Sandstürme und Hitze auf den Außenbildschirmen.",
+   "values": [
+    "Der Himmel ist immer klar.",
+    "Das Wetter wechselt, während du reist."
+   ]
+  },
+  "FPS": {
+   "info": "Wie flüssig das Spiel gezeichnet wird, nicht seine Geschwindigkeit.",
+   "values": [
+    "Wechselt zwischen 60, 30 und 20.",
+    "Immer das flüssigste Bild.",
+    "So flüssig wie das Original."
+   ]
+  },
+  "FONT": {
+   "info": "Die Buchstaben, in denen das Spiel geschrieben ist.",
+   "values": [
+    "Unsere eigene Schrift, jeder Buchstabe nach seiner Breite verteilt.",
+    "Die Buchstaben des Originalspiels, gleichmäßig verteilt."
+   ]
+  },
+  "LANG": {
+   "info": "Die Sprache des Spieltextes.",
+   "values": []
+  },
+  "SIGNS": {
+   "info": "Die Schilder auf den Karten.",
+   "values": [
+    "Wie auf der Original-Disc.",
+    "In der Sprache, die du gewählt hast."
+   ]
+  },
+  "CHEATS": {
+   "info": "Bearbeitungswerkzeuge zum Testen.",
+   "values": [
+    "Das Spiel, wie es gespielt werden soll.",
+    "SELECT im Pausenbildschirm des Feldes öffnet ein Menü für Geld, Werte und mehr."
+   ]
+  }
+ }
+}

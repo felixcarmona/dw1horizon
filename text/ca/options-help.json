@@ -1,0 +1,123 @@
+{
+ "of": "de",
+ "rows": {
+  "JP": {
+   "info": "Els botons del joc japonès.",
+   "values": [
+    "X confirma, TRIANGLE cancel·la.",
+    "CERCLE confirma, X cancel·la."
+   ]
+  },
+  "EVO": {
+   "info": "Ajuda extra al quadre d'evolució.",
+   "values": [
+    "El quadre com al joc original.",
+    "Unes línies verdes mostren els camins per evolucionar. QUADRAT mostra el que demana cada forma."
+   ]
+  },
+  "NEWDIGI": {
+   "info": "Els Digimon en què pot evolucionar el teu company.",
+   "values": [
+    "Només els del joc original, sense Megas.",
+    "Afegeix les espècies noves i els ous nous."
+   ]
+  },
+  "NEWCARDS": {
+   "info": "Les cartes que pots trobar.",
+   "values": [
+    "Només les 64 cartes originals.",
+    "Afegeix les cartes noves als sobres, les botigues i l'àlbum."
+   ]
+  },
+  "STORY": {
+   "info": "La història que jugues. Si ho canvies en una partida desada, tornes a la casa de Jijimon.",
+   "values": [
+    "La història original.",
+    "La història original amb llocs nous i nous veïns a la ciutat."
+   ]
+  },
+  "DIFF": {
+   "info": "Com de difícils són els combats.",
+   "values": [
+    "Fas el doble de dany i en reps la meitat.",
+    "El joc original.",
+    "Enemics més forts, i cada cop fa una mica de mal."
+   ]
+  },
+  "QUICK": {
+   "info": "Com comença un combat amb un Digimon salvatge.",
+   "values": [
+    "L'inici original.",
+    "El combat comença a l'instant, quan toques el Digimon."
+   ]
+  },
+  "STRENGTH": {
+   "info": "Un avís sobre els Digimon salvatges molt més forts que el teu company.",
+   "values": [
+    "Sense avís.",
+    "Un diable lila apareix sobre un Digimon salvatge que ataca en tocar-lo."
+   ]
+  },
+  "WALK": {
+   "info": "Només l'aspecte. Les estadístiques i les tècniques no canvien.",
+   "values": [
+    "el teu company sempre mostra la seva forma real.",
+    "passeja com a Rookie i pren la seva forma real quan comença un combat."
+   ]
+  },
+  "WILD": {
+   "info": "Digimon salvatges que evolucionen durant un combat.",
+   "values": [
+    "Els Digimon salvatges mai evolucionen en un combat.",
+    "Un Digimon salvatge pot evolucionar enmig d'un combat."
+   ]
+  },
+  "COLORS": {
+   "info": "Fletxes al costat dels números de dany en combat.",
+   "values": [
+    "Sense fletxes.",
+    "Fletxa verda amunt: avantatge de tipus. Fletxa vermella avall: el resisteixen."
+   ]
+  },
+  "WEATHER": {
+   "info": "Pluja, tempestes, neu, boira, tempestes de sorra i calor a les pantalles exteriors.",
+   "values": [
+    "El cel sempre és net.",
+    "El clima canvia mentre viatges."
+   ]
+  },
+  "FPS": {
+   "info": "Com de fluid es dibuixa el joc, no la seva velocitat.",
+   "values": [
+    "Canvia entre 60, 30 i 20.",
+    "Sempre la imatge més fluida.",
+    "Tan fluid com l'original."
+   ]
+  },
+  "FONT": {
+   "info": "Les lletres amb què està escrit el joc.",
+   "values": [
+    "La nostra pròpia lletra, cada lletra amb l'espai del seu ample.",
+    "Les lletres del joc original, amb espai igual."
+   ]
+  },
+  "LANG": {
+   "info": "L'idioma dels textos del joc.",
+   "values": []
+  },
+  "SIGNS": {
+   "info": "Els rètols pintats als mapes.",
+   "values": [
+    "Com al disc original.",
+    "En l'idioma que has triat."
+   ]
+  },
+  "CHEATS": {
+   "info": "Eines d'edició per fer proves.",
+   "values": [
+    "El joc tal com s'ha de jugar.",
+    "SELECT a la pantalla de pausa del camp obre un menú per editar diners, estadístiques i més."
+   ]
+  }
+ }
+}

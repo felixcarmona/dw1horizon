@@ -25,7 +25,7 @@ def check(path):
     assert menu['size'] <= room - 100, ('MENU spare', room - menu['size'])
     read_end = menu['addr'] + ((menu['size'] + 2047) & ~2047)
     assert read_end <= start < end <= evl['addr'] + evl['size']
-    assert evl['addr'] + ((evl['size'] + 2047) & ~2047) <= 0x80070000
+    assert evl['addr'] + ((evl['size'] + 2047) & ~2047) <= 0x80070800  # OVL_FISH_BASE
     for name in ('modDrawLanguagePicker', 'modTickLanguagePicker',
                  'modRenderLanguagePicker', 'modDrawLanguageName',
                  'modShowLanguageError', 'modRenderLanguageError', 'modFlagRect',
