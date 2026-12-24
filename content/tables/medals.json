@@ -75,7 +75,7 @@
       "note": "every card of the original game and the game beaten once (trigger 50), for the card trader"
     },
     {"medal": 13, "when": ["money", 999999], "checkedBy": ["tick"], "text": 0, "note": "999999 bits"},
-    {"medal": 14, "when": ["year", 10], "checkedBy": ["tick"], "text": 0, "note": "year 10"},
+    {"medal": 14, "when": ["year", 9], "checkedBy": ["tick"], "text": 0, "note": "year 10 on screen (the year counts from 0)"},
     {
       "medal": 16,
       "when": ["allPartners"],
