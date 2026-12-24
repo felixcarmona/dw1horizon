@@ -2722,7 +2722,8 @@ def write_views(base, folder):
     p = _views_file(folder, key); tmp = f'{p}.{os.getpid()}.part'
     with open(tmp, 'w', encoding='utf-8') as f:
         json.dump({'key': key, 'reads': _view_reads(_VIEW_READS), 'texts': texts}, f, sort_keys=True)
-    os.replace(tmp, p)
+    import fsutil
+    fsutil.replace(tmp, p)
     from .. import parser as P
     for t in texts.values(): P.store_tree(P.trees_folder(folder), t)    # (the passes parse them: parser.stored_tree)
     from .. import textbank
@@ -2823,7 +2824,8 @@ def write_mods(files, folder, level, exe, profile):
     os.makedirs(folder, exist_ok=True)
     p = _mods_file(folder, key); tmp = f'{p}.{os.getpid()}.part'
     with open(tmp, 'wb') as f: f.write(blob)
-    os.replace(tmp, p)
+    import fsutil
+    fsutil.replace(tmp, p)
     return p
 
 
