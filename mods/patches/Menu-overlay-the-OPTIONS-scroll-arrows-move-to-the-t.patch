@@ -1,20 +1,22 @@
-From e4e480ad46961766c090c11e89a17157e9ad3392 Mon Sep 17 00:00:00 2001
+From cd6cd35fc604fa0fbb1fb529bf99c235a3c35b29 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Thu, 24 Dec 2026 21:37:24 +0000
-Subject: [PATCH] Menu overlay: the OPTIONS scroll arrows move to the title's
- EVL block and FISH/DOO2 one sector up again, so MENU's last sector stays
- within ENDI's first
+Subject: [PATCH] Menu overlay and heap: the OPTIONS scroll arrows and the
+ title's wide-view strips move to the title's EVL block, FISH/DOO2 one sector
+ up again
 
 After main's merges MENU read 0x84 bytes past ENDI's first sector (0xe884 of 0xe800 at most): modOptArrow, 156 bytes, only
-renderOptionsMenu draws it, and that runs from the title's EVL block. EVL grows to 0x10830 and FISH/DOO2 start at
-0x80071000 so EVL's whole sectors still end before them.
+renderOptionsMenu draws it, and that runs from the title's EVL block. The main executable had also grown 80 bytes past
+what screen 115 (Tsukaimon, DarkLizardmon, Kyukimon) needs: modTitleSidesRender (540 bytes), called only by the two
+title render objects that are added after loadTitleMenuOverlays, moves to the same block. EVL grows to 0x10a4c and
+FISH/DOO2 start at 0x80071000 so EVL's whole sectors still end before them.
 ---
- config/us/overlay.ld | 2 ++
+ config/us/overlay.ld | 6 ++++++
  include/dw/memmap.h  | 2 +-
- 2 files changed, 3 insertions(+), 1 deletion(-)
+ 2 files changed, 7 insertions(+), 1 deletion(-)
 
 diff --git a/config/us/overlay.ld b/config/us/overlay.ld
-index 4cddf201..05f79259 100644
+index 4cddf201..384c4030 100644
 --- a/config/us/overlay.ld
 +++ b/config/us/overlay.ld
 @@ -436,6 +436,8 @@ SECTIONS
@@ -26,6 +28,17 @@ index 4cddf201..05f79259 100644
                  .rodata.drawOptionsText* .rodata.renderOptionsMenu* .rodata.modSetOption*
                  .rodata.modOptHelpDraw* .rodata.modOptHelpRender* .rodata.modOptionsTick*
                  .rodata.modOptionValue* .rodata.modOptionText* .rodata.modOptionCount*
+@@ -462,6 +464,10 @@ SECTIONS
+                 .bss.MOD_NOTICE_CACHE
+             );
+             . = ALIGN(., 4);
++            /* MOD (wide view): the strips beside the title pictures; both title render objects that call it are added after
++             * loadTitleMenuOverlays, so this block is loaded whenever it runs. Out of the main executable, for the heap. */
++            BUILD_DIR/src/main/main.c.o(.text.modTitleSidesRender*);
++            . = ALIGN(., 4);
+             title_ui_END = .;
+ 
+             /* MOD (tamer looks): the Look page of the Player view. MENU, which that view runs from, is full; in the
 diff --git a/include/dw/memmap.h b/include/dw/memmap.h
 index fe6a95e9..cd32609d 100644
 --- a/include/dw/memmap.h
