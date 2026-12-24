@@ -208,8 +208,13 @@
     },
     "zones/dragon-eye-lake/s009-8/script.py": {
       "original_sha256": "f66c9707dbacda153fdd56797212a1a8ec3d37c3720f2811c47a4d924305af6b",
-      "authored_sha256": "586552afb18c014d00700e6f592b08a4cab8018f77a173c2c2ed24709333d70d",
+      "authored_sha256": "7ea9e65dc813108cd7176abafe8ead400c9b4fc13fc43b952288a5741cdbb578",
       "reason": "Horizon vending machine on screen 8; synchronized Python and DWS"
+    },
+    "zones/secret-item-shop/s177-217/script.py": {
+      "original_sha256": "ab56607ada14520b0d663eed5854b5e4c537b591428968818afc96039d96601b",
+      "authored_sha256": "b051f50aff835e8d6571dc9864e714a2cb226540e22a9f5ab3d1f7292fbba5bd",
+      "reason": "Mamemon sells the three LB disks (items 141-143) in place of the S disks"
     },
     "zones/gear-savanna/s071-74/script.py": {
       "original_sha256": "7a5cc89f78f0153b7756da7698f6aaa3e3d7299b54253dc2ca9015e15c7163c7",
@@ -429,7 +434,7 @@
     "zones/mt-panorama-spore-area/s189-233/script.py": {
       "original_sha256": "010e6de53b54f1aea4bbdad8527520535c90ca45b313f82082f019153b2c49ad",
       "reason": "Daily ground finds: ordinary food and utility floor 8%, single-stat food 3%; preserve permanent reward exceptions and Amida companion odds",
-      "authored_sha256": "53750e46b073d571d8f2e5e749c8cdd0005656bb7d227d1c75477b766ab8f648"
+      "authored_sha256": "03210823f9f7a1a3941f10f565fbd766d1e3ed5341740345fa11610baef0dbd3"
     },
     "zones/mt-panorama-spore-area/s190-234/script.py": {
       "original_sha256": "5bbf3cdc6f323fe9528cff7dfcb1523f9f5bc72bce52f07564ea985a7f9f6dc6",
