@@ -1,4 +1,4 @@
-From ebc53c13501416fa670d060e021821b1220104fd Mon Sep 17 00:00:00 2001
+From 20295cc7d9e1f4f6281c84aa672460b3bf418659 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -27,14 +27,14 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/mod_lab_menu.inc       |   40 +-
  src/main/mod_qol.c              |   11 +
  src/main/mod_tapexits.inc       |  400 ++++++
- src/main/mod_tapmod.c           | 1113 +++++++++++++++++
+ src/main/mod_tapmod.c           | 1162 +++++++++++++++++
  src/main/mod_tapnav.inc         |  632 ++++++++++
  src/main/model.c                |    2 +
  src/main/new_game.c             |    5 +-
  src/main/overworld.c            |    9 +-
  src/main/script_common.c        |   72 +-
  src/main/script_textbox.c       |   41 +-
- src/main/tamer.c                | 2067 ++++++++++++++++++++++++++++++-
+ src/main/tamer.c                | 2090 ++++++++++++++++++++++++++++++-
  src/main/ui.c                   |    5 +
  src/main/utils2.c               |   19 +
  src/main/world_object.c         |    3 +
@@ -43,7 +43,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/std/std_main.c              |    2 +
  src/trn/trn_block.h             |   12 +-
  src/vs/vs_combat.c              |    2 +
- 38 files changed, 5677 insertions(+), 98 deletions(-)
+ 38 files changed, 5749 insertions(+), 98 deletions(-)
  create mode 100644 src/main/mod_tapexits.inc
  create mode 100644 src/main/mod_tapmod.c
  create mode 100644 src/main/mod_tapnav.inc
@@ -2802,10 +2802,10 @@ index 000000000..ed3c5a88a
 +};
 diff --git a/src/main/mod_tapmod.c b/src/main/mod_tapmod.c
 new file mode 100644
-index 000000000..273ac344f
+index 000000000..5c5f36c95
 --- /dev/null
 +++ b/src/main/mod_tapmod.c
-@@ -0,0 +1,1113 @@
+@@ -0,0 +1,1162 @@
 +/* PORTALS (tap mode): a map's exits lie on its outermost tiles, where a finger hardly lands, so each gets a portal a
 + * little way in; touching it takes that exit. The battle heap has no room for this code, and tap mode needs the 8 MB
 + * machine anyway: it is linked into extra RAM (.TAP, config/us/overlay.ld) and read from TAPMOD.BIN (tamer.c). */
@@ -2883,7 +2883,8 @@ index 000000000..273ac344f
 +#define PORTAL_MAX 24
 +#define PORTAL_SEEN ((uint8_t *)0x80690000)   /* 10000 bytes of scratch in extra RAM */
 +#define PORTAL_QUEUE ((uint16_t *)0x80694000) /* 20000 bytes */
-+static int16_t portalX[PORTAL_MAX], portalZ[PORTAL_MAX], portalT[PORTAL_MAX]; /* its place; a tile of its exit */
++static int16_t portalX[PORTAL_MAX], portalZ[PORTAL_MAX], portalT[PORTAL_MAX]; /* its place; the middle tile of its exit */
++static int8_t portalFar[PORTAL_MAX]; /* another trigger's strip lies between the portal and its exit: the Tamer walks on to the exit itself, over the strip */
 +static uint8_t portalV[PORTAL_MAX]; /* the exit's trigger value */
 +static uint8_t portalGym[PORTAL_MAX]; /* 1: not an exit but a gym's training spot: its own colour, and it waits for Confirm */
 +/* the gyms' training spots: the screen, and its Confirm areas (81..86) whose script section trains */
@@ -2944,6 +2945,11 @@ index 000000000..273ac344f
 +#define DIG_SCREEN 32  /* Drill Tunnel: Drimogemon at work */
 +#define DIG_EXIT 51
 +#define DIG_OPENED 126 /* drill_tunnel_opened */
++#define CANYON_SCREEN 36 /* Great Canyon Entrance: its north way out is past the invisible bridge */
++#define CANYON_NORTH_EXIT 111
++#define AMIDA_SCREEN 17 /* Amida Forest: steps 68 to 70 are the test at the end of each lane (a miss sends the Tamer back), not ways out */
++#define AMIDA_PASSED 236 /* Centarumon has joined: the lanes are a plain way through */
++#define BRIDGE_RUMOR 124 /* invisible_bridge_rumor_heard: until then the steps before the bridge turn the Tamer back */
 +
 +/* the screen SCRIPT_EXITS lists for this one: a script is listed under its first screens only, and File City's two
 + * (12 and 24 screens: the city as it grows, by the hour) and the one of screens 220 to 252 serve more */
@@ -2961,6 +2967,12 @@ index 000000000..273ac344f
 +	uint32_t i;
 +
 +	if (CURRENT_SCREEN == DIRT_SCREEN && v == POND_NORTH_EXIT && readPStat(POND_DUG) < 2) {
++		return 0;
++	}
++	if (CURRENT_SCREEN == AMIDA_SCREEN && v >= 68 && v <= 73) { /* (and no portal shows the lanes' ends while the test is on) */
++		return v >= 71 && isTriggerSet(AMIDA_PASSED);
++	}
++	if (CURRENT_SCREEN == CANYON_SCREEN && v == CANYON_NORTH_EXIT && !isTriggerSet(BRIDGE_RUMOR)) {
 +		return 0;
 +	}
 +	if (v >= 110 && v < 120) {
@@ -3141,12 +3153,43 @@ index 000000000..273ac344f
 +int16_t portalPicks[32][5];
 +int32_t portalPickN;
 +
++/* whether plain ground alone (and the exit's own tiles) joins the exit's middle to the tile its portal stands on; the
++ * queue is used from base on */
++static int32_t portalReach(int32_t from, int32_t at, int32_t v, int32_t base)
++{
++	static const int8_t step[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
++	int32_t head = base, tail = base + 1, i, k, x, y, a, found = from == at;
++
++	PORTAL_QUEUE[base] = from;
++	PORTAL_SEEN[from] |= 4;
++	while (head < tail && !found) {
++		i = PORTAL_QUEUE[head++];
++		for (k = 0; k < 4; k++) {
++			x = i % 100 + step[k][0];
++			y = i / 100 + step[k][1];
++			a = y * 100 + x;
++			if (x < 0 || x >= 100 || y < 0 || y >= 100 || (PORTAL_SEEN[a] & 4) || !portalFree(a, v) || tail >= 10000) {
++				continue;
++			}
++			PORTAL_SEEN[a] |= 4;
++			PORTAL_QUEUE[tail++] = a;
++			if (a == at) {
++				found = 1;
++			}
++		}
++	}
++	for (i = base; i < tail; i++) {
++		PORTAL_SEEN[PORTAL_QUEUE[i]] &= ~4;
++	}
++	return found;
++}
++
 +/* one portal for one patch of an exit's tiles: the nearest tile to it, on foot, that can be seen */
 +static void portalPlace(int32_t start)
 +{
 +	static const int8_t step[8][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } };
 +	int32_t v = MAP_COLLISION_DATA[start], head = 0, tail = 0, patch, i, k, x, y, n, a, at = -1, seen = -1, worst = 0x7fffffff;
-+	int32_t sx = 0, sy = 0, bd = 0x7fffffff, d, pass;
++	int32_t sx = 0, sy = 0, bd = 0x7fffffff, d, pass, far;
 +
 +	PORTAL_QUEUE[tail++] = start;
 +	PORTAL_SEEN[start] = 1;
@@ -3237,6 +3280,7 @@ index 000000000..273ac344f
 +	if (at < 0) {
 +		at = seen >= 0 ? seen : a;
 +	}
++	far = !portalReach(a, at, v, patch);
 +	if (portalPickN < 32) {
 +		int16_t *pick = portalPicks[portalPickN++];
 +
@@ -3244,7 +3288,7 @@ index 000000000..273ac344f
 +		pick[1] = PORTAL_QUEUE[patch];
 +		pick[2] = at;
 +		pick[3] = portalCover(PORTAL_QUEUE[patch]) + (pass > 1 ? 100 : 0); /* (+100: no tile was in full sight) */
-+		pick[4] = portalCover(at);
++		pick[4] = portalCover(at) + (far ? 1000 : 0); /* (+1000: beyond another trigger) */
 +	}
 +	/* two exits one behind the other get one portal: a script's, which the Tamer meets first */
 +	for (i = 0; i < portalN; i++) {
@@ -3252,7 +3296,8 @@ index 000000000..273ac344f
 +		y = tileZ(at) - portalZ[i];
 +		if (x * x + y * y < 350 * 350) {
 +			if (v < 110 && portalV[i] >= 110) {
-+				portalT[i] = start;
++				portalT[i] = a;
++				portalFar[i] = far;
 +				portalV[i] = v;
 +				portalX[i] = tileX(at);
 +				portalZ[i] = tileZ(at);
@@ -3266,7 +3311,8 @@ index 000000000..273ac344f
 +		}
 +	}
 +	if (portalN < PORTAL_MAX) {
-+		portalT[portalN] = start;
++		portalT[portalN] = a;
++		portalFar[portalN] = far;
 +		portalV[portalN] = v;
 +		portalGym[portalN] = 0;
 +		portalX[portalN] = tileX(at);
@@ -3417,6 +3463,9 @@ index 000000000..273ac344f
 +	portalGoal = -1;
 +	portalN = 0;
 +	portalPickN = 0;
++	for (i = 0; i < PORTAL_MAX; i++) {
++		portalFar[i] = 0;
++	}
 +	coverBuild();
 +	for (i = 0; i < 10000; i++) {
 +		PORTAL_SEEN[i] = 0;
@@ -3462,7 +3511,7 @@ index 000000000..273ac344f
 +{
 +	int32_t k = portalFind(x, z, r);
 +
-+	return k < 0 || k != portalGoal || portalGym[k] ? 0 : portalV[k];
++	return k < 0 || k != portalGoal || portalGym[k] || portalFar[k] ? 0 : portalV[k]; /* (a far one: its exit's own tiles are the goal) */
 +}
 +
 +/* the way may cross a trigger that leads nowhere else (a story scene's strip across a hall or in front of a door, which
@@ -3501,7 +3550,7 @@ index 000000000..273ac344f
 +			return trigger;
 +		}
 +	}
-+	if (trigger != 0 || k < 0 || k != portalGoal || portalGym[k]) {
++	if (trigger != 0 || k < 0 || k != portalGoal || portalGym[k] || portalFar[k]) { /* (a far one: the exit fires under his feet) */
 +		return trigger;
 +	}
 +	portalGoal = -1;
@@ -3557,8 +3606,8 @@ index 000000000..273ac344f
 +	}
 +	portalGoal = best;
 +	if (best >= 0) {
-+		*wx = portalX[best];
-+		*wz = portalZ[best];
++		*wx = portalFar[best] ? tileX(portalT[best]) : portalX[best];
++		*wz = portalFar[best] ? tileZ(portalT[best]) : portalZ[best];
 +	}
 +}
 +
@@ -4878,7 +4927,7 @@ index 76b4e3659..0e6acbab0 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 5b2a2bb6c..0e0afcf72 100644
+index 5b2a2bb6c..7636734dd 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -1,8 +1,10 @@
@@ -4892,7 +4941,7 @@ index 5b2a2bb6c..0e0afcf72 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -501,8 +503,2056 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -501,8 +503,2079 @@ void tamerTickOverworld(int16_t instanceId)
  
  int8_t MOD_RUN_TOGGLE;  /* MOD (run button): R1 pressed once = run 40% faster until pressed again (map.c) */
  int8_t MOD_WALK_TOGGLE; /* MOD (run button): R2 pressed once = walk until pressed again */
@@ -5490,6 +5539,9 @@ index 5b2a2bb6c..0e0afcf72 100644
 +			dx = dy = 0;
 +			seen = 2;
 +		}
++		if (CURRENT_SCREEN == 17 && !isTriggerSet(236)) { /* Amida Forest with Centarumon's test on: no look ahead at the lanes */
++			dx = dy = 0;
++		}
 +		tapPanSeenX = b->panX;
 +		tapPanSeenY = b->panY;
 +		MOD_PAN_DRAG = (dx || dy) ? 6 : (MOD_PAN_DRAG > 0 ? MOD_PAN_DRAG - 1 : 0); /* a finger moving the view: it follows at once */
@@ -5508,6 +5560,25 @@ index 5b2a2bb6c..0e0afcf72 100644
 +	}
 +}
 +
++/* a tap on the partner's body while its bubble shows the badge: the same as a tap on the bubble (the box tapPickNpc gives an NPC) */
++static __attribute__((noinline)) int32_t tapAimPartner(int32_t sx, int32_t sy)
++{
++	Entity *e = ENTITY_TABLE[1];
++	int16_t x, y, z;
++	int32_t rad, dx, dy;
++
++	if (e == NULL || e->posData == NULL || isInvisible(e) != 0) {
++		return 0;
++	}
++	x = (int16_t)e->posData->location.vx;
++	y = (int16_t)e->posData->location.vy;
++	z = (int16_t)e->posData->location.vz;
++	worldPosToScreenPos2(&x, &y, &z);
++	dx = sx - x;
++	dy = sy - y;
++	rad = DIGI_PARA(e->type).radius;
++	return dx >= -30 - rad / 10 && dx <= 30 + rad / 10 && dy >= -66 - rad / 5 && dy <= 20 + rad / 12;
++}
 +static __attribute__((noinline)) uint32_t tapAimSteer(void) /* (extra RAM: the executable has no room) */
 +{
 +	volatile TapBlock *b = TAP_BLOCK;
@@ -5559,8 +5630,9 @@ index 5b2a2bb6c..0e0afcf72 100644
 +		/* the badge's position is the draw one: the picture's top left is its origin, a tap's is the centre */
 +		bdx = b->x - (MOD_BADGE_X + DRAWING_OFFSET_X - MOD_SCREEN_HALF);
 +		bdy = b->y - (MOD_BADGE_Y + DRAWING_OFFSET_Y - 0x78);
-+		/* the menu button (2: Triangle, as the pad opens the menu of the player) or the bubble with the Square badge (1: the quick care menu) */
-+		tapSquare = tapAimMenuHit(b->x, b->y) ? 2 : MOD_RING_BADGE > 0 && bdx >= -28 && bdx <= 10 && bdy >= -16 && bdy <= 16;
++		/* the menu button (2: Triangle, as the pad opens the menu of the player) or the bubble with the Square badge, or the partner under it (1: the quick care menu) */
++		tapSquare = tapAimMenuHit(b->x, b->y) ? 2 :
++		            MOD_RING_BADGE > 0 && ((bdx >= -28 && bdx <= 10 && bdy >= -16 && bdy <= 16) || tapAimPartner(b->x, b->y));
 +		if (tapSquare) {
 +			tapActive = 0;
 +			return 0;
@@ -6949,7 +7021,7 @@ index 5b2a2bb6c..0e0afcf72 100644
  {
  	int16_t rotation;
  	int16_t quadrant;
-@@ -590,6 +2640,10 @@ void tamerTickWalkingState(void)
+@@ -590,6 +2663,10 @@ void tamerTickWalkingState(void)
  		setTamerDirection((int16_t)(rotation + 0xc00));
  	}
  
@@ -6960,7 +7032,7 @@ index 5b2a2bb6c..0e0afcf72 100644
  	checkItemPickup();
  	checkMapInteraction();
  	if (modFeedTick()) { /* Square care is available only while ordinary field control remains. */
-@@ -666,6 +2720,10 @@ next:
+@@ -666,6 +2743,10 @@ next:
  	}
  }
  
@@ -6971,7 +7043,7 @@ index 5b2a2bb6c..0e0afcf72 100644
  void checkMapInteraction(void)
  {
  	int16_t collision;
-@@ -673,12 +2731,17 @@ void checkMapInteraction(void)
+@@ -673,12 +2754,17 @@ void checkMapInteraction(void)
  
  	collision = entityCheckCollision(&PARTNER_ENTITY.digimonEntity.entity,
  	                                 &TAMER_ENTITY.entity, 0, 0);
@@ -6990,7 +7062,7 @@ index 5b2a2bb6c..0e0afcf72 100644
  			TALKED_TO_ENTITY = collision;
  			removeTriangleMenu();
  			closeInventoryBoxes();
-@@ -694,7 +2757,7 @@ void checkMapInteraction(void)
+@@ -694,7 +2780,7 @@ void checkMapInteraction(void)
  		return;
  	}
  
