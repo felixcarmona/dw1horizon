@@ -1,4 +1,4 @@
-From 4f9fe7972489135590fa34c8901cf6fb0ea13a56 Mon Sep 17 00:00:00 2001
+From ba70bc0a2936dbe764c55cbfa4a5883d8921055c Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Thu, 24 Dec 2026 16:20:20 +0000
 Subject: [PATCH] World Map: a viewer of the island's screens and links, opened
@@ -309,7 +309,7 @@ index f10a2c15..742ac532 100644
 +}
 diff --git a/src/main/mod_world_map.c b/src/main/mod_world_map.c
 new file mode 100644
-index 00000000..81a1db38
+index 00000000..80437325
 --- /dev/null
 +++ b/src/main/mod_world_map.c
 @@ -0,0 +1,764 @@
@@ -474,7 +474,7 @@ index 00000000..81a1db38
 +		} else {
 +			member = modMapLast(place);
 +		}
-+		if (member == 0 || !((MOD_MAP_SEEN[member >> 3] >> (member & 7)) & 1)) {
++		if (member <= 0 || member >= MOD_MAP_BITS || modMapPlace(member) != place || !((MOD_MAP_SEEN[member >> 3] >> (member & 7)) & 1)) {
 +			member = 0;
 +			for (s = 0; s < MOD_MAP_BITS && !member; s++) {
 +				if (modMapPlace(s) == place && ((MOD_MAP_SEEN[s >> 3] >> (s & 7)) & 1)) {

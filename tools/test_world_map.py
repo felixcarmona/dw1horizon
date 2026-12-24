@@ -58,6 +58,7 @@ class Pack(unittest.TestCase):
         data = W.pack(ROOT, None, W.load_table())
         magic, nodes, links, _, hs = struct.unpack_from('<4sHHHH', data)
         self.assertEqual(magic, b'WMP1')
+        self.assertLessEqual(hs, 4, 'the viewer reads at most 4 header sectors')
         self.assertEqual(len(data) % W.SECTOR, 0)
         self.assertGreaterEqual(len(data), (hs + nodes) * W.SECTOR)   # (the sceneries' thumbnails follow)
         for i in range(nodes):

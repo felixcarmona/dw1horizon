@@ -33,7 +33,8 @@ else, in an old save, the first member they have visited, never one they have no
 `WMAP.DAT` packs every member's own thumbnail (a second u16[512] after the screen to node one: screen to sector), which is the
 size of the file's growth. The groups are the upper File City (TWNA: 204 and 168-179, the start of a new game) and the lower
 File City (TWNB: 180-203), which are two places joined by an exit; the Vault (310, 311), Mt. Infinity (312, 313) and the Great
-Canyon's three spots that change after the Nest falls (129 and 366, 36 and 367, 42 and 368). `modMapPlace` (map.c) lists them
+Canyon's three spots the story gives a later scenery (129 and the Fallen Nest 366, 36 and the Stone Bridge 367, 42 and the
+Canyon Crack 368). `modMapPlace` (map.c) lists them
 and `tools/test_world_map.py` checks that it is the table's list.
 
 ## Save

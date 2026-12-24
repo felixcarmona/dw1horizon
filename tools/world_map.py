@@ -260,6 +260,8 @@ def pack(root=ROOT, maps_dir=None, table=None, log=None):
         links.append((index[ra], index[rb], ends[0], ends[1], hidden))
     n_hdr = 16 + 12 * len(nodes) + 8 * len(links) + 4 * MAX_SCREEN
     hdr_sectors = (n_hdr + SECTOR - 1) // SECTOR
+    if hdr_sectors > 4:
+        raise SystemExit(f'world map: the header takes {hdr_sectors} sectors, the viewer reads at most 4 (mod_world_map.c)')
     # thumbnails in reading order (a view's thumbnails are near each other in the file)
     order = sorted(range(len(nodes)), key=lambda i: (nodes[i][1][1] // 4, nodes[i][1][0], nodes[i][1][1]))
     sector = {i: hdr_sectors + k for k, i in enumerate(order)}
