@@ -1,4 +1,4 @@
-From c11f5280695927b2926502643f1ace61e129659b Mon Sep 17 00:00:00 2001
+From 89e6e972e36047b40341af90f51ba1f7127e548e Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -26,15 +26,15 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/mod_feed.c             |   26 +-
  src/main/mod_lab_menu.inc       |   40 +-
  src/main/mod_qol.c              |   11 +
- src/main/mod_tapexits.inc       |  400 ++++++
- src/main/mod_tapmod.c           | 1195 ++++++++++++++++++
- src/main/mod_tapnav.inc         |  632 ++++++++++
+ src/main/mod_tapexits.inc       |  412 ++++++
+ src/main/mod_tapmod.c           | 1195 +++++++++++++++++
+ src/main/mod_tapnav.inc         |  632 +++++++++
  src/main/model.c                |    2 +
  src/main/new_game.c             |    5 +-
  src/main/overworld.c            |   31 +-
  src/main/script_common.c        |   72 +-
  src/main/script_textbox.c       |   41 +-
- src/main/tamer.c                | 2099 ++++++++++++++++++++++++++++++-
+ src/main/tamer.c                | 2110 ++++++++++++++++++++++++++++++-
  src/main/ui.c                   |    5 +
  src/main/utils2.c               |   32 +
  src/main/world_object.c         |    3 +
@@ -43,7 +43,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/std/std_main.c              |    2 +
  src/trn/trn_block.h             |   12 +-
  src/vs/vs_combat.c              |    2 +
- 38 files changed, 5905 insertions(+), 105 deletions(-)
+ 38 files changed, 5928 insertions(+), 105 deletions(-)
  create mode 100644 src/main/mod_tapexits.inc
  create mode 100644 src/main/mod_tapmod.c
  create mode 100644 src/main/mod_tapnav.inc
@@ -2510,10 +2510,10 @@ index 914669cba..fa6896ba7 100644
  /* the tallies' skip hint (patch 0333): "Press × to skip" in a row of its own at the bottom of the box that counts (the
 diff --git a/src/main/mod_tapexits.inc b/src/main/mod_tapexits.inc
 new file mode 100644
-index 000000000..ed3c5a88a
+index 000000000..1a36a2bd0
 --- /dev/null
 +++ b/src/main/mod_tapexits.inc
-@@ -0,0 +1,400 @@
+@@ -0,0 +1,412 @@
 +/* the exits that are script sections: {screen, trigger value, condition}, from the game's scripts (`dws.py
 + * decompile-all`) and the story's own step handlers, which run before them. A condition is a tree of tests on the game's state: node t if it holds, else f, down to EXIT_YES
 + * (the section warps) or EXIT_NO (it does not, so no portal for now) */
@@ -2669,6 +2669,17 @@ index 000000000..ed3c5a88a
 +	{ EXIT_TRIG, 0, 393, -2, 144 },
 +	{ EXIT_TRIG, 0, 321, -1, 125 },
 +	{ EXIT_TRIG, 0, 727, 146, -1 },
++	/* the new screens' own step handlers (story/mods), by hand: 148 the rockslide cleared or the bridge crossed; 150 Whamon or
++	 * Factorial Town reopened; 156 the Overdell gate */
++	{ EXIT_TRIG, 0, 106, -2, 43 },
++	{ EXIT_TRIG, 0, 328, -2, -1 },
++	{ EXIT_TRIG, 0, 224, -2, 149 },
++	{ EXIT_PEQ, 2, 16, -2, -1 },
++	{ EXIT_TRIG, 0, 50, 151, -1 },
++	{ EXIT_TRIG, 0, 96, -2, 152 },
++	{ EXIT_TRIG, 0, 185, -2, 153 },
++	{ EXIT_TRIG, 0, 103, -2, 154 },
++	{ EXIT_TRIG, 0, 106, 155, -2 },
 +};
 +static const struct { uint16_t screen; uint8_t value; int16_t cond; } SCRIPT_EXITS[] = {
 +	{ 0, 51, -2 },
@@ -2913,6 +2924,7 @@ index 000000000..ed3c5a88a
 +	{ 253, 52, -2 },
 +	{ 254, 51, -2 },
 +	{ 254, 52, -2 },
++	{ 303, 51, -2 }, { 317, 51, 148 }, { 335, 51, 156 }, { 353, 51, 148 }, { 356, 51, 150 },
 +};
 diff --git a/src/main/mod_tapmod.c b/src/main/mod_tapmod.c
 new file mode 100644
@@ -5114,7 +5126,7 @@ index 76b4e3659..0e6acbab0 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 5b2a2bb6c..ee079fff6 100644
+index 5b2a2bb6c..7c373f050 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -1,8 +1,10 @@
@@ -5128,7 +5140,7 @@ index 5b2a2bb6c..ee079fff6 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -501,8 +503,2085 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -501,8 +503,2095 @@ void tamerTickOverworld(int16_t instanceId)
  
  int8_t MOD_RUN_TOGGLE;  /* MOD (run button): R1 pressed once = run 40% faster until pressed again (map.c) */
  int8_t MOD_WALK_TOGGLE; /* MOD (run button): R2 pressed once = walk until pressed again */
@@ -5395,10 +5407,20 @@ index 5b2a2bb6c..ee079fff6 100644
 +
 +/* the tile chest i is used from, -1 when there is none or it has been emptied: an empty one is no goal of a tap (a tap
 + * beside the Tamer standing at it would open it again and again), nor has it a column (mod_tapmod.c) */
++static int8_t tapChestShut = -1; /* the chest last opened (tamerTickTakeChest) */
 +__attribute__((noinline)) int32_t tapAimChestTile(int32_t i)
 +{
 +	if (CHEST_ARRAY[i].item == ITEM_NONE || CHEST_ARRAY[i].isTaken) {
 +		return -1;
++	}
++	if (i == tapChestShut) { /* shut with its item still in it (the bag was full): no goal either until he has stepped away */
++		int16_t tx, ty;
++
++		getModelTile(&TAMER_ENTITY.entity.posData->location, &tx, &ty);
++		if (TAMER_STATE == 14 || (abs(tx - CHEST_ARRAY[i].tileX) <= 2 && abs(ty - CHEST_ARRAY[i].tileY) <= 2)) {
++			return -1;
++		}
++		tapChestShut = -1;
 +	}
 +	return CHEST_ARRAY[i].tileY * 100 + CHEST_ARRAY[i].tileX;
 +}
@@ -7214,7 +7236,7 @@ index 5b2a2bb6c..ee079fff6 100644
  {
  	int16_t rotation;
  	int16_t quadrant;
-@@ -590,6 +2669,10 @@ void tamerTickWalkingState(void)
+@@ -590,6 +2679,10 @@ void tamerTickWalkingState(void)
  		setTamerDirection((int16_t)(rotation + 0xc00));
  	}
  
@@ -7225,7 +7247,7 @@ index 5b2a2bb6c..ee079fff6 100644
  	checkItemPickup();
  	checkMapInteraction();
  	if (modFeedTick()) { /* Square care is available only while ordinary field control remains. */
-@@ -666,6 +2749,11 @@ next:
+@@ -666,6 +2759,11 @@ next:
  	}
  }
  
@@ -7237,7 +7259,7 @@ index 5b2a2bb6c..ee079fff6 100644
  void checkMapInteraction(void)
  {
  	int16_t collision;
-@@ -673,12 +2761,17 @@ void checkMapInteraction(void)
+@@ -673,12 +2771,17 @@ void checkMapInteraction(void)
  
  	collision = entityCheckCollision(&PARTNER_ENTITY.digimonEntity.entity,
  	                                 &TAMER_ENTITY.entity, 0, 0);
@@ -7257,7 +7279,7 @@ index 5b2a2bb6c..ee079fff6 100644
  			TALKED_TO_ENTITY = collision;
  			removeTriangleMenu();
  			closeInventoryBoxes();
-@@ -694,7 +2787,7 @@ void checkMapInteraction(void)
+@@ -694,7 +2797,7 @@ void checkMapInteraction(void)
  		return;
  	}
  
@@ -7266,6 +7288,14 @@ index 5b2a2bb6c..ee079fff6 100644
  	if (trigger == 120) {
  		if (((PARTNER_PARA.condition & 8) != 0) &&
  		    (IS_SCRIPT_PAUSED == 1)) {
+@@ -1699,6 +3802,7 @@ void tamerTickTakeChest(void)
+ 		unsetCameraFollowPlayer();
+ 		entityLookAtLocation(ENTITY_TABLE[0],
+ 				     &CHEST_ARRAY[INTERACTED_CHEST].location);
++		tapChestShut = INTERACTED_CHEST; /* MOD (tap mode) */
+ 		clearTextSubArea(&textRect);
+ 		drawString(DIGIMON_NAME(0), 0, 0xc);
+ 		if (CHEST_ARRAY[INTERACTED_CHEST].isTaken == 0) {
 diff --git a/src/main/ui.c b/src/main/ui.c
 index 6f789b137..cde12511d 100644
 --- a/src/main/ui.c
