@@ -1,0 +1,39 @@
+From 20bdd7278c8d7efb2a6402162999ec6f92ef7808 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 24 Dec 2026 09:58:33 +0000
+Subject: [PATCH] Buff disks: a disk never takes a stat past 999 up to Ultimate
+ or 1200 as a Mega
+
+On top of the battle-start x1.3, a buff disk stops at the partner's level ceiling (the Mega ceiling of its own stats). A stat already above it is not lowered.
+---
+ src/main/main.c | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/src/main/main.c b/src/main/main.c
+index 7870977..158004d 100644
+--- a/src/main/main.c
++++ b/src/main/main.c
+@@ -6456,11 +6456,18 @@ void renderThrownItem(int32_t instanceId)
+ 	renderOverworldItem(&item);
+ }
+ 
+-/* MOD (buff disks): the gain of a disk: `amount`, cut so the stat stops at `limit`, never negative (all in 32 bits) */
++/* MOD (buff disks): the gain of a disk: `amount`, cut so the stat stops at `limit` (the battle-start x1.3) and at the
++   ceiling of the partner's level (999 up to Ultimate, 1200 as a Mega, as for its own stats: <dw/caps.h>); a stat already
++   above either is never lowered, it gains nothing (all in 32 bits) */
+ static int16_t buffDiskGain(int16_t cur, int16_t limit, int16_t amount)
+ {
+-	int32_t gain = (int32_t)limit - cur;
++	int32_t ceiling = RAISE_CAP_OF_LEVEL(DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type).level, 0);
++	int32_t gain;
+ 
++	if (limit > ceiling) {
++		limit = ceiling;
++	}
++	gain = (int32_t)limit - cur;
+ 	if (gain > amount) {
+ 		gain = amount;
+ 	}
+-- 
+2.55.0
+

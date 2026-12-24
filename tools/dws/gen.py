@@ -903,7 +903,7 @@ class Program(Ext):
 
     def trigger_write(self, n, c, env=None):
         if env is not None and env.port: return
-        if not 717 <= n <= 788 and not 0x9000 <= n < 0x9020:    # 0x9000 + n: the card rivals beaten (include/dw/ids.h)
+        if not 717 <= n <= 788 and not 0x9000 <= n < 0x9020 and not 0x9100 <= n < 0x9180:    # 0x9000 + n: the card rivals beaten; 0x9100 + n: the shop stock of the items 128.. (include/dw/ids.h)
             self.warn.add(c, f'trigger {n} is used by the game', 'only 717-788 are free for new content (docs/mods/dws.md); name a game trigger with `alias flag`')
 
     def b_walk(self, env, c, a, run=False):

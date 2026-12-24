@@ -1,0 +1,143 @@
+From 233f1b0acf2196d8abcedc57d0600722b2505823 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 24 Dec 2026 11:06:30 +0000
+Subject: [PATCH] Item Keeper: stores every item past 130 too (the evolution
+ items and the LB disks)
+
+The counts of items 131..158 are the new record SAVE_TAG_KEEPER_EXT (0x0012, 28 bytes: 131..143 exist, 144..158 are reserved at 0 for future items) of the inline extension; items 128..130 stay in the v1 payload's bytes 0x4E1... An older save has no record and loads them as 0. A save that holds one of them is refused by the original executable (inverted checksum), like one with an item past 127. The daily ground pickup bitset keeps 70 bytes (ids 0..559; the registry ends at 501) to make room: SAVE_RECORDS_MAX 1118 -> 1092.
+---
+ include/dw/item.h      |  9 ++++++---
+ include/dw/save_tags.h |  1 +
+ src/main/main_menu.c   | 20 ++++++++++++++++++--
+ src/shop/script_menu.c |  2 +-
+ 4 files changed, 26 insertions(+), 6 deletions(-)
+
+diff --git a/include/dw/item.h b/include/dw/item.h
+index 7b7838bb..ba3aef20 100644
+--- a/include/dw/item.h
++++ b/include/dw/item.h
+@@ -92,9 +92,12 @@ void removeItem(ItemId type, uint8_t amount);
+ uint8_t getItemCount(ItemId type);
+ /* MOD: the Item Keeper's stored amount of an item (0..NUM_ITEMS-1): SCRIPT_STATE.smth[0x54 + id] for the disc's 128,
+  * MOD_KEEPER_NEW for the items past them (saved in the v1 payload's bytes 0x4E1.., main_menu.c) */
+-#define NUM_KEEPER_NEW (NUM_ITEMS - NUM_ORIGINAL_ITEMS)
+-/* the v1 payload has room for three of those counts; the Item Keeper does not take an item past them (the claw) */
++#define NUM_KEEPER_IDS 159 /* the Item Keeper has a count for every id below this: NUM_ITEMS now, 144..158 reserved (0, unused) */
++#define NUM_KEEPER_NEW (NUM_KEEPER_IDS - NUM_ORIGINAL_ITEMS)
++/* the v1 payload has room for three of those counts (items 128..130); the others (131..) are saved in the extension's
++ * SAVE_TAG_KEEPER_EXT record */
+ #define NUM_KEEPER_SAVED 3
++#define NUM_KEEPER_EXT (NUM_KEEPER_NEW - NUM_KEEPER_SAVED)
+ extern uint8_t MOD_KEEPER_NEW[NUM_KEEPER_NEW];
+ uint8_t *keeperCount(int32_t item);
+ void sortItemsById(ItemId *data, long count);
+@@ -109,7 +112,7 @@ int32_t pickupItem(int16_t itemId);
+ /* Stable IDs are authored in content/ground-items.json and carried by SPAWN_ITEM_DAILY.
+  * Only this per-day bitset is resident. IDs are append-only save state; never renumber them.
+  * The build checks every spawn and the bound against this target's header. */
+-#define MOD_GROUND_PICKUP_MAX 1024
++#define MOD_GROUND_PICKUP_MAX 560 /* ids 0..559: the registry has 502 spots (0..501); the save keeps 70 bytes of them */
+ extern uint8_t MOD_GROUND_PICKED[MOD_GROUND_PICKUP_MAX / 8];
+ void modForgetGroundPicked(void);
+ void spawnDailyItem(ItemId type, int16_t tileX, int16_t tileY, int32_t pickupId);
+diff --git a/include/dw/save_tags.h b/include/dw/save_tags.h
+index ab9c2d74..bfb9d562 100644
+--- a/include/dw/save_tags.h
++++ b/include/dw/save_tags.h
+@@ -38,6 +38,7 @@
+ #define SAVE_TAG_TAMER_LOOK		0x000F /* MOD_TAMER_STATE: u8 look (0 = the original tamer), hair colour, face, shirt (0 = the original), shirt colour, trousers, their colour, shoes, their colour, backpack (0 = the original, 1 = none), its colour, hands (1 = small); older saves end earlier */
+ #define SAVE_TAG_PARTNER_LINE		0x0010 /* MOD_LINE_RECORD (83) bytes: u8 forms in use (0..5), u8 rewinds this egg used, u8 levels rewound out of (bit n; bit 7: this egg had its remodel; bit 0: its rewrite), then 5 x 16 bytes, each the fields {species, hp, mp, off, def, speed, brain, lifetime, age, weight} packed low bit first in 10, 15, 15, 14, 14, 14, 14, 15, 8, 8 bits: the state each form of the line arrived with, newest (the current form) first (mod_qol.h, modPartnerLineRecord) */
+ #define SAVE_TAG_CARD_COPIES		0x0011 /* u8[CARD_EXTRA_BYTES] MOD_CARD_EXTRA (cards.h): the high three bits of the counts of cards 1..64, then cards 66.. three to 20 bits (c0 + 100 c1 + 10000 c2); supersedes SAVE_TAG_CARD_COUNTS, which is still read */
++#define SAVE_TAG_KEEPER_EXT		0x0012 /* u8[NUM_KEEPER_EXT] the Item Keeper's counts of the items 131.. (those of 128..130 are v1 payload bytes 0x4E1..) */
+ #define SAVE_TAG_REQUIRED		0x8000
+ #define SAVE_TAG_TECHNIQUE_LAYOUT	0x8003 /* u8: 1 = option A animation slots, 2 = and the learned bits 64..87 are the new rows' techniques, 3 = and 88..103; required to prevent silent downgrade substitution */
+ /* engine tier 2 */
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index b92876d3..f1459578 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -252,7 +252,9 @@ SAVE_LAYOUT_CHECK(extHead, sizeof(SaveExtHead) == 12);
+                          2 * (NUM_DIGIMON / 8) + MOD_OPT_BYTES + 4 + sizeof(MOD_GROUND_PICKED) + 4 + 4 + 8 + \
+                          CARD_EXTRA_BYTES /* SAVE_TAG_CARD_COPIES, in the place of SAVE_TAG_CARD_COUNTS */ + 12 + \
+                          4 + TAMER_STATE_SIZE /* the tamer's look */ + 4 + MOD_LINE_RECORD /* the partner's line */ + \
+-                         4 + 1 /* SAVE_TAG_TECHNIQUE_LAYOUT */ - (4 + 80) /* SAVE_TAG_REGISTERED, no longer written */)
++                         4 + 1 /* SAVE_TAG_TECHNIQUE_LAYOUT */ + 4 + NUM_KEEPER_EXT /* the Item Keeper's counts past 130 */ - (4 + 80) /* SAVE_TAG_REGISTERED, no longer written */)
++SAVE_LAYOUT_CHECK(keeperIds, NUM_ITEMS <= NUM_KEEPER_IDS && NUM_KEEPER_EXT == NUM_KEEPER_IDS - 131); /* a new item needs a reserved counter, or a bigger NUM_KEEPER_IDS */
++SAVE_LAYOUT_CHECK(groundBits, MOD_GROUND_PICKUP_MAX % 8 == 0 && MOD_GROUND_PICKUP_MAX >= 502); /* whole bytes; the registry (content/ground-items.json) must fit */
+ SAVE_LAYOUT_CHECK(recordsFit, SAVE_RECORDS_MAX <= SAVE_INLINE_BYTES);
+ SAVE_LAYOUT_CHECK(registeredOffset, __builtin_offsetof(SaveFile, saves[0].battleRegistrationData) == REGISTERED_SAVE_OFFSET &&
+                   sizeof(((SavegamePayload *)0)->battleRegistrationData) == REGISTERED_COUNT * sizeof(RegisteredDigimon)); /* MOD (departed partner) */
+@@ -4604,6 +4606,7 @@ void loadSavegame(SavegamePayload *savegame)
+ 	memcpy(SCRIPT_STATE_PTR, savegame->scriptState, 0x17C);
+ 	/* MOD (card duels): the deck and the rivals beaten, in the bytes after the version word (zero in a save without one) */
+ 	memcpy(&SCRIPT_STATE_PTR->pstats[DUEL_DECK_PSTAT], savegame->unknown4E4 + 5, DUEL_SAVED_PSTATS);
++	memset(MOD_KEEPER_NEW, 0, sizeof(MOD_KEEPER_NEW)); /* the counts past 130 come from SAVE_TAG_KEEPER_EXT (absent: 0) */
+ 	memcpy(MOD_KEEPER_NEW, savegame->keeperNew, NUM_KEEPER_SAVED); /* MOD: older saves and new games hold 0 there */
+ 	memset(MOD_CARD_EXTRA, 0, sizeof(MOD_CARD_EXTRA));
+ 	for (i = 0; i < 6; i++) {
+@@ -5210,6 +5213,7 @@ static void prepareSaveFile(int32_t fromRam)
+ 	int16_t screens[2];
+ 	int16_t inventory[30];
+ 	int32_t partnerType;
++	int32_t keeperPast130 = 0; /* MOD (Item Keeper) */
+ 	uint8_t options[MOD_OPT_BYTES]; /* MOD (options) */
+ 	int16_t swap[3];
+ 	int32_t size;
+@@ -5276,6 +5280,7 @@ static void prepareSaveFile(int32_t fromRam)
+ 		/* MOD (99 copies): the counts' high parts and the new cards; SAVE_TAG_CARD_COUNTS is no longer written */
+ 		p = putRecord(p, SAVE_TAG_CARD_COPIES, MOD_CARD_EXTRA, sizeof(MOD_CARD_EXTRA));
+ 		p = putRecord(p, SAVE_TAG_CARD_STOCK, MOD_CARD_STOCK, sizeof(MOD_CARD_STOCK));
++		p = putRecord(p, SAVE_TAG_KEEPER_EXT, MOD_KEEPER_NEW + NUM_KEEPER_SAVED, NUM_KEEPER_EXT); /* MOD (Item Keeper, items 131..) */
+ 		p = putRecord(p, SAVE_TAG_TAMER_LOOK, MOD_TAMER_STATE, TAMER_STATE_SIZE); /* MOD (tamer looks) */
+ 		{ uint8_t line[MOD_LINE_RECORD]; modPartnerLineRecord(line, 0); p = putRecord(p, SAVE_TAG_PARTNER_LINE, line, sizeof(line)); } /* MOD (partner rewind) */
+ 	}
+@@ -5296,7 +5301,12 @@ static void prepareSaveFile(int32_t fromRam)
+ 	*(int32_t *)(e + size - 4) = createByteSum(e, size - 4);
+ 	inlineExtension(0, 1);
+ 	savegame->checksum = createSavegameChecksum(0);
+-	if (needsNewExecutable(partnerType, screens[0], screens[1], inventory)) {
++	for (i = NUM_KEEPER_SAVED; fromRam && i < NUM_KEEPER_NEW; i++) { /* MOD (Item Keeper): counts only the extension holds: the original would lose them */
++		if (MOD_KEEPER_NEW[i] != 0) {
++			keeperPast130 = 1;
++		}
++	}
++	if (needsNewExecutable(partnerType, screens[0], screens[1], inventory) || keeperPast130) {
+ 		savegame->checksum = ~savegame->checksum;
+ 	}
+ 	SAVE_FILE.saves[1] = SAVE_FILE.saves[0];
+@@ -5569,6 +5579,7 @@ static int32_t isRecordKnown(int32_t tag)
+ 	case SAVE_TAG_TAMER_LOOK:
+ 	case SAVE_TAG_PARTNER_LINE:
+ 	case SAVE_TAG_GROUND_PICKUP_BITS:
++	case SAVE_TAG_KEEPER_EXT:
+ 	case SAVE_TAG_TECHNIQUE_LAYOUT:
+ 		return 1;
+ 	}
+@@ -5676,6 +5687,11 @@ static void applyRecords(uint8_t *e)
+ 				modPartnerLineRecord(d, 1);
+ 			}
+ 			break;
++		case SAVE_TAG_KEEPER_EXT: /* MOD (Item Keeper): a record of another length fills what it has, the rest stays 0 */
++			for (i = 0; i < NUM_KEEPER_EXT && i < len; i++) {
++				MOD_KEEPER_NEW[NUM_KEEPER_SAVED + i] = d[i];
++			}
++			break;
+ 		case SAVE_TAG_GROUND_PICKUP_BITS:
+ 			n = len < sizeof(MOD_GROUND_PICKED) ? len : sizeof(MOD_GROUND_PICKED);
+ 			for (i = 0; i < n; i++) {
+diff --git a/src/shop/script_menu.c b/src/shop/script_menu.c
+index 88621ff0..c9e166f5 100644
+--- a/src/shop/script_menu.c
++++ b/src/shop/script_menu.c
+@@ -2175,7 +2175,7 @@ next:;
+ 			i = INVENTORY.types.array[j];
+ 			c = INVENTORY.amounts.array[j];
+ 			*out++ = i;
+-			if (i < NUM_ORIGINAL_ITEMS + NUM_KEEPER_SAVED && *keeperCount(i) != econCap(MOD_ECON_STACK_CAP, 255)) { /* MOD: keeperCount, items past 128 too; no room to save a fourth */
++			if (*keeperCount(i) != econCap(MOD_ECON_STACK_CAP, 255)) { /* MOD: keeperCount, items past 128 too */
+ 				*out++ = c | 0x80;
+ 			} else {
+ 				*out++ = c;
+-- 
+2.55.0
+

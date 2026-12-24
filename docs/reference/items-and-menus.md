@@ -16,7 +16,7 @@ RAM addresses are those of the original USA executable. The `ITEM_PARA` record l
   each effect (HP, stats, energy, weight, sickness) are in the item table below. Using
   an item in the field means "giving" it to the partner (who may refuse it); in battle
   it means throwing it at them.
-- Normal shops sell whatever the map script's *triggers* `0x180+id` mark, at the price
+- Normal shops sell whatever the map script's *triggers* `0x180+id` mark (the items 128..254: `0x9100 + (id - 128)`, a bit of the scratch registers w48..w55, see "Stock" below), at the price
   in `ITEM_PARA.value` (−10 % with a baby partner), and buy at half price. The card
   shop, recycling (items lost on death), the merit shop, the item keeper (a bank of 128
   counters), the jukebox, Birdramon and Mojyamon live in `src/shop/script_menu.c`,
@@ -153,10 +153,10 @@ happiness +2 (`item.c:2894`). Stat caps are 9999 HP/MP and 999 for the rest.
 | 12 | Sup.restore | 1 | FB | 9500 | revives, cures status effects in battle, HP to max | merit 100; kit ×50 |
 | 13 | Bandage | 1 | F | 200 | always cures injury; sickness with 20 % (`handleMedicineHealing(3,2)`) | shops |
 | 14 | Medicine | 1 | F | 1000 | always cures injury and sickness (`(3,10)`) | shops; Mojyamon |
-| 15 | Off. Disk | 3 | B | 500 | ATK +100 in combat, stopping at the battle-start ATK ×1.3 (`handleBuffDisks`, `main.c`; was +20) | shops |
-| 16 | Def. Disk | 3 | B | 500 | DEF +100, same cap (was +20) | shops |
+| 15 | Off. Disk | 3 | B | 500 | ATK +100 in combat, stopping at the battle-start ATK ×1.3 and at 999 (1200 for a Mega; a stat above that is not lowered) (`handleBuffDisks`, `main.c`; was +20) | shops |
+| 16 | Def. Disk | 3 | B | 500 | DEF +100, same caps (was +20) | shops |
 | 17 | Hispeed dsk | 3 | B | 500 | SPD +100, same cap (was +20) | shops; Mojyamon asks |
-| 18 | Omni Disk | 3 | B | 3000 | ATK, DEF and SPD +100 each, every stat stopping at its own battle-start ×1.3 like the other six disks (was +20 with no cap) | shops |
+| 18 | Omni Disk | 3 | B | 3000 | ATK, DEF and SPD +100 each, every stat stopping at its own battle-start ×1.3 and the 999 / 1200 ceiling, like the other six disks (was +20 with no cap) | shops |
 | 19 | S.Off.disk | 3 | B | 4000 | ATK +200, cap ×1.3 (was +50) | shops; Mojyamon gives |
 | 20 | S.Def.disk | 3 | B | 4000 | DEF +200, same cap (was +50) | shops; Mojyamon gives |
 | 21 | S.speed.disk | 3 | B | 4000 | SPD +200, same cap (was +50) | shops; Mojyamon gives |
@@ -182,7 +182,7 @@ happiness +2 (`item.c:2894`). Stat caps are 9999 HP/MP and 999 for the rest.
 | 41 | Supercarrot | 2 | F | 500 | energy +10, training bonus flag `0x29` value 12 for 6×1200 frames, weight −2 | shops; Mojyamon asks |
 | 42 | Hawk radish | 2 | F | 500 | energy +15, bonus flag `0x16` value 12, 6×1200 frames, weight +3 | shops |
 | 43 | Spiny green | 2 | F | 1000 | energy +12, tiredness −50, weight +2 | shops |
-| 44 | Digimushrm | 2 | F | 100 | energy +12, weight +1 | Mojyamon asks |
+| 44 | Digimushrm | 2 | F | 30 | energy +12, weight +1 | Mojyamon asks |
 | 45 | Ice mushrm | 2 | F | 1000 | energy +12, discipline +30, 5 % chance of sickness, weight −1 | |
 | 46 | Deluxmushrm | 2 | F | 5000 | energy +24, ATK/DEF/SPD/BRN +15, max HP/MP +150, weight +1 | recyclable |
 | 47 | Digipine | 2 | F | 1000 | energy +48, bonus flag `0x3F` value 15, 6×1200 frames, weight +2 | |
@@ -277,6 +277,9 @@ happiness +2 (`item.c:2894`). Stat caps are 9999 HP/MP and 999 for the rest.
 | 138 | Longsword | 4 | – | 0 | `handleEvoItems` (`MOD_EVO_ITEMS`) | evolution item: a Champion partner becomes Knightmon; `ITEM_FLAG_KEPT`, cannot be dropped or sold; icon `content/item-icons/138.txt`, palette row 8; obtaining undecided (no shop, no drop) |
 | 139 | Mega Horn | 4 | – | 0 | `handleEvoItems` (`MOD_EVO_ITEMS`) | evolution item: a Champion partner becomes MegaKabuterimon; `ITEM_FLAG_KEPT`, cannot be dropped or sold; icon `content/item-icons/139.txt`, palette row 12; obtaining undecided (no shop, no drop) |
 | 140 | Gran Jaw | 4 | – | 0 | `handleEvoItems` (`MOD_EVO_ITEMS`) | evolution item: a Champion partner becomes Okuwamon; `ITEM_FLAG_KEPT`, cannot be dropped or sold; icon `content/item-icons/140.txt`, palette row 4; obtaining undecided (no shop, no drop) |
+| 141 | LB.Off Disk | 3 | B | 9999 | ATK +100 in combat, stopping only at 1300 (no battle-start ×1.3, no 999 / 1200 level ceiling; a stat above 1300 is not lowered) (`handleBuffDisks` case `0x8d`, `lbDiskGain`, `main.c`) | sold only at the Secret Item Shop while Mamemon keeps it (Omni Disk 3000 + the three LB disks 9999 each); no reward; not storable at the Item Keeper; icon `content/item-icons/141.txt`, own palette row 0 (blue with a red accent, VRAM 240,504; `content/item-icons/palettes.json`) |
+| 142 | LB.Def Disk | 3 | B | 9999 | DEF +100, same ceiling of 1300 (case `0x8e`) | same; icon `142.txt`, own palette row 1 (blue with grey) |
+| 143 | LB.Speed Disk | 3 | B | 9999 | SPD +100, same ceiling of 1300 (case `0x8f`) | same; icon `143.txt`, own palette row 2 (blue with green) |
 
 Evolution items 71–114 (`handleEvoItems`, `item.c:2179`): the target is
 `EVOLUTION_ITEM_TARGET[id-71]` and its level must be exactly the partner's
@@ -365,8 +368,14 @@ consumed (`partner.c:497`). "Merit N" = bought in the merit shop for N points;
   opens `openShop` or, with `TRIGGER_3` set, `openRecycleShop`
   (`script_interp.c:355-357`). The lists are stored in `ITEM_MENU_LEFT/RIGHT` as
   `{id, amount|0x80 buyable}` pairs.
-- Stock: `shopFillBuyItemList` (`script_common.c:660`) walks the 128 items and offers
-  those with trigger `0x180+id`; it is only marked buyable if `value ≤ MONEY` and it
+- Stock: `shopFillBuyItemList` (`script_common.c:660`) walks every item up to `NUM_ITEMS` and offers
+  those `shopSells` says the script marked: trigger `0x180+id` for the disc's 128 items, and for the items past
+  127 (the LB disks sold by Mamemon's secret shop) trigger `0x9100 + (id - 128)`, bit n of w48..w55 (`getTriggerOffset`;
+  scratch, not saved, zero at boot: `shop(...)` sets the bits, opens the shop and clears them, so a stock is never
+  "sold out" and nothing is saved; in the disc's range `0x180+id` ends at 511 and 512 is the raised flags, which is why the
+  new ids needed a range of their own). `openShop` tests the same list for "nothing to sell". The
+  story compiler's `shop(Item.X, ...)` takes ids 0..254 and picks the trigger itself (`tools/dws/py/lower.py`,
+  `shop_trigger`). The buy list box holds 128 rows (`allocateItemMenuBox(.., 0x100, ..)`). It is only marked buyable if `value ≤ MONEY` and it
   fits (free slot or stack < 99). Those triggers are set by the map script, not the exe.
 - Buy price `ITEM_PARA.value`; with a baby partner (`BABY_IDS`) the unit price is
   `value×90/100` and the accumulated difference goes to `SHOP_VARIABLE` (`:1478-1484`).
@@ -407,7 +416,7 @@ consumed (`partner.c:497`). "Merit N" = bought in the merit shop for N points;
 ### Item keeper, Mojyamon, Birdramon, jukebox
 
 - Routine 11, `tickItemKeeper` (`script_menu.c:818`): bank of 128 counters
-  (`smth[84+id]`, cap 99; this build adds `MOD_KEEPER_NEW` for items 128.., both through `keeperCount(id)`) against the inventory; left "Keeping", right "In hand";
+  (`smth[84+id]`, cap 99; this build adds `MOD_KEEPER_NEW` for items 128.., both through `keeperCount(id)`; every item id up to `NUM_ITEMS` can be stored) against the inventory; left "Keeping", right "In hand";
   ✕ (`CONFIRM_BUTTON`, bit `0x40` in USA) moves 1, ○ (`ALT_BUTTON`, `0x20`) 10, □ (`0x80`)
   the whole stack (`keeperMoveOne/Ten/Stack` `:1987-2160`), respecting slots and the 99
   caps on both sides.

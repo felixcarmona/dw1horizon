@@ -1,0 +1,60 @@
+{
+ "_": "Palette rows of the items that own one (tools/item_icon_art.py writes them into VRAM 240,504; setItemTexture reads them from item 141 on). Row i is item first_item + i; entry 0 is transparent (null), unused entries are null; colours are 5 bits per channel, written as 8-bit.",
+ "first_item": 141,
+ "rows": [
+  [
+   null,
+   "#080829",
+   "#10104a",
+   "#101063",
+   "#10107b",
+   "#19217b",
+   "#31315a",
+   "#7b1010",
+   "#520d08",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   null,
+   "#080829",
+   "#10104a",
+   "#101063",
+   "#10107b",
+   "#19217b",
+   "#31315a",
+   "#626262",
+   "#414141",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   null,
+   "#080829",
+   "#10104a",
+   "#101063",
+   "#10107b",
+   "#19217b",
+   "#31315a",
+   "#0e7b08",
+   "#0b5204",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ ]
+}

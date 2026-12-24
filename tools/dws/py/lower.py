@@ -2215,6 +2215,10 @@ class Body:
         raise self.err(c, f'unknown function "{name}"', 'see typings/dw/__init__.pyi (the story language), or raw.<command>(...)')
 
     SHOP_STOCK = 384                              # trigger 0x180 + item id: the items the shop sells (openShop, script_common.c)
+    SHOP_WSTOCK = 0x9100                          # items 128..255: trigger 0x9100 + (id - 128), a bit of w48..w55 (getTriggerOffset)
+
+    def shop_trigger(self, item):
+        return self.SHOP_STOCK + item if item < 128 else self.SHOP_WSTOCK + item - 128
 
     def shop(self, c, kw, I):
         """`shop(Item.A, Item.B)`: the NPC being talked to opens its shop with these items; `keeper.shop(...)`: that NPC
@@ -2232,13 +2236,13 @@ class Body:
                            'or name the keeper: keeper.shop(Item.A, ...) (a counter\'s use tile)')
         if kw or not c.args: raise self.err(c, 'shop(Item.A, Item.B, ...): the items it sells')
         ids = [self.m.enum_id('item', a) for a in c.args]
-        bad = next((a for k, a in enumerate(c.args) if not 0 <= ids[k] < 128), None)
-        if bad is not None: raise self.err(bad, 'a shop sells the items 0-127 (Item.X)')
+        bad = next((a for k, a in enumerate(c.args) if not 0 <= ids[k] < 255), None)
+        if bad is not None: raise self.err(bad, 'a shop sells the items 0-254 (Item.X)')
         dup = next((a for k, a in enumerate(c.args) if ids[k] in ids[:k]), None)
         if dup is not None: raise self.err(dup, 'this item is already in the shop')
         ent = self.m.npcs[owner]['entity']
         tag = re.sub(r'\W', '_', os.path.splitext(os.path.basename(self.m.path))[0])     # (one name per file: two files' shops may share an item)
-        for i in ids: self.m.aliases_dws.add(f'alias flag py_stock_{tag}_{i} = {self.SHOP_STOCK + i};')     # (the game's own triggers, named)
+        for i in ids: self.m.aliases_dws.add(f'alias flag py_stock_{tag}_{i} = {self.shop_trigger(i)};')     # (the game's own triggers, named)
         return [f'{I}py_stock_{tag}_{i} = true;' for i in ids] + \
             [f'{I}engine.picker_mode = false;', f'{I}engine.arg = {ent};', f'{I}call_routine(routine("shop"));'] + \
             [f'{I}py_stock_{tag}_{i} = false;' for i in ids]

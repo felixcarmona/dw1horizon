@@ -1,0 +1,41 @@
+From d32cb4ed1734062cd2cf1302fcf5b1d0b40a8db8 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 24 Dec 2026 11:48:20 +0000
+Subject: [PATCH] Ground pickups: Digimushroom spots are not limited to once a
+ day (except Amida Forest)
+
+The story compiler gives an unlimited Digimushroom spot a plain SPAWN_ITEM (no bit) and numbers the daily bits of the limited spots from 0, so the daily bitset holds 176 bits (22 bytes) instead of 560. The registry IDs do not change. A save made before it reads its picked-today bits in the old numbering until midnight clears them. SAVE_RECORDS_MAX 1092 -> 1044.
+---
+ include/dw/item.h    | 2 +-
+ src/main/main_menu.c | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/include/dw/item.h b/include/dw/item.h
+index ba3aef20..a938b780 100644
+--- a/include/dw/item.h
++++ b/include/dw/item.h
+@@ -112,7 +112,7 @@ int32_t pickupItem(int16_t itemId);
+ /* Stable IDs are authored in content/ground-items.json and carried by SPAWN_ITEM_DAILY.
+  * Only this per-day bitset is resident. IDs are append-only save state; never renumber them.
+  * The build checks every spawn and the bound against this target's header. */
+-#define MOD_GROUND_PICKUP_MAX 560 /* ids 0..559: the registry has 502 spots (0..501); the save keeps 70 bytes of them */
++#define MOD_GROUND_PICKUP_MAX 176 /* bits 0..175 of the daily pickups: the limited spots of a story (112 at most, tools/dws/pickups.py compact), the save keeps 22 bytes */
+ extern uint8_t MOD_GROUND_PICKED[MOD_GROUND_PICKUP_MAX / 8];
+ void modForgetGroundPicked(void);
+ void spawnDailyItem(ItemId type, int16_t tileX, int16_t tileY, int32_t pickupId);
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index f1459578..66b3e61d 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -254,7 +254,7 @@ SAVE_LAYOUT_CHECK(extHead, sizeof(SaveExtHead) == 12);
+                          4 + TAMER_STATE_SIZE /* the tamer's look */ + 4 + MOD_LINE_RECORD /* the partner's line */ + \
+                          4 + 1 /* SAVE_TAG_TECHNIQUE_LAYOUT */ + 4 + NUM_KEEPER_EXT /* the Item Keeper's counts past 130 */ - (4 + 80) /* SAVE_TAG_REGISTERED, no longer written */)
+ SAVE_LAYOUT_CHECK(keeperIds, NUM_ITEMS <= NUM_KEEPER_IDS && NUM_KEEPER_EXT == NUM_KEEPER_IDS - 131); /* a new item needs a reserved counter, or a bigger NUM_KEEPER_IDS */
+-SAVE_LAYOUT_CHECK(groundBits, MOD_GROUND_PICKUP_MAX % 8 == 0 && MOD_GROUND_PICKUP_MAX >= 502); /* whole bytes; the registry (content/ground-items.json) must fit */
++SAVE_LAYOUT_CHECK(groundBits, MOD_GROUND_PICKUP_MAX % 8 == 0); /* whole bytes; the story compiler refuses a story with more limited spots (tools/dws/pickups.py) */
+ SAVE_LAYOUT_CHECK(recordsFit, SAVE_RECORDS_MAX <= SAVE_INLINE_BYTES);
+ SAVE_LAYOUT_CHECK(registeredOffset, __builtin_offsetof(SaveFile, saves[0].battleRegistrationData) == REGISTERED_SAVE_OFFSET &&
+                   sizeof(((SavegamePayload *)0)->battleRegistrationData) == REGISTERED_COUNT * sizeof(RegisteredDigimon)); /* MOD (departed partner) */
+-- 
+2.55.0
+

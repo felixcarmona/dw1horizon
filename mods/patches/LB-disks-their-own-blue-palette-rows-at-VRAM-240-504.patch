@@ -1,0 +1,63 @@
+From 19877188a0d0b9e9eaa77b5bd68cfc114d9b4796 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 24 Dec 2026 12:45:18 +0000
+Subject: [PATCH] LB disks: their own blue palette rows (VRAM 240,504), read by
+ setItemTexture from item 141
+
+The disc's 24 item palette rows are all in use and none is blue with a red, grey or green accent. The LB disks (141..143) take ITEM_CLUT_DATA[type] as a row of 16 colours at 240,504 + row, written under the first icon page by tools/item_icon_art.py from content/item-icons/palettes.json.
+---
+ src/main/item.c   |  4 ++--
+ src/main/utils2.c | 15 ++++++++++++++-
+ 2 files changed, 16 insertions(+), 3 deletions(-)
+
+diff --git a/src/main/item.c b/src/main/item.c
+index 45c23a2a..9be43eb9 100644
+--- a/src/main/item.c
++++ b/src/main/item.c
+@@ -2081,8 +2081,8 @@ uint8_t ITEM_CLUT_DATA[NUM_ITEMS] = {
+ 	 * Ancient Horn, Longsword, Mega Horn, Gran Jaw */
+ 	0x0e, 0x04, 0x13, 0x02, 0x04,
+ 	0x0b, 0x08, 0x0c, 0x04,
+-	/* MOD: the LB disks (141..143), the palette rows of the Offense, Defense and Hispeed disks */
+-	0x0a, 0x04, 0x0b,
++	/* MOD: the LB disks (141..143): their own blue palette rows, 0..2 of the rows at VRAM 240,504 (setItemTexture) */
++	0x00, 0x01, 0x02,
+ };
+ 
+ /* MOD: the Item Keeper's counts of the items past the disc's 128 (item.h keeperCount) */
+diff --git a/src/main/utils2.c b/src/main/utils2.c
+index cecc302e..5019d382 100644
+--- a/src/main/utils2.c
++++ b/src/main/utils2.c
+@@ -351,6 +351,15 @@ void renderItemSprite(ItemId type, int16_t x, int16_t y, int32_t layer) /* MOD:
+ _Static_assert(NUM_ITEMS - NUM_ORIGINAL_ITEMS <= MOD_ITEM_PAGE0_CELLS + MOD_ITEM_PAGE1_CELLS + MOD_ITEM_PAGE2_CELLS,
+ 	       "the pages of new item icons hold 24 cells");
+ 
++/* MOD (own palette rows): the disc's 24 item palette rows (224,488) are all in use and none is blue with a red, grey
++ * or green accent, so the items from MOD_ITEM_CLUT_FIRST (the LB disks) take ITEM_CLUT_DATA[type] as a row of 16
++ * colours at 240,504 + row, under page 0's cells (the same appended TIM carries them: tools/item_icon_art.py writes
++ * content/item-icons/palettes.json there). Eight rows (504..511) fit. */
++#define MOD_ITEM_CLUT_FIRST	141
++#define MOD_ITEM_CLUT_X		240
++#define MOD_ITEM_CLUT_Y		504
++_Static_assert(NUM_ITEMS - MOD_ITEM_CLUT_FIRST <= 8, "VRAM 240,504..511 holds eight own palette rows");
++
+ void setItemTexture(POLY_FT4 *prim, ItemId type) /* MOD: was u8 */
+ {
+ 	uint8_t u;
+@@ -391,7 +400,11 @@ void setItemTexture(POLY_FT4 *prim, ItemId type) /* MOD: was u8 */
+ 		h = 16;
+ 	}
+ 	setUVDataPolyFT4(prim, u, v, w, h);
+-	setClut(prim, 0xe0, ITEM_CLUT_DATA[type] + 0x1e8);
++	if (type >= MOD_ITEM_CLUT_FIRST) {
++		setClut(prim, MOD_ITEM_CLUT_X, MOD_ITEM_CLUT_Y + ITEM_CLUT_DATA[type]);
++	} else {
++		setClut(prim, 0xe0, ITEM_CLUT_DATA[type] + 0x1e8);
++	}
+ }
+ 
+ int32_t hasMove(int32_t move)
+-- 
+2.55.0
+
