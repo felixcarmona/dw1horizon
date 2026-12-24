@@ -19,7 +19,7 @@ from tools.dev.saves.releases import Emu, read_card, card_ok
 from tools.dev.playtest.birdramon_recruitment import field_card
 from tools.dev import memory_card as mcd
 from tools.langpatch import elf_symbols
-ROW_COLORS,ROW_FONT,ROW_LANG=10,13,14   # the OPTIONS rows (MOD_OPT_ROW_COLORS, MOD_OPT_ROW_FONT, MOD_OPT_ROW_LANG in main_menu.c)
+from tools.dev.playtest import options_nav
 CODES=('en','es','pt-br','fr','de','it','ja','ca')
 WITH_CHINESE=CODES+('zh-hans','id','zh-hant')   # the picker's order (MOD_LANG): Indonesian sits between the two Chinese
 
@@ -51,16 +51,11 @@ def main():
     def interrupted(n,f):raise SystemExit(128+n)
     signal.signal(signal.SIGTERM,interrupted)
     cursor='MENU_HIGHLIGHTS+'+str(22*16)
-    # The list scrolls: the cursor holds the position in the 9-row window (byte 0) and the rows above it (byte 3; MenuCursor
-    # in main_menu.c), so a row is reached by real UP/DOWN presses and the row is their sum.
-    def current_row():return e.peek(cursor,'b')+e.peek('MENU_HIGHLIGHTS+'+str(22*16+3),'b')
-    def goto(row):
-        for _ in range(40):
-            now=current_row()
-            if now==row:return
-            settle();e.press('DOWN' if now<row else 'UP',4)
-        settle()
-        assert current_row()==row,('row',row,current_row())
+    # The list scrolls: rows are reached by real presses (options_nav) and numbered as main_menu.c numbers them.
+    R=options_nav.option_rows(e)
+    ROW_COLORS,ROW_FONT,ROW_LANG,ROW_DIFF,ROW_WILD=R['COLORS'],R['FONT'],R['LANG'],R['DIFF'],R['WILD']
+    def current_row():return options_nav.current_row(e)
+    def goto(row):options_nav.goto(e,row)
     rows=[]
     def roundtrip():
         assert e.continue_game()==0
@@ -123,13 +118,13 @@ def main():
             e.press('CANCEL',4);e.wait(1)
             roundtrip();return
         # HARD confirm wraps to EASY, then NORMAL; right reaches HARD again.
-        choose(5,'CONFIRM');assert e.peek('MOD_OPT_DIFFICULTY','i')==1
-        choose(5,'CONFIRM');assert e.peek('MOD_OPT_DIFFICULTY','i')==0
-        choose(5,'RIGHT');assert e.peek('MOD_OPT_DIFFICULTY','i')==2
+        choose(ROW_DIFF,'CONFIRM');assert e.peek('MOD_OPT_DIFFICULTY','i')==1
+        choose(ROW_DIFF,'CONFIRM');assert e.peek('MOD_OPT_DIFFICULTY','i')==0
+        choose(ROW_DIFF,'RIGHT');assert e.peek('MOD_OPT_DIFFICULTY','i')==2
         # WILD EVOLUTION (row 9): ON on an older save, confirm turns it OFF and ON again
         assert e.peek('MOD_OPT_WILD_EVO','i')==1
-        choose(9,'CONFIRM');assert e.peek('MOD_OPT_WILD_EVO','i')==0
-        choose(9,'CONFIRM');assert e.peek('MOD_OPT_WILD_EVO','i')==1
+        choose(ROW_WILD,'CONFIRM');assert e.peek('MOD_OPT_WILD_EVO','i')==0
+        choose(ROW_WILD,'CONFIRM');assert e.peek('MOD_OPT_WILD_EVO','i')==1
         assert e.peek('MOD_OPT_DAMAGE_COLORS','i')==1
         colors('CONFIRM',0);colors('CONFIRM',1)
         def font(want):
@@ -144,7 +139,7 @@ def main():
             if a.chinese and lang<8:
                 choose(ROW_LANG,'RIGHT');continue
             for face,want in [('new',0),('classic',2)] if lang<8 else [('new',0)]:
-                font(want);goto(4);e.wait(.5)
+                font(want);goto(R['STORY']);e.wait(.5)
                 assert e.peek('MOD_OPT_DIFFICULTY','i')==2,(code,face,e.peek('MOD_OPT_DIFFICULTY','i'))
                 width=e.peek('MOD_OPT_TEXT_W','h');assert 0<width<=304
                 filename=code+'-'+face+'.png';e.run('shot',str(a.out/filename))
@@ -156,7 +151,7 @@ def main():
             # and back down through Indonesian to Simplified: each step's font and text must follow
             for want,code in ((9,'id'),(8,'zh-hans')):
                 choose(ROW_LANG,'LEFT');assert e.peek('MOD_LANG','i')==want,(code,e.peek('MOD_LANG','i'))
-                goto(4);e.wait(.5);width=e.peek('MOD_OPT_TEXT_W','h');assert 0<width<=304
+                goto(R['STORY']);e.wait(.5);width=e.peek('MOD_OPT_TEXT_W','h');assert 0<width<=304
                 e.run('shot',str(a.out/(code+'-back.png')));rows.append(dict(language=code,font='new',back=True,menuWidth=width))
         if not a.chinese:
             # Save through the real machine, then cold-boot that card again.

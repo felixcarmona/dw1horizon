@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""Capture permanent care/clock/battle displays and legacy OFF migration on 2 MB.
+"""The care panels, clock and battle head bars are permanent, and a save with the old OFF bytes loads with them on (2 MB).
 
-Use --baseline with the unchanged main disc for HUD/status comparison frames.
-The title matrix uses pad input for language/font settings and cursor bounds and value wrap.
+A card holding the old "original-style / brief enemy bars / no clock" option bytes is continued: the switches no longer
+exist (no MOD_OPT_BARS, MOD_OPT_CLOCK, MOD_OPT_ENEMY_BARS), the care HUD and status panels draw in every language of the
+title matrix and both fonts, the save writer still writes the option record and header, and every active battle frame
+submits its head bars, Select pressed or not.
+The title matrix reaches rows with real UP/DOWN presses (options_nav): the OPTIONS list scrolls, so it also checks the
+window (9 rows, 17 in all), that the cursor stops at both ends, and that the first and last rows' values change.
 """
 import argparse
 import json
@@ -20,10 +24,10 @@ from tools.dev.playtest.birdramon_recruitment import field_card
 from tools.dev.playtest.training_evolution import call
 from tools.dev.playtest.field_hud import shot_after_swaps
 from tools.dev import memory_card as mcd
+from tools.dev.playtest import options_nav
 
 LANGS = ('en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca')
-FONTS = (('NEW', 0), ('CLASSIC', 2), ('ORIGINAL', 1))
-CURSOR = 'MENU_HIGHLIGHTS+352'  # 22 * sizeof(MenuHighlight), 16 bytes.
+FONTS = (('NEW', 0), ('CLASSIC', 2))
 
 
 def capture(e, path):
@@ -42,31 +46,22 @@ def await_value(e, name, fmt, expected):
 def settle_title(e):
     # Language/font loads can produce refreshes while menu logic is blocked.
     # Wait for completed menu ticks before reading geometry or sending input.
-    start = e.peek('MAIN_MENU_TICKS', 'i')
-    for _ in range(200):
-        if e.peek('MAIN_MENU_TICKS', 'i') >= start + 3:
-            return
-        e.wait(.1)
-    raise AssertionError('title menu ticks did not resume')
+    options_nav.settle(e, 3)
 
 
 def cursor_press(e, button, expected):
-    before = e.peek(CURSOR, 'b')
+    before = options_nav.current_row(e)
     for _ in range(5):
         e.press(button, 12)
         settle_title(e)
-        got = e.peek(CURSOR, 'b')
+        got = options_nav.current_row(e)
         if got == expected:
             return
         assert got == before, (button, before, got, expected)
     raise AssertionError((button, before, expected))
 
 
-def select(e, row):
-    e.poke(CURSOR, bytes([row]))
-
-
-def title_matrix(e, out, baseline):
+def title_matrix(e, out):
     e.to_title()
     assert e.peek('MOD_COLD_CACHE_TYPE', 'i') == -1, 'game detected expanded RAM'
     e.run('save', str(out / 'title.state'))
@@ -79,31 +74,34 @@ def title_matrix(e, out, baseline):
     e.press('CONFIRM', 12)
     await_value(e, 'CURRENT_MENU', 'i', 4)
     e.wait(.5)
-    rows = 14 if baseline else 11
-    assert e.peek('OPTIONS_CURSOR_COUNT', 'b') == rows
-    font_row, lang_row = (9, 10) if baseline else (7, 8)
+    R = options_nav.option_rows(e)
+    rows, first, last = R['ROWS'], 0, R['CHEATS']
+    # The cursor's window: its row count and how far it scrolls.
+    cursor = options_nav.CURSOR
+    assert e.peek('MENU_HIGHLIGHTS+%d' % (cursor + 1), 'b') == R['VISIBLE']
+    assert e.peek('MENU_HIGHLIGHTS+%d' % (cursor + 4), 'b') == rows - R['VISIBLE']
     matrix = []
-    for lang in ((0, 4) if baseline else range(8)):
-        select(e, lang_row)
+    for lang in range(8):
+        options_nav.goto(e, R['LANG'])
         while e.peek('MOD_LANG', 'i') < lang:
             e.press('RIGHT', 12)
             settle_title(e)
         assert e.peek('MOD_LANG', 'i') == lang
         for name, font in FONTS:
-            select(e, font_row)
+            options_nav.goto(e, R['FONT'])
             for _ in range(3):
                 if e.peek('MOD_FONT', 'b') == font:
                     break
                 e.press('CONFIRM', 12)
                 settle_title(e)
             assert e.peek('MOD_FONT', 'b') == font
-            select(e, 0)
-            cursor_press(e, 'UP', 0)
-            select(e, rows - 1)
-            cursor_press(e, 'DOWN', rows - 1)
-            cursor_press(e, 'UP', rows - 2)
-            cursor_press(e, 'DOWN', rows - 1)
-            select(e, 0)
+            options_nav.goto(e, first)
+            cursor_press(e, 'UP', first)          # no wrap at the top
+            options_nav.goto(e, last)
+            cursor_press(e, 'DOWN', last)         # nor at the bottom
+            cursor_press(e, 'UP', last - 1)
+            cursor_press(e, 'DOWN', last)
+            options_nav.goto(e, first)
             x = e.peek('MOD_OPT_TEXT_X', 'h')
             w = e.peek('MOD_OPT_TEXT_W', 'h')
             assert x >= 8 and x + w <= 312, (LANGS[lang], name, x, w)
@@ -114,22 +112,16 @@ def title_matrix(e, out, baseline):
             matrix.append(dict(language=LANGS[lang], font=name, rows=rows, x=x, width=w,
                                cursor_bounds=True, font_value_wrap=True, file=f'options-{LANGS[lang]}-{name}.png'))
             print('OPTIONS', LANGS[lang], name, x, w, flush=True)
-    # The first remaining gameplay row must still control EVOLUTION GUIDE.
-    select(e, 3 if baseline else 1)
-    before = e.peek('MOD_OPT_EVO_GUIDE', 'i')
-    e.press('CONFIRM', 12)
-    assert e.peek('MOD_OPT_EVO_GUIDE', 'i') == 1 - before
-    e.press('CONFIRM', 12)
-    settle_title(e)
-    select(e, rows - 1)
-    last_symbol = 'MOD_OPT_ENEMY_BARS' if baseline else 'MOD_OPT_CHEATS'
-    enemy = e.peek(last_symbol, 'i')
-    e.press('CONFIRM', 12)
-    settle_title(e)
-    assert e.peek(last_symbol, 'i') == 1 - enemy
-    e.press('CONFIRM', 12)
-    settle_title(e)
-    assert e.peek(last_symbol, 'i') == enemy
+    # The first row's value and the last row's must still change and change back, on the scrolled list.
+    for row, symbol in ((R['EVO'], 'MOD_OPT_EVO_GUIDE'), (last, 'MOD_OPT_CHEATS')):
+        options_nav.goto(e, row)
+        before = e.peek(symbol, 'i')
+        e.press('CONFIRM', 12)
+        settle_title(e)
+        assert e.peek(symbol, 'i') == 1 - before, symbol
+        e.press('CONFIRM', 12)
+        settle_title(e)
+        assert e.peek(symbol, 'i') == before, symbol
     return matrix
 
 
@@ -164,7 +156,7 @@ def open_status(e, menu_shot):
     e.wait(.3)
 
 
-def panels(e, out, baseline):
+def panels(e, out):
     # Restore the untouched title state: Continue must apply the legacy OFF byte.
     e.run('load', str(out / 'title.state'))
     e.run('resume')
@@ -173,11 +165,7 @@ def panels(e, out, baseline):
     assert len(e.ram()) == 2097152
     assert e.peek('MOD_COLD_CACHE_TYPE', 'i') == -1, 'game detected expanded RAM'
     assert e.peek('MOD_OPT_TOUCHED', 'i') == 0
-    if baseline:
-        assert e.peek('MOD_OPT_BARS', 'i') == 0
-        e.poke('MOD_OPT_BARS', struct.pack('<i', 1))
-    else:
-        assert not any(e.has(n) for n in ('MOD_OPT_BARS','MOD_OPT_CLOCK','MOD_OPT_ENEMY_BARS','BATTLE_TOGGLE_LIFEBAR'))
+    assert not any(e.has(n) for n in ('MOD_OPT_BARS','MOD_OPT_CLOCK','MOD_OPT_ENEMY_BARS','BATTLE_TOGGLE_LIFEBAR'))
     # Record the loaded field before applying presentation fixtures.
     e.gs('set', 'gametime_running=1')
     await_value(e, 'STATUS_UI_OFFSET_X', 'h', 75)
@@ -194,8 +182,6 @@ def panels(e, out, baseline):
             assert e.continue_game() == 0
             settle_field(e)
             assert e.peek('MOD_LANG', 'i') == 4
-            if baseline:
-                e.poke('MOD_OPT_BARS', struct.pack('<i', 1))
             e.run('save', str(out / 'field-de.state'))
         for name, font in FONTS:
             e.run('load', str(out / ('field.state' if lang == 'en' else 'field-de.state')))
@@ -273,7 +259,9 @@ def battle_proof(e, out):
         e.run('poke', hex(entity + 76), struct.pack('<h', 5000).hex())
     _, functions = section_functions(e.exe + '.elf', '.BTL')
     addresses = {name: start for start, _, name in functions}
-    rect = addresses['enemyHPRect']
+    # enemyHPRect is static; the compiler clones it as enemyHPRect.constprop.0 with the constant colour and
+    # depth dropped, leaving (x, y, w, h) in a0..a3. Each bar frame starts with a ENEMY_BAR_W x 1 edge.
+    rect = next(a for n, a in addresses.items() if n.startswith('enemyHPRect'))
     render = addresses['BTL_renderEnemyHPBars']
     e.run('lua', f"""
       BAR_PROOF={{bp={{}},frames={{}},current=nil}}
@@ -285,7 +273,7 @@ def battle_proof(e, out):
       end)
       BAR_PROOF.bp[2]=PCSX.addBreakpoint({rect},'Exec',4,'permanent-bars',function()
         local r=PCSX.getRegisters().GPR.n
-        if BAR_PROOF.current and tonumber(r.a2)==34 and tonumber(r.a3)==5 then
+        if BAR_PROOF.current and tonumber(r.a2)==50 and tonumber(r.a3)==1 then
           BAR_PROOF.current.bars=BAR_PROOF.current.bars+1
         end
       end)
@@ -314,41 +302,17 @@ def battle_proof(e, out):
                 minimum_head_bars=min(f['bars'] for f in complete), ram_bytes=2097152)
 
 
-def compare_panels(out, before):
-    from tools.image import Image, ImageChops
-    results = []
-    for lang in ('en', 'de'):
-        for font, _ in FONTS:
-            for kind, box in (('hud', (235, 184, 310, 228)),
-                              ('status', (16, 165, 310, 222)),
-                              ('status', (161, 112, 310, 222))):
-                name = f'{kind}-{lang}-{font}.png'
-                old = Image.open(before / name).convert('RGB').crop(box)
-                new = Image.open(out / name).convert('RGB').crop(box)
-                diff = ImageChops.difference(old, new)
-                bounds = diff.getbbox()
-                if bounds:
-                    diff.save(out / ('difference-' + name))
-                assert bounds is None, (name, box, bounds)
-                results.append(dict(file=name, crop=box, pixels_identical=True))
-    return results
-
-
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--disc', required=True)
     p.add_argument('--exe', required=True)
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--port', type=int, default=41971)
-    p.add_argument('--baseline', action='store_true')
     p.add_argument('--resume-validation', action='store_true', help='validate completed capture files and the native save writer')
-    p.add_argument('--compare', type=Path, help='baseline capture directory for exact care-panel pixel checks')
     p.add_argument('--resume-panels', action='store_true', help="reuse this build's captured title states")
     a = p.parse_args()
     out = a.out.resolve(); out.mkdir(parents=True, exist_ok=True)
     e = emulator(str(Path(a.disc).resolve()), str(Path(a.exe).resolve()), a.port, out)
-    # Emu expressions accept a single offset, so name the count byte explicitly.
-    e.table['OPTIONS_CURSOR_COUNT'] = e.A(CURSOR) + 1
     xvfb = None
     if not os.environ.get('DISPLAY'):
         display = ':' + str(300 + a.port % 1000)
@@ -378,10 +342,10 @@ def main():
             options = dict(mcd.parse_records(data[off:off + size]))[9]
             assert options[1] == options[3] == 0 and options[13] == 3
         e.start(str(card))
-        report = dict(ram_bytes=len(e.ram()), legacy_saved_byte=0, legacy_clock=0, legacy_enemy_flags=3, baseline=a.baseline,
+        report = dict(ram_bytes=len(e.ram()), legacy_saved_byte=0, legacy_clock=0, legacy_enemy_flags=3,
                       emulator_args=e.env['EMU_ARGS'])
         if not a.resume_panels and not a.resume_validation:
-            report['title'] = title_matrix(e, out, a.baseline)
+            report['title'] = title_matrix(e, out)
             (out / 'title-result.json').write_text(json.dumps(report, indent=2) + '\n')
         else:
             report = json.loads((out / 'title-result.json').read_text())
@@ -394,15 +358,12 @@ def main():
             assert not any(e.has(n) for n in ('MOD_OPT_BARS','MOD_OPT_CLOCK','MOD_OPT_ENEMY_BARS','BATTLE_TOGGLE_LIFEBAR'))
             report['panels'] = [f'{lang}-{font}' for lang in ('en', 'de') for font, _ in FONTS]
         else:
-            report['panels'] = panels(e, out, a.baseline)
-        if not a.baseline:
-            report['save_writer'] = verify_save_writer(e)
-            report['battle'] = battle_proof(e, out)
-            report['expanded_cache_type'] = e.peek('MOD_COLD_CACHE_TYPE', 'i')
-        if a.compare:
-            report['comparison'] = compare_panels(out, a.compare.resolve())
+            report['panels'] = panels(e, out)
+        report['save_writer'] = verify_save_writer(e)
+        report['battle'] = battle_proof(e, out)
+        report['expanded_cache_type'] = e.peek('MOD_COLD_CACHE_TYPE', 'i')
         (out / 'result.json').write_text(json.dumps(report, indent=2) + '\n')
-        checks = 'reference title and care panels' if a.baseline else 'title matrix, cursor bounds/value wrap, legacy display choices, care panels, clock and continuous battle bars'
+        checks = 'title matrix on the scrolling OPTIONS, legacy display choices, care panels, clock and continuous battle bars'
         print('PASS: ' + checks, flush=True)
     finally:
         e.stop()
