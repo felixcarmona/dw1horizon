@@ -98,7 +98,8 @@ def write_single_keys(texts, base, folder):
     tmp = f'{path}.{os.getpid()}.part'
     with open(tmp, 'w', encoding='utf-8') as f:
         json.dump({'key': key, 'keys': sorted(_single_keys_of(texts.get('maphead/hooks.dws', '')))}, f)
-    os.replace(tmp, path)
+    import fsutil
+    fsutil.replace(tmp, path)
 
 
 def single_page_keys():

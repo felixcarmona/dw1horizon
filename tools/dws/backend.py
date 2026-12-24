@@ -983,7 +983,8 @@ def place_digimon(comp, mh, report):
         try:
             with os.fdopen(fd, 'wb') as f:
                 f.write(data)
-            os.replace(tmp, dst)   # whole, whichever pass writes it last
+            import fsutil
+            fsutil.replace(tmp, dst)   # whole, whichever pass writes it last
         finally:
             if os.path.exists(tmp):
                 os.unlink(tmp)
