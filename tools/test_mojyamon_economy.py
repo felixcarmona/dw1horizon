@@ -26,8 +26,8 @@ class MojyamonEconomy(unittest.TestCase):
         self.assertEqual([], result['fails'])
         self.assertEqual((10400, 2500), (result['daily_gross'], result['once_gross']))
         self.assertEqual(['daily'] * 8 + ['save'], [r['limit'] for r in result['rows']])
-        self.assertEqual((4550, 6150, 2450), (result['daily_gain'], result['daily_gain_ceiling'], result['once_gain']))
-        self.assertEqual(50, result['worth'][44])
+        self.assertEqual((4585, 6185, 2450), (result['daily_gain'], result['daily_gain_ceiling'], result['once_gain']))
+        self.assertEqual(15, result['worth'][44])
         self.assertEqual(50, result['worth'][0])
 
     def test_caps_cannot_be_removed_or_changed_to_daily_for_dolph_fin(self):
@@ -60,15 +60,15 @@ class MojyamonEconomy(unittest.TestCase):
         self.assertEqual((500, 500), prices[41])
         self.assertEqual((500, 500), prices[42])
         self.assertEqual((1000, 900), prices[48])
-        self.assertEqual((51, 51), prices[44])
+        self.assertEqual((25, 25), prices[44])
         self.assertEqual((300, 300), prices[39])
         sell = lambda i: self.items[i]['value'] // 2
         rows = self.audit()['rows']
-        for baby, cost, net, after_travel in ((False, 3951, 6449, 4949), (True, 3841, 6559, 5059)):
+        for baby, cost, net, after_travel in ((False, 3425, 6975, 5475), (True, 3315, 7085, 5585)):
             result = E.purchase_ceiling(rows, prices, sell, baby)
             self.assertEqual((cost, net, [67]), (result['cost'], result['net'], result['unsold']))
             self.assertEqual(after_travel, result['net'] - 1500)
-            self.assertEqual((4059, 4359, 6859) if baby else (3949, 4349, 6849),
+            self.assertEqual((4585, 4885, 7385) if baby else (4475, 4875, 7375),
                              (result['buyable_net'], result['buyable_ceiling'], result['mixed_ceiling']))
 
 

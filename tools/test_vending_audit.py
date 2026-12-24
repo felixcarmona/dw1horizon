@@ -40,7 +40,7 @@ class VendingEconomy(unittest.TestCase):
                                 for r in range(100)))
 
     def test_cheap_mushroom_resale_is_rejected(self):
-        self.assertTrue(self.failures(9, '51', '20'))
+        self.assertTrue(self.failures(9, '25', '10'))
 
     def test_bonus_can_make_an_otherwise_safe_price_exploitable(self):
         self.assertTrue(self.failures(71, '118', '70'))
@@ -81,11 +81,11 @@ class VendingEconomy(unittest.TestCase):
     def test_daily_stocks_are_independent_and_survive_a_new_handler(self):
         source = self.sources[9]
         bought = run_handler(source, ('b',), 99)
-        self.assertEqual((1500, {69: 1}, {798}), bought[:3])
+        self.assertEqual((1000, {69: 1}, {798}), bought[:3])
         self.assertEqual((0, {}, {798}), run_handler(source, ('b',), 99, flags=bought[2])[:3])
         self.assertEqual((1000, {45: 1}, {798, 799}),
                          run_handler(source, ('c',), 99, flags=bought[2])[:3])
-        self.assertEqual((1500, {69: 1}, {798}), run_handler(source, ('b',), 99, flags=())[:3])
+        self.assertEqual((1000, {69: 1}, {798}), run_handler(source, ('b',), 99, flags=())[:3])
 
 
 if __name__ == '__main__':

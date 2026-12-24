@@ -276,7 +276,7 @@ are reported separately. The existing daily card shop is likewise bounded by six
 | sup.recovery / Sup.restore merit | 20 / 100 | 60 / 250 | merit sold through them made a 500-bit card pack worth about 1090 bits |
 | Card machine odds (`economy.json` `cardMachine`, in its script `libraries/s219` before patch 0237), rarity 2 / 4 | 7 / 70 % | 5 / 72 % | the cards' own sale price plus DemiMeramon and ClearAgumon gave back 103 bits a 100-bit card (the price is in its text) |
 | Tekkamon's drop (`90-tekkamon.json`) | S.Def.disk 100 % | 15 % | a wild fight of the Back Dimension, about 4900 bits each, without limit |
-| Ground items (patch 0230) | rolled again on every entry | a spot gives its item once a day | Amida Forest's road gave about 1260 bits an entry |
+| Ground items (patch 0230) | rolled again on every entry | a spot gives its item once a day, except the Digimushroom spots (30 bits each), which give it on every entry again (Amida Forest has none) | Amida Forest's road gave about 1260 bits an entry |
 | New screens' ground items (`content/ground-items.json` `"off"`) | — | 3 of the 7 mushrooms of Native Forest's script they share, on reachable floor | all 7 on 34 screens was about 240 free daily pickups |
 | Battle bits (patch 0235, `economy.json` `battle.bitsPercent`) | the enemies' bits | 150 % | money earned by playing: a fight paid one or two days of upkeep, and nothing was worth saving for |
 | Wild evolution bits (`battle-rules.json` `wildEvolution.bitsPercent`, [combat](../reference/combat.md#wild-evolution)) | — | 200 % of an evolved enemy's pre-evolution bits, before `battle.bitsPercent`; the pre-evolution's drop | a late twist in an easy fight pays for itself; it needs a weaker wild Digimon to evolve (10 %, or 15 % two stages below, of the eligible enemies with a target, at most one a battle) and costs no bits, so it converts nothing into bits |
@@ -298,7 +298,7 @@ return to it if another group completed the final row. Previously recruited save
 | 2 | Supercarrot | Large MP | 1/day | 250 | 1000 | +750 |
 | 2 | Hawk Radish | Large Recovery | 1/day | 250 | 500 | +250 |
 | 2 | Blue Apple | Double Floppy | 1/day | 500 | 750 | +250 |
-| 3 | Digimushroom | Hair grower | 1/day | 50 | 2500 | +2450 |
+| 3 | Digimushroom | Hair grower | 1/day | 15 | 2500 | +2485 |
 | 3 | Giant Meat | DigiTrout | 1/day | 250 | 150 | -100 |
 | 3 | Small Recovery | North Star | **1/save** | 50 | 2500 | +2450, once only |
 
@@ -306,7 +306,7 @@ The six positive daily sale-value exceptions total **6150 bits/day** above selli
 all eight daily rows, including the two that lose sale value, adds **4550 bits/day** over selling all eight inputs.
 Mammothmon already sells Ice Mushrooms, so the first reward is now Deluxe Mushroom. It grants +150 HP,
 +150 MP and +15 to each of the four other stats: about 360 points spread, versus about 900 from a training day.
-Happy Mushrooms are scarce: one per day from Dragon Eye Lake vending for 1500 bits, plus rare ground rolls.
+Happy Mushrooms are scarce: one per day from Dragon Eye Lake vending for 1000 bits, plus rare ground rolls.
 Buying that input and selling the reward nets at most **1000 bits/day**, below the 1500-bit Birdramon trip.
 With an already-owned input, the gain over selling it is **2000 bits/day** (2500 minus 500); these baselines
 must remain distinct.
@@ -334,24 +334,24 @@ shop-funded eight-row calculation exists. Digisnapper is sold at the Cold Store 
 
 | Daily input | Cheapest normal / baby purchase | Source | Reward sale |
 |---|---:|---|---:|
-| Happy Mushroom | 1500 / 1500 | Dragon Eye Lake vending, one/day | 2500 |
+| Happy Mushroom | 1000 / 1500 | Dragon Eye Lake vending, one/day | 2500 |
 | Digiseabass | not sold | fishing | 2500 |
 | Digisnapper | 100 / 90 | Cold Store | 500 |
 | Supercarrot | 500 / 450 | city stalls; Vegiemon is fixed at 500 | 1000 |
 | Hawk Radish | 500 / 450 | city stalls; Vegiemon is fixed at 500 | 500 |
 | Blue Apple | 1000 / 900 | Tapirmon's Market Shed | 750 |
-| Digimushroom | 51 / 51 | Dragon Eye Lake vending | 150 |
+| Digimushroom | 25 / 25 | Dragon Eye Lake vending | 150 |
 | Giant Meat | 300 / 300 | Ancient Glacial Region vending | 150 |
-| **All eight daily rows** | **3951 / 3741**, plus free Digiseabass | | **8050** |
+| **All eight daily rows** | **3425 / 3215**, plus free Digiseabass | | **8050** |
 
 | Gain baseline and choice | Normal | Baby discounts | After 1500 trip, normal / baby |
 |---|---:|---:|---:|
-| Own all inputs: trade all eight instead of selling them | 2200 | 2200 | 700 / 700 |
-| Own inputs: choose only positive sale-value rows | **3800** | **3800** | **2300 / 2300** |
-| Buy inputs: trade all seven purchasable rows | 1599 | 1809 | 99 / 309 |
-| Buy inputs: choose only profitable purchasable rows | **1999** | **2109** | **499 / 609** |
-| Buy seven inputs + free Digiseabass: all eight cash net | 4099 | 4309 | 2599 / 2809 |
-| Buy inputs + free Digiseabass: choose positive cash-net rows | 4499 | 4609 | 2999 / 3109 |
+| Own all inputs: trade all eight instead of selling them | 2235 | 2235 | 735 / 735 |
+| Own inputs: choose only positive sale-value rows | **3835** | **3835** | **2335 / 2335** |
+| Buy inputs: trade all seven purchasable rows | 1625 | 1835 | 125 / 335 |
+| Buy inputs: choose only profitable purchasable rows | **2025** | **2135** | **525 / 635** |
+| Buy seven inputs + free Digiseabass: all eight cash net | 4125 | 4335 | 2625 / 2835 |
+| Buy inputs + free Digiseabass: choose positive cash-net rows | 4525 | 4635 | 3025 / 3135 |
 
 The purchase-only ceiling uses Happy Mushroom → Deluxe Mushroom, Digisnapper → Digipine,
 Supercarrot → Large MP and Digimushroom → Auto Pilot;
@@ -624,9 +624,9 @@ All listed prices are in bits. Item values use the best repeatable conversion ex
 
 | Machine | Stock | Rule |
 |---|---|---|
-| Dragon Eye Lake, screen 8 | Digimushroom **51**; Happy mushroom **1500**; Ice mushroom **1000** | Digimushrooms unlimited; one of each rare mushroom per day, refilled at midnight |
+| Dragon Eye Lake, screen 8 | Digimushroom **25**; Happy mushroom **1000**; Ice mushroom **1000** | Digimushrooms unlimited; one of each rare mushroom per day, refilled at midnight |
 
-Digimushrooms must cost 51 rather than 20: their shop sale pays 50.
+Digimushrooms cost 25: their shop sale pays 15 (item value 30, like Meat), so the price stays above the sale.
 Happy and Ice mushrooms each exit at 500. Deluxe mushrooms are not sold. Original saved triggers 798/799 hold
 the two stock bits, excluded from script allocation; the midnight routine clears them with ground pickups.
 There is no new resident state. Buying consumes stock only after the item fits and payment succeeds. Saving

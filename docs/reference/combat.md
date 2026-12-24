@@ -654,7 +654,7 @@ Off +30 %; War Cry Off +10 %, Def +5 %, Speed +10 %; Mass Morph Def +20 %,
 Speed +10 %; Aqua Magic Off +7 %, Def +8 %, Speed +7 %; Full Potential Off
 +25 %, Def +15 %, Speed +15 % (cap 999; 9999 with the caps patches). Disks thrown by the
 player (`handleBuffDisks`, `main.c`) add +100 (S. disks +200; Omnipotent +100 to each of
-Off, Def, Speed) up to 130 % of the battle-start stat, each stat capped separately. Everything is lost when the battle ends (`resetStatsAfterCombat`).
+Off, Def, Speed) up to 130 % of the battle-start stat, each stat capped separately, and never past 999 for a partner up to Ultimate or 1200 for a Mega (the ceiling of its own stats; a stat already above it is not lowered). The three LB disks (items 141..143, `handleBuffDisks` cases `0x8d`..`0x8f`, `lbDiskGain`) add +100 to Off, Def or Speed with neither the ×1.3 limit nor the level ceiling: only a stat ceiling of 1300, and a stat already at or above it gains nothing (it is not lowered). Everything is lost when the battle ends (`resetStatsAfterCombat`).
 **Items**: the thrown item flies for 24 frames and calls
 `ITEM_FUNCTIONS[type]` (`main.c:4217`); with an item in the air the death
 countdown stops (`battle_setup.c:366`). Details in [items-and-menus.md](items-and-menus.md#using-an-item).

@@ -2195,6 +2195,12 @@ class PythonMods(unittest.TestCase):
         self.assertIn('    SET_TRIGGER 384\n    SET_TRIGGER 422\n    UNSET_TRIGGER 3\n    SET_PSTAT p254, 7\n    CALL_ROUTINE 8\n'
                       '    UNSET_TRIGGER 384\n    UNSET_TRIGGER 422', '\n'.join(show_code(p)))
         self.assertEqual(errors_of_py(p), '')
+        # the items past 127 have their stock bit in the scratch wide registers w48..w55 (0x9100 + id - 128), no warning
+        root, (p,) = self.mod({'a.py': head + '    shop(Item.OmniDisk, Item.LBOffDisk, Item.LBSpeedDisk)\n'})
+        t = self.lowered(p)
+        self.assertIn('alias flag py_stock_a_141 = 37133;', t); self.assertIn('alias flag py_stock_a_143 = 37135;', t)
+        self.assertIn('    SET_TRIGGER 37133\n', '\n'.join(show_code(p)))
+        self.assertEqual(errors_of_py(p), '')
         root, (p,) = self.mod({'a.py': head + '    shop()\n'})
         self.assertIn('shop(Item.A, Item.B, ...): the items it sells', errors_of_py(p))
         root, (p,) = self.mod({'a.py': head.replace('@m.on_talk\ndef talk():', '@transport.on_enter(when=trigger(5))\ndef e():')

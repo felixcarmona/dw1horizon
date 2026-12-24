@@ -36,6 +36,17 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(json.dumps(old, separators=(',', ':')).encode()).hexdigest(),
                          '99abccd9f1bfbba1f2857e1c4d008df51e2f419bb622cc1354c13467ac27c15d')
 
+    def test_digimushroom_spots_hold_no_bit_except_on_amida_forest(self):
+        from dws.pickups import compact
+        text = ('SPAWN_ITEM_DAILY 44, 10, 11, 5, 3\nSPAWN_ITEM_DAILY 44, 12, 13, 9, 17\nSPAWN_ITEM_DAILY 46, 14, 15, 2, 3\n'
+                'SPAWN_ITEM_DAILY 69, 16, 17, 7, 4 ; kept\n')
+        out, free, bits = compact({'a': text}, 4)
+        self.assertEqual((free, bits), (1, 3))
+        self.assertEqual(out['a'], 'SPAWN_ITEM 44, 10, 11\nSPAWN_ITEM_DAILY 44, 12, 13, 2, 17\n'
+                         'SPAWN_ITEM_DAILY 46, 14, 15, 0, 3\nSPAWN_ITEM_DAILY 69, 16, 17, 1, 4 ; kept\n')
+        with self.assertRaises(ValueError):
+            compact({'a': text}, 2)
+
     def test_bitset_save_decode(self):
         from tools.dev import memory_card as mcd
         self.assertEqual(mcd.decode_records([(0x000C, b'\x81')])['groundPickupBits'], [0, 7])

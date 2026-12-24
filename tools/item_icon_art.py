@@ -6,12 +6,18 @@ items from 128 on draw from three places of VRAM with nothing else in them (setI
 reads them; its MOD_ITEM_PAGE_* and its static assert hold the numbers of PAGES):
 
 - 128..131: the free corner of the CLUT strip, VRAM 240,488, 16x16 halfwords = four icons in a row,
-  one more 4 bpp TIM appended to the stack (rows 504..511 below it are too short for a cell);
+  one more 4 bpp TIM appended to the stack (rows 504..511 below it are too short for a cell, so the same TIM
+  carries the own palette rows there, see below);
 - 132..143: the empty last row of the evolution chart's portrait sheet (SBOY.TIM, entry 5 at 512,256):
   VRAM 528..575 x 416..431, twelve cells in a row, written into the sheet's own texels, no byte added. The
   arena reads the loose ETCDAT/SBOY.TIM again (std_setup.c), so that file gets the same cells (sboy());
 - 144..151: between the battle effects DEFEFF (768,384, to row 431) and EX (768,448), VRAM 768..799 x
   432..447, eight cells in a row, one more TIM appended to the stack once one of them has a drawing.
+
+Own palettes: the items from 141 on (the LB disks) are blue with their own accents, and no row of the disc's
+24-row item palette (VRAM 224,488, all in use) has that, so content/item-icons/palettes.json holds more rows. They
+are written as more 16-halfword rows under the first page's cells, VRAM 240,504.. (the page TIM is taller, no new
+header); setItemTexture reads ITEM_CLUT_DATA[item] as the row there for items >= MOD_ITEM_CLUT_FIRST.
 
 Every cell must be empty (all texels 0) before it is drawn on, on every base disc, or the build stops.
 The last cell of a row is drawn 15 texels wide (u 240, setItemTexture, as the sheet's last column).
@@ -21,6 +27,7 @@ sectors (to 0x8002F800): nothing lives there at any of its readers (title, new g
 Plus, the VS screens; the VS mode reads the 66-sector STDDAT/STDTIM.BIN to the same place just before
 its own ETCTIM.BIN).
 """
+import json
 import pathlib
 import struct
 
@@ -36,6 +43,9 @@ PAGES = ((128, 240, 488, 4, 'always'),
          (144, 768, 432, 8, 'drawn'))
 LAST_ITEM = PAGES[-1][0] + PAGES[-1][3] - 1
 EXTRA_X, EXTRA_Y, EXTRA_CELLS = PAGES[0][1:4]
+PALETTES = ICONS / 'palettes.json'
+CLUT_FIRST_ITEM = 141           # MOD_ITEM_CLUT_FIRST: items from here take their palette row from under PAGES[0]
+CLUT_MAX_ROWS = 8               # VRAM y 504..511 of the first page's column
 MAX_BYTES = 63 * 2048           # 0x80010000..0x8002F800, see above
 
 
@@ -77,6 +87,30 @@ def pack(row):
     return bytes(row[x] | row[x + 1] << 4 for x in range(0, 16, 2))
 
 
+def palette_rows(folder=ICONS):
+    """The own palette rows as 16 halfwords each (5 bits a channel; entry 0 and null = 0, transparent)."""
+    path = pathlib.Path(folder) / PALETTES.name
+    doc = json.loads(path.read_text()) if path.exists() else {}
+    rows = doc.get('rows', [])
+    if doc and doc['first_item'] != CLUT_FIRST_ITEM:
+        raise ValueError('palettes.json: first_item is not MOD_ITEM_CLUT_FIRST')
+    if len(rows) > CLUT_MAX_ROWS:
+        raise ValueError(f'palettes.json: at most {CLUT_MAX_ROWS} rows fit under the first page')
+    out = []
+    for row in rows:
+        if len(row) != 16 or row[0] is not None:
+            raise ValueError('palettes.json: a row is 16 entries with entry 0 transparent (null)')
+        halves = []
+        for colour in row:
+            if colour is None:
+                halves.append(0)
+                continue
+            r, g, b = (round(int(colour[i:i + 2], 16) * 31 / 255) for i in (1, 3, 5))
+            halves.append(r | g << 5 | b << 10 or 1)   # a drawn colour is never the transparent 0
+        out.append(halves)
+    return out
+
+
 def icons(folder=ICONS):
     """{item: rows} of the drawings."""
     out = {}
@@ -110,18 +144,21 @@ def stamp_sheet(out, pixels, drawn):
                 out[offset:offset + 8] = pack(line)
 
 
-def appended(index, drawn):
+def appended(index, drawn, folder=ICONS):
     """The TIM of an appended page, or None."""
     first, x, y, cells, when = PAGES[index]
     mine = {item - first: rows for item, rows in drawn.items() if first <= item < first + cells}
     if when == 'drawn' and not mine:
         return None
+    palettes = palette_rows(folder) if index == 0 else []
     pixels = bytearray(cells * 8 * 16)
     for cell, rows in mine.items():
         for row, line in enumerate(rows):
             offset = row * cells * 8 + cell * 8
             pixels[offset:offset + 8] = pack(line)
-    return struct.pack('<IIIHHHH', 0x10, 0, 12 + len(pixels), x, y, cells * 4, 16) + bytes(pixels)
+    for halves in palettes:
+        pixels += struct.pack('<16H', *halves)
+    return struct.pack('<IIIHHHH', 0x10, 0, 12 + len(pixels), x, y, cells * 4, 16 + len(palettes)) + bytes(pixels)
 
 
 def build(data, folder=ICONS):
@@ -143,7 +180,7 @@ def build(data, folder=ICONS):
     end = stack[-1]
     del out[(end[1] + end[4] * end[5] * 2 + 3) & ~3:]
     for index in (0, 2):
-        tim = appended(index, drawn)
+        tim = appended(index, drawn, folder)
         if tim is not None:
             out += tim
     if len(out) > MAX_BYTES:

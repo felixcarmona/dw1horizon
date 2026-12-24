@@ -74,7 +74,7 @@ def talk():    # section 5
         shop(Item.RestPillow, Item.HealthShoe)
         return
     if secret_shop_keeper == 2:
-        shop(Item.OmniDisk, Item.SOffDisk, Item.SDefDisk, Item.SSpeedDisk)
+        shop(Item.OmniDisk, Item.LBOffDisk, Item.LBDefDisk, Item.LBSpeedDisk)
         return
     if secret_shop_keeper != 3:
         return

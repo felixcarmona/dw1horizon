@@ -1071,6 +1071,9 @@ class Item(IntEnum):
     Longsword = 138
     MegaHorn = 139
     GranJaw = 140
+    LBOffDisk = 141
+    LBDefDisk = 142
+    LBSpeedDisk = 143
 
 class Tech(IntEnum):
     """Techniques (docs/data/techs.csv)."""

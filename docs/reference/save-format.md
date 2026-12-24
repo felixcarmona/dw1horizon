@@ -75,8 +75,9 @@ one-block file. No save is deleted to resize it.
 
 Each `RegisteredDigimon` has 28 unused bytes at record offsets `0x24..0x3F`.
 Across 40 registrations these provide **1,120 bytes per payload copy**. The current
-record list uses at most **1,118 bytes including framing**, leaving **2 bytes**
-of margin even with every bit populated (see "Additional collectible cards"). Each
+record list uses at most **1,044 bytes including framing** (the compile-time bound `SAVE_RECORDS_MAX`; the
+writers' real worst case, listed in `tools/dev/saves/measure.py`, is 1,040), leaving **76 bytes** of margin even
+with every bit populated (see "Additional collectible cards" and "Item Keeper counts"). Each
 copy's extension is scattered in order through these bytes; no registration
 field or payload offset changes. A compile-time bound includes every written
 record and rejects future growth beyond the available space.
@@ -168,7 +169,8 @@ An extension counts only when magic, its own checksum and its copy of the v1 che
 | 0x0009 | u8[n] OPTIONS bytes, layout in [../mods/options.md](../mods/options.md); a shorter record leaves the later options at their defaults | 0167 and later |
 | 0x000A | i16 species, i16 vanilla species: NEW DIGIMON off turned the loaded partner from the first into the second; loading with the option on turns it back | 0182 |
 | 0x000B | `{i16 screen, u8 tileX, u8 tileY}[64]`: ground item spots picked up today (screen -1 = empty), forgotten at midnight | 0230 |
-| 0x000C | u8[128] stable daily ground pickup bitset; supersedes the old location list without redefining its tag | 0265 |
+| 0x000C | u8[22] stable daily ground pickup bitset: bit n is the n-th limited spot of the story (a spot's bit is its rank among the limited IDs the story emits, `tools/dws/pickups.py` `compact`; Digimushroom spots outside Amida Forest are not limited and hold no bit). It was 128 bytes indexed by registry ID until the Item Keeper record needed the room, then 70, and a reader copies as many bytes as it has; supersedes the old location list without redefining its tag | 0265 |
+| 0x0012 | u8[28] the Item Keeper's counts of items 131..158 (item 131 + i; 131..143 exist, 144..158 are reserved for future items and stay 0), see "Item Keeper counts" | Item Keeper |
 | 0x000D | u8[223] additional card counts: two 4-bit counts per byte, low nibble first, IDs 66–511. No longer written: read from older saves, its counts for 66–305 move into `0x0011` | card expansion |
 | 0x000E | u16[6] daily card shop stock, `0xFFFF` = sold; IDs 0–511 | card expansion |
 | 0x000F | u8 tamer look (0 = the original tamer), u8 hair colour, u8 boy or girl (0 = boy, 1 = girl: the face and the hands follow it; absent in records of two bytes = boy), u8 shirt and u8 shirt colour, u8 trousers and u8 their colour, u8 shoes and u8 their colour, u8 backpack (0 = the original, 1 = none) and u8 its colour (absent in shorter records = the original garment), u8 skin (bit 0 unused; the bits above: the skin tone, 0 = his own, 1 to 5 from pale to dark; absent = his own skin); a value out of range = the original | tamer looks |
@@ -193,11 +195,9 @@ An extension counts only when magic, its own checksum and its copy of the v1 che
 2. A record may only grow at its end.
 3. New state that must survive goes into a new record, not into the v1 part. It is optional unless losing it would be
    wrong. One exception, the Item Keeper's counts of items 128..130: they are payload bytes 0x4E1..0x4E3, which the
-   original game never writes (0 in every original save) and the checksum already covers. The inline extension has
-   2 bytes left, too few for a new record's 4-byte framing plus the counts. An old save loads them as 0, the original
-   executable ignores them, and an older Horizon build keeps what it loaded there (it never writes them), so it
-   neither sees nor clears stored fragments. A fourth item past 127 needs a record of its own (the C asserts at most
-   three).
+   original game never writes (0 in every original save) and the checksum already covers. An old save loads them as 0,
+   the original executable ignores them, and an older Horizon build keeps what it loaded there (it never writes them),
+   so it neither sees nor clears stored fragments. The counts of the items from 131 are the record `0x0012` (below).
 4. A build writes layout 5 and reads layouts 1, 2 and 4. A save moves forward when the game saves
    it.
 
@@ -405,7 +405,7 @@ copying it into the corpus, and refuses to overwrite an existing release.
 ## Daily ground pickups
 
 Patch 0265 assigns stable IDs from `content/ground-items.json` and remembers them
-in a 128-byte daily bitset. Save tag `0x000C` preserves this bitset; older saves
+in a daily bitset (128 bytes indexed by ID at first, 22 bytes indexed by the rank among the limited spots since the Item Keeper record). Save tag `0x000C` preserves this bitset; older saves
 remain readable. The bitset covers all 499 authored pickup locations, including
 266 in the extended story, without evicting earlier pickups on a busy day. A row's optional `at` is the tile the spawn really
 lies on that screen when it is not the script's own (a script shared with an original screen); its ID and key stay the
@@ -450,3 +450,30 @@ metadata remain separate: a card number never changes its saved identity when
 several cards name the same species. Old executables that skip these optional
 records lose this additional progress if they save over it: a build from before the 99 copies skips `0x0011`,
 so it shows no new cards held and an original with 16 or more copies as its count modulo 16.
+
+## Item Keeper counts
+
+The Item Keeper stores every item id: below 128 in the script state (`smth[0x54 + id]`), 128..130 in the v1 payload
+(bytes 0x4E1..0x4E3), and **131..158 in the record `0x0012`** (28 bytes, `NUM_KEEPER_EXT`, item 131 + i; 144..158 are reserved counters for future items, always 0 until an item takes the id, and the menu lists only existing items; Chaotic Claw,
+the other evolution items and the LB disks). The v1 part has no room left and the old inline list had 2 bytes, so the
+daily ground pickup bitset (`0x000C`) was cut from 128 to 22 bytes (`MOD_GROUND_PICKUP_MAX` 176 bits: a story has at most 112 limited spots, since the 220 Digimushroom
+spots outside Amida Forest are no longer limited and take no bit; the story compiler refuses a story with more, and a
+compile-time check keeps it a whole number of bytes) and the record
+list went from 1,118 to 1,044 bytes of the 1,120.
+
+Compatibility:
+
+- An older save has no `0x0012` record: `loadSavegame` clears `MOD_KEEPER_NEW` first, so those counts start at 0. A
+  record shorter or longer than 28 bytes fills what it covers.
+- A build from before the record skips the unknown tag (the reading rules above; the tag is not required, bit 15 is
+  clear) and loads and plays normally. Its next save writes no `0x0012`, so the counts of items 131.. are lost then.
+  Items 128..130 are unaffected, they are v1 bytes.
+- An older build reading a save with the longer 128-byte `0x000C` is the reverse case: this build reads the first 22
+  bytes of one and drops the rest. An older build reading the 22-byte record fills the
+  first 22 bytes and leaves the rest of its day bitset at 0. Either way the picked-today bits of a save made before the
+  renumbering are read in the new numbering: until midnight clears the bitset, a spot can show again or stay empty
+  for the rest of that day (accepted: nothing is lost but one day's pickups).
+- The original executable cannot see `0x0012`. A save that holds a count of items 131.. is written with the inverted
+  checksum (as one with an item id past 127 is), so the original shows "Data Error" instead of loading and then saving
+  over the counts; a save with only the three v1 counts keeps its original checksum.
+- An extension made stale by the original executable loses the counts of 131.. like any extension-only data.

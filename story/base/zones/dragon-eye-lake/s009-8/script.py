@@ -25,28 +25,28 @@ def use1():    # section 81
     narrator.say(t81.vend_prompt)
     match narrator.choose(a=t81.vend_buy0, b=t81.vend_buy1, c=t81.vend_buy2, leave=t81.vend_leave):
         case "a":
-            if bits < 51:
+            if bits < 25:
                 narrator.say(t81.vend_poor)
                 return
             give(Item.Digimushrm)
             if engine.item_did_not_fit:
                 narrator.say(t81.vend_full)
                 return
-            take(bits=51)
+            take(bits=25)
             narrator.say(t81.vend_getDigimushrm)
             return
         case "b":
             if engine.vending_happy_sold:
                 narrator.say(t81.vend_sold)
                 return
-            if bits < 1500:
+            if bits < 1000:
                 narrator.say(t81.vend_poor)
                 return
             give(Item.Happymushrm)
             if engine.item_did_not_fit:
                 narrator.say(t81.vend_full)
                 return
-            take(bits=1500)
+            take(bits=1000)
             engine.vending_happy_sold.set()
             narrator.say(t81.vend_getHappymushrm)
             return
