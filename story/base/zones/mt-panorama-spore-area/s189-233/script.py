@@ -47,9 +47,7 @@ def talk():    # section 5
     if pick is Picked.EMPTY:
         tamer.say(t5.u6)
     else:
-        if engine.arg in (Item.SmRecovery, Item.MedRecovery, Item.LrgRecovery, Item.SupRecovery):
-            take_picked()
-        elif engine.arg in (Item.DoubleFlop, Item.Omnipotent, Item.Bandage, Item.Medicine):
+        if engine.arg in (Item.Bandage,):
             take_picked()
         else:
             tamer.say(t5.u7)
