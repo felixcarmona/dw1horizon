@@ -1,4 +1,4 @@
-From 20295cc7d9e1f4f6281c84aa672460b3bf418659 Mon Sep 17 00:00:00 2001
+From c11f5280695927b2926502643f1ace61e129659b Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -18,32 +18,32 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/city_residents_extra.h |    4 +-
  src/main/clock.c                |    8 +-
  src/main/font.c                 |   14 +
- src/main/game_menu.c            |  463 ++++++-
+ src/main/game_menu.c            |  533 +++++++-
  src/main/inventory.c            |  103 +-
  src/main/main.c                 |   61 +-
  src/main/main_menu.c            |   74 ++
- src/main/map.c                  |   85 +-
+ src/main/map.c                  |  100 +-
  src/main/mod_feed.c             |   26 +-
  src/main/mod_lab_menu.inc       |   40 +-
  src/main/mod_qol.c              |   11 +
  src/main/mod_tapexits.inc       |  400 ++++++
- src/main/mod_tapmod.c           | 1162 +++++++++++++++++
+ src/main/mod_tapmod.c           | 1195 ++++++++++++++++++
  src/main/mod_tapnav.inc         |  632 ++++++++++
  src/main/model.c                |    2 +
  src/main/new_game.c             |    5 +-
- src/main/overworld.c            |    9 +-
+ src/main/overworld.c            |   31 +-
  src/main/script_common.c        |   72 +-
  src/main/script_textbox.c       |   41 +-
- src/main/tamer.c                | 2090 ++++++++++++++++++++++++++++++-
+ src/main/tamer.c                | 2099 ++++++++++++++++++++++++++++++-
  src/main/ui.c                   |    5 +
- src/main/utils2.c               |   19 +
+ src/main/utils2.c               |   32 +
  src/main/world_object.c         |    3 +
- src/shop/script_menu.c          |   96 +-
+ src/shop/script_menu.c          |   97 +-
  src/std/std_hud.c               |   44 +-
  src/std/std_main.c              |    2 +
  src/trn/trn_block.h             |   12 +-
  src/vs/vs_combat.c              |    2 +
- 38 files changed, 5749 insertions(+), 98 deletions(-)
+ 38 files changed, 5905 insertions(+), 105 deletions(-)
  create mode 100644 src/main/mod_tapexits.inc
  create mode 100644 src/main/mod_tapmod.c
  create mode 100644 src/main/mod_tapnav.inc
@@ -827,7 +827,7 @@ index 121f583fa..e1ae02da8 100644
  		if (colors != NULL) {
  			setTextColor(*colors++);
 diff --git a/src/main/game_menu.c b/src/main/game_menu.c
-index fe588ada2..98a2b67f4 100644
+index fe588ada2..31a537040 100644
 --- a/src/main/game_menu.c
 +++ b/src/main/game_menu.c
 @@ -193,7 +193,12 @@ void renderMedalView(void);
@@ -868,7 +868,66 @@ index fe588ada2..98a2b67f4 100644
  	addObject(0xfa4, 0, (void (*)(int32_t))tickTriangleMenu, NULL);
  }
  
-@@ -2238,10 +2254,10 @@ void tickTriangleMenu(void)
+@@ -2230,6 +2246,58 @@ static int16_t triangleMenuShift(void)
+ 	return HAS_FISHING_ROD != 0 ? 0x50 - 0x95 / 2 : 0x50 - 0x6e / 2;
+ }
+ 
++/* MOD (tap mode): with the cheats on, a tab at the right of the player's menu opens the Cheats menu (a pad pauses and
++ * presses Select; a touch screen has no pause). In extra RAM with the rest of tap mode. op 0: the tab's word into the text
++ * page; 1: draw it; 2: whether the point x, y is on it */
++#define TAP_CHEATS_ON (tapModule > 0 && MOD_OPT_CHEATS && *(volatile uint32_t *)0x807F0000 == 0x43545A48)
++#define TAP_CHEATS_U 0x50
++int8_t MOD_TAP_CHEATS_ASK; /* the tab was tapped: handlePause opens the menu once the player's has closed */
++static int16_t tapCheatsW;
++void renderUIBoxPlain(RECT *rect, int32_t color, int32_t layer);
++__attribute__((noinline)) int32_t tapAimCheats(int32_t op, int32_t x, int32_t y)
++{
++	/* the star: x, row, width of each run in a 14x13 cell, gold shaded by row like the buttons' icons */
++	static const uint8_t star[][3] = {
++		{6, 0, 2}, {6, 1, 2}, {5, 2, 4}, {5, 3, 4}, {0, 4, 14}, {1, 5, 12}, {2, 6, 10}, {3, 7, 8}, {3, 8, 8}, {2, 9, 10},
++		{2, 10, 4}, {8, 10, 4}, {1, 11, 3}, {10, 11, 3}, {1, 12, 2}, {11, 12, 2},
++	};
++	static const uint8_t rgb[3][3] = { {255, 248, 176}, {248, 224, 96}, {224, 168, 40} };
++	RECT r;
++	int32_t k, pass;
++
++	if (op == 0) {
++		setRECT(&r, TAP_CHEATS_U, 0xe8, 0x58, 12);
++		clearTextSubArea(&r);
++		tapCheatsW = drawStringMode((char *)LAB_STR_TITLE, TAP_CHEATS_U, 0xe8, fitStringMode((char *)LAB_STR_TITLE, 0x54));
++		return 0;
++	}
++	r.w = tapCheatsW + 12 < 40 ? 40 : tapCheatsW + 12;
++	r.h = 38;
++	r.x = 0x42 + 2;
++	r.y = -0x50 + triangleMenuShift() + (HAS_FISHING_ROD != 0 ? 0x95 : 0x6e) / 2 - r.h / 2;
++	if (op == 2) {
++		return x >= r.x - 2 && x < r.x + r.w + 4 && y >= r.y - 4 && y < r.y + r.h + 4;
++	}
++	for (pass = 0; pass < 2; pass++) { /* the gold first, then its shadow, then the word and the frame: what is sorted last is drawn first */
++		for (k = 0; k < (int32_t)(sizeof(star) / sizeof(star[0])); k++) {
++			GsBOXF box;
++			int32_t sh = star[k][1] < 4 ? 0 : star[k][1] < 9 ? 1 : 2;
++
++			box.attribute = 0;
++			box.r = pass ? 0x10 : rgb[sh][0];
++			box.g = pass ? 0x18 : rgb[sh][1];
++			box.b = pass ? 0x28 : rgb[sh][2];
++			box.x = r.x + r.w / 2 - 7 + star[k][0];
++			box.y = r.y + 6 + star[k][1] + pass;
++			setWH(&box, star[k][2], 1);
++			GsSortBoxFill(&box, ACTIVE_ORDERING_TABLE, 0);
++		}
++	}
++	renderString(0, r.x + (r.w - tapCheatsW) / 2, r.y + 22, tapCheatsW, 0xc, TAP_CHEATS_U, 0xe8, 0, 1);
++	renderUIBoxPlain(&r, UI_BOX_DATA[0].color, 1);
++	return 0;
++}
++
+ void tickTriangleMenu(void)
+ {
+ 	RECT rect;
+@@ -2238,10 +2306,10 @@ void tickTriangleMenu(void)
  	switch (TRIANGLE_MENU_STATE) {
  	case 0:
  		if (HAS_FISHING_ROD != 0) {
@@ -881,7 +940,17 @@ index fe588ada2..98a2b67f4 100644
  			              tickGameMenu, renderGameMenu);
  		}
  		if (UI_BOX_DATA[0].frame == 4) {
-@@ -2265,7 +2281,7 @@ void tickTriangleMenu(void)
+@@ -2249,6 +2317,9 @@ void tickTriangleMenu(void)
+ 		}
+ 		clearTextSubArea(&rect);
+ 		DRAW_STRING_PIECES(STR_YEAR_DAY, 0, 0xe8, 0, 0x24);
++		if (TAP_CHEATS_ON) {
++			tapAimCheats(0, 0, 0);
++		}
+ 		break;
+ 	case 1:
+ 		closeUIBoxIfOpen(0);
+@@ -2265,7 +2336,7 @@ void tickTriangleMenu(void)
  		closeUIBoxIfOpen(0);
  		if (UI_BOX_DATA[0].frame == 0) {
  			modWalkReal(0); /* MOD (walk form): the status page shows the partner's own form */
@@ -890,7 +959,7 @@ index fe588ada2..98a2b67f4 100644
  			              tickDigimonMenu, renderDigimonMenu);
  			clearTextArea();
  			DRAW_STRING_PIECES(STATUS_VIEW_LABELS[0], 0, 0, 0 | PIECE_CENTRE, 0x3c | PIECE_CENTRE);
-@@ -2287,7 +2303,7 @@ void tickTriangleMenu(void)
+@@ -2287,7 +2358,7 @@ void tickTriangleMenu(void)
  	case 5:
  		closeUIBoxIfOpen(0);
  		if (UI_BOX_DATA[0].frame == 0 && playerMenuRead()) { /* MOD (frame pacing) */
@@ -899,7 +968,17 @@ index fe588ada2..98a2b67f4 100644
  			              tickPlayerMenu, renderPlayerMenu);
  			clearTextArea();
  			DRAW_STRING_PIECES_AT(PLAYER_VIEW_LABELS[0], 0, 0, PLAYER_TAB_PIECES); /* MOD (language) */
-@@ -2595,12 +2611,46 @@ void renderTriangleCursor(int8_t selection, int16_t yOffset)
+@@ -2463,6 +2534,9 @@ void renderGameMenu(void)
+ 	renderString(3, 6, -0x48 + triangleMenuShift(), 0x1c, 0xb, 0x24, 0xe8, 6, 1);
+ #endif
+ 	convertValueToDigits(3, DAY, &digitCount, digits);
++	if (TAP_CHEATS_ON) {
++		tapAimCheats(1, 0, 0);
++	}
+ }
+ 
+ #if !VERSION_IS(US)
+@@ -2595,12 +2669,58 @@ void renderTriangleCursor(int8_t selection, int16_t yOffset)
  void tickGameMenu(void)
  {
  	int32_t selection;
@@ -922,6 +1001,18 @@ index fe588ada2..98a2b67f4 100644
 +		int32_t col = (tapX + 55) / 37;
 +		int32_t row = (tapY - top - 17) / 48;
 +
++		if (TAP_CHEATS_ON && tapAimCheats(2, tapX, tapY)) { /* the Cheats tab: the menu closes and handlePause opens the other */
++			if (UI_BOX_DATA[0].state == 1 || UI_BOX_DATA[0].frame == 0) {
++				playSound(0, 3);
++				closeTriangleMenu();
++				tamerSetState(0);
++				setCameraFollowPlayer();
++				IS_IN_MENU = 0;
++				startGameTime();
++				MOD_TAP_CHEATS_ASK = 1;
++			}
++			return;
++		}
 +		if (modTapOnClose(&UI_BOX_DATA[0].finalPos, tapX, tapY) || tapX < -0x42 || tapX > 0x42 || tapY < top || tapY > top + (HAS_FISHING_ROD != 0 ? 0x95 : 0x6e)) {
 +			tapNo = 1;
 +		} else if (tapX >= -55 && tapY >= top + 17 && col >= 0 && col < 3 && row >= 0) {
@@ -947,7 +1038,7 @@ index fe588ada2..98a2b67f4 100644
  		if ((selection -= 3) <= 0) {
  			selection += ((MENU_OPTION_COUNT + 1) / 3) * 3;
  		}
-@@ -2628,7 +2678,7 @@ void tickGameMenu(void)
+@@ -2628,7 +2748,7 @@ void tickGameMenu(void)
  		playSound(0, 2);
  	}
  	if (TRIANGLE_MENU_STATE == -1) {
@@ -956,7 +1047,7 @@ index fe588ada2..98a2b67f4 100644
  			if (MENU_OPTIONS[MENU_OPTIONS[0].unknown].disabled & 1) {
  				playSound(0, 4);
  			} else {
-@@ -2636,7 +2686,7 @@ void tickGameMenu(void)
+@@ -2636,7 +2756,7 @@ void tickGameMenu(void)
  			}
  			handleGameMenuSelection(MENU_OPTIONS[0].unknown);
  		}
@@ -965,7 +1056,7 @@ index fe588ada2..98a2b67f4 100644
  		    ((UI_BOX_DATA[0].state == 1) ||
  		     (UI_BOX_DATA[0].frame == 0))) {
  			playSound(0, 4);
-@@ -2776,6 +2826,8 @@ static void renderDigimonTraitsView(void)
+@@ -2776,6 +2896,8 @@ static void renderDigimonTraitsView(void)
  	traitsView();
  }
  
@@ -974,7 +1065,7 @@ index fe588ada2..98a2b67f4 100644
  /*
   * MOD (status tree): a button on the Status tab's top right (CONFIRM, or a tap on it) shows the partner's evolution
   * tree, the chart's detail view, in the status window: MENU_STATE 2 waits for MENU, 3 is the tree. Back leaves it
-@@ -2810,6 +2862,12 @@ static void statusTreeRender(void)
+@@ -2810,6 +2932,12 @@ static void statusTreeRender(void)
  	}
  }
  
@@ -987,7 +1078,7 @@ index fe588ada2..98a2b67f4 100644
  /* the Status tab's button, and the tree while it is open; 1 while the tree has the input */
  static __attribute__((noinline)) int32_t statusTreeTick(void)
  {
-@@ -2831,14 +2889,28 @@ static __attribute__((noinline)) int32_t statusTreeTick(void)
+@@ -2831,14 +2959,28 @@ static __attribute__((noinline)) int32_t statusTreeTick(void)
  		}
  		return 1;
  	}
@@ -1018,7 +1109,7 @@ index fe588ada2..98a2b67f4 100644
  		playSound(0, 4);
  	}
  	return 1;
-@@ -2851,6 +2923,9 @@ void tickDigimonMenu(void)
+@@ -2851,6 +2993,9 @@ void tickDigimonMenu(void)
  	int16_t previousY;
  	int32_t i;
  
@@ -1028,7 +1119,7 @@ index fe588ada2..98a2b67f4 100644
  	if (DIGIMON_MENU_STATE == 0 && MENU_STATE >= 2) { /* MOD (status tree) */
  		statusTreeTick();
  	} else if ((DIGIMON_MENU_STATE != 1) ||
-@@ -2875,11 +2950,29 @@ void tickDigimonMenu(void)
+@@ -2875,11 +3020,29 @@ void tickDigimonMenu(void)
  				playSound(0, 2);
  			}
  		}
@@ -1062,7 +1153,7 @@ index fe588ada2..98a2b67f4 100644
  		}
  		if ((DIGIMON_MENU_STATE == 1) && (isKeyDown(CONFIRM_BUTTON) != 0)) {
  			if (MENU_STATE == 1) {
-@@ -3494,13 +3587,84 @@ void lookPageClose(void)
+@@ -3494,13 +3657,84 @@ void lookPageClose(void)
  	drawString(buf, 0, 0xe4);
  }
  
@@ -1148,7 +1239,7 @@ index fe588ada2..98a2b67f4 100644
  		lookPageKeep();
  		lookPageClose();
  		playSound(0, 3);
-@@ -3524,9 +3688,9 @@ void lookPageInput(void)
+@@ -3524,9 +3758,9 @@ void lookPageInput(void)
  		}
  		step = 0;
  	}
@@ -1160,7 +1251,7 @@ index fe588ada2..98a2b67f4 100644
  		step = -1;
  	}
  	if (step == 0) {
-@@ -3755,7 +3919,26 @@ void playerPerksOpen(void)
+@@ -3755,7 +3989,26 @@ void playerPerksOpen(void)
  
  void playerPerksInput(void)
  {
@@ -1188,7 +1279,7 @@ index fe588ada2..98a2b67f4 100644
  		MENU_STATE = 0;
  		MENU_SUB_STATE = 0;
  		playSound(0, 4);
-@@ -3833,12 +4016,47 @@ void tickPlayerMenu(void)
+@@ -3833,12 +4086,47 @@ void tickPlayerMenu(void)
  	int16_t boxX; /* MOD (chart): the selected box (chartBoxXY) */
  	int16_t boxY;
  	uint16_t previousCard;
@@ -1237,7 +1328,7 @@ index fe588ada2..98a2b67f4 100644
  		if (CHANGED_INPUT & 0x2000) {
  			if (PLAYER_MENU_STATE == 3) loadMenuOverlay(); /* CARDTAB occupied MENU's first sector. */
  			PLAYER_MENU_STATE++;
-@@ -3861,27 +4079,81 @@ void tickPlayerMenu(void)
+@@ -3861,27 +4149,81 @@ void tickPlayerMenu(void)
  				playSound(0, 2);
  			}
  		}
@@ -1324,7 +1415,7 @@ index fe588ada2..98a2b67f4 100644
  		if (PLAYER_MENU_STATE == 0 && MENU_STATE == 3) { /* MOD (tamer perks) */
  			playerPerksInput();
  		}
-@@ -3909,7 +4181,7 @@ void tickPlayerMenu(void)
+@@ -3909,7 +4251,7 @@ void tickPlayerMenu(void)
  				} else {
  					chartVanillaInput(); /* MOD (options): NEW DIGIMON off, the original sheet */
  				}
@@ -1333,7 +1424,7 @@ index fe588ada2..98a2b67f4 100644
  					if (CHART_SELECTED_DIGIMON > 0 &&
  					    hasDigimonRaised((uint16_t)CHART_SELECTED_DIGIMON) != 0) {
  						chartBoxXY(CHART_SELECTED_COLUMN, CHART_SELECTED_ROW, &boxX, &boxY);
-@@ -3921,7 +4193,7 @@ void tickPlayerMenu(void)
+@@ -3921,7 +4263,7 @@ void tickPlayerMenu(void)
  							MAIN_D_80134D46 = 0;
  							chartDetailOpen(CHART_SELECTED_DIGIMON); /* MOD (portraits) */
  							createAnimatedUIBox(
@@ -1342,7 +1433,7 @@ index fe588ada2..98a2b67f4 100644
  								NULL,
  								(RenderFunction)renderEvoChartDetail);
  							playSound(0, 3);
-@@ -3934,7 +4206,7 @@ void tickPlayerMenu(void)
+@@ -3934,7 +4276,7 @@ void tickPlayerMenu(void)
  			} else if ((MENU_STATE == 3) && chartDetailInput()) {
  				/* MOD (portraits): moved the cursor, or went to another species of the tree */
  			} else if ((MENU_STATE == 3) &&
@@ -1351,7 +1442,7 @@ index fe588ada2..98a2b67f4 100644
  				if (MENU_STATE == 3) {
  					chartBoxXY(CHART_SELECTED_COLUMN, CHART_SELECTED_ROW, &boxX, &boxY);
  					setRECT(&finalPos, boxX - 0x9b, boxY - 0x70, 10, 10);
-@@ -3948,6 +4220,15 @@ void tickPlayerMenu(void)
+@@ -3948,6 +4290,15 @@ void tickPlayerMenu(void)
  
  		/* MOD (medal view): the cursor walks the medals shown, and the grid follows it */
  		if (PLAYER_MENU_STATE == 2 && MENU_STATE == 2) {
@@ -1367,7 +1458,7 @@ index fe588ada2..98a2b67f4 100644
  			if ((CHANGED_INPUT & 0x8000) && ((MEDAL_SELECTOR_INDEX % 5) != 0)) {
  				MEDAL_SELECTOR_INDEX--;
  			}
-@@ -3979,7 +4260,7 @@ void tickPlayerMenu(void)
+@@ -3979,7 +4330,7 @@ void tickPlayerMenu(void)
  		if (PLAYER_MENU_STATE == 3) {
  			previousCard = SELECTED_CARD;
  			if (MENU_STATE == 2) {
@@ -1376,7 +1467,7 @@ index fe588ada2..98a2b67f4 100644
  				    (getCardAmount(SELECTED_CARD) != 0)) {
  					playSound(0, 3);
  					MENU_STATE = 3;
-@@ -3996,6 +4277,10 @@ void tickPlayerMenu(void)
+@@ -3996,6 +4347,10 @@ void tickPlayerMenu(void)
  						NULL, (RenderFunction)renderCardCount);
  				}
  				if (MENU_STATE == 2) {
@@ -1387,7 +1478,7 @@ index fe588ada2..98a2b67f4 100644
  					SELECTED_CARD = modCardMove(SELECTED_CARD, CHANGED_INPUT);
  					CARD_TOP_ROW = modCardTop(SELECTED_CARD, CARD_TOP_ROW);
  					if (previousCard != SELECTED_CARD) {
-@@ -4003,7 +4288,7 @@ void tickPlayerMenu(void)
+@@ -4003,7 +4358,7 @@ void tickPlayerMenu(void)
  					}
  				}
  			}
@@ -1396,7 +1487,7 @@ index fe588ada2..98a2b67f4 100644
  				playSound(0, 4);
  				MENU_STATE = 2;
  				setRECT(&startPos, (SELECTED_CARD % 11) * 0x18 - 0x79, (SELECTED_CARD / 11 - CARD_TOP_ROW) * 0x18 - 0x36, 1, 1);
-@@ -5348,6 +5633,11 @@ static void chartDetailGoto(int32_t id)
+@@ -5348,6 +5703,11 @@ static void chartDetailGoto(int32_t id)
  }
  
  /* the input of the detail view; 1 when it took the key (the caller then does not close the view) */
@@ -1408,7 +1499,7 @@ index fe588ada2..98a2b67f4 100644
  static int32_t chartDetailInput(void)
  {
  	int16_t x;
-@@ -5360,10 +5650,14 @@ static int32_t chartDetailInput(void)
+@@ -5360,10 +5720,14 @@ static int32_t chartDetailInput(void)
  	int32_t bestd;
  	int32_t id;
  	int32_t side;
@@ -1424,7 +1515,7 @@ index fe588ada2..98a2b67f4 100644
  			CHART_CARD_LAST_ID = CHART_CARD_ID;
  			CHART_CARD_LAST_SCROLL = CHART_CARD_SCROLL;
  			CHART_POPUP = 0;
-@@ -5374,7 +5668,36 @@ static int32_t chartDetailInput(void)
+@@ -5374,7 +5738,36 @@ static int32_t chartDetailInput(void)
  		else if ((CHANGED_INPUT & 0x4000) && CHART_CARD_SCROLL + CHART_CARD_VISIBLE < CHART_CARD_COUNT - 1) CHART_CARD_SCROLL++;
  		return 1;
  	}
@@ -1462,7 +1553,7 @@ index fe588ada2..98a2b67f4 100644
  	    chartDetailBox(1, CHART_CURSOR_J, &x, &y) > 0) {
  		CHART_POPUP = 1;
  		CHART_CARD_SCROLL = 0;
-@@ -5427,7 +5750,7 @@ static int32_t chartDetailInput(void)
+@@ -5427,7 +5820,7 @@ static int32_t chartDetailInput(void)
  		}
  		return 1;
  	}
@@ -1471,7 +1562,7 @@ index fe588ada2..98a2b67f4 100644
  		id = chartDetailBox(side, CHART_CURSOR_J, &x, &y);
  		if (id > 0 && id < NUM_DIGIMON && hasDigimonRaised(id & 0xffff) == 1 &&
  		    CHART_DETAIL_DEPTH < CHART_DETAIL_DEPTH_MAX) {
-@@ -5834,6 +6157,67 @@ static void chartSelect(void)
+@@ -5834,6 +6227,67 @@ static void chartSelect(void)
  	CHART_SELECTED_DIGIMON = k < CHART_PAGE_COUNT ? CHART_CELL_ID(CHART_PAGE_IDS[k]) : -1;
  }
  
@@ -1539,7 +1630,7 @@ index fe588ada2..98a2b67f4 100644
  static void chartOverviewInput(int32_t grid)
  {
  	int32_t tab;
-@@ -5845,6 +6229,14 @@ static void chartOverviewInput(int32_t grid)
+@@ -5845,6 +6299,14 @@ static void chartOverviewInput(int32_t grid)
  	top = CHART_TOP;
  	row = CHART_SELECTED_ROW;
  	col = CHART_SELECTED_COLUMN;
@@ -1554,7 +1645,7 @@ index fe588ada2..98a2b67f4 100644
  	if (!CITY_VIEW && (CHANGED_INPUT & 0x4)) { /* L1, R1: the tab before or after, wrapping */
  		CHART_TAB = (CHART_TAB + SPECIES_CHART_TABS - 1) % SPECIES_CHART_TABS;
  	} else if (!CITY_VIEW && (CHANGED_INPUT & 0x8)) {
-@@ -5877,7 +6269,7 @@ static void chartOverviewInput(int32_t grid)
+@@ -5877,7 +6339,7 @@ static void chartOverviewInput(int32_t grid)
  		CHART_SELECTED_ROW = CHART_SELECTED_COLUMN = 0;
  		chartLoadPage(-1);
  	} else if (CHART_TOP != top) {
@@ -1563,7 +1654,7 @@ index fe588ada2..98a2b67f4 100644
  	}
  	chartSelect();
  	if (CHART_TAB != tab || CHART_TOP != top || CHART_SELECTED_ROW != row || CHART_SELECTED_COLUMN != col) {
-@@ -6174,10 +6566,6 @@ void renderEvoChartView(void)
+@@ -6174,10 +6636,6 @@ void renderEvoChartView(void)
  #define CHART_CARD_VERDICT_ROW (CHART_CARD_TITLE_ROW + 12)
  #define CHART_CARD_FOOTER_ROW (CHART_CARD_VERDICT_ROW + 12)
  #define CHART_CARD_HEADER_ROW (CHART_CARD_FOOTER_ROW + 12)
@@ -1574,7 +1665,7 @@ index fe588ada2..98a2b67f4 100644
  #define CHART_LIT_EDGE		0x50be28 /* the lines of a met evolution, BGR */
  #define CHART_LIT_CORE		0xb4ffaa
  #define CHART_DIM_LINE		0x6a5c48
-@@ -7577,7 +7965,8 @@ int32_t lookPageQuiz(void)
+@@ -7577,7 +8035,8 @@ int32_t lookPageQuiz(void)
  			SCRIPT_STATE_2 = 0x39;
  		} else if (lookPageState.ask < 40) {
  			lookPageState.ask++;
@@ -2059,7 +2150,7 @@ index b92876d33..0b8ee6c5b 100644
  	hi = (uint32_t)(CHANGED_INPUT & 0xFFFF0000) >> 0x10;
  	input = 0;
 diff --git a/src/main/map.c b/src/main/map.c
-index f10a2c150..7953bf3ca 100644
+index f10a2c150..019ef2f82 100644
 --- a/src/main/map.c
 +++ b/src/main/map.c
 @@ -215,6 +215,7 @@ extern int8_t PARTNER_WAYPOINT_CURRENT;
@@ -2231,6 +2322,29 @@ index f10a2c150..7953bf3ca 100644
  void reinitializeAfterTournament(void)
  {
  	addObjectLate(0xfa2, 0, tickGameClock, lateTickGameClock, renderGameClock);
+@@ -6241,12 +6318,17 @@ void tickMeramonShake(int32_t arg0)
+ 		MERAMON_SHAKE_POS_X -= MERAMON_SHAKE_OFFSET;
+ 		MERAMON_SHAKE_POS_Y -= MERAMON_SHAKE_OFFSET;
+ 
+-		if (MERAMON_SHAKE_POS_X < -200) {
+-			MERAMON_SHAKE_POS_X = -200;
+-		}
++		{ /* MOD (wide view): the circle grows sideways until it covers the wide picture's corners too (an ellipse: the
++		   * console drops a primitive taller than 511) */
++			int32_t most = MOD_EDGE ? MOD_SCREEN_HALF * 11 / 8 : 200;
+ 
+-		if (MERAMON_SHAKE_POS_Y < -200) {
+-			MERAMON_SHAKE_POS_Y = -200;
++			if (MERAMON_SHAKE_POS_X < -most) {
++				MERAMON_SHAKE_POS_X = -most;
++			}
++
++			if (MERAMON_SHAKE_POS_Y < -200) {
++				MERAMON_SHAKE_POS_Y = -200;
++			}
+ 		}
+ 
+ 		MERAMON_SHAKE_WIDTH = -MERAMON_SHAKE_POS_X * 2;
 diff --git a/src/main/mod_feed.c b/src/main/mod_feed.c
 index 08638ccf3..10f285528 100644
 --- a/src/main/mod_feed.c
@@ -2802,10 +2916,10 @@ index 000000000..ed3c5a88a
 +};
 diff --git a/src/main/mod_tapmod.c b/src/main/mod_tapmod.c
 new file mode 100644
-index 000000000..5c5f36c95
+index 000000000..99edcb0ca
 --- /dev/null
 +++ b/src/main/mod_tapmod.c
-@@ -0,0 +1,1162 @@
+@@ -0,0 +1,1195 @@
 +/* PORTALS (tap mode): a map's exits lie on its outermost tiles, where a finger hardly lands, so each gets a portal a
 + * little way in; touching it takes that exit. The battle heap has no room for this code, and tap mode needs the 8 MB
 + * machine anyway: it is linked into extra RAM (.TAP, config/us/overlay.ld) and read from TAPMOD.BIN (tamer.c). */
@@ -2894,6 +3008,11 @@ index 000000000..5c5f36c95
 +	{ 28, 81 }, /* the Underground Pond's dirt pile, only while he is sent for a load */
 +	{ 142, 81 }, { 152, 81 }, /* Whamon's ferry back, from the Secret Beach Cave and Factorial Town */
 +};
++/* a portal put by hand: the picture has a thing there that is drawn flat (no mask says it stands before the ground), and
++ * the column would be painted over it */
++static const struct { uint16_t screen; uint8_t value; int16_t tile; } PORTAL_MOVED[] = {
++	{ 337, 112, 43 * 100 + 29 }, /* the Mine Head's west way: clear of the door's frame */
++};
 +static int32_t portalWarm; /* portalQuad: draw in the gym's colour (orange) */
 +static int32_t portalN;
 +static int16_t portalMap = -1;
@@ -2949,6 +3068,10 @@ index 000000000..5c5f36c95
 +#define CANYON_NORTH_EXIT 111
 +#define AMIDA_SCREEN 17 /* Amida Forest: steps 68 to 70 are the test at the end of each lane (a miss sends the Tamer back), not ways out */
 +#define AMIDA_PASSED 236 /* Centarumon has joined: the lanes are a plain way through */
++#define COELA_SCREEN 5 /* Coela Point: once the eastern bridge is seen Coelamon joins the city at his step, at any hour */
++#define COELA_STEP 51
++#define COELA_BRIDGE_SEEN 185
++#define COELA_JOINED 249
 +#define BRIDGE_RUMOR 124 /* invisible_bridge_rumor_heard: until then the steps before the bridge turn the Tamer back */
 +
 +/* the screen SCRIPT_EXITS lists for this one: a script is listed under its first screens only, and File City's two
@@ -2977,6 +3100,9 @@ index 000000000..5c5f36c95
 +	}
 +	if (v >= 110 && v < 120) {
 +		return MAP_WARPS.targetMap[v - 110] >= 0;
++	}
++	if (CURRENT_SCREEN == COELA_SCREEN && v == COELA_STEP && isTriggerSet(COELA_BRIDGE_SEEN)) {
++		return !isTriggerSet(COELA_JOINED); /* (that scene crosses nothing, so the list knows it not) */
 +	}
 +	if (CURRENT_SCREEN == DIG_SCREEN && v == DIG_EXIT && !isTriggerSet(DIG_OPENED)) {
 +		return 0;
@@ -3280,6 +3406,11 @@ index 000000000..5c5f36c95
 +	if (at < 0) {
 +		at = seen >= 0 ? seen : a;
 +	}
++	for (i = 0; i < (int32_t)(sizeof(PORTAL_MOVED) / sizeof(PORTAL_MOVED[0])); i++) {
++		if (PORTAL_MOVED[i].screen == CURRENT_SCREEN && PORTAL_MOVED[i].value == v) {
++			at = PORTAL_MOVED[i].tile; /* (a place chosen by eye) */
++		}
++	}
 +	far = !portalReach(a, at, v, patch);
 +	if (portalPickN < 32) {
 +		int16_t *pick = portalPicks[portalPickN++];
@@ -3365,6 +3496,7 @@ index 000000000..5c5f36c95
 + * the gyms' colour on the nearest open ground in sight; the Tamer sent into it speaks to the Digimon from there */
 +static const struct { uint8_t screen, type; } NPC_SPOTS[] = { { 1, 152 } };
 +void tapAimTalk(int32_t id);
++int32_t tapAimChestTile(int32_t i); /* tamer.c */
 +
 +/* the entity slot (0..7) is one of them, standing on this map */
 +static int32_t npcSpot(int32_t k)
@@ -3437,7 +3569,7 @@ index 000000000..5c5f36c95
 +	}
 +	for (i = 0; i < (int32_t)(sizeof(SCRIPT_EXITS) / sizeof(SCRIPT_EXITS[0])); i++) { /* and which exits are open */
 +		if (SCRIPT_EXITS[i].screen == exitScreen()) {
-+			sum = sum * 31 + portalOpen(SCRIPT_EXITS[i].cond);
++			sum = sum * 31 + portalExit(SCRIPT_EXITS[i].value);
 +		}
 +	}
 +	if (CURRENT_SCREEN == DIG_SCREEN) {
@@ -3449,6 +3581,9 @@ index 000000000..5c5f36c95
 +	sum = sum * 31 + (isTriggerSet(224) != 0); /* (Whamon joins on the very screen his ferry back leaves from) */
 +	for (i = 0; i < 188; i++) {
 +		sum = sum * 31 + (MAP_TILE_DATA.objects[i].flag & 1);
++	}
++	for (i = 0; i < 8; i++) {
++		sum = sum * 31 + tapAimChestTile(i);
 +	}
 +	for (i = 0; i < 8; i++) {
 +		if (npcSpot(i)) {
@@ -3484,6 +3619,18 @@ index 000000000..5c5f36c95
 +	for (i = 0; i < 8; i++) {
 +		if (npcSpot(i)) {
 +			npcPlace(i);
++		}
++	}
++	for (i = 0; i < 8; i++) { /* a chest with something in it: a column on the tile it is used from (the walk there ends in Confirm) */
++		int32_t at = tapAimChestTile(i);
++
++		if (at >= 0 && portalN < PORTAL_MAX) {
++			portalT[portalN] = at;
++			portalV[portalN] = 210 + i; /* (no tile's value) */
++			portalGym[portalN] = 1;
++			portalX[portalN] = tileX(at);
++			portalZ[portalN] = tileZ(at);
++			portalN++;
 +		}
 +	}
 +}
@@ -4650,7 +4797,7 @@ index 983dad10b..e34f730d3 100644
  	LIGHT_DATA.light[0].vy = 0x64;
  	LIGHT_DATA.light[0].vz = 0x1e;
 diff --git a/src/main/overworld.c b/src/main/overworld.c
-index 09f692cbf..15a94f04d 100644
+index 09f692cbf..edd8130f7 100644
 --- a/src/main/overworld.c
 +++ b/src/main/overworld.c
 @@ -143,6 +143,9 @@ void NPCEntityTickTrackingTamer2(MapDigimonEntity *mapDigimon, Entity *entity,
@@ -4663,7 +4810,47 @@ index 09f692cbf..15a94f04d 100644
  int32_t entityCheckCollision(Entity *a, Entity *entity, int32_t c, int32_t d);
  void removeTriangleMenu(void);
  void closeInventoryBoxes(void);
-@@ -1730,12 +1733,14 @@ void NPCEntityTickOverworld(int32_t instanceId, MapDigimonEntity *mapDigimon)
+@@ -1646,10 +1649,30 @@ void clearMapAITable(int32_t index)
+ 	}
+ }
+ 
++/* MOD (arrival grace): for three seconds of game time after the Tamer comes onto a screen no Digimon of it turns to him,
++ * follows him or speaks at a touch: one that stands by the way in gave no chance to walk off */
++#define ARRIVE_GRACE_TICKS 60
++int32_t modArriveGrace(void)
++{
++	static int16_t screen = -1;
++	static int32_t last;
++	static uint8_t left;
++
++	if (CURRENT_SCREEN != screen || tamerGetState() == 5) {
++		screen = CURRENT_SCREEN;
++		left = ARRIVE_GRACE_TICKS;
++	} else if (left != 0 && PLAYTIME_FRAMES != last) {
++		left--;
++	}
++	last = PLAYTIME_FRAMES;
++	return left != 0;
++}
++
+ void NPCEntityTickOverworld(int32_t instanceId, MapDigimonEntity *mapDigimon)
+ {
+ 	Entity *entity;
+ 	int32_t inRange;
++	int32_t grace = modArriveGrace();
+ 
+ 	if (ENTITY_TABLE[instanceId] == NULL) {
+ 		return;
+@@ -1669,7 +1692,7 @@ void NPCEntityTickOverworld(int32_t instanceId, MapDigimonEntity *mapDigimon)
+ #endif
+ 			}
+ 
+-			switch (mapDigimon->followMode) {
++			switch (grace && mapDigimon->lookAtTamerState == 0 ? 0 : mapDigimon->followMode) {
+ 			case 2:
+ 			case 11:
+ 				inRange = NPCEntityIsInTrackingRect(
+@@ -1730,12 +1753,14 @@ void NPCEntityTickOverworld(int32_t instanceId, MapDigimonEntity *mapDigimon)
  
  			NPC_COLLISION_STATE[instanceId - 2] =
  				entityCheckCollision(NULL, entity, 0, 0);
@@ -4679,12 +4866,12 @@ index 09f692cbf..15a94f04d 100644
  					removeTriangleMenu();
  					closeInventoryBoxes();
  					removeUIBox1();
-@@ -1750,7 +1755,7 @@ void NPCEntityTickOverworld(int32_t instanceId, MapDigimonEntity *mapDigimon)
+@@ -1750,7 +1775,7 @@ void NPCEntityTickOverworld(int32_t instanceId, MapDigimonEntity *mapDigimon)
  			    tamerGetState() == 0 &&
  			    NPC_ENTITIES[instanceId - 2].autotalk != 0 /* MOD: 2 too (btl.c) */) {
  				entity->anim.animFlag |= 2;
 -				if (IS_SCRIPT_PAUSED == 1) {
-+				if (IS_SCRIPT_PAUSED == 1 && !tapHeld) {
++				if (IS_SCRIPT_PAUSED == 1 && !tapHeld && !grace) {
  					removeTriangleMenu();
  					closeInventoryBoxes();
  					removeUIBox1();
@@ -4927,7 +5114,7 @@ index 76b4e3659..0e6acbab0 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 5b2a2bb6c..7636734dd 100644
+index 5b2a2bb6c..ee079fff6 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -1,8 +1,10 @@
@@ -4941,7 +5128,7 @@ index 5b2a2bb6c..7636734dd 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -501,8 +503,2079 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -501,8 +503,2085 @@ void tamerTickOverworld(int16_t instanceId)
  
  int8_t MOD_RUN_TOGGLE;  /* MOD (run button): R1 pressed once = run 40% faster until pressed again (map.c) */
  int8_t MOD_WALK_TOGGLE; /* MOD (run button): R2 pressed once = walk until pressed again */
@@ -5206,13 +5393,23 @@ index 5b2a2bb6c..7636734dd 100644
 +	return bumped[id] != 0;
 +}
 +
++/* the tile chest i is used from, -1 when there is none or it has been emptied: an empty one is no goal of a tap (a tap
++ * beside the Tamer standing at it would open it again and again), nor has it a column (mod_tapmod.c) */
++__attribute__((noinline)) int32_t tapAimChestTile(int32_t i)
++{
++	if (CHEST_ARRAY[i].item == ITEM_NONE || CHEST_ARRAY[i].isTaken) {
++		return -1;
++	}
++	return CHEST_ARRAY[i].tileY * 100 + CHEST_ARRAY[i].tileX;
++}
++
 +/* a chest within reach of this tile (checkChestCollision's own square) */
 +static __attribute__((noinline)) int32_t tapAimChest(int32_t idx)
 +{
 +	int32_t i;
 +
 +	for (i = 0; i < 8; i++) {
-+		if (CHEST_ARRAY[i].item != ITEM_NONE && abs(idx % 100 - CHEST_ARRAY[i].tileX) <= 1 && abs(idx / 100 - CHEST_ARRAY[i].tileY) <= 1) {
++		if (tapAimChestTile(i) >= 0 && abs(idx % 100 - CHEST_ARRAY[i].tileX) <= 1 && abs(idx / 100 - CHEST_ARRAY[i].tileY) <= 1) {
 +			return 1;
 +		}
 +	}
@@ -5232,10 +5429,10 @@ index 5b2a2bb6c..7636734dd 100644
 +		int32_t idx = i;
 +
 +		if (chest) {
-+			if (CHEST_ARRAY[i - 10000].item == ITEM_NONE) {
++			idx = tapAimChestTile(i - 10000);
++			if (idx < 0) {
 +				continue;
 +			}
-+			idx = CHEST_ARRAY[i - 10000].tileY * 100 + CHEST_ARRAY[i - 10000].tileX;
 +		} else if (!tapAsks(idx)) {
 +			continue;
 +		}
@@ -5246,7 +5443,19 @@ index 5b2a2bb6c..7636734dd 100644
 +		dx = sx - x;
 +		dy = sy - y;
 +		if (dx < -18 || dx > 18 || dy > 10 || dy < (chest ? -36 : -72)) {
-+			continue;
++			if (!chest) {
++				continue;
++			}
++			/* a chest is used from four tiles in front of it: the finger goes to its drawing, the box itself */
++			x = CHEST_ARRAY[i - 10000].location.vx;
++			y = TAMER_ENTITY.entity.posData->location.vy;
++			z = CHEST_ARRAY[i - 10000].location.vz;
++			worldPosToScreenPos2(&x, &y, &z);
++			dx = sx - x;
++			dy = sy - y;
++			if (dx < -28 || dx > 28 || dy > 14 || dy < -56) {
++				continue;
++			}
 +		}
 +		dd = dx * dx + dy * dy;
 +		if (dd >= bestd) {
@@ -5477,6 +5686,9 @@ index 5b2a2bb6c..7636734dd 100644
 +	if (tapKind(tapGoalTile) == 0 && !tapAsks(tapGoalTile) && !tapAimChest(tapGoalTile)) {
 +		return 0;
 +	}
++	if (tapAimChest(tapGoalTile)) {
++		return 1; /* (a chest opens from its own square, whoever wanders by) */
++	}
 +	for (i = 0; i < 8; i++) {
 +		if (ENTITY_TABLE[i + 2] == NULL || ENTITY_TABLE[i + 2]->posData == NULL) {
 +			continue;
@@ -5560,25 +5772,6 @@ index 5b2a2bb6c..7636734dd 100644
 +	}
 +}
 +
-+/* a tap on the partner's body while its bubble shows the badge: the same as a tap on the bubble (the box tapPickNpc gives an NPC) */
-+static __attribute__((noinline)) int32_t tapAimPartner(int32_t sx, int32_t sy)
-+{
-+	Entity *e = ENTITY_TABLE[1];
-+	int16_t x, y, z;
-+	int32_t rad, dx, dy;
-+
-+	if (e == NULL || e->posData == NULL || isInvisible(e) != 0) {
-+		return 0;
-+	}
-+	x = (int16_t)e->posData->location.vx;
-+	y = (int16_t)e->posData->location.vy;
-+	z = (int16_t)e->posData->location.vz;
-+	worldPosToScreenPos2(&x, &y, &z);
-+	dx = sx - x;
-+	dy = sy - y;
-+	rad = DIGI_PARA(e->type).radius;
-+	return dx >= -30 - rad / 10 && dx <= 30 + rad / 10 && dy >= -66 - rad / 5 && dy <= 20 + rad / 12;
-+}
 +static __attribute__((noinline)) uint32_t tapAimSteer(void) /* (extra RAM: the executable has no room) */
 +{
 +	volatile TapBlock *b = TAP_BLOCK;
@@ -5630,9 +5823,9 @@ index 5b2a2bb6c..7636734dd 100644
 +		/* the badge's position is the draw one: the picture's top left is its origin, a tap's is the centre */
 +		bdx = b->x - (MOD_BADGE_X + DRAWING_OFFSET_X - MOD_SCREEN_HALF);
 +		bdy = b->y - (MOD_BADGE_Y + DRAWING_OFFSET_Y - 0x78);
-+		/* the menu button (2: Triangle, as the pad opens the menu of the player) or the bubble with the Square badge, or the partner under it (1: the quick care menu) */
++		/* the menu button (2: Triangle, as the pad opens the menu of the player) or the bubble with the Square badge (1: the quick care menu) */
 +		tapSquare = tapAimMenuHit(b->x, b->y) ? 2 :
-+		            MOD_RING_BADGE > 0 && ((bdx >= -28 && bdx <= 10 && bdy >= -16 && bdy <= 16) || tapAimPartner(b->x, b->y));
++		            MOD_RING_BADGE > 0 && ((bdx >= -28 && bdx <= 10 && bdy >= -16 && bdy <= 16));
 +		if (tapSquare) {
 +			tapActive = 0;
 +			return 0;
@@ -7021,7 +7214,7 @@ index 5b2a2bb6c..7636734dd 100644
  {
  	int16_t rotation;
  	int16_t quadrant;
-@@ -590,6 +2663,10 @@ void tamerTickWalkingState(void)
+@@ -590,6 +2669,10 @@ void tamerTickWalkingState(void)
  		setTamerDirection((int16_t)(rotation + 0xc00));
  	}
  
@@ -7032,7 +7225,7 @@ index 5b2a2bb6c..7636734dd 100644
  	checkItemPickup();
  	checkMapInteraction();
  	if (modFeedTick()) { /* Square care is available only while ordinary field control remains. */
-@@ -666,6 +2743,10 @@ next:
+@@ -666,6 +2749,11 @@ next:
  	}
  }
  
@@ -7040,10 +7233,11 @@ index 5b2a2bb6c..7636734dd 100644
 +
 +int32_t tapAimPass(int32_t id, int32_t touching);
 +
++int32_t modArriveGrace(void);
  void checkMapInteraction(void)
  {
  	int16_t collision;
-@@ -673,12 +2754,17 @@ void checkMapInteraction(void)
+@@ -673,12 +2761,17 @@ void checkMapInteraction(void)
  
  	collision = entityCheckCollision(&PARTNER_ENTITY.digimonEntity.entity,
  	                                 &TAMER_ENTITY.entity, 0, 0);
@@ -7054,7 +7248,8 @@ index 5b2a2bb6c..7636734dd 100644
  	if ((collision >= 2) && (collision < 10)) {
  		TAMER_ENTITY.entity.anim.animFlag |= 2;
  		/* MOD: autotalk 2 (touch talk, runs from other fights, btl.c) talks on touch like 1 */
- 		if (((NPC_ENTITIES[collision - 2].autotalk != 0) ||
+-		if (((NPC_ENTITIES[collision - 2].autotalk != 0) ||
++		if (((NPC_ENTITIES[collision - 2].autotalk != 0 && !modArriveGrace()) || /* MOD (arrival grace, overworld.c) */
  		     ((CHANGED_INPUT & CONFIRM_BUTTON) != 0)) &&
 -		    (IS_SCRIPT_PAUSED == 1)) {
 +		    (IS_SCRIPT_PAUSED == 1) &&
@@ -7062,7 +7257,7 @@ index 5b2a2bb6c..7636734dd 100644
  			TALKED_TO_ENTITY = collision;
  			removeTriangleMenu();
  			closeInventoryBoxes();
-@@ -694,7 +2780,7 @@ void checkMapInteraction(void)
+@@ -694,7 +2787,7 @@ void checkMapInteraction(void)
  		return;
  	}
  
@@ -7095,7 +7290,7 @@ index 6f789b137..cde12511d 100644
  	drawLine2P(color1, rect->x + 3, rect->y + 3, rect->x + 3, rect->y + rect->h - 3, 6 - instanceId, 0);
  	drawLine2P(color1, rect->x + rect->w - 4, rect->y + 3, rect->x + rect->w - 4,
 diff --git a/src/main/utils2.c b/src/main/utils2.c
-index cecc302e4..ab67fefbb 100644
+index cecc302e4..b32952f02 100644
 --- a/src/main/utils2.c
 +++ b/src/main/utils2.c
 @@ -288,11 +288,17 @@ void renderSelectionCursor(int32_t x, int32_t y, int16_t w, int16_t h,
@@ -7116,17 +7311,37 @@ index cecc302e4..ab67fefbb 100644
      if (MOD_LANG_IS_ZH(MOD_LANG)) { if (h == 11) h = 12; shadow = 0; }
  
  	prim = (POLY_FT4 *)GsGetWorkBase();
-@@ -619,6 +625,9 @@ static void modPauseHintHide(u_long *saved)
+@@ -619,6 +625,11 @@ static void modPauseHintHide(u_long *saved)
  	}
  }
  
 +void modTapOwn(void);
 +int32_t modTapPress(int16_t *x, int16_t *y);
 +
++extern int8_t MOD_TAP_CHEATS_ASK; /* game_menu.c */
++
  void handlePause(void)
  {
  	u_long hintPixels[PAUSE_HINT_WORDS + PAUSE_VERSION_WORDS];
-@@ -651,6 +660,16 @@ void handlePause(void)
+@@ -633,6 +644,17 @@ void handlePause(void)
+ 	if (FADE_PROTECTION == 1) {
+ 		return;
+ 	}
++	if (MOD_TAP_CHEATS_ASK) { /* MOD (tap mode): the Cheats tab of the player's menu, a few frames on (its box has closed) */
++		if (!MOD_OPT_CHEATS || IS_SCRIPT_PAUSED != 1) {
++			MOD_TAP_CHEATS_ASK = 0;
++		} else if (++MOD_TAP_CHEATS_ASK > 8) {
++			MOD_TAP_CHEATS_ASK = 0;
++			PAUSE_INPUT = PAUSE_INPUT_PREVIOUS = PadRead(1);
++			modLabMenu(&PAUSE_INPUT, &PAUSE_INPUT_PREVIOUS);
++			MAIN_D_80134E7C = 0;
++		}
++		return;
++	}
+ 	PAUSE_INPUT = PadRead(1);
+ 	if ((PAUSE_INPUT & 0x800) && !(PAUSE_INPUT_PREVIOUS & 0x800)) {
+ 		PAUSE_STATE = (PAUSE_STATE + 1) & 1;
+@@ -651,6 +673,16 @@ void handlePause(void)
  			PAUSE_STATE = (PAUSE_STATE + 1) & 1;
  		}
  		/* MOD: SELECT while paused opens the lab menu (mod_lab.c) */
@@ -7165,7 +7380,7 @@ index 6cea72320..32f4130bf 100644
  	if (banner != NULL && banner->objectId == OBJECT_ID_BATTLE_START_TEXT && banner->render != NULL) {
  		banner->render(banner->instanceId);
 diff --git a/src/shop/script_menu.c b/src/shop/script_menu.c
-index 88621ff04..e8fc6089e 100644
+index 88621ff04..f0f2049a8 100644
 --- a/src/shop/script_menu.c
 +++ b/src/shop/script_menu.c
 @@ -53,6 +53,7 @@ extern uint8_t MAIN_D_80134F90;
@@ -7352,7 +7567,15 @@ index 88621ff04..e8fc6089e 100644
  		SCRIPT_STATE_2 = AMOUNT_CANCEL_STATE[AMOUNT_KIND];
  		playSound(0, 4);
  	} else {
-@@ -4098,6 +4179,7 @@ static void renderAmountBox(void)
+@@ -4086,6 +4167,7 @@ static void renderAmountBox(void)
+ 	renderHorizontalLine(3, 0xc, 0x3c, 0x6a);
+ 	if (AMOUNT_KIND >= 6) {
+ 		renderString(0, x + 0x59, y + 0x2b, 0x18, 0xc, 0x9c, v, 3, 1);
++		modTapDrawButtons(&UI_BOX_DATA[3].finalPos, 1, 1, 4, amountButtons); /* MOD (tap mode): the rest's hour and days too */
+ 		return;
+ 	}
+ 	if (AMOUNT_KIND == 2) {
+@@ -4098,6 +4180,7 @@ static void renderAmountBox(void)
  	renderString(0, x + 0x4a, y + 0x1b, 0x3c, 0xc, 0x60, v, 3, 1);
  	renderString(0, x + 0x59, y + 0x2b, 0x18, 0xc, 0x9c, v, 3, 1);
  	renderString(0, x + 0x40, y + 0x41, 0x48, 0xc, 0xb4, v, 3, 1);
