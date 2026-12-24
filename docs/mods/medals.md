@@ -21,7 +21,7 @@ medal of the rink's hardest cup ([curling](curling.md)). The rules are data:
 | 11 | Classic City | the 50 residents of the original game all recruited |
 | 12 | Classic Collection | every card of the original game (card ids below 66) |
 | 13 | Rich | 999999 bits |
-| 14 | 10th Anniversary | year 10 |
+| 14 | 10th Anniversary | the calendar reads Year 10 (`year` 9: it counts from 0) |
 | 15 | Curling Legend | winning the Legend Cup at the rink |
 | 16 | Horizon Master | raising every Digimon of the partner list (NEW DIGIMON on) |
 | 17 | Limit Breaker | HP and MP 12000, the other four stats 1200 (a Mega at the [partner's ceiling](../reference/partner.md#the-partners-ceiling)), on one Digimon |
