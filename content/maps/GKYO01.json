@@ -1,0 +1,12 @@
+{
+  "file": "MAP/MAP10/GKYO01.MAP",
+  "digimon": [],
+  "warps": [
+    {
+      "exit": 9,
+      "before": {"x": 0, "y": 0, "z": 0, "rotation": 0, "targetMap": -1, "targetExit": -1},
+      "after": {"x": -2642, "y": 0, "z": 1459, "rotation": 0, "targetMap": -1, "targetExit": -1},
+      "reason": "Birdramon's landing (BIRDRA_TRANSPORT_TARGETS, exit 9, docs/reference/world.md \"Birdramon\"): tile (23,35), the free ground before the villa; facing south"
+    }
+  ]
+}

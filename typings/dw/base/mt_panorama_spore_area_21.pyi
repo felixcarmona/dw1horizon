@@ -3,5 +3,3 @@
 from dw import ScreenRef, NPC
 
 area: ScreenRef    # screen 21, Mt. Panorama Spore Area
-slot0: NPC    # slot 0 (the .MAP has Centarumon156 here; the script spawns what stands here)
-slot1: NPC    # slot 1 (the .MAP has Unimon153 here; the script spawns what stands here)

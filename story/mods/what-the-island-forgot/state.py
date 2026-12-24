@@ -144,7 +144,8 @@ MUSHROOMON_GIFT_DAY_1 = 0x903C
 MUSHROOMON_GIFT_DAY_2 = 0x903D
 MUSHROOMON_GIFT_DAY_3 = 0x903E
 MUSHROOMON_GIFT_DAY_4 = 0x903F
-# Next free: 0x9040 (up to 0x908F).
+HAWKMON_SPOTS_TOLD = 0x9040  # Hawkmon (Birdra Transport) has told of the new landing spots, his first talk after being recruited (bit 0 of w4)
+# Next free: 0x9041 (up to 0x908F).
 
 # Resident challenges (postgame, content/tables/resident-challenges.json): two pools, each with its own challenger var
 # (its row + 1, 0 = nobody) and tried flag: `challenger` for the original game's residents, `new_challenger` for Horizon's

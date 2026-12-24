@@ -436,16 +436,12 @@
   {
     "id": 28,
     "screens": [
-      21,
       234
     ],
     "method": "Inspect the crop circles, read Shellmon’s UFO news, and revisit the circles until Vademon appears.",
     "when": "Advance the crop-circle investigation through its three stages.",
     "service": "Restaurant",
     "evidence": {
-      "story/base/zones/mt-panorama-spore-area/s022-21/script.py": [
-        "recruit(Species.Vademon)"
-      ],
       "story/base/zones/mt-panorama-spore-area/s190-234/script.py": [
         "recruit(Species.Vademon)"
       ]
@@ -490,16 +486,12 @@
   {
     "id": 33,
     "screens": [
-      21,
       233
     ],
     "method": "Give the injured Unimon a recovery item or medicine.",
     "when": "Recruit Centarumon and visit the clinic first.",
     "service": "Item shop",
     "evidence": {
-      "story/base/zones/mt-panorama-spore-area/s022-21/script.py": [
-        "send_to_city(line=t5.u13, species=Species.Unimon, sound=(8, 9), prosperity=2, camera=False)"
-      ],
       "story/base/zones/mt-panorama-spore-area/s189-233/script.py": [
         "send_to_city(line=t5.u15, species=Species.Unimon, sound=(8, 8), prosperity=2, camera=False)"
       ]

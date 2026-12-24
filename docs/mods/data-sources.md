@@ -46,6 +46,11 @@ species placed with 278 stat sets), so 723 of the 989 slots write no stat at all
 usual value is left out (y 0, rotation x/z 0, script id 5 + slot, current HP/MP = HP/MP, unk2 0, unk1 1, flee y 0).
 The format round trip preserves source bytes. `content.py verify-maps` lists gameplay differences from the source disc, including reviewed collision repairs.
 
+A map file may also hold `"warps"`: reviewed edits of the `.MAP`'s 10 exits, each `{"exit", "before", "after",
+"reason"}` with the full `{x, y, z, rotation, targetMap, targetExit}` before and after (`content.apply_map_warps`). The
+build refuses an edit whose `before` no longer matches the disc. Birdramon's three Horizon landings use it (exit 9 of
+MIHA03, DGHA02 and GKYO01, docs/reference/world.md "Birdramon").
+
 Native maps may also carry a `collision` list of reviewed tile edits. Each entry gives
 `tile: [x, z]`, `before`, `after` and a `reason`. Coordinates use the 100 by 100 collision grid;
 values are bytes. The build checks the expected source value before applying the edit,

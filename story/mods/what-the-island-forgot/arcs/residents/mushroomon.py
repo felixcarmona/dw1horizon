@@ -1,20 +1,12 @@
-# Mt. Panorama's Spore Area 234: Mushroomon sneezes spores at whoever passes. A fight at the mountain's wild strength; its
-# home is the Clinic (city/centar-clinic.py).
+# Mt. Panorama's Spore Area 21 (on the main route): Mushroomon sneezes spores at whoever passes. A fight at the mountain's wild
+# strength; its home is the Clinic (city/centar-clinic.py). It stands on the spot the Council circled (the lower left of the
+# screen), already facing up and to the right (facing=2560: 2048 is the top of the screen, 3072 the right, see README.md).
 from dw import *
-from dw.names import vademon_encounter_ready
 from ...state import new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALLENGE_BEATEN, CH_MUSHROOMON
 
-area = screen(Screen.mt_panorama_spore_area_234)
-mushroomon = area.npc(Species.Mushroomon, at=(-450, -900), hp=1200, mp=2000, offense=300, defense=150, speed=120, brain=100, bits=300,
-                      range=0, still=True, when=not recruited(Species.Mushroomon) or new_challenger == CH_MUSHROOMON, alone=not recruited(Species.Mushroomon) or new_challenger == CH_MUSHROOMON)
-
-
-# Nobody else stands in the area while Mushroomon waits (the Council's rule for every Horizon recruit): the Vademon of the
-# UFO scene (the step trigger, once vademon_encounter_ready) must not share the screen with it, so Mushroomon steps away from
-# the screen while that scene is pending and is back once Vademon has joined.
-@area.on_enter(when=vademon_encounter_ready and not recruited(Species.Vademon))
-def mushroomon_away():
-    mushroomon.leave()
+area = screen(Screen.mt_panorama_spore_area_21)
+mushroomon = area.npc(Species.Mushroomon, at=(-1750, -1050), hp=1200, mp=2000, offense=300, defense=150, speed=120, brain=100, bits=300,
+                      range=0, still=True, facing=2560, when=not recruited(Species.Mushroomon) or new_challenger == CH_MUSHROOMON, alone=not recruited(Species.Mushroomon) or new_challenger == CH_MUSHROOMON)
 
 
 # Resident challenges (content/tables/resident-challenges.json): once the game is beaten, the day Mushroomon is the challenger
@@ -39,7 +31,7 @@ def challenge_mushroomon():
                 give(bits=1500)
                 narrator.say(t("mushroomon.challenge.reward"))
                 new_challenger.add(CHALLENGE_BEATEN)
-                run(-450, 1600)
+                run(-1250, 300)
                 leave()
 
 
@@ -53,5 +45,5 @@ def talk():
         say("Spores. Nobody stays on their feet for long around me.")
         if fight(mushroomon, escape=False) == "won":
             say("You're not sick. Interesting. I could learn medicine from you.")
-            walk_away(750, -850, looks=3)
+            walk_away(-750, -1050, looks=3)
             send_to_city(line="Mushroomon joined the city!", species=Species.Mushroomon, camera=False)

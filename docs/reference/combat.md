@@ -652,9 +652,9 @@ sides' HP; fixed runs require opponent damage without caster damage on 2 MB.
 **Buffs** (`BTL_applyBuffMove`, `:1887`, by technique id): Muscle Charge
 Off +30 %; War Cry Off +10 %, Def +5 %, Speed +10 %; Mass Morph Def +20 %,
 Speed +10 %; Aqua Magic Off +7 %, Def +8 %, Speed +7 %; Full Potential Off
-+25 %, Def +15 %, Speed +15 % (cap 999; 9999 with the caps patches). Disks/chips thrown by the
-player (`handleBuffDisks`, `main.c:4231`) add +20/+50 up to 130 % of the
-initial stat. Everything is lost when the battle ends (`resetStatsAfterCombat`).
++25 %, Def +15 %, Speed +15 % (cap 999; 9999 with the caps patches). Disks thrown by the
+player (`handleBuffDisks`, `main.c`) add +100 (S. disks +200; Omnipotent +100 to each of
+Off, Def, Speed) up to 130 % of the battle-start stat, each stat capped separately. Everything is lost when the battle ends (`resetStatsAfterCombat`).
 **Items**: the thrown item flies for 24 frames and calls
 `ITEM_FUNCTIONS[type]` (`main.c:4217`); with an item in the air the death
 countdown stops (`battle_setup.c:366`). Details in [items-and-menus.md](items-and-menus.md#using-an-item).
