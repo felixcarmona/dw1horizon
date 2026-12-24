@@ -19,6 +19,8 @@ File layout (little endian; docs/mods/world-map.md has the reasons):
     ..  links, 8 bytes: u16 a (bit 15: a hidden link, shown only when both ends were visited), u16 b (node numbers),
         u8 ax, ay, bx, by (where the exit is on each thumbnail, 0..255)
     ..  u16 [512] the node of each screen id (0xFFFF: not on the map)
+  u16 [512] the sector of each screen's own thumbnail (0: none): a place that is several screens of one scenery
+        (File City's upper and lower layouts...) shows the one the player has
   then one sector per thumbnail: 16 x u16 palette (15-bit colours), then the 4 bits a pixel, rows of w / 2 bytes.
 """
 import glob
@@ -195,6 +197,7 @@ def pack(root=ROOT, maps_dir=None, table=None, log=None):
     px, py = table['pitch']
     nodes = []          # (screen, cell, (w, h, colours, idx), the map)
     maps = {}
+    variants = []       # (screen, thumbnail): a place's other sceneries, shown when the player has them
     for sid in sorted(cells):
         name = files.get(sid)
         paths = find_map(root, name, maps_dir) if name else None
@@ -206,6 +209,20 @@ def pack(root=ROOT, maps_dir=None, table=None, log=None):
         maps[sid] = m
         nodes.append((sid, cells[sid], thumbnail(m, t)))
     index = {n[0]: i for i, n in enumerate(nodes)}
+    for sid in sorted(rep):
+        if sid in index or rep[sid] not in index:
+            continue
+        name = files.get(sid)
+        paths = find_map(root, name, maps_dir) if name else None
+        if not paths:
+            continue
+        m, t = open_map(paths)
+        maps[sid] = m
+        th = thumbnail(m, t)
+        base = nodes[index[rep[sid]]][2]
+        if (th[0], th[1]) != (base[0], base[1]):
+            raise SystemExit(f'world map: screen {sid} ({name}) is {th[0]}x{th[1]}, its place {rep[sid]} is {base[0]}x{base[1]}')
+        variants.append((sid, th))
     if len(nodes) > 400:
         raise SystemExit('world map: too many nodes for the viewer')
     # a screen's maps: the members of a place keep their own for the exits
@@ -241,11 +258,12 @@ def pack(root=ROOT, maps_dir=None, table=None, log=None):
             ends.append(an)
         hidden = (ra >= 255) != (rb >= 255) or ra in hidden_from or rb in hidden_from
         links.append((index[ra], index[rb], ends[0], ends[1], hidden))
-    n_hdr = 16 + 12 * len(nodes) + 8 * len(links) + 2 * MAX_SCREEN
+    n_hdr = 16 + 12 * len(nodes) + 8 * len(links) + 4 * MAX_SCREEN
     hdr_sectors = (n_hdr + SECTOR - 1) // SECTOR
     # thumbnails in reading order (a view's thumbnails are near each other in the file)
     order = sorted(range(len(nodes)), key=lambda i: (nodes[i][1][1] // 4, nodes[i][1][0], nodes[i][1][1]))
     sector = {i: hdr_sectors + k for k, i in enumerate(order)}
+    vsector = {sid: hdr_sectors + len(order) + k for k, (sid, _) in enumerate(variants)}
     out = bytearray(b'WMP1' + struct.pack('<HHHH', len(nodes), len(links), 0, hdr_sectors))
     out += bytes(4)
     for i, (sid, cell, th) in enumerate(nodes):
@@ -260,8 +278,15 @@ def pack(root=ROOT, maps_dir=None, table=None, log=None):
         if sid < MAX_SCREEN:
             s2n[sid] = index[sid]
     out += struct.pack(f'<{MAX_SCREEN}H', *s2n)
+    s2t = [0] * MAX_SCREEN                       # a screen's own picture (a place with sceneries; the first member too)
+    for sid, sec in vsector.items():
+        s2t[sid] = sec
+    for i, (sid, _, _) in enumerate(nodes):
+        if sid in rep:
+            s2t[sid] = sector[i]
+    out += struct.pack(f'<{MAX_SCREEN}H', *s2t)
     out = bytes(out).ljust(hdr_sectors * SECTOR, b'\0')
-    body = b''.join(thumb_sector(*nodes[i][2]) for i in order)
+    body = b''.join(thumb_sector(*nodes[i][2]) for i in order) + b''.join(thumb_sector(*th) for _, th in variants)
     return out + body
 
 

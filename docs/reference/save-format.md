@@ -176,7 +176,7 @@ An extension counts only when magic, its own checksum and its copy of the v1 che
 | 0x000F | u8 tamer look (0 = the original tamer), u8 hair colour, u8 boy or girl (0 = boy, 1 = girl: the face and the hands follow it; absent in records of two bytes = boy), u8 shirt and u8 shirt colour, u8 trousers and u8 their colour, u8 shoes and u8 their colour, u8 backpack (0 = the original, 1 = none) and u8 its colour (absent in shorter records = the original garment), u8 skin (bit 0 unused; the bits above: the skin tone, 0 = his own, 1 to 5 from pale to dark; absent = his own skin); a value out of range = the original | tamer looks |
 | 0x0010 | the partner's line, 83 bytes: u8 forms in use (0..5), u8 rewinds this egg has used, u8 levels rewound out of (bit n), then five 16-byte forms, newest (the current form) first. Each form packs `species, hp, mp, offense, defense, speed, brains, lifetime, age, weight` low bit first in 10, 15, 15, 14, 14, 14, 14, 15, 8 and 8 bits: the state that form arrived with. A record of another size remembers nothing | partner rewind |
 | 0x0011 | u8[224] card copies (up to 99 of each): 24 bytes of 3-bit fields, the high bits of cards 1–64 (their low four bits stay in the v1 nibbles), low bit first; then 80 20-bit fields, cards 66–305 three each as `c0 + 100·c1 + 10000·c2`, low bit first. A field above 999,999 reads as none | 99 copies |
-| 0x0012 | u8[48] the screens the tamer has entered: bit n is screen n (ids below 384), set by `loadMap`, cleared when a game starts or loads. The World Map draws only those and the screens one exit past them. A record of another size is read as far as it goes | world map |
+| 0x0012 | u8[62] the screens the tamer has entered: bit n is screen n (ids below 384, 48 bytes), then a u16 for each of 7 places with sceneries (the member entered last; `modMapPlace`), set by `loadMap`, cleared when a game starts or loads. The World Map draws only those and the screens one exit past them. A record of another size is read as far as it goes | world map |
 | 0x8001, 0x8002 | reserved in the registry for required story-state records; not written by this patch series | |
 
 ### Reading rules
@@ -441,9 +441,9 @@ card for 304 cards would need 11 bytes more than that, hence the layout of `0x00
 nibbles, the new cards go three to 20 bits in base 100, and cards are counted up to ID 305 (`CARD_COUNTED_END`).
 A card above 305 needs bytes the save does not have.
 
-The World Map's visited bits (`0x0012`, 52 bytes with framing) came from the species arrays: the save writes 64 bytes of each
+The World Map's visited bits (`0x0012`, 66 bytes with framing) came from the species arrays: the save writes 64 bytes of each
 of `0x0007` and `0x0008` (species below 512; every species is, the highest is 489) and no longer 128. Readers take any length,
-so older saves load as before. The bound is 1,118 − 128 + 52 = **1,042 bytes, 78 left**.
+so older saves load as before. The bound is 1,118 − 128 + 66 = **1,056 bytes, 64 left**.
 
 Loading any old payload zeros the extra count bytes before applying records.
 A `0x000D` record (an older build's) is migrated: each of its counts for 66–305 is written into the `0x0011`

@@ -12,13 +12,19 @@ import world_map as W
 
 # One place that is several screens: the first is the one whose background is the thumbnail.
 GROUPS = [
-    [180] + [i for i in range(168, 205) if i != 180],   # File City: its 37 layouts (TWNA, TWNB)
+    [204] + list(range(168, 180)),   # File City, the upper part (TWNA): 13 layouts, the story picks one (getFileCityTopMap)
+    list(range(180, 204)),           # File City, the lower part (TWNB): 24 layouts the scripts pick
     [310, 311],      # The Vault, melted
     [312, 313],      # the Infinity Engine, dark
     [129, 366],      # Great Canyon and its variant
     [36, 367],
     [42, 368],
 ]
+
+
+# Exits of the lower File City (TWNB) that the audit does not list as map edges (docs/reference/world.md, screens 180-203
+# row "0->109.2, 1->112.1, 2->9.0"): [screen, its warp slot, the screen it leads to, the entry there]
+EXTRA_LINKS = [[180, 0, 109, 2], [180, 1, 112, 1], [180, 2, 9, 0]]
 
 
 def audit_edges(out='build/world-audit'):
@@ -37,13 +43,15 @@ def make_links():
         if not (isinstance(a, int) and isinstance(b, int)) or rep.get(a, a) == rep.get(b, b):
             continue
         new = a >= 255 or b >= 255
-        if e['kind'] != 'map' and not (e['kind'] == 'step' and new):
+        city = {rep.get(a, a), rep.get(b, b)} == {204, 180}   # the upper File City's script picks a lower layout: one link
+        if e['kind'] != 'map' and not (e['kind'] == 'step' and (new or city)):
             continue
         key = (rep.get(a, a), e['slot'], rep.get(b, b), e['entry']) if a < b else (rep.get(b, b), e['entry'], rep.get(a, a), e['slot'])
         if key in seen:
             continue
         seen.add(key)
         links.append([a, e['slot'], b, e['entry']])
+    links += [x for x in EXTRA_LINKS if x not in links]
     return sorted(links), GROUPS
 
 

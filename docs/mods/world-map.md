@@ -18,16 +18,27 @@ SELECT on the Player tab (Triangle menu, Player) opens a map of the screens the 
 
 - `content/tables/world-map.json` (committed): the place of each screen on the map (grid cells) and the links. Made by
   `tools/world_map.py` (`links`, `layout`), reviewed by hand.
-- `WMAP.DAT` (`ETCDAT/WMAP.DAT`, 224 sectors) is made at build from the player's disc by the derive step `worldmap`
+- `WMAP.DAT` (`ETCDAT/WMAP.DAT`, 266 sectors with the sceneries below) is made at build from the player's disc by the derive step `worldmap`
   (`tools/derive/steps/worldmap.py`): the thumbnails (4 bits a pixel, 16 colours each) and the exits' anchors. It carries nothing
   of the original that the player does not already have. The format is in the docstring of `tools/world_map.py`.
 - The code is `src/main/mod_world_map.c`, linked at the end of MENU_REL (`mods/patches/World-Map-*.patch`). It reads only the
   header and the thumbnails of the screens on view (a 40-slot cache of 2 KB) into the world scratch, which is free while the
   Player tab is up, and leaves nothing behind: no heap, no VRAM beyond the two frame buffers it paints.
 
+## Places with sceneries
+
+A place whose screens are one spot with other scenery (the `groups` of the table) is one tile, and the tile shows the scenery
+the player has: the screen they stand in, else the member they entered last (`modMapSeen` keeps it: the u16 after the bits),
+else, in an old save, the first member they have visited, never one they have not seen (a later picture would be a spoiler).
+`WMAP.DAT` packs every member's own thumbnail (a second u16[512] after the screen to node one: screen to sector), which is the
+size of the file's growth. The groups are the upper File City (TWNA: 204 and 168-179, the start of a new game) and the lower
+File City (TWNB: 180-203), which are two places joined by an exit; the Vault (310, 311), Mt. Infinity (312, 313) and the Great
+Canyon's three spots that change after the Nest falls (129 and 366, 36 and 367, 42 and 368). `modMapPlace` (map.c) lists them
+and `tools/test_world_map.py` checks that it is the table's list.
+
 ## Save
 
-`SAVE_TAG_MAP_SEEN` (`0x0012`, 48 bytes, bit n = screen n) is not required: an older reader skips it. It is cleared when a game
+`SAVE_TAG_MAP_SEEN` (`0x0012`, 62 bytes: 48 of bits, bit n = screen n, then a u16 for each of the 7 places with sceneries) is not required: an older reader skips it. It is cleared when a game
 starts or loads (new game, New Game+, a failed load), then read from the save. The room came from the species arrays
 (see `docs/reference/save-format.md`).
 

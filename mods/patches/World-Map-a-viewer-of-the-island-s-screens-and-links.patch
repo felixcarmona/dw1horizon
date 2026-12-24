@@ -1,4 +1,4 @@
-From 409953f196d05b762a7a42b530d767f5edc501cf Mon Sep 17 00:00:00 2001
+From 4f9fe7972489135590fa34c8901cf6fb0ea13a56 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Thu, 24 Dec 2026 16:20:20 +0000
 Subject: [PATCH] World Map: a viewer of the island's screens and links, opened
@@ -7,16 +7,16 @@ Subject: [PATCH] World Map: a viewer of the island's screens and links, opened
 ---
  config/us/main.ld               |   8 +-
  config/us/overlay.ld            |   4 +
- include/dw/mod_world_map.h      |  17 +
+ include/dw/mod_world_map.h      |  21 +
  include/dw/save_tags.h          |   1 +
  mk/version/us.mk                |   3 +
  src/main/city_residents_extra.h |   4 +-
  src/main/game_menu.c            |   9 +
  src/main/main_menu.c            |  17 +-
- src/main/map.c                  |  22 +
- src/main/mod_world_map.c        | 733 ++++++++++++++++++++++++++++++++
+ src/main/map.c                  |  58 +++
+ src/main/mod_world_map.c        | 764 ++++++++++++++++++++++++++++++++
  text/main/mod_world_map.yaml    |  32 ++
- 11 files changed, 842 insertions(+), 8 deletions(-)
+ 11 files changed, 913 insertions(+), 8 deletions(-)
  create mode 100644 include/dw/mod_world_map.h
  create mode 100644 src/main/mod_world_map.c
  create mode 100644 text/main/mod_world_map.yaml
@@ -57,10 +57,10 @@ index 7ddac5dd..472735b1 100644
  		}
 diff --git a/include/dw/mod_world_map.h b/include/dw/mod_world_map.h
 new file mode 100644
-index 00000000..dc25e938
+index 00000000..afa833a2
 --- /dev/null
 +++ b/include/dw/mod_world_map.h
-@@ -0,0 +1,17 @@
+@@ -0,0 +1,21 @@
 +#ifndef DW_MOD_WORLD_MAP_H
 +#define DW_MOD_WORLD_MAP_H
 +/*
@@ -71,22 +71,26 @@ index 00000000..dc25e938
 +#include <dw/types.h>
 +
 +#define WMAP_FILE_NAME		"WMAP.DAT"
-+#define MOD_MAP_SEEN_BYTES	48	/* one bit a screen id, ids below 384 */
++#define MOD_MAP_BITS		384	/* one bit a screen id, ids below 384 */
++#define MOD_MAP_PLACES		7	/* the places that are several screens of one scenery (modMapPlace) */
++#define MOD_MAP_SEEN_BYTES	(MOD_MAP_BITS / 8 + 2 * MOD_MAP_PLACES)	/* the bits, then a u16 a place: the member entered last */
 +
 +extern uint8_t MOD_MAP_SEEN[MOD_MAP_SEEN_BYTES];
 +void modMapSeen(int32_t screen);
++int32_t modMapPlace(int32_t screen);	/* 0..MOD_MAP_PLACES-1: the place a screen is a variant of, or -1 */
++int32_t modMapLast(int32_t place);	/* the member of the place entered last (0: none, an old save) */
 +void modMapSeenClear(void);
 +void modWorldMap(void);
 +#endif
 diff --git a/include/dw/save_tags.h b/include/dw/save_tags.h
-index ab9c2d74..bfa9b924 100644
+index ab9c2d74..ca1699e3 100644
 --- a/include/dw/save_tags.h
 +++ b/include/dw/save_tags.h
 @@ -38,6 +38,7 @@
  #define SAVE_TAG_TAMER_LOOK		0x000F /* MOD_TAMER_STATE: u8 look (0 = the original tamer), hair colour, face, shirt (0 = the original), shirt colour, trousers, their colour, shoes, their colour, backpack (0 = the original, 1 = none), its colour, hands (1 = small); older saves end earlier */
  #define SAVE_TAG_PARTNER_LINE		0x0010 /* MOD_LINE_RECORD (83) bytes: u8 forms in use (0..5), u8 rewinds this egg used, u8 levels rewound out of (bit n; bit 7: this egg had its remodel; bit 0: its rewrite), then 5 x 16 bytes, each the fields {species, hp, mp, off, def, speed, brain, lifetime, age, weight} packed low bit first in 10, 15, 15, 14, 14, 14, 14, 15, 8, 8 bits: the state each form of the line arrived with, newest (the current form) first (mod_qol.h, modPartnerLineRecord) */
  #define SAVE_TAG_CARD_COPIES		0x0011 /* u8[CARD_EXTRA_BYTES] MOD_CARD_EXTRA (cards.h): the high three bits of the counts of cards 1..64, then cards 66.. three to 20 bits (c0 + 100 c1 + 10000 c2); supersedes SAVE_TAG_CARD_COUNTS, which is still read */
-+#define SAVE_TAG_MAP_SEEN		0x0012 /* u8[48] MOD_MAP_SEEN (mod_world_map.h): bit n = the player entered screen n, for the World Map */
++#define SAVE_TAG_MAP_SEEN		0x0012 /* u8[62] MOD_MAP_SEEN (mod_world_map.h): bit n = the player entered screen n (48 bytes), then a u16 a place with sceneries: the member entered last */
  #define SAVE_TAG_REQUIRED		0x8000
  #define SAVE_TAG_TECHNIQUE_LAYOUT	0x8003 /* u8: 1 = option A animation slots, 2 = and the learned bits 64..87 are the new rows' techniques, 3 = and 88..103; required to prevent silent downgrade substitution */
  /* engine tier 2 */
@@ -224,7 +228,7 @@ index 83410a8a..0cca903e 100644
  			MOD_SAVE_STORY = len >= 10 ? d[9] != 0 : 1;
  			modApplyOptions(d, len);
 diff --git a/src/main/map.c b/src/main/map.c
-index f10a2c15..736ba7a2 100644
+index f10a2c15..742ac532 100644
 --- a/src/main/map.c
 +++ b/src/main/map.c
 @@ -34,6 +34,7 @@
@@ -244,7 +248,7 @@ index f10a2c15..736ba7a2 100644
  	modWalkDrain(); /* MOD (walk form): no read lands in the world scratch after this */
  
  	offsets = (int32_t *)GENERAL_BUFFER_PTR;
-@@ -6965,3 +6968,22 @@ u_short modWideTPage(int32_t x, int32_t y)
+@@ -6965,3 +6968,58 @@ u_short modWideTPage(int32_t x, int32_t y)
  {
  	return 0x80 | ((x & 0x3FF) >> 6) | ((y & 0x100) >> 4) | ((y & 0x200) << 2);
  }
@@ -252,10 +256,46 @@ index f10a2c15..736ba7a2 100644
 +/* MOD (world map, mod_world_map.h): the screens the player has entered, one bit each */
 +uint8_t MOD_MAP_SEEN[MOD_MAP_SEEN_BYTES];
 +
++/* the places that are one place with several sceneries: the upper File City (TWNA, the one chosen by the story) and the
++ * lower (TWNB), and the screens the story or the original swaps for another (tools/world_map.py, the table's "groups") */
++int32_t modMapPlace(int32_t screen)
++{
++	if (screen == 204 || (screen >= 168 && screen <= 179)) {
++		return 0;
++	}
++	if (screen >= 180 && screen <= 203) {
++		return 1;
++	}
++	switch (screen) {
++	case 310: case 311: return 2;
++	case 312: case 313: return 3;
++	case 129: case 366: return 4;
++	case 36: case 367: return 5;
++	case 42: case 368: return 6;
++	}
++	return -1;
++}
++
++int32_t modMapLast(int32_t place)
++{
++	uint8_t *p = MOD_MAP_SEEN + MOD_MAP_BITS / 8 + 2 * place;
++
++	return p[0] | p[1] << 8;
++}
++
 +void modMapSeen(int32_t screen)
 +{
-+	if ((uint32_t)screen < MOD_MAP_SEEN_BYTES * 8) {
++	int32_t place;
++	uint8_t *p;
++
++	if ((uint32_t)screen < MOD_MAP_BITS) {
 +		MOD_MAP_SEEN[screen >> 3] |= 1 << (screen & 7);
++		place = modMapPlace(screen);
++		if (place >= 0) {
++			p = MOD_MAP_SEEN + MOD_MAP_BITS / 8 + 2 * place;
++			p[0] = screen & 255;
++			p[1] = screen >> 8;
++		}
 +	}
 +}
 +
@@ -269,10 +309,10 @@ index f10a2c15..736ba7a2 100644
 +}
 diff --git a/src/main/mod_world_map.c b/src/main/mod_world_map.c
 new file mode 100644
-index 00000000..390e0070
+index 00000000..81a1db38
 --- /dev/null
 +++ b/src/main/mod_world_map.c
-@@ -0,0 +1,733 @@
+@@ -0,0 +1,764 @@
 +/*
 + * MOD (world map, docs/mods/world-map.md): the World Map of the Player view. The Player tab's SELECT opens it; the
 + * cancel button closes it.
@@ -413,19 +453,50 @@ index 00000000..390e0070
 +#define W_NODES		((WmapNode *)(W_BASE + 16))
 +#define W_LNK		((WmapLink *)(W_BASE + 16 + 12 * W_HDR->nodes))
 +#define W_S2N		((uint16_t *)(W_BASE + 16 + 12 * W_HDR->nodes + 8 * W_HDR->links))
++#define W_S2T		(W_S2N + 512)			/* per screen: the sector of its own thumbnail (0: none) */
 +
 +static const uint8_t qMark[7] = { 0x0E, 0x11, 0x01, 0x02, 0x04, 0x00, 0x04 };
 +
 +/* ---------------------------------------------------------------------------------------------------- the data */
 +
-+/* a place's sector in the cache (read when it is not there) */
++/* the sector of the picture a place shows: the member of a place with sceneries the player is in, else entered last
++ * (an old save has none: the first he entered), else the place's own */
++static int32_t wmapSector(int32_t node)
++{
++	WmapNode *nd = W_NODES;
++	uint16_t *s2t = W_S2T;
++	int32_t place = modMapPlace(nd[node].screen);
++	int32_t s, member = 0;
++
++	if (place >= 0) {
++		if (CURRENT_SCREEN < MOD_MAP_BITS && modMapPlace(CURRENT_SCREEN) == place) {
++			member = CURRENT_SCREEN;
++		} else {
++			member = modMapLast(place);
++		}
++		if (member == 0 || !((MOD_MAP_SEEN[member >> 3] >> (member & 7)) & 1)) {
++			member = 0;
++			for (s = 0; s < MOD_MAP_BITS && !member; s++) {
++				if (modMapPlace(s) == place && ((MOD_MAP_SEEN[s >> 3] >> (s & 7)) & 1)) {
++					member = s;
++				}
++			}
++		}
++		if (member && s2t[member]) {
++			return s2t[member];
++		}
++	}
++	return nd[node].sector;
++}
++
++/* a picture's sector in the cache (read when it is not there) */
 +static uint8_t *wmapThumb(int32_t node)
 +{
 +	WmapState *st = W_STATE;
-+	int32_t i, best = 0;
++	int32_t i, best = 0, sector = wmapSector(node);
 +
 +	for (i = 0; i < CACHE_SLOTS; i++) {
-+		if (W_SLOT_NODE[i] == node) {
++		if (W_SLOT_NODE[i] == sector) {
 +			W_SLOT_TICK[i] = st->tick;
 +			return W_CACHE + i * SECTOR;
 +		}
@@ -435,8 +506,8 @@ index 00000000..390e0070
 +			best = i;
 +		}
 +	}
-+	readFileSectors(WMAP_FILE_NAME, W_CACHE + best * SECTOR, W_NODES[node].sector, 1);
-+	W_SLOT_NODE[best] = node;
++	readFileSectors(WMAP_FILE_NAME, W_CACHE + best * SECTOR, sector, 1);
++	W_SLOT_NODE[best] = sector;
 +	W_SLOT_TICK[best] = st->tick;
 +	return W_CACHE + best * SECTOR;
 +}
@@ -453,7 +524,7 @@ index 00000000..390e0070
 +	for (i = 0; i < h->nodes; i++) {
 +		vis[i] = 0;
 +	}
-+	for (i = 0; i < MOD_MAP_SEEN_BYTES * 8 && i < 512; i++) {
++	for (i = 0; i < MOD_MAP_BITS && i < 512; i++) {
 +		if ((MOD_MAP_SEEN[i >> 3] >> (i & 7)) & 1 && s2n[i] != 0xFFFF) {
 +			vis[s2n[i]] = 1;
 +		}
