@@ -1,11 +1,11 @@
-From 85c0caa873b246afec21c922480e7da0dcc245db Mon Sep 17 00:00:00 2001
+From 3660e887c69dd0ce5cb64f1f64d5a01f7976cdde Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
-Subject: [PATCH 4/4] Tap mode: the Tamer walks to a clicked or tapped point
+Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  (Horizon Play, 8 MB)
 
 ---
- config/us/overlay.ld            |   11 +
+ config/us/overlay.ld            |   14 +
  mk/version/us.mk                |    4 +
  src/btl/battle_hud.c            |    9 +
  src/btl/battle_main.c           |    2 +
@@ -24,17 +24,17 @@ Subject: [PATCH 4/4] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/main_menu.c            |   74 ++
  src/main/map.c                  |   85 +-
  src/main/mod_feed.c             |   26 +-
- src/main/mod_lab_menu.inc       |   40 +-
+ src/main/mod_lab_menu.inc       |   42 +-
  src/main/mod_qol.c              |   11 +
  src/main/mod_tapexits.inc       |  412 ++++++
- src/main/mod_tapmod.c           | 1195 ++++++++++++++++++
+ src/main/mod_tapmod.c           | 1195 +++++++++++++++++
  src/main/mod_tapnav.inc         |  632 +++++++++
  src/main/model.c                |    2 +
  src/main/new_game.c             |    5 +-
  src/main/overworld.c            |    9 +-
  src/main/script_common.c        |   72 +-
  src/main/script_textbox.c       |   41 +-
- src/main/tamer.c                | 2107 ++++++++++++++++++++++++++++++-
+ src/main/tamer.c                | 2116 ++++++++++++++++++++++++++++++-
  src/main/ui.c                   |    5 +
  src/main/utils2.c               |   32 +
  src/main/world_object.c         |    3 +
@@ -43,16 +43,16 @@ Subject: [PATCH 4/4] Tap mode: the Tamer walks to a clicked or tapped point
  src/std/std_main.c              |    2 +
  src/trn/trn_block.h             |   12 +-
  src/vs/vs_combat.c              |    2 +
- 38 files changed, 5834 insertions(+), 98 deletions(-)
+ 38 files changed, 5848 insertions(+), 98 deletions(-)
  create mode 100644 src/main/mod_tapexits.inc
  create mode 100644 src/main/mod_tapmod.c
  create mode 100644 src/main/mod_tapnav.inc
 
 diff --git a/config/us/overlay.ld b/config/us/overlay.ld
-index 7ddac5dd1..1d3c3010a 100644
+index 7ddac5dd1..dee3c64ff 100644
 --- a/config/us/overlay.ld
 +++ b/config/us/overlay.ld
-@@ -8,6 +8,17 @@ SECTIONS
+@@ -8,6 +8,20 @@ SECTIONS
      }
      ASSERT(SIZEOF(.ZH) <= 0xF800, "Chinese runtime exceeds its extra-RAM module slot")
  
@@ -62,7 +62,10 @@ index 7ddac5dd1..1d3c3010a 100644
 +         * is read */
 +        BUILD_DIR/src/main/tamer.c.o(.text.nav* .text.tapSolve* .text.tapPlan* .text.tapAim* .text.tapArrive* .text.tapPickNpc*
 +            .text.tapTileOf* .text.tapNpcAt* .text.tapBag* .text.tapHint*);
++        /* and what only that code reads: the buttons' pictures, the search's tables */
++        BUILD_DIR/src/main/tamer.c.o(.rodata.tapIcon* .rodata.tapXRects .bss.navBucket .bss.navNpc*);
 +        BUILD_DIR/src/main/game_menu.c.o(.text.tapAim*);
++        BUILD_DIR/src/main/mod_lab.c.o(.text.tapAim*);
 +        . = ALIGN(., 4);
 +    }
 +    ASSERT(SIZEOF(.TAP) <= 0xC000, "the tap module exceeds its extra-RAM slot")
@@ -2310,7 +2313,7 @@ index 08638ccf3..10f285528 100644
  			feedMoveCursor(feedCursor - 2);
  		} else if (pressed & 0x4000) {
 diff --git a/src/main/mod_lab_menu.inc b/src/main/mod_lab_menu.inc
-index 3478dc6a0..a7d9a6f6c 100644
+index 3478dc6a0..8a588ad35 100644
 --- a/src/main/mod_lab_menu.inc
 +++ b/src/main/mod_lab_menu.inc
 @@ -6,6 +6,14 @@
@@ -2346,7 +2349,7 @@ index 3478dc6a0..a7d9a6f6c 100644
  }
  
  static __attribute__((noinline)) void modLabFrames(int32_t frames)
-@@ -558,6 +568,33 @@ static void modLabCardMenu(int32_t action)
+@@ -558,6 +568,35 @@ static void modLabCardMenu(int32_t action)
      MOD_CHEATS_CARD_MODE = 0; MOD_LAB_ACTIVE = 0;
  }
  
@@ -2354,7 +2357,9 @@ index 3478dc6a0..a7d9a6f6c 100644
 + * number editor takes its left and right thirds as the arrows, its middle as OK, above and below as the step; a tap
 + * outside the box or on its X goes back. */
 +void modTapContext(void);
-+static uint32_t modLabTap(void)
++extern int8_t tapModule; /* tamer.c */
++/* (in the tap module, overlay.ld: MENU has no room for it in the all-language build) */
++__attribute__((noinline)) uint32_t tapAimLab(void)
 +{
 +    RECT *pos = &UI_BOX_DATA[MOD_LAB_BOX].finalPos;
 +    int16_t tx, ty;
@@ -2380,11 +2385,11 @@ index 3478dc6a0..a7d9a6f6c 100644
  void modQuickSaveService(void);
  void modLabMenuLoaded(uint32_t *input, uint32_t *previous)
  {
-@@ -581,6 +618,7 @@ void modLabMenuLoaded(uint32_t *input, uint32_t *previous)
+@@ -581,6 +620,7 @@ void modLabMenuLoaded(uint32_t *input, uint32_t *previous)
      playSound(0, 3); modLabFrames(12);
      while (!done) {
          *input = PadRead(1); pressed = *input & ~*previous; *previous = *input;
-+        pressed |= modLabTap();
++        if (tapModule > 0) pressed |= tapAimLab();
          if (!pressed) { VSync(0); continue; }
          modLabMessage = NULL;
          if (pressed & PAD_SELECT) break;
@@ -4988,7 +4993,7 @@ index 76b4e3659..0e6acbab0 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index ae501ee30..7c373f050 100644
+index ae501ee30..c4e309500 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -1,8 +1,10 @@
@@ -5002,7 +5007,7 @@ index ae501ee30..7c373f050 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -501,8 +503,2095 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -501,8 +503,2104 @@ void tamerTickOverworld(int16_t instanceId)
  
  int8_t MOD_RUN_TOGGLE;  /* MOD (run button): R1 pressed once = run 40% faster until pressed again (map.c) */
  int8_t MOD_WALK_TOGGLE; /* MOD (run button): R2 pressed once = walk until pressed again */
@@ -6849,7 +6854,7 @@ index ae501ee30..7c373f050 100644
 +#define TAP_BTN_W 28
 +#define TAP_BTN_H 24
 +#define TAP_BTN_GAP 6
-+static void tapButtonPos(RECT *r, int32_t count, int32_t k, int32_t *bx, int32_t *by)
++__attribute__((noinline)) void tapAimButtonPos(RECT *r, int32_t count, int32_t k, int32_t *bx, int32_t *by) /* (extra RAM) */
 +{
 +	/* the amount box: minus and plus beside the number, cancel on the top right corner like the close X, confirm on the bottom right one */
 +	(void)count;
@@ -6874,7 +6879,7 @@ index ae501ee30..7c373f050 100644
 +		int32_t bx, by, j;
 +		RECT btn;
 +
-+		tapButtonPos(r, count, k, &bx, &by);
++		tapAimButtonPos(r, count, k, &bx, &by);
 +		{
 +			int32_t pass;
 +
@@ -6923,27 +6928,36 @@ index ae501ee30..7c373f050 100644
 +		tapAimButton(r, layer, color, 4, slot, icon);
 +	}
 +}
-+int32_t modTapButtonHitSlot(RECT *r, int32_t slot, int32_t x, int32_t y)
++__attribute__((noinline)) int32_t tapAimButtonHitSlot(RECT *r, int32_t slot, int32_t x, int32_t y) /* (extra RAM) */
 +{
 +	int32_t bx, by;
 +
-+	tapButtonPos(r, 4, slot, &bx, &by);
++	tapAimButtonPos(r, 4, slot, &bx, &by);
 +	return x >= bx - 2 && x < bx + TAP_BTN_W + 2 && y >= by - 2 && y < by + TAP_BTN_H + 2;
 +}
 +/* the button of the row under the popup that a tap is on, or -1 */
-+int32_t modTapButtonHit(RECT *r, int32_t count, int32_t x, int32_t y)
++__attribute__((noinline)) int32_t tapAimButtonHit(RECT *r, int32_t count, int32_t x, int32_t y) /* (extra RAM) */
 +{
 +	int32_t k;
 +
 +	for (k = 0; k < count; k++) {
 +		int32_t bx, by;
 +
-+		tapButtonPos(r, count, k, &bx, &by);
++		tapAimButtonPos(r, count, k, &bx, &by);
 +		if (x >= bx - 2 && x < bx + TAP_BTN_W + 2 && y >= by - 2 && y < by + TAP_BTN_H + 2) {
 +			return k;
 +		}
 +	}
 +	return -1;
++}
++/* (the buttons are only drawn once the module is read, so only then is there one to hit) */
++int32_t modTapButtonHitSlot(RECT *r, int32_t slot, int32_t x, int32_t y)
++{
++	return tapModule > 0 ? tapAimButtonHitSlot(r, slot, x, y) : 0;
++}
++int32_t modTapButtonHit(RECT *r, int32_t count, int32_t x, int32_t y)
++{
++	return tapModule > 0 ? tapAimButtonHit(r, count, x, y) : -1;
 +}
 +
 +/* the title's menus (main_menu.c): a press seen once, and what it covers is said to the host so it adds no Confirm of its own */
@@ -7098,7 +7112,7 @@ index ae501ee30..7c373f050 100644
  {
  	int16_t rotation;
  	int16_t quadrant;
-@@ -590,6 +2679,10 @@ void tamerTickWalkingState(void)
+@@ -590,6 +2688,10 @@ void tamerTickWalkingState(void)
  		setTamerDirection((int16_t)(rotation + 0xc00));
  	}
  
@@ -7109,7 +7123,7 @@ index ae501ee30..7c373f050 100644
  	checkItemPickup();
  	checkMapInteraction();
  	if (modFeedTick()) { /* Square care is available only while ordinary field control remains. */
-@@ -666,6 +2759,10 @@ next:
+@@ -666,6 +2768,10 @@ next:
  	}
  }
  
@@ -7120,7 +7134,7 @@ index ae501ee30..7c373f050 100644
  int32_t modArriveGrace(void);
  void checkMapInteraction(void)
  {
-@@ -674,12 +2771,17 @@ void checkMapInteraction(void)
+@@ -674,12 +2780,17 @@ void checkMapInteraction(void)
  
  	collision = entityCheckCollision(&PARTNER_ENTITY.digimonEntity.entity,
  	                                 &TAMER_ENTITY.entity, 0, 0);
@@ -7139,7 +7153,7 @@ index ae501ee30..7c373f050 100644
  			TALKED_TO_ENTITY = collision;
  			removeTriangleMenu();
  			closeInventoryBoxes();
-@@ -695,7 +2797,7 @@ void checkMapInteraction(void)
+@@ -695,7 +2806,7 @@ void checkMapInteraction(void)
  		return;
  	}
  
@@ -7148,7 +7162,7 @@ index ae501ee30..7c373f050 100644
  	if (trigger == 120) {
  		if (((PARTNER_PARA.condition & 8) != 0) &&
  		    (IS_SCRIPT_PAUSED == 1)) {
-@@ -1700,6 +3802,7 @@ void tamerTickTakeChest(void)
+@@ -1700,6 +3811,7 @@ void tamerTickTakeChest(void)
  		unsetCameraFollowPlayer();
  		entityLookAtLocation(ENTITY_TABLE[0],
  				     &CHEST_ARRAY[INTERACTED_CHEST].location);
