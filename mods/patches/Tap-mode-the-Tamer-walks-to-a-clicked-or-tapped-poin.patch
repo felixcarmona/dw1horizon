@@ -1,4 +1,4 @@
-From 9fdf13979a6378f25dd27f06b12399f9e17f04ab Mon Sep 17 00:00:00 2001
+From ebc53c13501416fa670d060e021821b1220104fd Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -34,7 +34,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/overworld.c            |    9 +-
  src/main/script_common.c        |   72 +-
  src/main/script_textbox.c       |   41 +-
- src/main/tamer.c                | 2060 ++++++++++++++++++++++++++++++-
+ src/main/tamer.c                | 2067 ++++++++++++++++++++++++++++++-
  src/main/ui.c                   |    5 +
  src/main/utils2.c               |   19 +
  src/main/world_object.c         |    3 +
@@ -43,13 +43,13 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/std/std_main.c              |    2 +
  src/trn/trn_block.h             |   12 +-
  src/vs/vs_combat.c              |    2 +
- 38 files changed, 5670 insertions(+), 98 deletions(-)
+ 38 files changed, 5677 insertions(+), 98 deletions(-)
  create mode 100644 src/main/mod_tapexits.inc
  create mode 100644 src/main/mod_tapmod.c
  create mode 100644 src/main/mod_tapnav.inc
 
 diff --git a/config/us/overlay.ld b/config/us/overlay.ld
-index a49c92a49..38804ed49 100644
+index a49c92a49..b6593bb18 100644
 --- a/config/us/overlay.ld
 +++ b/config/us/overlay.ld
 @@ -8,6 +8,17 @@ SECTIONS
@@ -65,7 +65,7 @@ index a49c92a49..38804ed49 100644
 +        BUILD_DIR/src/main/game_menu.c.o(.text.tapAim*);
 +        . = ALIGN(., 4);
 +    }
-+    ASSERT(SIZEOF(.TAP) <= 0x8000, "the tap module exceeds its extra-RAM slot")
++    ASSERT(SIZEOF(.TAP) <= 0xC000, "the tap module exceeds its extra-RAM slot")
 +
  	OVERLAY OVL_BTL_BASE : NOCROSSREFS
  	{
@@ -739,7 +739,7 @@ index 49b8a53ab..5405832ac 100644
 +#define CITY_RESIDENTS_EXTRA_COUNT 19
 +static const uint16_t CITY_RESIDENTS_EXTRA[] = {184, 185, 193, 219, 229, 235, 241, 243, 257, 263, 273, 280, 282, 287, 290, 294, 321, 351, 353};
 diff --git a/src/main/clock.c b/src/main/clock.c
-index 19ef4b898..15abaaa14 100644
+index 1b13e02d1..58281fe4f 100644
 --- a/src/main/clock.c
 +++ b/src/main/clock.c
 @@ -24,6 +24,7 @@ void addTamerLevel(int32_t chance, int32_t amount);
@@ -750,7 +750,7 @@ index 19ef4b898..15abaaa14 100644
  void tickStatusBarsSlide(int32_t isGameTimeRunning);
  
  extern uint16_t LAST_HANDLED_FRAME;
-@@ -342,9 +343,10 @@ static void renderDigitalClock(int32_t x, int32_t y)
+@@ -351,9 +352,10 @@ static void renderDigitalClock(int32_t x, int32_t y)
  }
  
  /* MOD (smooth motion): the clock's x this render pass shows (the ring keeps clear of it too) */
@@ -762,7 +762,7 @@ index 19ef4b898..15abaaa14 100644
  }
  
  void renderGameClock(int32_t instanceId)
-@@ -353,6 +355,7 @@ void renderGameClock(int32_t instanceId)
+@@ -362,6 +364,7 @@ void renderGameClock(int32_t instanceId)
  	uint8_t frame;
  	int32_t x = modClockX();
  
@@ -770,7 +770,7 @@ index 19ef4b898..15abaaa14 100644
  	if (MOD_DAYTIME[MOD_DT_CLOCK_TO] < 0 || (HOUR >= MOD_DAYTIME[MOD_DT_CLOCK_FROM] && HOUR < MOD_DAYTIME[MOD_DT_CLOCK_TO])) {
  		isNight = 0;
  	} else {
-@@ -385,7 +388,8 @@ void renderGameClock(int32_t instanceId)
+@@ -394,7 +397,8 @@ void renderGameClock(int32_t instanceId)
  
  	renderDigitalClock(x + 6, -46);
  
@@ -1750,7 +1750,7 @@ index 5f6ac9e17..ada70b474 100644
  		                    (RenderFunction)renderSortOption);
  	}
 diff --git a/src/main/main.c b/src/main/main.c
-index 64be3b171..24e090b11 100644
+index 78709773e..4edc3b405 100644
 --- a/src/main/main.c
 +++ b/src/main/main.c
 @@ -118,6 +118,7 @@ void tickTextboxHandling(void);
@@ -2059,7 +2059,7 @@ index b92876d33..0b8ee6c5b 100644
  	hi = (uint32_t)(CHANGED_INPUT & 0xFFFF0000) >> 0x10;
  	input = 0;
 diff --git a/src/main/map.c b/src/main/map.c
-index a5d3b0161..9d2c01731 100644
+index f10a2c150..7953bf3ca 100644
 --- a/src/main/map.c
 +++ b/src/main/map.c
 @@ -215,6 +215,7 @@ extern int8_t PARTNER_WAYPOINT_CURRENT;
@@ -2203,7 +2203,7 @@ index a5d3b0161..9d2c01731 100644
  	SetRotMatrix(&GsWSMATRIX);
  	SetTransMatrix(&GsWSMATRIX);
  	copyVector(&target, worldTarget);
-@@ -6116,7 +6181,7 @@ void changeToDeathMap(void)
+@@ -6133,7 +6198,7 @@ void changeToDeathMap(void)
  }
  
  // clang-format off
@@ -2212,7 +2212,7 @@ index a5d3b0161..9d2c01731 100644
  	int16_t mapId;
  // clang-format on
  {
-@@ -6141,6 +6206,18 @@ void renderMapName(mapId)
+@@ -6158,6 +6223,18 @@ void renderMapName(mapId)
  #endif
  }
  
@@ -4640,10 +4640,10 @@ index 09f692cbf..15a94f04d 100644
  					closeInventoryBoxes();
  					removeUIBox1();
 diff --git a/src/main/script_common.c b/src/main/script_common.c
-index ed96cede4..572935b6e 100644
+index 38dc5cd5d..fcb44e5fa 100644
 --- a/src/main/script_common.c
 +++ b/src/main/script_common.c
-@@ -810,11 +810,21 @@ static void updateShopItemDescription(ItemMenuBox *box)
+@@ -816,11 +816,21 @@ static void updateShopItemDescription(ItemMenuBox *box)
  	DrawSync(0);
  }
  
@@ -4665,7 +4665,7 @@ index ed96cede4..572935b6e 100644
  
  	box = getItemMenuFromType();
  
-@@ -844,7 +854,28 @@ void tickItemMenu(void)
+@@ -850,7 +860,28 @@ void tickItemMenu(void)
  
  	updateShopItemDescription(box);
  
@@ -4695,7 +4695,7 @@ index ed96cede4..572935b6e 100644
  		src = &ITEM_MENU_DESCRIPTION_RECTS[ITEM_MENU_TYPE * 4];
  		setRECT(&rect, src[0], src[1], src[2], src[3]);
  
-@@ -857,7 +888,7 @@ void tickItemMenu(void)
+@@ -863,7 +894,7 @@ void tickItemMenu(void)
  		} else {
  			createSingleCardShopMenu(&rect);
  		}
@@ -4704,7 +4704,7 @@ index ed96cede4..572935b6e 100644
  		if (ITEM_MENU_TYPE == 7) {
  			SCRIPT_STATE_2 = 0xa;
  		} else if (ITEM_MENU_TYPE == 5) {
-@@ -969,6 +1000,11 @@ void renderItemMenuAmountBox(void)
+@@ -975,6 +1006,11 @@ void renderItemMenuAmountBox(void)
  	int16_t srcCol;
  
  	layout = AMOUNT_BOX_LAYOUT;
@@ -4716,7 +4716,7 @@ index ed96cede4..572935b6e 100644
  	rowPx = TEXTBOX_DATA.box[3].vramRow * 12;
  	x = UI_BOX_DATA[3].finalPos.x;
  	y = UI_BOX_DATA[3].finalPos.y;
-@@ -1565,6 +1601,7 @@ int32_t isPartnerBaby(void)
+@@ -1571,6 +1607,7 @@ int32_t isPartnerBaby(void)
   * down from 1 is the most, up from the most is 1 (a ten-step stops at either end). The shop's amount box, Mojyamon's
   * trades and the card packs (script_menu.c). 1 when it changed.
   */
@@ -4724,7 +4724,7 @@ index ed96cede4..572935b6e 100644
  int32_t modAmountStep(void)
  {
  	int32_t n;
-@@ -1572,12 +1609,12 @@ int32_t modAmountStep(void)
+@@ -1578,12 +1615,12 @@ int32_t modAmountStep(void)
  
  	n = SHOP_AMOUNT;
  	step = (POLLED_INPUT & ALT_BUTTON) ? 10 : 1;
@@ -4739,7 +4739,7 @@ index ed96cede4..572935b6e 100644
  		n = n <= 1 ? MAX_SHOP_AMOUNT : n - step;
  		if (n < 1) {
  			n = 1;
-@@ -1595,6 +1632,8 @@ int32_t modAmountStep(void)
+@@ -1601,6 +1638,8 @@ int32_t modAmountStep(void)
  
  void tickItemMenuAmountBox(void)
  {
@@ -4748,7 +4748,7 @@ index ed96cede4..572935b6e 100644
  	RECT origin;
  	uint8_t owner;
  	int32_t unitPrice;
-@@ -1607,19 +1646,40 @@ void tickItemMenuAmountBox(void)
+@@ -1613,19 +1652,40 @@ void tickItemMenuAmountBox(void)
  		return;
  	}
  
@@ -4792,10 +4792,10 @@ index ed96cede4..572935b6e 100644
  			if (ITEM_MENU_TYPE == 1) {
  				MONEY += SHOP_AMOUNT * SHOP_ITEM_PRICE;
 diff --git a/src/main/script_textbox.c b/src/main/script_textbox.c
-index 219514678..15716e6d3 100644
+index 76b4e3659..0e6acbab0 100644
 --- a/src/main/script_textbox.c
 +++ b/src/main/script_textbox.c
-@@ -24,6 +24,7 @@ extern int32_t ACTIVE_SCRIPT;
+@@ -25,6 +25,7 @@ extern int32_t ACTIVE_SCRIPT;
  extern char *BGM_TRACK_NAMES[];
  extern char *TOURNAMENT_NAMES[];
  
@@ -4803,7 +4803,7 @@ index 219514678..15716e6d3 100644
  void renderSelectionCursor(int32_t a0, int32_t a1, int32_t a2, int32_t a3, int32_t a4);
  void setPosDataPolyFT4(POLY_FT4 *prim, int32_t posX, int32_t posY, int32_t width, int32_t height);
  void setUVDataPolyFT4(POLY_FT4 *prim, int32_t xPos, int32_t yPos, int32_t width, int32_t height);
-@@ -263,8 +264,15 @@ void clearTextboxLineCount(boxId)
+@@ -264,8 +265,15 @@ void clearTextboxLineCount(boxId)
  	TEXTBOX_DATA.usedRows -= rows;
  }
  
@@ -4819,7 +4819,7 @@ index 219514678..15716e6d3 100644
  	if (flipIdleTextboxPage(0) != 0) {
  		return 0xffff;
  	}
-@@ -273,7 +281,20 @@ int32_t tickSelectionDialogue(void)
+@@ -274,7 +282,20 @@ int32_t tickSelectionDialogue(void)
  		return 0xffff;
  	}
  
@@ -4841,7 +4841,7 @@ index 219514678..15716e6d3 100644
  		advanceTextbox(0);
  		playSound(0, 3);
  
-@@ -519,6 +540,9 @@ void tickTextboxHandling(int32_t flag)
+@@ -520,6 +541,9 @@ void tickTextboxHandling(int32_t flag)
  							} else {
  								color = 0;
  							}
@@ -4851,7 +4851,7 @@ index 219514678..15716e6d3 100644
  							if ((flags & 0x80) == 0) {
  								createStaticUIBox((int16_t)i, color, features, &box->rect, box->tick, box->render);
  							} else {
-@@ -995,7 +1019,14 @@ int32_t drawString2(uint8_t *str, int16_t x, int16_t y, int32_t flag)
+@@ -996,7 +1020,14 @@ int32_t drawString2(uint8_t *str, int16_t x, int16_t y, int32_t flag)
  			if (!FONT_PROPORTIONAL) {
  				/* the original font: below */
  			} else if (DRAW_STRING2_IS_FIXED_WIDTH != 0) {
@@ -4867,7 +4867,7 @@ index 219514678..15716e6d3 100644
  				adv = 0xc;
  			} else {
  				adv = drawGlyph(glyph, x + pos, y);
-@@ -1643,3 +1674,9 @@ uint16_t showTextboxReady(uint8_t boxId, uint8_t speakerId)
+@@ -1678,3 +1709,9 @@ uint16_t showTextboxReady(uint8_t boxId, uint8_t speakerId)
  
  	return showTextbox(boxId, speakerId);
  }
@@ -4878,7 +4878,7 @@ index 219514678..15716e6d3 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index 85a12cc84..be266df75 100644
+index 5b2a2bb6c..0e0afcf72 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -1,8 +1,10 @@
@@ -4892,7 +4892,7 @@ index 85a12cc84..be266df75 100644
  #include <libgs.h>
  #include <libgte.h>
  
-@@ -501,8 +503,2049 @@ void tamerTickOverworld(int16_t instanceId)
+@@ -501,8 +503,2056 @@ void tamerTickOverworld(int16_t instanceId)
  
  int8_t MOD_RUN_TOGGLE;  /* MOD (run button): R1 pressed once = run 40% faster until pressed again (map.c) */
  int8_t MOD_WALK_TOGGLE; /* MOD (run button): R2 pressed once = walk until pressed again */
@@ -5057,7 +5057,7 @@ index 85a12cc84..be266df75 100644
 +
 +/* PORTALS (tap mode, mod_tapmod.c): their code and data live in extra RAM, read once from the disc when tap mode is on */
 +#define TAP_MODULE ((void *)0x80680000)
-+#define TAP_MODULE_SECTORS 16
++#define TAP_MODULE_SECTORS 24
 +int8_t tapModule; /* (font.c and utils2.c ask too) */
 +uint8_t modPortalTouch(uint8_t trigger);
 +int32_t modPortalAt(int32_t x, int32_t z, int32_t r);
@@ -5078,7 +5078,8 @@ index 85a12cc84..be266df75 100644
 +	}
 +	tapModule = findFileEntry("TAPMOD.BIN") != NULL ? 1 : -1; /* (readFileSectors returns nothing) */
 +	if (tapModule > 0) {
-+		readFileSectors("TAPMOD.BIN", TAP_MODULE, 0, TAP_MODULE_SECTORS);
++		readFileSectors("TAPMOD.BIN", TAP_MODULE, 0, 16); /* (in two reads of 16 sectors at most, as before) */
++		readFileSectors("TAPMOD.BIN", (uint8_t *)TAP_MODULE + 0x8000, 16, TAP_MODULE_SECTORS - 16);
 +	}
 +}
 +
@@ -5507,25 +5508,13 @@ index 85a12cc84..be266df75 100644
 +	}
 +}
 +
-+static uint32_t tapSteer(void)
++static __attribute__((noinline)) uint32_t tapAimSteer(void) /* (extra RAM: the executable has no room) */
 +{
 +	volatile TapBlock *b = TAP_BLOCK;
 +	int16_t x, y, z, tz, dx, dy, ax, ay;
 +	int32_t cur, j, done, newGoal, aimX, aimZ;
 +	uint32_t bits = 0;
 +
-+	tapWantConfirm = 0;
-+	tapDir = -1;
-+	if (b->magic != TAP_MAGIC) {
-+		tapActive = 0; /* touch mode switched off while playing: no ring, no view dragged away, and the pad has the Tamer */
-+		MOD_PAN_X = MOD_PAN_Y = 0;
-+		return 0;
-+	}
-+	b->game |= 1;
-+	tapLoadModule();
-+	if (tapModule <= 0) {
-+		return 0; /* the walk's code is in the module (config/us/overlay.ld) */
-+	}
 +	tapMenuTtl = 6;
 +	if (IS_SCRIPT_PAUSED != 1) { /* a scene has the Tamer (the opening's fall, a walk-in): a tap is no walk, and no ring */
 +		tapSeq = b->seq;
@@ -5750,6 +5739,24 @@ index 85a12cc84..be266df75 100644
 +	bits = tapPlanPad(tapPlanToward(aimX - x, aimZ - z)) | 8; /* the pad is pressed too: the run's animation and the camera go by it */
 +	MOD_TAP_STEER = bits & 0xf000;
 +	return bits;
++}
++static uint32_t tapSteer(void)
++{
++	volatile TapBlock *b = TAP_BLOCK;
++
++	tapWantConfirm = 0;
++	tapDir = -1;
++	if (b->magic != TAP_MAGIC) {
++		tapActive = 0; /* touch mode switched off while playing: no ring, no view dragged away, and the pad has the Tamer */
++		MOD_PAN_X = MOD_PAN_Y = 0;
++		return 0;
++	}
++	b->game |= 1;
++	tapLoadModule();
++	if (tapModule <= 0) {
++		return 0; /* the walk's code is in the module (config/us/overlay.ld) */
++	}
++	return tapAimSteer();
 +}
 +
 +/* every frame of the field loop: tell the host what waits for a tap (a text box, a list menu), and let a tap that answered
@@ -6942,7 +6949,7 @@ index 85a12cc84..be266df75 100644
  {
  	int16_t rotation;
  	int16_t quadrant;
-@@ -590,6 +2633,10 @@ void tamerTickWalkingState(void)
+@@ -590,6 +2640,10 @@ void tamerTickWalkingState(void)
  		setTamerDirection((int16_t)(rotation + 0xc00));
  	}
  
@@ -6953,7 +6960,7 @@ index 85a12cc84..be266df75 100644
  	checkItemPickup();
  	checkMapInteraction();
  	if (modFeedTick()) { /* Square care is available only while ordinary field control remains. */
-@@ -666,6 +2713,10 @@ next:
+@@ -666,6 +2720,10 @@ next:
  	}
  }
  
@@ -6964,7 +6971,7 @@ index 85a12cc84..be266df75 100644
  void checkMapInteraction(void)
  {
  	int16_t collision;
-@@ -673,12 +2724,17 @@ void checkMapInteraction(void)
+@@ -673,12 +2731,17 @@ void checkMapInteraction(void)
  
  	collision = entityCheckCollision(&PARTNER_ENTITY.digimonEntity.entity,
  	                                 &TAMER_ENTITY.entity, 0, 0);
@@ -6983,7 +6990,7 @@ index 85a12cc84..be266df75 100644
  			TALKED_TO_ENTITY = collision;
  			removeTriangleMenu();
  			closeInventoryBoxes();
-@@ -694,7 +2750,7 @@ void checkMapInteraction(void)
+@@ -694,7 +2757,7 @@ void checkMapInteraction(void)
  		return;
  	}
  
@@ -7086,10 +7093,10 @@ index 6cea72320..32f4130bf 100644
  	if (banner != NULL && banner->objectId == OBJECT_ID_BATTLE_START_TEXT && banner->render != NULL) {
  		banner->render(banner->instanceId);
 diff --git a/src/shop/script_menu.c b/src/shop/script_menu.c
-index 4f505a1d7..51c5666ac 100644
+index 88621ff04..e8fc6089e 100644
 --- a/src/shop/script_menu.c
 +++ b/src/shop/script_menu.c
-@@ -50,6 +50,7 @@ extern uint8_t MAIN_D_80134F90;
+@@ -53,6 +53,7 @@ extern uint8_t MAIN_D_80134F90;
  extern int32_t CARD_PRICES[];
  extern uint8_t SHOP_AMOUNT;
  extern uint32_t POLLED_INPUT;
@@ -7097,7 +7104,7 @@ index 4f505a1d7..51c5666ac 100644
  extern int16_t ITEM_MENU_DESCRIPTION_RECTS[];
  extern int16_t SELECTION_CURSOR_WIDTHS[];
  extern uint8_t *ACTIVE_SCRIPT;
-@@ -66,6 +67,9 @@ uint8_t *padWithSpaces(uint8_t *str, int32_t width, int32_t used);
+@@ -69,6 +70,9 @@ uint8_t *padWithSpaces(uint8_t *str, int32_t width, int32_t used);
  void terminateString(uint8_t *str, int32_t flag);
  void itemMenuCursorMoveToTop(ItemMenuBox *box);
  int32_t isXPressedAfterDialogue(void);
@@ -7107,7 +7114,7 @@ index 4f505a1d7..51c5666ac 100644
  int32_t isKeyDown(int32_t mask);
  int32_t createItemMenuAmountBox(RECT *origin);
  int32_t createSingleCardShopMenu(RECT *origin);
-@@ -1338,8 +1342,8 @@ int32_t lookPageQuiz(void);
+@@ -1341,8 +1345,8 @@ int32_t lookPageQuiz(void);
  #define STARTER_SCREEN_X	(-0x41)	/* where it stands on screen, from the centre */
  #define STARTER_ARROW_DX	0x3e
  #define STARTER_ARROW_Y	0x40
@@ -7118,7 +7125,7 @@ index 4f505a1d7..51c5666ac 100644
  #define STARTER_TEXT_V	0x40	/* the name's row of the text area; the hint's is the next */
  #define STARTER_HINT_V	0x4c
  #define STARTER_OBJECT	0x19c	/* lookPageQuiz's page uses it the same way; the battle's bars never run here */
-@@ -1376,7 +1380,7 @@ static struct {
+@@ -1379,7 +1383,7 @@ static struct {
  	int32_t type;
  	/* Found on opening: a species' name and where its files lie come from its record in DIGI.DAT, and reading a
  	 * record waits for the read in flight, a stall of the whole scene at each press */
@@ -7127,7 +7134,7 @@ index 4f505a1d7..51c5666ac 100644
  	int32_t texAt[MOD_QUIZ_COUNT];    /* disc sectors */
  	int32_t modelAt[MOD_QUIZ_COUNT];
  	uint8_t texN[MOD_QUIZ_COUNT];     /* sectors */
-@@ -1600,8 +1604,8 @@ static void starterPageOpen(void)
+@@ -1603,8 +1607,8 @@ static void starterPageOpen(void)
  	memset(&starterPageState, 0, sizeof starterPageState); /* it lies outside the overlay's file (overlay.ld) */
  	starterPageState.n = starterPageList(starterPageState.list);
  	for (x = 0; x < starterPageState.n; x++) {
@@ -7138,7 +7145,7 @@ index 4f505a1d7..51c5666ac 100644
  		starterPageFind(x, MOD_QUIZ_STARTERS[starterPageState.list[x]]);
  	}
  	starterPageState.sel = 0;
-@@ -1642,6 +1646,19 @@ static int32_t starterPageTick(void)
+@@ -1645,6 +1649,19 @@ static int32_t starterPageTick(void)
  		starterPageState.wait++;
  		return 0;
  	}
@@ -7158,7 +7165,7 @@ index 4f505a1d7..51c5666ac 100644
  	if (isKeyDown(CONFIRM_BUTTON)) {
  		playSound(0, 3);
  		return 1;
-@@ -2530,6 +2547,7 @@ void tickItemKeeperWindow(void)
+@@ -2533,6 +2550,7 @@ void tickItemKeeperWindow(void)
  	int32_t a;
  	int32_t b;
  
@@ -7166,7 +7173,7 @@ index 4f505a1d7..51c5666ac 100644
  	a = isItemMenuBoxBusy(ITEM_MENU_LEFT);
  	b = isItemMenuBoxBusy(ITEM_MENU_RIGHT);
  	if (a == 1) {
-@@ -2560,6 +2578,8 @@ void tickItemKeeperWindow(void)
+@@ -2563,6 +2581,8 @@ void tickItemKeeperWindow(void)
  		return;
  	}
  
@@ -7175,7 +7182,7 @@ index 4f505a1d7..51c5666ac 100644
  	if (MAIN_D_80134F90 == 0) {
  		box = ITEM_MENU_LEFT;
  	} else {
-@@ -3442,6 +3462,38 @@ void tickNamingBox(void)
+@@ -3449,6 +3469,38 @@ void tickNamingBox(void)
  	if (isXPressedAfterDialogue() == 0) {
  		return;
  	}
@@ -7214,7 +7221,7 @@ index 4f505a1d7..51c5666ac 100644
  	row = NAMING_SELECTOR / 5;
  	col = NAMING_SELECTOR % 5;
  	special = NAMING_SELECTOR & 0x7fff;
-@@ -4018,8 +4070,18 @@ static void amountBoxString(void)
+@@ -4037,8 +4089,18 @@ static void amountBoxString(void)
  	TEXTBOX_DATA.box[3].writeCount++;
  }
  
@@ -7233,7 +7240,7 @@ index 4f505a1d7..51c5666ac 100644
  	if (UI_BOX_DATA[3].state != 1) {
  		return;
  	}
-@@ -4028,7 +4090,26 @@ static void tickAmountBox(void)
+@@ -4047,7 +4109,26 @@ static void tickAmountBox(void)
  		return;
  	}
  
@@ -7260,7 +7267,7 @@ index 4f505a1d7..51c5666ac 100644
  		amountBoxString();
  		return;
  	}
-@@ -4040,10 +4121,10 @@ static void tickAmountBox(void)
+@@ -4059,10 +4140,10 @@ static void tickAmountBox(void)
  		return;
  	}
  
@@ -7273,7 +7280,7 @@ index 4f505a1d7..51c5666ac 100644
  		SCRIPT_STATE_2 = AMOUNT_CANCEL_STATE[AMOUNT_KIND];
  		playSound(0, 4);
  	} else {
-@@ -4075,6 +4156,7 @@ static void renderAmountBox(void)
+@@ -4098,6 +4179,7 @@ static void renderAmountBox(void)
  	renderString(0, x + 0x4a, y + 0x1b, 0x3c, 0xc, 0x60, v, 3, 1);
  	renderString(0, x + 0x59, y + 0x2b, 0x18, 0xc, 0x9c, v, 3, 1);
  	renderString(0, x + 0x40, y + 0x41, 0x48, 0xc, 0xb4, v, 3, 1);

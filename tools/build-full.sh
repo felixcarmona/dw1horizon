@@ -169,7 +169,7 @@ LPY=$PY; [ -x "$ROOT/.venv/bin/python" ] && LPY=$ROOT/.venv/bin/python
 step "derived files (tools/derive)"
 # the tap module (patch: tap mode's portals): a new file of the disc, written once the executable is built
 if [ -f "$W/src/main/mod_tapmod.c" ]; then
-  mkdir -p "$O"; head -c 32768 /dev/zero > "$O/tapmod.bin"; export EXTRA_FILES="${EXTRA_FILES:-} SCN/TAPMOD.BIN=$O/tapmod.bin"
+  mkdir -p "$O"; head -c 49152 /dev/zero > "$O/tapmod.bin"; export EXTRA_FILES="${EXTRA_FILES:-} SCN/TAPMOD.BIN=$O/tapmod.bin"
 fi
 $LPY -m tools.derive facts --w "$W" --out "$O"
 $LPY -m tools.derive build --out "$O" --checks --write-locks --jobs "${DERIVE_JOBS:-$(nproc)}" ${DERIVE_ARGS:-}
@@ -330,7 +330,7 @@ else
   make_exe "$W" "$O/text-bank.json" "" "$O/make.log"
 fi
 if [ -f "$O/tapmod.bin" ]; then
-  cp "$W/build/us/psx/gcc/TAP_REL.BIN" "$O/tapmod.bin"; truncate -s 32768 "$O/tapmod.bin"
+  cp "$W/build/us/psx/gcc/TAP_REL.BIN" "$O/tapmod.bin"; truncate -s 49152 "$O/tapmod.bin"
 fi
 # the tree's facts again, now with this executable's linker map (FILE_OFFSET_TABLE's offset: the patcher's; no derived
 # byte reads it)
