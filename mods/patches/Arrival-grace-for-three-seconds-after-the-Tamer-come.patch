@@ -1,0 +1,91 @@
+From 204e6bf23a165157d65d5e88bdd50b52549cde84 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 24 Dec 2026 18:44:30 +0100
+Subject: [PATCH 2/4] Arrival grace: for three seconds after the Tamer comes
+ onto a screen no Digimon follows him or talks at a touch
+
+modArriveGrace (overworld.c) counts 60 ticks of game time from the arrival (a new screen, or the Tamer's entry state).
+While it runs NPCEntityTickOverworld treats a Digimon that has not yet turned to the Tamer as one that does not follow,
+and neither its own touch test nor checkMapInteraction (tamer.c) starts an autotalk. Confirm still talks.
+---
+ src/main/overworld.c | 24 ++++++++++++++++++++++--
+ src/main/tamer.c     |  3 ++-
+ 2 files changed, 24 insertions(+), 3 deletions(-)
+
+diff --git a/src/main/overworld.c b/src/main/overworld.c
+index 09f692cbf..d097863e7 100644
+--- a/src/main/overworld.c
++++ b/src/main/overworld.c
+@@ -1646,10 +1646,30 @@ void clearMapAITable(int32_t index)
+ 	}
+ }
+ 
++/* MOD (arrival grace): for three seconds of game time after the Tamer comes onto a screen no Digimon of it turns to him,
++ * follows him or speaks at a touch: one that stands by the way in gave no chance to walk off */
++#define ARRIVE_GRACE_TICKS 60
++int32_t modArriveGrace(void)
++{
++	static int16_t screen = -1;
++	static int32_t last;
++	static uint8_t left;
++
++	if (CURRENT_SCREEN != screen || tamerGetState() == 5) {
++		screen = CURRENT_SCREEN;
++		left = ARRIVE_GRACE_TICKS;
++	} else if (left != 0 && PLAYTIME_FRAMES != last) {
++		left--;
++	}
++	last = PLAYTIME_FRAMES;
++	return left != 0;
++}
++
+ void NPCEntityTickOverworld(int32_t instanceId, MapDigimonEntity *mapDigimon)
+ {
+ 	Entity *entity;
+ 	int32_t inRange;
++	int32_t grace = modArriveGrace();
+ 
+ 	if (ENTITY_TABLE[instanceId] == NULL) {
+ 		return;
+@@ -1669,7 +1689,7 @@ void NPCEntityTickOverworld(int32_t instanceId, MapDigimonEntity *mapDigimon)
+ #endif
+ 			}
+ 
+-			switch (mapDigimon->followMode) {
++			switch (grace && mapDigimon->lookAtTamerState == 0 ? 0 : mapDigimon->followMode) {
+ 			case 2:
+ 			case 11:
+ 				inRange = NPCEntityIsInTrackingRect(
+@@ -1750,7 +1770,7 @@ void NPCEntityTickOverworld(int32_t instanceId, MapDigimonEntity *mapDigimon)
+ 			    tamerGetState() == 0 &&
+ 			    NPC_ENTITIES[instanceId - 2].autotalk != 0 /* MOD: 2 too (btl.c) */) {
+ 				entity->anim.animFlag |= 2;
+-				if (IS_SCRIPT_PAUSED == 1) {
++				if (IS_SCRIPT_PAUSED == 1 && !grace) {
+ 					removeTriangleMenu();
+ 					closeInventoryBoxes();
+ 					removeUIBox1();
+diff --git a/src/main/tamer.c b/src/main/tamer.c
+index 5b2a2bb6c..ae501ee30 100644
+--- a/src/main/tamer.c
++++ b/src/main/tamer.c
+@@ -666,6 +666,7 @@ next:
+ 	}
+ }
+ 
++int32_t modArriveGrace(void);
+ void checkMapInteraction(void)
+ {
+ 	int16_t collision;
+@@ -676,7 +677,7 @@ void checkMapInteraction(void)
+ 	if ((collision >= 2) && (collision < 10)) {
+ 		TAMER_ENTITY.entity.anim.animFlag |= 2;
+ 		/* MOD: autotalk 2 (touch talk, runs from other fights, btl.c) talks on touch like 1 */
+-		if (((NPC_ENTITIES[collision - 2].autotalk != 0) ||
++		if (((NPC_ENTITIES[collision - 2].autotalk != 0 && !modArriveGrace()) || /* MOD (arrival grace, overworld.c) */
+ 		     ((CHANGED_INPUT & CONFIRM_BUTTON) != 0)) &&
+ 		    (IS_SCRIPT_PAUSED == 1)) {
+ 			TALKED_TO_ENTITY = collision;
+-- 
+2.56.0
+

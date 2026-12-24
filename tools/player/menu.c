@@ -26,6 +26,9 @@
 #include "controls.h"
 #include "lang.h"
 #include <math.h>
+#ifdef __APPLE__
+#include <TargetConditionals.h>
+#endif
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
@@ -38,7 +41,7 @@
 bool menu_open;
 
 enum { S_RESTORE, S_MAIN, S_PADCHECK, S_CARD, S_WAIT, S_DROP, S_RESULT, S_SETTINGS, S_SCALE, S_WIDE, S_TSIZE, S_TALPHA, S_UPDATE,
-       S_CONTROLS, S_LAYOUT, S_KEYS, S_PADKEYS, S_UPDATING, S_QS, S_QSACT, S_QSASK, S_QSMSG, S_SPEED, S_AUTOUPD, S_VOLUME, S_AUTOPAUSE, S_AUTORES, S_PGXP, S_XBR, S_FILEMSG, S_LANG, S_STICK, S_SEC_DISPLAY, S_SEC_GAME, S_SEC_TOUCH, S_SEC_SYSTEM };
+       S_CONTROLS, S_LAYOUT, S_KEYS, S_PADKEYS, S_UPDATING, S_QS, S_QSACT, S_QSASK, S_QSMSG, S_SPEED, S_AUTOUPD, S_VOLUME, S_AUTOPAUSE, S_AUTORES, S_PGXP, S_XBR, S_FILEMSG, S_LANG, S_STICK, S_SEC_DISPLAY, S_SEC_GAME, S_SEC_TOUCH, S_SEC_SYSTEM, S_TAP, S_ORIENT };
 static int screen, focus, result_ok, touched = -3;
 static Uint32 result_at;
 static bool first;            /* the new install's card question: no way back, the game waits for an answer */
@@ -51,9 +54,9 @@ static int asked;   /* the button whose key was asked for last */   /* S_KEYS: a
 
 typedef struct { int icon, icon2, action, word; } Card;
 enum { A_CONTINUE = 100, A_CONTROLS, A_CARD, A_CHECK, A_NEW, A_SETTINGS, A_RESOLUTION, A_TSIZE, A_TALPHA, A_ASPECT, A_STICK,
-       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_SPEED, A_AUTOUPD, A_AUTO_YES, A_AUTO_NO, A_VOLUME, A_AUTOPAUSE, A_AUTORES, A_FFSOUND, A_EXTRA, A_SHOWFPS, A_PGXP, A_XBR, A_SHOT, A_DIAG, A_LANGUAGE, A_EDIT, A_SEC_DISPLAY, A_SEC_GAME, A_SEC_TOUCH, A_SEC_SYSTEM, A_PRESET /* + KEYS_ */,
-       A_SCALE = 200 /* + N */, A_WIDE = 250 /* + WIDE_ */, A_SIZE = 300 /* + percent */, A_ALPHA = 500 /* + percent */, A_SPEEDX = 700 /* + 1, 2 or 4 */, A_VOLX = 900 /* + percent */, A_YN = 1100 /* + 2 * YN_ setting + 0 yes, 1 no */, A_FILTERX = 1200 /* + FILTER_ */, A_LANGX = 1300 /* + LANG_, or + 99 for AUTO */, A_STICKX = 1400 /* + 0 D-pad, + 1 joystick, + 2 both */ };
-enum { YN_PAUSE, YN_RES, YN_PGXP };
+       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_SPEED, A_AUTOUPD, A_AUTO_YES, A_AUTO_NO, A_VOLUME, A_AUTOPAUSE, A_AUTORES, A_FFSOUND, A_EXTRA, A_SHOWFPS, A_PGXP, A_TAP, A_XBR, A_SHOT, A_DIAG, A_LANGUAGE, A_EDIT, A_SEC_DISPLAY, A_SEC_GAME, A_SEC_TOUCH, A_SEC_SYSTEM, A_ORIENT, A_PRESET /* + KEYS_ */,
+       A_SCALE = 200 /* + N */, A_WIDE = 250 /* + WIDE_ */, A_SIZE = 300 /* + percent */, A_ALPHA = 500 /* + percent */, A_SPEEDX = 700 /* + 1, 2 or 4 */, A_VOLX = 900 /* + percent */, A_YN = 1100 /* + 2 * YN_ setting + 0 yes, 1 no */, A_FILTERX = 1200 /* + FILTER_ */, A_LANGX = 1300 /* + LANG_, or + 99 for AUTO */, A_STICKX = 1400 /* + 0 D-pad, + 1 joystick, + 2 both */, A_ORIENTX = 1500 /* + ORIENT_ */ };
+enum { YN_PAUSE, YN_RES, YN_PGXP, YN_TAP };
 static const Card main_cards[] = {{I_PLAY, -1, A_CONTINUE, T_RESUME}, {I_GAMEPAD, I_KEYBOARD, A_CONTROLS, T_CONTROLS},
                                   {I_CARD, -1, A_CARD, T_CARD}, {I_GEAR, -1, A_SETTINGS, T_SETTINGS},
                                   {I_RESTART, -1, MENU_RESTART, T_RESTART}};
@@ -87,9 +90,19 @@ int menu_show_fps = 1;
 static const Card pgxp_card = {I_SCREEN, -1, A_PGXP, T_PGXP};
 static const Card pgxp_cards[] = {{I_CHECK, -1, A_YN + 2 * YN_PGXP, T_YES}, {I_FAIL, -1, A_YN + 2 * YN_PGXP + 1, T_NO}};
 int menu_pgxp = 0;
+int menu_tap = 0;   /* tap mode: clicks and taps, no pad */
+static const Card tap_card = {I_TOUCH, -1, A_TAP, T_TAP_MODE};
+static const Card tap_cards[] = {{I_CHECK, -1, A_YN + 2 * YN_TAP, T_YES}, {I_FAIL, -1, A_YN + 2 * YN_TAP + 1, T_NO}};
 static const Card xbr_card = {I_SCREEN, -1, A_XBR, T_TEXTURE_FILTER};
 static const Card xbr_cards[] = {{I_FAIL, -1, A_FILTERX + FILTER_OFF, T_NO}, {I_CHECK, -1, A_FILTERX + FILTER_JINC2, T_JINC2}, {I_CHECK, -1, A_FILTERX + FILTER_XBR, T_XBR}};
 int menu_filter = FILTER_OFF;
+/* SCREEN ORIENTATION (phones only): auto, portrait or landscape */
+static const Card orient_card = {I_SCREEN, -1, A_ORIENT, T_ORIENTATION};
+static const Card orient_cards[] = {{I_CHECK, -1, A_ORIENTX + ORIENT_AUTO, T_AUTO}, {I_CHECK, -1, A_ORIENTX + ORIENT_PORTRAIT, T_PORTRAIT}, {I_CHECK, -1, A_ORIENTX + ORIENT_LANDSCAPE, T_LANDSCAPE}};
+int menu_orient = ORIENT_AUTO;
+#if defined(__ANDROID__) || (defined(__APPLE__) && TARGET_OS_IPHONE)
+#define ORIENT_ROW 1   /* the row is only where the screen can turn */
+#endif
 /* SCREENSHOT and DIAGNOSTICS: one tap does it; the result screen (S_FILEMSG) says where the file went */
 static const Card shot_card = {I_CAMERA, -1, A_SHOT, T_SCREENSHOT};
 static const Card diag_card = {I_DIAG, -1, A_DIAG, T_DIAGNOSTICS};
@@ -100,6 +113,7 @@ static void lang_cards_init(void) {
   for (int i = 0; i < LANG_COUNT; i++) lang_cards[i + 1] = (Card){T_LN_EN + i, -1, A_LANGX + i, -1};
 }
 static bool file_ok;
+static bool file_id;   /* the first line is an id: digits in another colour */
 static bool file_busy, busy_stop;   /* a job goes on behind the message; a press on it, for the host */
 static bool file_card;   /* the message is the memory card import's */
 static void file_done(void);
@@ -107,7 +121,7 @@ static char file_title[48], file_line[3][96];
 static Uint32 file_at;
 static int file_from = A_SHOT;   /* the card it came from */
 /* the yes/no settings' value, by YN_ */
-static int *yn_value(int which) { return which == YN_PAUSE ? &menu_auto_pause : which == YN_RES ? &menu_auto_res : which == YN_PGXP ? &menu_pgxp : NULL; }
+static int *yn_value(int which) { return which == YN_PAUSE ? &menu_auto_pause : which == YN_RES ? &menu_auto_res : which == YN_PGXP ? &menu_pgxp : which == YN_TAP ? &menu_tap : NULL; }
 /* the aspect ratio's choices: the ratio as the card, the word under it what it is */
 static const Card wide_cards[] = {{T_AUTO, -1, A_WIDE + WIDE_AUTO, T_THIS_SCREEN}, {T_R4_3, -1, A_WIDE + WIDE_OFF, T_ORIGINAL},
                                   {T_R16_9, -1, A_WIDE + WIDE_16_9, T_WIDE}, {T_R16_10, -1, A_WIDE + WIDE_16_10, T_WIDE},
@@ -205,14 +219,18 @@ static const Card *cards(int *n) {
     *n = k; return sc;
   }
   case S_SEC_DISPLAY: {
-    static Card sc[6];
+    static Card sc[7];
     sc[0] = settings_cards[0]; sc[1] = settings_cards[1]; sc[2] = autores_card; sc[3] = pgxp_card; sc[4] = xbr_card; sc[5] = showfps_card;
-    *n = 6; return sc;
+    *n = 6;
+#ifdef ORIENT_ROW
+    sc[(*n)++] = orient_card;
+#endif
+    return sc;
   }
   case S_SEC_GAME: {
-    static Card sc[4];
-    sc[0] = settings_cards[2]; sc[1] = volume_card; sc[2] = ffsound_card; sc[3] = autopause_card;
-    *n = 4; return sc;
+    static Card sc[5];
+    sc[0] = settings_cards[2]; sc[1] = volume_card; sc[2] = ffsound_card; sc[3] = autopause_card; sc[4] = tap_card;
+    *n = 5; return sc;
   }
   case S_SEC_TOUCH: {
     static Card sc[5];
@@ -237,7 +255,9 @@ static const Card *cards(int *n) {
   case S_AUTOPAUSE: *n = 2; return autopause_cards;
   case S_AUTORES: *n = 2; return autores_cards;
   case S_PGXP: *n = 2; return pgxp_cards;
+  case S_TAP: *n = 2; return tap_cards;
   case S_XBR: *n = 3; return xbr_cards;
+  case S_ORIENT: *n = 3; return orient_cards;
   case S_TSIZE: *n = 4; return tsize_cards;
   case S_TALPHA: *n = 4; return talpha_cards;
   case S_STICK: *n = 3; return stick_cards;
@@ -258,7 +278,8 @@ static int header(void) {
   case S_SPEED: return I_PLAY;
   case S_VOLUME: return I_VOLUME;
   case S_AUTOPAUSE: return I_PAUSE;
-  case S_AUTORES: case S_PGXP: case S_XBR: return I_SCREEN;
+  case S_AUTORES: case S_PGXP: case S_XBR: case S_ORIENT: return I_SCREEN;
+  case S_TAP: return I_TOUCH;
   case S_UPDATING: case S_AUTOUPD: return I_IMPORT;
   case S_TSIZE: case S_TALPHA: case S_STICK: return I_TOUCH;
   }
@@ -295,6 +316,7 @@ static int row_value(int action) {
   case A_VOLUME: return menu_volume <= 0 ? T_MUTE : menu_volume < 38 ? T_V25 : menu_volume < 63 ? T_V50 : menu_volume < 88 ? T_V75 : T_V100;
   case A_FFSOUND: case A_EXTRA: case A_AUTOPAUSE: case A_AUTORES: case A_SHOWFPS: case A_PGXP: case A_AUTOUPD: return toggle_value(action) ? T_YES : T_NO;
   case A_XBR: return xbr_cards[menu_filter].word;
+  case A_ORIENT: return orient_cards[menu_orient].word;
   case A_TSIZE:
     for (size_t i = 0; i < sizeof tsize_cards / sizeof *tsize_cards; i++) if (tsize_cards[i].action == A_SIZE + overlay_touch_size) return tsize_cards[i].word;
     return -1;
@@ -313,6 +335,7 @@ static int row_hint(int action) {
   case A_AUTORES: return T_LOWERS_SIZE;
   case A_PGXP: return T_HINT_PGXP;
   case A_XBR: return T_HINT_FILTER;
+  case A_ORIENT: return T_HINT_ORIENT;
   }
   return -1;
 }
@@ -333,7 +356,9 @@ static void go(int s) {
   if (s == S_AUTOPAUSE) focus = menu_auto_pause ? 0 : 1;
   if (s == S_AUTORES) focus = menu_auto_res ? 0 : 1;
   if (s == S_PGXP) focus = menu_pgxp ? 0 : 1;
+  if (s == S_TAP) focus = menu_tap ? 0 : 1;
   if (s == S_XBR) focus = menu_filter;
+  if (s == S_ORIENT) focus = menu_orient;
   if (s == S_VOLUME) focus = menu_volume / 25 > 4 ? 4 : menu_volume / 25;
   if (s == S_SPEED) focus = menu_speed == 4 ? 2 : menu_speed == 2 ? 1 : 0;
   if (s == S_AUTOUPD) focus = menu_auto_update ? 0 : 1;
@@ -410,7 +435,9 @@ void menu_back(void) {
   case S_AUTORES: go_focus(S_SEC_DISPLAY, A_AUTORES); break;
   case S_PGXP: go_focus(S_SEC_DISPLAY, A_PGXP); break;
   case S_XBR: go_focus(S_SEC_DISPLAY, A_XBR); break;
+  case S_ORIENT: go_focus(S_SEC_DISPLAY, A_ORIENT); break;
   case S_LANG: go_focus(S_SEC_SYSTEM, A_LANGUAGE); break;
+  case S_TAP: go_focus(S_SEC_GAME, A_TAP); break;
   case S_CONTROLS: go_focus(S_MAIN, A_CONTROLS); break;
   case S_PADCHECK: case S_LAYOUT: {   /* back to the card that was chosen */
     int card = screen == S_LAYOUT ? 1 : 0;
@@ -443,7 +470,7 @@ void menu_file_result(bool ok, const char *title, const char *l1, const char *l2
     for (const char *c = src[i]; c && *c && k + 1 < n; c++) d[k++] = *c;
     d[k] = 0;
   }
-  file_ok = ok; file_card = false; file_busy = busy_stop = false; file_at = SDL_GetTicks();
+  file_ok = ok; file_card = false; file_busy = busy_stop = file_id = false; file_at = SDL_GetTicks();
   go(S_FILEMSG);
 }
 
@@ -451,6 +478,7 @@ void menu_file_busy(const char *title, const char *l1, const char *l2) {
   menu_file_result(true, title, l1, l2, "");
   file_busy = true;
 }
+void menu_file_id(void) { file_id = true; }
 bool menu_file_busy_stop(void) { bool r = busy_stop; busy_stop = false; return r; }
 
 void menu_card_result(bool ok, const char *title, const char *l1, const char *l2) {
@@ -662,7 +690,9 @@ static int act(int i) {
   case A_AUTORES: menu_auto_res = !menu_auto_res; return MENU_AUTORES;
   case A_SHOWFPS: menu_show_fps = !menu_show_fps; return MENU_SHOWFPS;
   case A_PGXP: menu_pgxp = !menu_pgxp; return MENU_GRAPHICS;
+  case A_TAP: go(S_TAP); return MENU_NONE;
   case A_XBR: go(S_XBR); return MENU_NONE;
+  case A_ORIENT: go(S_ORIENT); return MENU_NONE;
   case A_LANGUAGE: go(S_LANG); return MENU_NONE;
   case A_SHOT: file_from = A_SHOT; return MENU_SCREENSHOT;
   case A_DIAG: file_from = A_DIAG; return MENU_DIAG;
@@ -695,6 +725,10 @@ static int act(int i) {
     controls_set_keys(key_presets[c[i].action - A_PRESET]);               /* the screen stays (its tick moves); */
     return MENU_NONE;                                                      /* the back arrow leaves */
   }
+  if (c[i].action >= A_ORIENTX) {   /* an orientation: the screen stays, its tick moves */
+    menu_orient = c[i].action - A_ORIENTX;
+    return MENU_ORIENT;
+  }
   if (c[i].action >= A_STICKX) {   /* the movement control: back to the game, to see it */
     overlay_touch_stick = c[i].action - A_STICKX; touch_shown = true; close_menu(); return MENU_TOUCHPAD;
   }
@@ -710,7 +744,7 @@ static int act(int i) {
   if (c[i].action >= A_YN) {   /* a yes/no setting: the screen stays, its tick moves */
     int which = (c[i].action - A_YN) / 2, *v = yn_value(which);
     if (v) *v = (c[i].action - A_YN) % 2 == 0;
-    return which == YN_PAUSE ? MENU_AUTOPAUSE : which == YN_RES ? MENU_AUTORES : which == YN_PGXP ? MENU_GRAPHICS : MENU_NONE;
+    return which == YN_PAUSE ? MENU_AUTOPAUSE : which == YN_RES ? MENU_AUTORES : which == YN_PGXP ? MENU_GRAPHICS : which == YN_TAP ? MENU_AUTOPAUSE : MENU_NONE;
   }
   if (c[i].action >= A_VOLX) {   /* a level: back to the game, to hear it */
     menu_volume = c[i].action - A_VOLX; close_menu(); return MENU_VOLUME;
@@ -1066,8 +1100,12 @@ void menu_draw(int ww, int wh) {
   if (screen == S_FILEMSG) {
     overlay_quad(file_busy ? I_DIAG : file_ok ? I_CHECK : I_FAIL, ww / 2.0f, wh * 0.3f, 0.28f * s, 0.28f * s, 1, 1);
     overlay_string(file_title, ww / 2.0f, wh * 0.3f + 0.22f * s, 0.045f * s, ww * 0.94f, 1.1f, 1);
-    for (int i = 0; i < 3; i++)
-      overlay_string(file_line[i], ww / 2.0f, wh * 0.3f + (0.31f + 0.06f * i) * s, 0.03f * s, ww * 0.94f, 0.9f, 1);
+    for (int i = 0; i < 3; i++) {
+      bool id = file_id && i == 0;   /* the id: larger, its digits in yellow so that 5 and S, 2 and Z, 8 and B read apart */
+      if (id) overlay_digit_tint(1.0f, 0.82f, 0.25f);
+      overlay_string(file_line[i], ww / 2.0f, wh * 0.3f + (0.31f + 0.06f * i) * s, (id ? 0.04f : 0.03f) * s, ww * 0.94f, id ? 1.1f : 0.9f, 1);
+      if (id) overlay_digit_tint(1, 1, 1);
+    }
     { float cx, cy, size; back_rect(ww, wh, &cx, &cy, &size); overlay_quad(I_BACK, cx, cy, size, size, 1, 0.8f); }   /* the way out, in sight (any press leaves too) */
     return;
   }
@@ -1092,8 +1130,10 @@ void menu_draw(int ww, int wh) {
     overlay_text(T_AUTO_PAUSE, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
     overlay_text(T_PAUSES_FOCUS, ww / 2.0f, wh - 0.1f * s, 0.03f * s, ww * 0.94f, 0.9f, 1);
   }
+  if (screen == S_TAP) overlay_text(T_TAP_MODE, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
   if (screen == S_PGXP) overlay_text(T_PGXP, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
   if (screen == S_XBR) overlay_text(T_TEXTURE_FILTER, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
+  if (screen == S_ORIENT) overlay_text(T_ORIENTATION, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
   if (screen == S_AUTORES) {
     overlay_text(T_AUTO_RESOLUTION, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
     overlay_text(T_LOWERS_SIZE, ww / 2.0f, wh - 0.1f * s, 0.03f * s, ww * 0.94f, 0.9f, 1);

@@ -466,6 +466,29 @@ and `sleep:MS`.
 See [THIRD-PARTY.md](../THIRD-PARTY.md). The core is GPL-3.0 and ships as its own library with its source linked in
 `NOTICE.txt`. The host is MIT.
 
+## Tap mode (proof of concept)
+
+How every scene is reached and tapped in the emulator, and the test tool: [player-tap-testing.md](player-tap-testing.md).
+
+`horizon-play --tap` plays with clicks and taps and no pad drawn over the game; it needs the 8 MB machine. A left click or a
+finger on the picture walks the Tamer to that spot (the picture point is written to a small block at 0x807F0000, offset
+0x7F0000 of the core's RAM, and the game's tap-mode patch steers the Tamer there, keeping the point in the world while the camera
+scrolls). Holding the button or finger keeps the Tamer following it. Right click and Escape still open the Horizon Play menu.
+A tap on a Digimon walks the Tamer to it and talks (Confirm on arrival). The Tamer walks round walls (a search over the map's
+collision grid; a tap on an unreachable spot goes to the nearest reachable one). While a text box is open a tap advances it.
+In the Menu (Triangle) a tap on an icon selects it, a second tap on the same icon opens it, a tap outside the box closes it;
+in shop and item lists a tap on a row selects it, a second tap confirms, a tap outside the list cancels.
+
+No pad is drawn. On the field with nothing open there is one small menu button in the top right (the pad's Triangle); in a battle the
+three attack buttons (Triangle, Cross, Circle) show in the lower left; in menus, pages and text boxes nothing shows. A tap is Confirm,
+a swipe is the D-pad (one step for each stretch of the finger), a finger held still for half a second is Cancel. The game says which
+context it is in through the block (bit 8 a menu page or battle, bit 16 a menu that reads taps itself, bit 32 a battle). The mode is on in the menu's SETTINGS
+(TAP MODE), by `tap_mode 1` in settings.txt, or with `--tap`.
+
+Tests: `--click "frame:x:y:len"` with `--frames`, and `tools/dev/playtest/tap_walk.py`.
+
+The new game's scene works by touch: Jijimon's text advances, his questions and the boy/girl list are tapped, the starter carousel turns by its arrows, a tap on the Digimon or on the left of the hint row chooses and on the right goes back, and the naming keyboard types a tapped letter and presses a tapped page key, Back or OK. Popups and pages close by touch: every box the game draws for a menu or popup has the same back button, a "<" in the picture's top left corner under the Player menu's button (the same place on every screen, like a phone's back arrow); the evolution requirements popup has none (the MENU overlay has no room for it) and closes with a tap outside it or on its footer close button; the cheats menu has the "<" and, in its number editor and confirmation, a check button; the Player menu's tabs, Look and Perks buttons, Look rows (left or right half of the value turns it), Save and Exit are all tappable, and in the chart a tap on a level tab (or the L1 and R1 keys beside them) shows it, a tap on a box chooses it and a second tap goes into it; the same in the City grid, in the medals (a tap chooses a medal) and in the card album (a tap chooses a card, a second opens it, any tap closes an open card).
+
 ## Quick saves
 
 The menu's QUICK SAVES keeps the whole game as it is at one moment, in eight slots, and puts it back later. It is not the
@@ -529,6 +552,7 @@ SETTINGS has these cards after AUTO UPDATE (names are constants in `overlay.c`);
   `tools/player/test_show_fps.py`.
 - PGXP: YES or NO (default), key `pgxp`. DuckStation's geometry correction: the core's `swanstation_GPU_PGXPEnable`,
   applied at once.
+- SCREEN ORIENTATION (phones only, Android and iOS; hidden on desktop): AUTO (default, the screen turns freely), PORTRAIT or LANDSCAPE (locked), key `orientation` (`0`, `1`, `2`). On Android it sets the activity's requested orientation at once (the manifest's full sensor otherwise wins); on iOS it sets SDL's orientation hint, which takes effect at the next turn of the phone.
 - TEXTURE FILTER: OFF (default), JINC2 or XBR, key `filter` (`off`, `jinc2`, `xbr`): the core's
   `swanstation_GPU_TextureFilter` (`Nearest`, `JINC2`, `xBR`), applied at once. The core has one filter for textures and
   sprites alike, so it also softens the 3D models, the HUD and the text, not only the map backgrounds (the maps are
@@ -540,7 +564,9 @@ SETTINGS has these cards after AUTO UPDATE (names are constants in `overlay.c`);
   phone may need a lower resolution, and a GL driver without dual-source blending shows OFF whatever is chosen.
 - AUTO RESOLUTION: YES (default) or NO, key `auto_res`. The scale chosen in RESOLUTION is the ceiling. Once a second the
   loop counts the game's frames; three seconds in a row below 88 percent of the console's rate lower the scale by one
-  step of the RESOLUTION list (never below the first) and a RESOLUTION LOWERED line shows for three seconds. After a clean
+  step of the RESOLUTION list (never below the first) and a RESOLUTION LOWERED line shows for three seconds. Still slow
+  at the first step with a TEXTURE FILTER on: the filter is switched off, which is saved (`filter off`), and a TEXTURE
+  FILTER OFF line shows for five seconds; it never comes back on by itself. After a clean
   stretch (97 percent or more, 30 seconds) the scale goes up one step; a step up that is undone within 30 seconds doubles
   the next wait (up to 10 minutes), and one that holds for a minute resets it, so it cannot oscillate. It is inactive at GAME
   SPEED X2 and X4, while paused, while the menu is open, while the game starts (8 seconds) and for 5 seconds after any

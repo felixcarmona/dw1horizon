@@ -108,7 +108,7 @@ static Cell cells[I_COUNT] = {
   [I_STICK] = {768, 256, 160, 160}, [I_KNOB] = {928, 256, 96, 96},   /* the joystick: its base and its knob */
   [I_GLOW] = {480, 736, 128, 128},   /* a soft white glow, fading to nothing at its edge */
   [I_FF] = {512, 896, 128, 128}, [I_TURBO] = {640, 896, 128, 128}, [I_DISK] = {896, 96, 128, 128},   /* fast-forward, */
-  [I_QSAVE] = {768, 736, 128, 128}, [I_QLOAD] = {896, 736, 128, 128},   /* Turbo, the disk button and its two */
+  [I_QSAVE] = {768, 736, 128, 128}, [I_QLOAD] = {896, 736, 128, 128}, [I_SWAPP] = {768, 896, 128, 128}, [I_SWAPT] = {896, 896, 128, 128}, [I_MENUPILL] = {384, 336, 192, 80},   /* Turbo, the disk button and its two */
   /* the characters of the texts (Latin from y = 1024, then Japanese and Chinese), then the controller's body: draw_glyphs */
 };
 
@@ -532,6 +532,15 @@ static void draw_atlas(void) {
   { Cell c = cells[I_QLOAD]; button_base(c);
     float ring[] = {64, 64, 57, 5}; paint(c, sd_ring, ring, 0.48f, 0.78f, 1.0f, 0.95f);
     text(c, "LD"); }
+  { Cell c = cells[I_SWAPP]; button_base(c);   /* touch mode's button: to the pad */
+    float x[] = {44, 64, 13, 5, 2}; paint(c, sd_cross, x, 0.92f, 0.92f, 0.95f, 0.95f);
+    float b[][3] = {{86, 53, 5}, {86, 75, 5}, {75, 64, 5}, {97, 64, 5}};
+    for (int i = 0; i < 4; i++) paint(c, sd_disc, b[i], 0.92f, 0.92f, 0.95f, 0.95f); }
+  { Cell c = cells[I_SWAPT]; button_base(c);   /* the pad's button: to touch (a fingertip and the ripples of its tap) */
+    float r1[] = {64, 44, 15, 4}, r2[] = {64, 44, 27, 3.5f};
+    paint(c, sd_ring, r1, 0.92f, 0.92f, 0.95f, 0.9f); paint(c, sd_ring, r2, 0.92f, 0.92f, 0.95f, 0.5f);
+    float f[] = {64, 52, 64, 88, 15}; paint(c, sd_seg, f, 0.92f, 0.92f, 0.95f, 0.95f); }
+  pill(cells[I_MENUPILL], "MENU");   /* touch mode's button for the player menu */
   draw_menu_pictures();
   draw_glyphs();
 }
@@ -634,11 +643,12 @@ static int item_control(int i) { return i < 10 ? i : i == 11 ? 10 : i == 12 ? 11
 static bool item_hidden(int i) { return (i == 13 && overlay_touch_stick != 2) || ((i == 12 || i == 14) && !overlay_touch_extra); }
 typedef struct { bool set; float x, y, scale; } Item;
 static Item items[2][NITEMS];
-float overlay_pic_bottom, overlay_safe_top, overlay_safe_bottom;
+float overlay_pic_bottom, overlay_safe_top, overlay_safe_bottom, overlay_safe_corner;
 bool overlay_edit, overlay_edit_ended;
 static int sel = -1;
 static float item_scale(const Item *it) { return it->scale > 0 ? it->scale : 1; }
 
+bool overlay_menu_pair;
 static void layout(int ww, int wh) {
   float s0 = (float)wh, W = (float)ww;
   if (W < s0) s0 = W;      /* (a portrait window: size by the narrower side) */
@@ -649,7 +659,7 @@ static void layout(int ww, int wh) {
   /* a portrait window: the picture is on top (overlay_pic_bottom), every control sits in the space below it, the
    * shoulder buttons at its top corners and the cross and the buttons lower, clear of SELECT and START at the bottom */
   float zone = ww < wh ? (overlay_pic_bottom > 0 ? overlay_pic_bottom : overlay_safe_top + W * 0.75f) : 0, sh_y = 0.04f * s0;
-  float dx = 0.21f * s0, menu_y = 0.07f * s0, low = wh - overlay_safe_bottom - 0.06f * s0;   /* low: SELECT and START */
+  float dx = 0.21f * s0, menu_y = 0.04f * s0, low = wh - overlay_safe_bottom - 0.06f * s0;   /* low: SELECT and START */
   if (ww < wh) {
     float half = off + b / 2;   /* from the four buttons' centre to their edge */
     sh_y = zone + 0.06f * s0;   /* (a margin under the picture) */
@@ -686,7 +696,7 @@ static void layout(int ww, int wh) {
     {I_SELECT, RETRO_DEVICE_ID_JOYPAD_SELECT, W / 2 - 0.12f * s0, low, pw * 0.85f, ph * 0.85f},
     {I_START, RETRO_DEVICE_ID_JOYPAD_START, W / 2 + 0.12f * s0, low, pw * 0.85f, ph * 0.85f},
     {I_FF, -2, ux[0], uy, u, u}, {I_TURBO, -3, ux[1], uy, uw, uw}, {I_DISK, -4, ux[2], uy, uw, uw},
-    {I_MENU, -1, W / 2, menu_y, 0.1f * s, 0.1f * s},   /* Horizon Play's menu: always last, never moved */
+    {I_MENU, -1, W / 2 - (overlay_menu_pair ? 0.62f * 0.058f * s : 0), menu_y, 0.058f * s, 0.058f * s},   /* Horizon Play's menu: always last, never moved */
   };
   ncontrols = (int)(sizeof c / sizeof *c);
   memcpy(controls, c, sizeof c);
@@ -1031,6 +1041,8 @@ uint16_t overlay_turbo(uint16_t touch) {
 static float verts[MAX_QUADS * 6 * 8];
 static int nverts, cur_w = 1, cur_h = 1;
 
+static float tint_now[3] = {1, 1, 1}, digit_tint[3] = {1, 1, 1};   /* this quad's colour; the digits' in a text */
+void overlay_digit_tint(float r, float g, float b) { digit_tint[0] = r; digit_tint[1] = g; digit_tint[2] = b; }
 static void quad_cell(Cell c, float cx, float cy, float w, float h, float bright, float alpha, int ww, int wh) {
   if (nverts + 6 > MAX_QUADS * 6) return;
   if (c.w <= 0) return;
@@ -1041,7 +1053,7 @@ static void quad_cell(Cell c, float cx, float cy, float w, float h, float bright
   float q[6][4] = {{x0, y0, u0, v0}, {x1, y0, u1, v0}, {x1, y1, u1, v1}, {x0, y0, u0, v0}, {x1, y1, u1, v1}, {x0, y1, u0, v1}};
   for (int i = 0; i < 6; i++) {
     float *v = verts + nverts++ * 8;
-    v[0] = q[i][0]; v[1] = q[i][1]; v[2] = q[i][2]; v[3] = q[i][3]; v[4] = k; v[5] = k; v[6] = k; v[7] = alpha;
+    v[0] = q[i][0]; v[1] = q[i][1]; v[2] = q[i][2]; v[3] = q[i][3]; v[4] = k * tint_now[0]; v[5] = k * tint_now[1]; v[6] = k * tint_now[2]; v[7] = alpha;
   }
 }
 
@@ -1255,7 +1267,10 @@ static void run_line(const Run *r, int a, int b, float cx, float cy, float gh, f
         quad_cell(r->c[i], x + CJK_EM * gh / 2, cy, r->c[i].w * k, r->c[i].h * k, bright, alpha, cur_w, cur_h);
       } else {
         float k = gh / (7.0f * WORD_SCALE);
+        bool digit = r->cp[i] >= '0' && r->cp[i] <= '9';
+        if (digit) memcpy(tint_now, digit_tint, sizeof tint_now);
         quad_cell(r->c[i], x + 2.5f * gh / 7, cy, r->c[i].w * k, r->c[i].h * k, bright, alpha, cur_w, cur_h);
+        if (digit) tint_now[0] = tint_now[1] = tint_now[2] = 1;
       }
     }
     x += adv;
@@ -1445,6 +1460,7 @@ void overlay_set_notice(const char *text, Uint32 until) { snprintf(notice, sizeo
 int overlay_fps = -1;
 bool overlay_paused;
 Uint32 overlay_note_until;
+int overlay_note_filter;
 
 /* the frame rate, small, in the top left corner: "60 FPS" */
 static void draw_fps(int ww, int wh) {
@@ -1453,7 +1469,7 @@ static void draw_fps(int ww, int wh) {
   snprintf(buf, sizeof buf, "%d %s", overlay_fps > 999 ? 999 : overlay_fps, tr(T_FPS));
   float gh = (ww < wh ? ww : wh) * 0.022f;
   if (gh < 8) gh = 8;
-  float pad = gh * 0.5f, x = pad * 1.5f, y = pad * 1.5f + gh / 2, tw = overlay_string_width(buf, gh);
+  float pad = gh * 0.5f, x = pad * 1.5f + overlay_safe_corner, y = pad * 1.5f + gh / 2, tw = overlay_string_width(buf, gh);
   quad(I_WHITE, x + tw / 2, y, tw + pad * 2, gh + pad * 1.4f, 0, 0.45f, ww, wh);   /* a dark backing */
   overlay_string(buf, x + tw / 2, y, gh, tw * 1.01f, 1, 0.95f);
 }
@@ -1477,6 +1493,12 @@ void overlay_draw_new_version(float cx, float cy, float gh, float alpha) {
   overlay_string(line, cx, cy, gh, tw * 1.01f, 1.2f, alpha);
 }
 
+void overlay_menu_geom(int ww, int wh, float *cx, float *cy, float *size, float *swap_cx) {
+  layout(ww, wh);
+  const Control *m = &controls[ncontrols - 1];   /* the menu: always last */
+  *cx = m->x; *cy = m->y; *size = m->w;
+  *swap_cx = ww / 2.0f + 0.62f * m->w;
+}
 void overlay_draw(int ww, int wh) {
   if (!ready) return;
   cur_w = ww; cur_h = wh;
@@ -1560,7 +1582,7 @@ void overlay_draw(int ww, int wh) {
     overlay_text(T_PAUSED, ww / 2.0f, wh / 2.0f, 0.09f * s, ww * 0.9f, 1.2f, 1);
   }
   if (overlay_note_until && SDL_GetTicks() < overlay_note_until && !menu_open)   /* AUTO RESOLUTION: a short line */
-    overlay_text(T_RES_LOWERED, ww / 2.0f, wh * 0.08f, 0.035f * (float)(ww < wh ? ww : wh), ww * 0.9f, 1.1f, 1);
+    overlay_text(overlay_note_filter ? T_FILTER_LOWERED : T_RES_LOWERED, ww / 2.0f, wh * 0.08f, 0.035f * (float)(ww < wh ? ww : wh), ww * 0.9f, 1.1f, 1);
   if (notice[0] && SDL_GetTicks() < notice_until) {   /* a message for the player: a dim band, one or two lines */
     float s = (float)(ww < wh ? ww : wh), gh = 0.035f * s, y = wh * 0.14f;
     int lines = 1; for (const char *c = notice; *c; c++) lines += *c == '\n';
