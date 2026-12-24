@@ -1,4 +1,4 @@
-From 4139d93890c5f46b6ad60c04cd86a6981a7f238c Mon Sep 17 00:00:00 2001
+From f2fc8b78c83c5a530624745fa1f9f5e73ac4cd60 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Thu, 24 Dec 2026 16:20:20 +0000
 Subject: [PATCH] World Map: a viewer of the island's screens and links, opened
@@ -14,9 +14,9 @@ Subject: [PATCH] World Map: a viewer of the island's screens and links, opened
  src/main/game_menu.c            |   9 +
  src/main/main_menu.c            |  17 +-
  src/main/map.c                  |  22 +
- src/main/mod_world_map.c        | 730 ++++++++++++++++++++++++++++++++
+ src/main/mod_world_map.c        | 733 ++++++++++++++++++++++++++++++++
  text/main/mod_world_map.yaml    |  32 ++
- 11 files changed, 839 insertions(+), 8 deletions(-)
+ 11 files changed, 842 insertions(+), 8 deletions(-)
  create mode 100644 include/dw/mod_world_map.h
  create mode 100644 src/main/mod_world_map.c
  create mode 100644 text/main/mod_world_map.yaml
@@ -269,10 +269,10 @@ index f10a2c15..736ba7a2 100644
 +}
 diff --git a/src/main/mod_world_map.c b/src/main/mod_world_map.c
 new file mode 100644
-index 00000000..054a28fa
+index 00000000..147f8e58
 --- /dev/null
 +++ b/src/main/mod_world_map.c
-@@ -0,0 +1,730 @@
+@@ -0,0 +1,733 @@
 +/*
 + * MOD (world map, docs/mods/world-map.md): the World Map of the Player view. The Player tab's SELECT opens it; the
 + * cancel button closes it.
@@ -817,12 +817,15 @@ index 00000000..054a28fa
 +	}
 +}
 +
-+/* a name without its trailing blanks (the English names are padded), drawn at the text area's u, v */
++/* a name without its blanks (the English names are padded on both sides), drawn at the text area's u, v */
 +static int32_t wmapName(char *name, int32_t u, int32_t v, int32_t maxW)
 +{
 +	char buf[40];
 +	int32_t n, mode;
 +
++	while (*name == ' ') {
++		name++;
++	}
 +	for (n = 0; name[n] && n < 39; n++) {
 +		buf[n] = name[n];
 +	}
