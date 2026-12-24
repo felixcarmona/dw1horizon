@@ -1,0 +1,33 @@
+From 6a9ba46b886597efc1b700c22ce8abb208087c42 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 24 Dec 2026 08:31:44 +0000
+Subject: [PATCH] Japanese trade menu: break the heading row at its start like
+ Chinese
+
+---
+ src/shop/script_menu.c | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/src/shop/script_menu.c b/src/shop/script_menu.c
+index c442d9b..88621ff 100644
+--- a/src/shop/script_menu.c
++++ b/src/shop/script_menu.c
+@@ -3239,9 +3239,13 @@ void updateMojyaTradeStrings(void)
+ {
+ 	showMapHeadTextbox(0xf, 0xff, 1, 0x4d6);
+ 
++	/* The headings are drawn separately (renderMojyaTradeMenu), so the heading row only has to end before the item
++	 * rows: at the native byte 0x14 for the Latin languages, whose headings are longer than that. Chinese and Japanese
++	 * headings can end before it (NUL), which would end the whole text box: the item rows stayed empty and the
++	 * heading's tail showed under the drawn one. They break at the row's start. */
+ 	--TEXTBOX_DATA.box[1].writeCount;
+-	TEXTBOX_LINES_PTR[MOD_LANG_IS_ZH(MOD_LANG) ? 0x240 : 0x254] = 0xd;
+-	TEXTBOX_LINES_PTR[MOD_LANG_IS_ZH(MOD_LANG) ? 0x340 : 0x354] = 0xd;
++	TEXTBOX_LINES_PTR[MOD_LANG_IS_ZH(MOD_LANG) || MOD_LANG == MOD_LANG_JA ? 0x240 : 0x254] = 0xd;
++	TEXTBOX_LINES_PTR[MOD_LANG_IS_ZH(MOD_LANG) || MOD_LANG == MOD_LANG_JA ? 0x340 : 0x354] = 0xd;
+ 
+ 	updateItemMenuStrings(ITEM_MENU_LEFT, 0xa, 4);
+ }
+-- 
+2.55.0
+
