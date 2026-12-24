@@ -26,8 +26,10 @@ uint16_t overlay_turbo(uint16_t touch);   /* the touch pad's buttons for one con
 void overlay_touch_release(void);         /* every finger is forgotten (focus lost, background) */
 int overlay_touch_selftest(void);         /* --touch-selftest: the number of failures */
 extern float overlay_safe_top, overlay_safe_bottom;   /* a portrait iPhone: the pixels its island and home bar cover (else 0) */
+extern float overlay_safe_corner;   /* a sideways iPhone: how far in a line at the top must start to clear the rounded corner */
 extern float overlay_pic_bottom;   /* a portrait window: where the game's picture ends, in pixels from the top (0: not known yet) */
 extern int overlay_touch_size, overlay_touch_alpha;   /* the touch pad: size and opacity in percent */
+extern int overlay_note_filter;      /* the line says TEXTURE FILTER OFF instead: auto resolution switched the filter off */
 extern Uint32 overlay_note_until;   /* AUTO RESOLUTION: until when the RESOLUTION LOWERED line is drawn (SDL ticks) */
 extern bool overlay_paused;         /* AUTO PAUSE: the game is paused (a PAUSED line is drawn) */
 extern int overlay_fps;
@@ -44,8 +46,12 @@ enum { I_TRI, I_CIRCLE, I_CROSS, I_SQUARE, I_UP, I_DOWN, I_LEFT, I_RIGHT, I_DPAD
        I_L1, I_L2, I_R1, I_R2, I_SELECT, I_START, I_PANEL, I_DOT, I_WHITE, I_MENU,
        I_PLAY, I_GAMEPAD, I_CARD, I_RESTART, I_TOUCH, I_KEYBOARD, I_CHECK, I_FAIL, I_PENCIL, I_EXPORT, I_IMPORT,
        I_BACK, I_DROP, I_GEAR, I_SCREEN, I_SAVE, I_VOLUME, I_CAMERA, I_PAUSE, I_DIAG,
-       I_GLOW, I_STICK, I_KNOB, I_FF, I_TURBO, I_DISK, I_QSAVE, I_QLOAD, I_COUNT };
+       I_GLOW, I_STICK, I_KNOB, I_FF, I_TURBO, I_DISK, I_QSAVE, I_QLOAD, I_SWAPP, I_SWAPT, I_MENUPILL, I_COUNT };
 
+/* the menu button's place (and the one beside it that swaps touch mode and this overlay): the same in both modes. overlay_menu_pair
+ * moves the menu button left of the middle to make room; the geometry is the button's centre, its size and the other one's x */
+extern bool overlay_menu_pair;
+void overlay_menu_geom(int ww, int wh, float *cx, float *cy, float *size, float *swap_cx);
 bool overlay_init(void);
 void overlay_event(const SDL_Event *e, int ww, int wh);
 uint16_t overlay_touch_bits(int ww, int wh);
@@ -59,6 +65,7 @@ void overlay_text(int key, float cx, float cy, float glyph_h, float max_w, float
 /* any text in UTF-8 (shown in capitals), the same way */
 float overlay_string_width(const char *s, float glyph_h);
 void overlay_string(const char *s, float cx, float cy, float glyph_h, float max_w, float bright, float alpha);
+void overlay_digit_tint(float r, float g, float b);   /* the colour of the digits 0-9 in the texts drawn next (1, 1, 1: as the letters) */
 /* a PlayStation controller, centred at (cx, cy), w pixels wide and w * PAD_RATIO high. lit: the button (controls.h's
  * order) shown lit, or -1; labels: up to two lines of text beside each button (NULL or "" for none) */
 #define PAD_RATIO 0.533f

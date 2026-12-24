@@ -77,7 +77,7 @@ def use1():    # section 81
 
 @drimogemon.on_talk
 def talk():    # section 5
-    return
+    return L8()    # Horizon: a tap (or Confirm) on him talks, as walking up to him does
 
 def L8():    # shared code (the disc's label L8)
     drimogemon.face(tamer)

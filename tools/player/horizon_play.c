@@ -42,6 +42,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 #include "libretro.h"
@@ -184,6 +185,9 @@ static char online_previews[1024];    /* --online-previews DIR: the map menu's p
 static int preview_screen = -1;       /* the screen whose picture quick-save thumbnail slot 7 holds now, -1 none */
 static void online_log(const char *line) { SDL_Log("%s", line); }   /* (SDL_Log is safe from another thread) */
 static char diag_url[512];   /* where the DIAGNOSTICS card uploads its zip (https://HOST/diag); empty: nowhere */
+/* TAP MODE is the default on a phone while no controller is connected; tap_chosen: the player chose in the menu (settings.txt
+ * then has "tap_mode 0|1") or --tap was given, and the choice holds whatever is connected */
+static bool tap_chosen;
 static void online_option(const char *k, const char *v) {
   if (!strcmp(k, "online")) snprintf(online_url, sizeof online_url, "%s", v);
   else if (!strcmp(k, "online_room")) snprintf(online_room, sizeof online_room, "%s", v);
@@ -199,6 +203,7 @@ static struct retro_system_av_info av;
 static GLuint fbo, fbo_tex, fbo_depth, fbo_w, fbo_h;   /* the core renders here (hardware) */
 static GLuint sw_fbo, sw_tex, sw_w, sw_h;              /* software frames are uploaded here */
 static unsigned frame_w, frame_h;                      /* the last frame's size */
+#include "tapmove.h"
 static bool frame_is_hw, have_frame;
 #define FF_SPEED 3   /* the touch pad's fast-forward button */
 static uint16_t pad_bits;                              /* libretro joypad bits of port 0 */
@@ -227,9 +232,13 @@ static const char *screenshot_path;                    /* --screenshot: write th
 static int run_frames = -1;                            /* --frames N: leave after N frames (tests) */
 static bool fast_start = true;
 static bool force_edit;                                 /* --edit-layout: EDIT LAYOUT from the start (tests) */
+static int window_w(void) { int w, h; SDL_GetWindowSize(window, &w, &h); return w; }
+static int window_h(void) { int w, h; SDL_GetWindowSize(window, &w, &h); return h; }
 static bool force_touch;                                /* --touch: the touch pad from the start */
 static bool ask_card;
 static bool setup_from_menu;                           /* the running button setup came from the menu: it returns there */
+static const char *click_script;                       /* --click "frame:x:y:len[:x2:y2],..." (tests): a left click at window point x,y held len frames (needs --tap) */
+static const char *poke_script;                        /* --poke "frame:addr:hexbytes,..." (tests: writes the game's RAM at that frame) */
 static const char *press_script;                       /* --press "frame:button:len,..." (tests) */
 
 #define MAX_OPTIONS 32
@@ -256,6 +265,27 @@ static const char *const filter_words[3] = {"off", "jinc2", "xbr"};
 static const char *filter_name(int f) { return filter_names[f >= FILTER_OFF && f <= FILTER_XBR ? f : FILTER_OFF]; }
 
 /* the menu's PGXP and texture filter choices as the core's options (the core reads them again at once) */
+/* SCREEN ORIENTATION (phones): SDL reads the hint when the window is made, and the manifest's fullSensor wins on Android,
+   so the activity is also told (Activity.setRequestedOrientation: 10 full sensor, 1 portrait, 6 sensor landscape) */
+static void orientation_apply(void) {
+#ifdef HORIZON_PHONE
+  static const char *const hints[3] = {"LandscapeLeft LandscapeRight Portrait", "Portrait", "LandscapeLeft LandscapeRight"};
+  int o = tap_on ? ORIENT_LANDSCAPE : menu_orient >= ORIENT_AUTO && menu_orient <= ORIENT_LANDSCAPE ? menu_orient : ORIENT_AUTO;   /* touch mode is always sideways */
+  SDL_SetHint(SDL_HINT_ORIENTATIONS, hints[o]);
+#ifdef __ANDROID__
+  static const int modes[3] = {10, 1, 6};
+  JNIEnv *env = (JNIEnv *)SDL_AndroidGetJNIEnv();
+  jobject act = (jobject)SDL_AndroidGetActivity();
+  if (!env || !act) return;
+  jclass cls = (*env)->GetObjectClass(env, act);
+  jmethodID m = (*env)->GetMethodID(env, cls, "setRequestedOrientation", "(I)V");
+  if (m) (*env)->CallVoidMethod(env, act, m, (jint)modes[o]);
+  if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+  (*env)->DeleteLocalRef(env, cls); (*env)->DeleteLocalRef(env, act);
+#endif
+#endif
+}
+
 static void graphics_apply(void) {
   set_option("swanstation_GPU_PGXPEnable", menu_pgxp ? "true" : "false");
   set_option("swanstation_GPU_TextureFilter", filter_name(menu_filter));
@@ -335,11 +365,15 @@ static id screen_window;
  * UIWindow's safeAreaInsets (UIEdgeInsets: top, left, bottom, right, in points) */
 static void screen_insets(int wh) {
   typedef struct { double top, left, bottom, right; } Insets;   /* (CGFloat is a double on arm64) */
-  overlay_safe_top = overlay_safe_bottom = 0;
+  overlay_safe_top = overlay_safe_bottom = overlay_safe_corner = 0;
   int pw, ph; SDL_GetWindowSize(window, &pw, &ph);
-  if (!screen_window || pw <= 0 || ph <= pw) return;   /* (landscape: nothing moves) */
+  if (!screen_window || pw <= 0 || ph <= 0) return;
   Insets in = ((Insets (*)(id, SEL))objc_msgSend)(screen_window, sel_registerName("safeAreaInsets"));
   double scale = (double)wh / ph;
+  if (ph <= pw) {   /* (landscape: only the frame rate moves, in from the corner) */
+    overlay_safe_corner = (float)((in.left > in.right ? in.left : in.right) * 0.75 * scale);
+    return;
+  }
   overlay_safe_top = (float)(in.top * scale); overlay_safe_bottom = (float)(in.bottom * scale);
 }
 static void screen_find(void) {
@@ -570,6 +604,33 @@ static void save_screenshot(const char *path);
 static void online_preview_draw(int ww, int wh);
 static bool booting;   /* the black start, run as fast as the machine goes: its sound and its pictures are dropped */
 
+/* the picture's rectangle in the window (the same as present() draws it) and its width in game pixels */
+static void picture_rect(int ww, int wh, int *dx, int *dy, int *dw, int *dh, int *pic_w) {
+  float aspect = (have_frame && av.geometry.aspect_ratio > 0) ? av.geometry.aspect_ratio : (frame_h ? (float)frame_w / frame_h : 4.0f / 3);
+  *dw = ww; *dh = (int)(ww / aspect + 0.5f);
+  if (*dh > wh) { *dh = wh; *dw = (int)(wh * aspect + 0.5f); }
+  *dx = (ww - *dw) / 2; *dy = (wh - *dh) / 2;
+  float shown_w = (float)frame_w;   /* the part of the frame's width that is on screen */
+  if (ww < wh) {   /* a portrait window, as present() lays it out: the picture on top (below the notch), a wide one cut to its 4:3 middle */
+#ifdef HORIZON_PHONE
+    if (aspect > 4.0f / 3) { shown_w = frame_w * (4.0f / 3) / aspect; aspect = 4.0f / 3; }
+#endif
+    *dw = ww; *dh = (int)(ww / aspect + 0.5f); *dx = 0; *dy = tap_on ? (wh - *dh) / 2 : (int)overlay_safe_top;
+  }
+  *pic_w = (int)(240 * aspect + 0.5f);
+#ifdef TAP_CTX_WALK
+  tap_state.safe = (int16_t)(*dw > 0 ? overlay_safe_corner * *pic_w / *dw : 0);   /* the notch side of a sideways phone: the game keeps its buttons clear of it */
+#endif
+#ifdef TAP_CTX_WALK
+  if (have_frame && frame_w) {   /* the frame's lines at its own width's scale: 224 of the console's 240 */
+    int lines = (int)((float)frame_h * *pic_w / shown_w + 0.5f);
+    if (lines >= 200 && lines <= 240) tap_lines = lines;
+  }
+#endif
+}
+
+static void tap_hud_draw(int ww, int wh);
+
 static void present(bool last) {
 #ifdef HORIZON_IOS
   Uint64 began = SDL_GetPerformanceCounter();
@@ -595,18 +656,21 @@ static void present(bool last) {
 #ifdef HORIZON_IOS
     screen_insets(wh);
 #endif
-    if (ww < wh) dy = wh - dh - (int)overlay_safe_top;   /* a portrait window: the picture on top, the controls below it */
+    if (ww < wh) dy = tap_on ? (wh - dh) / 2 : wh - dh - (int)overlay_safe_top;   /* a portrait window: the picture on top, the controls below it (touch has none: the picture in the middle) */
     overlay_pic_bottom = ww < wh ? overlay_safe_top + (float)dh : 0;
     gl.BindFramebuffer(GL_READ_FRAMEBUFFER, frame_is_hw ? fbo : sw_fbo);
+    int sy0 = 0, sy1 = (int)frame_h, sx0 = sx, sx1 = sx + sw;
+    int pdx = dx, pdw = dw, ybot = dy, ytop = dy + dh;   /* where the picture's blit lands (the window's y goes up) */
     if (frame_is_hw && hw.bottom_left_origin)
-      gl.BlitFramebuffer(sx, 0, sx + sw, frame_h, dx, dy, dx + dw, dy + dh, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+      gl.BlitFramebuffer(sx0, (int)frame_h - sy1, sx1, (int)frame_h - sy0, pdx, ybot, pdx + pdw, ytop, GL_COLOR_BUFFER_BIT, GL_LINEAR);
     else   /* top-left origin: flip */
-      gl.BlitFramebuffer(sx, 0, sx + sw, frame_h, dx, dy + dh, dx + dw, dy, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+      gl.BlitFramebuffer(sx0, sy0, sx1, sy1, pdx, ytop, pdx + pdw, ybot, GL_COLOR_BUFFER_BIT, GL_LINEAR);
     gl.BindFramebuffer(GL_READ_FRAMEBUFFER, screen_fbo);
     static int checked;
     if (!checked++) { GLenum e = gl.GetError(); if (e) SDL_Log("first frame: GL error 0x%x", e); }
   }
   overlay_draw(ww, wh);
+  tap_hud_draw(ww, wh);
   online_preview_draw(ww, wh);
   if (last && screenshot_path) save_screenshot(screenshot_path);
   if (qs_shot[0]) { save_screenshot(qs_shot); qs_shot[0] = 0; }
@@ -836,6 +900,24 @@ static int16_t input_state(unsigned port, unsigned device, unsigned index, unsig
   return 0;
 }
 
+static void poke_tick(int frame) {
+  if (!poke_script) return;
+  uint8_t *ram = core.get_memory_data(RETRO_MEMORY_SYSTEM_RAM);
+  size_t n = core.get_memory_size(RETRO_MEMORY_SYSTEM_RAM);
+  const char *p = poke_script;
+  while (ram && *p) {
+    int f, used = 0; unsigned a;
+    if (sscanf(p, "%d:%x:%n", &f, &a, &used) != 2 && !used) break;
+    p += used;
+    size_t o = a & 0x1fffff, k = 0;
+    for (; isxdigit((unsigned char)p[0]) && isxdigit((unsigned char)p[1]); p += 2, k++) {
+      unsigned v; sscanf(p, "%2x", &v);
+      if (f == frame && o + k < n) ram[o + k] = (uint8_t)v;
+    }
+    if (*p == ',') p++;
+  }
+}
+
 static int scripted_bits(int frame) {
   if (!press_script) return 0;
   int bits = 0; const char *p = press_script;
@@ -875,12 +957,14 @@ static void settings_load(void) {
     if (sscanf(line, "speed %d", &v) == 1 && (v == 1 || v == 2 || v == 4)) menu_speed = v;
     if (sscanf(line, "ff_sound %d", &v) == 1 && (v == 0 || v == 1)) menu_ff_sound = v;
     if (sscanf(line, "auto_pause %d", &v) == 1 && (v == 0 || v == 1)) menu_auto_pause = v;
+    if (sscanf(line, "tap_mode %d", &v) == 1 && (v == 0 || v == 1)) { tap_on = v == 1; tap_chosen = true; }
     if (sscanf(line, "auto_res %d", &v) == 1 && (v == 0 || v == 1)) menu_auto_res = v;
     if (sscanf(line, "show_fps %d", &v) == 1 && (v == 0 || v == 1)) menu_show_fps = v;
     if (sscanf(line, "pgxp %d", &v) == 1 && (v == 0 || v == 1)) menu_pgxp = v;
     if (sscanf(line, "xbr %d", &v) == 1 && (v == 0 || v == 1) && !filter_seen) menu_filter = v ? FILTER_XBR : FILTER_OFF;   /* settings of 0.0.12 and before */
     if (sscanf(line, "filter %15s", word) == 1)
       for (int i = 0; i < 3; i++) if (!strcmp(word, filter_words[i])) { menu_filter = i; filter_seen = true; }
+    if (sscanf(line, "orientation %d", &v) == 1 && v >= ORIENT_AUTO && v <= ORIENT_LANDSCAPE) menu_orient = v;
     if (sscanf(line, "volume %d", &v) == 1 && v >= 0 && v <= 100) menu_volume = (v + 12) / 25 * 25;
     if (sscanf(line, "auto_update %d", &v) == 1 && (v == 0 || v == 1)) settings_autoupdate = v;
     if (sscanf(line, "language %15s", word) == 1) lang_set_choice(!strcmp(word, "auto") ? -1 : lang_from_code(word));
@@ -905,9 +989,11 @@ static void settings_save(void) {
   fprintf(f, "volume %d\n", menu_volume);
   fprintf(f, "ff_sound %d\n", menu_ff_sound);
   fprintf(f, "auto_pause %d\n", menu_auto_pause);
+  if (tap_chosen) fprintf(f, "tap_mode %d\n", tap_on ? 1 : 0);
   fprintf(f, "auto_res %d\n", menu_auto_res);
   fprintf(f, "show_fps %d\n", menu_show_fps);
   fprintf(f, "pgxp %d\nfilter %s\n", menu_pgxp, filter_words[menu_filter >= FILTER_OFF && menu_filter <= FILTER_XBR ? menu_filter : FILTER_OFF]);
+  fprintf(f, "orientation %d\n", menu_orient);
   fprintf(f, "touch_size %d\ntouch_opacity %d\nstick %d\n", overlay_touch_size, overlay_touch_alpha, overlay_touch_stick);
   fprintf(f, "touch_extra %d\nqs_slot %d\n", overlay_touch_extra, qs_touch_slot);
   overlay_layout_save(f);
@@ -935,6 +1021,72 @@ static void test_focus_events(Uint32 ms) {
 
 static void card_save(void);
 static void card_import(const char *path);
+
+/* TAP MODE's buttons, small and in the lower left: Menu (Triangle), Cancel (Cross), Confirm (Circle). A touch that lands on
+ * one presses it for a few frames and never walks the Tamer. */
+static bool tap_hud_touch;   /* the touch in progress began on a button */
+static int tap_hud_bit = -1, tap_hud_hold;   /* the button held by the touch in progress, and frames it stays pressed */
+static const struct { int icon, id; } tap_hud[3] = { { I_TRI, 9 }, { I_CROSS, 0 }, { I_CIRCLE, 8 } };
+/* what is drawn: in a battle the three attack buttons (the pad's own Triangle, Cross and Circle); on the field with nothing open one small
+   menu button in the top right; in menus, pages and text boxes nothing at all (a tap, a swipe and a finger held still do it all) */
+static int tap_hud_count(void) {
+  if (tap_ctx & TAP_CTX_BATTLE) return 0; /* no drawn buttons: the menu button only: orders and the finisher are tapped in the game itself */
+  /* (the menu button of the field is the game's own now) */
+  return 0;
+}
+static void tap_hud_geom(int ww, int wh, int i, float *cx, float *cy, float *r) {
+  if (tap_hud_count() == 1) { *r = wh * 0.04f; *cx = ww - *r * 2.4f * 1.1f - wh * 0.02f; *cy = *r * 1.3f; return; }   /* (a pill: half its height; it is 2.4 times as wide as high) */
+  *r = wh * 0.055f; *cx = *r * 1.4f + i * *r * 2.6f; *cy = wh - *r * 1.6f;
+}
+/* the player's own menu (saves, controls, speed): a small button always in the top left, since a touch screen has no Escape or right click */
+static void tap_menu_geom(int ww, int wh, float *cx, float *cy, float *r) { float sx, sz; overlay_menu_geom(ww, wh, cx, cy, &sz, &sx); *r = sz / 2; }   /* the same place as the pad overlay's */
+/* a button that swaps touch mode and the classic pad overlay at once (for a session that began in touch mode), at the top beside the middle:
+ * the same place in both, so it can be found again. In touch mode it shows a pad, on the pad overlay a hand */
+static bool layout_toggle;
+static void tap_swap_geom(int ww, int wh, float *cx, float *cy, float *r) { float mx, sz; overlay_menu_geom(ww, wh, &mx, cy, &sz, cx); *r = sz / 2; }
+static bool tap_swap_shown(void) { return layout_toggle && (tap_on || touch_shown) && !menu_open && remap_step < 0 && !overlay_edit; }
+static bool tap_swap_hit(float wx, float wy, int ww, int wh) {
+  float cx, cy, r; tap_swap_geom(ww, wh, &cx, &cy, &r);
+  return tap_swap_shown() && (wx - cx) * (wx - cx) + (wy - cy) * (wy - cy) <= r * r * 2.0f;
+}
+/* no choice made: touch mode while no controller is connected, the pad's ways once one is (a phone only) */
+static void tap_auto(void) {
+#ifdef HORIZON_PHONE
+  bool want = SDL_NumJoysticks() == 0;
+  if (tap_chosen || want == tap_on) return;
+  tap_state.down = 0; tap_dirty = true; tap_hud_touch = false;
+  tap_on = want; menu_tap = want ? 1 : 0; touch_shown = false;
+  if (want) { layout_toggle = overlay_menu_pair = true; overlay_touch_release(); }
+  orientation_apply();
+#endif
+}
+static void tap_swap_modes(void) {
+  tap_state.down = 0; tap_dirty = true; tap_hud_touch = false;
+  if (tap_on) { tap_on = false; menu_tap = 0; touch_shown = true; }
+  else { tap_on = true; menu_tap = 1; touch_shown = false; overlay_touch_release(); }
+  orientation_apply();
+}
+static bool tap_hud_try(float wx, float wy, int ww, int wh) {
+  { float cx, cy, r; tap_menu_geom(ww, wh, &cx, &cy, &r);
+    if (tap_on && !menu_open && (wx - cx) * (wx - cx) + (wy - cy) * (wy - cy) <= r * r * 2.0f) { controls_menu_asked = true; tap_hud_touch = true; return true; } }
+  for (int i = 0; i < tap_hud_count(); i++) {
+    float cx, cy, r; tap_hud_geom(ww, wh, i, &cx, &cy, &r);
+    bool hit = tap_hud_count() == 1 ? fabsf(wx - cx) < r * 2.4f * 1.15f && fabsf(wy - cy) < r * 1.5f : (wx - cx) * (wx - cx) + (wy - cy) * (wy - cy) <= r * r * 1.5f;
+    if (hit) { tap_hud_bit = tap_hud[i].id; tap_hud_hold = 6; tap_hud_touch = true; return true; }
+  }
+  return false;
+}
+static void tap_hud_draw(int ww, int wh) {
+  if (tap_swap_shown()) { float cx, cy, r; tap_swap_geom(ww, wh, &cx, &cy, &r); overlay_quad(tap_on ? I_SWAPP : I_SWAPT, cx, cy, r * 2, r * 2, 1.0f, 0.85f); }
+  if (!tap_on) return;
+  if (!menu_open) { float cx, cy, r; tap_menu_geom(ww, wh, &cx, &cy, &r); overlay_quad(I_MENU, cx, cy, r * 2, r * 2, 1.0f, 0.85f); }
+  for (int i = 0; i < tap_hud_count(); i++) {
+    float cx, cy, r; tap_hud_geom(ww, wh, i, &cx, &cy, &r);
+    if (tap_hud_count() == 1) overlay_quad(I_MENUPILL, cx, cy, r * 2 * 2.4f, r * 2, tap_hud_bit == tap_hud[i].id && tap_hud_hold > 0 ? 1.4f : 1.0f, 0.85f);
+    else overlay_quad(tap_hud[i].icon, cx, cy, r * 2, r * 2, tap_hud_bit == tap_hud[i].id && tap_hud_hold > 0 ? 1.4f : 1.0f, 0.5f);
+  }
+}
+
 #ifndef __ANDROID__
 static void relaunch_self(void) {
   if (!saved_argv) return;
@@ -959,9 +1111,16 @@ static void handle_events(void) {
   SDL_Event e;
   while (SDL_PollEvent(&e)) {
     int ww, wh; SDL_GL_GetDrawableSize(window, &ww, &wh);
-    overlay_event(&e, ww, wh);
+    if ((e.type == SDL_FINGERDOWN && tap_swap_hit(e.tfinger.x * ww, e.tfinger.y * wh, ww, wh)) ||
+        (e.type == SDL_MOUSEBUTTONDOWN && e.button.which != SDL_TOUCH_MOUSEID && e.button.button == SDL_BUTTON_LEFT &&
+         tap_swap_hit(e.button.x * ww / (float)(window_w() ? window_w() : ww), e.button.y * wh / (float)(window_h() ? window_h() : wh), ww, wh))) {
+      tap_swap_modes();   /* touch mode <-> the classic overlay */
+      continue;
+    }
+    if (!tap_on) overlay_event(&e, ww, wh);   /* (tap mode: no pad to press) */
     if (menu_open) menu_event(&e, ww, wh);
     controls_event(&e);
+    if (e.type == SDL_CONTROLLERDEVICEADDED || e.type == SDL_JOYDEVICEADDED || e.type == SDL_JOYDEVICEREMOVED) tap_auto();   /* a controller came or went */
     switch (e.type) {
     case SDL_QUIT: quit = true; break;
     case SDL_KEYDOWN:
@@ -971,8 +1130,39 @@ static void handle_events(void) {
       else if (e.key.keysym.sym == SDLK_ESCAPE && menu_open) menu_back();
       else if (e.key.keysym.sym == SDLK_ESCAPE && remap_step < 0 && !overlay_edit) controls_menu_asked = true;   /* Escape opens the menu */
       break;
+    case SDL_MOUSEMOTION:
+      if (tap_on && e.motion.which != SDL_TOUCH_MOUSEID && tap_state.down && (e.motion.state & SDL_BUTTON_LMASK) && !menu_open && remap_step < 0 && !overlay_edit) {
+        int dx, dy, dw, dh, pw; picture_rect(ww, wh, &dx, &dy, &dw, &dh, &pw);
+        if (tap_hud_touch) break;
+        tap_press(e.motion.x * ww / (window_w() ? window_w() : ww), e.motion.y * wh / (window_h() ? window_h() : wh), dx, dy, dw, dh, pw, true, false);
+      }
+      break;
+    case SDL_MOUSEBUTTONUP:
+      if (tap_on && e.button.which != SDL_TOUCH_MOUSEID && e.button.button == SDL_BUTTON_LEFT) tap_release(), tap_state.down = 0, tap_dirty = true, tap_hud_touch = false;
+      break;
+    case SDL_FINGERDOWN: case SDL_FINGERMOTION: case SDL_FINGERUP:   /* a real finger: the same tap, one finger at a time */
+      if (tap_on && ((!menu_open && remap_step < 0 && !overlay_edit) || e.type == SDL_FINGERUP)) {   /* (a lift always counts: the one that opened the menu must free the finger, or touch is dead when it closes) */
+        static SDL_FingerID tap_finger = -1;
+        if (e.type == SDL_FINGERDOWN && tap_finger < 0) tap_finger = e.tfinger.fingerId;
+        if (e.tfinger.fingerId == tap_finger) {
+          if (e.type == SDL_FINGERUP) { if (!tap_hud_touch) tap_release(); tap_state.down = 0; tap_dirty = true; tap_finger = -1; tap_hud_touch = false; }
+          else if (e.type == SDL_FINGERDOWN && tap_hud_try(e.tfinger.x * ww, e.tfinger.y * wh, ww, wh)) { }
+          else if (!tap_hud_touch) { int dx, dy, dw, dh, pw; picture_rect(ww, wh, &dx, &dy, &dw, &dh, &pw);
+                 tap_press(e.tfinger.x * ww, e.tfinger.y * wh, dx, dy, dw, dh, pw, true, e.type == SDL_FINGERDOWN); }
+        }
+      }
+      break;
+    case SDL_MULTIGESTURE:   /* two fingers: the touch in progress is no tap */
+      if (tap_on && !menu_open && e.mgesture.numFingers == 2) { tap_multi = true; tap_swiped = true; }
+      break;
     case SDL_MOUSEBUTTONDOWN:   /* so does a right click: a computer always has a way in, whatever its pad */
       if (e.button.button == SDL_BUTTON_RIGHT && !menu_open && remap_step < 0 && !overlay_edit) controls_menu_asked = true;
+      if (tap_on && e.button.which != SDL_TOUCH_MOUSEID && e.button.button == SDL_BUTTON_LEFT && !menu_open && remap_step < 0 && !overlay_edit) {
+        int dx, dy, dw, dh, pw; picture_rect(ww, wh, &dx, &dy, &dw, &dh, &pw);
+        float mx = e.button.x * ww / (float)(window_w() ? window_w() : ww), my = e.button.y * wh / (float)(window_h() ? window_h() : wh);
+        if (tap_hud_try(mx, my, ww, wh)) break;
+        tap_press(mx, my, dx, dy, dw, dh, pw, true, true);
+      }
       break;
     case SDL_DROPFILE:   /* a memory card dropped on the window, while the menu waits for one */
       if (menu_waiting_drop()) card_import(e.drop.file);
@@ -1932,7 +2122,7 @@ static void diag_upload_poll(void) {
     if (!diag_keep) remove(diag_up_path);
     char up[1300]; snprintf(up, sizeof up, "%s/Diagnostics/uploaded.txt", save_dir);   /* the ids sent, to find one later */
     FILE *f = open_utf8(up, "ab"); if (f) { fprintf(f, "%s %s\n", diag_up_id, diag_up_name); fclose(f); }
-    if (shown) menu_file_result(true, tr(T_DG_UPLOADED), line, tr(T_DG_QUOTE), "");
+    if (shown) { menu_file_result(true, tr(T_DG_UPLOADED), line, tr(T_DG_QUOTE), ""); menu_file_id(); }
     else { char nt[240]; snprintf(nt, sizeof nt, "%s\n%s", tr(T_DG_UPLOADED), line); overlay_set_notice(nt, SDL_GetTicks() + 15000); }
   } else diag_failed(shown);
 }
@@ -2045,6 +2235,22 @@ static void online_preview_draw(int ww, int wh) {
   overlay_thumb(7, cx, cy, bw, bh, 1, 1);
 }
 
+static void click_script_tick(int frame) {
+  if (!click_script || !tap_on) return;
+  int ww, wh; SDL_GL_GetDrawableSize(window, &ww, &wh);
+  int dx, dy, dw, dh, pw; picture_rect(ww, wh, &dx, &dy, &dw, &dh, &pw);
+  bool down = false; int px = 0, py = 0; const char *p = click_script;
+  while (*p) {
+    int f, x, y, len, n = 0, x2, y2, m = 0;
+    if (sscanf(p, "%d:%d:%d:%d%n", &f, &x, &y, &len, &n) != 4) break;
+    x2 = x; y2 = y;
+    if (p[n] == ':' && sscanf(p + n, ":%d:%d%n", &x2, &y2, &m) == 2) n += m;   /* ...:x2:y2 drags to there over the len frames */
+    if (frame >= f && frame < f + len) { down = true; px = x + (x2 - x) * (frame - f) / len; py = y + (y2 - y) * (frame - f) / len; if (frame == f && tap_hud_try(px, py, ww, wh)) { } else if (frame == f) tap_press(px, py, dx, dy, dw, dh, pw, true, true); else if (!tap_hud_touch) tap_press(px, py, dx, dy, dw, dh, pw, true, false); }
+    p += n; if (*p == ',') p++;
+  }
+  if (!down && tap_state.down) { if (!tap_hud_touch) tap_release(); tap_state.down = 0; tap_dirty = true; }
+  if (!down) tap_hud_touch = false;
+}
 #ifdef HORIZON_IOS
 /* the speed, in the log every 600 frames: the interpreter's cost on this device (a frame has 16.7 ms), to choose the
  * CPU option (options.txt in Documents overrides it with no new build) */
@@ -2069,6 +2275,7 @@ static void core_step(void) {
 #else
   qs_apply_hold(); core.run(); core_frames++; qs_roll_tick();
 #endif
+  { size_t rn; uint8_t *r = qs_ram_ptr(&rn); if (tap_on) click_script_tick(core_frames); tap_publish(r, rn); }
   if (sh_running()) {
     size_t rn; uint8_t *r = qs_ram_ptr(&rn);
     sh_tick(r, rn, menu_open || qs_roll_pending || booting || online_in_fight());
@@ -2371,6 +2578,7 @@ int main(int argc, char **argv) {
     }
     else if (!strcmp(argv[i], "--no-disc")) no_disc = true;               /* the BIOS alone (a smoke test) */
     else if (!strcmp(argv[i], "--edit-layout")) force_edit = true;
+    else if (!strcmp(argv[i], "--tap")) tap_on = tap_chosen = true;                  /* touch-native mode: clicks and taps, no pad */
     else if (!strcmp(argv[i], "--touch")) force_touch = true;            /* the touch pad from the start */
     else if (!strcmp(argv[i], "--ask-card")) ask_card = true;           /* (tests) the new install's card question */
     else if (!strcmp(argv[i], "--new-version") && i + 1 < argc)   /* (tests) */
@@ -2401,6 +2609,8 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--screenshot") && i + 1 < argc) screenshot_path = argv[++i];
     else if (!strcmp(argv[i], "--frames") && i + 1 < argc) run_frames = atoi(argv[++i]);
     else if (!strcmp(argv[i], "--press") && i + 1 < argc) press_script = argv[++i];
+    else if (!strcmp(argv[i], "--poke") && i + 1 < argc) poke_script = argv[++i];
+    else if (!strcmp(argv[i], "--click") && i + 1 < argc) click_script = argv[++i];
     else if (!strcmp(argv[i], "--synth-slow") && i + 1 < argc) { int u = -1; if (sscanf(argv[++i], "%d:%d", &ar_test_ms_per_scale, &u) >= 1 && u > 0) ar_test_slow_until = u; }   /* (tests) MS[:UNTIL_FRAME] */
     else if (!strcmp(argv[i], "--ar-wait") && i + 1 < argc) ar_up_wait_ms = ar_up_wait_base = (Uint32)atoi(argv[++i]);   /* (tests) the clean stretch before a step up */
     else if (!strcmp(argv[i], "--pace-test")) ar_test_pace = 1;   /* (tests) a --frames run keeps the console's pace */
@@ -2432,10 +2642,14 @@ int main(int argc, char **argv) {
 #endif
 
   SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");   /* a pad's B must not close the game */
+  /* turned upright: the picture on top, the controls below (the hint: "orientation" in settings.txt, set again once the window exists) */
+#ifdef HORIZON_PHONE
+  if (!tap_chosen) tap_on = true;   /* the default, until a controller is seen (tap_auto) */
+#endif
 #ifdef HORIZON_IOS
-  SDL_SetHint(SDL_HINT_ORIENTATIONS, ORIENT_SIDEWAYS);   /* (Portrait joins once the game is up, in the main loop) */
+  SDL_SetHint(SDL_HINT_ORIENTATIONS, (tap_on ? ORIENT_LANDSCAPE : menu_orient) == ORIENT_PORTRAIT ? "Portrait" : ORIENT_SIDEWAYS);   /* (Portrait joins once the game is up, in the main loop) */
 #else
-  SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight Portrait");   /* turned upright: the picture on top, the controls below */
+  SDL_SetHint(SDL_HINT_ORIENTATIONS, (tap_on ? ORIENT_LANDSCAPE : menu_orient) == ORIENT_PORTRAIT ? "Portrait" : (tap_on ? ORIENT_LANDSCAPE : menu_orient) == ORIENT_LANDSCAPE ? "LandscapeLeft LandscapeRight" : "LandscapeLeft LandscapeRight Portrait");
 #endif
   SDL_SetHint(SDL_HINT_ACCELEROMETER_AS_JOYSTICK, "0");   /* a phone's tilt would move the menu and the game */
   SDL_SetHint(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0");   /* buttons by position: the bottom one is Cross on a Nintendo-layout pad too */
@@ -2532,6 +2746,7 @@ int main(int argc, char **argv) {
 #endif
   SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
   settings_load();
+  orientation_apply();   /* the saved orientation: the hint before the window, the activity too */
   if (test_speed == 1 || test_speed == 2 || test_speed == 4) menu_speed = test_speed;
   { /* the wide picture: the menu's shape (AUTO: this screen's, or the window asked for), unless options.txt or --set
      * gives the core's options themselves */
@@ -2541,6 +2756,10 @@ int main(int argc, char **argv) {
 #endif
     wide_width = wide_width_for(settings_wide, sw, sh);
     if (settings_wide == WIDE_AUTO) {
+#ifdef HORIZON_PHONE
+      if ((tap_on ? ORIENT_LANDSCAPE : menu_orient) == ORIENT_PORTRAIT) wide_width = 0;   /* locked upright: the screen shows the picture's 4:3 middle, so the game draws just that (its camera, HUD and taps then agree with what is seen) */
+      else
+#endif
       if (settings_auto_width >= 0) wide_width = settings_auto_width;
       else { settings_auto_width = wide_width; settings_save(); }
     }
@@ -2566,6 +2785,7 @@ int main(int argc, char **argv) {
 #endif
   window = SDL_CreateWindow("Digimon World: Horizon", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, win_w, win_h, flags);
   if (!window) { fail(tr(MB_TITLE), SDL_GetError()); return 1; }
+  if ((tap_on ? ORIENT_LANDSCAPE : menu_orient) != ORIENT_AUTO) orientation_apply();   /* SDL made the window from the hint; the activity's own request again, now it is up */
   glctx = SDL_GL_CreateContext(window);
   if (!glctx || !load_gl()) { SDL_Log("no OpenGL context: %s", SDL_GetError()); fail(tr(MB_TITLE), tr(MB_NO_GL)); return 1; }
 #ifdef HORIZON_IOS
@@ -2734,10 +2954,13 @@ int main(int argc, char **argv) {
   if (ask_card) menu_show_first(true);
   /* no question about the controls: the keyboard, every controller and the touch pad all work at once. The touch pad
    * shows from the start on Android when no controller is connected; anywhere else a tap or a click shows it */
-  touch_shown = force_touch || controls_mode == MODE_TOUCH;
+  tap_auto();   /* (SDL is up: a controller already connected turns the default off) */
+  menu_tap = tap_on;
+  layout_toggle = overlay_menu_pair = tap_on;
+  touch_shown = !tap_on && (force_touch || controls_mode == MODE_TOUCH);
   if (force_edit) overlay_edit_start();
 #ifdef HORIZON_PHONE
-  if (controls_mode == MODE_UNSET && SDL_NumJoysticks() == 0) touch_shown = true;
+  if (!tap_on && controls_mode == MODE_UNSET && SDL_NumJoysticks() == 0) touch_shown = true;
 #endif
 
   const Uint32 bytes_per_sec = (Uint32)want.freq * 4;
@@ -2769,7 +2992,7 @@ int main(int argc, char **argv) {
     /* UIKit is not told: it asks again when the phone is next turned, so one held upright stays sideways until then
      * (telling it would flip the game upright at once, and no app can read iOS's rotation lock) */
     static bool may_turn;
-    if (!may_turn && SDL_GetTicks() - loop_start_ms >= SIDEWAYS_MS) { may_turn = true; SDL_SetHint(SDL_HINT_ORIENTATIONS, ORIENT_ANY); }
+    if (!may_turn && (tap_on ? ORIENT_LANDSCAPE : menu_orient) == ORIENT_AUTO && SDL_GetTicks() - loop_start_ms >= SIDEWAYS_MS) { may_turn = true; SDL_SetHint(SDL_HINT_ORIENTATIONS, ORIENT_ANY); }
 #endif
     if (focus_paused && !paused) {
       /* AUTO PAUSE: no game frames, no sound, a PAUSED line; the update's thread goes on by itself */
@@ -2852,8 +3075,10 @@ int main(int argc, char **argv) {
         else if (a == MENU_TOUCHPAD || a == MENU_SPEED || a == MENU_VOLUME || a == MENU_FFSOUND || a == MENU_AUTOPAUSE || a == MENU_AUTORES || a == MENU_SHOWFPS) {
           if (a == MENU_SPEED) overlay_fast_off();
           if (a == MENU_AUTORES && !menu_auto_res && ar_now != ar_cap) ar_apply(ar_cap);   /* NO: back to the chosen scale */
+          if ((bool)menu_tap != tap_on) { tap_chosen = true; tap_on = menu_tap; if (tap_on) layout_toggle = overlay_menu_pair = true; touch_shown = !tap_on && (force_touch || controls_mode == MODE_TOUCH); orientation_apply(); }   /* (touch mode is always sideways) */   /* TAP MODE */
           settings_save();
         }
+        else if (a == MENU_ORIENT) { orientation_apply(); settings_save(); }
         else if (a == MENU_GRAPHICS) { graphics_apply(); settings_save(); }
         else if (a == MENU_LANGUAGE) settings_save();
         else if (a == MENU_EDIT) overlay_edit_start();
@@ -2906,7 +3131,7 @@ int main(int argc, char **argv) {
         card_poll();
       }
       pad_bits = pad2_bits = 0;
-      if (run_frames >= 0) { frame++; qs_script_tick(frame); }   /* (tests: the scripted presses go on) */
+      if (run_frames >= 0) { frame++; qs_script_tick(frame); poke_tick(frame); }   /* (tests: the scripted presses go on) */
       present(run_frames >= 0 && frame >= run_frames);
       if (run_frames >= 0 && frame >= run_frames) break;
       if (booting) SDL_Delay(15);   /* (no vsync while booting) */
@@ -2924,6 +3149,16 @@ int main(int argc, char **argv) {
     if (overlay_qs_action) { if (!menu_open && remap_step < 0 && !overlay_edit) qs_touch(overlay_qs_action); overlay_qs_action = 0; }
     uint16_t touch;   /* the touch pad's buttons: Turbo pulses them console frame by console frame */
     { int ww, wh; SDL_GL_GetDrawableSize(window, &ww, &wh); touch = overlay_touch_bits(ww, wh); }
+    if (tap_on) bits |= tap_pad_dirs();
+    /* Start first, then Confirm: both at once is read as Start only by some loops (the new game's text) */
+    if (tap_on && tap_r2 > 0) { tap_r2--; bits |= 1 << 13; }
+    if (tap_on && tap_start > 0) { tap_start--; bits |= 1 << 3; }
+    else if (tap_on && tap_confirm > 0) { tap_confirm--; bits |= ((tap_ctx & 256u) ? 1 << 8 : 1 << 0); }   /* Confirm: Circle with JAPANESE CONTROLS, else Cross */
+    if (tap_on && tap_cancel > 0) { tap_cancel--; bits |= 1 << 0; }
+    if (tap_on && tap_hint_frames > 0) { tap_hint_frames--; bits |= tap_hint_bit; }
+  if (tap_on && tap_holding) bits |= tap_hold_box.jp ? 1u << 0 : 1u << 9;   /* the cancel button, for as long as the finger is on it */
+    if (tap_on && tap_dir_hold > 0 && tap_dir_id >= 0) { tap_dir_hold--; bits |= 1 << tap_dir_id; }
+    if (tap_on && tap_hud_bit >= 0 && tap_hud_hold > 0) { tap_hud_hold--; bits |= 1 << tap_hud_bit; }
     pad2_bits = bits2;
     int speed = overlay_fast() && menu_speed < FF_SPEED ? FF_SPEED : menu_speed;
     /* GAME SPEED (x2, x4) and the touch pad's fast-forward button (x3) run that many of the console's frames for each
@@ -2948,7 +3183,7 @@ int main(int argc, char **argv) {
     if (ar_test_ms_per_scale > 0 && frame < ar_test_slow_until) SDL_Delay((Uint32)(ar_test_ms_per_scale * ar_scales[ar_now]));   /* (tests) a slow machine */
     core_step();
     frame++;
-    qs_script_tick(frame);
+    qs_script_tick(frame); poke_tick(frame);
     if (!booting) game_started = true;
     if (frame % 120 == 7) bg_ui(!booting);
     {   /* a newer release: see newver_poll */
@@ -3003,8 +3238,13 @@ int main(int argc, char **argv) {
           if (ar_raised_at && now - ar_raised_at < 30000 && ar_up_wait_ms < 600000) ar_up_wait_ms *= 2;   /* the step up did not hold: wait longer */
           ar_apply(ar_now - 1);
           ar_settle_until = now + 5000; ar_bad = 0; ar_clean_ms = 0; ar_raised_at = 0;
-          overlay_note_until = now + 3000;
+          overlay_note_filter = 0; overlay_note_until = now + 3000;
           SDL_Log("auto resolution: lowered to %d at frame %d (%.1f fps)", ar_scales[ar_now], frame, fps);
+        } else if (active && ar_bad >= 3 && menu_filter != FILTER_OFF) {   /* still slow at the lowest scale: the texture filter goes, and stays off */
+          menu_filter = FILTER_OFF; graphics_apply(); settings_save();
+          ar_settle_until = now + 5000; ar_bad = 0; ar_clean_ms = 0;
+          overlay_note_filter = 1; overlay_note_until = now + 5000;
+          SDL_Log("auto resolution: texture filter off at frame %d (%.1f fps)", frame, fps);
         } else if (active && ar_now < ar_cap && ar_clean_ms >= ar_up_wait_ms) {   /* a long clean stretch: one step up */
           ar_apply(ar_now + 1);
           ar_settle_until = now + 5000; ar_clean_ms = 0; ar_raised_at = now;

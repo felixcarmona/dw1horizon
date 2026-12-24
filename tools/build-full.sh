@@ -167,6 +167,10 @@ fi
 # reference, the same bytes. DERIVE_ARGS: more of derive build's options, e.g. "--strict --record")
 LPY=$PY; [ -x "$ROOT/.venv/bin/python" ] && LPY=$ROOT/.venv/bin/python
 step "derived files (tools/derive)"
+# the tap module (patch: tap mode's portals): a new file of the disc, written once the executable is built
+if [ -f "$W/src/main/mod_tapmod.c" ]; then
+  mkdir -p "$O"; head -c 49152 /dev/zero > "$O/tapmod.bin"; export EXTRA_FILES="${EXTRA_FILES:-} SCN/TAPMOD.BIN=$O/tapmod.bin"
+fi
 $LPY -m tools.derive facts --w "$W" --out "$O"
 $LPY -m tools.derive build --out "$O" --checks --write-locks --jobs "${DERIVE_JOBS:-$(nproc)}" ${DERIVE_ARGS:-}
 PMM_GIVEN=${PARTNER_MMD_MAX:-}
@@ -325,6 +329,9 @@ if [ "$LANG_ON" = 1 ]; then
 else
   make_exe "$W" "$O/text-bank.json" "" "$O/make.log"
 fi
+if [ -f "$O/tapmod.bin" ]; then
+  cp "$W/build/us/psx/gcc/TAP_REL.BIN" "$O/tapmod.bin"; truncate -s 49152 "$O/tapmod.bin"
+fi
 # the tree's facts again, now with this executable's linker map (FILE_OFFSET_TABLE's offset: the patcher's; no derived
 # byte reads it)
 $LPY -m tools.derive facts --w "$W" --out "$O"
@@ -424,7 +431,7 @@ if [ "${NO_MOVIES:-0}" = 1 ]; then   # no movies (tools/skip-intro-movie.py); no
 fi
 # the evolution scene reads its palette rows from ETCTIM.BIN at fixed offsets (decomp src/evl/evl.c EVL_restorePalettes):
 # every copy, each language's included, must still have them there
-mapfile -t ETCTIMS < <(find "$O" -path "$O/exe" -prune -o -name ETCTIM.BIN -print)
+ETCTIMS=(); while IFS= read -r f; do ETCTIMS+=("$f"); done < <(find "$O" -path "$O/exe" -prune -o -name ETCTIM.BIN -print)   # (no mapfile: macOS bash 3.2)
 $PY tools/etctim_rows.py "$W/src/evl/evl.c" "${ETCTIMS[@]}" || exit 1
 
 step "disc build/$NAME.cue"
