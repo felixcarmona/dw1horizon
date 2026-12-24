@@ -1,0 +1,481 @@
+{
+  "getting-started": {
+    "title": "Primeiros passos no Horizon",
+    "summary": "Discos, primeira inicialização e primeiro save.",
+    "paragraphs": [
+      "Crie Horizon com seus discos compatíveis de Digimon World, Digital Card Battle, Digimon World 2 e World 3/2003. O site ou patcher de computador verifica as edições. Os jogos adicionais fornecem espécies importadas; você joga Digimon World.",
+      "Mantenha .bin e .cue juntos. Abra o .cue no emulador com uma BIOS extraída do seu PlayStation. Escolha idioma e opções no título e confira a RAM e a CPU detectadas.",
+      "Use um cartão com {save_blocks} blocos livres. Salve pelo jogo, reinicie e teste Continuar. Exporte uma cópia do cartão antes de atualizar."
+    ]
+  },
+  "duckstation-desktop": {
+    "title": "DuckStation no computador",
+    "summary": "BIOS, arquivos, configurações por jogo e saves.",
+    "paragraphs": [
+      "Configure sua própria BIOS de PlayStation. Adicione a pasta de Horizon e mantenha o .cue junto do .bin; um arquivo ausente ou renomeado impede que a faixa seja encontrada.",
+      "Use as configurações por jogo do Horizon. Ative 8 MB de RAM expandida para chinês simplificado ou tradicional; os outros idiomas funcionam com 2 MB. AUTO adapta a renderização à cena, buscando 60, 30 ou 20 fps. Aumentar a velocidade da CPU emulada pode ajudar a manter taxas maiores, mas AUTO não precisa disso para tentá-las.",
+      "Atribua um cartão com {save_blocks} blocos livres. Um cartão por jogo evita dividir espaço. Após renomear o disco ou atualizar, confira o cartão e carregue o save do jogo depois de uma inicialização limpa."
+    ]
+  },
+  "duckstation-android": {
+    "title": "DuckStation no Android",
+    "summary": "BIOS, RAM, configurações da CPU e cartões de memória.",
+    "paragraphs": [
+      "Importe sua BIOS de PlayStation. Autorize o acesso à pasta de Horizon, mantenha .bin e .cue juntos e abra o .cue. As permissões do Android precisam permitir a leitura.",
+      "Abra as configurações por jogo do Horizon. Chinês precisa de 8 MB de RAM expandida; os outros idiomas funcionam com 2 MB. AUTO se adapta ao custo de cada cena sem exigir overclock. Se o aparelho acompanhar, aumentar a velocidade da CPU emulada pode ajudar a manter taxas maiores. Reinicie após mudar a RAM. Os nomes e a disponibilidade das opções variam conforme a versão.",
+      "Atribua um cartão com {save_blocks} blocos livres, preferencialmente por jogo, e exporte um backup. Após atualizar, confira o mesmo cartão, inicie o novo disco e carregue o save do jogo.",
+      "Para texto antigo ou sobreposto em versões Android afetadas, tente desativar Enable Texture Cache e reinicie. Se persistir, informe versão do Horizon, build do DuckStation, renderizador e idioma, com uma captura."
+    ]
+  },
+  "epsxe": {
+    "title": "Configurar ePSXe",
+    "summary": "BIOS, acesso a pastas no Android e espaço no cartão.",
+    "paragraphs": [
+      "Configure sua BIOS e a pasta com Horizon. Mantenha .cue e .bin juntos. Se o Android exigir uma pasta base do ePSXe, conceda acesso para armazenar cartões e configurações.",
+      "Deixe {save_blocks} blocos livres no cartão atribuído. Teste salvar pelo jogo e Continuar após reiniciar antes de jogar muito tempo. Exporte um backup antes de mudar o armazenamento ou atualizar.",
+      "Nem toda versão do ePSXe oferece RAM expandida ou controles equivalentes de CPU. Nove idiomas usam 2 MB; chinês exige suporte comprovado a 8 MB. Se o título não detectar isso, use outro idioma ou emulador."
+    ]
+  },
+  "retroarch": {
+    "title": "Configurar RetroArch",
+    "summary": "Escolha um núcleo PlayStation e confira suas opções.",
+    "paragraphs": [
+      "O núcleo determina BIOS, cartões e melhorias do RetroArch. Escolha um núcleo PlayStation, leia sua documentação oficial e coloque sua BIOS na pasta de sistema exigida. Carregue o .cue com o .bin presente.",
+      "Confira cartão e diretório de saves. Deixe {save_blocks} blocos livres, salve pelo jogo, feche o conteúdo corretamente e teste Continuar ao reabrir. Faça backup antes de trocar de núcleo; save states não são portáveis entre núcleos.",
+      "RAM expandida e controles de CPU dependem do núcleo. Confira a detecção no título. Nove idiomas funcionam com 2 MB; chinês precisa de 8 MB. Avanço rápido não substitui overclock da CPU emulada."
+    ]
+  },
+  "iphone-web": {
+    "title": "Emulador web no iPhone",
+    "summary": "Verifique o suporte a PlayStation e proteja seus saves.",
+    "paragraphs": [
+      "O site de Horizon cria o disco, mas não executa o jogo. É necessário outro emulador web de PlayStation, como um site com o núcleo PlayStation do EmulatorJS, que aceite seus arquivos e BIOS. Compatibilidade, desempenho e exportação dependem do site e navegador.",
+      "Confira os formatos aceitos. Guarde .bin/.cue e BIOS fora do navegador. Teste exportar e importar cartões e deixe {save_blocks} blocos livres no cartão emulado.",
+      "Teste salvar, fechar a página e recarregar antes de jogar por muito tempo. Exporte o cartão após jogar: limpar os dados do site pode apagar arquivos. Use um idioma comum sem suporte comprovado a 8 MB. Nenhuma combinação de navegador e emulador no iPhone é certificada aqui."
+    ]
+  },
+  "memory-cards": {
+    "title": "Cartões, backups e atualizações",
+    "summary": "Espaço, cartões por jogo e atualização segura.",
+    "paragraphs": [
+      "Horizon precisa de {save_blocks} blocos livres para um novo save. Confira o espaço e o cartão atribuído. Com cartões por jogo, renomear o disco pode selecionar outro cartão; atribua o antigo se Continuar desaparecer.",
+      "Save states guardam o executável antigo e posições do disco em cache. Ao atualizar, faça backup do cartão, crie o disco novo, inicie do zero e carregue o save do jogo. Não continue a nova versão usando um estado antigo.",
+      "Guarde backups fora da pasta ativa do emulador. Ao mudar de aparelho, exporte, importe e teste Continuar. Formatar apaga os saves; use um cartão novo ou reserva para testes."
+    ]
+  },
+  "ram-and-frame-rate": {
+    "title": "2 MB, chinês e 60 fps",
+    "summary": "RAM e velocidade de CPU emulada são coisas diferentes.",
+    "paragraphs": [
+      "Horizon funciona no PlayStation original de 2 MB em nove idiomas. Chinês simplificado e tradicional carregam fontes e módulo acima de 2 MB e exigem 8 MB expandidos. Com 2 MB o jogo recusa esses idiomas e mantém o atual.",
+      "AUTO adapta a renderização à cena, tentando 60 fps e passando a 30 ou 20 com intervalos regulares quando necessário. FRAME RATE nas OPTIONS do título oferece AUTO, 60 ou 20. Forçar 60 pode exibir menos quadros se a cena exigir demais. A lógica e os controles continuam a 20 Hz; RAM extra não escolhe a taxa de quadros.",
+      "Mude a CPU emulada, não o avanço rápido. Confira as configurações detectadas no título. O aparelho precisa manter a velocidade de emulação escolhida. Reinicie após mudar a RAM."
+    ]
+  },
+  "options": {
+    "title": "O menu OPTIONS",
+    "summary": "Cada linha das opções do título e o que ela muda.",
+    "headings": [
+      "Onde fica",
+      "Conteúdo do jogo",
+      "Batalha e campo",
+      "Tela e idioma"
+    ],
+    "paragraphs": [
+      "OPTIONS é a quinta linha do menu do título, abaixo de BATTLE MODE. Os valores são gravados em cada save, e o que você define no título vale mais do que o que o save guarda, então dá para mudar qualquer linha e depois escolher Continuar. As barras de cuidado, o relógio digital e as barras de vida dos inimigos ficam sempre ativos e não têm linha.",
+      "NOVOS DIGIMON (SIM) acrescenta as espécies importadas e o nível Mega; NÃO deixa só as espécies originais, os quatro ovos originais e os nove parceiros iniciais originais, e um parceiro de espécie nova aparece como um original parecido até você ligar a opção de novo. NOVAS CARTAS (SIM) acrescenta 240 cartas ao álbum; NÃO as esconde em todo lugar e mantém as contagens. HIST. EXTRA (SIM) acrescenta as áreas e moradores novos; ligá-la em um save em andamento leva você e seu parceiro à casa de Jijimon e mantém seu progresso. GUIA EVOL. (SIM) mostra as linhas da tabela de evolução e a janela de requisitos.",
+      "DIFICULDADE é FÁCIL, NORMAL ou DIFÍCIL. INÍCIO RÁPIDO (SIM) começa as batalhas de campo na hora, sem a longa entrada. ALERTA PERIGO (SIM) marca os Digimon selvagens muito mais fortes que seu parceiro. CONTROLE JP troca confirmar e cancelar para Círculo e X; começa ligado em um disco japonês. TRUQUES (NÃO) acrescenta um menu de testes à tela de pausa. EVOLUÇÃO SELVAGEM (SIM) deixa um Digimon selvagem mais fraco que seu parceiro evoluir um nível no meio da batalha. CORES DE DANO (SIM) põe uma seta para cima ao lado do número de dano quando a técnica é forte contra o alvo e uma seta para baixo quando ele resiste. CLIMA (SIM) mostra a chuva, as tempestades, as nevascas, a névoa e as tempestades de areia das telas ao ar livre. PASSEAR DE ROOKIE (NÃO) mostra seu parceiro no campo como o Rookie de onde sua linha partiu e o muda para a forma real nas batalhas selvagens.",
+      "QUADROS é AUTO, 60 ou 20. FONT é NEW ou CLASSIC; os dois chineses só têm NEW. IDIOMA muda todos os textos de uma vez. PLACAS escolhe entre as placas como foram desenhadas no original e suas versões TRADUZIDAS."
+    ]
+  },
+  "controls": {
+    "title": "Controles e atalhos",
+    "summary": "Correr, cuidado rápido, velocidade da batalha e os botões de cada menu.",
+    "headings": [
+      "No campo",
+      "Na batalha",
+      "Nos menus"
+    ],
+    "paragraphs": [
+      "Segure R1 para correr: você e seu parceiro andam 40% mais rápido. Segure R2 para andar devagar. X conversa e confirma, Triângulo abre o menu e cancela; com CONTROLE JP, Círculo confirma e X cancela. Quando um selo rosa de Quadrado aparece sobre o parceiro, Quadrado abre o cuidado rápido: a comida, a cura, o banheiro, o sono ou a bronca que servem agora, com a necessidade urgente primeiro e a comida favorita marcada.",
+      "R2 alterna a batalha entre velocidade normal e dupla, no campo, na arena e no VS. A velocidade volta ao normal enquanto o menu de itens está aberto e não é salva. Quando a barra do finalizador está cheia, Quadrado dispara o finalizador; depois aperte L1 e R1 rapidamente para carregá-lo, e uma boa carga aumenta o dano em até o dobro. A lista de itens de uma batalha mostra só os itens que podem ser usados ali.",
+      "Na tabela de evolução, Quadrado sobre um alvo abre a tabela do que ele exige ao lado do que seu parceiro tem, e L1 e R1 trocam de aba. Ao escolher um ovo, Quadrado escolhe um ao acaso. O botão de confirmar pula a contagem de ganhos depois do treino ou de uma batalha. Nos editores de Truques, esquerda e direita mudam o valor, e cima e baixo o tamanho do passo."
+    ]
+  },
+  "faq": {
+    "title": "Perguntas frequentes e problemas",
+    "summary": "Atualizações, saves, patching lento e relatos úteis.",
+    "paragraphs": [
+      "Sem Continuar? Confira cartão, blocos livres e nome do disco com cartões por jogo. Esta versão exige {save_blocks} blocos livres para um novo save. Faça backup, inicie o disco atualizado e carregue pelo jogo.",
+      "Criar o disco no celular pode demorar. Para erros de cota, use janela normal, libere espaço e tente novamente; há também o patcher de computador. As verificações dos discos de origem são propositais: os jogos adicionais fornecem espécies importadas, e um dump modificado ou incompatível não passa.",
+      "Para texto quebrado ou antigo, anote versão do jogo, disco base, idioma, build do emulador e configurações gráficas. Em versões Android afetadas, tente desativar Enable Texture Cache. Inclua o gatilho exato e uma captura de tela no relato: o sintoma sozinho não identifica a causa."
+    ]
+  },
+  "first-day": {
+    "title": "O primeiro dia do seu parceiro",
+    "summary": "Uma rotina simples para a nova vida em File Island.",
+    "paragraphs": [
+      "Escolha o parceiro nas perguntas de Jijimon ou escolha você mesmo se já sabe qual quer. Um jogo novo começa com 20 Carnes e 1000 bits. Conheça os indicadores de cuidado, inventário e serviços próximos antes de explorar longe. Leve cura e deixe espaço para itens.",
+      "Alimente quando houver fome, encontre um banheiro e deixe dormir no horário. Consulte comida favorita e sono na página da espécie. Não treine o dia todo sem verificar as necessidades.",
+      "Faça uma sessão curta e confira atributos e cansaço. Explore, volte e salve no cartão. Evolução também depende de peso e cuidados: escolha um alvo antes de treinar todos os atributos sem direção."
+    ]
+  },
+  "care": {
+    "title": "Erros de cuidado e disciplina",
+    "summary": "Entenda os avisos antes de buscar atributos.",
+    "paragraphs": [
+      "Fome, banheiro, sono e cansaço são sistemas distintos. Ignorar a fome, deixar o parceiro fazer no chão ou mantê-lo acordado depois da hora de dormir gera erros de cuidado; doença e exaustão têm outras consequências. As cinco barras de cuidado e os balões sobre o parceiro mostram o que está pendente; a página Status mostra a contagem de erros.",
+      "Disciplina e felicidade são diferentes. Elogiar e repreender têm efeitos distintos e não resolvem tudo. Preferências de comida e horários de sono também importam. Em um habitat de que o parceiro não gosta, o ícone de felicidade das barras de cuidado pisca.",
+      "Evoluções podem exigir mínimo ou máximo de erros. Buscar muitos erros é uma escolha específica, não conselho geral de negligência. A contagem recomeça a cada evolução e no renascimento, então sempre se refere à forma atual; leia os quatro grupos de requisitos do alvo juntos."
+    ]
+  },
+  "screen-indicators": {
+    "title": "Barras, balões e alertas",
+    "summary": "O que significam as barras de cuidado, os balões sobre o parceiro e os avisos.",
+    "headings": [
+      "Barras de cuidado e relógio",
+      "Balões e selos",
+      "Página Status",
+      "Alerta de perigo"
+    ],
+    "paragraphs": [
+      "Cinco barras ficam no canto inferior direito, com o relógio, e também durante o treino: felicidade, disciplina, fome, banheiro e energia. Uma barra cheia significa que tudo vai bem; uma vazia significa que essa necessidade está pendente. O ícone de felicidade pisca em um habitat de que o parceiro não gosta. O relógio também mostra a hora em números sob o mostrador.",
+      "Um balão sobre o parceiro diz o que ele precisa: fome, banheiro, sono, cansaço, doente, ferido, HP baixo ou MP baixo, ambos abaixo de 30%. Um balão de Bronca aparece quando uma bronca é merecida, depois de comida recusada ou logo antes de um acidente. O selo rosa de Quadrado significa que o cuidado rápido tem algo a oferecer. Um balão de carne sobre o fazendeiro significa que há uma colheita esperando.",
+      "A página Status mostra felicidade e disciplina de 0 a 100, o cansaço e a barra de vírus com seus números, os erros de cuidado da forma atual e as batalhas vencidas. O menu de pausa mostra o HP e o MP do parceiro. Nas batalhas selvagens cada inimigo tem uma barra de vida com seu HP; oponentes da arena e da história não têm. A aba Traços do menu de status lista os traços passivos das formas por que seu parceiro passou, e a página Vantagens da visão Jogador mostra o que cada nível de tamer dá.",
+      "Com ALERTA PERIGO ligado, um pequeno diabinho roxo flutua sobre um Digimon selvagem claramente mais forte que seu parceiro: seu HP × (Ataque + Defesa) é pelo menos 2,5 vezes o do seu parceiro. Aparece apenas nos Digimon que iniciam uma batalha ao serem tocados, nunca em personagens que só conversam, e somente enquanto você pode se mover. É um aviso, não um veredito."
+    ]
+  },
+  "training": {
+    "title": "Treinamento na academia",
+    "summary": "Equilibre ganhos com as necessidades diárias.",
+    "paragraphs": [
+      "Cada academia treina um atributo. Os ganhos básicos abaixo são valores básicos; parceiro, melhorias, itens e resultado do treino podem mudar o prêmio. Treinar inteligência tem limites de aprendizado próprios, separados da batalha. Ataque, Defesa, Velocidade e Inteligência de um parceiro criado param em 999 (HP e MP em 9999) até Perfeito, e em 1200 (12000) como Mega.",
+      "Treino avança o tempo e custa comida, cansaço e vida. Confira fome, banheiro e sono antes. Continuar cansado pode causar penalidades; um ganho maior não é tempo grátis.",
+      "Todo menu de academia também oferece Treino normal x5, que faz cinco sessões comuns com verificações de cuidado entre elas. Treine sessões avulsas quando precisar parar perto de uma meta de peso ou de tempo de evolução. Descanse e cuide das necessidades antes de outro bloco."
+    ]
+  },
+  "gym-x5": {
+    "title": "Treino x5 e Treino bônus",
+    "summary": "Cinco sessões seguidas, com custos normais e paradas antecipadas.",
+    "paragraphs": [
+      "Todo menu de academia tem quatro linhas: treino normal, Treino normal x5, Treino bônus e sair. O Treino normal x5 mostra o treino uma vez e depois concede cinco sessões comuns, uma após a outra. Cada sessão custa sua hora, comida, cansaço e vida de sempre; não é um multiplicador de cinco vezes de graça.",
+      "Segure o botão de cancelar por cerca de meio segundo entre duas sessões para encerrar o bloco ali. O bloco também para sozinho quando o parceiro fica com fome, precisa ir ao banheiro, fica com sono ou cansado, se machuca ou adoece, quando uma evolução é devida, quando sua vida acaba ou quando a academia tem algo a dizer, como uma técnica aprendida. A janela de resultado conta as sessões que realmente ocorreram. O botão de confirmar pula a contagem dos ganhos.",
+      "O Treino bônus aposta uma sessão na máquina de slots. Cada rolo para onde você aperta, sem nada escondido que o empurre para fora do prêmio: errar dá metade, três símbolos iguais dão o dobro, três do atributo treinado dão x4 e o jackpot dá x5. Custa o mesmo tempo e cuidado de uma sessão normal."
+    ]
+  },
+  "rebirth": {
+    "title": "Tempo de vida, vidas e Renascer",
+    "summary": "Quanto tempo um parceiro vive, o que ele mantém e como recomeçar de propósito.",
+    "headings": [
+      "Tempo de vida e vidas",
+      "Renascer",
+      "Ovos",
+      "Evoluir ao perder uma vida",
+      "Parceiros falecidos"
+    ],
+    "spoiler_paragraphs": [
+      3,
+      4
+    ],
+    "paragraphs": [
+      "Um parceiro nasce com 408 horas de vida. A felicidade baixa as encurta, e chegar a Perfeito acrescenta 96 horas e a Mega, 120; algumas comidas acrescentam mais. O aviso vermelho na janela de evolução diz quando a vida vai acabar antes de uma evolução. Um parceiro também tem três vidas na batalha: uma derrota custa uma e leva você de volta à casa de Jijimon.",
+      "A máquina de salvar na casa de Jijimon tem uma opção Renascer para um parceiro que seja Campeão ou superior. Ela pergunta duas vezes, não custa nada e deixa o parceiro partir como numa morte natural, para você escolher o próximo ovo. O novo parceiro mantém as técnicas aprendidas, seus itens, bits e nome, e herda uma parte dos atributos que cresce com o nível do seu tamer. Se a felicidade era 20 ou mais, ele começa com felicidade e disciplina em 80; senão, em 50.",
+      "Depois de uma morte natural ou de um Renascer você escolhe o ovo; Quadrado escolhe um ao acaso. São quatro ovos com NOVOS DIGIMON desligado e oito com ele ligado: os novos chocam Pabumon, Pichimon, YukimiBotamon e Nyokimon. Um parceiro que morre em batalha ou de doença sem vidas restantes recebe um ovo aleatório.",
+      "Quando um parceiro perde uma vida e ainda tem outra, ele pode evoluir na casa de Jijimon. Agumon, Betamon, Gabumon, Elecmon, Patamon, Kunemon, Biyomon e Palmon viram Bakemon em 30% das vezes; VirusGreymon e Megadramon viram SkullGreymon e Kokatorimon vira Phoenixmon, a 30%; Angemon com disciplina abaixo de 50 vira Devimon a 50%. Com os atributos da nova forma já atingidos, 30% cada: Greymon em SkullGreymon, Meramon em SkullMeramon, Mammothmon em SkullMammothmon e Garudamon em Phoenixmon. As espécies novas exigem NOVOS DIGIMON ligado.",
+      "Quando um parceiro morre, o jogo o guarda. À noite seu espírito espera no Cemitério de Overdell com os atributos e as técnicas que tinha; falar com ele inicia uma luta sem fuga e sem itens. Vencê-lo paga bits e, de Campeão em diante, chips, conforme o nível que tinha, e dá a medalha Último Adeus. Um Baby ou In-Training não deixa nada. Jijimon guarda um livro dos falecidos."
+    ]
+  },
+  "hidden-mechanics": {
+    "title": "Mecânicas ocultas dos parceiros",
+    "summary": "Preferências, espaços de especialidade e evoluções fora da tabela.",
+    "paragraphs": [
+      "{bakemon_mechanic}",
+      "Cada parceiro tem preferências e sono próprios. Especialidades determinam técnicas aprendidas em batalha. Espaços vazios ainda contam na chance de aprendizado, embora o resumo não os mostre.",
+      "O guia do jogo e a árvore ajudam a entender os alvos. Transformações especiais e itens têm condições próprias; a linha normal de atributos não descreve todas as formas de obter uma espécie. Perder uma vida também pode mudar o parceiro na hora: o artigo sobre tempo de vida e Renascer lista essas evoluções e suas chances."
+    ],
+    "spoiler_paragraphs": [
+      2
+    ]
+  },
+  "evolution-requirements": {
+    "title": "Como funcionam os requisitos de evolução",
+    "summary": "Leia o alvo e conte os quatro grupos.",
+    "paragraphs": [
+      "A evolução comum pontua erros de cuidado, peso, atributos e bônus. São necessários {pass_points} pontos. Todos os atributos listados formam um grupo; dois atributos não rendem dois pontos. Para alvos Rookie vale o maior atributo.",
+      "Peso aceita uma faixa. Erros podem ter mínimo ou máximo. Qualquer uma das condições de bônus concede o ponto; não são todas obrigatórias. O número máximo de erros de cuidado é inclusivo. Não cumprir esse grupo perde seu ponto; isso não impede a evolução se os outros grupos atingirem a pontuação necessária. Portanto, aumentar apenas os erros não exclui um alvo de forma confiável.",
+      "Toque no alvo da árvore para abrir a linha. A linha “Tempo (h)” da janela mostra a condição de tempo, e um aviso vermelho indica vida restante insuficiente. Tempo na forma, gatilhos especiais, NOVOS DIGIMON e candidatos concorrentes influenciam. HP e MP usam unidades do jogador; felicidade usa a escala 0–100 da tela de status."
+    ]
+  },
+  "evolution-timing": {
+    "title": "Tempo de evolução e candidatos",
+    "summary": "Os requisitos são apenas parte da escolha.",
+    "paragraphs": [
+      "As horas abaixo são na forma atual, não idade total. Cumprir os atributos cedo não causa evolução imediata. Rotas temporizadas Ultimate também verificam requisitos; especiais e itens têm outros gatilhos.",
+      "De Rookie para Champion e de Champion para Ultimate, atingir a pontuação exigida admite um destino; quatro pontos não vencem três. O jogo sorteia com chances iguais entre os destinos aptos no momento da evolução. Eles são verificados na ordem das rotas: após admitir um nunca criado, os já criados que aparecem depois são ignorados; os admitidos antes continuam no sorteio. A disponibilidade do modelo e NOVOS DIGIMON continuam valendo. Recarregar o mesmo save do cartão e variar o momento pode dar outro resultado, mas não garante isso. De In-Training para Rookie, vence a maior pontuação e, no empate, o primeiro da lista. Evoluções especiais e por item mantêm suas regras.",
+      "A linha “Tempo (h)” da janela compara as horas na forma atual com as horas exigidas pelo alvo. O veredito só mostra “pronto” quando a pontuação dos requisitos, o espaço do modelo e o tempo são suficientes; “Em N h” significa que só falta tempo. O aviso vermelho “A vida acaba antes (N h)” indica que a vida restante é menor que a espera necessária; N é a vida restante. Rotas que não dependem do relógio mostram “Rota especial”. Megas importados também exigem {mega_hours} horas de jogo como Perfeito. Se a vida restante acabar antes, o parceiro morre de velhice. {chain_melon} (Chain Melon) acrescenta {chain_melon_hours} horas de vida; {digiseabass}, {digiseabass_hours}. Eles aumentam a vida restante, não o tempo já passado na forma atual."
+    ]
+  },
+  "new-digimon": {
+    "title": "Novos Digimon e o nível Mega",
+    "summary": "O que NOVOS DIGIMON acrescenta à criação e como a árvore maior é montada.",
+    "spoiler_paragraphs": [
+      2
+    ],
+    "paragraphs": [
+      "Com NOVOS DIGIMON ligado há 294 Digimon para criar: os originais, 178 trazidos de outros jogos de Digimon do PlayStation e oito Digimon In-Training desenhados para Horizon. Um quinto nível, Mega, fica acima de Perfeito com 57 espécies. Cada espécie tem sua própria página aqui, com requisitos, técnicas, comida favorita e horas de sono.",
+      "A árvore é regular: cada In-Training tem seis Rookies, cada Rookie pelo menos quatro Champions, cada Champion pelo menos dois Perfeitos e cada Perfeito dois Megas. A evolução natural nunca pula um nível. Um Mega exige {mega_hours} horas como Perfeito, além dos seus requisitos. Com a opção desligada, existem só as espécies e rotas originais; um parceiro de espécie nova aparece como um original parecido e volta quando você liga a opção de novo.",
+      "Dois moradores podem remodelar um Digimon em outra forma: Guardromon na Cidade das Fábricas e, de vez em quando, Andromon em File City. Uma remodelação muda a forma e nada mais, sem ganho de atributos nem tempo de vida extra, e cada Digimon só pode ser remodelado uma vez na vida. Cada tentativa custa 3000, 5000 ou 10000 bits conforme a forma, com 30 a 50 % de chance de sucesso; alguns Digimon também têm 10 % de chance de uma forma especial, e uma tentativa que falha não devolve o valor. Guardromon diz se o seu parceiro pode ser remodelado; Andromon só trabalha em Mamemon."
+    ]
+  },
+  "new-game-quiz": {
+    "title": "Questionário inicial: pontos e parceiros",
+    "summary": "As sete respostas contribuem para três grupos.",
+    "paragraphs": [
+      "A tabela mostra pontos por posição de resposta nas perguntas de Jijimon, na ordem do jogo. As pontuações escolhem elemento, atributo e temperamento; a combinação define o parceiro na grade.",
+      "Vence a maior pontuação no grupo. Empates favorecem a resposta de apoio mais recente; se a mesma resposta apoiar ambos, vence o primeiro do grupo. Ordem: Fogo, Gelo, Natureza, Ar; Vacina, Dados, Vírus; Ousado, Calmo, Astuto.",
+      "Jijimon pergunta primeiro se você já tem um Digimon em mente. Se não, as sete perguntas escolhem por você e ele mantém seu parceiro em segredo: você o verá ao seu lado quando acordar. Se sim, um carrossel deixa você escolher qualquer inicial da tabela. Dar um nome é opcional, e os diálogos não revelam a espécie. As colunas mostram NOVOS DIGIMON ligado e desligado. As respostas, os pontos e a tabela de parceiros iniciais estão no spoiler abaixo."
+    ],
+    "spoiler_paragraphs": [
+      0,
+      1
+    ]
+  },
+  "battles": {
+    "title": "Batalhas: velocidade, finalizadores e tipos",
+    "summary": "O que acontece numa luta e como os doze tipos se enfrentam.",
+    "headings": [
+      "Básico",
+      "Finalizadores",
+      "Tipos"
+    ],
+    "paragraphs": [
+      "Com INÍCIO RÁPIDO, uma batalha de campo começa assim que você toca no inimigo. R2 dobra a velocidade de qualquer batalha. Nas batalhas selvagens cada inimigo mostra uma barra de vida com seu HP. Depois de uma vitória, cada atributo tem chance de crescer a partir dos do inimigo mais forte, e a lista de itens de uma batalha mostra só o que pode ser usado nela. Um golpe de técnica em dez é crítico e causa metade a mais de dano, para o seu parceiro e para os inimigos; os finalizadores ficam de fora. Sob chuva, tempestade, nevasca, névoa ou tempestade de areia, nas batalhas de campo um elemento bate 20% mais forte e outro 20% mais fraco.",
+      "A barra do finalizador enche enquanto o parceiro luta, mais rápido com mais Velocidade. Quando está cheia, Quadrado dispara o finalizador, e apertar L1 e R1 rapidamente o carrega para até o dobro de dano. 179 espécies têm um finalizador próprio, mais forte a cada nível; alguns atingem todos os inimigos de uma vez e poucos podem ser esquivados. Um finalizador não gasta MP.",
+      "O dano de uma técnica depende da sua fileira e do tipo do Digimon que ela atinge. Na tabela abaixo, a fileira é a técnica que ataca e a coluna é quem defende; uma célula vazia é dano normal. Sujeira recebe o dobro de quase tudo, e Trevas e Luz são fortes uma contra a outra."
+    ]
+  },
+  "learning-techniques": {
+    "title": "Aprender técnicas",
+    "summary": "Listas de espécies, espaços de especialidade e rolagens.",
+    "paragraphs": [
+      "Uma execução inimiga de técnica normal registra a candidata; não precisa acertar. Após a batalha ela precisa estar na lista da espécie, ter especialidade correspondente e ainda não ser conhecida. O primeiro espaço correspondente define a chance.",
+      "Inteligência não altera essa rolagem. Usos repetidos não geram rolagens extras. Se várias candidatas passarem, uma é escolhida ao acaso; a porcentagem não garante o prêmio final. Cada chance de aprender depois da batalha é 1,5 vez maior que a base, até 60%.",
+      "Treino de inteligência usa outras regras. As páginas mostram MP básico antes de modificadores; finalizadores não gastam MP. Nomes repetidos mantêm IDs e espécies podem alterar valores do finalizador.",
+      "Cada espécie que pode ser criada tem uma técnica reforçada, indicada na sua página e com uma seta no menu de técnicas. Quando esse parceiro a usa, o poder sobe um oitavo mais 30 e ela gasta um quarto a menos de MP; as tabelas da espécie já mostram esses valores. O reforço também vale para os dois lutadores do modo VS e nunca para inimigos."
+    ]
+  },
+  "darkness-light-water": {
+    "title": "Trevas, Luz e Água",
+    "summary": "Mais três fileiras de técnicas, a cura e suas copas.",
+    "paragraphs": [
+      "Trevas, Luz e Água são três das cinco fileiras que Horizon acrescenta às sete do original, com oito técnicas cada uma. Um parceiro as aprende como as outras: a técnica precisa estar na lista da espécie e a fileira entre as suas especialidades. A tela de técnicas rola pelas doze fileiras. Um save feito antes dessas fileiras carrega como está, e o parceiro aprende a primeira técnica de cada fileira nova que estiver na lista da espécie dele: Garra Sombria, Centelha Sagrada ou Tiro de Bolhas.",
+      "Bênção devolve 10% do HP total, e a quantidade sobe em verde sobre o Digimon. Um parceiro se cura três vezes por batalha e um inimigo duas; ninguém se cura com o HP cheio. Sozinho, um parceiro só se cura abaixo de 60% do HP; com a sua ordem ele se cura com qualquer quantidade abaixo do máximo. Escudo Sagrado aumenta a Defesa, Dança da Chuva aumenta a Velocidade e Sussurro Maligno tira um quinto da Defesa do alvo, uma vez por lutador e batalha. A maioria dos ataques das três fileiras acerta por posição, como a maioria dos disparos do original. Um disparo é mirado ao sair, e um golpe ou uma área cai em um ponto: o alvo que saiu dali não é atingido. Pesadelo, Sussurro Maligno, Névoa Venenosa, Explosão de Luz, Redemoinho e Fúria Oceânica seguem o alvo, e só a precisão deles pode fazê-los errar.",
+      "Trevas e Luz causam o dobro de dano uma à outra e a metade à própria fileira. Água causa o dobro de dano a Fogo, Sujeira e Terra, uma vez e meia a Máquina e a metade a Natureza, Gelo e Água; Ar causa o dobro de dano a Água. A tabela completa está no artigo Batalhas. Três copas da arena aceitam só as espécies que têm a fileira da copa entre suas especialidades, em qualquer um dos três espaços, duas vezes cada uma nos 30 dias do calendário: a Copa Trevas paga 5000 bits e um Inhame muscular, a Copa Luz, 5000 bits e uma Fruta sábia, e a Copa Água, 5000 bits e um Gelo do poder."
+    ]
+  },
+  "weapon-earth": {
+    "title": "Arma e Terra",
+    "summary": "Mais duas fileiras de técnicas e suas copas.",
+    "paragraphs": [
+      "Arma e Terra completam as doze fileiras da tela de técnicas, com oito técnicas cada uma. A quarta fileira do original chama-se Natureza, no jogo e nesta wiki; suas técnicas são as originais. Um save feito antes dessas fileiras carrega como está, e o parceiro aprende a primeira técnica de cada fileira nova que estiver na lista da espécie dele: Corte Veloz ou Arremesso de Rocha. O resto ele aprende como qualquer outra técnica.",
+      "Arma é a fileira das lâminas. Corte Veloz, Lâmina Lançada, Corte Cruzado, Lâmina Giratória, Golpe Gigante e Lâmina Final causam dano; Quebra-Armadura tira um quarto da Defesa do alvo, uma vez por lutador e batalha, e Postura de Guerra aumenta o Ataque em um quinto. Terra é a fileira da rocha. Arremesso de Rocha, Rajada de Areia, Impacto de Rocha, Fissura, Estalagmite, Deslizamento e Sismo de Gaia causam dano, Rajada de Areia pode confundir e Pele de Pedra aumenta a Defesa. A maioria dos ataques das duas fileiras acerta por posição, como a maioria dos disparos do original: o alvo que saiu de onde o golpe cai não é atingido. Lâmina Final, Rajada de Areia, Estalagmite e Sismo de Gaia seguem o alvo, e só a precisão deles pode fazê-los errar.",
+      "Arma causa o dobro de dano a Sujeira, uma vez e meia a Natureza e a metade a Máquina e Terra. Terra causa o dobro de dano a Máquina e Sujeira, uma vez e meia a Fogo e a metade a Ar, Natureza e Terra. Em troca, Máquina causa uma vez e meia o dano a Arma, e Água causa o dobro de dano a Terra. A tabela completa está no artigo Batalhas. Duas copas da arena aceitam só as espécies que têm a fileira da copa entre suas especialidades, em qualquer um dos três espaços, duas vezes cada uma nos 30 dias do calendário: a Copa Lâmina paga 5000 bits e um Chip de ataque, e a Copa Gaia, 5000 bits e um Chip de defesa."
+    ]
+  },
+  "difficulty": {
+    "title": "FÁCIL, NORMAL e DIFÍCIL",
+    "summary": "O que cada opção de DIFICULDADE muda na batalha.",
+    "paragraphs": [
+      "DIFICULDADE é uma linha das OPTIONS do título. NORMAL mantém os números originais de batalha, com um passo no fim do jogo: inimigos cujo HP original passa de 3500 ganham HP em linha reta, até 150% em 6500, e todo golpe causa um pequeno dano mínimo, para que uma Defesa muito alta não o anule. FÁCIL dobra o dano do parceiro e divide pela metade o dano e o veneno que ele recebe, arredondando para cima, e não tem o passo do fim do jogo.",
+      "DIFÍCIL parte do NORMAL e depois ajusta cada inimigo com os valores abaixo: mais HP, Ataque, Defesa, Velocidade e Inteligência, finalizadores mais fortes e um pouco menos de dano direto do parceiro.",
+      "Nenhuma opção reescreve os atributos salvos do parceiro, seu crescimento nem as recompensas da batalha, e o dano percentual de scripts segue regras próprias. As opções valem para batalhas de campo e torneios, nunca para o VS de dois jogadores. O valor fica guardado no save e pode ser mudado no título a qualquer momento."
+    ]
+  },
+  "arena-cups": {
+    "title": "Copas da arena e o calendário",
+    "summary": "Quem pode entrar em cada copa, as regras de uma luta e os prêmios.",
+    "headings": [
+      "Regras",
+      "Copas originais",
+      "Copas novas"
+    ],
+    "paragraphs": [
+      "A arena segue um calendário de 30 dias. Uma copa tem três rodadas entre oito participantes. Uma luta dura 99 no cronômetro; se ninguém cair, vence o lutador que sofreu menos dano, e um empate conta como derrota. Entre as lutas o parceiro recupera 20% do HP e do MP. Nada é ganho nem aprendido dentro da arena; o prêmio vem depois da final.",
+      "As copas de classe seguem a fase de evolução e são listadas E, D, C, B, A, S. Classe E: só Digimon Novato, todos os dias (1000 bits e Piloto auto.). Classe D: Novato e Campeão (2000 bits e Disquete duplo). Classe C: Novato e Campeão, contra rivais Campeão (4000 bits e Filé x3). Classe B: Campeão e Perfeito (6000 bits e Restaurador). Classe A: Perfeito e Mega, contra rivais Perfeito (8000 bits e um de Chip DV A, Chip DV D ou Chip DV E, ao acaso). Classe S: só Mega (10000 bits e Melão maduro), nos dias 1, 9, 16 e 24. Copa V1 a Copa V4 aceitam só os doze Digimon desse bichinho virtual, e Copa V0 aceita exatamente os seus doze (Penguinmon, Hagurumon, ToyAgumon, Gotsumon, Ninjamon, Tankmon, MegaSeadramon, Panjyamon, Gigadramon, Otamamon, Gekomon e Myotismon). Pagam 5000 bits e Chifre arco-íris (Copa V1), Cristal azul (Copa V2), Casco de ferro (Copa V3), Pedra Mono (Copa V4) ou Leis Koga (Copa V0), e uma copa de versão só aparece quando todos os Digimon da sua lista que podem ser recrutados já foram recrutados. Uma copa em que seu parceiro não pode entrar fica cinza no calendário: aperte o botão de confirmar nela para ver quem pode entrar. As copas de especialidade seguem a especialidade e aceitam só Digimon Perfeito e Mega que a tenham em qualquer um dos três espaços de especialidade, inclusive as espécies novas, sem outro requisito: Copa Fogo (8000 bits e Peça de metal), Copa Luta (8000 bits e Juba nobre) e Copa Metálica (8000 bits e Giga Mão); Copa Trovão, Copa Gelo e Copa Gaia pagam 8000 bits e Carne por enquanto, até que seus itens existam. A Copa Suja aceita Digimon Campeão, Perfeito ou Mega com a especialidade Sujeira em qualquer um dos três espaços (5000 bits e Óculos escuros).",
+      "Horizon acrescenta copas. Por corpo, para um Digimon Campeão, Perfeito ou Mega do tipo, como parceiro e como rival, e cada uma paga 5000 bits: Copa Dino (Garras cinzentas), Copa Asas (Chifre único), Copa Animal (Broca de aço), Copa Humana (Clava espinhosa) e Copa Aberração (Anel elétrico; só nos dias 8 e 23). A Copa Besouro também é uma copa de tipo, mas acontece em Beetle Land, não na arena de File City, nos dias 6 e 21, para Digimon Campeão ou acima do tipo besouro: só o vencedor é premiado, com 8000 bits e Carne gigante; o segundo lugar não leva nada. Os seis rivais saem ao acaso de todos os Digimon do tipo besouro das etapas Novato, Campeão e Perfeito, recrutados ou não; o sétimo, o da final, é HerculesKabuterimon ou GranKuwagamon, sorteado, que luta com 15 % a mais em cada atributo e espera na outra metade da chave. Por atributo, abertas a todos os Digimon do atributo a partir de Novato: Copa Vacina, Copa Dados e Copa Vírus pagam conforme a fase do parceiro, 3000 (Novato), 3500 (Campeão), 4000 (Perfeito) ou 5000 (Mega) bits, mais um chip ao acaso: Chip HP ou Chip de defesa (Copa Vacina), Chip cerebral ou Chip veloz (Copa Dados), Chip de ataque ou Chip MP (Copa Vírus). As oito copas de campo pagam 3000 bits e um item: Copa Nature Spirits (Juba flamejante), Copa Deep Savers (Barb. Dolph), Copa Nightmare Soldiers (Asa negra), Copa Wind Guardians (Asa flamejante), Copa Metal Empire (Peça cibernética), Copa Virus Busters (Asa branca), Copa Dragon's Roar (Presa branca) e Copa Jungle Troopers (Fertilizante). Nelas nunca aparece um Mega como rival. A Copa Trevas, a Copa Luz, a Copa Água, a Copa Lâmina e a Copa Rocha também seguem a especialidade em qualquer espaço, para Digimon Perfeito e Mega, e pagam 8000 bits: a Copa Água dá Amuleto coral, as outras quatro Carne por enquanto. A Copa VH, só nos dias 13 e 28, aceita vinte Digimon da própria lista e paga 5000 bits e Carne por enquanto."
+    ]
+  },
+  "file-city": {
+    "title": "File City e seus moradores",
+    "summary": "Serviços, prosperidade e condições de recrutamento.",
+    "paragraphs": [
+      "O diretório de recrutamento reúne moradores, locais, serviços e contribuições para a prosperidade dentro de spoilers fechados.",
+      "Os passos ficam ocultos até abrir o aviso de spoilers. Horários usam o relógio do jogo. Confira lugar e pré-requisitos: podem depender de um marco da cidade, outro recruta ou evento.",
+      "A tabela de trocas de Mojyamon está no spoiler fechado abaixo: as oito primeiras linhas permitem um item por dia de jogo; a nona, uma vez por save. Se a lista no seu jogo for diferente, você carregou um estado do emulador de outra versão. Inicie o disco do zero e carregue o save do cartão de memória. Faça uma cópia do cartão antes."
+    ],
+    "spoiler_paragraphs": [
+      2
+    ]
+  },
+  "shops": {
+    "title": "Lojas, máquinas e achados diários",
+    "summary": "De onde vêm bits e itens, e os pequenos serviços pela ilha.",
+    "paragraphs": [
+      "Um jogo novo começa com 20 Carnes e 1000 bits, e a Carne custa 30 bits. As lojas perguntam quantos você quer com uma caixa de quantidade, e o Depósito de Itens mostra o ícone de cada item. Os bits ganhos em batalha são uma vez e meia o valor original.",
+      "O trabalho de Monochromon na loja é um turno de vinte clientes que termina mostrando seu lucro. Quando ele passa a morar na cidade, Tuskmon cuida da loja e oferece uma promoção do dia que você pode pechinchar duas vezes; uma pechincha fracassada fecha a oferta até amanhã. Cada máquina de venda tem seu estoque: cogumelos no Lago Olho de Dragão, carnes na Região Glacial Antiga, itens de recuperação na Savana das Engrenagens e um sorteio de prêmios de 1000 bits na Selva Tropical. As lojas de cartas também vendem cartas.",
+      "Os pontos no chão que escondem um item o dão uma vez por dia de jogo. As trocas de Mojyamon dão um item cada e também são diárias, exceto uma que vale uma vez por jogo; o artigo sobre File City tem a tabela. Sukamon limpa todo o cocô da ilha por 1000 bits. A Mansão do Lorde Cinza e o Santuário de Gelo abrem para qualquer parceiro depois que o Digimon deles passa a morar na cidade."
+    ]
+  },
+  "extended-story": {
+    "title": "A história estendida",
+    "summary": "O que HIST. EXTRA acrescenta, sem spoilers fora da dobra.",
+    "spoiler_paragraphs": [
+      2
+    ],
+    "paragraphs": [
+      "HIST. EXTRA, ligada por padrão, acrescenta uma segunda história que corre ao lado da original: 69 telas novas alcançadas a partir das áreas que você já conhece e 20 moradores novos, o que dá 70 para a cidade em vez de 50. A história original, seus recrutas e seu final ficam intocados.",
+      "As áreas novas se abrem conforme a história avança. Nenhuma decisão sua fecha um recruta, um serviço ou uma rota, então responda como quiser. Ligar a opção em um save em andamento leva você e seu parceiro à casa de Jijimon e mantém tudo o que você tinha; com ela desligada, as áreas e moradores novos simplesmente não existem, e as medalhas que dependem deles ficam ocultas.",
+      "A primeira área nova, as Colinas de Ferro, é alcançada a partir da Savana das Engrenagens quando a estrada ao norte está aberta. Depois do final, uma luta opcional contra BlackWarGreymon espera na Outra Dimensão; a primeira vitória dá um Chip de ataque e um Chip de defesa. Depois do final, a máquina de salvar de Jijimon pode iniciar um New Game+, que mantém seu gráfico, medalhas, cartas, técnicas aprendidas, nível de tamer e visual; nessa jornada uma linha Devolver leva o parceiro a uma forma anterior. Os moradores recrutados também esperam, um de cada vez, onde você os recrutou, prontos para uma revanche que paga bits e um item."
+    ]
+  },
+  "curling": {
+    "title": "Curling",
+    "summary": "Partidas rápidas, modos em equipe e as cinco copas da pista de Terra Gelada.",
+    "headings": [
+      "Básico",
+      "Pedras",
+      "Copas"
+    ],
+    "paragraphs": [
+      "A pista fica em Terra Gelada. Quando Penguinmon passa a morar na cidade, ele abre o menu da pista. Uma partida rápida custa um peixe de qualquer tipo, e seus rivais são moradores da cidade. Além de Individual há Duplas e partidas livres de três ou quatro equipes.",
+      "As pedras trocam sua velocidade ao longo da linha entre seus centros. Uma batida em cheio para a pedra lançada e manda a outra adiante; uma batida de lado desvia as duas; um roçar mal move o alvo.",
+      "Cinco copas individuais são jogadas de uma vez, com três rodadas cada: Novato, Amador, Especialista, Elite e Lenda. Cada uma exige a anterior vencida e todos os sete rivais dela morando na cidade. A inscrição é um peixe: Digisardinha, Digipargo, Digitruta, Digibagre e Digirobalo. O prêmio é sempre um item, nunca bits. A primeira Copa Lenda também dá a medalha Lenda do Curling e um chip de cada tipo; Penguinmon guarda os chips que você não consegue carregar."
+    ]
+  },
+  "cards": {
+    "title": "Cartas e o álbum",
+    "summary": "305 cartas, onde conseguir e para que servem as repetidas.",
+    "spoiler_paragraphs": [
+      2
+    ],
+    "paragraphs": [
+      "O álbum guarda as cartas originais com a arte original e, com NOVAS CARTAS ligado, 240 novas, números 66 a 305. Ele rola e conta o que você tem em 305, ou em 65 com a opção desligada, que esconde as cartas novas em todo lugar e mantém suas contagens. Você pode ter até 99 cópias de uma carta.",
+      "As lojas de cartas vendem um pacote de três cartas por 500 bits, e a máquina de cartas da loja de itens dá uma carta por 100. Um balcão diário oferece seis cartas por dia, com preço por raridade de 50 a 5000 bits, e compra as suas pela metade do preço. ShogunGekomon troca cartas repetidas por pontos de mérito, de 1 a 100 por carta conforme a raridade, e mérito por itens com uma caixa de quantidade: uma Supercura custa 60, um Superrestauro 250 e um chip de atributo 800. As trocas de cartas dos personagens originais continuam. Na máquina de cartas da loja de itens você também pode jogar duelos de cartas ao estilo de Digital Card Battle: jogos de treino em três níveis, um duelo de prática e rivais com nome e outros duelistas pela ilha e pela cidade.",
+      "Duas cartas são especiais. A carta 0 é dada na sua primeira visita à loja de cartas da Savana das Engrenagens, e a carta 65 vem com o final."
+    ]
+  },
+  "card-duels": {
+    "title": "Duelos de cartas e rivais",
+    "summary": "Como funciona um duelo, como montar o deck e onde está cada duelista da Cidade Arquivo e da ilha.",
+    "headings": [
+      "Como começar",
+      "O objetivo",
+      "Um turno, passo a passo",
+      "Alimentar e evoluir",
+      "A batalha",
+      "Efeitos do ×",
+      "Efeitos de apoio",
+      "Cores e níveis",
+      "Seu deck",
+      "Controles no duelo",
+      "Prêmios",
+      "Quem são os duelistas",
+      "Ordem sugerida",
+      "Rival: Palmon",
+      "Rival: Vegiemon",
+      "Rival: Penguinmon",
+      "Rival: Meramon",
+      "Rival: Bakemon",
+      "Rival: Leomon",
+      "Rival secreto",
+      "Rival: Andromon",
+      "Rival: Monzaemon",
+      "Rival: Botamon",
+      "Rival: Tokomon",
+      "Rival: Poyomon",
+      "Rival: Punimon",
+      "Rival: Koromon",
+      "Rival: DemiMeramon",
+      "Rival: Sukamon",
+      "Rival: Gekomon",
+      "Rival: Drimogemon",
+      "Rival: Kabuterimon",
+      "Rival: Kuwagamon",
+      "Rival secreto",
+      "Rival secreto"
+    ],
+    "paragraphs": [
+      "Vá até a máquina de cartas da Loja de Itens e escolha \"Jogar um duelo\". Na primeira vez, é oferecido um duelo de treino contra um deck muito fácil, com dicas na tela; você pode repeti-lo em \"Como jogar\". Abrir esse menu uma vez é o que libera os rivais: antes disso, ninguém desafia você. Para os rivais, HIST. EXTRA também precisa estar ativada nas opções.",
+      "Um deck tem 30 cartas, com no máximo 4 cópias de cada uma. Você segura 4 cartas na mão. Cada carta é um Digimon com HP, três ataques (círculo, triângulo e ×) e um efeito de apoio. Vence quem primeiro nocautear 3 Digimon. Quem não tem nenhum Digimon lutando nem nenhum para colocar perde. Se passarem 80 turnos, vence quem tiver mais KOs e, em caso de empate, quem tiver mantido a maior parte do HP.",
+      "Primeiro você compra cartas até ter 4; uma vez por turno, antes de alimentar ou evoluir, pode descartar a mão inteira e comprar outra. Se não tiver nenhum Digimon lutando, você coloca um. Um Novato entra com todo o HP; uma carta colocada acima de Novato luta enfraquecida (um Campeão com metade do HP e do ataque, um Perfeito com um quarto, um Mega com um oitavo).",
+      "Você pode alimentar com uma carta da mão para ganhar os pontos de evolução dela. Depois, seu Digimon pode evoluir uma vez para uma carta da mão de um nível acima e da mesma cor, se seus pontos alcançarem o custo. A nova forma entra com todo o HP e seus pontos voltam a zero. Os pontos são mantidos quando um Digimon é nocauteado.",
+      "Os dois jogadores escolhem em segredo círculo, triângulo ou ×. Depois, cada um pode jogar uma carta de apoio: uma da mão, a carta do topo do deck sem vê-la, ou nenhuma. Quem ataca em segundo escolhe o apoio primeiro, então quem ataca primeiro escolhe sabendo disso. Ataca primeiro quem está no seu turno, e um Digimon nocauteado não revida.",
+      "Só o ataque × tem um efeito especial. Contra (círculo, triângulo ou ×): se o rival escolheu esse botão, o ataque dele não causa nada e volta contra ele. A 0: se o rival escolheu esse botão, o ataque dele não causa nada. Ataca 1º: você ataca primeiro. Dreno: você recupera o que causa de dano. Impacto: você causa dano igual ao seu próprio HP e fica com 10. Bloqueio: o apoio do rival não faz nada. x3: o triplo de dano contra uma cor.",
+      "Os apoios podem aumentar seu ataque (qualquer botão ou um em particular), reduzir o do rival, curar você antes dos golpes, anular um dos botões do rival, fazer você atacar primeiro, dobrar seu ataque com metade do HP ou menos, contra uma cor ou contra um nível maior, somar força por cada carta que sobra na sua mão ou por cores iguais, dar pontos de evolução ou silenciar o efeito do × do rival. A ficha de cada carta mostra qual ela tem.",
+      "Há cinco cores: fogo, gelo, natureza, trevas e raro. A cor de uma carta vem das especialidades da espécie e importa porque você só pode evoluir para a mesma cor. Monte o deck com uma ou duas cores e muitos Novatos, para sempre ter quem colocar. As cartas de Bebê e Em treino são Novatos fracos que dão 30 pontos quando alimentados e trazem apoios fortes.",
+      "Escolha \"Meu deck\" na máquina. Você pode usar as cartas que possui, mais as do deck inicial, que a máquina empresta. Confirmar adiciona uma cópia, cancelar tira uma, L1 e R1 trocam de página, START salva um deck de exatamente 30 cartas e SELECT o deixa como estava. O deck fica guardado no seu save e é mantido em New Game+.",
+      "Esquerda e direita percorrem a mão; para baixo leva a Batalha!, Nova mão, Topo do deck e Sem apoio. Confirmar joga a carta marcada: ela entra, evolui seu Digimon se os pontos bastarem, ou é usada como alimento. Cada ataque é escolhido com o seu próprio botão. Segure QUADRADO para ler a carta do rival.",
+      "Os duelos pagam só em cartas, nunca em Bits ou atributos. \"Jogar com a máquina\" (Fácil, Normal ou Difícil) é só treino e não dá nada. Vencer um rival dá uma carta aleatória, com mais chance de ser rara quanto mais forte for o jogador. A primeira vitória contra cada rival dá também a carta daquele Digimon. Perder ou empatar não custa nada: você pode tentar de novo.",
+      "Há 22 jogadores de cartas em 21 lugares (o posto da fazenda de carne é dividido por Palmon e Vegiemon). Fale com eles: um rival derrotado não desafia de novo. Se você responder \"Agora não\", o convite volta quando a tela é recarregada. Um rival que ainda não está lá (não recrutado, ausente naquele dia, fora de hora) simplesmente espera; nada se perde. Vencer todos dá a medalha Mestre das Cartas.",
+      "Do mais fácil ao mais difícil, segundo duelos simulados com o deck inicial: Punimon, Palmon, Tokomon, Penguinmon, Koromon, Botamon, Meramon, Poyomon, Bakemon, DemiMeramon, Drimogemon, Kuwagamon, Vegiemon, Leomon, Gekomon, Kabuterimon, Myotismon, Sukamon, Monochromon, Monzaemon, Andromon e Saberdramon. Um deck melhorado com seus prêmios vai bem melhor.",
+      "Na fazenda de carne, no mapa de cima da Cidade Arquivo, depois de recrutado, até Vegiemon ser recrutado e ficar com a fazenda. Com o deck inicial, você vence cerca de 8 a cada 10 duelos. Primeira vitória: a carta de Palmon (Novato, natureza, 780 HP, ○330 △240 ×150; efeito do ×: dreno; apoio: +300 no △).",
+      "Na fazenda de carne, depois de recrutado. O posto da fazenda conta uma vez só para a medalha: basta vencer Palmon ou Vegiemon. Com o deck inicial, você vence cerca de 5 a cada 10 duelos. Primeira vitória: a carta de Vegiemon (Campeão, natureza, 1210 HP, ○470 △360 ×210; efeito do ×: dreno; apoio: ataque do rival -300).",
+      "Na pista de curling, depois de recrutado, nos dias em que não há rival de curling definido. Com o deck inicial, você vence cerca de 8 a cada 10 duelos. Primeira vitória: a carta de Penguinmon (Novato, gelo, 870 HP, ○300 △210 ×0; efeito do ×: contra no △; apoio: +200 no ○).",
+      "No balcão do restaurante, depois de recrutado, nos dias em que é o cozinheiro, depois da primeira saudação. Com o deck inicial, você vence cerca de 7 a cada 10 duelos. Primeira vitória: a carta de Meramon (Campeão, fogo, 1290 HP, ○450 △310 ×0; efeito do ×: contra no ○; apoio: +400 se a cor combina).",
+      "Na parte baixa da Cidade Arquivo à noite, depois de recrutado e de você falar com ele pela primeira vez. Com o deck inicial, você vence cerca de 6 a cada 10 duelos. Primeira vitória: a carta de Bakemon (Campeão, trevas, 1370 HP, ○510 △350 ×0; efeito do ×: impacto; apoio: +200 no seu ataque).",
+      "No Transporte Birdra, depois de recrutado. Com o deck inicial, você vence cerca de 4 a cada 10 duelos. Primeira vitória: a carta de Leomon (Campeão, raro, 1250 HP, ○490 △380 ×0; efeito do ×: contra no ×; apoio: dobro com metade do HP ou menos).",
+      "Myotismon.  No mapa de cima da Cidade Arquivo entre 00:00 e 05:00, já avançada a história: depois de escolher \"Deixe-o descansar.\" para o Lorde Cinza no laboratório, ou mais tarde na mansão se SkullGreymon foi mantido. Com o deck inicial, você vence cerca de 3 a cada 10 duelos. Primeira vitória: a carta de Myotismon (Perfeito, trevas, 2000 HP, ○660 △480 ×330; efeito do ×: bloqueio; apoio: zera o ○ do rival).",
+      "Na Usina elétrica à noite, das 19:00 às 07:00, depois de recrutado. Com o deck inicial, você vence cerca de 2 a cada 10 duelos. Primeira vitória: a carta de Andromon (Perfeito, raro, 1930 HP, ○650 △430 ×0; efeito do ×: impacto; apoio: ataque do rival -300).",
+      "Na Casa de Jijimon, depois de recrutado. Com o deck inicial, você vence cerca de 2 a cada 10 duelos. Primeira vitória: a carta de Monzaemon (Perfeito, natureza, 1850 HP, ○640 △480 ×320; efeito do ×: ataca primeiro; apoio: zera o ○ do rival).",
+      "Sempre na Casa de Jijimon. Com o deck inicial, você vence cerca de 8 a cada 10 duelos. Primeira vitória: a carta de Botamon (Novato, fogo, 500 HP, ○150 △100 ×70; efeito do ×: dreno; apoio: +300 no seu ataque).",
+      "Sempre na Casa de Jijimon (a outra sala). Com o deck inicial, você vence cerca de 8 a cada 10 duelos. Primeira vitória: a carta de Tokomon (Novato, raro, 470 HP, ○140 △90 ×70; efeito do ×: bloqueio; apoio: +30 pontos de evolução).",
+      "Sempre no Depósito de Itens. Com o deck inicial, você vence cerca de 7 a cada 10 duelos. Primeira vitória: a carta de Poyomon (Novato, natureza, 470 HP, ○150 △110 ×80; efeito do ×: ataca primeiro; apoio: +20 pontos de evolução).",
+      "Sempre na Loja de Itens. Com o deck inicial, você vence cerca de 9 a cada 10 duelos. Primeira vitória: a carta de Punimon (Novato, natureza, 480 HP, ○170 △120 ×80; efeito do ×: ataca primeiro; apoio: cura 300 HP).",
+      "Sempre no Ginásio Verde. Com o deck inicial, você vence cerca de 8 a cada 10 duelos. Primeira vitória: a carta de Koromon (Novato, fogo, 450 HP, ○150 △100 ×70; efeito do ×: dreno; apoio: +20 pontos de evolução).",
+      "Caverna de Lava: o primeiro DemiMeramon. Com o deck inicial, você vence cerca de 5 a cada 10 duelos. Primeira vitória: a carta de DemiMeramon (Novato, fogo, 500 HP, ○180 △130 ×90; efeito do ×: ataca primeiro; apoio: +300 no seu ataque).",
+      "Montanha de Lixo: um dos três Sukamon. Com o deck inicial, você vence cerca de 2 a cada 10 duelos. Primeira vitória: a carta de Sukamon (Campeão, trevas, 1320 HP, ○500 △340 ×0; efeito do ×: impacto; apoio: +400 se a cor combina).",
+      "Vila Volume: o primeiro Gekomon. Com o deck inicial, você vence cerca de 4 a cada 10 duelos. Primeira vitória: a carta de Gekomon (Campeão, gelo, 1330 HP, ○480 △310 ×170; efeito do ×: zera ○; apoio: +400 se a cor combina).",
+      "Na Caverna Ancestral. Com o deck inicial, você vence cerca de 5 a cada 10 duelos. Primeira vitória: a carta de Drimogemon (Campeão, natureza, 1250 HP, ○520 △340 ×180; efeito do ×: zera ×; apoio: anula o efeito do × do rival).",
+      "Terra dos Besouros. Não é o Kabuterimon que você pode recrutar, mas outro que vive lá. Com o deck inicial, você vence cerca de 3 a cada 10 duelos. Primeira vitória: a carta de Kabuterimon (Campeão, natureza, 1410 HP, ○460 △300 ×0; efeito do ×: contra no ○; apoio: zera o × do rival).",
+      "Terra dos Besouros. Não é o Kuwagamon que você pode recrutar, mas outro que vive lá. Com o deck inicial, você vence cerca de 5 a cada 10 duelos. Primeira vitória: a carta de Kuwagamon (Campeão, natureza, 1410 HP, ○470 △300 ×0; efeito do ×: contra no ○; apoio: anula o efeito do × do rival).",
+      "Monochromon.  Região Glacial Antiga, depois de zerar o jogo. Com o deck inicial, você vence cerca de 2 a cada 10 duelos. Primeira vitória: a carta de Monochromon (Campeão, natureza, 1330 HP, ○440 △340 ×220; efeito do ×: bloqueio; apoio: +400 se a cor combina).",
+      "Saberdramon.  Região Glacial Antiga, depois de zerar o jogo. Com o deck inicial, você vence cerca de 2 a cada 10 duelos. Primeira vitória: a carta de Saberdramon (Campeão, fogo, 1230 HP, ○530 △380 ×0; efeito do ×: impacto; apoio: +200 no seu ataque)."
+    ],
+    "spoiler_paragraphs": [
+      12,
+      19,
+      33,
+      34
+    ]
+  },
+  "medals": {
+    "title": "Medalhas",
+    "summary": "As 30 medalhas, quais opções escondem algumas e onde vê-las.",
+    "spoiler_paragraphs": [
+      2
+    ],
+    "paragraphs": [
+      "A página Medalhas fica na aba Jogador do menu de pausa. A página as ordena das metas do jogo original até as que Horizon acrescenta. As medalhas são um registro: nenhuma dá um item, embora criar todos os Digimon originais também aumente o nível do seu tamer, como sempre fez.",
+      "Uma medalha que exige algo desligado em OPTIONS fica oculta e não pode ser conquistada enquanto isso: Mestre Horizon com NOVOS DIGIMON desligado, Cidade Horizon com HIST. EXTRA desligada e Coleção Completa com NOVAS CARTAS desligado. As medalhas já conquistadas são mantidas.",
+      "As medalhas, na ordem da página: Cidade Clássica: Os 50 moradores originais vivem na cidade; Auge Clássico: Alcance o limite original dos atributos (HP e MP 9999, o resto 999); Técnicas Clássicas: Aprendeu as 57 técnicas do jogo original; Mestre Clássico: Criou todos os 61 Digimon do jogo original; Coleção Clássica: Todas as cartas do jogo original; Rico: Juntou 999999 Bits; Pescador: Pescou 100 peixes ao todo; Campeão da arena: Venceu 100 lutas de torneio; Copas de Classe: Venceu todas as Copas de Classe (E, D, C, B, A, S); Copas de Versão: Venceu todas as Copas de Versão (V1, V2, V3, V4, V0, VH); Copas de Tipo: Venceu todas as Copas de Tipo (Dino, Asa, Animal, Humana, Aberração, Besouro); Especialidades Clássicas: Venceu todas as Copas de Especialidade originais (Fogo, Luta, Trovão, Gaia, Gelo, Metal, Suja); Curling Perfeito: Pontuação perfeita no curling; Final: Venceu Analogman; 10 Anos: 270 dias desde o início da sua jornada; Último Adeus: Deu descanso a um parceiro que partiu; Mestre Treinador: Chegou ao nível 10 de Treinador; Lenda do Curling: Venceu a Copa Lenda; Cidade Horizon: Todos os moradores, antigos e novos, vivem na cidade; Mestre Horizon: Criou todos os Digimon; Mestre de Técnicas: Aprendeu todas as técnicas; Quebra-Limites: Alcance o limite verdadeiro dos atributos (HP e MP 12000, o resto 1200); Mestre das Cartas: Venceu todos os rivais de cartas; Coleção Completa: Todas as cartas, antigas e novas; Copas de Atributo: Venceu todas as Copas de Atributo (Dados, Vacina, Vírus); Copas de Campo: Venceu todas as Copas de Campo; Especialidades Horizon: Venceu todas as Copas de Especialidade (Fogo, Luta, Trovão, Gaia, Gelo, Metal, Suja, Trevas, Luz, Água, Lâmina, Rocha); Quebra-Caos: Derrotou o Senhor do Caos; Novo Começo: Recomeçou a aventura em um Novo jogo+; Segunda Jornada: Salvou a ilha de novo em um Novo jogo+."
+    ]
+  },
+  "tamer-looks": {
+    "title": "O visual do seu tamer",
+    "summary": "Menino ou menina, pele, cabelo, roupas e mochila, livres para mudar a qualquer hora.",
+    "paragraphs": [
+      "Em um jogo novo, Jijimon pergunta se você é menino ou menina depois de suas sete perguntas, e a página Visual se abre. Depois ela fica na aba Jogador do menu de pausa, ao lado do seu nome. Mudar o visual é grátis, funciona a qualquer hora e fica guardado no save.",
+      "Esquerda e direita mudam a linha destacada, L1 e R1 giram o tamer, confirmar salva e cancelar descarta. As linhas são Tamer (menino ou menina, que define o rosto, as mãos e as roupas oferecidas), Pele (seis tons), penteado e cor do cabelo, Camiseta, Calça, Sapatos e Mochila, cada uma com sua cor.",
+      "Toda linha mantém o original como primeira escolha: o gorro, a camiseta, a calça, os sapatos e a mochila do tamer original. Há onze penteados além do gorro e da cabeça careca, vinte cores de cabelo, quinze camisetas, oito calças incluindo shorts e saia, nove pares de sapatos e cinco mochilas, ou nenhuma. As roupas vêm em dezesseis cores."
+    ]
+  },
+  "cheats": {
+    "title": "O menu Truques",
+    "summary": "Um menu de testes para experimentar: o que cada linha faz.",
+    "paragraphs": [
+      "Ponha TRUQUES em SIM nas OPTIONS do título. No campo, pause com START e aperte SELECT; a caixa de pausa lembra com “SELECT: truques”. O menu serve para testes e para quem quer explorar; ele altera seu save como qualquer outra jogada, então guarde uma cópia do cartão de memória.",
+      "As linhas: Adicionar 10000 Bits, Atender necessidades, Editar Digimon, Digievoluir Digimon, Teleportar ao mapa, Curar Digimon, Atalhos com SELECT, Salvar jogo, Carregar jogo, Voltar ao menu principal, Morrer de velhice, Aprender técnica, Aprender todas as técnicas e Desbloquear tabela de evolução. Morrer de velhice pergunta antes e é uma morte natural, então você escolhe o ovo. Com os atalhos com SELECT ligados, segurar SELECT e apertar L1 ou R1 troca o parceiro, e L2 ou R2 salta entre mapas.",
+      "No editor, esquerda e direita mudam um valor pelo passo e cima e baixo mudam o passo; L1 e R1 somam ou tiram 10, L2 e R2 100. O tempo de vida não pode ficar abaixo de uma hora. As listas longas dão a volta, e esquerda e direita saltam dez linhas."
+    ]
+  }
+}
