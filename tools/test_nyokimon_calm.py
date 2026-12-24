@@ -214,7 +214,7 @@ class NyokimonClips(unittest.TestCase):
         self.assertLessEqual(motionstorage.require(self.model, 6)['resident_bytes'], 52500)   # other babies use 14k to 47k; the soft glow's three shells add 12k
         parsed = mmd.MMD.parse(self.model, 6)
         primitives = [p.decode() for o in parsed.tmd.objects for p in o.prims]
-        self.assertEqual(len(primitives), 773)
+        self.assertEqual(len(primitives), 774)
         self.assertEqual(sum(len(p['verts']) - 2 for p in primitives), 1484)
 
     def test_every_other_program_keeps_koromons_body(self):

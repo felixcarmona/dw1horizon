@@ -63,82 +63,74 @@ def talk():    # section 10
 @savanna.on_use(1)
 def use1():    # section 81
     tamer.turn(1536)
-    while True:
-        narrator.say(t81.vend_prompt)
-        match choose(a=t81.vend_buy0, b=t81.vend_buy1, more=t81.vend_more):
-            case "a":
-                if bits < 118:
-                    narrator.say(t81.vend_poor)
-                    return
-                give(Item.SmRecovery)
-                if engine.item_did_not_fit:
-                    narrator.say(t81.vend_full)
-                    return
-                take(bits=118)
-                narrator.say(t81.vend_getSmRecovery)
-                roll = random.roll(99)
-                if roll < 9:
-                    give(Item.DoubleFlop)
-                    if not engine.item_did_not_fit:
-                        narrator.say(t81.vend_bonus)
+    narrator.say(t81.vend_prompt)
+    match narrator.choose(a=t81.vend_buy0, b=t81.vend_buy1, c=t81.vend_buy2, d=t81.vend_buy3):
+        case "a":
+            if bits < 118:
+                narrator.say(t81.vend_poor)
                 return
-            case "b":
-                if bits < 318:
-                    narrator.say(t81.vend_poor)
-                    return
-                give(Item.MedRecovery)
-                if engine.item_did_not_fit:
-                    narrator.say(t81.vend_full)
-                    return
-                take(bits=318)
-                narrator.say(t81.vend_getMedRecovery)
-                roll = random.roll(99)
-                if roll < 9:
-                    give(Item.DoubleFlop)
-                    if not engine.item_did_not_fit:
-                        narrator.say(t81.vend_bonus)
+            give(Item.SmRecovery)
+            if engine.item_did_not_fit:
+                narrator.say(t81.vend_full)
                 return
-            case "more":
-                narrator.say(t81.vend_prompt)
-                match choose(a=t81.vend_buy2, b=t81.vend_buy3, back=t81.vend_back):
-                    case "a":
-                        if bits < 218:
-                            narrator.say(t81.vend_poor)
-                            return
-                        give(Item.MPFloppy)
-                        if engine.item_did_not_fit:
-                            narrator.say(t81.vend_full)
-                            return
-                        take(bits=218)
-                        narrator.say(t81.vend_getMPFloppy)
-                        roll = random.roll(99)
-                        if roll < 9:
-                            give(Item.DoubleFlop)
-                            if not engine.item_did_not_fit:
-                                narrator.say(t81.vend_bonus)
-                        return
-                    case "b":
-                        if bits < 500:
-                            narrator.say(t81.vend_poor)
-                            return
-                        give(Item.MediumMP)
-                        if engine.item_did_not_fit:
-                            narrator.say(t81.vend_full)
-                            return
-                        take(bits=500)
-                        narrator.say(t81.vend_getMediumMP)
-                        roll = random.roll(99)
-                        if roll < 9:
-                            give(Item.DoubleFlop)
-                            if not engine.item_did_not_fit:
-                                narrator.say(t81.vend_bonus)
-                        return
-                    case "back":
-                        pass
-                    case _:
-                        return
-            case _:
+            take(bits=118)
+            narrator.say(t81.vend_getSmRecovery)
+            roll = random.roll(99)
+            if roll < 9:
+                give(Item.DoubleFlop)
+                if not engine.item_did_not_fit:
+                    narrator.say(t81.vend_bonus)
+            return
+        case "b":
+            if bits < 318:
+                narrator.say(t81.vend_poor)
                 return
+            give(Item.MedRecovery)
+            if engine.item_did_not_fit:
+                narrator.say(t81.vend_full)
+                return
+            take(bits=318)
+            narrator.say(t81.vend_getMedRecovery)
+            roll = random.roll(99)
+            if roll < 9:
+                give(Item.DoubleFlop)
+                if not engine.item_did_not_fit:
+                    narrator.say(t81.vend_bonus)
+            return
+        case "c":
+            if bits < 218:
+                narrator.say(t81.vend_poor)
+                return
+            give(Item.MPFloppy)
+            if engine.item_did_not_fit:
+                narrator.say(t81.vend_full)
+                return
+            take(bits=218)
+            narrator.say(t81.vend_getMPFloppy)
+            roll = random.roll(99)
+            if roll < 9:
+                give(Item.DoubleFlop)
+                if not engine.item_did_not_fit:
+                    narrator.say(t81.vend_bonus)
+            return
+        case "d":
+            if bits < 500:
+                narrator.say(t81.vend_poor)
+                return
+            give(Item.MediumMP)
+            if engine.item_did_not_fit:
+                narrator.say(t81.vend_full)
+                return
+            take(bits=500)
+            narrator.say(t81.vend_getMediumMP)
+            roll = random.roll(99)
+            if roll < 9:
+                give(Item.DoubleFlop)
+                if not engine.item_did_not_fit:
+                    narrator.say(t81.vend_bonus)
+            return
+        case _:
+            return
 
 @savanna.on_use(2)
 def use2():    # section 82

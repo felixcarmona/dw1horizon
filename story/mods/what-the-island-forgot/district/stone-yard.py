@@ -1,16 +1,24 @@
 # 357, the Stone Yard: the Works' first outdoor screen (design/district-proposals.md, concept 3), a file of its own
 # because its stairs run a script.
 from dw import *
-from ..state import new_challenger, CH_DIGMON
+from dw.text import text
+from ..state import new_challenger, CH_DIGMON, CARD_RIVAL_KOROMON
+t5 = text.s108.sec5
 
 stone_yard = new_screen(357, map="build/what-the-island-forgot-maps/screens/BARR01.MAP")
 # the resident: Digmon in the yard (the Drill Tunnel), standing here once beaten where it lived
 digmon = stone_yard.npc(Species.Digmon, at=(-1200, -2000), range=0, when=recruited(Species.Digmon))
 
+# Koromon: its own place is the Green Gym, but once Kotemon is recruited (and moves into the gym) it stays on Digmon's map, here, a
+# few steps east of it in the open yard. Its talk and its card rival duel are the gym's own (city/green-gym.py).
+koromon = stone_yard.npc(Species.Koromon, at=(-800, -1800), range=0, when=recruited(Species.Kotemon))
+
 
 # Resident challenges (content/tables/resident-challenges.json): the day it is out waiting at its old spot, it is not here.
 @stone_yard.on_enter
-def challenger_out():
+def enter():
+    if pstat(139) == 4:           # a card duel offer turned down: it comes back when the screen loads again
+        pstat(139).set(0)
     engine.music_mode.set(0)
     music(28)                     # File City's, as on the city's own screens
     if new_challenger == CH_DIGMON:
@@ -20,6 +28,35 @@ def challenger_out():
 @digmon.on_talk
 def talk():
     say("Every stone of this yard I set myself.", "In the tunnels nobody came back to thank me. Here you all walk on it.")
+
+
+@koromon.on_talk
+def talk():    # the card rival's offer first, then the gym's own Koromon talk (base s108 section 5)
+    if pstat(162) != 0 and not trigger(CARD_RIVAL_KOROMON) and pstat(139) != 4:
+        tamer.say(t("card_duel.offer"))
+        if ask(yes=text.s219.sec51.m2.o0, no=text.s219.sec51.m0.o1):
+            pstat(138).set(29)
+            jump_to_script(219, 52)
+        pstat(139).set(4)
+    if engine.prosperity >= 40:
+        say(t5.u0)
+        return
+    if engine.prosperity >= 20:
+        say(t5.u1)
+        return
+    if engine.prosperity >= 5:
+        say(t5.u2)
+        return
+    say(t5.u3)
+    match choose(a=t5.m0.o0, b=t5.m0.o1, c=t5.m0.o2):
+        case "a":
+            say(t5.u4)
+            return
+        case "b":
+            say(t5.u5)
+            say(t5.u6)
+            return
+    say(t5.u7)
 
 
 # The Stone Yard's north stairs (their tiles run step 0) go up to the gate in the lower town's hedge (maps/twnb-gate.py: exit 7

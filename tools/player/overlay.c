@@ -615,9 +615,8 @@ static bool disk_open;
 static uint16_t touch_prev_turbo, turbo_mask, turbo_fired;
 static SDL_FingerID ff_finger, turbo_finger;
 static bool ff_held, ff_locked, turbo_held;
-static Uint32 ff_down_at, ff_tap_at;
+static Uint32 ff_down_at;
 #define FF_TAP_MS 280      /* a press this short is a tap */
-#define FF_DOUBLE_MS 350   /* two taps this close lock fast-forward on */
 #define TURBO_ELIGIBLE ((1u << RETRO_DEVICE_ID_JOYPAD_X) | (1u << RETRO_DEVICE_ID_JOYPAD_B) | \
                         (1u << RETRO_DEVICE_ID_JOYPAD_Y) | (1u << RETRO_DEVICE_ID_JOYPAD_A) | \
                         (1u << RETRO_DEVICE_ID_JOYPAD_L) | (1u << RETRO_DEVICE_ID_JOYPAD_R) | \
@@ -877,7 +876,7 @@ void overlay_layout_load(const char *line) {
 #define MOUSE_FINGER ((SDL_FingerID)-0x4d4f5553)   /* the left mouse button, played as one more finger */
 
 bool overlay_fast(void) { return ff_held || ff_locked; }
-void overlay_fast_off(void) { ff_held = ff_locked = false; ff_tap_at = 0; }
+void overlay_fast_off(void) { ff_held = ff_locked = false; }
 void overlay_touch_release(void) {
   ff_held = turbo_held = disk_open = false; touch_prev_turbo = 0;
   memset(fingers, 0, sizeof fingers);
@@ -892,7 +891,7 @@ static bool extra_event(const SDL_Event *e, int ww, int wh) {
     if (e->type == SDL_FINGERUP) {
       Uint32 now = SDL_GetTicks();
       ff_held = false;
-      ff_tap_at = !ff_locked && now - ff_down_at < FF_TAP_MS ? now : 0;
+      if (now - ff_down_at < FF_TAP_MS) ff_locked = true;   /* a tap switches it on (and stays); a longer press is fast-forward while it lasts */
     }
     return true;
   }
@@ -909,8 +908,7 @@ static bool extra_event(const SDL_Event *e, int ww, int wh) {
   if (on_button(&controls[12], x, y)) { disk_open = !disk_open; return true; }
   if (!ff_held && on_button(&controls[10], x, y)) {
     Uint32 now = SDL_GetTicks();
-    if (ff_locked) { ff_locked = false; ff_tap_at = 0; return true; }   /* one tap unlocks */
-    if (ff_tap_at && now - ff_tap_at <= FF_DOUBLE_MS) { ff_locked = true; ff_tap_at = 0; return true; }
+    if (ff_locked) { ff_locked = false; return true; }   /* a tap while it is on switches it off */
     ff_held = true; ff_finger = id; ff_down_at = now;
     return true;
   }
@@ -1611,10 +1609,10 @@ int overlay_touch_selftest(void) {
     test_is(overlay_fast() && test_bits() == cross, "fast-forward held while another finger presses Cross");
     test_up(2); SDL_Delay(300); test_up(1);
     test_is(!overlay_fast(), "a held fast-forward ends with the finger");
-    test_down(1, ff); test_up(1); test_down(1, ff); test_up(1);
-    test_is(overlay_fast(), "two taps lock fast-forward");
     test_down(1, ff); test_up(1);
-    test_is(!overlay_fast(), "one tap unlocks it");
+    test_is(overlay_fast(), "one tap switches fast-forward on");
+    test_down(1, ff); test_up(1);
+    test_is(!overlay_fast(), "another tap switches it off");
     test_down(1, ff);
     overlay_touch_release();
     test_is(!overlay_fast(), "a lost finger (focus, background) does not keep fast-forward on");

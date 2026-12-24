@@ -84,7 +84,7 @@ class VendingEconomy(unittest.TestCase):
         self.assertEqual((1500, {69: 1}, {798}), bought[:3])
         self.assertEqual((0, {}, {798}), run_handler(source, ('b',), 99, flags=bought[2])[:3])
         self.assertEqual((1000, {45: 1}, {798, 799}),
-                         run_handler(source, ('more', 'a'), 99, flags=bought[2])[:3])
+                         run_handler(source, ('c',), 99, flags=bought[2])[:3])
         self.assertEqual((1500, {69: 1}, {798}), run_handler(source, ('b',), 99, flags=())[:3])
 
 
