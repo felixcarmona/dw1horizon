@@ -260,7 +260,7 @@ mod's `state.py`). "Not now" goes on into the resident's own talk and the offer 
 | Botamon | Jijimon's house (206) | always |
 | Poyomon | the Item Keeper | always |
 | Punimon | the Item Shop | always |
-| Koromon | the Green Gym | always |
+| Koromon | the Green Gym; the Stone Yard (357) once Kotemon is recruited | always |
 | Tokomon | Jijimon's house (205) | always |
 | DemiMeramon | Lava Cave (33), the first one | always |
 | Sukamon | Trash Mountain (165), one of the three | always |
