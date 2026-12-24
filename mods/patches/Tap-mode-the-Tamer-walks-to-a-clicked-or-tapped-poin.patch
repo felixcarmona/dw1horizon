@@ -1,4 +1,4 @@
-From c17cf4a651922e624a44bd70f942066e0645c249 Mon Sep 17 00:00:00 2001
+From 5143511d32d31b2228914a44d8afa412000839ab Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -27,7 +27,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/main/mod_lab_menu.inc       |   40 +-
  src/main/mod_qol.c              |   11 +
  src/main/mod_tapexits.inc       |  400 ++++++
- src/main/mod_tapmod.c           | 1109 +++++++++++++++++
+ src/main/mod_tapmod.c           | 1113 +++++++++++++++++
  src/main/mod_tapnav.inc         |  632 ++++++++++
  src/main/model.c                |    2 +
  src/main/new_game.c             |    5 +-
@@ -43,7 +43,7 @@ Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
  src/std/std_main.c              |    2 +
  src/trn/trn_block.h             |   12 +-
  src/vs/vs_combat.c              |    2 +
- 38 files changed, 5605 insertions(+), 98 deletions(-)
+ 38 files changed, 5609 insertions(+), 98 deletions(-)
  create mode 100644 src/main/mod_tapexits.inc
  create mode 100644 src/main/mod_tapmod.c
  create mode 100644 src/main/mod_tapnav.inc
@@ -2727,10 +2727,10 @@ index 000000000..ed3c5a88a
 +};
 diff --git a/src/main/mod_tapmod.c b/src/main/mod_tapmod.c
 new file mode 100644
-index 000000000..a39cf2bfc
+index 000000000..273ac344f
 --- /dev/null
 +++ b/src/main/mod_tapmod.c
-@@ -0,0 +1,1109 @@
+@@ -0,0 +1,1113 @@
 +/* PORTALS (tap mode): a map's exits lie on its outermost tiles, where a finger hardly lands, so each gets a portal a
 + * little way in; touching it takes that exit. The battle heap has no room for this code, and tap mode needs the 8 MB
 + * machine anyway: it is linked into extra RAM (.TAP, config/us/overlay.ld) and read from TAPMOD.BIN (tamer.c). */
@@ -3071,7 +3071,7 @@ index 000000000..a39cf2bfc
 +{
 +	static const int8_t step[8][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } };
 +	int32_t v = MAP_COLLISION_DATA[start], head = 0, tail = 0, patch, i, k, x, y, n, a, at = -1, seen = -1, worst = 0x7fffffff;
-+	int32_t sx = 0, sy = 0, bd = 0x7fffffff, d;
++	int32_t sx = 0, sy = 0, bd = 0x7fffffff, d, pass;
 +
 +	PORTAL_QUEUE[tail++] = start;
 +	PORTAL_SEEN[start] = 1;
@@ -3122,38 +3122,41 @@ index 000000000..a39cf2bfc
 +			a = PORTAL_QUEUE[i];
 +		}
 +	}
-+	/* else out from its middle, ring by ring */
++	/* else out from its middle, ring by ring: for a tile the camera shows whole, and where the map has none (a side
++	 * view's floor runs along the picture's edge) for the least hidden one */
 +	PORTAL_QUEUE[patch] = a;
-+	for (head = patch, tail = patch + 1, d = 0; d < 30 && d < worst && head < tail; d++) {
-+		for (n = tail; head < n; head++) {
-+			i = PORTAL_QUEUE[head];
-+			if (portalShows(i) && portalFree(i, v)) {
-+				k = portalCover(i);
-+				k = (k > PORTAL_CLEAR ? 3 * (k - PORTAL_CLEAR) : 0) + d + (portalWall(i) ? 100 : 0);
-+				if (k < worst) { /* near and in sight: each point hidden beyond the few costs two tiles of walking */
-+					worst = k;
-+					seen = i;
++	for (pass = 0; pass < 2 && seen < 0; pass++) {
++		for (head = patch, tail = patch + 1, d = 0; d < 30 && d < worst && head < tail; d++) {
++			for (n = tail; head < n; head++) {
++				i = PORTAL_QUEUE[head];
++				if ((pass || portalShows(i)) && portalFree(i, v)) {
++					k = portalCover(i);
++					k = (k > PORTAL_CLEAR ? 3 * (k - PORTAL_CLEAR) : 0) + d + (portalWall(i) ? 100 : 0);
++					if (k < worst) { /* near and in sight: each point hidden beyond the few costs two tiles of walking */
++						worst = k;
++						seen = i;
++					}
 +				}
-+			}
-+			for (k = 0; k < 4; k++) {
-+				x = i % 100 + step[k][0];
-+				y = i / 100 + step[k][1];
-+				if (x < 0 || x >= 100 || y < 0 || y >= 100) {
-+					continue;
-+				}
-+				a = y * 100 + x;
-+				/* over any ground he can walk, another trigger's too: a script's strip often lies across the way to an
-+				 * exit, and the portal belongs on the open ground before it, not shut in behind it */
-+				if (!(PORTAL_SEEN[a] & 2) && tail < 10000 && MAP_COLLISION_DATA[a] >= 0) {
-+					PORTAL_SEEN[a] |= 2;
-+					PORTAL_QUEUE[tail++] = a;
++				for (k = 0; k < 4; k++) {
++					x = i % 100 + step[k][0];
++					y = i / 100 + step[k][1];
++					if (x < 0 || x >= 100 || y < 0 || y >= 100) {
++						continue;
++					}
++					a = y * 100 + x;
++					/* over any ground he can walk, another trigger's too: a script's strip often lies across the way to an
++					 * exit, and the portal belongs on the open ground before it, not shut in behind it */
++					if (!(PORTAL_SEEN[a] & 2) && tail < 10000 && MAP_COLLISION_DATA[a] >= 0) {
++						PORTAL_SEEN[a] |= 2;
++						PORTAL_QUEUE[tail++] = a;
++					}
 +				}
 +			}
 +		}
-+	}
-+	for (i = patch; i < tail; i++) { /* the next patch searches afresh */
-+		n = PORTAL_QUEUE[i];
-+		PORTAL_SEEN[n] = (PORTAL_SEEN[n] & 1) | (MAP_COLLISION_DATA[n] == v); /* (another exit's patch already placed stays so) */
++		for (i = patch; i < tail; i++) { /* the next patch searches afresh */
++			n = PORTAL_QUEUE[i];
++			PORTAL_SEEN[n] = (PORTAL_SEEN[n] & 1) | (MAP_COLLISION_DATA[n] == v); /* (another exit's patch already placed stays so) */
++		}
 +	}
 +	a = PORTAL_QUEUE[patch]; /* (its middle) */
 +	if (at < 0) {
@@ -3165,7 +3168,7 @@ index 000000000..a39cf2bfc
 +		pick[0] = v;
 +		pick[1] = PORTAL_QUEUE[patch];
 +		pick[2] = at;
-+		pick[3] = portalCover(PORTAL_QUEUE[patch]);
++		pick[3] = portalCover(PORTAL_QUEUE[patch]) + (pass > 1 ? 100 : 0); /* (+100: no tile was in full sight) */
 +		pick[4] = portalCover(at);
 +	}
 +	/* two exits one behind the other get one portal: a script's, which the Tamer meets first */
@@ -3322,6 +3325,7 @@ index 000000000..a39cf2bfc
 +	if (CURRENT_SCREEN == DIRT_SCREEN) {
 +		sum = sum * 31 + (readPStat(DIRT_PSTAT) == 2) * 2 + (readPStat(POND_DUG) >= 2);
 +	}
++	sum = sum * 31 + (isTriggerSet(224) != 0); /* (Whamon joins on the very screen his ferry back leaves from) */
 +	for (i = 0; i < 188; i++) {
 +		sum = sum * 31 + (MAP_TILE_DATA.objects[i].flag & 1);
 +	}
