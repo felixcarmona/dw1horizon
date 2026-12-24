@@ -195,6 +195,8 @@ class QuizTest(unittest.TestCase):
             hooks = (Q.ROOT / 'story/base/maphead/hooks.py').read_text(encoding='utf-8')
             for chaos in ('ChaosGreymon', 'ChaosSeadramon', 'ChaosPiedmon'):
                 hooks = hooks.replace('Species.' + chaos, 'Species.Machinedramon')
+            # nor can the original engine ask whether Kotemon (351) is recruited (Green Gym, 2c689c184): the legacy table asks for Koromon
+            hooks = hooks.replace('recruited(Species.Kotemon)', 'recruited(Species.Koromon)')
             (base / 'maphead' / 'hooks.py').write_text(hooks, encoding='utf-8')
             shutil.copy(Q.ROOT / 'story/base/names.dws', base)
             # (the story's MAPHEAD no longer fits the disc's own 25000-byte buffer, 27466 bytes: every shipped build compiles it

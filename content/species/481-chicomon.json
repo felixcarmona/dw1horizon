@@ -3,7 +3,6 @@
   "name": "Chicomon",
   "_source": "hand-made mesh and texture on DW1 Botamon's skeleton and animations (tools/models/babies, content/modeldelta/babies.json)",
   "level": "fresh",
-  "off_chart": true,
   "vanilla_as": 1,
   "attribute": "data",
   "specialties": ["battle", null, null],
@@ -24,6 +23,7 @@
   "condition_bubble": [0, -62, 0, 2],
   "effect_origins": [[2, 0, 20, -108, 2, 0, 17, -99]],
   "wild": {"hp": 500, "mp": 500, "off": 50, "def": 50, "speed": 50, "brain": 50, "bits": 100},
+  "off_chart": true,
   "partner": {
     "voice": 0,
     "hunger_hours": [],
