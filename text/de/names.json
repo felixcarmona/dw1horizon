@@ -1806,5 +1806,12 @@
  "species.294.role": "Macht zur Variante",
  "species.321.role": "Lehrt dir Techniken",
  "species.351.role": "Übt mit dir",
- "species.353.role": "Öffnet den Kleiderladen"
+ "species.353.role": "Öffnet den Kleiderladen",
+ "main.QOL_STR_REST_DAY": " Tag",
+ "main.QOL_STR_REST_DAYS": " Tage",
+ "main.QOL_STR_REST_HOUR": " Stunde",
+ "main.QOL_STR_REST_HOURS": " Stunden",
+ "main.QOL_STR_REST_AND": " und ",
+ "shop.STR_REST_HOUR": "Aufwachen um",
+ "shop.STR_REST_DAYS": "Tage Ruhe"
 }

@@ -87,6 +87,7 @@ These escapes are also accepted in story text. An id in a name escape is a
 | `{digimon N}` `{move N}` `{item N}` | `07/08/09 N` | name of the Digimon / move / item whose id is **in pstat N** |
 | `{bgm N}` `{cup N}` | `11/12 N` | name of the music track / tournament in pstat N |
 | `{money}` `{merit}` `{shopvar}` | `0A 00`, `0B 00`, `10 00` | bits, merit, `SHOP_VARIABLE` |
+| `{resttime N}` | `1D N` | the hours in pstat N as "2 days and 3 hours" (a zero part left out, singular and plural, the words per language: `main.QOL_STR_REST_*`); up to 255 hours |
 | `{cupswon}` `{wins}` `{losses}` | `13/14/15 00` | tournament counters |
 | `{tab N}` `{tab11 N}` `{half N}` | `0C/0E/0F N` | tabs and half space |
 | `{pos16 N}`…`{pos1c N}` | `16`–`1C N` | fixed menu columns (USA only) |

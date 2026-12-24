@@ -467,6 +467,9 @@ def expand_references(row, names, species, cards, cache=None):
             if named and prefix + str(named[0][1]) in names:
                 return names[prefix + str(named[0][1])]
             return longest(value for key, value in names.items() if key.startswith(prefix))
+        if kind == 'resttime':      # the longest time it can say: "6 days and 23 hours" in the language's own words
+            word = lambda key, english: names.get('main.QOL_STR_REST_' + key, english)
+            return '6' + word('DAYS', ' days') + word('AND', ' and ') + '23' + word('HOURS', ' hours')
         digits = {'money': 6, 'merit': 4, 'pstat': 3, 'shopvar': 5,
                   'cupswon': 3, 'wins': 3, 'losses': 3}
         return '9' * digits[kind] if kind in digits else body

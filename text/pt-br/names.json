@@ -1806,5 +1806,12 @@
  "species.294.role": "Vira em variante",
  "species.321.role": "Ensina técnicas",
  "species.351.role": "Treina com você",
- "species.353.role": "Abre a loja de roupas"
+ "species.353.role": "Abre a loja de roupas",
+ "main.QOL_STR_REST_DAY": " dia",
+ "main.QOL_STR_REST_DAYS": " dias",
+ "main.QOL_STR_REST_HOUR": " hora",
+ "main.QOL_STR_REST_HOURS": " horas",
+ "main.QOL_STR_REST_AND": " e ",
+ "shop.STR_REST_HOUR": "Acordar às",
+ "shop.STR_REST_DAYS": "Dias de descanso"
 }
