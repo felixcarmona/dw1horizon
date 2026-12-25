@@ -12,11 +12,17 @@ comes back with the cursor still on Map.
   row is shorter), left and right walk the cells in reading order, both wrap; there is no dead cell. After the map closes the
   cursor is on Map again.
 - Never greyed: it is open whenever the menu is.
-- Icon: 20x20, hand-drawn pixel art of ours (a folded map with a route and a red pin), a small table in `game_menu.c` drawn as
-  flat rectangles (the icon sheet has no room); it blinks with the others when selected.
-- Label: `WMAP_STR_OPEN`, translated with the other World Map texts. Drawn in the game's font through the text area, in every language
-  (a pixel face of ours in the neighbours' look cost 1.3 KB of resident code, which the heap of the tightest screen, 115, does not
-  have once tap mode is in).
+- Icon: 20x20, pixel art of ours in the look of the menu's own (16 colours, a black outline with a drop shadow, shaded): a
+  folded map with a route and a red cross. The icon sheet (FI_INFO) has no room, so the two icons of the row and their
+  colours are tables in `game_menu.c` that the menu uploads into the text area under its own text row each time it draws its
+  text (rows 232..253, right of Year and Day); they are then drawn as the others are, as sprites. Selected, it blinks with
+  the others: a second, lighter row of colours.
+- Label: `WMAP_STR_OPEN`, translated with the other World Map texts, in the letters of the menu's own labels (the build's
+  `pixfont.py` LABEL6: black, six rows, a light edge one pixel down and right). `modMenuLabels` (in `mod_world_map.c`, but placed in MENU by `overlay.ld`, where the letters
+  cost nothing resident) makes the two labels as 32x7 cells each time MENU is read (`loadMenuOverlay`: the title, a save, a
+  language change), into 114 bytes the executable keeps. A word with a letter the face does not have, or wider than 32
+  pixels (Japanese, Chinese, an accented word), is drawn in the game's font instead, as are both until MENU has been read
+  in the language shown.
 - Flow: the entry reads MENU_REL like the Player page does (the menu stays up meanwhile), then `WMAP_REL.BIN` (the viewer's own
   overlay), calls `modWorldMap()`, and the menu redraws its text. No page is closed and reopened, so there is no blank frame on
   return. The viewer's code lies over the tail of EVL, so the Look page's magic is cleared and the next Look page reads EVL again.
@@ -37,14 +43,15 @@ In tap mode a tap on any cell the menu shows opens it, Map and Cheats included (
 Two views, switched with L1.
 
 **Area view.** One thumbnail per screen (the real background, about 1/12 scale) on a canvas that scrolls with the cursor. The D-pad
-moves the cursor to the neighbouring screen in that direction.
-- Links are yellow dotted lines. A link meets each tile at the tile's border, at the point nearest to the exit (the exit's place
+moves the cursor to the neighbouring screen in that direction. In tap mode a tap on a tile puts the cursor on it, and a tap on
+a hint of the bottom bar (Island / Area, Enter, Close) does what its button does.
+- Links are yellow lines (two pixels wide, with a black edge). A link meets each tile at the tile's border, at the point nearest to the exit (the exit's place
   on its picture, projected to the border; the middle of the side for a scripted one), with a small white mark on a visited tile,
   and nothing is drawn over a picture, the two it joins included. Tiles that face each other (neighbouring cells) are joined by one
   straight line; the others travel only in the gutters between the tiles, orthogonally, with a penalty for bends and for gutters
   other links use, and in a gutter every link keeps its own track: parallel stretches of different links stay 4 pixels apart (3 clear),
   the ends on one side of a tile are 5 apart, and links of one place may share a track (a trunk with branches). Links between the same
-  two places are one line, and a link's dots sit on the canvas' multiples of 5. `tools/world_map_route.py` lays them out (`route`
+  two places are one line. `tools/world_map_route.py` lays them out (`route`
   finds the gutters, `layout` the tangents, tracks and corners; the same code does the island's links) and `world_map.py check`
   fails when a link runs over any tile (as drawn with every place visited and with every one a "?"), when two parallel stretches
   of different links are closer than 4 pixels, or when a link needs a crossing it was not allowed (it reports the counts). The scripted
@@ -54,7 +61,7 @@ moves the cursor to the neighbouring screen in that direction.
   drawn only when both ends were entered.
 
 **Island view.** One 30x24 tile per area (the `areas` of the table: the original game's zones and Horizon's new ones, on a
-grid that follows the real geography), dotted links between connected areas routed in the gaps, and the same fog rule: an area is
+grid that follows the real geography), links between connected areas routed in the gaps, and the same fog rule: an area is
 visited when any of its screens was, and shown as a "?" when it is one link past a visited one. The picture of a visited area is
 the thumbnail of its representative place, shown only when the player has entered that very screen (else a plain tile, never an
 unseen scenery). The pin (a red drop, its point at the tamer's spot in the area view, at the tile's centre in the island) is on the area the tamer is in. The top bar has the area's name; Confirm opens the area view on that
@@ -102,8 +109,8 @@ starts or loads (new game, New Game+, a failed load), then read from the save. T
 The viewer is its own overlay, `WMAP_REL.BIN`, read at `OVL_WMAP_BASE` (0x80061000) when Map is confirmed, like the DUEL screen's:
 `utils.h` `WMAP_REL`, `utils2.c` (`wmap_START`, name, offsets), `file_table_us.c`, `us.mk` (`OVERLAY += WMAP`), `overlay.ld`, and the
 derive step (`facts.py`, `plan.py`) give it a copy per language like the other overlays (its words are in it). It lies above MENU
-(which `main.ld` limits to OVL_EVL_BASE + 0x800, ENDI's first sector: the game-clear save reads MENU over ENDI, and
-`start_ending` reads ENDI again before anything of it runs) and below FISH; nothing else is resident there during the field (EVL, ENDI,
+(which `main.ld` limits to OVL_EVL_BASE + 0x1000, ENDI's first two sectors and the viewer's base: the game-clear save reads MENU over ENDI, and
+`start_ending` reads the whole of ENDI again before anything of it runs; the labels' letters, 736 bytes, took MENU past the first sector) and below FISH; nothing else is resident there during the field (EVL, ENDI,
 EAB, FISH are read when used), except EVL's Look page tail, whose magic the viewer clears on return. Measured with 8 languages
 (en, es, pt-br, fr, it, ca, zh-hans, zh-hant) on top of tap mode's menus: `MENU_REL.BIN` 59,344 bytes against its limit of 59,392
 (48 free; 58,776 with en and es only, so each language costs about 95 bytes of menu text), `WMAP_REL.BIN` 9,228 bytes, with room up
@@ -111,3 +118,7 @@ to FISH. `main.ld` asserts both limits at link time. The release's other languag
 text and overflow MENU by about 240 bytes (an estimate, not built): the remedies are one more sector for MENU with `OVL_WMAP_BASE`
 moved up by the same amount, or moving `mod_lab` (about 8 KB) into an overlay of its own. The viewer's size is held down all the same (a second map in the
 same code instead of a second viewer; each link end stored as an offset from its tile's centre, so the code does no geometry).
+
+The names and the hints are drawn in the game's text area as any text is, then read back (`StoreImage`) and composed into the
+picture's rows with the rest. Drawn as sprites from the text area straight onto the frame buffers they came out as plain
+boxes on a phone's renderer.

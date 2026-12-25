@@ -1,38 +1,43 @@
-From 682704c7a7572d56c0a27c3461d5ffd3d7701391 Mon Sep 17 00:00:00 2001
+From a841f7b16d6ee914caf3a71f25187cf806a3c262 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Thu, 24 Dec 2026 16:20:20 +0000
 Subject: [PATCH] World Map: a viewer of the island's screens and links, opened
  from the Triangle menu's Map entry
 
 ---
- config/us/main.ld            |   3 +
- config/us/overlay.ld         |  14 +
- include/dw/memmap.h          |   3 +
- include/dw/mod_world_map.h   |  21 +
- include/dw/save_tags.h       |   1 +
- include/dw/utils.h           |   1 +
- mk/version/us.mk             |   7 +
- src/main/file_table_us.c     |   2 +
- src/main/game_menu.c         | 389 +++++++++++-----
- src/main/main_menu.c         |  17 +-
- src/main/map.c               |  58 +++
- src/main/mod_world_map.c     | 875 +++++++++++++++++++++++++++++++++++
- src/main/utils2.c            |  24 +-
- text/main/game_menu.yaml     |  12 +
- text/main/mod_world_map.yaml |  32 ++
- 15 files changed, 1317 insertions(+), 142 deletions(-)
+ config/us/main.ld            |    8 +-
+ config/us/overlay.ld         |   17 +
+ include/dw/memmap.h          |    3 +
+ include/dw/mod_world_map.h   |   21 +
+ include/dw/save_tags.h       |    1 +
+ include/dw/utils.h           |    1 +
+ mk/version/us.mk             |    7 +
+ src/main/file_table_us.c     |    2 +
+ src/main/game_menu.c         |  380 +++++++++----
+ src/main/main_menu.c         |   20 +-
+ src/main/map.c               |   58 ++
+ src/main/mod_world_map.c     | 1011 ++++++++++++++++++++++++++++++++++
+ src/main/utils2.c            |   24 +-
+ text/main/game_menu.yaml     |   12 +
+ text/main/mod_world_map.yaml |   32 ++
+ 15 files changed, 1454 insertions(+), 143 deletions(-)
  create mode 100644 include/dw/mod_world_map.h
  create mode 100644 src/main/mod_world_map.c
  create mode 100644 text/main/mod_world_map.yaml
 
 diff --git a/config/us/main.ld b/config/us/main.ld
-index 58e9e772..a13379e5 100644
+index 58e9e772f..11960c50d 100644
 --- a/config/us/main.ld
 +++ b/config/us/main.ld
-@@ -1076,6 +1076,9 @@ ASSERT(OVL_READ_END(.MOV) <= OVL_TRN_BASE, "MOV overlay overlaps TRN's slot (TEX
+@@ -1074,8 +1074,12 @@ ASSERT(OVL_END(.VS) <= OVL_END(.STD), "VS overlay ends above STD's end, the high
+ ASSERT(OVL_READ_END(.MOV) <= OVL_TRN_BASE, "MOV overlay overlaps TRN's slot (TEXTURE_BUFFER)")
+ /* MOD (menu overlay): the save machine and the game-clear save run in the world. The world has nothing at
   * OVL_EVL_BASE except ENDI during the game-clear save (load_ending), whose first sector the last sector of MENU may
-  * overlap: start_ending reads ENDI again. Whole sectors: one more would need that read to be proved again. */
- ASSERT(OVL_READ_END(.MENU) <= OVL_EVL_BASE + 0x800, "MENU overlay (in whole sectors) reaches past ENDI's first sector")
+- * overlap: start_ending reads ENDI again. Whole sectors: one more would need that read to be proved again. */
+-ASSERT(OVL_READ_END(.MENU) <= OVL_EVL_BASE + 0x800, "MENU overlay (in whole sectors) reaches past ENDI's first sector")
++ * overlap: start_ending (routine 0x35) reads the whole of ENDI again before anything of it runs, so MENU may lie over
++ * ENDI's first two sectors, up to the World Map's overlay (the Map and Cheats labels' letters took MENU past the first). */
++ASSERT(OVL_READ_END(.MENU) <= OVL_EVL_BASE + 0x1000, "MENU overlay (in whole sectors) reaches past ENDI's second sector")
 +/* MOD (world map): the viewer's overlay starts above MENU's whole sectors and ends below FISH's place */
 +ASSERT(OVL_READ_END(.MENU) <= OVL_WMAP_BASE, "MENU overlay overlaps the World Map's")
 +ASSERT(OVL_READ_END(.WMAP) <= OVL_FISH_BASE, "WMAP overlay (in whole sectors) reaches FISH's place")
@@ -40,10 +45,17 @@ index 58e9e772..a13379e5 100644
         "Card metadata sector overlaps the album renderer")
  ASSERT(title_ui_START >= OVL_READ_END(.MENU), "MENU sector read overwrites the title UI in EVL")
 diff --git a/config/us/overlay.ld b/config/us/overlay.ld
-index 4cddf201..7583b456 100644
+index 4cddf201c..eca1019c1 100644
 --- a/config/us/overlay.ld
 +++ b/config/us/overlay.ld
-@@ -1215,4 +1215,18 @@ SECTIONS
+@@ -1211,8 +1211,25 @@ SECTIONS
+             . = ALIGN(., 4);
+             /* MOD (tamer looks): the Player view's buttons, drawn with MENU in memory */
+             BUILD_DIR/src/main/game_menu.c.o(.text.playerKey*);
++            . = ALIGN(., 4);
++            /* MOD (world map): the Map and Cheats labels of the Triangle menu, made when MENU is read */
++            BUILD_DIR/src/main/mod_world_map.c.o(.text.modMenuLabels .rodata.menuLabelFont);
+             . = ALIGN(., 4);
  
  		}
  	}
@@ -63,7 +75,7 @@ index 4cddf201..7583b456 100644
 +	}
  }
 diff --git a/include/dw/memmap.h b/include/dw/memmap.h
-index fe6a95e9..f55522b7 100644
+index fe6a95e92..f55522b7b 100644
 --- a/include/dw/memmap.h
 +++ b/include/dw/memmap.h
 @@ -53,6 +53,9 @@
@@ -78,7 +90,7 @@ index fe6a95e9..f55522b7 100644
  #define OVL_MURD_BASE		0x8007C000
 diff --git a/include/dw/mod_world_map.h b/include/dw/mod_world_map.h
 new file mode 100644
-index 00000000..afa833a2
+index 000000000..afa833a2c
 --- /dev/null
 +++ b/include/dw/mod_world_map.h
 @@ -0,0 +1,21 @@
@@ -104,7 +116,7 @@ index 00000000..afa833a2
 +void modWorldMap(void);
 +#endif
 diff --git a/include/dw/save_tags.h b/include/dw/save_tags.h
-index bfb9d562..95b4946d 100644
+index bfb9d5624..95b4946d5 100644
 --- a/include/dw/save_tags.h
 +++ b/include/dw/save_tags.h
 @@ -39,6 +39,7 @@
@@ -116,7 +128,7 @@ index bfb9d562..95b4946d 100644
  #define SAVE_TAG_TECHNIQUE_LAYOUT	0x8003 /* u8: 1 = option A animation slots, 2 = and the learned bits 64..87 are the new rows' techniques, 3 = and 88..103; required to prevent silent downgrade substitution */
  /* engine tier 2 */
 diff --git a/include/dw/utils.h b/include/dw/utils.h
-index 8f55c8e0..6827da89 100644
+index 8f55c8e04..6827da89b 100644
 --- a/include/dw/utils.h
 +++ b/include/dw/utils.h
 @@ -24,6 +24,7 @@ typedef enum Overlay
@@ -128,7 +140,7 @@ index 8f55c8e0..6827da89 100644
  } Overlay;
  
 diff --git a/mk/version/us.mk b/mk/version/us.mk
-index efb707f8..dce9fdec 100644
+index efb707f8c..dce9fdec2 100644
 --- a/mk/version/us.mk
 +++ b/mk/version/us.mk
 @@ -80,6 +80,7 @@ MAIN_C_SRC := \
@@ -159,7 +171,7 @@ index efb707f8..dce9fdec 100644
  # MOD (online battles): run from a copy above 2 MB, so no data of its own (no jump tables)
  $(BUILD_DIR)/src/dget/online_dress.c.o: GCC_FLAGS += -fno-jump-tables
 diff --git a/src/main/file_table_us.c b/src/main/file_table_us.c
-index a0525b9d..8aca8fb8 100644
+index a0525b9d1..8aca8fb82 100644
 --- a/src/main/file_table_us.c
 +++ b/src/main/file_table_us.c
 @@ -850,6 +850,8 @@ FileEntry FILE_OFFSET_TABLE[] = {
@@ -172,7 +184,7 @@ index a0525b9d..8aca8fb8 100644
  	 * MOD (new files): the disc's files with new names (NEW_FILES of the Makefile, written by the project's
  	 * tools/build-full.sh from the content: a new screen's .MAP and .TFS, models...). Looked up after every
 diff --git a/src/main/game_menu.c b/src/main/game_menu.c
-index 31a53704..b84d66b9 100644
+index 31a537040..f57db6424 100644
 --- a/src/main/game_menu.c
 +++ b/src/main/game_menu.c
 @@ -39,6 +39,7 @@
@@ -237,7 +249,7 @@ index 31a53704..b84d66b9 100644
  	if (PARTNER_PARA.condition & 1) {
  		MENU_OPTIONS[6].disabled = 0;
  	} else {
-@@ -2243,61 +2267,163 @@ void addGameMenu(void)
+@@ -2243,61 +2267,161 @@ void addGameMenu(void)
     by this */
  static int16_t triangleMenuShift(void)
  {
@@ -262,32 +274,59 @@ index 31a53704..b84d66b9 100644
 -	static const uint8_t rgb[3][3] = { {255, 248, 176}, {248, 224, 96}, {224, 168, 40} };
 -	RECT r;
 -	int32_t k, pass;
--
--	if (op == 0) {
--		setRECT(&r, TAP_CHEATS_U, 0xe8, 0x58, 12);
--		clearTextSubArea(&r);
--		tapCheatsW = drawStringMode((char *)LAB_STR_TITLE, TAP_CHEATS_U, 0xe8, fitStringMode((char *)LAB_STR_TITLE, 0x54));
--		return 0;
 +	/* MOD (world map): a row more at the bottom (0x28): 0x96 high, 0xbd with the rod; the tall one is put where the
 +	   original's rod box was (its top 6 below the HP and MP bars' row) */
 +	return HAS_FISHING_ROD != 0 ? 0 : 0x50 - 0x96 / 2;
 +}
 +
-+/* MOD (world map): the Triangle menu's own Map entry (a cell of its own, not in MENU_OPTIONS: the icon is drawn from
-+   the table below, 20x20, 3 bits a pixel, 10 pixels per word, FI_INFO has no room for it) */
-+static const uint32_t MAP_ICON[40] = {
-+	0x00000000, 0x00000000, 0x09249248, 0x01249249,
-+	0x12692488, 0x014924d2, 0x126a4888, 0x014aa4d2,
-+	0x22694888, 0x0156d4e4, 0x22712488, 0x01552694,
-+	0x12722488, 0x014926d2, 0x12724488, 0x015124d2,
-+	0x126a4488, 0x015224e2, 0x12692488, 0x01492722,
-+	0x12692888, 0x014926a4, 0x12712488, 0x01492692,
-+	0x12692488, 0x014944d2, 0x12694488, 0x014a44d2,
-+	0x126a4888, 0x014a24e2, 0x12692488, 0x014924e4,
-+	0x12692488, 0x014924d2, 0x12692488, 0x014924d2,
-+	0x09249248, 0x01249249, 0x00000000, 0x00000000,
++/* MOD (world map): the bottom row's art, in the look of the menu's own (FI_INFO has no room for it, and its labels are
++   made at build time): the two icons, 20x20 each side by side, 16 colours, and their colours (the second row: lit, the
++   blink of a selected cell). The menu puts them in the text area under its own text row when it opens (triangleMenuText)
++   and draws them from there as it draws the others from FI_INFO. */
++static const uint16_t MENU_ART[20 * 10] = {
++	0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x1000, 0x0000, 0x0000,
++	0x0000, 0x1000, 0x1111, 0x0001, 0x0000, 0x0000, 0x0000, 0x2100, 0x0001, 0x0000,
++	0x0000, 0x7100, 0x7777, 0x0016, 0x0000, 0x0000, 0x0000, 0x1210, 0x0001, 0x0000,
++	0x1100, 0x7111, 0x7777, 0x1116, 0x0011, 0x0000, 0x0000, 0x1121, 0x0000, 0x0000,
++	0xdd10, 0x778d, 0x7bb7, 0x8886, 0x0178, 0x0000, 0x1110, 0x1121, 0x0111, 0x0000,
++	0xdd10, 0x7788, 0x7cbb, 0x8886, 0x0178, 0x1000, 0x4441, 0x4444, 0x1444, 0x0001,
++	0x8d10, 0x7788, 0x7cb7, 0x8986, 0x0179, 0x4100, 0x4444, 0x4444, 0x4444, 0x0014,
++	0x8810, 0x7788, 0x7777, 0x9886, 0x0178, 0x4310, 0x3334, 0x3333, 0x3333, 0x0133,
++	0x8810, 0x77bb, 0xa777, 0x89a6, 0x0179, 0x3310, 0x3313, 0x3333, 0x3933, 0x0133,
++	0xb810, 0x77cb, 0x77a7, 0x8886, 0x0178, 0x3310, 0x3111, 0x3333, 0xf3d3, 0x0133,
++	0x8810, 0x77cb, 0x7777, 0x8886, 0x0178, 0x3310, 0x3313, 0x3113, 0x3b33, 0x0133,
++	0x8810, 0x7788, 0x777a, 0x8886, 0x0178, 0x3310, 0x3333, 0x3333, 0x3333, 0x0133,
++	0x8810, 0x7a88, 0x7777, 0xbb86, 0x0178, 0x3310, 0x3333, 0x3333, 0x3333, 0x0133,
++	0x8810, 0x778a, 0x7777, 0xbb86, 0x017c, 0x2210, 0x2222, 0x2222, 0x2222, 0x0122,
++	0xa810, 0x7788, 0x7777, 0xb886, 0x017c, 0x2210, 0x2222, 0x1111, 0x2222, 0x0122,
++	0x8810, 0x6788, 0x6666, 0x8886, 0x0178, 0x2100, 0x1222, 0x0001, 0x2221, 0x0112,
++	0x8810, 0x1788, 0x1111, 0x8881, 0x0178, 0x1000, 0x1111, 0x0000, 0x1110, 0x0011,
++	0x7710, 0x1777, 0x0000, 0x7771, 0x0177, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
++	0x1100, 0x1111, 0x0000, 0x1110, 0x0111, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
++	0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
 +};
-+
++static const uint16_t MENU_ART_CLUT[2 * 16] = {
++	0x0000, 0x0421, 0x20e7, 0x3dce, 0x5ab5, 0x6b59, 0x21d3, 0x3299, 0x537e, 0x10fb, 0x0cb0, 0x3289, 0x1d85, 0x5a0b, 0x1863, 0x7fff,
++	0x0000, 0x0421, 0x358c, 0x5273, 0x6f5a, 0x7ffe, 0x3678, 0x473e, 0x67ff, 0x259f, 0x2155, 0x472e, 0x322a, 0x6eb0, 0x2d08, 0x7fff,
++};
++#define ART_PAGE	0x1b		/* the text area's texture page (704, 256) */
++#define ART_U		96		/* the icons: text area 96..135, rows 232..251 */
++#define ART_V		232
++#define ART_CLUT_X	736		/* the colours: text area rows 252, 253 */
++#define ART_CLUT_Y	(256 + 252)
++#define LABEL_V		244		/* the labels' own cells, 32x7 each: text area 144.., rows 244..250 */
++#define LABEL_U		144
++/* the labels in the other labels' letters, made by modMenuLabels (MENU, mod_world_map.c) each time MENU is read: a
++   word it has no letters for (or too long) has width 0 and is drawn in the game's font instead */
++uint16_t MAP_LABEL_PIX[2][8 * 7];
++uint8_t MAP_LABEL_PW[2];
++uint8_t MAP_LABEL_LANG;	/* MOD_LANG + 1 they were made in */
+ 
+-	if (op == 0) {
+-		setRECT(&r, TAP_CHEATS_U, 0xe8, 0x58, 12);
+-		clearTextSubArea(&r);
+-		tapCheatsW = drawStringMode((char *)LAB_STR_TITLE, TAP_CHEATS_U, 0xe8, fitStringMode((char *)LAB_STR_TITLE, 0x54));
+-		return 0;
 +static GameMenuSprite *menuEntry(int32_t i)
 +{
 +	return i == MENU_MAP ? &MAP_ENTRY : i == MENU_CHEATS ? &CHEATS_ENTRY : &MENU_OPTIONS[i];
@@ -372,87 +411,57 @@ index 31a53704..b84d66b9 100644
 +	return sel;
 +}
 +
-+static const uint8_t MAP_ICON_PAL[6][3] = {
-+	{ 0, 0, 0 }, { 0x20, 0x18, 0x10 }, { 0xe8, 0xd8, 0xa0 }, { 0xc4, 0xa8, 0x70 }, { 0x40, 0x98, 0x48 }, { 0xe0, 0x28, 0x28 },
-+};
-+
-+/* the Cheats entry's icon: a game pad, same size and 3 bits a pixel; its own colours */
-+static const uint32_t CHEATS_ICON[40] = {
-+	0x00000000, 0x00000000, 0x00000000, 0x00000000,
-+	0x00000000, 0x00000000, 0x00000000, 0x00000000,
-+	0x09249200, 0x00049249, 0x12492440, 0x00292492,
-+	0x12492488, 0x01492492, 0x12512488, 0x01522492,
-+	0x12922491, 0x0a522492, 0x1a512491, 0x0a492b53,
-+	0x12492499, 0x0b492b52, 0x1b4924c8, 0x0169249b,
-+	0x09492440, 0x00292489, 0x01492440, 0x00292488,
-+	0x01492640, 0x002d2488, 0x016db200, 0x0005b6c8,
-+	0x00249000, 0x00009240, 0x00000000, 0x00000000,
-+	0x00000000, 0x00000000, 0x00000000, 0x00000000,
-+};
-+static const uint8_t CHEATS_ICON_PAL[6][3] = {
-+	{ 0, 0, 0 }, { 0x20, 0x18, 0x10 }, { 0x78, 0x80, 0xa8 }, { 0x48, 0x50, 0x78 }, { 0xf0, 0xf0, 0xf0 }, { 0xe0, 0x28, 0x28 },
-+};
-+
-+static void renderMenuIcon(const uint32_t *icon, const uint8_t (*pal)[3], int32_t x, int32_t y, int32_t lit)
++/* a label's word (also for modMenuLabels) */
++char *modMenuLabelWord(int32_t l)
 +{
-+	int32_t row, col, start, c, cur, r, g, b;
-+	uint32_t w0, w1;
-+	TILE *p;
++	return l ? CHEATS_STR_ENTRY : WMAP_STR_OPEN;
++}
 +
-+	for (row = 0; row < 20; row++) {
-+		w0 = icon[row * 2];
-+		w1 = icon[row * 2 + 1];
-+		start = 0;
-+		cur = 0;
-+		for (col = 0; col <= 20; col++) {
-+			c = col == 20 ? 0 : (int32_t)(((col < 10 ? w0 : w1) >> ((col % 10) * 3)) & 7);
-+			if (c == cur) {
-+				continue;
-+			}
-+			if (cur != 0) {
-+				r = pal[cur][0];
-+				g = pal[cur][1];
-+				b = pal[cur][2];
-+				if (lit && cur != 1) { /* the blink: lighter, as the other icons' second frame is */
-+					r += 0x28; g += 0x28; b += 0x28;
-+					if (r > 255) r = 255;
-+					if (g > 255) g = 255;
-+					if (b > 255) b = 255;
-+				}
-+				p = (TILE *)GsGetWorkBase();
-+				setTile(p);
-+				setRGB0(p, r, g, b);
-+				setXY0(p, x + start, y + row);
-+				setWH(p, col - start, 1);
-+				AddPrim(ACTIVE_ORDERING_TABLE->org + 6, p);
-+				GsSetWorkBase((PACKET *)(p + 1));
-+			}
-+			cur = c;
-+			start = col;
-+		}
++static int32_t mapLabelPixels(int32_t l)
++{
++	return MAP_LABEL_LANG == MOD_LANG + 1 && MAP_LABEL_PW[l] != 0;
++}
++
++static void renderMapLabel(int32_t l, int32_t cx, int32_t top)
++{
++	if (mapLabelPixels(l)) {
++		renderRectPolyFT4(cx - MAP_LABEL_PW[l] / 2, top, MAP_LABEL_PW[l], 7, LABEL_U + 32 * l, LABEL_V, ART_PAGE,
++		                  GetClut(ART_CLUT_X, ART_CLUT_Y), 6, 0);
++	} else {
++		renderString(0, cx - MAP_LABEL_W[l] / 2, top - 2, MAP_LABEL_W[l], 0xb, LABEL_U + 48 * l, 0xe8, 6, 1);
 +	}
 +}
 +
-+/* MOD (world map): the bottom row's labels, in the game font through the text area (a font of their own, in the other
-+   labels' look, cost the resident 1.3 KB that the heap of the tightest screen does not have) */
-+static void renderMapLabel(int32_t l, int32_t cx, int32_t top)
-+{
-+	renderString(0, cx - MAP_LABEL_W[l] / 2, top - 2, MAP_LABEL_W[l], 0xb, l ? 0x80 : 0x50, 0xe8, 6, 1);
-+}
-+
-+/* the menu's text area: Year, Day and (MOD, world map) the Map entry's label */
++/* the menu's text area: Year, Day and (MOD, world map) the bottom row's art and labels */
 +static void triangleMenuText(RECT *rect)
 +{
++	RECT r;
++	int32_t l;
++
 +	clearTextSubArea(rect);
 +	DRAW_STRING_PIECES(STR_YEAR_DAY, 0, 0xe8, 0, 0x24);
-+	MAP_LABEL_W[0] = drawStringMode(WMAP_STR_OPEN, 0x50, 0xe8, fitStringMode(WMAP_STR_OPEN, 0x30));
-+	MAP_LABEL_W[1] = drawStringMode(CHEATS_STR_ENTRY, 0x80, 0xe8, fitStringMode(CHEATS_STR_ENTRY, 0x30));
++	setRECT(&r, TEXT_VRAM_X + ART_U / 4, TEXT_VRAM_Y + ART_V, 10, 20);
++	LoadImage(&r, (u_long *)MENU_ART);
++	setRECT(&r, ART_CLUT_X, ART_CLUT_Y, 16, 2);
++	LoadImage(&r, (u_long *)MENU_ART_CLUT);
++	for (l = 0; l < 2; l++) {
++		if (mapLabelPixels(l)) {
++			setRECT(&r, TEXT_VRAM_X + (LABEL_U + 32 * l) / 4, TEXT_VRAM_Y + LABEL_V, 8, 7);
++			LoadImage(&r, (u_long *)MAP_LABEL_PIX[l]);
++		} else {
++			char *str = modMenuLabelWord(l);
++
++			setRECT(&r, LABEL_U + 48 * l, 0xe8, 48, 12);
++			clearTextSubArea(&r);
++			MAP_LABEL_W[l] = drawStringMode(str, LABEL_U + 48 * l, 0xe8, fitStringMode(str, 0x30));
++		}
++	}
 +}
 +
  void tickTriangleMenu(void)
  {
  	RECT rect;
-@@ -2305,21 +2431,12 @@ void tickTriangleMenu(void)
+@@ -2305,21 +2429,12 @@ void tickTriangleMenu(void)
  	rect = MENU_TEXT_AREA;
  	switch (TRIANGLE_MENU_STATE) {
  	case 0:
@@ -477,7 +486,7 @@ index 31a53704..b84d66b9 100644
  		break;
  	case 1:
  		closeUIBoxIfOpen(0);
-@@ -2368,6 +2485,31 @@ void tickTriangleMenu(void)
+@@ -2368,6 +2483,31 @@ void tickTriangleMenu(void)
  			PLAYER_MENU_STATE = 0;
  		}
  		break;
@@ -509,7 +518,7 @@ index 31a53704..b84d66b9 100644
  	case 6:
  		TAMER_ENTITY.entity.isOnScreen = 1;
  		PARTNER_ENTITY.digimonEntity.entity.isOnScreen = 1;
-@@ -2492,12 +2634,26 @@ void renderGameMenu(void)
+@@ -2492,12 +2632,21 @@ void renderGameMenu(void)
  	renderDateDigits();
  	renderMenuVitals(); /* MOD (vitals) */
  	yOffset = triangleMenuShift();
@@ -524,20 +533,15 @@ index 31a53704..b84d66b9 100644
 +			continue;
 +		}
 +		if (i >= MENU_MAP) { /* MOD (world map): the bottom row */
-+			if (i == MENU_MAP) {
-+				renderMenuIcon(MAP_ICON, MAP_ICON_PAL, MAP_ENTRY.x - 0x42, MAP_ENTRY.y - 0x50 + yOffset,
-+				               i == MENU_OPTIONS[0].unknown && (PLAYTIME_FRAMES % 10) < 5);
-+			} else {
-+				renderMenuIcon(CHEATS_ICON, CHEATS_ICON_PAL, CHEATS_ENTRY.x - 0x42, CHEATS_ENTRY.y - 0x50 + yOffset,
-+				               i == MENU_OPTIONS[0].unknown && (PLAYTIME_FRAMES % 10) < 5);
-+			}
++			renderRectPolyFT4(menuEntry(i)->x - 0x42, menuEntry(i)->y - 0x50 + yOffset, 20, 20, ART_U + 20 * (i - MENU_MAP), ART_V,
++			                  ART_PAGE, GetClut(ART_CLUT_X, ART_CLUT_Y + (i == MENU_OPTIONS[0].unknown && (PLAYTIME_FRAMES % 10) < 5)), 6, 0);
 +			renderMapLabel(i - MENU_MAP, menuEntry(i)->x - 0x42 + 10, menuEntry(i)->y + 0x19 - 0x50 + yOffset);
 +			continue;
 +		}
  		disabled = 0;
  		if (sprite->disabled == 1) {
  			disabled = 1;
-@@ -2534,9 +2690,6 @@ void renderGameMenu(void)
+@@ -2534,9 +2683,6 @@ void renderGameMenu(void)
  	renderString(3, 6, -0x48 + triangleMenuShift(), 0x1c, 0xb, 0x24, 0xe8, 6, 1);
  #endif
  	convertValueToDigits(3, DAY, &digitCount, digits);
@@ -547,7 +551,7 @@ index 31a53704..b84d66b9 100644
  }
  
  #if !VERSION_IS(US)
-@@ -2645,9 +2798,9 @@ void renderTriangleCursor(int8_t selection, int16_t yOffset)
+@@ -2645,9 +2791,9 @@ void renderTriangleCursor(int8_t selection, int16_t yOffset)
  	yOffsetData = SELECTION_CURSOR_Y;
  	width = SELECTION_CURSOR_WIDTH;
  	height = SELECTION_CURSOR_HEIGHT;
@@ -559,7 +563,7 @@ index 31a53704..b84d66b9 100644
  	        0x53;
  	tags = ACTIVE_ORDERING_TABLE->org;
  	for (i = 0; i < 8; i++) {
-@@ -2666,6 +2819,31 @@ void renderTriangleCursor(int8_t selection, int16_t yOffset)
+@@ -2666,6 +2812,31 @@ void renderTriangleCursor(int8_t selection, int16_t yOffset)
  	}
  }
  
@@ -591,7 +595,7 @@ index 31a53704..b84d66b9 100644
  void tickGameMenu(void)
  {
  	int32_t selection;
-@@ -2682,66 +2860,26 @@ void tickGameMenu(void)
+@@ -2682,66 +2853,26 @@ void tickGameMenu(void)
  		modTapOwn();
  	}
  	if (TRIANGLE_MENU_STATE == -1 && modTapPress(&tapX, &tapY)) {
@@ -669,7 +673,7 @@ index 31a53704..b84d66b9 100644
  	}
  	if (selection != MENU_OPTIONS[0].unknown) {
  		MENU_OPTIONS[0].unknown = selection;
-@@ -2749,7 +2887,7 @@ void tickGameMenu(void)
+@@ -2749,7 +2880,7 @@ void tickGameMenu(void)
  	}
  	if (TRIANGLE_MENU_STATE == -1) {
  		if (tapOk || isKeyDown(CONFIRM_BUTTON) != 0) {
@@ -678,7 +682,7 @@ index 31a53704..b84d66b9 100644
  				playSound(0, 4);
  			} else {
  				playSound(0, 3);
-@@ -4412,6 +4550,11 @@ void renderPlayerMenu(void)
+@@ -4412,6 +4543,11 @@ void renderPlayerMenu(void)
  
  void handleGameMenuSelection(int32_t selection)
  {
@@ -691,7 +695,7 @@ index 31a53704..b84d66b9 100644
  	case 1:
  		if (MENU_OPTIONS[selection].disabled & 1) {
 diff --git a/src/main/main_menu.c b/src/main/main_menu.c
-index 0644565a..315b4a74 100644
+index 0644565a8..fe678c859 100644
 --- a/src/main/main_menu.c
 +++ b/src/main/main_menu.c
 @@ -1,5 +1,6 @@
@@ -766,8 +770,21 @@ index 0644565a..315b4a74 100644
  		case SAVE_TAG_OPTIONS: /* MOD (options): what the save had, unless OPTIONS changed it since the start */
  			MOD_SAVE_STORY = len >= 10 ? d[9] != 0 : 1;
  			modApplyOptions(d, len);
+@@ -6161,9 +6172,12 @@ void renderMenuSelector(MenuHighlight *b)
+  * the tournament or VS is loaded then; KAR (0x80053800) is, on the curling screen, so a menu closing in the world
+  * reads it again.
+  */
++void modMenuLabels(void); /* MOD (world map), mod_world_map.c, in MENU */
++
+ void loadMenuOverlay(void)
+ {
+ 	loadDynamicLibrary(MENU_REL, NULL, 0, NULL, NULL);
++	modMenuLabels(); /* the Triangle menu's Map and Cheats labels, in the language MENU was read in */
+ }
+ 
+ /* The title shares EVL's spare tail with its picker. Load EVL first: MENU's
 diff --git a/src/main/map.c b/src/main/map.c
-index 019ef2f8..337ea831 100644
+index 019ef2f82..337ea8314 100644
 --- a/src/main/map.c
 +++ b/src/main/map.c
 @@ -34,6 +34,7 @@
@@ -848,10 +865,10 @@ index 019ef2f8..337ea831 100644
 +}
 diff --git a/src/main/mod_world_map.c b/src/main/mod_world_map.c
 new file mode 100644
-index 00000000..acea703a
+index 000000000..a9b9b6b6e
 --- /dev/null
 +++ b/src/main/mod_world_map.c
-@@ -0,0 +1,875 @@
+@@ -0,0 +1,1011 @@
 +/*
 + * MOD (world map, docs/mods/world-map.md): the World Map, opened from the Triangle menu's Map entry (game_menu.c); the
 + * cancel button closes it. Two views: the area view (every place with its thumbnail and the links between places) and
@@ -888,6 +905,7 @@ index 00000000..acea703a
 +#include <dw/input.h>
 +#include <dw/map.h>
 +#include <dw/memmap.h>
++#include <dw/mod_options.h>
 +#include <dw/mod_world_map.h>
 +#include <dw/screen.h>
 +#include <dw/script.h>
@@ -901,6 +919,9 @@ index 00000000..acea703a
 +int32_t isFileReadQueueBusy(void);
 +void modFieldMusicWait(void);
 +int32_t SpuIsTransferCompleted(int32_t flag);
++void modTapOwn(void);		/* MOD (tap mode), tamer.c */
++void modTapContext(void);
++int32_t modTapPress(int16_t *x, int16_t *y);
 +
 +#define SECTOR		0x800
 +#define SCREEN_W	320
@@ -917,7 +938,9 @@ index 00000000..acea703a
 +#define MAX_POLY	40
 +#define STAMP_W		30
 +#define STAMP_H		24
-+#define MAX_SPRITES	24
++#define MAX_TEXTS	8
++#define TEXT_WORDS	64			/* the text area is 256 pixels wide, 4 bits each (font.c TEXT_AREA_SIZE) */
++#define TEXT_ROWS	48			/* of the text area: the names' two rows and the hints' two */
 +
 +#define RGB15(r, g, b)	((uint16_t)(((r) >> 3) | (((g) >> 3) << 5) | (((b) >> 3) << 10)))
 +#define C_BG		RGB15(10, 14, 40)
@@ -932,8 +955,8 @@ index 00000000..acea703a
 +#define C_WHITE		RGB15(255, 255, 255)
 +#define C_CURSOR	RGB15(255, 200, 40)
 +#define C_PIN		RGB15(255, 70, 60)
-+#define WMAP_TEXT_PAGE	getTPage(0, 0, TEXT_VRAM_X, TEXT_VRAM_Y)
-+#define WMAP_FONT_CLUT	getClut(208, 488)	/* font.c FONT_CLUT_VRAM_X, _Y */
++#define FONT_CLUT_X	208			/* font.c FONT_CLUT_VRAM_X, _Y */
++#define FONT_CLUT_Y	488
 +
 +typedef struct {
 +	uint16_t screen;
@@ -969,10 +992,15 @@ index 00000000..acea703a
 +	int32_t cur[2];		/* the cursor's place, in the area view and in the island view */
 +	int32_t pinNode[2], pinX, pinY;
 +	int32_t camX, camY;
-+	int32_t visCount, lineCount, dotCount, tick;
-+	int32_t spriteCount;
++	int32_t visCount, lineCount, segCount, tick;
++	int32_t textCount;
 +	int32_t view, markCount;
 +} WmapState;
++
++typedef struct {
++	int16_t x, y;		/* on the screen */
++	uint8_t u, v, w, pad;	/* in the text area */
++} WmapText;
 +
 +/* the world scratch */
 +#define W_BASE		((uint8_t *)WORLD_SCRATCH_START)
@@ -986,11 +1014,12 @@ index 00000000..acea703a
 +#define W_MARKS		((int16_t *)(W_BASE + 0x4800))		/* x, y of the end marks */
 +#define W_STATE		((WmapState *)(W_BASE + 0x4C00))
 +#define W_STRIP		((uint16_t *)(W_BASE + 0x4D00))
-+#define W_PRIMS		((uint32_t *)(W_BASE + 0x4D00 + STRIP * SCREEN_W * 2))
-+#define W_SPRT		((SPRT *)(W_PRIMS + 2))
++#define W_TEXTS		((WmapText *)(W_BASE + 0x4D00 + STRIP * SCREEN_W * 2))
++#define W_CLUT		((uint16_t *)(W_BASE + 0x6200))	/* the font's 16 colours */
 +#define W_CACHE		(W_BASE + 0x6500)
-+#define W_DOTS		((int16_t *)(W_BASE + 0x1A500))	/* x, y of the dots: MAX_DOTS x 4 */
-+#define MAX_DOTS	3000
++#define W_SEGS		((int16_t *)(W_BASE + 0x1A500))	/* the routes' stretches, x0, y0, x1, y1: MAX_SEGS x 8 */
++#define MAX_SEGS	600
++#define W_TEXT		((uint16_t *)(W_BASE + 0x1B800))	/* the text area's first TEXT_ROWS rows, read back; ends at the MENU overlay */
 +
 +#define W_NODES		((WmapNode *)(W_BASE + 16))
 +#define W_LNK		((WmapLink *)(W_BASE + 16 + 12 * (W_HDR->nodes + W_HDR->areas)))
@@ -1173,37 +1202,37 @@ index 00000000..acea703a
 +	return n + 2;
 +}
 +
-+static void wmapDot(int32_t x, int32_t y)
++/* a straight stretch of a route */
++static void wmapSeg(int32_t x0, int32_t y0, int32_t x1, int32_t y1)
 +{
 +	WmapState *st = W_STATE;
++	int16_t *g = W_SEGS + 4 * st->segCount;
++	int32_t t;
 +
-+	if (st->dotCount < MAX_DOTS && x > -4 && x < SCREEN_W + 4 && y > BAR_TOP - 4 && y < BAR_BOTTOM + 4) {
-+		W_DOTS[2 * st->dotCount] = x;
-+		W_DOTS[2 * st->dotCount + 1] = y;
-+		st->dotCount++;
++	if (x0 > x1) {
++		t = x0; x0 = x1; x1 = t;
++	}
++	if (y0 > y1) {
++		t = y0; y0 = y1; y1 = t;
++	}
++	if (st->segCount < MAX_SEGS && x1 > -4 && x0 < SCREEN_W + 4 && y1 > BAR_TOP - 4 && y0 < BAR_BOTTOM + 4) {
++		g[0] = x0;
++		g[1] = y0;
++		g[2] = x1;
++		g[3] = y1;
++		st->segCount++;
 +	}
 +}
 +
-+/* the dots of a route: on its straight stretches at the canvas' multiples of 5, so two links on one road share dots;
-+ * and where it starts and ends */
-+static void wmapRouteDots(int16_t *o, int32_t m, int32_t offX, int32_t offY)
++/* a route's line: its stretches are along x or along y (the tool writes only those); one that is neither (an end that
++ * is not in line with the route's first point) goes along y, then along x */
++static void wmapRouteLine(int16_t *o, int32_t m)
 +{
-+	int32_t i, c, lo, hi, d, h, x0, y0, x1, y1;
++	int32_t i;
 +
-+	wmapDot(o[0], o[1]);
-+	wmapDot(o[2 * (m - 1)], o[2 * (m - 1) + 1]);
 +	for (i = 0; i + 1 < m; i++) {
-+		x0 = o[2 * i];
-+		y0 = o[2 * i + 1];
-+		x1 = o[2 * i + 2];
-+		y1 = o[2 * i + 3];
-+		h = y0 == y1;		/* the tool writes only straight stretches, along x or along y */
-+		d = h ? offX : offY;
-+		lo = (h ? (x0 < x1 ? x0 : x1) : (y0 < y1 ? y0 : y1)) + d;
-+		hi = (h ? (x0 < x1 ? x1 : x0) : (y0 < y1 ? y1 : y0)) + d;
-+		for (c = lo + (5 - (lo % 5 + 5) % 5) % 5; c <= hi; c += 5) {
-+			wmapDot(h ? c - offX : x0, h ? y0 : c - offY);
-+		}
++		wmapSeg(o[2 * i], o[2 * i + 1], o[2 * i], o[2 * i + 3]);
++		wmapSeg(o[2 * i], o[2 * i + 3], o[2 * i + 2], o[2 * i + 3]);
 +	}
 +}
 +
@@ -1231,7 +1260,7 @@ index 00000000..acea703a
 +	int32_t i, cx, cy, w, hh, nv = 0, m, a, b, fa, fb, offX, offY, n = V_NODE_COUNT, isl = st->view, pl;
 +
 +	st->tick++;
-+	st->dotCount = 0;
++	st->segCount = 0;
 +	st->markCount = 0;
 +	for (i = 0; i < n && nv < MAX_VIS; i++) {
 +		if (!vis[i]) {
@@ -1279,7 +1308,7 @@ index 00000000..acea703a
 +		g[0] = nd[a].x; g[1] = nd[a].y; g[2] = fa == 1 && !isl;
 +		g[3] = nd[b].x; g[4] = nd[b].y; g[5] = fb == 1 && !isl;
 +		m = wmapPoly(poly, &lk[i], offX, offY, g);
-+		wmapRouteDots(poly, m, offX, offY);
++		wmapRouteLine(poly, m);
 +		if (g[2]) {
 +			wmapMark(poly[0], poly[1]);
 +		}
@@ -1325,7 +1354,7 @@ index 00000000..acea703a
 +	}
 +}
 +
-+/* one screen row of the canvas, at y, in row: the places, before the dotted lines */
++/* one screen row of the canvas, at y, in row: the places, before the routes */
 +static void wmapRowBase(uint16_t *row, int32_t y)
 +{
 +	WmapState *st = W_STATE;
@@ -1358,32 +1387,22 @@ index 00000000..acea703a
 +	}
 +}
 +
-+/* the dotted lines of a strip (rows y0..y0 + STRIP - 1 of strip), a black halo under each yellow dot, white squares at the exits */
-+static void wmapDots(uint16_t *strip, int32_t y0)
++/* the routes of a strip (rows y0..y0 + STRIP - 1 of strip): yellow lines two pixels wide with a black edge, white squares at the exits */
++static void wmapRoutes(uint16_t *strip, int32_t y0)
 +{
 +	WmapState *st = W_STATE;
 +	int16_t *m = W_MARKS;
-+	int16_t *d = W_DOTS;
-+	int32_t i, r, x, y;
++	int16_t *g;
++	int32_t i, r, k;
 +
-+	for (i = 0; i < st->dotCount; i++) {
-+		x = d[2 * i];
-+		y = d[2 * i + 1];
-+		if (y < y0 - 2 || y > y0 + STRIP + 1) {
-+			continue;
-+		}
-+		for (r = 0; r < STRIP; r++) {
-+			wmapRect(strip + r * SCREEN_W, y0 + r, x - 1, x + 2, y - 1, y + 2, C_HALO);
-+		}
-+	}
-+	for (i = 0; i < st->dotCount; i++) {
-+		x = d[2 * i];
-+		y = d[2 * i + 1];
-+		if (y < y0 - 1 || y > y0 + STRIP) {
-+			continue;
-+		}
-+		for (r = 0; r < STRIP; r++) {
-+			wmapRect(strip + r * SCREEN_W, y0 + r, x, x + 1, y, y + 1, C_DOT);
++	for (k = 0; k < 2; k++) {		/* every edge under every line */
++		for (i = 0, g = W_SEGS; i < st->segCount; i++, g += 4) {
++			if (g[3] < y0 - 2 || g[1] > y0 + STRIP + 1) {
++				continue;
++			}
++			for (r = 0; r < STRIP; r++) {
++				wmapRect(strip + r * SCREEN_W, y0 + r, g[0] - 1 + k, g[2] + 2 - k, g[1] - 1 + k, g[3] + 2 - k, k ? C_DOT : C_HALO);
++			}
 +		}
 +	}
 +	for (i = 0; i < st->markCount; i++) {
@@ -1399,12 +1418,19 @@ index 00000000..acea703a
 +	}
 +}
 +
-+/* the same row, over the dotted lines: the "?" tiles, the cursor, the pin, the bars */
++/* a pixel of the text area as it was read back: its colour's number, 0 where there is no text */
++static int32_t wmapTexel(int32_t u, int32_t v)
++{
++	return (W_TEXT[v * TEXT_WORDS + (u >> 2)] >> ((u & 3) * 4)) & 15;
++}
++
++/* the same row, over the routes: the "?" tiles, the cursor, the pin, the bars and their text */
 +static void wmapRowTop(uint16_t *row, int32_t y)
 +{
 +	WmapState *st = W_STATE;
 +	WmapVis *v = W_VLIST;
-+	int32_t i, j, x, r, yy, xx, px, py, half;
++	int32_t i, j, x, r, yy, xx, px, py, half, c;
++	WmapText *t;
 +	int32_t sel = CUR;
 +	int32_t pinNode = st->pinNode[st->view];
 +
@@ -1469,6 +1495,27 @@ index 00000000..acea703a
 +			row[x] = C_BAR_LINE;
 +		}
 +	}
++	/* the text, from the text area's pixels (wmapText): each line's shadow one pixel down and right, then the line */
++	for (i = 0, t = W_TEXTS; i < st->textCount; i++, t++) {
++		r = y - t->y;
++		if (r < 0 || r > 12) {
++			continue;
++		}
++		for (j = 0; j < t->w; j++) {
++			x = t->x + j;
++			c = r < 12 ? wmapTexel(t->u + j, t->v + r) : 0;
++			if (c) {
++				if (x >= 0 && x < SCREEN_W) {
++					row[x] = W_CLUT[c];
++				}
++			} else if (r > 0 && j > 0 && wmapTexel(t->u + j - 1, t->v + r - 1) && x >= 0 && x < SCREEN_W) {
++				row[x] = C_HALO;
++			}
++		}
++		if (r > 0 && wmapTexel(t->u + t->w - 1, t->v + r - 1) && t->x + t->w < SCREEN_W) {
++			row[t->x + t->w] = C_HALO;
++		}
++	}
 +}
 +
 +/* the whole screen on both frame buffers */
@@ -1483,7 +1530,7 @@ index 00000000..acea703a
 +		for (r = 0; r < STRIP; r++) {
 +			wmapRowBase(strip + r * SCREEN_W, y + r);
 +		}
-+		wmapDots(strip, y);
++		wmapRoutes(strip, y);
 +		for (r = 0; r < STRIP; r++) {
 +			wmapRowTop(strip + r * SCREEN_W, y + r);
 +		}
@@ -1496,21 +1543,19 @@ index 00000000..acea703a
 +
 +/* ------------------------------------------------------------------------------------------------------ text */
 +
-+/* a line of the text area at u, v as a sprite at x, y, and its shadow */
-+static void wmapSprite(int32_t x, int32_t y, int32_t u, int32_t v, int32_t w)
++/* a line of the text area at u, v goes on the screen at x, y */
++static void wmapLine(int32_t x, int32_t y, int32_t u, int32_t v, int32_t w)
 +{
 +	WmapState *st = W_STATE;
-+	SPRT *s = W_SPRT + st->spriteCount;
-+	int32_t k;
++	WmapText *t = W_TEXTS + st->textCount;
 +
-+	for (k = 0; k < 2 && st->spriteCount < MAX_SPRITES * 2; k++, s++, st->spriteCount++) {
-+		setSprt(s);
-+		setRGB0(s, k ? 0x80 : 0, k ? 0x80 : 0, k ? 0x80 : 0);
-+		setXY0(s, x + 1 - k, y + 1 - k);
-+		setUV0(s, u, v);
-+		s->clut = WMAP_FONT_CLUT;
-+		setWH(s, w, 12);
-+		setaddr(s, s + 1);
++	if (st->textCount < MAX_TEXTS) {
++		t->x = x;
++		t->y = y;
++		t->u = u;
++		t->v = v;
++		t->w = w > 255 - u ? 255 - u : w;
++		st->textCount++;
 +	}
 +}
 +
@@ -1549,29 +1594,30 @@ index 00000000..acea703a
 +	drawStringMode(key, u, v, km);
 +	setTextColor(1);
 +	drawStringMode(what, u + gap, v, mode);
-+	wmapSprite(MOD_EDGE + (SCREEN_W - n * 78) / 2 + k * 78 + (78 - w) / 2, BAR_BOTTOM + 4, u, v, w);
++	wmapLine((SCREEN_W - n * 78) / 2 + k * 78 + (78 - w) / 2, BAR_BOTTOM + 4, u, v, w);
 +}
 +
-+/* the names and the hints: the text area, then sprites on both buffers */
-+static void wmapText(int32_t screenY)
++/* the names and the hints: drawn in the text area, which is then read back for wmapRowTop to put in the picture (as
++ * sprites from the text area they came out as plain boxes on a phone's renderer) */
++static void wmapText(void)
 +{
 +	WmapState *st = W_STATE;
-+	DRAWENV env;
-+	int32_t b, w, n, k, here, known;
++	RECT rect;
++	int32_t w, n, k, here, known;
 +	char *name;
 +
 +	clearTextArea();
-+	st->spriteCount = 0;
++	st->textCount = 0;
 +	setTextColor(7);
 +	known = V_VIS[CUR] == 1;
 +	here = CUR == st->pinNode[st->view] && CUR >= 0;
 +	name = known ? getScreenCaption(V_NODES[CUR].screen) : WMAP_STR_UNKNOWN;
-+	wmapName(name, 0, 0, 200);
-+	wmapSprite(MOD_EDGE + 6, 9, 0, 0, 200);
++	w = wmapName(name, 0, 0, 200);
++	wmapLine(6, 9, 0, 0, w);
 +	if (here || st->view) {
 +		setTextColor(here ? 3 : 1);
 +		w = wmapName(here ? WMAP_STR_HERE : WMAP_STR_ISLAND, 0, 12, 100);
-+		wmapSprite(MOD_EDGE + SCREEN_W - 6 - w, 9, 0, 12, w);
++		wmapLine(SCREEN_W - 6 - w, 9, 0, 12, w);
 +	}
 +	setTextColor(1);
 +	n = 2 + (W_HDR->areas != 0) + (st->view && known);		/* Confirm opens a visited area only */
@@ -1584,21 +1630,12 @@ index 00000000..acea703a
 +		wmapHint(k++, n, WMAP_STR_KEY_L1, 1, st->view ? WMAP_STR_AREA : WMAP_STR_ISLAND);
 +	}
 +	wmapHint(k, n, LAB_STR_KEY_CANCEL, MOD_OPT_BUTTONS ? 6 : 5, WMAP_STR_CLOSE);
-+	termPrim(W_SPRT + st->spriteCount - 1);
-+	W_PRIMS[0] = 0x01000000 | ((uint32_t)W_SPRT & 0xFFFFFF);
-+	W_PRIMS[1] = 0x01000000;	/* the GPU's texture cache: the text area was just written */
 +	DrawSync(0);
-+	for (b = 0; b < 2; b++) {
-+		SetDefDrawEnv(&env, 0, screenY + SCREEN_H * b, MOD_SCREEN_W, SCREEN_H);
-+		env.tpage = WMAP_TEXT_PAGE;
-+		env.dtd = 0;
-+		env.dfe = 1;
-+		env.isbg = 0;
-+		PutDrawEnv(&env);
-+		DrawOTag((u_long *)W_PRIMS);
-+		DrawSync(0);
-+	}
-+	PutDrawEnv(&GsDRAWENV);
++	setRECT(&rect, TEXT_VRAM_X, TEXT_VRAM_Y, TEXT_WORDS, TEXT_ROWS);
++	StoreImage(&rect, (u_long *)W_TEXT);
++	setRECT(&rect, FONT_CLUT_X, FONT_CLUT_Y, 16, 1);
++	StoreImage(&rect, (u_long *)W_CLUT);
++	DrawSync(0);
 +}
 +
 +static void wmapCamera(void)
@@ -1615,8 +1652,88 @@ index 00000000..acea703a
 +	wmapCamera();
 +	wmapLayout();
 +	DrawSync(0);
++	wmapText();
 +	wmapFill(screenY);
-+	wmapText(screenY);
++}
++
++/* ------------------------------------------------------------------------- the Triangle menu's bottom row */
++
++/* The Map and Cheats labels in the letters of the menu's own labels (tools/localize/textures/fi-info/pixfont.py
++ * LABEL6: 6 rows, with a shadow one pixel down and right), made here for game_menu.c, which has no room for the
++ * letters: each is a 32x7 cell, 4 bits a pixel, in the icons' colours (1 the letter, black; 5 its shadow, light grey: the menu's own labels are so). A letter: its width in bits 24.., then
++ * its rows from the top, 4 bits each, the left pixel the high bit. */
++extern uint16_t MAP_LABEL_PIX[2][8 * 7];
++extern uint8_t MAP_LABEL_PW[2];
++extern uint8_t MAP_LABEL_LANG;
++char *modMenuLabelWord(int32_t l);
++#define GLYPH(w, a, b, c, d, e, f) (((uint32_t)(w) << 24) | (a) | ((b) << 4) | ((c) << 8) | ((d) << 12) | ((e) << 16) | ((uint32_t)(f) << 20))
++
++/* (the letters and modMenuLabels go in the MENU overlay, not the viewer's: overlay.ld) */
++const uint32_t menuLabelFont[26] = {
++	GLYPH(3, 0x4, 0xA, 0xA, 0xE, 0xA, 0xA), GLYPH(3, 0xC, 0xA, 0xC, 0xA, 0xA, 0xC), GLYPH(3, 0x6, 0x8, 0x8, 0x8, 0x8, 0x6),
++	GLYPH(3, 0xC, 0xA, 0xA, 0xA, 0xA, 0xC), GLYPH(3, 0xE, 0x8, 0xE, 0x8, 0x8, 0xE), GLYPH(3, 0xE, 0x8, 0xE, 0x8, 0x8, 0x8),
++	GLYPH(3, 0x6, 0x8, 0x8, 0xA, 0xA, 0x6), GLYPH(3, 0xA, 0xA, 0xE, 0xA, 0xA, 0xA), GLYPH(1, 0x8, 0x8, 0x8, 0x8, 0x8, 0x8),
++	GLYPH(3, 0x2, 0x2, 0x2, 0x2, 0xA, 0x4), GLYPH(3, 0xA, 0xA, 0xC, 0xA, 0xA, 0xA), GLYPH(2, 0x8, 0x8, 0x8, 0x8, 0x8, 0xC),
++	GLYPH(4, 0x9, 0xF, 0xD, 0x9, 0x9, 0x9), GLYPH(4, 0x9, 0xD, 0xD, 0xB, 0xB, 0x9), GLYPH(3, 0xE, 0xA, 0xA, 0xA, 0xA, 0xE),
++	GLYPH(3, 0xC, 0xA, 0xA, 0xC, 0x8, 0x8), GLYPH(3, 0xE, 0xA, 0xA, 0xA, 0xC, 0x6), GLYPH(3, 0xC, 0xA, 0xA, 0xC, 0xA, 0xA),
++	GLYPH(3, 0x6, 0x8, 0xC, 0x6, 0x2, 0xC), GLYPH(3, 0xE, 0x4, 0x4, 0x4, 0x4, 0x4), GLYPH(3, 0xA, 0xA, 0xA, 0xA, 0xA, 0xE),
++	GLYPH(3, 0xA, 0xA, 0xA, 0xA, 0xA, 0x4), GLYPH(4, 0x9, 0x9, 0x9, 0xB, 0xF, 0x9), GLYPH(3, 0xA, 0xA, 0x4, 0x4, 0xA, 0xA),
++	GLYPH(3, 0xA, 0xA, 0xA, 0x4, 0x4, 0x4), GLYPH(3, 0xE, 0x2, 0x4, 0x8, 0x8, 0xE),
++};
++
++void modMenuLabels(void)
++{
++	uint8_t m[8][34];
++	const char *p;
++	uint32_t g;
++	int32_t l, x, r, k, c, w;
++
++	for (l = 0; l < 2; l++) {
++		for (r = 0; r < 8; r++) {
++			for (k = 0; k < 34; k++) {
++				m[r][k] = 0;
++			}
++		}
++		x = 0;
++		for (p = (const char *)modMenuLabelWord(l); *p != 0 && x >= 0; p++) {
++			c = *p;
++			if (c >= 'a' && c <= 'z') {
++				c -= 0x20;
++			}
++			if (c < 'A' || c > 'Z') {
++				x = -1;
++				break;
++			}
++			g = menuLabelFont[c - 'A'];
++			w = g >> 24;
++			if (x + w + 1 > 32) {
++				x = -1;
++				break;
++			}
++			for (r = 0; r < 6; r++) {
++				for (k = 0; k < w; k++) {
++					if ((g >> (r * 4 + 3 - k)) & 1) {
++						m[r][x + k] = 1;
++					}
++				}
++			}
++			x += w + 1;
++		}
++		for (r = 0; r < 7; r++) {
++			for (k = 0; k < 8; k++) {
++				MAP_LABEL_PIX[l][r * 8 + k] = 0;
++			}
++			for (k = 0; k < 32; k++) {
++				c = m[r][k];
++				if (c == 0 && r > 0 && k > 0 && m[r - 1][k - 1] == 1) {
++					c = 5;
++				}
++				MAP_LABEL_PIX[l][r * 8 + (k >> 2)] |= c << ((k & 3) * 4);
++			}
++		}
++		MAP_LABEL_PW[l] = x > 1 ? x : 0;
++	}
++	MAP_LABEL_LANG = MOD_LANG + 1;
 +}
 +
 +void modWorldMap(void)
@@ -1625,7 +1742,9 @@ index 00000000..acea703a
 +	WmapHeader *h = W_HDR;
 +	WmapNode *nd = W_NODES;
 +	RECT rect;
-+	int32_t i, held, pad, edge, frame, repeat, dir, next, node;
++	int32_t i, held, pad, edge, frame, repeat, dir, next, node, k;
++	int16_t tapX, tapY;
++	WmapVis *v;
 +	int32_t screenY = MOD_WIDE_W ? 512 : 0;
 +
 +	/* nothing may be reading into the scratch or out of it */
@@ -1690,6 +1809,40 @@ index 00000000..acea703a
 +		VSync(0);
 +		pad = PadRead(0);
 +		edge = pad & ~held;
++		/* MOD (tap mode): a tap on a place puts the cursor on it (on an area the cursor is on: its area view); a tap
++		   on a hint of the bottom bar does what its button does */
++		modTapOwn();
++		modTapContext();	/* this loop is not the main loop: tell the host the taps are ours */
++		if (modTapPress(&tapX, &tapY)) {
++			tapX += SCREEN_W / 2;
++			tapY += SCREEN_H / 2;
++			if (tapY >= BAR_BOTTOM - 4) {
++				i = 2 + (h->areas != 0) + st->view;	/* the hints, as wmapText lays them out */
++				k = tapX - (SCREEN_W - i * 78) / 2;
++				k = k < 0 ? -1 : k / 78;
++				if (k == i - 1) {
++					edge |= CANCEL_BUTTON;
++				} else if (k == i - 2 && h->areas) {
++					edge |= 4;
++				} else if (k == 1 && st->view) {
++					edge |= CONFIRM_BUTTON;
++				}
++			} else if (tapY > BAR_TOP) {
++				for (i = 0, v = W_VLIST; i < st->visCount; i++, v++) {
++					if (tapX < v->left - 3 || tapX > v->left + v->w + 2 || tapY < v->top - 3 || tapY > v->top + v->h + 2) {
++						continue;
++					}
++					if (v->node == CUR) {
++						edge |= CONFIRM_BUTTON;
++					} else {
++						CUR = v->node;
++						playSound(0, 2);
++						wmapRedraw(screenY);
++					}
++					break;
++				}
++			}
++		}
 +		if (edge & CANCEL_BUTTON) {
 +			break;
 +		}
@@ -1728,7 +1881,7 @@ index 00000000..acea703a
 +	}
 +}
 diff --git a/src/main/utils2.c b/src/main/utils2.c
-index 79fa366c..6e497d00 100644
+index 79fa366ca..6e497d006 100644
 --- a/src/main/utils2.c
 +++ b/src/main/utils2.c
 @@ -101,9 +101,10 @@ extern char trn2_START[];
@@ -1807,7 +1960,7 @@ index 79fa366c..6e497d00 100644
  	if ((PAUSE_INPUT & 0x800) && !(PAUSE_INPUT_PREVIOUS & 0x800)) {
  		PAUSE_STATE = (PAUSE_STATE + 1) & 1;
 diff --git a/text/main/game_menu.yaml b/text/main/game_menu.yaml
-index 0ed543b9..d2ea4d0a 100644
+index 0ed543b9d..d2ea4d0a3 100644
 --- a/text/main/game_menu.yaml
 +++ b/text/main/game_menu.yaml
 @@ -667,3 +667,15 @@ TRAIT_TEXT:
@@ -1828,7 +1981,7 @@ index 0ed543b9..d2ea4d0a 100644
 +      en_us: "Cheats"
 diff --git a/text/main/mod_world_map.yaml b/text/main/mod_world_map.yaml
 new file mode 100644
-index 00000000..ef0c2023
+index 000000000..ef0c20235
 --- /dev/null
 +++ b/text/main/mod_world_map.yaml
 @@ -0,0 +1,32 @@
@@ -1865,5 +2018,5 @@ index 00000000..ef0c2023
 +      ja: "L1"
 +      en_us: "L1"
 -- 
-2.55.0
+2.56.0
 
