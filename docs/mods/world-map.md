@@ -91,7 +91,7 @@ starts or loads (new game, New Game+, a failed load), then read from the save. T
 
 ## Memory
 
-The viewer is in the tail of MENU_REL, which ends exactly on the limit: it used to be the first sector of ENDI and is now the third
-(`config/us/main.ld`); the game-clear save reads MENU over ENDI, and `start_ending` (routine 0x35) reads the whole of ENDI again before
+The viewer is in the tail of MENU_REL. Its limit used to be the first sector of ENDI and is now six sectors past ENDI's base (ENDI's
+three and, since tap mode's menus are in MENU too, the three after them, where the world has nothing; `config/us/main.ld`); the game-clear save reads MENU over ENDI, and `start_ending` (routine 0x35) reads the whole of ENDI again before
 anything of ENDI runs. The title's UI sits above MENU's read, as before. The viewer's size was held to that limit (a second map in the
 same code instead of a second viewer; each link end stored as an offset from its tile's centre, so the code does no geometry).

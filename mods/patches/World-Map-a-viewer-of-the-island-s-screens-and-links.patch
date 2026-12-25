@@ -1,11 +1,11 @@
-From 3a975ddbddb8b43ab8a69e9830a8ee292be0ac15 Mon Sep 17 00:00:00 2001
+From ea39143eb924ad26a7e001ef632fa17cecb4fcd4 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Thu, 24 Dec 2026 16:20:20 +0000
 Subject: [PATCH] World Map: a viewer of the island's screens and links, opened
  from the Triangle menu's Map entry
 
 ---
- config/us/main.ld            |   8 +-
+ config/us/main.ld            |   9 +-
  config/us/overlay.ld         |   4 +
  include/dw/mod_world_map.h   |  21 +
  include/dw/save_tags.h       |   1 +
@@ -17,27 +17,28 @@ Subject: [PATCH] World Map: a viewer of the island's screens and links, opened
  src/main/utils2.c            |  13 -
  text/main/game_menu.yaml     |  12 +
  text/main/mod_world_map.yaml |  32 ++
- 12 files changed, 1367 insertions(+), 139 deletions(-)
+ 12 files changed, 1368 insertions(+), 139 deletions(-)
  create mode 100644 include/dw/mod_world_map.h
  create mode 100644 src/main/mod_world_map.c
  create mode 100644 text/main/mod_world_map.yaml
 
 diff --git a/config/us/main.ld b/config/us/main.ld
-index 58e9e772f..ec692f9e8 100644
+index 58e9e772f..310d4a983 100644
 --- a/config/us/main.ld
 +++ b/config/us/main.ld
-@@ -1073,9 +1073,11 @@ ASSERT(OVL_END(.BTL) <= OVL_END(.STD), "BTL overlay ends above STD's end, the hi
+@@ -1073,9 +1073,12 @@ ASSERT(OVL_END(.BTL) <= OVL_END(.STD), "BTL overlay ends above STD's end, the hi
  ASSERT(OVL_END(.VS) <= OVL_END(.STD), "VS overlay ends above STD's end, the highest a battle overlay is known to reach")
  ASSERT(OVL_READ_END(.MOV) <= OVL_TRN_BASE, "MOV overlay overlaps TRN's slot (TEXTURE_BUFFER)")
  /* MOD (menu overlay): the save machine and the game-clear save run in the world. The world has nothing at
 - * OVL_EVL_BASE except ENDI during the game-clear save (load_ending), whose first sector the last sector of MENU may
 - * overlap: start_ending reads ENDI again. Whole sectors: one more would need that read to be proved again. */
 -ASSERT(OVL_READ_END(.MENU) <= OVL_EVL_BASE + 0x800, "MENU overlay (in whole sectors) reaches past ENDI's first sector")
-+ * OVL_EVL_BASE except ENDI during the game-clear save (load_ending), whose first three sectors MENU may overlap (the
-+ * World Map viewer is at its end): start_ending (script routine 0x35) reads the whole of ENDI again, and nothing runs
-+ * ENDI's code between load_ending (0x34) and that read (the tamer enters ENDI_tickEnding only after it).
++ * OVL_EVL_BASE except ENDI during the game-clear save (load_ending), all of which MENU may overlap (the World Map
++ * viewer is at its end): start_ending (script routine 0x35) reads the whole of ENDI again, and nothing runs
++ * ENDI's code between load_ending (0x34) and that read (the tamer enters ENDI_tickEnding only after it). ENDI is three
++ * sectors; with tap mode's menus MENU reaches the three after them, where the world has nothing.
 + * The title's UI sits above MENU's read (the assertion after this one). Whole sectors. */
-+ASSERT(OVL_READ_END(.MENU) <= OVL_EVL_BASE + 0x2000, "MENU overlay (in whole sectors) reaches past ENDI's third sector")
++ASSERT(OVL_READ_END(.MENU) <= OVL_EVL_BASE + 0x3000, "MENU overlay (in whole sectors) reaches more than six sectors past OVL_EVL_BASE")
  ASSERT(renderCardsView >= OVL_MENU_BASE + 0x800 && modCardTop >= OVL_MENU_BASE + 0x800 && CARD_SPRITE_CLUT >= OVL_MENU_BASE + 0x800,
         "Card metadata sector overlaps the album renderer")
  ASSERT(title_ui_START >= OVL_READ_END(.MENU), "MENU sector read overwrites the title UI in EVL")
