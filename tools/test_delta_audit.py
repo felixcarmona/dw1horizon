@@ -101,7 +101,7 @@ class DeltaAuditTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     linkerdata.module_image(tmp, 'TAP', wrong)
 
-    def test_module_under_its_own_name_uses_its_elf_relocations(self):
+    def test_module_under_its_own_name_gets_no_linker_words(self):
         import linkerdata
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp) / 'exe'
@@ -112,7 +112,7 @@ class DeltaAuditTests(unittest.TestCase):
             with patch.object(linkerdata, 'relocations', return_value={'.TAP': [[0, 'R_MIPS_32', 0x80680000, 4]]}):
                 words = linkerdata.words(tmp, mapped, {'SCN/TAPMOD.BIN': target},
                                          dict(LANG_OVL=[], authored=['SCN/TAPMOD.BIN']))
-        self.assertEqual(words, {'SCN/TAPMOD.BIN': [[0, 'R_MIPS_32', 0x80680000, 4]]})
+        self.assertEqual(words, {})   # above the patcher's 2 MB word bound: the module's pointers stay bytes
 
     def test_composite_source_witnesses_name_the_actual_player_file(self):
         delta = dict(source='MAIN', diff=[0, 6], control=[[0, 0, 1], [6, 0, 0]])

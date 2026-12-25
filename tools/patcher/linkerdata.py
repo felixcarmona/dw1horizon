@@ -156,8 +156,8 @@ def words(build, mapped, targets, plan):
     for value in plan.get('LANG_OVL', []):
         lang, source, dest = value.split(':')
         paths['SCN/' + dest] = (lang, '.' + source.removesuffix('_REL.BIN'))
-    for file, section in modules(plan).items():
-        paths[file] = ('en', '.' + section)
+    # A module (modules()) gets no linker words: it is linked above the 2 MB the patcher accepts in a word's address,
+    # so its own pointers travel as the build's bytes, judged by the audit like the rest of its data.
     for file in mapped:
         if file.endswith('_REL.BIN'):
             paths.setdefault(file, ('en', '.' + Path(file).name.removesuffix('_REL.BIN')))
