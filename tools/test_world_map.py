@@ -65,29 +65,44 @@ class Table(unittest.TestCase):
 class Pack(unittest.TestCase):
     def test_file_reads_back(self):
         data = W.pack(ROOT, None, W.load_table())
-        magic, nodes, links, _, hs = struct.unpack_from('<4sHHHH', data)
-        self.assertEqual(magic, b'WMP1')
-        self.assertLessEqual(hs, 4, 'the viewer reads at most 4 header sectors')
+        d = W.parse(data)
+        nodes, hs = len(d['nodes']), d['hdr_sectors']
+        self.assertLessEqual(hs, W.MAX_HDR_SECTORS, 'the viewer reads at most that many header sectors')
         self.assertEqual(len(data) % W.SECTOR, 0)
-        self.assertGreaterEqual(len(data), (hs + nodes) * W.SECTOR)   # (the sceneries' thumbnails follow)
-        for i in range(nodes):
-            screen, x, y, w, h, area, _, sector = struct.unpack_from('<HhhBBBBH', data, 16 + 12 * i)
-            self.assertTrue(hs <= sector < hs + nodes)
-            self.assertLessEqual(w, W.THUMB_W)
-            self.assertLessEqual(h, W.THUMB_H)
-            self.assertEqual(w % 2, 0)
-        for i in range(links):
-            a, b = struct.unpack_from('<HH', data, 16 + 12 * nodes + 8 * i)
-            self.assertLess(a & 0x7FFF, nodes)
-            self.assertLess(b, nodes)
+        stamps = (len(d['areas']) + W.STAMPS_PER_SECTOR - 1) // W.STAMPS_PER_SECTOR
+        self.assertGreaterEqual(len(data), (hs + stamps + nodes) * W.SECTOR)   # (the sceneries' thumbnails follow)
+        for t in d['nodes']:
+            self.assertTrue(hs + stamps <= t['sector'] < hs + stamps + nodes)
+            self.assertLessEqual(t['w'], W.THUMB_W)
+            self.assertLessEqual(t['h'], W.THUMB_H)
+            self.assertEqual(t['w'] % 2, 0)
+            self.assertLess(t['area'], len(d['areas']))
+        for l in d['links']:
+            self.assertLess(l['a'], nodes)
+            self.assertLess(l['b'], nodes)
+            self.assertLessEqual(l['first'] + l['count'], len(d['points']))
+        self.assertLessEqual(len(d['areas']), 40)
+        self.assertEqual(len({(a['col'], a['row']) for a in d['areas']}), len(d['areas']), 'two areas on one island cell')
+        for a in d['areas']:
+            self.assertTrue(hs <= a['sector'] < hs + stamps)
+
+    def test_no_link_runs_over_a_tile_that_is_not_its_end(self):
+        """The area view's links travel in the gaps between the tiles (a tile is at least as big as a "?" tile), the island's too."""
+        d = W.parse(W.pack(ROOT, None, W.load_table()))
+        self.assertEqual(W.crossings(d), [])
+        self.assertEqual(W.island_crossings(d), [])
+
+    def test_areas_cover_the_new_zones(self):
+        table = W.load_table()
+        covered = {s for a in table['areas'] for s in a['screens']}
+        self.assertTrue({int(c) for c in table['cells']} <= covered, 'a screen of the map is in no area')
 
     def test_every_thumbnail_is_its_own_screens(self):
         """A packed thumbnail is the fresh downscale of its screen's own map (no id to file mix-up), variants included."""
         table = W.load_table()
         data = W.pack(ROOT, None, table)
-        nodes, links, _, hs = struct.unpack_from('<HHHH', data, 4)
-        s2n_at = 16 + 12 * nodes + 8 * links
-        s2t = struct.unpack_from(f'<{W.MAX_SCREEN}H', data, s2n_at + 2 * W.MAX_SCREEN)
+        d = W.parse(data)
+        nodes, s2t = len(d['nodes']), d['s2t']
         files = W.screen_files(ROOT, W.new_screen_dirs(ROOT))
         sector_of = {}
         for i in range(nodes):
