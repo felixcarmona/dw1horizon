@@ -22,13 +22,13 @@ t9 = text.s004.sec9
 @forest.on_enter
 def enter():    # section 254
     roll = random.roll(99)
-    if roll <= 7:
+    if roll <= 9:
         spawn_item(Item.BlueApple, at=(-550, 1850))
     roll = random.roll(99)
     if roll <= 24:
         spawn_item(Item.Digimushrm, at=(-750, -750))
     roll = random.roll(99)
-    if roll <= 2:
+    if roll <= 4:
         spawn_item(Item.Deluxmushrm, at=(250, -150))
     roll = random.roll(99)
     if roll <= 59:

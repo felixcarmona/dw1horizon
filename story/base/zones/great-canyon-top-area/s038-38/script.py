@@ -31,8 +31,8 @@ def enter():    # section 254
     if roll <= 7:
         spawn_item(Item.Pricklypear, at=(-2950, 4050))
     roll = random.roll(99)
-    if roll <= 0:
-        spawn_item(Item.Deluxmushrm, at=(1950, 3350))
+    if roll <= 4:
+        spawn_item(Item.SpinyGreen, at=(1950, 3350))
 
 @weedmon.on_talk
 def talk():    # section 5
