@@ -1,4 +1,4 @@
-"""Only Bakemon's four spoken lines change; every recruitment path stays native."""
+"""Only Bakemon's four spoken lines change (also for a Soulmon or Phantomon partner); every recruitment path stays native."""
 import contextlib
 import io
 import json
@@ -31,7 +31,7 @@ def select_partner(lines, root, species, without_text=False):
             args = line.strip()[3:]
             value = False
             for join, condition in flowcmp.clauses(args):
-                match = re.fullmatch(r'p103 == (37|157)', condition)
+                match = re.fullmatch(r'p103 == (37|157|107|229)', condition)
                 if not match:
                     raise AssertionError('unexpected partner condition: ' + condition)
                 test = stored == int(match[1])
@@ -70,7 +70,7 @@ class BakemonTranslation(unittest.TestCase):
     def test_every_choice_and_recruitment_effect_remains_native(self):
         old_lines, old_roots = self.original
         old = ['    JUMP_TO ' + old_roots['sec5']] + [line for line in old_lines if not flowcmp.ROW.match(line)]
-        for species in (3, 37, 157, 293, 413):
+        for species in (3, 37, 157, 107, 229, 293, 413):
             for extension, (lines, roots) in self.compiled.items():
                 with self.subTest(species=species, source=extension):
                     selected = select_partner(lines, roots['sec5'], species, without_text=True)
@@ -78,7 +78,7 @@ class BakemonTranslation(unittest.TestCase):
                     self.assertTrue(comparison['equal'], comparison)
 
     def test_all_four_lines_select_the_right_language_form(self):
-        for species in (3, 37, 157, 293, 413):
+        for species in (3, 37, 157, 107, 229, 293, 413):
             for extension, (lines, roots) in self.compiled.items():
                 with self.subTest(species=species, source=extension):
                     _, _, reached, instructions = flowcmp.graph(select_partner(lines, roots['sec5'], species))
@@ -86,7 +86,7 @@ class BakemonTranslation(unittest.TestCase):
                              for i in reached if instructions[i][0] == 'SHOW_TEXTBOX'}
                     ghost = {self.words[f's035.sec5.u{n}'] for n in (0, 2, 3, 4)}
                     readable = {self.words[f's035.sec5.u{n}'] for n in (8, 9, 10, 11)}
-                    expected, excluded = (readable, ghost) if species in (37, 157) else (ghost, readable)
+                    expected, excluded = (readable, ghost) if species in (37, 157, 107, 229) else (ghost, readable)
                     self.assertTrue(expected <= shown, expected - shown)
                     self.assertFalse(excluded & shown, excluded & shown)
 
