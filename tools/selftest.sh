@@ -212,6 +212,7 @@ run release-online $PY tools/test_release_online.py                   # the loca
 run release-version   $PY tools/test_version.py
 run derive-sum        $PY tools/test_pysum.py                             # tools/derive's sum() is CPython 3.12's, bit for bit
 run derive-units      $PY tools/test_derive_units.py                      # a unit that fails stops the step at once, no worker left (fork, spawn)
+run derive-modules    $PY tools/test_derive_modules.py                    # a run's modules are forgotten with their package attribute (a stale dws.backend gave the German pass the original font)
 run patcher-release $PY -m unittest tools.test_patcher_release_selection
 run model-variants  $PY tools/test_model_variants.py                     # World 3 USA: the edit carry, its records, the pin keys
 run variant-reuse   $PY tools/test_variant_reuse.py                      # make-release reuses the USA World 3 run only when provably the same
