@@ -11,17 +11,21 @@ tools/world_audit.py), the screens that are one place (File City's 37 layouts), 
   world_map.py layout [--maps DIR]            rewrite the "cells" of the table (places screens on a grid)
   world_map.py sheet OUT.png [--maps DIR]     a picture of the whole map (needs Pillow; a developer's check)
 
-File layout (little endian; docs/mods/world-map.md has the reasons):
+File layout "WMP2" (little endian; docs/mods/world-map.md has the reasons). The island view is a second layer of the
+same tables: an area tile is a node like a place, an area link a link like a place link.
   header, padded to whole sectors:
-    0   "WMP1", u16 nodes, u16 links, u16 areas, u16 header sectors
-    16  nodes, 12 bytes: u16 screen, i16 x, i16 y (the centre on the canvas), u8 w, u8 h (the thumbnail), u8 area, u8 0,
-        u16 sector (of its thumbnail, from the file's start)
-    ..  links, 8 bytes: u16 a (bit 15: a hidden link, shown only when both ends were visited), u16 b (node numbers),
-        u8 ax, ay, bx, by (where the exit is on each thumbnail, 0..255)
+    0   "WMP2", u16 nodes, u16 links, u16 areas, u16 header sectors, u16 area links, u16 points
+    16  nodes + areas, 12 bytes: u16 screen, i16 x, i16 y (the centre on the canvas), u8 w, u8 h (the picture), u16 aux
+        (a place: its area; an area tile: the node of its picture), u16 sector (of its picture, from the file's start)
+    ..  links + area links, 16 bytes: u16 a (bit 15: hidden, shown only when both ends were visited), u16 b, 8 x i8
+        (per end, from the tile's centre: where the exit leaves when the end is visited, where it meets the tile
+        when it is a "?"), u16 first point, u8 count, u8 0
+    ..  points, i16 x, i16 y: the corners of each routed link, which run through the gaps between tiles
     ..  u16 [512] the node of each screen id (0xFFFF: not on the map)
-  u16 [512] the sector of each screen's own thumbnail (0: none): a place that is several screens of one scenery
+  u16 [512] the sector of each screen's own picture (0: none): a place that is several screens of one scenery
         (File City's upper and lower layouts...) shows the one the player has
-  then one sector per thumbnail: 16 x u16 palette (15-bit colours), then the 4 bits a pixel, rows of w / 2 bytes.
+  then one sector per place thumbnail and per variant (16 x u16 palette, 4 bits a pixel), then one sector per area
+  stamp (a 30 x 24 picture of the area's representative place).
 """
 import glob
 import json
