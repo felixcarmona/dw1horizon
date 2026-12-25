@@ -145,7 +145,8 @@ MUSHROOMON_GIFT_DAY_2 = 0x903D
 MUSHROOMON_GIFT_DAY_3 = 0x903E
 MUSHROOMON_GIFT_DAY_4 = 0x903F
 HAWKMON_SPOTS_TOLD = 0x9040  # Hawkmon (Birdra Transport) has told of the new landing spots, his first talk after being recruited (bit 0 of w4)
-# Next free: 0x9041 (up to 0x908F).
+# 0x9041: the File City Bakemon has given his Torn Tatter (story/base/names.dws, group bakemon_gift; the base script 163:5 tests it).
+# Next free: 0x9042 (up to 0x908F).
 
 # Resident challenges (postgame, content/tables/resident-challenges.json): two pools, each with its own challenger var
 # (its row + 1, 0 = nobody) and tried flag: `challenger` for the original game's residents, `new_challenger` for Horizon's

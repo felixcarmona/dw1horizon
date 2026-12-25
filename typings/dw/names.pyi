@@ -181,6 +181,11 @@ class _amida_path_passed:
     zone16: Flag    # trigger 173
 amida_path_passed: _amida_path_passed
 
+class _bakemon_gift:
+    torn_tatter: Flag    # trigger 36929
+
+bakemon_gift: _bakemon_gift
+
 class _betamon_shop_met:
     opened: Flag    # trigger 52
     coelamon_joined: Flag    # trigger 95
