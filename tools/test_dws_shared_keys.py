@@ -46,7 +46,7 @@ class SharedKeys(unittest.TestCase):
         getattr(lower, '_DIGESTS', {}).clear(); self.tmp.cleanup()
 
     def keys(self):
-        return lower._views_key(self.base), lower._mods_key(['story/mods/m'], 'strict', 'SLUS_010.32', 'p')
+        return lower._views_key(self.base), lower._mods_key(['/'.join(('story', 'mods', 'm'))], 'strict', 'SLUS_010.32', 'p')
 
     def retime(self, by):
         for p in self.files:
