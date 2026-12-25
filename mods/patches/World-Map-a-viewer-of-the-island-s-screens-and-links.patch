@@ -1,4 +1,4 @@
-From a841f7b16d6ee914caf3a71f25187cf806a3c262 Mon Sep 17 00:00:00 2001
+From 1603b16008577eed4bdabc9ec9b6dc21b60db0ca Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Thu, 24 Dec 2026 16:20:20 +0000
 Subject: [PATCH] World Map: a viewer of the island's screens and links, opened
@@ -13,14 +13,15 @@ Subject: [PATCH] World Map: a viewer of the island's screens and links, opened
  include/dw/utils.h           |    1 +
  mk/version/us.mk             |    7 +
  src/main/file_table_us.c     |    2 +
- src/main/game_menu.c         |  380 +++++++++----
+ src/main/game_menu.c         |  380 ++++++++----
  src/main/main_menu.c         |   20 +-
  src/main/map.c               |   58 ++
- src/main/mod_world_map.c     | 1011 ++++++++++++++++++++++++++++++++++
+ src/main/mod_world_map.c     | 1083 ++++++++++++++++++++++++++++++++++
+ src/main/tamer.c             |   13 +
  src/main/utils2.c            |   24 +-
  text/main/game_menu.yaml     |   12 +
- text/main/mod_world_map.yaml |   32 ++
- 15 files changed, 1454 insertions(+), 143 deletions(-)
+ text/main/mod_world_map.yaml |   32 +
+ 16 files changed, 1539 insertions(+), 143 deletions(-)
  create mode 100644 include/dw/mod_world_map.h
  create mode 100644 src/main/mod_world_map.c
  create mode 100644 text/main/mod_world_map.yaml
@@ -865,10 +866,10 @@ index 019ef2f82..337ea8314 100644
 +}
 diff --git a/src/main/mod_world_map.c b/src/main/mod_world_map.c
 new file mode 100644
-index 000000000..a9b9b6b6e
+index 000000000..f0530ac84
 --- /dev/null
 +++ b/src/main/mod_world_map.c
-@@ -0,0 +1,1011 @@
+@@ -0,0 +1,1083 @@
 +/*
 + * MOD (world map, docs/mods/world-map.md): the World Map, opened from the Triangle menu's Map entry (game_menu.c); the
 + * cancel button closes it. Two views: the area view (every place with its thumbnail and the links between places) and
@@ -922,11 +923,14 @@ index 000000000..a9b9b6b6e
 +void modTapOwn(void);		/* MOD (tap mode), tamer.c */
 +void modTapContext(void);
 +int32_t modTapPress(int16_t *x, int16_t *y);
++int32_t tapAimFinger(int16_t *x, int16_t *y);	/* (in tap mode's module: only with tapModule > 0) */
++extern int8_t tapModule;
 +
 +#define SECTOR		0x800
-+#define SCREEN_W	320
++#define SCREEN_W	MOD_SCREEN_W		/* the picture's width: the console's 320, or the wide view's (up to 544) */
++#define CANVAS_W	320			/* the island's grid is laid out for this */
 +#define SCREEN_H	240
-+#define STRIP		8			/* rows composed and loaded at a time */
++#define STRIP		4			/* rows composed and loaded at a time (4 x 544 pixels fit where 8 x 320 did) */
 +#define BAR_TOP		24			/* the top bar: rows 0..23, its line on row 24 (text inside the 8-row overscan DuckStation crops) */
 +#define BAR_BOTTOM	212			/* the bottom bar's line; its text under it */
 +#define FOG_W		60
@@ -995,6 +999,7 @@ index 000000000..a9b9b6b6e
 +	int32_t visCount, lineCount, segCount, tick;
 +	int32_t textCount;
 +	int32_t view, markCount;
++	int32_t panX, panY;	/* a finger's drag: the view's distance from its place on the cursor */
 +} WmapState;
 +
 +typedef struct {
@@ -1014,7 +1019,7 @@ index 000000000..a9b9b6b6e
 +#define W_MARKS		((int16_t *)(W_BASE + 0x4800))		/* x, y of the end marks */
 +#define W_STATE		((WmapState *)(W_BASE + 0x4C00))
 +#define W_STRIP		((uint16_t *)(W_BASE + 0x4D00))
-+#define W_TEXTS		((WmapText *)(W_BASE + 0x4D00 + STRIP * SCREEN_W * 2))
++#define W_TEXTS		((WmapText *)(W_BASE + 0x6100))
 +#define W_CLUT		((uint16_t *)(W_BASE + 0x6200))	/* the font's 16 colours */
 +#define W_CACHE		(W_BASE + 0x6500)
 +#define W_SEGS		((int16_t *)(W_BASE + 0x1A500))	/* the routes' stretches, x0, y0, x1, y1: MAX_SEGS x 8 */
@@ -1086,6 +1091,9 @@ index 000000000..a9b9b6b6e
 +		if (W_SLOT_TICK[i] < W_SLOT_TICK[best]) {
 +			best = i;
 +		}
++	}
++	if (W_SLOT_TICK[best] == st->tick) {	/* every slot is of this very picture (a wide view of many places): a plain tile */
++		return 0;
 +	}
 +	readFileSectors(WMAP_FILE_NAME, W_CACHE + best * SECTOR, sector, 1);
 +	W_SLOT_NODE[best] = sector;
@@ -1289,6 +1297,9 @@ index 000000000..a9b9b6b6e
 +			v[nv].sw = W_NODES[pl].w;
 +			v[nv].sh = W_NODES[pl].h;
 +			v[nv].thumb = wmapThumb(wmapSector(pl));
++			if (v[nv].thumb == 0) {
++				v[nv].fog = 2;
++			}
 +		}
 +		nv++;
 +	}
@@ -1535,7 +1546,7 @@ index 000000000..a9b9b6b6e
 +			wmapRowTop(strip + r * SCREEN_W, y + r);
 +		}
 +		for (b = 0; b < 2; b++) {
-+			setRECT(&rect, MOD_EDGE, screenY + SCREEN_H * b + y, SCREEN_W, STRIP);
++			setRECT(&rect, 0, screenY + SCREEN_H * b + y, SCREEN_W, STRIP);
 +			LoadImage(&rect, (u_long *)strip);
 +		}
 +	}
@@ -1613,11 +1624,11 @@ index 000000000..a9b9b6b6e
 +	here = CUR == st->pinNode[st->view] && CUR >= 0;
 +	name = known ? getScreenCaption(V_NODES[CUR].screen) : WMAP_STR_UNKNOWN;
 +	w = wmapName(name, 0, 0, 200);
-+	wmapLine(6, 9, 0, 0, w);
++	wmapLine(MOD_EDGE + 6, 9, 0, 0, w);	/* (where the console's picture has them: clear of a phone's corners) */
 +	if (here || st->view) {
 +		setTextColor(here ? 3 : 1);
 +		w = wmapName(here ? WMAP_STR_HERE : WMAP_STR_ISLAND, 0, 12, 100);
-+		wmapLine(SCREEN_W - 6 - w, 9, 0, 12, w);
++		wmapLine(SCREEN_W - MOD_EDGE - 6 - w, 9, 0, 12, w);
 +	}
 +	setTextColor(1);
 +	n = 2 + (W_HDR->areas != 0) + (st->view && known);		/* Confirm opens a visited area only */
@@ -1643,8 +1654,29 @@ index 000000000..a9b9b6b6e
 +	WmapState *st = W_STATE;
 +	WmapNode *nd = V_NODES;
 +
-+	st->camX = st->view ? SCREEN_W / 2 : nd[CUR].x;
-+	st->camY = st->view ? SCREEN_H / 2 : nd[CUR].y;
++	uint8_t *vis = V_VIS;
++	int32_t i, n = V_NODE_COUNT, x0 = 0x7FFF, x1 = -0x7FFF, y0 = 0x7FFF, y1 = -0x7FFF;
++	int32_t bx = st->view ? CANVAS_W / 2 : nd[CUR].x, by = st->view ? SCREEN_H / 2 : nd[CUR].y;
++
++	/* a drag keeps the outermost places shown in the picture */
++	for (i = 0; i < n; i++) {
++		if (vis[i]) {
++			x0 = nd[i].x < x0 ? nd[i].x : x0;
++			x1 = nd[i].x > x1 ? nd[i].x : x1;
++			y0 = nd[i].y < y0 ? nd[i].y : y0;
++			y1 = nd[i].y > y1 ? nd[i].y : y1;
++		}
++	}
++	x0 = (bx < x0 ? bx : x0) - (SCREEN_W / 2 - 48);	/* (the outermost place can go near the picture's edge, never off it) */
++	x1 = (bx > x1 ? bx : x1) + (SCREEN_W / 2 - 48);
++	y0 = (by < y0 ? by : y0) - 56;
++	y1 = (by > y1 ? by : y1) + 56;
++	st->camX = bx + st->panX;
++	st->camY = by + st->panY;
++	st->camX = st->camX < x0 ? x0 : st->camX > x1 ? x1 : st->camX;
++	st->camY = st->camY < y0 ? y0 : st->camY > y1 ? y1 : st->camY;
++	st->panX = st->camX - bx;
++	st->panY = st->camY - by;
 +}
 +
 +static void wmapRedraw(int32_t screenY)
@@ -1654,6 +1686,13 @@ index 000000000..a9b9b6b6e
 +	DrawSync(0);
 +	wmapText();
 +	wmapFill(screenY);
++}
++
++/* the cursor moved: the view goes to it */
++static void wmapGo(int32_t screenY)
++{
++	W_STATE->panX = W_STATE->panY = 0;
++	wmapRedraw(screenY);
 +}
 +
 +/* ------------------------------------------------------------------------- the Triangle menu's bottom row */
@@ -1743,7 +1782,8 @@ index 000000000..a9b9b6b6e
 +	WmapNode *nd = W_NODES;
 +	RECT rect;
 +	int32_t i, held, pad, edge, frame, repeat, dir, next, node, k;
-+	int16_t tapX, tapY;
++	int16_t tapX, tapY, fx, fy;
++	int32_t tap, down, wasDown = 0, drag = 0, pend = 0, sx = 0, sy = 0, lx = 0, ly = 0;
 +	WmapVis *v;
 +	int32_t screenY = MOD_WIDE_W ? 512 : 0;
 +
@@ -1772,6 +1812,7 @@ index 000000000..a9b9b6b6e
 +	}
 +	st->tick = 1;
 +	st->view = 0;
++	st->panX = st->panY = 0;
 +	modMapSeen(CURRENT_SCREEN);
 +	wmapKnow();
 +	node = CURRENT_SCREEN < 512 ? W_S2N[CURRENT_SCREEN] : 0xFFFF;
@@ -1813,18 +1854,50 @@ index 000000000..a9b9b6b6e
 +		   on a hint of the bottom bar does what its button does */
 +		modTapOwn();
 +		modTapContext();	/* this loop is not the main loop: tell the host the taps are ours */
-+		if (modTapPress(&tapX, &tapY)) {
++		tap = 0;
++		if (tapModule > 0) {
++			/* a finger that moves drags the view; one that lifts where it came down is a tap */
++			down = tapAimFinger(&fx, &fy);
++			if (modTapPress(&tapX, &tapY)) {
++				pend = 1;
++			}
++			if (down) {
++				if (!wasDown) {
++					sx = fx;
++					sy = fy;
++					drag = 0;
++				}
++				if (!drag && (fx - sx > 6 || sx - fx > 6 || fy - sy > 6 || sy - fy > 6)) {
++					drag = 1;
++					lx = sx;
++					ly = sy;
++				}
++				if (drag && (fx != lx || fy != ly)) {
++					st->panX += lx - fx;
++					st->panY += ly - fy;
++					lx = fx;
++					ly = fy;
++					wmapRedraw(screenY);
++				}
++			} else {
++				tap = pend && !drag;
++				pend = 0;
++				drag = 0;
++			}
++			wasDown = down;
++		}
++		if (tap) {
 +			tapX += SCREEN_W / 2;
 +			tapY += SCREEN_H / 2;
 +			if (tapY >= BAR_BOTTOM - 4) {
-+				i = 2 + (h->areas != 0) + st->view;	/* the hints, as wmapText lays them out */
++				i = 2 + (h->areas != 0) + (st->view && V_VIS[CUR] == 1);	/* the hints, as wmapText lays them out */
 +				k = tapX - (SCREEN_W - i * 78) / 2;
 +				k = k < 0 ? -1 : k / 78;
 +				if (k == i - 1) {
 +					edge |= CANCEL_BUTTON;
 +				} else if (k == i - 2 && h->areas) {
 +					edge |= 4;
-+				} else if (k == 1 && st->view) {
++				} else if (k == 1 && i == 3 + (h->areas != 0)) {
 +					edge |= CONFIRM_BUTTON;
 +				}
 +			} else if (tapY > BAR_TOP) {
@@ -1837,7 +1910,7 @@ index 000000000..a9b9b6b6e
 +					} else {
 +						CUR = v->node;
 +						playSound(0, 2);
-+						wmapRedraw(screenY);
++						wmapGo(screenY);
 +					}
 +					break;
 +				}
@@ -1850,14 +1923,14 @@ index 000000000..a9b9b6b6e
 +			st->view ^= 1;
 +			st->cur[1] = nd[st->cur[0]].aux;
 +			playSound(0, 2);
-+			wmapRedraw(screenY);
++			wmapGo(screenY);
 +		}
 +		if ((edge & CONFIRM_BUTTON) && st->view && W_AVIS[CUR] == 1) {	/* an area: its area view, at the tamer if he is there */
 +			node = st->pinNode[0] >= 0 && nd[st->pinNode[0]].aux == CUR ? st->pinNode[0] : W_ENTRY[CUR];
 +			st->cur[0] = node;
 +			st->view = 0;
 +			playSound(0, 2);
-+			wmapRedraw(screenY);
++			wmapGo(screenY);
 +		}
 +		dir = pad & 0x1000 ? 0 : pad & 0x2000 ? 1 : pad & 0x4000 ? 2 : pad & 0x8000 ? 3 : -1;
 +		if (dir < 0 || !(held & (0x1000 | 0x2000 | 0x4000 | 0x8000))) {
@@ -1870,7 +1943,7 @@ index 000000000..a9b9b6b6e
 +			if (next != CUR) {
 +				CUR = next;
 +				playSound(0, 2);
-+				wmapRedraw(screenY);
++				wmapGo(screenY);
 +			}
 +		}
 +		held = pad;
@@ -1880,6 +1953,30 @@ index 000000000..a9b9b6b6e
 +		VSync(0);
 +	}
 +}
+diff --git a/src/main/tamer.c b/src/main/tamer.c
+index e64936c11..e7b75e4c4 100644
+--- a/src/main/tamer.c
++++ b/src/main/tamer.c
+@@ -1459,6 +1459,19 @@ __attribute__((noinline)) int32_t tapAimPress(int16_t *x, int16_t *y)
+ 	*y = b->y;
+ 	return 1;
+ }
++/* (in the module; callers ask tapModule first.) MOD (world map): a page that is dragged reads the finger itself: 1 while it
++ * is down, and its picture point from the centre */
++__attribute__((noinline)) int32_t tapAimFinger(int16_t *x, int16_t *y)
++{
++	volatile TapBlock *b = TAP_BLOCK;
++
++	if (b->magic != TAP_MAGIC) {
++		return 0;
++	}
++	*x = b->x;
++	*y = b->y;
++	return b->down != 0;
++}
+ int32_t modTapPress(int16_t *x, int16_t *y)
+ {
+ 	return tapModule > 0 && tapAimPress(x, y);
 diff --git a/src/main/utils2.c b/src/main/utils2.c
 index 79fa366ca..6e497d006 100644
 --- a/src/main/utils2.c

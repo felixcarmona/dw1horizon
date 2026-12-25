@@ -44,7 +44,9 @@ Two views, switched with L1.
 
 **Area view.** One thumbnail per screen (the real background, about 1/12 scale) on a canvas that scrolls with the cursor. The D-pad
 moves the cursor to the neighbouring screen in that direction. In tap mode a tap on a tile puts the cursor on it, and a tap on
-a hint of the bottom bar (Island / Area, Enter, Close) does what its button does.
+a hint of the bottom bar (Island / Area, Enter, Close) does what its button does. A finger that moves drags the view (the outermost
+places shown stay in the picture); moving the cursor brings the view back to it. With Horizon Play's wide picture the viewer
+fills its whole width (the names stay where the console's picture has them, clear of a phone's corners).
 - Links are yellow lines (two pixels wide, with a black edge). A link meets each tile at the tile's border, at the point nearest to the exit (the exit's place
   on its picture, projected to the border; the middle of the side for a scripted one), with a small white mark on a visited tile,
   and nothing is drawn over a picture, the two it joins included. Tiles that face each other (neighbouring cells) are joined by one
