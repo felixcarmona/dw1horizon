@@ -27,7 +27,7 @@ from tools.update import release_discs  # noqa: E402
 FAST = ('test_version', 'test_savecompat', 'test_pysum', 'test_derive_units',
         'test_patchbundle', 'test_patcher_reloc', 'test_release', 'test_release_reuse', 'test_release_workers',
         'test_engine_record', 'test_web_engine_plan', 'test_sign_units', 'test_record_groups', 'test_release_steps',
-        'update/test_release_discs')
+        'test_dws_shared_keys', 'update/test_release_discs')
 
 
 ONLINE_STATUS = os.environ.get('ONLINE_STATUS_URL', 'http://127.0.0.1:8300/status')
