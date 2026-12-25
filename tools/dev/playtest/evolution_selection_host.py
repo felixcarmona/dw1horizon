@@ -211,6 +211,8 @@ int32_t evoTargetWeight(int cur,DigimonId t){return rows[t].weight;}
         code += r'''
 int32_t POLLED_INPUT, POLLED_INPUT_PREVIOUS, CHANGED_INPUT;
 int32_t GAME_INPUT_REPEAT_TIMER, MENU_INPUT_REPEAT_TIMER, pad;
+uint8_t MOD_TRAIN_STOP_POLLS;
+#define CANCEL_BUTTON 0x40
 int32_t PadRead(int unused){return pad;}
 '''
         for name in ('pollInput', 'pollInputGame', 'pollInputMenu'):

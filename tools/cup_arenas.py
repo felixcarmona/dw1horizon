@@ -426,16 +426,33 @@ def _seed(points, weights, centres, n):
     return np.array(centres)
 
 
+def _unsharp(a, radius, strength, threshold=2):
+    """An unsharp mask (Gaussian blur of `radius`, `strength` times the difference, ignored under `threshold`) on an
+    RGB array, as the image library's filter of that name did."""
+    import numpy as np
+    k = np.exp(-np.arange(-int(3 * radius + 1), int(3 * radius + 1) + 1) ** 2 / (2 * radius ** 2))
+    k /= k.sum()
+    f = a.astype(np.float64)
+    pad = len(k) // 2
+    blur = np.pad(f, ((0, 0), (pad, pad), (0, 0)), mode='edge')
+    blur = sum(k[i] * blur[:, i:i + f.shape[1]] for i in range(len(k)))
+    blur = np.pad(blur, ((pad, pad), (0, 0), (0, 0)), mode='edge')
+    blur = sum(k[i] * blur[i:i + f.shape[0]] for i in range(len(k)))
+    d = f - blur
+    out = np.where(np.abs(d) >= threshold, f + d * strength, f)
+    return np.clip(out.round(), 0, 255).astype(np.uint8)
+
+
 def fine_backdrop(name, cliff=None, dither=0.0, sharpen=0.0):
     """Remakes content/arenas/NAME's b.png as the fine picture, 256x240 texels of 4 bits, and a.png and c.png for the
-    palette it leaves (Pillow and numpy, which the player's build does not need). The picture goes to the cliff's levels as FINE_TIERS says, each level showing the
+    palette it leaves (numpy, which the player's build does not need). The picture goes to the cliff's levels as FINE_TIERS says, each level showing the
     rows of the whole backdrop that BACKDROP_ROWS gives it; every band (FINE_BANDS) has a palette of its own of 16 of
     the 256 colours, entries 16 * band on. a.png and c.png use the colours the bands leave plus those, and may use all.
     cliff: a picture of the whole backdrop, as tall as it comes (None: the 256x120 b.png now in place).
     sharpen: an unsharp mask of that strength on the levels, to give the rows made up between those of a picture that
     has no more detail the edges the blocks had."""
     import numpy as np
-    from PIL import Image, ImageFilter
+    from tools.image import Image
     folder = os.path.join(ART, name)
     rgb = lambda page: Image.open(os.path.join(folder, page + '.png')).convert('RGB')
     src = Image.open(cliff).convert('RGB') if cliff else rgb('b')
@@ -447,9 +464,9 @@ def fine_backdrop(name, cliff=None, dither=0.0, sharpen=0.0):
     for t in range(CLIFF_TIERS - 1, -1, -1):       # the top level first, as the picture goes
         n = FINE_TIERS[CLIFF_TIERS - 1 - t]
         box = (0, rows[t + 1] * sh, src.size[0], (rows[t] + 1) * sh)
-        level = src.resize((256, n), Image.LANCZOS, box=box)
-        levels.append(level.filter(ImageFilter.UnsharpMask(1.2, int(100 * sharpen), 2)) if sharpen else level)
-    pic = np.concatenate([np.asarray(x) for x in levels]).astype(np.float64)       # 240 x 256 x 3
+        level = src.crop(box).resize((256, n), Image.LANCZOS)      # (the box rounds to whole pixels)
+        levels.append(_unsharp(np.asarray(level), 1.2, sharpen) if sharpen else np.asarray(level))
+    pic = np.concatenate(levels).astype(np.float64)       # 240 x 256 x 3
     colours = np.zeros((256, 3))
     index = np.zeros((2 * FINE_ROWS_PER_PAGE, 256), np.uint8)
     for g, (r0, r1) in enumerate(zip(FINE_BANDS, FINE_BANDS[1:])):

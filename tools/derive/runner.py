@@ -132,6 +132,20 @@ def _repo_module(m):
         not f.startswith(os.path.join(ROOT, 'tools', 'derive') + os.sep)
 
 
+def forget_modules(saved):
+    """Every repository module imported since `saved` (a set of sys.modules names) forgotten again, and the attribute that
+    names it on its package too: `from dws import backend` finds a package's attribute before it looks in sys.modules, so
+    a package that outlives its submodules (tools/dws, imported by the sound step) kept the old module for the next
+    import, with the settings an earlier run left in it (BE.FONT), next to a fresh one imported by its full name."""
+    for name in [n for n in sys.modules if n not in saved]:
+        if _repo_module(sys.modules[name]):
+            module = sys.modules.pop(name)
+            parent, _, child = name.rpartition('.')
+            if parent in sys.modules and getattr(sys.modules[parent], child, None) is module:
+                try: delattr(sys.modules[parent], child)
+                except AttributeError: pass
+
+
 def run_script(path, argv=(), env=None, cwd=None, isolate=True, record=False, check=True):
     path = os.path.join(ROOT, path) if not os.path.isabs(path) else path
     saved_argv, saved_path, saved_cwd = sys.argv[:], sys.path[:], os.getcwd()
@@ -175,9 +189,7 @@ def run_script(path, argv=(), env=None, cwd=None, isolate=True, record=False, ch
         os.chdir(saved_cwd)
         os.environ.clear(); os.environ.update(saved_env)
         if isolate:
-            for name in [n for n in sys.modules if n not in saved_mods]:
-                if _repo_module(sys.modules[name]):
-                    del sys.modules[name]
+            forget_modules(saved_mods)
     secs = time.perf_counter() - t0
     if not ok and check:
         raise StepError(f'{os.path.relpath(path, ROOT)} {" ".join(map(str, argv))}: exit {why}\n{buf.getvalue()[-3000:]}')
@@ -337,9 +349,7 @@ def _read_species():
             pass                                         # (no executable yet: the units say so themselves)
     finally:
         sys.path[:] = saved_path
-        for n in [n for n in sys.modules if n not in saved]:
-            if _repo_module(sys.modules[n]):
-                del sys.modules[n]
+        forget_modules(saved)
 
 
 def warm_species():
@@ -364,9 +374,7 @@ def warm_maps():
                 content.built_map_path(rel)
     finally:
         sys.path[:] = saved_path
-        for n in [n for n in sys.modules if n not in saved]:
-            if _repo_module(sys.modules[n]):
-                del sys.modules[n]
+        forget_modules(saved)
 
 
 def _spawned():

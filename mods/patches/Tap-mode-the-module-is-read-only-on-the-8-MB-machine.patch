@@ -1,0 +1,37 @@
+From 4f8af96f176dab16a0abc382a1206a014d2a78f8 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 24 Dec 2026 23:32:05 +0000
+Subject: [PATCH 2/2] Tap mode: the module is read only on the 8 MB machine in
+ tap mode (a 2 MB console's final death hung)
+
+modTapCloseKeep (every title submenu's back button) read TAPMOD.BIN without asking for the tap block's magic, so a 2 MB
+console read it after Continue: 0x80680000 mirrors 0x80080000 there, and tapModule became 1. Every NPC tick then called
+tapAimPass at 0x806857d8, which ran the mirrored copy until an overlay was read over it: the final death's DOOA, read by
+MURD_tick, made the next NPC tick jump into DOOA's code (reserved instruction, the death scene frozen). tapLoadModule now
+returns unless the RAM probe found memory above 2 MB and the host wrote the tap block's magic, for every caller.
+---
+ src/main/tamer.c | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/src/main/tamer.c b/src/main/tamer.c
+index e64936c1..a7e589f0 100644
+--- a/src/main/tamer.c
++++ b/src/main/tamer.c
+@@ -675,9 +675,13 @@ void modPortalDraw(void);
+ int32_t isFileReadQueueBusy(void);
+ void tickFileReadQueue(int32_t unused);
+ 
++extern int32_t MOD_COLD_CACHE_TYPE; /* mod_species.c: -1 when the machine has no RAM above 2 MB */
+ static __attribute__((noinline)) void tapLoadModule(void)
+ {
+-	if (tapModule) {
++	/* only on the 8 MB machine and in tap mode: with 2 MB the module's place mirrors 0x80080000, so the read wrote over
++	 * DOOA/SHOP/DGET's place and every NPC tick then called into whatever overlay was read there (the final death's DOOA
++	 * hung the game). Left at 0, not -1: a later tick loads it once the host switches tap mode on */
++	if (tapModule || MOD_COLD_CACHE_TYPE < 0 || TAP_BLOCK->magic != TAP_MAGIC) {
+ 		return;
+ 	}
+ 	while (isFileReadQueueBusy()) {
+-- 
+2.55.0
+

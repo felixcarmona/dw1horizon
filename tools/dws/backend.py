@@ -376,12 +376,18 @@ def cache_maphead_dis(folder):
     """The disc's MAPHEAD.SCN disassembled into `folder` (build_maphead takes it from there): once for the passes of a
     build, which each disassembled the same file. Written beside, then renamed: a reader sees all of it or none."""
     d = _maphead_dis_folder(folder)
-    if os.path.isdir(d): return d
+    made = lambda: os.path.isfile(os.path.join(d, 'maphead.scn.txt'))
+    if made(): return d
     tmp = f'{d}.{os.getpid()}.part'
     shutil.rmtree(tmp, ignore_errors=True)
     dis(MAPHEAD_SCN, tmp)
-    try: os.rename(tmp, d)
+    try:
+        # An empty folder is not a disassembly: the web builder makes each job's recorded folders before its files, so
+        # a pass can find this folder before the pass that writes it has finished (and then lists nothing).
+        if os.path.isdir(d) and not os.listdir(d): os.rmdir(d)
+        os.rename(tmp, d)
     except OSError: shutil.rmtree(tmp, ignore_errors=True)       # (another run's, the same files)
+    if not made(): raise OSError(f'{d}: no maphead.scn.txt')    # (dis_maphead disassembles here instead)
     return d
 
 

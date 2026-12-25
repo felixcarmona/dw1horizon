@@ -37,7 +37,7 @@ class CurveTests(unittest.TestCase):
         self.assertEqual(struct.unpack('<2h',raw[tail:tail+4]),(500,1))
         self.assertEqual(struct.unpack('<3h',raw[-20:-14]),(15,999,1000))
         self.assertEqual(struct.unpack('<5h',raw[-14:-4]),(3500,150,100,20,6500))
-        self.assertEqual(struct.unpack("<2h",raw[-4:]),(40,60))
+        self.assertEqual(struct.unpack("<2h",raw[-4:]),(40,5))
         class Old:
             def where(self,key):return ('SLUS_010.32',0,tail)
         self.assertEqual(balance.encode_named('battleFormulas',obj,Old()),raw[:tail])

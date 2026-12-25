@@ -8,6 +8,27 @@ from pathlib import Path
 import struct
 
 
+# A module the build writes to the disc under a name of its own, rather than as <OUTPUT>_REL.BIN: {disc file: linker
+# output section}. tools/build-full.sh copies the English tree's linked output there, zero-padded to the file's fixed
+# size. Its objects are judged like any other compiled object's; module_image() proves the pairing on the bytes.
+MODULES = {'SCN/TAPMOD.BIN': 'TAP'}
+
+
+def modules(plan):
+    """{disc file: linker output section name} of the modules that this plan's disc carries."""
+    return {file: section for file, section in MODULES.items() if file in plan.get('authored', [])}
+
+
+def module_image(build, section, target):
+    """Fail unless `target` is the build's linked `section` output followed only by zero padding."""
+    path = Path(build) / 'exe' / (section + '_REL.BIN')
+    if not path.is_file():
+        raise ValueError(f'module {section}: no linked output {path.name} in the build')
+    linked = path.read_bytes()
+    if len(target) < len(linked) or target[:len(linked)] != linked or any(target[len(linked):]):
+        raise ValueError(f'module {section}: the reconstructed file is not its linked output plus zero padding')
+
+
 def payload_copies(objects, words, target, original):
     """Locate complete pointer-bearing objects, masking only relocated words.
 
@@ -135,6 +156,8 @@ def words(build, mapped, targets, plan):
     for value in plan.get('LANG_OVL', []):
         lang, source, dest = value.split(':')
         paths['SCN/' + dest] = (lang, '.' + source.removesuffix('_REL.BIN'))
+    # A module (modules()) gets no linker words: it is linked above the 2 MB the patcher accepts in a word's address,
+    # so its own pointers travel as the build's bytes, judged by the audit like the rest of its data.
     for file in mapped:
         if file.endswith('_REL.BIN'):
             paths.setdefault(file, ('en', '.' + Path(file).name.removesuffix('_REL.BIN')))

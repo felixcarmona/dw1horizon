@@ -2,7 +2,7 @@
   "_about": "Reviewed differences from fresh original-disc generation. Both hashes are checked by story-base --reproduce; an unlisted change or a changed generator fails. Game text remains keys only.",
   "files": {
     "maphead/hooks.py": {
-      "original_sha256": "2d1fc044397c01f82b53687ecabaaeecbf629b934a2e2ccfa33dddbf4b3605f1",
+      "original_sha256": "a22be495b69a3d8bbb16ac9acf708206dbb8afe973de0b20e4247086e30bb8e1",
       "authored_sha256": "e7d0e5224509eb1fdadd8425bf887b997667a02078d42a530dd5506e7634fd44",
       "reason": "Optional partner naming prompts and canyon bandit battle music only while the encounter remains unbeaten; curling cups: a cup match brings its own rivals to the rink, and chips that do not fit in the inventory are kept and handed back; The post-game rematch stations hold the Chaos Generals (ChaosGreymon in the fortress room, ChaosPiedmon in the mansion basement, ChaosSeadramon in the ice hall); with NEW DIGIMON off the engine turns them back into Machinedramon; Piximon, Mamemon and MetalMamemon visit one time in ten, not one in thirty; Sukamon is on File City's top map from 16:00 to 20:00, no longer at night; Kokatorimon is there from 06:00 to 16:00 until first talked to (all day before) and from 06:00 to 08:00 afterwards (04:00 to 07:00 before); Koromon at the Green Gym only until Kotemon is recruited (it takes his place)"
     },
@@ -13,12 +13,12 @@
     },
     "zones/beetle-land/s104-108/script.py": {
       "original_sha256": "4b8cac5158e20b8b916acbd6eb413941512742883f7e957e39038eb8ddae7838",
-      "authored_sha256": "c38ea920a1c2882fc2f05e04e29bf8378482ff599713a19548036a688e6dbc1f",
+      "authored_sha256": "94aa4fabf075a1c8b9093ffa1186c923b632611a572f78a3bf8f43a0a4901b27",
       "reason": "Five-session training and narrator choice ownership"
     },
     "zones/file-city/s164-204/script.py": {
       "original_sha256": "752c1de55159547980ae5670ab777238e3fa175ed4cb973751903335af7080ba",
-      "authored_sha256": "a839b2bddf99be7dd33136f66cede8f04b5a6348880b7681c23584d2596c08b4",
+      "authored_sha256": "a4a2cde0ee1b38b11d4def82f82cc116dee30e33a221f31fb7bc5a0ddd0d7485",
       "reason": "Horizon meat farm big harvest chance is one in four"
     },
     "zones/file-city/s193-238/script.py": {
@@ -53,7 +53,7 @@
     },
     "zones/libraries/s209/script.py": {
       "original_sha256": "0ecfe567da1bac469d539f9832c089b80d5c93e8162660c62fa1115f1d3f9a5c",
-      "authored_sha256": "0545c2dededf1986667154f5997535f5a813e7822df417846c6a822c1eea8dc8",
+      "authored_sha256": "0b6d01877caf1ea8248aa8153d921ee3bcedfe2ce06eed0c34ddeebb06ca735d",
       "reason": "Horizon bulk card purchase menu; the raisable executable originals (WaruMonzaemon, Meteormon, Machinedramon, Analogman, Jijimon, ShogunGekomon, KingSukamon) join the grade cups' eligible and over-level lists, and Machinedramon the Metalic Cup's; the Version cups take only their twelve V-Pet Digimon and the specialty cups every species of that first specialty (rule marker 253 in the eligible lists), and thirteen cups join the table (23 to 35: level, attribute and Field cups); the Dragon's Roar and Jungle Troopers cups join the table (36, 37); the Dark, Holy and Aqua specialty cups join the table (38 to 40; the last list ends with two end marks so the code after it stays at an even offset); the Blade and Gaia specialty cups join the table (41 and 42); the Version 0, Fire, Nature and Metalic Cups open without a count (they asked for flags of their Digimon that the build sets only for city residents, and too few of theirs are residents); the Version 0 Cup takes every Mega (a cup rule kind 5, level or list); the Aberration Cup joins the table (43); the Grade cups draw their rivals by stage, from a rule in the rival list, and take no entry requirement; the Champion, Ultimate and Mega cups (24 to 26) have no prizes; the Version cups open only with every recruitable Digimon of their list recruited (12; Version 0: 3)"
     },
     "zones/libraries/s219/script.py": {
@@ -153,12 +153,12 @@
     },
     "zones/underground-pond/s029-28/script.py": {
       "original_sha256": "6f832087ab15f9e7ed8201d024506d1017a6efbf63d3c312112e0ebe5b4b3113",
-      "authored_sha256": "60988c3f1c79bbe883b848419795d1ab463e802d19cb0403faf85072c0f721ac",
+      "authored_sha256": "bd886612f3c1e289a42f81334f7da304caebf3ae24783fd24632033a11886217",
       "reason": "Keep the final dirt pickup visible until excavation completes at ten units; preserve the separate tunnel opening at eight and completed saves; awaited tamer walks and runs go to the centre of their tile so the tamer always arrives"
     },
     "zones/file-city/s162-168-169-170/script.py": {
       "original_sha256": "a5c33d1276540eb13538e449a95e693419f0b012b8c03ec422132fdbb122ac2c",
-      "authored_sha256": "0659edddc8c8d4727d46c4ff9df6085363c4f7fd5c5482e718116309229ccb10",
+      "authored_sha256": "2ffae6f98aa493f2049566ff71fc63060bebef10d6a39bdae89744c412d8bfcd",
       "reason": "A dirt box carried home counts as one of the five dirt-hauling trips; the Birdra Transport steps run to the centre of their tile so the tamer always arrives; awaited tamer walks and runs go to the centre of their tile so the tamer always arrives; entering the city hands back album cards 0 and 65 when their scene has played and the card is missing; after the album cards, a line points to the save machine's New Game Plus and its rewind"
     },
     "zones/kunemons-bed/s002-1/script.py": {
@@ -208,8 +208,13 @@
     },
     "zones/dragon-eye-lake/s009-8/script.py": {
       "original_sha256": "f66c9707dbacda153fdd56797212a1a8ec3d37c3720f2811c47a4d924305af6b",
-      "authored_sha256": "586552afb18c014d00700e6f592b08a4cab8018f77a173c2c2ed24709333d70d",
+      "authored_sha256": "7ea9e65dc813108cd7176abafe8ead400c9b4fc13fc43b952288a5741cdbb578",
       "reason": "Horizon vending machine on screen 8; synchronized Python and DWS"
+    },
+    "zones/secret-item-shop/s177-217/script.py": {
+      "original_sha256": "ab56607ada14520b0d663eed5854b5e4c537b591428968818afc96039d96601b",
+      "authored_sha256": "b051f50aff835e8d6571dc9864e714a2cb226540e22a9f5ab3d1f7292fbba5bd",
+      "reason": "Mamemon sells the three LB disks (items 141-143) in place of the S disks"
     },
     "zones/gear-savanna/s071-74/script.py": {
       "original_sha256": "7a5cc89f78f0153b7756da7698f6aaa3e3d7299b54253dc2ca9015e15c7163c7",
@@ -382,9 +387,9 @@
       "authored_sha256": "cb726720330e31461288434f24a9c44d06229771a225b2791f72825caa5057c9"
     },
     "zones/mangrove-region/s016-15/script.py": {
-      "original_sha256": "a701e3638629f3b510e29e1c33938676124d582ff994a276a040a14ac0527085",
+      "original_sha256": "a23c15c7367de11965642caf755d1a03accd545b7ee5052299922634c60f5727",
       "reason": "Daily ground finds: ordinary food and utility floor 8%, single-stat food 3%; preserve permanent reward exceptions and Amida companion odds",
-      "authored_sha256": "2e934d1b0c2cf5a0bb33017f52320cafa005854deba72fa0d8e13728b072cef7"
+      "authored_sha256": "82910f0ffe070627720b53042635cd5ddadc7e5c79f0932845ccc0bf4567f519"
     },
     "zones/misty-trees/s111-115/script.py": {
       "original_sha256": "bf419a24000601ec7bfab9ce944f8c2aaafedb7db83b2623528666e46c24a4cf",
@@ -424,12 +429,12 @@
     "zones/mt-panorama-spore-area/s022-21/script.py": {
       "original_sha256": "0f0d11ee1a059b38b330ace44bf715d696d07aabab9d5e5ba0b717b232f70506",
       "reason": "Daily ground finds: ordinary food and utility floor 8%, single-stat food 3%; preserve permanent reward exceptions and Amida companion odds; the variant on the main route (screen 21) has no Centarumon, Unimon recruit, Vademon circles or chests (flags 696-698 stay with screen 234)",
-      "authored_sha256": "140be45a64c24719797503b67c4cffa3b145fcc9d9de3956e772b3010c960760"
+      "authored_sha256": "abbf8006a7a93b386ac1d5acb839b67b0378529677a33da96e19873935e67911"
     },
     "zones/mt-panorama-spore-area/s189-233/script.py": {
       "original_sha256": "010e6de53b54f1aea4bbdad8527520535c90ca45b313f82082f019153b2c49ad",
       "reason": "Daily ground finds: ordinary food and utility floor 8%, single-stat food 3%; preserve permanent reward exceptions and Amida companion odds",
-      "authored_sha256": "53750e46b073d571d8f2e5e749c8cdd0005656bb7d227d1c75477b766ab8f648"
+      "authored_sha256": "03210823f9f7a1a3941f10f565fbd766d1e3ed5341740345fa11610baef0dbd3"
     },
     "zones/mt-panorama-spore-area/s190-234/script.py": {
       "original_sha256": "5bbf3cdc6f323fe9528cff7dfcb1523f9f5bc72bce52f07564ea985a7f9f6dc6",
@@ -454,12 +459,12 @@
     "zones/native-forest/s106-110/script.py": {
       "original_sha256": "7c281047c6060adf40574e3ebe44e9c64977598cebed0bb002312b7ee3e98e05",
       "reason": "Daily ground finds: ordinary food and utility floor 8%, single-stat food 3%; preserve permanent reward exceptions and Amida companion odds",
-      "authored_sha256": "ad3bb3112c2d3f9f50660e3e476ffd8d4cad679049346d82a27556a72ecb370b"
+      "authored_sha256": "041e0de67c3b6bc28ed8dc360dbe2cbe3905ede5c28190c853a7e55a78fb1662"
     },
     "zones/native-forest/s107-111/script.py": {
       "original_sha256": "7ec8b06e0d0d927a17bd9049663d239703fa474d9da4200970254d1995b0353d",
       "reason": "Daily ground finds: ordinary food and utility floor 8%, single-stat food 3%; preserve permanent reward exceptions and Amida companion odds",
-      "authored_sha256": "aa6fd666d9c5bfcd14e6fc7ca2d844f369b0a319a0177afceed6c18354beff94"
+      "authored_sha256": "7a33e9efd88a4ef20cf27e78fe062644cff8017469ca84685dc0f58da3d4eb5e"
     },
     "zones/path-thru-mt-panorama/s019-18/script.py": {
       "original_sha256": "526b8d43f08387135f44751fdc29e358769225916b22010705770270bb3b6dda",
@@ -472,19 +477,19 @@
       "authored_sha256": "4436b3ac7749a9afa6be702817074ddf9932f9c57e5ae35a45c1eb9d3910f3f0"
     },
     "zones/tropical-jungle/s013-12/script.py": {
-      "original_sha256": "2e1e1c05b403f472d8608ea366267adccc5383834542dd86047f13ad9ffe545e",
+      "original_sha256": "a37c95f5bfe56bd3168476093d252517fa5e3f7c438164e9a021de12f7e91a9b",
       "reason": "Daily ground finds: ordinary food and utility floor 8%, single-stat food 3%; preserve permanent reward exceptions and Amida companion odds",
-      "authored_sha256": "a90ee95787709bfc4106d216ac8d693f693a80eca8db4dbd97bc1c580e059fe9"
+      "authored_sha256": "19b01bb7a9034adcae8d069ebb45862ca8bb24f586ca5429185af0abe1a976b8"
     },
     "zones/tropical-jungle/s014-13/script.py": {
-      "original_sha256": "b44254af36c52b2bf7baa9fe21e98983e2e505b412f54417d480e121b8b03a01",
+      "original_sha256": "ef2b6f3434b540d56e85c4c212ac011ee83716b296d60c1bd5a1135557a3a6d8",
       "reason": "Daily ground finds: ordinary food and utility floor 8%, single-stat food 3%; preserve permanent reward exceptions and Amida companion odds",
-      "authored_sha256": "e7e6abe489cf0e57f137c1c530038c571537fb51c585d0a2e7c9c7b43867c8ca"
+      "authored_sha256": "61dd8c345c59211b803dfa2bee3fa67e1369950f644a4a1770f7f2c418dae73d"
     },
     "zones/tropical-jungle/s015-14/script.py": {
-      "original_sha256": "2ae7d0a63186bb7b0b5cb122817f61ae99f678b97e4a92360d9258da882c7137",
+      "original_sha256": "076c18dbb40998c8140b89e75a0d1e6c2e2c69aa5b42262e5962d81ca933d750",
       "reason": "Daily ground finds: ordinary food and utility floor 8%, single-stat food 3%; preserve permanent reward exceptions and Amida companion odds",
-      "authored_sha256": "1c8e5b22f317e56167c8ad44969f2a7dcfef7e02eabefab0bb534e15c1d9651e"
+      "authored_sha256": "1639acc7317dee25acdfe1dbe7daa510f2bba57c3dad37d85d744aef7885ba46"
     },
     "zones/underground-pond/s029-28/README.md": {
       "original_sha256": "afe4ceb7f1fb659a7b7a1ad0cebf3242066198d0f6cbc62df8877f050a3f82b2",
@@ -568,7 +573,7 @@
     },
     "zones/arena-lobby/s168-208-223/script.py": {
       "original_sha256": "5723d2beac991e79438b8b32bfda448878c9774bdc229c27bc37ef46a461387c",
-      "authored_sha256": "7bcdf3d9860dd9b5d8a8208fd3ab64e9738affc17fbe251d3ab17241a2e340ec",
+      "authored_sha256": "25acdc88fd8c21d326ceba3701415b512a2bb42db431ff45d5385e4c1589a0c9",
       "reason": "Awaited tamer walks and runs go to the centre of their tile so the tamer always arrives; the raisable executable originals (WaruMonzaemon, Meteormon, Machinedramon, Analogman, Jijimon, ShogunGekomon, KingSukamon) join the grade cups' eligible and over-level lists, and Machinedramon the Metalic Cup's; the Version cups take only their twelve V-Pet Digimon and the specialty cups every species of that first specialty (rule marker 253 in the eligible lists), and thirteen cups join the table (23 to 35: level, attribute and Field cups); the Dragon's Roar and Jungle Troopers cups join the table (36, 37); the Dark, Holy and Aqua specialty cups join the table (38 to 40; the last list ends with two end marks so the code after it stays at an even offset); the Blade and Gaia specialty cups join the table (41 and 42); the Version 0, Fire, Nature and Metalic Cups open without a count (they asked for flags of their Digimon that the build sets only for city residents, and too few of theirs are residents); the Version 0 Cup takes every Mega (a cup rule kind 5, level or list); the Aberration Cup joins the table (43); the Grade cups draw their rivals by stage, from a rule in the rival list, and take no entry requirement; the Champion, Ultimate and Mega cups (24 to 26) have no prizes; the Version cups open only with every recruitable Digimon of their list recruited (12; Version 0: 3)"
     },
     "zones/digimon-curling/s191-235/script.py": {
@@ -623,7 +628,7 @@
     },
     "zones/libraries/s213/script.py": {
       "original_sha256": "41a3837ee7ebf1b3b3f56cf4b1c85bb3093dcb87ce54b6b4867c321371e9a0ca",
-      "authored_sha256": "aabf3a2f3d879ecb1fb14a5e3079e122d35a647e1192e7217e33040ce1a50439",
+      "authored_sha256": "acc0d91585a73c68ca2c74b078e235b7d490f5951be03cbdc23fccd63d9fad1b",
       "reason": "Awaited tamer walks and runs go to the centre of their tile so the tamer always arrives; the raisable executable originals (WaruMonzaemon, Meteormon, Machinedramon, Analogman, Jijimon, ShogunGekomon, KingSukamon) join the grade cups' eligible and over-level lists, and Machinedramon the Metalic Cup's; the Version cups take only their twelve V-Pet Digimon and the specialty cups every species of that first specialty (rule marker 253 in the eligible lists), and thirteen cups join the table (23 to 35: level, attribute and Field cups); the Dragon's Roar and Jungle Troopers cups join the table (36, 37); the Dark, Holy and Aqua specialty cups join the table (38 to 40; the last list ends with two end marks so the code after it stays at an even offset); the Blade and Gaia specialty cups join the table (41 and 42); the Version 0, Fire, Nature and Metalic Cups open without a count (they asked for flags of their Digimon that the build sets only for city residents, and too few of theirs are residents); the Version 0 Cup takes every Mega (a cup rule kind 5, level or list); the Aberration Cup joins the table (43); the Grade cups draw their rivals by stage, from a rule in the rival list, and take no entry requirement; the Champion, Ultimate and Mega cups (24 to 26) have no prizes; the Version cups open only with every recruitable Digimon of their list recruited (12; Version 0: 3)"
     },
     "zones/mt-infinity/s184-225/script.py": {
@@ -643,37 +648,37 @@
     },
     "zones/beetle-land/s102-106/script.py": {
       "original_sha256": "e4630ad8c5dd0cfb92384ee07640a653e4e22d83d89fb6aa28cbd02a14a0bbe1",
-      "authored_sha256": "20fb51342907a251afb1edd05df01b103609a0d60b03150877ee61516ad8b658",
+      "authored_sha256": "b06d5d36fd770a65b59b4ec4b2680eafc6dfb4239a65ce116174b8f95632f41f",
       "reason": "The raisable executable originals (WaruMonzaemon, Meteormon, Machinedramon, Analogman, Jijimon, ShogunGekomon, KingSukamon) join the grade cups' eligible and over-level lists, and Machinedramon the Metalic Cup's; the Version cups take only their twelve V-Pet Digimon and the specialty cups every species of that first specialty (rule marker 253 in the eligible lists), and thirteen cups join the table (23 to 35: level, attribute and Field cups); the Dragon's Roar and Jungle Troopers cups join the table (36, 37); the Dark, Holy and Aqua specialty cups join the table (38 to 40; the last list ends with two end marks so the code after it stays at an even offset); the Blade and Gaia specialty cups join the table (41 and 42); the Version 0, Fire, Nature and Metalic Cups open without a count (they asked for flags of their Digimon that the build sets only for city residents, and too few of theirs are residents); the Version 0 Cup takes every Mega (a cup rule kind 5, level or list); the Aberration Cup joins the table (43); the Grade cups draw their rivals by stage, from a rule in the rival list, and take no entry requirement; the Champion, Ultimate and Mega cups (24 to 26) have no prizes; the Version cups open only with every recruitable Digimon of their list recruited (12; Version 0: 3)"
     },
     "zones/libraries/s214/script.py": {
       "original_sha256": "a90748439f04999d38bfa369b860a3d374958335a179721a68fad07fd05b892a",
-      "authored_sha256": "70f4d457b8d9b036e747dfeef767df8c571ca293d336671a5129996da3f749f9",
+      "authored_sha256": "9534dbfef9d73ee24aebfaad63adac268c6b66a98e3bf615e3826e143ebab288",
       "reason": "the prizes of the thirteen cups after the original's (23 to 35)"
     },
     "zones/libraries/s220/script.py": {
       "original_sha256": "24ef34c39d0609461b432993915753b31af7e1518d734fae26fdf8ea597a72e5",
-      "authored_sha256": "bf357ed559ae3eb20febb65ba7b5d939d0bf4f26a9b2ac419493d8a4c1e74b6f",
+      "authored_sha256": "19cfcebc964299c9e10d14f0f23b4191dec1805a5c2cfd6f5e769f75d7e742b6",
       "reason": "the prizes of the thirteen cups after the original's (23 to 35); the prizes of the Dragon's Roar and Jungle Troopers cups (36, 37); the prizes of the Dark, Holy and Aqua cups (38 to 40); the prizes of the Blade and Gaia cups (41 and 42); the prize of the Aberration Cup (43); the Champion, Ultimate and Mega cups (24 to 26) have no prizes; the purse of the attribute cups follows the partner's stage (3000, 3500, 4000, 5000 Bits)"
     },
     "names.dws": {
-      "original_sha256": "b84f2eb09874f330179bdba574344ccc1c16b9b55e8676e37a6842c0dc7e493f",
-      "authored_sha256": "5f480000cca41ed35a008be1048ef6524afe0b2895bd5e6f9ec58d4f2d2cb9fd",
+      "original_sha256": "4d532c4bc80b7fd4397236ab93b65041cb63689209794f3400d59c3155a8c4b3",
+      "authored_sha256": "1d00d13977acbac65d3e7686fd2bd0e5bfc7f041fa43cf09a3cac565fe9e8c06",
       "reason": "Names of the curling cup variables (the match format and the chips kept for the player) and of the card duel's (the rival, the result and the rivals beaten); the won flags of the Grade E, Aberration, Beetle and Version H cups"
     },
     "zones/libraries/s206/script.py": {
       "original_sha256": "b18476adbf1d1e5ceb728eb9c591591790f3374d6fe4a9cee268515a756d1b7c",
-      "authored_sha256": "4219a49c4318543e4391c27067403f3f63fe17456483aa001aa908fdd1ce608e",
+      "authored_sha256": "797842433c71b452c6a50d9bff763a49803e3dd7dbf29a73850e14fec5e7cbaf",
       "reason": "Curling cups: a cup match brings its own rivals to the rink, and chips that do not fit in the inventory are kept and handed back"
     },
     "zones/jijimons-house/s165-205/script.py": {
       "original_sha256": "a0cd906aa9a9ec8491609766ce69ed713d222a9aa97292d3bc6af32628279139",
-      "authored_sha256": "b121a32f547daf7042feef979b1464da20981b7a4eda310727cb1dedc6136314",
-      "reason": "The rite of return: a third option on the save machine menu sends a grown partner back to the egg (script 212 section 74), and the reborn baby keeps a happy farewell; The rite of return: a third option on the save machine menu sends a grown partner back to the egg (script 212 section 74), and the reborn baby keeps a happy farewell; The rite of return: a third option on the save machine menu sends a grown partner back to the egg (script 212 section 74), and the reborn baby keeps a happy farewell; New Game Plus: the save machine of Jijimon's house starts the adventure again, and in a New Game Plus run gives the partner its earlier form back"
+      "authored_sha256": "97bf01a467b0fd9b9c7f0f82cd2be85e7865cc1eca3e9bd75a58ea0f95625382",
+      "reason": "The rite of return: a third option on the save machine menu sends a grown partner back to the egg (script 212 section 74), and the reborn baby keeps a happy farewell; The rite of return: a third option on the save machine menu sends a grown partner back to the egg (script 212 section 74), and the reborn baby keeps a happy farewell; The rite of return: a third option on the save machine menu sends a grown partner back to the egg (script 212 section 74), and the reborn baby keeps a happy farewell; New Game Plus: the save machine of Jijimon's house starts the adventure again, and in a New Game Plus run gives the partner its earlier form back; in the grown house, where the couch is gone, Tokomon offers the rest"
     },
     "zones/jijimons-house/s178-218/script.py": {
       "original_sha256": "d6f7b28ea5c0c58f57b68b4ee846073f6e921316c846c8efad9078e03d17f7be",
-      "authored_sha256": "4270a4e2e9274d367befd2a0457530f10beac34c5760dbd55aec9b8776fcf0ed",
+      "authored_sha256": "8e7dc0daf0077f904ba8ac12b06001d8fd18aa76e23ab00b39b2202a14aef5de",
       "reason": "The rite of return: a third option on the save machine menu sends a grown partner back to the egg (script 212 section 74), and the reborn baby keeps a happy farewell; The rite of return: a third option on the save machine menu sends a grown partner back to the egg (script 212 section 74), and the reborn baby keeps a happy farewell; The rite of return: a third option on the save machine menu sends a grown partner back to the egg (script 212 section 74), and the reborn baby keeps a happy farewell; New Game Plus: the save machine of Jijimon's house starts the adventure again, and in a New Game Plus run gives the partner its earlier form back"
     },
     "zones/ogre-fortress/s047-47/script.py": {
@@ -698,8 +703,18 @@
     },
     "zones/libraries/s204/script.py": {
       "original_sha256": "983eef45612f98ec9b5657cf6ef7b6bec6f1d7987dd4bf42d9536d4ba3839538",
-      "authored_sha256": "459a8c270840111ecf0b2f0bf0d5ea76f23871e6e99237e0a8e145307dea8509",
+      "authored_sha256": "c2d225aa42f452165f9dd7d84eb881065098f7b4502bbde8f103525c1c8c50c9",
       "reason": "The arena's cup medals ask for the same cups as content/tables/medals.json: Grade E, Version H, Beetle and Aberration too"
+    },
+    "zones/libraries/s221/script.py": {
+      "original_sha256": "0c3b879f442b4afcc65a2758ace87a9ee3e0d7d7d86477c4b6f34fb7bdd8d1f6",
+      "authored_sha256": "d18f3405a80a478f282a247f54247b72a020fb291ed3653d871ef7f268928055",
+      "reason": "Jijimon's newcomer news: Elecmon and Kabuterimon have their own told-flags (585, 590) and the 20 new recruits' news lines (0x9022-0x9035)"
+    },
+    "zones/mangrove-region/s017-16/script.py": {
+      "original_sha256": "984985119257269738789b8016a42d79f8fe035765f98f4c4cea61c85b1b0d31",
+      "authored_sha256": "078d0bb6c84529cc32c9687afce31b96ca0da08c6c2568fd07e16c894003400e",
+      "reason": "Jungle Mojyamon species rename applied by hand (Species.JungleMojyamon); the NPC variables keep their j_mojyamon spelling"
     }
   }
 }
