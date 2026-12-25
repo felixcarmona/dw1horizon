@@ -1041,16 +1041,16 @@
       "story": "arcs/challenges/vademon.py",
       "home": null,
       "site": {
-        "screen": 20,
+        "screen": 234,
         "at": [
-          0,
-          -800
+          450,
+          -900
         ]
       },
       "exit": [
         [
-          0,
-          -3300
+          200,
+          2000
         ]
       ],
       "item": 108,
@@ -2118,16 +2118,16 @@
       "story": "arcs/residents/mushroomon.py",
       "home": "city/centar-clinic.py",
       "site": {
-        "screen": 234,
+        "screen": 21,
         "at": [
-          -450,
-          -900
+          -1750,
+          -1050
         ]
       },
       "exit": [
         [
-          -450,
-          1600
+          -1250,
+          300
         ]
       ],
       "item": 46,

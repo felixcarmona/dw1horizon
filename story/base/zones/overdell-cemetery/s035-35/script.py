@@ -68,7 +68,8 @@ def talk():    # section 5
     play(11)
     wait(2500)
     play(anim.idle)
-    if partner.species in (Species.Bakemon, Species.Bakemon157):
+    raw.store_digimon_type(partner_type)
+    if partner_type in (37, 157, 107, 229):    # Bakemon, Bakemon (157), Soulmon, Phantomon
         say(t5.u8)
     else:
         say(t5.u0)
@@ -82,7 +83,7 @@ def talk():    # section 5
                 wait(45);
                 animate(bakemon, anim.idle);
                 store_digimon_type(partner_type);
-                if (partner_type == 37 || partner_type == 157) {
+                if (partner_type == 37 || partner_type == 157 || partner_type == 107 || partner_type == 229) {
                     say(bakemon, text("s035.sec5.u9"));
                 } else {
                     say(bakemon, text("s035.sec5.u2"));
@@ -94,7 +95,7 @@ def talk():    # section 5
                         animate(bakemon, anim.idle);
                         animate(tamer, 15);
                         store_digimon_type(partner_type);
-                        if (partner_type == 37 || partner_type == 157) {
+                        if (partner_type == 37 || partner_type == 157 || partner_type == 107 || partner_type == 229) {
                             say(bakemon, text("s035.sec5.u10"));
                         } else {
                             say(bakemon, text("s035.sec5.u3"));
@@ -107,7 +108,7 @@ def talk():    # section 5
                                 wait(34);
                                 animate(bakemon, 13);
                                 store_digimon_type(partner_type);
-                                if (partner_type == 37 || partner_type == 157) {
+                                if (partner_type == 37 || partner_type == 157 || partner_type == 107 || partner_type == 229) {
                                     say(bakemon, text("s035.sec5.u11"));
                                 } else {
                                     say(bakemon, text("s035.sec5.u4"));
