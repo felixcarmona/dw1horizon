@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
-"""The keys of the story's shared lowerings (the base views and the mods, written once by the story step's prepare and
+"""What the story's passes share in a build (the step's prepare and the first pass write it, the others read it) in a tree
+the way the web builder makes it.
+
+The keys of the story's shared lowerings (the base views and the mods, written once by the story step's prepare and
 read by every pass) hold what their files say, not when the files were written.
 
 The web builder gives every job its own copy of the files it needs, written when the job starts: the same bytes with
 new times. A key that held the times matched nowhere but in the run that wrote it, so each pass lowered the mods again
 itself, reading files the native recording of its inputs had never seen it read (a retouched map, a disc .MAP), and the
-pass failed in the browser only ("screen 199 has no entry 7")."""
+pass failed in the browser only ("screen 199 has no entry 7").
+
+The web builder also makes each job's recorded folders before its files: a pass can find the shared disassembly's
+folder of MAPHEAD.SCN empty, before the pass that writes it has finished. Taken as made, the pass had no maphead.scn.txt."""
 import os
 import sys
 import tempfile
@@ -73,6 +79,24 @@ class SharedKeys(unittest.TestCase):
         views, mods = self.keys()
         self.assertEqual(lower._views_file('f', views), lower._views_file('f', dict(views, stamp=[])))
         self.assertEqual(lower._mods_file('f', mods), lower._mods_file('f', dict(mods, stamp=[], mods=[])))
+
+
+class SharedMapheadDis(unittest.TestCase):
+    def test_empty_folder_is_not_made(self):
+        with tempfile.TemporaryDirectory() as root:
+            scn = os.path.join(root, 'MAPHEAD.SCN')
+            with open(scn, 'wb') as f: f.write(b'mh')
+            def dis(src, out):
+                os.makedirs(out, exist_ok=True); _write(os.path.join(out, 'maphead.scn.txt'), 'sec0:\n')
+            with mock.patch.object(BE, 'MAPHEAD_SCN', scn), mock.patch.object(BE, 'dis', side_effect=dis) as made:
+                views = os.path.join(root, 'views')
+                os.makedirs(BE._maphead_dis_folder(views))            # (a recorded folder, made before its files)
+                out = os.path.join(root, 'out')
+                with mock.patch.dict(os.environ, DWS_BASE_VIEWS=views): BE.dis_maphead(out)
+                self.assertTrue(os.path.isfile(os.path.join(out, 'maphead.scn.txt')))
+                self.assertTrue(os.path.isfile(os.path.join(BE._maphead_dis_folder(views), 'maphead.scn.txt')))
+                with mock.patch.dict(os.environ, DWS_BASE_VIEWS=views): BE.dis_maphead(os.path.join(root, 'again'))
+                self.assertEqual(made.call_count, 1)                   # the second pass takes the shared one
 
 
 if __name__ == '__main__':
