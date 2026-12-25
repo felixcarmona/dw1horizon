@@ -384,7 +384,8 @@ injury or missed-sleep counter advances (`skip.starvationPerHour` is unused); a 
 reset by `sleepReset` (the helper `tickSleepMechanics` shares) without `sleep.late.careMistakes` or the tamer-level event. The
 energy drain stays once per skip.
 
-Punimon's rest (`restRoutine`, routine 0x39 `rest`, SHOP overlay; `jijimons-house/s178-218` section 82): p254 = 1 (an hour),
+Punimon's rest (`restRoutine`, routine 0x39 `rest`, SHOP overlay; `jijimons-house/s178-218` section 82, the couch; in the
+grown house, `s165-205` section 7, Tokomon): p254 = 1 (an hour),
 2 (until an hour: amount box kind 6, 0-23, starting on the next whole hour; the current hour means 24 hours) or 3 (days: kind 7, 1-7, the same clock time); a
 cancelled box returns p249 = 3. It calls `skipHoursG(hours, 1)`, which stops before the hour that would leave under 1 hour of lifetime
 and as soon as `modTrainStopReason` reports a due evolution, then gives `rest.hpPerHour` / `rest.mpPerHour` / `rest.tirednessPerHour`
