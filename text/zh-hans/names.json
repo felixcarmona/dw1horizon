@@ -1819,6 +1819,7 @@
  "main.QOL_STR_REST_HOUR": "小时",
  "main.QOL_STR_REST_HOURS": "小时",
  "main.QOL_STR_REST_AND": "零",
+ "main.CHEATS_STR_ENTRY": "作弊",
  "main.WMAP_STR_OPEN": "地图",
  "main.WMAP_STR_UNKNOWN": "???",
  "main.WMAP_STR_HERE": "你在这里",
@@ -1828,6 +1829,7 @@
  "main.WMAP_STR_AREA": "区域",
  "main.WMAP_STR_KEY_PAD": "十字键",
  "main.WMAP_STR_KEY_L1": "L1",
+ "main.WMAP_STR_ENTER": "打开",
  "shop.STR_REST_HOUR": "醒来时刻",
  "shop.STR_REST_DAYS": "休息天数"
 }

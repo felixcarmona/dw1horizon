@@ -56,7 +56,7 @@ class Table(unittest.TestCase):
         patch = open(os.path.join(ROOT, 'mods', 'patches', 'World-Map-a-viewer-of-the-island-s-screens-and-links.patch')).read()
         gm = patch[patch.index('diff --git a/src/main/game_menu.c'):]
         gm = gm[:gm.index('\ndiff --git', 1)]
-        self.assertIn('TRIANGLE_MENU_STATE = 7;', gm)
+        self.assertIn('TRIANGLE_MENU_STATE = selection == MENU_MAP ? 7 : 8;', gm)
         self.assertRegex(gm, r'case 7:[^\n]*\n\+?\s*/\* MOD \(world map\)')
         self.assertNotRegex(gm, r'\(CHANGED_INPUT & 0x100\)[^\n]*\n[^\n]*modWorldMap')
 
@@ -69,22 +69,28 @@ class Pack(unittest.TestCase):
         nodes, hs = len(d['nodes']), d['hdr_sectors']
         self.assertLessEqual(hs, W.MAX_HDR_SECTORS, 'the viewer reads at most that many header sectors')
         self.assertEqual(len(data) % W.SECTOR, 0)
-        stamps = (len(d['areas']) + W.STAMPS_PER_SECTOR - 1) // W.STAMPS_PER_SECTOR
-        self.assertGreaterEqual(len(data), (hs + stamps + nodes) * W.SECTOR)   # (the sceneries' thumbnails follow)
+        self.assertGreaterEqual(len(data), (hs + nodes + len(d['areas'])) * W.SECTOR)   # (the sceneries' thumbnails and the areas' tiles follow)
         for t in d['nodes']:
-            self.assertTrue(hs + stamps <= t['sector'] < hs + stamps + nodes)
+            self.assertTrue(hs <= t['sector'] < hs + len(data) // W.SECTOR)
             self.assertLessEqual(t['w'], W.THUMB_W)
             self.assertLessEqual(t['h'], W.THUMB_H)
             self.assertEqual(t['w'] % 2, 0)
             self.assertLess(t['area'], len(d['areas']))
+        for l in d['links'] + d['alinks']:
+            self.assertLessEqual(l['first'] + l['count'], len(d['points']))
+            self.assertLessEqual(l['count'] + 2, W.MAX_POLY)
         for l in d['links']:
             self.assertLess(l['a'], nodes)
             self.assertLess(l['b'], nodes)
-            self.assertLessEqual(l['first'] + l['count'], len(d['points']))
+        for l in d['alinks']:
+            self.assertLess(l['a'], len(d['areas']))
+            self.assertLess(l['b'], len(d['areas']))
         self.assertLessEqual(len(d['areas']), 40)
         self.assertEqual(len({(a['col'], a['row']) for a in d['areas']}), len(d['areas']), 'two areas on one island cell')
         for a in d['areas']:
-            self.assertTrue(hs <= a['sector'] < hs + stamps)
+            self.assertLess(a['rep'], nodes)
+            self.assertEqual((a['w'], a['h']), W.STAMP)
+            self.assertTrue(len(data) // W.SECTOR > a['sector'] >= hs + nodes)
 
     def test_no_link_runs_over_a_tile_that_is_not_its_end(self):
         """The area view's links travel in the gaps between the tiles (a tile is at least as big as a "?" tile), the island's too."""

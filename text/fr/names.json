@@ -1819,6 +1819,7 @@
  "main.QOL_STR_REST_HOUR": " heure",
  "main.QOL_STR_REST_HOURS": " heures",
  "main.QOL_STR_REST_AND": " et ",
+ "main.CHEATS_STR_ENTRY": "TRICHE",
  "main.WMAP_STR_OPEN": "Carte",
  "main.WMAP_STR_UNKNOWN": "???",
  "main.WMAP_STR_HERE": "Vous êtes ici",
@@ -1828,6 +1829,7 @@
  "main.WMAP_STR_AREA": "Zone",
  "main.WMAP_STR_KEY_PAD": "D-pad",
  "main.WMAP_STR_KEY_L1": "L1",
+ "main.WMAP_STR_ENTER": "Ouvrir",
  "shop.STR_REST_HOUR": "Réveil à",
  "shop.STR_REST_DAYS": "Jours de repos"
 }
