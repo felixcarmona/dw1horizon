@@ -17,8 +17,9 @@ comes back with the cursor still on Map.
 - Label: `WMAP_STR_OPEN`, translated with the other World Map texts. Drawn in the game's font through the text area, in every language
   (a pixel face of ours in the neighbours' look cost 1.3 KB of resident code, which the heap of the tightest screen, 115, does not
   have once tap mode is in).
-- Flow: the entry reads MENU_REL like the Player page does (the menu stays up meanwhile), calls `modWorldMap()`, and the menu
-  redraws its text. No page is closed and reopened, so there is no blank frame on return.
+- Flow: the entry reads MENU_REL like the Player page does (the menu stays up meanwhile), then `WMAP_REL.BIN` (the viewer's own
+  overlay), calls `modWorldMap()`, and the menu redraws its text. No page is closed and reopened, so there is no blank frame on
+  return. The viewer's code lies over the tail of EVL, so the Look page's magic is cleared and the next Look page reads EVL again.
 
 ## The Cheats entry
 
@@ -37,14 +38,17 @@ Two views, switched with L1.
 
 **Area view.** One thumbnail per screen (the real background, about 1/12 scale) on a canvas that scrolls with the cursor. The D-pad
 moves the cursor to the neighbouring screen in that direction.
-- Links are yellow dotted lines that leave a visited screen at its exit's own place on its thumbnail, or a "?" tile at its edge,
-  and travel only in the gutters between the tiles, orthogonally with a few bends; links between the same two places are one
-  line, and links on one road share their dots (they sit on the canvas' multiples of 5). The tool lays them out (`tools/world_map_route.py`,
-  a shortest path on the lattice of gutters, with a penalty for bends) and `world_map.py check` fails if any link runs over a tile
-  that is not one of its two ends (as the viewer draws it, with each end visited or as a "?" tile). The scripted Horizon links
-  (the Birdramon flight from the canyon to the upper city) are routed like the others.
-- A red pin where the tamer is on the screen he is on (his real position projected on the thumbnail); the top bar says "You are here"
-  when the cursor is on it.
+- Links are yellow dotted lines. A link meets each tile at the tile's border, at the point nearest to the exit (the exit's place
+  on its picture, projected to the border; the middle of the side for a scripted one), with a small white mark on a visited tile,
+  and nothing is drawn over a picture, the two it joins included. Tiles that face each other (neighbouring cells) are joined by one
+  straight line; the others travel only in the gutters between the tiles, orthogonally, with a penalty for bends and for gutters
+  other links use, and in a gutter every link keeps its own track: parallel stretches of different links stay 4 pixels apart (3 clear),
+  the ends on one side of a tile are 5 apart, and links of one place may share a track (a trunk with branches). Links between the same
+  two places are one line, and a link's dots sit on the canvas' multiples of 5. `tools/world_map_route.py` lays them out (`route`
+  finds the gutters, `layout` the tangents, tracks and corners; the same code does the island's links) and `world_map.py check`
+  fails when a link runs over any tile (as drawn with every place visited and with every one a "?"), when two parallel stretches
+  of different links are closer than 4 pixels, or when a link needs a crossing it was not allowed (it reports the counts). The scripted
+  Horizon links (the Birdramon flight from the canyon to the upper city) are routed like the others.
 - Fog: a screen never entered shows only when it is one exit past one that was entered, as a dark tile with a "?" and the name
   "???". Links that give away the story (exactly one end is a screen the original game does not have, id 255 or above) are
   drawn only when both ends were entered.
@@ -53,8 +57,12 @@ moves the cursor to the neighbouring screen in that direction.
 grid that follows the real geography), dotted links between connected areas routed in the gaps, and the same fog rule: an area is
 visited when any of its screens was, and shown as a "?" when it is one link past a visited one. The picture of a visited area is
 the thumbnail of its representative place, shown only when the player has entered that very screen (else a plain tile, never an
-unseen scenery). The pin is on the area the tamer is in. The top bar has the area's name; Confirm opens the area view on that
+unseen scenery). The pin (a red drop, its point at the tamer's spot in the area view, at the tile's centre in the island) is on the area the tamer is in. The top bar has the area's name; Confirm opens the area view on that
 area (at the tamer if he is there). The hints at the bottom change with the view.
+
+The island view shows every area as a 30x24 tile on a (40, 36) pitch: an area the player has visited shows a picture of a place
+of it he has entered (the one he is in, else the first he entered), scaled; an area next to a visited one is a "?"; the Open hint
+is only on a visited area, and Confirm on it opens the area view centred there. The grid is centred in the band between the bars.
 
 The island view is the same code as the area view: its tiles are nodes of the same file (after the places) and its links follow
 the places' links, so a view is "which nodes, which links".
@@ -63,11 +71,11 @@ the places' links, so a view is "which nodes, which links".
 
 - `content/tables/world-map.json` (committed): the place of each screen on the map (grid cells) and the links. Made by
   `tools/world_map.py` (`links`, `layout`), reviewed by hand.
-- `WMAP.DAT` (`ETCDAT/WMAP.DAT`, about 300 sectors with the sceneries below and the area tiles) is made at build from the player's disc by the derive step `worldmap`
+- `WMAP.DAT` (`ETCDAT/WMAP.DAT`, 304 sectors with the sceneries below and the area tiles) is made at build from the player's disc by the derive step `worldmap`
   (`tools/derive/steps/worldmap.py`): the thumbnails (4 bits a pixel, 16 colours each), the area tiles, the links' routes and where each
   end meets its tile. Its header is up to 8 sectors (the viewer's scratch). It carries nothing
   of the original that the player does not already have. The format is in the docstring of `tools/world_map.py`.
-- The code is `src/main/mod_world_map.c`, linked at the end of MENU_REL (`mods/patches/World-Map-*.patch`). It reads only the
+- The code is `src/main/mod_world_map.c`, the overlay `WMAP_REL.BIN` (`OVL_WMAP_BASE`, `config/us/overlay.ld`; `mods/patches/World-Map-*.patch`). It reads only the
   header and the thumbnails of the screens on view (a 40-slot cache of 2 KB, which holds the whole island's tiles too) into the world scratch, which is free while the
   menu is up, and leaves nothing behind: no heap, no VRAM beyond the two frame buffers it paints.
 
@@ -91,7 +99,15 @@ starts or loads (new game, New Game+, a failed load), then read from the save. T
 
 ## Memory
 
-The viewer is in the tail of MENU_REL. Its limit used to be the first sector of ENDI and is now six sectors past ENDI's base (ENDI's
-three and, since tap mode's menus are in MENU too, the three after them, where the world has nothing; `config/us/main.ld`); the game-clear save reads MENU over ENDI, and `start_ending` (routine 0x35) reads the whole of ENDI again before
-anything of ENDI runs. The title's UI sits above MENU's read, as before. The viewer's size was held to that limit (a second map in the
+The viewer is its own overlay, `WMAP_REL.BIN`, read at `OVL_WMAP_BASE` (0x80061000) when Map is confirmed, like the DUEL screen's:
+`utils.h` `WMAP_REL`, `utils2.c` (`wmap_START`, name, offsets), `file_table_us.c`, `us.mk` (`OVERLAY += WMAP`), `overlay.ld`, and the
+derive step (`facts.py`, `plan.py`) give it a copy per language like the other overlays (its words are in it). It lies above MENU
+(which `main.ld` limits to OVL_EVL_BASE + 0x800, ENDI's first sector: the game-clear save reads MENU over ENDI, and
+`start_ending` reads ENDI again before anything of it runs) and below FISH; nothing else is resident there during the field (EVL, ENDI,
+EAB, FISH are read when used), except EVL's Look page tail, whose magic the viewer clears on return. Measured with 8 languages
+(en, es, pt-br, fr, it, ca, zh-hans, zh-hant) on top of tap mode's menus: `MENU_REL.BIN` 59,344 bytes against its limit of 59,392
+(48 free; 58,776 with en and es only, so each language costs about 95 bytes of menu text), `WMAP_REL.BIN` 9,228 bytes, with room up
+to FISH. `main.ld` asserts both limits at link time. The release's other languages (ja, de, id) would add about 285 bytes of menu
+text and overflow MENU by about 240 bytes (an estimate, not built): the remedies are one more sector for MENU with `OVL_WMAP_BASE`
+moved up by the same amount, or moving `mod_lab` (about 8 KB) into an overlay of its own. The viewer's size is held down all the same (a second map in the
 same code instead of a second viewer; each link end stored as an offset from its tile's centre, so the code does no geometry).

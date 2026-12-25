@@ -61,6 +61,26 @@ class Table(unittest.TestCase):
         self.assertNotRegex(gm, r'\(CHANGED_INPUT & 0x100\)[^\n]*\n[^\n]*modWorldMap')
 
 
+class Layout(unittest.TestCase):
+    def test_a_hub_keeps_its_links_apart_and_off_the_pictures(self):
+        import world_map_route as R
+        cells = [(1, 1), (0, 1), (2, 1), (1, 0), (1, 2), (3, 2), (0, 0)]
+        boxes = [(64, 53)] * len(cells)
+        centre = lambda i: (cells[i][0] * 78, cells[i][1] * 70)
+        links = [(0, b, centre(0), centre(b)) for b in range(1, 7)]
+        res, stats = R.layout((78, 70), (0, 0), cells, boxes, boxes, links)
+        self.assertEqual(stats['squeezed'], 0)
+        d = dict(nodes=[dict(x=c[0] * 78, y=c[1] * 70, w=64, h=53) for c in cells], links=[], points=[])
+        for (a, b, *_), lay in zip(links, res):
+            e = []
+            for n, side, t in ((a, lay['sa'], lay['ta']), (b, lay['sb'], lay['tb'])):
+                e += list(R.border(centre(n), (64, 53), side, t)) * 2
+            d['links'].append(dict(a=a, b=b, ends=e, first=len(d['points']), count=len(lay['pts']), hidden=False))
+            d['points'] += lay['pts']
+        self.assertEqual(W.own_violations(d), [])
+        self.assertEqual(W.spacing_violations(d), [])
+
+
 @unittest.skipUnless(os.path.isdir(os.path.join(ROOT, 'extracted', 'MAP')), 'needs the player\'s disc files')
 class Pack(unittest.TestCase):
     def test_file_reads_back(self):
@@ -97,6 +117,18 @@ class Pack(unittest.TestCase):
         d = W.parse(W.pack(ROOT, None, W.load_table()))
         self.assertEqual(W.crossings(d), [])
         self.assertEqual(W.island_crossings(d), [])
+
+    def test_links_stop_at_the_border_and_keep_apart(self):
+        """A link ends at its tile's border (no line over any picture, the end tiles' own included, with every place visited and
+        with every one a "?" tile), parallel stretches of different links keep 4 pixels (a trunk of one place's links may share
+        a road), and at most two bends in a link but a handful."""
+        d = W.parse(W.pack(ROOT, None, W.load_table()))
+        self.assertEqual(W.own_violations(d), [])
+        self.assertEqual(W.own_violations(d, True), [])
+        self.assertEqual(W.spacing_violations(d), [])
+        self.assertEqual(W.spacing_violations(d, True), [])
+        self.assertLessEqual(sum(1 for b in W.bends(d) if b > 2), 6)
+        self.assertGreater(sum(1 for b in W.bends(d) if b == 0), 50, 'tiles that face each other are one straight line')
 
     def test_areas_cover_the_new_zones(self):
         table = W.load_table()

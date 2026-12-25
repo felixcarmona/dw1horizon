@@ -50,8 +50,8 @@ FOG = (60, 48)                     # the viewer's "?" tile (mod_world_map.c FOG_
 MAX_POLY = 40                      # a route's points, with its two ends (mod_world_map.c)
 STAMP = (30, 24)                   # the island view's picture of an area
 STAMP_BYTES = 32 + STAMP[0] // 2 * STAMP[1]
-ISL_ORG = (20, 44)                 # the centre of the island view's cell (0, 0), and the pitch between cells
-ISL_PITCH = (40, 38)
+ISL_ORG = (20, 46)                 # the centre of the island view's cell (0, 0), and the pitch between cells
+ISL_PITCH = (40, 36)
 ISL_COLS, ISL_ROWS = 8, 5
 MAX_HDR_SECTORS = 8                # the viewer's scratch for the header (mod_world_map.c)
 SAMPLES = 4                        # a thumbnail pixel is the average of SAMPLES x SAMPLES points of its box
@@ -271,33 +271,37 @@ def pack(root=ROOT, maps_dir=None, table=None, log=None):
             ends.append(an)
         hidden = (ra >= 255) != (rb >= 255) or ra in hidden_from or rb in hidden_from
         links.append((index[ra], index[rb], ends[0], ends[1], hidden))
-    # each link's route through the gutters, and the exits moved along their side to meet it
-    points = []
+    # each link's runs through the gutters, kept apart, and where they meet the tiles' borders
+    absanc = []
     straight = []
-    routed = []     # (a, b, the two ends' offsets from their tile's centre, first, count, hidden)
     for a, b, ea, eb, hid in links:
-        res = []
-        for n, e in ((a, ea), (b, eb)):
-            sid, cell, th = nodes[n]
-            res.append(((cell[0] * px + (e[0] - 0.5) * th[0], cell[1] * py + (e[1] - 0.5) * th[1])))
-        sa, sb, pts, anc_a, anc_b = R.route((px, py), (0, 0), nodes[a][1], nodes[b][1], res[0], res[1], FOG)
+        ab = [(nodes[n][1][0] * px + (e[0] - 0.5) * nodes[n][2][0], nodes[n][1][1] * py + (e[1] - 0.5) * nodes[n][2][1])
+              for n, e in ((a, ea), (b, eb))]
+        absanc.append(ab)
+        straight.append(ab)
+    cells_l = [n[1] for n in nodes]
+    boxes = [(max(n[2][0], FOG[0]), max(n[2][1], FOG[1])) for n in nodes]
+    spans = [(min(n[2][0], FOG[0]), min(n[2][1], FOG[1])) for n in nodes]
+    laid, stats = R.layout((px, py), (0, 0), cells_l, boxes, spans, [(a, b, x[0], x[1]) for (a, b, *_), x in zip(links, absanc)])
+    points = []
+    routed = []     # (a, b, the two ends' offsets from their tile's centre, first, count, hidden)
+    for (a, b, ea, eb, hid), lay in zip(links, laid):
         offs = []
-        for n, side, port, anc in ((a, sa, pts[0], anc_a), (b, sb, pts[-1], anc_b)):
-            sid, cell, th = nodes[n]
+        for n, side, t in ((a, lay['sa'], lay['ta']), (b, lay['sb'], lay['tb'])):
+            cell = nodes[n][1]
             centre = (cell[0] * px, cell[1] * py)
-            for tile, an in (((th[0], th[1]), anc), (FOG, None)):
-                x, y = R.end_segment(side, port, centre, tile, an)[1]
-                offs += [int(round(x - centre[0])), int(round(y - centre[1]))]
+            for size in ((nodes[n][2][0], nodes[n][2][1]), FOG):
+                offs += list(R.border(centre, size, side, t))
+        pts = lay['pts']
         if len(pts) > MAX_POLY - 2 or max(map(abs, offs)) > 127:
             raise SystemExit(f'world map: the route of link {a}-{b} is too long for the viewer')
         routed.append((a, b, offs, len(points), len(pts), hid))
-        straight.append([(nodes[n][1][0] * px + (e[0] - 0.5) * nodes[n][2][0], nodes[n][1][1] * py + (e[1] - 0.5) * nodes[n][2][1])
-                         for n, e in ((a, ea), (b, eb))])
         points += pts
     if log:
         before = crossings(dict(nodes=[dict(x=n[1][0] * px, y=n[1][1] * py, w=n[2][0], h=n[2][1]) for n in nodes],
                                 links=[dict(a=a, b=b) for a, b, *_ in routed]), straight)
-        log(f'world map: {len({k for k, _ in before})} of {len(routed)} links would cross a tile drawn as straight lines; routed through the gaps: 0')
+        log(f'world map: {len({k for k, _ in before})} of {len(routed)} links would cross a tile drawn as straight lines; '
+            f'{stats["straight"]} are one straight line between facing tiles, {stats["squeezed"]} runs squeezed, {stats["crowded"]} crowded sides')
     # the areas (the island view): which node is in which, their routes between each other, their stamps
     areas = []
     for ar in table.get('areas', []):       # an area none of whose places has a map here (a build without the story's) is left out
@@ -319,42 +323,25 @@ def pack(root=ROOT, maps_dir=None, table=None, log=None):
             key = (min(ka, kb), max(ka, kb))
             pairs[key] = pairs.get(key, True) and hid
     alinks = []
-    spread = {}
-    for rounds in range(2):
-        alinks = []
-        apoints = []
-        sides = {}
-        for (ka, kb), hid in sorted(pairs.items()):
-            ca, cb = areas[ka]['slot'], areas[kb]['slot']
-            anc = []
-            for k, other in ((ka, kb), (kb, ka)):
-                cx, cy = ISL_ORG[0] + areas[k]['slot'][0] * ISL_PITCH[0], ISL_ORG[1] + areas[k]['slot'][1] * ISL_PITCH[1]
-                off = spread.get((k, other), (0, 0))
-                anc.append((cx + off[0], cy + off[1]))
-            sa, sb, pts, _, _ = R.route(ISL_PITCH, ISL_ORG, ca, cb, anc[0], anc[1], STAMP, bounds=(0, 0, ISL_COLS, ISL_ROWS))
-            alinks.append((ka, kb, len(apoints), len(pts), (sa, sb), hid))
-            apoints += pts
-            sides.setdefault((ka, sa), []).append((kb, apoints[-len(pts):][0]))
-            sides.setdefault((kb, sb), []).append((ka, pts[-1]))
-        # spread the exits of one side of a stamp along it, in the order of where their first bend goes
-        spread = {}
-        for (k, side), lst in sides.items():
-            lst.sort(key=lambda t: (t[1][1], t[1][0]) if side < 2 else (t[1][0], t[1][1]))
-            span = (STAMP[1] if side < 2 else STAMP[0]) - 8
-            for i, (other, _) in enumerate(lst):
-                o = 0 if len(lst) == 1 else -span / 2 + span * i / (len(lst) - 1)
-                spread[(k, other)] = (0, o) if side < 2 else (o, 0)
+    apoints = []
+    aoffs = []          # an island link's ends: the edge of the tile, from its centre
+    acell = [ar['slot'] for ar in areas]
+    keys = sorted(pairs.items())
+    cent = lambda k: (ISL_ORG[0] + acell[k][0] * ISL_PITCH[0], ISL_ORG[1] + acell[k][1] * ISL_PITCH[1])
+    alaid, astats = R.layout(ISL_PITCH, ISL_ORG, acell, [STAMP] * len(areas), [STAMP] * len(areas),
+                             [(ka, kb, cent(ka), cent(kb)) for (ka, kb), _ in keys], bounds=(0, 0, ISL_COLS, ISL_ROWS), pen=30, margin=2)
+    if log:
+        log(f'world map: island: {len(keys)} links, {astats["straight"]} straight, {astats["squeezed"]} runs squeezed, {astats["crowded"]} crowded sides')
+    for ((ka, kb), hid), lay in zip(keys, alaid):
+        alinks.append((ka, kb, len(apoints), len(lay['pts']), (lay['sa'], lay['sb']), hid))
+        apoints += lay['pts']
+        o = []
+        for k, side, t in ((ka, lay['sa'], lay['ta']), (kb, lay['sb'], lay['tb'])):
+            x, y = R.border(cent(k), STAMP, side, t)
+            o += [0, 0, x, y]
+        aoffs.append(o)
     stamps = [stamp_of(nodes[arep[k]][2]) for k in range(len(areas))]
     pool = points + [(x, y) for x, y in apoints]
-    aoffs = []          # an island link's ends: the edge of the tile, from its centre
-    for ka, kb, first, count, (sa, sb), hid in alinks:
-        pts = apoints[first:first + count]
-        o = []
-        for k, side, port in ((ka, sa, pts[0]), (kb, sb, pts[-1])):
-            centre = (ISL_ORG[0] + areas[k]['slot'][0] * ISL_PITCH[0], ISL_ORG[1] + areas[k]['slot'][1] * ISL_PITCH[1])
-            x, y = R.end_segment(side, port, centre, STAMP)[1]
-            o += [0, 0, int(round(x - centre[0])), int(round(y - centre[1]))]
-        aoffs.append(o)
     n_hdr = 16 + 12 * (len(nodes) + len(areas)) + 16 * (len(routed) + len(alinks)) + 4 * len(pool) + 4 * MAX_SCREEN
     hdr_sectors = (n_hdr + SECTOR - 1) // SECTOR
     if hdr_sectors > MAX_HDR_SECTORS:
@@ -493,6 +480,68 @@ def crossings(d, straight=None):
     return sorted(set(bad))
 
 
+def pixel_box(x, y, w, h):
+    """A tile drawn at centre (x, y): its pixels as the viewer places them (left = x - w / 2, rounding down)."""
+    return (x - w // 2, y - h // 2, x - w // 2 + w - 1, y - h // 2 + h - 1)
+
+
+def own_violations(d, island=False):
+    """Links that are drawn over a tile's picture, an end tile's included (an end meets its tile's border pixel and goes
+    away from it): [(link, tile, state)], with every place visited and with every one a "?" tile."""
+    bad = []
+    if island:
+        nodes, links, sizes = d['area_nodes'], d['alinks'], [(t['w'], t['h']) for t in d['area_nodes']]
+        states = (False,)
+    else:
+        nodes, links, sizes = d['nodes'], d['links'], None
+        states = (True, False)
+    for st in states:
+        boxes = {}
+        for i, t in enumerate(nodes):
+            w, h = (t['w'], t['h']) if (st or island) else FOG
+            boxes[i] = pixel_box(t['x'], t['y'], w, h)
+        for k, lk in enumerate(links):
+            poly = link_polyline(dict(d, nodes=nodes), lk, st, st)
+            for seg in R.segments(poly):
+                for n, box in boxes.items():
+                    if R.segment_hits_box(seg, box):
+                        bad.append((k, n, st))
+    return sorted(set(bad))
+
+
+def spacing_violations(d, island=False, gap=R.TRACK):
+    """Pairs of different links with parallel stretches closer than `gap` pixels (middle to middle) that overlap along their
+    length: [(link, link)]. (Stretches that cross are not parallel.)"""
+    nodes, links = (d['area_nodes'], d['alinks']) if island else (d['nodes'], d['links'])
+    segs = []
+    for k, lk in enumerate(links):
+        for p, q in R.segments(link_polyline(dict(d, nodes=nodes), lk, not island, not island)):
+            segs.append((k, p, q))
+    bad = set()
+    for i, (k1, p1, q1) in enumerate(segs):
+        for k2, p2, q2 in segs[i + 1:]:
+            if k1 == k2:
+                continue
+            for ax in (0, 1):                 # both run along axis `ax` (the other coordinate is fixed)
+                o = 1 - ax
+                if p1[o] == q1[o] and p2[o] == q2[o] and abs(p1[o] - p2[o]) < gap:
+                    lo = max(min(p1[ax], q1[ax]), min(p2[ax], q2[ax]))
+                    hi = min(max(p1[ax], q1[ax]), max(p2[ax], q2[ax]))
+                    shared = {links[k1]['a'], links[k1]['b']} & {links[k2]['a'], links[k2]['b']}
+                    if hi - lo > 1 and not (p1[o] == p2[o] and shared):      # (on one road, from one place: a trunk)
+                        bad.add((min(k1, k2), max(k1, k2)))
+    return sorted(bad)
+
+
+def bends(d, island=False):
+    nodes, links = (d['area_nodes'], d['alinks']) if island else (d['nodes'], d['links'])
+    out = []
+    for lk in links:
+        poly = link_polyline(dict(d, nodes=nodes), lk, not island, not island)
+        out.append(max(0, len(poly) - 2))
+    return out
+
+
 def island_crossings(d):
     """The same for the island view's links over its tiles."""
     bad = []
@@ -519,9 +568,14 @@ def main(argv):
         print(f'{a.out}: {len(data)} bytes, {len(data) // SECTOR} sectors')
     elif a.cmd == 'check':
         d = parse(open(a.out, 'rb').read())
-        print(f'links over a tile that is not an end of theirs: {len(crossings(d))}; '
-              f'island links: {len(island_crossings(d))}; header {d["hdr_sectors"]} sectors, {len(d["points"])} points')
-        sys.exit(1 if crossings(d) or island_crossings(d) else 0)
+        bad = [crossings(d), island_crossings(d), own_violations(d), own_violations(d, True), spacing_violations(d), spacing_violations(d, True)]
+        bd = bends(d)
+        print(f'links over a tile that is not an end of theirs: {len(bad[0])}; island links: {len(bad[1])}; '
+              f'links over a tile of their own: {len(bad[2])}, island {len(bad[3])}; '
+              f'parallel stretches closer than {R.TRACK} px: {len(bad[4])}, island {len(bad[5])}; '
+              f'links with more than two bends: {sum(1 for b in bd if b > 2)} of {len(bd)} (straight {sum(1 for b in bd if b == 0)}); '
+              f'header {d["hdr_sectors"]} sectors, {len(d["points"])} points')
+        sys.exit(1 if any(bad) else 0)
     else:
         import world_map_dev
         world_map_dev.run(a.cmd, a.out, a.maps)

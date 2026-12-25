@@ -1,65 +1,84 @@
-From 4192a001607251c7792821b0af4d1bb2fc3a58fd Mon Sep 17 00:00:00 2001
+From 682704c7a7572d56c0a27c3461d5ffd3d7701391 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Thu, 24 Dec 2026 16:20:20 +0000
 Subject: [PATCH] World Map: a viewer of the island's screens and links, opened
  from the Triangle menu's Map entry
 
 ---
- config/us/main.ld            |   9 +-
- config/us/overlay.ld         |   4 +
+ config/us/main.ld            |   3 +
+ config/us/overlay.ld         |  14 +
+ include/dw/memmap.h          |   3 +
  include/dw/mod_world_map.h   |  21 +
  include/dw/save_tags.h       |   1 +
- mk/version/us.mk             |   3 +
- src/main/game_menu.c         | 384 +++++++++++-----
+ include/dw/utils.h           |   1 +
+ mk/version/us.mk             |   7 +
+ src/main/file_table_us.c     |   2 +
+ src/main/game_menu.c         | 389 +++++++++++-----
  src/main/main_menu.c         |  17 +-
  src/main/map.c               |  58 +++
- src/main/mod_world_map.c     | 862 +++++++++++++++++++++++++++++++++++
- src/main/utils2.c            |  13 -
+ src/main/mod_world_map.c     | 875 +++++++++++++++++++++++++++++++++++
+ src/main/utils2.c            |  24 +-
  text/main/game_menu.yaml     |  12 +
  text/main/mod_world_map.yaml |  32 ++
- 12 files changed, 1274 insertions(+), 142 deletions(-)
+ 15 files changed, 1317 insertions(+), 142 deletions(-)
  create mode 100644 include/dw/mod_world_map.h
  create mode 100644 src/main/mod_world_map.c
  create mode 100644 text/main/mod_world_map.yaml
 
 diff --git a/config/us/main.ld b/config/us/main.ld
-index 58e9e772f..310d4a983 100644
+index 58e9e772..a13379e5 100644
 --- a/config/us/main.ld
 +++ b/config/us/main.ld
-@@ -1073,9 +1073,12 @@ ASSERT(OVL_END(.BTL) <= OVL_END(.STD), "BTL overlay ends above STD's end, the hi
- ASSERT(OVL_END(.VS) <= OVL_END(.STD), "VS overlay ends above STD's end, the highest a battle overlay is known to reach")
- ASSERT(OVL_READ_END(.MOV) <= OVL_TRN_BASE, "MOV overlay overlaps TRN's slot (TEXTURE_BUFFER)")
- /* MOD (menu overlay): the save machine and the game-clear save run in the world. The world has nothing at
-- * OVL_EVL_BASE except ENDI during the game-clear save (load_ending), whose first sector the last sector of MENU may
-- * overlap: start_ending reads ENDI again. Whole sectors: one more would need that read to be proved again. */
--ASSERT(OVL_READ_END(.MENU) <= OVL_EVL_BASE + 0x800, "MENU overlay (in whole sectors) reaches past ENDI's first sector")
-+ * OVL_EVL_BASE except ENDI during the game-clear save (load_ending), all of which MENU may overlap (the World Map
-+ * viewer is at its end): start_ending (script routine 0x35) reads the whole of ENDI again, and nothing runs
-+ * ENDI's code between load_ending (0x34) and that read (the tamer enters ENDI_tickEnding only after it). ENDI is three
-+ * sectors; with tap mode's menus MENU reaches the three after them, where the world has nothing.
-+ * The title's UI sits above MENU's read (the assertion after this one). Whole sectors. */
-+ASSERT(OVL_READ_END(.MENU) <= OVL_EVL_BASE + 0x3000, "MENU overlay (in whole sectors) reaches more than six sectors past OVL_EVL_BASE")
+@@ -1076,6 +1076,9 @@ ASSERT(OVL_READ_END(.MOV) <= OVL_TRN_BASE, "MOV overlay overlaps TRN's slot (TEX
+  * OVL_EVL_BASE except ENDI during the game-clear save (load_ending), whose first sector the last sector of MENU may
+  * overlap: start_ending reads ENDI again. Whole sectors: one more would need that read to be proved again. */
+ ASSERT(OVL_READ_END(.MENU) <= OVL_EVL_BASE + 0x800, "MENU overlay (in whole sectors) reaches past ENDI's first sector")
++/* MOD (world map): the viewer's overlay starts above MENU's whole sectors and ends below FISH's place */
++ASSERT(OVL_READ_END(.MENU) <= OVL_WMAP_BASE, "MENU overlay overlaps the World Map's")
++ASSERT(OVL_READ_END(.WMAP) <= OVL_FISH_BASE, "WMAP overlay (in whole sectors) reaches FISH's place")
  ASSERT(renderCardsView >= OVL_MENU_BASE + 0x800 && modCardTop >= OVL_MENU_BASE + 0x800 && CARD_SPRITE_CLUT >= OVL_MENU_BASE + 0x800,
         "Card metadata sector overlaps the album renderer")
  ASSERT(title_ui_START >= OVL_READ_END(.MENU), "MENU sector read overwrites the title UI in EVL")
 diff --git a/config/us/overlay.ld b/config/us/overlay.ld
-index 4cddf201c..0825aa760 100644
+index 4cddf201..7583b456 100644
 --- a/config/us/overlay.ld
 +++ b/config/us/overlay.ld
-@@ -1211,6 +1211,10 @@ SECTIONS
-             . = ALIGN(., 4);
-             /* MOD (tamer looks): the Player view's buttons, drawn with MENU in memory */
-             BUILD_DIR/src/main/game_menu.c.o(.text.playerKey*);
-+            . = ALIGN(., 4);
-+            /* MOD (world map): its viewer, run only from the Player view. Literals only (the overlay is read again
-+             * over it). */
-+            BUILD_DIR/src/main/mod_world_map.c.o(.text* .rodata* .data* .bss* .sdata* .sbss*);
-             . = ALIGN(., 4);
+@@ -1215,4 +1215,18 @@ SECTIONS
  
  		}
+ 	}
++	/*
++	 * MOD (world map, docs/mods/world-map.md): the viewer, an overlay of its own read where the Map entry of the Triangle
++	 * menu opens (game_menu.c, state 7), above MENU and below FISH's place. Literals only (no small data).
++	 */
++	OVERLAY OVL_WMAP_BASE : NOCROSSREFS
++	{
++		.WMAP {
++			wmap_START = .;
++			BUILD_DIR/src/main/mod_world_map.c.o(.text* .rodata* .data*);
++			. = ALIGN(., 4);
++			BUILD_DIR/src/main/mod_world_map.c.o(.bss* .sdata* .sbss* COMMON);
++			. = ALIGN(., 4);
++		}
++	}
+ }
+diff --git a/include/dw/memmap.h b/include/dw/memmap.h
+index fe6a95e9..f55522b7 100644
+--- a/include/dw/memmap.h
++++ b/include/dw/memmap.h
+@@ -53,6 +53,9 @@
+ #define OVL_DUEL_PIX		0x80067000	/* the picture made smaller, 75 x 90 of 16 bits */
+ #define OVL_DUEL_TABLE		0x8006B000	/* CARD/DUELTAB.BIN, three sectors */
+ #define OVL_DUEL_CARDTAB	0x8006C800	/* CARD/CARDTAB.BIN, one sector */
++/* MOD (world map): the viewer's overlay, read where the Map entry opens, above MENU (which ends by OVL_EVL_BASE + 0x800)
++ * and below FISH's place; nothing else is in memory there while the Triangle menu is open */
++#define OVL_WMAP_BASE		0x80061000
+ #define OVL_EVL_BASE		0x80060000	/* EVL, ENDI, EAB */
+ #define OVL_FISH_BASE		0x80070800	/* FISH, DOO2: one sector above EVL's old limit, for the title's OPTIONS help */
+ #define OVL_MURD_BASE		0x8007C000
 diff --git a/include/dw/mod_world_map.h b/include/dw/mod_world_map.h
 new file mode 100644
-index 000000000..afa833a2c
+index 00000000..afa833a2
 --- /dev/null
 +++ b/include/dw/mod_world_map.h
 @@ -0,0 +1,21 @@
@@ -85,7 +104,7 @@ index 000000000..afa833a2c
 +void modWorldMap(void);
 +#endif
 diff --git a/include/dw/save_tags.h b/include/dw/save_tags.h
-index bfb9d5624..95b4946d5 100644
+index bfb9d562..95b4946d 100644
 --- a/include/dw/save_tags.h
 +++ b/include/dw/save_tags.h
 @@ -39,6 +39,7 @@
@@ -96,8 +115,20 @@ index bfb9d5624..95b4946d5 100644
  #define SAVE_TAG_REQUIRED		0x8000
  #define SAVE_TAG_TECHNIQUE_LAYOUT	0x8003 /* u8: 1 = option A animation slots, 2 = and the learned bits 64..87 are the new rows' techniques, 3 = and 88..103; required to prevent silent downgrade substitution */
  /* engine tier 2 */
+diff --git a/include/dw/utils.h b/include/dw/utils.h
+index 8f55c8e0..6827da89 100644
+--- a/include/dw/utils.h
++++ b/include/dw/utils.h
+@@ -24,6 +24,7 @@ typedef enum Overlay
+     EAB_REL  = 16,
+     MENU_REL = 17, /* MOD (menu overlay): the title and card menus (main_menu.c), loaded where they open */
+     DUEL_REL = 18, /* MOD (card duels): the duel's rules and screen (src/duel), read by script routine 20 */
++    WMAP_REL = 19, /* MOD (world map): the viewer (src/main/mod_world_map.c), read where the Map entry opens */
+     OFFSET   = -1,
+ } Overlay;
+ 
 diff --git a/mk/version/us.mk b/mk/version/us.mk
-index efb707f8c..79338a235 100644
+index efb707f8..dce9fdec 100644
 --- a/mk/version/us.mk
 +++ b/mk/version/us.mk
 @@ -80,6 +80,7 @@ MAIN_C_SRC := \
@@ -108,7 +139,18 @@ index efb707f8c..79338a235 100644
  	src/main/tfs_stream.c \
  	src/main/npc_anim_trim.c \
  	src/main/npc_anim_keep.c \
-@@ -283,5 +284,7 @@ $(eval $(call overlay,VS,vs))
+@@ -142,6 +143,10 @@ OVERLAY += MENU ZH
+ # MOD (tap mode): the portals, linked into extra RAM (config/us/overlay.ld) and read from TAPMOD.BIN
+ OVERLAY += TAP
+ 
++# MOD (world map): the viewer, its own overlay (config/us/overlay.ld) read where the Map entry opens; the file stays a
++# MAIN source (as the menu's)
++OVERLAY += WMAP
++
+ # MOD (card duels, docs/mods/card-duels.md): the duel's rules and screen, an overlay read by script routine 20.
+ # No small data: an overlay's is out of the executable's GP window
+ DUEL_C_SRC := \
+@@ -283,5 +288,7 @@ $(eval $(call overlay,VS,vs))
  # Extra-RAM globals are outside the resident GP window.
  $(BUILD_DIR)/src/main/chinese.c.o: GCC_FLAGS += -G0
  $(BUILD_DIR)/src/main/mod_tapmod.c.o: GCC_FLAGS += -G0
@@ -116,8 +158,21 @@ index efb707f8c..79338a235 100644
 +$(BUILD_DIR)/src/main/mod_world_map.c.o: GCC_FLAGS += -G0
  # MOD (online battles): run from a copy above 2 MB, so no data of its own (no jump tables)
  $(BUILD_DIR)/src/dget/online_dress.c.o: GCC_FLAGS += -fno-jump-tables
+diff --git a/src/main/file_table_us.c b/src/main/file_table_us.c
+index a0525b9d..8aca8fb8 100644
+--- a/src/main/file_table_us.c
++++ b/src/main/file_table_us.c
+@@ -850,6 +850,8 @@ FileEntry FILE_OFFSET_TABLE[] = {
+ 	{ 0x00000000, 0x00000000, 0x6CAC49 }, /* { 0x00000000, 0x00000000, "MENU_REL.BIN" } */
+ 	/* MOD (card duels): the duel's overlay (src/duel), a new file as MENU_REL.BIN is */
+ 	{ 0x00000000, 0x00000000, 0x0CAE64 }, /* { 0x00000000, 0x00000000, "DUEL_REL.BIN" } */
++	/* MOD (world map): the viewer's overlay (mod_world_map.c), a new file as the two above */
++	{ 0x00000000, 0x00000000, 0x2F2463 }, /* { 0x00000000, 0x00000000, "WMAP_REL.BIN" } */
+ 	/*
+ 	 * MOD (new files): the disc's files with new names (NEW_FILES of the Makefile, written by the project's
+ 	 * tools/build-full.sh from the content: a new screen's .MAP and .TFS, models...). Looked up after every
 diff --git a/src/main/game_menu.c b/src/main/game_menu.c
-index 31a537040..e26a61a90 100644
+index 31a53704..b84d66b9 100644
 --- a/src/main/game_menu.c
 +++ b/src/main/game_menu.c
 @@ -39,6 +39,7 @@
@@ -128,7 +183,16 @@ index 31a537040..e26a61a90 100644
  
  /* Colors of the two button glyphs in the medal and card view footers */
  #if !VERSION_IS(US)
-@@ -2211,21 +2212,42 @@ static void *game_menu_sbss_order[] = {
+@@ -232,6 +233,8 @@ static void chartCardRelease(void); /* MOD (chart criteria) */
+ static void chartVanillaInput(void); /* MOD (options): NEW DIGIMON off */
+ void renderPlayerInfoView(void);
+ void renderString();
++extern const uint32_t lookPageMagic;
++void initStringFT4(POLY_FT4 *poly);
+ void renderMenuTab(int16_t x, int8_t w, int8_t layer);
+ void setCameraFollowPlayer(void);
+ void handleGameMenuSelection(int32_t selection);
+@@ -2211,21 +2214,42 @@ static void *game_menu_sbss_order[] = {
  	&MENU_OPTION_COUNT,
  };
  
@@ -173,7 +237,7 @@ index 31a537040..e26a61a90 100644
  	if (PARTNER_PARA.condition & 1) {
  		MENU_OPTIONS[6].disabled = 0;
  	} else {
-@@ -2243,61 +2265,163 @@ void addGameMenu(void)
+@@ -2243,61 +2267,163 @@ void addGameMenu(void)
     by this */
  static int16_t triangleMenuShift(void)
  {
@@ -388,7 +452,7 @@ index 31a537040..e26a61a90 100644
  void tickTriangleMenu(void)
  {
  	RECT rect;
-@@ -2305,21 +2429,12 @@ void tickTriangleMenu(void)
+@@ -2305,21 +2431,12 @@ void tickTriangleMenu(void)
  	rect = MENU_TEXT_AREA;
  	switch (TRIANGLE_MENU_STATE) {
  	case 0:
@@ -413,7 +477,7 @@ index 31a537040..e26a61a90 100644
  		break;
  	case 1:
  		closeUIBoxIfOpen(0);
-@@ -2368,6 +2483,28 @@ void tickTriangleMenu(void)
+@@ -2368,6 +2485,31 @@ void tickTriangleMenu(void)
  			PLAYER_MENU_STATE = 0;
  		}
  		break;
@@ -421,7 +485,10 @@ index 31a537040..e26a61a90 100644
 +		/* MOD (world map): the Map entry; the menu stays up while MENU is read, the map takes over the screen, then
 +		   state 0 draws the text again and the cursor is still on Map */
 +		if (playerMenuRead()) {
++			loadDynamicLibrary(WMAP_REL, 0, 0, 0, 0); /* the viewer's overlay, above MENU (memmap.h OVL_WMAP_BASE) */
 +			modWorldMap();
++			/* the viewer's code lay over EVL's, whose Look page tail the magic says is there: read it again when needed */
++			*(volatile uint32_t *)&lookPageMagic = 0;
 +			closeMenuOverlay();
 +			triangleMenuText(&rect); /* (the box is open already: state 0 waits for its opening frame) */
 +			TRIANGLE_MENU_STATE = -1;
@@ -442,7 +509,7 @@ index 31a537040..e26a61a90 100644
  	case 6:
  		TAMER_ENTITY.entity.isOnScreen = 1;
  		PARTNER_ENTITY.digimonEntity.entity.isOnScreen = 1;
-@@ -2492,12 +2629,26 @@ void renderGameMenu(void)
+@@ -2492,12 +2634,26 @@ void renderGameMenu(void)
  	renderDateDigits();
  	renderMenuVitals(); /* MOD (vitals) */
  	yOffset = triangleMenuShift();
@@ -470,7 +537,7 @@ index 31a537040..e26a61a90 100644
  		disabled = 0;
  		if (sprite->disabled == 1) {
  			disabled = 1;
-@@ -2534,9 +2685,6 @@ void renderGameMenu(void)
+@@ -2534,9 +2690,6 @@ void renderGameMenu(void)
  	renderString(3, 6, -0x48 + triangleMenuShift(), 0x1c, 0xb, 0x24, 0xe8, 6, 1);
  #endif
  	convertValueToDigits(3, DAY, &digitCount, digits);
@@ -480,7 +547,7 @@ index 31a537040..e26a61a90 100644
  }
  
  #if !VERSION_IS(US)
-@@ -2645,9 +2793,9 @@ void renderTriangleCursor(int8_t selection, int16_t yOffset)
+@@ -2645,9 +2798,9 @@ void renderTriangleCursor(int8_t selection, int16_t yOffset)
  	yOffsetData = SELECTION_CURSOR_Y;
  	width = SELECTION_CURSOR_WIDTH;
  	height = SELECTION_CURSOR_HEIGHT;
@@ -492,7 +559,7 @@ index 31a537040..e26a61a90 100644
  	        0x53;
  	tags = ACTIVE_ORDERING_TABLE->org;
  	for (i = 0; i < 8; i++) {
-@@ -2666,6 +2814,31 @@ void renderTriangleCursor(int8_t selection, int16_t yOffset)
+@@ -2666,6 +2819,31 @@ void renderTriangleCursor(int8_t selection, int16_t yOffset)
  	}
  }
  
@@ -524,7 +591,7 @@ index 31a537040..e26a61a90 100644
  void tickGameMenu(void)
  {
  	int32_t selection;
-@@ -2682,66 +2855,26 @@ void tickGameMenu(void)
+@@ -2682,66 +2860,26 @@ void tickGameMenu(void)
  		modTapOwn();
  	}
  	if (TRIANGLE_MENU_STATE == -1 && modTapPress(&tapX, &tapY)) {
@@ -602,7 +669,7 @@ index 31a537040..e26a61a90 100644
  	}
  	if (selection != MENU_OPTIONS[0].unknown) {
  		MENU_OPTIONS[0].unknown = selection;
-@@ -2749,7 +2882,7 @@ void tickGameMenu(void)
+@@ -2749,7 +2887,7 @@ void tickGameMenu(void)
  	}
  	if (TRIANGLE_MENU_STATE == -1) {
  		if (tapOk || isKeyDown(CONFIRM_BUTTON) != 0) {
@@ -611,7 +678,7 @@ index 31a537040..e26a61a90 100644
  				playSound(0, 4);
  			} else {
  				playSound(0, 3);
-@@ -4412,6 +4545,11 @@ void renderPlayerMenu(void)
+@@ -4412,6 +4550,11 @@ void renderPlayerMenu(void)
  
  void handleGameMenuSelection(int32_t selection)
  {
@@ -624,7 +691,7 @@ index 31a537040..e26a61a90 100644
  	case 1:
  		if (MENU_OPTIONS[selection].disabled & 1) {
 diff --git a/src/main/main_menu.c b/src/main/main_menu.c
-index 0644565a8..315b4a748 100644
+index 0644565a..315b4a74 100644
 --- a/src/main/main_menu.c
 +++ b/src/main/main_menu.c
 @@ -1,5 +1,6 @@
@@ -700,7 +767,7 @@ index 0644565a8..315b4a748 100644
  			MOD_SAVE_STORY = len >= 10 ? d[9] != 0 : 1;
  			modApplyOptions(d, len);
 diff --git a/src/main/map.c b/src/main/map.c
-index 019ef2f82..337ea8314 100644
+index 019ef2f8..337ea831 100644
 --- a/src/main/map.c
 +++ b/src/main/map.c
 @@ -34,6 +34,7 @@
@@ -781,10 +848,10 @@ index 019ef2f82..337ea8314 100644
 +}
 diff --git a/src/main/mod_world_map.c b/src/main/mod_world_map.c
 new file mode 100644
-index 000000000..f3e9009e4
+index 00000000..acea703a
 --- /dev/null
 +++ b/src/main/mod_world_map.c
-@@ -0,0 +1,862 @@
+@@ -0,0 +1,875 @@
 +/*
 + * MOD (world map, docs/mods/world-map.md): the World Map, opened from the Triangle menu's Map entry (game_menu.c); the
 + * cancel button closes it. Two views: the area view (every place with its thumbnail and the links between places) and
@@ -894,8 +961,8 @@ index 000000000..f3e9009e4
 +	int16_t left, top;	/* the box on the screen */
 +	uint8_t w, h;
 +	uint8_t fog;
-+	uint8_t pad;
-+	uint8_t *thumb;		/* the place's sector (a fog tile has none) */
++	uint8_t sw, sh;		/* the picture's own size (an area's tile shows a place's picture smaller) */
++	uint8_t *thumb;		/* the picture's sector (a fog tile has none) */
 +} WmapVis;
 +
 +typedef struct {
@@ -912,7 +979,7 @@ index 000000000..f3e9009e4
 +#define W_HDR		((WmapHeader *)W_BASE)
 +#define W_VIS		(W_BASE + 0x4000)			/* per place: 0 unknown, 1 visited, 2 a "?" tile */
 +#define W_AVIS		(W_BASE + 0x4100)			/* the same per area */
-+#define W_ENTRY		((int16_t *)(W_BASE + 0x4200))	/* per area: its first visited place */
++#define W_ENTRY		((int16_t *)(W_BASE + 0x4240))	/* per area: its first visited place */
 +#define W_SLOT_NODE	((int16_t *)(W_BASE + 0x4140))
 +#define W_SLOT_TICK	((int32_t *)(W_BASE + 0x4190))
 +#define W_VLIST		((WmapVis *)(W_BASE + 0x4300))
@@ -975,10 +1042,10 @@ index 000000000..f3e9009e4
 +}
 +
 +/* a picture's sector in the cache (read when it is not there) */
-+static uint8_t *wmapThumb(int32_t node)
++static uint8_t *wmapThumb(int32_t sector)
 +{
 +	WmapState *st = W_STATE;
-+	int32_t i, best = 0, sector = st->view ? V_NODES[node].sector : wmapSector(node);
++	int32_t i, best = 0;
 +
 +	for (i = 0; i < CACHE_SLOTS; i++) {
 +		if (W_SLOT_NODE[i] == sector) {
@@ -1084,12 +1151,6 @@ index 000000000..f3e9009e4
 +
 +/* ------------------------------------------------------------------------------------------------- the picture */
 +
-+/* a screen the player has entered */
-+static int32_t wmapSeen(int32_t s)
-+{
-+	return s < MOD_MAP_BITS && ((MOD_MAP_SEEN[s >> 3] >> (s & 7)) & 1);
-+}
-+
 +/* a link's route on the screen: its first end, the stored points, its last end. g: per end the tile's centre on the
 + * canvas and 1 when the end is a visited place's exit (else it is the edge of the tile); canvas minus off is the
 + * screen. Returns the number of points. */
@@ -1167,7 +1228,7 @@ index 000000000..f3e9009e4
 +	WmapVis *v = W_VLIST;
 +	int16_t poly[2 * MAX_POLY];
 +	int32_t g[6];
-+	int32_t i, cx, cy, w, hh, nv = 0, m, a, b, fa, fb, offX, offY, n = V_NODE_COUNT, isl = st->view;
++	int32_t i, cx, cy, w, hh, nv = 0, m, a, b, fa, fb, offX, offY, n = V_NODE_COUNT, isl = st->view, pl;
 +
 +	st->tick++;
 +	st->dotCount = 0;
@@ -1188,9 +1249,18 @@ index 000000000..f3e9009e4
 +		v[nv].top = cy - hh / 2;
 +		v[nv].w = w;
 +		v[nv].h = hh;
-+		/* a "?" tile; or, of an area, a plain one when the player has not entered the place its picture is of */
-+		v[nv].fog = vis[i] == 2 ? 1 : isl && !wmapSeen(nd[i].screen) ? 2 : 0;
-+		v[nv].thumb = v[nv].fog ? 0 : wmapThumb(i);
++		/* a "?" tile; else a place's picture, an area's tile showing, smaller, a place of it the player has entered:
++		 * the one he is in, or the first he entered */
++		v[nv].fog = vis[i] == 2;
++		if (!v[nv].fog) {
++			pl = i;
++			if (isl) {
++				pl = st->pinNode[0] >= 0 && W_NODES[st->pinNode[0]].aux == i ? st->pinNode[0] : W_ENTRY[i];
++			}
++			v[nv].sw = W_NODES[pl].w;
++			v[nv].sh = W_NODES[pl].h;
++			v[nv].thumb = wmapThumb(wmapSector(pl));
++		}
 +		nv++;
 +	}
 +	st->visCount = nv;
@@ -1210,7 +1280,7 @@ index 000000000..f3e9009e4
 +		g[3] = nd[b].x; g[4] = nd[b].y; g[5] = fb == 1 && !isl;
 +		m = wmapPoly(poly, &lk[i], offX, offY, g);
 +		wmapRouteDots(poly, m, offX, offY);
-+		if (g[4]) {
++		if (g[2]) {
 +			wmapMark(poly[0], poly[1]);
 +		}
 +		if (g[5]) {
@@ -1260,7 +1330,7 @@ index 000000000..f3e9009e4
 +{
 +	WmapState *st = W_STATE;
 +	WmapVis *v = W_VLIST;
-+	int32_t i, j, x, r;
++	int32_t i, j, x, r, c;
 +	uint8_t *t;
 +	uint16_t *pal;
 +
@@ -1277,11 +1347,12 @@ index 000000000..f3e9009e4
 +			continue;
 +		}
 +		pal = (uint16_t *)v[i].thumb;
-+		t = v[i].thumb + 32 + r * (v[i].w >> 1);
++		t = v[i].thumb + 32 + (r * v[i].sh / v[i].h) * (v[i].sw >> 1);
 +		for (j = 0; j < v[i].w; j++) {
 +			x = v[i].left + j;
 +			if (x >= 0 && x < SCREEN_W) {
-+				row[x] = pal[(t[j >> 1] >> ((j & 1) * 4)) & 15];
++				c = j * v[i].sw / v[i].w;
++				row[x] = pal[(t[c >> 1] >> ((c & 1) * 4)) & 15];
 +			}
 +		}
 +	}
@@ -1375,8 +1446,8 @@ index 000000000..f3e9009e4
 +			if (v[i].node != pinNode || v[i].fog) {
 +				continue;
 +			}
-+			px = v[i].left + ((st->view ? 128 : st->pinX) * v[i].w) >> 8;
-+			py = v[i].top + ((st->view ? 128 : st->pinY) * v[i].h) >> 8;
++			px = v[i].left + (((st->view ? 128 : st->pinX) * v[i].w) >> 8);
++			py = v[i].top + (((st->view ? 128 : st->pinY) * v[i].h) >> 8);
 +			yy = y - (py - 10);		/* 0..10: the disc is rows 0..6, the point below */
 +			if (yy < 0 || yy > 10) {
 +				continue;
@@ -1469,12 +1540,13 @@ index 000000000..f3e9009e4
 +static void wmapHint(int32_t k, int32_t n, char *key, int32_t keyColour, char *what)
 +{
 +	int32_t u = (k & 1) * 128, v = 24 + (k >> 1) * 12;
-+	int32_t gap = measureStringMode(key, FIT_TIGHT) + 5;
++	int32_t km = fitStringMode(key, 74); /* (the plain FIT_TIGHT draws a Chinese word as boxes) */
++	int32_t gap = measureStringMode(key, km) + 5;
 +	int32_t mode = fitStringMode(what, 74 - gap);
 +	int32_t w = gap + measureStringMode(what, mode);
 +
 +	setTextColor(keyColour);
-+	drawStringMode(key, u, v, FIT_TIGHT);
++	drawStringMode(key, u, v, km);
 +	setTextColor(1);
 +	drawStringMode(what, u + gap, v, mode);
 +	wmapSprite(MOD_EDGE + (SCREEN_W - n * 78) / 2 + k * 78 + (78 - w) / 2, BAR_BOTTOM + 4, u, v, w);
@@ -1502,10 +1574,10 @@ index 000000000..f3e9009e4
 +		wmapSprite(MOD_EDGE + SCREEN_W - 6 - w, 9, 0, 12, w);
 +	}
 +	setTextColor(1);
-+	n = 2 + (W_HDR->areas != 0) + st->view;
++	n = 2 + (W_HDR->areas != 0) + (st->view && known);		/* Confirm opens a visited area only */
 +	k = 0;
 +	wmapHint(k++, n, WMAP_STR_KEY_PAD, 1, WMAP_STR_MOVE);
-+	if (st->view) {
++	if (st->view && known) {
 +		wmapHint(k++, n, LAB_STR_KEY_CONFIRM, MOD_OPT_BUTTONS ? 5 : 6, WMAP_STR_ENTER);
 +	}
 +	if (W_HDR->areas) {
@@ -1529,13 +1601,18 @@ index 000000000..f3e9009e4
 +	PutDrawEnv(&GsDRAWENV);
 +}
 +
-+static void wmapRedraw(int32_t screenY)
++static void wmapCamera(void)
 +{
 +	WmapState *st = W_STATE;
 +	WmapNode *nd = V_NODES;
 +
 +	st->camX = st->view ? SCREEN_W / 2 : nd[CUR].x;
 +	st->camY = st->view ? SCREEN_H / 2 : nd[CUR].y;
++}
++
++static void wmapRedraw(int32_t screenY)
++{
++	wmapCamera();
 +	wmapLayout();
 +	DrawSync(0);
 +	wmapFill(screenY);
@@ -1599,6 +1676,9 @@ index 000000000..f3e9009e4
 +	st->pinX = st->pinX < 0 ? 0 : st->pinX > 255 ? 255 : st->pinX;
 +	st->pinY = st->pinY < 0 ? 0 : st->pinY > 255 ? 255 : st->pinY;
 +
++	/* the first pictures are read now, with the menu still on the screen: it goes dark only for the drawing */
++	wmapCamera();
++	wmapLayout();
 +	DrawSync(0);
 +	setRECT(&rect, 0, screenY, MOD_SCREEN_W, 2 * SCREEN_H);
 +	ClearImage(&rect, 0, 0, 0);
@@ -1648,10 +1728,58 @@ index 000000000..f3e9009e4
 +	}
 +}
 diff --git a/src/main/utils2.c b/src/main/utils2.c
-index 79fa366ca..30b61eec5 100644
+index 79fa366c..6e497d00 100644
 --- a/src/main/utils2.c
 +++ b/src/main/utils2.c
-@@ -641,8 +641,6 @@ static void modPauseHintHide(u_long *saved)
+@@ -101,9 +101,10 @@ extern char trn2_START[];
+ extern char vs_START[];
+ extern char menu_START[];
+ extern char duel_START[]; /* MOD (card duels) */
++extern char wmap_START[]; /* MOD (world map) */
+ 
+ // clang-format off
+-void *REL_BIN_OFFSETS[18] = {
++void *REL_BIN_OFFSETS[19] = {
+ 	btl_START,
+ 	std_START,
+ 	fish_START,
+@@ -122,6 +123,7 @@ void *REL_BIN_OFFSETS[18] = {
+ 	eab_START,
+ 	menu_START,
+ 	duel_START,
++	wmap_START,
+ };
+ 
+ char MAIN_D_8012B9AC[12] = "BTL_REL.BIN";
+@@ -160,7 +162,9 @@ char MOD_MENU_REL_NAME[] = "MENU_REL.BIN";
+ 
+ char MOD_DUEL_REL_NAME[] = "DUEL_REL.BIN";
+ 
+-char *REL_BIN_FILES[18] = {
++char MOD_WMAP_REL_NAME[] = "WMAP_REL.BIN";
++
++char *REL_BIN_FILES[19] = {
+ 	MAIN_D_8012B9AC,
+ 	MAIN_D_8012B9B8,
+ 	MAIN_D_8012B9C4,
+@@ -179,6 +183,7 @@ char *REL_BIN_FILES[18] = {
+ 	MAIN_D_8012BA80,
+ 	MOD_MENU_REL_NAME,
+ 	MOD_DUEL_REL_NAME,
++	MOD_WMAP_REL_NAME,
+ };
+ 
+ PAUSE_TEXT
+@@ -540,7 +545,7 @@ void loadDynamicLibrary(Overlay lib, uint8_t *isComplete, uint8_t isAsync,
+ 	modWalkDrain(); /* MOD (walk form): an overlay may be read over the walk stage */
+ 	if (lib != BTL_REL) {
+ 		modBtlPreloadDrop(); /* MOD (quick battle start), btl.c */
+-		if (lib != MENU_REL && lib != EVL_REL && lib != SHOP_REL && lib != DGET_REL) {
++		if (lib != MENU_REL && lib != EVL_REL && lib != SHOP_REL && lib != DGET_REL && lib != WMAP_REL) {
+ 			/* MOD (walk form): the overlays (gym, fishing, trains...) see the real model. Not the menus nor EVL, which
+ 			 * the tamer's looks also read (evolution asks for the model itself, evl.c), nor the shops and the
+ 			 * arenas: their slot is above the walk stage, their code never walks the partner's bones, and an arena's
+@@ -641,8 +646,6 @@ static void modPauseHintHide(u_long *saved)
  void modTapOwn(void);
  int32_t modTapPress(int16_t *x, int16_t *y);
  
@@ -1660,7 +1788,7 @@ index 79fa366ca..30b61eec5 100644
  void handlePause(void)
  {
  	u_long hintPixels[PAUSE_HINT_WORDS + PAUSE_VERSION_WORDS];
-@@ -657,17 +655,6 @@ void handlePause(void)
+@@ -657,17 +660,6 @@ void handlePause(void)
  	if (FADE_PROTECTION == 1) {
  		return;
  	}
@@ -1679,7 +1807,7 @@ index 79fa366ca..30b61eec5 100644
  	if ((PAUSE_INPUT & 0x800) && !(PAUSE_INPUT_PREVIOUS & 0x800)) {
  		PAUSE_STATE = (PAUSE_STATE + 1) & 1;
 diff --git a/text/main/game_menu.yaml b/text/main/game_menu.yaml
-index 0ed543b9d..d2ea4d0a3 100644
+index 0ed543b9..d2ea4d0a 100644
 --- a/text/main/game_menu.yaml
 +++ b/text/main/game_menu.yaml
 @@ -667,3 +667,15 @@ TRAIT_TEXT:
@@ -1700,7 +1828,7 @@ index 0ed543b9d..d2ea4d0a3 100644
 +      en_us: "Cheats"
 diff --git a/text/main/mod_world_map.yaml b/text/main/mod_world_map.yaml
 new file mode 100644
-index 000000000..ef0c20235
+index 00000000..ef0c2023
 --- /dev/null
 +++ b/text/main/mod_world_map.yaml
 @@ -0,0 +1,32 @@
@@ -1737,5 +1865,5 @@ index 000000000..ef0c20235
 +      ja: "L1"
 +      en_us: "L1"
 -- 
-2.56.0
+2.55.0
 

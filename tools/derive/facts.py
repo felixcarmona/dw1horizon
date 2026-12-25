@@ -116,6 +116,7 @@ def capture(w, heap_map=None):
         'overlays': sorted(set(re.findall(r'^\$\(eval \$\(call overlay,([A-Z0-9]*),', usmk, re.M))),
         'overlay_menu': bool(re.search(r'^OVERLAY \+= MENU', usmk, re.M)),
         'overlay_duel': bool(re.search(r'^OVERLAY \+= DUEL', usmk, re.M)),
+        'overlay_wmap': bool(re.search(r'^OVERLAY \+= WMAP', usmk, re.M)),
         'file_table': {name: int(size, 16) for size, name in entries if name != 'NULL'},
         'makefile_lang_files': bool(re.search(r'^LANG_FILES \?=', makefile, re.M)),
         'makefile_new_files': bool(re.search(r'^NEW_FILES \?=', makefile, re.M)),

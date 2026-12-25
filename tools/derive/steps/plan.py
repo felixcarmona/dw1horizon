@@ -216,7 +216,8 @@ def make(ctx):
         ovls = sorted({f'{o}_REL.BIN' for o in f['overlays']} | {'SHOP_REL.BIN'})
         for lang in s.languages:
             for b in ovls + (['MENU_REL.BIN'] if f.get('overlay_menu') else []) + \
-                    (['DUEL_REL.BIN'] if f.get('overlay_duel') else []):
+                    (['DUEL_REL.BIN'] if f.get('overlay_duel') else []) + \
+                    (['WMAP_REL.BIN'] if f.get('overlay_wmap') else []):
                 c = P.lang_copy(b, '', data=PLACEHOLDER, lang=lang)
                 if lang in CHINESE_VARIANTS:
                     P.chinese_overlays.setdefault(lang, []).append(f'{b}:{c}')
@@ -260,12 +261,15 @@ def make(ctx):
         disc.append(('--add', 'SCN/MENU_REL.BIN', O('exe', 'MENU_REL.BIN')))
     if f.get('overlay_duel'):   # card duels: the duel's overlay, a new file as the menus' is
         disc.append(('--add', 'SCN/DUEL_REL.BIN', O('exe', 'DUEL_REL.BIN')))
+    if f.get('overlay_wmap'):   # the World Map's viewer: its overlay, a new file as the duel's is
+        disc.append(('--add', 'SCN/WMAP_REL.BIN', O('exe', 'WMAP_REL.BIN')))
     disc += [('--file', f'SOUND/VHB/{k}.VHB', O('sound', f'{k}.VHB')) for k in SOUND]
     disc += [('--file', 'SCN/MAPHEAD.SCN', O('MAPHEAD.SCN')), ('--file', 'SCN/DG.SCN', O('DG.SCN'))]
     disc += [('--file', *x.split('=', 1)) for x in ST.map_files(ctx, '') + BAL.files(ctx, '')]
     authored = ['SLUS_010.32'] + sorted({f'{o}_REL.BIN' for o in f['overlays']} | {'SHOP_REL.BIN'}) + \
         (['SCN/MENU_REL.BIN'] if f.get('overlay_menu') else []) + \
-        (['SCN/DUEL_REL.BIN'] if f.get('overlay_duel') else []) + lang_ovl_files + ['SCN/TAPMOD.BIN']  # (tap mode's module: written by build-full.sh)
+        (['SCN/DUEL_REL.BIN'] if f.get('overlay_duel') else []) + \
+        (['SCN/WMAP_REL.BIN'] if f.get('overlay_wmap') else []) + lang_ovl_files + ['SCN/TAPMOD.BIN']  # (tap mode's module: written by build-full.sh)
     return P, disc, new, authored
 
 
