@@ -1,4 +1,4 @@
-From ea39143eb924ad26a7e001ef632fa17cecb4fcd4 Mon Sep 17 00:00:00 2001
+From 4192a001607251c7792821b0af4d1bb2fc3a58fd Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Thu, 24 Dec 2026 16:20:20 +0000
 Subject: [PATCH] World Map: a viewer of the island's screens and links, opened
@@ -10,14 +10,14 @@ Subject: [PATCH] World Map: a viewer of the island's screens and links, opened
  include/dw/mod_world_map.h   |  21 +
  include/dw/save_tags.h       |   1 +
  mk/version/us.mk             |   3 +
- src/main/game_menu.c         | 475 ++++++++++++++-----
+ src/main/game_menu.c         | 384 +++++++++++-----
  src/main/main_menu.c         |  17 +-
  src/main/map.c               |  58 +++
  src/main/mod_world_map.c     | 862 +++++++++++++++++++++++++++++++++++
  src/main/utils2.c            |  13 -
  text/main/game_menu.yaml     |  12 +
  text/main/mod_world_map.yaml |  32 ++
- 12 files changed, 1368 insertions(+), 139 deletions(-)
+ 12 files changed, 1274 insertions(+), 142 deletions(-)
  create mode 100644 include/dw/mod_world_map.h
  create mode 100644 src/main/mod_world_map.c
  create mode 100644 text/main/mod_world_map.yaml
@@ -117,7 +117,7 @@ index efb707f8c..79338a235 100644
  # MOD (online battles): run from a copy above 2 MB, so no data of its own (no jump tables)
  $(BUILD_DIR)/src/dget/online_dress.c.o: GCC_FLAGS += -fno-jump-tables
 diff --git a/src/main/game_menu.c b/src/main/game_menu.c
-index 31a537040..e4daf63c7 100644
+index 31a537040..e26a61a90 100644
 --- a/src/main/game_menu.c
 +++ b/src/main/game_menu.c
 @@ -39,6 +39,7 @@
@@ -173,7 +173,7 @@ index 31a537040..e4daf63c7 100644
  	if (PARTNER_PARA.condition & 1) {
  		MENU_OPTIONS[6].disabled = 0;
  	} else {
-@@ -2243,61 +2265,272 @@ void addGameMenu(void)
+@@ -2243,61 +2265,163 @@ void addGameMenu(void)
     by this */
  static int16_t triangleMenuShift(void)
  {
@@ -369,114 +369,11 @@ index 31a537040..e4daf63c7 100644
 +	}
 +}
 +
-+/* MOD (world map): the Map entry's label in the other labels' look (white capitals, 5x7, a dark edge): a Latin word
-+   is drawn from this font as rectangles; any other script (ja, zh) takes the game font through the text area */
-+static const uint8_t MAP_FONT[26][7] = {
-+	{ 14, 17, 17, 31, 17, 17, 17 }, { 30, 17, 17, 30, 17, 17, 30 }, { 14, 17, 16, 16, 16, 17, 14 },
-+	{ 30, 17, 17, 17, 17, 17, 30 }, { 31, 16, 16, 30, 16, 16, 31 }, { 31, 16, 16, 30, 16, 16, 16 },
-+	{ 14, 17, 16, 23, 17, 17, 15 }, { 17, 17, 17, 31, 17, 17, 17 }, { 14, 4, 4, 4, 4, 4, 14 },
-+	{ 7, 2, 2, 2, 2, 18, 12 }, { 17, 18, 20, 24, 20, 18, 17 }, { 16, 16, 16, 16, 16, 16, 31 },
-+	{ 17, 27, 21, 21, 17, 17, 17 }, { 17, 25, 21, 19, 17, 17, 17 }, { 14, 17, 17, 17, 17, 17, 14 },
-+	{ 30, 17, 17, 30, 16, 16, 16 }, { 14, 17, 17, 17, 21, 18, 13 }, { 30, 17, 17, 30, 20, 18, 17 },
-+	{ 15, 16, 16, 14, 1, 1, 30 }, { 31, 4, 4, 4, 4, 4, 4 }, { 17, 17, 17, 17, 17, 17, 14 },
-+	{ 17, 17, 17, 17, 17, 10, 4 }, { 17, 17, 17, 21, 21, 27, 17 }, { 17, 17, 10, 4, 10, 17, 17 },
-+	{ 17, 17, 10, 4, 4, 4, 4 }, { 31, 1, 2, 4, 8, 16, 31 },
-+};
-+static uint32_t MAP_LABEL_ROWS[2][7]; /* letters 0-4, 6 bits each */
-+static uint32_t MAP_LABEL_ROWS2[2][7]; /* the sixth letter */
-+static uint8_t MAP_LABEL_PIXELS[2]; /* 0: the game font in the text area */
-+
-+static void mapLabelPrepare(int32_t l, const char *str)
-+{
-+	const char *p = str;
-+	int32_t n = 0, r, c, k;
-+
-+	for (r = 0; r < 7; r++) {
-+		MAP_LABEL_ROWS[l][r] = 0;
-+		MAP_LABEL_ROWS2[l][r] = 0;
-+	}
-+	for (; *p != 0; p++, n++) {
-+		c = *p;
-+		if (c >= 'a' && c <= 'z') {
-+			c -= 0x20;
-+		}
-+		if (c < 'A' || c > 'Z' || n > 5) {
-+			MAP_LABEL_PIXELS[l] = 0;
-+			return;
-+		}
-+		for (r = 0; r < 7; r++) {
-+			for (k = 0; k < 5; k++) {
-+				if (n < 5) {
-+					MAP_LABEL_ROWS[l][r] |= (uint32_t)((MAP_FONT[c - 'A'][r] >> (4 - k)) & 1) << (n * 6 + k);
-+				} else {
-+					MAP_LABEL_ROWS2[l][r] |= (uint32_t)((MAP_FONT[c - 'A'][r] >> (4 - k)) & 1) << k;
-+				}
-+			}
-+		}
-+	}
-+	MAP_LABEL_PIXELS[l] = n != 0;
-+	MAP_LABEL_W[l] = n * 6 - 1;
-+}
-+
-+static void mapLabelRun(int32_t x, int32_t y, int32_t w, int32_t r, int32_t g, int32_t b)
-+{
-+	TILE *p = (TILE *)GsGetWorkBase();
-+
-+	setTile(p);
-+	setRGB0(p, r, g, b);
-+	setXY0(p, x, y);
-+	setWH(p, w, 1);
-+	AddPrim(ACTIVE_ORDERING_TABLE->org + 6, p);
-+	GsSetWorkBase((PACKET *)(p + 1));
-+}
-+
-+/* pixel x of row r of label l (the sixth letter is in the second word) */
-+static int32_t mapLabelPx(int32_t l, int32_t r, int32_t x)
-+{
-+	if (r < 0 || r > 6 || x < 0 || x >= 36) {
-+		return 0;
-+	}
-+	return x < 30 ? (MAP_LABEL_ROWS[l][r] >> x) & 1 : (MAP_LABEL_ROWS2[l][r] >> (x - 30)) & 1;
-+}
-+
-+static void mapLabelRows(int32_t l, int32_t cx, int32_t top, int32_t edge)
-+{
-+	int32_t y, x, start, on, ox, dx, dy;
-+
-+	ox = edge ? -1 : 0;
-+	for (y = edge ? -1 : 0; y < (edge ? 8 : 7); y++) {
-+		start = -999;
-+		for (x = ox; x <= MAP_LABEL_W[l] + 1; x++) {
-+			on = 0;
-+			if (!edge) {
-+				on = mapLabelPx(l, y, x);
-+			} else {
-+				for (dy = -1; dy <= 1 && !on; dy++) {
-+					for (dx = -1; dx <= 1 && !on; dx++) {
-+						on = mapLabelPx(l, y + dy, x + dx);
-+					}
-+				}
-+			}
-+			if (on && start == -999) {
-+				start = x;
-+			}
-+			if (start != -999 && !on) {
-+				mapLabelRun(cx - MAP_LABEL_W[l] / 2 + start, top + y, x - start,
-+				            edge ? 0x10 : 0xf0, edge ? 0x10 : 0xf0, edge ? 0x28 : 0xf0);
-+				start = -999;
-+			}
-+		}
-+	}
-+}
-+
++/* MOD (world map): the bottom row's labels, in the game font through the text area (a font of their own, in the other
++   labels' look, cost the resident 1.3 KB that the heap of the tightest screen does not have) */
 +static void renderMapLabel(int32_t l, int32_t cx, int32_t top)
 +{
-+	if (MAP_LABEL_PIXELS[l]) {
-+		mapLabelRows(l, cx, top, 0);
-+		mapLabelRows(l, cx, top, 1);
-+	} else {
-+		renderString(0, cx - MAP_LABEL_W[l] / 2, top - 2, MAP_LABEL_W[l], 0xb, l ? 0x80 : 0x50, 0xe8, 6, 1);
-+	}
++	renderString(0, cx - MAP_LABEL_W[l] / 2, top - 2, MAP_LABEL_W[l], 0xb, l ? 0x80 : 0x50, 0xe8, 6, 1);
 +}
 +
 +/* the menu's text area: Year, Day and (MOD, world map) the Map entry's label */
@@ -484,20 +381,14 @@ index 31a537040..e4daf63c7 100644
 +{
 +	clearTextSubArea(rect);
 +	DRAW_STRING_PIECES(STR_YEAR_DAY, 0, 0xe8, 0, 0x24);
-+	mapLabelPrepare(0, (const char *)WMAP_STR_OPEN);
-+	if (!MAP_LABEL_PIXELS[0]) {
-+		MAP_LABEL_W[0] = drawStringMode(WMAP_STR_OPEN, 0x50, 0xe8, fitStringMode(WMAP_STR_OPEN, 0x30));
-+	}
-+	mapLabelPrepare(1, (const char *)CHEATS_STR_ENTRY);
-+	if (!MAP_LABEL_PIXELS[1]) {
-+		MAP_LABEL_W[1] = drawStringMode(CHEATS_STR_ENTRY, 0x80, 0xe8, fitStringMode(CHEATS_STR_ENTRY, 0x30));
-+	}
++	MAP_LABEL_W[0] = drawStringMode(WMAP_STR_OPEN, 0x50, 0xe8, fitStringMode(WMAP_STR_OPEN, 0x30));
++	MAP_LABEL_W[1] = drawStringMode(CHEATS_STR_ENTRY, 0x80, 0xe8, fitStringMode(CHEATS_STR_ENTRY, 0x30));
 +}
 +
  void tickTriangleMenu(void)
  {
  	RECT rect;
-@@ -2305,21 +2538,12 @@ void tickTriangleMenu(void)
+@@ -2305,21 +2429,12 @@ void tickTriangleMenu(void)
  	rect = MENU_TEXT_AREA;
  	switch (TRIANGLE_MENU_STATE) {
  	case 0:
@@ -522,7 +413,7 @@ index 31a537040..e4daf63c7 100644
  		break;
  	case 1:
  		closeUIBoxIfOpen(0);
-@@ -2368,6 +2592,28 @@ void tickTriangleMenu(void)
+@@ -2368,6 +2483,28 @@ void tickTriangleMenu(void)
  			PLAYER_MENU_STATE = 0;
  		}
  		break;
@@ -551,7 +442,7 @@ index 31a537040..e4daf63c7 100644
  	case 6:
  		TAMER_ENTITY.entity.isOnScreen = 1;
  		PARTNER_ENTITY.digimonEntity.entity.isOnScreen = 1;
-@@ -2492,12 +2738,26 @@ void renderGameMenu(void)
+@@ -2492,12 +2629,26 @@ void renderGameMenu(void)
  	renderDateDigits();
  	renderMenuVitals(); /* MOD (vitals) */
  	yOffset = triangleMenuShift();
@@ -579,7 +470,7 @@ index 31a537040..e4daf63c7 100644
  		disabled = 0;
  		if (sprite->disabled == 1) {
  			disabled = 1;
-@@ -2534,9 +2794,6 @@ void renderGameMenu(void)
+@@ -2534,9 +2685,6 @@ void renderGameMenu(void)
  	renderString(3, 6, -0x48 + triangleMenuShift(), 0x1c, 0xb, 0x24, 0xe8, 6, 1);
  #endif
  	convertValueToDigits(3, DAY, &digitCount, digits);
@@ -589,7 +480,7 @@ index 31a537040..e4daf63c7 100644
  }
  
  #if !VERSION_IS(US)
-@@ -2645,9 +2902,9 @@ void renderTriangleCursor(int8_t selection, int16_t yOffset)
+@@ -2645,9 +2793,9 @@ void renderTriangleCursor(int8_t selection, int16_t yOffset)
  	yOffsetData = SELECTION_CURSOR_Y;
  	width = SELECTION_CURSOR_WIDTH;
  	height = SELECTION_CURSOR_HEIGHT;
@@ -601,18 +492,48 @@ index 31a537040..e4daf63c7 100644
  	        0x53;
  	tags = ACTIVE_ORDERING_TABLE->org;
  	for (i = 0; i < 8; i++) {
-@@ -2682,66 +2939,39 @@ void tickGameMenu(void)
+@@ -2666,6 +2814,31 @@ void renderTriangleCursor(int8_t selection, int16_t yOffset)
+ 	}
+ }
+ 
++/* MOD (tap mode, world map): the cell of the Triangle menu a tap is on, every cell the menu shows, the bottom row's too,
++   each where renderGameMenu draws it (the icon and the label under it); -1 outside the box or on its close button, 0 on
++   nothing. In extra RAM with the rest of tap mode */
++__attribute__((noinline)) int32_t tapAimTriangle(int32_t x, int32_t y)
++{
++	int32_t top = -0x50 + triangleMenuShift();
++	int32_t yOffset = triangleMenuShift() - (HAS_FISHING_ROD == 0 ? 0x28 : 0);
++	int32_t i, cx, cy;
++
++	if (modTapOnClose(&UI_BOX_DATA[0].finalPos, x, y) || x < -0x42 || x > 0x42 || y < top || y > top + (HAS_FISHING_ROD != 0 ? 0xbd : 0x96)) {
++		return -1;
++	}
++	for (i = 1; i < MENU_OPTION_COUNT; i++) {
++		if (menuCell(i) < 0) {
++			continue;
++		}
++		cx = menuEntry(i)->x - 0x42;
++		cy = menuEntry(i)->y - 0x50 + yOffset;
++		if (x >= cx - 8 && x < cx + 28 && y >= cy - 4 && y < cy + 36) {
++			return i;
++		}
++	}
++	return 0;
++}
++
+ void tickGameMenu(void)
+ {
+ 	int32_t selection;
+@@ -2682,66 +2855,26 @@ void tickGameMenu(void)
  		modTapOwn();
  	}
  	if (TRIANGLE_MENU_STATE == -1 && modTapPress(&tapX, &tapY)) {
 -		/* MOD (tap mode): a tap on an icon opens it, a tap outside the box closes */
-+		/* MOD (tap mode): a tap on an icon opens it, a tap outside the box closes. MOD (world map): every cell the
-+		   menu shows, the bottom row's too, each where renderGameMenu draws it (the icon and the label under it) */
- 		int32_t top = -0x50 + triangleMenuShift();
+-		int32_t top = -0x50 + triangleMenuShift();
 -		int32_t col = (tapX + 55) / 37;
 -		int32_t row = (tapY - top - 17) / 48;
-+		int32_t yOffset = triangleMenuShift() - (HAS_FISHING_ROD == 0 ? 0x28 : 0);
-+		int32_t i, cx, cy;
++		/* MOD (tap mode): a tap on an icon opens it, a tap outside the box closes (tapAimTriangle) */
++		int32_t pick = tapModule > 0 ? tapAimTriangle(tapX, tapY) : 0;
  
 -		if (TAP_CHEATS_ON && tapAimCheats(2, tapX, tapY)) { /* the Cheats tab: the menu closes and handlePause opens the other */
 -			if (UI_BOX_DATA[0].state == 1 || UI_BOX_DATA[0].frame == 0) {
@@ -627,7 +548,7 @@ index 31a537040..e4daf63c7 100644
 -			return;
 -		}
 -		if (modTapOnClose(&UI_BOX_DATA[0].finalPos, tapX, tapY) || tapX < -0x42 || tapX > 0x42 || tapY < top || tapY > top + (HAS_FISHING_ROD != 0 ? 0x95 : 0x6e)) {
-+		if (modTapOnClose(&UI_BOX_DATA[0].finalPos, tapX, tapY) || tapX < -0x42 || tapX > 0x42 || tapY < top || tapY > top + (HAS_FISHING_ROD != 0 ? 0xbd : 0x96)) {
++		if (pick < 0) {
  			tapNo = 1;
 -		} else if (tapX >= -55 && tapY >= top + 17 && col >= 0 && col < 3 && row >= 0) {
 -			int32_t pick = -1;
@@ -637,25 +558,17 @@ index 31a537040..e4daf63c7 100644
 -					pick = col == 0 ? 7 : -1;
 -				} else {
 -					pick = (row - 1) * 3 + col + 1;
-+		} else {
-+			for (i = 1; i < MENU_OPTION_COUNT; i++) {
-+				if (menuCell(i) < 0) {
-+					continue;
-+				}
-+				cx = menuEntry(i)->x - 0x42;
-+				cy = menuEntry(i)->y - 0x50 + yOffset;
-+				if (tapX >= cx - 8 && tapX < cx + 28 && tapY >= cy - 4 && tapY < cy + 36) {
-+					selection = i; /* one tap opens it */
-+					tapOk = 1;
-+					break;
- 				}
+-				}
 -			} else {
 -				pick = row * 3 + col + 1;
 -			}
 -			if (pick > 0 && pick < MENU_OPTION_COUNT + (HAS_FISHING_ROD != 0 ? 0 : 0) && (pick <= 6 || (pick == 7 && HAS_FISHING_ROD != 0))) {
 -				selection = pick; /* one tap opens it */
 -				tapOk = 1;
- 			}
+-			}
++		} else if (pick > 0) {
++			selection = pick; /* one tap opens it */
++			tapOk = 1;
  		}
  	}
 +	/* MOD (world map): four rows of three cells, see menuMove / menuStep */
@@ -689,7 +602,7 @@ index 31a537040..e4daf63c7 100644
  	}
  	if (selection != MENU_OPTIONS[0].unknown) {
  		MENU_OPTIONS[0].unknown = selection;
-@@ -2749,7 +2979,7 @@ void tickGameMenu(void)
+@@ -2749,7 +2882,7 @@ void tickGameMenu(void)
  	}
  	if (TRIANGLE_MENU_STATE == -1) {
  		if (tapOk || isKeyDown(CONFIRM_BUTTON) != 0) {
@@ -698,7 +611,7 @@ index 31a537040..e4daf63c7 100644
  				playSound(0, 4);
  			} else {
  				playSound(0, 3);
-@@ -4412,6 +4642,11 @@ void renderPlayerMenu(void)
+@@ -4412,6 +4545,11 @@ void renderPlayerMenu(void)
  
  void handleGameMenuSelection(int32_t selection)
  {

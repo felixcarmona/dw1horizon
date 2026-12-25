@@ -14,9 +14,9 @@ comes back with the cursor still on Map.
 - Never greyed: it is open whenever the menu is.
 - Icon: 20x20, hand-drawn pixel art of ours (a folded map with a route and a red pin), a small table in `game_menu.c` drawn as
   flat rectangles (the icon sheet has no room); it blinks with the others when selected.
-- Label: `WMAP_STR_OPEN`, translated with the other World Map texts. Drawn like the neighbours' labels, in small pixel capitals
-  (a 5x6 pixel face of ours, up to 6 letters, with its dark outline); a language whose word does not fit (Japanese, Chinese) falls
-  back to the game's font in the same place.
+- Label: `WMAP_STR_OPEN`, translated with the other World Map texts. Drawn in the game's font through the text area, in every language
+  (a pixel face of ours in the neighbours' look cost 1.3 KB of resident code, which the heap of the tightest screen, 115, does not
+  have once tap mode is in).
 - Flow: the entry reads MENU_REL like the Player page does (the menu stays up meanwhile), calls `modWorldMap()`, and the menu
   redraws its text. No page is closed and reopened, so there is no blank frame on return.
 
