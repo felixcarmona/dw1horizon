@@ -1,4 +1,4 @@
-From c622e62e1eba59586912da7ce7e9f172e51ca46e Mon Sep 17 00:00:00 2001
+From 96d084971ff15a943553f74c7c61acf7f5fa4af7 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Thu, 24 Dec 2026 16:20:20 +0000
 Subject: [PATCH] World Map: a viewer of the island's screens and links, opened
@@ -11,13 +11,13 @@ Subject: [PATCH] World Map: a viewer of the island's screens and links, opened
  include/dw/save_tags.h          |   1 +
  mk/version/us.mk                |   3 +
  src/main/city_residents_extra.h |   4 +-
- src/main/game_menu.c            | 130 +++++-
+ src/main/game_menu.c            | 132 +++++-
  src/main/main_menu.c            |  17 +-
  src/main/map.c                  |  58 +++
  src/main/mod_world_map.c        | 764 ++++++++++++++++++++++++++++++++
  text/main/game_menu.yaml        |   9 +
  text/main/mod_world_map.yaml    |  29 ++
- 12 files changed, 1024 insertions(+), 24 deletions(-)
+ 12 files changed, 1025 insertions(+), 25 deletions(-)
  create mode 100644 include/dw/mod_world_map.h
  create mode 100644 src/main/mod_world_map.c
  create mode 100644 text/main/mod_world_map.yaml
@@ -126,7 +126,7 @@ index 49b8a53a..5405832a 100644
 +#define CITY_RESIDENTS_EXTRA_COUNT 19
 +static const uint16_t CITY_RESIDENTS_EXTRA[] = {184, 185, 193, 219, 229, 235, 241, 243, 257, 263, 273, 280, 282, 287, 290, 294, 321, 351, 353};
 diff --git a/src/main/game_menu.c b/src/main/game_menu.c
-index fe588ada..bf51386f 100644
+index fe588ada..f5993645 100644
 --- a/src/main/game_menu.c
 +++ b/src/main/game_menu.c
 @@ -39,6 +39,7 @@
@@ -318,6 +318,15 @@ index fe588ada..bf51386f 100644
  	        0x53;
  	tags = ACTIVE_ORDERING_TABLE->org;
  	for (i = 0; i < 8; i++) {
+@@ -2629,7 +2722,7 @@ void tickGameMenu(void)
+ 	}
+ 	if (TRIANGLE_MENU_STATE == -1) {
+ 		if (isKeyDown(CONFIRM_BUTTON) != 0) {
+-			if (MENU_OPTIONS[MENU_OPTIONS[0].unknown].disabled & 1) {
++			if (menuEntry(MENU_OPTIONS[0].unknown)->disabled & 1) {
+ 				playSound(0, 4);
+ 			} else {
+ 				playSound(0, 3);
 @@ -4057,6 +4150,11 @@ void renderPlayerMenu(void)
  
  void handleGameMenuSelection(int32_t selection)
