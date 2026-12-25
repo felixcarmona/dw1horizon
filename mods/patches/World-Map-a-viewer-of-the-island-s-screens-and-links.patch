@@ -1,29 +1,29 @@
-From 152239aca0cf8bb7fc2b48e03e32118ffc0999d4 Mon Sep 17 00:00:00 2001
+From 3a975ddbddb8b43ab8a69e9830a8ee292be0ac15 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Thu, 24 Dec 2026 16:20:20 +0000
 Subject: [PATCH] World Map: a viewer of the island's screens and links, opened
  from the Triangle menu's Map entry
 
 ---
- config/us/main.ld               |   8 +-
- config/us/overlay.ld            |   4 +
- include/dw/mod_world_map.h      |  21 +
- include/dw/save_tags.h          |   1 +
- mk/version/us.mk                |   3 +
- src/main/city_residents_extra.h |   4 +-
- src/main/game_menu.c            | 375 ++++++++++++--
- src/main/main_menu.c            |  17 +-
- src/main/map.c                  |  58 +++
- src/main/mod_world_map.c        | 862 ++++++++++++++++++++++++++++++++
- text/main/game_menu.yaml        |  12 +
- text/main/mod_world_map.yaml    |  32 ++
- 12 files changed, 1355 insertions(+), 42 deletions(-)
+ config/us/main.ld            |   8 +-
+ config/us/overlay.ld         |   4 +
+ include/dw/mod_world_map.h   |  21 +
+ include/dw/save_tags.h       |   1 +
+ mk/version/us.mk             |   3 +
+ src/main/game_menu.c         | 475 ++++++++++++++-----
+ src/main/main_menu.c         |  17 +-
+ src/main/map.c               |  58 +++
+ src/main/mod_world_map.c     | 862 +++++++++++++++++++++++++++++++++++
+ src/main/utils2.c            |  13 -
+ text/main/game_menu.yaml     |  12 +
+ text/main/mod_world_map.yaml |  32 ++
+ 12 files changed, 1367 insertions(+), 139 deletions(-)
  create mode 100644 include/dw/mod_world_map.h
  create mode 100644 src/main/mod_world_map.c
  create mode 100644 text/main/mod_world_map.yaml
 
 diff --git a/config/us/main.ld b/config/us/main.ld
-index 58e9e772..ec692f9e 100644
+index 58e9e772f..ec692f9e8 100644
 --- a/config/us/main.ld
 +++ b/config/us/main.ld
 @@ -1073,9 +1073,11 @@ ASSERT(OVL_END(.BTL) <= OVL_END(.STD), "BTL overlay ends above STD's end, the hi
@@ -42,10 +42,10 @@ index 58e9e772..ec692f9e 100644
         "Card metadata sector overlaps the album renderer")
  ASSERT(title_ui_START >= OVL_READ_END(.MENU), "MENU sector read overwrites the title UI in EVL")
 diff --git a/config/us/overlay.ld b/config/us/overlay.ld
-index 7ddac5dd..472735b1 100644
+index 4cddf201c..0825aa760 100644
 --- a/config/us/overlay.ld
 +++ b/config/us/overlay.ld
-@@ -1196,6 +1196,10 @@ SECTIONS
+@@ -1211,6 +1211,10 @@ SECTIONS
              . = ALIGN(., 4);
              /* MOD (tamer looks): the Player view's buttons, drawn with MENU in memory */
              BUILD_DIR/src/main/game_menu.c.o(.text.playerKey*);
@@ -58,7 +58,7 @@ index 7ddac5dd..472735b1 100644
  		}
 diff --git a/include/dw/mod_world_map.h b/include/dw/mod_world_map.h
 new file mode 100644
-index 00000000..afa833a2
+index 000000000..afa833a2c
 --- /dev/null
 +++ b/include/dw/mod_world_map.h
 @@ -0,0 +1,21 @@
@@ -84,49 +84,39 @@ index 00000000..afa833a2
 +void modWorldMap(void);
 +#endif
 diff --git a/include/dw/save_tags.h b/include/dw/save_tags.h
-index ab9c2d74..ca1699e3 100644
+index bfb9d5624..95b4946d5 100644
 --- a/include/dw/save_tags.h
 +++ b/include/dw/save_tags.h
-@@ -38,6 +38,7 @@
- #define SAVE_TAG_TAMER_LOOK		0x000F /* MOD_TAMER_STATE: u8 look (0 = the original tamer), hair colour, face, shirt (0 = the original), shirt colour, trousers, their colour, shoes, their colour, backpack (0 = the original, 1 = none), its colour, hands (1 = small); older saves end earlier */
+@@ -39,6 +39,7 @@
  #define SAVE_TAG_PARTNER_LINE		0x0010 /* MOD_LINE_RECORD (83) bytes: u8 forms in use (0..5), u8 rewinds this egg used, u8 levels rewound out of (bit n; bit 7: this egg had its remodel; bit 0: its rewrite), then 5 x 16 bytes, each the fields {species, hp, mp, off, def, speed, brain, lifetime, age, weight} packed low bit first in 10, 15, 15, 14, 14, 14, 14, 15, 8, 8 bits: the state each form of the line arrived with, newest (the current form) first (mod_qol.h, modPartnerLineRecord) */
  #define SAVE_TAG_CARD_COPIES		0x0011 /* u8[CARD_EXTRA_BYTES] MOD_CARD_EXTRA (cards.h): the high three bits of the counts of cards 1..64, then cards 66.. three to 20 bits (c0 + 100 c1 + 10000 c2); supersedes SAVE_TAG_CARD_COUNTS, which is still read */
-+#define SAVE_TAG_MAP_SEEN		0x0012 /* u8[62] MOD_MAP_SEEN (mod_world_map.h): bit n = the player entered screen n (48 bytes), then a u16 a place with sceneries: the member entered last */
+ #define SAVE_TAG_KEEPER_EXT		0x0012 /* u8[NUM_KEEPER_EXT] the Item Keeper's counts of the items 131.. (those of 128..130 are v1 payload bytes 0x4E1..) */
++#define SAVE_TAG_MAP_SEEN		0x0013 /* u8[62] MOD_MAP_SEEN (mod_world_map.h): bit n = the player entered screen n (48 bytes), then a u16 a place with sceneries: the member entered last */
  #define SAVE_TAG_REQUIRED		0x8000
  #define SAVE_TAG_TECHNIQUE_LAYOUT	0x8003 /* u8: 1 = option A animation slots, 2 = and the learned bits 64..87 are the new rows' techniques, 3 = and 88..103; required to prevent silent downgrade substitution */
  /* engine tier 2 */
 diff --git a/mk/version/us.mk b/mk/version/us.mk
-index 134916b4..46a50fc1 100644
+index efb707f8c..79338a235 100644
 --- a/mk/version/us.mk
 +++ b/mk/version/us.mk
-@@ -79,6 +79,7 @@ MAIN_C_SRC := \
- 	src/main/chinese.c \
+@@ -80,6 +80,7 @@ MAIN_C_SRC := \
+ 	src/main/mod_tapmod.c \
  	src/main/mod_feed.c \
  	src/main/mod_qol.c \
 +	src/main/mod_world_map.c \
  	src/main/tfs_stream.c \
  	src/main/npc_anim_trim.c \
  	src/main/npc_anim_keep.c \
-@@ -279,5 +280,7 @@ $(eval $(call overlay,VS,vs))
- 
+@@ -283,5 +284,7 @@ $(eval $(call overlay,VS,vs))
  # Extra-RAM globals are outside the resident GP window.
  $(BUILD_DIR)/src/main/chinese.c.o: GCC_FLAGS += -G0
+ $(BUILD_DIR)/src/main/mod_tapmod.c.o: GCC_FLAGS += -G0
 +# MOD (world map): all of it is in the MENU overlay's tail, so nothing of it in the resident GP window
 +$(BUILD_DIR)/src/main/mod_world_map.c.o: GCC_FLAGS += -G0
  # MOD (online battles): run from a copy above 2 MB, so no data of its own (no jump tables)
  $(BUILD_DIR)/src/dget/online_dress.c.o: GCC_FLAGS += -fno-jump-tables
-diff --git a/src/main/city_residents_extra.h b/src/main/city_residents_extra.h
-index 49b8a53a..5405832a 100644
---- a/src/main/city_residents_extra.h
-+++ b/src/main/city_residents_extra.h
-@@ -1,3 +1,3 @@
- /* Generated from content/tables/city-residents.json. */
--#define CITY_RESIDENTS_EXTRA_COUNT 20
--static const uint16_t CITY_RESIDENTS_EXTRA[] = {184, 185, 193, 229, 235, 241, 243, 251, 257, 263, 267, 273, 280, 282, 287, 290, 294, 321, 351, 353};
-+#define CITY_RESIDENTS_EXTRA_COUNT 19
-+static const uint16_t CITY_RESIDENTS_EXTRA[] = {184, 185, 193, 219, 229, 235, 241, 243, 257, 263, 273, 280, 282, 287, 290, 294, 321, 351, 353};
 diff --git a/src/main/game_menu.c b/src/main/game_menu.c
-index fe588ada..656c476a 100644
+index 31a537040..e4daf63c7 100644
 --- a/src/main/game_menu.c
 +++ b/src/main/game_menu.c
 @@ -39,6 +39,7 @@
@@ -137,7 +127,7 @@ index fe588ada..656c476a 100644
  
  /* Colors of the two button glyphs in the medal and card view footers */
  #if !VERSION_IS(US)
-@@ -2196,21 +2197,42 @@ static void *game_menu_sbss_order[] = {
+@@ -2211,21 +2212,42 @@ static void *game_menu_sbss_order[] = {
  	&MENU_OPTION_COUNT,
  };
  
@@ -182,11 +172,37 @@ index fe588ada..656c476a 100644
  	if (PARTNER_PARA.condition & 1) {
  		MENU_OPTIONS[6].disabled = 0;
  	} else {
-@@ -2227,7 +2249,270 @@ void addGameMenu(void)
+@@ -2243,61 +2265,272 @@ void addGameMenu(void)
     by this */
  static int16_t triangleMenuShift(void)
  {
 -	return HAS_FISHING_ROD != 0 ? 0x50 - 0x95 / 2 : 0x50 - 0x6e / 2;
+-}
+-
+-/* MOD (tap mode): with the cheats on, a tab at the right of the player's menu opens the Cheats menu (a pad pauses and
+- * presses Select; a touch screen has no pause). In extra RAM with the rest of tap mode. op 0: the tab's word into the text
+- * page; 1: draw it; 2: whether the point x, y is on it */
+-#define TAP_CHEATS_ON (tapModule > 0 && MOD_OPT_CHEATS && *(volatile uint32_t *)0x807F0000 == 0x43545A48)
+-#define TAP_CHEATS_U 0x50
+-int8_t MOD_TAP_CHEATS_ASK; /* the tab was tapped: handlePause opens the menu once the player's has closed */
+-static int16_t tapCheatsW;
+-void renderUIBoxPlain(RECT *rect, int32_t color, int32_t layer);
+-__attribute__((noinline)) int32_t tapAimCheats(int32_t op, int32_t x, int32_t y)
+-{
+-	/* the star: x, row, width of each run in a 14x13 cell, gold shaded by row like the buttons' icons */
+-	static const uint8_t star[][3] = {
+-		{6, 0, 2}, {6, 1, 2}, {5, 2, 4}, {5, 3, 4}, {0, 4, 14}, {1, 5, 12}, {2, 6, 10}, {3, 7, 8}, {3, 8, 8}, {2, 9, 10},
+-		{2, 10, 4}, {8, 10, 4}, {1, 11, 3}, {10, 11, 3}, {1, 12, 2}, {11, 12, 2},
+-	};
+-	static const uint8_t rgb[3][3] = { {255, 248, 176}, {248, 224, 96}, {224, 168, 40} };
+-	RECT r;
+-	int32_t k, pass;
+-
+-	if (op == 0) {
+-		setRECT(&r, TAP_CHEATS_U, 0xe8, 0x58, 12);
+-		clearTextSubArea(&r);
+-		tapCheatsW = drawStringMode((char *)LAB_STR_TITLE, TAP_CHEATS_U, 0xe8, fitStringMode((char *)LAB_STR_TITLE, 0x54));
+-		return 0;
 +	/* MOD (world map): a row more at the bottom (0x28): 0x96 high, 0xbd with the rod; the tall one is put where the
 +	   original's rod box was (its top 6 below the HP and MP bars' row) */
 +	return HAS_FISHING_ROD != 0 ? 0 : 0x50 - 0x96 / 2;
@@ -231,10 +247,34 @@ index fe588ada..656c476a 100644
 +		if (menuCell(i) == cell) {
 +			return i;
 +		}
-+	}
-+	return 0;
-+}
-+
+ 	}
+-	r.w = tapCheatsW + 12 < 40 ? 40 : tapCheatsW + 12;
+-	r.h = 38;
+-	r.x = 0x42 + 2;
+-	r.y = -0x50 + triangleMenuShift() + (HAS_FISHING_ROD != 0 ? 0x95 : 0x6e) / 2 - r.h / 2;
+-	if (op == 2) {
+-		return x >= r.x - 2 && x < r.x + r.w + 4 && y >= r.y - 4 && y < r.y + r.h + 4;
+-	}
+-	for (pass = 0; pass < 2; pass++) { /* the gold first, then its shadow, then the word and the frame: what is sorted last is drawn first */
+-		for (k = 0; k < (int32_t)(sizeof(star) / sizeof(star[0])); k++) {
+-			GsBOXF box;
+-			int32_t sh = star[k][1] < 4 ? 0 : star[k][1] < 9 ? 1 : 2;
+-
+-			box.attribute = 0;
+-			box.r = pass ? 0x10 : rgb[sh][0];
+-			box.g = pass ? 0x18 : rgb[sh][1];
+-			box.b = pass ? 0x28 : rgb[sh][2];
+-			box.x = r.x + r.w / 2 - 7 + star[k][0];
+-			box.y = r.y + 6 + star[k][1] + pass;
+-			setWH(&box, star[k][2], 1);
+-			GsSortBoxFill(&box, ACTIVE_ORDERING_TABLE, 0);
+-		}
+-	}
+-	renderString(0, r.x + (r.w - tapCheatsW) / 2, r.y + 22, tapCheatsW, 0xc, TAP_CHEATS_U, 0xe8, 0, 1);
+-	renderUIBoxPlain(&r, UI_BOX_DATA[0].color, 1);
+ 	return 0;
+ }
+ 
 +/* UP / DOWN: the next row that has a cell, wrapping; in it the cell of the same column, or the nearest to the left */
 +static int32_t menuMove(int32_t sel, int32_t d)
 +{
@@ -451,32 +491,37 @@ index fe588ada..656c476a 100644
 +	if (!MAP_LABEL_PIXELS[1]) {
 +		MAP_LABEL_W[1] = drawStringMode(CHEATS_STR_ENTRY, 0x80, 0xe8, fitStringMode(CHEATS_STR_ENTRY, 0x30));
 +	}
- }
- 
++}
++
  void tickTriangleMenu(void)
-@@ -2237,18 +2522,12 @@ void tickTriangleMenu(void)
+ {
+ 	RECT rect;
+@@ -2305,21 +2538,12 @@ void tickTriangleMenu(void)
  	rect = MENU_TEXT_AREA;
  	switch (TRIANGLE_MENU_STATE) {
  	case 0:
 -		if (HAS_FISHING_ROD != 0) {
--			createMenuBox(0, -0x42, -0x50 + triangleMenuShift(), 0x84, 0x95, 2,
+-			createMenuBox(0, -0x42, -0x50 + triangleMenuShift(), 0x84, 0x95, 2 | 0x80,
 -			              tickGameMenu, renderGameMenu);
 -		} else {
--			createMenuBox(0, -0x42, -0x50 + triangleMenuShift(), 0x84, 0x6e, 2,
+-			createMenuBox(0, -0x42, -0x50 + triangleMenuShift(), 0x84, 0x6e, 2 | 0x80,
 -			              tickGameMenu, renderGameMenu);
 -		}
-+		createMenuBox(0, -0x42, -0x50 + triangleMenuShift(), 0x84, HAS_FISHING_ROD != 0 ? 0xbd : 0x96, 2,
++		createMenuBox(0, -0x42, -0x50 + triangleMenuShift(), 0x84, HAS_FISHING_ROD != 0 ? 0xbd : 0x96, 2 | 0x80,
 +		              tickGameMenu, renderGameMenu); /* MOD (world map): the bottom row's 0x28 more than 0x95 / 0x6e */
  		if (UI_BOX_DATA[0].frame == 4) {
  			TRIANGLE_MENU_STATE = -1;
  		}
 -		clearTextSubArea(&rect);
 -		DRAW_STRING_PIECES(STR_YEAR_DAY, 0, 0xe8, 0, 0x24);
+-		if (TAP_CHEATS_ON) {
+-			tapAimCheats(0, 0, 0);
+-		}
 +		triangleMenuText(&rect);
  		break;
  	case 1:
  		closeUIBoxIfOpen(0);
-@@ -2297,6 +2576,28 @@ void tickTriangleMenu(void)
+@@ -2368,6 +2592,28 @@ void tickTriangleMenu(void)
  			PLAYER_MENU_STATE = 0;
  		}
  		break;
@@ -505,7 +550,7 @@ index fe588ada..656c476a 100644
  	case 6:
  		TAMER_ENTITY.entity.isOnScreen = 1;
  		PARTNER_ENTITY.digimonEntity.entity.isOnScreen = 1;
-@@ -2421,12 +2722,26 @@ void renderGameMenu(void)
+@@ -2492,12 +2738,26 @@ void renderGameMenu(void)
  	renderDateDigits();
  	renderMenuVitals(); /* MOD (vitals) */
  	yOffset = triangleMenuShift();
@@ -533,7 +578,17 @@ index fe588ada..656c476a 100644
  		disabled = 0;
  		if (sprite->disabled == 1) {
  			disabled = 1;
-@@ -2571,9 +2886,9 @@ void renderTriangleCursor(int8_t selection, int16_t yOffset)
+@@ -2534,9 +2794,6 @@ void renderGameMenu(void)
+ 	renderString(3, 6, -0x48 + triangleMenuShift(), 0x1c, 0xb, 0x24, 0xe8, 6, 1);
+ #endif
+ 	convertValueToDigits(3, DAY, &digitCount, digits);
+-	if (TAP_CHEATS_ON) {
+-		tapAimCheats(1, 0, 0);
+-	}
+ }
+ 
+ #if !VERSION_IS(US)
+@@ -2645,9 +2902,9 @@ void renderTriangleCursor(int8_t selection, int16_t yOffset)
  	yOffsetData = SELECTION_CURSOR_Y;
  	width = SELECTION_CURSOR_WIDTH;
  	height = SELECTION_CURSOR_HEIGHT;
@@ -545,12 +600,66 @@ index fe588ada..656c476a 100644
  	        0x53;
  	tags = ACTIVE_ORDERING_TABLE->org;
  	for (i = 0; i < 8; i++) {
-@@ -2600,28 +2915,15 @@ void tickGameMenu(void)
- 		MENU_OPTIONS[6].disabled = 0;
+@@ -2682,66 +2939,39 @@ void tickGameMenu(void)
+ 		modTapOwn();
  	}
- 	selection = MENU_OPTIONS[0].unknown;
+ 	if (TRIANGLE_MENU_STATE == -1 && modTapPress(&tapX, &tapY)) {
+-		/* MOD (tap mode): a tap on an icon opens it, a tap outside the box closes */
++		/* MOD (tap mode): a tap on an icon opens it, a tap outside the box closes. MOD (world map): every cell the
++		   menu shows, the bottom row's too, each where renderGameMenu draws it (the icon and the label under it) */
+ 		int32_t top = -0x50 + triangleMenuShift();
+-		int32_t col = (tapX + 55) / 37;
+-		int32_t row = (tapY - top - 17) / 48;
++		int32_t yOffset = triangleMenuShift() - (HAS_FISHING_ROD == 0 ? 0x28 : 0);
++		int32_t i, cx, cy;
+ 
+-		if (TAP_CHEATS_ON && tapAimCheats(2, tapX, tapY)) { /* the Cheats tab: the menu closes and handlePause opens the other */
+-			if (UI_BOX_DATA[0].state == 1 || UI_BOX_DATA[0].frame == 0) {
+-				playSound(0, 3);
+-				closeTriangleMenu();
+-				tamerSetState(0);
+-				setCameraFollowPlayer();
+-				IS_IN_MENU = 0;
+-				startGameTime();
+-				MOD_TAP_CHEATS_ASK = 1;
+-			}
+-			return;
+-		}
+-		if (modTapOnClose(&UI_BOX_DATA[0].finalPos, tapX, tapY) || tapX < -0x42 || tapX > 0x42 || tapY < top || tapY > top + (HAS_FISHING_ROD != 0 ? 0x95 : 0x6e)) {
++		if (modTapOnClose(&UI_BOX_DATA[0].finalPos, tapX, tapY) || tapX < -0x42 || tapX > 0x42 || tapY < top || tapY > top + (HAS_FISHING_ROD != 0 ? 0xbd : 0x96)) {
+ 			tapNo = 1;
+-		} else if (tapX >= -55 && tapY >= top + 17 && col >= 0 && col < 3 && row >= 0) {
+-			int32_t pick = -1;
+-
+-			if (HAS_FISHING_ROD != 0) { /* the Fish icon has the first row to itself, the six others follow */
+-				if (row == 0) {
+-					pick = col == 0 ? 7 : -1;
+-				} else {
+-					pick = (row - 1) * 3 + col + 1;
++		} else {
++			for (i = 1; i < MENU_OPTION_COUNT; i++) {
++				if (menuCell(i) < 0) {
++					continue;
++				}
++				cx = menuEntry(i)->x - 0x42;
++				cy = menuEntry(i)->y - 0x50 + yOffset;
++				if (tapX >= cx - 8 && tapX < cx + 28 && tapY >= cy - 4 && tapY < cy + 36) {
++					selection = i; /* one tap opens it */
++					tapOk = 1;
++					break;
+ 				}
+-			} else {
+-				pick = row * 3 + col + 1;
+-			}
+-			if (pick > 0 && pick < MENU_OPTION_COUNT + (HAS_FISHING_ROD != 0 ? 0 : 0) && (pick <= 6 || (pick == 7 && HAS_FISHING_ROD != 0))) {
+-				selection = pick; /* one tap opens it */
+-				tapOk = 1;
+ 			}
+ 		}
+ 	}
 +	/* MOD (world map): four rows of three cells, see menuMove / menuStep */
- 	if ((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS) & 0x1000) {
+ 	if (tapOk || tapNo) {
+ 	} else if ((POLLED_INPUT & ~POLLED_INPUT_PREVIOUS) & 0x1000) {
 -		if ((selection -= 3) <= 0) {
 -			selection += ((MENU_OPTION_COUNT + 1) / 3) * 3;
 -		}
@@ -579,16 +688,16 @@ index fe588ada..656c476a 100644
  	}
  	if (selection != MENU_OPTIONS[0].unknown) {
  		MENU_OPTIONS[0].unknown = selection;
-@@ -2629,7 +2931,7 @@ void tickGameMenu(void)
+@@ -2749,7 +2979,7 @@ void tickGameMenu(void)
  	}
  	if (TRIANGLE_MENU_STATE == -1) {
- 		if (isKeyDown(CONFIRM_BUTTON) != 0) {
+ 		if (tapOk || isKeyDown(CONFIRM_BUTTON) != 0) {
 -			if (MENU_OPTIONS[MENU_OPTIONS[0].unknown].disabled & 1) {
 +			if (menuEntry(MENU_OPTIONS[0].unknown)->disabled & 1) {
  				playSound(0, 4);
  			} else {
  				playSound(0, 3);
-@@ -4057,6 +4359,11 @@ void renderPlayerMenu(void)
+@@ -4412,6 +4642,11 @@ void renderPlayerMenu(void)
  
  void handleGameMenuSelection(int32_t selection)
  {
@@ -601,7 +710,7 @@ index fe588ada..656c476a 100644
  	case 1:
  		if (MENU_OPTIONS[selection].disabled & 1) {
 diff --git a/src/main/main_menu.c b/src/main/main_menu.c
-index 83410a8a..0cca903e 100644
+index 0644565a8..315b4a748 100644
 --- a/src/main/main_menu.c
 +++ b/src/main/main_menu.c
 @@ -1,5 +1,6 @@
@@ -627,8 +736,8 @@ index 83410a8a..0cca903e 100644
 +                         2 * SAVE_SPECIES_BYTES + MOD_OPT_BYTES + 4 + sizeof(MOD_GROUND_PICKED) + 4 + 4 + 8 + 4 + MOD_MAP_SEEN_BYTES /* SAVE_TAG_MAP_SEEN */ + \
                           CARD_EXTRA_BYTES /* SAVE_TAG_CARD_COPIES, in the place of SAVE_TAG_CARD_COUNTS */ + 12 + \
                           4 + TAMER_STATE_SIZE /* the tamer's look */ + 4 + MOD_LINE_RECORD /* the partner's line */ + \
-                          4 + 1 /* SAVE_TAG_TECHNIQUE_LAYOUT */ - (4 + 80) /* SAVE_TAG_REGISTERED, no longer written */)
-@@ -4523,6 +4525,7 @@ void loadSavegame(SavegamePayload *savegame)
+                          4 + 1 /* SAVE_TAG_TECHNIQUE_LAYOUT */ + 4 + NUM_KEEPER_EXT /* the Item Keeper's counts past 130 */ - (4 + 80) /* SAVE_TAG_REGISTERED, no longer written */)
+@@ -4599,6 +4601,7 @@ void loadSavegame(SavegamePayload *savegame)
  	int32_t i;
  
  	modForgetGroundPicked(); /* A missing new record, in any old layout, means no pickups today. */
@@ -636,7 +745,7 @@ index 83410a8a..0cca903e 100644
  	memset(MOD_TAMER_STATE, 0, TAMER_STATE_SIZE); /* MOD (tamer looks): and the original tamer */
  	memset(&MOD_PARTNER_LINE, 0, sizeof(MOD_PARTNER_LINE)); /* MOD (partner rewind): a save without the record remembers nothing */
  
-@@ -5235,8 +5238,8 @@ static void prepareSaveFile(int32_t fromRam)
+@@ -5313,8 +5316,8 @@ static void prepareSaveFile(int32_t fromRam)
  	}
  	p = putRecord(p, SAVE_TAG_POOP_MAPS, words, 2 * 100);
  	if (fromRam) {
@@ -647,7 +756,7 @@ index 83410a8a..0cca903e 100644
  	}
  	modOptionBytes(options); /* MOD (options) */
  	p = putRecord(p, SAVE_TAG_OPTIONS, options, sizeof(options));
-@@ -5249,6 +5252,7 @@ static void prepareSaveFile(int32_t fromRam)
+@@ -5327,6 +5330,7 @@ static void prepareSaveFile(int32_t fromRam)
  		/* Retain the old tag's meaning (an empty location list) for older readers. */
  		p = putRecord(p, SAVE_TAG_GROUND_PICKED, 0, 0);
  		p = putRecord(p, SAVE_TAG_GROUND_PICKUP_BITS, MOD_GROUND_PICKED, sizeof(MOD_GROUND_PICKED));
@@ -655,15 +764,15 @@ index 83410a8a..0cca903e 100644
  		/* MOD (99 copies): the counts' high parts and the new cards; SAVE_TAG_CARD_COUNTS is no longer written */
  		p = putRecord(p, SAVE_TAG_CARD_COPIES, MOD_CARD_EXTRA, sizeof(MOD_CARD_EXTRA));
  		p = putRecord(p, SAVE_TAG_CARD_STOCK, MOD_CARD_STOCK, sizeof(MOD_CARD_STOCK));
-@@ -5545,6 +5549,7 @@ static int32_t isRecordKnown(int32_t tag)
- 	case SAVE_TAG_TAMER_LOOK:
+@@ -5630,6 +5634,7 @@ static int32_t isRecordKnown(int32_t tag)
  	case SAVE_TAG_PARTNER_LINE:
  	case SAVE_TAG_GROUND_PICKUP_BITS:
+ 	case SAVE_TAG_KEEPER_EXT:
 +	case SAVE_TAG_MAP_SEEN:
  	case SAVE_TAG_TECHNIQUE_LAYOUT:
  		return 1;
  	}
-@@ -5658,6 +5663,12 @@ static void applyRecords(uint8_t *e)
+@@ -5748,6 +5753,12 @@ static void applyRecords(uint8_t *e)
  				MOD_GROUND_PICKED[i] = d[i];
  			}
  			break;
@@ -677,7 +786,7 @@ index 83410a8a..0cca903e 100644
  			MOD_SAVE_STORY = len >= 10 ? d[9] != 0 : 1;
  			modApplyOptions(d, len);
 diff --git a/src/main/map.c b/src/main/map.c
-index f10a2c15..742ac532 100644
+index 019ef2f82..337ea8314 100644
 --- a/src/main/map.c
 +++ b/src/main/map.c
 @@ -34,6 +34,7 @@
@@ -688,7 +797,7 @@ index f10a2c15..742ac532 100644
  
  typedef struct {
  	int16_t cameraX;
-@@ -4302,6 +4303,8 @@ void loadMap(int16_t mapId)
+@@ -4304,6 +4305,8 @@ void loadMap(int16_t mapId)
  
  	MapEntry *entry = getScreenEntry(mapId); /* MOD (screens beyond 255): MAP_ENTRIES or the record */
  
@@ -697,7 +806,7 @@ index f10a2c15..742ac532 100644
  	modWalkDrain(); /* MOD (walk form): no read lands in the world scratch after this */
  
  	offsets = (int32_t *)GENERAL_BUFFER_PTR;
-@@ -6965,3 +6968,58 @@ u_short modWideTPage(int32_t x, int32_t y)
+@@ -7047,3 +7050,58 @@ u_short modWideTPage(int32_t x, int32_t y)
  {
  	return 0x80 | ((x & 0x3FF) >> 6) | ((y & 0x100) >> 4) | ((y & 0x200) << 2);
  }
@@ -758,7 +867,7 @@ index f10a2c15..742ac532 100644
 +}
 diff --git a/src/main/mod_world_map.c b/src/main/mod_world_map.c
 new file mode 100644
-index 00000000..f3e9009e
+index 000000000..f3e9009e4
 --- /dev/null
 +++ b/src/main/mod_world_map.c
 @@ -0,0 +1,862 @@
@@ -1624,8 +1733,39 @@ index 00000000..f3e9009e
 +		VSync(0);
 +	}
 +}
+diff --git a/src/main/utils2.c b/src/main/utils2.c
+index 79fa366ca..30b61eec5 100644
+--- a/src/main/utils2.c
++++ b/src/main/utils2.c
+@@ -641,8 +641,6 @@ static void modPauseHintHide(u_long *saved)
+ void modTapOwn(void);
+ int32_t modTapPress(int16_t *x, int16_t *y);
+ 
+-extern int8_t MOD_TAP_CHEATS_ASK; /* game_menu.c */
+-
+ void handlePause(void)
+ {
+ 	u_long hintPixels[PAUSE_HINT_WORDS + PAUSE_VERSION_WORDS];
+@@ -657,17 +655,6 @@ void handlePause(void)
+ 	if (FADE_PROTECTION == 1) {
+ 		return;
+ 	}
+-	if (MOD_TAP_CHEATS_ASK) { /* MOD (tap mode): the Cheats tab of the player's menu, a few frames on (its box has closed) */
+-		if (!MOD_OPT_CHEATS || IS_SCRIPT_PAUSED != 1) {
+-			MOD_TAP_CHEATS_ASK = 0;
+-		} else if (++MOD_TAP_CHEATS_ASK > 8) {
+-			MOD_TAP_CHEATS_ASK = 0;
+-			PAUSE_INPUT = PAUSE_INPUT_PREVIOUS = PadRead(1);
+-			modLabMenu(&PAUSE_INPUT, &PAUSE_INPUT_PREVIOUS);
+-			MAIN_D_80134E7C = 0;
+-		}
+-		return;
+-	}
+ 	PAUSE_INPUT = PadRead(1);
+ 	if ((PAUSE_INPUT & 0x800) && !(PAUSE_INPUT_PREVIOUS & 0x800)) {
+ 		PAUSE_STATE = (PAUSE_STATE + 1) & 1;
 diff --git a/text/main/game_menu.yaml b/text/main/game_menu.yaml
-index 0ed543b9..d2ea4d0a 100644
+index 0ed543b9d..d2ea4d0a3 100644
 --- a/text/main/game_menu.yaml
 +++ b/text/main/game_menu.yaml
 @@ -667,3 +667,15 @@ TRAIT_TEXT:
@@ -1646,7 +1786,7 @@ index 0ed543b9..d2ea4d0a 100644
 +      en_us: "Cheats"
 diff --git a/text/main/mod_world_map.yaml b/text/main/mod_world_map.yaml
 new file mode 100644
-index 00000000..ef0c2023
+index 000000000..ef0c20235
 --- /dev/null
 +++ b/text/main/mod_world_map.yaml
 @@ -0,0 +1,32 @@
@@ -1683,5 +1823,5 @@ index 00000000..ef0c2023
 +      ja: "L1"
 +      en_us: "L1"
 -- 
-2.55.0
+2.56.0
 

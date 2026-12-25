@@ -28,6 +28,9 @@ on, the only way the Cheats menu opens today (`modLabMenu` itself returns otherw
 SELECT opens it as before. With the switch off the cell is not in the cursor's order at all. The cursor returns to the cell after
 the menu closes.
 
+In tap mode a tap on any cell the menu shows opens it, Map and Cheats included (`tickGameMenu` tests each cell where
+`renderGameMenu` draws it). The Cheats cell takes the place of the tab tap mode had at the right of the menu.
+
 ## What it shows
 
 Two views, switched with L1.
@@ -82,7 +85,7 @@ and `tools/test_world_map.py` checks that it is the table's list.
 
 ## Save
 
-`SAVE_TAG_MAP_SEEN` (`0x0012`, 62 bytes: 48 of bits, bit n = screen n, then a u16 for each of the 7 places with sceneries) is not required: an older reader skips it. It is cleared when a game
+`SAVE_TAG_MAP_SEEN` (`0x0013`, 62 bytes: 48 of bits, bit n = screen n, then a u16 for each of the 7 places with sceneries) is not required: an older reader skips it. It is cleared when a game
 starts or loads (new game, New Game+, a failed load), then read from the save. The room came from the species arrays
 (see `docs/reference/save-format.md`).
 
