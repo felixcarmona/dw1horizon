@@ -69,6 +69,10 @@ def sections(build, plan):
     for value in plan.get('LANG_OVL', []):
         lang, source, target = value.split(':')
         paths['SCN/' + target] = (lang, source)
+    # A module written under a name of its own (the tap module, SCN/TAPMOD.BIN) holds one linker output's objects.
+    import linkerdata
+    for file, section in linkerdata.modules(plan).items():
+        paths[file] = ('en', section + '_REL.BIN')
     maps = {}
     for folder in sorted(build.glob('exe*')):
         path = folder / 'SLUS_010.32.elf.map'
@@ -290,6 +294,13 @@ def inspect(payload, build, bases, secondary, plan=None):
                     entry, key, image.read, payload['blob'])
         finally:
             image.f.close()
+    # A module's map rows describe its linked output: bind them to the reconstructed bytes of every base, so a stale
+    # or mismatched output cannot lend its objects' classes to the file.
+    import linkerdata
+    for file, section in linkerdata.modules(plan).items():
+        for files in regional_targets.values():
+            if file in files:
+                linkerdata.module_image(build, section, files[file])
     image = dw._iw().Image(str(bases['us']))
     try:
         for index, entry in enumerate(payload['deltas']):

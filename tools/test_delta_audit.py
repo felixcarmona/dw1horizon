@@ -71,6 +71,49 @@ class DeltaAuditTests(unittest.TestCase):
                 words = linkerdata.words(tmp, mapped, {'SCN/MENU_REL.BIN': target}, dict(LANG_OVL=[]))
         self.assertEqual(words, {'SCN/MENU_REL.BIN': [[0, 'R_MIPS_32', 0x80000000, 0]]})
 
+    def test_module_under_its_own_name_uses_its_linker_output(self):
+        # The tap module is the .TAP output, written to the disc as SCN/TAPMOD.BIN: its objects keep their classes
+        # instead of the whole file becoming an unmapped gap.
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / 'exe'
+            folder.mkdir()
+            (folder / 'SLUS_010.32.elf.map').write_text(
+                '.TAP            0x80680000     0x30 load address 0x00000000\n'
+                ' .text.tapSolve 0x80680000     0x20 build/us/psx/gcc/src/main/mod_tapmod.c.o\n'
+                ' .rodata.tapDirs\n'
+                '                0x80680020     0x10 build/us/psx/gcc/src/main/mod_tapmod.c.o\n')
+            mapped = delta_audit.sections(tmp, dict(authored=['SCN/TAPMOD.BIN'], LANG_OVL=[]))
+            unplanned = delta_audit.sections(tmp, dict(authored=[], LANG_OVL=[]))
+        self.assertEqual([(r['output'], r['offset'], r['length'], r['section'], r['source']) for r in mapped['SCN/TAPMOD.BIN']],
+                         [('TAP_REL.BIN', 0, 0x20, '.text.tapSolve', 'src/main/mod_tapmod.c'),
+                          ('TAP_REL.BIN', 0x20, 0x10, '.rodata.tapDirs', 'src/main/mod_tapmod.c')])
+        self.assertNotIn('SCN/TAPMOD.BIN', unplanned)
+
+    def test_module_rows_bind_to_its_linked_output_and_zero_padding(self):
+        import linkerdata
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / 'exe').mkdir()
+            with self.assertRaises(ValueError):
+                linkerdata.module_image(tmp, 'TAP', b'CODE' + bytes(4))   # no linked output: fail closed
+            (Path(tmp) / 'exe' / 'TAP_REL.BIN').write_bytes(b'CODEDATA')
+            linkerdata.module_image(tmp, 'TAP', b'CODEDATA' + bytes(8))
+            for wrong in (b'CODEDATB' + bytes(8), b'CODEDATA' + bytes(7) + b'\1', b'CODEDAT'):
+                with self.assertRaises(ValueError):
+                    linkerdata.module_image(tmp, 'TAP', wrong)
+
+    def test_module_under_its_own_name_uses_its_elf_relocations(self):
+        import linkerdata
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / 'exe'
+            folder.mkdir()
+            (folder / 'SLUS_010.32.elf').write_bytes(b'')
+            mapped = {'SCN/TAPMOD.BIN': [dict(offset=0, length=8, section='.data.tapPortals', source='src/main/mod_tapmod.c')]}
+            target = bytes.fromhex('0400688000000000')
+            with patch.object(linkerdata, 'relocations', return_value={'.TAP': [[0, 'R_MIPS_32', 0x80680000, 4]]}):
+                words = linkerdata.words(tmp, mapped, {'SCN/TAPMOD.BIN': target},
+                                         dict(LANG_OVL=[], authored=['SCN/TAPMOD.BIN']))
+        self.assertEqual(words, {'SCN/TAPMOD.BIN': [[0, 'R_MIPS_32', 0x80680000, 4]]})
+
     def test_composite_source_witnesses_name_the_actual_player_file(self):
         delta = dict(source='MAIN', diff=[0, 6], control=[[0, 0, 1], [6, 0, 0]])
         self.assertEqual(delta_audit.unchanged_witnesses(delta, bytes(6), b'BCDEFG', b'ABCDEFG',
