@@ -64,7 +64,7 @@ against, leave this list.
 | Ride your Digimon after getting a rare item | 🆕 | Field movement and animation work for many species. |
 | A search/filter in the Cheats evolve list, or pick the evolution from the chart grid (LCD icons) instead of the name list | 🛠️ | The list is long; scrolling through it is slow. |
 | Drop the word "Mega" from the partner guide, since the level is already shown in its corner | ✨ | Text only. |
-| New content in Beetle Land: more insect enemies and HerculesKabuterimon as a recruit | 🆕 | Area always felt empty; needs a recruit scene. |
+| New content in Beetle Land: more insect enemies and HerculesKabuterimon as a recruit | 🆕 | Area always felt empty; needs a recruit scene. A player (2026-12-24) suggests a forest path out of it that leads to a new adventure. |
 | Terriermon, the third Tamers partner (Guilmon and Renamon lines are already in) | 🆕 | Needs a source model and a place in the evolution tree. |
 | Models from Pocket Digimon World and Digital Card Arena (Japanese prequel of Digital Card Battle): MagnaAngemon, Keramon, babies, Babamon | 🆕 | New source discs for the importer; their formats need support first. |
 | The evolution requirements table remembers the last species you looked at | 🛠️ | Saves scrolling back to the same cell every time. |
@@ -248,7 +248,7 @@ against, leave this list.
 | In the City menu, show what each resident does beside its prosperity number (for example Centaurmon opens a clinic, Biyomon improves the shop, Elecmon turns on the lights) | 🛠️ | Player suggestion (2026-12-14). Needs a short text per resident in every language and menu room. |
 | Shops keep the Buy or Sell list open after each purchase or sale, instead of going back to the Buy / Sell / Exit menu | 🛠️ | Player suggestion (2026-12-17). |
 | Hagurumon as a starter: its first technique costs a lot of MP, the early Native Forest bosses (Agumon) interrupt it, MP is hard to restore at the start, and it eats three pieces of meat | ⚖️ | Player suggestion (2026-12-17); needs a look at its starting technique and hunger. |
-| A better deck editing screen for the card battles, and a central place to play them (a card arena or hub) | 🛠️ 🆕 | Player suggestion (2026-12-20). |
+| A better deck editing screen for the card battles, and a central place to play them (a card arena or hub) | 🛠️ 🆕 | Player suggestion (2026-12-20). Another player (2026-12-24) asks to edit decks and build new ones from the player's menu, without walking to the card dispenser. |
 | Wild Digimon react to the partner's strength: weaker ones keep away, stronger ones chase the tamer for longer or until he leaves the screen, equal ones behave as now | ⚖️ 🎭 | Player suggestion (2026-12-21), after Next Order. Needs a rule for comparing strength and a check that no script or narrow path traps the player. |
 | Humorous post-game side quests with very strong but ordinary Digimon, such as Numemon and Sukamon fighting over the toilets with techniques they never use | 🆕 | Player suggestion (2026-12-21), after Next Order; another player proposes new rubbish-dump and Factorial Town spawns for it. |
 | Shorter waits from Champion to Ultimate and from Ultimate to Mega, about 3 to 4 days a stage | ⚖️ 🎭 | Player suggestion (2026-12-20). Belongs with the lifespan rows: the waits, the lifetime and the Mega's extra hours have to change together. |
