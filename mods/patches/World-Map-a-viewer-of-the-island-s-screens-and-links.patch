@@ -1,8 +1,8 @@
-From ba70bc0a2936dbe764c55cbfa4a5883d8921055c Mon Sep 17 00:00:00 2001
+From c622e62e1eba59586912da7ce7e9f172e51ca46e Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Thu, 24 Dec 2026 16:20:20 +0000
 Subject: [PATCH] World Map: a viewer of the island's screens and links, opened
- from the Player tab
+ from the Triangle menu's Map entry
 
 ---
  config/us/main.ld               |   8 +-
@@ -11,12 +11,13 @@ Subject: [PATCH] World Map: a viewer of the island's screens and links, opened
  include/dw/save_tags.h          |   1 +
  mk/version/us.mk                |   3 +
  src/main/city_residents_extra.h |   4 +-
- src/main/game_menu.c            |   9 +
+ src/main/game_menu.c            | 130 +++++-
  src/main/main_menu.c            |  17 +-
  src/main/map.c                  |  58 +++
  src/main/mod_world_map.c        | 764 ++++++++++++++++++++++++++++++++
- text/main/mod_world_map.yaml    |  32 ++
- 11 files changed, 913 insertions(+), 8 deletions(-)
+ text/main/game_menu.yaml        |   9 +
+ text/main/mod_world_map.yaml    |  29 ++
+ 12 files changed, 1024 insertions(+), 24 deletions(-)
  create mode 100644 include/dw/mod_world_map.h
  create mode 100644 src/main/mod_world_map.c
  create mode 100644 text/main/mod_world_map.yaml
@@ -125,7 +126,7 @@ index 49b8a53a..5405832a 100644
 +#define CITY_RESIDENTS_EXTRA_COUNT 19
 +static const uint16_t CITY_RESIDENTS_EXTRA[] = {184, 185, 193, 219, 229, 235, 241, 243, 257, 263, 273, 280, 282, 287, 290, 294, 321, 351, 353};
 diff --git a/src/main/game_menu.c b/src/main/game_menu.c
-index fe588ada..b0ba9abb 100644
+index fe588ada..bf51386f 100644
 --- a/src/main/game_menu.c
 +++ b/src/main/game_menu.c
 @@ -39,6 +39,7 @@
@@ -136,21 +137,199 @@ index fe588ada..b0ba9abb 100644
  
  /* Colors of the two button glyphs in the medal and card view footers */
  #if !VERSION_IS(US)
-@@ -3865,6 +3866,14 @@ void tickPlayerMenu(void)
- 			TRIANGLE_MENU_STATE = 6;
- 			playSound(0, 4);
+@@ -2196,6 +2197,11 @@ static void *game_menu_sbss_order[] = {
+ 	&MENU_OPTION_COUNT,
+ };
+ 
++/* MOD (world map): the Triangle menu's Map entry, see menuEntry */
++static GameMenuSprite MAP_ENTRY;
++static int8_t MAP_ENTRY_INDEX;
++static uint8_t MAP_LABEL_W;
++
+ GARBAGE(addGameMenu, 14);
+ 
+ void addGameMenu(void)
+@@ -2204,8 +2210,15 @@ void addGameMenu(void)
+ 	MENU_OPTION_COUNT = 7;
+ 	MENU_OPTIONS[7].disabled = 0;
+ 	HAS_FISHING_ROD = getFishingAvailability();
++	/* MOD (world map): the Map entry takes the next cell of the top row, after Fishing when it is there */
++	MAP_ENTRY_INDEX = HAS_FISHING_ROD != 0 ? 8 : 7;
++	MAP_ENTRY.x = HAS_FISHING_ROD != 0 ? 0x38 : 0x14;
++	MAP_ENTRY.y = 0x1f;
++	MAP_ENTRY.unknown = MAP_ENTRY_INDEX;
++	MAP_ENTRY.disabled = 0;
++	MAP_ENTRY.width = MAP_ENTRY.height = 0x14;
++	MENU_OPTION_COUNT = MAP_ENTRY_INDEX + 1;
+ 	if (HAS_FISHING_ROD != 0) {
+-		MENU_OPTION_COUNT++;
+ 		if (HAS_FISHING_ROD == 1) {
+ 			MENU_OPTIONS[7].disabled = 1;
  		}
-+		/* MOD (world map): SELECT on the Player tab shows the map (mod_world_map.c, in MENU), then the tab is drawn again */
-+		if (PLAYER_MENU_STATE == 0 && MENU_STATE == 1 && (CHANGED_INPUT & 0x100) != 0) {
-+			modWorldMap();
-+			clearTextArea();
-+			DRAW_STRING_PIECES_AT(PLAYER_VIEW_LABELS[0], 0, 0, PLAYER_TAB_PIECES);
-+			MENU_STATE = 0;
-+			MENU_SUB_STATE = 0;
+@@ -2227,7 +2240,79 @@ void addGameMenu(void)
+    by this */
+ static int16_t triangleMenuShift(void)
+ {
+-	return HAS_FISHING_ROD != 0 ? 0x50 - 0x95 / 2 : 0x50 - 0x6e / 2;
++	return 0x50 - 0x95 / 2; /* MOD (world map): always the tall box, the top row always holds an entry */
++}
++
++/* MOD (world map): the Triangle menu's own Map entry (a cell of its own, not in MENU_OPTIONS: the icon is drawn from
++   the table below, 20x20, 3 bits a pixel, 10 pixels per word, FI_INFO has no room for it) */
++static const uint32_t MAP_ICON[40] = {
++	0x00000000, 0x00000000, 0x00000000, 0x00000000,
++	0x00000000, 0x00000000, 0x09249248, 0x01249249,
++	0x12692488, 0x014924d2, 0x126a4888, 0x014aa4d2,
++	0x22694888, 0x0156d4e4, 0x22712488, 0x01552694,
++	0x12722488, 0x014926d2, 0x12724488, 0x015124d2,
++	0x126a4488, 0x019224e2, 0x12692488, 0x01492722,
++	0x12692888, 0x014926a4, 0x12712488, 0x01492692,
++	0x12692488, 0x014924d2, 0x12692488, 0x014924d2,
++	0x09249248, 0x01249249, 0x00000000, 0x00000000,
++	0x00000000, 0x00000000, 0x00000000, 0x00000000,
++};
++
++static GameMenuSprite *menuEntry(int32_t i)
++{
++	return i == MAP_ENTRY_INDEX ? &MAP_ENTRY : &MENU_OPTIONS[i];
++}
++
++static void renderMapEntry(int32_t x, int32_t y, int32_t lit, int32_t disabled)
++{
++	static const uint8_t pal[6][3] = {
++		{ 0, 0, 0 }, { 0x20, 0x18, 0x10 }, { 0xe8, 0xd8, 0xa0 }, { 0xc4, 0xa8, 0x70 }, { 0x40, 0x98, 0x48 }, { 0xe0, 0x28, 0x28 },
++	};
++	int32_t row, col, start, c, cur, r, g, b;
++	uint32_t w0, w1;
++	TILE *p;
++
++	(void)disabled;
++	for (row = 0; row < 20; row++) {
++		w0 = MAP_ICON[row * 2];
++		w1 = MAP_ICON[row * 2 + 1];
++		start = 0;
++		cur = 0;
++		for (col = 0; col <= 20; col++) {
++			c = col == 20 ? 0 : (int32_t)(((col < 10 ? w0 : w1) >> ((col % 10) * 3)) & 7);
++			if (c == cur) {
++				continue;
++			}
++			if (cur != 0) {
++				r = pal[cur][0];
++				g = pal[cur][1];
++				b = pal[cur][2];
++				if (lit && cur != 1) { /* the blink: lighter, as the other icons' second frame is */
++					r += 0x28; g += 0x28; b += 0x28;
++					if (r > 255) r = 255;
++					if (g > 255) g = 255;
++					if (b > 255) b = 255;
++				}
++				p = (TILE *)GsGetWorkBase();
++				setTile(p);
++				setRGB0(p, r, g, b);
++				setXY0(p, x + start, y + row);
++				setWH(p, col - start, 1);
++				AddPrim(ACTIVE_ORDERING_TABLE->org + 6, p);
++				GsSetWorkBase((PACKET *)(p + 1));
++			}
++			cur = c;
++			start = col;
 +		}
- 		/* MOD (tamer perks): □ on the Player tab opens the Perks page (it uses the Look page's lines and state) */
- 		if (PLAYER_MENU_STATE == 0 && MENU_STATE == 1 && isKeyDown(0x80) != 0) {
- 			lookMenuOverlay();
++	}
++}
++
++/* the menu's text area: Year, Day and (MOD, world map) the Map entry's label */
++static void triangleMenuText(RECT *rect)
++{
++	clearTextSubArea(rect);
++	DRAW_STRING_PIECES(STR_YEAR_DAY, 0, 0xe8, 0, 0x24);
++	MAP_LABEL_W = drawStringMode(WMAP_STR_OPEN, 0x50, 0xe8, fitStringMode(WMAP_STR_OPEN, 0x30));
+ }
+ 
+ void tickTriangleMenu(void)
+@@ -2237,18 +2322,12 @@ void tickTriangleMenu(void)
+ 	rect = MENU_TEXT_AREA;
+ 	switch (TRIANGLE_MENU_STATE) {
+ 	case 0:
+-		if (HAS_FISHING_ROD != 0) {
+-			createMenuBox(0, -0x42, -0x50 + triangleMenuShift(), 0x84, 0x95, 2,
+-			              tickGameMenu, renderGameMenu);
+-		} else {
+-			createMenuBox(0, -0x42, -0x50 + triangleMenuShift(), 0x84, 0x6e, 2,
+-			              tickGameMenu, renderGameMenu);
+-		}
++		createMenuBox(0, -0x42, -0x50 + triangleMenuShift(), 0x84, 0x95, 2,
++		              tickGameMenu, renderGameMenu);
+ 		if (UI_BOX_DATA[0].frame == 4) {
+ 			TRIANGLE_MENU_STATE = -1;
+ 		}
+-		clearTextSubArea(&rect);
+-		DRAW_STRING_PIECES(STR_YEAR_DAY, 0, 0xe8, 0, 0x24);
++		triangleMenuText(&rect);
+ 		break;
+ 	case 1:
+ 		closeUIBoxIfOpen(0);
+@@ -2297,6 +2376,16 @@ void tickTriangleMenu(void)
+ 			PLAYER_MENU_STATE = 0;
+ 		}
+ 		break;
++	case 7:
++		/* MOD (world map): the Map entry; the menu stays up while MENU is read, the map takes over the screen, then
++		   state 0 draws the text again and the cursor is still on Map */
++		if (playerMenuRead()) {
++			modWorldMap();
++			closeMenuOverlay();
++			triangleMenuText(&rect); /* (the box is open already: state 0 waits for its opening frame) */
++			TRIANGLE_MENU_STATE = -1;
++		}
++		break;
+ 	case 6:
+ 		TAMER_ENTITY.entity.isOnScreen = 1;
+ 		PARTNER_ENTITY.digimonEntity.entity.isOnScreen = 1;
+@@ -2421,12 +2510,16 @@ void renderGameMenu(void)
+ 	renderDateDigits();
+ 	renderMenuVitals(); /* MOD (vitals) */
+ 	yOffset = triangleMenuShift();
+-	if (MENU_OPTION_COUNT == 7) {
+-		yOffset -= 0x28;
+-	}
+ 	sprite = &MENU_OPTIONS[1];
+ 	renderTriangleCursor((int8_t)MENU_OPTIONS[0].unknown, yOffset);
+ 	for (i = 1; i < MENU_OPTION_COUNT; sprite++, i++) {
++		if (i == MAP_ENTRY_INDEX) { /* MOD (world map) */
++			renderMapEntry(MAP_ENTRY.x - 0x42, MAP_ENTRY.y - 0x50 + yOffset,
++			               i == MENU_OPTIONS[0].unknown && (PLAYTIME_FRAMES % 10) < 5, 0);
++			renderString(0, MAP_ENTRY.x - 0x42 + 10 - MAP_LABEL_W / 2, MAP_ENTRY.y + 0x19 - 0x50 - 2 + yOffset,
++			             MAP_LABEL_W, 0xb, 0x50, 0xe8, 6, 1);
++			continue;
++		}
+ 		disabled = 0;
+ 		if (sprite->disabled == 1) {
+ 			disabled = 1;
+@@ -2571,9 +2664,9 @@ void renderTriangleCursor(int8_t selection, int16_t yOffset)
+ 	yOffsetData = SELECTION_CURSOR_Y;
+ 	width = SELECTION_CURSOR_WIDTH;
+ 	height = SELECTION_CURSOR_HEIGHT;
+-	baseX = MENU_OPTIONS[selection].x -
++	baseX = menuEntry(selection)->x -
+ 	        0x46;
+-	baseY = MENU_OPTIONS[selection].y -
++	baseY = menuEntry(selection)->y -
+ 	        0x53;
+ 	tags = ACTIVE_ORDERING_TABLE->org;
+ 	for (i = 0; i < 8; i++) {
+@@ -4057,6 +4150,11 @@ void renderPlayerMenu(void)
+ 
+ void handleGameMenuSelection(int32_t selection)
+ {
++	if (selection == MAP_ENTRY_INDEX) { /* MOD (world map): before the cases, 7 is Fishing only when the rod is there */
++		playerMenuQueued = 0;
++		TRIANGLE_MENU_STATE = 7;
++		return;
++	}
+ 	switch (selection) {
+ 	case 1:
+ 		if (MENU_OPTIONS[selection].disabled & 1) {
 diff --git a/src/main/main_menu.c b/src/main/main_menu.c
 index 83410a8a..0cca903e 100644
 --- a/src/main/main_menu.c
@@ -1077,20 +1256,34 @@ index 00000000..80437325
 +		VSync(0);
 +	}
 +}
+diff --git a/text/main/game_menu.yaml b/text/main/game_menu.yaml
+index 0ed543b9..3cdc19fc 100644
+--- a/text/main/game_menu.yaml
++++ b/text/main/game_menu.yaml
+@@ -667,3 +667,12 @@ TRAIT_TEXT:
+     TRAIT_STR_D19:
+       ja: "Enemies hit it less often."
+       en_us: "Enemies hit it less often."
++
++# MOD (world map): the Triangle menu's Map entry label, ours (key main.WMAP_STR_OPEN, translated with the World Map's texts);
++# `storage: define`.
++WORLD_MAP_ENTRY:
++  storage: define
++  strings:
++    WMAP_STR_OPEN:
++      ja: "Map"
++      en_us: "Map"
 diff --git a/text/main/mod_world_map.yaml b/text/main/mod_world_map.yaml
 new file mode 100644
-index 00000000..a1ea9054
+index 00000000..7130ed3b
 --- /dev/null
 +++ b/text/main/mod_world_map.yaml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,29 @@
 +# MOD (world map; text sources): the World Map's own text, ours (not the game's), keyed so a text source can translate it
 +# (keys main.WMAP_STR_*). `storage: define`: a literal where src/main/mod_world_map.c (in the MENU overlay) uses it.
 +MOD_WORLD_MAP:
 +  storage: define
 +  strings:
-+    WMAP_STR_OPEN: # the Player tab's button
-+      ja: "Map"
-+      en_us: "Map"
 +    WMAP_STR_UNKNOWN: # the name of a place the player has not entered
 +      ja: "???"
 +      en_us: "???"

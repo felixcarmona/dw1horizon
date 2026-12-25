@@ -51,6 +51,15 @@ class Table(unittest.TestCase):
         t_places = {s: n for n, g in enumerate(self.t['groups']) for s in g}
         self.assertEqual(c_places, t_places, 'map.c modMapPlace and the table groups differ')
 
+    def test_the_triangle_menu_opens_it_and_select_does_not(self):
+        """The Map entry of the Triangle menu is the way in: state 7 calls modWorldMap, the Player tab's SELECT is gone."""
+        patch = open(os.path.join(ROOT, 'mods', 'patches', 'World-Map-a-viewer-of-the-island-s-screens-and-links.patch')).read()
+        gm = patch[patch.index('diff --git a/src/main/game_menu.c'):]
+        gm = gm[:gm.index('\ndiff --git', 1)]
+        self.assertIn('TRIANGLE_MENU_STATE = 7;', gm)
+        self.assertRegex(gm, r'case 7:[^\n]*\n\+?\s*/\* MOD \(world map\)')
+        self.assertNotRegex(gm, r'\(CHANGED_INPUT & 0x100\)[^\n]*\n[^\n]*modWorldMap')
+
 
 @unittest.skipUnless(os.path.isdir(os.path.join(ROOT, 'extracted', 'MAP')), 'needs the player\'s disc files')
 class Pack(unittest.TestCase):

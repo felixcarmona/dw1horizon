@@ -1,7 +1,22 @@
 # World Map
 
-SELECT on the Player tab (Triangle menu, Player) opens a map of the screens the tamer has entered. Triangle or Cross
-(the game's cancel button, as OPTIONS' JAPANESE CONTROLS sets it) closes it and returns to the tab.
+The Triangle menu has its own entry, Map, that opens a map of the screens the tamer has entered. The game's confirm button
+opens it and its cancel button closes it (Cross and Triangle, or Circle and Cross with OPTIONS' JAPANESE CONTROLS); the menu
+comes back with the cursor still on Map.
+
+## The Map entry
+
+- Place: the top row of the menu's icon grid, in the cell after Fishing (second cell with the rod, first without). The box is
+  always the tall one (it was tall only with the rod), so the top row exists for every player. The cursor moves as it
+  does for the other cells (up and down jump a row, left and right a cell, both wrap).
+- Never greyed: it is open whenever the menu is (no partner condition, care-free partner, rod state do not touch it).
+- Icon: 20x20, hand-drawn pixel art of ours (a folded map with a route and a red pin). The menu's icon sheet (FI_INFO) has no
+  room for another cell, so it is a small table in `game_menu.c` (160 bytes) drawn as flat rectangles; it blinks with the
+  others when selected.
+- Label: `WMAP_STR_OPEN`, translated with the other World Map texts, drawn with the game's font into the text area beside
+  "Year" and "Day" (the neighbours' labels are pixel-font cells of the sheet, so this one is a little taller).
+- Flow: the entry reads MENU_REL like the Player page does (the menu stays up meanwhile), calls `modWorldMap()`, and the menu
+  redraws its text. No page is closed and reopened, so there is no blank frame on return.
 
 ## What it shows
 
@@ -23,7 +38,7 @@ SELECT on the Player tab (Triangle menu, Player) opens a map of the screens the 
   of the original that the player does not already have. The format is in the docstring of `tools/world_map.py`.
 - The code is `src/main/mod_world_map.c`, linked at the end of MENU_REL (`mods/patches/World-Map-*.patch`). It reads only the
   header and the thumbnails of the screens on view (a 40-slot cache of 2 KB) into the world scratch, which is free while the
-  Player tab is up, and leaves nothing behind: no heap, no VRAM beyond the two frame buffers it paints.
+  menu is up, and leaves nothing behind: no heap, no VRAM beyond the two frame buffers it paints.
 
 ## Places with sceneries
 
