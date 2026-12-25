@@ -80,7 +80,9 @@ Code room: the new code is about 2.5 KB. EVL's rounded read had 212 bytes spare 
 DOO2, which share it) moved up one sector, to `0x80070800` (DOO2 still ends below MURD, `0x8007bdcc` against
 `0x8007C000`), and the helpers that only read the file or format the counter (`modOptHelpLoad`, `modOptHelpBlock`,
 `modOptHelpRow`, `modOptNumber`, `modOptCounter`, `modOptArrow`) are named in MENU's list in `overlay.ld`: MENU is read
-beside EVL on the title and had spare. The executable grows by 8 bytes (`main_BSS_END`) and the heap is unchanged.
+beside EVL on the title and had spare. The executable grows by 8 bytes (`main_BSS_END`) and the heap is unchanged. Later
+the scroll arrows and the title's wide-view strips moved into EVL's title block, FISH/DOO2 went one more sector up
+(`0x80071000`) and MURD moved to `0x8007D800`, above DOO2's whole sectors and below DOOA; `main.ld` checks all three.
 
 ## DIFFICULTY
 

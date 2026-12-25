@@ -1,20 +1,41 @@
-From cd6cd35fc604fa0fbb1fb529bf99c235a3c35b29 Mon Sep 17 00:00:00 2001
+From b4e6731de6b97e65254a6f504886cd6b3bf61937 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Thu, 24 Dec 2026 21:37:24 +0000
-Subject: [PATCH] Menu overlay and heap: the OPTIONS scroll arrows and the
+Subject: [PATCH 1/2] Menu overlay and heap: the OPTIONS scroll arrows and the
  title's wide-view strips move to the title's EVL block, FISH/DOO2 one sector
- up again
+ up again, MURD above them
 
 After main's merges MENU read 0x84 bytes past ENDI's first sector (0xe884 of 0xe800 at most): modOptArrow, 156 bytes, only
 renderOptionsMenu draws it, and that runs from the title's EVL block. The main executable had also grown 80 bytes past
 what screen 115 (Tsukaimon, DarkLizardmon, Kyukimon) needs: modTitleSidesRender (540 bytes), called only by the two
 title render objects that are added after loadTitleMenuOverlays, moves to the same block. EVL grows to 0x10a4c and
 FISH/DOO2 start at 0x80071000 so EVL's whole sectors still end before them.
----
- config/us/overlay.ld | 6 ++++++
- include/dw/memmap.h  | 2 +-
- 2 files changed, 7 insertions(+), 1 deletion(-)
 
+DOO2 then read up to 0x8007C800, over MURD's first sector at 0x8007C000: at the final death MURD runs while it reads
+DOOA and DOOA reads DOO2. MURD moves to 0x8007D800, above FISH's and DOO2's whole sectors, and its own whole sectors end
+at DOOA's 0x80080000; the link checks all three.
+---
+ config/us/main.ld    | 5 +++++
+ config/us/overlay.ld | 6 ++++++
+ include/dw/memmap.h  | 4 ++--
+ 3 files changed, 13 insertions(+), 2 deletions(-)
+
+diff --git a/config/us/main.ld b/config/us/main.ld
+index 58e9e772..c856da56 100644
+--- a/config/us/main.ld
++++ b/config/us/main.ld
+@@ -1055,6 +1055,11 @@ ASSERT(OVL_READ_END(.FISH) <= LOAD_AREA_END, "FISH overlay overflows the load ar
+ ASSERT(OVL_READ_END(.DOO2) <= LOAD_AREA_END, "DOO2 overlay overflows the load area")
+ ASSERT(OVL_READ_END(.MURD) <= OVL_OT_0_ADDR, "MURD overlay overlaps its ordering table")
+ ASSERT(OVL_READ_END(.DOOA) <= OVL_OT_0_ADDR, "DOOA overlay overlaps its ordering tables")
++/* MOD: the final death runs MURD while it reads DOOA and DOOA reads DOO2 (MURD_tick is still asked every frame), so their
++ * whole sectors may not overlap; FISH shares DOO2's place and is held to the same end */
++ASSERT(OVL_READ_END(.DOO2) <= OVL_MURD_BASE, "DOO2 overlay (in whole sectors) overwrites MURD, which runs while DOOA reads DOO2")
++ASSERT(OVL_READ_END(.FISH) <= OVL_MURD_BASE, "FISH overlay (in whole sectors) reaches MURD's place")
++ASSERT(OVL_READ_END(.MURD) <= OVL_DOOA_BASE, "MURD overlay (in whole sectors) overwrites DOOA, which it reads at the final death")
+ ASSERT(OVL_READ_END(.DGET) <= LOAD_AREA_END, "DGET overlay overflows the load area")
+ /* MOD (online battles): DGET carries the Arena lobby's room menu; its whole sectors stay below TRN's slot and TEXTURE_BUFFER (its calendar's DGET_BUFFER) */
+ ASSERT(OVL_READ_END(.DGET) <= OVL_TRN_BASE, "DGET overlay (in whole sectors) overlaps TRN's slot")
 diff --git a/config/us/overlay.ld b/config/us/overlay.ld
 index 4cddf201..384c4030 100644
 --- a/config/us/overlay.ld
@@ -40,18 +61,20 @@ index 4cddf201..384c4030 100644
  
              /* MOD (tamer looks): the Look page of the Player view. MENU, which that view runs from, is full; in the
 diff --git a/include/dw/memmap.h b/include/dw/memmap.h
-index fe6a95e9..cd32609d 100644
+index fe6a95e9..f5f0cec0 100644
 --- a/include/dw/memmap.h
 +++ b/include/dw/memmap.h
-@@ -54,7 +54,7 @@
+@@ -54,8 +54,8 @@
  #define OVL_DUEL_TABLE		0x8006B000	/* CARD/DUELTAB.BIN, three sectors */
  #define OVL_DUEL_CARDTAB	0x8006C800	/* CARD/CARDTAB.BIN, one sector */
  #define OVL_EVL_BASE		0x80060000	/* EVL, ENDI, EAB */
 -#define OVL_FISH_BASE		0x80070800	/* FISH, DOO2: one sector above EVL's old limit, for the title's OPTIONS help */
+-#define OVL_MURD_BASE		0x8007C000
 +#define OVL_FISH_BASE		0x80071000	/* FISH, DOO2: two sectors above EVL's old limit, for the title's OPTIONS help and its arrows */
- #define OVL_MURD_BASE		0x8007C000
++#define OVL_MURD_BASE		0x8007D800	/* MURD: above FISH/DOO2's whole sectors (DOOA reads DOO2 while MURD runs), below DOOA (MURD reads it) */
  #define OVL_DOOA_BASE		0x80080000
  #define OVL_SHOP_BASE		0x80080800	/* DGET (shop_START) */
+ #define OVL_TRN_BASE		0x80088000	/* TRN, TRN2: include one free scratch sector below TEXTURE_BUFFER */
 -- 
 2.55.0
 
