@@ -277,6 +277,10 @@ def assemble(prog, out_path, exe='original', compact=False, srcmap=None):
             report.append(rewrite(work, comp.maphead or BE.MAPHEAD_SCN, BE.GROUND_PICKUP_MAX))
         except ValueError as e:
             raise DwsError(str(e), None) from e
+    try:
+        BE.script_heap_record(work, comp.maphead or BE.MAPHEAD_SCN, report)       # what the scripts load, on top of the setups
+    except BE.BackendError as e:
+        raise backend_error(e)
     progress.say('assembling DG.SCN')
     os.makedirs(os.path.dirname(out_path) or '.', exist_ok=True)
     opts = ({'font': 'mods', 'font_glyphs': BE.FONT['glyphs']} if BE.FONT['extra'] else {'font': 'original'})
