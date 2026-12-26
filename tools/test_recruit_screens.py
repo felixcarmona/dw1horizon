@@ -73,7 +73,7 @@ class RecruitScreens(unittest.TestCase):
                     '    LOAD_DIGIMON 229\n    SET_DIGIMON 229, 3, 0\nrecruit_end:\n'
                     '    LOAD_DIGIMON 107\n    SET_DIGIMON 107, 0, 1\n'
                     '    SET_DIGIMON 107, 1, 1\n    SET_DIGIMON 107, 2, 1\n    END_SECTION\n')
-        with recruitment.story(True):
+        with recruitment.story(True), patch.object(recruitment, 'roster', return_value={229}):  # synthetic: 229 left the real roster
             result = guard_wilds(comp, original, [])
         with patch.dict(presence._CACHE, {'prog': presence.Program(result)}):
             for hour in range(24):

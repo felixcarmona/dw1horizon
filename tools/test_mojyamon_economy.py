@@ -55,20 +55,20 @@ class MojyamonEconomy(unittest.TestCase):
 
     def test_cheapest_offers_and_travel_cost(self):
         prices = E.mojyamon_input_prices(self.items, self.econ)
-        self.assertEqual((100, 90), prices[63])  # Cold Store, including baby discount.
+        self.assertNotIn(63, prices)  # The Cold Store left with the removed screens: no shop sells Digisnapper.
         self.assertNotIn(67, prices)  # No Digiseabass shop: do not invent an 8000-bit offer.
         self.assertEqual((500, 500), prices[41])
         self.assertEqual((500, 500), prices[42])
-        self.assertEqual((1000, 900), prices[48])
+        self.assertNotIn(48, prices)  # The market shed's Blue Apple left with the removed screens.
         self.assertEqual((25, 25), prices[44])
         self.assertEqual((300, 300), prices[39])
         sell = lambda i: self.items[i]['value'] // 2
         rows = self.audit()['rows']
-        for baby, cost, net, after_travel in ((False, 3425, 6975, 5475), (True, 3315, 7085, 5585)):
+        for baby, cost, net, after_travel in ((False, 2325, 8075, 6575), (True, 2325, 8075, 6575)):
             result = E.purchase_ceiling(rows, prices, sell, baby)
-            self.assertEqual((cost, net, [67]), (result['cost'], result['net'], result['unsold']))
+            self.assertEqual((cost, net, [48, 63, 67]), (result['cost'], result['net'], result['unsold']))
             self.assertEqual(after_travel, result['net'] - 1500)
-            self.assertEqual((4585, 4885, 7385) if baby else (4475, 4875, 7375),
+            self.assertEqual((4325, 4475, 8225) if baby else (4325, 4475, 8225),
                              (result['buyable_net'], result['buyable_ceiling'], result['mixed_ceiling']))
 
 
