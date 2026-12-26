@@ -511,6 +511,13 @@ Darkness, Light and Water came first; Weapon and Earth after them, with the same
 - **Save layout 3**: a save made before a set of rows learns the first technique of each of them on the species'
   list at its first load.
 
+- **Save layout 4 (content reset)**: the technique-layout byte of the required tag 0x8003 is now 4. A save with a
+  lower layout (or none) runs `modContentReset()` once on load: it clears the recruited bits of the 19 retired story-mod
+  recruits, story flags 717-786 and the wide registers w2-w8, and sends a save standing on a screen from 300 up to
+  Jijimon's house (or File City once the city is open). The writer then stamps layout 4, so it never runs again. A
+  build from before the reset refuses a layout-4 save; that is the intended downgrade protection. Cost: 152 B of
+  the main executable, 12 B of the MENU overlay.
+
 Details and the technique table: [docs/mods/technique-rows.md](../mods/technique-rows.md).
 
 ## Jijimon's starter quiz (0273)
