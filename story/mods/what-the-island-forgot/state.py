@@ -131,7 +131,7 @@ NEO_THANKS = 238
 # A whole register is reachable too, `w3 == 0` and `raw.set_wreg(w3, n)`, for a small count; that takes the register's 16 bits.)
 # 0x9020-0x9040: retired (2026-12-26 content reset): bits of Starmon, Andromon's first greeting, Jijimon's newcomer news for the removed
 # recruits (story/base/names.dws, group jijimon_news_told: its names stay, read by the base script), the gift days of Pumpkinmon and
-# Mushroomon, Hawkmon's landing spots. The save's first load after the reset clears w2, w3 and bit 0 of w4 (main exe, modContentReset); w4 bits above 0 and w5-w8 are untouched. Not handed
+# Mushroomon, Hawkmon's landing spots. The save's first load after the reset clears w2 (but 0x902e, Jijimon's news of Myotismon, an original recruit that stays), w3 and bit 0 of w4 (main exe, modContentReset); w4 bits above 0 and w5-w8 are untouched. Not handed
 # out again: a bit of a save older than the reset is zero, so reusing one now is safe, but keep the numbers apart from the old ones.
 # Next free: 0x9041 (up to 0x908F; 0x9020-0x9040 retired, see above).
 

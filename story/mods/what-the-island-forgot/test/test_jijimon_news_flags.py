@@ -30,12 +30,11 @@ class JijimonNewsFlags(unittest.TestCase):
         self.assertEqual([flags[s] for s in ('tyrannomon', 'meramon', 'elecmon', 'kabuterimon')], [580, 581, 585, 590])
 
 
-NEWCOMERS = ('Armadillomon', 'Bearmon', 'Candlemon', 'Clockmon', 'Datamon', 'Digmon', 'Floramon', 'Hawkmon', 'Kiwimon', 'Knightmon',
-             'Kotemon', 'Mushroomon', 'Myotismon', 'Phantomon', 'Pumpkinmon', 'Starmon', 'Tapirmon', 'Triceramon', 'Wizardmon', 'Zudomon')
+NEWCOMERS = ('Myotismon',)      # the only newcomer line left: the other 19 recruits left the game
 
 
 class JijimonNewcomerLines(unittest.TestCase):
-    """The 20 newcomer lines: each species has its own told-flag (a story bit, the original flags are all taken) and one
+    """The newcomer line left (Myotismon's): each species has its own told-flag (a story bit, the original flags are all taken) and one
     box of at most 3 rows of 29 letters."""
 
     def test_flags_unique_and_story_bits(self):
@@ -44,8 +43,7 @@ class JijimonNewcomerLines(unittest.TestCase):
         group = names.split('pub group jijimon_news_told')[1].split('}')[0]
         flags = {k: int(v, 0) for k, v in re.findall(r'pub alias flag (\w+) = (0x[0-9a-fA-F]+|\d+);', group)}
         numbers = [flags[s.lower()] for s in NEWCOMERS]
-        self.assertEqual(len(set(numbers)), 20)
-        self.assertEqual(numbers, list(range(0x9022, 0x9036)))
+        self.assertEqual(numbers, [0x902e])
         self.assertEqual(len(set(flags.values())), len(flags), 'a told-flag number is shared')
         for s in NEWCOMERS:
             self.assertIn(f'recruited(Species.{s}) and not jijimon_news_told.{s.lower()}:', src)
@@ -64,7 +62,6 @@ class JijimonNewcomerLines(unittest.TestCase):
             self.assertTrue(pages[0][0].startswith(s), key)
             for row in pages[0]:
                 self.assertLessEqual(len(row), 29, (key, row))
-        self.assertIn("didn't understand a word.", texts['s221.sec5.u51'][0][-1])
 
 
 if __name__ == '__main__':
