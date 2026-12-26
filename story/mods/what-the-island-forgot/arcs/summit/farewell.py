@@ -24,4 +24,4 @@ def the_cycle_after_the_games_ending():
 
 @city_236.section(51, when=root2)
 def what_changed():
-    jijimon.say("They say the Grey Lord's doors stand open now.")
+    jijimon.say("And the Grey Lord's doors stand open now.")
