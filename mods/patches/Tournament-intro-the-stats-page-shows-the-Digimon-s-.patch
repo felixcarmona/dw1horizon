@@ -1,0 +1,47 @@
+From 072ba1fd2d800af757956d4e2ca43ffa1d05de8a Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 26 Dec 2026 18:03:41 +0000
+Subject: [PATCH] Tournament intro: the stats page shows the Digimon's name
+ above the six labels, in the active language
+
+---
+ src/std/std_main.c | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/src/std/std_main.c b/src/std/std_main.c
+index b64f7f50..5ec54520 100644
+--- a/src/std/std_main.c
++++ b/src/std/std_main.c
+@@ -1554,8 +1554,19 @@ void STD_addIntroStats(entity, id)
+ 	int16_t id;
+ // clang-format on
+ {
++#if VERSION_IS(US)
++	RECT nameRow;
++#endif
++
+ 	if (STD_INTRO_STATS_ACTIVE != 1) {
+ 		STD_INTRO_STATS_ACTIVE = 1;
++#if VERSION_IS(US)
++		/* MOD (arena name): the species name in the text row under the six labels (renderIntroStats shows it above the block) */
++		setRECT(&nameRow, 0, 72, 255, 12);
++		clearTextSubArea(&nameRow);
++		drawString(DIGIMON_NAME(entity->type), 0, 72);
++		DrawSync(0);
++#endif
+ 		STD_D_8007B9BC[0] = -100;
+ 		STD_D_8007B9BC[1] = -100;
+ 		STD_D_8007B9BC[2] = -10;
+@@ -1864,6 +1875,9 @@ void STD_renderIntroStats(id)
+ 	Stats *stats;
+ 	int32_t i;
+ 
++#if VERSION_IS(US)
++	renderString(0, -100, -48, 200, 12, 0, 72, 0, 1); /* MOD (arena name) */
++#endif
+ 	for (i = 0; i < 6; ++i) {
+ 		renderString(0, -100, i * 16 - 28, 48, 12, 0, i * 12, 0, 1);
+ 		STD_renderIntroStatBar((int16_t)i, STD_D_8007B9BC[i]);
+-- 
+2.55.0
+
