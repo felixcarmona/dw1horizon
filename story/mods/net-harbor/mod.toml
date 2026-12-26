@@ -1,0 +1,8 @@
+name = "net-harbor"
+version = "0.1.0"
+description = "Net Harbor: a post-game harbour town on the coast (first half: arrival to Crabmon)"
+authors = ["Digimon World: Horizon authors"]
+requires = ["base >= 1.0"]
+load_after = ["what-the-island-forgot"]
+conflicts = []
+sources = ["src/*.py"]

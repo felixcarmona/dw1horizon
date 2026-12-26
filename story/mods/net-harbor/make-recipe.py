@@ -18,6 +18,8 @@ def main(out):
     rec['environment']['LANGS'] = os.environ.get('NET_HARBOR_LANGS', '')   # English only; NET_HARBOR_LANGS=en,es,... for the heap check of the full-language build
     rec['story']['dev_sources'] = ['story/mods/net-harbor/dev/tokomon-hook.py']
     rec['story']['sources'].append('story/mods/net-harbor/wild.dws')   # the port's wild Digimon (after the island mod's sources)
+    for name in ('coela-boat', 'dock', 'plaza', 'tavern', 'shipyard', 'arena-board'):   # the story's places (one script each; state.py is imported)
+        rec['story']['sources'].append(f'story/mods/net-harbor/src/{name}.py')
     rec['story']['dev_note'] = 'DEV=1: this mod\'s hook replaces the island mod\'s (two mods may not take over one hook)'
     maps = rec['maps']
     maps['screens_from'] = 'story/mods/net-harbor/screens/*.json'

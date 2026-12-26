@@ -11,6 +11,8 @@ SCREENS: everything is in picture pixels (the picture is `blocks` x 128 px).
   exits    {"warp": k, "box": [x0, y0, x1, y1], "spawn": [u, v], "face": [u, v], "target": [screen id, its warp]}
            the floor tiles inside the box leave by themselves (tile 110 + k); stepping out of screen `target[0]` by its warp
            `target[1]` puts the tamer at that warp's `spawn`, looking at its `face`. Every arrival has y = 0.
+  triggers {"kind": "step"|"use", "k": n, "box": [x0, y0, x1, y1]}: the plain floor tiles inside the box run the script's
+           `@screen.on_step(k)` (collision value 51 + k) or, on ✕, `@screen.on_use(k)` (80 + k)
 Camera: the same on every screen (distance 7200, pitch 65, projection 900: the tamer is the same size everywhere).
 """
 import json, os, sys
@@ -51,7 +53,9 @@ SCREENS = [
         'water': [rect(0, 0, 768, 340)],
         'floor': [rect(60, 345, 708, 610), rect(700, 400, 767, 560)],
         'labels': [('DOCK (fish: face the water)', 190, 230), ('-> PLAZA', 650, 470)],
-        'exits': [{'warp': 0, 'box': [735, 400, 767, 560], 'spawn': [660, 480], 'face': [400, 480], 'target': [301, 0]}],
+        'exits': [{'warp': 0, 'box': [735, 400, 767, 560], 'spawn': [520, 480], 'face': [400, 480], 'target': [301, 0]}],
+        # script triggers (picture pixels): the step band the tamer crosses going to the big net (section 51 + k), and the net itself, which ✕ uses (80 + k)
+        'triggers': [{'kind': 'step', 'k': 0, 'box': [250, 400, 520, 424]}, {'kind': 'use', 'k': 1, 'box': [300, 346, 380, 372]}],
     },
     {   # 301 Plaza: two buildings (Taberna door right, Shipyard gate left), a street north, the Dock south
         'id': 301, 'name': 'plaza', 'file': 'PLAZ01', 'donor': 'MAYO01', 'blocks': (6, 5), 'regions': WATERSIDE,
@@ -175,6 +179,11 @@ def build_screen(s, out):
             x0, y0, x1, y1 = e['box']
             if x0 <= u <= x1 and y0 <= v <= y1:
                 col[tz * 100 + tx] = 110 + e['warp']
+    for t in s.get('triggers', []):                  # step 51 + k, use 80 + k: only on floor tiles that are still plain floor
+        x0, y0, x1, y1 = t['box']
+        for tx, tz, u, v in cam.tiles():
+            if u is not None and x0 <= u <= x1 and y0 <= v <= y1 and col[tz * 100 + tx] == 0:
+                col[tz * 100 + tx] = (51 if t['kind'] == 'step' else 80) + t['k']
     m.collision = col
     for e in s['exits']:
         a = cam.world(*e['spawn']); f = cam.world(*e['face'])
