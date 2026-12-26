@@ -1,4 +1,4 @@
-From 3f4e72d2607e0d76c6805b4b461392451d087a30 Mon Sep 17 00:00:00 2001
+From b69f727010233ece00ee9e7bb8f55227c550cd4c Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Thu, 24 Dec 2026 16:20:20 +0000
 Subject: [PATCH] World Map: a viewer of the island's screens and links, opened
@@ -16,12 +16,14 @@ Subject: [PATCH] World Map: a viewer of the island's screens and links, opened
  src/main/game_menu.c         |  381 ++++++++----
  src/main/main_menu.c         |   20 +-
  src/main/map.c               |   58 ++
+ src/main/mod_lab.c           |    1 +
+ src/main/mod_lab_menu.inc    |   53 +-
  src/main/mod_world_map.c     | 1083 ++++++++++++++++++++++++++++++++++
  src/main/tamer.c             |   13 +
  src/main/utils2.c            |   21 +-
  text/main/game_menu.yaml     |   12 +
  text/main/mod_world_map.yaml |   32 +
- 16 files changed, 1545 insertions(+), 135 deletions(-)
+ 18 files changed, 1587 insertions(+), 147 deletions(-)
  create mode 100644 include/dw/mod_world_map.h
  create mode 100644 src/main/mod_world_map.c
  create mode 100644 text/main/mod_world_map.yaml
@@ -872,6 +874,133 @@ index 019ef2f82..337ea8314 100644
 +		MOD_MAP_SEEN[i] = 0;
 +	}
 +}
+diff --git a/src/main/mod_lab.c b/src/main/mod_lab.c
+index 364115230..8fd0bd136 100644
+--- a/src/main/mod_lab.c
++++ b/src/main/mod_lab.c
+@@ -14,6 +14,7 @@
+ #include <dw/script.h>
+ #include <dw/screen.h>
+ #include <dw/mod_options.h>
++#include <dw/mod_wide.h>
+ #include <dw/input.h>
+ #include <dw/tamer.h>
+ #include <dw/clock.h>
+diff --git a/src/main/mod_lab_menu.inc b/src/main/mod_lab_menu.inc
+index 8a588ad35..c3bf486c2 100644
+--- a/src/main/mod_lab_menu.inc
++++ b/src/main/mod_lab_menu.inc
+@@ -25,7 +25,7 @@ int32_t modTapButtonHitSlot(RECT *r, int32_t slot, int32_t x, int32_t y);
+ #define LAB_VISIBLE 8
+ #define LAB_ROWS 10
+ #define LAB_PITCH 18
+-#define LAB_WIDTH 288
++#define LAB_WIDTH 288 /* on the console's picture; the wide picture's panel is wider (modLabWidth) */
+ #define LAB_HEIGHT 220
+ #define TEXT_ROW_Y(r) (MOD_LAB_TEXT_Y + (r) * 12)
+ 
+@@ -469,24 +469,24 @@ static void modLabRender(int32_t instanceId)
+     int32_t row, x, y;
+     int32_t form = (1 << MOD_LAB_VIEW) & 0x24;
+     int32_t selected = 1 + MOD_LAB_CURSOR - labTop;
+-    modLabFill(-160, -120, 320, 240, 0, 0, 0, 7 - instanceId);
++    modLabFill(-MOD_SCREEN_HALF, -120, MOD_SCREEN_W, 240, 0, 0, 0, 7 - instanceId); /* MOD (wide view): the whole picture */
+     /* Same panel as the game, with a distinct header and a separate control footer. */
+-    drawLine2P(0x778b97, pos->x + 12, pos->y + 34, pos->x + LAB_WIDTH - 12, pos->y + 34, 0, 0);
+-    drawLine2P(0x778b97, pos->x + 12, pos->y + 196, pos->x + LAB_WIDTH - 12, pos->y + 196, 0, 0);
++    drawLine2P(0x778b97, pos->x + 12, pos->y + 34, pos->x + pos->w - 12, pos->y + 34, 0, 0);
++    drawLine2P(0x778b97, pos->x + 12, pos->y + 196, pos->x + pos->w - 12, pos->y + 196, 0, 0);
+     /* Texture UVs are bytes: a width of 256 wraps to zero. */
+     for (row = 0; row < LAB_ROWS; row++) {
+         if (!labTextHash[row]) continue;
+         x = pos->x + 16;
+         y = pos->y + modLabRowY(row);
+-        if (form && row > 0 && row < 9) x = -labTextWidth[row] / 2;
++        if (form && row > 0 && row < 9) x = pos->x + (pos->w - labTextWidth[row]) / 2;
+         renderString(0, x, y, 248, 12, 0, TEXT_ROW_Y(row), 0, 1);
+     }
+     if (!form) {
+         y = pos->y + modLabRowY(selected);
+-        modLabFill(pos->x + 10, y - 3, LAB_WIDTH - 20, 18, 61, 81, 100, 0);
++        modLabFill(pos->x + 10, y - 3, pos->w - 20, 18, 61, 81, 100, 0);
+     } else if (MOD_LAB_VIEW == LAB_NUMBER) {
+         const uint8_t *l = LAB_NUMBER_LINES[0];
+-        x = pos->x + 64; y = pos->y + 67;
++        x = pos->x + pos->w / 2 - 80; y = pos->y + 67; /* (the editor's box is 160 wide, in the panel's middle) */
+         for (row = 0; row < 8; row++, l += 4)
+             drawLine2P(row < 4 ? 0x9daeb8 : 0xeeeeee, x + l[0], y + l[1], x + l[2], y + l[3], 0, 0);
+     }
+@@ -572,23 +572,47 @@ static void modLabCardMenu(int32_t action)
+  * number editor takes its left and right thirds as the arrows, its middle as OK, above and below as the step; a tap
+  * outside the box or on its X goes back. */
+ void modTapContext(void);
++int32_t tapAimFinger(int16_t *x, int16_t *y); /* tamer.c, in the tap module */
++int32_t modViewPad(void); /* tamer.c */
+ extern int8_t tapModule; /* tamer.c */
++static int8_t wasDown, drag, pend; /* the finger on the menu (MENU's memory is not zeroed: modLabMenuLoaded clears them) */
++static int16_t sy, ly, px, py;
+ /* (in the tap module, overlay.ld: MENU has no room for it in the all-language build) */
+ __attribute__((noinline)) uint32_t tapAimLab(void)
+ {
+     RECT *pos = &UI_BOX_DATA[MOD_LAB_BOX].finalPos;
+-    int16_t tx, ty;
+-    int32_t x, y, row, item;
++    int16_t tx, ty, fx, fy;
++    int32_t y, row, item, down;
+     modTapOwn();
+     modTapContext(); /* this loop is not the main loop: tell the host the taps are ours */
+-    if (!modTapPress(&tx, &ty)) return 0;
++    /* a finger that moves up or down drags the list by rows; one that lifts where it came down is a tap */
++    down = tapAimFinger(&fx, &fy);
++    if (modTapPress(&tx, &ty)) { pend = 1; px = tx; py = ty; }
++    if (down) {
++        int32_t moved = 0, maxTop = modLabRowCount() - 8;
++        if (!wasDown) { sy = ly = fy; drag = 0; }
++        wasDown = 1;
++        if (!drag && (fy - sy > 6 || sy - fy > 6)) { drag = 1; ly = sy; }
++        if (!drag || ((1 << MOD_LAB_VIEW) & 0x24)) return 0;
++        while (ly - fy >= LAB_PITCH) { ly -= LAB_PITCH; if (labTop < maxTop) { labTop++; moved = 1; } }
++        while (fy - ly >= LAB_PITCH) { ly += LAB_PITCH; if (labTop > 0) { labTop--; moved = 1; } }
++        if (!moved) return 0;
++        if (MOD_LAB_CURSOR < labTop) MOD_LAB_CURSOR = labTop; /* (the cursor stays in the rows shown) */
++        if (MOD_LAB_CURSOR > labTop + 7) MOD_LAB_CURSOR = labTop + 7;
++        return LAB_TAP_MOVED;
++    }
++    wasDown = 0;
++    if (!pend) { drag = 0; return 0; }
++    pend = 0;
++    if (drag) { drag = 0; return 0; }
++    tx = px; ty = py;
+     if (((1 << MOD_LAB_VIEW) & 0x24) && modTapButtonHitSlot(pos, 3, tx, ty)) return CONFIRM_BUTTON;
+     if (modTapOnClose(pos, tx, ty))
+         return CANCEL_BUTTON;
+     if (MOD_LAB_VIEW == LAB_CONFIRM) return 0;
+-    x = tx - pos->x; y = ty - pos->y; /* from the box's corner */
++    y = ty - pos->y; /* from the box's top */
+     if (MOD_LAB_VIEW == LAB_NUMBER)
+-        return y < 67 ? PAD_UP : y >= 97 ? PAD_DOWN : x < 118 ? PAD_LEFT : x >= 170 ? PAD_RIGHT : 0;
++        return y < 67 ? PAD_UP : y >= 97 ? PAD_DOWN : tx < pos->x + pos->w / 2 - 26 ? PAD_LEFT : tx >= pos->x + pos->w / 2 + 26 ? PAD_RIGHT : 0;
+     row = (y - 41) / 18;
+     item = labTop + row;
+     if (y < 41 || row >= 8 || item >= modLabRowCount()) return 0;
+@@ -610,12 +634,17 @@ void modLabMenuLoaded(uint32_t *input, uint32_t *previous)
+     labChoices = choices;
+     MOD_LAB_VIEW = LAB_HOME; MOD_LAB_CURSOR = labTop = 0;
+     modLabMessage = NULL; labAction = 0;
++    wasDown = drag = pend = 0;
+     removeStaticUIBox(MOD_LAB_BOX);
+     setRECT(&pos, 0, MOD_LAB_TEXT_Y, 256, LAB_ROWS * 12); clearTextSubArea(&pos);
+     /* MENU scratch is not BIOS-zeroed and may contain another overlay. */
+     memset(labTextHash, 0, sizeof(labTextHash));
+     modLabDrawText();
+     setRECT(&pos, -LAB_WIDTH / 2, -LAB_HEIGHT / 2, LAB_WIDTH, LAB_HEIGHT);
++    /* MOD (wide view): on a wide picture the panel runs from beside tap mode's back button (which every popup has at -178)
++       to 40 pixels from the right side, clear of a phone's corners; a phone upright shows the picture's 4:3 middle only */
++    count = MOD_SCREEN_HALF - modViewPad();
++    if (count >= 200) { pos.x = -156; pos.w = count - 40 + 156; }
+     createStaticUIBox(MOD_LAB_BOX, 1, 0, &pos, NULL, modLabRender);
+     playSound(0, 3); modLabFrames(12);
+     while (!done) {
 diff --git a/src/main/mod_world_map.c b/src/main/mod_world_map.c
 new file mode 100644
 index 000000000..f0530ac84

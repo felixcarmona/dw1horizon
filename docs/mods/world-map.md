@@ -36,6 +36,12 @@ SELECT opens it as before. With the switch off the cell is not in the cursor's o
 menu, and `handlePause` opens the Cheats menu a few frames later, where SELECT does: opened under the player's menu the Tamer
 was not free, and the Cheats menu refused what it stages for after it closes (a travel, an evolution).
 
+With Horizon Play's wide picture the Cheats menu's panel runs from beside tap mode's back button (every popup has it at the
+same place, left of the 4:3 panels) to 40 pixels from the right side, clear of a phone's corners, and the dark ground behind
+it covers the whole picture; a phone held upright shows the picture's 4:3 middle, and the panel is the console's. In tap mode a finger that moves up or down drags its
+lists a row for every 18 pixels, and a tap counts when the finger lifts where it came down (`tapAimLab`, with the finger
+read by `tapAimFinger` as the viewer does).
+
 In tap mode a tap on any cell the menu shows opens it, Map and Cheats included (`tickGameMenu` tests each cell where
 `renderGameMenu` draws it). The Cheats cell takes the place of the tab tap mode had at the right of the menu.
 
