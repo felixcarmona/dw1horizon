@@ -29,8 +29,8 @@ take the tools, the patches and the story from the same commit. Mixing commits i
 | v0.0.14 | `83f99c5` | 717 patches, through `Wild-evolution-the-target-loads-ahead-in-pieces-in-the-fi.patch` | version 5, inline tagged, technique layout 3 | `original` |
 | v0.0.15 | `83f99c5` | 790 patches, through `Tap-mode-the-module-is-read-only-on-the-8-MB-machine.patch` | version 5, inline tagged, technique layout 3 | `original` |
 
-Saves of v0.0.15 and older load in a content-reset build: the 19 story-mod recruits, the story flags and the screens
-from 300 up are forgotten once (save layout 4, see engine-patches.md). The save then no longer loads in v0.0.15.
+Saves of v0.0.15 and older load in a content-reset build: the 19 story-mod recruits, the story flags of the removed content and the screens
+from 300 up are forgotten once; progress in what stays (original recruits, original-screen arcs, rumours, card rivals) is kept (save layout 4, see engine-patches.md). The save then no longer loads in v0.0.15.
 
 The patch ranges are the numbers the files had until 2026-11-04 (`mods/patches/index.md`, column **was**). Later
 rows name the last patch of `mods/patches/series` and the number of patches. Add a row for each release. A save from
