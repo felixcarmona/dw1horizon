@@ -23,7 +23,7 @@ class SalamonFace(unittest.TestCase):
         opened = face.eye_move(0)
         for slot, plan in salamon.EYES.items():
             self.assertEqual(plan[-1][1], 0, slot)
-            ticks = {0: 92, 2: 27, 3: 27, 4: 32}[slot]
+            ticks = {0: 92, 2: 30, 3: 30, 4: 30}[slot]
             events = salamon._events(slot, ticks)
             self.assertEqual(events[0], (0, 'tex', opened), slot)
             self.assertEqual(max(t for t, _, _ in events), plan[-1][0])
@@ -70,7 +70,13 @@ class SalamonFace(unittest.TestCase):
             self.assertLessEqual(gaits[slot]['nod'], 3, slot)
             self.assertLessEqual(gaits[slot]['loose'], 5, slot)
         self.assertGreater(gaits[4]['bob'], gaits[2]['bob'])
-        self.assertEqual({s: (g['ticks'], g['speed']) for s, g in gaits.items()}, {2: (9, 10), 3: (9, 8), 4: (8, 28)})
+        self.assertEqual({s: (g['ticks'], g['speed']) for s, g in gaits.items()}, {2: (6, 16), 3: (6, 11), 4: (5, 40)})
+        # the pace is the natives': a Rookie that walks under 15 or runs under 35 falls behind the Tamer (docs/reference/motion.md)
+        self.assertGreaterEqual(gaits[2]['speed'], 15)
+        self.assertGreaterEqual(gaits[3]['speed'], 10)
+        self.assertGreaterEqual(gaits[4]['speed'], 35)
+        self.assertNotIn('speed_range', salamon.PROFILE)
+        self.assertEqual(salamon.BATTLE, {35: 2, 36: 4})
 
 
 if __name__ == '__main__':
