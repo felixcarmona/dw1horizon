@@ -44,7 +44,7 @@ class KeeperSaveRecord(unittest.TestCase):
         self.assertLessEqual(worst, measure.INLINE_BYTES)
         self.assertIn(('keeperExt', 32), measure.INLINE_WORST)
         self.assertGreaterEqual(measure.INLINE_BYTES - worst, 70)
-        self.assertEqual(worst, 1040)
+        self.assertEqual(worst, 1050)
 
     def test_ground_registry_fits_the_saved_bitset(self):
         bound = patched_define('MOD_GROUND_PICKUP_MAX')
@@ -55,9 +55,9 @@ class KeeperSaveRecord(unittest.TestCase):
 
     def test_keeper_counts_cover_every_item_past_130(self):
         items = patched_define('NUM_ITEMS')
-        self.assertEqual(items, 144)
-        self.assertEqual(items - 131, 13)
-        self.assertEqual(patched_define('NUM_KEEPER_IDS') - 131, 28)  # 15 counters reserved for ids 144..158
+        self.assertEqual(items, 147)
+        self.assertEqual(items - 131, 16)
+        self.assertEqual(patched_define('NUM_KEEPER_IDS') - 131, 28)  # 12 counters reserved for ids 147..158 (144..146 are the Net Harbor prototype fish)
 
 
 if __name__ == '__main__':
