@@ -1,6 +1,6 @@
-From c0228db3b1a6694eaffbabdc63acfada43f7cecd Mon Sep 17 00:00:00 2001
+From 7f18a983f88b52693647e180a77ae247ef596090 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
-Date: Sat, 26 Dec 2026 22:15:14 +0000
+Date: Sat, 26 Dec 2026 22:41:01 +0000
 Subject: [PATCH 2/2] Net Harbor prototype: a catch of 150 cm or more on the
  Pier gets the Wow! line (the Pier reads every size in cm)
 
@@ -9,7 +9,7 @@ Subject: [PATCH 2/2] Net Harbor prototype: a catch of 150 cm or more on the
  1 file changed, 3 insertions(+), 3 deletions(-)
 
 diff --git a/src/fish/fish.c b/src/fish/fish.c
-index b1619665..4d9800c4 100644
+index db028f61..0e5e975d 100644
 --- a/src/fish/fish.c
 +++ b/src/fish/fish.c
 @@ -4315,9 +4315,9 @@ stateD:
