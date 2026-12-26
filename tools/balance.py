@@ -91,9 +91,9 @@ SMALL_TABLES = [
     ('fishBiteChance', 'FISH_REL.BIN', 'FISH_BITE_CHANCE', '<b', None),
     ('fishBaitChances', 'FISH_REL.BIN', 'FISH_BAIT_CHANCES', '<BB', ('item', 'threshold')),
     # rows that mix data and addresses (the addresses move with every build): KEEP names the fields left as the executable has them
-    ('fishingMaps', 'FISH_REL.BIN', 'FISHING_MAP_DATA', '<hhiiiihhIiIIhhIIi',
+    ('fishingMaps', 'FISH_REL.BIN', 'FISHING_MAP_DATA', '<hhiiiihhIiIIhhIIiII',
      ('map', 'unk2', 'scale', 'unk8', 'fishScaleSmall', 'fishScaleLarge', 'seadramonTime1', 'seadramonTime2', 'spots', 'spotCount',
-      'isWater', 'unk24', 'castRange', 'unk2A', 'sprite', 'waypoints', 'waypointCount')),
+      'isWater', 'unk24', 'castRange', 'unk2A', 'sprite', 'waypoints', 'waypointCount', 'kinds', 'bite')),
     ('trainingScreens', 'TRN_REL.BIN', 'TRN_TRAINING_SPOTS', '<iI', ('map', 'spots')),
     ('trainingScreensb', 'TRN2_REL.BIN', 'TRN2_TRAINING_SPOTS', '<iI', ('map', 'spots')),
     # the slot machine of the brains gym: the three reels (13 symbols each; 7 is the jackpot) and the help it gives (0 none, 1 and 2 two kinds), in TRN and TRN2
@@ -129,7 +129,7 @@ SMALL_TABLES = [
     ('curlingRivals', 'KAR_REL.BIN', 'KAR_RIVALS', '<h10B', ('species', 'style', 'aimClip', 'throwClip', 'releaseClip', 'hold', 'aimNoise', 'powerNoise', 'hitPercent', 'icon', 'room')),
 ]
 
-KEEP = {'fishingMaps': ('spots', 'spotCount', 'isWater', 'unk24', 'sprite', 'waypoints', 'waypointCount'),
+KEEP = {'fishingMaps': ('spots', 'spotCount', 'isWater', 'unk24', 'sprite', 'waypoints', 'waypointCount', 'kinds', 'bite'),
         'trainingScreens': ('spots',), 'trainingScreensb': ('spots',)}
 
 TABLES = [
