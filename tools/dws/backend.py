@@ -712,7 +712,7 @@ def mirror_like_screens(maps, inplace_maps, screen_rel, report):
     """A new screen made "like" an original one (its file's "maphead": {"like": N}, tools/screens.py) gets screen N's MAPHEAD
     section as the story leaves it, the spawns this program adds included; its .MAP (beside its screen file) is the recipe's
     copy of N's map, so it takes N's placed-Digimon list as placed here, or a slot the copied section spawns is missing there
-    (screen 367, the stone-bridge copy of 36: its Hawkmon and the post-game challenger never stood on it)."""
+    (a copy of 36 that lacked the Digimon the original placed there)."""
     import copy, dwmap
     for i, x in sorted(NEW_SCREENS.items()):
         like = (x.get('maphead') or {}).get('like')

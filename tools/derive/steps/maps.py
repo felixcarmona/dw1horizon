@@ -6,7 +6,7 @@ and which retouch's, `writes` what each makes). Each recipe runs in this process
 recipes call tools/dwmap.py's functions (import_png, bg_main), no command. DWS checks lowered placements against the generated maps after every declared output exists.
 The recipe selects the sources whose arrival-distance failures stop the build; additional coverage is reported.
 
-Units: each recipe is one (units(ctx)); a recipe that writes several screens (galleries.py, twnb-gate.py) is one per
+Units: each recipe is one (units(ctx)); a recipe that writes several screens is one per
 screen; no recipe reads another's output. derive build --jobs N runs them side by side in N processes (runner.run_units;
 one process, in order, is the reference, and always so with --strict or --record). The same bytes either way. The spawn
 audit is a check, not a unit: it runs first, here.
@@ -35,7 +35,7 @@ MOD_BUILD = True          # built by the story mod's build.sh into build/NAME-ma
 RECIPE = 'tools/derive/recipes/everything.json'
 # recipes that take the screens to make after their arguments (one process each in --jobs): {script: the arguments
 # their recipe line leaves to the default, put before the screens}
-SPLIT = {'maps/galleries.py': ['galleries'], 'maps/twnb-gate.py': []}
+SPLIT = {}
 
 
 def recipe(ctx):

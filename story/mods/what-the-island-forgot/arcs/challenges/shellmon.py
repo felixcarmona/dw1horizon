@@ -7,7 +7,7 @@ from ...state import root1, challenger, challenge_tried, CHALLENGE_ARMED, CHALLE
 site = screen(Screen.great_canyon_127)
 
 
-# Shellmon (stuck on his rock) only shows up once the Motor is broken (root1, set in arcs/canyon/engine-room.py): the base's
+# Shellmon (stuck on his rock) only shows up once the Motor is broken (root1): the base's
 # maphead puts him here as soon as the plea is heard and the fortress lift ridden back, so until the Motor goes he is taken
 # away again as the screen opens. His own talk (the original, base script) is what recruits him. A save that left the
 # Motor alone gets him as soon as it breaks it; a save that broke it already is unchanged.

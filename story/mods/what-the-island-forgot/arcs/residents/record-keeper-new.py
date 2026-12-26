@@ -5,7 +5,6 @@
 from dw import *
 from dw.names import *
 from dw.text import text
-from ...state import news_hawkmon
 
 lib = script(216)                 # no screen of the Screen list
 speaker = entity(6)               # the library's own speaker: the NPC of slot 1 is entity 6, as in record-keeper.py
@@ -30,40 +29,26 @@ def new_clues():
         tell(k8.u44)
     if hints_told < 3 and not recruited(Species.Etemon):
         tell(k8.u42)
-    if hints_told < 3 and not recruited(Species.Wizardmon):
-        tell(t("record.wizardmon"))
     if hints_told < 3 and key_chains == 0:
         tell(k8.u45)
     if hints_told < 3 and key_chains == 1:
         tell(k8.u46)
     if hints_told < 3 and not myotismon_joined_city:
         tell(k8.u47)
-    if hints_told < 3 and not recruited(Species.Phantomon):
-        tell(t("record.phantomon"))
-    if hints_told < 3 and not recruited(Species.Kiwimon) and myotismon_freed:
-        tell(t("record.kiwimon"))
     if hints_told < 3 and not recruited(Species.Giromon):
         tell(k8.u36)
-    if hints_told < 3 and not recruited(Species.Clockmon):
-        tell(t("record.clockmon"))
     if hints_told < 3 and not recruited(Species.Numemon):
         tell(k8.u34)
     if hints_told < 3 and not recruited(Species.Andromon) and factorial_town_reopened:
         tell(t("record.andromon"))
-    if hints_told < 3 and not recruited(Species.Datamon):
-        tell(t("record.datamon"))
     if hints_told < 3 and not recruited(Species.Monzaemon):
         tell(t("record.monzaemon"))
-    if hints_told < 3 and not recruited(Species.Pumpkinmon):
-        tell(t("record.pumpkinmon"))
     if hints_told < 3 and not recruited(Species.Mamemon):
         tell(k8.u33)
     if hints_told < 3 and not recruited(Species.MetalMamemon):
         tell(k8.u43)
     if hints_told < 3 and not recruited(Species.Piximon):
         tell(k8.u41)
-    if hints_told < 3 and not recruited(Species.Knightmon):
-        tell(t("record.knightmon"))
     if hints_told < 3 and not recruited(Species.Digitamamon) and engine.game_beaten:
         tell(k8.u49)
     if hints_told < 3 and not recruited(Species.Nanimon) and key_chains == 4:

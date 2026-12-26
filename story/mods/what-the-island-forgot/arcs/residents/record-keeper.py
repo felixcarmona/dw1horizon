@@ -7,12 +7,11 @@
 # the chain is about 17 KB (211 has 8 KB of its own, 205 the house's talks).
 # "All the Digimon have gathered" is the game's line for prosperity 100; Horizon reaches 143, so here it is said only
 # when every visible resident is in the city. The intro (first talk) stays the game's own: Angemon's talk
-# (record-keeper-talk.py) and the Sanctuary keeper (arcs/vault/melted-wall.py) jump to section 60 once it has been told.
+# (record-keeper-talk.py) jumps to section 60 once it has been told.
 # Myotismon is covered by the game's own clue for him (u47); the hidden residents (Devimon, Airdramon, VirusGreymon) have none.
 from dw import *
 from dw.names import *
 from dw.text import text
-from ...state import news_hawkmon
 
 lib = script(204)                 # no screen of the Screen list (the game's own section there is 51)
 speaker = entity(6)               # the library's own speaker: the NPC of slot 1 is entity 6 (its section 8 says everything from there)
@@ -48,14 +47,7 @@ def clues():
         recruited(Species.Leomon) and recruited(Species.Coelamon) and recruited(Species.Kokatorimon) and
         recruited(Species.Kuwagamon) and recruited(Species.Mojyamon) and recruited(Species.Nanimon) and
         recruited(Species.Megadramon) and recruited(Species.Piximon) and recruited(Species.Digitamamon) and
-        recruited(Species.Penguinmon) and recruited(Species.Ninjamon) and recruited(Species.Myotismon) and
-        recruited(Species.Hawkmon) and recruited(Species.Armadillomon) and
-        recruited(Species.Digmon) and recruited(Species.Phantomon) and recruited(Species.Candlemon) and
-        recruited(Species.Wizardmon) and recruited(Species.Starmon) and
-        recruited(Species.Triceramon) and recruited(Species.Mushroomon) and recruited(Species.Zudomon) and
-        recruited(Species.Floramon) and recruited(Species.Pumpkinmon) and recruited(Species.Kiwimon) and
-        recruited(Species.Tapirmon) and recruited(Species.Clockmon) and recruited(Species.Datamon) and
-        recruited(Species.Knightmon) and recruited(Species.Kotemon) and recruited(Species.Bearmon)):
+        recruited(Species.Penguinmon) and recruited(Species.Ninjamon) and recruited(Species.Myotismon)):
         speaker.say(k8.u4)
         return
     speaker.say(k8.u5)
@@ -63,12 +55,6 @@ def clues():
         tell(k8.u8)
     if hints_told < 3 and not recruited(Species.Kunemon):
         tell(k8.u9)
-    if hints_told < 3 and not recruited(Species.Tapirmon):
-        tell(t("record.tapirmon"))
-    if hints_told < 3 and not recruited(Species.Floramon):
-        tell(t("record.floramon"))
-    if hints_told < 3 and not recruited(Species.Starmon):
-        tell(t("record.starmon"))
     if hints_told < 3 and not recruited(Species.Betamon):
         tell(k8.u12)
     if hints_told < 3 and not recruited(Species.Coelamon):
@@ -79,18 +65,10 @@ def clues():
         tell(k8.u10)
     if hints_told < 3 and not recruited(Species.Tyrannomon):
         tell(k8.u15)
-    if hints_told < 3 and not recruited(Species.Armadillomon):
-        tell(t("record.armadillomon"))
-    if hints_told < 3 and not recruited(Species.Triceramon):
-        tell(t("record.triceramon"))
-    if hints_told < 3 and not recruited(Species.Digmon):
-        tell(t("record.digmon"))
     if hints_told < 3 and not recruited(Species.Drimogemon):
         tell(k8.u28)
     if hints_told < 3 and not recruited(Species.Meramon):
         tell(k8.u16)
-    if hints_told < 3 and not recruited(Species.Candlemon):
-        tell(t("record.candlemon"))
     if hints_told < 3 and not recruited(Species.Monochromon):
         tell(k8.u23)
     if hints_told < 3 and not canyon_cave_in.collapsed:
@@ -99,14 +77,10 @@ def clues():
         tell(k8.u38)
     if hints_told < 3 and not new_ogre_fortress_cleared:
         tell(k8.u39)
-    if hints_told < 3 and not recruited(Species.Kotemon) and ogre_fortress_cleared:
-        tell(t("record.kotemon"))
     if hints_told < 3 and not recruited(Species.Birdramon):
         tell(k8.u19)
     if hints_told < 3 and not recruited(Species.Shellmon):
         tell(k8.u20)
-    if hints_told < 3 and not recruited(Species.Hawkmon) and news_hawkmon:
-        tell(t("record.hawkmon"))
     if hints_told < 3 and not recruited(Species.Penguinmon):
         tell(k8.u27)
     if hints_told < 3 and not recruited(Species.Mojyamon):
@@ -117,20 +91,14 @@ def clues():
         tell(k8.u31)
     if hints_told < 3 and not recruited(Species.Garurumon):
         tell(k8.u18)
-    if hints_told < 3 and not recruited(Species.Zudomon):
-        tell(t("record.zudomon"))
     if hints_told < 3 and not recruited(Species.Unimon):
         tell(k8.u24)
-    if hints_told < 3 and not recruited(Species.Mushroomon):
-        tell(t("record.mushroomon"))
     if hints_told < 3 and (not recruited(Species.Patamon) or not recruited(Species.Biyomon)):
         tell(k8.u25)
     if hints_told < 3 and not recruited(Species.Elecmon):
         tell(k8.u21)
     if hints_told < 3 and not leomon_stone_taken:
         tell(k8.u40)
-    if hints_told < 3 and not recruited(Species.Bearmon):
-        tell(t("record.bearmon"))
     if hints_told < 3 and not recruited(Species.Gabumon):
         tell(k8.u29)
     if hints_told < 3 and not recruited(Species.Kokatorimon):

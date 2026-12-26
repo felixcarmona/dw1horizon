@@ -50,12 +50,7 @@ TABLE = {
     'imports/194': 'medium',
     'imports/461': 'heavy',
     'imports/486': 'heavy',
-    'maps/maps/infinity-engine': 'medium',
-    'maps/maps/stone-bridge': 'medium',
-    'maps/maps/bone-field': 'medium',
-    'retouch/maps/dgha01-pass': 'medium',
     'retouch/maps/omoc01-brick': 'medium',
-    'retouch/maps/twnb-gate': 'medium',
   },
 }
 
