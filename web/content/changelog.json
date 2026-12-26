@@ -14,7 +14,9 @@
           "Fixed Mojyamon's once-per-journey lines naming the wrong item: they now say the North Star, in every language.",
           "Fixed File City at night coming within a few hundred bytes of running out of memory when Greymon's challenge or the Airdramon ambush is waiting: the night visitor now stays away in those short windows.",
           "Fixed the game crashing when you change the tamer's look (boy or girl, hairstyle, shirt) on a screen with little free memory.",
-          "Fixed the Techniques tab of the Status menu freezing for a Zudomon whose saved technique no longer exists in the list."
+          "Fixed the Techniques tab of the Status menu freezing for a Zudomon whose saved technique no longer exists in the list.",
+          "Fixed arriving in the Ancient Speedy Regions from the Bone Field putting the Tamer inside Nanimon.",
+          "Fixed the Medals page closing the game on Android when it reaches the Version Cups medal."
         ],
         "upgrade": "Saves from v0.0.15 work, and the required discs have not changed. Back up your memory card, boot the new disc from a fresh start and load the memory-card save; emulator save states do not carry across versions."
       },
@@ -28,7 +30,9 @@
           "Arreglado que las frases de Mojyamon de una vez por viaje nombraran un objeto equivocado: ahora dicen la Estrella Polar, en todos los idiomas.",
           "Arreglado que Ciudad File de noche estuviera a unos cientos de bytes de quedarse sin memoria cuando espera el desafío de Greymon o la emboscada de Airdramon: el visitante nocturno ahora se mantiene alejado en esos breves momentos.",
           "Arreglado que el juego se cerrara al cambiar el aspecto del Tamer (chico o chica, peinado, camiseta) en una pantalla con poca memoria libre.",
-          "Arreglado que la pestaña Técnicas del menú Estado se congelara con un Zudomon cuya técnica guardada ya no existe en la lista."
+          "Arreglado que la pestaña Técnicas del menú Estado se congelara con un Zudomon cuya técnica guardada ya no existe en la lista.",
+          "Arreglado que llegar a la Zona Rápida Prehistórica desde Bone Field dejara al Tamer dentro de Nanimon.",
+          "Arreglado que la página de Medallas cerrara el juego en Android al llegar a la medalla de las Copas Versión."
         ],
         "upgrade": "Las partidas guardadas de la v0.0.15 funcionan, y los discos necesarios no han cambiado. Haz una copia de tu tarjeta de memoria, arranca el disco nuevo desde cero y carga la partida de la tarjeta; los estados de guardado del emulador no valen entre versiones."
       },
@@ -42,7 +46,9 @@
           "Corrigidas as falas do Mojyamon de uma vez por jornada que citavam o item errado: agora falam da Estrela do norte, em todos os idiomas.",
           "Corrigida a File City à noite chegar a poucas centenas de bytes de ficar sem memória quando o desafio do Greymon ou a emboscada do Airdramon está à espera: o visitante noturno agora fica longe nessas janelas curtas.",
           "Corrigido o jogo travar ao mudar a aparência do Tamer (menino ou menina, penteado, camisa) em uma tela com pouca memória livre.",
-          "Corrigida a aba Técnicas do menu Status congelar com um Zudomon cuja técnica salva não existe mais na lista."
+          "Corrigida a aba Técnicas do menu Status congelar com um Zudomon cuja técnica salva não existe mais na lista.",
+          "Corrigido chegar à Região Veloz Antiga vindo do Bone Field deixar o Tamer dentro do Nanimon.",
+          "Corrigida a página de Medalhas fechar o jogo no Android ao chegar na medalha das Copas Versão."
         ],
         "upgrade": "Os saves da v0.0.15 funcionam, e os discos necessários não mudaram. Faça backup do seu memory card, inicie o disco novo do zero e carregue o save do memory card; os save states do emulador não valem entre versões."
       },
@@ -56,7 +62,9 @@
           "Correction des répliques de Mojyamon à usage unique par voyage qui nommaient le mauvais objet : elles parlent maintenant de l'Étoile polaire, dans toutes les langues.",
           "Correction de File City la nuit, qui passait à quelques centaines d'octets de manquer de mémoire quand le défi de Greymon ou l'embuscade d'Airdramon est en attente : le visiteur nocturne reste maintenant à l'écart pendant ces courtes périodes.",
           "Correction du plantage du jeu quand on change l'apparence du Tamer (garçon ou fille, coiffure, chemise) sur un écran avec peu de mémoire libre.",
-          "Correction de l'onglet Techniques du menu État qui se figeait avec un Zudomon dont la technique enregistrée n'existe plus dans la liste."
+          "Correction de l'onglet Techniques du menu État qui se figeait avec un Zudomon dont la technique enregistrée n'existe plus dans la liste.",
+          "Correction du Tamer qui se retrouvait dans Nanimon en arrivant dans les Régions rapides antiques depuis le Bone Field.",
+          "Correction de la page des Médailles qui fermait le jeu sur Android en arrivant à la médaille des Coupes Version."
         ],
         "upgrade": "Les sauvegardes de la v0.0.15 fonctionnent, et les disques requis n'ont pas changé. Sauvegardez votre carte mémoire, démarrez le nouveau disque depuis zéro et chargez la sauvegarde de la carte ; les sauvegardes d'état de l'émulateur ne passent pas d'une version à l'autre."
       },
@@ -70,7 +78,9 @@
           "Mojyamons Zeilen für den einmaligen Tausch pro Reise nannten den falschen Gegenstand; sie nennen jetzt den Polarstern, in allen Sprachen.",
           "File City bei Nacht kam nur wenige hundert Byte vor einem Speicherengpass, wenn Greymons Herausforderung oder Airdramons Hinterhalt ansteht; der nächtliche Besucher bleibt in diesen kurzen Zeitfenstern jetzt fern.",
           "Das Spiel stürzte ab, wenn man auf einem Bildschirm mit wenig freiem Speicher das Aussehen des Tamers änderte (Junge oder Mädchen, Frisur, Hemd); das ist behoben.",
-          "Der Reiter Techniken im Statusmenü fror bei einem Zudomon ein, dessen gespeicherte Technik nicht mehr in der Liste steht; das ist behoben."
+          "Der Reiter Techniken im Statusmenü fror bei einem Zudomon ein, dessen gespeicherte Technik nicht mehr in der Liste steht; das ist behoben.",
+          "Wer von Bone Field in die Uralten Tempo-Regionen kam, landete mit dem Tamer mitten in Nanimon; das ist behoben.",
+          "Die Medaillenseite schloss auf Android das Spiel, sobald sie die Medaille der Version-Pokale erreichte; das ist behoben."
         ],
         "upgrade": "Spielstände der v0.0.15 funktionieren, und die benötigten Discs haben sich nicht geändert. Sichere deine Memory Card, starte die neue Disc von Grund auf und lade den Spielstand der Karte; Savestates des Emulators gelten nicht über Versionen hinweg."
       },
@@ -84,7 +94,9 @@
           "Corrette le battute di Mojyamon valide una volta per viaggio che nominavano l'oggetto sbagliato: ora parlano della Stella polare, in tutte le lingue.",
           "Corretta File City di notte, che arrivava a poche centinaia di byte dall'esaurire la memoria quando la sfida di Greymon o l'imboscata di Airdramon è in attesa: il visitatore notturno ora resta lontano in quelle brevi finestre.",
           "Corretto il crash del gioco quando si cambia l'aspetto del Tamer (ragazzo o ragazza, acconciatura, maglia) in una schermata con poca memoria libera.",
-          "Corretta la scheda Tecniche del menu Stato che si bloccava con uno Zudomon la cui tecnica salvata non esiste più nell'elenco."
+          "Corretta la scheda Tecniche del menu Stato che si bloccava con uno Zudomon la cui tecnica salvata non esiste più nell'elenco.",
+          "Corretto l'arrivo nelle Antiche zone veloci da Bone Field, che metteva il Tamer dentro Nanimon.",
+          "Corretta la pagina delle Medaglie che chiudeva il gioco su Android arrivando alla medaglia delle Coppe Versione."
         ],
         "upgrade": "I salvataggi della v0.0.15 funzionano e i dischi richiesti non sono cambiati. Fai una copia della memory card, avvia il disco nuovo da zero e carica il salvataggio della card; gli stati salvati dell'emulatore non valgono tra versioni."
       },
@@ -98,7 +110,9 @@
           "モジャモンの「旅に一度だけ」のセリフが違うアイテムを挙げていた問題を修正しました。すべての言語で「ほっきょくせい（North Star）」を指すようになりました。",
           "グレイモンの挑戦やエアドラモンの待ち伏せが控えているとき、夜のファイルシティでメモリが数百バイトしか残らない状態になる問題を修正しました。その短い間は夜の訪問者が現れません。",
           "空きメモリの少ない画面でテイマーの見た目（男の子か女の子か、髪型、シャツ）を変えるとゲームが落ちる問題を修正しました。",
-          "保存されているわざがリストにもう存在しないズドモンで、ステータスメニューのわざタブがフリーズする問題を修正しました。"
+          "保存されているわざがリストにもう存在しないズドモンで、ステータスメニューのわざタブがフリーズする問題を修正しました。",
+          "ボーンフィールドから古代スピード地帯に入ると、テイマーがナニモンの中に出てしまう問題を修正しました。",
+          "Androidで、メダルのページがバージョンカップのメダルに達するとゲームが終了してしまう問題を修正しました。"
         ],
         "upgrade": "v0.0.15のセーブデータはそのまま使え、必要なディスクも変わっていません。メモリーカードをバックアップし、新しいディスクを最初から起動して、カードのセーブを読み込んでください。エミュレーターのステートセーブはバージョン間では使えません。"
       },
@@ -112,7 +126,9 @@
           "Arreglat que les frases de Mojyamon d'una vegada per viatge anomenessin un objecte equivocat: ara diuen l'Estrella Polar, en tots els idiomes.",
           "Arreglat que File City de nit estigués a uns centenars de bytes de quedar-se sense memòria quan espera el desafiament de Greymon o l'emboscada d'Airdramon: el visitant nocturn ara es manté lluny en aquests breus moments.",
           "Arreglat que el joc es tanqués en canviar l'aspecte del Tamer (noi o noia, pentinat, samarreta) en una pantalla amb poca memòria lliure.",
-          "Arreglat que la pestanya Tècniques del menú Estat es congelés amb un Zudomon la tècnica desada del qual ja no existeix a la llista."
+          "Arreglat que la pestanya Tècniques del menú Estat es congelés amb un Zudomon la tècnica desada del qual ja no existeix a la llista.",
+          "Arreglat que arribar a la Regió ràpida antiga des de Bone Field deixés el Tamer dins de Nanimon.",
+          "Arreglat que la pàgina de Medalles tanqués el joc a Android en arribar a la medalla de les Copes Versió."
         ],
         "upgrade": "Les partides desades de la v0.0.15 funcionen, i els discos necessaris no han canviat. Fes una còpia de la targeta de memòria, arrenca el disc nou des de zero i carrega la partida de la targeta; els estats desats de l'emulador no valen entre versions."
       },
@@ -126,7 +142,9 @@
           "修复了毛人兽“每次旅程一次”的台词说错物品的问题：现在所有语言都说北极星（North Star）。",
           "修复了夜晚的 File City 在暴龙兽的挑战或天空龙兽的伏击待触发时，只剩几百字节内存的问题：这些短暂时段里夜间访客现在不会出现。",
           "修复了在可用内存很少的画面里更改驯兽师外观（男孩或女孩、发型、衬衫）会使游戏崩溃的问题。",
-          "修复了已保存的招式不在列表中的祖顿兽打开状态菜单的招式页时卡死的问题。"
+          "修复了已保存的招式不在列表中的祖顿兽打开状态菜单的招式页时卡死的问题。",
+          "修复了从Bone Field进入古代疾速区时驯兽师出现在Nanimon体内的问题。",
+          "修复了在Android上，勋章页翻到版本杯勋章时游戏关闭的问题。"
         ],
         "upgrade": "v0.0.15 的存档可继续使用，所需光盘没有变化。请备份存储卡，从头启动新光盘并读取存储卡中的存档；模拟器的即时存档不能跨版本使用。"
       },
@@ -140,7 +158,9 @@
           "Memperbaiki dialog Mojyamon yang hanya berlaku sekali per perjalanan yang menyebut item yang salah: kini menyebut Bintang Utara, di semua bahasa.",
           "Memperbaiki File City di malam hari yang hanya tersisa beberapa ratus byte dari kehabisan memori saat tantangan Greymon atau penyergapan Airdramon menunggu: pengunjung malam kini tidak muncul pada saat-saat singkat itu.",
           "Memperbaiki game yang crash saat mengganti penampilan Tamer (laki-laki atau perempuan, gaya rambut, kaus) di layar dengan memori bebas sedikit.",
-          "Memperbaiki tab Teknik di menu Status yang macet pada Zudomon yang teknik tersimpannya tidak ada lagi di daftar."
+          "Memperbaiki tab Teknik di menu Status yang macet pada Zudomon yang teknik tersimpannya tidak ada lagi di daftar.",
+          "Memperbaiki Tamer yang muncul di dalam Nanimon saat tiba di Wilayah Speedy Purba dari Bone Field.",
+          "Memperbaiki halaman Medali yang menutup game di Android saat sampai di medali Piala Versi."
         ],
         "upgrade": "Save dari v0.0.15 tetap berfungsi, dan disk yang dibutuhkan tidak berubah. Cadangkan memory card, jalankan disk baru dari awal dan muat save dari kartu; save state emulator tidak berlaku antarversi."
       }
