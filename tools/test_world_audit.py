@@ -19,17 +19,10 @@ class WorldGates(unittest.TestCase):
         return profile_state(next(p for p in self.world.policy['profiles'] if p['name'] == name))
 
 
-    def test_birdramon_lands_on_three_more_screens_once_hawkmon_is_recruited(self):
-        landings = {e.target: e for e in self.horizon if e.source == 207 and e.kind == 'transport'}
-        self.assertEqual(sorted(landings), [21, 35, 38, 70, 79, 93, 105, 119, 140])
-        self.assertFalse({21, 35, 140} & {e.target for e in self.original if e.source == 207 and e.kind == 'transport'})
-        for target, cost in ((21, 1000), (35, 1000), (140, 3000)):
-            e = landings[target]
-            self.assertEqual(e.entry, 9)
-            self.assertIn('recruited(Species.Birdramon)', e.condition)
-            self.assertIn('recruited(Species.Hawkmon)', e.condition)
-            self.assertIn(f'money >= {cost}', e.condition)
-
+    def test_birdramon_keeps_the_six_original_landings(self):
+        landings = {e.target for e in self.horizon if e.source == 207 and e.kind == 'transport'}
+        self.assertEqual(sorted(landings), [38, 70, 79, 93, 105, 119])
+        self.assertEqual(landings, {e.target for e in self.original if e.source == 207 and e.kind == 'transport'})
 
     def test_unsafe_sewer_edge_is_detected(self):
         mutant = self.horizon + [Edge(27, 220, 1, 'True', 'test mutant', 'map')]

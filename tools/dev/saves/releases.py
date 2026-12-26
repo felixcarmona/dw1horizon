@@ -154,6 +154,58 @@ def short(x, n=90):
 RENAMED = {('what-the-island-forgot', 'vars', 'deal_item'): 'daily_gifts'}
 
 
+# ---- the content reset (save layout 4, modContentReset in src/main/mod_options.c) -----------------------------------
+# Every release's card in the corpus is of layout 3 or older, so a build with the reset forgets, once, what the removed
+# story-mod content owned. The corpus stays as the releases wrote it; the values a build is expected to give back are
+# these recorded values with the reset applied. Keep the three tables equal to the C.
+RESET_SPECIES = (184, 185, 193, 219, 229, 235, 241, 243, 257, 263, 273, 280, 282, 287, 290, 294, 321, 351, 353)
+FLAGS_KEPT = (0x1f, 0x84, 0x00, 0xd0, 0x00, 0x5c, 0x07, 0xe0, 0x65, 0xf9)     # triggers bytes 89-98 (flags 712-791)
+RESET_VARS = {'new_challenger'}
+RESET_RELOCATE = (218, 168)           # a save on, or just come from, a screen of 300 or more: Jijimon's house, from the city door
+
+
+def reset_flag(n):
+    """Whether the reset clears the story-mod flag n (717-786)."""
+    return 717 <= n <= 786 and not FLAGS_KEPT[(n >> 3) - 89] >> (n & 7) & 1
+
+
+def reset_story(story):
+    out = json.loads(json.dumps(story))
+    for kinds in out.values():
+        for name, row in kinds['flags'].items():
+            if reset_flag(row[0]): row[1] = 0
+        for name, row in kinds['vars'].items():
+            if name in RESET_VARS: row[1] = 0
+    return out
+
+
+def reset_species(hexbits):
+    b = bytearray(bytes.fromhex(hexbits))
+    for s in RESET_SPECIES: b[s >> 3] &= ~(1 << (s & 7))
+    return b.hex()
+
+
+def reset_screens(a, b):
+    return RESET_RELOCATE if a >= 300 or b >= 300 else (a, b)
+
+
+def after_reset(m):
+    """The corpus entry m as a build with the reset must read it back (a copy)."""
+    m = json.loads(json.dumps(m))
+    ram = m['ram']
+    ram['screen'], ram['previousScreen'] = reset_screens(ram['screen'], ram['previousScreen'])
+    ram['recruited'] = reset_species(ram['recruited'])
+    ram['story'] = reset_story(ram['story'])
+    m['file']['story'] = reset_story(m['file']['story'])
+    rec = m['file']['records']
+    if 'screens' in rec:
+        cur, prev = struct.unpack_from('<hh', bytes.fromhex(rec['screens']))
+        rec['screens'] = (struct.pack('<hh', *reset_screens(cur, prev)) + bytes.fromhex(rec['screens'])[4:]).hex()
+    if 'speciesRecruited' in rec:
+        rec['speciesRecruited'] = reset_species(rec['speciesRecruited'].ljust(256, '0'))[:len(rec['speciesRecruited'])]
+    return m
+
+
 def story_rows(rows, rec, locks, read):
     """Each recorded story flag/variable by name: the current lock must give it the same number and `read(kind, n)`
     (the card's or RAM's value at that number) must be the recorded value."""
@@ -592,6 +644,7 @@ def retired_record_kept(name, record, new):
 def check_emu(emu, js, card, locks, rows, keep):
     m = json.loads(Path(js).read_text())
     profile = m.get('profile', 'tier0')
+    m = after_reset(m)
     print(f'Continue and resave {os.path.basename(card)}', flush=True)
     emu.start(card)
     try:
@@ -640,6 +693,8 @@ def check_emu(emu, js, card, locks, rows, keep):
         rows.append((not bad, 'saved again: the file', '; '.join(bad) or f'{out}'))
         if bad: return
         old = file_values(card, locks['mods'], profile); new = file_values(out, locks['mods'], profile)
+        for n in ('screens', 'speciesRecruited'):      # the reset's effect on what the old file said
+            if n in old['records']: old['records'][n] = m['file']['records'][n]
         miss = [n for n in old['records'] if n not in new['records'] and n not in RETIRED_RECORDS]
         for n, kept in RETIRED_RECORDS.items():
             if n in old['records']:
