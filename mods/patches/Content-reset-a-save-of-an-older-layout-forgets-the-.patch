@@ -1,18 +1,18 @@
-From 6fed9f319f3aa426fc70b84c1758e40ddfca884a Mon Sep 17 00:00:00 2001
+From 52071988c33e3a751d04df11116fda1050da8c5c Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Sat, 26 Dec 2026 10:44:27 +0000
 Subject: [PATCH] Content reset: a save of an older layout forgets the 19
  story-mod recruits and flags, and leaves the story-mod screens for Jijimon's
  house (save layout 4)
 
-The maps 300-368 and the recruits the story mod added left the game. Once per save (layout 4 is written from now on, modContentReset in mod_options.c, called by loadSaveCopy): the recruited bits of the 19 species, the flags 717-786 and the story bits of w2-w8 are cleared, and a tamer on or just come from a screen 300 or higher is sent to Jijimon's house. A build that does not know layout 4 refuses these saves. The code is resident because the MENU overlay has 28 bytes to spare: 152 bytes of the main executable (main_BSS_END +0x98); MENU 12 bytes under its limit.
+The maps 300-368 and the recruits the story mod added left the game. Once per save (layout 4 is written from now on, modContentReset in mod_options.c, called by loadSaveCopy): the recruited bits of the 19 species, the flags of the removed content (those 717-786 no live script sets), the story bits w2, w3 and bit 0 of w4, the retired challenge-bag rows and the new-challenger counter are cleared, and a tamer on or just come from a screen 300 or higher is sent to Jijimon's house. A build that does not know layout 4 refuses these saves. The code is resident because the MENU overlay has 28 bytes to spare: 152 bytes of the main executable (main_BSS_END +0x98); MENU 12 bytes under its limit.
 ---
  include/dw/mod_options.h        |  1 +
- src/main/city_residents_extra.h |  4 ++--
- src/main/coherent_slots.h       |  4 ++--
- src/main/main_menu.c            |  3 ++-
- src/main/mod_options.c          | 37 +++++++++++++++++++++++++++++++++
- 5 files changed, 44 insertions(+), 5 deletions(-)
+ src/main/city_residents_extra.h |  4 +--
+ src/main/coherent_slots.h       |  4 +--
+ src/main/main_menu.c            |  3 +-
+ src/main/mod_options.c          | 49 +++++++++++++++++++++++++++++++++
+ 5 files changed, 56 insertions(+), 5 deletions(-)
 
 diff --git a/include/dw/mod_options.h b/include/dw/mod_options.h
 index d368ca2c..e38e9ef5 100644
@@ -80,7 +80,7 @@ index 0644565a..bfbd17ec 100644
  	dropAbsentSaveContent();
  	/* The registration menu restores copy 1. Keep its used fields in the selected
 diff --git a/src/main/mod_options.c b/src/main/mod_options.c
-index 95ec9469..7d2f313c 100644
+index 95ec9469..7010ce88 100644
 --- a/src/main/mod_options.c
 +++ b/src/main/mod_options.c
 @@ -42,6 +42,8 @@
@@ -101,31 +101,43 @@ index 95ec9469..7d2f313c 100644
  #include <libapi.h>
  
  #include "common.h"
-@@ -84,6 +88,39 @@ int32_t MOD_OPT_WEATHER = 1; /* WEATHER: rain, storm, blizzard, mist and sandsto
+@@ -84,6 +88,51 @@ int32_t MOD_OPT_WEATHER = 1; /* WEATHER: rain, storm, blizzard, mist and sandsto
  int32_t MOD_OPT_DAMAGE_COLORS = 1; /* DAMAGE COLORS: type advantage colours the damage number (entity_text.c), ON */
  int32_t MOD_STORY_ARRIVE = 0;
  
 +/*
 + * MOD (content reset, save layout 4; main_menu.c loadSaveCopy runs it once for a save of an older layout): the maps 300-368
-+ * and the recruits the story mod added left the game. The 19 recruits are forgotten (to be recruited again if they come
-+ * back), the story flags 717-786 and the story bits of the wide registers w2-w8 (triggers 0x9020-0x908F) are cleared, and
-+ * a tamer standing on, or just come from, a screen 300 or higher goes to Jijimon's house as modStoryRelocate does. The
-+ * original's flags are not touched.
++ * and the recruits the story mod added left the game. What it clears is only what that content owned: the 19 recruits
++ * (forgotten, to be recruited again if they come back); the story flags 717-786 that no script reads any more (flags the
++ * scripts left on original screens still read, like the roots' second and the factory's, are kept); the retired story bits
++ * of the wide registers (triggers 0x9020-0x9040: w2, w3 and bit 0 of w4); the new pool's challenger (var 8, its tried flag
++ * 783 is in the flag mask) and the bag bits of the 19 retired challenge rows (w10-w14); and a tamer standing on, or just come
++ * from, a screen 300 or higher goes to Jijimon's house as modStoryRelocate does. The original's flags are not touched.
 + */
 +void modContentReset(void)
 +{
 +	/* the 19 species, less 112 (the recruited bits start at species 112) */
 +	static const uint8_t gone[] = {72, 73, 81, 107, 117, 123, 129, 131, 145, 151, 161, 168, 170, 175, 178, 182,
 +				       209, 239, 241};
++	/* flags kept, bytes 89-98 of the triggers (flags 717-786, 8 to a byte): the ones live scripts read */
++	static const uint8_t flagsKept[10] = {0x1f, 0x84, 0x00, 0xd0, 0x00, 0x5c, 0x07, 0xe0, 0x65, 0xf9};
++	/* bag bits of the retired challenge rows, w10-w14 (row r: word r >> 4, bit r & 15) */
++	static const uint16_t bagRetired[5] = {0x00db, 0x0000, 0x0000, 0xfb80, 0x001f};
 +	int32_t i;
 +
 +	for (i = 0; i < sizeof(gone); i++) {
 +		SPECIES_RECRUITED_BITS[(gone[i] + 112) >> 3] &= ~(1 << (gone[i] & 7));
 +	}
-+	SCRIPT_STATE_PTR->triggers[89] &= 0x1f;
-+	SCRIPT_STATE_PTR->triggers[98] &= 0xf8;
-+	memset(&SCRIPT_STATE_PTR->triggers[90], 0, 8);
-+	memset(&SCRIPT_STATE_PTR->wregs[2], 0, 14);
++	for (i = 0; i < 10; i++) {
++		SCRIPT_STATE_PTR->triggers[89 + i] &= flagsKept[i];
++	}
++	SCRIPT_STATE_PTR->wregs[2] = 0;
++	SCRIPT_STATE_PTR->wregs[3] = 0;
++	SCRIPT_STATE_PTR->wregs[4] &= ~1;
++	for (i = 0; i < 5; i++) {
++		SCRIPT_STATE_PTR->wregs[10 + i] &= ~bagRetired[i];
++	}
++	writePStat(8, 0);
 +	if (SAVED_STATE.currentScreen >= 300 || SAVED_STATE.previousScreen >= 300) {
 +		SAVED_STATE.currentScreen =
 +		    isDigimonRecruited(20) || isDigimonRecruited(DIGIMON_MONZAEMON) || readPStat(1) >= 50 ? 205 : 218;
