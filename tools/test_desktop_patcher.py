@@ -443,6 +443,41 @@ class Packages(unittest.TestCase):
         self.env.stop()
         self.td.cleanup()
 
+    def test_replace_dir_retries_access_denied_on_windows(self):
+        (self.dir / 'a').mkdir()
+        real = os.replace
+        calls = []
+
+        def flaky(src, dst):
+            calls.append(src)
+            if len(calls) < 3:
+                raise PermissionError(5, 'Access is denied', src)
+            return real(src, dst)
+        with patch.object(desktop.os, 'name', 'nt'), patch.object(desktop.os, 'replace', flaky), \
+                patch.object(desktop.time, 'sleep'):
+            desktop.replace_dir(str(self.dir / 'a'), str(self.dir / 'b'))
+        self.assertEqual(len(calls), 3)
+        self.assertTrue((self.dir / 'b').is_dir())
+        with patch.object(desktop.os, 'name', 'posix'), \
+                patch.object(desktop.os, 'replace', Mock(side_effect=PermissionError(13, 'no'))):
+            with self.assertRaises(PermissionError):
+                desktop.replace_dir(str(self.dir / 'b'), str(self.dir / 'c'))
+
+    def test_stale_downloads_removed_and_read_only_tree_removed(self):
+        root = self.dir / 'packages'
+        old, new = root / 'download-old', root / 'download-new'
+        for d in (old, new):
+            (d / 'package').mkdir(parents=True)
+            (d / 'package' / 'f').write_text('x')
+        os.utime(old, (1, 1))
+        desktop.clean_stale_downloads(str(root))
+        self.assertFalse(old.exists())
+        self.assertTrue(new.exists())
+        (new / 'package' / 'f').chmod(0o400)
+        (new / 'package').chmod(0o500)
+        desktop.remove_tree(str(new))
+        self.assertFalse(new.exists())
+
     def test_unpack_checks_every_file(self):
         tar = self.dir / 'p.tar.gz'
         tarball(tar, PACKAGE)

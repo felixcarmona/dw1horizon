@@ -552,7 +552,7 @@ def unpack_package(archive, dest, checksums=None):
                                                              ('different', wrong)) if v))
         if not os.path.isfile(os.path.join(tmp, 'manifest.json')) or not os.path.isfile(os.path.join(tmp, 'dwpatch.py')):
             raise Problem('app.packageBad', detail='no manifest.json or dwpatch.py')
-        os.replace(tmp, dest)
+        replace_dir(tmp, dest)
     except BaseException:
         shutil.rmtree(tmp, ignore_errors=True)
         raise
@@ -586,6 +586,50 @@ def cached_packages():
     return sorted(out, key=lambda i: version_key(i['version'] or ''), reverse=True)
 
 
+def remove_tree(path, tries=20):
+    """shutil.rmtree that does not hide a failure: a leftover folder at the target makes the rename onto it fail with the
+    same "Access is denied". Read-only files are made writable; a file an antivirus holds is tried again for a while."""
+    def writable(func, p, _exc):
+        os.chmod(p, 0o700)
+        func(p)
+    for k in range(tries):
+        try:
+            if os.path.lexists(path):
+                shutil.rmtree(path, onerror=writable)
+            return
+        except OSError:
+            if k == tries - 1:
+                raise
+            time.sleep(min(0.25 * (k + 1), 1.5))
+
+
+def replace_dir(src, dst, tries=40):
+    """os.replace for a folder. Windows refuses to rename a folder while anything holds a file inside it open (an antivirus
+    scanning what was just written, the search indexer): PermissionError "Access is denied". That passes in seconds, so it
+    is retried for about a minute before it is the player's problem."""
+    for k in range(tries):
+        try:
+            return os.replace(src, dst)
+        except PermissionError:
+            if os.name != 'nt' or k == tries - 1:
+                raise
+            time.sleep(min(0.25 * (k + 1), 1.5))
+
+
+def clean_stale_downloads(root, older=3600):
+    """The download-* work folders a stopped or killed run left in the packages folder (install_release removes its own on
+    the way out). Only those untouched for `older` seconds: another window may be downloading right now."""
+    now = time.time()
+    for name in os.listdir(root):
+        p = os.path.join(root, name)
+        if name.startswith('download-') and os.path.isdir(p):
+            try:
+                if now - os.path.getmtime(p) > older:
+                    shutil.rmtree(p, ignore_errors=True)
+            except OSError:
+                pass
+
+
 def install_release(release, progress=None, cancel=None, keep=2):
     """Download the release's package and checksums, verify, unpack into the cache -> package_info. Keeps the
     newest `keep` packages."""
@@ -598,10 +642,11 @@ def install_release(release, progress=None, cancel=None, keep=2):
     previous = dest + '.previous'
     # Recover if the app stopped between the two directory renames.
     if not os.path.exists(dest) and os.path.isdir(previous):
-        os.replace(previous, dest)
+        replace_dir(previous, dest)
     cached = os.path.isfile(os.path.join(dest, 'manifest.json'))
     if not cached:
-        shutil.rmtree(dest, ignore_errors=True)
+        remove_tree(dest)
+    clean_stale_downloads(root)
     work = tempfile.mkdtemp(prefix='download-', dir=root)
     try:
         sums = download(a[CHECKSUMS_ASSET]['url'], os.path.join(work, CHECKSUMS_ASSET), cancel=cancel)
@@ -652,12 +697,12 @@ def install_release(release, progress=None, cancel=None, keep=2):
             json.dump(checksums, f, sort_keys=True)
         if cached:
             shutil.rmtree(previous, ignore_errors=True)
-            os.replace(dest, previous)
+            replace_dir(dest, previous)
         try:
-            os.replace(staged, dest)
+            replace_dir(staged, dest)
         except BaseException:
             if cached:
-                os.replace(previous, dest)
+                replace_dir(previous, dest)
             raise
         shutil.rmtree(previous, ignore_errors=True)
     except Exception as e:

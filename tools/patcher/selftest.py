@@ -62,6 +62,10 @@ WORKER = '''
 import multiprocessing, os, sys
 
 def square(conn):
+    # (what a derive step's process does: print and flush; in the windowed app a spawned process has no console, so
+    # its streams start as None, which killed every step of 0.0.15 and left the build waiting)
+    print('in the worker', flush=True)
+    sys.stdout.flush(); sys.stderr.flush(); sys.stderr.write('')
     n = conn.recv()
     conn.send((n * n, os.getpid()))
     conn.close()

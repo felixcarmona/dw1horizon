@@ -27,7 +27,24 @@ if __name__ == '__main__':
         if getattr(sys, _name) is None:
             setattr(sys, _name, open(os.devnull, 'w', encoding='utf-8'))
     _trace('start')
-    multiprocessing.freeze_support()                     # (a frozen spawn child runs its work and exits here)
+    try:
+        multiprocessing.freeze_support()                 # (a frozen spawn child runs its work and exits here)
+    except SystemExit:
+        raise
+    except BaseException:
+        # A spawned child that fails outside multiprocessing's own error handling (its unpickling, an import, a report that
+        # cannot be written) would reach the bootloader's "Unhandled exception in script" box: a modal window nobody sees,
+        # the process alive behind it, its pipe never closing, and the build waiting for ever on a result that cannot come
+        # (seen: a hang at 10 % for over an hour). Leave at once instead, so the build ends with "stopped without a result".
+        if any(a.startswith('--multiprocessing-fork') for a in sys.argv[1:]):
+            try:
+                import tempfile, traceback
+                with open(os.path.join(tempfile.gettempdir(), 'horizon-patcher-child-error.txt'), 'a', encoding='utf-8') as _f:
+                    _f.write(f'process {os.getpid()}\n{traceback.format_exc()}\n')
+            except BaseException:
+                pass
+            os._exit(1)
+        raise
     _trace('past freeze_support')
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import desktop as _desktop
