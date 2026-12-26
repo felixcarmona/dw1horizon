@@ -1820,5 +1820,12 @@
  "main.QOL_STR_REST_HOURS": " horas",
  "main.QOL_STR_REST_AND": " e ",
  "shop.STR_REST_HOUR": "Acordar às",
- "shop.STR_REST_DAYS": "Dias de descanso"
+ "shop.STR_REST_DAYS": "Dias de descanso",
+ "screen.caption.net_harbor": "Porto Rede",
+ "screen.caption.the_torn_net": "A Rede Rasgada",
+ "screen.caption.shipyard": "Estaleiro",
+ "screen.caption.breakwater": "Quebra-mar",
+ "screen.caption.reef": "Recife",
+ "screen.caption.sea_cave": "Caverna Marinha",
+ "screen.caption.deep_grotto": "Gruta Profunda"
 }

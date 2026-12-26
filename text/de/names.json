@@ -1820,5 +1820,12 @@
  "main.QOL_STR_REST_HOURS": " Stunden",
  "main.QOL_STR_REST_AND": " und ",
  "shop.STR_REST_HOUR": "Aufwachen um",
- "shop.STR_REST_DAYS": "Tage Ruhe"
+ "shop.STR_REST_DAYS": "Tage Ruhe",
+ "screen.caption.net_harbor": "Netzhafen",
+ "screen.caption.the_torn_net": "Das Zerrissene Netz",
+ "screen.caption.shipyard": "Werft",
+ "screen.caption.breakwater": "Wellenbrecher",
+ "screen.caption.reef": "Riff",
+ "screen.caption.sea_cave": "Meereshöhle",
+ "screen.caption.deep_grotto": "Tiefe Grotte"
 }

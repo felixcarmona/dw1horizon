@@ -1820,5 +1820,12 @@
  "main.QOL_STR_REST_HOURS": " jam",
  "main.QOL_STR_REST_AND": " dan ",
  "shop.STR_REST_HOUR": "Bangun jam",
- "shop.STR_REST_DAYS": "Hari istirahat"
+ "shop.STR_REST_DAYS": "Hari istirahat",
+ "screen.caption.net_harbor": "Pelabuhan Jaring",
+ "screen.caption.the_torn_net": "Jaring Robek",
+ "screen.caption.shipyard": "Galangan Kapal",
+ "screen.caption.breakwater": "Pemecah Ombak",
+ "screen.caption.reef": "Karang",
+ "screen.caption.sea_cave": "Gua Laut",
+ "screen.caption.deep_grotto": "Gua Dalam"
 }

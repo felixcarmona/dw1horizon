@@ -1820,5 +1820,12 @@
  "main.QOL_STR_REST_HOURS": "時間",
  "main.QOL_STR_REST_AND": "と",
  "shop.STR_REST_HOUR": "起きる時刻",
- "shop.STR_REST_DAYS": "休む日数"
+ "shop.STR_REST_DAYS": "休む日数",
+ "screen.caption.net_harbor": "ネットハーバー",
+ "screen.caption.the_torn_net": "やぶれたあみ",
+ "screen.caption.shipyard": "造船所",
+ "screen.caption.breakwater": "ぼうはてい",
+ "screen.caption.reef": "がんしょう",
+ "screen.caption.sea_cave": "海の洞窟",
+ "screen.caption.deep_grotto": "深き洞窟"
 }

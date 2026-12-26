@@ -1820,5 +1820,12 @@
  "main.QOL_STR_REST_HOURS": " hores",
  "main.QOL_STR_REST_AND": " i ",
  "shop.STR_REST_HOUR": "Despertar a les",
- "shop.STR_REST_DAYS": "Dies de repòs"
+ "shop.STR_REST_DAYS": "Dies de repòs",
+ "screen.caption.net_harbor": "Port Xarxa",
+ "screen.caption.the_torn_net": "La Xarxa Estripada",
+ "screen.caption.shipyard": "Drassana",
+ "screen.caption.breakwater": "Escullera",
+ "screen.caption.reef": "Escull",
+ "screen.caption.sea_cave": "Cova Marina",
+ "screen.caption.deep_grotto": "Gruta Profunda"
 }

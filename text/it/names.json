@@ -1820,5 +1820,12 @@
  "main.QOL_STR_REST_HOURS": " ore",
  "main.QOL_STR_REST_AND": " e ",
  "shop.STR_REST_HOUR": "Sveglia alle",
- "shop.STR_REST_DAYS": "Giorni di riposo"
+ "shop.STR_REST_DAYS": "Giorni di riposo",
+ "screen.caption.net_harbor": "Porto Rete",
+ "screen.caption.the_torn_net": "La Rete Strappata",
+ "screen.caption.shipyard": "Cantiere navale",
+ "screen.caption.breakwater": "Frangiflutti",
+ "screen.caption.reef": "Scogliera",
+ "screen.caption.sea_cave": "Grotta marina",
+ "screen.caption.deep_grotto": "Grotta profonda"
 }

@@ -1820,5 +1820,12 @@
  "main.QOL_STR_REST_HOURS": " heures",
  "main.QOL_STR_REST_AND": " et ",
  "shop.STR_REST_HOUR": "Réveil à",
- "shop.STR_REST_DAYS": "Jours de repos"
+ "shop.STR_REST_DAYS": "Jours de repos",
+ "screen.caption.net_harbor": "Port-Filet",
+ "screen.caption.the_torn_net": "Le Filet déchiré",
+ "screen.caption.shipyard": "Chantier naval",
+ "screen.caption.breakwater": "Brise-lames",
+ "screen.caption.reef": "Récif",
+ "screen.caption.sea_cave": "Grotte marine",
+ "screen.caption.deep_grotto": "Grotte profonde"
 }

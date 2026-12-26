@@ -1820,5 +1820,12 @@
  "main.QOL_STR_REST_HOURS": " horas",
  "main.QOL_STR_REST_AND": " y ",
  "shop.STR_REST_HOUR": "Despertar a las",
- "shop.STR_REST_DAYS": "Días de reposo"
+ "shop.STR_REST_DAYS": "Días de reposo",
+ "screen.caption.net_harbor": "Puerto Red",
+ "screen.caption.the_torn_net": "La Red Rota",
+ "screen.caption.shipyard": "Astillero",
+ "screen.caption.breakwater": "Rompeolas",
+ "screen.caption.reef": "Arrecife",
+ "screen.caption.sea_cave": "Cueva Marina",
+ "screen.caption.deep_grotto": "Gruta Profunda"
 }
