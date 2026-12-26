@@ -1,15 +1,15 @@
-From 720c1a7e4b3bbeff36cba94cc09f959874f5e624 Mon Sep 17 00:00:00 2001
+From c101a7edb5f2c5b8f98c8f37a8c92b2e5e982005 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Sat, 26 Dec 2026 13:10:34 +0000
-Subject: [PATCH] Net Harbor prototype: fishing on the Pier (screen 369) with
- three sea fish
+Subject: [PATCH] Net Harbor: fishing on the Dock (screen 300) with three sea
+ fish
 
-setUpFishingMap opens the gate for screen 369 and FISH_init takes the Pier's own FISH_PIER_MAP_DATA: its fish kinds (items 144..146, a size range and a bait each), a bait ladder of bite chances (any other bait, a Digisardine, a Digimackerel), three spots and a water test. FishingMapData gains kinds, kindCount and bite (NULL / 0 = the lake's tables, six kinds); the lake maps' data is unchanged. The catch gives the kind's item, the Pier keeps its own size records (FISH_PIER_RECORD, 3 x i16), the caught fish's float shows as the lake's first three fish.
+setUpFishingMap opens the gate for screen 300 and FISH_init takes the Pier's own FISH_PIER_MAP_DATA: its fish kinds (items 144..146, a size range and a bait each), a bait ladder of bite chances (any other bait, a Digisardine, a Digimackerel), three spots and a water test. FishingMapData gains kinds, kindCount and bite (NULL / 0 = the lake's tables, six kinds); the lake maps' data is unchanged. The catch gives the kind's item, the Pier keeps its own size records (FISH_PIER_RECORD, 3 x i16), the caught fish's float shows as the lake's first three fish.
 ---
  include/dw/fish.h |   4 ++
- src/fish/fish.c   | 111 ++++++++++++++++++++++++++++++++++++++++------
+ src/fish/fish.c   | 109 ++++++++++++++++++++++++++++++++++++++++------
  src/main/fish.c   |   3 +-
- 3 files changed, 103 insertions(+), 15 deletions(-)
+ 3 files changed, 102 insertions(+), 14 deletions(-)
 
 diff --git a/include/dw/fish.h b/include/dw/fish.h
 index 8c1d0569..1f447b5d 100644
@@ -27,7 +27,7 @@ index 8c1d0569..1f447b5d 100644
  
  typedef struct {
 diff --git a/src/fish/fish.c b/src/fish/fish.c
-index 2f9c9810..e6de79fc 100644
+index 2f9c9810..70eb86e0 100644
 --- a/src/fish/fish.c
 +++ b/src/fish/fish.c
 @@ -96,6 +96,8 @@ extern char FISH_PATH_SEADRAMON_MODEL[];
@@ -73,15 +73,6 @@ index 2f9c9810..e6de79fc 100644
  int32_t FISH_panCameraTo(int32_t radius, VECTOR *pos, int32_t maxDX, int32_t maxDY)
  {
  	SVECTOR v;
-@@ -2143,7 +2158,7 @@ void FISH_drawTensionGauge(void)
- 	FISH_drawSprite2D(MAIN_D_80134974[0], MAIN_D_80134974[1], 0xa,
- 	                  &FISH_SPRITES[31], 0x1000, 0x1000, 0, 0x808080, 0);
- 	n = FISH_remapClamped(t->level, -t->limit, t->limit, 0, 9);
--	for (i = 0; i < n; i++) {
-+	for (i = 0; i < FISH_kindCount(); i++) {
- 		FISH_drawSprite2D(MAIN_D_80134974[0] + i * 3, MAIN_D_80134974[1], 9, &FISH_SPRITES[32],
- 		                  0x1000, 0x1000, 0, *(int32_t *)&t->color, 0);
- 	}
 @@ -2308,8 +2323,16 @@ void FISH_drawBaitSprite(void)
  	prim = (POLY_FT4 *)GsGetWorkBase();
  	*(int32_t *)&prim->r0 = 0x808080;
@@ -178,7 +169,7 @@ index 2f9c9810..e6de79fc 100644
 -		FISH_RECORD_SIZE[FISHING_DATA_PTR->hooked.fish.kind] = FISHING_DATA_PTR->hooked.fish.size;
 -		newRecord = 1;
 +	{ /* MOD (Net Harbor prototype): the Pier keeps its own records */
-+		int16_t *record = (FISHING_DATA_PTR->mapId == 369) ? FISH_PIER_RECORD : FISH_RECORD_SIZE;
++		int16_t *record = (FISHING_DATA_PTR->mapId == 300) ? FISH_PIER_RECORD : FISH_RECORD_SIZE;
 +
 +		if (FISHING_DATA_PTR->hooked.fish.size > record[FISHING_DATA_PTR->hooked.fish.kind]) {
 +			record[FISHING_DATA_PTR->hooked.fish.kind] = FISHING_DATA_PTR->hooked.fish.size;
@@ -191,7 +182,7 @@ index 2f9c9810..e6de79fc 100644
  
  void FISH_init(void)
  {
-+	if (FISHING_DATA_PTR->mapId == 369) { /* MOD (Net Harbor prototype): the Pier; main only opens the gate */
++	if (FISHING_DATA_PTR->mapId == 300) { /* MOD (Net Harbor prototype): the Pier; main only opens the gate */
 +		FISHING_DATA_PTR->mapData = &FISH_PIER_MAP_DATA;
 +	}
  	FISHING_DATA_PTR->fishingDisabled = 0;
@@ -202,7 +193,7 @@ index 2f9c9810..e6de79fc 100644
  {
  }
 +
-+/* MOD (Net Harbor prototype): the Pier (screen 369), a grey-box fishing screen with three sea fish. Screen points are the
++/* MOD (Net Harbor prototype): the Pier (screen 300, the Dock's water), a grey-box fishing screen with three sea fish. Screen points are the
 + * background's pixel minus half its size (384 x 256): the water is the rows above 134, the pier below. Items 144..146
 + * (Digisardine, Digimackerel, Digituna); a fish comes to the float only with its bait (sardine: any; mackerel: a
 + * Digisardine; tuna: a Digimackerel). Seadramon never comes (both times 9999). */
@@ -228,7 +219,7 @@ index 2f9c9810..e6de79fc 100644
 +};
 +
 +FishingMapData FISH_PIER_MAP_DATA = {
-+	369,
++	300,
 +	0,
 +	0x00003800,
 +	0x00000023,
@@ -249,7 +240,7 @@ index 2f9c9810..e6de79fc 100644
 +	FISH_PIER_BITE,
 +};
 diff --git a/src/main/fish.c b/src/main/fish.c
-index 244860e1..7a300daf 100644
+index 244860e1..efc07d36 100644
 --- a/src/main/fish.c
 +++ b/src/main/fish.c
 @@ -15,6 +15,7 @@ extern int32_t FISHING_MAP_COUNT;
@@ -265,7 +256,7 @@ index 244860e1..7a300daf 100644
  
  	deinitializeFishing();
 -	if (mapId == 8 || mapId == 6) {
-+	if (mapId == 8 || mapId == 6 || mapId == 369) { /* MOD (Net Harbor prototype): 369 = the Pier; FISH_init picks its data */
++	if (mapId == 8 || mapId == 6 || mapId == 300) { /* MOD (Net Harbor prototype): 300 = the Dock; FISH_init picks its data */
  		loadDynamicLibrary(FISH_REL, &loadComplete, 0, NULL, NULL);
  
  		for (i = 0; i < FISHING_MAP_COUNT; i++) {

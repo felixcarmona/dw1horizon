@@ -1,4 +1,4 @@
-From 0605c4277e2d5be1474b53d590558598803e414b Mon Sep 17 00:00:00 2001
+From 6f9a40642d2d1a32c4e898275a1fcbfd9683e883 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Sat, 26 Dec 2026 13:23:44 +0000
 Subject: [PATCH] Net Harbor prototype: the Pier's fish records are saved
@@ -22,7 +22,7 @@ index bfb9d562..c7a8ea54 100644
  #define SAVE_TAG_REQUIRED		0x8000
  #define SAVE_TAG_TECHNIQUE_LAYOUT	0x8003 /* u8: 1 = option A animation slots, 2 = and the learned bits 64..87 are the new rows' techniques, 3 = and 88..103; required to prevent silent downgrade substitution */
 diff --git a/src/main/main_menu.c b/src/main/main_menu.c
-index 0644565a..902468aa 100644
+index bfbd17ec..600c64b0 100644
 --- a/src/main/main_menu.c
 +++ b/src/main/main_menu.c
 @@ -246,13 +246,14 @@ typedef struct {
