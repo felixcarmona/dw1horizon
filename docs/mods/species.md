@@ -407,7 +407,11 @@ and screen transitions on the integrated disc with the original 2 MB settings.
   The intro name tables (`STD_INTRO_DIGIMON_NAMES` 0..111,
   `VS__INTRO_DIGIMON_NAMES` 0..115) still read row 0 (a blank name) for another
   type; a VS registration of a species >= 256 is stored as the original it is
-  based on (the record has a byte).
+  based on (the record has a byte). The tournament intro's stats page (the six
+  bars before a match, for the partner and then the opponent) therefore also
+  writes the species name as text above the labels (`STD_addIntroStats` into
+  row 72 of the text area, shown by `STD_renderIntroStats`), in the active
+  language and the labels' font; the VS intro has no such line.
 - **Shop stock** (`TRIGGER_SHOP_STOCK_BASE` + item) is not a species flag:
   items stay at 128 (`NUM_ITEMS`).
 - A record not cached when first needed (a species shown in a menu without
