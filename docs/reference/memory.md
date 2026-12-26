@@ -897,7 +897,10 @@ per `LOAD_DIGIMON` and one per setup placement; `UNLOAD_DIGIMON` takes one away 
 none; a script's `SET_DIGIMON` of a resident model adds its instance and no user (measured on the summit scene);
 `UNLOAD_ENTITY` drops one slot's instance; the entry section (254) runs first. Not followed: a model one event loads
 for the next, and counters. A screen without room fails the build; `tools/dws/script-heap-known.json` lists the screens
-that were short when the check began (let through with a warning, remove each when fixed).
+known to be short (let through with a warning, remove each when fixed); it is empty now. The check's first run found script 162
+(upper File City, screens 168-179) short with Myotismon's night visit placed during the Greymon challenge: measured on the
+v0.0.15 disc (hour 2, triggers 87, 224, 727) the heap held 50,568 bytes at the scene and Greymon took 49,936, leaving 632; the
+visit is now placed after that scene's return in L231.
 
 **The sweep** (`docs/data/memory-budget.csv`): one row per screen at 12:00, plus 20:00 for the screens whose setup
 changes with the hour, measured on the original executable from an early-game save (the save's triggers decide which
