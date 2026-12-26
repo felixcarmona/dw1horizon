@@ -33,6 +33,7 @@
 | [mods/technique-rows.md](mods/technique-rows.md) | the five new technique rows (Darkness, Light, Water, Weapon, Earth): techniques, healing, effects, cups |
 | [mods/options.md](mods/options.md) | the OPTIONS menu and how to add a setting |
 | [mods/new-maps.md](mods/new-maps.md) | new screen authoring, foreground cut-outs, collision and 2 MB acceptance |
+| [mods/map-art.md](mods/map-art.md) | the art side of a new map: donor, camera, briefing the image model, time of day, cut-outs, animated pieces |
 | [mods/maps.md](mods/maps.md) | low-level map formats and inspection (`tools/dwmap.py`) |
 | [mods/models.md](mods/models.md) | Digimon models and textures (`tools/mmd.py`) |
 | [mods/model-sizes.md](mods/model-sizes.md) | Changing a Digimon's size or proportions, with previews (`tools/models/preview.py`) |
