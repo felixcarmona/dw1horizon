@@ -1,0 +1,84 @@
+From 628754aa06fb7e237e29988b618e180090e9ddfe Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 26 Dec 2026 15:18:16 +0000
+Subject: [PATCH] V-H Cup: it opens once the game is finished (requirement kind
+ 100 reads the ending's flag), not when its residents are recruited
+
+---
+ include/dw/cup_rules.h |  1 -
+ src/dget/dget.c        | 40 ++++------------------------------------
+ 2 files changed, 4 insertions(+), 37 deletions(-)
+
+diff --git a/include/dw/cup_rules.h b/include/dw/cup_rules.h
+index 0a7457df..44b0b912 100644
+--- a/include/dw/cup_rules.h
++++ b/include/dw/cup_rules.h
+@@ -41,7 +41,6 @@ enum {
+ #define CUP_TAG_SPECIALTY(tag)	((tag) >> 19 & 15)
+ #define CUP_TAG_LEVEL(tag)	((tag) >> 15 & 7)
+ #define CUP_TAG_V_H_LIST	(1 << 24) /* the Version H Cup's twenty species (content/tables/cup-types.json) */
+-#define CUP_TAG_V_H_RECRUIT	(1 << 25) /* of them, the ones the player recruits (a city resident): the cup opens once all are recruited */
+ #define CUP_TAG_BEETLE_RIVAL	(1 << 13) /* a Beetle-type partner species of Rookie, Champion or Ultimate: the Beetle Cup's six rivals (species.py cup_tag) */
+ #define CUP_TAG_FINALIST	(1 << 14) /* the species the final of a CUP_RULE_TAG_FINAL cup is drawn from (HerculesKabuterimon, GranKuwagamon) */
+ #define CUP_TAG_RECRUIT		(1 << 12) /* a species obtained by recruiting an NPC (city-residents.json): a rival of the rule cups (Grade, attribute, Field, specialty, type) only once recruited */
+diff --git a/src/dget/dget.c b/src/dget/dget.c
+index 3c8acb13..ef438540 100644
+--- a/src/dget/dget.c
++++ b/src/dget/dget.c
+@@ -637,7 +637,7 @@ int32_t tournamentCheckFair(uint8_t value)
+ 	return cupListHasType(typePtr, PARTNER_ENTITY.digimonEntity.entity.type, 1);
+ }
+ 
+-#define CUP_REQ_TAG_RECRUITED	100	/* the requirement kind (third byte of the requirement block) of the Version H Cup */
++#define CUP_REQ_GAME_BEATEN	100	/* the requirement kind (third byte of the requirement block) of the Version H Cup */
+ 
+ int32_t isTournamentEnabled(uint8_t tournament)
+ {
+@@ -662,41 +662,9 @@ int32_t isTournamentEnabled(uint8_t tournament)
+ 		return 1;
+ 	}
+ 
+-	/* MOD (Version H Cup): open once every species of the cup's list that the player recruits (cup-tag bit CUP_TAG_V_H_RECRUIT,
+-	 * from content/tables/cup-types.json) is recruited; ids past 253 cannot stand in a list, so the cup tags are read */
+-	if (reqType == CUP_REQ_TAG_RECRUITED) {
+-		uint32_t *sector;
+-		uint32_t ref;
+-		uint32_t tag;
+-		int32_t k;
+-		int32_t i;
+-		int32_t open;
+-
+-		open = 1;
+-		sector = (uint32_t *)allocateArray(0x800);
+-		if (sector == NULL) { /* MOD (Version H Cup): no memory to read the list in: closed for now */
+-			return 0;
+-		}
+-		while (isFileReadQueueBusy()) {
+-			tickFileReadQueue(0);
+-		}
+-		readFileSectors(SPECIES_FILE_NAME, sector, 0, 1);
+-		ref = sector[SPECIES_HEADER_CUP_TAGS / 4];
+-		if (sector[0] != 0x49474944 || ref == 0) {
+-			open = 0;
+-		}
+-		for (k = 0; open != 0 && k < (int32_t)(ref >> 24); k++) {
+-			readFileSectors(SPECIES_FILE_NAME, sector, (ref & 0xffffff) + k, 1);
+-			for (i = 0; i < CUP_TAGS_PER_SECTOR; i++) {
+-				tag = sector[i];
+-				if ((tag & CUP_TAG_V_H_RECRUIT) != 0 && !isDigimonRecruited(k * CUP_TAGS_PER_SECTOR + i)) {
+-					open = 0;
+-					break;
+-				}
+-			}
+-		}
+-		freeArray(sector);
+-		return open;
++	/* MOD (Version H Cup): open once the game is finished (the ending's flag, the one the post-game scripts read) */
++	if (reqType == CUP_REQ_GAME_BEATEN) {
++		return isTriggerSet(TRIGGER_50);
+ 	}
+ 
+ 	triggerCount = 0;
+-- 
+2.55.0
+

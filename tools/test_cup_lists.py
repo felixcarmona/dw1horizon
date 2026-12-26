@@ -67,11 +67,14 @@ def cup_lists(text, parts=(1, 2)):
     return [tuple(read(entries[4 * c + p]) for p in parts) for c in range(len(CUPS))]
 
 
-def cup_opens(requirement, last, set_):
-    """isTournamentEnabled (dget.c) for the resident triggers `set_` (ids), `last` being the cup's last list."""
+def cup_opens(requirement, last, set_, beaten=False):
+    """isTournamentEnabled (dget.c) for the resident triggers `set_` (ids), `last` being the cup's last list, `beaten` the
+    ending's flag (trigger 50, engine.game_beaten), which kind 100 (the VH Cup, since 2026-12-26) asks for."""
     least, wins, kind = requirement
-    if least == 0 or kind == 100:
+    if least == 0:
         return True
+    if kind == 100:
+        return beaten
     # the first count: the list's own ids, or every flag when it is empty
     if sum(t in set_ for t in last) < least if last else len(set_) < least:
         return False
@@ -238,9 +241,10 @@ class CupLists(unittest.TestCase):
         # the entrants stay the Champion-and-up partner species of the type (the type-cup test above); the rival list never lets one in
         self.assertEqual(self.holds([RULE_MARK, 8, 31], next(iter(finalists))), True)
 
-    def test_version_h_cup_takes_exactly_its_twenty_and_opens_with_the_recruitable_ones(self):
+    def test_version_h_cup_takes_exactly_its_twenty_and_opens_when_the_game_is_finished(self):
         # 2026-12-17 (Panon): entrants and rivals are the same twenty species (rule kind 9, bit 24); the cup opens once every
-        # one of them the player recruits (a city resident: bit 25, 19 of the 20) is recruited (Zudomon is one since the recruit changes)
+        # one of them the player recruits was recruited; since 2026-12-26 (content reset: the 19 recruits are gone) it opens when the
+        # game is finished (requirement kind 100, trigger 50). Bit 25 is retired: no species carries it, the list stays as the slot
         import json
         types = json.load(open(ROOT / 'content/tables/cup-types.json'))
         names = ('Veemon Hawkmon Armadillomon Candlemon Mushroomon Floramon Tapirmon Kotemon Bearmon Digmon Wizardmon Starmon '
@@ -250,16 +254,15 @@ class CupLists(unittest.TestCase):
         self.assertEqual(sorted(types['versionH']), want)
         self.assertEqual(sorted(self.entrants('VersionH')), want)
         self.assertEqual(self.lists[CUPS.index('VersionH')][1], [RULE_MARK, 9, 24])
-        residents = {r['id'] for r in json.load(open(ROOT / 'content/tables/city-residents.json'))}
-        residents |= RETIRED       # 2026-12-26 (content reset): the nineteen left the roster and stay recruit-only; the cup stays closed
-        self.assertEqual(sorted(types['versionHRecruit']), sorted(set(want) & residents))
-        self.assertEqual(len(types['versionHRecruit']), 19)
+        self.assertNotIn('versionHRecruit', types)
+        self.assertEqual(types['unused25'], [])
+        self.assertEqual(list(k for k in types if not k.startswith('_')).index('filth'), 3)   # bit 26: unchanged
         for view in [SCRIPT] + COPIES:
             lists = cup_lists(view.with_suffix('.py').read_text(), (0, 3))
             self.assertEqual(lists[CUPS.index('VersionH')][0], [1, 0, 100], view)
         for t in want:       # the arena draws only species it may raise: every one of them is a rival species
             self.assertTrue(S.cup_tag(self.species[t], True) >> 24 & 1)
-            self.assertEqual(S.cup_tag(self.species[t]) >> 25 & 1, int(t in types['versionHRecruit']))
+            self.assertEqual(S.cup_tag(self.species[t]) >> 25 & 1, 0)
 
     def test_machinedramon_enters_the_metalic_cup(self):
         machinedramon = next(t for t, s in self.species.items() if s['name'] == 'Machinedramon')
@@ -300,12 +303,13 @@ class CupLists(unittest.TestCase):
         # A cup is listed only when its requirement (minimum, wins, kind) holds: isTournamentEnabled (dget.c, as patched),
         # modelled by cup_opens below. The build sets the triggers 200 + id below 112 only for city residents (lower.py,
         # recruit and recruitable), so every requirement must be met by the residents alone. Not modelled: kind 2 also
-        # counts the screen's own list (the original's), and kind 100 (the VH cup) reads the cup tags of DIGI.DAT.
+        # counts the screen's own list (the original's). Kind 100 (the VH Cup) asks for the ending: closed until the game is finished.
         from dws import recruitment
         set_ = {t for t in recruitment.roster() if t < 112}
         for view in [SCRIPT] + COPIES:
             for cup, (requirement, last) in zip(CUPS, cup_lists(view.with_suffix('.py').read_text(), (0, 3))):
-                self.assertTrue(cup_opens(requirement, last, set_), (view.parent.name, cup, requirement))
+                self.assertEqual(cup_opens(requirement, last, set_), requirement[2] != 100, (view.parent.name, cup, requirement))
+                self.assertTrue(cup_opens(requirement, last, set_, beaten=True), (view.parent.name, cup, requirement))
 
     def test_an_empty_requirement_list_counts_the_residents_up_to_the_kind(self):
         self.assertTrue(cup_opens([8, 4, 61], [], {1, 2, 3, 61, 100, 101, 102, 103}))
