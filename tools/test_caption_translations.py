@@ -1,8 +1,10 @@
 """Caption banks must cover every screen and survive the on-disc encoding."""
 import unittest
 from pathlib import Path
+import tempfile
 from unittest.mock import patch
 
+from tools import screens
 from tools.languages import CODES
 from tools.localize import captions
 
