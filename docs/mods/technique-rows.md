@@ -163,7 +163,7 @@ for a save made before them (Quick Slash, Rock Throw); the save's layout number 
 
 A species list can change between releases, and a save keeps its selected techniques as list positions. On every load
 a selected position whose technique the partner never learned is dropped (`dropUnlearnedSelections`); a partner left
-with none selects its first learned technique, and one that has learned nothing of its list keeps what it had.
+with none selects its first learned technique, and one that has learned nothing of its list keeps what it had. A selected position whose list entry no longer exists at all (Zudomon's list lost its last two in 0.0.15) is dropped too and never kept: the Techniques tab would read a technique name from past the table's end and hang.
 
 ## Effects
 
