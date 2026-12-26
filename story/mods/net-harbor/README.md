@@ -31,3 +31,18 @@ Build and reach the Dock: `ISOS=<isos>/digimon-world SOURCE_ISOS=<isos> python3 
 
 Pending: the reef's exit to the cave is always open (the tide gate comes with the story); one script per mod file when the
 story arrives (a `.py` lowers into one script).
+
+## Wild Digimon and heap
+
+Wilds (`wild.dws`, all range 800, each at least 1100 from every arrival): Breakwater 3 Ebidramon; Cave mouth 3 Scorpiomon + 1
+MarineDevimon; Gallery 3 MarineDevimon + 2 Scorpiomon. Measured with the full-language build (heap limit 197512 B):
+
+| screen | cast | peak B | margin B |
+|---|---|---|---|
+| 307 Breakwater | Ebidramon | 103520 | 93992 (estimate) |
+| 305 Cave mouth | Scorpiomon, MarineDevimon | 178528 | 18984 (estimate) |
+| 308 Gallery | 3 MarineDevimon + 2 Scorpiomon | 187480 | 10032 (estimate) |
+
+Unplaced NPC casts, `membudget.path_cost` against the same limit (every Digimon placed at once):
+Dock Hookmon+Crabmon 36320 free; Plaza Gomamon+Syakomon+Otamamon 22328; Tavern Octomon 98328; Grotto MetalSeadramon 114272;
+Reef ShellNumemon+Submarimon+Divermon -19368 (does not fit); Shipyard Hookmon+Gizamon x2+Gesomon -60632 (does not fit).

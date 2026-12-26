@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The recipe of a Net Harbor build: tools/derive/recipes/everything.json (read now, so it never drifts from it) with
-the nine port screens (screens/*.json, maps/harbor.py) added, English only, and this mod's dev hook (Tokomon warps to the
+the nine port screens (screens/*.json, maps/harbor.py) and their wild Digimon (wild.dws) added, English only, and this mod's dev hook (Tokomon warps to the
 Dock) in place of the island mod's.
 
     python3 story/mods/net-harbor/make-recipe.py [OUT.json]       default build/net-harbor-recipe.json
@@ -15,8 +15,9 @@ def main(out):
         rec = json.load(f)
     rec['recipe'] = 'net-harbor'
     rec['about'] = 'The everything disc, English only, plus Net Harbor\'s nine grey-box screens (300-308) and the dev hook that reaches the Dock.'
-    rec['environment']['LANGS'] = ''
+    rec['environment']['LANGS'] = os.environ.get('NET_HARBOR_LANGS', '')   # English only; NET_HARBOR_LANGS=en,es,... for the heap check of the full-language build
     rec['story']['dev_sources'] = ['story/mods/net-harbor/dev/tokomon-hook.py']
+    rec['story']['sources'].append('story/mods/net-harbor/wild.dws')   # the port's wild Digimon (after the island mod's sources)
     rec['story']['dev_note'] = 'DEV=1: this mod\'s hook replaces the island mod\'s (two mods may not take over one hook)'
     maps = rec['maps']
     maps['screens_from'] = 'story/mods/net-harbor/screens/*.json'
