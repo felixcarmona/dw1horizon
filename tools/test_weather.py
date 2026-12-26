@@ -100,7 +100,7 @@ class WeatherTest(unittest.TestCase):
             n += 1
             self.assertIn(x.get('weather_group'), W.GROUP_NAMES, i)
             self.assertEqual(W.GROUPS[W.GROUP_NAMES.index(x['weather_group'])][1], x['climate'], i)
-        self.assertGreater(n, 20)
+        self.assertEqual(n, 0)      # 2026-12-26 (content reset): the story has no screens of its own now; a returning screen names its group
 
     def test_climate_without_a_group_is_refused(self):
         x = {'id': 400, 'file': 'X', 'day_night': True, 'climate': 'beetle', '_path': 'x.json'}

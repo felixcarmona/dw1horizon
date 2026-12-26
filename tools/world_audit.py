@@ -338,53 +338,13 @@ class World:
         return out
 
     def new_maps(self):
-        out = []
-        for p in sorted((ROOT / MOD / 'screens').glob('*.json')):
-            screen = json.loads(p.read_text())
-            i = screen['id']; self.names[i] = screen['caption']
-            candidates = list((ROOT / MOD / 'maps').glob('*-data.json'))
-            data = None
-            for c in candidates:
-                if c.stem == p.stem.split('-', 1)[1] + '-data': data = c; break
-            if i == 311: data = ROOT / MOD / 'maps/wall-of-hearts-data.json'
-            if i == 313: data = ROOT / MOD / 'maps/infinity-engine-data.json'
-            if i == 301: data = ROOT / MOD / 'maps/rift-data.json'
-            if i == 303: data = ROOT / MOD / 'maps/descent-data.json'
-            if data is None and i not in (302, 366, 367, 368):
-                self.unresolved.append(f'{p.relative_to(ROOT)}: no reviewed physical map source')
-            if data:
-                d = json.loads(data.read_text())
-                for k, w in enumerate(d.get('warps', [])):
-                    if w['targetMap'] >= 0 and 110 + k in d['collision']:
-                        if i in (310, 311) and k == 0:
-                            # wall-of-hearts.py overrides the old authoring JSON.
-                            w = dict(w, targetMap=97, targetExit=0)
-                        out.append(Edge(i, w['targetMap'], w['targetExit'], 'True', str(data.relative_to(ROOT)), 'map', k))
-        # Recipe constants for added exits on original maps, and the hand-built Shaft.
-        for p in sorted((ROOT / MOD / 'maps').glob('*.py')):
-            t = p.read_text(); constants = {}
-            for n in ast.parse(t).body:
-                if isinstance(n, ast.Assign):
-                    value = literal(n.value)
-                    for target in n.targets:
-                        if isinstance(target, ast.Name) and value is not None: constants[target.id] = value
-            if 'TARGET' in constants:
-                donor = re.search(r"src = extracted\('([^']+)'\)", t)
-                if donor:
-                    ids = [int(q.name.split('-', 1)[0]) for q in (ROOT / 'content/screens').glob('*.json')
-                           if json.loads(q.read_text()).get('file') == donor[1]]
-                    for i in ids:
-                        target, entry = constants['TARGET']
-                        # These recipes deliberately paint steps rather than exits.
-                        if p.stem not in ('koda03-passage', 'koda07-mouth', 'chka01-trapdoor'):
-                            out.append(Edge(i, target, entry, 'True', str(p.relative_to(ROOT)), 'map', constants.get('WARP', 1)))
-        out += [Edge(302, 48, 1, 'True', str(MOD / 'maps/shaft.py'), 'map', 0),
-                Edge(302, 300, 0, 'True', str(MOD / 'maps/shaft.py'), 'map', 1)]
-        return out
+        """The new screens' physical exits: none now (the new screens left the game, 2026-12-26); the retouches of original
+        maps that stay are modeled in graphs()."""
+        return []
 
     def graphs(self):
         base_paths = sorted(p.relative_to(ROOT) for p in (ROOT / 'story/base/zones').rglob('script.py'))
-        mod_paths = sorted(p.relative_to(ROOT) for folder in ('arcs', 'district', 'city') for p in (ROOT / MOD / folder).rglob('*.py')) + [MOD / 'early-game.py']
+        mod_paths = sorted(p.relative_to(ROOT) for folder in ('arcs', 'district', 'city') for p in (ROOT / MOD / folder).rglob('*.py'))
         hooks = Path('story/base/maphead/hooks.py')
         self.index(base_paths + mod_paths + [hooks])
         base = self.physical + self.script_edges(base_paths)
@@ -415,29 +375,16 @@ class World:
         horizon += self.gates(landings)
         horizon += self.new_maps() + self.script_edges(mod_paths)
         # Replacement collision tiles and variant aliases are part of the recipes.
-        horizon = [e for e in horizon if not (e.kind == 'map' and (e.source, e.slot) in {(14, 0), (34, 2), (41, 1), (303, 0), (233, 2), (21, 0), (19, 2)})]
-        horizon += [Edge(367, 14, 0, 'True', str(MOD / 'maps/stone-bridge.py'), 'map', 0),
-                    Edge(367, 44, 0, 'True', str(MOD / 'maps/stone-bridge.py'), 'map', 1),
-                    Edge(367, 34, 2, 'True', str(MOD / 'maps/stone-bridge.py'), 'map', 2)]
+        horizon = [e for e in horizon if not (e.kind == 'map' and (e.source, e.slot) in {(233, 2), (21, 0), (19, 2)})]
         # spore-area-link.py: the unused Spore Area variant (21) sits between 233 and the Plains (19).
         horizon += [Edge(233, 21, 0, 'True', str(MOD / 'maps/spore-area-link.py'), 'map', 2),
                     Edge(21, 233, 2, 'True', str(MOD / 'maps/spore-area-link.py'), 'map', 0),
                     Edge(19, 21, 2, 'True', str(MOD / 'maps/spore-area-link.py'), 'map', 2)]
-        # New variants use the existing screen's handlers and physical exits.
-        for variant, old in [(366, 129), (368, 42)]:
-            horizon += [Edge(variant, e.target, e.entry, e.condition, e.evidence, e.kind, e.slot, e.effects)
-                        for e in list(horizon) if e.source == old]
         revised = []
         for e in horizon:
             condition = e.condition
             if e.source == 92 and e.target == 97 and e.kind == 'map':
                 condition = either(condition, 'root3')
-            if e.source in range(168, 180) and e.target in (142, 152, 309):
-                # city-dock.py's earlier hooks return before all three menus.
-                # ferry_elapsed_days is the output of its dated countdown,
-                # not a new game flag or a persistent pstat.
-                available = '(not whamon_hurt and (not seadramon_chased or ferry_elapsed_days >= 5)) or (whamon_hurt and ferry_elapsed_days >= 10)'
-                condition = both(condition, available)
             revised.append(Edge(e.source, e.target, e.entry, condition, e.evidence, e.kind, e.slot, e.effects))
         represented = {e.evidence for e in revised}
         for path in mod_paths:
