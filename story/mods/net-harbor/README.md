@@ -1,6 +1,33 @@
-# Net Harbor (prototype)
+# Net Harbor
 
-Grey-box technical prototype for the Net Harbor arc: the fishing minigame on a new screen (the Pier, 369) with three
-new sea fish (items 144 Digisardine, 145 Digimackerel, 146 Digituna). Everything visual is a placeholder. The screen
-exists only in the `net-harbor-proto` recipe (`tools/derive/recipes/net-harbor-proto.json`) and is reached only by the
-dev hook (`dev/pier-hook.py`); build with `story/mods/net-harbor/build.sh` (add `DEV=1` for the hook).
+A post-game arc: a harbour town on the island's coast. This folder is phase 1, the **grey box**: the fishing patch and the
+nine port screens with flat placeholder pictures. Nothing else of the arc exists yet (no NPCs, story, fights, recruits).
+
+| Id | Screen | File | Donor | Blocks | Caption | Exits (warp: target screen / its warp) |
+|---|---|---|---|---|---|---|
+| 300 | Dock | DOCK01 | MAYO04B | 6x5 | Net Harbor | 0: Plaza / 0 |
+| 301 | Plaza | PLAZ01 | MAYO01 | 6x5 | Net Harbor | 0: Dock / 0, 1: Tavern / 0, 2: Shipyard / 0, 3: Breakwater / 0 |
+| 302 | Tavern | TAVN01 | ROOM05A | 4x3 | The Torn Net | 0: Plaza / 1 |
+| 303 | Shipyard | YARD01 | OMOC02 | 5x4 | Shipyard | 0: Plaza / 2 |
+| 304 | Reef | REEF01 | MAYO00 | 5x6 | Reef | 0: Breakwater / 1, 1: Cave mouth / 0 |
+| 305 | Cave mouth | COVE01 | TUNN07 | 7x4 | Sea Cave | 0: Reef / 1, 1: Gallery / 0 |
+| 306 | Deep Grotto | GROT01 | LEOM01 | 5x4 | Deep Grotto | 0: Gallery / 1 |
+| 307 | Breakwater | BRKW01 | MAYO02_2 | 5x6 | Breakwater | 0: Plaza / 3, 1: Reef / 0 |
+| 308 | Gallery | GALR01 | TUNN08 | 7x4 | Sea Cave | 0: Cave mouth / 1, 1: Grotto / 0 |
+
+- `maps/harbor.py` makes all nine from their donors (read from the player's own disc at build time) and draws the flat
+  pictures; the layout of each screen (floor, blocked, water, exits, in picture pixels) is its `SCREENS` entry. Real art
+  replaces `draw()`; the floors and exits stay or are retraced on the art. Every arrival has y = 0.
+- `screens/<id>-<name>.json`: each screen's declaration (caption, sound bank, weather group `drowned-shore`, day/night
+  palettes on the exteriors). `tims8`/`tims4` must equal the donor's (docs/data/map_files.csv).
+- Partner regions: the four exteriors like regions 4 and 9 (water species, Gomamon's line); the caves and interiors none.
+- `dev/tokomon-hook.py`: Tokomon in Jijimon's house warps to the Dock (dev builds only).
+- `make-recipe.py` makes `build/net-harbor-recipe.json` from `tools/derive/recipes/everything.json`: English only, the
+  nine screens added, this hook instead of the island mod's. The shipped recipe is untouched.
+- The fishing on the Dock (screen 300) is a decompilation patch in `mods/patches/` (see its index).
+
+Build and reach the Dock: `ISOS=<isos>/digimon-world SOURCE_ISOS=<isos> python3 -m tools.dev build --net-harbor --no-online-kits --name net-harbor`
+(or `story/mods/net-harbor/build.sh`, which needs `tools.dev`'s prepared tree), then talk to Tokomon in Jijimon's house.
+
+Pending: the reef's exit to the cave is always open (the tide gate comes with the story); one script per mod file when the
+story arrives (a `.py` lowers into one script).
