@@ -104,6 +104,11 @@ a model of `TAMER.DAT` like the rest.
   not in the main executable: they are linked at the tail of the EVL overlay (`look_ui` in `overlay.ld`), in memory the
   field leaves free. `modLookOverlay` reads that overlay when its marker word (`lookPageMagic`) is not there, so the page
   and the looks cost no heap. A colour change sends the sixteen words of the palette row to video memory; a hairstyle or face change reads the disc.
+- A look is made from his texture (0x4800 bytes) staged for the loading. In the world it is read into the world scratch
+  at `WORLD_SCRATCH_START`, the NPC stage's place: the heap of a tight screen (Green Gym 112 with three recruits has
+  5,160 bytes free) has no room for it, and a failed `malloc3` was a read into address 0. `lookTexture` drains the
+  file queue and the sound transfers and spoils the walk stage first, as `loadStagedNpcModel` does. Outside the world
+  (the new game's page) it is the heap, and a missing block there leaves the disc's tamer instead of reading into NULL.
 - Once a model has been drawn, the first header of each run of equal polygons holds the run's length, so the hair is
   found by position (the head's leading triangles in the hair's palette row, seven words each), never by walking header lengths.
 - The game draws one face of a polygon. The menu's close-up shows the hair from angles the field never does (under the
