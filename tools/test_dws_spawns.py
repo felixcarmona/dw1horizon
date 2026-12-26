@@ -78,7 +78,7 @@ class Spawns(unittest.TestCase):
             script, args = ctx.run.call_args.args
             self.assertEqual(script, 'tools/maps/check_pickups.py')
             self.assertEqual(args[:2], ['--screens', str(Path(tmp + '-maps') / 'screens')])
-            self.assertIn('story/mods/what-the-island-forgot/early-game.py', args)
+            self.assertIn('story/mods/what-the-island-forgot/city/jijimons-house.py', args)
         recipe = (root / 'tools/derive/recipes/everything.json').read_text()
         self.assertIn('"check": "pickups"', recipe)
 

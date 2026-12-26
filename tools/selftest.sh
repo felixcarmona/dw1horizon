@@ -195,7 +195,6 @@ run heap-tables       $PY tools/test_heap_tables.py                      # compa
 run effect-targets    $PY -m unittest tools.test_effect_targets          # Nightmare Syndromer excludes its caster, Deadly Bomb is aimed
 run npc-footprints   $PY tools/test_reach_policies.py
 run npc-routes       $PY tools/check_npc_routes.py                     # every authored new-screen visibility state
-run npc-route-mutations $PY tools/test_npc_routes.py
 run entry-overlap     $PY tools/check_entry_overlap.py                  # no arrival starts the Tamer inside a body with no way out
 run entry-overlap-test $PY tools/test_check_entry_overlap.py
 run pickup-reach      $PY tools/maps/check_pickups.py --authored         # every item and chest of a new screen within comfortable reach
@@ -276,7 +275,6 @@ disc jungle-exit-body-box $PY -m unittest tools.test_trop02_exit
 disc ogre-arrival-body-box $PY -m unittest tools.test_ogre02_arrival
 disc spore-area-link     $PY -m unittest tools.test_spore_area_link
 disc cemetery-collision-body-box $PY tools/test_collision_pockets.py
-run old-gallery-neck $PY tools/test_old_gallery_neck.py
 run developer-contracts $PY tools/test_dev_contracts.py
 run presented-frame-video $PY tools/test_presented_frames.py
 run duckstation-protocol $PY -m unittest tools.test_duckstation_protocol
@@ -297,7 +295,6 @@ else
     skip options-save "needs prepared C tree (DW_SELFTEST_DECOMP)"
     skip difficulty-hard-host "needs prepared C tree (DW_SELFTEST_DECOMP)"
 fi
-run gallery-foregrounds $PY tools/test_gallery_foregrounds.py
 run retouch-cutouts $PY tools/test_retouch_cutouts.py
 run image-raster      $PY -m unittest tools.test_image
 run sign-sprites      $PY -m unittest tools.test_signs

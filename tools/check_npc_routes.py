@@ -94,34 +94,6 @@ def placements():
     return screens
 
 
-def bone_field(m=None):
-    if m is None:
-        m = SimpleNamespace(**json.loads((MOD / 'maps/bone-field-data.json').read_text()))
-        # Match collision edits made by the final foreground recipe, without rendering.
-        foreground = json.loads((MOD / 'maps/foreground-depth-a/BONE01.json').read_text())
-        for edit in foreground['collision']:
-            tx, tz = edit['tile']
-            assert m.collision[tz*100+tx] == edit['before']
-            m.collision[tz*100+tx] = edit['after']
-    s = next(s for s in placements() if s['screen'] == 306)
-    footprints = [n[1:] for n in s['npcs']]
-    starts = [(w['x'], w['z']) for w in m.warps if w['targetMap'] != -1]
-    # Both arrivals must share the chest, exits and a talkable side of each NPC.
-    r = reach.reach(m, starts[:1], footprints=footprints)
-    reverse = reach.reach(m, starts[1:2], footprints=footprints)
-    assert reverse == r, 'BONE01: arrival reaches differ with guided NPCs'
-    for p in starts + [(-900, 700)]:
-        assert p in r, f"BONE01: {p} unreachable with guided NPCs ({len(r)} points)"
-    raw = reach.reach(m, starts[:1])
-    free = {p for p in raw if not any(abs(p[0]-x) <= 100+nr and abs(p[1]-z) <= 100+nr
-                                    for x,z,nr in footprints)}
-    assert free == r, f'BONE01: {len(free-r)} walking points stranded by guided NPCs'
-    for kind, x, z, radius in s['npcs']:
-        assert any(abs(px-x) <= radius+150 and abs(pz-z) <= radius+150 for px,pz in r), f'{kind} cannot be talked to'
-    print(f'BONE01: guided NPCs, both arrivals/chest/talk positions connected, {len(r)} points')
-    return r, s
-
-
 def components(points, step=50):
     remaining = set(points)
     sizes = []
@@ -219,27 +191,18 @@ def authored_geometry(s):
     recipes = json.loads((ROOT / 'tools/derive/recipes/everything.json').read_text())['maps']['steps']
     entry = next(e for e in recipes if 'screens/' + s['map'] in e.get('writes', []))
     tree = ast.parse((MOD / entry['script']).read_text())
-    if entry['script'] == 'maps/galleries.py':
-        records = [json.loads(p.read_text()) for p in (MOD / 'maps/author').rglob('*.json')]
-        cfg = next(d for d in records if isinstance(d,dict) and d.get('file', '')+'.MAP' == s['map'])
-        name = cfg['name']
-        data = MOD / 'maps' / (name + '-data.json')
-        folder = ('foreground-c' if 346 <= s['screen'] <= 357 else
-                  'district-foreground' if 358 <= s['screen'] <= 365 else 'foreground')
-        manifest = MOD / 'maps' / folder / ((str(s['screen']) if folder == 'foreground-c' else name) + '.json')
-    else:
-        files = {n.value for n in ast.walk(tree) if isinstance(n,ast.Constant)
-                 and isinstance(n.value,str) and n.value.endswith('-data.json') and '\n' not in n.value}
-        assert len(files) == 1, f"{s['screen']}: add a declarative geometry reader for {entry['script']}"
-        data = MOD / 'maps' / files.pop()
-        modules = {n.module for n in ast.walk(tree) if isinstance(n,ast.ImportFrom)}
-        folder = 'foreground-depth-a' if 'foreground_depth_a' in modules else 'foreground'
-        calls = [n for n in ast.walk(tree) if isinstance(n,ast.Call)
-                 and isinstance(n.func,ast.Name) and n.func.id == 'apply_foreground']
-        # A script that passes a variable applies one manifest per map file, named after that file.
-        literal = calls and isinstance(calls[0].args[1], ast.Constant)
-        name = calls[0].args[1].value if literal else Path(s['map']).stem
-        manifest = MOD / 'maps' / folder / (name + '.json') if calls else None
+    files = {n.value for n in ast.walk(tree) if isinstance(n,ast.Constant)
+             and isinstance(n.value,str) and n.value.endswith('-data.json') and '\n' not in n.value}
+    assert len(files) == 1, f"{s['screen']}: add a declarative geometry reader for {entry['script']}"
+    data = MOD / 'maps' / files.pop()
+    modules = {n.module for n in ast.walk(tree) if isinstance(n,ast.ImportFrom)}
+    folder = 'foreground-depth-a' if 'foreground_depth_a' in modules else 'foreground'
+    calls = [n for n in ast.walk(tree) if isinstance(n,ast.Call)
+             and isinstance(n.func,ast.Name) and n.func.id == 'apply_foreground']
+    # A script that passes a variable applies one manifest per map file, named after that file.
+    literal = calls and isinstance(calls[0].args[1], ast.Constant)
+    name = calls[0].args[1].value if literal else Path(s['map']).stem
+    manifest = MOD / 'maps' / folder / (name + '.json') if calls else None
     m = SimpleNamespace(**json.loads(data.read_text()))
     if manifest and manifest.exists():
         cfg = json.loads(manifest.read_text())
@@ -251,50 +214,13 @@ def authored_geometry(s):
             x,z = edit['tile']
             assert m.collision[z*100+x] == edit['was'], manifest.name
             m.collision[z*100+x] = edit['value']
-    toilet_calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call)
-                    and isinstance(n.func, ast.Attribute) and n.func.attr == 'tiles'
-                    and isinstance(n.func.value, ast.Name) and n.func.value.id == 'toilets']
-    if toilet_calls:
-        # Read only the declarative cells; importing the module also imports rendering tools.
-        source = MOD / 'maps/toilets.py'
-        declarations = {n.targets[0].id: n.value for n in ast.parse(source.read_text()).body
-                        if isinstance(n, ast.Assign) and len(n.targets) == 1
-                        and isinstance(n.targets[0], ast.Name)}
-        booths = eval(compile(ast.Expression(declarations['BOOTHS']), str(source), 'eval'),
-                      {'__builtins__': {}, 'dict': dict, 'range': range})
-        wall = ast.literal_eval(declarations['WALL'])
-        trigger = ast.literal_eval(declarations['TOILET'])
-        for call in toilet_calls:
-            booth = booths[ast.literal_eval(call.args[1])]
-            for x,z in booth['blocked']:
-                m.collision[z*100+x] = wall
-            for x,z in booth['trigger']:
-                assert m.collision[z*100+x] == 0, (s['map'], x, z)
-                m.collision[z*100+x] = trigger
-    if any(isinstance(n, ast.ImportFrom) and n.module == 'field_walkables' for n in ast.walk(tree)):
-        reviewed = json.loads((MOD / 'maps/field-walkables.json').read_text())['maps'].get(s['map'].removesuffix('.MAP'), {})
-        for edit in reviewed.get('collision', []):
-            x,z = edit['tile']
-            assert m.collision[z*100+x] == edit['before'], s['map']
-            m.collision[z*100+x] = edit['after']
-        for edit in reviewed.get('warps', []):
-            warp = m.warps[edit['slot']]
-            assert all(warp[k] == v for k,v in edit['before'].items()), s['map']
-            warp.update(edit['after'])
     return m
 
 
 # Bounds of reviewed empty ground, not a blanket allowance by component size.
 # See docs/npc-routes.md. Counts are ceilings on the 50-unit guard lattice.
 # Interaction/arrival/exit checks still apply inside every accepted pocket.
-EMPTY_POCKETS = {
-    309: [((-2200, -440, 2200, 1300), 1544)],
-    314: [((1870, 950, 2000, 1500), 24)],
-    320: [((-700, -520, -650, -490), 4)],
-    333: [((-1300, -940, -1150, -890), 8)],
-    359: [((-740, -140, -450, 200), 42)],
-    361: [((290, -840, 900, 0), 101)],
-}
+EMPTY_POCKETS = {}      # screen: [((x0, z0, x1, z1), most points)]; none now, the new screens left the game (2026-12-26)
 
 
 def accepted(screen, part, step):
@@ -414,5 +340,4 @@ if __name__ == '__main__':
     a = p.parse_args()
     if a.audit: audit(a.audit, a.step, a.screens)
     else:
-        bone_field()
         guard(a.maps, a.screens)
