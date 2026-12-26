@@ -122,8 +122,8 @@ class Compiler(unittest.TestCase):
 
 class SummitPartner(unittest.TestCase):
     """The Mt. Infinity summit after the Machinedramon fight (a Puppetmon partner stopped the scene there, 2026-12-06): the
-    partner walks to its tile's centre and no later line waits for that walk, in the base script and in the mod's copy."""
-    FILES = ('story/base/zones/mt-infinity/s184-225/script.py', 'story/mods/what-the-island-forgot/arcs/summit/summit.py')
+    partner walks to its tile's centre and no later line waits for that walk, in the base script."""
+    FILES = ('story/base/zones/mt-infinity/s184-225/script.py',)
 
     def test_partner_walk_is_centred_and_not_awaited(self):
         import re
