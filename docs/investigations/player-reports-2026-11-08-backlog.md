@@ -34,16 +34,16 @@ forced cleanup.
 
 ## Caption path and collision controls
 
-The Whamon offer in `story/mods/what-the-island-forgot/arcs/shore/city-dock.py` warps to
+The Whamon offer in `city-dock.py` (removed) warps to
 screen 309, entry 0. Its
-`story/mods/what-the-island-forgot/screens/309-drowned-shore.json` caption is now
+`309-drowned-shore.json` (removed) caption is now
 encoded from the selected language's `screen.caption.drowned_shore` key into SCRN.DAT.
 Both the current and original font copies contain the localized bytes in all nine
 languages. Header cache invalidation in `modScreenFileChanged` prevents a previous
 language's caption surviving a switch. The native caption renderer reads this same
 record; the ferry has no separate English caption string.
 
-`tools/dev/playtest/shore_captions.py` runs the actual city section 55, selects the
+`shore_captions.py` (removed) runs the actual city section 55, selects the
 shore offer, and captures its caption. The section must be a regular interaction
 (`event=0`): the engine intentionally suppresses a warp's caption for event sections.
 Its `--before --languages pt-br` control reproduces “Drowned Shore” on v0.0.7. All nine
@@ -161,8 +161,8 @@ does not change Bonus Try selection or payouts.
 Reproduction commands (use the matching executable beside its ELF/map):
 
 ```sh
-python3 tools/dev/playtest/shore_captions.py DISC --exe EXE --out build/ferry
-python3 tools/dev/playtest/shore_captions.py DISC --exe EXE --out build/ferry8 --ram8
+python3 shore_captions.py (removed) DISC --exe EXE --out build/ferry
+python3 shore_captions.py (removed) DISC --exe EXE --out build/ferry8 --ram8
 python3 tools/dev/playtest/buff_caps_host.py build/decomp-dev
 python3 tools/dev/playtest/infinity_portal.py DISC --exe EXE --out build/infinity \
   --all-join --cleanup --video-seconds 0 --species 3 407 --quick 0 1

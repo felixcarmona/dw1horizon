@@ -142,7 +142,7 @@ these tools. See [the example requirements](examples/README.md).
 Build the current map recipe first (from an extracted player disc):
 
 ```sh
-python3 story/mods/what-the-island-forgot/maps/engine-room.py build/engine-original
+python3 YOUR_MAP_SCRIPT.py build/engine-original
 build/sam-venv/bin/python tools/maps/cutout.py generate tools/maps/examples/engine-room.json \
   --art story/mods/what-the-island-forgot/art/full/engine-room-2304x1856.png \
   --map build/engine-original/ENGN01.MAP --tfs build/engine-original/ENGN01.TFS \

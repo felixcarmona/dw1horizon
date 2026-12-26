@@ -9,6 +9,9 @@ import build as guide
 import recruits
 
 
+# The guide documents the v0.0.7 snapshot (recruits.load reads its files): these resident scripts are in that tag, not in this tree.
+SNAPSHOT_RESIDENTS = 'story/mods/what-the-island-forgot/' + 'arcs/residents/'
+
 class RecruitTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -64,7 +67,7 @@ class RecruitTests(unittest.TestCase):
 
     def test_changed_quest_assertions_fail_loudly(self):
         files = dict(self.files)
-        path = 'story/mods/what-the-island-forgot/arcs/residents/clockmon.py'
+        path = SNAPSHOT_RESIDENTS + 'clockmon.py'
         files[path] = files[path].replace(b'clock.hour <= 13', b'clock.hour <= 14')
         with self.assertRaisesRegex(ValueError, 'Review recruit 290'):
             recruits.load(files, self.species)
@@ -88,7 +91,7 @@ class RecruitTests(unittest.TestCase):
         self.assertEqual(self.by_id[263]['screens'], [21])
         self.assertIn('no walking entrance', self.by_id[263]['method'])
         files = dict(self.files)
-        path = 'story/mods/what-the-island-forgot/arcs/residents/mushroomon.py'
+        path = SNAPSHOT_RESIDENTS + 'mushroomon.py'
         files[path] = files[path].replace(b'Screen.mt_panorama_spore_area_21',
                                         b'Screen.mt_panorama_spore_area_234')
         row = next(r for r in recruits.load(files, self.species) if r['id'] == 263)
