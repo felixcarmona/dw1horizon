@@ -169,8 +169,9 @@ ticks and leave (`2685`). Sizes and item per species (`FISH_KIND_INFO`, `fish.c:
 **Sea ladder (Coela Point, map 5).** The third `FISHING_MAP_DATA` row (`unk2A` = 1) is the beach: the same rods, cast,
 wait and fight, six spots with the same weights, its own water test (`FISH_isFishableWater3`: the sea south of the sand
 edge, x -140..250 from the picture's centre; the upper-right water by the Coelamon is not fishable) and no Seadramon
-(times 9999). A map with `unk2A` set reads species `k` from row `7 + k` of `FISH_KIND_INFO`, its bite chances from rows
-200.. of `FISH_BITE_CHANCE` (`FISH_KIDX`, `FISH_BITE_BASE`), and the caught item is the row's `unk0`. No sea fish is a bait
+(times 9999). A map with `unk2A` set uses the lake's size and move-delay rows, all six spots share one polygon of the
+water, species 0 and 1 take the lake's bite rows, species 2..5 bite only the bait of `FISH_SEA_BAIT` with the chance of
+`FISH_SEA_BITE`, and the caught item is 144 + species instead of 62 + species. No sea fish is a bait
 (the bait menu lists items 38..70 only), so the bait range stays 38..70. Seadramon stays in the lake.
 
 | Species | Item | Size (cm) | Weight | Approaches the float if the bait is | Bite chance with it |
