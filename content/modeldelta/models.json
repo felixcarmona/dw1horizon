@@ -1204,9 +1204,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/221-Salamon.MMD.mdelta",
-        "delta_sha256": "d4fe5b52daf4cc16058b450735209586c990bd61a9f6502c999ad7bef6c2103a",
-        "sha256": "397fc325111d806e5c3305170a3dd9c86f9c1240c7c8827879109b7a33a2ed26",
-        "size": 109964
+        "delta_sha256": "f169f56ecdda5a7faa100c83ded2220228d0fe900cca2bca806a909176783cd2",
+        "sha256": "b248f20876570714ec3044f1b6c6e3c0569c39a7171e112cf333246083c65138",
+        "size": 107582
       },
       "tim": {
         "sources": [
