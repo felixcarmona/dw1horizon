@@ -32,8 +32,9 @@ comes back with the cursor still on Map.
 The Cheats menu (`mod_lab.c`, opened with SELECT while paused) has its own cell next to Map, with its own icon (a game pad) and label
 (`CHEATS_STR_ENTRY`, copied from the OPTIONS switch's word in each language). The cell exists only when OPTIONS' CHEATS switch is
 on, the only way the Cheats menu opens today (`modLabMenu` itself returns otherwise), so it is not reachable anywhere it was not;
-SELECT opens it as before. With the switch off the cell is not in the cursor's order at all. The cursor returns to the cell after
-the menu closes.
+SELECT opens it as before. With the switch off the cell is not in the cursor's order at all. Choosing the cell closes the player's
+menu, and `handlePause` opens the Cheats menu a few frames later, where SELECT does: opened under the player's menu the Tamer
+was not free, and the Cheats menu refused what it stages for after it closes (a travel, an evolution).
 
 In tap mode a tap on any cell the menu shows opens it, Map and Cheats included (`tickGameMenu` tests each cell where
 `renderGameMenu` draws it). The Cheats cell takes the place of the tab tap mode had at the right of the menu.

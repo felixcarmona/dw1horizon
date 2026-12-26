@@ -1,4 +1,4 @@
-From 38d898428e2416dc637da230f53a5c8c1e05d853 Mon Sep 17 00:00:00 2001
+From 3f4e72d2607e0d76c6805b4b461392451d087a30 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Thu, 24 Dec 2026 16:20:20 +0000
 Subject: [PATCH] World Map: a viewer of the island's screens and links, opened
@@ -13,15 +13,15 @@ Subject: [PATCH] World Map: a viewer of the island's screens and links, opened
  include/dw/utils.h           |    1 +
  mk/version/us.mk             |    7 +
  src/main/file_table_us.c     |    2 +
- src/main/game_menu.c         |  380 ++++++++----
+ src/main/game_menu.c         |  381 ++++++++----
  src/main/main_menu.c         |   20 +-
  src/main/map.c               |   58 ++
  src/main/mod_world_map.c     | 1083 ++++++++++++++++++++++++++++++++++
  src/main/tamer.c             |   13 +
- src/main/utils2.c            |   24 +-
+ src/main/utils2.c            |   21 +-
  text/main/game_menu.yaml     |   12 +
  text/main/mod_world_map.yaml |   32 +
- 16 files changed, 1539 insertions(+), 143 deletions(-)
+ 16 files changed, 1545 insertions(+), 135 deletions(-)
  create mode 100644 include/dw/mod_world_map.h
  create mode 100644 src/main/mod_world_map.c
  create mode 100644 text/main/mod_world_map.yaml
@@ -185,7 +185,7 @@ index a0525b9d1..8aca8fb82 100644
  	 * MOD (new files): the disc's files with new names (NEW_FILES of the Makefile, written by the project's
  	 * tools/build-full.sh from the content: a new screen's .MAP and .TFS, models...). Looked up after every
 diff --git a/src/main/game_menu.c b/src/main/game_menu.c
-index 31a537040..f57db6424 100644
+index 31a537040..f3f111d85 100644
 --- a/src/main/game_menu.c
 +++ b/src/main/game_menu.c
 @@ -39,6 +39,7 @@
@@ -196,7 +196,15 @@ index 31a537040..f57db6424 100644
  
  /* Colors of the two button glyphs in the medal and card view footers */
  #if !VERSION_IS(US)
-@@ -232,6 +233,8 @@ static void chartCardRelease(void); /* MOD (chart criteria) */
+@@ -201,6 +202,7 @@ extern int8_t tapModule;
+ static int32_t cardAlbumLimit(void);
+ static void chartBoxXY(int32_t col, int32_t row, int16_t *x, int16_t *y);
+ void closeMenuOverlay(void);
++int8_t MOD_CHEATS_ASK; /* MOD (world map): the Cheats entry was chosen: handlePause opens the menu once the player's has closed */
+ 
+ /*
+  * MOD (frame pacing): the Player view's MENU is read through the file queue. A blocking read stood the picture
+@@ -232,6 +234,8 @@ static void chartCardRelease(void); /* MOD (chart criteria) */
  static void chartVanillaInput(void); /* MOD (options): NEW DIGIMON off */
  void renderPlayerInfoView(void);
  void renderString();
@@ -205,7 +213,7 @@ index 31a537040..f57db6424 100644
  void renderMenuTab(int16_t x, int8_t w, int8_t layer);
  void setCameraFollowPlayer(void);
  void handleGameMenuSelection(int32_t selection);
-@@ -2211,21 +2214,42 @@ static void *game_menu_sbss_order[] = {
+@@ -2211,21 +2215,42 @@ static void *game_menu_sbss_order[] = {
  	&MENU_OPTION_COUNT,
  };
  
@@ -250,7 +258,7 @@ index 31a537040..f57db6424 100644
  	if (PARTNER_PARA.condition & 1) {
  		MENU_OPTIONS[6].disabled = 0;
  	} else {
-@@ -2243,61 +2267,161 @@ void addGameMenu(void)
+@@ -2243,61 +2268,161 @@ void addGameMenu(void)
     by this */
  static int16_t triangleMenuShift(void)
  {
@@ -462,7 +470,7 @@ index 31a537040..f57db6424 100644
  void tickTriangleMenu(void)
  {
  	RECT rect;
-@@ -2305,21 +2429,12 @@ void tickTriangleMenu(void)
+@@ -2305,21 +2430,12 @@ void tickTriangleMenu(void)
  	rect = MENU_TEXT_AREA;
  	switch (TRIANGLE_MENU_STATE) {
  	case 0:
@@ -487,7 +495,7 @@ index 31a537040..f57db6424 100644
  		break;
  	case 1:
  		closeUIBoxIfOpen(0);
-@@ -2368,6 +2483,31 @@ void tickTriangleMenu(void)
+@@ -2368,6 +2484,19 @@ void tickTriangleMenu(void)
  			PLAYER_MENU_STATE = 0;
  		}
  		break;
@@ -504,22 +512,10 @@ index 31a537040..f57db6424 100644
 +			TRIANGLE_MENU_STATE = -1;
 +		}
 +		break;
-+	case 8:
-+		/* MOD (world map): the Cheats entry opens the lab menu as the pause's SELECT does (same gate: the CHEATS
-+		   option, then modLabMenu's own guard); the menu stays up under it, and the cursor is on Cheats when it ends */
-+		if (playerMenuRead()) {
-+			uint32_t in = POLLED_INPUT, prev = POLLED_INPUT;
-+
-+			modLabMenu(&in, &prev);
-+			closeMenuOverlay();
-+			triangleMenuText(&rect);
-+			TRIANGLE_MENU_STATE = -1;
-+		}
-+		break;
  	case 6:
  		TAMER_ENTITY.entity.isOnScreen = 1;
  		PARTNER_ENTITY.digimonEntity.entity.isOnScreen = 1;
-@@ -2492,12 +2632,21 @@ void renderGameMenu(void)
+@@ -2492,12 +2621,21 @@ void renderGameMenu(void)
  	renderDateDigits();
  	renderMenuVitals(); /* MOD (vitals) */
  	yOffset = triangleMenuShift();
@@ -542,7 +538,7 @@ index 31a537040..f57db6424 100644
  		disabled = 0;
  		if (sprite->disabled == 1) {
  			disabled = 1;
-@@ -2534,9 +2683,6 @@ void renderGameMenu(void)
+@@ -2534,9 +2672,6 @@ void renderGameMenu(void)
  	renderString(3, 6, -0x48 + triangleMenuShift(), 0x1c, 0xb, 0x24, 0xe8, 6, 1);
  #endif
  	convertValueToDigits(3, DAY, &digitCount, digits);
@@ -552,7 +548,7 @@ index 31a537040..f57db6424 100644
  }
  
  #if !VERSION_IS(US)
-@@ -2645,9 +2791,9 @@ void renderTriangleCursor(int8_t selection, int16_t yOffset)
+@@ -2645,9 +2780,9 @@ void renderTriangleCursor(int8_t selection, int16_t yOffset)
  	yOffsetData = SELECTION_CURSOR_Y;
  	width = SELECTION_CURSOR_WIDTH;
  	height = SELECTION_CURSOR_HEIGHT;
@@ -564,7 +560,7 @@ index 31a537040..f57db6424 100644
  	        0x53;
  	tags = ACTIVE_ORDERING_TABLE->org;
  	for (i = 0; i < 8; i++) {
-@@ -2666,6 +2812,31 @@ void renderTriangleCursor(int8_t selection, int16_t yOffset)
+@@ -2666,6 +2801,31 @@ void renderTriangleCursor(int8_t selection, int16_t yOffset)
  	}
  }
  
@@ -596,7 +592,7 @@ index 31a537040..f57db6424 100644
  void tickGameMenu(void)
  {
  	int32_t selection;
-@@ -2682,66 +2853,26 @@ void tickGameMenu(void)
+@@ -2682,66 +2842,26 @@ void tickGameMenu(void)
  		modTapOwn();
  	}
  	if (TRIANGLE_MENU_STATE == -1 && modTapPress(&tapX, &tapY)) {
@@ -674,7 +670,7 @@ index 31a537040..f57db6424 100644
  	}
  	if (selection != MENU_OPTIONS[0].unknown) {
  		MENU_OPTIONS[0].unknown = selection;
-@@ -2749,7 +2880,7 @@ void tickGameMenu(void)
+@@ -2749,7 +2869,7 @@ void tickGameMenu(void)
  	}
  	if (TRIANGLE_MENU_STATE == -1) {
  		if (tapOk || isKeyDown(CONFIRM_BUTTON) != 0) {
@@ -683,13 +679,25 @@ index 31a537040..f57db6424 100644
  				playSound(0, 4);
  			} else {
  				playSound(0, 3);
-@@ -4412,6 +4543,11 @@ void renderPlayerMenu(void)
+@@ -4412,6 +4532,23 @@ void renderPlayerMenu(void)
  
  void handleGameMenuSelection(int32_t selection)
  {
-+	if (selection == MENU_MAP || selection == MENU_CHEATS) { /* MOD (world map): the bottom row */
++	if (selection == MENU_MAP) { /* MOD (world map): the bottom row */
 +		playerMenuQueued = 0;
-+		TRIANGLE_MENU_STATE = selection == MENU_MAP ? 7 : 8;
++		TRIANGLE_MENU_STATE = 7;
++		return;
++	}
++	if (selection == MENU_CHEATS) {
++		/* the Cheats entry: the menu closes and handlePause opens the Cheats menu a few frames on, where the pause's
++		   SELECT does. Opened under the player's menu the Tamer was not free, and it refused all it stages for after
++		   it closes (a travel, an evolution) */
++		closeTriangleMenu();
++		tamerSetState(0);
++		setCameraFollowPlayer();
++		IS_IN_MENU = 0;
++		startGameTime();
++		MOD_CHEATS_ASK = 1;
 +		return;
 +	}
  	switch (selection) {
@@ -1978,7 +1986,7 @@ index e64936c11..e7b75e4c4 100644
  {
  	return tapModule > 0 && tapAimPress(x, y);
 diff --git a/src/main/utils2.c b/src/main/utils2.c
-index 79fa366ca..6e497d006 100644
+index 79fa366ca..023d68b54 100644
 --- a/src/main/utils2.c
 +++ b/src/main/utils2.c
 @@ -101,9 +101,10 @@ extern char trn2_START[];
@@ -2029,33 +2037,31 @@ index 79fa366ca..6e497d006 100644
  			/* MOD (walk form): the overlays (gym, fishing, trains...) see the real model. Not the menus nor EVL, which
  			 * the tamer's looks also read (evolution asks for the model itself, evl.c), nor the shops and the
  			 * arenas: their slot is above the walk stage, their code never walks the partner's bones, and an arena's
-@@ -641,8 +646,6 @@ static void modPauseHintHide(u_long *saved)
+@@ -641,7 +646,7 @@ static void modPauseHintHide(u_long *saved)
  void modTapOwn(void);
  int32_t modTapPress(int16_t *x, int16_t *y);
  
 -extern int8_t MOD_TAP_CHEATS_ASK; /* game_menu.c */
--
++extern int8_t MOD_CHEATS_ASK; /* game_menu.c */
+ 
  void handlePause(void)
  {
- 	u_long hintPixels[PAUSE_HINT_WORDS + PAUSE_VERSION_WORDS];
-@@ -657,17 +660,6 @@ void handlePause(void)
+@@ -657,11 +662,11 @@ void handlePause(void)
  	if (FADE_PROTECTION == 1) {
  		return;
  	}
 -	if (MOD_TAP_CHEATS_ASK) { /* MOD (tap mode): the Cheats tab of the player's menu, a few frames on (its box has closed) */
--		if (!MOD_OPT_CHEATS || IS_SCRIPT_PAUSED != 1) {
++	if (MOD_CHEATS_ASK) { /* MOD (world map): the Cheats entry of the player's menu, a few frames on (its box has closed) */
+ 		if (!MOD_OPT_CHEATS || IS_SCRIPT_PAUSED != 1) {
 -			MOD_TAP_CHEATS_ASK = 0;
 -		} else if (++MOD_TAP_CHEATS_ASK > 8) {
 -			MOD_TAP_CHEATS_ASK = 0;
--			PAUSE_INPUT = PAUSE_INPUT_PREVIOUS = PadRead(1);
--			modLabMenu(&PAUSE_INPUT, &PAUSE_INPUT_PREVIOUS);
--			MAIN_D_80134E7C = 0;
--		}
--		return;
--	}
- 	PAUSE_INPUT = PadRead(1);
- 	if ((PAUSE_INPUT & 0x800) && !(PAUSE_INPUT_PREVIOUS & 0x800)) {
- 		PAUSE_STATE = (PAUSE_STATE + 1) & 1;
++			MOD_CHEATS_ASK = 0;
++		} else if (++MOD_CHEATS_ASK > 8) {
++			MOD_CHEATS_ASK = 0;
+ 			PAUSE_INPUT = PAUSE_INPUT_PREVIOUS = PadRead(1);
+ 			modLabMenu(&PAUSE_INPUT, &PAUSE_INPUT_PREVIOUS);
+ 			MAIN_D_80134E7C = 0;
 diff --git a/text/main/game_menu.yaml b/text/main/game_menu.yaml
 index 0ed543b9d..d2ea4d0a3 100644
 --- a/text/main/game_menu.yaml
