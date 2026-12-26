@@ -1,0 +1,19 @@
+{
+  "id": 369,
+  "file": "PIER01",
+  "tims8": 1,
+  "tims4": 0,
+  "sound_bank": 11,
+  "day_night": true,
+  "climate": "shore",
+  "weather_group": "drowned-shore",
+  "reads_digimon": false,
+  "doors": 0,
+  "toilet": 0,
+  "caption": "Pier",
+  "concave": false,
+  "maphead": {
+    "like": 240,
+    "script": 1
+  }
+}

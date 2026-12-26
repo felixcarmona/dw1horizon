@@ -818,3 +818,4 @@ at 2 MB. Physical hardware validation remains outstanding.
 | `Shared-NPC-slots-autotalk-bit-6-also-takes-the-place.patch` |  | Shared NPC slots: autotalk bit 6 also takes the place from the scratch wide registers w56 and w57 |  |
 | `Shared-NPC-slots-script.h-comes-in-without-clashing-.patch` |  | Shared NPC slots: script.h comes in without clashing with the local scriptNPCStartAnimation declaration |  |
 | `Shared-NPC-slots-the-position-registers-are-reached-.patch` |  | Shared NPC slots: the position registers are reached by offset, script.h clashes with this file's declarations |  |
+| `Net-Harbor-prototype-three-new-sea-fish-items-144-146.patch` |  | Net Harbor prototype: items 144 Digisardine, 145 Digimackerel, 146 Digituna (NUM_ITEMS 147): ITEM_PARA rows, handleFood, palette rows 3..5, names and descriptions | 0 B heap (item tables, main exe: see the prototype's measurements) |

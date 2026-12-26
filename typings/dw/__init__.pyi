@@ -1080,6 +1080,9 @@ class Item(IntEnum):
     LBOffDisk = 141
     LBDefDisk = 142
     LBSpeedDisk = 143
+    Digisardine = 144
+    Digimackerel = 145
+    Digituna = 146
 
 class Tech(IntEnum):
     """Techniques (docs/data/techs.csv)."""

@@ -1,0 +1,131 @@
+From 8a1a11e75d71b974326a3fb052bd98655c4aef8b Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 26 Dec 2026 12:18:33 +0000
+Subject: [PATCH] Net Harbor prototype: three new sea-fish items (144
+ Digisardine, 145 Digimackerel, 146 Digituna): food rows, palette rows 3..5,
+ names and descriptions
+
+---
+ include/dw/ids.h    |  2 +-
+ src/main/item.c     | 35 ++++++++++++++++++++++++++++++++++-
+ text/main/item.yaml | 27 +++++++++++++++++++++++++++
+ 3 files changed, 62 insertions(+), 2 deletions(-)
+
+diff --git a/include/dw/ids.h b/include/dw/ids.h
+index 1a7aeb80..66158ed4 100644
+--- a/include/dw/ids.h
++++ b/include/dw/ids.h
+@@ -162,7 +162,7 @@ typedef uint16_t CardId;
+ 
+ /* Items */
+ #define NUM_ORIGINAL_ITEMS	128	/* the disc's items: the icon sheet (16x8 grid), shop stock flags 0x180 + id, Item Keeper counts */
+-#define NUM_ITEMS		144	/* MOD: ITEM_PARA, ITEM_FUNCTIONS, ITEM_CLUT_DATA rows (ids.md "Items") */
++#define NUM_ITEMS		147	/* MOD: ITEM_PARA, ITEM_FUNCTIONS, ITEM_CLUT_DATA rows (ids.md "Items") */
+ #define ITEM_ID_LIMIT		255	/* MOD: ids 0..254 fit the u8 carriers (menus, scripts, pstats, the v1 save), 0xFF = none */
+ 
+ /* Techniques */
+diff --git a/src/main/item.c b/src/main/item.c
+index 9be43eb9..d5909f29 100644
+--- a/src/main/item.c
++++ b/src/main/item.c
+@@ -2051,6 +2051,34 @@ Item ITEM_PARA[NUM_ITEMS] = {
+ 		0x01,
+ 		0x0000,
+ 	},
++	/* MOD (Net Harbor prototype): Digisardine, Digimackerel, Digituna (144..146), sea fish: food, caught on the Pier */
++	{
++		ITEM_PARA_NAME(DIGISARDINE)
++		0x000007d0,
++		0x0000,
++		0x0002,
++		0x00,
++		0x01,
++		0x0000,
++	},
++	{
++		ITEM_PARA_NAME(DIGIMACKEREL)
++		0x000007d0,
++		0x0000,
++		0x0002,
++		0x00,
++		0x01,
++		0x0000,
++	},
++	{
++		ITEM_PARA_NAME(DIGITUNA)
++		0x000007d0,
++		0x0000,
++		0x0002,
++		0x00,
++		0x01,
++		0x0000,
++	},
+ };
+ 
+ ITEM_NAMES_TEXT
+@@ -2083,6 +2111,8 @@ uint8_t ITEM_CLUT_DATA[NUM_ITEMS] = {
+ 	0x0b, 0x08, 0x0c, 0x04,
+ 	/* MOD: the LB disks (141..143): their own blue palette rows, 0..2 of the rows at VRAM 240,504 (setItemTexture) */
+ 	0x00, 0x01, 0x02,
++	/* MOD: Digisardine, Digimackerel, Digituna (144..146): rows 3..5 */
++	0x03, 0x04, 0x05,
+ };
+ 
+ /* MOD: the Item Keeper's counts of the items past the disc's 128 (item.h keeperCount) */
+@@ -2253,7 +2283,10 @@ ItemFunction ITEM_FUNCTIONS[NUM_ITEMS] = {
+ 	/* MOD: LB.Off Disk, LB.Def Disk, LB.Speed Disk */
+ 	(ItemFunction)handleBuffDisks,
+ 	(ItemFunction)handleBuffDisks,
+-	(ItemFunction)handleBuffDisks,
++	(ItemFunction)handleBuffDisks,	/* MOD: Digisardine, Digimackerel, Digituna */
++	(ItemFunction)handleFood,
++	(ItemFunction)handleFood,
++	(ItemFunction)handleFood,
+ };
+ // clang-format on
+ 
+diff --git a/text/main/item.yaml b/text/main/item.yaml
+index 5c495657..62f4dbce 100644
+--- a/text/main/item.yaml
++++ b/text/main/item.yaml
+@@ -974,6 +974,15 @@ ITEM_NAMES:
+     - name: LB_SPEED_DISK
+       ja: LBすばやさ
+       en_us: LB.Speed Disk
++    - name: DIGISARDINE
++      ja: デジイワシ
++      en_us: Digisardine
++    - name: DIGIMACKEREL
++      ja: デジサバ
++      en_us: Digimackerel
++    - name: DIGITUNA
++      ja: デジマグロ
++      en_us: Digituna
+ 
+ ITEM_DESCS:
+   storage: {eu: literal}
+@@ -1549,3 +1558,21 @@ ITEM_DESCS:
+       en_eu:
+         - Speed +100, max 1300
+         - NULL
++    - name: STR_ITEM_DESC_DIGISARDINE
++      ja: 食べ物。海の魚。
++      en_us: A small sea fish. Food
++      en_eu:
++        - A small sea fish. Food
++        - NULL
++    - name: STR_ITEM_DESC_DIGIMACKEREL
++      ja: 食べ物。海の魚。
++      en_us: A sea fish. Good food
++      en_eu:
++        - A sea fish. Good food
++        - NULL
++    - name: STR_ITEM_DESC_DIGITUNA
++      ja: 食べ物。海の魚。
++      en_us: A big sea fish. Great food
++      en_eu:
++        - A big sea fish. Great food
++        - NULL
+-- 
+2.55.0
+
