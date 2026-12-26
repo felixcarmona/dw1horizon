@@ -6,15 +6,15 @@ dock = new_screen(300, map="build/net-harbor-maps/screens/DOCK01.MAP")
 
 # Day: the Captain and his net-mender. At dawn (DAWN set, not yet GANG) the Dock holds the thieves instead, so no big model is loaded then.
 hookmon = dock.npc(Species.Hookmon, at=(1300, -900), still=True, hp=3000, mp=1000, offense=300, defense=300, speed=300, brain=100, bits=0, range=0, when=not trigger(DAWN) or trigger(GANG))
-crabmon = dock.npc(Species.Crabmon, at=(-900, -800), still=True, hp=3000, mp=1000, offense=300, defense=300, speed=300, brain=100, bits=0, range=0, when=(not trigger(DAWN) or trigger(GANG)) and not trigger(JOINED))
+crabmon = dock.npc(Species.Crabmon, at=(-900, -800), still=True, hp=3000, mp=1000, offense=300, defense=300, speed=300, brain=100, bits=0, range=0, when=not trigger(DAWN) or trigger(GANG))
 
 # The thieves. Gizamon A stays hidden in the patched boat and fights; the other two run to the Plaza (their copies stand there).
 giz_a = dock.npc(Species.Gizamon, at=(-1800, -700), still=True, hp=1200, mp=500, offense=450, defense=350, speed=600, brain=100, bits=300, range=0,
                  when=trigger(DAWN) and not trigger(GANG) and not trigger(GIZ_A_DOWN))
 giz_b = dock.npc(Species.Gizamon, at=(-150, -520), still=True, hp=1200, mp=500, offense=450, defense=350, speed=600, brain=100, bits=0, range=0,
-                 when=trigger(DAWN) and not trigger(CHASE))
+                 when=trigger(DAWN) and not trigger(GANG) and not trigger(CHASE))
 otamamon = dock.npc(Species.Otamamon, at=(-500, -430), still=True, hp=1200, mp=500, offense=450, defense=350, speed=600, brain=100, bits=0, range=0,
-                    when=trigger(DAWN) and not trigger(CHASE))
+                    when=trigger(DAWN) and not trigger(GANG) and not trigger(CHASE))
 
 
 # ---- Hookmon -------------------------------------------------------------------------------------------------------
@@ -53,7 +53,7 @@ def crabmon_asks():
     trigger(CRAB_ASKED).set()
 
 
-@crabmon.on_talk(when=trigger(CRAB_ASKED), scene=True)
+@crabmon.on_talk(when=trigger(CRAB_ASKED) and not trigger(JOINED), scene=True)
 def crabmon_waits():
     say("Show me a Digimackerel.")
     pick = pick_item()
@@ -62,13 +62,48 @@ def crabmon_waits():
         say("A Digimackerel. Twenty-two. TWENTY-TWO! A record!")
         say("...Well, it's the only one. But it's a record.")
         say("Counting, that's what this is. Does your city have an Arena? And nobody keeps score? Savages!")
-        say("I'm taking the board to the Arena lobby, next to the trophies.")
+        say("I'm putting the board up right here on the quay. And I'll visit the city.")
         trigger(JOINED).set()
         send_to_city(line="Crabmon joined File City!", species=Species.Crabmon, prosperity=2)
     elif pick is Picked.EMPTY or pick is Picked.CANCELLED:
         say("Come back with a Digimackerel.")
     else:
         say("That's not it.")
+
+
+# ---- The records board (after he has joined File City)
+@crabmon.on_talk(when=trigger(JOINED), scene=True)
+def board():
+    say("The board is up! Biggest fish, written down. Show me one and I'll write it in.")
+    if ask(yes="Show a fish", no="Not now"):
+        pick = pick_item()
+        if pick == Item.Digisardine:
+            say("A Digisardine. A fine one. Written down!")
+            if not trigger(PRIZE_SARDINE):
+                trigger(PRIZE_SARDINE).set()
+                give(bits=500)
+                narrator.say("Received 500 bits.")
+        elif pick == Item.Digimackerel:
+            say("A Digimackerel. Written down! Records are records.")
+            if not trigger(PRIZE_MACKEREL):
+                trigger(PRIZE_MACKEREL).set()
+                give(bits=1000)
+                narrator.say("Received 1000 bits.")
+        elif pick == Item.Digituna:
+            say("A Digituna! Now that's a fish. Written down!")
+            if not trigger(PRIZE_TUNA):
+                trigger(PRIZE_TUNA).set()
+                give(bits=2000)
+                narrator.say("Received 2000 bits.")
+        elif pick is Picked.EMPTY or pick is Picked.CANCELLED:
+            pass
+        else:
+            say("That's not on the board.")
+        if trigger(PRIZE_SARDINE) and trigger(PRIZE_MACKEREL) and trigger(PRIZE_TUNA) and not trigger(PRIZE_CHARM):
+            say("All three sea records on the board! This is for you.")
+            trigger(PRIZE_CHARM).set()
+            give(Item.CoralCharm)
+            narrator.say("You received a {item Item.CoralCharm}.")
 
 
 # ---- The big net (✕ on the end of the pier) ----------------------------------------------------------------------------
@@ -96,7 +131,7 @@ def the_net_baited():
 
 
 # ---- The thieves at dawn ---------------------------------------------------------------------------------------------------
-@dock.on_step(0, when=trigger(DAWN) and not trigger(CHASE))
+@dock.on_step(0, when=trigger(DAWN) and not trigger(GANG) and not trigger(CHASE))
 def thieves():
     narrator.say("Something is splashing by the net.")
     giz_a.say("There's one! I told you there'd be one today!")
