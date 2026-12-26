@@ -1,0 +1,30 @@
+From e97442830e7559705433bb63a9a9753269734f9f Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 26 Dec 2026 08:34:58 +0000
+Subject: [PATCH] Brains training: the end of a session animates the screen's
+ first NPC only when it is there
+
+TRN_tickBrainsTraining ends a session with startAnimation(&NPC_ENTITIES[0], 0) on every gym screen, as if the first NPC always existed. The Green Gym (screen 112) loses its first NPC, Koromon, once Kotemon is recruited (it moves to the Stone Yard), ENTITY_TABLE[2] is then NULL and the entity holds stale data: getEntityModelComponent returns no model and the load of model->pixelPage raises an address error, so the game freezes after the session. The call is skipped when the slot is empty. Overlay change only: 0 bytes of the main executable.
+---
+ src/trn/trn_brain.c | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/src/trn/trn_brain.c b/src/trn/trn_brain.c
+index 172ba194..cd568719 100644
+--- a/src/trn/trn_brain.c
++++ b/src/trn/trn_brain.c
+@@ -140,7 +140,10 @@ void TRN_tickBrainsTraining(int32_t instanceId)
+ 			TRN_modBlockNext();
+ 			startAnimation(&PARTNER_ENTITY.digimonEntity.entity, 0x12);
+ 			createCameraMovement(&TAMER_ENTITY.entity.posData->location, 10);
+-			startAnimation(&NPC_ENTITIES[0].digimonEntity.entity, 0);
++			/* MOD: the screen's first NPC may be gone (Green Gym once Koromon has moved to the Stone Yard); an empty slot has no model to animate */
++			if (ENTITY_TABLE[2] != NULL) {
++				startAnimation(&NPC_ENTITIES[0].digimonEntity.entity, 0);
++			}
+ 			TRAINING_STATE = 4;
+ 			playSound(8, 0xa);
+ 		}
+-- 
+2.55.0
+
