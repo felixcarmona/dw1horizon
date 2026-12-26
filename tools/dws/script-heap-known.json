@@ -1,0 +1,15 @@
+{
+ "_": "Screens whose script loads more than the heap holds at its worst point, found when the check began (script_heap_check): not looked into yet, so they pass with a warning. Script 162 serves screens 168-179 and is 4 to 10 KB short depending on the executable. Remove a screen when its scene is fixed.",
+ "168": "script 162",
+ "169": "script 162",
+ "170": "script 162",
+ "171": "script 162",
+ "172": "script 162",
+ "173": "script 162",
+ "174": "script 162",
+ "175": "script 162",
+ "176": "script 162",
+ "177": "script 162",
+ "178": "script 162",
+ "179": "script 162"
+}

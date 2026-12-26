@@ -689,8 +689,9 @@ def _parse(text):
     return _parsed[key]
 
 
-def setup_paths(text, screen, hour=None):
-    """Every distinct path through MAPHEAD section `screen`: list of (loads, sets), sets = [(type, slot)]."""
+def setup_paths(text, screen, hour=None, with_known=False):
+    """Every distinct path through MAPHEAD section `screen`: list of (loads, sets), sets = [(type, slot)]; with_known: (loads,
+    sets, known) with what the path's branches settled (trigger atoms and pstats: _eval_cond's `known`), as sorted pairs."""
     ins, labels = _parse(text)
     if f'sec{screen}' not in labels: raise KeyError(f'no MAPHEAD section for screen {screen}')
     start = labels[f'sec{screen}']
@@ -728,7 +729,7 @@ def setup_paths(text, screen, hour=None):
             elif op == 'END_SECTION':
                 break
             pc += 1
-        paths.append((tuple(dict.fromkeys(loads)), tuple(sorted(sets))))
+        paths.append((tuple(dict.fromkeys(loads)), tuple(sorted(sets))) + ((tuple(sorted((k, v) for k, v in known.items() if isinstance(k, str))),) if with_known else ()))
     return sorted(set(paths))
 
 
