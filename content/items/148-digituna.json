@@ -1,0 +1,14 @@
+{
+  "id": 148,
+  "name": "Digituna",
+  "value": 1500,
+  "meritValue": 0,
+  "sortingValue": 2,
+  "itemColor": 0,
+  "droppable": 1,
+  "flags": 0,
+  "effect": {
+    "energy": 48,
+    "weight": 3
+  }
+}

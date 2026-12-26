@@ -76,12 +76,15 @@ class ItemIconArt(unittest.TestCase):
             self.skipTest('needs the player DW1 extraction')
         before = ETCTIM.read_bytes()
         after = art.build(before)
-        self.assertEqual(len(art.entries(after)), len(art.entries(before)) + 1)
-        offset, pixels, x, y, w, h = art.entries(after)[-1]
+        # the first page always, the third page once an item from 144 has a drawing (the sea fish)
+        self.assertEqual(len(art.entries(after)), len(art.entries(before)) + 2)
+        offset, pixels, x, y, w, h = art.entries(after)[-2]
         self.assertEqual((offset, x, y, w, h), (len(before), art.EXTRA_X, art.EXTRA_Y, art.EXTRA_CELLS * 4,
                                                 16 + len(art.palette_rows())))
-        self.assertEqual(len(after), pixels + w * h * 2)
-        self.assertLessEqual((len(after) + 2047) // 2048, (len(before) + 2047) // 2048)
+        page2 = art.entries(after)[-1]
+        self.assertEqual((page2[2], page2[3]), art.PAGES[2][1:3])
+        self.assertEqual(len(after), page2[1] + page2[4] * page2[5] * 2)
+        self.assertLessEqual((len(after) + 2047) // 2048, art.MAX_BYTES // 2048)   # the third page may add a sector
         for path in art.ICONS.glob('*.txt'):
             item = int(path.stem)
             if not art.FIRST_EXTRA <= item < art.FIRST_EXTRA + art.EXTRA_CELLS:
@@ -139,7 +142,7 @@ class ItemIconArt(unittest.TestCase):
                          (art.EXTRA_X, art.EXTRA_Y + 16))
         self.assertIn('NUM_ITEMS - MOD_ITEM_CLUT_FIRST <= 8', text)
         rows = art.palette_rows()
-        self.assertEqual(len(rows), 3)
+        self.assertEqual(len(rows), 8)   # 0..2 the LB disks, 3..7 the sea fish (rows shared by the Digisardine and the Digimackerel)
         self.assertLessEqual(len(rows), art.CLUT_MAX_ROWS)
         for halves in rows:
             self.assertEqual(len(halves), 16)
@@ -162,7 +165,7 @@ class ItemIconArt(unittest.TestCase):
             self.skipTest('needs the player DW1 extraction')
         import struct
         after = art.build(ETCTIM.read_bytes())
-        _, pixels, x, y, w, h = art.entries(after)[-1]
+        _, pixels, x, y, w, h = art.entries(after)[-2]   # the first page: the third (sea fish) follows it
         for i, halves in enumerate(art.palette_rows()):
             start = pixels + (16 + i) * w * 2
             self.assertEqual(list(struct.unpack_from('<16H', after, start)), halves)

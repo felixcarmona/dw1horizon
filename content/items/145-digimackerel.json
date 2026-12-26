@@ -1,0 +1,14 @@
+{
+  "id": 145,
+  "name": "Digimackerel",
+  "value": 80,
+  "meritValue": 0,
+  "sortingValue": 2,
+  "itemColor": 0,
+  "droppable": 1,
+  "flags": 0,
+  "effect": {
+    "energy": 12,
+    "happiness": 3
+  }
+}
