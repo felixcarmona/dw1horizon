@@ -154,9 +154,7 @@ def tools(root, ctx=None):
             ctx.note_inputs(*runner._recording)
             runner._recording = outer
         sys.path[:] = path
-        for n in [n for n in sys.modules if n not in saved]:
-            if runner._repo_module(sys.modules[n]):
-                del sys.modules[n]
+        runner.forget_modules(saved)
 
 
 def maphead_of(log):

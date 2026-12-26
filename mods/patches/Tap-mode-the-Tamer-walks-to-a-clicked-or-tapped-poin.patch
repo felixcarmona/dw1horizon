@@ -1,4 +1,4 @@
-From 44e4e910fd189722dc1858543dc1833081173628 Mon Sep 17 00:00:00 2001
+From 05926741058a4979adc7976fef1a2864dc9a6874 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Mon, 14 Dec 2026 11:29:12 +0000
 Subject: [PATCH] Tap mode: the Tamer walks to a clicked or tapped point
@@ -2888,7 +2888,7 @@ index 000000000..1a36a2bd0
 +};
 diff --git a/src/main/mod_tapmod.c b/src/main/mod_tapmod.c
 new file mode 100644
-index 000000000..dc0473c75
+index 000000000..b389f9373
 --- /dev/null
 +++ b/src/main/mod_tapmod.c
 @@ -0,0 +1,1211 @@
@@ -3230,7 +3230,7 @@ index 000000000..dc0473c75
 +
 +static int32_t portalCover(int32_t idx)
 +{
-+	static const int8_t at[18][2] = { { -22, 0 }, { -11, 0 }, { 0, 0 }, { 11, 0 }, { 22, 0 }, { -16, -7 }, { 0, -8 }, { 16, -7 },
++	static const int8_t coverProbes[18][2] = { { -22, 0 }, { -11, 0 }, { 0, 0 }, { 11, 0 }, { 22, 0 }, { -16, -7 }, { 0, -8 }, { 16, -7 },
 +		{ -16, 7 }, { 0, 8 }, { 16, 7 }, { -12, -20 }, { 0, -20 }, { 12, -20 }, { -12, -36 }, { 0, -36 }, { 12, -36 }, { 0, -50 } };
 +	int16_t x = tileX(idx), y = TAMER_ENTITY.entity.posData->location.vy, z = tileZ(idx);
 +	int32_t px, py, cx, cy, k, n = 0;
@@ -3239,8 +3239,8 @@ index 000000000..dc0473c75
 +	px = MAP_TILE_DATA.cameraX + MOD_SCREEN_HALF + x;
 +	py = MAP_TILE_DATA.cameraY + 120 + y;
 +	for (k = 0; k < 18; k++) {
-+		cx = (px + at[k][0]) >> 1;
-+		cy = (py + at[k][1]) >> 1;
++		cx = (px + coverProbes[k][0]) >> 1;
++		cy = (py + coverProbes[k][1]) >> 1;
 +		if (cx >= 0 && cx < coverW && cy >= 0 && cy < coverH) {
 +			n += (COVER_MASK[(cy * coverW + cx) >> 3] >> ((cy * coverW + cx) & 7)) & 1;
 +		}
@@ -5062,7 +5062,7 @@ index 76b4e3659..0e6acbab0 100644
 +	return (ITEM_MENU_LEFT != NULL && ITEM_MENU_LEFT->isOpen) || (ITEM_MENU_RIGHT != NULL && ITEM_MENU_RIGHT->isOpen);
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index ae501ee30..e64936c11 100644
+index ae501ee30..76c776f3d 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
 @@ -1,8 +1,10 @@
@@ -5298,14 +5298,14 @@ index ae501ee30..e64936c11 100644
 + * by (-sin h, -cos h), and Down is the camera's own heading, rounded to an eighth (tamerTickWalkingInner) */
 +static uint32_t tapPlanPad(int32_t hd)
 +{
-+	static const uint16_t pad[8] = { 0x4000, 0xc000, 0x8000, 0x9000, 0x1000, 0x3000, 0x2000, 0x6000 };
++	static const uint16_t headingPads[8] = { 0x4000, 0xc000, 0x8000, 0x9000, 0x1000, 0x3000, 0x2000, 0x6000 };
 +	int16_t rotation = getMapRotation();
 +	int16_t quadrant = (int16_t)(rotation / 0x200);
 +
 +	if ((rotation % 0x200) >= 0x100) {
 +		quadrant++;
 +	}
-+	return pad[((0xc00 - hd * 0x200 - quadrant * 0x200) & 0xfff) / 0x200];
++	return headingPads[((0xc00 - hd * 0x200 - quadrant * 0x200) & 0xfff) / 0x200];
 +}
 +
 +/* the heading (0..7) nearest the way from the Tamer to a world point */
@@ -5565,7 +5565,7 @@ index ae501ee30..e64936c11 100644
 + * layers, so the trees cover it), gone when the Tamer has arrived */
 +__attribute__((noinline)) void tapAimMarkDraw(void)
 +{
-+	static const int16_t c[16] = { 256, 237, 181, 98, 0, -98, -181, -237, -256, -237, -181, -98, 0, 98, 181, 237 };
++	static const int16_t ringCos[16] = { 256, 237, 181, 98, 0, -98, -181, -237, -256, -237, -181, -98, 0, 98, 181, 237 };
 +	static int16_t t = 0;
 +	SVECTOR v[4];
 +	long xy[4];
@@ -5586,9 +5586,9 @@ index ae501ee30..e64936c11 100644
 +	for (i = 0; i < 16; i++) {
 +		for (j = 0; j < 4; j++) {
 +			w = (i + (j & 1)) & 15;
-+			v[j].vx = tapFinX + (c[w] * (j < 2 ? r : r - 18) >> 8);
++			v[j].vx = tapFinX + (ringCos[w] * (j < 2 ? r : r - 18) >> 8);
 +			v[j].vy = ENTITY_TABLE[0]->posData->location.vy;
-+			v[j].vz = tapFinZ + (c[(w + 12) & 15] * (j < 2 ? r : r - 18) >> 8);
++			v[j].vz = tapFinZ + (ringCos[(w + 12) & 15] * (j < 2 ? r : r - 18) >> 8);
 +		}
 +		RotTransPers4(&v[0], &v[1], &v[2], &v[3], &xy[0], &xy[1], &xy[2], &xy[3], &depth, &flag);
 +		p = (POLY_F4 *)GsGetWorkBase();

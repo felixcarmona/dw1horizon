@@ -887,6 +887,18 @@ texture counts only before the last load), `available` and `margin`. It equals t
 is never below them. The story compiler's `check_model_heap` (`tools/dws/backend.py`) uses a fixed 170 KB for models
 alone; `screen_budget` is the precise figure.
 
+**What a script loads on top of the setup.** The setup is not the whole load: a scene's script runs `LOAD_DIGIMON` and
+`SET_DIGIMON` too (the post-game summit scene brings in Analogman and two bosses), and those were not in any check until
+v0.0.15 hung there, 13.6 KB short. `script_heap_check` (`tools/dws/backend.py`, called from `tools/dws/build.py` for every
+story build; with `DW_HEAP_LATER` the storyheap step runs it against the build's `DIGI.DAT`) walks each event (section) of
+a screen's script from every setup path, following jumps and conditions the way the setup walk does (a trigger the setup
+path settled is known; others go both ways), and measures the worst point with `membudget.path_cost`. A model counts one user
+per `LOAD_DIGIMON` and one per setup placement; `UNLOAD_DIGIMON` takes one away and frees the model with its instances at
+none; a script's `SET_DIGIMON` of a resident model adds its instance and no user (measured on the summit scene);
+`UNLOAD_ENTITY` drops one slot's instance; the entry section (254) runs first. Not followed: a model one event loads
+for the next, and counters. A screen without room fails the build; `tools/dws/script-heap-known.json` lists the screens
+that were short when the check began (let through with a warning, remove each when fixed).
+
 **The sweep** (`docs/data/memory-budget.csv`): one row per screen at 12:00, plus 20:00 for the screens whose setup
 changes with the hour, measured on the original executable from an early-game save (the save's triggers decide which
 NPCs appear). Free heap was 40.2 KB minimum, 138 KB median, 192.9 KB maximum (screens with no NPCs); NPC models 0–140 KB

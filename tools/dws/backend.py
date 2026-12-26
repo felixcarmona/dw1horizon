@@ -376,12 +376,18 @@ def cache_maphead_dis(folder):
     """The disc's MAPHEAD.SCN disassembled into `folder` (build_maphead takes it from there): once for the passes of a
     build, which each disassembled the same file. Written beside, then renamed: a reader sees all of it or none."""
     d = _maphead_dis_folder(folder)
-    if os.path.isdir(d): return d
+    made = lambda: os.path.isfile(os.path.join(d, 'maphead.scn.txt'))
+    if made(): return d
     tmp = f'{d}.{os.getpid()}.part'
     shutil.rmtree(tmp, ignore_errors=True)
     dis(MAPHEAD_SCN, tmp)
-    try: os.rename(tmp, d)
+    try:
+        # An empty folder is not a disassembly: the web builder makes each job's recorded folders before its files, so
+        # a pass can find this folder before the pass that writes it has finished (and then lists nothing).
+        if os.path.isdir(d) and not os.listdir(d): os.rmdir(d)
+        os.rename(tmp, d)
     except OSError: shutil.rmtree(tmp, ignore_errors=True)       # (another run's, the same files)
+    if not made(): raise OSError(f'{d}: no maphead.scn.txt')    # (dis_maphead disassembles here instead)
     return d
 
 
@@ -729,6 +735,165 @@ def mirror_like_screens(maps, inplace_maps, screen_rel, report):
         report.append(f'screen {i}: placed Digimon of screen {like} ({len(m.digimon)}), as its copied setup spawns them')
 
 
+def heap_configure(membudget):
+    """membudget set for this target (the settings heap_check and script_heap_check share) -> the keywords for screen_budget."""
+    membudget.configure()                               # runner may reuse this module with a new target
+    membudget.TRIMMED = TRIMMED_NPCS
+    membudget.HEAP_FOR_NPCS = 0x30388
+    if NPC_SLOTS['max'] > 8:                            # the story-state engine: its own heap, nothing measured per screen
+        membudget.HEAP_FOR_NPCS = story_state_heap()
+        # it is built on the integration branch, whose memreclaim trims every NPC model on load (npc_anim_trim.c):
+        # without this the estimate used the whole MMD and was ~20 KB high on Jijimon's house (measured: 78.6 KB used, now 78)
+        # (a check of --exe story-state only, which reads the story-state tree it targets: no byte of a build depends on it, and
+        # the everything disc and tools/derive compile for --exe mods, where it never runs)
+        membudget.TRIMMED = os.path.exists(os.path.join(ROOT, 'build/decomp-story-state/src/main/npc_anim_trim.c'))
+        return {'sweep_csv': os.devnull}
+    return {}
+
+
+SCRIPT_HEAP_KNOWN = json.load(open(os.path.join(os.path.dirname(__file__), 'script-heap-known.json'), encoding='utf-8'))
+
+
+def script_ops_of(work):
+    """What the scripts a story build wrote in directory `work` (script_NNN.scn.txt) do to the heap, for script_heap_check:
+    {script id: [line, ...]} of the scripts that load or place Digimon; the lines are the section and branch labels, the
+    jumps and conditions (every instruction naming a label), END_SECTION and the model operations
+    (LOAD_/SET_/UNLOAD_DIGIMON[16] and UNLOAD_ENTITY), each as one trimmed text line."""
+    out = {}
+    for name in sorted(os.listdir(work)):
+        m = re.fullmatch(r'script_(\d+)\.scn\.txt', name)
+        if not m: continue
+        text = [l.rstrip() for l in open(os.path.join(work, name), encoding='utf-8')]
+        labels = {l.strip()[:-1] for l in text if re.fullmatch(r'\s*\w+:\s*', l)}
+        keep, has = [], False
+        for l in text:
+            t = l.strip()
+            if not t or t.startswith(';') or t.startswith('"'): continue
+            if t.endswith(':') and t[:-1] in labels: keep.append(t); continue
+            op = t.split(None, 1)[0]
+            if re.fullmatch(r'(LOAD|SET|UNLOAD)_DIGIMON(16)?|UNLOAD_ENTITY', op): keep.append(t); has = has or 'ENTITY' not in op
+            elif op == 'END_SECTION' or any(x in labels for x in re.split(r'[\s,]+', t[len(op):].strip())): keep.append(t)
+        if has: out[int(m.group(1))] = keep
+    return out
+
+
+def script_peaks(lines, res0, inst0, users0, known0, cost):
+    """The most heap the model operations of a script's every section take, section by section from a setup state
+    (res: resident models, inst: placed (type, slot), users: the use count of each model, known: the triggers the setup path
+    settled), over every path of its jumps and conditions (the setup's own evaluation, membudget._eval_cond): cost(res, inst)
+    -> bytes. A model counts one user per LOAD (and one per setup placement); SET_DIGIMON of a resident model adds its instance;
+    UNLOAD takes one away and the model goes with its instances at none; UNLOAD_ENTITY (script id = slot + 5) drops that slot's
+    instance. The section 254 (the screen's entry) runs first and the others start from what it left."""
+    import membudget
+    labels = {t[:-1]: i for i, t in enumerate(lines) if t.endswith(':') and re.fullmatch(r'\w+:', t)}
+    secs = sorted((k for k in labels if re.fullmatch(r'sec\d+', k)), key=lambda k: k != 'sec254')
+    peak = 0; state = (tuple(res0), tuple(inst0), tuple(sorted(users0.items())))
+    for sec in secs:
+        todo, seen, n, ends = [(labels[sec] + 1, state, tuple(sorted(known0.items())))], set(), 0, []
+        while todo and n < 20000:
+            pc, (res, inst, users), kn = todo.pop(); n += 1
+            while pc < len(lines):
+                key = (pc, res, inst, users, kn)
+                if key in seen: break
+                seen.add(key)
+                t = lines[pc]
+                if t.endswith(':') and re.fullmatch(r'\w+:', t):
+                    if re.fullmatch(r'sec\d+:', t): break            # the next section is another event
+                    pc += 1; continue
+                op, _, rest = t.partition(' ')
+                a = [x for x in re.split(r'[\s,]+', rest.strip()) if x]
+                if re.fullmatch(r'(LOAD|SET|UNLOAD)_DIGIMON(16)?', op):
+                    d = dict(users); typ = int(a[0]); kind = op.split('_')[0]
+                    if kind == 'LOAD':
+                        d[typ] = d.get(typ, 0) + 1
+                        if typ not in res: res += (typ,)
+                    elif kind == 'SET':             # a placement of a model that is resident (else nothing is placed); it takes no use of its own (measured, chaos scene)
+                        if typ in res: inst += ((typ, int(a[1])),)
+                    elif d.get(typ, 0) > 0:
+                        d[typ] -= 1
+                        if d[typ] == 0:
+                            res = tuple(x for x in res if x != typ); inst = tuple(x for x in inst if x[0] != typ)
+                    users = tuple(sorted(d.items()))
+                    peak = max(peak, cost(res, inst))
+                elif op == 'UNLOAD_ENTITY':
+                    inst = tuple(x for x in inst if x[1] != int(a[0]) - 5)
+                elif op == 'END_SECTION':
+                    ends.append((res, inst, users)); break
+                elif op == 'JUMP_TO':
+                    pc = labels[a[0]]; continue
+                elif op == 'IF':
+                    cond, _, lab = rest.rpartition(', else ')
+                    known = dict(kn)
+                    v = membudget._eval_cond(cond, None, None, known)
+                    if v is None:
+                        todo.append((labels[lab.strip()], (res, inst, users), kn))          # (no new assumptions: they multiply the paths)
+                    elif v is False:
+                        pc = labels[lab.strip()]; continue
+                else:
+                    for x in a:                     # SET_SELECTION and the like: every label it names is a way on
+                        if x in labels: todo.append((labels[x], (res, inst, users), kn))
+                pc += 1
+        if sec == 'sec254' and ends: state = max(ends, key=lambda e: len(e[0]) + len(e[1]))       # (what it leaves: the fullest end)
+    return peak
+
+
+def script_heap_check(mh, script_ops, report):
+    """The heap check of what the scripts load on top of a screen's setup (heap_check sees the MAPHEAD setup only): for every
+    screen whose setup names a script (SET_SCRIPT n, screen) that loads or places Digimon, each setup path is carried
+    through every path of each event (section) of the script (script_peaks) and the worst point is measured as heap_check
+    measures a setup (membudget.path_cost). A model an event loads stays for the events after it; this check does not follow
+    that (a scene that loads in one event and ends in another is measured per event). A screen without room raises
+    BackendError; the lines go to report. Screens in script-heap-known.json are reported and let through."""
+    import membudget
+    try:
+        sweep = heap_configure(membudget)
+    except Exception as e:                              # legacy callers may lack the target (as heap_check)
+        if os.environ.get('DW_MODEL_ARCHIVE'): raise BackendError(f'target script heap check failed: {e}', None) from e
+        report.append(f'note: membudget unavailable ({e}); the scripts\' loads are not checked')
+        return
+    short = []; memo = {}
+    def cost(res, inst):
+        if (res, inst) not in memo: memo[(res, inst)] = membudget.path_cost(res, inst)['peak']
+        return memo[(res, inst)]
+    for screen_s, sid_s in sorted({(int(b), int(a)) for a, b in re.findall(r'^\s*SET_SCRIPT\s+(\d+)\s*,\s*(\d+)', mh, re.M)}):
+        lines = script_ops.get(str(sid_s)) or script_ops.get(sid_s)
+        if not lines or f'sec{screen_s}:' not in mh: continue
+        b = membudget.screen_budget(screen_s, maphead_text=mh, **sweep)
+        worst = 0
+        for loads, sets, known in sorted({p for h in range(24) for p in membudget.setup_paths(mh, screen_s, h, True)}, key=repr):
+            users = {}
+            for t in loads: users[t] = users.get(t, 0) + 1
+            for t, _ in sets: users[t] = users.get(t, 0) + 1
+            worst = max(worst, script_peaks(lines, tuple(dict.fromkeys(loads)), tuple(sets), users, dict(known), cost))
+        margin = b['available'] - worst
+        report.append(f'screen {screen_s} heap with script {sid_s}: needs {worst // 1024} KB of {b["available"] // 1024} KB, '
+                      f'margin {margin // 1024} KB' + (' (tight)' if 0 <= margin < 8 * 1024 else ''))
+        if margin < 0 and str(screen_s) in SCRIPT_HEAP_KNOWN:
+            report.append(f'warning: screen {screen_s} is short by {-margin} bytes at its script\'s worst point; listed as known in '
+                          'tools/dws/script-heap-known.json (not checked here)')
+        elif margin < 0:
+            short.append(f'screen {screen_s}: script {sid_s} loads Digimon on top of the setup and the heap would be '
+                         f'{-margin} bytes short at its worst point (the screen hangs there). Unload what the scene no longer needs '
+                         'before it loads the next model (raw.unload_digimon), or load less at once')
+    if short: raise BackendError('\n'.join(short), None)
+
+
+def script_heap_record(work, maphead, report):
+    """script_heap_check of the scripts in directory `work` against the MAPHEAD file `maphead` (assembled): at once, or
+    left in DW_HEAP_LATER's file (heap_later) for the storyheap step, which has the build's DIGI.DAT."""
+    ops = script_ops_of(work)
+    if not ops: return
+    import subprocess, tempfile
+    with tempfile.TemporaryDirectory(prefix='script-heap-') as d:
+        r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), 'bytecode', '__main__.py'), 'dis', maphead, d],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if r.returncode:                                # (a MAPHEAD the disassembler cannot read is not a build's: nothing to check against)
+            report.append('note: the MAPHEAD could not be disassembled; the scripts\' loads are not checked'); return
+        mh = open(os.path.join(d, 'maphead.scn.txt'), encoding='utf-8').read()
+    if os.environ.get('DW_HEAP_LATER'): heap_later(os.environ['DW_HEAP_LATER'], mh, [], ops)
+    else: script_heap_check(mh, ops, report)
+
+
 def heap_check(mh, pending, report):
     """The heap check of the screens `place` changed (pending: [(screen, species, source position)], in order) on the
     MAPHEAD text mh: each screen's setup measured (membudget.screen_budget) with the models of DW_MODEL_ARCHIVE (the
@@ -740,19 +905,8 @@ def heap_check(mh, pending, report):
         checked.add(screen)
         try:
             import membudget                                # measured per screen (docs/data/memory-budget.csv)
-            membudget.configure()                           # runner may reuse this module with a new target
-            membudget.TRIMMED = TRIMMED_NPCS
-            membudget.HEAP_FOR_NPCS = 0x30388
-            if NPC_SLOTS['max'] > 8:                        # the story-state engine: its own heap, nothing measured per screen
-                membudget.HEAP_FOR_NPCS = story_state_heap()
-                # it is built on the integration branch, whose memreclaim trims every NPC model on load (npc_anim_trim.c):
-                # without this the estimate used the whole MMD and was ~20 KB high on Jijimon's house (measured: 78.6 KB used, now 78)
-                # (a check of --exe story-state only, which reads the story-state tree it targets: no byte of a build depends on it, and
-                # the everything disc and tools/derive compile for --exe mods, where it never runs)
-                membudget.TRIMMED = os.path.exists(os.path.join(ROOT, 'build/decomp-story-state/src/main/npc_anim_trim.c'))
-                b = membudget.screen_budget(screen, maphead_text=mh, sweep_csv=os.devnull)
-            else:
-                b = membudget.screen_budget(screen, maphead_text=mh)
+            sweep = heap_configure(membudget)
+            b = membudget.screen_budget(screen, maphead_text=mh, **sweep)
         except Exception as e:                              # legacy callers may lack extracted models
             if os.environ.get('DW_MODEL_ARCHIVE'):
                 raise BackendError(f'screen {screen}: target heap check failed: {e}', ln) from e
@@ -781,14 +935,15 @@ def heap_check(mh, pending, report):
         raise BackendError('\n'.join(m for m, _ in short), short[0][1])
 
 
-def heap_later(path, mh, pending):
+def heap_later(path, mh, pending, script_ops=None):
     """What heap_check reads of this run, added to the JSON list at path: the MAPHEAD text, the pending screens with their
     statements' positions in the writer's files (build.source_pos: the .py line, which another process cannot map) and
     the target's NPC settings. run_heap_later checks it."""
     from .build import source_pos
     checks = json.load(open(path, encoding='utf-8')) if os.path.isfile(path) else []
     checks.append({'maphead': mh, 'trimmed_npcs': TRIMMED_NPCS, 'npc_slots': NPC_SLOTS['max'],
-                   'pending': [[screen, dig, list(source_pos(ln)) if ln else None] for screen, dig, ln in pending]})
+                   'pending': [[screen, dig, list(source_pos(ln)) if ln else None] for screen, dig, ln in pending],
+                   'script_ops': script_ops or {}})
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(checks, f)
 
@@ -807,6 +962,7 @@ def run_heap_later(path):
                 try: SOURCES[pos[0]] = open(pos[0], encoding='utf-8').read().split('\n')
                 except OSError: SOURCES[pos[0]] = []
         heap_check(c['maphead'], pending, report)
+        if c.get('script_ops'): script_heap_check(c['maphead'], c['script_ops'], report)
     return report
 
 

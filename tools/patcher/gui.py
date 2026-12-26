@@ -19,6 +19,13 @@ def _trace(what):
 
 
 if __name__ == '__main__':
+    # (a windowed app's spawned child has no console: None streams make multiprocessing's own error report die in
+    # sys.stderr.write. A lone missing stderr goes where stdout goes, as python_shim does)
+    if sys.stderr is None and sys.stdout is not None:
+        sys.stderr = sys.stdout
+    for _name in ('stdout', 'stderr'):
+        if getattr(sys, _name) is None:
+            setattr(sys, _name, open(os.devnull, 'w', encoding='utf-8'))
     _trace('start')
     multiprocessing.freeze_support()                     # (a frozen spawn child runs its work and exits here)
     _trace('past freeze_support')

@@ -2115,6 +2115,8 @@ def make_bundle_derive(usa, work, out, recipe, facts, source_discs=None, cache=N
         bundle.add('tools/city_residents.py')  # also needed when an import came from a cached module
     if 'tools/cards.py' in files:
         bundle.add('tools/cards.py')  # the cards step imports it; plain imports are not in the opened-file trace
+    if 'tools/options_help.py' in files:
+        bundle.add('tools/options_help.py')  # the options_help step imports it the same way
     bundle |= {'tools/curling_banners.py', 'tools/dwmap.py', 'tools/world_map.py'} & set(files)   # the curling step's, imported the same way
     if 'tools/tamer_pack.py' in files:       # the tamer step imports these the same way
         bundle |= {r for r in files if r.startswith('tools/tamer_looks/') and r.endswith('.py')}

@@ -12,6 +12,7 @@ tokomon = house.npc(Species.Tokomon, slot=2)
 t20 = text.s165.sec20
 t5 = text.s165.sec5
 t7 = text.s165.sec7
+t82 = text.s178.sec82    # the rest menu of the first house (218), shared
 t85 = text.s165.sec85
 
 @house.on_enter
@@ -223,14 +224,43 @@ def use5():    # section 85
 def talk():    # section 7
     if not recruited(Species.Whamon) and ogre_fortress_cleared:
         say(t7.u0)
-        return
-    if invisible_bridge_rumor_heard and invisible_bridge_crossed:
+    elif invisible_bridge_rumor_heard and invisible_bridge_crossed:
         say(t7.u1)
-        return
-    if engine.prosperity >= 6:
+    elif engine.prosperity >= 6:
         say(t7.u2)
-        return
-    say(t7.u3)
+    else:
+        say(t7.u3)
+    # Horizon: this house has no couch, so Tokomon offers the rest of the first house (218 section 82, routine 0x39)
+    say(t7.u4)
+    while True:
+        match narrator.choose(a=t82.m1.o0, b=t82.m1.o1, c=t82.m1.o2, d=t82.m1.o3):
+            case "a":
+                engine.arg.set(1)
+                call(Routine.rest)
+                break
+            case "b":
+                engine.arg.set(2)
+                call(Routine.rest)
+                if engine.menu_result != 3:    # 3: the hour box was cancelled: back to the menu
+                    break
+            case "c":
+                narrator.say(t82.u2)
+                match narrator.choose(a=t82.m2.o0, b=t82.m2.o1):
+                    case "a":
+                        engine.arg.set(3)
+                        call(Routine.rest)
+                        if engine.menu_result != 3:
+                            break
+            case "d" | _:
+                return
+    if engine.menu_result == 1:    # woke early: an evolution is due
+        narrator.say(t82.u4)
+    elif engine.menu_result == 2:    # woke early: the lifetime is nearly over
+        narrator.say(t82.u5)
+    else:
+        narrator.say(t82.u3)
+    warp(Screen.jijimons_house_205, entry=1)
+    return
 
 @house.on_step(0)
 def step0():    # section 51

@@ -1,4 +1,4 @@
-From b69f727010233ece00ee9e7bb8f55227c550cd4c Mon Sep 17 00:00:00 2001
+From 031d0faf030887b28eea39a51a2ca0fedafa42b2 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Thu, 24 Dec 2026 16:20:20 +0000
 Subject: [PATCH] World Map: a viewer of the island's screens and links, opened
@@ -29,10 +29,10 @@ Subject: [PATCH] World Map: a viewer of the island's screens and links, opened
  create mode 100644 text/main/mod_world_map.yaml
 
 diff --git a/config/us/main.ld b/config/us/main.ld
-index 58e9e772f..11960c50d 100644
+index c856da56d..ca1290191 100644
 --- a/config/us/main.ld
 +++ b/config/us/main.ld
-@@ -1074,8 +1074,12 @@ ASSERT(OVL_END(.VS) <= OVL_END(.STD), "VS overlay ends above STD's end, the high
+@@ -1079,8 +1079,12 @@ ASSERT(OVL_END(.VS) <= OVL_END(.STD), "VS overlay ends above STD's end, the high
  ASSERT(OVL_READ_END(.MOV) <= OVL_TRN_BASE, "MOV overlay overlaps TRN's slot (TEXTURE_BUFFER)")
  /* MOD (menu overlay): the save machine and the game-clear save run in the world. The world has nothing at
   * OVL_EVL_BASE except ENDI during the game-clear save (load_ending), whose first sector the last sector of MENU may
@@ -48,10 +48,10 @@ index 58e9e772f..11960c50d 100644
         "Card metadata sector overlaps the album renderer")
  ASSERT(title_ui_START >= OVL_READ_END(.MENU), "MENU sector read overwrites the title UI in EVL")
 diff --git a/config/us/overlay.ld b/config/us/overlay.ld
-index 4cddf201c..eca1019c1 100644
+index 384c40303..deeaf9c89 100644
 --- a/config/us/overlay.ld
 +++ b/config/us/overlay.ld
-@@ -1211,8 +1211,25 @@ SECTIONS
+@@ -1217,8 +1217,25 @@ SECTIONS
              . = ALIGN(., 4);
              /* MOD (tamer looks): the Player view's buttons, drawn with MENU in memory */
              BUILD_DIR/src/main/game_menu.c.o(.text.playerKey*);
@@ -78,7 +78,7 @@ index 4cddf201c..eca1019c1 100644
 +	}
  }
 diff --git a/include/dw/memmap.h b/include/dw/memmap.h
-index fe6a95e92..f55522b7b 100644
+index f5f0cec09..aaac97d6c 100644
 --- a/include/dw/memmap.h
 +++ b/include/dw/memmap.h
 @@ -53,6 +53,9 @@
@@ -89,8 +89,8 @@ index fe6a95e92..f55522b7b 100644
 + * and below FISH's place; nothing else is in memory there while the Triangle menu is open */
 +#define OVL_WMAP_BASE		0x80061000
  #define OVL_EVL_BASE		0x80060000	/* EVL, ENDI, EAB */
- #define OVL_FISH_BASE		0x80070800	/* FISH, DOO2: one sector above EVL's old limit, for the title's OPTIONS help */
- #define OVL_MURD_BASE		0x8007C000
+ #define OVL_FISH_BASE		0x80071000	/* FISH, DOO2: two sectors above EVL's old limit, for the title's OPTIONS help and its arrows */
+ #define OVL_MURD_BASE		0x8007D800	/* MURD: above FISH/DOO2's whole sectors (DOOA reads DOO2 while MURD runs), below DOOA (MURD reads it) */
 diff --git a/include/dw/mod_world_map.h b/include/dw/mod_world_map.h
 new file mode 100644
 index 000000000..afa833a2c
@@ -2091,10 +2091,10 @@ index 000000000..f0530ac84
 +	}
 +}
 diff --git a/src/main/tamer.c b/src/main/tamer.c
-index e64936c11..e7b75e4c4 100644
+index 34a753ef3..65d77adf9 100644
 --- a/src/main/tamer.c
 +++ b/src/main/tamer.c
-@@ -1459,6 +1459,19 @@ __attribute__((noinline)) int32_t tapAimPress(int16_t *x, int16_t *y)
+@@ -1463,6 +1463,19 @@ __attribute__((noinline)) int32_t tapAimPress(int16_t *x, int16_t *y)
  	*y = b->y;
  	return 1;
  }
