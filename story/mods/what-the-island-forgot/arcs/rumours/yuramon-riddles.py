@@ -8,13 +8,12 @@
 # var is its constant + CHALLENGE_BEATEN). Anyone else out, or beaten: walk the city. Nobody out: all quiet.
 from dw import *
 from dw.names import *
-from ...state import challenger, new_challenger
+from ...state import challenger
 from ...state import (
     CH_BETAMON, CH_TYRANNOMON, CH_MERAMON, CH_SEADRAMON, CH_NUMEMON, CH_MAMEMON, CH_ELECMON, CH_GARURUMON,
     CH_FRIGIMON, CH_SKULLGREYMON, CH_METALMAMEMON, CH_VADEMON, CH_PATAMON, CH_KUNEMON, CH_UNIMON, CH_OGREMON,
     CH_SHELLMON, CH_BAKEMON, CH_SUKAMON, CH_ANDROMON, CH_ETEMON, CH_BIYOMON, CH_MONOCHROMON, CH_COELAMON,
-    CH_KOKATORIMON, CH_MOJYAMON, CH_MEGADRAMON, CH_PIXIMON, CH_DIGITAMAMON, CH_PENGUINMON, CH_MYOTISMON,
-    CH_KOTEMON)
+    CH_KOKATORIMON, CH_MOJYAMON, CH_MEGADRAMON, CH_PIXIMON, CH_DIGITAMAMON, CH_PENGUINMON, CH_MYOTISMON)
 
 lib = script(210)                 # no screen of the Screen list
 yuramon = entity(5)               # Yuramon, slot 0 of File City's script 162, still talking
@@ -83,11 +82,9 @@ def the_day_rumours():
         yuramon.say(t("penguinmon.rumour.who"), t("penguinmon.rumour.where"))
     elif challenger == CH_MYOTISMON and not myotismon_missing:      # retired by the newspaper: nobody waits (falls to "unheard")
         yuramon.say(t("myotismon.rumour.who"), t("myotismon.rumour.where"))
-    elif new_challenger != CH_KOTEMON:
-        if challenger == 0 and new_challenger == 0:
+    else:
+        # (the new pool has no resident left, 2026-12-26: only the original pool's challengers are ever out)
+        if challenger == 0:
             yuramon.say(t("rumour.quiet"))
         else:
             yuramon.say(t("rumour.unheard"))
-        return
-    if new_challenger == CH_KOTEMON:
-        yuramon.say(t("kotemon.rumour.who"), t("kotemon.rumour.where"))

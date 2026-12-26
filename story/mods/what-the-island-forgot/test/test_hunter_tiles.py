@@ -25,16 +25,12 @@ class HunterTiles(unittest.TestCase):
     def test_only_ordinary_floor_changes(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
-            forest = recipe('mayo03-south')
-            with patch.object(forest, 'mark_sighting'):
-                forest.main(tmp)
-            for name in ('GIAS01',):
+            for name in ('MAYO03', 'GIAS01'):
                 src = next((ROOT / 'extracted/MAP').glob('*/' + name + '.MAP'))
                 shutil.copyfile(src, out / src.name)
                 shutil.copyfile(src.with_suffix('.TFS'), out / (name + '.TFS'))
             before = {n: (out / (n + '.MAP')).read_bytes() for n in ('MAYO03', 'GIAS01')}
             backgrounds = {n: (out / (n + '.TFS')).read_bytes() for n in before}
-            forest.main(tmp)
             recipe('hunter_sightings').main(tmp)
             for name, step in (('MAYO03', 0), ('GIAS01', 1)):
                 old = dwmap.MapFile(before[name])
