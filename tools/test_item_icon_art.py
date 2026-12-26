@@ -76,12 +76,15 @@ class ItemIconArt(unittest.TestCase):
             self.skipTest('needs the player DW1 extraction')
         before = ETCTIM.read_bytes()
         after = art.build(before)
-        self.assertEqual(len(art.entries(after)), len(art.entries(before)) + 1)
-        offset, pixels, x, y, w, h = art.entries(after)[-1]
+        # page 0 always, page 2 once any of items 144..151 is drawn (the sea fish are): two TIMs, page 0 first
+        drawn_past_143 = any(int(p.stem) >= art.PAGES[2][0] for p in art.ICONS.glob('*.txt'))
+        self.assertEqual(len(art.entries(after)), len(art.entries(before)) + (2 if drawn_past_143 else 1))
+        offset, pixels, x, y, w, h = art.entries(after)[len(art.entries(before))]
         self.assertEqual((offset, x, y, w, h), (len(before), art.EXTRA_X, art.EXTRA_Y, art.EXTRA_CELLS * 4,
                                                 16 + len(art.palette_rows())))
-        self.assertEqual(len(after), pixels + w * h * 2)
-        self.assertLessEqual((len(after) + 2047) // 2048, (len(before) + 2047) // 2048)
+        _, last_pixels, _, _, last_w, last_h = art.entries(after)[-1]
+        self.assertEqual(len(after), last_pixels + last_w * last_h * 2)
+        self.assertLessEqual(len(after), art.MAX_BYTES)   # the title reads 63 sectors; the disc's file was 62, the sea fish's page makes it 63
         for path in art.ICONS.glob('*.txt'):
             item = int(path.stem)
             if not art.FIRST_EXTRA <= item < art.FIRST_EXTRA + art.EXTRA_CELLS:
@@ -139,7 +142,7 @@ class ItemIconArt(unittest.TestCase):
                          (art.EXTRA_X, art.EXTRA_Y + 16))
         self.assertIn('NUM_ITEMS - MOD_ITEM_CLUT_FIRST <= 8', text)
         rows = art.palette_rows()
-        self.assertEqual(len(rows), 3)
+        self.assertEqual(len(rows), 8)   # the three LB rows first, then the sea fish's (items 144..149 take rows 3..7)
         self.assertLessEqual(len(rows), art.CLUT_MAX_ROWS)
         for halves in rows:
             self.assertEqual(len(halves), 16)
@@ -162,7 +165,7 @@ class ItemIconArt(unittest.TestCase):
             self.skipTest('needs the player DW1 extraction')
         import struct
         after = art.build(ETCTIM.read_bytes())
-        _, pixels, x, y, w, h = art.entries(after)[-1]
+        _, pixels, x, y, w, h = art.entries(after)[len(art.entries(ETCTIM.read_bytes()))]   # page 0, which carries the rows
         for i, halves in enumerate(art.palette_rows()):
             start = pixels + (16 + i) * w * 2
             self.assertEqual(list(struct.unpack_from('<16H', after, start)), halves)
