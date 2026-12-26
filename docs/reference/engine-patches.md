@@ -513,10 +513,12 @@ Darkness, Light and Water came first; Weapon and Earth after them, with the same
 
 - **Save layout 4 (content reset)**: the technique-layout byte of the required tag 0x8003 is now 4. A save with a
   lower layout (or none) runs `modContentReset()` once on load: it clears the recruited bits of the 19 retired story-mod
-  recruits, story flags 717-786 and the wide registers w2-w8, and sends a save standing on a screen from 300 up to
+  recruits, the story flags nothing live sets any more (of 717-786), the wide registers w2, w3 and bit 0 of w4, the
+  retired challenge-bag rows (w10-w14) and the new-challenger counter, and sends a save standing on a screen from 300 up to
   Jijimon's house (or File City once the city is open). The writer then stamps layout 4, so it never runs again. A
-  build from before the reset refuses a layout-4 save; that is the intended downgrade protection. Cost: 152 B of
-  the main executable, 12 B of the MENU overlay.
+  build from before the reset refuses a layout-4 save; that is the intended downgrade protection. Progress in the arcs that
+  stay (flags like 727, 756, the factory and gear flags, rumours, card rivals) is kept. Cost: resident code in the
+  main executable; the MENU overlay is unchanged.
 
 Details and the technique table: [docs/mods/technique-rows.md](../mods/technique-rows.md).
 
