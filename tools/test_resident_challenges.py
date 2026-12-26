@@ -58,7 +58,10 @@ class ResidentChallenges(unittest.TestCase):
         """A retired row (a species that left the roster) stays in the file so the rows after it keep their numbers; it
         writes 0, which the executable skips, and its state constant stays reserved."""
         retired = [r for r in self.doc['residents'] if r.get('retired')]
-        self.assertEqual({r['name'] for r in retired}, {'WaruMonzaemon', 'Solarmon'})
+        self.assertEqual({r['name'] for r in retired}, {'WaruMonzaemon', 'Solarmon', 'Armadillomon', 'Candlemon', 'Digmon', 'Starmon',
+                                                       'Triceramon', 'Datamon', 'Hawkmon', 'Phantomon', 'Wizardmon', 'Mushroomon',
+                                                       'Zudomon', 'Floramon', 'Pumpkinmon', 'Kiwimon', 'Tapirmon', 'Clockmon',
+                                                       'Knightmon', 'Kotemon', 'Bearmon'})      # 2026-12-26: the content reset retired the 19 recruits
         state = (MOD / 'state.py').read_text()
         data = struct.unpack(f'<{len(city.challenge_table(self.doc)) // 2}h', city.challenge_table(self.doc))
         for i, r in enumerate(self.doc['residents'], 1):
@@ -69,10 +72,11 @@ class ResidentChallenges(unittest.TestCase):
     def test_pools(self):
         """The new pool is Horizon's own species (112 and up), the original pool the game's; a row in the wrong pool
         is refused."""
-        self.assertEqual({r['pool'] for r in self.rows}, {'original', 'new'})
+        self.assertEqual({r['pool'] for r in self.rows}, {'original'})      # 2026-12-26: every row of the new pool is retired
+        self.assertTrue(all(r.get('retired') for r in self.doc['residents'] if r['pool'] == 'new'))
         for r in self.rows:
             self.assertEqual(r['pool'] == 'new', r['species'] >= 112, r['name'])
-        r = next(r for r in self.doc['residents'] if r['pool'] == 'new'); r['pool'] = 'original'
+        r = next(r for r in self.doc['residents'] if r['pool'] == 'original' and not r.get('retired')); r['pool'] = 'new'
         with self.assertRaises(ValueError):
             city.challenge_table(self.doc)
 
@@ -90,7 +94,7 @@ class ResidentChallenges(unittest.TestCase):
         species = {s['id']: s for p in (city.ROOT / 'content/species').glob('*.json') for s in [json.loads(p.read_text())]}
         for r in self.rows:
             self.assertEqual('base' in r, species[r['species']].get('wild') is None, r['name'])
-        r = next(r for r in self.doc['residents'] if 'base' not in r and r['name'] not in city.CHALLENGE_RECRUIT_STATS)
+        r = next(r for r in self.doc['residents'] if not r.get('retired') and 'base' not in r and r['name'] not in city.CHALLENGE_RECRUIT_STATS)
         r['base'] = dict(species[r['species']]['wild'])
         with self.assertRaises(ValueError):
             city.challenge_site_stats(r, self.doc)

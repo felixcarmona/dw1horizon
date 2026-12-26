@@ -187,8 +187,7 @@ def challenge_fight_table(doc=None):
 
 # The residents whose challenge is fought by the very NPC of their recruit fight, with that fight's own stats: those
 # stats are the challenge's floor too (writing the sheet there would change the recruit fight).
-CHALLENGE_RECRUIT_STATS = ('Armadillomon', 'Candlemon', 'Datamon', 'Digmon', 'Knightmon', 'Kotemon', 'Zudomon',
-                           'Mushroomon', 'Phantomon', 'Pumpkinmon', 'Starmon', 'Triceramon')
+CHALLENGE_RECRUIT_STATS = ()      # 2026-12-26: all twelve (Horizon's recruits, fought by their recruit NPC) left with the content reset
 NPC_STATS = (('hp', 'hp'), ('mp', 'mp'), ('offense', 'off'), ('defense', 'def'), ('speed', 'speed'), ('brain', 'brain'))
 
 
