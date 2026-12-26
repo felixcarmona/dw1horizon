@@ -23,8 +23,13 @@ class Myotismon(unittest.TestCase):
         visit = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'L231')
         rule = [n for n in visit.body if isinstance(n, ast.If) and 'Species.Myotismon' in ast.unparse(n)]
         self.assertEqual(len(rule), 1)
-        # before every early return: nothing but its own conditions takes it away
-        self.assertNotIn('Return()', ''.join(ast.dump(n) for n in visit.body[:visit.body.index(rule[0])]))
+        # after the returns of the Greymon challenge and of the Airdramon ambush (those scenes load a model: the heap has no room
+        # for Myotismon too) and before every other: nothing but its own conditions takes it away
+        before = visit.body[:visit.body.index(rule[0])]
+        returns = [ast.unparse(n.test) for n in before if isinstance(n, ast.If) and 'Return' in ast.dump(n)
+                   or isinstance(n, ast.If) and any(isinstance(b, ast.Return) for b in n.body)]
+        self.assertEqual(returns, ['greymon_challenge_ready and (not recruited(Species.Greymon))',
+                                   'mt_infinity_entrance_found and (not trigger(355))'])
         when = compile(ast.Expression(rule[0].test), 'L231', 'eval')
         for hour in range(24):
             for root2 in (False, True):
