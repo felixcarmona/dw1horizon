@@ -129,23 +129,11 @@ NEO_THANKS = 238
 # too. One constant per bit, numbers handed out in order, none twice: test_wide_registers.py keeps this list and the scripts in step.
 # (w0-w1 are the card rivals' bits, the triggers 0x9000-0x901F; w9 is the departed partner's battles and cups; w10-w14 the challenge bag, w15 the Sukamon backup: not for the story.
 # A whole register is reachable too, `w3 == 0` and `raw.set_wreg(w3, n)`, for a small count; that takes the register's 16 bits.)
-STARMON_GREETED = 0x9020  # Starmon (Container House) has said his first greeting (bit 0 of w2; it was the whole of w2 = 1: old saves agree)
-ANDROMON_GREETED = 0x9021  # Andromon (File City) has said his first greeting after being recruited (bit 1 of w2)
-# 0x9022-0x9035: Jijimon's newcomer news for 20 recruits (story/base/names.dws, group jijimon_news_told: armadillomon .. zudomon). The base script
-# (221:5) tests them, so they are declared there, not here: this note keeps the numbers from being handed out twice.
-# 0x9036-0x903A: Pumpkinmon's last gift day + 1 (5 bits, bit 0 first); 0x903B-0x903F: Mushroomon's (district/scrap-office.py, city/centar-clinic.py).
-PUMPKINMON_GIFT_DAY_0 = 0x9036
-PUMPKINMON_GIFT_DAY_1 = 0x9037
-PUMPKINMON_GIFT_DAY_2 = 0x9038
-PUMPKINMON_GIFT_DAY_3 = 0x9039
-PUMPKINMON_GIFT_DAY_4 = 0x903A
-MUSHROOMON_GIFT_DAY_0 = 0x903B
-MUSHROOMON_GIFT_DAY_1 = 0x903C
-MUSHROOMON_GIFT_DAY_2 = 0x903D
-MUSHROOMON_GIFT_DAY_3 = 0x903E
-MUSHROOMON_GIFT_DAY_4 = 0x903F
-HAWKMON_SPOTS_TOLD = 0x9040  # Hawkmon (Birdra Transport) has told of the new landing spots, his first talk after being recruited (bit 0 of w4)
-# Next free: 0x9041 (up to 0x908F).
+# 0x9020-0x9040: retired (2026-12-26 content reset): bits of Starmon, Andromon's first greeting, Jijimon's newcomer news for the removed
+# recruits (story/base/names.dws, group jijimon_news_told: its names stay, read by the base script), the gift days of Pumpkinmon and
+# Mushroomon, Hawkmon's landing spots. The save's first load after the reset clears w2-w8 (main exe, modContentReset). Not handed
+# out again: a bit of a save older than the reset is zero, so reusing one now is safe, but keep the numbers apart from the old ones.
+# Next free: 0x9041 (up to 0x908F; 0x9020-0x9040 retired, see above).
 
 # Resident challenges (postgame, content/tables/resident-challenges.json): two pools, each with its own challenger var
 # (its row + 1, 0 = nobody) and tried flag: `challenger` for the original game's residents, `new_challenger` for Horizon's
@@ -168,6 +156,8 @@ new_challenger = counter()
 new_challenge_tried = flag()
 CHALLENGE_BEATEN = 128
 CHALLENGE_ARMED = 239
+# CH_ARMADILLOMON, CH_CANDLEMON, CH_DIGMON, CH_STARMON, CH_TRICERAMON, CH_DATAMON and the others of recruits removed by the content reset
+# (2026-12-26) are retired: their rows in content/tables/resident-challenges.json keep the number and write 0. The numbers stay reserved.
 CH_ARMADILLOMON = 1
 CH_CANDLEMON = 2
 CH_GABUMON = 3

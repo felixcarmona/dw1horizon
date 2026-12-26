@@ -1,15 +1,15 @@
-"""The 17 retouch recipes (story/mods/what-the-island-forgot/build.sh): the player's own maps
+"""The retouch recipes (story/mods/what-the-island-forgot/build.sh): the player's own maps
 and backgrounds of the screens the story changes, with our art pasted over them (dwmap.py bg, called in this process),
-into build/NAME-maps/retouch as the bash (gcan07-crack.py also writes screen 368's files into screens/).
+into build/NAME-maps/retouch as the bash.
 
 The story step reads the retouched .MAP files (DWS_MAPS) and the balance and sign steps change them again, so only the
-backgrounds have a disc path here. The recipes, the units (one per recipe, twnb-gate.py one per screen) and MOD_BUILD are as in maps.py.
+backgrounds have a disc path here. The recipes, the units (one per recipe) and MOD_BUILD are as in maps.py.
 """
 from . import maps
 
 NAME = 'retouch'
 DESCRIPTION = 'Existing map edits'
-AFTER = ('maps',)   # its recipes start from the new screens' .MAP files the maps step made (gcan07-crack.py writes beside them)
+AFTER = ('maps',)   # its recipes start from the new screens' .MAP files the maps step made
 FACTS = False
 MOD_BUILD = True
 

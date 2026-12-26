@@ -1,18 +1,9 @@
-# The Restaurant (215, Digitamamon's kitchen): Kiwimon cooks here too, and sells its Moldy Meat and Steak.
+# The Restaurant (215, Digitamamon's kitchen): Giromon's place and the card duel of its cook.
 from dw import *
 from dw.names import *
 from dw.text import text
 from dw.base.restaurant_215 import restaurant, giromon, cook
-from ..state import challenger, new_challenger, CH_GIROMON, CH_KIWIMON, CARD_RIVAL_MERAMON
-
-kiwimon = restaurant.npc(Species.Kiwimon, at=(300, -800), behaves_like=giromon, when=recruited(Species.Kiwimon))
-
-
-@kiwimon.on_talk
-def talk():
-    say("Digitamamon's eggs are the best on the island. I would know. I have eaten all of them.")
-    shop(Item.MoldyMeat, Item.Steak)
-
+from ..state import challenger, CH_GIROMON, CARD_RIVAL_MERAMON
 
 # Resident challenges (content/tables/resident-challenges.json): the day Giromon is out waiting at its old spot,
 # it is not here.
@@ -21,13 +12,6 @@ def challenger_out_giromon():
     if challenger == CH_GIROMON:
         giromon.leave()
 
-
-# Resident challenges (content/tables/resident-challenges.json): the day Kiwimon is out waiting at its old
-# spot, it is not here.
-@restaurant.on_enter(when=engine.game_beaten)
-def challenger_out_kiwimon():
-    if new_challenger == CH_KIWIMON:
-        kiwimon.leave()
 
 # Card rival 2 (deck 18, docs/mods/card-duels.md): Meramon, when it is the cook (restaurant_chef 0) and past its first-meeting
 # line. Until it is beaten, the counter offers its duel first; "Not now" goes on into the base's counter (the

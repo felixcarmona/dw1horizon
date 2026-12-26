@@ -198,7 +198,7 @@ def test_memory_classes():
     from tools.derive import memclass
     c = memclass.table()['classes']
     good = (memclass.mib('story', 'es orig', False) == c['heavy'] and memclass.mib('imports', '12', False) == c['light']
-            and memclass.mib('imports', '486', False) == c['heavy'] and memclass.mib('maps', 'maps/stone-bridge.py', False) == c['medium']
+            and memclass.mib('imports', '486', False) == c['heavy'] and memclass.mib('retouch', 'maps/omoc01-brick.py', False) == c['medium']
             and memclass.mib('nosuchstep', 'x', False) == c[memclass.table()['default']] == c['medium']
             and memclass.mib(None, 'x', False) == c['medium']
             and memclass.from_env({}) is None and memclass.from_env({'DERIVE_MEM_MIB': 'off'}) is None
