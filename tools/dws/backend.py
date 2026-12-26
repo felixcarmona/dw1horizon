@@ -891,7 +891,18 @@ def script_heap_record(work, maphead, report):
             report.append('note: the MAPHEAD could not be disassembled; the scripts\' loads are not checked'); return
         mh = open(os.path.join(d, 'maphead.scn.txt'), encoding='utf-8').read()
     if os.environ.get('DW_HEAP_LATER'): heap_later(os.environ['DW_HEAP_LATER'], mh, [], ops)
-    else: script_heap_check(mh, ops, report)
+    else: script_heap_estimate(mh, ops, report)
+
+
+def script_heap_estimate(mh, ops, report):
+    """script_heap_check at once, for a build that has no model archive (the disc round trip, the toolchain's own tests): its
+    numbers are an estimate of the original game's heap, which the check overstates (the original screens it flags ran), so a
+    shortage is reported as a warning there. A build with DW_MODEL_ARCHIVE measures Horizon's own models and fails on one."""
+    try: script_heap_check(mh, ops, report)
+    except BackendError as e:
+        if os.environ.get('DW_MODEL_ARCHIVE'): raise
+        report.extend('warning: ' + line + ' (an estimate without the build\'s model archive: not enforced here)'
+                      for line in str(e).split('\n'))
 
 
 def heap_check(mh, pending, report):
