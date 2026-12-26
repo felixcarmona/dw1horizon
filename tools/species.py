@@ -867,6 +867,8 @@ def cup_recruit_bit(t):
     if _RESIDENTS is None:
         with open(os.path.join(ROOT, 'content/tables/city-residents.json')) as f:
             _RESIDENTS = {r['id'] for r in json.load(f)}
+        with open(os.path.join(ROOT, 'content/tables/retired-residents.json')) as f:     # left the roster 2026-12-26, still recruit-only
+            _RESIDENTS |= set(json.load(f)['ids'])
     return (t in _RESIDENTS) << 12
 
 

@@ -18,15 +18,15 @@ class CityResidents(unittest.TestCase):
         species = {s['id']: s for p in (city.ROOT / 'content/species').glob('*.json')
                    for s in [json.loads(p.read_text())]}
         self.assertEqual([sum(species[r['id']]['level'] == lv for r in rows)
-                          for lv in ('rookie', 'champion', 'ultimate')], [17, 33, 20])
+                          for lv in ('rookie', 'champion', 'ultimate')], [9, 28, 14])      # 2026-12-26: the 19 recruits of Horizon left the roster (content reset)
         def points(i, new_digimon=True):
             level = species[i]['level']
             if not new_digimon:
                 level = species[i].get('off', {}).get('level', level)
             return 1 if i in (11, 39, 53) else city.LEVELS[level] - 2
-        self.assertEqual(sum(points(r['id']) for r in rows), 140)
+        self.assertEqual(sum(points(r['id']) for r in rows), 104)
         original = [r for r in rows if r['id'] < 59]
-        self.assertEqual((len(original), sum(points(r['id']) for r in original)), (50, 101))
+        self.assertEqual((len(original), sum(points(r['id']) for r in original)), (50, 101))        # and Myotismon, the original recruit, makes 51 and 104
         self.assertEqual(sum(points(r['id'], new_digimon=False) for r in original), 100)
         self.assertEqual({r['id'] for r in rows if r['hidden']}, {6, 7, 12})
 
@@ -57,8 +57,7 @@ class CityResidents(unittest.TestCase):
 
     def test_recruit_sites_stand_still(self):
         mod = city.ROOT / 'story/mods/what-the-island-forgot'
-        paths = list((mod / 'arcs/residents').glob('*.py')) + [
-            mod / 'arcs/factory/remodelling.py', mod / 'arcs/vault/statue-room.py', mod / 'arcs/seam/kennel.py']
+        paths = list((mod / 'arcs/residents').glob('*.py'))
         sites = [m[0] for p in paths for m in re.findall(r'\.npc\(Species\.(\w+)[^\n]*(?:\n[^\n]*)?when=not recruited\(Species\.\w+\)()', p.read_text())
                  if 'still=True' not in p.read_text()]
         self.assertEqual(sites, [])
@@ -74,7 +73,7 @@ class CityResidents(unittest.TestCase):
     def test_missing_or_new_resident_fails(self):
         ids = {r['id'] for r in city.residents()}
         with patch.object(city, 'compiled_recruits', return_value=ids):
-            self.assertEqual(city.verify(['compiled']), 70)
+            self.assertEqual(city.verify(['compiled']), 51)
         for bad in (ids - {66}, ids | {59}):
             with patch.object(city, 'compiled_recruits', return_value=bad):
                 with self.assertRaisesRegex(ValueError, 'disagrees'):
@@ -85,7 +84,7 @@ class CityResidents(unittest.TestCase):
         self.assertNotIn(109, ids)
         self.assertFalse(city.membership_bits()[109 // 8] & (1 << (109 % 8)))
         with patch.object(city, 'compiled_recruits', return_value=ids | {109}):
-            self.assertEqual(city.verify(['compiled']), 70)
+            self.assertEqual(city.verify(['compiled']), 51)
 
     def test_original_pass_ignores_legacy_enemy_flags(self):
         ids = {r['id'] for r in city.residents() if r['id'] < 59}
@@ -120,9 +119,16 @@ class CityResidents(unittest.TestCase):
                     city.residents()
 
     def test_prosperity_overflow_fails(self):
-        raised = {r['id']: {'level': 'mega'} for r in city.residents()}
-        with self.assertRaisesRegex(ValueError, 'exceeds'):
-            city.residents(raised)
+        # (2026-12-26: the 51 residents of the roster cannot reach the saved byte any more: the 70 highest species do)
+        high = sorted((-city.LEVELS[s['level']], s['id']) for p in (city.ROOT / 'content/species').glob('*.json')
+                      for s in [json.loads(p.read_text())] if s['level'] in ('ultimate', 'mega') and s['id'] < 1024)
+        megas = [i for _, i in high[:70]]
+        self.assertEqual(len(megas), 70)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'roster.json'
+            path.write_text(json.dumps([{'id': i, 'hidden': False} for i in megas]))
+            with patch.object(city, 'ROSTER', path), self.assertRaisesRegex(ValueError, 'exceeds'):
+                city.residents()
 
 
 if __name__ == '__main__':

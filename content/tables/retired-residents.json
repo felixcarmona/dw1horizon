@@ -1,0 +1,24 @@
+{
+  "_about": "Species that left content/tables/city-residents.json in the 2026-12-26 content reset (their recruits and maps were removed from the game; the species keep their data, models and cards for a later return as post-game content). The cup tag's recruit-only bit 12 stays set for them (tools/species.py cup_recruit_bit), so the arena still draws none of them as a rival without a recruit, and the VH Cup (cup-types.json versionHRecruit) stays closed. tools/city_residents.py reads this list to clear their recruited state when the save is migrated (patch Content-reset).",
+  "ids": [
+    184,
+    185,
+    193,
+    219,
+    229,
+    235,
+    241,
+    243,
+    257,
+    263,
+    273,
+    280,
+    282,
+    287,
+    290,
+    294,
+    321,
+    351,
+    353
+  ]
+}

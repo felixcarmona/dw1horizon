@@ -38,6 +38,8 @@ SPECIALTY_UPPER = {'Fire': 'fire', 'Grapple': 'battle', 'ThunderWind': 'air', 'C
                    'Dark': 'dark', 'Holy': 'light', 'Aqua': 'water', 'Blade': 'weapon', 'Gaia': 'earth'}
 # 2026-12-18 (council): FeralGreymon, WereGururumon, MetalGururumon, ZwartOmnimon, Citramon, Magemon and Kogamon keep their types
 # in their species files but are in no type cup and no cup's rival (content/tables/cup-types.json `_excludedFromCups`)
+# 2026-12-26 (content reset): the recruits that left the roster; content/tables/retired-residents.json keeps their recruit-only tag
+RETIRED = set(json.load(open(ROOT / 'content/tables/retired-residents.json'))['ids'])
 TYPE_CUP_EXCLUDED = {483, 484, 485, 486, 487, 488, 489}
 VERSION_CUPS = {'Version1': [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], 'Version2': range(17, 29), 'Version3': range(31, 43), 'Version4': range(45, 57)}
 
@@ -249,6 +251,7 @@ class CupLists(unittest.TestCase):
         self.assertEqual(sorted(self.entrants('VersionH')), want)
         self.assertEqual(self.lists[CUPS.index('VersionH')][1], [RULE_MARK, 9, 24])
         residents = {r['id'] for r in json.load(open(ROOT / 'content/tables/city-residents.json'))}
+        residents |= RETIRED       # 2026-12-26 (content reset): the nineteen left the roster and stay recruit-only; the cup stays closed
         self.assertEqual(sorted(types['versionHRecruit']), sorted(set(want) & residents))
         self.assertEqual(len(types['versionHRecruit']), 19)
         for view in [SCRIPT] + COPIES:
@@ -460,7 +463,7 @@ class CupLists(unittest.TestCase):
         # 2026-12-17 (Panon): in the Grade, attribute, Field, specialty and type cups (every rule cup, STD_pickOpponents) a
         # species obtained by recruiting an NPC is drawn as a rival only once recruited: cup-tag bit 12 marks exactly the city
         # residents, the disc's and Horizon's; the rule itself (cupRuleHolds) ignores the bit, so the partner entry asks nothing
-        residents = {r['id'] for r in json.load(open(ROOT / 'content/tables/city-residents.json'))}
+        residents = {r['id'] for r in json.load(open(ROOT / 'content/tables/city-residents.json'))} | RETIRED
         self.assertLess(len([k for k in json.load(open(ROOT / 'content/tables/cup-types.json')) if k[0] != '_']) + 23, 28)   # the json bits stop before the type cups' 27 to 31
         for t, s in self.species.items():
             self.assertEqual(S.cup_tag(s) >> 12 & 1, int(t in residents), t)
@@ -480,7 +483,7 @@ class CupLists(unittest.TestCase):
         # Horizon's 19 recruits fought without it. It is now also given by cup-tag bit 12 (the bit of the recruit-only rule): the
         # two rules cannot disagree
         horizon = [184, 185, 193, 219, 229, 235, 241, 243, 257, 263, 273, 280, 282, 287, 290, 294, 321, 351, 353]
-        residents = {r['id'] for r in json.load(open(ROOT / 'content/tables/city-residents.json'))}
+        residents = {r['id'] for r in json.load(open(ROOT / 'content/tables/city-residents.json'))} | RETIRED
         self.assertEqual(sorted(t for t in residents if t >= 112), horizon)
         for t in horizon:
             self.assertEqual(S.cup_tag(self.species[t]) >> 12 & 1, 1, t)

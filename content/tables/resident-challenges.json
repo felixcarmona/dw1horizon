@@ -22,62 +22,14 @@
   },
   "residents": [
     {
-      "species": 185,
       "name": "Armadillomon",
       "pool": "new",
-      "story": "arcs/residents/armadillomon.py",
-      "home": "city/treasure-hunt.py",
-      "site": {
-        "screen": 87,
-        "at": [
-          400,
-          -1200
-        ]
-      },
-      "exit": [
-        [
-          1050,
-          -1150
-        ]
-      ],
-      "item": 50,
-      "bits": 1500,
-      "text": {
-        "intro1": "armadillomon.challenge.intro1",
-        "intro2": "armadillomon.challenge.intro2",
-        "retry": "armadillomon.challenge.retry",
-        "won": "armadillomon.challenge.won",
-        "reward": "armadillomon.challenge.reward"
-      }
+      "retired": "2026-12-26: content reset, the resident left the game (its map and recruit were removed); its row keeps its number"
     },
     {
-      "species": 235,
       "name": "Candlemon",
       "pool": "new",
-      "story": "arcs/residents/candlemon.py",
-      "home": "district/forge-workshop.py",
-      "site": {
-        "screen": 125,
-        "at": [
-          2500,
-          -650
-        ]
-      },
-      "exit": [
-        [
-          2950,
-          550
-        ]
-      ],
-      "item": 72,
-      "bits": 1500,
-      "text": {
-        "intro1": "candlemon.challenge.intro1",
-        "intro2": "candlemon.challenge.intro2",
-        "retry": "candlemon.challenge.retry",
-        "won": "candlemon.challenge.won",
-        "reward": "candlemon.challenge.reward"
-      }
+      "retired": "2026-12-26: content reset, the resident left the game (its map and recruit were removed); its row keeps its number"
     },
     {
       "species": 17,
@@ -118,62 +70,14 @@
       }
     },
     {
-      "species": 193,
       "name": "Digmon",
       "pool": "new",
-      "story": "arcs/residents/digmon.py",
-      "home": "district/stone-yard.py",
-      "site": {
-        "screen": 24,
-        "at": [
-          -2250,
-          1100
-        ]
-      },
-      "exit": [
-        [
-          -1950,
-          150
-        ]
-      ],
-      "item": 76,
-      "bits": 2500,
-      "text": {
-        "intro1": "digmon.challenge.intro1",
-        "intro2": "digmon.challenge.intro2",
-        "retry": "digmon.challenge.retry",
-        "won": "digmon.challenge.won",
-        "reward": "digmon.challenge.reward"
-      }
+      "retired": "2026-12-26: content reset, the resident left the game (its map and recruit were removed); its row keeps its number"
     },
     {
-      "species": 243,
       "name": "Starmon",
       "pool": "new",
-      "story": "arcs/clearing/root-clearing.py",
-      "home": "district/container-house.py",
-      "site": {
-        "screen": 314,
-        "at": [
-          -1250,
-          -1150
-        ]
-      },
-      "exit": [
-        [
-          -950,
-          -1150
-        ]
-      ],
-      "item": 92,
-      "bits": 2500,
-      "text": {
-        "intro1": "starmon.challenge.intro1",
-        "intro2": "starmon.challenge.intro2",
-        "retry": "starmon.challenge.retry",
-        "won": "starmon.challenge.won",
-        "reward": "starmon.challenge.reward"
-      }
+      "retired": "2026-12-26: content reset, the resident left the game (its map and recruit were removed); its row keeps its number"
     },
     {
       "species": 48,
@@ -214,62 +118,14 @@
       }
     },
     {
-      "species": 257,
       "name": "Triceramon",
       "pool": "new",
-      "story": "arcs/residents/triceramon.py",
-      "home": "district/forge-workshop.py",
-      "site": {
-        "screen": 85,
-        "at": [
-          -600,
-          800
-        ]
-      },
-      "exit": [
-        [
-          -150,
-          -950
-        ]
-      ],
-      "item": 87,
-      "bits": 4000,
-      "text": {
-        "intro1": "triceramon.challenge.intro1",
-        "intro2": "triceramon.challenge.intro2",
-        "retry": "triceramon.challenge.retry",
-        "won": "triceramon.challenge.won",
-        "reward": "triceramon.challenge.reward"
-      }
+      "retired": "2026-12-26: content reset, the resident left the game (its map and recruit were removed); its row keeps its number"
     },
     {
-      "species": 294,
       "name": "Datamon",
       "pool": "new",
-      "story": "arcs/factory/remodelling.py",
-      "home": "district/power-station.py",
-      "site": {
-        "screen": 162,
-        "at": [
-          950,
-          -1450
-        ]
-      },
-      "exit": [
-        [
-          3150,
-          -850
-        ]
-      ],
-      "item": 101,
-      "bits": 4000,
-      "text": {
-        "intro1": "datamon.challenge.intro1",
-        "intro2": "datamon.challenge.intro2",
-        "retry": "datamon.challenge.retry",
-        "won": "datamon.challenge.won",
-        "reward": "datamon.challenge.reward"
-      }
+      "retired": "2026-12-26: content reset, the resident left the game (its map and recruit were removed); its row keeps its number"
     },
     {
       "species": 41,
@@ -2020,91 +1876,19 @@
       "retired": "2026-12-17: a boss, not a recruit (Council); its row keeps its number"
     },
     {
-      "species": 184,
       "name": "Hawkmon",
       "pool": "new",
-      "story": "arcs/residents/hawkmon.py",
-      "home": "city/birdra-transport.py",
-      "site": {
-        "screen": 36,
-        "at": [
-          1200,
-          -450
-        ]
-      },
-      "exit": [
-        [
-          -1200,
-          -1150
-        ]
-      ],
-      "item": 42,
-      "bits": 1500,
-      "text": {
-        "intro1": "hawkmon.challenge.intro1",
-        "intro2": "hawkmon.challenge.intro2",
-        "retry": "hawkmon.challenge.retry",
-        "won": "hawkmon.challenge.won",
-        "reward": "hawkmon.challenge.reward"
-      }
+      "retired": "2026-12-26: content reset, the resident left the game (its map and recruit were removed); its row keeps its number"
     },
     {
-      "species": 229,
       "name": "Phantomon",
       "pool": "new",
-      "story": "arcs/residents/phantomon.py",
-      "home": "city/secret-item-shop.py",
-      "site": {
-        "screen": 56,
-        "at": [
-          -500,
-          -400
-        ]
-      },
-      "exit": [
-        [
-          1150,
-          650
-        ]
-      ],
-      "item": 35,
-      "bits": 4000,
-      "text": {
-        "intro1": "phantomon.challenge.intro1",
-        "intro2": "phantomon.challenge.intro2",
-        "retry": "phantomon.challenge.retry",
-        "won": "phantomon.challenge.won",
-        "reward": "phantomon.challenge.reward"
-      }
+      "retired": "2026-12-26: content reset, the resident left the game (its map and recruit were removed); its row keeps its number"
     },
     {
-      "species": 241,
       "name": "Wizardmon",
       "pool": "new",
-      "story": "arcs/residents/wizardmon.py",
-      "home": "district/scrap-office.py",
-      "site": {
-        "screen": 59,
-        "at": [
-          0,
-          300
-        ]
-      },
-      "exit": [
-        [
-          -950,
-          -1400
-        ]
-      ],
-      "item": 25,
-      "bits": 2500,
-      "text": {
-        "intro1": "wizardmon.challenge.intro1",
-        "intro2": "wizardmon.challenge.intro2",
-        "retry": "wizardmon.challenge.retry",
-        "won": "wizardmon.challenge.won",
-        "reward": "wizardmon.challenge.reward"
-      }
+      "retired": "2026-12-26: content reset, the resident left the game (its map and recruit were removed); its row keeps its number"
     },
     {
       "name": "Solarmon",
@@ -2112,290 +1896,54 @@
       "retired": "2026-12-17: now a wild enemy, not a recruit (Council); its row keeps its number"
     },
     {
-      "species": 263,
       "name": "Mushroomon",
       "pool": "new",
-      "story": "arcs/residents/mushroomon.py",
-      "home": "city/centar-clinic.py",
-      "site": {
-        "screen": 234,
-        "at": [
-          -450,
-          -900
-        ]
-      },
-      "exit": [
-        [
-          -450,
-          1600
-        ]
-      ],
-      "item": 46,
-      "bits": 1500,
-      "text": {
-        "intro1": "mushroomon.challenge.intro1",
-        "intro2": "mushroomon.challenge.intro2",
-        "retry": "mushroomon.challenge.retry",
-        "won": "mushroomon.challenge.won",
-        "reward": "mushroomon.challenge.reward"
-      }
+      "retired": "2026-12-26: content reset, the resident left the game (its map and recruit were removed); its row keeps its number"
     },
     {
-      "species": 219,
       "name": "Zudomon",
       "pool": "new",
-      "story": "arcs/residents/zudomon.py",
-      "home": "district/cold-store.py",
-      "site": {
-        "screen": 94,
-        "at": [
-          0,
-          450
-        ]
-      },
-      "exit": [
-        [
-          1500,
-          2450
-        ]
-      ],
-      "item": 57,
-      "bits": 4000,
-      "text": {
-        "intro1": "zudomon.challenge.intro1",
-        "intro2": "zudomon.challenge.intro2",
-        "retry": "zudomon.challenge.retry",
-        "won": "zudomon.challenge.won",
-        "reward": "zudomon.challenge.reward"
-      }
+      "retired": "2026-12-26: content reset, the resident left the game (its map and recruit were removed); its row keeps its number"
     },
     {
-      "species": 273,
       "name": "Floramon",
       "pool": "new",
-      "story": "arcs/residents/floramon.py",
-      "home": "district/market-shed.py",
-      "site": {
-        "screen": 4,
-        "at": [
-          2550,
-          800
-        ]
-      },
-      "exit": [
-        [
-          3150,
-          -800
-        ]
-      ],
-      "item": 51,
-      "bits": 1500,
-      "text": {
-        "intro1": "floramon.challenge.intro1",
-        "intro2": "floramon.challenge.intro2",
-        "retry": "floramon.challenge.retry",
-        "won": "floramon.challenge.won",
-        "reward": "floramon.challenge.reward"
-      }
+      "retired": "2026-12-26: content reset, the resident left the game (its map and recruit were removed); its row keeps its number"
     },
     {
-      "species": 280,
       "name": "Pumpkinmon",
       "pool": "new",
-      "story": "arcs/residents/pumpkinmon.py",
-      "home": "district/scrap-office.py",
-      "site": {
-        "screen": 147,
-        "at": [
-          1350,
-          -750
-        ]
-      },
-      "exit": [
-        [
-          0,
-          -1200
-        ]
-      ],
-      "item": 53,
-      "bits": 4000,
-      "text": {
-        "intro1": "pumpkinmon.challenge.intro1",
-        "intro2": "pumpkinmon.challenge.intro2",
-        "retry": "pumpkinmon.challenge.retry",
-        "won": "pumpkinmon.challenge.won",
-        "reward": "pumpkinmon.challenge.reward"
-      }
+      "retired": "2026-12-26: content reset, the resident left the game (its map and recruit were removed); its row keeps its number"
     },
     {
-      "species": 282,
       "name": "Kiwimon",
       "pool": "new",
-      "story": "arcs/challenges/kiwimon.py",
-      "home": "city/restaurant-214.py",
-      "site": {
-        "screen": 77,
-        "at": [
-          400,
-          -750
-        ]
-      },
-      "exit": [
-        [
-          1900,
-          1250
-        ]
-      ],
-      "item": 48,
-      "bits": 2500,
-      "text": {
-        "intro1": "kiwimon.challenge.intro1",
-        "intro2": "kiwimon.challenge.intro2",
-        "retry": "kiwimon.challenge.retry",
-        "won": "kiwimon.challenge.won",
-        "reward": "kiwimon.challenge.reward"
-      }
+      "retired": "2026-12-26: content reset, the resident left the game (its map and recruit were removed); its row keeps its number"
     },
     {
-      "species": 287,
       "name": "Tapirmon",
       "pool": "new",
-      "story": "arcs/residents/tapirmon.py",
-      "home": "district/market-shed.py",
-      "site": {
-        "screen": 6,
-        "at": [
-          650,
-          -2000
-        ]
-      },
-      "exit": [
-        [
-          1350,
-          -4400
-        ]
-      ],
-      "item": 34,
-      "bits": 1500,
-      "text": {
-        "intro1": "tapirmon.challenge.intro1",
-        "intro2": "tapirmon.challenge.intro2",
-        "retry": "tapirmon.challenge.retry",
-        "won": "tapirmon.challenge.won",
-        "reward": "tapirmon.challenge.reward"
-      }
+      "retired": "2026-12-26: content reset, the resident left the game (its map and recruit were removed); its row keeps its number"
     },
     {
-      "species": 290,
       "name": "Clockmon",
       "pool": "new",
-      "story": "arcs/residents/clockmon.py",
-      "home": "district/the-courtyard.py",
-      "site": {
-        "screen": 163,
-        "at": [
-          -350,
-          -900
-        ]
-      },
-      "exit": [
-        [
-          -1750,
-          -250
-        ]
-      ],
-      "item": 22,
-      "bits": 2500,
-      "text": {
-        "intro1": "clockmon.challenge.intro1",
-        "intro2": "clockmon.challenge.intro2",
-        "retry": "clockmon.challenge.retry",
-        "won": "clockmon.challenge.won",
-        "reward": "clockmon.challenge.reward"
-      }
+      "retired": "2026-12-26: content reset, the resident left the game (its map and recruit were removed); its row keeps its number"
     },
     {
-      "species": 321,
       "name": "Knightmon",
       "pool": "new",
-      "story": "arcs/infinity/infinity-engine.py",
-      "home": "district/guard-house.py",
-      "site": {
-        "screen": 312,
-        "at": [
-          0,
-          1600
-        ]
-      },
-      "exit": [
-        [
-          250,
-          2100
-        ]
-      ],
-      "item": 10,
-      "bits": 4000,
-      "text": {
-        "intro1": "knightmon.challenge.intro1",
-        "intro2": "knightmon.challenge.intro2",
-        "retry": "knightmon.challenge.retry",
-        "won": "knightmon.challenge.won",
-        "reward": "knightmon.challenge.reward"
-      }
+      "retired": "2026-12-26: content reset, the resident left the game (its map and recruit were removed); its row keeps its number"
     },
     {
-      "species": 351,
       "name": "Kotemon",
       "pool": "new",
-      "hint": true,
-      "story": "arcs/residents/kotemon.py",
-      "home": null,
-      "site": {
-        "screen": 130,
-        "at": [
-          -650,
-          -2250
-        ]
-      },
-      "exit": [
-        [
-          -100,
-          -3350
-        ]
-      ],
-      "item": 60,
-      "bits": 1500,
-      "text": {
-        "intro1": "kotemon.challenge.intro1",
-        "intro2": "kotemon.challenge.intro2",
-        "retry": "kotemon.challenge.retry",
-        "won": "kotemon.challenge.won",
-        "reward": "kotemon.challenge.reward"
-      }
+      "retired": "2026-12-26: content reset, the resident left the game (its map and recruit were removed); its row keeps its number"
     },
     {
-      "species": 353,
       "name": "Bearmon",
       "pool": "new",
-      "story": "arcs/seam/kennel.py",
-      "home": "district/container-house.py",
-      "site": {
-        "screen": 325,
-        "at": [
-          -600,
-          300
-        ]
-      },
-      "exit": [],
-      "item": 49,
-      "bits": 1500,
-      "text": {
-        "intro1": "bearmon.challenge.intro1",
-        "intro2": "bearmon.challenge.intro2",
-        "retry": "bearmon.challenge.retry",
-        "won": "bearmon.challenge.won",
-        "reward": "bearmon.challenge.reward"
-      }
+      "retired": "2026-12-26: content reset, the resident left the game (its map and recruit were removed); its row keeps its number"
     }
   ]
 }
