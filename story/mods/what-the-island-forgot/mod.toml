@@ -1,12 +1,12 @@
 name = "what-the-island-forgot"
 version = "0.1.0"
-description = "What the island forgot: the island's lost memory, three roots under the north-east lands, new places, new recruits for File City"
+description = "What the island forgot: the island's lost memory, three roots under the north-east lands, and what is left of the city"
 authors = ["Digimon World: Horizon authors"]
 requires = ["base >= 1.0"]
 load_after = []
 conflicts = []
 # Story sources: Python handlers and placement-only script copies.
-sources = ["early-game.py", "arcs/works/wild-screens.dws", "arcs/residents/beetle-cup.dws", "arcs/*/*.py", "district/*.py", "city/*.py"]
+sources = ["arcs/residents/beetle-cup.dws", "arcs/*/*.py", "city/*.py"]
 
 [save]
 namespace = "wtif"
