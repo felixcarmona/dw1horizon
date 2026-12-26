@@ -45,6 +45,8 @@ medal of the rink's hardest cup ([curling](curling.md)). The rules are data:
   description still names the VH Cup. `modMedalCount` reads the cup bits with no variable shift (the word is shifted right
   once per cup): a shift whose count the compiler makes a constant of 32 or more crashed DuckStation's ARM64 recompiler
   (before October 2026) when the Medals page reached this medal with the VH Cup not won.
+  Since 2026-12-26 the VH Cup opens once the game is finished, so with NEW DIGIMON on the
+  medal needs a finished game (the cup's win, flag 586, as before); with it off it still asks for the other five cups only.
 - A Beetle Cup win from before the win trigger moved to 361 left no record (the calendar's registration trigger took its
   place and was cleared at once), so there is nothing to convert: the Type Cups medal asks for that cup to be won again.
 - Horizon Master, Horizon City, Full Collection and Chaos Breaker wait for their option (Chaos Breaker for two: the
