@@ -22,7 +22,7 @@ What is built, and in which order, is the recipe `tools/derive/recipes/everythin
 | `test/` | the story's regressions (`test/README.md`) |
 
 A save from release 0.0.15 or earlier that was on a removed screen is moved to Jijimon's house, and the recruits that were
-removed are forgotten, on its first load (`docs/mods/engine-patches.md`, "Save layout 4").
+removed are forgotten, on its first load (`docs/reference/engine-patches.md`, "Save layout 4").
 
 The rumour hunters in Native Forest (screen 2) and Gear Savanna (70) receive one short tamer line per save, shared through
 `hunter_noticed`. The line runs on nearby floor step tiles, after the night hunter model is loaded; `on_enter` runs during the

@@ -24,7 +24,7 @@ unpacked profile with either font.
 
 ```sh
 python3 -m tools.dws.bytecode check extracted/SCN/DG.SCN extracted/SCN/MAPHEAD.SCN
-python3 tools/dws.py check-spawns story/mods/what-the-island-forgot/early-game.py \
+python3 tools/dws.py check-spawns YOUR_SCRIPT.py \
   --screen-content build/game-maps/screens --maps build/game-maps/retouch
 python3 tools/dws.py check-heap build/game/with-new-screens/MAPHEAD.SCN \
   --map build/decomp-game/build/us/psx/gcc/SLUS_010.32.elf.map \

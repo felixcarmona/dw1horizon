@@ -273,7 +273,7 @@ player in an uncloseable FINISH screen. Rerun the existing spawn audit after eve
 exit/target/encounter change:
 
 ```sh
-python3 tools/dws.py check-spawns story/mods/what-the-island-forgot/early-game.py \
+python3 tools/dws.py check-spawns YOUR_SCRIPT.py \
   --screen-content build/map-work-maps/screens --margin 300
 ```
 
