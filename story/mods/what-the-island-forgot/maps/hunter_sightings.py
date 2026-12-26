@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Mark ordinary floor near each rumour hunter for its first-sighting line.
 
-Native Forest's south-path recipe calls mark_sighting on its map. This recipe
-independently builds Gear Savanna, keeping parallel map builds independent.
+Native Forest (MAYO03, screen 2) and Gear Savanna (GIAS01, screen 70): their hunters' first-sighting line runs from
+these step tiles (arcs/rumours/hunters-forest.py, hunters-savanna.py).
 """
 from pathlib import Path
 import sys
@@ -31,11 +31,11 @@ def mark_sighting(m, name):
 def main(out):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    name = 'GIAS01'
-    m = dwmap.MapFile(Path(extracted(name) + '.MAP').read_bytes())
-    mark_sighting(m, name)
-    check_arrivals(m, name)
-    (out / (name + '.MAP')).write_bytes(m.build())
+    for name in SIGHTINGS:
+        m = dwmap.MapFile(Path(extracted(name) + '.MAP').read_bytes())
+        mark_sighting(m, name)
+        check_arrivals(m, name)
+        (out / (name + '.MAP')).write_bytes(m.build())
 
 
 if __name__ == '__main__':
