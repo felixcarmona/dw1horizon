@@ -92,8 +92,6 @@ def jobs(root=ROOT):
     yield base / f'{HANS}.json', base / f'{HANT}.json'
     for p in sorted((root / 'story/mods').glob(f'*/text/{HANS}.json')):
         yield p, p.with_name(f'{HANT}.json')
-    for p in sorted((root / 'story/mods').glob(f'*/arcs/*/wild-screens.{HANS}.json')):
-        yield p, p.with_name(f'wild-screens.{HANT}.json')
 
 
 def catalog(root=ROOT):
