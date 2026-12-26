@@ -1,4 +1,4 @@
-From 52071988c33e3a751d04df11116fda1050da8c5c Mon Sep 17 00:00:00 2001
+From ce88b0e1e5185c275cc5aac3768ebca2cf254617 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Sat, 26 Dec 2026 10:44:27 +0000
 Subject: [PATCH] Content reset: a save of an older layout forgets the 19
@@ -80,7 +80,7 @@ index 0644565a..bfbd17ec 100644
  	dropAbsentSaveContent();
  	/* The registration menu restores copy 1. Keep its used fields in the selected
 diff --git a/src/main/mod_options.c b/src/main/mod_options.c
-index 95ec9469..7010ce88 100644
+index 95ec9469..e1f725c8 100644
 --- a/src/main/mod_options.c
 +++ b/src/main/mod_options.c
 @@ -42,6 +42,8 @@
@@ -110,7 +110,7 @@ index 95ec9469..7010ce88 100644
 + * and the recruits the story mod added left the game. What it clears is only what that content owned: the 19 recruits
 + * (forgotten, to be recruited again if they come back); the story flags 717-786 that no script reads any more (flags the
 + * scripts left on original screens still read, like the roots' second and the factory's, are kept); the retired story bits
-+ * of the wide registers (triggers 0x9020-0x9040: w2, w3 and bit 0 of w4); the new pool's challenger (var 8, its tried flag
++ * of the wide registers (triggers 0x9020-0x9040: w2 but Myotismon's news bit, w3 and bit 0 of w4); the new pool's challenger (var 8, its tried flag
 + * 783 is in the flag mask) and the bag bits of the 19 retired challenge rows (w10-w14); and a tamer standing on, or just come
 + * from, a screen 300 or higher goes to Jijimon's house as modStoryRelocate does. The original's flags are not touched.
 + */
@@ -131,7 +131,7 @@ index 95ec9469..7010ce88 100644
 +	for (i = 0; i < 10; i++) {
 +		SCRIPT_STATE_PTR->triggers[89 + i] &= flagsKept[i];
 +	}
-+	SCRIPT_STATE_PTR->wregs[2] = 0;
++	SCRIPT_STATE_PTR->wregs[2] &= 0x4000;		// 0x902e: Jijimon's news of Myotismon (an original recruit), told or not, stays
 +	SCRIPT_STATE_PTR->wregs[3] = 0;
 +	SCRIPT_STATE_PTR->wregs[4] &= ~1;
 +	for (i = 0; i < 5; i++) {
