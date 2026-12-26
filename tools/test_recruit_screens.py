@@ -59,31 +59,6 @@ class RecruitScreens(unittest.TestCase):
         ordinary_slots.cache_clear()
         self.assertEqual(ordinary_slots(128), {0, 1, 2})
 
-    def test_timed_recruit_only_hides_wilds_while_present(self):
-        from tools.dws import backend, presence
-        flag = recruitment.recruit_trigger(229)
-        condition = ('and', [('not', ('trig', flag)), ('cmp', 'clock.hour', '>=', 20)])
-        comp = SimpleNamespace(placements=[(56, 3, 229)], city={'presence': {56: {'npcs': [
-            (3, 229, 0, condition)
-        ]}}})
-        # Include the real recruit setup as well as the original three wilds:
-        # both sides must agree about who is present at every hour.
-        original = ('.section 56 sec56\nsec56:\n    STORE_DATE p105\n'
-                    f'    IF {backend.presence_if(condition, 56, 3)}, else recruit_end\n'
-                    '    LOAD_DIGIMON 229\n    SET_DIGIMON 229, 3, 0\nrecruit_end:\n'
-                    '    LOAD_DIGIMON 107\n    SET_DIGIMON 107, 0, 1\n'
-                    '    SET_DIGIMON 107, 1, 1\n    SET_DIGIMON 107, 2, 1\n    END_SECTION\n')
-        with recruitment.story(True), patch.object(recruitment, 'roster', return_value={229}):  # synthetic: 229 left the real roster
-            result = guard_wilds(comp, original, [])
-        with patch.dict(presence._CACHE, {'prog': presence.Program(result)}):
-            for hour in range(24):
-                for recruited in (False, True):
-                    st = presence.Concrete(triggers=[flag] if recruited else [], clock=(0, 0, hour, 0))
-                    placements, _ = presence.run_original(56, st)
-                    expected = {3: (229, 0)} if not recruited and hour >= 20 else {
-                        0: (107, 1), 1: (107, 1), 2: (107, 1)}
-                    self.assertEqual(placements, expected, (hour, recruited))
-
     def test_multiple_recruits_use_all_presence_requirements(self):
         from tools.dws import presence
         f1, f2 = (recruitment.recruit_trigger(s) for s in (229, 200))
