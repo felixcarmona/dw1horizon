@@ -1,0 +1,301 @@
+From d0c868a7fab48654f1ec9092048b2b23ad9cd3cd Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 26 Dec 2026 20:32:34 +0000
+Subject: [PATCH] Net Harbor prototype: three more sea fish (147 Digisquid at
+ night, 148 Digipuffer, 149 Digimarlin); the Pier's fish table and bait ladder
+ move to the main exe
+
+---
+ include/dw/fish.h    |  2 +-
+ include/dw/ids.h     |  2 +-
+ src/fish/fish.c      | 42 ++++++++++++++++++------------------------
+ src/main/fish.c      | 32 +++++++++++++++++++++++++++++++-
+ src/main/item.c      | 35 +++++++++++++++++++++++++++++++++--
+ src/main/main_menu.c |  2 +-
+ src/main/utils2.c    |  2 +-
+ text/main/item.yaml  | 27 +++++++++++++++++++++++++++
+ 8 files changed, 113 insertions(+), 31 deletions(-)
+
+diff --git a/include/dw/fish.h b/include/dw/fish.h
+index 1f447b5d..f67d014b 100644
+--- a/include/dw/fish.h
++++ b/include/dw/fish.h
+@@ -72,7 +72,7 @@ typedef struct {
+ 	DVECTOR *seadramonWaypoints;
+ 	int32_t seadramonWaypointCount;
+ 	/* MOD (Net Harbor prototype): a map with its own fish: kinds = the map's fish table (the lake's maps point at FISH_KIND_INFO), unk1C = how many;
+-	 * bite = 3 columns by 3 rows; a map with kinds has exactly three (any other bait, item 144, item 145) */
++	 * bite = one column per kind, four rows (any other bait, item 144, item 145, item 146); the Pier has six kinds */
+ 	const FishKindInfo *kinds;
+ 	const int8_t *bite;
+ } FishingMapData;
+diff --git a/include/dw/ids.h b/include/dw/ids.h
+index 66158ed4..b618270e 100644
+--- a/include/dw/ids.h
++++ b/include/dw/ids.h
+@@ -162,7 +162,7 @@ typedef uint16_t CardId;
+ 
+ /* Items */
+ #define NUM_ORIGINAL_ITEMS	128	/* the disc's items: the icon sheet (16x8 grid), shop stock flags 0x180 + id, Item Keeper counts */
+-#define NUM_ITEMS		147	/* MOD: ITEM_PARA, ITEM_FUNCTIONS, ITEM_CLUT_DATA rows (ids.md "Items") */
++#define NUM_ITEMS		150	/* MOD: ITEM_PARA, ITEM_FUNCTIONS, ITEM_CLUT_DATA rows (ids.md "Items") */
+ #define ITEM_ID_LIMIT		255	/* MOD: ids 0..254 fit the u8 carriers (menus, scripts, pstats, the v1 save), 0xFF = none */
+ 
+ /* Techniques */
+diff --git a/src/fish/fish.c b/src/fish/fish.c
+index 70eb86e0..aff22391 100644
+--- a/src/fish/fish.c
++++ b/src/fish/fish.c
+@@ -98,6 +98,9 @@ extern FishSprite FISH_SPRITES[];
+ extern FishKindInfo FISH_KIND_INFO[];
+ extern int16_t FISH_PIER_RECORD[];
+ extern FishingMapData FISH_PIER_MAP_DATA;
++extern FishKindInfo FISH_PIER_KINDS[];
++extern int8_t FISH_PIER_BITE[];
++extern int32_t FISH_pierBite(int32_t bait, int32_t kind);
+ extern MATRIX FISH_ROD_SEGMENT_MATRIX[];
+ extern DVECTOR FISH_D_8007A890[];
+ extern SVECTOR FISH_SEADRAMON_HISTORY[];
+@@ -3140,7 +3143,7 @@ Fish *FISH_findFishToBite(Fish *pool, VECTOR *loc, int32_t depth)
+ 			}
+ 			chance = 0;
+ 			if (FISHING_DATA_PTR->mapData->bite != NULL) { /* MOD (Net Harbor prototype): the bait ladder of the Pier */
+-				chance = FISHING_DATA_PTR->mapData->bite[((depth == 145) ? 6 : ((depth == 144) ? 3 : 0)) + f->kind];
++				chance = FISH_pierBite(depth, f->kind);
+ 			} else if ((depth >= 0x26) && (depth < 0x47)) {
+ #if !VERSION_IS(US)
+ 				chance = (FISH_BITE_CHANCE + (depth - 0x26) * 6)[f->kind];
+@@ -4312,7 +4315,7 @@ stateD:
+ 		       &MAIN_D_80124C54[((FISHING_DATA_PTR->hooked.fish.size / 10) % 10) * 2], 2);
+ 	}
+ #else
+-	if (FISHING_DATA_PTR->hooked.fish.size >= 0xc8) {
++	if ((FISHING_DATA_PTR->hooked.fish.size >= 0xc8) && (FISHING_DATA_PTR->mapId != 300)) { /* MOD (Net Harbor): the Pier reads every size in cm (a 240 cm Digimarlin is 2 m 40, not 1 m 40) */
+ 		metres = FISHING_DATA_PTR->hooked.fish.size / 200;
+ 		centimetres = FISHING_DATA_PTR->hooked.fish.size % 200;
+ 		sprintf(FISHING_DATA_PTR->messageBuffer, FISH_FMT_GREAT_TOTAL_LENGTH_M_CM, metres,
+@@ -4756,29 +4759,20 @@ void FISH_unloadModel(TMDFileLoadingData *model)
+ {
+ }
+ 
+-/* MOD (Net Harbor prototype): the Pier (screen 300, the Dock's water), a grey-box fishing screen with three sea fish. Screen points are the
+- * background's pixel minus half its size (384 x 256): the water is the rows above 134, the pier below. Items 144..146
+- * (Digisardine, Digimackerel, Digituna); a fish comes to the float only with its bait (sardine: any; mackerel: a
+- * Digisardine; tuna: a Digimackerel). Seadramon never comes (both times 9999). */
++/* MOD (Net Harbor prototype): the Pier (screen 300, the Dock's water), a grey-box fishing screen with six sea fish. Screen points are the
++ * background's pixel minus half its size (384 x 256): the water is the rows above 134, the pier below. Items 144..146, 147..149
++ * (Digisardine, Digimackerel, Digituna, Digisquid, Digipuffer, Digimarlin); a fish comes to the float only with its bait (sardine and
++ * squid: any; mackerel: a Digisardine; tuna: a Digimackerel; puffer: a Digisardine; marlin: a Digituna). The fish table
++ * and the bait ladder are FISH_PIER_KINDS and FISH_PIER_BITE in src/main/fish.c. Seadramon never comes (both times 9999). */
+ DVECTOR FISH_PIER_POINTS[4] = { { -130, -60 }, { 130, -60 }, { 130, -16 }, { -130, -16 } };
+ 
+-FishingSpot FISH_PIER_SPOTS[3] = {
+-	{ 50, 0, 0, 0, 0x000000ff, FISH_PIER_POINTS, 4, 0, 0, 0 },
+-	{ 35, 0, 0, 0, 0x00ff0000, FISH_PIER_POINTS, 4, 0, 0, 0 },
+-	{ 15, 0, 0, 0, 0x0000ff00, FISH_PIER_POINTS, 4, 0, 0, 0 },
+-};
+-
+-FishKindInfo FISH_PIER_KINDS[3] = {
+-	{ 144, 20, 35, 30, 60, -1, 0 },
+-	{ 145, 30, 55, 30, 60, 144, 0 },
+-	{ 146, 60, 120, 40, 75, 145, 0 },
+-};
+-
+-/* rows: any other bait, a Digisardine (144), a Digimackerel (145); columns: sardine, mackerel, tuna (percent) */
+-int8_t FISH_PIER_BITE[9] = {
+-	45, 10, 2,
+-	15, 55, 12,
+-	8, 20, 60,
++FishingSpot FISH_PIER_SPOTS[6] = { /* one per kind: its share of the pool */
++	{ 36, 0, 0, 0, 0x000000ff, FISH_PIER_POINTS, 4, 0, 0, 0 },
++	{ 22, 0, 0, 0, 0x00ff0000, FISH_PIER_POINTS, 4, 0, 0, 0 },
++	{ 12, 0, 0, 0, 0x0000ff00, FISH_PIER_POINTS, 4, 0, 0, 0 },
++	{ 10, 0, 0, 0, 0x00ffff00, FISH_PIER_POINTS, 4, 0, 0, 0 },
++	{ 5, 0, 0, 0, 0x00ff00ff, FISH_PIER_POINTS, 4, 0, 0, 0 },
++	{ 15, 0, 0, 0, 0x0000ffff, FISH_PIER_POINTS, 4, 0, 0, 0 },
+ };
+ 
+ FishingMapData FISH_PIER_MAP_DATA = {
+@@ -4791,7 +4785,7 @@ FishingMapData FISH_PIER_MAP_DATA = {
+ 	0x270f,
+ 	0x270f,
+ 	FISH_PIER_SPOTS,
+-	0x00000003,
++	0x00000006,
+ 	FISH_isFishableWater2, /* y < 6 is all water (the picture's rows above 134) */
+ 	NULL,
+ 	0x012c,
+diff --git a/src/main/fish.c b/src/main/fish.c
+index efc07d36..0973d796 100644
+--- a/src/main/fish.c
++++ b/src/main/fish.c
+@@ -15,7 +15,37 @@ extern int32_t FISHING_MAP_COUNT;
+ FishingData *FISHING_DATA_PTR;
+ 
+ int16_t FISH_RECORD_SIZE[8];
+-int16_t FISH_PIER_RECORD[3]; /* MOD (Net Harbor prototype): the Pier's size records (saved: main_menu.c) */
++int16_t FISH_PIER_RECORD[6]; /* MOD (Net Harbor prototype): the Pier's size records by kind (saved: main_menu.c) */
++
++/* MOD (Net Harbor prototype): the Pier's fish table and bait ladder live here (the fishing overlay has no bytes left).
++ * Kinds: 0 Digisardine, 1 Digimackerel, 2 Digituna, 3 Digipuffer (148, only to a Digisardine), 4 Digimarlin (149, only to a
++ * Digituna), 5 Digisquid (147, bites only at night, hours 20..4). Fields: item, size lo, size hi, move delay min, max, the
++ * bait it comes to (-1: any), 0. */
++FishKindInfo FISH_PIER_KINDS[6] = {
++	{ 144, 20, 35, 30, 60, -1, 0 },
++	{ 145, 30, 55, 30, 60, 144, 0 },
++	{ 146, 60, 120, 40, 75, 145, 0 },
++	{ 148, 15, 30, 30, 60, 144, 0 },
++	{ 149, 150, 240, 40, 75, 146, 0 },
++	{ 147, 25, 45, 30, 60, -1, 0 },
++};
++
++/* rows: any other bait, a Digisardine (144), a Digimackerel (145), a Digituna (146); columns: the six kinds (percent) */
++int8_t FISH_PIER_BITE[24] = {
++	45, 10, 2, 0, 0, 20,
++	15, 55, 12, 14, 0, 12,
++	8, 20, 60, 0, 0, 8,
++	5, 10, 25, 0, 12, 8,
++};
++
++/* the chance (percent) that a fish of this kind takes this bait; the Digisquid only bites at night */
++int32_t FISH_pierBite(int32_t bait, int32_t kind)
++{
++	if ((kind == 5) && (HOUR < 20) && (HOUR >= 5)) {
++		return 0;
++	}
++	return FISH_PIER_BITE[((bait == 146) ? 18 : ((bait == 145) ? 12 : ((bait == 144) ? 6 : 0))) + kind];
++}
+ 
+ int32_t getBestFishingRod(void)
+ {
+diff --git a/src/main/item.c b/src/main/item.c
+index d5909f29..a32a4f7c 100644
+--- a/src/main/item.c
++++ b/src/main/item.c
+@@ -2079,6 +2079,34 @@ Item ITEM_PARA[NUM_ITEMS] = {
+ 		0x01,
+ 		0x0000,
+ 	},
++	/* MOD (Net Harbor prototype): Digisquid (night), Digipuffer, Digimarlin (147..149), more sea fish: food */
++	{
++		ITEM_PARA_NAME(DIGISQUID)
++		0x000007d0,
++		0x0000,
++		0x0002,
++		0x00,
++		0x01,
++		0x0000,
++	},
++	{
++		ITEM_PARA_NAME(DIGIPUFFER)
++		0x000007d0,
++		0x0000,
++		0x0002,
++		0x00,
++		0x01,
++		0x0000,
++	},
++	{
++		ITEM_PARA_NAME(DIGIMARLIN)
++		0x000007d0,
++		0x0000,
++		0x0002,
++		0x00,
++		0x01,
++		0x0000,
++	},
+ };
+ 
+ ITEM_NAMES_TEXT
+@@ -2111,8 +2139,8 @@ uint8_t ITEM_CLUT_DATA[NUM_ITEMS] = {
+ 	0x0b, 0x08, 0x0c, 0x04,
+ 	/* MOD: the LB disks (141..143): their own blue palette rows, 0..2 of the rows at VRAM 240,504 (setItemTexture) */
+ 	0x00, 0x01, 0x02,
+-	/* MOD: Digisardine, Digimackerel, Digituna (144..146): rows 3..5 */
+-	0x03, 0x04, 0x05,
++	/* MOD: Digisardine, Digimackerel, Digituna (144..146): rows 3..5; Digisquid, Digipuffer: rows 6, 7; Digimarlin shares the tuna's row 5 (VRAM holds eight) */
++	0x03, 0x04, 0x05, 0x06, 0x07, 0x05,
+ };
+ 
+ /* MOD: the Item Keeper's counts of the items past the disc's 128 (item.h keeperCount) */
+@@ -2287,6 +2315,9 @@ ItemFunction ITEM_FUNCTIONS[NUM_ITEMS] = {
+ 	(ItemFunction)handleFood,
+ 	(ItemFunction)handleFood,
+ 	(ItemFunction)handleFood,
++	(ItemFunction)handleFood,
++	(ItemFunction)handleFood,
++	(ItemFunction)handleFood,
+ };
+ // clang-format on
+ 
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index 600c64b0..730c69bb 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -246,7 +246,7 @@ typedef struct {
+ } SaveExtHead;
+ 
+ #define SAVE_EXT_BYTES		0x1000
+-extern int16_t FISH_PIER_RECORD[3]; /* MOD (Net Harbor prototype): src/main/fish.c */
++extern int16_t FISH_PIER_RECORD[6]; /* MOD (Net Harbor prototype): src/main/fish.c */
+ SAVE_LAYOUT_CHECK(extHead, sizeof(SaveExtHead) == 12);
+ /* Bound every record, including the optional swap and daily pickup bitmap. */
+ #define SAVE_RECORDS_MAX (sizeof(SaveExtHead) + 12 * 4 + 4 + 60 + 4 + 32 + 80 + 200 + \
+diff --git a/src/main/utils2.c b/src/main/utils2.c
+index 79fa366c..29ccd37d 100644
+--- a/src/main/utils2.c
++++ b/src/main/utils2.c
+@@ -364,7 +364,7 @@ _Static_assert(NUM_ITEMS - NUM_ORIGINAL_ITEMS <= MOD_ITEM_PAGE0_CELLS + MOD_ITEM
+ #define MOD_ITEM_CLUT_FIRST	141
+ #define MOD_ITEM_CLUT_X		240
+ #define MOD_ITEM_CLUT_Y		504
+-_Static_assert(NUM_ITEMS - MOD_ITEM_CLUT_FIRST <= 8, "VRAM 240,504..511 holds eight own palette rows");
++_Static_assert(NUM_ITEMS - MOD_ITEM_CLUT_FIRST <= 9, "VRAM 240,504..511 holds eight own palette rows (ITEM_CLUT_DATA values 0..7; two items share a row)");
+ 
+ void setItemTexture(POLY_FT4 *prim, ItemId type) /* MOD: was u8 */
+ {
+diff --git a/text/main/item.yaml b/text/main/item.yaml
+index 62f4dbce..72bab439 100644
+--- a/text/main/item.yaml
++++ b/text/main/item.yaml
+@@ -983,6 +983,15 @@ ITEM_NAMES:
+     - name: DIGITUNA
+       ja: デジマグロ
+       en_us: Digituna
++    - name: DIGISQUID
++      ja: デジイカ
++      en_us: Digisquid
++    - name: DIGIPUFFER
++      ja: デジフグ
++      en_us: Digipuffer
++    - name: DIGIMARLIN
++      ja: デジカジキ
++      en_us: Digimarlin
+ 
+ ITEM_DESCS:
+   storage: {eu: literal}
+@@ -1576,3 +1585,21 @@ ITEM_DESCS:
+       en_eu:
+         - A big sea fish. Great food
+         - NULL
++    - name: STR_ITEM_DESC_DIGISQUID
++      ja: 食べ物。海の魚。
++      en_us: A night sea fish. Food
++      en_eu:
++        - A night sea fish. Food
++        - NULL
++    - name: STR_ITEM_DESC_DIGIPUFFER
++      ja: 食べ物。海の魚。
++      en_us: A round sea fish. Good food
++      en_eu:
++        - A round sea fish. Good food
++        - NULL
++    - name: STR_ITEM_DESC_DIGIMARLIN
++      ja: 食べ物。海の魚。
++      en_us: A giant sea fish. Best food
++      en_eu:
++        - A giant sea fish. Best food
++        - NULL
+-- 
+2.55.0
+

@@ -1,0 +1,14 @@
+{
+  "id": 147,
+  "name": "Digisquid",
+  "value": 800,
+  "meritValue": 0,
+  "sortingValue": 2,
+  "itemColor": 0,
+  "droppable": 1,
+  "flags": 0,
+  "effect": {
+    "energy": 24,
+    "weight": 1
+  }
+}

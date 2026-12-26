@@ -1083,6 +1083,9 @@ class Item(IntEnum):
     Digisardine = 144
     Digimackerel = 145
     Digituna = 146
+    Digisquid = 147
+    Digipuffer = 148
+    Digimarlin = 149
 
 class Tech(IntEnum):
     """Techniques (docs/data/techs.csv)."""

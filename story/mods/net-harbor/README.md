@@ -25,6 +25,9 @@ nine port screens with flat placeholder pictures. Nothing else of the arc exists
 - `make-recipe.py` makes `build/net-harbor-recipe.json` from `tools/derive/recipes/everything.json`: English only, the
   nine screens added, this hook instead of the island mod's. The shipped recipe is untouched.
 - The fishing on the Dock (screen 300) is a decompilation patch in `mods/patches/` (see its index).
+- Six sea fish (items 144..149): Digisardine (any bait), Digimackerel (to a Digisardine), Digituna (to a Digimackerel),
+  Digipuffer (to a Digisardine, about 15-30 cm), Digimarlin (to a Digituna, 150-240 cm, the rarest) and Digisquid (any bait,
+  bites only from 20:00 to 04:59, 25-45 cm). The table and bait ladder are in `src/main/fish.c`; the icons are plain placeholders.
 
 Build and reach the Dock: `ISOS=<isos>/digimon-world SOURCE_ISOS=<isos> python3 -m tools.dev build --net-harbor --no-online-kits --name net-harbor`
 (or `story/mods/net-harbor/build.sh`, which needs `tools.dev`'s prepared tree), then talk to Tokomon in Jijimon's house.

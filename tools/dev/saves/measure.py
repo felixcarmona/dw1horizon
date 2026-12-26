@@ -59,7 +59,7 @@ INLINE_WORST = [
     ('head', 12), ('screens', 4 + 4), ('inventory', 4 + 60), ('partnerType', 4 + 4), ('wregs', 4 + 32), ('poopMaps', 4 + 200),
     ('speciesRaised', 4 + 128), ('speciesRecruited', 4 + 128), ('options', 4 + 14), ('vanillaSwap', 4 + 4),
     ('groundPicked (empty)', 4), ('groundPickupBits', 4 + 176 // 8), ('cardCopies', 4 + 24 + 240 // 3 * 20 // 8),
-    ('cardStock', 4 + 12), ('tamerLook', 4 + 12), ('partnerLine', 4 + 3 + 5 * 16), ('keeperExt', 4 + 28), ('fishPier', 4 + 6),
+    ('cardStock', 4 + 12), ('tamerLook', 4 + 12), ('partnerLine', 4 + 3 + 5 * 16), ('keeperExt', 4 + 28), ('fishPier', 4 + 12),
     ('techniqueLayout', 4 + 1), ('end', 4),
 ]
 
