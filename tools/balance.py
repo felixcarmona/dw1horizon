@@ -218,7 +218,7 @@ _SMALL_COUNTS = {'cardArt': 64, 'cardReal': 64, 'cards': 66, 'cardPrices': 5, 's
                  'defaultInventoryAmounts': 30, 'sleepPatterns': 8, 'statLimits': 22, 'targetAttackerChance': 4,
                  'statGainEnemyFactors': 4, 'healingValues': 4, 'healEffectVariant': 4, 'mojyamonGives': 12, 'mojyamonTakes': 12,
                  'babies': 8, 'reincarnationBabies': 4, 'vsBattleCounts': 4, 'concaveScreens': 18,
-                 'curlingRivals': 32, 'mapLights': 1, 'fishKinds': 7, 'fishBiteChance': 200, 'fishBaitChances': 6, 'fishingMaps': 2, 'trainingScreens': 8, 'trainingScreensb': 8,
+                 'curlingRivals': 32, 'mapLights': 1, 'fishKinds': 13, 'fishBiteChance': 400, 'fishBaitChances': 6, 'fishingMaps': 3, 'trainingScreens': 8, 'trainingScreensb': 8,
                  'slotReels': 3, 'slotReelsb': 3, 'slotAssist': 10, 'slotAssistb': 10, 'conditionFxOffsets': 177, 'auraTypes': 129, 'auraTypesStd': 129, 'auraTypesVs': 129,
                  'trainingSpots112': 7, 'trainingSpots112b': 7, 'trainingSpots78': 3, 'trainingSpots78b': 3, 'trainingSpots165': 2, 'trainingSpots165b': 2, 'trainingSpots107': 3, 'trainingSpots107b': 3, 'trainingSpots108': 3, 'trainingSpots108b': 3, 'trainingSpots99': 3, 'trainingSpots99b': 3, 'trainingSpots119': 2, 'trainingSpots119b': 2, 'curlingWeights': 4, 'curlingStartTypes': 10, 'curlingRingPoints': 4, 'curlingRings': 4, 'curlingObstacleX': 3}
 TABLES += [(k, f, sym, struct.calcsize(fmt) * _SMALL_COUNTS[k]) for k, f, sym, fmt, _ in SMALL_TABLES]

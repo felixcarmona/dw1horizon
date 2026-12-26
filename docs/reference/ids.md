@@ -53,7 +53,7 @@ The constants of `ids.h` as the series leaves them:
 | `NUM_ORIGINAL_SCREENS` | 255 | screens with a resident `MAP_ENTRIES` row and MAPHEAD section; what a v1 save byte can name |
 | `NUM_SCREENS` | 1024 | screen id capacity (overridable at build time) |
 | `SCREEN_LEGACY_NONE` | 0xCC | boot value of the current screen (see Screens) |
-| `NUM_ITEMS` | 144 | `ITEM_PARA`, `ITEM_FUNCTIONS`, `ITEM_CLUT_DATA` ([Items past 128](#items-past-128)) |
+| `NUM_ITEMS` | 150 | `ITEM_PARA`, `ITEM_FUNCTIONS`, `ITEM_CLUT_DATA` ([Items past 128](#items-past-128)) |
 | `NUM_ORIGINAL_ITEMS` | 128 | the 16×8 icon grid, shop stock triggers, Item Keeper counts |
 | `NUM_MOVES` | 122 | `MOVE_DATA` rows (row 121 is the flattened Digimon's projectile) |
 | `NUM_MOVE_NAMES` | 121 | `MOVE_NAMES`; `drawMoveName` checks this bound |
@@ -324,7 +324,7 @@ The recipe (screen JSON, `tools/screens.py`, file names) is in [../mods/maps.md]
 
 ### Items past 128
 
-`NUM_ITEMS` is 144: `ITEM_PARA`, `ITEM_DESCS`, `ITEM_NAMES`, `ITEM_CLUT_DATA` and `ITEM_FUNCTIONS` have one row per
+`NUM_ITEMS` is 150: `ITEM_PARA`, `ITEM_DESCS`, `ITEM_NAMES`, `ITEM_CLUT_DATA` and `ITEM_FUNCTIONS` have one row per
 item. `NUM_ORIGINAL_ITEMS` (128) bounds what keeps the disc's layout:
 
 - **Shop stock** loops stop at 128 (trigger 0x180 + id), so items past 127 are never stocked.
@@ -348,9 +348,9 @@ item. `NUM_ORIGINAL_ITEMS` (128) bounds what keeps the disc's layout:
   Own palette rows: the disc's 24 item palette rows (VRAM 224,488, 16 colours each) are all in use and none is blue
   with a red, grey or green accent, so the items from 141 (`MOD_ITEM_CLUT_FIRST`, the LB disks) take
   `ITEM_CLUT_DATA[id]` as a row at VRAM 240,504 + row (`MOD_ITEM_CLUT_*` in `setItemTexture`; eight rows fit under the
-  first page's cells, three used: 0 red, 1 grey, 2 green accents on six shared blues). The colours are in
+  first page's cells, eight used: 0 red, 1 grey, 2 green accents on six shared blues, 3..7 the sea fish, the Digisardine and the Digimackerel sharing row 3). The colours are in
   `content/item-icons/palettes.json`; the first page's TIM is just taller (19 rows, +96 bytes, no new header). The
-  fishing bait sprites read `ITEM_CLUT_DATA` too but only for the disc's bait (ids below 128).
+  fishing bait sprite draws through `setItemTexture`, so a caught sea fish (144..149) shows its own icon.
 
   The pages cost no RAM. `ETCTIM.BIN` is 126,260 bytes with the first page (its palette rows included) and 127,304
   with all three, 63 sectors at most (2,764 bytes under the ceiling with the first page alone, 1,720 with all three): the title reads it into 0x80010000..0x8002F800, where nothing else lives at any of its readers. Every cell is

@@ -125,7 +125,7 @@ come from the debug information of a GCC build of the decompilation (they match 
 
 ### Fishing (FISH)
 
-**Entry.** Only on maps 6 and 8 (Dragon Eye Lake, `MAYO06`/`MAYO10`): `checkFishingMap`
+**Entry.** Only on maps 6 and 8 (Dragon Eye Lake, `MAYO06`/`MAYO10`) and, with the sea ladder below, map 5 (Coela Point, `MAYO05`): `checkFishingMap`
 loads the overlay, zeroes `FISHING_DATA` and calls `FISH_init`, which adds object
 `0x3001` (fish, ripples, rod) (`main/fish.c:117-144`, `fish.c:4577-4595`). The triangle
 menu adds the "Fishing" option if the overlay is present; it is greyed out without a rod (triggers 46
@@ -165,6 +165,22 @@ ticks and leave (`2685`). Sizes and item per species (`FISH_KIND_INFO`, `fish.c:
 | 4 Digicatfish (66) | 66 | 100-230 | 60-120 | Moldy Meat (68) |
 | 5 Digiseabass (67) | 67 | 210-300 | 60-120 | Digicatfish (66) |
 | 6 Seadramon | — | 300 | — | — |
+
+**Sea ladder (Coela Point, map 5).** The third `FISHING_MAP_DATA` row (`unk2A` = 1) is the beach: the same rods, cast,
+wait and fight, six spots with the same weights, its own water test (`FISH_isFishableWater3`: the sea south of the sand
+edge, x -140..250 from the picture's centre; the upper-right water by the Coelamon is not fishable) and no Seadramon
+(times 9999). A map with `unk2A` set reads species `k` from row `7 + k` of `FISH_KIND_INFO`, its bite chances from rows
+200.. of `FISH_BITE_CHANCE` (`FISH_KIDX`, `FISH_BITE_BASE`), and the caught item is the row's `unk0`. No sea fish is a bait
+(the bait menu lists items 38..70 only), so the bait range stays 38..70. Seadramon stays in the lake.
+
+| Species | Item | Size (cm) | Weight | Approaches the float if the bait is | Bite chance with it |
+|---|---|---|---|---|---|
+| 0 Digisardine | 144 | 50-60 | 30 | — | as the lake's Digianchovy column, baits 38..61, 68, 69 |
+| 1 Digimackerel | 145 | 55-85 | 25 | — | as the lake's Digisnapper column |
+| 2 Digisquid | 146 | 60-100 | 18 | Digianchovy (62) | 20 |
+| 3 Digieel | 147 | 70-150 | 14 | Digisnapper (63) | 15 |
+| 4 Digituna | 148 | 100-230 | 8 | Chain melon (70) | 30 |
+| 5 Digimarlin | 149 | 210-300 | 5 | Digiseabass (67) | 15 |
 
 "Approaches": with that bait, a fish at 201..599 u swims toward the float (`fish.c:2742-2752`).
 Ripples scare: the bait landing (radius 100) and the fighting fish (radius 700) make the fish

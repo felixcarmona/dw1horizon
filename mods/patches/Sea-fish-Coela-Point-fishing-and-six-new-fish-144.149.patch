@@ -1,0 +1,556 @@
+From d2babf26ea3a4a0f0f9c3e8b15e55df8de9c2073 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 26 Dec 2026 22:05:01 +0000
+Subject: [PATCH] Sea fish: Coela Point fishing and six new fish (144..149)
+
+The Coela Point screen (5) loads the fishing overlay with a sea map: six spots, a shoreline water test and its own rows in FISH_KIND_INFO (7..12) and FISH_BITE_CHANCE (200..399) chosen by FishingMapData.unk2A. The caught item is the kind row's item (62.. lake, 144.. sea). The bait sprite draws through setItemTexture so it reaches items past 128; the bait menu lists only 38..70. NUM_ITEMS 150, rows and text for six food fish; food range checks take 144..149; handleFood rolls the medicine's sickness die for foods that have a cureSickness value.
+---
+ include/dw/ids.h        |   2 +-
+ include/dw/item.h       |   3 +
+ src/fish/fish.c         | 170 ++++++++++++++++++++++++++++++++++++----
+ src/main/fish.c         |   2 +-
+ src/main/item.c         |  67 ++++++++++++++++
+ src/main/partner_impl.c |  10 ++-
+ src/main/utils2.c       |   3 +-
+ text/main/item.yaml     |  60 ++++++++++++++
+ 8 files changed, 293 insertions(+), 24 deletions(-)
+
+diff --git a/include/dw/ids.h b/include/dw/ids.h
+index 1a7aeb80..b618270e 100644
+--- a/include/dw/ids.h
++++ b/include/dw/ids.h
+@@ -162,7 +162,7 @@ typedef uint16_t CardId;
+ 
+ /* Items */
+ #define NUM_ORIGINAL_ITEMS	128	/* the disc's items: the icon sheet (16x8 grid), shop stock flags 0x180 + id, Item Keeper counts */
+-#define NUM_ITEMS		144	/* MOD: ITEM_PARA, ITEM_FUNCTIONS, ITEM_CLUT_DATA rows (ids.md "Items") */
++#define NUM_ITEMS		150	/* MOD: ITEM_PARA, ITEM_FUNCTIONS, ITEM_CLUT_DATA rows (ids.md "Items") */
+ #define ITEM_ID_LIMIT		255	/* MOD: ids 0..254 fit the u8 carriers (menus, scripts, pstats, the v1 save), 0xFF = none */
+ 
+ /* Techniques */
+diff --git a/include/dw/item.h b/include/dw/item.h
+index a938b780..4c0f1de5 100644
+--- a/include/dw/item.h
++++ b/include/dw/item.h
+@@ -92,6 +92,9 @@ void removeItem(ItemId type, uint8_t amount);
+ uint8_t getItemCount(ItemId type);
+ /* MOD: the Item Keeper's stored amount of an item (0..NUM_ITEMS-1): SCRIPT_STATE.smth[0x54 + id] for the disc's 128,
+  * MOD_KEEPER_NEW for the items past them (saved in the v1 payload's bytes 0x4E1.., main_menu.c) */
++/* MOD (sea fish): items 144..149 are food like the lake fish (38..70): the partner eats them, a hungry one is fed by them */
++#define MOD_SEA_FISH_FIRST 144
++#define MOD_SEA_FISH_LAST 149
+ #define NUM_KEEPER_IDS 159 /* the Item Keeper has a count for every id below this: NUM_ITEMS now, 144..158 reserved (0, unused) */
+ #define NUM_KEEPER_NEW (NUM_KEEPER_IDS - NUM_ORIGINAL_ITEMS)
+ /* the v1 payload has room for three of those counts (items 128..130); the others (131..) are saved in the extension's
+diff --git a/src/fish/fish.c b/src/fish/fish.c
+index 2f9c9810..2436a34f 100644
+--- a/src/fish/fish.c
++++ b/src/fish/fish.c
+@@ -96,6 +96,11 @@ extern char FISH_PATH_SEADRAMON_MODEL[];
+ extern FishBaitChance FISH_BAIT_CHANCES[];
+ extern FishSprite FISH_SPRITES[];
+ extern FishKindInfo FISH_KIND_INFO[];
++extern void setItemTexture(POLY_FT4 *prim, ItemId id);
++/* MOD (sea fish): a map whose unk2A is set has the sea ladder: kinds 0..5 keep their spots, their rows are 7..12 of FISH_KIND_INFO,
++ * their bite rows 200.. of FISH_BITE_CHANCE and their items 144..149 (kind info unk0) */
++#define FISH_KIDX(k) ((k) + (FISHING_DATA_PTR->mapData->unk2A ? 7 : 0))
++#define FISH_BITE_BASE (FISHING_DATA_PTR->mapData->unk2A ? 200 : 0)
+ extern MATRIX FISH_ROD_SEGMENT_MATRIX[];
+ extern DVECTOR FISH_D_8007A890[];
+ extern SVECTOR FISH_SEADRAMON_HISTORY[];
+@@ -423,7 +428,7 @@ FishSprite FISH_SPRITES[49] = {
+ 	{ 0x0017, 0x611c, 0x58, 0x8c, 0x67, 0x9b, 0x08, 0x10 },
+ };
+ 
+-int8_t FISH_BITE_CHANCE[200] = {
++int8_t FISH_BITE_CHANCE[400] = {
+ 	0x0a, 0x14, 0x00, 0x05, 0x00, 0x00, 0x0a, 0x14,
+ 	0x00, 0x0a, 0x00, 0x00, 0x0a, 0x14, 0x00, 0x0f,
+ 	0x05, 0x00, 0x32, 0x05, 0x0f, 0x00, 0x00, 0x00,
+@@ -449,6 +454,32 @@ int8_t FISH_BITE_CHANCE[200] = {
+ 	0x00, 0x00, 0x00, 0x00, 0x0a, 0x14, 0x00, 0x00,
+ 	0x14, 0x00, 0x50, 0x0a, 0x0a, 0x00, 0x00, 0x00,
+ 	0x00, 0x00, 0x00, 0x00, 0x1e, 0x00, 0x00, 0x00,
++	/* MOD (sea fish): rows 200..399, the sea ladder: kinds 2..5 bite only the bait they swim to (62, 63, 70, 67) */
++	0x0a, 0x14, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x14,
++	0x00, 0x00, 0x00, 0x00, 0x0a, 0x14, 0x00, 0x00,
++	0x00, 0x00, 0x32, 0x05, 0x00, 0x00, 0x00, 0x00,
++	0x32, 0x05, 0x00, 0x00, 0x00, 0x00, 0x1e, 0x0a,
++	0x00, 0x00, 0x00, 0x00, 0x32, 0x05, 0x00, 0x00,
++	0x00, 0x00, 0x1e, 0x0a, 0x00, 0x00, 0x00, 0x00,
++	0x00, 0x0a, 0x00, 0x00, 0x00, 0x00, 0x14, 0x0a,
++	0x00, 0x00, 0x00, 0x00, 0x14, 0x0a, 0x00, 0x00,
++	0x00, 0x00, 0x14, 0x0a, 0x00, 0x00, 0x00, 0x00,
++	0x14, 0x0a, 0x00, 0x00, 0x00, 0x00, 0x14, 0x0a,
++	0x00, 0x00, 0x00, 0x00, 0x14, 0x0a, 0x00, 0x00,
++	0x00, 0x00, 0x14, 0x0a, 0x00, 0x00, 0x00, 0x00,
++	0x14, 0x0a, 0x00, 0x00, 0x00, 0x00, 0x14, 0x0a,
++	0x00, 0x00, 0x00, 0x00, 0x14, 0x0a, 0x00, 0x00,
++	0x00, 0x00, 0x14, 0x0a, 0x00, 0x00, 0x00, 0x00,
++	0x14, 0x0a, 0x00, 0x00, 0x00, 0x00, 0x14, 0x0a,
++	0x00, 0x00, 0x00, 0x00, 0x14, 0x0a, 0x00, 0x00,
++	0x00, 0x00, 0x14, 0x0a, 0x00, 0x00, 0x00, 0x00,
++	0x00, 0x0a, 0x14, 0x00, 0x00, 0x00, 0x00, 0x00,
++	0x00, 0x0f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
++	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
++	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
++	0x00, 0x00, 0x00, 0x0f, 0x0a, 0x14, 0x00, 0x00,
++	0x00, 0x00, 0x50, 0x0a, 0x00, 0x00, 0x00, 0x00,
++	0x00, 0x00, 0x00, 0x00, 0x1e, 0x00, 0x00, 0x00,
+ };
+ 
+ int8_t FISH_D_8007A4B4[20] = {
+@@ -817,7 +848,42 @@ char FISH_PATH_FISHING2_TIM[] = "\\ETCDAT\\FISHING2.TIM";
+ 
+ VECTOR FISH_REEL_TARGET = { 0x00000000, 0x00000000, 0x00000000, 0x00000000 };
+ 
+-FishKindInfo FISH_KIND_INFO[7] = {
++/* MOD (sea fish): Coela Point (screen 5), the sea along the south of the beach. Coordinates are the picture's, from its centre */
++DVECTOR FISH_SEA_P0[4] = { { -125, 80 }, { -20, 80 }, { -20, 185 }, { -125, 185 } };
++DVECTOR FISH_SEA_P1[4] = { { -20, 75 }, { 80, 75 }, { 80, 185 }, { -20, 185 } };
++DVECTOR FISH_SEA_P2[4] = { { 80, 70 }, { 230, 70 }, { 230, 185 }, { 80, 185 } };
++DVECTOR FISH_SEA_P3[4] = { { -60, 120 }, { 120, 120 }, { 120, 185 }, { -60, 185 } };
++DVECTOR FISH_SEA_P4[4] = { { 20, 140 }, { 200, 140 }, { 200, 185 }, { 20, 185 } };
++DVECTOR FISH_SEA_P5[4] = { { -100, 150 }, { 0, 150 }, { 0, 188 }, { -100, 188 } };
++
++FishingSpot FISH_SEA_SPOTS[6] = {
++	{ 0x1e, 0, 0, 0, 0x000000ff, FISH_SEA_P0, 4, 0, 0, 0 },
++	{ 0x19, 0, 0, 0, 0x00ff0000, FISH_SEA_P1, 4, 0, 0, 0 },
++	{ 0x12, 0, 0, 0, 0x0000ff00, FISH_SEA_P2, 4, 0, 0, 0 },
++	{ 0x0e, 0, 0, 0, 0x00ffff00, FISH_SEA_P3, 4, 0, 0, 0 },
++	{ 0x08, 0, 0, 0, 0x00ff00ff, FISH_SEA_P4, 4, 0, 0, 0 },
++	{ 0x05, 0, 0, 0, 0x00c0c0c0, FISH_SEA_P5, 4, 0, 0, 0 },
++};
++
++/* the shore of the beach: x, then the y of the sand's edge; the water is below it */
++DVECTOR FISH_SEA_SHORE[6] = { { -140, 76 }, { -60, 66 }, { 100, 58 }, { 190, 55 }, { 225, 40 }, { 250, 20 } };
++
++int32_t FISH_isFishableWater3(int32_t x, int32_t y)
++{
++	int32_t i;
++	int32_t shore;
++
++	if (x < -140 || x > 250 || y > 188) {
++		return 0;
++	}
++	for (i = 0; i < 4 && x > FISH_SEA_SHORE[i + 1].vx; i++) {
++	}
++	shore = FISH_SEA_SHORE[i].vy + ((x - FISH_SEA_SHORE[i].vx) * (FISH_SEA_SHORE[i + 1].vy - FISH_SEA_SHORE[i].vy)) /
++	                                   (FISH_SEA_SHORE[i + 1].vx - FISH_SEA_SHORE[i].vx);
++	return y >= shore + 6;
++}
++
++FishKindInfo FISH_KIND_INFO[13] = {
+ 	{
+ 		0x0000003e,
+ 		0x00000032,
+@@ -881,9 +947,64 @@ FishKindInfo FISH_KIND_INFO[7] = {
+ 		0xffff,
+ 		0x0000,
+ 	},
++	/* MOD (sea fish): rows 7..12, the sea ladder (items 144..149) */
++	{
++		0x00000090,
++		0x00000032,
++		0x0000003c,
++		0x0000001e,
++		0x0000003c,
++		0xffff,
++		0x0000,
++	},
++	{
++		0x00000091,
++		0x00000037,
++		0x00000055,
++		0x0000001e,
++		0x0000003c,
++		0xffff,
++		0x0000,
++	},
++	{
++		0x00000092,
++		0x0000003c,
++		0x00000064,
++		0x00000028,
++		0x0000004b,
++		0x003e,
++		0x0000,
++	},
++	{
++		0x00000093,
++		0x00000046,
++		0x00000096,
++		0x00000032,
++		0x0000005a,
++		0x003f,
++		0x0000,
++	},
++	{
++		0x00000094,
++		0x00000064,
++		0x000000e6,
++		0x0000003c,
++		0x00000078,
++		0x0046,
++		0x0000,
++	},
++	{
++		0x00000095,
++		0x000000d2,
++		0x0000012c,
++		0x0000003c,
++		0x00000078,
++		0x0043,
++		0x0000,
++	},
+ };
+ 
+-FishingMapData FISHING_MAP_DATA[2] = {
++FishingMapData FISHING_MAP_DATA[3] = {
+ 	{
+ 		0x0008,
+ 		0x0000,
+@@ -922,9 +1043,28 @@ FishingMapData FISHING_MAP_DATA[2] = {
+ 		FISH_D_8007A9CC,
+ 		0x00000008,
+ 	},
++	{
++		0x0005,
++		0x0000,
++		0x00009ab0,
++		0x00000061,
++		0x000001d7,
++		0x000000eb,
++		0x270f,
++		0x270f,
++		FISH_SEA_SPOTS,
++		0x00000006,
++		FISH_isFishableWater3,
++		FISH_waterTestStub1,
++		0x012c,
++		0x0001,
++		FISH_PATH_FISHING_TIM,
++		FISH_D_8007A9CC,
++		0x00000008,
++	},
+ };
+ 
+-int32_t FISHING_MAP_COUNT = 2;
++int32_t FISHING_MAP_COUNT = 3;
+ // clang-format on
+ 
+ static inline int32_t FISH_screenLeft(int32_t x)
+@@ -1368,7 +1508,7 @@ int32_t FISH_openBaitMenu(void)
+ 		if (INVENTORY.types.array[i] == ITEM_NONE) {
+ 			continue;
+ 		}
+-		if (ITEM_PARA[INVENTORY.types.array[i]].sortingValue != 2) {
++		if (ITEM_PARA[INVENTORY.types.array[i]].sortingValue != 2 || INVENTORY.types.array[i] > 70) { /* MOD (sea fish): no sea fish is a bait */
+ 			continue;
+ 		}
+ 		menu->items[n++] = i;
+@@ -2307,11 +2447,7 @@ void FISH_drawBaitSprite(void)
+ 
+ 	prim = (POLY_FT4 *)GsGetWorkBase();
+ 	*(int32_t *)&prim->r0 = 0x808080;
+-	prim->tpage = getTPage(0, 0, 320, 0);
+-	setClut(prim, 224, ITEM_CLUT_DATA[item->sprite] + 488);
+-	setUV0(prim, prim->u2 = (item->sprite % 16) * 16, prim->v1 = (item->sprite / 16) * 16);
+-	prim->u1 = prim->u3 = prim->u0 + 0xf;
+-	prim->v2 = prim->v3 = prim->v0 + 0xf;
++	setItemTexture(prim, item->sprite); /* MOD (sea fish): the caught item may be past the disc's 128 icons */
+ 	setXYWH(prim, m2.t[0] - r, m2.t[1] - r, (r * 2), (r * 2));
+ 	setPolyFT4(prim);
+ 	addPrim(ACTIVE_ORDERING_TABLE->org + (m2.t[2] >> 4), prim);
+@@ -2729,7 +2865,7 @@ void FISH_spawnFish(Fish *f, int32_t kind)
+ 	VECTOR v;
+ 
+ 	f->kind = kind;
+-	f->size = customRandom(FISH_KIND_INFO[f->kind].lo, FISH_KIND_INFO[f->kind].hi);
++	f->size = customRandom(FISH_KIND_INFO[FISH_KIDX(f->kind)].lo, FISH_KIND_INFO[FISH_KIDX(f->kind)].hi);
+ 	f->lifetime = customRandom(BF(LIFE_MIN), BF(LIFE_MAX));
+ 	f->state = 0;
+ 	f->framesOnState = 0;
+@@ -2765,8 +2901,8 @@ void FISH_tickFish(Fish *f)
+ 			break;
+ 		}
+ pickNextMove:
+-		f->timeNextMove = customRandom(FISH_KIND_INFO[f->kind].moveDelayMin,
+-		                               FISH_KIND_INFO[f->kind].moveDelayMax);
++		f->timeNextMove = customRandom(FISH_KIND_INFO[FISH_KIDX(f->kind)].moveDelayMin,
++		                               FISH_KIND_INFO[FISH_KIDX(f->kind)].moveDelayMax);
+ 		f->state = 0xa;
+ 		f->framesOnState = -1;
+ 		break;
+@@ -2787,7 +2923,7 @@ checkAttractor:
+ 				goto faceAttractor;
+ 			}
+ 		}
+-		if (FISHING_DATA_PTR->rod.bait != FISH_KIND_INFO[f->kind].bait) {
++		if (FISHING_DATA_PTR->rod.bait != FISH_KIND_INFO[FISH_KIDX(f->kind)].bait) {
+ 			break;
+ 		}
+ 		d = getDistance(FISHING_DATA_PTR->swimmer.pos.vx - f->pos.vx, 0,
+@@ -3114,9 +3250,9 @@ Fish *FISH_findFishToBite(Fish *pool, VECTOR *loc, int32_t depth)
+ 			chance = 0;
+ 			if ((depth >= 0x26) && (depth < 0x47)) {
+ #if !VERSION_IS(US)
+-				chance = (FISH_BITE_CHANCE + (depth - 0x26) * 6)[f->kind];
++				chance = (FISH_BITE_CHANCE + FISH_BITE_BASE + (depth - 0x26) * 6)[f->kind];
+ #else
+-				chance = (FISH_BITE_CHANCE + rowOff)[f->kind];
++				chance = (FISH_BITE_CHANCE + FISH_BITE_BASE + rowOff)[f->kind];
+ #endif
+ 			}
+ 		}
+@@ -4228,7 +4364,7 @@ landed:
+ 		goto toState11AF;
+ 	}
+ 	FISH_tickHookedFish(0x11);
+-	rod->bait = FISHING_DATA_PTR->hooked.fish.kind + 0x3e;
++	rod->bait = FISH_KIND_INFO[FISH_KIDX(FISHING_DATA_PTR->hooked.fish.kind)].unk0; /* MOD (sea fish): 62.. lake, 144.. sea */
+ 	playSound(8, 7);
+ 	FISH_showBaitSprite(&FISHING_DATA_PTR->swimmer.pos, rod->bait);
+ 	FISH_spawnRipple(0, &FISHING_DATA_PTR->swimmer.pos, 1, 0,
+diff --git a/src/main/fish.c b/src/main/fish.c
+index 244860e1..97a23b04 100644
+--- a/src/main/fish.c
++++ b/src/main/fish.c
+@@ -122,7 +122,7 @@ void setUpFishingMap(uint32_t mapId)
+ 	uint8_t loadComplete;
+ 
+ 	deinitializeFishing();
+-	if (mapId == 8 || mapId == 6) {
++	if (mapId == 8 || mapId == 6 || mapId == 5) { /* MOD (sea fish): Coela Point */
+ 		loadDynamicLibrary(FISH_REL, &loadComplete, 0, NULL, NULL);
+ 
+ 		for (i = 0; i < FISHING_MAP_COUNT; i++) {
+diff --git a/src/main/item.c b/src/main/item.c
+index 9be43eb9..5befb78b 100644
+--- a/src/main/item.c
++++ b/src/main/item.c
+@@ -2051,6 +2051,60 @@ Item ITEM_PARA[NUM_ITEMS] = {
+ 		0x01,
+ 		0x0000,
+ 	},
++	{
++		ITEM_PARA_NAME(DIGISARDINE)
++		0x00000028,
++		0x0000,
++		0x0002,
++		0x00,
++		0x01,
++		0x0000,
++	},
++	{
++		ITEM_PARA_NAME(DIGIMACKEREL)
++		0x00000050,
++		0x0000,
++		0x0002,
++		0x00,
++		0x01,
++		0x0000,
++	},
++	{
++		ITEM_PARA_NAME(DIGISQUID)
++		0x000000fa,
++		0x0000,
++		0x0002,
++		0x00,
++		0x01,
++		0x0000,
++	},
++	{
++		ITEM_PARA_NAME(DIGIEEL)
++		0x00000320,
++		0x0000,
++		0x0002,
++		0x00,
++		0x01,
++		0x0000,
++	},
++	{
++		ITEM_PARA_NAME(DIGITUNA)
++		0x000005dc,
++		0x0000,
++		0x0002,
++		0x00,
++		0x01,
++		0x0000,
++	},
++	{
++		ITEM_PARA_NAME(DIGIMARLIN)
++		0x00001770,
++		0x0000,
++		0x0002,
++		0x00,
++		0x01,
++		0x0000,
++	},
+ };
+ 
+ ITEM_NAMES_TEXT
+@@ -2083,6 +2137,8 @@ uint8_t ITEM_CLUT_DATA[NUM_ITEMS] = {
+ 	0x0b, 0x08, 0x0c, 0x04,
+ 	/* MOD: the LB disks (141..143): their own blue palette rows, 0..2 of the rows at VRAM 240,504 (setItemTexture) */
+ 	0x00, 0x01, 0x02,
++	/* MOD (sea fish, 144..149): palette rows 3..7, the Digisardine and the Digimackerel share row 3 */
++	0x03, 0x03, 0x04, 0x05, 0x06, 0x07,
+ };
+ 
+ /* MOD: the Item Keeper's counts of the items past the disc's 128 (item.h keeperCount) */
+@@ -2254,6 +2310,13 @@ ItemFunction ITEM_FUNCTIONS[NUM_ITEMS] = {
+ 	(ItemFunction)handleBuffDisks,
+ 	(ItemFunction)handleBuffDisks,
+ 	(ItemFunction)handleBuffDisks,
++	/* MOD (sea fish): Digisardine, Digimackerel, Digisquid, Digieel, Digituna, Digimarlin */
++	(ItemFunction)handleFood,
++	(ItemFunction)handleFood,
++	(ItemFunction)handleFood,
++	(ItemFunction)handleFood,
++	(ItemFunction)handleFood,
++	(ItemFunction)handleFood,
+ };
+ // clang-format on
+ 
+@@ -3019,6 +3082,10 @@ void handleFood(int16_t itemId)
+ 	setTrainingBoost(trainFlag, trainValue, trainDuration);
+ 	handleItemSickness(sicknessChance);
+ 	PARTNER_PARA.remainingLifetime += lifetime;
++	/* MOD (sea fish): a food that cures sickness (the Digieel) rolls the medicine's die, as Medicine does */
++	if (MOD_FX(fx, MOD_FX_CURE_SICK) > 0) {
++		handleMedicineHealing(0, MOD_FX(fx, MOD_FX_CURE_SICK));
++	}
+ 	/* MOD (caps): the 9999 heals fill a longer bar; MOD (mega ceiling): the
+ 	 * food's stats stay under the partner's ceiling */
+ 	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.hp, addedHP, 1);
+diff --git a/src/main/partner_impl.c b/src/main/partner_impl.c
+index a2fd4d49..74cc4d9d 100644
+--- a/src/main/partner_impl.c
++++ b/src/main/partner_impl.c
+@@ -1713,11 +1713,11 @@ int32_t partnerWillRefuseItem(void)
+ 	if ((item >= 0x21) && (item < 0x26))
+ 		return 1;
+ 	/* MOD (care-free partner): food is refused, and not used up */
+-	if (type == MOD_CARE_FREE_SPECIES && (((item >= 0x26) && (item < 0x47)) || (item == 0x79) || (item == 0x7A)))
++	if (type == MOD_CARE_FREE_SPECIES && (((item >= 0x26) && (item < 0x47)) || (item == 0x79) || (item == 0x7A) || (item >= MOD_SEA_FISH_FIRST && item <= MOD_SEA_FISH_LAST)))
+ 		return 1;
+ 
+ 	if (((item >= 0x47) && (item < 0x73)) ||
+-	    ((item >= 0x7C) && (item < 0x80)) || (item >= 0x83 && item < NUM_ITEMS)) {
++	    ((item >= 0x7C) && (item < 0x80)) || (item >= 0x83 && item < MOD_SEA_FISH_FIRST)) { /* MOD (sea fish): 144.. are food, not evolution items */
+ 		if (item >= 0x7C) {
+ 			/* MOD (evolution rules as data): the level the partner must have is MOD_EVO_ITEMS'; an item without a row does nothing */
+ 			ModEvoItem *modItem = getModEvoItem(item);
+@@ -1890,7 +1890,8 @@ void partnerHandleFoodFeed(int32_t itemType)
+ 	if (PARTNER_PARA.condition & 4) {
+ #if VERSION_EQUAL_OR_NEWER(JP_TRIAL)
+ 		if (((itemType < 0x26) || (itemType >= 0x47)) &&
+-		    (itemType != 0x79) && (itemType != 0x7a)) {
++		    (itemType != 0x79) && (itemType != 0x7a) &&
++		    !(itemType >= MOD_SEA_FISH_FIRST && itemType <= MOD_SEA_FISH_LAST)) {
+ 			return;
+ 		}
+ #endif
+@@ -1918,7 +1919,8 @@ void partnerHandleFoodFeed(int32_t itemType)
+ 	}
+ 
+ 	if (((itemType < 0x26) || (itemType >= 0x47)) &&
+-	    (itemType != 0x79) && (itemType != 0x7a)) {
++	    (itemType != 0x79) && (itemType != 0x7a) &&
++	    !(itemType >= MOD_SEA_FISH_FIRST && itemType <= MOD_SEA_FISH_LAST)) {
+ 		return;
+ 	}
+ 
+diff --git a/src/main/utils2.c b/src/main/utils2.c
+index 1fe3536f..02699fa0 100644
+--- a/src/main/utils2.c
++++ b/src/main/utils2.c
+@@ -364,7 +364,8 @@ _Static_assert(NUM_ITEMS - NUM_ORIGINAL_ITEMS <= MOD_ITEM_PAGE0_CELLS + MOD_ITEM
+ #define MOD_ITEM_CLUT_FIRST	141
+ #define MOD_ITEM_CLUT_X		240
+ #define MOD_ITEM_CLUT_Y		504
+-_Static_assert(NUM_ITEMS - MOD_ITEM_CLUT_FIRST <= 8, "VRAM 240,504..511 holds eight own palette rows");
++/* the row of an item is ITEM_CLUT_DATA[type], at most 7 (checked by tools/item_icon_art.py): the sea fish share rows */
++_Static_assert(MOD_ITEM_CLUT_FIRST < NUM_ITEMS, "VRAM 240,504..511 holds eight own palette rows");
+ 
+ void setItemTexture(POLY_FT4 *prim, ItemId type) /* MOD: was u8 */
+ {
+diff --git a/text/main/item.yaml b/text/main/item.yaml
+index 5c495657..79348063 100644
+--- a/text/main/item.yaml
++++ b/text/main/item.yaml
+@@ -974,6 +974,30 @@ ITEM_NAMES:
+     - name: LB_SPEED_DISK
+       ja: LBすばやさ
+       en_us: LB.Speed Disk
++    - name: DIGISARDINE
++      ja: デジイワシ
++      en_us: Digisardine
++      en_eu: DigiSardine
++    - name: DIGIMACKEREL
++      ja: デジサバ
++      en_us: Digimackerel
++      en_eu: DigiMackerel
++    - name: DIGISQUID
++      ja: デジイカ
++      en_us: Digisquid
++      en_eu: DigiSquid
++    - name: DIGIEEL
++      ja: デジウナギ
++      en_us: Digieel
++      en_eu: DigiEel
++    - name: DIGITUNA
++      ja: デジマグロ
++      en_us: Digituna
++      en_eu: DigiTuna
++    - name: DIGIMARLIN
++      ja: デジカジキ
++      en_us: Digimarlin
++      en_eu: DigiMarlin
+ 
+ ITEM_DESCS:
+   storage: {eu: literal}
+@@ -1549,3 +1573,39 @@ ITEM_DESCS:
+       en_eu:
+         - Speed +100, max 1300
+         - NULL
++    - name: STR_ITEM_DESC_DIGISARDINE
++      ja: 食べ物。つかれが少しとれる。
++      en_us: Eases tiredness a little.
++      en_eu:
++        - Eases tiredness a little.
++        - NULL
++    - name: STR_ITEM_DESC_DIGIMACKEREL
++      ja: 食べ物。おなかいっぱい。きげんアップ。
++      en_us: Filling and cheerful.
++      en_eu:
++        - Filling and cheerful.
++        - NULL
++    - name: STR_ITEM_DESC_DIGISQUID
++      ja: 食べ物。おなかいっぱい。つかれがとれる。
++      en_us: Filling; eases tiredness.
++      en_eu:
++        - Filling; eases tiredness.
++        - NULL
++    - name: STR_ITEM_DESC_DIGIEEL
++      ja: 食べ物。おなかいっぱい。病気がなおる。
++      en_us: Filling; cures sickness.
++      en_eu:
++        - Filling; cures sickness.
++        - NULL
++    - name: STR_ITEM_DESC_DIGITUNA
++      ja: 食べ物。すごくおなかいっぱい。体重+3。
++      en_us: Hugely filling; weight +3.
++      en_eu:
++        - Hugely filling; weight +3.
++        - NULL
++    - name: STR_ITEM_DESC_DIGIMARLIN
++      ja: じゅみょう+4h。しつけアップ。
++      en_us: Life +4h; discipline up.
++      en_eu:
++        - Life +4h; discipline up.
++        - NULL
+-- 
+2.55.0
+
