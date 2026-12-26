@@ -590,7 +590,11 @@ def remove_tree(path, tries=20):
     """shutil.rmtree that does not hide a failure: a leftover folder at the target makes the rename onto it fail with the
     same "Access is denied". Read-only files are made writable; a file an antivirus holds is tried again for a while."""
     def writable(func, p, _exc):
-        os.chmod(p, 0o700)
+        for q in (os.path.dirname(p), p):    # a file is removed from its folder: the folder must be writable too
+            try:
+                os.chmod(q, 0o700)
+            except OSError:
+                pass
         func(p)
     for k in range(tries):
         try:
