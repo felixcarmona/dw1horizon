@@ -64,21 +64,26 @@ centre, eye distance about 6000–8000 world units. Start near 6500, then compar
 in MAP setup are half the eye/target world coordinates. Pitch and projection matter
 too: use the complete camera, not just the downward angle.
 
-Use the existing description-driven authoring system when it fits. Each screen has
-one JSON under `story/mods/what-the-island-forgot/maps/author/galleries/` or
-`district/`; `gallery.py` makes the guide, layout and screen declaration. For example:
+Use the description-driven layout tool when it fits. A screen is one JSON (design in world
+units, camera, exits); `tools/maps/gallery.py` makes the grey guide, the layout (collision,
+exits, zones image) and the screen declaration. It needs numpy, cv2 and the player's extracted
+disc (the donor map), and writes only to `--out`, never into the story mod. The worked example
+is `tools/maps/examples/new-screen/` (`cart-hall.json` and its art; see its README):
 
 ```sh
-MAPS=story/mods/what-the-island-forgot/maps
-python3 "$MAPS/author/gallery.py" guide the-workshop build/workshop-guide.png
+EX=tools/maps/examples/new-screen
+python3 tools/maps/gallery.py --dir "$EX" --out build/new-screen guide cart-hall build/new-screen/guide.png
 # After accepting art and tracing floor_px / blocked_px:
-python3 "$MAPS/author/gallery.py" layout the-workshop build/workshop-layout
-python3 "$MAPS/author/gallery.py" screen the-workshop
-# For district descriptions, prefix these commands with GALLERY_SET=district.
+python3 tools/maps/gallery.py --dir "$EX" --out build/new-screen layout cart-hall build/new-screen/zones
+python3 tools/maps/gallery.py --dir "$EX" --out build/new-screen screen cart-hall
 ```
 
-These commands write the selected screen's authoring data; copy a description to a
-new unique screen before adapting it. Use final-camera guide sticks of 200 world
+Foreground pieces: `tools/maps/foreground_depth_a.py` and `tools/maps/district_foreground.py`
+(`apply(m, name, tfs_path, manifest_dir, art_dir)`) pack a manifest's RGBA cut-outs into the
+donor's sprite VRAM. A new screen's own build script calls one of them; nothing in the build
+runs them today.
+
+Copy a description to a new unique screen before adapting it. Use final-camera guide sticks of 200 world
 units and specify prop sizes against those sticks. Compare usable floor area with
 the original (roughly a thousand free tiles is a useful comparison, not a quota).
 Use soft grey guide regions and black exits; sharp outlines, hatching and bright

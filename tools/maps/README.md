@@ -17,6 +17,14 @@ nor torchvision: `tools/maps/sam.py` loads the prompted predictor with our exact
 bilinear image adapter. PNGs use `tools/image.py`; bundled bitmap glyphs draw developer captions. Run one
 process for all objects on a screen: it encodes the full-resolution image once.
 
+## New-screen layout and foreground helpers
+
+`gallery.py` turns one screen description into the grey layout guide, the map data and zones image, and the
+screen declaration (needs numpy, cv2 and the player's extracted disc; outputs go to `--out`, not into the story mod).
+`examples/new-screen/` is its worked example and `test_gallery.py` runs it. `foreground_depth_a.py` and
+`district_foreground.py` pack RGBA foreground cut-outs into a donor's sprite VRAM
+(`apply(m, name, tfs_path, manifest_dir, art_dir)`). None of this is a build step.
+
 ## Input contract
 
 `cutout.py generate SPEC --art FULL.png --map SCREEN.MAP --tfs SCREEN.TFS --out DIR`
