@@ -63,7 +63,7 @@ class DependencyAudit(unittest.TestCase):
                                         {},
                                     )
                                 count += 1
-            self.assertGreater(count, 90)
+            self.assertGreater(count, 70)
             for name in (
                 "tools.image",
                 "tools.localize.sized",

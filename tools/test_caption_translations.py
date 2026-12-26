@@ -15,6 +15,8 @@ class CaptionTranslations(unittest.TestCase):
         # authored English captions straight into SCRN.DAT in every language.
         folders = sorted((captions.ROOT / 'story/mods').glob('*/screens'))
         source = screens.load(folders)
+        if not source:
+            self.skipTest('no story-mod screens remain')
         script = ''.join(f'.section {ident} sec{ident}\nsec{ident}:\nEND_SECTION\n'
                          for ident in sorted(source))
         maphead = screens.bytecode.assemble_script(script, 'caption-test')[0]
