@@ -184,6 +184,8 @@ def main(argv=None):
     p.add_argument('--run', action='store_true', help='boot original-2-MB PCSX-Redux for --run-seconds, then stop it')
     p.add_argument('--run-seconds', type=int, default=60)
     p.add_argument('--name', default='dev-everything')
+    p.add_argument('--net-harbor', action='store_true',
+                   help="the Net Harbor port's build (story/mods/net-harbor: the nine grey-box screens, English only, the Tokomon hook to the Dock; never a player's disc)")
     p.add_argument('--dev-save', action='store_true', help="add the helper where talking to Jijimon opens the save machine (never on a player's disc)")
     p.add_argument('--no-online-kits', action='store_true',
                    help="skip the online referee's package (build/NAME-online: b2p.wasm and a kit per arena of tools/online/arenas.txt)")
@@ -210,7 +212,11 @@ def main(argv=None):
 def execute(a):
     out = ROOT / 'build' / a.name
     cache_dir = Path(os.environ.get('DW_CACHE_DIR', ROOT / 'build/cache')).expanduser().resolve()
-    rec = recipe.load('everything')
+    harbor_recipe = 'build/net-harbor-recipe.json'
+    if a.net_harbor:
+        run([sys.executable, 'story/mods/net-harbor/make-recipe.py', harbor_recipe])
+        a.lang = a.lang or 'en'
+    rec = recipe.load(harbor_recipe if a.net_harbor else 'everything')
     # Disc-dependent retouch paths are resolved only after private extraction.
     env = {k: v for k, v in os.environ.items() if k not in recipe.NOT_THE_RECIPES}
     for k, v in rec['environment'].items():
@@ -282,8 +288,12 @@ def execute(a):
         images.append((game, Path(os.environ.get(var, sources / default)).expanduser(), out / 'source-games' / game))
     for game, image, target in images:
         stage('extract ' + game, lambda g=game, i=image, t=target: extract(g, i, t, None if a.no_cache else cache_dir))
-    env.update(recipe.env(rec, str(out), dev=False))
-    stage('everything', lambda: run(['story/mods/what-the-island-forgot/build.sh'], env))
+    env.update(recipe.env(rec, str(out), dev=a.net_harbor))
+    if a.net_harbor:
+        env.update(NET_HARBOR_RECIPE=harbor_recipe)
+        stage('net-harbor', lambda: run(['story/mods/net-harbor/build.sh'], env))
+    else:
+        stage('everything', lambda: run(['story/mods/what-the-island-forgot/build.sh'], env))
     if not a.no_online_kits:
         stage('online kits', lambda: online_kits(a, out, tree, None if a.no_cache else cache_dir))
         stage('online previews', lambda: online_previews(a))
