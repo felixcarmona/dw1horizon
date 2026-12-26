@@ -2,6 +2,150 @@
   "_doc": "Releases, newest first. Each version has a date and text in every page language: new, changed and fixed bullet lists, plus an optional upgrade line in all languages. Empty groups are hidden.",
   "versions": [
     {
+      "version": "0.0.16",
+      "date": "2026-12-26",
+      "en": {
+        "new": [],
+        "changed": [],
+        "fixed": [
+          "Fixed the Windows patcher stalling behind error windows or never finishing the build: a step that fails now ends the build with a clear message, and installing the downloaded package no longer fails with \"Access is denied\" when an antivirus or the indexer holds a file for a moment.",
+          "Fixed Brains training freezing at the end of a session in a gym whose first Digimon has left, for example the Green Gym after Kotemon has joined.",
+          "Fixed the post-game final scene at the summit running out of memory and freezing at its first line.",
+          "Fixed Mojyamon's once-per-journey lines naming the wrong item: they now say the North Star, in every language.",
+          "Fixed File City at night coming within a few hundred bytes of running out of memory when Greymon's challenge or the Airdramon ambush is waiting: the night visitor now stays away in those short windows.",
+          "Fixed the game crashing when you change the tamer's look (boy or girl, hairstyle, shirt) on a screen with little free memory.",
+          "Fixed the Techniques tab of the Status menu freezing for a Zudomon whose saved technique no longer exists in the list."
+        ],
+        "upgrade": "Saves from v0.0.15 work, and the required discs have not changed. Back up your memory card, boot the new disc from a fresh start and load the memory-card save; emulator save states do not carry across versions."
+      },
+      "es": {
+        "new": [],
+        "changed": [],
+        "fixed": [
+          "Arreglado que el parcheador de Windows se quedara parado tras ventanas de error o no terminara nunca la construcción: un paso que falla ahora termina la construcción con un mensaje claro, y instalar el paquete descargado ya no falla con «Acceso denegado» cuando un antivirus o el indexador retiene un archivo un instante.",
+          "Arreglado que el entrenamiento de Brains se congelara al final de una sesión en un gimnasio cuyo primer Digimon se ha marchado, por ejemplo el Gimnasio Verde después de que Kotemon se haya unido.",
+          "Arreglado que la escena final del postjuego en la cima se quedara sin memoria y se congelara en su primera línea.",
+          "Arreglado que las frases de Mojyamon de una vez por viaje nombraran un objeto equivocado: ahora dicen la Estrella Polar, en todos los idiomas.",
+          "Arreglado que Ciudad File de noche estuviera a unos cientos de bytes de quedarse sin memoria cuando espera el desafío de Greymon o la emboscada de Airdramon: el visitante nocturno ahora se mantiene alejado en esos breves momentos.",
+          "Arreglado que el juego se cerrara al cambiar el aspecto del Tamer (chico o chica, peinado, camiseta) en una pantalla con poca memoria libre.",
+          "Arreglado que la pestaña Técnicas del menú Estado se congelara con un Zudomon cuya técnica guardada ya no existe en la lista."
+        ],
+        "upgrade": "Las partidas guardadas de la v0.0.15 funcionan, y los discos necesarios no han cambiado. Haz una copia de tu tarjeta de memoria, arranca el disco nuevo desde cero y carga la partida de la tarjeta; los estados de guardado del emulador no valen entre versiones."
+      },
+      "pt-br": {
+        "new": [],
+        "changed": [],
+        "fixed": [
+          "Corrigido o patcher do Windows travar atrás de janelas de erro ou nunca terminar a construção: uma etapa que falha agora encerra a construção com uma mensagem clara, e instalar o pacote baixado não falha mais com \"Acesso negado\" quando um antivírus ou o indexador segura um arquivo por um instante.",
+          "Corrigido o treino de Brains congelar no fim de uma sessão em uma academia cujo primeiro Digimon foi embora, por exemplo a Academia Verde depois que o Kotemon se junta a você.",
+          "Corrigida a cena final do pós-jogo no topo ficar sem memória e congelar na primeira fala.",
+          "Corrigidas as falas do Mojyamon de uma vez por jornada que citavam o item errado: agora falam da Estrela do norte, em todos os idiomas.",
+          "Corrigida a File City à noite chegar a poucas centenas de bytes de ficar sem memória quando o desafio do Greymon ou a emboscada do Airdramon está à espera: o visitante noturno agora fica longe nessas janelas curtas.",
+          "Corrigido o jogo travar ao mudar a aparência do Tamer (menino ou menina, penteado, camisa) em uma tela com pouca memória livre.",
+          "Corrigida a aba Técnicas do menu Status congelar com um Zudomon cuja técnica salva não existe mais na lista."
+        ],
+        "upgrade": "Os saves da v0.0.15 funcionam, e os discos necessários não mudaram. Faça backup do seu memory card, inicie o disco novo do zero e carregue o save do memory card; os save states do emulador não valem entre versões."
+      },
+      "fr": {
+        "new": [],
+        "changed": [],
+        "fixed": [
+          "Correction du patcheur Windows qui restait bloqué derrière des fenêtres d'erreur ou ne terminait jamais la construction : une étape qui échoue arrête maintenant la construction avec un message clair, et l'installation du paquet téléchargé n'échoue plus avec « Accès refusé » quand un antivirus ou l'indexeur retient un fichier un instant.",
+          "Correction de l'entraînement Brains qui se figeait à la fin d'une séance dans une salle dont le premier Digimon est parti, par exemple la Salle verte une fois Kotemon recruté.",
+          "Correction de la scène finale de l'après-jeu au sommet qui manquait de mémoire et se figeait dès sa première réplique.",
+          "Correction des répliques de Mojyamon à usage unique par voyage qui nommaient le mauvais objet : elles parlent maintenant de l'Étoile polaire, dans toutes les langues.",
+          "Correction de File City la nuit, qui passait à quelques centaines d'octets de manquer de mémoire quand le défi de Greymon ou l'embuscade d'Airdramon est en attente : le visiteur nocturne reste maintenant à l'écart pendant ces courtes périodes.",
+          "Correction du plantage du jeu quand on change l'apparence du Tamer (garçon ou fille, coiffure, chemise) sur un écran avec peu de mémoire libre.",
+          "Correction de l'onglet Techniques du menu État qui se figeait avec un Zudomon dont la technique enregistrée n'existe plus dans la liste."
+        ],
+        "upgrade": "Les sauvegardes de la v0.0.15 fonctionnent, et les disques requis n'ont pas changé. Sauvegardez votre carte mémoire, démarrez le nouveau disque depuis zéro et chargez la sauvegarde de la carte ; les sauvegardes d'état de l'émulateur ne passent pas d'une version à l'autre."
+      },
+      "de": {
+        "new": [],
+        "changed": [],
+        "fixed": [
+          "Der Windows-Patcher blieb hinter Fehlerfenstern hängen oder beendete den Bau nie; das ist behoben: Ein fehlschlagender Schritt beendet den Bau jetzt mit einer klaren Meldung, und die Installation des heruntergeladenen Pakets scheitert nicht mehr mit „Zugriff verweigert“, wenn ein Virenscanner oder der Indexdienst kurz eine Datei festhält.",
+          "Das Brains-Training fror am Ende einer Einheit ein, wenn der erste Digimon der Trainingshalle fortgezogen ist, zum Beispiel in der Grünen Halle, nachdem Kotemon beigetreten ist; das ist behoben.",
+          "Die Abschlussszene des Postgames auf dem Gipfel ging der Speicher aus und sie fror bei der ersten Zeile ein; das ist behoben.",
+          "Mojyamons Zeilen für den einmaligen Tausch pro Reise nannten den falschen Gegenstand; sie nennen jetzt den Polarstern, in allen Sprachen.",
+          "File City bei Nacht kam nur wenige hundert Byte vor einem Speicherengpass, wenn Greymons Herausforderung oder Airdramons Hinterhalt ansteht; der nächtliche Besucher bleibt in diesen kurzen Zeitfenstern jetzt fern.",
+          "Das Spiel stürzte ab, wenn man auf einem Bildschirm mit wenig freiem Speicher das Aussehen des Tamers änderte (Junge oder Mädchen, Frisur, Hemd); das ist behoben.",
+          "Der Reiter Techniken im Statusmenü fror bei einem Zudomon ein, dessen gespeicherte Technik nicht mehr in der Liste steht; das ist behoben."
+        ],
+        "upgrade": "Spielstände der v0.0.15 funktionieren, und die benötigten Discs haben sich nicht geändert. Sichere deine Memory Card, starte die neue Disc von Grund auf und lade den Spielstand der Karte; Savestates des Emulators gelten nicht über Versionen hinweg."
+      },
+      "it": {
+        "new": [],
+        "changed": [],
+        "fixed": [
+          "Corretto il patcher per Windows che si bloccava dietro finestre di errore o non finiva mai la costruzione: un passaggio che fallisce ora termina la costruzione con un messaggio chiaro, e l'installazione del pacchetto scaricato non fallisce più con «Accesso negato» quando un antivirus o l'indicizzatore trattiene un file per un istante.",
+          "Corretto l'allenamento Brains che si bloccava alla fine di una sessione in una palestra il cui primo Digimon se n'è andato, per esempio la Palestra verde dopo che Kotemon si è unito.",
+          "Corretta la scena finale del post-gioco in cima, che esauriva la memoria e si bloccava alla prima battuta.",
+          "Corrette le battute di Mojyamon valide una volta per viaggio che nominavano l'oggetto sbagliato: ora parlano della Stella polare, in tutte le lingue.",
+          "Corretta File City di notte, che arrivava a poche centinaia di byte dall'esaurire la memoria quando la sfida di Greymon o l'imboscata di Airdramon è in attesa: il visitatore notturno ora resta lontano in quelle brevi finestre.",
+          "Corretto il crash del gioco quando si cambia l'aspetto del Tamer (ragazzo o ragazza, acconciatura, maglia) in una schermata con poca memoria libera.",
+          "Corretta la scheda Tecniche del menu Stato che si bloccava con uno Zudomon la cui tecnica salvata non esiste più nell'elenco."
+        ],
+        "upgrade": "I salvataggi della v0.0.15 funzionano e i dischi richiesti non sono cambiati. Fai una copia della memory card, avvia il disco nuovo da zero e carica il salvataggio della card; gli stati salvati dell'emulatore non valgono tra versioni."
+      },
+      "ja": {
+        "new": [],
+        "changed": [],
+        "fixed": [
+          "Windowsのパッチャーがエラーウィンドウの裏で止まったり、ビルドがいつまでも終わらなかったりする問題を修正しました。失敗したステップは分かりやすいメッセージでビルドを終了し、ダウンロードしたパッケージのインストールも、ウイルス対策ソフトやインデックス処理が一時的にファイルを握っても「アクセスが拒否されました」で失敗しなくなりました。",
+          "ジムの最初のデジモンがいなくなっている場合（たとえばコテモンが仲間になったあとのグリーンジム）に、ブレインズトレーニングのセッション終了時にフリーズする問題を修正しました。",
+          "頂上でのクリア後の最終シーンがメモリ不足になり、最初のセリフでフリーズする問題を修正しました。",
+          "モジャモンの「旅に一度だけ」のセリフが違うアイテムを挙げていた問題を修正しました。すべての言語で「ほっきょくせい（North Star）」を指すようになりました。",
+          "グレイモンの挑戦やエアドラモンの待ち伏せが控えているとき、夜のファイルシティでメモリが数百バイトしか残らない状態になる問題を修正しました。その短い間は夜の訪問者が現れません。",
+          "空きメモリの少ない画面でテイマーの見た目（男の子か女の子か、髪型、シャツ）を変えるとゲームが落ちる問題を修正しました。",
+          "保存されているわざがリストにもう存在しないズドモンで、ステータスメニューのわざタブがフリーズする問題を修正しました。"
+        ],
+        "upgrade": "v0.0.15のセーブデータはそのまま使え、必要なディスクも変わっていません。メモリーカードをバックアップし、新しいディスクを最初から起動して、カードのセーブを読み込んでください。エミュレーターのステートセーブはバージョン間では使えません。"
+      },
+      "ca": {
+        "new": [],
+        "changed": [],
+        "fixed": [
+          "Arreglat que el parxejador de Windows es quedés aturat darrere de finestres d'error o no acabés mai la construcció: un pas que falla ara acaba la construcció amb un missatge clar, i instal·lar el paquet baixat ja no falla amb «Accés denegat» quan un antivirus o l'indexador reté un fitxer un instant.",
+          "Arreglat que l'entrenament de Brains es congelés al final d'una sessió en un gimnàs el primer Digimon del qual se n'ha anat, per exemple el Gimnàs Verd després que Kotemon s'hagi unit.",
+          "Arreglat que l'escena final del postjoc al cim es quedés sense memòria i es congelés a la primera línia.",
+          "Arreglat que les frases de Mojyamon d'una vegada per viatge anomenessin un objecte equivocat: ara diuen l'Estrella Polar, en tots els idiomes.",
+          "Arreglat que File City de nit estigués a uns centenars de bytes de quedar-se sense memòria quan espera el desafiament de Greymon o l'emboscada d'Airdramon: el visitant nocturn ara es manté lluny en aquests breus moments.",
+          "Arreglat que el joc es tanqués en canviar l'aspecte del Tamer (noi o noia, pentinat, samarreta) en una pantalla amb poca memòria lliure.",
+          "Arreglat que la pestanya Tècniques del menú Estat es congelés amb un Zudomon la tècnica desada del qual ja no existeix a la llista."
+        ],
+        "upgrade": "Les partides desades de la v0.0.15 funcionen, i els discos necessaris no han canviat. Fes una còpia de la targeta de memòria, arrenca el disc nou des de zero i carrega la partida de la targeta; els estats desats de l'emulador no valen entre versions."
+      },
+      "zh-hans": {
+        "new": [],
+        "changed": [],
+        "fixed": [
+          "修复了Windows补丁工具卡在错误窗口后面或构建永远不结束的问题：失败的步骤现在会用清晰的提示结束构建；当杀毒软件或索引服务短暂占用文件时，安装下载的包也不再因“拒绝访问”而失败。",
+          "修复了在第一只数码宝贝已离开的训练馆（例如Kotemon加入之后的绿色训练馆）里，Brains 训练一轮结束时游戏卡死的问题。",
+          "修复了通关后山顶最终场景内存不足、在第一句台词处卡死的问题。",
+          "修复了毛人兽“每次旅程一次”的台词说错物品的问题：现在所有语言都说北极星（North Star）。",
+          "修复了夜晚的 File City 在暴龙兽的挑战或天空龙兽的伏击待触发时，只剩几百字节内存的问题：这些短暂时段里夜间访客现在不会出现。",
+          "修复了在可用内存很少的画面里更改驯兽师外观（男孩或女孩、发型、衬衫）会使游戏崩溃的问题。",
+          "修复了已保存的招式不在列表中的祖顿兽打开状态菜单的招式页时卡死的问题。"
+        ],
+        "upgrade": "v0.0.15 的存档可继续使用，所需光盘没有变化。请备份存储卡，从头启动新光盘并读取存储卡中的存档；模拟器的即时存档不能跨版本使用。"
+      },
+      "id": {
+        "new": [],
+        "changed": [],
+        "fixed": [
+          "Memperbaiki patcher Windows yang macet di balik jendela galat atau tidak pernah menyelesaikan build: langkah yang gagal kini mengakhiri build dengan pesan yang jelas, dan memasang paket yang diunduh tidak lagi gagal dengan \"Akses ditolak\" saat antivirus atau pengindeks menahan sebuah file sesaat.",
+          "Memperbaiki latihan Brains yang macet di akhir sesi di gym yang Digimon pertamanya sudah pergi, misalnya Gym Hijau setelah Kotemon bergabung.",
+          "Memperbaiki adegan akhir pasca-game di puncak yang kehabisan memori dan macet pada kalimat pertamanya.",
+          "Memperbaiki dialog Mojyamon yang hanya berlaku sekali per perjalanan yang menyebut item yang salah: kini menyebut Bintang Utara, di semua bahasa.",
+          "Memperbaiki File City di malam hari yang hanya tersisa beberapa ratus byte dari kehabisan memori saat tantangan Greymon atau penyergapan Airdramon menunggu: pengunjung malam kini tidak muncul pada saat-saat singkat itu.",
+          "Memperbaiki game yang crash saat mengganti penampilan Tamer (laki-laki atau perempuan, gaya rambut, kaus) di layar dengan memori bebas sedikit.",
+          "Memperbaiki tab Teknik di menu Status yang macet pada Zudomon yang teknik tersimpannya tidak ada lagi di daftar."
+        ],
+        "upgrade": "Save dari v0.0.15 tetap berfungsi, dan disk yang dibutuhkan tidak berubah. Cadangkan memory card, jalankan disk baru dari awal dan muat save dari kartu; save state emulator tidak berlaku antarversi."
+      }
+    },
+    {
       "version": "0.0.15",
       "date": "2026-12-25",
       "en": {
