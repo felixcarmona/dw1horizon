@@ -438,15 +438,6 @@ def use1():    # section 81
                 return;
             }
             say(narrator, text("s169.sec81.u11"));
-            if (random_roll_screen != 100 && is_recruited(species("Armadillomon"))) {
-                store_random(random_roll_screen, 99);
-                if (random_roll_screen <= 29) {
-                    random_roll_screen = 100;
-                    store_random(treasure_hunt.cheap_roll, 99);
-                    store_random(treasure_hunt.pricey_roll, 99);
-                    goto l60;
-                }
-            }
             treasure_hunt.cheap_ordered = false;
             treasure_hunt.pricey_ordered = false;
             say(drimogemon, text("s169.sec81.u12"));

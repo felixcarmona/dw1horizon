@@ -8,7 +8,7 @@ sandstorm_ankylomon = entrance.npc(Species.Ankylomon, at=(700, -2500), hp=3000, 
 
 
 # The visitor fights as any wild Digimon (the open battle, fight()); a win has a 25 % chance of a stat item, one a game day,
-# shared by all the weather visitors and kept in daily_gifts: the game day + 1 of the last gift (see state.py); Mushroomon and Pumpkinmon have their own records.
+# shared by all the weather visitors and kept in daily_gifts: the game day + 1 of the last gift (see state.py).
 TODAY = 88            # scratch: 1 when a weather visitor has given today
 LEFT = 89             # scratch: the countdown
 SAVED = 87            # scratch: the saved day read back, then counted down with LEFT

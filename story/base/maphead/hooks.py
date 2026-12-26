@@ -2187,9 +2187,8 @@ def setup():    # section 112
     use_script(108, Screen.green_gym)
     engine.music_mode.set(0)
     music(1)
-    if not recruited(Species.Kotemon):      # Kotemon's home once recruited: it takes Koromon's place (heap room)
-        load(Species.Koromon)
-        spawn(Species.Koromon, slot=0)
+    load(Species.Koromon)
+    spawn(Species.Koromon, slot=0)
     if recruited(Species.Kabuterimon):
         load(Species.Kabuterimon141)
         spawn(Species.Kabuterimon141, slot=1)

@@ -5,7 +5,7 @@
 from dw import *
 from dw.text import text
 from dw.base.grey_lords_mansion_52 import mansion
-from ...state import root2, ambush2_fought, hunter_beaten
+from ...state import root2, ambush2_fought
 
 hunter = mansion.npc(Species.Gururumon, at=(-900, 200), hp=2400, mp=3000, offense=480, defense=260, speed=180, brain=220, bits=900,
                  range=600, autotalk=True, when=root2 and not ambush2_fought and clock.hour >= 20)
