@@ -2843,6 +2843,11 @@ int main(int argc, char **argv) {
     {"swanstation_GPU_Renderer", "OpenGL"}, {"swanstation_GPU_TrueColor", "false"},
     {"swanstation_MemoryCards_Card1Type", "Libretro"}, {"swanstation_MemoryCards_Card2Type", "None"},
     {"swanstation_Display_AspectRatio", "4:3"},
+    /* the whole 240-line picture: the core's libretro default (Borders) shows only the lines the game's display range
+     * names, 24 to 248 (224 lines), and the game draws its menus' top line (OPTIONS, the card menu) on scanlines 16 to
+     * 24. Overscan is the usual 320 pixels across; its lines 24 to 248 widen by 8 at each end to 16 to 256. */
+    {"swanstation_Display_CropMode", "Overscan"},
+    {"swanstation_Display_LineStartOffset", "-8"}, {"swanstation_Display_LineEndOffset", "8"},
 #ifdef HORIZON_IOS
     /* iOS lets a program run no code it wrote itself (no JIT): the core's cached interpreter, with no fast memory */
     {"swanstation_CPU_ExecutionMode", "CachedInterpreter"}, {"swanstation_CPU_FastmemMode", "Disabled"},
