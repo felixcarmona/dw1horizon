@@ -16,8 +16,8 @@ W, H = 384, 256                  # FRZL18: 3 x 2 blocks of 128
 WATER = (96, 96, 100)
 PLANKS = (176, 176, 170)
 PIER_U = (40, 344)               # the walkable strip, in picture pixels
-PIER_V = (132, 236)
-WATER_V = 118                    # the picture is water above this row
+PIER_V = (150, 236)
+WATER_V = 134                    # the picture is water above this row
 
 
 def main(out):

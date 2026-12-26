@@ -1,4 +1,4 @@
-From abaf0e27153650424ad4ed91d4fad6835fbd994f Mon Sep 17 00:00:00 2001
+From 720c1a7e4b3bbeff36cba94cc09f959874f5e624 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Sat, 26 Dec 2026 13:10:34 +0000
 Subject: [PATCH] Net Harbor prototype: fishing on the Pier (screen 369) with
@@ -6,69 +6,94 @@ Subject: [PATCH] Net Harbor prototype: fishing on the Pier (screen 369) with
 
 setUpFishingMap opens the gate for screen 369 and FISH_init takes the Pier's own FISH_PIER_MAP_DATA: its fish kinds (items 144..146, a size range and a bait each), a bait ladder of bite chances (any other bait, a Digisardine, a Digimackerel), three spots and a water test. FishingMapData gains kinds, kindCount and bite (NULL / 0 = the lake's tables, six kinds); the lake maps' data is unchanged. The catch gives the kind's item, the Pier keeps its own size records (FISH_PIER_RECORD, 3 x i16), the caught fish's float shows as the lake's first three fish.
 ---
- include/dw/fish.h |   5 +++
+ include/dw/fish.h |   4 ++
  src/fish/fish.c   | 111 ++++++++++++++++++++++++++++++++++++++++------
  src/main/fish.c   |   3 +-
- 3 files changed, 105 insertions(+), 14 deletions(-)
+ 3 files changed, 103 insertions(+), 15 deletions(-)
 
 diff --git a/include/dw/fish.h b/include/dw/fish.h
-index 8c1d0569..880d0663 100644
+index 8c1d0569..1f447b5d 100644
 --- a/include/dw/fish.h
 +++ b/include/dw/fish.h
-@@ -71,6 +71,11 @@ typedef struct {
+@@ -71,6 +71,10 @@ typedef struct {
  	char *spriteFilePath;
  	DVECTOR *seadramonWaypoints;
  	int32_t seadramonWaypointCount;
-+	/* MOD (Net Harbor prototype): a map with its own fish: NULL kinds = the lake's FISH_KIND_INFO and six kinds;
-+	 * bite = kindCount columns by 3 rows (any other bait, item 144, item 145) */
++	/* MOD (Net Harbor prototype): a map with its own fish: kinds = the map's fish table (the lake's maps point at FISH_KIND_INFO), unk1C = how many;
++	 * bite = 3 columns by 3 rows; a map with kinds has exactly three (any other bait, item 144, item 145) */
 +	const FishKindInfo *kinds;
-+	int32_t kindCount;
 +	const int8_t *bite;
  } FishingMapData;
  
  typedef struct {
 diff --git a/src/fish/fish.c b/src/fish/fish.c
-index 2f9c9810..d00f7519 100644
+index 2f9c9810..e6de79fc 100644
 --- a/src/fish/fish.c
 +++ b/src/fish/fish.c
-@@ -96,6 +96,9 @@ extern char FISH_PATH_SEADRAMON_MODEL[];
+@@ -96,6 +96,8 @@ extern char FISH_PATH_SEADRAMON_MODEL[];
  extern FishBaitChance FISH_BAIT_CHANCES[];
  extern FishSprite FISH_SPRITES[];
  extern FishKindInfo FISH_KIND_INFO[];
 +extern int16_t FISH_PIER_RECORD[];
-+int32_t FISH_isPierWater(int32_t x, int32_t y);
 +extern FishingMapData FISH_PIER_MAP_DATA;
  extern MATRIX FISH_ROD_SEGMENT_MATRIX[];
  extern DVECTOR FISH_D_8007A890[];
  extern SVECTOR FISH_SEADRAMON_HISTORY[];
-@@ -957,6 +960,19 @@ static inline long FISH_viewY(int32_t y)
+@@ -902,6 +904,7 @@ FishingMapData FISHING_MAP_DATA[2] = {
+ 		FISH_PATH_FISHING_TIM,
+ 		FISH_D_8007A9CC,
+ 		0x00000008,
++		FISH_KIND_INFO,
+ 	},
+ 	{
+ 		0x0006,
+@@ -921,6 +924,7 @@ FishingMapData FISHING_MAP_DATA[2] = {
+ 		FISH_PATH_FISHING2_TIM,
+ 		FISH_D_8007A9CC,
+ 		0x00000008,
++		FISH_KIND_INFO,
+ 	},
+ };
+ 
+@@ -957,6 +961,17 @@ static inline long FISH_viewY(int32_t y)
  	return -DRAWING_OFFSET_Y + y;
  }
  
 +/* MOD (Net Harbor prototype): the fish kinds of the map in use (the lake's table, or the map's own) */
 +static inline const FishKindInfo *FISH_kind(int32_t k)
 +{
-+	const FishKindInfo *t = FISHING_DATA_PTR->mapData->kinds;
-+
-+	return (t != NULL) ? &t[k] : &FISH_KIND_INFO[k];
++	return &FISHING_DATA_PTR->mapData->kinds[k];
 +}
 +
 +static inline uint32_t FISH_kindCount(void)
 +{
-+	return (FISHING_DATA_PTR->mapData->kinds != NULL) ? (uint32_t)FISHING_DATA_PTR->mapData->kindCount : 6U;
++	return (uint32_t)FISHING_DATA_PTR->mapData->unk1C; /* MOD: the number of fish kinds (it was unused) */
 +}
 +
  int32_t FISH_panCameraTo(int32_t radius, VECTOR *pos, int32_t maxDX, int32_t maxDY)
  {
  	SVECTOR v;
-@@ -2308,8 +2324,12 @@ void FISH_drawBaitSprite(void)
+@@ -2143,7 +2158,7 @@ void FISH_drawTensionGauge(void)
+ 	FISH_drawSprite2D(MAIN_D_80134974[0], MAIN_D_80134974[1], 0xa,
+ 	                  &FISH_SPRITES[31], 0x1000, 0x1000, 0, 0x808080, 0);
+ 	n = FISH_remapClamped(t->level, -t->limit, t->limit, 0, 9);
+-	for (i = 0; i < n; i++) {
++	for (i = 0; i < FISH_kindCount(); i++) {
+ 		FISH_drawSprite2D(MAIN_D_80134974[0] + i * 3, MAIN_D_80134974[1], 9, &FISH_SPRITES[32],
+ 		                  0x1000, 0x1000, 0, *(int32_t *)&t->color, 0);
+ 	}
+@@ -2308,8 +2323,16 @@ void FISH_drawBaitSprite(void)
  	prim = (POLY_FT4 *)GsGetWorkBase();
  	*(int32_t *)&prim->r0 = 0x808080;
  	prim->tpage = getTPage(0, 0, 320, 0);
 -	setClut(prim, 224, ITEM_CLUT_DATA[item->sprite] + 488);
 -	setUV0(prim, prim->u2 = (item->sprite % 16) * 16, prim->v1 = (item->sprite / 16) * 16);
 +	{ /* MOD (Net Harbor prototype): the sheet has no cell for items 144.. yet: the Pier's fish show as the lake's first three */
-+		int32_t sprite = (item->sprite >= 144) ? item->sprite - 144 + 0x3e : item->sprite;
++		int32_t sprite = item->sprite;
++
++		if (sprite >= 144) {
++			sprite -= 82;
++		}
 +
 +		setClut(prim, 224, ITEM_CLUT_DATA[sprite] + 488);
 +		setUV0(prim, prim->u2 = (sprite % 16) * 16, prim->v1 = (sprite / 16) * 16);
@@ -76,16 +101,20 @@ index 2f9c9810..d00f7519 100644
  	prim->u1 = prim->u3 = prim->u0 + 0xf;
  	prim->v2 = prim->v3 = prim->v0 + 0xf;
  	setXYWH(prim, m2.t[0] - r, m2.t[1] - r, (r * 2), (r * 2));
-@@ -2729,7 +2749,7 @@ void FISH_spawnFish(Fish *f, int32_t kind)
+@@ -2729,7 +2752,11 @@ void FISH_spawnFish(Fish *f, int32_t kind)
  	VECTOR v;
  
  	f->kind = kind;
 -	f->size = customRandom(FISH_KIND_INFO[f->kind].lo, FISH_KIND_INFO[f->kind].hi);
-+	f->size = customRandom(FISH_kind(f->kind)->lo, FISH_kind(f->kind)->hi);
++	{
++		const FishKindInfo *ki = FISH_kind(f->kind);
++
++		f->size = customRandom(ki->lo, ki->hi);
++	}
  	f->lifetime = customRandom(BF(LIFE_MIN), BF(LIFE_MAX));
  	f->state = 0;
  	f->framesOnState = 0;
-@@ -2765,8 +2785,8 @@ void FISH_tickFish(Fish *f)
+@@ -2765,8 +2792,8 @@ void FISH_tickFish(Fish *f)
  			break;
  		}
  pickNextMove:
@@ -96,7 +125,7 @@ index 2f9c9810..d00f7519 100644
  		f->state = 0xa;
  		f->framesOnState = -1;
  		break;
-@@ -2787,7 +2807,7 @@ checkAttractor:
+@@ -2787,7 +2814,7 @@ checkAttractor:
  				goto faceAttractor;
  			}
  		}
@@ -105,7 +134,7 @@ index 2f9c9810..d00f7519 100644
  			break;
  		}
  		d = getDistance(FISHING_DATA_PTR->swimmer.pos.vx - f->pos.vx, 0,
-@@ -2986,13 +3006,13 @@ void FISH_tickFishPopulation(void)
+@@ -2986,13 +3013,13 @@ void FISH_tickFishPopulation(void)
  				counts[f->kind]++;
  				total++;
  			}
@@ -121,19 +150,18 @@ index 2f9c9810..d00f7519 100644
  				if (counts[i] <= best) {
  					best = counts[i];
  					bestIdx = i;
-@@ -3112,7 +3132,10 @@ Fish *FISH_findFishToBite(Fish *pool, VECTOR *loc, int32_t depth)
+@@ -3112,7 +3139,9 @@ Fish *FISH_findFishToBite(Fish *pool, VECTOR *loc, int32_t depth)
  				continue;
  			}
  			chance = 0;
 -			if ((depth >= 0x26) && (depth < 0x47)) {
 +			if (FISHING_DATA_PTR->mapData->bite != NULL) { /* MOD (Net Harbor prototype): the bait ladder of the Pier */
-+				chance = FISHING_DATA_PTR->mapData->bite[((depth == 145) ? 2 : ((depth == 144) ? 1 : 0)) *
-+				                                         FISHING_DATA_PTR->mapData->kindCount + f->kind];
++				chance = FISHING_DATA_PTR->mapData->bite[((depth == 145) ? 6 : ((depth == 144) ? 3 : 0)) + f->kind];
 +			} else if ((depth >= 0x26) && (depth < 0x47)) {
  #if !VERSION_IS(US)
  				chance = (FISH_BITE_CHANCE + (depth - 0x26) * 6)[f->kind];
  #else
-@@ -4228,7 +4251,7 @@ landed:
+@@ -4228,7 +4257,7 @@ landed:
  		goto toState11AF;
  	}
  	FISH_tickHookedFish(0x11);
@@ -142,7 +170,7 @@ index 2f9c9810..d00f7519 100644
  	playSound(8, 7);
  	FISH_showBaitSprite(&FISHING_DATA_PTR->swimmer.pos, rod->bait);
  	FISH_spawnRipple(0, &FISHING_DATA_PTR->swimmer.pos, 1, 0,
-@@ -4298,9 +4321,13 @@ stateD:
+@@ -4298,9 +4327,13 @@ stateD:
  		sprintf(FISHING_DATA_PTR->messageBuffer, FISH_FMT_TOTAL_LENGTH_CM, centimetres);
  	}
  #endif
@@ -150,7 +178,7 @@ index 2f9c9810..d00f7519 100644
 -		FISH_RECORD_SIZE[FISHING_DATA_PTR->hooked.fish.kind] = FISHING_DATA_PTR->hooked.fish.size;
 -		newRecord = 1;
 +	{ /* MOD (Net Harbor prototype): the Pier keeps its own records */
-+		int16_t *record = (FISHING_DATA_PTR->mapData->kinds != NULL) ? FISH_PIER_RECORD : FISH_RECORD_SIZE;
++		int16_t *record = (FISHING_DATA_PTR->mapId == 369) ? FISH_PIER_RECORD : FISH_RECORD_SIZE;
 +
 +		if (FISHING_DATA_PTR->hooked.fish.size > record[FISHING_DATA_PTR->hooked.fish.kind]) {
 +			record[FISHING_DATA_PTR->hooked.fish.kind] = FISHING_DATA_PTR->hooked.fish.size;
@@ -159,7 +187,7 @@ index 2f9c9810..d00f7519 100644
  	}
  	PARTNER_PARA.fishCaught++;
  	playSound(8, 8);
-@@ -4626,6 +4653,9 @@ void FISH_loadFishing(FishingRod *rod)
+@@ -4626,6 +4659,9 @@ void FISH_loadFishing(FishingRod *rod)
  
  void FISH_init(void)
  {
@@ -169,23 +197,21 @@ index 2f9c9810..d00f7519 100644
  	FISHING_DATA_PTR->fishingDisabled = 0;
  	FISHING_DATA_PTR->catchComplete = 0;
  
-@@ -4719,3 +4749,58 @@ void FISH_enableCameraControl(void)
+@@ -4719,3 +4755,50 @@ void FISH_enableCameraControl(void)
  void FISH_unloadModel(TMDFileLoadingData *model)
  {
  }
 +
 +/* MOD (Net Harbor prototype): the Pier (screen 369), a grey-box fishing screen with three sea fish. Screen points are the
-+ * background's pixel minus half its size (384 x 256): the water is the rows above 118, the pier below. Items 144..146
++ * background's pixel minus half its size (384 x 256): the water is the rows above 134, the pier below. Items 144..146
 + * (Digisardine, Digimackerel, Digituna); a fish comes to the float only with its bait (sardine: any; mackerel: a
 + * Digisardine; tuna: a Digimackerel). Seadramon never comes (both times 9999). */
-+DVECTOR FISH_PIER_POINTS_SARDINE[4] = { { -130, -45 }, { 130, -45 }, { 130, -16 }, { -130, -16 } };
-+DVECTOR FISH_PIER_POINTS_MACKEREL[4] = { { -110, -60 }, { 110, -60 }, { 110, -22 }, { -110, -22 } };
-+DVECTOR FISH_PIER_POINTS_TUNA[4] = { { -90, -70 }, { 90, -70 }, { 90, -28 }, { -90, -28 } };
++DVECTOR FISH_PIER_POINTS[4] = { { -130, -60 }, { 130, -60 }, { 130, -16 }, { -130, -16 } };
 +
 +FishingSpot FISH_PIER_SPOTS[3] = {
-+	{ 50, 0, 0, 0, 0x000000ff, FISH_PIER_POINTS_SARDINE, 4, 0, 0, 0 },
-+	{ 35, 0, 0, 0, 0x00ff0000, FISH_PIER_POINTS_MACKEREL, 4, 0, 0, 0 },
-+	{ 15, 0, 0, 0, 0x0000ff00, FISH_PIER_POINTS_TUNA, 4, 0, 0, 0 },
++	{ 50, 0, 0, 0, 0x000000ff, FISH_PIER_POINTS, 4, 0, 0, 0 },
++	{ 35, 0, 0, 0, 0x00ff0000, FISH_PIER_POINTS, 4, 0, 0, 0 },
++	{ 15, 0, 0, 0, 0x0000ff00, FISH_PIER_POINTS, 4, 0, 0, 0 },
 +};
 +
 +FishKindInfo FISH_PIER_KINDS[3] = {
@@ -201,11 +227,6 @@ index 2f9c9810..d00f7519 100644
 +	8, 20, 60,
 +};
 +
-+int32_t FISH_isPierWater(int32_t x, int32_t y)
-+{
-+	return (x > -190) && (x < 190) && (y > -120) && (y < -14);
-+}
-+
 +FishingMapData FISH_PIER_MAP_DATA = {
 +	369,
 +	0,
@@ -216,8 +237,8 @@ index 2f9c9810..d00f7519 100644
 +	0x270f,
 +	0x270f,
 +	FISH_PIER_SPOTS,
-+	0x00000006,
-+	FISH_isPierWater,
++	0x00000003,
++	FISH_isFishableWater2, /* y < 6 is all water (the picture's rows above 134) */
 +	NULL,
 +	0x012c,
 +	0x0000,
@@ -225,7 +246,6 @@ index 2f9c9810..d00f7519 100644
 +	FISH_D_8007A9CC,
 +	0x00000008,
 +	FISH_PIER_KINDS,
-+	3,
 +	FISH_PIER_BITE,
 +};
 diff --git a/src/main/fish.c b/src/main/fish.c
