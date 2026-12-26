@@ -4,17 +4,26 @@ Offline authoring script (the model it makes is stored with `tools/models/edit.p
 The earlier gait was a retarget from a larger wolf whose feet ended up on the midline (the front paws crossed, 9-11 units
 apart where the rest stance is 54), which read as a cat. This one is built with quadruped.py from the rest stance:
 
-  walk   lateral sequence (LH, LF, RH, RF), 9 ticks, 10 units a tick
-  tired  the same sequence, 9 ticks, 8 units a tick
-  run    diagonal trot (LF+RH, RF+LH), 8 ticks, 28 units a tick, a flight phase of about 2 ticks and a bounding body
+  walk   lateral sequence (LH, LF, RH, RF), 6 ticks, 16 units a tick
+  tired  the same sequence, 6 ticks, 11 units a tick
+  run    diagonal trot (LF+RH, RF+LH), 5 ticks, 40 units a tick, a flight phase of about 2 ticks and a bounding body
+
+The stride of a leg this short is at most about 100 units (a sole that has to reach farther dips under the floor), so the
+partner's pace comes from the cadence: it was 10 / 8 / 28 a tick over 9 / 9 / 8 ticks (a crawl against the other Rookies' 15-31
+walks and 35-52 runs: she fell far behind the Tamer and in battle closed on a target at a third of Agumon's pace) and is now
+inside the native range, with the same strides (96 / 66 / 200 units against 90 / 72 / 224) played faster.
+
+The battle walk and run (slots 35, 36, 0x23 and 0x24) play the walk and the run (`BATTLE`): the source game (a card game) has no
+movement clips and the importer's were the field twins stretched to 6.6 and 14.1 units a tick. Like Aquilamon's, Lillymon's and
+Quetzalmon's they now share the field streams, so she approaches a target at 16 and 40 units a tick (Agumon: 21 and 41).
 
 Every foot stays on its own side of the midline and swings straight forward and back; the planted feet do not slide. The
-ears and the head follow the body with a lag. The walk, tired walk and run play three, three and four cycles in one clip so
+ears and the head follow the body with a lag. The walk, tired walk and run play five, five and six cycles in one clip so
 that a blink (salamon_face.py) is not repeated every few ticks; each clip opens and closes with the eyes open. The idle
 keeps its motion and only gains its blinks. All other slots stay as they are.
 
     python tools/models/field_animations/salamon.py --source SRC.MMD --tex SRC.TIM --out-dir DIR
-where SRC is the previously stored model (sha256 below).
+where SRC is the stored model (sha256 below; its blinking idle stays, slots 2-4 and 35-36 are replaced, so the script reproduces its own output).
 """
 import argparse
 import copy
@@ -27,12 +36,14 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT), str(ROOT / 'tools')]
 import animsheet  # noqa: E402
 import mmd  # noqa: E402
+import motioncyclelayer  # noqa: E402
 import motionstorage  # noqa: E402
 from motiondiscidentity import changed_programs  # noqa: E402
 from tools.models.field_animations import quadruped, salamon_face  # noqa: E402
 
 SPECIES = 221
-SOURCE = '136c1c8aafffec151fd9ad83d281056cde4601a9cc4463a8ad4e1513e0f864fa'
+SOURCE = 'b248f20876570714ec3044f1b6c6e3c0569c39a7171e112cf333246083c65138'
+BATTLE = {35: 2, 36: 4}     # battle walk and run: the field walk and run's streams
 PARENTS = [-1, 13, 1, 2, 3, 2, 5, 1, 7, 8, 1, 10, 11, 0, 13, 14, 15, 13, 17, 18, 2]
 LEGS = ('LH', 'LF', 'RH', 'RF')
 
@@ -55,14 +66,13 @@ PROFILE = dict(
     sole={True: [0, 23, -8], False: [0, 25, -6]},       # the underside of each boot (paw bone space)
     reach={'front': -8, 'hind': -6}, fold={True: 16, False: 16}, clear=2,
     paw_flat={'RF': [0, -18.6, 0], 'LF': [0, 18.2, 0], 'RH': [0, -3.5, 0], 'LH': [0, 4.2, 0]},
-    speed_range={2: (9, 31), 3: (7, 20), 4: (27, 52)},
     gaits={
-        2: dict(_BASE, name='walk', kind='walk', ticks=9, cycles=3, speed=10, bob=0.5, pitch=2, flex=0.8, roll=2.5, yaw=3, nod=2,
+        2: dict(_BASE, name='walk', kind='walk', ticks=6, cycles=5, speed=16, bob=0.5, pitch=2, flex=0.8, roll=2.5, yaw=3, nod=2,
                 loose=3.5, touchdown={'LH': 0, 'LF': .25, 'RH': .5, 'RF': .75}, duty=_all(.5)),
-        3: dict(_BASE, name='condition walk', kind='walk', ticks=9, cycles=3, speed=8, bob=0, pitch=1.5, flex=0.8, roll=3, yaw=2,
+        3: dict(_BASE, name='condition walk', kind='walk', ticks=6, cycles=5, speed=11, bob=0, pitch=1.5, flex=0.8, roll=3, yaw=2,
                 nod=2.5, loose=2, touchdown={'LH': 0, 'LF': .25, 'RH': .5, 'RF': .75}, duty=_all(.62),
                 lift={'front': 10, 'hind': 10}, curl={'front': 3, 'hind': 3}, peel={'front': 0, 'hind': 0}, settle=0),
-        4: dict(_BASE, name='run', kind='trot', ticks=8, cycles=4, speed=28, snap=True, jerk=0, bob=5, pitch=3.5, flex=1.5,
+        4: dict(_BASE, name='run', kind='trot', ticks=5, cycles=6, speed=40, snap=True, jerk=0, bob=5, pitch=3.5, flex=1.5,
                 nod=3, settle=2, loose=5, touchdown={'LF': 0, 'RH': 0, 'RF': .5, 'LH': .5}, duty=_all(.17),
                 steps=('LF', 'RF'), lift={'front': 9, 'hind': 9}),
     },
@@ -110,17 +120,21 @@ def build(data, tex, skeleton):
     index = old.anims.table[0]
     assert sum(1 for i in old.anims.table if i == index) == 1, 'the idle is shared with another slot'
     new.anims.anims[new.anims.table[0]] = _idle(old, n)
+    for slot, field in BATTLE.items():
+        new.anims.table[slot] = new.anims.table[field]
+    new.anims.anims, new.anims.table = motioncyclelayer.share_identical_streams(new.anims.anims, new.anims.table)
     result = new.build()
     actual = mmd.MMD.parse(result, n)
     actual.type = SPECIES
     assert old.tmd.build() == actual.tmd.build()
-    assert changed_programs(old, actual) == [0, 2, 3, 4], changed_programs(old, actual)
-    face = mmd.Tim4(tex)
+    assert changed_programs(old, actual) == [2, 3, 4, 35, 36], changed_programs(old, actual)
+    face = mmd.Tim4(tex)            # the stored texture already holds the blink frames: stamping them again gives the same bytes
+    for i in range(salamon_face.FRAME_Y * salamon_face.W, len(face.idx)):
+        face.idx[i] = 0
     salamon_face.stamp(face)
-    new_tex = face.to_bytes()
-    used = 8 + face.clen + 12 + 128 * salamon_face.FRAME_Y
-    assert new_tex[:used] == tex[:used] and len(new_tex) == len(tex), 'the used rows of the texture stay'
-    report['changed_slots'] = [0, 2, 3, 4]
+    assert face.to_bytes() == tex, 'the stored texture holds the blink frames'
+    new_tex = tex
+    report['changed_slots'] = [2, 3, 4, 35, 36]
     report['storage'] = motionstorage.require(result, n)
     report['output_sha256'] = hashlib.sha256(result).hexdigest()
     return result, new_tex, report
