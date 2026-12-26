@@ -379,7 +379,12 @@ def warm_maps():
 
 def _spawned():
     """A spawned worker's start: what a forked one inherits from the build (every derived byte is made with crmath's
-    sin, cos ... and pysum's sum: __main__.build installs them around the steps)."""
+    sin, cos ... and pysum's sum: __main__.build installs them around the steps).
+    A spawned process of the windowed Windows app has no console and no handles of its parent: sys.stdout and
+    sys.stderr are None, and the first flush, or multiprocessing's report of any failure (sys.stderr.write), kills it."""
+    for name in ('stdout', 'stderr'):
+        if getattr(sys, name) is None:
+            setattr(sys, name, open(os.devnull, 'w', encoding='utf-8'))
     from . import crmath, pysum
     crmath.install(); pysum.install()
 
