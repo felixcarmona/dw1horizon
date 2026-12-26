@@ -2,7 +2,7 @@
 # stations whose Board Fragment the tamer owns (bag or Item Keeper): roll_the_portal draws among the stations whose fragment
 # is missing, so a run is sent to them; with none or all three owned it is the game's own draw of 1-3.
 # NEW DIGIMON off pays the fragments too (the same stations), so the rule is the same there. The story's rolls: the city's
-# every 20 days and the old saves' portal (here), and the summit's reward (arcs/summit/summit.py, a copy of the def).
+# every 20 days and the old saves' portal (here).
 from dw import *
 from dw.names import *
 from dw.base.file_city_168 import city_168
@@ -12,8 +12,8 @@ from ...state import CHAOS_DOOR_OPEN
 # The Analogman cycle (NEW DIGIMON on; README.md) has no flag: the portal says where it stands (state.py). A save comes
 # into it on the first File City visit with the option on after an original station was beaten (the portal closed and
 # Koromon recruited): Koromon and Punimon leave (the base's 20-day clock stops: no station win recruits Koromon in the
-# cycle) and Analogman's clock is set one day short of its 20, so he comes back the next day. The ending does the same
-# (arcs/summit/summit.py). Machinedramon (arcs/factory) shares garurumon_promise_days as his clock; it is raised to 20 here
+# cycle) and Analogman's clock is set one day short of its 20, so he comes back the next day. The game's own ending does the same
+# (arcs/summit/farewell.py). Machinedramon (arcs/factory) shares garurumon_promise_days as his clock; it is raised to 20 here
 # so that he is ready at once, unless Garurumon's fair duel is pending (that clock is his then; the duel is never moved).
 # This runs first, so the base's 20-day roll (the next handler, and the base's own) does not.
 @city_168.on_enter(when=engine.game_beaten and back_dimension_portal == 0 and recruited(Species.Koromon))

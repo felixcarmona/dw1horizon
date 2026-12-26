@@ -618,8 +618,7 @@ WARP_FIELDS = ('x', 'y', 'z', 'rotation', 'targetMap', 'targetExit')
 
 def apply_map_warps(m, edits, where):
     """Apply reviewed exit slots of a native map ({"exit": slot, "before": {...}, "after": {...}, "reason"}: the six
-    fields of dwmap's warps), refusing a slot whose disc fields are neither: an arrival point the story or the C uses
-    (Birdramon's landings on exit 9, docs/reference/world.md "Birdramon")."""
+    fields of dwmap's warps), refusing a slot whose disc fields are neither: an arrival point the story or the C uses."""
     seen = set()
     for edit in edits:
         k = edit.get('exit')

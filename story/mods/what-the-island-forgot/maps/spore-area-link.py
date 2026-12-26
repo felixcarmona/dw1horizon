@@ -6,8 +6,7 @@ have the same shape: a south door and a north door, 21 and 233 on the same side.
 leads to 21's south door (21 exit 0, which led back to Path Thru Mt. Panorama, a screen only 233 reaches); 21's north-west
 door (exit 2, spawn above the 19 exit 2 door) still leads to the Plains; and the Plains' south door (19 exit 2) now
 enters 21's north-west door instead of 233. 21's north-east door (exit 1 -> 19 exit 1) is left as the original has it.
-Only the target fields change; spawns, headings, collision and Digimon stay the player's own. The exit slots of
-content/maps (MIHA03: exit 9, Birdramon's landing) are applied as the maps without a recipe get them (content.build_map).
+Only the target fields change; spawns, headings, collision and Digimon stay the player's own.
 
 The disc's MIHA03.TFS has a single palette (its MAP_ENTRIES flags say day/night, 3 CLUTs), because nothing ever entered the
 screen: from 16:00 to 06:00 the engine reads the evening and night palettes past the end of the palette block, and the
@@ -20,7 +19,6 @@ import os
 import sys
 from mapbase import extracted, dwmap, check_arrivals
 from maps import reach
-import content
 
 SPORE, VARIANT, PLAINS = 233, 21, 19
 # file -> [(exit, original target, new target)]
@@ -38,7 +36,6 @@ def repair(name, data):
         if (w['targetMap'], w['targetExit']) != old:
             raise ValueError(f'{name}: exit {slot} is not the original one: {(w["targetMap"], w["targetExit"])}')
         w['targetMap'], w['targetExit'] = new
-    content.apply_map_warps(m, (content.load_maps().get(name) or {}).get('warps', []), name)
     check_arrivals(m, name, traps=False)               # the original arrivals stay free and off their own exit tiles
     return m.build()
 

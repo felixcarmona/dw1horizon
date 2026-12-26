@@ -132,13 +132,5 @@
       "after": 0,
       "reason": "Bare grass west of the lowest fallen root; restores the south escape from the old partner pocket."
     }
-  ],
-  "warps": [
-    {
-      "exit": 9,
-      "before": {"x": 0, "y": 0, "z": 0, "rotation": 0, "targetMap": -1, "targetExit": -1},
-      "after": {"x": -2006, "y": 0, "z": 3719, "rotation": 0, "targetMap": -1, "targetExit": -1},
-      "reason": "Birdramon's landing (BIRDRA_TRANSPORT_TARGETS, exit 9, docs/reference/world.md \"Birdramon\"): tile (29,12), the free ground west of the mansion gate; facing south"
-    }
   ]
 }

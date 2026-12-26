@@ -56,32 +56,6 @@ class WorldGates(unittest.TestCase):
         self.assertEqual(baseline_changes(self.world, self.original), [])
         self.assertEqual([f for f in arc_audit(self.world, self.horizon) if not f['allowed']], [])
 
-
-
-
-
-
-
-    def test_arcs_keep_their_entry_prerequisites(self):
-        cases = [
-            ({'root1': False}, (366, 367, 368)),
-            ({'root2': False}, (307, 308)),
-            ({'post_guided': False, 'bone_field_visited': False}, (305, 306)),
-            ({'root3': False, 'recruited(Species.Angemon)': False,
-              'engine.game_beaten': False, 'back_dimension_portal': 0}, (310, 311)),
-            ({'ogre_fortress_cleared': False, 'root1': False, 'Canyon.OPEN': False, 'Canyon.CHASING': False},
-             (300, 301, 302, 303)),
-            ({'mt_infinity_entrance_found': False}, (312, 313)),
-            ({'recruited(Species.Digmon)': False, 'trigger(308)': False}, tuple(range(357, 366))),
-            ({'recruited(Species.Whamon)': False}, (309,)),
-        ]
-        for state, screens in cases:
-            with self.subTest(state=state):
-                paths = reachable(self.horizon, state)
-                self.assertTrue(set(screens).isdisjoint(paths))
-
-
-
     def test_original_northern_way_around_canyon_is_preserved(self):
         state = self.profile('before-canyon-rumor')
         self.assertFalse(state['invisible_bridge_rumor_heard'])

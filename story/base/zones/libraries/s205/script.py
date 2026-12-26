@@ -505,15 +505,6 @@ def talk():    # section 6
                         return;
                     }
                     show_textbox(text("s205.sec6.u39"));
-                    if (random_roll_screen != 100 && is_recruited(species("Armadillomon"))) {
-                        store_random(random_roll_screen, 99);
-                        if (random_roll_screen <= 29) {
-                            random_roll_screen = 100;
-                            store_random(treasure_hunt.cheap_roll, 99);
-                            store_random(treasure_hunt.pricey_roll, 99);
-                            goto l60;
-                        }
-                    }
                     treasure_hunt.cheap_ordered = false;
                     treasure_hunt.pricey_ordered = false;
                     say(slot1, text("s205.sec6.u40"));

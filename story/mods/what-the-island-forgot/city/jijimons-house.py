@@ -4,11 +4,11 @@
 from dw import *
 from dw.base.jijimons_house import house, jijimon
 from dw.text import text
-from ..state import NEO_THANKS, memories, memory_news, root2, root3
+from ..state import NEO_THANKS, memories, memory_news, root2
 
 t5 = text.s178.sec5
 
-# Later, of their own will: SkullGreymon after "Let him rest" (R2) and Angemon after "Open it and stay" (R3) come back to the
+# Later, of their own will: SkullGreymon after "Let him rest" (R2) comes back to the
 # city and Jijimon tells it. Those choices set memory_news, told at the first homecoming below, so this is the next one. A
 # 0.0.2 save that lost them recovers here too.
 #
@@ -19,12 +19,6 @@ def the_bones_came_back():
     jijimon.say("Mm, mm... SkullGreymon walked into the square last night, all by himself.",
                 "He had his rest, Myotismon says. Nobody called him. He went straight to the Arena.")
     recruit(Species.SkullGreymon, prosperity=3)
-
-@house.on_enter(when=root3 and not recruited(Species.Angemon) and not memory_news)
-def angemon_came_home():
-    jijimon.say("Mm, mm... Angemon came back this morning, my child.",
-                "The ice has all run down, he says. A wall of water needs no door.")
-    recruit(Species.Angemon, prosperity=2)
 
 @house.on_enter(when=memory_news)
 def what_the_city_remembers():

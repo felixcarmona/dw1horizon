@@ -285,7 +285,6 @@ class BoardFragments(unittest.TestCase):
         station = {3: 128, 1: 129, 2: 130}
         portal = lower(MOD / 'arcs/postgame/fragment-portal.py')
         roll = block(portal, 'shared roll_the_portal')
-        self.assertEqual(roll, block(lower(MOD / 'arcs/summit/summit.py'), 'shared roll_the_portal'))  # one roll
         for owned in [{i for i in (128, 129, 130) if mask >> (i - 128) & 1} for mask in range(8)]:
             with self.subTest(owned=sorted(owned)):
                 missing = {p for p, item in station.items() if item not in owned}
@@ -336,10 +335,6 @@ class BoardFragments(unittest.TestCase):
         base = block(lower(ROOT / 'story/base/zones/file-city/s162-168-169-170/script.py'), 'on enter replace')
         self.assertEqual(opens[len(roll):], block(base[3:], 'if (back_dimension_portal == 0) {')[1:])
         self.assertFalse([l for l in rest if l.startswith('say(')])
-        # the ending (arcs/summit/summit.py): on, no station and Analogman a day away; off, the original's roll
-        summit = lower(MOD / 'arcs/summit/summit.py')
-        at = summit.index('days_since_passed_out = 19;')
-        self.assertEqual(summit[at - 2:at], [check, 'if (engine.arg != 0) {'])
 
     def test_the_summit_takes_the_fragments_and_holds_the_door(self):
         lines = lower(MOD / 'arcs/postgame/chaos-lord.py')
@@ -359,7 +354,7 @@ class BoardFragments(unittest.TestCase):
         sec = block(lines, 'section(51)')
         self.assertEqual(sec[0], 'if (engine.game_beaten && back_dimension_portal != 0 && days_since_passed_out == 0 && '
                          '!is_recruited(species(2))) {')
-        body = sec[:sec.index('if (key_given) {')]
+        body = sec
         self.assertEqual(body[1:5], ['call_digimon_routine(routine("new_digimon_check"));', 'if (engine.arg != 0) {',
                                      'back_dimension_portal = 0;', 'days_since_passed_out = 19;'])
         self.assertIn('garurumon_promise_days = 20;', body)
