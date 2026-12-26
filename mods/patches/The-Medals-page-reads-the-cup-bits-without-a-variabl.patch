@@ -1,0 +1,41 @@
+From 852c6d27abbdd819e3909938ed106f7b60429a47 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 26 Dec 2026 16:25:58 +0000
+Subject: [PATCH] The Medals page reads the cup bits without a variable shift
+
+modMedalCount's all-cups loop shifted by i & 31, and GCC drops the mask: on the cup 44 continue path the shift count is the constant 45. DuckStation's ARM64 recompiler before 2026-10-04 emits an invalid instruction for a constant variable-shift count of 32 or more, so the Medals page closed it on Android at the Version Cups medal while the Version H Cup was not won. The loop now keeps the word in a running value shifted right once per cup.
+---
+ src/main/tamer.c | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/src/main/tamer.c b/src/main/tamer.c
+index 34a753ef..fa8ae598 100644
+--- a/src/main/tamer.c
++++ b/src/main/tamer.c
+@@ -2874,6 +2874,7 @@ int32_t modMedalCount(ModMedal *m, int32_t *need)
+ 	int32_t i;
+ 	int32_t have;
+ 	int32_t end;
++	uint32_t bits;
+ 	BaseStats *bs;
+ 
+ 	have = 0;
+@@ -2947,8 +2948,13 @@ int32_t modMedalCount(ModMedal *m, int32_t *need)
+ 		break;
+ 	case MOD_MEDAL_ALL_CUPS: /* MOD (milestone medals) */
+ 		*need = 0;
+-		for (i = 0; i < 64; i++) {
+-			if (((uint32_t)(i < 32 ? m->a : m->b) >> (i & 31)) & 1) {
++		/* no variable shift: GCC drops the `& 31` (MIPS shifts by the low 5 bits) and, on the cup 44 `continue`, hands the
++		 * shift a constant 45, which DuckStation's ARM64 recompiler (builds before October 2026) emits as an invalid instruction */
++		for (i = 0, bits = 0; i < 64; i++, bits >>= 1) {
++			if ((i & 31) == 0) {
++				bits = (uint32_t)(i < 32 ? m->a : m->b);
++			}
++			if (bits & 1) {
+ 				end = modCupWonTrigger(i);
+ 				end = end >= 0 && isTriggerSet(end) != 0;
+ 				/* MOD (NEW DIGIMON off): the Version H Cup (44) takes no original Digimon, so it is not asked for */
+-- 
+2.55.0
+
