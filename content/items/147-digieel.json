@@ -8,7 +8,6 @@
   "droppable": 1,
   "flags": 0,
   "effect": {
-    "energy": 24,
-    "cureSickness": 10
+    "energy": 24
   }
 }

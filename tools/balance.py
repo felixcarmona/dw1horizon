@@ -182,7 +182,7 @@ TABLES = [
     ('clock', 'SLUS_010.32', 'MOD_CLOCK', 2),
     ('evolutionFormula', 'SLUS_010.32', 'MOD_EVO_FORMULA', 62),
     ('newGame', 'SLUS_010.32', 'MOD_NEWGAME', 80),
-    ('itemEffects', 'SLUS_010.32', 'MOD_ITEM_FX', 2816),
+    ('itemEffects', 'SLUS_010.32', 'MOD_ITEM_FX', 2508),
     ('careRules', 'SLUS_010.32', 'MOD_CARE', 302),
     ('modelScale', 'SLUS_010.32', 'MOD_MODEL_SCALE', 32),
     ('animatedTexture', 'SLUS_010.32', 'MOD_ANIM_TEXTURE', 64),
@@ -571,7 +571,7 @@ def decode_named(key, exe):
 
 
 ITEM_EFFECT_FIELDS = ['energy', 'happiness', 'weight', 'tiredness', 'discipline', 'lifetime', 'addHP', 'addMP', 'healHP', 'healMP', 'addOffense', 'addDefense', 'addSpeed', 'addBrain', 'boostFlag', 'boostValue', 'boostHours', 'sickChance', 'healHPDiv', 'cureInjury', 'cureSickness']
-ITEM_EFFECT_ROWS = 64
+ITEM_EFFECT_ROWS = 57
 
 
 def encode_item_effects(fx):

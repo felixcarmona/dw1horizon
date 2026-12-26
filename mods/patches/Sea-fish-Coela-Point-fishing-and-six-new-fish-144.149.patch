@@ -1,4 +1,4 @@
-From 11efd81772ba59e3f21ddd69595486302959ca2a Mon Sep 17 00:00:00 2001
+From 024632e2fde6135687d152924554306afe2c2d7c Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Sat, 26 Dec 2026 22:05:01 +0000
 Subject: [PATCH] Sea fish: Coela Point fishing and six new fish (144..149)
@@ -6,14 +6,15 @@ Subject: [PATCH] Sea fish: Coela Point fishing and six new fish (144..149)
 The Coela Point screen (5) loads the fishing overlay with a sea map: six spots, a shoreline water test and its own rows in FISH_KIND_INFO (7..12) and FISH_BITE_CHANCE (200..399) chosen by FishingMapData.unk2A. The caught item is the kind row's item (62.. lake, 144.. sea). The bait sprite draws through setItemTexture so it reaches items past 128; the bait menu lists only 38..70. NUM_ITEMS 150, rows and text for six food fish; food range checks take 144..149; handleFood rolls the medicine's sickness die for foods that have a cureSickness value.
 ---
  include/dw/ids.h        |  2 +-
- include/dw/item.h       |  3 ++
- src/fish/fish.c         | 68 +++++++++++++++++++++++++++++++++++------
+ include/dw/item.h       |  4 +++
+ include/dw/level.h      |  2 +-
+ src/fish/fish.c         | 68 +++++++++++++++++++++++++++++++++------
  src/main/fish.c         |  2 +-
- src/main/item.c         | 67 ++++++++++++++++++++++++++++++++++++++++
+ src/main/item.c         | 70 +++++++++++++++++++++++++++++++++++++++++
  src/main/partner_impl.c | 10 +++---
  src/main/utils2.c       |  3 +-
- text/main/item.yaml     | 60 ++++++++++++++++++++++++++++++++++++
- 8 files changed, 198 insertions(+), 17 deletions(-)
+ text/main/item.yaml     | 60 +++++++++++++++++++++++++++++++++++
+ 9 files changed, 203 insertions(+), 18 deletions(-)
 
 diff --git a/include/dw/ids.h b/include/dw/ids.h
 index 1a7aeb80..b618270e 100644
@@ -29,19 +30,33 @@ index 1a7aeb80..b618270e 100644
  
  /* Techniques */
 diff --git a/include/dw/item.h b/include/dw/item.h
-index a938b780..4c0f1de5 100644
+index a938b780..e5d81ab7 100644
 --- a/include/dw/item.h
 +++ b/include/dw/item.h
-@@ -92,6 +92,9 @@ void removeItem(ItemId type, uint8_t amount);
+@@ -92,6 +92,10 @@ void removeItem(ItemId type, uint8_t amount);
  uint8_t getItemCount(ItemId type);
  /* MOD: the Item Keeper's stored amount of an item (0..NUM_ITEMS-1): SCRIPT_STATE.smth[0x54 + id] for the disc's 128,
   * MOD_KEEPER_NEW for the items past them (saved in the v1 payload's bytes 0x4E1.., main_menu.c) */
 +/* MOD (sea fish): items 144..149 are food like the lake fish (38..70): the partner eats them, a hungry one is fed by them */
 +#define MOD_SEA_FISH_FIRST 144
 +#define MOD_SEA_FISH_LAST 149
++#define MOD_IS_SEA_FISH(id) ((uint32_t)((id) - MOD_SEA_FISH_FIRST) <= MOD_SEA_FISH_LAST - MOD_SEA_FISH_FIRST)
  #define NUM_KEEPER_IDS 159 /* the Item Keeper has a count for every id below this: NUM_ITEMS now, 144..158 reserved (0, unused) */
  #define NUM_KEEPER_NEW (NUM_KEEPER_IDS - NUM_ORIGINAL_ITEMS)
  /* the v1 payload has room for three of those counts (items 128..130); the others (131..) are saved in the extension's
+diff --git a/include/dw/level.h b/include/dw/level.h
+index 35539807..82a82b95 100644
+--- a/include/dw/level.h
++++ b/include/dw/level.h
+@@ -284,7 +284,7 @@ extern int16_t MOD_CARE[MOD_CARE_SIZE];
+  * MOD (item effects as data): what an item does when it is used, MOD_ITEM_FX[row][field]: field 0 the item id (-1 = the row is unused), then the fields below
+  * (a field left out of the item's "effect" block is 0). Written by tools/balance.py from content/items/*.json. itemFx answers the row of an item or NULL (no effect).
+  */
+-#define MOD_ITEM_FX_ROWS	64
++#define MOD_ITEM_FX_ROWS	57
+ #define MOD_FX_WIDTH		22
+ #define MOD_FX_ENERGY	1
+ #define MOD_FX_HAPPINESS	2
 diff --git a/src/fish/fish.c b/src/fish/fish.c
 index 2f9c9810..d0a16eb2 100644
 --- a/src/fish/fish.c
@@ -200,7 +215,7 @@ index 244860e1..97a23b04 100644
  
  		for (i = 0; i < FISHING_MAP_COUNT; i++) {
 diff --git a/src/main/item.c b/src/main/item.c
-index 9be43eb9..5befb78b 100644
+index 9be43eb9..37a5d570 100644
 --- a/src/main/item.c
 +++ b/src/main/item.c
 @@ -2051,6 +2051,60 @@ Item ITEM_PARA[NUM_ITEMS] = {
@@ -273,7 +288,21 @@ index 9be43eb9..5befb78b 100644
  };
  
  /* MOD: the Item Keeper's counts of the items past the disc's 128 (item.h keeperCount) */
-@@ -2254,6 +2310,13 @@ ItemFunction ITEM_FUNCTIONS[NUM_ITEMS] = {
+@@ -2105,6 +2161,13 @@ uint8_t EVOLUTION_ITEM_TARGET[44] = {
+ 	0x3b, 0x3c, 0x3d, 0x3e,
+ };
+ 
++/* MOD (sea fish): the Digieel is food that also cures sickness, the die of Medicine (a certain cure) */
++static void handleCureFood(int16_t itemId)
++{
++	handleFood(itemId);
++	handleMedicineHealing(0, 10);
++}
++
+ ItemFunction ITEM_FUNCTIONS[NUM_ITEMS] = {
+ 	(ItemFunction)handleHPHealingItem,
+ 	(ItemFunction)handleHPHealingItem,
+@@ -2254,6 +2317,13 @@ ItemFunction ITEM_FUNCTIONS[NUM_ITEMS] = {
  	(ItemFunction)handleBuffDisks,
  	(ItemFunction)handleBuffDisks,
  	(ItemFunction)handleBuffDisks,
@@ -281,25 +310,14 @@ index 9be43eb9..5befb78b 100644
 +	(ItemFunction)handleFood,
 +	(ItemFunction)handleFood,
 +	(ItemFunction)handleFood,
-+	(ItemFunction)handleFood,
++	(ItemFunction)handleCureFood,
 +	(ItemFunction)handleFood,
 +	(ItemFunction)handleFood,
  };
  // clang-format on
  
-@@ -3019,6 +3082,10 @@ void handleFood(int16_t itemId)
- 	setTrainingBoost(trainFlag, trainValue, trainDuration);
- 	handleItemSickness(sicknessChance);
- 	PARTNER_PARA.remainingLifetime += lifetime;
-+	/* MOD (sea fish): a food that cures sickness (the Digieel) rolls the medicine's die, as Medicine does */
-+	if (MOD_FX(fx, MOD_FX_CURE_SICK) > 0) {
-+		handleMedicineHealing(0, MOD_FX(fx, MOD_FX_CURE_SICK));
-+	}
- 	/* MOD (caps): the 9999 heals fill a longer bar; MOD (mega ceiling): the
- 	 * food's stats stay under the partner's ceiling */
- 	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.hp, addedHP, 1);
 diff --git a/src/main/partner_impl.c b/src/main/partner_impl.c
-index a2fd4d49..74cc4d9d 100644
+index a2fd4d49..b435b506 100644
 --- a/src/main/partner_impl.c
 +++ b/src/main/partner_impl.c
 @@ -1713,11 +1713,11 @@ int32_t partnerWillRefuseItem(void)
@@ -307,7 +325,7 @@ index a2fd4d49..74cc4d9d 100644
  		return 1;
  	/* MOD (care-free partner): food is refused, and not used up */
 -	if (type == MOD_CARE_FREE_SPECIES && (((item >= 0x26) && (item < 0x47)) || (item == 0x79) || (item == 0x7A)))
-+	if (type == MOD_CARE_FREE_SPECIES && (((item >= 0x26) && (item < 0x47)) || (item == 0x79) || (item == 0x7A) || (item >= MOD_SEA_FISH_FIRST && item <= MOD_SEA_FISH_LAST)))
++	if (type == MOD_CARE_FREE_SPECIES && (((item >= 0x26) && (item < 0x47)) || (item == 0x79) || (item == 0x7A) || MOD_IS_SEA_FISH(item)))
  		return 1;
  
  	if (((item >= 0x47) && (item < 0x73)) ||
@@ -322,7 +340,7 @@ index a2fd4d49..74cc4d9d 100644
  		if (((itemType < 0x26) || (itemType >= 0x47)) &&
 -		    (itemType != 0x79) && (itemType != 0x7a)) {
 +		    (itemType != 0x79) && (itemType != 0x7a) &&
-+		    !(itemType >= MOD_SEA_FISH_FIRST && itemType <= MOD_SEA_FISH_LAST)) {
++		    !MOD_IS_SEA_FISH(itemType)) {
  			return;
  		}
  #endif
@@ -332,7 +350,7 @@ index a2fd4d49..74cc4d9d 100644
  	if (((itemType < 0x26) || (itemType >= 0x47)) &&
 -	    (itemType != 0x79) && (itemType != 0x7a)) {
 +	    (itemType != 0x79) && (itemType != 0x7a) &&
-+	    !(itemType >= MOD_SEA_FISH_FIRST && itemType <= MOD_SEA_FISH_LAST)) {
++	    !MOD_IS_SEA_FISH(itemType)) {
  		return;
  	}
  
