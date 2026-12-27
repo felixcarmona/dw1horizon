@@ -596,8 +596,8 @@ class Module:
         if given is None: raise self.err(v, 'shares=True names the slot to share: npc(Species.X, slot=k, shares=True, when=...)')
         if 'when' not in kw: raise self.err(v, 'a shared slot needs when=: the condition under which this NPC stands there instead of the other holder',
                                            'write the condition that excludes the other holder\'s own rules')
-        bad = [k for k in kw if k not in ('slot', 'shares', 'when', 'autotalk')]
-        if bad: raise self.err(v, f'a shared slot keeps its holder\'s place, stats and path: shares=True takes slot=, when= and autotalk=, not {", ".join(bad)}=')
+        bad = [k for k in kw if k not in ('slot', 'shares', 'when', 'autotalk', 'at')]
+        if bad: raise self.err(v, f'a shared slot keeps its holder\'s stats and path: shares=True takes slot=, when=, autotalk= and at=, not {", ".join(bad)}=')
         ents = set()
         for sid_ in sc['ids']:
             used = next((d for d in BE.screen_slots(sid_) if d['slot'] == given), None)
@@ -1031,6 +1031,10 @@ class Module:
             if d['species'] is None: raise self.err(d['node'], 'a new NPC needs its species')
             args = [f'species({d["species"]})', f'screen: {screen}' if len(on) == 1 else f'screen: [{", ".join(map(str, on))}]', f'slot: {d["slot"]}']
             if d.get('shares'):                                     # a second species in a held slot: its spawn and its presence rule only
+                if 'at' in kw:                                      # its own place: the spawn moves the slot's row there (w56, w57)
+                    sat = kw['at']
+                    if not (isinstance(sat, ast.Tuple) and len(sat.elts) == 2): raise self.err(sat, 'at=(x, z)')
+                    args.append(f'at: ({self.int_const(sat.elts[0])}, {self.int_const(sat.elts[1])})')
                 out.append(f'place({", ".join(args)}, share: true);    // @py {d["node"].lineno}')
                 at = isinstance(kw.get('autotalk'), ast.Constant) and kw['autotalk'].value is True
                 for one in on:

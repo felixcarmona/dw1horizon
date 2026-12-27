@@ -162,6 +162,10 @@ class SharedSlots(unittest.TestCase):
         self.assertEqual(script.count('replace {'), 1)                                   # one section, one replacement
         self.assertLess(script.index('if (trigger(635))'), script.index('if (!trigger(635))'))
 
+    def test_shared_at_moves_the_slot_row_through_scratch_registers(self):
+        _, script, _ = self.lowered('mummy = site.npc(Species.Mummymon, slot=7, shares=True, at=(-2169, 343), when=clock.hour >= 19)\n')
+        self.assertIn('at: (-2169, 343)', script)
+
     def test_the_other_holders_base_rules_are_not_touched(self):
         _, script, _ = lower_file(self.MOD, src='from dw import *\nfrom dw.base.file_city_168 import yuramon\n'
                                   'sq = screen(Screen.file_city_168)\n'

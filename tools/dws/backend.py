@@ -991,19 +991,21 @@ def place_digimon(comp, mh, report):
     pres = (comp.city or {}).get('presence') or {}
     used_rules = set()
 
-    def spawn_lines(screen, slot, dig, ln, shared=False, retype=False):
+    def spawn_lines(screen, slot, dig, ln, shared=False, retype=False, pos=None):
         """LOAD_DIGIMON + SET_DIGIMON of a slot this program adds; with a `city { presence }` rule for the slot, under its condition."""
         rules = [r for r in (pres.get(screen) or {}).get('npcs', []) if r[0] == slot]
         rule = next((r for r in rules if r[1] == dig), rules[0] if rules else None)     # (a shared slot has one rule per species)
         if rule is None:
-            return f'    LOAD_DIGIMON {dig}\n    SET_DIGIMON {dig}, {slot}, {1 | (128 if retype else 0)}\n'
+            where = f'    SET_WREG w56, {pos[0] & 0xFFFF}\n    SET_WREG w57, {pos[1] & 0xFFFF}\n' if pos else ''
+            return f'    LOAD_DIGIMON {dig}\n{where}    SET_DIGIMON {dig}, {slot}, {1 | (128 if retype else 0) | (64 if pos else 0)}\n'
         _, sp, talk, cnd = rule; used_rules.add((screen, slot))
-        if retype: talk = int(talk) | 128       # bit 7: the engine gives the slot's map row this species (scriptSetDigimon), or it refuses the spawn
+        if retype: talk = int(talk) | 128 | (64 if pos else 0)      # bit 7: the engine gives the slot's map row this species (scriptSetDigimon), or it refuses the spawn
         if sp != dig:
             raise BackendError(f'screen {screen} slot {slot}: the presence rule names species {sp}, place() puts {dig}', ln)
         if (pres.get(screen) or {}).get('lets'):
             raise BackendError(f'screen {screen}: a presence rule with `let` names is check-only; write the condition in the npc line')
-        body = f'    LOAD_DIGIMON {dig}\n    SET_DIGIMON {dig}, {slot}, {talk}\n'
+        where = f'    SET_WREG w56, {pos[0] & 0xFFFF}\n    SET_WREG w57, {pos[1] & 0xFFFF}\n' if pos else ''
+        body = f'    LOAD_DIGIMON {dig}\n{where}    SET_DIGIMON {dig}, {slot}, {talk}\n'
         try:
             parts = [presence_if(cnd, screen, slot)]
         except BackendError:
@@ -1068,7 +1070,8 @@ def place_digimon(comp, mh, report):
                 raise BackendError(f'screen {screen} slot {slot}: a shared slot needs a presence rule for species {dig} (when=)', ln)
             if slot >= len(m.digimon) or m.digimon[slot]['type'] in (-1, 255):
                 raise BackendError(f'screen {screen} slot {slot}: nothing holds this slot to share it with', ln)
-            ins = spawn_lines(screen, slot, dig, ln, shared=True, retype=True)
+            ins = spawn_lines(screen, slot, dig, ln, shared=True, retype=True,
+                              pos=(stats['posX'], stats['posZ']) if 'posX' in stats and 'posZ' in stats else None)
             body, n = re.subn(r'(^\s*SET_SCRIPT\b.*\n)', lambda q: q.group(1) + ins, body, count=1, flags=re.M)
             if not n: raise BackendError(f'MAPHEAD screen {screen} has no SET_SCRIPT', ln)
             pending.append((screen, dig, ln))

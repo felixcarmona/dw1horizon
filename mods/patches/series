@@ -795,3 +795,5 @@ Tournament-intro-the-stats-page-shows-the-Digimon-s-.patch
 Content-reset-a-save-of-an-older-layout-forgets-the-.patch
 V-H-Cup-it-opens-once-the-game-is-finished-requireme.patch
 Shared-NPC-slots-SET_DIGIMON-with-autotalk-bit-7-giv.patch
+Shared-NPC-slots-autotalk-bit-6-also-takes-the-place.patch
+Imported-NPCs-keep-animation-slot-9-asleep-a-residen.patch

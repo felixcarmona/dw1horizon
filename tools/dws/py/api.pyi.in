@@ -182,7 +182,7 @@ class ScreenRef:
         `flees=True`: it still talks when touched, but a wild battle started by touching another Digimon does not pull it
         in: it runs off like the Digimon left out of a full battle (a Digimon met on its own, as the weather visitors).
         `shares=True` (with `slot=` and `when=`, both required): for a screen with no free slot, it stands in a slot another NPC (the
-        game's or a mod's) already holds, at that NPC's place and with its stats, while its own `when=` holds; the other holder's presence
+        game's or a mod's) already holds, at that NPC's place (or at `at=(x, z)`, which moves the slot's place) and with its stats, while its own `when=` holds; the other holder's presence
         rules are untouched, so the `when=` of the two must exclude each other (one stands there at a time, the one the clock or the
         saved state names). Both talk to the same section: the handlers of the two NPCs are one chain, each guarded by its own `when=`
         (a shared NPC's `@x.on_talk(when=...)`), and a handler on the game's NPC is an added guarded one. Without `shares=True` a second

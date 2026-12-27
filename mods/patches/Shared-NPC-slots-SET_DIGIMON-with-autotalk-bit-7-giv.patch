@@ -1,4 +1,4 @@
-From 344253735ef4e883d3d3840d4d5851ef49cbf4a5 Mon Sep 17 00:00:00 2001
+From 927732ff7a365c2ef372ffb41a5ee5ea08f13d7c Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Sun, 27 Dec 2026 21:47:43 +0000
 Subject: [PATCH] Shared NPC slots: SET_DIGIMON with autotalk bit 7 gives the
