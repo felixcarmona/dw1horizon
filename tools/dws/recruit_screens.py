@@ -109,11 +109,14 @@ def alone_npcs(comp):
 def guard_wilds(comp, text, report):
     from .backend import CLOCK_PSTAT, P_SETUP_DATE, presence_if
     guards = alone_npcs(comp)
+    # an NPC the mod puts in a base slot (take_over(..., alone=)) is that slot's wild Digimon no more: its own placement is not
+    # one of the ordinary wild ones the guard hides
+    own_slots = {screen: {slot for slot, _ in rules} for screen, rules in guards.items()}
     if recruitment.ACTIVE.get():
         for screen, recruits in waiting_recruits(comp).items():
             guards.setdefault(screen, []).extend(recruits)
     for screen, recruits in sorted(guards.items()):
-        slots = ordinary_slots(screen)
+        slots = ordinary_slots(screen) - own_slots.get(screen, set())
         if not slots:
             report.append(f'recruit screen {screen}: no ordinary wild handlers; story encounters retained')
             continue

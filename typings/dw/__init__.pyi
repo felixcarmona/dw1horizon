@@ -207,7 +207,7 @@ def new_screen(n: int, *, map: str | None = None) -> ScreenRef:
 def take_over(npc: NPC, *, species: 'Species | None' = None, at: tuple[int, int] | None = None, hp: int | None = None,
               mp: int | None = None, offense: int | None = None, defense: int | None = None, speed: int | None = None,
               brain: int | None = None, bits: int | None = None, still: bool = False, when: Cond | ClockTest = ...,
-              autotalk: bool = False, flees: bool = False) -> NPC:
+              alone: Cond = ..., autotalk: bool = False, flees: bool = False) -> NPC:
     """The mod owns an NPC of the base: `jiji = take_over(jijimon)`; its talk is then this mod's `@jiji.on_talk` handlers
     (give it at least one): the base's talk runs only where one ends `return jijimon.talk()` (a line of yours, then the
     game's own talk). `species=`, `at=` and the stats change what stands in
