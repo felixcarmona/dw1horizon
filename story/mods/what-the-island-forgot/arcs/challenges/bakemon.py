@@ -142,7 +142,7 @@ def challenge_bakemon():
 # keeps the place, (250, 1750), and the talk section of the challenge's Bakemon, who stands only when trigger 635 or the
 # challenger is Bakemon, and Mummymon only when neither holds (shares=True: one more presence rule on the slot). He is coming
 # apart; three Bandage hold him together and he asks to live in the city. No fight. He lives in the Clinic by day and on the
-# upper square by night (city/mummymon-*.py); beaten later he waits in Overdell (arcs/challenges/mummymon.py).
+# upper square by night (city/mummymon-*.py); beaten later he waits in the Grey Lord's Mansion hall (arcs/challenges/mummymon.py).
 # The talk is in this file because a section takes one replacement: both NPCs' handlers are tried in order here.
 mummymon = site.npc(Species.Mummymon, slot=7, shares=True,
                     when=(clock.hour >= 19 or clock.hour <= 6) and recruited(Species.Bakemon) and recruited(Species.Centarumon)
