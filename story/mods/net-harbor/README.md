@@ -49,3 +49,20 @@ MarineDevimon; Gallery 3 MarineDevimon + 2 Scorpiomon. Measured with the full-la
 Unplaced NPC casts, `membudget.path_cost` against the same limit (every Digimon placed at once):
 Dock Hookmon+Crabmon 36320 free; Plaza Gomamon+Syakomon+Otamamon 22328; Tavern Octomon 98328; Grotto MetalSeadramon 114272;
 Reef ShellNumemon+Submarimon+Divermon -19368 (does not fit); Shipyard Hookmon+Gizamon x2+Gesomon -60632 (does not fit).
+
+## First half of the story (prototype)
+
+Source: `src/*.py` (one script per file), text in `text/en.json`, state in `src/state.py` (story bits 0x9041-0x9050 only; the
+island mod holds flags 717-786, so flags 787-788 stay free).
+
+Flow: after the game is cleared, Hookmon at Coela Point offers the boat to Net Harbor. On the Dock he sends you to fish a
+Digisardine as bait; sleeping at the Tavern ends at dawn (hour 5) with thieves on the Dock and Plaza chase (feed Otamamon,
+ring the bell for Gizamon B, fight Gizamon A); the Shipyard gang fight against Gesomon follows (a lost fight can be retried);
+Crabmon then asks for a Digimackerel and, once given, moves to File City. His records board stands on the Dock and pays once
+per sea fish (Digisardine, Digimackerel, Digituna) plus a Coral charm after all three.
+
+Heap: casts are exclusive per stage through the presence conditions so `heap-later` counts only what can stand together
+(margins in B: Dock 36320, Plaza 64704, Tavern 17224, Shipyard 20472; the Arena lobby is 6640 B short for Crabmon, which is why
+the board stands on the Dock).
+
+Not done: other languages; Crabmon is exempt from the city roster check (`STORY_SPECIES`).
