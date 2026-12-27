@@ -57,9 +57,7 @@ def species_tools():
         yield species
     finally:
         sys.path[:] = saved_path
-        for n in [n for n in sys.modules if n not in saved]:
-            if runner._repo_module(sys.modules[n]):
-                del sys.modules[n]
+        runner.forget_modules(saved)
 
 
 def _sha1(path):

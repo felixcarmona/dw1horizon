@@ -2641,6 +2641,27 @@ def _stamp(base):
     return tuple(out)
 
 
+_DIGESTS = {}                          # (path, size, mtime) -> the SHA-1 of its bytes: a file read once per version in a process
+
+
+def _digest(p):
+    """(size, SHA-1 of the bytes) of a file, or (None, None) without one. What a key shared by other runs holds of a file:
+    never its time, which is the time this copy of the file was written (each browser worker writes its own copy of
+    every file it is given, and a copy of a tree may not keep the times), not a fact about its bytes."""
+    try: st = os.stat(p)
+    except OSError: return None, None
+    k = (p, st.st_size, st.st_mtime_ns)
+    if k not in _DIGESTS:
+        import hashlib
+        with open(p, 'rb') as f: _DIGESTS[k] = hashlib.sha1(f.read()).hexdigest()
+    return st.st_size, _DIGESTS[k]
+
+
+def _content_stamp(base):
+    """_stamp by the files' bytes instead of their times: what the shared views' key holds (_views_key)."""
+    return tuple((p,) + _digest(p) for p in _views(base) + [os.path.join(base, 'names.dws')])
+
+
 def _lower_views(base):
     """{path relative to `base`: DWS text} of every view of `base` lowered: zones/<zone>/sNNN-.../script.dws and
     maphead/hooks.dws (MAPHEAD_DWS); the build's shared lowering of the same inputs when it has one (VIEWS)."""
@@ -2672,7 +2693,7 @@ def _lower_views_here(base):
 #   BE.MAPS_DIRS              a mod's retouched maps (DWS_MAPS, map_file): in the key
 #   BE.FONT                   only a new line's characters (font_problems, errors and notes): in the key when the
 #                             lowering asked it (_VIEW_READS), which a view of the disc's story never does
-#   N.BASE, N.MAPHEAD_DWS     the base the names are read from: in the key, with `base` and its views' stamp (_stamp)
+#   N.BASE, N.MAPHEAD_DWS     the base the names are read from: in the key, with `base` and its views' bytes (_content_stamp)
 # and else files of the tree only (content/species, content/maps and the disc's .MAP, story/core/audio.json, content/
 # tables), which the passes of one build share: the step's prepare writes the folder anew before them. The language,
 # its text source and the executable's font b or original are not read. A key that does not match: lowered here.
@@ -2682,7 +2703,7 @@ _VIEW_READS = set()                    # what a lowering read that the key holds
 def _views_key(base):
     from .. import recruitment
     rel = lambda p: p if p is None else os.path.relpath(p, BE.ROOT).replace(os.sep, '/')
-    key = {'base': rel(base), 'stamp': [[rel(p), n, t] for p, n, t in _stamp(base)], 'target': TARGET['exe'],
+    key = {'base': rel(base), 'stamp': [[rel(p), n, d] for p, n, d in _content_stamp(base)], 'target': TARGET['exe'],
            'extended': bool(recruitment.ACTIVE.get()), 'imported_npcs': bool(BE.IMPORTED_NPCS),
            'locks_read_only': bool(BE.LOCKS_READ_ONLY), 'maps_dirs': [rel(d) for d in BE.MAPS_DIRS],
            'map_files': sorted(BE.MAP_FILES.items()), 'map_flags': sorted(BE.MAP_FLAGS.items()),
@@ -2697,7 +2718,7 @@ def _view_reads(reads):
 
 
 def _views_file(folder, key):
-    """Named by the key without the views' times, so that a recorded build names the same files wherever it runs."""
+    """Named by the key without the views' stamp, so that a recorded build names the same files wherever it runs."""
     import hashlib
     named = {k: v for k, v in key.items() if k != 'stamp'}
     return os.path.join(folder, hashlib.sha1(json.dumps(named, sort_keys=True).encode()).hexdigest()[:20] + '.json')
@@ -2742,7 +2763,7 @@ def write_views(base, folder):
 # shared_mods): a file of $DWS_BASE_VIEWS named by the key below, which holds every lower_file call of build.lower_py in
 # order with what lower_py reads of its result. What their lowering reads besides what the views' does (_views_key):
 #   the files lower_py is given, as given          in the key
-#   story/mods                                     in the key, by size and time (_mods_stamp)
+#   story/mods                                     in the key, by size and bytes (_mods_stamp, _digest)
 #   the opcode level, executable and profile       engine_errors: in the key
 #   BE.FONT                                        a new line's characters (font_check): this run's font is asked again
 #                                                  about every line the lowering asked about, and must answer the same
@@ -2757,8 +2778,8 @@ def _mods_stamp():
     for d, sub, fs in os.walk(os.path.join(ROOT, 'story', 'mods')):
         sub.sort()
         for f in sorted(fs):
-            p = os.path.join(d, f); st = os.stat(p)
-            out.append([os.path.relpath(p, ROOT).replace(os.sep, '/'), st.st_size, st.st_mtime_ns])
+            p = os.path.join(d, f)
+            out.append([os.path.relpath(p, ROOT).replace(os.sep, '/'), *_digest(p)])
     return out
 
 

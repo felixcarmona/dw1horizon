@@ -31,6 +31,7 @@ static int32_t modClockX(void){return CLOCK_OFFSET_X;}
 static int ITEM_SCOLD_FLAG=1;
 static int modScoldAvailable(int flag){return flag==1;}
 static int32_t VIEWPORT_DISTANCE=4096,MOD_RING_BADGE,MOD_RING_STEPS,MOD_RING_SHOWN[5];
+static int16_t MOD_BADGE_X,MOD_BADGE_Y;
 static int fx[9],fy[9],fs[9],drawn,seen[9],gx[9],gy[9],badgeCount,badgeX,badgeY,badgeK,badgeSize,minTop;
 static int32_t ringPhase(void){return 0;}
 static void ringBubbleAt(int j,int p,int*x,int*y,int*s,int*t){

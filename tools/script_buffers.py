@@ -60,6 +60,8 @@ def disc_files(image):
 def collect(path):
     if os.path.isdir(path):
         for f in sorted(glob.glob(os.path.join(path, '*.bin'))):
+            if os.path.getsize(f) % 2352:
+                continue    # not a raw disc image (the tap module, tapmod.bin, sits in the derived folder)
             yield from disc_files(f)
         for n in range(4):
             for name in NAMES:

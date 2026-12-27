@@ -227,9 +227,43 @@ def run(method):
                   if isinstance(q, int) else q.name)
         print(f'  {"ok  " if ok else "FAIL"}  a failing step: "{got}" in {secs:.1f} s, {len(left)} processes left')
         good &= ok
+        if method == 'spawn':
+            good &= null_streams(t)
         sys.path.remove(t); sys.path.remove(broken)
         good &= starved_sleeps()
     return good
+
+
+SITE = '''import sys
+if '--multiprocessing-fork' in sys.argv:        # (the windowed Windows app: its spawned processes have no streams at all)
+    sys.stdout = sys.stderr = None
+'''
+
+
+def null_streams(t):
+    """Steps and unit workers whose sys.stdout and sys.stderr are None, as in the windowed app's spawned processes (a
+    sitecustomize makes them so): the build completes, as it did not in 0.0.15 (sys.stdout.flush, then multiprocessing's
+    sys.stderr.write, killed every step process)."""
+    site = os.path.join(t, 'nullsite')
+    os.makedirs(site)
+    with open(os.path.join(site, 'sitecustomize.py'), 'w') as f:
+        f.write(SITE)
+    old = os.environ.get('PYTHONPATH')
+    os.environ['PYTHONPATH'] = site + (os.pathsep + old if old else '')
+    try:
+        mods = package(os.path.join(t, 'nullpkg'))
+        got = build(os.path.join(t, 'null'), mods, 3, True)
+        ok = sorted(got['steps']) == sorted(STEPS) and not multiprocessing.active_children()
+    except BaseException as e:                       # noqa: B902
+        print('   ', type(e).__name__, e)
+        ok = False
+    finally:
+        if old is None:
+            del os.environ['PYTHONPATH']
+        else:
+            os.environ['PYTHONPATH'] = old
+    print(f'  {"ok  " if ok else "FAIL"}  spawned processes without stdout and stderr')
+    return ok
 
 
 def main():

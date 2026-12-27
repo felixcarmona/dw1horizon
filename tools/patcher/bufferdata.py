@@ -95,6 +95,10 @@ def objects(build, starts, runs):
     for entry in json.loads(plan_path.read_text())['LANG_OVL']:
         lang, source, target = entry.split(':')
         paths['SCN/' + target] = (lang, source)
+    import linkerdata
+    for file, section in linkerdata.modules(json.loads(plan_path.read_text())).items():
+        if file in starts:
+            paths[file] = ('en', section + '_REL.BIN')
     maps = {}
     for lang in {lang for lang, _ in paths.values()}:
         folder = build / ('exe-' + lang)

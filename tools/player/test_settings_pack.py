@@ -257,7 +257,7 @@ def test_diagnostics():
     os.makedirs(d)
     script, last = menu_script(8, start=500)
     env = dict(os.environ, HOME=home, USER=user, LOGNAME=user, SDL_AUDIODRIVER='dummy', SDL_VIDEODRIVER='x11')
-    p = subprocess.run(host_cmd(d, ['--frames', str(last + 80), '--press', script, '--diag-keep', '--diag-url', 'off'])   # (kept to be read; nothing is sent), env=env, capture_output=True, text=True, timeout=180)
+    p = subprocess.run(host_cmd(d, ['--frames', str(last + 80), '--press', script, '--diag-keep', '--diag-url', 'off']), env=env, capture_output=True, text=True, timeout=180)
     out = p.stdout + p.stderr
     m = re.search(r'diagnostics: (\S+) \((\d+) KB\)', out)
     check('the DIAGNOSTICS card makes a file', bool(m), out[-400:])

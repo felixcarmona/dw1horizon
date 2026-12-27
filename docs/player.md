@@ -102,6 +102,12 @@ of that size), `--no-fast-start`.
 `HORIZON_PLAY_DEBUG=1` prints the core's log. The saves folder also gets `horizon-play.log` (the core's log, the
 OpenGL version and the speed every 30 seconds) and reads `options.txt` (`KEY=VALUE` lines, core options to override).
 
+The picture is the console's whole 240 lines: the host sets `swanstation_Display_CropMode=Overscan` with
+`LineStartOffset=-8` and `LineEndOffset=8` (scanlines 16 to 256). The core's own default, which the host used to leave
+alone, is Overscan with no offsets (scanlines 24 to 248, 224 lines): it cut 8 lines at the top and at the bottom, where
+the game draws the title line of its OPTIONS and card battle screens (the game's display range is 16 to 256). The
+frame is always 320 x 240 (the wide picture 240 high too), so the host's 4:3 and wide shape maths hold on every screen.
+
 ## Controls
 
 Keyboard: one of three layouts, chosen on the keyboard screen of the menu (below), or the player's own:

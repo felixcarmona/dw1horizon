@@ -1,0 +1,3 @@
+{
+ "_": "Screens whose script loads more than the heap holds at its worst point and that are not fixed yet: they pass with a warning. None now (script 162's screens 168-179 were short with Myotismon placed: story/base/maphead/hooks.py L231). Add a screen as \"N\": \"why\"; remove it when its scene is fixed."
+}

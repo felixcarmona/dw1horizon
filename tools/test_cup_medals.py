@@ -54,6 +54,11 @@ def arena_prize_medals():
     return found
 
 
+def medal_flags():
+    """Every trigger a medal is saved in (MEDAL_TRIGGER), and the ones New Game Plus keeps with them."""
+    return {*range(364, 384), 585, 637, 638, 639, 641, *range(643, 649)}
+
+
 class CupWonFlags(unittest.TestCase):
     def test_one_flag_a_cup_and_none_of_the_story(self):
         """A won flag shared with a story flag or another cup marks the cup won, or the story advanced, for free."""
@@ -64,8 +69,7 @@ class CupWonFlags(unittest.TestCase):
         for cup, trigger in enumerate(won):
             self.assertTrue(flags.get(trigger, 'cup_won.').startswith('cup_won.'), (cup, trigger, flags.get(trigger)))
             self.assertLess(trigger, 717, cup)          # 717.. are the story mods' and the engine's daily flags
-        medal_flags = {*range(364, 384), 585, 637, 638, 639, 641, *range(643, 649)}
-        self.assertFalse(medal_flags & set(won))
+        self.assertFalse(medal_flags() & set(won))
         for type_ in (t - 512 for t in won if 512 <= t < 512 + 256):
             self.assertGreaterEqual(type_, 63, 'a raised flag')
 

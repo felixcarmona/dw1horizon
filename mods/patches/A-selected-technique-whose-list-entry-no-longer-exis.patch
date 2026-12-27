@@ -1,0 +1,29 @@
+From cfb3bc3cfd6fd95eca4de236bf495fd61aed757e Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 26 Dec 2026 13:48:56 +0000
+Subject: [PATCH] A selected technique whose list entry no longer exists is
+ dropped when the save loads
+
+---
+ src/main/utils2.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/main/utils2.c b/src/main/utils2.c
+index 79fa366c..1fe3536f 100644
+--- a/src/main/utils2.c
++++ b/src/main/utils2.c
+@@ -446,9 +446,9 @@ void dropUnlearnedSelections(void)
+ 	equipped[3] = finisher;
+ 	for (i = 0; i < 3; i++) {
+ 		if (equipped[i] == finisher) equipped[i] = 0xff;
+-		kept[i] = equipped[i];
+ 		k = equipped[i] - 0x2e;
+-		if ((uint32_t)k < 16 && IS_GRID_MOVE(moves[k]) && !hasMove(moves[k])) equipped[i] = 0xff;
++		kept[i] = (uint32_t)k < 16 && moves[k] == 0xff ? 0xff : equipped[i]; /* an entry the list no longer has (Zudomon's last two) is never kept: the Techniques tab drew its name from the table's end */
++		if ((uint32_t)k < 16 && (moves[k] == 0xff || (IS_GRID_MOVE(moves[k]) && !hasMove(moves[k])))) equipped[i] = 0xff;
+ 	}
+ 	if (equipped[0] == 0xff && equipped[1] == 0xff && equipped[2] == 0xff) {
+ 		for (k = 0; k < 16 && !hasMove(moves[k]); k++) {
+-- 
+2.55.0
+

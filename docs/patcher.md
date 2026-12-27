@@ -599,6 +599,12 @@ block publication and are listed by file, symbol, base, size and hash in
 `delta_audits`. Licensed Japanese font data remains class e. These conservative
 checks do not establish the provenance of every transformed byte; in particular,
 passing a similarity threshold is not evidence of authorship.
+A module the build writes under a name of its own, rather than `<OUTPUT>_REL.BIN`
+(the tap module `SCN/TAPMOD.BIN` is the `.TAP` output), is listed in
+`linkerdata.MODULES`; the audit maps its objects like an overlay's and fails
+unless every base reconstructs the linked output plus zero padding. A data object
+whose name is a word of the decompilation's source (`pad`, `c`, `at`) is judged as
+inherited, so new tables need names of their own.
 
 The encoder searches complete pointer-bearing data records for exact copies of
 their non-pointer fields. When a coarse assembly object differs, it also tries

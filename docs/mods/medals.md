@@ -42,7 +42,9 @@ medal of the rink's hardest cup ([curling](curling.md)). The rules are data:
 - A classic medal does not change with the options: Classic Collection counts only the original cards even with NEW CARDS on.
   The one exception keeps Version Cups obtainable: the VH Cup takes no original Digimon, so with NEW DIGIMON off the medal
   asks for the other five cups (script 204 and `modMedalCount`; a VH win already in the save still counts). Its
-  description still names the VH Cup.
+  description still names the VH Cup. `modMedalCount` reads the cup bits with no variable shift (the word is shifted right
+  once per cup): a shift whose count the compiler makes a constant of 32 or more crashed DuckStation's ARM64 recompiler
+  (before October 2026) when the Medals page reached this medal with the VH Cup not won.
 - A Beetle Cup win from before the win trigger moved to 361 left no record (the calendar's registration trigger took its
   place and was cleared at once), so there is nothing to convert: the Type Cups medal asks for that cup to be won again.
 - Horizon Master, Horizon City, Full Collection and Chaos Breaker wait for their option (Chaos Breaker for two: the

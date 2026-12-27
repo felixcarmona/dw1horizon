@@ -8,6 +8,7 @@
 # holding a started game and settings.txt with `tap_mode 1`), ELFMAP (the build's SLUS_010.32.elf.map).
 # Only the screenshot at the last frame is taken: run again with other FRAMES to see another moment.
 set -e
+REPO=$(cd "$(dirname "$0")/../.." && pwd)
 : "${BUNDLE:?}" "${CUE:?}" "${SAVES:?}" "${ELFMAP:?}"
 SCENE=$1 FRAMES=$2 OUT=$3 CLICKS=$4 EXTRA=$5
 # the title screen to the field with the card's save: taps and presses the game needs (frame:mask:len)
@@ -37,6 +38,16 @@ cd "$BUNDLE"
 SDL_AUDIODRIVER=dummy timeout 900 xvfb-run -a -s "-screen 0 800x600x24" ./horizon-play "$CUE" --saves "$RUNSAVES" --tap \
   --frames "$FRAMES" --press "$BOOT$EXTRA" --screenshot "$OUT.ppm" --poke "$P" --click "$CLICKS" $HPARGS 2>&1 | grep "tap:" | tail -12 || true
 ${PYTHON:-python3} -c "
-from PIL import Image; import sys
-Image.open(sys.argv[1]).save(sys.argv[2])" "$OUT.ppm" "$OUT"
+import sys; sys.path.insert(0, sys.argv[3])
+from tools.image import Image
+raw = open(sys.argv[1], 'rb').read()
+tok, i = [], 2                                   # P6 header: width, height, maxval, then the pixels
+while len(tok) < 3:
+    while raw[i:i + 1].isspace(): i += 1
+    j = i
+    while not raw[j:j + 1].isspace(): j += 1
+    tok.append(int(raw[i:j])); i = j
+w, h, _ = tok
+im = Image.new('RGB', (w, h)); im.putdata([tuple(raw[i + 1 + 3 * k:i + 4 + 3 * k]) for k in range(w * h)])
+im.save(sys.argv[2])" "$OUT.ppm" "$OUT" "$REPO"
 rm -f "$OUT.ppm"

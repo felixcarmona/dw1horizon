@@ -30,7 +30,7 @@ def ultimate_rules(sp, table):
 def check(sp, kids, table):
     names = {s['name']: t for t, s in sorted(sp.items(), reverse=True) if 'partner' in s}
     natural = set()
-    todo = [t for t, s in sp.items() if s['level'] == 'fresh']
+    todo = [t for t, s in sp.items() if s['level'] == 'fresh' and not s.get('off_chart')]   # an off_chart baby has no egg
     while todo:
         t = todo.pop()
         if t in natural:

@@ -36,6 +36,9 @@ int PAUSE_BOX_VISIBLE, IS_GAMETIME_RUNNING = 1, GAME_STATE, FADE_PROTECTION;
 int PAUSE_STATE, MOD_OPT_CHEATS, IS_SCRIPT_PAUSED, MAIN_D_80134E7C;
 uint32_t PAUSE_INPUT, PAUSE_INPUT_PREVIOUS;
 int reads, creates, removes, menus, hints;
+int MOD_TAP_CHEATS_ASK;
+void modTapOwn(void) { }
+int modTapPress(short *x, short *y) { return 0; }
 int readPStat(int n) { return 0; }
 void removePauseBox(void) { removes++; MAIN_D_80134E7C = 0; }
 void createPauseBox(void) { creates++; MAIN_D_80134E7C = 1; }

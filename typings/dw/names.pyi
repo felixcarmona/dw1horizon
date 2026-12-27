@@ -368,7 +368,7 @@ class _jijimon_news_told:
     meramon: Flag    # trigger 581
     numemon: Flag    # trigger 583
     metalgreymon_virus: Flag    # trigger 584
-    elecmon: Flag    # trigger 585
+    elecmon_old: Flag    # trigger 585
     mamemon: Flag    # trigger 587
     monochromon: Flag    # trigger 588
     gabumon: Flag    # trigger 589
@@ -426,6 +426,7 @@ class _jijimon_news_told:
     triceramon: Flag    # trigger 36915
     wizardmon: Flag    # trigger 36916
     zudomon: Flag    # trigger 36917
+    elecmon: Flag    # trigger 36930
 jijimon_news_told: _jijimon_news_told
 
 class _key_chain_found:

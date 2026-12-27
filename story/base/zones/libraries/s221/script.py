@@ -71,7 +71,7 @@ def talk():    # section 5
         say(t5.u13)
         jijimon_news_told.shellmon.set()
         return
-    if recruited(Species.Elecmon) and not jijimon_news_told.elecmon:
+    if recruited(Species.Elecmon) and not jijimon_news_told.elecmon and not jijimon_news_told.elecmon_old:
         say(t5.u14)
         jijimon_news_told.elecmon.set()
         return

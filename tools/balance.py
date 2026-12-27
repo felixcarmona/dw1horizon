@@ -280,7 +280,10 @@ class Exe:
             # A compiled overlay can move within the load area; original disc bases stay fixed.
             from langpatch import elf_symbols as all_elf_symbols
             symbols = all_elf_symbols(elf)
-            for file, symbol in (('TRN_REL.BIN', 'trn_START'), ('TRN2_REL.BIN', 'trn2_START')):
+            for file, symbol in (('TRN_REL.BIN', 'trn_START'), ('TRN2_REL.BIN', 'trn2_START'),
+                                 ('FISH_REL.BIN', 'fish_START'), ('STD_REL.BIN', 'std_START'),
+                                 ('KAR_REL.BIN', 'kar_START'), ('BTL_REL.BIN', 'btl_START'),
+                                 ('VS_REL.BIN', 'vs_START')):
                 self.bases[file] = symbols[symbol][0]
         self.files = {}
 

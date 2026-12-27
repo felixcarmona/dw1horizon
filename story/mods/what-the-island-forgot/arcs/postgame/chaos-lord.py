@@ -64,12 +64,20 @@ def the_chaos_lord():
                 narrator.say("The three Board Fragments disappeared.")
             wait(1500)
             tamer.say("Huh?! The machine... It's turning on by itself!")
-            # (Digitamamon recruited on this same visit: the screen was set up without the two bosses. They load before
-            # Analogman, as the screen setup does: after him NeoCrimson does not fit on the heap)
+            # Heap (0.0.15 measured): the two bosses are 87 and 89 KB, Analogman 26 KB with his instance and a boss's instance
+            # 7 KB; all together do not fit (14 KB short, a hang). So Analogman and one boss are resident at a time: what the
+            # setup loaded of the bosses goes out here (the setup after Digitamamon's recruit holds both, with the model's
+            # use count at 2; the setup of his own visit holds him), Chaosdramon comes in for the first fight and NeoCrimson
+            # for the second, after Chaosdramon has gone. An unload counts one user down and one too many does nothing.
             raw.unload_digimon(Species.Digitamamon174)
-            load(Species.Chaosdramon)
-            load(Species.NeoCrimson)
+            raw.unload_digimon(Species.NeoCrimson)
+            raw.unload_digimon(Species.NeoCrimson)
+            raw.unload_digimon(Species.NeoCrimson)
+            raw.unload_digimon(Species.Chaosdramon)
+            raw.unload_digimon(Species.Chaosdramon)
+            raw.unload_digimon(Species.Chaosdramon)
             load(Species.Analogman)
+            load(Species.Chaosdramon)
             spawn(Species.Analogman, slot=1)
             tamer.face(analogman)
             partner.face(analogman)
@@ -109,6 +117,7 @@ def the_chaos_lord():
             if fight(slot0, escape=False) == "won":
                 slot0.play(43, wait=True)
                 slot0.leave()
+                raw.unload_digimon(Species.Chaosdramon)      # (the model comes back for no one: NeoCrimson needs its heap)
                 spawn(Species.Analogman, slot=1)
                 tamer.face(analogman)
                 partner.face(analogman)
@@ -128,6 +137,7 @@ def the_chaos_lord():
                 wait(2200)
                 analogman.leave()
                 call(Routine.load_ending_boss)      # the fight overwrote the effect's code
+                load(Species.NeoCrimson)
                 spawn(Species.NeoCrimson, slot=0)
                 call(Routine.machinedramon_buildup)
                 sound(8, 6)

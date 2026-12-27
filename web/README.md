@@ -348,7 +348,7 @@ side of the worker) and Pyodide 314.0.7 with no third-party packages, vendored (
 files renamed `.js`, as nginx serves `.mjs` without a JavaScript type). NumPy and Pillow are not used.
 
 The engine also ships derive's optional C module (tools/native, docs/patcher.md) built for that Pyodide: a WebAssembly
-side module, `tools/dwnative.cpython-314-wasm32-emscripten.so` in `code.pack`, which each worker imports from its memory
+side module, `dwnative.cpython-314-wasm32-emscripten.so` in `code.pack`, which each worker imports from its memory
 file system like the desktop app's (`tools/derive/crmath.py` loads it only when the bundle's mirrored sources are the
 ones it was built from; otherwise, or with `ENGINE_NATIVE=0`, Python runs everything). `web/enginebuild/native.py`
 fetches the toolchain the first time (the Pyodide version's cross-build environment, its SHA-256 pinned, and the

@@ -364,7 +364,7 @@ def locked_driver(a):
         context=json.loads(context_file.read_text())
         if context['root']!=str(ROOT):raise ValueError('resume must use the original worktree')
         previous=context['options'];provided=set(getattr(a,'_provided',()))
-        path_options={'out','ending_card','derive_cache','record_save','notes_file',*[f'reuse_{n}' for n in ('package','outputs','build','engine','bases','sources')]}
+        path_options={'out','ending_card','derive_cache','record_save','notes_file','update_from','player_assets','release_discs',*[f'reuse_{n}' for n in ('package','outputs','build','engine','bases','sources')]}
         for key,value in previous.items():
             if key in ('out','resume','keep_going','_provided'):continue
             if '--'+key.replace('_','-') not in provided and not (key=='tag' and a.tag is not None):

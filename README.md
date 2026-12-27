@@ -42,7 +42,9 @@ supported CD-ROM v5 `.chd` and single-disc, unencrypted `.pbp` images. The patch
   supplying all four disc images. Commands and release dependencies:
   [the player guide](docs/release/README-players.md).
 
-Load the patched `.cue` in an emulator such as DuckStation or PCSX-Redux, or burn it.
+Load the patched `.cue` in an emulator such as DuckStation or PCSX-Redux. On a real console it needs an optical drive
+emulator or another way to load a disc image: the image is about 96 minutes long (close to 1 GB), more than an 80-minute
+CD-R holds, so it cannot be burned to one.
 
 ## Build it from source
 

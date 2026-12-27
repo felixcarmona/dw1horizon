@@ -1,0 +1,133 @@
+From c7c07d671bafa0c58502bcc4633f0498286aea30 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 26 Dec 2026 12:17:12 +0000
+Subject: [PATCH] Tamer look change: the texture is read in the world scratch,
+ never into a heap that has no room, and a missing block leaves the look as it
+ was
+
+The Player menu's Look page relinks the tamer on every row that loads (modTamerRelook ->
+lookTamerLoad). It took the 0x4800 bytes of his texture from malloc3 and never looked at the
+result: on a screen whose heap has less free (Green Gym 112 with three recruits and a big
+partner has 5,160 bytes) malloc3 gave NULL and the sector read went to address 0, a crash.
+
+In the world the texture is now staged in the world scratch (the NPC stage's place): the file
+queue and the sound transfers are drained and the walk stage, the scratch's other tenant, is
+spoilt first, as loadStagedNpcModel does. Outside the world (the new game's page) it is still
+the heap, and a NULL there returns 0 (the disc's tamer), as does a failed garment. The code is
+in the look block at the tail of EVL: the main executable only gains the NULL guard of
+loadDigimonTexture (the same unchecked 0x4800 for every NPC and partner texture), which leaves
+the model without its texture instead of reading into address 0.
+---
+ config/us/overlay.ld   |  2 +-
+ src/main/mod_species.c | 35 ++++++++++++++++++++++++++++++-----
+ src/main/model.c       |  4 +++-
+ 3 files changed, 34 insertions(+), 7 deletions(-)
+
+diff --git a/config/us/overlay.ld b/config/us/overlay.ld
+index 384c4030..b2f0e7c6 100644
+--- a/config/us/overlay.ld
++++ b/config/us/overlay.ld
+@@ -475,7 +475,7 @@ SECTIONS
+              * KAR again), so the Player tab reads EVL to open the page. Its text is MENU's. */
+             look_ui_START = .;
+             BUILD_DIR/src/main/game_menu.c.o(.text.lookPage* .rodata.lookPage* .bss.lookPageState);
+-            BUILD_DIR/src/main/mod_species.c.o(.text.lookTamerLoad .text.lookTamerHands .text.lookHairPalette .text.lookShirtPalette
++            BUILD_DIR/src/main/mod_species.c.o(.text.lookTamerLoad .text.lookTexture .text.lookTamerHands .text.lookHairPalette .text.lookShirtPalette
+                 .rodata.lookShirtObjects .rodata.lookCapRecipe .text.lookSkinColour .text.lookSkinTexture
+                 .rodata.lookSkinTones .rodata.lookSkinRows .bss.lookShirtRecipe .bss.lookShirtRow);
+             BUILD_DIR/src/main/model.c.o(.text.lookTamerRelook);
+diff --git a/src/main/mod_species.c b/src/main/mod_species.c
+index ae454cc7..2936f91a 100644
+--- a/src/main/mod_species.c
++++ b/src/main/mod_species.c
+@@ -1274,6 +1274,25 @@ void lookTamerHands(void)
+ 	}
+ }
+ 
++/* The look's texture is staged in the world scratch (docs/mods/memory.md): the heap of a tight screen has no 0x4800 free,
++ * and a failed malloc3 is a read into address 0. Outside the world (the new game's page) it is the heap, which may then
++ * give NULL. The walk stage is the scratch's other tenant: drained, then spoilt. */
++void modWalkStageSpoilt(void);
++int32_t SpuIsTransferCompleted(int32_t mode);
++static uint8_t *lookTexture(void)
++{
++	if (GAME_STATE != 0) {
++		return malloc3(0x4800);
++	}
++	while (isFileReadQueueBusy()) {
++		tickFileReadQueue(0);
++	}
++	SpuIsTransferCompleted(1);
++	modWalkStageSpoilt();
++	return (uint8_t *)WORLD_SCRATCH_START;
++}
++#define lookTextureFree(t) ((uint8_t *)(t) == (uint8_t *)WORLD_SCRATCH_START ? (void)0 : free3(t))
++
+ int32_t lookTamerLoad(void *component)
+ {
+ 	uint16_t *head = (uint16_t *)TAMER_MODEL_BUFFER;
+@@ -1332,12 +1351,15 @@ int32_t lookTamerLoad(void *component)
+ 			return 0;
+ 		}
+ 		modSmoothMapReset();
+-		texture = malloc3(0x4800);
++		texture = lookTexture();
++		if (texture == NULL) {
++			return 0;
++		}
+ 		readFileSectors(TAMER_LOOK_FILE, texture, k == 0 ? head[0x6C] : head[3] + 9 * (head[7] - 1 + k), 9);
+ 		LOOK_CAP(texture);
+ 		lookSkinTexture(texture);
+ 		uploadModelTexture(texture, component);
+-		free3(texture);
++		lookTextureFree(texture);
+ 		concatStrings(path, MAIN_D_8011D484, getDigimonModelName(0));
+ 		concatStrings(path, path, MAIN_D_801340E4);
+ 		readFile(path, TAMER_MODEL_BUFFER);
+@@ -1363,7 +1385,10 @@ int32_t lookTamerLoad(void *component)
+ 		TAMER_COLD_CACHED = 1;
+ 	}
+ 	modSmoothMapReset();
+-	texture = malloc3(0x4800);
++	texture = lookTexture();
++	if (texture == NULL) {
++		return 0;
++	}
+ 	readFileSectors(TAMER_LOOK_FILE, texture, tim, 9);
+ 	if (MOD_TAMER_LOOK != 0) {
+ 		lookHairPalette((uint16_t *)(texture + LOOK_TIM_PALETTE + 32 * LOOK_HAIR_ROW),
+@@ -1415,14 +1440,14 @@ int32_t lookTamerLoad(void *component)
+ 		}
+ 		memcpy(lookShirtRow[g], row, sizeof(lookShirtRow[g]));
+ 		if (at[g] * 4 + (sectors[g][1] << 11) > TAMER_MMD_MAX) {
+-			free3(texture);
++			lookTextureFree(texture);
+ 			return 0;
+ 		}
+ 		at[g + 1] = at[g] + (*(uint16_t *)first + 3) / 4;
+ 	}
+ 	lookSkinTexture(texture);
+ 	uploadModelTexture(texture, component);
+-	free3(texture);
++	lookTextureFree(texture);
+ 	readFileSectors(TAMER_LOOK_FILE, TAMER_MODEL_BUFFER, sector, (words * 4 + 0x7FF) >> 11);
+ 	object = (uint32_t *)(TAMER_MODEL_BUFFER + *(uint32_t *)TAMER_MODEL_BUFFER + 12);
+ 	pack = (uint16_t *)(first + LOOK_PACK);
+diff --git a/src/main/model.c b/src/main/model.c
+index bf2e032b..89a393a0 100644
+--- a/src/main/model.c
++++ b/src/main/model.c
+@@ -3482,7 +3482,9 @@ void loadDigimonTexture(int32_t digiType, char *path,
+ 	/* MOD (walk form): a swap stages the texture in the partner's buffer, which the model is read into next: the
+ 	 * field's heap may not have 0x4800 bytes free */
+ 	buffer = walkSwapping ? PARTNER_MODEL_BUFFER : malloc3(0x4800);
+-
++	if (buffer == NULL) { /* MOD: no room: no texture, never a read into address 0 */
++		return;
++	}
+ 	readFileSectors(file, buffer, sector, sectors);
+ 	/* MOD (departed partner): a textured face is see-through only where its colour has the top bit, so the spirit's
+ 	 * palette (an NPC's: column 2 onwards) gets it on every colour but the transparent one (renderDigimon) */
+-- 
+2.55.0
+

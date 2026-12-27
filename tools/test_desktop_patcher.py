@@ -107,6 +107,34 @@ class RealTemp(unittest.TestCase):
                 tempfile.tempdir = saved[1]
 
 
+class TlsContext(unittest.TestCase):
+    def test_certifi_is_loaded_beside_the_system_store(self):
+        ctx = Mock()
+        fake = Mock(where=Mock(return_value='/x/cacert.pem'))
+        with patch.object(desktop.ssl, 'create_default_context', return_value=ctx), \
+                patch.dict(sys.modules, {'certifi': fake}):
+            self.assertIs(desktop.ssl_context(), ctx)
+        ctx.load_verify_locations.assert_called_once_with('/x/cacert.pem')   # even though the store is not empty
+
+    def test_without_certifi_an_empty_store_gets_the_system_bundle(self):
+        ctx = Mock()
+        ctx.cert_store_stats.return_value = {'x509_ca': 0}
+        with patch.object(desktop.ssl, 'create_default_context', return_value=ctx), \
+                patch.dict(sys.modules, {'certifi': None}), \
+                patch.object(desktop, 'SYSTEM_CA_BUNDLES', ('/b1', '/b2')), \
+                patch.object(desktop.os.path, 'exists', side_effect=lambda p: p == '/b2'):
+            desktop.ssl_context()
+        ctx.load_verify_locations.assert_called_once_with('/b2')
+
+    def test_without_certifi_a_filled_store_is_left_alone(self):
+        ctx = Mock()
+        ctx.cert_store_stats.return_value = {'x509_ca': 5}
+        with patch.object(desktop.ssl, 'create_default_context', return_value=ctx), \
+                patch.dict(sys.modules, {'certifi': None}):
+            desktop.ssl_context()
+        ctx.load_verify_locations.assert_not_called()
+
+
 class Images(unittest.TestCase):
     def setUp(self):
         self.td = tempfile.TemporaryDirectory()
@@ -442,6 +470,41 @@ class Packages(unittest.TestCase):
     def tearDown(self):
         self.env.stop()
         self.td.cleanup()
+
+    def test_replace_dir_retries_access_denied_on_windows(self):
+        (self.dir / 'a').mkdir()
+        real = os.replace
+        calls = []
+
+        def flaky(src, dst):
+            calls.append(src)
+            if len(calls) < 3:
+                raise PermissionError(5, 'Access is denied', src)
+            return real(src, dst)
+        with patch.object(desktop.os, 'name', 'nt'), patch.object(desktop.os, 'replace', flaky), \
+                patch.object(desktop.time, 'sleep'):
+            desktop.replace_dir(str(self.dir / 'a'), str(self.dir / 'b'))
+        self.assertEqual(len(calls), 3)
+        self.assertTrue((self.dir / 'b').is_dir())
+        with patch.object(desktop.os, 'name', 'posix'), \
+                patch.object(desktop.os, 'replace', Mock(side_effect=PermissionError(13, 'no'))):
+            with self.assertRaises(PermissionError):
+                desktop.replace_dir(str(self.dir / 'b'), str(self.dir / 'c'))
+
+    def test_stale_downloads_removed_and_read_only_tree_removed(self):
+        root = self.dir / 'packages'
+        old, new = root / 'download-old', root / 'download-new'
+        for d in (old, new):
+            (d / 'package').mkdir(parents=True)
+            (d / 'package' / 'f').write_text('x')
+        os.utime(old, (1, 1))
+        desktop.clean_stale_downloads(str(root))
+        self.assertFalse(old.exists())
+        self.assertTrue(new.exists())
+        (new / 'package' / 'f').chmod(0o400)
+        (new / 'package').chmod(0o500)
+        desktop.remove_tree(str(new))
+        self.assertFalse(new.exists())
 
     def test_unpack_checks_every_file(self):
         tar = self.dir / 'p.tar.gz'
