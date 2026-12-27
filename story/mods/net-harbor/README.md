@@ -74,7 +74,7 @@ Bits follow about 450 per 1000 HP.
 
 ## First half of the story (prototype)
 
-Source: `src/*.py` (one script per file), text in `text/en.json`, state in `src/state.py` (story bits 0x9041-0x9064; the
+Source: `src/*.py` (one script per file), text in `text/en.json`, state in `src/state.py` (story bits 0x9041 and 0x9043-0x906B, BAIT being 0x906B since 0x9042 is Jijimon's Elecmon news; the
 island mod holds flags 717-786, so flags 787-788 stay free).
 
 Flow: after the game is cleared (trigger 50), Hookmon at Coela Point offers the boat to Net Harbor. On the Dock he sends you
