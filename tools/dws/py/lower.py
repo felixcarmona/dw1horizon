@@ -513,6 +513,8 @@ class Module:
             raise self.err(v, 'an NPC is in a slot of its screen: npc(Species.X, slot=k)')
         given = self.int_const(kw['slot']) if 'slot' in kw else None
         key = (os.path.abspath(self.path), name)
+        if 'shares' in kw:
+            return self.shared_npc(name, scr, v, sp, kw, sc, game, given)
         if self.mode != 'mod' or not game:
             slot = given if given is not None else self.claims.slot(('new', sc['ids'][0]), key, first=0)    # (a new screen: in order)
         else:
@@ -583,6 +585,32 @@ class Module:
             raise self.err(v, f'talk section {ent} already belongs to another NPC of this screen')
         self.npcs[name] = {'screen': scr, 'slot': slot, 'species': sp, 'entity': ent, 'kw': kw, 'node': v}
 
+    def shared_npc(self, name, scr, v, sp, kw, sc, game, given):
+        """`x = screen.npc(Species.X, slot=k, shares=True, when=...)`: X stands in slot k, which another NPC (the base's or this
+        mod's) holds, whenever `when=` holds and that other holder is not placed: the slot keeps its .MAP entry (place, stats, talk
+        section) and the other holder's own rules; the slot's presence is then one rule per species (a second `npc ... slot k`
+        rule of `city { presence }`). Its talk is a handler on the holder's section: `@holder.on_talk(when=...)`."""
+        f = kw['shares']
+        if not (isinstance(f, ast.Constant) and f.value is True): raise self.err(f, 'shares= takes True')
+        if self.mode != 'mod' or not game: raise self.err(v, 'shares=True is for a mod\'s NPC on a screen of the game')
+        if given is None: raise self.err(v, 'shares=True names the slot to share: npc(Species.X, slot=k, shares=True, when=...)')
+        if 'when' not in kw: raise self.err(v, 'a shared slot needs when=: the condition under which this NPC stands there instead of the other holder',
+                                           'write the condition that excludes the other holder\'s own rules')
+        bad = [k for k in kw if k not in ('slot', 'shares', 'when', 'autotalk')]
+        if bad: raise self.err(v, f'a shared slot keeps its holder\'s place, stats and path: shares=True takes slot=, when= and autotalk=, not {", ".join(bad)}=')
+        ents = set()
+        for sid_ in sc['ids']:
+            used = next((d for d in BE.screen_slots(sid_) if d['slot'] == given), None)
+            held = self.claims.slots.get(sid_, [])
+            idx = given - BE.next_free_slot(sid_)               # (a new NPC of this run holds the slot: declared by a file compiled before this one)
+            if used is None and not 0 <= idx < len(held):
+                raise self.err(v, f'slot {given} of screen {sid_} has no holder to share (a holder declared in a file compiled later is not seen)',
+                               f'python3 tools/dws.py slots {sid_}; list this file after its holder\'s in the build recipe')
+            ents.add(BE.slot_entity(sid_, given) if used is not None else self.claims.section_of.get(held[idx], (5 + given, None))[0])
+        ent = ents.pop() if len(ents) == 1 else None
+        if ent is None: raise self.err(v, 'the screens of screen(a, b, ...) answer on different sections in this slot: one screen(...) each')
+        self.npcs[name] = {'screen': scr, 'slot': given, 'species': sp, 'entity': ent, 'kw': kw, 'node': v, 'shares': True}
+
     RENAMED = {'appears': 'when', 'like_slot': 'behaves_like', 'off': 'offense', 'exit': 'entry', 'ticks': None}
 
     def renamed(self, kw):
@@ -603,8 +631,8 @@ class Module:
         kw = {k.arg: k.value for k in v.keywords}
         self.renamed(kw)
         bad = [k for k in kw if k not in ('species', 'at', 'hp', 'mp', 'offense', 'defense', 'speed', 'brain', 'bits',
-                                          'still', 'when', 'alone', 'autotalk', 'flees')]
-        if bad: raise self.err(v, f'take_over(...) takes species=, at=, the stats, still=, when=, alone=, autotalk= and flees=, not {", ".join(bad)}=')
+                                          'still', 'when', 'autotalk', 'flees')]
+        if bad: raise self.err(v, f'take_over(...) takes species=, at=, the stats, still=, when=, autotalk= and flees=, not {", ".join(bad)}=')
         if ('autotalk' in kw or 'flees' in kw) and 'when' not in kw:
             raise self.err(v, 'take_over(...): autotalk= and flees= go with when= (the slot\'s presence is then the mod\'s)')
         if b['slot'] is None: raise self.err(v, f'{v.args[0].id} is in no .MAP slot of this screen: nothing to take over')
@@ -833,7 +861,7 @@ class Module:
         if self.mode != 'mod': return []
         out = []
         for d in self.npcs.values():
-            if not d.get('base') and d['screen'] is not None: out += [('npc', i, d['slot']) for i in self.screens[d['screen']]['ids']]
+            if not d.get('base') and not d.get('shares') and d['screen'] is not None: out += [('npc', i, d['slot']) for i in self.screens[d['screen']]['ids']]
             if d.get('taken'): out.append(('npc', d['screen_id'], d['slot']))
         for v in self.screens.values():
             if v['new']: out.append(('screen', v['ids'][0]))
@@ -891,6 +919,10 @@ class Module:
         out = {}
         for h in hs:
             key = (h.kind, h.arg if h.kind in ('talk', 'step', 'use', 'section', 'maphead') else None)
+            if h.kind == 'talk':    # NPCs that share a slot share its talk section: one chain, whoever stands there answers
+                d = self.npcs.get(h.arg) or {}
+                if d.get('entity') is not None and any(o.get('shares') and o['entity'] == d['entity'] for o in self.npcs.values()):
+                    key = next((k for k in out if k[0] == 'talk' and (self.npcs.get(k[1]) or {}).get('entity') == d['entity']), key)
             out.setdefault(key, []).append(h)
         return list(out.items())
 
@@ -998,6 +1030,13 @@ class Module:
             kw = d['kw']
             if d['species'] is None: raise self.err(d['node'], 'a new NPC needs its species')
             args = [f'species({d["species"]})', f'screen: {screen}' if len(on) == 1 else f'screen: [{", ".join(map(str, on))}]', f'slot: {d["slot"]}']
+            if d.get('shares'):                                     # a second species in a held slot: its spawn and its presence rule only
+                out.append(f'place({", ".join(args)}, share: true);    // @py {d["node"].lineno}')
+                at = isinstance(kw.get('autotalk'), ast.Constant) and kw['autotalk'].value is True
+                for one in on:
+                    pres.setdefault(one, []).append((f'npc species({d["species"]}) slot {d["slot"]}{" autotalk" if at else ""} when {self.presence(kw["when"])};',
+                                                     f'    // @py {d["node"].lineno}'))
+                continue
             if 'at' in kw:
                 at = kw['at']
                 if not (isinstance(at, ast.Tuple) and len(at.elts) == 2): raise self.err(at, 'at=(x, z)')

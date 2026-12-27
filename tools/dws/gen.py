@@ -183,8 +183,8 @@ class Program(Ext):
                         had = self.b.city[blk].get(scr)
                         if had is None: continue
                         if had['lets'] or sc['lets']: raise err(it, f'screen {scr}: a presence block with `let` names is declared twice')
-                        twice = {r[0] for r in had['npcs']} & {r[0] for r in sc['npcs']}
-                        if twice: raise err(it, f'screen {scr} slot {min(twice)}: two presence rules')
+                        twice = {r[:2] for r in had['npcs']} & {r[:2] for r in sc['npcs']}      # (a slot a mod shares has one rule per species: npc(shares=True))
+                        if twice: raise err(it, f'screen {scr} slot {min(twice)[0]}: two presence rules')
                     continue
                 if blk in self.b.city: raise err(it, f'city: "{blk}" is declared twice (in two city {{ }} declarations)')
             for blk, v in it.spec.items():
@@ -980,6 +980,7 @@ class Program(Ext):
         if a['facing'] is not None: stats['rotY'] = a['facing'] % 4096    # the heading it is placed with (0 = +Z, 1024 = +X, 2048 = -Z, 3072 = -X)
         if a['still']: stats['still'] = True                              # a new slot: no path of its template, it stands where it is put
         if a['section'] is not None: stats['section'] = a['section']      # a new slot's talk section (default 5 + slot)
+        if a['share']: stats['share'] = True                              # a second species in a slot another NPC holds: only its spawn (place_digimon)
         if a['map'] is not None:                                          # the screen's .MAP is the mod's own file (a new screen)
             # SCREEN_CONTENT is the current build's generated maps. Authored
             # new_screen paths may name a developer's build/what-the-island-forgot-maps folder.
@@ -991,7 +992,7 @@ class Program(Ext):
                 raise err(call, f'place(): map "{a["map"]}" not found (a path from the repository root)', 'build the map file first')
             stats['map'] = path
         dig = a['species']
-        if dig >= 180 and BE._species:
+        if dig >= 180 and BE._species and not a['share']:
             for k, v in BE._species.wild_stats(dig).items(): stats.setdefault(k, v)
         for scr in a['screen']:                        # one screen, or a list (`const TOP = [168, 169];`): the same slot on each
             self.b.placements.append((scr, a['slot'], dig, dict(stats), call.pos, a['like']))
@@ -1211,4 +1212,4 @@ BUILTINS = {
 }
 PLACE_SPEC = [('species', 'species', REQ), ('screen', 'ints', REQ), ('slot', 'int', REQ), ('at', 'tuple2', None), ('section', 'int', None),
               ('like', 'int', None), ('hp', 'int', None), ('mp', 'int', None), ('off', 'int', None), ('def', 'int', None),
-              ('speed', 'int', None), ('brain', 'int', None), ('bits', 'int', None), ('range', 'int', None), ('still', 'bool', None), ('facing', 'int', None), ('map', 'str', None)]
+              ('speed', 'int', None), ('brain', 'int', None), ('bits', 'int', None), ('range', 'int', None), ('still', 'bool', None), ('facing', 'int', None), ('map', 'str', None), ('share', 'bool', None)]
