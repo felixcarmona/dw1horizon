@@ -9,11 +9,19 @@ hookmon = tavern.npc(Species.Hookmon, at=(-900, -500), still=True, hp=3000, mp=1
                      when=clock.hour >= 20 or clock.hour < 5)
 
 
-def one_hour_to_five():
-    if clock.hour != 5:
+def to_half_past_five():
+    # the game's own skip, hour by hour (food, poop and care stand still), to the first 04:mm or 05:mm before 05:30 ...
+    while True:
+        if clock.hour == 4 or clock.hour == 5 and clock.minute < 30:
+            break
         raw.store_date(date_year)
         raw.add_minutes_to_date_at(date_year, 60)
         raw.advance_to_date_at(date_year)
+    # ... then on to 05:30 of that day
+    raw.store_date(date_year)
+    raw.set_pstat(date_hour, 5)
+    raw.set_pstat(date_minute, 30)
+    raw.advance_to_date_at(date_year)
 
 
 @octomon.on_talk(when=not trigger(BAIT), scene=True)
@@ -35,34 +43,10 @@ def octomon_sleep():
     say("Stay and sleep. I'll wake you before the sun is up.")
     if ask(yes="Sleep until dawn", no="Not yet"):
         fade_to_white(1000)
-        # the clock runs hour by hour to the first hour of 5 (the game's own skip: food, poop and care stand still)
-        one_hour_to_five()
-        one_hour_to_five()
-        one_hour_to_five()
-        one_hour_to_five()
-        one_hour_to_five()
-        one_hour_to_five()
-        one_hour_to_five()
-        one_hour_to_five()
-        one_hour_to_five()
-        one_hour_to_five()
-        one_hour_to_five()
-        one_hour_to_five()
-        one_hour_to_five()
-        one_hour_to_five()
-        one_hour_to_five()
-        one_hour_to_five()
-        one_hour_to_five()
-        one_hour_to_five()
-        one_hour_to_five()
-        one_hour_to_five()
-        one_hour_to_five()
-        one_hour_to_five()
-        one_hour_to_five()
-        one_hour_to_five()
+        to_half_past_five()
         partner.add(hp=300)
         partner.add(mp=300)
-        partner.sub(tiredness=5)
+        partner.set(tiredness=0)
         trigger(DAWN).set()
         fade_from_white(1000)
         say("Up. It's getting light. And I heard splashing on the pier.")

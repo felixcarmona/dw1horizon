@@ -116,7 +116,7 @@ def the_net():
             take_picked()
             narrator.say("You left the sardine in the net.")
             trigger(BAIT).set()
-            if clock.hour >= 5 and clock.hour < 8:
+            if clock.hour == 5 and clock.minute >= 30 or clock.hour == 6 or clock.hour == 7:
                 trigger(DAWN).set()
                 narrator.say("Something splashes by the net...")
         elif pick is Picked.EMPTY or pick is Picked.CANCELLED:
