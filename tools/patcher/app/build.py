@@ -9,8 +9,8 @@ build/desktop/dist/Horizon Patcher.app (macOS). A folder, not one file: every Py
 and its workers) is this program again, and a one-file program would unpack itself to a temporary folder each time.
 
 The whole standard library goes in, not only what the app imports: the release package's bundle (tools/derive and
-the importers) runs in this Python and imports what it needs. Needs PyInstaller (and certifi on macOS: a frozen
-macOS Python has no certificate folder) in the Python that runs this; nothing of it is a dependency of the repository.
+the importers) runs in this Python and imports what it needs. Needs PyInstaller (and certifi: a frozen
+macOS Python has no certificate folder and Windows' store can lack a root) in the Python that runs this; nothing of it is a dependency of the repository.
 """
 import argparse
 import json
@@ -108,8 +108,7 @@ def spec(work, a, ver):
     if a.player and sys.platform != 'darwin':      # Horizon Play (tools/player/build.py --out DIR); macOS: nest_player
         datas.append((os.path.abspath(a.player), 'player'))
     hidden = stdlib_modules() + ['desktop', 'selftest', 'make_cli', 'dwpatch', 'make_icons', 'apk', 'ipa', 'setup_exe', 'mac_app', 'linux_run']
-    if sys.platform == 'darwin':
-        hidden.append('certifi')
+    hidden.append('certifi')      # its cacert.pem comes with the PyInstaller hook; every platform: see desktop.ssl_context
     icon = None if sys.platform.startswith('linux') else os.path.join(icons, 'icon.ico' if os.name == 'nt' else 'icon.icns')
     vfile = os.path.join(work, 'version.txt')
     version_file(vfile, ver)

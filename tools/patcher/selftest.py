@@ -233,7 +233,14 @@ def main(argv):
             n = desktop.ssl_context().cert_store_stats().get('x509_ca', 0)
             ctx = desktop.ssl_context()
             assert n or ctx.get_ca_certs() or os.name == 'nt', 'no CA certificates'
-            return f'{n} CA certificates loaded'
+            try:
+                import certifi
+                assert os.path.exists(certifi.where()), 'certifi bundle missing'
+                extra = ' (certifi loaded)'
+            except ImportError:
+                assert not getattr(sys, 'frozen', False), 'certifi not bundled in the app'
+                extra = ' (no certifi)'
+            return f'{n} CA certificates loaded{extra}'
         ok &= check('TLS certificates', tls)
 
         shipped = os.path.join(sys._MEIPASS, 'native') if getattr(sys, '_MEIPASS', None) else None

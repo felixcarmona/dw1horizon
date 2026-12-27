@@ -252,7 +252,7 @@ jobs:
       - name: Build
         shell: bash
         run: |
-          python -m pip install --disable-pip-version-check $PYINSTALLER
+          python -m pip install --disable-pip-version-check $PYINSTALLER certifi==2026.10.23
           python tools/patcher/app/build.py ${RELEASE_TAG:+--version "$RELEASE_TAG"} --player "$RUNNER_TEMP/Horizon Play" \
             ${NATIVE:+--native "$NATIVE"}
           if [ -n "$NATIVE" ]; then ls "build/desktop/dist/Horizon Patcher/_internal/native/" | grep -q '^dwnative\.'; fi
@@ -578,7 +578,7 @@ jobs:
         run: python tools/player/build.py --out "$RUNNER_TEMP/Horizon Play" --work "$RUNNER_TEMP/player"
       - name: Build
         run: |
-          python -m pip install --disable-pip-version-check $PYINSTALLER
+          python -m pip install --disable-pip-version-check $PYINSTALLER certifi==2026.10.23
           python tools/patcher/app/build.py ${RELEASE_TAG:+--version "$RELEASE_TAG"} --player "$RUNNER_TEMP/Horizon Play" \
             ${NATIVE:+--native "$NATIVE"}
           D="build/desktop/dist/Horizon Patcher"
