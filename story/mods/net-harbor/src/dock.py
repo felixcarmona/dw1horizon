@@ -39,7 +39,7 @@ def hookmon_rod():
     sound(0, 7)
     have_old_fishrod.set()
     old_fishrod_picked_up.set()
-    narrator.say("You received a fishing rod.")
+    narrator.say("Received a fishing rod.")
     say("Stand at the edge, face the water, and FISH. Your partner has to be awake for it.")
 
 

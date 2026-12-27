@@ -79,46 +79,46 @@ def sea_find():
     roll = random.roll(99)
     if roll <= 19:
         give(Item.Digisardine)
-        narrator.say("You received a {item Item.Digisardine}.")
+        narrator.say("Received a {item Item.Digisardine}.")
     elif roll <= 39:
         give(Item.Digimackerel)
-        narrator.say("You received a {item Item.Digimackerel}.")
+        narrator.say("Received a {item Item.Digimackerel}.")
     elif roll <= 51:
         give(Item.MPFloppy)
-        narrator.say("You received an {item Item.MPFloppy}.")
+        narrator.say("Received an {item Item.MPFloppy}.")
     elif roll <= 64:
         give(Item.MedRecovery)
-        narrator.say("You received a {item Item.MedRecovery}.")
+        narrator.say("Received a {item Item.MedRecovery}.")
     elif roll <= 69:
         give(Item.Bandage)
-        narrator.say("You received a {item Item.Bandage}.")
+        narrator.say("Received a {item Item.Bandage}.")
     elif roll <= 74:
         give(Item.Medicine)
-        narrator.say("You received a {item Item.Medicine}.")
+        narrator.say("Received a {item Item.Medicine}.")
     elif roll <= 79:
         give(Item.PortPotty)
-        narrator.say("You received a {item Item.PortPotty}.")
+        narrator.say("Received a {item Item.PortPotty}.")
     elif roll <= 89:
         give(Item.Digituna)
-        narrator.say("You received a {item Item.Digituna}.")
+        narrator.say("Received a {item Item.Digituna}.")
     elif roll <= 96:
         give(Item.Restore)
-        narrator.say("You received a {item Item.Restore}.")
+        narrator.say("Received a {item Item.Restore}.")
     else:
         say("Look at this! Something rare from the deep.")
         roll = random.roll(3)
         if roll == 0:
             give(Item.RedShell)
-            narrator.say("You received a {item Item.RedShell}.")
+            narrator.say("Received a {item Item.RedShell}.")
         elif roll == 1:
             give(Item.HardScale)
-            narrator.say("You received a {item Item.HardScale}.")
+            narrator.say("Received a {item Item.HardScale}.")
         elif roll == 2:
             give(Item.Waterbottle)
-            narrator.say("You received a {item Item.Waterbottle}.")
+            narrator.say("Received a {item Item.Waterbottle}.")
         else:
             give(Item.CoralCharm)
-            narrator.say("You received a {item Item.CoralCharm}.")
+            narrator.say("Received a {item Item.CoralCharm}.")
 
 
 @divermon.on_talk(scene=True)

@@ -53,7 +53,7 @@ def give_bait_back():
     if trigger(GIZ_A_DOWN) and trigger(GIZ_B_OUT) and not trigger(BAIT_RETURNED):
         otamamon.say("Here. Your fish. It's bitten. Only a little.")
         give(Item.Digisardine)
-        narrator.say("You received a {item Item.Digisardine}.")
+        narrator.say("Received a {item Item.Digisardine}.")
         trigger(BAIT_RETURNED).set()
 
 

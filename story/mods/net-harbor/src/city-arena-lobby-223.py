@@ -93,7 +93,7 @@ def crab_board():
             say("All six sea records on the board! This is for you.")
             trigger(PRIZE_CHARM).set()
             give(Item.CoralCharm)
-            narrator.say("You received a {item Item.CoralCharm}.")
+            narrator.say("Received a {item Item.CoralCharm}.")
 
 
 @crabmon.on_talk(scene=True)

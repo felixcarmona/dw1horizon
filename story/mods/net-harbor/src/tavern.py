@@ -43,7 +43,7 @@ def octomon_clue():
     if not trigger(ANCHOVY_GIVEN) and not has(Item.Digisardine) and not has(Item.Digianchovy):
         say("Looking for bait? One fish left. It was my dinner. Take it.")
         give(Item.Digianchovy)
-        narrator.say("You received a {item Item.Digianchovy}.")
+        narrator.say("Received a {item Item.Digianchovy}.")
         trigger(ANCHOVY_GIVEN).set()
 
 
@@ -87,7 +87,7 @@ def party():
     hookmon.say("A captain pays his debts. And my boat is your boat.")
     give(bits=5000)
     give(Item.AbyssScale)
-    narrator.say("You received 5000 bits and an Abyss Scale.")
+    narrator.say("Received 5000 bits and an Abyss Scale.")
     narrator.say(page("{color 7}Gesomon{color 1}, from the kitchen:", "They've got me washing up.", "Thirty-four nets,", "thirty-four days."))
     trigger(PEACE).set()
 
