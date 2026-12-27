@@ -71,7 +71,7 @@ and the imported flyer sweep are recorded in [field-hover.md](field-hover.md).
 **Battle slots stay the source game's own; field slots are ours.** For an imported species, slots 0x21-0x24 hold the clips
 the source game made for the fight, and our field work (slots 0-4) never aliases them: a generator or delta that wants a
 battle slot to equal a field clip is a defect (the exceptions are species whose source game has no movement clips at
-all: the 0x23/0x24 of LadyDevimon, Aquilamon, Lillymon and Quetzalmon, below), and `tools/models/battle_restore.py` takes the importer's clip back
+all: the 0x23/0x24 of LadyDevimon, Aquilamon, Lillymon and Quetzalmon, below, and the sixteen species of "Battle walk and run at the field pace"), and `tools/models/battle_restore.py` takes the importer's clip back
 (retimed to the length the slot has now: idles keep their speed and repeat whole cycles, movement keeps its root travel
 and its no-lunge rule, a one-shot clip such as a victory or a technique stays one-shot and holds its last pose). Byte-identity of slots 0-4 and the mesh is proved per species before the delta is stored. An original that sits far off
 the natural stance (torso tipped back, head looking up) is corrected with a constant pitch of its own bones (`pitch`), which
@@ -138,7 +138,7 @@ tired idle leaned back, 49 degrees down to 20; the stiff tail wags 6 degrees), S
 168 down to 20 with the thighs and head turned) and 0x24 (the thighs turned out 25-30 degrees and the tail up: crossings 170
 down to 61 against main's 69), Woodmon 0x23 (the claw's one-tick snap smoothed, 0.38 down to 0.24)
 play the source's own clips now. SkullMammothmon 0x23 was left out at first (all three rebuilt were 1382 B over the resident
-buffer, 101734 B after exact compaction); it now ships too, see "Last gaps" below. Floramon 0x24 is the source's run at the 61 ticks the slot has (row `"36": ticks 61`, shipped). Garbagemon's
+buffer, 101734 B after exact compaction); it now ships too, see "Last gaps" below. Floramon's 0x24 was the source's run at the 61 ticks the slot has (13 units a tick), now the field run, see "Battle walk and run at the field pace" below. Garbagemon's
 0x22-0x24 are the source's clips with the can held at its attachment (`garbagemon.py`): only the can's bone differs, so there is
 nothing to restore.
 **Last gaps.** Datamon 0x21, SkullMammothmon 0x23, Snimon 0x24 and Gallantmon 0x24 are now the source's clips; each passes
@@ -155,9 +155,47 @@ main 12) 102,256 rebuilt, 101,536 exact; tolerance 3 on clips 21, 43, 44 and 60:
 lossy compaction moves no bone more than 5 units (0.44 degrees) nor any root by more than 5 units. Divermon 0x23 stays main's:
 the source's walk fails `battle_qa` (the rear legs 15-17 are still, 0.000 heights against the field gait's 0.103), and even with
 the 17-tick row it needs 101,426 B (101,204 B at tolerance 5, 852 B over; all 14 technique slots are reachable, nothing to
-drop). Floramon 0x24 already shipped (61 ticks, `battle_qa` pass on main).
+drop).
 Her battle walk and run (0x23, 0x24) play her flight walk and run (23 and 19 ticks, 16 and 36 units a tick, as the natives' do): the source game has no movement clips and the importer's were the field twins, which an earlier restore had stretched to 94 ticks (6 and 11 units a tick, a crawl).
-Aquilamon (0x23/0x24: 71 and 45 ticks, 19 and 38 units a tick, was 89 ticks at 4 and 12), Lillymon (23 and 19 ticks, 17.5 and 39, was 65 ticks at 8 and 15) and Quetzalmon (their flights of 49 and 21 ticks, 16 and 38, was 92 ticks at 4 and 8) had the same defect and the same fix: their battle walk and run share the field walk's and run's streams (`field_animations/aquilamon.py --battle-current`, `lillymon_flight.BATTLE`, `quetzalmon_flight.BATTLE`; the rows of their battle slots 35 and 36 left `battle-rebuilds.json`).
+Aquilamon (0x23/0x24: 71 and 45 ticks, 19 and 38 units a tick, was 89 ticks at 4 and 12), Lillymon (17 and 14 ticks after her size pass, 17.5 and 39.2, was 65 ticks at 8 and 15; see the section below for why the size pass had left her run at 28) and Quetzalmon (their flights of 49 and 21 ticks, 16 and 38, was 92 ticks at 4 and 8) had the same defect and the same fix: their battle walk and run share the field walk's and run's streams (`field_animations/aquilamon.py --battle-current`, `lillymon_flight.BATTLE`, `quetzalmon_flight.BATTLE`; the rows of their battle slots 35 and 36 left `battle-rebuilds.json`).
+
+### Battle walk and run at the field pace
+
+A Digimon closes on its target with slot 0x24 (run), or 0x23 (walk) when poisoned or at 20 % HP or less; the speed is the
+clip's root Z travel per tick. The native Rookies run at about 45 units a tick, but sixteen imported models kept the
+importer's battle run, 13 to 30 units a tick. `tools/models/battle_movement.py` is the last stage of `species_file` (after
+movement sounds and care idles, which would otherwise give the slots programs of their own again): for the species listed in
+`content/models/imports/battle-movement.json` it points slots 35 and 36 at the field walk (slot 2) and field run (slot 4)
+programs, checks that only those slots changed and the mesh did not, and checks the resident animation buffer (100,352 B).
+Slots 2 and 4 stay byte-identical. The rows of those slots in `battle-rebuilds.json` are gone, and `battle_qa` takes the
+listed slots out of its fidelity-to-source check.
+
+| Species | 0x24 was, now | 0x23 was, now |
+|---|---|---|
+| Floramon 273 | 13.0, 39.0 | 20.4, 16.0 |
+| Armadillomon 185 | 13.9, 45.0 | 7.8, 22.0 |
+| Starmon 243 / SuperStarmon 244 | 19.1 / 23.8, 31.7 | 19.1 / 23.8, 14.2 / 14.3 |
+| Datamon 294 | 19.4, 36.0 | 8.9, 15.0 |
+| Crabmon 284 | 21.2, 36.5 | 12.3, 15.1 |
+| Thundermon 252 | 24.4, 36.0 | 10.8, 16.0 |
+| Tapirmon 287 | 25.6, 38.0 | 8.8, 16.0 |
+| Plesiomon 271 | 25.7, 38.2 | 14.5, 22.1 |
+| Deramon 286 | 27.3, 38.0 | 13.7, 16.0 |
+| Wormmon 183 | 27.4, 35.5 | 9.3, 15.5 |
+| ShellNumemon 231 | 27.8, 34.1 | 15.7, 19.7 |
+| BlackGatomon 222 / Gatomon 234 | 27.9 / 29.1, 38.0 | 13.9 / 14.5, 15.0 |
+| Ebidramon 305 | 28.6, 40.0 | 25.4, 22.0 |
+| Syakomon 283 | 29.8, 38.0 | 15.3, 16.0 |
+| Lillymon 209 | 28.3, 39.2 | 12.7, 17.5 |
+
+Starmon and SuperStarmon have a field run of only 31.7, so they gain less than the rest.
+
+Lillymon is not in the manifest: her battle slots already shared the field streams (`lillymon_flight.BATTLE`) and 39 units a
+tick was documented, but `resize.resize_with_pace` rewrote slots 2, 3 and 4 as new retimed programs and left 35 and 36 on the
+old stream, merely scaled by the size factor (39.2 x 0.7276 = 28.5). A `sizes.json` row with `"battle_moves": "field"` now
+keeps 35 and 36 on the retimed programs. It is opt-in: Aquilamon 188, MagnaAngemon 206, VenomMyotismon 212, AeroVeedramon 213,
+Devidramon 216 (slot 36), Apemon 227 (slot 35) and SaberLeomon 258 are sized the same way, share the streams in their base
+model and lose the sharing in the size pass, and are not changed here.
 
 Rebuilt battle clips (the source's own movement, repaired with the operations in `tools/models/clip_repair.py`, rows in
 `content/models/imports/battle-rebuilds.json`): the movement and run clips of Veemon (0x23/0x24), MetalGarurumon
