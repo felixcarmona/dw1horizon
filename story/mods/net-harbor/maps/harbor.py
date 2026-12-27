@@ -84,7 +84,7 @@ SCREENS = [
         'labels': [('SHIPYARD', 40, 70), ('HULL', 290, 230), ('→ PLAZA', 380, 480)],
         'exits': [{'warp': 0, 'box': [270, 480, 370, 511], 'spawn': [320, 410], 'face': [320, 200], 'target': [301, 2]}],
     },
-    {   # 304 Reef: a plateau with a neck south (Breakwater) and one east (the cave; always open for now)
+    {   # 304 Reef: a plateau with a neck south (Breakwater) and one east (the cave, past the tide gate: step 0 on the neck)
         'id': 304, 'name': 'reef', 'file': 'REEF01', 'donor': 'MAYO00', 'blocks': (5, 6), 'regions': WATERSIDE,
         'water': [rect(0, 0, 640, 768)],
         'floor': [rect(110, 180, 540, 620), rect(260, 610, 380, 767), rect(530, 300, 639, 430)],
@@ -92,6 +92,9 @@ SCREENS = [
         'labels': [('REEF', 120, 140), ('→ BREAKWATER', 250, 700), ('→ CAVE (low tide)', 380, 250)],
         'exits': [{'warp': 0, 'box': [250, 735, 390, 767], 'spawn': [320, 660], 'face': [320, 400], 'target': [307, 1]},
                   {'warp': 1, 'box': [600, 300, 639, 430], 'spawn': [480, 365], 'face': [200, 365], 'target': [305, 0]}],
+        # step 0: the tide gate across the east neck; use 1: the giant hook by the arch; use 2: the pools (the plate)
+        'triggers': [{'kind': 'step', 'k': 0, 'box': [548, 300, 585, 430]}, {'kind': 'use', 'k': 1, 'box': [495, 270, 530, 300]},
+                     {'kind': 'use', 'k': 2, 'box': [270, 370, 320, 410]}],
     },
     {   # 305 Cave mouth: a wide passage west-east
         'id': 305, 'name': 'cave-mouth', 'file': 'COVE01', 'donor': 'TUNN07', 'blocks': (7, 4), 'regions': NEUTRAL,
@@ -107,6 +110,7 @@ SCREENS = [
         'blocked': [rect(300, 270, 340, 310)],
         'labels': [('DEEP GROTTO', 220, 100), ('← GALLERY', 40, 450)],
         'exits': [{'warp': 0, 'box': [0, 260, 30, 340], 'spawn': [140, 300], 'face': [450, 300], 'target': [308, 1]}],
+        'triggers': [{'kind': 'use', 'k': 1, 'box': [190, 240, 290, 275]}],     # use 1: the shore of the pool
     },
     {   # 307 Breakwater: a causeway with a platform, from the Plaza north to the Reef
         'id': 307, 'name': 'breakwater', 'file': 'BRKW01', 'donor': 'MAYO02_2', 'blocks': (5, 6), 'regions': WATERSIDE,
@@ -123,6 +127,7 @@ SCREENS = [
         'labels': [('SEA CAVE GALLERY', 330, 130), ('← COVE', 40, 450), ('GROTTO →', 780, 450)],
         'exits': [{'warp': 0, 'box': [0, 240, 30, 360], 'spawn': [120, 300], 'face': [500, 300], 'target': [305, 1]},
                   {'warp': 1, 'box': [866, 240, 896, 360], 'spawn': [776, 300], 'face': [400, 300], 'target': [306, 0]}],
+        'triggers': [{'kind': 'step', 'k': 0, 'box': [800, 170, 860, 440]}],    # step 0: the tremor, before the way to the Grotto
     },
 ]
 

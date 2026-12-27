@@ -70,3 +70,19 @@ def giz_b_hiding():
 @giz_b.on_talk(scene=True)
 def giz_b_out():
     say("Don't ring it again. Please.")
+
+
+# The tide (as on the Reef: the bell rings once, the first time the tamer is out on the port at 16:00-03:59 after the
+# gang's fight), and things on the ground
+@plaza.on_enter
+def plaza_enter():
+    if trigger(GANG) and not trigger(LOW_TIDE) and (clock.hour >= 16 or clock.hour < 4):
+        sound(0, 15)
+        narrator.say("DONG... DONG... The bell. The tide is going out.")
+        trigger(LOW_TIDE).set()
+    roll = random.roll(99)
+    if roll <= 29:
+        spawn_item(Item.Digimushrm, at=(-1300, -1500))
+    roll = random.roll(99)
+    if roll <= 19:
+        spawn_item(Item.Digianchovy, at=(1300, -1450))

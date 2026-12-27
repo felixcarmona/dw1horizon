@@ -1,12 +1,17 @@
-# The Torn Net (302): Octomon, the third clue, the sleep until dawn; Hookmon at night.
+# The Torn Net (302): Octomon, the third clue, the sleep until dawn; Hookmon at night. After the anchor: the party (Hookmon
+# waits at any hour), then Octomon's three fish and his move to File City; from then on Gesomon runs the place.
 from dw import *
+from dw.names import *
 from .state import *
 
 tavern = new_screen(302, map="build/net-harbor-maps/screens/TAVN01.MAP")
 
-octomon = tavern.npc(Species.Octomon, at=(0, -100), still=True, hp=3000, mp=1000, offense=300, defense=300, speed=300, brain=100, bits=0, range=0)
+octomon = tavern.npc(Species.Octomon, at=(0, -100), still=True, hp=3000, mp=1000, offense=300, defense=300, speed=300, brain=100, bits=0, range=0,
+                     when=not trigger(OCTO_JOINED))
 hookmon = tavern.npc(Species.Hookmon, at=(-900, -500), still=True, hp=3000, mp=1000, offense=300, defense=300, speed=300, brain=100, bits=0, range=0,
-                     when=clock.hour >= 20 or clock.hour < 5)
+                     when=trigger(ANCHOR) and not trigger(PEACE) or clock.hour >= 20 or clock.hour < 5)
+gesomon = tavern.npc(Species.Gesomon, at=(0, -100), still=True, hp=3000, mp=1000, offense=300, defense=300, speed=300, brain=100, bits=0, range=0,
+                     when=trigger(OCTO_JOINED))
 
 
 def to_half_past_five():
@@ -50,6 +55,10 @@ def octomon_sleep():
         trigger(DAWN).set()
         fade_from_white(1000)
         say("Up. It's getting light. And I heard splashing on the pier.")
+        # breakfast: the night's skip leaves the partner hungry, and an empty stomach left alone is a care mistake later
+        say("But first, breakfast. Nobody chases thieves on an empty stomach.")
+        partner.add(energy=40)
+        partner.play(11, wait=True)
 
 
 @octomon.on_talk(when=trigger(DAWN) and not trigger(GANG), scene=True)
@@ -57,9 +66,96 @@ def octomon_dawn():
     say("Splashing on the pier. Go and look.")
 
 
-@octomon.on_talk(scene=True)
+@octomon.on_talk(when=trigger(GANG) and not trigger(ANCHOR), scene=True)
 def octomon_after():
     say("Seaweed soup. The port is quiet now. Good.")
+    say("Quiet, but the nets are still empty. Whatever sinks the boats is still out there.")
+
+
+# The party: the anchor is back on the wall (talking to either of them)
+def party():
+    octomon.say("At last I've got something to put in the pot!")
+    hookmon.say("Look at the wall! LOOK at it!")
+    narrator.say("The anchor hangs in its place again.")
+    hookmon.say("A captain pays his debts. And my boat is your boat.")
+    give(bits=5000)
+    give(Item.AbyssScale)
+    narrator.say("You received 5000 bits and an Abyss Scale.")
+    narrator.say(page("{color 7}Gesomon{color 1}, from the kitchen:", "They've got me washing up.", "Thirty-four nets,", "thirty-four days."))
+    trigger(PEACE).set()
+
+
+@octomon.on_talk(when=trigger(ANCHOR) and not trigger(PEACE), scene=True)
+def octomon_party():
+    party()
+
+
+# Octomon's errand: one of each, asked once, then given one at a time
+@octomon.on_talk(when=trigger(PEACE) and not trigger(OCTO_ASKED), scene=True)
+def octomon_asks():
+    say("Know how many eat here? Nine. Always the same nine. And they all like the same thing.")
+    say("The Captain says lots of folk live in your city. And they eat meat every day. Only meat!")
+    say("Bring me one of each: sardine, mackerel and tuna. If a dish worth the trip comes of it, I'm going.")
+    say("Tuna won't bite just anything. Use a mackerel.")
+    trigger(OCTO_ASKED).set()
+
+
+@octomon.on_talk(when=trigger(OCTO_ASKED), scene=True)
+def octomon_pot():
+    say("Sardine, mackerel, tuna. What have you got?")
+    pick = pick_item(food=True)
+    if pick == Item.Digisardine:
+        if trigger(OCTO_SARDINE):
+            say("That one's already in my pot.")
+        else:
+            take_picked()
+            trigger(OCTO_SARDINE).set()
+            say("A sardine. In it goes.")
+    elif pick == Item.Digimackerel:
+        if trigger(OCTO_MACKEREL):
+            say("That one's already in my pot.")
+        else:
+            take_picked()
+            trigger(OCTO_MACKEREL).set()
+            say("A mackerel. In it goes.")
+    elif pick == Item.Digituna:
+        if trigger(OCTO_TUNA):
+            say("That one's already in my pot.")
+        else:
+            take_picked()
+            trigger(OCTO_TUNA).set()
+            say("A tuna! In it goes. Mind your fingers.")
+    elif pick is Picked.EMPTY or pick is Picked.CANCELLED:
+        say("Come back with fish from the sea.")
+    else:
+        say("Not that. Sardine, mackerel and tuna, from the sea.")
+    if trigger(OCTO_SARDINE) and trigger(OCTO_MACKEREL) and trigger(OCTO_TUNA):
+        say("...Try it.")
+        partner.add(energy=35)
+        partner.add(happiness=10)
+        partner.play(11, wait=True)
+        narrator.say("{partner} eats. Its eyes light up.")
+        say("That's settled. Gesomon, the Tavern is yours. Don't burn it down.")
+        narrator.say(page("{color 7}Gesomon{color 1}, from the kitchen:", "Mine? MINE? ...And the nets?"))
+        say("Those too.")
+        trigger(OCTO_JOINED).set()
+        send_to_city(line="Octomon joined File City!", species=Species.Octomon, prosperity=2)
+
+
+@gesomon.on_talk(scene=True)
+def gesomon_tavern():
+    say("Welcome to The Torn Net! I tore them myself, so I earned the name.")
+
+
+@hookmon.on_talk(when=trigger(ANCHOR) and not trigger(PEACE), scene=True)
+def hookmon_party():
+    party()
+
+
+@hookmon.on_talk(when=trigger(PEACE), scene=True)
+def hookmon_fatty():
+    say("See her? Fatty. Back where she belongs. The best anchor on this sea.")
+    say("Mind you, she's not going in the water again. Ever.")
 
 
 @hookmon.on_talk(scene=True)

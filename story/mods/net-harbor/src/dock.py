@@ -136,13 +136,43 @@ def hookmon_before():
         say("Ask anyone you like. Each one will tell you a different nonsense.")
     else:
         say("The Tavern's soup is hot. The net is empty. That's the whole port.")
+    sail_home()
 
 
-@hookmon.on_talk(when=trigger(GANG), scene=True)
+@hookmon.on_talk(when=trigger(GANG) and not trigger(ANCHOR), scene=True)
 def hookmon_after():
     say("In MY shipyard? No wonder the ropes kept going missing!")
     say("And it wasn't them sinking the boats? Ha! A monster! I SAID so!")
     say("I'd go with you, but somebody has to watch this lot.")
+    sail_home()
+
+
+@hookmon.on_talk(when=trigger(ANCHOR) and not trigger(PEACE), scene=True)
+def hookmon_tonight():
+    say("Tonight! At the Tavern! Go on, they're waiting!")
+    sail_home()
+
+
+@hookmon.on_talk(scene=True)
+def hookmon_peace():
+    say("Nets out past the rocks, and the fish come to us. What a sea!")
+    sail_home()
+
+
+# The way home: Hookmon's boat to Coela Point, free; after the party, Whamon too, if he lives in File City (he waits
+# off the pier and puts the tamer down at his own dock).
+def sail_home():
+    if trigger(PEACE) and recruited(Species.Whamon):
+        match choose(a="Boat to Coela Point", b="Whamon to File City", c="Stay"):
+            case "a":
+                warp(Screen.coela_point, entry=0)
+            case "b":
+                say("Whamon's waiting past the breakwater. Big fellow. He'll take you.")
+                warp(Screen.file_city_168, entry=6)
+            case _:
+                pass
+    elif ask(yes="Boat to Coela Point", no="Stay"):
+        warp(Screen.coela_point, entry=0)
 
 
 # ---- Crabmon: clues, then the board ----------------------------------------------------------------------------------
@@ -179,7 +209,7 @@ def crabmon_waits():
         say("That's not it.")
 
 
-# ---- The records board (after he has joined File City): crabmon.py holds it, so it moves with him in one place
+# ---- The records board (after he has joined File City): the block at the top holds it, so it moves with him in one place
 @crabmon.on_talk(when=trigger(JOINED), scene=True)
 def board():
     crab_board()
@@ -249,9 +279,13 @@ def otamamon_busy():
     say("Hurry up!")
 
 
-# ---- Things on the ground, as on the original's shores (rolled on every visit)
+# ---- The tide's bell (as on the Reef) and things on the ground, as on the original's shores (rolled on every visit)
 @dock.on_enter
 def dock_ground():
+    if trigger(GANG) and not trigger(LOW_TIDE) and (clock.hour >= 16 or clock.hour < 4):
+        sound(0, 15)
+        narrator.say("DONG... DONG... The bell in the Plaza. The tide is going out.")
+        trigger(LOW_TIDE).set()
     roll = random.roll(99)
     if roll <= 29:
         spawn_item(Item.Digimushrm, at=(-1300, -1300))
