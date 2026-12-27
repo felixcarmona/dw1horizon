@@ -866,7 +866,9 @@ def _import_rows(rows, mode, pal, W, H, pref, target):
     return out
 
 
-def import_png(map_path, tfs_path, png_path, out_path, new_palette=False):
+def import_png(map_path, tfs_path, png_path, out_path, new_palette=False, palette_from=None):
+    """palette_from (with new_palette): the PNGs whose pixels choose the new palette instead of png_path's own (an RGBA
+    one counts its opaque pixels only), so two backgrounds imported with the same list share one palette exactly."""
     m = MapFile(open(map_path, 'rb').read()); t = TfsFile(open(tfs_path, 'rb').read())
     W, H, orig = t.image_indices(m)
     w, h, mode, rows, pal = png_read(png_path)
@@ -877,9 +879,18 @@ def import_png(map_path, tfs_path, png_path, out_path, new_palette=False):
         # colour maps (time_of_day_model), or 1/0.7/0.7 and 0.5 like the updateTimeOfDay lights
         if mode == 'P': rows = [bytearray(b for v in r for b in pal[v]) for r in rows]
         hist = {}
-        for r in rows:
-            for i in range(0, len(r), 3):
-                k = (r[i] & 0xF8, r[i + 1] & 0xF8, r[i + 2] & 0xF8); hist[k] = hist.get(k, 0) + 1
+        sources = [(rows, 3)]
+        if palette_from:
+            sources = []
+            for p in palette_from:
+                _, _, pm, pr, pp = png_read(p, alpha=True)
+                if pm == 'P': pr = [bytearray(b for v in r for b in pp[v]) for r in pr]
+                sources.append((pr, 4 if pm == 'RGBA' else 3))
+        for src, step in sources:
+            for r in src:
+                for i in range(0, len(r), step):
+                    if step == 4 and r[i + 3] < 128: continue
+                    k = (r[i] & 0xF8, r[i + 1] & 0xF8, r[i + 2] & 0xF8); hist[k] = hist.get(k, 0) + 1
         day = median_cut(hist, 255) ; day = [(0, 0, 0)] + day[:255]   # index 0 = reserved black
         model = time_of_day_model(t, m); ncl_orig = len(t.cluts)
         def enc(c, stp_black=True):
