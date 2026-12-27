@@ -56,9 +56,11 @@ def the_anchor():
         boss.say("...Well. I did know. But it itched a lot.")
         trigger(ANCHOR).set()
         spawn(Species.Hookmon, slot=2)
-        hookmon.walk(-550, -350, wait=False)
+        hookmon.walk(250, 220, camera=True, wait=False)
         hookmon.say("I followed you! I wasn't going to let you take all the glo...!")
         hookmon.arrived()
+        camera.to(535, 320)                 # between him and the boss: both in sight for the rest
+        camera.arrived()
         hookmon.say("FATTY!")
         boss.say("That was yours? You threw it.")
         hookmon.say("...")
