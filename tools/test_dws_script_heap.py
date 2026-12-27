@@ -1,4 +1,5 @@
 """The heap check of what a screen's script loads on top of its MAPHEAD setup (tools/dws/backend.py script_heap_check)."""
+import os
 import sys
 import tempfile
 import unittest
@@ -48,6 +49,16 @@ class ScriptHeap(unittest.TestCase):
             Path(d, 'script_001.scn.txt').write_text('sec0:\n    END_SECTION\n')
             self.assertEqual({184: ['sec0:', 'IF trigger 5, else b1', 'LOAD_DIGIMON16 289', 'UNLOAD_ENTITY 6',
                                     'SET_DIGIMON 116, 1, 3', 'b1:', 'END_SECTION']}, BE.script_ops_of(d))
+
+    def test_without_a_model_archive_a_shortage_is_a_warning(self):
+        def short(mh, ops, report): raise BE.BackendError('screen 7: short', None)
+        with patch.object(BE, 'script_heap_check', short), patch.dict(os.environ):
+            os.environ.pop('DW_MODEL_ARCHIVE', None)
+            report = []
+            BE.script_heap_estimate('', {}, report)
+            self.assertTrue(report[0].startswith('warning: screen 7: short'))
+            os.environ['DW_MODEL_ARCHIVE'] = 'x'
+            with self.assertRaises(BE.BackendError): BE.script_heap_estimate('', {}, [])
 
     def test_a_load_past_the_free_heap_fails_the_build(self):
         # the setup holds 110; two more models reach 310 > 300
