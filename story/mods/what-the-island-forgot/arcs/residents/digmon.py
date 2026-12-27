@@ -8,7 +8,6 @@ tunnel = screen(Screen.drill_tunnel_24)
 digmon = tunnel.npc(Species.Digmon, at=(-2250, 1100), hp=1000, mp=1800, offense=250, defense=130, speed=80, brain=100, bits=300,
                     range=0, still=True, when=not recruited(Species.Digmon) or new_challenger == CH_DIGMON, alone=not recruited(Species.Digmon) or new_challenger == CH_DIGMON)
 
-
 # Resident challenges (content/tables/resident-challenges.json): once the game is beaten, the day Digmon is the challenger
 # and has not been beaten yet it waits here, stronger; any other day it is home.
 
@@ -37,6 +36,10 @@ def challenge():
 
 @digmon.on_talk
 def talk():
+    # With the tunnel job's dirt cart out (drill_tunnel_progress 3 and 4) it only says a line, as the original Goblimon do.
+    if drill_tunnel_progress >= 3:
+        say(t("digmon.cart"))
+        return
     if recruited(Species.Digmon):
         challenge()
     else:
