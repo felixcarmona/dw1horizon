@@ -20,7 +20,9 @@
           "Fixed the Techniques tab of the Status menu freezing for a Zudomon whose saved technique no longer exists in the list.",
           "Fixed arriving in the Ancient Speedy Regions from the Bone Field putting the Tamer inside Nanimon.",
           "Fixed a crash on some Android DuckStation builds when opening the Medals page or leaving the card machine and the shops.",
-          "Fixed the stats page shown at the start of a tournament fight not showing the Digimon's name."
+          "Fixed the stats page shown at the start of a tournament fight not showing the Digimon's name.",
+          "Fixed Horizon Play cutting off the top and bottom lines of the picture: it now shows the whole screen.",
+          "Fixed talking to Jijimon about Elecmon giving the Attribute Cups medal."
         ],
         "upgrade": "Saves from v0.0.15 work, and the required discs have not changed. Back up your memory card, boot the new disc from a fresh start and load the memory-card save; emulator save states do not carry across versions."
       },
@@ -40,7 +42,9 @@
           "Arreglado que la pestaña Técnicas del menú Estado se congelara con un Zudomon cuya técnica guardada ya no existe en la lista.",
           "Arreglado que llegar a la Zona Rápida Prehistórica desde Bone Field dejara al Tamer dentro de Nanimon.",
           "Arreglado un cierre del juego en algunas versiones de DuckStation para Android al abrir la página de Medallas o al salir de la máquina de cartas y de las tiendas.",
-          "Arreglado que la página de estadísticas que sale al empezar un combate de torneo no mostrara el nombre del Digimon."
+          "Arreglado que la página de estadísticas que sale al empezar un combate de torneo no mostrara el nombre del Digimon.",
+          "Arreglado que Horizon Play cortara las líneas superior e inferior de la imagen: ahora muestra la pantalla entera.",
+          "Arreglado que hablar con Jijimon sobre Elecmon diera la medalla de las Copas de Atributo."
         ],
         "upgrade": "Las partidas guardadas de la v0.0.15 funcionan, y los discos necesarios no han cambiado. Haz una copia de tu tarjeta de memoria, arranca el disco nuevo desde cero y carga la partida de la tarjeta; los estados de guardado del emulador no valen entre versiones."
       },
@@ -60,7 +64,9 @@
           "Corrigida a aba Técnicas do menu Status congelar com um Zudomon cuja técnica salva não existe mais na lista.",
           "Corrigido chegar à Região Veloz Antiga vindo do Bone Field deixar o Tamer dentro do Nanimon.",
           "Corrigido um travamento em algumas versões do DuckStation para Android ao abrir a página de Medalhas ou ao sair da máquina de cartas e das lojas.",
-          "Corrigida a página de estatísticas exibida no início de uma luta de torneio, que não mostrava o nome do Digimon."
+          "Corrigida a página de estatísticas exibida no início de uma luta de torneio, que não mostrava o nome do Digimon.",
+          "Corrigido o Horizon Play cortar as linhas de cima e de baixo da imagem: agora mostra a tela inteira.",
+          "Corrigido falar com o Jijimon sobre o Elecmon dar a medalha das Copas de Atributo."
         ],
         "upgrade": "Os saves da v0.0.15 funcionam, e os discos necessários não mudaram. Faça backup do seu memory card, inicie o disco novo do zero e carregue o save do memory card; os save states do emulador não valem entre versões."
       },
@@ -80,7 +86,9 @@
           "Correction de l'onglet Techniques du menu État qui se figeait avec un Zudomon dont la technique enregistrée n'existe plus dans la liste.",
           "Correction du Tamer qui se retrouvait dans Nanimon en arrivant dans les Régions rapides antiques depuis le Bone Field.",
           "Correction d'un plantage sur certaines versions de DuckStation pour Android en ouvrant la page des Médailles ou en quittant la machine à cartes et les boutiques.",
-          "Correction de la page de statistiques affichée au début d'un combat de tournoi, qui ne montrait pas le nom du Digimon."
+          "Correction de la page de statistiques affichée au début d'un combat de tournoi, qui ne montrait pas le nom du Digimon.",
+          "Correction de Horizon Play qui coupait les lignes du haut et du bas de l'image : il affiche maintenant tout l'écran.",
+          "Correction de la médaille des Coupes d'Attribut accordée en parlant d'Elecmon à Jijimon."
         ],
         "upgrade": "Les sauvegardes de la v0.0.15 fonctionnent, et les disques requis n'ont pas changé. Sauvegardez votre carte mémoire, démarrez le nouveau disque depuis zéro et chargez la sauvegarde de la carte ; les sauvegardes d'état de l'émulateur ne passent pas d'une version à l'autre."
       },
@@ -100,7 +108,9 @@
           "Der Reiter Techniken im Statusmenü fror bei einem Zudomon ein, dessen gespeicherte Technik nicht mehr in der Liste steht; das ist behoben.",
           "Wer von Bone Field in die Uralten Tempo-Regionen kam, landete mit dem Tamer mitten in Nanimon; das ist behoben.",
           "Ein Absturz in manchen Android-Versionen von DuckStation beim Öffnen der Medaillenseite oder beim Verlassen des Kartenautomaten und der Läden ist behoben.",
-          "Die Statistikseite zu Beginn eines Turnierkampfs zeigte den Namen des Digimon nicht an; das ist behoben."
+          "Die Statistikseite zu Beginn eines Turnierkampfs zeigte den Namen des Digimon nicht an; das ist behoben.",
+          "Horizon Play schneidet die obere und untere Bildzeile nicht mehr ab: Es zeigt jetzt den ganzen Bildschirm.",
+          "Behoben: Wer mit Jijimon über Elecmon sprach, bekam die Medaille der Attributpokale."
         ],
         "upgrade": "Spielstände der v0.0.15 funktionieren, und die benötigten Discs haben sich nicht geändert. Sichere deine Memory Card, starte die neue Disc von Grund auf und lade den Spielstand der Karte; Savestates des Emulators gelten nicht über Versionen hinweg."
       },
@@ -120,7 +130,9 @@
           "Corretta la scheda Tecniche del menu Stato che si bloccava con uno Zudomon la cui tecnica salvata non esiste più nell'elenco.",
           "Corretto l'arrivo nelle Antiche zone veloci da Bone Field, che metteva il Tamer dentro Nanimon.",
           "Corretto un crash in alcune versioni di DuckStation per Android aprendo la pagina delle Medaglie o uscendo dalla macchina delle carte e dai negozi.",
-          "Corretta la pagina delle statistiche mostrata all'inizio di uno scontro di torneo, che non mostrava il nome del Digimon."
+          "Corretta la pagina delle statistiche mostrata all'inizio di uno scontro di torneo, che non mostrava il nome del Digimon.",
+          "Corretto Horizon Play che tagliava le righe in alto e in basso dell'immagine: ora mostra tutto lo schermo.",
+          "Corretto il fatto che parlare con Jijimon di Elecmon desse la medaglia delle Coppe Attributo."
         ],
         "upgrade": "I salvataggi della v0.0.15 funzionano e i dischi richiesti non sono cambiati. Fai una copia della memory card, avvia il disco nuovo da zero e carica il salvataggio della card; gli stati salvati dell'emulatore non valgono tra versioni."
       },
@@ -140,7 +152,9 @@
           "保存されているわざがリストにもう存在しないズドモンで、ステータスメニューのわざタブがフリーズする問題を修正しました。",
           "ボーンフィールドから古代スピード地帯に入ると、テイマーがナニモンの中に出てしまう問題を修正しました。",
           "AndroidのDuckStationの一部のバージョンで、メダルのページを開いたときや、カードの販売機とショップから出たときにゲームが落ちる問題を修正しました。",
-          "トーナメントの試合の開始時に表示されるステータスのページに、デジモンの名前が出ない問題を修正しました。"
+          "トーナメントの試合の開始時に表示されるステータスのページに、デジモンの名前が出ない問題を修正しました。",
+          "Horizon Playが画面の上下の行を切り取っていた問題を修正しました。画面全体が表示されます。",
+          "ジジモンにエレキモンのことを話すと属性カップのメダルがもらえてしまう問題を修正しました。"
         ],
         "upgrade": "v0.0.15のセーブデータはそのまま使え、必要なディスクも変わっていません。メモリーカードをバックアップし、新しいディスクを最初から起動して、カードのセーブを読み込んでください。エミュレーターのステートセーブはバージョン間では使えません。"
       },
@@ -160,7 +174,9 @@
           "Arreglat que la pestanya Tècniques del menú Estat es congelés amb un Zudomon la tècnica desada del qual ja no existeix a la llista.",
           "Arreglat que arribar a la Regió ràpida antiga des de Bone Field deixés el Tamer dins de Nanimon.",
           "Arreglat un tancament del joc en algunes versions de DuckStation per a Android en obrir la pàgina de Medalles o en sortir de la màquina de cartes i de les botigues.",
-          "Arreglat que la pàgina d'estadístiques que surt a l'inici d'un combat de torneig no mostrés el nom del Digimon."
+          "Arreglat que la pàgina d'estadístiques que surt a l'inici d'un combat de torneig no mostrés el nom del Digimon.",
+          "Arreglat que Horizon Play tallés les línies de dalt i de baix de la imatge: ara mostra la pantalla sencera.",
+          "Arreglat que parlar amb Jijimon sobre Elecmon donés la medalla de les Copes d'Atribut."
         ],
         "upgrade": "Les partides desades de la v0.0.15 funcionen, i els discos necessaris no han canviat. Fes una còpia de la targeta de memòria, arrenca el disc nou des de zero i carrega la partida de la targeta; els estats desats de l'emulador no valen entre versions."
       },
@@ -180,7 +196,9 @@
           "修复了已保存的招式不在列表中的祖顿兽打开状态菜单的招式页时卡死的问题。",
           "修复了从Bone Field进入古代疾速区时驯兽师出现在Nanimon体内的问题。",
           "修复了在部分Android版DuckStation上，打开勋章页或离开卡片售卖机和商店时游戏崩溃的问题。",
-          "修复了锦标赛战斗开始时显示的数据页没有显示数码宝贝名字的问题。"
+          "修复了锦标赛战斗开始时显示的数据页没有显示数码宝贝名字的问题。",
+          "修复了Horizon Play裁掉画面上下几行的问题，现在会显示完整画面。",
+          "修复了与Jijimon谈论Elecmon会获得属性杯奖章的问题。"
         ],
         "upgrade": "v0.0.15 的存档可继续使用，所需光盘没有变化。请备份存储卡，从头启动新光盘并读取存储卡中的存档；模拟器的即时存档不能跨版本使用。"
       },
@@ -200,7 +218,9 @@
           "Memperbaiki tab Teknik di menu Status yang macet pada Zudomon yang teknik tersimpannya tidak ada lagi di daftar.",
           "Memperbaiki Tamer yang muncul di dalam Nanimon saat tiba di Wilayah Speedy Purba dari Bone Field.",
           "Memperbaiki crash di beberapa versi DuckStation untuk Android saat membuka halaman Medali atau keluar dari mesin kartu dan toko.",
-          "Memperbaiki halaman statistik di awal pertarungan turnamen yang tidak menampilkan nama Digimon."
+          "Memperbaiki halaman statistik di awal pertarungan turnamen yang tidak menampilkan nama Digimon.",
+          "Memperbaiki Horizon Play yang memotong baris atas dan bawah gambar: kini seluruh layar ditampilkan.",
+          "Memperbaiki berbicara dengan Jijimon tentang Elecmon yang memberi medali Piala Atribut."
         ],
         "upgrade": "Save dari v0.0.15 tetap berfungsi, dan disk yang dibutuhkan tidak berubah. Cadangkan memory card, jalankan disk baru dari awal dan muat save dari kartu; save state emulator tidak berlaku antarversi."
       }
