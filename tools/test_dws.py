@@ -2927,6 +2927,20 @@ class PythonMods(unittest.TestCase):
                    block('p109 == 0', 5, '    SET_PSTAT p109, 1\n') + block('p109 == 0', 4)):
             self.assertEqual(B.BE.merge_presence(mh), mh)
 
+    def test_maphead_share_tails(self):
+        """Sections whose code after SET_SCRIPT is the same but for the screen number in the presence labels keep it once: the
+        first has the block, the others jump into it; a different tail, or one without a presence block, stays."""
+        def sec(n, extra=''):
+            body = ''.join(f'    IF trigger {50 + k}, else dws_presence_{n}_{k}\n    SET_DIGIMON 5, {k}, 0\ndws_presence_{n}_{k}:\n' for k in range(4))
+            return f'sec{n}:\n    SET_SCRIPT 1, {n}\n{body}{extra}    END_SECTION\n'
+        out = B.BE.share_tails(sec(1) + sec(2) + sec(3, '    SET_PSTAT p109, 1\n'))
+        self.assertIn('sec1:\n    SET_SCRIPT 1, 1\ndws_tail_1:\n', out)
+        self.assertIn('sec2:\n    SET_SCRIPT 1, 2\n    JUMP_TO dws_tail_1\n    END_SECTION', out)
+        self.assertIn('dws_presence_3_0', out)
+        self.assertEqual(out.count('JUMP_TO dws_tail_1'), 1)
+        plain = 'sec4:\n    SET_SCRIPT 1, 4\n    SET_DIGIMON 5, 0, 0\n    END_SECTION\n'
+        self.assertEqual(B.BE.share_tails(plain + plain.replace('4', '5')), plain + plain.replace('4', '5'))
+
     def test_sixth_review_escapes(self):
         """dws-python-intuitiveness-6.md 8: {item Item.X} is the item's name as the game shows it; an escape the game does not
         have, or an item that does not exist, is an error at the line."""
