@@ -9,9 +9,9 @@ yard = new_screen(303, map="build/net-harbor-maps/screens/YARD01.MAP")
 # three that a partner of about 4500 HP, 500 offense and 400 defense wins with some effort.
 gesomon = yard.npc(Species.Gesomon, at=(0, 600), still=True, hp=3200, mp=2000, offense=580, defense=360, speed=300, brain=100, bits=1500, range=0,
                    when=not trigger(OCTO_JOINED))
-giz1 = yard.npc(Species.Gizamon, at=(-750, 650), still=True, hp=900, mp=500, offense=380, defense=280, speed=350, brain=100, bits=300, range=0,
+giz1 = yard.npc(Species.Gizamon, at=(-750, 650), still=True, hp=650, mp=500, offense=300, defense=230, speed=300, brain=100, bits=300, range=0,
                 when=not trigger(GIZ_A_DOWN) and not trigger(GANG))
-giz2 = yard.npc(Species.Gizamon, at=(650, 650), still=True, hp=900, mp=500, offense=380, defense=280, speed=350, brain=100, bits=300, range=0,
+giz2 = yard.npc(Species.Gizamon, at=(650, 650), still=True, hp=650, mp=500, offense=300, defense=230, speed=300, brain=100, bits=300, range=0,
                 when=not trigger(GIZ_B_OUT) and not trigger(GANG))
 
 
