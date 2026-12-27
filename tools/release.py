@@ -441,11 +441,16 @@ def pipeline(a, r):
         try:
             r.cmd(online, env)
         except RuntimeError as e:
-            if a.publish and not a.skip_online_check:
+            if getattr(a, 'beta', False):
+                # the server runs one battle code, the stable release's, until the promotion installs this one
+                print(f'!! {e}\n!! beta: online fights of beta discs end at once until the promotion installs this '
+                      'build\'s package', flush=True)
+            elif a.publish and not a.skip_online_check:
                 raise RuntimeError(f'{e}\nnot publishing with an online package of other battle code '
                                    '(install the package of this build, restart, or --skip-online-check)')
-            print('\n' + '!' * 78 + '\n!! ONLINE BATTLES WILL BREAK: the deployed referee package is not of this release.\n'
-                  '!! Rebuild/install the package and restart the server BEFORE players update.\n' + '!' * 78, flush=True)
+            else:
+                print('\n' + '!' * 78 + '\n!! ONLINE BATTLES WILL BREAK: the deployed referee package is not of this release.\n'
+                      '!! Rebuild/install the package and restart the server BEFORE players update.\n' + '!' * 78, flush=True)
     elfmap = w / 'build/us/psx/gcc/SLUS_010.32.elf.map'
     with r.step('Executable heapcheck'):
         r.cmd([py, 'tools/heapcheck.py', elfmap], env)

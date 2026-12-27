@@ -10,7 +10,8 @@ release goes out first as a beta for testers and is promoted to stable 48 h late
 ([Beta, then stable](#beta-then-stable)); a blocker gets a [fix release](#fix-releases).
 
 **In the 48 h before a cut, only fixes merge to main.** A PR merged the day before
-the 0.0.15 tag froze a training screen, and nothing ran it before players did.
+the 0.0.15 tag froze a training screen, and nothing ran it before players did. Once
+`release/X.Y.Z` is cut, main is open again; the release branch takes only fixes.
 
 ## What still requires local discs
 
@@ -348,9 +349,11 @@ stable release's artifacts: promotion changes flags, never bytes, and nothing is
   prerelease: the desktop patcher, Horizon Play's updater (Windows, macOS, Linux, Android) and `desktop.yml`'s
   redeploy. The online server keeps the stable minimum version.
 - **Testers** take the beta from its GitHub release page, or start the desktop patcher with `HORIZON_CHANNEL=beta`
-  (the newest published release, a beta included; on Windows `set HORIZON_CHANNEL=beta` in a console, then start
-  the app from it). Horizon Play's updater has no beta channel: a beta disc gets no update until the promotion,
-  when the new manifest's `current` line recognises it. The online server still runs the stable battle code.
+  (the newest published release, a beta included): on Windows `set HORIZON_CHANNEL=beta` in a console, then start
+  the app from it; on macOS run `HORIZON_CHANNEL=beta "Horizon Patcher.app/Contents/MacOS/Horizon Patcher"` (`open`
+  drops the variable). Horizon Play's updater has no beta channel and offers only newer versions: a beta disc gets
+  no update until the promotion. The online server runs one battle code, the stable release's, so online fights of
+  a beta disc whose battle code changed end at once until the promotion installs the new package.
 - **Blockers** found in a beta are filed as GitHub issues labelled `blocker` (create the label once); a promotion
   refuses while one is open.
 - **Promote** after 48 h, with the owner's word: `python3 tools/release_channel.py promote vX.Y.Z --dry-run`, then
@@ -364,14 +367,16 @@ stable release's artifacts: promotion changes flags, never bytes, and nothing is
 - **A beta that needs a fix is never swapped.** Edit its title to end in "(withdrawn)" and keep it published (later
   manifests can route update edges through its deltas; the beta channel and promotion skip it). The fix is a new beta
   with the next patch version, cut from the same release branch. That cut's update edges start from the withdrawn
-  beta's discs; the stable version's discs get a direct edge automatically (older cached versions).
+  beta's discs, and the stable version's discs reach the new disc through the withdrawn beta's own edges and deltas:
+  that is why it stays published.
 
 ## Fix releases
 
 A blocker in a published release (a freeze, a crash, a softlock, a lost save, an update that cannot apply) gets a
 fix release; it does not wait for the next feature release.
 
-- **Branch:** `git switch -c release/X.Y.Z+1 vX.Y.Z`. Only fixes go there, each by a PR that also lands on main.
+- **Branch:** `git switch -c release/X.Y.W vX.Y.Z`, W the next unused patch version (when an open beta holds
+  Z+1, the fix takes Z+2 and that beta is withdrawn, below). Only fixes go there, each by a PR that also lands on main.
   After publishing, merge the branch back into main (a merge, not a cherry-pick: `tools/version.py` and the update
   edges need the tag in main's history; the next cut stops when it is not).
 - **What the tools take from the branch:** the version from its tag; the update edges from the disc cache's

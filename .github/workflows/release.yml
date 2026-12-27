@@ -33,7 +33,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
-      contents: write   # a draft release cannot be read with less; only the fetch step gets the token
+      contents: write   # a draft release cannot be read with less; only the channel and fetch steps get the token
+      issues: read      # a promotion refuses while an issue labelled blocker is open
     env:
       RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     outputs:
