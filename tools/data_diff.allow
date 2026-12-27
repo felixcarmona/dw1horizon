@@ -1,0 +1,2 @@
+# Findings of tools/data_diff.py that are on purpose, one "KIND key" per line (the line the tool prints; --accept appends them).
+# Cleared at each release cut: the comparison starts again from the new tag.
