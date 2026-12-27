@@ -64,8 +64,9 @@ Digimackerel and, once given, joins File City. His records board stands on the D
   the screen's Digimon and the NPCs are invisible and silent. The backend refuses a new screen without it.
 - Fishing needs the Old Rod (trigger 45, from the original game). Hookmon hands a player without it his spare one, and
   says the partner must be awake (FISH does nothing while it sleeps).
-- Gesomon (5000 HP, 700 offense, 550 defense, 700 speed) beat a partner with 4333 HP, 436 offense and 324 defense in
-  testing: a weak post-game partner needs training first.
+- Gesomon is 3200 HP, 580 offense, 360 defense, 300 speed; the two Gizamon 650 HP, 300 / 230 / 300. Alone (both Gizamon
+  already dealt with) Gesomon lost to a partner with 4333 HP, 436 offense and 324 defense, which kept 567 HP. The full
+  gang of three is meant for a partner of about 4500 / 500 / 400.
 
 Casts are exclusive per stage through the presence conditions, so `heap-later` counts only what can stand together (the
 heap table is under the second half).
