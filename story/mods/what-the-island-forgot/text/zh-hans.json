@@ -1159,7 +1159,7 @@
  "mummymon.challenge.won": "呃，我散了。我会继续训练……给，这个{item Item.RestPillow}。",
  "mummymon.challenge.reward": "获得{item Item.RestPillow}和4000比特。",
  "mummymon.rumour.who": "嘿嘿……白天诊所里没人，夜里广场草地上也没人：缠着长布条的家伙不见了。",
- "mummymon.rumour.where": "听说他站在通往墓地的路边，蜥蜴和夜里的翅膀之间。",
+ "mummymon.rumour.where": "听说他在墓地后面那座大宅的大厅里等着。",
  "record.mummymon": "有圆形墓的地方，夜里的草地上有个快散了的家伙。带点布去吧。",
  "_source": {
   "city.join": "{species} joined the city!",
@@ -1584,7 +1584,7 @@
   "mummymon.challenge.won": "Ugh, I'm coming apart. I'll keep training... Here, take this {item Item.RestPillow}.",
   "mummymon.challenge.reward": "Received a {item Item.RestPillow} and 4000 bits.",
   "mummymon.rumour.who": "Hehe... the clinic bench is empty by day and the square's lawn by night: someone in long wraps is gone.",
-  "mummymon.rumour.where": "They say he stands by the road to the graves, among lizards and night wings.",
+  "mummymon.rumour.where": "They say he waits in the hall of the big house past the graves.",
   "record.mummymon": "Where the graves are round, a night lawn holds someone coming apart. Bring cloth."
  }
 }

@@ -1953,16 +1953,16 @@
       "story": "arcs/challenges/mummymon.py",
       "home": "city/mummymon-clinic.py",
       "site": {
-        "screen": 34,
+        "screen": 52,
         "at": [
-          1198,
-          3593
+          500,
+          -1000
         ]
       },
       "exit": [
         [
-          2900,
-          3350
+          0,
+          -1750
         ]
       ],
       "item": 34,

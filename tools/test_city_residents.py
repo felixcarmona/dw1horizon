@@ -47,6 +47,9 @@ class CityResidents(unittest.TestCase):
                                  if 'when=new_challenger ==' not in l and not l.startswith('trapped = '))
                 placed.update(re.findall(r'\.npc\(Species\.(\w+)', text))
                 placed.update(re.findall(r'take_over\(.*species=Species\.(\w+)', text))
+            elif path.relative_to(mod).parts[:2] == ('arcs', 'challenges'):
+                # (a recruit that shares a slot with the challenger's NPC, Mummymon's at the cemetery: a spot of his own)
+                placed.update(re.findall(r'\.npc\(Species\.(\w+)[^\n]*shares=True', path.read_text()))
         for maps in (city.ROOT / 'content/maps').glob('*.json'):
             for row in json.loads(maps.read_text()).get('digimon', ()):
                 if row.get('type') in species:

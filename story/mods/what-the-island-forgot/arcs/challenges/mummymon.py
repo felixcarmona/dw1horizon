@@ -1,14 +1,14 @@
-# Overdell 34: Mummymon (species 334, the new pool), the day he is the resident challenger and has not been beaten yet. The
-# screen has no free slot, so he takes over the third Dark Lizardmon's (the day one at (1198, 3593)); while he waits, the
-# screen's other wild Digimon stay away (alone=) and the Tsukaimon of the night do not stand with him. Any other day the
-# slot is that wild Digimon again, as in the base. He lives in the Clinic and on the upper square (city/mummymon-*.py).
+# Grey Lord's Mansion 52 (the way out of Overdell Cemetery): Mummymon (species 334, the new pool), the day he is the resident
+# challenger and has not been beaten yet. The hall has a free slot (the hunters' ambush takes slot 1, he the next); while he
+# waits, the hall's Devimon stays away (alone=). Any other day he is not here. He lives in the Clinic and on the upper square
+# (city/mummymon-*.py) and visits the cemetery at night (arcs/challenges/bakemon.py).
 from dw import *
-from dw.base.overdell import darklizardmon3
 from ...state import new_challenger, new_challenge_tried, CHALLENGE_ARMED, CHALLENGE_BEATEN, CH_MUMMYMON
 
-mummymon = take_over(darklizardmon3, species=Species.Mummymon, at=(1198, 3593), hp=2990, mp=3020, offense=395, defense=350, speed=300,
-                     brain=295, bits=300, still=True,
-                     when=new_challenger == CH_MUMMYMON, alone=new_challenger == CH_MUMMYMON)
+site = screen(Screen.grey_lords_mansion_52)
+
+mummymon = site.npc(Species.Mummymon, at=(500, -1000), hp=2990, mp=3020, offense=395, defense=350, speed=300, brain=295, bits=300,
+                    range=0, still=True, when=new_challenger == CH_MUMMYMON, alone=new_challenger == CH_MUMMYMON)
 
 
 # Resident challenges (content/tables/resident-challenges.json): once the game is beaten and every new resident is recruited
@@ -33,5 +33,5 @@ def challenge_mummymon():
                 give(bits=4000)
                 narrator.say(t("mummymon.challenge.reward"))
                 new_challenger.add(CHALLENGE_BEATEN)
-                run(2900, 3350)
+                run(0, -1750)
                 leave()

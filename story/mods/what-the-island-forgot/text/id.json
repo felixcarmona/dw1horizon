@@ -677,7 +677,7 @@
  "mummymon.challenge.won": "Uh, aku terurai. Aku terus berlatih... Ini, ambil bantal ini.",
  "mummymon.challenge.reward": "{item Item.RestPillow} dan 4000 bit diterima.",
  "mummymon.rumour.who": "Hehe... bangku klinik kosong siang hari dan halaman alun-alun malam hari: seseorang berperban panjang hilang.",
- "mummymon.rumour.where": "Katanya ia berdiri di jalan menuju makam, di antara kadal dan sayap malam.",
+ "mummymon.rumour.where": "Konon dia menunggu di aula rumah besar setelah pemakaman.",
  "record.mummymon": "Di tempat makam bulat, halaman malam menyimpan seseorang yang terurai. Bawalah kain.",
  "_source": {
   "city.join": "{species} joined the city!",
@@ -1102,7 +1102,7 @@
   "mummymon.challenge.won": "Ugh, I'm coming apart. I'll keep training... Here, take this {item Item.RestPillow}.",
   "mummymon.challenge.reward": "Received a {item Item.RestPillow} and 4000 bits.",
   "mummymon.rumour.who": "Hehe... the clinic bench is empty by day and the square's lawn by night: someone in long wraps is gone.",
-  "mummymon.rumour.where": "They say he stands by the road to the graves, among lizards and night wings.",
+  "mummymon.rumour.where": "They say he waits in the hall of the big house past the graves.",
   "record.mummymon": "Where the graves are round, a night lawn holds someone coming apart. Bring cloth."
  }
 }

@@ -134,7 +134,7 @@ NEO_THANKS = 238
 # Mushroomon, Hawkmon's landing spots. The save's first load after the reset clears w2 (but 0x902e, Jijimon's news of Myotismon, an original recruit that stays), w3 and bit 0 of w4 (main exe, modContentReset); w4 bits above 0 and w5-w8 are untouched. Not handed
 # out again: a bit of a save older than the reset is zero, so reusing one now is safe, but keep the numbers apart from the old ones.
 # 0x9042: Jijimon's Elecmon news (names.dws, jijimon_news_told.elecmon), live.
-# 0x9043: Mummymon's first talk at the cemetery (MUMMYMON_MET, arcs/residents/mummymon.py).
+# 0x9043: Mummymon's first talk at the cemetery (MUMMYMON_MET, arcs/challenges/bakemon.py).
 MUMMYMON_MET = 0x9043
 # Next free: 0x9041 (up to 0x908F; 0x9020-0x9040 retired, see above).
 

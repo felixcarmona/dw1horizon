@@ -1,7 +1,7 @@
 # Overdell Cemetery 35: Bakemon, on the stone path below the stairs (the grass where it was recruited in the original game
 # still holds that Bakemon until then); it lives in the city (city/lower-city.py).
 from dw import *
-from ...state import challenger, challenge_tried, CHALLENGE_ARMED, CHALLENGE_BEATEN, CH_BAKEMON
+from ...state import challenger, challenge_tried, CHALLENGE_ARMED, CHALLENGE_BEATEN, CH_BAKEMON, MUMMYMON_MET
 
 site = screen(Screen.overdell_cemetery)
 
@@ -22,7 +22,7 @@ bakemon = site.npc(Species.Bakemon, at=(250, 1750), hp=3750, mp=3500, offense=47
                    when=trigger(635) or challenger == CH_BAKEMON,
                    alone=trigger(635) or challenger == CH_BAKEMON)
 
-@bakemon.on_talk
+@bakemon.on_talk(when=trigger(635) or challenger == CH_BAKEMON)     # (guarded: Mummymon shares the slot by night, arcs/residents/mummymon.py)
 def challenge_bakemon():
     call(Routine.departed_spirit)
     if pstat(111) == 1:
@@ -137,3 +137,41 @@ def challenge_bakemon():
                 challenger.add(CHALLENGE_BEATEN)
                 run(1350, 3850)
                 leave()
+
+# Mummymon's recruit (species 334): by night, once Bakemon and Centarumon live in the city, he stands on this same slot: he
+# keeps the place, (250, 1750), and the talk section of the challenge's Bakemon, who stands only when trigger 635 or the
+# challenger is Bakemon, and Mummymon only when neither holds (shares=True: one more presence rule on the slot). He is coming
+# apart; three Bandage hold him together and he asks to live in the city. No fight. He lives in the Clinic by day and on the
+# upper square by night (city/mummymon-*.py); beaten later he waits in Overdell (arcs/challenges/mummymon.py).
+# The talk is in this file because a section takes one replacement: both NPCs' handlers are tried in order here.
+mummymon = site.npc(Species.Mummymon, slot=7, shares=True,
+                    when=(clock.hour >= 19 or clock.hour <= 6) and recruited(Species.Bakemon) and recruited(Species.Centarumon)
+                    and not recruited(Species.Mummymon) and not trigger(635) and challenger != CH_BAKEMON and not weather.mist)
+
+
+@mummymon.on_talk(when=recruited(Species.Bakemon) and recruited(Species.Centarumon) and not recruited(Species.Mummymon)
+                  and not trigger(635) and challenger != CH_BAKEMON)
+def meet_mummymon():
+    if not has(Item.Bandage, 3):
+        if not trigger(MUMMYMON_MET):
+            say(t("mummymon.cem.meet1"), t("mummymon.cem.meet2"), t("mummymon.cem.meet3"))
+            trigger(MUMMYMON_MET).set()
+            tamer.say(t("mummymon.cem.short.tamer"))
+            say(t("mummymon.cem.short"))
+        else:
+            say(t("mummymon.cem.again"))
+    else:
+        if not trigger(MUMMYMON_MET):
+            say(t("mummymon.cem.meet1"), t("mummymon.cem.meet2"), t("mummymon.cem.meet3"))
+            trigger(MUMMYMON_MET).set()
+        else:
+            say(t("mummymon.cem.again"))
+        if ask(yes=t("mummymon.cem.give"), no=t("mummymon.cem.keep")):
+            take(Item.Bandage, 3)
+            say(t("mummymon.cem.thanks1"), t("mummymon.cem.thanks2"), t("mummymon.cem.thanks3"))
+            walk(-2100, -300)
+            walk(-1500, -1200)
+            walk(-900, -2000)
+            walk(-663, -2500)
+            leave()
+            recruit(Species.Mummymon, prosperity=3)
