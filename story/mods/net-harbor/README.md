@@ -1,7 +1,7 @@
 # Net Harbor
 
-A post-game arc: a harbour town on the island's coast. This folder is phase 1, the **grey box**: the fishing patch and the
-nine port screens with flat placeholder pictures. Nothing else of the arc exists yet (no NPCs, story, fights, recruits).
+A post-game arc: a harbour town on the island's coast. The whole story is in place on the **grey box**: the nine port
+screens still have flat placeholder pictures and the new items plain placeholder icons.
 
 | Id | Screen | File | Donor | Blocks | Caption | Exits (warp: target screen / its warp) |
 |---|---|---|---|---|---|---|
@@ -32,8 +32,6 @@ nine port screens with flat placeholder pictures. Nothing else of the arc exists
 Build and reach the Dock: `ISOS=<isos>/digimon-world SOURCE_ISOS=<isos> python3 -m tools.dev build --net-harbor --no-online-kits --name net-harbor`
 (or `story/mods/net-harbor/build.sh`, which needs `tools.dev`'s prepared tree), then talk to Tokomon in Jijimon's house.
 
-Pending: the reef's exit to the cave is always open (the tide gate comes with the story); one script per mod file when the
-story arrives (a `.py` lowers into one script).
 
 ## Wild Digimon and heap
 
@@ -52,7 +50,7 @@ Reef ShellNumemon+Submarimon+Divermon -19368 (does not fit); Shipyard Hookmon+Gi
 
 ## First half of the story (prototype)
 
-Source: `src/*.py` (one script per file), text in `text/en.json`, state in `src/state.py` (story bits 0x9041-0x9051 only; the
+Source: `src/*.py` (one script per file), text in `text/en.json`, state in `src/state.py` (story bits 0x9041-0x9064; the
 island mod holds flags 717-786, so flags 787-788 stay free).
 
 Flow: after the game is cleared (trigger 50), Hookmon at Coela Point offers the boat to Net Harbor. On the Dock he sends you
@@ -60,18 +58,17 @@ to fish a Digisardine as bait for the big net; sleeping at the Tavern ends at 05
 (feed Otamamon in the Plaza, who gives the sardine back; ring the bell for Gizamon B; fight Gizamon A on the Dock, which can
 be fled and retried); the Shipyard gang fight against Gesomon follows (a lost fight can be retried); Crabmon then asks for a
 Digimackerel and, once given, joins File City. His records board stands on the Dock and pays once per sea fish
-(Digisardine, Digimackerel, Digituna) plus a Coral charm after all three.
+(all six) and gives a Coral charm after all six; it shows the Pier record of each in cm.
 
 - The four screens with NPCs need `"reads_digimon": true` in their JSON (MAP flag 0x80): without it the game never reads
   the screen's Digimon and the NPCs are invisible and silent. The backend refuses a new screen without it.
-- Fishing needs the Old Rod (trigger 45, from the original game). A post-game player without it cannot fish the bait, and
-  the FISH command does nothing (it also does nothing while the partner sleeps). No hint for this yet.
+- Fishing needs the Old Rod (trigger 45, from the original game). Hookmon hands a player without it his spare one, and
+  says the partner must be awake (FISH does nothing while it sleeps).
 - Gesomon (5000 HP, 700 offense, 550 defense, 700 speed) beat a partner with 4333 HP, 436 offense and 324 defense in
   testing: a weak post-game partner needs training first.
 
-Heap (`heap-later`, limit 197512 B): Dock 300 margin 35 KB, Plaza 301 63 KB, Tavern 302 16 KB, Shipyard 303 19 KB, Coela
-Point 5 with the boat script 36 KB. Casts are exclusive per stage through the presence conditions, so `heap-later` counts
-only what can stand together.
+Casts are exclusive per stage through the presence conditions, so `heap-later` counts only what can stand together (the
+heap table is under the second half).
 
 Where Crabmon's board stands: after the game is cleared every way into the Arena lobby leads to screen 223 (208 is the
 lobby before that), and 223 always loads Greymon, Airdramon and VirusGreymon. Crabmon adds 80088 B to any screen
@@ -81,3 +78,42 @@ Shop -4200, 217 Secret Item Shop 5736, 205/206/218 Jijimon's house 19304/32528/3
 Curling 59032. The Restaurant and Treasure Hunt are kept for the arc's other two recruits, so the board stays on the Dock.
 
 Not done: other languages; Crabmon is exempt from the city roster check (`STORY_SPECIES`).
+
+## Second half of the story
+
+After the gang: the Plaza bell rings once between 16:00 and 03:59 (on the Dock, Plaza or Reef) and the tide goes out
+(`LOW_TIDE`). On the Reef, the pools (use tile) give Divermon's brass plate (`PLATE`, script state, not an item); he
+recruits on talk and Submarimon takes his place as a taxi to the Cave mouth. The Reef's way to the caves opens only with
+`REEF`; after the party the clock decides (closed 21:00-03:59 and 09:00-15:59). In the Deep Grotto a sea fish thrown in
+the pool calls MetalSeadramon (6000 HP); a Digituna calls him weakened (5000 HP). Beaten, he gives the anchor back to
+Hookmon; the party at the Tavern pays 5000 bits and the Abyss Scale (item 150, evolution item Ultimate -> MetalSeadramon),
+then Octomon asks for a Digisardine, a Digimackerel and a Digituna and joins File City. In the Restaurant (214/215) he
+cooks a fish the player brings and the partner eats it at once: small fish discipline +15, medium happiness +20, large
+tiredness -50 and happiness +15 (Digicatfish, Digituna, Digimarlin large; DigiTrout, Digiseabass, BlackTrout, Digimackerel
+medium). After the party Whamon in File City offers Net Harbor and the Dock offers Whamon home. Four chests (Shipyard,
+Breakwater, Cave mouth, Gallery) and seven ground pickups (save IDs 502-508 in `content/ground-items.json`).
+
+Music: the exteriors play Coela Point's track (1), the Tavern and Shipyard Factorial Town's (22), the caves Secret Beach
+Cave's (26).
+
+Heap (`story-heap`, English build, limit 197512 B; only 5, 214 and 215 are measured, the new screens are estimates):
+
+| screen | worst cast | margin B |
+|---|---|---|
+| 215 Restaurant | Garurumon, Giromon, Octomon | 4440 |
+| 308 Gallery | Scorpiomon, MarineDevimon | 10032 |
+| 302 Tavern | Gesomon, Hookmon | 14136 |
+| 305 Cave mouth | Scorpiomon, MarineDevimon | 18984 |
+| 303 Shipyard | Gizamon, Gesomon | 20472 |
+| 306 Deep Grotto | MetalSeadramon, Hookmon | 29224 |
+| 304 Reef | ShellNumemon, Divermon | 35424 |
+| 300 Dock | Crabmon, Hookmon | 36320 |
+| 214 Restaurant | Garurumon, Octomon | 37368 |
+| 5 Coela Point | Coelamon, Hookmon | 50648 |
+| 301 Plaza | Gomamon, Syakomon | 64704 |
+| 168 File City | (Whamon's ferry option) | 69992 |
+| 307 Breakwater | Ebidramon | 93992 |
+
+Divermon's home would be the Treasure Hunt (209), but with him it does not fit (78 KB free for a new slot, he needs about
+103 KB), so he is not placed in the city yet. Crabmon's board stays on the Dock (`src/dock.py`).
+
