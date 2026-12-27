@@ -1,0 +1,81 @@
+From 5292a1df1780adbc80f9b4ff3147d49ae3c27998 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 27 Dec 2026 17:48:05 +0000
+Subject: [PATCH] Net Harbor: room in the MENU overlay for the full-language
+ build: the six byte save records load through one memcpy (copyRecord), 144
+ bytes less
+
+---
+ src/main/main_menu.c | 32 +++++++++++++-------------------
+ 1 file changed, 13 insertions(+), 19 deletions(-)
+
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index 730c69bb..5395bab4 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -5657,6 +5657,13 @@ static int32_t hasUnreadableRecord(uint8_t *e)
+ 	}
+ }
+ 
++/* MOD (menu overlay room): a byte record into its place, as far as it and this build both have room; the rest keeps
++ * what it had */
++static void copyRecord(void *place, int32_t room, uint8_t *d, int32_t len)
++{
++	memcpy(place, d, len < room ? len : room);
++}
++
+ /*
+  * The records of a valid extension into the game state: each known record is copied as far as it and this build both
+  * have room; what it does not cover keeps what the v1 part (or resetSpeciesFlags and the zeroed registers) gave it.
+@@ -5699,16 +5706,10 @@ static void applyRecords(uint8_t *e)
+ 			}
+ 			break;
+ 		case SAVE_TAG_SPECIES_RAISED:
+-			n = len < NUM_DIGIMON / 8 ? len : NUM_DIGIMON / 8;
+-			for (i = 0; i < n; i++) {
+-				SPECIES_RAISED_BITS[i] = d[i];
+-			}
++			copyRecord(SPECIES_RAISED_BITS, NUM_DIGIMON / 8, d, len);
+ 			break;
+ 		case SAVE_TAG_SPECIES_RECRUITED:
+-			n = len < NUM_DIGIMON / 8 ? len : NUM_DIGIMON / 8;
+-			for (i = 0; i < n; i++) {
+-				SPECIES_RECRUITED_BITS[i] = d[i];
+-			}
++			copyRecord(SPECIES_RECRUITED_BITS, NUM_DIGIMON / 8, d, len);
+ 			break;
+ 		case SAVE_TAG_VANILLA_SWAP:
+ 			if (len >= 4) {
+@@ -5720,7 +5721,7 @@ static void applyRecords(uint8_t *e)
+ 			for (i = 0; i < 2 * len && i < CARD_COUNTED_END - 66; i++) modCardCount(66 + i, d[i / 2] >> (i & 1) * 4 & 0xf);
+ 			break;
+ 		case SAVE_TAG_CARD_COPIES:
+-			for (i = 0; i < len && i < CARD_EXTRA_BYTES; i++) MOD_CARD_EXTRA[i] = d[i];
++			copyRecord(MOD_CARD_EXTRA, CARD_EXTRA_BYTES, d, len);
+ 			break;
+ 		case SAVE_TAG_CARD_STOCK:
+ 			for (i = 0; i < len / 2 && i < 6; i++) {
+@@ -5742,20 +5743,13 @@ static void applyRecords(uint8_t *e)
+ 			}
+ 			break;
+ 		case SAVE_TAG_KEEPER_EXT: /* MOD (Item Keeper): a record of another length fills what it has, the rest stays 0 */
+-			for (i = 0; i < NUM_KEEPER_EXT && i < len; i++) {
+-				MOD_KEEPER_NEW[NUM_KEEPER_SAVED + i] = d[i];
+-			}
++			copyRecord(MOD_KEEPER_NEW + NUM_KEEPER_SAVED, NUM_KEEPER_EXT, d, len);
+ 			break;
+ 		case SAVE_TAG_FISH_PIER: /* MOD (Net Harbor prototype): a record of another length fills what it has, the rest stays 0 */
+-			for (i = 0; i < sizeof(FISH_PIER_RECORD) && i < len; i++) {
+-				((uint8_t *)FISH_PIER_RECORD)[i] = d[i];
+-			}
++			copyRecord(FISH_PIER_RECORD, sizeof(FISH_PIER_RECORD), d, len);
+ 			break;
+ 		case SAVE_TAG_GROUND_PICKUP_BITS:
+-			n = len < sizeof(MOD_GROUND_PICKED) ? len : sizeof(MOD_GROUND_PICKED);
+-			for (i = 0; i < n; i++) {
+-				MOD_GROUND_PICKED[i] = d[i];
+-			}
++			copyRecord(MOD_GROUND_PICKED, sizeof(MOD_GROUND_PICKED), d, len);
+ 			break;
+ 		case SAVE_TAG_OPTIONS: /* MOD (options): what the save had, unless OPTIONS changed it since the start */
+ 			MOD_SAVE_STORY = len >= 10 ? d[9] != 0 : 1;

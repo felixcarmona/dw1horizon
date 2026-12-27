@@ -42,7 +42,7 @@ Build and reach the Dock: `ISOS=<isos>/digimon-world SOURCE_ISOS=<isos> python3 
 
 Wilds (`wild.dws`, range 800, each at least range + 300 from every arrival): Breakwater 3 Ebidramon (one at the south entrance,
 the west and north ones with range 500; walked from the Plaza to the east chest: one fight, the chest opened); Cave mouth 3 Scorpiomon + 1
-MarineDevimon; Gallery 3 MarineDevimon + 2 Scorpiomon. Measured with the full-language build (heap limit 197512 B):
+MarineDevimon; Gallery 3 MarineDevimon + 2 Scorpiomon. With the English build (heap limit 197512 B):
 
 | screen | cast | peak B | margin B |
 |---|---|---|---|
@@ -150,12 +150,13 @@ Heap (`story-heap`, English build, limit 197512 B; only 5, 214, 215, 223 and 209
 | 307 Breakwater | Ebidramon | 93992 |
 
 223 and 209 are measured (`story-heap`, actual archive bytes) and have one setup at every hour; their scripts load no
-model. With all eleven languages the limit is 196728 B: 223 margin 11680, 209 18304 (that build also needed the
-Chinese audit in draft mode, the arc's text being English only, and its link fails on two overlay asserts, below). A cup
-started from the lobby runs on screen 223 but frees the lobby's Digimon first (`removeMapEntities`), so Crabmon is never
-loaded with the cup's models.
+model. A cup started from the lobby runs on screen 223 but frees the lobby's Digimon first (`removeMapEntities`), so
+Crabmon is never loaded with the cup's models.
 
-Full-language link: the FISH overlay (0xc854 B, in whole sectors past MURD's place by 84 B) and the MENU overlay
-(0xe864 B, 100 B past ENDI's first sector) overflow with eleven languages; English builds link. Not from the recruits (the
-talk-only patch is main-executable code); the cause is not looked into yet.
+With all eleven languages (`python3 -m tools.dev build --net-harbor --lang en,es,pt-br,fr,de,it,ja,ca,zh-hans,id,zh-hant`)
+the limit is 196696 B, 816 less: every margin above is 816 B smaller (215: 3624, 223: 11648, 209: 18272, 308: 9216;
+screen 115, not the arc's, keeps 944). That build links with the overlay asserts as they are (FISH 0xc7d0 B, 48 B
+short of MURD's place in whole sectors; MENU 0xe7d4 B, 44 B short of ENDI's first sector), but it only runs with the
+Chinese audit in draft mode (`tools/chinese.py audit --draft`): the arc's lines and item 150 have no Chinese yet, and a
+release build refuses a missing Chinese key.
 
