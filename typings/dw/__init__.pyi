@@ -1086,6 +1086,7 @@ class Item(IntEnum):
     Digisquid = 147
     Digipuffer = 148
     Digimarlin = 149
+    AbyssScale = 150
 
 class Tech(IntEnum):
     """Techniques (docs/data/techs.csv)."""

@@ -1,5 +1,5 @@
 {
- "_": "Palette rows of the items that own one (tools/item_icon_art.py writes them into VRAM 240,504; setItemTexture reads them from item 141 on). Row i is the one ITEM_CLUT_DATA names (items 141..146 take rows 0..5, 147 and 148 rows 6 and 7, 149 shares row 5); entry 0 is transparent (null), unused entries are null; colours are 5 bits per channel, written as 8-bit.",
+ "_": "Palette rows of the items that own one (tools/item_icon_art.py writes them into VRAM 240,504; setItemTexture reads them from item 141 on). Row i is the one ITEM_CLUT_DATA names (items 141..146 take rows 0..5, 147 and 148 rows 6 and 7, 149 and 150 share row 5); entry 0 is transparent (null), unused entries are null; colours are 5 bits per channel, written as 8-bit.",
  "first_item": 141,
  "rows": [
   [

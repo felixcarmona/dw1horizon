@@ -44,7 +44,7 @@ def check(tree):
 #include <stddef.h>
 #define LEVEL_MEGA 6
 #define LEVEL_ULTIMATE 5
-#define MOD_EVO_ITEM_MAX 14
+#define MOD_EVO_ITEM_MAX 15
 #define NUM_ITEMS 141
 struct { int pending; } MOD_PARTNER_LINE;
 struct Para { int level; } data[512];

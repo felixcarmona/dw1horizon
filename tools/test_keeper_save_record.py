@@ -55,9 +55,9 @@ class KeeperSaveRecord(unittest.TestCase):
 
     def test_keeper_counts_cover_every_item_past_130(self):
         items = patched_define('NUM_ITEMS')
-        self.assertEqual(items, 150)
-        self.assertEqual(items - 131, 19)
-        self.assertEqual(patched_define('NUM_KEEPER_IDS') - 131, 28)  # 9 counters reserved for ids 150..158 (144..149 are the Net Harbor prototype fish)
+        self.assertEqual(items, 151)
+        self.assertEqual(items - 131, 20)
+        self.assertEqual(patched_define('NUM_KEEPER_IDS') - 131, 28)  # 8 counters reserved for ids 151..158 (144..149 are the Net Harbor prototype fish, 150 the Abyss Scale)
 
 
 if __name__ == '__main__':

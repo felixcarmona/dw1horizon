@@ -176,7 +176,7 @@ TABLES = [
     ('evolutionUltimate', 'SLUS_010.32', 'MOD_EVO_ULTIMATE', 64),
     ('evolutionSpecial', 'SLUS_010.32', 'MOD_EVO_SPECIAL', 18),
     ('evolutionRules', 'SLUS_010.32', 'MOD_EVO_RULES', 300),
-    ('evolutionItemRules', 'SLUS_010.32', 'MOD_EVO_ITEMS', 84),
+    ('evolutionItemRules', 'SLUS_010.32', 'MOD_EVO_ITEMS', 90),
     ('medals', 'SLUS_010.32', 'MOD_MEDALS', 256),
     ('tamerLevel', 'SLUS_010.32', 'MOD_TAMER_LEVEL', 66),
     ('clock', 'SLUS_010.32', 'MOD_CLOCK', 2),
@@ -714,7 +714,7 @@ def encode_medals(rows):
 
 # lists of small rows with a fixed room, empty rows -1: key -> (struct format, JSON fields, room); content/tables/evolution-rules.json
 ROW_RULES = {'evolutionRookieWeights': ('<3h', ('from', 'to', 'weight'), 1), 'evolutionFresh': ('<2h', ('from', 'to'), 16), 'evolutionUltimate': ('<2h', ('from', 'to'), 16),
-             'evolutionItemRules': ('<3h', ('item', 'target', 'partnerLevel'), 14),
+             'evolutionItemRules': ('<3h', ('item', 'target', 'partnerLevel'), 15),
              'tournamentRemap': ('<2h', ('from', 'to'), 4),
              'modelScale': ('<2h', ('species', 'percent'), 8), 'animatedTexture': ('<2h', ('species', 'width'), 16)}
 
