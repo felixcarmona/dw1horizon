@@ -662,9 +662,9 @@
       "reason": "the prizes of the thirteen cups after the original's (23 to 35); the prizes of the Dragon's Roar and Jungle Troopers cups (36, 37); the prizes of the Dark, Holy and Aqua cups (38 to 40); the prizes of the Blade and Gaia cups (41 and 42); the prize of the Aberration Cup (43); the Champion, Ultimate and Mega cups (24 to 26) have no prizes; the purse of the attribute cups follows the partner's stage (3000, 3500, 4000, 5000 Bits)"
     },
     "names.dws": {
-      "original_sha256": "4d532c4bc80b7fd4397236ab93b65041cb63689209794f3400d59c3155a8c4b3",
-      "authored_sha256": "1d00d13977acbac65d3e7686fd2bd0e5bfc7f041fa43cf09a3cac565fe9e8c06",
-      "reason": "Names of the curling cup variables (the match format and the chips kept for the player) and of the card duel's (the rival, the result and the rivals beaten); the won flags of the Grade E, Aberration, Beetle and Version H cups"
+      "original_sha256": "6fa1986e94ac697d4587807fd924e6adba7fe952832a995c6d317c51ea77a208",
+      "authored_sha256": "f4c5318b429b30468ba38cec644976c880b5480103f14056028255256f141ef3",
+      "reason": "Names of the curling cup variables (the match format and the chips kept for the player) and of the card duel's (the rival, the result and the rivals beaten); the won flags of the Grade E, Aberration, Beetle and Version H cups; the Elecmon news told-flag (the story bit 0x9042) now named apart from the Attribute Cups medal's trigger"
     },
     "zones/libraries/s206/script.py": {
       "original_sha256": "b18476adbf1d1e5ceb728eb9c591591790f3374d6fe4a9cee268515a756d1b7c",
@@ -708,8 +708,8 @@
     },
     "zones/libraries/s221/script.py": {
       "original_sha256": "0c3b879f442b4afcc65a2758ace87a9ee3e0d7d7d86477c4b6f34fb7bdd8d1f6",
-      "authored_sha256": "d18f3405a80a478f282a247f54247b72a020fb291ed3653d871ef7f268928055",
-      "reason": "Jijimon's newcomer news: Elecmon and Kabuterimon have their own told-flags (585, 590) and the 20 new recruits' news lines (0x9022-0x9035)"
+      "authored_sha256": "8114789e82ffcbf8069de298644c8cbde9e1f416a02eaaceddc5b5599da7f5c8",
+      "reason": "Jijimon's newcomer news: Elecmon and Kabuterimon have their own told-flags (585, 590) and the 20 new recruits' news lines (0x9022-0x9035); Elecmon's told-flag is the story bit 0x9042 (585 is still read, so a save that heard the news on 0.0.15 does not hear it again)"
     },
     "zones/mangrove-region/s017-16/script.py": {
       "original_sha256": "984985119257269738789b8016a42d79f8fe035765f98f4c4cea61c85b1b0d31",
