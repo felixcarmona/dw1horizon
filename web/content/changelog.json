@@ -7,7 +7,8 @@
       "en": {
         "new": [],
         "changed": [
-          "Salamon now walks and runs faster."
+          "Salamon now walks and runs faster.",
+          "French and Spanish: the partner's active hours now read as times of day."
         ],
         "fixed": [
           "Fixed the Windows patcher stalling behind error windows or never finishing the build: a step that fails now ends the build with a clear message, and installing the downloaded package no longer fails with \"Access is denied\" when an antivirus or the indexer holds a file for a moment.",
@@ -26,7 +27,8 @@
       "es": {
         "new": [],
         "changed": [
-          "Salamon ahora camina y corre más rápido."
+          "Salamon ahora camina y corre más rápido.",
+          "Español y francés: las horas de actividad del compañero ahora se leen como momentos del día."
         ],
         "fixed": [
           "Arreglado que el parcheador de Windows se quedara parado tras ventanas de error o no terminara nunca la construcción: un paso que falla ahora termina la construcción con un mensaje claro, y instalar el paquete descargado ya no falla con «Acceso denegado» cuando un antivirus o el indexador retiene un archivo un instante.",
@@ -45,7 +47,8 @@
       "pt-br": {
         "new": [],
         "changed": [
-          "Salamon agora anda e corre mais rápido."
+          "Salamon agora anda e corre mais rápido.",
+          "Francês e espanhol: as horas de atividade do parceiro agora aparecem como períodos do dia."
         ],
         "fixed": [
           "Corrigido o patcher do Windows travar atrás de janelas de erro ou nunca terminar a construção: uma etapa que falha agora encerra a construção com uma mensagem clara, e instalar o pacote baixado não falha mais com \"Acesso negado\" quando um antivírus ou o indexador segura um arquivo por um instante.",
@@ -64,7 +67,8 @@
       "fr": {
         "new": [],
         "changed": [
-          "Salamon marche et court maintenant plus vite."
+          "Salamon marche et court maintenant plus vite.",
+          "Français et espagnol : les heures d'activité du partenaire s'affichent désormais comme des moments de la journée."
         ],
         "fixed": [
           "Correction du patcheur Windows qui restait bloqué derrière des fenêtres d'erreur ou ne terminait jamais la construction : une étape qui échoue arrête maintenant la construction avec un message clair, et l'installation du paquet téléchargé n'échoue plus avec « Accès refusé » quand un antivirus ou l'indexeur retient un fichier un instant.",
@@ -83,7 +87,8 @@
       "de": {
         "new": [],
         "changed": [
-          "Salamon geht und rennt jetzt schneller."
+          "Salamon geht und rennt jetzt schneller.",
+          "Französisch und Spanisch: Die aktiven Tageszeiten des Partners werden jetzt als Tageszeiten angezeigt."
         ],
         "fixed": [
           "Der Windows-Patcher blieb hinter Fehlerfenstern hängen oder beendete den Bau nie; das ist behoben: Ein fehlschlagender Schritt beendet den Bau jetzt mit einer klaren Meldung, und die Installation des heruntergeladenen Pakets scheitert nicht mehr mit „Zugriff verweigert“, wenn ein Virenscanner oder der Indexdienst kurz eine Datei festhält.",
@@ -102,7 +107,8 @@
       "it": {
         "new": [],
         "changed": [
-          "Salamon ora cammina e corre più veloce."
+          "Salamon ora cammina e corre più veloce.",
+          "Francese e spagnolo: le ore di attività del partner ora si leggono come momenti della giornata."
         ],
         "fixed": [
           "Corretto il patcher per Windows che si bloccava dietro finestre di errore o non finiva mai la costruzione: un passaggio che fallisce ora termina la costruzione con un messaggio chiaro, e l'installazione del pacchetto scaricato non fallisce più con «Accesso negato» quando un antivirus o l'indicizzatore trattiene un file per un istante.",
@@ -121,7 +127,8 @@
       "ja": {
         "new": [],
         "changed": [
-          "サラモンの歩きと走りが速くなりました。"
+          "サラモンの歩きと走りが速くなりました。",
+          "フランス語とスペイン語：パートナーの活動時間が時間帯として表示されるようになりました。"
         ],
         "fixed": [
           "Windowsのパッチャーがエラーウィンドウの裏で止まったり、ビルドがいつまでも終わらなかったりする問題を修正しました。失敗したステップは分かりやすいメッセージでビルドを終了し、ダウンロードしたパッケージのインストールも、ウイルス対策ソフトやインデックス処理が一時的にファイルを握っても「アクセスが拒否されました」で失敗しなくなりました。",
@@ -140,7 +147,8 @@
       "ca": {
         "new": [],
         "changed": [
-          "Salamon ara camina i corre més de pressa."
+          "Salamon ara camina i corre més de pressa.",
+          "Francès i espanyol: les hores d'activitat del company ara es llegeixen com a moments del dia."
         ],
         "fixed": [
           "Arreglat que el parxejador de Windows es quedés aturat darrere de finestres d'error o no acabés mai la construcció: un pas que falla ara acaba la construcció amb un missatge clar, i instal·lar el paquet baixat ja no falla amb «Accés denegat» quan un antivirus o l'indexador reté un fitxer un instant.",
@@ -159,7 +167,8 @@
       "zh-hans": {
         "new": [],
         "changed": [
-          "Salamon现在走路和跑步更快了。"
+          "Salamon现在走路和跑步更快了。",
+          "法语和西班牙语：伙伴的活跃时段现在显示为一天中的时间段。"
         ],
         "fixed": [
           "修复了Windows补丁工具卡在错误窗口后面或构建永远不结束的问题：失败的步骤现在会用清晰的提示结束构建；当杀毒软件或索引服务短暂占用文件时，安装下载的包也不再因“拒绝访问”而失败。",
@@ -178,7 +187,8 @@
       "id": {
         "new": [],
         "changed": [
-          "Salamon kini berjalan dan berlari lebih cepat."
+          "Salamon kini berjalan dan berlari lebih cepat.",
+          "Bahasa Prancis dan Spanyol: jam aktif partner kini terbaca sebagai waktu dalam sehari."
         ],
         "fixed": [
           "Memperbaiki patcher Windows yang macet di balik jendela galat atau tidak pernah menyelesaikan build: langkah yang gagal kini mengakhiri build dengan pesan yang jelas, dan memasang paket yang diunduh tidak lagi gagal dengan \"Akses ditolak\" saat antivirus atau pengindeks menahan sebuah file sesaat.",
