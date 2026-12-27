@@ -883,11 +883,10 @@ def script_heap_record(work, maphead, report):
     left in DW_HEAP_LATER's file (heap_later) for the storyheap step, which has the build's DIGI.DAT."""
     ops = script_ops_of(work)
     if not ops: return
-    import subprocess, tempfile
+    import tempfile
     with tempfile.TemporaryDirectory(prefix='script-heap-') as d:
-        r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), 'bytecode', '__main__.py'), 'dis', maphead, d],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        if r.returncode:                                # (a MAPHEAD the disassembler cannot read is not a build's: nothing to check against)
+        try: dis(maphead, d)                            # (in this process: the web engine's builds have no subprocesses)
+        except BackendError:                            # (a MAPHEAD the disassembler cannot read is not a build's: nothing to check against)
             report.append('note: the MAPHEAD could not be disassembled; the scripts\' loads are not checked'); return
         mh = open(os.path.join(d, 'maphead.scn.txt'), encoding='utf-8').read()
     if os.environ.get('DW_HEAP_LATER'): heap_later(os.environ['DW_HEAP_LATER'], mh, [], ops)
