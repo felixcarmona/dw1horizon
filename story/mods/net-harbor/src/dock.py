@@ -159,6 +159,36 @@ def hookmon_peace():
     sail_home()
 
 
+# Whamon puts the tamer down at his own dock, on the lower city as it has grown (the base's return from the beach cave picks
+# the screen the same way).
+def whamon_dock():
+    if not recruited(Species.Agumon):
+        warp(Screen.file_city_204, entry=0)
+    if not recruited(Species.Angemon) and not recruited(Species.Monzaemon) and engine.prosperity < 50:
+        if not recruited(Species.Birdramon):
+            if recruited(Species.Vegiemon):
+                warp(Screen.file_city_170, entry=6)
+            if recruited(Species.Palmon):
+                warp(Screen.file_city_169, entry=6)
+            warp(Screen.file_city_168, entry=6)
+        if recruited(Species.Vegiemon):
+            warp(Screen.file_city_173, entry=6)
+        if recruited(Species.Palmon):
+            warp(Screen.file_city_172, entry=6)
+        warp(Screen.file_city_171, entry=6)
+    if not recruited(Species.Birdramon):
+        if recruited(Species.Vegiemon):
+            warp(Screen.file_city_176, entry=6)
+        if recruited(Species.Palmon):
+            warp(Screen.file_city_175, entry=6)
+        warp(Screen.file_city_174, entry=6)
+    if recruited(Species.Vegiemon):
+        warp(Screen.file_city_179, entry=6)
+    if recruited(Species.Palmon):
+        warp(Screen.file_city_178, entry=6)
+    warp(Screen.file_city_177, entry=6)
+
+
 # The way home: Hookmon's boat to Coela Point, free; after the party, Whamon too, if he lives in File City (he waits
 # off the pier and puts the tamer down at his own dock).
 def sail_home():
@@ -168,7 +198,7 @@ def sail_home():
                 warp(Screen.coela_point, entry=0)
             case "b":
                 say("Whamon's waiting past the breakwater. Big fellow. He'll take you.")
-                warp(Screen.file_city_168, entry=6)
+                whamon_dock()
             case _:
                 pass
     elif ask(yes="Boat to Coela Point", no="Stay"):
