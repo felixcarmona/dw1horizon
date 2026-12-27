@@ -406,19 +406,23 @@ def source_disc_args(slots):
 
 # ---------------------------------------------------------------- the network
 def ssl_context():
-    """TLS that verifies: the system's certificates. A frozen app's OpenSSL may look in a folder this system lacks
-    (macOS has none, Linux distributions differ), so then the bundled certifi (build time only) or the system's
-    own bundle file."""
+    """TLS that verifies: the system's certificates plus, when it is there (the apps bundle it), certifi's list. The
+    system store alone can lack a root: Windows fills its stores lazily, so a store that is not empty may still miss
+    the root GitHub's hosts chain to; a frozen app's OpenSSL may look in a folder the system lacks (macOS has none,
+    Linux distributions differ). The system store stays, so a company's or an antivirus's own root still verifies.
+    With neither certifi nor any certificate, the system's own bundle file."""
     ctx = ssl.create_default_context()
+    try:
+        import certifi
+        ctx.load_verify_locations(certifi.where())
+        return ctx
+    except (ImportError, OSError):
+        pass
     if ctx.cert_store_stats().get('x509_ca', 0) == 0:
-        try:
-            import certifi
-            ctx.load_verify_locations(certifi.where())
-        except (ImportError, OSError):
-            for bundle in SYSTEM_CA_BUNDLES:
-                if os.path.exists(bundle):
-                    ctx.load_verify_locations(bundle)
-                    break
+        for bundle in SYSTEM_CA_BUNDLES:
+            if os.path.exists(bundle):
+                ctx.load_verify_locations(bundle)
+                break
     return ctx
 
 
