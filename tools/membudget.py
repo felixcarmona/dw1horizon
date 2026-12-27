@@ -162,15 +162,21 @@ def model_block(t):
     return blk((mmd_size(t) + 0x7FF) & ~0x7FF)
 
 
-def model_block_resident(t):
+def talk_only(screen, t):
+    """Whether NPC type t is talk-only on screen (NPC_TALK_ONLY in npc_anim_trim.c: slots 34 and up dropped there)."""
+    return screen is not None and [int(screen), t] in (TARGET_FACTS.get('npc_talk_only') or [])
+
+
+def model_block_resident(t, screen=None):
     """The block a loaded NPC model keeps: trimNpcModel gives back all but its trimmed size
-    (rounded to 8) when that frees 16 bytes or more."""
+    (rounded to 8) when that frees 16 bytes or more. On a screen where the type is talk-only
+    the trimmed size also leaves out slots 34 and up."""
     full = model_block(t)
     # A recorded target has its compiled trim masks even without a local ELF.
     if not TRIMMED and not TARGET_FACTS.get('npc_anim_keep'):
         return blk(mmd_size(t)) if staged(t) else full
     import npcanims
-    size = npcanims.trimmed_size(t)
+    size = npcanims.trimmed_size(t, talk_only(screen, t))
     if staged(t): return blk(size)
     # trimNpcModel does not call shrinkBlock when compaction is a no-op.
     if size >= mmd_size(t): return full
@@ -756,25 +762,26 @@ def npc_twin_types(archive):
     return {orig: t for t, orig in _TWIN_SOURCES.items() if t < len(rows) and rows[t]['modelSize']}
 
 
-def path_cost(loads, sets):
+def path_cost(loads, sets, screen=None):
     """Conservative peak for any interleaving of model loads and placements.
 
     A load may happen after earlier SET_DIGIMON allocations. Charge all other
     resident models/instances when bounding its temporary TIM or full MMD.
     Field staging allocates only compact bytes; larger/non-field models still
-    need the whole sector-rounded allocation before compaction.
+    need the whole sector-rounded allocation before compaction. screen: the screen
+    the setup runs on (talk-only NPC types keep less there); None counts no talk-only trim.
     """
     if MODEL_ARCHIVE and _species:
         twins = npc_twin_types(MODEL_ARCHIVE)
         loads = tuple(twins.get(t, t) for t in loads)
         sets = tuple((twins.get(t, t), slot) for t, slot in sets)
     order = list(dict.fromkeys(list(loads) + [t for t, _ in sets]))
-    mod = sum(model_block_resident(t) for t in order)
+    mod = sum(model_block_resident(t, screen) for t in order)
     inst = sum(instance_blocks(t) for t, _ in sets)
     total = mod + inst
     peak = total
     for t in order:
-        before = total - model_block_resident(t) - sum(instance_blocks(x) for x, _ in sets if x == t)
+        before = total - model_block_resident(t, screen) - sum(instance_blocks(x) for x, _ in sets if x == t)
         peak = max(peak, before + blk(TEMP_TIM))
         if not staged(t): peak = max(peak, before + model_block(t))
     return dict(types=sorted(order), models=mod, instances=inst, total=total, peak=peak)
@@ -845,7 +852,7 @@ def screen_budget(screen, hour=None, maphead_text=None, sweep_csv=CSV_OUT):
     text = maphead_text or maphead_text_cached()
     paths = setup_paths(text, screen, hour) if hour is not None else \
         sorted({p for h in range(24) for p in setup_paths(text, screen, h)})
-    costs = sorted((dict(path_cost(l, s), loads=l, sets=s) for l, s in paths), key=lambda c: -c['peak'])
+    costs = sorted((dict(path_cost(l, s, screen), loads=l, sets=s) for l, s in paths), key=lambda c: -c['peak'])
     worst = costs[0]
     rows = [r for r in sweep_rows(sweep_csv) if r['screen'] == str(screen) and r['ok'] == '1']
     if rows:
@@ -909,7 +916,7 @@ def row_of(m, screen, hour, ok, note):
 
 
 def path_cost_live(screen, hour):
-    return max(path_cost(l, s)['total'] for l, s in setup_paths(maphead_text_cached(), screen, hour))
+    return max(path_cost(l, s, screen)['total'] for l, s in setup_paths(maphead_text_cached(), screen, hour))
 
 
 def time_dependent(screen):
@@ -1032,7 +1039,7 @@ def main():
         TRIMMED = a.trimmed
         text = maphead_text_cached(); res = []
         for scr in sorted(MAPS):
-            try: c = max((path_cost(l, st) for l, st in setup_paths(text, scr)), key=lambda c: c['peak'])
+            try: c = max((path_cost(l, st, scr) for l, st in setup_paths(text, scr)), key=lambda c: c['peak'])
             except (KeyError, ValueError): continue
             res.append((c['peak'], scr, MAPS[scr]['map_name'], [digi_name(t) for t in c['types']]))
         for peak, scr, name, types in sorted(res, reverse=True)[:a.n]:

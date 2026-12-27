@@ -21,7 +21,7 @@ class FakeMembudget:                                # a model costs 100, an inst
     def configure(*a, **k): pass
 
     @staticmethod
-    def path_cost(loads, sets): return {'peak': 100 * len(set(loads)) + 10 * len(sets)}
+    def path_cost(loads, sets, screen=None): return {'peak': 100 * len(set(loads)) + 10 * len(sets)}
 
     @staticmethod
     def setup_paths(text, screen, hour=None, with_known=False):
