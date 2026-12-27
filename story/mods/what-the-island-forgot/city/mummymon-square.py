@@ -3,7 +3,8 @@
 # Yuramon, who the base places only by day (7:00 to 18:59, presence/s168..s179.dws: the rules r4 and r13 of the twelve), so
 # the two never stand together; he keeps Yuramon's place and path. He stands where the square's NPCs do: the same scene guards
 # as theirs (story/base/city/presence/s179.dws: the Whamon and Kokatorimon scenes, triggers 87, 354 and 84), and the day he is
-# the resident challenger he is away (arcs/challenges/mummymon.py). His talk is a guarded handler added to Yuramon's section.
+# the resident challenger he is away (arcs/challenges/mummymon.py). He is also away while the square's two scenes can run
+# (script 162 section 57: trigger 87 not yet 205, trigger 354 not yet 88): their models and his do not fit the heap together. His talk is a guarded handler added to Yuramon's section.
 from dw import *
 from dw.base.file_city_168 import yuramon
 from ..state import new_challenger, CH_MUMMYMON
@@ -13,15 +14,15 @@ square = screen(Screen.file_city_168, Screen.file_city_169, Screen.file_city_170
                 Screen.file_city_178, Screen.file_city_179)
 
 mummymon = square.npc(Species.Mummymon, slot=0, shares=True,
-                      when=(clock.hour >= 19 or clock.hour <= 6) and recruited(Species.Mummymon) and recruited(Species.Centarumon)
-                      and new_challenger != CH_MUMMYMON
+                      when=clock.hour >= 20 and recruited(Species.Mummymon)
                       and not (trigger(87) and not recruited(Species.Greymon)) and not (trigger(354) and not trigger(355))
-                      and not (not trigger(84) and recruited(Species.Kokatorimon)))
+                      and not (not trigger(84) and recruited(Species.Kokatorimon))
+                      and not (trigger(87) and not trigger(205)) and not (trigger(354) and not trigger(88)))
 
 
 @yuramon.on_talk(when=recruited(Species.Mummymon) and recruited(Species.Centarumon) and new_challenger != CH_MUMMYMON)
 def talk():
-    if clock.hour >= 19 or clock.hour <= 6:
+    if clock.hour >= 20 or clock.hour <= 6:
         roll = random.roll(3)
         if roll == 1:
             say(t("mummymon.sq.wraps"))
