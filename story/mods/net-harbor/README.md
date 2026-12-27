@@ -57,8 +57,9 @@ Flow: after the game is cleared (trigger 50), Hookmon at Coela Point offers the 
 to fish a Digisardine as bait for the big net; sleeping at the Tavern ends at 05:30 with thieves on the Dock and the chase
 (feed Otamamon in the Plaza, who gives the sardine back; ring the bell for Gizamon B; fight Gizamon A on the Dock, which can
 be fled and retried); the Shipyard gang fight against Gesomon follows (a lost fight can be retried); Crabmon then asks for a
-Digimackerel and, once given, joins File City. His records board stands on the Dock and pays once per sea fish
-(all six) and gives a Coral charm after all six; it shows the Pier record of each in cm.
+Digimackerel and, once given, joins File City. He then lives in the Arena lobby (223, the lobby after the game is
+cleared; `src/city-arena-lobby-223.py`) with his records board: it pays once per sea fish (all six), gives a Coral charm
+after all six and shows the Pier record of each in cm. Before he joins he stands on the Dock.
 
 - The four screens with NPCs need `"reads_digimon": true` in their JSON (MAP flag 0x80): without it the game never reads
   the screen's Digimon and the NPCs are invisible and silent. The backend refuses a new screen without it.
@@ -71,12 +72,12 @@ Digimackerel and, once given, joins File City. His records board stands on the D
 Casts are exclusive per stage through the presence conditions, so `heap-later` counts only what can stand together (the
 heap table is under the second half).
 
-Where Crabmon's board stands: after the game is cleared every way into the Arena lobby leads to screen 223 (208 is the
-lobby before that), and 223 always loads Greymon, Airdramon and VirusGreymon. Crabmon adds 80088 B to any screen
-(`path_cost`); margin with him on each File City building, in B: 223 Arena lobby -6640, 208 70568 (not visited after the
-game), 209 Treasure Hunt 6216, 211 Item Keeper 13896, 213 Centar Clinic 53944, 214 Restaurant 56464, 215 23536, 216 Item
-Shop -4200, 217 Secret Item Shop 5736, 205/206/218 Jijimon's house 19304/32528/35024, 207 Birdra Transport 19648, 235
-Curling 59032. The Restaurant and Treasure Hunt are kept for the arc's other two recruits, so the board stays on the Dock.
+How the two city recruits fit: 223 always loads Greymon, Airdramon and VirusGreymon, and 209 Gabumon and Drimogemon, so a
+full Crabmon (80 KB) or Divermon (98 KB) did not fit. On those two screens they only stand and talk, so the C patch
+`Net-Harbor-talk-only-NPCs-...` lists them in `NPC_TALK_ONLY` (screen, type): there their model also drops the battle and
+technique animations (slots 34 and up; 32 and 33 stay), in the field only (a cup on the lobby screen loads its opponents
+with every animation). Crabmon is 56168 B resident on 223, Divermon 61528 B on 209; the heap check reads the same table
+(`tools/derive/facts.py` `npc_talk_only`, `membudget.talk_only`).
 
 Not done: other languages; Crabmon is exempt from the city roster check (`STORY_SPECIES`).
 
@@ -84,7 +85,9 @@ Not done: other languages; Crabmon is exempt from the city roster check (`STORY_
 
 After the gang: the Plaza bell rings once between 16:00 and 03:59 (on the Dock, Plaza or Reef) and the tide goes out
 (`LOW_TIDE`). On the Reef, the pools (use tile) give Divermon's brass plate (`PLATE`, script state, not an item); he
-recruits on talk and Submarimon takes his place as a taxi to the Cave mouth. The Reef's way to the caves opens only with
+recruits on talk and Submarimon takes his place as a taxi to the Cave mouth. Divermon then lives in the Treasure Hunt (209,
+`src/city-treasure-hunt-209.py`), beside Drimogemon: for 2000 bits he goes out to sea and the next day (or later) brings
+one find (a sea fish, recovery items, a Digituna, now and then a rare one); the day is kept in triggers `DIVE_DAY1..16`. The Reef's way to the caves opens only with
 `REEF`; after the party the clock decides (closed 21:00-03:59 and 09:00-15:59). In the Deep Grotto a sea fish thrown in
 the pool calls MetalSeadramon (6000 HP); a Digituna calls him weakened (5000 HP). Beaten, he gives the anchor back to
 Hookmon; the party at the Tavern pays 5000 bits and the Abyss Scale (item 150, evolution item Ultimate -> MetalSeadramon),
@@ -97,11 +100,13 @@ Breakwater, Cave mouth, Gallery) and seven ground pickups (save IDs 502-508 in `
 Music: the exteriors play Coela Point's track (1), the Tavern and Shipyard Factorial Town's (22), the caves Secret Beach
 Cave's (26).
 
-Heap (`story-heap`, English build, limit 197512 B; only 5, 214 and 215 are measured, the new screens are estimates):
+Heap (`story-heap`, English build, limit 197512 B; only 5, 214, 215, 223 and 209 are measured, the new screens are estimates):
 
 | screen | worst cast | margin B |
 |---|---|---|
 | 215 Restaurant | Garurumon, Giromon, Octomon | 4440 |
+| 223 Arena lobby (after the game) | Airdramon, Greymon, VirusGreymon, Crabmon, Hagurumon (#465) | 12464 |
+| 209 Treasure Hunt | Gabumon, Drimogemon, Divermon | 19088 |
 | 308 Gallery | Scorpiomon, MarineDevimon | 10032 |
 | 302 Tavern | Gesomon, Hookmon | 14136 |
 | 305 Cave mouth | Scorpiomon, MarineDevimon | 18984 |
@@ -115,6 +120,13 @@ Heap (`story-heap`, English build, limit 197512 B; only 5, 214 and 215 are measu
 | 168 File City | (Whamon's ferry option) | 69992 |
 | 307 Breakwater | Ebidramon | 93992 |
 
-Divermon's home would be the Treasure Hunt (209), but with him it does not fit (78 KB free for a new slot, he needs about
-103 KB), so he is not placed in the city yet. Crabmon's board stays on the Dock (`src/dock.py`).
+223 and 209 are measured (`story-heap`, actual archive bytes) and have one setup at every hour; their scripts load no
+model. With all eleven languages the limit is 196728 B: 223 margin 11680, 209 18304 (that build also needed the
+Chinese audit in draft mode, the arc's text being English only, and its link fails on two overlay asserts, below). A cup
+started from the lobby runs on screen 223 but frees the lobby's Digimon first (`removeMapEntities`), so Crabmon is never
+loaded with the cup's models.
+
+Full-language link: the FISH overlay (0xc854 B, in whole sectors past MURD's place by 84 B) and the MENU overlay
+(0xe864 B, 100 B past ENDI's first sector) overflow with eleven languages; English builds link. Not from the recruits (the
+talk-only patch is main-executable code); the cause is not looked into yet.
 
