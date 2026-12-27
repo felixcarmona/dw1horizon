@@ -78,13 +78,19 @@ def graph(path, cross=None):
         v.sort()
     overlays = sorted(k for k in by_sec if k not in MAIN)
     starts = {k: [x[0] for x in v] for k, v in by_sec.items()}
+    reach = {}                           # per section: the furthest end of any symbol up to each index, to stop the walk back
+    for k, v in by_sec.items():
+        top, out = 0, []
+        for a, sz, _ in v:
+            top = max(top, a + max(sz, 1)); out.append(top)
+        reach[k] = out
 
     def at(sec, addr):
         v = by_sec.get(sec)
         if not v:
             return None
         i = bisect.bisect_right(starts[sec], addr) - 1
-        while i >= 0 and addr - v[i][0] < 0x40000:
+        while i >= 0 and reach[sec][i] > addr:
             a, sz, n = v[i]
             if a <= addr < a + max(sz, 1):
                 return (sec, n)
