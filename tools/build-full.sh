@@ -351,7 +351,7 @@ $PY tools/malloc_audit.py "$W" | tee "$O/malloc-audit.txt"
 # list tools/overlay_residency_known.txt does not know. Every language's executable has its own overlays (ZH, TAP).
 step "overlay residency"
 for elf in "$W/build/us/psx/gcc/SLUS_010.32.elf" "$W"-lang-*/build/us/psx/gcc/SLUS_010.32.elf; do
-  [ -f "$elf" ] && $PY tools/overlay_residency_check.py "$elf" | tee -a "$O/overlay-residency.txt"
+  if [ -f "$elf" ]; then $PY tools/overlay_residency_check.py "$elf" | tee -a "$O/overlay-residency.txt"; fi
 done
 # The sweep predates replacement models. Check the full setup script (including
 # paged added screens) against the archive and this target's compaction masks.
