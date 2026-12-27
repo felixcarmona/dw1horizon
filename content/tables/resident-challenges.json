@@ -2118,16 +2118,16 @@
       "story": "arcs/residents/mushroomon.py",
       "home": "city/centar-clinic.py",
       "site": {
-        "screen": 234,
+        "screen": 21,
         "at": [
-          -450,
-          -900
+          -1750,
+          -1050
         ]
       },
       "exit": [
         [
-          -450,
-          1600
+          -1250,
+          300
         ]
       ],
       "item": 46,

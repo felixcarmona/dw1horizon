@@ -99,7 +99,7 @@ numbers in saves: the row is marked `"retired"` with no species, the table write
 Many challengers' absence shows on a walk through the city: their home is empty. The rows marked `"hint": true` are
 the ones it does not show: residents out at that hour or by chance anyway (the Restaurant, the item shop, the secret
 shop, the lower city, the top map), under a story condition (Coelamon, Myotismon), or with no city home after the ending
-(Seadramon, SkullGreymon, MetalMamemon, Etemon, Penguinmon, Kotemon). After the ending, Yuramon on
+(Seadramon, SkullGreymon, MetalMamemon, Etemon, Penguinmon, Kotemon; Etemon's banana stall on the Digimon Bridge is empty on his day, section 9 of `story/base/maphead/hooks.py`). After the ending, Yuramon on
 File City's top map (`arcs/rumours/yuramon.py`) tells the day:
 
 - a hinted challenger out today and not beaten: its riddle, `<name>.rumour.who` (who, by trade, habit or character,
