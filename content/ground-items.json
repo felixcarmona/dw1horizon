@@ -703,6 +703,13 @@
   {"id": 498, "screen": 356, "tile": [78, 31], "at": [49, 31], "off": true},
   {"id": 499, "screen": 314, "tile": [63, 22], "at": [67, 27], "off": true},
   {"id": 500, "screen": 314, "tile": [35, 60], "off": true},
-  {"id": 501, "screen": 21, "tile": [29, 69]}
+  {"id": 501, "screen": 21, "tile": [29, 69]},
+  {"id": 502, "screen": 300, "tile": [36, 63]},
+  {"id": 503, "screen": 300, "tile": [57, 63]},
+  {"id": 504, "screen": 301, "tile": [36, 65]},
+  {"id": 505, "screen": 301, "tile": [63, 64]},
+  {"id": 506, "screen": 304, "tile": [37, 60]},
+  {"id": 507, "screen": 304, "tile": [47, 37]},
+  {"id": 508, "screen": 307, "tile": [40, 59]}
  ]
 }
