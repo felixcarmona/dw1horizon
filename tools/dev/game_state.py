@@ -10,6 +10,7 @@ Usage:
   game_state.py set FIELD=VALUE ...          shortcut: money=5000 hour=12 partner.stats.hp=999 ...
   game_state.py show [FIELD ...]             shows specific fields (or everything) as text
   game_state.py trigger N [0|1]              reads or changes a trigger (story flag)
+  game_state.py bit N [0|1]                  reads or changes a story bit, the triggers 0x9000-0x908F (wide registers w0-w8)
   game_state.py pstat N [VALUE]              reads or changes a pstat (script variable; 1 = prosperity)
   game_state.py warp SCREEN [EXIT]           changes screen (ids in docs/reference/world.md)
   game_state.py move X Z                     places the player inside the screen
@@ -221,6 +222,16 @@ def main():
         if len(a) > 2:
             b = (b | bit) if int(a[2]) else (b & ~bit); poke(addr, bytes([b]))
         print(f'trigger {n} = {1 if b & bit else 0}  (byte {addr:#x} = {b:#04x})')
+    elif a[0] == 'bit':
+        # bit N [0|1]: a wide-register bit, the triggers 0x9000-0x908F (card rivals 0x9000-0x901F, story bits 0x9020-0x908F):
+        # bit n - 0x9000 of the saved wide registers w0-w8, appended to ScriptState (decomp script.h: wregs at +0x29c)
+        n = int(a[1], 0)
+        if not 0x9000 <= n < 0x9090: sys.exit('bit N: N is 0x9000-0x908F')
+        reg, bit = divmod(n - 0x9000, 16); addr = A('SCRIPT_STATE+0x29c') + 2 * reg
+        w = struct.unpack('<H', ram_read(read_ram(), addr, 2))[0]
+        if len(a) > 2:
+            w = (w | 1 << bit) if int(a[2]) else (w & ~(1 << bit)); poke(addr, struct.pack('<H', w))
+        print(f'bit {n:#x} = {w >> bit & 1}  (w{reg} at {addr:#x} = {w:#06x})')
     elif a[0] == 'pstat':
         n = int(a[1], 0); addr = A('SCRIPT_STATE+345') + n
         if len(a) > 2: poke(addr, bytes([int(a[2], 0) & 0xFF]))
