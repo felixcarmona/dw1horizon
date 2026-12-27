@@ -8,12 +8,12 @@ from .state import *
 
 grotto = new_screen(306, map="build/net-harbor-maps/screens/GROT01.MAP")
 
-# The boss's sheet is the design's (6000 HP, 900 / 850 / 800); on NORMAL the late-game step lifts its HP to about 8500.
-# With a Digituna in him he starts at 5000 (about 6250 on NORMAL).
-boss = grotto.npc(Species.MetalSeadramon, at=(820, 420), slot=0, still=True, hp=6000, mp=9000, offense=900, defense=850, speed=800, brain=800,
-                  bits=5000, range=0)
-weak = grotto.npc(Species.MetalSeadramon, at=(820, 420), slot=1, still=True, hp=5000, mp=9000, offense=900, defense=850, speed=800, brain=800,
-                  bits=5000, range=0, when=not trigger(BOSS_WON))
+# The boss: 6000 HP, 900 / 700 / 800; on NORMAL the late-game step lifts its HP to about 8500. With a Digituna in him he
+# starts at 4250 (about 4780 on NORMAL), hits softer (Offense 800) and pays less. Measured with live fights, see the README.
+boss = grotto.npc(Species.MetalSeadramon, at=(820, 420), slot=0, still=True, hp=6000, mp=9000, offense=900, defense=700, speed=800, brain=800,
+                  bits=2700, range=0)
+weak = grotto.npc(Species.MetalSeadramon, at=(820, 420), slot=1, still=True, hp=4250, mp=9000, offense=800, defense=700, speed=800, brain=800,
+                  bits=1900, range=0, when=not trigger(BOSS_WON))
 hookmon = grotto.npc(Species.Hookmon, at=(-1050, -350), slot=2, still=True, hp=3000, mp=1000, offense=300, defense=300, speed=300, brain=100,
                      bits=0, range=0, when=not trigger(ANCHOR))
 
@@ -79,36 +79,59 @@ def beaten():
     the_anchor()
 
 
+def tuna():
+    take(Item.Digituna)
+    rises()
+    spawn(Species.MetalSeadramon, slot=1)
+    camera.on(weak, speed=20)
+    camera.arrived()
+    weak.say("...Tuna. I ate it so fast it disagreed with me.")
+    weak.say("...Another one.")
+    weak.say("They come. They throw their spikes. They go. They come. They throw their spikes.")
+    weak.say("I haven't slept right through in years. You're not leaving.")
+    if fight(weak, escape=False) == "won":
+        weak.leave()
+        spawn(Species.MetalSeadramon, slot=0)
+        beaten()
+
+
+def sea_fish():
+    # the cheapest sea fish the tamer has goes in (the Digituna has its own choice)
+    if has(Item.Digisardine):
+        take(Item.Digisardine)
+    elif has(Item.Digimackerel):
+        take(Item.Digimackerel)
+    elif has(Item.Digisquid):
+        take(Item.Digisquid)
+    elif has(Item.Digipuffer):
+        take(Item.Digipuffer)
+    else:
+        take(Item.Digimarlin)
+    rises()
+    spawn(Species.MetalSeadramon, slot=0)
+    wakes()
+    if fight(boss, escape=False) == "won":
+        beaten()
+
+
+# The item menu does not open from a use tile (it hangs after the choice), so the pool offers what the bag holds instead.
 @grotto.on_use(1, when=not trigger(BOSS_WON))
 def the_pool():
     narrator.say("The pool is still. Nothing moves.")
-    if ask(yes="Throw in a sea fish", no="Wait"):
-        pick = pick_item()
-        if pick == Item.Digituna:
-            take_picked()
-            rises()
-            spawn(Species.MetalSeadramon, slot=1)
-            camera.on(weak, speed=20)
-            camera.arrived()
-            weak.say("...Tuna. I ate it so fast it disagreed with me.")
-            weak.say("...Another one.")
-            weak.say("They come. They throw their spikes. They go. They come. They throw their spikes.")
-            weak.say("I haven't slept right through in years. You're not leaving.")
-            if fight(weak, escape=False) == "won":
-                weak.leave()
-                spawn(Species.MetalSeadramon, slot=0)
-                beaten()
-        elif pick == Item.Digisardine or pick == Item.Digimackerel or pick == Item.Digipuffer or pick == Item.Digisquid or pick == Item.Digimarlin:
-            take_picked()
-            rises()
-            spawn(Species.MetalSeadramon, slot=0)
-            wakes()
-            if fight(boss, escape=False) == "won":
-                beaten()
-        elif pick is Picked.EMPTY or pick is Picked.CANCELLED:
-            pass
-        else:
-            narrator.say("That means nothing to it.")
+    if has(Item.Digituna) and (has(Item.Digisardine) or has(Item.Digimackerel) or has(Item.Digisquid) or has(Item.Digipuffer) or has(Item.Digimarlin)):
+        match narrator.choose(t="Throw in the Digituna", f="Throw in another sea fish", w="Wait"):
+            case "t":
+                tuna()
+            case "f":
+                sea_fish()
+    elif has(Item.Digituna):
+        if narrator.ask(yes="Throw in the Digituna", no="Wait"):
+            tuna()
+    elif has(Item.Digisardine) or has(Item.Digimackerel) or has(Item.Digisquid) or has(Item.Digipuffer) or has(Item.Digimarlin):
+        if narrator.ask(yes="Throw in a sea fish", no="Wait"):
+            sea_fish()
+    else:
+        narrator.say("Something big sleeps down there. A sea fish might wake it.")
 
 
 @boss.on_talk(when=trigger(BOSS_WON) and not trigger(ANCHOR), scene=True)

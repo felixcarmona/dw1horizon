@@ -35,7 +35,8 @@ Build and reach the Dock: `ISOS=<isos>/digimon-world SOURCE_ISOS=<isos> python3 
 
 ## Wild Digimon and heap
 
-Wilds (`wild.dws`, all range 800, each at least 1100 from every arrival): Breakwater 3 Ebidramon; Cave mouth 3 Scorpiomon + 1
+Wilds (`wild.dws`, range 800, each at least range + 300 from every arrival): Breakwater 3 Ebidramon (the west and north ones
+with range 500, so that the east chest is one fight from the Plaza); Cave mouth 3 Scorpiomon + 1
 MarineDevimon; Gallery 3 MarineDevimon + 2 Scorpiomon. Measured with the full-language build (heap limit 197512 B):
 
 | screen | cast | peak B | margin B |
@@ -47,6 +48,28 @@ MarineDevimon; Gallery 3 MarineDevimon + 2 Scorpiomon. Measured with the full-la
 Unplaced NPC casts, `membudget.path_cost` against the same limit (every Digimon placed at once):
 Dock Hookmon+Crabmon 36320 free; Plaza Gomamon+Syakomon+Otamamon 22328; Tavern Octomon 98328; Grotto MetalSeadramon 114272;
 Reef ShellNumemon+Submarimon+Divermon -19368 (does not fit); Shipyard Hookmon+Gizamon x2+Gesomon -60632 (does not fit).
+
+## Difficulty, measured with live fights
+
+English build, NORMAL, no enemy stat forced; harness `build/nhp` (not committed): a reference partner is set on the
+save's partner and fights on Auto. `just` = 800 in every stat, 8005 HP / 9520 MP, Megaton Punch, Buster Dive,
+Spinning Shot; `comfy` = 1150 / 800 / 700 / 700, 9000 / 9000, Thunder Justice, Buster Dive, Megalo Spark.
+Mt. Infinity's wild Vermilimon, for comparison: 4200 HP, 680 / 350 / 190, 1900 bits.
+
+| fight | sheet (HP, off / def / spd, bits) | partner | won | seconds | partner HP left |
+|---|---|---|---|---|---|
+| Shipyard gang | Gesomon 3200, 580 / 360 / 300, 1500 + 2 Gizamon 650 | just | 5 / 5 | 47-67 | 7431-7651 |
+| Shipyard gang | same | comfy | 5 / 5 | 38-56 | 8265-8743 |
+| Breakwater, one per slot | Ebidramon 3800, 650 / 400 / 300, 1700 | just | 3 / 3 | 70-221 | 6557-7164 |
+| Cave mouth, slots 0-2 | Scorpiomon 4000, 680 / 420 / 250, 1800 | just | 4 / 4 | 68-203 | 3344-7489 |
+| Gallery, slots 0, 2, 4 | MarineDevimon 4200, 720 / 400 / 500, 1900 | just | 2 / 3 | 162-202 | 1563-1993 (lost one) |
+| MetalSeadramon, sea fish | 6000, 900 / 700 / 800, 2700 | comfy | 4 / 5 | 76-133 | 3796-4589 |
+| MetalSeadramon, sea fish | same | just | 0 / 5 | 109-170 | 0 (boss left 3059-6424 of 8460) |
+| MetalSeadramon, Digituna | 4250, 800 / 700 / 800, 1900 | just | 3 / 6 | 87-193 | 859-6065 (boss left 158-1217 of 4760 when lost) |
+
+Digituna settings tried before (just, six fights each unless said): 5000 HP / Offense 900: 1 of 5; 4500 / 900: 1; 4250 / 850: 1;
+4000 / 800: 5. The result moves steeply with the boss's Offense: the partner on Auto falls at about two minutes either way.
+Bits follow about 450 per 1000 HP.
 
 ## First half of the story (prototype)
 
@@ -89,7 +112,7 @@ recruits on talk and Submarimon takes his place as a taxi to the Cave mouth. Div
 `src/city-treasure-hunt-209.py`), beside Drimogemon: for 2000 bits he goes out to sea and the next day (or later) brings
 one find (a sea fish, recovery items, a Digituna, now and then a rare one); the day is kept in triggers `DIVE_DAY1..16`. The Reef's way to the caves opens only with
 `REEF`; after the party the clock decides (closed 21:00-03:59 and 09:00-15:59). In the Deep Grotto a sea fish thrown in
-the pool calls MetalSeadramon (6000 HP); a Digituna calls him weakened (5000 HP). Beaten, he gives the anchor back to
+the pool calls MetalSeadramon (6000 HP, 900 / 700 / 800, 2700 bits); a Digituna calls him weakened (4250 HP, Offense 800, 1900 bits). Beaten, he gives the anchor back to
 Hookmon; the party at the Tavern pays 5000 bits and the Abyss Scale (item 150, evolution item Ultimate -> MetalSeadramon),
 then Octomon asks for a Digisardine, a Digimackerel and a Digituna and joins File City. In the Restaurant (214/215) he
 cooks a fish the player brings and the partner eats it at once: small fish discipline +15, medium happiness +20, large
