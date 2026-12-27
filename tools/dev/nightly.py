@@ -213,9 +213,12 @@ def _run(a, state, checkout, inputs):
         git('fetch', '-q', remote, branch)
     sha = git('rev-parse', ref)
     latest = load(state / 'latest.json')
-    if latest and latest['commit'] == sha and not a.force:
+    if latest and latest['commit'] == sha and latest['result'] in ('green', 'red') and not a.force:
         print(f'{sha[:9]} already checked ({latest["result"]}); nothing to do (--force to repeat)')
         return 0
+    if latest and latest['result'] not in ('green', 'red'):   # a run that was cut short: judge against the one before
+        old = sorted((state / 'history').glob('*.json'))
+        latest = load(old[-1]) if old else None
     stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + sha[:8]
     logs = state / 'logs' / stamp
     logs.mkdir(parents=True)
@@ -243,7 +246,7 @@ def _run(a, state, checkout, inputs):
     except Exception as e:  # noqa: BLE001
         Path(setup_log).write_text(Path(setup_log).read_text() + f'\n{e}\n')
         record('checkout', 'fail', 1, time.monotonic() - began, setup_log)
-        return finish(state, row, t0)
+        return finish(state, row, t0, latest)
     steps = read_steps(steps_file or checkout / 'tools/dev/nightly-steps.txt')
     if a.only:
         wanted = set(a.only.split(','))
@@ -284,16 +287,15 @@ def _run(a, state, checkout, inputs):
         record(s['name'], status, code, secs, log, dict(timeout=s['timeout']))
         if status == 'pass' and not any(sout.iterdir()):
             sout.rmdir()
-    return finish(state, row, t0)
+    return finish(state, row, t0, latest)
 
 
-def finish(state, row, t0):
+def finish(state, row, t0, previous):
     bad = [s for s in row['steps'] if s['status'] in ('fail', 'timeout')]
     row['result'] = 'red' if bad else 'green'
     row['finished'] = now()
     row['seconds'] = round(time.monotonic() - t0)
     prev_green = load(state / 'last-green.json')
-    previous = load(state / 'latest.json')
     if row['result'] == 'red' and prev_green:
         row['last_green'] = prev_green['commit']
         row['first_red'] = bool(previous and previous['result'] == 'green')
