@@ -5,9 +5,9 @@
 // Each wild screen has a script of its own: the shared one (Native Forest's, which the maphead names) spawns a ground item, which a
 // screen of this port must not have. `empty` keeps only stubs, and touching a wild (its section 5 + slot) starts the plain battle.
 
-// 307 Breakwater: three Ebidramon, the harbour's entry wilds (one at the south entrance of the platform, one in its south-west corner
-// and one far up the north causeway, those two with a short chase range: walked in play, the two of the first places, west and
-// at 1450 north, both came for the tamer on the way to the chest on the platform's east, a second fight after the entrance's)
+// 307 Breakwater: three Ebidramon, the harbour's entry wilds: one at the south entrance of the platform; one in its west and one
+// far up the north causeway, those two with a short chase range and about 1500 or more from the entrance one and from the way
+// to the chest on the platform's east (walked in play: nearer, they joined the entrance fight or came for the tamer at the chest)
 script new for screen 307 empty {
     npc wild0 = 5;
     npc wild1 = 6;
@@ -23,7 +23,7 @@ script new for screen 307 empty {
         if (random_roll <= 29) { spawn_item(item("Digimushrm"), 40, 59); }
     }
 }
-place(species("Ebidramon"), screen: 307, slot: 0, at: (-900, -1000), hp: 3800, off: 650, def: 400, speed: 300, bits: 1700, range: 500, map: "build/net-harbor-maps/screens/BRKW01.MAP");
+place(species("Ebidramon"), screen: 307, slot: 0, at: (-900, 450), hp: 3800, off: 650, def: 400, speed: 300, bits: 1700, range: 500, map: "build/net-harbor-maps/screens/BRKW01.MAP");
 place(species("Ebidramon"), screen: 307, slot: 1, at: (0, 1700), hp: 3800, off: 650, def: 400, speed: 300, bits: 1700, range: 500, map: "build/net-harbor-maps/screens/BRKW01.MAP");
 place(species("Ebidramon"), screen: 307, slot: 2, at: (50, -850), hp: 3800, off: 650, def: 400, speed: 300, bits: 1700, range: 800, map: "build/net-harbor-maps/screens/BRKW01.MAP");
 

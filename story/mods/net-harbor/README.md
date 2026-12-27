@@ -35,8 +35,8 @@ Build and reach the Dock: `ISOS=<isos>/digimon-world SOURCE_ISOS=<isos> python3 
 
 ## Wild Digimon and heap
 
-Wilds (`wild.dws`, range 800, each at least range + 300 from every arrival): Breakwater 3 Ebidramon (the west and north ones
-with range 500, so that the east chest is one fight from the Plaza); Cave mouth 3 Scorpiomon + 1
+Wilds (`wild.dws`, range 800, each at least range + 300 from every arrival): Breakwater 3 Ebidramon (one at the south entrance,
+the west and north ones with range 500; walked from the Plaza to the east chest: one fight, the chest opened); Cave mouth 3 Scorpiomon + 1
 MarineDevimon; Gallery 3 MarineDevimon + 2 Scorpiomon. Measured with the full-language build (heap limit 197512 B):
 
 | screen | cast | peak B | margin B |
@@ -60,7 +60,8 @@ Mt. Infinity's wild Vermilimon, for comparison: 4200 HP, 680 / 350 / 190, 1900 b
 |---|---|---|---|---|---|
 | Shipyard gang | Gesomon 3200, 580 / 360 / 300, 1500 + 2 Gizamon 650 | just | 5 / 5 | 47-67 | 7431-7651 |
 | Shipyard gang | same | comfy | 5 / 5 | 38-56 | 8265-8743 |
-| Breakwater, one per slot | Ebidramon 3800, 650 / 400 / 300, 1700 | just | 3 / 3 | 70-221 | 6557-7164 |
+| Breakwater, one per slot (earlier positions) | Ebidramon 3800, 650 / 400 / 300, 1700 | just | 3 / 3 | 70-221 | 6557-7164 |
+| Breakwater, Plaza to chest (final positions) | same | just | 1 / 1 | 162 | 6518 |
 | Cave mouth, slots 0-2 | Scorpiomon 4000, 680 / 420 / 250, 1800 | just | 4 / 4 | 68-203 | 3344-7489 |
 | Gallery, slots 0, 2, 4 | MarineDevimon 4200, 720 / 400 / 500, 1900 | just | 2 / 3 | 162-202 | 1563-1993 (lost one) |
 | MetalSeadramon, sea fish | 6000, 900 / 700 / 800, 2700 | comfy | 4 / 5 | 76-133 | 3796-4589 |
