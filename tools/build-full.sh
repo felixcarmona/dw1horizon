@@ -344,6 +344,8 @@ $LPY -m tools.derive facts --w "$W" --out "$O"
 # "Heap"): stops the build when a screen would be short of heap (its loading would never end); HEAP_OK=1 lets it through
 step "heap"
 $PY tools/heapcheck.py "$W/build/us/psx/gcc/SLUS_010.32.elf.map" | tee "$O/heap.txt"
+# every malloc3 of the executable's C has its NULL handled (tools/malloc_audit.py): a screen with little heap returns NULL
+$PY tools/malloc_audit.py "$W" | tee "$O/malloc-audit.txt"
 # the executable and overlays against what each may reach (tools/overlay_residency_check.py): code that runs before an
 # overlay is read, one overlay calling another, a static only an overlay writes; stops the build on a reference the
 # list tools/overlay_residency_known.txt does not know. Every language's executable has its own overlays (ZH, TAP).
