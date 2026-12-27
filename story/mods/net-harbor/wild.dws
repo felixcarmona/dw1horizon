@@ -5,9 +5,9 @@
 // Each wild screen has a script of its own: the shared one (Native Forest's, which the maphead names) spawns a ground item, which a
 // screen of this port must not have. `empty` keeps only stubs, and touching a wild (its section 5 + slot) starts the plain battle.
 
-// 307 Breakwater: three Ebidramon, the harbour's entry wilds: one at the south entrance of the platform; one in its west and one
-// far up the north causeway, those two with a short chase range and about 1500 or more from the entrance one and from the way
-// to the chest on the platform's east (walked in play: nearer, they joined the entrance fight or came for the tamer at the chest)
+// 307 Breakwater: three Ebidramon, the harbour's entry wilds: one at the south entrance of the platform; one on the narrow run
+// north and one at the turn east, those two with a short chase range and about 1300 or more from the entrance one and from the
+// way to the chest on the lookout spur east of the platform
 script new for screen 307 empty {
     npc wild0 = 5;
     npc wild1 = 6;
@@ -18,14 +18,14 @@ script new for screen 307 empty {
     // the chest on the lookout (Net Harbor's trigger 0x9060, src/state.py CHEST_BREAKWATER) and a mushroom now and then
     on enter {
         music(1);
-        spawn_chest(item("Omnipotent"), 827, 0, 584, 0, 0x9060);
+        spawn_chest(item("Omnipotent"), 1750, 0, -750, 0, 0x9060);
         store_random(random_roll, 99);
         if (random_roll <= 29) { spawn_item(item("Digimushrm"), 40, 59); }
     }
 }
-place(species("Ebidramon"), screen: 307, slot: 0, at: (-900, 450), hp: 3800, off: 650, def: 400, speed: 300, bits: 1700, range: 500, map: "build/net-harbor-maps/screens/BRKW01.MAP");
-place(species("Ebidramon"), screen: 307, slot: 1, at: (0, 1700), hp: 3800, off: 650, def: 400, speed: 300, bits: 1700, range: 500, map: "build/net-harbor-maps/screens/BRKW01.MAP");
-place(species("Ebidramon"), screen: 307, slot: 2, at: (50, -850), hp: 3800, off: 650, def: 400, speed: 300, bits: 1700, range: 800, map: "build/net-harbor-maps/screens/BRKW01.MAP");
+place(species("Ebidramon"), screen: 307, slot: 0, at: (-741, 490), hp: 3800, off: 650, def: 400, speed: 300, bits: 1700, range: 500, map: "build/net-harbor-maps/screens/BRKW01.MAP");
+place(species("Ebidramon"), screen: 307, slot: 1, at: (87, 1529), hp: 3800, off: 650, def: 400, speed: 300, bits: 1700, range: 500, map: "build/net-harbor-maps/screens/BRKW01.MAP");
+place(species("Ebidramon"), screen: 307, slot: 2, at: (37, -1083), hp: 3800, off: 650, def: 400, speed: 300, bits: 1700, range: 800, map: "build/net-harbor-maps/screens/BRKW01.MAP");
 
 // 305 Cave mouth: three Scorpiomon and a MarineDevimon
 script new for screen 305 empty {
@@ -37,12 +37,12 @@ script new for screen 305 empty {
     on talk(wild1) { battle(); }
     on talk(wild2) { battle(); }
     on talk(wild3) { battle(); }
-    on enter { music(26); spawn_chest(item("SupRestore"), 1121, 0, -834, 0, 0x9061); }     // CHEST_COVE
+    on enter { music(26); spawn_chest(item("SupRestore"), 1150, 0, -1050, 0, 0x9061); }     // CHEST_COVE
 }
-place(species("Scorpiomon"), screen: 305, slot: 0, at: (-1150, 150), hp: 4000, off: 680, def: 420, speed: 250, bits: 1800, range: 800, map: "build/net-harbor-maps/screens/COVE01.MAP");
-place(species("Scorpiomon"), screen: 305, slot: 1, at: (50, 450), hp: 4000, off: 680, def: 420, speed: 250, bits: 1800, range: 800, map: "build/net-harbor-maps/screens/COVE01.MAP");
-place(species("Scorpiomon"), screen: 305, slot: 2, at: (1250, -250), hp: 4000, off: 680, def: 420, speed: 250, bits: 1800, range: 800, map: "build/net-harbor-maps/screens/COVE01.MAP");
-place(species("MarineDevimon"), screen: 305, slot: 3, at: (-150, -650), hp: 4200, off: 720, def: 400, speed: 500, bits: 1900, range: 800, map: "build/net-harbor-maps/screens/COVE01.MAP");
+place(species("Scorpiomon"), screen: 305, slot: 0, at: (-1291, -166), hp: 4000, off: 680, def: 420, speed: 250, bits: 1800, range: 800, map: "build/net-harbor-maps/screens/COVE01.MAP");
+place(species("Scorpiomon"), screen: 305, slot: 1, at: (-146, 278), hp: 4000, off: 680, def: 420, speed: 250, bits: 1800, range: 800, map: "build/net-harbor-maps/screens/COVE01.MAP");
+place(species("Scorpiomon"), screen: 305, slot: 2, at: (1296, 9), hp: 4000, off: 680, def: 420, speed: 250, bits: 1800, range: 800, map: "build/net-harbor-maps/screens/COVE01.MAP");
+place(species("MarineDevimon"), screen: 305, slot: 3, at: (388, -1144), hp: 4200, off: 720, def: 400, speed: 500, bits: 1900, range: 800, map: "build/net-harbor-maps/screens/COVE01.MAP");
 
 // 308 Gallery: three MarineDevimon and two Scorpiomon
 script new for screen 308 empty {
@@ -56,7 +56,7 @@ script new for screen 308 empty {
     on talk(wild2) { battle(); }
     on talk(wild3) { battle(); }
     on talk(wild4) { battle(); }
-    on enter { music(26); spawn_chest(item("Restore"), -1191, 0, -934, 0, 0x9062); }       // CHEST_GALLERY
+    on enter { music(26); spawn_chest(item("Restore"), -2250, 0, -1050, 0, 0x9062); }       // CHEST_GALLERY
     // before the way to the Grotto, once (TREMOR)
     on step(0) {
         if (!trigger(0x9064)) {
@@ -65,8 +65,8 @@ script new for screen 308 empty {
         }
     }
 }
-place(species("MarineDevimon"), screen: 308, slot: 0, at: (-1450, -50), hp: 4200, off: 720, def: 400, speed: 500, bits: 1900, range: 800, map: "build/net-harbor-maps/screens/GALR01.MAP");
-place(species("MarineDevimon"), screen: 308, slot: 1, at: (-250, -650), hp: 4200, off: 720, def: 400, speed: 500, bits: 1900, range: 800, map: "build/net-harbor-maps/screens/GALR01.MAP");
-place(species("MarineDevimon"), screen: 308, slot: 2, at: (950, -50), hp: 4200, off: 720, def: 400, speed: 500, bits: 1900, range: 800, map: "build/net-harbor-maps/screens/GALR01.MAP");
-place(species("Scorpiomon"), screen: 308, slot: 3, at: (-850, -850), hp: 4000, off: 680, def: 420, speed: 250, bits: 1800, range: 800, map: "build/net-harbor-maps/screens/GALR01.MAP");
-place(species("Scorpiomon"), screen: 308, slot: 4, at: (550, -1050), hp: 4000, off: 680, def: 420, speed: 250, bits: 1800, range: 800, map: "build/net-harbor-maps/screens/GALR01.MAP");
+place(species("MarineDevimon"), screen: 308, slot: 0, at: (-1229, 650), hp: 4200, off: 720, def: 400, speed: 500, bits: 1900, range: 800, map: "build/net-harbor-maps/screens/GALR01.MAP");
+place(species("MarineDevimon"), screen: 308, slot: 1, at: (-571, -380), hp: 4200, off: 720, def: 400, speed: 500, bits: 1900, range: 800, map: "build/net-harbor-maps/screens/GALR01.MAP");
+place(species("MarineDevimon"), screen: 308, slot: 2, at: (315, -1067), hp: 4200, off: 720, def: 400, speed: 500, bits: 1900, range: 800, map: "build/net-harbor-maps/screens/GALR01.MAP");
+place(species("Scorpiomon"), screen: 308, slot: 3, at: (1374, -950), hp: 4000, off: 680, def: 420, speed: 250, bits: 1800, range: 800, map: "build/net-harbor-maps/screens/GALR01.MAP");
+place(species("Scorpiomon"), screen: 308, slot: 4, at: (-1747, -1067), hp: 4000, off: 680, def: 420, speed: 250, bits: 1800, range: 800, map: "build/net-harbor-maps/screens/GALR01.MAP");
