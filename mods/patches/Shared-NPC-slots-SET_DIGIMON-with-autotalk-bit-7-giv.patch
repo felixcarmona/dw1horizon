@@ -1,0 +1,34 @@
+From 344253735ef4e883d3d3840d4d5851ef49cbf4a5 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 27 Dec 2026 21:47:43 +0000
+Subject: [PATCH] Shared NPC slots: SET_DIGIMON with autotalk bit 7 gives the
+ slot's map row the species, so a second species can stand where another NPC
+ of the screen stands
+
+---
+ src/main/overworld.c | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/src/main/overworld.c b/src/main/overworld.c
+index edd8130f..78ecba36 100644
+--- a/src/main/overworld.c
++++ b/src/main/overworld.c
+@@ -1504,6 +1504,15 @@ int32_t scriptSetDigimon(DigimonId type, uint8_t slot, uint8_t autotalk) /* MOD:
+ 	    (MAP_DIGIMON_TABLE[0].typeId == 115 || MAP_DIGIMON_TABLE[0].typeId == 289)) {
+ 		takeOverBossSlot(type);
+ 	}
++	/* MOD (shared slots): autotalk bit 7 marks a spawn that shares the slot with another NPC of the screen
++	 * (npc(..., shares=True)); the slot's map row takes the species, as with the boss take-over. The map row is
++	 * reloaded at the next screen, so the other NPC's own spawn finds its type again. */
++	if (autotalk & 0x80) {
++		autotalk &= 0x7f;
++		if (slot < 8) {
++			MAP_DIGIMON_TABLE[slot].typeId = type;
++		}
++	}
+ 	if (type != npcSpeciesType(MAP_DIGIMON_TABLE[slot].typeId, 0)) {
+ 		return 0;
+ 	}
+-- 
+2.55.0
+
