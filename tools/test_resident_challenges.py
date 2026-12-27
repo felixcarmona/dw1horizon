@@ -42,7 +42,7 @@ class ResidentChallenges(unittest.TestCase):
         recruit = set(city.CHALLENGE_RECRUIT_STATS)
         for r in self.rows:
             src = (MOD / r['story']).read_text()
-            decl = [m.group(0) for m in re.finditer(r'^(\w+) = \w+\.npc\(Species\.\w+(?:.*\n\s+)*?.*\)$', src, re.M)
+            decl = [m.group(0) for m in re.finditer(r'^(\w+) = (?:\w+\.npc\(Species\.\w+|take_over\(\w+, species=Species\.\w+)(?:.*\n\s+)*?.*\)$', src, re.M)
                     if re.search(rf"== CH_{r['name'].upper()}\b", m.group(0))]
             self.assertEqual(len(decl), 1, r['name'])
             have = {k: int(v) for k, v in re.findall(r'\b(hp|mp|offense|defense|speed|brain)=(\d+)', decl[0])}
@@ -72,8 +72,9 @@ class ResidentChallenges(unittest.TestCase):
     def test_pools(self):
         """The new pool is Horizon's own species (112 and up), the original pool the game's; a row in the wrong pool
         is refused."""
-        self.assertEqual({r['pool'] for r in self.rows}, {'original'})      # 2026-12-26: every row of the new pool is retired
-        self.assertTrue(all(r.get('retired') for r in self.doc['residents'] if r['pool'] == 'new'))
+        self.assertEqual({r['pool'] for r in self.rows}, {'original', 'new'})
+        # 2026-12-26: the content reset retired every new-pool row; 2026-12-27 Mummymon (334) is the one live row of the pool
+        self.assertEqual([r['name'] for r in self.doc['residents'] if r['pool'] == 'new' and not r.get('retired')], ['Mummymon'])
         for r in self.rows:
             self.assertEqual(r['pool'] == 'new', r['species'] >= 112, r['name'])
         r = next(r for r in self.doc['residents'] if r['pool'] == 'original' and not r.get('retired')); r['pool'] = 'new'
