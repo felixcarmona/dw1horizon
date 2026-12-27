@@ -1,0 +1,73 @@
+From 5646b418a2528c084789f3b8d8e11dc8e5df0420 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 27 Dec 2026 19:22:11 +0000
+Subject: [PATCH] Tap mode: the portals' look follows the player's PORTALS
+ choice
+
+The host writes a style word at 0x807F0040, the first word past the tap block (an older host leaves it 0, the full look):
+1 draws every portal quad at half brightness (the portals are additive, so that is 50 % opacity), 2 draws only the ground
+part (pool, outer glow and bright rim) at 4/5, with no column, climbing rings or sparks. The code is in the tap module
+(mod_tapmod.c), nothing in the main executable.
+---
+ src/main/mod_tapmod.c | 17 ++++++++++++++++-
+ 1 file changed, 16 insertions(+), 1 deletion(-)
+
+diff --git a/src/main/mod_tapmod.c b/src/main/mod_tapmod.c
+index 9609979f..d232230a 100644
+--- a/src/main/mod_tapmod.c
++++ b/src/main/mod_tapmod.c
+@@ -840,6 +840,8 @@ void modPortalAim(int32_t sx, int32_t sy, int16_t *wx, int16_t *wz)
+ /* The portal lies under everything that stands on the map (the Tamer walks into it). A cliff or a tree in the foreground
+  * would hide it, so its pool, rim and column are drawn again, fainter, in front of the scenery: the first slot behind the
+  * screen's own things (the world's shapes start at 33). */
++static int32_t portalStyle; /* the player's PORTALS choice, read each frame: 0 full, 1 soft (half the light), 2 pool only (4/5) */
++
+ static void portalQuad(SVECTOR *v, int32_t r0, int32_t g0, int32_t b0, int32_t r1, int32_t g1, int32_t b1)
+ {
+ 	POLY_G4 *p = (POLY_G4 *)GsGetWorkBase();
+@@ -855,6 +857,12 @@ static void portalQuad(SVECTOR *v, int32_t r0, int32_t g0, int32_t b0, int32_t r
+ 		c = r1;
+ 		r1 = b1; g1 = g1 * 2 / 3; b1 = c / 4;
+ 	}
++	if (portalStyle) { /* additive light: scaling every colour is scaling the opacity */
++		int32_t m = portalStyle == 1 ? 128 : 205;
++
++		r0 = r0 * m >> 8; g0 = g0 * m >> 8; b0 = b0 * m >> 8;
++		r1 = r1 * m >> 8; g1 = g1 * m >> 8; b1 = b1 * m >> 8;
++	}
+ 	setRGB0(p, r0, g0, b0);
+ 	setRGB1(p, r0, g0, b0);
+ 	setRGB2(p, r1, g1, b1);
+@@ -897,6 +905,9 @@ static void portalRing(int32_t x, int32_t z, int32_t y, int32_t t)
+ 		portalQuad(v, 0, 0, 0, 150, 220, 255);
+ 		portalBand(v, x, z, i, 124, y, 142, y);
+ 		portalQuad(v, 150, 220, 255, 0, 0, 0);
++		if (portalStyle == 2) {
++			continue; /* pool only: no column, rings or sparks */
++		}
+ 		f = 10 - ((i + (t >> 3)) & 3); /* the column, its brightness turning slowly */
+ 		portalBand(v, x, z, i, 112, y, 136, y - 420);
+ 		portalQuad(v, 5 * f, 12 * f, 22 * f, 0, 0, 0);
+@@ -908,7 +919,7 @@ static void portalRing(int32_t x, int32_t z, int32_t y, int32_t t)
+ 			portalQuad(v, 0, 0, 0, 140 * f / 81, 215 * f / 81, 255 * f / 81);
+ 		}
+ 	}
+-	for (n = 0; n < 10; n++) { /* sparks */
++	for (n = 0; n < (portalStyle == 2 ? 0 : 10); n++) { /* sparks */
+ 		h = (t * 2 + n * 41) % 110;
+ 		f = 110 - h;
+ 		r = 40 + (n * 29) % 80;
+@@ -934,6 +945,10 @@ void modPortalDraw(void)
+ 		return;
+ 	}
+ 	t++;
++	portalStyle = *(volatile uint32_t *)0x807F0040; /* the host's block, past TapBlock: an older host leaves 0 */
++	if (portalStyle > 2) {
++		portalStyle = 0;
++	}
+ 	setRotTransMatrix(&GsWSMATRIX);
+ 	y = ENTITY_TABLE[0]->posData->location.vy;
+ 	for (k = 0; k < portalN; k++) {
+-- 
+2.55.0
+
