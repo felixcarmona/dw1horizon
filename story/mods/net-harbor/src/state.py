@@ -1,6 +1,6 @@
 # Net Harbor's saved state. The island mod's flags (717-788) are all taken but two, so the arc keeps its state in the story
 # bits the island mod leaves: the triggers 0x9041-0x908F (single bits of the saved wide registers w2-w8, see its state.py).
-# This mod takes 0x9041-0x9065. The stages are one bit each, set in order and never cleared:
+# This mod takes 0x9041-0x9064. The stages are one bit each, set in order and never cleared:
 #   not ARRIVED -> ARRIVED -> BAIT -> DAWN -> GANG -> JOINED (Crabmon has gone to File City);
 #   then LOW_TIDE -> PLATE -> REEF (Divermon) -> BOSS_WON -> ANCHOR -> PEACE (the party) -> OCTO_JOINED.
 from dw import *
