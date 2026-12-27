@@ -20,6 +20,7 @@ hookmon = grotto.npc(Species.Hookmon, at=(-1400, -380), slot=2, still=True, hp=3
 
 @grotto.on_enter
 def grotto_enter():
+    music(26)
     if not trigger(BOSS_WON):
         boss.leave()
         weak.leave()
@@ -55,7 +56,7 @@ def the_anchor():
         boss.say("...Well. I did know. But it itched a lot.")
         trigger(ANCHOR).set()
         spawn(Species.Hookmon, slot=2)
-        hookmon.walk(-600, -380, wait=False)
+        hookmon.walk(-550, -350, wait=False)
         hookmon.say("I followed you! I wasn't going to let you take all the glo...!")
         hookmon.arrived()
         hookmon.say("FATTY!")
@@ -63,7 +64,6 @@ def the_anchor():
         hookmon.say("...")
         boss.say("Take the spikes off the reef. Fish with nets, away from the rocks. And I'll drive the fish into the bay for you. I've plenty.")
         hookmon.say("Deal! Tonight we eat at the Tavern! You won't fit, but we'll save you some.")
-        fade_to_white(1000)
         warp(301, entry=1)
     else:
         boss.say("...Lovely.")

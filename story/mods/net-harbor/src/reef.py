@@ -26,6 +26,7 @@ def tide():
 
 @reef.on_enter
 def reef_enter():
+    music(1)
     tide()
     roll = random.roll(99)
     if roll <= 29:

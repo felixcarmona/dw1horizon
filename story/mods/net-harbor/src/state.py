@@ -47,4 +47,3 @@ CHEST_COVE = 0x9061
 CHEST_GALLERY = 0x9062
 CHEST_YARD = 0x9063
 TREMOR = 0x9064        # the Gallery's tremor line, once
-FERRY_ASKED = 0x9065   # Whamon offered the trip to Net Harbor once (he asks at every talk after that)

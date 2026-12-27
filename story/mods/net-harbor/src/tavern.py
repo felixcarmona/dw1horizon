@@ -14,6 +14,11 @@ gesomon = tavern.npc(Species.Gesomon, at=(0, -100), still=True, hp=3000, mp=1000
                      when=trigger(OCTO_JOINED))
 
 
+@tavern.on_enter
+def tavern_enter():
+    music(22)
+
+
 def to_half_past_five():
     # the game's own skip, hour by hour (food, poop and care stand still), to the first 04:mm or 05:mm before 05:30 ...
     while True:

@@ -18,6 +18,7 @@ giz2 = yard.npc(Species.Gizamon, at=(650, 650), still=True, hp=900, mp=500, offe
 # The gate is shut until the thieves have run; then a chest waits in the corner.
 @yard.on_enter
 def yard_enter():
+    music(22)
     if not trigger(CHASE):
         narrator.say("The gate is shut. A sign says: NO ENTRY. THE CAPTAIN.")
         warp(301, entry=2)

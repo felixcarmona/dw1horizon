@@ -282,6 +282,7 @@ def otamamon_busy():
 # ---- The tide's bell (as on the Reef) and things on the ground, as on the original's shores (rolled on every visit)
 @dock.on_enter
 def dock_ground():
+    music(1)
     if trigger(GANG) and not trigger(LOW_TIDE) and (clock.hour >= 16 or clock.hour < 4):
         sound(0, 15)
         narrator.say("DONG... DONG... The bell in the Plaza. The tide is going out.")

@@ -11,7 +11,7 @@ from dw.base.restaurant_215 import restaurant
 from .state import *
 
 octomon = restaurant.npc(Species.Octomon, at=(-850, -850), still=True, hp=3000, mp=1000, offense=300, defense=300, speed=300, brain=100,
-                         bits=0, range=0, when=recruited(Species.Octomon))
+                         bits=0, range=0, when=trigger(OCTO_JOINED))
 
 
 def eats():

@@ -76,6 +76,7 @@ def giz_b_out():
 # gang's fight), and things on the ground
 @plaza.on_enter
 def plaza_enter():
+    music(1)
     if trigger(GANG) and not trigger(LOW_TIDE) and (clock.hour >= 16 or clock.hour < 4):
         sound(0, 15)
         narrator.say("DONG... DONG... The bell. The tide is going out.")
