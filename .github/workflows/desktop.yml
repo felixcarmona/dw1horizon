@@ -40,6 +40,11 @@ on:
         required: false
         default: ''
         type: string
+      version:
+        description: 'Without a tag: the version to stamp on the apps built from this branch (artifacts only)'
+        required: false
+        default: ''
+        type: string
 
 concurrency:
   group: desktop-${{ github.ref }}-${{ inputs.tag || '' }}
@@ -50,6 +55,8 @@ permissions:
 
 env:
   RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag || '' }}
+  # The version the apps show: the release tag, or the one a manual run of a branch asks for.
+  STAMP: ${{ github.event_name == 'push' && github.ref_name || inputs.tag || inputs.version || '' }}
   PYINSTALLER: pyinstaller==6.22.3 pyinstaller-hooks-contrib==2026.9
   PYTHONUNBUFFERED: '1'
 
@@ -98,7 +105,7 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" "platforms;android-35" > /dev/null
           mkdir apk
           python3 tools/player/android/build_apk.py --out apk/Horizon-Play.apk --work "$RUNNER_TEMP/android" \
-            --openbios "$RUNNER_TEMP/openbios/openbios.bin" ${RELEASE_TAG:+--version "$RELEASE_TAG"}
+            --openbios "$RUNNER_TEMP/openbios/openbios.bin" ${STAMP:+--version "$STAMP"}
       - name: A disc put inside it still verifies (a dummy disc of zeros)
         run: |
           head -c $((2352 * 1000)) /dev/zero > "$RUNNER_TEMP/dummy.bin"
@@ -137,7 +144,7 @@ jobs:
         run: |
           mkdir ipa
           python3 tools/player/ios/build_ipa.py --out ipa/Horizon-Play-iOS.ipa --work "$RUNNER_TEMP/player-ios" \
-            --openbios "$RUNNER_TEMP/openbios/openbios.bin" ${RELEASE_TAG:+--version "$RELEASE_TAG"}
+            --openbios "$RUNNER_TEMP/openbios/openbios.bin" ${STAMP:+--version "$STAMP"}
       - name: A disc put inside it is there (a dummy disc of zeros)
         run: |
           head -c 2352000 /dev/zero > "$RUNNER_TEMP/dummy.bin"
@@ -221,7 +228,7 @@ jobs:
             choco install nsis -y --no-progress
           fi
           mkdir setup
-          python tools/player/installer.py --player "$RUNNER_TEMP/Horizon Play" --out setup/Horizon-Setup.exe ${RELEASE_TAG:+--version "$RELEASE_TAG"}
+          python tools/player/installer.py --player "$RUNNER_TEMP/Horizon Play" --out setup/Horizon-Setup.exe ${STAMP:+--version "$STAMP"}
       - name: A setup made from a dummy disc installs, unpacks the disc byte for byte and uninstalls
         shell: pwsh
         run: |
@@ -253,7 +260,7 @@ jobs:
         shell: bash
         run: |
           python -m pip install --disable-pip-version-check $PYINSTALLER certifi==2026.10.23
-          python tools/patcher/app/build.py ${RELEASE_TAG:+--version "$RELEASE_TAG"} --player "$RUNNER_TEMP/Horizon Play" \
+          python tools/patcher/app/build.py ${STAMP:+--version "$STAMP"} --player "$RUNNER_TEMP/Horizon Play" \
             ${NATIVE:+--native "$NATIVE"}
           if [ -n "$NATIVE" ]; then ls "build/desktop/dist/Horizon Patcher/_internal/native/" | grep -q '^dwnative\.'; fi
           test -f "build/desktop/dist/Horizon Patcher/_internal/player/horizon-play.exe"
@@ -444,7 +451,7 @@ jobs:
           if [ -z "$SIGN_ID" ]; then
             echo '::warning::No signing secrets (MACOS_CERT_P12, ASC_KEY_P8...) or a pull request: the macOS app is NOT signed or notarized; Gatekeeper will warn players.'
           fi
-          python tools/patcher/app/build.py --universal2 ${RELEASE_TAG:+--version "$RELEASE_TAG"} \
+          python tools/patcher/app/build.py --universal2 ${STAMP:+--version "$STAMP"} \
             ${SIGN_ID:+--codesign-identity "$SIGN_ID" --entitlements tools/patcher/app/entitlements.plist} \
             --player "$RUNNER_TEMP/Horizon Play" ${NATIVE:+--native "$NATIVE"}
           if [ -n "$NATIVE" ]; then find "build/desktop/dist/Horizon Patcher.app" -name 'dwnative.*' | grep -q .; fi
@@ -579,7 +586,7 @@ jobs:
       - name: Build
         run: |
           python -m pip install --disable-pip-version-check $PYINSTALLER certifi==2026.10.23
-          python tools/patcher/app/build.py ${RELEASE_TAG:+--version "$RELEASE_TAG"} --player "$RUNNER_TEMP/Horizon Play" \
+          python tools/patcher/app/build.py ${STAMP:+--version "$STAMP"} --player "$RUNNER_TEMP/Horizon Play" \
             ${NATIVE:+--native "$NATIVE"}
           D="build/desktop/dist/Horizon Patcher"
           if [ -n "$NATIVE" ]; then ls "$D/_internal/native/" | grep -q '^dwnative\.'; fi
