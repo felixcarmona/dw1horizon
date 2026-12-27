@@ -3,9 +3,11 @@ import ast
 import json
 import re
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(ROOT))
 
 
 class JijimonNewsFlags(unittest.TestCase):
@@ -19,15 +21,31 @@ class JijimonNewsFlags(unittest.TestCase):
                 t = ast.unparse(node.test)
                 m = re.match(r'recruited\(Species\.(\w+)\) and \(?not (.+?)\)?$', t)
                 if m: flag_of[m.group(1)] = m.group(2)
-        for sp in ('Tyrannomon', 'Meramon', 'Elecmon', 'Kabuterimon'):
+        for sp in ('Tyrannomon', 'Meramon', 'Kabuterimon'):
             self.assertEqual(flag_of[sp], f'jijimon_news_told.{sp.lower()}')
+        self.assertIn('recruited(Species.Elecmon) and not jijimon_news_told.elecmon and not jijimon_news_told.elecmon_old:', src)
         numbers = []
         for sp, f in flag_of.items():
-            n = flags[f.split('.')[1]] if f.startswith('jijimon_news_told.') else int(re.search(r'\d+', f).group())
+            n = flags[re.match(r'jijimon_news_told\.(\w+)', f).group(1)] if f.startswith('jijimon_news_told.') else int(re.search(r'\d+', f).group())
             numbers.append((n, sp))
         dup = {n for n, _ in numbers if sum(1 for m, _ in numbers if m == n) > 1}
         self.assertEqual(dup, set(), [x for x in numbers if x[0] in dup])
-        self.assertEqual([flags[s] for s in ('tyrannomon', 'meramon', 'elecmon', 'kabuterimon')], [580, 581, 585, 590])
+        self.assertEqual([flags[s] for s in ('tyrannomon', 'meramon', 'elecmon', 'kabuterimon')], [580, 581, 0x9042, 590])
+        # 585 is what Elecmon used in 0.0.15: read so that a save that heard it does not hear it again, but never set
+        self.assertEqual(flags['elecmon_old'], 585)
+        self.assertNotIn('jijimon_news_told.elecmon_old.set()', src)
+        self.assertEqual(sorted(n for n, _ in numbers).count(585), 0)
+
+    def test_no_told_flag_is_set_on_a_medal_or_cup_trigger(self):
+        """585 was both Elecmon's told-flag and the Attribute Cups medal: telling the news gave the medal."""
+        from tools.test_cup_medals import medal_flags, won_triggers
+        src = (ROOT / 'story/base/zones/libraries/s221/script.py').read_text()
+        names = (ROOT / 'story/base/names.dws').read_text()
+        flags = {k: int(v, 0) for k, v in re.findall(r'pub alias flag (\w+) = (0x[0-9a-fA-F]+|\d+);', names.split('pub group jijimon_news_told')[1].split('}')[0])}
+        written = {flags[n] for n in re.findall(r'jijimon_news_told\.(\w+)\.set\(\)', src)}
+        self.assertTrue(written)
+        self.assertEqual(written & (medal_flags() | set(won_triggers())), set())
+        self.assertEqual(written & set(range(512, 575)), set(), 'a raised flag')
 
 
 NEWCOMERS = ('Armadillomon', 'Bearmon', 'Candlemon', 'Clockmon', 'Datamon', 'Digmon', 'Floramon', 'Hawkmon', 'Kiwimon', 'Knightmon',
