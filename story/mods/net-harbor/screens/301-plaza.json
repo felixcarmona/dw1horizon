@@ -7,7 +7,7 @@
   "day_night": true,
   "climate": "shore",
   "weather_group": "drowned-shore",
-  "reads_digimon": false,
+  "reads_digimon": true,
   "doors": 0,
   "toilet": 0,
   "caption": "Net Harbor",

@@ -1079,9 +1079,9 @@ def place_digimon(comp, mh, report):
             report.append(f'screen {screen} slot {slot}: {DIGI_DATA[dig]["name"]} shares it with its other holder, by its presence rule')
             continue
         if slot >= len(m.digimon):                          # empty slot: a new entry
-            if not own and not MAP_FLAGS.get(screen, 0) & 0x80:
+            if (not own or screen in NEW_SCREENS) and not MAP_FLAGS.get(screen, 0) & 0x80:   # a new screen too: its NPCs would never spawn
                 raise BackendError(f'screen {screen} does not read its placed-Digimon list '
-                                 '(MAP_ENTRIES flags lack 0x80)', ln)
+                                 '(MAP_ENTRIES flags lack 0x80)' + ('; its screen file needs "reads_digimon": true' if screen in NEW_SCREENS else ''), ln)
             section = stats.pop('section', None)
             if section is not None and not 5 <= section <= 254:
                 raise BackendError(f'section {section}: a talk section is 5-254', ln)
