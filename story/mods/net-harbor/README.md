@@ -52,17 +52,32 @@ Reef ShellNumemon+Submarimon+Divermon -19368 (does not fit); Shipyard Hookmon+Gi
 
 ## First half of the story (prototype)
 
-Source: `src/*.py` (one script per file), text in `text/en.json`, state in `src/state.py` (story bits 0x9041-0x9050 only; the
+Source: `src/*.py` (one script per file), text in `text/en.json`, state in `src/state.py` (story bits 0x9041-0x9051 only; the
 island mod holds flags 717-786, so flags 787-788 stay free).
 
-Flow: after the game is cleared, Hookmon at Coela Point offers the boat to Net Harbor. On the Dock he sends you to fish a
-Digisardine as bait; sleeping at the Tavern ends at dawn (hour 5) with thieves on the Dock and Plaza chase (feed Otamamon,
-ring the bell for Gizamon B, fight Gizamon A); the Shipyard gang fight against Gesomon follows (a lost fight can be retried);
-Crabmon then asks for a Digimackerel and, once given, moves to File City. His records board stands on the Dock and pays once
-per sea fish (Digisardine, Digimackerel, Digituna) plus a Coral charm after all three.
+Flow: after the game is cleared (trigger 50), Hookmon at Coela Point offers the boat to Net Harbor. On the Dock he sends you
+to fish a Digisardine as bait for the big net; sleeping at the Tavern ends at 05:30 with thieves on the Dock and the chase
+(feed Otamamon in the Plaza, who gives the sardine back; ring the bell for Gizamon B; fight Gizamon A on the Dock, which can
+be fled and retried); the Shipyard gang fight against Gesomon follows (a lost fight can be retried); Crabmon then asks for a
+Digimackerel and, once given, joins File City. His records board stands on the Dock and pays once per sea fish
+(Digisardine, Digimackerel, Digituna) plus a Coral charm after all three.
 
-Heap: casts are exclusive per stage through the presence conditions so `heap-later` counts only what can stand together
-(margins in B: Dock 36320, Plaza 64704, Tavern 17224, Shipyard 20472; the Arena lobby is 6640 B short for Crabmon, which is why
-the board stands on the Dock).
+- The four screens with NPCs need `"reads_digimon": true` in their JSON (MAP flag 0x80): without it the game never reads
+  the screen's Digimon and the NPCs are invisible and silent. The backend refuses a new screen without it.
+- Fishing needs the Old Rod (trigger 45, from the original game). A post-game player without it cannot fish the bait, and
+  the FISH command does nothing (it also does nothing while the partner sleeps). No hint for this yet.
+- Gesomon (5000 HP, 700 offense, 550 defense, 700 speed) beat a partner with 4333 HP, 436 offense and 324 defense in
+  testing: a weak post-game partner needs training first.
+
+Heap (`heap-later`, limit 197512 B): Dock 300 margin 35 KB, Plaza 301 63 KB, Tavern 302 16 KB, Shipyard 303 19 KB, Coela
+Point 5 with the boat script 36 KB. Casts are exclusive per stage through the presence conditions, so `heap-later` counts
+only what can stand together.
+
+Where Crabmon's board stands: after the game is cleared every way into the Arena lobby leads to screen 223 (208 is the
+lobby before that), and 223 always loads Greymon, Airdramon and VirusGreymon. Crabmon adds 80088 B to any screen
+(`path_cost`); margin with him on each File City building, in B: 223 Arena lobby -6640, 208 70568 (not visited after the
+game), 209 Treasure Hunt 6216, 211 Item Keeper 13896, 213 Centar Clinic 53944, 214 Restaurant 56464, 215 23536, 216 Item
+Shop -4200, 217 Secret Item Shop 5736, 205/206/218 Jijimon's house 19304/32528/35024, 207 Birdra Transport 19648, 235
+Curling 59032. The Restaurant and Treasure Hunt are kept for the arc's other two recruits, so the board stays on the Dock.
 
 Not done: other languages; Crabmon is exempt from the city roster check (`STORY_SPECIES`).
