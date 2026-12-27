@@ -11,8 +11,10 @@ LANGS = ("ca", "de", "es", "fr", "it", "ja", "ours", "pt-br", "zh-hans")
 
 
 class BakemonCityGift(unittest.TestCase):
-    def test_ghost_partners_get_the_readable_line(self):
-        self.assertIn("partner_type in (37, 157, 107, 229)", TALK)
+    def test_only_bakemon_partners_get_the_readable_line(self):
+        self.assertIn("partner_type in (37, 157)", TALK)
+        self.assertNotIn("107", TALK)
+        self.assertNotIn("229", TALK)
         self.assertIn("raw.store_digimon_type(partner_type)", TALK)
         ghost, other = TALK.split("else:")[0], TALK.split("else:")[1]
         self.assertIn("t5.u3", ghost)

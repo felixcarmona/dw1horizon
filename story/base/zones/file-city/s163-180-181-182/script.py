@@ -160,7 +160,7 @@ def enter():    # section 254
 def talk():    # section 5
     city_resident_met.bakemon.set()
     raw.store_digimon_type(partner_type)
-    if partner_type in (37, 157, 107, 229):    # Bakemon, Bakemon (157), Soulmon, Phantomon
+    if partner_type in (37, 157):    # Bakemon, Bakemon (157)
         say(t5.u3)
         tamer.face(partner)
         wait(250)
@@ -177,7 +177,7 @@ def talk():    # section 5
         if engine.item_did_not_fit:
             return
         bakemon_gift.torn_tatter.set()
-        if partner_type in (37, 157, 107, 229):
+        if partner_type in (37, 157):
             say(t5.u6)
         else:
             say(t5.u5)
