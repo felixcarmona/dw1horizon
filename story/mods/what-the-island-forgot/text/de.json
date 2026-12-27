@@ -544,7 +544,10 @@
   "record.kabuterimon": "In the Beetle Land gym, the bugs train to surpass one another.",
   "record.andromon": "In Factorial Town, a guardian waits to read repaired data with you.",
   "record.monzaemon": "In the Costume House hangs a toy suit. A sludgy partner could wear it.",
-  "record.nanimon": "You should check some isolated places you've been."
+  "record.nanimon": "You should check some isolated places you've been.",
+  "gate.hint.partner": "Mm, mm... There is something important I must tell you, my child. But your partner must grow stronger first.",
+  "gate.hint.old": "Mm, mm... The city thrives, my child. But some of the island's strongest old residents have yet to come home.",
+  "gate.hint.points": "Mm, mm... The city has grown, with so many new faces. But more of the island's old residents must return first."
  },
  "city.join": "{species} ist in die Stadt gezogen!",
  "shop.deal.received": "Erhalten: {item 93}.",
@@ -1064,6 +1067,9 @@
  "record.andromon": "In der Fabrikstadt wartet ein Wächter darauf, mit dir reparierte Daten zu lesen.",
  "record.monzaemon": "Im Kostümhaus hängt ein Spielzeuganzug. Ein schleimiger Partner könnte ihn tragen.",
  "record.nanimon": "Du solltest einige abgelegene Orte, an denen du schon warst, noch einmal ansehen.",
+ "gate.hint.partner": "Mm, mm... Ich muss dir etwas Wichtiges sagen, mein Kind. Aber zuerst muss dein Partner stärker werden.",
+ "gate.hint.old": "Mm, mm... Die Stadt blüht, mein Kind. Doch einige der stärksten alten Bewohner der Insel sind noch nicht heimgekehrt.",
+ "gate.hint.points": "Mm, mm... Die Stadt ist gewachsen, mit so vielen neuen Gesichtern. Aber zuerst müssen mehr der alten Bewohner der Insel zurückkehren.",
  "what-the-island-forgot.bbe10652": "{color 7}Jijimon {color 1}",
  "what-the-island-forgot.559b2a3c": "Töte ihn nicht! Er ist nicht er selbst!",
  "what-the-island-forgot.05a30d4d": "Zurückhalten",

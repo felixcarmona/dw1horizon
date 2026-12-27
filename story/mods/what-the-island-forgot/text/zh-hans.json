@@ -1051,7 +1051,10 @@
   "record.kabuterimon": "In the Beetle Land gym, the bugs train to surpass one another.",
   "record.andromon": "In Factorial Town, a guardian waits to read repaired data with you.",
   "record.monzaemon": "In the Costume House hangs a toy suit. A sludgy partner could wear it.",
-  "record.nanimon": "You should check some isolated places you've been."
+  "record.nanimon": "You should check some isolated places you've been.",
+  "gate.hint.partner": "Mm, mm... There is something important I must tell you, my child. But your partner must grow stronger first.",
+  "gate.hint.old": "Mm, mm... The city thrives, my child. But some of the island's strongest old residents have yet to come home.",
+  "gate.hint.points": "Mm, mm... The city has grown, with so many new faces. But more of the island's old residents must return first."
  },
  "city.join": "{species}加入了文件城！",
  "shop.deal.received": "得到了{item 93}。",
@@ -1571,6 +1574,9 @@
  "record.andromon": "在工厂城，一位守卫等着和你一起读取修复好的数据。",
  "record.monzaemon": "布偶屋里挂着一件玩具装。黏糊糊的搭档也许能穿上它。",
  "record.nanimon": "你该再去看看去过的一些没人去的地方。",
+ "gate.hint.partner": "嗯嗯……我有重要的事要告诉你，孩子。不过你的伙伴得先变得更强才行。",
+ "gate.hint.old": "嗯嗯……城市很兴旺，孩子。可是岛上最强的几位老居民还没有回家。",
+ "gate.hint.points": "嗯嗯……城市变大了，新面孔也很多。可是岛上的老居民得先回来更多才行。",
  "what-the-island-forgot.bbe10652": "{color 7}公公兽 {color 1}",
  "what-the-island-forgot.559b2a3c": "别杀它！它现在神志不清！",
  "what-the-island-forgot.05a30d4d": "手下留情",

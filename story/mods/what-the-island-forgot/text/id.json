@@ -543,7 +543,10 @@
   "record.kabuterimon": "In the Beetle Land gym, the bugs train to surpass one another.",
   "record.andromon": "In Factorial Town, a guardian waits to read repaired data with you.",
   "record.monzaemon": "In the Costume House hangs a toy suit. A sludgy partner could wear it.",
-  "record.nanimon": "You should check some isolated places you've been."
+  "record.nanimon": "You should check some isolated places you've been.",
+  "gate.hint.partner": "Mm, mm... There is something important I must tell you, my child. But your partner must grow stronger first.",
+  "gate.hint.old": "Mm, mm... The city thrives, my child. But some of the island's strongest old residents have yet to come home.",
+  "gate.hint.points": "Mm, mm... The city has grown, with so many new faces. But more of the island's old residents must return first."
  },
  "city.join": "{species} bergabung dengan kota!",
  "shop.deal.received": [
@@ -1089,6 +1092,9 @@
  "record.andromon": "Di Kota Factorial, seorang penjaga menunggu untuk membaca data yang sudah diperbaiki bersamamu.",
  "record.monzaemon": "Di Rumah Kostum tergantung baju mainan. Rekan yang berlendir mungkin bisa memakainya.",
  "record.nanimon": "Sebaiknya periksa lagi beberapa tempat terpencil yang pernah kamu datangi.",
+ "gate.hint.partner": "Mm, mm... Ada hal penting yang harus kukatakan padamu, anakku. Tapi pasanganmu harus tumbuh lebih kuat dulu.",
+ "gate.hint.old": "Mm, mm... Kota ini makmur, anakku. Tapi beberapa penghuni lama pulau yang paling kuat belum pulang.",
+ "gate.hint.points": "Mm, mm... Kota ini sudah tumbuh, dengan begitu banyak wajah baru. Tapi lebih banyak penghuni lama pulau harus kembali dulu.",
  "what-the-island-forgot.bbe10652": "{color 7}Jijimon {color 1}",
  "what-the-island-forgot.559b2a3c": "Jangan bunuh dia! Dia bukan dirinya sendiri!",
  "what-the-island-forgot.05a30d4d": "Tahan diri",
