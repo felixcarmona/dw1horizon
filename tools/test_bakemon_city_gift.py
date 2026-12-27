@@ -37,7 +37,7 @@ class BakemonCityGift(unittest.TestCase):
     def test_flag_declared_once(self):
         names = (ROOT / "story/base/names.dws").read_text()
         self.assertEqual(len(re.findall(r"0x9041\b", names)), 1)
-        self.assertIn("Next free: 0x9042", (ROOT / "story/mods/what-the-island-forgot/state.py").read_text())
+        self.assertIn("Next free: 0x9043", (ROOT / "story/mods/what-the-island-forgot/state.py").read_text())
 
     def test_texts_in_every_language(self):
         for lang in LANGS:
