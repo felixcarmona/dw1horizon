@@ -43,7 +43,7 @@ from pathlib import Path
 
 REPO = Path(os.environ.get('DW_NIGHTLY_REPO') or Path(__file__).resolve().parents[2])
 BUILD_NAME = 'nightly'
-SENTINEL = re.compile(r'(^\s*FAIL\b|Traceback|Error|error:|FAILED|AssertionError|Timeout|timed out|hang|freeze)', re.I)
+SENTINEL = re.compile(r'^\s*(FAIL|FAILED)\b|Traceback|\bAssertionError|\w+Error\b|\berror:|timed out|\bhung\b|\bfroze\b')
 
 
 def state_dir():
@@ -120,6 +120,8 @@ def run_logged(command, log, timeout, env, cwd, cleanup=None):
 def first_failing(log, limit=8):
     lines = Path(log).read_text(errors='replace').splitlines()
     hits = [l.strip()[:200] for l in lines[1:] if SENTINEL.search(l)]
+    if any(l.startswith(('FAIL', 'AssertionError')) for l in hits):   # the verdict lines first, then the traceback frames
+        hits = [l for l in hits if l.startswith(('FAIL', 'AssertionError'))]
     return (hits or [l.strip()[:200] for l in lines[-limit:] if l.strip()])[:limit]
 
 
