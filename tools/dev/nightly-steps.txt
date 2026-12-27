@@ -1,0 +1,2 @@
+# one step per line: name timeout_seconds command
+selftest 3600 tools/selftest.sh
