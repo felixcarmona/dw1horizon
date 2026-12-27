@@ -169,9 +169,9 @@ def meet_mummymon():
         if ask(yes=t("mummymon.cem.give"), no=t("mummymon.cem.keep")):
             take(Item.Bandage, 3)
             say(t("mummymon.cem.thanks1"), t("mummymon.cem.thanks2"), t("mummymon.cem.thanks3"))
-            walk(-2100, -300)
-            walk(-1500, -1200)
-            walk(-900, -2000)
+            walk(-1800, 200)
+            walk(-1900, -1200)
+            walk(-700, -2400)
             walk(-663, -2500)
             leave()
             recruit(Species.Mummymon, prosperity=3)
