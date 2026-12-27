@@ -4,25 +4,35 @@ from .state import *
 
 yard = new_screen(303, map="build/net-harbor-maps/screens/YARD01.MAP")
 
-gesomon = yard.npc(Species.Gesomon, at=(0, 600), still=True, hp=5000, mp=2000, offense=700, defense=550, speed=700, brain=100, bits=1500, range=0)
-giz1 = yard.npc(Species.Gizamon, at=(-750, 650), still=True, hp=1200, mp=500, offense=450, defense=350, speed=600, brain=100, bits=300, range=0,
+# Under the Breakwater's Ebidramon (3800 HP, 650 / 400 / 300) and under 3500 HP, where NORMAL's late-game step starts: a fight of
+# three that a partner of about 4500 HP, 500 offense and 400 defense wins with some effort.
+gesomon = yard.npc(Species.Gesomon, at=(0, 600), still=True, hp=3200, mp=2000, offense=580, defense=360, speed=300, brain=100, bits=1500, range=0)
+giz1 = yard.npc(Species.Gizamon, at=(-750, 650), still=True, hp=900, mp=500, offense=380, defense=280, speed=350, brain=100, bits=300, range=0,
                 when=not trigger(GIZ_A_DOWN) and not trigger(GANG))
-giz2 = yard.npc(Species.Gizamon, at=(650, 650), still=True, hp=1200, mp=500, offense=450, defense=350, speed=600, brain=100, bits=300, range=0,
+giz2 = yard.npc(Species.Gizamon, at=(650, 650), still=True, hp=900, mp=500, offense=380, defense=280, speed=350, brain=100, bits=300, range=0,
                 when=not trigger(GIZ_B_OUT) and not trigger(GANG))
 
 
-# The gate is shut until the thieves have run.
-@yard.on_enter(when=not trigger(CHASE))
-def gate_shut():
-    narrator.say("The gate is shut. A sign says: NO ENTRY. THE CAPTAIN.")
-    warp(301, entry=2)
+# The gate is shut until the thieves have run; then a chest waits in the corner.
+@yard.on_enter
+def yard_enter():
+    if not trigger(CHASE):
+        narrator.say("The gate is shut. A sign says: NO ENTRY. THE CAPTAIN.")
+        warp(301, entry=2)
+    else:
+        spawn_chest(Item.DoubleFlop, at=(-1700, -300), opened=trigger(CHEST_YARD))
 
 
 def gang_beaten():
+    camera.on(gesomon, speed=20)
+    camera.arrived()
+    tamer.face(gesomon)
     gesomon.say("All right! Stop! It was us who cut the nets! All of them! All thirty-three! ...Or thirty-four. I lose count.")
     gesomon.say("But not the boats. Have you seen me? How would I sink a boat?")
     gesomon.say("It's the reef. It grinds its teeth. Listen! When the bell rings, the water goes down.")
     gesomon.say("At the end of the reef a passage opens. We don't go past the rocks. You go, you're so brave.")
+    camera.on(tamer, speed=20)
+    camera.arrived()
     trigger(GANG).set()
 
 
