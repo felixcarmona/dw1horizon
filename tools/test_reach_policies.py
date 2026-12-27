@@ -177,6 +177,32 @@ class PickupGate(unittest.TestCase):
             count, errors = C.run({}, [str(story)], registry)
             self.assertIn('screen 314: ground spots registered but no map to check them on', errors)
 
+    def test_dws_chests(self):
+        """A chest that a .dws script for a new screen spawns is checked like a story file's (wild.dws's three were not)."""
+        import json, sys, tempfile
+        sys.path.insert(0, str(ROOT / 'tools' / 'maps'))
+        import check_pickups as C
+        with tempfile.TemporaryDirectory() as tmp:
+            registry, wild = Path(tmp) / 'spots.json', Path(tmp) / 'wild.dws'
+            registry.write_text(json.dumps(dict(format=1, spots=[])))
+            wild.write_text('script new for screen 314 empty {\n'
+                            '    on enter { spawn_chest(item("Meat"), 0, 0, 300, 0, 0x9060); }\n'
+                            '}\n'
+                            'script new for screen 315 empty {\n'
+                            '    on enter {\n'
+                            '        spawn_chest(item("Meat"), 0, 0, 300, 2048, 0x9061);\n'
+                            '    }\n'
+                            '}\n'
+                            'script new for screen 316 empty {\n'
+                            '    on enter { spawn_chest(item("Meat"), 0, 0, 300, 0, 0x9062); }\n'
+                            '}\n')
+            count, errors = C.run({314: ('ROOM', scene), 315: ('HALL', scene)}, [str(wild)], registry)
+            self.assertEqual(count, 2)
+            self.assertEqual(len(errors), 2, errors)
+            self.assertIn('wild.dws: screen 316 has pickups but no map to check them on', errors[0])
+            self.assertIn('HALL: ', errors[1])
+            self.assertIn('wild.dws:6 spawn_chest: chest at 0,300 opens from tile 50,42', errors[1])
+
 
 class RecipeArrivalPolicy(unittest.TestCase):
     def test_recipe_policy_keeps_height_and_connectivity_out_of_validation(self):
