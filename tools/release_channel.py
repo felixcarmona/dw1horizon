@@ -12,7 +12,8 @@ release.py --beta leaves the online server's minimum version alone.
 A promotion needs a published prerelease, no open issue labelled `blocker`, a version not older than the current
 stable release and BETA_HOURS since the beta's last change: its publication or the newest upload of any of its assets,
 so an asset replaced during the beta starts the wait again. A promotion before that names its reason (`early`), which
-the workflow log keeps.
+the workflow log keeps. A beta that needs a fix is withdrawn (its title ends in "(withdrawn)"; it stays published
+for the update edges through it) and never published again or promoted: the fix is a new beta.
 
   release_channel.py decide --release R.json [--latest TAG] [--blockers B.json] [--promote] [--early REASON] [--now ISO]
       prints `beta` or `stable` (release.yml); exit 1 with the reasons when a promotion is refused
