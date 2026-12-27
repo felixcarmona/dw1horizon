@@ -7,11 +7,11 @@ yard = new_screen(303, map="build/net-harbor-maps/screens/YARD01.MAP")
 
 # Under the Breakwater's Ebidramon (3800 HP, 650 / 400 / 300) and under 3500 HP, where NORMAL's late-game step starts: a fight of
 # three that a partner of about 4500 HP, 500 offense and 400 defense wins with some effort.
-gesomon = yard.npc(Species.Gesomon, at=(0, 600), still=True, hp=3200, mp=2000, offense=580, defense=360, speed=300, brain=100, bits=1500, range=0,
+gesomon = yard.npc(Species.Gesomon, at=(0, -750), still=True, hp=3500, mp=2000, offense=820, defense=420, speed=500, brain=100, bits=1600, range=0,
                    when=not trigger(OCTO_JOINED))
-giz1 = yard.npc(Species.Gizamon, at=(-750, 650), still=True, hp=650, mp=500, offense=300, defense=230, speed=300, brain=100, bits=300, range=0,
+giz1 = yard.npc(Species.Gizamon, at=(-810, -670), still=True, hp=1100, mp=500, offense=580, defense=320, speed=450, brain=100, bits=500, range=0,
                 when=not trigger(GIZ_A_DOWN) and not trigger(GANG))
-giz2 = yard.npc(Species.Gizamon, at=(650, 650), still=True, hp=650, mp=500, offense=300, defense=230, speed=300, brain=100, bits=300, range=0,
+giz2 = yard.npc(Species.Gizamon, at=(845, -670), still=True, hp=1100, mp=500, offense=580, defense=320, speed=450, brain=100, bits=500, range=0,
                 when=not trigger(GIZ_B_OUT) and not trigger(GANG))
 
 
@@ -23,7 +23,7 @@ def yard_enter():
         narrator.say("The gate is shut. A sign says: NO ENTRY. THE CAPTAIN.")
         warp(301, entry=2)
     else:
-        spawn_chest(Item.DoubleFlop, at=(-1700, -300), opened=trigger(CHEST_YARD))
+        spawn_chest(Item.DoubleFlop, at=(-1450, -250), opened=trigger(CHEST_YARD))
 
 
 def gang_beaten():

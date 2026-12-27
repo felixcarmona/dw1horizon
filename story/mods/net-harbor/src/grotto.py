@@ -57,7 +57,7 @@ def the_anchor():
         trigger(ANCHOR).set()
         spawn(Species.Hookmon, slot=2)
         camera.to(560, 380)                 # between where he stops and the boss: both in sight, clear of the text box
-        hookmon.walk(330, 500, wait=False)
+        hookmon.walk(320, 0, wait=False)            # to the pool's shore beside the boat
         hookmon.say("I followed you! I wasn't going to let you take all the glo...!")
         hookmon.arrived()
         camera.arrived()

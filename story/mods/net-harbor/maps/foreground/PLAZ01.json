@@ -1,0 +1,41 @@
+{
+ "collision": [],
+ "pieces": [
+  {
+   "name": "market-stand",
+   "png": "PLAZ01-market-stand.png",
+   "at": [
+    314,
+    288
+   ],
+   "depth": [
+    386,
+    440
+   ]
+  },
+  {
+   "name": "scale",
+   "png": "PLAZ01-scale.png",
+   "at": [
+    84,
+    361
+   ],
+   "depth": [
+    150,
+    466
+   ]
+  },
+  {
+   "name": "bell",
+   "png": "PLAZ01-bell.png",
+   "at": [
+    590,
+    381
+   ],
+   "depth": [
+    643,
+    488
+   ]
+  }
+ ]
+}

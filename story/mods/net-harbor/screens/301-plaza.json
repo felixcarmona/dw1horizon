@@ -9,7 +9,7 @@
   "weather_group": "drowned-shore",
   "reads_digimon": true,
   "doors": 0,
-  "toilet": 0,
+  "toilet": {"x1": 2550, "z1": -50, "x2": 2650, "z2": 250},
   "caption": "Net Harbor",
   "concave": false,
   "maphead": {

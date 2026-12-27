@@ -1,7 +1,9 @@
 # Net Harbor
 
-A post-game arc: a harbour town on the island's coast. The whole story is in place on the **grey box**: the nine port
-screens still have flat placeholder pictures; the sea fish have their drawn icons, the Abyss Scale a placeholder.
+A post-game arc: a harbour town on the island's coast. The whole story is in place. Six of the nine port screens have their
+pictures (the Dock, the Plaza, the Tavern, the Shipyard, the Reef at high and low tide, the Grotto: `art/`, see its README);
+the Breakwater, the Cave mouth and the Gallery are still grey box with their final shapes. The sea fish have their drawn
+icons, the Abyss Scale a placeholder.
 
 | Id | Screen | File | Donor | Blocks | Caption | Exits (warp: target screen / its warp) |
 |---|---|---|---|---|---|---|

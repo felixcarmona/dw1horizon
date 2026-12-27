@@ -10,7 +10,7 @@ from .state import *
 reef = new_screen(304, map="build/net-harbor-maps/screens/REEF01.MAP")
 
 shell = reef.npc(Species.ShellNumemon, at=(-1000, 1200), still=True, hp=3000, mp=1000, offense=300, defense=300, speed=300, brain=100, bits=0, range=0)
-diver = reef.npc(Species.Divermon, at=(760, -800), still=True, hp=3000, mp=1000, offense=300, defense=300, speed=300, brain=100, bits=0, range=0,
+diver = reef.npc(Species.Divermon, at=(-600, -970), still=True, hp=3000, mp=1000, offense=300, defense=300, speed=300, brain=100, bits=0, range=0,
                  when=not trigger(REEF))
 sub = reef.npc(Species.Submarimon, at=(1400, 500), still=True, hp=3000, mp=1000, offense=300, defense=300, speed=300, brain=100, bits=0, range=0,
                when=trigger(REEF))
@@ -22,6 +22,29 @@ def tide():
         narrator.say("DONG... DONG... The bell in the Plaza.")
         narrator.say("The sea is going out. Wet sand and rock show between the pools.")
         trigger(LOW_TIDE).set()
+    tide_picture()
+
+
+# The low-tide picture: the wet east half of the Reef, map objects 0..29 (maps/harbor.py, REEF_LOW_TIDE_PIECES), hidden in
+# the map (flag 1) and shown here (flag 0) while the sea is out. The screen loads them hidden again every time.
+def tide_picture():
+    if trigger(LOW_TIDE):
+        if not trigger(PEACE):
+            low_tide_picture()
+        elif clock.hour >= 4 and clock.hour < 9:
+            low_tide_picture()
+        elif clock.hour >= 16 and clock.hour < 21:
+            low_tide_picture()
+
+
+def low_tide_picture():
+    dws("""
+    set_obj_visibility(0, 0); set_obj_visibility(1, 0); set_obj_visibility(2, 0); set_obj_visibility(3, 0); set_obj_visibility(4, 0); set_obj_visibility(5, 0);
+    set_obj_visibility(6, 0); set_obj_visibility(7, 0); set_obj_visibility(8, 0); set_obj_visibility(9, 0); set_obj_visibility(10, 0); set_obj_visibility(11, 0);
+    set_obj_visibility(12, 0); set_obj_visibility(13, 0); set_obj_visibility(14, 0); set_obj_visibility(15, 0); set_obj_visibility(16, 0); set_obj_visibility(17, 0);
+    set_obj_visibility(18, 0); set_obj_visibility(19, 0); set_obj_visibility(20, 0); set_obj_visibility(21, 0); set_obj_visibility(22, 0); set_obj_visibility(23, 0);
+    set_obj_visibility(24, 0); set_obj_visibility(25, 0); set_obj_visibility(26, 0); set_obj_visibility(27, 0); set_obj_visibility(28, 0); set_obj_visibility(29, 0);
+    """)
 
 
 @reef.on_enter

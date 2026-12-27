@@ -9,9 +9,9 @@ gomamon = plaza.npc(Species.Gomamon, at=(-900, -300), still=True, hp=3000, mp=10
 syakomon = plaza.npc(Species.Syakomon, at=(900, -300), still=True, hp=3000, mp=1000, offense=300, defense=300, speed=300, brain=100, bits=0, range=0,
                      when=not trigger(CHASE) or trigger(GANG))
 # Otamamon hides under the scale, Gizamon B behind the bell: from the flight on they are here (and stay, found or not)
-otamamon = plaza.npc(Species.Otamamon, at=(-1800, -1200), still=True, hp=1200, mp=500, offense=450, defense=350, speed=600, brain=100, bits=0, range=0,
+otamamon = plaza.npc(Species.Otamamon, at=(-1770, -930), still=True, hp=1200, mp=500, offense=450, defense=350, speed=600, brain=100, bits=0, range=0,
                      when=trigger(CHASE) and not trigger(GANG))
-giz_b = plaza.npc(Species.Gizamon, at=(1800, -1200), still=True, hp=1200, mp=500, offense=450, defense=350, speed=600, brain=100, bits=0, range=0,
+giz_b = plaza.npc(Species.Gizamon, at=(1940, -1080), still=True, hp=1200, mp=500, offense=450, defense=350, speed=600, brain=100, bits=0, range=0,
                   when=trigger(CHASE) and not trigger(GANG))
 
 
