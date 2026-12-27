@@ -817,3 +817,4 @@ at 2 MB. Physical hardware validation remains outstanding.
 | `Shared-NPC-slots-SET_DIGIMON-with-autotalk-bit-7-giv.patch` |  | Shared NPC slots: SET_DIGIMON with autotalk bit 7 gives the slot's map row the species, so a second species can stand where another NPC of the screen stands |  |
 | `Shared-NPC-slots-autotalk-bit-6-also-takes-the-place.patch` |  | Shared NPC slots: autotalk bit 6 also takes the place from the scratch wide registers w56 and w57 |  |
 | `Imported-NPCs-keep-animation-slot-9-asleep-a-residen.patch` |  | Imported NPCs keep animation slot 9 (asleep): a resident that sleeps plays it |  |
+| `Shared-NPC-slots-script.h-comes-in-without-clashing-.patch` |  | Shared NPC slots: script.h comes in without clashing with the local scriptNPCStartAnimation declaration |  |

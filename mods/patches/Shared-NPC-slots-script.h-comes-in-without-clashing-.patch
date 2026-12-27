@@ -1,0 +1,27 @@
+From 35682437d67799a95eea1ee61fbaa61675635549 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 27 Dec 2026 23:48:59 +0000
+Subject: [PATCH] Shared NPC slots: script.h comes in without clashing with the
+ local scriptNPCStartAnimation declaration
+
+---
+ src/main/overworld.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/src/main/overworld.c b/src/main/overworld.c
+index b026ee73..f9c5da85 100644
+--- a/src/main/overworld.c
++++ b/src/main/overworld.c
+@@ -16,7 +16,9 @@
+ #include <dw/ui.h>
+ #include <dw/version.h>
+ #include <dw/screen.h>
++#define scriptNPCStartAnimation scriptNPCStartAnimation_header /* this file declares it with narrower types */
+ #include <dw/script.h>
++#undef scriptNPCStartAnimation
+ #include <dw/sound_async.h>
+ #include <libsnd.h>
+ #include <libspu.h>
+-- 
+2.55.0
+

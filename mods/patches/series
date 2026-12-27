@@ -797,3 +797,4 @@ V-H-Cup-it-opens-once-the-game-is-finished-requireme.patch
 Shared-NPC-slots-SET_DIGIMON-with-autotalk-bit-7-giv.patch
 Shared-NPC-slots-autotalk-bit-6-also-takes-the-place.patch
 Imported-NPCs-keep-animation-slot-9-asleep-a-residen.patch
+Shared-NPC-slots-script.h-comes-in-without-clashing-.patch
