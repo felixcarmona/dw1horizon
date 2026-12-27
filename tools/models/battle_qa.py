@@ -95,7 +95,8 @@ POLISHED = {231: (34,), 259: (34,), 305: (36,), 373: (33,), 407: (4,)}
 
 def polished_slots(sid):
     """POLISHED's slots of species `sid` and the slots rebuilt from the source's clip with repairs
-    (content/models/imports/battle-rebuilds.json, `battle_restore.py rebuild`): fidelity does not apply to them; every
+    (content/models/imports/battle-rebuilds.json, `battle_restore.py rebuild`) and the slots that play the field walk and
+    run (content/models/imports/battle-movement.json): fidelity does not apply to them; every
     liveness, mesh, posture and motion check does."""
     path = os.path.join(ROOT, 'content', 'models', 'imports', 'battle-rebuilds.json')
     rebuilt = ()
@@ -104,7 +105,8 @@ def polished_slots(sid):
             rebuilt = tuple(int(k) for k, row in json.load(fh).get(str(sid), {}).items() if not row.get('current'))
     from tools.models.clip_rig import post_fits
     fitted = map(int, post_fits().get(str(sid), {}))
-    return tuple(sorted(set(POLISHED.get(sid, ())) | set(rebuilt) | set(fitted)))
+    from tools.models import battle_movement
+    return tuple(sorted(set(POLISHED.get(sid, ())) | set(rebuilt) | set(fitted) | set(battle_movement.slots_of(sid))))
 
 
 def authored_slots(sid):

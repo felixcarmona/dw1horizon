@@ -20,7 +20,9 @@ import importlib.util, json, os, sys
 from tools.derive import progress
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../../..'))
-# Battle slots 0x21-0x24 stay the source game's own (docs/reference/motion.md): an overlay writes field slots only (but
+# Battle slots 0x21-0x24 stay the source game's own (docs/reference/motion.md), except that the species of
+# content/models/imports/battle-movement.json play their field walk and run in 0x23/0x24 (tools/models/battle_movement.py,
+# the last stage below): an overlay writes field slots only (but
 # magnaangemon-battle, which gives a model bound offline its source game's battle clips: bound_battle.py). Ten
 # slots of six species still play the clip of a field slot (main's), because the source's clip measured worse than
 # main's on the final model (tools/models/battle_qa.py, restored by hand on the overlay's output): Nefertimon 0x23/0x24
@@ -553,6 +555,18 @@ def species_file(out, t, recs=None, names=None, generate=False):
             model_path.write_bytes(final)
             s['model']['file'] = str(model_path)
             s['model'].pop('slot_aliases', None)
+    # The battle walk and run play the final field walk and run: the last stage, so nothing above can leave them behind.
+    progress.say('battle movement')
+    from tools.models import battle_movement
+    final, moved = battle_movement.apply(final, s['model']['skeleton'], t)
+    if moved['applied']:
+        generated = Path(os.path.abspath(out) + '-models')
+        generated.mkdir(parents=True, exist_ok=True)
+        model_path = generated / f'{t}-battle-movement.MMD'
+        model_path.write_bytes(final)
+        (generated / f'{t}-battle-movement-report.json').write_text(json.dumps(moved, indent=2) + '\n')
+        s['model']['file'] = str(model_path)
+        s['model'].pop('slot_aliases', None)
     import mmd
     turned = mmd.root_turn_slots(final, len(s['model']['skeleton']))
     if turned:
