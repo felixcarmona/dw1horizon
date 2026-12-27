@@ -356,7 +356,7 @@ The windowed Windows app is also run for real before a cut, on Linux under wine 
 `tools/dev/windows_wine_check.py --release vX.Y.Z` (or `--app` and `--package` for CI's artifact; about a minute, no discs)
 spawns workers and the derive runner under the exe and fails on a non-zero exit, a hang or any window (the 0.0.15
 dialog hang). Add `--discs` (files, or `DW1H_DISCS` as a path-separated list; set `DW1H_EXPECT_DISC_SHA256` to pin the
-result) for a real `--make` of the disc under wine, which takes hours there: run it nightly, not in the cut. CI's Windows
+result) for a real `--make` of the disc under wine, which took over 40 minutes under wine on a loaded machine (not yet seen to finish): run it nightly, not in the cut. CI's Windows
 job runs the probes with `--native`.
 
 ## Code signing
