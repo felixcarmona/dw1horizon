@@ -860,8 +860,10 @@ def setup():    # section 9
     engine.music_mode.set(0)
     music(1)
     if recruited(Species.Etemon) and recruited(Species.Ninjamon):
-        load(Species.Etemon162)
-        spawn(Species.Etemon162, slot=3)
+        # his banana stall is empty on the day he waits in Native Forest 3 as a challenger (p15 = 40)
+        if pstat(15) != 40:
+            load(Species.Etemon162)
+            spawn(Species.Etemon162, slot=3)
         return
     if not recruited(Species.Ninjamon):
         load(Species.Ninjamon175)
