@@ -348,7 +348,7 @@ pub group jijimon_news_told {
     pub alias flag tyrannomon = 580;
     pub alias flag meramon = 581;
     pub alias flag numemon = 583;
-    pub alias flag elecmon = 585;
+    pub alias flag elecmon_old = 585;
     pub alias flag metalgreymon_virus = 584;
     pub alias flag mamemon = 587;
     pub alias flag monochromon = 588;
@@ -407,6 +407,7 @@ pub group jijimon_news_told {
     pub alias flag triceramon = 0x9033;
     pub alias flag wizardmon = 0x9034;
     pub alias flag zudomon = 0x9035;
+    pub alias flag elecmon = 0x9042;
 }
 pub group key_chain_found {
     pub alias flag leomon_cave = 333;
