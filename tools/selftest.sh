@@ -100,6 +100,7 @@ run weather-tests $PY tools/test_weather.py                     # the draw is ke
 run map-script-max-tests $PY -m unittest tools.test_map_script_max   # the tools' DG.SCN entry limit is the executable's
 run script-buffers-tests $PY -m unittest tools.test_script_buffers   # the audit fails an oversize DG.SCN/MAPHEAD, passes a fitting one
 run data-diff-tests $PY -m unittest tools.test_data_diff   # data_diff.py finds a planted emptied technique slot, a renumbered flag, an NPC that leaves a gym
+run corpus-gate-tests $PY tools/dev/saves/test_corpus_gate.py   # the cut needs a corpus card for the previous release; the gate fails without it
 # the finished build's own DG.SCN / MAPHEAD.SCN of every language (a derived build, as in the release selftest)
 if [ -n "${DW_SELFTEST_DERIVE:-}" ] && [ -f "${DW_SELFTEST_DERIVE}/derived/exe-facts.json" ]; then
     run script-buffers-built $PY tools/script_buffers.py "$DW_SELFTEST_DERIVE" --maphead-max "$($PY -c 'import json,sys;print(json.load(open(sys.argv[1])).get("maphead_script_max") or 0x6800)' "$DW_SELFTEST_DERIVE/derived/exe-facts.json")"

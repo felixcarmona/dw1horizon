@@ -10,11 +10,14 @@ must find each flag and variable under the same number.
       no emulator (seconds): every card parses with the current tag registry (the patch series, or HEADER) and its extension
       is whole; every record keeps its tag number and name; every story flag and variable keeps its number in the locks
       (the story/ tree, or DIR laid out like it); the card decodes to the values recorded
-  releases.py emu DISC.cue --exe EXE [--card NAME] [--port N] [--work DIR] [--story DIR]
+  releases.py check ... [--require-release VERSION]
+      fails when no card was made on that published release: the cut asks for the previous version, so the corpus cannot fall behind
+  releases.py emu DISC.cue --exe EXE [--card NAME] [--no-tour] [--port N] [--work DIR] [--story DIR]
       the emulator (PCSX-Redux, headless; ~2 min a card): Continue from each card on DISC, compare RAM with the recorded
       values (screen, partner species, stats and name, money, inventory, bank, cards, roster, options, story flags and
-      variables by name), then save again at Jijimon and check the new file: a valid tagged extension holding every record
-      of the old one with the same content. EXE is DISC's executable with EXE.elf.map beside it (build/NAME/exe/SLUS_010.32)
+      variables by name), open the menus (Items, the Digimon page's tabs, every tab of the Player page), then save again at
+      Jijimon and check the new file: a valid tagged extension holding every record of the old one with the same content; a card
+      saved in a gym then Continues again and trains once, a Brains and an HP session (tools/dev/saves/tour.py; --no-tour skips it). EXE is DISC's executable with EXE.elf.map beside it (build/NAME/exe/SLUS_010.32)
   releases.py add DISC.cue --exe EXE --name NAME --version V --commit C --date D [--from CARD] [--port N] [--work DIR]
       the release's own card, made on its disc by the game: a scripted play (Continue from CARD, the options set by the
       save's record, the partner changed with the roster shortcut, values poked, the save written at Jijimon with the screen
@@ -238,6 +241,12 @@ def cmd_check(a):
             rows.append((False, 'card', f'{type(e).__name__}: {e}'))
         failed += table(os.path.basename(js[:-5]), rows)
     print(f'{len(cards) - failed} of {len(cards)} cards pass (file check)')
+    have = {json.loads(Path(c).read_text()).get('release', {}).get('version', '').lstrip('v') for c in cards}
+    missing = [v for v in getattr(a, 'require_release', []) if v.lstrip('v') not in have]
+    if missing:
+        print(f'FAIL: no card in the corpus was made on {", ".join(missing)}. Record it (releases.py add, tools/release.py '
+              f'--record-save, docs/release/releasing.md) and commit the pair before the next cut.')
+        failed += 1
     return 1 if failed else 0
 
 
@@ -484,6 +493,8 @@ PERMANENT_OPTIONS = {
 
 
 def effective_option(emu, key, saved):
+    if key == 'frameRate' and emu.has('MOD_OPT_FPS'):     # newer builds keep the preference as 0xA0 + mode
+        return saved if saved in (0xA0, 0xA1, 0xA2) else 0xA0
     symbol = PERMANENT_OPTIONS.get(key)
     return 1 if symbol and not emu.has(symbol) else saved
 
@@ -589,7 +600,7 @@ def retired_record_kept(name, record, new):
     raise KeyError(name)
 
 
-def check_emu(emu, js, card, locks, rows, keep):
+def check_emu(emu, js, card, locks, rows, keep, tour=False):
     m = json.loads(Path(js).read_text())
     profile = m.get('profile', 'tier0')
     print(f'Continue and resave {os.path.basename(card)}', flush=True)
@@ -606,6 +617,13 @@ def check_emu(emu, js, card, locks, rows, keep):
         want = m['ram']
         for k in ('screen', 'previousScreen', 'partnerType', 'stats', 'partnerName', 'lives', 'money', 'merit', 'inventory',
                   'amounts', 'bank', 'cards', 'raised', 'recruited', 'roster'):
+            if k == 'stats':
+                # the equipped techniques are the build's to re-validate on load (a list entry that is gone, a layout change): they
+                # must be what was saved, empty (0xFF) or another list slot, never garbage; every other stat must be what was saved
+                compare(rows, 'RAM stats', {x: y for x, y in want[k].items() if x != 'moves'}, {x: y for x, y in got[k].items() if x != 'moves'})
+                ok = all(a == b or a == 0xff or 0x2e <= a < 0x3e for a, b in zip(got[k]['moves'][:3], want[k]['moves'][:3]))
+                rows.append((ok, 'RAM equipped techniques valid', '' if ok else f'saved {want[k]["moves"]}, now {got[k]["moves"]}'))
+                continue
             compare(rows, f'RAM {k}', want[k], got[k])
         for k, val in want['options'].items():
             compare_option(rows, emu, k, val, got['options'])
@@ -617,6 +635,10 @@ def check_emu(emu, js, card, locks, rows, keep):
             if key in got['options']:
                 compare(rows, f'RAM option {key} (upgrade default)', int(not (enemy_flags & mask)) if emu.has('MOD_OPT_ENEMY_BARS') else 1, got['options'][key])
         story_rows(rows, want['story'], locks, lambda kind, n: flag_of(n, trig, sf) if kind == 'flags' else var_of(n, locks['profile'], pst, sv))
+        if tour:
+            from tools.dev.saves import tour as T
+            T.menus(emu, rows, keep)
+            T.close_menus(emu)
         # the round trip: save again at Jijimon (the loaded screen and place put back at the last confirm)
         here = (got['screen'], got['previousScreen'], emu.raw('TAMER_POSITION_DATA+0x78', 12, emu.ram()))
         if not emu.in_control():
@@ -652,10 +674,25 @@ def check_emu(emu, js, card, locks, rows, keep):
                 if n == 'options': hexv = resaved_option_prefix(emu, bytes.fromhex(hexv)).hex()
                 compare(rows, f'saved again: record {n} (old prefix)', hexv, new['records'][n][:len(hexv)])
         for k in ('money', 'partnerType', 'player', 'stats', 'roster', 'bank', 'cards'):
+            if k == 'stats':       # (the first three equipped techniques, hex 56..62, are re-validated on load: see RAM equipped techniques)
+                mask = lambda h: h[:56] + h[62:]
+                compare(rows, 'saved again: stats', mask(old[k]), mask(new[k])); continue
             compare(rows, f'saved again: {k}', old[k], new[k])
         _, p, recs = read_card(out)
         story_rows(rows, m['file']['story'], locks, lambda kind, n: flag_of(n, p[P_TRIGGERS:P_TRIGGERS + 100], recs.get(0x8001, b''))
                    if kind == 'flags' else var_of(n, locks['profile'], p[P_PSTATS:P_PSTATS + SAVED_PSTATS], recs.get(0x8002, b'')))
+        if tour and want['screen'] in T.GYMS:
+            # a card saved in a gym: Continue again (the round trip left the world) and train once there
+            print(f'Training in the gym of {os.path.basename(card)}', flush=True)
+            emu.stop()
+            xvfb = T.debugger_session(emu, keep)       # the training library is called through breakpoints
+            try:
+                emu.start(card)
+                err = emu.continue_game()
+                if err != 0: rows.append((False, 'gym training', f'the second Continue failed: {err}')); return
+                T.gym_training(emu, rows, keep, want['screen'])
+            finally:
+                emu.stop(); xvfb.terminate(); xvfb.wait()
     finally:
         emu.stop()
 
@@ -673,7 +710,7 @@ def cmd_emu(a):
     for js in cards:
         rows = []
         try:
-            check_emu(emu, js, js[:-5] + '.mcd', locks, rows, work)
+            check_emu(emu, js, js[:-5] + '.mcd', locks, rows, work, tour=getattr(a, 'tour', False))
         except Exception as e:
             rows.append((False, 'emulator', f'{type(e).__name__}: {e}'))
             emu.stop()
@@ -694,12 +731,12 @@ RICH = dict(
     stats=dict(off=432, def_=321, speed=234, brain=345, hp=4321, mp=3210),
     inventory=[(0, 3), (1, 2), (12, 5), (26, 1), (39, 9), (50, 2), (73, 1), (100, 4)],   # (item id, amount)
     bank={12: 50, 3: 7, 45: 2, 88: 1},                                                     # item id: amount kept
-    recruited=[3, 4, 23, 46, 49, 181, 188, 260],                                          # some above 180: the wide bits
+    recruited=[3, 4, 23, 46, 49, 181, 188, 260, 351],                                     # some above 180: the wide bits; 351 is Kotemon (the Green Gym's story)
     raised=[1, 2, 3, 13, 180, 181, 182],
 )
 
 
-def poke_rich(emu, locks, mod, screen):
+def poke_rich(emu, locks, mod, screen, slots=()):
     """The pokes before the save: money, merit, stats, inventory, bank, roster and raised bits, the story of `mod`
     (every other flag set, its variables 1, 2, ...) and the partner's care reset (it must not beg at the checker's load)."""
     r = RICH
@@ -735,6 +772,26 @@ def poke_rich(emu, locks, mod, screen):
            'partner.para.tiredness=0', 'partner.para.discipline=90', 'partner.para.happiness=90',
            'partner.para.sleepyHour=23', 'partner.para.wakeupHour=1', 'partner.para.nextHungerHour=23', 'hour=10')
     emu.gs('set', 'partner.para.condition=0')
+    if slots:
+        # a partner that has learned its whole library and has the LAST entries of its list equipped (animation slot 0x2E + index):
+        # what a player's partner looks like after it has used everything, and the first thing a later build's list change breaks
+        emu.gs('set', 'partner.learned_moves=[' + ','.join(['255'] * 16) + ']')
+        cur = emu.raw('PARTNER_ENTITY+0x44', 4, emu.ram())
+        emu.poke('PARTNER_ENTITY+0x44', bytes([0x2e + i for i in slots[:3]]) + bytes(cur[3:4]))
+
+
+def last_list_slots(commit, species, n=3):
+    """The list indices of the last `n` filled entries of the species' technique list in COMMIT's content/species (a release's
+    own data: the disc was built from it), or () when the revision or the file is not at hand."""
+    try:
+        names = subprocess.run(['git', 'ls-tree', '--name-only', commit, 'content/species/'], cwd=ROOT, capture_output=True, text=True,
+                               check=True).stdout.split()
+        f = next(x for x in names if os.path.basename(x).startswith(f'{species}-'))
+        lst = json.loads(subprocess.run(['git', 'show', f'{commit}:{f}'], cwd=ROOT, capture_output=True, text=True,
+                                        check=True).stdout).get('techniques') or []
+    except (subprocess.CalledProcessError, StopIteration, ValueError):
+        return ()
+    return tuple([i for i, t in enumerate(lst) if t][-n:])
 
 
 def disc_sha1(path):
@@ -754,6 +811,7 @@ def cmd_add(a):
     if os.path.exists(os.path.join(a.corpus, a.name + '.json')) or os.path.exists(os.path.join(a.corpus, a.name + '.mcd')):
         sys.exit(f'{a.name}: already recorded; corpus entries are immutable')
     if glob.glob(os.path.join(a.corpus, '*.json')) or glob.glob(os.path.join(a.corpus, '*.mcd')):
+        a.tour = False      # the older cards on this release's disc: their menus are the next build's business
         if cmd_check(a) or cmd_emu(a):
             sys.exit('existing release cards must pass before adding this release')
     locks = load_locks(a.story)
@@ -794,7 +852,9 @@ def cmd_add(a):
                  emu.raw('TAMER_POSITION_DATA+0x78', 12, ram))
         emu.run('shot', os.path.join(work, 'place.png'))
         emu.warp(JIJIMON); emu.in_control()
-        poke_rich(emu, locks, a.mod, there[0])
+        slots = last_list_slots(a.commit, species)
+        print('learned library, equipped list slots', slots, flush=True)
+        poke_rich(emu, locks, a.mod, there[0], slots)
 
         def place(e):
             e.poke('CURRENT_SCREEN', struct.pack('<h', there[0])); e.poke('PREVIOUS_SCREEN', struct.pack('<h', there[1]))
@@ -831,7 +891,7 @@ def cmd_add(a):
         m = dict(sha1=hashlib.sha1(Path(card).read_bytes()).hexdigest(), release=dict(version=a.version, commit=a.commit, date=a.date, disc=os.path.basename(a.disc), disc_sha1=disc_sha1(a.disc)),
                  made=f'releases.py add: a Continue from {os.path.basename(a.from_card)}, OPTIONS from the save\'s record, '
                       f'the partner by Select+R1, pokes ({", ".join(k for k in RICH if k != "options")}, the story of '
-                      f'{a.mod}), the game\'s save at Jijimon with the screen of {there[0]} put at the last confirm',
+                      f'{a.mod}; learned library and list slots {list(slots)} equipped), the game\'s save at Jijimon with the screen of {there[0]} put at the last confirm',
                  save=SAVE, profile=locks['profile'],
                  tags={f'{t:#06x}': mcd.TAGS.get(t, f'unknown{t:#06x}') for t in recs},
                  file=file_values(card, {a.mod: locks['mods'][a.mod]}, locks['profile']),
@@ -841,7 +901,7 @@ def cmd_add(a):
         Path(js).write_text(json.dumps(m, indent=1) + '\n')
         rows = []
         check_card(js, card, locks, rows)
-        check_emu(emu, js, card, locks, rows, work)
+        check_emu(emu, js, card, locks, rows, work, tour=a.tour)
         if table(a.name, rows): sys.exit('candidate failed; corpus unchanged')
         os.makedirs(a.corpus, exist_ok=True)
         shutil.copy(card, os.path.join(a.corpus, a.name + '.mcd'))
@@ -860,11 +920,17 @@ def main():
         p.add_argument('--corpus', default=CORPUS)
         p.add_argument('--story', help='a tree laid out like story/ (story.lock, mods/*/save.lock): the locks to check against')
         p.add_argument('--tags', help='the tag registry from this save_tags.h (default: the patch series)')
-        if n == 'check': continue
+        p.set_defaults(tour=(n == 'emu'))
+        if n == 'check':
+            p.add_argument('--require-release', metavar='VERSION', action='append', default=[],
+                           help='fail unless the corpus holds a card made on this published release (v0.0.16 or 0.0.16); repeatable')
+            continue
         p.add_argument('disc'); p.add_argument('--exe', required=True, help="the disc's executable (EXE.elf.map beside it)")
         p.add_argument('--port', type=int, default=38231); p.add_argument('--work')
         if n == 'emu':
             p.add_argument('--card', action='append', help='only these cards (by name)')
+            p.add_argument('--no-tour', dest='tour', action='store_false',
+                           help='only load and save again: skip the menus tour and the gym training')
         else:
             p.add_argument('--name', required=True); p.add_argument('--version', required=True)
             p.add_argument('--commit', required=True); p.add_argument('--date', required=True)
