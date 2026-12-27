@@ -1074,7 +1074,7 @@
   "mummymon.challenge.intro1": "Hm. A lawn, a grave, night. I'm not the Mummymon you met here.",
   "mummymon.challenge.intro2": "I trained on every bandage I could spare. I hold together better now.",
   "mummymon.challenge.retry": "You again. I'll stay wound up all day. Ready?",
-  "mummymon.challenge.won": "Ugh, I'm coming apart. I'll keep training... Here, take this pillow.",
+  "mummymon.challenge.won": "Ugh, I'm coming apart. I'll keep training... Here, take this {item Item.RestPillow}.",
   "mummymon.challenge.reward": "Received a {item Item.RestPillow} and 4000 bits.",
   "mummymon.rumour.who": "Hehe... the clinic bench is empty by day and the square's lawn by night: someone in long wraps is gone.",
   "mummymon.rumour.where": "They say he stands by the road to the graves, among lizards and night wings.",
