@@ -1,10 +1,10 @@
 # Path Thru Mt. Panorama (screen 20): a Thundermon rides in with the storm.
 from dw import *
 from dw.base.path_thru_mt_panorama_20 import panorama
-from ...state import daily_gifts, challenger, CH_VADEMON
+from ...state import daily_gifts
 
 storm_thundermon = panorama.npc(Species.Thundermon, at=(350, -2400), hp=1700, mp=2400, offense=420, defense=200, speed=185, brain=175, bits=450,
-                                autotalk=True, flees=True, still=True, when=weather.storm and challenger != CH_VADEMON)
+                                autotalk=True, flees=True, still=True, when=weather.storm)
 
 
 # The visitor fights as any wild Digimon (the open battle, fight()); a win has a 25 % chance of a stat item, one a game day,

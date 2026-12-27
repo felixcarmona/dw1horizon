@@ -159,9 +159,10 @@ def enter():    # section 254
 @bakemon.on_talk
 def talk():    # section 5
     city_resident_met.bakemon.set()
+    raw.store_digimon_type(partner_type)
     say(t5.u0)
     tamer.say(t5.u1)
-    if partner.species == Species.Bakemon:
+    if partner_type in (37, 157):    # Bakemon, Bakemon (157): the partner translates
         tamer.face(partner)
         wait(250)
         partner.play(11)
@@ -169,6 +170,15 @@ def talk():    # section 5
         tamer.face(partner)
         wait(250)
         tamer.say(t5.u2)
+    if not bakemon_gift.torn_tatter:
+        give(Item.TornTatter)
+        if engine.item_did_not_fit:
+            return
+        bakemon_gift.torn_tatter.set()
+        say(t5.u5)
+        if partner_type in (37, 157):
+            tamer.say(t5.u6)
+        narrator.say(t5.u4)
 
 @shellmon.on_talk
 def talk():    # section 6

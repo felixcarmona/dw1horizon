@@ -117,9 +117,7 @@ Overdell Cemetery has no free NPC slot, so Kyukimon takes the third Soulmon's (`
 in the mist Kyukimon stands there, in any other weather nobody does. The other two Soulmon come and go as in the original
 game and can be recruited in every weather. Kyukimon stays away while the departed partner's spirit or the resident
 challenger Bakemon waits there: that meeting is one against one, and the screen's heap has no room for both models (the
-heap check knows the two presence tests exclude each other). Thundermon likewise stays away from Path Thru Mt. Panorama
-on the days the resident challenger Vademon waits there: the screen's heap has no room for Vademon, its two wild
-Digimon and Thundermon together.
+heap check knows the two presence tests exclude each other).
 
 On Freezeland 89 the blizzard Sorcermon stands at (850, -2126), 1001 units from the bottom arrival (324, -2978) as Council asked, on the right side of the corridor south of the
 z = -1400 band, the spot Council marked (it was at (-150, -150)); it is inside the reachable area and leaves the corridor open.

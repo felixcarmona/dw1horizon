@@ -189,6 +189,9 @@ pub group amida_path_passed {
     pub alias flag zone15 = 172;
     pub alias flag zone16 = 173;
 }
+pub group bakemon_gift {
+    pub alias flag torn_tatter = 0x9041;
+}
 pub group betamon_shop_met {
     pub alias flag opened = 52;
     pub alias flag coelamon_joined = 95;
