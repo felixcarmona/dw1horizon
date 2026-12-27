@@ -1,0 +1,37 @@
+From 07f084afed3dcf3dc47ba32376fb815c12fade20 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 27 Dec 2026 03:13:32 +0000
+Subject: [PATCH] Net Harbor: script routine 0x3a (fish_record) reads the Pier
+ record of one fish kind into p254, in cm
+
+---
+ src/main/script_interp.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/src/main/script_interp.c b/src/main/script_interp.c
+index e3249d8c..2b50f49c 100644
+--- a/src/main/script_interp.c
++++ b/src/main/script_interp.c
+@@ -67,6 +67,7 @@ void updateBGM(void);
+ void forceUpdateBGM(void);
+ void pollNextScriptTwoUShort(uint16_t *out1, uint16_t *out2);
+ void skipHours(int32_t hours);
++extern int16_t FISH_PIER_RECORD[6]; /* MOD (Net Harbor): src/main/fish.c, read by routine 0x3a */
+ void scriptUnloadEntity(int32_t a0);
+ void resetEntityOrigin(int32_t a0);
+ void setMapObjectsFlag(int32_t start, int32_t count, int32_t flag);
+@@ -1791,6 +1792,11 @@ void scriptInstruction64to7E(op)
+ 			writePStat(0xf3, (SHOP_VARIABLE / 256) & 0xff);
+ 			writePStat(0xf4, SHOP_VARIABLE & 0xff);
+ 			break;
++		case 0x3a: /* MOD (Net Harbor): fish_record, p254 = the Pier record of fish kind p254 (cm, 0 none, at most 255) */
++			posX = readPStat(0xfe);
++			posX = posX < 6 ? FISH_PIER_RECORD[posX] : 0;
++			writePStat(0xfe, posX < 0 ? 0 : posX > 255 ? 255 : posX);
++			break;
+ 		case 0x20:
+ 			modShopOverlayEnsure(); /* MOD (shop overlay) */
+ 			initializeNamingBuffer(readPStat(0xfe));
+-- 
+2.55.0
+
