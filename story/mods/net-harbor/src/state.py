@@ -1,7 +1,8 @@
 # Net Harbor's saved state. The island mod's flags (717-788) are all taken but two, so the arc keeps its state in the story
 # bits the island mod leaves: the triggers 0x9041-0x908F (single bits of the saved wide registers w2-w8, see its state.py).
-# This mod takes 0x9041-0x9055. The stages are one bit each, set in order and never cleared:
-#   not ARRIVED -> ARRIVED -> BAIT -> DAWN -> GANG -> JOINED (Crabmon has gone to File City); the second half goes on at 0x9052.
+# This mod takes 0x9041-0x9065. The stages are one bit each, set in order and never cleared:
+#   not ARRIVED -> ARRIVED -> BAIT -> DAWN -> GANG -> JOINED (Crabmon has gone to File City);
+#   then LOW_TIDE -> PLATE -> REEF (Divermon) -> BOSS_WON -> ANCHOR -> PEACE (the party) -> OCTO_JOINED.
 from dw import *
 
 GAME_CLEARED = 50     # the game's TRIGGER_BEATEN_GAME_ONCE (the arc opens after it)
@@ -25,4 +26,25 @@ PRIZE_MACKEREL = 0x904E
 PRIZE_TUNA = 0x904F
 PRIZE_CHARM = 0x9050
 BAIT_RETURNED = 0x9051 # Otamamon gave the bitten sardine back (all three thieves found)
-# 0x9052-0x9055: free for the second half
+PRIZE_PUFFER = 0x9052  # the board's other three sea fish
+PRIZE_SQUID = 0x9053
+PRIZE_MARLIN = 0x9054
+
+# The second half
+LOW_TIDE = 0x9055      # the bell rang and the tide went out; it stays out until the party (after it the clock decides)
+PLATE = 0x9056         # the brass plate found among the pools
+REEF = 0x9057          # Divermon has gone to File City; Submarimon takes his place
+BOSS_WON = 0x9058      # MetalSeadramon beaten
+ANCHOR = 0x9059        # the anchor pulled out, the deal made
+PEACE = 0x905A         # the party at the Tavern (bits and the Abyss Scale given)
+OCTO_ASKED = 0x905B    # Octomon asked for one of each: sardine, mackerel, tuna
+OCTO_SARDINE = 0x905C  # in his pot
+OCTO_MACKEREL = 0x905D
+OCTO_TUNA = 0x905E
+OCTO_JOINED = 0x905F   # Octomon is in File City (the Restaurant); Gesomon runs the Tavern
+CHEST_BREAKWATER = 0x9060  # the four chests, open once taken
+CHEST_COVE = 0x9061
+CHEST_GALLERY = 0x9062
+CHEST_YARD = 0x9063
+TREMOR = 0x9064        # the Gallery's tremor line, once
+FERRY_ASKED = 0x9065   # Whamon offered the trip to Net Harbor once (he asks at every talk after that)

@@ -10,8 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 ROSTER = ROOT / 'content/tables/city-residents.json'
 # Geko Swamp sets Otamamon's defeat flag for Misty Trees; it never moves to File City.
 # WaruMonzaemon (70) is a boss whose flag the original Toy Mansion and Robot House scripts read: written, never a resident.
-# Crabmon (284) is recruited by the Net Harbor prototype story, which is not in the shipped recipe: not in the roster yet.
-STORY_SPECIES = {109, 70, 284}
+# Crabmon (284), Divermon (304) and Octomon (278) are recruited by the Net Harbor prototype story, which is not in the shipped
+# recipe: not in the roster yet.
+STORY_SPECIES = {109, 70, 284, 304, 278}
 LEVELS = {'rookie': 3, 'champion': 4, 'ultimate': 5, 'mega': 6}
 
 
