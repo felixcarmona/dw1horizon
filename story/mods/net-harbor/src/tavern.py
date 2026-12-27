@@ -60,9 +60,11 @@ def octomon_sleep():
         trigger(DAWN).set()
         fade_from_white(1000)
         say("Up. It's getting light. And I heard splashing on the pier.")
-        # breakfast: the night's skip leaves the partner hungry, and an empty stomach left alone is a care mistake later
+        # breakfast: the night's skip leaves the partner hungry, and a hunger that ends below the species' fed mark is a care
+        # mistake. A full meal (the engine caps energy at the species' maximum, always above its fed mark) meets it; +40 did
+        # not reach the fed mark of the many species whose mark is 41-60
         say("But first, breakfast. Nobody chases thieves on an empty stomach.")
-        partner.add(energy=40)
+        partner.add(energy=100)
         partner.play(11, wait=True)
 
 
