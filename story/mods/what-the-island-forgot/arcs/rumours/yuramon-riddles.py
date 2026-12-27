@@ -8,7 +8,7 @@
 # var is its constant + CHALLENGE_BEATEN). Anyone else out, or beaten: walk the city. Nobody out: all quiet.
 from dw import *
 from dw.names import *
-from ...state import challenger
+from ...state import challenger, new_challenger, CH_MUMMYMON
 from ...state import (
     CH_BETAMON, CH_TYRANNOMON, CH_MERAMON, CH_SEADRAMON, CH_NUMEMON, CH_MAMEMON, CH_ELECMON, CH_GARURUMON,
     CH_FRIGIMON, CH_SKULLGREYMON, CH_METALMAMEMON, CH_VADEMON, CH_PATAMON, CH_KUNEMON, CH_UNIMON, CH_OGREMON,
@@ -83,8 +83,10 @@ def the_day_rumours():
     elif challenger == CH_MYOTISMON and not myotismon_missing:      # retired by the newspaper: nobody waits (falls to "unheard")
         yuramon.say(t("myotismon.rumour.who"), t("myotismon.rumour.where"))
     else:
-        # (the new pool has no resident left, 2026-12-26: only the original pool's challengers are ever out)
-        if challenger == 0:
+        # (the new pool is Mummymon alone since 2026-12-27; the original pool's riddle comes first when both are out)
+        if new_challenger == CH_MUMMYMON:
+            yuramon.say(t("mummymon.rumour.who"), t("mummymon.rumour.where"))
+        elif challenger == 0 and new_challenger == 0:
             yuramon.say(t("rumour.quiet"))
         else:
             yuramon.say(t("rumour.unheard"))

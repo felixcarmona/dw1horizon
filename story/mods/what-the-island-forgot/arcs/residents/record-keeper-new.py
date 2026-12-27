@@ -53,6 +53,8 @@ def new_clues():
         tell(k8.u49)
     if hints_told < 3 and not recruited(Species.Nanimon) and key_chains == 4:
         tell(t("record.nanimon"))
+    if hints_told < 3 and not recruited(Species.Mummymon) and recruited(Species.Bakemon) and recruited(Species.Centarumon):
+        tell(t("record.mummymon"))
     if hints_told < 3 and not engine.game_beaten:
         tell(k8.u48)
     hints_told.set(0)

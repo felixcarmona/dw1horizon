@@ -47,7 +47,8 @@ def clues():
         recruited(Species.Leomon) and recruited(Species.Coelamon) and recruited(Species.Kokatorimon) and
         recruited(Species.Kuwagamon) and recruited(Species.Mojyamon) and recruited(Species.Nanimon) and
         recruited(Species.Megadramon) and recruited(Species.Piximon) and recruited(Species.Digitamamon) and
-        recruited(Species.Penguinmon) and recruited(Species.Ninjamon) and recruited(Species.Myotismon)):
+        recruited(Species.Penguinmon) and recruited(Species.Ninjamon) and recruited(Species.Myotismon) and
+        recruited(Species.Mummymon)):
         speaker.say(k8.u4)
         return
     speaker.say(k8.u5)
