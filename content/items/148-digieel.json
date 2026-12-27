@@ -1,13 +1,13 @@
 {
   "id": 148,
-  "name": "Digipuffer",
-  "value": 600,
+  "name": "Digieel",
+  "value": 800,
   "meritValue": 0,
   "sortingValue": 2,
   "itemColor": 0,
   "droppable": 1,
   "flags": 0,
   "effect": {
-    "energy": 16
+    "energy": 24
   }
 }

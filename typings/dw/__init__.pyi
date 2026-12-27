@@ -1084,7 +1084,7 @@ class Item(IntEnum):
     Digimackerel = 145
     Digituna = 146
     Digisquid = 147
-    Digipuffer = 148
+    Digieel = 148
     Digimarlin = 149
     AbyssScale = 150
 

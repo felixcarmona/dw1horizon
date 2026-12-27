@@ -1,7 +1,7 @@
 # Net Harbor
 
 A post-game arc: a harbour town on the island's coast. The whole story is in place on the **grey box**: the nine port
-screens still have flat placeholder pictures and the new items plain placeholder icons.
+screens still have flat placeholder pictures; the sea fish have their drawn icons, the Abyss Scale a placeholder.
 
 | Id | Screen | File | Donor | Blocks | Caption | Exits (warp: target screen / its warp) |
 |---|---|---|---|---|---|---|
@@ -25,9 +25,14 @@ screens still have flat placeholder pictures and the new items plain placeholder
 - `make-recipe.py` makes `build/net-harbor-recipe.json` from `tools/derive/recipes/everything.json`: English only, the
   nine screens added, this hook instead of the island mod's. The shipped recipe is untouched.
 - The fishing on the Dock (screen 300) is a decompilation patch in `mods/patches/` (see its index).
-- Six sea fish (items 144..149): Digisardine (any bait), Digimackerel (to a Digisardine), Digituna (to a Digimackerel),
-  Digipuffer (to a Digisardine, about 15-30 cm), Digimarlin (to a Digituna, 150-240 cm, the rarest) and Digisquid (any bait,
-  bites only from 20:00 to 04:59, 25-45 cm). The table and bait ladder are in `src/main/fish.c`; the icons are plain placeholders.
+- Six sea fish (items 144..149), food the partner eats from the bag (prices and effects in `content/items/`): Digisardine (any
+  bait; 40 bits, energy +6, tiredness -5), Digimackerel (to a Digisardine; 80, energy +12, happiness +3), Digituna (to a
+  Digimackerel; 1500, energy +48, weight +3), Digieel (148, to a Digisardine, 10 %, 40-90 cm; 800, energy +24 and cures
+  sickness), Digimarlin (to a Digituna, 150-240 cm, the rarest; 6000, energy +30, lifetime +4 h, discipline +5) and Digisquid
+  (any bait, bites only from 20:00 to 04:59, 25-45 cm; 250, energy +18, tiredness -15). The table and bait ladder are in
+  `src/main/fish.c`; the icons are drawn (`content/item-icons/144..149.txt`) and the Pier shows the caught fish's own icon.
+  The Digieel replaced the Digipuffer in the puffer's place (same bait; its bite went from 14 to 10 % so a Digisardine spent
+  as bait is worth about what it was with the puffer at 600 bits).
 
 Build and reach the Dock: `ISOS=<isos>/digimon-world SOURCE_ISOS=<isos> python3 -m tools.dev build --net-harbor --no-online-kits --name net-harbor`
 (or `story/mods/net-harbor/build.sh`, which needs `tools.dev`'s prepared tree), then talk to Tokomon in Jijimon's house.
@@ -117,8 +122,8 @@ the pool calls MetalSeadramon (6000 HP, 900 / 700 / 800, 2700 bits); a Digituna 
 Hookmon; the party at the Tavern pays 5000 bits and the Abyss Scale (item 150, evolution item Ultimate -> MetalSeadramon),
 then Octomon asks for a Digisardine, a Digimackerel and a Digituna and joins File City. In the Restaurant (214/215) he
 cooks a fish the player brings and the partner eats it at once: small fish discipline +15, medium happiness +20, large
-tiredness -50 and happiness +15 (Digicatfish, Digituna, Digimarlin large; DigiTrout, Digiseabass, BlackTrout, Digimackerel
-medium). After the party Whamon in File City offers Net Harbor and the Dock offers Whamon home. Four chests (Shipyard,
+tiredness -50 and happiness +15 (Digicatfish, Digituna, Digimarlin large; DigiTrout, Digiseabass, BlackTrout, Digimackerel,
+Digieel medium). After the party Whamon in File City offers Net Harbor and the Dock offers Whamon home. Four chests (Shipyard,
 Breakwater, Cave mouth, Gallery) and seven ground pickups (save IDs 502-508 in `content/ground-items.json`).
 
 Music: the exteriors play Coela Point's track (1), the Tavern and Shipyard Factorial Town's (22), the caves Secret Beach

@@ -26,7 +26,7 @@ PRIZE_MACKEREL = 0x904E
 PRIZE_TUNA = 0x904F
 PRIZE_CHARM = 0x9050
 BAIT_RETURNED = 0x9051 # Otamamon gave the bitten sardine back (all three thieves found)
-PRIZE_PUFFER = 0x9052  # the board's other three sea fish
+PRIZE_EEL = 0x9052     # the board's other three sea fish
 PRIZE_SQUID = 0x9053
 PRIZE_MARLIN = 0x9054
 

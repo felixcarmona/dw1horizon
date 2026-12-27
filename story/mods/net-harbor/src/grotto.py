@@ -103,8 +103,8 @@ def sea_fish():
         take(Item.Digimackerel)
     elif has(Item.Digisquid):
         take(Item.Digisquid)
-    elif has(Item.Digipuffer):
-        take(Item.Digipuffer)
+    elif has(Item.Digieel):
+        take(Item.Digieel)
     else:
         take(Item.Digimarlin)
     rises()
@@ -118,7 +118,7 @@ def sea_fish():
 @grotto.on_use(1, when=not trigger(BOSS_WON))
 def the_pool():
     narrator.say("The pool is still. Nothing moves.")
-    if has(Item.Digituna) and (has(Item.Digisardine) or has(Item.Digimackerel) or has(Item.Digisquid) or has(Item.Digipuffer) or has(Item.Digimarlin)):
+    if has(Item.Digituna) and (has(Item.Digisardine) or has(Item.Digimackerel) or has(Item.Digisquid) or has(Item.Digieel) or has(Item.Digimarlin)):
         match narrator.choose(t="Throw in the Digituna", f="Throw in another sea fish", w="Wait"):
             case "t":
                 tuna()
@@ -127,7 +127,7 @@ def the_pool():
     elif has(Item.Digituna):
         if narrator.ask(yes="Throw in the Digituna", no="Wait"):
             tuna()
-    elif has(Item.Digisardine) or has(Item.Digimackerel) or has(Item.Digisquid) or has(Item.Digipuffer) or has(Item.Digimarlin):
+    elif has(Item.Digisardine) or has(Item.Digimackerel) or has(Item.Digisquid) or has(Item.Digieel) or has(Item.Digimarlin):
         if narrator.ask(yes="Throw in a sea fish", no="Wait"):
             sea_fish()
     else:

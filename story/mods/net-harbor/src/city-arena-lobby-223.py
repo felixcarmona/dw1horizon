@@ -1,7 +1,7 @@
 # The Arena lobby after the ending (223): Crabmon keeps the Pier's records board beside the trophy tables, once he has
 # joined File City (JOINED; until then he stands on the Dock, dock.py). The sizes are the Pier records the fishing keeps
 # (saved): routine fish_record puts the record of one kind, in cm, in the engine's argument (pstat 254), and a line prints
-# it with {pstat 254}. Kinds: 0 sardine, 1 mackerel, 2 tuna, 3 puffer, 4 marlin, 5 squid. A fish never caught on the Pier
+# it with {pstat 254}. Kinds: 0 sardine, 1 mackerel, 2 tuna, 3 eel, 4 marlin, 5 squid. A fish never caught on the Pier
 # has no record (0): it is not written and pays nothing. Each kind pays once; all six give the Coral charm.
 # Room on the heap: here his model keeps only what an NPC who talks uses (NPC_TALK_ONLY in npc_anim_trim.c drops its
 # battle and technique animations on this screen), so he fits beside Greymon, Airdramon, VirusGreymon and Hagurumon.
@@ -54,14 +54,14 @@ def crab_board():
                     trigger(PRIZE_TUNA).set()
                     give(bits=2000)
                     narrator.say("Received 2000 bits.")
-        elif pick == Item.Digipuffer:
+        elif pick == Item.Digieel:
             call(Routine.fish_record, arg=3)
             if pstat(254) == 0:
                 no_record()
             else:
-                say("Digipuffer. Your best: {pstat 254} cm. Don't squeeze it.")
-                if not trigger(PRIZE_PUFFER):
-                    trigger(PRIZE_PUFFER).set()
+                say("A Digieel! Your best: {pstat 254} cm. Slippery one!")
+                if not trigger(PRIZE_EEL):
+                    trigger(PRIZE_EEL).set()
                     give(bits=1000)
                     narrator.say("Received 1000 bits.")
         elif pick == Item.Digisquid:
@@ -88,7 +88,7 @@ def crab_board():
             pass
         else:
             say("That's not a sea fish. The board is for the sea.")
-        if trigger(PRIZE_SARDINE) and trigger(PRIZE_MACKEREL) and trigger(PRIZE_TUNA) and trigger(PRIZE_PUFFER) \
+        if trigger(PRIZE_SARDINE) and trigger(PRIZE_MACKEREL) and trigger(PRIZE_TUNA) and trigger(PRIZE_EEL) \
                 and trigger(PRIZE_SQUID) and trigger(PRIZE_MARLIN) and not trigger(PRIZE_CHARM):
             say("All six sea records on the board! This is for you.")
             trigger(PRIZE_CHARM).set()

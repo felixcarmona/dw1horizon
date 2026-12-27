@@ -1,14 +1,15 @@
 {
   "id": 149,
   "name": "Digimarlin",
-  "value": 4000,
+  "value": 6000,
   "meritValue": 0,
   "sortingValue": 2,
   "itemColor": 0,
   "droppable": 1,
   "flags": 0,
   "effect": {
-    "energy": 96,
-    "weight": 4
+    "energy": 30,
+    "lifetime": 4,
+    "discipline": 5
   }
 }

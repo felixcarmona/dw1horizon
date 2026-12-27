@@ -1,8 +1,8 @@
 # The Restaurant (215, Digitamamon's kitchen): Octomon's kitchen, once he has joined File City. He cooks the fish the tamer brings,
 # free, one at a time, and the partner eats it on the spot. The same kitchen stands in 214 (the Restaurant's other
 # look): the two files are copies, one script each.
-# Twelve fish, three sizes: small (Digianchovy, Digisnapper, Digisardine, Digisquid, Digipuffer) discipline +15; medium
-# (DigiTrout, Digiseabass, BlackTrout, Digimackerel) happiness +20; large (Digicatfish, Digituna, Digimarlin) tiredness -50
+# Twelve fish, three sizes: small (Digianchovy, Digisnapper, Digisardine, Digisquid) discipline +15; medium
+# (DigiTrout, Digiseabass, BlackTrout, Digimackerel, Digieel) happiness +20; large (Digicatfish, Digituna, Digimarlin) tiredness -50
 # and happiness +15. Each meal also feeds like a plate of the Restaurant (energy 35); a full partner refuses and the fish
 # stays in the bag.
 from dw import *
@@ -27,7 +27,7 @@ def kitchen():
     if pick is Picked.EMPTY or pick is Picked.CANCELLED:
         say("No fish, no dish.")
     elif not (pick == Item.Digianchovy or pick == Item.Digisnapper or pick == Item.Digisardine or pick == Item.Digisquid
-              or pick == Item.Digipuffer or pick == Item.DigiTrout or pick == Item.Digiseabass or pick == Item.BlackTrout
+              or pick == Item.Digieel or pick == Item.DigiTrout or pick == Item.Digiseabass or pick == Item.BlackTrout
               or pick == Item.Digimackerel or pick == Item.Digicatfish or pick == Item.Digituna or pick == Item.Digimarlin):
         say("That's not a fish. I only cook fish.")
     elif partner_energy_full and not partner.hungry:
@@ -41,7 +41,7 @@ def kitchen():
             partner.sub(tiredness=50)
             partner.add(happiness=15)
             narrator.say("A big plate. {partner} eats it all and looks rested.")
-        elif pick == Item.DigiTrout or pick == Item.Digiseabass or pick == Item.BlackTrout or pick == Item.Digimackerel:
+        elif pick == Item.DigiTrout or pick == Item.Digiseabass or pick == Item.BlackTrout or pick == Item.Digimackerel or pick == Item.Digieel:
             eats()
             partner.add(happiness=20)
             narrator.say("A good plate. {partner} looks very happy.")
