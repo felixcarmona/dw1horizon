@@ -664,7 +664,18 @@ def _assume(cond, known, value):
             if m: k[m.group(1)] = int(m.group(2))            # a saved var equal to a number: every later test of it is known
     elif value and all(o in (None, 'or') for o, _ in at):
         k['any:' + '|'.join(p for _, p in at)] = True       # one of them holds: a later conjunction denying all is false
-    elif not value and len(at) == 1:
+    elif value:
+        # `(a or b) and c and d` (the left fold): the `and` terms after the last `or` hold whichever of a, b made it true
+        tail = []
+        for o, part in reversed(at):
+            if o != 'and': break
+            tail.append(part)
+        for part in tail:
+            if part.startswith('not '): k[part[4:]] = False
+            else: k[part] = True
+            m = re.fullmatch(r'(p\d+)\s*==\s*(-?\d+)', part)
+            if m: k[m.group(1)] = int(m.group(2))
+    elif len(at) == 1:
         part = at[0][1]
         if part.startswith('not '): k[part[4:]] = True
         else: k[part] = False

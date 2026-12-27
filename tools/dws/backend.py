@@ -1007,7 +1007,15 @@ def place_digimon(comp, mh, report):
             parts = [presence_if(cnd, screen, slot)]
         except BackendError:
             if cnd[0] != 'and': raise
-            parts = [presence_if(t, screen, slot) for t in cnd[1]]  # a conjunction too mixed for one IF: one IF per term, each false one skips
+            # a conjunction too mixed for one IF: one IF per group, the atoms after a group chained into its IF (`(a or b) and c and d`);
+            # each false IF skips the spawn
+            runs = []
+            for t in cnd[1]:
+                grouped = t[0] in ('and', 'or') or (t[0] == 'not' and t[1][0] in ('and', 'or'))
+                if grouped and (runs and not (len(runs[-1]) == 1 and runs[-1][0][0] == 'or')): runs.append([t])
+                elif grouped or not runs: runs.append([t])
+                else: runs[-1].append(t)
+            parts = [presence_if(r[0] if len(r) == 1 else ('and', r), screen, slot) for r in runs]
         parts = [x for x in parts if x is not None]
         if not parts: return body
         lab = f'dws_presence_{screen}_{slot}' + (f'_{dig}' if shared else '')
@@ -1228,6 +1236,28 @@ def merge_presence(mh):
     return mh
 
 
+def share_tails(mh):
+    """Setup sections whose code after `SET_SCRIPT` is the same but for the screen number in a presence label (the twelve
+    variants of File City's upper square: one presence block each, three tails among them) keep it once: the first has the
+    block, the others jump into it. Only the sections a presence rule was added to (their labels are `dws_presence_<screen>_`),
+    and only when it is long enough to pay for the jump."""
+    pat = re.compile(r'^(sec(\d+):[^\n]*\n)([^\S\n]*SET_SCRIPT [^\n]*\n)((?:(?![^\S\n]*END_SECTION)[^\n]*\n)+)', re.M)
+    seen = {}; edits = []
+    for m in pat.finditer(mh):
+        screen, tail = m.group(2), m.group(4)
+        if f'dws_presence_{screen}_' not in tail: continue
+        norm = re.sub(r'\s*;[^\n]*', '', tail).replace(f'dws_presence_{screen}_', 'dws_presence_N_')
+        if len(norm) < 80: continue
+        if norm in seen: edits.append((m, seen[norm]))
+        else: seen[norm] = screen
+    for m, first in reversed(edits):
+        mh = mh[:m.start(4)] + f'    JUMP_TO dws_tail_{first}\n' + mh[m.end(4):]
+    for first in sorted({f for _, f in edits}):             # (the label goes in last: the offsets above are the text as it was)
+        m = re.search(rf'^sec{first}:[^\n]*\n[^\S\n]*SET_SCRIPT [^\n]*\n', mh, re.M)
+        mh = mh[:m.end()] + f'dws_tail_{first}:\n' + mh[m.end():]
+    return mh
+
+
 def build_maphead(comp, workdir, report):
     if not comp.new_scripts and not comp.placements and comp.city is None:
         return None
@@ -1257,7 +1287,7 @@ def build_maphead(comp, workdir, report):
         return len(bytecode.assemble_script(rest, 'maphead.scn.txt', SCR.asm_opts(PACK_ASCII))[0])
     size = assemble(mh)
     if size > MAPHEAD_LIMIT:                               # only then: a MAPHEAD that fits keeps its bytes
-        mh = merge_presence(dead_ends(mh))
+        mh = share_tails(merge_presence(dead_ends(mh)))
         size = assemble(mh)
     if new:
         report.append(f'MAPHEAD: sections of the new screens {new} (SCRN.DAT, tools/screens.py build); {size} bytes resident')
