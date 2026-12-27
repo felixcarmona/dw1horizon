@@ -1,5 +1,6 @@
 # The Dock (300): Hookmon and Crabmon by day, the big net at the pier's end, the thieves at dawn.
 from dw import *
+from dw.names import *
 from .state import *
 
 dock = new_screen(300, map="build/net-harbor-maps/screens/DOCK01.MAP")
@@ -17,7 +18,115 @@ otamamon = dock.npc(Species.Otamamon, at=(-500, -430), still=True, hp=1200, mp=5
                     when=trigger(DAWN) and not trigger(GANG) and not trigger(CHASE))
 
 
+# ---- Crabmon's records board: one block, kept apart from where he stands ------------------------------------------------
+# A def is used only in the file that has it, so moving Crabmon to a File City building is moving this block and the
+# `board` handler below into that building's file (with his NPC there, `when=trigger(JOINED)`), and giving dock.py's
+# Crabmon `when=... and not trigger(JOINED)`. The sizes are the Pier records the fishing keeps (saved): routine fish_record
+# puts the record of one kind, in cm, in the engine's argument (pstat 254), and a line prints it with {pstat 254}. Kinds:
+# 0 sardine, 1 mackerel, 2 tuna, 3 puffer, 4 marlin, 5 squid. A fish never caught on the Pier has no record (0): it is
+# not written and pays nothing.
+def crab_record_joke():
+    call(Routine.fish_record, arg=1)
+    if pstat(254) == 0:
+        say("A Digimackerel. A fine one. A record!")
+    else:
+        say("A Digimackerel. Let me measure... {pstat 254} centimetres. A record!")
+    say("...Well, it's the only one. But it's a record.")
+
+
+def no_record():
+    say("Hm. That one isn't from the pier. Only pier fish go on the board.")
+
+
+def crab_board():
+    say("The board is up! Biggest fish of the pier, written down. Show me one.")
+    if ask(yes="Show a fish", no="Not now"):
+        pick = pick_item()
+        if pick == Item.Digisardine:
+            call(Routine.fish_record, arg=0)
+            if pstat(254) == 0:
+                no_record()
+            else:
+                say("Digisardine. Your best: {pstat 254} cm. Written down!")
+                if not trigger(PRIZE_SARDINE):
+                    trigger(PRIZE_SARDINE).set()
+                    give(bits=500)
+                    narrator.say("Received 500 bits.")
+        elif pick == Item.Digimackerel:
+            call(Routine.fish_record, arg=1)
+            if pstat(254) == 0:
+                no_record()
+            else:
+                say("Digimackerel. Your best: {pstat 254} cm. Written down!")
+                if not trigger(PRIZE_MACKEREL):
+                    trigger(PRIZE_MACKEREL).set()
+                    give(bits=1000)
+                    narrator.say("Received 1000 bits.")
+        elif pick == Item.Digituna:
+            call(Routine.fish_record, arg=2)
+            if pstat(254) == 0:
+                no_record()
+            else:
+                say("A Digituna! Your best: {pstat 254} cm. Now that's a fish!")
+                if not trigger(PRIZE_TUNA):
+                    trigger(PRIZE_TUNA).set()
+                    give(bits=2000)
+                    narrator.say("Received 2000 bits.")
+        elif pick == Item.Digipuffer:
+            call(Routine.fish_record, arg=3)
+            if pstat(254) == 0:
+                no_record()
+            else:
+                say("Digipuffer. Your best: {pstat 254} cm. Don't squeeze it.")
+                if not trigger(PRIZE_PUFFER):
+                    trigger(PRIZE_PUFFER).set()
+                    give(bits=1000)
+                    narrator.say("Received 1000 bits.")
+        elif pick == Item.Digisquid:
+            call(Routine.fish_record, arg=5)
+            if pstat(254) == 0:
+                no_record()
+            else:
+                say("Digisquid. Your best: {pstat 254} cm. A night catch!")
+                if not trigger(PRIZE_SQUID):
+                    trigger(PRIZE_SQUID).set()
+                    give(bits=1000)
+                    narrator.say("Received 1000 bits.")
+        elif pick == Item.Digimarlin:
+            call(Routine.fish_record, arg=4)
+            if pstat(254) == 0:
+                no_record()
+            else:
+                say("A DIGIMARLIN! Your best: {pstat 254} cm! My claws are shaking!")
+                if not trigger(PRIZE_MARLIN):
+                    trigger(PRIZE_MARLIN).set()
+                    give(bits=3000)
+                    narrator.say("Received 3000 bits.")
+        elif pick is Picked.EMPTY or pick is Picked.CANCELLED:
+            pass
+        else:
+            say("That's not a sea fish. The board is for the sea.")
+        if trigger(PRIZE_SARDINE) and trigger(PRIZE_MACKEREL) and trigger(PRIZE_TUNA) and trigger(PRIZE_PUFFER) \
+                and trigger(PRIZE_SQUID) and trigger(PRIZE_MARLIN) and not trigger(PRIZE_CHARM):
+            say("All six sea records on the board! This is for you.")
+            trigger(PRIZE_CHARM).set()
+            give(Item.CoralCharm)
+            narrator.say("You received a {item Item.CoralCharm}.")
+
+
 # ---- Hookmon -------------------------------------------------------------------------------------------------------
+# A post-game player who never took the Old Rod (Trash Mountain) cannot fish the bait: Hookmon lends his spare, as the
+# original gives the rod (the rod trigger and the one that keeps it off Trash Mountain).
+@hookmon.on_talk(when=trigger(ARRIVED) and not have_old_fishrod and not have_amazing_rod, scene=True)
+def hookmon_rod():
+    say("No rod? On a pier? Here. My spare one. Don't lose it.")
+    sound(0, 7)
+    have_old_fishrod.set()
+    old_fishrod_picked_up.set()
+    narrator.say("You received a fishing rod.")
+    say("Stand at the edge, face the water, and FISH. Your partner has to be awake for it.")
+
+
 @hookmon.on_talk(when=not trigger(GANG), scene=True)
 def hookmon_before():
     if trigger(BAIT):
@@ -59,8 +168,7 @@ def crabmon_waits():
     pick = pick_item()
     if pick == Item.Digimackerel:
         take_picked()
-        say("A Digimackerel. Twenty-two. TWENTY-TWO! A record!")
-        say("...Well, it's the only one. But it's a record.")
+        crab_record_joke()
         say("Counting, that's what this is. Does your city have an Arena? And nobody keeps score? Savages!")
         say("I'm putting the board up right here on the quay. And I'll visit the city.")
         trigger(JOINED).set()
@@ -71,39 +179,10 @@ def crabmon_waits():
         say("That's not it.")
 
 
-# ---- The records board (after he has joined File City)
+# ---- The records board (after he has joined File City): crabmon.py holds it, so it moves with him in one place
 @crabmon.on_talk(when=trigger(JOINED), scene=True)
 def board():
-    say("The board is up! Biggest fish, written down. Show me one and I'll write it in.")
-    if ask(yes="Show a fish", no="Not now"):
-        pick = pick_item()
-        if pick == Item.Digisardine:
-            say("A Digisardine. A fine one. Written down!")
-            if not trigger(PRIZE_SARDINE):
-                trigger(PRIZE_SARDINE).set()
-                give(bits=500)
-                narrator.say("Received 500 bits.")
-        elif pick == Item.Digimackerel:
-            say("A Digimackerel. Written down! Records are records.")
-            if not trigger(PRIZE_MACKEREL):
-                trigger(PRIZE_MACKEREL).set()
-                give(bits=1000)
-                narrator.say("Received 1000 bits.")
-        elif pick == Item.Digituna:
-            say("A Digituna! Now that's a fish. Written down!")
-            if not trigger(PRIZE_TUNA):
-                trigger(PRIZE_TUNA).set()
-                give(bits=2000)
-                narrator.say("Received 2000 bits.")
-        elif pick is Picked.EMPTY or pick is Picked.CANCELLED:
-            pass
-        else:
-            say("That's not on the board.")
-        if trigger(PRIZE_SARDINE) and trigger(PRIZE_MACKEREL) and trigger(PRIZE_TUNA) and not trigger(PRIZE_CHARM):
-            say("All three sea records on the board! This is for you.")
-            trigger(PRIZE_CHARM).set()
-            give(Item.CoralCharm)
-            narrator.say("You received a {item Item.CoralCharm}.")
+    crab_board()
 
 
 # ---- The big net (✕ on the end of the pier) ----------------------------------------------------------------------------
@@ -134,6 +213,8 @@ def the_net_baited():
 @dock.on_step(0, when=trigger(DAWN) and not trigger(GANG) and not trigger(CHASE))
 def thieves():
     narrator.say("Something is splashing by the net.")
+    camera.to(-1000, -560, speed=20)
+    camera.arrived()
     giz_a.say("There's one! I told you there'd be one today!")
     giz_b.say("Cut, cut. I'll hold it.")
     otamamon.say("What if someone comes?")
@@ -143,6 +224,8 @@ def thieves():
     giz_b.say("HIDE!")
     giz_b.leave()
     otamamon.leave()
+    camera.on(tamer, speed=20)
+    camera.arrived()
     trigger(CHASE).set()
 
 
@@ -164,3 +247,14 @@ def giz_b_busy():
 @otamamon.on_talk(scene=True)
 def otamamon_busy():
     say("Hurry up!")
+
+
+# ---- Things on the ground, as on the original's shores (rolled on every visit)
+@dock.on_enter
+def dock_ground():
+    roll = random.roll(99)
+    if roll <= 29:
+        spawn_item(Item.Digimushrm, at=(-1300, -1300))
+    roll = random.roll(99)
+    if roll <= 19:
+        spawn_item(Item.Digianchovy, at=(700, -1350))
