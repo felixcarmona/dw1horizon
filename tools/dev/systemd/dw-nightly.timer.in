@@ -1,0 +1,11 @@
+# Template: save as ~/.config/systemd/user/dw-nightly.timer, then `systemctl --user enable --now dw-nightly.timer`
+[Unit]
+Description=Nightly build and test run of the head of main
+
+[Timer]
+OnCalendar=*-*-* 01:30:00
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

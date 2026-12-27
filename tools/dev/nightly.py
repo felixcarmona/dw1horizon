@@ -18,11 +18,13 @@ It is meant for one machine that has the private discs. Everything comes from th
   DW_NIGHTLY_PORT_BASE  first emulator port; step N uses base+N                                    [default: 38400]
   DW_NIGHTLY_KEEP       runs kept in history/                                                          [default: 30]
   DW_NIGHTLY_MAX_AGE_H  `status` exits 2 when the last run is older                                    [default: 36]
+  DW_NIGHTLY_KITS       1 = also build the online referee's kits (skipped by default: slow, the cut checks them)
   DW_NIGHTLY_BUILD_TIMEOUT  seconds for the build step                                              [default: 10800]
 
 A run: fetch the ref; stop when that commit was already checked (--force overrides); put the checkout on it; build
 the game under the fixed name `nightly`; run each line of the steps file (name, timeout in seconds, shell command)
-with its own log. A step that needs the build is skipped, not failed, when the build failed. The steps see
+with its own log. Every step needs the build: it is skipped, not failed, when the build failed; a step named
+full-* is skipped when DW_NIGHTLY_LANG limits the languages (checks of saves written with another language). The steps see
 $PY $DISC $EXE $OUT $PORT $CHECKOUT, DW_SELFTEST_DERIVE, DW_SYMS and EMU_PORT. The log of a step is kept in
 STATE/logs/RUN/NAME.log. The first red after a green run names the commits merged since that green run.
 """
@@ -254,6 +256,8 @@ def _run(a, state, checkout, inputs):
     built = a.no_build and Path(base['DISC']).exists()
     if not a.no_build:
         cmd = f'{shlex.quote(py)} -m tools.dev build --name {BUILD_NAME}'
+        if os.environ.get('DW_NIGHTLY_KITS') != '1':
+            cmd += ' --no-online-kits'
         if os.environ.get('DW_NIGHTLY_LANG'):
             cmd += f' --lang {shlex.quote(os.environ["DW_NIGHTLY_LANG"])}'
         log = logs / 'build.log'
@@ -267,7 +271,11 @@ def _run(a, state, checkout, inputs):
         sout = logs / f'{s["name"]}.out'
         sout.mkdir()
         env = dict(base, PORT=str(port), EMU_PORT=str(port), OUT=str(sout))
-        if not built and not s['name'].startswith('nobuild-'):
+        if s['name'].startswith('full-') and os.environ.get('DW_NIGHTLY_LANG'):
+            log.write_text('needs a build of every language (DW_NIGHTLY_LANG is set)\n')
+            record(s['name'], 'skipped', None, 0, log, dict(reason='needs every language'))
+            continue
+        if not built:
             log.write_text('the build did not pass\n')
             record(s['name'], 'skipped', None, 0, log, dict(reason='the build did not pass'))
             continue
