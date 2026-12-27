@@ -27,7 +27,7 @@ from tools.update import release_discs  # noqa: E402
 FAST = ('test_version', 'test_savecompat', 'test_pysum', 'test_derive_units',
         'test_patchbundle', 'test_patcher_reloc', 'test_release', 'test_release_reuse', 'test_release_workers',
         'test_engine_record', 'test_web_engine_plan', 'test_sign_units', 'test_record_groups', 'test_release_steps',
-        'test_dws_shared_keys', 'update/test_release_discs')
+        'test_dws_shared_keys', 'update/test_release_discs', 'test_release_channel')
 
 
 ONLINE_STATUS = os.environ.get('ONLINE_STATUS_URL', 'http://127.0.0.1:8300/status')
@@ -602,11 +602,14 @@ def pipeline(a, r):
     if a.publish:
         with r.step('Push owner tag and create GitHub release'):
             r.cmd(['git', 'push', a.remote, f'refs/tags/{a.tag}:refs/tags/{a.tag}'])
-            r.cmd(['gh', 'release', 'create', a.tag, archive, *assets, '--verify-tag',
+            r.cmd(['gh', 'release', 'create', a.tag, archive, *assets, '--verify-tag', *beta_flags(a),
                    '--title', 'Digimon World Horizon ' + info['version'],
                    '--notes-file', a.notes_file])
             if not r.dry:
                 keep_published_manifest(a, out)
+        if getattr(a, 'beta', False):
+            print(BETA_LATER, flush=True)
+            return
         online_error = None
         with r.step('Online server: package, minimum version and restart for this release (after publishing)'):
             try:
@@ -618,6 +621,16 @@ def pipeline(a, r):
             publish_engine_tree(r, a)
         if online_error:
             raise RuntimeError(f'published, but the online server was not updated: {online_error}')
+
+
+BETA_LATER = ('Published as a beta (a GitHub prerelease): no page deploy, not the latest release. The online server '
+              'install and the engine tree wait for the promotion (tools/release_channel.py promote; '
+              'docs/release/releasing.md "Beta, then stable").')
+
+
+def beta_flags(a):
+    """gh release create flags: a beta is a prerelease, which GitHub's releases/latest (every player client) skips."""
+    return ['--prerelease'] if getattr(a, 'beta', False) else []
 
 
 def online_update(r, a, info, name, build, w, env, check):
@@ -819,6 +832,9 @@ def main(argv=None):
     p.add_argument('--skip-online-install', action='store_true',
                    help='with --publish: do not update the local online server (package, -allow-dev, min-version, restart)')
     p.add_argument('--publish', action='store_true', help='push tag and gh release create (off by default)')
+    p.add_argument('--beta', action='store_true',
+                   help='with --publish: publish as a beta (GitHub prerelease) for testers; promote it later with '
+                        'tools/release_channel.py promote; the online install and the engine tree wait for that')
     p.add_argument('--update-from', type=Path, metavar='DIR',
                    help='the previous release discs in DIR (<key>.bin, horizon-update.txt); a tagged cut defaults to '
                         'RELEASE_DISCS/<previous version> and fails at once when those discs are incomplete')
@@ -867,6 +883,10 @@ def main(argv=None):
         a.update_from = a.update_from.expanduser().resolve()
     elif a.tag and not a.dry_run and not a.resume and not a.prepare_reuse and not a.reuse_from:
         prev = release_discs.previous_version(a.tag.lstrip('v'), a.release_discs)
+        if prev and release_discs.outside_history(prev):
+            p.error(f'v{prev} is the highest release below {a.tag} but this checkout does not descend from it: on main, '
+                    f'merge its carry-back first; for a fix release cut beside a newer beta, give --update-from '
+                    f'{a.release_discs}/<the version this release updates> (docs/release/releasing.md "Fix releases")')
         if prev:
             problems = release_discs.check_cache(a.release_discs, prev)
             if not problems:
@@ -883,6 +903,8 @@ def main(argv=None):
         a.notes_file = a.notes_file.expanduser().resolve()
     if a.publish and (not a.tag or not a.notes_file or not a.notes_file.is_file()):
         p.error('--publish requires tag and an existing --notes-file')
+    if a.beta and not a.publish:
+        p.error('--beta goes with --publish')
     if a.record_save:
         a.record_save = a.record_save.expanduser().resolve()
         if not a.record_save.is_file():

@@ -445,6 +445,10 @@ def latest_release(repo=None):
     package's files are still checked against horizon-checksums.json)."""
     import urllib.error
     repo = repo or repository()
+    if os.environ.get('HORIZON_CHANNEL', '').strip().lower() == 'beta':
+        beta = beta_release(repo)
+        if beta:
+            return beta
     try:
         with _open(f'https://api.github.com/repos/{repo}/releases/latest', 'application/vnd.github+json') as r:
             return release_info(json.load(r))
@@ -460,6 +464,27 @@ def latest_release(repo=None):
     return dict(tag=tag, version=tag.lstrip('v'), name=tag, published=None, assets={
         name: dict(url=f'https://github.com/{repo}/releases/download/{tag}/{name}', size=None, digest=None)
         for name in (PACKAGE_ASSET, CHECKSUMS_ASSET)})
+
+
+def beta_release(repo):
+    """HORIZON_CHANNEL=beta (testers, docs/release/releasing.md "Beta, then stable"): the highest published release,
+    a beta (GitHub prerelease) included, a withdrawn beta (its title says so) not; releases/latest never names a
+    prerelease. None when GitHub's API refuses (its limit) or lists no published release: the caller then takes the
+    stable release, and the log says so."""
+    import urllib.error
+    try:
+        with _open(f'https://api.github.com/repos/{repo}/releases?per_page=30', 'application/vnd.github+json') as r:
+            found = [d for d in json.load(r) if not d.get('draft') and 'withdrawn' not in (d.get('name') or '').lower()
+                     and re.fullmatch(r'v\d+\.\d+\.\d+', d.get('tag_name', ''))]
+    except urllib.error.HTTPError as e:
+        if e.code not in (403, 429):
+            raise
+        found = []
+    if not found:
+        logging.getLogger(__name__).warning('HORIZON_CHANNEL=beta: no release list from GitHub; taking the stable release')
+        return None
+    best = max(found, key=lambda d: version_key(d['tag_name']))
+    return release_info(best)
 
 
 def release_info(data):

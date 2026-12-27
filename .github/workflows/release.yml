@@ -9,6 +9,16 @@ on:
         description: 'Existing annotated vMAJOR.MINOR.PATCH tag (also retries a staged release)'
         required: true
         type: string
+      promote:
+        description: 'Promote this published beta (a prerelease) to the stable release: the same assets, the page deployed, marked latest'
+        required: false
+        type: boolean
+        default: false
+      early:
+        description: 'Only to promote before the beta has been out 48 h: the reason (kept in the run log)'
+        required: false
+        type: string
+        default: ''
 
 # Serialize the whole publication, including manual retries, so an older run
 # cannot replace the site while another release is being published.
@@ -26,12 +36,38 @@ jobs:
       contents: write   # a draft release cannot be read with less; only the fetch step gets the token
     env:
       RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+    outputs:
+      channel: ${{ steps.channel.outputs.channel }}
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
           submodules: false
           persist-credentials: false
+      - name: Release channel (a prerelease is a beta; the page is deployed only for a stable release)
+        id: channel
+        # Runs from the workflow's own commit, before the tag is checked out: older tags have no release_channel.py.
+        # The channel is the GitHub release's own prerelease flag, so desktop.yml's rerun (tag only) keeps it.
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PROMOTE: ${{ inputs.promote && 'true' || 'false' }}
+          EARLY: ${{ inputs.early }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          mkdir -p "$RUNNER_TEMP/channel"
+          gh release view "$RELEASE_TAG" --json tagName,name,isDraft,isPrerelease,publishedAt,assets > "$RUNNER_TEMP/channel/release.json" \
+            || echo '{}' > "$RUNNER_TEMP/channel/release.json"   # no release: refused below, before any deployment
+          latest=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name 2>/dev/null || true)
+          args=(--release "$RUNNER_TEMP/channel/release.json" --latest "$latest")
+          if [ "$PROMOTE" = true ]; then
+            gh api "repos/$GH_REPO/issues?state=open&labels=blocker&per_page=100" > "$RUNNER_TEMP/channel/blockers.json"
+            args+=(--promote --blockers "$RUNNER_TEMP/channel/blockers.json" --early "$EARLY")
+          fi
+          channel=$(python3 tools/release_channel.py decide "${args[@]}")
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+          echo "::notice::$RELEASE_TAG is published as $channel$([ "$channel" = beta ] && echo ': no page deploy, not latest')"
       - name: Validate and check out the owner tag
         shell: bash
         run: |
@@ -152,6 +188,8 @@ jobs:
 
   deploy:
     needs: build
+    # A beta (prerelease) never reaches the page: the web patcher keeps building the stable release.
+    if: needs.build.outputs.channel == 'stable'
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -166,13 +204,18 @@ jobs:
         uses: actions/deploy-pages@v4
 
   publish:
-    needs: deploy
+    needs: [build, deploy]
+    if: >-
+      ${{ !cancelled() && needs.build.result == 'success' &&
+          (needs.deploy.result == 'success' || (needs.deploy.result == 'skipped' && needs.build.outputs.channel == 'beta')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
+      CHANNEL: ${{ needs.build.outputs.channel }}
+      PROMOTE: ${{ inputs.promote && 'true' || 'false' }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -184,5 +227,15 @@ jobs:
           tag=$(python3 -c 'import json; print(json.load(open("metadata/release.json"))["tag"])')
           version=$(python3 -c 'import json; print(json.load(open("metadata/release.json"))["version"])')
           date=$(python3 -c 'import json; print(json.load(open("metadata/release.json"))["date"])')
-          gh release edit "$tag" --draft=false \
-            --title "Digimon World Horizon $version ($date)" --notes-file metadata/release-notes.md
+          if [ "$CHANNEL" = beta ]; then
+            # Testers only: a prerelease is never GitHub's latest, which every player-facing client asks for.
+            gh release edit "$tag" --draft=false --prerelease \
+              --title "Digimon World Horizon $version ($date) beta" --notes-file metadata/release-notes.md
+          elif [ "$PROMOTE" = true ]; then
+            # The same assets the beta had: only the flags, title and notes change.
+            gh release edit "$tag" --draft=false --prerelease=false --latest \
+              --title "Digimon World Horizon $version ($date)" --notes-file metadata/release-notes.md
+          else
+            gh release edit "$tag" --draft=false \
+              --title "Digimon World Horizon $version ($date)" --notes-file metadata/release-notes.md
+          fi
