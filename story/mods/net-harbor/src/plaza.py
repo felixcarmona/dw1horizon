@@ -39,11 +39,22 @@ def otamamon_hiding():
             narrator.say("Otamamon pokes out its snout and eats it.")
             otamamon.say("Thanks! ...No, wait! Don't eat me! I only hold things! The boss is in the shipyard! I didn't say anything!")
             trigger(OTAMAMON_OUT).set()
+            give_bait_back()
 
 
 @otamamon.on_talk(scene=True)
 def otamamon_out():
     say("I only held the net. The boss is in the shipyard.")
+    give_bait_back()
+
+
+# All three thieves found: Otamamon gives the bait back (once).
+def give_bait_back():
+    if trigger(GIZ_A_DOWN) and trigger(GIZ_B_OUT) and not trigger(BAIT_RETURNED):
+        otamamon.say("Here. Your fish. It's bitten. Only a little.")
+        give(Item.Digisardine)
+        narrator.say("You received a {item Item.Digisardine}.")
+        trigger(BAIT_RETURNED).set()
 
 
 @giz_b.on_talk(when=not trigger(GIZ_B_OUT), scene=True)

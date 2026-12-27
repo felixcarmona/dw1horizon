@@ -1,8 +1,10 @@
 # Net Harbor's saved state. The island mod's flags (717-788) are all taken but two, so the arc keeps its state in the story
 # bits the island mod leaves: the triggers 0x9041-0x908F (single bits of the saved wide registers w2-w8, see its state.py).
 # This mod takes 0x9041-0x9055. The stages are one bit each, set in order and never cleared:
-#   not ARRIVED -> ARRIVED -> BAIT -> DAWN -> GANG -> JOINED (Crabmon has gone to File City); the second half goes on at 0x9050.
+#   not ARRIVED -> ARRIVED -> BAIT -> DAWN -> GANG -> JOINED (Crabmon has gone to File City); the second half goes on at 0x9052.
 from dw import *
+
+GAME_CLEARED = 50     # the game's TRIGGER_BEATEN_GAME_ONCE (the arc opens after it)
 
 ARRIVED = 0x9041       # Hookmon's boat taken once
 BAIT = 0x9042          # the sardine is in the big net
@@ -22,4 +24,5 @@ PRIZE_SARDINE = 0x904D # the board's prizes, each given once
 PRIZE_MACKEREL = 0x904E
 PRIZE_TUNA = 0x904F
 PRIZE_CHARM = 0x9050
-# 0x9051-0x9055: free for the second half
+BAIT_RETURNED = 0x9051 # Otamamon gave the bitten sardine back (all three thieves found)
+# 0x9052-0x9055: free for the second half
