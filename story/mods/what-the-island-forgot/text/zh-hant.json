@@ -1159,7 +1159,7 @@
  "mummymon.challenge.won": "呃，我散了。我會繼續訓練……給，這個{item Item.RestPillow}。",
  "mummymon.challenge.reward": "獲得{item Item.RestPillow}和4000比特。",
  "mummymon.rumour.who": "嘿嘿……白天診所里沒人，夜里廣場草地上也沒人：纏着長布條的傢伙不見了。",
- "mummymon.rumour.where": "聽說他在墓地後面那座大宅的大廳裡等著。",
+ "mummymon.rumour.where": "傳聞他在墓地後面那座大宅的大廳內等候。",
  "record.mummymon": "有圓形墓的地方，夜里的草地上有一個快散了的傢伙。帶點布去吧。",
  "_source": {
   "city.join": "{species} joined the city!",
