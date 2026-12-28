@@ -22,9 +22,10 @@ harness:
   - noroom: as the rolls come, every free heap block is shrunk below the 0x4800 bytes the texture needs, so the probe
     finds no room: nothing may happen (no freeze, no change, no line); the blocks are put back once the roll is
     dropped; norow: the touched Digimon's row is taken out of BTL_WILD_EVOLVE: nothing may happen either;
-  - hit-20, hit-10: a hit in progress on the evolving enemy (isHit, invulnerable time, KNOCKED_BACK) at freeze timer 20 (the
-    glow, before the change at 14) or 10 (after it): the evolved enemy must be hittable again and the fight end in a win
-    (before the fix nothing could hit it, the finisher included, and the fight never ended);
+  - hit-30, hit-20: a hit in progress on the evolving enemy (isHit, invulnerable time, KNOCKED_BACK) at freeze timer 30 or 20
+    (the glow, before the change at 14): the evolved enemy must be hittable again and the fight end in a win (before the
+    fix nothing could hit it, the finisher included, and the fight never ended). Not after the change (timer 10): there a
+    real hit starts its own hit clip and ends like any hit, where the injected flags have no clip to end with;
   - control-2, control-3: two or three enemies and the chance at 0: the same fight without the evolution.
 It checks: every enemy rolled, one enemy evolved (WE_EVOLVED) with every stat above its own, HP at hpPercent of the new
 maximum and a technique of its own loaded; the freeze released (NO_AI_FLAG 0, FINISHING_ENTITY NULL); every enemy its
@@ -186,7 +187,7 @@ WS.bp[#WS.bp+1]=PCSX.addBreakpoint({a('BTL_isBattleFinished')},'Exec',4,'wild-ev
  end
  WS.started=u8(we+2)
   do local PH={int(name.split('-')[1]) if name.startswith('hit-') else -1}   -- hit-N: a hit in progress on the evolving enemy at freeze timer N
-   if PH>=0 and u8(we+3)~=0 and not WS.poked2 and u8(we+4)==PH then   -- 20: the glow, before the change (35 down, the change at 14); 10: after it
+   if PH>=0 and u8(we+3)~=0 and not WS.poked2 and u8(we+4)==PH then   -- 30, 20: the glow, before the change (35 down, the change at 14)
     WS.poked2=true;local i=u8(we+3);local ent=enemy(c,i);local f=c+{FIGHTER}*i
     w8(ent+0x53,1);w16(f+38,20);w8(ent+48,u8(ent+48)-(u8(ent+48)%2));w16(f+52,u16(f+52)+(math.floor(u16(f+52)/16)%2==0 and 16 or 0))   -- isHit, invulnerableTimer, animFlag bit 0 off, KNOCKED_BACK on
     event('POKED a hit on enemy '..i..' at timer '..u8(we+4)..' tick '..WS.ticks)
@@ -633,7 +634,7 @@ def main():
              'evolve': (0, 0, 1), 'evolve-quick': (1, 0, 1), 'evolve-hard': (0, 2, 1), 'evolve-easy': (0, 1, 1),
              'evolve-flee': (0, 0, 1), 'evolve-lose': (0, 0, 1), 'evolve-2': (1, 0, 2), 'evolve-3': (0, 2, 3), 'full-3': (1, 0, 3),
              'ceiling': (0, 0, 1), 'noroom': (0, 0, 1), 'norow': (0, 0, 1), 'norow-flee': (0, 0, 1),
-             'hit-20': (0, 0, 1), 'hit-10': (0, 0, 1),
+             'hit-30': (0, 0, 1), 'hit-20': (0, 0, 1),
              'lethal': (0, 0, 1), 'lethal-0': (0, 0, 1), 'lethal-norow': (0, 0, 1), 'lethal-noroom': (0, 0, 1), 'optoff': (0, 0, 1),
              'lowhp': (0, 0, 1), 'lowhp-weak': (0, 0, 1), 'lowhp-equal': (0, 0, 1), 'lowhp-cap': (0, 0, 1), 'lowhp-0': (0, 0, 1),
              'lowhp-hurt': (0, 0, 1), 'both': (0, 0, 1), 'both-2': (1, 0, 2)}
