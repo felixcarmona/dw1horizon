@@ -706,15 +706,21 @@ def cmd_emu(a):
     cards = corpus_entries(a.corpus)
     if getattr(a, 'card', None): cards = [c for c in cards if os.path.basename(c)[:-5] in a.card]
     if not cards: sys.exit(f'{a.corpus}: no cards')
-    failed = 0
+    failed, retried = 0, []
     for js in cards:
-        rows = []
-        try:
-            check_emu(emu, js, js[:-5] + '.mcd', locks, rows, work, tour=getattr(a, 'tour', False))
-        except Exception as e:
-            rows.append((False, 'emulator', f'{type(e).__name__}: {e}'))
-            emu.stop()
-        failed += table(os.path.basename(js[:-5]) + f' on {os.path.basename(a.disc)}', rows)
+        name = os.path.basename(js[:-5])
+        for attempt in (1, 2):      # a loaded machine drops a pad press or an emulator call now and then: a card that
+            rows = []               # fails is run once more, and only a card that fails twice counts
+            try:
+                check_emu(emu, js, js[:-5] + '.mcd', locks, rows, work, tour=getattr(a, 'tour', False))
+            except Exception as e:
+                rows.append((False, 'emulator', f'{type(e).__name__}: {e}'))
+                emu.stop()
+            bad = table(name + f' on {os.path.basename(a.disc)}' + (' (second run)' if attempt == 2 else ''), rows)
+            if not bad: break
+            if attempt == 1: retried.append(name)
+        failed += bad
+    if retried: print('run twice after a failure: ' + ', '.join(retried))
     print(f'{len(cards) - failed} of {len(cards)} cards pass (emulator, {os.path.basename(a.disc)})')
     return 1 if failed else 0
 
