@@ -6,7 +6,7 @@ from ..state import new_challenger, CH_MUMMYMON
 
 clinic = screen(Screen.centar_clinic)
 
-mummymon = clinic.npc(Species.Mummymon, at=(600, 1050), hp=2990, mp=3020, offense=395, defense=350, speed=300, brain=295, bits=300,
+mummymon = clinic.npc(Species.Mummymon, at=(600, 1000), hp=2990, mp=3020, offense=395, defense=350, speed=300, brain=295, bits=300,
                       range=0, still=True, autotalk=False,
                       when=recruited(Species.Mummymon) and recruited(Species.Centarumon) and clock.hour <= 19
                       and not (new_challenger == CH_MUMMYMON))
