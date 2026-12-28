@@ -171,15 +171,15 @@ def check(path, known=None):
     return errors
 
 
-def update(paths):
+def update(paths, drop=False):
     """Add the references of these ELFs to the list (the reason of an entry already there is kept)."""
     old = read_known() if KNOWN.exists() else {}
-    merged = dict(old)
+    merged = {} if drop else dict(old)
     for path in paths:
         cross = []
         size, kind, edges = graph(path, cross)
         for entry in references(size, kind, edges, cross):
-            merged.setdefault(entry, 'grandfathered: present when the list was made, not reviewed one by one')
+            merged.setdefault(entry, old.get(entry) or 'grandfathered: present when the list was made, not reviewed one by one')
     head = [l for l in (KNOWN.read_text().splitlines() if KNOWN.exists() else []) if l.startswith('#')]
     lines = sorted(merged, key=lambda e: (e.split()[0], e))
     KNOWN.write_text('\n'.join(head + [''] + [f'{e}  # {merged[e]}' for e in lines]) + '\n')
@@ -193,6 +193,8 @@ def main(argv):
         return 2
     if argv[0] == '--update':
         return update(argv[1:])
+    if argv[0] == '--regenerate':     # the list is these ELFs' references exactly: an entry no build has any more goes
+        return update(argv[1:], drop=True)
     known = read_known()
     errors = []
     for path in argv:

@@ -3,11 +3,8 @@
 #   cross OV FN       a function of overlay OV referencing another overlay's address range
 #   static SYM        a static in the executable's data that overlay code writes and no executable code touches
 # A new entry needs the reason: what reads the overlay before this runs, or where the static is reset. Entries marked
-# "grandfathered" were present when the check was added and were not reviewed one by one.
+# "grandfathered" were present when the check was added and were not reviewed one by one; "UNVERIFIED" ones are suspects.
 
-cross BTL BTL_calculateDamage  # grandfathered: present when the list was made, not reviewed one by one
-cross BTL BTL_renderWireframeBox  # grandfathered: present when the list was made, not reviewed one by one
-cross BTL handleBattleEndBox  # grandfathered: present when the list was made, not reviewed one by one
 cross DGET olDress  # grandfathered: present when the list was made, not reviewed one by one
 cross DOO2 DOO2_openEggBox  # grandfathered: present when the list was made, not reviewed one by one
 cross DOO2 DOO2_renderEggIcons  # grandfathered: present when the list was made, not reviewed one by one
@@ -17,19 +14,13 @@ cross DOO2 DOO2_tickEggInput  # grandfathered: present when the list was made, n
 cross DOOA DOOA_renderRebirth  # grandfathered: present when the list was made, not reviewed one by one
 cross DOOA DOOA_tickDissolve  # grandfathered: present when the list was made, not reviewed one by one
 cross DOOA DOOA_tickRebirth  # grandfathered: present when the list was made, not reviewed one by one
-cross DOOA DOOA_updateCutsceneCamera  # grandfathered: present when the list was made, not reviewed one by one
-cross DUEL DUEL_start  # grandfathered: present when the list was made, not reviewed one by one
-cross DUEL duelTick  # grandfathered: present when the list was made, not reviewed one by one
 cross ENDI ENDI_renderParticles  # grandfathered: present when the list was made, not reviewed one by one
-cross EVL EVL_tickEvoSequence  # grandfathered: present when the list was made, not reviewed one by one
-cross EVL EVL_updateEvoCamera  # grandfathered: present when the list was made, not reviewed one by one
 cross EVL drawOptionsText  # grandfathered: present when the list was made, not reviewed one by one
 cross EVL lookPageHairName  # grandfathered: present when the list was made, not reviewed one by one
 cross EVL lookPageInput  # grandfathered: present when the list was made, not reviewed one by one
 cross EVL lookPageOpen  # grandfathered: present when the list was made, not reviewed one by one
 cross EVL lookPageQuiz  # grandfathered: present when the list was made, not reviewed one by one
 cross EVL lookPageValue  # grandfathered: present when the list was made, not reviewed one by one
-cross EVL lookTamerLoad  # grandfathered: present when the list was made, not reviewed one by one
 cross EVL modDrawLanguageName  # grandfathered: present when the list was made, not reviewed one by one
 cross EVL modNoticeDraw  # grandfathered: present when the list was made, not reviewed one by one
 cross EVL modOptHelpDraw  # grandfathered: present when the list was made, not reviewed one by one
@@ -44,7 +35,6 @@ cross EVL renderInitialMenu  # grandfathered: present when the list was made, no
 cross EVL renderOptionsMenu  # grandfathered: present when the list was made, not reviewed one by one
 cross EVL renderSelectNewGameCard  # grandfathered: present when the list was made, not reviewed one by one
 cross MENU drawMainMenuStrings  # grandfathered: present when the list was made, not reviewed one by one
-cross MENU initializeDefaultSavegame  # grandfathered: present when the list was made, not reviewed one by one
 cross MENU modDrawSlotName  # grandfathered: present when the list was made, not reviewed one by one
 cross MENU modLabMenuLoaded  # grandfathered: present when the list was made, not reviewed one by one
 cross MENU modTitleNames  # grandfathered: present when the list was made, not reviewed one by one
@@ -55,115 +45,112 @@ cross MURD MURD_tickScene  # grandfathered: present when the list was made, not 
 cross SHOP newGameStateMachine  # grandfathered: present when the list was made, not reviewed one by one
 cross SHOP starterPageArrow  # grandfathered: present when the list was made, not reviewed one by one
 cross SHOP starterPageRead  # grandfathered: present when the list was made, not reviewed one by one
-cross STD STD_battleTickFrame  # grandfathered: present when the list was made, not reviewed one by one
-cross STD STD_deinitializeTournament  # grandfathered: present when the list was made, not reviewed one by one
-cross TAP tapAimLab  # grandfathered: present when the list was made, not reviewed one by one
 cross TAP tapAimLookHit  # grandfathered: present when the list was made, not reviewed one by one
 cross VS VS__renderSelectDigimonPlayer  # grandfathered: present when the list was made, not reviewed one by one
 cross VS VS_renderFighterNamePlate  # grandfathered: present when the list was made, not reviewed one by one
-main ?literal  # grandfathered: present when the list was made, not reviewed one by one
-main MAIN_D_80134A20  # grandfathered: present when the list was made, not reviewed one by one
-main NPCEntityTick  # grandfathered: present when the list was made, not reviewed one by one
-main NPCEntityTickOverworld  # grandfathered: present when the list was made, not reviewed one by one
-main REL_BIN_OFFSETS  # grandfathered: present when the list was made, not reviewed one by one
-main SLOT_ACTION_QUESTIONS  # grandfathered: present when the list was made, not reviewed one by one
-main SLOT_ACTION_TITLES  # grandfathered: present when the list was made, not reviewed one by one
-main STD_VERSUS_MODEL_PATH  # grandfathered: present when the list was made, not reviewed one by one
-main VS_VERSUS_MODEL_PATH  # grandfathered: present when the list was made, not reviewed one by one
-main callDigimonRoutine  # grandfathered: present when the list was made, not reviewed one by one
-main chartCardLine  # grandfathered: present when the list was made, not reviewed one by one
-main chartDetailGoto  # grandfathered: present when the list was made, not reviewed one by one
-main chartDetailOpen  # grandfathered: present when the list was made, not reviewed one by one
-main checkMapInteraction  # grandfathered: present when the list was made, not reviewed one by one
-main clearTextArea  # grandfathered: present when the list was made, not reviewed one by one
-main deinitializeFishing  # grandfathered: present when the list was made, not reviewed one by one
-main drawGlyph  # grandfathered: present when the list was made, not reviewed one by one
-main drawPlayerInfoStrings  # grandfathered: present when the list was made, not reviewed one by one
-main drawStringModeCells  # grandfathered: present when the list was made, not reviewed one by one
-main feedDrawDescription  # grandfathered: present when the list was made, not reviewed one by one
-main feedRenderDescription  # grandfathered: present when the list was made, not reviewed one by one
-main feedRenderList  # grandfathered: present when the list was made, not reviewed one by one
-main feedTick  # grandfathered: present when the list was made, not reviewed one by one
-main gameClearSave  # grandfathered: present when the list was made, not reviewed one by one
-main getSpeciesPara  # grandfathered: present when the list was made, not reviewed one by one
-main glyphWidth  # grandfathered: present when the list was made, not reviewed one by one
-main handleBuffDisks  # grandfathered: present when the list was made, not reviewed one by one
-main handleCommands  # grandfathered: present when the list was made, not reviewed one by one
-main handleRestore  # grandfathered: present when the list was made, not reviewed one by one
-main handleStatusItems  # grandfathered: present when the list was made, not reviewed one by one
-main initializeFishing  # grandfathered: present when the list was made, not reviewed one by one
-main inlineBaseChecksum  # grandfathered: present when the list was made, not reviewed one by one
-main inlineExtension  # grandfathered: present when the list was made, not reviewed one by one
-main isSaveCopyValid  # grandfathered: present when the list was made, not reviewed one by one
-main loadBattleData  # grandfathered: present when the list was made, not reviewed one by one
-main lookMenuOverlay  # grandfathered: present when the list was made, not reviewed one by one
-main lookupFileTable  # grandfathered: present when the list was made, not reviewed one by one
-main modBattleLoadStep  # grandfathered: present when the list was made, not reviewed one by one
-main modBtlPreloaded  # grandfathered: present when the list was made, not reviewed one by one
-main modLabFieldPtr  # grandfathered: present when the list was made, not reviewed one by one
-main modLabMenu  # grandfathered: present when the list was made, not reviewed one by one
-main modLoadTamerLook  # grandfathered: present when the list was made, not reviewed one by one
-main modLookOverlay  # grandfathered: present when the list was made, not reviewed one by one
-main modMenuVsBattle  # grandfathered: present when the list was made, not reviewed one by one
-main modNewGamePlusReset  # grandfathered: present when the list was made, not reviewed one by one
-main modPresent  # grandfathered: present when the list was made, not reviewed one by one
-main modReplayMainMenu  # grandfathered: present when the list was made, not reviewed one by one
-main modSetLanguage  # grandfathered: present when the list was made, not reviewed one by one
-main modShopOverlayEnsure  # grandfathered: present when the list was made, not reviewed one by one
-main modTapBag  # grandfathered: present when the list was made, not reviewed one by one
-main modTapButtonHit  # grandfathered: present when the list was made, not reviewed one by one
-main modTapButtonHitSlot  # grandfathered: present when the list was made, not reviewed one by one
-main modTapCard  # grandfathered: present when the list was made, not reviewed one by one
-main modTapClosePending  # grandfathered: present when the list was made, not reviewed one by one
-main modTapContext  # grandfathered: present when the list was made, not reviewed one by one
-main modTapDrawButton  # grandfathered: present when the list was made, not reviewed one by one
-main modTapDrawButtons  # grandfathered: present when the list was made, not reviewed one by one
-main modTapDrawClose  # grandfathered: present when the list was made, not reviewed one by one
-main modTapKeeper  # grandfathered: present when the list was made, not reviewed one by one
-main modTapMarkDraw  # grandfathered: present when the list was made, not reviewed one by one
-main modTapMoves  # grandfathered: present when the list was made, not reviewed one by one
-main modTapPress  # grandfathered: present when the list was made, not reviewed one by one
-main newGameScene  # grandfathered: present when the list was made, not reviewed one by one
-main partnerTick  # grandfathered: present when the list was made, not reviewed one by one
-main partnerTickDying  # grandfathered: present when the list was made, not reviewed one by one
-main partnerTickDying2  # grandfathered: present when the list was made, not reviewed one by one
-main partnerTickSleep  # grandfathered: present when the list was made, not reviewed one by one
-main playerPerkNote  # grandfathered: present when the list was made, not reviewed one by one
-main playerPerksInput  # grandfathered: present when the list was made, not reviewed one by one
-main playerPerksOpen  # grandfathered: present when the list was made, not reviewed one by one
-main playerPerksRender  # grandfathered: present when the list was made, not reviewed one by one
-main renderDigimonMenu  # grandfathered: present when the list was made, not reviewed one by one
-main renderDigiviceEntity  # grandfathered: present when the list was made, not reviewed one by one
-main renderEvoChartDetail  # grandfathered: present when the list was made, not reviewed one by one
-main renderGameMenu  # grandfathered: present when the list was made, not reviewed one by one
-main renderMainMenuBackground  # grandfathered: present when the list was made, not reviewed one by one
-main renderPlayerInfoView  # grandfathered: present when the list was made, not reviewed one by one
-main renderPlayerMenu  # grandfathered: present when the list was made, not reviewed one by one
-main renderPressStartToContinue  # grandfathered: present when the list was made, not reviewed one by one
-main renderString  # grandfathered: present when the list was made, not reviewed one by one
-main runLandingScreen  # grandfathered: present when the list was made, not reviewed one by one
-main runMainMenu  # grandfathered: present when the list was made, not reviewed one by one
-main scriptInstruction64to7E  # grandfathered: present when the list was made, not reviewed one by one
-main scriptTickMainMenu  # grandfathered: present when the list was made, not reviewed one by one
-main setUpFishingMap  # grandfathered: present when the list was made, not reviewed one by one
-main startBattle  # grandfathered: present when the list was made, not reviewed one by one
-main startMovie  # grandfathered: present when the list was made, not reviewed one by one
-main startTournament  # grandfathered: present when the list was made, not reviewed one by one
-main tamerTick  # grandfathered: present when the list was made, not reviewed one by one
-main tamerTickBattleLostLife  # grandfathered: present when the list was made, not reviewed one by one
-main tamerTickEnding  # grandfathered: present when the list was made, not reviewed one by one
-main tamerTickFishing  # grandfathered: present when the list was made, not reviewed one by one
-main tamerTickMachinedramonSpawn  # grandfathered: present when the list was made, not reviewed one by one
-main tamerTickOverworld  # grandfathered: present when the list was made, not reviewed one by one
-main tamerTickSicknessLostLife  # grandfathered: present when the list was made, not reviewed one by one
-main tamerTickWalkingState  # grandfathered: present when the list was made, not reviewed one by one
-main tickEvoSequenceLoading  # grandfathered: present when the list was made, not reviewed one by one
-main tickGameMenu  # grandfathered: present when the list was made, not reviewed one by one
-main tickPlayerMenu  # grandfathered: present when the list was made, not reviewed one by one
-main tickSaveMachine  # grandfathered: present when the list was made, not reviewed one by one
-main tickScript  # grandfathered: present when the list was made, not reviewed one by one
-main tickThrownItem  # grandfathered: present when the list was made, not reviewed one by one
-main tickTriangleMenu  # grandfathered: present when the list was made, not reviewed one by one
+main ?literal  # reviewed: a data table whose words equal overlay addresses (offsets or paths), no code runs there
+main MAIN_D_80134A20  # reviewed: a data table whose words equal overlay addresses (offsets or paths), no code runs there
+main NPCEntityTick  # reviewed: original tournament dispatch into STD, the STD overlay is read before a tournament starts
+main NPCEntityTickOverworld  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main REL_BIN_OFFSETS  # reviewed: a data table whose words equal overlay addresses (offsets or paths), no code runs there
+main SLOT_ACTION_QUESTIONS  # reviewed: a data table whose words equal overlay addresses (offsets or paths), no code runs there
+main SLOT_ACTION_TITLES  # reviewed: a data table whose words equal overlay addresses (offsets or paths), no code runs there
+main STD_VERSUS_MODEL_PATH  # reviewed: a data table whose words equal overlay addresses (offsets or paths), no code runs there
+main VS_VERSUS_MODEL_PATH  # reviewed: a data table whose words equal overlay addresses (offsets or paths), no code runs there
+main callDigimonRoutine  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main chartCardLine  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main chartDetailGoto  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main chartDetailOpen  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main checkMapInteraction  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main clearTextArea  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main deinitializeFishing  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main drawGlyph  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main drawPlayerInfoStrings  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main drawStringModeCells  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main feedDrawDescription  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main feedRenderDescription  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main feedRenderList  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main feedTick  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main gameClearSave  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main getSpeciesPara  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main glyphWidth  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main handleBuffDisks  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main handleCommands  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main handleRestore  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main handleStatusItems  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main initializeFishing  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main inlineBaseChecksum  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main inlineExtension  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main isSaveCopyValid  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main loadBattleData  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main lookMenuOverlay  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main lookupFileTable  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modBattleLoadStep  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main modBtlPreloaded  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main modLabFieldPtr  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main modLabMenu  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main modLoadTamerLook  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main modLookOverlay  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main modMenuVsBattle  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main modNewGamePlusReset  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main modPresent  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main modReplayMainMenu  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main modSetLanguage  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modShopOverlayEnsure  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main modTapBag  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modTapButtonHit  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modTapButtonHitSlot  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modTapCard  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modTapClosePending  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modTapContext  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modTapDrawButton  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modTapDrawButtons  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modTapDrawClose  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modTapKeeper  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modTapMarkDraw  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modTapMoves  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modTapPress  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main newGameScene  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main partnerTick  # reviewed: original tournament dispatch into STD, the STD overlay is read before a tournament starts
+main partnerTickDying  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main partnerTickDying2  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main partnerTickSleep  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main playerPerkNote  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main playerPerksInput  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main playerPerksOpen  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main playerPerksRender  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main renderDigimonMenu  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main renderDigiviceEntity  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main renderEvoChartDetail  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main renderGameMenu  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main renderMainMenuBackground  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main renderPlayerInfoView  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main renderPlayerMenu  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main renderPressStartToContinue  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main renderString  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main runLandingScreen  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main runMainMenu  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main scriptInstruction64to7E  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main scriptTickMainMenu  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main setUpFishingMap  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main startBattle  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main startMovie  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main startTournament  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main tamerTick  # reviewed: original tournament dispatch into STD, the STD overlay is read before a tournament starts
+main tamerTickBattleLostLife  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main tamerTickEnding  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main tamerTickFishing  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main tamerTickMachinedramonSpawn  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main tamerTickOverworld  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main tamerTickSicknessLostLife  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main tamerTickWalkingState  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main tickEvoSequenceLoading  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main tickGameMenu  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main tickPlayerMenu  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main tickSaveMachine  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main tickScript  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main tickThrownItem  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main tickTriangleMenu  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
 static BATTLE_ATTACKING_DIGIMON  # grandfathered: present when the list was made, not reviewed one by one
 static BATTLE_END_BOX_LINE_COUNT  # grandfathered: present when the list was made, not reviewed one by one
 static BATTLE_END_CURSOR  # grandfathered: present when the list was made, not reviewed one by one
@@ -225,7 +212,6 @@ static CHART_LIFE  # grandfathered: present when the list was made, not reviewed
 static CHART_NEEDS_W  # grandfathered: present when the list was made, not reviewed one by one
 static CHART_PACK_U  # grandfathered: present when the list was made, not reviewed one by one
 static CHART_PACK_V  # grandfathered: present when the list was made, not reviewed one by one
-static CHART_PROMPT_W  # grandfathered: present when the list was made, not reviewed one by one
 static COMBAT_EFFECT_ITR  # grandfathered: present when the list was made, not reviewed one by one
 static CUP_TAG  # grandfathered: present when the list was made, not reviewed one by one
 static CUP_TAG_KEY  # grandfathered: present when the list was made, not reviewed one by one
@@ -373,6 +359,7 @@ static MEMORY_CARD_ERROR  # grandfathered: present when the list was made, not r
 static MEMORY_CARD_OPERATION  # grandfathered: present when the list was made, not reviewed one by one
 static MEMORY_CARD_RETURN_MENU  # grandfathered: present when the list was made, not reviewed one by one
 static MEMORY_CARD_USED_BLOCKS  # grandfathered: present when the list was made, not reviewed one by one
+static MENU_HIGHLIGHTS  # reviewed: MENU writes the x/w of rows 7, 8, 11, 15 when its views open; EVL (options) uses only row 22; the table is executable data, so a reload of either overlay does not reset or lose it
 static MOD_BITS_HINT  # grandfathered: present when the list was made, not reviewed one by one
 static MOD_CHEATS_CARD_DONE  # grandfathered: present when the list was made, not reviewed one by one
 static MOD_CHEATS_CARD_MODE  # grandfathered: present when the list was made, not reviewed one by one
@@ -380,7 +367,6 @@ static MOD_LAB_CURSOR  # grandfathered: present when the list was made, not revi
 static MOD_LAB_EVO_CHOICE  # grandfathered: present when the list was made, not reviewed one by one
 static MOD_LAB_TARGET  # grandfathered: present when the list was made, not reviewed one by one
 static MOD_LAB_VALUE  # grandfathered: present when the list was made, not reviewed one by one
-static MOD_LAB_VIEW  # grandfathered: present when the list was made, not reviewed one by one
 static MOD_LANGUAGE_ERROR  # grandfathered: present when the list was made, not reviewed one by one
 static MOD_LANGUAGE_SKIP  # grandfathered: present when the list was made, not reviewed one by one
 static MOD_OPTIONS_BACK  # grandfathered: present when the list was made, not reviewed one by one
@@ -416,8 +402,9 @@ static PARTNER_PREVIOUS_TILE_Y  # grandfathered: present when the list was made,
 static POST_BATTLE_STATS_TIMER  # grandfathered: present when the list was made, not reviewed one by one
 static SAVE_FILE_BYTES  # grandfathered: present when the list was made, not reviewed one by one
 static SAVE_IO_FAILED  # grandfathered: present when the list was made, not reviewed one by one
-static SAVE_RETRY_RETURN_MENU  # grandfathered: present when the list was made, not reviewed one by one
 static SHOULD_SKIP_BIT_COUNTING  # grandfathered: present when the list was made, not reviewed one by one
+static SLOT_ACTION_QUESTIONS  # reviewed: saved and restored with SLOT_ACTION_TITLES in modLabCardMenu
+static SLOT_ACTION_TITLES  # reviewed: modLabCardMenu saves the strings, sets its own, runs the menu loop and restores them in the same call; MENU reads them only inside that loop
 static STD_ARENA_CUP  # grandfathered: present when the list was made, not reviewed one by one
 static STD_ARENA_MODEL  # grandfathered: present when the list was made, not reviewed one by one
 static STD_BATTLE_RESULT_TIMER  # grandfathered: present when the list was made, not reviewed one by one
@@ -589,7 +576,6 @@ static guard  # grandfathered: present when the list was made, not reviewed one 
 static idle  # grandfathered: present when the list was made, not reviewed one by one
 static labAction  # grandfathered: present when the list was made, not reviewed one by one
 static labChoices  # grandfathered: present when the list was made, not reviewed one by one
-static labCount  # grandfathered: present when the list was made, not reviewed one by one
 static labField  # grandfathered: present when the list was made, not reviewed one by one
 static labPrevious  # grandfathered: present when the list was made, not reviewed one by one
 static labPreviousCursor  # grandfathered: present when the list was made, not reviewed one by one
