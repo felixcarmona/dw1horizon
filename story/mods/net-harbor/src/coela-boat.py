@@ -7,7 +7,7 @@ from dw.base.coela_point import point
 from dw.base.coela_point import slot5
 from .state import *
 
-hookmon = take_over(slot5, species=Species.Hookmon, at=(1500, 500), when=trigger(GAME_CLEARED), flees=True)
+hookmon = take_over(slot5, species=Species.Hookmon, at=(1100, 560), when=trigger(GAME_CLEARED), flees=True, still=True)
 
 @hookmon.on_talk(when=not trigger(ARRIVED), scene=True)
 def first_call():
