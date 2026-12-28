@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Net Harbor's nine port screens (ids 300-308). The structure of each one is an original screen's (its donor: tile
-layout, TIMs, lights, read from the player's own disc at build time). Six have their own picture (art/, see its README):
-the Dock, the Plaza, the Tavern, the Shipyard, the Reef and the Grotto; the other three are still GREY-BOX, a flat picture
-drawn here at build time from the same shapes. The collision and exits come from the shapes, traced over the pictures.
+layout, TIMs, lights, read from the player's own disc at build time). Each has its own picture (art/, see its README); a
+screen without `art` would get a GREY-BOX picture drawn here at build time from its shapes. The collision and exits come
+from the shapes, traced over the pictures.
 
     python3 harbor.py OUT_DIR [FILE...]     writes OUT_DIR/<FILE>.MAP and <FILE>.TFS for each screen (or only those named)
 
@@ -121,13 +121,13 @@ SCREENS = [
                      {'kind': 'use', 'k': 2, 'box': [270, 370, 320, 410]}],
     },
     {   # 305 Cave mouth: a shelf of cave floor along the sea, widening into a beach lobe, leaving higher on the east
-        'id': 305, 'name': 'cave-mouth', 'file': 'COVE01', 'donor': 'TUNN07', 'blocks': (7, 4), 'regions': NEUTRAL,
-        'floor': [[(0, 235), (130, 228), (240, 185), (380, 170), (480, 200), (600, 215), (720, 170), (895, 165),
-                   (895, 265), (760, 270), (700, 330), (660, 420), (560, 455), (440, 440), (360, 385), (250, 360),
-                   (140, 345), (0, 335)]],
-        'water': [[(0, 335), (140, 345), (250, 360), (360, 385), (440, 440), (560, 455), (650, 425), (650, 511), (0, 511)]],
+        'id': 305, 'name': 'cave-mouth', 'file': 'COVE01', 'donor': 'TUNN07', 'blocks': (7, 4), 'regions': NEUTRAL, 'art': 'cave-mouth.png',
+        'floor': [[(0, 222), (170, 220), (290, 212), (385, 203), (460, 205), (600, 212), (640, 200), (720, 168), (895, 165),
+                   (895, 265), (760, 280), (700, 330), (660, 425), (600, 440), (560, 447), (430, 437), (380, 400), (360, 340),
+                   (300, 330), (200, 318), (165, 300), (0, 300)]],
+        'blocked': [rect(100, 290, 165, 335), rect(625, 170, 742, 222), rect(600, 325, 700, 430)],   # the rusty tin, the coral, the boat
         'labels': [('SEA CAVE MOUTH', 330, 140), ('← REEF', 40, 300), ('GALLERY →', 760, 150)],
-        'exits': [{'warp': 0, 'box': [0, 240, 30, 330], 'spawn': [110, 285], 'face': [400, 280], 'target': [304, 1]},
+        'exits': [{'warp': 0, 'box': [0, 225, 30, 295], 'spawn': [75, 258], 'face': [400, 258], 'target': [304, 1]},
                   {'warp': 1, 'box': [866, 170, 895, 260], 'spawn': [790, 215], 'face': [500, 250], 'target': [308, 0]}],
     },
     {   # 306 Deep Grotto: a chamber at the end of the cave, MetalSeadramon's pool at the back
@@ -141,7 +141,7 @@ SCREENS = [
         'triggers': [{'kind': 'use', 'k': 1, 'box': [200, 235, 300, 262]}],     # use 1: the shore of the pool
     },
     {   # 307 Breakwater: a narrow jetty that zigzags from the Plaza north to the Reef, a platform and a lookout spur (the chest)
-        'id': 307, 'name': 'breakwater', 'file': 'BRKW01', 'donor': 'MAYO02_2', 'blocks': (5, 6), 'regions': WATERSIDE,
+        'id': 307, 'name': 'breakwater', 'file': 'BRKW01', 'donor': 'MAYO02_2', 'blocks': (5, 6), 'regions': WATERSIDE, 'art': 'breakwater.png',
         'water': [rect(0, 0, 640, 768)],
         'floor': [rect(260, 600, 380, 767),                                                                       # stem from the Plaza
                   [(170, 450), (200, 430), (440, 430), (470, 450), (470, 590), (440, 610), (200, 610), (170, 590)],   # platform
@@ -149,19 +149,21 @@ SCREENS = [
                   rect(190, 240, 270, 440),                                                                       # narrow run north
                   [(190, 190), (210, 175), (420, 175), (420, 255), (190, 255)],                                   # the turn east
                   rect(340, 0, 420, 190)],                                                                        # stem to the Reef
+        'blocked': [rect(178, 432, 196, 448), rect(444, 432, 462, 448), rect(178, 568, 196, 586), rect(444, 568, 462, 586)],   # the platform's four bollards
         'labels': [('BREAKWATER', 250, 500), ('→ REEF', 430, 40), ('→ PLAZA', 400, 700)],
         'exits': [{'warp': 0, 'box': [270, 737, 370, 767], 'spawn': [320, 690], 'face': [320, 500], 'target': [301, 3]},
                   {'warp': 1, 'box': [345, 0, 415, 30], 'spawn': [380, 95], 'face': [380, 220], 'target': [304, 0]}],
     },
     {   # 308 Gallery: in high on the west, down through a bend, along the bottom, up to the east; a dead-end pocket with the chest
-        'id': 308, 'name': 'gallery', 'file': 'GALR01', 'donor': 'TUNN08', 'blocks': (7, 4), 'regions': NEUTRAL,
-        'floor': [[(0, 115), (260, 110), (330, 150), (330, 215), (250, 225), (0, 215)],                            # upper run
+        'id': 308, 'name': 'gallery', 'file': 'GALR01', 'donor': 'TUNN08', 'blocks': (7, 4), 'regions': NEUTRAL, 'art': 'gallery.png',
+        'floor': [[(0, 115), (260, 110), (330, 150), (330, 215), (250, 215), (230, 182), (0, 182)],             # upper run
                   [(250, 150), (350, 150), (420, 250), (430, 400), (330, 420), (300, 300), (240, 220)],            # the bend down
                   [(320, 330), (600, 345), (680, 300), (720, 400), (620, 440), (330, 430)],                        # lower run
                   [(600, 300), (700, 235), (895, 230), (895, 330), (760, 335), (700, 400), (620, 400)],            # rise to the Grotto
                   [(110, 345), (310, 335), (340, 425), (130, 440), (90, 395)]],                                    # chest pocket
+        'blocked': [rect(450, 328, 612, 348), rect(355, 405, 422, 462)],                                             # the foot of the coral, the crate
         'labels': [('SEA CAVE GALLERY', 430, 80), ('← COVE', 40, 90), ('GROTTO →', 760, 210)],
-        'exits': [{'warp': 0, 'box': [0, 120, 30, 210], 'spawn': [110, 165], 'face': [300, 180], 'target': [305, 1]},
+        'exits': [{'warp': 0, 'box': [0, 120, 30, 180], 'spawn': [110, 160], 'face': [300, 180], 'target': [305, 1]},
                   {'warp': 1, 'box': [866, 235, 895, 325], 'spawn': [790, 280], 'face': [500, 330], 'target': [306, 0]}],
         'triggers': [{'kind': 'step', 'k': 0, 'box': [730, 230, 770, 335]}],    # step 0: the tremor, across the rise
     },

@@ -1,6 +1,6 @@
 # art
 
-The pictures of Net Harbor's port screens, at their final size (the donor screen's blocks x 128 px). `maps/harbor.py`
+The pictures of Net Harbor's nine port screens, at their final size (the donor screen's blocks x 128 px). `maps/harbor.py`
 imports each one over its donor's tile layout at build time; the evening and night palettes are derived from the donor's
 own the way `tools/dwmap.py import-png` does.
 
@@ -12,7 +12,10 @@ own the way `tools/dwmap.py import-png` does.
 | `shipyard.png` | 303 Shipyard | 640x512 |
 | `reef.png` | 304 Reef, high tide | 640x768 |
 | `reef-low-tide.png` | 304 Reef, low tide: the part of the low-tide picture that differs, at (308, 152) | 332x616 RGBA |
+| `cave-mouth.png` | 305 Cave Mouth | 896x512 |
 | `grotto.png` | 306 Grotto | 640x512 |
+| `breakwater.png` | 307 Breakwater | 640x768 |
+| `gallery.png` | 308 Gallery | 896x512 |
 
 The pictures are made for this mod (generated pictures, accepted as they are) and are not changed by hand: the build only
 quantises them to the screen palette, keys the near-black surround of the two interiors (Tavern and Shipyard) to pure

@@ -1,0 +1,29 @@
+{
+ "collision": [],
+ "pieces": [
+  {
+   "name": "tin",
+   "png": "COVE01-tin.png",
+   "at": [
+    103,
+    253
+   ],
+   "depth": [
+    138,
+    332
+   ]
+  },
+  {
+   "name": "coral",
+   "png": "COVE01-coral.png",
+   "at": [
+    623,
+    143
+   ],
+   "depth": [
+    682,
+    222
+   ]
+  }
+ ]
+}

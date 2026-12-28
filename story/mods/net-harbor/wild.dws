@@ -37,7 +37,7 @@ script new for screen 305 empty {
     on talk(wild1) { battle(); }
     on talk(wild2) { battle(); }
     on talk(wild3) { battle(); }
-    on enter { music(26); spawn_chest(item("SupRestore"), 1150, 0, -1050, 0, 0x9061); }     // CHEST_COVE
+    on enter { music(26); spawn_chest(item("SupRestore"), 850, 0, -650, 0, 0x9061); }     // CHEST_COVE
 }
 place(species("Scorpiomon"), screen: 305, slot: 0, at: (-1291, -166), hp: 4000, off: 680, def: 420, speed: 250, bits: 1800, range: 800, map: "build/net-harbor-maps/screens/COVE01.MAP");
 place(species("Scorpiomon"), screen: 305, slot: 1, at: (-146, 278), hp: 4000, off: 680, def: 420, speed: 250, bits: 1800, range: 800, map: "build/net-harbor-maps/screens/COVE01.MAP");
