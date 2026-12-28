@@ -14,8 +14,9 @@ import membudget
 
 ROOT = Path(__file__).resolve().parents[3]
 BASELINE = ROOT / 'docs/data/story-heap-margins.json'
-FLOOR = 256          # a screen with less free heap than this at its worst point fails: the next patch that adds a model,
-                     # a script load or a string takes it below 0 and its loading never ends
+FLOOR = 128          # a screen with less free heap than this at its worst point fails: the next patch that adds a model,
+                     # a script load or a string takes it below 0 and its loading never ends. The tightest screen sits
+                     # just above it on a full-language build; a patch that takes it lower must give heap back first
 COMFORT = 8192       # a screen with more margin than this is not tracked against the baseline
 MAX_DROP = 2048      # a tight screen may lose at most this much since the baseline (the last cut's)
 

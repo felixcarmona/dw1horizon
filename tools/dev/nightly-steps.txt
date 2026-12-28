@@ -45,6 +45,8 @@ recruit-then-gym      3600  $PY tools/dev/playtest/recruit_then_gym.py $DISC --e
 # a menu opened and its tabs visited (Cards included), then a quick battle in the field (the 0.0.12 blocker)
 menu-then-quick-battle 3600  $PY tools/dev/playtest/menu_then_quick_battle.py $DISC --exe $EXE --out $OUT --port $PORT
 full-boot-check       1800  EMU_PORT=$PORT $PY tools/dev/playtest/boot_check.py $DISC $EXE
+# the triangle menu during a story evolution in Spanish: refused, EVL whole (a full-language MENU covers EVL's first sector)
+full-menu-during-evolution 1800  $PY tools/dev/playtest/menu_during_evolution.py $DISC --exe $EXE --out $OUT --port $PORT --lang 1
 #
 # --- red on current main when this file was made, left out so the suite starts green (see the report of that day):
 #stale new_game_partner.py  title/language selection timed out on an English-only build: retry on a full build, then add as full-
