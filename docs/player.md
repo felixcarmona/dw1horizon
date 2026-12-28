@@ -491,6 +491,14 @@ a swipe is the D-pad (one step for each stretch of the finger), a finger held st
 context it is in through the block (bit 8 a menu page or battle, bit 16 a menu that reads taps itself, bit 32 a battle). The mode is on in the menu's SETTINGS
 (TAP MODE), by `tap_mode 1` in settings.txt, or with `--tap`.
 
+**Portals.** Tap mode draws a pool of light, a column with climbing rings and sparks on map exits, training spots and the like.
+SETTINGS > GAME has a PORTALS row (shown only while tap mode is on) that makes them less intrusive: FULL (the default), SOFT
+(everything at half brightness; the portals are additive, so that is 50 % opacity) and POOL (only the ground part, the pool,
+its glow and rim, at about 80 %; no column, rings or sparks). It is kept in `settings.txt` as `portals 0|1|2` (absent: FULL).
+The host writes the choice into the word at 0x807F0040 (offset 0x7F0040), just past the tap block; the game's tap module
+(`mod_tapmod.c`, patch `Tap-mode-the-portals-look-follows-the-player-s-PORTA.patch`) reads it every frame, and an older
+player leaves 0 there, so an old player with a new disc, and a new player with an old disc, both draw the full look.
+
 Tests: `--click "frame:x:y:len"` with `--frames`, and `tools/dev/playtest/tap_walk.py`.
 
 The new game's scene works by touch: Jijimon's text advances, his questions and the boy/girl list are tapped, the starter carousel turns by its arrows, a tap on the Digimon or on the left of the hint row chooses and on the right goes back, and the naming keyboard types a tapped letter and presses a tapped page key, Back or OK. Popups and pages close by touch: every box the game draws for a menu or popup has the same back button, a "<" in the picture's top left corner under the Player menu's button (the same place on every screen, like a phone's back arrow); the evolution requirements popup has none (the MENU overlay has no room for it) and closes with a tap outside it or on its footer close button; the cheats menu has the "<" and, in its number editor and confirmation, a check button; the Player menu's tabs, Look and Perks buttons, Look rows (left or right half of the value turns it), Save and Exit are all tappable, and in the chart a tap on a level tab (or the L1 and R1 keys beside them) shows it, a tap on a box chooses it and a second tap goes into it; the same in the City grid, in the medals (a tap chooses a medal) and in the card album (a tap chooses a card, a second opens it, any tap closes an open card).

@@ -1,0 +1,21 @@
+# Template: replace the @...@ placeholders (see "Nightly check of main" in docs/developing.md), save as
+# ~/.config/systemd/user/dw-nightly.service
+[Unit]
+Description=Nightly build and test run of the head of main
+
+[Service]
+Type=oneshot
+# the repository the runner is taken from (any checkout of it; the run itself happens in the dedicated checkout)
+WorkingDirectory=@REPO@
+Environment=DW_NIGHTLY_STATE=@STATE_DIR@
+Environment=DW_NIGHTLY_CHECKOUT=@CHECKOUT_DIR@
+Environment=DW_NIGHTLY_INPUTS=@INPUTS_DIR@
+Environment=ISOS=@ISOS_DIR@/digimon-world
+Environment=SOURCE_ISOS=@ISOS_DIR@
+# a red run exits 1: that is the result, not a failure of the unit
+SuccessExitStatus=1
+ExecStart=/usr/bin/python3 @REPO@/tools/dev/nightly.py run
+# the emulators and builds of a run belong to the unit and go with it
+KillMode=control-group
+TimeoutStartSec=6h
+Nice=10

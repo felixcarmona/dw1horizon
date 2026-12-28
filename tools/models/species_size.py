@@ -7,7 +7,8 @@ turned and moved), a `paint` list (parts of the mesh drawn with recoloured copie
 list (colours of the species' own palette recoloured in place, see palette()), a `pose` list
 (bone rotations set at the start of a clip or added all through it, its motion kept), a `floor` list (clips lifted so
 their lowest point stands on the floor), the `ground` bones (those whose lowest point stays on the ground; all by
-default) and a uniform `factor`. A bone factor scales the
+default), `battle_moves: "field"` (a battle walk and run that share the field walk's and run's streams keep sharing them
+when the field cycles are retimed) and a uniform `factor`. A bone factor scales the
 bone's whole subtree, like a pose scale would: its vertices and the offsets of
 its descendants in every animation (battle and field), so a child that should
 keep its size takes the inverse factor. Lowered or raised feet are put back on
@@ -558,7 +559,8 @@ def apply(data, skeleton, sid, row, pace=True):
         data = resize_tools.resize(data, nb, factor)
     elif factor != 1.0:
         try:
-            data = resize_tools.resize_with_pace(data, skeleton, int(sid), factor)
+            data = resize_tools.resize_with_pace(data, skeleton, int(sid), factor,
+                                                 (35, 36) if row.get('battle_moves') == 'field' else ())
         except ValueError as why:
             # an incomplete field cycle, or retimed cycles that no longer fit the partner buffer
             if 'repeating field cycle' not in str(why) and 'storage budget' not in str(why):

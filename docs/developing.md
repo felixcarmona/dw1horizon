@@ -255,6 +255,29 @@ Other suites:
 | `tools/citytest/`, `tools/dws/testing/city_equivalence.py` | the table-driven city rules against the original C, compiled on the host and in the emulator ([mods/city-rules.md](mods/city-rules.md)) |
 | `tools/dev/models/review/`, `tools/animstudio.py` | the imported species' animations: an offline studio (mesh, bones, foot gait, the donor beside it) and a web review page ([reference/motion.md](reference/motion.md)) |
 
+### Nightly check of main (`tools/dev/nightly.py`)
+
+Nothing else checks `main` between releases, so a stale test, a heap or overlay-residency failure or a state-dependent
+freeze waits for the cut. One user timer on the machine that has the discs builds the head of `origin/main` every night
+and leaves a red/green status. The runner keeps a dedicated checkout (same path and build name `nightly`, so the build
+cache holds), skips a commit it already checked, builds, and runs the lines of `tools/dev/nightly-steps.txt`
+(`name timeout_seconds command`: `tools/selftest.sh`, the heap, residency and xref gates, then the emulator suite of
+section 4 and the saves). Add a check by adding a line; the command sees `$PY $DISC $EXE $OUT $PORT`.
+
+Install (once, by hand): make the state directory and pick the checkout path, both outside the repository, then copy
+`tools/dev/systemd/dw-nightly.{service,timer}.in` to `~/.config/systemd/user/` without `.in`, replacing `@REPO@`
+(a checkout of this repository), `@STATE_DIR@`, `@CHECKOUT_DIR@`, `@INPUTS_DIR@` (the developed checkout that holds
+`extracted/`, `.tools/`, `.venv/`, `text/*` and the decomp outputs; they are copied or linked into the dedicated
+checkout the first time) and `@ISOS_DIR@` (the folder with `digimon-world/` and the source games). Then
+`systemctl --user daemon-reload && systemctl --user enable --now dw-nightly.timer`. For a first try without waiting:
+`DW_NIGHTLY_LANG=en` (an English-only build) and `tools/dev/nightly.py run --force`.
+
+Read it: `DW_NIGHTLY_STATE=... tools/dev/nightly.py status` prints the commit, each step's result and duration, the
+first failing lines and the log path, and exits 0 green, 1 red, 2 when there is no run or the last one is older than
+36 hours (a dead timer shows as non-zero too). `--history 10` lists the last runs. On the first red after a green run it
+lists the commits merged since that green run. Logs are in `$DW_NIGHTLY_STATE/logs/RUN/NAME.log`; `latest.json` is the
+machine-readable copy. The machine must be otherwise idle enough for a build and a few emulators; every step has a timeout.
+
 ## 5. Story tests
 
 How a build of the story scripts (`DG.SCN`, `MAPHEAD.SCN`) is shown to behave like the original disc: run the same

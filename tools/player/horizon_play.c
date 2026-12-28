@@ -958,6 +958,7 @@ static void settings_load(void) {
     if (sscanf(line, "ff_sound %d", &v) == 1 && (v == 0 || v == 1)) menu_ff_sound = v;
     if (sscanf(line, "auto_pause %d", &v) == 1 && (v == 0 || v == 1)) menu_auto_pause = v;
     if (sscanf(line, "tap_mode %d", &v) == 1 && (v == 0 || v == 1)) { tap_on = v == 1; tap_chosen = true; }
+    if (sscanf(line, "portals %d", &v) == 1 && v >= 0 && v <= 2) menu_portals = v;
     if (sscanf(line, "auto_res %d", &v) == 1 && (v == 0 || v == 1)) menu_auto_res = v;
     if (sscanf(line, "show_fps %d", &v) == 1 && (v == 0 || v == 1)) menu_show_fps = v;
     if (sscanf(line, "pgxp %d", &v) == 1 && (v == 0 || v == 1)) menu_pgxp = v;
@@ -990,6 +991,7 @@ static void settings_save(void) {
   fprintf(f, "ff_sound %d\n", menu_ff_sound);
   fprintf(f, "auto_pause %d\n", menu_auto_pause);
   if (tap_chosen) fprintf(f, "tap_mode %d\n", tap_on ? 1 : 0);
+  if (menu_portals) fprintf(f, "portals %d\n", menu_portals);
   fprintf(f, "auto_res %d\n", menu_auto_res);
   fprintf(f, "show_fps %d\n", menu_show_fps);
   fprintf(f, "pgxp %d\nfilter %s\n", menu_pgxp, filter_words[menu_filter >= FILTER_OFF && menu_filter <= FILTER_XBR ? menu_filter : FILTER_OFF]);

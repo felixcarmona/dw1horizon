@@ -15,6 +15,7 @@ extern int menu_volume;               /* MENU_VOLUME: the sound's level in perce
 extern int menu_ff_sound;             /* MENU_FFSOUND: sound while the game runs fast: 1 yes, 0 muted */
 extern int menu_auto_pause;           /* MENU_AUTOPAUSE: pause when the window loses focus (or the app goes away): 1 yes, 0 no */
 extern int menu_auto_res;             /* MENU_AUTORES: lower the internal resolution when the game runs slow: 1 yes, 0 no */
+extern int menu_portals;            /* tap mode: how the portals are drawn, 0 full, 1 soft, 2 pool only */
 extern int menu_tap;                /* tap mode: 1 on (clicks and taps, no pad) */
 extern int menu_show_fps;             /* MENU_SHOWFPS: the frame rate in the corner: 1 yes (default), 0 no */
 extern int menu_pgxp;                /* MENU_GRAPHICS: PGXP geometry correction (steadier 3D): 1 yes, 0 no (default) */

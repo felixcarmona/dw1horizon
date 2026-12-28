@@ -1,0 +1,19 @@
+{
+  "_about": "Species whose battle walk and run (slots 35, 36) play the final field walk and run (slots 2, 4): tools/models/battle_movement.py, the provider's last stage (docs/reference/motion.md). Lillymon 209 does too, through sizes.json (battle_moves)",
+  "273": {"slots": [35, 36]},
+  "185": {"slots": [35, 36]},
+  "243": {"slots": [35, 36]},
+  "294": {"slots": [35, 36]},
+  "284": {"slots": [35, 36]},
+  "244": {"slots": [35, 36]},
+  "252": {"slots": [35, 36]},
+  "287": {"slots": [35, 36]},
+  "271": {"slots": [35, 36]},
+  "286": {"slots": [35, 36]},
+  "183": {"slots": [35, 36]},
+  "231": {"slots": [35, 36]},
+  "222": {"slots": [35, 36]},
+  "305": {"slots": [35, 36]},
+  "234": {"slots": [35, 36]},
+  "283": {"slots": [35, 36]}
+}

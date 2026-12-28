@@ -15,6 +15,7 @@
 
 #define TAP_MAGIC 0x43545A48u   /* "HZTC" */
 #define TAP_OFFSET 0x7F0000u
+#define TAP_PORTALS_OFFSET (TAP_OFFSET + 0x40u)   /* host: how the portals are drawn, one word past the block: 0 full, 1 soft, 2 pool only (an older game never reads it) */
 
 typedef struct {
   uint32_t magic;
@@ -198,7 +199,7 @@ static uint32_t tap_pad_dirs(void) {
 static void tap_publish(uint8_t *ram, size_t size) {
   static bool was_on;
   if (!ram || size < (size_t)TAP_OFFSET + sizeof(TapBlock)) return;
-  if (!tap_on) { if (was_on) { memset(ram + TAP_OFFSET, 0, sizeof(TapBlock)); memset(ram + TAP_HINTS_OFFSET, 0, 4); tap_hint_frames = 0; tap_hint_bit = 0; } was_on = false; return; }   /* tap mode switched off: the game stops drawing and reading it */
+  if (!tap_on) { if (was_on) { memset(ram + TAP_OFFSET, 0, sizeof(TapBlock)); memset(ram + TAP_PORTALS_OFFSET, 0, 4); memset(ram + TAP_HINTS_OFFSET, 0, 4); tap_hint_frames = 0; tap_hint_bit = 0; } was_on = false; return; }   /* tap mode switched off: the game stops drawing and reading it */
   was_on = true;
   TapBlock *b = (TapBlock *)(ram + TAP_OFFSET);
   {
@@ -231,6 +232,7 @@ static void tap_publish(uint8_t *ram, size_t size) {
   b->held = tap_state.down && !tap_over_ui && (tap_ctx & TAP_CTX_WALK);
   b->x = tap_state.x; b->y = tap_state.y; b->down = (tap_ctx & TAP_CTX_WALK) ? 0 : tap_state.down; b->pic_w = tap_state.pic_w; b->safe = tap_state.safe;
     b->seq = tap_state.seq; b->game = 0; b->magic = TAP_MAGIC;
+  { uint32_t pv = (uint32_t)menu_portals; memcpy(ram + TAP_PORTALS_OFFSET, &pv, 4); }
   tap_wrote_seq = b->seq; tap_wrote_x = b->pan_x; tap_wrote_y = b->pan_y;
   tap_dirty = false;
 }
