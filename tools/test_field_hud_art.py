@@ -4,7 +4,7 @@ import struct
 import unittest
 
 from tools.field_hud_art import (build, EMPTY_COLOURS, FILL, FILL_COLOURS, FRAME, FRAME_H, FRAME_W, ICON, ICONS,
-                                 NATIVE_BAR, PATH, SLOT, rgb15)
+                                 MEAT_COLOURS, NATIVE_BAR, PATH, SLOT, rgb15)
 from tools.localize.build import tim_entries
 
 
@@ -28,7 +28,7 @@ class FieldHUDArt(unittest.TestCase):
         return struct.unpack_from('<16H',self.new if data is None else data,self.clut+row*32)
 
     def test_only_allocated_cells_change(self):
-        allowed=set(range(self.clut+4*32,self.clut+13*32))
+        allowed=set(range(self.clut+4*32,self.clut+14*32))
         other=tim_entries(self.base)[4][0]-12-512+15*32
         allowed.update(range(other,other+32))
         allowed.update(range(self.clut+15*32,self.clut+16*32))
@@ -47,10 +47,16 @@ class FieldHUDArt(unittest.TestCase):
         bad=bytearray(self.base);bad[self.dst+v*128+u//2]=0x11
         with self.assertRaisesRegex(ValueError,'occupied'):
             build(bad)
-        for row in (4,11,12):
+        for row in (4,11,12,13):
             bad=bytearray(self.base);bad[self.clut+row*32]=1
             with self.assertRaisesRegex(ValueError,'occupied'):
                 build(bad)
+
+    def test_hungry_fill_is_the_meat_icon_s_colours_on_the_same_texels(self):
+        meat=self.pal(8)   # the meat icon's row (CLUT row 504)
+        row=self.pal(13)
+        self.assertEqual(row,tuple([0]+[rgb15(c) for c in MEAT_COLOURS]+[0]*13))
+        self.assertTrue(set(row[1:3])<=set(meat))
 
     def test_frame_is_the_native_bar_with_a_short_empty_slot(self):
         bu,bv,bc=NATIVE_BAR

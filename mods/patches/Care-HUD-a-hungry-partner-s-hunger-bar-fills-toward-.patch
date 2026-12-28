@@ -1,0 +1,60 @@
+From 8edf19a2a07ce0865e6feef37216faf9de3648c4 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Mon, 28 Dec 2026 00:15:10 +0000
+Subject: [PATCH] Care HUD: a hungry partner's hunger bar fills toward
+ satisfied, in the meat's colours
+
+The hunger row of the field and training care HUD shows the time left until the next meal. While the partner is hungry it now shows its energy out of the feeding threshold instead, in the colours of the meat icon (the fill's second CLUT row, tools/field_hud_art.py). Each feed raises it; when the threshold is reached the game clears the hunger and the bar returns to the blue countdown. No other row, rule or colour changes.
+---
+ src/main/partner_impl.c | 16 +++++++++++++---
+ 1 file changed, 13 insertions(+), 3 deletions(-)
+
+diff --git a/src/main/partner_impl.c b/src/main/partner_impl.c
+index a2fd4d49..0d1900df 100644
+--- a/src/main/partner_impl.c
++++ b/src/main/partner_impl.c
+@@ -2413,13 +2413,15 @@ void tickStatusBarsSlide(int32_t state)
+    hunger, toilet, tiredness). Art in unused ETCTIM cells (tools/field_hud_art.py), never in main RAM: per row a
+    frame, its icon on the frame's left cap and the native blue fill. Up to 15 FT4 packets, 600 bytes of the
+    existing frame buffer. Every fill is the same blue: no colour change, blink or tint; the condition bubbles
+-   carry the warnings. */
++   carry the warnings. The one exception is the hunger row of a hungry partner: it shows how far the feeding has
++   come (energy of its threshold) in the meat's colours, and returns to the blue countdown when the meal is enough. */
+ static void renderCareHUD(int32_t x0)
+ {
+-	int32_t i, value, max, icon, x, y, pixels, clut;
++	int32_t i, value, max, icon, x, y, pixels, clut, fill;
+ 	for (i = 0; i < 5; i++) {
+ 		max = 100;
+ 		icon = i + 2;
++		fill = 507;
+ 		switch (i) {
+ 		case 0:
+ 			value = PARTNER_PARA.happiness + 100;
+@@ -2434,6 +2436,14 @@ static void renderCareHUD(int32_t x0)
+ 			/* Time left until the next meal. */
+ 			value = PARTNER_PARA.foodLevel;
+ 			max = 180;
++			if (PARTNER_PARA.condition & 4) {
++				/* Hungry: energy until the partner is satisfied, in the meat's colours (CLUT row 509). */
++				value = PARTNER_PARA.energyLevel;
++				max = RAISE_ROW(PARTNER_ENTITY.digimonEntity.entity.type).energyThreshold;
++				fill = 509;
++				if (max <= 0)
++					max = 1;
++			}
+ 			break;
+ 		case 3:
+ 			/* Time left until the toilet. */
+@@ -2464,7 +2474,7 @@ static void renderCareHUD(int32_t x0)
+ 			clut = getClut(272, 511) - icon;
+ 		renderRectPolyFT4(x, y, 56, 8, 144, 236, 31, getClut(272, 508), 15, 0);
+ 		if (pixels)
+-			renderRectPolyFT4(x + 18, y + 3, pixels, 2, 200, 236, 31, getClut(272, 507), 14, 0);
++			renderRectPolyFT4(x + 18, y + 3, pixels, 2, 200, 236, 31, getClut(272, fill), 14, 0);
+ 		/* The cap left of the slot's bevel is 15 pixels (frame columns 0..14): the 11-pixel icon is centred in it. */
+ 		renderRectPolyFT4(x + 2, y - 2, 11, 11, 144 + icon * 11, 224, 31, clut, 13, 0);
+ 	}
+-- 
+2.55.0
+
