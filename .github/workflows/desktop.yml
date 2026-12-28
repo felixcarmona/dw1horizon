@@ -298,6 +298,12 @@ jobs:
                   print(open('selftest.txt', encoding='utf-8').read())
           sys.exit(code or (r.returncode != 0))
           EOF
+      # The windowed exe's spawned processes have no console streams (0.0.15: they died behind a dialog and the build waited
+      # for ever). The probes spawn workers under the exe and run this checkout's derive runner under it; any exit code,
+      # stall or hang fails (tools/dev/windows_wine_check.py, which also runs the exe under wine on Linux with real discs).
+      - name: Spawned processes of the windowed exe, and the derive runner under it
+        shell: bash
+        run: python tools/dev/windows_wine_check.py --native --app "build/desktop/dist/Horizon Patcher" --package . --stall-minutes 3 --timeout-minutes 15
       - name: Version information
         shell: pwsh
         run: |
