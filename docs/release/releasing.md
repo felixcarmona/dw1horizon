@@ -375,8 +375,12 @@ stable release's artifacts: promotion changes flags, never bytes, and nothing is
     downloads cannot be read by a browser and the site holds one engine. A beta builder would need the beta's run to
     deploy its `engine/<hash>/` plus a `beta.json` (from the stable tag's inputs and page commit) inside the 900 MiB
     limit.
-  - The online server runs one battle code, the stable release's, so online fights of a beta disc whose battle code
-    changed end at once until the promotion installs the new package.
+  - The online server runs one battle code, the stable release's (one referee package, one battle stamp), so online
+    fights of a beta disc whose battle code changed end at once with "your game version differs from the server: update"
+    (both players, a beta against a stable game included; nothing desyncs) until the promotion installs the new
+    package. A beta whose battle code is unchanged (`check_deploy.py --tree` passes) plays online with stable players.
+    Installing a beta's package early would end every stable player's fights, so it is never done
+    (`server/online/DEPLOY.md`, "Betas").
 - **Blockers** found in a beta are filed as GitHub issues labelled `blocker` (create the label once); a promotion
   refuses while one is open.
 - **Promote** after 48 h, with the owner's word: `python3 tools/release_channel.py promote vX.Y.Z --dry-run`, then
