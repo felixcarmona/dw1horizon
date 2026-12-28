@@ -50,6 +50,7 @@ def low_tide_picture():
 @reef.on_enter
 def reef_enter():
     music(1)
+    spawn(Species.ShellNumemon, slot=0)     # placed again so that he talks on CIRCLE only (a placed NPC talks on touch)
     tide()
     roll = random.roll(99)
     if roll <= 29:
