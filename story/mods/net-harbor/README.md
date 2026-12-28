@@ -137,6 +137,12 @@ Digieel medium). Quick care lists the six sea fish after the ordinary food (patc
 main executable +8 B), so its cursor does not start on a Digituna kept for the Grotto or Octomon. After the party Whamon in File City offers Net Harbor and the Dock offers Whamon home. Four chests (Shipyard,
 Breakwater, Cave mouth, Gallery) and seven ground pickups (save IDs 502-508 in `content/ground-items.json`).
 
+After the gang and after the party (text and existing models only, no new state): Otamamon carries boxes by the
+fish-hall tables in the Plaza (a fifth NPC, from `GANG` on); Syakomon sells nothing until the party, then opens the
+game's shop (Meat, Small and Medium Recovery, MP Floppy, Bandage, Portable Potty); Gomamon, ShellNumemon and the two
+Gizamon (who stay in the Shipyard after the gang's fight) have lines of their own; the Dock's big net says the sardine
+is gone after dawn and is heavy with fish after the party.
+
 Music: the exteriors play Coela Point's track (1), the Tavern and Shipyard Factorial Town's (22), the caves Secret Beach
 Cave's (26).
 

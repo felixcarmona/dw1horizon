@@ -134,7 +134,7 @@ def crabmon_clue():
 def crabmon_asks():
     say("Zero. Zero cut nets today. I don't know what to do with my claws.")
     say("We used to write down everyone's biggest fish. See the board? Nobody has touched it in years.")
-    say("You have a rod. Catch a Digimackerel with the bait sardine and show it to me.")
+    say("You have a rod. Put a Digisardine on the hook, catch a Digimackerel and show it to me.")
     trigger(CRAB_ASKED).set()
 
 
@@ -169,6 +169,16 @@ def the_net():
         if clock.hour == 5 and clock.minute >= 30 or clock.hour == 6 or clock.hour == 7:
             trigger(DAWN).set()
             narrator.say("Something splashes by the net...")
+
+
+@dock.on_use(1, when=trigger(PEACE))
+def the_net_full():
+    narrator.say("The big net of the port. It is heavy with fish.")
+
+
+@dock.on_use(1, when=trigger(DAWN))
+def the_net_after_dawn():
+    narrator.say("The big net of the port. The sardine is gone.")
 
 
 @dock.on_use(1, when=trigger(BAIT))

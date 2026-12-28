@@ -38,7 +38,8 @@ def to_half_past_five():
 def octomon_clue():
     say("Sit down. There's no fish, but there's seaweed soup.")
     say("Some say monster. Some say tiny teeth. I say nobody has gone to look.")
-    say("Want to see who cuts the net? Put bait in the big net. A sardine. You catch one at the end of the pier with ordinary bait.")
+    say("Want to see who cuts the net? Put bait in the big net. A sardine.")
+    say("You catch one at the end of the pier with ordinary bait.")
     trigger(TOLD_BAIT).set()
     if not trigger(ANCHOVY_GIVEN) and not has(Item.Digisardine) and not has(Item.Digianchovy):
         say("Looking for bait? One fish left. It was my dinner. Take it.")

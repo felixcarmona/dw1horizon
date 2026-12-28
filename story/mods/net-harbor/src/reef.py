@@ -113,6 +113,13 @@ def the_pools():
         trigger(PLATE).set()
 
 
+@shell.on_talk(when=trigger(PEACE), scene=True)
+def shell_peace():
+    say("Hello.")
+    say("It sleeps now. It snores.")
+    say("No, I haven't told anyone. Nobody asked me.")
+
+
 @shell.on_talk(scene=True)
 def shell_talk():
     say("Hello.")
@@ -141,7 +148,10 @@ def diver_talk():
         say("The water's down! My plate must be somewhere among the pools. Look for it, would you?")
     else:
         say("My boat is here, broken in two. She was called the Sardine. She had a brass plate on the bow.")
-        say("With the tide in you can't see a thing among the pools. Wait for the bell.")
+        if trigger(GANG):
+            say("With the tide in you can't see a thing among the pools. Wait for the bell.")
+        else:
+            say("Something lifted her from below and snapped her. Something big. I didn't stay to look.")
 
 
 @sub.on_talk(scene=True)

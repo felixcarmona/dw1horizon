@@ -1,4 +1,5 @@
 # The Plaza (301): the hub. Gomamon and Syakomon by day; from the thieves' flight on, Otamamon and Gizamon B hide here.
+# After the gang Otamamon carries the fish boxes by the market stand; after the party Syakomon sells again.
 from dw import *
 from .state import *
 
@@ -13,12 +14,32 @@ otamamon = plaza.npc(Species.Otamamon, at=(-1770, -930), still=True, hp=1200, mp
                      when=trigger(CHASE) and not trigger(GANG))
 giz_b = plaza.npc(Species.Gizamon, at=(1940, -1080), still=True, hp=1200, mp=500, offense=450, defense=350, speed=600, brain=100, bits=0, range=0,
                   when=trigger(CHASE) and not trigger(GANG))
+# after the gang: Otamamon works at the market stand (its own slot; the copy under the scale keeps its own presence)
+porter = plaza.npc(Species.Otamamon, at=(-700, -850), still=True, hp=1200, mp=500, offense=450, defense=350, speed=600, brain=100, bits=0, range=0,
+                   when=trigger(GANG))
+
+
+@gomamon.on_talk(when=trigger(PEACE), scene=True)
+def gomamon_peace():
+    say("Nobody drops hooks down there any more.")
+    say("Well, a thousand are still stuck in him. But no new ones. Heh.")
 
 
 @gomamon.on_talk(scene=True)
 def gomamon_talk():
     say("Did the Captain bring you? Then he told you about the monster. Heh.")
     say("If I were you I'd look under the water, not over it.")
+
+
+@syakomon.on_talk(when=trigger(PEACE), scene=True)
+def syakomon_shop():
+    say("...Today I'm selling. Thank you.")
+    shop(Item.Meat, Item.SmRecovery, Item.MedRecovery, Item.MPFloppy, Item.Bandage, Item.PortPotty)
+
+
+@syakomon.on_talk(when=trigger(GANG), scene=True)
+def syakomon_after_gang():
+    say("...I'm not selling. There's nothing to sell.")
 
 
 @syakomon.on_talk(scene=True)
@@ -37,7 +58,8 @@ def otamamon_hiding():
         else:
             take_picked()
             narrator.say("Otamamon pokes out its snout and eats it.")
-            otamamon.say("Thanks! ...No, wait! Don't eat me! I only hold things! The boss is in the shipyard! I didn't say anything!")
+            otamamon.say("Thanks! ...No, wait! Don't eat me! I only hold things!")
+            otamamon.say("The boss is in the shipyard! I didn't say anything!")
             trigger(OTAMAMON_OUT).set()
             give_bait_back()
 
@@ -46,6 +68,16 @@ def otamamon_hiding():
 def otamamon_out():
     say("I only held the net. The boss is in the shipyard.")
     give_bait_back()
+
+
+@porter.on_talk(when=trigger(PEACE), scene=True)
+def porter_peace():
+    say("I carry the boxes now. Full ones! ...I only ate one.")
+
+
+@porter.on_talk(scene=True)
+def porter_talk():
+    say("I carry the boxes now. They're empty. Still heavy.")
 
 
 # All three thieves found: Otamamon gives the bait back (once).

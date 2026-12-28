@@ -67,7 +67,8 @@ def the_anchor():
         hookmon.say("FATTY!")
         boss.say("That was yours? You threw it.")
         hookmon.say("...")
-        boss.say("Take the spikes off the reef. Fish with nets, away from the rocks. And I'll drive the fish into the bay for you. I've plenty.")
+        boss.say("Take the spikes off the reef. Fish with nets, away from the rocks.")
+        boss.say("And I'll drive the fish into the bay for you. I've plenty.")
         hookmon.say("Deal! Tonight we eat at the Tavern! You won't fit, but we'll save you some.")
         warp(301, entry=1)
     else:
