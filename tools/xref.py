@@ -21,6 +21,7 @@ the menu overlay patches.
 import bisect, collections, struct, sys
 
 MAIN = ('.main', '.sbss', '.bss')
+STORES = (0x28, 0x29, 0x2A, 0x2B, 0x2E, 0x38, 0x3A, 0x3E)   # sb sh swl sw swr swc0 swc2 (a store through the offset)
 EXE_LO, EXE_HI = 0x80090800, 0x80200000
 
 
@@ -104,13 +105,19 @@ def graph(path, cross=None):
         v.sort()
     overlays = sorted(k for k in by_sec if k not in MAIN)
     starts = {k: [x[0] for x in v] for k, v in by_sec.items()}
+    reach = {}                           # per section: the furthest end of any symbol up to each index, to stop the walk back
+    for k, v in by_sec.items():
+        top, out = 0, []
+        for a, sz, _ in v:
+            top = max(top, a + max(sz, 1)); out.append(top)
+        reach[k] = out
 
     def at(sec, addr):
         v = by_sec.get(sec)
         if not v:
             return None
         i = bisect.bisect_right(starts[sec], addr) - 1
-        while i >= 0 and addr - v[i][0] < 0x40000:
+        while i >= 0 and reach[sec][i] > addr:
             a, sz, n = v[i]
             if a <= addr < a + max(sz, 1):
                 return (sec, n)
@@ -138,6 +145,7 @@ def graph(path, cross=None):
         hits = [r for r in (at(sec, addr) for sec in overlays if sec != site_sec) if r]
         return '%08x ' % addr + '|'.join(f'{a[1:]}:{b}' for a, b in hits) if hits else None
 
+    gp = next((v for n, v, _, _, _ in e.syms if n == '_gp'), 0)
     edges = collections.defaultdict(set)
     for rs in e.sh:
         if rs['type'] != 9 or not rs['name'].startswith('.rel'):   # SHT_REL
@@ -164,11 +172,13 @@ def graph(path, cross=None):
                 if hi is None:
                     continue
                 lo = w & 0xFFFF
-                a, how = ((hi << 16) + (lo - 0x10000 if lo & 0x8000 else lo)) & 0xFFFFFFFF, 'addr'
+                a, how = ((hi << 16) + (lo - 0x10000 if lo & 0x8000 else lo)) & 0xFFFFFFFF, \
+                    'addrw' if w >> 26 in STORES else 'addr'
             elif typ == 7:    # R_MIPS_GPREL16: the symbol's own address (small data)
-                si = info >> 8
-                _, a, _, _, _ = struct.unpack_from('<IIIBBH', e.d, symtab['off'] + si * 16)[0:5]
-                how = 'gp'
+                # gp + the instruction's own offset: the symbol the relocation names can be a section symbol with the
+                # real target in the addend (the static's own address is gp + that offset)
+                imm = w & 0xFFFF
+                a, how = (gp + (imm - 0x10000 if imm & 0x8000 else imm)) & 0xFFFFFFFF, 'gpw' if w >> 26 in STORES else 'gp'
             else:
                 continue
             site = at(tsec, off) or (tsec, '?%08x' % off)
