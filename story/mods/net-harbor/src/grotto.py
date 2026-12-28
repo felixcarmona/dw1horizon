@@ -24,6 +24,8 @@ def grotto_enter():
     if not trigger(BOSS_WON):
         boss.leave()
         weak.leave()
+    else:
+        spawn(Species.MetalSeadramon, slot=0)       # placed again so that it talks on CIRCLE only (a placed NPC talks on touch)
     if not trigger(ANCHOR):
         hookmon.leave()
 
