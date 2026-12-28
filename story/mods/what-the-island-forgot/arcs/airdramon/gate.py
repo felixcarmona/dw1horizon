@@ -5,12 +5,17 @@
 # the library answers as if the city had not grown enough; at 50 or more the game's own scene runs. The entrance also waits
 # for Myotismon, Angemon, Monzaemon and Andromon (a Council proposal), and for Birdramon and Whamon, who cover the
 # canyon and the coast: the island's main story comes before the end. Each of the six always joins on its own route.
+# While the menu shows 50 or more and the entrance has not been found, a gate that stays shut is not silent any more:
+# Jijimon says one vague line first (the partner is too weak, an old resident is missing, or the old residents are not
+# enough), then his ordinary talk goes on unchanged. The partner case is decided here too, with the base script's own
+# test, because the base turns a baby or rookie away after this hook has passed.
 from dw import *
 from dw.names import *
 
 lib = script(210)                 # no screen of the Screen list
+jijimon = entity(5)               # Jijimon, slot 0 of both houses, still talking
 
-@lib.on_step(0, when=not mt_infinity_entrance_found and engine.prosperity >= 50 and recruited(Species.Greymon))
+@lib.on_step(0, when=not mt_infinity_entrance_found and not airdramon_ambush_fought and not engine.game_beaten and engine.prosperity >= 50)
 def original_residents_only():
     pstat(89).set(0)    # a scratch pstat (never saved): the points of the original residents
     if recruited(Species.Agumon):
@@ -113,5 +118,12 @@ def original_residents_only():
         pstat(89).add(1)
     if recruited(Species.Ninjamon):
         pstat(89).add(2)
-    if pstat(89) < 50 or not recruited(Species.Myotismon) or not recruited(Species.Angemon) or not recruited(Species.Monzaemon) or not recruited(Species.Andromon) or not recruited(Species.Birdramon) or not recruited(Species.Whamon):
+    if not recruited(Species.Greymon) or not recruited(Species.Myotismon) or not recruited(Species.Angemon) or not recruited(Species.Monzaemon) or not recruited(Species.Andromon) or not recruited(Species.Birdramon) or not recruited(Species.Whamon):
+        jijimon.say(t("gate.hint.old"))
         jump_to_script(221, 5)
+    if pstat(89) < 50:
+        jijimon.say(t("gate.hint.points"))
+        jump_to_script(221, 5)
+    # Everything is met: the base script opens the entrance, unless it turns the partner away (the same test as its own).
+    if partner.species in (Species.Botamon, Species.Koromon, Species.Agumon, Species.Betamon) or partner_type in (15, 16, 17, 18) or partner_type in (29, 30, 31, 32) or partner_type in (43, 44, 45, 46):
+        jijimon.say(t("gate.hint.partner"))

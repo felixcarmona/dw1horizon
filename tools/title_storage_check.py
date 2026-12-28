@@ -25,18 +25,19 @@ def check(path):
     assert menu['size'] <= room - 100, ('MENU spare', room - menu['size'])
     read_end = menu['addr'] + ((menu['size'] + 2047) & ~2047)
     assert read_end <= start < end <= evl['addr'] + evl['size']
-    assert evl['addr'] + ((evl['size'] + 2047) & ~2047) <= 0x80070800  # OVL_FISH_BASE
+    fish = elf.sh[elf.byname['.FISH']]['addr']  # OVL_FISH_BASE (include/dw/memmap.h): read from the link, not copied here
+    assert evl['addr'] + ((evl['size'] + 2047) & ~2047) <= fish
     for name in ('modDrawLanguagePicker', 'modTickLanguagePicker',
                  'modRenderLanguagePicker', 'modDrawLanguageName',
                  'modShowLanguageError', 'modRenderLanguageError', 'modFlagRect',
-                 'MOD_FLAG_PALETTE', 'MOD_FLAG_OFFSET', 'MOD_FLAG_RUNS',
-                 'MOD_CHINESE_NAME', 'MOD_LANGUAGE_TITLES', 'MOD_LANGUAGE_TITLE_GLYPHS',
                  'drawOptionsText', 'renderOptionsMenu', 'modSetOption',
                  'modOptionValue', 'modOptionText', 'modOptionCount',
                  'modNoticeDraw', 'modNoticeRender', 'MOD_NOTICE_CACHE',
                  'modOptionLanguageName'):
         assert start <= symbols[name][0] < end, (name, symbols[name])
-    for name in ('modOptionBytes', 'MOD_NOTICE_TEXT'):
+    # the picker's flag and title tables moved from the EVL block to MENU with the eleventh language
+    for name in ('modOptionBytes', 'MOD_NOTICE_TEXT', 'MOD_FLAG_PALETTE', 'MOD_FLAG_OFFSET', 'MOD_FLAG_RUNS',
+                 'MOD_CHINESE_NAME', 'MOD_LANGUAGE_TITLES', 'MOD_LANGUAGE_TITLE_GLYPHS'):
         assert elf.sh[symbols[name][1]]['name'] == '.MENU', name
     for name in ('loadMenuOverlay', 'loadTitleMenuOverlays', 'modMenuVsBattle', 'MOD_LANGUAGE_NAMES'):
         assert elf.sh[symbols[name][1]]['name'] == '.main', name

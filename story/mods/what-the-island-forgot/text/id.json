@@ -53,7 +53,7 @@
   "gabumon.challenge.reward": "Received a {item Item.WhiteFang} and 1500 bits.",
   "digmon.challenge.intro1": "Back in my old tunnel. I'm not the Digmon you met down here long ago.",
   "digmon.challenge.intro2": "Building the Works made me strong. Much stronger. Let's see what your partner is worth now.",
-  "digmon.cart": "Sedang mengangkut tanah? Selesaikan dulu. Aku tidak akan ke mana-mana.",
+  "digmon.cart": "Hauling dirt? Finish that trip first. I'm not going anywhere.",
   "digmon.challenge.retry": "Back again? I'll be digging here all day. Ready this time?",
   "digmon.challenge.won": "Worth a whole district! I'll keep training. Take my spare drill.",
   "digmon.challenge.reward": "Received a {item Item.SteelDrill} and 2500 bits.",
@@ -543,7 +543,10 @@
   "record.kabuterimon": "In the Beetle Land gym, the bugs train to surpass one another.",
   "record.andromon": "In Factorial Town, a guardian waits to read repaired data with you.",
   "record.monzaemon": "In the Costume House hangs a toy suit. A sludgy partner could wear it.",
-  "record.nanimon": "You should check some isolated places you've been."
+  "record.nanimon": "You should check some isolated places you've been.",
+  "gate.hint.partner": "Mm, mm... There is something important I must tell you, my child. But your partner must grow stronger first.",
+  "gate.hint.old": "Mm, mm... The city thrives, my child. But some of the island's strongest old residents have yet to come home.",
+  "gate.hint.points": "Mm, mm... The city has grown, with so many new faces. But more of the island's old residents must return first."
  },
  "city.join": "{species} bergabung dengan kota!",
  "shop.deal.received": [
@@ -1089,6 +1092,9 @@
  "record.andromon": "Di Kota Factorial, seorang penjaga menunggu untuk membaca data yang sudah diperbaiki bersamamu.",
  "record.monzaemon": "Di Rumah Kostum tergantung baju mainan. Rekan yang berlendir mungkin bisa memakainya.",
  "record.nanimon": "Sebaiknya periksa lagi beberapa tempat terpencil yang pernah kamu datangi.",
+ "gate.hint.partner": "Mm, mm... Ada hal penting yang harus kukatakan padamu, anakku. Tapi pasanganmu harus tumbuh lebih kuat dulu.",
+ "gate.hint.old": "Mm, mm... Kota ini makmur, anakku. Tapi beberapa penghuni lama pulau yang paling kuat belum pulang.",
+ "gate.hint.points": "Mm, mm... Kota ini sudah tumbuh, dengan begitu banyak wajah baru. Tapi lebih banyak penghuni lama pulau harus kembali dulu.",
  "what-the-island-forgot.bbe10652": "{color 7}Jijimon {color 1}",
  "what-the-island-forgot.559b2a3c": "Jangan bunuh dia! Dia bukan dirinya sendiri!",
  "what-the-island-forgot.05a30d4d": "Tahan diri",
