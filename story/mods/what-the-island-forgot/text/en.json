@@ -1264,10 +1264,10 @@
  "mummymon.cem.thanks1": "Tight. Good. I can feel my legs.",
  "mummymon.cem.thanks2": "Years on this lawn. The neighbours only say \"bakke\".",
  "mummymon.cem.thanks3": "Is your city quiet at night? ...I'll take it.",
- "mummymon.zzz": "Zzz...",
- "mummymon.asleep": "Mummymon is asleep.",
+ "mummymon.zzz": "...Mmf. Resting.",
+ "mummymon.asleep": "Mummymon isn't moving.",
  "mummymon.sq.nobody": "Nobody about. Lovely.",
- "mummymon.sq.wraps": "Centarumon checks my wraps. I sleep on his bench. Fair.",
+ "mummymon.sq.wraps": "Centarumon checks my wraps. I rest by his bench. Fair.",
  "mummymon.sq.sukamon": "Sukamon said hello. I think it was hello.",
  "mummymon.sq.bandage": "That needs a {item Item.Bandage}. Don't look at me, I need mine.",
  "mummymon.challenge.intro1": "Hm. A lawn, a grave, night. I'm not the Mummymon you met here.",
@@ -1275,7 +1275,7 @@
  "mummymon.challenge.retry": "You again. I'll stay wound up all day. Ready?",
  "mummymon.challenge.won": "Ugh, I'm coming apart. I'll keep training... Here, take this {item Item.RestPillow}.",
  "mummymon.challenge.reward": "Received a {item Item.RestPillow} and 4000 bits.",
- "mummymon.rumour.who": "Hehe... the clinic bench is empty by day and the square's lawn by night: someone in long wraps is gone.",
+ "mummymon.rumour.who": "Hehe... nobody by the clinic bench by day, nobody on the square's lawn at night: someone in long wraps is gone.",
  "mummymon.rumour.where": "They say he waits in the hall of the big house past the graves.",
  "record.mummymon": "Where the graves are round, a night lawn holds someone coming apart. Bring cloth."
 }
