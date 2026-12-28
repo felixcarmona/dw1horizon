@@ -139,12 +139,12 @@ def challenge_bakemon():
                 leave()
 
 # Mummymon's recruit (species 334): by night, once Bakemon and Centarumon live in the city, he stands on this same slot: the spawn moves
-# the slot's map row to the left lawn beside the round grave, (-2169, 343), and he keeps the talk section of the challenge's Bakemon, who stands only when trigger 635 or the
+# the slot's map row to the left lawn beside the round grave, (-800, 1300), at the lawn's right edge where the fixed camera shows it, and he keeps the talk section of the challenge's Bakemon, who stands only when trigger 635 or the
 # challenger is Bakemon, and Mummymon only when neither holds (shares=True: one more presence rule on the slot). He is coming
 # apart; three Bandage hold him together and he asks to live in the city. No fight. He lives in the Clinic by day and on the
 # upper square by night (city/mummymon-*.py); beaten later he waits in the Grey Lord's Mansion hall (arcs/challenges/mummymon.py).
 # The talk is in this file because a section takes one replacement: both NPCs' handlers are tried in order here.
-mummymon = site.npc(Species.Mummymon, slot=7, shares=True, at=(-2169, 343),
+mummymon = site.npc(Species.Mummymon, slot=7, shares=True, at=(-800, 1300),
                     when=(clock.hour >= 19 or clock.hour <= 6) and recruited(Species.Bakemon) and recruited(Species.Centarumon)
                     and not recruited(Species.Mummymon) and not trigger(635) and challenger != CH_BAKEMON and not weather.mist)
 
@@ -169,6 +169,8 @@ def meet_mummymon():
         if ask(yes=t("mummymon.cem.give"), no=t("mummymon.cem.keep")):
             take(Item.Bandage, 3)
             say(t("mummymon.cem.thanks1"), t("mummymon.cem.thanks2"), t("mummymon.cem.thanks3"))
+            walk(-900, 450)
+            walk(-2000, 450)
             walk(-2000, -300)
             walk(-1900, -1200)
             walk(-700, -2400)
