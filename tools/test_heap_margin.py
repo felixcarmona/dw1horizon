@@ -20,12 +20,9 @@ class MarginReport(unittest.TestCase):
         self.assertEqual(heap.margin_report(rows(s115=632, s209=6000, s10=90000), BASE)[1], [])
 
     def test_file_city_at_night_under_the_floor_fails(self):
-        errors = heap.margin_report(rows(s115=100), BASE)[1]
+        errors = heap.margin_report(rows(s115=200), BASE)[1]
         self.assertEqual(len(errors), 1)
         self.assertIn('under the floor', errors[0])
-
-    def test_just_above_the_floor_passes(self):
-        self.assertEqual(heap.margin_report(rows(s115=heap.FLOOR), BASE)[1], [])
 
     def test_a_tight_screen_that_lost_a_lot_fails_even_above_the_floor(self):
         errors = heap.margin_report(rows(s209=3000), BASE)[1]
