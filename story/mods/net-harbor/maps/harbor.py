@@ -94,7 +94,8 @@ SCREENS = [
     {   # 302 Tavern (The Torn Net): one room on black, two tables and the stove, the door at the bottom
         'id': 302, 'name': 'tavern', 'file': 'TAVN01', 'donor': 'ROOM05A', 'blocks': (4, 3), 'regions': NEUTRAL, 'art': 'tavern.png', 'on_black': True,
         'floor': [[(75, 225), (250, 155), (270, 200), (350, 205), (445, 245), (300, 355), (200, 322)], rect(200, 320, 290, 372)],
-        'blocked': [rect(250, 120, 350, 200), rect(115, 210, 215, 275), rect(325, 200, 420, 255)],   # the stove, the left table, the right table
+        'blocked': [rect(250, 120, 350, 200), rect(115, 210, 215, 275), rect(325, 200, 420, 255),   # the stove, the left table, the right table
+                    rect(140, 168, 236, 218)],                                                       # the strip along the bar behind Octomon (he stands in its mouth)
         'labels': [('THE TORN NET', 40, 90), ('→ PLAZA', 300, 360)],
         'exits': [{'warp': 0, 'box': [200, 345, 290, 375], 'spawn': [255, 290], 'face': [255, 150], 'target': [301, 1]}],
     },
