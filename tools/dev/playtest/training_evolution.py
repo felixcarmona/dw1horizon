@@ -150,6 +150,18 @@ def block(e, out, label, timer, count, expected_target):
     e.run('shot', str(out / f'{label}-paused.png'))
     assert shot.read_bytes() == (out / f'{label}-paused.png').read_bytes(), 'pause was not stable'
     print(f'ok {label}: {got}/5 sessions, evoTimer {timer} -> {timer + got}', flush=True)
+    # The field tick can take the decision as soon as the stats box closes (the care clock runs again when training
+    # ends), so the roll is watched from before the box is closed: the evolution is the roll's last answer.
+    if expected_target != -1 and e.has('rollNaturalEvolutionTarget'):
+        e.run('lua', f'''
+          TE_ROLL={{target=-1}}
+          TE_ROLL.bp=PCSX.addBreakpoint({e.A('rollNaturalEvolutionTarget')},'Exec',4,'training-roll',function()
+            TE_ROLL.ret=PCSX.addBreakpoint(PCSX.getRegisters().GPR.n.ra,'Exec',4,'training-roll-return',function()
+              TE_ROLL.target=PCSX.getRegisters().GPR.n.v0
+              TE_ROLL.ret:remove()
+            end)
+          end)
+        ''')
     e.run('resume')
     # Close the stats box and let the real field tick take the decision.
     for _ in range(100):
@@ -161,16 +173,6 @@ def block(e, out, label, timer, count, expected_target):
         raise AssertionError(f'{label}: training did not return field control')
     if expected_target != -1:
         # The eligibility preview does not choose the eventual random outcome.
-        if e.has('rollNaturalEvolutionTarget'):
-            e.run('lua', f'''
-              TE_ROLL={{target=-1}}
-              TE_ROLL.bp=PCSX.addBreakpoint({e.A('rollNaturalEvolutionTarget')},'Exec',4,'training-roll',function()
-                TE_ROLL.ret=PCSX.addBreakpoint(PCSX.getRegisters().GPR.n.ra,'Exec',4,'training-roll-return',function()
-                  TE_ROLL.target=PCSX.getRegisters().GPR.n.v0
-                  TE_ROLL.bp:remove(); TE_ROLL.ret:remove()
-                end)
-              end)
-            ''')
         e.gs('set', 'gametime_running=1')
         for _ in range(180):
             if e.has('rollNaturalEvolutionTarget'):
@@ -181,6 +183,7 @@ def block(e, out, label, timer, count, expected_target):
             e.wait(.25)
         else:
             raise AssertionError(f'{label}: did not evolve to {expected_target}')
+        e.run('lua', 'if TE_ROLL and TE_ROLL.bp then TE_ROLL.bp:remove() end')
         e.run('shot', str(out / f'{label}-evolved.png'))
         print(f'ok {label}: field tick really evolved to {expected_target}', flush=True)
 
@@ -233,13 +236,17 @@ def main():
             assert call(e, 'modTrainStopReason', 600, 70) == reason
         print('ok Fresh: previews preserve timer; below/at/past due checks pass', flush=True)
 
+        # Megadramon -> Machinedramon (an imported Mega: the pair waits the Mega hours, 120, not the Ultimate's 48).
+        # An Ultimate's stop keeps its first-hour window (the Ultimate's 48), so the stop never fires for this pair;
+        # the field tick evolves it at its own hourly check.
         prepare(e, base, 54, 48, True)
-        assert call(e, 'getNaturalEvolutionTarget', 54) == 115
-        assert call(e, 'modTrainStopReason', 600, 70) == 6
-        e.poke('PARTNER_PARA+0x56', struct.pack('<h', 49))
-        assert call(e, 'getNaturalEvolutionTarget', 54) == 115
+        assert call(e, 'getNaturalEvolutionTarget', 54) == 0xffffffff
         assert call(e, 'modTrainStopReason', 600, 70) == 0
-        print('ok Ultimate: Machinedramon pair; stop only at the due hour', flush=True)
+        for timer in (119, 120, 121):
+            e.poke('PARTNER_PARA+0x56', struct.pack('<h', timer))
+            assert call(e, 'getNaturalEvolutionTarget', 54) == (115 if timer >= 120 else 0xffffffff)
+            assert call(e, 'modTrainStopReason', 600, 70) == 0
+        print('ok Ultimate: Machinedramon pair waits the Mega hours; no training stop for it', flush=True)
     finally:
         e.stop()
 

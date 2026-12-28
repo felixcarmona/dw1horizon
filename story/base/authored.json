@@ -662,9 +662,9 @@
       "reason": "the prizes of the thirteen cups after the original's (23 to 35); the prizes of the Dragon's Roar and Jungle Troopers cups (36, 37); the prizes of the Dark, Holy and Aqua cups (38 to 40); the prizes of the Blade and Gaia cups (41 and 42); the prize of the Aberration Cup (43); the Champion, Ultimate and Mega cups (24 to 26) have no prizes; the purse of the attribute cups follows the partner's stage (3000, 3500, 4000, 5000 Bits)"
     },
     "names.dws": {
-      "original_sha256": "6fa1986e94ac697d4587807fd924e6adba7fe952832a995c6d317c51ea77a208",
-      "authored_sha256": "f4c5318b429b30468ba38cec644976c880b5480103f14056028255256f141ef3",
-      "reason": "Names of the curling cup variables (the match format and the chips kept for the player) and of the card duel's (the rival, the result and the rivals beaten); the won flags of the Grade E, Aberration, Beetle and Version H cups; the Elecmon news told-flag (the story bit 0x9042) now named apart from the Attribute Cups medal's trigger"
+      "original_sha256": "580385016805a0043bc5cf67fbf99b83bad154390b8dd63b9cb0240beae2d961",
+      "authored_sha256": "7fb7b59ae746c174a8d525189a118a0f7ea1876f88cc3cc06d911638e52151dd",
+      "reason": "Names of the curling cup variables (the match format and the chips kept for the player) and of the card duel's (the rival, the result and the rivals beaten); the won flags of the Grade E, Aberration, Beetle and Version H cups; the Elecmon news told-flag (the story bit 0x9042) now named apart from the Attribute Cups medal's trigger; the File City Bakemon's Torn Tatter gift is given once (a story bit)"
     },
     "zones/libraries/s206/script.py": {
       "original_sha256": "b18476adbf1d1e5ceb728eb9c591591790f3374d6fe4a9cee268515a756d1b7c",
@@ -715,6 +715,11 @@
       "original_sha256": "984985119257269738789b8016a42d79f8fe035765f98f4c4cea61c85b1b0d31",
       "authored_sha256": "078d0bb6c84529cc32c9687afce31b96ca0da08c6c2568fd07e16c894003400e",
       "reason": "Jungle Mojyamon species rename applied by hand (Species.JungleMojyamon); the NPC variables keep their j_mojyamon spelling"
+    },
+    "zones/file-city/s163-180-181-182/script.py": {
+      "original_sha256": "eebba60bad330c96789e2fd77f10f5ca808dbba60f12599342ea963c0150114c",
+      "authored_sha256": "4cd266dfb957997e3bd158628fdaa10437a633f22204004c01f27414a26c39d4",
+      "reason": "File City Bakemon gives one Torn Tatter on the first talk, and a Bakemon partner translates what he says"
     }
   }
 }
