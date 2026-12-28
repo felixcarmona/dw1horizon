@@ -755,5 +755,7 @@
  "make.failed": "Installer tidak bisa dibuat: {detail}",
  "make.foot": "Isinya salinan game milikmu sendiri: simpan untuk dirimu sendiri. Browser ini hanya menyimpan yang terakhir dibuat.",
  "web.title": "Atau buat di sini, di browsermu",
- "web.lead": "Tidak perlu memasang apa pun, tapi jauh lebih lambat. Hasilnya disk dan installer yang sama."
+ "web.lead": "Tidak perlu memasang apa pun, tapi jauh lebih lambat. Hasilnya disk dan installer yang sama.",
+ "beta.banner": "Ada beta, {tag}, untuk penguji. Pembuat di halaman ini masih membuat game stabil. {link}",
+ "beta.link": "Ambil beta {tag} dari halaman rilisnya"
 }

@@ -755,5 +755,7 @@
  "make.failed": "Der Installer konnte nicht erstellt werden: {detail}",
  "make.foot": "Er enthält deine eigene Kopie des Spiels: Behalte sie für dich. Dieser Browser behält nur den zuletzt erstellten.",
  "web.title": "Oder baue es hier, in deinem Browser",
- "web.lead": "Nichts zu installieren, aber viel langsamer. Es entstehen dieselbe Disc und dieselben Installer."
+ "web.lead": "Nichts zu installieren, aber viel langsamer. Es entstehen dieselbe Disc und dieselben Installer.",
+ "beta.banner": "Eine Beta, {tag}, ist für Tester da. Der Builder auf dieser Seite erstellt weiterhin das stabile Spiel. {link}",
+ "beta.link": "Die Beta {tag} auf ihrer Release-Seite holen"
 }

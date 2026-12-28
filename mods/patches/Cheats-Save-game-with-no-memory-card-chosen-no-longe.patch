@@ -1,0 +1,38 @@
+From adca8676c81e66c37aa5c9767b6159d8cdeb2cc5 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Mon, 28 Dec 2026 10:28:03 +0000
+Subject: [PATCH] Cheats: Save game with no memory card chosen no longer
+ freezes
+
+A game started with NO MEMORY CARD has no card or slot, and Cheats > Save game sent the menu to the title's card picker (menu 0xA). That picker, the no-card question (0x13) and the first title menu are drawn by code placed in EVL (title_ui), which the world does not keep: the draw ran whatever sat at that address and looped writing bytes. The save now starts at the card check (0xC) of the card that is in, slot 1 first, after letting the menu's poll see both slots; with none, the card error shows and the menu closes. Any return to the picker or the no-card question (a cancel at the slot list, a full card) closes the menu like the title did.
+---
+ src/main/mod_lab_menu.inc | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/src/main/mod_lab_menu.inc b/src/main/mod_lab_menu.inc
+index 8a588ad3..b88f46de 100644
+--- a/src/main/mod_lab_menu.inc
++++ b/src/main/mod_lab_menu.inc
+@@ -551,11 +551,16 @@ static void modLabCardMenu(int32_t action)
+     CHECKED_MEMORY_CARD = 0x10; CURRENT_MENU = -2;
+     MAIN_MENU_ACTION = action == 1 ? 0 : 1;
+     MEMORY_CARD_OPERATION = 0;
+-    TARGET_MENU = action == 2 ? 0x14 : oldCard < 0 || oldSlot < 0 ? 0xA : 0x29;
++    TARGET_MENU = action == 2 ? 0x14 : oldCard < 0 || oldSlot < 0 ? 0xC : 0x29;
++    /* No card chosen yet (a game started without one): the title's card picker (0xA) and its no-card question (0x13)
++     * are drawn by code that lives in EVL (title_ui), which the world does not keep: the draw ran whatever sat there.
++     * Check slot 1's card instead (0xC); the slot list that follows is MENU's own. */
++    if (TARGET_MENU == 0xC) MEMORY_CARD_ID = 0;
+     addObject(5000, 0, NULL, (RenderFunction)renderMainMenu);
+     while (CURRENT_MENU != -1) {
+-        /* The title/new-game branches are exits here, never a request to start over. */
+-        if (TARGET_MENU == 0 || (action == 1 && TARGET_MENU == 0x13)) TARGET_MENU = 9;
++        /* The title/new-game branches are exits here, never a request to start over; the card picker and the no-card
++         * question (a cancel or an error that returns to them) are title-only, so they close the menu too. */
++        if (TARGET_MENU == 0 || TARGET_MENU == 0xA || TARGET_MENU == 0x13) TARGET_MENU = 9;
+         pollInputMenu(); tickMainMenu(); pauseFrame();
+     }
+     removeObject(5000, 0);
+-- 
+2.55.0
+

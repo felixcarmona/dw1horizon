@@ -54,7 +54,7 @@ static int asked;   /* the button whose key was asked for last */   /* S_KEYS: a
 
 typedef struct { int icon, icon2, action, word; } Card;
 enum { A_CONTINUE = 100, A_CONTROLS, A_CARD, A_CHECK, A_NEW, A_SETTINGS, A_RESOLUTION, A_TSIZE, A_TALPHA, A_ASPECT, A_STICK,
-       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_SPEED, A_AUTOUPD, A_AUTO_YES, A_AUTO_NO, A_VOLUME, A_AUTOPAUSE, A_AUTORES, A_FFSOUND, A_EXTRA, A_SHOWFPS, A_PGXP, A_TAP, A_XBR, A_SHOT, A_DIAG, A_LANGUAGE, A_EDIT, A_SEC_DISPLAY, A_SEC_GAME, A_SEC_TOUCH, A_SEC_SYSTEM, A_ORIENT, A_PORTALS, A_PRESET /* + KEYS_ */,
+       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_SPEED, A_AUTOUPD, A_BETA, A_AUTO_YES, A_AUTO_NO, A_VOLUME, A_AUTOPAUSE, A_AUTORES, A_FFSOUND, A_EXTRA, A_SHOWFPS, A_PGXP, A_TAP, A_XBR, A_SHOT, A_DIAG, A_LANGUAGE, A_EDIT, A_SEC_DISPLAY, A_SEC_GAME, A_SEC_TOUCH, A_SEC_SYSTEM, A_ORIENT, A_PORTALS, A_PRESET /* + KEYS_ */,
        A_SCALE = 200 /* + N */, A_WIDE = 250 /* + WIDE_ */, A_SIZE = 300 /* + percent */, A_ALPHA = 500 /* + percent */, A_SPEEDX = 700 /* + 1, 2 or 4 */, A_VOLX = 900 /* + percent */, A_YN = 1100 /* + 2 * YN_ setting + 0 yes, 1 no */, A_FILTERX = 1200 /* + FILTER_ */, A_LANGX = 1300 /* + LANG_, or + 99 for AUTO */, A_STICKX = 1400 /* + 0 D-pad, + 1 joystick, + 2 both */, A_ORIENTX = 1500 /* + ORIENT_ */, A_PORTALSX = 1600 /* + 0 full, 1 soft, 2 pool only */ };
 enum { YN_PAUSE, YN_RES, YN_PGXP, YN_TAP };
 static const Card main_cards[] = {{I_PLAY, -1, A_CONTINUE, T_RESUME}, {I_GAMEPAD, I_KEYBOARD, A_CONTROLS, T_CONTROLS},
@@ -158,6 +158,8 @@ static const Card update_cards[] = {{I_IMPORT, -1, MENU_UPDATE_START, T_UPDATE},
 static const Card autoupd_card = {I_IMPORT, -1, A_AUTOUPD, T_AUTO_UPDATE};
 static const Card autoupd_cards[] = {{I_CHECK, -1, A_AUTO_YES, T_YES}, {I_FAIL, -1, A_AUTO_NO, T_NO}};
 int menu_auto_update = 1;
+static const Card beta_card = {I_IMPORT, -1, A_BETA, T_BETA_UPDATES};   /* BETA UPDATES: a tester's switch, YES / NO like the toggles */
+int menu_beta = 0;
 static bool bg_ready; static int bg_percent = -1;   /* the background download (menu_set_update_state) */
 void menu_set_update_state(bool ready, int percent) { bg_ready = ready; bg_percent = percent; }
 static const Card cancel_cards[] = {{I_FAIL, -1, MENU_UPDATE_CANCEL, T_CANCEL}};
@@ -245,10 +247,10 @@ static const Card *cards(int *n) {
     *n = 5; return sc;
   }
   case S_SEC_SYSTEM: {
-    static Card sc[5];
+    static Card sc[6];
     int k = 0;
     sc[k++] = (Card){T_LN_EN + lang_current, -1, A_LANGUAGE, T_LANGUAGE};
-    if (updater) sc[k++] = autoupd_card;
+    if (updater) { sc[k++] = autoupd_card; sc[k++] = beta_card; }
     sc[k++] = shot_card;
     sc[k++] = diag_card;
     *n = k; return sc;
@@ -308,9 +310,9 @@ static int list_title(void) {
   }
   return -1;
 }
-static bool is_toggle(int action) { return action == A_FFSOUND || action == A_EXTRA || action == A_AUTOPAUSE || action == A_AUTORES || action == A_SHOWFPS || action == A_PGXP || action == A_AUTOUPD; }
+static bool is_toggle(int action) { return action == A_FFSOUND || action == A_EXTRA || action == A_AUTOPAUSE || action == A_AUTORES || action == A_SHOWFPS || action == A_PGXP || action == A_AUTOUPD || action == A_BETA; }
 static int toggle_value(int action) {
-  return action == A_FFSOUND ? menu_ff_sound : action == A_EXTRA ? overlay_touch_extra : action == A_AUTOPAUSE ? menu_auto_pause : action == A_AUTORES ? menu_auto_res : action == A_SHOWFPS ? menu_show_fps : action == A_PGXP ? menu_pgxp : menu_auto_update;
+  return action == A_FFSOUND ? menu_ff_sound : action == A_EXTRA ? overlay_touch_extra : action == A_AUTOPAUSE ? menu_auto_pause : action == A_AUTORES ? menu_auto_res : action == A_SHOWFPS ? menu_show_fps : action == A_PGXP ? menu_pgxp : action == A_BETA ? menu_beta : menu_auto_update;
 }
 /* the word that says what a row is set to now (-1: none) */
 static int row_value(int action) {
@@ -321,7 +323,7 @@ static int row_value(int action) {
   case A_ASPECT: return wide_cards[menu_wide].icon;
   case A_SPEED: return menu_speed == 4 ? T_X4 : menu_speed == 2 ? T_X2 : T_X1;
   case A_VOLUME: return menu_volume <= 0 ? T_MUTE : menu_volume < 38 ? T_V25 : menu_volume < 63 ? T_V50 : menu_volume < 88 ? T_V75 : T_V100;
-  case A_FFSOUND: case A_EXTRA: case A_AUTOPAUSE: case A_AUTORES: case A_SHOWFPS: case A_PGXP: case A_AUTOUPD: return toggle_value(action) ? T_YES : T_NO;
+  case A_FFSOUND: case A_EXTRA: case A_AUTOPAUSE: case A_AUTORES: case A_SHOWFPS: case A_PGXP: case A_AUTOUPD: case A_BETA: return toggle_value(action) ? T_YES : T_NO;
   case A_XBR: return xbr_cards[menu_filter].word;
   case A_ORIENT: return orient_cards[menu_orient].word;
   case A_PORTALS: return portals_cards[menu_portals].word;
@@ -699,6 +701,7 @@ static int act(int i) {
   case A_AUTOPAUSE: menu_auto_pause = !menu_auto_pause; return MENU_AUTOPAUSE;   /* a yes/no: it switches where it is */
   case A_AUTORES: menu_auto_res = !menu_auto_res; return MENU_AUTORES;
   case A_SHOWFPS: menu_show_fps = !menu_show_fps; return MENU_SHOWFPS;
+  case A_BETA: menu_beta = !menu_beta; return MENU_BETA;
   case A_PGXP: menu_pgxp = !menu_pgxp; return MENU_GRAPHICS;
   case A_TAP: go(S_TAP); return MENU_NONE;
   case A_XBR: go(S_XBR); return MENU_NONE;

@@ -151,25 +151,33 @@ public class HorizonActivity extends SDLActivity {
                         repo = s.hasNextLine() ? s.nextLine().trim() : "";
                     }
                     if (repo.isEmpty()) return;
-                    HttpURLConnection c = (HttpURLConnection) new URL(
-                        "https://api.github.com/repos/" + repo + "/releases/latest").openConnection();
-                    c.setConnectTimeout(10000); c.setReadTimeout(10000);
-                    c.setRequestProperty("Accept", "application/vnd.github+json");
-                    if (c.getResponseCode() != 200) return;
-                    String body;
-                    try (Scanner s = new Scanner(c.getInputStream(), "UTF-8")) {
-                        body = s.useDelimiter("\\A").hasNext() ? s.next() : "";
+                    // BETA UPDATES (a tester's setting): the newest published release, a beta included; with nothing
+                    // answered, the stable release below, as everyone gets it
+                    String found = BetaChannel.on(HorizonActivity.this) ? BetaChannel.newest(repo) : null;
+                    if (found == null) {
+                        HttpURLConnection c = (HttpURLConnection) new URL(
+                            "https://api.github.com/repos/" + repo + "/releases/latest").openConnection();
+                        c.setConnectTimeout(10000); c.setReadTimeout(10000);
+                        c.setRequestProperty("Accept", "application/vnd.github+json");
+                        if (c.getResponseCode() != 200) return;
+                        String body;
+                        try (Scanner s = new Scanner(c.getInputStream(), "UTF-8")) {
+                            body = s.useDelimiter("\\A").hasNext() ? s.next() : "";
+                        }
+                        Matcher m = Pattern.compile("\"tag_name\"\\s*:\\s*\"([^\"]+)\"").matcher(body);
+                        if (!m.find()) return;
+                        found = m.group(1);
                     }
-                    Matcher m = Pattern.compile("\"tag_name\"\\s*:\\s*\"([^\"]+)\"").matcher(body);
-                    if (!m.find()) return;
-                    int[] a = versionKey(m.group(1)), b = versionKey(mine);
+                    int[] a = versionKey(found), b = versionKey(mine);
                     if (a == null || b == null) return;
+                    String offered = "";   // a release is offered only when newer than this app: a promoted beta is not
                     for (int i = 0; i < 3; i++) {
                         if (a[i] != b[i]) {
-                            if (a[i] > b[i]) newVersion = m.group(1);
-                            return;
+                            if (a[i] > b[i]) offered = found;
+                            break;
                         }
                     }
+                    newVersion = offered;
                 } catch (Exception e) {
                     // offline, or GitHub refused: no notice
                 } finally {

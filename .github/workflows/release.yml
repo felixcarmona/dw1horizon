@@ -176,6 +176,7 @@ jobs:
           done
           node web/test/langs.mjs http://127.0.0.1:8765/
           node web/test/desktop.mjs http://127.0.0.1:8765/
+          node web/test/beta.mjs http://127.0.0.1:8765/
       - uses: actions/upload-artifact@v4
         with:
           name: release-metadata

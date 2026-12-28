@@ -10,6 +10,10 @@ selftest              5400  tools/selftest.sh
 gate-heap              300  $PY tools/heapcheck.py $EXE.elf.map
 gate-residency         600  $PY tools/overlay_residency_check.py $EXE.elf
 gate-script-buffers    300  $PY tools/script_buffers.py $CHECKOUT/build/nightly
+# what the game data lost or renumbered since the last release (a slot, flag or id an old save can still hold)
+data-diff              300  $PY tools/data_diff.py
+# the save corpus holds a card made on the last published release
+corpus-last-release    300  $PY tools/dev/saves/releases.py check --require-release $(git describe --tags --abbrev=0 --match 'v*')
 #
 # --- emulator, states built by the test or taken from the published-save corpus
 # a whole life from the title: new game, food, a real wild fight, evolution, the save machine, a reboot from that card
@@ -26,16 +30,25 @@ quick-care            3600  $PY tools/dev/playtest/quick_care.py $DISC --exe $EX
 quick-care-after-battle 3600 $PY tools/dev/playtest/quick_care_loading.py $DISC --exe $EXE --card tools/dev/saves/corpus/20261105-v0.0.6.mcd --out $OUT --port $PORT --ram 2
 # a released card loaded cold, history, recruits and placements kept, saved again and loaded again
 save-upgrade-roundtrip 3600 $PY tools/dev/playtest/save_upgrade.py $DISC --exe $EXE --card tools/dev/saves/corpus/20261105-v0.0.6.mcd --out $OUT --port $PORT --roundtrip
+# the x5 gym stops when an evolution is due (rookie and champion cases)
+gym-training-evolution 3600 $PY tools/dev/playtest/training_evolution.py $DISC --exe $EXE --out $OUT --port $PORT
+# cold animation clips on 2 MB: each one starts, also after a resident clip replaced it
+cold-clip-cache       3600  $PY tools/dev/playtest/cold_cache.py $DISC --exe $EXE --out $OUT --port $PORT
 hawkmon-stone-bridge  1800  $PY tools/dev/playtest/hawkmon_stone_bridge.py $DISC --exe $EXE --port $PORT --out $OUT --card tools/dev/saves/corpus/20261105-v0.0.6.mcd
-# every published release's card: Continue on this disc, compare RAM, save again (the cards carry other languages)
-full-published-saves  3600  $PY tools/dev/saves/releases.py emu $DISC --exe $EXE --port $PORT --work $OUT
+# every published release's card: Continue on this disc, compare RAM, tour the menus and both gyms, save again
+# (the cards carry other languages)
+full-published-saves  5400  $PY tools/dev/saves/releases.py emu $DISC --exe $EXE --port $PORT --work $OUT
+# a real fight, then New Game Plus and its quiz, the opening and File City (the 0.0.12 hang)
+ngplus-after-fight    3600  $PY tools/dev/playtest/ngplus_after_fight.py $DISC --exe $EXE --out $OUT --port $PORT
+# a recruit (Kotemon), then gym training: Brains and HP sessions end (the 0.0.15 Brains freeze)
+recruit-then-gym      3600  $PY tools/dev/playtest/recruit_then_gym.py $DISC --exe $EXE --out $OUT --port $PORT
+# a menu opened and its tabs visited (Cards included), then a quick battle in the field (the 0.0.12 blocker)
+menu-then-quick-battle 3600  $PY tools/dev/playtest/menu_then_quick_battle.py $DISC --exe $EXE --out $OUT --port $PORT
 full-boot-check       1800  EMU_PORT=$PORT $PY tools/dev/playtest/boot_check.py $DISC $EXE
 #
 # --- red on current main when this file was made, left out so the suite starts green (see the report of that day):
-#stale cold_cache.py        "replaced by a resident clip" is False (cold clip cache after a resident clip)
-#stale training_evolution.py "rookie-qualified: did not evolve to -1" (the champion and rookie cases without a target pass)
 #stale new_game_partner.py  title/language selection timed out on an English-only build: retry on a full build, then add as full-
 #
-# --- wanted, not built yet (no playtest chains these states): a real fight, then New Game Plus and its quiz;
-# a recruit, then training; a menu opened, then a quick battle; load a v0.0.12 save on a gym screen, then train;
-# old-save checks, a wine check of the Windows app and the class audits are being added by other work.
+# --- loading a v0.0.12 save on a gym screen and then training has no test of its own: full-published-saves
+# tours the menus and trains in both gyms from every published card, which approximates it.
+# The Windows app is checked on each pull request (desktop.yml) and by windows_wine_check.py --release at a cut.

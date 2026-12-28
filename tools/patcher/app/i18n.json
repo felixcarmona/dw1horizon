@@ -71,7 +71,8 @@
   "app.pbpSpace": "PBP conversion needs at least 700 MB of free space in the app cache.",
   "app.convertingChd": "Converting CHD {file}: {pct} %",
   "app.chdUnsupported": "CHD not supported: {reason}",
-  "app.chdSpace": "CHD conversion needs at least 700 MB of free space in the app cache."
+  "app.chdSpace": "CHD conversion needs at least 700 MB of free space in the app cache.",
+  "app.beta": "Take beta releases (testers): the newest release, a beta included"
  },
  "es": {
   "app.title": "Horizon Patcher",
@@ -145,7 +146,8 @@
   "app.pbpSpace": "La conversión PBP necesita al menos 700 MB libres en la caché de la aplicación.",
   "app.convertingChd": "Convirtiendo CHD {file}: {pct} %",
   "app.chdUnsupported": "CHD no compatible: {reason}",
-  "app.chdSpace": "La conversión CHD necesita al menos 700 MB libres en la caché de la aplicación."
+  "app.chdSpace": "La conversión CHD necesita al menos 700 MB libres en la caché de la aplicación.",
+  "app.beta": "Recibir versiones beta (probadores): la versión más nueva, aunque sea beta"
  },
  "pt-br": {
   "app.title": "Horizon Patcher",
@@ -219,7 +221,8 @@
   "app.pbpSpace": "A conversão PBP precisa de pelo menos 700 MB livres no cache do aplicativo.",
   "app.convertingChd": "Convertendo CHD {file}: {pct} %",
   "app.chdUnsupported": "CHD não suportado: {reason}",
-  "app.chdSpace": "A conversão CHD precisa de pelo menos 700 MB livres no cache do aplicativo."
+  "app.chdSpace": "A conversão CHD precisa de pelo menos 700 MB livres no cache do aplicativo.",
+  "app.beta": "Receber versões beta (testadores): a versão mais nova, mesmo beta"
  },
  "fr": {
   "app.title": "Horizon Patcher",
@@ -293,7 +296,8 @@
   "app.pbpSpace": "La conversion PBP nécessite au moins 700 Mo libres dans le cache de l’application.",
   "app.convertingChd": "Conversion CHD de {file} : {pct} %",
   "app.chdUnsupported": "CHD non pris en charge : {reason}",
-  "app.chdSpace": "La conversion CHD nécessite au moins 700 Mo libres dans le cache de l’application."
+  "app.chdSpace": "La conversion CHD nécessite au moins 700 Mo libres dans le cache de l’application.",
+  "app.beta": "Recevoir les versions bêta (testeurs) : la version la plus récente, bêta comprise"
  },
  "de": {
   "app.title": "Horizon Patcher",
@@ -367,7 +371,8 @@
   "app.pbpSpace": "Die PBP-Konvertierung benötigt mindestens 700 MB freien Speicher im App-Cache.",
   "app.convertingChd": "CHD {file} wird konvertiert: {pct} %",
   "app.chdUnsupported": "CHD nicht unterstützt: {reason}",
-  "app.chdSpace": "Die CHD-Konvertierung benötigt mindestens 700 MB freien Speicher im App-Cache."
+  "app.chdSpace": "Die CHD-Konvertierung benötigt mindestens 700 MB freien Speicher im App-Cache.",
+  "app.beta": "Beta-Versionen erhalten (Tester): die neueste Version, auch eine Beta"
  },
  "it": {
   "app.title": "Horizon Patcher",
@@ -441,7 +446,8 @@
   "app.pbpSpace": "La conversione PBP richiede almeno 700 MB liberi nella cache dell’app.",
   "app.convertingChd": "Conversione CHD di {file}: {pct} %",
   "app.chdUnsupported": "CHD non supportato: {reason}",
-  "app.chdSpace": "La conversione CHD richiede almeno 700 MB liberi nella cache dell’app."
+  "app.chdSpace": "La conversione CHD richiede almeno 700 MB liberi nella cache dell’app.",
+  "app.beta": "Ricevi le versioni beta (tester): la versione più recente, anche beta"
  },
  "ja": {
   "app.title": "Horizon Patcher",
@@ -515,7 +521,8 @@
   "app.pbpSpace": "PBPの変換にはアプリのキャッシュに700 MB以上の空き容量が必要です。",
   "app.convertingChd": "CHD {file} を変換中: {pct} %",
   "app.chdUnsupported": "未対応のCHD: {reason}",
-  "app.chdSpace": "CHDの変換にはアプリのキャッシュに700 MB以上の空き容量が必要です。"
+  "app.chdSpace": "CHDの変換にはアプリのキャッシュに700 MB以上の空き容量が必要です。",
+  "app.beta": "ベータ版を受け取る（テスター用）：最新版（ベータを含む）"
  },
  "ca": {
   "app.title": "Horizon Patcher",
@@ -589,7 +596,8 @@
   "app.pbpSpace": "La conversió PBP necessita almenys 700 MB lliures a la memòria cau de l’aplicació.",
   "app.convertingChd": "Convertint CHD {file}: {pct} %",
   "app.chdUnsupported": "CHD no compatible: {reason}",
-  "app.chdSpace": "La conversió CHD necessita almenys 700 MB lliures a la memòria cau de l’aplicació."
+  "app.chdSpace": "La conversió CHD necessita almenys 700 MB lliures a la memòria cau de l’aplicació.",
+  "app.beta": "Rebre versions beta (provadors): la versió més nova, encara que sigui beta"
  },
  "zh-hans": {
   "app.title": "Horizon Patcher",
@@ -663,7 +671,8 @@
   "app.pbpSpace": "PBP转换需要在应用缓存中保留至少700 MB可用空间。",
   "app.convertingChd": "正在转换CHD {file}：{pct} %",
   "app.chdUnsupported": "不支持的CHD：{reason}",
-  "app.chdSpace": "CHD转换需要在应用缓存中保留至少700 MB可用空间。"
+  "app.chdSpace": "CHD转换需要在应用缓存中保留至少700 MB可用空间。",
+  "app.beta": "接收测试版（测试人员）：最新版本，包括测试版"
  },
  "zh-hant": {
   "app.title": "Horizon Patcher",
@@ -737,7 +746,8 @@
   "app.pbpSpace": "PBP轉換需要在程式快取中保留至少700 MB可用空間。",
   "app.convertingChd": "正在轉換CHD {file}：{pct} %",
   "app.chdUnsupported": "不支援的CHD：{reason}",
-  "app.chdSpace": "CHD轉換需要在程式快取中保留至少700 MB可用空間。"
+  "app.chdSpace": "CHD轉換需要在程式快取中保留至少700 MB可用空間。",
+  "app.beta": "接收測試版（測試人員）：最新版本，包括測試版"
  },
  "id": {
   "app.title": "Horizon Patcher",
@@ -811,6 +821,7 @@
   "app.pbpSpace": "Mengubah PBP perlu ruang kosong minimal 700 MB di cache app.",
   "app.convertingChd": "Mengubah CHD {file}: {pct} %",
   "app.chdUnsupported": "CHD tidak didukung: {reason}",
-  "app.chdSpace": "Mengubah CHD perlu ruang kosong minimal 700 MB di cache app."
+  "app.chdSpace": "Mengubah CHD perlu ruang kosong minimal 700 MB di cache app.",
+  "app.beta": "Terima rilis beta (penguji): rilis terbaru, termasuk beta"
  }
 }

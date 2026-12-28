@@ -479,9 +479,10 @@ def start_new_game_plus(r):
     r.warp(218)
     e.gs('move', '-650', '-550')
     e.wait(1)
-    # the machine's rows: Use it / Rebirth / New Game+ / Don't use it; Jijimon explains, offers Start again / Not yet
-    # and asks once more. Each choice is read from the game (a fixed run of presses lost its place after the ending)
-    picks = [2, 0, 0]
+    # the machine's rows: Save game / Battle records / Rebirth / Exit, then behind Rebirth: Rebirth / New Game+ / Exit;
+    # Jijimon explains, offers Start again / Not yet and asks once more. Each choice is read from the game (a fixed run
+    # of presses lost its place after the ending)
+    picks = [2, 1, 0, 0]
     start = (r.screen(), e.peek('MAIN_STATE', 'b'))
     for _ in range(80):
         ram = e.ram()

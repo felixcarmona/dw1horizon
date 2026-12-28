@@ -417,7 +417,10 @@ either end (patch 0287). This also applies to the parameter list. The numeric
 editor keeps the adjustment controls described above.
 Choosing a destination performs the action through the normal idle/model guards.
 
-Save/load retains the native memory-card flow and its confirmations. The saved
+Save/load retains the native memory-card flow and its confirmations. A game started
+without a memory card has no card or slot: Save game then checks the card in slot 1
+and offers its slots, or shows the card error when there is none, and never
+opens the title's card picker, whose drawing code is not loaded in the world. The saved
 CHEATS option occupies bit 0 of byte 12 of the options extension; its title-header
 copy uses the high bit of the options count. SELECT SHORTCUTS is bit 1 of that byte
 and has no header copy: it is not a row of OPTIONS, so the loaded save always decides
