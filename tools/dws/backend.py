@@ -991,24 +991,42 @@ def place_digimon(comp, mh, report):
     pres = (comp.city or {}).get('presence') or {}
     used_rules = set()
 
-    def spawn_lines(screen, slot, dig, ln):
+    def spawn_lines(screen, slot, dig, ln, shared=False, retype=False, pos=None):
         """LOAD_DIGIMON + SET_DIGIMON of a slot this program adds; with a `city { presence }` rule for the slot, under its condition."""
-        rule = next((r for r in (pres.get(screen) or {}).get('npcs', []) if r[0] == slot), None)
+        rules = [r for r in (pres.get(screen) or {}).get('npcs', []) if r[0] == slot]
+        rule = next((r for r in rules if r[1] == dig), rules[0] if rules else None)     # (a shared slot has one rule per species)
         if rule is None:
-            return f'    LOAD_DIGIMON {dig}\n    SET_DIGIMON {dig}, {slot}, 1\n'
+            where = f'    SET_WREG w56, {pos[0] & 0xFFFF}\n    SET_WREG w57, {pos[1] & 0xFFFF}\n' if pos else ''
+            return f'    LOAD_DIGIMON {dig}\n{where}    SET_DIGIMON {dig}, {slot}, {1 | (128 if retype else 0) | (64 if pos else 0)}\n'
         _, sp, talk, cnd = rule; used_rules.add((screen, slot))
+        if retype: talk = int(talk) | 128 | (64 if pos else 0)      # bit 7: the engine gives the slot's map row this species (scriptSetDigimon), or it refuses the spawn
         if sp != dig:
             raise BackendError(f'screen {screen} slot {slot}: the presence rule names species {sp}, place() puts {dig}', ln)
         if (pres.get(screen) or {}).get('lets'):
             raise BackendError(f'screen {screen}: a presence rule with `let` names is check-only; write the condition in the npc line')
-        body = f'    LOAD_DIGIMON {dig}\n    SET_DIGIMON {dig}, {slot}, {talk}\n'
-        clauses = presence_if(cnd, screen, slot)
-        if clauses is None: return body
-        lab = f'dws_presence_{screen}_{slot}'
-        date = f'    STORE_DATE p{P_SETUP_DATE}\n' if any(p in clauses.split() for p in CLOCK_PSTAT.values()) else ''
-        return f'{date}    IF {clauses}, else {lab}\n{body}{lab}:\n'
+        where = f'    SET_WREG w56, {pos[0] & 0xFFFF}\n    SET_WREG w57, {pos[1] & 0xFFFF}\n' if pos else ''
+        body = f'    LOAD_DIGIMON {dig}\n{where}    SET_DIGIMON {dig}, {slot}, {talk}\n'
+        try:
+            parts = [presence_if(cnd, screen, slot)]
+        except BackendError:
+            if cnd[0] != 'and': raise
+            # a conjunction too mixed for one IF: one IF per group, the atoms after a group chained into its IF (`(a or b) and c and d`);
+            # each false IF skips the spawn
+            runs = []
+            for t in cnd[1]:
+                grouped = t[0] in ('and', 'or') or (t[0] == 'not' and t[1][0] in ('and', 'or'))
+                if grouped and (runs and not (len(runs[-1]) == 1 and runs[-1][0][0] == 'or')): runs.append([t])
+                elif grouped or not runs: runs.append([t])
+                else: runs[-1].append(t)
+            parts = [presence_if(r[0] if len(r) == 1 else ('and', r), screen, slot) for r in runs]
+        parts = [x for x in parts if x is not None]
+        if not parts: return body
+        lab = f'dws_presence_{screen}_{slot}' + (f'_{dig}' if retype else '')
+        date = f'    STORE_DATE p{P_SETUP_DATE}\n' if any(p in c.split() for c in parts for p in CLOCK_PSTAT.values()) else ''
+        return date + ''.join(f'    IF {c}, else {lab}\n' for c in parts) + f'{body}{lab}:\n'
 
-    for screen, slot, dig, stats, ln, like in comp.placements:
+    for screen, slot, dig, stats, ln, like in sorted(comp.placements, key=lambda q: bool(q[3].get('share'))):    # (a shared slot after its holder's)
+        share = stats.pop('share', None)
         own = stats.pop('map', None); inplace = None
         if own:                                             # the mod's own .MAP for a new screen: written where the disc has that file name,
             name = os.path.splitext(os.path.basename(own))[0]   # or, a new file name (the file of a SCREEN_CONTENT screen, MAP/NEW), edited in place
@@ -1045,6 +1063,21 @@ def place_digimon(comp, mh, report):
         sec = find_section(mh, screen)
         if not sec: raise BackendError(f'no MAPHEAD section for screen {screen}', ln)
         body = sec.group(0)
+        if share:                                           # a second species in a slot another NPC holds (npc(..., shares=True)): the
+            # slot keeps its .MAP entry (place, stats, talk section) and its other holder's spawn; this species is spawned into it
+            # under its own presence rule, right after SET_SCRIPT, so only one of them stands there at a time
+            if not any(r[0] == slot and r[1] == dig for r in (pres.get(screen) or {}).get('npcs', [])):
+                raise BackendError(f'screen {screen} slot {slot}: a shared slot needs a presence rule for species {dig} (when=)', ln)
+            if slot >= len(m.digimon) or m.digimon[slot]['type'] in (-1, 255):
+                raise BackendError(f'screen {screen} slot {slot}: nothing holds this slot to share it with', ln)
+            ins = spawn_lines(screen, slot, dig, ln, shared=True, retype=True,
+                              pos=(stats['posX'], stats['posZ']) if 'posX' in stats and 'posZ' in stats else None)
+            body, n = re.subn(r'(^\s*SET_SCRIPT\b.*\n)', lambda q: q.group(1) + ins, body, count=1, flags=re.M)
+            if not n: raise BackendError(f'MAPHEAD screen {screen} has no SET_SCRIPT', ln)
+            pending.append((screen, dig, ln))
+            mh = mh[:sec.start()] + body + mh[sec.end():]
+            report.append(f'screen {screen} slot {slot}: {DIGI_DATA[dig]["name"]} shares it with its other holder, by its presence rule')
+            continue
         if slot >= len(m.digimon):                          # empty slot: a new entry
             if not own and not MAP_FLAGS.get(screen, 0) & 0x80:
                 raise BackendError(f'screen {screen} does not read its placed-Digimon list '
@@ -1053,7 +1086,7 @@ def place_digimon(comp, mh, report):
             if section is not None and not 5 <= section <= 254:
                 raise BackendError(f'section {section}: a talk section is 5-254', ln)
             e = new_slot_entry(m, screen, slot, dig, stats, ln, like, dwmap, section)
-            ins = spawn_lines(screen, slot, dig, ln)
+            ins = spawn_lines(screen, slot, dig, ln, shared=True)
             body, n = re.subn(r'(^\s*SET_SCRIPT\b.*\n)', lambda q: q.group(1) + ins, body, count=1, flags=re.M)
             if not n: raise BackendError(f'MAPHEAD screen {screen} has no SET_SCRIPT', ln)
             comp.new_slots.append((screen, slot, dig, ln))
@@ -1097,7 +1130,7 @@ def place_digimon(comp, mh, report):
             # a taken-over slot with a presence rule of its own (take_over(..., when=)): the base's placements of the slot go
             # and the rule places it, as a new slot's (its condition, its autotalk), right after SET_SCRIPT
             body = re.sub(rf'^\s*SET_DIGIMON\s+\d+,\s*{slot},[^\n]*\n', '', body, flags=re.M)
-            ins = spawn_lines(screen, slot, dig, ln)
+            ins = spawn_lines(screen, slot, dig, ln, shared=True)
             body, n = re.subn(r'(^\s*SET_SCRIPT\b.*\n)', lambda q: q.group(1) + ins, body, count=1, flags=re.M)
             if not n: raise BackendError(f'MAPHEAD screen {screen} has no SET_SCRIPT', ln)
             report.append(f'screen {screen} slot {slot}: placed by its presence rule instead of the base\'s setup')
@@ -1105,7 +1138,7 @@ def place_digimon(comp, mh, report):
             if re.search(rf'^\s*SET_DIGIMON\s+\d+,\s*{slot},', body, re.M):
                 raise BackendError(f'MAPHEAD screen {screen} spawns slot {slot} as another type than {DIGI_DATA[old]["name"]}', ln)
             # a slot of the .MAP that MAPHEAD never spawns (Jijimon's house has one): spawn it unconditionally, like a new slot
-            ins = spawn_lines(screen, slot, dig, ln)
+            ins = spawn_lines(screen, slot, dig, ln, shared=True)
             body, n = re.subn(r'(^\s*SET_SCRIPT\b.*\n)', lambda q: q.group(1) + ins, body, count=1, flags=re.M)
             if not n: raise BackendError(f'MAPHEAD screen {screen} has no SET_SCRIPT', ln)
         elif not re.search(rf'^\s*LOAD_DIGIMON\s+{dig}\b', body, re.M):
@@ -1207,6 +1240,28 @@ def merge_presence(mh):
     return mh
 
 
+def share_tails(mh):
+    """Setup sections whose code after `SET_SCRIPT` is the same but for the screen number in a presence label (the twelve
+    variants of File City's upper square: one presence block each, three tails among them) keep it once: the first has the
+    block, the others jump into it. Only the sections a presence rule was added to (their labels are `dws_presence_<screen>_`),
+    and only when it is long enough to pay for the jump."""
+    pat = re.compile(r'^(sec(\d+):[^\n]*\n)([^\S\n]*SET_SCRIPT [^\n]*\n)((?:(?![^\S\n]*END_SECTION)[^\n]*\n)+)', re.M)
+    seen = {}; edits = []
+    for m in pat.finditer(mh):
+        screen, tail = m.group(2), m.group(4)
+        if f'dws_presence_{screen}_' not in tail: continue
+        norm = re.sub(r'\s*;[^\n]*', '', tail).replace(f'dws_presence_{screen}_', 'dws_presence_N_')
+        if len(norm) < 80: continue
+        if norm in seen: edits.append((m, seen[norm]))
+        else: seen[norm] = screen
+    for m, first in reversed(edits):
+        mh = mh[:m.start(4)] + f'    JUMP_TO dws_tail_{first}\n' + mh[m.end(4):]
+    for first in sorted({f for _, f in edits}):             # (the label goes in last: the offsets above are the text as it was)
+        m = re.search(rf'^sec{first}:[^\n]*\n[^\S\n]*SET_SCRIPT [^\n]*\n', mh, re.M)
+        mh = mh[:m.end()] + f'dws_tail_{first}:\n' + mh[m.end():]
+    return mh
+
+
 def build_maphead(comp, workdir, report):
     if not comp.new_scripts and not comp.placements and comp.city is None:
         return None
@@ -1236,7 +1291,7 @@ def build_maphead(comp, workdir, report):
         return len(bytecode.assemble_script(rest, 'maphead.scn.txt', SCR.asm_opts(PACK_ASCII))[0])
     size = assemble(mh)
     if size > MAPHEAD_LIMIT:                               # only then: a MAPHEAD that fits keeps its bytes
-        mh = merge_presence(dead_ends(mh))
+        mh = share_tails(merge_presence(dead_ends(mh)))
         size = assemble(mh)
     if new:
         report.append(f'MAPHEAD: sections of the new screens {new} (SCRN.DAT, tools/screens.py build); {size} bytes resident')

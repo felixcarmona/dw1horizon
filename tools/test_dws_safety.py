@@ -2,6 +2,7 @@
 """Regressions for Python story constructs that used to silently lose information."""
 import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))  # tools/ modules resolve under `python -m unittest tools.<name>`
 import os
+import re
 from types import SimpleNamespace
 import unittest
 
@@ -140,6 +141,49 @@ class NewScreenSpeakers(unittest.TestCase):
         with self.assertRaisesRegex(PyError, 'only for a new screen'):
             lower_file('/tmp/story-speakers.py', src='from dw import *\n'
                        'room = screen(1)\nkeeper = room.npc(Species.Angemon, slot=0, section=6)\n')
+
+
+class SharedSlots(unittest.TestCase):
+    """`npc(..., slot=k, shares=True, when=...)`: a second NPC in a slot another one holds."""
+    MOD = '/tmp/scratch/story/mods/scratch/src/shared.py'
+    OWNER = ('from dw import *\nsite = screen(Screen.overdell_cemetery)\n'
+             'bakemon = site.npc(Species.Bakemon, at=(250, 1750), range=0, still=True, when=trigger(635))\n')
+    TALKS = ('@bakemon.on_talk(when=trigger(635))\ndef a():\n    say("bake")\n'
+             '@mummy.on_talk(when=not trigger(635))\ndef b():\n    say("mummy")\n')
+
+    def lowered(self, mummy, talks=TALKS):
+        return lower_file(self.MOD, src=self.OWNER + mummy + talks)
+
+    def test_two_presence_rules_one_slot_and_one_talk_chain(self):
+        _, script, _ = self.lowered('mummy = site.npc(Species.Mummymon, slot=7, shares=True, when=clock.hour >= 19 and not trigger(635))\n')
+        self.assertIn('npc species(37) slot 7 when trigger(635);', script)             # the holder's rule, untouched
+        self.assertIn('npc species(334) slot 7 when clock.hour >= 19 and not trigger(635);', script)
+        self.assertIn('place(species(334), screen: 35, slot: 7, share: true);', script)  # no .MAP entry of its own
+        self.assertEqual(script.count('replace {'), 1)                                   # one section, one replacement
+        self.assertLess(script.index('if (trigger(635))'), script.index('if (!trigger(635))'))
+
+    def test_shared_at_moves_the_slot_row_through_scratch_registers(self):
+        _, script, _ = self.lowered('mummy = site.npc(Species.Mummymon, slot=7, shares=True, at=(-2169, 343), when=clock.hour >= 19)\n')
+        self.assertIn('at: (-2169, 343)', script)
+
+    def test_the_other_holders_base_rules_are_not_touched(self):
+        _, script, _ = lower_file(self.MOD, src='from dw import *\nfrom dw.base.file_city_168 import yuramon\n'
+                                  'sq = screen(Screen.file_city_168)\n'
+                                  'mummy = sq.npc(Species.Mummymon, slot=0, shares=True, when=clock.hour >= 19)\n'
+                                  '@yuramon.on_talk(when=trigger(84))\ndef night():\n    return yuramon.base_talk()\n')
+        self.assertIn('npc species(334) slot 0 when clock.hour >= 19;', script)
+        self.assertNotIn('take_over', script)
+        self.assertNotIn('Yuramon', script.split('presence')[1].split('script')[0])      # nothing about the base's NPC in the rules
+
+    def test_needs_when_and_a_slot(self):
+        for decl, why in (('mummy = site.npc(Species.Mummymon, slot=7, shares=True)\n', 'when='),
+                          ('mummy = site.npc(Species.Mummymon, shares=True, when=trigger(1))\n', 'slot=')):
+            with self.subTest(decl=decl), self.assertRaisesRegex(PyError, re.escape(why)):
+                self.lowered(decl, talks='')
+
+    def test_without_the_keyword_a_held_slot_is_refused(self):
+        with self.assertRaisesRegex(PyError, 'already|slot'):
+            self.lowered('mummy = site.npc(Species.Mummymon, slot=7, at=(0, 0), when=trigger(1))\n', talks='')
 
 
 if __name__ == '__main__':

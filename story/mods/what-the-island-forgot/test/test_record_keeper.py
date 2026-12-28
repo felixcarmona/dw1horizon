@@ -14,7 +14,7 @@ SOURCES = (SOURCE, MOD / 'arcs/residents/record-keeper-new.py')      # section 6
 LANGUAGES = ('en', 'ca', 'de', 'es', 'fr', 'id', 'it', 'ja', 'pt-br', 'zh-hans', 'zh-hant')
 # City residents (content/tables/city-residents.json, not hidden) the new clues are for; the game's own Record Keeper has none
 # for them (Myotismon has the game's clue u47, "Myotismon is missing", and no new one).
-NEW = ('Monzaemon', 'Nanimon', 'Kabuterimon', 'Andromon')
+NEW = ('Monzaemon', 'Nanimon', 'Kabuterimon', 'Andromon', 'Mummymon')
 GAME_FLAGS = ('canyon_bandits_beaten', 'new_ogre_fortress_cleared', 'leomon_stone_taken', 'myotismon_joined_city',
               'record_keeper_intro_seen', 'news_hawkmon', 'myotismon_freed', 'ogre_fortress_cleared', 'factorial_town_reopened')
 

@@ -794,3 +794,7 @@ The-Medals-page-reads-the-cup-bits-without-a-variabl.patch
 Tournament-intro-the-stats-page-shows-the-Digimon-s-.patch
 Content-reset-a-save-of-an-older-layout-forgets-the-.patch
 V-H-Cup-it-opens-once-the-game-is-finished-requireme.patch
+Shared-NPC-slots-SET_DIGIMON-with-autotalk-bit-7-giv.patch
+Shared-NPC-slots-autotalk-bit-6-also-takes-the-place.patch
+Shared-NPC-slots-script.h-comes-in-without-clashing-.patch
+Shared-NPC-slots-the-position-registers-are-reached-.patch

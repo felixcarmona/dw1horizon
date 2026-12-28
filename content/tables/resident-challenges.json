@@ -1944,6 +1944,36 @@
       "name": "Bearmon",
       "pool": "new",
       "retired": "2026-12-26: content reset, the resident left the game (its map and recruit were removed); its row keeps its number"
+    },
+    {
+      "species": 334,
+      "name": "Mummymon",
+      "pool": "new",
+      "hint": true,
+      "story": "arcs/challenges/mummymon.py",
+      "home": "city/mummymon-clinic.py",
+      "site": {
+        "screen": 52,
+        "at": [
+          500,
+          -1000
+        ]
+      },
+      "exit": [
+        [
+          0,
+          -1750
+        ]
+      ],
+      "item": 34,
+      "bits": 4000,
+      "text": {
+        "intro1": "mummymon.challenge.intro1",
+        "intro2": "mummymon.challenge.intro2",
+        "retry": "mummymon.challenge.retry",
+        "won": "mummymon.challenge.won",
+        "reward": "mummymon.challenge.reward"
+      }
     }
   ]
 }

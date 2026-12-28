@@ -163,7 +163,7 @@ class ScreenRef:
             when: Cond | ClockTest = ..., autotalk: bool = False, hp: int | None = None, mp: int | None = None,
             offense: int | None = None, defense: int | None = None, speed: int | None = None, brain: int | None = None,
             bits: int | None = None, range: int | None = None, still: bool = False, facing: int | None = None, slot: int | None = None,
-            section: int | None = None, alone: Cond = ..., flees: bool = False) -> NPC:
+            section: int | None = None, alone: Cond = ..., flees: bool = False, shares: bool = False) -> NPC:
         """A new NPC of this mod. It takes the screen's next free slot: the new NPCs of a screen fill its free slots in the
         order the files and mods compiled together declare them (`slot=` may say it, and must be that one; `python3
         tools/dws.py slots SCREEN` lists the slots and the heap left for its model). The mod owns it: its `on_talk` handlers
@@ -180,7 +180,13 @@ class ScreenRef:
         legs lie one above the other wants a short range, or the chase crosses the terrace and the battle cannot be fought.
         A new NPC without `when=` talks when touched; `autotalk=False` makes it wait for CROSS (a friendly NPC by an arrival).
         `flees=True`: it still talks when touched, but a wild battle started by touching another Digimon does not pull it
-        in: it runs off like the Digimon left out of a full battle (a Digimon met on its own, as the weather visitors). On `screen(a, b)` it stands in the same slot of each. Slots 8-15 and
+        in: it runs off like the Digimon left out of a full battle (a Digimon met on its own, as the weather visitors).
+        `shares=True` (with `slot=` and `when=`, both required): for a screen with no free slot, it stands in a slot another NPC (the
+        game's or a mod's) already holds, at that NPC's place (or at `at=(x, z)`, which moves the slot's place) and with its stats, while its own `when=` holds; the other holder's presence
+        rules are untouched, so the `when=` of the two must exclude each other (one stands there at a time, the one the clock or the
+        saved state names). Both talk to the same section: the handlers of the two NPCs are one chain, each guarded by its own `when=`
+        (a shared NPC's `@x.on_talk(when=...)`), and a handler on the game's NPC is an added guarded one. Without `shares=True` a second
+        NPC in a held slot is refused. On `screen(a, b)` it stands in the same slot of each. Slots 8-15 and
         species beyond the game's 180 need the story-state engine (`check --exe story-state`); `check` also tests the screen's heap."""
     @overload
     def on_enter(self, fn: _F, /) -> _F:

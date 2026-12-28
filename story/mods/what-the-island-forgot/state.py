@@ -134,7 +134,9 @@ NEO_THANKS = 238
 # Mushroomon, Hawkmon's landing spots. The save's first load after the reset clears w2 (but 0x902e, Jijimon's news of Myotismon, an original recruit that stays), w3 and bit 0 of w4 (main exe, modContentReset); w4 bits above 0 and w5-w8 are untouched. Not handed
 # out again: a bit of a save older than the reset is zero, so reusing one now is safe, but keep the numbers apart from the old ones.
 # 0x9042: Jijimon's Elecmon news (names.dws, jijimon_news_told.elecmon), live.
-# Next free: 0x9041, 0x9043 (up to 0x908F; 0x9020-0x9040 retired, see above).
+# 0x9043: Mummymon's first talk at the cemetery (MUMMYMON_MET, arcs/challenges/bakemon.py).
+MUMMYMON_MET = 0x9043
+# Next free: 0x9041 (up to 0x908F; 0x9020-0x9040 retired, see above).
 
 # Resident challenges (postgame, content/tables/resident-challenges.json): two pools, each with its own challenger var
 # (its row + 1, 0 = nobody) and tried flag: `challenger` for the original game's residents, `new_challenger` for Horizon's
@@ -228,6 +230,8 @@ CH_CLOCKMON = 66
 CH_KNIGHTMON = 67
 CH_KOTEMON = 68
 CH_BEARMON = 69
+# CH_MUMMYMON: the new pool's one live row (species 334), appended 2026-12-27
+CH_MUMMYMON = 70
 
 # Daily gifts: each giver keeps its own record of the last game day it gave, so none shares a number with another.
 # Mushroomon (Clinic) and Pumpkinmon (Scrap Office) each store (clock.day + 1) in five story bits (below; 0 is "never"), and

@@ -33,7 +33,7 @@ def scripts():
 class StoryBits(unittest.TestCase):
     def test_declared_bits_are_in_range_and_distinct(self):
         bits = declared()
-        self.assertEqual(bits, {})      # all 0x9020-0x9040 retired by the content reset; none declared now
+        self.assertEqual(bits, {'MUMMYMON_MET': 0x9043})      # 0x9020-0x9040 retired by the content reset; Mummymon's first talk is the one live bit
         for name, n in bits.items():
             self.assertTrue(FIRST <= n <= LAST, name)
         self.assertEqual(len(set(bits.values())), len(bits), bits)
