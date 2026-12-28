@@ -816,6 +816,5 @@ at 2 MB. Physical hardware validation remains outstanding.
 | `V-H-Cup-it-opens-once-the-game-is-finished-requireme.patch` |  | V-H Cup (44): requirement kind 100 now asks for the game to be finished (trigger 50, the ending's flag the post-game scripts read) instead of its residents recruited; the cup-tag scan of DIGI.DAT and cup-tag bit 25 go (bit 25 stays unused so the Dirty Cup keeps bit 26) | `dget.c` (overlay), `cup_rules.h`; main exe unchanged |
 | `Shared-NPC-slots-SET_DIGIMON-with-autotalk-bit-7-giv.patch` |  | Shared NPC slots: SET_DIGIMON with autotalk bit 7 gives the slot's map row the species, so a second species can stand where another NPC of the screen stands |  |
 | `Shared-NPC-slots-autotalk-bit-6-also-takes-the-place.patch` |  | Shared NPC slots: autotalk bit 6 also takes the place from the scratch wide registers w56 and w57 |  |
-| `Imported-NPCs-keep-animation-slot-9-asleep-a-residen.patch` |  | Imported NPCs keep animation slot 9 (asleep): a resident that sleeps plays it |  |
 | `Shared-NPC-slots-script.h-comes-in-without-clashing-.patch` |  | Shared NPC slots: script.h comes in without clashing with the local scriptNPCStartAnimation declaration |  |
 | `Shared-NPC-slots-the-position-registers-are-reached-.patch` |  | Shared NPC slots: the position registers are reached by offset, script.h clashes with this file's declarations |  |
