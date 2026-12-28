@@ -133,7 +133,8 @@ Hookmon; the party at the Tavern pays 5000 bits and the Abyss Scale (item 150, e
 then Octomon asks for a Digisardine, a Digimackerel and a Digituna and joins File City. In the Restaurant (214/215) he
 cooks a fish the player brings and the partner eats it at once: small fish discipline +15, medium happiness +20, large
 tiredness -50 and happiness +15 (Digicatfish, Digituna, Digimarlin large; DigiTrout, Digiseabass, BlackTrout, Digimackerel,
-Digieel medium). After the party Whamon in File City offers Net Harbor and the Dock offers Whamon home. Four chests (Shipyard,
+Digieel medium). Quick care lists the six sea fish after the ordinary food (patch `Quick-care-Net-Harbor-s-sea-fish-...`,
+main executable +8 B), so its cursor does not start on a Digituna kept for the Grotto or Octomon. After the party Whamon in File City offers Net Harbor and the Dock offers Whamon home. Four chests (Shipyard,
 Breakwater, Cave mouth, Gallery) and seven ground pickups (save IDs 502-508 in `content/ground-items.json`).
 
 Music: the exteriors play Coela Point's track (1), the Tavern and Shipyard Factorial Town's (22), the caves Secret Beach
