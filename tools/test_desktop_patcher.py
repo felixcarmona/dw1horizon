@@ -726,6 +726,31 @@ class Packages(unittest.TestCase):
                 with self.assertLogs(desktop.__name__, 'WARNING'):
                     self.assertEqual(desktop.latest_release('o/r')['tag'], 'v0.0.16')
 
+    def test_beta_checkbox_is_the_setting_and_stable_never_gets_a_beta(self):
+        cfg = desktop.Config(str(self.dir / 'settings.json'))
+        with patch.dict(os.environ, {'HORIZON_CHANNEL': ''}):
+            self.assertFalse(desktop.beta_wanted(cfg))
+            self.assertFalse(desktop.beta_wanted())
+            cfg.set('beta', True)
+            self.assertTrue(desktop.beta_wanted(desktop.Config(cfg.path)))        # kept between runs
+            cfg.set('beta', False)
+            self.assertFalse(desktop.beta_wanted(desktop.Config(cfg.path)))
+        with patch.dict(os.environ, {'HORIZON_CHANNEL': 'beta'}):
+            self.assertTrue(desktop.beta_wanted(cfg))                              # a console still works
+        # the explicit choice wins over the environment, and a promoted beta ends on the same version
+        listing = [dict(tag_name='v0.0.17', name='Horizon 0.0.17', draft=False, prerelease=False, assets=[]),
+                   dict(tag_name='v0.0.16', name='Horizon 0.0.16', draft=False, prerelease=False, assets=[])]
+        latest = listing[0]
+
+        class Answer(io.BytesIO):
+            def __enter__(self): return self
+            def __exit__(self, *a): pass
+        with patch.object(desktop, '_open', lambda url, *a, **k: Answer(json.dumps(
+                latest if url.endswith('/latest') else listing).encode())):
+            with patch.dict(os.environ, {'HORIZON_CHANNEL': 'beta'}):
+                self.assertEqual(desktop.latest_release('o/r', beta=True)['tag'], 'v0.0.17')    # nothing newer: the stable one
+                self.assertEqual(desktop.latest_release('o/r', beta=False)['tag'], 'v0.0.17')
+
     def test_load_patcher_requires_the_interface(self):
         new, old = self.dir / 'new', self.dir / 'old'
         for folder, code in ((new, PACKAGE['dwpatch.py']), (old, b'X = 1\n')):
@@ -839,7 +864,7 @@ class CacheRefreshFlow(unittest.TestCase):
         for source in ('release', 'file'):
             app = gui.App.__new__(gui.App)
             app.package = dict(version='9.9.9', source=source, folder='cached')
-            app.events = Mock()
+            app.events, app.config = Mock(), Mock(get=Mock(return_value=False))
             app._job_download = Mock(return_value=app.package)
             with patch.object(desktop, 'latest_release', return_value=dict(version='9.9.9')):
                 self.assertEqual(app._job_package(), app.package)

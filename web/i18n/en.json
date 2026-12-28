@@ -755,5 +755,7 @@
  "make.failed": "The installer could not be made: {detail}",
  "make.foot": "It holds your own copy of the game: keep it to yourself. This browser keeps only the last one made.",
  "web.title": "Or build it here, in your browser",
- "web.lead": "Nothing to install, but much slower. It makes the same disc and the same installers."
+ "web.lead": "Nothing to install, but much slower. It makes the same disc and the same installers.",
+ "beta.banner": "A beta, {tag}, is out for testers. The builder on this page still makes the stable game. {link}",
+ "beta.link": "Get the beta {tag} from its release page"
 }

@@ -360,12 +360,23 @@ stable release's artifacts: promotion changes flags, never bytes, and nothing is
   stable tag. Every client that looks for a release asks GitHub's `releases/latest`, which never returns a
   prerelease: the desktop patcher, Horizon Play's updater (Windows, macOS, Linux, Android) and `desktop.yml`'s
   redeploy. The online server keeps the stable minimum version.
-- **Testers** take the beta from its GitHub release page, or start the desktop patcher with `HORIZON_CHANNEL=beta`
-  (the newest published release, a beta included): on Windows `set HORIZON_CHANNEL=beta` in a console, then start
-  the app from it; on macOS run `HORIZON_CHANNEL=beta "Horizon Patcher.app/Contents/MacOS/Horizon Patcher"` (`open`
-  drops the variable). Horizon Play's updater has no beta channel and offers only newer versions: a beta disc gets
-  no update until the promotion. The online server runs one battle code, the stable release's, so online fights of
-  a beta disc whose battle code changed end at once until the promotion installs the new package.
+- **Testers** take the beta from its GitHub release page, or opt in where they already get the game. Every opt-in
+  uses one rule: the highest `vX.Y.Z` of the release list, a beta included, drafts and "(withdrawn)" titles left
+  out; it falls back to `releases/latest` when the list cannot be read, and offers nothing when no beta is newer than
+  the installed version, so a promoted beta ends on the same version with no second download. Stable users are never
+  asked.
+  - *Desktop patcher:* the "Beta releases" checkbox (kept in `settings.json`), or start it with `HORIZON_CHANNEL=beta`
+    (Windows: `set HORIZON_CHANNEL=beta` in a console; macOS: `HORIZON_CHANNEL=beta "Horizon Patcher.app/Contents/MacOS/Horizon Patcher"`,
+    `open` drops the variable).
+  - *Horizon Play* (Windows, macOS, Linux, Android): SETTINGS, SYSTEM, BETA UPDATES (`beta 1` in `settings.txt`). The
+    iOS build has no updater.
+  - *The web page:* open it with `?channel=beta`; when a beta is newer than the site's release, a line links to the
+    beta's release page. The page's own builder and Horizon Play maker still make the stable game, because release
+    downloads cannot be read by a browser and the site holds one engine. A beta builder would need the beta's run to
+    deploy its `engine/<hash>/` plus a `beta.json` (from the stable tag's inputs and page commit) inside the 900 MiB
+    limit.
+  - The online server runs one battle code, the stable release's, so online fights of a beta disc whose battle code
+    changed end at once until the promotion installs the new package.
 - **Blockers** found in a beta are filed as GitHub issues labelled `blocker` (create the label once); a promotion
   refuses while one is open.
 - **Promote** after 48 h, with the owner's word: `python3 tools/release_channel.py promote vX.Y.Z --dry-run`, then

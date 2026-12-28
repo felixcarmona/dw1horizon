@@ -8,7 +8,7 @@
 enum { MENU_NONE, MENU_RESTART, MENU_EXPORT, MENU_IMPORT, MENU_SETUP, MENU_TOUCH, MENU_PAD, MENU_SCALE, MENU_TOUCHPAD, MENU_WEBSITE,
        MENU_UPDATE_START, MENU_UPDATE_CANCEL, MENU_UPDATE_INSTALL, MENU_WIDE,
        MENU_QS_OPEN, MENU_QS_SAVE, MENU_QS_LOAD, MENU_QS_DELETE, MENU_SPEED, MENU_AUTOUPDATE,
-       MENU_VOLUME, MENU_FFSOUND, MENU_AUTOPAUSE, MENU_AUTORES, MENU_SCREENSHOT, MENU_DIAG, MENU_LANGUAGE, MENU_EDIT, MENU_GRAPHICS, MENU_ORIENT, MENU_SHOWFPS };
+       MENU_VOLUME, MENU_FFSOUND, MENU_AUTOPAUSE, MENU_AUTORES, MENU_SCREENSHOT, MENU_DIAG, MENU_LANGUAGE, MENU_EDIT, MENU_GRAPHICS, MENU_ORIENT, MENU_SHOWFPS, MENU_BETA };
 
 extern bool menu_open;
 extern int menu_volume;               /* MENU_VOLUME: the sound's level in percent (0 is muted) */
@@ -38,6 +38,7 @@ void menu_show_pad(void);             /* the controller screen: choose a button 
 extern int menu_setup_button;         /* MENU_SETUP: that button alone, or -1 for every button in turn */
 void menu_show_update(void);          /* a newer release (overlay_set_new_version): update (MENU_UPDATE_START), the website
                                          (MENU_WEBSITE) or later */
+extern int menu_beta;                /* MENU_BETA: BETA UPDATES (testers: the newest release, a beta included, is the update) chosen: 1 yes, 0 no (default) */
 extern int menu_auto_update;          /* MENU_AUTOUPDATE: AUTO UPDATE (the update downloads while the game runs) chosen: 1 yes, 0 no */
 /* what the background download has done, for the notice and the menu: ready (every file there and checked), or the
  * percent done (-1: nothing is downloading) */

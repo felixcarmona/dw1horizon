@@ -755,5 +755,7 @@
  "make.failed": "Non è stato possibile creare l'installatore: {detail}",
  "make.foot": "Contiene la tua copia personale del gioco: tienila per te. Questo browser conserva solo l'ultimo creato.",
  "web.title": "Oppure crealo qui, nel tuo browser",
- "web.lead": "Niente da installare, ma è molto più lento. Crea lo stesso disco e gli stessi installer."
+ "web.lead": "Niente da installare, ma è molto più lento. Crea lo stesso disco e gli stessi installer.",
+ "beta.banner": "È disponibile una beta, {tag}, per i tester. Il costruttore di questa pagina crea ancora il gioco stabile. {link}",
+ "beta.link": "Scarica la beta {tag} dalla sua pagina di rilascio"
 }

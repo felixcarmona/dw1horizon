@@ -438,17 +438,24 @@ def _open(url, accept=None, timeout=30):
     return urllib.request.urlopen(req, timeout=timeout, context=ssl_context())
 
 
-def latest_release(repo=None):
-    """{tag, version, name, published, assets: {name: {url, size, digest}}} of the latest published release: GitHub's
+def beta_wanted(config=None):
+    """The beta channel (testers, docs/release/releasing.md "Beta, then stable"): the app's checkbox (settings.json
+    `beta`), or HORIZON_CHANNEL=beta in the environment for those with a console."""
+    return bool(config and config.get('beta')) or os.environ.get('HORIZON_CHANNEL', '').strip().lower() == 'beta'
+
+
+def latest_release(repo=None, beta=None):
+    """{tag, version, name, published, assets: {name: {url, size, digest}}} of the latest published release (beta: the
+    newest one, a beta included, else the stable one; None: HORIZON_CHANNEL decides): GitHub's
     API; when it refuses (its limit for computers without an account: 60 requests an hour per address), the
     release page's own redirect, which gives the tag and the download addresses but no sizes or digests (the
     package's files are still checked against horizon-checksums.json)."""
     import urllib.error
     repo = repo or repository()
-    if os.environ.get('HORIZON_CHANNEL', '').strip().lower() == 'beta':
-        beta = beta_release(repo)
-        if beta:
-            return beta
+    if beta_wanted() if beta is None else beta:
+        found = beta_release(repo)
+        if found:
+            return found
     try:
         with _open(f'https://api.github.com/repos/{repo}/releases/latest', 'application/vnd.github+json') as r:
             return release_info(json.load(r))
@@ -467,7 +474,7 @@ def latest_release(repo=None):
 
 
 def beta_release(repo):
-    """HORIZON_CHANNEL=beta (testers, docs/release/releasing.md "Beta, then stable"): the highest published release,
+    """The beta channel (testers, docs/release/releasing.md "Beta, then stable"): the highest published release,
     a beta (GitHub prerelease) included, a withdrawn beta (its title says so) not; releases/latest never names a
     prerelease. None when GitHub's API refuses (its limit) or lists no published release: the caller then takes the
     stable release, and the log says so."""

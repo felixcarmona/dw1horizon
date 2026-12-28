@@ -755,5 +755,7 @@
  "make.failed": "No s'ha pogut crear l'instal·lador: {detail}",
  "make.foot": "Porta la teva pròpia còpia del joc: no la comparteixis. Aquest navegador només guarda l'últim que hagis creat.",
  "web.title": "O crea'l aquí, al teu navegador",
- "web.lead": "No cal instal·lar res, però és molt més lent. Crea el mateix disc i els mateixos instal·ladors."
+ "web.lead": "No cal instal·lar res, però és molt més lent. Crea el mateix disc i els mateixos instal·ladors.",
+ "beta.banner": "Hi ha una beta, {tag}, per a provadors. El constructor d'aquesta pàgina continua fent el joc estable. {link}",
+ "beta.link": "Descarrega la beta {tag} des de la seva pàgina de versió"
 }

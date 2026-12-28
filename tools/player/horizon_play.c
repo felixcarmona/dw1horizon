@@ -941,6 +941,7 @@ static int settings_wide = WIDE_AUTO;
 static int settings_auto_width = -1;
 /* menu_speed (menu.c): "speed 1|2|4" */
 static int settings_autoupdate = 1;   /* AUTO UPDATE: a newer release downloads while the game runs (default yes) */
+static int settings_beta = 0;         /* BETA UPDATES (testers): the newest release, a beta included, is the update (default no) */
 static const char *const wide_names[WIDE_CHOICES] = {"auto", "off", "16:9", "16:10", "18:9", "19.5:9", "20:9"};
 
 static void settings_load(void) {
@@ -968,6 +969,7 @@ static void settings_load(void) {
     if (sscanf(line, "orientation %d", &v) == 1 && v >= ORIENT_AUTO && v <= ORIENT_LANDSCAPE) menu_orient = v;
     if (sscanf(line, "volume %d", &v) == 1 && v >= 0 && v <= 100) menu_volume = (v + 12) / 25 * 25;
     if (sscanf(line, "auto_update %d", &v) == 1 && (v == 0 || v == 1)) settings_autoupdate = v;
+    if (sscanf(line, "beta %d", &v) == 1 && (v == 0 || v == 1)) settings_beta = v;
     if (sscanf(line, "language %15s", word) == 1) lang_set_choice(!strcmp(word, "auto") ? -1 : lang_from_code(word));
     if (sscanf(line, "touch_size %d", &v) == 1 && v >= 50 && v <= 150) overlay_touch_size = v;
     if (sscanf(line, "touch_opacity %d", &v) == 1 && v >= 10 && v <= 100) overlay_touch_alpha = v;
@@ -1000,6 +1002,7 @@ static void settings_save(void) {
   fprintf(f, "touch_extra %d\nqs_slot %d\n", overlay_touch_extra, qs_touch_slot);
   overlay_layout_save(f);
   fprintf(f, "auto_update %d\n", settings_autoupdate);
+  if (settings_beta) fprintf(f, "beta 1\n");
   fprintf(f, "language %s\n", lang_choice() < 0 ? "auto" : lang_code(lang_choice()));
   fclose(f);
 }
@@ -1626,6 +1629,7 @@ static char test_new_version[40];   /* --new-version TAG (tests): as if the chec
 #ifdef _WIN32
 #include <winhttp.h>
 #endif
+#include "release_pick.h"
 static char latest_tag[40];
 static SDL_atomic_t latest_done;
 static SDL_atomic_t latest_busy;   /* a check is running: the next one waits */
@@ -1636,15 +1640,15 @@ static void version_key(const char *v, int k[3]) {
   if (v) sscanf(v, "%d.%d.%d", &k[0], &k[1], &k[2]);
 }
 
-static int latest_thread(void *unused) {
-  (void)unused;
-  SDL_AtomicSet(&latest_busy, 1);
-  char loc[8192] = "";   /* the start of the answer: "tag_name" comes early, before the assets */
+/* GitHub API GET of `api_path` ("/repos/OWNER/NAME/releases/latest"): the answer's text in a new buffer (at most cap-1
+ * bytes, NUL ended; the caller frees it), its length in *len; NULL when there is no answer at all */
+static char *api_get(const char *api_path, size_t cap, size_t *len) {
+  char *buf = malloc(cap);
   size_t got = 0;
+  if (!buf) return NULL;
 #ifdef _WIN32
-  wchar_t path[300]; char p8[300];
-  snprintf(p8, sizeof p8, "/repos/%s/releases/latest", HORIZON_REPOSITORY);
-  MultiByteToWideChar(CP_UTF8, 0, p8, -1, path, 300);
+  wchar_t path[300];
+  MultiByteToWideChar(CP_UTF8, 0, api_path, -1, path, 300);
   HINTERNET ses = WinHttpOpen(L"Horizon Play", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME,
                               WINHTTP_NO_PROXY_BYPASS, 0);
   HINTERNET con = ses ? WinHttpConnect(ses, L"api.github.com", INTERNET_DEFAULT_HTTPS_PORT, 0) : NULL;
@@ -1655,7 +1659,7 @@ static int latest_thread(void *unused) {
     if (WinHttpSendRequest(req, L"Accept: application/vnd.github+json\r\n", (DWORD)-1L, WINHTTP_NO_REQUEST_DATA, 0, 0, 0)
         && WinHttpReceiveResponse(req, NULL)) {
       DWORD n;
-      while (got < sizeof loc - 1 && WinHttpReadData(req, loc + got, (DWORD)(sizeof loc - 1 - got), &n) && n) got += n;
+      while (got < cap - 1 && WinHttpReadData(req, buf + got, (DWORD)(cap - 1 - got), &n) && n) got += n;
     }
   }
   if (req) WinHttpCloseHandle(req);
@@ -1665,27 +1669,53 @@ static int latest_thread(void *unused) {
   /* curl is part of macOS and of nearly every Linux; without it there is simply no notice */
   char cmd[400];
   snprintf(cmd, sizeof cmd, "curl -s -m 10 -H 'Accept: application/vnd.github+json' "
-           "'https://api.github.com/repos/%s/releases/latest' 2>/dev/null", HORIZON_REPOSITORY);
+           "'https://api.github.com%s' 2>/dev/null", api_path);
   FILE *p = popen(cmd, "r");
   if (p) {
     size_t n;
-    while (got < sizeof loc - 1 && (n = fread(loc + got, 1, sizeof loc - 1 - got, p)) > 0) got += n;
+    while (got < cap - 1 && (n = fread(buf + got, 1, cap - 1 - got, p)) > 0) got += n;
     while (fread(cmd, 1, sizeof cmd, p) > 0) {}   /* the rest, so curl ends by itself */
     pclose(p);
   }
 #endif
-  loc[got] = 0;
-  const char *t = strstr(loc, "\"tag_name\"");
-  if (t) t = strchr(t + 10, '"');
-  if (t) {
-    char tag[40]; int n = 0;
-    for (t++; *t && *t != '"' && n < (int)sizeof tag - 1; t++) tag[n++] = *t;
-    tag[n] = 0;
+  buf[got] = 0;
+  *len = got;
+  return buf;
+}
+
+static int latest_thread(void *unused) {
+  (void)unused;
+  SDL_AtomicSet(&latest_busy, 1);
+  char *loc = NULL;   /* the start of the answer: "tag_name" comes early, before the assets */
+  size_t got = 0;
+  char api[160], tag[40] = "";
+  /* BETA UPDATES (a tester's setting): the highest published release, a beta included (release_pick.h); with nothing
+   * answered, or nothing in the list, the stable release below, as everyone gets it */
+  if (settings_beta) {
+    snprintf(api, sizeof api, "/repos/%s/releases?per_page=6", HORIZON_REPOSITORY);
+    char *list = api_get(api, 8u << 20, &got);
+    if (list && rp_pick(list, got, tag, sizeof tag) != 0) tag[0] = 0;
+    free(list);
+  }
+  if (!tag[0]) {
+    snprintf(api, sizeof api, "/repos/%s/releases/latest", HORIZON_REPOSITORY);
+    loc = api_get(api, 8192, &got);
+    const char *t = loc ? strstr(loc, "\"tag_name\"") : NULL;
+    if (t) t = strchr(t + 10, '"');
+    if (t) {
+      int n = 0;
+      for (t++; *t && *t != '"' && n < (int)sizeof tag - 1; t++) tag[n++] = *t;
+      tag[n] = 0;
+    }
+    free(loc);
+  }
+  if (tag[0]) {
     int a[3], b[3]; version_key(tag, a); version_key(HORIZON_VERSION, b);
     bool newer = false;
     if (a[0] >= 0 && b[0] >= 0 && b[2] >= 0)
       for (int i = 0; i < 3; i++) if (a[i] != b[i]) { newer = a[i] > b[i]; break; }
     if (newer) snprintf(latest_tag, sizeof latest_tag, "%s", tag);
+    else latest_tag[0] = 0;   /* (BETA UPDATES just turned off: the beta found before is no longer offered) */
     SDL_Log("latest release: %s (this is %s)", tag, HORIZON_VERSION);
   }
   SDL_AtomicSet(&latest_done, 1);
@@ -2789,7 +2819,7 @@ int main(int argc, char **argv) {
     snprintf(wide_text, sizeof wide_text, "%d", wide_width);
     if (!width && wide_width) set_option("swanstation_GPU_HorizonWideWidth", wide_text);
     menu_set_wide(settings_wide); started_wide = settings_wide;
-    menu_auto_update = settings_autoupdate;
+    menu_auto_update = settings_autoupdate; menu_beta = settings_beta;
     SDL_Log("picture: %s, %s", wide_names[settings_wide], wide_width ? wide_text : "4:3");
   }
   int win_h = disp_h * 3 / 4, win_w = wide_width ? win_h * wide_width / 240 : win_h * 4 / 3;
@@ -3118,6 +3148,13 @@ int main(int argc, char **argv) {
 #ifdef HORIZON_UPDATER
           if (!settings_autoupdate) upd_bg_stop();
 #endif
+        }
+        else if (a == MENU_BETA) {   /* the next check asks for the other channel at once; a download of the other one stops */
+          settings_beta = menu_beta; settings_save();
+#ifdef HORIZON_UPDATER
+          upd_bg_stop();
+#endif
+          new_version_check();
         }
         else if (a == MENU_EXPORT || a == MENU_IMPORT) card_action(a);
         else if (a == MENU_QS_OPEN) qs_refresh_menu();

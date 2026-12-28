@@ -182,7 +182,10 @@ jobs:
           P=tools/player
           W="-O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer"
           cc $W -o "$RUNNER_TEMP/oq" $P/test_online_queue.c $P/online_queue.c
+          cc $W -o "$RUNNER_TEMP/rp" $P/test_release_pick.c $P/release_pick.c
+          "$RUNNER_TEMP/rp"
           "$RUNNER_TEMP/oq"
+          python3 tools/player/test_beta_channel.py
           cc $W -pthread -o "$RUNNER_TEMP/onet" $P/test_online_net.c $P/online_net.c $P/online_ws.c $P/online_queue.c
           "$RUNNER_TEMP/onet" "$RUNNER_TEMP/online-server" 18431
       - name: Online sources with MSVC

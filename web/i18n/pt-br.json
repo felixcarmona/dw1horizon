@@ -755,5 +755,7 @@
  "make.failed": "Não foi possível criar o instalador: {detail}",
  "make.foot": "Ele contém a sua própria cópia do jogo: não compartilhe. Este navegador guarda só o último criado.",
  "web.title": "Ou crie aqui, no seu navegador",
- "web.lead": "Nada para instalar, mas é muito mais lento. Cria o mesmo disco e os mesmos instaladores."
+ "web.lead": "Nada para instalar, mas é muito mais lento. Cria o mesmo disco e os mesmos instaladores.",
+ "beta.banner": "Há uma beta, {tag}, para testadores. O construtor desta página continua gerando o jogo estável. {link}",
+ "beta.link": "Baixe a beta {tag} na página da versão"
 }

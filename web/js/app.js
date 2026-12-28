@@ -2,6 +2,7 @@ import { conversionSession } from './convert-storage.js';
 import { setupChangelog, renderChangelog } from './changelog.js';
 import { renderFeatureList } from './features.js';
 import { setupMaps, labels as mapLabels } from './maps.js';
+import { setupBeta, renderBeta } from './beta.js';
 import { setupDesktop, renderDesktop, useBuilder, hasDesktop, visitorOS, ICON as OS_ICON } from './desktop.js';
 import { inspect, checkFiles, partOf } from './disc.js';
 import { i18n, LANGS, NAMES, tag, guess } from './i18n.js';
@@ -1356,6 +1357,7 @@ function renderAll() {
   mapLabels();
   document.querySelector('#wiki-entry').href = `wiki/${i18n.lang}/`;
   renderDesktop();
+  renderBeta();
 }
 
 async function start() {
@@ -1394,6 +1396,7 @@ async function start() {
   renderAll();
   setupChangelog(currentRelease).catch(() => { $('#changelog').hidden = true; });
   setupDesktop(currentRelease, LINKS.github).catch((e) => console.warn('desktop apps:', e));
+  setupBeta(currentRelease, LINKS.github).catch((e) => console.warn('beta channel:', e));
   setupMaps().catch(() => { $('#maps').hidden = true; });
   tidyStorage().catch(() => {});   // what a stopped or crashed build left, the old engines
   conversionSession();            // discard converted images left by closed pages
