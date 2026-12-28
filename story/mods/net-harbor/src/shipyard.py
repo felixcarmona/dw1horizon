@@ -5,13 +5,14 @@ from .state import *
 
 yard = new_screen(303, map="build/net-harbor-maps/screens/YARD01.MAP")
 
-# Under the Breakwater's Ebidramon (3800 HP, 650 / 400 / 300) and under 3500 HP, where NORMAL's late-game step starts: a fight of
-# three that a partner of about 4500 HP, 500 offense and 400 defense wins with some effort.
-gesomon = yard.npc(Species.Gesomon, at=(0, -750), still=True, hp=3500, mp=2000, offense=820, defense=420, speed=500, brain=100, bits=1600, range=0,
+# A fight of three for a partner of about 800 in every stat and 8000 HP: won about 9 times in 10, losing about half the HP.
+# Gesomon stays at 3500 HP: above it NORMAL's late-game step lifts an enemy's HP by a quarter. Bits about 450 per 1000 HP.
+# Measured with live fights, see the README.
+gesomon = yard.npc(Species.Gesomon, at=(0, -750), still=True, hp=3500, mp=2000, offense=1000, defense=470, speed=540, brain=100, bits=1600, range=0,
                    when=not trigger(OCTO_JOINED))
-giz1 = yard.npc(Species.Gizamon, at=(-810, -670), still=True, hp=1100, mp=500, offense=580, defense=320, speed=450, brain=100, bits=500, range=0,
+giz1 = yard.npc(Species.Gizamon, at=(-810, -670), still=True, hp=1300, mp=500, offense=690, defense=350, speed=470, brain=100, bits=570, range=0,
                 when=not trigger(GIZ_A_DOWN) and not trigger(GANG))
-giz2 = yard.npc(Species.Gizamon, at=(845, -670), still=True, hp=1100, mp=500, offense=580, defense=320, speed=450, brain=100, bits=500, range=0,
+giz2 = yard.npc(Species.Gizamon, at=(845, -670), still=True, hp=1300, mp=500, offense=690, defense=350, speed=470, brain=100, bits=570, range=0,
                 when=not trigger(GIZ_B_OUT) and not trigger(GANG))
 
 

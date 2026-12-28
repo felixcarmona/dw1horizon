@@ -65,8 +65,7 @@ Mt. Infinity's wild Vermilimon, for comparison: 4200 HP, 680 / 350 / 190, 1900 b
 
 | fight | sheet (HP, off / def / spd, bits) | partner | won | seconds | partner HP left |
 |---|---|---|---|---|---|
-| Shipyard gang | Gesomon 3200, 580 / 360 / 300, 1500 + 2 Gizamon 650 | just | 5 / 5 | 47-67 | 7431-7651 |
-| Shipyard gang | same | comfy | 5 / 5 | 38-56 | 8265-8743 |
+| Shipyard gang | Gesomon 3500, 1000 / 470 / 540, 1600 + 2 Gizamon 1300, 690 / 350 / 470, 570 | just | 9 / 10 | 69-124 | 702-4507 (lost 44-91 %, median 55 %) |
 | Breakwater, one per slot (earlier positions) | Ebidramon 3800, 650 / 400 / 300, 1700 | just | 3 / 3 | 70-221 | 6557-7164 |
 | Breakwater, Plaza to chest (final positions) | same | just | 1 / 1 | 162 | 6518 |
 | Cave mouth, slots 0-2 | Scorpiomon 4000, 680 / 420 / 250, 1800 | just | 4 / 4 | 68-203 | 3344-7489 |
@@ -74,6 +73,11 @@ Mt. Infinity's wild Vermilimon, for comparison: 4200 HP, 680 / 350 / 190, 1900 b
 | MetalSeadramon, sea fish | 6000, 900 / 700 / 800, 2700 | comfy | 4 / 5 | 76-133 | 3796-4589 |
 | MetalSeadramon, sea fish | same | just | 0 / 5 | 109-170 | 0 (boss left 3059-6424 of 8460) |
 | MetalSeadramon, Digituna | 4250, 800 / 700 / 800, 1900 | just | 3 / 6 | 87-193 | 859-6065 (boss left 158-1217 of 4760 when lost) |
+
+Shipyard gang settings tried before (just): Gesomon 3200 / 580 / 360 / 300 with Gizamon 650 / 300 / 230 / 300: 5 of 5, lost
+about 6 %; 3500 / 700 / 400 / 450 with 1000 / 480 / 300 / 400: 5 of 5, lost 12-38 %; 3500 / 950 / 450 / 520 with 1300 / 650 / 340 /
+460: 10 of 10, lost 19-86 % (mean 50 %); 5000 / 1000 / 500 / 550 with 1600 / 750 / 400 / 480: 0 of 5 (above 3500 HP NORMAL's
+late-game step shows Gesomon at 6250).
 
 Digituna settings tried before (just, six fights each unless said): 5000 HP / Offense 900: 1 of 5; 4500 / 900: 1; 4250 / 850: 1;
 4000 / 800: 5. The result moves steeply with the boss's Offense: the partner on Auto falls at about two minutes either way.
@@ -96,9 +100,8 @@ after all six and shows the Pier record of each in cm. Before he joins he stands
   the screen's Digimon and the NPCs are invisible and silent. The backend refuses a new screen without it.
 - Fishing needs the Old Rod (trigger 45, from the original game). Hookmon hands a player without it his spare one, and
   says the partner must be awake (FISH does nothing while it sleeps).
-- Gesomon is 3200 HP, 580 offense, 360 defense, 300 speed; the two Gizamon 650 HP, 300 / 230 / 300. Alone (both Gizamon
-  already dealt with) Gesomon lost to a partner with 4333 HP, 436 offense and 324 defense, which kept 567 HP. The full
-  gang of three is meant for a partner of about 4500 / 500 / 400.
+- Gesomon is 3500 HP, 1000 offense, 470 defense, 540 speed; the two Gizamon 1300 HP, 690 / 350 / 470. The gang of three
+  is meant for a partner of about 800 in every stat (see the table under the second half).
 
 Casts are exclusive per stage through the presence conditions, so `heap-later` counts only what can stand together (the
 heap table is under the second half).
