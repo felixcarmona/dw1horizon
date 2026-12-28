@@ -123,7 +123,8 @@ Crabmon is exempt from the city roster check (`STORY_SPECIES`).
 
 After the gang: the Plaza bell rings once between 16:00 and 03:59 (on the Dock, Plaza or Reef) and the tide goes out
 (`LOW_TIDE`). On the Reef, the pools (use tile) give Divermon's brass plate (`PLATE`, script state, not an item); he
-recruits on talk and Submarimon takes his place as a taxi to the Cave mouth. Divermon then lives in the Treasure Hunt (209,
+recruits on talk and Submarimon takes his place as a taxi to the Cave mouth, at once at the end of that scene (Divermon's
+model is unloaded first: the Reef's heap holds ShellNumemon and one of the other two). Divermon then lives in the Treasure Hunt (209,
 `src/city-treasure-hunt-209.py`), beside Drimogemon: for 2000 bits he goes out to sea and the next day (or later) brings
 one find (a sea fish, recovery items, a Digituna, now and then a rare one); the day is kept in triggers `DIVE_DAY1..16`. The Reef's way to the caves opens only with
 `REEF`; after the party the clock decides (closed 21:00-03:59 and 09:00-15:59). In the Deep Grotto a sea fish thrown in
