@@ -19,7 +19,7 @@ TOP = ('tools', 'docs', 'mods', 'story', 'content')
 SKIP_DIRS = ('decomp/', 'build/', 'extracted/', 'imported/', 'text/us/', 'text/jp/', 'text/jp-rev1/', 'text/es-fan/', 'mods/patches/', 'content/species/',
              'docs/data/story-analysis/', 'story/base/',
              # the private inputs (docs/building.md): ignored by git, present only where they were copied
-             'mods/experimental/motion/v61-models/files', 'content/localized/signs/sized', 'content/localized/tournament/sized')
+             'mods/experimental/motion/v61-models/files', 'content/localized/signs/sized', 'content/localized/signs/fromjp', 'content/localized/tournament/sized')
 FOREIGN = ()
 DESIGN_DOCS = ()
 # Optional research inventories are generated or supplied separately, outside the source build.
