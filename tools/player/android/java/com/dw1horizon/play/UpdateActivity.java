@@ -230,7 +230,7 @@ public class UpdateActivity extends Activity {
         step(R.string.upd_checking);
         String testBase = testBase();   // test builds only (assets/update-base.txt): every file comes from that address
         String repo = testBase != null ? "" : repository();
-        String base = testBase != null ? testBase : "https://github.com/" + repo + "/releases/latest/download/";
+        String base = testBase != null ? testBase : BetaChannel.base(this, repo, BetaChannel.on(this) ? BetaChannel.newest(repo) : null);   // BETA UPDATES: the newest release's own folder
         String manifest = BackgroundUpdate.readyManifest(this);   // a finished background download: its manifest, no request
         if (manifest == null) manifest = fetchText(base + "horizon-update.txt");
         check();

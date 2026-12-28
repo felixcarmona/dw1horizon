@@ -152,7 +152,7 @@ final class BackgroundUpdate {
         String testBase = UpdateActivity.testBase(c);
         String repo = testBase != null ? "" : UpdateActivity.repository(c);
         if (testBase == null && repo == null) return FAILED;
-        String base = testBase != null ? testBase : "https://github.com/" + repo + "/releases/latest/download/";
+        String base = testBase != null ? testBase : BetaChannel.base(c, repo, tag);   // BETA UPDATES: the tag found; else the latest release
         HorizonActivity.updateReady = false;
         HorizonActivity.updatePercent = 0;
 
@@ -235,8 +235,7 @@ final class BackgroundUpdate {
     /** one file, checked as it completes; a wrong one is fetched once more from the start */
     private static int get(Context c, String tag, String base, Edge e, File dest, String asset, long size, String sha256,
                            long[] counted, long total) throws IOException {
-        String url = base.contains("/releases/latest/download/") && e.tag != null && !e.tag.isEmpty()
-            ? base.replace("/releases/latest/download/", "/releases/download/" + e.tag + "/") + asset : base + asset;
+        String url = BetaChannel.assetUrl(base, e.tag, asset);
         if (dest.isFile() && dest.length() == size && sha256Matches(dest, sha256)) { counted[0] += size; progress(counted[0], total); return DONE; }
         dest.delete();
         File part = new File(dest.getPath() + ".part");
