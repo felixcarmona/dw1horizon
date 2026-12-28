@@ -120,10 +120,19 @@ class RegistryTests(unittest.TestCase):
         data, spots = load_registry()
         off = switched_off(data)
         self.assertTrue(off and all(s >= 300 for s, _, _ in off))
+        # The Net Harbor's screens are not copies of Native Forest: they hold only the pickups the registry
+        # gives them (ids 502 and up), whatever number that is.
+        port = {int(p.name.split('-')[0]) for p in (Path(__file__).resolve().parents[1] / 'story/mods/net-harbor/screens').glob('*.json')}
+        own_spots = {}
+        for r in data['spots']:
+            if r['id'] >= 499 and not r.get('off'):
+                own_spots[r['screen']] = own_spots.get(r['screen'], 0) + 1
         for screen, kept in emitted(data).items():
             if screen >= 300:
-                # 3 of Native Forest's 7 mushrooms on a new screen; Root Clearing (314) also has its own 2 spots (499, 500)
-                self.assertEqual(len(kept), 5 if screen == 314 else 3, screen)
+                # a copy of Native Forest on a new screen keeps 3 of its 7 mushrooms and adds the screen's own spots
+                # (Root Clearing, 314); a Net Harbor screen has only its own
+                copies = 0 if screen in port else 3
+                self.assertEqual(len(kept), copies + own_spots.get(screen, 0), screen)
         got = rewrite_text('    SPAWN_ITEM 1, 30, 79\n', [0, 314], spots, off=off)
         self.assertEqual(got, '    SPAWN_ITEM_DAILY 1, 30, 79, 0, 0\n')
 
