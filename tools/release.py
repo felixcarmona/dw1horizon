@@ -99,6 +99,15 @@ def identity(tag):
     return info
 
 
+def previous_release_tag(tag=None):
+    """The newest published release tag before `tag` (the newest one when `tag` is None), or None before the first release."""
+    tags = [t for t in git('tag', '--list', 'v[0-9]*.[0-9]*.[0-9]*', '--sort=-v:refname').split() if re.fullmatch(r'v\d+\.\d+\.\d+', t)]
+    if tag:
+        key = lambda t: tuple(int(n) for n in t[1:].split('.'))
+        tags = [t for t in tags if key(t) < key(tag)]
+    return tags[0] if tags else None
+
+
 def record_key(release, environment=None, source_discs=()):
     """Fingerprint extraction inputs, derive inputs and recorder code.
 
@@ -330,8 +339,9 @@ def pipeline(a, r):
             raise RuntimeError('--publish requires a release tag')
     if a.quiet_machine:
         print('Quiet-machine cut: other heavy jobs paused; this command does not stop unrelated processes.', flush=True)
-    with r.step('Published saves: mandatory file gate'):
-        r.cmd([py, 'tools/dev/saves/releases.py', 'check'])
+    with r.step('Published saves: mandatory file gate (a card for every published release, up to the previous one)'):
+        prev = previous_release_tag(a.tag)
+        r.cmd([py, 'tools/dev/saves/releases.py', 'check', *(['--require-release', prev] if prev else [])])
     with r.step('Fast offline regression tests'):
         for test in FAST:
             r.cmd([py, '-W', 'ignore::ResourceWarning', f'tools/{test}.py'])
@@ -828,7 +838,8 @@ def main(argv=None):
     p.add_argument('--quiet-machine', action='store_true',
                    help='record that other heavy jobs have been paused for timing the cut')
     p.add_argument('--record-save', type=Path, metavar='SEED.mcd',
-                   help='also run releases.py add into OUT/save-corpus (emulator; owner commits the new pair later)')
+                   help='also run releases.py add into OUT/save-corpus (emulator; the new pair is committed after the cut: the next cut '
+                        'fails its save gate without it). Required with --publish.')
     p.add_argument('--skip-browser', action='store_true')
     p.add_argument('--browser-timeout', type=int, default=3600, help='browser reconstruction deadline in seconds')
     p.add_argument('--deploy', action='store_true', help='deploy to the configured server (off by default)')
@@ -910,6 +921,9 @@ def main(argv=None):
         p.error('--publish requires tag and an existing --notes-file')
     if a.beta and not a.publish:
         p.error('--beta goes with --publish')
+    if a.publish and not a.record_save:
+        p.error('--publish requires --record-save SEED.mcd: this release\'s save goes into the corpus (tools/dev/saves/corpus), '
+                'or the next cut\'s save gate stops')
     if a.record_save:
         a.record_save = a.record_save.expanduser().resolve()
         if not a.record_save.is_file():
