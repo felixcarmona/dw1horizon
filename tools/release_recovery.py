@@ -234,7 +234,7 @@ def run_step(name,context):
         steps.atomic(out/'pushed.json',steps.encoded({'commit':context['identity']['commit'],'tag':a.tag}))
     elif name=='publish':
         archive=out/('horizon-'+context['frozen_identity']['version']+'.tar.gz')
-        r.cmd(['gh','release','create',a.tag,archive,*update_files(out,a),'--verify-tag','--title','Digimon World Horizon '+context['frozen_identity']['version'],'--notes-file',a.notes_file])
+        r.cmd(['gh','release','create',a.tag,archive,*update_files(out,a),'--verify-tag',*release.beta_flags(a),'--title','Digimon World Horizon '+context['frozen_identity']['version'],'--notes-file',a.notes_file])
         release.keep_published_manifest(a,out)
         steps.atomic(out/'published.json',steps.encoded({'commit':context['identity']['commit'],'tag':a.tag}))
     elif name=='engine-tree':
@@ -508,7 +508,7 @@ def locked_driver(a):
         if a.publish:
             add('push-tag',['complete'],values={'tag':a.tag,'commit':context['identity']['commit'],'remote':a.remote})
             add('publish',['push-tag']+(['deploy'] if a.deploy else []),lambda:[a.notes_file,out/('horizon-'+context['frozen_identity']['version']+'.tar.gz')])
-            add('engine-tree',['publish'],values={'tag':a.tag,'commit':context['identity']['commit'],'remote':release.engine_remote(a)})
+            if not getattr(a,'beta',False):add('engine-tree',['publish'],values={'tag':a.tag,'commit':context['identity']['commit'],'remote':release.engine_remote(a)})
     steps.atomic(state/'plan.json',steps.encoded([dict(name=s.name,dependencies=s.deps,after=s.after,command=s.command) for s in plan]))
     def interrupt(*_):
         with children_lock:running=list(children)

@@ -150,6 +150,17 @@ def previous_version(version, cache=None):
     return '.'.join(map(str, max(below))) if below else None
 
 
+def outside_history(version, repo=ROOT):
+    """True when the tag vVERSION exists and HEAD does not descend from it. Every release tag is merged back into main,
+    so on main this means a carry-back is missing; on a fix branch release/X.Y.Z cut from its tag it means a newer tag
+    (a beta) was cut beside it. Either way the highest tag below is not the release this cut updates, and the cut
+    must name that release's discs with --update-from (docs/release/releasing.md "Fix releases")."""
+    run = lambda *a: subprocess.run(['git', *a], cwd=repo, capture_output=True, text=True)   # noqa: E731
+    if run('rev-parse', '-q', '--verify', f'refs/tags/v{version}').returncode:
+        return False
+    return run('merge-base', '--is-ancestor', f'refs/tags/v{version}', 'HEAD').returncode != 0
+
+
 def lands_on(manifest, frm, to):
     if frm == to:
         return True

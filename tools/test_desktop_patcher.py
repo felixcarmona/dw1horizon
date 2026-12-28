@@ -693,6 +693,39 @@ class Packages(unittest.TestCase):
         self.assertEqual(r['assets']['horizon-package.tar.gz']['url'],
                          'https://github.com/o/r/releases/download/v1.2.3/horizon-package.tar.gz')
 
+    def test_beta_channel_takes_the_newest_published_release(self):
+        import urllib.error
+
+        def rel(tag, **k):
+            return dict(dict(tag_name=tag, name='Digimon World Horizon ' + tag[1:], draft=False, prerelease=False,
+                             published_at='2026-12-27T00:00:00Z', assets=[]), **k)
+        listing = [rel('v0.0.19', draft=True), dict(rel('v0.0.18', prerelease=True), name='0.0.18 beta (withdrawn)'),
+                   rel('v0.0.17', prerelease=True), rel('v0.0.16'), rel('v0.0.15')]
+        latest = rel('v0.0.16')
+        seen = []
+
+        class Answer(io.BytesIO):
+            def __enter__(self): return self
+            def __exit__(self, *a): pass
+
+        def fake(url, *a, **k):
+            seen.append(url)
+            if url.endswith('/releases/latest'):
+                return Answer(json.dumps(latest).encode())
+            if limited:
+                raise urllib.error.HTTPError(url, 403, 'rate limit exceeded', {}, None)
+            return Answer(json.dumps(listing).encode())
+        with patch.object(desktop, '_open', fake):
+            limited = False
+            with patch.dict(os.environ, {'HORIZON_CHANNEL': ''}):
+                self.assertEqual(desktop.latest_release('o/r')['tag'], 'v0.0.16')   # players: never a beta
+            self.assertEqual(seen, ['https://api.github.com/repos/o/r/releases/latest'])
+            with patch.dict(os.environ, {'HORIZON_CHANNEL': 'beta'}):
+                self.assertEqual(desktop.latest_release('o/r')['tag'], 'v0.0.17')   # not the draft, not the withdrawn
+                limited = True
+                with self.assertLogs(desktop.__name__, 'WARNING'):
+                    self.assertEqual(desktop.latest_release('o/r')['tag'], 'v0.0.16')
+
     def test_load_patcher_requires_the_interface(self):
         new, old = self.dir / 'new', self.dir / 'old'
         for folder, code in ((new, PACKAGE['dwpatch.py']), (old, b'X = 1\n')):
