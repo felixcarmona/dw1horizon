@@ -24,7 +24,9 @@ pictures (the Reef at high and low tide; `art/`, see its README). The sea fish a
 - `dev/tokomon-hook.py`: Tokomon in Jijimon's house warps to the Dock (dev builds only).
 - `make-recipe.py` makes `build/net-harbor-recipe.json` from `tools/derive/recipes/everything.json`: English only, the
   nine screens added, this hook instead of the island mod's. The shipped recipe is untouched.
-- The fishing on the Dock (screen 300) is a decompilation patch in `mods/patches/` (see its index).
+- The fishing on the Dock (screen 300) is a decompilation patch in `mods/patches/` (see its index). The Pier has its own
+  water test: a cast onto the quay, or into the strip of water just off it where the pool's fish never come, comes back to
+  the rod as a cast onto the shore does on the lake's screens.
 - Six sea fish (items 144..149), food the partner eats from the bag (prices and effects in `content/items/`): Digisardine (any
   bait; 40 bits, energy +6, tiredness -5), Digimackerel (to a Digisardine; 80, energy +12, happiness +3), Digituna (to a
   Digimackerel; 1500, energy +48, weight +3), Digieel (148, to a Digisardine, 10 %, 40-90 cm; 800, energy +24 and cures
@@ -158,7 +160,7 @@ Crabmon is never loaded with the cup's models.
 
 With all eleven languages (`python3 -m tools.dev build --net-harbor --lang en,es,pt-br,fr,de,it,ja,ca,zh-hans,id,zh-hant`)
 the limit is 196696 B, 816 less: every margin above is 816 B smaller (215: 3624, 223: 11648, 209: 18272, 308: 9216;
-screen 115, not the arc's, keeps 944). That build links with the overlay asserts as they are (FISH 0xc7d0 B, 48 B
+screen 115, not the arc's, keeps 944). That build links with the overlay asserts as they are (FISH 0xc7d8 B, 40 B
 short of MURD's place in whole sectors; MENU 0xe7d4 B, 44 B short of ENDI's first sector). The arc's lines and item 150
 exist in all ten other languages, and the Chinese audit (`python3 -m tools.chinese audit`, without `--draft`) passes
 for both Chinese variants; the full-language disc was booted and the Dock talk checked in Spanish, Japanese and
