@@ -1,3 +1,3 @@
 # text
 
-The arc's text, one JSON per language (only English so far), synced from the story scripts.
+The arc's text, one JSON per language (English and the ten translations), synced from the story scripts.
