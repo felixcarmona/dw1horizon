@@ -9,9 +9,11 @@ and retries publication. CI installs Python 3.10 and no Python packages. A featu
 release goes out first as a beta for testers and is promoted to stable 48 h later
 ([Beta, then stable](#beta-then-stable)); a blocker gets a [fix release](#fix-releases).
 
-**In the 48 h before a cut, only fixes merge to main.** A PR merged the day before
-the 0.0.15 tag froze a training screen, and nothing ran it before players did. Once
-`release/X.Y.Z` is cut, main is open again; the release branch takes only fixes.
+**The release branch is cut 48 h before the release is built.** `release/X.Y.Z` starts
+from main, and from then on it takes only fixes, each by a PR that also lands on
+main; main stays open for everything else, which waits for the next release. A PR
+merged the day before the 0.0.15 tag froze a training screen, and nothing ran it
+before players did.
 
 ## What still requires local discs
 
