@@ -42,9 +42,15 @@ Build and reach the Dock: `ISOS=<isos>/digimon-world SOURCE_ISOS=<isos> python3 
 
 ## Wild Digimon and heap
 
-Wilds (`wild.dws`, range 800, each at least range + 300 from every arrival): Breakwater 3 Ebidramon (one at the south entrance,
-the west and north ones with range 500; walked from the Plaza to the east chest: one fight, the chest opened); Cave mouth 3 Scorpiomon + 1
-MarineDevimon; Gallery 3 MarineDevimon + 2 Scorpiomon. With the English build (heap limit 197512 B):
+Wilds (`wild.dws`, each at least range + 300 from every arrival). A fight starts with the wild the tamer touches; every
+other wild that is on the map and on the TV screen at that moment joins, up to three, and a wild chases while the tamer
+stands inside the square of its position +- range. So the wilds stand far apart, with short ranges, and `still: true`:
+Breakwater 2 Ebidramon (south entrance and north end, range 500); Cave mouth a Scorpiomon in the west half and a
+MarineDevimon in the east half (range 600); Gallery 2 MarineDevimon (upper west range 400, lower east range 500) and a
+Scorpiomon on the low strip west of the middle (range 500). Played on the full-language disc: standing 12 s at every
+arrival of the three screens started no fight (the nearest wild stayed 1030-1702 away), and walking each screen end to
+end gave two fights per screen, every one against a single wild. With the English build (heap limit 197512 B, the
+estimates of the earlier five-wild Gallery; fewer wilds only lower them):
 
 | screen | cast | peak B | margin B |
 |---|---|---|---|
@@ -69,7 +75,10 @@ Mt. Infinity's wild Vermilimon, for comparison: 4200 HP, 680 / 350 / 190, 1900 b
 | Breakwater, one per slot (earlier positions) | Ebidramon 3800, 650 / 400 / 300, 1700 | just | 3 / 3 | 70-221 | 6557-7164 |
 | Breakwater, Plaza to chest (final positions) | same | just | 1 / 1 | 162 | 6518 |
 | Cave mouth, slots 0-2 | Scorpiomon 4000, 680 / 420 / 250, 1800 | just | 4 / 4 | 68-203 | 3344-7489 |
-| Gallery, slots 0, 2, 4 | MarineDevimon 4200, 720 / 400 / 500, 1900 | just | 2 / 3 | 162-202 | 1563-1993 (lost one) |
+| Gallery, slots 0, 2, 4 (earlier) | MarineDevimon 4200, 720 / 400 / 500, 1900 | just | 2 / 3 | 162-202 | 1563-1993 (lost one) |
+| final layout and sheets, rebuilt full-language disc, 10 each, one wild per fight | Scorpiomon 4000 (4320 in battle), 680 / 420 / 250, 1800 | just | 10 / 10 | 44-89 | 84-96 %, mean 88.8 % |
+| same | Ebidramon 3800 (3990 in battle), 650 / 400 / 300, 1700 | just | 10 / 10 | 49-126 | 42-94 %, mean 78.6 % |
+| same | MarineDevimon 3800 (3990 in battle), 720 / 400 / 500, 1700 | just | 10 / 10 | 46-91 | 45-93 %, mean 64.3 % |
 | MetalSeadramon, sea fish | 6000, 900 / 700 / 800, 2700 | comfy | 4 / 5 | 76-133 | 3796-4589 |
 | MetalSeadramon, sea fish | same | just | 0 / 5 | 109-170 | 0 (boss left 3059-6424 of 8460) |
 | MetalSeadramon, Digituna | 3750, 800 / 700 / 800, 1700 | just | 5 / 5 | 91-138 | 1913-6327 (lost 21-76 %, median 63 %; boss starts at 3900) |
@@ -86,6 +95,13 @@ onto the boss of a disc built with 4250: 4250: 4 of 10 (the earlier six gave 3);
 and confirmed unforced on the rebuilt full-language disc (the first row: 5 of 5, so 14 of 15 in all). A partial try of 3800 gave 3
 of 4. The result moves steeply with the boss's Offense: the partner on Auto falls at about two minutes either way.
 Bits follow about 450 per 1000 HP.
+
+NORMAL's late-game step (`modHardEnemy`, `include/dw/mod_hard.h`; the `normal` row of the battle formulas: from 3500
+HP, full at 6500, +50 % at full, a straight line in whole percent) is applied once to every enemy after the encounter is built, so a sheet above
+3500 HP fights with more: 3800 shows 3990 and 4000 shows 4320 (+8 %), read as the enemy's maximum HP in battle. That is
+why Scorpiomon shows 4320 against the 4000 placed; EASY skips the step. MarineDevimon, one wild per fight, just, 10 or
+more fights each: 4200 HP (4662 in battle, earlier positions) mean 57.5 % left; 4000 (4320) 10 / 10, mean 57.6 %, short
+of the 60 % aimed for; 3800 (3990), its HP set in battle on the 4000 disc, 13 / 13, mean 61.6 %; kept, with 1700 bits.
 
 ## First half of the story (prototype)
 
@@ -146,33 +162,34 @@ is gone after dawn and is heavy with fish after the party.
 Music: the exteriors play Coela Point's track (1), the Tavern and Shipyard Factorial Town's (22), the caves Secret Beach
 Cave's (26).
 
-Heap (`story-heap`, English build, limit 197512 B; only 5, 214, 215, 223 and 209 are measured, the new screens are estimates):
+Heap (`story-heap` of the full-language build below, limit 196688 B; the screens marked measured are read from actual
+archive bytes, the others are estimates from the worst cast that can stand together):
 
 | screen | worst cast | margin B |
 |---|---|---|
-| 215 Restaurant | Garurumon, Giromon, Octomon | 4440 |
-| 223 Arena lobby (after the game) | Airdramon, Greymon, VirusGreymon, Crabmon, Hagurumon (#465) | 12464 |
-| 209 Treasure Hunt | Gabumon, Drimogemon, Divermon | 19088 |
-| 308 Gallery | Scorpiomon, MarineDevimon | 10032 |
-| 302 Tavern | Gesomon, Hookmon | 14136 |
-| 305 Cave mouth | Scorpiomon, MarineDevimon | 18984 |
-| 303 Shipyard | Gizamon, Gesomon | 20472 |
-| 306 Deep Grotto | MetalSeadramon, Hookmon | 29224 |
-| 304 Reef | ShellNumemon, Divermon | 35424 |
-| 300 Dock | Crabmon, Hookmon | 36320 |
-| 214 Restaurant | Garurumon, Octomon | 37368 |
-| 5 Coela Point | Coelamon, Hookmon | 50648 |
-| 301 Plaza | Gomamon, Syakomon | 64704 |
-| 168 File City | (Whamon's ferry option) | 69992 |
-| 307 Breakwater | Ebidramon | 93992 |
+| 215 Restaurant (measured) | Garurumon, Giromon, Octomon | 3608 |
+| 223 Arena lobby, after the game (measured) | Airdramon, Greymon, VirusGreymon, Crabmon, Hagurumon (#465) | 11632 |
+| 302 Tavern | Gesomon, Hookmon | 13304 |
+| 209 Treasure Hunt (measured) | Gabumon, Drimogemon, Divermon | 18256 |
+| 303 Shipyard | Gizamon, Gesomon | 19640 |
+| 308 Gallery | Scorpiomon, MarineDevimon | 21224 |
+| 301 Plaza | Otamamon, Gomamon, Syakomon | 21496 |
+| 305 Cave mouth | Scorpiomon, MarineDevimon | 28216 |
+| 306 Deep Grotto | MetalSeadramon, Hookmon | 28392 |
+| 304 Reef | ShellNumemon, Divermon | 34592 |
+| 300 Dock | Crabmon, Hookmon | 35488 |
+| 214 Restaurant (measured) | Garurumon, Octomon | 36536 |
+| 5 Coela Point (measured) | Coelamon, Hookmon | 49816 |
+| 168 File City (measured) | Yuramon, Tanemon, Whamon, Kokatorimon | 69160 |
+| 307 Breakwater | Ebidramon | 99936 |
 
 223 and 209 are measured (`story-heap`, actual archive bytes) and have one setup at every hour; their scripts load no
 model. A cup started from the lobby runs on screen 223 but frees the lobby's Digimon first (`removeMapEntities`), so
 Crabmon is never loaded with the cup's models.
 
 With all eleven languages (`python3 -m tools.dev build --net-harbor --lang en,es,pt-br,fr,de,it,ja,ca,zh-hans,id,zh-hant`)
-the limit is 196696 B, 816 less: every margin above is 816 B smaller (215: 3624, 223: 11648, 209: 18272, 308: 9216;
-screen 115, not the arc's, keeps 944). That build links with the overlay asserts as they are (FISH 0xc7d8 B, 40 B
+the limit is 196688 B (the table above; an English-only build has 816 B more on every screen). Screen 115, not the arc's,
+keeps 928. That build links with the overlay asserts as they are (FISH 0xc7d8 B, 40 B
 short of MURD's place in whole sectors; MENU 0xe7d4 B, 44 B short of ENDI's first sector). The arc's lines and item 150
 exist in all ten other languages, and the Chinese audit (`python3 -m tools.chinese audit`, without `--draft`) passes
 for both Chinese variants; the full-language disc was booted and the Dock talk checked in Spanish, Japanese and
