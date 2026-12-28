@@ -674,7 +674,7 @@
  "mummymon.challenge.intro1": "Hm. Un césped, una tumba, la noche. No soy el Mummymon que conociste aquí.",
  "mummymon.challenge.intro2": "Entrené con cada venda que me sobró. Ahora me sostengo mejor.",
  "mummymon.challenge.retry": "¿Tú otra vez? Estaré enrollado todo el día. ¿Listo?",
- "mummymon.challenge.won": "Uf, me deshago. Seguiré entrenando... Toma esta almohada.",
+ "mummymon.challenge.won": "Uf, me deshago. Seguiré entrenando... Toma: {item Item.RestPillow}.",
  "mummymon.challenge.reward": "{item Item.RestPillow} y 4000 bits recibidos.",
  "mummymon.rumour.who": "Jeje... nadie en el banco de la clínica de día, nadie en el césped de la plaza de noche: falta alguien con vendas largas.",
  "mummymon.rumour.where": "Dicen que espera en el salón de la casona que hay pasadas las tumbas.",

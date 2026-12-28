@@ -674,7 +674,7 @@
  "mummymon.challenge.intro1": "Hm. Halaman, makam, malam. Aku bukan Mummymon yang kau temui di sini.",
  "mummymon.challenge.intro2": "Aku berlatih dengan setiap perban sisa. Aku lebih utuh sekarang.",
  "mummymon.challenge.retry": "Kamu lagi? Aku tetap terbungkus seharian. Siap?",
- "mummymon.challenge.won": "Uh, aku terurai. Aku terus berlatih... Ini, ambil bantal ini.",
+ "mummymon.challenge.won": "Uh, aku terurai. Aku terus berlatih... Ini, ambil: {item Item.RestPillow}.",
  "mummymon.challenge.reward": "{item Item.RestPillow} dan 4000 bit diterima.",
  "mummymon.rumour.who": "Hehe... tak ada orang di bangku klinik siang hari, tak ada orang di halaman alun-alun malam hari: seseorang berperban panjang hilang.",
  "mummymon.rumour.where": "Konon dia menunggu di aula rumah besar setelah pemakaman.",

@@ -649,7 +649,7 @@
  "mummymon.challenge.intro1": "Hm. Eine Wiese, ein Grab, Nacht. Ich bin nicht das Mummymon, das du hier getroffen hast.",
  "mummymon.challenge.intro2": "Ich habe mit jedem Verband trainiert, den ich entbehren konnte. Ich halte besser zusammen.",
  "mummymon.challenge.retry": "Du schon wieder. Ich bleibe den Tag über aufgewickelt. Bereit?",
- "mummymon.challenge.won": "Uff, ich löse mich auf. Ich trainiere weiter... Hier, nimm dieses Kissen.",
+ "mummymon.challenge.won": "Uff, ich löse mich auf. Ich trainiere weiter... Hier, nimm: {item Item.RestPillow}.",
  "mummymon.challenge.reward": "{item Item.RestPillow} und 4000 Bits erhalten.",
  "mummymon.rumour.who": "Hehe... niemand an der Bank der Klinik tagsüber, niemand auf der Wiese des Platzes nachts: jemand in langen Wickeln fehlt.",
  "mummymon.rumour.where": "Man sagt, er wartet in der Halle des großen Hauses hinter den Gräbern.",

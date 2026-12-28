@@ -673,7 +673,7 @@
  "mummymon.challenge.intro1": "ふむ。しばふ、墓、夜。きみが会ったミイラモンじゃない。",
  "mummymon.challenge.intro2": "余ったほうたいで鍛えた。前よりまとまってる。",
  "mummymon.challenge.retry": "またきみか。一日中巻いたままだ。いい？",
- "mummymon.challenge.won": "うっ、ほどける。鍛え続けるよ…これ、まくらをあげる。",
+ "mummymon.challenge.won": "うっ、ほどける。鍛え続けるよ…これをあげる。{item Item.RestPillow}。",
  "mummymon.challenge.reward": "{item Item.RestPillow}と4000ビットを手に入れた。",
  "mummymon.rumour.who": "ふふ…昼は診療所のベンチに誰もおらず、夜は広場のしばふにも誰もいない。長いほうたいの誰かがいない。",
  "mummymon.rumour.where": "墓場の先にある大きな屋敷の広間で待っている、という噂だよ。",

@@ -675,7 +675,7 @@
  "mummymon.challenge.intro1": "Hm. Une pelouse, une tombe, la nuit. Je ne suis pas le Mummymon que tu as rencontré ici.",
  "mummymon.challenge.intro2": "Je me suis entraîné avec chaque bandage de trop. Je tiens mieux.",
  "mummymon.challenge.retry": "Toi encore ? Je resterai enroulé toute la journée. Prêt ?",
- "mummymon.challenge.won": "Ouf, je me défais. Je continue de m'entraîner... Tiens, ce coussin.",
+ "mummymon.challenge.won": "Ouf, je me défais. Je continue de m'entraîner... Tiens : {item Item.RestPillow}.",
  "mummymon.challenge.reward": "{item Item.RestPillow} et 4000 bits reçus.",
  "mummymon.rumour.who": "Hé hé... personne au banc de la clinique le jour, personne sur la pelouse de la place la nuit : quelqu'un en longues bandes a disparu.",
  "mummymon.rumour.where": "On dit qu'il attend dans le hall de la grande maison, après les tombes.",

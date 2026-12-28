@@ -674,7 +674,7 @@
  "mummymon.challenge.intro1": "Hm. Una gespa, una tomba, la nit. No sóc el Mummymon que vas conèixer aquí.",
  "mummymon.challenge.intro2": "Vaig entrenar amb cada bena que em sobrava. Ara em sostinc millor.",
  "mummymon.challenge.retry": "Tu un altre cop? Estaré enrotllat tot el dia. Llest?",
- "mummymon.challenge.won": "Uf, em desfaig. Seguiré entrenant... Pren aquest coixí.",
+ "mummymon.challenge.won": "Uf, em desfaig. Seguiré entrenant... Té, pren: {item Item.RestPillow}.",
  "mummymon.challenge.reward": "{item Item.RestPillow} i 4000 bits rebuts.",
  "mummymon.rumour.who": "Hehe... ningú al banc de la clínica de dia, ningú a la gespa de la plaça de nit: falta algú amb benes llargues.",
  "mummymon.rumour.where": "Diuen que espera al vestíbul de la casa gran que hi ha passades les tombes.",

@@ -675,7 +675,7 @@
  "mummymon.challenge.intro1": "Hm. Un prato, una tomba, la notte. Non sono il Mummymon che hai incontrato qui.",
  "mummymon.challenge.intro2": "Mi sono allenato con ogni benda avanzata. Ora reggo meglio.",
  "mummymon.challenge.retry": "Di nuovo tu? Resterò avvolto tutto il giorno. Pronto?",
- "mummymon.challenge.won": "Uff, mi sfaldo. Continuerò ad allenarmi... Ecco, questo cuscino.",
+ "mummymon.challenge.won": "Uff, mi sfaldo. Continuerò ad allenarmi... Ecco, prendi: {item Item.RestPillow}.",
  "mummymon.challenge.reward": "{item Item.RestPillow} e 4000 bit ricevuti.",
  "mummymon.rumour.who": "Eh eh... nessuno alla panca della clinica di giorno, nessuno sul prato della piazza di notte: manca qualcuno in lunghe bende.",
  "mummymon.rumour.where": "Dicono che aspetti nell'atrio della grande casa oltre le tombe.",

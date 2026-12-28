@@ -675,7 +675,7 @@
  "mummymon.challenge.intro1": "Hm. Um gramado, um túmulo, a noite. Não sou o Mummymon que você conheceu aqui.",
  "mummymon.challenge.intro2": "Treinei com cada bandagem que sobrou. Agora me seguro melhor.",
  "mummymon.challenge.retry": "Você de novo? Vou ficar enrolado o dia todo. Pronto?",
- "mummymon.challenge.won": "Ufa, estou me desfazendo. Vou continuar treinando... Tome este travesseiro.",
+ "mummymon.challenge.won": "Ufa, estou me desfazendo. Vou continuar treinando... Tome: {item Item.RestPillow}.",
  "mummymon.challenge.reward": "{item Item.RestPillow} e 4000 bits recebidos.",
  "mummymon.rumour.who": "Hehe... ninguém no banco da clínica de dia, ninguém no gramado da praça à noite: alguém de faixas longas sumiu.",
  "mummymon.rumour.where": "Dizem que ele espera no salão da casa grande depois dos túmulos.",
