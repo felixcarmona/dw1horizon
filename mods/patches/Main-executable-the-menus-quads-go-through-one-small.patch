@@ -1,0 +1,236 @@
+From b89cd29f3c508e48238961007c097165966eeb8a Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Mon, 28 Dec 2026 16:52:09 +0000
+Subject: [PATCH] Main executable: the menus' quads go through one small helper
+
+The 26 renderRectPolyFT4 calls of the menu screens that use texture page 5, ordering depth 5 and no flags now call a static helper that fixes those three arguments. The helper makes the same call with the same arguments, so nothing is drawn differently; each call site stores three fewer stack arguments.
+---
+ src/main/game_menu.c | 92 +++++++++++++++++++++++---------------------
+ 1 file changed, 49 insertions(+), 43 deletions(-)
+
+diff --git a/src/main/game_menu.c b/src/main/game_menu.c
+index 31a53704..1a551e3b 100644
+--- a/src/main/game_menu.c
++++ b/src/main/game_menu.c
+@@ -252,6 +252,12 @@ void renderRectPolyFT4(int16_t posX, int16_t posY, uint8_t width,
+                        uint8_t height, uint8_t texX, uint8_t texY,
+                        int16_t texturePage, int16_t clut, int32_t zIndex,
+                        int8_t flag);
++/* MOD (code size): the menus' quads all use texture page 5, ordering depth 5 and no flags */
++static void quad5(int16_t posX, int16_t posY, uint8_t width, uint8_t height, uint8_t texX, uint8_t texY, int16_t clut)
++{
++	renderRectPolyFT4(posX, posY, width, height, texX, texY, 5, clut, 5, 0);
++}
++
+ void renderSeparatorLines(Line *lines, int8_t count, int32_t zIndex);
+ void setPosDataPolyFT4(POLY_FT4 *prim, int32_t posX, int32_t posY,
+                        int32_t width, int32_t height);
+@@ -4805,8 +4811,8 @@ void renderDigimonStatsView(void)
+ 		}
+ 		for (j = 0; j < 0x15; j++) {
+ 			icon = &STATS_VIEW_ELEMENTS[j];
+-			renderRectPolyFT4(statsPanelX(icon->posX, icon->posY), icon->posY, icon->width, icon->height, icon->texX,
+-			                  icon->texY + 0x80, 5, GetClut(0x60, cluts.v[j] + 0x1e8), 5, 0);
++			quad5(statsPanelX(icon->posX, icon->posY), icon->posY, icon->width, icon->height, icon->texX,
++			      icon->texY + 0x80, GetClut(0x60, cluts.v[j] + 0x1e8));
+ 		}
+ #if !VERSION_IS(US)
+ 		renderString(0, -0x6d, -0x42, 0x48, 0xc, 0, 0x3c, 5, 0);
+@@ -4860,7 +4866,7 @@ void renderDigimonStatsView(void)
+ 			}
+ 		}
+ 		if (DIGI_PARA(ENTITY_TABLE[1]->type).type != 0) {
+-			renderRectPolyFT4(0x3b, -0x33, 0xc, 0xc, (DIGI_PARA(ENTITY_TABLE[1]->type).type - 1) * 0xc, 0x80, 5, 0x7a06, 5, 0);
++			quad5(0x3b, -0x33, 0xc, 0xc, (DIGI_PARA(ENTITY_TABLE[1]->type).type - 1) * 0xc, 0x80, 0x7a06);
+ 		}
+ 		if (RAISE_ROW(PARTNER_ENTITY.digimonEntity.entity.type).sleepCycle == 5) {
+ 			renderString(0, 0x55, -0x33, 0x30, 0xc, 0xcc, 0x30, 5, 0);
+@@ -4870,21 +4876,21 @@ void renderDigimonStatsView(void)
+ 		}
+ 		for (i = 0; i < 3; i++) {
+ 			if (i < PARTNER_ENTITY.lives) {
+-				renderRectPolyFT4(i * 0xe - 0x54, 0x22, 0xc, 0xb, 0xe8, 0x8c, 5, 0x7b86, 5, 0);
++				quad5(i * 0xe - 0x54, 0x22, 0xc, 0xb, 0xe8, 0x8c, 0x7b86);
+ 			}
+-			renderRectPolyFT4(i * 0xe - 0x54, 0x22, 0xc, 0xb, 0xf4, 0x8c, 5, 0x7b86, 5, 0);
++			quad5(i * 0xe - 0x54, 0x22, 0xc, 0xb, 0xf4, 0x8c, 0x7b86);
+ 		}
+ 		renderDigimonStatusConditions(PARTNER_PARA.condition);
+ 		/* Care icons use the same midpoint thresholds as their full-range bars. */
+-		renderRectPolyFT4(-0x8a, STATS_VIEW_ELEMENTS[17].posY, 0xb, 0xb, PARTNER_PARA.happiness >= 0 ? 0 : 0xb, 0xf4, 5,
+-		                  GetClut(0x60, 0x1f2), 5, 0);
+-		renderRectPolyFT4(-0x8a, STATS_VIEW_TEXT[1].posY, 0xb, 0xb, PARTNER_PARA.discipline >= 0x32 ? 0x16 : 0x21, 0xf4, 5,
+-		                  GetClut(0x60, 0x1f2), 5, 0);
++		quad5(-0x8a, STATS_VIEW_ELEMENTS[17].posY, 0xb, 0xb, PARTNER_PARA.happiness >= 0 ? 0 : 0xb, 0xf4,
++		      GetClut(0x60, 0x1f2));
++		quad5(-0x8a, STATS_VIEW_TEXT[1].posY, 0xb, 0xb, PARTNER_PARA.discipline >= 0x32 ? 0x16 : 0x21, 0xf4,
++		      GetClut(0x60, 0x1f2));
+ 		renderMenuStatusBar(0x34, PARTNER_PARA.happiness + 100, 200);
+ 		renderMenuStatusBar(0x40, PARTNER_PARA.discipline, 100);
+ 
+ 		renderBox(-0x54, 0x57, PARTNER_PARA.virusBar * 3, 6, 0xc8, 0xc8, 0x3c, 0, 5);
+-		renderRectPolyFT4(-0x8a, 0x48, 0xc, 0xc, 5 * 0xc + 0x30, 0x8c, 5, 0x7a46, 5, 0);
++		quad5(-0x8a, 0x48, 0xc, 0xc, 5 * 0xc + 0x30, 0x8c, 0x7a46);
+ 		renderString(3, -0x7c, 0x49, STATS_CARE_LABEL_W[0], 0xc, 0, STATS_CARE_TEXT_V, 5, 1);
+ 		renderMenuStatusBar(0x4c, PARTNER_PARA.tiredness, 100);
+ 		renderInsetBox(75, 194, 50, 8, 5);
+@@ -4896,7 +4902,7 @@ void renderDigimonStatsView(void)
+ 		renderNumber(0, 268 - 0xa0 + 1, -0x22, 3, PARTNER_PARA.careMistakes, 5);
+ 		renderInsetBox(268, 84, 0x1a, 14, 5);
+ 		/* MOD (battles count): a baked BATTLES tag (SYSTEM_W 216,98) and the partner's fights, between WEIGHT and MISTAKES */
+-		renderRectPolyFT4(statsPanelX(-6, -34), -34, 36, 10, 216, 98 + 0x80, 5, GetClut(0x60, 9 + 0x1e8), 5, 0);
++		quad5(statsPanelX(-6, -34), -34, 36, 10, 216, 98 + 0x80, GetClut(0x60, 9 + 0x1e8));
+ 		renderNumber(0, 196 - 0xa0 + 1, -0x22, 3, PARTNER_PARA.battles, 5);
+ 		renderInsetBox(196, 84, 0x1a, 14, 5);
+ 
+@@ -4961,12 +4967,12 @@ void renderDigimonMovesView(void)
+ 	if (MENU_STATE > 0 && MENU_STATE < 7) {
+ 		for (i = 0; i < 0xd; i++) {
+ 			icon = &MOVES_VIEW_TECHSET_TEXT[i];
+-			renderRectPolyFT4(icon->posX,
+-			                  icon->posY,
+-			                  icon->width,
+-			                  icon->height,
+-			                  icon->texX,
+-			                  icon->texY + 0x80, 5, 0x7b06, 5, 0);
++			quad5(icon->posX,
++			      icon->posY,
++			      icon->width,
++			      icon->height,
++			      icon->texX,
++			      icon->texY + 0x80, 0x7b06);
+ 		}
+ 		renderString(3, TECH_TITLE_CROPS[0].x, -0x57, TECH_TITLE_CROPS[0].w, 0xc, TECH_TITLE_CROPS[0].u, 0x48, 5, 1); /* MOD (language) */
+ 		j = 0;
+@@ -4985,8 +4991,8 @@ void renderDigimonMovesView(void)
+ #endif
+ 				}
+ 				if (mv->status != 0) {
+-					renderRectPolyFT4(0x7d, j * 0xf - 0x43, 0xc, 0xc,
+-					                  (mv->status - 1) * 0xc, 0x8c, 5, 0x7a06, 5, 0);
++					quad5(0x7d, j * 0xf - 0x43, 0xc, 0xc,
++					      (mv->status - 1) * 0xc, 0x8c, 0x7a06);
+ 				}
+ 			}
+ 			j++;
+@@ -5009,7 +5015,7 @@ void renderDigimonMovesView(void)
+ 			                  icon->texX,
+ 			                  icon->texY + 0x80, 5, 0x7b06, 5, 0);
+ 		}
+-		renderRectPolyFT4(0x75, 4, 4, 4, 0x78, 0x8c, 5, 0x7b06, 5, 0);
++		quad5(0x75, 4, 4, 4, 0x78, 0x8c, 0x7b06);
+ 		renderSeparatorLines(&MOVES_TECHSET_LINES[3], 3, 5);
+ 		if (EQUIPPED_MOVES[3] != 0xff) {
+ 			Move *finisher = modSpeciesMove(PARTNER_ENTITY.digimonEntity.entity.type, EQUIPPED_MOVES[3]); /* MOD (unique finishers): the species' own */
+@@ -5026,9 +5032,9 @@ void renderDigimonMovesView(void)
+ #endif
+ 			}
+ 			if (finisher->status != 0) {
+-				renderRectPolyFT4(0x7d, 0, 0xc, 0xc,
+-				                  (finisher->status - 1) * 0xc, 0x8c, 5,
+-				                  0x7a06, 5, 0);
++				quad5(0x7d, 0, 0xc, 0xc,
++				      (finisher->status - 1) * 0xc, 0x8c,
++				      0x7a06);
+ 			}
+ 		}
+ #if !VERSION_IS(US)
+@@ -5063,12 +5069,12 @@ void renderDigimonMovesView(void)
+ 		renderSeparatorLines(MOVES_VIEW_HELP_LINES, 0xc, 5);
+ 		for (i = 0; i < 4; i++) {
+ 			icon = &MOVES_VIEW_HELP_CORNERS[i];
+-			renderRectPolyFT4(icon->posX,
+-			                  icon->posY,
+-			                  icon->width,
+-			                  icon->height,
+-			                  icon->texX,
+-			                  icon->texY + 0x80, 5, 0x7b06, 5, 0);
++			quad5(icon->posX,
++			      icon->posY,
++			      icon->width,
++			      icon->height,
++			      icon->texX,
++			      icon->texY + 0x80, 0x7b06);
+ 		}
+ 		renderString(0, TECH_GRID_TITLE_CROP.x, 0x20, TECH_GRID_TITLE_CROP.w, 0xc, TECH_GRID_TITLE_CROP.u, 0, 5, 1); /* MOD (language) */
+ 		renderString(0, TECH_HELP_CROP.x, 0x2e, TECH_HELP_CROP.w, 0xc, TECH_HELP_CROP.u, 0x6c, 5, 1); /* MOD (language) */
+@@ -5079,22 +5085,22 @@ void renderDigimonMovesView(void)
+ 		/* MOD (language): only the square's 12 px: in other languages the next cell of the row holds a word */
+ 		renderString(0xc, -0x74, 0x4c, 0xc, 0xc, 0x30, 0x6c, 5, 1);
+ #endif
+-		renderRectPolyFT4(-0x74, 0x3c, 10, 10, 0x80, 0x8c, 5, 0x7b06, 5, 0);
++		quad5(-0x74, 0x3c, 10, 10, 0x80, 0x8c, 0x7b06);
+ 		j = 0;
+ 		while (j < 7) {
+ 			/* MOD (new technique rows): the seven rows on screen; posY lowers a name whose cell has no blank row */
+ 			icon = &MOVES_VIEW_ELEMENT_NAMES[j + MOVE_GRID_SCROLL];
+-			renderRectPolyFT4(icon->posX, j * 0xf - 8 + icon->posY, icon->width, icon->height, icon->texX, icon->texY, 5, 0x7b06, 5, 0);
+-			renderRectPolyFT4(MOVES_VIEW_RIGHT_NAME_X(icon->width), j * 0xf - 8 + icon->posY, icon->width, icon->height, icon->texX, icon->texY, 5, 0x7b06, 5, 0);
++			quad5(icon->posX, j * 0xf - 8 + icon->posY, icon->width, icon->height, icon->texX, icon->texY, 0x7b06);
++			quad5(MOVES_VIEW_RIGHT_NAME_X(icon->width), j * 0xf - 8 + icon->posY, icon->width, icon->height, icon->texX, icon->texY, 0x7b06);
+ 			j++;
+ 		}
+ 		j = 0;
+ 		while (j < 8) {
+-			renderRectPolyFT4(j * 0x12 - 0x26, -0xf, 4, 5, j * 4 + 0x94, 0x8c, 5, 0x7b06, 5, 0);
++			quad5(j * 0x12 - 0x26, -0xf, 4, 5, j * 4 + 0x94, 0x8c, 0x7b06);
+ 			j++;
+ 		}
+-		renderRectPolyFT4(MOVE_SELECT_BOX_X - 0xa0,
+-		                  MOVE_SELECT_BOX_Y - 0x78, 0x12, 0x10, 0xc0, 0x8c, 5, 0x7b06, 5, 0);
++		quad5(MOVE_SELECT_BOX_X - 0xa0,
++		      MOVE_SELECT_BOX_Y - 0x78, 0x12, 0x10, 0xc0, 0x8c, 0x7b06);
+ 		for (row = 0; row < 7; row++) {
+ 			for (j = 0; j < 8; j++) {
+ 				renderBox(j * 0x12 - 0x2a, row * 0xf - 7, 0xc, 0xc,
+@@ -5140,9 +5146,9 @@ void renderDigimonMovesView(void)
+ 		}
+ 		renderString(0, 0x42, 0x33, 0x3c, 0xc, 0x78, 0x48, 5, 1);
+ 		renderString(0, 0x42, 0x43, 0x3c, 0xc, 0x84, 0x54, 5, 1);
+-		renderRectPolyFT4(-0x81, -0x41, 0xc, 0xc, 0xb4, 0x8c, 5, 0x7b06, 5, 0);
+-		renderRectPolyFT4(-0x81, -0x22, 0xc, 0xc, 0xb4, 0x8c, 5, 0x7b06, 5, 0);
+-		renderRectPolyFT4(-0x7b, 0x50, 0x12, 0x10, 0xc0, 0x8c, 5, 0x7b06, 5, 0);
++		quad5(-0x81, -0x41, 0xc, 0xc, 0xb4, 0x8c, 0x7b06);
++		quad5(-0x81, -0x22, 0xc, 0xc, 0xb4, 0x8c, 0x7b06);
++		quad5(-0x7b, 0x50, 0x12, 0x10, 0xc0, 0x8c, 0x7b06);
+ 		for (i = 0; i < 7; i++) {
+ 			icon = &MOVES_VIEW_SPRITES[i];
+ #if VERSION_IS(US)
+@@ -5233,16 +5239,16 @@ void renderPlayerInfoView(void)
+ 
+ 		for (i = 0; i < 2; i++) {
+ 			if (isTriggerSet(i + 0x2d) == 1) {
+-				renderRectPolyFT4(i * 0x15 + 0x34, 0x37, 0x10, 0x10, i * 0x10 + 0xb0, 0xa0, 5, 0x7bc6, 5, 0);
++				quad5(i * 0x15 + 0x34, 0x37, 0x10, 0x10, i * 0x10 + 0xb0, 0xa0, 0x7bc6);
+ 			}
+ 		}
+ 
+ 		if (isTriggerSet(0x2f) == 1) {
+-			renderRectPolyFT4(0x5e, 0x37, 0x10, 0x10, 0xe0, 0xa0, 5, 0x7bc6, 5, 0);
++			quad5(0x5e, 0x37, 0x10, 0x10, 0xe0, 0xa0, 0x7bc6);
+ 		}
+ 
+ 		if (isTriggerSet(0x30) == 1) {
+-			renderRectPolyFT4(0x73, 0x37, 0x10, 0x10, 0xd0, 0xa0, 5, 0x7bc6, 5, 0);
++			quad5(0x73, 0x37, 0x10, 0x10, 0xd0, 0xa0, 0x7bc6);
+ 		}
+ 
+ 		count = 0;
+@@ -7911,12 +7917,12 @@ void renderDigimonStatusConditions(int32_t condition)
+ 			if (i == 5) {
+ 				clut = 0x7a46;
+ 			}
+-			renderRectPolyFT4(i * 0xf - 0x8a, bobY - 0x78, 0xc, 0xc, i * 0xc + 0x30, 0x8c, 5, clut, 5, 0);
++			quad5(i * 0xf - 0x8a, bobY - 0x78, 0xc, 0xc, i * 0xc + 0x30, 0x8c, clut);
+ 		}
+ 	}
+ 
+ 	if (condition & 8) {
+-		renderRectPolyFT4(-0x30, bobY - 0x78, 0xc, 0xc, 0x60, 0xc8, 5, 0x7a06, 5, 0);
++		quad5(-0x30, bobY - 0x78, 0xc, 0xc, 0x60, 0xc8, 0x7a06);
+ 	}
+ }
+ 
+-- 
+2.55.0
+
