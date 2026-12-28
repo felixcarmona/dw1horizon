@@ -746,7 +746,9 @@ JSON has none). The state is `BTL_WE`, also in the overlay: the main executable 
   the start); Offense, Defense, Speed and Brains stop at the enemy buff ceiling of `BTL_buffStats`,
   before and after the scaling (1200 with NEW DIGIMON on, the original's 999 off; a stat already
   above it is kept, never lowered; at most 9999); HP is `hpPercent` of the new maximum, MP full,
-  poison, confusion and stun cleared, the finisher meter empty and its goal recomputed. Its techniques
+  poison, confusion and stun cleared, a hit in progress ended (knock-back, block, `isHit` and the
+  invulnerable time: only a fighter with those flags runs the ticks that reset them, so a hit left over would
+  make every attack object against it be skipped for the rest of the fight), the finisher meter empty and its goal recomputed. Its techniques
   are the `enemy-movesets.json` row of the target (`BTL_WILD_EVOLVE_MOVES`), else its first four
   damaging slots, with the effect files the load read (a technique whose file did not load is
   dropped). The old model stays loaded.

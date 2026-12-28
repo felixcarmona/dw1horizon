@@ -1,0 +1,31 @@
+From 5b7e4c2eb5f6a4db45df600afc2cc924b68069b1 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Mon, 28 Dec 2026 13:22:01 +0000
+Subject: [PATCH] Wild evolution: a hit in the glow no longer leaves the
+ evolved form unhittable
+
+A shot that landed during the freeze set isHit and the invulnerable time; weEvolve cleared the knock-back flags, so the ticks that reset them never ran again and no attack object was made against the enemy: no technique or finisher could hit it. weEvolve clears both with the flags.
+---
+ src/btl/battle_main.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
+index 9e9133b1..e8843b7b 100644
+--- a/src/btl/battle_main.c
++++ b/src/btl/battle_main.c
+@@ -3413,6 +3413,12 @@ static void weEvolve(int32_t i, int32_t t)
+ 	 * idle loops: the enemy would stand hit for good), so it ends here, and its damage with it */
+ 	if (f->flags & FIGHTER_FLAG_BLOCKING) BTL_clearBlockedAttacks(f);
+ 	f->flags &= ~(FIGHTER_FLAG_KNOCKED_BACK | FIGHTER_FLAG_ATTACKING | FIGHTER_FLAG_BLOCKING);
++	/* ... and the hit with it: isHit and the invulnerable time are cleared only by the knock-back's own ticks
++	 * (BTL_tickHitState, BTL_tickFighterAction), which run for a fighter with those flags. A hit from the glow left
++	 * isHit at 1 with no flag to clear it, and no attack object is made against an enemy with isHit set: nothing could
++	 * hit the evolved form again, the finisher included */
++	d->stats.current.isHit = 0;
++	f->invulnerableTimer = 0;
+ 	f->hpDamageBuffer = 0;
+ 	f->finisherProgress = 0;
+ 	f->finisherGoal = BM(FIN_GOAL) - CAPS_OLD_STAT(d->stats.base.speed) -
+-- 
+2.55.0
+

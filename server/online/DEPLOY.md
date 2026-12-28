@@ -107,6 +107,31 @@ Where it runs: `tools/release.py` runs it on the built tree after the disc build
 installed manifest with `origin/main`'s sources every pass and alerts on a difference. There is no CI job: it would
 need the player's disc-derived font header, and the installed package lives on one machine.
 
+## Betas
+
+The server holds one referee package, so one battle stamp, and its minimum version is a plain "this or newer": a
+beta carries the version of the release it will become, so the version gate cannot tell a beta from the stable game.
+What decides is the stamp each game sends in `TReady`:
+
+- **At beta time** (`release.py --publish --beta`): do nothing to the server. Do not `-install` the beta's package,
+  do not raise `min-version`, do not drop `-allow-dev`. `release.py --beta` prints a warning when the battle code of the
+  beta differs from the installed package; that is expected. If the battle code did not change, the beta plays online
+  with stable players as it is. If it did, beta and stable games are never in one fight: every fight with a beta game
+  (beta against beta too) ends at the first `TReady` with reason 4, no winner, and the games say so
+  ("YOUR GAME VERSION DIFFERS FROM THE SERVER: UPDATE TO PLAY ONLINE"). The stable player's fight ends as well, so a
+  tester should say so in the beta notes: online fights of a beta with changed battle code need the promotion.
+- **At promotion**: run the release steps above (package from the release's tree, `-install`, restart, `min-version`,
+  drop `-allow-dev`, `check_deploy.py --url ... --version X.Y.Z`); `tools/release_online.py` does them when the server
+  is local, otherwise by hand. Nothing else is needed: beta and stable are then the same version and the same stamp.
+- **At withdrawal**: nothing was installed, so nothing to undo. If a beta's package was installed anyway, put the
+  stable one back (`mv ~/online/referee ~/online/referee.beta; mv ~/online/referee.previous ~/online/referee`),
+  restart, and run `check_deploy.py --ref vSTABLE --url ...`. The fix goes out as a new beta.
+
+Running a beta and a stable package side by side (so beta testers could fight each other) is not built: the stamp
+arrives in `TReady`, after the room, the match and the referee exist, so the server would need the game's stamp
+before `TStartMatch` (a protocol field old games do not send), two loaded modules with their own disc data, and
+per-package checks of screens and partners.
+
 ## Flags worth setting
 
 - `-addr 127.0.0.1:8300` behind a proxy (below), or `-addr :443 -cert FULLCHAIN.pem -key KEY.pem` alone. The
