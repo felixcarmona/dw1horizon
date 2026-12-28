@@ -59,7 +59,20 @@ def reef_enter():
         spawn_item(Item.Digianchovy, at=(-200, 1200))
 
 
+# The sea back in: the low-tide pieces hidden again. The picture is drawn on entering, so when the hour turns while the
+# tamer is on the Reef the gate puts the picture back in step with the clock before it sends him back.
+def high_tide_picture():
+    dws("""
+    set_obj_visibility(0, 1); set_obj_visibility(1, 1); set_obj_visibility(2, 1); set_obj_visibility(3, 1); set_obj_visibility(4, 1); set_obj_visibility(5, 1);
+    set_obj_visibility(6, 1); set_obj_visibility(7, 1); set_obj_visibility(8, 1); set_obj_visibility(9, 1); set_obj_visibility(10, 1); set_obj_visibility(11, 1);
+    set_obj_visibility(12, 1); set_obj_visibility(13, 1); set_obj_visibility(14, 1); set_obj_visibility(15, 1); set_obj_visibility(16, 1); set_obj_visibility(17, 1);
+    set_obj_visibility(18, 1); set_obj_visibility(19, 1); set_obj_visibility(20, 1); set_obj_visibility(21, 1); set_obj_visibility(22, 1); set_obj_visibility(23, 1);
+    set_obj_visibility(24, 1); set_obj_visibility(25, 1); set_obj_visibility(26, 1); set_obj_visibility(27, 1); set_obj_visibility(28, 1); set_obj_visibility(29, 1);
+    """)
+
+
 def high_tide():
+    high_tide_picture()
     narrator.say("The tide is in. The sea covers the way to the cave.")
     tamer.walk(1150, 150)
 
