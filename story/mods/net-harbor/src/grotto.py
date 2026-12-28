@@ -21,6 +21,7 @@ hookmon = grotto.npc(Species.Hookmon, at=(-1050, -350), slot=2, still=True, hp=3
 @grotto.on_enter
 def grotto_enter():
     music(26)
+    trigger(TREMOR).set()                           # the Gallery's tremor line is for the way in; a way back through it stays quiet
     if not trigger(BOSS_WON):
         boss.leave()
         weak.leave()
