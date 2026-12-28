@@ -74,6 +74,16 @@ times are retained under the cut directory. Packaging still runs its published-
 save file check; `--save-check-emu` runs the emulator save check as a concurrent
 required job. No gate is removed by this reordering.
 
+The save corpus (`tools/dev/saves/corpus`) must hold a card made on the previous
+published release: packaging runs `releases.py check --require-release PREV` and
+fails without it. A publishing cut therefore needs `--record-save SEED.mcd`, which
+records the new release's card into `OUT/save-corpus`; commit that pair afterwards.
+`--save-check-emu` loads every card, opens the menu tabs (items, status,
+techniques, traits, player pages) and, for a card saved in a gym, runs one
+training. `tools/data_diff.py` compares game data with the last tag (removed or
+renumbered species, techniques, items, flags, NPCs, cards and medals) and exits 1
+on a removal that old saves or code can still point at.
+
 `make-release --base-jobs` bounds the base reconstructions and the USA World 3
 source derivation together. Results merge in the original base order. Each derive
 gets a share of the available CPUs. The scheduler also reserves 8 GiB for the

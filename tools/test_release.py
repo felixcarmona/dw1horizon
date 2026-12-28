@@ -95,6 +95,7 @@ class ReleaseTests(unittest.TestCase):
                 return original(run, jobs, *args, **kwargs)
             with patch.object(release.Run, 'cmds', new=capture), \
                     patch.object(release, 'identity', return_value=info), \
+                    patch.object(release, 'previous_release_tag', return_value=None), \
                     patch.object(release, 'git', side_effect=['/repo/.git', '160000 commit pin decomp']), \
                     patch.object(release.subprocess, 'Popen') as popen, \
                     contextlib.redirect_stdout(stdout):
@@ -122,6 +123,7 @@ class ReleaseTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             stdout = io.StringIO()
             with patch.object(release, 'identity', return_value={'version': '0.0.0-dev.1'}), \
+                    patch.object(release, 'previous_release_tag', return_value=None), \
                     patch.object(release, 'git', side_effect=['/repo/.git', '160000 commit pin decomp']), \
                     contextlib.redirect_stdout(stdout):
                 self.assertEqual(release.main(['--dry-run', '--deploy', '--out', td]), 0)
@@ -237,17 +239,20 @@ class ReleaseTests(unittest.TestCase):
     def test_notes_path_is_absolute_for_commands_run_from_checkout(self):
         with tempfile.TemporaryDirectory() as td:
             notes = Path(td) / 'notes.md'
+            (Path(td) / 'seed.mcd').write_bytes(b'')
             notes.write_text('Player notes')
             stdout = io.StringIO()
             previous = Path.cwd()
             try:
                 os.chdir(td)
-                with patch.object(release, 'identity', return_value={'version': '0.0.1'}), \
+                with patch.object(release, 'identity', return_value={'version': '0.0.1', 'date': '2026-10-28', 'commit': 'a' * 40}), \
+                        patch.object(release, 'previous_release_tag', return_value=None), \
                         patch.object(release, 'git', side_effect=['/repo/.git', '160000 commit pin decomp',
                                                                  'git@github.com:owner/dw1horizon.git\n']), \
                         contextlib.redirect_stdout(stdout):
                     self.assertEqual(release.main(['v0.0.1', '--publish', '--dry-run',
-                                     '--notes-file', 'notes.md', '--out', str(Path(td) / 'candidate')]), 0)
+                                     '--notes-file', 'notes.md', '--record-save', 'seed.mcd',
+                                     '--out', str(Path(td) / 'candidate')]), 0)
             finally:
                 os.chdir(previous)
             self.assertIn('--notes-file ' + str(notes), stdout.getvalue())
@@ -290,12 +295,23 @@ class ReleaseTests(unittest.TestCase):
                 release.main(['--publish', '--dry-run'])
             self.assertEqual(err.exception.code, 2)
 
+    def test_publish_requires_the_release_save_to_be_recorded(self):
+        with tempfile.TemporaryDirectory() as td:
+            notes = Path(td) / 'notes.md'
+            notes.write_text('Player notes')
+            with contextlib.redirect_stderr(io.StringIO()) as err:
+                with self.assertRaises(SystemExit) as raised:
+                    release.main(['v0.0.1', '--publish', '--dry-run', '--notes-file', str(notes)])
+            self.assertEqual(raised.exception.code, 2)
+            self.assertIn('--record-save', err.getvalue())
+
     def test_reuse_routes_around_cold_build_and_requires_all_seal_inputs(self):
         with tempfile.TemporaryDirectory() as td:
             info = dict(commit='head', version='0.0.0-dev.1')
             with patch.object(release, 'identity', return_value=info), \
                     patch.object(release.Run, 'cmd') as command, \
                     patch('release_reuse.reuse') as reuse, \
+                    patch.object(release, 'previous_release_tag', return_value=None), \
                     patch.object(release, 'git') as git, \
                     contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(release.main(['--reuse-from', td, '--out', td + '/new']), 0)
