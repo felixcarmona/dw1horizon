@@ -45,7 +45,7 @@ def wakes():
 # After the win: the anchor (here, and at every talk until it is out)
 def the_anchor():
     narrator.say("Hooks are stuck between its plates. Dozens. And under the fin, sunk halfway in, a whole anchor.")
-    if narrator.ask(yes="Pull out the anchor", no="Step aside"):
+    if ask(yes="Pull out the anchor", no="Step aside"):
         narrator.say("You pull...")
         wait(1000)
         sound(0, 7)
