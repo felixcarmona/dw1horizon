@@ -69,38 +69,39 @@ def menus(e, rows, work):
     e.press('CONFIRM', 10); e.wait(2)
     e.run('shot', os.path.join(work, 'tour-items.png'))
     step(rows, e, 'menu: Items list closes', close_menus(e), 'IS_IN_MENU stayed 1 after CANCEL')
-    # the Digimon page: right of Items
-    for attempt in range(3):       # an older build can swallow the first pad press after the menu opens
-        open_triangle(e); e.wait(1 + attempt); e.press('RIGHT', 8); e.wait(1); e.press('CONFIRM', 10)
-        if until(e, lambda: e.peek('MENU_STATE', 'b') == 1 and e.peek('DIGIMON_MENU_STATE', 'b') == 0, 10): break
-        close_menus(e)
-    tabs = [('Status', 0), ('Techniques', 1)] + ([('Traits', 2)] if e.has('modTraitsRefresh') else [])
-    for k, (name, n) in enumerate(tabs):
-        if k:
-            for _ in range(3):
+    # The grid remembers its cursor between openings, so a page is found by trying and asking which tab variable moves.
+    def page(name, var, rights, want):
+        """Open the grid cell `rights` steps right of the cursor's start, confirm, and cycle the tabs with RIGHT.
+        Returns the tabs seen, or None when this cell was another page."""
+        open_triangle(e); e.wait(1.5)
+        for _ in range(rights): e.press('RIGHT', 8); e.wait(1)
+        e.press('CONFIRM', 10)
+        if not until(e, lambda: e.peek('MENU_STATE', 'b') == 1, 12): return None
+        seen = [e.peek(var, 'b')]
+        e.run('shot', os.path.join(work, f'tour-{name}-1.png'))
+        for _ in range(8):
+            for _ in range(3):           # a press can be swallowed while a tab is still drawing: press again
                 e.press('RIGHT', 8)
-                if until(e, lambda: e.peek('DIGIMON_MENU_STATE', 'b') == n, 8): break
-        if not step(rows, e, f'menu: Digimon page, {name} tab',
-                    until(e, lambda: e.peek('MENU_STATE', 'b') == 1 and e.peek('DIGIMON_MENU_STATE', 'b') == n),
-                    f'the tab never became interactive (MENU_STATE {e.peek("MENU_STATE", "b")}, '
-                    f'DIGIMON_MENU_STATE {e.peek("DIGIMON_MENU_STATE", "b")})'):
-            e.run('shot', os.path.join(work, f'tour-digimon-fail-{n}.png'))
-            break
-        e.run('shot', os.path.join(work, f'tour-digimon-{n}.png'))
-    step(rows, e, 'menu: Digimon page closes', close_menus(e), 'IS_IN_MENU stayed 1 after CANCEL')
-    # the Player page: two to the right of Items; its tabs (Player, Table, Medals, Cards, City) by PLAYER_MENU_STATE
-    open_triangle(e); e.press('RIGHT', 8); e.wait(.5); e.press('RIGHT', 8); e.wait(.5); e.press('CONFIRM', 10)
-    seen = []
-    for _ in range(6):
-        if until(e, lambda: e.peek('MENU_STATE', 'b') == 1 and e.peek('PLAYER_MENU_STATE', 'b') not in seen, 20):
-            seen.append(e.peek('PLAYER_MENU_STATE', 'b'))
-            e.run('shot', os.path.join(work, f'tour-player-{len(seen)}.png'))
-            e.press('RIGHT', 8)
-        else:
-            break
-    step(rows, e, f'menu: Player page, {len(seen)} tabs drawn ({seen})', len(seen) >= 4,
-         'a Player tab never became interactive')
-    step(rows, e, 'menu: Player page closes', close_menus(e), 'IS_IN_MENU stayed 1 after CANCEL')
+                if until(e, lambda: e.peek(var, 'b') not in seen, 5): break
+            else:
+                break
+            seen.append(e.peek(var, 'b'))
+            e.run('shot', os.path.join(work, f'tour-{name}-{len(seen)}.png'))
+            if len(seen) >= want: break
+        return seen
+
+    for name, var, tries, want in (('digimon', 'DIGIMON_MENU_STATE', (1, 0, 2), 3 if e.has('modTraitsRefresh') else 2),
+                                   ('player', 'PLAYER_MENU_STATE', (1, 2, 0), 4)):
+        seen = None
+        for rights in tries:
+            before = e.peek('DIGIMON_MENU_STATE' if name == 'player' else 'PLAYER_MENU_STATE', 'b')
+            seen = page(name, var, rights, want)
+            other = e.peek('DIGIMON_MENU_STATE' if name == 'player' else 'PLAYER_MENU_STATE', 'b')
+            close_menus(e)
+            if seen and len(seen) > 1 and other == before: break      # the page whose tabs moved is the one asked for
+        step(rows, e, f'menu: {name.capitalize()} page, {len(seen or [])} tabs drawn ({seen})', seen and len(seen) >= want,
+             'the page never opened or a tab never became interactive')
+        step(rows, e, f'menu: {name.capitalize()} page closes', not e.peek('IS_IN_MENU', 'i'), 'IS_IN_MENU stayed 1 after CANCEL')
     # (the frame counter only runs on the field: menus prove themselves by answering the pad)
     step(rows, e, 'menu: the field runs again after the menus', alive(e, 3), 'the frame counter stands still')
 
