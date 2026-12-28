@@ -16,7 +16,9 @@ draws its two bars) and the native two-tone blue fill.
   tired sprites lose their baked grey block. The two mood icons encode
   (normal, disliked) colour pairs; spare CLUT rows (272,511) and (256,511)
   select the original worse expressions without adding a tile.
-- FILL (30x2): the native MP bar's two blue rows, CLUT row 507.
+- FILL (30x2): the native MP bar's two blue rows, CLUT row 507. The same texels
+  with CLUT row 509 give the hungry hunger row its meat colours (the meat
+  icon's bone over its tan); no extra texels.
 
 No allocation is added. Native pixels come from SYSTEM_W (entry 8) and the
 toilet-need condition frame (entry 3), fitted whole to 11x11.
@@ -43,8 +45,9 @@ SLOT_INDEX = 12                # the bar slot interior's CLUT index
 SLOT_COLOURS = (0x7acc, 0x0421)   # its colour: USA/Europe blue, Japan Rev 1 near black
 FILL = (200, 44)
 FILL_COLOURS = ((205,230,246), (0,106,189))   # the native MP bar's two rows
+MEAT_COLOURS = ((230,205,148), (205,148,41))   # the meat icon's bone and tan
 EMPTY_COLOURS = ((40,40,40), (24,24,24))
-CLUT_ICON, CLUT_FILL, CLUT_FRAME = 4, 11, 12  # rows 500, 507, 508
+CLUT_ICON, CLUT_FILL, CLUT_FRAME, CLUT_MEAT = 4, 11, 12, 13  # rows 500, 507, 508, 509
 
 
 def rgb15(rgb):
@@ -153,6 +156,8 @@ def build(data):
     for y in range(2):
         for x in range(SLOT):
             put(FILL[0]+x,FILL[1]+y,1+y)
+    # The same fill in the meat's colours: the bar while the partner is hungry.
+    palette(CLUT_MEAT,[0]+[rgb15(c) for c in MEAT_COLOURS])
     return bytes(d)
 
 
