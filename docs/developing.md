@@ -74,6 +74,18 @@ Other checks worth running after a specific change:
 | a C patch's tables | the matching script in `tools/dev/playtest/` (section 6) |
 | laboratory overlay storage | `tools/lab_storage_check.py build/decomp-int` for each full-build language tree, `tools/xref.py classes`/`refs` on its ELF, full eight-language heap checks and the Cheats/field/card-menu runtime checks in [memory.md](reference/memory.md) |
 
+
+Three audits fail the build and the selftest when a change adds a risk of a known class of blocker:
+
+- A new main-executable function, overlay function or overlay-written static that touches an overlay's address range
+  (`tools/overlay_residency_check.py`): confirm the code runs only while that overlay is loaded, then add the line to
+  `tools/overlay_residency_known.txt` with the reason (`--update ELF` appends the new lines).
+- A `malloc3` result that is never compared with NULL (`tools/malloc_audit.py`): add the check; a site that cannot fail goes in
+  `tools/malloc_unchecked_known.txt` with the reason.
+- A screen whose script heap margin falls under 256 bytes, or a tight screen (under 8 KB) that lost over 2 KB against
+  `docs/data/story-heap-margins.json` (`tools/dws.py check-heap`). At each cut, refresh the baseline with
+  `check-heap ... --write-baseline TAG` after the margins were reviewed.
+
 ## 2. Emulators
 
 Two emulators run headless on Linux, both from portable folders under `.tools/` (ignored by git), both with OpenBIOS

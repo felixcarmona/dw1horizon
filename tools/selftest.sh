@@ -89,6 +89,8 @@ if [ -f "$PATCHED/build/us/psx/gcc/SLUS_010.32.elf" ]; then
 else
     skip overlay-residency "needs a linked executable ($PATCHED)"
 fi
+run malloc-audit-tests $PY -m unittest tools.test_malloc_audit    # an unchecked malloc3 fails (the 0.0.15 Look page's)
+run heap-margin-tests $PY -m unittest tools.test_heap_margin      # a tight screen under the floor or losing too much fails
 run caption-translations $PY -m tools.localize.captions
 run caption-translation-tests $PY -m unittest tools.test_caption_translations
 run technique-timing-tests $PY -m unittest tools.test_technique_timing
@@ -110,6 +112,7 @@ fi
 run update-edges-tests $PY -m unittest tools.update.test_release_discs tools.update.test_make_update   # disc cache + update edges gate
 run lang-slot-verify-tests $PY tools/test_lang_slot_verify.py
 if [ -f "$PATCHED/src/main/main_menu.c" ]; then
+    run malloc-audit $PY tools/malloc_audit.py "$PATCHED"
     run training-bonus-host $PY tools/dev/playtest/training_bonus_host.py "$PATCHED"
     run save-capacity $PY tools/dev/saves/capacity.py "$PATCHED"
     run save-inline $PY tools/dev/saves/inline.py "$PATCHED"

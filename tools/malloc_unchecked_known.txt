@@ -1,0 +1,9 @@
+# malloc3 calls that tools/malloc_audit.py accepts without a NULL check. "path: target  # reason".
+# The original game never checked a malloc3: its screens were measured to fit (tools/membudget.py, tools/heapcheck.py), so
+# these calls cannot fail on a screen the heap gate passes. A call of ours needs the check instead, not a line here.
+src/std/std_setup.c: STD_ARENA_MODEL  # original: the cup arena's model, read once on entering a cup; the heap gate models cups
+src/main/model.c: entity->posData  # original: a field entity's bone arrays, sized by the screen's setup the heap gate sums
+src/main/model.c: entity->anim.momentum  # original: as posData
+src/main/model.c: m->modelPtr  # original: a Digimon model loaded by name; its file size is what the heap gate counts
+src/main/model.c: m->animTablePtr  # original: as modelPtr
+src/main/mod_species.c: return  # lookTexture: a world screen uses the scratch (no heap); outside it, lookTamerLoad compares the result with NULL

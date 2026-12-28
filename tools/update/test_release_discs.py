@@ -262,6 +262,25 @@ class Cache(unittest.TestCase):
         with mock.patch.object(rd.subprocess, 'run', return_value=mock.Mock(stdout='v1.2.1\nv1.2.3\nv0.9.9\nvbad\n')):
             self.assertEqual(rd.previous_version('1.2.3', self.cache), '1.2.1')
 
+    def test_outside_history_on_a_fix_branch(self):
+        import subprocess
+        repo = self.cache.parent / 'repo'
+        repo.mkdir()
+        git = lambda *a: subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', *a],  # noqa: E731
+                                        cwd=repo, check=True, capture_output=True)
+        git('init', '-q', '-b', 'main')
+        git('commit', '-q', '--allow-empty', '-m', 'one')
+        git('tag', '-a', 'v1.2.2', '-m', 'stable')
+        git('commit', '-q', '--allow-empty', '-m', 'features')
+        git('tag', '-a', 'v1.2.3', '-m', 'beta')
+        self.assertFalse(rd.outside_history('1.2.2', repo))
+        self.assertFalse(rd.outside_history('1.2.3', repo))
+        self.assertFalse(rd.outside_history('9.9.9', repo))        # no such tag: nothing to say
+        git('checkout', '-q', '-b', 'release/1.2.2', 'v1.2.2')   # a fix release cut from the stable tag
+        git('commit', '-q', '--allow-empty', '-m', 'fix')
+        self.assertFalse(rd.outside_history('1.2.2', repo))
+        self.assertTrue(rd.outside_history('1.2.3', repo))         # the beta beside it is not what the fix updates
+
     def test_cli(self):
         src, _, pm = self.cut(PREV)
         self.assertEqual(rd.main(['store', PREV, str(src / 'reconstructed'), str(pm), '--cache', str(self.cache)]), 0)

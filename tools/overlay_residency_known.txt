@@ -1,0 +1,644 @@
+# References that tools/overlay_residency_check.py accepts without a rule. One entry per line, "ENTRY  # reason".
+#   main FN           an executable function referencing the shared overlay area (valid only while that overlay is loaded)
+#   cross OV FN       a function of overlay OV referencing another overlay's address range
+#   static SYM        a static in the executable's data that overlay code writes and no executable code touches
+# A new entry needs the reason: what reads the overlay before this runs, or where the static is reset. Entries marked
+# "grandfathered" were present when the check was added and were not reviewed one by one; "UNVERIFIED" ones are suspects.
+
+cross DGET olDress  # grandfathered: present when the list was made, not reviewed one by one
+cross DOO2 DOO2_openEggBox  # grandfathered: present when the list was made, not reviewed one by one
+cross DOO2 DOO2_renderEggIcons  # grandfathered: present when the list was made, not reviewed one by one
+cross DOO2 DOO2_renderShardSet  # grandfathered: present when the list was made, not reviewed one by one
+cross DOO2 DOO2_tickEggBox  # grandfathered: present when the list was made, not reviewed one by one
+cross DOO2 DOO2_tickEggInput  # grandfathered: present when the list was made, not reviewed one by one
+cross DOOA DOOA_renderRebirth  # grandfathered: present when the list was made, not reviewed one by one
+cross DOOA DOOA_tickDissolve  # grandfathered: present when the list was made, not reviewed one by one
+cross DOOA DOOA_tickRebirth  # grandfathered: present when the list was made, not reviewed one by one
+cross ENDI ENDI_renderParticles  # grandfathered: present when the list was made, not reviewed one by one
+cross EVL drawOptionsText  # grandfathered: present when the list was made, not reviewed one by one
+cross EVL lookPageHairName  # grandfathered: present when the list was made, not reviewed one by one
+cross EVL lookPageClose  # reviewed: calls playerKeyHint, which lives in MENU's tail (0x8005fb28, MENU ends 0x8005fd60, EVL starts 0x80060000: no overlap); the Look page opens only from the Player view (MENU resident) or after loadTitleMenuOverlays (EVL then MENU), and lookMenuOverlay reloads MENU after EVL; only the Cards tab covers MENU, its first sector, and tab changes reload it
+cross EVL lookPageRender  # reviewed: calls playerKeyRender in MENU's tail (0x8005fc90); same residency as lookPageClose
+cross EVL lookPageInput  # grandfathered: present when the list was made, not reviewed one by one
+cross EVL lookPageOpen  # grandfathered: present when the list was made, not reviewed one by one
+cross EVL lookPageQuiz  # grandfathered: present when the list was made, not reviewed one by one
+cross EVL lookPageValue  # grandfathered: present when the list was made, not reviewed one by one
+cross EVL modDrawLanguageName  # grandfathered: present when the list was made, not reviewed one by one
+cross EVL modNoticeDraw  # grandfathered: present when the list was made, not reviewed one by one
+cross EVL modOptHelpDraw  # grandfathered: present when the list was made, not reviewed one by one
+cross EVL modOptHelpRender  # grandfathered: present when the list was made, not reviewed one by one
+cross EVL modOptionsTick  # grandfathered: present when the list was made, not reviewed one by one
+cross EVL modRenderLanguageError  # grandfathered: present when the list was made, not reviewed one by one
+cross EVL modRenderLanguagePicker  # grandfathered: present when the list was made, not reviewed one by one
+cross EVL modTickLanguagePicker  # grandfathered: present when the list was made, not reviewed one by one
+cross EVL renderConfirmNoCard  # grandfathered: present when the list was made, not reviewed one by one
+cross EVL renderConfirmVSSlot  # grandfathered: present when the list was made, not reviewed one by one
+cross EVL renderInitialMenu  # grandfathered: present when the list was made, not reviewed one by one
+cross EVL renderOptionsMenu  # grandfathered: present when the list was made, not reviewed one by one
+cross EVL renderSelectNewGameCard  # grandfathered: present when the list was made, not reviewed one by one
+cross MENU drawMainMenuStrings  # grandfathered: present when the list was made, not reviewed one by one
+cross MENU modDrawSlotName  # grandfathered: present when the list was made, not reviewed one by one
+cross MENU modLabMenuLoaded  # grandfathered: present when the list was made, not reviewed one by one
+cross MENU modTitleNames  # grandfathered: present when the list was made, not reviewed one by one
+cross MENU renderMainMenu  # grandfathered: present when the list was made, not reviewed one by one
+cross MENU setRegisteredSpecies  # grandfathered: present when the list was made, not reviewed one by one
+cross MENU tickMainMenu  # grandfathered: present when the list was made, not reviewed one by one
+cross MURD MURD_tickScene  # grandfathered: present when the list was made, not reviewed one by one
+cross SHOP newGameStateMachine  # grandfathered: present when the list was made, not reviewed one by one
+cross SHOP starterPageArrow  # grandfathered: present when the list was made, not reviewed one by one
+cross SHOP starterPageRead  # grandfathered: present when the list was made, not reviewed one by one
+cross TAP tapAimLookHit  # grandfathered: present when the list was made, not reviewed one by one
+cross VS VS__renderSelectDigimonPlayer  # grandfathered: present when the list was made, not reviewed one by one
+cross VS VS_renderFighterNamePlate  # grandfathered: present when the list was made, not reviewed one by one
+main ?literal  # reviewed: a data table whose words equal overlay addresses (offsets or paths), no code runs there
+main MAIN_D_80134A20  # reviewed: a data table whose words equal overlay addresses (offsets or paths), no code runs there
+main NPCEntityTick  # reviewed: original tournament dispatch into STD, the STD overlay is read before a tournament starts
+main NPCEntityTickOverworld  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main REL_BIN_OFFSETS  # reviewed: a data table whose words equal overlay addresses (offsets or paths), no code runs there
+main SLOT_ACTION_QUESTIONS  # reviewed: a data table whose words equal overlay addresses (offsets or paths), no code runs there
+main SLOT_ACTION_TITLES  # reviewed: a data table whose words equal overlay addresses (offsets or paths), no code runs there
+main STD_VERSUS_MODEL_PATH  # reviewed: a data table whose words equal overlay addresses (offsets or paths), no code runs there
+main VS_VERSUS_MODEL_PATH  # reviewed: a data table whose words equal overlay addresses (offsets or paths), no code runs there
+main callDigimonRoutine  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main chartCardLine  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main chartDetailGoto  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main chartDetailOpen  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main checkMapInteraction  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main clearTextArea  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main deinitializeFishing  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main drawGlyph  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main drawPlayerInfoStrings  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main drawStringModeCells  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main feedDrawDescription  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main feedRenderDescription  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main feedRenderList  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main feedTick  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main gameClearSave  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main getSpeciesPara  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main glyphWidth  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main handleBuffDisks  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main handleCommands  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main handleRestore  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main handleStatusItems  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main initializeFishing  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main inlineBaseChecksum  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main inlineExtension  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main isSaveCopyValid  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main loadBattleData  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main lookMenuOverlay  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main lookupFileTable  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modBattleLoadStep  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main modBtlPreloaded  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main modLabFieldPtr  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main modLabMenu  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main modLoadTamerLook  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main modLookOverlay  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main modMenuVsBattle  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main modNewGamePlusReset  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main modPresent  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main modReplayMainMenu  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main modSetLanguage  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modShopOverlayEnsure  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main modTapBag  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modTapButtonHit  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modTapButtonHitSlot  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modTapCard  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modTapClosePending  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modTapContext  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modTapDrawButton  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modTapDrawButtons  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modTapDrawClose  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modTapKeeper  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modTapMarkDraw  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modTapMoves  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main modTapPress  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main newGameScene  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main partnerTick  # reviewed: original tournament dispatch into STD, the STD overlay is read before a tournament starts
+main partnerTickDying  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main partnerTickDying2  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main partnerTickSleep  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main playerPerkNote  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main playerPerksInput  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main playerPerksOpen  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main playerPerksRender  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main renderDigimonMenu  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main renderDigiviceEntity  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main renderEvoChartDetail  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main renderGameMenu  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main renderMainMenuBackground  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main renderPlayerInfoView  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main renderPlayerMenu  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main renderPressStartToContinue  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main renderString  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main runLandingScreen  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main runMainMenu  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main scriptInstruction64to7E  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main scriptTickMainMenu  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main setUpFishingMap  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main startBattle  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main startMovie  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main startTournament  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main tamerTick  # reviewed: original tournament dispatch into STD, the STD overlay is read before a tournament starts
+main tamerTickBattleLostLife  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main tamerTickEnding  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main tamerTickFishing  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main tamerTickMachinedramonSpawn  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main tamerTickOverworld  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main tamerTickSicknessLostLife  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main tamerTickWalkingState  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main tickEvoSequenceLoading  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main tickGameMenu  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+main tickPlayerMenu  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main tickSaveMachine  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main tickScript  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main tickThrownItem  # UNVERIFIED: not shown to run only while its overlay is loaded; grandfathered until each caller is read
+main tickTriangleMenu  # extra-RAM module (TAP/ZH at 0x8040.. / 0x8068.., not the shared overlay area), read by tapLoadModule/zhStart before use; the cheats callers read and guarded by tapModule plus a magic word, the others not read one by one
+static BATTLE_ATTACKING_DIGIMON  # grandfathered: present when the list was made, not reviewed one by one
+static BATTLE_END_BOX_LINE_COUNT  # grandfathered: present when the list was made, not reviewed one by one
+static BATTLE_END_CURSOR  # grandfathered: present when the list was made, not reviewed one by one
+static BATTLE_END_PEN_X  # grandfathered: present when the list was made, not reviewed one by one
+static BATTLE_END_PEN_Y  # grandfathered: present when the list was made, not reviewed one by one
+static BATTLE_END_ROWS_DRAWN  # grandfathered: present when the list was made, not reviewed one by one
+static BATTLE_END_ROWS_SHOWN  # grandfathered: present when the list was made, not reviewed one by one
+static BATTLE_END_TYPING  # grandfathered: present when the list was made, not reviewed one by one
+static BATTLE_END_V  # grandfathered: present when the list was made, not reviewed one by one
+static BATTLE_END_VISIBLE_ROWS  # grandfathered: present when the list was made, not reviewed one by one
+static BATTLE_END_WAIT_FRAMES  # grandfathered: present when the list was made, not reviewed one by one
+static BATTLE_END_WAIT_TIMER  # grandfathered: present when the list was made, not reviewed one by one
+static BATTLE_FRAME_COUNT  # grandfathered: present when the list was made, not reviewed one by one
+static BATTLE_REGISTRATION_SLOT  # grandfathered: present when the list was made, not reviewed one by one
+static BATTLE_TARGETED_DIGIMON  # grandfathered: present when the list was made, not reviewed one by one
+static BITS_TO_GAIN  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_BATTLE_START_TEXT_TIMER  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_BATTLE_TEXT_FINISHED  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_BYSTANDERS  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_COMMAND_MENU_ACTIVE  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_COMMAND_MENU_BLINK  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_COMMAND_MENU_CLOSED_FRAMES  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_COMMAND_MENU_LAYOUT  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_COMMAND_MENU_TIMER  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_COMMAND_MENU_X  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_COMMAND_MENU_X_STEP  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_COMMAND_MENU_Y  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_COMMAND_MENU_Y_STEP  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_CONFUSION_FX_MODEL  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_EFE_LOAD_SLOT  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_EFE_LOAD_STATE  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_FINISHER_AURA_ID  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_FINISHER_AURA_MODEL  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_FINISHER_BRIGHTNESS  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_FINISHER_CHARGEUP_POS  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_FINISHER_FULL_FRAMES  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_FINISHER_PULSE_FRAME  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_FINISHER_READY  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_FINISHER_SEGMENTS  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_FINISHER_TIMER  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_FLAT_BULLET_PTR  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_HP_BAR_STEP  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_MP_BAR_STEP  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_QUICK_TEXT_HOLD  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_QUICK_TEXT_STATE  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_SAVED_CHARGE_MODE  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_START_TEXT_ACTIVE  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_STATUS_BARS_STEP  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_STATUS_CASTER  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_STATUS_CASTER_TRAITS  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_STUN_FX_MODEL  # grandfathered: present when the list was made, not reviewed one by one
+static BTL_TECH_RULES  # grandfathered: present when the list was made, not reviewed one by one
+static CChannel  # grandfathered: present when the list was made, not reviewed one by one
+static CHART_CARD_FOOTER_W  # grandfathered: present when the list was made, not reviewed one by one
+static CHART_CARD_VERDICT_COLOR  # grandfathered: present when the list was made, not reviewed one by one
+static CHART_CARD_VERDICT_W  # grandfathered: present when the list was made, not reviewed one by one
+static CHART_HAVE_W  # grandfathered: present when the list was made, not reviewed one by one
+static CHART_LIFE  # grandfathered: present when the list was made, not reviewed one by one
+static CHART_NEEDS_W  # grandfathered: present when the list was made, not reviewed one by one
+static CHART_PACK_U  # grandfathered: present when the list was made, not reviewed one by one
+static CHART_PACK_V  # grandfathered: present when the list was made, not reviewed one by one
+static COMBAT_EFFECT_ITR  # grandfathered: present when the list was made, not reviewed one by one
+static CUP_TAG  # grandfathered: present when the list was made, not reviewed one by one
+static CUP_TAG_KEY  # grandfathered: present when the list was made, not reviewed one by one
+static DEATH_COUNTDOWN  # grandfathered: present when the list was made, not reviewed one by one
+static DEATH_MAP_TARGET  # grandfathered: present when the list was made, not reviewed one by one
+static DGET_BUFFER  # grandfathered: present when the list was made, not reviewed one by one
+static DOOA_ENTITIES_VISIBLE  # grandfathered: present when the list was made, not reviewed one by one
+static DOOA_STORED_DIGIMON_Y  # grandfathered: present when the list was made, not reviewed one by one
+static EFE_ACTIVE_SECTION  # grandfathered: present when the list was made, not reviewed one by one
+static EFE_BONE_OFFSET  # grandfathered: present when the list was made, not reviewed one by one
+static EFE_CALL_STACK  # grandfathered: present when the list was made, not reviewed one by one
+static EFE_CALL_STACK_BUFFER  # grandfathered: present when the list was made, not reviewed one by one
+static EFE_CURRENT_DATA_SEGMENT  # grandfathered: present when the list was made, not reviewed one by one
+static EFE_DATA_ITERATOR  # grandfathered: present when the list was made, not reviewed one by one
+static EFE_DATA_PTR  # grandfathered: present when the list was made, not reviewed one by one
+static EFE_FIXED_VIEW  # grandfathered: present when the list was made, not reviewed one by one
+static EFE_HEAP_BASE  # grandfathered: present when the list was made, not reviewed one by one
+static EFE_HIT_ENTITY_INDEX  # grandfathered: present when the list was made, not reviewed one by one
+static EFE_LOAD_REQUEST  # grandfathered: present when the list was made, not reviewed one by one
+static EFE_PARTICLE_EMITTERS  # grandfathered: present when the list was made, not reviewed one by one
+static EFE_PREVIOUS_DATA_SEGMENT  # grandfathered: present when the list was made, not reviewed one by one
+static EFE_SCRIPT_CURRENT_VALUE  # grandfathered: present when the list was made, not reviewed one by one
+static EFE_SCRIPT_HEAD  # grandfathered: present when the list was made, not reviewed one by one
+static EFE_SCRIPT_PTR  # grandfathered: present when the list was made, not reviewed one by one
+static EFE_SCRIPT_REGISTER  # grandfathered: present when the list was made, not reviewed one by one
+static EFE_SOUND_DATA  # grandfathered: present when the list was made, not reviewed one by one
+static EFE_SUB_EFFECT_INDEX  # grandfathered: present when the list was made, not reviewed one by one
+static EFE_TARGET_ENTITY_INDEX  # grandfathered: present when the list was made, not reviewed one by one
+static EVL_cancelHold  # grandfathered: present when the list was made, not reviewed one by one
+static EVL_cancelPhase  # grandfathered: present when the list was made, not reviewed one by one
+static EVL_cancelShown  # grandfathered: present when the list was made, not reviewed one by one
+static EVL_cancelW  # grandfathered: present when the list was made, not reviewed one by one
+static HAS_TAKEN_DAMAGE  # grandfathered: present when the list was made, not reviewed one by one
+static HeaderArea  # grandfathered: present when the list was made, not reviewed one by one
+static KAR_BANNERS  # grandfathered: present when the list was made, not reviewed one by one
+static KAR_ICON_LAYER  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801349D0  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801349F4  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80134A4F  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80134C48  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80134CDC  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80134F8F  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80134F90  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135054  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801350F0  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_8013510C  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135165  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135166  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801351AC  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801351D8  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801351DC  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801351E4  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801351E8  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801351EC  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801351F0  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801351F8  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801351FC  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135200  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135204  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135208  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_8013520C  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135210  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135214  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135218  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135220  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135224  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135228  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_8013522C  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_8013522D  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_8013522E  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135230  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135234  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135238  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_8013523A  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_8013523C  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_8013523E  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135240  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135244  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135248  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_8013524C  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135250  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135252  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135254  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135256  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135257  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135284  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135310  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135314  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135318  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_8013531C  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135324  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135328  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_8013532C  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135330  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135334  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135338  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135348  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_8013534C  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135350  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135354  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135358  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_8013535C  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135364  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_8013536C  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_8013536E  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135370  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135372  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135374  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135376  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135378  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_8013537A  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_8013537C  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_8013537E  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135380  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135384  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135388  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135392  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_80135394  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_8013539E  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801353A0  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801353B0  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801353B4  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801353B6  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801353B8  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801353BA  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801353BC  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801353BD  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801353BE  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801353C0  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801353C2  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801353C4  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801353C6  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801353C8  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801353CC  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801353CE  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801353D0  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801353D2  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801353D4  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801353DE  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801353E0  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_D_801353F0  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_MENU_ACTION  # grandfathered: present when the list was made, not reviewed one by one
+static MAIN_MENU_TICKS  # grandfathered: present when the list was made, not reviewed one by one
+static MEMORY_CARD_ERROR  # grandfathered: present when the list was made, not reviewed one by one
+static MEMORY_CARD_OPERATION  # grandfathered: present when the list was made, not reviewed one by one
+static MEMORY_CARD_RETURN_MENU  # grandfathered: present when the list was made, not reviewed one by one
+static MEMORY_CARD_USED_BLOCKS  # grandfathered: present when the list was made, not reviewed one by one
+static MENU_HIGHLIGHTS  # reviewed: MENU writes the x/w of rows 7, 8, 11, 15 when its views open; EVL (options) uses only row 22; the table is executable data, so a reload of either overlay does not reset or lose it
+static MOD_BITS_HINT  # grandfathered: present when the list was made, not reviewed one by one
+static MOD_CHEATS_CARD_DONE  # grandfathered: present when the list was made, not reviewed one by one
+static MOD_CHEATS_CARD_MODE  # grandfathered: present when the list was made, not reviewed one by one
+static MOD_LAB_CURSOR  # grandfathered: present when the list was made, not reviewed one by one
+static MOD_LAB_EVO_CHOICE  # grandfathered: present when the list was made, not reviewed one by one
+static MOD_LAB_TARGET  # grandfathered: present when the list was made, not reviewed one by one
+static MOD_LAB_VALUE  # grandfathered: present when the list was made, not reviewed one by one
+static MOD_LANGUAGE_ERROR  # grandfathered: present when the list was made, not reviewed one by one
+static MOD_LANGUAGE_SKIP  # grandfathered: present when the list was made, not reviewed one by one
+static MOD_OPTIONS_BACK  # grandfathered: present when the list was made, not reviewed one by one
+static MOD_OPT_LABEL_W  # grandfathered: present when the list was made, not reviewed one by one
+static MOD_OPT_LANG_V  # grandfathered: present when the list was made, not reviewed one by one
+static MOD_OPT_SHOWN  # grandfathered: present when the list was made, not reviewed one by one
+static MOD_OPT_TEXT_W  # grandfathered: present when the list was made, not reviewed one by one
+static MOD_OPT_TEXT_X  # grandfathered: present when the list was made, not reviewed one by one
+static MOD_OPT_VALUE_W  # grandfathered: present when the list was made, not reviewed one by one
+static MOD_REG_LIST_LONG  # grandfathered: present when the list was made, not reviewed one by one
+static MOD_SAVE_SLOTS_LONG  # grandfathered: present when the list was made, not reviewed one by one
+static MOD_SAVE_STORY  # grandfathered: present when the list was made, not reviewed one by one
+static MOD_SLEEP_W  # grandfathered: present when the list was made, not reviewed one by one
+static MOJYA_GOT  # grandfathered: present when the list was made, not reviewed one by one
+static MOVIE_COMPLETED  # grandfathered: present when the list was made, not reviewed one by one
+static MOVIE_HEIGHT  # grandfathered: present when the list was made, not reviewed one by one
+static MOVIE_WIDTH  # grandfathered: present when the list was made, not reviewed one by one
+static MURD_ENTITIES_VISIBLE  # grandfathered: present when the list was made, not reviewed one by one
+static MURD_LIVES_BOX  # grandfathered: present when the list was made, not reviewed one by one
+static MURD_LOADING_COMPLETE  # grandfathered: present when the list was made, not reviewed one by one
+static NAMING_BOX_FLAG  # grandfathered: present when the list was made, not reviewed one by one
+static NAMING_BUFFER  # grandfathered: present when the list was made, not reviewed one by one
+static NAMING_SELECTOR  # grandfathered: present when the list was made, not reviewed one by one
+static P2_AOE_TIMER  # grandfathered: present when the list was made, not reviewed one by one
+static PACK_ART  # grandfathered: present when the list was made, not reviewed one by one
+static PACK_ART_OK  # grandfathered: present when the list was made, not reviewed one by one
+static PACK_FLIP  # grandfathered: present when the list was made, not reviewed one by one
+static PACK_HEAD_W  # grandfathered: present when the list was made, not reviewed one by one
+static PACK_SHOWN  # grandfathered: present when the list was made, not reviewed one by one
+static PACK_TICK  # grandfathered: present when the list was made, not reviewed one by one
+static PARTNER_PREVIOUS_TILE_X  # grandfathered: present when the list was made, not reviewed one by one
+static PARTNER_PREVIOUS_TILE_Y  # grandfathered: present when the list was made, not reviewed one by one
+static POST_BATTLE_STATS_TIMER  # grandfathered: present when the list was made, not reviewed one by one
+static SAVE_FILE_BYTES  # grandfathered: present when the list was made, not reviewed one by one
+static SAVE_IO_FAILED  # grandfathered: present when the list was made, not reviewed one by one
+static SHOULD_SKIP_BIT_COUNTING  # grandfathered: present when the list was made, not reviewed one by one
+static SLOT_ACTION_QUESTIONS  # reviewed: saved and restored with SLOT_ACTION_TITLES in modLabCardMenu
+static SLOT_ACTION_TITLES  # reviewed: modLabCardMenu saves the strings, sets its own, runs the menu loop and restores them in the same call; MENU reads them only inside that loop
+static STD_ARENA_CUP  # grandfathered: present when the list was made, not reviewed one by one
+static STD_ARENA_MODEL  # grandfathered: present when the list was made, not reviewed one by one
+static STD_BATTLE_RESULT_TIMER  # grandfathered: present when the list was made, not reviewed one by one
+static STD_BATTLE_START_TEXT_TIMER  # grandfathered: present when the list was made, not reviewed one by one
+static STD_BATTLE_TEXT_FINISHED  # grandfathered: present when the list was made, not reviewed one by one
+static STD_BRACKET_FADE  # grandfathered: present when the list was made, not reviewed one by one
+static STD_BRACKET_FINISHED  # grandfathered: present when the list was made, not reviewed one by one
+static STD_BRACKET_INTRO_TIMER  # grandfathered: present when the list was made, not reviewed one by one
+static STD_BRACKET_MATCH  # grandfathered: present when the list was made, not reviewed one by one
+static STD_CAMERA_STATE  # grandfathered: present when the list was made, not reviewed one by one
+static STD_CAMERA_TIMER  # grandfathered: present when the list was made, not reviewed one by one
+static STD_CHAMPION_SCENE_DONE  # grandfathered: present when the list was made, not reviewed one by one
+static STD_CHAMPION_SCENE_STATE  # grandfathered: present when the list was made, not reviewed one by one
+static STD_COMBAT_ACTIVE  # grandfathered: present when the list was made, not reviewed one by one
+static STD_CONFUSION_FX_MODEL  # grandfathered: present when the list was made, not reviewed one by one
+static STD_CUP_FINALIST  # grandfathered: present when the list was made, not reviewed one by one
+static STD_DAI_TMD  # grandfathered: present when the list was made, not reviewed one by one
+static STD_DAMAGE  # grandfathered: present when the list was made, not reviewed one by one
+static STD_DEFAULT_CAM_MIN_DISTANCE  # grandfathered: present when the list was made, not reviewed one by one
+static STD_DISABLE_HITTING  # grandfathered: present when the list was made, not reviewed one by one
+static STD_DRAW_TMD  # grandfathered: present when the list was made, not reviewed one by one
+static STD_EFE_LOAD_SLOT  # grandfathered: present when the list was made, not reviewed one by one
+static STD_EFE_LOAD_STATE  # grandfathered: present when the list was made, not reviewed one by one
+static STD_FINISHER_AURA_ID  # grandfathered: present when the list was made, not reviewed one by one
+static STD_FINISHER_AURA_MODEL  # grandfathered: present when the list was made, not reviewed one by one
+static STD_FINISHER_CHARGEUP_POS  # grandfathered: present when the list was made, not reviewed one by one
+static STD_FINISHER_TIMER  # grandfathered: present when the list was made, not reviewed one by one
+static STD_FLAT_BULLET_PTR  # grandfathered: present when the list was made, not reviewed one by one
+static STD_FOCUSED_ENTITY  # grandfathered: present when the list was made, not reviewed one by one
+static STD_INTRO_CAMERA_CHASE  # grandfathered: present when the list was made, not reviewed one by one
+static STD_INTRO_DATA_ANIM_FRAME  # grandfathered: present when the list was made, not reviewed one by one
+static STD_INTRO_DATA_COLOR  # grandfathered: present when the list was made, not reviewed one by one
+static STD_INTRO_DATA_FRAME_COUNT  # grandfathered: present when the list was made, not reviewed one by one
+static STD_INTRO_DATA_POS_X  # grandfathered: present when the list was made, not reviewed one by one
+static STD_INTRO_DATA_POS_Y  # grandfathered: present when the list was made, not reviewed one by one
+static STD_INTRO_DATA_RENDERED_CHARACTERS  # grandfathered: present when the list was made, not reviewed one by one
+static STD_INTRO_STATS_ACTIVE  # grandfathered: present when the list was made, not reviewed one by one
+static STD_IS_DRAW  # grandfathered: present when the list was made, not reviewed one by one
+static STD_IS_TIMER_INITIALIZED  # grandfathered: present when the list was made, not reviewed one by one
+static STD_LOADING_VAB_ID  # grandfathered: present when the list was made, not reviewed one by one
+static STD_MATCH_RESULT  # grandfathered: present when the list was made, not reviewed one by one
+static STD_MOD_TICK_PRIM_COUNT  # grandfathered: present when the list was made, not reviewed one by one
+static STD_MOD_TICK_PRIM_TICK  # grandfathered: present when the list was made, not reviewed one by one
+static STD_MUSIC  # grandfathered: present when the list was made, not reviewed one by one
+static STD_OPPONENT_ENTITY  # grandfathered: present when the list was made, not reviewed one by one
+static STD_PAD2_INPUT  # grandfathered: present when the list was made, not reviewed one by one
+static STD_PAD2_INPUT_PREVIOUS  # grandfathered: present when the list was made, not reviewed one by one
+static STD_PLAYER_SLOT  # grandfathered: present when the list was made, not reviewed one by one
+static STD_ROUND2_WINNERS  # grandfathered: present when the list was made, not reviewed one by one
+static STD_SAVED_CHARGE_MODE  # grandfathered: present when the list was made, not reviewed one by one
+static STD_SAVED_DRAWING_OFFSET_X  # grandfathered: present when the list was made, not reviewed one by one
+static STD_SAVED_DRAWING_OFFSET_Y  # grandfathered: present when the list was made, not reviewed one by one
+static STD_STARTING_HP  # grandfathered: present when the list was made, not reviewed one by one
+static STD_START_TEXT_ACTIVE  # grandfathered: present when the list was made, not reviewed one by one
+static STD_STATUS_CASTER  # grandfathered: present when the list was made, not reviewed one by one
+static STD_STATUS_CASTER_TRAITS  # grandfathered: present when the list was made, not reviewed one by one
+static STD_STUN_FX_MODEL  # grandfathered: present when the list was made, not reviewed one by one
+static STD_TECH_RULES  # grandfathered: present when the list was made, not reviewed one by one
+static STD_TIMER  # grandfathered: present when the list was made, not reviewed one by one
+static STD_TIMER_ACTIVE  # grandfathered: present when the list was made, not reviewed one by one
+static STD_VICTORY_FRAMES  # grandfathered: present when the list was made, not reviewed one by one
+static STD_WIN_LOSS_DRAW_TIMER  # grandfathered: present when the list was made, not reviewed one by one
+static STD_modTickPrimLayer  # grandfathered: present when the list was made, not reviewed one by one
+static STD_modTickPrimStart  # grandfathered: present when the list was made, not reviewed one by one
+static StCHANNEL  # grandfathered: present when the list was made, not reviewed one by one
+static StCdIntrFlag  # grandfathered: present when the list was made, not reviewed one by one
+static StEmu_Addr  # grandfathered: present when the list was made, not reviewed one by one
+static StEmu_Idx  # grandfathered: present when the list was made, not reviewed one by one
+static StEndFrame  # grandfathered: present when the list was made, not reviewed one by one
+static StFinalSector  # grandfathered: present when the list was made, not reviewed one by one
+static StFunc1  # grandfathered: present when the list was made, not reviewed one by one
+static StFunc2  # grandfathered: present when the list was made, not reviewed one by one
+static StMode  # grandfathered: present when the list was made, not reviewed one by one
+static StRgb24  # grandfathered: present when the list was made, not reviewed one by one
+static StRingAddr  # grandfathered: present when the list was made, not reviewed one by one
+static StRingBase  # grandfathered: present when the list was made, not reviewed one by one
+static StRingIdx1  # grandfathered: present when the list was made, not reviewed one by one
+static StRingIdx2  # grandfathered: present when the list was made, not reviewed one by one
+static StRingIdx3  # grandfathered: present when the list was made, not reviewed one by one
+static StRingSize  # grandfathered: present when the list was made, not reviewed one by one
+static StSTART_FLAG  # grandfathered: present when the list was made, not reviewed one by one
+static StStartFrame  # grandfathered: present when the list was made, not reviewed one by one
+static Stframe_no  # grandfathered: present when the list was made, not reviewed one by one
+static Stsector_offset  # grandfathered: present when the list was made, not reviewed one by one
+static TB_box1Seen  # grandfathered: present when the list was made, not reviewed one by one
+static TB_box2Before  # grandfathered: present when the list was made, not reviewed one by one
+static TB_box2Dy  # grandfathered: present when the list was made, not reviewed one by one
+static TB_count  # grandfathered: present when the list was made, not reviewed one by one
+static TB_done  # grandfathered: present when the list was made, not reviewed one by one
+static TB_reason  # grandfathered: present when the list was made, not reviewed one by one
+static TB_x5  # grandfathered: present when the list was made, not reviewed one by one
+static TOURNAMENT_SELECTED_COLUMN  # grandfathered: present when the list was made, not reviewed one by one
+static TOURNAMENT_SELECTED_ROW  # grandfathered: present when the list was made, not reviewed one by one
+static TRAINING_STATE  # grandfathered: present when the list was made, not reviewed one by one
+static TRN2_MOD_QUIET  # grandfathered: present when the list was made, not reviewed one by one
+static TRN_CURRENT_FRAME  # grandfathered: present when the list was made, not reviewed one by one
+static TRN_CURRENT_HOUR  # grandfathered: present when the list was made, not reviewed one by one
+static TRN_CURRENT_MINUTE  # grandfathered: present when the list was made, not reviewed one by one
+static TRN_MOD_QUIET  # grandfathered: present when the list was made, not reviewed one by one
+static VS_ACTIVE_FINISHER_AURA_ID  # grandfathered: present when the list was made, not reviewed one by one
+static VS_BATTLE_START_TEXT_TIMER  # grandfathered: present when the list was made, not reviewed one by one
+static VS_BATTLE_TEXT_FINISHED  # grandfathered: present when the list was made, not reviewed one by one
+static VS_CAMERA_STATE  # grandfathered: present when the list was made, not reviewed one by one
+static VS_CAMERA_TIMER  # grandfathered: present when the list was made, not reviewed one by one
+static VS_CONFUSION_FX_MODEL  # grandfathered: present when the list was made, not reviewed one by one
+static VS_CURRENT_BATTLE  # grandfathered: present when the list was made, not reviewed one by one
+static VS_DAMAGE  # grandfathered: present when the list was made, not reviewed one by one
+static VS_DEFAULT_CAM_MIN_DISTANCE  # grandfathered: present when the list was made, not reviewed one by one
+static VS_DIGIMON_P1_PTR  # grandfathered: present when the list was made, not reviewed one by one
+static VS_DIGIMON_P2_PTR  # grandfathered: present when the list was made, not reviewed one by one
+static VS_DISABLE_HITTING  # grandfathered: present when the list was made, not reviewed one by one
+static VS_DISCIPLINE  # grandfathered: present when the list was made, not reviewed one by one
+static VS_DRAW_MODEL_BUFFER  # grandfathered: present when the list was made, not reviewed one by one
+static VS_EFE_LOAD_SLOT  # grandfathered: present when the list was made, not reviewed one by one
+static VS_EFE_LOAD_STATE  # grandfathered: present when the list was made, not reviewed one by one
+static VS_FINISHER_AURA_MODEL  # grandfathered: present when the list was made, not reviewed one by one
+static VS_FINISHER_TIMER  # grandfathered: present when the list was made, not reviewed one by one
+static VS_FLAT_BULLET_PTR  # grandfathered: present when the list was made, not reviewed one by one
+static VS_FOCUSED_ENTITY  # grandfathered: present when the list was made, not reviewed one by one
+static VS_INTRO_CAMERA_CHASE  # grandfathered: present when the list was made, not reviewed one by one
+static VS_IS_TIMER_INITIALIZED  # grandfathered: present when the list was made, not reviewed one by one
+static VS_MUSIC  # grandfathered: present when the list was made, not reviewed one by one
+static VS_PLAYER_INDEX  # grandfathered: present when the list was made, not reviewed one by one
+static VS_PORTRAIT_NEXT  # grandfathered: present when the list was made, not reviewed one by one
+static VS_SAVED_DRAWING_OFFSET_X  # grandfathered: present when the list was made, not reviewed one by one
+static VS_SAVED_DRAWING_OFFSET_Y  # grandfathered: present when the list was made, not reviewed one by one
+static VS_STAGE_MODEL_PTR  # grandfathered: present when the list was made, not reviewed one by one
+static VS_STARTING_HP  # grandfathered: present when the list was made, not reviewed one by one
+static VS_START_TEXT_ACTIVE  # grandfathered: present when the list was made, not reviewed one by one
+static VS_STATE_DONE  # grandfathered: present when the list was made, not reviewed one by one
+static VS_STATE_LOSSES  # grandfathered: present when the list was made, not reviewed one by one
+static VS_STATE_OFFSET  # grandfathered: present when the list was made, not reviewed one by one
+static VS_STATE_ROUND  # grandfathered: present when the list was made, not reviewed one by one
+static VS_STATE_STATE  # grandfathered: present when the list was made, not reviewed one by one
+static VS_STATE_TIMER  # grandfathered: present when the list was made, not reviewed one by one
+static VS_STATE_WINS  # grandfathered: present when the list was made, not reviewed one by one
+static VS_STATUS_CASTER  # grandfathered: present when the list was made, not reviewed one by one
+static VS_STATUS_CASTER_TRAITS  # grandfathered: present when the list was made, not reviewed one by one
+static VS_STUN_FX_MODEL  # grandfathered: present when the list was made, not reviewed one by one
+static VS_TECH_RULES  # grandfathered: present when the list was made, not reviewed one by one
+static VS_TIMER  # grandfathered: present when the list was made, not reviewed one by one
+static VS_TIMER_ACTIVE  # grandfathered: present when the list was made, not reviewed one by one
+static VS_WINNER_ID  # grandfathered: present when the list was made, not reviewed one by one
+static VS_WIN_LOSS_DRAW_TIMER  # grandfathered: present when the list was made, not reviewed one by one
+static VS__BATTLE_RESULT_TIMER  # grandfathered: present when the list was made, not reviewed one by one
+static VS__BOTH_SELECTED  # grandfathered: present when the list was made, not reviewed one by one
+static VS__CHARGE_MODES  # grandfathered: present when the list was made, not reviewed one by one
+static VS__CURRENT_INPUT  # grandfathered: present when the list was made, not reviewed one by one
+static VS__INTRO_DATA_ANIM_FRAME  # grandfathered: present when the list was made, not reviewed one by one
+static VS__INTRO_DATA_COLOR  # grandfathered: present when the list was made, not reviewed one by one
+static VS__INTRO_DATA_FRAME_COUNT  # grandfathered: present when the list was made, not reviewed one by one
+static VS__INTRO_DATA_POS_X  # grandfathered: present when the list was made, not reviewed one by one
+static VS__INTRO_DATA_POS_Y  # grandfathered: present when the list was made, not reviewed one by one
+static VS__INTRO_DATA_RENDERED_CHARACTERS  # grandfathered: present when the list was made, not reviewed one by one
+static VS__INTRO_STATS_ACTIVE  # grandfathered: present when the list was made, not reviewed one by one
+static VS__INTRO_STATS_DATA  # grandfathered: present when the list was made, not reviewed one by one
+static VS__IS_DRAW  # grandfathered: present when the list was made, not reviewed one by one
+static VS__MODE_STATE  # grandfathered: present when the list was made, not reviewed one by one
+static VS__PAUSING_PLAYER  # grandfathered: present when the list was made, not reviewed one by one
+static VS__PRESS_START_BOX_CREATED  # grandfathered: present when the list was made, not reviewed one by one
+static VS__PREVIOUS_INPUT  # grandfathered: present when the list was made, not reviewed one by one
+static VS__SELECT_BOX_DATA_ANIM_FRAME  # grandfathered: present when the list was made, not reviewed one by one
+static VS__SELECT_BOX_DATA_HAS_SELECTED  # grandfathered: present when the list was made, not reviewed one by one
+static VS__SELECT_BOX_DATA_SELECTION  # grandfathered: present when the list was made, not reviewed one by one
+static VS__SELECT_BOX_DATA_SELECTION_COUNT  # grandfathered: present when the list was made, not reviewed one by one
+static VS__SELECT_BOX_DATA_TIMER  # grandfathered: present when the list was made, not reviewed one by one
+static debug_cause  # grandfathered: present when the list was made, not reviewed one by one
+static guard  # grandfathered: present when the list was made, not reviewed one by one
+static idle  # grandfathered: present when the list was made, not reviewed one by one
+static labAction  # grandfathered: present when the list was made, not reviewed one by one
+static labChoices  # grandfathered: present when the list was made, not reviewed one by one
+static labField  # grandfathered: present when the list was made, not reviewed one by one
+static labPrevious  # grandfathered: present when the list was made, not reviewed one by one
+static labPreviousCursor  # grandfathered: present when the list was made, not reviewed one by one
+static labStep  # grandfathered: present when the list was made, not reviewed one by one
+static labTop  # grandfathered: present when the list was made, not reviewed one by one
+static last  # grandfathered: present when the list was made, not reviewed one by one
+static lookTapSave  # grandfathered: present when the list was made, not reviewed one by one
+static lx  # grandfathered: present when the list was made, not reviewed one by one
+static lz  # grandfathered: present when the list was made, not reviewed one by one
+static modLabMessage  # grandfathered: present when the list was made, not reviewed one by one
+static navBest  # grandfathered: present when the list was made, not reviewed one by one
+static navBestH  # grandfathered: present when the list was made, not reviewed one by one
+static navBusy  # grandfathered: present when the list was made, not reviewed one by one
+static navCut  # grandfathered: present when the list was made, not reviewed one by one
+static navEndX  # grandfathered: present when the list was made, not reviewed one by one
+static navEndZ  # grandfathered: present when the list was made, not reviewed one by one
+static navF  # grandfathered: present when the list was made, not reviewed one by one
+static navGNX  # grandfathered: present when the list was made, not reviewed one by one
+static navGNZ  # grandfathered: present when the list was made, not reviewed one by one
+static navGX  # grandfathered: present when the list was made, not reviewed one by one
+static navGZ  # grandfathered: present when the list was made, not reviewed one by one
+static navGoal  # grandfathered: present when the list was made, not reviewed one by one
+static navGoalTrig  # grandfathered: present when the list was made, not reviewed one by one
+static navLive  # grandfathered: present when the list was made, not reviewed one by one
+static navNpcN  # grandfathered: present when the list was made, not reviewed one by one
+static navNpcSkip  # grandfathered: present when the list was made, not reviewed one by one
+static navOpened  # grandfathered: present when the list was made, not reviewed one by one
+static navPathI  # grandfathered: present when the list was made, not reviewed one by one
+static navPathN  # grandfathered: present when the list was made, not reviewed one by one
+static navPoolN  # grandfathered: present when the list was made, not reviewed one by one
+static navStart  # grandfathered: present when the list was made, not reviewed one by one
+static navSum  # grandfathered: present when the list was made, not reviewed one by one
+static next_frameid  # grandfathered: present when the list was made, not reviewed one by one
+static question  # grandfathered: present when the list was made, not reviewed one by one
+static screen  # grandfathered: present when the list was made, not reviewed one by one
+static seen  # grandfathered: present when the list was made, not reviewed one by one
+static t  # grandfathered: present when the list was made, not reviewed one by one
+static tapAt  # grandfathered: present when the list was made, not reviewed one by one
+static tapBagTtl  # grandfathered: present when the list was made, not reviewed one by one
+static tapBestH  # grandfathered: present when the list was made, not reviewed one by one
+static tapCheatsW  # grandfathered: present when the list was made, not reviewed one by one
+static tapEarly  # grandfathered: present when the list was made, not reviewed one by one
+static tapFace  # grandfathered: present when the list was made, not reviewed one by one
+static tapFinX  # grandfathered: present when the list was made, not reviewed one by one
+static tapFinZ  # grandfathered: present when the list was made, not reviewed one by one
+static tapGoalTile  # grandfathered: present when the list was made, not reviewed one by one
+static tapGood  # grandfathered: present when the list was made, not reviewed one by one
+static tapLastX  # grandfathered: present when the list was made, not reviewed one by one
+static tapLastY  # grandfathered: present when the list was made, not reviewed one by one
+static tapMenuTtl  # grandfathered: present when the list was made, not reviewed one by one
+static tapNpc  # grandfathered: present when the list was made, not reviewed one by one
+static tapPX  # grandfathered: present when the list was made, not reviewed one by one
+static tapPY  # grandfathered: present when the list was made, not reviewed one by one
+static tapPanSeenX  # grandfathered: present when the list was made, not reviewed one by one
+static tapPanSeenY  # grandfathered: present when the list was made, not reviewed one by one
+static tapParts  # grandfathered: present when the list was made, not reviewed one by one
+static tapReplans  # grandfathered: present when the list was made, not reviewed one by one
+static tapStep  # grandfathered: present when the list was made, not reviewed one by one
+static tapStepWas  # grandfathered: present when the list was made, not reviewed one by one
+static tapStuck  # grandfathered: present when the list was made, not reviewed one by one
+static tapWX  # grandfathered: present when the list was made, not reviewed one by one
+static tapWZ  # grandfathered: present when the list was made, not reviewed one by one
+static tapX  # grandfathered: present when the list was made, not reviewed one by one
+static tapY  # grandfathered: present when the list was made, not reviewed one by one

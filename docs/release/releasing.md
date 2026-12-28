@@ -5,7 +5,15 @@ its version, UTC tag date and source commit. Push the tag to run
 `.github/workflows/release.yml`: validate the prepared artifacts, assemble and test
 the static site, deploy with `actions/deploy-pages`, then publish the draft GitHub
 Release with the package attached. Manual dispatch accepts the same existing tag
-and retries publication. CI installs Python 3.10 and no Python packages.
+and retries publication. CI installs Python 3.10 and no Python packages. A feature
+release goes out first as a beta for testers and is promoted to stable 48 h later
+([Beta, then stable](#beta-then-stable)); a blocker gets a [fix release](#fix-releases).
+
+**The release branch is cut 48 h before the release is built.** `release/X.Y.Z` starts
+from main, and from then on it takes only fixes, each by a PR that also lands on
+main; main stays open for everything else, which waits for the next release. A PR
+merged the day before the 0.0.15 tag froze a training screen, and nothing ran it
+before players did.
 
 ## What still requires local discs
 
@@ -217,7 +225,7 @@ verified resumes; measure the true cold duration during the next real cut.
 
 ## Engine source
 
-`--publish` also publishes the engine as readers see it: after the GitHub release it rebuilds the branch `horizon`
+`--publish` also publishes the engine as readers see it (a beta's waits for its promotion; run it by hand then): after the GitHub release it rebuilds the branch `horizon`
 from the tag's patch series and pushes it with the tag `horizon-vX.Y.Z` to the decompilation fork (`dw_decomp` of
 `--remote`'s owner, or `--engine-remote URL`). A release is not finished until that step passed. By hand, for a release
 whose step failed, from a checkout of its tag:
@@ -337,6 +345,70 @@ engine archives remain on their Releases, not on Pages. The site builder limits
 the site to 900 MiB and each file to less than 100 MiB. No COOP/COEP headers are
 required by the current worker/OPFS implementation.
 
+## Beta, then stable
+
+A feature release is published first as a **beta**: the real annotated tag `vX.Y.Z`, its GitHub release a
+prerelease. The version is baked into the discs, the package and the update manifest, so the beta's artifacts are the
+stable release's artifacts: promotion changes flags, never bytes, and nothing is cut again.
+
+- **Publish a beta:** stage the draft as above with `--prerelease` (`gh release create vX.Y.Z --draft --prerelease
+  ...`; `release.py --publish --beta` does the same), then push the tag. `release.yml` reads the release's prerelease
+  flag (`tools/release_channel.py decide`), runs every build and test step, **skips the Pages deploy** and publishes
+  the release as a prerelease titled "... beta". `desktop.yml` and `player.yml` attach the apps and installers as
+  usual; add the manifest's `player` lines as usual. `--beta` leaves the online server and the engine tree alone.
+- **What stable players see meanwhile: nothing new.** The page, its web patcher and `data/discs.json` stay on the
+  stable tag. Every client that looks for a release asks GitHub's `releases/latest`, which never returns a
+  prerelease: the desktop patcher, Horizon Play's updater (Windows, macOS, Linux, Android) and `desktop.yml`'s
+  redeploy. The online server keeps the stable minimum version.
+- **Testers** take the beta from its GitHub release page, or start the desktop patcher with `HORIZON_CHANNEL=beta`
+  (the newest published release, a beta included): on Windows `set HORIZON_CHANNEL=beta` in a console, then start
+  the app from it; on macOS run `HORIZON_CHANNEL=beta "Horizon Patcher.app/Contents/MacOS/Horizon Patcher"` (`open`
+  drops the variable). Horizon Play's updater has no beta channel and offers only newer versions: a beta disc gets
+  no update until the promotion. The online server runs one battle code, the stable release's, so online fights of
+  a beta disc whose battle code changed end at once until the promotion installs the new package.
+- **Blockers** found in a beta are filed as GitHub issues labelled `blocker` (create the label once); a promotion
+  refuses while one is open.
+- **Promote** after 48 h, with the owner's word: `python3 tools/release_channel.py promote vX.Y.Z --dry-run`, then
+  without `--dry-run`. It checks that the release is a published, not withdrawn prerelease, no `blocker` issue is
+  open, the version is not older than the stable one and 48 h have passed since the beta's last change (its
+  publication or the newest upload of any asset: replacing an asset starts the wait again). Then it starts
+  `release.yml` on the tag with `promote=true`, which checks again, deploys the page from the tag and marks the
+  release stable and latest. `--early "reason"` promotes sooner; the reason stays in the run log. After it, by hand:
+  the online server install ([below](#online-battles-server)), the engine tree ([Engine source](#engine-source))
+  and the #updates post.
+- **A beta that needs a fix is never swapped.** Edit its title to end in "(withdrawn)" and keep it published (later
+  manifests can route update edges through its deltas; the beta channel and promotion skip it). The fix is a new beta
+  with the next patch version, cut from the same release branch. That cut's update edges start from the withdrawn
+  beta's discs, and the stable version's discs reach the new disc through the withdrawn beta's own edges and deltas:
+  that is why it stays published.
+
+## Fix releases
+
+A blocker in a published release (a freeze, a crash, a softlock, a lost save, an update that cannot apply) gets a
+fix release; it does not wait for the next feature release.
+
+- **Branch:** `git switch -c release/X.Y.W vX.Y.Z`, W the next unused patch version (when an open beta holds
+  Z+1, the fix takes Z+2 and that beta is withdrawn, below). Only fixes go there, each by a PR that also lands on main.
+  After publishing, merge the branch back into main (a merge, not a cherry-pick: `tools/version.py` and the update
+  edges need the tag in main's history; the next cut stops when it is not).
+- **What the tools take from the branch:** the version from its tag; the update edges from the disc cache's
+  `X.Y.Z` (the highest tag below, found automatically). When a newer tag already exists beside the branch (an open
+  beta), `release.py` stops and asks for `--update-from CACHE/X.Y.Z`; that beta is then withdrawn (a promotion
+  refuses a version older than the stable one) and its features return as the next beta from main, fix included.
+  Changelog sources: `tools/changelog_sources.sh vX.Y.Z HEAD`. Commit the changelog entry and freeze the wiki on the
+  branch, and carry the changelog entry to main **before** pushing the tag: `release.yml`'s changelog guard and
+  `desktop.yml`'s rerun read main's.
+- **Channel:** a fix release goes straight to stable (a draft without `--prerelease`). A risky fix can go out as a
+  beta and be promoted with `--early` and its reason.
+- **Time:** a fix cut is a full cut with every gate, `--save-check-emu` and `--ending-card` included. A new tag
+  changes the version bytes of every disc, so no gate result can be reused (`--resume` cannot change the tag, and
+  `--prepare-reuse`/`--reuse-from` are not maintained); what is reused is the audited derive cache, kept at the same
+  path (`build/release-derive-cache`). With it, 0.0.11 and 0.0.15 cut in about 3 h; cold or on a busy machine up
+  to 6.5 h. Where the time goes ([timing.md](timing.md)): packaging about 2.3 h (source bundle 53 min, the seven
+  base reconstructions and the World 3 derive about 52 min side by side, isolated verification 20 min), browser
+  verification 48 min, the three standalone replays 32 min side by side, native build 22 min, selftest 17 min,
+  journey 12 min, ending 10 min. Cut, CI and publication fit in a day.
+
 ## Online battles server
 
 Two release steps keep online fights working, described in `server/online/DEPLOY.md` ("At each release"):
@@ -350,7 +422,7 @@ maintenance file held, runs `online-server -install`, drops `-allow-dev` from th
 On a failure it restores `~/online/referee.previous`, the unit and the minimum, and prints what is left by hand (the
 cut then ends FAILED although the release is published). `--skip-online-install` opts out, and a server that is not
 local gets the steps printed only. Paths follow `ONLINE_HOME` (default `~/online`), `ONLINE_UNIT`, `ONLINE_SERVICE`
-and `ONLINE_MAINTENANCE`. Only the plain driver does this; `--keep-going`/`--resume` cuts do not run the online steps.
+and `ONLINE_MAINTENANCE`. A `--beta` skips all this: run it at the promotion. Only the plain driver does this; `--keep-going`/`--resume` cuts do not run the online steps.
 
 ## The desktop apps
 
