@@ -48,8 +48,9 @@ def resize(data, bones, factor):
     return result
 
 
-def resize_with_pace(data, skeleton, sid, factor):
-    """Resize all clips and retime field cycles to retain their follow pace."""
+def resize_with_pace(data, skeleton, sid, factor, follow=()):
+    """Resize all clips and retime field cycles to retain their follow pace. The battle slots in `follow` (35 walk, 36 run)
+    that play the stream of their field slot (2, 4) keep playing it: the retimed field clip, not the scaled old one."""
     import animsheet
     import motioncyclelayer
     import motionstorage
@@ -58,6 +59,8 @@ def resize_with_pace(data, skeleton, sid, factor):
     nb = len(skeleton)
     model = mmd.MMD.parse(resize(data, nb, factor), nb)
     model.type = sid
+    shared = {s: f for s, f in ((35, 2), (36, 4)) if s in follow and s < len(model.anims.table)
+              and model.anims.table[s] is not None and model.anims.table[s] == model.anims.table[f]}
     for slot in (2, 3, 4):
         if slot >= len(model.anims.table) or model.anims.table[slot] is None:
             # a disc model whose field cycles live in another file (techniques, shared clips)
@@ -72,6 +75,8 @@ def resize_with_pace(data, skeleton, sid, factor):
         animation = mmd.encode_anim(samples, nb, 0, _retimed_events(events, len(frames)-1, ticks), tol=1, repeats=False)
         model.anims.table[slot] = len(model.anims.anims)
         model.anims.anims.append(animation)
+    for battle, field in shared.items():
+        model.anims.table[battle] = model.anims.table[field]
     for animation in model.anims.anims: animation.tail = b''
     model.anims.anims, model.anims.table = motioncyclelayer.share_identical_streams(model.anims.anims, model.anims.table)
     output = model.build()
