@@ -17,6 +17,8 @@ cross DOOA DOOA_tickRebirth  # grandfathered: present when the list was made, no
 cross ENDI ENDI_renderParticles  # grandfathered: present when the list was made, not reviewed one by one
 cross EVL drawOptionsText  # grandfathered: present when the list was made, not reviewed one by one
 cross EVL lookPageHairName  # grandfathered: present when the list was made, not reviewed one by one
+cross EVL lookPageClose  # reviewed: calls playerKeyHint, which lives in MENU's tail (0x8005fb28, MENU ends 0x8005fd60, EVL starts 0x80060000: no overlap); the Look page opens only from the Player view (MENU resident) or after loadTitleMenuOverlays (EVL then MENU), and lookMenuOverlay reloads MENU after EVL; only the Cards tab covers MENU, its first sector, and tab changes reload it
+cross EVL lookPageRender  # reviewed: calls playerKeyRender in MENU's tail (0x8005fc90); same residency as lookPageClose
 cross EVL lookPageInput  # grandfathered: present when the list was made, not reviewed one by one
 cross EVL lookPageOpen  # grandfathered: present when the list was made, not reviewed one by one
 cross EVL lookPageQuiz  # grandfathered: present when the list was made, not reviewed one by one
