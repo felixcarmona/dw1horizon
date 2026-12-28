@@ -31,6 +31,19 @@ def wait(e, name, value, fmt='i', seconds=30):
     raise AssertionError(f'{name}: {actual}, expected {value}')
 
 
+def press_until(e, button, name, values, fmt='b', tries=3, seconds=8):
+    """Press a button and wait for a state; a press the game did not take (a menu still opening) is repeated.
+    Pass tries=1 for a press that moves a cursor: a repeat of one that was only slow would move it twice."""
+    for _ in range(tries):
+        e.press(button, 8)
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            if e.peek(name, fmt) in values:
+                return
+            e.wait(.15)
+    raise AssertionError(f'{button} did not move {name} to {values}, now {e.peek(name, fmt)}')
+
+
 def care_object(e):
     ram = e.ram()
     a = e.A('WORLD_OBJECTS') - 0x80000000
@@ -101,13 +114,11 @@ def field(e, base, out, layout, far):
     e.run('resume')
     if not far:
         e.run('shot',str(out/f'layout-{layout}-field-badge.png'))
-    e.press('SQUARE', 8)
-    wait(e, 'feedState', 1)
+    press_until(e,'SQUARE','feedState',(1,),'i')
     assert care_object(e) and e.peek('IS_IN_MENU', 'i') == 1
     assert e.peek('INVENTORY+60', 'B') == 10, 'opening care consumed an item'
     e.run('shot', str(out/f'layout-{layout}-care-{ "far" if far else "near"}.png'))
-    e.press('CANCEL', 8)
-    wait(e, 'TAMER_STATE', 0, 'b')
+    press_until(e,'CANCEL','TAMER_STATE',(0,))
     assert not care_object(e)
     return {'distance':distance, 'square_opened':True, 'opening_consumed':False, 'badge_sha256':badge_hash}
 
@@ -150,11 +161,10 @@ def menus(e, base, out, layout):
     assert not care_object(e), 'Square leaked into care from triangle menu'
     call(e,'handleGameMenuSelection',2);e.run('resume')
     wait(e,'MENU_STATE',1,'b')
-    e.press('RIGHT',8);wait(e,'DIGIMON_MENU_STATE',1,'b')
+    press_until(e,'RIGHT','DIGIMON_MENU_STATE',(1,),tries=1,seconds=30)
     wait(e,'MENU_STATE',1,'b')
-    e.press('CONFIRM',8);wait(e,'MENU_STATE',6,'b')
-    e.press('SQUARE',8);e.wait(.5)
-    assert e.peek('MENU_STATE','b') in (7,8), 'Square did not open technique help'
+    press_until(e,'CONFIRM','MENU_STATE',(6,))
+    press_until(e,'SQUARE','MENU_STATE',(7,8))
     assert not care_object(e)
     e.run('shot',str(out/f'layout-{layout}-technique-square.png'))
     return {'triangle_square_no_care':True,'technique_square_help':True}
@@ -199,11 +209,10 @@ def chart(e, base, out, layout):
     call(e, 'setDigimonRaised', 3);e.run('resume')
     e.press('TRIANGLE',8);e.wait(1)
     call(e,'handleGameMenuSelection',3);e.run('resume');wait(e,'MENU_STATE',1,'b')
-    e.press('RIGHT',8);wait(e,'PLAYER_MENU_STATE',1,'b');wait(e,'MENU_STATE',1,'b')
-    e.press('CONFIRM',8);wait(e,'MENU_STATE',2,'b')
-    e.press('R1', 8)
-    wait(e, 'CHART_SELECTED_DIGIMON', 3, 'h')
-    e.press('CONFIRM', 8);wait(e, 'MENU_STATE', 3, 'b')
+    press_until(e,'RIGHT','PLAYER_MENU_STATE',(1,),tries=1,seconds=30);wait(e,'MENU_STATE',1,'b')
+    press_until(e,'CONFIRM','MENU_STATE',(2,))
+    press_until(e,'R1','CHART_SELECTED_DIGIMON',(3,),'h',tries=1,seconds=30)
+    press_until(e,'CONFIRM','MENU_STATE',(3,))
     e.wait(1)
     # Select an evolution target using the existing detail navigation.
     for _ in range(12):
@@ -213,7 +222,7 @@ def chart(e, base, out, layout):
     else:raise AssertionError('Square did not open evolution requirements')
     assert not care_object(e)
     e.run('shot',str(out/f'layout-{layout}-chart-square.png'))
-    e.press('SQUARE',8);wait(e,'CHART_POPUP',0,'b')
+    press_until(e,'SQUARE','CHART_POPUP',(0,))
     assert not care_object(e)
     return {'square_opened_and_closed_requirements':True,'care_opened':False}
 
@@ -227,12 +236,20 @@ def battle(e, base, out, layout, mem, variables, types):
         if e.peek('GAME_STATE','B')==1:break
         e.press('CONFIRM',8);e.wait(.3)
     else:raise AssertionError('battle did not start')
-    e.wait(5)
     def address(expr):
         mem._ram=e.ram()
         return mem.resolve_expr(expr,variables,types)
-    addr,t=address('COMBAT_DATA.fighter[0].finisherGoal')
-    goal=int.from_bytes(e.ram()[addr-0x80000000:addr-0x80000000+t['size']],'little')
+    # The partner fights on its own and would end the fight within seconds, before the command loop is
+    # measured: give the opponent a hit-point pool it cannot empty.
+    for field in ('base.hp','current.currentHP'):
+        addr,t=address(f'NPC_ENTITIES[0].digimonEntity.stats.{field}')
+        e.run('poke',hex(addr),(30000).to_bytes(t['size'],'little').hex())
+    # The goal is written once the fight's intro has finished loading.
+    for _ in range(300):
+        addr,t=address('COMBAT_DATA.fighter[0].finisherGoal')
+        goal=int.from_bytes(e.ram()[addr-0x80000000:addr-0x80000000+t['size']],'little')
+        if goal>0:break
+        e.wait(.2)
     assert goal>0,goal
     addr,t=address('COMBAT_DATA.fighter[0].finisherProgress')
     e.run('poke',hex(addr),goal.to_bytes(t['size'],'little').hex())
@@ -247,13 +264,17 @@ def battle(e, base, out, layout, mem, variables, types):
         if tonumber(PCSX.getRegisters().GPR.n.a0)==11 then CARE_FINISH=true end
       end)''')
     try:
-        for _ in range(100):
+        # No button here: in a battle Confirm and Cancel open the item list, where Square does something else.
+        for _ in range(600):
             if int(e.run('lua','return CARE_FINISH_TICKS').strip())>=4:break
             e.wait(.1)
         else:raise AssertionError('battle command loop did not become active')
-        # Cold battle animation reads can span a short refresh-based pulse.
-        # Keep the key down through a full half-second of emulated refreshes.
-        e.press('SQUARE',30);e.wait(1)
+        # The finisher is taken only when the partner is free to take a command: a press that lands in the
+        # middle of an attack is repeated, so a real failure is one that never starts it in six tries.
+        for _ in range(6):
+            e.press('SQUARE',30);e.wait(1)
+            if e.run('lua','return CARE_FINISH').strip()=='true':break
+            e.wait(2)
         assert e.run('lua','return CARE_FINISH_POLL').strip()=='true','battle never polled the Square edge'
         assert e.run('lua','return CARE_FINISH').strip()=='true','Square did not request finisher'
         assert not care_object(e)
@@ -272,8 +293,7 @@ def fonts(e, base, out, layout, expected_badge):
         e.wait(.3)
         assert badge_pixels(e) == expected_badge, f'{name} changed the care artwork'
         e.run('resume')
-        e.press('SQUARE', 8)
-        wait(e, 'feedState', 1)
+        press_until(e,'SQUARE','feedState',(1,),'i')
         assert care_object(e)
         e.run('shot', str(out / f'layout-{layout}-font-{name}.png'))
         result[name] = {'square_opened': True, 'badge_unchanged': True}
