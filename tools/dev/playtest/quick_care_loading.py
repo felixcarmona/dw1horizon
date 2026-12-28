@@ -15,7 +15,7 @@ import time
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT), str(ROOT / 'tools')]
 from tools.dev.playtest.qol import ProofEmu
-from tools.dev.playtest.quick_care import need, wait, care_object
+from tools.dev.playtest.quick_care import need, wait, care_object, press_until
 from tools.langpatch import elf_symbols
 
 
@@ -84,16 +84,14 @@ def main():
             ''')
             try:
                 for opening in range(2):
-                    e.press('SQUARE', 8)
-                    wait(e, 'feedState', 1)
+                    press_until(e, 'SQUARE', 'feedState', (1,), 'i')
                     assert care_object(e)
                     assert e.run('lua', 'return CARE_EARLY').strip() == 'false', 'MENU executed during its read'
                     before = int(e.run('lua', 'return CARE_TICKS').strip())
                     time.sleep(.5)
                     assert int(e.run('lua', 'return CARE_TICKS').strip()) > before, 'game loop stopped'
                     e.run('shot', str(out / f'care-{species}-{opening}.png'))
-                    e.press('CANCEL', 8)
-                    wait(e, 'TAMER_STATE', 0, 'b')
+                    press_until(e, 'CANCEL', 'TAMER_STATE', (0,))
                     assert not care_object(e)
             finally:
                 e.run('lua', 'CARE_TBP:remove();CARE_NBP:remove()')

@@ -24,6 +24,8 @@ chaos-lord            3600  $PY tools/dev/playtest/chaos_lord.py $DISC --exe $EX
 gym-cold-training     3600  $PY tools/dev/playtest/cold_training.py $DISC --exe $EXE --out $OUT --port $PORT --case hp --case brains --case hp-map99 --case hp-map107
 # the gains of a normal and an x5 gym session, both gyms
 gym-training-gains    3600  $PY tools/dev/playtest/training_gains.py $DISC --exe $EXE --out $OUT --port $PORT
+# Square on the field, at an NPC, in the menus, the item bank, the chart and a battle (finisher), both layouts, three fonts
+quick-care            3600  $PY tools/dev/playtest/quick_care.py $DISC --exe $EXE --card tools/dev/saves/corpus/20261105-v0.0.6.mcd --out $OUT --port $PORT
 # Square care after a battle's preload replaced the menu overlay (the quick battle / overlay residency class)
 quick-care-after-battle 3600 $PY tools/dev/playtest/quick_care_loading.py $DISC --exe $EXE --card tools/dev/saves/corpus/20261105-v0.0.6.mcd --out $OUT --port $PORT --ram 2
 # a released card loaded cold, history, recruits and placements kept, saved again and loaded again
@@ -45,7 +47,6 @@ menu-then-quick-battle 3600  $PY tools/dev/playtest/menu_then_quick_battle.py $D
 full-boot-check       1800  EMU_PORT=$PORT $PY tools/dev/playtest/boot_check.py $DISC $EXE
 #
 # --- red on current main when this file was made, left out so the suite starts green (see the report of that day):
-#stale quick_care.py        "Square did not open technique help" with the v0.0.6 card; the earlier cases pass (test or game: not judged yet)
 #stale new_game_partner.py  title/language selection timed out on an English-only build: retry on a full build, then add as full-
 #
 # --- loading a v0.0.12 save on a gym screen and then training has no test of its own: full-published-saves
