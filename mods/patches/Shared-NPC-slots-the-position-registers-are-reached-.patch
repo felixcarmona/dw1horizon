@@ -1,0 +1,41 @@
+From 6498adadce9ec8a5f4c2b97658b319c431e9dd30 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Mon, 28 Dec 2026 00:15:39 +0000
+Subject: [PATCH] Shared NPC slots: the position registers are reached by
+ offset, script.h clashes with this file's declarations
+
+---
+ src/main/overworld.c | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/src/main/overworld.c b/src/main/overworld.c
+index f9c5da85..4686d0b2 100644
+--- a/src/main/overworld.c
++++ b/src/main/overworld.c
+@@ -16,9 +16,9 @@
+ #include <dw/ui.h>
+ #include <dw/version.h>
+ #include <dw/screen.h>
+-#define scriptNPCStartAnimation scriptNPCStartAnimation_header /* this file declares it with narrower types */
+-#include <dw/script.h>
+-#undef scriptNPCStartAnimation
++/* script.h clashes with this file's own declarations: the wide registers are reached by offset (ScriptState.wregs: 212 + 33 + 100 + 256 bytes, 8 stack entries of 8 bytes aligned to 4) */
++extern void *SCRIPT_STATE_PTR;
++#define SCRIPT_WREG(n) (((uint16_t *)((uint8_t *)SCRIPT_STATE_PTR + 668))[n])
+ #include <dw/sound_async.h>
+ #include <libsnd.h>
+ #include <libspu.h>
+@@ -1518,8 +1518,8 @@ int32_t scriptSetDigimon(DigimonId type, uint8_t slot, uint8_t autotalk) /* MOD:
+ 		if (slot < 8) {
+ 			MAP_DIGIMON_TABLE[slot].typeId = type;
+ 			if (place) {
+-				MAP_DIGIMON_TABLE[slot].posX = (int16_t)SCRIPT_STATE_PTR->wregs[56];
+-				MAP_DIGIMON_TABLE[slot].posZ = (int16_t)SCRIPT_STATE_PTR->wregs[57];
++				MAP_DIGIMON_TABLE[slot].posX = (int16_t)SCRIPT_WREG(56);
++				MAP_DIGIMON_TABLE[slot].posZ = (int16_t)SCRIPT_WREG(57);
+ 			}
+ 		}
+ 	}
+-- 
+2.55.0
+
