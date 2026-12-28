@@ -1,5 +1,9 @@
 {
  "collision": [],
+ "depth_planes": {
+  "width": 32,
+  "height": 32
+ },
  "pieces": [
   {
    "name": "market-stand",
