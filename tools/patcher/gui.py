@@ -342,6 +342,10 @@ class App:
         self.result.columnconfigure(0, weight=1)
         self.finish = ttk.Frame(outer)
         self.finish.grid(row=8, column=0, sticky='w', pady=(8, 0))
+        # testers: the newest release, a beta included (a setting of its own; the next package check uses it)
+        self.beta_var = tk.BooleanVar(value=bool(self.config.get('beta')))
+        ttk.Checkbutton(outer, text=t('app.beta'), variable=self.beta_var, command=self._beta).grid(
+            row=9, column=0, sticky='w', pady=(14, 0))
         self._refresh()
         self.root.update_idletasks()
         # The narrowest the window may be: what the buttons and names need with the texts wrapped at their least.
@@ -676,7 +680,7 @@ class App:
 
     # -- the package
     def _job_latest(self):
-        self.events.put(('latest', desktop.latest_release()))
+        self.events.put(('latest', desktop.latest_release(beta=desktop.beta_wanted(self.config))))
 
     def _on_latest(self, latest):
         self.latest = latest
@@ -725,6 +729,10 @@ class App:
             return None
         self.config.set('output', path)
         return path
+
+    def _beta(self):
+        self.config.set('beta', bool(self.beta_var.get()))
+        self.latest = None      # the next package check (a make button) asks again, now for the chosen channel
 
     def _language(self, _event=None):
         name = self.lang_var.get()
@@ -785,7 +793,7 @@ class App:
         package = self.package
         if not package or package.get('source') != 'file':
             try:
-                latest = desktop.latest_release()
+                latest = desktop.latest_release(beta=desktop.beta_wanted(self.config))
                 self.events.put(('latest', latest))
             except OSError:
                 if not package:
