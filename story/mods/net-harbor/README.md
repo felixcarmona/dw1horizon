@@ -1,8 +1,7 @@
 # Net Harbor
 
 A post-game arc: a harbour town on the island's coast. The whole story is in place. All nine port screens have their
-pictures (the Reef at high and low tide; `art/`, see its README). The sea fish have their drawn icons, the Abyss Scale a
-placeholder.
+pictures (the Reef at high and low tide; `art/`, see its README). The sea fish and the Abyss Scale have their drawn icons.
 
 | Id | Screen | File | Donor | Blocks | Caption | Exits (warp: target screen / its warp) |
 |---|---|---|---|---|---|---|
