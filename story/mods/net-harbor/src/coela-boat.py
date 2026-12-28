@@ -7,7 +7,11 @@ from dw.base.coela_point import point
 from dw.base.coela_point import slot5
 from .state import *
 
-hookmon = take_over(slot5, species=Species.Hookmon, at=(1100, 560), when=trigger(GAME_CLEARED), flees=True, still=True)
+# autotalk=False: he talks only when the tamer presses CIRCLE facing him (a touch-talk NPC talks again at once after
+# "Not now" while the tamer stands next to him); an NPC with autotalk 0 also stays out of the Point's wild fights (btl.c).
+# range=0: the slot was the Agumon that runs at the tamer (chase range 600), so without it he walks up to the tamer.
+hookmon = take_over(slot5, species=Species.Hookmon, at=(1100, 560), range=0, when=trigger(GAME_CLEARED), autotalk=False,
+                    still=True)
 
 @hookmon.on_talk(when=not trigger(ARRIVED), scene=True)
 def first_call():
