@@ -53,6 +53,33 @@ class Elf:
         return [s for s in self.sh if s['flags'] & 2 and s['size']]
 
 
+def hi16s(rels, word):
+    """{symbol index: [(offset, lui target register, upper half)]} of a section's R_MIPS_HI16 relocations.
+
+    The assembler does not keep a HI16 just before the LO16s it goes with: it may sit after them in the table, behind
+    the relocations of other symbols (TRN2's ticks load PARTNER_ENTITY's low half before the table lists its lui).
+    Pairing an LO16 with the last HI16 read joined the low half of one symbol to the upper half of another and made up
+    addresses: 0x8009xxxx (inside the training overlays) for 0x801Cxxxx."""
+    his = collections.defaultdict(list)
+    for off, info in rels:
+        if info & 0xFF == 5:
+            w = word(off)
+            his[info >> 8].append((off, (w >> 16) & 0x1F, w & 0xFFFF))
+    return his
+
+
+def pair_hi16(his, sym, off, w):
+    """The upper half for the LO16 at off (instruction w): of the HI16s of the same symbol, those whose lui wrote the
+    register the LO16 instruction uses as its base (addiu, lw, sw...: bits 21-25), the nearest one by address; None when
+    the symbol has no HI16 (the address cannot be worked out)."""
+    cands = his.get(sym)
+    if not cands:
+        return None
+    base = (w >> 21) & 0x1F
+    same = [c for c in cands if c[1] == base] or cands
+    return min(same, key=lambda c: (abs(c[0] - off), c[0] > off))[2]
+
+
 def graph(path, cross=None):
     """(size, kind, edges): size[(section, symbol)], kind 'func'/'data', edges[target] = {(site, how)}.
 
@@ -130,19 +157,18 @@ def graph(path, cross=None):
         if not (t['flags'] & 2) or t['type'] == 8:                  # alloc, not NOBITS
             continue
         symtab = e.sh[rs['link']]
-        hi = None
-        for k in range(rs['size'] // 8):
-            off, info = struct.unpack_from('<II', e.d, rs['off'] + k * 8)
+        rels = [struct.unpack_from('<II', e.d, rs['off'] + k * 8) for k in range(rs['size'] // 8)]
+        word = lambda off: struct.unpack_from('<I', e.d, t['off'] + off - t['addr'])[0]  # noqa: E731
+        his = hi16s(rels, word)
+        for off, info in rels:
             typ = info & 0xFF
-            w, = struct.unpack_from('<I', e.d, t['off'] + off - t['addr'])
+            w = word(off)
             if typ == 2:      # R_MIPS_32
                 a, how = w, 'word'
             elif typ == 4:    # R_MIPS_26
                 a, how = (off & 0xF0000000) | ((w & 0x3FFFFFF) << 2), 'call'
-            elif typ == 5:    # R_MIPS_HI16: paired with the LO16 relocations that follow
-                hi = w & 0xFFFF
-                continue
-            elif typ == 6:    # R_MIPS_LO16
+            elif typ == 6:    # R_MIPS_LO16: with the lui (HI16) of the same symbol that set its base register
+                hi = pair_hi16(his, info >> 8, off, w)
                 if hi is None:
                     continue
                 lo = w & 0xFFFF

@@ -41,7 +41,7 @@
 bool menu_open;
 
 enum { S_RESTORE, S_MAIN, S_PADCHECK, S_CARD, S_WAIT, S_DROP, S_RESULT, S_SETTINGS, S_SCALE, S_WIDE, S_TSIZE, S_TALPHA, S_UPDATE,
-       S_CONTROLS, S_LAYOUT, S_KEYS, S_PADKEYS, S_UPDATING, S_QS, S_QSACT, S_QSASK, S_QSMSG, S_SPEED, S_AUTOUPD, S_VOLUME, S_AUTOPAUSE, S_AUTORES, S_PGXP, S_XBR, S_FILEMSG, S_LANG, S_STICK, S_SEC_DISPLAY, S_SEC_GAME, S_SEC_TOUCH, S_SEC_SYSTEM, S_TAP, S_ORIENT };
+       S_CONTROLS, S_LAYOUT, S_KEYS, S_PADKEYS, S_UPDATING, S_QS, S_QSACT, S_QSASK, S_QSMSG, S_SPEED, S_AUTOUPD, S_VOLUME, S_AUTOPAUSE, S_AUTORES, S_PGXP, S_XBR, S_FILEMSG, S_LANG, S_STICK, S_SEC_DISPLAY, S_SEC_GAME, S_SEC_TOUCH, S_SEC_SYSTEM, S_TAP, S_ORIENT, S_PORTALS };
 static int screen, focus, result_ok, touched = -3;
 static Uint32 result_at;
 static bool first;            /* the new install's card question: no way back, the game waits for an answer */
@@ -54,8 +54,8 @@ static int asked;   /* the button whose key was asked for last */   /* S_KEYS: a
 
 typedef struct { int icon, icon2, action, word; } Card;
 enum { A_CONTINUE = 100, A_CONTROLS, A_CARD, A_CHECK, A_NEW, A_SETTINGS, A_RESOLUTION, A_TSIZE, A_TALPHA, A_ASPECT, A_STICK,
-       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_SPEED, A_AUTOUPD, A_AUTO_YES, A_AUTO_NO, A_VOLUME, A_AUTOPAUSE, A_AUTORES, A_FFSOUND, A_EXTRA, A_SHOWFPS, A_PGXP, A_TAP, A_XBR, A_SHOT, A_DIAG, A_LANGUAGE, A_EDIT, A_SEC_DISPLAY, A_SEC_GAME, A_SEC_TOUCH, A_SEC_SYSTEM, A_ORIENT, A_PRESET /* + KEYS_ */,
-       A_SCALE = 200 /* + N */, A_WIDE = 250 /* + WIDE_ */, A_SIZE = 300 /* + percent */, A_ALPHA = 500 /* + percent */, A_SPEEDX = 700 /* + 1, 2 or 4 */, A_VOLX = 900 /* + percent */, A_YN = 1100 /* + 2 * YN_ setting + 0 yes, 1 no */, A_FILTERX = 1200 /* + FILTER_ */, A_LANGX = 1300 /* + LANG_, or + 99 for AUTO */, A_STICKX = 1400 /* + 0 D-pad, + 1 joystick, + 2 both */, A_ORIENTX = 1500 /* + ORIENT_ */ };
+       A_CONTROLLER, A_KEYBOARD, A_CUSTOM, A_QS, A_QS_LOAD, A_QS_SAVE, A_QS_DELETE, A_YES, A_NO, A_SPEED, A_AUTOUPD, A_AUTO_YES, A_AUTO_NO, A_VOLUME, A_AUTOPAUSE, A_AUTORES, A_FFSOUND, A_EXTRA, A_SHOWFPS, A_PGXP, A_TAP, A_XBR, A_SHOT, A_DIAG, A_LANGUAGE, A_EDIT, A_SEC_DISPLAY, A_SEC_GAME, A_SEC_TOUCH, A_SEC_SYSTEM, A_ORIENT, A_PORTALS, A_PRESET /* + KEYS_ */,
+       A_SCALE = 200 /* + N */, A_WIDE = 250 /* + WIDE_ */, A_SIZE = 300 /* + percent */, A_ALPHA = 500 /* + percent */, A_SPEEDX = 700 /* + 1, 2 or 4 */, A_VOLX = 900 /* + percent */, A_YN = 1100 /* + 2 * YN_ setting + 0 yes, 1 no */, A_FILTERX = 1200 /* + FILTER_ */, A_LANGX = 1300 /* + LANG_, or + 99 for AUTO */, A_STICKX = 1400 /* + 0 D-pad, + 1 joystick, + 2 both */, A_ORIENTX = 1500 /* + ORIENT_ */, A_PORTALSX = 1600 /* + 0 full, 1 soft, 2 pool only */ };
 enum { YN_PAUSE, YN_RES, YN_PGXP, YN_TAP };
 static const Card main_cards[] = {{I_PLAY, -1, A_CONTINUE, T_RESUME}, {I_GAMEPAD, I_KEYBOARD, A_CONTROLS, T_CONTROLS},
                                   {I_CARD, -1, A_CARD, T_CARD}, {I_GEAR, -1, A_SETTINGS, T_SETTINGS},
@@ -96,6 +96,10 @@ static const Card tap_cards[] = {{I_CHECK, -1, A_YN + 2 * YN_TAP, T_YES}, {I_FAI
 static const Card xbr_card = {I_SCREEN, -1, A_XBR, T_TEXTURE_FILTER};
 static const Card xbr_cards[] = {{I_FAIL, -1, A_FILTERX + FILTER_OFF, T_NO}, {I_CHECK, -1, A_FILTERX + FILTER_JINC2, T_JINC2}, {I_CHECK, -1, A_FILTERX + FILTER_XBR, T_XBR}};
 int menu_filter = FILTER_OFF;
+/* PORTALS (tap mode): how much of the portals the game draws; the host passes it to the game's tap module */
+static const Card portals_card = {I_TOUCH, -1, A_PORTALS, T_PORTALS};
+static const Card portals_cards[] = {{I_CHECK, -1, A_PORTALSX, T_FULL}, {I_CHECK, -1, A_PORTALSX + 1, T_SOFT}, {I_CHECK, -1, A_PORTALSX + 2, T_POOL}};
+int menu_portals = 0;
 /* SCREEN ORIENTATION (phones only): auto, portrait or landscape */
 static const Card orient_card = {I_SCREEN, -1, A_ORIENT, T_ORIENTATION};
 static const Card orient_cards[] = {{I_CHECK, -1, A_ORIENTX + ORIENT_AUTO, T_AUTO}, {I_CHECK, -1, A_ORIENTX + ORIENT_PORTRAIT, T_PORTRAIT}, {I_CHECK, -1, A_ORIENTX + ORIENT_LANDSCAPE, T_LANDSCAPE}};
@@ -228,9 +232,11 @@ static const Card *cards(int *n) {
     return sc;
   }
   case S_SEC_GAME: {
-    static Card sc[5];
+    static Card sc[6];
     sc[0] = settings_cards[2]; sc[1] = volume_card; sc[2] = ffsound_card; sc[3] = autopause_card; sc[4] = tap_card;
-    *n = 5; return sc;
+    *n = 5;
+    if (menu_tap) sc[(*n)++] = portals_card;   /* only in tap mode, the only place portals are drawn */
+    return sc;
   }
   case S_SEC_TOUCH: {
     static Card sc[5];
@@ -257,6 +263,7 @@ static const Card *cards(int *n) {
   case S_PGXP: *n = 2; return pgxp_cards;
   case S_TAP: *n = 2; return tap_cards;
   case S_XBR: *n = 3; return xbr_cards;
+  case S_PORTALS: *n = 3; return portals_cards;
   case S_ORIENT: *n = 3; return orient_cards;
   case S_TSIZE: *n = 4; return tsize_cards;
   case S_TALPHA: *n = 4; return talpha_cards;
@@ -279,7 +286,7 @@ static int header(void) {
   case S_VOLUME: return I_VOLUME;
   case S_AUTOPAUSE: return I_PAUSE;
   case S_AUTORES: case S_PGXP: case S_XBR: case S_ORIENT: return I_SCREEN;
-  case S_TAP: return I_TOUCH;
+  case S_TAP: case S_PORTALS: return I_TOUCH;
   case S_UPDATING: case S_AUTOUPD: return I_IMPORT;
   case S_TSIZE: case S_TALPHA: case S_STICK: return I_TOUCH;
   }
@@ -317,6 +324,7 @@ static int row_value(int action) {
   case A_FFSOUND: case A_EXTRA: case A_AUTOPAUSE: case A_AUTORES: case A_SHOWFPS: case A_PGXP: case A_AUTOUPD: return toggle_value(action) ? T_YES : T_NO;
   case A_XBR: return xbr_cards[menu_filter].word;
   case A_ORIENT: return orient_cards[menu_orient].word;
+  case A_PORTALS: return portals_cards[menu_portals].word;
   case A_TSIZE:
     for (size_t i = 0; i < sizeof tsize_cards / sizeof *tsize_cards; i++) if (tsize_cards[i].action == A_SIZE + overlay_touch_size) return tsize_cards[i].word;
     return -1;
@@ -359,6 +367,7 @@ static void go(int s) {
   if (s == S_TAP) focus = menu_tap ? 0 : 1;
   if (s == S_XBR) focus = menu_filter;
   if (s == S_ORIENT) focus = menu_orient;
+  if (s == S_PORTALS) focus = menu_portals;
   if (s == S_VOLUME) focus = menu_volume / 25 > 4 ? 4 : menu_volume / 25;
   if (s == S_SPEED) focus = menu_speed == 4 ? 2 : menu_speed == 2 ? 1 : 0;
   if (s == S_AUTOUPD) focus = menu_auto_update ? 0 : 1;
@@ -436,6 +445,7 @@ void menu_back(void) {
   case S_PGXP: go_focus(S_SEC_DISPLAY, A_PGXP); break;
   case S_XBR: go_focus(S_SEC_DISPLAY, A_XBR); break;
   case S_ORIENT: go_focus(S_SEC_DISPLAY, A_ORIENT); break;
+  case S_PORTALS: go_focus(S_SEC_GAME, A_PORTALS); break;
   case S_LANG: go_focus(S_SEC_SYSTEM, A_LANGUAGE); break;
   case S_TAP: go_focus(S_SEC_GAME, A_TAP); break;
   case S_CONTROLS: go_focus(S_MAIN, A_CONTROLS); break;
@@ -693,6 +703,7 @@ static int act(int i) {
   case A_TAP: go(S_TAP); return MENU_NONE;
   case A_XBR: go(S_XBR); return MENU_NONE;
   case A_ORIENT: go(S_ORIENT); return MENU_NONE;
+  case A_PORTALS: go(S_PORTALS); return MENU_NONE;
   case A_LANGUAGE: go(S_LANG); return MENU_NONE;
   case A_SHOT: file_from = A_SHOT; return MENU_SCREENSHOT;
   case A_DIAG: file_from = A_DIAG; return MENU_DIAG;
@@ -724,6 +735,10 @@ static int act(int i) {
   if (c[i].action >= A_PRESET && c[i].action < A_PRESET + KEY_PRESETS) {   /* a keyboard layout: in use at once, */
     controls_set_keys(key_presets[c[i].action - A_PRESET]);               /* the screen stays (its tick moves); */
     return MENU_NONE;                                                      /* the back arrow leaves */
+  }
+  if (c[i].action >= A_PORTALSX) {   /* the portals' look: the screen stays, its tick moves */
+    menu_portals = c[i].action - A_PORTALSX;
+    return MENU_AUTOPAUSE;   /* (saves settings.txt, nothing else) */
   }
   if (c[i].action >= A_ORIENTX) {   /* an orientation: the screen stays, its tick moves */
     menu_orient = c[i].action - A_ORIENTX;
@@ -1133,6 +1148,7 @@ void menu_draw(int ww, int wh) {
   if (screen == S_TAP) overlay_text(T_TAP_MODE, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
   if (screen == S_PGXP) overlay_text(T_PGXP, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
   if (screen == S_XBR) overlay_text(T_TEXTURE_FILTER, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
+  if (screen == S_PORTALS) overlay_text(T_PORTALS, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
   if (screen == S_ORIENT) overlay_text(T_ORIENTATION, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
   if (screen == S_AUTORES) {
     overlay_text(T_AUTO_RESOLUTION, ww / 2.0f, wh * 0.09f, 0.05f * s, ww * 0.6f, 1.1f, 1);
