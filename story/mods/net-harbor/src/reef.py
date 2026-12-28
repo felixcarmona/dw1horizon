@@ -10,7 +10,8 @@ from .state import *
 reef = new_screen(304, map="build/net-harbor-maps/screens/REEF01.MAP")
 
 shell = reef.npc(Species.ShellNumemon, at=(-1000, 1200), slot=0, still=True, hp=3000, mp=1000, offense=300, defense=300, speed=300, brain=100, bits=0, range=0)
-diver = reef.npc(Species.Divermon, at=(-600, -970), slot=1, still=True, hp=3000, mp=1000, offense=300, defense=300, speed=300, brain=100, bits=0, range=0,
+# Divermon stands on the west side of the rock column south of the boats, so the way up its east side stays open
+diver = reef.npc(Species.Divermon, at=(-1500, -800), slot=1, still=True, hp=3000, mp=1000, offense=300, defense=300, speed=300, brain=100, bits=0, range=0,
                  when=not trigger(REEF))
 sub = reef.npc(Species.Submarimon, at=(1400, 500), slot=2, still=True, hp=3000, mp=1000, offense=300, defense=300, speed=300, brain=100, bits=0, range=0,
                when=trigger(REEF))
