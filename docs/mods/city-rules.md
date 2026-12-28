@@ -29,7 +29,7 @@ flags. Species must be defined IDs below 1024 and Rookie or higher. A resident a
 of a kind: the only one of its species on the island, with its own recruit site
 (`arcs/residents/README.md`). Myotismon is the story
 exception (WaruMonzaemon, once the other, left the roster in December 2026), and `tools/test_city_residents.py` enforces the rule. The current
-roster has 17 Rookies, 33 Champions and 20 Ultimates, worth 140 points. The 50 IDs
+roster has 9 Rookies, 28 Champions and 15 Ultimates (52 residents), worth 107 points. The 50 IDs
 below 59 are worth 100 points. Baby flags are deliberately excluded: several
 represent story state, including the city medal.
 
