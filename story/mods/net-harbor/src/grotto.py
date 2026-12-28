@@ -9,11 +9,11 @@ from .state import *
 grotto = new_screen(306, map="build/net-harbor-maps/screens/GROT01.MAP")
 
 # The boss: 6000 HP, 900 / 700 / 800; on NORMAL the late-game step lifts its HP to about 8500. With a Digituna in him he
-# starts at 4250 (about 4780 on NORMAL), hits softer (Offense 800) and pays less. Measured with live fights, see the README.
+# starts at 3750 (about 3900 on NORMAL), hits softer (Offense 800) and pays less. Measured with live fights, see the README.
 boss = grotto.npc(Species.MetalSeadramon, at=(820, 420), slot=0, still=True, hp=6000, mp=9000, offense=900, defense=700, speed=800, brain=800,
                   bits=2700, range=0, autotalk=False)
-weak = grotto.npc(Species.MetalSeadramon, at=(820, 420), slot=1, still=True, hp=4250, mp=9000, offense=800, defense=700, speed=800, brain=800,
-                  bits=1900, range=0, when=not trigger(BOSS_WON))
+weak = grotto.npc(Species.MetalSeadramon, at=(820, 420), slot=1, still=True, hp=3750, mp=9000, offense=800, defense=700, speed=800, brain=800,
+                  bits=1700, range=0, when=not trigger(BOSS_WON))
 hookmon = grotto.npc(Species.Hookmon, at=(-1050, -350), slot=2, still=True, hp=3000, mp=1000, offense=300, defense=300, speed=300, brain=100,
                      bits=0, range=0, when=not trigger(ANCHOR))
 

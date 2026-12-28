@@ -72,7 +72,8 @@ Mt. Infinity's wild Vermilimon, for comparison: 4200 HP, 680 / 350 / 190, 1900 b
 | Gallery, slots 0, 2, 4 | MarineDevimon 4200, 720 / 400 / 500, 1900 | just | 2 / 3 | 162-202 | 1563-1993 (lost one) |
 | MetalSeadramon, sea fish | 6000, 900 / 700 / 800, 2700 | comfy | 4 / 5 | 76-133 | 3796-4589 |
 | MetalSeadramon, sea fish | same | just | 0 / 5 | 109-170 | 0 (boss left 3059-6424 of 8460) |
-| MetalSeadramon, Digituna | 4250, 800 / 700 / 800, 1900 | just | 3 / 6 | 87-193 | 859-6065 (boss left 158-1217 of 4760 when lost) |
+| MetalSeadramon, Digituna | 3750, 800 / 700 / 800, 1700 | just | 5 / 5 | 91-138 | 1913-6327 (lost 21-76 %, median 63 %; boss starts at 3900) |
+| same, sheet forced on the earlier disc (see below) | same | just | 9 / 10 | 92-191 | 450-5218 (lost 35-94 %, median 68 %; boss left 1308 of 3900 when lost) |
 
 Shipyard gang settings tried before (just): Gesomon 3200 / 580 / 360 / 300 with Gizamon 650 / 300 / 230 / 300: 5 of 5, lost
 about 6 %; 3500 / 700 / 400 / 450 with 1000 / 480 / 300 / 400: 5 of 5, lost 12-38 %; 3500 / 950 / 450 / 520 with 1300 / 650 / 340 /
@@ -80,7 +81,10 @@ about 6 %; 3500 / 700 / 400 / 450 with 1000 / 480 / 300 / 400: 5 of 5, lost 12-3
 late-game step shows Gesomon at 6250).
 
 Digituna settings tried before (just, six fights each unless said): 5000 HP / Offense 900: 1 of 5; 4500 / 900: 1; 4250 / 850: 1;
-4000 / 800: 5. The result moves steeply with the boss's Offense: the partner on Auto falls at about two minutes either way.
+4000 / 800: 5. Ten fights each, Offense 800 (the sheet's HP; the boss's Defense 700 and Speed 800 unchanged), each sheet forced
+onto the boss of a disc built with 4250: 4250: 4 of 10 (the earlier six gave 3); 4000: 5 of 10; 3850: 6 of 10; 3750: 9 of 10, kept
+and confirmed unforced on the rebuilt full-language disc (the first row: 5 of 5, so 14 of 15 in all). A partial try of 3800 gave 3
+of 4. The result moves steeply with the boss's Offense: the partner on Auto falls at about two minutes either way.
 Bits follow about 450 per 1000 HP.
 
 ## First half of the story (prototype)
@@ -123,7 +127,7 @@ recruits on talk and Submarimon takes his place as a taxi to the Cave mouth. Div
 `src/city-treasure-hunt-209.py`), beside Drimogemon: for 2000 bits he goes out to sea and the next day (or later) brings
 one find (a sea fish, recovery items, a Digituna, now and then a rare one); the day is kept in triggers `DIVE_DAY1..16`. The Reef's way to the caves opens only with
 `REEF`; after the party the clock decides (closed 21:00-03:59 and 09:00-15:59). In the Deep Grotto a sea fish thrown in
-the pool calls MetalSeadramon (6000 HP, 900 / 700 / 800, 2700 bits); a Digituna calls him weakened (4250 HP, Offense 800, 1900 bits). Beaten, he gives the anchor back to
+the pool calls MetalSeadramon (6000 HP, 900 / 700 / 800, 2700 bits); a Digituna calls him weakened (3750 HP, Offense 800, 1700 bits). Beaten, he gives the anchor back to
 Hookmon; the party at the Tavern pays 5000 bits and the Abyss Scale (item 150, evolution item Ultimate -> MetalSeadramon),
 then Octomon asks for a Digisardine, a Digimackerel and a Digituna and joins File City. In the Restaurant (214/215) he
 cooks a fish the player brings and the partner eats it at once: small fish discipline +15, medium happiness +20, large
