@@ -14,6 +14,8 @@ SCREENS: everything is in picture pixels (the picture is `blocks` x 128 px).
   exits    {"warp": k, "box": [x0, y0, x1, y1], "spawn": [u, v], "face": [u, v], "target": [screen id, its warp]}
            the floor tiles inside the box leave by themselves (tile 110 + k); stepping out of screen `target[0]` by its warp
            `target[1]` puts the tamer at that warp's `spawn`, looking at its `face`. Every arrival has y = 0.
+           The box must cover two tile rows (or columns) in the walking direction: the tamer's centre stops 100 units
+           short of a wall, so an exit one tile deep against the picture's edge or a wall is only entered by wiggling.
   triggers {"kind": "step"|"use", "k": n, "box": [x0, y0, x1, y1]}: the plain floor tiles inside the box run the script's
            `@screen.on_step(k)` (collision value 51 + k) or, on ✕, `@screen.on_use(k)` (80 + k)
   toilet   [x0, y0, x1, y1]: its floor tiles are the toilet (120); the partner's walk points are in the screen's json
@@ -69,7 +71,7 @@ SCREENS = [
         'blocked': [rect(0, 362, 78, 640), rect(0, 545, 160, 640), rect(60, 566, 495, 640), rect(612, 518, 768, 640),   # pipe racks, ropes and floats, crates, tins
                     rect(708, 345, 768, 392)],                                                                             # the lamp's base
         'labels': [('DOCK (fish: face the water)', 190, 230), ('→ PLAZA', 650, 470)],
-        'exits': [{'warp': 0, 'box': [735, 395, 767, 515], 'spawn': [520, 480], 'face': [400, 480], 'target': [301, 0]}],
+        'exits': [{'warp': 0, 'box': [722, 395, 767, 515], 'spawn': [520, 480], 'face': [400, 480], 'target': [301, 0]}],
         # script triggers (picture pixels): the step band the tamer crosses going to the big net (section 51 + k), and the net itself, which ✕ uses (80 + k)
         'triggers': [{'kind': 'step', 'k': 0, 'box': [250, 400, 520, 424]}, {'kind': 'use', 'k': 1, 'box': [300, 363, 380, 388]}],
     },
@@ -81,11 +83,11 @@ SCREENS = [
                     [(455, 195), (745, 195), (745, 325), (640, 320), (470, 285)],            # the Tavern and the toilet
                     rect(316, 385, 458, 440), rect(112, 448, 186, 490), rect(592, 462, 696, 494),   # the market stand, the scale's foot, the bell's feet
                     rect(0, 548, 290, 640), rect(484, 548, 768, 640)],                       # the crate rows
-        'open': [rect(524, 270, 574, 310), rect(215, 284, 262, 304)],                        # the Tavern's door and the Shipyard's gate, through the walls
+        'open': [rect(524, 270, 574, 310), rect(215, 270, 262, 310)],                        # the Tavern's door and the Shipyard's gate, through the walls
         'labels': [('PLAZA', 330, 520), ('TAVERN', 520, 130), ('SHIPYARD', 100, 130), ('→ BREAKWATER', 440, 40), ('→ DOCK', 440, 620)],
         'exits': [{'warp': 0, 'box': [340, 612, 430, 639], 'spawn': [385, 540], 'face': [385, 300], 'target': [300, 0]},
                   {'warp': 1, 'box': [524, 272, 574, 288], 'spawn': [548, 330], 'face': [548, 520], 'target': [302, 0]},
-                  {'warp': 2, 'box': [215, 286, 262, 299], 'spawn': [238, 335], 'face': [238, 520], 'target': [303, 0]},
+                  {'warp': 2, 'box': [215, 272, 262, 288], 'spawn': [238, 335], 'face': [238, 520], 'target': [303, 0]},
                   {'warp': 3, 'box': [345, 0, 430, 30], 'spawn': [385, 110], 'face': [385, 400], 'target': [307, 0]}],
         'toilet': [690, 322, 720, 338],                                                      # the booth beside the Tavern (collision 120; its walk points: screens/301-plaza.json)
     },
@@ -137,7 +139,7 @@ SCREENS = [
         'blocked': [rect(262, 262, 392, 318), rect(455, 345, 565, 440), rect(105, 370, 180, 425)],   # the boat, crates and barrel, floats
         'npc_tiles': [(58, 45)],                # MetalSeadramon's tile in the pool, apart from the floor: an NPC must stand on floor
         'labels': [('DEEP GROTTO', 220, 100), ('← GALLERY', 40, 450)],
-        'exits': [{'warp': 0, 'box': [0, 258, 30, 318], 'spawn': [140, 300], 'face': [450, 300], 'target': [308, 1]}],
+        'exits': [{'warp': 0, 'box': [0, 258, 48, 318], 'spawn': [140, 300], 'face': [450, 300], 'target': [308, 1]}],
         'triggers': [{'kind': 'use', 'k': 1, 'box': [200, 235, 300, 262]}],     # use 1: the shore of the pool
     },
     {   # 307 Breakwater: a narrow jetty that zigzags from the Plaza north to the Reef, a platform and a lookout spur (the chest)
@@ -163,7 +165,7 @@ SCREENS = [
                   [(110, 345), (310, 335), (340, 425), (130, 440), (90, 395)]],                                    # chest pocket
         'blocked': [rect(450, 328, 612, 348), rect(355, 405, 422, 462)],                                             # the foot of the coral, the crate
         'labels': [('SEA CAVE GALLERY', 430, 80), ('← COVE', 40, 90), ('GROTTO →', 760, 210)],
-        'exits': [{'warp': 0, 'box': [0, 120, 30, 180], 'spawn': [110, 160], 'face': [300, 180], 'target': [305, 1]},
+        'exits': [{'warp': 0, 'box': [0, 120, 40, 180], 'spawn': [110, 160], 'face': [300, 180], 'target': [305, 1]},
                   {'warp': 1, 'box': [866, 235, 895, 325], 'spawn': [790, 280], 'face': [500, 330], 'target': [306, 0]}],
         'triggers': [{'kind': 'step', 'k': 0, 'box': [730, 230, 770, 335]}],    # step 0: the tremor, across the rise
     },
