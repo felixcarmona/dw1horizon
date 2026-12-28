@@ -162,7 +162,7 @@ def the_net():
     narrator.say("The big net of the port. It has a freshly sewn patch.")
     if not has(Item.Digisardine):
         narrator.say("A fish in it would make good bait. Something small, like a sardine.")
-    elif ask(yes="Put the Digisardine in", no="Leave it"):
+    elif narrator.ask(yes="Put the Digisardine in", no="Leave it"):
         take(Item.Digisardine)
         narrator.say("You left the sardine in the net.")
         trigger(BAIT).set()
