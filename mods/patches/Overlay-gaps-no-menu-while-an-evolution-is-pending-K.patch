@@ -1,0 +1,107 @@
+From d82cc2d3e4f17ef0cbc9a082366fbab03271fa34 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Mon, 28 Dec 2026 14:25:40 +0000
+Subject: [PATCH] Overlay gaps: no menu while an evolution is pending, KAR back
+ after an evolution on the rink, the training overlay's read finished before
+ its setup
+
+---
+ include/dw/script.h      |  1 +
+ src/main/partner.c       |  1 +
+ src/main/script_common.c | 12 +++++++++---
+ src/main/script_interp.c |  1 +
+ src/main/tamer.c         |  5 ++++-
+ 5 files changed, 16 insertions(+), 4 deletions(-)
+
+diff --git a/include/dw/script.h b/include/dw/script.h
+index c1426d57..7f00b65e 100644
+--- a/include/dw/script.h
++++ b/include/dw/script.h
+@@ -371,6 +371,7 @@ void setDialogueOwner(int32_t owner);
+ void createMonochromonMoodBubble(void);
+ void loadShopLibrary(void);
+ void modShopOverlayEnsure(void); /* MOD (shop overlay), script_common.c */
++void modFileQueueDrain(void); /* MOD (overlay gaps), script_common.c */
+ void initializeTextbox(void);
+ void closeAllTextboxes(void);
+ void triggerBoxCloseFlag(int32_t boxId);
+diff --git a/src/main/partner.c b/src/main/partner.c
+index dcc98bb8..d7364c59 100644
+--- a/src/main/partner.c
++++ b/src/main/partner.c
+@@ -791,6 +791,7 @@ void partnerTickEvolving(void)
+ 			loadMapSounds(getMapSoundId(CURRENT_SCREEN));
+ 			checkShopMap(CURRENT_SCREEN);
+ 			checkArenaMap(CURRENT_SCREEN);
++			checkCurlingMap(CURRENT_SCREEN); /* MOD (overlay gaps): EVL covers KAR's upper part; the rink's match starts after */
+ 			readMapTFS(CURRENT_SCREEN);
+ 			setFishingEnabled();
+ 			partnerSetState(1);
+diff --git a/src/main/script_common.c b/src/main/script_common.c
+index b28fe69e..a30af5e5 100644
+--- a/src/main/script_common.c
++++ b/src/main/script_common.c
+@@ -3389,15 +3389,21 @@ int32_t isFileReadQueueIdle(void); /* file_queue.c */
+ void _tickFileReadQueue(int32_t instanceId); /* file_queue.c */
+ int32_t MOD_SHOP_RELOADS = 0;
+ 
++/* MOD (overlay gaps): finish the queued reads now, so an overlay read in the background is whole before its code runs */
++void modFileQueueDrain(void)
++{
++	while (!isFileReadQueueIdle()) {
++		_tickFileReadQueue(0);
++	}
++}
++
+ void modShopOverlayEnsure(void)
+ {
+ 	uint32_t *w;
+ 	uint32_t sum;
+ 	uint8_t done;
+ 
+-	while (!isFileReadQueueIdle()) {
+-		_tickFileReadQueue(0);
+-	}
++	modFileQueueDrain();
+ 	sum = 0x53484F50; /* 'SHOP' */
+ 	for (w = shop_START; w < shop_SEAL; w++) {
+ 		sum = ((sum << 1) | (sum >> 31)) + *w;
+diff --git a/src/main/script_interp.c b/src/main/script_interp.c
+index e3249d8c..815d4f8c 100644
+--- a/src/main/script_interp.c
++++ b/src/main/script_interp.c
+@@ -1676,6 +1676,7 @@ void scriptInstruction64to7E(op)
+ 			SCRIPT_TEXTBOX_MODE = 0;
+ 			longjmp(SCRIPT_JMP_BUF, 2);
+ 		case 0x07:
++			modFileQueueDrain(); /* MOD (overlay gaps): TRN/TRN2 were read in the background by routine 0x27 */
+ 			byteArg1 = readPStat(0xfe);
+ 			if ((CURRENT_SCREEN_ID == 0x6b) ||
+ 			    (CURRENT_SCREEN_ID == 0x6c) ||
+diff --git a/src/main/tamer.c b/src/main/tamer.c
+index fa8ae598..857f6d78 100644
+--- a/src/main/tamer.c
++++ b/src/main/tamer.c
+@@ -100,6 +100,7 @@ extern int8_t GAME_STATE;
+ extern int32_t HAS_BUTTERFLY;
+ extern int32_t BUTTERFLY_ID;
+ extern int32_t SOME_SCRIPT_SYNC_BIT;
++extern int16_t EVOLUTION_TARGET;
+ extern uint8_t TEXTBOX_OPEN_TIMER;
+ extern ScreenId TARGET_MAP;
+ extern uint8_t CURRENT_EXIT;
+@@ -2627,8 +2628,10 @@ void tamerTickWalkingInner(void)
+ 		return;
+ 	}
+ 
++	/* MOD (overlay gaps): no menu while an evolution is pending. A story evolution (CALL_DIGIMON_ROUTINE) leaves the Tamer
++	 * walking while EVL loads and its scene waits to start, and the menu's MENU read covers EVL's first sector. */
+ 	if ((isKeyDown(0x10) != 0) &&
+-	    (IS_SCRIPT_PAUSED == 1) &&
++	    (IS_SCRIPT_PAUSED == 1) && (EVOLUTION_TARGET == -1) &&
+ #if VERSION_EQUAL_OR_NEWER(US)
+ 	    (FADE_PROTECTION == 0) &&
+ #endif
+-- 
+2.55.0
+
