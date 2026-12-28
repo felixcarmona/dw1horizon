@@ -112,7 +112,7 @@ technique animations (slots 34 and up; 32 and 33 stay), in the field only (a cup
 with every animation). Crabmon is 56168 B resident on 223, Divermon 61528 B on 209; the heap check reads the same table
 (`tools/derive/facts.py` `npc_talk_only`, `membudget.talk_only`).
 
-Not done: other languages; Crabmon is exempt from the city roster check (`STORY_SPECIES`).
+Crabmon is exempt from the city roster check (`STORY_SPECIES`).
 
 ## Second half of the story
 
@@ -160,7 +160,8 @@ Crabmon is never loaded with the cup's models.
 With all eleven languages (`python3 -m tools.dev build --net-harbor --lang en,es,pt-br,fr,de,it,ja,ca,zh-hans,id,zh-hant`)
 the limit is 196696 B, 816 less: every margin above is 816 B smaller (215: 3624, 223: 11648, 209: 18272, 308: 9216;
 screen 115, not the arc's, keeps 944). That build links with the overlay asserts as they are (FISH 0xc7d0 B, 48 B
-short of MURD's place in whole sectors; MENU 0xe7d4 B, 44 B short of ENDI's first sector), but it only runs with the
-Chinese audit in draft mode (`tools/chinese.py audit --draft`): the arc's lines and item 150 have no Chinese yet, and a
-release build refuses a missing Chinese key.
+short of MURD's place in whole sectors; MENU 0xe7d4 B, 44 B short of ENDI's first sector). The arc's lines and item 150
+exist in all ten other languages, and the Chinese audit (`python3 -m tools.chinese audit`, without `--draft`) passes
+for both Chinese variants; the full-language disc was booted and the Dock talk checked in Spanish, Japanese and
+Simplified Chinese.
 
