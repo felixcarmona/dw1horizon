@@ -33,10 +33,13 @@ def scripts():
 class StoryBits(unittest.TestCase):
     def test_declared_bits_are_in_range_and_distinct(self):
         bits = declared()
-        self.assertEqual(bits, {'MUMMYMON_MET': 0x9043})      # 0x9020-0x9040 retired by the content reset; Mummymon's first talk is the one live bit
+        self.assertEqual(bits, {'MUMMYMON_MET': 0x9043, 'TORTOMON_TALK1': 0x9044, 'TORTOMON_TALK2': 0x9045, 'TORTOMON_AGREED': 0x9046,
+                                'TORTOMON_ARRIVED': 0x9047, 'TORTOMON_SPOKE': 0x9048})      # 0x9020-0x9040 retired by the content reset; Mummymon's first talk and Tortomon's five are the live bits (w5, 0x9050-0x905F, is his saved day)
         for name, n in bits.items():
             self.assertTrue(FIRST <= n <= LAST, name)
         self.assertEqual(len(set(bits.values())), len(bits), bits)
+        for name, n in bits.items():
+            self.assertFalse(0x9050 <= n <= 0x905F, f'{name}: the bits of w5, which holds Tortomon\'s saved day as a whole')
 
     def test_scripts_use_only_declared_bits(self):
         bits = declared()
@@ -46,6 +49,10 @@ class StoryBits(unittest.TestCase):
                 if token.startswith('CARD_RIVAL_'):
                     continue
                 self.assertIn(token, bits, f'{path.name}: {token} is not a story bit of state.py')
+
+    def test_w5_is_tortomons_alone(self):
+        users = {p.name for p in scripts() if re.search(r'\bw5\b', p.read_text())}
+        self.assertEqual(users, {'tortomon-lake.py', 'tortomon-square.py'})
 
     def test_no_script_touches_the_executables_wide_registers(self):
         for path in scripts():

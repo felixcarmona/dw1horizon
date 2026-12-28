@@ -1820,5 +1820,6 @@
  "main.QOL_STR_REST_HOURS": " horas",
  "main.QOL_STR_REST_AND": " y ",
  "shop.STR_REST_HOUR": "Despertar a las",
- "shop.STR_REST_DAYS": "Días de reposo"
+ "shop.STR_REST_DAYS": "Días de reposo",
+ "species.261.role": "Descansa en el estanque"
 }

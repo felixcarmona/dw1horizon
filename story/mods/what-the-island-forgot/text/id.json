@@ -1104,5 +1104,20 @@
   "mummymon.rumour.who": "Hehe... nobody by the clinic bench by day, nobody on the square's lawn at night: someone in long wraps is gone.",
   "mummymon.rumour.where": "They say he waits in the hall of the big house past the graves.",
   "record.mummymon": "Where the graves are round, a night lawn holds someone coming apart. Bring cloth."
- }
+ },
+ "tortomon.lake.1a": "...Hm? Oh. Aku mau pergi ke suatu tempat.",
+ "tortomon.lake.1b": "Ke sana. Aku akan sampai.",
+ "tortomon.lake.2a": "Kamu lagi. Lihat? Ada kemajuan.",
+ "tortomon.lake.2b": "Jangan menungguku.",
+ "tortomon.lake.3a": "Hampir sampai.",
+ "tortomon.lake.3b": "Apakah kotamu jauh? Aku lambat.",
+ "tortomon.lake.come": "Ikut aku",
+ "tortomon.lake.never": "Lupakan",
+ "tortomon.lake.go": "Silakan duluan. Aku menyusul.",
+ "tortomon.lake.today": "Masih di sini. Tanya besok.",
+ "tortomon.sq.first": "Sampai juga. Aku tidak akan bergerak dulu.",
+ "tortomon.sq.pond": "Kolamnya basah dan tenang. Persis yang kucari.",
+ "tortomon.sq.walk": "Perjalanan itu makan berhari-hari. Jangan minta aku mengulanginya.",
+ "tortomon.sq.still": "Aku tidak bergerak. Biar kota yang datang padaku.",
+ "record.tortomon": "Di tepi danau besar yang tenang, seseorang bercangkang berat berjalan pelan menjauh. Tanyakan ke mana."
 }

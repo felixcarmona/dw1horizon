@@ -1820,5 +1820,6 @@
  "main.QOL_STR_REST_HOURS": "時間",
  "main.QOL_STR_REST_AND": "と",
  "shop.STR_REST_HOUR": "起きる時刻",
- "shop.STR_REST_DAYS": "休む日数"
+ "shop.STR_REST_DAYS": "休む日数",
+ "species.261.role": "いけのそばでやすむ"
 }

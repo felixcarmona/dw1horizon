@@ -1105,5 +1105,20 @@
   "mummymon.rumour.who": "Hehe... nobody by the clinic bench by day, nobody on the square's lawn at night: someone in long wraps is gone.",
   "mummymon.rumour.where": "They say he waits in the hall of the big house past the graves.",
   "record.mummymon": "Where the graves are round, a night lawn holds someone coming apart. Bring cloth."
- }
+ },
+ "tortomon.lake.1a": "...Hm? Oh. Stavo andando da qualche parte.",
+ "tortomon.lake.1b": "Da quella parte. Ci arriverò.",
+ "tortomon.lake.2a": "Di nuovo tu. Vedi? Progressi.",
+ "tortomon.lake.2b": "Non aspettarmi.",
+ "tortomon.lake.3a": "Quasi arrivato.",
+ "tortomon.lake.3b": "È lontana la tua città? Sono lento.",
+ "tortomon.lake.come": "Vieni con me",
+ "tortomon.lake.never": "Lascia stare",
+ "tortomon.lake.go": "Vai pure. Ti raggiungo.",
+ "tortomon.lake.today": "Sono ancora qui. Chiedimelo domani.",
+ "tortomon.sq.first": "Arrivato. Non mi muovo per un po'.",
+ "tortomon.sq.pond": "Lo stagno è umido e tranquillo. Proprio ciò che cercavo.",
+ "tortomon.sq.walk": "Quel cammino è durato giorni. Non chiedermi di rifarlo.",
+ "tortomon.sq.still": "Non mi muovo. Che la città venga da me.",
+ "record.tortomon": "Presso un grande lago calmo, qualcuno con un pesante guscio se ne va a passo lento. Chiedigli dove."
 }

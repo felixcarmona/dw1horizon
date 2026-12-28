@@ -17,7 +17,7 @@ square = screen(Screen.file_city_168, Screen.file_city_169, Screen.file_city_170
 mummymon = square.npc(Species.Mummymon, slot=0, shares=True, at=(600, -2700),
                       when=clock.hour >= 20 and recruited(Species.Mummymon) and recruited(Species.Centarumon)
                       and new_challenger != CH_MUMMYMON
-                      and not (trigger(87) and not recruited(Species.Greymon)) and not (trigger(354) and not trigger(355))
+                      and not (trigger(354) and not trigger(355))
                       and not (not trigger(84) and recruited(Species.Kokatorimon))
                       and not (trigger(87) and not trigger(205)) and not (trigger(354) and not trigger(88)))
 

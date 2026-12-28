@@ -1820,5 +1820,6 @@
  "main.QOL_STR_REST_HOURS": " ore",
  "main.QOL_STR_REST_AND": " e ",
  "shop.STR_REST_HOUR": "Sveglia alle",
- "shop.STR_REST_DAYS": "Giorni di riposo"
+ "shop.STR_REST_DAYS": "Giorni di riposo",
+ "species.261.role": "Riposa vicino allo stagno"
 }

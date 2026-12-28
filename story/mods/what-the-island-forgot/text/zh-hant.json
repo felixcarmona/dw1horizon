@@ -1586,5 +1586,20 @@
   "mummymon.rumour.who": "Hehe... nobody by the clinic bench by day, nobody on the square's lawn at night: someone in long wraps is gone.",
   "mummymon.rumour.where": "They say he waits in the hall of the big house past the graves.",
   "record.mummymon": "Where the graves are round, a night lawn holds someone coming apart. Bring cloth."
- }
+ },
+ "tortomon.lake.1a": "……嗯？哦。我正要去個地方。",
+ "tortomon.lake.1b": "那邊。我會走到的。",
+ "tortomon.lake.2a": "又是你。看吧？有進展。",
+ "tortomon.lake.2b": "別等我。",
+ "tortomon.lake.3a": "快到了。",
+ "tortomon.lake.3b": "你的城市遠嗎？我很慢。",
+ "tortomon.lake.come": "一起來",
+ "tortomon.lake.never": "算了",
+ "tortomon.lake.go": "你先走。我隨後就到。",
+ "tortomon.lake.today": "還在這兒。明天再問我。",
+ "tortomon.sq.first": "到了。我要好一陣子不動了。",
+ "tortomon.sq.pond": "水池潮濕又安靜。正是我要找的。",
+ "tortomon.sq.walk": "那段路走了好幾天。別讓我再走一次。",
+ "tortomon.sq.still": "我不動了。讓城市來找我。",
+ "record.tortomon": "在一個安靜的大湖邊，有個背負重殼的傢伙慢慢走遠。去問問他要去哪。"
 }
