@@ -6,6 +6,8 @@ from pathlib import Path
 
 from tools import data_diff as D
 
+MOD = Path('story/mods') / 'm'   # the fixture's own mod, not a path of this repository
+
 
 def tree(root, techniques=('A', 'B', 'C'), flags=None, npc_extra='', items=((0, 'herb'),), medals=None):
     root = Path(root)
@@ -13,14 +15,14 @@ def tree(root, techniques=('A', 'B', 'C'), flags=None, npc_extra='', items=((0, 
     (root / 'content/techniques').mkdir(parents=True)
     (root / 'content/items').mkdir(parents=True)
     (root / 'content/tables').mkdir(parents=True)
-    (root / 'story/mods/m').mkdir(parents=True)
+    (root / MOD).mkdir(parents=True)
     (root / 'content/species/5-zudo.json').write_text(json.dumps(dict(id=5, name='Zudo', techniques=list(techniques))))
     for i, name in items:
         (root / f'content/items/{i}-{name}.json').write_text(json.dumps(dict(id=i, name=name)))
     (root / 'content/tables/medals.json').write_text(json.dumps(dict(medals=medals or [dict(medal=0, when=['year', 1])])))
     (root / 'story/story.lock').write_text(json.dumps(dict(flags={}, vars={})))
-    (root / 'story/mods/m/save.lock').write_text(json.dumps(dict(flags=flags or {'a': 10, 'b': 11}, vars={})))
-    (root / 'story/mods/m/gym.py').write_text(
+    (root / MOD / 'save.lock').write_text(json.dumps(dict(flags=flags or {'a': 10, 'b': 11}, vars={})))
+    (root / MOD / 'gym.py').write_text(
         'from dw.base.green_gym import gym, koromon\n'
         "kotemon = gym.npc(Species.Kotemon, at=(1, 2), when=recruited(Species.Kotemon))\n" + npc_extra)
     return D.Tree(root=root)
@@ -67,7 +69,7 @@ class DataDiff(unittest.TestCase):
     def test_npc_declaration_removed_blocks(self):
         with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
             new = tree(b)
-            (new.root / 'story/mods/m/gym.py').write_text('x = 1\n')
+            (new.root / MOD / 'gym.py').write_text('x = 1\n')
             f = D.compare(tree(a), new)
         self.assertEqual(kinds(f, D.BLOCK), ['npc-removed'])
 
