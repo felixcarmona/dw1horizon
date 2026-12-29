@@ -1,4 +1,5 @@
-# 314, the Root Clearing: no wild Digimon (a map with a Horizon recruit has no wild enemies).
+# 314, the Root Clearing: two Woodmon (low Champions, the stats of the early Champions like Mushroomon and Starmon), only
+# while Starmon is not here (no wild enemies beside a waiting recruit). Each won fight has a 25 % chance of a Happy Mushroom.
 # Ground items: two spots, each rolled on its own on every visit: upper right 20 % Digimushroom, lower left 5 % Deluxe Mushroom
 # (the spots the Council marked in the picture).
 # Starmon, the Container House's recruit (district/container-house.py), waits at the lower left, by the spot the Council
@@ -52,6 +53,13 @@ def talk():
             send_to_city(line="Starmon joined the city!", species=Species.Starmon, camera=False)
 
 
+# Panon: no Woodmon while Starmon is still here; they appear once Starmon is recruited.
+woodmon_north = clearing.npc(Species.Woodmon, at=(1271, 2235), hp=700, mp=1500, offense=220, defense=160, speed=50, brain=100, bits=300,
+                             when=recruited(Species.Starmon) and new_challenger != CH_STARMON)
+woodmon_west = clearing.npc(Species.Woodmon, at=(336, -266), hp=700, mp=1500, offense=220, defense=160, speed=50, brain=100, bits=300,
+                             when=recruited(Species.Starmon) and new_challenger != CH_STARMON)
+
+
 @clearing.on_enter
 def ground_items():
     if random.chance(20):
@@ -59,3 +67,19 @@ def ground_items():
     if random.chance(5):
         spawn_item(Item.Deluxmushrm, at=(-1450, -1050))
 
+
+def beaten():
+    if random.chance(25):
+        give(Item.Happymushrm)
+
+
+@woodmon_north.on_talk
+def talk():
+    if fight(woodmon_north) == "won":
+        beaten()
+
+
+@woodmon_west.on_talk
+def talk():
+    if fight(woodmon_west) == "won":
+        beaten()
