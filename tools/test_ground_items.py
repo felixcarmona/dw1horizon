@@ -14,7 +14,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from dws.pickups import load_registry, placements, rewrite, rewrite_text
+from dws.pickups import emitted, load_registry, placements, rewrite, rewrite_text, switched_off
 
 
 def spots_by_key(data):
@@ -42,10 +42,30 @@ class RegistryTests(unittest.TestCase):
                 'SPAWN_ITEM_DAILY 69, 16, 17, 7, 4 ; kept\n')
         out, free, bits = compact({'a': text}, 4)
         self.assertEqual((free, bits), (1, 3))
-        self.assertEqual(out['a'], 'SPAWN_ITEM 44, 10, 11\nSPAWN_ITEM_DAILY 44, 12, 13, 2, 17\n'
+        self.assertEqual(out['a'], 'SPAWN_ITEM_DAILY 44, 10, 11, 65535, 3\nSPAWN_ITEM_DAILY 44, 12, 13, 2, 17\n'
                          'SPAWN_ITEM_DAILY 46, 14, 15, 0, 3\nSPAWN_ITEM_DAILY 69, 16, 17, 1, 4 ; kept\n')
         with self.assertRaises(ValueError):
             compact({'a': text}, 2)
+
+    def test_unlimited_spots_never_fire_on_another_screen(self):
+        """0.0.16 wrote unlimited spots as a plain SPAWN_ITEM (no screen operand): every screen running a shared script spawned
+        every screen's mushrooms. What fires on a screen is the plain spawns plus the daily ones whose screen operand it is."""
+        from dws.pickups import compact
+        data, spots = load_registry()
+        script = ('SPAWN_ITEM 44, 30, 79\nSPAWN_ITEM 44, 31, 85\nSPAWN_ITEM 44, 35, 88\nSPAWN_ITEM 44, 68, 84\n'
+                  'SPAWN_ITEM 44, 49, 46\nSPAWN_ITEM 46, 39, 43\nSPAWN_ITEM 44, 78, 31\n')
+        screens = sorted({0, *(s for s, _, _ in spots if s >= 300 and (s, 30, 79) in spots)})
+        out, _, _ = compact({'a': rewrite_text(script, screens, spots, placements(data), switched_off(data))}, 4096)
+        fires = {}
+        for line in out['a'].splitlines():
+            m = re.fullmatch(r'\s*(SPAWN_ITEM|SPAWN_ITEM_DAILY) ([^,]+), (-?\d+), (-?\d+)(?:, (\d+), (\d+))?', line)
+            self.assertTrue(m, line)
+            self.assertEqual(m[1], 'SPAWN_ITEM_DAILY', 'a spawn without a screen operand fires on every screen of its script: ' + line)
+            fires.setdefault(int(m[6]), []).append((int(m[3]), int(m[4])))
+        want = emitted(data)
+        for screen in screens:                 # (Root Clearing's own spots 499 and 500 are not this script's)
+            self.assertEqual(sorted(fires.get(screen, [])), sorted(t for i, t in want.get(screen, []) if i < 499), screen)
+        self.assertEqual(len(fires.get(0, [])), 7)
 
     def test_bitset_save_decode(self):
         from tools.dev import memory_card as mcd
@@ -222,6 +242,8 @@ def native(work):
     source = (work / 'src/main/item.c').read_text()
     header = (work / 'include/dw/item.h').read_text()
     bound = int(re.search(r'#define MOD_GROUND_PICKUP_MAX (\d+)', header)[1])
+    unlimited = int(re.search(r'#define MOD_GROUND_UNLIMITED (0x[0-9A-Fa-f]+)', header)[1], 16)
+    assert unlimited == 0xFFFF, unlimited
     code = r'''
 #include <stdint.h>
 #include <assert.h>
@@ -242,7 +264,7 @@ void removeObject(int a,int b) { }
 int giveItem(ItemId id,int n) { if(allow) awarded+=n; return allow; }
 void spawnItem(ItemId,int16_t,int16_t);
 '''
-    code += f'\n#define MOD_GROUND_PICKUP_MAX {bound}\nuint8_t MOD_GROUND_PICKED[MOD_GROUND_PICKUP_MAX/8];\n'
+    code += f'\n#define MOD_GROUND_PICKUP_MAX {bound}\n#define MOD_GROUND_UNLIMITED {unlimited}\nuint8_t MOD_GROUND_PICKED[MOD_GROUND_PICKUP_MAX/8];\n'
     for name in ('modForgetGroundPicked', 'modGroundPicked', 'spawnDailyItem', 'spawnItem',
                  'deleteDroppedItem', 'clearDroppedItems', 'pickupItem'):
         code += '\n' + function(source, name) + '\n'
@@ -259,6 +281,11 @@ int main(void) {
  for(int id=0;id<MOD_GROUND_PICKUP_MAX;id++) {
   spawnDailyItem(1,33,49,id); assert(DROPPED_ITEMS[0].worldItem.type==ITEM_NONE);
  }
+ // An unlimited spot (0xFFFF) drops every time, reads and writes no bit, and is untracked (pickup does not set a bit).
+ modForgetGroundPicked();
+ for(int i=0;i<3;i++) { clearDroppedItems(); spawnDailyItem(1,33,49,0xFFFF); assert(DROPPED_ITEMS[0].worldItem.type==1);
+  assert(pickupItem(0)); for(int id=0;id<MOD_GROUND_PICKUP_MAX;id++) assert(!modGroundPicked(id)); }
+ clearDroppedItems();
  spawnDailyItem(1,33,49,-1); spawnDailyItem(1,33,49,MOD_GROUND_PICKUP_MAX);
  assert(DROPPED_ITEMS[0].worldItem.type==ITEM_NONE);
  modForgetGroundPicked();

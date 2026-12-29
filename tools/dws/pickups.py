@@ -130,15 +130,18 @@ def rewrite_text(text, screens, spots, places=None, off=()):
 
 
 # Digimushroom (item 44) ground spots are not limited to once a day, except on these screens (17 is Amida Forest). An
-# unlimited spot is a plain SPAWN_ITEM and holds no bit of the daily bitset; the limited ones take the bits 0.. in the
+# unlimited spot is a SPAWN_ITEM_DAILY with the ID UNLIMITED_ID: it holds no bit of the daily bitset, and its screen operand
+# still keeps it to its own screen (a plain SPAWN_ITEM has none, so a script shared by several screens spawned every screen's
+# spots on all of them); the limited ones take the bits 0.. in the
 # order of their registry ID, so the bitset only has to hold the limited spots of the story being built.
 UNLIMITED_ITEM = '44'
 LIMITED_SCREENS = frozenset({17})
+UNLIMITED_ID = 0xFFFF                   # MOD_GROUND_UNLIMITED in include/dw/item.h
 DAILY = re.compile(r'^(\s*)SPAWN_ITEM_DAILY\s+([^,]+),\s*(-?\d+),\s*(-?\d+),\s*(\d+),\s*(\d+)(\s*(?:;.*)?)$')
 
 
 def compact(texts, limit):
-    """{name: text} -> ({name: text}, free, bits): the unlimited spots become plain SPAWN_ITEM lines and the rest of the
+    """{name: text} -> ({name: text}, free, bits): the unlimited spots take the ID UNLIMITED_ID and the rest of the
     daily spots' ID operand becomes its bit (rank among the limited IDs this story emits); ValueError past `limit` bits."""
     free = set()
     for text in texts.values():
@@ -157,7 +160,7 @@ def compact(texts, limit):
         for line in text.splitlines():
             m = DAILY.fullmatch(line)
             if m and int(m[5]) in free:
-                line = f'{m[1]}SPAWN_ITEM {m[2].strip()}, {m[3]}, {m[4]}{m[7]}'
+                line = f'{m[1]}SPAWN_ITEM_DAILY {m[2].strip()}, {m[3]}, {m[4]}, {UNLIMITED_ID}, {m[6]}{m[7]}'
             elif m:
                 line = f'{m[1]}SPAWN_ITEM_DAILY {m[2].strip()}, {m[3]}, {m[4]}, {bit[int(m[5])]}, {m[6]}{m[7]}'
             lines.append(line)
@@ -185,6 +188,6 @@ def rewrite(work, maphead, limit, registry=REGISTRY):
     texts, free, bits = compact(texts, limit)
     for path, text in texts.items():
         path.write_text(text)
-    count = sum(text.count('SPAWN_ITEM_DAILY ') for text in texts.values())
+    count = sum(text.count('SPAWN_ITEM_DAILY ') - text.count(f', {UNLIMITED_ID}, ') for text in texts.values())
     return (f'ground pickups: {count} spawns use a daily bit ({bits}/{limit} bits), {free} Digimushroom spawns are not limited; '
             f'{len(spots)} locations registered')
