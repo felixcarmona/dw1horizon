@@ -11,6 +11,7 @@ ENGINE = 'story/mods/what-the-island-forgot/arcs/canyon/engine-room.py'
 BRIDGE = 'story/base/zones/great-canyon-bridge/s039-39/script.py'
 WAITS = 'story/mods/what-the-island-forgot/arcs/challenges/shellmon.py'
 CANYON = 'story/base/zones/great-canyon/s122-127/script.py'
+WAY = 'story/mods/what-the-island-forgot/arcs/canyon/shellmon-way.py'
 
 
 class Shellmon(unittest.TestCase):
@@ -116,6 +117,42 @@ class Shellmon(unittest.TestCase):
                 choice()
                 self.assertTrue(env['recruited'](35))
                 self.assertEqual(joins, [])
+
+class EveryWayUpReachesShellmon(unittest.TestCase):
+    """Route trap: the fortress lift up, or the canyon lift Roof -> 366 -> "Down 2", leaves 180 set and 181 clear."""
+
+    def edge(self, root1, plea, joined, ridden181):
+        env = {name: Counter() for name in ('root1', 'shellmon_plea_heard', 'ogre_fortress_elevator_ridden')}
+        env['root1'].set(root1)
+        env['shellmon_plea_heard'].set(plea)
+        env['ogre_fortress_elevator_ridden'].set(ridden181)
+        warps = []
+        env.update(tamer=Dummy(), warp=lambda screen, entry=0: warps.append((screen, entry)),
+                   Screen=SimpleNamespace(great_canyon_127=127), Species=SimpleNamespace(Shellmon=35),
+                   recruited=lambda species: joined)
+        guard = (root1 and plea and not joined)
+        if guard:        # the hook's own `when`, evaluated by hand as above
+            handler(WAY, 'to_shellmon', env)()
+        return env, warps, guard
+
+    def test_in_the_state_either_flag_pair_leads_to_127_and_stands_him_there(self):
+        for ridden181 in (False, True):
+            with self.subTest(ridden181=ridden181):
+                env, warps, guard = self.edge(True, True, False, ridden181)
+                self.assertTrue(guard)
+                self.assertEqual(warps, [(127, 0)])
+                # the base maphead's own condition for 127 (hooks.py): he is spawned
+                self.assertTrue(env['ogre_fortress_elevator_ridden'] and env['shellmon_plea_heard'])
+
+    def test_outside_the_state_the_hook_is_silent(self):
+        for root1, plea, joined in ((False, True, False), (True, False, False), (True, True, True)):
+            with self.subTest(root1=root1, plea=plea, joined=joined):
+                self.assertFalse(self.edge(root1, plea, joined, False)[2])
+
+    def test_hook_guard_is_exactly_the_state(self):
+        src = (ROOT / WAY).read_text()
+        self.assertIn('when=root1 and shellmon_plea_heard and not recruited(Species.Shellmon)', src)
+
 
 class WaitingShellmonHasNoGoblimon(unittest.TestCase):
     """Council (Panon, 2026-12-18): no Goblimon on 127 while Shellmon waits (the Motor broken, he is not in the city yet)."""
