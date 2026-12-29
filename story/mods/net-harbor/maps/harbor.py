@@ -22,6 +22,8 @@ SCREENS: everything is in picture pixels (the picture is `blocks` x 128 px).
   low_tide {"png", "at", "pieces"}: the Reef's low-tide picture (an RGBA crop of the wet half, at `at`), cut into
            foreground pieces at background depth from one palette shared with the high-tide picture, hidden in the map;
            the script shows the first `pieces` map objects when the tide is low
+  peace_piece {"png", "at", "pieces"}: the same for a piece shown over the finished picture once the arc's peace is made
+           (the Tavern's anchor): an opaque RGBA crop at `at`, hidden in the map, the script shows the first `pieces` objects
 Foreground cut-outs (things the tamer walks behind): maps/foreground/<FILE>.json, pieces in art/foreground/
 (tools/maps/foreground_depth_a.py).
 Camera: the same on every screen (distance 7200, pitch 65, projection 900: the tamer is the same size everywhere).
@@ -42,6 +44,9 @@ ART_DIR = os.path.join(HERE, '..', 'art')
 FOREGROUND_DIR = os.path.join(HERE, 'foreground')
 # the Reef's low-tide picture is this many map objects (instances 0..n-1); src/reef.py shows the same number
 REEF_LOW_TIDE_PIECES = 30
+# the Tavern's anchor (art/tavern-anchor.png, 68x88 px at (104, 58)) is cut into this many map objects, instances 0..n-1;
+# src/tavern.py shows them once the party has put the anchor back on the wall
+TAVERN_ANCHOR_PIECES = 3
 
 # colours of the grey box
 GROUND = (150, 150, 146)
@@ -93,6 +98,7 @@ SCREENS = [
     },
     {   # 302 Tavern (The Torn Net): one room on black, two tables and the stove, the door at the bottom
         'id': 302, 'name': 'tavern', 'file': 'TAVN01', 'donor': 'ROOM05A', 'blocks': (4, 3), 'regions': NEUTRAL, 'art': 'tavern.png', 'on_black': True,
+        'peace_piece': {'png': 'tavern-anchor.png', 'at': [104, 58], 'pieces': TAVERN_ANCHOR_PIECES},
         'floor': [[(75, 225), (250, 155), (270, 200), (350, 205), (445, 245), (300, 355), (200, 322)], rect(200, 320, 290, 372)],
         'blocked': [rect(250, 120, 350, 200), rect(115, 210, 215, 275), rect(325, 200, 420, 255),   # the stove, the left table, the right table
                     rect(140, 168, 236, 218)],                                                       # the strip along the bar behind Octomon (he stands in its mouth)
@@ -235,11 +241,12 @@ def picture(s, out_png):
     im.save(out_png)
 
 
-def low_tide(s, m, out, tfs):
+def low_tide(s, m, out, tfs, key='low_tide'):
     """The Reef: the high-tide TFS and a low-tide one (the wet half over the high tide) from one palette, the wet half
-    cut from the low-tide one into map objects at background depth, hidden until the script shows them."""
+    cut from the low-tide one into map objects at background depth, hidden until the script shows them. The Tavern's
+    anchor (`peace_piece`) is the same: the picture without it is the screen's, the piece is cut from the picture with it."""
     from tools.image import Image
-    lt = s['low_tide']
+    lt = s[key]
     high = os.path.join(out, s['file'] + '.png'); low = os.path.join(out, s['file'] + '-low.png')
     band = os.path.join(ART_DIR, lt['png'])
     im = Image.open(high).convert('RGB'); piece = Image.open(band).convert('RGBA')
@@ -247,19 +254,19 @@ def low_tide(s, m, out, tfs):
     import_png(s['donor'], high, tfs, palette_from=[high, band])
     low_tfs = os.path.join(out, s['file'] + '-low.TFS')
     import_png(s['donor'], low, low_tfs, palette_from=[high, band])
-    manifest = os.path.join(out, s['file'] + '-low-tide.json')
-    json.dump({'collision': [], 'pieces': [{'name': 'low tide', 'png': lt['png'], 'at': lt['at'], 'depth': [lt['at'][0], 0]}]},
+    manifest = os.path.join(out, s['file'] + '-' + key.replace('_', '-') + '.json')
+    json.dump({'collision': [], 'pieces': [{'name': key.replace('_', ' '), 'png': lt['png'], 'at': lt['at'], 'depth': [lt['at'][0], 0]}]},
               open(manifest, 'w'))
     before = len(m.sprites)
-    apply_foreground(m, s['file'] + '-low-tide', low_tfs, out, ART_DIR)
+    apply_foreground(m, s['file'] + '-' + key.replace('_', '-'), low_tfs, out, ART_DIR)
     shown = [i for i, inst in enumerate(m.instances) if inst['flag'] != 1]
-    assert shown == list(range(lt['pieces'])), f'{s["file"]}: the low tide is instances {shown}, src/reef.py shows 0..{lt["pieces"] - 1}'
+    assert shown == list(range(lt['pieces'])), f'{s["file"]}: the {key} is instances {shown}, the script shows 0..{lt["pieces"] - 1}'
     for i in shown:
         m.instances[i]['flag'] = 1                   # hidden (flag 1) until the script shows it (SET_OBJ_VISIBILITY n, 0)
         m.sprites[m.instances[i]['frames'][0]]['y'] = 10000   # at the very back: behind every character and object
     for f in (low, low_tfs, manifest):
         os.remove(f)
-    print(f'{s["file"]}: low tide in {len(shown)} hidden map objects (definitions {before} -> {len(m.sprites)})')
+    print(f'{s["file"]}: {key} in {len(shown)} hidden map objects (definitions {before} -> {len(m.sprites)})')
 
 
 def build_screen(s, out):
@@ -312,8 +319,8 @@ def build_screen(s, out):
         picture(s, out_png)
     else:
         draw(s, W, H, decl.get('day_night', False)).save(out_png)
-    if 'low_tide' in s:
-        low_tide(s, m, out, tfs)
+    if 'low_tide' in s or 'peace_piece' in s:
+        low_tide(s, m, out, tfs, 'low_tide' if 'low_tide' in s else 'peace_piece')
     else:
         import_png(s['donor'], out_png, tfs)
     os.remove(out_png)

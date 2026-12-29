@@ -14,9 +14,19 @@ gesomon = tavern.npc(Species.Gesomon, at=(0, -100), still=True, hp=3000, mp=1000
                      when=trigger(OCTO_JOINED))
 
 
+# The anchor on the wall: three map objects (maps/harbor.py, TAVERN_ANCHOR_PIECES, art/tavern-anchor.png), hidden in the map
+# and shown here (flag 0) once the party has put it back. The screen loads them hidden again every time it is entered.
+def anchor_picture():
+    dws("""
+    set_obj_visibility(0, 0); set_obj_visibility(1, 0); set_obj_visibility(2, 0);
+    """)
+
+
 @tavern.on_enter
 def tavern_enter():
     music(22)
+    if trigger(PEACE):
+        anchor_picture()
 
 
 def to_half_past_five():
@@ -83,6 +93,7 @@ def octomon_after():
 # The party: the anchor is back on the wall (talking to either of them)
 def party():
     octomon.say("At last I've got something to put in the pot!")
+    anchor_picture()
     hookmon.say("Look at the wall! LOOK at it!")
     narrator.say("The anchor hangs in its place again.")
     hookmon.say("A captain pays his debts. And my boat is your boat.")
